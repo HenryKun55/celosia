@@ -726,8 +726,6 @@ namespace ps2_stubs
             return;
         }
 
-        ps2_syscalls::dispatchDmacHandlersForCause(rdram, runtime, 5u);
-
         setReturnS32(ctx, static_cast<int32_t>(allocateSifDmaTransferId()));
     }
 

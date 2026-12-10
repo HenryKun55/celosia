@@ -2679,7 +2679,11 @@ void EeScheduler::processEvent(const EeEvent &event)
         // (its GS interrupt queued) before the VBlank's own work: the GS
         // finished it long before on the PS2, and the GP thread this VBlank
         // wakes polls for it.
+#if defined(__vita__)
+        m_runtime.memory().displayJoin(PS2Memory::kJoinVblank); // round RT2
+#else
         m_runtime.memory().vif1AsyncJoin(PS2Memory::kJoinVblank);
+#endif
         ++m_vsyncTick;
         m_runtime.memory().gs().vsyncTick.store(m_vsyncTick, std::memory_order_release);
         ps2_stats::vblanks.store(m_vsyncTick, std::memory_order_relaxed);

@@ -1134,9 +1134,4 @@ namespace ps2_syscalls
         setReturnS32(ctx, 1);
     }
 
-    void sceRpcGetPacket(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        uint32_t queuePtr = getRegU32(ctx, 4);
-        setReturnS32(ctx, static_cast<int32_t>(queuePtr));
-    }
 }

@@ -441,35 +441,35 @@ endfunction()
 
 add_library(ps2_runtime STATIC
     src/lib/game_overrides.cpp
-    src/lib/gs/ps2_gif_arbiter.cpp
-    src/lib/ps2_audio.cpp
-    src/lib/ps2_audio_vag.cpp
-    src/lib/gs/ps2_gs_memory.cpp
-    src/lib/gs/gs_frontend.cpp
-    src/lib/ps2_iop_host.cpp
     src/lib/ps2_memory.cpp
     src/lib/ps2_pad.cpp
     src/lib/host_menu.cpp
     src/lib/ps2_rom_device.cpp
     src/lib/ps2_vfs.cpp
     src/lib/ps2_runtime.cpp
-    src/lib/ps2_macro_selftest.cpp
-    src/lib/ps2_vif1_interpreter.cpp
-    src/lib/games_database.cpp
 )
+# Round RT2: the GS register file and packet processing, the GIF arbiter and the VIF1 walker: the Mac only. The Vita's display
+# list kick is PS2Memory::displayKick (no DMA / VIF / GIF model), and nothing there draws from GS packets.
+if(NOT PS2X_IS_VITA)
+    target_sources(ps2_runtime PRIVATE src/lib/gs/ps2_gif_arbiter.cpp src/lib/gs/gs_frontend.cpp src/lib/ps2_vif1_interpreter.cpp)
+    target_sources(ps2_runtime PRIVATE src/lib/ps2_iop_host.cpp) # (round RT2: the IOP library's host, the Mac only)
+endif()
 
 # The GS rasterizers (CPU, OpenGL, the raster thread in front of them): the Mac only. Round HX1: the Vita draws with the
 # native renderer alone and has no GS picture.
 if(NOT PS2X_IS_VITA)
-    target_sources(ps2_runtime PRIVATE src/lib/gs/gs_cpu_backend.cpp src/lib/gs/gs_async_backend.cpp src/lib/gs/gs_hw_backend.cpp)
+    # (Round RT1: the GS local memory's swizzle code too: never linked into the Vita build.)
+    target_sources(ps2_runtime PRIVATE src/lib/gs/gs_cpu_backend.cpp src/lib/gs/gs_async_backend.cpp src/lib/gs/gs_hw_backend.cpp src/lib/gs/ps2_gs_memory.cpp)
     # Round HX1: the VU0 / VU1 interpreter and its recompiled microcode: the Mac only (nothing runs on a VU on the Vita).
     target_sources(ps2_runtime PRIVATE src/lib/vu/ps2_vu1_core.cpp src/lib/vu/ps2_vu1_upper.cpp src/lib/vu/ps2_vu1_lower.cpp src/lib/vu/ps2_vu1_rec.cpp)
 endif()
 
-# Round HX1's check build (debug, never a release): the old VIF1 chain walk runs beside the native kick and the two are compared.
-option(PS2X_HX1_DMA_CHECK "Check build: the VIF1 chain walk beside the native kick, compared ([hx1chk])" OFF)
-if(PS2X_HX1_DMA_CHECK)
-    target_compile_definitions(ps2_runtime PRIVATE PS2X_HX1_DMA_CHECK=1)
+# Round RT1: the VU0 / FPU macros' self test (ps2_macro_selftest.cpp, PS2X_MACRO_SELFTEST=<millions> at the start): a check
+# build's only; it was compiled into every build.
+option(PS2X_MACRO_SELFTEST "Check build: the generated code's VU0 / FPU macros against their old forms (PS2X_MACRO_SELFTEST env)" OFF)
+if(PS2X_MACRO_SELFTEST)
+    target_sources(ps2_runtime PRIVATE src/lib/ps2_macro_selftest.cpp)
+    target_compile_definitions(ps2_runtime PRIVATE PS2X_MACRO_SELFTEST=1)
 endif()
 
 # Round UP1: the only file that knows the port's version (PS2X_PORT_VERSION; a dev build adds the git hash).
@@ -538,6 +538,14 @@ target_compile_definitions(ps2_runtime PRIVATE
 file(GLOB_RECURSE KERNEL_SRC_FILES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lib/Kernel/*.cpp"
 )
+# Round RT2: on the Vita no SIF and no IOP: the SDK's SIF entry points are Syscalls/SifVita.cpp (host answers: the sound
+# blocks, the module records, libdbc's calls); the SIF / RPC model (Stubs/SIF.cpp, Syscalls/RPC.cpp, Stubs/RPC.cpp) and the
+# IOP host adapter are the Mac build's only.
+if(PS2X_IS_VITA)
+    list(FILTER KERNEL_SRC_FILES EXCLUDE REGEX "/Kernel/(Stubs/SIF|Syscalls/RPC|Stubs/RPC)\\.cpp$")
+else()
+    list(FILTER KERNEL_SRC_FILES EXCLUDE REGEX "/Kernel/Syscalls/SifVita\\.cpp$")
+endif()
 
 target_sources(ps2_runtime PRIVATE
     ${KERNEL_SRC_FILES}

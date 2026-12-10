@@ -1,6 +1,10 @@
 #include "iop_sg2.h"
 
+#if defined(__vita__)
+#include "native/sound_staging.h"
+#else
 #include "emulator/core/iop_memory.h"
+#endif
 #include "ps2x/iop/audio_stats.h"
 
 #include <algorithm>
@@ -72,11 +76,19 @@ namespace ps2x::iop::detail
         }
     }
 
+#if defined(__vita__)
+    Sg2Driver::Sg2Driver(Sg2Memory &memory)
+        : m_memory(memory)
+    {
+    }
+#else
     Sg2Driver::Sg2Driver(IopHost &host, IopMemory &memory)
         : m_host(host), m_memory(memory)
     {
     }
+#endif
 
+#if !defined(__vita__)
     bool Sg2Driver::enabled()
     {
         static const bool on = []
@@ -89,6 +101,8 @@ namespace ps2x::iop::detail
         }();
         return on;
     }
+
+#endif
 
     bool Sg2Driver::isDriverImage(std::span<const uint8_t> image)
     {
@@ -125,6 +139,7 @@ namespace ps2x::iop::detail
         m_pcmHash.clear();
     }
 
+#if !defined(__vita__)
     RpcResult Sg2Driver::handleRpc(const RpcRequest &request)
     {
         RpcResult result;
@@ -146,6 +161,8 @@ namespace ps2x::iop::detail
         result.signalCompletion = true;
         return result;
     }
+
+#endif
 
     // The status request's work (RPC function 0, or round N2's direct call from the EE side's native remote
     // tick): the commands applied in order, the 400-byte reply put in replyOut.
@@ -684,6 +701,10 @@ namespace ps2x::iop::detail
                 }
             }
         }
+        static const bool trace = std::getenv("PS2X_SG2_TRACE") != nullptr; // (round RT2's audio comparison: the bytes each refill read)
+        if (trace)
+            std::fprintf(stderr, "[sg2d] refill v%u half %u src %06x %u bytes %016llx\n", voice, half, op.arg[3], bytes,
+                         static_cast<unsigned long long>(hashBytes(staging.data(), bytes)));
         staging[1] = half == 1u ? 2u : 6u;
         staging[bytes - 0x10u + 1u] = half == 1u ? 3u : 2u;
         m_mixer.writeRam(op.arg[4], staging.data(), bytes);
@@ -796,6 +817,9 @@ namespace ps2x::iop::detail
             m_pcmPosition = 0;
         uint8_t block[0x400];
         (void)m_memory.readRam(m_pcmBuffer + m_pcmPosition, block, sizeof(block));
+        static const bool trace = std::getenv("PS2X_SG2_TRACE") != nullptr;
+        if (trace)
+            std::fprintf(stderr, "[sg2d] pcm %06x %016llx\n", m_pcmBuffer + m_pcmPosition, static_cast<unsigned long long>(hashBytes(block, sizeof(block))));
         {
             // audio_stats: the same bytes as the last time this block played
             // (the EE did not refill that part of the buffer in time).

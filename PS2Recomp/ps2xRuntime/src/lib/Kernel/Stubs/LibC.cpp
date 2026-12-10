@@ -168,14 +168,6 @@ namespace ps2_stubs
         setReturnU32(ctx, guestAddr);
     }
 
-    void realloc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t oldGuestAddr = getRegU32(ctx, 4); // $a0
-        const uint32_t newSize = getRegU32(ctx, 5);      // $a1
-        const uint32_t newGuestAddr = runtime ? runtime->guestRealloc(oldGuestAddr, newSize) : 0u;
-        setReturnU32(ctx, newGuestAddr);
-    }
-
     // Round A6: the stubs' bodies as cores with their arguments (no context but the trace's), so a typed caller
     // (game/overrides/typed_a6_ext.h) runs the same code; each stub reads its registers, calls its core, sets v0.
     void memcpyCore(uint8_t *rdram, R5900Context *ctx, uint32_t destAddr, uint32_t srcAddr, uint32_t size)
@@ -1109,24 +1101,11 @@ namespace ps2_stubs
         setReturnS32(ctx, n);
     }
 
-    void tan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        float arg = ctx->f[12];
-        ctx->f[0] = ::tanf(arg);
-    }
-
     void atan2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         float y = ctx->f[12];
         float x = ctx->f[14];
         ctx->f[0] = ::atan2f(y, x);
-    }
-
-    void pow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        float base = ctx->f[12];
-        float exp = ctx->f[14];
-        ctx->f[0] = ::powf(base, exp);
     }
 
     void exp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -1139,12 +1118,6 @@ namespace ps2_stubs
     {
         float arg = ctx->f[12];
         ctx->f[0] = ::logf(arg);
-    }
-
-    void log10(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        float arg = ctx->f[12];
-        ctx->f[0] = ::log10f(arg);
     }
 
     void ceil(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -1226,28 +1199,6 @@ namespace ps2_stubs
     {
         std::srand(getRegU32(ctx, 4));
         setReturnS32(ctx, 0);
-    }
-
-    void strcasecmp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t lhsAddr = getRegU32(ctx, 4);
-        const uint32_t rhsAddr = getRegU32(ctx, 5);
-        const std::string lhs = readPs2CStringBounded(rdram, runtime, lhsAddr, 1024);
-        const std::string rhs = readPs2CStringBounded(rdram, runtime, rhsAddr, 1024);
-
-        const size_t n = std::min(lhs.size(), rhs.size());
-        for (size_t i = 0; i < n; ++i)
-        {
-            const int a = std::tolower(static_cast<unsigned char>(lhs[i]));
-            const int b = std::tolower(static_cast<unsigned char>(rhs[i]));
-            if (a != b)
-            {
-                setReturnS32(ctx, a - b);
-                return;
-            }
-        }
-
-        setReturnS32(ctx, static_cast<int32_t>(lhs.size()) - static_cast<int32_t>(rhs.size()));
     }
 
     void vfprintf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)

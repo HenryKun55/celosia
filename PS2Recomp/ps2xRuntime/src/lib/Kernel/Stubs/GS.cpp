@@ -114,12 +114,14 @@ namespace ps2_stubs
                 return;
             }
 
+#if !defined(__vita__) // (round RT2: no GS on the Vita)
             runtime->gs().writeRegister(static_cast<uint8_t>(clear.testa.reg & 0xFFu), clear.testa.value);
             runtime->gs().writeRegister(static_cast<uint8_t>(clear.prim.reg & 0xFFu), clear.prim.value);
             runtime->gs().writeRegister(static_cast<uint8_t>(clear.rgbaq.reg & 0xFFu), clear.rgbaq.value);
             runtime->gs().writeRegister(static_cast<uint8_t>(clear.xyz2a.reg & 0xFFu), clear.xyz2a.value);
             runtime->gs().writeRegister(static_cast<uint8_t>(clear.xyz2b.reg & 0xFFu), clear.xyz2b.value);
             runtime->gs().writeRegister(static_cast<uint8_t>(clear.testb.reg & 0xFFu), clear.testb.value);
+#endif
         }
 
         void refreshPacketBuilderPendingCount(uint8_t *rdram, PS2Runtime *runtime, uint32_t stateAddr);
@@ -370,226 +372,6 @@ namespace ps2_stubs
         }
     }
 
-    void sceGifPkAddGsAD(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t stateAddr = getRegU32(ctx, 4);
-        uint32_t currentAddr = 0u;
-        if (!tryReadWordFromGuest(rdram, runtime, stateAddr, currentAddr))
-        {
-            return;
-        }
-
-        const uint64_t dataValue = GPR_U64(ctx, 6);
-        const uint64_t regValue = static_cast<uint64_t>(getRegU32(ctx, 5));
-        writeGuestU64(rdram, runtime, currentAddr, dataValue);
-        writeGuestU64(rdram, runtime, currentAddr + 8u, regValue);
-        writePacketBuilderCurrent(rdram, runtime, stateAddr, currentAddr + 16u);
-    }
-
-    void sceGifPkAddGsData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t stateAddr = getRegU32(ctx, 4);
-        uint32_t currentAddr = 0u;
-        if (!tryReadWordFromGuest(rdram, runtime, stateAddr, currentAddr))
-        {
-            return;
-        }
-
-        writeGuestU64(rdram, runtime, currentAddr, GPR_U64(ctx, 5));
-        writePacketBuilderCurrent(rdram, runtime, stateAddr, currentAddr + 8u);
-    }
-
-    void sceGifPkCloseGifTag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        (void)ctx;
-        closePacketGifTag(rdram, runtime, getRegU32(ctx, 4), 12u);
-    }
-
-    void sceGifPkCnt(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t stateAddr = getRegU32(ctx, 4);
-        const uint32_t countValue = getRegU32(ctx, 5);
-        const uint32_t extraValue = getRegU32(ctx, 6);
-        const uint32_t tagWord = getRegU32(ctx, 7) | 0x10000000u;
-        const uint32_t packetAddr = terminatePacketBuilderState(rdram, ctx, runtime);
-        const uint32_t words[4] = {tagWord, 0u, countValue, extraValue};
-        const uint32_t nextAddr = packetAddr + 16u;
-
-        writeGuestU32(rdram, runtime, stateAddr + 8u, packetAddr);
-        writeGuestBytes(rdram,
-                        runtime,
-                        packetAddr,
-                        reinterpret_cast<const uint8_t *>(words),
-                        sizeof(words));
-        writePacketBuilderCurrent(rdram, runtime, stateAddr, nextAddr);
-    }
-
-    void sceGifPkEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t stateAddr = getRegU32(ctx, 4);
-        const uint32_t countValue = getRegU32(ctx, 5);
-        const uint32_t extraValue = getRegU32(ctx, 6);
-        const uint32_t tagWord = getRegU32(ctx, 7) | 0x70000000u;
-        const uint32_t packetAddr = terminatePacketBuilderState(rdram, ctx, runtime);
-        const uint32_t words[4] = {tagWord, countValue, extraValue, 0u};
-        const uint32_t nextAddr = packetAddr + 16u;
-
-        writeGuestU32(rdram, runtime, stateAddr + 8u, packetAddr);
-        writeGuestBytes(rdram,
-                        runtime,
-                        packetAddr,
-                        reinterpret_cast<const uint8_t *>(words),
-                        sizeof(words));
-        writePacketBuilderCurrent(rdram, runtime, stateAddr, nextAddr);
-    }
-
-    void sceGifPkInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        initPacketBuilderState(rdram, ctx, runtime);
-    }
-
-    void sceGifPkOpenGifTag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        openPacketGifTag(rdram, ctx, runtime, getRegU32(ctx, 4), 12u);
-    }
-
-    void sceGifPkRef(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t stateAddr = getRegU32(ctx, 4);
-        const uint32_t refAddr = getRegU32(ctx, 5) & 0x9FFFFFFFu;
-        const uint32_t tagWord = getRegU32(ctx, 9) | getRegU32(ctx, 6) | 0x30000000u;
-        const uint32_t extra0 = getRegU32(ctx, 7);
-        const uint32_t extra1 = getRegU32(ctx, 8);
-        const uint32_t packetAddr = terminatePacketBuilderState(rdram, ctx, runtime);
-        const uint32_t words[4] = {tagWord, refAddr, extra0, extra1};
-
-        writeGuestBytes(rdram,
-                        runtime,
-                        packetAddr,
-                        reinterpret_cast<const uint8_t *>(words),
-                        sizeof(words));
-        writePacketBuilderCurrent(rdram, runtime, stateAddr, packetAddr + 16u);
-    }
-
-    void sceGifPkRefLoadImage(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t stateAddr = getRegU32(ctx, 4);
-        const uint32_t dbp = getRegU32(ctx, 5) & 0xFFFFu;
-        const uint32_t dpsm = getRegU32(ctx, 6) & 0xFFu;
-        const uint32_t dbw = getRegU32(ctx, 7) & 0xFFFFu;
-        uint32_t dataAddr = getRegU32(ctx, 8);
-        uint32_t qwcRemaining = getRegU32(ctx, 9);
-        const uint32_t dsax = getRegU32(ctx, 10);
-        const uint32_t dsay = getRegU32(ctx, 11);
-        const uint32_t width = readStackU32(rdram, ctx, 0);
-        const uint32_t height = readStackU32(rdram, ctx, 8);
-
-        // Open a 4-register A+D GIF tag and emit the GS load-image setup.
-        {
-            const uint32_t packetAddr = terminatePacketBuilderState(rdram, ctx, runtime);
-            const uint32_t words[4] = {0x10000000u, 0u, 0u, 0u};
-            writeGuestU32(rdram, runtime, stateAddr + 8u, packetAddr);
-            writeGuestBytes(rdram,
-                            runtime,
-                            packetAddr,
-                            reinterpret_cast<const uint8_t *>(words),
-                            sizeof(words));
-            writePacketBuilderCurrent(rdram, runtime, stateAddr, packetAddr + 16u);
-
-            // Seed an open A+D tag (nloop=0, EOP clear): closePacketGifTag adds the true
-            // appended qword count, so a pre-set nloop would double-count. Open variant
-            // (not makeGiftagAplusD) because that always sets EOP on this chained tag.
-            const uint64_t giftag[2] = {makeGiftagAplusDOpen(0u), 0xEULL};
-            uint32_t currentAddr = packetAddr + 16u;
-            writeGuestBytes(rdram, runtime, currentAddr, reinterpret_cast<const uint8_t *>(giftag), sizeof(giftag));
-            writePacketBuilderCurrent(rdram, runtime, stateAddr, currentAddr + 16u);
-            writeGuestU32(rdram, runtime, stateAddr + 12u, currentAddr);
-
-            const uint64_t bitbltbuf =
-                (static_cast<uint64_t>(dbp) << 32u) |
-                (static_cast<uint64_t>(dbw & 0xFFu) << 48u) |
-                (static_cast<uint64_t>(dpsm) << 56u);
-            const uint64_t trxpos =
-                (static_cast<uint64_t>(dsax) << 32u) |
-                (static_cast<uint64_t>(dsay) << 48u);
-            const uint64_t trxreg =
-                static_cast<uint64_t>(width) |
-                (static_cast<uint64_t>(height) << 32u);
-
-            {
-                uint32_t addr = 0u;
-                if (!tryReadWordFromGuest(rdram, runtime, stateAddr, addr))
-                {
-                    return;
-                }
-                writeGuestU64(rdram, runtime, addr, bitbltbuf);
-                writeGuestU64(rdram, runtime, addr + 8u, static_cast<uint64_t>(GS_REG_BITBLTBUF));
-                addr += 16u;
-                writeGuestU64(rdram, runtime, addr, trxpos);
-                writeGuestU64(rdram, runtime, addr + 8u, static_cast<uint64_t>(GS_REG_TRXPOS));
-                addr += 16u;
-                writeGuestU64(rdram, runtime, addr, trxreg);
-                writeGuestU64(rdram, runtime, addr + 8u, static_cast<uint64_t>(GS_REG_TRXREG));
-                addr += 16u;
-                writeGuestU64(rdram, runtime, addr, 0u);
-                writeGuestU64(rdram, runtime, addr + 8u, static_cast<uint64_t>(GS_REG_TRXDIR));
-                addr += 16u;
-                writePacketBuilderCurrent(rdram, runtime, stateAddr, addr);
-                closePacketGifTag(rdram, runtime, stateAddr, 12u);
-            }
-        }
-
-        while (qwcRemaining != 0u)
-        {
-            const uint32_t chunkQwc = std::min<uint32_t>(qwcRemaining, 32767u);
-
-            const uint32_t packetAddr = terminatePacketBuilderState(rdram, ctx, runtime);
-            const uint32_t words[4] = {0x10000000u, 0u, 0u, 0u};
-            writeGuestU32(rdram, runtime, stateAddr + 8u, packetAddr);
-            writeGuestBytes(rdram,
-                            runtime,
-                            packetAddr,
-                            reinterpret_cast<const uint8_t *>(words),
-                            sizeof(words));
-            writePacketBuilderCurrent(rdram, runtime, stateAddr, packetAddr + 16u);
-
-            const uint32_t reservedAddr = reservePacketBuilderWords(rdram, runtime, stateAddr, 4u);
-            const bool isLastChunk = (chunkQwc == qwcRemaining);
-            const uint64_t gifTag =
-                static_cast<uint64_t>(chunkQwc) |
-                (isLastChunk ? 0x0800000000008000ULL : 0x0800000000000000ULL);
-            writeGuestU64(rdram, runtime, reservedAddr, gifTag);
-            writeGuestU64(rdram, runtime, reservedAddr + 8u, 0u);
-
-            const uint32_t refPacketAddr = terminatePacketBuilderState(rdram, ctx, runtime);
-            const uint32_t refWords[4] = {0x30000000u | chunkQwc, dataAddr & 0x9FFFFFFFu, 0u, 0u};
-            writeGuestBytes(rdram,
-                            runtime,
-                            refPacketAddr,
-                            reinterpret_cast<const uint8_t *>(refWords),
-                            sizeof(refWords));
-            writePacketBuilderCurrent(rdram, runtime, stateAddr, refPacketAddr + 16u);
-
-            qwcRemaining -= chunkQwc;
-            dataAddr += chunkQwc * 16u;
-        }
-    }
-
-    void sceGifPkReset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        resetPacketBuilderState(rdram, ctx, runtime);
-    }
-
-    void sceGifPkReserve(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnU32(ctx, reservePacketBuilderWords(rdram, runtime, getRegU32(ctx, 4), getRegU32(ctx, 5)));
-    }
-
-    void sceGifPkTerminate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnU32(ctx, terminatePacketBuilderState(rdram, ctx, runtime));
-    }
-
     void sceGsExecLoadImage(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         uint32_t imgAddr = getRegU32(ctx, 4);
@@ -661,7 +443,9 @@ namespace ps2_stubs
         mem.writeIORegister(GIF_CHANNEL + 0x10u, pktAddr);
         mem.writeIORegister(GIF_CHANNEL + 0x20u, totalQwc & 0xFFFFu);
         mem.writeIORegister(GIF_CHANNEL + 0x00u, CHCR_STR_MODE0);
+#if !defined(__vita__) // (round RT2: the Vita's channel completes in writeIORegister; there is no GS to load into)
         mem.processPendingTransfers();
+#endif
         runtime->guestFree(pktAddr);
 
         setReturnS32(ctx, 0);
@@ -742,10 +526,17 @@ namespace ps2_stubs
         mem.writeIORegister(GIF_CHANNEL + 0x10u, pktAddr);
         mem.writeIORegister(GIF_CHANNEL + 0x20u, 5u);
         mem.writeIORegister(GIF_CHANNEL + 0x00u, CHCR_STR_MODE0);
+#if defined(__vita__)
+        // Round RT2: no GS local memory to read on the Vita (SotC never calls this: RT1's coverage runs).
+        static bool told = false;
+        if (!told)
+            std::fprintf(stderr, "[rt2] sceGsExecStoreImage: no GS on the Vita, %08x left as it was\n", dstAddr), told = true;
+#else
         mem.processPendingTransfers();
 
         ps2TraceGuestRangeWrite(rdram, dstAddr, totalImageBytes, "sceGsExecStoreImage", ctx);
         runtime->gs().consumeLocalToHostBytes(dst, totalImageBytes);
+#endif
         runtime->guestFree(pktAddr);
 
         setReturnS32(ctx, 0);
@@ -839,7 +630,9 @@ namespace ps2_stubs
                         mem.writeIORegister(GIF_CHANNEL + 0x10u, pktAddr);
                         mem.writeIORegister(GIF_CHANNEL + 0x20u, 8u);
                         mem.writeIORegister(GIF_CHANNEL + 0x00u, CHCR_STR_MODE0);
+#if !defined(__vita__) // (round RT2: on the Vita the started channel is done in writeIORegister: no GS to set up)
                         mem.processPendingTransfers();
+#endif
                         runtime->guestFree(pktAddr);
                     }
                     else
@@ -863,77 +656,6 @@ namespace ps2_stubs
         (void)rdram;
         (void)ctx;
         (void)runtime;
-        setReturnS32(ctx, 0);
-    }
-
-    void sceGsSetDefDBuffDc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t envAddr = getRegU32(ctx, 4);
-        uint32_t psm = getRegU32(ctx, 5);
-        uint32_t w = getRegU32(ctx, 6);
-        uint32_t h = getRegU32(ctx, 7);
-        const GsTrailingArgs3 trailing = decodeGsTrailingArgs3(rdram, ctx);
-        const uint32_t ztest = trailing.arg0;
-        const uint32_t zpsm = trailing.arg1;
-        const uint32_t clear = trailing.arg2;
-
-        if (w == 0u)
-        {
-            w = 640u;
-        }
-        if (h == 0u)
-        {
-            h = 448u;
-        }
-
-        const uint32_t fbw = std::max<uint32_t>(1u, (w + 63u) / 64u);
-        const uint64_t pmode = makePmode(1u, 1u, 0u, 0u, 0u, 0x80u);
-        const uint64_t smode2 =
-            (static_cast<uint64_t>(g_gparam.interlace & 0x1u) << 0) |
-            (static_cast<uint64_t>(g_gparam.ffmode & 0x1u) << 1);
-        const uint64_t display = makeDisplay(636u, 32u, 0u, 0u, w - 1u, h - 1u);
-
-        const int32_t drawWidth = static_cast<int32_t>(w);
-        const int32_t drawHeight = static_cast<int32_t>(h);
-
-        uint32_t zbufAddr = 0u;
-        {
-            R5900Context temp = *ctx;
-            sceGszbufaddr(rdram, &temp, runtime);
-            zbufAddr = getRegU32(&temp, 2);
-        }
-
-        const uint32_t fbp1 = zbufAddr;
-        const uint64_t dispfb0 = makeDispFb(fbp1, fbw, psm, 0u, 0u);
-        const uint64_t dispfb1 = makeDispFb(0u, fbw, psm, 0u, 0u);
-
-        GsDBuffDcMem db{};
-        db.disp[0].pmode = pmode;
-        db.disp[0].smode2 = smode2;
-        db.disp[0].dispfb = dispfb0;
-        db.disp[0].display = display;
-        db.disp[0].bgcolor = 0u;
-        db.disp[1] = db.disp[0];
-        db.disp[1].dispfb = dispfb1;
-
-        const bool seedClear = clear != 0u;
-        db.giftag0 = {makeGiftagAplusD(seedClear ? 22u : 16u), 0xEULL};
-        seedGsDrawEnv1(db.draw01, drawWidth, drawHeight, 0u, fbw, psm, zbufAddr, zpsm, ztest, false);
-        seedGsDrawEnv2(db.draw02, drawWidth, drawHeight, 0u, fbw, psm, zbufAddr, zpsm, ztest, false);
-        db.giftag1 = db.giftag0;
-        seedGsDrawEnv1(db.draw11, drawWidth, drawHeight, fbp1, fbw, psm, zbufAddr, zpsm, ztest, false);
-        seedGsDrawEnv2(db.draw12, drawWidth, drawHeight, fbp1, fbw, psm, zbufAddr, zpsm, ztest, false);
-        if (seedClear)
-        {
-            seedGsClearPacket(db.clear0, drawWidth, drawHeight, 0u, ztest, false);
-            seedGsClearPacket(db.clear1, drawWidth, drawHeight, 0u, ztest, true);
-        }
-
-        if (!writeGsDBuffDc(rdram, envAddr, db))
-        {
-            setReturnS32(ctx, -1);
-            return;
-        }
         setReturnS32(ctx, 0);
     }
 
@@ -1062,49 +784,6 @@ namespace ps2_stubs
         setReturnS32(ctx, 8);
     }
 
-    void sceGsSetDefDrawEnv2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        uint32_t envAddr = getRegU32(ctx, 4);
-        uint32_t param_2 = getRegU32(ctx, 5);
-        int32_t w = static_cast<int32_t>(static_cast<int16_t>(getRegU32(ctx, 6) & 0xFFFF));
-        int32_t h = static_cast<int32_t>(static_cast<int16_t>(getRegU32(ctx, 7) & 0xFFFF));
-        const GsTrailingArgs2 trailing = decodeGsTrailingArgs2(rdram, ctx);
-        uint32_t param_5 = trailing.arg0;
-        uint32_t param_6 = trailing.arg1;
-
-        if (w <= 0)
-            w = 640;
-        if (h <= 0)
-            h = 448;
-
-        uint32_t psm = param_2 & 0xFU;
-        uint32_t fbw = ((static_cast<uint32_t>(w) + 63u) >> 6) & 0x3FU;
-        sceGszbufaddr(rdram, ctx, runtime);
-        int32_t zbuf = static_cast<int32_t>(static_cast<int16_t>(getRegU32(ctx, 2) & 0xFFFF));
-
-        GsDrawEnv2Mem env{};
-        seedGsDrawEnv2(env,
-                       w,
-                       h,
-                       0u,
-                       fbw,
-                       psm,
-                       static_cast<uint32_t>(zbuf),
-                       param_6 & 0xFu,
-                       param_5 & 0x3u,
-                       (param_2 & 2u) != 0u);
-
-        uint8_t *const ptr = getMemPtr(rdram, envAddr);
-        if (!ptr)
-        {
-            setReturnS32(ctx, 8);
-            return;
-        }
-
-        std::memcpy(ptr, &env, sizeof(env));
-        setReturnS32(ctx, 8);
-    }
-
     void sceGsSetDefLoadImage(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         uint32_t imgAddr = getRegU32(ctx, 4);
@@ -1121,69 +800,6 @@ namespace ps2_stubs
 
         writeGsImage(rdram, imgAddr, img);
         setReturnS32(ctx, 0);
-    }
-
-    void sceGsSetDefStoreImage(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        sceGsSetDefLoadImage(rdram, ctx, runtime);
-    }
-
-    void sceGsSwapDBuffDc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t envAddr = getRegU32(ctx, 4);
-        const uint32_t which = getRegU32(ctx, 5) & 1u;
-
-        GsDBuffDcMem db{};
-        if (!runtime || !readGsDBuffDc(rdram, envAddr, db))
-        {
-            setReturnS32(ctx, -1);
-            return;
-        }
-
-        applyGsDispEnv(runtime, db.disp[which]);
-        static uint32_t s_swapDbuffLogCount = 0u;
-        if (s_swapDbuffLogCount < 32u)
-        {
-            const uint32_t dispFbp = static_cast<uint32_t>(db.disp[which].dispfb & 0x1FFu);
-            const uint32_t clearContext = (which == 0u)
-                                              ? static_cast<uint32_t>((db.clear0.prim.value >> 9) & 0x1u)
-                                              : static_cast<uint32_t>((db.clear1.prim.value >> 9) & 0x1u);
-            PS2_IF_AGRESSIVE_LOGS({
-                RUNTIME_LOG("[gs:swapdbuff] which=" << which
-                                                    << " env=0x" << std::hex << envAddr
-                                                    << " dispfb=0x" << db.disp[which].dispfb
-                                                    << " display=0x" << db.disp[which].display
-                                                    << " pmode=0x" << db.disp[which].pmode
-                                                    << " dispFbp=" << dispFbp
-                                                    << " clearCtxt=" << clearContext
-                                                    << std::dec << std::endl);
-            });
-            ++s_swapDbuffLogCount;
-        }
-        if (which == 0u)
-        {
-            applyGsRegPairs(runtime, reinterpret_cast<const GsRegPairMem *>(&db.draw01), 8u);
-            applyGsRegPairs(runtime, reinterpret_cast<const GsRegPairMem *>(&db.draw02), 8u);
-            if (hasSeededGsClearPacket(db.clear0))
-            {
-                const uint32_t clearContext = static_cast<uint32_t>((db.clear0.prim.value >> 9) & 0x1u);
-                runtime->gs().clearFramebufferContext(clearContext, static_cast<uint32_t>(db.clear0.rgbaq.value));
-            }
-            applyGsClearPacket(runtime, db.clear0);
-        }
-        else
-        {
-            applyGsRegPairs(runtime, reinterpret_cast<const GsRegPairMem *>(&db.draw11), 8u);
-            applyGsRegPairs(runtime, reinterpret_cast<const GsRegPairMem *>(&db.draw12), 8u);
-            if (hasSeededGsClearPacket(db.clear1))
-            {
-                const uint32_t clearContext = static_cast<uint32_t>((db.clear1.prim.value >> 9) & 0x1u);
-                runtime->gs().clearFramebufferContext(clearContext, static_cast<uint32_t>(db.clear1.rgbaq.value));
-            }
-            applyGsClearPacket(runtime, db.clear1);
-        }
-
-        setReturnS32(ctx, static_cast<int32_t>(which ^ 1u));
     }
 
     void sceGsSwapDBuff(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -1218,7 +834,9 @@ namespace ps2_stubs
 
         if (mode == 0)
         {
+#if !defined(__vita__) // (round RT2: nothing is ever pending on the Vita)
             mem.processPendingTransfers();
+#endif
 
             uint32_t count = 0;
             constexpr uint32_t kTimeout = 0x1000000;
@@ -1373,30 +991,6 @@ namespace ps2_stubs
         setReturnS32(ctx, 0);
     }
 
-    void sceVif1PkAddGsAD(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t stateAddr = getRegU32(ctx, 4);
-        uint32_t currentAddr = 0u;
-        if (!tryReadWordFromGuest(rdram, runtime, stateAddr, currentAddr))
-        {
-            return;
-        }
-
-        const uint64_t dataValue = GPR_U64(ctx, 6);
-        const uint32_t words[4] = {
-            static_cast<uint32_t>(dataValue & 0xFFFFFFFFu),
-            static_cast<uint32_t>(dataValue >> 32u),
-            getRegU32(ctx, 5),
-            0u,
-        };
-        writeGuestBytes(rdram,
-                        runtime,
-                        currentAddr,
-                        reinterpret_cast<const uint8_t *>(words),
-                        sizeof(words));
-        writePacketBuilderCurrent(rdram, runtime, stateAddr, currentAddr + 16u);
-    }
-
     void sceVif1PkAlign(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         alignPacketBuilderState(rdram,
@@ -1404,24 +998,6 @@ namespace ps2_stubs
                                 getRegU32(ctx, 4),
                                 getRegU32(ctx, 5),
                                 getRegU32(ctx, 6));
-    }
-
-    void sceVif1PkCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t stateAddr = getRegU32(ctx, 4);
-        const uint32_t refAddr = getRegU32(ctx, 5) & 0x9FFFFFFFu;
-        const uint32_t tagWord = getRegU32(ctx, 6) | 0x50000000u;
-        const uint32_t packetAddr = terminatePacketBuilderState(rdram, ctx, runtime);
-        const uint32_t words[2] = {tagWord, refAddr};
-
-        writeGuestU32(rdram, runtime, stateAddr + 8u, packetAddr);
-        writeGuestBytes(rdram,
-                        runtime,
-                        packetAddr,
-                        reinterpret_cast<const uint8_t *>(words),
-                        sizeof(words));
-        writePacketBuilderCurrent(rdram, runtime, stateAddr, packetAddr + 8u);
-        writeGuestU32(rdram, runtime, stateAddr + 12u, 0u);
     }
 
     void sceVif1PkCloseDirectCode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -1522,16 +1098,6 @@ namespace ps2_stubs
     {
         resetPacketBuilderState(rdram, ctx, runtime);
         writeGuestU32(rdram, runtime, getRegU32(ctx, 4) + 20u, 0u);
-    }
-
-    void sceVif1PkReserve(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t stateAddr = getRegU32(ctx, 4);
-        const uint32_t wordCount = getRegU32(ctx, 5);
-        uint32_t currentAddr = 0u;
-        tryReadWordFromGuest(rdram, runtime, stateAddr, currentAddr);
-        const uint32_t reservedAddr = reservePacketBuilderWords(rdram, runtime, stateAddr, wordCount);
-        setReturnU32(ctx, reservedAddr);
     }
 
     void sceVif1PkTerminate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
