@@ -1,15 +1,15 @@
-// raylib subset for the PS Vita: video on vitaGL (GXM), audio through SDL2,
-// controls from the Vita system libraries. See raylib.h.
+// raylib subset for the PS Vita: video on vitaGL (GXM), audio and controls from the Vita system libraries
+// (sceAudioOut, sceCtrl, sceTouch). See raylib.h.
 
 #include "raylib.h"
 #include "../../../include/runtime/ps2_diag.h" // round F1: the debug switches compiled out of a release build
 
-#include <SDL2/SDL.h>
 #include <vitaGL.h>
 #include <psp2/ctrl.h>
 #include <psp2/display.h>
 #include <psp2/kernel/threadmgr.h>
 #include <psp2/appmgr.h>
+#include <psp2/audioout.h>
 #include <psp2/io/dirent.h>
 #include <psp2/io/fcntl.h>
 #include <psp2/io/stat.h>
@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -774,9 +775,17 @@ namespace
     SceCtrlData g_pad{};
     bool g_rearLeft = false, g_rearRight = false;
 
-    // Audio
-    SDL_AudioDeviceID g_audioDevice = 0;
+    // Audio: one port of the system's sound output, fed by a thread of its own (round SZ2: in place of SDL2, the
+    // way SDL2 2.32.8's Vita driver drove it: the main port at 48 kHz, stereo s16, the buffer's frames a multiple of
+    // 64, two buffers 64-byte aligned used in turn, full volume on both channels, sceAudioOutOutput blocking until
+    // the previous buffer has played; the thread at priority 64 (SDL's "time critical"; its -1 after that was
+    // refused, a user thread's highest is 64), 64 KB of stack, any core; silence until PlayAudioStream).
+    int g_audioPort = -1;
+    SceUID g_audioThread = -1;
+    int16_t *g_audioRaw = nullptr;
+    std::atomic<bool> g_audioRun{false}, g_audioPaused{true};
     int g_audioBufferFrames = 1024;
+    int g_audioFrames = 0; // the port's, once open
     std::atomic<AudioCallback> g_audioCallback{nullptr};
 
     void pollInput()
@@ -816,13 +825,22 @@ namespace
         }
     }
 
-    void audioThunk(void *, Uint8 *stream, int bytes)
+    int audioThread(SceSize, void *)
     {
-        const unsigned int frames = static_cast<unsigned int>(bytes) / 4u; // s16 stereo
-        if (AudioCallback callback = g_audioCallback.load(std::memory_order_acquire))
-            callback(stream, frames);
-        else
-            std::memset(stream, 0, static_cast<size_t>(bytes));
+        const unsigned int frames = static_cast<unsigned int>(g_audioFrames);
+        const size_t bytes = frames * 4u; // s16 stereo
+        for (int next = 0; g_audioRun.load(std::memory_order_acquire); next ^= 1)
+        {
+            int16_t *const buffer = g_audioRaw + next * frames * 2u;
+            AudioCallback callback = g_audioCallback.load(std::memory_order_acquire);
+            if (callback && !g_audioPaused.load(std::memory_order_acquire))
+                callback(buffer, frames);
+            else
+                std::memset(buffer, 0, bytes);
+            sceAudioOutOutput(g_audioPort, buffer); // returns once the previous buffer has played
+        }
+        sceAudioOutOutput(g_audioPort, nullptr); // (waits for the last buffer)
+        return sceKernelExitDeleteThread(0);
     }
 }
 
@@ -917,9 +935,6 @@ void InitWindow(int, int, const char *)
     std::fprintf(stderr, "[vita] clocks: cpu %d MHz, bus %d, gpu %d, xbar %d\n", scePowerGetArmClockFrequency(), scePowerGetBusClockFrequency(),
                  scePowerGetGpuClockFrequency(), scePowerGetGpuXbarClockFrequency());
     bootMark("window: clocks set");
-    if (SDL_Init(SDL_INIT_AUDIO) != 0)
-        std::fprintf(stderr, "[vita] SDL_Init failed: %s\n", SDL_GetError());
-    bootMark("window: SDL up");
     // Shaders are compiled at run time (libshacccg). SOTC_SHADER_FAST=0
     // (round 65c, testing): no fast math / precision / int, kept in a cache
     // of its own (the seed and the fast cache hold the fast binaries).
@@ -1076,7 +1091,7 @@ void InitWindow(int, int, const char *)
     sceTouchSetSamplingState(SCE_TOUCH_PORT_BACK, SCE_TOUCH_SAMPLING_STATE_START);
     // (Round AS1: the splash's first picture is the system's pic0.png, on screen until the main thread's loop draws.)
     bootMark("window: splash");
-    g_startCounter = SDL_GetPerformanceCounter();
+    g_startCounter = sceKernelGetProcessTimeWide();
 }
 
 void CloseWindow(void)
@@ -1086,7 +1101,7 @@ void CloseWindow(void)
             glDeleteTextures(1, &slot.texture);
     g_textures.clear();
     g_glReady = false; // vitaGL has no shutdown: the process ends next
-    SDL_Quit();
+    CloseAudioDevice();
 }
 
 bool WindowShouldClose(void) { return g_quit; }
@@ -1101,9 +1116,8 @@ int GetFPS(void) { return g_fps; }
 double GetTime(void)
 {
     if (g_startCounter == 0)
-        g_startCounter = SDL_GetPerformanceCounter();
-    return static_cast<double>(SDL_GetPerformanceCounter() - g_startCounter) /
-           static_cast<double>(SDL_GetPerformanceFrequency());
+        g_startCounter = sceKernelGetProcessTimeWide();
+    return static_cast<double>(sceKernelGetProcessTimeWide() - g_startCounter) / 1e6; // (microseconds, as SDL2's Vita timer)
 }
 
 int GetScreenWidth(void) { return g_width; }
@@ -1602,27 +1616,62 @@ float GetGamepadAxisMovement(int gamepad, int axis)
 
 void InitAudioDevice(void)
 {
-    if (g_audioDevice != 0)
+    if (g_audioPort >= 0)
         return;
-    SDL_AudioSpec want{}, have{};
-    want.freq = 48000;
-    want.format = AUDIO_S16SYS;
-    want.channels = 2;
-    want.samples = static_cast<Uint16>(g_audioBufferFrames);
-    want.callback = audioThunk;
-    g_audioDevice = SDL_OpenAudioDevice(nullptr, 0, &want, &have, 0);
-    if (g_audioDevice == 0)
-        std::fprintf(stderr, "[vita] SDL audio failed: %s\n", SDL_GetError());
+    g_audioFrames = (g_audioBufferFrames + 63) & ~63; // the port takes a multiple of 64
+    g_audioRaw = static_cast<int16_t *>(memalign(64, static_cast<size_t>(g_audioFrames) * 4u * 2u));
+    if (!g_audioRaw)
+    {
+        std::fprintf(stderr, "[vita] audio failed: no buffer\n");
+        return;
+    }
+    std::memset(g_audioRaw, 0, static_cast<size_t>(g_audioFrames) * 4u * 2u);
+    g_audioPort = sceAudioOutOpenPort(SCE_AUDIO_OUT_PORT_TYPE_MAIN, g_audioFrames, 48000, SCE_AUDIO_OUT_MODE_STEREO);
+    if (g_audioPort < 0)
+    {
+        std::fprintf(stderr, "[vita] audio failed: sceAudioOutOpenPort = 0x%08x\n", static_cast<unsigned>(g_audioPort));
+        g_audioPort = -1;
+        std::free(g_audioRaw);
+        g_audioRaw = nullptr;
+        return;
+    }
+    int volume[2] = {SCE_AUDIO_VOLUME_0DB, SCE_AUDIO_VOLUME_0DB};
+    sceAudioOutSetVolume(g_audioPort, static_cast<SceAudioOutChannelFlag>(SCE_AUDIO_VOLUME_FLAG_L_CH | SCE_AUDIO_VOLUME_FLAG_R_CH), volume);
+    g_audioPaused.store(true, std::memory_order_release);
+    g_audioRun.store(true, std::memory_order_release);
+    g_audioThread = sceKernelCreateThread("audio_out", audioThread, 64, 0x10000, 0, 0, nullptr);
+    if (g_audioThread < 0 || sceKernelStartThread(g_audioThread, 0, nullptr) < 0)
+    {
+        std::fprintf(stderr, "[vita] audio failed: thread 0x%08x\n", static_cast<unsigned>(g_audioThread));
+        if (g_audioThread >= 0)
+            sceKernelDeleteThread(g_audioThread);
+        g_audioThread = -1;
+        g_audioRun.store(false, std::memory_order_release);
+        sceAudioOutReleasePort(g_audioPort);
+        g_audioPort = -1;
+        std::free(g_audioRaw);
+        g_audioRaw = nullptr;
+    }
 }
 
 void CloseAudioDevice(void)
 {
-    if (g_audioDevice != 0)
-        SDL_CloseAudioDevice(g_audioDevice);
-    g_audioDevice = 0;
+    if (g_audioPort < 0)
+        return;
+    if (g_audioThread >= 0)
+    {
+        g_audioRun.store(false, std::memory_order_release);
+        SceUInt timeout = 1000000;
+        sceKernelWaitThreadEnd(g_audioThread, nullptr, &timeout);
+        g_audioThread = -1;
+    }
+    sceAudioOutReleasePort(g_audioPort);
+    g_audioPort = -1;
+    std::free(g_audioRaw);
+    g_audioRaw = nullptr;
 }
 
-bool IsAudioDeviceReady(void) { return g_audioDevice != 0; }
+bool IsAudioDeviceReady(void) { return g_audioPort >= 0; }
 void SetAudioStreamBufferSizeDefault(int size) { g_audioBufferFrames = std::max(256, size); }
 
 AudioStream LoadAudioStream(unsigned int sampleRate, unsigned int sampleSize, unsigned int channels)
@@ -1638,6 +1687,6 @@ void SetAudioStreamCallback(AudioStream, AudioCallback callback) { g_audioCallba
 
 void PlayAudioStream(AudioStream)
 {
-    if (g_audioDevice != 0)
-        SDL_PauseAudioDevice(g_audioDevice, 0);
+    if (g_audioPort >= 0)
+        g_audioPaused.store(false, std::memory_order_release);
 }
