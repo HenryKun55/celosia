@@ -483,13 +483,11 @@
     uint32_t PauseCamFinalizer(uint32_t a0);
     uint32_t CheckDemoCameraOrientFinished(S6833 a0);
     uint32_t getDemoEnableFlag();
-    uint32_t demoscrCheckDemoFinish();
     uint64_t demoscrCheckDemoCutSkip();
     uint32_t endingflowTickAdpcmSeq(uint32_t a0);
     uint32_t gamecore_sub_0134D920(S6907 t0);
     RetVF initFadeParam(S6915 a0, float f12);
     RetVF setFadeParam(S6916 a0, uint32_t a1, float f12, float f13);
-    RetVF calcFadeParam(S6917 a0);
     RetVF checkFadeParam(S6918 a0);
     uint64_t fadeChkStat(uint64_t a0);
     uint32_t setTreeId(uint32_t a0);
@@ -757,7 +755,6 @@
     uint32_t getLastPassageAreaIdx(S9065 a0);
     uint32_t getNowPassagePointIdx(S9066 a0);
     uint32_t getNowPassageAreaIdx(S9067 a0);
-    RetVF setSearchRadius(S1105 a0, float f12);
     uint32_t setSearchPointMax(S1105 a0, uint64_t a1);
     void setPathRayWideParam(S1105 a0, uint32_t a1, float f12);
     void resetPassageWork(S1105 a0);

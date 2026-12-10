@@ -129,22 +129,6 @@ L_145c948:
     }
 }
 
-// initSScriptSystem (0x1465318-0x1465330)
-void initSScriptSystem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    uint32_t a0 = Ps2GprU32(ctx, 4), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    sp = sp - 0x10u;
-    a0 = 1u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = 0x13CF9C8u;
-        PS2_TAIL_GUEST_KNOWN(0x13CF9C8u, scrRunM_0x13cf9c8); return;
-    }
-}
-
 }
 
 #pragma GCC diagnostic pop

@@ -333,6 +333,21 @@ class Func:
                 if v in live:
                     order.append(v)
         s.nodes = order
+        # round NB7 (docs/decomp_nb7.md section 1): a high half the game's linker writes (linkhi, read at run time) never meets a constant
+        # low half: that pair is an address of neither state of the module (demo_op1's linkhi() + 0x7b60 with the module loaded). After
+        # nb_abi.placeholder_sites pairs by function and nb_ssa.ins reads relocated immediates on such a hi at run time, a constant left
+        # here is a shape the tools do not know: the function is refused, never written wrong.
+        def fromhi(x, seen):
+            x = B.lo(x) if hasattr(B, 'lo') else x
+            if x.op == 'linkhi':
+                return True
+            if x.op == 'phi' and x not in seen:
+                seen.add(x)
+                return any(fromhi(y, seen) for y in x.a)
+            return False
+        for v in order:
+            if (v.op == 'add' and len(v.a) == 2 and v.a[1].op == 'const' or v.op in ('load', 'store') and isinstance(v.k, tuple) and v.k[1]) and fromhi(v.a[0], set()):
+                raise Refuse('linked high half with a constant low half')
         for v in order:
             for x in v.a:
                 s.users[x].append(v)

@@ -5617,10 +5617,9 @@ inline int32_t opflowTitleDmoeEnd()
 }
 
 // opflowSetDemoFrame (0x13576d8)
-inline float opflowSetDemoFrame(float x1)
+inline void opflowSetDemoFrame(float x1)
 {
     g::f32_011e3ed8 = fdiv(fin(x1), 3e+01f);
-    return 3e+01f;
 }
 
 // opflowChkAbort (0x13576f8)
@@ -6615,12 +6614,11 @@ inline int32_t bossDemoPlayerBreakDownEnd()
 }
 
 // AI_InitAnimalOptimize (0x13d38a0)
-inline float AI_InitAnimalOptimize(gptr<S8056> p1)
+inline void AI_InitAnimalOptimize(gptr<S8056> p1)
 {
     p1->i32_0008 = 0;
     p1->i32_0000 = 1;
     p1->f32_0004 = 3e+01f;
-    return 3e+01f;
 }
 
 // AI_InitAnimalLayout (0x13d3980)

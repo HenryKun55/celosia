@@ -571,6 +571,10 @@ class Builder:
         c, g, sg, o2 = self.const, self.g, self.sg, self.op2
         if pc in self.P.dynlink:
             return self.linkedins(w, pc)
+        # round NB7: a relocated immediate on a hi read at run time is read at run time too, whatever list it is on (the pair is one
+        # reference: a constant low half beside a linked high half is an address that exists in neither state of the module)
+        if pc in getattr(self.P, 'dynall', ()) and op != 0x0F and (op == 9 or op in LOADS or op in STORES) and self.lo(g(rs)).op == 'linkhi':
+            return self.linkedins(w, pc)
         if op == 0:
             if fn == 0:
                 return sg(rd, o2('shl', g(rt), c(sa)))

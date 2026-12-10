@@ -76,7 +76,7 @@ def locname(x):
     return {FCC: 'fcc', FACC: 'facc', HI: 'hi', LO: 'lo', HI1: 'hi1', LO1: 'lo1', SA: 'sa', VACC: 'vacc', VQ: 'vq', VST: 'vst', VII: 'vi_i', VR: 'vr'}.get(x, '?')
 
 
-CSMAY = os.environ.get('NB6_CSMAY', '0') == '1'  # round NB6: the sub-thread switch's interface before MUST / MAY (off: section 0 of docs/decomp_nb6.md)
+CSMAY = os.environ.get('NB6_CSMAY', '1') == '1'  # round NB6: the sub-thread switch's interface before MUST / MAY (round NB7: on by default; NB6_CSMAY=0 gives NB6's order)
 
 # registers saved and put back as a whole, in two functions: the sub-thread switch, the VU0 register file's push / pop
 CONTEXT_SWITCH = (0x1C9A40, 0x1B8668, 0x1B8770)
@@ -330,14 +330,30 @@ class Fn:
 PLACEHOLDER = 0x1B7B60  # what the recompiler's ELF holds where a module refers to a symbol the game's linker resolves (tools/nb_linked.py)
 
 
-def placeholder_sites(elf, dyn):
+def placeholder_sites(elf, dyn, starts=None):
     """round NB5 (docs/decomp_nb5.md): the relocation sites (build/recomp/game/dynamic_imm.txt) whose word in the recompiler's ELF still
     holds the placeholder: a lui 0x1b and the instructions that add 0x7b60 to it, a jal / j to 0x1b7b60. The game's linker writes them
     when it loads the module that defines the symbol and writes the placeholder back when it unloads it (a boot menu module: the live
     words of bootmccheckscript read lui 0x18a / lw -0x4630 at 5 s, lui 0x1b / lw 0x7b60 later), so no set of RAM dumps can call one a
-    constant: a native reads each one at run time, as the recompiled code does. The rest are fixed (the ELF resolved them)."""
+    constant: a native reads each one at run time, as the recompiled code does. The rest are fixed (the ELF resolved them).
+
+    Round NB7 (docs/decomp_nb7.md section 1): the pairing is by function, not by a 400-byte window. NB5 paired an immediate with the
+    nearest relocated lui of its base register at most 400 bytes before it, and listed the lui only through such a pair. A script body
+    keeps the lui in a callee-saved register across its calls (demo_op1: lui s6, 0x1b at its entry, `lw v0, 0x7b60(s6)` 950 bytes
+    later in its wait loop), so the far immediates stayed constants beside a hi read at run time: linkhi() + 0x7b60, an address that
+    exists only while the module is NOT loaded; with the module loaded the native read the demo manager's class from a wrong word and
+    the opening's cinematic ended at once (NB6's NB6_CSMAY build v5). Now every relocated lui of the placeholder's hi is a site (178 of
+    them had no immediate within 400 bytes: a lui in a branch's delay slot, a second lui of the same register on another path, or
+    0x7b6c / 0x7b70 immediates, the symbol plus an offset), and so is every relocated immediate whose nearest relocated lui of its
+    base register before it in its function is one, at any distance, or whose immediate is the placeholder's low half plus a small
+    offset (0x7b60-0x7b7f). Reading a relocated word at run time is what the recompiled code does, so a site listed here that the
+    linker never changes costs a load, never a wrong value. nb_ssa.py ins() reads any other relocated immediate on a run-time hi at run
+    time too, and nb_decomp.py refuses a function where a hi read at run time still meets a constant immediate."""
     ds = set(dyn)
     out = set()
+    if starts is None:
+        starts = sorted(int(p[1], 16) for p in (l.strip().split(',') for l in open(main_repo() + '/build/recomp/game/functions.csv')) if len(p) == 4 and p[1].startswith('0x'))
+    hi = PLACEHOLDER >> 16
     for a in dyn:
         i = elf.read32(a)
         if i is None:
@@ -347,11 +363,19 @@ def placeholder_sites(elf, dyn):
             if (a & 0xF0000000) | (i & 0x3FFFFFF) << 2 == PLACEHOLDER:
                 out.add(a)
             continue
-        if op == 0x0F or (i & 0xFFFF) != PLACEHOLDER & 0xFFFF:
+        if op == 0x0F:
+            if i & 0xFFFF == hi:
+                out.add(a)
             continue
-        # the lui this immediate adds to: the nearest relocated lui of its base register before it (as tools/nb_linked.py pairs them)
-        h = next((b for b in range(a - 4, a - 400, -4) if b in ds and elf.read32(b) >> 26 == 0x0F and elf.read32(b) >> 16 & 31 == i >> 21 & 31), None)
-        if h is not None and elf.read32(h) & 0xFFFF == PLACEHOLDER >> 16:
+        if PLACEHOLDER & 0xFFFF <= i & 0xFFFF < (PLACEHOLDER & 0xFFFF) + 0x20:
+            out.add(a)
+            continue
+        # the lui this immediate adds to: the nearest relocated lui of its base register before it in its function (as tools/nb_linked.py
+        # pairs them, without its 400-byte window)
+        k = bisect.bisect_right(starts, a) - 1
+        f0 = starts[k] if k >= 0 else a - 400
+        h = next((b for b in range(a - 4, f0 - 4, -4) if b in ds and elf.read32(b) >> 26 == 0x0F and elf.read32(b) >> 16 & 31 == i >> 21 & 31), None)
+        if h is not None and elf.read32(h) & 0xFFFF == hi:
             out |= {a, h}
     return out
 
@@ -379,7 +403,8 @@ class Program:
         # them in 18 natives of PG1's 67c57afc, the colossi's *BodyExpression among them; with GAMECORE's BLOCK functions bootChooseLangScript
         # and bootmccheckscript read the boot menu's class at 0x1b7b60: the boot's black screen)
         dyn = [int(x, 16) for x in open(mr + '/build/recomp/game/dynamic_imm.txt') if x[0] != '#' and x.strip()]
-        self.dynlink |= placeholder_sites(self.elf, dyn) - set(self.linked)
+        self.dynlink |= placeholder_sites(self.elf, dyn, self.starts) - set(self.linked)
+        self.dynall = set(dyn)  # round NB7: every relocated word (nb_ssa.py ins(): one on a hi read at run time is read at run time too)
 
     def owner(self, p):
         i = bisect.bisect_right(self.starts, p) - 1
@@ -836,8 +861,9 @@ def analyse(P, extra_results=(), hosts=(), log=None, seeds=True):
     # the sub-thread switch (isysWakeupSubThread) saves and restores every register: to its callers, an ordinary call. Round NB6: set before
     # MUST / MAY are computed (it was set after them, so the switch's own MIPS, which loads every register from the other sub-thread's save
     # area, had already put s0-s8 / f20-f31 / ra in the MAY of every function that calls it: scrRun and its 192 callers were refused, a
-    # caller reading s2 after the call). NOT SHIPPED (docs/decomp_nb6.md section 0): with it the script VM's callers convert, and the opening
-    # and the title flyover lose their cinematic flow (bisect w1 / w2 / w3); off unless NB6_CSMAY=1 (the cache key includes the knob)
+    # caller reading s2 after the call). NB6 kept it off: with it the opening's and the title's cinematics were skipped. Round NB7 found
+    # why (docs/decomp_nb7.md section 1): not this order but placeholder_sites' 400-byte window (demo_op1 / demo_title read the demo manager
+    # through a linked hi and a constant lo); fixed there, so this is on by default (NB6_CSMAY=0: the old order; the cache key has the knob)
     if CSMAY:
         for a in CONTEXT_SWITCH:
             fns[a].bad = 'context switch'

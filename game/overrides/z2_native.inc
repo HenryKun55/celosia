@@ -3874,12 +3874,6 @@ inline uint32_t getDemoEnableFlag()
     const uint32_t r0 = nb::getDemoEnableFlag(); return (uint32_t)(r0);
 }
 
-// demoscrCheckDemoFinish (0x134c838): nb1: the native nb::demoscrCheckDemoFinish with the typed text's signature
-inline uint32_t demoscrCheckDemoFinish()
-{
-    const uint32_t r0 = nb::demoscrCheckDemoFinish(); return (uint32_t)(r0);
-}
-
 // demoscrCheckDemoCutSkip (0x134c850): nb1: the native nb::demoscrCheckDemoCutSkip with the typed text's signature
 inline uint64_t demoscrCheckDemoCutSkip()
 {
@@ -3926,12 +3920,6 @@ inline RetVF setFadeParam(S6916 a0, uint32_t a1, float f12, float f13)
     a0.f32_000c(f12);
     a0.f32_0004(f1);
     return RetVF{(uint64_t)z2f::sx64(v0), f0};
-}
-
-// calcFadeParam (0x134db98): nb1: the native nb::calcFadeParam with the typed text's signature
-inline RetVF calcFadeParam(S6917 a0)
-{
-    nb::calcFadeParam(a0.a); return RetVF{0, 0.0f};
 }
 
 // checkFadeParam (0x134dbe8): nb1: the native nb::checkFadeParam with the typed text's signature
@@ -4811,7 +4799,7 @@ inline uint32_t bossDemoPlayerBreakDownEnd()
 // AI_InitAnimalOptimize (0x13d38a0): nb1: the native nb::AI_InitAnimalOptimize with the typed text's signature
 inline RetVF AI_InitAnimalOptimize(S8056 a0)
 {
-    const float r0 = nb::AI_InitAnimalOptimize(a0.a); return RetVF{0, r0};
+    nb::AI_InitAnimalOptimize(a0.a); return RetVF{0, 0.0f};
 }
 
 // AI_InitAnimalWork (0x13d3a48): nb1: the native nb::AI_InitAnimalWork with the typed text's signature
@@ -6332,12 +6320,6 @@ inline uint32_t getNowPassagePointIdx(S9066 a0)
 inline uint32_t getNowPassageAreaIdx(S9067 a0)
 {
     const uint32_t r0 = nb::getNowPassageAreaIdx(a0.a); return (uint32_t)(r0);
-}
-
-// setSearchRadius (0x14328a8): nb1: the native nb::setSearchRadius with the typed text's signature
-inline RetVF setSearchRadius(S1105 a0, float f12)
-{
-    float r1; const uint32_t r0 = nb::setSearchRadius(a0.a, f12, r1); return RetVF{z2f::sx64(r0), r1};
 }
 
 // setSearchPointMax (0x14328d0): nb1: the native nb::setSearchPointMax with the typed text's signature

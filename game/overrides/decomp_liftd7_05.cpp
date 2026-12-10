@@ -3349,46 +3349,6 @@ void GAMEUTIL_doit_look_at_vs_offset(uint8_t *rdram, R5900Context *ctx, PS2Runti
     z1fb::note(runtime); GAMEUTIL_doit_look_at_vs_offset_0x1343f90(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
-// gamecore_sub_01345268 (0x1345268-0x1345298)
-void gamecore_sub_01345268(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    uint32_t a0 = Ps2GprU32(ctx, 4), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2);
-    bool df_a0 = false, df_sp = false;
-    sp = sp - 0x10u; df_sp = true;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-L_1345270:
-    {
-        ra = 0x1345278u;
-        if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = 0x13439B0u;
-        if (!PS2_CALL_GUEST_KNOWN(0x13439B0u, lift_d1::GAMEUTIL_get_boss_obj, 0x1345278u, 0x1345270u, DirectCall, "JAL")) { return; }
-    }
-    v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); df_a0 = false; df_sp = false;
-    {
-        const bool c = (int64_t)v0 != 0;
-        a0 = 1u; df_a0 = true;
-        if (!c) {
-            {
-                ra = 0x1345288u;
-                Ps2SetGpr64(ctx, 31, sx64(ra)); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0));
-                ctx->pc = 0x1343B28u;
-                /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1343B28u), lift_d1::GAMEUTIL_set_auto_get_flag_boss_interest_position)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::GAMEUTIL_set_auto_get_flag_boss_interest_position(rdram, runtime, a0); ctx->pc = 0x1345288u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); df_a0 = false; df_sp = false; } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x1343B28u, lift_d1::GAMEUTIL_set_auto_get_flag_boss_interest_position, 0x1345288u, 0x1345280u, DirectCall, "JAL")) { return; } v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); df_a0 = false; df_sp = false; } // n4
-            }
-            // n4: read back in the call's block above
-        }
-    }
-    {
-        ra = 0x1345290u;
-        Ps2SetGpr64(ctx, 31, sx64(ra)); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = 0x13CF9A8u;
-        if (!PS2_CALL_GUEST_KNOWN(0x13CF9A8u, scrRun_0x13cf9a8, 0x1345290u, 0x1345288u, DirectCall, "JAL")) { return; }
-    }
-    v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); df_a0 = false; df_sp = false;
-    runtime->eeCheckpointDue();
-    goto L_1345270;
-}
-
 // is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl (0x1346b20-0x1346d88)
 void is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

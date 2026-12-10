@@ -1923,7 +1923,7 @@ void fadeScreen(float x1, uint32_t sp)
 }
 
 // drawDemoBar (0x108a588)
-float drawDemoBar(uint64_t w1, int32_t n1, float x1, uint32_t sp)
+void drawDemoBar(uint64_t w1, int32_t n1, float x1, uint32_t sp)
 {
     const uint32_t fr = sp - 64;
     uint32_t nd{};
@@ -1934,7 +1934,7 @@ float drawDemoBar(uint64_t w1, int32_t n1, float x1, uint32_t sp)
     const int32_t n5 = toint(fin(x1) * 128.0f);
     const int32_t n6 = n2 >> 1;
     if (n5 == 0)
-        return asfloat((uint32_t)n5);
+        return;
     slot::iosDlPushLayer(w1, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x108a5ecu);
     gsRegBegin();
     slot::gsReg(0x42ull, sx64(n5) << 32 | 0x64ull, xd, nd, 0x108a608u);
@@ -1953,9 +1953,7 @@ float drawDemoBar(uint64_t w1, int32_t n1, float x1, uint32_t sp)
     slot::gsReg(0x49ull, 1ull, xd, nd, 0x108a70cu);
     slot::gsReg(1ull, 0x3f80000080ffffffull, xd, nd, 0x108a728u);
     slot::gsRegEnd(fr, xd, nd, 0x108a730u);
-    float x2{};
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, x2, nd, 0x0u);
-    return x2;
+    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, xd, nd, 0x0u);
 }
 
 // setFadeColor (0x108b970)
@@ -2723,7 +2721,7 @@ void lift_d1::screenBrightness(uint8_t *, R5900Context *c, PS2Runtime *) { Entry
 void screenBrightness_0x108a0e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::screenBrightness(m, c, r); }
 void lift_d1::fadeScreen(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108a408u); nb::fadeScreen(e.f(12), e.i(29)); }
 void fadeScreen_0x108a408(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fadeScreen(m, c, r); }
-void lift_d1::drawDemoBar(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108a588u); e.sf(0, nb::drawDemoBar(e.l(4), e.i(5), e.f(12), e.i(29))); }
+void lift_d1::drawDemoBar(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108a588u); nb::drawDemoBar(e.l(4), e.i(5), e.f(12), e.i(29)); }
 void drawDemoBar_0x108a588(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::drawDemoBar(m, c, r); }
 void lift_d1::GetBlurRadius(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108b108u); e.sf(0, nb::GetBlurRadius(e.i(4), e.f(12), e.f(13))); }
 void GetBlurRadius_0x108b108(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetBlurRadius(m, c, r); }
