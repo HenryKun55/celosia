@@ -2,6 +2,7 @@
 #include "ps2_runtime.h"
 #include "runtime/ps2_stats.h"
 #include "runtime/ps2_hang.h"
+#include "runtime/flight.h"
 #include "runtime/ps2_mc.h"
 #if defined(PS2X_ENABLE_DEBUG_UI) && !defined(PLATFORM_VITA)
 #include "ps2_debug_panel.h"
@@ -103,6 +104,7 @@ namespace
     {
         std::set_terminate([]()
                            {
+                               flight::rec(flight::kTerminate); // round CR3 (abort() below writes the flight file whole)
                                std::cerr << "[terminate] unhandled exception" << std::endl;
                                const std::exception_ptr ep = std::current_exception();
                                if (ep)
@@ -180,6 +182,7 @@ int main(int argc, char *argv[])
         ps2_stats::bootMark("main");
         ps2mc::start(); // round LD2: the memory card images are read now, beside the rest of the start
 #if defined(__vita__)
+        flight::start();   // round CR3: the flight recorder's file and the exception handler (before the watchdog, which flushes it too)
         ps2_hang::start(); // round HW1: the hang watchdog
 #endif
         std::cout << "[main] creating runtime (" << sizeof(PS2Runtime) << " bytes)" << std::endl;

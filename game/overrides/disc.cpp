@@ -11,6 +11,7 @@
 #include "runtime/ee_scheduler.h"
 #include "runtime/native_renderer.h"
 #include "runtime/ps2_diag.h"
+#include "runtime/flight.h"
 #include "runtime/ps2_hang.h"
 #include "runtime/ps2_resume.h"
 #include "runtime/ps2_stats.h"
@@ -187,6 +188,8 @@ namespace disc
                 ps2_stats::cdReads.fetch_add(1u, std::memory_order_relaxed);
                 ps2_stats::cdReadBytes.fetch_add(got, std::memory_order_relaxed);
                 ps2_stats::cdReadUs.fetch_add(t1 - t0, std::memory_order_relaxed);
+                flight::disc(flight::kDiscRead, static_cast<uint32_t>(at), count, static_cast<uint32_t>(t1 - t0)); // round CR3
+                flight::state().discCalls.fetch_add(1u, std::memory_order_relaxed);
                 lock.lock();
                 ++g_calls;
                 g_readBytes += got;
@@ -282,6 +285,7 @@ namespace disc
         // The stream jumped to piece `at` (g_mutex held): its read-ahead back to one piece, the queued pieces outside it dropped.
         void jump(uint64_t at)
         {
+            flight::disc(flight::kDiscJump, static_cast<uint32_t>(at), g_window); // round CR3
             ++g_jumps;
             g_window = 1;
             for (unsigned s = 0; s < kStreamSlots; ++s)
@@ -345,6 +349,11 @@ namespace disc
                         g_waiters.push_back(Waiter{p ? at : busy, token});
                         g_waitersMax = std::max<uint64_t>(g_waitersMax, g_waiters.size());
                         t0 = nowUs();
+                        // Round CR3: the flight recorder (b: 0 not asked before, 1 queued, 2 being read; +4 another reader's)
+                        flight::disc(flight::kDiscPark, static_cast<uint32_t>(at), (before == kReading ? 2u : before == kAsked ? 1u : 0u) | (stream ? 0u : 4u),
+                                     static_cast<uint32_t>(thread));
+                        flight::state().discParks.fetch_add(1u, std::memory_order_relaxed);
+                        flight::state().discParkedNow.fetch_add(1u, std::memory_order_relaxed);
                     }
                     if (stream)
                         askAhead(at);
@@ -354,6 +363,8 @@ namespace disc
                     // Parks this guest thread; the loader's event readies it (kept when it comes first).
                     runtime->eeScheduler().waitExternal(EeWaitReason::External, kWake, token);
                     const uint64_t us = nowUs() - t0;
+                    flight::disc(flight::kDiscWake, static_cast<uint32_t>(at), static_cast<uint32_t>(us)); // round CR3
+                    flight::state().discParkedNow.fetch_sub(1u, std::memory_order_relaxed);
                     std::lock_guard lock(g_mutex);
                     ++g_waits;
                     g_waitUs += us;
@@ -385,6 +396,7 @@ namespace disc
         g_size = f.is_open() ? static_cast<uint64_t>(f.tellg()) : 0u;
 #endif
         std::fprintf(stderr, "[disc] %s: %llu bytes\n", g_path.c_str(), (unsigned long long)g_size);
+        flight::disc(flight::kDiscOpen, static_cast<uint32_t>(g_size >> 10)); // round CR3
         if (g_size && !g_started)
         {
             g_started = true;
@@ -400,6 +412,7 @@ namespace disc
         if (!g_started)
             return;
         const uint64_t at = byteOffset / kPiece;
+        flight::disc(flight::kDiscStart, static_cast<uint32_t>(at)); // round CR3
         if (at != g_streamAt)
             jump(at);
         g_streamAt = at;

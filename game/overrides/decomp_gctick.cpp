@@ -27,6 +27,7 @@
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
 #include "runtime/ps2_stats.h"
+#include "runtime/flight.h"
 #include "runtime/ee_scheduler.h"
 
 #include <algorithm>
@@ -174,7 +175,7 @@ namespace decomp_gctick
         SET_GPR_U32(ctx, 17, s1);
         // SOTC_GC_LOG=1 (debugging): each call's blocks, moves and how it ended.
         const bool log = A9S_VAL(::a9sweep::on(), a9s_decomp_gctick_log_171, bool, ps2_diag::env("SOTC_GC_LOG") != nullptr);
-        uint32_t blocks = 0, moves = 0;
+        uint32_t blocks = 0, moves = 0, memmoves = 0;
         bool stopped = false;
         const uint64_t cycle0 = runtime->eeScheduler().eeCycle();
         // The pass's budget (round 14, a game-specific shortcut): its own
@@ -343,6 +344,25 @@ namespace decomp_gctick
             SET_GPR_U32(ctx, 5, next);
             SET_GPR_U32(ctx, 6, ram.u32(0x001E0BF4u));
             checked = false;
+            {
+                // Round CR3 (runtime/flight.h): which arm the merge (0x1ae270, kernel_sub_001AE270) takes, by its own test
+                // on the two blocks before it runs: the data's start in each block, aligned to the moved block's alignment
+                // (2^(k+2), k = bits 26-28 of its word 0xc), not 16-aligned in either: memmove (HP1's fixed arm), else the
+                // aligned copy. Read only; the heap pass's start / end around it.
+                const uint32_t align = (1u << (((ram.u32(next + 0xCu) >> 26) & 7u) + 2u)) - 1u;
+                const uint32_t to = (s1 + 36u + align) & ~align, from = (next + 36u + align) & ~align;
+                flight::State &fs = flight::state();
+                if (moves == 0u)
+                    flight::rec(flight::kHeapPassStart, s1);
+                if ((to & 15u) || (from & 15u))
+                {
+                    ++memmoves;
+                    fs.mergesMemmove.fetch_add(1u, std::memory_order_relaxed);
+                    flight::rec(flight::kHeapMemmove, s1, next, (ram.u32(next + 4u) & 0xFFFFFFu) << 2);
+                }
+                else
+                    fs.mergesAligned.fetch_add(1u, std::memory_order_relaxed);
+            }
             call(sotc_decomp::jalTarget(rdram, 0x001AFF60u), 0x001AFF68u); // merge
             SET_GPR_U32(ctx, 16, handlerArg);
             SET_GPR_U32(ctx, 5, GPR_U32(ctx, 2));
@@ -352,6 +372,11 @@ namespace decomp_gctick
             ++moves;
             s1 = (ram.u32(s1 + 8u) & 0xFFFFFFu) << 2;
             SET_GPR_U32(ctx, 17, s1);
+        }
+        if (moves)
+        {
+            flight::state().heapPasses.fetch_add(1u, std::memory_order_relaxed); // round CR3
+            flight::rec(flight::kHeapPass, blocks, moves, memmoves);
         }
         sotc_decomp::GcStats &gs = sotc_decomp::g_gcStats;
         ++gs.calls;

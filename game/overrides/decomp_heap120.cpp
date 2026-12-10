@@ -28,6 +28,7 @@
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
+#include "runtime/flight.h"
 
 #include <cstring>
 
@@ -627,7 +628,11 @@ namespace decomp_heap120
         // takes it from the main heap, as the game always did; that is counted apart. Before NB1 the typed copy of
         // kernel_sub_001AF418 called the allocator directly, so those refusals were never counted at all (gp1: 0).
         if (heap == kSmallHeap || heap == d1::Mem{rdram}.u32(0x001E0BF4u))
+        {
             ++t1::g_allocFails; // round T1: the heap pass runs for 30 frames after a failed allocation
+            flight::state().guestAllocFails.store(t1::g_allocFails, std::memory_order_relaxed); // round CR3
+            flight::rec(flight::kGuestAllocFail, t1::g_allocFails, size, heap);
+        }
         else
             t1::poolRefused(heap, size, owner);
     }

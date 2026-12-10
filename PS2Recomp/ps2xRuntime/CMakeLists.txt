@@ -918,6 +918,19 @@ if(PS2X_IS_VITA)
             COMMENT "Building the A3 bridge celosia_a3u.suprx"
             VERBATIM)
         list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_A3_OUT}.suprx" "module/celosia_a3u.suprx")
+        # Round CR3 (docs/cr3_flight.md): the bridge to kubridge's exception calls (the kubridge plugin, when the console's own
+        # config loads it), loaded by the game at start; without kubridge its load fails and the game has no handler.
+        set(PS2X_CR3_DIR "${CMAKE_CURRENT_SOURCE_DIR}/vita/cr3")
+        set(PS2X_CR3_OUT "${CMAKE_CURRENT_BINARY_DIR}/celosia_cr3u")
+        add_custom_command(OUTPUT "${PS2X_CR3_OUT}.suprx"
+            COMMAND "${PS2X_VITASDK}/bin/arm-vita-eabi-gcc" -O2 -Wall -nostdlib -fno-builtin -Wl,-q "-I${PS2X_CR3_DIR}"
+                    "${PS2X_CR3_DIR}/celosia_cr3u.c" -o "${PS2X_CR3_OUT}.elf" "-L${PS2X_VITASDK}/arm-vita-eabi/lib" -lkubridge_stub
+            COMMAND "${PS2X_VITASDK}/bin/vita-elf-create" -e "${PS2X_CR3_DIR}/cr3u_exports.yml" "${PS2X_CR3_OUT}.elf" "${PS2X_CR3_OUT}.velf"
+            COMMAND "${PS2X_VITASDK}/bin/vita-make-fself" -c "${PS2X_CR3_OUT}.velf" "${PS2X_CR3_OUT}.suprx"
+            DEPENDS "${PS2X_CR3_DIR}/celosia_cr3u.c" "${PS2X_CR3_DIR}/celosia_cr3.h" "${PS2X_CR3_DIR}/cr3u_exports.yml"
+            COMMENT "Building the CR3 bridge celosia_cr3u.suprx"
+            VERBATIM)
+        list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_CR3_OUT}.suprx" "module/celosia_cr3u.suprx")
 
         # Round UP1 (docs/decomp_up1.md): the LiveArea's pictures (vita/art_local when it has been made, git-ignored: the
         # game's pictures; else vita/sce_sys, text only: tools/make_vita_livearea.py), the boot splash's font, the update
@@ -1270,8 +1283,10 @@ if(PS2X_IS_VITA)
         "-Wl,--wrap=sceIoOpen,--wrap=sceIoClose,--wrap=sceIoRead,--wrap=sceIoWrite,--wrap=sceIoPread,--wrap=sceIoPwrite,--wrap=sceIoGetstat,--wrap=sceIoDopen,--wrap=sceIoMkdir,--wrap=sceIoRemove,--wrap=sceIoSyncByFd"
         "-Wl,--wrap=sceGxmFinish,--wrap=sceGxmNotificationWait,--wrap=sceGxmDisplayQueueAddEntry,--wrap=sceGxmDisplayQueueFinish,--wrap=sceGxmCreateRenderTarget,--wrap=sceGxmDestroyRenderTarget,--wrap=sceGxmEndScene"
         "-Wl,--wrap=sceKernelCreateThread,--wrap=sceKernelCreateLwMutex,--wrap=sceKernelDeleteLwMutex")
-    target_sources(ps2EntryRunner PRIVATE src/lib/ps2_vita_runtime.cpp src/lib/ps2_vita_p2.cpp src/lib/ps2_vita_hang.cpp) # P2: the PMU sampler's game side
-    set_source_files_properties(src/lib/ps2_vita_runtime.cpp src/lib/ps2_vita_p2.cpp src/lib/ps2_vita_hang.cpp PROPERTIES
+    target_sources(ps2EntryRunner PRIVATE src/lib/ps2_vita_runtime.cpp src/lib/ps2_vita_p2.cpp src/lib/ps2_vita_hang.cpp src/lib/ps2_vita_flight.cpp) # P2: the PMU sampler's game side; CR3: the flight recorder's files
+    # Round CR3: abort() writes the flight recorder's file first (ps2_vita_flight.cpp).
+    target_link_options(ps2EntryRunner PRIVATE "-Wl,--wrap=abort")
+    set_source_files_properties(src/lib/ps2_vita_runtime.cpp src/lib/ps2_vita_p2.cpp src/lib/ps2_vita_hang.cpp src/lib/ps2_vita_flight.cpp PROPERTIES
         SKIP_UNITY_BUILD_INCLUSION TRUE
         COMPILE_OPTIONS "-fno-lto"
     )

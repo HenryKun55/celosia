@@ -20,6 +20,7 @@
 #include "runtime/ps2_stats.h"
 #include "runtime/ps2_thread_load.h"
 #include "runtime/ps2_hang.h"
+#include "runtime/flight.h"
 
 #if defined(__APPLE__) || (defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM))
 
@@ -3481,6 +3482,20 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             t = Target{};
             t.width = w;
             t.height = h;
+            {
+                // Round CR3: the flight recorder (targets are made at start, at a resolution change, at a first use).
+                flight::State &fs = flight::state();
+                fs.targets.fetch_add(1u, std::memory_order_relaxed);
+                fs.lastTargetW.store(w, std::memory_order_relaxed);
+                fs.lastTargetH.store(h, std::memory_order_relaxed);
+#if defined(PS2X_NATIVE_VITA)
+                const uint32_t rts = vgl_celo_rt_count;
+                fs.rtAlive.store(rts, std::memory_order_relaxed);
+#else
+                const uint32_t rts = 0;
+#endif
+                flight::rec(flight::kGpuTarget, w, h, (depth ? 1u : 0u) | rts << 8);
+            }
             t.texture = newTexture(w, h, true);
             glGenFramebuffers(1, &t.fbo);
             glBindFramebuffer(GL_FRAMEBUFFER, t.fbo);
@@ -6114,6 +6129,16 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 glBindTexture(GL_TEXTURE_2D, sceneDepthTexture);
                 glBindFramebuffer(GL_READ_FRAMEBUFFER, color.fbo);
                 vglTexImageDepthBuffer(GL_TEXTURE_2D);
+                {
+                    // Round CR3: the flight recorder, when the depth texture's size changes (it is taken every frame).
+                    static uint32_t lastW = 0, lastH = 0;
+                    if (color.width != lastW || color.height != lastH)
+                    {
+                        lastW = color.width;
+                        lastH = color.height;
+                        flight::rec(flight::kGpuHalf, lastW, lastH);
+                    }
+                }
                 glBindFramebuffer(GL_READ_FRAMEBUFFER, target.fbo);
                 glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
                 glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);

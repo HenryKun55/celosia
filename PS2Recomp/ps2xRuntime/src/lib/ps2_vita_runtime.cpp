@@ -1,6 +1,7 @@
 #if defined(PLATFORM_VITA)
 
 #include <cstdarg>
+#include "runtime/flight.h"
 #include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 #include <cstdint>
 #include <cstdio>
@@ -1521,6 +1522,8 @@ namespace
         // again: the first 64 of a session are written.
         if (__atomic_add_fetch(&g_oomReports, 1u, __ATOMIC_RELAXED) > 64u)
             return;
+        flight::state().ooms.fetch_add(1u, std::memory_order_relaxed); // round CR3
+        flight::rec(flight::kOom, static_cast<uint32_t>(size), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(caller)));
         const struct mallinfo mi = mallinfo();
         char text[320];
         const int n = std::snprintf(text, sizeof(text), "out of memory: new(%u) from %p, heap used %.1f MB, arena %.1f MB, max %.1f MB, base %p, %s (reserve given back %u times)\n",
@@ -1644,6 +1647,7 @@ namespace
                 catch (...)
                 {
                 }
+                flight::fatal(flight::kTerminate); // round CR3: the flight recorder's file whole
                 native_renderer::logFlush(); // the frame / sound logs' ring (round 33)
                 const struct mallinfo mi = mallinfo();
                 std::fprintf(stderr, "[vita] terminate: %s (heap used %.1f of %.1f MB)\n", what, mi.uordblks / 1048576.0,
