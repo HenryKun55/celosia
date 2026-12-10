@@ -614,12 +614,22 @@ namespace decomp_heap120
 
     void allocSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
+        const uint32_t heap = GPR_U32(ctx, 4), size = GPR_U32(ctx, 5), owner = GPR_U32(ctx, 7);
         if (d1::on())
             allocD1(rdram, ctx, runtime);
         else
             allocFn(rdram, ctx, runtime);
-        if (GPR_U32(ctx, 2) == 0u)
+        if (GPR_U32(ctx, 2) != 0u)
+            return;
+        // Round HP1 (docs/hp1_heap.md): only a main heap's refusal is the game heap running out (the small heap 0x1e0c88 or
+        // the root partition *0x1e0bf4, the one the heap pass walks). A heap inside a block is a pool of its own:
+        // CreateGeoDispObj's 20 particle objects (heap 0x161856c, 4976 bytes each) refuse the 21st and initParticleObject
+        // takes it from the main heap, as the game always did; that is counted apart. Before NB1 the typed copy of
+        // kernel_sub_001AF418 called the allocator directly, so those refusals were never counted at all (gp1: 0).
+        if (heap == kSmallHeap || heap == d1::Mem{rdram}.u32(0x001E0BF4u))
             ++t1::g_allocFails; // round T1: the heap pass runs for 30 frames after a failed allocation
+        else
+            t1::poolRefused(heap, size, owner);
     }
 }
 
