@@ -919,7 +919,10 @@ if(PS2X_IS_VITA)
         # its own checksum saw it); tools/psp2rela is its source (MIT) with that check fixed and type 3 kept to 22-bit
         # symbol offsets (what Vita3K reads), built with the host's compiler. tools/sz2_relcheck.py proves the result:
         # the loaded images are byte-equal to vita-elf-create's. PS2X_VITA_RELA=OFF: the SDK's path, unpacked.
-        option(PS2X_VITA_RELA "Vita: pack the eboot's relocations (tools/psp2rela)" ON)
+        # Round M10 (docs/decomp_m10.md): OFF by default. The packed eboot runs in Vita3K but crashes at boot on the console
+        # (prefetch abort in the main thread at pc 0x80ffb014, below the code base, before err.txt / flight.txt are opened):
+        # the Sony loader does not read some entry the way Vita3K (and sz2_relcheck.py, which models Vita3K) does.
+        option(PS2X_VITA_RELA "Vita: pack the eboot's relocations (tools/psp2rela; crashes on the console, round M10)" OFF)
         set(PS2X_VITA_HOST_CC "cc" CACHE STRING "Vita: the host's C compiler (builds tools/psp2rela)")
         if(PS2X_VITA_RELA)
             set(PS2X_RELA_DIR "${CMAKE_SOURCE_DIR}/../tools/psp2rela/src")
