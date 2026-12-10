@@ -32,6 +32,7 @@
 #endif
 #include "runtime/ps2_resume.h"
 #include "runtime/ps2_hang.h"
+#include "runtime/flight.h"
 #include <thread>
 #include <unordered_set>
 #if defined(__vita__)
@@ -1935,6 +1936,8 @@ namespace native_renderer
                     std::this_thread::sleep_for(std::chrono::milliseconds(50));
                     ps2_hang::mark(ps2_hang::kLog, "writes the ring to err.txt");
                     write();
+                    ps2_hang::mark(ps2_hang::kLog, "writes flight.txt"); // round CR3: the flight recorder's new events
+                    flight::flush();
                 }
             }
         };

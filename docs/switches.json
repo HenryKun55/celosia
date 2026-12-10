@@ -3521,6 +3521,39 @@
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
+ "SOTC_CR3": {
+  "class": "R",
+  "default_now": "on (round CR3: getenv, the Vita, release too)",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/ps2_vita_flight.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/flight.h"
+  ],
+  "round": "CR3",
+  "evidence": "=0: no flight recorder file (ux0:data/celosia/flight.txt, the last ~768 coarse events written every 50 ms by the log writer) and no exception handler (kubridge's, when the console loads kubridge: crash.txt with the registers, then the system's crash path). The rings are still written (nothing reads them).",
+  "role": "kill",
+  "docs": [
+   "docs/cr3_flight.md",
+   "docs/rounds.json"
+  ]
+ },
+ "SOTC_CR3_CRASH": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/ps2_vita_flight.cpp"
+  ],
+  "round": "CR3",
+  "evidence": "test knob: <frame>:<null|jump|abort|throw|handler> makes the game thread crash on purpose at that frame (a data abort, a prefetch abort, abort(), an exception out of a noexcept function, or crash.txt written from a made-up context while the game goes on), to show the flight recorder's file survives",
+  "parent": "SOTC_CR3",
+  "role": "sub-knob",
+  "docs": [
+   "docs/cr3_flight.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
  "SOTC_CTL126": {
   "class": "E",
   "default_now": "deleted (round F1)",

@@ -43,6 +43,11 @@
 #include "ps2x/iop/audio_stats.h"
 #include "runtime/ps2_thread_load.h"
 #include "runtime/ps2_hang.h"
+#include "runtime/flight.h"
+namespace stage_manager
+{
+    void flightGround(const uint8_t *rdram); // round CR3 (stage_manager.cpp)
+}
 #include "runtime/ee_scheduler.h"
 #include "sotc_prof.h"
 #include "sotc_decomp.h"
@@ -4099,6 +4104,10 @@ namespace sotc_native
         g_ps2xN5Sched = sotc_decomp::switchOn(sotc_decomp::kN5Sched) && sotc_decomp::gamecoreEntered() ? 1u : 0u;
         // Round T1 (SOTC_T1): the frozen function table (verify / freeze / check) and the heap pass's frame count.
         t1::frame(g_frame, g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr);
+        // Round CR3 (runtime/flight.h): the flight recorder's frame and ground state; SOTC_CR3_CRASH's test (debug).
+        flight::frame(g_frame);
+        stage_manager::flightGround(g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr);
+        flight::crashTest(g_frame);
         // Round N6 (n6nochk): the NOCHK calls skip the dispatch checkpoint's test only while n5sched is in effect (with the
         // time slice a slice's end could be due at the call).
         if (g_runtimeForLog)

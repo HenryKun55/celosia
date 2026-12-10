@@ -17,6 +17,7 @@
 // are seen too: a slot with the thread, the call, its arguments and its start, free again at its return.
 #if defined(__vita__)
 #include "runtime/ps2_hang.h"
+#include "runtime/flight.h"
 
 #include <cstdarg>
 #include <cstdio>
@@ -811,6 +812,7 @@ namespace
     // ---- the watchdog ------------------------------------------------------------------------------------------------------
     void report(int k, double still)
     {
+        flight::rec(flight::kHang, static_cast<uint32_t>(still)); // round CR3
         // k 3: the game goes on, but a storage call has not returned for 10 s (nothing over the picture).
         static const char *const kWhat[4] = {"1 of 3 (6 s)", "2 of 3 (12 s)", "3 of 3 (30 s)", "A STORAGE CALL DOES NOT RETURN (10 s), the game goes on"};
         const uint32_t t0 = nowMs();
@@ -911,6 +913,7 @@ namespace
         for (;;)
         {
             sceKernelDelayThread(250000);
+            flight::flushIfQuiet(); // round CR3: the flight recorder's file when the log writer has not written it for 1 s
             for (int w = 0; w < kWhos; ++w)
             {
                 const uint32_t n = g_marks[w].n.load(std::memory_order_relaxed);

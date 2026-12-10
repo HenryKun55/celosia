@@ -32,6 +32,7 @@
 #include "../../../include/runtime/ps2_resume.h"
 #include "../update/boot_splash.h"
 #include "../../../include/runtime/ps2_hang.h"
+#include "../../../include/runtime/flight.h" // round CR3
 
 // The pictures handed to vitaGL and to the display (vitaGL's display queue calls pace110::show as it hands one to the
 // display, after the previous one's vsync wait).
@@ -1173,6 +1174,17 @@ void EndDrawing(void)
     std::fflush(stderr);
     ++g_framesThisSecond;
     const double now = GetTime();
+    static double nextFlightPools = 0.0;
+    if (now >= nextFlightPools)
+    {
+        // Round CR3: vitaGL's pools for the flight recorder, once a second (its high-water and spill events).
+        nextFlightPools = now + 1.0;
+        size_t used[VGL_MEM_ALL] = {}, spill = 0, spills = 0, spillTotal = 0, spillPeak = 0;
+        vglCeloMemStats(used, &spill, &spills, &spillTotal, &spillPeak);
+        flight::vglPools(static_cast<uint32_t>(used[VGL_MEM_RAM] >> 10), static_cast<uint32_t>(vglMemTotal(VGL_MEM_RAM) >> 10),
+                         static_cast<uint32_t>(used[VGL_MEM_VRAM] >> 10), static_cast<uint32_t>(vglMemTotal(VGL_MEM_VRAM) >> 10),
+                         static_cast<uint32_t>(spills), static_cast<uint32_t>(spill >> 10), static_cast<uint32_t>(spillTotal >> 10));
+    }
     static double nextMemLog = 0.0;
     if (now >= nextMemLog)
     {
@@ -1196,6 +1208,10 @@ void EndDrawing(void)
                      vglMemTotal(VGL_MEM_VRAM) / MB, used[VGL_MEM_RAM] / MB, vglMemTotal(VGL_MEM_RAM) / MB, used[VGL_MEM_PHYCONT] / MB,
                      vglMemTotal(VGL_MEM_PHYCONT) / MB, used[VGL_MEM_BUDGET] / MB, vglMemTotal(VGL_MEM_BUDGET) / MB, static_cast<unsigned>(spills), spill / MB,
                      spillPeak / MB, spillTotal / MB);
+        flight::state().heapUsedKb.store(static_cast<uint32_t>(mi.uordblks >> 10), std::memory_order_relaxed); // round CR3
+        flight::state().heapArenaKb.store(static_cast<uint32_t>(mi.arena >> 10), std::memory_order_relaxed);
+        flight::state().sysFreeKb.store(static_cast<uint32_t>(freeInfo.size_user >> 10), std::memory_order_relaxed);
+        flight::rec(flight::kMem, static_cast<uint32_t>(mi.uordblks >> 10), static_cast<uint32_t>(mi.arena >> 10), static_cast<uint32_t>(freeInfo.size_user >> 10));
         ps2x_vita_heap_tick(now, mi.uordblks); // round mem99: the emergency reserve, SOTC_HEAP_PROF's [heap] lines
         // Round 35, SOTC_VGL_MEMDUMP=<seconds> (0: off): what vitaGL's pools
         // hold by the code that asked for it, the circular pool's peak and

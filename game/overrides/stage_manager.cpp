@@ -15,6 +15,7 @@
 
 #include "ps2_runtime.h"
 #include "runtime/ps2_stats.h"
+#include "runtime/flight.h"
 
 #include <cmath>
 #include <cstddef>
@@ -359,6 +360,36 @@ namespace stage_manager
             }
         }
         put(kMarked + word(kMarkedCount) * 4u, 0xFFFFFFFFu);
+    }
+}
+
+namespace stage_manager
+{
+    // Round CR3 (runtime/flight.h): the ground's loading state for the flight recorder, once a frame (sotc_native.cpp endFrame):
+    // the pieces SeamlessStageLoadComplete counts as loading (states 1, 2, 4) and the stage variation. Reads only.
+    void flightGround(const uint8_t *rdram)
+    {
+        if (!rdram)
+            return;
+        constexpr uint32_t kGround = 0x01465E80u;
+        uint32_t cells, columns, rows, variation;
+        std::memcpy(&cells, rdram + kGround + 8u, 4);
+        std::memcpy(&columns, rdram + kGround + 0x48u, 4);
+        std::memcpy(&rows, rdram + kGround + 0x4Cu, 4);
+        std::memcpy(&variation, rdram + kVariation, 4);
+        uint32_t loading = 0;
+        if (cells && static_cast<int32_t>(rows) > 0 && static_cast<int32_t>(columns) > 0 && rows * columns < 65536u)
+        {
+            const uint8_t *cell = rdram + (cells & 0x1FFFFFCu);
+            const uint8_t *const end = rdram + 0x2000000u;
+            for (uint32_t i = 0; i < rows * columns && cell + 24 <= end; ++i, cell += 24)
+            {
+                uint32_t piece[2];
+                std::memcpy(piece, cell + 8, 8);
+                loading += ((0x16u >> (piece[0] & 15u)) & 1u) + ((0x16u >> (piece[1] & 15u)) & 1u);
+            }
+        }
+        flight::ground(loading, variation);
     }
 }
 

@@ -65,6 +65,7 @@
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
+#include "runtime/flight.h"
 
 #include <cstring>
 
@@ -736,6 +737,8 @@ namespace decomp_hot43e
                                     {
                                         const uint32_t name = call1(kStageName, 0x013F0028u, obj);
                                         const uint32_t number = call1(kStageNumber, 0x013F0030u, name);
+                                        flight::state().stage.store(number, std::memory_order_relaxed); // round CR3
+                                        flight::rec(flight::kStageLoad, number);
                                         call1(kLoadStage, 0x013F0038u, number);
                                         stage = u16(obj + 0x34u);
                                     }
