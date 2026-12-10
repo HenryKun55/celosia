@@ -56,6 +56,8 @@ namespace flight
         kDiscPark,    // a guest thread parked: a piece, b state before (0 none 1 asked 2 being read), c guest thread
         kDiscWake,    // it went on: a piece, b microseconds parked
         kDiscJump,    // the stream jumped: a piece, b read-ahead before
+        kNbLost,      // round M10: a native's slot call did not come back (nb_rt.cpp nb::slotcall::lost): a target, b ra, c pc
+        kNbBadEntry,  // round M10: a native entered inside its function (nb_rt.cpp nb::badEntry): a address, b ra, c pc
         kEvents
     };
     // One event: 32 bytes. seq is the event's number + 1, stored last (0 while it is being written).

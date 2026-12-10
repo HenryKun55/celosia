@@ -5,6 +5,7 @@
 #include "sotc_worker.h"
 #define NB_STRUCT_CHECKS // the members' offsets, checked here once
 #include "nb_structs.h"
+#include "runtime/flight.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -33,8 +34,11 @@ namespace nb
         uint32_t target, ra, pc, sp, stack[16];
     };
     volatile StopNote g_stop{};
+    // Round M10: the stop is also a flight recorder event (runtime/flight.h: kNbLost / kNbBadEntry, a target, b ra, c pc), so
+    // flight.txt names it; the abort() after the note writes the whole file (CR3's --wrap=abort).
     void stopNote(const char *kind, uint32_t target, const R5900Context *c)
     {
+        flight::rec(kind[0] == 'l' ? flight::kNbLost : flight::kNbBadEntry, target, Ps2GprU32(c, 31), c->pc);
         StopNote s{};
         std::strncpy(s.kind, kind, sizeof(s.kind) - 1u);
         s.target = target;
