@@ -97,7 +97,32 @@ eboot.bin 14 317 331 (aa77773a94468d73ccb6c3ea5625af0b), pf3.elf (83ad4efd5a5490
 (af1bf0be..., no frame cap), env-medir-boss.txt = install-pf1's (e1355b56..., no profiler), README.txt pt-BR (16215118...), md5.txt;
 the art byte-equal to install-gp1's (13 files).
 
-## 6. Next (by weight)
+## 8. After the package: (d) the walkers' triangles from the dense row, lazy triangle spheres; (e) the leaves' spheres four at a time
+
+- (d) 28d6d889: a walker's skinned triangle of a part posed this generation made from the dense row (the profile of pf3e showed the
+  walkers' makes missing the hashed vertex cache the dense row no longer fills); a posed part's box and group spheres from its corners,
+  each triangle's own sphere made when a query first reaches its group (`SOTC_PF3_LAZY=0`).
+- (e) 65b51991: segLeaf's surface spheres four at a time (NEON, the same products and sums in the same order; `SOTC_PF3_LEAFSIMD=0`).
+- **Sameness (tested)**: chk_pf3f 234 000 segments the same, 0 differ; chk_pf3g (with e) **348 000 the same, 0 differ** (to frame 28 156,
+  the kill at 9 855).
+- **Collision log (pf3h, SOTC_CW1_LOG, the fight)**: 32 segments a frame, 15-16 parts posed a frame, ~1 500 triangles, ~1 300 vertices
+  skinned, 0 topologies rebuilt: the posing is small; the segment test as a whole 4.3-8.5 ms a frame in Vita3K.
+- **Time (measured, two parity A/Bs, ab_pf3h_1 / _2, load 6-36)**: the fight 51.2 -> 44.5 and 51.1 -> 44.7 (medians, m10's -> pf3h; -12%,
+  as pf3e's -13% in its run): **no gain over pf3e measurable** at this noise; kept (exact, not slower). The death in ab_pf3h_1: the
+  collapse 46.1 -> 41.2, the peak 83.8 -> 53.2, the white light 71.2 -> 37.9; the fight still 100% over 33.3 ms.
+- install-pf3 stays pf3e (pf3h would need the whole validation again for no measured gain).
+
+## 9. Next (by weight): what is left is whole-subsystem work
+
+The fight's game thread in Vita3K is ~44-49 ms against 33.3; no single function is over ~6.5% of it. What remains, by weight:
+- the camera's 32 segments a frame (~8 ms with the posing): each walks the world on its own; one walk for the frame's bundle needs the
+  camera's own code on host (the game asks them one at a time);
+- characters (pose, motion keys, gaze, cloth: t2 / t2b / d3* ~5% in pieces) and the display walk (dispDispObjGroupModel and the hooks):
+  host-side rewrites of their data, or the display walk on the worker core beside the next frame's logic (sotc_worker.cpp);
+- the slot machinery (where / dyn / reg / vufile ~4.5%) and the guest sub-threads' register frames (decomp_subthread's copies ~2.7%).
+None of these is one round's change; the console's numbers (install-pf3) should choose the first.
+
+## 10. Earlier list (kept)
 
 - the fixed-function draw at the tendrils' peak: name it (a return-address counter in vitaGL's glDrawArrays when no program is bound),
   then give it the renderer's own program and a VBO;
