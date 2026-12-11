@@ -117,6 +117,8 @@ namespace flight
             {"disc jump", "piece", "window", nullptr},
             {"NATIVE CALL LOST", "#target", "#ra", "#pc"},
             {"NATIVE BAD ENTRY", "#address", "#ra", "#pc"},
+            {"PLACE NOT FINITE", "what", "#object", "#x"},
+            {"place finite again", "what", "#object", "#x"},
         };
         static_assert(sizeof(kNames) / sizeof(kNames[0]) == kEvents, "a name per event");
 
