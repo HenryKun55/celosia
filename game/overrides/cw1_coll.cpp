@@ -468,7 +468,11 @@ namespace cw1
         std::vector<Triangle> tris;
         std::vector<float> cx, cy, cz, cr; // the triangles' world spheres
         V3 lo{}, hi{};                     // the part's box (the spheres')
+        // groups of kGroup triangles in index order, each with a sphere around its triangles' spheres: a query skips a group
+        // its sphere does not meet (the triangles are then tried in the same order as before)
+        std::vector<float> gx, gy, gz, gr;
     };
+    constexpr int32_t kGroup = 8;
     constexpr uint32_t kPosedParts = 256;
     PosedPart g_posedParts[kPosedParts];
     int g_posedOn = -1, g_walkOn = -1; // SOTC_PF2_POSED / SOTC_PF2_WALK (1 by default)
@@ -509,6 +513,26 @@ namespace cw1
             pp.cx[k] = t.c.x, pp.cy[k] = t.c.y, pp.cz[k] = t.c.z, pp.cr[k] = t.r;
             pp.lo = {std::fmin(pp.lo.x, t.c.x - t.r), std::fmin(pp.lo.y, t.c.y - t.r), std::fmin(pp.lo.z, t.c.z - t.r)};
             pp.hi = {std::fmax(pp.hi.x, t.c.x + t.r), std::fmax(pp.hi.y, t.c.y + t.r), std::fmax(pp.hi.z, t.c.z + t.r)};
+        }
+        const size_t groups = (n + kGroup - 1) / kGroup;
+        pp.gx.resize(groups), pp.gy.resize(groups), pp.gz.resize(groups), pp.gr.resize(groups);
+        for (size_t g = 0; g < groups; ++g)
+        {
+            const size_t a = g * kGroup, b = std::min(n, a + kGroup);
+            V3 lo{3.0e38f, 3.0e38f, 3.0e38f}, hi{-3.0e38f, -3.0e38f, -3.0e38f};
+            for (size_t k = a; k < b; ++k)
+            {
+                lo = {std::fmin(lo.x, pp.cx[k]), std::fmin(lo.y, pp.cy[k]), std::fmin(lo.z, pp.cz[k])};
+                hi = {std::fmax(hi.x, pp.cx[k]), std::fmax(hi.y, pp.cy[k]), std::fmax(hi.z, pp.cz[k])};
+            }
+            const V3 c = (lo + hi) * 0.5f;
+            float r = 0.0f;
+            for (size_t k = a; k < b; ++k)
+            {
+                const V3 d{pp.cx[k] - c.x, pp.cy[k] - c.y, pp.cz[k] - c.z};
+                r = std::fmax(r, std::sqrt(dot(d, d)) + pp.cr[k]);
+            }
+            pp.gx[g] = c.x, pp.gy[g] = c.y, pp.gz[g] = c.z, pp.gr[g] = r * 1.0001f + 1e-3f; // (a margin over the rounding)
         }
         ++g_stats.posedParts;
         g_stats.posedTris += n;
@@ -1158,6 +1182,16 @@ for (int k = 0; k < 3; ++k)
                 return;
             for (int32_t k = 0; k < p.skinCount; ++k)
             {
+                if ((k & (kGroup - 1)) == 0)
+                {
+                    const size_t g = static_cast<size_t>(k) / kGroup;
+                    const float gx = pp.gx[g] - n.world.x, gy = pp.gy[g] - n.world.y, gz = pp.gz[g] - n.world.z, gr = pp.gr[g] + rr;
+                    if (!(gx * gx + gy * gy + gz * gz <= gr * gr))
+                    {
+                        k += kGroup - 1;
+                        continue;
+                    }
+                }
                 const float dx = pp.cx[k] - n.world.x, dy = pp.cy[k] - n.world.y, dz = pp.cz[k] - n.world.z, r = pp.cr[k] + rr;
                 if (!(dx * dx + dy * dy + dz * dz <= r * r))
                     continue;
@@ -1672,6 +1706,11 @@ for (int k = 0; k < 3; ++k)
                 g_stats.segSkinChecked += static_cast<uint64_t>(p.skinCount);
                 for (int32_t k = 0; k < p.skinCount; ++k)
                 {
+                    if ((k & (kGroup - 1)) == 0 && !nearRun(r, V3{pp.gx[k / kGroup], pp.gy[k / kGroup], pp.gz[k / kGroup]}, pp.gr[k / kGroup]))
+                    {
+                        k += kGroup - 1;
+                        continue;
+                    }
                     if (!nearRun(r, V3{pp.cx[k], pp.cy[k], pp.cz[k]}, pp.cr[k]))
                         continue;
                     ++g_stats.segTested;
