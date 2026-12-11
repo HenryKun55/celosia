@@ -496,7 +496,7 @@ namespace cw1
     constexpr uint32_t kPosedParts = 256;
     PosedPart g_posedParts[kPosedParts];
     Triangle g_segHitCopy; // the segment test's nearest hit so far (the caller reads it after the query)
-    int g_posedOn = -1, g_walkOn = -1; // SOTC_PF2_POSED / SOTC_PF2_WALK (1 by default)
+    int g_posedOn = -1, g_walkOn = -1; // SOTC_PF2_POSED (1 by default) / SOTC_PF2_WALK (0 by default: 2 Game Overs in 5 boss runs, slower)
     bool g_posedNow = true;            // false: the check's second run (SOTC_PF2_SEGCHECK)
     // The posed parts this query: the A/B's m10 side (odd frames) and the check's second run go the m10 way.
     inline bool posedActive() { return pf1ab::on() ? pf1ab::newSide() : g_posedNow; }
@@ -506,6 +506,16 @@ namespace cw1
         {
             const char *e = ps2_diag::env(name);
             v = e && e[0] == '0' ? 0 : 1;
+        }
+        return v == 1;
+    }
+    // A switch off unless its variable is set to 1.
+    inline bool envOnly(int &v, const char *name)
+    {
+        if (__builtin_expect(v < 0, 0))
+        {
+            const char *e = ps2_diag::env(name);
+            v = e && e[0] == '1' ? 1 : 0;
         }
         return v == 1;
     }
@@ -1205,7 +1215,7 @@ for (int k = 0; k < 3; ++k)
     }
     void skinnedTriangles(const Near &n, const coll::DB &db, const coll::Part &p)
     {
-        if (p.skinCount >= kPosedMin && posedActive() && envOn(g_walkOn, "SOTC_PF2_WALK"))
+        if (p.skinCount >= kPosedMin && posedActive() && envOnly(g_walkOn, "SOTC_PF2_WALK"))
         {
             // Round PF2: the part posed for the generation; a triangle is a candidate when its own sphere meets the query's (the
             // test every triangle passed in m10 after the sphere over its poses or the cache let it through), then as before.
