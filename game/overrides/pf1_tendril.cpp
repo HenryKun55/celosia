@@ -19,6 +19,7 @@
 #include "nb_native.h"
 #include "nb_entry.h"
 #include "runtime/ps2_diag.h"
+#include "pf1_ab.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -274,6 +275,17 @@ namespace pf1t
                         ++g_ribbons;
                         if (g_check == 1)
                             checked((uint32_t)p1, (uint32_t)n9, (uint32_t)n6, (uint32_t)n7, (uint32_t)n5, fr);
+                        else if (__builtin_expect(pf1ab::on(), 0))
+                        {
+                            // (the A/B by frame parity: this writer on even frames, the generated one on odd ones)
+                            const bool fresh = pf1ab::newSide();
+                            const uint64_t t0 = pf1ab::now();
+                            if (fresh)
+                                ribbon((uint32_t)p1, (uint32_t)n9, (uint32_t)n6, (uint32_t)n7, (uint32_t)n5, fr);
+                            else
+                                gamecore_sub_013828A8(p1, n9, n6, n7, n5, fr);
+                            pf1ab::add(pf1ab::kTendril, fresh, pf1ab::now() - t0);
+                        }
                         else
                             ribbon((uint32_t)p1, (uint32_t)n9, (uint32_t)n6, (uint32_t)n7, (uint32_t)n5, fr);
                         n6 = at<int32_t>(p2);

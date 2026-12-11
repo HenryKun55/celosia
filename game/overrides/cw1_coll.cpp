@@ -4,6 +4,7 @@
 #include "coll_types.h"
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
+#include "pf1_ab.h"
 
 #include <cmath>
 #include <cstdio>
@@ -1734,6 +1735,17 @@ for (int k = 0; k < 3; ++k)
     }
     bool segment(const Segment &s, SegmentHit &hit)
     {
+        if (__builtin_expect(pf1ab::on(), 0))
+        {
+            // (the A/B by frame parity: the part's store on even frames, round CT1's loop on odd ones; the same answers)
+            const bool fresh = pf1ab::newSide();
+            g_useStore = fresh;
+            const uint64_t t0 = pf1ab::now();
+            const bool any = segmentRun(s, hit);
+            pf1ab::add(pf1ab::kSeg, fresh, pf1ab::now() - t0);
+            g_useStore = true;
+            return any;
+        }
         if (g_segCheck < 0)
         {
             const char *e = ps2_diag::env("SOTC_PF1_SEGCHECK");

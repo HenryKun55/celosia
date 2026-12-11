@@ -51,6 +51,7 @@ namespace stage_manager
 #include "runtime/ee_scheduler.h"
 #include "sotc_prof.h"
 #include "sotc_decomp.h"
+#include "pf1_ab.h"
 #include "sotc_worker.h"
 #include "s6_coll.h"
 namespace char104 // round 104 (decomp_char104.cpp)
@@ -6833,7 +6834,8 @@ namespace sotc_native
     // kick vertex's colour (flat; the fan's are all one), sampled at the
     // pixels' centres (x + 0.5, y + 0.5): the emulated GS's coverage (round
     // 27, PS2X_GS_FAN_DUMP: 18 057 texels, ~20 differ on the rim).
-    void rasteriseBossFan(uint32_t start, uint32_t end, std::vector<uint8_t> &rgba)
+    // Round PF1 (SOTC_PF1_AB): `pixelTest` runs the triangle loop of rounds 27..M10 (every pixel of the box tested), for the A/B.
+    void rasteriseBossFan(uint32_t start, uint32_t end, std::vector<uint8_t> &rgba, bool pixelTest = false)
     {
         constexpr int kSize = 256;
         rgba.assign(static_cast<size_t>(kSize) * kSize * 4u, 0u);
@@ -6844,7 +6846,7 @@ namespace sotc_native
         };
         V ring[3];
         uint32_t n = 0, prim = 0, colour = 0;
-        const auto triangle = [&rgba](const V &a, const V &b, const V &c, uint32_t col)
+        const auto triangle = [&rgba, pixelTest](const V &a, const V &b, const V &c, uint32_t col)
         {
             // Edge functions, made counter-clockwise; top-left rule for ties.
             float area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
@@ -6869,6 +6871,19 @@ namespace sotc_native
                 const bool owns = (t.y > s.y) || (t.y == s.y && t.x < s.x);
                 return w > 0.0f || (w == 0.0f && owns);
             };
+            if (pixelTest)
+            {
+                for (int y = y0; y <= y1; ++y)
+                    for (int x = x0; x <= x1; ++x)
+                    {
+                        bool inside = true;
+                        for (int k = 0; k < 3 && inside; ++k)
+                            inside = passes(*e[k][0], *e[k][1], x, y);
+                        if (inside)
+                            std::memcpy(&rgba[(static_cast<size_t>(y) * kSize + x) * 4u], &col, 4);
+                    }
+                return;
+            }
             for (int y = y0; y <= y1; ++y)
             {
                 int from = x0, to = x1; // the row's pixels that pass every edge: from .. to
@@ -6967,7 +6982,15 @@ namespace sotc_native
             h = (h ^ word(q)) * 0x100000001b3ull;
         if (h != m.hash || !m.id.load(std::memory_order_relaxed) || !native_renderer::hasTexture(m.id.load(std::memory_order_relaxed)))
         {
-            rasteriseBossFan(start, end, m.rgba);
+            if (__builtin_expect(pf1ab::on(), 0))
+            {
+                const bool fresh = pf1ab::newSide();
+                const uint64_t t0 = pf1ab::now();
+                rasteriseBossFan(start, end, m.rgba, !fresh);
+                pf1ab::add(pf1ab::kFan, fresh, pf1ab::now() - t0);
+            }
+            else
+                rasteriseBossFan(start, end, m.rgba);
             m.hash = h;
             m.slot = (m.slot + 1u) & 3u;
             const uint64_t id = kBossMaskId | m.slot;
