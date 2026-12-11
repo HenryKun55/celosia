@@ -506,6 +506,18 @@ public:
     [[nodiscard]] const GuestThread *currentThread() const;
     [[nodiscard]] int currentThreadId() const noexcept;
     [[nodiscard]] R5900Context *currentContext();
+    // Round PF2 (c): the running thread's active context from thread()'s way cache (the entry the dispatch keeps for the
+    // running thread), inline: no call. Falls back to currentContext() when the way does not hold it (the ways are forgotten
+    // at every erase / clear, so a pointer found there is live).
+    [[nodiscard]] __attribute__((always_inline)) R5900Context *currentContextFast()
+    {
+        const int id = m_currentThreadId;
+        const unsigned way = static_cast<unsigned>(id) & 7u;
+        GuestThread *const t = id == m_threadWayId[way] ? m_threadWay[way] : nullptr;
+        if (__builtin_expect(t == nullptr, 0))
+            return currentContext();
+        return &t->activeContext();
+    }
     [[nodiscard]] uint8_t *rdram() const noexcept;
     [[nodiscard]] uint64_t eeCycle() const noexcept { return m_clock.now(); } // the EE clock (cycles)
     // The guest context being executed, null while the executor waits (for

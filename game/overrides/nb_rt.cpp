@@ -7,6 +7,8 @@
 #include "nb_structs.h"
 #include "runtime/flight.h"
 
+#include "pf1_ab.h"
+#include "runtime/ps2_diag.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -95,7 +97,24 @@ namespace nb
         {
             if (__builtin_expect(sotc_worker::onWorkerByStack(), 0))
                 return {sotc_worker::ownContext(), ps2_worker::g_shell};
-            if (R5900Context *c = g_ps2gmRuntime->eeScheduler().currentContext())
+            // Round PF2 (c): the scheduler found once a runtime, the context from its inline way cache (the A/B's m10 side,
+            // SOTC_PF1_AB odd frames, and SOTC_PF2_WHERE=0: the calls as before)
+            static PS2Runtime *s_rt = nullptr;
+            static EeScheduler *s_sched = nullptr;
+            static int s_fast = -1;
+            if (__builtin_expect(s_rt != g_ps2gmRuntime, 0))
+            {
+                s_rt = g_ps2gmRuntime;
+                s_sched = &g_ps2gmRuntime->eeScheduler();
+                const char *e = ps2_diag::env("SOTC_PF2_WHERE");
+                s_fast = e && e[0] == '0' ? 0 : 1;
+            }
+            if (__builtin_expect(s_fast == 1, 1) && (!pf1ab::on() || pf1ab::newSide()))
+            {
+                if (R5900Context *c = s_sched->currentContextFast())
+                    return {c, g_ps2gmRuntime};
+            }
+            else if (R5900Context *c = g_ps2gmRuntime->eeScheduler().currentContext())
                 return {c, g_ps2gmRuntime};
             static R5900Context s_boot{};
             static bool s_said = false;
