@@ -78,6 +78,25 @@ at frame 7 923; phases from the draws.
 Against PF2 (ab_pf2f, the same comparison): the fight's median 52.3 -> 49.4 against m10's 56.0 / 56.7. **Still 100% of the fight's
 frames over 33.3 ms in Vita3K; the console is slower.**
 
+## 7. Validation of pf3e and the package (Vita3K 240 MHz, muted; I looked at every sheet)
+
+pf3e = e1941d88 (a + b + c). Gates: **0 errors, 0 segment overlap, 0 sp-based NEON accesses (of 2 337), sotc_vita_elf_room 0001e000,
+`PS2X_VITA_RELA=OFF`, .text 23 133 840, ELF 40 171 136, VPK 15 618 016.** valpf3.sh (M11's set): every run 0 Unhandled, 0 x1dead, 0
+floor, 0 `[nb]`, 0 Vita3K crash words; heap gate OK on all 22; fcheck gaps 0 in every flight.txt (44).
+
+| check | runs | result |
+|---|---|---|
+| the boss route to the shrine x2, real stabs (mkbossn) | boss_pf3e_1 / _2 | both: the kill (frames 19 446 / 7 945), the tendrils, the white light, the prompt, the shrine, Wander walking (sheets/valpf3e_a.png) |
+| the same, earlier runs | chk_pf3e (bkill), ab_pf3e | to the shrine; the segment check 204 000 / 0 |
+| newplays, title 150 s | s_pf3e_newplay, t_pf3e | the opening, Dormin's lines; the flyover |
+| lake6, ride7, news, 12 area changes | g_pf3e_lake6, g_pf3e_ride7, new_pf3e_1, a_pf3e_areas | swimming, galloping, the pause map, Agro following (sheets/valpf3e_b.png) |
+| 10 Load Game boots | bl2_pf3e_1..10 | **10 of 10**; boot 8 on its third try (tries 1-2 HOSTLOAD:OK) |
+
+**Package** build/agent-scratch/console/install-pf3 (not sent): celosia-pf3.vpk 15 618 016 (10bed58f685e4e977bd2793fbd466d1d),
+eboot.bin 14 317 331 (aa77773a94468d73ccb6c3ea5625af0b), pf3.elf (83ad4efd5a549025878d0f49c54b5f23), env.txt = install-m10's
+(af1bf0be..., no frame cap), env-medir-boss.txt = install-pf1's (e1355b56..., no profiler), README.txt pt-BR (16215118...), md5.txt;
+the art byte-equal to install-gp1's (13 files).
+
 ## 6. Next (by weight)
 
 - the fixed-function draw at the tendrils' peak: name it (a return-address counter in vitaGL's glDrawArrays when no program is bound),
