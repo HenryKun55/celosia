@@ -182,7 +182,7 @@ namespace cw1
         uint64_t fills, objects, near, leaves, blocks, tested, entered, trianglesMade, skinnedMade, contactsMade, clips, slides, evicted, spilled;
         uint64_t us[4], calls[4]; // fill, clip, keep pass, slide
         uint64_t segments, segObjects, segParts, segLeaves, segTested, segHits; // round CT1
-        uint64_t segUs, segSkinChecked, segMade, segSkinNear, segSkinFlag, segSkinKnown, segSkinPartsNear, posedParts, posedTris; // round PF1 (SOTC_CW1_LOG: the segment test's time and its skinned loop)
+        uint64_t segUs, segSkinChecked, segMade, segSkinNear, segSkinFlag, segSkinKnown, segSkinPartsNear, posedParts, posedTris, posedTopo, posedVerts; // round PF1 (SOTC_CW1_LOG: the segment test's time and its skinned loop)
     };
     extern Stats g_stats;
     extern bool g_segTimed; // round PF1: SOTC_CW1_LOG set

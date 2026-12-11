@@ -623,6 +623,7 @@ namespace cw1
             {
                 pp.topoFaces = db.faces;
                 pp.topoIndex = p.skinIndex;
+                ++g_stats.posedTopo;
                 pp.cornerOf.resize(3u * n);
                 pp.vBone.clear(), pp.vVert.clear();
                 std::unordered_map<uint64_t, uint32_t> seen;
@@ -641,6 +642,7 @@ namespace cw1
                 }
             }
             const size_t nv = pp.vBone.size();
+            g_stats.posedVerts += nv;
             pp.vpos.resize(nv);
             for (size_t u = 0; u < nv; ++u)
                 pp.vpos[u] = skinVertex(i, db, pp.vBone[u], pp.vVert[u]);
