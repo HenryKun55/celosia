@@ -453,6 +453,25 @@ namespace cw1
         return false;
     }
 
+    // Round PF2: a skinned triangle's sphere as make() computes it (the same operations): the posed parts make the whole
+    // triangle only for a candidate.
+    inline void skinnedSphere(const Instance &i, const coll::DB &db, const coll::Part &p, uint32_t surface, V3 &c, float &r)
+    {
+        const uint32_t *f = in<const uint32_t>(db.faces + word(p.skinIndex + surface * 4u) * kSkinFace);
+        V3 v[3];
+        for (int k = 0; k < 3; ++k)
+            v[k] = posedVertex(i, db, f[2 * k], f[2 * k + 1]);
+        c = (v[0] + v[1] + v[2]) * (1.0f / 3.0f);
+        float r2 = 0.0f;
+        for (int k = 0; k < 3; ++k)
+        {
+            const V3 e = v[k] - c;
+            const float d2 = dot(e, e);
+            if (d2 > r2)
+                r2 = d2;
+        }
+        r = std::sqrt(r2);
+    }
     // ---- Round PF2: a colossus' skinned parts posed once a generation (docs/pf2_colossus.md) -------------------------------
     // A part with kPosedMin skinned triangles or more (a colossus' body; Wander, Agro and the birds stay on the paths above) has
     // every triangle made once for its instance's generation (make(): the same triangles as the cache's), their world spheres in
@@ -465,7 +484,8 @@ namespace cw1
     struct PosedPart
     {
         uint32_t object = 0, part = 0, gen = 0;
-        std::vector<Triangle> tris;
+        std::vector<Triangle> tris;       // made on demand (madeGen: the generation each was made for)
+        std::vector<uint32_t> madeGen;
         std::vector<float> cx, cy, cz, cr; // the triangles' world spheres
         V3 lo{}, hi{};                     // the part's box (the spheres')
         // groups of kGroup triangles in index order, each with a sphere around its triangles' spheres: a query skips a group
@@ -475,6 +495,7 @@ namespace cw1
     constexpr int32_t kGroup = 8;
     constexpr uint32_t kPosedParts = 256;
     PosedPart g_posedParts[kPosedParts];
+    Triangle g_segHitCopy; // the segment test's nearest hit so far (the caller reads it after the query)
     int g_posedOn = -1, g_walkOn = -1; // SOTC_PF2_POSED / SOTC_PF2_WALK (1 by default)
     bool g_posedNow = true;            // false: the check's second run (SOTC_PF2_SEGCHECK)
     // The posed parts this query: the A/B's m10 side (odd frames) and the check's second run go the m10 way.
@@ -498,21 +519,19 @@ namespace cw1
         pp.part = part;
         pp.gen = i.gen;
         pp.tris.resize(n);
+        pp.madeGen.assign(n, 0u);
         pp.cx.resize(n), pp.cy.resize(n), pp.cz.resize(n), pp.cr.resize(n);
         pp.lo = {3.0e38f, 3.0e38f, 3.0e38f};
         pp.hi = {-3.0e38f, -3.0e38f, -3.0e38f};
+        const coll::DB &db = *in<const coll::DB>(i.db);
         for (size_t k = 0; k < n; ++k)
         {
-            Triangle &t = pp.tris[k];
-            make(t, i, static_cast<uint32_t>(k));
-            t.object = object;
-            t.word = (part << 24) | static_cast<uint32_t>(k);
-            t.gen = i.gen;
-            t.stamp = 0;
-            t.instance = static_cast<uint8_t>(&i - g_instances);
-            pp.cx[k] = t.c.x, pp.cy[k] = t.c.y, pp.cz[k] = t.c.z, pp.cr[k] = t.r;
-            pp.lo = {std::fmin(pp.lo.x, t.c.x - t.r), std::fmin(pp.lo.y, t.c.y - t.r), std::fmin(pp.lo.z, t.c.z - t.r)};
-            pp.hi = {std::fmax(pp.hi.x, t.c.x + t.r), std::fmax(pp.hi.y, t.c.y + t.r), std::fmax(pp.hi.z, t.c.z + t.r)};
+            V3 c;
+            float r;
+            skinnedSphere(i, db, p, static_cast<uint32_t>(k), c, r);
+            pp.cx[k] = c.x, pp.cy[k] = c.y, pp.cz[k] = c.z, pp.cr[k] = r;
+            pp.lo = {std::fmin(pp.lo.x, c.x - r), std::fmin(pp.lo.y, c.y - r), std::fmin(pp.lo.z, c.z - r)};
+            pp.hi = {std::fmax(pp.hi.x, c.x + r), std::fmax(pp.hi.y, c.y + r), std::fmax(pp.hi.z, c.z + r)};
         }
         const size_t groups = (n + kGroup - 1) / kGroup;
         pp.gx.resize(groups), pp.gy.resize(groups), pp.gz.resize(groups), pp.gr.resize(groups);
@@ -537,6 +556,22 @@ namespace cw1
         ++g_stats.posedParts;
         g_stats.posedTris += n;
         return pp;
+    }
+    // The posed part's triangle k, made for the generation when first asked.
+    inline Triangle &posedTriangle(PosedPart &pp, Instance &i, uint32_t object, uint32_t part, uint32_t k)
+    {
+        Triangle &t = pp.tris[k];
+        if (pp.madeGen[k] != i.gen)
+        {
+            make(t, i, k);
+            t.object = object;
+            t.word = (part << 24) | k;
+            t.gen = i.gen;
+            t.stamp = 0;
+            t.instance = static_cast<uint8_t>(&i - g_instances);
+            pp.madeGen[k] = i.gen;
+        }
+        return t;
     }
     // A segment against a box, with a margin (slabs).
     inline bool segmentMeetsBox(V3 a, V3 b, V3 lo, V3 hi, float margin)
@@ -1587,7 +1622,9 @@ for (int k = 0; k < 3; ++k)
                 return;
             if (r.s.id && !r.s.ask(r.s.host, 3, r.object, r.cls, part, name, t->c, 0.0f))
                 return;
-            r.hit.t = t;
+            // (a copy: a posed part's slot may be made again for another part later in this query; round PF2)
+            g_segHitCopy = *t;
+            r.hit.t = &g_segHitCopy;
             r.hit.touch = h;
             r.b = h.point;
             r.terms();
@@ -1715,7 +1752,7 @@ for (int k = 0; k < 3; ++k)
                         continue;
                     ++g_stats.segTested;
                     ++g_stats.segSkinNear;
-                    segTryAt(r, part, (part << 24) | static_cast<uint32_t>(k), true, &pp.tris[k]);
+                    segTryAt(r, part, (part << 24) | static_cast<uint32_t>(k), true, &posedTriangle(pp, inst, r.object, part, static_cast<uint32_t>(k)));
                 }
                 return;
             }
@@ -1858,11 +1895,16 @@ for (int k = 0; k < 3; ++k)
             // the point (within 1 mm and exactly)
             static uint64_t same = 0, near = 0, differ = 0;
             const bool any = segmentRun(s, hit);
-            const SegmentHit first = hit;
+            const Triangle firstT = any ? *hit.t : Triangle{};
+            SegmentHit first = hit;
+            first.t = &firstT;
             SegmentHit again;
             g_posedNow = false;
             const bool any2 = segmentRun(s, again);
             g_posedNow = true;
+            const Triangle againT = any2 ? *again.t : Triangle{};
+            again.t = &againT;
+            g_segHitCopy = firstT; // (the answer the game goes on from: the first run's)
             const bool sameHit = any == any2 && (!any || (first.t->object == again.t->object && first.t->word == again.t->word));
             const V3 dp = any && any2 ? first.touch.point - again.touch.point : V3{0.0f, 0.0f, 0.0f};
             const bool exact = sameHit && (!any || std::memcmp(&first.touch, &again.touch, sizeof first.touch) == 0);
