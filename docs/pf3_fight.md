@@ -37,7 +37,48 @@ an accumulated bound or a size first). `SOTC_PF3_MINMAX=0` and the A/B's odd fra
   ms (mean -7.3; ab_pf2f, the same comparison without (a): 56.0 -> 52.3); the segment test 14.5 -> 8.1 ms a frame (windows' medians).
   Every frame of the fight still over 33.3 ms.
 
-## 3. Next (by weight)
+## 3. (b) A posed part's vertices once a generation in a dense row (cw1_coll.cpp, a720bb2e)
+
+PF2 posed a part's triangles' spheres through PF1's hashed vertex cache (4 096 slots keyed by generation, bone, vertex): each corner a
+hash and a compare, misses where the keys collide, every vertex ~6 times. Now each posed part keeps, built once from its faces (which
+do not change), every corner's index into the part's distinct (bone, vertex) pairs; at a new generation each pair is skinned once
+(skinVertex) into a row, the spheres are made from the row with skinnedSphere's operations, and a candidate triangle is made by make()
+from the same row (`make(t, i, k, corners)`). The same skinVertex values by construction. `SOTC_PF3_DENSE=0`: the PF2 way.
+
+**Sameness (tested)**: chk_pf3e (pf3e, SOTC_PF2_SEGCHECK=1, the bkill route to the shrine): **204 000 segments the same, 0 differ**.
+
+## 4. (c) The fixed-function draws: raylib's quads through a program (raylib_vita.cpp, e1941d88)
+
+**Found (tested)**: glDrawArrays wrapped (`-Wl,--wrap=glDrawArrays`), `SOTC_PF3_FFPLOG=1` counting the draws made with no program
+bound by caller: ffp_pf3c, a whole boss route: **64 000 draws, all from raylib_vita.cpp**: drawQuads (the picture's blit and the
+rectangles, 42 770, 6 vertices each) and DrawText (the frame-rate line, 21 230): ~3 a host frame. No renderer draw goes the fixed-function
+way. Each such draw has vitaGL rebuild its fixed-function shaders' state and copy the client arrays: ~16% of the main thread's samples
+at the tendrils' peak in Vita3K (likely less on the console: Vita3K traps writes to GPU-mapped memory).
+
+**Done**: drawQuads draws with a program of its own (a CG vertex program: the 0..w x h..0 orthographic projection as a scale and an
+offset; the fragment: the texture times the colour, or the colour) from a vertex buffer, the same blend. pf3e's runs: `[pf3quad]` once,
+**no draw left on the fixed-function path** (fewer than the 2 000 the log prints at); the shots show the picture and the frame-rate line
+as before (sheets/boss_pf3e_1.png). `SOTC_PF3_QUADPROG=0`: the fixed-function path. (The console's settings show the frame-rate line.)
+
+## 5. Per phase: pf3e against m10, the same run (measured, Vita3K 240 MHz, ab_pf3e, load 15-34)
+
+Even frames every change of PF1, PF2 and PF3, odd frames m10's code (the quads' program is not A/B'd: both sides have it). The kill
+at frame 7 923; phases from the draws.
+
+| phase | m10's code: median / p90 ms | **PF3: median / p90 ms** | change (mean) | frames over 33.3 ms (PF3) |
+|---|---|---|---:|---:|
+| fight (5 800-7 349) | 56.7 / 73.3 | **49.4 / 59.5** | -8.2 | 100% |
+| last stab + collapse | 53.9 / 121.3 | **47.0 / 64.0** | -13.4 | 100% |
+| tendrils | 55.2 / 67.0 | **45.0 / 51.5** | -12.1 | 100% |
+| tendrils' peak | 97.7 / 109.1 | **58.7 / 64.9** | -42.9 | 100% |
+| white light | 74.0 / 91.4 | **38.6 / 53.5** | -34.8 | 100% |
+| save prompt | 23.4 / 36.8 | **17.2 / 30.7** | -6.3 | 6% |
+| shrine | 16.8 / 19.5 | **16.8 / 19.7** | -0.3 | 1% |
+
+Against PF2 (ab_pf2f, the same comparison): the fight's median 52.3 -> 49.4 against m10's 56.0 / 56.7. **Still 100% of the fight's
+frames over 33.3 ms in Vita3K; the console is slower.**
+
+## 6. Next (by weight)
 
 - the fixed-function draw at the tendrils' peak: name it (a return-address counter in vitaGL's glDrawArrays when no program is bound),
   then give it the renderer's own program and a VBO;
