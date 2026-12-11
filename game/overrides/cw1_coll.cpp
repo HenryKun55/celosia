@@ -317,7 +317,7 @@ namespace cw1
         return e.p;
     }
 
-    void make(Triangle &t, const Instance &i, uint32_t surface)
+    void make(Triangle &t, const Instance &i, uint32_t surface, const V3 *given = nullptr)
     {
         const coll::DB &db = *in<const coll::DB>(i.db);
         const coll::Part &p = *in<const coll::Part>(i.record);
@@ -328,7 +328,7 @@ namespace cw1
             const uint32_t *f = in<const uint32_t>(db.faces + word(p.skinIndex + surface * 4u) * kSkinFace);
             for (int k = 0; k < 3; ++k)
             {
-                t.v[k] = posedVertex(i, db, f[2 * k], f[2 * k + 1]);
+                t.v[k] = given ? given[k] : posedVertex(i, db, f[2 * k], f[2 * k + 1]);
                 t.corner[k] = (f[2 * k] << 24) | f[2 * k + 1];
             }
             attribute = f[15];
@@ -491,7 +491,22 @@ namespace cw1
         // groups of kGroup triangles in index order, each with a sphere around its triangles' spheres: a query skips a group
         // its sphere does not meet (the triangles are then tried in the same order as before)
         std::vector<float> gx, gy, gz, gr;
+        // Round PF3: the part's skinned vertices once a generation in a dense row: each triangle corner's index into the part's
+        // distinct (bone, vertex) pairs (built once from the faces, which do not change), and their posed positions.
+        uint32_t topoFaces = 0, topoIndex = 0;
+        std::vector<uint32_t> cornerOf, vBone, vVert;
+        std::vector<V3> vpos;
     };
+    int g_denseOn = -1; // SOTC_PF3_DENSE=0: the corners through the hashed vertex cache as in PF2
+    inline bool denseOn()
+    {
+        if (__builtin_expect(g_denseOn < 0, 0))
+        {
+            const char *e = ps2_diag::env("SOTC_PF3_DENSE");
+            g_denseOn = e && e[0] == '0' ? 0 : 1;
+        }
+        return g_denseOn == 1;
+    }
     constexpr int32_t kGroup = 8;
     constexpr uint32_t kPosedParts = 256;
     PosedPart g_posedParts[kPosedParts];
@@ -549,11 +564,58 @@ namespace cw1
         pp.lo = {3.0e38f, 3.0e38f, 3.0e38f};
         pp.hi = {-3.0e38f, -3.0e38f, -3.0e38f};
         const coll::DB &db = *in<const coll::DB>(i.db);
+        const bool dense = denseOn();
+        if (dense)
+        {
+            if (pp.topoFaces != db.faces || pp.topoIndex != p.skinIndex || pp.cornerOf.size() != 3u * n)
+            {
+                pp.topoFaces = db.faces;
+                pp.topoIndex = p.skinIndex;
+                pp.cornerOf.resize(3u * n);
+                pp.vBone.clear(), pp.vVert.clear();
+                std::unordered_map<uint64_t, uint32_t> seen;
+                seen.reserve(2u * n);
+                for (size_t k = 0; k < n; ++k)
+                {
+                    const uint32_t *f = in<const uint32_t>(db.faces + word(p.skinIndex + static_cast<uint32_t>(k) * 4u) * kSkinFace);
+                    for (int c = 0; c < 3; ++c)
+                    {
+                        const uint64_t key = (static_cast<uint64_t>(f[2 * c]) << 32) | f[2 * c + 1];
+                        const auto it = seen.emplace(key, static_cast<uint32_t>(pp.vBone.size()));
+                        if (it.second)
+                            pp.vBone.push_back(f[2 * c]), pp.vVert.push_back(f[2 * c + 1]);
+                        pp.cornerOf[3u * k + static_cast<size_t>(c)] = it.first->second;
+                    }
+                }
+            }
+            const size_t nv = pp.vBone.size();
+            pp.vpos.resize(nv);
+            for (size_t u = 0; u < nv; ++u)
+                pp.vpos[u] = skinVertex(i, db, pp.vBone[u], pp.vVert[u]);
+        }
         for (size_t k = 0; k < n; ++k)
         {
             V3 c;
             float r;
-            skinnedSphere(i, db, p, static_cast<uint32_t>(k), c, r);
+            if (dense)
+            {
+                // skinnedSphere's operations on the dense row's corners
+                const V3 *vp = pp.vpos.data();
+                const uint32_t *co = &pp.cornerOf[3u * k];
+                const V3 v[3] = {vp[co[0]], vp[co[1]], vp[co[2]]};
+                c = (v[0] + v[1] + v[2]) * (1.0f / 3.0f);
+                float r2 = 0.0f;
+                for (int q = 0; q < 3; ++q)
+                {
+                    const V3 e = v[q] - c;
+                    const float d2 = dot(e, e);
+                    if (d2 > r2)
+                        r2 = d2;
+                }
+                r = std::sqrt(r2);
+            }
+            else
+                skinnedSphere(i, db, p, static_cast<uint32_t>(k), c, r);
             pp.cx[k] = c.x, pp.cy[k] = c.y, pp.cz[k] = c.z, pp.cr[k] = r;
             pp.lo = {fmn(pp.lo.x, c.x - r), fmn(pp.lo.y, c.y - r), fmn(pp.lo.z, c.z - r)};
             pp.hi = {fmx(pp.hi.x, c.x + r), fmx(pp.hi.y, c.y + r), fmx(pp.hi.z, c.z + r)};
@@ -588,7 +650,14 @@ namespace cw1
         Triangle &t = pp.tris[k];
         if (pp.madeGen[k] != i.gen)
         {
-            make(t, i, k);
+            if (pp.cornerOf.size() == 3u * pp.tris.size() && pp.vpos.size() == pp.vBone.size() && denseOn())
+            {
+                const uint32_t *co = &pp.cornerOf[3u * k];
+                const V3 v[3] = {pp.vpos[co[0]], pp.vpos[co[1]], pp.vpos[co[2]]};
+                make(t, i, k, v);
+            }
+            else
+                make(t, i, k);
             t.object = object;
             t.word = (part << 24) | k;
             t.gen = i.gen;
