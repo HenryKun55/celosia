@@ -47,6 +47,7 @@
 namespace stage_manager
 {
     void flightGround(const uint8_t *rdram); // round CR3 (stage_manager.cpp)
+    void watchPlaces(const uint8_t *rdram, uint64_t frame); // round FX1 (stage_manager.cpp)
 }
 #include "runtime/ee_scheduler.h"
 #include "sotc_prof.h"
@@ -4108,6 +4109,7 @@ namespace sotc_native
         // Round CR3 (runtime/flight.h): the flight recorder's frame and ground state; SOTC_CR3_CRASH's test (debug).
         flight::frame(g_frame);
         stage_manager::flightGround(g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr);
+        stage_manager::watchPlaces(g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr, g_frame);
         flight::crashTest(g_frame);
         // Round N6 (n6nochk): the NOCHK calls skip the dispatch checkpoint's test only while n5sched is in effect (with the
         // time slice a slice's end could be due at the call).

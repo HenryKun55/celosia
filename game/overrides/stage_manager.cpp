@@ -43,7 +43,9 @@ namespace stage_manager
 
     constexpr uint32_t kManager = 0x014663A8u, kCells = 0x014663ACu, kRunning = 0x014663B0u, kVariation = 0x014663B4u, kAllExist = 0x014663B8u,
                        kMarkedCount = 0x014663C0u, kMarked = 0x011E4018u, kWanted = 0x011E3F48u, kScripts = 0x011E4010u, kCameraPlace = 0x01465990u,
-                       kPlayer = 0x01465900u, kObjects = 0x0021B900u, kChangeVariation = 0x01366AE0u, kSetPos = 0x013522A0u;
+                       kPlayer = 0x01465900u, kObjects = 0x0021B900u, kChangeVariation = 0x01366AE0u, kSetPos = 0x013522A0u,
+                       kBossDeath = 0x01465B98u, // round FX1: st_boss_dead (0x13D0548) sets it at its start, clears it at its state 2
+                       kGameMode = 0x01465D30u;  // round FX1: bit 0 while a demo plays (gameModeSet / gameModeCls)
     uint32_t g_noObject = 0, g_stageTable = 0; // two of the kernel module's addresses: the game's linker patches them into the code
     constexpr int kSubBytes = 60, kCellBytes = 156, kVariations = 37;
 
@@ -162,11 +164,13 @@ namespace stage_manager
         float heldAt[2] = {}; // round IN1: where the walker was at its first held turn
     } g_watch;
     float g_camDist = 0.0f; // round IN1: the camera's distance from the walker, for the [stage] lines
+    uint32_t g_skips = 0, g_leftAlone = 0; // round FX1: [stage] lines of walkers left alone; turns in a row left alone
     void note(const char *what, uint32_t who, float x, float z, int a)
     {
         if (++g_watch.actions <= 40u)
-            std::fprintf(stderr, "[stage] frame %llu: a walker held with nothing on its way (%s %08x at %.2f %.2f, variation %u, camera %.0f away): %s %d\n",
-                         (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), "object", who, x, z, word(kVariation), g_camDist, what, a);
+            std::fprintf(stderr, "[stage] frame %llu: a walker held with nothing on its way (%s %08x at %.2f %.2f, variation %u, camera %.0f away, control %08x %08x / %08x %08x): %s %d\n",
+                         (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), "object", who, x, z, word(kVariation), g_camDist,
+                         word(who + 0x90u + 0x920u), word(who + 0x90u + 0x924u), word(who + 0x90u + 0x928u), word(who + 0x90u + 0x92Cu), what, a);
     }
     void guestCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t fn, uint32_t a0, const float *p)
     {
@@ -242,6 +246,41 @@ namespace stage_manager
         if (g_watch.who != who)
             g_watch = Watch{who, 0, {}, false, false, g_watch.actions};
         const float wx = real(at), wz = real(at + 8u);
+        // Round FX1 (docs/fx1_white.md): a walker that a scene drives, or whose place is no place, is not put back and no variation is
+        // asked for it. The m10n console run killed a colossus: in the death scene Wander's place read 3.4e38 (FLT_MAX) in x and z,
+        // the rule below took it for "no ground at all" and put him back at his last place with ground (kSetPos) in the middle of
+        // the scene, which never ended: a grey screen at 60 fps. In Vita3K the boss route's Valus death had the rule ask for
+        // variation 0 (Wander held still at -0.18 -0.97: in the death scene his place is near 0, not a place on the field): the
+        // death scene stopped, Wander stood in the empty arena, no tendrils, no save. The ride freeze the rule is for (LD1) is a
+        // walker the player drives: no demo playing (the game mode's bit 0), not in a colossus' death (st_boss_dead's flag 0x1465B98),
+        // no outside-script control bits (the character class' +0x928, CharaCtrlSetOutsideScriptCtrlStatus: st_boss_dead sets one
+        // every turn it waits, the grip on a colossus another), a finite place.
+        const uint32_t pix = word(kPlayer) & 0xFFFFu, pobj = pix ? word(kObjects + pix * 24u) : 0u; // (the player: Wander, also when he rides)
+        const uint32_t cls = who + 0x90u, pcls = pobj && pobj < 0x2000000u - 0x1000u && !(pobj & 3u) ? pobj + 0x90u : cls;
+        const bool noPlace = !(std::fabs(wx) <= 1e6f) || !(std::fabs(wz) <= 1e6f) || !(std::fabs(real(at + 4u)) <= 1e6f);
+        // (0x1465B98: st_boss_dead's own flag, 1 from its start (the colossus falls) to its state 2, before the tendrils)
+        // (the game mode's bit 0, 0x1465D30 (gameModeSet / gameModeCls): a demo plays: the boot, the title demo, the New Game opening,
+        // the death scene after st_boss_dead's state 2 (its flag is cleared then: bossk2_fx1k_1 asked for variation 0 twice there, in
+        // the tendrils); 0 in free play. The script control word +0x920 is not read: free play keeps its bit 12 set, and a test aid's
+        // teleport sets bit 14 on a Wander the player drives)
+        const auto driven = [&](uint32_t c) { return (word(c + 0x928u) | word(c + 0x92Cu)) != 0u; };
+        const bool scene = word(kBossDeath) != 0u || (word(kGameMode) & 1u) != 0u || driven(cls) || (pcls != cls && driven(pcls));
+        // (one line when such a run of turns reaches 60, with the words that decided it: at most 24 in a run)
+        const auto leftAlone = [&](const char *why)
+        {
+            if (++g_leftAlone == 60u && ++g_skips <= 24u)
+                std::fprintf(stderr, "[stage] frame %llu: a walker left alone for 60 turns (object %08x at %.2f %.2f, variation %u): %s (control %08x %08x / %08x %08x, the player's %08x %08x / %08x %08x)\n",
+                             (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), who, wx, wz, word(kVariation), why, word(cls + 0x920u),
+                             word(cls + 0x924u), word(cls + 0x928u), word(cls + 0x92Cu), pcls != cls ? word(pcls + 0x920u) : 0u, pcls != cls ? word(pcls + 0x924u) : 0u,
+                             pcls != cls ? word(pcls + 0x928u) : 0u, pcls != cls ? word(pcls + 0x92Cu) : 0u);
+            g_watch.held = 0;
+            g_watch.around = false;
+        };
+        if (noPlace)
+        {
+            leftAlone("no place");
+            return w;
+        }
         const int gx = f.subcellX(wx), gz = f.subcellZ(wz);
         const bool inside = wx < f.cellX * static_cast<float>(f.nx) * 0.5f && wz > -f.cellZ * static_cast<float>(f.nz) * 0.5f && gx < f.nx * f.subX && gz < f.nz * f.subZ;
         const int code = inside ? (gz / f.subZ * f.nx + gx / f.subX) << 5 | ((gz % f.subZ * f.subX + gx % f.subX) & 31) : -1;
@@ -250,9 +289,12 @@ namespace stage_manager
         if (!held)
         {
             g_watch.held = 0;
-            g_watch.haveGood = true;
-            for (uint32_t i = 0; i < 3u; ++i)
-                g_watch.good[i] = real(at + i * 4u);
+            if (!scene) // (round FX1: a place in a scene, e.g. near 0 on a dead colossus, is no place to put the walker back to)
+            {
+                g_watch.haveGood = true;
+                for (uint32_t i = 0; i < 3u; ++i)
+                    g_watch.good[i] = real(at + i * 4u);
+            }
         }
         const int piece = inside ? pieceNumber(f, code, word(kVariation)) : -1;
         const float dx = cx - wx, dz = cz - wz;
@@ -280,7 +322,16 @@ namespace stage_manager
         // the whole opening in the outside's pieces: the corridor lit as outdoors, the shrine's ring and floor as flat
         // far pieces. The ride freeze this rule is for (round LD1) is a walker that does not move at all, for good.
         if (!held || word(kScripts) != 0u)
+        {
+            g_leftAlone = 0;
             return w;
+        }
+        if (scene)
+        {
+            leftAlone("a scene drives it");
+            return w;
+        }
+        g_leftAlone = 0;
         if (g_watch.held == 0u)
             g_watch.heldAt[0] = wx, g_watch.heldAt[1] = wz;
         else if (std::fabs(wx - g_watch.heldAt[0]) + std::fabs(wz - g_watch.heldAt[1]) > 0.01f)
@@ -407,6 +458,115 @@ namespace stage_manager
         flight::ground(s_count, variation);
         s_next = 0;
         s_count = 0;
+    }
+
+    // Round FX1 (docs/fx1_white.md): a cheap watch of the places that matter, once a game frame (sotc_native.cpp endFrame, after
+    // flightGround). The m10n console run went white after a walker's place became 3.4e38 (FLT_MAX) in x and z; nothing said
+    // when or who. Now when one of these becomes non-finite or |v| > 1e20, or a place again, one [fx1] line (at most 64 in a run)
+    // and a flight event (PLACE NOT FINITE / place finite again): 0 the walker (the stage probe's: the ridden horse, else Wander;
+    // its place through +0x9C4), 1 the camera's place (0x1465990). Reads only. (The player object's +0x170, which SOTC_POS_LOG
+    // prints, is not watched: while Wander grips a colossus it holds other data, 0xffffffff and a pointer, in every build.)
+    namespace
+    {
+        inline bool badf(float v) { return !(std::fabs(v) <= 1e20f); }
+        struct Seen
+        {
+            uint32_t who = 0;
+            bool bad = false;
+            uint64_t since = 0;
+        } g_seen[2];
+        uint32_t g_fx1Lines = 0;
+    }
+    uint32_t g_fx1At = 0; // the walker's place (guest address of x) for the diagnostic native watch below
+    void watchPlaces(const uint8_t *rdram, uint64_t frame)
+    {
+        if (!rdram)
+            return;
+        g_mem = const_cast<uint8_t *>(rdram);
+        uint32_t whoOf[2] = {}, at[2] = {};
+        const uint32_t w = walker();
+        const uint32_t wp = w ? word(w + 0x90u + 0x134u) : 0u;
+        if (wp && wp < 0x2000000u - 12u && !(wp & 3u))
+            whoOf[0] = w, at[0] = wp;
+        g_fx1At = at[0];
+        // (round FX1: when the walker's script / outside-script control words (+0x920 / +0x928) turn on or off: a scene takes or gives it)
+        {
+            static uint32_t s_who = 0, s_words[4] = {}, s_lines = 0;
+            uint32_t words[4] = {};
+            if (w)
+                for (uint32_t k = 0; k < 4u; ++k)
+                    words[k] = word(w + 0x90u + 0x920u + k * 4u);
+            if (w && (w != s_who || std::memcmp(words, s_words, sizeof(words)) != 0) && ++s_lines <= 64u)
+                std::fprintf(stderr, "[fx1] frame %llu: walker %08x control words %08x %08x / %08x %08x (script / outside script), link %08x, at %g %g %g\n",
+                             (unsigned long long)frame, w, words[0], words[1], words[2], words[3], word(w + 0x90u + 0x124u), wp ? (double)real(wp) : 0.0,
+                             wp ? (double)real(wp + 4u) : 0.0, wp ? (double)real(wp + 8u) : 0.0);
+            s_who = w;
+            std::memcpy(s_words, words, sizeof(words));
+            // (and the game's own scene words: st_boss_dead's state 0x1466ABC, the game mode 0x1465D30 (gameModeSet / Cls), 0x1465B98)
+            static uint32_t s_g[3] = {}, s_gLines = 0;
+            const uint32_t g[3] = {word(0x01466ABCu), word(0x01465D30u), word(0x01465B98u)};
+            if ((g[0] != s_g[0] || g[1] != s_g[1] || g[2] != s_g[2]) && ++s_gLines <= 64u)
+                std::fprintf(stderr, "[fx1] frame %llu: boss dead state %08x, game mode %08x, 1465b98 %08x (walker %08x, scripts %08x)\n", (unsigned long long)frame,
+                             g[0], g[1], g[2], w, word(kScripts));
+            std::memcpy(s_g, g, sizeof(g));
+        }
+        at[1] = kCameraPlace;
+        static const char *const kWhat[2] = {"walker", "camera place"};
+        for (int i = 0; i < 2; ++i)
+        {
+            if (!at[i])
+                continue;
+            const float x = real(at[i]), y = real(at[i] + 4u), z = real(at[i] + 8u);
+            const bool bad = badf(x) || badf(y) || badf(z);
+            Seen &s = g_seen[i];
+            if (bad == s.bad && whoOf[i] == s.who)
+                continue;
+            const bool change = bad != s.bad;
+            s.who = whoOf[i];
+            if (!change)
+                continue;
+            s.bad = bad;
+            uint32_t xb;
+            std::memcpy(&xb, &x, 4);
+            flight::rec(bad ? flight::kPlaceBad : flight::kPlaceGood, static_cast<uint32_t>(i), whoOf[i], xb);
+            if (++g_fx1Lines <= 64u)
+                std::fprintf(stderr, "[fx1] frame %llu: %s %s (object %08x, place at %08x: %g %g %g; bits %08x %08x %08x) after %llu frames | "
+                                     "scripts %08x running %u all-exist %u variation %u stage %u\n",
+                             (unsigned long long)frame, kWhat[i], bad ? "NOT FINITE / HUGE" : "a place again", whoOf[i], at[i], (double)x, (double)y,
+                             (double)z, word(at[i]), word(at[i] + 4u), word(at[i] + 8u), (unsigned long long)(frame - s.since), word(kScripts),
+                             word(kRunning), word(kAllExist), word(kVariation), flight::state().stage.load(std::memory_order_relaxed));
+            s.since = frame;
+        }
+    }
+
+    // Round FX1, diagnostic builds only (a build whose nb_entry.h defines NB_FX1_WATCH: never a package): at every native's
+    // entry and return the walker's place (g_fx1At, set once a frame above) is tested; the first entry / return that finds it
+    // not finite after it was, says so with the last 24 natives entered (+0) and left (+1). Not thread-safe (a diagnostic).
+    namespace
+    {
+        uint32_t g_ring[32] = {}, g_ringN = 0, g_reports = 0;
+        bool g_wasBad = false;
+    }
+    void fx1Native(uint32_t address, bool leaving)
+    {
+        if (g_fx1At && g_mem)
+        {
+            const bool bad = badf(real(g_fx1At)) || badf(real(g_fx1At + 4u)) || badf(real(g_fx1At + 8u));
+            if (bad && !g_wasBad && g_reports < 24u)
+            {
+                ++g_reports;
+                char text[24 * 12 + 8];
+                int n = 0;
+                for (uint32_t k = 0; k < 24u && k < g_ringN; ++k)
+                    n += std::snprintf(text + n, sizeof(text) - static_cast<size_t>(n), " %08x", g_ring[(g_ringN - 1u - k) & 31u]);
+                text[n] = 0;
+                std::fprintf(stderr, "[fx1d] frame %llu: the walker's place %08x (%g %g %g) not finite at the %s of native %08x; the natives before, newest first (+1 left):%s\n",
+                             (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), g_fx1At, (double)real(g_fx1At), (double)real(g_fx1At + 4u),
+                             (double)real(g_fx1At + 8u), leaving ? "return" : "entry", address, text);
+            }
+            g_wasBad = bad;
+        }
+        g_ring[g_ringN++ & 31u] = address | (leaving ? 1u : 0u);
     }
 }
 
