@@ -1242,6 +1242,8 @@ if(PS2X_IS_VITA)
     target_link_options(ps2EntryRunner PRIVATE "-Wl,--wrap=malloc,--wrap=free,--wrap=realloc,--wrap=calloc,--wrap=memalign")
     # Round M1: crt0's heap set-up through ps2_vita_runtime.cpp (SOTC_M1RAM: the guest RAM's own block, taken first).
     target_link_options(ps2EntryRunner PRIVATE "-Wl,--wrap=_init_vita_heap")
+    # Round PF3: glDrawArrays through raylib_vita.cpp (SOTC_PF3_FFPLOG: the draws with no program bound, by caller).
+    target_link_options(ps2EntryRunner PRIVATE "-Wl,--wrap=glDrawArrays")
     # Round 130: PS2X_VITA_RELEASE=ON: the build the player plays. SOTC_RELEASE=1 (runtime/ps2_diag.h): the
     # diagnostics' switches (checks, verifies, per-subsystem logs and stats, the A/B rotation, the
     # profilers) read as off at compile time and their paths dropped; no per-call timers. The frame summary

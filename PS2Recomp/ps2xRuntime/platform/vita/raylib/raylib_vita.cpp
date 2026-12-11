@@ -1255,11 +1255,129 @@ void EndDrawing(void)
 
 namespace
 {
+    // Round PF3: the quads through a program of their own and a vertex buffer, not vitaGL's fixed-function path (each of its
+    // draws rebuilds the fixed-function shaders' state and copies the client arrays: at the tendrils' peak its copies were ~16%
+    // of the main thread's samples in Vita3K). The same picture: the texture times the colour, the same positions (the
+    // orthographic 0..w x h..0 projection as a scale and offset), the same blend. SOTC_PF3_QUADPROG=0: the fixed-function path.
+    const char *kRayQuadVertex = R"(
+void main(float2 aPos, float2 aUV, uniform float4 uScreen,
+          float4 out oPosition : POSITION,
+          float2 out vUV : TEXCOORD0)
+{
+    oPosition = float4(aPos.x * uScreen.x + uScreen.z, aPos.y * uScreen.y + uScreen.w, 0.0, 1.0);
+    vUV = aUV;
+}
+)";
+    const char *kRayQuadTextured = R"(
+float4 main(float2 vUV : TEXCOORD0, uniform sampler2D uTex, uniform float4 uColor) : COLOR
+{
+    return tex2D(uTex, vUV) * uColor;
+}
+)";
+    const char *kRayQuadPlain = R"(
+float4 main(uniform float4 uColor) : COLOR
+{
+    return uColor;
+}
+)";
+    struct RayQuadProgram
+    {
+        GLuint program = 0;
+        GLint screen = -1, color = -1, tex = -1;
+    };
+    RayQuadProgram g_rayQuad[2]; // [0] plain, [1] textured
+    GLuint g_rayQuadVbo = 0;
+    int g_rayQuadState = -1; // -1 not tried, 0 off / failed, 1 ready
+    GLuint rayCompile(GLenum type, const char *source)
+    {
+        GLuint shader = glCreateShader(type == GL_VERTEX_SHADER ? GL_CG_VERTEX_SHADER_EXT : GL_CG_FRAGMENT_SHADER_EXT);
+        glShaderSource(shader, 1, &source, nullptr);
+        glCompileShader(shader);
+        GLint ok = 0;
+        glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
+        return ok ? shader : 0u;
+    }
+    bool rayQuadReady()
+    {
+        if (__builtin_expect(g_rayQuadState >= 0, 1))
+            return g_rayQuadState == 1;
+        const char *e = ps2_diag::env("SOTC_PF3_QUADPROG");
+        g_rayQuadState = 0;
+        if (e && e[0] == '0')
+            return false;
+        const GLuint vs = rayCompile(GL_VERTEX_SHADER, kRayQuadVertex);
+        for (int k = 0; k < 2; ++k)
+        {
+            const GLuint fs = rayCompile(GL_FRAGMENT_SHADER, k ? kRayQuadTextured : kRayQuadPlain);
+            if (!vs || !fs)
+                return false;
+            const GLuint p = glCreateProgram();
+            glAttachShader(p, vs);
+            glAttachShader(p, fs);
+            glBindAttribLocation(p, 0, "aPos");
+            glBindAttribLocation(p, 1, "aUV");
+            glLinkProgram(p);
+            GLint ok = 0;
+            glGetProgramiv(p, GL_LINK_STATUS, &ok);
+            if (!ok)
+                return false;
+            g_rayQuad[k].program = p;
+            g_rayQuad[k].screen = glGetUniformLocation(p, "uScreen");
+            g_rayQuad[k].color = glGetUniformLocation(p, "uColor");
+            g_rayQuad[k].tex = k ? glGetUniformLocation(p, "uTex") : -1;
+        }
+        glGenBuffers(1, &g_rayQuadVbo);
+        g_rayQuadState = 1;
+        std::fprintf(stderr, "[pf3quad] the host quads through their own program\n");
+        return true;
+    }
+
     // Immediate quads with client arrays (vitaGL's fixed-function path).
     void drawQuads(GLuint texture, const float *xy, const float *uv, int quads, Color color)
     {
         if (!g_glReady || quads <= 0)
             return;
+        if (rayQuadReady())
+        {
+            // interleaved x, y, u, v for the six corners of each quad
+            static std::vector<float> v;
+            v.resize(static_cast<size_t>(quads) * 24u);
+            static const int order[6] = {0, 1, 2, 0, 2, 3};
+            float *o = v.data();
+            for (int q = 0; q < quads; ++q)
+                for (int k : order)
+                {
+                    *o++ = xy[q * 8 + k * 2];
+                    *o++ = xy[q * 8 + k * 2 + 1];
+                    *o++ = uv ? uv[q * 8 + k * 2] : 0.0f;
+                    *o++ = uv ? uv[q * 8 + k * 2 + 1] : 0.0f;
+                }
+            const RayQuadProgram &rp = g_rayQuad[texture ? 1 : 0];
+            glUseProgram(rp.program);
+            GLint view[4] = {0, 0, 1, 1};
+            glGetIntegerv(GL_VIEWPORT, view);
+            const float w = static_cast<float>(view[2] > 0 ? view[2] : 1), h = static_cast<float>(view[3] > 0 ? view[3] : 1);
+            glUniform4f(rp.screen, 2.0f / w, -2.0f / h, -1.0f, 1.0f);
+            glUniform4f(rp.color, color.r / 255.0f, color.g / 255.0f, color.b / 255.0f, color.a / 255.0f);
+            if (texture)
+            {
+                glActiveTexture(GL_TEXTURE0);
+                glBindTexture(GL_TEXTURE_2D, texture);
+                glUniform1i(rp.tex, 0);
+            }
+            glBindBuffer(GL_ARRAY_BUFFER, g_rayQuadVbo);
+            glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(v.size() * sizeof(float)), v.data(), GL_STREAM_DRAW);
+            glEnableVertexAttribArray(0);
+            glEnableVertexAttribArray(1);
+            glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 16, reinterpret_cast<const void *>(0));
+            glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 16, reinterpret_cast<const void *>(8));
+            glDrawArrays(GL_TRIANGLES, 0, quads * 6);
+            glDisableVertexAttribArray(0);
+            glDisableVertexAttribArray(1);
+            glBindBuffer(GL_ARRAY_BUFFER, 0);
+            glUseProgram(0);
+            return;
+        }
         std::vector<float> pos, tex;
         pos.reserve(quads * 12);
         tex.reserve(quads * 12);
@@ -1689,4 +1807,45 @@ void PlayAudioStream(AudioStream)
 {
     if (g_audioPort >= 0)
         g_audioPaused.store(false, std::memory_order_release);
+}
+
+// Round PF3: every glDrawArrays of the program (-Wl,--wrap=glDrawArrays) passes here. SOTC_PF3_FFPLOG=1: the draws made with no
+// program bound (vitaGL's fixed-function path, which copies the client arrays) counted by their caller, printed every 2 000.
+extern "C" void __real_glDrawArrays(GLenum mode, GLint first, GLsizei count);
+extern "C" void __wrap_glDrawArrays(GLenum mode, GLint first, GLsizei count)
+{
+    static const bool log = [] { const char *e = ps2_diag::env("SOTC_PF3_FFPLOG"); return e && e[0] == '1'; }();
+    if (__builtin_expect(log, 0))
+    {
+        GLint program = 0;
+        glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+        if (program == 0)
+        {
+            struct Site
+            {
+                uintptr_t at;
+                uint64_t calls, vertices;
+            };
+            static Site sites[16];
+            static uint64_t all = 0;
+            const uintptr_t at = reinterpret_cast<uintptr_t>(__builtin_return_address(0));
+            for (Site &s : sites)
+                if (s.at == at || s.at == 0)
+                {
+                    s.at = at;
+                    ++s.calls;
+                    s.vertices += static_cast<uint64_t>(count);
+                    break;
+                }
+            if (++all % 2000u == 0u)
+            {
+                std::fprintf(stderr, "[pf3ffp] %llu draws with no program:", (unsigned long long)all);
+                for (const Site &s : sites)
+                    if (s.at)
+                        std::fprintf(stderr, " %08x x%llu (%llu vertices)", (unsigned)s.at, (unsigned long long)s.calls, (unsigned long long)s.vertices);
+                std::fprintf(stderr, "\n");
+            }
+        }
+    }
+    __real_glDrawArrays(mode, first, count);
 }
