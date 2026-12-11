@@ -44,7 +44,8 @@ namespace stage_manager
     constexpr uint32_t kManager = 0x014663A8u, kCells = 0x014663ACu, kRunning = 0x014663B0u, kVariation = 0x014663B4u, kAllExist = 0x014663B8u,
                        kMarkedCount = 0x014663C0u, kMarked = 0x011E4018u, kWanted = 0x011E3F48u, kScripts = 0x011E4010u, kCameraPlace = 0x01465990u,
                        kPlayer = 0x01465900u, kObjects = 0x0021B900u, kChangeVariation = 0x01366AE0u, kSetPos = 0x013522A0u,
-                       kBossDeath = 0x01465B98u; // round FX1: st_boss_dead (0x13D0548) sets it at its start, clears it at its end
+                       kBossDeath = 0x01465B98u, // round FX1: st_boss_dead (0x13D0548) sets it at its start, clears it at its state 2
+                       kGameMode = 0x01465D30u;  // round FX1: bit 0 while a demo plays (gameModeSet / gameModeCls)
     uint32_t g_noObject = 0, g_stageTable = 0; // two of the kernel module's addresses: the game's linker patches them into the code
     constexpr int kSubBytes = 60, kCellBytes = 156, kVariations = 37;
 
@@ -251,14 +252,19 @@ namespace stage_manager
         // the scene, which never ended: a grey screen at 60 fps. In Vita3K the boss route's Valus death had the rule ask for
         // variation 0 (Wander held still at -0.18 -0.97: in the death scene his place is near 0, not a place on the field): the
         // death scene stopped, Wander stood in the empty arena, no tendrils, no save. The ride freeze the rule is for (LD1) is a
-        // walker the player drives: not in a colossus' death (st_boss_dead's flag 0x1465B98), no outside-script control bits (the
-        // character class' +0x928, CharaCtrlSetOutsideScriptCtrlStatus: st_boss_dead sets one every turn it waits, the grip on a
-        // colossus another), a finite place. (The script control word +0x920 is not one of them: free play keeps its bit 12 set.)
+        // walker the player drives: no demo playing (the game mode's bit 0), not in a colossus' death (st_boss_dead's flag 0x1465B98),
+        // no outside-script control bits (the character class' +0x928, CharaCtrlSetOutsideScriptCtrlStatus: st_boss_dead sets one
+        // every turn it waits, the grip on a colossus another), a finite place.
         const uint32_t pix = word(kPlayer) & 0xFFFFu, pobj = pix ? word(kObjects + pix * 24u) : 0u; // (the player: Wander, also when he rides)
         const uint32_t cls = who + 0x90u, pcls = pobj && pobj < 0x2000000u - 0x1000u && !(pobj & 3u) ? pobj + 0x90u : cls;
         const bool noPlace = !(std::fabs(wx) <= 1e6f) || !(std::fabs(wz) <= 1e6f) || !(std::fabs(real(at + 4u)) <= 1e6f);
-        // (0x1465B98: st_boss_dead's own flag, 1 from its start to its end: a colossus' death scene, the tendrils, the white light)
-        const bool scene = word(kBossDeath) != 0u || (word(cls + 0x928u) | word(cls + 0x92Cu)) != 0u || (pcls != cls && (word(pcls + 0x928u) | word(pcls + 0x92Cu)) != 0u);
+        // (0x1465B98: st_boss_dead's own flag, 1 from its start (the colossus falls) to its state 2, before the tendrils)
+        // (the game mode's bit 0, 0x1465D30 (gameModeSet / gameModeCls): a demo plays: the boot, the title demo, the New Game opening,
+        // the death scene after st_boss_dead's state 2 (its flag is cleared then: bossk2_fx1k_1 asked for variation 0 twice there, in
+        // the tendrils); 0 in free play. The script control word +0x920 is not read: free play keeps its bit 12 set, and a test aid's
+        // teleport sets bit 14 on a Wander the player drives)
+        const auto driven = [&](uint32_t c) { return (word(c + 0x928u) | word(c + 0x92Cu)) != 0u; };
+        const bool scene = word(kBossDeath) != 0u || (word(kGameMode) & 1u) != 0u || driven(cls) || (pcls != cls && driven(pcls));
         // (one line when such a run of turns reaches 60, with the words that decided it: at most 24 in a run)
         const auto leftAlone = [&](const char *why)
         {

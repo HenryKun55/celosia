@@ -1462,8 +1462,10 @@ namespace sotc_replay
                         // Decomp D16: a colossus not moving yet (asleep / perched: its +0x170 still 0) is tracked at its home place
                         // (+0xA0, world coordinates, as the boss object's dump shows).
                         const uint32_t off = (g_probeBoss && g_probeObj && std::fabs(rf(g_probeObj + g_probeOff)) + std::fabs(rf(g_probeObj + g_probeOff + 8u)) <= 1.0f) ? 0xA0u : g_probeOff;
+                        // Round FX1: never during a colossus' death (st_boss_dead's flag 0x1465B98): a drop onto the falling body there
+                        // kept Wander on it and the death scene waited for ever (bossk_fx1h_1).
                         if (frame >= t.frame && frame < t.frame + t.holdUntil && frame >= t.nextHold && player && player < 0x2000000u && g_probeObj && !parented &&
-                            std::fabs(rf(g_probeObj + off)) + std::fabs(rf(g_probeObj + off + 8u)) > 1.0f) // D15: not onto a place not set yet
+                            rd(0x01465B98u) == 0u && std::fabs(rf(g_probeObj + off)) + std::fabs(rf(g_probeObj + off + 8u)) > 1.0f) // D15: not onto a place not set yet
                         {
                             t.nextHold = frame + t.trackEvery;
                             float p[4] = {-rf(g_probeObj + off) + t.d[0], rf(g_probeObj + off + 4u) + t.d[1],
