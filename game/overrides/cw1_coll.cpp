@@ -6,6 +6,7 @@
 #include "runtime/ps2_diag.h"
 #include "pf1_ab.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -317,8 +318,12 @@ namespace cw1
         return e.p;
     }
 
+    bool posedCorners(const Instance &i, uint32_t surface, V3 out[3]); // round PF3 (below, with the posed parts)
     void make(Triangle &t, const Instance &i, uint32_t surface, const V3 *given = nullptr)
     {
+        V3 posed[3];
+        if (!given && (i.part & kSkinned) && posedCorners(i, surface, posed))
+            given = posed; // (a walker's triangle of a part posed this generation: the dense row's corners, the same values)
         const coll::DB &db = *in<const coll::DB>(i.db);
         const coll::Part &p = *in<const coll::Part>(i.record);
         uint32_t attribute;
@@ -481,6 +486,7 @@ namespace cw1
     // some query had left it in the small cache ("known"): the game's rule (a boundary made in the work stands until the flush) is
     // "made this generation", which every triangle of a posed part is.
     constexpr int32_t kPosedMin = 32;
+    constexpr int32_t kGroup = 8;
     struct PosedPart
     {
         uint32_t object = 0, part = 0, gen = 0;
@@ -496,7 +502,42 @@ namespace cw1
         uint32_t topoFaces = 0, topoIndex = 0;
         std::vector<uint32_t> cornerOf, vBone, vVert;
         std::vector<V3> vpos;
+        bool lazy = false;                // the triangles' spheres made per group when first reached (groupReady)
+        std::vector<uint8_t> groupReady;
     };
+    int g_lazyOn = -1; // SOTC_PF3_LAZY=0: every triangle's sphere made with the part (PF2's way)
+    inline bool lazyOn()
+    {
+        if (__builtin_expect(g_lazyOn < 0, 0))
+        {
+            const char *e = ps2_diag::env("SOTC_PF3_LAZY");
+            g_lazyOn = e && e[0] == '0' ? 0 : 1;
+        }
+        return g_lazyOn == 1;
+    }
+    // A group's triangles' own spheres (skinnedSphere's operations on the dense row), made once a generation when first reached.
+    inline void ensureGroup(PosedPart &pp, size_t g)
+    {
+        if (!pp.lazy || pp.groupReady[g])
+            return;
+        pp.groupReady[g] = 1u;
+        const size_t n = pp.tris.size(), a = g * kGroup, b = std::min(n, a + kGroup);
+        for (size_t k = a; k < b; ++k)
+        {
+            const uint32_t *co = &pp.cornerOf[3u * k];
+            const V3 v[3] = {pp.vpos[co[0]], pp.vpos[co[1]], pp.vpos[co[2]]};
+            const V3 c = (v[0] + v[1] + v[2]) * (1.0f / 3.0f);
+            float r2 = 0.0f;
+            for (int q = 0; q < 3; ++q)
+            {
+                const V3 e = v[q] - c;
+                const float d2 = dot(e, e);
+                if (d2 > r2)
+                    r2 = d2;
+            }
+            pp.cx[k] = c.x, pp.cy[k] = c.y, pp.cz[k] = c.z, pp.cr[k] = std::sqrt(r2);
+        }
+    }
     int g_denseOn = -1; // SOTC_PF3_DENSE=0: the corners through the hashed vertex cache as in PF2
     inline bool denseOn()
     {
@@ -507,7 +548,6 @@ namespace cw1
         }
         return g_denseOn == 1;
     }
-    constexpr int32_t kGroup = 8;
     constexpr uint32_t kPosedParts = 256;
     PosedPart g_posedParts[kPosedParts];
     Triangle g_segHitCopy; // the segment test's nearest hit so far (the caller reads it after the query)
@@ -530,6 +570,18 @@ namespace cw1
     inline float fmn(float a, float b) { return minMaxInline() ? (b < a ? b : a) : std::fmin(a, b); }
     inline float fmx(float a, float b) { return minMaxInline() ? (b > a ? b : a) : std::fmax(a, b); }
     inline bool posedActive() { return pf1ab::on() ? pf1ab::newSide() : g_posedNow; }
+    // Round PF3: a skinned triangle's corners from its part's dense row when that part was posed for this generation.
+    bool posedCorners(const Instance &i, uint32_t surface, V3 out[3])
+    {
+        const uint32_t part = i.part & ~kSkinned;
+        const PosedPart &pp = g_posedParts[((i.object * 0x9E3779B1u) ^ (part * 0x85EBCA6Bu)) >> 24];
+        if (pp.object != i.object || pp.part != part || pp.gen != i.gen || surface >= pp.tris.size() || !posedActive() || !denseOn() ||
+            pp.cornerOf.size() != 3u * pp.tris.size() || pp.vpos.size() != pp.vBone.size() || pp.vpos.empty())
+            return false;
+        const uint32_t *co = &pp.cornerOf[3u * surface];
+        out[0] = pp.vpos[co[0]], out[1] = pp.vpos[co[1]], out[2] = pp.vpos[co[2]];
+        return true;
+    }
     inline bool envOn(int &v, const char *name)
     {
         if (__builtin_expect(v < 0, 0))
@@ -592,7 +644,48 @@ namespace cw1
             pp.vpos.resize(nv);
             for (size_t u = 0; u < nv; ++u)
                 pp.vpos[u] = skinVertex(i, db, pp.vBone[u], pp.vVert[u]);
+            if (lazyOn())
+            {
+                // Round PF3: the box and each group's sphere from the corners themselves (every triangle lies inside the box of
+                // its corners and inside any sphere holding its corners); a triangle's own sphere (skinnedSphere's) is made when
+                // a query first reaches its group (ensureGroup): the triangles tried, and their order, are the same.
+                pp.lo = {3.0e38f, 3.0e38f, 3.0e38f};
+                pp.hi = {-3.0e38f, -3.0e38f, -3.0e38f};
+                for (size_t u = 0; u < nv; ++u)
+                {
+                    const V3 v = pp.vpos[u];
+                    pp.lo = {fmn(pp.lo.x, v.x), fmn(pp.lo.y, v.y), fmn(pp.lo.z, v.z)};
+                    pp.hi = {fmx(pp.hi.x, v.x), fmx(pp.hi.y, v.y), fmx(pp.hi.z, v.z)};
+                }
+                const size_t groups = (n + kGroup - 1) / kGroup;
+                pp.gx.resize(groups), pp.gy.resize(groups), pp.gz.resize(groups), pp.gr.resize(groups);
+                pp.groupReady.assign(groups, 0u);
+                for (size_t g = 0; g < groups; ++g)
+                {
+                    const size_t a = g * kGroup, b = std::min(n, a + kGroup);
+                    V3 lo{3.0e38f, 3.0e38f, 3.0e38f}, hi{-3.0e38f, -3.0e38f, -3.0e38f};
+                    for (size_t q = 3u * a; q < 3u * b; ++q)
+                    {
+                        const V3 v = pp.vpos[pp.cornerOf[q]];
+                        lo = {fmn(lo.x, v.x), fmn(lo.y, v.y), fmn(lo.z, v.z)};
+                        hi = {fmx(hi.x, v.x), fmx(hi.y, v.y), fmx(hi.z, v.z)};
+                    }
+                    const V3 c = (lo + hi) * 0.5f;
+                    float r2 = 0.0f;
+                    for (size_t q = 3u * a; q < 3u * b; ++q)
+                    {
+                        const V3 d = pp.vpos[pp.cornerOf[q]] - c;
+                        r2 = fmx(r2, dot(d, d));
+                    }
+                    pp.gx[g] = c.x, pp.gy[g] = c.y, pp.gz[g] = c.z, pp.gr[g] = std::sqrt(r2) * 1.0001f + 1e-3f;
+                }
+                pp.lazy = true;
+                ++g_stats.posedParts;
+                g_stats.posedTris += n;
+                return pp;
+            }
         }
+        pp.lazy = false;
         for (size_t k = 0; k < n; ++k)
         {
             V3 c;
@@ -1320,6 +1413,7 @@ for (int k = 0; k < 3; ++k)
                         k += kGroup - 1;
                         continue;
                     }
+                    ensureGroup(pp, g);
                 }
                 const float dx = pp.cx[k] - n.world.x, dy = pp.cy[k] - n.world.y, dz = pp.cz[k] - n.world.z, r = pp.cr[k] + rr;
                 if (!(dx * dx + dy * dy + dz * dz <= r * r))
@@ -1837,10 +1931,14 @@ for (int k = 0; k < 3; ++k)
                 g_stats.segSkinChecked += static_cast<uint64_t>(p.skinCount);
                 for (int32_t k = 0; k < p.skinCount; ++k)
                 {
-                    if ((k & (kGroup - 1)) == 0 && !nearRun(r, V3{pp.gx[k / kGroup], pp.gy[k / kGroup], pp.gz[k / kGroup]}, pp.gr[k / kGroup]))
+                    if ((k & (kGroup - 1)) == 0)
                     {
-                        k += kGroup - 1;
-                        continue;
+                        if (!nearRun(r, V3{pp.gx[k / kGroup], pp.gy[k / kGroup], pp.gz[k / kGroup]}, pp.gr[k / kGroup]))
+                        {
+                            k += kGroup - 1;
+                            continue;
+                        }
+                        ensureGroup(pp, static_cast<size_t>(k) / kGroup);
                     }
                     if (!nearRun(r, V3{pp.cx[k], pp.cy[k], pp.cz[k]}, pp.cr[k]))
                         continue;
