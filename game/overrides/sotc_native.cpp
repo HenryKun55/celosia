@@ -7444,6 +7444,7 @@ namespace sotc_native
     constexpr uint32_t kMeshDisp = 0x0109AB80u;
     PS2Runtime::RecompiledFunction g_meshDisp = nullptr;
 
+    void meshDispQueue(uint32_t object, uint32_t header, uint32_t layer);
     void meshDispHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         syncFrame(rdram);
@@ -7452,6 +7453,18 @@ namespace sotc_native
         const uint32_t header = g_requested;
         const uint32_t layer = g_layers.empty() ? 2u : g_layers.back();
         g_meshDisp(rdram, ctx, runtime);
+        meshDispQueue(object, header, layer);
+    }
+    // Round PF2 (b): a meshDisp grid drawn from host code (pf1_tendril.cpp: the death tendrils' ribbons) with its texture and
+    // layer given, no guest call: the same job the hook makes after the guest meshDisp.
+    void gridDraw(uint8_t *rdram, uint32_t object, uint32_t header, uint32_t layer)
+    {
+        syncFrame(rdram);
+        const lines67::Scope l67(lines67::kHook, true);
+        meshDispQueue(object, header, layer);
+    }
+    void meshDispQueue(uint32_t object, uint32_t header, uint32_t layer)
+    {
         HookTimer hookTimer;
         if (!g_cameraContext || g_ram[(object + 8u) & 0x1FFFFFFu] != '#')
             return;

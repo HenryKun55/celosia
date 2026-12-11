@@ -23,6 +23,7 @@ namespace pf1ab
         kTendril,
         kFan,
         kWalk,
+        kDraw,
         kParts
     };
     inline int g_on = -1;
@@ -57,7 +58,7 @@ namespace pf1ab
         if (f >= g_windowStart + 240u)
         {
             const double half = static_cast<double>(f - g_windowStart) / 2.0;
-            static const char *const names[kParts] = {"segment test", "tendrils", "mask fan", "walkers skinned"};
+            static const char *const names[kParts] = {"segment test", "tendrils", "mask fan", "walkers skinned", "tendril draws"};
             std::fprintf(stderr, "[pf1ab] frames %llu-%llu:", (unsigned long long)g_windowStart, (unsigned long long)f);
             for (int k = 0; k < kParts; ++k)
                 std::fprintf(stderr, " %s new %.0f us/f (%llu) old %.0f us/f (%llu);", names[k], g_us[k][0] / half, (unsigned long long)g_calls[k][0], g_us[k][1] / half,

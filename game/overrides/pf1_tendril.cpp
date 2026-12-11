@@ -21,6 +21,11 @@
 #include "runtime/ps2_diag.h"
 #include "pf1_ab.h"
 
+namespace sotc_native
+{
+    void gridDraw(uint8_t *rdram, uint32_t object, uint32_t header, uint32_t layer); // sotc_native.cpp (round PF2)
+}
+
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -30,8 +35,18 @@ namespace nb
 {
 namespace pf1t
 {
-    uint64_t g_ribbons = 0, g_checked = 0, g_differ = 0;
-    int g_check = -1;
+    uint64_t g_ribbons = 0, g_checked = 0, g_differ = 0, g_hostDraws = 0;
+    int g_check = -1, g_tendDraw = -1;
+    // SOTC_PF2_TENDDRAW=0: the ribbons' draw setup through the guest as before (the A/B's m10 side too: odd frames)
+    inline bool tendDraw()
+    {
+        if (__builtin_expect(g_tendDraw < 0, 0))
+        {
+            const char *e = ps2_diag::env("SOTC_PF2_TENDDRAW");
+            g_tendDraw = e && e[0] == '0' ? 0 : 1;
+        }
+        return g_tendDraw == 1 && (!pf1ab::on() || pf1ab::newSide());
+    }
 
     // GetMeshClass (0x109aa48): a mesh object's class (+0x20) when its type byte (+8) is '#', else 0.
     inline uint32_t meshClass(uint32_t mesh) { return at<uint8_t>(mesh + 8u) == 35u ? mesh + 32u : 0u; }
@@ -300,8 +315,50 @@ namespace pf1t
                     n5 += 29;
                 }
             }
+            if (n3 > 0 && tendDraw())
+            {
+                // Round PF2 (b): the ribbons drawn from host code: the texture looked up once a tendril (the same guest lookup
+                // by name), each ribbon's grid queued as the meshDisp hook queues it (layer 18, that texture) and its buffers
+                // flipped as meshFlip flips them; no display-list layer, GS register, micro code or meshDisp call on the guest.
+                const uint64_t t0 = pf1ab::on() ? pf1ab::now() : 0u;
+                uint32_t nd{};
+                float xd{};
+                const uint32_t resource = slot::texSearchMopByName(g::a_01468620, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13830b8u);
+                const uint32_t header = resource ? at<uint32_t>(resource + 0x20u) : 0u;
+                int32_t n10 = p1->p_0014;
+                int32_t n11 = (uint32_t)p1 + 20;
+                for (int32_t n12 = 0;; ++n12)
+                {
+                    tick(32);
+                    if (n10 != 0)
+                    {
+                        sotc_native::gridDraw(g_ps2gmRdram, (uint32_t)n10, header, 18u);
+                        // meshFlip (0x109abc8): the class's current buffer index flipped (0 -> 1, else 0)
+                        const uint32_t cls = at<uint8_t>((uint32_t)n10 + 8u) == 0x23u ? (uint32_t)n10 + 0x20u : 0u;
+                        at<uint32_t>(cls + 16u) = at<uint32_t>(cls + 16u) < 1u ? 1u : 0u;
+                        ++g_hostDraws;
+                    }
+                    if (n12 + 1 >= n3)
+                        break;
+                    n10 = at<int32_t>(n11 + 4);
+                    n11 += 4;
+                }
+                if (pf1ab::on())
+                    pf1ab::add(pf1ab::kDraw, true, pf1ab::now() - t0);
+                return;
+            }
             if (n3 > 0)
             {
+                const uint64_t t0 = pf1ab::on() ? pf1ab::now() : 0u;
+                struct Done
+                {
+                    uint64_t t0;
+                    ~Done()
+                    {
+                        if (pf1ab::on())
+                            pf1ab::add(pf1ab::kDraw, false, pf1ab::now() - t0);
+                    }
+                } done{t0};
                 int32_t n10 = p1->p_0014;
                 int32_t n11 = (uint32_t)p1 + 20;
                 int32_t n12 = 0;
