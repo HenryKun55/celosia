@@ -24,6 +24,13 @@
 namespace sotc_native
 {
     void gridDraw(uint8_t *rdram, uint32_t object, uint32_t header, uint32_t layer); // sotc_native.cpp (round PF2)
+    // Round PF3: what the meshDisp hook queued last (the object, the texture header, the layer) and how many it queued.
+    struct MeshDispSeen
+    {
+        uint32_t object, header, layer;
+        uint64_t count;
+    };
+    extern MeshDispSeen g_meshDispSeen;
 }
 
 #include <cstdio>
@@ -36,7 +43,19 @@ namespace nb
 namespace pf1t
 {
     uint64_t g_ribbons = 0, g_checked = 0, g_differ = 0, g_hostDraws = 0;
-    int g_check = -1, g_tendDraw = -1;
+    int g_check = -1, g_tendDraw = -1, g_drawCheck = -1;
+    // SOTC_PF2_DRAWCHECK=1 (round PF3): the ribbons drawn the guest way, and on each the host way's draw computed beside it and
+    // compared with what the hook queued (the object, the texture header, the layer) and with the buffer meshFlip left.
+    uint64_t g_dcRibbons = 0, g_dcSame = 0, g_dcDiffer = 0;
+    inline bool drawCheck()
+    {
+        if (__builtin_expect(g_drawCheck < 0, 0))
+        {
+            const char *e = ps2_diag::env("SOTC_PF2_DRAWCHECK");
+            g_drawCheck = e && e[0] == '1' ? 1 : 0;
+        }
+        return g_drawCheck == 1;
+    }
     // SOTC_PF2_TENDDRAW=0: the ribbons' draw setup through the guest as before (the A/B's m10 side too: odd frames)
     inline bool tendDraw()
     {
@@ -45,7 +64,7 @@ namespace pf1t
             const char *e = ps2_diag::env("SOTC_PF2_TENDDRAW");
             g_tendDraw = e && e[0] == '0' ? 0 : 1;
         }
-        return g_tendDraw == 1 && (!pf1ab::on() || pf1ab::newSide());
+        return g_tendDraw == 1 && !drawCheck() && (!pf1ab::on() || pf1ab::newSide());
     }
 
     // GetMeshClass (0x109aa48): a mesh object's class (+0x20) when its type byte (+8) is '#', else 0.
@@ -379,8 +398,34 @@ namespace pf1t
                         slot::gsReg(0x42ull, 0x8000000044ull, xd, nd, 0x13830f4u);
                         slot::gsRegEnd(fr, xd, nd, 0x13830fcu);
                         slot::transMicroCode(10, fr, xd, nd, 0x1383104u);
-                        slot::meshDisp(n10, fr, xd, nd, 0x138310cu);
-                        slot::meshFlip(n10, xd, nd, 0x1383114u);
+                        if (drawCheck())
+                        {
+                            // the host way's draw of this ribbon: the header of the same lookup, layer 18, the flip
+                            const uint32_t header = n13 ? at<uint32_t>((uint32_t)n13 + 0x20u) : 0u;
+                            const uint32_t cls = at<uint8_t>((uint32_t)n10 + 8u) == 0x23u ? (uint32_t)n10 + 0x20u : 0u;
+                            const uint64_t before = sotc_native::g_meshDispSeen.count;
+                            slot::meshDisp(n10, fr, xd, nd, 0x138310cu);
+                            const uint32_t flipped = at<uint32_t>(cls + 16u) < 1u ? 1u : 0u;
+                            slot::meshFlip(n10, xd, nd, 0x1383114u);
+                            const sotc_native::MeshDispSeen &m = sotc_native::g_meshDispSeen;
+                            const bool same = m.count == before + 1u && m.object == (uint32_t)n10 && m.header == header && m.layer == 18u &&
+                                              at<uint32_t>(cls + 16u) == flipped;
+                            ++g_dcRibbons;
+                            if (same)
+                                ++g_dcSame;
+                            else if (++g_dcDiffer <= 8u)
+                                std::fprintf(stderr, "[pf2dc] differ: object %08x/%08x header %08x/%08x layer %u count %llu/%llu flip %u/%u\n",
+                                             m.object, (uint32_t)n10, m.header, header, m.layer, (unsigned long long)m.count,
+                                             (unsigned long long)(before + 1u), at<uint32_t>(cls + 16u), flipped);
+                            if ((g_dcRibbons & 1023u) == 0u)
+                                std::fprintf(stderr, "[pf2dc] ribbons %llu: the same %llu, differ %llu\n", (unsigned long long)g_dcRibbons,
+                                             (unsigned long long)g_dcSame, (unsigned long long)g_dcDiffer);
+                        }
+                        else
+                        {
+                            slot::meshDisp(n10, fr, xd, nd, 0x138310cu);
+                            slot::meshFlip(n10, xd, nd, 0x1383114u);
+                        }
                         slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13),
                                             slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x138311cu);
                     }

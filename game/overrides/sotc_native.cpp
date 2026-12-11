@@ -7445,6 +7445,12 @@ namespace sotc_native
     PS2Runtime::RecompiledFunction g_meshDisp = nullptr;
 
     void meshDispQueue(uint32_t object, uint32_t header, uint32_t layer);
+    struct MeshDispSeen
+    {
+        uint32_t object, header, layer;
+        uint64_t count;
+    };
+    MeshDispSeen g_meshDispSeen{}; // round PF3: SOTC_PF2_DRAWCHECK (pf1_tendril.cpp) reads it
     void meshDispHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         syncFrame(rdram);
@@ -7453,6 +7459,7 @@ namespace sotc_native
         const uint32_t header = g_requested;
         const uint32_t layer = g_layers.empty() ? 2u : g_layers.back();
         g_meshDisp(rdram, ctx, runtime);
+        g_meshDispSeen = MeshDispSeen{object, header, layer, g_meshDispSeen.count + 1u};
         meshDispQueue(object, header, layer);
     }
     // Round PF2 (b): a meshDisp grid drawn from host code (pf1_tendril.cpp: the death tendrils' ribbons) with its texture and
