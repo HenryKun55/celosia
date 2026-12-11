@@ -514,6 +514,10 @@ namespace cw1
                 std::fprintf(stderr, ", all %.1f us; objects %.1f near %.1f blocks %.1f tested %.1f entered %.1f, made %.2f + %.2f skinned, lists %.2f, evicted %.2f, spilled %.2f\n", all,
                              d(&Stats::objects), d(&Stats::near), d(&Stats::blocks), d(&Stats::tested), d(&Stats::entered), d(&Stats::trianglesMade), d(&Stats::skinnedMade),
                              d(&Stats::contactsMade), d(&Stats::evicted), d(&Stats::spilled));
+                std::fprintf(stderr, "[cw1] frame %llu: seg %.1f us (%.1f calls) objects %.1f parts %.1f leaves %.1f skinned parts %.1f checked %.1f (near %.1f flagged %.1f known %.1f) tested %.1f made %.1f hits %.1f\n",
+                             static_cast<unsigned long long>(f), d(&Stats::segUs), d(&Stats::segments), d(&Stats::segObjects), d(&Stats::segParts), d(&Stats::segLeaves),
+                             d(&Stats::segSkinPartsNear), d(&Stats::segSkinChecked), d(&Stats::segSkinNear), d(&Stats::segSkinFlag), d(&Stats::segSkinKnown), d(&Stats::segTested),
+                             d(&Stats::segMade), d(&Stats::segHits));
             }
             last = g_stats;
             g_logAt = f;
@@ -687,6 +691,7 @@ namespace cw1
     {
         const char *log = ps2_diag::env("SOTC_CW1_LOG");
         g_logEvery = log ? static_cast<uint32_t>(std::atoi(log)) : 0u;
+        g_segTimed = g_logEvery != 0u;
         for (const Entry &e : g_entries)
             runtime.registerFunction(e.address, e.code);
         if (g_logEvery != 0u)

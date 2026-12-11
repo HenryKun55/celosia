@@ -6858,21 +6858,46 @@ namespace sotc_native
             const int y0 = std::max(0, static_cast<int>(std::floor(std::min({a.y, b.y, c.y}))));
             const int y1 = std::min(kSize - 1, static_cast<int>(std::ceil(std::max({a.y, b.y, c.y}))));
             const V *e[3][2] = {{p0, p1}, {p1, p2}, {p2, p0}};
+            // Round PF1: per row, each edge's test (the same expression per pixel as before) is monotone in x (every float
+            // operation in it is), so the pixels it passes are a run from the left or from the right end of the row: each edge's
+            // run found by bisection (8 tests, not the box's width), the row's pixels are the three runs' common part. The same
+            // pixels as testing every pixel of the box: the death's mask was re-made this way every frame of the collapse.
+            const auto passes = [](const V &s, const V &t, int x, int y)
+            {
+                const float w = (t.x - s.x) * (static_cast<float>(y) + 0.5f - s.y) - (t.y - s.y) * (static_cast<float>(x) + 0.5f - s.x);
+                // A pixel on an edge belongs to one of the two triangles sharing it.
+                const bool owns = (t.y > s.y) || (t.y == s.y && t.x < s.x);
+                return w > 0.0f || (w == 0.0f && owns);
+            };
             for (int y = y0; y <= y1; ++y)
-                for (int x = x0; x <= x1; ++x)
+            {
+                int from = x0, to = x1; // the row's pixels that pass every edge: from .. to
+                for (int k = 0; k < 3 && from <= to; ++k)
                 {
-                    bool inside = true;
-                    for (int k = 0; k < 3 && inside; ++k)
+                    const V &s = *e[k][0], &t = *e[k][1];
+                    const bool left = passes(s, t, x0, y), right = passes(s, t, x1, y);
+                    if (left && right)
+                        continue; // (a monotone test true at both ends: the whole row)
+                    if (!left && !right)
                     {
-                        const V &s = *e[k][0], &t = *e[k][1];
-                        const float w = (t.x - s.x) * (static_cast<float>(y) + 0.5f - s.y) - (t.y - s.y) * (static_cast<float>(x) + 0.5f - s.x);
-                        // A pixel on an edge belongs to one of the two triangles sharing it.
-                        const bool owns = (t.y > s.y) || (t.y == s.y && t.x < s.x);
-                        inside = w > 0.0f || (w == 0.0f && owns);
+                        from = 1, to = 0;
+                        break;
                     }
-                    if (inside)
-                        std::memcpy(&rgba[(static_cast<size_t>(y) * kSize + x) * 4u], &col, 4);
+                    // the first pixel where the test changes, between x0 (as left) and x1 (as right)
+                    int lo = x0, hi = x1;
+                    while (hi - lo > 1)
+                    {
+                        const int mid = lo + (hi - lo) / 2;
+                        (passes(s, t, mid, y) == left ? lo : hi) = mid;
+                    }
+                    if (left)
+                        to = std::min(to, lo);
+                    else
+                        from = std::max(from, hi);
                 }
+                for (int x = from; x <= to; ++x)
+                    std::memcpy(&rgba[(static_cast<size_t>(y) * kSize + x) * 4u], &col, 4);
+            }
         };
         for (uint32_t q = start + 0x20u; q + 16u <= end; q += 16u)
         {

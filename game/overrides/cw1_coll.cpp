@@ -3,13 +3,21 @@
 
 #include "coll_types.h"
 #include "sotc_decomp.h"
+#include "runtime/ps2_diag.h"
 
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <iterator>
 #include <unordered_map>
 #include <vector>
+#include <chrono>
 #if defined(__ARM_NEON)
 #include <arm_neon.h>
+#endif
+#if defined(__vita__)
+#include <psp2/kernel/processmgr.h>
 #endif
 
 extern "C" uint8_t *g_ps2gmRdram;
@@ -17,6 +25,11 @@ extern "C" uint8_t *g_ps2gmRdram;
 namespace cw1
 {
     Stats g_stats{};
+    bool g_segTimed = false;
+    bool g_inSegment = false; // round PF1: a segment query runs (the log's count of triangles it made)
+    bool g_useStore = true;   // round PF1: segSkinned takes its triangles from the part's store (false: the check's second run)
+    int g_segCheck = -1;      // round PF1: SOTC_PF1_SEGCHECK=1: every segment run both ways and the answers compared
+    uint64_t g_checkSame = 0, g_checkDiff = 0;
 
     // ---- the models and the objects, where the game's loader put them -------------------------------------------------
     // (Read when an instance is compared, a leaf or a triangle is made; never in a query's loops.)
@@ -261,6 +274,43 @@ namespace cw1
     };
     Contacts *g_active = nullptr; // the list of the query running: its triangles are not given up
 
+    // Round PF1: the skinned vertices posed this frame, by (the instance's generation, bone, vertex): a vertex is shared by
+    // ~6 triangles and the camera's segments make every triangle of a colossus' part they pass, so each blend (a matrix x
+    // point a bone of its list) was made again for each. The same skinVertex value (it is a function of the instance's
+    // bones while its generation stands); a slot taken by another key is simply made again.
+    struct PosedVertex
+    {
+        uint32_t gen = 0, bone = 0, vertex = 0;
+        V3 p{};
+    };
+    constexpr uint32_t kPosedSlots = 4096;
+    PosedVertex g_posed[kPosedSlots];
+    uint64_t g_posedSame = 0, g_posedDiff = 0;
+    inline V3 posedVertex(const Instance &i, const coll::DB &db, uint32_t bone, uint32_t vertex)
+    {
+        PosedVertex &e = g_posed[((i.gen * 0x9E3779B1u) ^ (bone * 0x85EBCA6Bu) ^ (vertex * 0xC2B2AE35u)) >> 20];
+        if (__builtin_expect(g_segCheck == 1, 0) && e.gen == i.gen && e.bone == bone && e.vertex == vertex)
+        {
+            // (the check: a vertex taken from the cache against the one made again now)
+            const V3 again = skinVertex(i, db, bone, vertex);
+            const bool same = std::memcmp(&again, &e.p, sizeof again) == 0;
+            ++(same ? g_posedSame : g_posedDiff);
+            if (!same && g_posedDiff <= 10u)
+                std::fprintf(stderr, "[pf1seg] posed vertex differs: gen %u bone %08x vertex %u\n", (unsigned)i.gen, (unsigned)bone, (unsigned)vertex);
+            if ((g_posedSame + g_posedDiff) % 200000u == 0u)
+                std::fprintf(stderr, "[pf1seg] posed vertices from the cache: %llu the same, %llu differ\n", (unsigned long long)g_posedSame,
+                             (unsigned long long)g_posedDiff);
+        }
+        if (e.gen != i.gen || e.bone != bone || e.vertex != vertex)
+        {
+            e.p = skinVertex(i, db, bone, vertex);
+            e.gen = i.gen;
+            e.bone = bone;
+            e.vertex = vertex;
+        }
+        return e.p;
+    }
+
     void make(Triangle &t, const Instance &i, uint32_t surface)
     {
         const coll::DB &db = *in<const coll::DB>(i.db);
@@ -272,7 +322,7 @@ namespace cw1
             const uint32_t *f = in<const uint32_t>(db.faces + word(p.skinIndex + surface * 4u) * kSkinFace);
             for (int k = 0; k < 3; ++k)
             {
-                t.v[k] = skinVertex(i, db, f[2 * k], f[2 * k + 1]);
+                t.v[k] = posedVertex(i, db, f[2 * k], f[2 * k + 1]);
                 t.corner[k] = (f[2 * k] << 24) | f[2 * k + 1];
             }
             attribute = f[15];
@@ -303,6 +353,7 @@ namespace cw1
             r *= i.radiusScale;
             t.r2 = r * r;
         }
+        t.r = std::sqrt(t.r2);
         planeOf(t.v, t.n, t.d);
         const V3 e1 = t.v[1] - t.v[0], e2 = t.v[2] - t.v[0], m = cross(e1, e2);
         const V3 a = cross(m, e2), b = cross(m, e1);
@@ -313,9 +364,10 @@ namespace cw1
         t.edges = false;
     }
 
-    Triangle *triangleOf(uint32_t object, uint32_t name)
+    // triangleOf with its instance looked up already; `ready` (round PF1): the triangle as make() makes it for this
+    // instance now, copied into the slot instead of made again (the same bits: make() is a function of the instance).
+    Triangle *triangleIn(Instance &i, uint32_t object, uint32_t name, const Triangle *ready)
     {
-        Instance &i = instance(object, coll::partOf(name) | (coll::independent(name) ? 0u : kSkinned));
         Triangle *const set = g_triangles + ((object * 0x9E3779B1u + name * 0x85EBCA6Bu) >> 24) * kTriangleWays;
         Triangle *at = nullptr;
         for (uint32_t w = 0; w < kTriangleWays; ++w)
@@ -370,10 +422,69 @@ namespace cw1
         at->gen = i.gen;
         at->stamp = g_query;
         at->instance = static_cast<uint8_t>(&i - g_instances);
+        if (ready != nullptr)
+        {
+            // make()'s fields (not the names, the generation, the stamp or the instance set above)
+            at->n = ready->n, at->d = ready->d, at->c = ready->c, at->r2 = ready->r2, at->r = ready->r;
+            at->v[0] = ready->v[0], at->v[1] = ready->v[1], at->v[2] = ready->v[2];
+            at->du = ready->du, at->dv = ready->dv, at->attribute = ready->attribute;
+            at->corner[0] = ready->corner[0], at->corner[1] = ready->corner[1], at->corner[2] = ready->corner[2];
+            at->edges = false;
+            return at;
+        }
+        g_stats.segMade += g_inSegment ? 1u : 0u;
         make(*at, i, coll::surfaceOf(name));
         return at;
     }
+    Triangle *triangleOf(uint32_t object, uint32_t name)
+    {
+        return triangleIn(instance(object, coll::partOf(name) | (coll::independent(name) ? 0u : kSkinned)), object, name, nullptr);
+    }
+
+    // ---- Round PF1: the segment tests' skinned triangles, one store a part ---------------------------------------------
+    // The camera's ~17 segments a frame along a colossus' body try most of the skinned triangles of the parts they pass
+    // (the sphere over a triangle's poses, a unit and 10% to spare, leaves few out), and the 1 024-way cache above cannot
+    // hold them: each segment made them again (1 000 - 1 700 a frame on Valus). Here each part's triangles are kept by their
+    // index while the instance's generation stands (a frame, or until the work is flushed), made at most once. The cache
+    // above is still given every triangle a segment tries, in the same order, as before (copied, not made again): what
+    // the walkers' queries find made there ("known") is what it was.
+    struct SkinStore
+    {
+        uint32_t gen = 0;
+        uint64_t frame = 0;
+        std::vector<Triangle> tris;
+        std::vector<uint32_t> madeGen;
+    };
+    std::unordered_map<uint64_t, SkinStore> g_skinStores;
+    uint64_t g_skinPruned = 0;
+    SkinStore &skinStore(uint32_t object, uint32_t part, int32_t count)
+    {
+        const uint64_t frame = sotc_decomp::g_gameFrame;
+        if (frame >= g_skinPruned + 600u) // the parts no segment tried for 300 frames given back
+        {
+            g_skinPruned = frame;
+            for (auto it = g_skinStores.begin(); it != g_skinStores.end();)
+                it = it->second.frame + 300u < frame ? g_skinStores.erase(it) : std::next(it);
+        }
+        SkinStore &st = g_skinStores[(static_cast<uint64_t>(object) << 8) | part];
+        if (st.tris.size() != static_cast<size_t>(count))
+        {
+            st.tris.assign(static_cast<size_t>(count), Triangle{});
+            st.madeGen.assign(static_cast<size_t>(count), 0u);
+        }
+        st.frame = frame;
+        return st;
+    }
     const Triangle *triangle(uint32_t object, uint32_t name) { return triangleOf(object, name); }
+    // known() with the instance's generation already looked up (round PF1: segSkinned's loop).
+    inline bool knownAs(uint32_t object, uint32_t name, uint32_t gen)
+    {
+        const Triangle *const set = g_triangles + ((object * 0x9E3779B1u + name * 0x85EBCA6Bu) >> 24) * kTriangleWays;
+        for (uint32_t w = 0; w < kTriangleWays; ++w)
+            if (set[w].word == name && set[w].object == object)
+                return set[w].gen == gen;
+        return false;
+    }
     // Is it there, as its object stands now?
     bool known(uint32_t object, uint32_t name)
     {
@@ -885,7 +996,7 @@ for (int k = 0; k < 3; ++k)
         const uint32_t name = surface | (n.part << 24) | 0x80000000u;
         const Triangle &t = *triangleOf(n.out.object, name);
         const V3 off = t.c - n.world;
-        const float r = std::sqrt(t.r2) + n.radius;
+        const float r = t.r + n.radius;
         if (!once)
         {
             const float whole = static_cast<float>(static_cast<int32_t>(r)); // the list's test is in whole units
@@ -896,7 +1007,7 @@ for (int k = 0; k < 3; ++k)
             return;
         if (!(std::fabs(dot(t.n, n.world) + t.d) < n.radius))
             return;
-        if (n.q.sphere.address != 0u && !n.q.askSphere(n.q.sphere.host, n.q, n.cls, n.part, t.c, std::sqrt(t.r2)))
+        if (n.q.sphere.address != 0u && !n.q.askSphere(n.q.sphere.host, n.q, n.cls, n.part, t.c, t.r))
             return;
         if (!passes(n.q.triangle, t))
             return;
@@ -1007,7 +1118,7 @@ for (int k = 0; k < 3; ++k)
             ++g_stats.tested;
             const Triangle &t = *triangleOf(n.out.object, name);
             const V3 w = t.c - n.world;
-            const float r = std::sqrt(t.r2) + n.radius;
+            const float r = t.r + n.radius;
             if (!(dot(w, w) <= r * r))
                 continue;
             if (n.q.sphere.address != 0u && !n.q.askSphere(n.q.sphere.host, n.q, 0u, n.part, t.c, t.r2))
@@ -1312,7 +1423,29 @@ for (int k = 0; k < 3; ++k)
             V3 a, b;
             bool any;
             uint32_t object, cls;
+            // Round PF1: nearSegment's per-segment terms for a -> b (made again when a hit shortens the segment)
+            V3 d;
+            float len;
+            bool point;
+            void terms()
+            {
+                d = b - a;
+                const float len2 = dot(d, d);
+                point = !(len2 > 0.0f);
+                len = std::sqrt(len2);
+            }
         };
+        // nearSegment(r.a, r.b, c, radius) with the segment's terms made once (the same arithmetic).
+        inline bool nearRun(const SegRun &r, V3 c, float radius)
+        {
+            const float rr = radius * 1.001f + 1e-3f;
+            const V3 w = c - r.a;
+            const float w2 = dot(w, w);
+            if (r.point)
+                return w2 < rr * rr;
+            const float t = dot(w, r.d) / r.len;
+            return -rr < t && t < r.len + rr && w2 - t * t < rr * rr;
+        }
         // The game's cylinder test: the sphere (c, r) against the segment's cylinder (x^2 + y^2 < r^2 in the segment's
         // frame, -r < z < length + r), r grown by 0.1% + 1 mm.
         inline bool nearSegment(V3 a, V3 b, V3 c, float r)
@@ -1326,22 +1459,53 @@ for (int k = 0; k < 3; ++k)
             return -rr < t && t < len + rr && w2 - t * t < rr * rr;
         }
         // A surface the segment may cross: crossed (cross1), then the judges; a hit shortens the segment.
+        void segTryAt(SegRun &r, uint32_t part, uint32_t name, bool skinned, const Triangle *t);
         void segTry(SegRun &r, uint32_t part, uint32_t name, bool skinned)
         {
             ++g_stats.segTested;
-            const Triangle *t = triangleOf(r.object, name);
-            if (!nearSegment(r.a, r.b, t->c, std::sqrt(t->r2)))
+            segTryAt(r, part, name, skinned, triangleOf(r.object, name));
+        }
+        // A skinned triangle from its part's store (made there once for the instance's generation), the cache above given it
+        // as triangleOf would have (round PF1).
+        void segTrySkinned(SegRun &r, Instance &i, SkinStore &st, uint32_t part, uint32_t k)
+        {
+            const uint32_t name = (part << 24) | k;
+            // (a judge that ran a query of its own since the part's loop began: the instance is looked up as before)
+            if (i.checked != g_query || i.object != r.object || i.part != (part | kSkinned))
+            {
+                segTry(r, part, name, true);
+                return;
+            }
+            ++g_stats.segTested;
+            Triangle &t = st.tris[k];
+            if (st.madeGen[k] != i.gen)
+            {
+                make(t, i, k);
+                t.object = r.object;
+                t.word = name;
+                t.gen = i.gen;
+                t.instance = static_cast<uint8_t>(&i - g_instances);
+                st.madeGen[k] = i.gen;
+                ++g_stats.segMade;
+            }
+            triangleIn(i, r.object, name, &t);
+            segTryAt(r, part, name, true, &t);
+        }
+        void segTryAt(SegRun &r, uint32_t part, uint32_t name, bool skinned, const Triangle *t)
+        {
+            if (!nearRun(r, t->c, t->r))
                 return;
             Touch h;
             if (!cross1(*t, r.a, r.b, h))
                 return;
-            if (r.s.sphere && !r.s.ask(r.s.host, 2, r.object, r.cls, part, skinned ? 0x40000000u | name : name, t->c, std::sqrt(t->r2)))
+            if (r.s.sphere && !r.s.ask(r.s.host, 2, r.object, r.cls, part, skinned ? 0x40000000u | name : name, t->c, t->r))
                 return;
             if (r.s.id && !r.s.ask(r.s.host, 3, r.object, r.cls, part, name, t->c, 0.0f))
                 return;
             r.hit.t = t;
             r.hit.touch = h;
             r.b = h.point;
+            r.terms();
             r.any = true;
             ++g_stats.segHits;
         }
@@ -1449,16 +1613,53 @@ for (int k = 0; k < 3; ++k)
             const V3 pa = matrixAt(toPart).point(r.a), pb = matrixAt(toPart).point(r.b);
             const coll::Vec4 *sph = in<const coll::Vec4>(p.skinSpheres);
             const coll::ModifiedManager &made = *in<const coll::ModifiedManager>(word(r.cls + coll::layout::kWork) + coll::work::kSkinBoundaries);
+            g_stats.segSkinChecked += static_cast<uint64_t>(p.skinCount);
+            ++g_stats.segSkinPartsNear;
+            // Round PF1: nearSegment's per-segment terms (d, |d|^2, |d|) once for the part, the instance's generation once
+            // (the same instance every triangle of the part names; nothing in the loop compares it again), so a triangle
+            // left out costs its sphere test, its flag byte and one look into its set. The same arithmetic as nearSegment:
+            // the same triangles are tried.
+            const V3 d = pb - pa;
+            const float len2 = dot(d, d);
+            const bool point = !(len2 > 0.0f);
+            const float len = std::sqrt(len2);
+            Instance &inst = instance(r.object, part | kSkinned);
+            SkinStore &st = skinStore(r.object, part, p.skinCount);
+            const uint32_t *index = in<const uint32_t>(p.skinIndex);
+            const uint8_t *flags = in<const uint8_t>(made.flags);
             for (int32_t k = 0; k < p.skinCount; ++k)
             {
                 const uint32_t name = (part << 24) | static_cast<uint32_t>(k);
                 // the triangle's sphere over its poses (the part's space) with one unit and 10% to spare, unless the
                 // triangle as it stands is known already (made this frame by a query, or flagged in the game's cache)
                 const V3 c = V3{sph[k].x, sph[k].y, sph[k].z} * scale;
-                if (!nearSegment(pa, pb, c, sph[k].w * scale * 1.1f + 1.0f) && *in<const uint8_t>(made.flags + word(p.skinIndex + static_cast<uint32_t>(k) * 4u)) == 0u &&
-                    !known(r.object, name))
+                const float rr = (sph[k].w * scale * 1.1f + 1.0f) * 1.001f + 1e-3f;
+                const V3 w = c - pa;
+                const float w2 = dot(w, w);
+                bool near;
+                if (point)
+                    near = w2 < rr * rr;
+                else
+                {
+                    const float t = dot(w, d) / len;
+                    near = -rr < t && t < len + rr && w2 - t * t < rr * rr;
+                }
+                if (!g_useStore) // (the check's second run: round CT1's loop as it was)
+                {
+                    if (!near && flags[index[k]] == 0u && !known(r.object, name))
+                        continue;
+                    segTry(r, part, name, true);
                     continue;
-                segTry(r, part, name, true);
+                }
+                if (near)
+                    ++g_stats.segSkinNear;
+                else if (flags[index[k]] != 0u)
+                    ++g_stats.segSkinFlag;
+                else if (inst.checked == g_query && inst.object == r.object && inst.part == (part | kSkinned) ? knownAs(r.object, name, inst.gen) : known(r.object, name))
+                    ++g_stats.segSkinKnown;
+                else
+                    continue;
+                segTrySkinned(r, inst, st, part, static_cast<uint32_t>(k));
             }
         }
         void segObject(SegRun &r, uint32_t object)
@@ -1473,7 +1674,7 @@ for (int k = 0; k < 3; ++k)
             r.cls = cls;
             const coll::DB &db = *modelOf(cls);
             const float scale = real(cls + coll::layout::kScale);
-            if (db.radius != 0.0f && !nearSegment(r.a, r.b, vec(word(cls + coll::layout::kPosition)), db.radius * scale))
+            if (db.radius != 0.0f && !nearRun(r, vec(word(cls + coll::layout::kPosition)), db.radius * scale))
                 return;
             const uint32_t bones = word(cls + coll::layout::kPartWorld);
             for (int32_t part = 0; part < db.partCount; ++part)
@@ -1487,7 +1688,7 @@ for (int k = 0; k < 3; ++k)
                 {
                     const V3 c = matrixAt(bones + at).point({p.sphereCentre.x, p.sphereCentre.y, p.sphereCentre.z});
                     const float rad = p.sphereRadius * scale;
-                    if (nearSegment(r.a, r.b, c, rad) && (!r.s.part || r.s.ask(r.s.host, 1, object, cls, static_cast<uint32_t>(part), 0u, c, rad)))
+                    if (nearRun(r, c, rad) && (!r.s.part || r.s.ask(r.s.host, 1, object, cls, static_cast<uint32_t>(part), 0u, c, rad)))
                     {
                         if (db.tree != 0u)
                         {
@@ -1512,19 +1713,73 @@ for (int k = 0; k < 3; ++k)
                 {
                     const V3 c = matrixAt(bones + at).point({p.skinCentre.x, p.skinCentre.y, p.skinCentre.z});
                     const float rad = p.skinRadius * scale;
-                    if (nearSegment(r.a, r.b, c, rad) && (!r.s.part || r.s.ask(r.s.host, 1, object, cls, static_cast<uint32_t>(part), 1u, c, rad)))
+                    if (nearRun(r, c, rad) && (!r.s.part || r.s.ask(r.s.host, 1, object, cls, static_cast<uint32_t>(part), 1u, c, rad)))
                         segSkinned(r, db, p, static_cast<uint32_t>(part), scale);
                 }
             }
         }
     }
 
+    namespace
+    {
+        uint64_t segNow()
+        {
+#if defined(__vita__)
+            return sceKernelGetProcessTimeWide();
+#else
+            return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+#endif
+        }
+        bool segmentRun(const Segment &s, SegmentHit &hit);
+    }
     bool segment(const Segment &s, SegmentHit &hit)
+    {
+        if (g_segCheck < 0)
+        {
+            const char *e = ps2_diag::env("SOTC_PF1_SEGCHECK");
+            g_segCheck = e && std::atoi(e) != 0 ? 1 : 0;
+        }
+        if (g_segCheck == 1)
+        {
+            // the store's answer first (the game goes on from it), then round CT1's loop on the same segment: the cache
+            // above was given the same triangles in the same order, so the second run only finds them there
+            const bool any = segmentRun(s, hit);
+            const SegmentHit first = hit;
+            SegmentHit again;
+            g_useStore = false;
+            const bool any2 = segmentRun(s, again);
+            g_useStore = true;
+            const bool same = any == any2 &&
+                              (!any || (first.t->object == again.t->object && first.t->word == again.t->word && first.touch.point.x == again.touch.point.x &&
+                                        first.touch.point.y == again.touch.point.y && first.touch.point.z == again.touch.point.z && first.touch.u == again.touch.u &&
+                                        first.touch.v == again.touch.v));
+            ++(same ? g_checkSame : g_checkDiff);
+            if (!same && g_checkDiff <= 40u)
+                std::fprintf(stderr, "[pf1seg] frame %llu differs: store %d %08x/%08x, ct1 %d %08x/%08x\n", static_cast<unsigned long long>(sotc_decomp::g_gameFrame),
+                             any ? 1 : 0, any ? first.t->object : 0u, any ? first.t->word : 0u, any2 ? 1 : 0, any2 ? again.t->object : 0u, any2 ? again.t->word : 0u);
+            if ((g_checkSame + g_checkDiff) % 6000u == 0u)
+                std::fprintf(stderr, "[pf1seg] frame %llu: %llu segments the same, %llu differ\n", static_cast<unsigned long long>(sotc_decomp::g_gameFrame),
+                             static_cast<unsigned long long>(g_checkSame), static_cast<unsigned long long>(g_checkDiff));
+            return any;
+        }
+        if (!g_segTimed)
+            return segmentRun(s, hit);
+        const uint64_t t0 = segNow();
+        g_inSegment = true;
+        const bool any = segmentRun(s, hit);
+        g_inSegment = false;
+        g_stats.segUs += segNow() - t0;
+        return any;
+    }
+    namespace
+    {
+    bool segmentRun(const Segment &s, SegmentHit &hit)
     {
         begin();
         g_active = nullptr;
         ++g_stats.segments;
-        SegRun r{s, hit, s.a, s.b, false, 0u, 0u};
+        SegRun r{s, hit, s.a, s.b, false, 0u, 0u, {}, 0.0f, false};
+        r.terms();
         const coll::GroupLink *links = in<const coll::GroupLink>(coll::kGroupLinks);
         uint32_t steps = 0;
         for (uint32_t i = *in<const coll::u16>(s.group); i != 0u && steps < 0x10000u; i = links[i].next, ++steps)
@@ -1534,5 +1789,6 @@ for (int k = 0; k < 3; ++k)
             segObject(r, links[i].object);
         }
         return r.any;
+    }
     }
 }
