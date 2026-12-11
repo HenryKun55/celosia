@@ -1770,6 +1770,16 @@ for (int k = 0; k < 3; ++k)
             }
         };
         // nearSegment(r.a, r.b, c, radius) with the segment's terms made once (the same arithmetic).
+        int g_leafSimdOn = -1; // SOTC_PF3_LEAFSIMD=0: the leaves' sphere tests one at a time (the A/B's m10 side too)
+        inline bool leafSimd()
+        {
+            if (__builtin_expect(g_leafSimdOn < 0, 0))
+            {
+                const char *e = ps2_diag::env("SOTC_PF3_LEAFSIMD");
+                g_leafSimdOn = e && e[0] == '0' ? 0 : 1;
+            }
+            return g_leafSimdOn == 1 && (!pf1ab::on() || pf1ab::newSide());
+        }
         inline bool nearRun(const SegRun &r, V3 c, float radius)
         {
             const float rr = radius * 1.001f + 1e-3f;
@@ -1842,6 +1852,42 @@ for (int k = 0; k < 3; ++k)
             const float len2 = dot(d, d), len = std::sqrt(len2), inv = len > 0.0f ? 1.0f / len : 0.0f;
             const V3 dir = d * inv;
             const float margin = 1e-3f + len * 1e-4f;
+#if defined(__ARM_NEON)
+            if (leafSimd())
+            {
+                // Round PF3: a block's four spheres against the segment at once (NEON; the same products and sums in the same
+                // order as the scalar test below, which the A/B's m10 side and SOTC_PF3_LEAFSIMD=0 take), then each lane in order.
+                const float32x4_t ax = vdupq_n_f32(la.x), ay = vdupq_n_f32(la.y), az = vdupq_n_f32(la.z);
+                const float32x4_t dx = vdupq_n_f32(dir.x), dy = vdupq_n_f32(dir.y), dz = vdupq_n_f32(dir.z);
+                const float32x4_t scale4 = vdupq_n_f32(w.sphereScale), grow = vdupq_n_f32(1.001f), margin4 = vdupq_n_f32(margin),
+                                  len4 = vdupq_n_f32(len);
+                for (; blocks > 0; --blocks, ++b)
+                {
+                    const float32x4_t wx = vsubq_f32(vld1q_f32(b->cx), ax), wy = vsubq_f32(vld1q_f32(b->cy), ay),
+                                      wz = vsubq_f32(vld1q_f32(b->cz), az);
+                    const float32x4_t reach = vaddq_f32(vmulq_f32(vmulq_f32(vld1q_f32(b->r), scale4), grow), margin4);
+                    const float32x4_t t = vaddq_f32(vaddq_f32(vmulq_f32(wx, dx), vmulq_f32(wy, dy)), vmulq_f32(wz, dz));
+                    const float32x4_t ww = vaddq_f32(vaddq_f32(vmulq_f32(wx, wx), vmulq_f32(wy, wy)), vmulq_f32(wz, wz));
+                    const uint32x4_t in = vandq_u32(vandq_u32(vcltq_f32(vnegq_f32(reach), t), vcltq_f32(t, vaddq_f32(len4, reach))),
+                                                    vcltq_f32(vsubq_f32(ww, vmulq_f32(t, t)), vmulq_f32(reach, reach)));
+                    uint32_t lanes[4];
+                    vst1q_u32(lanes, in);
+                    for (int k = 0; k < 4; ++k)
+                    {
+                        if (b->id[k] == ~0u || lanes[k] == 0u)
+                            continue;
+                        if (w.uniform)
+                        {
+                            const V3 n{b->nx[k], b->ny[k], b->nz[k]};
+                            if (dot(n, la) + b->d[k] < -margin || dot(n, lb) + b->d[k] > margin)
+                                continue;
+                        }
+                        segTry(r, 0u, b->id[k] | 0x80000000u, false);
+                    }
+                }
+                return;
+            }
+#endif
             for (; blocks > 0; --blocks, ++b)
                 for (int k = 0; k < 4; ++k)
                 {
