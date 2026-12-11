@@ -499,6 +499,21 @@ namespace cw1
     int g_posedOn = -1, g_walkOn = -1; // SOTC_PF2_POSED (1 by default) / SOTC_PF2_WALK (0 by default: 2 Game Overs in 5 boss runs, slower)
     bool g_posedNow = true;            // false: the check's second run (SOTC_PF2_SEGCHECK)
     // The posed parts this query: the A/B's m10 side (odd frames) and the check's second run go the m10 way.
+    // Round PF3: min / max inline (Vita's newlib fminf / fmaxf are calls that classify both operands: ~6% of the fight's game
+    // thread). The same value as std::fmin / std::fmax whenever the first operand is a number (a NaN second operand is left out as
+    // they leave it out); the A/B's m10 side (odd frames) takes the library's. SOTC_PF3_MINMAX=0: the library's always.
+    int g_minMaxOn = -1;
+    inline bool minMaxInline()
+    {
+        if (__builtin_expect(g_minMaxOn < 0, 0))
+        {
+            const char *e = ps2_diag::env("SOTC_PF3_MINMAX");
+            g_minMaxOn = e && e[0] == '0' ? 0 : 1;
+        }
+        return g_minMaxOn == 1 && (!pf1ab::on() || pf1ab::newSide());
+    }
+    inline float fmn(float a, float b) { return minMaxInline() ? (b < a ? b : a) : std::fmin(a, b); }
+    inline float fmx(float a, float b) { return minMaxInline() ? (b > a ? b : a) : std::fmax(a, b); }
     inline bool posedActive() { return pf1ab::on() ? pf1ab::newSide() : g_posedNow; }
     inline bool envOn(int &v, const char *name)
     {
@@ -540,8 +555,8 @@ namespace cw1
             float r;
             skinnedSphere(i, db, p, static_cast<uint32_t>(k), c, r);
             pp.cx[k] = c.x, pp.cy[k] = c.y, pp.cz[k] = c.z, pp.cr[k] = r;
-            pp.lo = {std::fmin(pp.lo.x, c.x - r), std::fmin(pp.lo.y, c.y - r), std::fmin(pp.lo.z, c.z - r)};
-            pp.hi = {std::fmax(pp.hi.x, c.x + r), std::fmax(pp.hi.y, c.y + r), std::fmax(pp.hi.z, c.z + r)};
+            pp.lo = {fmn(pp.lo.x, c.x - r), fmn(pp.lo.y, c.y - r), fmn(pp.lo.z, c.z - r)};
+            pp.hi = {fmx(pp.hi.x, c.x + r), fmx(pp.hi.y, c.y + r), fmx(pp.hi.z, c.z + r)};
         }
         const size_t groups = (n + kGroup - 1) / kGroup;
         pp.gx.resize(groups), pp.gy.resize(groups), pp.gz.resize(groups), pp.gr.resize(groups);
@@ -551,15 +566,15 @@ namespace cw1
             V3 lo{3.0e38f, 3.0e38f, 3.0e38f}, hi{-3.0e38f, -3.0e38f, -3.0e38f};
             for (size_t k = a; k < b; ++k)
             {
-                lo = {std::fmin(lo.x, pp.cx[k]), std::fmin(lo.y, pp.cy[k]), std::fmin(lo.z, pp.cz[k])};
-                hi = {std::fmax(hi.x, pp.cx[k]), std::fmax(hi.y, pp.cy[k]), std::fmax(hi.z, pp.cz[k])};
+                lo = {fmn(lo.x, pp.cx[k]), fmn(lo.y, pp.cy[k]), fmn(lo.z, pp.cz[k])};
+                hi = {fmx(hi.x, pp.cx[k]), fmx(hi.y, pp.cy[k]), fmx(hi.z, pp.cz[k])};
             }
             const V3 c = (lo + hi) * 0.5f;
             float r = 0.0f;
             for (size_t k = a; k < b; ++k)
             {
                 const V3 d{pp.cx[k] - c.x, pp.cy[k] - c.y, pp.cz[k] - c.z};
-                r = std::fmax(r, std::sqrt(dot(d, d)) + pp.cr[k]);
+                r = fmx(r, std::sqrt(dot(d, d)) + pp.cr[k]);
             }
             pp.gx[g] = c.x, pp.gy[g] = c.y, pp.gz[g] = c.z, pp.gr[g] = r * 1.0001f + 1e-3f; // (a margin over the rounding)
         }
@@ -601,8 +616,8 @@ namespace cw1
             float u0 = (l[k] - pa[k]) / d, u1 = (h[k] - pa[k]) / d;
             if (u0 > u1)
                 std::swap(u0, u1);
-            t0 = std::fmax(t0, u0);
-            t1 = std::fmin(t1, u1);
+            t0 = fmx(t0, u0);
+            t1 = fmn(t1, u1);
             if (t0 > t1)
                 return false;
         }
@@ -1285,7 +1300,7 @@ for (int k = 0; k < 3; ++k)
         const float sx = real(cls + coll::layout::kScale), sy = real(cls + 0x94u), sz = real(cls + 0x98u);
         if (sx == 0.0f)
             return 0;
-        const float scale = std::fmax(sx, std::fmax(sy, sz));
+        const float scale = fmx(sx, fmx(sy, sz));
         const coll::DB &db = *modelOf(cls);
         const uint32_t work = word(cls + coll::layout::kWork);
         const float half = std::sqrt(dot(q.a - q.b, q.a - q.b)) * 0.5f;
@@ -1322,7 +1337,7 @@ for (int k = 0; k < 3; ++k)
             {
                 if (db.tree != 0u)
                 {
-                    const float least = std::fmin(std::fabs(sx), std::fmin(std::fabs(sy), std::fabs(sz)));
+                    const float least = fmn(std::fabs(sx), fmn(std::fabs(sy), std::fabs(sz)));
                     n.local = {c.x / sx, c.y / sy, c.z / sz};
                     n.localRadius = (n.radius * 1.001f + 0.01f) / least; // the blocks only leave out what the world's test would
                     n.sphereScale = std::fabs(real(cls + 0x9Cu)) / least * 1.001f;
@@ -1720,7 +1735,7 @@ for (int k = 0; k < 3; ++k)
                 const V3 ta = w.toTree.point(r.a), tb = w.toTree.point(r.b);
                 const float pa = axis == 0u ? ta.x : axis == 1u ? ta.y : ta.z, pb = axis == 0u ? tb.x : axis == 1u ? tb.y : tb.z;
                 const float m = 1e-3f + std::fabs(split) * 1e-5f;
-                const bool toLow = std::fmin(pa, pb) <= split + m, toHigh = std::fmax(pa, pb) >= split - m;
+                const bool toLow = fmn(pa, pb) <= split + m, toHigh = fmx(pa, pb) >= split - m;
                 const bool lowFirst = pa <= split;
                 // pushed far side first: the near side is walked first
                 if (lowFirst)
@@ -1843,7 +1858,7 @@ for (int k = 0; k < 3; ++k)
                         if (db.tree != 0u)
                         {
                             const float sx = scale, sy = real(cls + 0x94u), sz = real(cls + 0x98u);
-                            const float least = std::fmin(std::fabs(sx), std::fmin(std::fabs(sy), std::fabs(sz)));
+                            const float least = fmn(std::fabs(sx), fmn(std::fabs(sy), std::fabs(sz)));
                             if (least > 0.0f)
                             {
                                 const coll::Tree &tree = *in<const coll::Tree>(db.tree);
