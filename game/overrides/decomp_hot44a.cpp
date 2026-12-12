@@ -892,8 +892,13 @@ namespace decomp_hot44a
                 ctx->vu0_vf[29 + j] = o.cvu[8 + j];
         if (res >= 0)
         {
-            // the registers as movedPointD3 leaves them (the next guest call may read VU0's: 0111DDC0 reads ACC's w)
+            // the registers as the call and movedPointD3 leave them (the next guest call may read VU0's: 0111DDC0 reads ACC's
+            // w): the arguments first, as the call sets them
             ++c_d3MovedPoint.n;
+            SET_GPR_U32(ctx, 4, out);
+            SET_GPR_U32(ctx, 5, id);
+            SET_GPR_U32(ctx, 6, point);
+            SET_GPR_U32(ctx, 7, which);
             ctx->vu0_vf[5] = r.vf5;
             ctx->vu0_vf[6] = r.vf6;
             ctx->vu0_vf[7] = r.vf7;
