@@ -89,6 +89,7 @@ namespace cw1
         float radiusScale;
         Matrix world;
         uint32_t shape[12]; // the part record's first words (another model put at the same addresses)
+        uint32_t cached = 0; // round PF8: triangles triangleOf made into the cache for this generation (0: none of its is there)
     };
     constexpr uint32_t kInstanceSets = 64, kInstanceWays = 4;
     Instance g_instances[kInstanceSets * kInstanceWays];
@@ -103,6 +104,94 @@ namespace cw1
     void flushedAll() { ++g_flushesAll; }
 
     void begin() { ++g_query; }
+
+    namespace pf8probe
+    {
+        int g_on = -1;
+        Acc g_acc[kN];
+        uint32_t g_every = 0;
+        uint64_t g_from = 0;
+        bool envOn()
+        {
+            if (g_on < 0)
+            {
+                const char *e = ps2_diag::env("SOTC_PF8_PROBE");
+                g_every = e ? static_cast<uint32_t>(std::atoi(e)) : 0u;
+                g_on = g_every != 0u ? 1 : 0;
+            }
+            return g_on == 1;
+        }
+        uint64_t now()
+        {
+#if defined(__vita__)
+            return sceKernelGetProcessTimeWide();
+#else
+            return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+#endif
+        }
+        void tick()
+        {
+            if (!on())
+                return;
+            const uint64_t f = sotc_decomp::g_gameFrame;
+            if (g_from == 0u)
+                g_from = f;
+            if (f < g_from + g_every)
+                return;
+            static const char *const names[kN] = {"seg", "ask0", "ask0guest", "ask1", "ask2", "ask3", "classOf", "segPosed", "segMake", "segTree", "segSkin",
+                                                   "segObj", "fill", "fillAskObj", "fillWalk", "fillSkin", "fillTri", "fillSkinTri", "contacts", "segNodes",
+                                                   "segBlocks", "segParts", "fillSkinIter", "fillKnown", "fillSkinParts", "leafParse", "meshDrop", "fillPose"};
+            const double n = static_cast<double>(f - g_from);
+            std::fprintf(stderr, "[pf8p] frame %llu:", static_cast<unsigned long long>(f));
+            for (int i = 0; i < kN; ++i)
+                std::fprintf(stderr, " %s %.1f/%.1f", names[i], static_cast<double>(g_acc[i].us) / n, static_cast<double>(g_acc[i].n) / n);
+            std::fprintf(stderr, " (us/calls a frame)\n");
+            std::memset(g_acc, 0, sizeof g_acc);
+            g_from = f;
+        }
+    }
+
+    // ---- Round PF8 (docs/pf8_collision.md): the switches of this round's exact rewrites ----------------------------------------
+    // SOTC_PF8_<NAME>=0 turns one off; SOTC_PF8_AB=1: the rewrites only on even game frames (tools/parity.py); SOTC_PF8_CHECK=1:
+    // each segment test and each ground fill run twice, the rewrites on and off, compared bit for bit ([pf8chk] lines; the game
+    // goes on from the run with them off).
+    namespace pf8
+    {
+        // (On by default since they were proven the same: chkon / chk runs, docs/pf8_collision.md section 3.) SOTC_PF8=0: all off.
+        constexpr bool kDefaultOn = true;
+        int g_all = -1, g_tree = -1, g_fillSkin = -1, g_lazy = -1, g_segSkin = -1, g_fillPose = -1, g_ab = -1, g_check = -1;
+        bool g_old = false; // the check's run with the rewrites off
+        inline bool flag(int &v, const char *name)
+        {
+            if (__builtin_expect(v < 0, 0))
+            {
+                const char *e = ps2_diag::env(name);
+                v = e && e[0] == '0' ? 0 : 1;
+            }
+            return v == 1;
+        }
+        inline bool only(int &v, const char *name)
+        {
+            if (__builtin_expect(v < 0, 0))
+            {
+                const char *e = ps2_diag::env(name);
+                v = e && e[0] == '1' ? 1 : 0;
+            }
+            return v == 1;
+        }
+        inline bool ab() { return only(g_ab, "SOTC_PF8_AB"); }
+        inline bool check() { return only(g_check, "SOTC_PF8_CHECK"); }
+        // a rewrite runs: its switch, not the check's old run, and on the A/B's even frames
+        inline bool active(int &v, const char *name)
+        {
+            return !g_old && flag(g_all, "SOTC_PF8") && (kDefaultOn ? flag(v, name) : only(v, name)) && (!ab() || (sotc_decomp::g_gameFrame & 1u) == 0u);
+        }
+        inline bool tree() { return active(g_tree, "SOTC_PF8_TREE"); }
+        inline bool fillSkin() { return active(g_fillSkin, "SOTC_PF8_FILLSKIN"); }
+        inline bool lazy() { return active(g_lazy, "SOTC_PF8_LAZY"); }
+        inline bool segSkin() { return active(g_segSkin, "SOTC_PF8_SEGSKIN"); }
+        inline bool fillPose() { return active(g_fillPose, "SOTC_PF8_FILLPOSE"); }
+    }
 
     void compare(Instance &i)
     {
@@ -139,6 +228,7 @@ namespace cw1
         i.radiusScale = radiusScale;
         std::memcpy(i.shape, in<const uint8_t>(record), sizeof i.shape);
         i.gen = ++g_gen;
+        i.cached = 0u;
     }
     Instance &instance(uint32_t object, uint32_t part)
     {
@@ -344,8 +434,21 @@ namespace cw1
         }
         return f[15];
     }
+    // Round PF8 (SOTC_PF8_LAZY): make()'s second half alone (from the corners only), for a triangle made with its sphere first.
+    inline void finishPlane(Triangle &t)
+    {
+        planeOf(t.v, t.n, t.d);
+        const V3 e1 = t.v[1] - t.v[0], e2 = t.v[2] - t.v[0], m = cross(e1, e2);
+        const V3 a = cross(m, e2), b = cross(m, e1);
+        const float da = dot(a, e1), db2 = dot(b, e2);
+        t.du = da != 0.0f ? a * (1.0f / da) : V3{0.0f, 0.0f, 0.0f};
+        t.dv = db2 != 0.0f ? b * (1.0f / db2) : V3{0.0f, 0.0f, 0.0f};
+        t.edges = false;
+        t.pending = false;
+    }
     inline void finishTriangle(Triangle &t, const coll::DB &db, uint32_t attribute)
     {
+        t.pending = false;
         t.r = std::sqrt(t.r2);
         planeOf(t.v, t.n, t.d);
         const V3 e1 = t.v[1] - t.v[0], e2 = t.v[2] - t.v[0], m = cross(e1, e2);
@@ -357,7 +460,7 @@ namespace cw1
         t.edges = false;
     }
     bool posedCorners(const Instance &i, uint32_t surface, V3 out[3]); // round PF3 (below, with the posed parts)
-    void make(Triangle &t, const Instance &i, uint32_t surface, const V3 *given = nullptr)
+    void make(Triangle &t, const Instance &i, uint32_t surface, const V3 *given = nullptr, bool lazy = false)
     {
         V3 posed[3];
         if (!given && (i.part & kSkinned) && posedCorners(i, surface, posed))
@@ -373,6 +476,15 @@ namespace cw1
             for (int k = 0; k < 3; ++k)
                 v[k] = given ? given[k] : posedVertex(i, db, f[2 * k], f[2 * k + 1]);
             attribute = skinnedCorners(t, f, v);
+            if (lazy)
+            {
+                // the sphere and the attribute now, the plane and du / dv at the first read (finishPlane: the same values)
+                t.r = std::sqrt(t.r2);
+                t.attribute = db.attributes + attribute * 16u;
+                t.edges = false;
+                t.pending = true;
+                return;
+            }
         }
         else
         {
@@ -394,9 +506,40 @@ namespace cw1
         finishTriangle(t, db, attribute);
     }
 
-    Triangle *triangleOf(uint32_t object, uint32_t name)
+    namespace pf8
     {
-        Instance &i = instance(object, coll::partOf(name) | (coll::independent(name) ? 0u : kSkinned));
+        bool check();
+        extern uint64_t g_lazySame, g_lazyDiffer;
+    }
+    // Round PF8: a lazily made triangle finished; with SOTC_PF8_CHECK, made again whole from its instance on a scratch triangle and
+    // compared bit for bit (the corners, the sphere, the plane, du / dv, the attribute).
+    inline void finishPending(Triangle &t, const Instance *i, uint32_t surface)
+    {
+        finishPlane(t);
+        if (__builtin_expect(pf8::check(), 0) && i != nullptr && i->gen == t.gen)
+        {
+            Triangle u;
+            make(u, *i, surface);
+            const bool same = std::memcmp(t.v, u.v, sizeof t.v) == 0 && std::memcmp(&t.n, &u.n, sizeof t.n) == 0 && std::memcmp(&t.d, &u.d, 4) == 0 &&
+                              std::memcmp(&t.c, &u.c, sizeof t.c) == 0 && std::memcmp(&t.r2, &u.r2, 4) == 0 && std::memcmp(&t.r, &u.r, 4) == 0 &&
+                              std::memcmp(&t.du, &u.du, sizeof t.du) == 0 && std::memcmp(&t.dv, &u.dv, sizeof t.dv) == 0 && t.attribute == u.attribute &&
+                              std::memcmp(t.corner, u.corner, sizeof t.corner) == 0;
+            ++(same ? pf8::g_lazySame : pf8::g_lazyDiffer);
+            if (!same && pf8::g_lazyDiffer <= 20u)
+                std::fprintf(stderr, "[pf8chk] frame %llu: lazy triangle differs: %08x/%08x\n", (unsigned long long)sotc_decomp::g_gameFrame, (unsigned)t.object,
+                             (unsigned)t.word);
+        }
+    }
+    // (Round PF8: `lazy`: a skinned triangle made may be left with its plane to make (Triangle::pending); every other caller gets
+    // it whole.)
+    Triangle *triangleIn(Instance &i, uint32_t object, uint32_t name, bool lazy);
+    Triangle *triangleOf(uint32_t object, uint32_t name, bool lazy = false)
+    {
+        return triangleIn(instance(object, coll::partOf(name) | (coll::independent(name) ? 0u : kSkinned)), object, name, lazy);
+    }
+    // (Round PF8: with the instance instance() gives for (object, the name's part) in this query.)
+    Triangle *triangleIn(Instance &i, uint32_t object, uint32_t name, bool lazy)
+    {
         Triangle *const set = g_triangles + ((object * 0x9E3779B1u + name * 0x85EBCA6Bu) >> 24) * kTriangleWays;
         Triangle *at = nullptr;
         for (uint32_t w = 0; w < kTriangleWays; ++w)
@@ -406,6 +549,8 @@ namespace cw1
                 if (at->gen == i.gen)
                 {
                     at->stamp = g_query;
+                    if (__builtin_expect(at->pending, 0) && !lazy)
+                        finishPending(*at, &i, coll::surfaceOf(name));
                     return at;
                 }
                 break;
@@ -434,7 +579,11 @@ namespace cw1
                 }
                 for (Triangle &s : g_spill)
                     if (s.object == object && s.word == name)
+                    {
+                        if (__builtin_expect(s.pending, 0) && !lazy)
+                            finishPending(s, &i, coll::surfaceOf(name));
                         return &s;
+                    }
                 if (g_spill.capacity() == 0u)
                     g_spill.reserve(512);
                 ++g_stats.spilled;
@@ -449,10 +598,11 @@ namespace cw1
         at->object = object;
         at->word = name;
         at->gen = i.gen;
+        ++i.cached;
         at->stamp = g_query;
         at->instance = static_cast<uint8_t>(&i - g_instances);
         g_stats.segMade += g_inSegment ? 1u : 0u;
-        make(*at, i, coll::surfaceOf(name));
+        make(*at, i, coll::surfaceOf(name), nullptr, lazy);
         return at;
     }
 
@@ -1613,6 +1763,7 @@ for (int k = 0; k < 3; ++k)
         if (!l.made || l.words[0] != w[0] || l.words[1] != w[1])
         {
             ++g_stats.leaves;
+            pf8probe::count(pf8probe::kLeafParse, (n + 3u) / 4u);
             l.made = true;
             l.words[0] = w[0];
             l.words[1] = w[1];
@@ -1647,6 +1798,7 @@ for (int k = 0; k < 3; ++k)
         const uint32_t frame = static_cast<uint32_t>(sotc_decomp::g_gameFrame) + 1u;
         if (g_blocks > kMaxBlocks)
         {
+            pf8probe::count(pf8probe::kMeshDrop);
             for (auto it = g_meshes.begin(); it != g_meshes.end();)
                 if (it->second.used != frame)
                 {
@@ -1761,7 +1913,12 @@ for (int k = 0; k < 3; ++k)
     inline void tryTriangle(const Near &n, uint32_t surface, bool once)
     {
         const uint32_t name = surface | (n.part << 24) | 0x80000000u;
-        const Triangle &t = *triangleOf(n.out.object, name);
+        const Triangle *tp;
+        {
+            const pf8probe::Scope probeTri(pf8probe::kFillTri);
+            tp = triangleOf(n.out.object, name);
+        }
+        const Triangle &t = *tp;
         const V3 off = t.c - n.world;
         const float r = t.r + n.radius;
         if (!once)
@@ -1911,16 +2068,77 @@ for (int k = 0; k < 3; ++k)
         // triangle as it stands: it leaves out some that are near, and one made for another query is taken by its own sphere
         // (the game's rule; the segment tests make theirs in the object's collision work, +0x70).
         const coll::ModifiedManager &made = *in<const coll::ModifiedManager>(word(n.cls + coll::layout::kWork) + coll::work::kSkinBoundaries);
+        pf8probe::count(pf8probe::kFillSkinParts);
+        if (p.skinCount > 0 && pf8::fillSkin())
+        {
+            // Round PF8 (SOTC_PF8_FILLSKIN): the same loop with the instance looked up once (every triangle of the part names the
+            // same one; the old loop's first known() or triangleOf() looked it up the same way) and a triangle far from the query
+            // and not flagged asked "known" only when the instance has any triangle in the cache this generation (Instance::cached:
+            // none, then no cache way holds its generation). A judge's own query (begin()) or a slot taken by another instance
+            // between: known() as before. The same triangles tried in the same order.
+            const uint32_t key = n.part | kSkinned;
+            const bool lazy = pf8::lazy();
+            Instance &inst = instance(n.out.object, key);
+            if (p.skinCount >= kPosedMin && pf8::fillPose() && posedActive() && denseOn() && envOn(g_posedOn, "SOTC_PF2_POSED"))
+            {
+                // Round PF8 (SOTC_PF8_FILLPOSE): a colossus' part posed for the generation first (posedPart, as the segments
+                // pose it: PF3's dense row, or PF7's job's when it is the same posing), so every triangle made below takes its
+                // corners from the dense row (make()'s posedCorners: the same values as the hashed vertices).
+                const pf8probe::Scope probePose(pf8probe::kFillPoseUs);
+                posedPart(inst, n.out.object, n.part, p);
+            }
+            const uint32_t *index = in<const uint32_t>(p.skinIndex);
+            const uint8_t *flags = in<const uint8_t>(made.flags);
+            for (int32_t k = 0; k < p.skinCount; ++k)
+            {
+                const uint32_t name = (n.part << 24) | static_cast<uint32_t>(k);
+                const float whole = static_cast<float>(static_cast<int32_t>(s[k].w * n.scale + n.radius));
+                const V3 off = V3{s[k].x, s[k].y, s[k].z} * n.scale - n.treeCentre;
+                if (whole * whole < dot(off, off) && flags[index[k]] == 0u)
+                {
+                    pf8probe::count(pf8probe::kFillKnown);
+                    const bool same = inst.checked == g_query && inst.object == n.out.object && inst.part == key;
+                    if (same ? inst.cached == 0u || !knownAs(n.out.object, name, inst.gen) : !known(n.out.object, name))
+                        continue;
+                }
+                ++g_stats.tested;
+                Triangle *tp;
+                {
+                    const pf8probe::Scope probeTri(pf8probe::kFillPosed);
+                    // the instance instance() would give (looked up this query, still in its slot), else as before
+                    tp = inst.checked == g_query && inst.object == n.out.object && inst.part == key ? triangleIn(inst, n.out.object, name, lazy)
+                                                                                                    : triangleOf(n.out.object, name, lazy);
+                }
+                Triangle &t = *tp;
+                const V3 w = t.c - n.world;
+                const float r = t.r + n.radius;
+                if (!(dot(w, w) <= r * r))
+                    continue;
+                if (t.pending)
+                    finishPending(t, inst.object == n.out.object && inst.part == key ? &inst : nullptr, static_cast<uint32_t>(k));
+                if (n.q.sphere.address != 0u && !n.q.askSphere(n.q.sphere.host, n.q, 0u, n.part, t.c, t.r2))
+                    continue;
+                if (passes(n.q.triangle, t))
+                    n.out.add(name);
+            }
+            return;
+        }
+        pf8probe::count(pf8probe::kFillSkinIter, static_cast<uint64_t>(p.skinCount > 0 ? p.skinCount : 0));
         for (int32_t k = 0; k < p.skinCount; ++k)
         {
             const uint32_t name = (n.part << 24) | static_cast<uint32_t>(k);
             const float whole = static_cast<float>(static_cast<int32_t>(s[k].w * n.scale + n.radius));
             const V3 off = V3{s[k].x, s[k].y, s[k].z} * n.scale - n.treeCentre;
             if (whole * whole < dot(off, off) && *in<const uint8_t>(made.flags + word(p.skinIndex + static_cast<uint32_t>(k) * 4u)) == 0u &&
-                !known(n.out.object, name))
+                (pf8probe::count(pf8probe::kFillKnown), !known(n.out.object, name)))
                 continue;
             ++g_stats.tested;
-            const Triangle &t = *triangleOf(n.out.object, name);
+            const Triangle *tp;
+            {
+                const pf8probe::Scope probeTri(pf8probe::kFillPosed);
+                tp = triangleOf(n.out.object, name);
+            }
+            const Triangle &t = *tp;
             const V3 w = t.c - n.world;
             const float r = t.r + n.radius;
             if (!(dot(w, w) <= r * r))
@@ -1983,6 +2201,7 @@ for (int k = 0; k < 3; ++k)
                     n.sphereScale = std::fabs(real(cls + 0x9Cu)) / least * 1.001f;
                     n.part = 0u; // (the trees' surfaces are named as part 0's)
                     const coll::Tree &tree = *in<const coll::Tree>(db.tree);
+                    const pf8probe::Scope probeWalk(pf8probe::kFillWalk);
                     walk(n, tree, in<const coll::Part>(db.parts)[0], meshOf(db.tree, in<const coll::Part>(db.parts)[0]),
                          tree.oldNodes != 0u ? Format::wide : db.kind < 3 ? Format::half : Format::byte);
                 }
@@ -2000,7 +2219,10 @@ for (int k = 0; k < 3; ++k)
                     pf1ab::add(pf1ab::kWalk, pf1ab::newSide(), pf1ab::now() - t0);
                 }
                 else
+                {
+                    const pf8probe::Scope probeSkin(pf8probe::kFillSkin);
                     skinnedTriangles(n, db, p);
+                }
             }
         }
         return out.added();
@@ -2013,7 +2235,45 @@ for (int k = 0; k < 3; ++k)
     }
 
     // ---- the group ---------------------------------------------------------------------------------------------------------------
+    void fillRun(const Query &q);
+    namespace pf8
+    {
+        uint64_t g_fillSame = 0, g_fillDiffer = 0, g_segSame = 0, g_segDiffer = 0, g_checkFrom = 0, g_lazySame = 0, g_lazyDiffer = 0;
+        void checkLine()
+        {
+            const uint64_t f = sotc_decomp::g_gameFrame;
+            if (g_checkFrom == 0u)
+                g_checkFrom = f;
+            if (f < g_checkFrom + 300u)
+                return;
+            g_checkFrom = f;
+            std::fprintf(stderr, "[pf8chk] frame %llu: fills %llu the same, %llu differ; segments %llu the same, %llu differ; lazy triangles %llu the same, %llu differ\n",
+                         (unsigned long long)f, (unsigned long long)g_fillSame, (unsigned long long)g_fillDiffer, (unsigned long long)g_segSame,
+                         (unsigned long long)g_segDiffer, (unsigned long long)g_lazySame, (unsigned long long)g_lazyDiffer);
+        }
+    }
     void fill(const Query &q)
+    {
+        if (__builtin_expect(!pf8::check(), 1))
+            return fillRun(q);
+        // SOTC_PF8_CHECK: the fill with this round's rewrites, its list kept, then without them (the game goes on from that one),
+        // the two lists compared word for word.
+        pf8::checkLine();
+        fillRun(q);
+        const coll::Finder &f = *in<const coll::Finder>(q.finder);
+        const int32_t n1 = f.count, m1 = n1 < f.capacity ? n1 : f.capacity;
+        std::vector<coll::SurfaceId> first(in<const coll::SurfaceId>(f.ids), in<const coll::SurfaceId>(f.ids) + (m1 > 0 ? m1 : 0));
+        pf8::g_old = true;
+        fillRun(q);
+        pf8::g_old = false;
+        const int32_t n2 = f.count, m2 = n2 < f.capacity ? n2 : f.capacity;
+        const bool same = n1 == n2 && m1 == m2 && (m1 <= 0 || std::memcmp(first.data(), in<const coll::SurfaceId>(f.ids), static_cast<size_t>(m1) * sizeof(coll::SurfaceId)) == 0);
+        ++(same ? pf8::g_fillSame : pf8::g_fillDiffer);
+        if (!same && pf8::g_fillDiffer <= 40u)
+            std::fprintf(stderr, "[pf8chk] frame %llu: fill differs: finder %08x group %08x, %d / %d entries (new / old)\n", (unsigned long long)sotc_decomp::g_gameFrame,
+                         (unsigned)q.finder, (unsigned)q.group, (int)n1, (int)n2);
+    }
+    void fillRun(const Query &q)
     {
         begin();
         ++g_stats.fills;
@@ -2053,6 +2313,7 @@ for (int k = 0; k < 3; ++k)
     constexpr float kFar = 1e30f;
     Contacts *contacts(uint32_t finder)
     {
+        const pf8probe::Scope probe(pf8probe::kContacts);
         begin();
         g_active = nullptr;
         const coll::Finder &f = *in<const coll::Finder>(finder);
@@ -2238,6 +2499,7 @@ for (int k = 0; k < 3; ++k)
             V3 d;
             float len;
             bool point;
+            uint32_t ver = 0; // round PF8: another number when b changed or a judge was asked (SegLocal's terms made again)
             void terms()
             {
                 d = b - a;
@@ -2279,6 +2541,56 @@ for (int k = 0; k < 3; ++k)
             const float len = std::sqrt(len2), t = dot(w, d) / len;
             return -rr < t && t < len + rr && w2 - t * t < rr * rr;
         }
+        // Round PF8: which of a posed part's triangles first .. end - 1 (at most 8) may pass nearRun: bit k - first clear only when
+        // nearRun(r, sphere k) is false. nearRun's t = (w . d) / |d| is not made: its three conditions times |d| (|d|^2), each with
+        // a margin far above the rounding of both forms (1e-4 of the terms' size; the products are the same in both): a sphere
+        // near the limits is left to nearRun. A NaN or an infinity leaves the bit set. (A segment of no length: every bit set.)
+        inline bool segSkinFar(float cx, float cy, float cz, float cr, V3 a, V3 d, float len, float len2)
+        {
+            const float rr = cr * 1.001f + 1e-3f;
+            const float wx = cx - a.x, wy = cy - a.y, wz = cz - a.z;
+            const float w2 = wx * wx + wy * wy + wz * wz, p = wx * d.x + wy * d.y + wz * d.z;
+            const float slack = (w2 + len2) * 1e-4f + 1e-6f;
+            const float lo = -rr * len, hi = (len + rr) * len;
+            return p < lo - (rr * len) * 1e-4f - slack || p > hi + hi * 1e-4f + slack ||
+                   w2 * len2 - p * p > rr * rr * len2 * 1.0001f + w2 * len2 * 1e-4f + 1e-6f;
+        }
+        inline uint32_t segSkinMask(const SegRun &r, const PosedPart &pp, int32_t first, int32_t end)
+        {
+            const V3 d = r.d;
+            const float len = r.len, len2 = dot(d, d);
+            uint32_t mask = 0u;
+            int32_t k = first;
+#if defined(__ARM_NEON)
+            const float32x4_t ax = vdupq_n_f32(r.a.x), ay = vdupq_n_f32(r.a.y), az = vdupq_n_f32(r.a.z), dx = vdupq_n_f32(d.x), dy = vdupq_n_f32(d.y),
+                              dz = vdupq_n_f32(d.z), vlen = vdupq_n_f32(len), vlen2 = vdupq_n_f32(len2);
+            for (; k + 4 <= end; k += 4)
+            {
+                const float32x4_t rr = vaddq_f32(vmulq_n_f32(vld1q_f32(&pp.cr[static_cast<size_t>(k)]), 1.001f), vdupq_n_f32(1e-3f));
+                const float32x4_t wx = vsubq_f32(vld1q_f32(&pp.cx[static_cast<size_t>(k)]), ax), wy = vsubq_f32(vld1q_f32(&pp.cy[static_cast<size_t>(k)]), ay),
+                                  wz = vsubq_f32(vld1q_f32(&pp.cz[static_cast<size_t>(k)]), az);
+                const float32x4_t w2 = vaddq_f32(vaddq_f32(vmulq_f32(wx, wx), vmulq_f32(wy, wy)), vmulq_f32(wz, wz));
+                const float32x4_t pp4 = vaddq_f32(vaddq_f32(vmulq_f32(wx, dx), vmulq_f32(wy, dy)), vmulq_f32(wz, dz));
+                const float32x4_t slack = vaddq_f32(vmulq_n_f32(vaddq_f32(w2, vlen2), 1e-4f), vdupq_n_f32(1e-6f));
+                const float32x4_t rl = vmulq_f32(rr, vlen);
+                const float32x4_t lo = vsubq_f32(vsubq_f32(vnegq_f32(rl), vmulq_n_f32(rl, 1e-4f)), slack);
+                const float32x4_t hi0 = vmulq_f32(vaddq_f32(vlen, rr), vlen);
+                const float32x4_t hi = vaddq_f32(vaddq_f32(hi0, vmulq_n_f32(hi0, 1e-4f)), slack);
+                const float32x4_t wl = vmulq_f32(w2, vlen2);
+                const float32x4_t lhs = vsubq_f32(wl, vmulq_f32(pp4, pp4));
+                const float32x4_t rhs = vaddq_f32(vaddq_f32(vmulq_n_f32(vmulq_f32(vmulq_f32(rr, rr), vlen2), 1.0001f), vmulq_n_f32(wl, 1e-4f)), vdupq_n_f32(1e-6f));
+                const uint32x4_t far = vorrq_u32(vorrq_u32(vcltq_f32(pp4, lo), vcgtq_f32(pp4, hi)), vcgtq_f32(lhs, rhs));
+                static const uint32_t bits[4] = {1u, 2u, 4u, 8u};
+                const uint32x4_t near = vbicq_u32(vld1q_u32(bits), far);
+                const uint32x2_t q = vorr_u32(vget_low_u32(near), vget_high_u32(near));
+                mask |= (vget_lane_u32(q, 0) | vget_lane_u32(q, 1)) << (k - first);
+            }
+#endif
+            for (; k < end; ++k)
+                if (!segSkinFar(pp.cx[static_cast<size_t>(k)], pp.cy[static_cast<size_t>(k)], pp.cz[static_cast<size_t>(k)], pp.cr[static_cast<size_t>(k)], r.a, d, len, len2))
+                    mask |= 1u << (k - first);
+            return mask;
+        }
         // A surface the segment may cross: crossed (cross1), then the judges; a hit shortens the segment.
         void segTryAt(SegRun &r, uint32_t part, uint32_t name, bool skinned, const Triangle *t);
         void segTry(SegRun &r, uint32_t part, uint32_t name, bool skinned)
@@ -2293,6 +2605,8 @@ for (int k = 0; k < 3; ++k)
             Touch h;
             if (!cross1(*t, r.a, r.b, h))
                 return;
+            if (r.s.sphere || r.s.id)
+                ++r.ver; // (round PF8: a judge is the game's code: the walk's terms read again after it)
             if (r.s.sphere && !r.s.ask(r.s.host, 2, r.object, r.cls, part, skinned ? 0x40000000u | name : name, t->c, t->r))
                 return;
             if (r.s.id && !r.s.ask(r.s.host, 3, r.object, r.cls, part, name, t->c, 0.0f))
@@ -2303,6 +2617,7 @@ for (int k = 0; k < 3; ++k)
             r.hit.touch = h;
             r.b = h.point;
             r.terms();
+            ++r.ver;
             r.any = true;
             ++g_stats.segHits;
         }
@@ -2318,17 +2633,62 @@ for (int k = 0; k < 3; ++k)
             float sphereScale;    // the surfaces' spheres in the model
             bool uniform;
         };
-        void segLeaf(SegRun &r, const SegTree &w, uint32_t index)
+        // Round PF8 (SOTC_PF8_TREE): the segment in the tree's space (ta / tb at the splits) and the leaves' terms (la, lb, the
+        // direction, the length, the margin) made once while the segment stands (SegRun::ver), not at every node and leaf: the
+        // same expressions on the same values, so the same bits.
+        struct SegLocal
+        {
+            uint32_t ver = ~0u;
+            bool leaf = false;
+            V3 ta, tb, la, lb, dir;
+            float len, margin;
+            void at(const SegRun &r, const SegTree &w)
+            {
+                if (ver == r.ver)
+                    return;
+                ver = r.ver;
+                leaf = false;
+                ta = w.toTree.point(r.a), tb = w.toTree.point(r.b);
+            }
+            void leafTerms(const SegTree &w)
+            {
+                if (leaf)
+                    return;
+                leaf = true;
+                la = {ta.x / w.scale.x, ta.y / w.scale.y, ta.z / w.scale.z}, lb = {tb.x / w.scale.x, tb.y / w.scale.y, tb.z / w.scale.z};
+                const V3 d = lb - la;
+                const float len2 = dot(d, d);
+                len = std::sqrt(len2);
+                const float inv = len > 0.0f ? 1.0f / len : 0.0f;
+                dir = d * inv;
+                margin = 1e-3f + len * 1e-4f;
+            }
+        };
+        void segLeaf(SegRun &r, const SegTree &w, uint32_t index, SegLocal *cache)
         {
             ++g_stats.segLeaves;
             int blocks;
             const Block *b = leafBlocks(w.mesh, w.tree, w.format, w.p0, index, blocks);
-            const V3 ta = w.toTree.point(r.a), tb = w.toTree.point(r.b);
-            const V3 la{ta.x / w.scale.x, ta.y / w.scale.y, ta.z / w.scale.z}, lb{tb.x / w.scale.x, tb.y / w.scale.y, tb.z / w.scale.z};
-            const V3 d = lb - la;
-            const float len2 = dot(d, d), len = std::sqrt(len2), inv = len > 0.0f ? 1.0f / len : 0.0f;
-            const V3 dir = d * inv;
-            const float margin = 1e-3f + len * 1e-4f;
+            pf8probe::count(pf8probe::kSegBlocks, static_cast<uint64_t>(blocks));
+            V3 la, lb, dir;
+            float len, margin;
+            if (cache != nullptr)
+            {
+                cache->at(r, w);
+                cache->leafTerms(w);
+                la = cache->la, lb = cache->lb, dir = cache->dir, len = cache->len, margin = cache->margin;
+            }
+            else
+            {
+                const V3 ta = w.toTree.point(r.a), tb = w.toTree.point(r.b);
+                la = {ta.x / w.scale.x, ta.y / w.scale.y, ta.z / w.scale.z}, lb = {tb.x / w.scale.x, tb.y / w.scale.y, tb.z / w.scale.z};
+                const V3 d = lb - la;
+                const float len2 = dot(d, d);
+                len = std::sqrt(len2);
+                const float inv = len > 0.0f ? 1.0f / len : 0.0f;
+                dir = d * inv;
+                margin = 1e-3f + len * 1e-4f;
+            }
 #if defined(__ARM_NEON)
             if (leafSimd())
             {
@@ -2390,12 +2750,14 @@ for (int k = 0; k < 3; ++k)
             uint32_t stack[64];
             int depth = 0;
             stack[depth++] = w.tree.root;
+            SegLocal local, *const cache = pf8::tree() ? &local : nullptr;
             while (depth > 0)
             {
                 const uint32_t node = stack[--depth];
+                pf8probe::count(pf8probe::kSegNodes);
                 if (node & 0x80000000u)
                 {
-                    segLeaf(r, w, node & 0x7FFFFFFFu);
+                    segLeaf(r, w, node & 0x7FFFFFFFu, cache);
                     continue;
                 }
                 uint32_t axis, low, high;
@@ -2418,7 +2780,14 @@ for (int k = 0; k < 3; ++k)
                 }
                 if (axis > 2u || depth > 61)
                     return; // (no tree has either: the deepest is 15)
-                const V3 ta = w.toTree.point(r.a), tb = w.toTree.point(r.b);
+                V3 ta, tb;
+                if (cache != nullptr)
+                {
+                    cache->at(r, w);
+                    ta = cache->ta, tb = cache->tb;
+                }
+                else
+                    ta = w.toTree.point(r.a), tb = w.toTree.point(r.b);
                 const float pa = axis == 0u ? ta.x : axis == 1u ? ta.y : ta.z, pb = axis == 0u ? tb.x : axis == 1u ? tb.y : tb.z;
                 const float m = 1e-3f + std::fabs(split) * 1e-5f;
                 const bool toLow = fmn(pa, pb) <= split + m, toHigh = fmx(pa, pb) >= split - m;
@@ -2447,11 +2816,46 @@ for (int k = 0; k < 3; ++k)
                 // Round PF2: the part posed for the generation; its box, then each triangle's own sphere against the segment (as
                 // it is now: a hit shortens it), then the crossing and the judges, in the triangles' order as before.
                 Instance &inst = instance(r.object, part | kSkinned);
-                PosedPart &pp = posedPart(inst, r.object, part, p);
+                PosedPart *ppp;
+                {
+                    const pf8probe::Scope probePosed(pf8probe::kSegPosed);
+                    ppp = &posedPart(inst, r.object, part, p);
+                }
+                PosedPart &pp = *ppp;
                 ++g_stats.segSkinPartsNear;
                 if (!segmentMeetsBox(r.a, r.b, pp.lo, pp.hi, 1e-2f))
                     return;
                 g_stats.segSkinChecked += static_cast<uint64_t>(p.skinCount);
+                if (pf8::segSkin() && !r.point)
+                {
+                    // Round PF8 (SOTC_PF8_SEGSKIN): a group that meets the segment (the same test), then its triangles' spheres
+                    // four at a time against the segment without the division (segSkinMask: leaves out only spheres nearRun
+                    // would leave out), then nearRun on each one left, in the same order; made again after a hit or a judge.
+                    for (int32_t g = 0, groups = (p.skinCount + kGroup - 1) / kGroup; g < groups; ++g)
+                    {
+                        if (!nearRun(r, V3{pp.gx[g], pp.gy[g], pp.gz[g]}, pp.gr[g]))
+                            continue;
+                        ensureGroup(pp, static_cast<size_t>(g));
+                        const int32_t first = g * kGroup, end = std::min<int32_t>(p.skinCount, first + kGroup);
+                        uint32_t ver = r.ver, mask = segSkinMask(r, pp, first, end);
+                        for (int32_t k = first; k < end; ++k)
+                        {
+                            if (r.ver != ver)
+                                ver = r.ver, mask = segSkinMask(r, pp, first, end);
+                            if (((mask >> (k - first)) & 1u) == 0u || !nearRun(r, V3{pp.cx[k], pp.cy[k], pp.cz[k]}, pp.cr[k]))
+                                continue;
+                            ++g_stats.segTested;
+                            ++g_stats.segSkinNear;
+                            const Triangle *pt;
+                            {
+                                const pf8probe::Scope probeMake(pf8probe::kSegMake);
+                                pt = &posedTriangle(pp, inst, r.object, part, static_cast<uint32_t>(k));
+                            }
+                            segTryAt(r, part, (part << 24) | static_cast<uint32_t>(k), true, pt);
+                        }
+                    }
+                    return;
+                }
                 for (int32_t k = 0; k < p.skinCount; ++k)
                 {
                     if ((k & (kGroup - 1)) == 0)
@@ -2467,7 +2871,12 @@ for (int k = 0; k < 3; ++k)
                         continue;
                     ++g_stats.segTested;
                     ++g_stats.segSkinNear;
-                    segTryAt(r, part, (part << 24) | static_cast<uint32_t>(k), true, &posedTriangle(pp, inst, r.object, part, static_cast<uint32_t>(k)));
+                    const Triangle *pt;
+                    {
+                        const pf8probe::Scope probeMake(pf8probe::kSegMake);
+                        pt = &posedTriangle(pp, inst, r.object, part, static_cast<uint32_t>(k));
+                    }
+                    segTryAt(r, part, (part << 24) | static_cast<uint32_t>(k), true, pt);
                 }
                 return;
             }
@@ -2520,6 +2929,7 @@ for (int k = 0; k < 3; ++k)
         void segObject(SegRun &r, uint32_t object)
         {
             ++g_stats.segObjects;
+            const pf8probe::Scope probe(pf8probe::kSegObj);
             if (r.s.object && !r.s.ask(r.s.host, 0, object, 0u, 0u, 0u, {}, 0.0f))
                 return;
             const uint32_t cls = r.s.classOf != nullptr ? r.s.classOf(r.s.host, object) : classOf(object);
@@ -2538,6 +2948,7 @@ for (int k = 0; k < 3; ++k)
                 if (p.vertices == 0u)
                     continue;
                 ++g_stats.segParts;
+                pf8probe::count(pf8probe::kSegParts);
                 const uint32_t at = static_cast<uint32_t>(part) * 0x40u;
                 if (p.surfaceCount != 0)
                 {
@@ -2556,6 +2967,7 @@ for (int k = 0; k < 3; ++k)
                                 const SegTree w{tree, tree.oldNodes != 0u ? Format::wide : db.kind < 3 ? Format::half : Format::byte, meshOf(db.tree, p0), p0,
                                                 matrixAt(word(cls + coll::layout::kPartInverse) + at), {sx, sy, sz}, sx, std::fabs(real(cls + 0x9Cu)) / least,
                                                 sx == sy && sy == sz};
+                                const pf8probe::Scope probeTree(pf8probe::kSegTree);
                                 segWalk(r, w);
                             }
                         }
@@ -2569,7 +2981,10 @@ for (int k = 0; k < 3; ++k)
                     const V3 c = matrixAt(bones + at).point({p.skinCentre.x, p.skinCentre.y, p.skinCentre.z});
                     const float rad = p.skinRadius * scale;
                     if (nearRun(r, c, rad) && (!r.s.part || r.s.ask(r.s.host, 1, object, cls, static_cast<uint32_t>(part), 1u, c, rad)))
+                    {
+                        const pf8probe::Scope probeSkin(pf8probe::kSegSkin);
                         segSkinned(r, db, p, static_cast<uint32_t>(part), scale);
+                    }
                 }
             }
         }
@@ -2589,6 +3004,33 @@ for (int k = 0; k < 3; ++k)
     }
     bool segment(const Segment &s, SegmentHit &hit)
     {
+        pf8probe::tick();
+        const pf8probe::Scope probe(pf8probe::kSeg);
+        if (__builtin_expect(pf8::check(), 0))
+        {
+            // SOTC_PF8_CHECK: the segment with this round's rewrites, then without them (the game goes on from that answer): hit
+            // or not, the surface's name, the touch (point, u, v, plane) and the triangle's geometry compared bit for bit.
+            pf8::checkLine();
+            SegmentHit first;
+            const bool any = segmentRun(s, first);
+            const Triangle firstT = any ? *first.t : Triangle{};
+            pf8::g_old = true;
+            const bool any2 = segmentRun(s, hit);
+            pf8::g_old = false;
+            auto geo = [](const Triangle &a, const Triangle &b)
+            {
+                return std::memcmp(&a.n, &b.n, sizeof a.n) == 0 && std::memcmp(&a.d, &b.d, 4) == 0 && std::memcmp(&a.c, &b.c, sizeof a.c) == 0 &&
+                       std::memcmp(&a.r2, &b.r2, 4) == 0 && std::memcmp(&a.r, &b.r, 4) == 0 && std::memcmp(a.v, b.v, sizeof a.v) == 0 &&
+                       std::memcmp(&a.du, &b.du, sizeof a.du) == 0 && std::memcmp(&a.dv, &b.dv, sizeof a.dv) == 0 && a.attribute == b.attribute;
+            };
+            const bool same = any == any2 && (!any || (firstT.object == hit.t->object && firstT.word == hit.t->word && geo(firstT, *hit.t) &&
+                                                       std::memcmp(&first.touch, &hit.touch, sizeof hit.touch) == 0));
+            ++(same ? pf8::g_segSame : pf8::g_segDiffer);
+            if (!same && pf8::g_segDiffer <= 40u)
+                std::fprintf(stderr, "[pf8chk] frame %llu: segment differs: new %d %08x/%08x, old %d %08x/%08x\n", (unsigned long long)sotc_decomp::g_gameFrame,
+                             any ? 1 : 0, any ? firstT.object : 0u, any ? firstT.word : 0u, any2 ? 1 : 0, any2 ? hit.t->object : 0u, any2 ? hit.t->word : 0u);
+            return any2;
+        }
         if (__builtin_expect(pf1ab::on(), 0))
         {
             // (the A/B by frame parity: posedVertex makes every vertex again on odd frames; the same answers)

@@ -5400,6 +5400,7 @@ namespace decomp_collision
         {
             Host &h = *static_cast<Host *>(host);
             const G &g = h.g;
+            const cw1::pf8probe::Scope probe(kind == 0 ? cw1::pf8probe::kSegAsk0 : kind == 1 ? cw1::pf8probe::kSegAsk1 : kind == 2 ? cw1::pf8probe::kSegAsk2 : cw1::pf8probe::kSegAsk3);
             switch (kind)
             {
             case 0: // the object judge (object, user)
@@ -5407,6 +5408,7 @@ namespace decomp_collision
                 uint64_t pass;
                 if (objectFilter(g, h.filter[0], object, h.user, pass))
                     return pass != 0u;
+                cw1::pf8probe::count(cw1::pf8probe::kSegAsk0Guest);
                 call(g, h.filter[0], 0x0112D654u, h.sp, {object, h.user});
                 return GPR_U64(g.ctx, 2) != 0u;
             }
@@ -5439,6 +5441,7 @@ namespace decomp_collision
         uint32_t classOfObject(void *host, uint32_t object)
         {
             Host &h = *static_cast<Host *>(host);
+            const cw1::pf8probe::Scope probe(cw1::pf8probe::kSegClass);
             return layoutClassAny(h.g, object, 0x0112D668u, h.sp);
         }
         // The hit record as ClipCollisionDB writes it: the name, u / v, the point (+0x40, the start's w), the kind (+0x30: 2 a

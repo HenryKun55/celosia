@@ -70,6 +70,7 @@ namespace cw1
         // The object filters of the walkers' fills (010DF590, 010DF5D0): not the walker, nor its riders / mounts.
         bool askObject(void *host, const Filter &f, uint32_t object, uint32_t)
         {
+            const pf8probe::Scope probe(pf8probe::kFillAskObj);
             auto w = [](uint32_t a) { return *in<const coll::u32>(a); };
             if (f.address == kNotRidden || f.address == kNotCompound)
             {
@@ -549,6 +550,8 @@ namespace cw1
     // the last switch on), from its climbing direction (class +0x30) against the world's up, and its class's limits.
     void groundFill(uint8_t *, R5900Context *c, PS2Runtime *runtime)
     {
+        pf8probe::tick();
+        const pf8probe::Scope probe(pf8probe::kFill);
         Host h{c, runtime, GPR_U32(c, 29), GPR_U32(c, 31)};
         const uint32_t walker = GPR_U32(c, 6), cls = walker + 0x90u, motion = GPR_U32(c, 9);
         auto w = [](uint32_t a) { return *in<const coll::u32>(a); };

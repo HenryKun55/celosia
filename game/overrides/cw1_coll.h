@@ -59,6 +59,7 @@ namespace cw1
         uint32_t corner[3];    // the vertices' names (the vertex normals' keys)
         uint8_t instance;
         bool edges;            // `edge` made
+        bool pending = false;  // round PF8: the plane, du / dv not made yet (a walker's skinned candidate made lazily)
         Edge edge[3];
     };
 
@@ -189,4 +190,44 @@ namespace cw1
     };
     extern Stats g_stats;
     extern bool g_segTimed; // round PF1: SOTC_CW1_LOG set
+
+    // ---- Round PF8 (docs/pf8_collision.md): SOTC_PF8_PROBE=<frames>: where the fight's collision time goes, a [pf8p] line every
+    // <frames> game frames (each scope's calls and microseconds a frame). Off: one predictable branch a scope.
+    namespace pf8probe
+    {
+        enum : int
+        {
+            kSeg, kSegAsk0, kSegAsk0Guest, kSegAsk1, kSegAsk2, kSegAsk3, kSegClass, kSegPosed, kSegMake, kSegTree, kSegSkin, kSegObj,
+            kFill, kFillAskObj, kFillWalk, kFillSkin, kFillTri, kFillPosed, kContacts, kSegNodes, kSegBlocks, kSegParts, kFillSkinIter, kFillKnown, kFillSkinParts, kLeafParse, kMeshDrop, kFillPoseUs, kN
+        };
+        extern int g_on; // -1: not read yet
+        struct Acc
+        {
+            uint64_t us, n;
+        };
+        extern Acc g_acc[kN];
+        bool envOn();
+        inline bool on() { return __builtin_expect(g_on != 0, 0) && envOn(); }
+        uint64_t now();
+        void tick();
+        struct Scope
+        {
+            int k;
+            uint64_t t0;
+            explicit Scope(int which) : k(on() ? which : -1), t0(k >= 0 ? now() : 0u) {}
+            ~Scope()
+            {
+                if (k >= 0)
+                {
+                    g_acc[k].us += now() - t0;
+                    ++g_acc[k].n;
+                }
+            }
+        };
+        inline void count(int which, uint64_t n = 1u)
+        {
+            if (on())
+                g_acc[which].n += n;
+        }
+    }
 }
