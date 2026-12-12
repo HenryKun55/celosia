@@ -65,7 +65,7 @@ millisecond or more, joined where its result is first read. By stage:
 ## 4. Sameness (tested)
 
 - smkchk_pf7b (pf7b: the job, no "again" path, no take-back), the boss route 560 s to frame 8 267 (the fight from 5 800),
-  `SOTC_PF7_CHECK=1`: **12 391 parts taken and compared (1.2 million triangles), 0 differ**; 0 Unhandled / x1dead / floor / [nb].
+  `SOTC_PF7_CHECK=1`: **17 852 parts taken and compared (1 793 829 triangles), 0 differ**; 0 Unhandled / x1dead / floor / [nb].
   Per 300 frames in the fight: 1 kick a frame, 8.3-8.5 parts on the worker, 8.2-8.5 taken, 5-7 posed lazily (asked again after a
   flush: section 3's "again" path, from pf7c), 0 rejected for inputs or matrices; the job 1.7-2.2 ms, the first use 11-15 ms after
   the kick. Under the host's load (1-minute load 30-80) some jobs started late and the game thread waited 17-50 ms at the first use
