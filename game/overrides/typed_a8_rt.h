@@ -20,11 +20,13 @@ extern bool g_a8Typed; // the switch a8typed (sotc_decomp::kA8Typed, SOTC_A8TYPE
 #if   defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A8_GO() (g_a8Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
 #define A8_HOLDS(addr, known) T1_FOLD(addr, a6Is(PS2_GUEST_FN(addr), &known)) // round A9: as A6_HOLDS (DC2's GetCharacterClass entry)
+#define A8_HOLDSN(addr, native, bit) T1_FOLD(addr, a10HoldsNative(PS2_GUEST_FN(addr), &native, bit)) // round NB12 (typed_a6_rt.h)
 #define A8_IN(id) ((void)0)
 #define A8_OUT() ((void)0)
 #else
 #define A8_GO() false
 #define A8_HOLDS(addr, known) false
+#define A8_HOLDSN(addr, native, bit) false
 #define A8_IN(id) ((void)0)
 #define A8_OUT() ((void)0)
 #endif

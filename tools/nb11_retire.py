@@ -30,7 +30,8 @@ from t2_markers import strip_comments  # noqa: E402
 
 def removed():
     out = {}
-    for l in open(os.path.join(REPO, 'docs/nb11_removed.txt')):
+    # (round NB12: and docs/nb12_removed.txt, the next rounds' lists the same way)
+    for l in (x for f in sorted(glob.glob(os.path.join(REPO, 'docs/nb1[1-9]_removed.txt'))) for x in open(f)):
         w = l.split()
         if len(w) >= 3 and w[0].startswith('0x'):
             out[int(w[0], 16)] = w[1]
@@ -76,9 +77,12 @@ def apply(rm):
                 m = re.search(TYPEDSEC % (re.escape(name), a), t)
                 if not m:
                     continue
-                users = sum(len(re.findall(r'\btyped::%s\(' % re.escape(name), strip_comments(x))) for q, x in texts.items())
-                own = len(re.findall(r'\b%s\(' % re.escape(name), strip_comments(m.group(0)))) - 1  # (its own definition)
-                if users - max(own, 0) > 0:
+                # (round NB12: the typed bodies call each other unqualified, `name(ram, rt, ...)`, inside namespace typed: those calls
+                # count too; NB11's count of `typed::name(` alone would have deleted bodies other typed bodies still call)
+                use = re.compile(r'\btyped::%s\(|(?<![\w:.>])%s\(\s*ram\b' % (re.escape(name), re.escape(name)))
+                users = sum(len(use.findall(strip_comments(x))) for q, x in texts.items())
+                own = len(use.findall(strip_comments(m.group(0))))  # (its own recursive calls; the definition's `name(uint8_t *ram` is no call)
+                if users - own > 0:
                     continue
                 t = t[:m.start()] + t[m.end():]
                 n['typed'] += 1
@@ -91,6 +95,23 @@ def apply(rm):
     print('nb11_retire --apply:', n)
 
 
+_HDR = {}
+
+
+def header_consts(text):
+    """(round NB12) the k-constants of the headers a file includes (`#include "x.h"` of game/overrides, one level): s11_motion.cpp's
+    kSelf lives in s11_motion.h, and kSelf has other values in other files, so the tree-wide unique-value rule missed it"""
+    out = {}
+    for h in re.findall(r'(?m)^\s*#\s*include\s+"([\w./]+)"', text):
+        p = os.path.join(OV, h)
+        if not os.path.exists(p):
+            continue
+        if p not in _HDR:
+            _HDR[p] = dict(re.findall(r'\b(k\w+)\s*=\s*(0x[0-9A-Fa-f]{5,8})u?\b', strip_comments(open(p, errors='replace').read())))
+        out.update(_HDR[p])
+    return out
+
+
 def addr_of(tok, text, gconst):
     tok = tok.strip().rstrip('uU')
     if re.match(r'0x[0-9A-Fa-f]+$', tok):
@@ -99,6 +120,9 @@ def addr_of(tok, text, gconst):
     local = dict(re.findall(r'\b(k\w+)\s*=\s*(0x[0-9A-Fa-f]{5,8})u?\b', text))
     if k in local:
         return int(local[k], 16)
+    inc = header_consts(text)
+    if k in inc:
+        return int(inc[k], 16)
     if len(gconst.get(k, ())) == 1:
         return next(iter(gconst[k]))
     return None

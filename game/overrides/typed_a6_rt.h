@@ -96,17 +96,20 @@ namespace lift_d1
 {
     void GetMotionOptionNodeParentId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void GetCharacterClassOptionNodeLocalQuaternionPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDBPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDBAttributeAdr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 inline bool a10Holds(PS2Runtime::RecompiledFunction got, PS2Runtime::RecompiledFunction known)
 {
     const uint32_t m = g_a10HoldMask;
     return (known == &::decomp_leaves::gluCameraContext && got == &::sotc_native::getCameraContextHook && (m & A10H_CAM) && g_a10CamHook) ||
            (known == &::lift_d1::GetMotionOptionNodeParentId && got == &::cam126::parentIdEntry && (m & A10H_PARENT)) ||
-           (known == &::lift_d1::GetCharacterClassOptionNodeLocalQuaternionPos && got == &::cam126::localQPEntry && (m & A10H_LOCALQP)) ||
-           (known == &::lift_d1::GetCollisionDBPlane && got == &::decomp_collision::collisionPlane && (m & A10H_PLANE)) ||
-           (known == &::lift_d1::GetCollisionDBAttributeAdr && got == &::decomp_collision::attributeAdr && (m & A10H_ATTR));
+           (known == &::lift_d1::GetCharacterClassOptionNodeLocalQuaternionPos && got == &::cam126::localQPEntry && (m & A10H_LOCALQP));
+}
+// Round NB12: GetCollisionDBPlane's and GetCollisionDBAttributeAdr's lifted copies are deleted. Their slot tests (A<n>_HOLDSN) name
+// the hand native with its A10 bit: true exactly when a10Holds took the native for the lifted copy before (a10typed on, the bit set,
+// the slot holding the native or its D1 dispatcher).
+inline bool a10HoldsNative(PS2Runtime::RecompiledFunction got, PS2Runtime::RecompiledFunction native, uint32_t bit)
+{
+    return g_a10Typed && (g_a10HoldMask & bit) && (got == native || d1::aliasOf(got) == native);
 }
 inline bool a6IsBase(PS2Runtime::RecompiledFunction got, PS2Runtime::RecompiledFunction known)
 {

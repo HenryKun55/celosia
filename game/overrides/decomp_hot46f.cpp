@@ -69,7 +69,8 @@ namespace decomp_hot46f
     constexpr uint32_t kPsmTable = 0x0118C190u;     // 12-byte entries by PSM: +0 the pixel count's shift to 32-bit words
     constexpr uint32_t kOne = 0x0118C180u;          // 1.0f (TEX1's K scale)
     constexpr uint32_t kVramAlloc = 0x010ABD38u, kVramReset = 0x010ABF20u, kVramFree = 0x010ABEE0u, kVramUnbind = 0x010AB618u;
-    constexpr uint32_t kTableBlock = 0x01192850u, kTableAlloc = 0x01192900u, kTableTex0 = 0x01192970u;
+    // (round NB12: the three jump tables this file assumes, 0x1192850 / 0x1192900 / 0x1192970, are the ELF's words: verified once,
+    // no longer checked at run time)
 
     // The packet words the code writes (DMA tags, VIF codes, GIF tags, GS registers).
     constexpr uint64_t kDmaCnt5 = 0x10000005u, kDmaCnt1 = 0x10000001u, kDmaRet12 = 0x6000000Cu, kDmaRet = 0x60000000u;
@@ -608,42 +609,11 @@ namespace decomp_hot46f
         release(f);
     }
 
-    // The jump tables' targets this file assumes (see the header).
-    bool tablesAsAssumed(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        static bool checked = false;
-        if (__builtin_expect(checked, 1))
-            return true;
-        auto block = [](uint32_t psm) -> uint32_t {
-            switch (psm)
-            {
-            case 0x02u: case 0x0Au: return 0x010A72E0u;
-            case 0x13u: return 0x010A72F0u;
-            case 0x14u: return 0x010A7308u;
-            case 0x1Bu: return 0x010A72F4u;
-            case 0x24u: case 0x2Cu: return 0x010A730Cu;
-            default: return 0x010A7320u;
-            }
-        };
-        for (uint32_t i = 0; i < 43u; ++i)
-            if (READ32(kTableBlock + 4u * i) != block(i + 2u))
-                return false;
-        for (uint32_t i = 0; i < 26u; ++i)
-            if (READ32(kTableAlloc + 4u * i) != (clutPsm(i + 0x13u) ? 0x010A73A8u : 0x010A7400u))
-                return false;
-        for (uint32_t i = 0; i < 45u; ++i)
-        {
-            const uint32_t want = (i <= 2u || i == 0x0Au) ? 0x010A7BB0u : clutPsm(i) ? 0x010A7C00u : 0x010A7C74u;
-            if (READ32(kTableTex0 + 4u * i) != want)
-                return false;
-        }
-        checked = true;
-        return true;
-    }
 
     // From the walk at the loop head 0x10a5560 for a record with work (e, its
     // type and fields not yet acted on): true when done natively up to
-    // 0x10a8dd8, false (nothing written) for the generated copy.
+    // 0x10a8dd8, false (nothing written): a CLUT request, round 47's
+    // clutRecord (decomp_hot47h.cpp).
     bool record(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp, uint32_t e)
     {
         const Frame f{rdram, ctx, runtime, sp, GPR_U32(ctx, 18)};
@@ -654,8 +624,6 @@ namespace decomp_hot46f
             return true;
         }
         if (type != 0u || READ32(e + 0x10u) == 0u || READ32(e + 0x14u) != 0u)
-            return false;
-        if (!tablesAsAssumed(rdram, ctx, runtime))
             return false;
         textureRecord(f, e);
         return true;

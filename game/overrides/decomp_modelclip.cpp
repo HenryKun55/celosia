@@ -22,12 +22,6 @@ namespace decomp_modelclip
 {
     using sotc_decomp::returnTo;
 
-    constexpr uint32_t kClip = 0x01099C50u;
-
-    bool plain(uint32_t a, uint32_t size)
-    {
-        return !Ps2IsSpecialAddress(a) && !Ps2IsSpecialAddress(a + size - 1u) && (a & PS2_RAM_MASK) + size <= PS2_RAM_SIZE;
-    }
 
     template <int L>
     __m128 lane(__m128 v) { return _mm_shuffle_ps(v, v, _MM_SHUFFLE(L, L, L, L)); }
@@ -197,15 +191,24 @@ namespace decomp_modelclip
             return;
         const uint32_t a0 = GPR_U32(ctx, 4) & ~0xFu, a1 = (GPR_U32(ctx, 5) + 0x230u) & ~0xFu, a2 = GPR_U32(ctx, 6) & ~0xFu,
                        a3 = GPR_U32(ctx, 7) & ~0xFu, t0 = GPR_U32(ctx, 8);
-        if (!plain(a0, 16u) || !plain(a1, 16u) || !plain(a2, 16u) || !plain(a3, 0x40u) || !plain(t0 & ~0xFu, 0x5E0u))
-            return sotc_decomp::recompiled(kClip)(rdram, ctx, runtime);
+        // (round NB12: an address outside main RAM (the scratchpad, a mirror) through the runtime's slow paths, as the recompiled
+        // code's lqc2 / sqc2 go; the fallback to the recompiled code for that case is gone)
         auto q = [&](uint32_t a)
         {
             __m128 v;
-            std::memcpy(&v, rdram + ((a & ~0xFu) & PS2_RAM_MASK), 16);
+            if (PS2_EXPECT(direct(a & ~0xFu, 16u), 1))
+                std::memcpy(&v, rdram + (a & ~0xFu), 16);
+            else
+                v = _mm_castsi128_ps(ps2_guest_mem::read128(rdram, ctx, runtime, a & ~0xFu));
             return v;
         };
-        auto put = [&](uint32_t a, __m128 v) { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 16); };
+        auto put = [&](uint32_t a, __m128 v)
+        {
+            if (PS2_EXPECT(direct(a & ~0xFu, 16u), 1))
+                std::memcpy(rdram + (a & ~0xFu), &v, 16);
+            else
+                ps2_guest_mem::write128(rdram, ctx, runtime, a & ~0xFu, _mm_castps_si128(v));
+        };
         const __m128 x = _mm_castsi128_ps(_mm_set_epi32(0, 0, 0, -1)), y = _mm_castsi128_ps(_mm_set_epi32(0, 0, -1, 0)),
                      z = _mm_castsi128_ps(_mm_set_epi32(0, -1, 0, 0)), w = _mm_castsi128_ps(_mm_set_epi32(-1, 0, 0, 0)),
                      xyz = _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1)), yzw = _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, 0));

@@ -694,64 +694,13 @@ namespace decomp_hot47h
         freeIfUnused(f, 0x78u, 0x010A8DB8u, 0x010A8DD0u);
     }
 
-    // The jump tables' targets this file assumes (see the header).
-    bool tablesAsAssumed(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        static bool checked = false;
-        if (__builtin_expect(checked, 1))
-            return true;
-        // The bits-a-pixel table (on PSM - 2, 43 entries): targets by kind.
-        struct Fill
-        {
-            uint32_t base, ct16, t8, t8h, t4, t4h, other;
-        };
-        static constexpr Fill kFill[] = {{0x01192490u, 0x010A5708u, 0x010A5718u, 0x010A571Cu, 0x010A5730u, 0x010A5734u, 0x010A5748u},
-                                         {0x01192540u, 0x010A5818u, 0x010A5828u, 0x010A582Cu, 0x010A5840u, 0x010A5844u, 0x010A5858u},
-                                         {0x01192A30u, 0x010A8098u, 0x010A80A8u, 0x010A80ACu, 0x010A80C0u, 0x010A80C4u, 0x010A80D8u}};
-        for (const Fill &t : kFill)
-            for (uint32_t i = 0; i < 43u; ++i)
-            {
-                const uint32_t psm = i + 2u;
-                const uint32_t want = (psm == 0x02u || psm == 0x0Au) ? t.ct16
-                                      : psm == 0x13u                 ? t.t8
-                                      : psm == 0x1Bu                 ? t.t8h
-                                      : psm == 0x14u                 ? t.t4
-                                      : (psm == 0x24u || psm == 0x2Cu) ? t.t4h
-                                                                     : t.other;
-                if (READ32(t.base + 4u * i) != want)
-                    return false;
-            }
-        // The allocation table (on PSM - 0x13, 26 entries): CLUT + texture, or the texture alone.
-        static constexpr uint32_t kAlloc[][3] = {{0x011925F0u, 0x010A58F0u, 0x010A5948u}, {0x01192660u, 0x010A5A10u, 0x010A5A68u}, {0x01192AE0u, 0x010A8160u, 0x010A81B8u}};
-        for (const auto &t : kAlloc)
-            for (uint32_t i = 0; i < 26u; ++i)
-                if (READ32(t[0] + 4u * i) != (clutPsm(i + 0x13u) ? t[1] : t[2]))
-                    return false;
-        // TEX0's table (on PSM, 45 entries): the direct form, the CLUT form, none.
-        static constexpr uint32_t kTex0[][4] = {{0x011926D0u, 0x010A6248u, 0x010A6298u, 0x010A630Cu},
-                                                {0x01192790u, 0x010A6D88u, 0x010A6DD8u, 0x010A6E4Cu},
-                                                {0x01192B50u, 0x010A8988u, 0x010A89D8u, 0x010A8A4Cu}};
-        for (const auto &t : kTex0)
-            for (uint32_t i = 0; i < 45u; ++i)
-            {
-                const uint32_t want = (i <= 2u || i == 0x0Au) ? t[1] : clutPsm(i) ? t[2] : t[3];
-                if (READ32(t[0] + 4u * i) != want)
-                    return false;
-            }
-        checked = true;
-        return true;
-    }
 
     // From the walk at the loop head 0x10a5560 for a record with work (e, its
     // type and fields not yet acted on): true when a CLUT record was done
-    // natively up to 0x10a8dd8, false (nothing written) for the generated copy.
+    // natively up to 0x10a8dd8, false (nothing written): not a CLUT record (round 46's record()).
     bool clutRecord(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp, uint32_t e)
     {
-        if (!sotc_decomp::hotList47On())
-            return false;
         if (READ32(e) != 0u || READ32(e + 0x14u) == 0u)
-            return false;
-        if (!tablesAsAssumed(rdram, ctx, runtime))
             return false;
         const Frame f{rdram, ctx, runtime, sp, GPR_U32(ctx, 18)};
         if (READ32(e + 0x10u) != 0u)

@@ -49,10 +49,17 @@
 // decomp_hot46f.cpp's record() natively, from the loop head to 0x10a8dd8
 // (it decides from the record before writing anything); the walk then takes
 // the next record as for an idle one (t0 the record reloaded from sp + 0x30).
-// The CLUT requests (0x10a55f8, 0x10a7fa8) still run in the copy.
+// The CLUT requests (0x10a55f8, 0x10a7fa8): round 47's clutRecord
+// (decomp_hot47h.cpp).
 //
-// SOTC_MOTION=0 (round 41's switch) or SOTC_DECOMP_SKIP=texTransResolve:
-// the recompiled code.
+// Round NB12: every record with work is one of those natives' cases (their
+// jump tables, checked at run time until now, are the ELF's words: verified
+// once from build/recomp/game/SOTC.elf), so the copy of the generated code
+// (compiled into this file) and the switches motion / hotlist44 / 46 / 47 are
+// gone: no path to the recompiled code is left. Round 41's walk (up to the
+// first record with work, then the recompiled function from its loop head)
+// is gone too; the back edges' checkpoints never leave the function
+// (PS2Runtime::eeCheckpointDueAt is false always).
 #include "sotc_decomp.h"
 
 #include "ps2_runtime_macros.h"
@@ -74,40 +81,9 @@ namespace decomp_hot47h
 
 namespace decomp_textrans
 {
-    constexpr uint32_t kResolve = 0x010A54F0u, kLoopHead = 0x010A5560u, kListHead = 0x010A5540u;
+    constexpr uint32_t kLoopHead = 0x010A5560u, kListHead = 0x010A5540u;
     constexpr uint32_t kListCount = 0x01215E4Cu, kLists = 0x01215E44u;
-
-    // records()'s two back edges: back to the walk (ctx->pc the label);
-    // every other checkpoint as the generated code's.
-    inline bool recordCheckpoint(PS2Runtime *runtime, R5900Context *ctx, uint32_t pc)
-    {
-        if (pc == kLoopHead || pc == kListHead)
-        {
-            ctx->pc = pc;
-            return true;
-        }
-        return runtime->eeCheckpointDueAt(ctx, pc);
-    }
 }
-
-#if __has_include("texTransResolve_0x10a54f0.cpp")
-#define SOTC_TEXTRANS_RECORDS 1
-#include <stdexcept>
-#include "ps2_runtime.h"
-#include <ps2_recompiled_functions.h>
-#include <ps2_recompiled_stubs.h>
-#include "ps2_syscalls.h"
-#include "ps2_stubs.h"
-#pragma push_macro("PS2_CHECKPOINT_DUE_AT")
-#undef PS2_CHECKPOINT_DUE_AT
-#define PS2_CHECKPOINT_DUE_AT(pc) ::decomp_textrans::recordCheckpoint(runtime, ctx, (pc))
-#define texTransResolve_0x10a54f0 texTransResolveRecords_0x10a54f0
-#include "texTransResolve_0x10a54f0.cpp"
-#undef texTransResolve_0x10a54f0
-#pragma pop_macro("PS2_CHECKPOINT_DUE_AT")
-#else
-#define SOTC_TEXTRANS_RECORDS 0
-#endif
 
 namespace decomp_textrans
 {
@@ -125,15 +101,14 @@ namespace decomp_textrans
         void put64(uint32_t a, uint64_t v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 8); }
     };
 
-#if SOTC_TEXTRANS_RECORDS
     // From 0x10a552c (after isysObjWaitSema) to the return; sp the frame,
     // s2 the packet in the context.
     void walk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp, uint32_t sp0)
     {
         const Ram r{rdram};
-        // A back edge's checkpoint (the generated code's): true when it
-        // leaves (pc on the label; the recompiled function resumes there).
-        auto leaves = [&](uint32_t label) { return runtime->eeCheckpointDueAt(ctx, label); };
+        // A back edge's checkpoint (the generated code's: the EE clock charged, pc on the label for the profilers; it never
+        // leaves the function: PS2Runtime::eeCheckpointDueAt is false always).
+        auto checkpoint = [&](uint32_t label) { (void)runtime->eeCheckpointDueAt(ctx, label); };
         uint32_t e = 0u;
         r.put32(sp + 0x34u, 0u); // 0x10a552c: v1 = 0x1210000, the list index 0, v0 = the count
         SET_GPR_U32(ctx, 3, 0x01210000u);
@@ -177,33 +152,15 @@ namespace decomp_textrans
             }
             else if (!work)
                 SET_GPR_U32(ctx, 10, e); // t2: the beqz's delay slot (type not 0 / 1)
-            if (work && sotc_decomp::hotList46On() && decomp_hot46f::record(rdram, ctx, runtime, sp, e))
+            if (work)
             {
-                e = r.u32(sp + 0x30u); // done to 0x10a8dd8 natively (round 46): t0 the record from the frame
-            }
-            else if (work && sotc_decomp::hotList47On() && decomp_hot47h::clutRecord(rdram, ctx, runtime, sp, e))
-            {
-                e = r.u32(sp + 0x30u); // a CLUT record done to 0x10a8dd8 natively (round 47)
-            }
-            else if (work)
-            {
-                // The generated code from the loop head for this record.
-                ctx->pc = kLoopHead;
-                texTransResolveRecords_0x10a54f0(rdram, ctx, runtime);
-                if (ctx->pc == kLoopHead)
-                {
-                    e = r.u32(sp + 0x30u);
-                    if (leaves(kLoopHead))
-                        return;
-                    goto record;
-                }
-                if (ctx->pc == kListHead)
-                {
-                    if (leaves(kListHead))
-                        return;
-                    goto list;
-                }
-                return; // left at another checkpoint, or the function's own end
+                // Done to 0x10a8dd8 natively: type 1 (the VRAM reset) and type 0 with a texture and no CLUT request by round 46's
+                // record(), type 0 with a CLUT request (with or without a texture) by round 47's clutRecord(); t0 the record from
+                // the frame. (Round NB12: every record with work is one of these, so the copy of the generated code that ran the
+                // rest, compiled into this file, is gone, with the switches hotlist46 / 47 and the jump tables' check.)
+                if (!decomp_hot46f::record(rdram, ctx, runtime, sp, e))
+                    decomp_hot47h::clutRecord(rdram, ctx, runtime, sp, e);
+                e = r.u32(sp + 0x30u);
             }
             // 0x10a8dd8 (0x10a8ddc for a type other than 0 / 1): the next record.
             e = r.u32(e + 0x1Cu);
@@ -211,8 +168,7 @@ namespace decomp_textrans
             r.put32(sp + 0x30u, e);
             if (e != 0u)
             {
-                if (leaves(kLoopHead))
-                    return;
+                checkpoint(kLoopHead);
                 goto record;
             }
         }
@@ -226,8 +182,7 @@ namespace decomp_textrans
             r.put32(sp + 0x34u, i);
             if (static_cast<int32_t>(i) < static_cast<int32_t>(count))
             {
-                if (leaves(kListHead))
-                    return;
+                checkpoint(kListHead);
                 goto list;
             }
         }
@@ -246,15 +201,12 @@ namespace decomp_textrans
         SET_GPR_U32(ctx, 29, sp0);
         sotc_decomp::returnTo(ctx);
     }
-#endif
 
     void resolve(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::motionOn())
-            return sotc_decomp::recompiled(kResolve)(rdram, ctx, runtime);
         const Ram r{rdram};
-        const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0xE0u;
-        // The prologue's saves (read back by the recompiled epilogue after a hand-over).
+        const uint32_t sp0 = GPR_U32(ctx, 29), sp = sp0 - 0xE0u;
+        // The prologue's saves (read back by the walk's epilogue).
         r.put64(sp + 0xA0u, GPR_U64(ctx, 18));
         r.put64(sp + 0x90u, GPR_U64(ctx, 16));
         r.put64(sp + 0x98u, GPR_U64(ctx, 17));
@@ -268,42 +220,9 @@ namespace decomp_textrans
         SET_GPR_S32(ctx, 4, 0x100);
         sotc_decomp::callGuest(rdram, ctx, runtime, sotc_decomp::jalTarget(rdram, 0x010A551Cu), 0x010A5524u, sp);
         const uint64_t packet = GPR_U64(ctx, 2);
-#if SOTC_TEXTRANS_RECORDS
-        if (sotc_decomp::hotList44On())
-        {
-            SET_GPR_U64(ctx, 18, packet); // daddu s2, v0, zero in the jal's delay slot
-            sotc_decomp::callGuest(rdram, ctx, runtime, sotc_decomp::jalTarget(rdram, 0x010A5524u), 0x010A552Cu, sp);
-            return walk(rdram, ctx, runtime, sp, sp0);
-        }
-#endif
+        SET_GPR_U64(ctx, 18, packet); // daddu s2, v0, zero in the jal's delay slot
         sotc_decomp::callGuest(rdram, ctx, runtime, sotc_decomp::jalTarget(rdram, 0x010A5524u), 0x010A552Cu, sp);
-        r.put32(sp + 0x34u, 0u);
-        for (int32_t i = 0; i < static_cast<int32_t>(r.u32(kListCount)); ++i)
-        {
-            r.put32(sp + 0x34u, static_cast<uint32_t>(i));
-            uint32_t e = r.u32(r.u32(kLists) + (static_cast<uint32_t>(i) << 2));
-            r.put32(sp + 0x30u, e);
-            while (e != 0u)
-            {
-                const uint32_t type = r.u32(e);
-                if (type == 1u || (type == 0u && (r.u32(e + 0x10u) != 0u || r.u32(e + 0x14u) != 0u)))
-                {
-                    // Work to do: the recompiled code from its loop head.
-                    SET_GPR_U64(ctx, 18, packet);
-                    SET_GPR_U32(ctx, 29, sp);
-                    SET_GPR_U32(ctx, 8, e);
-                    ctx->pc = kLoopHead;
-                    sotc_decomp::recompiled(kResolve)(rdram, ctx, runtime);
-                    return;
-                }
-                e = r.u32(e + 0x1Cu);
-                r.put32(sp + 0x30u, e);
-            }
-        }
-        sotc_decomp::callGuest(rdram, ctx, runtime, sotc_decomp::jalTarget(rdram, 0x010A8E00u), 0x010A8E08u, sp);
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra0);
-        sotc_decomp::returnTo(ctx);
+        walk(rdram, ctx, runtime, sp, sp0);
     }
 }
 

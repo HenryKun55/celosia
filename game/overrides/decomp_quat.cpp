@@ -61,31 +61,60 @@ namespace decomp_quat
     using sotc_decomp::vu::subN;
 
     constexpr uint32_t kAtanf = 0x001DD538u, kAtan2 = 0x001DE540u, kAtan2f = 0x001DD9F8u, kAtan2Exact = 0x001BE458u;
-    constexpr uint32_t kDiffQuat = 0x001BA4D0u, kAxisRotate = 0x001BBDA8u, kAxisDirZY = 0x001BC308u;
     constexpr uint32_t kSinTable = 0x00202EC0u, kAtanTables = 0x001E4A68u, kAtanPoly = 0x001E4A88u;
     constexpr uint32_t kZ = 0x001E0FC0u, kY = 0x001E0FB0u, kX = 0x001E0FA0u; // the unit axes (boot ELF data)
-    constexpr uint32_t kEulerYXZ = 0x001BA880u;
 
     inline bool inRam(uint32_t a, uint32_t bytes) { return a < PS2_RAM_SIZE && a + bytes <= PS2_RAM_SIZE; }
 
+    // Guest memory: main RAM directly; any other address (the scratchpad, a mirror) through the runtime's slow paths, as the
+    // recompiled code's loads and stores go (round NB12: the functions' "outside main RAM" fallbacks to the recompiled code are
+    // gone, these slow paths are that case now).
     struct Ram
     {
         uint8_t *rdram;
+        R5900Context *ctx = nullptr;
+        PS2Runtime *rt = nullptr;
+        static bool plain(uint32_t a, uint32_t size) { return a <= PS2_RAM_SIZE - size; }
         float f32(uint32_t a) const
         {
+            uint32_t b;
+            if (PS2_EXPECT(plain(a, 4u), 1))
+                std::memcpy(&b, rdram + a, 4);
+            else
+                b = ps2_guest_mem::read32(rdram, ctx, rt, a);
             float v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
+            std::memcpy(&v, &b, 4);
             return v;
         }
         __m128 q(uint32_t a) const
         {
             __m128 v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK & ~0xFu), 16);
+            if (PS2_EXPECT(plain(a & ~0xFu, 16u), 1))
+                std::memcpy(&v, rdram + (a & ~0xFu), 16);
+            else
+                v = _mm_castsi128_ps(ps2_guest_mem::read128(rdram, ctx, rt, a & ~0xFu));
             return v;
         }
-        void putq(uint32_t a, __m128 v) const { std::memcpy(rdram + (a & PS2_RAM_MASK & ~0xFu), &v, 16); }
-        void put(uint32_t a, float v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 4); }
-        void put32(uint32_t a, uint32_t v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 4); }
+        void putq(uint32_t a, __m128 v) const
+        {
+            if (PS2_EXPECT(plain(a & ~0xFu, 16u), 1))
+                std::memcpy(rdram + (a & ~0xFu), &v, 16);
+            else
+                ps2_guest_mem::write128(rdram, ctx, rt, a & ~0xFu, _mm_castps_si128(v));
+        }
+        void put32(uint32_t a, uint32_t v) const
+        {
+            if (PS2_EXPECT(plain(a, 4u), 1))
+                std::memcpy(rdram + a, &v, 4);
+            else
+                ps2_guest_mem::write32(rdram, ctx, rt, a, v);
+        }
+        void put(uint32_t a, float v) const
+        {
+            uint32_t b;
+            std::memcpy(&b, &v, 4);
+            put32(a, b);
+        }
     };
 
     inline __attribute__((always_inline)) float bits(uint32_t b)
@@ -127,7 +156,7 @@ namespace decomp_quat
         uint32_t written = 0; // vf registers written (bits)
         bool accQ = false;
 
-        State(uint8_t *rdram, R5900Context *c) : ram{rdram}, ctx(c), fcr31(c->fcr31)
+        State(uint8_t *rdram, R5900Context *c, PS2Runtime *rt) : ram{rdram, c, rt}, ctx(c), fcr31(c->fcr31)
         {
             for (int i = 0; i < 18; ++i)
                 vf[i] = c->vu0_vf[i];
@@ -722,7 +751,7 @@ namespace decomp_quat
         const uint32_t out = GPR_U32(ctx, 4), qa = GPR_U32(ctx, 5);
         if (inRam(out, 16u) && inRam(qa, 16u) && sotc_decomp::switchOn(sotc_decomp::kEuler136))
         {
-            const Ram ram{rdram};
+            const Ram ram{rdram, ctx, runtime};
             float r[4];
             e136::run(ram, qa, r);
             std::memcpy(rdram + out, r, 16);
@@ -735,11 +764,9 @@ namespace decomp_quat
     void eulerYXZOld(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t out = GPR_U32(ctx, 4), qa = GPR_U32(ctx, 5);
-        if (!inRam(out, 16u) || !inRam(qa, 16u))
-            return sotc_decomp::recompiled(kEulerYXZ)(rdram, ctx, runtime);
-        const Ram ram{rdram};
+        const Ram ram{rdram, ctx, runtime};
         const uint32_t frame = GPR_U32(ctx, 29) - 0xF0u;
-        State s(rdram, ctx);
+        State s(rdram, ctx, runtime);
         const __m128 vf0 = s.vf0();
         __m128 &vf4 = s.w(4), &vf5 = s.w(5), &vf6 = s.w(6), &vf7 = s.w(7), &vf8 = s.w(8);
         __m128 &acc = s.a();
@@ -853,8 +880,7 @@ namespace decomp_quat
     // tail at 0x1be944 the recompiler split off) and
     // GetQuaternionByAxisDirZYExact (0x1bc4b0: diffQuat, atan2Exact natively,
     // iosGetSinCosf as a guest call into its native).
-    constexpr uint32_t kUpVector = 0x001BE8F0u, kAxisDirZYExact = 0x001BC4B0u, kSinCos = 0x001BDDB0u, kInvMatrix = 0x01133548u,
-                       kAbsVector = 0x001BE898u;
+    constexpr uint32_t kSinCos = 0x001BDDB0u;
 
     // iosGetArbitraryUpVectorElement(out, dir): an axis by dir's y (0x1e1010
     // above 0.7071, z below -0.7071, else y), out = dir x (axis x dir) by two
@@ -1101,9 +1127,7 @@ namespace decomp_quat
     void invMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t inv = GPR_U32(ctx, 4), rot = GPR_U32(ctx, 5), start = GPR_U32(ctx, 6), end = GPR_U32(ctx, 7), sp = GPR_U32(ctx, 29);
-        if (!sotc_decomp::camCollOn() || !inRam(inv, 64u) || !inRam(rot, 64u) || !inRam(start, 16u) || !inRam(end, 16u) || !inRam(sp - 0x200u, 0x200u))
-            return sotc_decomp::recompiled(kInvMatrix)(rdram, ctx, runtime);
-        State s(rdram, ctx);
+        State s(rdram, ctx, runtime);
         invMatrixN(s, runtime, inv, rot, start, end, sp);
         s.storeBack();
         returnTo(ctx);
@@ -1112,9 +1136,7 @@ namespace decomp_quat
     void upVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t out = GPR_U32(ctx, 4), dir = GPR_U32(ctx, 5);
-        if (!sotc_decomp::camCollOn() || !inRam(out, 16u) || !inRam(dir, 16u))
-            return sotc_decomp::recompiled(kUpVector)(rdram, ctx, runtime);
-        State s(rdram, ctx);
+        State s(rdram, ctx, runtime);
         upVectorN(s, out, dir);
         s.storeBack();
         returnTo(ctx);
@@ -1123,9 +1145,7 @@ namespace decomp_quat
     void axisDirZYExact(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t q0 = GPR_U32(ctx, 4), dir = GPR_U32(ctx, 5), v = GPR_U32(ctx, 6), sp = GPR_U32(ctx, 29);
-        if (!sotc_decomp::camCollOn() || !inRam(q0, 16u) || !inRam(dir, 16u) || !inRam(v, 16u) || !inRam(sp - 0x100u, 0x100u))
-            return sotc_decomp::recompiled(kAxisDirZYExact)(rdram, ctx, runtime);
-        State s(rdram, ctx);
+        State s(rdram, ctx, runtime);
         axisDirZYExactN(s, runtime, q0, dir, v, sp - 0xA0u);
         s.storeBack();
         returnTo(ctx);
@@ -1135,9 +1155,7 @@ namespace decomp_quat
     void absVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t out = GPR_U32(ctx, 4), v = GPR_U32(ctx, 5);
-        if (!sotc_decomp::camCollOn() || !inRam(out, 16u) || !inRam(v, 16u))
-            return sotc_decomp::recompiled(kAbsVector)(rdram, ctx, runtime);
-        const Ram ram{rdram};
+        const Ram ram{rdram, ctx, runtime};
         const __m128 vf5 = ram.q(v);
         const __m128 vf6 = _mm_and_ps(vf5, _mm_castsi128_ps(_mm_set1_epi32(0x7FFFFFFF)));
         ram.putq(out, vf6);
@@ -1148,9 +1166,9 @@ namespace decomp_quat
 
     // The registered functions.
 
-    void atanfOld(uint8_t *rdram, R5900Context *ctx, PS2Runtime *)
+    void atanfOld(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        State s(rdram, ctx);
+        State s(rdram, ctx, runtime);
         uint32_t v0;
         ctx->f[0] = atanfN(s, ctx->f[12], v0);
         s.storeBack();
@@ -1158,9 +1176,9 @@ namespace decomp_quat
         returnTo(ctx);
     }
 
-    void atan2Old(uint8_t *rdram, R5900Context *ctx, PS2Runtime *)
+    void atan2Old(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        State s(rdram, ctx);
+        State s(rdram, ctx, runtime);
         uint64_t v0;
         ctx->f[0] = atan2N(s, ctx->f[12], ctx->f[13], v0);
         s.storeBack();
@@ -1168,9 +1186,9 @@ namespace decomp_quat
         returnTo(ctx);
     }
 
-    void atan2ExactOld(uint8_t *rdram, R5900Context *ctx, PS2Runtime *)
+    void atan2ExactOld(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        State s(rdram, ctx);
+        State s(rdram, ctx, runtime);
         uint64_t v0;
         ctx->f[0] = atan2ExactN(s, ctx->f[12], ctx->f[13], v0);
         s.storeBack();
@@ -1181,9 +1199,7 @@ namespace decomp_quat
     void axisRotateOld(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t out = GPR_U32(ctx, 4), axis = GPR_U32(ctx, 6);
-        if (!inRam(out, 16u) || !inRam(axis, 16u))
-            return sotc_decomp::recompiled(kAxisRotate)(rdram, ctx, runtime);
-        State s(rdram, ctx);
+        State s(rdram, ctx, runtime);
         float f0;
         uint32_t v0;
         axisRotateN(s, true, out, GPR_U32(ctx, 5), axis, f0, v0);
@@ -1196,9 +1212,7 @@ namespace decomp_quat
     void diffQuatOld(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t out = GPR_U32(ctx, 4), from = GPR_U32(ctx, 5), to = GPR_U32(ctx, 6), axis = GPR_U32(ctx, 7);
-        if (!inRam(out, 16u) || !inRam(from, 16u) || !inRam(to, 16u) || !inRam(axis, 16u))
-            return sotc_decomp::recompiled(kDiffQuat)(rdram, ctx, runtime);
-        State s(rdram, ctx);
+        State s(rdram, ctx, runtime);
         diffQuatN(s, out, from, to, axis, GPR_U32(ctx, 29) - 0x20u);
         s.storeBack();
         returnTo(ctx);
@@ -1210,11 +1224,9 @@ namespace decomp_quat
     void axisDirZYOld(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t q0 = GPR_U32(ctx, 4), dir = GPR_U32(ctx, 5), v = GPR_U32(ctx, 6);
-        if (!inRam(q0, 16u) || !inRam(dir, 16u) || !inRam(v, 16u))
-            return sotc_decomp::recompiled(kAxisDirZY)(rdram, ctx, runtime);
-        const Ram ram{rdram};
+        const Ram ram{rdram, ctx, runtime};
         const uint32_t frame = GPR_U32(ctx, 29) - 0x90u;
-        State s(rdram, ctx);
+        State s(rdram, ctx, runtime);
         diffQuatN(s, q0, dir, kZ, kY, frame - 0x20u);
 
         const __m128 vf0 = s.vf0();
@@ -2189,7 +2201,7 @@ namespace decomp_quat
     void axisDirZYExactD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t q0 = GPR_U32(ctx, 4), dir = GPR_U32(ctx, 5), v = GPR_U32(ctx, 6), sp = GPR_U32(ctx, 29);
-        if (!sotc_decomp::camCollOn() || !inRam(q0, 16u) || !inRam(dir, 16u) || !inRam(v, 16u) || !inRam(sp - 0x100u, 0x100u) ||
+        if (!inRam(q0, 16u) || !inRam(dir, 16u) || !inRam(v, 16u) || !inRam(sp - 0x100u, 0x100u) ||
             sp < 0x2000u || !d1x::xSinCosDirect(runtime))
             return axisDirZYExact(rdram, ctx, runtime);
         ++d1x::c_d1AxisDirZYExact.n;
@@ -2212,7 +2224,7 @@ namespace decomp_quat
     void invMatrixD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t inv = GPR_U32(ctx, 4), rot = GPR_U32(ctx, 5), start = GPR_U32(ctx, 6), end = GPR_U32(ctx, 7), sp = GPR_U32(ctx, 29);
-        if (!sotc_decomp::camCollOn() || !inRam(inv, 64u) || !inRam(rot, 64u) || !inRam(start, 16u) || !inRam(end, 16u) || !inRam(sp - 0x200u, 0x200u) ||
+        if (!inRam(inv, 64u) || !inRam(rot, 64u) || !inRam(start, 16u) || !inRam(end, 16u) || !inRam(sp - 0x200u, 0x200u) ||
             sp < 0x2000u || !d1x::xSinCosDirect(runtime))
             return invMatrix(rdram, ctx, runtime);
         ++d1x::c_d1InvMatrix.n;

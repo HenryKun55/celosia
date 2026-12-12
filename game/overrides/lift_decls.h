@@ -191,7 +191,6 @@ namespace lift_d1
     LiftFn CheckSwordIndicateAimPoint;
     LiftFn CheckUnderVariableXZSurface;
     LiftFn ClearDisplay;
-    LiftFn ClipCollisionDB;
     LiftFn ClipCollisionDirect;
     LiftFn ClipCollisionDirectCallBackDoubleSide;
     LiftFn ClipCollisionDirectCallBackOneObj;
@@ -507,7 +506,6 @@ namespace lift_d1
     LiftFn GetCollisionCameraAttributeShareArray;
     LiftFn GetCollisionCameraAttributeShareArrayNumber;
     LiftFn GetCollisionDBAttribute;
-    LiftFn GetCollisionDBAttributeAdr;
     LiftFn GetCollisionDBCurrentPointOnLastPlane;
     LiftFn GetCollisionDBEdgeInfo;
     LiftFn GetCollisionDBEdgeVertexPoint;
@@ -515,7 +513,6 @@ namespace lift_d1
     LiftFn GetCollisionDBLastPointOnCurrentPlane;
     LiftFn GetCollisionDBNext3;
     LiftFn GetCollisionDBNext3Direct;
-    LiftFn GetCollisionDBPlane;
     LiftFn GetCollisionDBPlaneNormalZQuaternion;
     LiftFn GetCollisionDBPositionWithNodeLocalPos;
     LiftFn GetCollisionDBPositionWithST;
@@ -1350,7 +1347,6 @@ namespace lift_d1
     LiftFn UpdateGlobalLightDistant;
     LiftFn UpdateGlobalLightInRange;
     LiftFn UpdateGlobalLightOutRange;
-    LiftFn UpdateLayoutClassParentGeometry;
     LiftFn UpdateLayoutClassPastGeometry;
     LiftFn Update_TimeFVECTORInter;
     LiftFn ViewIntervalClip;
@@ -1607,7 +1603,6 @@ namespace lift_d1
     LiftFn charrootdyn_setkeepcolhitstatus;
     LiftFn charrootdyn_slidecollision;
     LiftFn charrootdyn_slidecollisionCB;
-    LiftFn charrootdyn_updateCharacterClassParentGeometry;
     LiftFn charrootdyn_updateParentPointGPInfo;
     LiftFn checkChangeWeaponTypeSwordToOther;
     LiftFn checkDeadMotionLoadByScriptDataSystem;

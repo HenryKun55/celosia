@@ -5,12 +5,6 @@ inline void iosCopyMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a
     z2::iosCopyMatrix(a0, a1, io_h6, io_h7, io_h8, io_h9);
 }
 
-// isysGetThisSubThread (0x1ca1b0): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -) // z3: the body is z2::isysGetThisSubThread (tools/z3b_rewrite.py)
-inline uint32_t isysGetThisSubThread(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::isysGetThisSubThread();
-}
-
 // printGifTag (0x108f828): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
 inline void printGifTag(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -244,12 +238,6 @@ inline uint64_t ChangeCharacterObjControlledTarget(uint8_t *, [[maybe_unused]] P
 inline uint32_t SetVIF1MarkCallbackFunc(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
     return z2::SetVIF1MarkCallbackFunc();
-}
-
-// GetScriptLayoutClass (0x110d058): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GetScriptLayoutClass (tools/z3b_rewrite.py)
-inline uint64_t GetScriptLayoutClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::GetScriptLayoutClass(a0);
 }
 
 // nico_horseClothOverSurfDetectFunc (0x13970a0): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in h5, out h2, relocated calls 1, 64-bit inputs a0, frame 16 bytes, 0 slot accesses) // z3: the body is z2::nico_horseClothOverSurfDetectFunc (tools/z3b_rewrite.py)

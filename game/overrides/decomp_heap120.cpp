@@ -34,32 +34,53 @@
 
 namespace decomp_heap120
 {
-    constexpr uint32_t kAlloc = 0x001ADDC0u, kInsert = 0x001ADBC0u;
     constexpr uint32_t kSmallHeap = 0x001E0C88u, kSmallClass = 0x001E0C00u, kSmallFree = 0x001E0BF0u;
     constexpr uint32_t kIdx = 0x00FFFFFFu, kTop = 0xFF000000u;
 
     inline uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
     inline int32_t sra(uint32_t v, unsigned n) { return static_cast<int32_t>(v) >> n; }
 
+    // Guest memory: main RAM directly; any other address (a heap in a mirror or the scratchpad) through the runtime's slow
+    // paths, as the recompiled code's loads and stores go (round NB12: the "heap outside main RAM" fallback to the recompiled
+    // code is gone, this is that case now).
     struct Ram
     {
         uint8_t *rdram;
+        R5900Context *ctx;
+        PS2Runtime *rt;
+        static bool plain(uint32_t a, uint32_t size) { return a <= PS2_RAM_SIZE - size; }
         uint32_t u32(uint32_t a) const
         {
+            if (PS2_EXPECT(!plain(a, 4u), 0))
+                return ps2_guest_mem::read32(rdram, ctx, rt, a);
             uint32_t v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
+            std::memcpy(&v, rdram + a, 4);
             return v;
         }
         uint16_t u16(uint32_t a) const
         {
+            if (PS2_EXPECT(!plain(a, 2u), 0))
+                return ps2_guest_mem::read16(rdram, ctx, rt, a);
             uint16_t v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 2);
+            std::memcpy(&v, rdram + a, 2);
             return v;
         }
-        uint8_t u8(uint32_t a) const { return rdram[a & PS2_RAM_MASK]; }
-        int8_t s8(uint32_t a) const { return static_cast<int8_t>(rdram[a & PS2_RAM_MASK]); }
-        void put32(uint32_t a, uint32_t v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 4); }
-        void put8(uint32_t a, uint8_t v) const { rdram[a & PS2_RAM_MASK] = v; }
+        uint8_t u8(uint32_t a) const { return PS2_EXPECT(plain(a, 1u), 1) ? rdram[a] : ps2_guest_mem::read8(rdram, ctx, rt, a); }
+        int8_t s8(uint32_t a) const { return static_cast<int8_t>(u8(a)); }
+        void put32(uint32_t a, uint32_t v) const
+        {
+            if (PS2_EXPECT(plain(a, 4u), 1))
+                std::memcpy(rdram + a, &v, 4);
+            else
+                ps2_guest_mem::write32(rdram, ctx, rt, a, v);
+        }
+        void put8(uint32_t a, uint8_t v) const
+        {
+            if (PS2_EXPECT(plain(a, 1u), 1))
+                rdram[a] = v;
+            else
+                ps2_guest_mem::write8(rdram, ctx, rt, a, v);
+        }
     };
 
     // The size class of `bytes` (a multiple of 4) as 0x1addc0 computes it
@@ -209,30 +230,15 @@ namespace decomp_heap120
 
     void insertFn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::switchOn(sotc_decomp::kHeap120))
-        {
-            ctx->pc = kInsert;
-            return sotc_decomp::recompiled(kInsert)(rdram, ctx, runtime);
-        }
-        const Ram ram{rdram};
+        const Ram ram{rdram, ctx, runtime};
         SET_GPR_U64(ctx, 2, sx(insertFree(ram, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U32(ctx, 7))));
         sotc_decomp::returnTo(ctx);
     }
 
     void allocFn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::switchOn(sotc_decomp::kHeap120))
-        {
-            ctx->pc = kAlloc;
-            return sotc_decomp::recompiled(kAlloc)(rdram, ctx, runtime);
-        }
         const uint32_t heap = GPR_U32(ctx, 4), owner = GPR_U32(ctx, 7);
-        if (heap >= PS2_RAM_SIZE)
-        {
-            ctx->pc = kAlloc;
-            return sotc_decomp::recompiled(kAlloc)(rdram, ctx, runtime);
-        }
-        const Ram ram{rdram};
+        const Ram ram{rdram, ctx, runtime};
         uint32_t t1 = GPR_U32(ctx, 5);
         if (t1 < 4u)
             t1 = 4u;
@@ -605,7 +611,7 @@ namespace decomp_heap120
     void allocD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t heap = GPR_U32(ctx, 4);
-        if (!sotc_decomp::switchOn(sotc_decomp::kHeap120) || heap >= PS2_RAM_SIZE)
+        if (heap >= PS2_RAM_SIZE)
             return allocFn(rdram, ctx, runtime);
         ++c_d1Alloc.n;
         const uint32_t result = allocCore(d1::Mem{rdram}, heap, GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U32(ctx, 7));
@@ -745,8 +751,6 @@ namespace decomp_heap120
 
     void insertD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::switchOn(sotc_decomp::kHeap120))
-            return insertFn(rdram, ctx, runtime);
         ++c_d3Insert.n;
         const uint32_t v0 = d3InsertFreeCore(d1::Mem{rdram}, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U32(ctx, 7));
         SET_GPR_U64(ctx, 2, sx(v0));

@@ -1,0 +1,30 @@
+# Round NB12's functions without their generated body (docs/decomp_nb12.md), as docs/nb11_removed.txt: their slot's hand native
+# (game/overrides) never runs the recompiled code any more, their lifted copies are deleted. tools/co1_reach.py (remade(): 'gone'),
+# x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x010df218 charrootdyn_updateCharacterClassParentGeometry gone
+0x010f22b8 UpdateLayoutClassParentGeometry gone
+0x0111b9f0 ClipCollisionDB gone
+0x011257a0 GetCollisionDBPlane gone
+0x01125b30 GetCollisionDBAttributeAdr gone
+0x001addc0 kernel_sub_001ADDC0 gone
+0x001adbc0 kernel_sub_001ADBC0 gone
+0x001ba4d0 GetDifferencialQuaternionWithNoRegularize gone
+0x001ba880 GetEulerYXZFromQuaternion gone
+0x001bbda8 SetQuaternionByAxisRotateVWithNoRegularize gone
+0x001bc308 GetQuaternionByAxisDirZY gone
+0x001bc4b0 GetQuaternionByAxisDirZYExact gone
+0x001be458 iosGetATan2fExact gone
+0x001be898 iosAbsVector gone
+0x001be8f0 iosGetArbitraryUpVectorElement gone
+0x001dd538 atanf gone
+0x001dd9f8 atan2f gone
+0x001de540 ps2___ieee754_atan2f gone
+0x01099c50 manager_sub_01099C50 gone
+0x01133548 GetArbitraryDirectionInverseMatrix gone
+0x013d4820 AI_GetRotVelocity gone
+0x01147bd0 kbGetStatus gone
+0x01084450 GAMEUTIL_doit_interp_value_cntrl gone
+0x00124b90 ps2___floatdisf gone
+0x001258a0 dptofp gone
+0x0114b880 usbdevFrameInit gone
+0x010a54f0 texTransResolve gone

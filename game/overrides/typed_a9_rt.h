@@ -31,11 +31,13 @@ namespace a9
 #if   defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A9_GO() (g_a9Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
 #define A9_HOLDS(addr, known) T1_FOLD(addr, a6Is(PS2_GUEST_FN(addr), &known))
+#define A9_HOLDSN(addr, native, bit) T1_FOLD(addr, a10HoldsNative(PS2_GUEST_FN(addr), &native, bit)) // round NB12 (typed_a6_rt.h)
 #define A9_IN(id) ((void)0)
 #define A9_OUT() ((void)0)
 #else
 #define A9_GO() false
 #define A9_HOLDS(addr, known) false
+#define A9_HOLDSN(addr, native, bit) false
 #define A9_IN(id) ((void)0)
 #define A9_OUT() ((void)0)
 #endif
