@@ -1,7 +1,7 @@
 // Round PF10 (docs/pf10_rootdyn.md): the fight's root dynamics and what hangs under them, single-thread cost cuts on the
 // game thread, each exact and behind its switch.
 //
-// Switches: SOTC_PF10_<NAME>=0 turns one off, =1 on (default: kDefaultOn below); SOTC_PF10=0 all of them off;
+// Switches (on by default since the check showed 0 differ): SOTC_PF10_<NAME>=0 turns one off; SOTC_PF10=0 all of them off;
 // SOTC_PF10_AB=1: the rewrites on even game frames only (the in-run parity A/B, tools/parity.py / phases2.py);
 // SOTC_PF10_CHECK=1: each rewrite compared with the old path bit for bit where it runs ([pf10chk] lines every 300 frames,
 // "differs" on the first difference); SOTC_PF10_PROBE=<frames>: a [pf10p] line every <frames> game frames: microseconds and
