@@ -5,9 +5,7 @@
 // 9 and 0x16, else 0.
 //
 // With an IK set (the handle's table +0x10, the empty table excepted) and
-// c + 0x52c set, the IK runs (round 43, ikStep; SOTC_HOTLIST=0 or a jal site
-// that does not name GetMotionMatrix / GetSkeletonFocusNode: the recompiled
-// function from its start, as round 42): the original's frame at sp - 0x180
+// c + 0x52c set, the IK runs (round 43, ikStep): the original's frame at sp - 0x180
 // (its saves written, the epilogue reads them back), GetMotionMatrix into
 // c's pose; two mark tables alloca'd below the frame and zeroed (A: a word
 // per weight, *(skel + 4); B: one per IK record, *(skel + 0x20)); the node
@@ -22,7 +20,7 @@
 // normalised (vrsqrt), and the weight drops by f20 / rate (not below 0).
 // fcr31's condition bit, f0..f2, v0 / v1 (128 bits where the code loads
 // them whole) and t0..t7's transpose as the code leaves them. A negative
-// IK record count: the recompiled code (nothing written before the test).
+// IK record count: the code's own loop (round NB13).
 //
 // Without it (the common case), natively:
 //   - every IK node record (c +0x31c, 0xd0 bytes each, *(c + 0x358) + 0x20
@@ -33,8 +31,8 @@
 //   - the per-node weights (c +0x320 / +0x324, *(c + 0x358) + 4 of them) = 0;
 // then manager_sub_010C32E8(a0) as a guest call (v0 and f0 as it leaves
 // them). The loads are re-done per iteration as the original does them.
-// A negative record count (the original's loop would run ~2^32 times):
-// the recompiled code.
+// A negative record count runs the original's loop ~2^32 times, as it does
+// (round NB13: no case goes to the recompiled code any more).
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "runtime/ps2_diag.h"
@@ -91,7 +89,7 @@ namespace decomp_ikquat
     using sotc_decomp::relocated;
     using sotc_decomp::returnTo;
 
-    constexpr uint32_t kSelf = 0x010BBA60u, kPost = 0x010C32E8u;
+    constexpr uint32_t kPost = 0x010C32E8u;
     constexpr uint32_t kMotionMatrix = 0x010B1D60u, kFocusNode = 0x01100BD8u;
 
     struct Ram
@@ -140,11 +138,11 @@ namespace decomp_ikquat
     inline uint64_t sext(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
     inline void setLow(R5900Context *ctx, int reg, uint64_t v) { Ps2SetGpr64(ctx, reg, v); }
 
-    // False: a node count the original would loop ~2^32 times on (nothing written yet).
+    // Round NB13: every case (the jal sites 0x10bbb88 / 0x10bbe40 are constant code: GetMotionMatrix / GetSkeletonFocusNode
+    // in the ELF, not written by the game's linker; a negative IK record count runs the code's own loop, (uint32)count
+    // times: beqz; addiu -1; down to -1). Always true.
     bool ikStep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t obj, uint32_t c, uint32_t records, uint32_t slot)
     {
-        if (sotc_decomp::jalTarget(rdram, 0x010BBB88u) != kMotionMatrix || sotc_decomp::jalTarget(rdram, 0x010BBE40u) != kFocusNode)
-            return false;
         // s3 the IK set's records (12 bytes each: +4 the node's callback), s4 their count.
         const uint32_t count = [&]
         {
@@ -152,8 +150,6 @@ namespace decomp_ikquat
             const uint32_t t = off ? READ32(slot - off) : 0u;
             return t != 0u && t != READ32(relocated(rdram, 0x010BBB50u, 0x010BBB54u)) ? READ32(t + 0xCu) : 0u;
         }();
-        if (static_cast<int32_t>(count) < 0)
-            return false;
         const uint32_t sp0 = GPR_U32(ctx, 29), fp = sp0 - 0x180u;
         const uint32_t s2 = GPR_U32(ctx, 6);
         const bool noArg = GPR_U64(ctx, 7) == 0u;
@@ -508,8 +504,6 @@ namespace decomp_ikquat
 
     void calcNodeQuaternionWithIK(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::motionOn() || sotc_decomp::jalTarget(rdram, 0x010BC190u) != kPost)
-            return sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
         const Ram r{rdram};
         const uint32_t obj = GPR_U32(ctx, 4), slot = GPR_U32(ctx, 5) + 0x30u;
         const uint32_t c = r.chara(obj);
@@ -523,27 +517,25 @@ namespace decomp_ikquat
         }
         if (ik != 0u && r.u8(c + 0x52Cu) != 0u)
         {
-            // The IK step (round 43; SOTC_HOTLIST=0: the recompiled code, as round 42).
-            if (!sotc_decomp::hotListOn() || !ikStep(rdram, ctx, runtime, obj, c, ik, slot))
-                sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
+            // The IK step (round 43).
+            ikStep(rdram, ctx, runtime, obj, c, ik, slot);
             return;
         }
         uint32_t skel = r.u32(c + 0x358u);
-        if (skel != 0u && r.s32(skel + 0x20u) < 0)
-            return sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
 
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x180u;
         const float f12 = ctx->f[12];
         // 0x10bc084: the records' flags
+        // (round NB13: addiu -1; beq -1 skips; down to -1: (uint32)count times, so a negative count runs its 2^32 - |count|.)
         if (skel != 0u)
         {
-            int32_t n = r.s32(skel + 0x20u);
-            if (n > 0)
+            uint32_t n = r.u32(skel + 0x20u);
+            if (n != 0u)
             {
                 ctx->f[1] = 1.0f;
                 ctx->f[0] = 100.0f;
                 uint32_t rec = r.u32(c + 0x31Cu);
-                for (; n > 0; --n, rec += 0xD0u)
+                for (; n != 0u; --n, rec += 0xD0u)
                 {
                     r.put8(rec + 0xC4u, 0u);
                     r.put32(rec + 0xB0u, 0u);

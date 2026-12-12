@@ -1,5 +1,4 @@
-// Round 43 (SOTC_HOTLIST=0 puts every one back to the recompiled code; each
-// table entry alone with SOTC_DECOMP_SKIP=<name>):
+// Round 43 (each table entry alone with SOTC_DECOMP_SKIP=<name>):
 //
 // - gamecore_sub_01427AD8 (0x1427ad8): fills a 0x654-byte camera parameter
 //   record (a0) from a camera parameter set (a1). +0 = a1, then eight blocks
@@ -17,12 +16,13 @@
 //   bits the distance back to the owner slot (0: none), the owner o =
 //   *(h - that); no owner, or the empty owner (*0x1e0ed4, a relocated lui /
 //   lw pair at each block), gives address 0 (the copy then reads from 0);
-//   else *(o + 0x10) + ((w >> 18) & 0xfff) x *(*(o + 8) + 0xc). Natively:
-//   every handle read first, then plain copies, when nothing read lies in
-//   the record (the original reads each handle after the blocks before it
-//   are written) and the record and the sources are in main RAM and apart;
-//   otherwise the recompiled code from the start (nothing written yet).
-//   v0 / v1 / a0 as the code leaves them (the last block's loop ends).
+//   else *(o + 0x10) + ((w >> 18) & 0xfff) x *(*(o + 8) + 0xc). Natively
+//   (round NB13, struct_copy.h): every case in the code's order, each
+//   handle read after the blocks before it are written, each 32-byte run
+//   (and each tail) read whole before it is written, any address; so a
+//   record overlapping its sources gives the PS2's bytes (proved against
+//   the ELF's instructions by tools/nb13_copycheck.py). v0 / v1 / a0 as the
+//   code leaves them (the last block's loop ends).
 //
 // - manager_sub_0116A0D4 (0x116a0d4): a segment against a triangle, VU0
 //   macro code. a2 = P, a3 = Q (the segment's ends), t0 = R (a corner),
@@ -59,6 +59,7 @@
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
 #include "d1_native.h"
+#include "struct_copy.h"
 
 #include <cstring>
 
@@ -67,7 +68,7 @@ namespace decomp_hot43a
     using sotc_decomp::relocated;
     using sotc_decomp::returnTo;
 
-    constexpr uint32_t kRecordFill = 0x01427AD8u, kSegTri = 0x0116A0D4u, kReactions = 0x010C9B10u;
+    constexpr uint32_t kSegTri = 0x0116A0D4u, kReactions = 0x010C9B10u;
 
     inline uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
 
@@ -90,58 +91,18 @@ namespace decomp_hot43a
     };
     constexpr uint32_t kRecordBytes = 0x654u;
 
-    // Reads for the resolution: main RAM, not inside [lo, lo + kRecordBytes).
-    struct Reader
-    {
-        const uint8_t *rdram;
-        uint32_t lo;
-        bool ok = true;
-        uint32_t word(uint32_t a)
-        {
-            if (a > PS2_RAM_SIZE - 4u || (a + 4u > lo && a < lo + kRecordBytes))
-            {
-                ok = false;
-                return 0u;
-            }
-            uint32_t v;
-            std::memcpy(&v, rdram + a, 4);
-            return v;
-        }
-    };
-
+    // Round NB13: every case as the code does it (struct_copy::recordFill: the blocks in the code's order of runs, each read
+    // whole before it is written, the handles resolved block by block after the stores before them), so a record that
+    // overlaps its sources or its handles gives the PS2's bytes; any address. The registers the code leaves: v0 / a0 the last
+    // block's source + 0x80, v1 the record + 0x648.
     void recordFill(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t record = GPR_U32(ctx, 4), set = GPR_U32(ctx, 5);
-        if (!sotc_decomp::hotListOn() || record > PS2_RAM_SIZE - kRecordBytes)
-            return sotc_decomp::recompiled(kRecordFill)(rdram, ctx, runtime);
-        Reader r{rdram, record};
-        uint32_t from[8];
-        from[0] = set;
-        for (int b = 1; b < 8 && r.ok; ++b)
-        {
-            const uint32_t h = r.word(set + kBlocks[b].handle);
-            const uint32_t w = r.word(h);
-            const uint32_t back = w & 0x3FFFFu;
-            const uint32_t owner = back ? r.word(h - back) : 0u;
-            uint32_t data = 0u;
-            if (owner && owner != r.word(relocated(rdram, kBlocks[b].hiSite, kBlocks[b].loSite)))
-                data = r.word(owner + 0x10u) + ((w >> 18) & 0xFFFu) * r.word(r.word(owner + 8u) + 0xCu);
-            from[b] = data;
-        }
-        for (int b = 0; b < 8 && r.ok; ++b)
-        {
-            const uint32_t n = kBlocks[b].bytes;
-            if (from[b] > PS2_RAM_SIZE - n || (from[b] < record + kRecordBytes && record < from[b] + n))
-                r.ok = false;
-        }
-        if (!r.ok)
-            return sotc_decomp::recompiled(kRecordFill)(rdram, ctx, runtime);
-        std::memcpy(rdram + record, &set, 4);
-        for (int b = 0; b < 8; ++b)
-            std::memcpy(rdram + record + kBlocks[b].to, rdram + from[b], kBlocks[b].bytes);
-        // The last block's run: a0 / v0 at its source's end of the 32-byte
-        // runs (0x80 bytes), v1 at the record's.
-        const uint32_t end = from[7] + 0x80u;
+        uint32_t empty[8] = {};
+        for (int b = 1; b < 8; ++b)
+            empty[b] = relocated(rdram, kBlocks[b].hiSite, kBlocks[b].loSite);
+        const uint32_t from7 = struct_copy::recordFill(struct_copy::GuestMem{rdram, ctx, runtime}, record, set, empty);
+        const uint32_t end = from7 + 0x80u;
         SET_GPR_U32(ctx, 2, end);
         SET_GPR_U32(ctx, 4, end);
         SET_GPR_U32(ctx, 3, record + kBlocks[7].to + 0x80u);

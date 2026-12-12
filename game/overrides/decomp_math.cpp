@@ -339,11 +339,11 @@ namespace decomp_copymatrix
 SOTC_DECOMP_FUNCTION(0x001B9148u, iosCopyMatrix, decomp_copymatrix::copyMatrixSw);
 D1_ALIAS(0x001B9148u, iosCopyMatrix, decomp_copymatrix::copyMatrixSw, decomp_copymatrix::copyMatrix);
 
-// Round 42 (SOTC_LEAVES=0: recompiled).
+// Round 42.
 // CopyMultiMatrix (0x1132ec8): a2 matrices copied, a1 to a0, 0x40 bytes
 // apart, each by iosCopyMatrix (its native called directly while the table
-// holds it; the jal is a relocated site, checked once). A count past 0x10000
-// (the code's 32-bit down-count from a 64-bit register): the recompiled code.
+// holds it). Any count as the code's 32-bit down-count from a 64-bit
+// register runs it (round NB13).
 // iosGetScaleMatrixV (0x1b9c88): the identity at 0x1e0f00 to a0 (rows 3..0
 // through t1 .. a2 as its lq / sq pairs), then a1's x, y, z on the diagonal
 // (through f0 / f1).
@@ -351,10 +351,10 @@ namespace decomp_copymatrix
 {
     void copyMulti(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        static const bool siteOk = sotc_decomp::jalTarget(rdram, 0x01132F04u) == 0x001B9148u;
-        const uint64_t count = GPR_U64(ctx, 6);
-        if (!sotc_decomp::leavesOn() || !siteOk || count > 0x10000u)
-            return sotc_decomp::recompiled(0x01132EC8u)(rdram, ctx, runtime);
+        // Round NB13: the count as the code runs it (beqz a2, 64-bit; then addiu -1 and down to -1: (uint32)a2 times, 2^32
+        // when its low word is 0); the jal at 0x1132f04 is constant code (iosCopyMatrix, read from the ELF).
+        const uint64_t a2 = GPR_U64(ctx, 6);
+        const uint64_t count = a2 == 0u ? 0u : (static_cast<uint32_t>(a2) != 0u ? static_cast<uint32_t>(a2) : 0x100000000ull);
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31);
         uint32_t to = GPR_U32(ctx, 4), from = GPR_U32(ctx, 5);
         for (uint64_t i = 0; i < count; ++i, to += 0x40u, from += 0x40u)
@@ -370,8 +370,6 @@ namespace decomp_copymatrix
 
     void scaleMatrixV(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::leavesOn())
-            return sotc_decomp::recompiled(0x001B9C88u)(rdram, ctx, runtime);
         const uint32_t to = GPR_U32(ctx, 4), scale = GPR_U32(ctx, 5);
         SET_GPR_S32(ctx, 2, 0x001E0F00);
         static constexpr int kReg[4] = {6, 7, 8, 9};

@@ -15,7 +15,8 @@
 // clamping, ACC chains in the same order). iosScaleMatrixV (once a bone) is
 // native too; the boot ELF's other matrix helpers (once a call) stay guest
 // calls (their jal sites are relocated: targets read from the
-// code). A negative bone count goes to the recompiled code.
+// code). Every case native (round NB13: a negative bone count runs the
+// code's own 32-bit loops; the object at any address).
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "pose82_math.h"
@@ -34,7 +35,6 @@ namespace decomp_layout
 {
     using sotc_decomp::returnTo;
 
-    constexpr uint32_t kUpdate = 0x010F26D0u;
 
     struct M4
     {
@@ -238,21 +238,28 @@ namespace decomp_layout
         const Ram ram{rdram};
         const uint32_t o = GPR_U32(ctx, 4);
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp1 = sp0 - 0x170u;
-        auto byteAt = [&](uint32_t a) { return rdram[a & PS2_RAM_MASK]; };
+        // Round NB13: the object's words at any address (main RAM directly, any other through the runtime's slow paths, as
+        // the code's loads go: o 0 reads low RAM as the code does), and a negative count as the code's 32-bit loops run it
+        // ((uint32)count times, modulo 2^32: the old loops below with n; the host-pointer loops only for counts >= 0).
+        const bool plainO = o <= PS2_RAM_SIZE - 0x200u;
+        auto byteAt = [&](uint32_t a) { return PS2_EXPECT(plainO, 1) ? rdram[a] : ps2_guest_mem::read8(rdram, ctx, runtime, a); };
         auto word = [&](uint32_t a)
         {
             uint32_t v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
+            if (PS2_EXPECT(plainO, 1))
+                std::memcpy(&v, rdram + a, 4);
+            else
+                v = ps2_guest_mem::read32(rdram, ctx, runtime, a);
             return v;
         };
         int16_t count16;
-        std::memcpy(&count16, rdram + ((o + 0x1B4u) & PS2_RAM_MASK), 2);
+        if (PS2_EXPECT(plainO, 1))
+            std::memcpy(&count16, rdram + o + 0x1B4u, 2);
+        else
+            count16 = static_cast<int16_t>(ps2_guest_mem::read16(rdram, ctx, runtime, o + 0x1B4u));
         const int32_t count = count16;
-        if (o == 0u || o >= PS2_RAM_SIZE - 0x200u || count < 0)
-        {
-            sotc_decomp::recompiled(kUpdate)(rdram, ctx, runtime);
-            return;
-        }
+        const uint32_t n = static_cast<uint32_t>(count);
+        const bool hostOk = Fast && count >= 0;
         auto finish = [&](uint64_t v0)
         {
             SET_GPR_U64(ctx, 2, v0);
@@ -275,7 +282,7 @@ namespace decomp_layout
         {
             const uint32_t out = word(o + 0x164u);
             uint8_t *po, *pb;
-            if (Fast && (po = fast::host(rdram, out, count * 0x40u)) != nullptr && (pb = fast::host(rdram, bones, count * 0x40u)) != nullptr)
+            if (hostOk && (po = fast::host(rdram, out, count * 0x40u)) != nullptr && (pb = fast::host(rdram, bones, count * 0x40u)) != nullptr)
             {
                 const fast::InvK k = fast::invK(vf0);
                 for (int32_t i = 0; i < count; ++i, po += 0x40, pb += 0x40)
@@ -287,7 +294,7 @@ namespace decomp_layout
                 }
             }
             else
-                for (int32_t i = 0; i < count; ++i)
+                for (uint32_t i = 0; i != n; ++i)
                     ram.put(out + i * 0x40u, inverseRigid(ram.m(bones + i * 0x40u), vf0));
         }
         if (!(byteAt(o + 0x1BCu) & 0x04u))
@@ -304,7 +311,7 @@ namespace decomp_layout
             // the loop leaves, once from the last matrix.
             const uint32_t sa = (o + 0x90u) & ~0xFu & PS2_RAM_MASK, ob = scaled & ~0xFu & PS2_RAM_MASK;
             uint8_t *po, *pi;
-            if (scaleNative && count > 0 && (po = fast::host(rdram, scaled & ~0xFu, count * 0x40u)) != nullptr &&
+            if (scaleNative && hostOk && count > 0 && (po = fast::host(rdram, scaled & ~0xFu, count * 0x40u)) != nullptr &&
                 (pi = fast::host(rdram, bones & ~0xFu, count * 0x40u)) != nullptr && (sa + 0x10u <= ob || sa >= ob + count * 0x40u))
             {
                 const fast::V s8 = fast::ld(rdram + sa), sc = PS2X_VU_IN(s8);
@@ -332,7 +339,7 @@ namespace decomp_layout
                 goto scaledDone;
             }
         }
-        for (int32_t i = 0; i < count; ++i)
+        for (uint32_t i = 0; i != n; ++i)
         {
             SET_GPR_U32(ctx, 6, o + 0x90u);
             if (!scaleNative)
@@ -360,7 +367,7 @@ namespace decomp_layout
             call(0x010F282Cu, sp1, o + 0xB0u); // iosGetScaleMatrixV(frame, scale)
             const M4 s = ram.m(sp1);
             uint8_t *po, *ps, *pl;
-            if (Fast && (po = fast::host(rdram, out, count * 0x40u)) != nullptr && (ps = fast::host(rdram, scaled, count * 0x40u)) != nullptr &&
+            if (hostOk && (po = fast::host(rdram, out, count * 0x40u)) != nullptr && (ps = fast::host(rdram, scaled, count * 0x40u)) != nullptr &&
                 (pl = fast::host(rdram, local, count * 0x40u)) != nullptr)
             {
                 const fast::Q sq{{s.r[0], s.r[1], s.r[2], s.r[3]}};
@@ -385,7 +392,7 @@ namespace decomp_layout
                 }
             }
             else
-                for (int32_t i = 0; i < count; ++i)
+                for (uint32_t i = 0; i != n; ++i)
                     ram.put(out + i * 0x40u, mul(ram.m(scaled + i * 0x40u), mul(s, ram.m(local + i * 0x40u))));
         }
         if (!(byteAt(o + 0x1BCu) & 0x80u))
@@ -399,7 +406,7 @@ namespace decomp_layout
             return finish(~0ull);
         const M4 s = ram.m(sp1 + 0x40u);
         uint8_t *po, *pl, *pv;
-        if (Fast && (po = fast::host(rdram, out, count * 0x40u)) != nullptr && (pl = fast::host(rdram, local, count * 0x40u)) != nullptr &&
+        if (hostOk && (po = fast::host(rdram, out, count * 0x40u)) != nullptr && (pl = fast::host(rdram, local, count * 0x40u)) != nullptr &&
             (pv = fast::host(rdram, inverses, count * 0x40u)) != nullptr)
         {
             const fast::InvK k = fast::invK(vf0);
@@ -429,7 +436,7 @@ namespace decomp_layout
             }
         }
         else
-            for (int32_t i = 0; i < count; ++i)
+            for (uint32_t i = 0; i != n; ++i)
                 ram.put(out + i * 0x40u, mul(inverseRigid(ram.m(local + i * 0x40u), vf0), mul(s, ram.m(inverses + i * 0x40u))));
         finish(static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(sp1 + 0xE0u))));
     }

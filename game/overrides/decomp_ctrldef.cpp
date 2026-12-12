@@ -9,31 +9,18 @@
 // type, the bound is not tested), +0x14 a packed link (the record s0 points
 // at), +0x18 / +0x20 a mask and its value (s4 / s5), +0x28 the sense (0: the
 // result inverted). v0 the result; 0 when the case set the "abort" word
-// (sp + 0x44; none of the native cases do).
+// (sp + 0x44: types 0x1a, 0x47, 0x56 and 0x4c).
 //
-// The ~25 types that make 90% of the calls on the route (SOTC_CTRLDEF_STATS)
-// are here, each as its code has it (the same loads, compares and guest
-// calls; f0 as the case leaves it, fcr31's condition bit as its last
-// compare); every other type, or a jump table not as expected, runs the
-// recompiled function from its start (nothing written before).
-//
-// Round 43 (SOTC_HOTLIST=0 puts them back to the recompiled code): ~75 more
-// types whose code is one of the same shapes, found by grouping the cases'
-// instruction sequences (delay slots included, branch targets resolved,
-// immediates aside) with the native ones' (build/agent-scratch/r43/forkH/
-// sig.py): the ranges with a word or byte pre-test (the pre-test's base may
-// differ from the value's: types 0x3c / 0x3d test t0 + 0x35d, read t1), the
-// squared ranges on other fields (0x0c, 0x11), the words and bytes nonzero,
-// the bytes zero (0x20 / 0x21: lb; sltiu), the masks with a pre-test (0x18,
-// 0x23), every bit of a2 + 0xf8's doubleword (bit 0 of its low word: 0x81),
-// EqS0 against +0x750 (0x36), the types the table sends straight to the
-// epilogue (0x1f, 0x30, 0x31, 0x5d-0x5f) and the types outside 2..0x83 (the
-// sltiu's branch to the same place). Left recompiled: the cases with guest
-// calls not seen here (0x47 / 0x56 / 0x33 / 0x28 / 0x4c / 0x62 ...), the
-// ones that write the abort word (0x1a), the inline -10000 compares sharing a
-// tail (0x0d-0x15's lui forms, 0x25, 0x29-0x2e), cvt.s.w (0x44), the
-// relocated read (0x35) and the few with their own compare order (0x0b,
-// 0x19, 0x1d, 0x4a, 0x4b, 0x5b, 0x5c).
+// Every type is here (round NB13: the last 36, read from the MIPS: the guest
+// calls, the abort word, the inline -10000 compares and their shared tails,
+// cvt.s.w, the relocated read, their own compare orders), each as its code has
+// it (the same loads, compares and guest calls; f0 as the case leaves it,
+// fcr31's condition bit as its last compare). The jump table (0x11936c0, 130
+// words) is constant in the ELF and every word is its case's `target` below
+// (verified from build/recomp/game/SOTC.elf: 0 differ), so the function never
+// runs its recompiled body any more. Round 43's ~75 types were found by
+// grouping the cases' instruction sequences (build/agent-scratch/r43/forkH/
+// sig.py).
 //
 // SOTC_CTRLDEF_STATS=1 (measuring): the condition types seen, every 20 000 calls.
 #include "sotc_decomp.h"
@@ -51,7 +38,11 @@ namespace decomp_ctrldef
 {
     using sotc_decomp::returnTo;
 
-    constexpr uint32_t kCond = 0x010C7B28u, kTable = 0x011936C0u, kSurfaceAttribute = 0x01132AF0u;
+    constexpr uint32_t kCond = 0x010C7B28u, kSurfaceAttribute = 0x01132AF0u;
+    // Round NB13: the other guest functions the cases call (their jal sites read from the ELF, none written by the game's linker:
+    // docs/nb1_linked.txt names only 0x10c7ed0 / 0x10c7ed8 / 0x10c8198 in this function).
+    constexpr uint32_t kGroupFirst = 0x001C7110u, kGroupNext = 0x001C76D0u, kGroupExit = 0x001C77B8u, kScrLwsOriClass = 0x0110D868u,
+                       kLayoutClass = 0x010F1A20u, kGeometryObject = 0x011329C0u, kSlopeDegree = 0x011327F8u;
 
     struct R
     {
@@ -96,6 +87,24 @@ namespace decomp_ctrldef
         Surface,    // types 0x58 / 0x27: a pre-test word, GetGeometryPointerSurfaceAttribute, then Mask
         Flag3a,     // type 0x3a
         ByteZero,   // types 0x20 / 0x21 (round 43): a byte zero
+        // Round NB13 (the old body only; the D3 core returns -1 for them):
+        Idx37,      // type 0x37: *(t0 + 0x111c + 4 * (int32)s4) == s0
+        Reloc35,    // type 0x35: *(t0 + 0x438) against the word at the relocated address (lui / lw at 0x10c7ed0 / 0x10c7ed8)
+        Pair4a,     // types 0x4a / 0x4b: t0 + 0x1dc against two optional bounds
+        ClassVia,   // types 0x47 / 0x56: the class of *(GetCharacterClass(a0) + 0x950), its +off == s0; the abort word
+        Mode5b,     // type 0x5b: s4 against the mode at t0 + 0x260
+        Mode5c,     // type 0x5c
+        ClearCnt62, // type 0x62: getGameClearCnt() >= (int32)s4
+        Range59,    // types 0x59 / 0x5a: a range (the prologue's -10000 flags) unless +0xa8 == 0 and +0xa4 == -1
+        Range10k,   // the inline -10000 compares (types 0x0d-0x10, 0x12-0x15, 0x25, 0x29-0x2b, 0x2e)
+        Range0Sq,   // types 0x2c / 0x2d: inline compares against 0, the squared bounds
+        RangeSqPre, // types 0x1d / 0x19: the -180 flags, the squared bounds, f0 loaded always
+        Abort1a,    // type 0x1a
+        Slope28,    // type 0x28: GetGeometryPointerSurfaceSlopeDegree, then a -180 range
+        Obj32,      // types 0x32 / 0x33: GetGeometryPointerObject's character class, its +0x750 == s0
+        Cvt44,      // type 0x44: cvt.s.w of a2 + 0x8c, a -180 range
+        Group4c,    // type 0x4c: the isys group walk
+        RangeInd,   // type 0x0b: *(t0 + 0x19c) + 0x88, the -10000 flags, strict
     };
     // Bounds: which "not tested" flag each side has and its compare.
     enum Flag : uint8_t
@@ -237,6 +246,44 @@ namespace decomp_ctrldef
         {.type = 0x5d, .target = 0x010C9834u, .kind = None, .r43 = true},
         {.type = 0x5e, .target = 0x010C9834u, .kind = None, .r43 = true},
         {.type = 0x5f, .target = 0x010C9834u, .kind = None, .r43 = true},
+
+        // ---- round NB13: the rest, read from the MIPS ----------------------------
+        {.type = 0x37, .target = 0x010C7CA8u, .kind = Idx37},
+        {.type = 0x35, .target = 0x010C7ED0u, .kind = Reloc35},
+        {.type = 0x4a, .target = 0x010C7EF0u, .kind = Pair4a},
+        {.type = 0x4b, .target = 0x010C7F38u, .kind = Pair4a},
+        {.type = 0x48, .target = 0x010C7FA8u, .kind = Surface, .base = 2, .pre = 0x9C5, .off = 0x970, .frameAt = 0x10, .jalSite = 0x010C7FB4u, .preByte = true},
+        {.type = 0x47, .target = 0x010C7FF0u, .kind = ClassVia, .off = 0x750},
+        {.type = 0x56, .target = 0x010C8028u, .kind = ClassVia, .off = 0x1C0},
+        {.type = 0x5b, .target = 0x010C8080u, .kind = Mode5b},
+        {.type = 0x5c, .target = 0x010C8108u, .kind = Mode5c},
+        {.type = 0x62, .target = 0x010C8198u, .kind = ClearCnt62},
+        {.type = 0x59, .target = 0x010C81B8u, .kind = Range59, .base = 1, .off = 0xAC},
+        {.type = 0x5a, .target = 0x010C8218u, .kind = Range59, .base = 1, .off = 0xB0},
+        {.type = 0x0e, .target = 0x010C8300u, .kind = Range10k, .base = 1, .off = 0x50},
+        {.type = 0x0f, .target = 0x010C8340u, .kind = Range10k, .base = 1, .off = 0x54},
+        {.type = 0x10, .target = 0x010C8380u, .kind = Range10k, .base = 1, .off = 0x58},
+        {.type = 0x0d, .target = 0x010C83C0u, .kind = Range10k, .base = 1, .off = 0x70},
+        {.type = 0x13, .target = 0x010C8448u, .kind = Range10k, .base = 1, .off = 0x80},
+        {.type = 0x14, .target = 0x010C8488u, .kind = Range10k, .base = 1, .off = 0x84},
+        {.type = 0x15, .target = 0x010C84C8u, .kind = Range10k, .base = 1, .off = 0x88},
+        {.type = 0x12, .target = 0x010C8508u, .kind = Range10k, .base = 1, .off = 0xA0},
+        {.type = 0x2d, .target = 0x010C8548u, .kind = Range0Sq, .base = 2, .pre = 0xFD0, .off = 0xFD4},
+        {.type = 0x2e, .target = 0x010C8590u, .kind = Range10k, .base = 2, .pre = 0xFD0, .off = 0xFD8},
+        {.type = 0x28, .target = 0x010C85F0u, .kind = Slope28},
+        {.type = 0x32, .target = 0x010C8688u, .kind = Obj32, .base = 2, .pre = 0xF3C, .off = 0xEF0},
+        {.type = 0x33, .target = 0x010C86A0u, .kind = Obj32, .base = 2, .pre = 0xFBC, .off = 0xF70},
+        {.type = 0x44, .target = 0x010C87B0u, .kind = Cvt44},
+        {.type = 0x25, .target = 0x010C8A58u, .kind = Range10k, .base = 2, .pre = 0xF3C, .off = 0xF4C},
+        {.type = 0x1a, .target = 0x010C8BC0u, .kind = Abort1a},
+        {.type = 0x1d, .target = 0x010C8CB8u, .kind = RangeSqPre},
+        {.type = 0x19, .target = 0x010C8D10u, .kind = RangeSqPre},
+        {.type = 0x29, .target = 0x010C8F28u, .kind = Range10k, .base = 1, .pre = 0x35D, .off = 0x30, .preByte = true, .preBase = 2},
+        {.type = 0x2a, .target = 0x010C8F70u, .kind = Range10k, .base = 1, .pre = 0x35D, .off = 0x34, .preByte = true, .preBase = 2},
+        {.type = 0x2b, .target = 0x010C8FB8u, .kind = Range10k, .base = 1, .pre = 0x35D, .off = 0x38, .preByte = true, .preBase = 2},
+        {.type = 0x2c, .target = 0x010C9000u, .kind = Range0Sq, .base = 1, .pre = 0x35D, .off = 0x40, .preByte = true, .preBase = 2},
+        {.type = 0x0b, .target = 0x010C9150u, .kind = RangeInd},
+        {.type = 0x4c, .target = 0x010C7CF8u, .kind = Group4c},
     };
     // A type outside 2..0x83: the sltiu's branch to the epilogue (s1 = 0; round 43).
     constexpr Case kOutOfRange{.type = 0, .target = 0x010C9834u, .kind = None, .r43 = true};
@@ -273,6 +320,15 @@ namespace decomp_ctrldef
     }
     inline constexpr IndexTable kIndex = makeIndexTable();
     static_assert(sizeof(kCases) / sizeof(kCases[0]) < 255u, "kCases indexes in a byte");
+    // Round NB13: one case for every type of the jump table (2..0x83), none twice.
+    constexpr bool everyType()
+    {
+        for (uint32_t t = 2; t < 0x84u; ++t)
+            if (!kIndex.at[t])
+                return false;
+        return true;
+    }
+    static_assert(everyType() && sizeof(kCases) / sizeof(kCases[0]) == 0x82u, "every condition type has its case, once");
     // FPU_C_OLT_S's operands' keys from the bit patterns
     // (ps2FpuCompareKeyFast: the same key as the default
     // ps2FpuCompareKeyRef for every pattern, ps2_macro_selftest.cpp).
@@ -331,13 +387,6 @@ namespace decomp_ctrldef
         {
             condStats(type);
             k = inTable ? table().byType[type] : &kOutOfRange;
-        }
-        if (k && k->r43 && !sotc_decomp::hotListOn())
-            k = nullptr;
-        if (!k || (inTable && m.u32(kTable + (type - 2u) * 4u) != k->target))
-        {
-            ctx->pc = kCond;
-            return sotc_decomp::recompiled(kCond)(rdram, ctx, runtime);
         }
         const uint32_t spIn = GPR_U32(ctx, 29), ra = GPR_U32(ctx, 31), sp = spIn - 0xB0u;
         uint32_t fcr31 = ctx->fcr31;
@@ -425,6 +474,26 @@ namespace decomp_ctrldef
         };
         bool s1 = false;
         bool f0FromCtx = false; // a guest call left f0 in the context
+        bool abort = false;     // the abort word (sp + 0x44): the result 0 whatever the sense
+        const uint64_t a0In64 = GPR_U64(ctx, 4); // s6
+        auto sx = [](uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); };
+        // GetCharacterClass (0x10c0a70, a leaf): the object + 0x90 for the types 9 / 0x16 (lbu +8), else 0.
+        auto charClass = [&](uint32_t o) -> uint32_t
+        {
+            const uint8_t t = rdram[(o + 8u) & PS2_RAM_MASK];
+            return (t == 9u || t == 0x16u) ? o + 0x90u : 0u;
+        };
+        // A guest call from the frame (sp = the entry's - 0xb0), f0 / fcr31 as the code has them; its v0.
+        auto call = [&](uint32_t target, uint32_t raAfter) -> uint64_t
+        {
+            if (!f0FromCtx)
+                ctx->f[0] = f0;
+            ctx->fcr31 = fcr31;
+            sotc_decomp::callGuest(rdram, ctx, runtime, target, raAfter, sp);
+            fcr31 = ctx->fcr31;
+            f0FromCtx = true;
+            return GPR_U64(ctx, 2);
+        };
         switch (k->kind)
         {
         case Range:
@@ -502,16 +571,13 @@ namespace decomp_ctrldef
         }
         case Surface:
         {
-            const uint32_t b = base(k->base);
-            if (m.u32(b + static_cast<uint32_t>(k->pre)) == 0u)
+            // Types 0x58 / 0x27: a word pre-test; 0x48 (round NB13): a byte (lb t0 + 0x9c5).
+            const uint32_t pa = base(k->base) + static_cast<uint32_t>(k->pre);
+            if (k->preByte ? m.s8(pa) == 0 : m.u32(pa) == 0u)
                 break;
             SET_GPR_U32(ctx, 4, sp + k->frameAt);
             SET_GPR_U32(ctx, 5, (k->base == 1 ? t6 + 0x10u : t0 + k->off));
-            ctx->fcr31 = fcr31;
-            ctx->f[0] = f0;
-            sotc_decomp::callGuest(rdram, ctx, runtime, kSurfaceAttribute, k->jalSite + 8u, sp);
-            fcr31 = ctx->fcr31;
-            f0FromCtx = true;
+            call(kSurfaceAttribute, k->jalSite + 8u);
             s1 = maskTest(m.u64(sp + k->frameAt));
             break;
         }
@@ -525,11 +591,271 @@ namespace decomp_ctrldef
             }
             s1 = maskTest(m.u64(t0 + 0x698u));
             break;
+        // ---- round NB13 ---------------------------------------------------------------------------------------------------------
+        case Idx37: // dsll32 / dsra32 / sll 2 / addu t0; lw 0x111c; against s0
+            s1 = m.u32(t0 + (static_cast<uint32_t>(s4) << 2) + 0x111Cu) == recordS0();
+            break;
+        case Reloc35: // lui / lw at 0x10c7ed0 / 0x10c7ed8: memory the game's loader allocates, the address read from the code as the code has it
+            if (m.u32(t0 + 0x438u) != m.u32(sotc_decomp::relocated(rdram, 0x010C7ED0u, 0x010C7ED8u)))
+                break;
+            s1 = m.s8(t0 + 0xC2Bu) != 0;
+            break;
+        case Pair4a:
+        {
+            // 0x4a: f0 <= f1 (f1 = *(s7 + 0x1c) = t0 + 0x1dc) for t0 + 0x5c4, then (byte 0x5e0) t0 + 0x5d8; 0x4b: f1 <= f0 for
+            // t0 + 0x5c8, then (byte 0x5e1) t0 + 0x5dc. Both behind the byte t0 + 0x5e2.
+            const bool b4 = k->type == 0x4bu;
+            if (m.s8(t0 + 0x5E2u) == 0)
+                break;
+            const float f1 = m.f(t0 + 0x1DCu);
+            f0 = m.f(t0 + (b4 ? 0x5C8u : 0x5C4u));
+            if (cmp(b4 ? FPU_C_OLE_S(f1, f0) : FPU_C_OLE_S(f0, f1)))
+            {
+                s1 = true;
+                break;
+            }
+            if (m.s8(t0 + (b4 ? 0x5E1u : 0x5E0u)) == 0)
+                break;
+            f0 = m.f(t0 + (b4 ? 0x5DCu : 0x5D8u));
+            s1 = cmp(b4 ? FPU_C_OLE_S(f1, f0) : FPU_C_OLE_S(f0, f1));
+            break;
+        }
+        case ClassVia:
+        {
+            // GetCharacterClass(s6) + 0x950: the other object; itself (beq against s6, 64-bit) or no class: the abort word.
+            const uint32_t o = m.u32(charClass(static_cast<uint32_t>(a0In64)) + 0x950u);
+            if (sx(o) == a0In64)
+            {
+                abort = true;
+                break;
+            }
+            const uint32_t cc = charClass(o);
+            if (cc == 0u)
+            {
+                abort = true;
+                break;
+            }
+            s1 = m.u32(cc + k->off) == recordS0();
+            break;
+        }
+        case Mode5b:
+        {
+            if (m.u32(t1 + 0xA8u) == 0u)
+                break;
+            const int32_t md = m.s32(t6 + 0x60u);
+            if (s4 == 1u)
+                s1 = md == 1 || md == 3;
+            else if (s4 == 0u)
+                s1 = md == 5 || md == 0 || md == 2 || md == 4;
+            else
+                s1 = s4 == sx(static_cast<uint32_t>(md)); // xor; sltiu 1
+            break;
+        }
+        case Mode5c:
+        {
+            if (m.u32(t1 + 0xA8u) == 0u)
+                break;
+            const int32_t md = m.s32(t6 + 0x60u);
+            if (s4 == 0u)
+                s1 = md == 5 || md == 0;
+            else if (s4 == 1u)
+                s1 = md == 1 || md == 3 || md == 2 || md == 4;
+            break;
+        }
+        case ClearCnt62:
+            // The jal at 0x10c8198 is a word the game's linker writes, a constant (docs/nb1_linked.txt: 0x0c4d3c9e, getGameClearCnt at
+            // 0x134f278, a leaf: lui 0x11e; lw v0, 0x74). slt v0, (int32)s4; xori 1.
+            s1 = static_cast<int64_t>(m.s32(0x011E0074u)) >= static_cast<int64_t>(static_cast<int32_t>(static_cast<uint32_t>(s4)));
+            break;
+        case Range59:
+            // Not when +0xa8 is 0 and +0xa4 is -1; then the range on the prologue's -10000 flags (t2 / t5), both sides c.ole.s.
+            if (m.u32(t1 + 0xA8u) == 0u && m.s32(t1 + 0xA4u) == -1)
+                break;
+            s1 = range(m.f(t1 + k->off), F10000, false, false, f20, f21, true);
+            break;
+        case Range10k:
+        {
+            // The pre-test (none, a word, a byte), f0 loaded (the bc1t's delay slot), then the compares inline: c.olt.s against
+            // -10000 (in f1) and, unless below, c.ole.s; v1 (low) && v0 (high) through the shared tail at 0x10c903c / 0x10c85d4.
+            if (k->pre >= 0 && preZero())
+                break;
+            f0 = m.f(base(k->base) + k->off);
+            bool lo = true, hi = true;
+            if (!cmp(FPU_C_OLT_S(f20, minus10000)))
+                lo = cmp(FPU_C_OLE_S(f20, f0));
+            if (!cmp(FPU_C_OLT_S(f21, minus10000)))
+                hi = cmp(FPU_C_OLE_S(f0, f21));
+            s1 = lo && hi;
+            break;
+        }
+        case Range0Sq:
+        {
+            // The pre-test, f1 loaded, f0 = 0 (mtc1 zero): c.olt.s against 0 inline and, unless below, c.ole.s against the squares.
+            if (preZero())
+                break;
+            const float f1 = m.f(base(k->base) + k->off), f2 = FPU_MUL_S(f20, f20), f3 = FPU_MUL_S(f21, f21);
+            bool lo = true, hi = true;
+            if (!cmp(FPU_C_OLT_S(f20, zero)))
+                lo = cmp(FPU_C_OLE_S(f2, f1));
+            if (!cmp(FPU_C_OLT_S(f21, zero)))
+                hi = cmp(FPU_C_OLE_S(f1, f3));
+            s1 = lo && hi;
+            break;
+        }
+        case RangeSqPre:
+        {
+            // 0x1d: t0 + 0xe70 nonzero, x t0 + 0xee8; 0x19: t0 + 0x124 and t0 + 0x610 nonzero, x t0 + 0x5f0 + 0x98. f0 loaded
+            // before the s2 test; the -180 flags (s2 / s3), both sides c.ole.s against the squares.
+            const bool t19 = k->type == 0x19u;
+            if (t19 ? (m.u32(t0 + 0x124u) == 0u || m.u32(t0 + 0x610u) == 0u) : m.u32(t0 + 0xE70u) == 0u)
+                break;
+            f0 = m.f(t0 + (t19 ? 0x688u : 0xEE8u));
+            s1 = range(f0, F180, false, false, FPU_MUL_S(f20, f20), FPU_MUL_S(f21, f21), true);
+            break;
+        }
+        case Abort1a:
+        {
+            // t0 + 0x610 zero: the abort word 1; else v = t0 + 0x68c: the abort word (v == 0), s1 = 0 < v.
+            if (m.u32(t0 + 0x610u) == 0u)
+            {
+                abort = true;
+                break;
+            }
+            const int32_t v = m.s32(t0 + 0x68Cu);
+            abort = v == 0;
+            s1 = v > 0;
+            break;
+        }
+        case Slope28:
+            // GetGeometryPointerSurfaceSlopeDegree(t0 + 0xf70, a1 0x1e0f90) (jal 0x10c8600), its f0 against the -180 flags' range.
+            if (m.u32(t0 + 0xFBCu) == 0u)
+                break;
+            SET_GPR_U32(ctx, 4, t0 + 0xF70u);
+            SET_GPR_U32(ctx, 5, 0x001E0F90u);
+            call(kSlopeDegree, 0x010C8608u);
+            s1 = range(ctx->f[0], F180, false, false, f20, f21, false);
+            break;
+        case Obj32:
+        {
+            // GetGeometryPointerObject(t0 + off) (jal 0x10c86ac), GetCharacterClass of it (jal 0x10c86b8, the leaf here), +0x750 == s0.
+            if (m.u32(t0 + static_cast<uint32_t>(k->pre)) == 0u)
+                break;
+            SET_GPR_U32(ctx, 4, t0 + k->off);
+            const uint32_t g = static_cast<uint32_t>(call(kGeometryObject, 0x010C86B4u));
+            s1 = m.u32(charClass(g) + 0x750u) == recordS0();
+            break;
+        }
+        case Cvt44:
+            // cvt.s.w of the word at a0 + 0xc; the -180 flags (s2 / s3), c.lt.s low, c.ole.s high.
+            s1 = range(FPU_CVT_S_W(m.s32(a0 + 0xCu)), F180, true, false, f20, f21, true);
+            break;
+        case RangeInd:
+            // The -10000 flags (t2 / t5), x at *(t0 + 0x19c) + 0x88, c.lt.s both sides.
+            s1 = range(m.f(m.u32(t0 + 0x19Cu) + 0x88u), F10000, true, true, f20, f21, true);
+            break;
+        case Group4c:
+        {
+            // isysGroupForFirst(t0 + 0x10e4, 0): each member fp until one has a layout (its first live geometry entry of
+            // GetScrLwsOriClass(fp), else GetLayoutClass(fp) when its +0x124 is set); then the abort word unless this object's own
+            // layout is in it (GetScrLwsOriClass(s6)'s entries against GetLayoutClass(GetGeometryPointerObject(fp's class + 0xc0)),
+            // or with no such class the geometry object is s6), else the mask on GetGeometryPointerSurfaceAttribute(sp, layout +
+            // 0xc0). isysGroupForExit(fp, 0) when fp is not 0.
+            SET_GPR_U32(ctx, 4, t0 + 0x10E4u);
+            SET_GPR_U64(ctx, 5, 0u);
+            uint64_t grp = call(kGroupFirst, 0x010C7D04u);
+            uint32_t fp = 0u;
+            if (grp != 0u)
+            {
+                fp = m.u32(static_cast<uint32_t>(grp));
+                for (;;)
+                {
+                    uint64_t s3 = 0u;
+                    SET_GPR_U32(ctx, 4, fp);
+                    const uint64_t lws = call(kScrLwsOriClass, 0x010C7D24u);
+                    if (lws != 0u)
+                    {
+                        const uint32_t l = static_cast<uint32_t>(lws), set = m.u32(l + 0x11F8u);
+                        uint32_t e = m.u32(l + 0x1200u);
+                        for (int32_t i = 0; i < m.s32(set + 0x30u); ++i, e += 0x50u)
+                        {
+                            const uint32_t v = m.u32(e);
+                            if (v != 0u && m.u32(v + 0x144u) != 0u)
+                            {
+                                s3 = sx(v + 0x20u);
+                                break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        SET_GPR_U32(ctx, 4, fp);
+                        s3 = call(kLayoutClass, 0x010C7D90u);
+                        if (m.u32(static_cast<uint32_t>(s3) + 0x124u) == 0u)
+                            s3 = 0u;
+                    }
+                    if (s3 != 0u)
+                    {
+                        bool s7 = false;
+                        SET_GPR_U32(ctx, 4, fp);
+                        const uint32_t lc0 = static_cast<uint32_t>(call(kLayoutClass, 0x010C7DB0u));
+                        if (m.u32(lc0 + 0x124u) != 0u)
+                        {
+                            SET_GPR_U64(ctx, 4, a0In64);
+                            const uint64_t s2 = call(kScrLwsOriClass, 0x010C7DC8u);
+                            SET_GPR_U32(ctx, 4, lc0 + 0xC0u);
+                            const uint64_t g = call(kGeometryObject, 0x010C7DD4u);
+                            if (s2 == 0u)
+                                s7 = g == a0In64; // xor; movn
+                            else
+                            {
+                                const uint32_t s2l = static_cast<uint32_t>(s2);
+                                uint32_t e = m.u32(s2l + 0x1200u); // the jal's delay slot: before the call
+                                SET_GPR_U64(ctx, 4, g);
+                                const uint64_t lc = call(kLayoutClass, 0x010C7DE4u);
+                                const uint32_t set = m.u32(s2l + 0x11F8u);
+                                for (int32_t i = 0; i < m.s32(set + 0x30u); ++i, e += 0x50u)
+                                {
+                                    const uint32_t v = m.u32(e);
+                                    if (v != 0u && sx(v + 0x20u) == lc)
+                                    {
+                                        s7 = true;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        if (s7)
+                        {
+                            SET_GPR_U32(ctx, 4, sp);
+                            SET_GPR_U32(ctx, 5, static_cast<uint32_t>(s3) + 0xC0u);
+                            call(kSurfaceAttribute, 0x010C7E60u);
+                            s1 = maskTest(m.u64(sp));
+                        }
+                        else
+                            abort = true;
+                        break;
+                    }
+                    SET_GPR_U64(ctx, 4, grp);
+                    SET_GPR_U64(ctx, 5, 0u);
+                    grp = call(kGroupNext, 0x010C7EA0u);
+                    if (grp == 0u)
+                        break;
+                    fp = m.u32(static_cast<uint32_t>(grp));
+                }
+            }
+            if (fp != 0u)
+            {
+                SET_GPR_U32(ctx, 4, fp);
+                SET_GPR_U64(ctx, 5, 0u);
+                call(kGroupExit, 0x010C7EBCu);
+            }
+            break;
+        }
         case None:
             break;
         }
-        // The epilogue: +0x28 = 0 inverts.
-        const bool result = m.u32(c + 0x28u) == 0u ? !s1 : s1;
+        // The epilogue: the abort word set gives 0; else +0x28 = 0 inverts.
+        const bool result = abort ? false : (m.u32(c + 0x28u) == 0u ? !s1 : s1);
         if (!f0FromCtx)
             ctx->f[0] = f0;
         ctx->fcr31 = fcr31;
@@ -555,13 +881,12 @@ namespace decomp_ctrldef
 
 // ---- Round D3 (switch d1native, d1_native.h): manager_sub_010C7B28 as native C++ (full) ---------------------------------
 // The adapter condD3 reads a0-a3 once; the core d3c::condD3Core is the Fast path of condImpl on d1::Mem with C++ parameters:
-// the case from kIndex (the jump table's entry checked against it, round 43's cases only with hotlist on), the prologue's
+// the case from kIndex (every type has one, round NB13), the prologue's
 // compare (f20 < 0: the condition bit the six compares leave), the range / mask / bit / word / record tests as condImpl's,
 // the float compares on the operands' bit patterns by FPU_C_OLT_S / OLE_S's key (exact for every pattern, integer), the
-// squared bounds by d1::mul. What it does not do returns -1 before anything is written and the adapter runs the old body:
-// the Surface cases (types 0x58 / 0x27: GetGeometryPointerSurfaceAttribute is a guest call, its result on the frame), the
-// types without a native case (the recompiled function), a jump table not as expected, round 43's cases with hotlist off,
-// SOTC_CTRLDEF_STATS set. The exit writes what the old body leaves: v0 (0 / 1), f0 (0 or the last tested value), fcr31's
+// squared bounds by d1::mul. What it does not do returns -1 before anything is written and the adapter runs the old body
+// (complete since round NB13): the Surface cases (types 0x58 / 0x27 / 0x48: GetGeometryPointerSurfaceAttribute is a guest
+// call, its result on the frame), round NB13's kinds (guest calls, the abort word, the inline compares), SOTC_CTRLDEF_STATS set. The exit writes what the old body leaves: v0 (0 / 1), f0 (0 or the last tested value), fcr31's
 // condition bit, sp / ra. The core is exported (external linkage) for the callers converted in D3 (CheckControlDef,
 // manager_sub_010C9B10, manager_sub_010CA230), with condD3Ready(runtime) for their adapters' gate.
 namespace decomp_ctrldef
@@ -605,10 +930,9 @@ namespace decomp_ctrldef
         {
             const uint32_t type = m.u32(c);
             const bool inTable = type - 2u < 0x82u;
-            const Case *k = inTable ? (kIndex.at[type] ? &kCases[kIndex.at[type] - 1u] : nullptr) : &kOutOfRange;
-            if (!k || (k->r43 && !hotList) || k->kind == Surface)
-                return -1;
-            if (inTable && m.u32(kTable + (type - 2u) * 4u) != k->target)
+            const Case *k = inTable ? &kCases[kIndex.at[type] - 1u] : &kOutOfRange;
+            (void)hotList; // (round NB13: every case is native whatever the switch; the old body has the ones below)
+            if (k->kind == Surface || k->kind > ByteZero) // the guest calls, the abort word, round NB13's cases: the old body
                 return -1;
             const uint32_t b20 = m.u32(c + 4u), b21 = m.u32(c + 0xCu);
             const uint32_t k20 = d3CondKey(b20), k21 = d3CondKey(b21);

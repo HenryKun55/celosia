@@ -2331,7 +2331,6 @@ namespace lift_d1
     LiftFn gamecore_sub_013F78A8;
     LiftFn gamecore_sub_013F7F38;
     LiftFn gamecore_sub_013F8380;
-    LiftFn gamecore_sub_013F8668;
     LiftFn gamecore_sub_013F96B0;
     LiftFn gamecore_sub_013F9910;
     LiftFn gamecore_sub_013F9BA8;
@@ -3649,7 +3648,6 @@ namespace lift_d1
     LiftFn manager_sub_010A21F8;
     LiftFn manager_sub_010A4120;
     LiftFn manager_sub_010A8E38;
-    LiftFn manager_sub_010A9EA8;
     LiftFn manager_sub_010ABC48;
     LiftFn manager_sub_010AD048;
     LiftFn manager_sub_010AD418;

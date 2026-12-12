@@ -35,6 +35,7 @@
 #include "a9cmp.h"
 #include "s9rt.h"
 #include "d1_native.h"
+#include "struct_copy.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -350,17 +351,22 @@ namespace decomp_leaves
 // 0x654-byte camera parameter record copied, a1 to a0 (the compiler's
 // structure copy: words, 32-byte runs by doubleword or by ldl / sdl pairs
 // when unaligned, back to back). Natively a plain copy when the two do not
-// overlap (the runs' order would matter then: the recompiled code) and both
-// are in main RAM; v0 the last word, as the code's last load.
+// overlap and both are in main RAM; otherwise (round NB13) the code's own
+// runs in its order (struct_copy.h, proved against the ELF's instructions by
+// tools/nb13_copycheck.py); v0 the last word, as the code's last load.
 namespace decomp_leaves
 {
     void cameraParamCopy(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         constexpr uint32_t kBytes = 0x654u;
         const uint32_t to = GPR_U32(ctx, 4), from = GPR_U32(ctx, 5);
-        if (!sotc_decomp::leavesOn() || to >= PS2_RAM_SIZE - kBytes || from >= PS2_RAM_SIZE - kBytes ||
-            (to < from + kBytes && from < to + kBytes))
-            return sotc_decomp::recompiled(0x014274A8u)(rdram, ctx, runtime);
+        // Round NB13: an overlapping pair, or one outside main RAM, as the code's own runs (struct_copy.h: each 32-byte run
+        // and each tail read whole before it is written, block after block); v0 the last word as its last load read it.
+        if (to >= PS2_RAM_SIZE - kBytes || from >= PS2_RAM_SIZE - kBytes || (to < from + kBytes && from < to + kBytes))
+        {
+            SET_GPR_S32(ctx, 2, static_cast<int32_t>(struct_copy::paramCopy(struct_copy::GuestMem{rdram, ctx, runtime}, to, from)));
+            return returnTo(ctx);
+        }
         // Round S9 (s9rt kCopy): the copy without newlib's long-copy call (sceClibMemcpy); the same bytes.
         if (s9rt::on(s9rt::kCopy))
         {

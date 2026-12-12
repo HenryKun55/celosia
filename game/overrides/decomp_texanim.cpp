@@ -22,7 +22,8 @@
 // clamping), on locals; iosGetCosf / iosGetSinf stay guest calls (only for
 // textures with a wave), iosDlGetWorkBufId is read directly (it returns
 // *(0x2132f0), v1 = 0x2132d8). v0 and f0 as the original leaves them.
-// Pointers outside plain RAM go to the recompiled code.
+// Every case native (round NB13: pointers outside plain RAM through the
+// runtime's slow paths).
 #include "sotc_decomp.h"
 
 #include "ps2_runtime_macros.h"
@@ -34,7 +35,6 @@ namespace decomp_texanim
 {
     using sotc_decomp::returnTo;
 
-    constexpr uint32_t kTexAnim = 0x010A9EA8u;
     constexpr uint32_t kSizes = 0x01192280u;   // palette entries per format
     constexpr uint32_t kSwizzle = 0x01192370u; // CSM1 entry order
     constexpr uint32_t kGetWorkBufId = 0x001C0138u;
@@ -52,14 +52,21 @@ namespace decomp_texanim
         return b;
     }
 
+    // Round NB13: main RAM directly, any other address through the runtime's slow paths (ps2_guest_mem), as the code's loads
+    // and stores go; so no pointer goes to the recompiled code.
     struct Ram
     {
         uint8_t *rdram;
-        uint8_t *p(uint32_t a) const { return rdram + (a & PS2_RAM_MASK); }
+        R5900Context *ctx;
+        PS2Runtime *rt;
+        static bool direct(uint32_t a, uint32_t size) { return a <= PS2_RAM_SIZE - size; }
         uint32_t u32(uint32_t a) const
         {
             uint32_t v;
-            std::memcpy(&v, p(a), 4);
+            if (PS2_EXPECT(direct(a, 4u), 1))
+                std::memcpy(&v, rdram + a, 4);
+            else
+                v = ps2_guest_mem::read32(rdram, ctx, rt, a);
             return v;
         }
         int32_t s32(uint32_t a) const { return static_cast<int32_t>(u32(a)); }
@@ -67,17 +74,35 @@ namespace decomp_texanim
         uint16_t u16(uint32_t a) const
         {
             uint16_t v;
-            std::memcpy(&v, p(a), 2);
+            if (PS2_EXPECT(direct(a, 2u), 1))
+                std::memcpy(&v, rdram + a, 2);
+            else
+                v = ps2_guest_mem::read16(rdram, ctx, rt, a);
             return v;
         }
         void put16(uint32_t a, uint32_t v) const
         {
             const uint16_t h = static_cast<uint16_t>(v);
-            std::memcpy(p(a), &h, 2);
+            if (PS2_EXPECT(direct(a, 2u), 1))
+                std::memcpy(rdram + a, &h, 2);
+            else
+                ps2_guest_mem::write16(rdram, ctx, rt, a, h);
         }
-        void put32(uint32_t a, uint32_t v) const { std::memcpy(p(a), &v, 4); }
-        uint8_t u8(uint32_t a) const { return *p(a); }
-        void put8(uint32_t a, uint32_t v) const { *p(a) = static_cast<uint8_t>(v); }
+        void put32(uint32_t a, uint32_t v) const
+        {
+            if (PS2_EXPECT(direct(a, 4u), 1))
+                std::memcpy(rdram + a, &v, 4);
+            else
+                ps2_guest_mem::write32(rdram, ctx, rt, a, v);
+        }
+        uint8_t u8(uint32_t a) const { return PS2_EXPECT(direct(a, 1u), 1) ? rdram[a] : ps2_guest_mem::read8(rdram, ctx, rt, a); }
+        void put8(uint32_t a, uint32_t v) const
+        {
+            if (PS2_EXPECT(direct(a, 1u), 1))
+                rdram[a] = static_cast<uint8_t>(v);
+            else
+                ps2_guest_mem::write8(rdram, ctx, rt, a, static_cast<uint8_t>(v));
+        }
     };
 
     bool plain(uint32_t a, uint32_t size)
@@ -99,7 +124,7 @@ namespace decomp_texanim
     // rare cases).
     __attribute__((noinline)) void texAnimExact(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        const Ram ram{rdram};
+        const Ram ram{rdram, ctx, runtime};
         uint32_t fcr31 = ctx->fcr31;
         auto cond = [&](bool c)
         {
@@ -115,27 +140,27 @@ namespace decomp_texanim
             return returnTo(ctx);
         }
 
-        // Rare cases to the recompiled code, before anything is written.
+        // Round NB13: every case here (any pointer through Ram, any count / buffer id: the code's own signed loop; the jal at
+        // 0x10aa2ac is constant code, iosDlGetWorkBufId, read from the ELF). Off the game thread (round 64's worker) a record
+        // outside plain RAM is still left to the game thread, before anything is written (t_bail).
         const uint32_t s3 = ram.u32(GPR_U32(ctx, 4) + 0x20u);
         const uint32_t r = s3 + 0x20u; // s0
-        const bool inlineId = sotc_decomp::jalTarget(rdram, 0x010AA2ACu) == kGetWorkBufId;
-        const uint32_t s1 = plain(s3, 0xA0u) ? ram.u32(s3 + 0xCu) : 0u;
-        bool ok = plain(GPR_U32(ctx, 4) + 0x20u, 4u) && plain(s3, 0xA0u) && inlineId && plain(s1, 0x60u);
-        if (ok)
+        const uint32_t s1 = ram.u32(s3 + 0xCu);
+        if (t_offThread)
         {
-            const uint32_t id = ram.u32(0x002132F0u);
-            const int32_t count = ram.s32(kSizes + (ram.u32(s3 + 0x1Cu) & 0x3Fu) * 4u);
-            ok = id < 4u && count >= 0 && count <= 1024 && plain(ram.u32(s1 + 0x40u), 4u * 1024u) &&
-                 plain(ram.u32(s1 + 0x44u + id * 4u), 4u * 1024u);
-        }
-        if (!ok)
-        {
-            if (t_offThread)
+            bool ok = plain(GPR_U32(ctx, 4) + 0x20u, 4u) && plain(s3, 0xA0u) && plain(s1, 0x60u);
+            if (ok)
+            {
+                const uint32_t id = ram.u32(0x002132F0u);
+                const int32_t count = ram.s32(kSizes + (ram.u32(s3 + 0x1Cu) & 0x3Fu) * 4u);
+                ok = id < 4u && count >= 0 && count <= 1024 && plain(ram.u32(s1 + 0x40u), 4u * 1024u) &&
+                     plain(ram.u32(s1 + 0x44u + id * 4u), 4u * 1024u);
+            }
+            if (!ok)
             {
                 t_bail = true;
                 return;
             }
-            return sotc_decomp::recompiled(kTexAnim)(rdram, ctx, runtime);
         }
 
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp1 = sp0 - 0x50u;

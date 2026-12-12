@@ -21,13 +21,13 @@
 // b30 / b3c / b40, the pulse phase, 013F78A8's history and b44, in the
 // original's operations and order; the draws, the texture request and the
 // layer push / pop are left out (the display list's packets for that
-// frame differ, nothing else). Otherwise the recompiled 013F8668 runs.
-// SOTC_LIFEBAR_SHORTCUT=0: always the recompiled one.
+// frame differ, nothing else). Otherwise (round NB13) 013F8668 natively as
+// its code is (ringShown). SOTC_LIFEBAR_SHORTCUT=0: always ringShown.
 //
 // 013F8958 tail-jumps (j) into 013F8668: the recompiler makes that a
 // direct C++ call past the function table, so 8958 is here too (its own
-// part as the recompiled code, then 8668's native, or the recompiled 8668
-// when the table does not hold the native: SOTC_DECOMP_SKIP).
+// part natively, then 8668's native, or 8668 through the table when it does
+// not hold the native: SOTC_DECOMP_SKIP).
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
 
@@ -188,11 +188,184 @@ namespace decomp_lifebar
                !FPU_C_OLT_S(zero, bitsF(ramWord(rdram, kFlash2)));
     }
 
+    // Round NB13: 013F8668 with the ring shown, natively (its own 188 instructions; what it draws stays in the guest functions
+    // it calls). Its float operations as the code's (the recompiler's _SF forms where it has them), the condition bit at each
+    // compare, the registers each call reads set as the code sets them (a1 / f12 left as the call before left them where
+    // the code does not set them), s0-s2 and f20-f22 holding the code's values over the calls and their entry values at the
+    // end (its epilogue), the calls with their own return addresses (the gsReg hook tells the ring's writes by them) on the
+    // code's frame (sp - 0x5c0; a0 = the frame, a1 = frame + 0x2c0: the point arrays).
+    constexpr uint32_t kSinf = 0x001BDF00u, kPushLayer = 0x001C0210u, kSearchMop = 0x010AB3A8u, kTexTrans = 0x010AAD48u,
+                       kGsBegin = 0x001C39E8u, kGsReg = 0x001C5B00u, kGsEnd = 0x001C3AD0u, kPopLayer = 0x001BF8C0u, kRingA = 0x013F6B20u,
+                       kRingB = 0x013F7178u, kRingGlow = 0x013F78A8u, kRingC = 0x013F75D0u, kFlashNormal = 0x013F7F38u,
+                       kFlashAdd = 0x013F8380u, kRingMop = 0x0146B660u;
+    void ringShown(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x5C0u;
+        const uint64_t s0In = GPR_U64(ctx, 16), s1In = GPR_U64(ctx, 17), s2In = GPR_U64(ctx, 18);
+        const float f20In = ctx->f[20], f21In = ctx->f[21], f22In = ctx->f[22];
+        float *f = ctx->f;
+        auto cond = [&](bool c) { ctx->fcr31 = c ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u); return c; };
+        auto call = [&](uint32_t target, uint32_t raAfter) { sotc_decomp::callGuest(rdram, ctx, runtime, target, raAfter, sp); };
+        auto putF = [&](uint32_t a, float v) { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 4); };
+        auto getF = [&](uint32_t a) { return bitsF(ramWord(rdram, a)); };
+
+        f[22] = FPU_MOV_S(f[12]);
+        call(kGripRatio, 0x013F8690u);
+        f[1] = FPU_MOV_S(f[0]);
+        f[0] = bitsF(0x40E00000u);
+        f[20] = bitsF(0x3F800000u);
+        const bool seven = cond(FPU_C_OLE_S(f[0], f[1]));
+        putF(kB30, f[1]);
+        // b3c: 0 at 7 and over, 1 at 1 and under, else -(x - 1) / 6 + 1.
+        if (seven)
+            putF(kB3C, bitsF(0u));
+        else if (cond(FPU_C_OLE_S(f[1], f[20])))
+            putF(kB3C, f[20]);
+        else
+        {
+            f[0] = FPU_SUB_S(f[1], f[20]);
+            f[1] = bitsF(0x40C00000u);
+            f[0] = FPU_NEG_S(f[0]);
+            f[0] = ps2FpuDivide(ctx->fcr31, f[0], f[1]);
+            f[0] = FPU_ADD_S(f[0], f[20]);
+            putF(kB3C, f[0]);
+        }
+        // b40 the same of b50 x b30.
+        f[2] = getF(kB30);
+        f[1] = bitsF(0x40E00000u);
+        f[0] = getF(kB50);
+        f[0] = FPU_MUL_S(f[0], f[2]);
+        if (cond(FPU_C_OLE_S(f[1], f[0])))
+            putF(kB40, bitsF(0u));
+        else
+        {
+            f[2] = bitsF(0x3F800000u);
+            if (cond(FPU_C_OLE_S(f[0], f[2])))
+                putF(kB40, f[2]);
+            else
+            {
+                f[0] = FPU_SUB_S(f[0], f[2]);
+                f[1] = bitsF(0x40C00000u);
+                f[0] = FPU_NEG_S(f[0]);
+                f[0] = ps2FpuDivide(ctx->fcr31, f[0], f[1]);
+                f[0] = FPU_ADD_S(f[0], f[2]);
+                putF(kB40, f[0]);
+            }
+        }
+        // The pulse: f20 = 1, or with (0.5 - b50) x 2 above 0 the phase advanced and 1 + (sin(phase) + 1) x 0.5 x 1.5.
+        f[21] = bitsF(0x3F000000u);
+        f[0] = getF(kB50);
+        f[1] = bitsF(0u);
+        f[0] = FPU_SUB_S(f[21], f[0]);
+        f[20] = bitsF(0x3F800000u);
+        f[12] = FPU_ADD_SF(f[0], f[0]);
+        if (!cond(FPU_C_OLE_S(f[12], f[1])))
+        {
+            f[5] = bitsF(0x41200000u);
+            f[1] = FPU_SUB_SF(f[20], f[12]);
+            f[3] = bitsF(kPi);
+            f[2] = bitsF(0x40400000u);
+            f[3] = FPU_MUL_S(f[22], f[3]);
+            f[4] = bitsF(0x41F00000u);
+            f[2] = FPU_MUL_SF(f[12], f[2]);
+            f[0] = getF(kPhase);
+            f[1] = FPU_MUL_SF(f[1], f[5]);
+            f[3] = FPU_MUL_SF(f[3], f[4]);
+            f[1] = FPU_ADD_SF(f[1], f[2]);
+            f[12] = ps2FpuDivide(ctx->fcr31, f[3], f[1]);
+            f[0] = FPU_ADD_S(f[0], f[12]);
+            putF(kPhase, f[0]);
+            f[12] = FPU_MOV_S(f[0]);
+            call(kSinf, 0x013F8804u);
+            f[1] = bitsF(0x3FC00000u);
+            f[0] = FPU_ADD_S(f[0], f[20]);
+            f[0] = FPU_MUL_S(f[0], f[21]);
+            f[0] = FPU_MUL_SF(f[0], f[1]);
+            f[20] = FPU_ADD_S(f[0], f[20]);
+        }
+        f[21] = bitsF(0u);
+        // The rings on layer 0x19 with the ring's texture.
+        SET_GPR_S32(ctx, 4, 0x19);
+        call(kPushLayer, 0x013F8828u);
+        SET_GPR_U32(ctx, 4, kRingMop);
+        call(kSearchMop, 0x013F8834u);
+        SET_GPR_U64(ctx, 4, GPR_U64(ctx, 2));
+        SET_GPR_U64(ctx, 5, 0u);
+        SET_GPR_U64(ctx, 6, 0u);
+        call(kTexTrans, 0x013F8844u);
+        call(kGsBegin, 0x013F884Cu);
+        SET_GPR_S32(ctx, 4, 0x47);
+        SET_GPR_S32(ctx, 5, 0x00031001);
+        call(kGsReg, 0x013F885Cu);
+        SET_GPR_S32(ctx, 4, 0x42);
+        SET_GPR_U64(ctx, 5, (0x80ull << 32) | 0x44u);
+        call(kGsReg, 0x013F8870u);
+        const uint32_t points = sp + 0x2C0u; // s1
+        SET_GPR_U32(ctx, 17, points);
+        f[12] = FPU_MOV_S(f[20]);
+        SET_GPR_U32(ctx, 4, sp);
+        SET_GPR_U32(ctx, 5, points);
+        call(kRingA, 0x013F8884u);
+        SET_GPR_U32(ctx, 4, sp);
+        call(kRingB, 0x013F888Cu);
+        SET_GPR_U32(ctx, 5, points);
+        SET_GPR_U32(ctx, 4, sp);
+        call(kRingGlow, 0x013F8898u);
+        SET_GPR_U32(ctx, 4, sp);
+        call(kRingC, 0x013F88A0u);
+        call(kGsEnd, 0x013F88A8u);
+        // The two flashes (entries 0x11f85f0 / 0x11f8608: +0x14 their level) while either is above 0.
+        constexpr uint32_t kFlashEntry1 = 0x011F85F0u, kFlashEntry2 = 0x011F8608u;
+        SET_GPR_U32(ctx, 16, kFlashEntry1);
+        f[0] = getF(kFlashEntry1 + 0x14u);
+        bool any = cond(FPU_C_OLT_S(f[21], f[0]));
+        SET_GPR_U32(ctx, 18, 0x01200000u);
+        if (!any)
+        {
+            f[0] = getF(kFlashEntry2 + 0x14u);
+            any = cond(FPU_C_OLT_S(f[21], f[0]));
+        }
+        if (any)
+        {
+            call(kGsBegin, 0x013F88DCu);
+            SET_GPR_S32(ctx, 4, 8);
+            SET_GPR_U64(ctx, 5, 0u);
+            call(kGsReg, 0x013F88E8u);
+            f[0] = getF(kFlashEntry1 + 0x14u);
+            if (cond(FPU_C_OLT_S(f[21], f[0])))
+            {
+                SET_GPR_U32(ctx, 4, kFlashEntry1);
+                SET_GPR_U32(ctx, 6, points);
+                SET_GPR_U32(ctx, 5, sp);
+                call(kFlashNormal, 0x013F8908u);
+            }
+            SET_GPR_U32(ctx, 4, kFlashEntry2);
+            f[0] = getF(kFlashEntry2 + 0x14u);
+            if (cond(FPU_C_OLT_S(f[21], f[0])))
+            {
+                SET_GPR_U32(ctx, 5, sp);
+                call(kFlashAdd, 0x013F8924u);
+            }
+            call(kGsEnd, 0x013F892Cu);
+        }
+        call(kPopLayer, 0x013F8934u);
+        // The epilogue.
+        SET_GPR_U64(ctx, 16, s0In);
+        SET_GPR_U64(ctx, 17, s1In);
+        SET_GPR_U64(ctx, 18, s2In);
+        f[20] = f20In;
+        f[21] = f21In;
+        f[22] = f22In;
+        SET_GPR_U32(ctx, 29, sp0);
+        SET_GPR_U32(ctx, 31, ra0);
+        returnTo(ctx);
+    }
+
     void ring(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         ctx->pc = kRing;
         if (!shortcutOn() || !ringHidden(rdram))
-            return sotc_decomp::recompiled(kRing)(rdram, ctx, runtime);
+            return ringShown(rdram, ctx, runtime);
         const float dt = ctx->f[12];
         const uint32_t sp = GPR_U32(ctx, 29), ra = GPR_U32(ctx, 31);
         sotc_decomp::callGuest(rdram, ctx, runtime, kGripRatio, 0x013F8690u, sp - 0x5C0u);

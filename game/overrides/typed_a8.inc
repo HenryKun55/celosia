@@ -60,12 +60,6 @@ inline uint64_t manager_sub_01116108(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
     return z2::manager_sub_01116108(a0, a1, a2, a3, t0, t1, t2, t3, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vf17, io_vf29, io_vf30, io_vf31, io_vacc, io_h11, xo);
 }
 
-// CopyMultiMatrix (0x1132ec8): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3 xo[3]=t0 xo[4]=t1; VU0 in -, out h6 h7 h8 h9, relocated calls 1, frame 48 bytes, 0 slot accesses) // z3: the body is z2::CopyMultiMatrix (tools/z3b_rewrite.py)
-inline void CopyMultiMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9, uint64_t *xo = nullptr)
-{
-    z2::CopyMultiMatrix(a0, a1, a2, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9, xo);
-}
-
 // iosDumpDMAStatus (0x1c0508): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3 xo[3]=t0 xo[4]=t1 xo[5]=t2 xo[6]=t3; VU0 in -, out h2)
 inline uint64_t iosDumpDMAStatus(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
 {

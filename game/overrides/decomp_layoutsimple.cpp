@@ -19,8 +19,8 @@
 // The flags byte is read again where the original reads it. v0: f12's bits
 // or the address 0x1e0f90; f0 = 0 (the last compare's), fcr31's condition
 // bit as it leaves it. The products are decomp_layout's (exact, the rows
-// clamped once). A negative bone count, SOTC_MOTION=0, or a helper jal site
-// that names another function: the recompiled code.
+// clamped once). Every case native (round NB13: a negative bone count runs
+// the code's own 32-bit loops; no switch, no site check).
 #include "sotc_decomp.h"
 #include "d1_native.h"
 
@@ -33,7 +33,6 @@ namespace decomp_layoutsimple
 {
     using sotc_decomp::returnTo;
 
-    constexpr uint32_t kSimple = 0x010EED58u;
     constexpr uint32_t kScaleMatrix = 0x001B92D0u, kGetScaleMatrix = 0x001B9C88u, kScaleInverse = 0x001BE980u;
 
     struct M4
@@ -112,9 +111,10 @@ namespace decomp_layoutsimple
         const uint32_t o = GPR_U32(ctx, 4);
         int16_t count16;
         std::memcpy(&count16, rdram + ((o + 0x1B4u) & PS2_RAM_MASK), 2);
-        if (!sotc_decomp::motionOn() || count16 < 0 || !sitesOk(rdram))
-            return sotc_decomp::recompiled(kSimple)(rdram, ctx, runtime);
-        const int32_t count = count16;
+        // Round NB13: the loops count as the code does (lh; addiu -1; down to -1, or beqz first): (uint32)count times, modulo
+        // 2^32, so a negative count runs its 2^32 - |count| times over wrapping addresses as on the PS2. The helper calls go to
+        // their jal sites' targets whatever they name (read at each call), so no site check either.
+        const uint32_t count = static_cast<uint32_t>(static_cast<int32_t>(count16));
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x180u;
         const float f12 = ctx->f[12];
         const __m128 v0 = ctx->vu0_vf[0];
@@ -188,7 +188,7 @@ namespace decomp_layoutsimple
             if (flags & 0x10u)
             {
                 const uint32_t out = r.u32(o + 0x164u);
-                for (int32_t i = 0; i < count; ++i)
+                for (uint32_t i = 0; i != count; ++i)
                     r.put(out + i * 0x40u, inverseRigid(r.m(bones + i * 0x40u), v0));
             }
             flags = r.u8(o + 0x1BCu);
@@ -197,7 +197,7 @@ namespace decomp_layoutsimple
             const uint32_t scaled = r.u32(o + 0x15Cu);
             // iosScaleMatrixV(out, in, +0x90): rows x, y, z times the scale's x, y, z.
             const bool scaleNative = sotc_decomp::jalTarget(rdram, 0x010EEF48u) == kScaleMatrix;
-            for (int32_t i = 0; i < count; ++i)
+            for (uint32_t i = 0; i != count; ++i)
             {
                 const uint32_t out = scaled + i * 0x40u, in = bones + i * 0x40u;
                 SET_GPR_U32(ctx, 6, o + 0x90u);
@@ -224,7 +224,7 @@ namespace decomp_layoutsimple
                 const uint32_t out = r.u32(o + 0x16Cu), local = r.u32(o + 0x168u);
                 call(0x010EEF78u, sp, o + 0xB0u); // iosGetScaleMatrixV(sp, +0xb0)
                 const M4 s = r.m(sp);
-                for (int32_t i = 0; i < count; ++i)
+                for (uint32_t i = 0; i != count; ++i)
                 {
                     const M4 t = mul(s, r.m(local + i * 0x40u));
                     r.put(sp + 0x40u, t);
@@ -246,7 +246,7 @@ namespace decomp_layoutsimple
             }
             call(0x010EF0D4u, sp + 0x40u, sp + 0x80u); // iosGetScaleMatrixV(sp + 0x40, sp + 0x80)
             const M4 s = r.m(sp + 0x40u);
-            for (int32_t i = 0; i < count; ++i)
+            for (uint32_t i = 0; i != count; ++i)
             {
                 const M4 t = mul(s, r.m(inverses + i * 0x40u));
                 const M4 inv = inverseRigid(r.m(local + i * 0x40u), v0);
