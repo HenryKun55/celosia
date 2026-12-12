@@ -4182,7 +4182,7 @@ namespace decomp_walk
             }
             g_tPlan = g_tDraw = 0;
         }
-        uint64_t g_walks = 0, g_planned = 0, g_declined = 0, g_entries = 0, g_checked = 0, g_differ = 0;
+        uint64_t g_walks = 0, g_planned = 0, g_declined = 0, g_entries = 0, g_checked = 0, g_differ = 0, g_replans = 0;
         inline bool on()
         {
             static const bool v = [] { const char *e = ps2_diag::env("SOTC_PF6_SPLIT"); return !(e && e[0] == '0'); }();
@@ -4191,6 +4191,20 @@ namespace decomp_walk
         inline bool check()
         {
             static const bool v = [] { const char *e = ps2_diag::env("SOTC_PF6_DRAWCHECK"); return e && e[0] == '1'; }();
+            return v;
+        }
+        // While split, draw95's join (the particle geodisps put in the list inside the draw loop when the particle job ends)
+        // is made in the light pass (join95), so the whole list is planned at once (default). SOTC_PF6_JOIN95=0: draw95 as
+        // before, the plan's rest made again from the loop's node at its join (not met on the boss, ride7 and shrine routes:
+        // draw95's join never came inside the loop there; untested).
+        inline bool noDraw95()
+        {
+            static const bool v = [] { const char *e = ps2_diag::env("SOTC_PF6_JOIN95"); return !(e && e[0] == '0'); }();
+            return v;
+        }
+        inline int ab()
+        {
+            static const int v = [] { const char *e = ps2_diag::env("SOTC_PF6_AB"); return e ? std::atoi(e) : 0; }();
             return v;
         }
         // The journal on for the draw half (check: the immediate locks recorded too, with the words they may write).
@@ -4255,8 +4269,8 @@ namespace decomp_walk
         {
             if (++g_walks % 600u)
                 return;
-            std::fprintf(stderr, "[pf6] walks %llu: planned %llu declined %llu entries %.1f/walk | locks journalled %llu applied %llu v0 differ %llu",
-                         (unsigned long long)g_walks, (unsigned long long)g_planned, (unsigned long long)g_declined,
+            std::fprintf(stderr, "[pf6] walks %llu: planned %llu (replanned at draw95's join %llu) declined %llu entries %.1f/walk | locks journalled %llu applied %llu v0 differ %llu",
+                         (unsigned long long)g_walks, (unsigned long long)g_planned, (unsigned long long)g_replans, (unsigned long long)g_declined,
                          g_planned ? static_cast<double>(g_entries) / static_cast<double>(g_planned) : 0.0, (unsigned long long)pf6j::g_recorded,
                          (unsigned long long)pf6j::g_applied, (unsigned long long)pf6j::g_v0Differ);
             if (check())
@@ -4946,8 +4960,13 @@ namespace decomp_walk
             // Round 95 (draw95): the held particle geodisps wait for the draw
             // loop (below); otherwise (join95) the light pass joins them.
             // Round PF6: split (the plan needs the whole list before the draw half): the join in the light pass (join95).
-            const bool split = pf6s::on() && t4bt != nullptr && !sotc_decomp::onWorkerLane(runtime) && decomp_isys::pf6JournalReady(runtime);
-            bool pending95 = !late95::g_deferred.empty() && sotc_decomp::draw95On() && !split;
+            // SOTC_PF6_AB (measuring): 1 = the split on even game frames, the old loop on odd ones; 2 = on even frames the old
+            // loop with draw95's join made in the light pass (the split's join, without its plan and journal).
+            const int pf6ab = pf6s::ab();
+            const bool even = (sotc_decomp::g_gameFrame & 1u) == 0u;
+            const bool split = pf6s::on() && (pf6ab != 1 || even) && pf6ab != 2 && t4bt != nullptr && !sotc_decomp::onWorkerLane(runtime) &&
+                               decomp_isys::pf6JournalReady(runtime);
+            bool pending95 = !late95::g_deferred.empty() && sotc_decomp::draw95On() && !(pf6ab == 2 && even) && !(split && pf6s::noDraw95());
             if (!late95::g_deferred.empty() && !pending95)
                 sotc_decomp::g_lightMid95 = late95::inLight;
             {
@@ -5102,12 +5121,13 @@ namespace decomp_walk
             plan.clear();
             size_t planAt = 0;
             bool usePlan = false;
-            if (split && s2 != 0u)
+            // The plan's entries from node x to the list's end (the reading cursor put back); false: a node it cannot take.
+            auto planFrom = [&](uint32_t from) -> bool
             {
                 const bool host = t3view::list2Host(list);
                 const uint32_t index = host ? static_cast<uint32_t>(t3view::list2Index()) : m.u32(list + 16u);
                 bool ok = true;
-                for (uint32_t x = s2; x != 0u; x = t3Next(m, list, x))
+                for (uint32_t x = from; x != 0u; x = t3Next(m, list, x))
                 {
                     uint32_t obj = 0u;
                     const t4b::Obj *ob = Ram::ok(x, 0x10u) ? t4bt->byRec(x) : nullptr;
@@ -5124,6 +5144,11 @@ namespace decomp_walk
                     t3view::list2SetIndex(index);
                 else
                     m.put32(list + 16u, index);
+                return ok;
+            };
+            if (split && s2 != 0u)
+            {
+                const bool ok = planFrom(s2);
                 usePlan = ok;
                 ++(ok ? pf6s::g_planned : pf6s::g_declined);
                 if (ok)
@@ -5151,6 +5176,18 @@ namespace decomp_walk
                 {
                     late95::g_forced += sotc_worker::done() ? 0u : 1u;
                     insert95(s2);
+                    if (usePlan)
+                    {
+                        // Round PF6: draw95's join came (the particle geodisps put in the list): the plan's rest made again
+                        // from this node (those whose turn passed were drawn by insert95, their locks journalled).
+                        plan.resize(planAt);
+                        if (!planFrom(s2))
+                        {
+                            usePlan = false; // (the rest the old way; the journal stays on)
+                            ++pf6s::g_declined;
+                        }
+                        ++pf6s::g_replans;
+                    }
                 }
                 if (w67)
                 {
@@ -5275,7 +5312,7 @@ namespace decomp_walk
                 s2 = t3Next(m, list, s2);
                 set(18, s2);
             }
-            if (pf6chk && planAt != plan.size() && ++pf6s::g_differ <= 8u)
+            if (pf6chk && usePlan && planAt != plan.size() && ++pf6s::g_differ <= 8u)
                 std::fprintf(stderr, "[pf6dc] frame %llu: plan of %u, loop of %u\n", (unsigned long long)sotc_decomp::g_gameFrame, static_cast<unsigned>(plan.size()),
                              static_cast<unsigned>(planAt));
             if (pf6s::timeLog() && pf6s::g_tPlan)
