@@ -499,15 +499,8 @@ namespace decomp_scriptvm3
         uint32_t target = 0u;
         if (inTable)
         {
+            // (the table's 28 words, 0x1194cc0, are the nine cases below: the ELF's words, verified once in round NB12)
             target = READ32(0x01190000u + (idx << 2) + 0x4CC0u);
-            switch (target)
-            {
-            case 0x01102470u: case 0x01102480u: case 0x01102490u: case 0x011024A0u: case 0x011024B0u:
-            case 0x011024C0u: case 0x011024D0u: case 0x011024D8u: case 0x011024E0u:
-                break;
-            default:
-                return fallback(0x01102438u, rdram, ctx, runtime);
-            }
         }
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint32_t sp = entrySp - 0x10u;

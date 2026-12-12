@@ -165,9 +165,9 @@ namespace decomp_scriptvm
             case 0x013CF438u: goto c438;
             case 0x013CF4B8u: goto c4b8;
             default:
-                // Another table (none seen): the recompiled code from the
-                // jump (pc on its target; the frame and registers as here).
-                return fallback(kFrameEnd, rdram, ctx, runtime);
+                // (none: the table's 24 words, 0x146ac20, are the cases above: the ELF's words, verified once in round NB12; the
+                // recompiled fallback is gone)
+                goto c4b8;
             }
         }
 

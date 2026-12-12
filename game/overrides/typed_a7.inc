@@ -495,12 +495,6 @@ L_10f1aa4:;
     __builtin_unreachable();
 }
 
-// GetScriptClass (0x1102438): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a0 xo[1]=a1; VU0 in -, out h2, jump tables 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::GetScriptClass (tools/z3b_rewrite.py)
-inline uint64_t GetScriptClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t *xo = nullptr)
-{
-    return z2::GetScriptClass(a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, xo);
-}
-
 // init_camera_context_manager (0x1160e80): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a0; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::init_camera_context_manager (tools/z3b_rewrite.py)
 inline a1::RetVF init_camera_context_manager(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t v0, uint64_t a0, uint64_t *xo = nullptr)
 {

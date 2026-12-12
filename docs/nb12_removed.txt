@@ -54,3 +54,7 @@
 0x010f8360 manager_sub_010F8360 gone
 0x010f8728 ExecGlobalLightMan gone
 0x010f5f60 manager_sub_010F5F60 gone
+0x013cf258 gamecore_sub_013CF258 gone
+0x01102438 GetScriptClass gone
+0x001be7e8 iosGetRandom gone
+0x010ba7a8 GetAnimationClass gone

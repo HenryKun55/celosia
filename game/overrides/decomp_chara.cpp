@@ -392,8 +392,14 @@ namespace decomp_classes
         const uint32_t type = rdram[(object + 8u) & PS2_RAM_MASK];
         if (type == 13u)
         {
-            ctx->pc = 0x010BA7A8u;
-            return sotc_decomp::recompiled(0x010BA7A8u)(rdram, ctx, runtime);
+            // GetScriptAnimationClass(object) (the jal at 0x10ba800, a0 as it came) in the function's frame, + 0x2e0 (round NB12: this
+            // type ran the recompiled function before)
+            const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31);
+            sotc_decomp::callGuest(rdram, ctx, runtime, sotc_decomp::jalTarget(rdram, 0x010BA800u), 0x010BA808u, sp0 - 0x10u);
+            SET_GPR_S32(ctx, 2, static_cast<int32_t>(GPR_U32(ctx, 2) + 0x2E0u));
+            SET_GPR_U32(ctx, 29, sp0);
+            SET_GPR_U32(ctx, 31, ra0);
+            return sotc_decomp::returnTo(ctx);
         }
         SET_GPR_S32(ctx, 2, static_cast<int32_t>((type == 9u || type == 0x16u) ? object + 0x250u : 0u));
         sotc_decomp::returnTo(ctx);
