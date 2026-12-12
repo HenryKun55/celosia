@@ -11,3 +11,4 @@
 0x013f8668 gamecore_sub_013F8668 gone
 0x01132ec8 CopyMultiMatrix gone
 0x001b9c88 iosGetScaleMatrixV gone
+0x010ac6c8 manager_sub_010AC6C8 gone

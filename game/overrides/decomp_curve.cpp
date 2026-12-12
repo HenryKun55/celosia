@@ -49,37 +49,83 @@ namespace decomp_curve
     using sotc_decomp::returnTo;
 
     constexpr uint32_t kCurveEval = 0x010AC6C8u, kMotionKeys = 0x010B81F8u, kTable = 0x01193230u, kSinCos = 0x001BDDB0u;
+    // The jump table at 0x1193230 (15 words), as the ELF has it (round NB13: verified, 0 differ; the module is loaded where the ELF
+    // puts it, so its words are these).
+    constexpr uint32_t kTargets[15] = {0x010AD028u, 0x010AC710u, 0x010ACF58u, 0x010AC978u, 0x010ACAB0u, 0x010ACBE8u, 0x010ACD20u, 0x010AC700u,
+                                       0x010AC700u, 0x010AC700u, 0x010AC798u, 0x010AC800u, 0x010AC8A8u, 0x010ACFA0u, 0x010ACE58u};
 
+    // Main RAM directly; any other address through the runtime's slow paths when the context is given (round NB13: the
+    // old body takes every pointer, as the code's loads and stores go), else masked as before.
     struct Ram
     {
         uint8_t *rdram;
+        R5900Context *ctx = nullptr;
+        PS2Runtime *rt = nullptr;
+        void rd(uint32_t a, void *d, uint32_t n) const
+        {
+            if (PS2_EXPECT(a <= PS2_RAM_SIZE - n, 1) || ctx == nullptr)
+                std::memcpy(d, rdram + (a & PS2_RAM_MASK), n);
+            else if (n == 16u)
+            {
+                const __m128i v = ps2_guest_mem::read128(rdram, ctx, rt, a);
+                std::memcpy(d, &v, 16);
+            }
+            else if (n == 4u)
+            {
+                const uint32_t v = ps2_guest_mem::read32(rdram, ctx, rt, a);
+                std::memcpy(d, &v, 4);
+            }
+            else
+            {
+                const uint16_t v = ps2_guest_mem::read16(rdram, ctx, rt, a);
+                std::memcpy(d, &v, 2);
+            }
+        }
+        void wr(uint32_t a, const void *s, uint32_t n) const
+        {
+            if (PS2_EXPECT(a <= PS2_RAM_SIZE - n, 1) || ctx == nullptr)
+                std::memcpy(rdram + (a & PS2_RAM_MASK), s, n);
+            else if (n == 16u)
+            {
+                __m128i v;
+                std::memcpy(&v, s, 16);
+                ps2_guest_mem::write128(rdram, ctx, rt, a, v);
+            }
+            else
+            {
+                uint32_t v;
+                std::memcpy(&v, s, 4);
+                ps2_guest_mem::write32(rdram, ctx, rt, a, v);
+            }
+        }
         uint32_t u32(uint32_t a) const
         {
             uint32_t v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
+            rd(a, &v, 4u);
             return v;
         }
+        int32_t s32(uint32_t a) const { return static_cast<int32_t>(u32(a)); }
         int16_t s16(uint32_t a) const
         {
             int16_t v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 2);
+            rd(a, &v, 2u);
             return v;
         }
         float f32(uint32_t a) const
         {
             float v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
+            rd(a, &v, 4u);
             return v;
         }
         __m128 q(uint32_t a) const
         {
             __m128 v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK & ~0xFu), 16);
+            rd(a & ~0xFu, &v, 16u);
             return v;
         }
-        void putq(uint32_t a, __m128 v) const { std::memcpy(rdram + (a & PS2_RAM_MASK & ~0xFu), &v, 16); }
-        void put(uint32_t a, float v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 4); }
-        void put32(uint32_t a, uint32_t v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 4); }
+        void putq(uint32_t a, __m128 v) const { wr(a & ~0xFu, &v, 16u); }
+        void put(uint32_t a, float v) const { wr(a, &v, 4u); }
+        void put32(uint32_t a, uint32_t v) const { wr(a, &v, 4u); }
         // A word copied as the lwc1 / swc1 pair does (the bits).
         void copy(uint32_t to, uint32_t from) const { put32(to, u32(from)); }
     };
@@ -113,7 +159,7 @@ namespace decomp_curve
         Ram ram;
         R5900Context *ctx;
         uint32_t fcr31;
-        bool vu7 = false, vu56 = false, vu1 = false;
+        bool vu7 = false, vu56 = false, vu1 = false, v0vf7 = false; // v0vf7: qmfc2 v0, vf7 (v0's 128 bits; its low word then set)
         __m128 vf1, vf5, vf6, vf7;
         float q;
         uint16_t status;
@@ -128,6 +174,7 @@ namespace decomp_curve
             vf7 = _mm_blendv_ps(vf7, PS2_VADD(vf7, lane<1>(vf7)), kX);
             vf7 = _mm_blendv_ps(vf7, PS2_VADD(vf7, lane<2>(vf7)), kX);
             vu7 = true;
+            v0vf7 = true;
             return _mm_cvtss_f32(vf7);
         }
         // mfc1 v0, f; qmtc2 v0, vf6 (the GPR's upper words as they are); lqc2
@@ -226,14 +273,13 @@ namespace decomp_curve
     // count() already).
     bool evalKeyR48(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, bool counted)
     {
-        const Ram ram{rdram};
+        const Ram ram{rdram, ctx, runtime};
         const uint32_t out = GPR_U32(ctx, 4), chan = GPR_U32(ctx, 6), index = GPR_U32(ctx, 7);
         const uint64_t format = GPR_U64(ctx, 5);
         if (!counted)
             count(format);
-        const uint32_t target = format < 15u ? ram.u32(kTable + static_cast<uint32_t>(format) * 4u) : 0x010AC700u;
-        if (!inRam(out, 16u) || !inRam(chan, 0x20u))
-            return false;
+        // (round NB13: the jump table's words, verified from the ELF: every format has its case below)
+        const uint32_t target = format < 15u ? kTargets[format] : 0x010AC700u;
 
         Eval e{ram, ctx, ctx->fcr31};
         e.q = ctx->vu0_q;
@@ -280,8 +326,6 @@ namespace decomp_curve
         case 0x010AC8A8u: // s16 xyz with offset / scale (table +0x18)
         {
             const uint32_t rec = ram.u32(chan + 0x18u) + index * 6u;
-            if (!inRam(rec, 6u))
-                return false;
             const float k = bits(0x38000100u);
             ram.put(out, add(mul(mul(cvt(ram.s16(rec)), ram.f32(chan + 4u)), k), ram.f32(chan)));
             ram.put(out + 4u, add(mul(mul(cvt(ram.s16(rec + 2u)), ram.f32(chan + 0xCu)), k), ram.f32(chan + 8u)));
@@ -295,8 +339,6 @@ namespace decomp_curve
         case 0x010ACD20u: // x y z, w
         {
             const uint32_t key = ram.u32(chan + 0x20u) + (index << 2);
-            if (!inRam(key, 4u))
-                return false;
             if (target == 0x010AC978u)
                 f0 = e.packed9(out, chan, key, 5, 14, 23, 1, 1u, 2u, 3u, 0u, 31);
             else if (target == 0x010ACAB0u)
@@ -310,8 +352,6 @@ namespace decomp_curve
         case 0x010ACFA0u: // s16 angle with offset / scale, halved (table +0x14)
         {
             const uint32_t rec = ram.u32(chan + 0x14u) + (index << 1);
-            if (!inRam(rec, 2u) || !inRam(frame, 0x20u))
-                return false;
             float f12 = mul(cvt(ram.s16(rec)), ram.f32(chan + 4u));
             f12 = mul(f12, bits(0x38000100u));
             f12 = add(f12, ram.f32(chan));
@@ -326,8 +366,87 @@ namespace decomp_curve
             ram.put(out + 0xCu, f0);
             break;
         }
-        default:
-            return false;
+        // ---- round NB13: the formats the routes never showed, as the code has them ----
+        case 0x010AC710u: // 1: a float xyz key (16 bytes), w = sqrt(1 - min(1, |xyz|^2)), negative by +1's sign byte
+        {
+            const uint32_t rec = chan + (index << 4);
+            const float one = bits(0x3F800000u);
+            float f2 = ram.f32(rec + 4u), f3 = one, f1 = ram.f32(rec + 8u);
+            f2 = FPU_MUL_S(f2, f2);
+            f0 = ram.f32(rec + 0xCu);
+            f1 = FPU_MUL_S(f1, f1);
+            f0 = FPU_MUL_S(f0, f0);
+            f2 = FPU_ADD_SF(f2, f1);
+            f2 = FPU_ADD_SF(f2, f0);
+            e.cond(FPU_C_OLT_S(f3, f2));
+            if (!(e.fcr31 & 0x800000u))
+                f3 = f2;
+            f2 = ps2FpuSqrt(e.fcr31, FPU_SUB_SF(one, f3));
+            ram.put(out + 0xCu, f2);
+            ram.copy(out, rec + 4u);
+            ram.copy(out + 4u, rec + 8u);
+            f0 = ram.f32(rec + 0xCu);
+            ram.put(out + 8u, f0);
+            if (static_cast<int8_t>(ram.u32(rec) >> 8) < 0) // lb +1
+            {
+                f0 = FPU_NEG_S(f2);
+                ram.put(out + 0xCu, f0);
+            }
+            break;
+        }
+        case 0x010AC798u: // 10: a float xyz key (12 bytes), w from |xyz|^2 (VU0), negative by x's low bit
+        {
+            const uint32_t rec = chan + index * 12u;
+            ram.copy(out, rec);
+            ram.copy(out + 4u, rec + 4u);
+            ram.copy(out + 8u, rec + 8u);
+            f0 = e.wFromSquared(out, (ram.u32(rec) & 1u) != 0u);
+            break;
+        }
+        case 0x010AC800u: // 11: an s16 xyz key x 2^-15 (by vmulx), w likewise, negative by x's low bit
+        {
+            const uint32_t rec = chan + index * 6u;
+            ram.put(out, cvt(ram.s16(rec)));
+            ram.put(out + 4u, cvt(ram.s16(rec + 2u)));
+            ram.put(out + 8u, cvt(ram.s16(rec + 4u)));
+            e.scaleOut(out, bits(0x38000100u));
+            f0 = e.wFromSquared(out, (static_cast<uint16_t>(ram.s16(rec)) & 1u) != 0u);
+            break;
+        }
+        case 0x010ACE58u: // 14: a 32-bit key (table +0x18): 11 / 10 / 10 bits with offset / scale; w 0 when |xyz|^2 > 1
+        {
+            const uint32_t key = ram.u32(chan + 0x18u) + (index << 2);
+            const float k11 = bits(0x3A802008u), k10 = bits(0x3B004020u);
+            ram.put(out, FPU_ADD_S(FPU_MUL_S(FPU_MUL_S(cvt(static_cast<int32_t>(ram.u32(key)) >> 21), ram.f32(chan + 4u)), k11), ram.f32(chan)));
+            ram.put(out + 4u, FPU_ADD_S(FPU_MUL_S(FPU_MUL_S(cvt(static_cast<int32_t>(ram.u32(key) << 11) >> 22), ram.f32(chan + 0xCu)), k10),
+                                        ram.f32(chan + 8u)));
+            ram.put(out + 8u, FPU_ADD_S(FPU_MUL_S(FPU_MUL_S(cvt(static_cast<int32_t>(ram.u32(key) << 21) >> 22), ram.f32(chan + 0x14u)), k10),
+                                        ram.f32(chan + 0x10u)));
+            f0 = FPU_SUB_S(bits(0x3F800000u), e.squared(out));
+            e.cond(FPU_C_OLT_S(f0, 0.0f));
+            if (e.fcr31 & 0x800000u)
+            {
+                ram.put(out + 0xCu, 0.0f);
+                break;
+            }
+            f0 = ps2FpuSqrt(e.fcr31, f0);
+            if (ram.u32(key) & 1u)
+                f0 = FPU_NEG_S(f0);
+            ram.put(out + 0xCu, f0);
+            break;
+        }
+        case 0x010ACF58u: // 2: the channel's qword, its xyz x cos and w = sin of a float angle (table +0xc)
+        {
+            ram.putq(out, ram.q(chan)); // lq / sq
+            const float angle = ram.f32(ram.u32(chan + 0xCu) + (index << 2));
+            sinCos(0x0u, angle, 0x010ACF70u);
+            f0 = ram.f32(frame + 4u);
+            e.scaleOut(out, f0);
+            ram.copy(out + 0xCu, frame);
+            break;
+        }
+        default: // (none: every word of the table is a case above)
+            break;
         }
 
         if (setF0)
@@ -346,6 +465,8 @@ namespace decomp_curve
             ctx->vu0_q = e.q;
             ctx->vu0_status = e.status;
         }
+        if (e.v0vf7)
+            ctx->r[2] = _mm_castps_si128(e.vf7); // (round NB13: the upper half as the code's qmfc2 leaves it)
         SET_GPR_U64(ctx, 2, v0);
         returnTo(ctx);
         return true;
@@ -491,9 +612,9 @@ namespace decomp_curve
         const uint32_t out = GPR_U32(ctx, 4), chan = GPR_U32(ctx, 6), index = GPR_U32(ctx, 7);
         const uint64_t format = GPR_U64(ctx, 5);
         countFast(format);
-        const uint32_t target = format < 15u ? ram.u32(kTable + static_cast<uint32_t>(format) * 4u) : 0x010AC700u;
+        const uint32_t target = format < 15u ? kTargets[format] : 0x010AC700u;
         if (!inRam(out, 16u) || !inRam(chan, 0x20u))
-            return false;
+            return evalKeyR48(rdram, ctx, runtime, true);
         uint64_t v0 = 0u;
         switch (target)
         {
@@ -511,7 +632,7 @@ namespace decomp_curve
         {
             const uint32_t key = ram.u32(chan + 0x20u) + (index << 2);
             if (!inRam(key, 4u))
-                return false;
+                return evalKeyR48(rdram, ctx, runtime, true);
             bool done;
             if (target == 0x010AC978u)
                 done = packedFast<5, 14, 23, 1, 1, 2, 3, 0, 31>(rdram, ctx, out, chan, key);
@@ -542,11 +663,7 @@ namespace decomp_curve
         return evalKeyR48(rdram, ctx, runtime, false);
     }
 
-    void curveEval(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!evalKey(rdram, ctx, runtime))
-            sotc_decomp::recompiled(kCurveEval)(rdram, ctx, runtime);
-    }
+    void curveEval(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { evalKey(rdram, ctx, runtime); } // (every format: round NB13)
 
     // manager_sub_010B81F8(a0 out, a1 the motion, a2 the key, a3 count):
     // min(count, motion +0x14) channels' keys (formats at *(motion +8), the
