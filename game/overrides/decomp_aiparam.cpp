@@ -31,8 +31,6 @@ namespace decomp_aiparam
 {
     void aiParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::motionOn())
-            return sotc_decomp::recompiled(0x013D3AB8u)(rdram, ctx, runtime);
         auto q = [rdram](uint32_t a) -> __m128i
         {
             __m128i v;

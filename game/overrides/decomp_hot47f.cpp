@@ -91,17 +91,10 @@ namespace decomp_hot47f
     }
     inline uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     // ---- doit_expression (0x138ba70) -------------------------------------------
     void doitExpression(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kDoitExpression, rdram, ctx, runtime);
 
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint32_t sp = entrySp - 0xA0u;
@@ -426,8 +419,6 @@ namespace decomp_hot47f
 
     void stringKeep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kStringKeep, rdram, ctx, runtime);
 
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint32_t sp = entrySp - 0x30u;

@@ -32,8 +32,6 @@ namespace decomp_hot44g
 
     void gsReg(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList44On())
-            return sotc_decomp::recompiled(kGsReg)(rdram, ctx, runtime);
         SET_GPR_U64(ctx, 7, sx(kPacket));
         uint32_t record = READ32(kPacket);
         SET_GPR_U64(ctx, 3, sx(record));

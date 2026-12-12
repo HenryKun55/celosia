@@ -86,11 +86,6 @@ namespace decomp_hot44b
     }
     inline uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     // ---- GetQuaternionByEulerYXZ ----------------------------------------------
     constexpr uint32_t kEulerYXZ = 0x001BCB10u, kAxisRotate = 0x001BBDA8u;
@@ -138,8 +133,6 @@ namespace decomp_hot44b
 
     void eulerYXZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList44On())
-            return fallback(kEulerYXZ, rdram, ctx, runtime);
         const uint32_t sp = GPR_U32(ctx, 29) - 0x60u;
         SET_GPR_U32(ctx, 29, sp);
         uint64_t v0 = 0u;
@@ -217,8 +210,6 @@ namespace decomp_hot44b
 
     void execCondition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList44On())
-            return fallback(kExecCondition, rdram, ctx, runtime);
         const uint32_t sp = GPR_U32(ctx, 29) - 0x30u;
         SET_GPR_U32(ctx, 29, sp);
         WRITE64(sp + 0x18u, GPR_U64(ctx, 17));

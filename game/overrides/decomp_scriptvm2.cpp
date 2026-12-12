@@ -135,11 +135,6 @@ namespace decomp_scriptvm2
     }
 
     // The recompiled function from its entry.
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
     // A coroutine's: from where pc is (its entry or a label).
     inline void coFallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -296,8 +291,6 @@ namespace decomp_scriptvm2
     // ---- GetSCRCharaAIWorkPtr: GetScriptCharacterClass(a0) +0x1200 ---------------
     void getSCRCharaAIWorkPtr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kAiWork, rdram, ctx, runtime);
         V2_ADDIU(rSP, rSP, -0x10);
         const uint32_t sp = V2_U(rSP);
         V2_SD(sp, rRA);
@@ -311,8 +304,6 @@ namespace decomp_scriptvm2
     // ---- CheckSCRCharaAIWorkPtr: the same, 0 for no object -------------------------
     void checkSCRCharaAIWorkPtr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kCheckAiWork, rdram, ctx, runtime);
         V2_ADDIU(rSP, rSP, -0x10);
         const uint32_t sp = V2_U(rSP);
         V2_ZERO(rV0);
@@ -330,8 +321,6 @@ namespace decomp_scriptvm2
     // ---- getSCRDataCtrlWork: the AI work rounded up to 16 bytes ------------------
     void getSCRDataCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kCtrlWork, rdram, ctx, runtime);
         V2_ADDIU(rSP, rSP, -0x10);
         const uint32_t sp = V2_U(rSP);
         V2_SD(sp, rRA);
@@ -353,8 +342,6 @@ namespace decomp_scriptvm2
     // ---- SCRGetFirstObj: GAMEUTIL_get_first_obj as a tail jump -------------------
     void scrGetFirstObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kFirstObj, rdram, ctx, runtime);
         V2_ADDIU(rSP, rSP, -0x10);
         const uint32_t sp = V2_U(rSP);
         V2_SD(sp, rRA);
@@ -368,8 +355,6 @@ namespace decomp_scriptvm2
     // (class +0x1c0 +4) is its element and the class's +0x360 byte is set.
     void scrConditionPlayerLastMotionShiftCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kLastMotion, rdram, ctx, runtime);
         V2_ADDIU(rSP, rSP, -0x20);
         const uint32_t sp = V2_U(rSP);
         V2_SD(sp, rS0);
@@ -436,8 +421,6 @@ namespace decomp_scriptvm2
     // (caller's sp + 0 word) element.
     void scrConditionPlayerControlModeCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kControlMode, rdram, ctx, runtime);
         V2_ADDIU(rSP, rSP, -0x10);
         const uint32_t sp = V2_U(rSP);
         V2_SD(sp, rS0);
@@ -488,8 +471,6 @@ namespace decomp_scriptvm2
     // t3 the parent handle, t0 / t1 the attribute.
     void scrConditionPlayerParentColAttr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kParentCol, rdram, ctx, runtime);
         V2_ADDIU(rSP, rSP, -0x30);
         const uint32_t sp = V2_U(rSP);
         V2_SD(sp + 8u, rS1);
@@ -594,8 +575,6 @@ namespace decomp_scriptvm2
 
     void scrSoundConditionPlayerParentColAttr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kSoundParentCol, rdram, ctx, runtime);
         V2_ADDIU(rSP, rSP, -0x30);
         const uint32_t sp = V2_U(rSP);
         V2_SD(sp + 8u, rS1);
@@ -703,8 +682,6 @@ namespace decomp_scriptvm2
     // a0 the object, f12 / f13 the angle range in degrees.
     void scrConditionRootAnglePlayerWorldXZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kRootAngle, rdram, ctx, runtime);
         V2_ADDIU(rSP, rSP, -0x80);
         const uint32_t sp = V2_U(rSP);
         V2_SD(sp + 0x58u, rS1);
@@ -935,8 +912,6 @@ namespace decomp_scriptvm2
     // t1 / t2 handles, t3 a condition list.
     void scrFuncStartEventDemoGameModeCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kEventDemo, rdram, ctx, runtime);
         V2_ADDIU(rSP, rSP, -0x80);
         const uint32_t sp = V2_U(rSP);
         V2_SD(sp + 0x20u, rS0);
@@ -1100,8 +1075,6 @@ namespace decomp_scriptvm2
     // element handle.
     void scrFuncVolumeCheckByGameObjForSelfPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kVolumeCheck, rdram, ctx, runtime);
         V2_ADDIU(rSP, rSP, -0x90);
         const uint32_t sp = V2_U(rSP);
         V2_LI(rV0, 0x30000);
@@ -1206,8 +1179,6 @@ namespace decomp_scriptvm2
     // ---- SCRCharaTurnDirectInput: character class +0x7e8 = f12 -----------------------
     void scrCharaTurnDirectInput(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kTurnDirect, rdram, ctx, runtime);
         V2_ADDIU(rSP, rSP, -0x10);
         const uint32_t sp = V2_U(rSP);
         V2_SD(sp, rRA);
@@ -1224,8 +1195,6 @@ namespace decomp_scriptvm2
     // ---- SCRGetGetGeometryPointerLegalParentObj ----------------------------------
     void scrGetGetGeometryPointerLegalParentObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kLegalParent, rdram, ctx, runtime);
         V2_ADDIU(rSP, rSP, -0x10);
         const uint32_t sp = V2_U(rSP);
         V2_SD(sp, rS0);

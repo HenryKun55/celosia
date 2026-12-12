@@ -65,11 +65,6 @@ namespace decomp_hot47a
 
     inline uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     // The callees.
     constexpr uint32_t kParentId = 0x010B63C0u;      // GetMotionOptionNodeParentId
@@ -231,8 +226,6 @@ namespace decomp_hot47a
 
     void rootNodes(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kRootNodes, rdram, ctx, runtime);
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0xB0u;
         WRITE64(sp + 0x60u, GPR_U64(ctx, 16));
@@ -377,8 +370,6 @@ namespace decomp_hot47a
 
     void childNodes(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kChildNodes, rdram, ctx, runtime);
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0xA0u;
         WRITE64(sp + 0x68u, GPR_U64(ctx, 19));
@@ -497,8 +488,6 @@ namespace decomp_hot47a
 
     void geometryStep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kGeometryStep, rdram, ctx, runtime);
         float *f = ctx->f;
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0xC0u;

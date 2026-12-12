@@ -49,11 +49,6 @@ namespace decomp_hot47g
 
     inline uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     // The packed record word's fields.
     inline uint32_t sizeOf(uint32_t word) { return (word >> 1) & 0x7fffu; }
@@ -108,8 +103,6 @@ namespace decomp_hot47g
     // ---- manager_sub_010AB6D0 (0x10ab6d0) ---------------------------------
     void place(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kPlace, rdram, ctx, runtime);
 
         const uint64_t a0 = GPR_U64(ctx, 4), a1 = GPR_U64(ctx, 5); // t3 the new node, t1 the free node
         const uint32_t t3 = static_cast<uint32_t>(a0), t1 = static_cast<uint32_t>(a1);
@@ -170,8 +163,6 @@ namespace decomp_hot47g
     // The frame (sp = entry sp - 0x10): +0 the s0 save, +8 the ra save.
     void alloc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kAlloc, rdram, ctx, runtime);
 
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint32_t sp = entrySp - 0x10u;
@@ -242,8 +233,6 @@ namespace decomp_hot47g
     // ---- manager_sub_010AB9A0 (0x10ab9a0) ---------------------------------
     void freeBlock(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kFree, rdram, ctx, runtime);
 
         const uint64_t a0 = GPR_U64(ctx, 4);
         const uint32_t n = static_cast<uint32_t>(a0);

@@ -403,8 +403,6 @@ namespace decomp_ambient
 
     void getAmbientColorC(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::motionOn() || !sitesOk(rdram))
-            return sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
         impl(rdram, ctx, runtime, false); // (round F1: S19's host lookups, s19amb / SOTC_S19AMB, deleted)
     }
 }

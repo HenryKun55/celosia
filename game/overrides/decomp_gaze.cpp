@@ -162,9 +162,6 @@ namespace decomp_gaze
 
     void gaze(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::motionOn() || jalTarget(rdram, 0x010C62F0u) != kAtan2 || jalTarget(rdram, 0x010C63C4u) != kWrapper ||
-            jalTarget(rdram, 0x010C63D8u) != kWrapper || jalTarget(rdram, 0x010C63ECu) != kWrapper || jalTarget(rdram, 0x010B64E8u) != kCurveEval)
-            return sotc_decomp::recompiled(kGaze)(rdram, ctx, runtime);
         return gazeImpl(rdram, ctx, runtime);
     }
 

@@ -150,11 +150,6 @@ namespace decomp_hot46i
     // An int's bits in an FPU register (cvt.w.s's result, mtc1).
     inline void fprBits(R5900Context *ctx, int reg, int32_t v) { std::memcpy(&ctx->f[reg], &v, 4); }
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     // ---- shared VU0 blocks (build/runner's statements; the same at every site) --
 
@@ -292,8 +287,6 @@ namespace decomp_hot46i
 
     void execObjectAnimation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kExecObjectAnimation, rdram, ctx, runtime);
         // Round Y3 (SOTC_Y3=1, y3_objanim.cpp): the native body; SOTC_Y3_BRACKET=1: the bracket in both halves.
         const sotc_p2::Scope y3Bracket(y3::execBracket());
         if (y3::on() && y3::execObjectAnimation(rdram, ctx, runtime))
@@ -499,8 +492,6 @@ namespace decomp_hot46i
 
     void updateObjectGeo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kUpdateObjectGeo, rdram, ctx, runtime);
         const uint32_t sp0 = GPR_U32(ctx, 29), sp = sp0 - 0xE0u;
         const uint64_t animId64 = GPR_U64(ctx, 5), node64 = GPR_U64(ctx, 6); // s5, s2
         const uint32_t record = GPR_U32(ctx, 7);                              // s0
@@ -766,8 +757,6 @@ namespace decomp_hot46i
 
     void getObjectAnimationFloatFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kObjectAnimationFloatFrame, rdram, ctx, runtime);
         const uint64_t out64 = GPR_U64(ctx, 4), anim64 = GPR_U64(ctx, 5), index64 = GPR_U64(ctx, 6);
         const uint32_t out = static_cast<uint32_t>(out64), anim = static_cast<uint32_t>(anim64), index = static_cast<uint32_t>(index64);
         // The channel record (12 bytes: +0 the type, +8 the data) and its case.
@@ -790,8 +779,7 @@ namespace decomp_hot46i
         case kWithId: case kBlendCurves: case kScalarMode2: case kNone:
             break;
         default:
-            if (!plain)
-                return fallback(kObjectAnimationFloatFrame, rdram, ctx, runtime); // not a label of the generated code
+            break; // (round NB11: a plain case: the table's 48 words, constant in the ELF at 0x1193270, are all cases here)
         }
 
         const uint32_t sp0 = GPR_U32(ctx, 29), sp = sp0 - 0xD0u;
@@ -1165,8 +1153,6 @@ namespace decomp_hot46i
 
     void directNodeQuatPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kDirectNodeQuatPos, rdram, ctx, runtime);
         const uint32_t sp0 = GPR_U32(ctx, 29), fp = sp0 - 0xA0u; // fp = the frame
         const uint64_t quatOut64 = GPR_U64(ctx, 4), posOut64 = GPR_U64(ctx, 5), skel64 = GPR_U64(ctx, 6), motion64 = GPR_U64(ctx, 7);
         const uint32_t quatOut = static_cast<uint32_t>(quatOut64), posOut = static_cast<uint32_t>(posOut64); // s5, s4

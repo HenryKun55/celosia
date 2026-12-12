@@ -235,8 +235,6 @@ namespace decomp_ctrlturn
 
     void ctrlTurn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::motionOn() || !sites(rdram))
-            return sotc_decomp::recompiled(kFunction)(rdram, ctx, runtime);
         const uint32_t out = GPR_U32(ctx, 4), chara = GPR_U32(ctx, 5), dir = GPR_U32(ctx, 6);
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x1A0u;
         // Round S9 (s9rt kZero): the registers load() does not fill zeroed one by one (no 512-byte memset, which newlib

@@ -121,8 +121,6 @@ namespace decomp_hot48b
 
     void graphFrameInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList48On())
-            return fallback(kGraphFrameInit, rdram, ctx, runtime);
         float *f = ctx->f;
         const uint64_t ra = GPR_U64(ctx, 31);
         const uint32_t entrySp = GPR_U32(ctx, 29), sp = entrySp - 0x20u;
@@ -189,8 +187,6 @@ namespace decomp_hot48b
 
     void gsRegEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList48On())
-            return fallback(kGsRegEnd, rdram, ctx, runtime);
         const uint64_t ra = GPR_U64(ctx, 31);
         const uint32_t entrySp = GPR_U32(ctx, 29), sp = entrySp - 0x10u;
         WRITE64(sp + 0x0u, GPR_U64(ctx, 16));
@@ -284,8 +280,6 @@ namespace decomp_hot48b
 
     void gridMesh(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList48On())
-            return fallback(kGridMesh, rdram, ctx, runtime);
         __m128 *vf = ctx->vu0_vf;
         float *f = ctx->f;
         const uint64_t ra = GPR_U64(ctx, 31);
@@ -587,8 +581,6 @@ namespace decomp_hot48b
 
     void layoutRotation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList48On())
-            return fallback(kLayoutRotation, rdram, ctx, runtime);
         float *f = ctx->f;
         const uint64_t ra = GPR_U64(ctx, 31);
         const uint32_t entrySp = GPR_U32(ctx, 29), sp = entrySp - 0xA0u;
@@ -735,8 +727,6 @@ namespace decomp_hot48b
 
     void spriteMenuParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList48On())
-            return fallback(kSpriteMenuParam, rdram, ctx, runtime);
         float *f = ctx->f;
         const uint64_t ra = GPR_U64(ctx, 31);
         const uint32_t entrySp = GPR_U32(ctx, 29), sp = entrySp - 0x30u;

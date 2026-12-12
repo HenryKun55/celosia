@@ -84,11 +84,6 @@ namespace decomp_hot46h
     constexpr uint32_t k10Bits = 0x3A802008u;   // 1 / 1023
     constexpr uint32_t kCondBit = 0x800000u;    // fcr31's condition bit
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     // mtc1 / mfc1: an FPR's bits.
     inline void setBits(R5900Context *ctx, int r, uint32_t bits) { std::memcpy(&ctx->f[r], &bits, 4); }
@@ -232,8 +227,6 @@ namespace decomp_hot46h
     // ---- manager_sub_010ADE08: a vec3 key -----------------------------------
     void keyVec3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kKeyVec3, rdram, ctx, runtime);
         const uint32_t out = GPR_U32(ctx, 4);
         const uint64_t format = GPR_U64(ctx, 5);
         const uint32_t table = GPR_U32(ctx, 6);
@@ -426,8 +419,6 @@ namespace decomp_hot46h
 
     void posKeyLerp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kPosKeyLerp, rdram, ctx, runtime);
         setBits(ctx, 0, 0u);
         setCond(ctx, FPU_C_EQ_S(ctx->f[12], ctx->f[0]));
         const uint32_t sp = GPR_U32(ctx, 29) - 0x20u;
@@ -473,8 +464,6 @@ namespace decomp_hot46h
 
     void optionNodeSample(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kOptionNodeSample, rdram, ctx, runtime);
         ctx->f[0] = cvtSW(GPR_U32(ctx, 8));
         const uint32_t sp = GPR_U32(ctx, 29) - 0xC0u;
         SET_GPR_S32(ctx, 29, static_cast<int32_t>(sp));
@@ -796,8 +785,6 @@ namespace decomp_hot46h
 
     void objectAnimSample(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kObjectAnimSample, rdram, ctx, runtime);
         objectAnimSampleT<false>(rdram, ctx, runtime, kObjectAnimSample);
     }
 

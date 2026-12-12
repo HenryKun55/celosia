@@ -81,11 +81,6 @@ namespace decomp_hot46c
 
     inline uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     inline float fb(uint32_t b)
     {
@@ -264,8 +259,6 @@ namespace decomp_hot46c
 
     void rootBlend(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kRootBlend, rdram, ctx, runtime);
         float *f = ctx->f;
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t fp = static_cast<uint32_t>(entrySp) - 0x1B0u; // the frame (fp = sp)
@@ -604,8 +597,6 @@ namespace decomp_hot46c
 
     void charaCtrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kCharaCtrl, rdram, ctx, runtime);
         float *f = ctx->f;
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0x4C0u;
@@ -1186,8 +1177,6 @@ namespace decomp_hot46c
 
     void checkControlDef(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kCheckControlDef, rdram, ctx, runtime);
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0x30u;
         const uint64_t obj = GPR_U64(ctx, 4), cls = GPR_U64(ctx, 5), status = GPR_U64(ctx, 6);

@@ -133,8 +133,6 @@ namespace decomp_motionpredict
 
     void predict(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::motionOn())
-            return sotc_decomp::recompiled(kPredict)(rdram, ctx, runtime);
         const Ram r{rdram};
         const bool match = anyMatch(r, GPR_U32(ctx, 5), GPR_U32(ctx, 7), GPR_U32(ctx, 8));
         if (statsOn())
@@ -145,10 +143,9 @@ namespace decomp_motionpredict
                 std::fprintf(stderr, "[motionpredict] %llu calls, %llu matched (recompiled)\n", static_cast<unsigned long long>(g_stats.calls),
                              static_cast<unsigned long long>(g_stats.matches));
         }
-        // Round 47: a match natively too (decomp_hot47i.cpp; SOTC_HOTLIST47=0: the recompiled code).
+        // Round 47: a match natively too (decomp_hot47i.cpp).
         if (match)
-            return sotc_decomp::hotList47On() ? decomp_hot47i::motionChange(rdram, ctx, runtime)
-                                              : sotc_decomp::recompiled(kPredict)(rdram, ctx, runtime);
+            return decomp_hot47i::motionChange(rdram, ctx, runtime); // (NB11: hotlist47's read and the recompiled code gone)
         SET_GPR_U64(ctx, 2, 0u);
         returnTo(ctx);
     }
@@ -236,8 +233,7 @@ namespace decomp_motionpredict
         ++c_d1Predict.n;
         const uint32_t chara = GPR_U32(ctx, 5), motion = GPR_U32(ctx, 7), target = GPR_U32(ctx, 8);
         if (d2p::anyMatchCore(d1::Mem{rdram}, chara, motion, target))
-            return sotc_decomp::hotList47On() ? decomp_hot47i::motionChange(rdram, ctx, runtime)
-                                              : sotc_decomp::recompiled(kPredict)(rdram, ctx, runtime);
+            return decomp_hot47i::motionChange(rdram, ctx, runtime); // (NB11: hotlist47's read and the recompiled code gone)
         SET_GPR_U64(ctx, 2, 0u);
         returnTo(ctx);
     }

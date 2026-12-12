@@ -36,7 +36,6 @@ namespace dc2old
     {
         sotc_decomp::recompiled(kFn)(rdram, ctx, runtime);
     }
-    constexpr auto step = &original<0x011370E8u>;      // manager_sub_011370E8
     constexpr auto constrain = &original<0x01137858u>; // manager_sub_01137858
     constexpr auto velocity = &original<0x01137640u>;  // manager_sub_01137640
     constexpr auto tension = &original<0x01139B30u>;   // clothmath_doubleTensionMove
@@ -68,7 +67,6 @@ namespace dc2
     // =================================================================================================================
     using sotc_decomp::returnTo;
 
-    void entryStep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { dc2old::step(rdram, ctx, runtime); }
     void entryConstrain(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { dc2old::constrain(rdram, ctx, runtime); }
     void entryVelocity(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { dc2old::velocity(rdram, ctx, runtime); }
     void entryTension(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { dc2old::tension(rdram, ctx, runtime); }
@@ -92,7 +90,8 @@ namespace dc2
 }
 // The function table's entries (the old natives' registrations moved here: they call the old natives).
 SOTC_DECOMP_FUNCTION(0x011370E8u, clothStep, dc2::entryStepSw);
-D1_ALIAS(0x011370E8u, clothStep, dc2::entryStepSw, dc2::entryStep);
+namespace dc2 { void entryStepD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
+D1_ALIAS(0x011370E8u, clothStep, dc2::entryStepSw, dc2::entryStepD1); // (NB11: the old path, the recompiled code, is gone)
 SOTC_DECOMP_FUNCTION(0x01137858u, clothConstrain, dc2::entryConstrain);
 SOTC_DECOMP_FUNCTION(0x01137640u, clothVelocity, dc2::entryVelocitySw);
 D1_ALIAS(0x01137640u, clothVelocity, dc2::entryVelocitySw, dc2::entryVelocity);
@@ -531,9 +530,7 @@ namespace dc2
     // ---- the adapters (ctx at the entry and the exit) and the dispatchers ---------------------------------------------
     void entryStepD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::fastNativeOn())
-            return entryStep(rdram, ctx, runtime);
-        ++d1b::c_d1Step.n;
+        ++d1b::c_d1Step.n; // (NB11: fastnative's read and the recompiled code gone)
         const uint32_t a0 = GPR_U32(ctx, 4), owner = GPR_U32(ctx, 5);
         const bool full = GPR_U64(ctx, 6) != 0u;
         d1b::StepRegs s;
@@ -580,13 +577,7 @@ namespace dc2
         SET_GPR_S32(ctx, 2, static_cast<int32_t>(s.v0));
         returnTo(ctx);
     }
-    void entryStepSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            entryStepD1(rdram, ctx, runtime);
-        else
-            entryStep(rdram, ctx, runtime);
-    }
+    void entryStepSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { entryStepD1(rdram, ctx, runtime); } // (NB11: d1native's read gone)
 
     void entryVelocityD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {

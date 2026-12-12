@@ -244,8 +244,6 @@ namespace decomp_hot43g
 
     void reflectionBegin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotListOn())
-            return sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
 
         const uint32_t sp = GPR_U32(ctx, 29) - 0x1F0u;
         G g{rdram, ctx, runtime, sp};

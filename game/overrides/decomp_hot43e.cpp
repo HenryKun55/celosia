@@ -1034,8 +1034,6 @@ namespace decomp_hot43e
 
     void smallManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotListOn())
-            return sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
         G g{rdram, ctx, runtime};
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint64_t entryRa = GPR_U64(ctx, 31);

@@ -469,8 +469,6 @@ namespace decomp_charageo
     }
     void execCharaGeometryBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::motionOn() || !sitesOk(rdram))
-            return sotc_decomp::recompiled(kExecCharaGeometry)(rdram, ctx, runtime);
         const Ram r{rdram};
         const uint32_t obj = GPR_U32(ctx, 4), point = GPR_U32(ctx, 5);
         const uint32_t sp0 = GPR_U32(ctx, 29), sp = sp0 - 0x110u;

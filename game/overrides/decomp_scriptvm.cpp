@@ -77,8 +77,6 @@ namespace decomp_scriptvm
     // label after a sleep with the frame's sp, s0 and s1 as the sleep left them.
     void frameEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kFrameEnd, rdram, ctx, runtime);
         uint32_t sp = GPR_U32(ctx, 29);
         // A call that can sleep from this function's frame (ra = the jal's + 8).
         auto call = [&](uint32_t target, uint32_t ra) { sotc_decomp::callGuest(rdram, ctx, runtime, target, ra, sp); };
@@ -275,8 +273,6 @@ namespace decomp_scriptvm
     // then the frame end as a tail jump with a0 = it.
     void scrRun(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kScrRun, rdram, ctx, runtime);
         if (ctx->pc != kScrRun)
             return fallback(kScrRun, rdram, ctx, runtime);
         const uint32_t sp = GPR_U32(ctx, 29) - 0x10u;
@@ -305,8 +301,6 @@ namespace decomp_scriptvm
     // that slept returns (its jr $ra comes here through the dispatcher).
     void scrRunM(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kScrRunM, rdram, ctx, runtime);
         uint32_t sp = GPR_U32(ctx, 29);
         auto leave = [&]()
         {

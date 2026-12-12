@@ -51,11 +51,6 @@ namespace decomp_hot46j
     inline void setC(R5900Context *ctx, bool c) { ctx->fcr31 = c ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u); }
     inline bool cBit(const R5900Context *ctx) { return (ctx->fcr31 & 0x800000u) != 0u; }
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     constexpr uint32_t kOne = 0x3F800000u;
 
@@ -945,8 +940,6 @@ namespace decomp_hot46j
 
     void kick(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kKick, rdram, ctx, runtime);
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         Kick k{rdram, ctx, runtime, static_cast<uint32_t>(entrySp) - 0x480u, 0, 0, 0, 0, 0, 0, 0, 0, 0};
         const uint32_t sp = k.sp;
@@ -1076,10 +1069,9 @@ namespace decomp_hot46j
         case 0x01109F00u: caseTinted(k); break;
         case 0x0110A100u: break;
         default:
-            // A table word the generated code does not know (PS2_JUMP_GUEST):
-            // the recompiled code from the start (nothing above it is seen by
-            // a caller: the frame is below sp, f12 = f13 again).
-            return fallback(kKick, rdram, ctx, runtime);
+            // (Round NB11: never. The table's 48 words, constant in the ELF at 0x1195030, are all cases above; the
+            // recompiled code this went to is gone.)
+            break;
         }
         finish();
     }

@@ -127,11 +127,6 @@ namespace decomp_hot46e
     inline void setC(R5900Context *ctx, bool c) { ctx->fcr31 = c ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u); }
     inline bool cBit(const R5900Context *ctx) { return (ctx->fcr31 & 0x800000u) != 0u; }
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     // A skeleton handle's node (the same inline code in the IK functions):
     // the handle word's low 18 bits are the offset back to the owner's
@@ -308,8 +303,6 @@ namespace decomp_hot46e
 
     void legCalcAndSetUpper(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kLegUpper, rdram, ctx, runtime);
         __m128 *const vf = ctx->vu0_vf;
         float *const f = ctx->f;
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
@@ -526,8 +519,6 @@ namespace decomp_hot46e
 
     void aimIk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kAimIk, rdram, ctx, runtime);
         float *const f = ctx->f;
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0x190u;
@@ -801,8 +792,6 @@ namespace decomp_hot46e
 
     void swordBlur(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kSwordBlur, rdram, ctx, runtime);
         __m128 *const vf = ctx->vu0_vf;
         __m128 &acc = ctx->vu0_acc;
         float *const f = ctx->f;

@@ -80,11 +80,6 @@ namespace decomp_hot46b
 
     inline uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     constexpr uint32_t kSelf = 0x01391E30u;
     // Same module: constant jals.
@@ -1545,8 +1540,6 @@ namespace decomp_hot46b
 
     void horseStep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kSelf, rdram, ctx, runtime);
         Step s{rdram, ctx, runtime};
         s.run(GPR_U64(ctx, 4), GPR_U64(ctx, 31), GPR_U64(ctx, 29));
     }

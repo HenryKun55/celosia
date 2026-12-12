@@ -151,8 +151,6 @@ namespace decomp_hot46d
 
     void clothPass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kCloth, rdram, ctx, runtime);
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0xB0u;
         const uint32_t strip = GPR_U32(ctx, 4);
@@ -460,8 +458,6 @@ namespace decomp_hot46d
 
     void powerWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kPowerWork, rdram, ctx, runtime);
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0x60u;
         const uint64_t chara = GPR_U64(ctx, 4); // s0
@@ -673,8 +669,6 @@ namespace decomp_hot46d
 
     void areaRefresh(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kAreaRefresh, rdram, ctx, runtime);
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0x60u;
         const int32_t cx = GPR_S32(ctx, 4), cy = GPR_S32(ctx, 5); // fp, s7: the centre cell

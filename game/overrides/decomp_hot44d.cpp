@@ -98,11 +98,6 @@ namespace decomp_hot44d
 #define loadVf(rdram, ctx, r, a) ((ctx)->vu0_vf[r] = _mm_castsi128_ps(READ128(a)))
 #define storeVf(rdram, ctx, r, a) WRITE128((a), _mm_castps_si128((ctx)->vu0_vf[r]))
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     // vf13 = vf11 * vf12 as quaternions (vmul / vaddy / vaddz / vsubx.w for
     // w, vmulw x2, vopmula / vopmsub, two vadd for xyz), as the generator
@@ -134,8 +129,6 @@ namespace decomp_hot44d
 
     void setNodeHPB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList44On())
-            return fallback(kSetNodeHPB, rdram, ctx, runtime);
         const uint32_t sp = GPR_U32(ctx, 29) - 0x70u;
         SET_GPR_U32(ctx, 29, sp);
         const uint32_t a0 = GPR_U32(ctx, 4);
@@ -238,8 +231,6 @@ namespace decomp_hot44d
 
     void setNodeHPBIllegal(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList44On())
-            return fallback(kSetNodeHPBIllegal, rdram, ctx, runtime);
         const uint32_t sp = GPR_U32(ctx, 29) - 0x90u;
         SET_GPR_U32(ctx, 29, sp);
         const uint32_t a0 = GPR_U32(ctx, 4);
@@ -344,8 +335,6 @@ namespace decomp_hot44d
 
     void nodeQuatPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList44On())
-            return fallback(kNodeQuatPos, rdram, ctx, runtime);
         const uint32_t sp = GPR_U32(ctx, 29) - 0x60u;
         SET_GPR_U32(ctx, 29, sp);
         WRITE64(sp + 0x30u, GPR_U64(ctx, 18));
@@ -529,8 +518,6 @@ namespace decomp_hot44d
 
     void scriptPass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList44On())
-            return fallback(kScriptPass, rdram, ctx, runtime);
         if (w3::on() && !sotc_decomp::onWorkerLane(runtime))
             return w3::scriptPass(rdram, ctx, runtime); // round W3 (SOTC_W3=1, decomp_w3.cpp)
         char104::wake();

@@ -93,11 +93,6 @@ namespace decomp_hot47i
 
     inline uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     inline float fb(uint32_t b)
     {
@@ -543,8 +538,6 @@ namespace decomp_hot47i
 
     void motionChange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kMotionChange, rdram, ctx, runtime);
 
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint32_t sp = entrySp - 0x90u;
@@ -799,8 +792,6 @@ namespace decomp_hot47i
     // +0x98).
     void optionNodeGeo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kOptionNodeGeo, rdram, ctx, runtime);
 
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint32_t sp = entrySp - 0xA0u;

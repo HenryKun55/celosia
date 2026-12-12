@@ -164,8 +164,6 @@ namespace decomp_hot43i
         // Round Y1 (SOTC_Y1=1): the typed body (y1_steer.cpp) when its entry test passes.
         if (__builtin_expect(y1ai::on(), 0) && y1ai::partOn(y1ai::kSteer) && y1ai::steer(rdram, ctx, runtime))
             return;
-        if (!sotc_decomp::hotListOn())
-            return sotc_decomp::recompiled(kSteer)(rdram, ctx, runtime);
 
         const uint32_t sp0 = GPR_U32(ctx, 29);
         const G g{rdram, ctx, runtime, sp0 - 0xB0u};

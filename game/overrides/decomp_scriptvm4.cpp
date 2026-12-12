@@ -77,8 +77,6 @@ namespace decomp_scriptvm4
     // ---- gamecore_sub_013E3840: the animal's script body ------------------------
     void animalScript(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kBody, rdram, ctx, runtime);
         if (__builtin_expect(x2::on(), 0) && x2::animalScript(rdram, ctx, runtime))
             return;
 

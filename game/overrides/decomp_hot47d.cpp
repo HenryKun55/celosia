@@ -129,11 +129,6 @@ namespace decomp_hot47d
     inline void setC(R5900Context *ctx, bool c) { ctx->fcr31 = c ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u); }
     inline __m128 lanes(int a, int b, int c, int d) { return _mm_castsi128_ps(_mm_set_epi32(a, b, c, d)); }
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     // A lui at hi: its register's value (sign-extended).
     inline uint64_t luiValue(const uint8_t *rdram, uint32_t hi) { return sx(codeWord(rdram, hi) << 16); }
@@ -163,8 +158,6 @@ namespace decomp_hot47d
 
     void rootDynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kSelf, rdram, ctx, runtime);
         float *f = ctx->f;
         __m128 *const vf = ctx->vu0_vf;
         const uint64_t entrySp = GPR_U64(ctx, 29);

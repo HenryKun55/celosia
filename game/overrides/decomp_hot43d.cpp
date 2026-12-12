@@ -950,8 +950,6 @@ namespace decomp_hot43d
         // (y1ai::animalStep: its entry test, the check, the bracket).
         if (__builtin_expect(y1ai::on(), 0) && y1ai::partOn(y1ai::kStep) && y1ai::animalStep(rdram, ctx, runtime))
             return;
-        if (!sotc_decomp::hotListOn())
-            return sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
         animalStepBody(rdram, ctx, runtime, false);
     }
 }

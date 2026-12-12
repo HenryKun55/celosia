@@ -499,16 +499,8 @@ namespace char122
         void dynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             maybeLog();
-            if (!sotc_decomp::switchOn(sotc_decomp::kCloth122) || !sotc_decomp::motionOn() || sotc_decomp::jalTarget(rdram, 0x01137AA4u) != kGetLayoutClass ||
-                sotc_decomp::jalTarget(rdram, 0x01137BC0u) != kStep || sotc_decomp::jalTarget(rdram, 0x01137BD0u) != kConstrain ||
-                sotc_decomp::jalTarget(rdram, 0x01137BE4u) != kVelocity)
-            {
-                const uint64_t t0 = logEvery() > 0 ? nowUs() : 0u;
-                sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
-                if (logEvery() > 0)
-                    g_clothOld.us += nowUs() - t0, ++g_clothOld.calls;
-                return;
-            }
+            // (Round NB11: cloth122's and motion's reads, the four jal-site checks (constant on the shipped disc) and the
+            // recompiled code they chose are gone.)
             const uint64_t t0 = logEvery() > 0 ? nowUs() : 0u;
             const uint32_t a0 = GPR_U32(ctx, 4), a2 = GPR_U32(ctx, 6);
             const uint64_t a1 = GPR_U64(ctx, 5);

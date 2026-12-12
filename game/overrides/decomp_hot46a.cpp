@@ -73,11 +73,6 @@ namespace decomp_hot46a
     using sotc_decomp::jalTarget;
     using sotc_decomp::relocated;
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     inline float fb(uint32_t v)
     {
@@ -477,8 +472,6 @@ namespace decomp_hot46a
 
     void footIk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList46On())
-            return fallback(kFootIk, rdram, ctx, runtime);
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0x2A0u;
         float *const f = ctx->f;

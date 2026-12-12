@@ -144,11 +144,6 @@ namespace decomp_hot47j
         return static_cast<uint32_t>(result);
     }
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     inline void finish(R5900Context *ctx, uint64_t ra, uint64_t entrySp)
     {
@@ -180,8 +175,6 @@ namespace decomp_hot47j
     // A leaf (no frame). f0 - f7 as the code leaves them.
     void areaExist(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kAreaExist, rdram, ctx, runtime);
         float *f = ctx->f;
         const uint64_t ra = GPR_U64(ctx, 31);
         const uint32_t grid = READ32(kStageGrid);
@@ -268,8 +261,6 @@ namespace decomp_hot47j
     // (s0 d0, s1 d8, s2 e0, s3 e8, s4 f0, ra f8, f20 100, f21 108).
     void groundProbe(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kGroundProbe, rdram, ctx, runtime);
         float *f = ctx->f;
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0x110u;
@@ -491,8 +482,6 @@ namespace decomp_hot47j
     // The frame (sp = entry sp - 0x10): s0 +0, ra +8.
     void interpValue(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kInterpValue, rdram, ctx, runtime);
         float *f = ctx->f;
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0x10u;
@@ -556,8 +545,6 @@ namespace decomp_hot47j
     // GetSkeletonFocusNodeDirect inlined (v0 the node's +8, -1 for none).
     void skeletonFocusNode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kFocusNode, rdram, ctx, runtime);
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         WRITE64(static_cast<uint32_t>(entrySp) - 0x10u, ra);
         const uint32_t node = focusNode(rdram, ctx, runtime, GPR_U32(ctx, 4), kFocusEmptyHi, kFocusEmptyLo);

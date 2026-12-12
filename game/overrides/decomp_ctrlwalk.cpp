@@ -203,8 +203,6 @@ namespace decomp_ctrlwalk
 
     void walk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::motionOn())
-            return sotc_decomp::recompiled(kWalk)(rdram, ctx, runtime);
         const G g{rdram, ctx, runtime};
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x90u;
         const uint32_t obj = GPR_U32(ctx, 4), s1 = GPR_U32(ctx, 5), s4 = GPR_U32(ctx, 6), a3in = GPR_U32(ctx, 7);

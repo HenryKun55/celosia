@@ -92,11 +92,6 @@ namespace decomp_hot47c
 
     inline uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     inline uint32_t fbits(float f)
     {
@@ -114,8 +109,6 @@ namespace decomp_hot47c
     // ---- charrootdyn_slideExceptionJudgeCB (0x10dc808) ------------------------
     void slideExceptionJudgeCB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kSlideJudge, rdram, ctx, runtime);
 
         const uint64_t ra = GPR_U64(ctx, 31);
         const uint32_t entrySp = GPR_U32(ctx, 29);
@@ -301,8 +294,6 @@ namespace decomp_hot47c
     // word (B / C); +0x60.. s0-s5, ra, +0x98 f20, +0xa0 f21.
     void rootDynamicsAfter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList47On())
-            return fallback(kRootAfter, rdram, ctx, runtime);
 
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint32_t sp = entrySp - 0xB0u;

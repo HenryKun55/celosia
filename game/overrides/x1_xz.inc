@@ -817,12 +817,7 @@ namespace x1geo
     {
         xzBody(rdram, ctx, runtime);
     }
-    // The table's entry for 0x10e7610 (SOTC_DECOMP_FUNCTION below): X1's xz with SOTC_X1=1 and d1native, else the
-    // recompiled code (as before X1).
-    void xzSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (__builtin_expect(x1::on(), 0) && d1::on() && sotc_decomp::motionOn())
-            return xzRun(rdram, ctx, runtime);
-        return sotc_decomp::recompiled(kXz)(rdram, ctx, runtime);
-    }
+    // The table's entry for 0x10e7610 (SOTC_DECOMP_FUNCTION below): X1's xz (round NB11: the x1 / d1native / motion reads
+    // and the recompiled code they chose are gone).
+    void xzSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { xzRun(rdram, ctx, runtime); }
 } // namespace x1geo

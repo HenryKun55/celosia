@@ -110,11 +110,6 @@ namespace decomp_hot48c
     inline bool cBit(const R5900Context *ctx) { return (ctx->fcr31 & 0x800000) != 0; }
     inline void setS(R5900Context *ctx, int r, uint32_t v) { SET_GPR_S32(ctx, r, static_cast<int32_t>(v)); }
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     // lwc1 / swc1 (the guest accessors need rdram, ctx and runtime in scope).
 #define HOT48C_LWC1(a) fromBits(READ32(a))
@@ -391,8 +386,6 @@ namespace decomp_hot48c
     // The frame (sp = entry sp - 0x20): +0 ra, +8 f20, +0x10 f21, +0x18 f22.
     void rotVelocity(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList48On())
-            return fallback(kRotVelocity, rdram, ctx, runtime);
 
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint32_t sp = entrySp - 0x20u;
@@ -476,8 +469,6 @@ namespace decomp_hot48c
     // the saves s0-s5, ra, +0x68.. f20-f26 (8 bytes apart).
     void spring3D(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList48On())
-            return fallback(kSpring3D, rdram, ctx, runtime);
 
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint32_t sp = entrySp - 0xa0u;
@@ -735,8 +726,6 @@ namespace decomp_hot48c
 
     void addSubGeometries(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList48On())
-            return fallback(kAddSubGeoms, rdram, ctx, runtime);
 
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint32_t sp = entrySp - 0xa0u;
@@ -889,8 +878,6 @@ namespace decomp_hot48c
     // ---- CopyMultiQuaternion (0x1bc2d0, leaf) ------------------------------
     void copyQuats(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList48On())
-            return fallback(kCopyQuats, rdram, ctx, runtime);
 
         const uint32_t dst = GPR_U32(ctx, 4), src = GPR_U32(ctx, 5);
         if (GPR_S32(ctx, 6) > 0)

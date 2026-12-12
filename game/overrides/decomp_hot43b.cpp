@@ -317,8 +317,6 @@ namespace decomp_hot43b
 
     void calcLightLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotListOn())
-            return fallback(kCalcLight, rdram, ctx, runtime);
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0x60u;
         const uint64_t obj = GPR_U64(ctx, 4);
@@ -499,8 +497,6 @@ namespace decomp_hot43b
 
     void motionStep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotListOn())
-            return fallback(kMotionStep, rdram, ctx, runtime);
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0xB0u;
         const uint64_t s3 = GPR_U64(ctx, 4);
@@ -619,8 +615,6 @@ namespace decomp_hot43b
 
     void asinFOld(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotListOn())
-            return fallback(kAsinf, rdram, ctx, runtime);
         const float x = ctx->f[12];
         const uint32_t ix = bf(x), hx = ix & 0x7FFFFFFFu;
         const auto C = fb;

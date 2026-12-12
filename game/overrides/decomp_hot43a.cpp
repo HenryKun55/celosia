@@ -179,8 +179,6 @@ namespace decomp_hot43a
 
     void segmentTriangle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotListOn())
-            return sotc_decomp::recompiled(kSegTri)(rdram, ctx, runtime);
         const V kX = laneMask(true, false, false, false), kW = laneMask(false, false, false, true);
         const V kXYZ = laneMask(true, true, true, false);
         const V v0 = ctx->vu0_vf[0];
@@ -381,8 +379,6 @@ namespace decomp_hot43a
 
     void reactions(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotListOn())
-            return sotc_decomp::recompiled(kReactions)(rdram, ctx, runtime);
         const M m{rdram, ctx, runtime};
         const uint32_t object = GPR_U32(ctx, 4), chara = GPR_U32(ctx, 5), state = GPR_U32(ctx, 6), flag = GPR_U32(ctx, 7);
         const uint32_t sp0 = GPR_U32(ctx, 29), sp = sp0 - 0x60u;

@@ -162,8 +162,6 @@ namespace decomp_scriptvm3
     // ---- gamecore_sub_013CFCA0: an LWS orient object ------------------------
     void lwsOrient(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(0x013CFCA0u, rdram, ctx, runtime);
         const uint32_t sp = GPR_U32(ctx, 29) - 0x30u;
         SET_GPR_S32(ctx, 29, (int32_t)sp);
         WRITE64(sp + 8u, GPR_U64(ctx, 17));
@@ -204,8 +202,6 @@ namespace decomp_scriptvm3
     // ---- gamecore_sub_013CFE40: an LWS demo orient manager ------------------
     void lwsDemo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(0x013CFE40u, rdram, ctx, runtime);
         const uint32_t sp = GPR_U32(ctx, 29) - 0x10u;
         SET_GPR_S32(ctx, 29, (int32_t)sp);
         WRITE64(sp + 0u, GPR_U64(ctx, 16));
@@ -227,8 +223,6 @@ namespace decomp_scriptvm3
     // ---- gamecore_sub_013CFBE0: a character's geometry ----------------------
     void charaGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(0x013CFBE0u, rdram, ctx, runtime);
         const uint32_t sp = GPR_U32(ctx, 29) - 0x20u;
         SET_GPR_S32(ctx, 29, (int32_t)sp);
         WRITE64(sp + 8u, GPR_U64(ctx, 17));
@@ -276,8 +270,6 @@ namespace decomp_scriptvm3
     // ---- gamecore_sub_013CFD80: an object animation -------------------------
     void objectAnimation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(0x013CFD80u, rdram, ctx, runtime);
         const uint32_t sp = GPR_U32(ctx, 29) - 0x20u;
         SET_GPR_S32(ctx, 29, (int32_t)sp);
         li(ctx, 2, 0x011F0000u);
@@ -312,8 +304,6 @@ namespace decomp_scriptvm3
     // ---- gamecore_sub_013CF4E0: the character type's tail -------------------
     void charaTail(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(0x013CF4E0u, rdram, ctx, runtime);
         const uint32_t sp = GPR_U32(ctx, 29) - 0x30u;
         SET_GPR_S32(ctx, 29, (int32_t)sp);
         WRITE64(sp + 0x18u, GPR_U64(ctx, 19));
@@ -458,8 +448,6 @@ namespace decomp_scriptvm3
     // ---- the script class accessors -----------------------------------------
     void getScriptCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(0x0110CB28u, rdram, ctx, runtime);
         move(ctx, 2, 4);
         li(ctx, 4, 9u);
         SET_GPR_ZE32(ctx, 3, (uint8_t)READ8(GPR_U32(ctx, 2) + 8u));
@@ -472,8 +460,6 @@ namespace decomp_scriptvm3
 
     void getScriptLayoutClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(0x0110D058u, rdram, ctx, runtime);
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint32_t sp = entrySp - 0x10u;
         SET_GPR_S32(ctx, 29, (int32_t)sp);
@@ -506,8 +492,6 @@ namespace decomp_scriptvm3
 
     void getScriptClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(0x01102438u, rdram, ctx, runtime);
         // The type's jump table entry, read before any store (an entry not
         // known here: the recompiled code).
         const uint32_t idx = (uint32_t)READ8(GPR_U32(ctx, 4) + 8u) - 6u;
@@ -572,8 +556,6 @@ namespace decomp_scriptvm3
     // ---- the letters ----------------------------------------------------------
     void checkLetter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(0x01166BA0u, rdram, ctx, runtime);
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint32_t sp = entrySp - 0x20u;
         SET_GPR_S32(ctx, 29, (int32_t)sp);
@@ -609,8 +591,6 @@ namespace decomp_scriptvm3
 
     void execScriptLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(0x0110D0F8u, rdram, ctx, runtime);
         const uint32_t entrySp = GPR_U32(ctx, 29);
         const uint32_t sp = entrySp - 0x10u;
         SET_GPR_S32(ctx, 29, (int32_t)sp);
@@ -664,8 +644,6 @@ namespace decomp_scriptvm3
 
     void resetAllScriptCtrlStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(0x010CC100u, rdram, ctx, runtime);
         const uint32_t sp = GPR_U32(ctx, 29) - 0x10u;
         SET_GPR_S32(ctx, 29, (int32_t)sp);
         WRITE64(sp + 0u, GPR_U64(ctx, 16));
@@ -719,22 +697,16 @@ namespace decomp_scriptvm3
 
     void setScriptCtrlStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(0x010CC178u, rdram, ctx, runtime);
         scriptCtrlStatus(rdram, ctx, runtime, true, 0x010CC178u);
     }
 
     void resetScriptCtrlStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(0x010CC210u, rdram, ctx, runtime);
         scriptCtrlStatus(rdram, ctx, runtime, false, 0x010CC210u);
     }
 
     void checkScriptControlDef(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(0x010CC730u, rdram, ctx, runtime);
         const bool none = GPR_U64(ctx, 5) == 0u;
         move(ctx, 2, 6);
         if (!none)
@@ -769,8 +741,6 @@ namespace decomp_scriptvm3
     // ---- isysGetThisSubThread -------------------------------------------------
     void getThisSubThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return fallback(kGetThisSubThread, rdram, ctx, runtime);
         li(ctx, 3, 0x001E0000u);
         SET_GPR_S32(ctx, 2, (int32_t)READ32(0x001E1550u));
         ctx->pc = GPR_U32(ctx, 31);
