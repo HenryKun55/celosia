@@ -29,8 +29,8 @@
 // t2, the counter, the saved registers, t3 where the original stores it).
 // The frame matters: with the frame left out, Wander walked off a ledge on
 // the Mac's fixed-30 fps route (one of the ~35 callers reads it later as
-// uninitialised locals). A blend list with no entry (the original would
-// count down from -2 and run away) goes to the recompiled code.
+// uninitialised locals). A blend list with no entry runs the original's own
+// countdown from -2 (round NB13: no case goes to the recompiled code).
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "runtime/ps2_diag.h"
@@ -125,14 +125,6 @@ namespace decomp_skinfinder
         const Ram ram{rdram};
         const uint32_t out = GPR_U32(ctx, 4), pairsOut = GPR_U32(ctx, 5), blend = GPR_U32(ctx, 6), managers = GPR_U32(ctx, 7);
         const uint32_t matrices = GPR_U32(ctx, 8), lists = GPR_U32(ctx, 9), blendLists = GPR_U32(ctx, 10), pairs = GPR_U32(ctx, 11);
-        // A blend list without entries: the recompiled code (as it is).
-        for (uint32_t k = 0; k < 3u; ++k)
-            if (ram.u32(pairs + k * 8u) == 0xFFFFFFFFu)
-            {
-                const uint32_t vertex = ram.u32(pairs + k * 8u + 4u);
-                if (ram.u8(ram.u32(blend + 8u) + vertex) == 0u && static_cast<int32_t>(ram.u32(ram.u32(blendLists + vertex * 4u))) < 1)
-                    return sotc_decomp::recompiled(kCorners)(rdram, ctx, runtime);
-            }
         // SOTC_SKINFINDER_STATS=1 (checking): the corners by path.
         const bool stats = A9S_VAL(::a9sweep::on(), a9s_decomp_skinfinder_stats_135, bool, ps2_diag::env("SOTC_SKINFINDER_STATS") != nullptr);
         static uint64_t calls = 0, plain = 0, plainMade = 0, blended = 0, blendMade = 0;
@@ -182,11 +174,13 @@ namespace decomp_skinfinder
                 continue;
             blendMade += stats;
             const uint32_t list = ram.u32(blendLists + vertex * 4u);
-            const int32_t n = static_cast<int32_t>(ram.u32(list));
+            // The first pair, then the code's countdown (addiu -2; beq -1; down to -1): (uint32)(n - 1) more, so a list with
+            // no entry runs its 2^32 - 1 as the original does (round NB13).
             uint32_t at = list + 4u;
             sum = ram.q(vertexIn(ram, managers, matrices, lists, ram.u32(at), ram.u32(at + 4u), last));
+            const uint32_t more = ram.u32(list) - 1u; // (lw after the first pair's EntryModifiedManager, as the code)
             at += 8u;
-            for (int32_t i = 1; i < n; ++i, at += 8u)
+            for (uint32_t i = 0; i != more; ++i, at += 8u)
             {
                 before = sum;
                 const bool was = last.any;
@@ -243,7 +237,7 @@ D1_ALIAS(0x01116108u, skinFinderCorners, decomp_skinfinder::cornersSw, decomp_sk
 // The same corners, frame and VU0 registers as corners() above: the arguments read once by the adapter, the core on
 // typed guest memory (d1::Mem, the old body's 16-aligned qwords) and NEON vec4 math without the operand clamps (finite
 // data), the VU0 state the old body leaves handed back in a plain struct. The SOTC_SKINFINDER_STATS counts are left out
-// (stderr only); a blend list without entries goes to the old body (which runs the recompiled code).
+// (stderr only); a blend list without entries goes to the old body (the code's own countdown since round NB13).
 namespace decomp_skinfinder
 {
     D1_COUNTER(c_d1Corners, "skinfinder.corners");

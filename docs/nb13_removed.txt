@@ -12,3 +12,4 @@
 0x01132ec8 CopyMultiMatrix gone
 0x001b9c88 iosGetScaleMatrixV gone
 0x010ac6c8 manager_sub_010AC6C8 gone
+0x01116108 manager_sub_01116108 gone

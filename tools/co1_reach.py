@@ -228,7 +228,7 @@ def hooked(starts):
                 out[int(x, 16)] = b
         # (round NB13: a constant the hook file defines itself is that file's: sotc_native.cpp's kRing (64, 512: ring buffer
         # sizes) is not decomp_lifebar.cpp's kRing = 0x13f8668; the tree-wide values only for names the file does not define)
-        own = set(re.findall(r'\b(k[A-Z]\w*)\s*(?:=|\{)', t))
+        own = set(re.findall(r'\b(k[A-Z]\w*)\s*(?:\[[^\]]*\]\s*)?(?:=|\{)', t))  # (an array too: sotc_native's kCorners[8])
         mine = collections.defaultdict(set)
         for k, v in re.findall(r'\b(k[A-Z]\w*)\s*=\s*(0x[0-9A-Fa-f]{5,8})u?\b', t):
             mine[k].add(int(v, 16))
