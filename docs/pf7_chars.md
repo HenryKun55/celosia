@@ -84,18 +84,53 @@ for the correctness runs, at most 2 of this round's Vita3K at once):
   mask, the ribbons on Wander, the white burst, "Would you like to save?", "No", "Continue without saving?", the shrine (frame
   80 829). Sheets (kit sheets/): dense_pf7d_fight.png, dense_pf7d_death.png, dense_pf7d_tendrils.png: looked at, the same scenes as
   PF1-PF3's.
-- Load Game boots (bl2.sh, the console's env): bl2_pf7d_1..3 and bl2_pf7db_1..4 (7 boots, several retried for HOSTLOAD only:
-  every try loaded and ran 240-480 frames in its last 15 s); the last 3 were running at this commit.
+- **10 Load Game boots of 10** (bl2.sh, the console's env): bl2_pf7d_1..3, bl2_pf7db_1..7; some retried for HOSTLOAD only (every
+  try loaded and ran 170-480 frames in its last 15 s); heap gate OK on all 22 runs, fcheck gaps 0 in all 44 flight files.
 - The VPK's art byte-equal to install-gp1's (13 files, 0 differ). Gates: 0 errors, 0 segment overlap, 0 sp-based NEON (of 2 345),
   sotc_vita_elf_room 0001e000, `PS2X_VITA_RELA=OFF`, .text 23 169 780, ELF 40 219 292, VPK 15 645 139.
 
-## 5. Time (measured)
+## 5. Time (measured, Vita3K 240 MHz)
 
-One run of the boss route with PF7 (boss_pf7d_1, host load 6-60, not an A/B): fight median 47.4 ms (100% of frames over 33.3),
-collapse 38.2, tendrils 42.6, peak 56.9, white light 33.2 (48% over). PF3's ab_pf3e (pf3e's code, another night's load): 49.4 / 47.0
-/ 45.0 / 58.8. Different runs at different loads: no conclusion from these. The parity A/B (`SOTC_PF7_AB=1`: PF7 on even frames
-only, ab2_pf7d) and the solo A/B against pf3e (absolo.sh) were queued at this commit (another round held every Vita3K slot with a
-solo run); ab_pf7d lost its route (Wander teleported to 0,0,0 at frame 6 846 under load) and was stopped.
+**In-run parity A/B** (ab2_pf7d, `SOTC_PF7_AB=1`: the job only on even frames, odd frames the lazy path; the boss route, the kill at
+D = 8 116; host load 5-13): per-frame period, medians (p90), % of frames over 33.3 ms:
 
-Estimate (not measured): the posing moved off the game thread is ~5-6% of the fight's game thread in Vita3K (section 1), ~2-3 ms a
-frame; the fight stays far above 33.3 ms (root dynamics / the walkers ~4 ms, the rest of the segment test, the display walk).
+| phase | PF7 on (even) | PF7 off (odd) | over 33.3 (on / off) |
+|---|---|---|---|
+| fight | 47.5 (52.2) | 47.6 (52.0) | 98% / 98% |
+| collapse | 38.3 (40.1) | 37.6 (44.4) | 100% / 100% |
+| tendrils | 41.5 (57.1) | 41.2 (55.6) | 100% / 100% |
+| tendrils' peak | 56.7 (57.7) | 55.1 (56.8) | 100% / 100% |
+| white light | 31.2 (44.3) | 31.0 (43.7) | 43% / 43% |
+
+**No measurable difference.**
+
+**Solo A/B against pf3e** (absolo.sh s1: each run alone on the machine's Vita3K slots, the same route; host load 3-10 / 2-6):
+
+| phase | **pf7d** median (p90) | over 33.3 | pf3e median (p90) | over 33.3 | difference (medians) |
+|---|---|---:|---|---:|---:|
+| fight | **43.6** (50.2) | 97% | 47.3 (51.2) | 97% | -3.7 |
+| collapse | 35.4 (36.6) | 99% | 37.8 (40.3) | 100% | -2.4 |
+| tendrils | 37.4 (51.7) | 85% | 41.0 (55.6) | 98% | -3.6 |
+| tendrils' peak | 52.2 (54.5) | 100% | 55.8 (58.4) | 100% | -3.6 |
+| white light | 28.4 (37.7) | 23% | 31.8 (42.5) | 44% | -3.4 |
+
+Read together: pf7d differs from pf3e by PF3's (d) / (e) (in pf5's base, measured as no gain in PF3) and by PF7; the solo runs are
+two runs with different kills (D = 8 741 / 8 117) and camera paths, and the -2.4 to -3.7 ms shows in every phase alike, the white
+light included, where the posed parts' share is small. The in-run parity A/B, which compares the same moments, shows **no gain from
+PF7**. So the solo difference is most likely run-to-run (route and camera); PF7's own effect on the period in Vita3K is within
+±0.4 ms. Why the 2-4 ms the job runs on the worker does not come off the game thread in Vita3K is not proven; likely: Vita3K's three
+emulated cores are a shared semaphore (no affinity, no priorities: round 114), so the worker's job takes a core slot the game thread
+or the render thread would have had; on the console the worker shares cores 1-2 with the render thread and the hook worker (~60%
+busy, P1 / P3). Not measured on the console.
+
+**Not reached: 33.3 ms.** The fight is 43-48 ms in Vita3K with 97-98% of its frames over 33.3 ms, on both builds.
+
+## 6. What is left
+
+- PF7 is exact and safe (0 differ in 57 035 checked parts), but in Vita3K it gives no measurable frame-time gain. Keep it only if the
+  console's A/B (`SOTC_PF7_POSE=0` against default) shows one; otherwise `SOTC_PF7_POSE` should default to 0.
+- The fight's remaining weight (section 1) is guest-shaped work, not host-only work: Wander's root dynamics and the walkers
+  (charrootdyn_getCollisionDB ~4 ms), the camera's segments (5.7-9.8 ms in the brackets), IK, cloth, the display walk. The structural
+  path for whole characters off-thread (char104's blockers: per-thread collision caches in cw1, the isys group snapshot, deferred links
+  and FlushCollisionWork, the R stream by draw count) was not started: the characters it could move here are Valus' 12 child objects
+  (0.06-0.4 ms each, never read) and nothing else; the big ones are read within 0.1-0.9 ms.
