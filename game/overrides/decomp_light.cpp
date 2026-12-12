@@ -1735,13 +1735,15 @@ namespace decomp_light
     {
         const Mem m(rdram, runtime);
         const uint32_t id = GPR_U32(ctx, 4), sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), frame = sp0 - 0x90u;
-        const uint32_t index = static_cast<uint32_t>(rdram[(id + 8u) & PS2_RAM_MASK]) - 9u;
-        const uint32_t target = index < 0xEu ? m.u32(0x01194070u + index * 4u) : 0u;
-        const uint32_t lc = target == 0x010F1A58u ? id + 0x20u : (target == 0x010F1A98u ? id + 0x90u : 0u);
-        if (lc == 0u || !Mem::ok(id, 0x10u) || frame >= PS2_RAM_SIZE || sotc_decomp::jalTarget(rdram, 0x010F4A60u) != kCopyMatrix ||
-            sotc_decomp::jalTarget(rdram, 0x010F4A6Cu) != kInverse || sotc_decomp::jalTarget(rdram, 0x010F4B60u) != kBrightness ||
-            sotc_decomp::jalTarget(rdram, 0x010F4C24u) != kCopyMatrix || sotc_decomp::jalTarget(rdram, 0x010F4C38u) != kTranspose)
-            return sotc_decomp::recompiled(kObjLightFn)(rdram, ctx, runtime);
+        // GetLayoutClass(id) (0x10f1a20) as round NB11 made it host code (decomp_collision.cpp's layoutClassOf, its jump table 0x1194070
+        // and the pure getters its call cases reach): kinds 10 / 17 / 19 the object + 0x20, kinds 9 / 11 / 13 / 22 + 0x90, any other 0;
+        // the code goes on with that class whatever it is. (Round NB12: the kinds by a getter call and a class of 0 ran the recompiled
+        // function before, with an object or a frame outside main RAM; every pointer goes through Mem now, and the jals at 0x10f4a60 /
+        // 0x10f4a6c / 0x10f4b60 / 0x10f4c24 / 0x10f4c38 call copyMatrix / the inverse / the brightness / copyMatrix / the transpose:
+        // the ELF's words, verified once.)
+        static constexpr uint8_t kLayoutOffset[14] = {0x90u, 0x20u, 0x90u, 0u, 0x90u, 0u, 0u, 0u, 0x20u, 0u, 0x20u, 0u, 0u, 0x90u};
+        const uint32_t index = ((m.u32((id + 8u) & ~3u) >> (((id + 8u) & 3u) * 8u)) & 0xFFu) - 9u;
+        const uint32_t lc = index < 14u && kLayoutOffset[index] != 0u ? id + kLayoutOffset[index] : 0u;
         const __m128 vf0 = ctx->vu0_vf[0];
         auto matrices = [&] { return m.u32(m.u32(lc + 324u) + 12u); };
         uint64_t flags;
