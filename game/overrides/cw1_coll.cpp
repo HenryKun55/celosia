@@ -159,7 +159,7 @@ namespace cw1
     {
         // (On by default since they were proven the same: chkon / chk runs, docs/pf8_collision.md section 3.) SOTC_PF8=0: all off.
         constexpr bool kDefaultOn = true;
-        int g_all = -1, g_tree = -1, g_fillSkin = -1, g_lazy = -1, g_segSkin = -1, g_fillPose = -1, g_ab = -1, g_check = -1;
+        int g_all = -1, g_tree = -1, g_fillSkin = -1, g_lazy = -1, g_segSkin = -1, g_fillPose = -1, g_shell = -1, g_ab = -1, g_check = -1;
         bool g_old = false; // the check's run with the rewrites off
         inline bool flag(int &v, const char *name)
         {
@@ -191,6 +191,7 @@ namespace cw1
         inline bool lazy() { return active(g_lazy, "SOTC_PF8_LAZY"); }
         inline bool segSkin() { return active(g_segSkin, "SOTC_PF8_SEGSKIN"); }
         inline bool fillPose() { return active(g_fillPose, "SOTC_PF8_FILLPOSE"); }
+        inline bool shell() { return active(g_shell, "SOTC_PF8_SHELL"); }
     }
 
     void compare(Instance &i)
@@ -444,11 +445,11 @@ namespace cw1
         t.du = da != 0.0f ? a * (1.0f / da) : V3{0.0f, 0.0f, 0.0f};
         t.dv = db2 != 0.0f ? b * (1.0f / db2) : V3{0.0f, 0.0f, 0.0f};
         t.edges = false;
-        t.pending = false;
+        t.pending = 0u;
     }
     inline void finishTriangle(Triangle &t, const coll::DB &db, uint32_t attribute)
     {
-        t.pending = false;
+        t.pending = 0u;
         t.r = std::sqrt(t.r2);
         planeOf(t.v, t.n, t.d);
         const V3 e1 = t.v[1] - t.v[0], e2 = t.v[2] - t.v[0], m = cross(e1, e2);
@@ -482,7 +483,7 @@ namespace cw1
                 t.r = std::sqrt(t.r2);
                 t.attribute = db.attributes + attribute * 16u;
                 t.edges = false;
-                t.pending = true;
+                t.pending = 1u;
                 return;
             }
         }
@@ -515,6 +516,12 @@ namespace cw1
     // compared bit for bit (the corners, the sphere, the plane, du / dv, the attribute).
     inline void finishPending(Triangle &t, const Instance *i, uint32_t surface)
     {
+        if (t.pending == 2u)
+        {
+            // (SOTC_PF8_SHELL: made now, whole, from the instance it was named with: its generation stands, or it would not be read)
+            make(t, i != nullptr ? *i : g_instances[t.instance], surface);
+            return;
+        }
         finishPlane(t);
         if (__builtin_expect(pf8::check(), 0) && i != nullptr && i->gen == t.gen)
         {
@@ -532,13 +539,14 @@ namespace cw1
     }
     // (Round PF8: `lazy`: a skinned triangle made may be left with its plane to make (Triangle::pending); every other caller gets
     // it whole.)
-    Triangle *triangleIn(Instance &i, uint32_t object, uint32_t name, bool lazy);
-    Triangle *triangleOf(uint32_t object, uint32_t name, bool lazy = false)
+    Triangle *triangleIn(Instance &i, uint32_t object, uint32_t name, uint8_t lazy);
+    Triangle *triangleOf(uint32_t object, uint32_t name, uint8_t lazy = 0u)
     {
         return triangleIn(instance(object, coll::partOf(name) | (coll::independent(name) ? 0u : kSkinned)), object, name, lazy);
     }
     // (Round PF8: with the instance instance() gives for (object, the name's part) in this query.)
-    Triangle *triangleIn(Instance &i, uint32_t object, uint32_t name, bool lazy)
+    // (`lazy` 1: may be left with pending 1; 2: may be left with pending 2, nothing made but its name.)
+    Triangle *triangleIn(Instance &i, uint32_t object, uint32_t name, uint8_t lazy)
     {
         Triangle *const set = g_triangles + ((object * 0x9E3779B1u + name * 0x85EBCA6Bu) >> 24) * kTriangleWays;
         Triangle *at = nullptr;
@@ -549,7 +557,7 @@ namespace cw1
                 if (at->gen == i.gen)
                 {
                     at->stamp = g_query;
-                    if (__builtin_expect(at->pending, 0) && !lazy)
+                    if (__builtin_expect(at->pending > lazy, 0))
                         finishPending(*at, &i, coll::surfaceOf(name));
                     return at;
                 }
@@ -580,7 +588,7 @@ namespace cw1
                 for (Triangle &s : g_spill)
                     if (s.object == object && s.word == name)
                     {
-                        if (__builtin_expect(s.pending, 0) && !lazy)
+                        if (__builtin_expect(s.pending > lazy, 0))
                             finishPending(s, &i, coll::surfaceOf(name));
                         return &s;
                     }
@@ -602,7 +610,10 @@ namespace cw1
         at->stamp = g_query;
         at->instance = static_cast<uint8_t>(&i - g_instances);
         g_stats.segMade += g_inSegment ? 1u : 0u;
-        make(*at, i, coll::surfaceOf(name), nullptr, lazy);
+        if (lazy == 2u && (i.part & kSkinned))
+            at->pending = 2u; // (SOTC_PF8_SHELL: its sphere is the posed part's; made at the first read)
+        else
+            make(*at, i, coll::surfaceOf(name), nullptr, lazy == 1u);
         return at;
     }
 
@@ -2077,15 +2088,23 @@ for (int k = 0; k < 3; ++k)
             // none, then no cache way holds its generation). A judge's own query (begin()) or a slot taken by another instance
             // between: known() as before. The same triangles tried in the same order.
             const uint32_t key = n.part | kSkinned;
-            const bool lazy = pf8::lazy();
+            const uint8_t lazy = pf8::lazy() ? 1u : 0u;
             Instance &inst = instance(n.out.object, key);
+            PosedPart *shell = nullptr;
             if (p.skinCount >= kPosedMin && pf8::fillPose() && posedActive() && denseOn() && envOn(g_posedOn, "SOTC_PF2_POSED"))
             {
                 // Round PF8 (SOTC_PF8_FILLPOSE): a colossus' part posed for the generation first (posedPart, as the segments
                 // pose it: PF3's dense row, or PF7's job's when it is the same posing), so every triangle made below takes its
                 // corners from the dense row (make()'s posedCorners: the same values as the hashed vertices).
                 const pf8probe::Scope probePose(pf8probe::kFillPoseUs);
-                posedPart(inst, n.out.object, n.part, p);
+                PosedPart &pp = posedPart(inst, n.out.object, n.part, p);
+                // Round PF8 (SOTC_PF8_SHELL, with LAZY): the part posed for this generation as make()'s posedCorners takes it, so
+                // a candidate's sphere is its group's (ensureGroup: skinnedCorners' centre and finishTriangle's root on the same
+                // corners) and the triangle is put in the cache by its name alone, made whole at its first read.
+                const size_t tn = static_cast<size_t>(p.skinCount);
+                if (lazy && pf8::shell() && pp.object == n.out.object && pp.part == n.part && pp.gen == inst.gen && pp.tris.size() == tn &&
+                    pp.cornerOf.size() == 3u * tn && pp.vpos.size() == pp.vBone.size() && !pp.vpos.empty() && pp.cx.size() == tn && pp.cr.size() == tn)
+                    shell = &pp;
             }
             const uint32_t *index = in<const uint32_t>(p.skinIndex);
             const uint8_t *flags = in<const uint8_t>(made.flags);
@@ -2103,15 +2122,41 @@ for (int k = 0; k < 3; ++k)
                 }
                 ++g_stats.tested;
                 Triangle *tp;
+                V3 tc;
+                float tr;
                 {
                     const pf8probe::Scope probeTri(pf8probe::kFillPosed);
                     // the instance instance() would give (looked up this query, still in its slot), else as before
-                    tp = inst.checked == g_query && inst.object == n.out.object && inst.part == key ? triangleIn(inst, n.out.object, name, lazy)
-                                                                                                    : triangleOf(n.out.object, name, lazy);
+                    const bool same = inst.checked == g_query && inst.object == n.out.object && inst.part == key;
+                    if (shell != nullptr && same && shell->gen == inst.gen)
+                    {
+                        ensureGroup(*shell, static_cast<size_t>(k) / kGroup);
+                        tp = triangleIn(inst, n.out.object, name, 2u);
+                        tc = {shell->cx[static_cast<size_t>(k)], shell->cy[static_cast<size_t>(k)], shell->cz[static_cast<size_t>(k)]};
+                        tr = shell->cr[static_cast<size_t>(k)];
+                        if (__builtin_expect(pf8::check(), 0))
+                        {
+                            // (the check: the sphere against make()'s own on a scratch triangle)
+                            Triangle u;
+                            make(u, inst, static_cast<uint32_t>(k));
+                            const bool ok = std::memcmp(&u.c, &tc, sizeof tc) == 0 && std::memcmp(&u.r, &tr, 4) == 0 &&
+                                            (tp->pending == 2u || (std::memcmp(&tp->c, &tc, sizeof tc) == 0 && std::memcmp(&tp->r, &tr, 4) == 0));
+                            ++(ok ? pf8::g_lazySame : pf8::g_lazyDiffer);
+                            if (!ok && pf8::g_lazyDiffer <= 20u)
+                                std::fprintf(stderr, "[pf8chk] frame %llu: shell sphere differs: %08x/%08x\n", (unsigned long long)sotc_decomp::g_gameFrame,
+                                             (unsigned)n.out.object, (unsigned)name);
+                        }
+                    }
+                    else
+                    {
+                        tp = same ? triangleIn(inst, n.out.object, name, lazy) : triangleOf(n.out.object, name, lazy);
+                        tc = tp->c;
+                        tr = tp->r;
+                    }
                 }
                 Triangle &t = *tp;
-                const V3 w = t.c - n.world;
-                const float r = t.r + n.radius;
+                const V3 w = tc - n.world;
+                const float r = tr + n.radius;
                 if (!(dot(w, w) <= r * r))
                     continue;
                 if (t.pending)

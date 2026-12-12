@@ -59,7 +59,7 @@ namespace cw1
         uint32_t corner[3];    // the vertices' names (the vertex normals' keys)
         uint8_t instance;
         bool edges;            // `edge` made
-        bool pending = false;  // round PF8: the plane, du / dv not made yet (a walker's skinned candidate made lazily)
+        uint8_t pending = 0;   // round PF8: 1 the plane, du / dv not made yet; 2 nothing made but its name (a walker's skinned candidate)
         Edge edge[3];
     };
 
