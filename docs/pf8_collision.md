@@ -78,14 +78,33 @@ on a scratch triangle and compared bit for bit (`[pf8chk]` lines every 300 frame
 | smkchk_pf8p | pf8p (TREE, FILLSKIN, LAZY, SEGSKIN; no lazy compare yet) | =1 by env | the boss route 700 s: the fight, the kill (D = 9 127), the collapse, the tendrils, the white light, on to frame 22 477 | 92 382 fills, 233 416 segments | **0** |
 | chkon_pf8q | pf8q (+ FILLPOSE, + the lazy compare) | =1 by env | the boss route 700 s: the fight to frame 14 604 (no kill in this run) | 88 442 fills, 244 379 segments, 6 168 733 lazy triangles | **0** |
 
-## 4. Time (measured, Vita3K 240 MHz)
+## 4. Time (not measured yet)
 
-(results below)
+The in-run parity A/B (`SOTC_PF8_AB=1`, kit `ab.sh`, table by `tools/phases2.py`: phase medians (p90), % over 33.3 ms, the game
+thread's busy ms) was started at 15:18 and failed to start Vita3K: **the Mac had no display from ~15:20** ("Cannot create window:
+no screens available"; `system_profiler SPDisplaysDataType` 0 resolutions, checked every ~3 min until 18:00). The runs were stopped
+by PID, their slots released, no boot was counted.
+
+Not an A/B (different runs, different kills and loads): the probe run with every rewrite on (probeon_pf8q) had the fight at 43.6 ms
+median (97% over 33.3), the probe run with them off (probe_pf8p) 48.6 (100%); the kills came at D = 9 852 / 8 504. Only the
+parity A/B can say what the rewrites give.
 
 ## 5. Validation
 
-(results below)
+- Gates of pf8u (the code of 8739b212): 0 errors, 0 segment overlap, 0 sp-based NEON (of 2 337), sotc_vita_elf_room 0001e000,
+  `PS2X_VITA_RELA=OFF`, .text 23 184 348. pf8t (= 3c5d8ee3's code + the art): the VPK's files byte-equal to install-gp1's but
+  eboot.bin and the four user modules (rebuilt each build) and the new celosia_cr3u.suprx (sce_sys and splash byte-equal, as M6-M9).
+- Queued (kit `chain.sh pf8u`, waits for a display, then runs by itself, at most 2 Vita3K of this kit, each under wd.sh): chk_pf8u
+  (the check to the shrine, 2400 s; the chain stops itself on any `differs`), then the parity A/B ab_pf8u (ab_pf8u.tab), ride7 with
+  the check, Load Game boots 1-5 (bl2-pf8u.log); lane 2 after the check: boss_pf8u_1 with shots and the dense capture (dsheet.sh
+  makes the sheets), boots 6-10 (bl2-pf8ub.log); then heapgate-pf8u.txt and fcheck-pf8u.txt.
 
 ## 6. What is left
 
-(below)
+- The A/B and the validation above (blocked on the display). SHELL (8739b212) is in no check run yet: until chk_pf8u shows 0 differ,
+  `SOTC_PF8_SHELL=0` gives 3c5d8ee3's behaviour.
+- 33.3 ms is not reachable through these queries alone: the whole cw1 is ~12 ms of a ~48 ms instrumented fight frame. What stays
+  per frame (section 1): the segment test's object and part loop (~1 ms: 380 objects, 740 parts, a matrix x point each), the walkers'
+  candidates (~1 000 triangles put through the cache a frame: the cache's ways decide what is "known", so they cannot be skipped
+  exactly), the ground walks, clip / keep / slide (~1.5 ms, with guest calls per skinned contact), and GetCharaRootDynamics' own
+  transcribed body.
