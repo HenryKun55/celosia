@@ -536,11 +536,8 @@ namespace decomp_light
         const Mem m(rdram, runtime);
         const uint32_t work = GPR_U32(ctx, 4);
         int32_t s2 = GPR_S32(ctx, 5);
-        if (!Mem::ok(work, 0x5C4u) || s2 > 32 || sotc_decomp::jalTarget(rdram, 0x010F8394u) != kMemset)
-            return sotc_decomp::recompiled(kBlend)(rdram, ctx, runtime);
-        for (int32_t i = 0; i < s2; ++i)
-            if (!Mem::ok(m.u32(work + 0x540u + static_cast<uint32_t>(i) * 4u), 0x140u))
-                return sotc_decomp::recompiled(kBlend)(rdram, ctx, runtime);
+        // (round NB12: any work area / light pointer through Mem (an I/O address by the slow paths), any light count (the loops take
+        // s2 as the code does); the jal at 0x10f8394 calls memset: the ELF's word, verified once)
 
         const uint32_t s0 = work + 0x240u;
         const __m128 vf0 = ctx->vu0_vf[0];
@@ -850,13 +847,10 @@ namespace decomp_light
         const uint32_t query = GPR_U32(ctx, 4), work = GPR_U32(ctx, 5);
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), frame = sp0 - 0xA0u;
         const int32_t globals = static_cast<int32_t>(m.u32(work + 0x510u));
-        bool sane = Mem::ok(query, 0x20u) && Mem::ok(work, 0x5C4u + 0x80u) && frame < PS2_RAM_SIZE && sp0 <= PS2_RAM_SIZE && globals <= 32 &&
-                    sotc_decomp::jalTarget(rdram, 0x010F882Cu) == kBrightness && sotc_decomp::jalTarget(rdram, 0x010F88DCu) == kInvQuatPos &&
-                    sotc_decomp::jalTarget(rdram, 0x010F89DCu) == kMemset;
-        for (int32_t i = 0; sane && i < globals; ++i)
-            sane = Mem::ok(m.u32(work + 0x5C4u + static_cast<uint32_t>(i) * 4u), 0x148u);
-        if (!sane)
-            return sotc_decomp::recompiled(kGlobalLights)(rdram, ctx, runtime);
+        // (round NB12: the query, the work area, the frame and every light through Mem (an I/O address by the slow paths), any count
+        // of globals (the loop re-reads it as the code does); the jals at 0x10f882c / 0x10f88dc / 0x10f89dc call the brightness,
+        // GetInverseMatrixFromQuaternionPos and memset: the ELF's words, verified once. The recompiled fallback is gone.)
+        (void)globals;
 
         const __m128 vf0 = ctx->vu0_vf[0];
         int32_t count = 0; // s8
@@ -1188,12 +1182,8 @@ namespace decomp_light
     {
         const Mem m(rdram, runtime);
         const uint32_t work = GPR_U32(ctx, 4), geo = GPR_U32(ctx, 5), flags = GPR_U32(ctx, 6);
-        bool sane = Mem::ok(work, 0x540u) && Mem::ok(geo, 0xC8u) && Mem::ok(flags, 0x20u) && sotc_decomp::jalTarget(rdram, 0x010F6078u) == kColorMatrix &&
-                    sotc_decomp::jalTarget(rdram, 0x010F6128u) == kNormalMatrix && sotc_decomp::jalTarget(rdram, 0x010F6140u) == kColorMatrix;
-        for (uint32_t i = 0; sane && i < 3u; ++i)
-            sane = Mem::ok(m.u32(work + 1332u + i * 4u), 0x40u);
-        if (!sane)
-            return sotc_decomp::recompiled(kLightMatrices)(rdram, ctx, runtime);
+        // (round NB12: every pointer through Mem (an I/O address by the slow paths); the jals at 0x10f6078 / 0x10f6128 / 0x10f6140 call
+        // the colour / normal / colour matrix helpers: the ELF's words, verified once. The recompiled fallback is gone.)
 
         const __m128 vf0 = ctx->vu0_vf[0];
         const float k = bitsf(0x3B808080u); // 1 / 255
@@ -2721,13 +2711,13 @@ namespace decomp_light
         const uint32_t query = GPR_U32(ctx, 4), work = GPR_U32(ctx, 5);
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), frame = sp0 - 0xA0u;
         const int32_t globals = static_cast<int32_t>(m.d1u32(work + 0x510u));
-        bool sane = Mem::ok(query, 0x20u) && Mem::ok(work, 0x5C4u + 0x80u) && frame < PS2_RAM_SIZE && sp0 <= PS2_RAM_SIZE && globals <= 32 &&
-                    sotc_decomp::jalTarget(rdram, 0x010F882Cu) == kBrightness && sotc_decomp::jalTarget(rdram, 0x010F88DCu) == kInvQuatPos &&
-                    sotc_decomp::jalTarget(rdram, 0x010F89DCu) == kMemset;
+        // (round NB12: a pointer outside main RAM / the scratchpad, or more than 32 globals: the Mem-based body, execImpl, which takes
+        // any; the recompiled fallback is gone)
+        bool sane = Mem::ok(query, 0x20u) && Mem::ok(work, 0x5C4u + 0x80u) && frame < PS2_RAM_SIZE && sp0 <= PS2_RAM_SIZE && globals <= 32;
         for (int32_t i = 0; sane && i < globals; ++i)
             sane = Mem::ok(m.d1u32(work + 0x5C4u + static_cast<uint32_t>(i) * 4u), 0x148u);
         if (!sane)
-            return sotc_decomp::recompiled(kGlobalLights)(rdram, ctx, runtime);
+            return execImpl(rdram, ctx, runtime, false);
 
         const __m128 xyz = d1::mask(1, 1, 1, 0), mx = d1::mask(1, 0, 0, 0);
         int32_t count = 0; // s8

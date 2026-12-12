@@ -51,3 +51,6 @@
 0x01131d80 GetGeometryPointerPosition gone
 0x01132098 GetGeometryPointerQuaternion gone
 0x01132270 GetGeometryPointerQuatPos gone
+0x010f8360 manager_sub_010F8360 gone
+0x010f8728 ExecGlobalLightMan gone
+0x010f5f60 manager_sub_010F5F60 gone
