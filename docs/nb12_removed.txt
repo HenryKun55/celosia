@@ -61,3 +61,5 @@
 0x010ab3a8 texSearchMopByName gone
 0x01433450 getPointDataByAreaIdx gone
 0x010c1580 GetCharacterClassNodeQuaternionPos gone
+0x013978e8 gamecore_sub_013978E8 gone
+0x013976b8 gamecore_sub_013976B8 gone

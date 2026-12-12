@@ -46,28 +46,43 @@ namespace decomp_bridle
 
     inline bool inRam(uint32_t a, uint32_t bytes) { return a < PS2_RAM_SIZE && a + bytes <= PS2_RAM_SIZE; }
 
+    // Guest memory: main RAM directly; any other address (the scratchpad, a mirror) through the runtime's slow paths when the Ram was
+    // made with the context and the runtime (round NB12: the exact walks below take any address; the plain walks keep their checks).
     struct Ram
     {
         uint8_t *rdram;
+        R5900Context *ctx = nullptr;
+        PS2Runtime *rt = nullptr;
+        bool plainAt(uint32_t a, uint32_t size) const { return a <= PS2_RAM_SIZE - size || !rt; }
         uint32_t u32(uint32_t a) const
         {
+            if (PS2_EXPECT(!plainAt(a, 4u), 0))
+                return ps2_guest_mem::read32(rdram, ctx, rt, a);
             uint32_t v;
             std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
             return v;
         }
         float f32(uint32_t a) const
         {
+            const uint32_t b = u32(a);
             float v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
+            std::memcpy(&v, &b, 4);
             return v;
         }
         __m128 q(uint32_t a) const
         {
+            if (PS2_EXPECT(!plainAt(a & ~0xFu, 16u), 0))
+                return _mm_castsi128_ps(ps2_guest_mem::read128(rdram, ctx, rt, a & ~0xFu));
             __m128 v;
             std::memcpy(&v, rdram + (a & PS2_RAM_MASK & ~0xFu), 16);
             return v;
         }
-        void putq(uint32_t a, __m128 v) const { std::memcpy(rdram + (a & PS2_RAM_MASK & ~0xFu), &v, 16); }
+        void putq(uint32_t a, __m128 v) const
+        {
+            if (PS2_EXPECT(!plainAt(a & ~0xFu, 16u), 0))
+                return ps2_guest_mem::write128(rdram, ctx, rt, a & ~0xFu, _mm_castps_si128(v));
+            std::memcpy(rdram + (a & PS2_RAM_MASK & ~0xFu), &v, 16);
+        }
         struct Mat rows(uint32_t a) const;
     };
 
@@ -129,6 +144,21 @@ namespace decomp_bridle
         }
     };
 
+    // Round NB12: the grid as the code reads it, no check: the counts as 32-bit words (the code's loops count them down to -1, so a row
+    // count of n walks n rows and a column count of n walks n - 1 points a row, both modulo 2^32: a count of 0 columns is 2^32 - 1).
+    struct GridAny
+    {
+        uint32_t rowsAt, rows, cols, params;
+        GridAny(const Ram ram, uint32_t cloth)
+        {
+            const uint32_t d = ram.u32(cloth);
+            rowsAt = ram.u32(cloth + 0xCu);
+            rows = ram.u32(d + 4u);
+            cols = ram.u32(d + 8u);
+            params = ram.u32(d + 0x28u);
+        }
+    };
+
     // The VU0 / FPU state of the walk, written back at the end.
     struct Walk
     {
@@ -141,8 +171,8 @@ namespace decomp_bridle
         uint16_t status;
         bool any = false;
 
-        Walk(uint8_t *rdram, R5900Context *c)
-            : ram{rdram}, ctx(c), fcr31(c->fcr31), vf5(c->vu0_vf[5]), vf6(c->vu0_vf[6]), vf7(c->vu0_vf[7]), vf8(c->vu0_vf[8]), vf10(c->vu0_vf[10]),
+        Walk(uint8_t *rdram, R5900Context *c, PS2Runtime *rt)
+            : ram{rdram, c, rt}, ctx(c), fcr31(c->fcr31), vf5(c->vu0_vf[5]), vf6(c->vu0_vf[6]), vf7(c->vu0_vf[7]), vf8(c->vu0_vf[8]), vf10(c->vu0_vf[10]),
               acc(c->vu0_acc), v0Vec(_mm_setzero_ps()), q(c->vu0_q), f0(c->f[0]), status(c->vu0_status)
         {
         }
@@ -326,19 +356,18 @@ namespace decomp_bridle
                 return returnTo(ctx);
             }
         }
-        const Ram ram{rdram};
+        // (round NB12: any grid and any shapes, the counts as the code takes them: the recompiled fallback is gone)
+        const Ram ram{rdram, ctx, runtime};
         const uint32_t cloth = GPR_U32(ctx, 4), shapes = GPR_U32(ctx, 6);
-        const Grid g(ram, cloth);
-        if (!g.ok || !inRam(shapes, 0x190u))
-            return sotc_decomp::recompiled(kThree)(rdram, ctx, runtime);
+        const GridAny g(ram, cloth);
         const Mat toA = ram.rows(shapes + 0x40u), backA = ram.rows(shapes), toB = ram.rows(shapes + 0xC0u), backB = ram.rows(shapes + 0x80u),
                        toC = ram.rows(shapes + 0x140u), backC = ram.rows(shapes + 0x100u);
         const float length = ram.f32(g.params + 4u), limit = ram.f32(g.params + 8u);
-        Walk w(rdram, ctx);
-        for (uint32_t r = 0; r < g.rows; ++r)
+        Walk w(rdram, ctx, runtime);
+        for (uint32_t r = 0; r != g.rows; ++r)
         {
             uint32_t prev = ram.u32(g.rowsAt + r * 0x18u + 0x10u);
-            for (uint32_t k = 1; k < g.cols; ++k, prev += 0x10u)
+            for (uint32_t k = 1; k != g.cols; ++k, prev += 0x10u)
             {
                 const uint32_t at = prev + 0x10u;
                 __m128 a = w.transform(toA, ram.q(at));
@@ -365,11 +394,12 @@ namespace decomp_bridle
     // 013976B8(a0 the cloth, a1 the object): the head's cylinder.
     void head(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        const Ram ram{rdram};
+        // (round NB12: any grid and any object, the counts as the code takes them; the plain walk only on a grid it checked: the
+        // recompiled fallback is gone)
+        const Ram ram{rdram, ctx, runtime};
         const uint32_t cloth = GPR_U32(ctx, 4), object = GPR_U32(ctx, 5);
-        const Grid g(ram, cloth);
-        if (!g.ok || !inRam(object, 0x160u))
-            return sotc_decomp::recompiled(kHead)(rdram, ctx, runtime);
+        const Grid gp(Ram{rdram}, cloth);
+        const GridAny g(ram, cloth);
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), frame = sp0 - 0xB0u;
         // iosTransMatrixF(frame, object +0x158, 0, 0, -0.43), then 01B96D0(frame, frame, -0x4800).
         ctx->f[12] = 0.0f;
@@ -413,7 +443,7 @@ namespace decomp_bridle
         const Mat toLocal(inv), back = ram.rows(frame);
 
         const float length = ram.f32(g.params + 4u), limit = ram.f32(g.params + 8u), r2 = bits(0x3E800000u);
-        if (sotc_decomp::switchOn(sotc_decomp::kCloth122))
+        if (sotc_decomp::switchOn(sotc_decomp::kCloth122) && gp.ok && inRam(frame, 0x40u))
         {
             // Round 122: the walk in plain floats (the matrices as computed above).
             plain::M to, bk;
@@ -437,11 +467,11 @@ namespace decomp_bridle
             SET_GPR_S32(ctx, 2, static_cast<int32_t>(g.cols));
             return returnTo(ctx);
         }
-        Walk w(rdram, ctx);
-        for (uint32_t r = 0; r < g.rows; ++r)
+        Walk w(rdram, ctx, runtime);
+        for (uint32_t r = 0; r != g.rows; ++r)
         {
             uint32_t prev = ram.u32(g.rowsAt + r * 0x18u + 0x10u);
-            for (uint32_t k = 1; k < g.cols; ++k, prev += 0x10u)
+            for (uint32_t k = 1; k != g.cols; ++k, prev += 0x10u)
             {
                 const uint32_t at = prev + 0x10u;
                 w.cylinder(w.transform(toLocal, ram.q(at)), r2, back, at);
