@@ -83,6 +83,7 @@
 #include "t4b_hooks.h" // (the writers' slot test)
 #include "t4c_check.h" // round T4c: the checks (SOTC_T4_CHECK / SOTC_T4B_CHECK)
 #include "pf6_split.h" // round PF6: the split walk, the draw half's lock journal
+#include "pf9_draw.h" // round PF9: the draw half's steps (the sampler), the round's switches
 
 
 namespace decomp_light
@@ -3862,6 +3863,7 @@ namespace decomp_walk
             g.a(5, s0);
             g.a(6, s1);
             const x3::Scope brSolid(x3::bSolid); // round X3 (SOTC_X3_BRACKET)
+            pf9::step(pf9::kSolid);
             g.callNative(solidDisp, kSolidDisp, 0x010F59C4u, sp);
         }
         else
@@ -3871,6 +3873,7 @@ namespace decomp_walk
             g.a(4, camera);
             g.a(5, s0);
             g.a(6, s1);
+            pf9::step(pf9::kSkinned);
             g.call(kSkinPalette, 0x010F5974u, sp);
             if (s1 != 0u && m.s8(s1 + 0x10A5u) != 0 && m.u32(kStripsOff) == 0u)
             {
@@ -3879,6 +3882,7 @@ namespace decomp_walk
                 g.a(4, cameraClass);
                 g.a(6, s0);
                 ++x3::g_st.strips;
+                pf9::step(pf9::kStrips);
                 g.callNative(strips, kStrips, 0x010F59ACu, sp);
             }
         }
@@ -3894,6 +3898,7 @@ namespace decomp_walk
         // The tail jump to DispCloth (0x11392c0) with its own frame at our caller's sp - 0x20.
         const x3::Scope brCloth(x3::bCloth);
         ++x3::g_st.cloth;
+        pf9::step(pf9::kCloth);
         const uint32_t cloths = m.u32(s0 + 0x178u);
         SET_GPR_U64(ctx, 16, in16);
         SET_GPR_U64(ctx, 17, in17);
@@ -4164,20 +4169,38 @@ namespace decomp_walk
             if (g_tLastEnd && g_tStart > g_tLastEnd)
                 g_sum[3] += g_tStart - g_tLastEnd;
             g_tLastEnd = g_tEnd;
+            // Round PF9: under SOTC_PF9_AB the halves also by the frame's parity (even: the round's changes, odd: the old code).
+            static uint64_t sumP[2][3] = {}, nP[2] = {};
             if (g_tPlan && g_tDraw >= g_tPlan)
             {
                 g_sum[0] += g_tPlan - g_tStart;
                 g_sum[1] += g_tDraw - g_tPlan;
                 g_sum[2] += g_tEnd - g_tDraw;
                 ++g_nDraw;
+                const int par = pf9::g_oddFrame ? 1 : 0;
+                sumP[par][0] += g_tPlan - g_tStart;
+                sumP[par][1] += g_tDraw - g_tPlan;
+                sumP[par][2] += g_tEnd - g_tDraw;
+                ++nP[par];
             }
             if (++g_n % 300u == 0u)
             {
                 const double d = g_nDraw ? 1000.0 * g_nDraw : 1.0;
                 std::fprintf(stderr, "[pf6t] frame %llu: walks 300 (%llu split): update half %.2f ms, draw half %.2f, journal %.2f; walk end to next walk %.2f ms\n",
                              (unsigned long long)sotc_decomp::g_gameFrame, (unsigned long long)g_nDraw, g_sum[0] / d, g_sum[1] / d, g_sum[2] / d, g_sum[3] / 300000.0);
+                if (pf9::ab())
+                {
+                    const double de = nP[0] ? 1000.0 * nP[0] : 1.0, dd = nP[1] ? 1000.0 * nP[1] : 1.0;
+                    std::fprintf(stderr, "[pf9t] frame %llu: even (new) %llu walks: update %.3f draw %.3f journal %.3f ms | odd (old) %llu walks: update %.3f draw %.3f journal %.3f ms\n",
+                                 (unsigned long long)sotc_decomp::g_gameFrame, (unsigned long long)nP[0], sumP[0][0] / de, sumP[0][1] / de, sumP[0][2] / de,
+                                 (unsigned long long)nP[1], sumP[1][0] / dd, sumP[1][1] / dd, sumP[1][2] / dd);
+                }
                 for (auto &v : g_sum)
                     v = 0;
+                for (auto &r : sumP)
+                    for (auto &v : r)
+                        v = 0;
+                nP[0] = nP[1] = 0;
                 g_nDraw = 0;
             }
             g_tPlan = g_tDraw = 0;
@@ -4290,6 +4313,8 @@ namespace decomp_walk
     {
         if (pf6s::timeLog())
             pf6s::g_tStart = pf6s::us(); // round PF6 (SOTC_PF6_LOG)
+        pf9::g_oddFrame = (sotc_decomp::g_gameFrame & 1u) != 0u; // round PF9 (SOTC_PF9_AB: the frame's parity)
+        const pf9::StepScope pf9Walk(pf9::kUpdate);              // round PF9: the sampler's step labels
         s8cloth::displayJoin(); // round S8: the cloths and the strings' layout objects drawn below are the jobs'
         const lines67::Scope l67(lines67::kGroup, false, GPR_U32(ctx, 29));
         G g(rdram, ctx, runtime);
@@ -5157,6 +5182,7 @@ namespace decomp_walk
                     pf6s::begin(rdram);
                     if (pf6s::timeLog())
                         pf6s::g_tPlan = pf6s::us();
+                    pf9Walk.set(pf9::kLoop);
                 }
             }
             struct Pf6Journal
@@ -5254,6 +5280,7 @@ namespace decomp_walk
                     {
                         g.a(4, obj);
                         const uint64_t t0_ = wprof::now();
+                        pf9::step(pf9::kLock);
                         lockObj(obj, 0x010F5728u); // iosDlLockObj (round W1: host while the walk holds the lock)
                         if (wp) wprof::add('K', 0u, sotc_prof::ticks() - t0_);
                     }
@@ -5267,6 +5294,7 @@ namespace decomp_walk
                             const x3::Scope brLights(x3::bLights);
                             ++x3::g_st.lights;
                             const uint64_t t0_ = wprof::now();
+                            pf9::step(pf9::kLights);
                             g.call(lights, 0x010F5744u, sp);
                             if (wp) wprof::add('L', lights, sotc_prof::ticks() - t0_);
                         }
@@ -5278,14 +5306,17 @@ namespace decomp_walk
                     if (draw == kDisp)
                     {
                         const x3::Scope brDisp(x3::bDispLayout);
+                        pf9::step(pf9::kDispHead);
                         g.callNative(dispLayoutObjModel, kDisp, 0x010F5754u, sp);
                     }
                     else
                     {
                         const x3::Scope brOther(x3::bOtherDraw);
                         ++x3::g_st.otherDraw;
+                        pf9::step(pf9::kOtherDraw);
                         g.call(draw, 0x010F5754u, sp);
                     }
+                    pf9::step(pf9::kLoop);
                     if (wp) { wprof::add('D', draw, sotc_prof::ticks() - t0_); ++wprof::g_cnt[4]; }
                 }
                 else
@@ -5295,6 +5326,7 @@ namespace decomp_walk
                     if (obj != 0u)
                     {
                         g.a(4, obj);
+                        pf9::step(pf9::kLock);
                         lockObj(obj, 0x010F577Cu); // iosDlLockObj (round W1: host while the walk holds the lock)
                     }
                     brLock.close();
@@ -5305,7 +5337,9 @@ namespace decomp_walk
                         const x3::Scope brGeo(x3::bGeoDraw);
                         ++x3::g_st.geoDraw;
                         const uint64_t t0_ = wprof::now();
+                        pf9::step(pf9::kGeoDraw);
                         g.call(draw, 0x010F578Cu, sp); ++wprof::g_cnt[4];
+                        pf9::step(pf9::kLoop);
                         if (wp) wprof::add('d', draw, sotc_prof::ticks() - t0_);
                     }
                 }
@@ -5317,7 +5351,9 @@ namespace decomp_walk
                              static_cast<unsigned>(planAt));
             if (pf6s::timeLog() && pf6s::g_tPlan)
                 pf6s::g_tDraw = pf6s::us();
+            pf9Walk.set(pf9::kJournal);
             pf6s::end(rdram, ctx, runtime, sp); // round PF6: the journal applied (the update side's writes of the draw half)
+            pf9Walk.set(pf9::kWalkOther);
             if (pending95)
             {
                 ++late95::g_atEnd;
