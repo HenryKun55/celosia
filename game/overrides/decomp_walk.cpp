@@ -82,6 +82,7 @@
 #include "t4b_objects.h"
 #include "t4b_hooks.h" // (the writers' slot test)
 #include "t4c_check.h" // round T4c: the checks (SOTC_T4_CHECK / SOTC_T4B_CHECK)
+#include "pf6_split.h" // round PF6: the split walk, the draw half's lock journal
 
 
 namespace decomp_light
@@ -219,7 +220,326 @@ namespace pf5dw
 }
 #include <string>
 #include <unordered_map>
+#include <map>
 #include "a9sweep.h"
+
+// Round PF6 (SOTC_PF6_ATTR=<every n frames>): every word the walk's draw half writes, named by who wrote it. Sampled frames
+// alternate: a hash frame (every 4 KB page hashed before and after the draw half: the pages it writes, kept as a union) and an
+// attribution frame (those pages copied at the draw half's start; at every label change, which is every guest call the walk and
+// its natives make (G::call / callNative) and every step of the draw half (the list copy, the light pass, each object's lock,
+// lights and draw callbacks), the pages compared with the copy and each changed word given to the label running then). A label
+// is (kind, call site, target) with the drawn object's record, layout record and geometry, so a word is printed as a field:
+// o+NNN (the object), r+NNN (its layout record), g+NNN (its geometry), p+NNNN (the instance packet, geometry +0xc), stk (the
+// walk's guest stack) or its address. `[pf6w] frame F <kind> site S target T words N: field xC ...` per label and frame.
+namespace pf6a
+{
+    constexpr uint32_t kPage = 4096u, kPages = PS2_RAM_SIZE / kPage;
+    inline int every()
+    {
+        static const int n = [] { const char *e = ps2_diag::env("SOTC_PF6_ATTR"); return e ? std::atoi(e) : 0; }();
+        return n;
+    }
+    struct Label
+    {
+        char kind;
+        uint32_t site, target, obj, rec, geo, pkt;
+    };
+    bool g_on = false;                 // an attribution frame's draw half is running, or SOTC_PF6_TIMES's timing
+    bool g_attr = false;               // ... the attribution's (the words compared at each label change)
+    // SOTC_PF6_TIMES=1: each label's own time (its callees' labels left out) in the draw half, summed by (kind, site, target),
+    // `[pf6x]` lines every 300 walks (us a walk).
+    bool g_timing = false;
+    uint64_t g_tLast = 0, g_timeWalks = 0;
+    std::map<std::tuple<char, uint32_t, uint32_t>, std::pair<uint64_t, uint64_t>> g_time;
+    inline bool timesOn()
+    {
+        static const bool v = [] { const char *e = ps2_diag::env("SOTC_PF6_TIMES"); return e && e[0] == '1'; }();
+        return v;
+    }
+    inline uint64_t nowUs()
+    {
+        return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+    }
+    bool g_hashing = false;
+    uint64_t g_samples = 0, g_frame = 0;
+    uint32_t g_sp = 0;
+    const uint8_t *g_ram = nullptr;
+    std::vector<uint64_t> g_before;
+    std::vector<uint8_t> g_watch;      // the pages ever seen written by a draw half (1 = watched)
+    std::vector<uint32_t> g_list;      // the watched pages
+    std::vector<uint8_t> g_shadow;     // their bytes as last compared
+    std::vector<Label> g_stack;
+    struct Agg
+    {
+        uint64_t words = 0;
+        uint32_t cls[7] = {};
+        std::map<std::string, uint32_t> fields;
+    };
+    // A word's class: 0 the walk's guest stack, 1 the lock memory (the isys link pool and free list, the display list's
+    // groups and counters, an object's +8 / +0xc), 2 the display list's other words (its layer, the layer stack), 3 the isys
+    // lock words, 4 module data (below the heap), 5 the heap (objects' draw data), 6 other.
+    const char *const kClassNames[7] = {"stk", "lock", "dl", "isys", "module", "heap", "other"};
+    int classOf(const Label &l, uint32_t a)
+    {
+        if (a + 0x4000u >= g_sp && a < g_sp + 0x200u)
+            return 0;
+        if ((a >= 0x0021B900u && a < 0x0026D990u) || (a >= 0x002132F8u && a < 0x00213340u) ||
+            (l.obj && (a == l.obj + 8u || a == l.obj + 0xCu)))
+            return 1;
+        if ((a >= 0x002132D8u && a < 0x002132F8u) || (a >= 0x001E1000u && a < 0x001E1300u) || (a >= 0x0021B8E0u && a < 0x0021B900u))
+            return 2;
+        if (a >= 0x001E1300u && a < 0x001E1320u)
+            return 3;
+        if (a >= 0x01000000u && a < 0x01600000u)
+            return 4;
+        if (a >= 0x01600000u)
+            return 5;
+        return 6;
+    }
+    std::map<std::tuple<char, uint32_t, uint32_t>, Agg> g_agg;
+    inline uint64_t pageHash(const uint8_t *p)
+    {
+        uint64_t h = 1469598103934665603ull;
+        const uint64_t *w = reinterpret_cast<const uint64_t *>(p);
+        for (uint32_t i = 0; i < kPage / 8u; ++i)
+            h = (h ^ w[i]) * 1099511628211ull;
+        return h;
+    }
+    inline uint32_t rd32(uint32_t a)
+    {
+        uint32_t v = 0;
+        if (a && a < PS2_RAM_SIZE - 4u)
+            std::memcpy(&v, g_ram + a, 4);
+        return v;
+    }
+    std::string field(const Label &l, uint32_t a)
+    {
+        char b[32];
+        if (a + 0x4000u >= g_sp && a < g_sp + 0x200u)
+            return "stk";
+        if (l.obj && a >= l.obj && a < l.obj + 0x400u)
+            std::snprintf(b, sizeof b, "o+%03x", a - l.obj);
+        else if (l.rec && a >= l.rec && a < l.rec + 0x200u)
+            std::snprintf(b, sizeof b, "r+%03x", a - l.rec);
+        else if (l.geo && a >= l.geo && a < l.geo + 0x300u)
+            std::snprintf(b, sizeof b, "g+%03x", a - l.geo);
+        else if (l.pkt && a >= l.pkt && a < l.pkt + 0x4000u)
+            std::snprintf(b, sizeof b, "p+%04x", a - l.pkt);
+        else
+            std::snprintf(b, sizeof b, "%07x", a & ~0xFu);
+        return b;
+    }
+    // The pages compared with the copy: every changed word to the label on top.
+    void diff()
+    {
+        const Label &l = g_stack.empty() ? Label{'W', 0u, 0u, 0u, 0u, 0u, 0u} : g_stack.back();
+        Agg *agg = nullptr;
+        for (size_t i = 0; i < g_list.size(); ++i)
+        {
+            const uint8_t *now = g_ram + g_list[i] * kPage;
+            uint8_t *old = &g_shadow[i * kPage];
+            for (uint32_t c = 0; c < kPage; c += 64u)
+            {
+                if (std::memcmp(now + c, old + c, 64u) == 0)
+                    continue;
+                for (uint32_t w = c; w < c + 64u; w += 4u)
+                    if (std::memcmp(now + w, old + w, 4u) != 0)
+                    {
+                        if (!agg)
+                            agg = &g_agg[std::make_tuple(l.kind, l.site, l.target)];
+                        ++agg->words;
+                        ++agg->cls[classOf(l, g_list[i] * kPage + w)];
+                        ++agg->fields[field(l, g_list[i] * kPage + w)];
+                    }
+                std::memcpy(old + c, now + c, 64u);
+            }
+        }
+    }
+    // The time since the last label change to the label on top.
+    inline void tick(bool counted)
+    {
+        const uint64_t t = nowUs();
+        const Label &l = g_stack.empty() ? Label{'W', 0u, 0u, 0u, 0u, 0u, 0u} : g_stack.back();
+        auto &e = g_time[std::make_tuple(l.kind, l.site, l.target)];
+        e.first += t - g_tLast;
+        e.second += counted ? 1u : 0u;
+        g_tLast = t;
+    }
+    inline void push(char kind, uint32_t site, uint32_t target, uint32_t obj = 0u, uint32_t rec = 0u)
+    {
+        if (g_attr)
+            diff();
+        if (g_timing)
+            tick(false);
+        Label l{kind, site, target, obj, rec, 0u, 0u};
+        if (!obj && !g_stack.empty())
+        {
+            l.obj = g_stack.back().obj;
+            l.rec = g_stack.back().rec;
+        }
+        if (l.rec)
+        {
+            l.geo = rd32(l.rec + 0x144u);
+            l.pkt = rd32(l.geo + 0xCu);
+        }
+        g_stack.push_back(l);
+    }
+    inline void pop()
+    {
+        if (g_attr)
+            diff();
+        if (g_timing)
+            tick(true);
+        if (!g_stack.empty())
+            g_stack.pop_back();
+    }
+    struct Scope
+    {
+        bool on;
+        Scope(char kind, uint32_t site, uint32_t target, uint32_t obj = 0u, uint32_t rec = 0u) : on(g_on)
+        {
+            if (__builtin_expect(on, 0))
+                push(kind, site, target, obj, rec);
+        }
+        void close()
+        {
+            if (__builtin_expect(on, 0))
+            {
+                pop();
+                on = false;
+            }
+        }
+        ~Scope() { close(); }
+    };
+    void begin(const uint8_t *rdram, uint64_t frame, uint32_t sp)
+    {
+        const int n = every();
+        if (n <= 0 || frame % static_cast<uint64_t>(n) != 0u)
+        {
+            if (timesOn())
+            {
+                g_stack.clear();
+                g_timing = g_on = true;
+                g_tLast = nowUs();
+            }
+            return;
+        }
+        g_ram = rdram;
+        g_frame = frame;
+        g_sp = sp;
+        if (g_watch.empty())
+            g_watch.assign(kPages, 0u);
+        g_hashing = (g_samples++ % 2u) == 0u || g_list.empty();
+        if (g_hashing)
+        {
+            g_before.resize(kPages);
+            for (uint32_t i = 0; i < kPages; ++i)
+                g_before[i] = pageHash(rdram + i * kPage);
+            return;
+        }
+        g_shadow.resize(g_list.size() * kPage);
+        for (size_t i = 0; i < g_list.size(); ++i)
+            std::memcpy(&g_shadow[i * kPage], rdram + g_list[i] * kPage, kPage);
+        g_stack.clear();
+        g_agg.clear();
+        g_on = g_attr = true;
+    }
+    void end(const uint8_t *rdram)
+    {
+        if (g_timing)
+        {
+            tick(false);
+            g_timing = g_on = false;
+            g_stack.clear();
+            if (++g_timeWalks % 300u == 0u)
+            {
+                std::vector<std::pair<uint64_t, std::tuple<char, uint32_t, uint32_t>>> v;
+                uint64_t all = 0;
+                for (const auto &kv : g_time)
+                {
+                    v.emplace_back(kv.second.first, kv.first);
+                    all += kv.second.first;
+                }
+                std::sort(v.begin(), v.end(), [](const auto &x, const auto &y) { return x.first > y.first; });
+                std::string line;
+                char b[80];
+                for (size_t i = 0; i < v.size() && i < 24u; ++i)
+                {
+                    std::snprintf(b, sizeof b, " %c%08x/%08x %.0f x%.1f", std::get<0>(v[i].second), std::get<1>(v[i].second), std::get<2>(v[i].second),
+                                  v[i].first / 300.0, g_time[v[i].second].second / 300.0);
+                    line += b;
+                }
+                std::fprintf(stderr, "[pf6x] frame %llu: draw half %.0f us a walk (self time by label, us, calls):%s\n",
+                             (unsigned long long)sotc_decomp::g_gameFrame, all / 300.0, line.c_str());
+                g_time.clear();
+            }
+            return;
+        }
+        if (g_hashing)
+        {
+            g_hashing = false;
+            uint32_t added = 0u, changed = 0u;
+            for (uint32_t i = 0; i < kPages; ++i)
+                if (pageHash(rdram + i * kPage) != g_before[i])
+                {
+                    ++changed;
+                    if (!g_watch[i] && g_list.size() < 2048u)
+                    {
+                        g_watch[i] = 1u;
+                        g_list.push_back(i);
+                        ++added;
+                    }
+                }
+            std::fprintf(stderr, "[pf6w] frame %llu: hash: %u pages changed, %u new, %u watched\n", (unsigned long long)g_frame, changed, added,
+                         static_cast<unsigned>(g_list.size()));
+            return;
+        }
+        if (!g_on)
+            return;
+        g_stack.clear();
+        diff();
+        g_on = g_attr = false;
+        uint64_t total = 0;
+        for (const auto &kv : g_agg)
+            total += kv.second.words;
+        std::fprintf(stderr, "[pf6w] frame %llu: attribution: %llu words in %u watched pages, %u labels\n", (unsigned long long)g_frame,
+                     (unsigned long long)total, static_cast<unsigned>(g_list.size()), static_cast<unsigned>(g_agg.size()));
+        for (const auto &kv : g_agg)
+        {
+            std::vector<std::pair<uint32_t, std::string>> f;
+            for (const auto &x : kv.second.fields)
+                f.emplace_back(x.second, x.first);
+            std::sort(f.begin(), f.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+            std::string line = " |";
+            char b[64];
+            uint32_t rest = 0u;
+            for (int c = 0; c < 7; ++c)
+                if (kv.second.cls[c])
+                {
+                    std::snprintf(b, sizeof b, " %s=%u", kClassNames[c], kv.second.cls[c]);
+                    line += b;
+                }
+            line += " |";
+            for (size_t i = 0; i < f.size(); ++i)
+            {
+                if (i < 24u)
+                {
+                    std::snprintf(b, sizeof b, " %s x%u", f[i].second.c_str(), f[i].first);
+                    line += b;
+                }
+                else
+                    rest += f[i].first;
+            }
+            if (rest)
+            {
+                std::snprintf(b, sizeof b, " (+%u more)", rest);
+                line += b;
+            }
+            std::fprintf(stderr, "[pf6w] frame %llu %c site %08x target %08x words %llu:%s\n", (unsigned long long)g_frame, std::get<0>(kv.first),
+                         std::get<1>(kv.first), std::get<2>(kv.first), (unsigned long long)kv.second.words, line.c_str());
+        }
+    }
+}
 
 namespace decomp_prefetch
 {
@@ -364,7 +684,11 @@ namespace decomp_walk
         void a(int reg, uint32_t v) const { SET_GPR_S32(ctx, reg, static_cast<int32_t>(v)); }
         uint32_t v0() const { return GPR_U32(ctx, 2); }
         // A jal / jalr at `site`: the callee from the frame at sp, run to its return.
-        void call(uint32_t target, uint32_t site, uint32_t sp) const { sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, sp); }
+        void call(uint32_t target, uint32_t site, uint32_t sp) const
+        {
+            const pf6a::Scope pf6('c', site, target); // round PF6 (SOTC_PF6_ATTR)
+            sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, sp);
+        }
         // A jal into the boot ELF (relocated: its target read from the code).
         void callRel(uint32_t site, uint32_t sp) const { call(sotc_decomp::jalTarget(rdram, site), site, sp); }
         // A call to one of this file's natives: straight to it when the table
@@ -374,6 +698,7 @@ namespace decomp_walk
         {
             if (runtime->guestFunctionAt(target) != fn)
                 return call(target, site, sp);
+            const pf6a::Scope pf6('n', site, target); // round PF6 (SOTC_PF6_ATTR)
             SET_GPR_U32(ctx, 31, site + 8u);
             SET_GPR_U32(ctx, 29, sp);
             ctx->pc = target;
@@ -3802,6 +4127,146 @@ namespace decomp_walk
         return nextSortObj(m, list, cur);
     }
 
+    // ---- Round PF6 (pf6_split.h, docs/pf6_walk.md): the walk split, the same frame ----
+    // The update half (the group pass, the second list, SetEnviroment, the light pass with the particle geodisps' join
+    // and light callbacks: draw95's join inside the draw loop is not made) ends with the draw half's plan: every node of
+    // the second list in its order with its object and host record, read before any draw callback runs. The draw half
+    // runs the plan (each object's lock, lights and draw callbacks) with the lock journal on: it writes no lock and no
+    // object's delete lock; the journal is applied after it. SOTC_PF6_SPLIT=0: the loop as before (draw95's join, the
+    // locks at once). SOTC_PF6_DRAWCHECK=1: the plan compared with the live loop's reads at each step, the journal with the
+    // locks made at once (pf6_split.h).
+    namespace pf6s
+    {
+        struct Entry
+        {
+            uint32_t node, obj;
+            const t4b::Obj *ob;
+        };
+        std::vector<Entry> g_plan;
+        // SOTC_PF6_LOG=1: the walk's halves timed (us, steady clock), means over 300 walks: the update half (the walk's start
+        // to the plan), the draw half (the plan's loop), the journal's application, and the gap from a walk's end to the
+        // next walk's start (the rest of the frame: what a draw half on the worker could run beside).
+        uint64_t g_tStart = 0, g_tPlan = 0, g_tDraw = 0, g_tEnd = 0, g_tLastEnd = 0;
+        uint64_t g_sum[4] = {}, g_n = 0, g_nDraw = 0;
+        inline bool timeLog()
+        {
+            static const bool v = [] { const char *e = ps2_diag::env("SOTC_PF6_LOG"); return e && e[0] == '1'; }();
+            return v;
+        }
+        inline uint64_t us()
+        {
+            return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+        }
+        void timeReport()
+        {
+            if (!timeLog())
+                return;
+            if (g_tLastEnd && g_tStart > g_tLastEnd)
+                g_sum[3] += g_tStart - g_tLastEnd;
+            g_tLastEnd = g_tEnd;
+            if (g_tPlan && g_tDraw >= g_tPlan)
+            {
+                g_sum[0] += g_tPlan - g_tStart;
+                g_sum[1] += g_tDraw - g_tPlan;
+                g_sum[2] += g_tEnd - g_tDraw;
+                ++g_nDraw;
+            }
+            if (++g_n % 300u == 0u)
+            {
+                const double d = g_nDraw ? 1000.0 * g_nDraw : 1.0;
+                std::fprintf(stderr, "[pf6t] frame %llu: walks 300 (%llu split): update half %.2f ms, draw half %.2f, journal %.2f; walk end to next walk %.2f ms\n",
+                             (unsigned long long)sotc_decomp::g_gameFrame, (unsigned long long)g_nDraw, g_sum[0] / d, g_sum[1] / d, g_sum[2] / d, g_sum[3] / 300000.0);
+                for (auto &v : g_sum)
+                    v = 0;
+                g_nDraw = 0;
+            }
+            g_tPlan = g_tDraw = 0;
+        }
+        uint64_t g_walks = 0, g_planned = 0, g_declined = 0, g_entries = 0, g_checked = 0, g_differ = 0;
+        inline bool on()
+        {
+            static const bool v = [] { const char *e = ps2_diag::env("SOTC_PF6_SPLIT"); return !(e && e[0] == '0'); }();
+            return v;
+        }
+        inline bool check()
+        {
+            static const bool v = [] { const char *e = ps2_diag::env("SOTC_PF6_DRAWCHECK"); return e && e[0] == '1'; }();
+            return v;
+        }
+        // The journal on for the draw half (check: the immediate locks recorded too, with the words they may write).
+        void begin(uint8_t *)
+        {
+            pf6j::g_ops.clear();
+            pf6j::g_counts.clear();
+            pf6j::g_firstLock.clear();
+            pf6j::g_touched.clear();
+            pf6j::g_touchOrder.clear();
+            pf6j::g_applyWords.clear();
+            pf6j::g_check = check();
+            pf6j::g_on = true;
+        }
+        // The journal applied. Check: the words the immediate locks named, as they left them, kept; those words put back
+        // as they were before the first lock that named them; the journal applied; the words it named must be the same set
+        // and every one of them hold what the immediate locks left (and each v0 the same).
+        void end(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp)
+        {
+            if (!pf6j::g_on)
+                return;
+            pf6j::g_on = false;
+            if (!pf6j::g_check)
+            {
+                decomp_isys::pf6Apply(rdram, ctx, runtime, sp);
+                return;
+            }
+            const Ram m{rdram};
+            std::vector<uint32_t> &U = pf6j::g_touchOrder;
+            std::vector<uint32_t> imm(U.size());
+            for (size_t i = 0; i < U.size(); ++i)
+                imm[i] = m.u32(U[i]);
+            for (const uint32_t w : U)
+                m.put32(w, pf6j::g_touched[w]);
+            const uint32_t v0Differ = decomp_isys::pf6Apply(rdram, ctx, runtime, sp);
+            std::vector<uint32_t> V = pf6j::g_applyWords, Us = U;
+            std::sort(V.begin(), V.end());
+            V.erase(std::unique(V.begin(), V.end()), V.end());
+            std::sort(Us.begin(), Us.end());
+            bool same = V == Us && v0Differ == 0u;
+            size_t bad = 0;
+            for (size_t i = 0; i < U.size(); ++i)
+                if (m.u32(U[i]) != imm[i])
+                {
+                    same = false;
+                    ++bad;
+                }
+            ++pf6j::g_checks;
+            if (same)
+                ++pf6j::g_checkSame;
+            else
+            {
+                if (++pf6j::g_checkDiffer <= 8u)
+                    std::fprintf(stderr, "[pf6dc] frame %llu: journal differs (ops %u, words %u / applied %u, values differ %u, v0 differ %u)\n",
+                                 (unsigned long long)sotc_decomp::g_gameFrame, static_cast<unsigned>(pf6j::g_ops.size()), static_cast<unsigned>(Us.size()),
+                                 static_cast<unsigned>(V.size()), static_cast<unsigned>(bad), v0Differ);
+                for (size_t i = 0; i < U.size(); ++i) // the old way's result kept
+                    m.put32(U[i], imm[i]);
+            }
+        }
+        void report()
+        {
+            if (++g_walks % 600u)
+                return;
+            std::fprintf(stderr, "[pf6] walks %llu: planned %llu declined %llu entries %.1f/walk | locks journalled %llu applied %llu v0 differ %llu",
+                         (unsigned long long)g_walks, (unsigned long long)g_planned, (unsigned long long)g_declined,
+                         g_planned ? static_cast<double>(g_entries) / static_cast<double>(g_planned) : 0.0, (unsigned long long)pf6j::g_recorded,
+                         (unsigned long long)pf6j::g_applied, (unsigned long long)pf6j::g_v0Differ);
+            if (check())
+                std::fprintf(stderr, " | [pf6dc] plan steps %llu differ %llu; journal checks %llu same %llu differ %llu",
+                             (unsigned long long)g_checked, (unsigned long long)g_differ, (unsigned long long)pf6j::g_checks,
+                             (unsigned long long)pf6j::g_checkSame, (unsigned long long)pf6j::g_checkDiffer);
+            std::fprintf(stderr, "\n");
+        }
+    }
+
     // ---- DispDispObjGroupModel (0x10f52c8; a0 the camera object) -------------
     A9S_HOIST(bool, a9s_decomp_walk_order95_4698, std::getenv("SOTC_DRAW95_ORDER") && std::atoi(std::getenv("SOTC_DRAW95_ORDER")) != 0); // round A9 sweep (a9sweep.h)
     // Round A9 sweep (a9sweep.h): dispDispObjGroupModel's scratch vectors (cleared before use each call) at namespace scope
@@ -3809,6 +4274,8 @@ namespace decomp_walk
     std::vector<uint32_t> g_a9sDeferred91, g_a9sOrder, g_a9sReach, g_a9sAll;
     void dispDispObjGroupModel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
+        if (pf6s::timeLog())
+            pf6s::g_tStart = pf6s::us(); // round PF6 (SOTC_PF6_LOG)
         s8cloth::displayJoin(); // round S8: the cloths and the strings' layout objects drawn below are the jobs'
         const lines67::Scope l67(lines67::kGroup, false, GPR_U32(ctx, 29));
         G g(rdram, ctx, runtime);
@@ -4349,6 +4816,14 @@ namespace decomp_walk
             late95::report();
         if (wp) { const uint64_t t = sotc_prof::ticks(); wprof::g_phase[1] += t - wt0; wt0 = t; }
         pf5dw::begin(rdram, sotc_decomp::g_gameFrame); // round PF5: the draw half's writes (SOTC_PF5_DRAWWRITES)
+        // Round PF6 (SOTC_PF6_ATTR): the draw half's writes by label; ended on every way out of the walk.
+        pf6a::begin(rdram, sotc_decomp::g_gameFrame, sp);
+        struct Pf6End
+        {
+            const uint8_t *r;
+            ~Pf6End() { pf6a::end(r); }
+        } pf6End{rdram};
+        pf6a::Scope pf6Copy('Y', 0u, 0u);
         // The second list: the first one without the objects with bit 4 of +0x260.
         sotc_p2::DirectScope bracketCopy(sotc_p2::kW1CopyList); // round W1
         clearSortList(m, m.u32(kSortList2));
@@ -4454,6 +4929,7 @@ namespace decomp_walk
             s0 = s1;
         }
         bracketCopy.close();
+        pf6Copy.close();
         // Round 95: no light pass ahead (nothing in the second list): the held
         // particle geodisps now, so the light pass below sees them as before.
         std::vector<uint32_t> nodes95;
@@ -4469,10 +4945,13 @@ namespace decomp_walk
             g.a(5, s6);
             // Round 95 (draw95): the held particle geodisps wait for the draw
             // loop (below); otherwise (join95) the light pass joins them.
-            bool pending95 = !late95::g_deferred.empty() && sotc_decomp::draw95On();
+            // Round PF6: split (the plan needs the whole list before the draw half): the join in the light pass (join95).
+            const bool split = pf6s::on() && t4bt != nullptr && !sotc_decomp::onWorkerLane(runtime) && decomp_isys::pf6JournalReady(runtime);
+            bool pending95 = !late95::g_deferred.empty() && sotc_decomp::draw95On() && !split;
             if (!late95::g_deferred.empty() && !pending95)
                 sotc_decomp::g_lightMid95 = late95::inLight;
             {
+                const pf6a::Scope pf6Light('P', 0x010F56E8u, kLightPass);
                 const sotc_p2::DirectScope bracketLight(sotc_p2::kW1LightPass); // round W1
                 // Round T3: the light pass reads the host list (decomp_light's SortList) only as its native body; any
                 // other body in the slot gets the PS2 list.
@@ -4523,6 +5002,13 @@ namespace decomp_walk
             const bool w1Lock = w1::part(w1::kLock) && !sotc_decomp::onWorkerLane(runtime);
             auto lockObj = [&](uint32_t obj, uint32_t site)
             {
+                const pf6a::Scope pf6Lock('K', site, 0x001C00C8u, obj);
+                if (pf6j::g_on)
+                {
+                    // Round PF6: through the table's iosDlLockObj, which records it (pf6_split.h)
+                    g.callRel(site, sp);
+                    return;
+                }
                 if (w1Lock && sotc_decomp::jalTarget(rdram, site) == 0x001C00C8u && decomp_isys::w1LockHost(rdram, ctx, runtime, obj, site, sp))
                 {
                     ++w1::g_st.lockHost;
@@ -4610,6 +5096,53 @@ namespace decomp_walk
                 }
                 resume(0x010F5710u);
             };
+            // Round PF6: the draw half's plan (the list's nodes, their objects and host records), the cursor left as the
+            // first read left it; then the journal on.
+            std::vector<pf6s::Entry> &plan = pf6s::g_plan;
+            plan.clear();
+            size_t planAt = 0;
+            bool usePlan = false;
+            if (split && s2 != 0u)
+            {
+                const bool host = t3view::list2Host(list);
+                const uint32_t index = host ? static_cast<uint32_t>(t3view::list2Index()) : m.u32(list + 16u);
+                bool ok = true;
+                for (uint32_t x = s2; x != 0u; x = t3Next(m, list, x))
+                {
+                    uint32_t obj = 0u;
+                    const t4b::Obj *ob = Ram::ok(x, 0x10u) ? t4bt->byRec(x) : nullptr;
+                    if (ob)
+                        obj = ob->object;
+                    else if (!Ram::ok(x, 0x10u) || !t4cNodes.find(x, obj) || plan.size() >= 8192u)
+                    {
+                        ok = false;
+                        break;
+                    }
+                    plan.push_back({x, obj, ob});
+                }
+                if (host)
+                    t3view::list2SetIndex(index);
+                else
+                    m.put32(list + 16u, index);
+                usePlan = ok;
+                ++(ok ? pf6s::g_planned : pf6s::g_declined);
+                if (ok)
+                {
+                    pf6s::g_entries += plan.size();
+                    pf6s::begin(rdram);
+                    if (pf6s::timeLog())
+                        pf6s::g_tPlan = pf6s::us();
+                }
+            }
+            struct Pf6Journal
+            {
+                uint8_t *rdram;
+                R5900Context *ctx;
+                PS2Runtime *runtime;
+                uint32_t sp;
+                ~Pf6Journal() { pf6s::end(rdram, ctx, runtime, sp); }
+            } pf6Journal{rdram, ctx, runtime, sp};
+            const bool pf6chk = usePlan && pf6s::check();
             while (s2 != 0u)
             {
                 if (!Ram::ok(s2, 0x10u))
@@ -4629,22 +5162,50 @@ namespace decomp_walk
                 // Round T4b / T4c: a layout record's object, class and record from its host record; a geodisp node's
                 // object from the walk's registration (its class is the node); a node that is neither: the recompiled
                 // draw loop from it.
-                const t4b::Obj *ob = t4bt->byRec(s2);
+                const t4b::Obj *ob;
                 uint32_t obj = 0u;
-                if (ob)
+                if (usePlan)
                 {
-                    obj = ob->object;
-                    ++t4b::stats().hostDraw;
+                    // Round PF6: the plan's entry (check: the live reads compared with it)
+                    const pf6s::Entry e = planAt < plan.size() ? plan[planAt] : pf6s::Entry{0u, 0u, nullptr};
+                    ++planAt;
+                    ob = e.ob;
+                    obj = e.obj;
+                    if (pf6chk)
+                    {
+                        const t4b::Obj *liveOb = t4bt->byRec(s2);
+                        uint32_t liveObj = 0u;
+                        if (liveOb)
+                            liveObj = liveOb->object;
+                        else
+                            t4cNodes.find(s2, liveObj);
+                        ++pf6s::g_checked;
+                        if (e.node != s2 || liveOb != e.ob || liveObj != e.obj || (liveOb && (liveOb->rec != e.ob->rec)))
+                            if (++pf6s::g_differ <= 8u)
+                                std::fprintf(stderr, "[pf6dc] frame %llu step %u: plan node %08x obj %08x / live %08x obj %08x\n",
+                                             (unsigned long long)sotc_decomp::g_gameFrame, static_cast<unsigned>(planAt - 1u), e.node, e.obj, s2, liveObj);
+                    }
+                    ++(ob ? t4b::stats().hostDraw : t4b::stats().geoDraw);
                 }
-                else if (t4cNodes.find(s2, obj))
-                    ++t4b::stats().geoDraw;
                 else
                 {
-                    ++t4b::stats().fbDraw;
-                    return drawResume();
+                    ob = t4bt->byRec(s2);
+                    if (ob)
+                    {
+                        obj = ob->object;
+                        ++t4b::stats().hostDraw;
+                    }
+                    else if (t4cNodes.find(s2, obj))
+                        ++t4b::stats().geoDraw;
+                    else
+                    {
+                        ++t4b::stats().fbDraw;
+                        return drawResume();
+                    }
                 }
                 if (t4bchk)
                     t4c_check::node(rdram, s2, ob, obj);
+                const pf6a::Scope pf6Obj('O', s2, 0u, obj, ob ? ob->rec : 0u); // round PF6: the object's draw
                 x3::Scope brLock(x3::bLockLayout); // round X3 (SOTC_X3_BRACKET)
                 set(16, obj);
                 uint32_t cls;
@@ -4714,6 +5275,12 @@ namespace decomp_walk
                 s2 = t3Next(m, list, s2);
                 set(18, s2);
             }
+            if (pf6chk && planAt != plan.size() && ++pf6s::g_differ <= 8u)
+                std::fprintf(stderr, "[pf6dc] frame %llu: plan of %u, loop of %u\n", (unsigned long long)sotc_decomp::g_gameFrame, static_cast<unsigned>(plan.size()),
+                             static_cast<unsigned>(planAt));
+            if (pf6s::timeLog() && pf6s::g_tPlan)
+                pf6s::g_tDraw = pf6s::us();
+            pf6s::end(rdram, ctx, runtime, sp); // round PF6: the journal applied (the update side's writes of the draw half)
             if (pending95)
             {
                 ++late95::g_atEnd;
@@ -4727,6 +5294,13 @@ namespace decomp_walk
             w1::report();
         }
         pf5dw::end(rdram, sotc_decomp::g_gameFrame);
+        if (pf6s::on())
+            pf6s::report();
+        if (pf6s::timeLog())
+        {
+            pf6s::g_tEnd = pf6s::us();
+            pf6s::timeReport();
+        }
         x3::report(); // round X3
         if (t3on)
         {
