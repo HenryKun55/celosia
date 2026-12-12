@@ -49,3 +49,16 @@ bug that only shows on the console.
 2. The draw half's remaining guest callees native (skin palette, cloth, the haze, modelClipSkin), each with its check.
 3. Then the draw half on the worker with a snapshot of its inputs at the frame boundary; measure with alternating runs.
 4. The camera's decision code (nb_native_49's camera functions) as host code asking its candidate segments together.
+
+## 4. PF5's first measurement: what the draw half writes (measured: pf5a, `SOTC_PF5_DRAWWRITES=300`, the boss route)
+
+A probe in decomp_walk.cpp hashes every 4 KB page of guest RAM before the draw half (the second list, the light pass, the draw loop)
+and after it, and on the next sample keeps those pages' bytes and prints the changed words. Through the fight (frames 600-4 200):
+**52-57 pages changed every sampled frame, ~400 word ranges, ~9.6-10 KB**:
+- 0x0021B8E0, 0x00213xxx and **0x0023C000-0x0023E000: four-byte words at a 24-byte stride** (the isys group / object link table,
+  0x0021B900 + index x 24: the locks iosDlLockObj / the draw callbacks take and the group walks' counts);
+- 0x00233xxx, 0x0026D000, 0x01069000, 0x01186000, 0x01216000, 0x012A8000, 0x01324000 (module data);
+- **~45 pages in 0x01618000-0x01E08000: the game heap's objects** (the drawn objects' and their classes' fields).
+So the draw half is not read-only today: before it can run beside the next frame's logic, each of these ~400 writes must be named
+(which callback, which field) and either moved to the update half, made host-side state of the draw half, or proven unread by the
+logic. The probe stays (SOTC_PF5_DRAWWRITES) for that work.

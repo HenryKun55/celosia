@@ -83,6 +83,7 @@
 #include "t4b_hooks.h" // (the writers' slot test)
 #include "t4c_check.h" // round T4c: the checks (SOTC_T4_CHECK / SOTC_T4B_CHECK)
 
+
 namespace decomp_light
 {
     void lightPassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round T3: the light pass's native body (its table slot)
@@ -112,6 +113,110 @@ namespace decomp_isys
 #include <limits>
 #include <vector>
 #include <algorithm>
+
+// Round PF5 (SOTC_PF5_DRAWWRITES=<every n frames>): what the walk's draw half (the second list, the light pass, the draw loop) writes
+// in guest RAM. A sampled frame hashes every 4 KB page before and after the draw half and prints the changed pages as ranges; the
+// next sampled frame keeps a copy of those pages (up to 1 024) and prints the changed words as ranges.
+namespace pf5dw
+{
+    constexpr uint32_t kPage = 4096u, kPages = PS2_RAM_SIZE / kPage;
+    inline int every()
+    {
+        static const int n = [] { const char *e = ps2_diag::env("SOTC_PF5_DRAWWRITES"); return e ? std::atoi(e) : 0; }();
+        return n;
+    }
+    inline uint64_t pageHash(const uint8_t *p)
+    {
+        uint64_t h = 1469598103934665603ull;
+        const uint64_t *w = reinterpret_cast<const uint64_t *>(p);
+        for (uint32_t i = 0; i < kPage / 8u; ++i)
+            h = (h ^ w[i]) * 1099511628211ull;
+        return h;
+    }
+    std::vector<uint64_t> g_before;
+    std::vector<uint32_t> g_changed;          // the pages the last hashed sample saw change
+    std::vector<uint8_t> g_copy;              // their bytes before this sample's draw half
+    std::vector<uint32_t> g_copied;
+    bool g_active = false, g_bytes = false;
+    void begin(const uint8_t *rdram, uint64_t frame)
+    {
+        const int n = every();
+        g_active = n > 0 && frame % static_cast<uint64_t>(n) == 0u;
+        if (!g_active)
+            return;
+        g_bytes = !g_changed.empty();
+        if (g_bytes)
+        {
+            g_copied.assign(g_changed.begin(), g_changed.begin() + std::min<size_t>(g_changed.size(), 1024u));
+            g_copy.resize(g_copied.size() * kPage);
+            for (size_t i = 0; i < g_copied.size(); ++i)
+                std::memcpy(&g_copy[i * kPage], rdram + g_copied[i] * kPage, kPage);
+            return;
+        }
+        g_before.resize(kPages);
+        for (uint32_t i = 0; i < kPages; ++i)
+            g_before[i] = pageHash(rdram + i * kPage);
+    }
+    void end(const uint8_t *rdram, uint64_t frame)
+    {
+        if (!g_active)
+            return;
+        g_active = false;
+        if (g_bytes)
+        {
+            // word ranges (gaps under 16 bytes joined)
+            std::fprintf(stderr, "[pf5dw] frame %llu: words the draw half wrote (in %u pages):", (unsigned long long)frame, static_cast<unsigned>(g_copied.size()));
+            int shown = 0;
+            uint64_t total = 0;
+            for (size_t i = 0; i < g_copied.size(); ++i)
+            {
+                const uint32_t *a = reinterpret_cast<const uint32_t *>(&g_copy[i * kPage]);
+                const uint32_t *b = reinterpret_cast<const uint32_t *>(rdram + g_copied[i] * kPage);
+                int64_t from = -1, last = -1;
+                for (uint32_t w = 0; w <= kPage / 4u; ++w)
+                {
+                    const bool diff = w < kPage / 4u && a[w] != b[w];
+                    if (diff)
+                    {
+                        if (from >= 0 && static_cast<int64_t>(w) - last > 4)
+                        {
+                            total += static_cast<uint64_t>(last - from + 1) * 4u;
+                            if (shown++ < 80)
+                                std::fprintf(stderr, " %08x+%llx", g_copied[i] * kPage + static_cast<uint32_t>(from) * 4u, (unsigned long long)((last - from + 1) * 4));
+                            from = -1;
+                        }
+                        if (from < 0)
+                            from = w;
+                        last = w;
+                    }
+                    else if (w == kPage / 4u && from >= 0)
+                    {
+                        total += static_cast<uint64_t>(last - from + 1) * 4u;
+                        if (shown++ < 80)
+                            std::fprintf(stderr, " %08x+%llx", g_copied[i] * kPage + static_cast<uint32_t>(from) * 4u, (unsigned long long)((last - from + 1) * 4));
+                    }
+                }
+            }
+            std::fprintf(stderr, " | %d ranges, %llu bytes\n", shown, (unsigned long long)total);
+            g_changed.clear();
+            return;
+        }
+        g_changed.clear();
+        for (uint32_t i = 0; i < kPages; ++i)
+            if (pageHash(rdram + i * kPage) != g_before[i])
+                g_changed.push_back(i);
+        std::fprintf(stderr, "[pf5dw] frame %llu: %u pages changed by the draw half:", (unsigned long long)frame, static_cast<unsigned>(g_changed.size()));
+        for (size_t i = 0; i < g_changed.size();)
+        {
+            size_t j = i;
+            while (j + 1 < g_changed.size() && g_changed[j + 1] == g_changed[j] + 1u)
+                ++j;
+            std::fprintf(stderr, " %08x-%08x", g_changed[i] * kPage, (g_changed[j] + 1u) * kPage);
+            i = j + 1;
+        }
+        std::fprintf(stderr, "\n");
+    }
+}
 #include <string>
 #include <unordered_map>
 #include "a9sweep.h"
@@ -4243,6 +4348,7 @@ namespace decomp_walk
         if (defer91)
             late95::report();
         if (wp) { const uint64_t t = sotc_prof::ticks(); wprof::g_phase[1] += t - wt0; wt0 = t; }
+        pf5dw::begin(rdram, sotc_decomp::g_gameFrame); // round PF5: the draw half's writes (SOTC_PF5_DRAWWRITES)
         // The second list: the first one without the objects with bit 4 of +0x260.
         sotc_p2::DirectScope bracketCopy(sotc_p2::kW1CopyList); // round W1
         clearSortList(m, m.u32(kSortList2));
@@ -4620,6 +4726,7 @@ namespace decomp_walk
             ++w1::g_st.walks;
             w1::report();
         }
+        pf5dw::end(rdram, sotc_decomp::g_gameFrame);
         x3::report(); // round X3
         if (t3on)
         {
