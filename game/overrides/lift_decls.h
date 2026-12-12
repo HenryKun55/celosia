@@ -558,8 +558,6 @@ namespace lift_d1
     LiftFn GetGeometryPointerCollisionDB;
     LiftFn GetGeometryPointerObject;
     LiftFn GetGeometryPointerObjectParentNodeId;
-    LiftFn GetGeometryPointerQuatPos;
-    LiftFn GetGeometryPointerQuaternion;
     LiftFn GetGeometryPointerScale;
     LiftFn GetGeometryPointerSurfaceAttribute;
     LiftFn GetGeometryPointerSurfacePlane;

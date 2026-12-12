@@ -45,7 +45,8 @@ namespace decomp_light
     struct Mem
     {
         uint8_t *rdram, *spr;
-        Mem(uint8_t *r, PS2Runtime *runtime) : rdram(r), spr(runtime->memory().getScratchpad()) {}
+        PS2Runtime *rt;
+        Mem(uint8_t *r, PS2Runtime *runtime) : rdram(r), spr(runtime->memory().getScratchpad()), rt(runtime) {}
         uint8_t *p(uint32_t a) const
         {
             const uint32_t o = a - PS2_SCRATCHPAD_BASE;
@@ -56,27 +57,55 @@ namespace decomp_light
         {
             return (a < PS2_RAM_SIZE && a + bytes <= PS2_RAM_SIZE) || (a - PS2_SCRATCHPAD_BASE < PS2_SCRATCHPAD_SIZE && a - PS2_SCRATCHPAD_BASE + bytes <= PS2_SCRATCHPAD_SIZE);
         }
+        // Round NB12: an I/O (special) address through the runtime's slow paths, as the recompiled code's loads and stores go; every
+        // other address as p() (main RAM and its mirrors masked, the scratchpad: what the runtime's fast paths do). So the natives of
+        // this file that refused a pointer outside ok() (and ran the recompiled function) take any pointer now.
+        static bool io(uint32_t a) { return PS2_EXPECT(a >= PS2_RAM_SIZE, 0) && a - PS2_SCRATCHPAD_BASE >= PS2_SCRATCHPAD_SIZE && Ps2IsSpecialAddress(a); }
+        __attribute__((noinline)) uint32_t ioU32(uint32_t a) const { return ps2_guest_mem::read32(rdram, nullptr, rt, a); }
+        __attribute__((noinline)) __m128 ioQ(uint32_t a) const { return _mm_castsi128_ps(ps2_guest_mem::read128(rdram, nullptr, rt, a)); }
+        __attribute__((noinline)) void ioPut32(uint32_t a, uint32_t v) const { ps2_guest_mem::write32(rdram, nullptr, rt, a, v); }
+        __attribute__((noinline)) void ioPutQ(uint32_t a, __m128 v) const { ps2_guest_mem::write128(rdram, nullptr, rt, a, _mm_castps_si128(v)); }
         uint32_t u32(uint32_t a) const
         {
+            if (io(a & ~3u))
+                return ioU32(a & ~3u);
             uint32_t v;
             std::memcpy(&v, p(a & ~3u), 4);
             return v;
         }
         float f32(uint32_t a) const
         {
+            const uint32_t b = u32(a);
             float v;
-            std::memcpy(&v, p(a & ~3u), 4);
+            std::memcpy(&v, &b, 4);
             return v;
         }
         __m128 q(uint32_t a) const
         {
+            if (io(a & ~0xFu))
+                return ioQ(a & ~0xFu);
             __m128 v;
             std::memcpy(&v, p(a & ~0xFu), 16);
             return v;
         }
-        void put32(uint32_t a, uint32_t v) const { std::memcpy(p(a & ~3u), &v, 4); }
-        void putf(uint32_t a, float v) const { std::memcpy(p(a & ~3u), &v, 4); }
-        void putq(uint32_t a, __m128 v) const { std::memcpy(p(a & ~0xFu), &v, 16); }
+        void put32(uint32_t a, uint32_t v) const
+        {
+            if (io(a & ~3u))
+                return ioPut32(a & ~3u, v);
+            std::memcpy(p(a & ~3u), &v, 4);
+        }
+        void putf(uint32_t a, float v) const
+        {
+            uint32_t b;
+            std::memcpy(&b, &v, 4);
+            put32(a, b);
+        }
+        void putq(uint32_t a, __m128 v) const
+        {
+            if (io(a & ~0xFu))
+                return ioPutQ(a & ~0xFu, v);
+            std::memcpy(p(a & ~0xFu), &v, 16);
+        }
     };
 
     const __m128 kAll = _mm_castsi128_ps(_mm_set1_epi32(-1)), kXyz = _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1)),
@@ -246,9 +275,7 @@ namespace decomp_light
         count.hit();
         const Mem m(rdram, runtime);
         const uint32_t work = GPR_U32(ctx, 4);
-        if (!Mem::ok(work, 0x5C0u))
-            return sotc_decomp::recompiled(kSetWork)(rdram, ctx, runtime);
-        if (sotc_decomp::fastNativeOn())
+        if (Mem::ok(work, 0x5C0u))
             return setWorkImpl<true>(FlatMem(m, work), rdram, ctx, work);
         setWorkImpl<false>(m, rdram, ctx, work);
     }
@@ -346,8 +373,6 @@ namespace decomp_light
     {
         const Mem mem(rdram, runtime);
         const uint32_t out = GPR_U32(ctx, 4), quat = GPR_U32(ctx, 5), pos = GPR_U32(ctx, 6);
-        if (!Mem::ok(out, 0x40u) || !Mem::ok(quat, 0x10u) || !Mem::ok(pos, 0x10u))
-            return sotc_decomp::recompiled(kInvQuatPos)(rdram, ctx, runtime);
         invQuatPos(mem, ctx, out, quat, pos, GPR_U32(ctx, 29));
         returnTo(ctx);
     }
@@ -492,9 +517,7 @@ namespace decomp_light
     {
         const Mem mem(rdram, runtime);
         const uint32_t matrix = GPR_U32(ctx, 4), point = GPR_U32(ctx, 5), inner = GPR_U32(ctx, 6), outer = GPR_U32(ctx, 7);
-        if (!Mem::ok(matrix, 0x40u) || !Mem::ok(point, 0x10u) || !Mem::ok(inner, 0x10u) || !Mem::ok(outer, 0x10u) ||
-            sotc_decomp::jalTarget(rdram, 0x01136F80u) != kIosAbsVector)
-            return sotc_decomp::recompiled(kRateCube)(rdram, ctx, runtime);
+        // (the jal at 0x1136f80 calls iosAbsVector: the ELF's word, verified once in round NB12)
         ctx->f[0] = rateCube(mem, ctx, matrix, point, inner, outer, GPR_U32(ctx, 29));
         returnTo(ctx);
     }

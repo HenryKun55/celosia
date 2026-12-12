@@ -249,168 +249,316 @@ namespace cam126
         saved.restore(ctx);
     }
 
-    // GetGeometryPointerPosition (0x1131d80): a0 the position out, a1 the pointer.
+    // Round NB12: guest memory at any address for the three GetGeometryPointer* natives (okAddr's range directly, anything else
+    // through the runtime's slow paths, as the recompiled code's loads and stores go), and a call of a guest function at a jal of
+    // the original (its target read there, as the code calls it), the callee-saved registers as the original's epilogue leaves them.
+    struct GA
+    {
+        uint8_t *rdram;
+        R5900Context *ctx;
+        PS2Runtime *runtime;
+        uint32_t r32(uint32_t a) const { return okAddr(a) ? rd32(rdram, a) : ps2_guest_mem::read32(rdram, ctx, runtime, a); }
+        float rf(uint32_t a) const
+        {
+            const uint32_t b = r32(a);
+            float f;
+            std::memcpy(&f, &b, 4);
+            return f;
+        }
+        void wf(uint32_t a, float f) const
+        {
+            uint32_t b;
+            std::memcpy(&b, &f, 4);
+            if (okAddr(a))
+                wr32(rdram, a, b);
+            else
+                ps2_guest_mem::write32(rdram, ctx, runtime, a, b);
+        }
+        float32x4_t lq(uint32_t a) const { return ldqAny(rdram, ctx, runtime, a); }
+        void sq(uint32_t a, float32x4_t v) const { stqAny(rdram, ctx, runtime, a, v); }
+        void cq(uint32_t to, uint32_t from) const { sq(to, lq(from)); }
+        void call(uint32_t site, uint32_t sp) const
+        {
+            const Saved saved(ctx);
+            sotc_decomp::callGuest(rdram, ctx, runtime, sotc_decomp::jalTarget(rdram, site), site + 8u, sp);
+            saved.restore(ctx);
+        }
+        // a0 / a1 (/ a2) as the original sets them before a jal
+        void args(uint32_t a0, uint32_t a1) const
+        {
+            SET_GPR_U32(ctx, 4, a0);
+            SET_GPR_U32(ctx, 5, a1);
+        }
+    };
+    // nodeFrame with the pointer's two words read through GA.
+    void nodeFrameAny(const GA &g, uint32_t gp, uint32_t q, uint32_t p, uint32_t ra, uint32_t sp)
+    {
+        R5900Context *const ctx = g.ctx;
+        SET_GPR_U32(ctx, 4, q);
+        SET_GPR_U32(ctx, 5, p);
+        SET_GPR_U64(ctx, 6, 0u);
+        SET_GPR_S32(ctx, 7, static_cast<int32_t>(g.r32(gp)));
+        SET_GPR_S32(ctx, 8, static_cast<int32_t>(g.r32(gp + 4u)));
+        SET_GPR_U64(ctx, 9, 1u);
+        const Saved saved(ctx);
+        sotc_decomp::callGuest(g.rdram, ctx, g.runtime, kNodeQuatPos, ra, sp);
+        saved.restore(ctx);
+    }
+    // The kinds whose case is a call of another guest function (the same arguments as the original's, f12 / f13 from the pointer).
+    // f0 / at as the original's `1.0 - f12` case leaves them before its call.
+    inline void oneMinusCase(const GA &g, uint32_t gp, float &f12)
+    {
+        const uint32_t v0 = g.r32(gp + 0x10u);
+        f12 = g.rf(gp + 0xCu);
+        SET_GPR_U32(g.ctx, 2, v0);
+        if (v0 != 0u)
+        {
+            SET_GPR_S32(g.ctx, 1, 0x3F800000);
+            g.ctx->f[0] = 1.0f;
+            f12 = FPU_SUB_S(1.0f, f12);
+        }
+    }
+
+    // GetGeometryPointerPosition (0x1131d80): a0 the position out, a1 the pointer. Every kind of its table (0x11955c0: the ELF's
+    // words) natively or by the original's call (round NB12: kinds 2-5, 9, 10 and pointers outside okAddr's range ran the recompiled
+    // function before).
     void geoPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         logTick();
+        const GA g{rdram, ctx, runtime};
         const uint32_t out = GPR_U32(ctx, 4), gp = GPR_U32(ctx, 5);
-        if (!geoOn() || !okAddr(gp) || !okAddr(out))
-            return sotc_decomp::recompiled(kGeoPos)(rdram, ctx, runtime);
-        const uint32_t kind = rd32(rdram, gp + 0x30u);
+        const uint32_t kind = g.r32(gp + 0x30u);
         const uint32_t label = kind < 11u ? rd32(rdram, kPosTable + kind * 4u) : 0x0113206Cu;
-        int k;
+        const uint32_t sp = GPR_U32(ctx, 29) - 0x170u;
         switch (label)
         {
-        case 0x01131DC8u: k = 0; break; // a copy of +0x10
-        case 0x01131DD8u: k = 1; break; // +0x20 in the frame (*+0, *+4)
-        case 0x01131E90u: k = 2; break; // +0x10 in the frame (*+0, *+4)
-        case 0x01131FA8u:
-        case 0x01131FD0u: k = 3; break; // +0x20 in a character node's frame
-        case 0x0113206Cu: k = -1; break; // nothing but w
-        default:
-            ++g_counts.posFall;
-            return sotc_decomp::recompiled(kGeoPos)(rdram, ctx, runtime);
-        }
-        const uint32_t sp = GPR_U32(ctx, 29) - 0x170u;
-        auto run = [&]
+        case 0x01131DC8u: // a copy of +0x10
+            ++g_counts.pos[0];
+            g.cq(out, gp + 0x10u);
+            break;
+        case 0x01131DD8u: // +0x20 in the frame (*+0, *+4)
+        case 0x01131E90u: // +0x10 in the frame
         {
-            switch (k)
-            {
-            case 0:
-                cpq(rdram, out, gp + 0x10u);
-                break;
-            case 1:
-            case 2:
-            {
-                const Frame f = frameOf(ldq(rdram, rd32(rdram, gp)), ldq(rdram, rd32(rdram, gp + 4u)));
-                stq(rdram, out, apply(f, ldq(rdram, gp + (k == 1 ? 0x20u : 0x10u))));
-                break;
-            }
-            case 3:
-            {
-                nodeFrame(rdram, ctx, runtime, gp, sp + 0x80u, sp + 0x90u, 0x01131FC4u, sp);
-                const Frame f = frameOf(ldq(rdram, sp + 0x80u), ldq(rdram, sp + 0x90u));
-                stq(rdram, out, apply(f, ldq(rdram, gp + 0x20u)));
-                break;
-            }
-            default:
-                break;
-            }
-            wrf(rdram, out + 0xCu, 1.0f);
-            ctx->f[0] = 1.0f;
-        };
-        if (k >= 0)
-            ++g_counts.pos[k];
-        run();
+            ++g_counts.pos[label == 0x01131DD8u ? 1 : 2];
+            const Frame f = frameOf(g.lq(g.r32(gp)), g.lq(g.r32(gp + 4u)));
+            g.sq(out, apply(f, g.lq(gp + (label == 0x01131DD8u ? 0x20u : 0x10u))));
+            break;
+        }
+        case 0x01131FA8u:
+        case 0x01131FD0u: // +0x20 in a character node's frame
+        {
+            ++g_counts.pos[3];
+            nodeFrameAny(g, gp, sp + 0x80u, sp + 0x90u, 0x01131FC4u, sp);
+            const Frame f = frameOf(g.lq(sp + 0x80u), g.lq(sp + 0x90u));
+            g.sq(out, apply(f, g.lq(gp + 0x20u)));
+            break;
+        }
+        case 0x01131F50u: // kind 9: 0x1139768(out, *+0, *+4, 0), f12 +8
+            ++g_counts.posFall;
+            ctx->f[12] = g.rf(gp + 8u);
+            g.args(out, g.r32(gp));
+            SET_GPR_U64(ctx, 7, 0u);
+            SET_GPR_S32(ctx, 6, static_cast<int32_t>(g.r32(gp + 4u)));
+            g.call(0x01131F60u, sp);
+            break;
+        case 0x01131F70u: // kind 2: 0x1125460(out, gp, gp + 0x10)
+            ++g_counts.posFall;
+            g.args(out, gp);
+            SET_GPR_U32(ctx, 6, gp + 0x10u);
+            g.call(0x01131F78u, sp);
+            break;
+        case 0x01131F88u: // kinds 3, 5: 0x11252c0(out, gp), f12 +8, f13 +0xc
+            ++g_counts.posFall;
+            g.args(out, gp);
+            ctx->f[12] = g.rf(gp + 8u);
+            ctx->f[13] = g.rf(gp + 0xCu);
+            g.call(0x01131F94u, sp);
+            break;
+        case 0x01132030u: // kind 4: 0x1128108(out, gp), f12 +0xc or 1 - it when +0x10 is set
+        {
+            ++g_counts.posFall;
+            float f12;
+            oneMinusCase(g, gp, f12);
+            ctx->f[12] = f12;
+            g.args(out, gp);
+            g.call(0x0113204Cu, sp);
+            break;
+        }
+        case 0x01132060u: // kind 10: 0x1128288(out, gp)
+            ++g_counts.posFall;
+            g.args(out, gp);
+            g.call(0x01132064u, sp);
+            break;
+        default: // 0x113206c: a kind of 11 or more, nothing but w
+            break;
+        }
+        // 0x113206c: w = 1, f0 = 1 (at its bits)
+        SET_GPR_S32(ctx, 1, 0x3F800000);
+        g.wf(out + 0xCu, 1.0f);
+        ctx->f[0] = 1.0f;
         returnTo(ctx);
     }
 
-    // GetGeometryPointerQuaternion (0x1132098): a0 the quaternion out, a1 the pointer.
+    // GetGeometryPointerQuaternion (0x1132098): a0 the quaternion out, a1 the pointer. Every kind of its table (0x11955f0) natively or
+    // by the original's call (round NB12: kinds 2-5, 9 and pointers outside okAddr's range ran the recompiled function before).
     void geoQuat(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
+        const GA g{rdram, ctx, runtime};
         const uint32_t out = GPR_U32(ctx, 4), gp = GPR_U32(ctx, 5);
-        if (!geoOn() || !okAddr(gp) || !okAddr(out))
-            return sotc_decomp::recompiled(kGeoQuat)(rdram, ctx, runtime);
-        const uint32_t kind = rd32(rdram, gp + 0x30u);
+        const uint32_t kind = g.r32(gp + 0x30u);
         if (kind >= 11u) // the original writes nothing
             return returnTo(ctx);
         const uint32_t label = rd32(rdram, kQuatTable + kind * 4u);
-        int k;
+        const uint32_t sp = GPR_U32(ctx, 29) - 0x50u;
         switch (label)
         {
-        case 0x011320F8u: k = 0; break; // a copy of +0
-        case 0x01132108u: k = 1; break; // (*+0) then +0x10
-        case 0x01132158u: k = 4; break; // a copy of +0x20
-        case 0x01132180u: k = 2; break; // a node's rotation then +0x10
-        case 0x011321E0u: k = 5; break; // a copy of +0x10
-        case 0x01132208u: k = 3; break; // a quarter turn about y
-        default:
-            ++g_counts.quatFall;
-            return sotc_decomp::recompiled(kGeoQuat)(rdram, ctx, runtime);
-        }
-        const uint32_t sp = GPR_U32(ctx, 29) - 0x50u;
-        auto run = [&]
+        case 0x011320F8u: ++g_counts.quat[0]; g.cq(out, gp); break;          // a copy of +0
+        case 0x01132158u: ++g_counts.quat[0]; g.cq(out, gp + 0x20u); break;  // a copy of +0x20
+        case 0x011321E0u: ++g_counts.quat[0]; g.cq(out, gp + 0x10u); break;  // a copy of +0x10
+        case 0x01132108u: // (*+0) then +0x10
+            ++g_counts.quat[1];
+            g.sq(out, qmulVu(g.lq(g.r32(gp)), g.lq(gp + 0x10u)));
+            break;
+        case 0x01132180u: // a node's rotation then +0x10
+            ++g_counts.quat[2];
+            nodeFrameAny(g, gp, sp + 0x10u, sp, 0x0113219Cu, sp);
+            g.sq(out, qmulVu(g.lq(sp + 0x10u), g.lq(gp + 0x10u)));
+            break;
+        case 0x01132208u: // a quarter turn about y
         {
-            switch (k)
-            {
-            case 0: cpq(rdram, out, gp); break;
-            case 4: cpq(rdram, out, gp + 0x20u); break;
-            case 5: cpq(rdram, out, gp + 0x10u); break;
-            case 1: stq(rdram, out, qmulVu(ldq(rdram, rd32(rdram, gp)), ldq(rdram, gp + 0x10u))); break;
-            case 2:
-                nodeFrame(rdram, ctx, runtime, gp, sp + 0x10u, sp, 0x0113219Cu, sp);
-                stq(rdram, out, qmulVu(ldq(rdram, sp + 0x10u), ldq(rdram, gp + 0x10u)));
-                break;
-            case 3:
-            {
-                const float id[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-                const float32x4_t r = axisRotateQ(rdram, 0x4000u, ldq(rdram, sotc_decomp::relocated(rdram, 0x0113220Cu, 0x01132210u)));
-                stq(rdram, out, qmulVu(vld1q_f32(id), r));
-                ctx->f[0] = vgetq_lane_f32(r, 3);
-                break;
-            }
-            default: break;
-            }
-        };
-        ++g_counts.quat[k > 3 ? 0 : k];
-        run();
+            ++g_counts.quat[3];
+            const float id[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+            const float32x4_t r = axisRotateQ(rdram, 0x4000u, ldq(rdram, sotc_decomp::relocated(rdram, 0x0113220Cu, 0x01132210u)));
+            g.sq(out, qmulVu(vld1q_f32(id), r));
+            ctx->f[0] = vgetq_lane_f32(r, 3);
+            break;
+        }
+        case 0x011320D8u: // kind 9: 0x1138ef0(out, *+0, *+4, 0), f12 +8
+            ++g_counts.quatFall;
+            ctx->f[12] = g.rf(gp + 8u);
+            g.args(out, g.r32(gp));
+            SET_GPR_U64(ctx, 7, 0u);
+            SET_GPR_S32(ctx, 6, static_cast<int32_t>(g.r32(gp + 4u)));
+            g.call(0x011320E8u, sp);
+            break;
+        case 0x01132168u: // kind 5: 0x1119800(out, gp)
+            ++g_counts.quatFall;
+            g.args(out, gp);
+            g.call(0x0113216Cu, sp);
+            break;
+        default: // 0x11321f0, kinds 2-4: 0x11254d8(out, gp)
+            ++g_counts.quatFall;
+            g.args(out, gp);
+            g.call(0x011321F4u, sp);
+            break;
+        }
         returnTo(ctx);
     }
 
-    // GetGeometryPointerQuatPos (0x1132270): a0 the quaternion out (+0x10 the position), a1 the pointer.
+    // GetGeometryPointerQuatPos (0x1132270): a0 the quaternion out (+0x10 the position), a1 the pointer. Every kind of its table
+    // (0x1195640) natively or by the original's calls, a kind of 11 or more by its error call (round NB12: those ran the recompiled
+    // function before, with pointers outside okAddr's range).
     void geoQuatPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
+        const GA g{rdram, ctx, runtime};
         const uint32_t out = GPR_U32(ctx, 4), gp = GPR_U32(ctx, 5);
-        if (!geoOn() || !okAddr(gp) || !okAddr(out))
-            return sotc_decomp::recompiled(kGeoQuatPos)(rdram, ctx, runtime);
-        const uint32_t kind = rd32(rdram, gp + 0x30u);
-        const uint32_t label = kind < 11u ? rd32(rdram, kQuatPosTable + kind * 4u) : 0u;
-        int k;
+        const uint32_t kind = g.r32(gp + 0x30u);
+        const uint32_t sp = GPR_U32(ctx, 29) - 0x110u;
+        if (kind >= 11u)
+        {
+            // 0x1132628: iosJumpRecoverPoint(its message), then the epilogue
+            ++g_counts.qpFall;
+            SET_GPR_U32(ctx, 4, sotc_decomp::relocated(rdram, 0x01132628u, 0x01132630u));
+            g.call(0x0113262Cu, sp);
+            return returnTo(ctx);
+        }
+        const uint32_t label = rd32(rdram, kQuatPosTable + kind * 4u);
+        auto posThenQuat = [&](uint32_t posSite, uint32_t quatSite)
+        {
+            g.call(posSite, sp);
+            g.args(out, gp);
+            g.call(quatSite, sp);
+        };
         switch (label)
         {
-        case 0x011322F0u: k = 0; break; // copies of +0 / +0x10
-        case 0x01132308u: k = 1; break; // the frame (*+0, *+4): +0x20 in it, (*+0) then +0x10
-        case 0x01132408u: k = 2; break; // the frame: +0x10 in it, the rotation +0x20
-        case 0x011324D0u: k = 3; break; // a node's frame: +0x20 in it, its rotation then +0x10
-        default:
-            ++g_counts.qpFall;
-            return sotc_decomp::recompiled(kGeoQuatPos)(rdram, ctx, runtime);
-        }
-        const uint32_t sp = GPR_U32(ctx, 29) - 0x110u;
-        auto run = [&]
+        case 0x011322F0u: // copies of +0 / +0x10
+            ++g_counts.qp[0];
+            g.cq(out, gp);
+            g.cq(out + 0x10u, gp + 0x10u);
+            break;
+        case 0x01132308u: // the frame (*+0, *+4): +0x20 in it, (*+0) then +0x10
+        case 0x01132408u: // the frame: +0x10 in it, the rotation +0x20
         {
-            switch (k)
-            {
-            case 0:
-                cpq(rdram, out, gp);
-                cpq(rdram, out + 0x10u, gp + 0x10u);
-                break;
-            case 1:
-            case 2:
-            {
-                const uint32_t qa = rd32(rdram, gp);
-                const float32x4_t q = ldq(rdram, qa);
-                const Frame f = frameOf(q, ldq(rdram, rd32(rdram, gp + 4u)));
-                const float32x4_t pos = apply(f, ldq(rdram, gp + (k == 1 ? 0x20u : 0x10u)));
-                const float32x4_t rot = k == 1 ? qmulVu(q, ldq(rdram, gp + 0x10u)) : ldq(rdram, gp + 0x20u);
-                stq(rdram, out + 0x10u, pos);
-                stq(rdram, out, rot);
-                break;
-            }
-            case 3:
-            {
-                nodeFrame(rdram, ctx, runtime, gp, sp + 0x80u, sp + 0x90u, 0x011324ECu, sp);
-                const float32x4_t q = ldq(rdram, sp + 0x80u);
-                const Frame f = frameOf(q, ldq(rdram, sp + 0x90u));
-                stq(rdram, out + 0x10u, apply(f, ldq(rdram, gp + 0x20u)));
-                stq(rdram, out, qmulVu(q, ldq(rdram, gp + 0x10u)));
-                break;
-            }
-            default: break;
-            }
-        };
-        ++g_counts.qp[k];
-        run();
+            const bool k1 = label == 0x01132308u;
+            ++g_counts.qp[k1 ? 1 : 2];
+            const float32x4_t q = g.lq(g.r32(gp));
+            const Frame f = frameOf(q, g.lq(g.r32(gp + 4u)));
+            const float32x4_t pos = apply(f, g.lq(gp + (k1 ? 0x20u : 0x10u)));
+            const float32x4_t rot = k1 ? qmulVu(q, g.lq(gp + 0x10u)) : g.lq(gp + 0x20u);
+            g.sq(out + 0x10u, pos);
+            g.sq(out, rot);
+            break;
+        }
+        case 0x011324D0u: // a node's frame: +0x20 in it, its rotation then +0x10
+        {
+            ++g_counts.qp[3];
+            nodeFrameAny(g, gp, sp + 0x80u, sp + 0x90u, 0x011324ECu, sp);
+            const float32x4_t q = g.lq(sp + 0x80u);
+            const Frame f = frameOf(q, g.lq(sp + 0x90u));
+            g.sq(out + 0x10u, apply(f, g.lq(gp + 0x20u)));
+            g.sq(out, qmulVu(q, g.lq(gp + 0x10u)));
+            break;
+        }
+        case 0x011322B8u: // kind 9: 0x1138ef0(out, *+0, *+4, 0) then 0x1139768(out + 0x10, *+0, *+4, 0), f12 +8 each time
+            ++g_counts.qpFall;
+            g.args(out, g.r32(gp));
+            SET_GPR_S32(ctx, 6, static_cast<int32_t>(g.r32(gp + 4u)));
+            SET_GPR_U64(ctx, 7, 0u);
+            ctx->f[12] = g.rf(gp + 8u);
+            g.call(0x011322C8u, sp);
+            SET_GPR_U32(ctx, 4, out + 0x10u);
+            ctx->f[12] = g.rf(gp + 8u);
+            SET_GPR_U64(ctx, 7, 0u);
+            SET_GPR_S32(ctx, 5, static_cast<int32_t>(g.r32(gp)));
+            SET_GPR_S32(ctx, 6, static_cast<int32_t>(g.r32(gp + 4u)));
+            g.call(0x011322E0u, sp);
+            break;
+        case 0x01132570u: // 0x1125460(out + 0x10, gp, gp + 0x10), then 0x11254d8(out, gp)
+            ++g_counts.qpFall;
+            g.args(out + 0x10u, gp);
+            SET_GPR_U32(ctx, 6, gp + 0x10u);
+            posThenQuat(0x01132578u, 0x011325F8u);
+            break;
+        case 0x01132588u: // 0x11252c0(out + 0x10, gp) f12 +8 f13 +0xc, then 0x11254d8(out, gp)
+            ++g_counts.qpFall;
+            ctx->f[12] = g.rf(gp + 8u);
+            ctx->f[13] = g.rf(gp + 0xCu);
+            g.args(out + 0x10u, gp);
+            posThenQuat(0x01132594u, 0x011325F8u);
+            break;
+        case 0x011325A8u: // 0x11252c0(out + 0x10, gp) f12 +8 f13 +0xc, then 0x1119800(out, gp)
+            ++g_counts.qpFall;
+            ctx->f[12] = g.rf(gp + 8u);
+            ctx->f[13] = g.rf(gp + 0xCu);
+            g.args(out + 0x10u, gp);
+            posThenQuat(0x011325B4u, 0x011325C0u);
+            break;
+        case 0x011325D0u: // 0x1128108(out + 0x10, gp), f12 +0xc or 1 - it when +0x10 is set, then 0x11254d8(out, gp)
+        {
+            ++g_counts.qpFall;
+            float f12;
+            oneMinusCase(g, gp, f12);
+            ctx->f[12] = f12;
+            g.args(out + 0x10u, gp);
+            posThenQuat(0x011325ECu, 0x011325F8u);
+            break;
+        }
+        default: // 0x1132608, kinds 8 and 10: GetGeometryPointerPosition(out + 0x10, gp), then GetGeometryPointerQuaternion(out, gp)
+            ++g_counts.qpFall;
+            g.args(out + 0x10u, gp);
+            posThenQuat(0x0113260Cu, 0x01132618u);
+            break;
+        }
         returnTo(ctx);
     }
 
