@@ -134,6 +134,9 @@ namespace cw1
 
     // The world query's start (instances are compared again) for callers that use `triangle` directly.
     void begin();
+    // Round PF7 (docs/pf7_chars.md): a character's geometry ended: the parts posedPart made for it lately posed again on the
+    // worker core for this frame (taken by posedPart when they are the same posing; SOTC_PF7_POSE=0: off).
+    void pf7Kick(uint8_t *rdram, PS2Runtime *runtime, uint32_t object);
     // Reject helper for callers' own loops over contacts: can contact i be reached by a sphere ending at `end`?
     uint32_t reachable(const Contacts *c, int first, V3 end, float radius); // bits 0-3: contacts first .. first + 3
 

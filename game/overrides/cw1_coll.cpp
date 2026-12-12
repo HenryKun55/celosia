@@ -5,6 +5,9 @@
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
 #include "pf1_ab.h"
+#include "sotc_worker.h"
+
+#include <atomic>
 
 #include <algorithm>
 #include <cmath>
@@ -240,13 +243,14 @@ namespace cw1
 
     constexpr uint32_t kSkinFace = 0x40u; // the skinned faces' records: three (bone, vertex) pairs, three edges, +0x3C the attribute
     // A skinned vertex: one bone's, or the sum over a blend list's bones (the weights are in the vertices' w).
-    V3 skinVertex(const Instance &i, const coll::DB &db, uint32_t bone, uint32_t vertex)
+    // (Round PF7: the parts' matrices from `mats`, the instance's in guest RAM or the posed parts' job's copy of them.)
+    inline V3 skinVertexAt(const uint8_t *mats, const coll::DB &db, uint32_t bone, uint32_t vertex)
     {
         auto one = [&](uint32_t b, uint32_t v)
         {
             const coll::Part &p = in<const coll::Part>(db.parts)[b];
             const coll::Vec4 &q = *in<const coll::Vec4>(p.vertices + v * 16u);
-            return matrixAt(i.bones + b * 0x40u).point({q.x, q.y, q.z}, q.w);
+            return reinterpret_cast<const Matrix *>(mats + b * 0x40u)->point({q.x, q.y, q.z}, q.w);
         };
         if (bone != 0xFFFFFFFFu)
             return one(bone, vertex);
@@ -256,6 +260,7 @@ namespace cw1
             sum = sum + one(list[1 + 2 * k], list[2 + 2 * k]);
         return sum;
     }
+    V3 skinVertex(const Instance &i, const coll::DB &db, uint32_t bone, uint32_t vertex) { return skinVertexAt(in<const uint8_t>(i.bones), db, bone, vertex); }
 
     constexpr uint32_t kTriangleSets = 256, kTriangleWays = 4;
     Triangle g_triangles[kTriangleSets * kTriangleWays];
@@ -318,6 +323,39 @@ namespace cw1
         return e.p;
     }
 
+    // Round PF7: make()'s two halves, shared with the posed parts' job (the same operations in the same order): a skinned
+    // triangle's corners, names and sphere from its face record and its three posed vertices (returns the attribute index);
+    // the plane, the barycentric vectors and the attribute's address.
+    inline uint32_t skinnedCorners(Triangle &t, const uint32_t *f, const V3 v[3])
+    {
+        for (int k = 0; k < 3; ++k)
+        {
+            t.v[k] = v[k];
+            t.corner[k] = (f[2 * k] << 24) | f[2 * k + 1];
+        }
+        t.c = (t.v[0] + t.v[1] + t.v[2]) * (1.0f / 3.0f);
+        t.r2 = 0.0f;
+        for (int k = 0; k < 3; ++k)
+        {
+            const V3 e = t.v[k] - t.c;
+            const float r2 = dot(e, e);
+            if (r2 > t.r2)
+                t.r2 = r2;
+        }
+        return f[15];
+    }
+    inline void finishTriangle(Triangle &t, const coll::DB &db, uint32_t attribute)
+    {
+        t.r = std::sqrt(t.r2);
+        planeOf(t.v, t.n, t.d);
+        const V3 e1 = t.v[1] - t.v[0], e2 = t.v[2] - t.v[0], m = cross(e1, e2);
+        const V3 a = cross(m, e2), b = cross(m, e1);
+        const float da = dot(a, e1), db2 = dot(b, e2);
+        t.du = da != 0.0f ? a * (1.0f / da) : V3{0.0f, 0.0f, 0.0f};
+        t.dv = db2 != 0.0f ? b * (1.0f / db2) : V3{0.0f, 0.0f, 0.0f};
+        t.attribute = db.attributes + attribute * 16u;
+        t.edges = false;
+    }
     bool posedCorners(const Instance &i, uint32_t surface, V3 out[3]); // round PF3 (below, with the posed parts)
     void make(Triangle &t, const Instance &i, uint32_t surface, const V3 *given = nullptr)
     {
@@ -331,21 +369,10 @@ namespace cw1
         {
             ++g_stats.skinnedMade;
             const uint32_t *f = in<const uint32_t>(db.faces + word(p.skinIndex + surface * 4u) * kSkinFace);
+            V3 v[3];
             for (int k = 0; k < 3; ++k)
-            {
-                t.v[k] = given ? given[k] : posedVertex(i, db, f[2 * k], f[2 * k + 1]);
-                t.corner[k] = (f[2 * k] << 24) | f[2 * k + 1];
-            }
-            attribute = f[15];
-            t.c = (t.v[0] + t.v[1] + t.v[2]) * (1.0f / 3.0f);
-            t.r2 = 0.0f;
-            for (int k = 0; k < 3; ++k)
-            {
-                const V3 e = t.v[k] - t.c;
-                const float r2 = dot(e, e);
-                if (r2 > t.r2)
-                    t.r2 = r2;
-            }
+                v[k] = given ? given[k] : posedVertex(i, db, f[2 * k], f[2 * k + 1]);
+            attribute = skinnedCorners(t, f, v);
         }
         else
         {
@@ -364,15 +391,7 @@ namespace cw1
             r *= i.radiusScale;
             t.r2 = r * r;
         }
-        t.r = std::sqrt(t.r2);
-        planeOf(t.v, t.n, t.d);
-        const V3 e1 = t.v[1] - t.v[0], e2 = t.v[2] - t.v[0], m = cross(e1, e2);
-        const V3 a = cross(m, e2), b = cross(m, e1);
-        const float da = dot(a, e1), db2 = dot(b, e2);
-        t.du = da != 0.0f ? a * (1.0f / da) : V3{0.0f, 0.0f, 0.0f};
-        t.dv = db2 != 0.0f ? b * (1.0f / db2) : V3{0.0f, 0.0f, 0.0f};
-        t.attribute = db.attributes + attribute * 16u;
-        t.edges = false;
+        finishTriangle(t, db, attribute);
     }
 
     Triangle *triangleOf(uint32_t object, uint32_t name)
@@ -504,6 +523,7 @@ namespace cw1
         std::vector<V3> vpos;
         bool lazy = false;                // the triangles' spheres made per group when first reached (groupReady)
         std::vector<uint8_t> groupReady;
+        uint32_t preGen = 0;              // round PF7: every triangle's geometry made by the posed parts' job for this generation
     };
     int g_lazyOn = -1; // SOTC_PF3_LAZY=0: every triangle's sphere made with the part (PF2's way)
     inline bool lazyOn()
@@ -516,11 +536,8 @@ namespace cw1
         return g_lazyOn == 1;
     }
     // A group's triangles' own spheres (skinnedSphere's operations on the dense row), made once a generation when first reached.
-    inline void ensureGroup(PosedPart &pp, size_t g)
+    inline void groupSpheres(PosedPart &pp, size_t g)
     {
-        if (!pp.lazy || pp.groupReady[g])
-            return;
-        pp.groupReady[g] = 1u;
         const size_t n = pp.tris.size(), a = g * kGroup, b = std::min(n, a + kGroup);
         for (size_t k = a; k < b; ++k)
         {
@@ -537,6 +554,13 @@ namespace cw1
             }
             pp.cx[k] = c.x, pp.cy[k] = c.y, pp.cz[k] = c.z, pp.cr[k] = std::sqrt(r2);
         }
+    }
+    inline void ensureGroup(PosedPart &pp, size_t g)
+    {
+        if (!pp.lazy || pp.groupReady[g])
+            return;
+        pp.groupReady[g] = 1u;
+        groupSpheres(pp, g);
     }
     int g_denseOn = -1; // SOTC_PF3_DENSE=0: the corners through the hashed vertex cache as in PF2
     inline bool denseOn()
@@ -601,11 +625,516 @@ namespace cw1
         }
         return v == 1;
     }
+    // Round PF3's dense row and lazy groups, shared by posedPart and round PF7's job (the same operations in the same order): the
+    // part's topology (built once from its faces), every distinct (bone, vertex) skinned with the parts' matrices at `mats`, and
+    // with `lazy` the box and the groups' spheres from the corners (the triangles' own spheres left for ensureGroup). True when
+    // the topology was built again.
+    bool poseDense(PosedPart &pp, const coll::DB &db, const coll::Part &p, size_t n, const uint8_t *mats, bool lazy)
+    {
+        bool topo = false;
+        if (pp.topoFaces != db.faces || pp.topoIndex != p.skinIndex || pp.cornerOf.size() != 3u * n)
+        {
+            topo = true;
+            pp.topoFaces = db.faces;
+            pp.topoIndex = p.skinIndex;
+            pp.cornerOf.resize(3u * n);
+            pp.vBone.clear(), pp.vVert.clear();
+            std::unordered_map<uint64_t, uint32_t> seen;
+            seen.reserve(2u * n);
+            for (size_t k = 0; k < n; ++k)
+            {
+                const uint32_t *f = in<const uint32_t>(db.faces + word(p.skinIndex + static_cast<uint32_t>(k) * 4u) * kSkinFace);
+                for (int c = 0; c < 3; ++c)
+                {
+                    const uint64_t key = (static_cast<uint64_t>(f[2 * c]) << 32) | f[2 * c + 1];
+                    const auto it = seen.emplace(key, static_cast<uint32_t>(pp.vBone.size()));
+                    if (it.second)
+                        pp.vBone.push_back(f[2 * c]), pp.vVert.push_back(f[2 * c + 1]);
+                    pp.cornerOf[3u * k + static_cast<size_t>(c)] = it.first->second;
+                }
+            }
+        }
+        const size_t nv = pp.vBone.size();
+        pp.vpos.resize(nv);
+        for (size_t u = 0; u < nv; ++u)
+            pp.vpos[u] = skinVertexAt(mats, db, pp.vBone[u], pp.vVert[u]);
+        if (!lazy)
+            return topo;
+        pp.lo = {3.0e38f, 3.0e38f, 3.0e38f};
+        pp.hi = {-3.0e38f, -3.0e38f, -3.0e38f};
+        for (size_t u = 0; u < nv; ++u)
+        {
+            const V3 v = pp.vpos[u];
+            pp.lo = {fmn(pp.lo.x, v.x), fmn(pp.lo.y, v.y), fmn(pp.lo.z, v.z)};
+            pp.hi = {fmx(pp.hi.x, v.x), fmx(pp.hi.y, v.y), fmx(pp.hi.z, v.z)};
+        }
+        const size_t groups = (n + kGroup - 1) / kGroup;
+        pp.gx.resize(groups), pp.gy.resize(groups), pp.gz.resize(groups), pp.gr.resize(groups);
+        pp.groupReady.assign(groups, 0u);
+        for (size_t g = 0; g < groups; ++g)
+        {
+            const size_t a = g * kGroup, b = std::min(n, a + kGroup);
+            V3 lo{3.0e38f, 3.0e38f, 3.0e38f}, hi{-3.0e38f, -3.0e38f, -3.0e38f};
+            for (size_t q = 3u * a; q < 3u * b; ++q)
+            {
+                const V3 v = pp.vpos[pp.cornerOf[q]];
+                lo = {fmn(lo.x, v.x), fmn(lo.y, v.y), fmn(lo.z, v.z)};
+                hi = {fmx(hi.x, v.x), fmx(hi.y, v.y), fmx(hi.z, v.z)};
+            }
+            const V3 c = (lo + hi) * 0.5f;
+            float r2 = 0.0f;
+            for (size_t q = 3u * a; q < 3u * b; ++q)
+            {
+                const V3 d = pp.vpos[pp.cornerOf[q]] - c;
+                r2 = fmx(r2, dot(d, d));
+            }
+            pp.gx[g] = c.x, pp.gy[g] = c.y, pp.gz[g] = c.z, pp.gr[g] = std::sqrt(r2) * 1.0001f + 1e-3f;
+        }
+        pp.lazy = true;
+        return topo;
+    }
+
+    // ---- Round PF7 (docs/pf7_chars.md): a colossus' posed parts made on the worker core ------------------------------------
+    // posedPart (PF2 / PF3) poses a colossus' skinned parts once a generation, lazily, when the first segment of the frame
+    // reaches each part: ~5% of the fight's game thread in Vita3K. The inputs are the parts' world matrices (class +0x15C,
+    // written by the character's geometry) and the static model. So when a character whose parts were posed in the last frames
+    // ends its geometry (decomp_scriptvm3's charaGeometry: pf7Kick), the game thread copies its parts' matrices and hands the
+    // worker (sotc_worker::kickHost: only when the worker is idle, else nothing: the lazy path as before) a job that poses each
+    // of those parts into a side buffer of its own with poseDense (the same code), makes every group's triangle spheres
+    // (groupSpheres: ensureGroup's) and every triangle's geometry (skinnedCorners + finishTriangle: make()'s). When a query then
+    // asks posedPart for one of them and the slot is not posed for the instance's generation, the side buffer is taken (the
+    // vectors swapped in) if it was made this frame, no heap move came between, the instance's model, part and matrices'
+    // address are the ones the job used, and the matrices of every part its vertices read are the same bytes now as the copy:
+    // the same inputs, the same operations, so the same values the lazy path would make now. Anything else: the lazy path.
+    // The first such use joins the job (sotc_worker::join(kSitePf7)) when it has not ended.
+    // SOTC_PF7_POSE=0: off. SOTC_PF7_AB=1: only on even game frames (tools/parity.py). SOTC_PF7_CHECK=1: every part taken is
+    // also posed the lazy way on a scratch part and compared (the dense row, the box, the groups, every triangle sphere and
+    // every triangle's geometry). SOTC_PF7_LOG=<frames>: the [pf7] line.
+    namespace pf7
+    {
+        int g_on = -1, g_ab = -1, g_check = -1;
+        uint32_t g_logEvery = 0;
+        void env()
+        {
+            const char *e = ps2_diag::env("SOTC_PF7_POSE");
+            g_on = e && e[0] == '0' ? 0 : 1;
+            e = ps2_diag::env("SOTC_PF7_AB");
+            g_ab = e && e[0] == '1' ? 1 : 0;
+            e = ps2_diag::env("SOTC_PF7_CHECK");
+            g_check = e && e[0] == '1' ? 1 : 0;
+            e = ps2_diag::env("SOTC_PF7_LOG");
+            g_logEvery = e ? static_cast<uint32_t>(std::strtoul(e, nullptr, 10)) : 0u;
+        }
+        constexpr int kParts = 64, kObjects = 4;
+        constexpr uint32_t kMaxMatrices = 128; // a model's parts (the matrices copied: 8 KB at most)
+        // The objects whose parts posedPart made: the parts and the frame each was last asked for.
+        struct Learned
+        {
+            uint32_t object = 0;
+            int n = 0;
+            uint32_t part[kParts];
+            uint64_t frame[kParts];
+        };
+        Learned g_learned[kObjects];
+        struct Side
+        {
+            uint32_t object = 0, part = 0, record = 0;
+            int32_t n = 0;
+            uint32_t shape[12];
+            uint64_t used[2] = {0u, 0u}; // the parts whose matrices its vertices read (bit per part index)
+            bool ok = false, taken = false;
+            PosedPart pp;
+        };
+        struct Job
+        {
+            uint32_t object = 0, db = 0, bones = 0, partCount = 0;
+            uint64_t frame = ~0ull, moves = 0;
+            int n = 0;
+            alignas(16) uint8_t mats[kMaxMatrices * 0x40u];
+            Side side[kParts];
+            std::atomic<bool> done{false};
+            std::atomic<int> next{0}, left{0}; // the next part to claim, the parts not finished
+            uint64_t kickUs = 0, jobUs = 0, firstUseUs = 0;
+        };
+        Job g_job;
+        bool g_inFlight = false; // handed over this frame, results not all given up
+        uint64_t g_moves = 0;
+        void (*g_prevBeforeMove)() = nullptr;
+        bool g_hooked = false;
+        void beforeMove()
+        {
+            ++g_moves;
+            if (g_prevBeforeMove)
+                g_prevBeforeMove();
+        }
+        // Statistics (the game thread's; the job's times read after it ended).
+        struct St
+        {
+            uint64_t kicks = 0, busy = 0, partsKicked = 0, taken = 0, rejFrame = 0, rejInputs = 0, rejMats = 0, rejNotMade = 0, waits = 0, waitUs = 0,
+                     jobUs = 0, jobs = 0, gapUs = 0, gaps = 0, lazy = 0, chkSame = 0, chkDiffer = 0, chkTris = 0, restamped = 0, lazyNoSide = 0, lazyAgain = 0, revoked = 0, helped = 0;
+        } g_st, g_stLast;
+        uint64_t g_logAt = 0;
+        uint64_t nowUs()
+        {
+#if defined(__vita__)
+            return sceKernelGetProcessTimeWide();
+#else
+            return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+#endif
+        }
+        inline void markUsed(Side &sd, uint32_t b)
+        {
+            if (b < 128u)
+                sd.used[b >> 6] |= 1ull << (b & 63u);
+        }
+        // The worker's part: each side's part posed from the copied matrices (no guest RAM written, no global state).
+        void work(void *arg)
+        {
+            Job &j = *static_cast<Job *>(arg);
+            const uint64_t t0 = nowUs();
+            const coll::DB &db = *in<const coll::DB>(j.db);
+            // the parts claimed one at a time: the game thread, when it needs the results first, takes the ones left (help())
+            for (int s; (s = j.next.fetch_add(1, std::memory_order_relaxed)) < j.n;)
+            {
+                Side &sd = j.side[s];
+                const coll::Part &p = *in<const coll::Part>(sd.record);
+                const size_t n = static_cast<size_t>(sd.n);
+                PosedPart &pp = sd.pp;
+                pp.object = sd.object;
+                pp.part = sd.part;
+                pp.gen = 0u;
+                pp.tris.resize(n);
+                pp.madeGen.assign(n, 0u);
+                pp.cx.resize(n), pp.cy.resize(n), pp.cz.resize(n), pp.cr.resize(n);
+                poseDense(pp, db, p, n, j.mats, true);
+                const size_t groups = pp.gx.size();
+                for (size_t g = 0; g < groups; ++g)
+                    groupSpheres(pp, g);
+                pp.groupReady.assign(groups, 1u);
+                sd.used[0] = sd.used[1] = 0u;
+                bool fits = true;
+                for (size_t u = 0; u < pp.vBone.size(); ++u)
+                {
+                    const uint32_t b = pp.vBone[u];
+                    if (b != 0xFFFFFFFFu)
+                    {
+                        fits &= b < j.partCount;
+                        markUsed(sd, b);
+                        continue;
+                    }
+                    const uint32_t *list = in<const uint32_t>(word(db.blend + pp.vVert[u] * 4u));
+                    for (uint32_t k = 0, m = list[0] < 64u ? list[0] : 0u; k < m; ++k)
+                    {
+                        fits &= list[1 + 2 * k] < j.partCount;
+                        markUsed(sd, list[1 + 2 * k]);
+                    }
+                }
+                for (size_t k = 0; k < n; ++k)
+                {
+                    const uint32_t *f = in<const uint32_t>(db.faces + word(p.skinIndex + static_cast<uint32_t>(k) * 4u) * kSkinFace);
+                    const uint32_t *co = &pp.cornerOf[3u * k];
+                    const V3 v[3] = {pp.vpos[co[0]], pp.vpos[co[1]], pp.vpos[co[2]]};
+                    Triangle &t = pp.tris[k];
+                    finishTriangle(t, db, skinnedCorners(t, f, v));
+                }
+                sd.ok = fits;
+                if (j.left.fetch_sub(1, std::memory_order_acq_rel) == 1)
+                {
+                    j.jobUs = nowUs() - t0;
+                    j.done.store(true, std::memory_order_release);
+                }
+            }
+        }
+        void logTick()
+        {
+            const uint64_t f = sotc_decomp::g_gameFrame;
+            if (g_logEvery == 0u || f < g_logAt + g_logEvery)
+                return;
+            if (g_logAt != 0u)
+            {
+                const St &a = g_st, &b = g_stLast;
+                const double n = static_cast<double>(f - g_logAt);
+                auto d = [&](uint64_t St::*m) { return static_cast<double>(a.*m - b.*m); };
+                std::fprintf(stderr,
+                             "[pf7] frame %llu: kicks %.2f a frame (worker busy %.0f), parts on the worker %.1f, taken %.1f, again %.1f, lazy %.1f (no side %.1f, again not held %.1f), rejected moved %.0f inputs %.0f "
+                             "matrices %.0f not made %.0f; not ended at first use: taken back %.0f, helped %.0f (waited %.0f), %.1f us each; job %.1f us; kick to first use %.1f us; check same %.0f differ %.0f (triangles %.0f)\n",
+                             static_cast<unsigned long long>(f), d(&St::kicks) / n, d(&St::busy), d(&St::partsKicked) / n, d(&St::taken) / n, d(&St::restamped) / n, d(&St::lazy) / n,
+                             d(&St::lazyNoSide) / n, d(&St::lazyAgain) / n, d(&St::rejFrame),
+                             d(&St::rejInputs), d(&St::rejMats), d(&St::rejNotMade), d(&St::revoked), d(&St::helped), d(&St::waits),
+                             d(&St::revoked) + d(&St::helped) > 0 ? d(&St::waitUs) / (d(&St::revoked) + d(&St::helped)) : 0.0,
+                             d(&St::jobs) > 0 ? d(&St::jobUs) / d(&St::jobs) : 0.0, d(&St::gaps) > 0 ? d(&St::gapUs) / d(&St::gaps) : 0.0, d(&St::chkSame), d(&St::chkDiffer),
+                             d(&St::chkTris));
+            }
+            g_stLast = g_st;
+            g_logAt = f;
+        }
+        // The job's end, once (game thread): its time into the statistics.
+        void settle()
+        {
+            if (!g_inFlight)
+                return;
+            if (!g_job.done.load(std::memory_order_acquire))
+            {
+                // Not ended when its first result is wanted: a job the worker has not started is taken back and run here; one it
+                // runs is helped (the parts not yet claimed made here), then waited for (the part it is making).
+                const uint64_t t0 = nowUs();
+                if (sotc_worker::revokeHost())
+                    ++g_st.revoked;
+                else
+                    ++g_st.helped;
+                work(&g_job);
+                if (!g_job.done.load(std::memory_order_acquire))
+                {
+                    sotc_worker::join(sotc_worker::kSitePf7);
+                    ++g_st.waits;
+                }
+                g_st.waitUs += nowUs() - t0;
+            }
+            if (!g_job.done.load(std::memory_order_acquire)) // (not ours any more: never handed over or lost) nothing to take
+                for (int s = 0; s < g_job.n; ++s)
+                    g_job.side[s].ok = false;
+            g_st.jobUs += g_job.jobUs;
+            ++g_st.jobs;
+            g_inFlight = false;
+        }
+        void learn(uint32_t object, uint32_t part)
+        {
+            const uint64_t f = sotc_decomp::g_gameFrame;
+            Learned *l = nullptr, *old = g_learned;
+            for (Learned &e : g_learned)
+            {
+                if (e.object == object)
+                {
+                    l = &e;
+                    break;
+                }
+                if (e.n == 0 || (old->n != 0 && e.frame[0] < old->frame[0]))
+                    old = &e;
+            }
+            if (!l)
+            {
+                l = old;
+                l->object = object;
+                l->n = 0;
+            }
+            for (int k = 0; k < l->n; ++k)
+                if (l->part[k] == part)
+                {
+                    l->frame[k] = f;
+                    l->frame[0] = std::max(l->frame[0], f);
+                    return;
+                }
+            if (l->n < kParts)
+            {
+                l->part[l->n] = part;
+                l->frame[l->n] = f;
+                ++l->n;
+            }
+        }
+        // SOTC_PF7_CHECK: the lazy way on a scratch part from the live matrices, then every value compared bit for bit (a
+        // triangle's `edges` flag aside: posedTriangle clears it at the generation's first use, as make() does).
+        void check(const PosedPart &a, Instance &i, uint32_t object, uint32_t part, const coll::Part &p, const uint8_t *live)
+        {
+            static PosedPart ref;
+            const size_t n = static_cast<size_t>(p.skinCount);
+            const coll::DB &db = *in<const coll::DB>(i.db);
+            ref.tris.resize(n);
+            ref.cx.resize(n), ref.cy.resize(n), ref.cz.resize(n), ref.cr.resize(n);
+            poseDense(ref, db, p, n, live, true);
+            for (size_t g = 0; g < ref.gx.size(); ++g)
+                groupSpheres(ref, g);
+            auto same = [](const auto &x, const auto &y) { return x.size() == y.size() && (x.empty() || std::memcmp(x.data(), y.data(), x.size() * sizeof x[0]) == 0); };
+            bool ok = a.tris.size() == n && same(a.vpos, ref.vpos) && same(a.cornerOf, ref.cornerOf) && std::memcmp(&a.lo, &ref.lo, sizeof a.lo) == 0 &&
+                      std::memcmp(&a.hi, &ref.hi, sizeof a.hi) == 0 && same(a.gx, ref.gx) && same(a.gy, ref.gy) && same(a.gz, ref.gz) && same(a.gr, ref.gr) &&
+                      same(a.cx, ref.cx) && same(a.cy, ref.cy) && same(a.cz, ref.cz) && same(a.cr, ref.cr);
+            for (size_t k = 0; k < n && ok; ++k)
+            {
+                const uint32_t *co = &ref.cornerOf[3u * k];
+                const V3 v[3] = {ref.vpos[co[0]], ref.vpos[co[1]], ref.vpos[co[2]]};
+                Triangle t{};
+                make(t, i, static_cast<uint32_t>(k), v);
+                const Triangle &u = a.tris[k];
+                ok = std::memcmp(t.v, u.v, sizeof t.v) == 0 && std::memcmp(&t.n, &u.n, sizeof t.n) == 0 && std::memcmp(&t.d, &u.d, 4) == 0 &&
+                     std::memcmp(&t.c, &u.c, sizeof t.c) == 0 && std::memcmp(&t.r2, &u.r2, 4) == 0 && std::memcmp(&t.r, &u.r, 4) == 0 &&
+                     std::memcmp(&t.du, &u.du, sizeof t.du) == 0 && std::memcmp(&t.dv, &u.dv, sizeof t.dv) == 0 && t.attribute == u.attribute &&
+                     std::memcmp(t.corner, u.corner, sizeof t.corner) == 0;
+                ++g_st.chkTris;
+            }
+            if (ok)
+                ++g_st.chkSame;
+            else
+            {
+                if (g_st.chkDiffer < 20u)
+                    std::fprintf(stderr, "[pf7chk] frame %llu object %08x part %u: the job's posing differs from the lazy one\n",
+                                 static_cast<unsigned long long>(sotc_decomp::g_gameFrame), object, part);
+                ++g_st.chkDiffer;
+            }
+        }
+        // posedPart's miss: the job's part when it is the same posing; false: the lazy path.
+        bool take(PosedPart &pp, Instance &i, uint32_t object, uint32_t part, const coll::Part &p)
+        {
+            learn(object, part);
+            // (this frame's job, or the last frame's when the frame's first queries come before the character's geometry: the
+            // matrices are compared below either way)
+            if (g_job.object != object || g_job.frame + 1u < sotc_decomp::g_gameFrame)
+                return false;
+            Side *sd = nullptr;
+            for (int s = 0; s < g_job.n; ++s)
+                if (g_job.side[s].part == part && g_job.side[s].object == object)
+                {
+                    sd = &g_job.side[s];
+                    break;
+                }
+            if (!sd)
+                return ++g_st.lazyNoSide, false;
+            // The part asked for again in this job's frames (a new generation: its object's collision work flushed): the slot still
+            // holds the job's posing and its inputs are still the same bytes: the lazy path would make the same values again.
+            const bool again = sd->taken;
+            if (again && !(pp.object == object && pp.part == part && pp.gen != 0u && pp.preGen == pp.gen))
+                return ++g_st.lazyAgain, false;
+            sd->taken = true;
+            if (g_job.firstUseUs == 0u)
+            {
+                g_job.firstUseUs = nowUs();
+                g_st.gapUs += g_job.firstUseUs - g_job.kickUs;
+                ++g_st.gaps;
+            }
+            settle();
+            if (!again && !sd->ok)
+                return ++g_st.rejNotMade, false;
+            if (g_moves != g_job.moves)
+                return ++g_st.rejFrame, false;
+            const coll::DB &dbNow = *in<const coll::DB>(i.db);
+            const uint32_t topoFaces = again ? pp.topoFaces : sd->pp.topoFaces, topoIndex = again ? pp.topoIndex : sd->pp.topoIndex;
+            if (i.db != g_job.db || i.bones != g_job.bones || i.record != sd->record || p.skinCount != sd->n ||
+                std::memcmp(sd->shape, in<const uint8_t>(sd->record), sizeof sd->shape) != 0 || topoFaces != dbNow.faces || topoIndex != p.skinIndex)
+                return ++g_st.rejInputs, false;
+            const uint8_t *live = in<const uint8_t>(i.bones);
+            for (uint32_t w = 0; w < 2u; ++w)
+                for (uint64_t m = sd->used[w]; m; m &= m - 1u)
+                {
+                    const uint32_t b = w * 64u + static_cast<uint32_t>(__builtin_ctzll(m));
+                    if (std::memcmp(g_job.mats + b * 0x40u, live + b * 0x40u, 0x40u) != 0)
+                        return ++g_st.rejMats, false;
+                }
+            if (__builtin_expect(g_check == 1, 0))
+                check(again ? pp : sd->pp, i, object, part, p, live);
+            if (again)
+            {
+                pp.gen = i.gen;
+                pp.preGen = i.gen;
+                ++g_st.restamped;
+                ++g_stats.posedParts;
+                g_stats.posedTris += static_cast<uint64_t>(p.skinCount);
+                return true;
+            }
+            // taken: the side's vectors swapped in (the slot's go to the side, reused next time)
+            std::swap(pp.tris, sd->pp.tris);
+            std::swap(pp.madeGen, sd->pp.madeGen);
+            std::swap(pp.cx, sd->pp.cx), std::swap(pp.cy, sd->pp.cy), std::swap(pp.cz, sd->pp.cz), std::swap(pp.cr, sd->pp.cr);
+            std::swap(pp.gx, sd->pp.gx), std::swap(pp.gy, sd->pp.gy), std::swap(pp.gz, sd->pp.gz), std::swap(pp.gr, sd->pp.gr);
+            std::swap(pp.cornerOf, sd->pp.cornerOf), std::swap(pp.vBone, sd->pp.vBone), std::swap(pp.vVert, sd->pp.vVert);
+            std::swap(pp.vpos, sd->pp.vpos), std::swap(pp.groupReady, sd->pp.groupReady);
+            std::swap(pp.topoFaces, sd->pp.topoFaces), std::swap(pp.topoIndex, sd->pp.topoIndex);
+            pp.lo = sd->pp.lo;
+            pp.hi = sd->pp.hi;
+            pp.lazy = true;
+            pp.object = object;
+            pp.part = part;
+            pp.gen = i.gen;
+            pp.preGen = i.gen;
+            sd->ok = false;
+            ++g_st.taken;
+            ++g_stats.posedParts;
+            g_stats.posedTris += static_cast<uint64_t>(p.skinCount);
+            return true;
+        }
+        void kick(uint8_t *rdram, PS2Runtime *runtime, uint32_t object)
+        {
+            if (__builtin_expect(g_on < 0, 0))
+                env();
+            logTick();
+            if (g_on != 1 || !denseOn() || !lazyOn() || !envOn(g_posedOn, "SOTC_PF2_POSED") || !posedActive())
+                return;
+            if (g_ab == 1 && (sotc_decomp::g_gameFrame & 1u))
+                return;
+            const Learned *l = nullptr;
+            for (const Learned &e : g_learned)
+                if (e.object == object && e.n > 0)
+                    l = &e;
+            if (!l)
+                return;
+            settle(); // (the previous object's job, when one is still out)
+            const uint64_t f = sotc_decomp::g_gameFrame;
+            const uint32_t cls = classOf(object);
+            if (cls == 0u)
+                return;
+            const uint32_t db = word(word(cls + coll::layout::kRecord) + coll::layout::kRecordDB), bones = word(cls + coll::layout::kPartWorld);
+            if (db == 0u || bones == 0u)
+                return;
+            const coll::DB &m = *in<const coll::DB>(db);
+            if (m.partCount <= 0 || static_cast<uint32_t>(m.partCount) > kMaxMatrices)
+                return;
+            Job &j = g_job;
+            j.n = 0;
+            for (int k = 0; k < l->n; ++k)
+            {
+                if (l->frame[k] + 30u < f)
+                    continue;
+                const uint32_t record = m.parts + l->part[k] * static_cast<uint32_t>(sizeof(coll::Part));
+                const coll::Part &p = *in<const coll::Part>(record);
+                if (p.skinCount < kPosedMin || p.skinCount > 65536 || l->part[k] >= static_cast<uint32_t>(m.partCount))
+                    continue;
+                Side &sd = j.side[j.n++];
+                sd.object = object;
+                sd.part = l->part[k];
+                sd.record = record;
+                sd.n = p.skinCount;
+                std::memcpy(sd.shape, in<const uint8_t>(record), sizeof sd.shape);
+                sd.ok = false;
+                sd.taken = false;
+            }
+            if (j.n == 0)
+                return;
+            if (!g_hooked)
+            {
+                g_hooked = true;
+                g_prevBeforeMove = sotc_decomp::g_beforeGuestMove;
+                sotc_decomp::g_beforeGuestMove = beforeMove;
+            }
+            j.object = object;
+            j.db = db;
+            j.bones = bones;
+            j.partCount = static_cast<uint32_t>(m.partCount);
+            j.frame = f;
+            j.moves = g_moves;
+            j.firstUseUs = 0u;
+            j.jobUs = 0u;
+            std::memcpy(j.mats, in<const uint8_t>(bones), j.partCount * 0x40u);
+            j.done.store(false, std::memory_order_relaxed);
+            j.next.store(0, std::memory_order_relaxed);
+            j.left.store(j.n, std::memory_order_relaxed);
+            j.kickUs = nowUs();
+            if (!sotc_worker::kickHost(rdram, runtime, work, &j))
+            {
+                ++g_st.busy;
+                j.object = 0u;
+                j.n = 0;
+                return;
+            }
+            g_inFlight = true;
+            ++g_st.kicks;
+            g_st.partsKicked += static_cast<uint64_t>(j.n);
+        }
+    }
     PosedPart &posedPart(Instance &i, uint32_t object, uint32_t part, const coll::Part &p)
     {
         PosedPart &pp = g_posedParts[((object * 0x9E3779B1u) ^ (part * 0x85EBCA6Bu)) >> 24];
         if (pp.object == object && pp.part == part && pp.gen == i.gen && pp.tris.size() == static_cast<size_t>(p.skinCount))
             return pp;
+        if (pf7::take(pp, i, object, part, p))
+            return pp;
+        ++pf7::g_st.lazy;
         const size_t n = static_cast<size_t>(p.skinCount);
         pp.object = object;
         pp.part = part;
@@ -617,71 +1146,15 @@ namespace cw1
         pp.hi = {-3.0e38f, -3.0e38f, -3.0e38f};
         const coll::DB &db = *in<const coll::DB>(i.db);
         const bool dense = denseOn();
+        pp.preGen = 0u;
         if (dense)
         {
-            if (pp.topoFaces != db.faces || pp.topoIndex != p.skinIndex || pp.cornerOf.size() != 3u * n)
-            {
-                pp.topoFaces = db.faces;
-                pp.topoIndex = p.skinIndex;
+            const bool lazy = lazyOn();
+            if (poseDense(pp, db, p, n, in<const uint8_t>(i.bones), lazy))
                 ++g_stats.posedTopo;
-                pp.cornerOf.resize(3u * n);
-                pp.vBone.clear(), pp.vVert.clear();
-                std::unordered_map<uint64_t, uint32_t> seen;
-                seen.reserve(2u * n);
-                for (size_t k = 0; k < n; ++k)
-                {
-                    const uint32_t *f = in<const uint32_t>(db.faces + word(p.skinIndex + static_cast<uint32_t>(k) * 4u) * kSkinFace);
-                    for (int c = 0; c < 3; ++c)
-                    {
-                        const uint64_t key = (static_cast<uint64_t>(f[2 * c]) << 32) | f[2 * c + 1];
-                        const auto it = seen.emplace(key, static_cast<uint32_t>(pp.vBone.size()));
-                        if (it.second)
-                            pp.vBone.push_back(f[2 * c]), pp.vVert.push_back(f[2 * c + 1]);
-                        pp.cornerOf[3u * k + static_cast<size_t>(c)] = it.first->second;
-                    }
-                }
-            }
-            const size_t nv = pp.vBone.size();
-            g_stats.posedVerts += nv;
-            pp.vpos.resize(nv);
-            for (size_t u = 0; u < nv; ++u)
-                pp.vpos[u] = skinVertex(i, db, pp.vBone[u], pp.vVert[u]);
-            if (lazyOn())
+            g_stats.posedVerts += pp.vpos.size();
+            if (lazy)
             {
-                // Round PF3: the box and each group's sphere from the corners themselves (every triangle lies inside the box of
-                // its corners and inside any sphere holding its corners); a triangle's own sphere (skinnedSphere's) is made when
-                // a query first reaches its group (ensureGroup): the triangles tried, and their order, are the same.
-                pp.lo = {3.0e38f, 3.0e38f, 3.0e38f};
-                pp.hi = {-3.0e38f, -3.0e38f, -3.0e38f};
-                for (size_t u = 0; u < nv; ++u)
-                {
-                    const V3 v = pp.vpos[u];
-                    pp.lo = {fmn(pp.lo.x, v.x), fmn(pp.lo.y, v.y), fmn(pp.lo.z, v.z)};
-                    pp.hi = {fmx(pp.hi.x, v.x), fmx(pp.hi.y, v.y), fmx(pp.hi.z, v.z)};
-                }
-                const size_t groups = (n + kGroup - 1) / kGroup;
-                pp.gx.resize(groups), pp.gy.resize(groups), pp.gz.resize(groups), pp.gr.resize(groups);
-                pp.groupReady.assign(groups, 0u);
-                for (size_t g = 0; g < groups; ++g)
-                {
-                    const size_t a = g * kGroup, b = std::min(n, a + kGroup);
-                    V3 lo{3.0e38f, 3.0e38f, 3.0e38f}, hi{-3.0e38f, -3.0e38f, -3.0e38f};
-                    for (size_t q = 3u * a; q < 3u * b; ++q)
-                    {
-                        const V3 v = pp.vpos[pp.cornerOf[q]];
-                        lo = {fmn(lo.x, v.x), fmn(lo.y, v.y), fmn(lo.z, v.z)};
-                        hi = {fmx(hi.x, v.x), fmx(hi.y, v.y), fmx(hi.z, v.z)};
-                    }
-                    const V3 c = (lo + hi) * 0.5f;
-                    float r2 = 0.0f;
-                    for (size_t q = 3u * a; q < 3u * b; ++q)
-                    {
-                        const V3 d = pp.vpos[pp.cornerOf[q]] - c;
-                        r2 = fmx(r2, dot(d, d));
-                    }
-                    pp.gx[g] = c.x, pp.gy[g] = c.y, pp.gz[g] = c.z, pp.gr[g] = std::sqrt(r2) * 1.0001f + 1e-3f;
-                }
-                pp.lazy = true;
                 ++g_stats.posedParts;
                 g_stats.posedTris += n;
                 return pp;
@@ -745,7 +1218,9 @@ namespace cw1
         Triangle &t = pp.tris[k];
         if (pp.madeGen[k] != i.gen)
         {
-            if (pp.cornerOf.size() == 3u * pp.tris.size() && pp.vpos.size() == pp.vBone.size() && denseOn())
+            if (pp.preGen == i.gen)
+                t.edges = false; // round PF7: its geometry made by the posed parts' job from the same corners (as make(): no edges yet)
+            else if (pp.cornerOf.size() == 3u * pp.tris.size() && pp.vpos.size() == pp.vBone.size() && denseOn())
             {
                 const uint32_t *co = &pp.cornerOf[3u * k];
                 const V3 v[3] = {pp.vpos[co[0]], pp.vpos[co[1]], pp.vpos[co[2]]};
@@ -2188,4 +2663,7 @@ for (int k = 0; k < 3; ++k)
         return r.any;
     }
     }
+    // Round PF7: a character's geometry ended (decomp_scriptvm3's charaGeometry): its posed parts to the worker when it has any.
+    void pf7Kick(uint8_t *rdram, PS2Runtime *runtime, uint32_t object) { pf7::kick(rdram, runtime, object); }
+
 }
