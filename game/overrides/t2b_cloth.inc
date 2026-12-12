@@ -847,8 +847,32 @@ namespace dc2
             pf10::probe::count(pf10::probe::kCloth, false, why);
             return false;
         }
+        // Round PF10 (SOTC_PF10_CLOTHPLAN): a type-1 cloth without a callback is declined (the old driver runs it) before its
+        // entry is looked up, validated and its rows viewed: the type from the grid's half word, the word the conversion takes
+        // it from (in the fight ~30 of the ~55 plans a frame are these). Declined either way when the cloth does not convert.
+        // The check: the entry looked up as before and its decision compared.
+        inline bool typeOneBare(const uint8_t *ram, const DynCall &k)
+        {
+            if (k.callback != 0u || !inB(k.cloth, 0x90u))
+                return false;
+            const uint32_t grid = g32(ram, k.cloth);
+            if (!inB(grid, 0x2Cu))
+                return false;
+            int16_t type;
+            std::memcpy(&type, ram + grid, 2);
+            return type == 1;
+        }
         bool plan(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, DynPlan &p)
         {
+            if (pf10::active(pf10::kClothPlan) && typeOneBare(ram, k))
+            {
+                if (pf10::check())
+                {
+                    const Entry *c = entryFor(ram, k.cloth);
+                    pf10::checked(pf10::kClothPlan, c == nullptr || (c->c.type == 1 && k.callback == 0u), "a type-1 cloth's early decline");
+                }
+                return declined(11u);
+            }
             Entry *e = entryFor(ram, k.cloth);
             if (!e)
                 return declined(10u);
