@@ -407,16 +407,18 @@ namespace decomp_pointdata
 {
     void pointDataByArea(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        auto w = [rdram](uint32_t a)
+        // (round NB12: a word outside main RAM through the runtime's slow path, as the code's lw; the recompiled fallback for a walker
+        // outside main RAM is gone)
+        auto w = [rdram, ctx, runtime](uint32_t a)
         {
+            if (PS2_EXPECT(a > PS2_RAM_SIZE - 4u, 0))
+                return ps2_guest_mem::read32(rdram, ctx, runtime, a);
             uint32_t v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
+            std::memcpy(&v, rdram + a, 4);
             return v;
         };
         const uint32_t a0 = GPR_U32(ctx, 4);
         const uint64_t a2 = GPR_U64(ctx, 6);
-        if (a0 >= PS2_RAM_SIZE - 0x3C54u)
-            return sotc_decomp::recompiled(0x01433450u)(rdram, ctx, runtime);
         const uint32_t set = 0x012010C8u + w(a0 + 0x3C50u) * 0x98u;
         const int32_t count = static_cast<int32_t>(w(set + 0x90u));
         uint32_t found = 0u;

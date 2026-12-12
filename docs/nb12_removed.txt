@@ -58,3 +58,6 @@
 0x01102438 GetScriptClass gone
 0x001be7e8 iosGetRandom gone
 0x010ba7a8 GetAnimationClass gone
+0x010ab3a8 texSearchMopByName gone
+0x01433450 getPointDataByAreaIdx gone
+0x010c1580 GetCharacterClassNodeQuaternionPos gone

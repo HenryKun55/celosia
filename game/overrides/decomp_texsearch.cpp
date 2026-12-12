@@ -47,8 +47,8 @@ namespace decomp_texsearch
     void texSearchMopByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         auto w = [rdram](uint32_t a) { return codeWord(rdram, a); };
-        if (sotc_decomp::jalTarget(rdram, 0x010AB428u) != kStrcmp)
-            return sotc_decomp::recompiled(kSearch)(rdram, ctx, runtime);
+        // (round NB12: the jal at 0x10ab428 calls strcmp and the format table's 26 words (0x1193000) are the three cases below: the
+        // ELF's words, verified once; the recompiled fallbacks are gone)
         const uint32_t name = GPR_U32(ctx, 4);
         const uint32_t table = sotc_decomp::relocated(rdram, 0x010AB3FCu, 0x010AB404u);
         uint32_t node = w(sotc_decomp::relocated(rdram, 0x010AB3ACu, 0x010AB3B4u));
@@ -66,8 +66,6 @@ namespace decomp_texsearch
                     offset = 0x400u;
                 else if (target == 0x010AB418u)
                     offset = 0x40u;
-                else if (target != 0x010AB41Cu)
-                    return sotc_decomp::recompiled(kSearch)(rdram, ctx, runtime);
             }
             if (sameName(rdram, name, header + w(header + 0x18u) + offset))
             {

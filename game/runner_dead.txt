@@ -83,6 +83,7 @@ GetCharaRootDynamicsAfter_0x10dae30
 GetCharaRootDynamics_0x10d9fc0
 GetCharacterClassMotionFrontDirection_0x10c0e90
 GetCharacterClassMotionTopDirection_0x10c0d50
+GetCharacterClassNodeQuaternionPos_0x10c1580
 GetCharacterClassOptionNodeGeo_0x10bd3f8
 GetClothDynamics_0x1137a68
 GetCollisionDBAttributeAdr_0x1125b30
@@ -644,6 +645,7 @@ getPassageWork_0x1431ce0
 getPlayerColCont2_0x13b5390
 getPlayerMaxGripRatio_0x13586d0
 getPlayerMaxHp_0x13583f8
+getPointDataByAreaIdx_0x1433450
 getPtclDisp_0x113fb88
 getSCRDataCtrlWork_0x1455f80
 getSlotInfo_0x1cb418
@@ -1224,6 +1226,7 @@ tailsFlagChk_0x134f820
 texAnimationOne_0x10a95f8
 texDelete_0x10ab190
 texInitialize_0x10ab0f8
+texSearchMopByName_0x10ab3a8
 texTransResolve_0x10a54f0
 tickProcSound_0x1cb2c0
 unload_npe_file_main_0x1140730

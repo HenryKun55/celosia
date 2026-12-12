@@ -274,6 +274,21 @@ namespace cam126
             else
                 ps2_guest_mem::write32(rdram, ctx, runtime, a, b);
         }
+        void w32(uint32_t a, uint32_t v) const
+        {
+            if (okAddr(a))
+                wr32(rdram, a, v);
+            else
+                ps2_guest_mem::write32(rdram, ctx, runtime, a, v);
+        }
+        uint8_t r8(uint32_t a) const { return okAddr(a) ? rd8(rdram, a) : ps2_guest_mem::read8(rdram, ctx, runtime, a); }
+        void w8(uint32_t a, uint8_t v) const
+        {
+            if (okAddr(a))
+                *at(rdram, a) = v;
+            else
+                ps2_guest_mem::write8(rdram, ctx, runtime, a, v);
+        }
         float32x4_t lq(uint32_t a) const { return ldqAny(rdram, ctx, runtime, a); }
         void sq(uint32_t a, float32x4_t v) const { stqAny(rdram, ctx, runtime, a, v); }
         void cq(uint32_t to, uint32_t from) const { sq(to, lq(from)); }
@@ -624,29 +639,28 @@ namespace cam126
     // first when +0x533 says it is not made yet (GetMotionMatrix, round 41's native).
     void ccNodeQP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!geoOn())
-            return sotc_decomp::recompiled(kCcNodeQP)(rdram, ctx, runtime);
+        // (round NB12: the class and the outputs at any guest address through GA; the geo126 off path and the recompiled fallback for a
+        // class outside okAddr's range are gone)
+        const GA g{rdram, ctx, runtime};
         const uint32_t qOut = GPR_U32(ctx, 4), pOut = GPR_U32(ctx, 5), cls = GPR_U32(ctx, 6), node = GPR_U32(ctx, 7);
-        if (!okAddr(cls))
-            return sotc_decomp::recompiled(kCcNodeQP)(rdram, ctx, runtime);
         ++g_counts.ccNode;
         if (GPR_U32(ctx, 8) != 0u)
         {
-            const uint32_t q = rd32(rdram, cls + 0x154u) + (node << 4), p = rd32(rdram, cls + 0x158u) + (node << 6) + 0x30u;
-            wr32(rdram, qOut, q);
-            wr32(rdram, pOut, p);
+            const uint32_t q = g.r32(cls + 0x154u) + (node << 4), p = g.r32(cls + 0x158u) + (node << 6) + 0x30u;
+            g.w32(qOut, q);
+            g.w32(pOut, p);
             SET_GPR_S32(ctx, 2, static_cast<int32_t>(q));
             SET_GPR_S32(ctx, 3, static_cast<int32_t>(p));
             return returnTo(ctx);
         }
-        if (static_cast<int8_t>(rd8(rdram, cls + 0x533u)) == 0)
+        if (static_cast<int8_t>(g.r8(cls + 0x533u)) == 0)
         {
             const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
             const Saved saved(ctx);
-            SET_GPR_S32(ctx, 4, static_cast<int32_t>(rd32(rdram, cls + 0x344u)));
-            SET_GPR_S32(ctx, 5, static_cast<int32_t>(rd32(rdram, cls + 0x348u)));
-            SET_GPR_S32(ctx, 6, static_cast<int32_t>(rd32(rdram, cls + 0x358u)));
-            SET_GPR_S32(ctx, 7, static_cast<int32_t>(rd32(rdram, cls + 0x340u)));
+            SET_GPR_S32(ctx, 4, static_cast<int32_t>(g.r32(cls + 0x344u)));
+            SET_GPR_S32(ctx, 5, static_cast<int32_t>(g.r32(cls + 0x348u)));
+            SET_GPR_S32(ctx, 6, static_cast<int32_t>(g.r32(cls + 0x358u)));
+            SET_GPR_S32(ctx, 7, static_cast<int32_t>(g.r32(cls + 0x340u)));
             SET_GPR_U32(ctx, 8, cls + 0x40u);
             SET_GPR_U32(ctx, 9, cls + 0x90u);
             SET_GPR_U32(ctx, 16, cls);
@@ -654,15 +668,15 @@ namespace cam126
             SET_GPR_U32(ctx, 18, qOut);
             SET_GPR_U32(ctx, 19, pOut);
             sotc_decomp::callGuest(rdram, ctx, runtime, kGetMotionMatrix, 0x010C1600u, sp - 0x30u);
-            *at(rdram, cls + 0x533u) = 1u;
+            g.w8(cls + 0x533u, 1u);
             saved.restore(ctx);
             (void)ra;
             (void)sp;
             ++g_counts.ccNodeMotion;
         }
-        const uint32_t q = rd32(rdram, cls + 0x348u) + (node << 4), p = rd32(rdram, cls + 0x344u) + (node << 6) + 0x30u;
-        wr32(rdram, qOut, q);
-        wr32(rdram, pOut, p);
+        const uint32_t q = g.r32(cls + 0x348u) + (node << 4), p = g.r32(cls + 0x344u) + (node << 6) + 0x30u;
+        g.w32(qOut, q);
+        g.w32(pOut, p);
         SET_GPR_S32(ctx, 2, static_cast<int32_t>(p));
         SET_GPR_S32(ctx, 3, static_cast<int32_t>(q));
         returnTo(ctx);
