@@ -5465,6 +5465,35 @@ namespace decomp_collision
         {
             const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29);
             const uint32_t record = GPR_U32(ctx, 4), start = GPR_U32(ctx, 5), end = GPR_U32(ctx, 6);
+            {
+                // Round PF4 (SOTC_PF4_SEGLOG=1): the segment tests counted by caller (ra), printed every 600 game frames.
+                static const bool log = [] { const char *e = ps2_diag::env("SOTC_PF4_SEGLOG"); return e && e[0] == '1'; }();
+                if (__builtin_expect(log, 0))
+                {
+                    static uint32_t ras[32];
+                    static uint64_t counts[32], all = 0, from = 0;
+                    const uint64_t f = sotc_decomp::g_gameFrame;
+                    if (from == 0u)
+                        from = f;
+                    for (int i = 0; i < 32; ++i)
+                        if (ras[i] == ra || ras[i] == 0u)
+                        {
+                            ras[i] = ra;
+                            ++counts[i];
+                            break;
+                        }
+                    ++all;
+                    if (f >= from + 600u)
+                    {
+                        const double n = static_cast<double>(f - from);
+                        std::fprintf(stderr, "[pf4seg] frame %llu: %.2f a frame:", (unsigned long long)f, all / n);
+                        for (int i = 0; i < 32 && ras[i]; ++i)
+                            std::fprintf(stderr, " %08x %.2f", ras[i], counts[i] / n);
+                        std::fprintf(stderr, "\n");
+                        std::memset(ras, 0, sizeof ras), std::memset(counts, 0, sizeof counts), all = 0, from = f;
+                    }
+                }
+            }
             Host h{G{rdram, ctx, runtime}, spIn - 0x270u, start, end, 0u, {GPR_U32(ctx, 8), GPR_U32(ctx, 9), GPR_U32(ctx, 10), GPR_U32(ctx, 11)}, false};
             h.user = h.g.u32(spIn);
             const coll::Vec4 &a = *reinterpret_cast<const coll::Vec4 *>(rdram + (start & PS2_RAM_MASK));
