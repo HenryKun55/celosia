@@ -21,7 +21,7 @@ extern "C" uint8_t *g_ps2gmRdram;
 namespace decomp_hot44a
 {
     bool movedPointDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t out, uint32_t id, uint32_t point, uint32_t which, uint32_t sp0,
-                          uint32_t ra, uint32_t &k);
+                          uint32_t ra, uint32_t &k, bool &made);
 }
 
 namespace cw1
@@ -264,9 +264,10 @@ namespace cw1
             if (pf10::active(pf10::kMoved))
             {
                 uint32_t k = 0u;
+                bool made = true;
                 if (!pf10::check())
                 {
-                    if (decomp_hot44a::movedPointDirect(g_ps2gmRdram, h.c, h.runtime, out, id, point, which, h.sp - 0x80u, h.ra, k))
+                    if (decomp_hot44a::movedPointDirect(g_ps2gmRdram, h.c, h.runtime, out, id, point, which, h.sp - 0x80u, h.ra, k, made))
                     {
                         SET_GPR_U32(h.c, 29, h.sp); // (as the call leaves them)
                         SET_GPR_U32(h.c, 31, h.ra);
@@ -276,15 +277,15 @@ namespace cw1
                 else
                 {
                     const uint64_t sp = GPR_U64(h.c, 29), ra = GPR_U64(h.c, 31);
-                    if (decomp_hot44a::movedPointDirect(g_ps2gmRdram, h.c, h.runtime, out, id, point, which, h.sp - 0x80u, h.ra, k))
+                    if (decomp_hot44a::movedPointDirect(g_ps2gmRdram, h.c, h.runtime, out, id, point, which, h.sp - 0x80u, h.ra, k, made))
                     {
                         SET_GPR_U64(h.c, 29, sp);
                         SET_GPR_U64(h.c, 31, ra);
                         const coll::Vec4 mine = *in<const coll::Vec4>(out & ~0xFu);
                         // the registers the direct call left (VU0, ACC, f0 / f1, fcr31, v0 - t3)
-                        struct Regs
+                        struct Regs // (bytes: no 16-byte NEON access on the stack, spalign)
                         {
-                            __m128 vf[32], acc;
+                            uint8_t vf[32][16], acc[16];
                             float f0, f1;
                             uint32_t fcr31;
                             uint32_t g[10];
@@ -292,9 +293,8 @@ namespace cw1
                         auto regs = [&](Regs &x)
                         {
                             std::memset(&x, 0, sizeof x);
-                            for (int j = 0; j < 32; ++j)
-                                x.vf[j] = h.c->vu0_vf[j];
-                            x.acc = h.c->vu0_acc;
+                            std::memcpy(x.vf, h.c->vu0_vf, sizeof x.vf);
+                            std::memcpy(x.acc, &h.c->vu0_acc, sizeof x.acc);
                             x.f0 = h.c->f[0];
                             x.f1 = h.c->f[1];
                             x.fcr31 = h.c->fcr31;
@@ -305,8 +305,24 @@ namespace cw1
                         regs(a);
                         const uint32_t v0 = ask(h, kMovedPoint, out, id, point, which);
                         regs(b);
-                        const bool samePoint = std::memcmp(&mine, in<const coll::Vec4>(out & ~0xFu), 16) == 0 && v0 == k;
-                        pf10::checked(pf10::kMoved, samePoint && std::memcmp(&a, &b, sizeof a) == 0, samePoint ? "a moved point's registers" : "a moved point");
+                        // the point and v0 always; the registers when the direct call made no cache entry (else the call, made
+                        // second, finds it made and leaves the registers of that path)
+                        pf10::checked(pf10::kMoved, std::memcmp(&mine, in<const coll::Vec4>(out & ~0xFu), 16) == 0 && v0 == k, "a moved point");
+                        if (!made)
+                        {
+                            size_t at = sizeof a;
+                            if (std::memcmp(&a, &b, sizeof a) != 0)
+                            {
+                                // the first byte that differs (volatile: no vector loop on the stack, spalign)
+                                const volatile uint8_t *pa = reinterpret_cast<const uint8_t *>(&a), *pb = reinterpret_cast<const uint8_t *>(&b);
+                                at = 0;
+                                while (at < sizeof a && pa[at] == pb[at])
+                                    ++at;
+                            }
+                            char what[64];
+                            std::snprintf(what, sizeof what, "the registers (byte %u of the record)", static_cast<unsigned>(at));
+                            pf10::checked(pf10::kMovedRegs, at == sizeof a, what);
+                        }
                         return;
                     }
                 }

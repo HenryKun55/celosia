@@ -841,20 +841,30 @@ namespace dc2
             return true;
         }
 
+        // (round PF10's probe: why a plan declines, the cloth table's keys 10 ..)
+        inline bool declined(uint32_t why)
+        {
+            pf10::probe::count(pf10::probe::kCloth, false, why);
+            return false;
+        }
         bool plan(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, DynPlan &p)
         {
             Entry *e = entryFor(ram, k.cloth);
-            if (!e || (e->c.type == 1 && k.callback == 0u) || !views(ram, k.cloth, *e))
-                return false;
+            if (!e)
+                return declined(10u);
+            if (e->c.type == 1 && k.callback == 0u)
+                return declined(11u);
+            if (!views(ram, k.cloth, *e))
+                return declined(12u);
             if (e->c.type == 1 && !gatherString(ram, runtime, k, *e, p))
-                return ++g_declined[kString], false;
+                return ++g_declined[kString], declined(13u);
             const int need = e->c.maxBone + 1;
             const uint32_t owner = k.owner;
             if (!inB(owner, 0x1A0u))
-                return false;
+                return declined(14u);
             const uint32_t bonesAt = g32(ram, owner + 0x15Cu), windAt = g32(ram, owner + 0x19Cu);
             if (!inQ(bonesAt, static_cast<uint64_t>(need) * 64u) || !inB(windAt, 0x88u) || ((windAt + 0x70u) & 0xFu) != 0u)
-                return false;
+                return declined(15u);
             bool ok;
             switch (k.callback)
             {
@@ -871,7 +881,7 @@ namespace dc2
             default: ok = false; break;
             }
             if (!ok)
-                return false;
+                return declined(16u + (k.callback == y2::kStrands ? 1u : k.callback == z2::kCbKeep ? 2u : k.callback == z2::kCbThree ? 3u : k.callback == z2::kCbHead ? 4u : k.callback == z2::kCbPass ? 5u : 0u));
             t2::ClothDynIn &in = p.in;
             const float *hb = t2b::hostScaled(owner, bonesAt, need);
             in.bones = hb ? hb : gfp(ram, bonesAt);

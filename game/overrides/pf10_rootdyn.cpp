@@ -21,9 +21,9 @@ namespace pf10
     {
         // Off by default until the check runs over the boss route and ride7 show 0 differ (docs/pf10_rootdyn.md section 3).
         constexpr bool kDefaultOn = false;
-        const char *const kSwEnv[kSwN] = {"SOTC_PF10_CLOTHPLAN", "SOTC_PF10_MOVED"};
-        const char *const kSwName[kSwN] = {"clothplan", "moved"};
-        int g_sw[kSwN] = {-1, -1};
+        const char *const kSwEnv[kSwN] = {"SOTC_PF10_CLOTHPLAN", "SOTC_PF10_MOVED", "SOTC_PF10_MOVED"};
+        const char *const kSwName[kSwN] = {"clothplan", "moved", "movedregs"};
+        int g_sw[kSwN] = {-1, -1, -1};
         int g_all = -1, g_ab = -1, g_check = -1;
         inline int read(int &v, const char *name, bool def)
         {

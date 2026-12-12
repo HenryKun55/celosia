@@ -18,6 +18,7 @@ namespace pf10
     {
         kClothPlan, // the cloth driver's plan: a converted cloth kept while the bytes its conversion read are the same
         kMoved,     // the walkers' stop: a skinned contact's moved start by a direct call of movedPoint's core
+        kMovedRegs, // (the check only: MOVED's registers, compared where the direct call made no cache entry)
         kSwN
     };
     bool active(Sw s); // its switch, SOTC_PF10, not the check's old run, the A/B's even frames
