@@ -2687,12 +2687,27 @@ namespace decomp_walk
         const bool glv116 = A9S_VAL(::a9sweep::on(), a9s_decomp_walk_glv116_2409, bool, ps2_diag::env("SOTC_GLV116_LOG") != nullptr);
         if (glv116)
             glv116Note(GPR_U32(ctx, 31));
-        sotc_decomp::clipNeeded(ctx); // round 61: it reads the whole CLIP register (left in s0)
         G g(rdram, ctx, runtime);
         const Ram m = g.m;
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x90u;
         const uint32_t index = GPR_U32(ctx, 4);
         const uint32_t camera = m.u32(kGl);
+        // Round PF9 (SOTC_PF9_LAZYKICK): the transformed path of a known primitive decides on this primitive's own
+        // judgements only, as glVertexKickD1's (the D1 kick sends UV texturing mode 1 here): the judgement recorded while
+        // the register is pending, else the join as before.
+        bool lazyOk = false;
+        {
+            const uint32_t prim0 = m.u32(kGl + 0x10u);
+            const uint32_t target0 = prim0 < 7u ? m.u32(0x01191730u + prim0 * 4u) : 0x0108DC48u;
+            const sotc_decomp::LazyClip &lc = sotc_decomp::g_lazyClip;
+            lazyOk = lc.ctx == ctx && (lc.pending || lc.tracking) && lc.shifts >= (index < 2u ? index : 2u) && index < 0x100u && camera != 0u &&
+                     Ram::ok(sp, 0x90u) && Ram::ok(camera, 0x6A0u) && ((m.u64(kGl + 0x1B0u) >> 3) & 1u) != 0u &&
+                     (target0 == 0x0108DAE0u || target0 == 0x0108DAF8u || target0 == 0x0108DB58u || target0 == 0x0108DB78u || target0 == 0x0108DC48u);
+        }
+        const bool lazy = lazyOk && pf9::live(pf9::lazyKick()) && !pf9::check();
+        const uint32_t known0 = sotc_decomp::g_lazyClip.known, shifts0 = sotc_decomp::g_lazyClip.shifts;
+        if (!lazy)
+            sotc_decomp::clipNeeded(ctx); // round 61: it reads the whole CLIP register (left in s0)
         if (!Ram::ok(sp, 0x90u) || (camera != 0u && !Ram::ok(camera, 0x6A0u)) || index >= 0x100u)
             return fallback(rdram, ctx, runtime, kGlVertex);
         static const int saved[] = {19, 16, 17, 18, 20, 21, 31};
@@ -2744,8 +2759,22 @@ namespace decomp_walk
             const __m128 vf26 = apply(clipM, vf10, acc);
             ctx->vu0_q = ps2VuDivide(ctx->vu0_status, _mm_cvtss_f32(lane<3>(vf0)), _mm_cvtss_f32(lane<3>(vf27)));
             vf25 = ftoi(vf25, 1.0f, false);
-            const uint32_t flags = ((ctx->vu0_clip_flags << 6) | ps2VuClipFlags(vf26, vf26)) & 0xFFFFFFu;
-            ctx->vu0_clip_flags = flags;
+            const uint32_t judgement = ps2VuClipFlags(vf26, vf26);
+            const uint32_t flags = ((lazy ? known0 : ctx->vu0_clip_flags) << 6 | judgement) & 0xFFFFFFu;
+            if (lazyOk && pf9::check())
+            {
+                // SOTC_PF9_CHECK: the true register (joined above) against the recorded judgements, on the bits the decision reads.
+                const uint32_t need = index == 0u ? 0x3Fu : index == 1u ? 0xFFFu : 0x3FFFFu;
+                const uint32_t lazyFlags = ((known0 << 6) | judgement) & 0xFFFFFFu;
+                pf9::checkNote(pf9::kChkKick, ((lazyFlags ^ flags) & need) == 0u, [&]
+                               { std::fprintf(stderr, "[pf9chk] kick (old path) frame %llu index %u: lazy %06x (known %06x shifts %u) true %06x need %05x\n",
+                                              (unsigned long long)sotc_decomp::g_gameFrame, index, lazyFlags, known0, shifts0, flags, need); });
+            }
+            pf9::g_kicks[pf9::g_oddFrame][lazy ? 1 : 0] += 1u;
+            if (lazy)
+                sotc_decomp::clipShift(ctx, judgement); // (the register stays pending)
+            else
+                ctx->vu0_clip_flags = flags;
             m.putq(sp + 0x30u, vf25);
             const __m128 q = _mm_set1_ps(ctx->vu0_q);
             vf27 = sel(vf27, PS2_VMUL(vf27, q), kXyz);
@@ -4195,6 +4224,53 @@ namespace decomp_walk
                                  (unsigned long long)sotc_decomp::g_gameFrame, (unsigned long long)nP[0], sumP[0][0] / de, sumP[0][1] / de, sumP[0][2] / de,
                                  (unsigned long long)nP[1], sumP[1][0] / dd, sumP[1][1] / dd, sumP[1][2] / dd);
                 }
+                {
+                    // Round PF9: the kicks (joined / recorded), the hook lane's joins by site (clip cache shadow hook sync
+                    // frame), the DT1 drains and the records the game thread made, by frame parity; the check's counts.
+                    auto side = [](int o)
+                    {
+                        static char b[320];
+                        std::snprintf(b, sizeof(b), "kicks %llu joined %llu recorded, clipper %llu lazy | joins clip %llu cache %llu shadow %llu hook %llu sync %llu frame %llu | drains %llu, records made here %llu",
+                                      (unsigned long long)pf9::g_kicks[o][0], (unsigned long long)pf9::g_kicks[o][1], (unsigned long long)pf9::g_clipperLazy[o],
+                                      (unsigned long long)pf9::g_joins[o][0],
+                                      (unsigned long long)pf9::g_joins[o][1], (unsigned long long)pf9::g_joins[o][2], (unsigned long long)pf9::g_joins[o][3],
+                                      (unsigned long long)pf9::g_joins[o][4], (unsigned long long)pf9::g_joins[o][5], (unsigned long long)pf9::g_drains[o],
+                                      (unsigned long long)pf9::g_gameMade[o]);
+                        return std::string(b);
+                    };
+                    std::fprintf(stderr, "[pf9j] frame %llu: even: %s\n[pf9j] frame %llu: odd: %s\n", (unsigned long long)sotc_decomp::g_gameFrame, side(0).c_str(),
+                                 (unsigned long long)sotc_decomp::g_gameFrame, side(1).c_str());
+                    {
+                        std::string at = "[pf9j] joins at (pc/site: even odd):";
+                        for (pf9::JoinAt &j : pf9::g_joinAt)
+                            if (j.n[0] || j.n[1])
+                            {
+                                char b[64];
+                                std::snprintf(b, sizeof(b), " %08x/%u: %llu %llu", j.pc, j.site, (unsigned long long)j.n[0], (unsigned long long)j.n[1]);
+                                at += b;
+                                j = pf9::JoinAt();
+                            }
+                        std::fprintf(stderr, "%s\n", at.c_str());
+                        std::fprintf(stderr, "[pf9j] particles' beside job: even: made here %llu, waited %llu (%.2f ms) | odd: made here %llu, waited %llu (%.2f ms)\n",
+                                     (unsigned long long)pf9::g_besideSelf[0], (unsigned long long)pf9::g_besideWaits[0], pf9::g_besideWaitUs[0] / 1000.0,
+                                     (unsigned long long)pf9::g_besideSelf[1], (unsigned long long)pf9::g_besideWaits[1], pf9::g_besideWaitUs[1] / 1000.0);
+                        std::memset(pf9::g_besideSelf, 0, sizeof(pf9::g_besideSelf));
+                        std::memset(pf9::g_besideWaits, 0, sizeof(pf9::g_besideWaits));
+                        std::memset(pf9::g_besideWaitUs, 0, sizeof(pf9::g_besideWaitUs));
+                    }
+                    std::memset(pf9::g_kicks, 0, sizeof(pf9::g_kicks));
+                    std::memset(pf9::g_joins, 0, sizeof(pf9::g_joins));
+                    std::memset(pf9::g_gameMade, 0, sizeof(pf9::g_gameMade));
+                    std::memset(pf9::g_drains, 0, sizeof(pf9::g_drains));
+                    std::memset(pf9::g_clipperLazy, 0, sizeof(pf9::g_clipperLazy));
+                    if (pf9::check())
+                    {
+                        std::string line = "[pf9chk] frame " + std::to_string(sotc_decomp::g_gameFrame) + ":";
+                        for (int i = 0; i < pf9::kChks; ++i)
+                            line += std::string(" ") + pf9::kChkNames[i] + " same " + std::to_string(pf9::g_chkSame[i]) + " differ " + std::to_string(pf9::g_chkDiffer[i]);
+                        std::fprintf(stderr, "%s\n", line.c_str());
+                    }
+                }
                 for (auto &v : g_sum)
                     v = 0;
                 for (auto &r : sumP)
@@ -4313,7 +4389,9 @@ namespace decomp_walk
     {
         if (pf6s::timeLog())
             pf6s::g_tStart = pf6s::us(); // round PF6 (SOTC_PF6_LOG)
-        pf9::g_oddFrame = (sotc_decomp::g_gameFrame & 1u) != 0u; // round PF9 (SOTC_PF9_AB: the frame's parity)
+        // Round PF9 (SOTC_PF9_AB): the old side's frames: odd frames (1), or every other block of 60 frames (2: deferred work
+        // crosses fewer frame boundaries between the sides)
+        pf9::g_oddFrame = pf9::ab() == 2 ? ((sotc_decomp::g_gameFrame / 60u) & 1u) != 0u : (sotc_decomp::g_gameFrame & 1u) != 0u;
         const pf9::StepScope pf9Walk(pf9::kUpdate);              // round PF9: the sampler's step labels
         s8cloth::displayJoin(); // round S8: the cloths and the strings' layout objects drawn below are the jobs'
         const lines67::Scope l67(lines67::kGroup, false, GPR_U32(ctx, 29));
@@ -5966,11 +6044,40 @@ namespace decomp_walk
         if (static_cast<int32_t>(d1wU32(m, kGl + 0x41F0u) + 1u) >= 0x100)
             return glVertexKick(rdram, ctx, runtime);
         ++c_d1Kick.n;
-        sotc_decomp::clipNeeded(ctx); // round 61: the whole CLIP register is read
+        // Round PF9 (SOTC_PF9_LAZYKICK, pf9_draw.h): the kick decides on the judgements of this primitive's own vertices
+        // only (points: its own; lines / strips: it and the one before; triangles: it and the two before: the masks below
+        // reach 18 bits), so while the CLIP register is pending (the model hooks' records not made yet) its judgement is
+        // recorded (clipShift) instead of joining the hook lane: the decision reads the recorded judgements (LazyClip's
+        // known), which hold this primitive's earlier vertices when at least min(index, 2) were recorded since the last
+        // hook (else the join, as before). The next reader's join puts the true register in the context, shifted by them
+        // (as round 134's quads). Before, a primitive's first vertex after the hooks joined: the game thread made the
+        // records still pending itself (the DT1 drains of the draw half's particle and sword-blur primitives).
+        const sotc_decomp::LazyClip &lc = sotc_decomp::g_lazyClip;
+        const bool lazyOk = lc.ctx == ctx && (lc.pending || lc.tracking) && lc.shifts >= (index < 2u ? index : 2u);
+        const bool lazy = lazyOk && pf9::live(pf9::lazyKick()) && !pf9::check();
+        const uint32_t known0 = lc.known, shifts0 = lc.shifts;
+        if (!lazy)
+            sotc_decomp::clipNeeded(ctx); // round 61: the whole CLIP register is read
         D1Kick k;
-        k.clipFlags = ctx->vu0_clip_flags;
+        k.clipFlags = lazy ? known0 : ctx->vu0_clip_flags;
         k.status = ctx->vu0_status;
         glVertexKickCore(m, index, camera, sotc_decomp::walk67On(), k);
+        if (lazyOk && pf9::check())
+        {
+            // SOTC_PF9_CHECK: the old way made (the join above, the true register), the lazy one's flags compared on the
+            // bits the decision reads.
+            const uint32_t need = index == 0u ? 0x3Fu : index == 1u ? 0xFFFu : 0x3FFFFu;
+            const uint32_t lazyFlags = ((known0 << 6) | (k.clipFlags & 0x3Fu)) & 0xFFFFFFu;
+            pf9::checkNote(pf9::kChkKick, ((lazyFlags ^ k.clipFlags) & need) == 0u, [&]
+                           { std::fprintf(stderr, "[pf9chk] kick frame %llu index %u: lazy %06x (known %06x shifts %u) true %06x need %05x\n",
+                                          (unsigned long long)sotc_decomp::g_gameFrame, index, lazyFlags, known0, shifts0, k.clipFlags, need); });
+        }
+        pf9::g_kicks[pf9::g_oddFrame][lazy ? 1 : 0] += 1u;
+        if (lazy)
+        {
+            sotc_decomp::clipShift(ctx, k.clipFlags & 0x3Fu); // (the register stays pending: not written below)
+            k.clipFlags = ctx->vu0_clip_flags;
+        }
         __m128 *vf = ctx->vu0_vf;
         vf[10] = k.vf10;
         for (int i = 0; i < 4; ++i)

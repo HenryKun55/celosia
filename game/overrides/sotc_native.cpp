@@ -192,6 +192,7 @@ static void a11FlagsNow() { g_a11Typed = sotc_decomp::switchOn(sotc_decomp::kA11
 // Rounds A12-A14 (typed_a12-14, opt-in stages, off by default) were deleted in round Z3a (docs/decomp_z3a.md).
 namespace s3chara { bool on(); }
 #include "w1_disp.h" // round W1
+#include "pf9_draw.h" // round PF9: the joins and the game thread's DT1 records by frame parity
 #include "sotc_p2.h" // round W1: the direct brackets
 
 namespace native_renderer
@@ -10971,6 +10972,8 @@ namespace sotc_native
             if (!c.pending && g_done.load(std::memory_order_acquire) == g_pushed)
                 return;
             ++g_joinCount[site >= 0 && site < kJSites ? site : kJHook];
+            ++pf9::g_joins[pf9::g_oddFrame][site >= 0 && site < kJSites ? site : kJHook]; // round PF9
+            pf9::noteJoinAt(c.ctx ? c.ctx->pc : 0u, static_cast<uint32_t>(site));
             if (g_done.load(std::memory_order_acquire) != g_pushed)
             {
                 const uint64_t t0 = native_renderer::nowUs();
@@ -11573,6 +11576,7 @@ namespace sotc_native
             const sotc_p2::Scope br(bracket(g_brDrain, "display:dt1Drain"));
             const uint64_t t0 = native_renderer::nowUs();
             ++g_st.drains;
+            ++pf9::g_drains[pf9::g_oddFrame]; // round PF9
             t_gameThread = true;
             g_helpWanted.store(true, std::memory_order_seq_cst);
             bool waited = false;
@@ -11582,6 +11586,7 @@ namespace sotc_native
                 if (!g_token.load(std::memory_order_relaxed) && runTo(g_pushed, &made))
                 {
                     g_st.gameMade += made;
+                    pf9::g_gameMade[pf9::g_oddFrame] += made; // round PF9
                     continue;
                 }
                 waited = true;
@@ -13499,6 +13504,97 @@ namespace mdsjoin
     };
     constexpr int kFnCount = sizeof(kFns) / sizeof(kFns[0]);
     PS2Runtime::RecompiledFunction g_orig[kFnCount] = {};
+    // ---- Round PF9 (SOTC_PF9_LAZYCLIP, pf9_draw.h): the gl path's polygon clipper (0x108c188) without the join ----
+    // Its six plane passes each make a vclipw.xyz of the polygon's first vertex before any read of the CLIP register,
+    // then one before each read, and each read is masked to the two judgements just made (s7: the plane's bit for the
+    // newest and the one before, both of this pass). So nothing it does depends on the register's value at its entry, and
+    // after its six or more judgements the register's 24 bits are its own last four. While the register is pending (the
+    // model hooks' records not made), it runs without the join; the register it leaves is then the true one, kept as the
+    // lazy register's known bits (shifts 4: a join puts exactly them back). Before, every clipped primitive of the draw
+    // half's particles and sword blur joined the hook lane (the game thread made the pending records itself).
+    // SOTC_PF9_CHECK=1: the join made, then the clipper run twice from the same memory and registers: first with the
+    // register's 24 bits flipped and the polygon's draw (0x108bda0) only recorded, then for real; the polygon handed to
+    // the draw (count and its three arrays) and the register left compared bit for bit.
+    constexpr uint32_t kGlClipper = 0x0108C188u, kGlPolyDraw = 0x0108BDA0u;
+    struct PolySeen
+    {
+        uint32_t at = 0;
+        bool seen = false;
+        uint8_t bytes[0x790];
+    };
+    PolySeen g_polyDry, g_polyReal;
+    PS2Runtime::RecompiledFunction g_polyDrawOrig = nullptr;
+    void polyNote(PolySeen &p, uint8_t *rdram, R5900Context *ctx)
+    {
+        p.at = GPR_U32(ctx, 4);
+        p.seen = true;
+        std::memcpy(p.bytes, rdram + (p.at & PS2_RAM_MASK), sizeof(p.bytes));
+    }
+    void polyDry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *)
+    {
+        polyNote(g_polyDry, rdram, ctx);
+        ctx->pc = GPR_U32(ctx, 31); // (recorded, not drawn)
+    }
+    void polySpy(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        polyNote(g_polyReal, rdram, ctx);
+        g_polyDrawOrig(rdram, ctx, runtime);
+    }
+    bool pf9LazyClipper(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, PS2Runtime::RecompiledFunction orig)
+    {
+        sotc_decomp::LazyClip &c = sotc_decomp::g_lazyClip;
+        if (!pf9::lazyClip())
+            return false;
+        if (pf9::check())
+        {
+            // (every call checked, pending or not: the claim is the clipper's own, whatever the register holds)
+            sotc_native::mdslane::join(kClip); // (the old way: the true register first)
+            const uint32_t a0 = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5);
+            if (a0 >= PS2_RAM_SIZE - 0x790u || a1 >= PS2_RAM_SIZE - 0x790u)
+            {
+                orig(rdram, ctx, runtime);
+                return true;
+            }
+            static std::vector<uint8_t> polyA(0x790), polyB(0x790);
+            std::memcpy(polyA.data(), rdram + a0, 0x790);
+            std::memcpy(polyB.data(), rdram + a1, 0x790);
+            const R5900Context saved = *ctx;
+            g_polyDrawOrig = runtime->lookupFunction(kGlPolyDraw);
+            g_polyDry.seen = g_polyReal.seen = false;
+            ctx->vu0_clip_flags ^= 0xFFFFFFu; // (another register at its entry)
+            runtime->registerFunction(kGlPolyDraw, polyDry);
+            orig(rdram, ctx, runtime);
+            const uint32_t clipDry = ctx->vu0_clip_flags & 0xFFFFFFu;
+            std::memcpy(rdram + a0, polyA.data(), 0x790);
+            std::memcpy(rdram + a1, polyB.data(), 0x790);
+            *ctx = saved;
+            runtime->registerFunction(kGlPolyDraw, polySpy);
+            orig(rdram, ctx, runtime);
+            runtime->registerFunction(kGlPolyDraw, g_polyDrawOrig);
+            const uint32_t clipReal = ctx->vu0_clip_flags & 0xFFFFFFu;
+            uint32_t n = 0;
+            if (g_polyDry.seen)
+                std::memcpy(&n, g_polyDry.bytes + 0x780u, 4);
+            n = std::min<uint32_t>(n, 24u);
+            const bool same = g_polyDry.seen == g_polyReal.seen && g_polyDry.at == g_polyReal.at && clipDry == clipReal &&
+                              std::memcmp(g_polyDry.bytes + 0x780u, g_polyReal.bytes + 0x780u, 4) == 0 &&
+                              std::memcmp(g_polyDry.bytes + 0x180u, g_polyReal.bytes + 0x180u, n * 16u) == 0 &&
+                              std::memcmp(g_polyDry.bytes + 0x480u, g_polyReal.bytes + 0x480u, n * 16u) == 0 &&
+                              std::memcmp(g_polyDry.bytes + 0x600u, g_polyReal.bytes + 0x600u, n * 16u) == 0;
+            pf9::checkNote(pf9::kChkClip, same, [&]
+                           { std::fprintf(stderr, "[pf9chk] clipper frame %llu: polygon %08x/%08x seen %d/%d count %u, CLIP flipped-entry %06x / true-entry %06x\n",
+                                          (unsigned long long)sotc_decomp::g_gameFrame, g_polyDry.at, g_polyReal.at, g_polyDry.seen ? 1 : 0, g_polyReal.seen ? 1 : 0, n,
+                                          clipDry, clipReal); });
+            return true;
+        }
+        if (!pf9::live(true) || !(c.pending && c.ctx == ctx))
+            return false;
+        orig(rdram, ctx, runtime);
+        c.known = ctx->vu0_clip_flags & 0xFFFFFFu; // (its last four judgements: the register a join puts back)
+        c.shifts = 4u;
+        ++pf9::g_clipperLazy[pf9::g_oddFrame ? 1 : 0];
+        return true;
+    }
     template <int I>
     void wrap(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -13506,6 +13602,8 @@ namespace mdsjoin
         if (kFns[I].address == sotc_native::s10draw::kSetSurface || kFns[I].address == sotc_native::s10draw::kResetSurface)
             if (sotc_native::s10draw::cacheSite(rdram, ctx, runtime, kFns[I].address, g_orig[I]))
                 return;
+        if (kFns[I].address == kGlClipper && pf9LazyClipper(rdram, ctx, runtime, g_orig[I]))
+            return;
         sotc_native::mdslane::join(kFns[I].site);
         g_orig[I](rdram, ctx, runtime);
     }

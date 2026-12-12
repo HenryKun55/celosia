@@ -35,6 +35,8 @@ namespace pf9
         kWalkOther = 13, // the walk after the draw half (frame end bookkeeping)
     };
     inline std::atomic<uint32_t> g_step{0};
+    // The game frame's parity under SOTC_PF9_AB (set by the walk at its start: the frame the draw half belongs to).
+    inline bool g_oddFrame = false;
     // The sampler sets this when it starts (only then are the steps stored).
     inline bool g_stepReader = false;
     struct StepScope
@@ -84,8 +86,69 @@ namespace pf9
         static const bool v = [] { const char *e = ps2_diag::env("SOTC_PF9_CHECK"); return e && e[0] == '1'; }();
         return v;
     }
-    // The game frame's parity under SOTC_PF9_AB (set by the walk at its start: the frame the draw half belongs to).
-    inline bool g_oddFrame = false;
+    // ---- the changes' switches (read once) ----
+    // SOTC_PF9_LAZYKICK: the gl kick's CLIP judgement recorded while the register is pending (decomp_walk.cpp glVertexKickD1).
+    inline bool lazyKick()
+    {
+        static const bool v = envOn("SOTC_PF9_LAZYKICK");
+        return v;
+    }
+
+    // SOTC_PF9_LAZYCLIP: the gl polygon clipper (0x108c188) run without the hook lane's join while the register is pending
+    // (sotc_native.cpp mdsjoin).
+    inline bool lazyClip()
+    {
+        static const bool v = envOn("SOTC_PF9_LAZYCLIP");
+        return v;
+    }
+
+    // ---- the check (SOTC_PF9_CHECK=1): counts by change, the first differences printed ----
+    enum Chk
+    {
+        kChkKick,
+        kChkClip,
+        kChks
+    };
+    inline const char *const kChkNames[kChks] = {"kick", "clipper"};
+    inline uint64_t g_chkSame[kChks] = {}, g_chkDiffer[kChks] = {};
+    template <class Say>
+    inline void checkNote(int which, bool same, Say &&say)
+    {
+        if (same)
+            ++g_chkSame[which];
+        else if (++g_chkDiffer[which] <= 16u)
+            say();
+    }
+
+    // ---- counts by frame parity (the [pf9t] lines) ----
+    inline uint64_t g_kicks[2][2] = {};       // [odd][lazy]: the D1 kicks, joined / recorded
+    inline uint64_t g_joins[2][8] = {};       // [odd][site]: the hook lane's joins that had work (mdslane's sites)
+    inline uint64_t g_gameMade[2] = {};       // [odd]: DT1 records the game thread made (its drains)
+    inline uint64_t g_drains[2] = {};
+    inline uint64_t g_clipperLazy[2] = {}; // [odd]: the clipper's runs without the join
+    // The particles' beside job at the first particle entry of a frame (particles_guest.cpp besideDone): made by the
+    // game thread itself (not taken yet), or waited for (us).
+    inline uint64_t g_besideSelf[2] = {}, g_besideWaits[2] = {}, g_besideWaitUs[2] = {};
+    // The guest function each join with work was made for (the lazy register's context's pc: the native or the
+    // mdsjoin wrapper running), by site: a small table, the first 16 addresses.
+    struct JoinAt
+    {
+        uint32_t pc = 0, site = 0;
+        uint64_t n[2] = {};
+    };
+    inline JoinAt g_joinAt[16];
+    inline void noteJoinAt(uint32_t pc, uint32_t site)
+    {
+        for (JoinAt &j : g_joinAt)
+            if ((j.pc == pc && j.site == site) || (j.pc == 0u && j.n[0] == 0u && j.n[1] == 0u))
+            {
+                j.pc = pc;
+                j.site = site;
+                ++j.n[g_oddFrame ? 1 : 0];
+                return;
+            }
+    }
+
     // A change's switch for this frame: on, and (under the A/B) an even frame.
     inline bool live(bool sw) { return sw && !(ab() && g_oddFrame); }
 }

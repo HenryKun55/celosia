@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""pab9.py err.txt: round PF9's in-run parity A/B (SOTC_PF9_AB=1: the round's changes on even game frames, the old code on odd).
+"""pab9.py err.txt: round PF9's in-run parity A/B (SOTC_PF9_AB=1: the round's changes on even game frames, the old code on odd;
+--block=60 for SOTC_PF9_AB=2: blocks of 60 frames, the odd blocks old).
 
 The boss route's phases from W (the first frame of "[fx1] boss dead state 00000001", as tools/phases6.py): fight (the
 1 500 frames before the collapse), collapse, tendrils, the tendrils' peak, white light. Per phase and parity, from the
@@ -17,6 +18,13 @@ def st(v):
     if not n:
         return None
     return dict(n=n, med=v[n // 2], p90=v[min(n - 1, int(n * .9))], mean=sum(v) / n, over=100.0 * sum(1 for x in v if x > 33.3) / n)
+
+
+BLOCK = 1
+
+
+def old(f):
+    return (f // BLOCK) % 2 == 1
 
 
 def main(path):
@@ -41,10 +49,10 @@ def main(path):
     for name, a, b in PH:
         lo = max(5800, W - 2075) if a is None else W + a
         hi = W + b
-        ev = st([per[f] for f in range(lo, hi + 1) if f in per and f % 2 == 0])
-        od = st([per[f] for f in range(lo, hi + 1) if f in per and f % 2 == 1])
-        bev = [busy[f] for f in range(lo, hi + 1) if f in busy and f % 2 == 0]
-        bod = [busy[f] for f in range(lo, hi + 1) if f in busy and f % 2 == 1]
+        ev = st([per[f] for f in range(lo, hi + 1) if f in per and not old(f)])
+        od = st([per[f] for f in range(lo, hi + 1) if f in per and old(f)])
+        bev = [busy[f] for f in range(lo, hi + 1) if f in busy and not old(f)]
+        bod = [busy[f] for f in range(lo, hi + 1) if f in busy and old(f)]
         dh = [r for r in t9 if lo <= r[0] <= hi + 300]
         dtxt = '%.2f / %.2f' % (sum(r[1] for r in dh) / len(dh), sum(r[2] for r in dh) / len(dh)) if dh else '-'
         if not ev or not od:
@@ -55,5 +63,9 @@ def main(path):
 
 
 if __name__ == '__main__':
-    for p in sys.argv[1:]:
+    args = sys.argv[1:]
+    if args and args[0].startswith('--block='):
+        BLOCK = int(args[0].split('=')[1])
+        args = args[1:]
+    for p in args:
         main(p)
