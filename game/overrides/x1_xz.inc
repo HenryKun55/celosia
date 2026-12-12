@@ -43,8 +43,10 @@ namespace x1geo
         auto lwc1 = [&](int fr, uint32_t a) { f[fr] = r.f(a); };
         auto swc1 = [&](int fr, uint32_t a) { r.putf(a, f[fr]); };
         auto lq = [&](uint32_t a) { return r.q(a); };
+        const pf10::probe::Scope probeWhole(pf10::probe::kWhole, pf10::probe::playerNow(), kXz);
         auto call = [&](uint32_t site, uint32_t target)
         {
+            const pf10::probe::Scope probe(pf10::probe::kXz, pf10::probe::playerNow(), target);
             SET_GPR_U32(ctx, 31, site + 8u);
             SET_GPR_U32(ctx, 29, F);
             sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, F);

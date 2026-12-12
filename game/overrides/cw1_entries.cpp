@@ -1,6 +1,7 @@
 // Round CW1 (cw1_coll.h, docs/decomp_cw1.md): where the game's own code asks the collision world: each entry reads the
 // call's arguments once, asks cw1, and publishes the answer in the layout its unconverted callers read.
 #include "cw1_coll.h"
+#include "pf10.h"
 
 #include "coll_types.h"
 #include "sotc_decomp.h"
@@ -17,6 +18,11 @@
 #endif
 
 extern "C" uint8_t *g_ps2gmRdram;
+namespace decomp_hot44a
+{
+    bool movedPointDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t out, uint32_t id, uint32_t point, uint32_t which, uint32_t sp0,
+                          uint32_t ra, uint32_t &k);
+}
 
 namespace cw1
 {
@@ -249,6 +255,67 @@ namespace cw1
         // The walkers' stop: the sphere against the finder's planes of earlier walls (t0), then its triangles. `moved`: the start
         // is where each triangle's part was a frame ago (the first stop of a frame), else the same for all.
         constexpr uint32_t kMovedPoint = 0x01118B88u, kWallPlane = 0x0111DDC0u;
+        // 01118B88 (where a point on the surface `id` was a frame ago) into `out`: asked as before, or with SOTC_PF10_MOVED a
+        // C++ call of the core the table's entry reaches (decomp_hot44a::movedPointDirect). The check: both, the direct call
+        // first, its point and v0 compared with the call's (the call goes last: the game goes on from it).
+        void movedAsk(const Host &h, uint32_t out, uint32_t id, uint32_t point, uint32_t which)
+        {
+            const pf10::probe::Scope probe(pf10::probe::kStop, pf10::probe::playerNow(), 1u);
+            if (pf10::active(pf10::kMoved))
+            {
+                uint32_t k = 0u;
+                if (!pf10::check())
+                {
+                    if (decomp_hot44a::movedPointDirect(g_ps2gmRdram, h.c, h.runtime, out, id, point, which, h.sp - 0x80u, h.ra, k))
+                    {
+                        SET_GPR_U32(h.c, 29, h.sp); // (as the call leaves them)
+                        SET_GPR_U32(h.c, 31, h.ra);
+                        return;
+                    }
+                }
+                else
+                {
+                    const uint64_t sp = GPR_U64(h.c, 29), ra = GPR_U64(h.c, 31);
+                    if (decomp_hot44a::movedPointDirect(g_ps2gmRdram, h.c, h.runtime, out, id, point, which, h.sp - 0x80u, h.ra, k))
+                    {
+                        SET_GPR_U64(h.c, 29, sp);
+                        SET_GPR_U64(h.c, 31, ra);
+                        const coll::Vec4 mine = *in<const coll::Vec4>(out & ~0xFu);
+                        // the registers the direct call left (VU0, ACC, f0 / f1, fcr31, v0 - t3)
+                        struct Regs
+                        {
+                            __m128 vf[32], acc;
+                            float f0, f1;
+                            uint32_t fcr31;
+                            uint32_t g[10];
+                        };
+                        auto regs = [&](Regs &x)
+                        {
+                            std::memset(&x, 0, sizeof x);
+                            for (int j = 0; j < 32; ++j)
+                                x.vf[j] = h.c->vu0_vf[j];
+                            x.acc = h.c->vu0_acc;
+                            x.f0 = h.c->f[0];
+                            x.f1 = h.c->f[1];
+                            x.fcr31 = h.c->fcr31;
+                            for (int j = 0; j < 10; ++j)
+                                x.g[j] = GPR_U32(h.c, 2 + j);
+                        };
+                        Regs a, b;
+                        regs(a);
+                        const uint32_t v0 = ask(h, kMovedPoint, out, id, point, which);
+                        regs(b);
+                        const bool samePoint = std::memcmp(&mine, in<const coll::Vec4>(out & ~0xFu), 16) == 0 && v0 == k;
+                        pf10::checked(pf10::kMoved, samePoint && std::memcmp(&a, &b, sizeof a) == 0, samePoint ? "a moved point's registers" : "a moved point");
+                        return;
+                    }
+                }
+                SET_GPR_U32(h.c, 29, h.sp);
+                SET_GPR_U32(h.c, 31, h.ra);
+                pf10::probe::count(pf10::probe::kStop, pf10::probe::playerNow(), 5u); // declined: asked as before
+            }
+            ask(h, kMovedPoint, out, id, point, which);
+        }
         struct Stop
         {
             uint32_t kind = 0u; // 0 none, 1 a triangle, else the wall plane's
@@ -265,6 +332,7 @@ namespace cw1
         template <class Told>
         Stop stop(const Host &h, const World &w, V3 start, V3 end, bool moved, Told told)
         {
+            const pf10::probe::Scope probe(pf10::probe::kStop, pf10::probe::playerNow(), 4u);
             R5900Context *c = h.c;
             Stop r;
             r.point = end;
@@ -283,12 +351,16 @@ namespace cw1
                         if (w.filter.address != 0u && !passes(w.filter, *triangle(id.object, id.word)))
                             continue;
                         if (moved)
-                            ask(deeper, kMovedPoint, start2, at, from, 1u);
+                            movedAsk(deeper, start2, at, from, 1u);
                         putPoint(to, r.point);
                         c->f[12] = w.radius;
                         SET_GPR_U32(c, 8, at);
                         SET_GPR_U32(c, 9, w.walls);
-                        const uint32_t k = ask(deeper, kWallPlane, test, plane, moved ? start2 : from, to);
+                        uint32_t k;
+                        {
+                            const pf10::probe::Scope probe(pf10::probe::kStop, pf10::probe::playerNow(), 2u);
+                            k = ask(deeper, kWallPlane, test, plane, moved ? start2 : from, to);
+                        }
                         if (k == 0u)
                             continue;
                         r.point = vec(test + 0x40u);
@@ -324,7 +396,7 @@ namespace cw1
                         *in<coll::SurfaceId>(h.sp - 0x30u) = {t->object, t->word};
                         putPoint(h.sp - 0x50u, start);
                         const Host deeper{h.c, h.runtime, h.sp - 0x50u, h.ra};
-                        ask(deeper, kMovedPoint, h.sp - 0x40u, h.sp - 0x30u, h.sp - 0x50u, 1u);
+                        movedAsk(deeper, h.sp - 0x40u, h.sp - 0x30u, h.sp - 0x50u, 1u);
                         SET_GPR_U32(c, 29, h.sp);
                         from = vec(h.sp - 0x40u);
                         part = ~0u;
@@ -367,6 +439,7 @@ namespace cw1
                                     if (onTouch == 0u)
                                         return;
                                     publish(out, s); // (the caller's judge reads it)
+                                    const pf10::probe::Scope probe(pf10::probe::kStop, pf10::probe::playerNow(), 3u);
                                     ask(h, onTouch, idAt, s.kind, user);
                                 });
             if (r.kind != 0u)
