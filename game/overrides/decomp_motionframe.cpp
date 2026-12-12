@@ -351,8 +351,6 @@ namespace decomp_motionframe
 
     void wrapFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::leavesOn() || !sotc_decomp::motionOn())
-            return sotc_decomp::recompiled(kWrapFrame)(rdram, ctx, runtime);
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), res = GPR_U32(ctx, 5);
         WRITE64(sp0 - 0x10u, GPR_U64(ctx, 31));
         SET_GPR_U64(ctx, 2, GPR_U64(ctx, 5));

@@ -147,8 +147,6 @@ namespace decomp_scriptvm2
     // ---- execSCRBaseFunc: the record walk ------------------------------------
     void execSCRBaseFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::scriptVmOn())
-            return coFallback(kExecBase, rdram, ctx, runtime);
         uint32_t sp = 0;
 
         // The frame (0x30: sp + 0 the record's sp word, s0 0x10, s1 0x18, ra 0x20).

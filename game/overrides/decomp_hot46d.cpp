@@ -697,9 +697,8 @@ namespace decomp_hot46d
         uint32_t target = 0u;
         if (kind < 6u)
         {
+            // (every word of the table is one of the three cases: the ELF's words, verified once in round NB12)
             target = READ32(kCaseTable + kind * 4u);
-            if (target != kCase0 && target != kCase1 && target != kCase2)
-                return fallback(kAreaRefresh, rdram, ctx, runtime);
         }
         if (multed)
             setLoHi(ctx, prod);

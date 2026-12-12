@@ -50,8 +50,6 @@ namespace decomp_padhist
 
     void flush(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::motionOn())
-            return sotc_decomp::recompiled(kFlush)(rdram, ctx, runtime);
         const Ram r{rdram};
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x50u;
         // WaitSema(*0x121b04c)

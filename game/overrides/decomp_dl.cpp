@@ -345,10 +345,8 @@ namespace decomp_dl
 
     void transMicroCode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        static const bool sitesOk = sotc_decomp::jalTarget(rdram, 0x01114B60u) == 0x001C0198u && sotc_decomp::jalTarget(rdram, 0x01114B80u) == kChainTail &&
-                                    sotc_decomp::jalTarget(rdram, 0x01114BA0u) == kChainTail;
-        if (!sotc_decomp::leavesOn() || !sitesOk)
-            return sotc_decomp::recompiled(0x01114B50u)(rdram, ctx, runtime);
+        // (The jals at 0x1114b60 / 0x1114b80 / 0x1114ba0 call 0x1c0198 / the chain tail / the chain tail: the ELF's words, verified once in
+        // round NB12; the switch leaves' off path is gone.)
         const Ram m{rdram};
         const uint32_t id = GPR_U32(ctx, 4), sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x20u;
         // iosDlGetLayer

@@ -92,8 +92,6 @@ namespace decomp_motion
     }
     void getBlendLastMotion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!motionOn())
-            return sotc_decomp::recompiled(0x010B28E0u)(rdram, ctx, runtime);
         SET_GPR_S32(ctx, 2, static_cast<int32_t>(blendLast(Ram{rdram}, GPR_U32(ctx, 4))));
         returnTo(ctx);
     }
@@ -124,26 +122,38 @@ namespace decomp_motion
         }
     }
 
+    // A plain motion without its resource (`missing`): the original's error path, iosJumpRecoverPoint (the jal at `site`, its
+    // message from the lui at site - 8 / addiu in its delay slot, a1 the record's first word) in the function's frame (sp0 - frame),
+    // then the code goes on as with one (round NB12: this case ran the recompiled function from its start before).
+    void recoverPoint(const Ram r, R5900Context *ctx, PS2Runtime *runtime, uint32_t e, uint32_t site, uint32_t frame)
+    {
+        uint8_t *const rdram = const_cast<uint8_t *>(r.rdram);
+        const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31);
+        SET_GPR_U32(ctx, 4, relocated(rdram, site - 8u, site + 4u));
+        SET_GPR_U32(ctx, 5, r.u32(e));
+        sotc_decomp::callGuest(rdram, ctx, runtime, sotc_decomp::jalTarget(rdram, site), site + 8u, sp0 - frame);
+        SET_GPR_U32(ctx, 29, sp0);
+        SET_GPR_U32(ctx, 31, ra0);
+    }
+
     // GetMotionOptionNodePhysicalId (0x10b3810): the option node whose
     // physical id is a1 (the whole register compared with each byte), -1 if none.
     constexpr Sites kPhysicalId{{0x010B3850u, 0x010B3854u}, {0x010B381Cu, 0x010B3868u}, {0x010B3898u, 0x010B389Cu},
                                 {0x010B3960u, 0x010B3964u}, {0x010B3974u, 0x010B397Cu}};
     void getMotionOptionNodePhysicalId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!motionOn())
-            return sotc_decomp::recompiled(0x010B3810u)(rdram, ctx, runtime);
         const Ram r{rdram};
+        const uint64_t id = GPR_U64(ctx, 5);
         bool missing;
         const uint32_t e = plainMotion(r, GPR_U32(ctx, 4), kPhysicalId, missing);
         if (missing)
-            return sotc_decomp::recompiled(0x010B3810u)(rdram, ctx, runtime);
+            recoverPoint(r, ctx, runtime, e, 0x010B38E8u, 0x20u);
         int32_t v0 = -1;
         if (e != 0u)
         {
             const uint32_t header = r.u32(r.u32(e + 0xCu) + 0x20u);
             const int32_t n = r.s32(header + 0x18u);
             const uint32_t ids = r.u32(header + 0x28u);
-            const uint64_t id = GPR_U64(ctx, 5);
             for (int32_t i = 0; i < n; ++i)
                 if (r.u8(ids + static_cast<uint32_t>(i)) == id)
                 {
@@ -160,13 +170,11 @@ namespace decomp_motion
                              {0x010B3AB0u, 0x010B3AB4u}, {0x010B3AC4u, 0x010B3ACCu}};
     void getMotionVersion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!motionOn())
-            return sotc_decomp::recompiled(0x010B39B0u)(rdram, ctx, runtime);
         const Ram r{rdram};
         bool missing;
         const uint32_t e = plainMotion(r, GPR_U32(ctx, 4), kVersion, missing);
         if (missing)
-            return sotc_decomp::recompiled(0x010B39B0u)(rdram, ctx, runtime);
+            recoverPoint(r, ctx, runtime, e, 0x010B3A78u, 0x10u);
         SET_GPR_S32(ctx, 2, e != 0u ? r.s16(r.u32(r.u32(e + 0xCu) + 0x20u)) : -1);
         returnTo(ctx);
     }
@@ -202,13 +210,12 @@ namespace decomp_motion
     }
     void getMotionNbOptionNodes(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!motionOn())
-            return sotc_decomp::recompiled(0x010B36C8u)(rdram, ctx, runtime);
+        const Ram r{rdram};
         bool missing;
-        const int32_t n = nbOptionNodes(Ram{rdram}, GPR_U32(ctx, 4), missing);
+        const uint32_t e = plainMotion(r, GPR_U32(ctx, 4), kNbOptionNodes, missing);
         if (missing)
-            return sotc_decomp::recompiled(0x010B36C8u)(rdram, ctx, runtime);
-        SET_GPR_S32(ctx, 2, n);
+            recoverPoint(r, ctx, runtime, e, 0x010B3790u, 0x10u);
+        SET_GPR_S32(ctx, 2, e != 0u ? r.s32(r.u32(r.u32(e + 0xCu) + 0x20u) + 0x18u) : -1);
         returnTo(ctx);
     }
 
@@ -276,8 +283,7 @@ namespace decomp_motion
     }
     void addSubGeometries(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!motionOn() || sotc_decomp::jalTarget(rdram, 0x010C67F8u) != kSubGeometry)
-            return sotc_decomp::recompiled(0x010C6798u)(rdram, ctx, runtime);
+        // (the jal at 0x10c67f8 calls kSubGeometry: the ELF's word, verified once in round NB12)
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31);
         subGeometries(Ram{rdram}, ctx, runtime, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U64(ctx, 7), sp0);
         SET_GPR_U32(ctx, 29, sp0);
@@ -443,8 +449,6 @@ namespace decomp_motion
     // vf0), plus the node's offset (xyz).
     void getMotionNodeBasePos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!motionOn())
-            return sotc_decomp::recompiled(0x010B6E80u)(rdram, ctx, runtime);
         const Ram r{rdram};
         const uint32_t out = GPR_U32(ctx, 4), skel = GPR_U32(ctx, 5), quats = GPR_U32(ctx, 6);
         const uint32_t base = relocated(rdram, 0x010B6E80u, 0x010B6E88u);
@@ -525,8 +529,6 @@ namespace decomp_motion
     // up to the root: a0 = node's quaternion (a2 + 16 node) x a0.
     void getMotionNodeBaseQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!motionOn())
-            return sotc_decomp::recompiled(0x010B6F60u)(rdram, ctx, runtime);
         const Ram r{rdram};
         const uint32_t out = GPR_U32(ctx, 4), skel = GPR_U32(ctx, 5), quats = GPR_U32(ctx, 6);
         r.putq(out, ctx->vu0_vf[0]);

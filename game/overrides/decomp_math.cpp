@@ -402,8 +402,6 @@ namespace decomp_copymatrix
 {
     void pastSimple(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::leavesOn())
-            return sotc_decomp::recompiled(0x010F24D8u)(rdram, ctx, runtime);
         const uint32_t lc = GPR_U32(ctx, 4), sp0 = GPR_U32(ctx, 29);
         WRITE64(sp0 - 0x10u, GPR_U64(ctx, 31));
         SET_GPR_U32(ctx, 5, lc);

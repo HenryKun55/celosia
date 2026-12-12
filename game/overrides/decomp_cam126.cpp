@@ -67,6 +67,25 @@ namespace cam126
     inline __attribute__((always_inline)) void stq(uint8_t *ram, uint32_t a, float32x4_t v) { vst1q_f32(reinterpret_cast<float *>(at(ram, a & ~0xFu)), v); }
     inline void cpq(uint8_t *ram, uint32_t to, uint32_t from) { std::memmove(at(ram, to & ~0xFu), at(ram, from & ~0xFu), 16); }
     inline bool okAddr(uint32_t a) { return a >= 0x1000u && a < PS2_RAM_SIZE - 0x40u; }
+    // Round NB12: a qword at any guest address (okAddr's range directly, anything else through the runtime's slow paths, as the
+    // recompiled code's lqc2 / sqc2 go): the fallbacks to the recompiled code for those addresses are gone where these are used.
+    inline float32x4_t ldqAny(uint8_t *ram, R5900Context *ctx, PS2Runtime *runtime, uint32_t a)
+    {
+        if (PS2_EXPECT(okAddr(a), 1))
+            return ldq(ram, a);
+        const __m128i v = ps2_guest_mem::read128(ram, ctx, runtime, a & ~0xFu);
+        float32x4_t r;
+        std::memcpy(&r, &v, 16);
+        return r;
+    }
+    inline void stqAny(uint8_t *ram, R5900Context *ctx, PS2Runtime *runtime, uint32_t a, float32x4_t v)
+    {
+        if (PS2_EXPECT(okAddr(a), 1))
+            return stq(ram, a, v);
+        __m128i w;
+        std::memcpy(&w, &v, 16);
+        ps2_guest_mem::write128(ram, ctx, runtime, a & ~0xFu, w);
+    }
 
     int envInt(const char *name, int def)
     {
@@ -399,12 +418,10 @@ namespace cam126
     void matFromQuatPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t out = GPR_U32(ctx, 4), qp = GPR_U32(ctx, 5);
-        if (!geoOn() || !okAddr(qp) || !okAddr(out))
-            return sotc_decomp::recompiled(kMatFromQuatPos)(rdram, ctx, runtime);
         float m[16];
-        frameCore(ldq(rdram, qp), ldq(rdram, qp + 0x10u), m);
+        frameCore(ldqAny(rdram, ctx, runtime, qp), ldqAny(rdram, ctx, runtime, qp + 0x10u), m);
         for (uint32_t r = 0; r < 4u; ++r)
-            stq(rdram, out + r * 16u, vld1q_f32(m + 4u * r));
+            stqAny(rdram, ctx, runtime, out + r * 16u, vld1q_f32(m + 4u * r));
         SET_GPR_U32(ctx, 2, qp + 0x10u);
         ++g_counts.mat;
         returnTo(ctx);
@@ -418,12 +435,17 @@ namespace cam126
         stq(rdram, out, qmulVu(ldq(rdram, q), r));
         return vgetq_lane_f32(r, 3);
     }
+    // (round NB12) the same with q / out anywhere (ldqAny / stqAny).
+    inline float exchangeLWAny(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t out, uint32_t q)
+    {
+        const float32x4_t r = axisRotateQ(rdram, 0xFFFF8000u, ldq(rdram, sotc_decomp::relocated(rdram, 0x011357ACu, 0x011357C4u)));
+        stqAny(rdram, ctx, runtime, out, qmulVu(ldqAny(rdram, ctx, runtime, q), r));
+        return vgetq_lane_f32(r, 3);
+    }
     void exchangeLWEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t out = GPR_U32(ctx, 4), q = GPR_U32(ctx, 5);
-        if (!geoOn() || !okAddr(q) || !okAddr(out))
-            return sotc_decomp::recompiled(kExchangeLW)(rdram, ctx, runtime);
-        ctx->f[0] = exchangeLW(rdram, out, q);
+        ctx->f[0] = (okAddr(q) && okAddr(out)) ? exchangeLW(rdram, out, q) : exchangeLWAny(rdram, ctx, runtime, out, q);
         ++g_counts.exch;
         returnTo(ctx);
     }
@@ -432,8 +454,6 @@ namespace cam126
     // ExchangeLWQuaternion(a0, a0).
     void motionNodeQP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!geoOn())
-            return sotc_decomp::recompiled(kMotionNodeQP)(rdram, ctx, runtime);
         const uint32_t a0 = GPR_U32(ctx, 4), ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
         const uint64_t a2 = GPR_U64(ctx, 6), a3 = GPR_U64(ctx, 7), t0 = GPR_U64(ctx, 8);
         const Saved saved(ctx);
@@ -443,7 +463,7 @@ namespace cam126
         SET_GPR_U64(ctx, 9, t0);
         sotc_decomp::callGuest(rdram, ctx, runtime, kNodeQuatPos, 0x010B6454u, sp - 0x10u);
         saved.restore(ctx);
-        ctx->f[0] = exchangeLW(rdram, a0, a0);
+        ctx->f[0] = okAddr(a0) ? exchangeLW(rdram, a0, a0) : exchangeLWAny(rdram, ctx, runtime, a0, a0);
         SET_GPR_U32(ctx, 4, a0);
         SET_GPR_U32(ctx, 5, a0);
         (void)ra;

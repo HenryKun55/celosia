@@ -41,9 +41,7 @@ namespace decomp_mcfat
     void countFree(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         auto w = [rdram](uint32_t a) { return codeWord(rdram, a); };
-        // The jal to 0x11c3b0 as the walk assumes it.
-        if (sotc_decomp::jalTarget(rdram, 0x0011C850u) != kGetEntry)
-            return sotc_decomp::recompiled(kCountFree)(rdram, ctx, runtime);
+        // (The jal at 0x11c850 calls 0x11c3b0 as the walk assumes: the ELF's word, verified once in round NB12.)
         const uint64_t port = GPR_U64(ctx, 4);
         const uint32_t error = GPR_U32(ctx, 5);
         const uint32_t caches = kCaches + static_cast<uint32_t>(port) * 0x898u;

@@ -1045,12 +1045,6 @@ L_109842c:;
     __builtin_unreachable();
 }
 
-// UpdateLayoutClassPastSimpleGeometry (0x10f24d8): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h2 h6 h7 h8 h9, frame 16 bytes, 0 slot accesses) // z3: the body is z2::UpdateLayoutClassPastSimpleGeometry (tools/z3b_rewrite.py)
-inline void UpdateLayoutClassPastSimpleGeometry(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
-{
-    z2::UpdateLayoutClassPastSimpleGeometry(a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h2, io_h6, io_h7, io_h8, io_h9);
-}
-
 // UpdateLayoutClassPastGeometry (0x10f2b50): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=v0 xo[1]=a1 xo[2]=a2 xo[3]=a3 xo[4]=t0 xo[5]=t1; VU0 in -, out h2 h6 h7 h8 h9, frame 16 bytes, 0 slot accesses) // z3: the body is z2::UpdateLayoutClassPastGeometry (tools/z3b_rewrite.py)
 inline void UpdateLayoutClassPastGeometry(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a3, uint64_t t0, uint64_t t1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9, uint64_t *xo = nullptr)
 {

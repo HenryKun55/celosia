@@ -172,8 +172,6 @@ namespace decomp_leaves
 
     void sprite(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::leavesOn())
-            return sotc_decomp::recompiled(kSprite)(rdram, ctx, runtime);
         const uint32_t x = GPR_U32(ctx, 4), y = GPR_U32(ctx, 5), w = GPR_U32(ctx, 6), h = GPR_U32(ctx, 7);
         const uint64_t zHigh = GPR_U64(ctx, 8) << 32;
         const uint32_t colour = GPR_U32(ctx, 9), primBits = GPR_U32(ctx, 10);
@@ -239,8 +237,6 @@ namespace decomp_leaves
     // ---- floorf -----------------------------------------------------------------
     void floorF(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::leavesOn())
-            return sotc_decomp::recompiled(kFloorf)(rdram, ctx, runtime);
         const uint32_t ix = bitsOf(ctx->f[12]), magnitude = ix & 0x7FFFFFFFu;
         const int32_t j0 = static_cast<int32_t>(magnitude >> 23) - 0x7F;
         ctx->f[0] = ctx->f[12];
