@@ -522,13 +522,7 @@ namespace decomp_group
 {
     D1_COUNTER(c_d1GroupNextForce, "isysGroupForNextForce");
 
-    struct ForceRegs
-    {
-        bool end;     // no next entry: v0 = a1 = 0
-        uint32_t v0;  // the next entry (= a1)
-        uint32_t v1;  // its object
-        uint32_t a2;  // the current object
-    };
+    // (ForceRegs: decomp_group.h)
     // False: something outside main RAM (nothing written).
     bool groupNextForceCore(const d1::Mem m, uint32_t entry, ForceRegs &r)
     {
@@ -552,6 +546,10 @@ namespace decomp_group
         r = {false, e, object, current};
         return true;
     }
+
+    // Round PF13: the cores for pf13_bodies.h's direct calls.
+    bool groupNextAt(uint8_t *rdram, uint32_t entry, NextRegs &r) { return groupNextCore(d1::Mem{rdram}, entry, r); }
+    bool groupNextForceAt(uint8_t *rdram, uint32_t entry, ForceRegs &r) { return groupNextForceCore(d1::Mem{rdram}, entry, r); }
 
     void groupForNextForceD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {

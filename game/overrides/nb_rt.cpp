@@ -9,6 +9,7 @@
 
 #include "pf1_ab.h"
 #include "pf12_slots.h"
+#include "pf13_bodies.h"
 #include "runtime/ps2_diag.h"
 #include <cstdio>
 #include <cstdlib>
@@ -151,6 +152,12 @@ namespace nb
         uint32_t dyn(uint32_t target, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12,
                      float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t ra)
         {
+            if (__builtin_expect(target == 0x01166FF0u || target == 0x01165820u, 0)) // round PF13: the letter dispatch's natives, called directly
+            {
+                uint32_t r13;
+                if (pf13::d::dyn(target, a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19, sp, r_f0, ra, r13))
+                    return r13;
+            }
             slotcall::Slot c;
             c.i(4, a0); c.i(5, a1); c.i(6, a2); c.i(7, a3); c.i(8, t0); c.i(9, t1); c.i(10, t2); c.i(11, t3);
             c.f(12, f12); c.f(13, f13); c.f(14, f14); c.f(15, f15); c.f(16, f16); c.f(17, f17); c.f(18, f18); c.f(19, f19);
