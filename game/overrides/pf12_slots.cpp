@@ -20,7 +20,8 @@ namespace nb::slotcall
         __attribute__((always_inline)) inline bool fillNow(int m)
         {
             if (m == 1)
-                return true;
+                return !sotc_decomp::m4Old(); // (round M4: SOTC_M4_AB's old blocks fill nothing; a value kept from an on block
+                                              // stays until the scheduler's next change, as under SOTC_PF12_AB=2)
             const uint32_t f = static_cast<uint32_t>(sotc_decomp::g_gameFrame);
             return m == 2 ? (f & 1u) == 0u : m == 3 && ((f / 60u) & 1u) == 0u;
         }

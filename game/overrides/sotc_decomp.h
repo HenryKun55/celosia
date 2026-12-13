@@ -113,8 +113,8 @@ namespace sotc_decomp
     // The game frame (sotc_native syncFrame), for in-run A/B switches.
     inline uint64_t g_gameFrame = 0;
     // Round M4 (docs/merge_m4.md): SOTC_M4_AB=<n>: the merged build's in-run A/B: every perf round's changes (PF6's split,
-    // PF7's posed parts, PF8's and PF10's rewrites, PF9's lazy CLIP readers) off in the odd blocks of <n> game frames
-    // (tools/pab9.py --block=<n>). Unset or 0: no effect.
+    // PF7's posed parts, PF8's and PF10's rewrites, PF9's lazy CLIP readers, PF12's remembered where) off in the odd blocks of
+    // <n> game frames (tools/pab9.py --block=<n>, m4tab.py). Unset or 0: no effect.
     inline int64_t g_m4AbBlock = -1;
     inline bool m4Old()
     {
