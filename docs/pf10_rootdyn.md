@@ -120,6 +120,7 @@ NB13's file); the wall plane test (0.12 ms; lifted code, a rewrite of its own).
 |---|---|---|---:|---:|
 | chk_pf10d (stopped at frame ~6 900) | pf10d | MOVED compared the registers even where the direct call (made first) had filled a vertex cache entry the call then found made: a check artifact | cloth 210 605; moved 19 521 | cloth 0; moved 4 402 (registers only, the first 20 printed) |
 | chk_pf10h (stopped at frame ~8 200) | pf10h (registers compared only where no cache entry was made) | a1 (the call sets the argument registers) | cloth 303 415; moved points 55 111; registers 20 763 | 0; 0; 5 091 (a1) |
+| g_pf10j_ride7 | pf10j | ride7 600 s, galloping on Agro (shots looked at) | cloth 438 372; moved points 15 631; registers 5 948 | **0** |
 | **chk_pf10j** | **pf10j (= d45cf61e's code)** | **the fight, the kill (D = 8 440), the collapse, the tendrils, the white light, the prompt, on to frame 82 481 (2 620 s)** | **cloth conversions 2 424 628 (every kept cloth against a fresh conversion, and every early type-1 decline against the entry's); moved points and v0 87 703; moved registers 48 483** | **0** |
 
 0 Unhandled / x1dead / floor / [nb] / Vita3K crash words in chk_pf10j. (The moved compares end at the kill: after it no walker
@@ -144,6 +145,24 @@ Read: 0.5-1.0 ms a frame less in every phase (the cloth plan's conversions and t
 direct movedPoint calls; the order of section 1b's estimate). The fight stays at ~43 ms: 33.3 is not reached by this round.
 
 ## 5. Validation
+
+- Gates (pf10j = d45cf61e, pf10k = the default-on commit): 0 errors, 0 segment overlap, 0 sp-based :128 NEON (of 2 288),
+  sotc_vita_elf_room 0001e000, `PS2X_VITA_RELA=OFF`, .text 23 238 386 (pf8's 23 184 348). VPK art: the 13 files of install-gp1's
+  VPK but eboot.bin and the modules byte-equal (`artcheck.sh`; the kit needs `PS2Recomp/ps2xRuntime/vita/art_local`, git-ignored,
+  copied from pf8's worktree; the first builds without it had the placeholder art); the only new file is module/celosia_cr3u.suprx.
+- heap_gate: OK in every run (alloc fails 0; arena peak chk 94.7 MB, ab 94.3, probe 96.5, boss_1 95.0, ride7 98.8, boots 85.6-85.7).
+- fcheck: gaps 0 in every flight file (chk, ab, probe, boss_1, ride7, the boots).
+- 0 Unhandled / x1dead / floor / [nb] / Vita3K crash words in every run.
+- Sheets (`dsheet.sh`, boss_pf10j_1 with the switches on, D = 11 902; looked at): the fight on Valus (Wander climbing the fur, the
+  life bar, the stamina ring), the death (the blood fountain, the collapse), the tendrils and Wander carried off: as before. The
+  overlay's "1 fps" in the collapse shots is the host (load 64-67 then: 1-2 s host stalls in frames 11 761-11 926, section 6).
+- Load Game boots (`bl2.sh`, pf10j with the switches on by env; bl2-pf10j.log, bl2-pf10jb.log), at 22:00: **7 OK** (1, 2, 3 and
+  6, 7, 8, 9: 420 frames in the last 15 s each, 0 Unhandled / x1dead / floor / hang, heap OK, arena 85.6-85.7 MB); boot 10 had its
+  frames but at host load 72 (HOSTLOAD:OK, not counted); the tries at host load 70-81 (other rounds' runs and builds: 1 s host
+  stalls) came out HOSTLOAD:SHORT and are being tried again by the chain. Still running at hand-back: `chain.sh pf10j` (PID 96519:
+  boots 4, 5, 10, then heap_gate and fcheck over every run of pf10j into heapgate-pf10j.txt / fcheck-pf10j.txt, then
+  probe10_*.txt) and `after10.sh` (PID 96897: once the chain is done, two boots of pf10k with no PF10 env, the default-on build;
+  bl2-pf10k.log, defaults-pf10k.txt with its `[pf10] ... 1` lines).
 
 ## 6. What is left
 
