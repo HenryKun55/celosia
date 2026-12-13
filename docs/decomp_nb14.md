@@ -153,15 +153,36 @@ md5 08ee8854...; at most 2 Vita3K, every run through v3kslot and the watchdog):
 | ab_nb13f_3 | nb13f | 1 016 | **kill at 8 091** | gripping at 8 040, 491 frames into the window, 4 drops |
 | ab_nb14b_3 | nb14b | 1 030 | **kill at 8 066** | gripping from 7 980, 466 frames into the window, 1 drop |
 
-**Counts:** nb13f 3 kills of 3, 0 Game Overs; nb14b 2 kills of 3, 0 Game Overs, 1 without either. With the first wave's fights (not
-interleaved, the machine loaded differently): nb14b 3 kills / 2 Game Overs / 1 neither in 6; nb13f (with NB13's own run) 4 of 4.
-The Game Overs of boss_nb14b_3 / _4 came 80 and 320 frames into a grip window, Wander in the boss's frame just before (gripping, then
-thrown: the frame-by-frame position goes from the boss's frame to the world and the clock stops); the grip gauge itself is not in the
-log. Neither interleaved set shows a Game Over, ab_nb14b_3 kills at the same frame as nb13f's (8 066 against 8 005-8 091), so by the
-rule given (bisect only when nb14b loses clearly more often, e.g. 0 of 3 against 2 or more of 3) this is **route variance**: whether
-the first drop lands near the weak point decides the fight; the counts (3 / 3 against 2 / 3; 4 / 4 against 3 / 6 overall, Fisher p
-about 0.2) do not show a regression. The bisection was prepared and stopped before any result (a variant with nb13's natives and this
-round's GetMotionMatrix / libm code, and an apply with M10's hand text, so without the 50 interface results); both are gone.
+**Counts (first wave):** nb13f 3 kills of 3, 0 Game Overs; nb14b 2 kills of 3, 0 Game Overs, 1 without either. With the first
+wave's fights: nb14b 3 kills / 2 Game Overs / 1 neither in 6.
+
+**The bisection (the coordinator's second check: the spread of the kill frame, not the count).** nb13f killed in the route's first
+grip window after the damage aid (frames 7 600-8 190) every time; nb14b once in six. Variants, each built in this kit from a throwaway
+worktree (bv.sh) and run on the same route (abrun.sh, at most 2 Vita3K):
+- **V2** (the apply from M10's hand text, apply-v2.sh): it differs from nb14b in only 13 natives (GAMEUTIL_set_custom_boss_interest_
+  position and 12 of the tendrils', which run after the kill); the other "50" of section 0 are the callers of the 17 new natives,
+  calling them directly. Not run: it is nb14b before the kill.
+- **V1** = nb13's source + GetMotionMatrix a1 = 0 + the libm paths (no apply); **V1a** = nb13 + GetMotionMatrix only; **V3** = nb14b
+  without GetMotionMatrix / libm (the 17 natives only).
+- **V0** = nb13's source unchanged (3deea3e0), built in this kit: the control. Its .text is byte-identical to nb13f's (objcopy
+  compare: 0 bytes differ); .rodata differs in 13 bytes, the build date and the version string, both only printed.
+
+| build | kills (frame) | in the first window |
+|---|---|---:|
+| nb13f (NB13's VPK, nb13 kit) | 8 050 (NB13's run), 8 067, 8 005, 8 091, 8 024, **9 632** | 5 of 6 |
+| **V0: the same code rebuilt here** | **9 211, 11 263, 9 360, 15 853** | **0 of 4** |
+| nb14b | 8 066, 8 346, 11 820, neither, Game Over x 2 | 1 of 6 |
+| V1 (GetMotionMatrix + libm) | 8 382, 10 271 | 0 of 2 |
+| V1a (GetMotionMatrix only) | 8 114 | 1 of 1 |
+| V3 (the 17 natives only) | 8 463 | 0 of 1 |
+
+**Result: not an NB14 regression.** The same code as nb13f, rebuilt here, kills outside the first window 4 times of 4 (V0), as
+erratic as nb14b. nb13f's own sixth fight is out of the window too (9 632). Every build made from this round's changes is in the
+same range as V0: 2 of 10 in the window against 0 of 4. The tight cluster is a property of runs of that one package, not of the game
+code. The fight depends on something outside the code (the first drop lands where Valus has walked by frame 5 800, which differs
+from run to run in every build: 275-378 on x), so no native was reverted or changed. The 2 Game Overs are within that spread: V0 has none in 4 and
+nb14b none in its last 3. Not found: why nb13f's package lands in the window more often. Its eboot differs from V0's only in those
+13 bytes; the four user modules differ by 40-119 bytes of the same size (their headers / build stamps).
 Every A/B run: 0 Unhandled / x1dead / [nb] / crash, fcheck 0 gaps; heap_gate OK on 5 (arena peaks 92.6-94.8 MB) and "FAIL" on
 ab_nb14b_3 by its rising rule only: the run ends 2 400 frames after the kill, so its last third is the shrine's load (83.3 -> 94.5 MB,
 a peak inside the other runs' 92.6-95.9 MB; boss_nb14b_5, the same fight run to 2 400 s, passes at 95.9).
@@ -227,6 +248,7 @@ GetCharaRootDynamics's lanes when PF10 / PF12 have merged.
   .claude/worktrees/nb14t (git worktree add --detach), docs/nb14_handcalls.txt made by tools/nb14_today.py on the tree **before** the
   apply's output is copied in (it compares against that tree's docs/nb1_hostslots.txt; --held names another).
 - nb_bound.cpp / nb_bound.h / nb_native_*.cpp are generated: a merge with PF12 (which edits nb_rt.cpp, not these) takes this round's.
-- The A/B kit (abrun.sh / ablane.sh / abinfo.py) for a longer count if wanted.
+- The A/B kit (abrun.sh / ablane.sh / abinfo.py, bv.sh, apply-v2.sh) for a longer count if wanted; the variant worktrees and build
+  directories are deleted.
 - The review list of section 0 (decomp_ctrldef / decomp_lifebar reads after native calls) for NB13's files' owner; the condSw ones
   look like checker leftovers (a0 is set before each call in the cases read).
