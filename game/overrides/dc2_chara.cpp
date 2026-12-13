@@ -16,6 +16,7 @@
 #include "d1_native.h"
 #include "y2_cloth.h"
 #include "sotc_worker.h"
+#include "pf12.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -841,12 +842,30 @@ namespace dc2
         {
             if (!ps2_worker::isShell(runtime)) // (round S8: not from the guest worker: the notes are the game thread's)
                 pf141::noteCloth(rdram, cloth); // round 141 (prefetch only)
+            // (round PF12's probe: the old driver's three calls timed, a type-1 cloth without a callback apart: keys 0x1x)
+            const bool prb = pf12::probe::on();
+            uint32_t pk = 0u;
+            if (prb)
+            {
+                const uint32_t grid = m.u32(cloth);
+                int16_t type = 0;
+                if (grid >= 0x1000u && grid + 2u <= PS2_RAM_SIZE)
+                    std::memcpy(&type, rdram + grid, 2);
+                pk = type == 1 && callback == 0u ? 0x10u : type == 1 ? 0x20u : 0u;
+            }
+            uint64_t t0 = prb ? pf12::probe::now() : 0u;
             d1b::clothFlipD1Core(m, cloth);
             SET_GPR_U64(ctx, 4, cloth64);
             SET_GPR_U64(ctx, 5, user);
             f[12] = f[20];
             f[13] = f[21];
             sotc_decomp::callGuest(rdram, ctx, runtime, 0x011370E8u, 0x01139AC0u, sp);
+            if (prb)
+            {
+                const uint64_t t1 = pf12::probe::now();
+                pf12::probe::addUs(2u, pk | 1u, t1 - t0);
+                t0 = t1;
+            }
             SET_GPR_U64(ctx, 6, word);
             SET_GPR_U64(ctx, 4, cloth64);
             SET_GPR_U64(ctx, 5, user);
@@ -857,11 +876,19 @@ namespace dc2
                 SET_GPR_U64(ctx, 6, 0u);
                 sotc_decomp::callGuest(rdram, ctx, runtime, 0x01137858u, 0x01139AF0u, sp);
             }
+            if (prb)
+            {
+                const uint64_t t1 = pf12::probe::now();
+                pf12::probe::addUs(2u, pk | 2u, t1 - t0);
+                t0 = t1;
+            }
             SET_GPR_U64(ctx, 4, cloth64);
             SET_GPR_U64(ctx, 5, user);
             f[12] = f[20];
             f[13] = f[21];
             sotc_decomp::callGuest(rdram, ctx, runtime, 0x01137640u, 0x01139B04u, sp);
+            if (prb)
+                pf12::probe::addUs(2u, pk | 3u, pf12::probe::now() - t0);
         }
         // The epilogue: s0-s3, ra, f20 / f21 from the frame, v0 1.
         SET_GPR_U64(ctx, 16, m.get<uint64_t>(sp + 0u));

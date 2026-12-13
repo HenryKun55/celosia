@@ -8,6 +8,7 @@
 #include "runtime/flight.h"
 
 #include "pf1_ab.h"
+#include "pf12_slots.h"
 #include "runtime/ps2_diag.h"
 #include <cstdio>
 #include <cstdlib>
@@ -93,7 +94,8 @@ namespace nb
     {
         // The running EE thread's register file. On the worker thread (sotc_worker.cpp, round 91) its own context and runtime shell: its calls
         // go to the worker's hooks, never to the scheduler. With no EE thread running (before the scheduler's first turn) a context of its own.
-        Where where()
+        // Round PF12: renamed whereOld (pf12_slots.cpp's where() remembers the answer; this is the check's reference and the boot path).
+        Where whereOld()
         {
             if (__builtin_expect(sotc_worker::onWorkerByStack(), 0))
                 return {sotc_worker::ownContext(), ps2_worker::g_shell};
@@ -137,12 +139,12 @@ namespace nb
     }
     namespace slot
     {
-        uint32_t reg(int r) { return Ps2GprU32(slotcall::where().c, r); }
-        float freg(int r) { return slotcall::where().c->f[r]; }
+        uint32_t reg(int r) { return Ps2GprU32(pf12::ctx(), r); } // (PF12: the remembered register file)
+        float freg(int r) { return pf12::ctx()->f[r]; }
         // round NB6: the running thread's VU0 registers as floats (nb_rt.h Vu): vf0-vf31 (32 x 4 lanes in a row), ACC, Q
         Vu vufile()
         {
-            R5900Context *c = slotcall::where().c;
+            R5900Context *c = pf12::ctx();
             return {reinterpret_cast<float *>(&c->vu0_vf[0]), reinterpret_cast<float *>(&c->vu0_acc), &c->vu0_q, reinterpret_cast<char *>(&c->r[0])};
         }
         // round NB3: an indirect call (jalr) of a native: the address its register held, every argument register of the EE ABI
