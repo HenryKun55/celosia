@@ -115,7 +115,7 @@ one of the 962 wrappers). The wrappers' code grew from 405 KB to 598 KB (pf13h) 
 
 ## 3. Sameness (tested)
 
-`SOTC_PF13_CHECK=1` (+ `SOTC_PF13_PROBE=300`), build pf13i (= 8bf51833's code; every target at its default, on), every direct
+`SOTC_PF13_CHECK=1` (+ `SOTC_PF13_PROBE=300`), build pf13i (= 8bf51833's code but one comment; every target at its default, on), every direct
 call of the game thread checked as section 2 says:
 
 | run | route | compared | differ |
@@ -207,7 +207,7 @@ err.txt: section 6); its shots show the same route.
 
 ## 6. Validation (the lighter rule: check run, ride7 with the check, A/B, 3 boots, one sheet set)
 
-- Gates, pf13i (8bf51833's code; the commit after it changed one comment): 0 errors, 0 segment overlap, 0 sp-based :128 NEON
+- Gates, pf13i (8bf51833's code but one header comment in pf13_direct.h, edited after the build): 0 errors, 0 segment overlap, 0 sp-based :128 NEON
   (of 2 288), sotc_vita_elf_room 0001e000, `PS2X_VITA_RELA=OFF` (vita/CMakeCache.txt), .text 23 270 466 (pf13a = pf12's code:
   23 245 904; +24.5 KB). VPK art: the 13 files of install-gp1's VPK but eboot.bin and the modules byte-equal (`artcheck.sh`,
   art_local copied from pf12's worktree); the only new file is module/celosia_cr3u.suprx (as in PF10 / PF12).
