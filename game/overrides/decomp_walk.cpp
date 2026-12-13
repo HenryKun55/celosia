@@ -4392,6 +4392,7 @@ namespace decomp_walk
         // Round PF9 (SOTC_PF9_AB): the old side's frames: odd frames (1), or every other block of 60 frames (2: deferred work
         // crosses fewer frame boundaries between the sides)
         pf9::g_oddFrame = pf9::ab() == 2 ? ((sotc_decomp::g_gameFrame / 60u) & 1u) != 0u : (sotc_decomp::g_gameFrame & 1u) != 0u;
+        pf9::g_m4Old = sotc_decomp::m4Old(); // round M4 (SOTC_M4_AB)
         const pf9::StepScope pf9Walk(pf9::kUpdate);              // round PF9: the sampler's step labels
         s8cloth::displayJoin(); // round S8: the cloths and the strings' layout objects drawn below are the jobs'
         const lines67::Scope l67(lines67::kGroup, false, GPR_U32(ctx, 29));
@@ -5067,7 +5068,7 @@ namespace decomp_walk
             // loop with draw95's join made in the light pass (the split's join, without its plan and journal).
             const int pf6ab = pf6s::ab();
             const bool even = (sotc_decomp::g_gameFrame & 1u) == 0u;
-            const bool split = pf6s::on() && (pf6ab != 1 || even) && pf6ab != 2 && t4bt != nullptr && !sotc_decomp::onWorkerLane(runtime) &&
+            const bool split = pf6s::on() && (pf6ab != 1 || even) && pf6ab != 2 && !sotc_decomp::m4Old() && t4bt != nullptr && !sotc_decomp::onWorkerLane(runtime) &&
                                decomp_isys::pf6JournalReady(runtime);
             bool pending95 = !late95::g_deferred.empty() && sotc_decomp::draw95On() && !(pf6ab == 2 && even) && !(split && pf6s::noDraw95());
             if (!late95::g_deferred.empty() && !pending95)

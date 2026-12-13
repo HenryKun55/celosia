@@ -184,7 +184,8 @@ namespace cw1
         // a rewrite runs: its switch, not the check's old run, and on the A/B's even frames
         inline bool active(int &v, const char *name)
         {
-            return !g_old && flag(g_all, "SOTC_PF8") && (kDefaultOn ? flag(v, name) : only(v, name)) && (!ab() || (sotc_decomp::g_gameFrame & 1u) == 0u);
+            return !g_old && flag(g_all, "SOTC_PF8") && (kDefaultOn ? flag(v, name) : only(v, name)) && (!ab() || (sotc_decomp::g_gameFrame & 1u) == 0u) &&
+                   !sotc_decomp::m4Old(); // (round M4: SOTC_M4_AB's old blocks)
         }
         inline bool tree() { return active(g_tree, "SOTC_PF8_TREE"); }
         inline bool fillSkin() { return active(g_fillSkin, "SOTC_PF8_FILLSKIN"); }
@@ -1217,7 +1218,7 @@ namespace cw1
             logTick();
             if (g_on != 1 || !denseOn() || !lazyOn() || !envOn(g_posedOn, "SOTC_PF2_POSED") || !posedActive())
                 return;
-            if (g_ab == 1 && (sotc_decomp::g_gameFrame & 1u))
+            if ((g_ab == 1 && (sotc_decomp::g_gameFrame & 1u)) || sotc_decomp::m4Old()) // (round M4: SOTC_M4_AB's old blocks)
                 return;
             const Learned *l = nullptr;
             for (const Learned &e : g_learned)

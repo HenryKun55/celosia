@@ -47,7 +47,8 @@ namespace pf10
     bool active(Sw s)
     {
         return read(g_all, "SOTC_PF10", true) == 1 && read(g_sw[s], kSwEnv[s], kDefaultOn) == 1 &&
-               (read(g_ab, "SOTC_PF10_AB", false) == 0 || (sotc_decomp::g_gameFrame & 1u) == 0u);
+               (read(g_ab, "SOTC_PF10_AB", false) == 0 || (sotc_decomp::g_gameFrame & 1u) == 0u) &&
+               !sotc_decomp::m4Old(); // (round M4: SOTC_M4_AB's old blocks)
     }
     void checked(Sw s, bool same, const char *what)
     {

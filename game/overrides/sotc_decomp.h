@@ -112,6 +112,19 @@ namespace sotc_decomp
     inline void (*g_afterGuestMove)(uint32_t src, uint32_t dst, uint32_t bytes) = nullptr;
     // The game frame (sotc_native syncFrame), for in-run A/B switches.
     inline uint64_t g_gameFrame = 0;
+    // Round M4 (docs/merge_m4.md): SOTC_M4_AB=<n>: the merged build's in-run A/B: every perf round's changes (PF6's split,
+    // PF7's posed parts, PF8's and PF10's rewrites, PF9's lazy CLIP readers) off in the odd blocks of <n> game frames
+    // (tools/pab9.py --block=<n>). Unset or 0: no effect.
+    inline int64_t g_m4AbBlock = -1;
+    inline bool m4Old()
+    {
+        if (__builtin_expect(g_m4AbBlock < 0, 0))
+        {
+            const char *e = ps2_diag::env("SOTC_M4_AB");
+            g_m4AbBlock = e ? std::strtol(e, nullptr, 10) : 0;
+        }
+        return g_m4AbBlock > 0 && ((g_gameFrame / static_cast<uint64_t>(g_m4AbBlock)) & 1u) != 0u;
+    }
     // Round 65: the camera context GetCameraContext last returned (sotc_native's
     // hook; +0x140 the camera's position), for the Quality menu's cuts.
     inline uint32_t g_cameraContextAddr = 0;

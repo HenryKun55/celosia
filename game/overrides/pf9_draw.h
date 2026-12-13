@@ -37,6 +37,8 @@ namespace pf9
     inline std::atomic<uint32_t> g_step{0};
     // The game frame's parity under SOTC_PF9_AB (set by the walk at its start: the frame the draw half belongs to).
     inline bool g_oddFrame = false;
+    // Round M4 (SOTC_M4_AB, sotc_decomp.h m4Old): this walk's frame is on the old side of the merged build's block A/B.
+    inline bool g_m4Old = false;
     // The sampler sets this when it starts (only then are the steps stored).
     inline bool g_stepReader = false;
     struct StepScope
@@ -150,5 +152,5 @@ namespace pf9
     }
 
     // A change's switch for this frame: on, and (under the A/B) an even frame.
-    inline bool live(bool sw) { return sw && !(ab() && g_oddFrame); }
+    inline bool live(bool sw) { return sw && !(ab() && g_oddFrame) && !g_m4Old; }
 }
