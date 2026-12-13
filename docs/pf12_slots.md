@@ -102,7 +102,7 @@ Read with care (estimates):
   dense_pf12e_death.png (the colossus staggering in the canyon), dense_pf12e_tendrils.png (the fall, the body going black, the
   tendrils, Wander lifted): looked at, as before. 0 Unhandled / x1dead / floor / `[nb]` / crash words; heap_gate OK (arena 94.6
   MB); fcheck gaps 0.
-- Load Game boots (bl2.sh, pf12e, no PF12 env, tree pf12b): bl2_pf12eb_1 **OK** (420 frames in the last 15 s, host load 24.5, arena 85.7 MB), bl2_pf12eb_2 **OK** (234 frames, load 12.1, arena 85.2 MB), BOOT3; 0 Unhandled / x1dead / jumps / floor / hang, heap_gate OK.
+- Load Game boots (bl2.sh, pf12e, no PF12 env, tree pf12b): bl2_pf12eb_1 **OK** (420 frames in the last 15 s, host load 24.5, arena 85.7 MB), bl2_pf12eb_2 **OK** (234 frames, load 12.1, arena 85.2 MB), bl2_pf12eb_3 **OK** (113 frames, load 19.6, arena 83.2 MB): **3 of 3 OK**, each on its first try; 0 Unhandled / x1dead / jumps / floor / hang, heap_gate OK.
 - heap_gate OK and fcheck gaps 0 in chk_pf12d, g_pf12d_ride7, probe_pf12d, ab_pf12d (arena peaks 92.8-99.7 MB).
 
 ## 7. The round's other targets: what the measurements say (not rewritten this round)
