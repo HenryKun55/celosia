@@ -549,6 +549,16 @@ inline int32_t GetLastQuaternion()
     return (g::i32_001e0f60 << 4) + 2108080;
 }
 
+// SetCurrentQuaternion (0x1bb988)
+inline int32_t SetCurrentQuaternion(gptr<S1652> p1)
+{
+    const slot::Vu vu = slot::vufile();
+    q128 q1 = p1->q_0000;
+    at<q128>((g::i32_001e0f60 << 4) + 2108096) = q1;
+    vu.hset(5, q1.hi);
+    return 1966080;
+}
+
 // InitQuaternionDrive (0x1bbc28)
 inline void InitQuaternionDrive()
 {
@@ -3393,6 +3403,12 @@ inline void SetGameLightAvailable(gptr<S4556> p1, int32_t n1)
     p1->i8_0039 = n1;
 }
 
+// IsEnvelopeGameLightType (0x10f7678)
+inline int32_t IsEnvelopeGameLightType(gptr<S4558> p1)
+{
+    return (int32_t)((p1->i32_002c & 0x20000u) != 0);
+}
+
 // GameLightCalcOutSideParam (0x10f7830)
 inline float GameLightCalcOutSideParam(gptr<S4568> p1)
 {
@@ -3449,6 +3465,12 @@ inline void deleteGlobalLightObj() {}
 inline void ForceGlobalLightFlagEnvelope(gptr<S4580> p1)
 {
     p1->i32_0110 = (p1->i32_0110 | 0x20000u) & 0xfffeffffu;
+}
+
+// IsEnvelopeGlobalLightType (0x10f8cb0)
+inline int32_t IsEnvelopeGlobalLightType(gptr<S4581> p1)
+{
+    return (int32_t)((p1->i32_0110 & 0x20000u) != 0);
 }
 
 // GetLightClass (0x10f93f0)
@@ -5582,12 +5604,13 @@ inline int32_t GAMEUTIL_set_auto_get_flag_boss_interest_position(int32_t n1)
 }
 
 // GAMEUTIL_set_custom_boss_interest_position (0x1343b38)
-inline void GAMEUTIL_set_custom_boss_interest_position(gptr<S6535> p1)
+inline int32_t GAMEUTIL_set_custom_boss_interest_position(gptr<S6535> p1)
 {
     const slot::Vu vu = slot::vufile();
     q128 q1 = p1->q_0000;
     g::q_01465630 = q1;
     vu.hset(3, q1.hi);
+    return g::a_01465630;
 }
 
 // GAMEUTIL_reset_move_angle (0x1343cd0)

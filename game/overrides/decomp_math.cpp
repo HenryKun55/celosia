@@ -448,12 +448,12 @@ D1_ALIAS(0x001B9C88u, iosGetScaleMatrixV, decomp_copymatrix::scaleMatrixVSw, dec
 // bit (checked over every positive normal float, 2^31 - 2^24 inputs; the
 // game thread runs round-toward-zero, so through ps2FpuSqrtNearest). v0 as
 // the code leaves it (its root's mantissa sum >> 1); zero and denormals
-// give f0 = f12, v0 0. Negative inputs and the exponent-255 patterns (the EE
-// has no infinities: the code takes them as numbers): the recompiled code.
+// give f0 = f12, v0 0. Round NB14: negative inputs ((x - x) / (x - x), v0 1)
+// and the exponent-255 patterns (the code's integer loop: sqrtBits, checked
+// against the ELF's instructions by tools/nb14_sqrtcheck.py) natively too.
 // acosf (0x1dd9c8) / __ieee754_acosf (0x1ddd78): fdlibm's polynomial in the
 // code's own operations and order (FPU_* and the EE divide), its sqrtf
-// natively; |x| > 1 (its 0 / 0): the recompiled code. 0.35% / 0.26% of the
-// calibrated Vita3K walk recompiled.
+// natively; |x| > 1: its 0 / 0, v0 0x3eff0000 (round NB14).
 namespace decomp_libm
 {
     using sotc_decomp::returnTo;
@@ -471,23 +471,64 @@ namespace decomp_libm
         return b;
     }
 
-    // false: the recompiled code must run (negative, exponent 255).
-    bool sqrtCore(float x, float &out, uint32_t &v0)
+    // Round NB14: every input as the code computes it (it never runs the recompiled code any more):
+    //   |x| <= 0x7fffff (zeros, denormals): f0 = f12, v0 0 (the sltu);
+    //   sign set: (x - x) / (x - x) with the EE's sub.s and div.s (ps2FpuDivide: the largest float and the divide flags in fcr31),
+    //     v0 1;
+    //   positive: fdlibm's bit-by-bit root on the integers (the code's own loop, 0x1df4c8..0x1df540: q, the remainder, s = q's
+    //     next bit) for the exponent-255 patterns (the EE has no infinities: the code takes them as numbers); a positive normal input
+    //     through ps2FpuSqrtNearest, the same bits (checked over every positive normal float, round 11). v0 q >> 1 in both.
+    // The scratch registers the code leaves (a0-a3, t0, v1) are not set, as before.
+    inline uint32_t sqrtBits(uint32_t b, uint32_t &v0)
+    {
+        int32_t a3 = (static_cast<int32_t>(b) >> 23) - 0x7F; // sra a3, a1, 23; addiu -0x7f
+        uint32_t a1 = (b & 0x007FFFFFu) | 0x00800000u;
+        a1 <<= (static_cast<uint32_t>(a3) & 1u); // sllv (a3 & 1)
+        a3 >>= 1;                                // sra
+        a1 <<= 1;
+        uint32_t t0 = 0u, a2 = 0u, a0 = 0x01000000u;
+        do
+        {
+            const uint32_t v1 = t0 + a0;
+            if (!(static_cast<int32_t>(a1) < static_cast<int32_t>(v1))) // slt; bnel past the subtraction
+            {
+                a1 -= v1;
+                t0 = v1 + a0;
+                a2 += a0;
+            }
+            a0 >>= 1;
+            a1 <<= 1; // (bnez's delay slot)
+        } while (a0 != 0u);
+        if (a1 != 0u)
+            a2 += a2 & 1u;
+        v0 = static_cast<uint32_t>(static_cast<int32_t>(a2) >> 1);
+        return 0x3F000000u + v0 + (static_cast<uint32_t>(a3) << 23);
+    }
+    void sqrtCore(float x, float &out, uint32_t &v0, uint32_t &fcr31)
     {
         const uint32_t b = bf(x);
         if ((b & 0x7FFFFFFFu) <= 0x007FFFFFu)
         {
             out = x;
             v0 = 0u;
-            return true;
+            return;
         }
-        if ((b >> 23) - 1u >= 0xFEu) // sign set, or exponent 0xff
-            return false;
+        if (static_cast<int32_t>(b) < 0)
+        {
+            const float d = FPU_SUB_S(x, x);
+            out = ps2FpuDivide(fcr31, d, d);
+            v0 = 1u;
+            return;
+        }
+        if ((b >> 23) == 0xFFu)
+        {
+            out = fb(sqrtBits(b, v0));
+            return;
+        }
         const float r = ps2FpuSqrtNearest(x); // the game thread runs round-toward-zero
         const int32_t k = ((static_cast<int32_t>(b) >> 23) - 0x7F) >> 1;
         v0 = bf(r) - 0x3F000000u - (static_cast<uint32_t>(k) << 23);
         out = r;
-        return true;
     }
 
     template <uint32_t Self>
@@ -495,11 +536,7 @@ namespace decomp_libm
     {
         float r;
         uint32_t v0;
-        if (!sqrtCore(ctx->f[12], r, v0))
-        {
-            ctx->pc = Self;
-            return sotc_decomp::recompiled(Self)(rdram, ctx, runtime);
-        }
+        sqrtCore(ctx->f[12], r, v0, ctx->fcr31);
         ctx->f[0] = r;
         SET_GPR_S32(ctx, 2, static_cast<int32_t>(v0));
         returnTo(ctx);
@@ -521,8 +558,10 @@ namespace decomp_libm
         }
         else if (v1 > 0x3F800000u)
         {
-            ctx->pc = Self;
-            return sotc_decomp::recompiled(Self)(rdram, ctx, runtime);
+            // |x| > 1 (round NB14): (x - x) / (x - x) as the code (0x1dddd4: sub.s, div.s), v0 the lui 0x3eff in the beqz's delay slot.
+            const float d = FPU_SUB_S(x, x);
+            result = ps2FpuDivide(fcr31, d, d);
+            v0 = 0x3EFF0000;
         }
         else if (v1 <= 0x3EFFFFFFu)
         {
@@ -602,11 +641,7 @@ namespace decomp_libm
             const float f20 = FPU_MUL_S(f21, f0);
             float s;
             uint32_t sv0;
-            if (!sqrtCore(f21, s, sv0))
-            {
-                ctx->pc = Self;
-                return sotc_decomp::recompiled(Self)(rdram, ctx, runtime);
-            }
+            sqrtCore(f21, s, sv0, fcr31);
             const float f13 = s;
             f1 = C(0x33A22168u);
             f2 = C(0x40490FDAu);
@@ -626,11 +661,7 @@ namespace decomp_libm
             const float f21 = FPU_MUL_S(f0, f1);
             float s;
             uint32_t sv0;
-            if (!sqrtCore(f21, s, sv0))
-            {
-                ctx->pc = Self;
-                return sotc_decomp::recompiled(Self)(rdram, ctx, runtime);
-            }
+            sqrtCore(f21, s, sv0, fcr31);
             const float f13 = s;
             const float f11 = fb(bf(s) & 0xFFFFF000u);
             float f3 = FPU_MUL_S(f11, f11);

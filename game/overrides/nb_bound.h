@@ -257,7 +257,6 @@ uint32_t GetDifferencialQuaternionWithNoRegularize(uint32_t a0, uint32_t a1, uin
 uint32_t kernel_sub_001BA690(uint32_t a0, uint32_t a1, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetEulerYXZFromQuaternion(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t MultiCurrentQuaternion(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t SetCurrentQuaternion(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t SetQuaternionByAxisRotateV(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t SetQuaternionByAxisRotateVWithNoRegularize(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t DivQuaternion(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -434,6 +433,8 @@ uint32_t manager_sub_010AC6C8(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
 uint64_t GetMotionFloatFrameNoCaribration(uint32_t a0, uint32_t a1, uint32_t a2, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_010ADE08(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_010AE128(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint32_t manager_sub_010AE658(uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint32_t manager_sub_010AEAF8(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_010AEE18(uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetObjectAnimationFloatFrame(uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetMotionMatrix(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -488,7 +489,6 @@ uint32_t CharaCtrlAIControl(uint32_t a0, uint32_t a1, float f12, float f13, uint
 uint32_t CharaCtrlResetAllScriptCtrlStatus(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t CharaCtrlSetScriptCtrlStatus(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t CharaCtrlResetScriptCtrlStatus(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint64_t CharaCtrlSetOutsideScriptCtrlStatus(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_010CDD10(uint32_t a0, uint32_t a1, uint32_t a2, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_010CF210(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_010D1100(uint32_t a0, uint32_t a1, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -544,11 +544,8 @@ uint32_t GetScriptClass(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, u
 uint32_t PlayScriptAnimationSequence(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t updateObjectGeo(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t2, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t updateParticleGeo(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t updateWindGeo(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t updateWindBoxGeo(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t updateSEGeo(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_01105938(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t kickLWS(uint32_t a0, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t updateDamageGeo(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t DebugDispVolumeShapeColor(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t updateVolumeShapePQSGeo(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -610,7 +607,6 @@ uint64_t CopyGeometryPointer(uint32_t a0, uint32_t a1, float &r_f0, uint32_t &r_
 uint64_t SetGeometryPointerGlobalState(uint32_t a0, uint32_t a1, uint32_t a2, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetGeometryPointerObject(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetGeometryPointerSurfaceAttribute(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint64_t SetGeometryPointerNodePosState(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetArbitraryDirectionInverseMatrix(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t iosRotMatrixAxis(uint32_t a0, uint32_t a1, uint32_t a2, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetPlaneFittingVector(uint32_t a0, uint32_t a1, uint32_t a2, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -723,9 +719,7 @@ uint32_t manager_sub_011676A0(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0
 uint32_t manager_sub_011688A8(uint32_t a0, uint32_t a1, uint32_t t0, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t ExecAnimeTableInfo(uint32_t a0, uint32_t a1, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t ExecEff(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t SequenceKickCameraVibration(uint32_t a0, uint32_t a1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t SequenceKickParticle(uint32_t a0, uint32_t a1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t KickParticleGetResourceId(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t SequenceKickSE(uint32_t a0, uint32_t a1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_0116A0D4(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t rand_(uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -773,7 +767,6 @@ uint32_t SCRGetCollision(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uin
 uint32_t SCRGetCollisionCallBack(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t SCRGetGetGeometryPointerLegalParentObj(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t _setNodeHPBIllegal(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, float f13, float f14, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t _setRootXYZHPB(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, float f13, float f14, float f15, float f16, float f17, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_0137F850(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_01386770(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t effect_blood_frame(uint32_t a0, uint32_t a1, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -818,7 +811,6 @@ uint32_t camera_collision_check_direct(uint32_t a0, uint32_t a1, uint32_t a2, ui
 uint32_t camera_invisible_collision_check_direct_by_exception_obj(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t doit_camera_default_angle(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t is_pass_camera_etc_condition(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t get_mode_condition_segment_camera_place_status(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t CAM_doit_slope_cntrl(uint32_t a0, uint32_t a1, uint32_t a2, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t CAM_doit_aim_angle_rot(uint32_t a0, uint32_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t CAM_doit_subjective_target_visibility_and_update_cam_data(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -837,7 +829,6 @@ uint32_t gamecore_sub_0141F310(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a
 uint32_t end_object_interest_game_camera(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t begin_check_and_boot_boss_subjective_camera_lws_animation(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_01426100(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t gamecore_sub_01426218(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_01426250(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_014262B0(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_014262B8(float &r_f0, uint32_t &r_v1, uint32_t ra);

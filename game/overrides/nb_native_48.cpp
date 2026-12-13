@@ -4,6 +4,451 @@
 
 namespace nb
 {
+// is_hit_cam_opt_leave_collision_attribute (0x140f1d0)
+int32_t is_hit_cam_opt_leave_collision_attribute(gptr<S8426> p1, int32_t n1, gptr<S8427> p2, gptr<S1105> p3, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 176;
+    const float x1 = p2->f32_0004;
+    const float x2 = p2->f32_0008;
+    const float x3 = p2->f32_000c;
+    const float x4 = at<float>(n1 + 4);
+    const float x5 = at<float>(n1 + 8);
+    at<float>(fr + 128) = vusub(fin(p2->f32_0000), fin(at<float>(n1)));
+    at<float>(fr + 132) = vusub(fin(x1), fin(x4));
+    at<float>(fr + 136) = vusub(fin(x2), fin(x5));
+    at<float>(fr + 140) = x3;
+    const float x6 = fin(at<float>(fr + 128));
+    const float x7 = fin(at<float>(fr + 132));
+    const float x8 = fin(at<float>(fr + 136));
+    const float x9 = vuadd(vuadd(vumul(1.0f, vumul(x6, x6)), vumul(1.0f, vumul(x7, x7))), vumul(1.0f, vumul(x8, x8)));
+    const float x10 = fdiv(0.5f, vusqrt(x9));
+    const float x11 = at<float>(fr + 132);
+    const float x12 = at<float>(fr + 136);
+    const float x13 = at<float>(fr + 140);
+    at<float>(fr + 128) = vumul(fin(at<float>(fr + 128)), x10);
+    at<float>(fr + 132) = vumul(fin(x11), x10);
+    at<float>(fr + 136) = vumul(fin(x12), x10);
+    at<float>(fr + 140) = x13;
+    const float x14 = at<float>(n1 + 4);
+    const float x15 = at<float>(n1 + 8);
+    const float x16 = at<float>(n1 + 12);
+    const float x17 = at<float>(fr + 132);
+    const float x18 = at<float>(fr + 136);
+    at<float>(fr + 96) = vusub(fin(at<float>(n1)), fin(at<float>(fr + 128)));
+    at<float>(fr + 100) = vusub(fin(x14), fin(x17));
+    at<float>(fr + 104) = vusub(fin(x15), fin(x18));
+    at<float>(fr + 108) = x16;
+    const float x19 = p2->f32_000c;
+    const float x20 = vuadd(fin(p2->f32_0004), fin(at<float>(fr + 132)));
+    const float x21 = vuadd(fin(p2->f32_0008), fin(at<float>(fr + 136)));
+    at<float>(fr + 112) = vuadd(fin(p2->f32_0000), fin(at<float>(fr + 128)));
+    at<float>(fr + 116) = x20;
+    at<float>(fr + 120) = x21;
+    at<float>(fr + 124) = x19;
+    tick(8);
+    const int32_t n2 = get_player_collision_group_cameraman(p3);
+    at<int32_t>(fr) = 0;
+    vu.set(21, x20);
+    vu.set(22, x21);
+    vu.set(23, x19);
+    vu.set(31, x9);
+    uint32_t nd{};
+    float xd{};
+    int32_t n3 = slot::ClipCollisionDirectCallBack(fr + 16, fr + 96, fr + 112, n2, g::a_0140fab8, 0, 0, g::a_01123c60, fr, xd, nd, 0x140f2acu);
+    uint64_t w1 = vu.hget(3);
+    if (n3 != 1)
+    {
+        n3 = 0;
+        vu.hset(3, w1);
+        return n3;
+    }
+    q128 q1 = at<q128>(fr + 80);
+    p1->q_0000 = q1;
+    w1 = q1.hi;
+    vu.hset(3, w1);
+    return n3;
+}
+
+// create_camera_collisionDB (0x140f2d8)
+void create_camera_collisionDB(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, uint32_t sp)
+{
+    const uint32_t fr = sp - 144;
+    uint32_t nd{};
+    float xd{};
+    slot::ConstructorCollisionObjectJudgeCallbackData(fr + 16, xd, nd, 0x140f340u);
+    if (n4 != 0)
+    {
+        at<int32_t>(fr + (at<int32_t>(fr + 16) << 2) + 20) = n4;
+        at<int32_t>(fr + 16) = at<int32_t>(fr + 16) + 1;
+    }
+    if (n5 == 1)
+    {
+        const int32_t n8 = slot::get_cur_camera_target(n2, xd, nd, 0x140f378u);
+        if (n8 != 0)
+        {
+            at<int32_t>(fr + (at<int32_t>(fr + 16) << 2) + 20) = n8;
+            at<int32_t>(fr + 16) = at<int32_t>(fr + 16) + 1;
+        }
+    }
+    tick(8);
+    const float x4 = get_camera_collision_data_base_filter_radius(x1, x2, x3);
+    at<int32_t>(fr) = fr + 16;
+    slot::GetCollisionDBCallBack(n1, n3, n6, n7, g::a_011288d0, 0, 0, g::a_01123850, x4, fr, xd, nd, 0x140f3e0u);
+}
+
+// camera_collision_check_with_keep (0x140f448)
+int32_t camera_collision_check_with_keep(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 176;
+    at<int32_t>(fr + 64) = n6;
+    at<float>(fr + 16) = 0.099999994f;
+    at<float>(fr + 20) = 0.39999998f;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n7 = slot::get_camera_move_collision_group(n5, xd, nd, 0x140f4c4u);
+    tick(8);
+    const int32_t n8 = CAM_get_target_riding_obj(n2 + 572);
+    slot::ConstructorCollisionObjectJudgeCallbackData(fr + 32, xd, nd, 0x140f4e0u);
+    if (n8 != 0)
+    {
+        at<int32_t>(fr + (at<int32_t>(fr + 32) << 2) + 36) = n8;
+        at<int32_t>(fr + 32) = at<int32_t>(fr + 32) + 1;
+    }
+    const int32_t n9 = slot::get_cur_camera_target(n5, xd, nd, 0x140f50cu);
+    if (n9 != 0)
+    {
+        at<int32_t>(fr + (at<int32_t>(fr + 32) << 2) + 36) = n9;
+        at<int32_t>(fr + 32) = at<int32_t>(fr + 32) + 1;
+    }
+    tick(8);
+    const float x1 = get_camera_collision_data_base_filter_radius(0.099999994f, 0.099999994f, 0.39999998f);
+    at<int32_t>(fr) = fr + 32;
+    slot::GetCollisionDBCallBack(n2 + 6144, n7, n3, n4, g::a_011288d0, 0, 0, g::a_01123850, x1, fr, xd, nd, 0x140f578u);
+    int32_t n10{};
+    float x2{};
+    if (at<int32_t>(fr + 64) != 1)
+    {
+        n10 = slot::ClipCollisionFinderWithVariableKeepCB(n1, n3, n4, n2 + 6144, g::a_0140fad8, 0, 0, fr + 16, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x2, nd, 0x140f5e0u);
+        r_f0 = x2;
+        return n10;
+    }
+    n10 = slot::ClipCollisionFinderWithVariableKeep4DCB(n1, n3, n4, n2 + 6144, g::a_0140fad8, 0, 0, fr + 16, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x2, nd, 0x140f5b0u);
+    r_f0 = x2;
+    return n10;
+}
+
+// check_camera_position_float_by_collision (0x140f618)
+int32_t check_camera_position_float_by_collision(gptr<S8434> p1, gptr<S1105> p2, int32_t n1, gptr<S1105> p3, int32_t n2, int32_t n3, int32_t n4, float x1, float x2, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 208;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n5 = slot::get_camera_move_collision_group(n2, xd, nd, 0x140f678u);
+    at<float>(fr + 64) = x1;
+    at<float>(fr + 68) = x2;
+    slot::ConstructorCollisionObjectJudgeCallbackData(fr + 80, xd, nd, 0x140f690u);
+    if (n3 != 0)
+    {
+        at<int32_t>(fr + (at<int32_t>(fr + 80) << 2) + 84) = n3;
+        at<int32_t>(fr + 80) = at<int32_t>(fr + 80) + 1;
+    }
+    if (n4 == 1)
+    {
+        const int32_t n6 = slot::get_cur_camera_target(n2, xd, nd, 0x140f6c8u);
+        if (n6 != 0)
+        {
+            at<int32_t>(fr + (at<int32_t>(fr + 80) << 2) + 84) = n6;
+            at<int32_t>(fr + 80) = at<int32_t>(fr + 80) + 1;
+        }
+    }
+    tick(8);
+    const float x3 = get_camera_collision_data_base_filter_radius(0.099999994f, x1, x2);
+    at<int32_t>(fr) = fr + 80;
+    slot::GetCollisionDBCallBack(n1, n5, p3, p3, g::a_011288d0, 0, 0, g::a_01123850, x3, fr, xd, nd, 0x140f73cu);
+    const int32_t n7 = slot::ClipCollisionFinderWithVariableKeepCB(fr + 16, p3, p3, n1, g::a_0140fad8, 0, 0, fr + 64, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x140f764u);
+    uint64_t w1 = vu.hget(2);
+    uint64_t w2 = vu.hget(3);
+    int32_t n8{};
+    if (n7 != 1)
+    {
+        q128 q1 = p3->q_0000;
+        p1->q_0000 = q1;
+        w2 = q1.hi;
+        n8 = 0;
+    }
+    else
+    {
+        q128 q2 = at<q128>(fr + 16);
+        p1->q_0000 = q2;
+        if (p2 == 0)
+            w1 = q2.hi;
+        else
+        {
+            vu.hset(2, q2.hi);
+            tick(8);
+            CopyCollisionDynamics(p2, fr + 16);
+            w1 = vu.hget(2);
+            w2 = vu.hget(3);
+        }
+        n8 = 1;
+    }
+    vu.hset(2, w1);
+    vu.hset(3, w2);
+    return n8;
+}
+
+// get_camera_position_float_by_hit_collision (0x140f7d0)
+void get_camera_position_float_by_hit_collision(gptr<S8435> p1, gptr<S1105> p2, gptr<S1105> p3, int32_t n1, int32_t n2, int32_t n3, int32_t n4, float x1, float x2, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 240;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n5 = slot::get_camera_move_collision_group(n2, xd, nd, 0x140f82cu);
+    at<float>(fr + 96) = x1;
+    at<float>(fr + 100) = x2;
+    const float x3 = p2->f32_0004;
+    const float x4 = p2->f32_0008;
+    const float x5 = p2->f32_000c;
+    const float x6 = p3->f32_0004;
+    const float x7 = p3->f32_0008;
+    at<float>(fr + 32) = vusub(fin(p2->f32_0000), fin(p3->f32_0000));
+    at<float>(fr + 36) = vusub(fin(x3), fin(x6));
+    at<float>(fr + 40) = vusub(fin(x4), fin(x7));
+    at<float>(fr + 44) = x5;
+    const float x8 = fin(at<float>(fr + 32));
+    const float x9 = fin(at<float>(fr + 36));
+    const float x10 = fin(at<float>(fr + 40));
+    const float x11 = vuadd(vuadd(vumul(1.0f, vumul(x8, x8)), vumul(1.0f, vumul(x9, x9))), vumul(1.0f, vumul(x10, x10)));
+    const float x12 = fdiv(0.01f, vusqrt(x11));
+    const float x13 = at<float>(fr + 36);
+    const float x14 = at<float>(fr + 40);
+    const float x15 = at<float>(fr + 44);
+    at<float>(fr + 32) = vumul(fin(at<float>(fr + 32)), x12);
+    at<float>(fr + 36) = vumul(fin(x13), x12);
+    at<float>(fr + 40) = vumul(fin(x14), x12);
+    at<float>(fr + 44) = x15;
+    const float x16 = p3->f32_0004;
+    const float x17 = p3->f32_0008;
+    const float x18 = p3->f32_000c;
+    const float x19 = at<float>(fr + 36);
+    const float x20 = at<float>(fr + 40);
+    at<float>(fr + 16) = vuadd(fin(p3->f32_0000), fin(at<float>(fr + 32)));
+    at<float>(fr + 20) = vuadd(fin(x16), fin(x19));
+    at<float>(fr + 24) = vuadd(fin(x17), fin(x20));
+    at<float>(fr + 28) = x18;
+    slot::ConstructorCollisionObjectJudgeCallbackData(fr + 112, xd, nd, 0x140f8bcu);
+    if (n3 != 0)
+    {
+        at<int32_t>(fr + (at<int32_t>(fr + 112) << 2) + 116) = n3;
+        at<int32_t>(fr + 112) = at<int32_t>(fr + 112) + 1;
+    }
+    if (n4 == 1)
+    {
+        const int32_t n6 = slot::get_cur_camera_target(n2, xd, nd, 0x140f8f4u);
+        if (n6 != 0)
+        {
+            at<int32_t>(fr + (at<int32_t>(fr + 112) << 2) + 116) = n6;
+            at<int32_t>(fr + 112) = at<int32_t>(fr + 112) + 1;
+        }
+    }
+    tick(8);
+    const float x21 = get_camera_collision_data_base_filter_radius(0.099999994f, x1, x2);
+    at<int32_t>(fr) = fr + 112;
+    vu.set(31, x11);
+    slot::GetCollisionDBCallBack(n1, n5, fr + 16, fr + 16, g::a_011288d0, 0, 0, g::a_01123850, x21, fr, xd, nd, 0x140f968u);
+    const int32_t n7 = slot::ClipCollisionFinderWithVariableKeepCB(fr + 48, fr + 16, fr + 16, n1, g::a_0140fad8, 0, 0, fr + 96, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x140f990u);
+    uint64_t w1{}, w2{};
+    if (n7 != 1)
+    {
+        q128 q1 = at<q128>(fr + 16);
+        w1 = q1.lo;
+        w2 = q1.hi;
+    }
+    else
+    {
+        q128 q2 = at<q128>(fr + 48);
+        w1 = q2.lo;
+        w2 = q2.hi;
+    }
+    p1->q_0000 = q128{w1, w2};
+    vu.hset(3, w2);
+}
+
+// constructor_camera_collision_data (0x140f9e8)
+void constructor_camera_collision_data(gptr<S8436> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    reset_camera_collision_data_except_slide_move_ratio(p1, fr);
+    p1->f32_0040 = -1.0f;
+    p1->f32_0044 = 1.0f;
+}
+
+// reset_camera_collision_data_except_slide_move_ratio (0x140fa28)
+void reset_camera_collision_data_except_slide_move_ratio(gptr<S8436> p1, uint32_t sp)
+{
+    p1->i32_0000 = 0;
+    p1->i32_0004 = 0;
+    p1->i32_0008 = 0;
+    p1->i32_000c = 0;
+    ConstructorCollisionDynamics((uint32_t)p1 + 16, sp);
+}
+
+// gamecore_sub_0140FA58 (0x140fa58)
+int32_t gamecore_sub_0140FA58(int32_t n1, int32_t n2)
+{
+    const int32_t n3 = GAMEUTIL_is_horse_obj(n1);
+    if (n3 == 1)
+    {
+        uint32_t nd{};
+        float xd{};
+        const int32_t n4 = slot::CollisionObjectJudgeCallbackExceptPluralObj(n1, n2, xd, nd, 0x140fa94u);
+        if (n4 == n3)
+            return n4;
+    }
+    return 0;
+}
+
+// gamecore_sub_0140FAD8 (0x140fad8)
+int32_t gamecore_sub_0140FAD8(int32_t n1, gptr<S8443> p1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 32;
+    float x1 = p1->f32_0004;
+    const float x2 = p1->f32_0000;
+    const int32_t n2 = GAMEUTIL_is_boss_obj(n1, 1, fr);
+    if (n2 == 1)
+    {
+        r_f0 = x1;
+        return n2;
+    }
+    x1 = x2;
+    r_f0 = x1;
+    return n2;
+}
+
+// gamecore_sub_0140FB20 (0x140fb20)
+void gamecore_sub_0140FB20(gptr<S1105> p1, int32_t n1, gptr<S1105> p2, gptr<S1105> p3, int32_t n2, float x1, float x2, float x3, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 144;
+    const float x4 = fin(x1);
+    tick(8);
+    const int32_t n3 = GAMEUTIL_is_boss_obj(p1->i32_0030, 1, fr);
+    const float x5 = n3 == 1 ? x3 : x2;
+    tick(8);
+    CAM_add_plane_offset_in_position(fr + 16, (uint32_t)p1 + 16, (uint32_t)p1 + 32, fin(-x5) * 1.0009999f);
+    const float x6 = at<float>(fr + 20);
+    const float x7 = at<float>(fr + 24);
+    const float x8 = at<float>(fr + 28);
+    const float x9 = p2->f32_0004;
+    const float x10 = p2->f32_0008;
+    at<float>(fr + 32) = vusub(fin(at<float>(fr + 16)), fin(p2->f32_0000));
+    at<float>(fr + 36) = vusub(fin(x6), fin(x9));
+    at<float>(fr + 40) = vusub(fin(x7), fin(x10));
+    at<float>(fr + 44) = x8;
+    const float x11 = fin(at<float>(fr + 32));
+    const float x12 = fin(at<float>(fr + 36));
+    const float x13 = fin(at<float>(fr + 40));
+    const float x14 = at<float>(fr + 44);
+    const float x15 = vumul(x12, x12);
+    const float x16 = vumul(x13, x13);
+    const float x17 = asfloat((uint32_t)(asint(vuadd(vuadd(vumul(x11, x11), x15), x16)) | 0));
+    if (x4 * x4 < fin(x17))
+    {
+        const float x18 = fdiv(x4, fsqrt(x17));
+        const float x19 = at<float>(fr + 36);
+        const float x20 = at<float>(fr + 40);
+        const float x21 = at<float>(fr + 44);
+        at<float>(fr + 32) = vumul(fin(at<float>(fr + 32)), x18);
+        at<float>(fr + 36) = vumul(fin(x19), x18);
+        at<float>(fr + 40) = vumul(fin(x20), x18);
+        at<float>(fr + 44) = x21;
+        const float x22 = p2->f32_0004;
+        const float x23 = p2->f32_0008;
+        const float x24 = p2->f32_000c;
+        const float x25 = at<float>(fr + 36);
+        const float x26 = at<float>(fr + 40);
+        at<float>(fr + 16) = vuadd(fin(p2->f32_0000), fin(at<float>(fr + 32)));
+        at<float>(fr + 20) = vuadd(fin(x22), fin(x25));
+        at<float>(fr + 24) = vuadd(fin(x23), fin(x26));
+        at<float>(fr + 28) = x24;
+    }
+    vu.hset(2, (uint64_t)(uint32_t)asint(x16) | sx64(asint(x14)) << 32);
+    tick(8);
+    const int32_t n4 = CAM_get_target_riding_obj(n1 + 572);
+    at<int32_t>(fr) = 1;
+    tick(8);
+    CAM_get_warp_position((uint32_t)p1 + 16, (uint32_t)p1 + 16, fr + 16, p2, p3, n2, n4, n1 + 6164, x2, x3, fr);
+    p1->p_0008 = 1;
+    p1->p_000c = 1;
+}
+
+// gamecore_sub_0140FCB0 (0x140fcb0)
+int32_t gamecore_sub_0140FCB0(gptr<S8444> p1, int32_t n1, gptr<S8445> p2, int32_t n2, gptr<S5482> p3, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 144;
+    p1->i32_0000 = 0;
+    q128 q1 = p2->q_0010;
+    at<q128>(fr) = q1;
+    at<float>(fr + 12) = fin(at<float>(fr + 12)) - 0.01f;
+    vu.hset(2, q1.hi);
+    uint32_t nd{};
+    float xd{};
+    const int32_t n3 = slot::GetCrossPositionPlaneLine(n1, fr, n2, p3, fr, xd, nd, 0x140fd28u);
+    int32_t n5{};
+    if (n3 != 1)
+    {
+        const float x1 = at<float>(fr + 4);
+        const float x2 = at<float>(fr + 8);
+        const float x3 = at<float>(fr + 12);
+        at<float>(fr + 32) = vumul(fin(at<float>(fr)), 1e+04f);
+        at<float>(fr + 36) = vumul(fin(x1), 1e+04f);
+        at<float>(fr + 40) = vumul(fin(x2), 1e+04f);
+        at<float>(fr + 44) = x3;
+        const float x4 = p3->f32_0004;
+        const float x5 = p3->f32_0008;
+        const float x6 = p3->f32_000c;
+        const float x7 = at<float>(fr + 36);
+        const float x8 = at<float>(fr + 40);
+        at<float>(fr + 32) = vuadd(fin(p3->f32_0000), fin(at<float>(fr + 32)));
+        at<float>(fr + 36) = vuadd(fin(x4), fin(x7));
+        at<float>(fr + 40) = vuadd(fin(x5), fin(x8));
+        at<float>(fr + 44) = x6;
+        const uint32_t n4 = slot::GetCrossPositionPlaneLine(fr + 16, fr, p3, fr + 32, fr, xd, nd, 0x140fd84u);
+        if (n4 != 1)
+            return 0;
+        const float x9 = at<float>(fr + 20);
+        const float x10 = at<float>(fr + 24);
+        const float x11 = at<float>(fr + 28);
+        const float x12 = p3->f32_0004;
+        const float x13 = p3->f32_0008;
+        at<float>(fr + 32) = vusub(fin(at<float>(fr + 16)), fin(p3->f32_0000));
+        at<float>(fr + 36) = vusub(fin(x9), fin(x12));
+        at<float>(fr + 40) = vusub(fin(x10), fin(x13));
+        at<float>(fr + 44) = x11;
+        const float x14 = at<float>(fr + 20);
+        const float x15 = at<float>(fr + 24);
+        const float x16 = at<float>(fr + 28);
+        const float x17 = at<float>(fr + 36);
+        const float x18 = at<float>(fr + 40);
+        at<float>(fr + 48) = vuadd(fin(at<float>(fr + 16)), fin(at<float>(fr + 32)));
+        at<float>(fr + 52) = vuadd(fin(x14), fin(x17));
+        at<float>(fr + 56) = vuadd(fin(x15), fin(x18));
+        at<float>(fr + 60) = x16;
+        const uint32_t n6 = slot::GetCrossPositionPlaneLine(n1, fr, n2, fr + 48, fr, xd, nd, 0x140fdc4u);
+        n5 = (int32_t)((n6 ^ n4) == 0);
+    }
+    else
+    {
+        p1->i32_0000 = 1;
+        n5 = 1;
+    }
+    return n5;
+}
+
 // constructor_camera_default_angle (0x140fea0)
 void constructor_camera_default_angle(gptr<S1105> p1, uint32_t sp)
 {
@@ -2488,6 +2933,47 @@ L_1413318:;
     p1->i32_0004 = n4;
 }
 
+// get_mode_condition_segment_camera_place_status (0x1413350)
+int32_t get_mode_condition_segment_camera_place_status(gptr<S2646> p1, int32_t n1, gptr<S8541> p2, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t p3{}, nd{}, p4{}, p5{};
+    int32_t n2{}, n3{};
+    float xd{};
+    p1->i32_0000 = 0;
+    if (n1 != 1)
+    {
+        if (n1 != 2)
+        {
+            p3 = linked<0x1413388u, 0x14133c0u>();
+            if (p3 == 0 || g::i32_001e0ed4 == p3)
+            {
+                trap(0x14133e8u);
+                n2 = 0;
+                goto L_14133ec;
+            }
+            p1->i32_0000 = at<int32_t>(p3 + 12);
+            n2 = at<int32_t>(p3 + 16);
+            goto L_14133ec;
+        }
+        p4 = slot::GetLayoutClass(p2->i32_0004, fr, xd, nd, 0x1413394u);
+        p5 = at<int32_t>(p4 + 424);
+        if (p5 == 0)
+            return 0;
+        n3 = at<int32_t>(p5);
+        if (n3 == 0)
+        {
+            n2 = 0;
+            goto L_14133ec;
+        }
+    }
+    else
+        n3 = p2->p_000c->i32_0014;
+    n2 = GAMEUTIL_get_segment_num_and_data(p1, n3 + 36);
+L_14133ec:;
+    return n2;
+}
+
 // get_cutout_mode_manager_segment_camera_place_status (0x1413410)
 int32_t get_cutout_mode_manager_segment_camera_place_status(gptr<S2646> p1, gptr<S8549> p2, uint32_t sp)
 {
@@ -3716,604 +4202,39 @@ int32_t get_yaw_pitch_camera_target_lost_angle(gptr<S2640> p1, gptr<S2639> p2, g
     return 1;
 }
 
-// gamecore_sub_01414EB0 (0x1414eb0)
-int32_t gamecore_sub_01414EB0(gptr<S2597> p1, gptr<S2774> p2)
-{
-    int32_t n1{}, n2{};
-    float x1{}, x2{}, x3{}, x4{};
-    n1 = p1->i32_0000;
-    if (n1 != 0)
-    {
-        x1 = p2->f32_0090;
-        if (n1 != 1)
-        {
-            x2 = GAMEUTIL_get_difference_yaw_and_yaw(x1, p1->f32_0020);
-            if (fin(x2) > 0.034906585f)
-            {
-                n2 = 0;
-                goto L_1414f44;
-            }
-            x3 = GAMEUTIL_get_difference_pitch_and_pitch(p2->f32_0094, p1->f32_0024);
-            if (fin(x3) <= 0.034906585f)
-            {
-                n2 = 1;
-                goto L_1414f44;
-            }
-        }
-        else
-        {
-            x4 = GAMEUTIL_get_difference_yaw_and_yaw(x1, p1->f32_0020);
-            if (fin(x4) <= 0.034906585f)
-                return 1;
-        }
-    }
-    n2 = 0;
-L_1414f44:;
-    return n2;
-}
-
-// gamecore_sub_01414F60 (0x1414f60)
-void gamecore_sub_01414F60(gptr<S8591> p1, gptr<S1105> p2, gptr<S1105> p3, int32_t n1, float x1, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
-    const uint32_t fr = sp - 128;
-    tick(8);
-    const int32_t n2 = CAM_get_ground_contact_obj((uint32_t)p3 + 572);
-    tick(8);
-    const int32_t n3 = GAMEUTIL_is_boss_obj(n2, 1, fr);
-    if (n3 == 1)
-    {
-        p1->i32_0000 = 0;
-        vu.hset(2, w1);
-        return;
-    }
-    const float x2 = p3->f32_0524;
-    const float x3 = p3->f32_0528;
-    const float x4 = p3->f32_052c;
-    const float x5 = p3->f32_0534;
-    const float x6 = p3->f32_0538;
-    at<float>(fr) = vusub(fin(p3->f32_0520), fin(p3->f32_0530));
-    at<float>(fr + 4) = vusub(fin(x2), fin(x5));
-    at<float>(fr + 8) = vusub(fin(x3), fin(x6));
-    at<float>(fr + 12) = x4;
-    if ((uint32_t)p2->p_0000 == 2)
-    {
-        const float x7 = at<float>(fr + 4);
-        const float x8 = at<float>(fr + 8);
-        const float x9 = at<float>(fr + 12);
-        const float x10 = p2->f32_0054;
-        const float x11 = p2->f32_0058;
-        at<float>(fr) = vusub(fin(at<float>(fr)), fin(p2->f32_0050));
-        at<float>(fr + 4) = vusub(fin(x7), fin(x10));
-        at<float>(fr + 8) = vusub(fin(x8), fin(x11));
-        at<float>(fr + 12) = x9;
-    }
-    tick(8);
-    float xd{};
-    const int32_t n4 = GAMEUTIL_check_and_get_normalize_vector(fr + 16, 0, fr, xd);
-    int32_t n5{};
-    if (n4 != 1)
-        n5 = 0;
-    else
-    {
-        tick(8);
-        const int32_t n6 = GAMEUTIL_get_yaw_pitch_by_direction(fr + 32, fr + 36, fr + 16, fr, xd);
-        if (n6 == 0)
-            at<float>(fr + 32) = x1;
-        float x12 = at<float>(fr + 36);
-        if (1.4835298f < fin(x12))
-        {
-            at<float>(fr + 36) = 1.4835298f;
-            x12 = 1.4835298f;
-        }
-        float x13{};
-        if (fin(x12) >= -1.4835298f)
-            x13 = at<float>(fr + 32);
-        else
-        {
-            at<float>(fr + 36) = -1.4835298f;
-            x13 = at<float>(fr + 32);
-            x12 = -1.4835298f;
-        }
-        tick(8);
-        GAMEUTIL_get_direction_by_yaw_pitch(fr + 16, x13, x12, fr);
-        q128 q1 = at<q128>(fr + 16);
-        const float x14 = at<float>(fr + 32);
-        const float x15 = at<float>(fr + 36);
-        at<q128>((uint32_t)p1 + 16) = q1;
-        at<float>((uint32_t)p1 + 32) = x14;
-        at<float>((uint32_t)p1 + 36) = x15;
-        n5 = 1;
-        w1 = q1.hi;
-    }
-    if (n5 != 1)
-    {
-        p1->i32_0000 = 0;
-        vu.hset(2, w1);
-        return;
-    }
-    vu.hset(2, w1);
-    tick(8);
-    const int32_t n7 = gamecore_sub_01415248(p1, p3, n1, fr);
-    w1 = vu.hget(2);
-    if (n7 != n5)
-    {
-        p1->i32_0000 = 0;
-        vu.hset(2, w1);
-        return;
-    }
-    tick(8);
-    const int32_t n8 = CAM_is_target_float((uint32_t)p3 + 572, -1);
-    if (n8 != n7)
-    {
-        p1->i32_0000 = n7;
-        vu.hset(2, w1);
-        return;
-    }
-    p1->i32_0000 = 2;
-    vu.hset(2, w1);
-}
-
-// gamecore_sub_01415128 (0x1415128)
-void gamecore_sub_01415128(gptr<S8600> p1, int32_t n1, int32_t n2, gptr<S8601> p2, gptr<S2722> p3, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    const float x2 = p3->f32_0004;
-    const float x3 = p3->f32_0008;
-    const float x4 = p3->f32_000c;
-    const float x5 = p2->f32_0004;
-    const float x6 = p2->f32_0008;
-    at<float>(fr) = vusub(fin(p3->f32_0000), fin(p2->f32_0000));
-    at<float>(fr + 4) = vusub(fin(x2), fin(x5));
-    at<float>(fr + 8) = vusub(fin(x3), fin(x6));
-    at<float>(fr + 12) = x4;
-    gamecore_sub_01415158(p1, n1, n2, fr, x1, fr);
-}
-
-// gamecore_sub_01415158 (0x1415158)
-void gamecore_sub_01415158(gptr<S8600> p1, gptr<S8602> p2, gptr<S8603> p3, gptr<S1105> p4, float x1, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(3));
-    const uint32_t fr = sp - 80;
-    float xd{};
-    const int32_t n1 = GAMEUTIL_check_and_get_normalize_vector(fr, 0, p4, xd);
-    if (n1 != 1)
-    {
-        vu.hset(3, w1);
-        return;
-    }
-    const int32_t n2 = GAMEUTIL_get_yaw_pitch_by_direction(fr + 16, fr + 20, fr, fr, xd);
-    if (n2 == 0)
-        at<float>(fr + 16) = x1;
-    float x2 = at<float>(fr + 20);
-    if (1.4835298f < fin(x2))
-    {
-        at<float>(fr + 20) = 1.4835298f;
-        x2 = 1.4835298f;
-    }
-    float x3{};
-    if (fin(x2) >= -1.4835298f)
-        x3 = at<float>(fr + 16);
-    else
-    {
-        at<float>(fr + 20) = -1.4835298f;
-        x3 = at<float>(fr + 16);
-        x2 = -1.4835298f;
-    }
-    GAMEUTIL_get_direction_by_yaw_pitch(fr, x3, x2, fr);
-    q128 q1 = at<q128>(fr);
-    const float x4 = at<float>(fr + 16);
-    const float x5 = at<float>(fr + 20);
-    p1->q_0000 = q1;
-    p2->f32_0000 = x4;
-    p3->f32_0000 = x5;
-    w1 = q1.hi;
-    vu.hset(3, w1);
-}
-
-// gamecore_sub_01415248 (0x1415248)
-int32_t gamecore_sub_01415248(gptr<S8591> p1, gptr<S1105> p2, int32_t n1, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 144;
-    tick(8);
-    const float x1 = get_mode_common_data_filter_base_dist_to_look_at(p2);
-    const float x2 = fin(-x1);
-    const float x3 = p1->f32_0014;
-    const float x4 = p1->f32_0018;
-    const float x5 = p1->f32_001c;
-    at<float>(fr + 64) = vumul(fin(p1->f32_0010), x2);
-    at<float>(fr + 68) = vumul(fin(x3), x2);
-    at<float>(fr + 72) = vumul(fin(x4), x2);
-    at<float>(fr + 76) = x5;
-    const float x6 = p2->f32_0524;
-    const float x7 = p2->f32_0528;
-    const float x8 = p2->f32_052c;
-    const float x9 = at<float>(fr + 68);
-    const float x10 = at<float>(fr + 72);
-    at<float>(fr + 48) = vuadd(fin(p2->f32_0520), fin(at<float>(fr + 64)));
-    at<float>(fr + 52) = vuadd(fin(x6), fin(x9));
-    at<float>(fr + 56) = vuadd(fin(x7), fin(x10));
-    at<float>(fr + 60) = x8;
-    tick(8);
-    const int32_t n2 = CAM_get_target_riding_obj((uint32_t)p2 + 572);
-    tick(8);
-    int32_t n3 = CAM_act_ray_check_for_camera(fr, (uint32_t)p2 + 1312, fr + 48, n1, 0, n2, fr);
-    float x11 = vu.get(31);
-    uint64_t w1 = vu.hget(2);
-    q128 q1 = at<q128>(fr + 48);
-    if (n3 != 1)
-    {
-        const float x12 = vusub(fin(p2->f32_0520), fin(at<float>(fr)));
-        const float x13 = vusub(fin(p2->f32_0524), fin(at<float>(fr + 4)));
-        const float x14 = vusub(fin(p2->f32_0528), fin(at<float>(fr + 8)));
-        x11 = vusub(fin(p2->f32_052c), fin(at<float>(fr + 12)));
-        const float x15 = vumul(x13, x13);
-        const float x16 = vumul(x14, x14);
-        w1 = (uint64_t)(uint32_t)asint(x16) | sx64(asint(x11)) << 32;
-        if (!(0.00039999996f <= fin(asfloat((uint32_t)(asint(vuadd(vuadd(vumul(x12, x12), x15), x16)) | 0)))))
-            n3 = 0;
-        else
-        {
-            const float x17 = p1->f32_0014;
-            const float x18 = p1->f32_0018;
-            const float x19 = p1->f32_001c;
-            at<float>(fr + 64) = vumul(fin(p1->f32_0010), 0.01f);
-            at<float>(fr + 68) = vumul(fin(x17), 0.01f);
-            at<float>(fr + 72) = vumul(fin(x18), 0.01f);
-            at<float>(fr + 76) = x19;
-            const float x20 = at<float>(fr + 4);
-            const float x21 = at<float>(fr + 8);
-            const float x22 = at<float>(fr + 12);
-            const float x23 = at<float>(fr + 68);
-            const float x24 = at<float>(fr + 72);
-            p1->f32_0030 = vuadd(fin(at<float>(fr)), fin(at<float>(fr + 64)));
-            p1->f32_0034 = vuadd(fin(x20), fin(x23));
-            p1->f32_0038 = vuadd(fin(x21), fin(x24));
-            p1->f32_003c = x22;
-            n3 = 1;
-        }
-    }
-    else
-        p1->q_0030 = q1;
-    vu.set(31, x11);
-    vu.hset(2, w1);
-    vu.hset(3, q1.hi);
-    return n3;
-}
-
-// gamecore_sub_01415388 (0x1415388)
-void gamecore_sub_01415388(gptr<S2640> p1, gptr<S8609> p2, gptr<S8597> p3, gptr<S1105> p4, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(8));
-    const uint32_t fr = sp - 112;
-    if (p3->i32_0000 != 0)
-    {
-        const float x1 = p3->f32_0014;
-        const float x2 = p3->f32_0018;
-        const float x3 = p3->f32_001c;
-        at<float>(fr + 32) = vumul(fin(p3->f32_0010), -1.0f);
-        at<float>(fr + 36) = vumul(fin(x1), -1.0f);
-        at<float>(fr + 40) = vumul(fin(x2), -1.0f);
-        at<float>(fr + 44) = x3;
-        const float x4 = p4->f32_0524;
-        const float x5 = p4->f32_0528;
-        const float x6 = p4->f32_052c;
-        const float x7 = at<float>(fr + 36);
-        const float x8 = at<float>(fr + 40);
-        at<float>(fr) = vuadd(fin(p4->f32_0520), fin(at<float>(fr + 32)));
-        at<float>(fr + 4) = vuadd(fin(x4), fin(x7));
-        at<float>(fr + 8) = vuadd(fin(x5), fin(x8));
-        at<float>(fr + 12) = x6;
-        GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor(fr + 48, fr + 52, (uint32_t)p4 + 112, (uint32_t)p4 + 1312, fr, p4->f32_0098);
-        const float x9 = fin(at<float>(fr + 48));
-        const float x10 = at<float>(fr + 4);
-        const float x11 = at<float>(fr + 8);
-        const float x12 = at<float>(fr + 12);
-        const float x13 = p4->f32_0524;
-        const float x14 = p4->f32_0528;
-        const float x15 = vusub(1.0f, x9);
-        at<float>(fr + 16) = vuadd(vumul(fin(at<float>(fr)), x9), vumul(fin(p4->f32_0520), x15));
-        at<float>(fr + 20) = vuadd(vumul(fin(x10), x9), vumul(fin(x13), x15));
-        at<float>(fr + 24) = vuadd(vumul(fin(x11), x9), vumul(fin(x14), x15));
-        at<float>(fr + 28) = x12;
-        const float x16 = p4->f32_0074;
-        const float x17 = p4->f32_0078;
-        const float x18 = p4->f32_007c;
-        const float x19 = at<float>(fr + 20);
-        const float x20 = at<float>(fr + 24);
-        at<float>(fr + 32) = vusub(fin(p4->f32_0070), fin(at<float>(fr + 16)));
-        at<float>(fr + 36) = vusub(fin(x16), fin(x19));
-        at<float>(fr + 40) = vusub(fin(x17), fin(x20));
-        at<float>(fr + 44) = x18;
-        vu.set(31, asfloat((uint32_t)(w1 >> 32)));
-        float xd{};
-        const int32_t n1 = GAMEUTIL_check_and_get_normalize_vector(fr + 32, 0, fr + 32, xd);
-        if (n1 == 1)
-        {
-            GAMEUTIL_get_yaw_pitch_by_direction(fr + 56, fr + 60, fr + 32, fr, xd);
-            float x21 = at<float>(fr + 60);
-            if (1.4835298f < fin(x21))
-            {
-                at<float>(fr + 60) = 1.4835298f;
-                x21 = 1.4835298f;
-            }
-            float x22{};
-            if (fin(x21) >= -1.4835298f)
-                x22 = at<float>(fr + 56);
-            else
-            {
-                at<float>(fr + 60) = -1.4835298f;
-                x22 = at<float>(fr + 56);
-                x21 = -1.4835298f;
-            }
-            p1->f32_0000 = x22;
-            p2->f32_0000 = x21;
-            return;
-        }
-    }
-}
-
-// gamecore_sub_014154F0 (0x14154f0)
-void gamecore_sub_014154F0(gptr<S8610> p1, gptr<S8611> p2, int32_t n1, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 112;
-    const int32_t n2 = p1->i32_0000;
-    const float x1 = p2->f32_0a94;
-    const float x2 = p2->f32_0aa4;
-    uint32_t n3{};
-    if (n2 < p1->i32_03dc)
-        n3 = n2;
-    else
-    {
-        p1->i32_0000 = 0;
-        n3 = 0;
-    }
-    float x3 = fin(p1->f32_03e8) * (float)((int32_t)(n3 + 2 + (n3 + 2 >> 31)) >> 1);
-    if (n3 - (((int32_t)(n3 + (n3 >> 31)) >> 1) << 1) == 1)
-        x3 = -x3;
-    tick(8);
-    const float x4 = GAMEUTIL_increase_yaw(0, x1, x3);
-    tick(8);
-    GAMEUTIL_get_direction_by_yaw_pitch(fr + 16, x4, x2, fr);
-    tick(8);
-    CAM_get_camera_position_by_look_at(fr, fr + 16, (uint32_t)p2 + 112, at<float>((uint32_t)p2 + 96 + 56));
-    const uint32_t p3 = p1->i32_0000 * 48 + (uint32_t)p1;
-    at<int32_t>(p3 + 16) = 0;
-    at<int32_t>(p3 + 24) = 0;
-    at<int32_t>(p3 + 20) = 0;
-    at<int32_t>(p3 + 28) = 0;
-    q128 q1 = g::q_001e0fd0;
-    at<q128>(p3 + 32) = q1;
-    q128 q2 = g::q_001e0fd0;
-    at<q128>(p3 + 48) = q2;
-    vu.hset(2, q1.hi);
-    vu.hset(3, q2.hi);
-    tick(8);
-    const int32_t n4 = CAM_get_target_riding_obj((uint32_t)p2 + 572);
-    tick(8);
-    const int32_t n5 = CAM_act_ray_check_for_camera(0, (uint32_t)p2 + 1312, fr, n1, 0, n4, fr);
-    uint64_t w1 = vu.hget(2);
-    uint64_t w2 = vu.hget(3);
-    at<int32_t>(p3 + 16) = n5;
-    if (n5 == 1)
-    {
-        at<float>(p3 + 20) = x4;
-        at<float>(p3 + 24) = x2;
-        at<int32_t>(p3 + 28) = 0;
-        q128 q3 = at<q128>((uint32_t)p2 + 1312);
-        at<q128>(p3 + 32) = q3;
-        q128 q4 = at<q128>(fr);
-        at<q128>(p3 + 48) = q4;
-        w1 = q3.hi;
-        w2 = q4.hi;
-    }
-    p1->i32_0000 = p1->i32_0000 + 1;
-    vu.hset(2, w1);
-    vu.hset(3, w2);
-}
-
-// begin_and_update_get_yaw_pitch_camera_target_visible_angle_manager (0x1415690)
-int32_t begin_and_update_get_yaw_pitch_camera_target_visible_angle_manager(int32_t n1, gptr<S8612> p1, gptr<S2775> p2, gptr<S1105> p3, int32_t n2, int32_t n3, int32_t n4, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, float x9, uint32_t sp)
-{
-    const uint32_t fr = sp - 208;
-    float x10{}, xd{}, x11{}, x12{}, x13{};
-    int32_t n5{}, n6{}, n8{}, n9{}, n10{}, n11{}, n13{}, n7{};
-    uint32_t p4{}, p5{}, p6{}, n12{}, p7{}, p8{};
-    at<int32_t>(fr + 84) = n1;
-    at<int32_t>(fr + 80) = 0;
-    x10 = p3->f32_0a94;
-    at<float>(at<int32_t>(fr + 84)) = x2;
-    p1->f32_0000 = x3;
-    tick(8);
-    gamecore_sub_01415A48(fr + 80, fr, p2, n2, n3, n4, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
-    tick(8);
-    n5 = gamecore_sub_01415AB8(at<int32_t>(fr + 80), fr, p2, p3);
-    n6 = at<int32_t>(fr + 80);
-    if (n5 < 0)
-        return 0;
-    if (n6 != 1)
-    {
-        n8 = n5 + 1 >= n6 ? 0 : n5 + 1;
-        n9 = n5 - 1 < 0 ? n6 - 1 : n5 - 1;
-        if (n9 != n8)
-        {
-            p4 = fr + (n5 << 2);
-            p5 = fr + (n9 << 2);
-            tick(8);
-            n10 = GAMEUTIL_is_between_yaw_and_yaw(x10, at<float>(at<int32_t>(p4) + 4), at<float>(at<int32_t>(p5) + 4), xd);
-            if (n10 == 1)
-                n5 = n8;
-            else
-            {
-                p6 = fr + (n8 << 2);
-                tick(8);
-                n11 = GAMEUTIL_is_between_yaw_and_yaw(x10, at<float>(at<int32_t>(p4) + 4), at<float>(at<int32_t>(p6) + 4), xd);
-                if (n11 == 1)
-                {
-                    n12 = n9 << 2;
-                    goto L_1415814;
-                }
-                tick(8);
-                x11 = GAMEUTIL_get_difference_yaw_and_yaw(at<float>(at<int32_t>(p5) + 4), at<float>(at<int32_t>(p4) + 4));
-                tick(8);
-                x12 = GAMEUTIL_get_difference_yaw_and_yaw(at<float>(at<int32_t>(p6) + 4), at<float>(at<int32_t>(p4) + 4));
-                n5 = fin(x11) >= fin(x12) ? int32_t(n8) : int32_t(n9);
-            }
-        }
-        else
-        {
-            tick(8);
-            n13 = GAMEUTIL_is_between_yaw_and_yaw(x10, at<float>(at<int32_t>(fr + (n5 << 2)) + 4), at<float>(at<int32_t>(fr + (n8 << 2)) + 4), xd);
-            n5 = n13 != 1 ? n8 : n5;
-        }
-    }
-    n12 = n5 << 2;
-L_1415814:;
-    p7 = fr + n12;
-    tick(8);
-    n7 = gamecore_sub_01415BB8(at<int32_t>(p7), p2, p3, x3);
-    if (n7 != 1)
-    {
-        p8 = at<int32_t>(p7);
-        x13 = at<float>(p8 + 4);
-        p2->f32_03d4 = x13;
-        p2->f32_03d8 = at<float>(p8 + 8);
-        at<float>(at<int32_t>(fr + 84)) = x13;
-        p2->i32_03d0 = 1;
-        return 1;
-    }
-    at<float>(at<int32_t>(fr + 84)) = p2->f32_03d4;
-    return n7;
-}
-
-// constructor_camera_target_visible_angle_manager (0x14158c0)
-void constructor_camera_target_visible_angle_manager(gptr<S8618> p1)
-{
-    reset_camera_target_visible_angle_manager(p1);
-    set_parameter_camera_target_visible_angle_manager(p1, 15, 1.8e+02f, 2.0f);
-}
-
-// set_parameter_camera_target_visible_angle_manager (0x1415900)
-void set_parameter_camera_target_visible_angle_manager(gptr<S8626> p1, uint32_t n1, float x1, float x2)
-{
-    p1->i32_03dc = n1;
-    if (((int32_t)(n1 + (n1 >> 31)) >> 1) << 1 == n1 - 1)
-        p1->i32_03dc = n1 + 1;
-    int32_t n2 = p1->i32_03dc;
-    if (n2 >= 21)
-    {
-        p1->i32_03dc = 20;
-        n2 = 20;
-    }
-    p1->f32_03e4 = x2;
-    const float x3 = fin(x1) * 0.017453292f;
-    p1->f32_03e0 = x3;
-    p1->f32_03e8 = fdiv(x3, (float)n2);
-}
-
-// reset_camera_target_visible_angle_manager (0x1415970)
-void reset_camera_target_visible_angle_manager(gptr<S8618> p1)
-{
-    const slot::Vu vu = slot::vufile();
-    p1->i32_0000 = 0;
-    uint32_t p2 = (uint32_t)p1 + 16;
-    int32_t n1 = 19;
-    q128 q1{}, q2{};
-    for (;;)
-    {
-        at<int32_t>(p2) = 0;
-        at<int32_t>(p2 + 8) = 0;
-        at<int32_t>(p2 + 4) = 0;
-        at<int32_t>(p2 + 12) = 0;
-        q1 = at<q128>(g::a_001e0fd0);
-        at<q128>(p2 + 16) = q1;
-        q2 = at<q128>(g::a_001e0fd0);
-        at<q128>(p2 + 32) = q2;
-        if (n1 - 1 < 0)
-            break;
-        p2 += 48;
-        n1 -= 1;
-    }
-    p1->i32_03d0 = 0;
-    p1->f32_03d4 = 0.0f;
-    p1->f32_03d8 = 0.0f;
-    vu.hset(2, q1.hi);
-    vu.hset(3, q2.hi);
-}
-
-// doit_camera_target_visible_angle_manager (0x14159c8)
-void doit_camera_target_visible_angle_manager(gptr<S8627> p1, int32_t n1, int32_t n2, float x1, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
-    uint64_t w2 = static_cast<uint64_t>(vu.hget(3));
-    const uint32_t fr = sp - 16;
-    const float x2 = fin(x1);
-    uint32_t p2 = (uint32_t)p1 + 16;
-    int32_t n3 = 19;
-    for (;;)
-    {
-        tick(32);
-        const float x3 = p1->f32_03e4;
-        if (at<int32_t>(p2) == 1)
-        {
-            const float x4 = fin(at<float>(p2 + 12)) + x2;
-            at<float>(p2 + 12) = x4;
-            if (fin(x3) <= x4)
-            {
-                at<int32_t>(p2) = 0;
-                at<int32_t>(p2 + 8) = 0;
-                at<int32_t>(p2 + 4) = 0;
-                at<int32_t>(p2 + 12) = 0;
-                q128 q1 = at<q128>(g::a_001e0fd0);
-                at<q128>(p2 + 16) = q1;
-                q128 q2 = at<q128>(g::a_001e0fd0);
-                at<q128>(p2 + 32) = q2;
-                w1 = q1.hi;
-                w2 = q2.hi;
-            }
-        }
-        if (n3 - 1 < 0)
-            break;
-        p2 += 48;
-        n3 -= 1;
-    }
-    vu.hset(2, w1);
-    vu.hset(3, w2);
-    gamecore_sub_014154F0(p1, n1, n2, fr + 16);
-}
-
-// gamecore_sub_01415A48 (0x1415a48)
-void gamecore_sub_01415A48(gptr<S8629> p1, uint32_t p2, int32_t n1, int32_t n2, int32_t n3, int32_t n4, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, float x9, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    p1->i32_0000 = 0;
-    int32_t n5 = n1 + 16;
-    int32_t n6 = 19;
-    for (;;)
-    {
-        tick(32);
-        if (at<int32_t>(n5) == 1)
-        {
-            at<int32_t>((p1->i32_0000 << 2) + p2) = n5;
-            p1->i32_0000 = p1->i32_0000 + 1;
-        }
-        if (n6 - 1 < 0)
-            break;
-        n5 += 48;
-        n6 -= 1;
-    }
-    qsort_(p2, p1->i32_0000, 4ull, g::a_01415ca0, p2, n2, n3, n4, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr + 16);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::is_hit_cam_opt_leave_collision_attribute(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140f1d0u); e.si(2, nb::is_hit_cam_opt_leave_collision_attribute(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
+void is_hit_cam_opt_leave_collision_attribute_0x140f1d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::is_hit_cam_opt_leave_collision_attribute(m, c, r); }
+void lift_d1::create_camera_collisionDB(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140f2d8u); nb::create_camera_collisionDB(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.f(12), e.f(13), e.f(14), e.i(29)); }
+void create_camera_collisionDB_0x140f2d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::create_camera_collisionDB(m, c, r); }
+void lift_d1::get_camera_collision_data_base_filter_radius(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140f418u); e.sf(0, nb::get_camera_collision_data_base_filter_radius(e.f(12), e.f(13), e.f(14))); }
+void get_camera_collision_data_base_filter_radius_0x140f418(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_camera_collision_data_base_filter_radius(m, c, r); }
+void lift_d1::camera_collision_check_with_keep(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140f448u); float r1; e.si(2, nb::camera_collision_check_with_keep(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(29), r1)); e.sf(0, r1); }
+void camera_collision_check_with_keep_0x140f448(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::camera_collision_check_with_keep(m, c, r); }
+void lift_d1::check_camera_position_float_by_collision(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140f618u); e.si(2, nb::check_camera_position_float_by_collision(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.f(12), e.f(13), e.i(29))); }
+void check_camera_position_float_by_collision_0x140f618(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::check_camera_position_float_by_collision(m, c, r); }
+void lift_d1::get_camera_position_float_by_hit_collision(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140f7d0u); nb::get_camera_position_float_by_hit_collision(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.f(12), e.f(13), e.i(29)); }
+void get_camera_position_float_by_hit_collision_0x140f7d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_camera_position_float_by_hit_collision(m, c, r); }
+void lift_d1::constructor_camera_collision_data(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140f9e8u); nb::constructor_camera_collision_data(e.i(4), e.i(29)); }
+void constructor_camera_collision_data_0x140f9e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::constructor_camera_collision_data(m, c, r); }
+void lift_d1::reset_camera_collision_data_except_slide_move_ratio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140fa28u); nb::reset_camera_collision_data_except_slide_move_ratio(e.i(4), e.i(29)); }
+void reset_camera_collision_data_except_slide_move_ratio_0x140fa28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::reset_camera_collision_data_except_slide_move_ratio(m, c, r); }
+void lift_d1::gamecore_sub_0140FA58(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140fa58u); e.si(2, nb::gamecore_sub_0140FA58(e.i(4), e.i(5))); }
+void gamecore_sub_0140FA58_0x140fa58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0140FA58(m, c, r); }
+void lift_d1::gamecore_sub_0140FAD8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140fad8u); float r1; e.si(2, nb::gamecore_sub_0140FAD8(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
+void gamecore_sub_0140FAD8_0x140fad8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0140FAD8(m, c, r); }
+void lift_d1::gamecore_sub_0140FB20(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140fb20u); nb::gamecore_sub_0140FB20(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.f(12), e.f(13), e.f(14), e.i(29)); }
+void gamecore_sub_0140FB20_0x140fb20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0140FB20(m, c, r); }
+void lift_d1::gamecore_sub_0140FCB0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140fcb0u); e.si(2, nb::gamecore_sub_0140FCB0(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29))); }
+void gamecore_sub_0140FCB0_0x140fcb0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0140FCB0(m, c, r); }
+void lift_d1::gamecore_sub_0140FE00(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140fe00u); e.sf(0, nb::gamecore_sub_0140FE00(e.i(4), e.i(5), e.i(6))); }
+void gamecore_sub_0140FE00_0x140fe00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0140FE00(m, c, r); }
+void lift_d1::gamecore_sub_0140FE20(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140fe20u); e.sf(0, nb::gamecore_sub_0140FE20(e.i(4), e.i(5), e.i(6), e.i(7))); }
+void gamecore_sub_0140FE20_0x140fe20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0140FE20(m, c, r); }
+void lift_d1::gamecore_sub_0140FE50(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140fe50u); e.sf(0, nb::gamecore_sub_0140FE50(e.i(4), e.i(5), e.i(6))); }
+void gamecore_sub_0140FE50_0x140fe50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0140FE50(m, c, r); }
 void lift_d1::gamecore_sub_0140FE70(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140fe70u); e.si(2, nb::gamecore_sub_0140FE70(e.f(12))); }
 void gamecore_sub_0140FE70_0x140fe70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0140FE70(m, c, r); }
 void lift_d1::constructor_camera_default_angle(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140fea0u); nb::constructor_camera_default_angle(e.i(4), e.i(29)); }
@@ -4442,6 +4363,8 @@ void lift_d1::get_place_status_camera_place_status(uint8_t *, R5900Context *c, P
 void get_place_status_camera_place_status_0x1413340(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_place_status_camera_place_status(m, c, r); }
 void lift_d1::get_manage_obj_camera_place_status(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1413348u); e.si(2, nb::get_manage_obj_camera_place_status(e.i(4))); }
 void get_manage_obj_camera_place_status_0x1413348(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_manage_obj_camera_place_status(m, c, r); }
+void lift_d1::get_mode_condition_segment_camera_place_status(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1413350u); e.si(2, nb::get_mode_condition_segment_camera_place_status(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void get_mode_condition_segment_camera_place_status_0x1413350(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_mode_condition_segment_camera_place_status(m, c, r); }
 void lift_d1::get_hit_camera_region_camera_place_status(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1413408u); e.si(2, nb::get_hit_camera_region_camera_place_status(e.i(4))); }
 void get_hit_camera_region_camera_place_status_0x1413408(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_hit_camera_region_camera_place_status(m, c, r); }
 void lift_d1::get_cutout_mode_manager_segment_camera_place_status(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1413410u); e.si(2, nb::get_cutout_mode_manager_segment_camera_place_status(e.i(4), e.i(5), e.i(29))); }
@@ -4518,36 +4441,4 @@ void lift_d1::get_attr_camera_target_lost_angle(uint8_t *, R5900Context *c, PS2R
 void get_attr_camera_target_lost_angle_0x1414e60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_attr_camera_target_lost_angle(m, c, r); }
 void a6ad::is_exist_camera_target_lost_angle(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1414e68u); e.si(2, nb::is_exist_camera_target_lost_angle(e.i(4))); }
 void is_exist_camera_target_lost_angle_0x1414e68(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::is_exist_camera_target_lost_angle(m, c, r); }
-void lift_d1::gamecore_sub_01414E78(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1414e78u); e.si(2, nb::gamecore_sub_01414E78(e.i(4))); }
-void gamecore_sub_01414E78_0x1414e78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01414E78(m, c, r); }
-void lift_d1::gamecore_sub_01414EB0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1414eb0u); e.si(2, nb::gamecore_sub_01414EB0(e.i(4), e.i(5))); }
-void gamecore_sub_01414EB0_0x1414eb0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01414EB0(m, c, r); }
-void lift_d1::gamecore_sub_01414F60(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1414f60u); nb::gamecore_sub_01414F60(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29)); }
-void gamecore_sub_01414F60_0x1414f60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01414F60(m, c, r); }
-void lift_d1::gamecore_sub_01415128(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1415128u); nb::gamecore_sub_01415128(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.f(12), e.i(29)); }
-void gamecore_sub_01415128_0x1415128(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01415128(m, c, r); }
-void lift_d1::gamecore_sub_01415158(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1415158u); nb::gamecore_sub_01415158(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29)); }
-void gamecore_sub_01415158_0x1415158(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01415158(m, c, r); }
-void lift_d1::gamecore_sub_01415248(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1415248u); e.si(2, nb::gamecore_sub_01415248(e.i(4), e.i(5), e.i(6), e.i(29))); }
-void gamecore_sub_01415248_0x1415248(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01415248(m, c, r); }
-void lift_d1::gamecore_sub_01415388(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1415388u); nb::gamecore_sub_01415388(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29)); }
-void gamecore_sub_01415388_0x1415388(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01415388(m, c, r); }
-void lift_d1::gamecore_sub_014154F0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14154f0u); nb::gamecore_sub_014154F0(e.i(4), e.i(5), e.i(6), e.i(29)); }
-void gamecore_sub_014154F0_0x14154f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014154F0(m, c, r); }
-void lift_d1::begin_and_update_get_yaw_pitch_camera_target_visible_angle_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1415690u); e.si(2, nb::begin_and_update_get_yaw_pitch_camera_target_visible_angle_manager(e.i(4), e.i(5), e.i(6), e.i(7), e.i(9), e.i(10), e.i(11), e.f(0), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void begin_and_update_get_yaw_pitch_camera_target_visible_angle_manager_0x1415690(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::begin_and_update_get_yaw_pitch_camera_target_visible_angle_manager(m, c, r); }
-void a6ad::is_exist_camera_target_visible_angle(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14158b8u); e.si(2, nb::is_exist_camera_target_visible_angle(e.i(4))); }
-void is_exist_camera_target_visible_angle_0x14158b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::is_exist_camera_target_visible_angle(m, c, r); }
-void lift_d1::constructor_camera_target_visible_angle_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14158c0u); nb::constructor_camera_target_visible_angle_manager(e.i(4)); }
-void constructor_camera_target_visible_angle_manager_0x14158c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::constructor_camera_target_visible_angle_manager(m, c, r); }
-void lift_d1::set_parameter_camera_target_visible_angle_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1415900u); nb::set_parameter_camera_target_visible_angle_manager(e.i(4), e.i(5), e.f(12), e.f(13)); }
-void set_parameter_camera_target_visible_angle_manager_0x1415900(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::set_parameter_camera_target_visible_angle_manager(m, c, r); }
-void lift_d1::reset_camera_target_visible_angle_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1415970u); nb::reset_camera_target_visible_angle_manager(e.i(4)); }
-void reset_camera_target_visible_angle_manager_0x1415970(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::reset_camera_target_visible_angle_manager(m, c, r); }
-void lift_d1::doit_camera_target_visible_angle_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14159c8u); nb::doit_camera_target_visible_angle_manager(e.i(4), e.i(5), e.i(7), e.f(12), e.i(29)); }
-void doit_camera_target_visible_angle_manager_0x14159c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::doit_camera_target_visible_angle_manager(m, c, r); }
-void lift_d1::end_get_yaw_pitch_camera_target_visible_angle_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1415a40u); nb::end_get_yaw_pitch_camera_target_visible_angle_manager(e.i(4)); }
-void end_get_yaw_pitch_camera_target_visible_angle_manager_0x1415a40(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::end_get_yaw_pitch_camera_target_visible_angle_manager(m, c, r); }
-void lift_d1::gamecore_sub_01415A48(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1415a48u); nb::gamecore_sub_01415A48(e.i(4), e.i(5), e.i(6), e.i(9), e.i(10), e.i(11), e.f(0), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
-void gamecore_sub_01415A48_0x1415a48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01415A48(m, c, r); }
 #endif

@@ -420,12 +420,6 @@ void GetDamagerClassDamageSheetType(uint8_t *rdram, R5900Context *ctx, PS2Runtim
     { const uint32_t a2_4 = Ps2GprU32(ctx, 4); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 5)}; const uint32_t a2_r = typed::GetDamagerClassDamageSheetType(rdram, runtime, a2_4, a3_xo); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 5, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
-// KickParticleGetResourceId (0x1169778-0x11697a0)
-void KickParticleGetResourceId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); A7_IN(93); const uint64_t a2_r = typed::KickParticleGetResourceId(rdram, runtime, a2_2, a2_4); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
 // manager_sub_011697E8 (0x11697e8-0x1169800)
 void manager_sub_011697E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

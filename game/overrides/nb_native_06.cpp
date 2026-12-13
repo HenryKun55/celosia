@@ -4746,16 +4746,6 @@ int32_t iosGetSin(int32_t n1, float &r_f0)
     return n2;
 }
 
-// iosGetCos (0x1be1e8)
-int32_t iosGetCos(int32_t n1, float &r_f0)
-{
-    uint32_t nd{};
-    float x1{};
-    const int32_t n2 = slot::iosGetCosf((float)n1 * 4.6566098e-10f * 3.1415925f, x1, nd, 0x0u);
-    r_f0 = x1;
-    return n2;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
@@ -4913,6 +4903,8 @@ void lift_d1::MultiCurrentQuaternionL(uint8_t *, R5900Context *c, PS2Runtime *) 
 void MultiCurrentQuaternionL_0x1bb900(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::MultiCurrentQuaternionL(m, c, r); }
 void lift_d1::InvertCurrentQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb958u); e.si(2, nb::InvertCurrentQuaternion()); }
 void InvertCurrentQuaternion_0x1bb958(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InvertCurrentQuaternion(m, c, r); }
+void lift_d1::SetCurrentQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb988u); e.si(2, nb::SetCurrentQuaternion(e.i(4))); }
+void SetCurrentQuaternion_0x1bb988(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetCurrentQuaternion(m, c, r); }
 void a9ad::RotCurrentQuaternionX(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb9b0u); float r1; e.si(2, nb::RotCurrentQuaternionX(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void RotCurrentQuaternionX_0x1bb9b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a9ad::RotCurrentQuaternionX(m, c, r); }
 void a9ad::RotCurrentQuaternionY(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bba38u); float r1; e.si(2, nb::RotCurrentQuaternionY(e.i(4), e.i(29), r1)); e.sf(0, r1); }
@@ -4974,5 +4966,4 @@ void iosGetAlignSinCosf_0x1bdd78(uint8_t *m, R5900Context *c, PS2Runtime *r) { l
 void a9ad::iosGetSinCos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be168u); e.si(2, nb::iosGetSinCos(e.i(4), e.i(5))); }
 void iosGetSinCos_0x1be168(uint8_t *m, R5900Context *c, PS2Runtime *r) { a9ad::iosGetSinCos(m, c, r); }
 void iosGetSin_0x1be1a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be1a8u); float r1; e.si(2, nb::iosGetSin(e.i(4), r1)); e.sf(0, r1); }
-void iosGetCos_0x1be1e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be1e8u); float r1; e.si(2, nb::iosGetCos(e.i(4), r1)); e.sf(0, r1); }
 #endif

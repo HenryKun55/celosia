@@ -35,12 +35,6 @@ inline uint64_t kernel_sub_001C1538_x7(uint8_t *, [[maybe_unused]] PS2Runtime *r
     return z2::kernel_sub_001C1538_x7(xo);
 }
 
-// GAMEUTIL_get_segment_num_and_data_x7 (0x107f078): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a1 xo[1]=a2; VU0 in -, out -) // z3: the body is z2::GAMEUTIL_get_segment_num_and_data_x7 (tools/z3b_rewrite.py)
-inline uint32_t GAMEUTIL_get_segment_num_and_data_x7(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo = nullptr)
-{
-    return z2::GAMEUTIL_get_segment_num_and_data_x7(a0, a1, xo);
-}
-
 // GetCharacterClass_x7 (0x10c0a70): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a0 xo[1]=a1; VU0 in h5, out h2) // z3: the body is z2::GetCharacterClass_x7 (tools/z3b_rewrite.py)
 inline uint64_t GetCharacterClass_x7(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2, uint64_t io_h5, uint64_t *xo = nullptr)
 {
@@ -372,12 +366,6 @@ inline float SetLayoutClassScaleElem(uint8_t *, [[maybe_unused]] PS2Runtime *rt,
 inline uint64_t getLayoutClassCollisionIndepSurfBoundary(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vf29, a4::vec4 &io_vf30, a4::vec4 &io_vf31, a4::vec4 &io_vacc, uint64_t &io_h3, uint64_t *xo = nullptr)
 {
     return z2::getLayoutClassCollisionIndepSurfBoundary(a0, a1, a2, sp, f12, f13, f14, f15, f16, f17, f18, f19, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vf17, io_vf29, io_vf30, io_vf31, io_vacc, io_h3, xo);
-}
-
-// KickParticleGetResourceId (0x1169778): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out -, 64-bit inputs a0, frame 16 bytes, 0 slot accesses) // z3: the body is z2::KickParticleGetResourceId (tools/z3b_rewrite.py)
-inline uint64_t KickParticleGetResourceId(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t w64_a0)
-{
-    return z2::KickParticleGetResourceId(v0, w64_a0);
 }
 
 // getPlayerMaxHp (0x13583f8): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a0; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::getPlayerMaxHp (tools/z3b_rewrite.py)
@@ -882,42 +870,6 @@ inline uint64_t LinkSecureParentInfoByGP(uint8_t *ram, [[maybe_unused]] PS2Runti
     __builtin_unreachable();
 }
 
-// CharaCtrlSetOutsideScriptCtrlStatus (0x10cc370): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=a0 xo[1]=a1; VU0 in h5, out h2)
-inline uint64_t CharaCtrlSetOutsideScriptCtrlStatus(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t io_h5, uint64_t *xo = nullptr)
-{
-    uint64_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h5 = io_h5;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967264))));
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    { (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL)); A3_CHARGE(); uint64_t a7c[2] = {0u, 0u}; v0 = GetCharacterClass_x7(ram, rt, a0, h2, h5, a7c); a1 = a7c[1]; }
-    { const bool c = (int64_t)v0 != 0; (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); if (c) goto L_10cc3d8; }
-    { (s0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL)); A3_CHARGE(); uint64_t a7c[3] = {0u, 0u, a1}; v0 = GetLayoutClass(ram, rt, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2, a7c); a1 = a7c[2]; }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 292))));
-    { const bool c = (int64_t)v1 == 0; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 192)))); if (c) goto L_10cc3cc; }
-    { A3_CHARGE(); v0 = a1_sx64(GetGeometryPointerObject(ram, rt, (uint32_t)a0)); }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 22))));
-    (v1 = (uint64_t)(uint32_t)((uint8_t)A1_R8B((uint32_t)v0, 8)));
-    { const bool c = (int64_t)v1 != (int64_t)a1; (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL)); if (c) goto L_10cc3cc; }
-    { A3_CHARGE(); uint64_t a7c[2] = {0u, 0u}; v0 = GetCharacterClass_x7(ram, rt, a0, h2, h5, a7c); a0 = a7c[0]; a1 = a7c[1]; }
-    (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-L_10cc3cc:;
-    (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    if ((int64_t)v0 == 0) goto L_10cc3f4;
-L_10cc3d8:;
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 2344))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    (v0 = (uint64_t)(A1_R64B((uint32_t)a0, 0)));
-    (v1 = (uint64_t)(RC_U64X(v1) << ((uint32_t)s1 & 0x3F)));
-    (v0 = (uint64_t)(v0 | v1));
-    A1_W64B((uint32_t)a0, 0, v0);
-L_10cc3f4:;
-    { (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 32)))); if (xo) { xo[0] = a0; xo[1] = a1; } io_h2 = h2; return v0; }
-    __builtin_unreachable();
-}
-
 // manager_sub_010DF590 (0x10df590): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h2, frame 16 bytes, 0 slot accesses)
 inline uint64_t manager_sub_010DF590(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
 {
@@ -1170,69 +1122,6 @@ L_13a7580:;
     A1_W32B((uint32_t)s0, 3256, 0u);
 L_13a75e8:;
     { if (xo) { xo[0] = a0; xo[1] = a1; xo[2] = a1_sx64(a2); xo[3] = a1_sx64(a3); xo[4] = t0; } io_vf4 = vf4; io_vf5 = vf5; io_vf6 = vf6; io_h2 = h2; io_h8 = h8; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
-}
-
-// get_mode_condition_segment_camera_place_status (0x1413350): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=a1 xo[1]=a2; VU0 in -, out h2, relocated calls 2, break, frame 32 bytes, 0 slot accesses)
-inline uint64_t get_mode_condition_segment_camera_place_status(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, float f0, float f1, float f2, float f3, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, float f24, float f25, float f26, float f27, float f28, float f29, float f30, float f31, uint64_t &io_h2, uint64_t *xo = nullptr)
-{
-    uint64_t v0 = 0;
-    uint32_t v1 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    uint64_t h2 = io_h2;
-    bool a3xw0 = false;
-    bool a3xw1 = false;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (s1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    { const bool c = (int64_t)a1 != (int64_t)v0; A1_W32B((uint32_t)s0, 0, 0u); if (c) goto L_1413380; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 12))));
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 20)))); a3xw0 = true;
-    goto L_14133ac;
-L_1413380:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2))));
-    if ((int64_t)a1 != (int64_t)v0) { { const uint32_t _dynInsn = A1_R32(0x1413388u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } goto L_14133c0; }
-    { (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a2, 4)))); A3_CHARGE(); v0 = GetLayoutClass(ram, rt, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 424)))); a3xw0 = true;
-    if ((int64_t)a1 == 0) { (v0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL)); goto L_14133f0; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a1, 0)))); a3xw0 = true;
-    { const bool c = (int64_t)a1 == 0; (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL)); if (c) goto L_14133ec; }
-L_14133ac:;
-    { (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 36)))); a3xw0 = true; A3_CHARGE(); uint64_t a7c[2] = {0u, a2}; v0 = a1_sx64(GAMEUTIL_get_segment_num_and_data_x7(ram, rt, a0, a1, a7c)); a1 = a7c[0]; a2 = a7c[1]; a3xw0 = true; a3xw1 = true; }
-    (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    goto L_14133ec;
-L_14133c0:;
-    { const uint32_t _dynInsn = A1_R32(0x14133C0u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, _dynSimm)))); }
-    { const bool c = (int64_t)a0 == 0; { const uint32_t _dynInsn = A1_R32(0x14133C8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } if (c) goto L_14133e8; }
-    { const uint32_t _dynInsn = A1_R32(0x14133CCu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)A1_R32(ADD32((uint32_t)v0, _dynSimm))))); }
-    if ((int64_t)(int32_t)v1 == (int64_t)a0) goto L_14133e8;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 12))));
-    A1_W32B((uint32_t)s0, 0, (uint32_t)v0);
-    (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)a0, 16))));
-    goto L_14133ec;
-L_14133e8:;
-    A6_BREAK(0x14133E8u);
-L_14133ec:;
-    (v0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-L_14133f0:;
-    { if (xo) { if (a3xw0) xo[0] = a1; if (a3xw1) xo[1] = a2; } io_h2 = h2; return v0; }
-    __builtin_unreachable();
-}
-
-// gamecore_sub_01426218 (0x1426218): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h2, relocated calls 1, frame 16 bytes, 0 slot accesses)
-inline uint64_t gamecore_sub_01426218(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2)
-{
-    uint64_t h2 = io_h2;
-    if ((int64_t)a0 == 0) goto L_1426238;
-    { A3_CHARGE(); v0 = GetLayoutClass(ram, rt, a0, f12, f13, f14, f15, f16, f17, f18, f19, h2); }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B((uint32_t)v0, 428))));
-    goto L_1426240;
-L_1426238:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)15 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)16960));
-L_1426240:;
-    { io_h2 = h2; return v0; }
     __builtin_unreachable();
 }
 

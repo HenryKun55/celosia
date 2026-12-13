@@ -834,18 +834,6 @@ namespace decomp_skeleton
     // the root's sibling (-1) when it has none (the original's last load).
     // a1 == 0 (the pose without quaternions, 010B8798) and helper sites that
     // name other functions: the recompiled code.
-    bool motionMatrixSites(uint8_t *rdram)
-    {
-        static constexpr uint32_t kSites[14][2] = {{0x010B1DA8u, 0x001BB988u}, {0x010B1DB0u, 0x001B8620u}, {0x010B1DB8u, 0x001B8878u},
-                                                   {0x010B1DD8u, 0x001BBB48u}, {0x010B1DE0u, 0x001B8638u}, {0x010B1DF0u, 0x001BB8A8u},
-                                                   {0x010B1EB4u, 0x001B8878u}, {0x010B1EBCu, 0x001B8CD0u}, {0x010B1ECCu, 0x001B8C90u},
-                                                   {0x010B1ED4u, 0x001BB868u}, {0x010B1F24u, 0x010B8590u}, {0x010B1F2Cu, 0x001B8650u},
-                                                   {0x010B1F34u, 0x001BBC08u}, {0x010B1F58u, 0x010B8590u}};
-        for (const auto &s : kSites)
-            if (sotc_decomp::jalTarget(rdram, s[0]) != s[1])
-                return false;
-        return true;
-    }
     // ---- Round 49: GetMotionMatrix's pose for the Cortex-A9 ----
     //
     // The same VU0 operations as Fast above (round 26 / 35 / 41), in the same
@@ -1485,6 +1473,161 @@ namespace decomp_skeleton
         }
     }
 
+    // Round NB14: GetMotionMatrix with a1 = 0 (no quaternion array), the recompiled code's statements of that path in their order
+    // (build/agent-scratch/x1/runner/GetMotionMatrix_0x10b1d60.cpp 0x10b1d60..0x10b1dc4, then 0x10b1f68..0x10b20e0): the frame and its
+    // saves, SetCurrentQuaternion (the relocated lui / addiu pair at 0x10b1d64 / 0x10b1d78, read live), iosUnitCurrentMatrix,
+    // iosTransCurrentMatrix(t0); the root bone (a2 + 8): its sibling word (+0x34) kept at sp + 0xa8, iosPushCurrentMatrix,
+    // MultiCurrentQuaternion(a3); a3's quaternion normalised in place (VU0: vrsqrt, the status word as the code leaves it) and turned
+    // into the matrix at sp + 0x50 (the code's vopmula / vmadd / vmove sequence), vf0 at sp + 0x80, the root's +0x10 times t1's qword
+    // (xyz) at sp + 0x90, 1.0 at sp + 0x9c; iosTransCurrentMatrix, iosMulCurrentMatrixR(sp + 0x50), iosGetCurrentMatrix(a0 + 0);
+    // the child walk 0x10b8798 (a0 the root's child, a1 a0, a2 a2, a3 a3, t0 t1) unless the child is -1, iosPopCurrentMatrix, the
+    // same walk for the root's sibling unless it is -1; the saves back. Every register the code writes to the context is written
+    // the same (the scratch values it keeps only in its locals are not), the jal targets read from the code words as the code does
+    // (constant in the ELF: 0x1bb988, 0x1b8620, 0x1b8878, 0x1b8638, 0x1bb8a8, 0x1b8cd0, 0x1b8c90, 0x1b8650, none linker-written).
+    // The beqz on s4 (= a1, saved by the three callees before it: nb_abi MAY) is taken: the caller checked a1 = 0.
+    void motionMatrixNoQuats(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        using sotc_decomp::callGuest;
+        using sotc_decomp::codeWord;
+        using sotc_decomp::jalTarget;
+        const uint32_t sp = GPR_U32(ctx, 29) - 0x100u;
+        SET_GPR_S32(ctx, 29, sp);
+        SET_GPR_S32(ctx, 2, (codeWord(rdram, 0x010B1D64u) & 0xFFFFu) << 16); // lui v0, (relocated)
+        WRITE64(sp + 0xB0u, GPR_U64(ctx, 16));
+        SET_GPR_U64(ctx, 16, GPR_U64(ctx, 8)); // s0 = t0
+        WRITE64(sp + 0xE0u, GPR_U64(ctx, 22));
+        SET_GPR_U64(ctx, 22, GPR_U64(ctx, 4)); // s6 = a0
+        SET_GPR_S32(ctx, 4, GPR_U32(ctx, 2) + static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(codeWord(rdram, 0x010B1D78u) & 0xFFFFu))));
+        WRITE64(sp + 0xD0u, GPR_U64(ctx, 20));
+        WRITE64(sp + 0xD8u, GPR_U64(ctx, 21));
+        SET_GPR_U64(ctx, 21, GPR_U64(ctx, 7)); // s5 = a3
+        WRITE64(sp + 0xE8u, GPR_U64(ctx, 23));
+        SET_GPR_U64(ctx, 23, GPR_U64(ctx, 6)); // s7 = a2
+        WRITE64(sp + 0xF0u, GPR_U64(ctx, 30));
+        SET_GPR_U64(ctx, 30, GPR_U64(ctx, 9)); // fp = t1
+        WRITE64(sp + 0xB8u, GPR_U64(ctx, 17));
+        WRITE64(sp + 0xC0u, GPR_U64(ctx, 18));
+        WRITE64(sp + 0xC8u, GPR_U64(ctx, 19));
+        WRITE64(sp + 0xF8u, GPR_U64(ctx, 31));
+        SET_GPR_U64(ctx, 20, GPR_U64(ctx, 5)); // s4 = a1 (delay slot)
+        callGuest(rdram, ctx, runtime, jalTarget(rdram, 0x010B1DA8u), 0x010B1DB0u, sp); // SetCurrentQuaternion
+        callGuest(rdram, ctx, runtime, jalTarget(rdram, 0x010B1DB0u), 0x010B1DB8u, sp); // iosUnitCurrentMatrix
+        SET_GPR_U64(ctx, 4, GPR_U64(ctx, 16));                                           // a0 = s0 (delay slot)
+        callGuest(rdram, ctx, runtime, jalTarget(rdram, 0x010B1DB8u), 0x010B1DC0u, sp); // iosTransCurrentMatrix
+        SET_GPR_U64(ctx, 16, 0u);                                                        // s0 = 0 (beqz s4's delay slot)
+        // 0x10b1f68
+        SET_GPR_S32(ctx, 16, READ32(GPR_U32(ctx, 23) + 8u)); // s0 = the root bone
+        SET_GPR_U64(ctx, 17, 0u);
+        SET_GPR_U64(ctx, 20, GPR_U64(ctx, 22)); // s4 = s6
+        SET_GPR_S32(ctx, 3, READ32(GPR_U32(ctx, 16) + 0x34u));
+        SET_GPR_S32(ctx, 18, GPR_U32(ctx, 16) + 0x10u);
+        WRITE32(GPR_U32(ctx, 29) + 0xA8u, GPR_U32(ctx, 3)); // (delay slot)
+        callGuest(rdram, ctx, runtime, jalTarget(rdram, 0x010B1F7Cu), 0x010B1F84u, sp); // iosPushCurrentMatrix
+        SET_GPR_U64(ctx, 4, GPR_U64(ctx, 21));
+        SET_GPR_S32(ctx, 16, READ32(GPR_U32(ctx, 16) + 0x30u)); // s0 = the child (delay slot)
+        callGuest(rdram, ctx, runtime, jalTarget(rdram, 0x010B1F88u), 0x010B1F90u, sp); // MultiCurrentQuaternion
+        // 0x10b1f90
+        SET_GPR_U64(ctx, 3, GPR_U64(ctx, 30));
+        const uint32_t v1 = GPR_U32(ctx, 3);
+        uint32_t v0 = GPR_U32(ctx, 21); // (a local of the code: not written to the context)
+        ctx->vu0_vf[14] = _mm_castsi128_ps(READ128(v0));
+        { __m128 res = PS2_VMUL(ctx->vu0_vf[14], ctx->vu0_vf[14]); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[15] = PS2_VBLEND(ctx->vu0_vf[15], res, _mm_castsi128_ps(mask)); }
+        { __m128 res = PS2_VADD_K(1, 1, ctx->vu0_vf[15], _mm_shuffle_ps(ctx->vu0_vf[15], ctx->vu0_vf[15], _MM_SHUFFLE(1,1,1,1))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); ctx->vu0_vf[15] = _mm_blendv_ps(ctx->vu0_vf[15], res, _mm_castsi128_ps(mask)); }
+        { __m128 res = PS2_VADD_K(1, 1, ctx->vu0_vf[15], _mm_shuffle_ps(ctx->vu0_vf[15], ctx->vu0_vf[15], _MM_SHUFFLE(2,2,2,2))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); ctx->vu0_vf[15] = _mm_blendv_ps(ctx->vu0_vf[15], res, _mm_castsi128_ps(mask)); }
+        { __m128 res = PS2_VADD_K(1, 1, ctx->vu0_vf[15], _mm_shuffle_ps(ctx->vu0_vf[15], ctx->vu0_vf[15], _MM_SHUFFLE(3,3,3,3))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); ctx->vu0_vf[15] = _mm_blendv_ps(ctx->vu0_vf[15], res, _mm_castsi128_ps(mask)); }
+        { float fs = _mm_cvtss_f32(_mm_shuffle_ps(ctx->vu0_vf[0], ctx->vu0_vf[0], _MM_SHUFFLE(0,0,0,3))); float ft = _mm_cvtss_f32(_mm_shuffle_ps(ctx->vu0_vf[15], ctx->vu0_vf[15], _MM_SHUFFLE(0,0,0,0))); ctx->vu0_q = ps2VuRsqrt(ctx->vu0_status, fs, ft); }
+        { __m128 res = PS2_VMUL(ctx->vu0_vf[14], _mm_set1_ps(ctx->vu0_q)); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[15] = _mm_blendv_ps(ctx->vu0_vf[15], res, _mm_castsi128_ps(mask)); }
+        WRITE128(v0, _mm_castps_si128(ctx->vu0_vf[15]));
+        { __m128 res = PS2_VADD_K(1, 1, ctx->vu0_vf[0], _mm_shuffle_ps(ctx->vu0_vf[0], ctx->vu0_vf[0], _MM_SHUFFLE(3,3,3,3))); __m128i mask = _mm_set_epi32(0, -1, -1, -1); ctx->vu0_vf[12] = _mm_blendv_ps(ctx->vu0_vf[12], res, _mm_castsi128_ps(mask)); }
+        ctx->vu0_vf[11] = _mm_castsi128_ps(READ128(v0));
+        { __m128 res = _mm_shuffle_ps(ctx->vu0_vf[0], ctx->vu0_vf[0], _MM_SHUFFLE(0,3,2,1)); __m128i mask = _mm_set_epi32(-1, 0, 0, 0); ctx->vu0_vf[14] = _mm_blendv_ps(ctx->vu0_vf[14], res, _mm_castsi128_ps(mask)); }
+        { __m128 res = _mm_shuffle_ps(ctx->vu0_vf[0], ctx->vu0_vf[0], _MM_SHUFFLE(0,3,2,1)); __m128i mask = _mm_set_epi32(-1, 0, 0, 0); ctx->vu0_vf[15] = _mm_blendv_ps(ctx->vu0_vf[15], res, _mm_castsi128_ps(mask)); }
+        { __m128 res = _mm_shuffle_ps(ctx->vu0_vf[0], ctx->vu0_vf[0], _MM_SHUFFLE(0,3,2,1)); __m128i mask = _mm_set_epi32(-1, 0, 0, 0); ctx->vu0_vf[16] = _mm_blendv_ps(ctx->vu0_vf[16], res, _mm_castsi128_ps(mask)); }
+        { __m128 fs_yzx = _mm_shuffle_ps(ctx->vu0_vf[11], ctx->vu0_vf[11], _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(ctx->vu0_vf[12], ctx->vu0_vf[12], _MM_SHUFFLE(3,1,0,2)); __m128 res = PS2_VMUL_K(0, 1, fs_yzx, ft_zxy); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1))); }
+        { __m128 mul_res = PS2_VMUL_K(1, 1, ctx->vu0_vf[0], ctx->vu0_vf[0]); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); ctx->vu0_vf[11] = _mm_blendv_ps(ctx->vu0_vf[11], res, _mm_castsi128_ps(mask)); }
+        { __m128 mul_res = PS2_VMUL_K(1, 1, ctx->vu0_vf[11], ctx->vu0_vf[12]); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); ctx->vu0_vf[10] = _mm_blendv_ps(ctx->vu0_vf[10], res, _mm_castsi128_ps(mask)); }
+        { __m128 res = PS2_VMUL_K(1, 1, ctx->vu0_vf[11], ctx->vu0_vf[10]); __m128i mask = _mm_set_epi32(0, -1, -1, -1); ctx->vu0_vf[13] = PS2_VBLEND(ctx->vu0_vf[13], res, _mm_castsi128_ps(mask)); }
+        { __m128 fs_yzx = _mm_shuffle_ps(ctx->vu0_vf[11], ctx->vu0_vf[11], _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(ctx->vu0_vf[10], ctx->vu0_vf[10], _MM_SHUFFLE(3,1,0,2)); __m128 res = PS2_VMUL_K(1, 1, fs_yzx, ft_zxy); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1))); }
+        { __m128 mul_res = PS2_VMUL_K(1, 0, ctx->vu0_vf[10], _mm_shuffle_ps(ctx->vu0_vf[11], ctx->vu0_vf[11], _MM_SHUFFLE(3,3,3,3))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); ctx->vu0_vf[15] = _mm_blendv_ps(ctx->vu0_vf[15], res, _mm_castsi128_ps(mask)); }
+        { __m128 mul_res = PS2_VMUL_K(1, 0, ctx->vu0_vf[10], _mm_shuffle_ps(ctx->vu0_vf[11], ctx->vu0_vf[11], _MM_SHUFFLE(3,3,3,3))); __m128 res = PS2_VSUB_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); ctx->vu0_vf[16] = _mm_blendv_ps(ctx->vu0_vf[16], res, _mm_castsi128_ps(mask)); }
+        { __m128 fs_yzx = _mm_shuffle_ps(ctx->vu0_vf[13], ctx->vu0_vf[13], _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(ctx->vu0_vf[12], ctx->vu0_vf[12], _MM_SHUFFLE(3,1,0,2)); __m128 res = PS2_VMUL_K(1, 1, fs_yzx, ft_zxy); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1))); }
+        { __m128 mul_res = PS2_VMUL_K(1, 1, ctx->vu0_vf[13], ctx->vu0_vf[12]); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); ctx->vu0_vf[17] = _mm_blendv_ps(ctx->vu0_vf[17], res, _mm_castsi128_ps(mask)); }
+        { __m128 fs_yzx = _mm_shuffle_ps(ctx->vu0_vf[15], ctx->vu0_vf[15], _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(ctx->vu0_vf[12], ctx->vu0_vf[12], _MM_SHUFFLE(3,1,0,2)); __m128 res = PS2_VMUL_K(1, 1, fs_yzx, ft_zxy); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1))); }
+        { __m128 mul_res = PS2_VMUL_K(1, 1, ctx->vu0_vf[0], ctx->vu0_vf[0]); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); ctx->vu0_vf[15] = _mm_blendv_ps(ctx->vu0_vf[15], res, _mm_castsi128_ps(mask)); }
+        { __m128 res = PS2_VSUB_K(1, 1, ctx->vu0_vf[12], ctx->vu0_vf[17]); __m128i mask = _mm_set_epi32(0, -1, -1, -1); ctx->vu0_vf[14] = PS2_VBLEND(ctx->vu0_vf[14], res, _mm_castsi128_ps(mask)); }
+        { __m128i mask = _mm_set_epi32(0, -1, -1, 0); ctx->vu0_vf[17] = _mm_blendv_ps(ctx->vu0_vf[17], ctx->vu0_vf[14], _mm_castsi128_ps(mask)); }
+        { __m128i mask = _mm_set_epi32(0, 0, -1, 0); ctx->vu0_vf[14] = _mm_blendv_ps(ctx->vu0_vf[14], ctx->vu0_vf[16], _mm_castsi128_ps(mask)); }
+        { __m128i mask = _mm_set_epi32(0, 0, -1, 0); ctx->vu0_vf[16] = _mm_blendv_ps(ctx->vu0_vf[16], ctx->vu0_vf[15], _mm_castsi128_ps(mask)); }
+        { __m128i mask = _mm_set_epi32(0, 0, -1, 0); ctx->vu0_vf[15] = _mm_blendv_ps(ctx->vu0_vf[15], ctx->vu0_vf[17], _mm_castsi128_ps(mask)); }
+        { __m128i mask = _mm_set_epi32(0, -1, 0, 0); ctx->vu0_vf[14] = _mm_blendv_ps(ctx->vu0_vf[14], ctx->vu0_vf[15], _mm_castsi128_ps(mask)); }
+        { __m128i mask = _mm_set_epi32(0, -1, 0, 0); ctx->vu0_vf[15] = _mm_blendv_ps(ctx->vu0_vf[15], ctx->vu0_vf[16], _mm_castsi128_ps(mask)); }
+        { __m128i mask = _mm_set_epi32(0, -1, 0, 0); ctx->vu0_vf[16] = _mm_blendv_ps(ctx->vu0_vf[16], ctx->vu0_vf[17], _mm_castsi128_ps(mask)); }
+        const uint32_t fsp = GPR_U32(ctx, 29);
+        v0 = fsp + 0x50u;
+        WRITE128(v0, _mm_castps_si128(ctx->vu0_vf[14]));
+        WRITE128(v0 + 16u, _mm_castps_si128(ctx->vu0_vf[15]));
+        WRITE128(v0 + 32u, _mm_castps_si128(ctx->vu0_vf[16]));
+        SET_GPR_S32(ctx, 2, fsp + 0x80u);
+        WRITE128(fsp + 0x80u, _mm_castps_si128(ctx->vu0_vf[0]));
+        SET_GPR_S32(ctx, 4, fsp + 0x90u);
+        ctx->vu0_vf[5] = _mm_castsi128_ps(READ128(GPR_U32(ctx, 18)));
+        ctx->vu0_vf[6] = _mm_castsi128_ps(READ128(v1));
+        { __m128 res = PS2_VMUL(ctx->vu0_vf[5], ctx->vu0_vf[6]); __m128i mask = _mm_set_epi32(0, -1, -1, -1); ctx->vu0_vf[5] = PS2_VBLEND(ctx->vu0_vf[5], res, _mm_castsi128_ps(mask)); }
+        WRITE128(fsp + 0x90u, _mm_castps_si128(ctx->vu0_vf[5]));
+        SET_GPR_S32(ctx, 1, 0x3F800000u); // lui at, 0x3f80
+        {
+            const uint32_t bits = 0x3F800000u;
+            std::memcpy(&ctx->f[0], &bits, 4); // mtc1 at, f0
+        }
+        SET_GPR_S32(ctx, 17, GPR_U32(ctx, 17) << 6);
+        SET_GPR_S32(ctx, 18, 0xFFFFFFFFu);
+        WRITE32(fsp + 0x9Cu, 0x3F800000u);                                               // swc1 f0, 0x9c(sp) (delay slot)
+        callGuest(rdram, ctx, runtime, jalTarget(rdram, 0x010B2058u), 0x010B2060u, sp); // iosTransCurrentMatrix
+        SET_GPR_S32(ctx, 4, GPR_U32(ctx, 29) + 0x50u);                                   // (delay slot)
+        callGuest(rdram, ctx, runtime, jalTarget(rdram, 0x010B2060u), 0x010B2068u, sp); // iosMulCurrentMatrixR
+        SET_GPR_S32(ctx, 4, GPR_U32(ctx, 20) + GPR_U32(ctx, 17));                        // (delay slot)
+        callGuest(rdram, ctx, runtime, jalTarget(rdram, 0x010B2068u), 0x010B2070u, sp); // iosGetCurrentMatrix
+        {
+            const bool none = GPR_U64(ctx, 16) == GPR_U64(ctx, 18);
+            SET_GPR_U64(ctx, 4, GPR_U64(ctx, 16)); // (delay slot)
+            if (!none)
+            {
+                SET_GPR_U64(ctx, 5, GPR_U64(ctx, 22));
+                SET_GPR_U64(ctx, 6, GPR_U64(ctx, 23));
+                SET_GPR_U64(ctx, 7, GPR_U64(ctx, 21));
+                SET_GPR_U64(ctx, 8, GPR_U64(ctx, 30)); // (delay slot)
+                callGuest(rdram, ctx, runtime, 0x010B8798u, 0x010B208Cu, sp);
+            }
+        }
+        callGuest(rdram, ctx, runtime, jalTarget(rdram, 0x010B208Cu), 0x010B2094u, sp); // iosPopCurrentMatrix
+        SET_GPR_S32(ctx, 3, READ32(GPR_U32(ctx, 29) + 0xA8u));
+        {
+            const bool none = GPR_U64(ctx, 3) == GPR_U64(ctx, 18);
+            SET_GPR_U64(ctx, 4, GPR_U64(ctx, 3)); // (delay slot)
+            if (!none)
+            {
+                SET_GPR_U64(ctx, 5, GPR_U64(ctx, 22));
+                SET_GPR_U64(ctx, 6, GPR_U64(ctx, 23));
+                SET_GPR_U64(ctx, 7, GPR_U64(ctx, 21));
+                SET_GPR_U64(ctx, 8, GPR_U64(ctx, 30)); // (delay slot)
+                callGuest(rdram, ctx, runtime, 0x010B8798u, 0x010B20B4u, sp);
+            }
+        }
+        const uint32_t esp = GPR_U32(ctx, 29);
+        SET_GPR_U64(ctx, 16, READ64(esp + 0xB0u));
+        SET_GPR_U64(ctx, 17, READ64(esp + 0xB8u));
+        SET_GPR_U64(ctx, 18, READ64(esp + 0xC0u));
+        SET_GPR_U64(ctx, 19, READ64(esp + 0xC8u));
+        SET_GPR_U64(ctx, 20, READ64(esp + 0xD0u));
+        SET_GPR_U64(ctx, 21, READ64(esp + 0xD8u));
+        SET_GPR_U64(ctx, 22, READ64(esp + 0xE0u));
+        SET_GPR_U64(ctx, 23, READ64(esp + 0xE8u));
+        SET_GPR_U64(ctx, 30, READ64(esp + 0xF0u));
+        SET_GPR_U64(ctx, 31, READ64(esp + 0xF8u));
+        SET_GPR_S32(ctx, 29, esp + 0x100u);
+        sotc_decomp::returnTo(ctx);
+    }
+
     void motionMatrixPrev(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     // Round S3: the pose over the host rig (s3_chara.cpp, SOTC_S3CHARA) first; round 82's pose for the A9
     // (decomp_pose82.cpp, SOTC_POSE82) next. With SOTC_S3CHARA_LOG the off state's calls are timed ([s3time]).
@@ -1505,9 +1648,11 @@ namespace decomp_skeleton
     {
         static sotc_decomp::NativeCount count("GetMotionMatrix");
         count.hit();
-        static const bool fastOn = !std::getenv("SOTC_SKELETON_FAST") || std::atoi(std::getenv("SOTC_SKELETON_FAST")) != 0;
-        if (!sotc_decomp::motionOn() || !fastOn || GPR_U64(ctx, 5) == 0u || !fastSites(rdram) || !motionMatrixSites(rdram))
-            return sotc_decomp::recompiled(0x010B1D60u)(rdram, ctx, runtime);
+        // Round NB14: a1 = 0 natively (motionMatrixNoQuats); the SOTC_MOTION / SOTC_SKELETON_FAST off paths (class A switches) and
+        // the jal-site checks (fastSites / motionMatrixSites: every site's word is its target in the ELF, none linker-written) gone, with
+        // the recompiled function they went to.
+        if (GPR_U64(ctx, 5) == 0u)
+            return motionMatrixNoQuats(rdram, ctx, runtime);
         if (sotc_decomp::fastNativeOn() && r49::motionMatrix(rdram, ctx, runtime))
             return;
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x100u;

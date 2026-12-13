@@ -4,6 +4,139 @@
 
 namespace nb
 {
+// SetObjectGeoAndUnparent (0x1341448)
+void SetObjectGeoAndUnparent(int32_t n1, int32_t n2, gptr<S1105> p1, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 48;
+    uint32_t nd{};
+    float xd{};
+    slot::ForceUnparentLayoutObj(n1, fr, xd, nd, 0x1341470u);
+    const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x1341478u);
+    if (p2 == 0)
+        return;
+    at<q128>(at<int32_t>(p2 + 308)) = p1->q_0000;
+    q128 q1 = p1->q_0000;
+    at<q128>(p2 + 64) = q1;
+    q128 q2 = g::q_001e0f90;
+    at<q128>(p2 + 48) = q2;
+    vu.hset(2, q1.hi);
+    vu.hset(3, q2.hi);
+    const int32_t n3 = slot::GetCharacterClass(n1, xd, nd, 0x13414acu);
+    uint64_t w1{};
+    if (n3 == 0)
+    {
+        slot::UpdateLayoutClassSimpleGeometry(p2, 1e+02f, fr, xd, nd, 0x1341500u);
+        slot::GetClothDynamics(n1, 1, 0, 0.01f, 1e+02f, fr, xd, nd, 0x1341524u);
+        w1 = vu.hget(3);
+        slot::UpdateLayoutClassPastSimpleGeometry(p2, fr, xd, nd, 0x134152cu);
+    }
+    else
+    {
+        tick(8);
+        UpdateCharacterClassGeometry(n3, fr);
+        slot::charrootdyn_getRegularColFinderPosition(n3 + 1216, n3, at<int32_t>(p2 + 316), at<int32_t>(p2 + 308), fr, xd, nd, 0x13414dcu);
+        tick(8);
+        UpdateCharacterClassPastGeometry(n3, fr);
+        tick(8);
+        SetCharacterObjDemoCutFinishFlag(n1, 1);
+        w1 = q2.hi;
+    }
+    vu.hset(3, w1);
+    SetLayoutClassRootQuaternion(p2, n2, fr + 48);
+}
+
+// DebugIsPlayer (0x1341570)
+int32_t DebugIsPlayer(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x1341580u);
+    if (p1 == 0)
+        return 0;
+    const int32_t n3 = lib::strcmp(at<int32_t>(p1 + 304), g::a_01467530);
+    if (n3 != 0)
+        return 0;
+    return 1;
+}
+
+// DebugFindPlayer (0x13415b8)
+int32_t DebugFindPlayer(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    uint32_t nd{};
+    float xd{};
+    int32_t n8 = slot::isysGroupForFirst(n1, 0, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x13415e4u);
+    int32_t n9 = 0;
+    int32_t n10{};
+    for (;;)
+    {
+        tick(32);
+        if (n8 == 0)
+        {
+            n10 = 0;
+            break;
+        }
+        n9 = at<int32_t>(n8);
+        tick(8);
+        const int32_t n11 = GAMEUTIL_is_player_obj(n9);
+        if (n11 == 1)
+        {
+            n10 = n9;
+            break;
+        }
+        const int32_t n12 = slot::isysGroupForNext(n8, xd, nd, 0x13415f8u);
+        n8 = n12;
+    }
+    if (n9 == 0)
+        return n10;
+    int32_t n16{}, n13{}, n17{}, n18{}, n14{}, n15{};
+    slot::isysGroupForExit(n9, 0, n13, n14, n15, n16, n17, n18, fr, xd, nd, 0x1341630u);
+    return n10;
+}
+
+// forceMemoryAlloc (0x1341660)
+int32_t forceMemoryAlloc(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    int32_t n7 = g::i32_014653f0;
+    uint32_t nd{};
+    float xd{};
+    int32_t n9{};
+    if (n7 == 0)
+    {
+        const int32_t n8 = g::i32_014653f4;
+        if (n8 == 0)
+            return 21364736;
+        n9 = slot::iosFree(n8, n7, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x13416dcu);
+        g::i32_014653f4 = 0;
+        return n9;
+    }
+    const int32_t n10 = g::i32_014653f4;
+    if (n10 != 0)
+    {
+        slot::iosFree(n10, n7, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x134169cu);
+        g::i32_014653f4 = 0;
+        n7 = g::i32_014653f0;
+    }
+    n9 = slot::iosMallocAlign(g::a_001e0c88, n7 << 10, 4, n2, n3, n4, n5, n6, fr, xd, nd, 0x13416b8u);
+    at<int32_t>(g::a_014653f4) = n9;
+    return n9;
+}
+
+// ResetObject (0x1341728)
+void ResetObject(gptr<S1105> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    float x1{};
+    uint32_t nd{};
+    slot::ForceUnparentLayoutObj(p1, fr, x1, nd, 0x134173cu);
+    tick(8);
+    CallLayoutObjDebugResetFunc(p1, x1, fr);
+    ResetCharacterObj(p1, sp);
+}
+
 // gamecore_sub_013417B8 (0x13417b8)
 int32_t gamecore_sub_013417B8(int32_t n1, uint32_t sp)
 {
@@ -2024,67 +2157,36 @@ void GAMEUTIL_init_record_info(gptr<S6576> p1, int32_t n1, int32_t n2, int32_t n
     p1->i32_0008 = n10;
 }
 
-// GAMEUTIL_add_data_record_info (0x13444b0)
-int32_t GAMEUTIL_add_data_record_info(gptr<S6578> p1, int32_t n1)
-{
-    const int32_t n2 = p1->i32_000c;
-    const int32_t n3 = p1->i32_0004;
-    const int32_t n4 = p1->i32_0000;
-    const int32_t n5 = p1->i32_0008;
-    if (n2 >= n3)
-        p1->i32_000c = n3;
-    else
-        p1->i32_000c = n2 + 1;
-    const int32_t n6 = p1->i32_000c;
-    if (n6 - 1 > 0)
-    {
-        const int32_t n7 = 0 - n4;
-        int32_t n8 = (n6 - 1) * n4 + n5;
-        int32_t n9 = (n6 - 2) * n4 + n5;
-        int32_t n10 = n6 - 2;
-        for (;;)
-        {
-            lib::memcpy(n8, n9, n4);
-            if (n10 <= 0)
-                break;
-            n8 += n7;
-            n9 += n7;
-            n10 -= 1;
-        }
-    }
-    return lib::memcpy(n5, n1, n4);
-}
-
-// GAMEUTIL_doit_status_manager (0x13445d8)
-float GAMEUTIL_doit_status_manager(gptr<S1105> p1, int32_t n1, int32_t n2, float x1, float x2)
-{
-    if (n2 != 1)
-    {
-        const int32_t n3 = p1->p_0000;
-        if (n3 != n1)
-        {
-            p1->p_000c = 0;
-            p1->p_0008 = n3;
-        }
-        else
-        {
-            x1 = fin(p1->f32_000c) + fin(x2);
-            p1->f32_000c = x1;
-        }
-        p1->p_0000 = n1;
-        p1->p_0004 = n3;
-        return x1;
-    }
-    p1->p_0000 = n1;
-    p1->p_000c = 0;
-    p1->p_0008 = n1;
-    p1->p_0004 = n1;
-    return x1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::SetObjectGeoAndUnparent(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341448u); nb::SetObjectGeoAndUnparent(e.i(4), e.i(5), e.i(6), e.i(29)); }
+void SetObjectGeoAndUnparent_0x1341448(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetObjectGeoAndUnparent(m, c, r); }
+void a7ad::DebugIsPlayer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341570u); e.si(2, nb::DebugIsPlayer(e.i(4), e.i(29))); }
+void DebugIsPlayer_0x1341570(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::DebugIsPlayer(m, c, r); }
+void lift_d1::DebugFindPlayer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13415b8u); e.si(2, nb::DebugFindPlayer(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
+void DebugFindPlayer_0x13415b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::DebugFindPlayer(m, c, r); }
+void a6ad::getForceMemoryAllocSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341650u); e.si(2, nb::getForceMemoryAllocSize()); }
+void getForceMemoryAllocSize_0x1341650(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getForceMemoryAllocSize(m, c, r); }
+void forceMemoryAlloc_0x1341660(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341660u); e.si(2, nb::forceMemoryAlloc(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
+void a6ad::getStatusMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13416f8u); e.si(2, nb::getStatusMode()); }
+void getStatusMode_0x13416f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getStatusMode(m, c, r); }
+void a6ad::getDispCollisionPerfFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341708u); e.si(2, nb::getDispCollisionPerfFlag()); }
+void getDispCollisionPerfFlag_0x1341708(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDispCollisionPerfFlag(m, c, r); }
+void a6ad::getPrintfPerfWarning(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341718u); e.si(2, nb::getPrintfPerfWarning()); }
+void getPrintfPerfWarning_0x1341718(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getPrintfPerfWarning(m, c, r); }
+void lift_d1::ResetObject(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341728u); nb::ResetObject(e.i(4), e.i(29)); }
+void ResetObject_0x1341728(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ResetObject(m, c, r); }
+void a6ad::is_disp_debug_object_info(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341758u); e.si(2, nb::is_disp_debug_object_info()); }
+void is_disp_debug_object_info_0x1341758(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::is_disp_debug_object_info(m, c, r); }
+void a6ad::getCollisionDispMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341768u); e.si(2, nb::getCollisionDispMode()); }
+void getCollisionDispMode_0x1341768(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getCollisionDispMode(m, c, r); }
+void a6ad::getGetMutekiMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341778u); e.si(2, nb::getGetMutekiMode()); }
+void getGetMutekiMode_0x1341778(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getGetMutekiMode(m, c, r); }
+void a6ad::getPlayerPowerDisp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341788u); e.si(2, nb::getPlayerPowerDisp()); }
+void getPlayerPowerDisp_0x1341788(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getPlayerPowerDisp(m, c, r); }
+void a6ad::getPlayerPowerMax(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341798u); e.si(2, nb::getPlayerPowerMax()); }
+void getPlayerPowerMax_0x1341798(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getPlayerPowerMax(m, c, r); }
 void a6ad::getGripCalcCancelMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13417a8u); e.si(2, nb::getGripCalcCancelMode()); }
 void getGripCalcCancelMode_0x13417a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getGripCalcCancelMode(m, c, r); }
 void a7ad::gamecore_sub_013417B8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13417b8u); e.si(2, nb::gamecore_sub_013417B8(e.i(4), e.i(29))); }
@@ -2228,7 +2330,7 @@ void lift_d1::GAMEUTIL_is_boss_booting(uint8_t *, R5900Context *c, PS2Runtime *)
 void GAMEUTIL_is_boss_booting_0x1343b08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_is_boss_booting(m, c, r); }
 void lift_d1::GAMEUTIL_set_auto_get_flag_boss_interest_position(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1343b28u); e.si(2, nb::GAMEUTIL_set_auto_get_flag_boss_interest_position(e.i(4))); }
 void GAMEUTIL_set_auto_get_flag_boss_interest_position_0x1343b28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_set_auto_get_flag_boss_interest_position(m, c, r); }
-void lift_d1::GAMEUTIL_set_custom_boss_interest_position(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1343b38u); nb::GAMEUTIL_set_custom_boss_interest_position(e.i(4)); }
+void lift_d1::GAMEUTIL_set_custom_boss_interest_position(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1343b38u); e.si(2, nb::GAMEUTIL_set_custom_boss_interest_position(e.i(4))); }
 void GAMEUTIL_set_custom_boss_interest_position_0x1343b38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_set_custom_boss_interest_position(m, c, r); }
 void GAMEUTIL_is_boss_battle_area_0x1343b50(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1343b50u); e.si(2, nb::GAMEUTIL_is_boss_battle_area(e.i(4), e.i(29))); }
 void lift_d1::GAMEUTIL_constructor_move_angle(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1343c58u); nb::GAMEUTIL_constructor_move_angle(e.i(4)); }
@@ -2282,32 +2384,4 @@ void GAMEUTIL_constructor_record_info_0x13443b0(uint8_t *m, R5900Context *c, PS2
 void GAMEUTIL_destructor_record_info_0x13443c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13443c8u); nb::GAMEUTIL_destructor_record_info(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
 void lift_d1::GAMEUTIL_init_record_info(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344410u); nb::GAMEUTIL_init_record_info(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
 void GAMEUTIL_init_record_info_0x1344410(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_init_record_info(m, c, r); }
-void a6ad::GAMEUTIL_reset_record_info(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13444a8u); nb::GAMEUTIL_reset_record_info(e.i(4)); }
-void GAMEUTIL_reset_record_info_0x13444a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_reset_record_info(m, c, r); }
-void a6ad::GAMEUTIL_add_data_record_info(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13444b0u); e.si(2, nb::GAMEUTIL_add_data_record_info(e.i(4), e.i(5))); }
-void GAMEUTIL_add_data_record_info_0x13444b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_add_data_record_info(m, c, r); }
-void lift_d1::GAMEUTIL_get_data_record_info(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344588u); e.si(2, nb::GAMEUTIL_get_data_record_info(e.i(4), e.i(5))); }
-void GAMEUTIL_get_data_record_info_0x1344588(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_data_record_info(m, c, r); }
-void lift_d1::GAMEUTIL_reset_status_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13445c0u); nb::GAMEUTIL_reset_status_manager(e.i(4), e.i(5)); }
-void GAMEUTIL_reset_status_manager_0x13445c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_reset_status_manager(m, c, r); }
-void lift_d1::GAMEUTIL_doit_status_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13445d8u); e.sf(0, nb::GAMEUTIL_doit_status_manager(e.i(4), e.i(5), e.i(6), e.f(0), e.f(12))); }
-void GAMEUTIL_doit_status_manager_0x13445d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_doit_status_manager(m, c, r); }
-void a6ad::GAMEUTIL_reset_status_continue_time_status_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344620u); nb::GAMEUTIL_reset_status_continue_time_status_manager(e.i(4)); }
-void GAMEUTIL_reset_status_continue_time_status_manager_0x1344620(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_reset_status_continue_time_status_manager(m, c, r); }
-void lift_d1::GAMEUTIL_get_status_continue_time_status_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344648u); e.sf(0, nb::GAMEUTIL_get_status_continue_time_status_manager(e.i(4))); }
-void GAMEUTIL_get_status_continue_time_status_manager_0x1344648(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_status_continue_time_status_manager(m, c, r); }
-void lift_d1::GAMEUTIL_get_cur_status_status_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344650u); e.si(2, nb::GAMEUTIL_get_cur_status_status_manager(e.i(4))); }
-void GAMEUTIL_get_cur_status_status_manager_0x1344650(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_cur_status_status_manager(m, c, r); }
-void lift_d1::GAMEUTIL_get_pre_status_status_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344658u); e.si(2, nb::GAMEUTIL_get_pre_status_status_manager(e.i(4))); }
-void GAMEUTIL_get_pre_status_status_manager_0x1344658(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_pre_status_status_manager(m, c, r); }
-void lift_d1::GAMEUTIL_get_pre_changed_status_status_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344660u); e.si(2, nb::GAMEUTIL_get_pre_changed_status_status_manager(e.i(4))); }
-void GAMEUTIL_get_pre_changed_status_status_manager_0x1344660(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_pre_changed_status_status_manager(m, c, r); }
-void lift_d1::getSightOnRevCntrlLR(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344668u); e.si(2, nb::getSightOnRevCntrlLR()); }
-void getSightOnRevCntrlLR_0x1344668(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getSightOnRevCntrlLR(m, c, r); }
-void lift_d1::getSightOnRevCntrlUD(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344678u); e.si(2, nb::getSightOnRevCntrlUD()); }
-void getSightOnRevCntrlUD_0x1344678(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getSightOnRevCntrlUD(m, c, r); }
-void a6ad::getSightOnAngleVelRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344688u); e.si(2, nb::getSightOnAngleVelRatio()); }
-void getSightOnAngleVelRatio_0x1344688(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getSightOnAngleVelRatio(m, c, r); }
-void lift_d1::getFreeModeRevControlLR(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344698u); e.si(2, nb::getFreeModeRevControlLR()); }
-void getFreeModeRevControlLR_0x1344698(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFreeModeRevControlLR(m, c, r); }
 #endif

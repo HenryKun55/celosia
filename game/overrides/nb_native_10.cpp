@@ -4,6 +4,20 @@
 
 namespace nb
 {
+// manager_sub_01082CD8 (0x1082cd8)
+float manager_sub_01082CD8(float x1, float x2, float x3)
+{
+    const float x4 = fin(x3);
+    int32_t n1{};
+    if (x4 >= 0.0f)
+        n1 = x4 > 0.0001f ? 0 : 1;
+    else
+        n1 = fin(-x3) <= 0.0001f ? 1 : 0;
+    if (n1 == 0)
+        return x1;
+    return x2;
+}
+
 // initmanager (0x1082d30)
 void initmanager(uint32_t sp)
 {
@@ -3287,6 +3301,8 @@ void cameraBlurClearIntensityArray(uint32_t sp)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::manager_sub_01082CD8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1082cd8u); e.sf(0, nb::manager_sub_01082CD8(e.f(12), e.f(13), e.f(14))); }
+void manager_sub_01082CD8_0x1082cd8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01082CD8(m, c, r); }
 void lift_d1::initmanager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1082d30u); nb::initmanager(e.i(29)); }
 void initmanager_0x1082d30(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::initmanager(m, c, r); }
 void lift_d1::get_fast_get_malloc_partition(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1082da0u); e.si(2, nb::get_fast_get_malloc_partition()); }
@@ -3522,6 +3538,4 @@ void lift_d1::cameraBlurClearIntensityArray(uint8_t *, R5900Context *c, PS2Runti
 void cameraBlurClearIntensityArray_0x108b9c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::cameraBlurClearIntensityArray(m, c, r); }
 void lift_d1::getCameraBlurSw(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108ba28u); e.si(2, nb::getCameraBlurSw()); }
 void getCameraBlurSw_0x108ba28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getCameraBlurSw(m, c, r); }
-void lift_d1::getBlurAlsoChara(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108ba38u); e.si(2, nb::getBlurAlsoChara()); }
-void getBlurAlsoChara_0x108ba38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getBlurAlsoChara(m, c, r); }
 #endif

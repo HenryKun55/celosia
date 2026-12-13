@@ -488,9 +488,10 @@ int32_t step(gptr<S7469> p1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4,
         vu.set(23, x12);
         vu.set(31, x15);
         tick(8);
-        gamecore_sub_01381E38(p1, fr);
+        float f0{}; // (round NB14: the apply gives both their f0 result, the vsqrt / last value the code leaves; step reads neither)
+        gamecore_sub_01381E38(p1, fr, f0);
         tick(8);
-        gamecore_sub_01383180(p1, p1->i32_0340, fr);
+        gamecore_sub_01383180(p1, p1->i32_0340, fr, f0);
         tick(8);
         gamecore_sub_01383E28(p1, fr);
         const int32_t n2 = p1->p_0070;

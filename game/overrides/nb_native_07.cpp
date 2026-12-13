@@ -4,6 +4,16 @@
 
 namespace nb
 {
+// iosGetCos (0x1be1e8)
+int32_t iosGetCos(int32_t n1, float &r_f0)
+{
+    uint32_t nd{};
+    float x1{};
+    const int32_t n2 = slot::iosGetCosf((float)n1 * 4.6566098e-10f * 3.1415925f, x1, nd, 0x0u);
+    r_f0 = x1;
+    return n2;
+}
+
 // iosGetTan (0x1be228)
 int32_t iosGetTan(int32_t n1, uint32_t sp, float &r_f0)
 {
@@ -2028,34 +2038,10 @@ void isysInitObjSystem(uint32_t sp)
     g::i32_0026d98c = n3;
 }
 
-// isysGetLinkNum (0x1c7948)
-int32_t isysGetLinkNum()
-{
-    const uint32_t p1 = g::i32_0026d980;
-    int32_t n1{};
-    if (p1 == 0)
-    {
-        n1 = 0;
-        return 14000 - n1;
-    }
-    int32_t n2 = at<uint16_t>(p1 + 14);
-    int32_t n3 = 0;
-    for (;;)
-    {
-        const uint32_t p2 = n2 == 0 ? uint32_t(0) : uint32_t(n2 * 24 + 2210048);
-        if (p2 == 0)
-        {
-            n1 = n3 + 1;
-            return 14000 - n1;
-        }
-        n2 = at<uint16_t>(p2 + 14);
-        n3 += 1;
-    }
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void iosGetCos_0x1be1e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be1e8u); float r1; e.si(2, nb::iosGetCos(e.i(4), r1)); e.sf(0, r1); }
 void a9ad::iosGetTan(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be228u); float r1; e.si(2, nb::iosGetTan(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void iosGetTan_0x1be228(uint8_t *m, R5900Context *c, PS2Runtime *r) { a9ad::iosGetTan(m, c, r); }
 void lift_d1::iosGetATanfExact(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be440u); e.sf(0, nb::iosGetATanfExact(e.f(12), e.i(29))); }
@@ -2272,6 +2258,4 @@ void lift_d1::isysObjDeleteLock(uint8_t *, R5900Context *c, PS2Runtime *) { Entr
 void isysObjDeleteLock_0x1c7680(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysObjDeleteLock(m, c, r); }
 void lift_d1::isysInitObjSystem(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c7890u); nb::isysInitObjSystem(e.i(29)); }
 void isysInitObjSystem_0x1c7890(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysInitObjSystem(m, c, r); }
-void lift_d1::isysGetLinkNum(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c7948u); e.si(2, nb::isysGetLinkNum()); }
-void isysGetLinkNum_0x1c7948(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysGetLinkNum(m, c, r); }
 #endif

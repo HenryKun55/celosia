@@ -50,13 +50,6 @@ inline float GetPlaneSlopeDegree(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uin
     return z2::GetPlaneSlopeDegree(z2::S5464{a0}, f13, f14, f15, f16, f17, f18, f19, xo);
 }
 
-// _setRootXYZHPB (0x137db88): typed by tools/typed_lift2.py (round A6; loop guest frame calls, extra outputs xo[0]=f15 xo[1]=f20 xo[2]=f21 xo[3]=f23 xo[4]=f24 xo[5]=f25 xo[6]=a0 xo[7]=a1 xo[8]=a2; VU0 in vf0 vf5 vf10 vf13 vf14 vf15 vf16 vf17 vacc vstat, out vf5 vf6 vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc vq vstat h2, relocated calls 3) // z3: the body is z2::_setRootXYZHPB (tools/z3b_rewrite.py)
-inline a1::RetVF _setRootXYZHPB(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint32_t t0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, float f24, float f25, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::_setRootXYZHPB(a0, a1, a2, a3, t0, sp, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, f24, f25, io_vf0, io_vf5, io_vf6, io_vf8, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_vq, io_vstat, io_h2, xo);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // AI_CalcIntersectionCircleXZ (0x13d27d8): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=f21 xo[1]=f22 xo[2]=a1 xo[3]=a2 xo[4]=a3; VU0 in vf0 vf7 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc vstat h2, out vf5 vf6 vf7 vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc vq vstat, relocated calls 1) // z3: the body is z2::AI_CalcIntersectionCircleXZ (tools/z3b_rewrite.py)
 inline a1::RetVF AI_CalcIntersectionCircleXZ(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t a3, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t io_h2, uint64_t *xo = nullptr)
 {

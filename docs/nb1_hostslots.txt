@@ -42,7 +42,6 @@
 001ba690  # table sotc_worker.cpp
 001bb868  # table decomp_skeleton.cpp
 001bb8a8  # table decomp_skeleton.cpp
-001bb988  # table decomp_skeleton.cpp
 001bbb48  # table decomp_skeleton.cpp
 001bbc08  # table decomp_skeleton.cpp
 001bbd20  # table sotc_worker.cpp
@@ -165,14 +164,12 @@
 010af4d8  # table decomp_hot46i.cpp
 010af7c0  # table decomp_hot46i.cpp
 010af938  # constant (register number not a literal in cycleFrame (line 262) after a call (decomp_hot46i.cpp)) decomp_hot46i.cpp
-010afae0  # constant (register number not a literal in cycleFrame (line 262) after a call (decomp_hot46i.cpp)) decomp_hot46i.cpp
 010afdc0  # table decomp_hot46i.cpp
 010b00a8  # table y3_objanim.cpp
 010b03b0  # table decomp_hot46i.cpp
 010b06a8  # table decomp_hot46i.cpp
 010b09a0  # table decomp_hot46i.cpp
 010b0cb0  # table decomp_hot46i.cpp
-010b0f08  # constant (register number not a literal in cycleFrame (line 262) after a call (decomp_hot46i.cpp)) decomp_hot46i.cpp
 010b1168  # table decomp_hot46i.cpp
 010b3508  # table dc1_motion.cpp
 010b4668  # constant (reads a0 a1 a2 a3 t0 t1 t2 t3 f0 f1 f2 f3 f12 f13 f14 f15 f16 f17 f18 f19 fcc vf14.x vf14.y vf14.z vf14.w vf15) decomp_hot47a.cpp
@@ -206,7 +203,6 @@
 010c6c80  # table decomp_charageo.cpp
 010c6d30  # table decomp_ctrlturn.cpp
 010c6ee8  # table decomp_ctrlturn.cpp
-010cc370  # constant (reads v1 a0 a1 after a call in decomp_hot46j.cpp (the callee may change it)) decomp_hot46j.cpp
 010cc628  # constant (reads a0 a1 a2 a3 after a call in decomp_hot47d.cpp (the callee may change it)) decomp_hot47d.cpp
 010cc788  # constant (reads f0 f1 fcc after a call in decomp_hot46c.cpp (the callee may change it; v0 / f0 not always set)) decomp_hot46c.cpp
 010cc7a0  # constant (reads a2 a3 t0 t1 t2 t3 h_v0 h_v1 h_t0 h_t3 f0 f1 f2 f3 f4 f5 f6 f7 f8 f12 f13 f14 f15 f16 f17 f18 f19 fcc aft) decomp_hot46c.cpp
@@ -257,9 +253,7 @@
 010f6420  # constant (the callee may change VU0 / hi / lo / FCC, which objectLightD3 reads after a call (decomp_light.cpp)) decomp_light.cpp
 010f64c0  # constant (reads a3 t0 t1 t2 t3 f12 f13 f14 f15 f16 f17 f18 f19 vf8.x vf8.y vf8.z vf10.x vf10.y vf10.z vf10.w vf14.x vf14) decomp_hot43b.cpp
 010f69f0  # constant (field update of EnvCase used as other than a call target (decomp_hot46j.cpp): const uint64_t arg = c.update ==) decomp_hot46j.cpp
-010f7678  # constant (reads v1 after a call in decomp_hot46j.cpp (the callee may change it)) decomp_hot46j.cpp
 010f7690  # constant (field update of EnvCase used as other than a call target (decomp_hot46j.cpp): const uint64_t arg = c.update ==) decomp_hot46j.cpp
-010f8cb0  # constant (reads v1 after a call in decomp_hot46j.cpp (the callee may change it)) decomp_hot46j.cpp
 010f8d30  # table y3_objanim.cpp
 010f8d60  # table y3_objanim.cpp
 010f8e40  # table y3_objanim.cpp
@@ -270,19 +264,13 @@
 01102930  # body under a lifted name a1_record.cpp
 01103ae8  # constant (reads v0 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_a2 h_t0 f0 f12 f13 f14 f15 f16 f17 f18 f19 after a call in decomp_hot4) decomp_hot46i.cpp
 01104368  # constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f0 f1 f12 f13 f14 f15 f16 f17 f18 f19 fcc vq vf4.x vf4.y vf4.) decomp_hot46j.cpp
-01104868  # constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf) decomp_hot46j.cpp
 01104ba0  # constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_v1 f0 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x) decomp_hot46j.cpp
-01104ed0  # constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf) decomp_hot46j.cpp
-01105248  # constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf) decomp_hot46j.cpp
 01105620  # constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f0 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w) decomp_hot46j.cpp
-01106bf8  # constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x vf) decomp_hot46j.cpp
 01107220  # constant (reads a1 a2 a3 t0 t1 t2 t3 h_v0 h_a2 h_t0 f13 f14 f15 f16 f17 f18 f19 after a call in decomp_hot46i.cpp (the c) decomp_hot46i.cpp
 01107420  # constant (used as other than a call target in y3_objanim.cpp: if (!guestFunction(runtime, kDamageGeo) || sotc_decomp::re) decomp_hot46j.cpp
-01108658  # constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf) decomp_hot46j.cpp
 0110c530  # constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_v1 f0 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x) decomp_hot46j.cpp
 0110c660  # constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_v1 f0 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x) decomp_hot46j.cpp
 01114618  # table decomp_char104.cpp
-01114c30  # constant (reads a0 after a call in decomp_hot48b.cpp (the callee may change it)) decomp_hot48b.cpp
 0111ddc0  # constant (reads v1 a0 a1 a2 a3 t0 t1 after a call in cw1_entries.cpp (the callee may change it)) cw1_entries.cpp
 0111ecf0  # lifted text calls host code decomp_liftd8_00.cpp
 0111f688  # lifted text calls host code decomp_liftd4_01.cpp
@@ -300,7 +288,6 @@
 011328f8  # constant (reads v1 after a call in particles_guest.cpp (the callee may change it)) decomp_hot47d.cpp
 011329c0  # table decomp_char104.cpp
 01132af0  # registerFunction sotc_replay.cpp
-01132c60  # constant (reads h_v0 h_v1 after a call in decomp_hot46j.cpp (the callee may change it)) decomp_hot46j.cpp
 011333b8  # table sotc_native.cpp
 01133748  # table sotc_worker.cpp
 011337e8  # table sotc_worker.cpp
@@ -341,9 +328,7 @@
 01166e98  # table decomp_ctrlturn.cpp
 01169020  # table decomp_char104.cpp
 01169388  # table decomp_char104.cpp
-011694f8  # constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf) decomp_hot46j.cpp
 011696a8  # table decomp_char104.cpp
-01169778  # constant (reads v1 after a call in decomp_hot46j.cpp (the callee may change it)) decomp_hot46j.cpp
 011697e8  # constant (used as other than a call target in sotc_worker.cpp: if (target == kKickParticleEnd && !t_exclusive &&) sotc_worker.cpp
 01169800  # table decomp_char104.cpp
 01344628  # constant (reads f0 after a call in decomp_hot47f.cpp (the callee may change it; v0 / f0 not always set)) decomp_hot47f.cpp
@@ -382,7 +367,6 @@
 01378b40  # constant (reads a0 after a call in sotc_replay.cpp (the callee may change it)) sotc_replay.cpp
 0137ca60  # constant (reads v1 a1 after a call in y1_move.cpp (the callee may change it)) decomp_hot44c.cpp
 0137d060  # keep-out nb4_keepout.txt
-0137db88  # constant (reads a0 a1 a2 after a call in decomp_hot47f.cpp (the callee may change it)) decomp_hot47f.cpp
 0137f850  # keep-out nb4_keepout.txt
 01385128  # table sotc_overrides.cpp
 01393e58  # constant (register number not a literal in scale (line 245) after a call (decomp_hot46b.cpp)) decomp_hot46b.cpp
@@ -427,14 +411,12 @@
 014033f0  # table sotc_native.cpp
 01403558  # table sotc_native.cpp
 014119e8  # constant (reads a0 a1 a2 a3 after a call in decomp_hot44c.cpp (the callee may change it)) decomp_hot44c.cpp
-01413350  # constant (reads a1 a2 after a call in decomp_hot44c.cpp (the callee may change it)) decomp_hot44c.cpp
 0141ce38  # constant (never called by the constant (only compared with the code's jal: called through it, not checked)) decomp_collision.cpp
 0141ce40  # constant (never called by the constant (only compared with the code's jal: called through it, not checked)) decomp_collision.cpp
 0141ce60  # constant (never called by the constant (only compared with the code's jal: called through it, not checked)) decomp_collision.cpp
 0141d280  # registration decomp_liftd9_90.cpp
 0141d390  # constant (reads v1 a0 after a call in decomp_scriptvm.cpp (the callee may change it)) decomp_scriptvm3.cpp
 01426100  # constant (reads v0 a0 a1 a2 a3 f12 after a call in decomp_hot44c.cpp (the callee may change it; v0 / f0 not always set)) decomp_hot44c.cpp
-01426218  # constant (reads a0 a1 after a call in decomp_hot44c.cpp (the callee may change it)) decomp_hot44c.cpp
 0142c288  # constant (reads v0 a0 a1 after a call in decomp_hot44c.cpp (the callee may change it; v0 / f0 not always set)) decomp_hot44c.cpp
 0142c330  # constant (reads v0 a0 a1 a2 a3 t0 f12 after a call in decomp_hot44c.cpp (the callee may change it; v0 / f0 not always se) decomp_hot44c.cpp
 01431ce0  # constant (register number not a literal in scale (line 245) after a call (decomp_hot46b.cpp)) decomp_hot46b.cpp

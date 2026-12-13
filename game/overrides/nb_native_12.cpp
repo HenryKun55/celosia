@@ -3631,41 +3631,11 @@ L_10aaa7c:;
     }
 }
 
-// texName (0x10aabd0)
-int32_t texName(gptr<S3313> p1)
-{
-    const gptr<S9578> p2 = p1->p_0020;
-    const uint32_t n1 = (p2->i32_001c & 0x3fu) - 19;
-    int32_t n2{};
-    if (n1 >= 26u)
-    {
-        n2 = 0;
-        return (uint32_t)p2 + p2->i32_0018 + n2;
-    }
-    switch (n1)
-    {
-    case 0: case 8:
-    {
-        n2 = 1024;
-        return (uint32_t)p2 + p2->i32_0018 + n2;
-    }
-    case 1: case 17: case 25:
-    {
-        n2 = 64;
-        return (uint32_t)p2 + p2->i32_0018 + n2;
-    }
-    case 2: case 3: case 4: case 5: case 6: case 7: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 18: case 19: case 20: case 21: case 22: case 23: case 24:
-    {
-        n2 = 0;
-        return (uint32_t)p2 + p2->i32_0018 + n2;
-    }
-    default: __builtin_unreachable();
-    }
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void a6ad::getlv2_b(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1092618u); e.si(2, nb::getlv2_b()); }
+void getlv2_b_0x1092618(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getlv2_b(m, c, r); }
 void a6ad::lightsw3(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1092628u); e.si(2, nb::lightsw3()); }
 void lightsw3_0x1092628(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::lightsw3(m, c, r); }
 void a6ad::getamb_r(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1092638u); e.si(2, nb::getamb_r()); }
@@ -3887,6 +3857,4 @@ void a6ad::texScaleClutAlphaByName(uint8_t *, R5900Context *c, PS2Runtime *) { E
 void texScaleClutAlphaByName_0x10aa8a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::texScaleClutAlphaByName(m, c, r); }
 void lift_d1::texScaleClut(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10aaa20u); e.si(2, nb::texScaleClut(e.i(4), e.i(5), e.i(29))); }
 void texScaleClut_0x10aaa20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::texScaleClut(m, c, r); }
-void a6ad::texName(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10aabd0u); e.si(2, nb::texName(e.i(4))); }
-void texName_0x10aabd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::texName(m, c, r); }
 #endif

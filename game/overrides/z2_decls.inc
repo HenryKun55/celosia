@@ -832,9 +832,7 @@
     uint32_t setShadowEffect();
     RetVF getFogFactor0();
     uint64_t GetAmbientLightClass(uint64_t a0);
-    uint64_t GetScriptAnimationClass(uint64_t a0);
     uint64_t GetScrLwsOriClass(uint64_t a0);
-    uint64_t GetSubLinkClass(uint64_t a0);
     uint64_t CopyGeometryPointer(S5401 a0, S5402 a1);
     uint32_t get_camera_obj_layout_class(uint32_t a0);
     uint32_t get_camera_move_collision_group(S1105 a0);
@@ -906,7 +904,6 @@
     uint64_t iosMakeNormalLightMatrix(uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint64_t t0, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, float & io_vq, uint16_t & io_vstat);
     uint64_t iosMakeLightColorMatrix(uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9);
     uint32_t MultiCurrentQuaternion(uint32_t a0, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vacc);
-    uint32_t SetCurrentQuaternion(uint32_t a0, uint64_t & io_h5, uint64_t *xo = nullptr);
     uint32_t InitQuaternionDrive(const a4::vec4 & io_vf0);
     void DivQuaternion(uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vacc);
     RetVF SetQuaternionByCosineAxisRotateVWithNoRegularize(S1712 a0, uint32_t a1, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2);
@@ -921,7 +918,6 @@
     float charrootdyn_getInterpPoint(S4121 a0, uint32_t a1, uint32_t a2, float f12, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo = nullptr);
     RetVF UpdateGlobalLightInRange(uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2);
     uint64_t SetGeometryPointerGlobalState(S5405 a0, uint32_t a1, uint32_t a2, uint64_t & io_h2, uint64_t & io_h3);
-    uint64_t SetGeometryPointerNodePosState(S5414 a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint64_t & io_h2, uint64_t & io_h3);
     RetVF GetPlaneFittingVector(uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo = nullptr);
     RetVF GetCrossPositionPlaneLine(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vacc, uint64_t & io_h2, uint64_t  io_h8, uint64_t *xo = nullptr);
     RetVF AI_GetMotionBasicVelocity(uint32_t a0, uint32_t a1, float f12, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t  io_h2);
@@ -1104,7 +1100,6 @@
     uint32_t SetScriptLwsOrientObjDefaultScriptFunc(uint32_t a0);
     uint32_t GetSpriteObjWorkSize(S5001 a0);
     uint32_t getMicroCodeAddress(uint32_t a0);
-    uint32_t resetMicroCodeManager();
     uint32_t ResetCollisionDebug();
     uint32_t CopyCollisionEdgePointer(S5278 a0, S5279 a1);
     uint32_t getVolumeCollisionDebugMode();
@@ -1449,7 +1444,6 @@
     RetVF debugLineObjectCreateAttributre(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, float f12, float f13, float f14, float f15, float f20, float f21, float f22, float f23, uint64_t  io_h2, uint64_t & io_h5);
     uint64_t ChangeCharacterObjControlledTarget(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo = nullptr);
     uint32_t SetVIF1MarkCallbackFunc();
-    uint64_t GetScriptLayoutClass(uint64_t a0);
     uint64_t nico_horseClothOverSurfDetectFunc(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5);
     RetVF gamecore_sub_013E5880(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, a4::vec4 & io_vf5, a4::vec4 & io_vf6, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo = nullptr);
     uint64_t ps2___unpack_d_x7(uint64_t a0, uint64_t a1, uint64_t *xo = nullptr);
@@ -1460,14 +1454,10 @@
     float iosGetScaleInverseVector_x7(S1828 a0, S1829 a1, uint64_t *xo = nullptr);
     uint32_t iosGetPacketPtrPath1_x7(uint64_t *xo = nullptr);
     uint64_t kernel_sub_001C1538_x7(uint64_t *xo = nullptr);
-    uint32_t GAMEUTIL_get_segment_num_and_data_x7(uint64_t a0, uint64_t a1, uint64_t *xo = nullptr);
     uint32_t fsEffectDefault_x7(uint64_t & io_h3, uint64_t *xo = nullptr);
     uint64_t modelGetDlLayer_x7(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t & io_h2, uint64_t  io_h3, uint64_t *xo = nullptr);
     uint64_t GetCharacterClass_x7(uint64_t a0, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo = nullptr);
     uint64_t GetScriptAnimationClass_x7(uint64_t a0, uint64_t & io_h2, uint64_t *xo = nullptr);
-    uint64_t GetScriptSpriteMenuClass_x7(uint64_t a0, uint64_t & io_h2, uint64_t *xo = nullptr);
-    uint64_t GetScriptSpriteClass_x7(uint64_t a0, uint64_t & io_h2, uint64_t *xo = nullptr);
-    uint64_t GetWindowClass_x7(uint64_t a0, uint64_t & io_h2, uint64_t *xo = nullptr);
     uint64_t sheetMgrChkStageIndexResolve_x7(uint64_t a0, uint64_t & io_h2, uint64_t  io_h7, uint64_t *xo = nullptr);
     uint32_t DecreaseDamageLockTime_x7(S6366 a0, float f12, uint64_t *xo = nullptr);
     uint32_t GetDamagerClassDamageSheetType_x7(S6367 a0, uint64_t *xo = nullptr);
@@ -1478,13 +1468,10 @@
     RetVF constructor_camera_context_x7(uint32_t v0, uint64_t a0, uint64_t *xo = nullptr);
     uint64_t getLineDataByAreaIdx_x7(uint64_t a0, uint64_t w64_a1, uint64_t a2, uint64_t *xo = nullptr);
     RetVF calcProgRotRatio_x7(float f0, float f12, float f13, float f14, float f15, float f16, float f20, float f21, float f22, float f23, float f24, float f25, uint64_t *xo = nullptr);
-    uint64_t kernel_sub_001ADBC0(uint64_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint64_t & io_h2, uint64_t & io_h4, uint64_t *xo = nullptr);
-    void iosAbsVector(uint32_t a0, uint32_t a1, a4::vec4 & io_vf5, a4::vec4 & io_vf6);
     uint64_t isysGroupForNext(uint64_t a0);
     uint64_t GetScriptCharacterClass(uint64_t a0, uint64_t & io_h2, uint64_t *xo = nullptr);
     uint64_t EntryModifiedManager(uint64_t a0, uint32_t a1, uint64_t *xo = nullptr);
     uint64_t dptoul(uint64_t a0, uint64_t a1, uint64_t sp, uint64_t *xo = nullptr);
-    uint64_t kernel_sub_001ADDC0(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h3, uint64_t & io_h4, uint64_t  io_h8, uint64_t & io_h9, uint64_t & io_h12, uint64_t *xo = nullptr);
     RetVF iosMulRotMatrixXInt16(uint64_t a0, uint64_t a1, uint64_t a2, float f0, float f20, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vacc, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo = nullptr);
     uint64_t iosGsResetCRTC(uint64_t *xo = nullptr);
     uint64_t MakeStrHashValue(uint64_t v0, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2);
@@ -1498,12 +1485,10 @@
     uint32_t ResetCharacterClassMailRelationalTriggerFlags(uint32_t a0, float f0, float f12, uint64_t *xo = nullptr);
     float SetLayoutClassScaleElem(uint64_t a0, uint32_t a1, uint64_t a2, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo = nullptr);
     uint64_t getLayoutClassCollisionIndepSurfBoundary(uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, uint64_t & io_h3, uint64_t *xo = nullptr);
-    uint64_t KickParticleGetResourceId(uint64_t v0, uint64_t w64_a0);
     RetVF getPlayerMaxHp(uint64_t *xo = nullptr);
     uint64_t stagemanager_checkstageAlreadyLoadedByStrptr(uint64_t a0, uint64_t & io_h2, uint64_t & io_h3, uint64_t  io_h7, uint64_t *xo = nullptr);
     uint64_t SCRSetCharaMotionPlaySpeedRatioDirect(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo = nullptr);
     RetVF GAMEUTIL_get_increase_value(uint64_t a0, float f3, float f12, float f13, uint64_t *xo = nullptr);
-    uint64_t GetScriptClass(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t *xo = nullptr);
     RetVF init_camera_context_manager(uint32_t v0, uint64_t a0, uint64_t *xo = nullptr);
     uint64_t GetDamageClass(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo = nullptr);
     uint64_t GAMEUTIL_is_boss_booting(uint64_t v0, uint64_t w64_a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h3, uint64_t & io_h4, uint64_t  io_h5, uint64_t *xo = nullptr);
@@ -1513,12 +1498,10 @@
     uint64_t EntryModifiedManager_x8(uint64_t a0, uint32_t a1, uint64_t *xo = nullptr);
     uint64_t getLayoutClassCollisionIndepSurfBoundary_x8(uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, uint64_t & io_h3, uint64_t *xo = nullptr);
     void MultiGlobalQuaternionToRootSkeleton(uint64_t a0, uint32_t a1, S1409 a2, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vacc, uint64_t *xo = nullptr);
-    uint64_t GetGeoDispClass(uint64_t a0, uint64_t & io_h2);
     uint32_t get_cur_camera_context();
     uint64_t manager_sub_01114C70(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, uint64_t & io_h5, uint64_t & io_h9, uint64_t  io_h29, uint64_t *xo = nullptr);
     uint64_t manager_sub_01116108(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint64_t t3, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, uint64_t & io_h11, uint64_t *xo = nullptr);
     void CopyMultiMatrix(uint64_t a0, uint64_t a1, uint64_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo = nullptr);
-    void UpdateLayoutClassPastSimpleGeometry(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9);
     void UpdateLayoutClassPastGeometry(uint64_t a0, uint64_t a3, uint64_t t0, uint64_t t1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9, uint64_t *xo = nullptr);
     RetVF ps2__CalcCollisionMultiDepSurfBoundary(uint64_t a0, uint64_t a2, uint64_t a3, uint64_t w64_t0, uint64_t t1, uint64_t t2, uint64_t t3, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, uint64_t  io_h8, uint64_t & io_h11, uint64_t *xo = nullptr);
     float AI_GetInterRatio_x9(float f12, float f13, float f14, float f15, float f16, uint64_t *xo = nullptr);
@@ -1530,7 +1513,6 @@
     void resourceRot(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t2, uint64_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t *xo = nullptr);
     RetVF manager_sub_010C6EE8(uint64_t a0, uint64_t a1, uint32_t a2, uint32_t sp, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo = nullptr);
     float GetPlaneSlopeDegree(S5464 a0, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t *xo = nullptr);
-    RetVF _setRootXYZHPB(uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint32_t t0, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, float f23, float f24, float f25, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t & io_h2, uint64_t *xo = nullptr);
     RetVF AI_CalcIntersectionCircleXZ(uint64_t a0, uint64_t a1, uint64_t a2, uint32_t a3, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, float f21, float f22, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t  io_h2, uint64_t *xo = nullptr);
     RetVF SetQuaternionByAxisRotateVExact(uint64_t w64_a0, uint64_t a1, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t  io_h2);
     float GetQuaternionAxisRot(uint32_t a0, uint64_t a1, uint64_t a2, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, const a4::vec4 & io_vf0, a4::vec4 & io_vf5, a4::vec4 & io_vf7, a4::vec4 & io_vacc, float & io_vq, uint16_t & io_vstat, uint64_t *xo = nullptr);

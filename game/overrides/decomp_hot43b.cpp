@@ -40,8 +40,8 @@
 //   operations and order (FPU_* and the EE divide; the frame's f20-f22 are
 //   the code's temporaries, left as they were), fabsf inline (the sign bit
 //   cleared), __ieee754_sqrtf as a guest call with the original's ra / sp.
-//   |x| > 1 (its 0 / 0) and the tiny path's impossible "huge + x <= 1": the
-//   recompiled code from the start.
+//   |x| > 1: its 0 / 0 (sub.s, div.s: ps2FpuDivide); the tiny path's
+//   "huge + x <= 1" never holds (round NB14: the recompiled code is not run).
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "runtime/ps2_diag.h"
@@ -78,12 +78,6 @@ namespace decomp_hot43b
         return b;
     }
     inline uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     // ---- CalcLightLayoutObj ---------------------------------------------------
     constexpr uint32_t kCalcLight = 0x010F4D48u;
@@ -628,17 +622,22 @@ namespace decomp_hot43b
             result = FPU_ADD_S(f1, f0);
         }
         else if (static_cast<int32_t>(hx) > 0x3F800000)
-            return fallback(kAsinf, rdram, ctx, runtime); // |x| > 1: (x - x) / (x - x)
+        {
+            // |x| > 1 (round NB14): (x - x) / (x - x) as the code (0x1de20c: sub.s, div.s): the EE's largest float and the divide
+            // flags in fcr31 (v0, the lui 0x3eff of the delay slot, is not set: no caller of asinf reads it, as on every path here).
+            const float d = FPU_SUB_S(x, x);
+            result = ps2FpuDivide(fcr31, d, d);
+        }
         else if (static_cast<int32_t>(hx) <= 0x3EFFFFFF)
         {
             if (static_cast<int32_t>(hx) <= 0x31FFFFFF)
             {
                 // |x| < 2^-27: x, with inexact (huge + x > 1).
+                // (Round NB14: huge + x > 1 for every |x| < 2^-27: 1e30 plus a number below 2^-27 is 1e30 or its float below under the
+                // EE's truncating add, both above 1; the code's other way (the polynomial) is never taken, its fallback gone.)
                 const float f0 = FPU_ADD_S(x, C(0x7149F2C9u));
                 const bool lt = FPU_C_OLT_S(C(0x3F800000u), f0);
                 fcr31 = lt ? (fcr31 | 0x800000u) : (fcr31 & ~0x800000u);
-                if (!lt)
-                    return fallback(kAsinf, rdram, ctx, runtime);
                 result = x;
             }
             else

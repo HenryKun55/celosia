@@ -860,6 +860,7 @@ namespace a6ad
     lift_d1::LiftFn reloadStage;
     lift_d1::LiftFn reloadStageWithPlayerPos;
     lift_d1::LiftFn request_end_neck_turn;
+    lift_d1::LiftFn resetMicroCodeManager;
     lift_d1::LiftFn resetOutsideScriptCtrlStatus;
     lift_d1::LiftFn scePad2StateIntToStr;
     lift_d1::LiftFn scrSetFadeColorBlack;

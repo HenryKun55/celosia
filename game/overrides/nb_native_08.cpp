@@ -4,6 +4,31 @@
 
 namespace nb
 {
+// isysGetLinkNum (0x1c7948)
+int32_t isysGetLinkNum()
+{
+    const uint32_t p1 = g::i32_0026d980;
+    int32_t n1{};
+    if (p1 == 0)
+    {
+        n1 = 0;
+        return 14000 - n1;
+    }
+    int32_t n2 = at<uint16_t>(p1 + 14);
+    int32_t n3 = 0;
+    for (;;)
+    {
+        const uint32_t p2 = n2 == 0 ? uint32_t(0) : uint32_t(n2 * 24 + 2210048);
+        if (p2 == 0)
+        {
+            n1 = n3 + 1;
+            return 14000 - n1;
+        }
+        n2 = at<uint16_t>(p2 + 14);
+        n3 += 1;
+    }
+}
+
 // waitVscheduler (0x1c7e98)
 float waitVscheduler(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
 {
@@ -3223,6 +3248,8 @@ void disp_debug_utility(uint32_t sp)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::isysGetLinkNum(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c7948u); e.si(2, nb::isysGetLinkNum()); }
+void isysGetLinkNum_0x1c7948(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysGetLinkNum(m, c, r); }
 void lift_d1::isysGetLinkMax(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c79a8u); e.si(2, nb::isysGetLinkMax()); }
 void isysGetLinkMax_0x1c79a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysGetLinkMax(m, c, r); }
 void lift_d1::isysGetObjIdentifierByObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c79b0u); e.si(2, nb::isysGetObjIdentifierByObj(e.i(4))); }
@@ -3438,6 +3465,4 @@ void doit_debug_utility_0x107c6c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { 
 void disp_debug_utility_0x107c718(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c718u); nb::disp_debug_utility(e.i(29)); }
 void a6ad::DEBUG_set_update_position_method_pointer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c750u); e.si(2, nb::DEBUG_set_update_position_method_pointer(e.i(4))); }
 void DEBUG_set_update_position_method_pointer_0x107c750(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::DEBUG_set_update_position_method_pointer(m, c, r); }
-void a6ad::DEBUG_is_locking_debug_camera(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c760u); e.si(2, nb::DEBUG_is_locking_debug_camera()); }
-void DEBUG_is_locking_debug_camera_0x107c760(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::DEBUG_is_locking_debug_camera(m, c, r); }
 #endif

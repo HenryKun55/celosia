@@ -809,6 +809,7 @@
 001bb888 GetLastQuaternion | v0 | - | -
 001bb900 MultiCurrentQuaternionL | v0 | - | -
 001bb958 InvertCurrentQuaternion | v0 | - | -
+001bb988 SetCurrentQuaternion | v0 | - | -
 001bb9b0 RotCurrentQuaternionX | v0 f0 | - | -
 001bba38 RotCurrentQuaternionY | v0 f0 | - | -
 001bbac0 RotCurrentQuaternionZ | v0 f0 | - | -
@@ -1594,6 +1595,8 @@
 010ada10 manager_sub_010ADA10 | v0 | v0 | -
 010adbd0 manager_sub_010ADBD0 | f0 | vf1.w vf5.y vf5.z vf5.w vf6.w | vf1.w vf5.y vf5.z vf5.w vf6.w
 010adfc0 GetMotionColSphereInfoIntFrame | v0 | v0 | -
+010afae0 manager_sub_010AFAE0 | v0 f0 | v0 vf1.w vf5.y vf5.z vf5.w vf6.w | vf1.w vf5.y vf5.z vf5.w vf6.w
+010b0f08 manager_sub_010B0F08 | f0 | vf1.w vf5.y vf5.z vf5.w vf6.w | vf1.w vf5.y vf5.z vf5.w vf6.w
 010b20e8 GetInitialInverseMatrix | - | vi1 vi2 vi3 vi4 vi15 vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vf1.w vf24.w vf26.x
 010b2318 manager_sub_010B2318 | f0 | f0 | -
 010b2438 DebugDispMotion | v0 | - | -
@@ -1797,6 +1800,7 @@
 010cbf78 CharaCtrlAIControl | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010cc030 CharaCtrlResetCtrlStatus | v0 | - | -
 010cc2a8 CharaCtrlResetPlayableCtrlStatus | - | - | -
+010cc370 CharaCtrlSetOutsideScriptCtrlStatus | v0 | - | -
 010cc408 CharaCtrlSetScriptCtrlStatusCallBack | v0 | - | -
 010cc4f0 InitScriptControlButtonCallBack | - | - | -
 010cc538 CheckParentCharOrLwsOrient | v0 | - | -
@@ -2117,6 +2121,7 @@
 010f74e0 deleteGameLightObj | - | - | -
 010f74e8 GetGameLightClass | v0 | v0 | -
 010f7508 SetGameLightAvailable | - | - | -
+010f7678 IsEnvelopeGameLightType | v0 | v0 | -
 010f7830 GameLightCalcOutSideParam | f0 | - | -
 010f7840 ForceDelGameLighObj | - | - | -
 010f78a8 SetGameLightUserParam | - | - | -
@@ -2131,6 +2136,7 @@
 010f8b58 ForceDelGlobalLighObj | - | - | -
 010f8be0 GlobalLightCalcOutSideParam | v0 f0 | - | -
 010f8c90 ForceGlobalLightFlagEnvelope | - | - | -
+010f8cb0 IsEnvelopeGlobalLightType | v0 | v0 | -
 010f8cc8 SetColorParamAmbientLight | v0 f0 | - | -
 010f9338 CreateLightObj | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010f93f0 GetLightClass | v0 | v0 | -
@@ -2270,8 +2276,12 @@
 01103338 SetScriptAnimationObjAccessSwitch | v0 | - | -
 011034e8 manager_sub_011034E8 | f0 | - | -
 01103908 manager_sub_01103908 | f0 | - | -
+01104868 manager_sub_01104868 | v0 f0 | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w
+01104ed0 updateWindGeo | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01105248 updateWindBoxGeo | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 011067f8 CreateScriptAnimationObj | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01106a68 CreateScriptAnimationSequence | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01106bf8 kickLWS | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01107090 manager_sub_01107090 | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01107850 manager_sub_01107850 | - | - | -
 01107c18 manager_sub_01107C18 | f0 | - | -
@@ -2313,7 +2323,7 @@
 0110be10 GetScriptAnimationObjResourcePlayTime | v0 f0 | - | -
 0110bfb8 manager_sub_0110BFB8 | v0 f0 | - | -
 0110c050 manager_sub_0110C050 | v0 f0 | - | -
-0110c0e8 manager_sub_0110C0E8 | v0 f0 | - | -
+0110c0e8 manager_sub_0110C0E8 | v0 | - | -
 0110c130 getLWSDebugMode2 | v0 | - | -
 0110c140 getExternalLWSFlag | v0 | - | -
 0110c150 manager_sub_0110C150 | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -2466,6 +2476,7 @@
 01114b10 FlushRequestViewIntervalClip | - | - | -
 01114b38 getMicroCodeAddress | v0 | - | -
 01114bc0 transMicroCodeWithFlush | v0 | - | -
+01114c30 resetMicroCodeManager | v0 | - | -
 01115158 manager_sub_01115158 | v0 | v0 | -
 01116698 manager_sub_01116698 | v0 | v0 | -
 01117798 manager_sub_01117798 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -2625,6 +2636,7 @@
 01132a20 ConvertGeometryPointerZNormalMode | f0 | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w
 01132b48 GetGeometryPointerSurfaceZTopYPlaneCoordQuaternion | v0 f0 | - | -
 01132bb8 GetGeometryPointerSurfaceYTopZMinusPlaneCoordQuaternion | - | - | -
+01132c60 SetGeometryPointerNodePosState | v0 | - | -
 01132c88 SetGeometryPointerNodePosStateGlobalRot | - | - | -
 01132cb0 SetGeometryPointerChainPos | - | - | -
 01132cc8 GetGeometryPointerCollisionDB | v0 | v0 | -
@@ -3155,9 +3167,11 @@
 011692a8 ResetAnimeFrameTableInfo | - | - | -
 011694d8 getSETriggerTestMode | v0 | - | -
 011694e8 AnimeTableInfoDebugMode | v0 | - | -
+011694f8 SequenceKickCameraVibration | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 011695f8 manager_sub_011695F8 | v0 | - | -
 01169630 manager_sub_01169630 | v0 f0 | - | -
 01169648 getBootParent | v0 | - | -
+01169778 KickParticleGetResourceId | v0 | v0 | -
 011697a0 manager_sub_011697A0 | v0 | - | -
 01169898 seSetKeyOnOff | v0 | - | -
 011698d8 manager_sub_011698D8 | v0 | - | -
@@ -3318,7 +3332,7 @@
 01343ac8 GAMEUTIL_is_parent_collision_attribute_boss | v0 | - | -
 01343b08 GAMEUTIL_is_boss_booting | v0 | v0 | -
 01343b28 GAMEUTIL_set_auto_get_flag_boss_interest_position | v0 | - | -
-01343b38 GAMEUTIL_set_custom_boss_interest_position | - | - | -
+01343b38 GAMEUTIL_set_custom_boss_interest_position | v0 | - | -
 01343b50 GAMEUTIL_is_boss_battle_area | v0 | - | -
 01343c58 GAMEUTIL_constructor_move_angle | - | - | -
 01343cd0 GAMEUTIL_reset_move_angle | - | - | -
@@ -4238,6 +4252,7 @@
 0137d520 _SCRRequestDamageReaction | v0 f0 | - | -
 0137d6c0 SCRCreateScriptCharObj | v0 | - | -
 0137d768 SCRDeleteAllActiveScriptAnimationObj | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+0137db88 _setRootXYZHPB | v0 f0 | - | -
 0137def8 getexpressiondatapoint | f0 | f0 | -
 0137df08 setGameFlagForGameObj | v0 | - | -
 0137e020 chkGameFlagForGameObj | v0 | v0 | -
@@ -4264,7 +4279,7 @@
 0137e978 NICO_is_hit_except_underwater_or_boss | v0 | - | -
 0137e9f0 is_LwsOrientObj | v0 | - | -
 0137ea00 gamecore_sub_0137EA00 | - | - | -
-0137eb38 gamecore_sub_0137EB38 | - | vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w | vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w
+0137eb38 gamecore_sub_0137EB38 | v0 f0 | vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w | vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w
 0137eee8 gamecore_sub_0137EEE8 | - | vf5.y vf5.z vf5.w | vf5.y vf5.z vf5.w
 0137f288 gamecore_sub_0137F288 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w
 0137f508 gamecore_sub_0137F508 | - | - | -
@@ -4278,19 +4293,19 @@
 01381820 gamecore_sub_01381820 | - | vr | vr
 01381aa8 gamecore_sub_01381AA8 | - | vf5.y vf5.z vf5.w | vf5.y vf5.z vf5.w
 01381bb8 gamecore_sub_01381BB8 | - | vr | vr
-01381e38 gamecore_sub_01381E38 | - | vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
-01382388 gamecore_sub_01382388 | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
-01382610 gamecore_sub_01382610 | - | vf10.y vf10.z vf10.w vf24.w vf26.x | vf10.y vf10.z vf10.w vf24.w vf26.x
-013828a8 gamecore_sub_013828A8 | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
-01382fc8 gamecore_sub_01382FC8 | - | vf10.y vf10.z vf10.w vf24.w vf26.x | vf10.y vf10.z vf10.w vf24.w vf26.x
-01383180 gamecore_sub_01383180 | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
-01383bd0 gamecore_sub_01383BD0 | v0 | v0 vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
-01383e28 gamecore_sub_01383E28 | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
+01381e38 gamecore_sub_01381E38 | v0 f0 | vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01382388 gamecore_sub_01382388 | f0 | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
+01382610 gamecore_sub_01382610 | v0 | vf10.y vf10.z vf10.w vf24.w vf26.x | vf10.y vf10.z vf10.w vf24.w vf26.x
+013828a8 gamecore_sub_013828A8 | f0 | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
+01382fc8 gamecore_sub_01382FC8 | v0 | vf10.y vf10.z vf10.w vf24.w vf26.x | vf10.y vf10.z vf10.w vf24.w vf26.x
+01383180 gamecore_sub_01383180 | v0 f0 | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
+01383bd0 gamecore_sub_01383BD0 | v0 f0 | v0 vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
+01383e28 gamecore_sub_01383E28 | v0 | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 01383f80 gamecore_sub_01383F80 | v0 | v0 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01384200 gamecore_sub_01384200 | - | - | -
 01384590 gamecore_sub_01384590 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 013848c8 gamecore_sub_013848C8 | - | - | -
-01384c60 CreateDeathTentacle | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01384c60 CreateDeathTentacle | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01384de0 CheckDeathTentacle | v0 | v0 | -
 01384e08 gamecore_sub_01384E08 | v0 f0 | - | -
 01384e78 gamecore_sub_01384E78 | - | - | -
@@ -4467,7 +4482,7 @@
 013968b0 SRCConditionHorseHitColAttrChack | v0 | - | -
 013968f8 SRCConditionHorseHitColChack | v0 | - | -
 01396920 setHorseForceScriptKey | v0 | - | -
-01396968 SCRFuncFromHorceToPlayerSendKey | v0 f0 | - | -
+01396968 SCRFuncFromHorceToPlayerSendKey | v0 | - | -
 01396a68 SCRFuncSetPlayerAttainForHorse | v0 | - | -
 01396bd0 SCRFuncHorseEscapeFromBoss | v0 | - | -
 01396cb8 SCRFuncHorseBossDetectStop | v0 | - | -
@@ -5826,6 +5841,7 @@
 01413280 doit_camera_place_status | - | vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01413340 get_place_status_camera_place_status | v0 | v0 | -
 01413348 get_manage_obj_camera_place_status | v0 | v0 | -
+01413350 get_mode_condition_segment_camera_place_status | v0 | v0 | -
 01413408 get_hit_camera_region_camera_place_status | v0 | v0 | -
 01413410 get_cutout_mode_manager_segment_camera_place_status | v0 | v0 | -
 014134a0 get_cam_region_col_attr_camera_place_status | v0 | - | -
@@ -6172,6 +6188,7 @@
 01425e70 gamecore_sub_01425E70 | - | - | -
 01425f78 gamecore_sub_01425F78 | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 01425fe8 gamecore_sub_01425FE8 | - | - | -
+01426218 gamecore_sub_01426218 | v0 | v0 | -
 01426250 gamecore_sub_01426250 | - | - | -
 01426258 gamecore_sub_01426258 | - | - | -
 014262a0 gamecore_sub_014262A0 | - | - | -

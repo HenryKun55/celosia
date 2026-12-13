@@ -4,6 +4,114 @@
 
 namespace nb
 {
+// CharaCtrlSetScriptCtrlStatusCallBack (0x10cc408)
+int32_t CharaCtrlSetScriptCtrlStatusCallBack(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n9 = slot::GetCharacterClass(n1, xd, nd, 0x10cc454u);
+    uint32_t p1{};
+    if (n9 != 0)
+        p1 = n9;
+    else
+    {
+        const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x10cc464u);
+        int32_t n10{};
+        if (at<int32_t>(p2 + 292) == 0)
+            n10 = 0;
+        else
+        {
+            const uint32_t p3 = slot::GetGeometryPointerObject(p2 + 192, xd, nd, 0x10cc478u);
+            n10 = at<uint8_t>(p3 + 8) != 22 ? int32_t(0) : int32_t(slot::GetCharacterClass(p3, xd, nd, 0x10cc490u));
+        }
+        if (n10 == 0)
+            return n10;
+        p1 = n10;
+    }
+    at<int32_t>(p1 + 2376) = n8;
+    at<int32_t>(p1 + 2352) = n2;
+    at<int32_t>(p1 + 2356) = n3;
+    at<int32_t>(p1 + 2360) = n4;
+    at<int32_t>(p1 + 2364) = n5;
+    at<int32_t>(p1 + 2368) = n6;
+    at<int32_t>(p1 + 2372) = n7;
+    return p1 + 2352;
+}
+
+// CheckParentCharOrLwsOrient (0x10cc538)
+int32_t CheckParentCharOrLwsOrient(gptr<S1105> p1, int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    uint32_t nd{}, p2{}, p3{}, n3{}, p4{}, p5{}, p6{};
+    float xd{};
+    int32_t n2{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{};
+    p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x10cc560u);
+    if (at<int32_t>(p2 + 292) == 0)
+        return 0;
+    p3 = GetScrLwsOriClass(p1);
+    n3 = slot::GetGeometryPointerObject(p2 + 192, xd, nd, 0x10cc584u);
+    if (p3 == 0)
+        n2 = (int32_t)((n3 ^ (uint32_t)p1) == 0);
+    else
+    {
+        p4 = at<int32_t>(p3 + 4608);
+        n4 = slot::GetLayoutClass(n3, fr, xd, nd, 0x10cc594u);
+        p5 = at<int32_t>(p3 + 4600);
+        if (at<int32_t>(p5 + 48) <= 0)
+            n2 = 0;
+        else
+        {
+            n5 = at<int32_t>(p4);
+            if (n5 == 0)
+            {
+                n6 = 0;
+                n7 = p4;
+            }
+            else
+            {
+                if (n5 + 32 == n4)
+                {
+                    n2 = 1;
+                    goto L_10cc608;
+                }
+                n6 = 0;
+                n7 = p4;
+            }
+L_10cc5c0:;
+            for (;;)
+            {
+                n8 = at<int32_t>(p5 + 48);
+                p6 = n7;
+                for (;;)
+                {
+                    if (n6 + 1 >= n8)
+                    {
+                        n2 = 0;
+                        goto L_10cc608;
+                    }
+                    n9 = at<int32_t>(p6 + 80);
+                    if (n9 == 0)
+                    {
+                        n6 += 1;
+                        n7 = p6 + 80;
+                        goto L_10cc5c0;
+                    }
+                    if (n9 + 32 == n4)
+                        break;
+                    n6 += 1;
+                    n8 = at<int32_t>(p5 + 48);
+                    p6 += 80;
+                }
+                n2 = 1;
+                break;
+            }
+        }
+    }
+L_10cc608:;
+    return n2;
+}
+
 // SendCharaAttackMsg (0x10cc8c0)
 int32_t SendCharaAttackMsg(int32_t n1, gptr<S2071> p1, int32_t n2, int32_t n3, float x1, uint32_t sp, float &r_f0)
 {
@@ -139,7 +247,7 @@ int32_t SendCharaNodeParentSetMsg(int32_t n1, int32_t n2, int32_t n3, uint32_t s
     if (n4 != 0)
     {
         at<int32_t>(fr + 80) = 4;
-        slot::SetGeometryPointerNodePosState(fr, n2, n3, g::a_001e0f40, g::a_001e0fd0, xd, nd, 0x10ccb98u);
+        SetGeometryPointerNodePosState(fr, n2, n3, g::a_001e0f40, g::a_001e0fd0);
         ForceParentLayoutObj(n1, fr, fr);
         const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x10ccbacu);
         q128 q1 = g::q_001e0fd0;
@@ -235,7 +343,8 @@ L_10cce04:;
         if (n21 != 0)
         {
             p5 = slot::GetCharacterClass(n1, xd, nd, 0x10cce14u);
-            slot::SetGeometryPointerNodePosState(fr, n1, -1, g::a_001e0f40, g::a_001e0fd0, xd, nd, 0x10cce34u);
+            tick(8);
+            SetGeometryPointerNodePosState(fr, n1, -1, g::a_001e0f40, g::a_001e0fd0);
             at<int32_t>(fr + 64) = n21;
             at<int32_t>(fr + 68) = g::a_001e0c88;
             at<int32_t>(fr + 72) = fr;
@@ -2798,7 +2907,8 @@ L_10d23e4:;
                     else
                     {
                         p11 = slot::GetCharacterClass(p1, xd, nd, 0x10d2564u);
-                        slot::SetGeometryPointerNodePosState(fr, p1, -1, g::a_001e0f40, g::a_001e0fd0, xd, nd, 0x10d2588u);
+                        tick(8);
+                        SetGeometryPointerNodePosState(fr, p1, -1, g::a_001e0f40, g::a_001e0fd0);
                         at<int32_t>(fr + 64) = n34;
                         at<int32_t>(fr + 68) = g::a_001e0c88;
                         at<int32_t>(fr + 72) = fr;
@@ -3197,7 +3307,8 @@ void entrySyncAnim(int32_t n1, int32_t n2, int32_t n3, int32_t n4, float x1, uin
             uint32_t nd{};
             float xd{};
             const uint32_t p2 = slot::GetCharacterClass(n2, xd, nd, 0x10d3124u);
-            slot::SetGeometryPointerNodePosState(fr, n2, -1, g::a_001e0f40, g::a_001e0fd0, xd, nd, 0x10d3144u);
+            tick(8);
+            SetGeometryPointerNodePosState(fr, n2, -1, g::a_001e0f40, g::a_001e0fd0);
             at<int32_t>(fr + 64) = n9;
             at<int32_t>(fr + 68) = g::a_001e0c88;
             at<int32_t>(fr + 72) = fr;
@@ -9268,41 +9379,16 @@ void SetCharacterClassWindDynamics(gptr<S4162> p1, int32_t n1, uint32_t sp)
     vu.hset(2, (uint64_t)(uint32_t)asint(x15) | sx64(asint(x13)) << 32);
 }
 
-// charrootdyn_setVColFindFlag (0x10dde20)
-float charrootdyn_setVColFindFlag(gptr<S4171> p1, gptr<S1105> p2, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 64;
-    uint32_t nd{};
-    float xd{};
-    if (p1->i32_0f3c != 0)
-    {
-        p1->i32_0f3c = 0;
-        slot::DeleteTwoWayLink((uint32_t)p1 + 3888, xd, nd, 0x10dde5cu);
-    }
-    const int32_t n1 = slot::GetGeometryPointerObject(p2, xd, nd, 0x10dde64u);
-    const int32_t n2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x10dde6cu);
-    slot::AddTwoWayLinkNext(n2 + 280, (uint32_t)p1 + 3888, xd, nd, 0x10dde78u);
-    slot::CopyGeometryPointer((uint32_t)p1 + 3824, p2, xd, nd, 0x10dde84u);
-    p1->i32_0f3c = 1;
-    slot::GetGeometryPointerSurfaceAttribute(fr, p2, fr, xd, nd, 0x10dde98u);
-    p1->u64_0f40 = at<uint64_t>(fr);
-    const float x2 = GetGeometryPointerSurfaceSlopeDegree(p2, fr);
-    p1->f32_0f48 = x1;
-    p1->f32_0f4c = x2;
-    return x2;
-}
-
-// charrootdyn_resetHColFindFlag (0x10dded8)
-void charrootdyn_resetHColFindFlag(int32_t n1, uint32_t sp)
-{
-    uint32_t nd{};
-    float xd{};
-    slot::UnlinkSecureParentInfo(n1 + 3952, sp, xd, nd, 0x0u);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void a7ad::CharaCtrlSetScriptCtrlStatusCallBack(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10cc408u); e.si(2, nb::CharaCtrlSetScriptCtrlStatusCallBack(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
+void CharaCtrlSetScriptCtrlStatusCallBack_0x10cc408(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::CharaCtrlSetScriptCtrlStatusCallBack(m, c, r); }
+void lift_d1::InitScriptControlButtonCallBack(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10cc4f0u); nb::InitScriptControlButtonCallBack(e.i(4)); }
+void InitScriptControlButtonCallBack_0x10cc4f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitScriptControlButtonCallBack(m, c, r); }
+void CheckParentCharOrLwsOrient_0x10cc538(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10cc538u); e.si(2, nb::CheckParentCharOrLwsOrient(e.i(4), e.i(5), e.i(29))); }
+void lift_d1::ForceAcceptMotionControlChange(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10cc6c8u); nb::ForceAcceptMotionControlChange(e.i(4), e.i(5)); }
+void ForceAcceptMotionControlChange_0x10cc6c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ForceAcceptMotionControlChange(m, c, r); }
 void a6ad::getMotionPrintTarget(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10cc6e8u); e.si(2, nb::getMotionPrintTarget()); }
 void getMotionPrintTarget_0x10cc6e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getMotionPrintTarget(m, c, r); }
 void a6ad::getLocalAccelDispFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10cc6f8u); e.si(2, nb::getLocalAccelDispFlag()); }
@@ -9521,12 +9607,4 @@ void lift_d1::charrootdyn_getLocalYGlobalXZOffsetFromParentGP(uint8_t *, R5900Co
 void charrootdyn_getLocalYGlobalXZOffsetFromParentGP_0x10ddb60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::charrootdyn_getLocalYGlobalXZOffsetFromParentGP(m, c, r); }
 void lift_d1::SetCharacterClassWindDynamics(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ddd28u); nb::SetCharacterClassWindDynamics(e.i(4), e.i(5), e.i(29)); }
 void SetCharacterClassWindDynamics_0x10ddd28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetCharacterClassWindDynamics(m, c, r); }
-void a6ad::charrootdyn_setEdgeUpperPlaneInfoFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10dde08u); e.si(2, nb::charrootdyn_setEdgeUpperPlaneInfoFlag(e.i(4))); }
-void charrootdyn_setEdgeUpperPlaneInfoFlag_0x10dde08(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::charrootdyn_setEdgeUpperPlaneInfoFlag(m, c, r); }
-void a6ad::charrootdyn_resetEdgeUpperPlaneInfoFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10dde18u); nb::charrootdyn_resetEdgeUpperPlaneInfoFlag(e.i(4)); }
-void charrootdyn_resetEdgeUpperPlaneInfoFlag_0x10dde18(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::charrootdyn_resetEdgeUpperPlaneInfoFlag(m, c, r); }
-void lift_d1::charrootdyn_setVColFindFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10dde20u); e.sf(0, nb::charrootdyn_setVColFindFlag(e.i(4), e.i(5), e.f(12), e.i(29))); }
-void charrootdyn_setVColFindFlag_0x10dde20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::charrootdyn_setVColFindFlag(m, c, r); }
-void lift_d1::charrootdyn_resetHColFindFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10dded8u); nb::charrootdyn_resetHColFindFlag(e.i(4), e.i(29)); }
-void charrootdyn_resetHColFindFlag_0x10dded8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::charrootdyn_resetHColFindFlag(m, c, r); }
 #endif

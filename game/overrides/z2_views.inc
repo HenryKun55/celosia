@@ -13487,9 +13487,6 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline constexpr uint32_t k_u32_001e0bd4 = 0x1e0bd4u;
     inline uint32_t u32_001e0bd4() { return arena::lda<uint32_t>(k_u32_001e0bd4); }
     inline void u32_001e0bd4(uint32_t v) { arena::sta<uint32_t>(k_u32_001e0bd4, v); }
-    inline constexpr uint32_t k_u32_001e0bf0 = 0x1e0bf0u;
-    inline uint32_t u32_001e0bf0() { return arena::lda<uint32_t>(k_u32_001e0bf0); }
-    inline void u32_001e0bf0(uint32_t v) { arena::sta<uint32_t>(k_u32_001e0bf0, v); }
     inline constexpr uint32_t k_u32_001e0f60 = 0x1e0f60u;
     inline uint32_t u32_001e0f60() { return arena::lda<uint32_t>(k_u32_001e0f60); }
     inline void u32_001e0f60(uint32_t v) { arena::sta<uint32_t>(k_u32_001e0f60, v); }
@@ -13598,12 +13595,6 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline uint32_t u32_0136695c() { return arena::lda<uint32_t>(0x136695cu); }
     inline uint32_t u32_01366960() { return arena::lda<uint32_t>(0x1366960u); }
     inline uint32_t u32_01366964() { return arena::lda<uint32_t>(0x1366964u); }
-    inline uint32_t u32_0137dc80() { return arena::lda<uint32_t>(0x137dc80u); }
-    inline uint32_t u32_0137dc94() { return arena::lda<uint32_t>(0x137dc94u); }
-    inline uint32_t u32_0137dcd0() { return arena::lda<uint32_t>(0x137dcd0u); }
-    inline uint32_t u32_0137dcd8() { return arena::lda<uint32_t>(0x137dcd8u); }
-    inline uint32_t u32_0137dd2c() { return arena::lda<uint32_t>(0x137dd2cu); }
-    inline uint32_t u32_0137dd34() { return arena::lda<uint32_t>(0x137dd34u); }
     inline uint32_t u32_01393ea0() { return arena::lda<uint32_t>(0x1393ea0u); }
     inline uint32_t u32_01393ea4() { return arena::lda<uint32_t>(0x1393ea4u); }
     inline uint32_t u32_01393ed4() { return arena::lda<uint32_t>(0x1393ed4u); }
@@ -13738,16 +13729,6 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline constexpr uint32_t a_0109a038 = 0x109a038u;
     inline constexpr uint32_t a_0109a060 = 0x109a060u;
     inline constexpr uint32_t a_010f0000 = 0x10f0000u;
-    inline constexpr uint32_t a_01102464 = 0x1102464u;
-    inline constexpr uint32_t a_01102470 = 0x1102470u;
-    inline constexpr uint32_t a_01102480 = 0x1102480u;
-    inline constexpr uint32_t a_01102490 = 0x1102490u;
-    inline constexpr uint32_t a_011024a0 = 0x11024a0u;
-    inline constexpr uint32_t a_011024b0 = 0x11024b0u;
-    inline constexpr uint32_t a_011024c0 = 0x11024c0u;
-    inline constexpr uint32_t a_011024d0 = 0x11024d0u;
-    inline constexpr uint32_t a_011024d8 = 0x11024d8u;
-    inline constexpr uint32_t a_011024e0 = 0x11024e0u;
     inline constexpr uint32_t a_01180000 = 0x1180000u;
     inline constexpr uint32_t a_01190000 = 0x1190000u;
     inline constexpr uint32_t a_011e0000 = 0x11e0000u;

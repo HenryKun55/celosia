@@ -297,12 +297,6 @@ inline uint32_t ForceGlobalLightFlagEnvelope(uint8_t *, [[maybe_unused]] PS2Runt
     return z2::ForceGlobalLightFlagEnvelope(z2::S4580{a0});
 }
 
-// IsEnvelopeGlobalLightType (0x10f8cb0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::IsEnvelopeGlobalLightType (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t IsEnvelopeGlobalLightType(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::IsEnvelopeGlobalLightType(z2::S4581{a0});
-}
-
 // GetLayoutObjGroup (0x11008a0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetLayoutObjGroup (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t GetLayoutObjGroup(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {

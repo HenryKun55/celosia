@@ -95,12 +95,6 @@ inline uint32_t MultiCurrentQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *r
     return z2::MultiCurrentQuaternion(a0, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vacc);
 }
 
-// SetCurrentQuaternion (0x1bb988): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=a1; VU0 in -, out h5) // z3: the body is z2::SetCurrentQuaternion (tools/z3b_rewrite.py)
-inline uint32_t SetCurrentQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t &io_h5, uint64_t *xo = nullptr)
-{
-    return z2::SetCurrentQuaternion(a0, io_h5, xo);
-}
-
 // DivQuaternion (0x1bbe10): typed by tools/typed_lift2.py (round A4; frame leaf; VU0 in vf0 vf5 vf13 vf14 vf15 vf16 vacc, out vf5 vf11 vf12 vf13 vf14 vf15 vf16 vacc, frame 16 bytes, 2 slot accesses) // z3: the body is z2::DivQuaternion (tools/z3b_rewrite.py)
 inline void DivQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc)
 {
@@ -271,12 +265,6 @@ inline a1::RetVF UpdateGlobalLightInRange(uint8_t *, [[maybe_unused]] PS2Runtime
 inline uint64_t SetGeometryPointerGlobalState(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint64_t &io_h2, uint64_t &io_h3)
 {
     return z2::SetGeometryPointerGlobalState(z2::S5405{a0}, a1, a2, io_h2, io_h3);
-}
-
-// SetGeometryPointerNodePosState (0x1132c60): typed by tools/typed_lift2.py (round A4; leaf; VU0 in -, out h2 h3) // z3: the body is z2::SetGeometryPointerNodePosState (tools/z3b_rewrite.py)
-inline uint64_t SetGeometryPointerNodePosState(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint64_t &io_h2, uint64_t &io_h3)
-{
-    return z2::SetGeometryPointerNodePosState(z2::S5414{a0}, a1, a2, a3, t0, io_h2, io_h3);
 }
 
 // GetPlaneFittingVector (0x1134628): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=t0; VU0 in vf0 vf7 vf31 vacc h8, out vf5 vf6 vf7 vf29 vf30 vf31 vacc h2) // z3: the body is z2::GetPlaneFittingVector (tools/z3b_rewrite.py)
