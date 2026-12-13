@@ -139,11 +139,32 @@ there the whole round; the slots were shared with M4's / PF12's solo runs, so th
 | title, 150 s | t_nb14b | 5 482 | the opening: the ride, the rain, the bridge, the temple's light (sheets/t_nb14b.png) |
 | Load Game boots 1-3, 260 s | bl3_nb14b_1_1 / 2_1 / 3_1 | 1 880 / 2 658 / 2 717 | OK, OK, OK (121 / 294 / 279 frames in the last 15 s), 0 stalls; the shrine, Wander and Mono (sheets/bl3_nb14b.png) |
 
-The two Game Overs: the route drops Wander onto Valus every 600 frames and holds R1 for 590; when the grip gauge runs out before a stab
-on the weak point lands, Valus throws him off (NB10's reference run on install-gp1 ended the same way). Neither shows a fault (0
-Unhandled / x1dead / [nb], the fight running at its normal pace until the fall); a reference run of NB13's nb13f VPK on the same
-route could not get a slot before hand-back (M4's solo runs held the machine) and was cancelled before it started. So: 1 of 3 fights
-reached the kill and the shrine; 2 ended in Game Over.
+**The Game Overs against NB13 (the coordinator's check, after the first hand-back).** The same route (in_bossn2.txt, tp_bossn.txt),
+interleaved nb13f / nb14b / nb13f / nb14b / nb13f / nb14b on trees nb14 / nb14b (kit abrun.sh: 1 500 s budget, ended by PID 2 400
+frames after the kill or at Game Over: 5 [pos] samples in a row with the game clock stopped; nb13f's VPK copied from the nb13 kit,
+md5 08ee8854...; at most 2 Vita3K, every run through v3kslot and the watchdog):
+
+| run | build | load | result | Wander before it (kit abinfo.py: [pos] samples; on = in the boss's frame, gripping) |
+|---|---|---:|---|---|
+| ab_nb13f_1 | nb13f | 1 004 | **kill at 8 067** | gripping from 7 740, 467 frames into the route's grip window (R1 held 590), 1 drop |
+| ab_nb14b_1 | nb14b | 1 006 | **neither** in 1 500 s (39 000 frames) | 2 drops, then the route's aid took him as gripping (his place 0, 0, 0) and dropped no more: he kept the grip on Valus' fur low on the body, stabbing, never on the weak point |
+| ab_nb13f_2 | nb13f | 1 043 | **kill at 8 005** | gripping from 7 680, 405 frames into the window, 1 drop |
+| ab_nb14b_2 | nb14b | 1 029 | **kill at 11 820** | on the boss's back, 20 frames into a window, 1 drop |
+| ab_nb13f_3 | nb13f | 1 016 | **kill at 8 091** | gripping at 8 040, 491 frames into the window, 4 drops |
+| ab_nb14b_3 | nb14b | 1 030 | **kill at 8 066** | gripping from 7 980, 466 frames into the window, 1 drop |
+
+**Counts:** nb13f 3 kills of 3, 0 Game Overs; nb14b 2 kills of 3, 0 Game Overs, 1 without either. With the first wave's fights (not
+interleaved, the machine loaded differently): nb14b 3 kills / 2 Game Overs / 1 neither in 6; nb13f (with NB13's own run) 4 of 4.
+The Game Overs of boss_nb14b_3 / _4 came 80 and 320 frames into a grip window, Wander in the boss's frame just before (gripping, then
+thrown: the frame-by-frame position goes from the boss's frame to the world and the clock stops); the grip gauge itself is not in the
+log. Neither interleaved set shows a Game Over, ab_nb14b_3 kills at the same frame as nb13f's (8 066 against 8 005-8 091), so by the
+rule given (bisect only when nb14b loses clearly more often, e.g. 0 of 3 against 2 or more of 3) this is **route variance**: whether
+the first drop lands near the weak point decides the fight; the counts (3 / 3 against 2 / 3; 4 / 4 against 3 / 6 overall, Fisher p
+about 0.2) do not show a regression. The bisection was prepared and stopped before any result (a variant with nb13's natives and this
+round's GetMotionMatrix / libm code, and an apply with M10's hand text, so without the 50 interface results); both are gone.
+Every A/B run: 0 Unhandled / x1dead / [nb] / crash, fcheck 0 gaps; heap_gate OK on 5 (arena peaks 92.6-94.8 MB) and "FAIL" on
+ab_nb14b_3 by its rising rule only: the run ends 2 400 frames after the kill, so its last third is the shrine's load (83.3 -> 94.5 MB,
+a peak inside the other runs' 92.6-95.9 MB; boss_nb14b_5, the same fight run to 2 400 s, passes at 95.9).
 
 Every run: 0 Unhandled, 0 x1dead, 0 floor, 0 `[nb]`, 0 Vita3K crash words; heap_gate OK on all 9 (arena peaks 80.7-107.2 MB, alloc fails
 0); fcheck: 0 gaps in every flight.txt.
@@ -206,5 +227,6 @@ GetCharaRootDynamics's lanes when PF10 / PF12 have merged.
   .claude/worktrees/nb14t (git worktree add --detach), docs/nb14_handcalls.txt made by tools/nb14_today.py on the tree **before** the
   apply's output is copied in (it compares against that tree's docs/nb1_hostslots.txt; --held names another).
 - nb_bound.cpp / nb_bound.h / nb_native_*.cpp are generated: a merge with PF12 (which edits nb_rt.cpp, not these) takes this round's.
+- The A/B kit (abrun.sh / ablane.sh / abinfo.py) for a longer count if wanted.
 - The review list of section 0 (decomp_ctrldef / decomp_lifebar reads after native calls) for NB13's files' owner; the condSw ones
   look like checker leftovers (a0 is set before each call in the cases read).
