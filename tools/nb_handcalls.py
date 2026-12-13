@@ -222,6 +222,9 @@ GARBAGE = A.lanes(18, 7) | A.lanes(28, 1) | A.lanes(7, 1) | A.lanes(8, 1) | A.la
 DEBUG = os.environ.get('NB10_HC_DEBUG') == '1'
 MEASURE = {'sotc_prof.cpp', 'sotc_p2.cpp', 'decomp_collcensus.cpp', 's4_disp.cpp'}  # (nb_reapply.py's NB9 rule)
 BARRIER = re.compile(r'\b(goto|break|continue|case|default)\b')
+FLOW = os.environ.get('NB14_FLOW', '1') == '1'  # (round NB14: a break / return on every way ends it: Checker.scan; 0: the rule before)
+JAL = os.environ.get('NB14_JAL', '1') == '1'  # (round NB14: a call's target from a constant jal site: Checker.target; 0: the rule before)
+NEST = os.environ.get('NB14_NEST', '1') == '1'  # (round NB14: writes inside a block opened after the start: Checker.scan; 0: the rule before)
 
 
 def regno(x, consts):
@@ -470,6 +473,12 @@ class Checker:
         m = re.fullmatch(r'0x0*([0-9A-Fa-f]+)u?', a)
         if m:
             return int(m.group(1), 16)
+        # round NB14 (NB14_JAL): the target read from the code's own jal at a constant site (jalTarget(rdram, site)): the ELF's word, unless
+        # the loader writes it (nb_abi dynlink)
+        m = re.fullmatch(r'(?:sotc_decomp::)?jalTarget\s*\(\s*\w+\s*,\s*(?:0x0*([0-9A-Fa-f]+)u?|(k\w+))\s*\)', a)
+        if m and JAL:
+            site = int(m.group(1), 16) if m.group(1) else s.cst[S.path].get(m.group(2), s.cst[p].get(m.group(2)))
+            return s.jaltarget(site) if site is not None else None
         return s.cst[S.path].get(a, s.cst[p].get(a))
 
     def wholereads(s, p, name, seen, why):
@@ -502,65 +511,119 @@ class Checker:
             why.append(('xg', g.IN & (~A.bit(*range(A.VQ)) | A.bit(A.FCC, A.FACC, A.HI, A.LO, A.HI1, A.LO1, A.SA))))
         return {x for x in range(A.VQ) if ins >> x & 1 and not A.FCC <= x < A.VF}
 
-    def scan(s, p, S, lo, hi, kills, why, used=True, fname=''):
+    def scan(s, p, S, lo, hi, kills, why, used=True, fname='', flow=False):
         """reads in [lo, hi) of S before a write at the starting nesting; and the writes that hold on every way out of the span (none
-        after the first `return`)"""
+        after the first `return`).
+        flow (round NB14, NB14_FLOW): the span starts right after a call that no loop of its function encloses; a `break` or `return`
+        that runs on every way from the start (at the starting nesting or an outer one, not under an unbraced if / else / loop / ?: /
+        && / ||, no goto before it) ends the way: a `return` after its statement, a `break` at the end of the innermost switch or loop
+        around it (the other cases of a switch are not on this way)"""
         reads, killed = set(), set()
         out = None
         base = d = 0
         q, barrier = lo, False
+        goto_seen, skip_to, stop_at = False, -1, None
+        # (round NB14, NB14_NEST: a block opened after the start keeps its own writes: a read later in the same block, on the way through
+        # it, comes after them; they are dropped when it closes. A switch's block is entered at its labels: each case / default starts
+        # again from the writes before the switch)
+        nest = []  # [(the block's open position, its writes)] for the blocks opened since the start and not closed
+        byopen = s.byopen(S) if NEST else {}
+
+        def cur():
+            return nest[-1][1] if nest else killed
         ev = s.events(p, lo, hi, S) + [(m.start(), 'ret', None) for m in re.finditer(r'\breturn\b', S.t[lo:hi])]
         ev = [(e[0] + (lo if e[1] == 'ret' else 0), e[1], e[2]) for e in ev]
         lam = [(b.o, b.c) for b in S.fn if b.kind == 'lambda' and lo <= b.o < hi]  # (a lambda defined here runs where it is called)
         ev = [e for e in ev if not any(o < e[0] < c for o, c in lam)]
         ev.sort(key=lambda e: e[0])
         for at, k, x in ev:
+            if stop_at is not None and at > stop_at:
+                break
             while q < at:
                 ch = S.t[q]
                 if ch == '{':
                     d += 1
+                    if NEST:
+                        nest.append((q, set(cur())))
                 elif ch == '}':
                     d -= 1
+                    if nest:
+                        nest.pop()
                     base = min(base, d)
                 q += 1
+            if at < skip_to:
+                continue
             if k == 'ret':
                 if out is None:
                     out = set(killed)
+                if flow and not goto_seen and d == base and stop_at is None and not s.unbraced(S, at):
+                    e = S.t.find(';', at)
+                    stop_at = e if e >= 0 else hi  # (round NB14: the way ends after this return's statement)
                 continue
+            if k == 'b' and x == 'goto':
+                goto_seen = True
+            if k == 'b' and x == 'break' and flow and not goto_seen and d == base and not s.unbraced(S, at):
+                tg = [b for b in S.enclosing(at) if b.kind in ('ctl:switch', 'ctl:for', 'ctl:while', 'ctl:do')]
+                if tg and tg[-1].c <= hi:
+                    skip_to = tg[-1].c  # (round NB14: on to the end of the switch / loop this break leaves)
+                    continue
+            if k == 'b' and x in ('case', 'default') and nest:
+                # (a label of a switch opened after the start: that block and the ones in it start again from the writes before it)
+                for i in range(len(nest) - 1, -1, -1):
+                    bl = byopen.get(nest[i][0])
+                    if bl is not None and bl.kind == 'ctl:switch':
+                        before = nest[i - 1][1] if i else killed
+                        for j in range(i, len(nest)):
+                            nest[j] = (nest[j][0], set(before))
+                        break
             if not used and re.match(r'\s*return\b', S.t[S.stmt_start(at):at]):
                 continue  # (a `return <register>` whose value nobody uses)
+            here = kills and not barrier and (d == base or nest) and not s.unbraced(S, at)
             if k == 'x':
                 why.append(('x', 'VU0 / hi / lo / FCC'))
             elif k == 'r':
                 if x is None:
                     why.append(('n', 'a register by a computed number (line %d)' % (S.t.count('\n', 0, at) + 1)))
-                elif x not in killed:
+                elif x not in cur():
                     reads.add(x)
                     if DEBUG:
                         print('  read %s at %s:%d' % (A.locname(x), os.path.basename(S.path), S.t.count('\n', 0, at) + 1), file=sys.stderr)
             elif k == 'w':
-                if x is not None and kills and not barrier and d == base and not s.unbraced(S, at):
-                    killed.add(x)
+                if x is not None and here:
+                    cur().add(x)
             elif k == 'W':
-                if kills and not barrier and d == base and not s.unbraced(S, at):
-                    killed |= set(range(1, 32)) | set(range(A.H, A.H + 32)) | set(range(A.F, A.F + 32))
+                if here:
+                    cur().update(set(range(1, 32)) | set(range(A.H, A.H + 32)) | set(range(A.F, A.F + 32)))
             elif k == 'b':
+                if NEST and x in ('break', 'continue') and nest:
+                    # (round NB14: a break / continue whose switch or loop opened after the start jumps inside or to the end of that
+                    # block: the writes at the levels outside it are still on every way, those inside it are dropped when it closes)
+                    tg = [b for b in S.enclosing(at) if b.kind in (('ctl:for', 'ctl:while', 'ctl:do') if x == 'continue' else
+                                                                   ('ctl:switch', 'ctl:for', 'ctl:while', 'ctl:do'))]
+                    if tg and any(o == tg[-1].o for o, _ in nest):
+                        continue
                 barrier = True
             elif k == 'g':
                 g = s.P.fns.get(x[0] if isinstance(x, tuple) else x) if x is not None else None
                 pre = s.prewrites(p, x[1]) if isinstance(x, tuple) else set()
-                if kills and not barrier and d == base and not s.unbraced(S, at):
-                    killed |= pre
-                got = {y for y in s.ins(g, why) if y not in killed and y not in pre}
+                if here:
+                    cur().update(pre)
+                got = {y for y in s.ins(g, why) if y not in cur() and y not in pre}
                 reads |= got
                 if DEBUG and got:
                     print('  call %s reads %s at %s:%d' % (x, ' '.join(A.locname(y) for y in sorted(got)), os.path.basename(S.path), S.t.count('\n', 0, at) + 1), file=sys.stderr)
             elif k == 'l' and x != fname:
-                got = {y for y in s.wholereads(p, x, set(), why) if y not in killed}
+                got = {y for y in s.wholereads(p, x, set(), why) if y not in cur()}
                 reads |= got
                 if DEBUG and got:
                     print('  local %s reads %s at %s:%d' % (x, ' '.join(A.locname(y) for y in sorted(got)), os.path.basename(S.path), S.t.count('\n', 0, at) + 1), file=sys.stderr)
         return reads, (killed if out is None else out)
+
+    @staticmethod
+    def byopen(S):
+        if not hasattr(S, '_byopen'):
+            S._byopen = {b.o: b for b in S.blocks}
+        return S._byopen
 
     @staticmethod
     def unbraced(S, at):
@@ -597,9 +660,20 @@ class Checker:
         used = not cs or any(s.value_used(T, nat, ca[3]) for T, ca, nat in cs)
         end = S.t.find(';', pos)
         end = F.c if end < 0 or end > F.c else end
-        reads, killed = s.scan(p, S, end + 1, F.c, True, why, used, F.name)
         loops = [b for b in encl if b.o > F.o and b.kind.startswith('ctl:') and b.name in LOOPS]
-        if loops:
+        # (round NB14: an unbraced loop around the call's statement or around a block that holds it runs it again too: no flow rule then)
+        ul = bool(re.search(r'\b(for|while|do)\b', S.t[S.stmt_start(pos):pos])) or any(
+            b.o > F.o and re.search(r'\b(for|while|do)\b', S.t[S.stmt_start(b.head):b.head]) for b in encl)
+        reads, killed = s.scan(p, S, end + 1, F.c, True, why, used, F.name, flow=FLOW and not loops and not ul)
+        if loops and NEST:
+            # (round NB14: every loop around the call runs again: its header, then its body from the top to the call, the body's own
+            # writes before a read counting)
+            for L in loops:
+                r, _ = s.scan(p, S, L.head, L.o, False, why, used, F.name)
+                reads |= r
+                r, _ = s.scan(p, S, L.o + 1, pos, True, why, used, F.name)
+                reads |= r
+        elif loops:
             r, _ = s.scan(p, S, loops[0].head, pos, False, why, used, F.name)  # (the loop's header and body before the call run again)
             reads |= r
         if cs:

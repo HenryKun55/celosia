@@ -73,6 +73,127 @@ def total(T):
     return int(m.group(1))
 
 
+def text_slots(T, starts, write=True, cache=None):
+    """round NB4-NB10 (step 3): the slots this tree's hand text gives to hand-written code, with the reasons (round NB14: a function, so
+    tools/nb14_today.py reads the same rules on another tree). Returns (slots, via, why: the first reason, allwhy: every reason, hc)."""
+    slots, via = set(), set()
+    # round NB9 (docs/decomp_nb9.md section 2): the measuring wrappers' tables. Off by default (a checking switch), each wraps what the slot
+    # holds when it is on (runtime.lookupFunction at install, then registerFunction of the wrapper, which calls it): the profiler's brackets
+    # (sotc_prof.cpp SOTC_SUBSYS_PROF, sotc_p2.cpp SOTC_P2BRACKET) and the collision census (decomp_collcensus.cpp SOTC_COLL_CENSUS). The
+    # function is no hand code's: it is converted, and a native calls it through its slot (docs/nb9_viaslot.txt, nb_decomp.py), so the
+    # wrapper still sees every call when it is on. A function some other hand code names stays a hand slot.
+    # Also round S4's display passes (s4_disp.cpp kPasses, wrap<I>): while the native renderer draws, a host variant that reads only the
+    # call's f12 / ra and guest words; else the function through g_orig (what the slot held at install). Converted, called through the
+    # slot, the pass runs as before and its fallback is the native
+    MEASURE = {'sotc_prof.cpp', 'sotc_p2.cpp', 'decomp_collcensus.cpp', 's4_disp.cpp'}
+    why = {}  # (round NB9: the first reason each slot is kept out, written beside it in docs/nb1_hostslots.txt)
+    allwhy = {}  # (round NB14: every reason, tools/nb14_today.py)
+
+    def add(x, kind, src):
+        slots.add(x)
+        why.setdefault(x, '%s %s' % (kind, os.path.basename(src) if isinstance(src, str) else '?'))
+        allwhy.setdefault(x, []).append('%s %s' % (kind, os.path.basename(src) if isinstance(src, str) else '?'))
+    files = sorted(glob.glob(T + '/game/overrides/*.cpp') + glob.glob(T + '/game/overrides/*.inc'))
+    consts = {}  # (round NB10: a hand file's address constant -> the first file; tools/nb_handcalls.py decides it)
+    # round NB4: the lifted functions' names (their registrations), for hand code that takes a lifted function's lift_d1 name
+    lifted = {}
+    for p in files:
+        for m in re.finditer(r'\bSOTC_DECOMP_LIFT_\w+\((0x[0-9A-Fa-f]+)u?,\s*(\w+),', open(p, errors='replace').read()):
+            lifted.setdefault(m.group(2), int(m.group(1), 16))
+    for p in files:
+        t = open(p, errors='replace').read()
+        for m in re.finditer(r'\b(SOTC_DECOMP_(?!LIFT_FUNCTION)\w+|D1_ALIAS|SOTC_REMADE)\((0x[0-9A-Fa-f]+)u?,', t):  # (NB4: SOTC_REMADE, round PS1 / WV1)
+            add(int(m.group(2), 16), 'registration', p)
+        for m in re.finditer(r'\bregisterFunction\((0x[0-9A-Fa-f]{6,8})u?,', t):
+            add(int(m.group(1), 16), 'registerFunction', p)
+        b = os.path.basename(p)
+        if not re.match(r'(decomp_liftd|typed_a|nb_|z2_|t1_holds_list)', b):
+            for d in re.finditer(r'\bconstexpr uint32_t ([^;]*);', t):  # (a hook's address constant; NB4: every one of a "kA = .., kB = .." line)
+                for m in re.finditer(r'\bk\w+ = (0x[0-9A-Fa-f]{6,8})u', d.group(1)):
+                    consts.setdefault(int(m.group(1), 16), p)  # (round NB10: decided below)
+            # round NB4: an address in a table of hand code (`kFns[] = {{0x..u, ..}}`: sotc_overrides.cpp's draw hooks, s4_disp.cpp's passes,
+            # sotc_worker.cpp, decomp_char104.cpp, the profiler's brackets): installed as a wrapper around the slot, which a native's
+            # direct call skips (build n3: the opening's mask drawn unlit)
+            for d in re.finditer(r'\[\s*\w*\s*\]\s*=\s*\{(.*?)\};', re.sub(r'//[^\n]*', '', t), re.S):
+                for m in re.finditer(r'\b0x0*([0-9A-Fa-f]{6,8})u?\b', d.group(1)):
+                    if b in MEASURE and os.environ.get('NB9_MEASURE', '1') == '1':
+                        via.add(int(m.group(1), 16))  # (round NB9: a measuring wrapper's table, below)
+                    else:
+                        add(int(m.group(1), 16), 'table', p)
+            # round NB4: a hand-written body under a lifted function's name (round LD1's disc.cpp iosCdStRead, stage_manager.cpp, a
+            # macro that writes one), which its lift registration puts in the slot: a native calling the old body directly skips it
+            for m in re.finditer(r'\b(\w+)\s*\(\s*uint8_t\s*\*\s*\w*\s*,\s*R5900Context\s*\*\s*\w*\s*,\s*PS2Runtime\s*\*\s*\w*\s*\)\s*(?://[^\n]*\s*)?\{', t):
+                if m.group(1) in lifted:
+                    add(lifted[m.group(1)], 'body under a lifted name', p)
+            for m in re.finditer(r'^\s*[A-Z][A-Z0-9_]*\((\w+),', t, re.M):
+                if m.group(1) in lifted and not re.match(r'\s*SOTC_DECOMP_LIFT_', t[m.start():m.start() + 40]):
+                    add(lifted[m.group(1)], 'macro of a lifted name', p)
+    # round NB10 (docs/decomp_nb10.md section 2, tools/nb_handcalls.py): a constant the hand code uses only as a guest call's target (or
+    # compares with the code's own jal, or hands to guest code when the ELF takes the address too), after whose calls it reads no
+    # register the callee may change but the results it always sets, is no hand slot: the callee is converted and the hand code's call
+    # runs the native's entry. Every other constant keeps its slot, with the reason (docs/nb10_handcalls.txt). NB10_HANDCALLS=0: every
+    # constant a slot (the rule before)
+    hc = []
+    if consts and os.environ.get('NB10_HANDCALLS', '1') == '1':
+        sys.path.insert(0, T + '/tools')
+        import nb_abi as NA
+        import nb_handcalls as NH
+        os.makedirs(os.path.join(T, 'build'), exist_ok=True)
+        cwd = os.getcwd()
+        os.chdir(T)
+        try:
+            PA = NA.load(cache or os.path.join(T, 'build', 'nb1_abi.pkl'))
+        finally:
+            os.chdir(cwd)
+        C = NH.Checker(PA, NH.hand_files(T))
+        for x in sorted(consts):
+            if x not in starts:
+                continue
+            ok, r = C.check_addr(x)
+            hc.append('%08x %-44s %s  %s' % (x, PA.names.get(x, '?'), 'convert' if ok else 'keep   ', r))
+            if not ok:
+                add(x, 'constant (%s)' % r[:110], consts[x])
+    else:
+        for x, p in sorted(consts.items()):
+            add(x, 'constant', p)
+    if write:
+      with open(T + '/docs/nb10_handcalls.txt', 'w') as f:
+        f.write("# nb10_handcalls.txt (tools/nb_reapply.py, tools/nb_handcalls.py, round NB10): the hand files' address constants of guest functions.\n"
+                "# convert: named only as a guest call's target (or compared with the code's jal, or handed to guest code), and after the calls\n"
+                "# the hand code reads only the results the callee always sets: no hand slot. keep: the reason it stays one. Generated.\n")
+        f.write(''.join(l + '\n' for l in hc))
+    # round NB4: a z2 native a later round rewrote by hand to call host code (LD1: iosCdStStart / Skip / SectorAlignSkip call disc::):
+    # nb_decomp.py converts the MIPS and nb_apply.py deletes the z2 text, so converting it would bring the old body back (build n2:
+    # the stream's seeks never reached the disc reader, GAMECORE's modules were read from the wrong place, the boot hung)
+    gen_ns = set('a4v a4 a4m a4n arena z2 z2c z2f pf g std lib typed'.split())
+    for p in sorted(glob.glob(T + '/game/overrides/z2_*.inc')):
+        t = open(p, errors='replace').read()
+        heads = list(re.finditer(r'^// (\w+) \(0x([0-9a-f]+)\): ', t, re.M))
+        for i, h in enumerate(heads):
+            body = t[h.end():heads[i + 1].start() if i + 1 < len(heads) else len(t)]
+            if any(m.group(1) not in gen_ns for m in re.finditer(r'(?<![\w:])([a-z_]\w*)::', body)):
+                add(int(h.group(2), 16), 'z2 text calls host code', p)
+    # round PG1: a lifted function a later round edited by hand inside the generated file to call host code (round T4b's
+    # t4b_hooks:: in manager_sub_010EF930, FlushLayoutObjImmediate, SetLayoutObjAccessSwitchThisObjOnly; CW1's cw1::, Z1's
+    # z1coll::). Its native is written from the MIPS and loses the call, while the slot still holds a body under the lifted
+    # name, so the hooks' slot test passes (build n5: the T4b records missed the geometry stores, the display walk went on in
+    # the recompiled code every frame: +3% of the shrine's game thread, docs/pg1_pgo.md)
+    lift_ns = gen_ns | {'lift_d1', 'z1fb', 'a1'}
+    for p in sorted(glob.glob(T + '/game/overrides/decomp_liftd*.cpp')):
+        t = open(p, errors='replace').read()
+        heads = list(re.finditer(r'^// (\w+) \(0x([0-9a-f]+)-0x[0-9a-f]+\)', t, re.M))
+        for i, h in enumerate(heads):
+            body = t[h.end():heads[i + 1].start() if i + 1 < len(heads) else len(t)]
+            body = re.sub(r'_HOLDSX?\(0x[0-9A-Fa-f]+u, ::\w+::\w+\)', '', body)  # (the generated guards name hand natives as ::ns::fn)
+            if any(m.group(1) not in lift_ns for m in re.finditer(r'(?<![\w:])(?:::)?([a-z_]\w*)::', body)):
+                add(int(h.group(2), 16), 'lifted text calls host code', p)
+    # round NB4: docs/nb4_keepout.txt, functions a round found wrong as natives (each line: address, name, evidence)
+    if os.path.exists(T + '/docs/nb4_keepout.txt'):
+        for l in open(T + '/docs/nb4_keepout.txt'):
+            if l.strip() and l[0] != '#':
+                add(int(l.split()[0], 16), 'keep-out', 'nb4_keepout.txt')
+    return slots, via, why, allwhy, hc
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('tree')
@@ -170,119 +291,14 @@ def main():
     else:
         known = {int(l.split()[0], 16) for l in open(T + '/docs/n5_hosts.txt') if l[0] != '#'}
         starts = {int(l.split()[0], 16) for l in open(T + '/docs/n5_blocking.txt') if l[0] != '#'}
-        slots, via = set(), set()
-        # round NB9 (docs/decomp_nb9.md section 2): the measuring wrappers' tables. Off by default (a checking switch), each wraps what the slot
-        # holds when it is on (runtime.lookupFunction at install, then registerFunction of the wrapper, which calls it): the profiler's brackets
-        # (sotc_prof.cpp SOTC_SUBSYS_PROF, sotc_p2.cpp SOTC_P2BRACKET) and the collision census (decomp_collcensus.cpp SOTC_COLL_CENSUS). The
-        # function is no hand code's: it is converted, and a native calls it through its slot (docs/nb9_viaslot.txt, nb_decomp.py), so the
-        # wrapper still sees every call when it is on. A function some other hand code names stays a hand slot.
-        # Also round S4's display passes (s4_disp.cpp kPasses, wrap<I>): while the native renderer draws, a host variant that reads only the
-        # call's f12 / ra and guest words; else the function through g_orig (what the slot held at install). Converted, called through the
-        # slot, the pass runs as before and its fallback is the native
-        MEASURE = {'sotc_prof.cpp', 'sotc_p2.cpp', 'decomp_collcensus.cpp', 's4_disp.cpp'}
-        why = {}  # (round NB9: the first reason each slot is kept out, written beside it in docs/nb1_hostslots.txt)
-
-        def add(x, kind, src):
-            slots.add(x)
-            why.setdefault(x, '%s %s' % (kind, os.path.basename(src) if isinstance(src, str) else '?'))
-        files = sorted(glob.glob(T + '/game/overrides/*.cpp') + glob.glob(T + '/game/overrides/*.inc'))
-        consts = {}  # (round NB10: a hand file's address constant -> the first file; tools/nb_handcalls.py decides it)
-        # round NB4: the lifted functions' names (their registrations), for hand code that takes a lifted function's lift_d1 name
-        lifted = {}
-        for p in files:
-            for m in re.finditer(r'\bSOTC_DECOMP_LIFT_\w+\((0x[0-9A-Fa-f]+)u?,\s*(\w+),', open(p, errors='replace').read()):
-                lifted.setdefault(m.group(2), int(m.group(1), 16))
-        for p in files:
-            t = open(p, errors='replace').read()
-            for m in re.finditer(r'\b(SOTC_DECOMP_(?!LIFT_FUNCTION)\w+|D1_ALIAS|SOTC_REMADE)\((0x[0-9A-Fa-f]+)u?,', t):  # (NB4: SOTC_REMADE, round PS1 / WV1)
-                add(int(m.group(2), 16), 'registration', p)
-            for m in re.finditer(r'\bregisterFunction\((0x[0-9A-Fa-f]{6,8})u?,', t):
-                add(int(m.group(1), 16), 'registerFunction', p)
-            b = os.path.basename(p)
-            if not re.match(r'(decomp_liftd|typed_a|nb_|z2_|t1_holds_list)', b):
-                for d in re.finditer(r'\bconstexpr uint32_t ([^;]*);', t):  # (a hook's address constant; NB4: every one of a "kA = .., kB = .." line)
-                    for m in re.finditer(r'\bk\w+ = (0x[0-9A-Fa-f]{6,8})u', d.group(1)):
-                        consts.setdefault(int(m.group(1), 16), p)  # (round NB10: decided below)
-                # round NB4: an address in a table of hand code (`kFns[] = {{0x..u, ..}}`: sotc_overrides.cpp's draw hooks, s4_disp.cpp's passes,
-                # sotc_worker.cpp, decomp_char104.cpp, the profiler's brackets): installed as a wrapper around the slot, which a native's
-                # direct call skips (build n3: the opening's mask drawn unlit)
-                for d in re.finditer(r'\[\s*\w*\s*\]\s*=\s*\{(.*?)\};', re.sub(r'//[^\n]*', '', t), re.S):
-                    for m in re.finditer(r'\b0x0*([0-9A-Fa-f]{6,8})u?\b', d.group(1)):
-                        if b in MEASURE and os.environ.get('NB9_MEASURE', '1') == '1':
-                            via.add(int(m.group(1), 16))  # (round NB9: a measuring wrapper's table, below)
-                        else:
-                            add(int(m.group(1), 16), 'table', p)
-                # round NB4: a hand-written body under a lifted function's name (round LD1's disc.cpp iosCdStRead, stage_manager.cpp, a
-                # macro that writes one), which its lift registration puts in the slot: a native calling the old body directly skips it
-                for m in re.finditer(r'\b(\w+)\s*\(\s*uint8_t\s*\*\s*\w*\s*,\s*R5900Context\s*\*\s*\w*\s*,\s*PS2Runtime\s*\*\s*\w*\s*\)\s*(?://[^\n]*\s*)?\{', t):
-                    if m.group(1) in lifted:
-                        add(lifted[m.group(1)], 'body under a lifted name', p)
-                for m in re.finditer(r'^\s*[A-Z][A-Z0-9_]*\((\w+),', t, re.M):
-                    if m.group(1) in lifted and not re.match(r'\s*SOTC_DECOMP_LIFT_', t[m.start():m.start() + 40]):
-                        add(lifted[m.group(1)], 'macro of a lifted name', p)
-        # round NB10 (docs/decomp_nb10.md section 2, tools/nb_handcalls.py): a constant the hand code uses only as a guest call's target (or
-        # compares with the code's own jal, or hands to guest code when the ELF takes the address too), after whose calls it reads no
-        # register the callee may change but the results it always sets, is no hand slot: the callee is converted and the hand code's call
-        # runs the native's entry. Every other constant keeps its slot, with the reason (docs/nb10_handcalls.txt). NB10_HANDCALLS=0: every
-        # constant a slot (the rule before)
-        hc = []
-        if consts and os.environ.get('NB10_HANDCALLS', '1') == '1':
-            sys.path.insert(0, T + '/tools')
-            import nb_abi as NA
-            import nb_handcalls as NH
-            os.makedirs(os.path.join(T, 'build'), exist_ok=True)
-            cwd = os.getcwd()
-            os.chdir(T)
-            try:
-                PA = NA.load(os.path.join(T, 'build', 'nb1_abi.pkl'))
-            finally:
-                os.chdir(cwd)
-            C = NH.Checker(PA, NH.hand_files(T))
-            for x in sorted(consts):
-                if x not in starts:
-                    continue
-                ok, r = C.check_addr(x)
-                hc.append('%08x %-44s %s  %s' % (x, PA.names.get(x, '?'), 'convert' if ok else 'keep   ', r))
-                if not ok:
-                    add(x, 'constant (%s)' % r[:110], consts[x])
-        else:
-            for x, p in sorted(consts.items()):
-                add(x, 'constant', p)
-        with open(T + '/docs/nb10_handcalls.txt', 'w') as f:
-            f.write("# nb10_handcalls.txt (tools/nb_reapply.py, tools/nb_handcalls.py, round NB10): the hand files' address constants of guest functions.\n"
-                    "# convert: named only as a guest call's target (or compared with the code's jal, or handed to guest code), and after the calls\n"
-                    "# the hand code reads only the results the callee always sets: no hand slot. keep: the reason it stays one. Generated.\n")
-            f.write(''.join(l + '\n' for l in hc))
-        # round NB4: a z2 native a later round rewrote by hand to call host code (LD1: iosCdStStart / Skip / SectorAlignSkip call disc::):
-        # nb_decomp.py converts the MIPS and nb_apply.py deletes the z2 text, so converting it would bring the old body back (build n2:
-        # the stream's seeks never reached the disc reader, GAMECORE's modules were read from the wrong place, the boot hung)
-        gen_ns = set('a4v a4 a4m a4n arena z2 z2c z2f pf g std lib typed'.split())
-        for p in sorted(glob.glob(T + '/game/overrides/z2_*.inc')):
-            t = open(p, errors='replace').read()
-            heads = list(re.finditer(r'^// (\w+) \(0x([0-9a-f]+)\): ', t, re.M))
-            for i, h in enumerate(heads):
-                body = t[h.end():heads[i + 1].start() if i + 1 < len(heads) else len(t)]
-                if any(m.group(1) not in gen_ns for m in re.finditer(r'(?<![\w:])([a-z_]\w*)::', body)):
-                    add(int(h.group(2), 16), 'z2 text calls host code', p)
-        # round PG1: a lifted function a later round edited by hand inside the generated file to call host code (round T4b's
-        # t4b_hooks:: in manager_sub_010EF930, FlushLayoutObjImmediate, SetLayoutObjAccessSwitchThisObjOnly; CW1's cw1::, Z1's
-        # z1coll::). Its native is written from the MIPS and loses the call, while the slot still holds a body under the lifted
-        # name, so the hooks' slot test passes (build n5: the T4b records missed the geometry stores, the display walk went on in
-        # the recompiled code every frame: +3% of the shrine's game thread, docs/pg1_pgo.md)
-        lift_ns = gen_ns | {'lift_d1', 'z1fb', 'a1'}
-        for p in sorted(glob.glob(T + '/game/overrides/decomp_liftd*.cpp')):
-            t = open(p, errors='replace').read()
-            heads = list(re.finditer(r'^// (\w+) \(0x([0-9a-f]+)-0x[0-9a-f]+\)', t, re.M))
-            for i, h in enumerate(heads):
-                body = t[h.end():heads[i + 1].start() if i + 1 < len(heads) else len(t)]
-                body = re.sub(r'_HOLDSX?\(0x[0-9A-Fa-f]+u, ::\w+::\w+\)', '', body)  # (the generated guards name hand natives as ::ns::fn)
-                if any(m.group(1) not in lift_ns for m in re.finditer(r'(?<![\w:])(?:::)?([a-z_]\w*)::', body)):
-                    add(int(h.group(2), 16), 'lifted text calls host code', p)
-        # round NB4: docs/nb4_keepout.txt, functions a round found wrong as natives (each line: address, name, evidence)
-        if os.path.exists(T + '/docs/nb4_keepout.txt'):
-            for l in open(T + '/docs/nb4_keepout.txt'):
-                if l.strip() and l[0] != '#':
-                    add(int(l.split()[0], 16), 'keep-out', 'nb4_keepout.txt')
+        slots, via, why, allwhy, hc = text_slots(T, starts)
+        # round NB14 (docs/decomp_nb14.md): docs/nb14_handcalls.txt lists slots of this tree's text (m5's hand files) that today's hand
+        # text no longer holds by any rule (tools/nb14_today.py on today's tree: its constants checked by nb_handcalls.py there, no
+        # registration, table, lifted hook or keep-out): today's hand code is the one built, so they are converted. NB14_TODAY=0: the rule before
+        if os.environ.get('NB14_TODAY', '1') == '1' and os.path.exists(T + '/docs/nb14_handcalls.txt'):
+            freed = {int(l.split()[0], 16) for l in open(T + '/docs/nb14_handcalls.txt') if l.strip() and l[0] != '#'}
+            print('  docs/nb14_handcalls.txt: %d slots freed by today\'s hand text (%d of them slots here)' % (len(freed), len(freed & slots)))
+            slots -= freed
         extra = sorted(x for x in slots if x in starts and x not in known)
         with open(T + '/docs/nb9_viaslot.txt', 'w') as f:
             f.write("# nb9_viaslot.txt (tools/nb_reapply.py, round NB9): functions a wrapper table names (sotc_prof.cpp, sotc_p2.cpp,\n"
@@ -325,4 +341,5 @@ def main():
     print('  grand total %d -> %d' % (before, total(T)))
 
 
-main()
+if __name__ == '__main__':  # (round NB14: tools/nb14_today.py imports text_slots)
+    main()
