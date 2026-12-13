@@ -4,7 +4,7 @@
 // thread's invocation stack: ~45 instructions with a 7-register frame and a returned struct in memory), ~10 000 calls a frame
 // in the fight (every native's slot call, vufile, reg, freg). Now the answer is remembered in pf12rt::g_ctx[0]
 // (runtime/pf12_ctxcache.h) and the scheduler forgets it wherever what where() would find can change; where() is the worker
-// test and one load. SOTC_PF12_WHERE=0: as before.
+// test and one load. SOTC_PF12_WHERE=0 (or SOTC_PF12=0): as before. On by default.
 #pragma once
 
 #include "nb_host.h"

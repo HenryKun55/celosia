@@ -17,8 +17,9 @@ namespace pf12
 {
     namespace
     {
-        // Off by default until the check over the boss route and ride7 shows 0 differ (docs/pf12_slots.md).
-        constexpr bool kDefaultOn = false;
+        // On by default since the check over the boss route through the kill to the shrine (chk_pf12d) and ride7 (g_pf12d_ride7)
+        // showed 0 differ (docs/pf12_slots.md section 3); SOTC_PF12_<NAME>=0 / SOTC_PF12=0 turn them off.
+        constexpr bool kDefaultOn = true;
         const char *const kSwEnv[kSwN] = {"SOTC_PF12_WHERE"};
         const char *const kSwName[kSwN] = {"where"};
         int g_sw[kSwN] = {-1};
