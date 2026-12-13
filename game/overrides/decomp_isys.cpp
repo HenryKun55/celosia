@@ -29,12 +29,14 @@
 #include "d1_native.h"
 #include "s11rt.h"
 #include "w1_disp.h" // round W1
+#include "pf6_split.h" // round PF6: the draw half's lock journal
 #include "runtime/ps2_diag.h"
 
 #include "ps2_runtime_macros.h"
 #include "ps2_syscalls.h"
 #include "runtime/ps2_memory.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -776,8 +778,65 @@ namespace decomp_isys
         returnTo(ctx);
     }
 
+    // ---- Round PF6 (pf6_split.h): the draw half's lock journal ----
+    constexpr uint32_t kPf6Layer = kD3LockDl + 0x18u; // the display list's current layer (its group: kD3LockDl + 0x20 + 4 x it)
+    // The count the layer's counter will have after one more lock, as the journal keeps it.
+    uint32_t pf6Next(const M m, uint32_t layer)
+    {
+        for (auto &c : pf6j::g_counts)
+            if (c.first == layer)
+                return ++c.second;
+        const uint32_t count = m.u32((layer << 2) + kD3LockDl + 0x28u) + 1u;
+        pf6j::g_counts.emplace_back(layer, count);
+        return count;
+    }
+    void pf6First(const M m, uint32_t object)
+    {
+        for (const auto &f : pf6j::g_firstLock)
+            if (f.first == object)
+                return;
+        pf6j::g_firstLock.emplace_back(object, m.u32(object + 8u));
+    }
+    bool pf6JournalReady(PS2Runtime *runtime) { return sotc_decomp::guestFunction(runtime, kLockObj) == &lockObjSw; }
+
     void lockObjSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
+        if (__builtin_expect(pf6j::g_on, 0))
+        {
+            const M m{rdram};
+            const uint32_t object = GPR_U32(ctx, 4), layer = m.u32(kPf6Layer);
+            if (M::ok(object, 0x10u) && layer <= 0x100u)
+            {
+                if (!pf6j::g_check)
+                {
+                    // Recorded, not made: the registers as the call leaves them (a0 the object, a1 its group, a2 / a3 0,
+                    // v0 the count); its frame's saves below sp are dead after the return.
+                    const uint32_t count = pf6Next(m, layer);
+                    pf6j::g_ops.push_back({object, layer, count});
+                    ++pf6j::g_recorded;
+                    SET_GPR_U32(ctx, 5, (layer << 2) + kD3LockDl + 0x20u);
+                    SET_GPR_U64(ctx, 6, 0u);
+                    SET_GPR_U64(ctx, 7, 0u);
+                    SET_GPR_S32(ctx, 2, static_cast<int32_t>(count));
+                    return returnTo(ctx);
+                }
+                // The check: made at once as before, and recorded with the v0 it returned (the words it may write kept
+                // first, with their values before it).
+                pf6First(m, object);
+                static std::vector<uint32_t> words;
+                pf6Words(rdram, object, layer, words);
+                for (const uint32_t w : words)
+                    if (pf6j::g_touched.emplace(w, m.u32(w)).second)
+                        pf6j::g_touchOrder.push_back(w);
+                if (d1::on())
+                    lockObjD3(rdram, ctx, runtime);
+                else
+                    lockObj(rdram, ctx, runtime);
+                pf6j::g_ops.push_back({object, layer, GPR_U32(ctx, 2)});
+                ++pf6j::g_recorded;
+                return;
+            }
+        }
         if (d1::on())
             lockObjD3(rdram, ctx, runtime);
         else
@@ -841,5 +900,69 @@ namespace decomp_isys
         SET_GPR_U32(ctx, 29, spIn);
         ctx->pc = ra;
         return true;
+    }
+
+    // Round PF6: the journal applied (the walk, after its draw half, holding the isys lock): each lock with its layer index
+    // put back, through W1's host lock or the guest call as the draw loop made it; the layer index as it was after.
+    uint32_t pf6Apply(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp)
+    {
+        const M m{rdram};
+        const bool on = pf6j::g_on;
+        pf6j::g_on = false;
+        const uint32_t layerAfter = m.u32(kPf6Layer);
+        uint32_t differ = 0u;
+        for (const pf6j::Op &op : pf6j::g_ops)
+        {
+            m.put32(kPf6Layer, op.layer);
+            if (pf6j::g_check)
+            {
+                static std::vector<uint32_t> words;
+                pf6Words(rdram, op.object, op.layer, words);
+                pf6j::g_applyWords.insert(pf6j::g_applyWords.end(), words.begin(), words.end());
+            }
+            if (!w1LockHost(rdram, ctx, runtime, op.object, 0x010F5728u, sp))
+            {
+                SET_GPR_U32(ctx, 4, op.object);
+                sotc_decomp::callGuest(rdram, ctx, runtime, kLockObj, 0x010F5730u, sp);
+            }
+            ++pf6j::g_applied;
+            if (GPR_U32(ctx, 2) != op.v0)
+            {
+                ++differ;
+                if (++pf6j::g_v0Differ <= 8u)
+                    std::fprintf(stderr, "[pf6dc] journal v0 differs: object %08x layer %u journal %u applied %u\n", op.object, op.layer, op.v0,
+                                 GPR_U32(ctx, 2));
+            }
+        }
+        m.put32(kPf6Layer, layerAfter);
+        pf6j::g_on = on;
+        return differ;
+    }
+
+    void pf6Words(const uint8_t *rdram, uint32_t object, uint32_t layer, std::vector<uint32_t> &out)
+    {
+        const M m{const_cast<uint8_t *>(rdram)};
+        out.clear();
+        auto link = [&](uint32_t l)
+        {
+            if (l != 0u && M::ok(l, 0x18u))
+                for (uint32_t k = 0; k < 0x18u; k += 4u)
+                    out.push_back(l + k);
+        };
+        out.push_back(kFree);
+        const uint32_t head = m.u32(kFree);
+        link(head);
+        const uint32_t group = (layer << 2) + kD3LockDl + 0x20u;
+        out.push_back(group & ~3u);
+        out.push_back(((layer << 2) + kD3LockDl + 0x28u) & ~3u);
+        const uint32_t tail = linkAt(m.u16(group + 2u));
+        link(tail);
+        if (tail != 0u && M::ok(tail, 0x18u))
+            link(linkAt(m.u16(tail + 0xEu)));
+        out.push_back(object + 8u);
+        out.push_back(object + 0xCu);
+        link(linkAt(m.u16(object + 0xEu)));
+        std::sort(out.begin(), out.end());
+        out.erase(std::unique(out.begin(), out.end()), out.end());
     }
 }
