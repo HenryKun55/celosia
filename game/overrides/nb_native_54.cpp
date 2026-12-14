@@ -10050,50 +10050,13 @@ void gamecore_sub_014498C0(gptr<S9304> p1, gptr<S9305> p2, uint32_t sp)
     vu.set(43, x8);
 }
 
-// gamecore_sub_014499A0 (0x14499a0)
-float gamecore_sub_014499A0(gptr<S9293> p1, float x1, uint32_t sp)
-{
-    const float x2 = p1->f32_00a4;
-    const float x3 = p1->f32_00a8;
-    const float x4 = p1->p_001c->p_0000->f32_0078;
-    return calcAngleTime(x1, x3, x2, x4, sp);
-}
-
-// gamecore_sub_014499C8 (0x14499c8)
-void gamecore_sub_014499C8(gptr<S9293> p1, gptr<S9306> p2, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 80;
-    gptr<S9257> p3{};
-    gptr<S10122> p4{};
-    float xd{}, x2{}, x3{}, x4{};
-    p3 = p1->p_001c;
-    p4 = p1->p_00cc;
-    PredictMotionGeometryPotentialWithScaleElem(fr + 16, fr, p1->p_0008, p3->p_0000, p3->f32_000c, -1.0f, fr, xd);
-    x2 = fin(at<float>(fr));
-    if (0.0f > x2 || !(0.0f <= fin(p2->f32_0000)))
-    {
-        if (x2 > 0.0f)
-            x3 = p4->f32_0058;
-        else
-        {
-            if (fin(p2->f32_0000) <= 0.0f)
-            {
-                x4 = p1->f32_0154;
-                goto L_1449a58;
-            }
-            x3 = p4->f32_0058;
-        }
-        p1->f32_0160 = x3;
-        return;
-    }
-    x4 = p1->f32_0154;
-L_1449a58:;
-    p1->f32_0160 = fdiv(fin(x4), fin(x1));
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::setFlapWingBirdCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x143d5d8u); nb::setFlapWingBirdCtrlWork(e.i(4), e.i(5)); }
+void setFlapWingBirdCtrlWork_0x143d5d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setFlapWingBirdCtrlWork(m, c, r); }
+void lift_d1::setHoveringBirdCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x143d5e0u); nb::setHoveringBirdCtrlWork(e.i(4), e.i(5)); }
+void setHoveringBirdCtrlWork_0x143d5e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setHoveringBirdCtrlWork(m, c, r); }
 void lift_d1::setHoverAttackBirdCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x143d5e8u); nb::setHoverAttackBirdCtrlWork(e.i(4), e.i(5)); }
 void setHoverAttackBirdCtrlWork_0x143d5e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setHoverAttackBirdCtrlWork(m, c, r); }
 void lift_d1::gamecore_sub_0143D5F0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x143d5f0u); nb::gamecore_sub_0143D5F0(e.i(4), e.i(5)); }
@@ -10322,7 +10285,4 @@ void lift_d1::gamecore_sub_014498B8(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_014498B8_0x14498b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014498B8(m, c, r); }
 void lift_d1::gamecore_sub_014498C0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14498c0u); nb::gamecore_sub_014498C0(e.i(4), e.i(5), e.i(29)); }
 void gamecore_sub_014498C0_0x14498c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014498C0(m, c, r); }
-void lift_d1::gamecore_sub_014499A0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14499a0u); e.sf(0, nb::gamecore_sub_014499A0(e.i(4), e.f(12), e.i(29))); }
-void gamecore_sub_014499A0_0x14499a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014499A0(m, c, r); }
-void gamecore_sub_014499C8_0x14499c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14499c8u); nb::gamecore_sub_014499C8(e.i(4), e.i(5), e.f(12), e.i(29)); }
 #endif

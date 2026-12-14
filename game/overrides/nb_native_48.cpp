@@ -4,6 +4,31 @@
 
 namespace nb
 {
+// nico_yamoriLegLeftTexStart (0x140d950)
+int32_t nico_yamoriLegLeftTexStart(uint32_t sp)
+{
+    uint32_t nd{};
+    float xd{};
+    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x140d960u);
+    return bootTexAlphaAnim(n1, g::a_01467148, 1.0f, 0.049999997f, sp);
+}
+
+// nico_yamoriAllTexEnd (0x140d990)
+int32_t nico_yamoriAllTexEnd(uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x140d9a8u);
+    tick(8);
+    bootTexAlphaAnim(n1, g::a_01467100, 0.0f, -0.049999997f, fr);
+    tick(8);
+    bootTexAlphaAnim(n1, g::a_01467118, 0.0f, -0.049999997f, fr);
+    tick(8);
+    bootTexAlphaAnim(n1, g::a_01467130, 0.0f, -0.049999997f, fr);
+    return bootTexAlphaAnim(n1, g::a_01467148, 0.0f, -0.049999997f, sp);
+}
+
 // nico_yamoriAllTexStart (0x140da30)
 int32_t nico_yamoriAllTexStart(uint32_t sp)
 {
@@ -4616,43 +4641,11 @@ void CAM_reset_slope_cntrl(gptr<S2874> p1)
     gamecore_sub_01413720(p1);
 }
 
-// gamecore_sub_01414210 (0x1414210)
-void gamecore_sub_01414210(gptr<S2874> p1, gptr<S1105> p2, gptr<S2806> p3, gptr<S1105> p4, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 80;
-    float x2{}, x3{}, x4{}, x5{}, x6{};
-    tick(8);
-    x2 = GAMEUTIL_get_yaw_by_direction(p3, fr);
-    x3 = p1->f32_0148;
-    if (fin(x3) != fin(g::f32_0146c464))
-    {
-        tick(8);
-        x4 = GAMEUTIL_get_difference_yaw_and_yaw(x3, x2);
-        if (0.052359875f > fin(x4))
-        {
-            x5 = p1->f32_0148;
-            goto L_1414294;
-        }
-    }
-    p1->f32_0148 = x2;
-    x5 = p1->f32_0148;
-L_1414294:;
-    tick(8);
-    GAMEUTIL_get_direction_by_yaw(fr, x5, fr);
-    p1->i32_002c = 0;
-    p1->i32_0034 = 0;
-    tick(8);
-    gamecore_sub_01413960(p1, p2, p3, p4, x1, fr);
-    if (p1->i32_014c != 1)
-        return;
-    x6 = p1->f32_0170;
-    p1->f32_002c = p1->f32_0174;
-    p1->f32_0034 = x6;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void nico_yamoriLegLeftTexStart_0x140d950(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140d950u); e.si(2, nb::nico_yamoriLegLeftTexStart(e.i(29))); }
+void nico_yamoriAllTexEnd_0x140d990(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140d990u); e.si(2, nb::nico_yamoriAllTexEnd(e.i(29))); }
 void nico_yamoriAllTexStart_0x140da30(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140da30u); e.si(2, nb::nico_yamoriAllTexStart(e.i(29))); }
 void a6ad::gamecore_sub_0140DAD8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140dad8u); nb::gamecore_sub_0140DAD8(); }
 void gamecore_sub_0140DAD8_0x140dad8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_0140DAD8(m, c, r); }
@@ -4883,8 +4876,4 @@ void lift_d1::gamecore_sub_014140B8(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_014140B8_0x14140b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014140B8(m, c, r); }
 void lift_d1::CAM_reset_slope_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14141a0u); nb::CAM_reset_slope_cntrl(e.i(4)); }
 void CAM_reset_slope_cntrl_0x14141a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CAM_reset_slope_cntrl(m, c, r); }
-void lift_d1::CAM_get_interp_slope_pitch_ofst(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1414200u); e.sf(0, nb::CAM_get_interp_slope_pitch_ofst(e.i(4))); }
-void CAM_get_interp_slope_pitch_ofst_0x1414200(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CAM_get_interp_slope_pitch_ofst(m, c, r); }
-void lift_d1::gamecore_sub_01414210(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1414210u); nb::gamecore_sub_01414210(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29)); }
-void gamecore_sub_01414210_0x1414210(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01414210(m, c, r); }
 #endif

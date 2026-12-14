@@ -238,6 +238,62 @@ RESULTS = os.environ.get('NB15_RESULTS', '1') == '1'
 LOCAL = os.environ.get('NB15_LOCAL', '1') == '1'
 LOOPFLOW = os.environ.get('NB15_LOOPFLOW', '1') == '1'
 RDEAD = os.environ.get('NB15_RDEAD', '1') == '1'
+# Round NB18 (docs/decomp_nb18.md section 1), 0: the rule before:
+#  NB18_ICALL: an indirect guest call of a hand file whose targets are proven (docs/nb18_icalls.txt: the file, the call's return-address
+#    literal, every function its target can be) reads what any of those targets reads (nb_abi IN, their union) instead of every argument
+#    register; it is a call of a known function in every other respect (its VU0 / FCC inputs, the results all of them always set).
+#  NB18_DEADIN: a known callee's inputs that docs/nb18_deadin.txt shows only stored where nothing reads them (a varargs spill whose
+#    format names no such argument) are not read by its call.
+ICALL = os.environ.get('NB18_ICALL', '1') == '1'
+DEADIN = os.environ.get('NB18_DEADIN', '1') == '1'
+_ICALLS = None
+_DEADIN = None
+
+
+def deadin():
+    """round NB18: docs/nb18_deadin.txt: address -> the nb_abi IN bits its callers' values never reach a reader through"""
+    global _DEADIN
+    if _DEADIN is None:
+        _DEADIN = {}
+        q = os.path.join(os.path.dirname(TOOLS), 'docs', 'nb18_deadin.txt')
+        if os.path.exists(q):
+            for l in open(q):
+                w = l.split('#')[0].split()
+                if len(w) >= 2:
+                    m = 0
+                    for r in w[1:]:
+                        m |= A.bit(A.F + int(r[1:])) if re.fullmatch(r'f\d+', r) else A.bit(A.REGN.index(r))
+                    _DEADIN[int(w[0], 16)] = m
+    return _DEADIN
+
+
+def icalls():
+    """round NB18: docs/nb18_icalls.txt: (file's basename, return address) -> the targets"""
+    global _ICALLS
+    if _ICALLS is None:
+        _ICALLS = {}
+        q = os.path.join(os.path.dirname(TOOLS), 'docs', 'nb18_icalls.txt')
+        if os.path.exists(q):
+            for l in open(q):
+                w = l.split('#')[0].split()
+                if len(w) >= 3:
+                    _ICALLS[(w[0], int(w[1], 16))] = tuple(int(x, 16) for x in w[2:])
+    return _ICALLS
+
+
+class Union:
+    """round NB18: an indirect call's proven targets as one callee: what any reads, what all always set"""
+
+    def __init__(s, fns):
+        s.bad = next(('not analysed' if f is None else f.bad for f in fns if f is None or f.bad), None) if fns else 'no targets'
+        ok = [f for f in fns if f is not None and not f.bad]
+        s.IN = s.MAY = 0
+        s.MUST = s.OUT = A.ALL if ok else 0
+        for f in ok:
+            s.IN |= f.IN
+            s.MAY |= f.MAY
+            s.MUST &= f.MUST
+            s.OUT &= f.OUT
 
 
 def tg_loop(S, at):
@@ -524,6 +580,7 @@ class Checker:
     def __init__(s, P, files):
         """P: nb_abi's analysed program; files: path -> text of every hand file (generated ones left out)"""
         s.P = P
+        s.icall = {}  # (round NB18: the indirect calls of docs/nb18_icalls.txt, by minus their return address)
         s.src = {p: Src(p, t) for p, t in files.items()}
         byname = {os.path.basename(p): p for p in s.src}
         s.vis = {}
@@ -685,6 +742,9 @@ class Checker:
         ev.sort(key=lambda e: e[0])
         return ev
 
+    def fn(s, x):
+        return s.icall.get(x) if x is not None and x < 0 else s.P.fns.get(x)
+
     def target(s, p, S, ca):
         name, idx, o, c = ca
         args = split_top(S.t[o + 1:c])
@@ -701,7 +761,18 @@ class Checker:
         if m and JAL:
             site = int(m.group(1), 16) if m.group(1) else s.cst[S.path].get(m.group(2), s.cst[p].get(m.group(2)))
             return s.jaltarget(site) if site is not None else None
-        return s.cst[S.path].get(a, s.cst[p].get(a))
+        v = s.cst[S.path].get(a, s.cst[p].get(a))
+        if v is None and ICALL:
+            # (round NB18: an indirect call listed in docs/nb18_icalls.txt by its return-address literal: its proven targets, as one callee)
+            for x in args:
+                mm = re.fullmatch(r'\s*0x0*([0-9A-Fa-f]+)u?\s*', x)
+                tg = icalls().get((os.path.basename(S.path), int(mm.group(1), 16))) if mm else None
+                if tg:
+                    key = -int(mm.group(1), 16)
+                    if key not in s.icall:
+                        s.icall[key] = Union([s.P.fns.get(y) for y in tg])
+                    return key
+        return v
 
     def wholereads(s, p, name, seen, why):
         """the registers a function of the file reads anywhere (no kills), its own callees included"""
@@ -719,7 +790,7 @@ class Checker:
                     else:
                         out.add(x)
                 elif k == 'g':
-                    g = s.P.fns.get(x[0]) if x[0] is not None else None
+                    g = s.fn(x[0]) if x[0] is not None else None
                     out |= s.ins(g, why) - s.prewrites(p, x[1])
                 elif k == 'l' and x != name:
                     out |= s.wholereads(p, x, seen, why)
@@ -766,6 +837,8 @@ class Checker:
 
     def ins(s, g, why):
         ins = (g.IN if g is not None and not g.bad else A.ARGS) & ~A.BASE
+        if DEADIN and g is not None and not g.bad:
+            ins &= ~deadin().get(getattr(g, 'addr', None), 0)  # (round NB18: inputs only spilled where nothing reads them)
         if g is None or g.bad:
             why.append(('xg', None))  # (an unknown callee: what it reads of VU0 is not known)
         elif g.IN & (~A.bit(*range(A.VQ)) | A.bit(A.FCC, A.FACC, A.HI, A.LO, A.HI1, A.LO1, A.SA)):
@@ -891,7 +964,7 @@ class Checker:
                         continue
                 barrier = True
             elif k == 'g':
-                g = s.P.fns.get(x[0] if isinstance(x, tuple) else x) if x is not None else None
+                g = s.fn(x[0] if isinstance(x, tuple) else x) if x is not None else None
                 pre = s.prewrites(p, x[1]) if isinstance(x, tuple) else set()
                 if here:
                     cur().update(pre)

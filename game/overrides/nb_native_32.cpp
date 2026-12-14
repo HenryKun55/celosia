@@ -4,6 +4,12 @@
 
 namespace nb
 {
+// SCRPowerReset (0x1358858)
+int32_t SCRPowerReset(int32_t n1)
+{
+    return RequestCharacterMotionShiftFunc(n1, g::a_01358878);
+}
+
 // getStageChipID (0x1358888)
 void getStageChipID(gptr<S7165> p1, gptr<S7166> p2, gptr<S7167> p3)
 {
@@ -5062,9 +5068,9 @@ int32_t gamecore_sub_01360068(int32_t n1, gptr<S1741> p1, gptr<S7267> p2, int32_
 {
     const uint32_t fr = sp - 368;
     int32_t n4{}, n5{}, n7{}, n8{}, n9{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n20{}, n21{}, n23{}, n24{}, n25{}, n26{}, n27{}, n28{}, n29{}, n30{};
-    uint32_t p3{}, p4{}, p5{}, p6{}, p7{}, n10{}, p8{}, nd{}, p9{}, n19{}, p10{}, n22{}, p11{};
+    uint32_t p3{}, p4{}, p5{}, p6{}, p7{}, n10{}, p8{}, p9{}, nd{}, n19{}, p10{}, n22{}, p11{};
     bool b1{};
-    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x10{}, x12{}, x11{}, x14{}, x15{}, x8{}, x13{}, x9{};
+    float x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, xd{}, x8{};
     uint64_t w1{};
     n4 = p1->i32_0004 & 0x3ffffu;
     at<int32_t>(fr + 272) = n1;
@@ -5123,7 +5129,8 @@ L_1360244:;
             n16 = 0;
         else
         {
-            slot::getStageLayoutGeometryPointer(fr, n9, (uint32_t)p1 + 16, fr, xd, nd, 0x1360270u);
+            tick(8);
+            getStageLayoutGeometryPointer(fr, n9, (uint32_t)p1 + 16, fr);
             n16 = fr;
         }
         tick(8);
@@ -5175,8 +5182,9 @@ L_1360244:;
         else
             n21 = 0;
         at<int32_t>(fr + 84) = n21;
+        x8 = at<float>(p9 + 64);
         n22 = at<int32_t>((uint32_t)p1 + 4);
-        at<float>(fr + 88) = at<float>(p9 + 64);
+        at<float>(fr + 88) = x8;
         n23 = n22 & 0x3ffffu;
         at<int32_t>(fr + 92) = at<int32_t>(p9 + 68);
         p11 = n23 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 + 4 - n23));
@@ -5205,13 +5213,14 @@ L_1360244:;
             n27 = gStatGobjDispGflagChk(n12);
         }
         n28 = n3 == 0 ? int32_t(0) : int32_t(g::a_014658d0);
-        n29 = slot::loadObj((uint32_t)p1 + 4, fr + 64, at<int32_t>(fr + 272), n28, n27, 4, x8, x9, x10, x11, x12, x13, x14, x15, fr, xd, nd, 0x13604b8u);
+        tick(8);
+        n29 = loadObj((uint32_t)p1 + 4, fr + 64, at<int32_t>(fr + 272), n28, n27, 4, x8, fr);
         p1->i32_0048 = n29;
         n30 = at<int16_t>(p5 + 12);
         if (n30 < 0)
             return 0;
         tick(8);
-        resetTreeId(n30, slot::reg(7));
+        resetTreeId(n30, 0);
 L_13604d0:;
         return 0;
     }
@@ -7065,48 +7074,13 @@ int32_t GetStageAreaNumber(float x1, uint32_t sp)
     return at<int32_t>(fr + 32);
 }
 
-// GetStageAreaNumberByPos (0x1366060)
-int32_t GetStageAreaNumberByPos(int32_t n1, float x1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 80;
-    at<int32_t>(fr + 4) = n1;
-    const float x2 = GetStageContext(sx64(fr), x1, fr);
-    int32_t n2{};
-    if (g::i32_014663a8 == 0 || g::i32_014663ac == 0)
-    {
-        n2 = -1;
-        r_f0 = x2;
-        return n2;
-    }
-    n2 = at<int32_t>(fr + 32);
-    r_f0 = x2;
-    return n2;
-}
-
-// GetStageNumberByPos (0x13660a0)
-int32_t GetStageNumberByPos(float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 80;
-    at<int32_t>(fr + 4) = g::a_01465990;
-    GetStageContext(sx64(fr), x1, fr);
-    int32_t n1{};
-    if (g::i32_014663a8 == 0)
-        n1 = -1;
-    else
-    {
-        if (g::i32_014663ac == 0)
-            return -1;
-        const int32_t n2 = getstagenumber(at<int32_t>(fr + 32) << 5 | at<int32_t>(fr + 36) & 0x1fu);
-        const int32_t n3 = at<int32_t>(fr + 32);
-        const uint32_t n4 = at<int32_t>(fr + 36);
-        n1 = getstagenumber(n2 << 15 | (n3 << 5 | n4 & 0x1fu));
-    }
-    return n1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::SCRPowerReset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1358858u); e.si(2, nb::SCRPowerReset(e.i(4))); }
+void SCRPowerReset_0x1358858(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRPowerReset(m, c, r); }
+void lift_d1::gamecore_sub_01358878(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1358878u); e.si(2, nb::gamecore_sub_01358878()); }
+void gamecore_sub_01358878_0x1358878(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01358878(m, c, r); }
 void lift_d1::getStageChipID(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1358888u); nb::getStageChipID(e.i(4), e.i(5), e.i(6)); }
 void getStageChipID_0x1358888(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getStageChipID(m, c, r); }
 void getStageAreaIndexByPos_0x1358958(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1358958u); float r1; e.si(2, nb::getStageAreaIndexByPos(e.i(4), r1)); e.sf(0, r1); }
@@ -7316,7 +7290,4 @@ void CheckStageManagerLoadArea_0x1365eb8(uint8_t *m, R5900Context *c, PS2Runtime
 void GetStageCenter_0x1365f98(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1365f98u); nb::GetStageCenter(e.i(4), e.i(5), e.f(0), e.i(29)); }
 void GetStageName_0x1365fd0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1365fd0u); nb::GetStageName(e.i(4), e.f(0), e.i(29)); }
 void GetStageAreaNumber_0x1366010(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1366010u); e.si(2, nb::GetStageAreaNumber(e.f(0), e.i(29))); }
-void lift_d1::GetStageAreaNumberByPos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1366060u); float r1; e.si(2, nb::GetStageAreaNumberByPos(e.i(4), e.f(0), e.i(29), r1)); e.sf(0, r1); }
-void GetStageAreaNumberByPos_0x1366060(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetStageAreaNumberByPos(m, c, r); }
-void GetStageNumberByPos_0x13660a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13660a0u); e.si(2, nb::GetStageNumberByPos(e.f(0), e.i(29))); }
 #endif

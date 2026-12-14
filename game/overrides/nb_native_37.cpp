@@ -4,6 +4,106 @@
 
 namespace nb
 {
+// gamecore_sub_0138F3B0 (0x138f3b0)
+void gamecore_sub_0138F3B0(gptr<S7755> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 128;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x138f3f8u);
+    for (;;)
+    {
+        tick(32);
+        const int32_t n2 = slot::isysGetThisSubThread(xd, nd, 0x138f410u);
+        const int32_t n3 = at<int32_t>(at<int32_t>(linked<0x138f410u, 0x138f418u>()) + 8);
+        slot::CharaCtrlResetAllScriptCtrlStatus(n2, fr, xd, nd, 0x138f428u);
+        tick(8);
+        updateUserPathWork(n2, (uint32_t)p1 + 16, fr);
+        tick(8);
+        updateHumanCtrlWork(n2, (uint32_t)p1 + 15472, (uint32_t)p1 + 16, fr);
+        const int32_t n4 = slot::GetCharacterClass(n2, xd, nd, 0x138f44cu);
+        const uint32_t p2 = slot::GetLayoutClass(n3, fr, xd, nd, 0x138f458u);
+        tick(8);
+        updateGazeIKWork(n4, at<int32_t>(p2 + 308));
+        tick(8);
+        guardDamageMain(n1, p1->i32_3cb0, p1->i32_3cb4, fr);
+        if (g::i32_014666fc != 0)
+        {
+            tick(8);
+            lib::memset(fr + 16, 0, 16);
+            at<float>(fr + 28) = 1.0f;
+            tick(8);
+            setAttainRangeData((uint32_t)p1 + 16, fr + 16, 0.0f, 1.0f, 3.1415925f, 1e+01f);
+            tick(8);
+            getPointPosFromEvent((uint32_t)p1 + 16, 0, fr);
+            tick(8);
+            setAttainmentPos((uint32_t)p1 + 16, fr);
+            tick(8);
+            _setExecBaseMoveWork((uint32_t)p1 + 15472, 1);
+        }
+        else if (g::i32_01466700 != 0)
+        {
+            const int32_t n5 = p1->i32_3cb8;
+            if (n5 == 0)
+            {
+                tick(8);
+                lib::memset(fr, 0, 16);
+                at<float>(fr + 12) = 1.0f;
+                tick(8);
+                setAttainRangeData((uint32_t)p1 + 16, fr, 0.0f, 2.0f, 3.1415925f, 1e+01f);
+            }
+            else
+            {
+                tick(8);
+                _setExecBaseMoveWork((uint32_t)p1 + 15472, 0);
+            }
+        }
+        else
+        {
+            tick(8);
+            const int32_t n6 = getWayFinish((uint32_t)p1 + 16);
+            if (n6 != 0 && p1->i32_3cb8 == 0)
+            {
+                slot::CharaCtrlSetScriptCtrlStatus(n1, at<int32_t>(at<int32_t>(linked<0x138f4b8u, 0x138f4c0u>()) + 4), fr, xd, nd, 0x138f4ccu);
+                p1->i32_3cb8 = 1;
+                g::i32_01466700 = 1;
+            }
+        }
+        slot::isysGetThisSubThread(xd, nd, 0x138f59cu);
+        slot::scrRunM(1, fr, xd, nd, 0x138f5a4u);
+    }
+}
+
+// gamecore_sub_0138F5B0 (0x138f5b0)
+void gamecore_sub_0138F5B0(gptr<S7756> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x138f5d8u);
+    createUserPathWork(n1, (uint32_t)p1 + 16, 0, 5.0f, 1e+01f, fr);
+    lib::memset(fr, 0, 16);
+    at<float>(fr + 12) = 1.0f;
+    setAttainRangeData((uint32_t)p1 + 16, fr, 0.0f, 1.0f, 3.1415925f, 1e+01f);
+    setCreateTempAttain((uint32_t)p1 + 16, 0);
+    const uint32_t p2 = slot::GetLayoutClass(at<int32_t>(at<int32_t>(linked<0x138f650u, 0x138f654u>()) + 8), fr, xd, nd, 0x138f660u);
+    setAttainmentPos((uint32_t)p1 + 16, at<int32_t>(p2 + 308));
+    const uint32_t p3 = slot::GetScriptClass(n1, fr, xd, nd, 0x138f674u);
+    createHumanCtrlWork((uint32_t)p1 + 15472, at<int32_t>(p3 + 68), (uint32_t)p1 + 16);
+    setAttainModePathWork((uint32_t)p1 + 16, 0);
+    _setExecBaseMoveWork((uint32_t)p1 + 15472, 1);
+    setDashHumanCtrlWork((uint32_t)p1 + 15472, 1);
+    setUserPathMode((uint32_t)p1 + 16, 0);
+    const int32_t n2 = slot::GetCharacterClass(n1, xd, nd, 0x138f6c0u);
+    setExecGazeIKWork(n2, 1);
+    const int32_t n3 = slot::GetCharacterClass(n1, xd, nd, 0x138f6d4u);
+    setGoingAngleGazeIKWork(n3, 8e+01f);
+    SetScriptObjDeleteCallBackFunc(n1, g::a_0138f730, 0, fr);
+    g::i32_014666fc = 0;
+    g::i32_01466700 = 0;
+    p1->i32_3cb8 = 0;
+}
+
 // gamecore_sub_0138F730 (0x138f730)
 int32_t gamecore_sub_0138F730(int32_t n1, uint32_t sp)
 {
@@ -5943,25 +6043,11 @@ int32_t MotSpdCtrl_SetSpeed(gptr<S7823> p1, int32_t n1, float x1)
     return 1;
 }
 
-// IsColStatus (0x139ac68)
-int32_t IsColStatus(int32_t n1, uint64_t w1, uint64_t w2, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    if (n1 != 0)
-    {
-        uint32_t nd{};
-        float xd{};
-        const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x139ac98u);
-        const uint32_t p2 = slot::GetCharacterClass(n1, xd, nd, 0x139aca4u);
-        if (at<int32_t>(p1 + 292) != 0 && (at<uint64_t>(p2 + 1680) & w1) == w2)
-            return 1;
-    }
-    return 0;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void gamecore_sub_0138F3B0_0x138f3b0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x138f3b0u); nb::gamecore_sub_0138F3B0(e.i(4), e.i(29)); }
+void gamecore_sub_0138F5B0_0x138f5b0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x138f5b0u); nb::gamecore_sub_0138F5B0(e.i(4), e.i(29)); }
 void a7ad::gamecore_sub_0138F730(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x138f730u); e.si(2, nb::gamecore_sub_0138F730(e.i(4), e.i(29))); }
 void gamecore_sub_0138F730_0x138f730(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::gamecore_sub_0138F730(m, c, r); }
 void nico_guardCStart_0x138f750(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x138f750u); nb::nico_guardCStart(e.i(29)); }
@@ -6165,8 +6251,4 @@ void lift_d1::MotSpdCtrl_Reset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry
 void MotSpdCtrl_Reset_0x139ac08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::MotSpdCtrl_Reset(m, c, r); }
 void a6ad::MotSpdCtrl_SetSpeed(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139ac18u); e.si(2, nb::MotSpdCtrl_SetSpeed(e.i(4), e.i(5), e.f(12))); }
 void MotSpdCtrl_SetSpeed_0x139ac18(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::MotSpdCtrl_SetSpeed(m, c, r); }
-void lift_d1::MotSpdCtrl_SetParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139ac60u); nb::MotSpdCtrl_SetParam(e.i(4), e.i(5)); }
-void MotSpdCtrl_SetParam_0x139ac60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::MotSpdCtrl_SetParam(m, c, r); }
-void a7ad::IsColStatus(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139ac68u); e.si(2, nb::IsColStatus(e.i(4), e.l(5), e.l(6), e.i(29))); }
-void IsColStatus_0x139ac68(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::IsColStatus(m, c, r); }
 #endif

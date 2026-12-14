@@ -4,6 +4,18 @@
 
 namespace nb
 {
+// SCRWeaponReload (0x13b61a0)
+int32_t SCRWeaponReload(int32_t n1)
+{
+    return RequestCharacterMotionShiftFunc(n1, g::a_013b2a88);
+}
+
+// SCRFoodTakeBegin (0x13b61c0)
+int32_t SCRFoodTakeBegin(int32_t n1)
+{
+    return RequestCharacterMotionShiftFunc(n1, g::a_013b73b8);
+}
+
 // SCRFoodTakeEnd (0x13b61e0)
 int32_t SCRFoodTakeEnd(int32_t n1)
 {
@@ -4231,176 +4243,13 @@ L_13bc0b8:;
     p1->f32_0018 = x9;
 }
 
-// init_player_expression (0x13bc100)
-void init_player_expression(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    const int32_t n2 = nico_playerGetExpression(n1, fr);
-    init_expression(n2, n1, fr);
-    add_node_expression(n2, at<int32_t>(linked<0x13bc128u, 0x13bc12cu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc138u, 0x13bc13cu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc148u, 0x13bc14cu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc158u, 0x13bc15cu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc168u, 0x13bc16cu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc178u, 0x13bc17cu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc188u, 0x13bc18cu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc198u, 0x13bc19cu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc1a8u, 0x13bc1acu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc1b8u, 0x13bc1bcu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc1c8u, 0x13bc1ccu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc1d8u, 0x13bc1dcu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc1e8u, 0x13bc1ecu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc1f8u, 0x13bc1fcu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc208u, 0x13bc20cu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc218u, 0x13bc21cu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc228u, 0x13bc22cu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc238u, 0x13bc23cu>()));
-    add_node_expression(n2, at<int32_t>(linked<0x13bc248u, 0x13bc24cu>()));
-    const int32_t n3 = nico_playerGetExpressionChange(n1, fr);
-    constructor_expression_change(n3);
-}
-
-// nico_playerExpression (0x13bc278)
-int32_t nico_playerExpression(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 128;
-    int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n7{}, n8{};
-    uint32_t nd{}, p1{}, p2{};
-    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{};
-    n2 = GAMEUTIL_is_player_obj(n1);
-    if (n2 != 1)
-        return n2;
-    n3 = nico_playerGetSightOn(n1, fr);
-    p1 = slot::GetCharacterClass(n1, xd, nd, 0x13bc2ccu);
-    p2 = at<int32_t>(p1 + 1400);
-    n4 = p2 == 0 ? int32_t(1) : int32_t((uint32_t)at<int32_t>(p2 + 108) >> 10 & 0x1fu);
-    n5 = nico_playerGetExpression(n1, fr);
-    update_type_expression(n5, n4, 0.0f, g::f32_014657d0);
-    gamecore_sub_013BBE20(fr, n4);
-    n6 = is_doing_nico_sight_on(n3);
-    if (n6 != 1)
-    {
-        x1 = 0.0f;
-        x2 = 0.0f;
-    }
-    else
-    {
-        x1 = get_object_local_merge_yaw_nico_sight_on(n3, fr);
-        x2 = get_merge_pitch_nico_sight_on(n3);
-    }
-    x3 = fin(x2);
-    x4 = gamecore_sub_013C9050(n1, n4, n3, fr);
-    GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(x4, x1, x5);
-    x6 = fin(x5);
-    x7 = 0.0f > x6 ? at<float>(fr + 28) : at<float>(fr + 24);
-    x8 = 0.0f > x3 ? at<float>(fr + 36) : at<float>(fr + 32);
-    n7 = gamecore_sub_013C9158(n4);
-    if (n7 != 1)
-    {
-        x9 = x6 * fin(-x7);
-        x10 = x3 * fin(x8);
-    }
-    else
-    {
-        x11 = GAMEUTIL_get_cur_interp_ratio_expression(n5);
-        if (fin(x11) >= 1.0f)
-        {
-            x9 = 0.0f;
-            x10 = 0.0f;
-        }
-        else
-        {
-            n4 = get_pre_type_expression(n5);
-            x9 = 0.0f;
-            x10 = 0.0f;
-        }
-    }
-    n8 = gamecore_sub_013C9158(n4);
-    if (n8 == 0 && (uint32_t)(n4 - 2) < 25u)
-    {
-        switch (n4 - 2)
-        {
-        case 0:
-        {
-            gamecore_sub_013BC5F8(n5, x9, x10, x7, x8, fr);
-            goto L_13bc5b4;
-        }
-        case 1:
-        {
-            gamecore_sub_013BDFF0(n5, x9, x10, x7, x8, fr);
-            goto L_13bc5b4;
-        }
-        case 2: case 4: case 6: case 8: case 10: case 13: case 15: case 17: case 19: case 21:
-        {
-            goto L_13bc5b0;
-        }
-        case 3:
-        {
-            gamecore_sub_013BFED0(n5, x9, x10, x7, x8, fr);
-            goto L_13bc5b4;
-        }
-        case 5:
-        {
-            gamecore_sub_013C2500(n5, x9, x10, x7, x8, fr);
-            goto L_13bc5b4;
-        }
-        case 7: case 9:
-        {
-            gamecore_sub_013C5240(n5, x9, x10, x7, x8, fr);
-            goto L_13bc5b4;
-        }
-        case 11:
-        {
-            gamecore_sub_013C91A8(n5, x9, x10, x7, x8, fr);
-            goto L_13bc5b4;
-        }
-        case 12:
-        {
-            gamecore_sub_013C9390(n5, x9, x10, x7, x8, fr);
-            goto L_13bc5b4;
-        }
-        case 14:
-        {
-            gamecore_sub_013C9578(n5, x9, x10, x7, x8, fr);
-            goto L_13bc5b4;
-        }
-        case 16:
-        {
-            gamecore_sub_013C9760(n5, x9, x10, x7, x8, fr);
-            goto L_13bc5b4;
-        }
-        case 18: case 20:
-        {
-            gamecore_sub_013C9948(n5, x9, x10, x7, x8, fr);
-            goto L_13bc5b4;
-        }
-        case 22:
-        {
-            gamecore_sub_013C6E38(n5, x9, x10, x7, x8, fr);
-            goto L_13bc5b4;
-        }
-        case 23:
-        {
-            gamecore_sub_013C7D98(n5, x9, x10, x7, x8, fr);
-            goto L_13bc5b4;
-        }
-        case 24:
-        {
-            gamecore_sub_013C9190(n5, x9, x10, x7, x8, fr);
-            goto L_13bc5b0;
-        }
-        default: __builtin_unreachable();
-        }
-L_13bc5b0:;
-    }
-L_13bc5b4:;
-    n2 = slot::doit_expression(n5, at<float>(fr), g::f32_014657d0, fr, xd, nd, 0x13bc5c4u);
-    return n2;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::SCRWeaponReload(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b61a0u); e.si(2, nb::SCRWeaponReload(e.i(4))); }
+void SCRWeaponReload_0x13b61a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRWeaponReload(m, c, r); }
+void a6ad::SCRFoodTakeBegin(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b61c0u); e.si(2, nb::SCRFoodTakeBegin(e.i(4))); }
+void SCRFoodTakeBegin_0x13b61c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRFoodTakeBegin(m, c, r); }
 void a6ad::SCRFoodTakeEnd(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b61e0u); e.si(2, nb::SCRFoodTakeEnd(e.i(4))); }
 void SCRFoodTakeEnd_0x13b61e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRFoodTakeEnd(m, c, r); }
 void a6ad::SCRItemTakeBegin(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b6200u); e.si(2, nb::SCRItemTakeBegin(e.i(4))); }
@@ -4613,8 +4462,4 @@ void a11ad::gamecore_sub_013BBC90(uint8_t *, R5900Context *c, PS2Runtime *) { En
 void gamecore_sub_013BBC90_0x13bbc90(uint8_t *m, R5900Context *c, PS2Runtime *r) { a11ad::gamecore_sub_013BBC90(m, c, r); }
 void lift_d1::gamecore_sub_013BBE20(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13bbe20u); nb::gamecore_sub_013BBE20(e.i(4), e.i(5)); }
 void gamecore_sub_013BBE20_0x13bbe20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013BBE20(m, c, r); }
-void lift_d1::init_player_expression(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13bc100u); nb::init_player_expression(e.i(4), e.i(29)); }
-void init_player_expression_0x13bc100(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::init_player_expression(m, c, r); }
-void lift_d1::nico_playerExpression(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13bc278u); e.si(2, nb::nico_playerExpression(e.i(4), e.i(29))); }
-void nico_playerExpression_0x13bc278(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_playerExpression(m, c, r); }
 #endif

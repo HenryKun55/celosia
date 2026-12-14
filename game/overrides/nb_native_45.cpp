@@ -4,6 +4,95 @@
 
 namespace nb
 {
+// gamecore_sub_013F1050 (0x13f1050)
+float gamecore_sub_013F1050(gptr<S8308> p1, gptr<S7131> p2, gptr<S7132> p3, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, float x9, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    gptr<S10005> p4{};
+    int32_t n6{}, n7{}, n8{}, n9{};
+    uint32_t p5{}, p6{};
+    gptr<S10006> p7{};
+    if (p3 == 0)
+        return x1;
+    p4 = p2->p_0004;
+    if (p4 == 0)
+        n6 = 0;
+    else
+    {
+        p5 = p4;
+        p6 = 0;
+        while (p5 != (uint32_t)p3)
+        {
+            tick(32);
+            n7 = at<int32_t>(p5 + 88);
+            if (n7 == 0)
+            {
+                n6 = 0;
+                goto L_13f10e0;
+            }
+            p6 = p5;
+            p5 = n7;
+        }
+        if (p6 == 0)
+            n8 = p4;
+        else
+        {
+            at<int32_t>(p6 + 88) = p3->i32_0058;
+            n8 = p2->p_0004;
+        }
+        if (n8 != (uint32_t)p3)
+            n9 = p2->i32_0008;
+        else
+        {
+            p2->p_0004 = p3->i32_0058;
+            n9 = p2->i32_0008;
+        }
+        if (n9 == (uint32_t)p3)
+            p2->i32_0008 = p6;
+        p2->i32_0000 = p2->i32_0000 - 1;
+        n6 = 1;
+    }
+L_13f10e0:;
+    if (n6 == 0)
+        return x1;
+    tick(8);
+    gamecore_sub_013EF148(p3, p2, p3, n1, n2, n3, n4, n5, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+    if (p3 != 0)
+    {
+        p7 = p1->p_024c;
+        if (p7 == 0)
+            p1->i32_0248 = p3;
+        else
+            p7->i32_0058 = p3;
+        p3->i32_0058 = 0;
+        at<int32_t>((uint32_t)p1 + 580 + 8) = p3;
+        at<int32_t>((uint32_t)p1 + 580) = at<int32_t>((uint32_t)p1 + 580) + 1;
+    }
+    tick(8);
+    gamecore_sub_013F1190(p3);
+    return 0.0f;
+}
+
+// gamecore_sub_013F1148 (0x13f1148)
+int32_t gamecore_sub_013F1148(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    int32_t n9 = n1 + 592;
+    int32_t n10 = 19;
+    int32_t n11 = n1 + 592;
+    for (;;)
+    {
+        tick(32);
+        tick(8);
+        const int32_t n12 = gamecore_sub_013EF148(n11, n2, n3, n4, n5, n6, n7, n8, x1, x2, x3, x4, x5, x6, x7, x8, fr);
+        if (n10 - 1 < 0)
+            return n12;
+        n10 -= 1;
+        n11 = n9 + 96;
+        n9 += 96;
+    }
+}
+
 // gamecore_sub_013F11B8 (0x13f11b8)
 int32_t gamecore_sub_013F11B8(gptr<S8300> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
@@ -7520,6 +7609,8 @@ int32_t CheckSwordIndicateAimPoint(int32_t n1)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void gamecore_sub_013F1050_0x13f1050(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13f1050u); e.sf(0, nb::gamecore_sub_013F1050(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void gamecore_sub_013F1148_0x13f1148(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13f1148u); e.si(2, nb::gamecore_sub_013F1148(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void lift_d1::gamecore_sub_013F1190(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13f1190u); nb::gamecore_sub_013F1190(e.i(4)); }
 void gamecore_sub_013F1190_0x13f1190(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013F1190(m, c, r); }
 void lift_d1::gamecore_sub_013F11B8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13f11b8u); e.si(2, nb::gamecore_sub_013F11B8(e.i(4), e.i(5), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
@@ -7734,8 +7825,4 @@ void a6ad::getMinAngleWeak(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void getMinAngleWeak_0x13ff208(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getMinAngleWeak(m, c, r); }
 void a6ad::getMaxAngleWeak(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ff218u); e.si(2, nb::getMaxAngleWeak()); }
 void getMaxAngleWeak_0x13ff218(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getMaxAngleWeak(m, c, r); }
-void a6ad::getMaxLineAngleWeak(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ff228u); e.si(2, nb::getMaxLineAngleWeak()); }
-void getMaxLineAngleWeak_0x13ff228(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getMaxLineAngleWeak(m, c, r); }
-void a6ad::getMaxFogMulVal(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ff238u); e.si(2, nb::getMaxFogMulVal()); }
-void getMaxFogMulVal_0x13ff238(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getMaxFogMulVal(m, c, r); }
 #endif

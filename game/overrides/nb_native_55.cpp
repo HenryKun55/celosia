@@ -4,6 +4,47 @@
 
 namespace nb
 {
+// gamecore_sub_014499A0 (0x14499a0)
+float gamecore_sub_014499A0(gptr<S9293> p1, float x1, uint32_t sp)
+{
+    const float x2 = p1->f32_00a4;
+    const float x3 = p1->f32_00a8;
+    const float x4 = p1->p_001c->p_0000->f32_0078;
+    return calcAngleTime(x1, x3, x2, x4, sp);
+}
+
+// gamecore_sub_014499C8 (0x14499c8)
+void gamecore_sub_014499C8(gptr<S9293> p1, gptr<S9306> p2, float x1, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    gptr<S9257> p3{};
+    gptr<S10122> p4{};
+    float xd{}, x2{}, x3{}, x4{};
+    p3 = p1->p_001c;
+    p4 = p1->p_00cc;
+    PredictMotionGeometryPotentialWithScaleElem(fr + 16, fr, p1->p_0008, p3->p_0000, p3->f32_000c, -1.0f, fr, xd);
+    x2 = fin(at<float>(fr));
+    if (0.0f > x2 || !(0.0f <= fin(p2->f32_0000)))
+    {
+        if (x2 > 0.0f)
+            x3 = p4->f32_0058;
+        else
+        {
+            if (fin(p2->f32_0000) <= 0.0f)
+            {
+                x4 = p1->f32_0154;
+                goto L_1449a58;
+            }
+            x3 = p4->f32_0058;
+        }
+        p1->f32_0160 = x3;
+        return;
+    }
+    x4 = p1->f32_0154;
+L_1449a58:;
+    p1->f32_0160 = fdiv(fin(x4), fin(x1));
+}
+
 // createWormCtrlWork (0x1449a90)
 void createWormCtrlWork(int32_t n1, gptr<S8240> p1, gptr<S9308> p2, gptr<S9048> p3, uint32_t sp)
 {
@@ -7289,72 +7330,12 @@ int32_t SCRFuncSetSpeedByHorseForWormCtrl(int32_t n1, int32_t n2, int32_t n3, in
     return n9;
 }
 
-// SCRFuncSetObstacleWormCtrl (0x14526f0)
-int32_t SCRFuncSetObstacleWormCtrl(int32_t n1, int32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x1452704u);
-    if (at<int32_t>(p1 + 16528) != 3)
-        return 3;
-    setObstacleWormCtrlWork(p1 + 15632, n2);
-    return 0;
-}
-
-// SCRFuncSetWorkIKAttainVector (0x1452738)
-uint64_t SCRFuncSetWorkIKAttainVector(int32_t n1, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 64;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x1452754u);
-    const int32_t n2 = slot::getPassageWork(p1, 0, xd, nd, 0x1452764u);
-    if (at<int32_t>(p1 + 16528) != 3 || n2 == 0)
-        return 3ull;
-    const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x1452788u);
-    const uint32_t p3 = at<int32_t>(p2 + 308);
-    const float x1 = at<float>(n2 + 4);
-    const float x2 = at<float>(n2 + 8);
-    const float x3 = at<float>(n2 + 12);
-    const float x4 = at<float>(p3 + 4);
-    const float x5 = at<float>(p3 + 8);
-    const float x6 = at<float>(p3 + 12);
-    at<float>(fr) = vusub(fin(at<float>(n2)), fin(at<float>(p3)));
-    at<float>(fr + 4) = vusub(fin(x1), fin(x4));
-    at<float>(fr + 8) = vusub(fin(x2), fin(x5));
-    at<float>(fr + 12) = vusub(fin(x3), fin(x6));
-    const float x7 = fin(at<float>(fr));
-    const float x8 = fin(at<float>(fr + 4));
-    const float x9 = fin(at<float>(fr + 8));
-    const float x10 = at<float>(fr + 12);
-    const float x11 = vuadd(vuadd(vumul(1.0f, vumul(x7, x7)), vumul(1.0f, vumul(x8, x8))), vumul(1.0f, vumul(x9, x9)));
-    const float x12 = vursqrt(1.0f, x11);
-    at<float>(fr) = vumul(x7, x12);
-    at<float>(fr + 4) = vumul(x8, x12);
-    at<float>(fr + 8) = vumul(x9, x12);
-    at<float>(fr + 12) = x10;
-    at<float>(fr + 12) = 1.0f;
-    vu.set(31, x11);
-    slot::GetQuaternionByAxisDirZY(fr + 16, fr, g::a_001e0fb0, fr, xd, nd, 0x14527e4u);
-    const float x13 = fin(at<float>(fr + 16));
-    const float x14 = fin(at<float>(fr + 20));
-    const float x15 = fin(at<float>(fr + 24));
-    const float x16 = fin(at<float>(fr + 28));
-    const float x17 = vuadd(1.0f, 1.0f);
-    at<float>(fr) = vuadd(vumul(vusub(vusub(0.0f, vumul(x14, x14)), vumul(x15, x15)), x17), 1.0f);
-    at<float>(fr + 4) = vumul(vuadd(0.0f, vusub(vumul(x14, x13), vumul(x16, x15))), x17);
-    at<float>(fr + 8) = vumul(vuadd(vumul(x13, x15), vumul(x14, x16)), x17);
-    at<float>(fr + 12) = vusub(1.0f, 1.0f);
-    const int32_t n3 = getWormIKWork(n1, fr);
-    const uint64_t w1 = setWormIKAttainXVector(n3, fr);
-    return w1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::gamecore_sub_014499A0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14499a0u); e.sf(0, nb::gamecore_sub_014499A0(e.i(4), e.f(12), e.i(29))); }
+void gamecore_sub_014499A0_0x14499a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014499A0(m, c, r); }
+void gamecore_sub_014499C8_0x14499c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14499c8u); nb::gamecore_sub_014499C8(e.i(4), e.i(5), e.f(12), e.i(29)); }
 void lift_d1::createWormCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1449a90u); nb::createWormCtrlWork(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29)); }
 void createWormCtrlWork_0x1449a90(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::createWormCtrlWork(m, c, r); }
 void lift_d1::updateWormCtrlWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1449d20u); nb::updateWormCtrlWork(e.i(4), e.i(5), e.i(6), e.i(29)); }
@@ -7577,8 +7558,4 @@ void a7ad::SCRFuncResetSearchRadius(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void SCRFuncResetSearchRadius_0x14525f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncResetSearchRadius(m, c, r); }
 void lift_d1::SCRFuncSetSpeedByHorseForWormCtrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1452620u); float r1; e.si(2, nb::SCRFuncSetSpeedByHorseForWormCtrl(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.i(29), r1)); e.sf(0, r1); }
 void SCRFuncSetSpeedByHorseForWormCtrl_0x1452620(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncSetSpeedByHorseForWormCtrl(m, c, r); }
-void a7ad::SCRFuncSetObstacleWormCtrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14526f0u); e.si(2, nb::SCRFuncSetObstacleWormCtrl(e.i(4), e.i(5), e.i(29))); }
-void SCRFuncSetObstacleWormCtrl_0x14526f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncSetObstacleWormCtrl(m, c, r); }
-void a9ad::SCRFuncSetWorkIKAttainVector(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1452738u); e.sl(2, nb::SCRFuncSetWorkIKAttainVector(e.i(4), e.i(29))); }
-void SCRFuncSetWorkIKAttainVector_0x1452738(uint8_t *m, R5900Context *c, PS2Runtime *r) { a9ad::SCRFuncSetWorkIKAttainVector(m, c, r); }
 #endif

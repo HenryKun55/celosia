@@ -4,6 +4,95 @@
 
 namespace nb
 {
+// getSoundBowPos (0x136e0c0)
+int32_t getSoundBowPos(gptr<S7396> p1, gptr<S7397> p2, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
+    float x1 = vu.get(21);
+    float x2 = vu.get(22);
+    float x3 = vu.get(23);
+    float x4 = vu.get(31);
+    const uint32_t fr = sp - 64;
+    uint32_t nd{}, p3{}, p4{}, p5{};
+    float xd{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{};
+    int32_t n1{}, n2{}, n3{}, n4{};
+    q128 q1{};
+    slot::isysGetThisSubThread(xd, nd, 0x136e0f0u);
+    n1 = g::i32_011e56d4;
+    x5 = g::f32_014683c4;
+    if (n1 != 0)
+    {
+        p3 = n1;
+        for (;;)
+        {
+            n2 = at<int32_t>(p3 + 148);
+            vu.hset(2, w1);
+            p4 = slot::GetLayoutClass(n2, fr, xd, nd, 0x136e110u);
+            n3 = at<int32_t>(p3 + 192);
+            if (at<int32_t>(p3 + 72) == 6)
+            {
+                if (at<int16_t>(p3 + 160) != 0)
+                    goto L_136e16c;
+                p5 = at<int32_t>(p4 + 308);
+                x1 = at<float>(p5 + 4);
+                x2 = at<float>(p5 + 8);
+                x3 = at<float>(p5 + 12);
+                x6 = vusub(fin(at<float>(p5)), fin(p2->f32_0000));
+                x7 = vusub(fin(x1), fin(p2->f32_0004));
+                x8 = vusub(fin(x2), fin(p2->f32_0008));
+                x4 = vusub(fin(x3), fin(p2->f32_000c));
+                x9 = vumul(x7, x7);
+                x10 = vumul(x8, x8);
+                x11 = asfloat((uint32_t)(asint(vuadd(vuadd(vumul(x6, x6), x9), x10)) | 0));
+                if (fin(x11) >= fin(x5))
+                {
+                    w1 = (uint64_t)(uint32_t)asint(x10) | sx64(asint(x4)) << 32;
+                    goto L_136e16c;
+                }
+                q1 = at<q128>(p5);
+                p1->q_0000 = q1;
+                w1 = q1.hi;
+                x5 = x11;
+            }
+L_136e16c:;
+            if (n3 == 0)
+                break;
+            p3 = n3;
+        }
+    }
+    n4 = fin(x5) == fin(g::f32_014683c4) ? 0 : 1;
+    vu.set(21, x1);
+    vu.set(22, x2);
+    vu.set(23, x3);
+    vu.set(31, x4);
+    vu.hset(2, w1);
+    return n4;
+}
+
+// existSoundBow (0x136e1b0)
+int32_t existSoundBow()
+{
+    uint32_t nd{};
+    float xd{};
+    slot::isysGetThisSubThread(xd, nd, 0x136e1c0u);
+    uint32_t p1 = g::i32_011e56d4;
+    if (p1 == 0)
+        return 0;
+    int32_t n2 = at<int32_t>(p1 + 72);
+    for (;;)
+    {
+        const uint32_t p2 = at<int32_t>(p1 + 192);
+        if (n2 == 6 && at<int16_t>(p1 + 160) == 0)
+            return 1;
+        if (p2 == 0)
+            break;
+        n2 = at<int32_t>(p2 + 72);
+        p1 = p2;
+    }
+    return 0;
+}
+
 // chkNearStickArrow (0x136e218)
 int32_t chkNearStickArrow(gptr<S7398> p1, gptr<S7399> p2, float x1, uint32_t sp, float &r_f0)
 {
@@ -7666,51 +7755,13 @@ int32_t SCRConditionSendDamageToCollisionObject3(int32_t n1, uint64_t w1, uint64
     return 0;
 }
 
-// nico_leoBodyExpression (0x137b1c0)
-int32_t nico_leoBodyExpression(int32_t n1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 112;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::GetCharacterClass(n1, xd, nd, 0x137b1fcu);
-    const int32_t n2 = at<int32_t>(p1 + 824);
-    const uint32_t n3 = at<int32_t>(at<int32_t>(linked<0x137b200u, 0x137b204u>()) + 4);
-    const int32_t n4 = at<int32_t>(p1 + 856);
-    const int32_t n5 = at<int32_t>(p1 + 744);
-    const float x1 = fin(getexpressiondatapoint(n2, n3 >> 18 & 0xfffu));
-    const uint32_t n6 = at<int32_t>(at<int32_t>(linked<0x137b234u, 0x137b238u>()) + 4);
-    const float x2 = fin(getexpressiondatapoint(n2, n6 >> 18 & 0xfffu));
-    const uint32_t n7 = at<int32_t>(at<int32_t>(linked<0x137b258u, 0x137b25cu>()) + 4);
-    const float x3 = x1 + x2;
-    const float x4 = fin(getexpressiondatapoint(n2, n7 >> 18 & 0xfffu));
-    const float x5 = x3 * 12.0f;
-    const uint32_t n8 = at<int32_t>(at<int32_t>(linked<0x137b27cu, 0x137b280u>()) + 4);
-    const float x6 = fin(getexpressiondatapoint(n2, n8 >> 18 & 0xfffu));
-    const float x7 = x2 + x6;
-    const float x8 = x3 - x4 - x6;
-    const float x9 = x7 - x1 - x4;
-    _setRootXYZHPB(n4, n5, p1 + 1136, p1 + 64, p1 + 144, x9 * -0.099999994f, (x7 + x1 + x4) * 0.19999999f, x8 * 0.39999998f, 0.0f, x8 * 12.0f, x9 * -3.0f, fr, xd);
-    slot::_setNodeHPBIllegal(at<int32_t>(at<int32_t>(linked<0x137b318u, 0x137b31cu>()) + 8), n4, n5, p1 + 1136, 0.0f, x5, 0.0f, fr, xd, nd, 0x137b340u);
-    slot::_setNodeHPBIllegal(at<int32_t>(at<int32_t>(linked<0x137b340u, 0x137b344u>()) + 8), n4, n5, p1 + 1136, 0.0f, x5, 0.0f, fr, xd, nd, 0x137b368u);
-    const float x10 = x3 * 5.0f;
-    slot::_setNodeHPBIllegal(at<int32_t>(at<int32_t>(linked<0x137b368u, 0x137b378u>()) + 8), n4, n5, p1 + 1136, 0.0f, x10, 0.0f, fr, xd, nd, 0x137b39cu);
-    float x11{};
-    const int32_t n9 = slot::_setNodeHPBIllegal(at<int32_t>(at<int32_t>(linked<0x137b39cu, 0x137b3a0u>()) + 8), n4, n5, p1 + 1136, 0.0f, x10, 0.0f, sp, x11, nd, 0x0u);
-    r_f0 = x11;
-    return n9;
-}
-
-// gamecore_sub_0137B400 (0x137b400)
-int32_t gamecore_sub_0137B400(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    const uint64_t w1 = charrootdyn_getCollisionAttribute(n1, fr);
-    return (int32_t)((w1 & 2ull) < 1ull);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::getSoundBowPos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e0c0u); e.si(2, nb::getSoundBowPos(e.i(4), e.i(5), e.i(29))); }
+void getSoundBowPos_0x136e0c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getSoundBowPos(m, c, r); }
+void lift_d1::existSoundBow(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e1b0u); e.si(2, nb::existSoundBow()); }
+void existSoundBow_0x136e1b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::existSoundBow(m, c, r); }
 void lift_d1::chkNearStickArrow(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e218u); float r1; e.si(2, nb::chkNearStickArrow(e.i(4), e.i(5), e.f(12), e.i(29), r1)); e.sf(0, r1); }
 void chkNearStickArrow_0x136e218(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::chkNearStickArrow(m, c, r); }
 void lift_d1::allArrowRelease(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e340u); nb::allArrowRelease(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
@@ -7927,8 +7978,4 @@ void lift_d1::gamecore_sub_0137A958(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_0137A958_0x137a958(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0137A958(m, c, r); }
 void lift_d1::SCRConditionSendDamageToCollisionObject3(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137acf8u); e.si(2, nb::SCRConditionSendDamageToCollisionObject3(e.i(4), e.l(8), e.l(9), e.i(11), e.f(12), e.f(13), e.f(14), e.i(29))); }
 void SCRConditionSendDamageToCollisionObject3_0x137acf8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionSendDamageToCollisionObject3(m, c, r); }
-void lift_d1::nico_leoBodyExpression(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b1c0u); float r1; e.si(2, nb::nico_leoBodyExpression(e.i(4), e.i(29), r1)); e.sf(0, r1); }
-void nico_leoBodyExpression_0x137b1c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_leoBodyExpression(m, c, r); }
-void a11ad::gamecore_sub_0137B400(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b400u); e.si(2, nb::gamecore_sub_0137B400(e.i(4), e.i(29))); }
-void gamecore_sub_0137B400_0x137b400(uint8_t *m, R5900Context *c, PS2Runtime *r) { a11ad::gamecore_sub_0137B400(m, c, r); }
 #endif

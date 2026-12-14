@@ -4,6 +4,22 @@
 
 namespace nb
 {
+// IsColStatus (0x139ac68)
+int32_t IsColStatus(int32_t n1, uint64_t w1, uint64_t w2, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    if (n1 != 0)
+    {
+        uint32_t nd{};
+        float xd{};
+        const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x139ac98u);
+        const uint32_t p2 = slot::GetCharacterClass(n1, xd, nd, 0x139aca4u);
+        if (at<int32_t>(p1 + 292) != 0 && (at<uint64_t>(p2 + 1680) & w1) == w2)
+            return 1;
+    }
+    return 0;
+}
+
 // IsColStatusCUP (0x139ace8)
 int32_t IsColStatusCUP(int32_t n1, uint64_t w1, uint64_t w2, uint32_t sp)
 {
@@ -692,12 +708,13 @@ int32_t SCRFuncKirinCaveFallRockLWSLoad(int32_t n1, int32_t n2, uint32_t sp)
                 at<int32_t>(fr + 216) = fr + 16;
                 vu.hset(3, q2.hi);
                 vu.set(31, vusub(fin(x12), fin(x13)));
-                const int32_t n29 = slot::loadObj(n28, fr + 208, g::a_001e0c88, g::a_014658d0, 1, 4, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x139c2bcu);
+                tick(8);
+                const int32_t n29 = loadObj(n28, fr + 208, g::a_001e0c88, g::a_014658d0, 1, 4, x16, fr);
                 w10 = vu.hget(2);
                 w1 = vu.hget(3);
                 if (n29 != 0)
                 {
-                    slot::isysAddGroupWithLinkParam(n29, g::a_01465954, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x139c2d4u);
+                    slot::isysAddGroupWithLinkParam(n29, g::a_01465954, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x139c2d4u);
                     w10 = vu.hget(2);
                     w1 = vu.hget(3);
                     at<int32_t>(p1 + 16816) = at<int32_t>(p1 + 16816) + 1;
@@ -1016,12 +1033,13 @@ int32_t SCRFuncKirinSlopeFallRockLWSLoad(int32_t n1, int32_t n2, uint32_t sp)
                     at<int32_t>(fr + 404) = fr;
                     at<int32_t>(fr + 408) = fr + 16;
                     vu.set(31, x9);
-                    const int32_t n38 = slot::loadObj(n8, fr + 400, g::a_001e0c88, g::a_014658d0, 1, 4, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x139ca40u);
+                    tick(8);
+                    const int32_t n38 = loadObj(n8, fr + 400, g::a_001e0c88, g::a_014658d0, 1, 4, 1.0f, fr);
                     x9 = vu.get(31);
                     w15 = vu.hget(2);
                     if (n38 != 0)
                     {
-                        slot::isysAddGroupWithLinkParam(n38, g::a_01465954, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x139ca58u);
+                        slot::isysAddGroupWithLinkParam(n38, g::a_01465954, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x139ca58u);
                         w15 = vu.hget(2);
                         at<int32_t>(p1 + 16816) = at<int32_t>(p1 + 16816) + 1;
                     }
@@ -7701,21 +7719,13 @@ int32_t SCRConditionMinoCAtkCountChack(int32_t n1, int32_t n2, uint32_t sp)
     return (int32_t)(n2 < at<int32_t>(p1 + 16872));
 }
 
-// SCRMinoCSetAddFlag (0x13a5b80)
-int32_t SCRMinoCSetAddFlag(int32_t n1)
-{
-    return RequestCharacterMotionShiftFunc(n1, g::a_013a5d00);
-}
-
-// SCRMinoCResetAddFlag (0x13a5ba0)
-int32_t SCRMinoCResetAddFlag(int32_t n1)
-{
-    return RequestCharacterMotionShiftFunc(n1, g::a_013a5d38);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::MotSpdCtrl_SetParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139ac60u); nb::MotSpdCtrl_SetParam(e.i(4), e.i(5)); }
+void MotSpdCtrl_SetParam_0x139ac60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::MotSpdCtrl_SetParam(m, c, r); }
+void a7ad::IsColStatus(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139ac68u); e.si(2, nb::IsColStatus(e.i(4), e.l(5), e.l(6), e.i(29))); }
+void IsColStatus_0x139ac68(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::IsColStatus(m, c, r); }
 void a7ad::IsColStatusCUP(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139ace8u); e.si(2, nb::IsColStatusCUP(e.i(4), e.l(5), e.l(6), e.i(29))); }
 void IsColStatusCUP_0x139ace8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::IsColStatusCUP(m, c, r); }
 void lift_d1::IsGeoColStatus(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139ad68u); e.si(2, nb::IsGeoColStatus(e.i(4), e.l(5), e.l(6), e.i(29))); }
@@ -7923,8 +7933,4 @@ void a7ad::SCRFuncMinoCAddAtkCount(uint8_t *, R5900Context *c, PS2Runtime *) { E
 void SCRFuncMinoCAddAtkCount_0x13a5b28(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncMinoCAddAtkCount(m, c, r); }
 void a7ad::SCRConditionMinoCAtkCountChack(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5b50u); e.si(2, nb::SCRConditionMinoCAtkCountChack(e.i(4), e.i(5), e.i(29))); }
 void SCRConditionMinoCAtkCountChack_0x13a5b50(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRConditionMinoCAtkCountChack(m, c, r); }
-void a6ad::SCRMinoCSetAddFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5b80u); e.si(2, nb::SCRMinoCSetAddFlag(e.i(4))); }
-void SCRMinoCSetAddFlag_0x13a5b80(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRMinoCSetAddFlag(m, c, r); }
-void a6ad::SCRMinoCResetAddFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5ba0u); e.si(2, nb::SCRMinoCResetAddFlag(e.i(4))); }
-void SCRMinoCResetAddFlag_0x13a5ba0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRMinoCResetAddFlag(m, c, r); }
 #endif

@@ -3786,6 +3786,7 @@
 013549b0 jumphokoraflowDemoEnd | v0 | - | -
 013549d0 jumphokoraGetDemoInfo | - | - | -
 013549f0 gamecore_sub_013549F0 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01354b78 loadObj | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 013557d8 gamecore_sub_013557D8 | v0 | v0 | -
 01355ea0 checkReadyPlayerCollision | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01356050 commonDataLoad | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -3794,6 +3795,7 @@
 01356588 st_collisionalias | - | - | -
 01356600 gamecore_sub_01356600 | - | - | -
 01356618 unloadObj | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01356630 getStageLayoutGeometryPointer | v0 | - | -
 01356678 checkBoot | v0 | - | -
 01356688 reloadStage | v0 | - | -
 013566e8 reloadStageWithPlayerPos | v0 | - | -

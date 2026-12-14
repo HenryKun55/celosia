@@ -4,6 +4,60 @@
 
 namespace nb
 {
+// gamecore_sub_01426E88 (0x1426e88)
+void gamecore_sub_01426E88(gptr<S8925> p1, gptr<S1105> p2, gptr<S1105> p3)
+{
+    if (p1->i32_0088 == 0)
+    {
+        const float x1 = p3->f32_0014;
+        const int32_t n1 = GAMEUTIL_is_inside_of_region_yaw(0, 0, p2->f32_0110, p3->f32_0010, p3->f32_002c);
+        if (n1 != 0)
+        {
+            const int32_t n2 = GAMEUTIL_is_inside_of_region_pitch(0, 0, p2->f32_0114, x1, p3->f32_0058);
+            if (n2 != 0)
+            {
+                const float x2 = fin(p1->f32_008c) + fin(g::f32_01467260);
+                p1->f32_008c = x2;
+                if (fin(p3->f32_0020) > x2)
+                    return;
+                p1->i32_0088 = 1;
+                return;
+            }
+        }
+        p1->i32_008c = 0;
+    }
+}
+
+// gamecore_sub_01426F40 (0x1426f40)
+void gamecore_sub_01426F40(gptr<S8926> p1, gptr<S1105> p2, int32_t n1, gptr<S2932> p3, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
+    const uint32_t fr = sp - 48;
+    set_param_double_spring_interp_common((uint32_t)p1 + 32, p2->f32_0000, p2->f32_0008, p2->f32_0004, -1.0f);
+    if (p1->i32_0000 != 0)
+    {
+        if (n1 == 1)
+        {
+            q128 q1 = p3->q_0000;
+            p1->q_0010 = q1;
+            w1 = q1.hi;
+        }
+        const float x1 = g::f32_01467260;
+        vu.hset(2, w1);
+        float xd{};
+        doit_double_spring_interp_cntrl3D((uint32_t)p1 + 32, (uint32_t)p1 + 16, 0, x1, fr + 48, xd);
+        return;
+    }
+    if (n1 != 1)
+        return;
+    p1->i32_0000 = n1;
+    q128 q2 = p3->q_0000;
+    p1->q_0010 = q2;
+    vu.hset(2, q2.hi);
+    reset_double_spring_interp_cntrl3D((uint32_t)p1 + 32, p3);
+}
+
 // gamecore_sub_01427028 (0x1427028)
 void gamecore_sub_01427028(gptr<S8927> p1, uint32_t p2, gptr<S1105> p3, uint32_t sp)
 {
@@ -8013,24 +8067,13 @@ void setSearchRouteMaxAngle(gptr<S1105> p1, float x1)
     p1->f32_03b4 = -1.0f;
 }
 
-// setSearchRadius (0x14328a8)
-int32_t setSearchRadius(gptr<S1105> p1, float x1, float &r_f0)
-{
-    if (fin(x1) >= 0.0f)
-    {
-        p1->f32_03b8 = x1;
-        r_f0 = 0.0f;
-        return 21430272;
-    }
-    const float x2 = fsqrt(g::f32_0146c70c);
-    p1->f32_03b8 = x2;
-    r_f0 = x2;
-    return 21430272;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::gamecore_sub_01426E88(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426e88u); nb::gamecore_sub_01426E88(e.i(4), e.i(5), e.i(6)); }
+void gamecore_sub_01426E88_0x1426e88(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426E88(m, c, r); }
+void lift_d1::gamecore_sub_01426F40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426f40u); nb::gamecore_sub_01426F40(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29)); }
+void gamecore_sub_01426F40_0x1426f40(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426F40(m, c, r); }
 void lift_d1::gamecore_sub_01427028(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1427028u); nb::gamecore_sub_01427028(e.i(4), e.i(5), e.i(6), e.i(29)); }
 void gamecore_sub_01427028_0x1427028(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01427028(m, c, r); }
 void lift_d1::gamecore_sub_01427118(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1427118u); e.si(2, nb::gamecore_sub_01427118(e.i(4), e.i(5), e.i(29))); }
@@ -8260,8 +8303,4 @@ void lift_d1::setRouteMinAngle(uint8_t *, R5900Context *c, PS2Runtime *) { Entry
 void setRouteMinAngle_0x1432828(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setRouteMinAngle(m, c, r); }
 void lift_d1::setSearchRouteMaxAngle(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432850u); nb::setSearchRouteMaxAngle(e.i(4), e.f(12)); }
 void setSearchRouteMaxAngle_0x1432850(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setSearchRouteMaxAngle(m, c, r); }
-void lift_d1::setSearchRadius(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14328a8u); float r1; e.si(2, nb::setSearchRadius(e.i(4), e.f(12), r1)); e.sf(0, r1); }
-void setSearchRadius_0x14328a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setSearchRadius(m, c, r); }
-void lift_d1::setSearchPointMax(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14328d0u); nb::setSearchPointMax(e.i(4), e.i(5)); }
-void setSearchPointMax_0x14328d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setSearchPointMax(m, c, r); }
 #endif

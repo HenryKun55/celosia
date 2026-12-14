@@ -4330,6 +4330,7 @@ getStageChipIDReal_0x135db08
 getStageChipIDWithOffset_0x135db68
 getStageChipID_0x1358888
 getStageIDWithOffset_0x135e280
+getStageLayoutGeometryPointer_0x1356630
 getStageLayout_0x135dd68
 getStageNormalizePosition_0x135dbe8
 getStageStatByChipNo_0x135e310
@@ -5194,6 +5195,7 @@ loadCdNtoFile_0x10fcb68
 loadCdSeamlessStageFile_0x135d3a8
 loadCdWinTexFile_0x1101b70
 loadCdXffFile_0x1101d48
+loadObj_0x1354b78
 loadPathData_0x1169c98
 loadRequestMotList_0x1456168
 load_npe_file_main_0x1140690

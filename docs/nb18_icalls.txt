@@ -1,0 +1,14 @@
+# nb18_icalls.txt (round NB18, docs/decomp_nb18.md section 1): indirect guest calls of hand files whose every target is proven.
+# tools/nb_handcalls.py (NB18_ICALL) reads such a call as a call of the union of these functions (nb_abi IN), not of an unknown one.
+# file  return-address  targets...
+#
+# decomp_hot43e.cpp's placement callback (gamecore_sub_013EF378's jalr at 0x13f0540): *(type + 0x18) of the small-animal type table
+# (SH_SmallAnimalTypeDEFAULT + 0x10: the sheet module's 49 entries of 0x34 bytes). The sheet's +0x18 field holds an index into its
+# function list (sheet header +0x20 count 8, +0x24 the list: 0 then the MakeStrHashValue hashes 91dce066 0a519619 e8e032e6 a84417a4
+# 2f42fe06 40730109 22c85909); the sheet loader manager_sub_0115DA98 resolves each hash by isysSearchSymbol (0x1b5f28: the global
+# symbol table 0x202658; not found: printf + break 0) and writes list[index] into every function field of every entry (index 0 stays 0:
+# no call). The 7 hashes are GAMECORE's KiteGroundInitFunc, GexWallInitFunc, GexCeilInitFunc, BatInitFunc, NamazuInitFunc,
+# KiteInitFunc, GexInitFunc; no other defined global symbol of the 86 274 xff2 modules on the disc (GAMECORE, KERNEL, MANAGER and
+# every module inside NICO.DAT, 478 392 symbols) has one of these hashes (build/agent-scratch/nb18/lo/collide.py). Nothing else
+# writes the field (the readers of SH_SmallAnimalTypeDEFAULT write +0x30 only).
+decomp_hot43e.cpp 013f0548 013e4798 013eccd0 013ecc48 013d88a8 013f5870 013e4918 013ecbc0

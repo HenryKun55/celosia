@@ -652,7 +652,6 @@ getPtclDisp_0x113fb88
 getSCRDataCtrlWork_0x1455f80
 getSlotInfo_0x1cb418
 getSoundMode_0x1cb460
-getStageLayoutGeometryPointer_0x1356630
 getVIntrCnt_0x1c7d98
 getVIntrDiffTime_0x1c7dc8
 getValueInterp_0x1447178
@@ -890,7 +889,6 @@ kernel_sub_001DC570_0x1dc570
 kernel_sub_001DC698_0x1dc698
 kernel_sub_001DC860_0x1dc860
 litodp_0x1257b8
-loadObj_0x1354b78
 manager_sub_010912C8_0x10912c8
 manager_sub_010934B8_0x10934b8
 manager_sub_01093680_0x1093680

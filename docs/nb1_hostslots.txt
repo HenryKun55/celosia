@@ -333,8 +333,6 @@
 0134f820  # constant (reads a2 a3 t0 after a call in decomp_hot43e.cpp (the callee may change it)) decomp_hot43e.cpp
 0134f938  # constant (reads a2 a3 t0 after a call in decomp_hot43e.cpp (the callee may change it)) decomp_hot43e.cpp
 013522a0  # constant (reads v1 after a call in stage_manager.cpp (the callee may change it)) sotc_replay.cpp
-01354b78  # constant (reads a0 a1 a2 a3 t0 t1 t2 t3 f0 f12 f13 f14 f15 f16 f17 f18 f19 fcc after a call in decomp_hot43e.cpp (the ca) decomp_hot43e.cpp
-01356630  # constant (reads a0 a1 a2 a3 t0 t1 t2 t3 f0 f12 f13 f14 f15 f16 f17 f18 f19 fcc after a call in decomp_hot43e.cpp (the ca) decomp_hot43e.cpp
 013583f8  # constant (reads a0 after a call in decomp_hot47b.cpp (the callee may change it)) decomp_hot47b.cpp
 01358a68  # constant (reads v1 after a call in decomp_hot46d.cpp (the callee may change it)) decomp_hot46d.cpp
 01359898  # constant (reads v1 a0 a1 a2 f0 f1 fcc after a call in decomp_hot46d.cpp (the callee may change it; v0 / f0 not always se) decomp_hot46d.cpp

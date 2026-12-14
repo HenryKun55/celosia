@@ -4,6 +4,69 @@
 
 namespace nb
 {
+// SCRFuncSetObstacleWormCtrl (0x14526f0)
+int32_t SCRFuncSetObstacleWormCtrl(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x1452704u);
+    if (at<int32_t>(p1 + 16528) != 3)
+        return 3;
+    setObstacleWormCtrlWork(p1 + 15632, n2);
+    return 0;
+}
+
+// SCRFuncSetWorkIKAttainVector (0x1452738)
+uint64_t SCRFuncSetWorkIKAttainVector(int32_t n1, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 64;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x1452754u);
+    const int32_t n2 = slot::getPassageWork(p1, 0, xd, nd, 0x1452764u);
+    if (at<int32_t>(p1 + 16528) != 3 || n2 == 0)
+        return 3ull;
+    const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x1452788u);
+    const uint32_t p3 = at<int32_t>(p2 + 308);
+    const float x1 = at<float>(n2 + 4);
+    const float x2 = at<float>(n2 + 8);
+    const float x3 = at<float>(n2 + 12);
+    const float x4 = at<float>(p3 + 4);
+    const float x5 = at<float>(p3 + 8);
+    const float x6 = at<float>(p3 + 12);
+    at<float>(fr) = vusub(fin(at<float>(n2)), fin(at<float>(p3)));
+    at<float>(fr + 4) = vusub(fin(x1), fin(x4));
+    at<float>(fr + 8) = vusub(fin(x2), fin(x5));
+    at<float>(fr + 12) = vusub(fin(x3), fin(x6));
+    const float x7 = fin(at<float>(fr));
+    const float x8 = fin(at<float>(fr + 4));
+    const float x9 = fin(at<float>(fr + 8));
+    const float x10 = at<float>(fr + 12);
+    const float x11 = vuadd(vuadd(vumul(1.0f, vumul(x7, x7)), vumul(1.0f, vumul(x8, x8))), vumul(1.0f, vumul(x9, x9)));
+    const float x12 = vursqrt(1.0f, x11);
+    at<float>(fr) = vumul(x7, x12);
+    at<float>(fr + 4) = vumul(x8, x12);
+    at<float>(fr + 8) = vumul(x9, x12);
+    at<float>(fr + 12) = x10;
+    at<float>(fr + 12) = 1.0f;
+    vu.set(31, x11);
+    slot::GetQuaternionByAxisDirZY(fr + 16, fr, g::a_001e0fb0, fr, xd, nd, 0x14527e4u);
+    const float x13 = fin(at<float>(fr + 16));
+    const float x14 = fin(at<float>(fr + 20));
+    const float x15 = fin(at<float>(fr + 24));
+    const float x16 = fin(at<float>(fr + 28));
+    const float x17 = vuadd(1.0f, 1.0f);
+    at<float>(fr) = vuadd(vumul(vusub(vusub(0.0f, vumul(x14, x14)), vumul(x15, x15)), x17), 1.0f);
+    at<float>(fr + 4) = vumul(vuadd(0.0f, vusub(vumul(x14, x13), vumul(x16, x15))), x17);
+    at<float>(fr + 8) = vumul(vuadd(vumul(x13, x15), vumul(x14, x16)), x17);
+    at<float>(fr + 12) = vusub(1.0f, 1.0f);
+    const int32_t n3 = getWormIKWork(n1, fr);
+    const uint64_t w1 = setWormIKAttainXVector(n3, fr);
+    return w1;
+}
+
 // SCRFuncSetDistByHorseForWormCtrl (0x1452858)
 int32_t SCRFuncSetDistByHorseForWormCtrl(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, uint32_t sp, float &r_f0)
 {
@@ -4141,62 +4204,13 @@ int32_t SCRConditionLessPlayerGrip(float x1, float &r_f0)
     return n1;
 }
 
-// SCRConditionBossCheck (0x1459048)
-int32_t SCRConditionBossCheck(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float x1{};
-    const uint32_t n7 = slot::SCRGetFirstObj(g::a_01465908, n1, n2, n3, n4, n5, n6, fr, x1, nd, 0x1459064u);
-    const int32_t n8 = at<int32_t>(n6) & 0x3ffffu;
-    const uint32_t p1 = n8 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(n6 - n8));
-    uint32_t p2{};
-    if (p1 == 0)
-        p2 = 0;
-    else
-        p2 = p1 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(at<int32_t>(p1 + 16));
-    int32_t n9{};
-    if (n7 == 0)
-    {
-        n9 = 0;
-        r_f0 = x1;
-        return n9;
-    }
-    if (p2 != 0)
-    {
-        const uint32_t n10 = at<int32_t>(p2 + 8);
-        n9 = (int32_t)((n10 ^ n7) == 0);
-        r_f0 = x1;
-        return n9;
-    }
-    n9 = 0;
-    r_f0 = x1;
-    return n9;
-}
-
-// SCRConditionOverRandomVal (0x14590e0)
-int32_t SCRConditionOverRandomVal(int32_t n1, float x1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x14590f4u);
-    const float x2 = at<float>(p1 + 16564);
-    int32_t n2{};
-    if (fin(x1) <= fin(x2))
-    {
-        n2 = 1;
-        r_f0 = x2;
-        return n2;
-    }
-    n2 = 0;
-    r_f0 = x2;
-    return n2;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void a7ad::SCRFuncSetObstacleWormCtrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14526f0u); e.si(2, nb::SCRFuncSetObstacleWormCtrl(e.i(4), e.i(5), e.i(29))); }
+void SCRFuncSetObstacleWormCtrl_0x14526f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncSetObstacleWormCtrl(m, c, r); }
+void a9ad::SCRFuncSetWorkIKAttainVector(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1452738u); e.sl(2, nb::SCRFuncSetWorkIKAttainVector(e.i(4), e.i(29))); }
+void SCRFuncSetWorkIKAttainVector_0x1452738(uint8_t *m, R5900Context *c, PS2Runtime *r) { a9ad::SCRFuncSetWorkIKAttainVector(m, c, r); }
 void lift_d1::SCRFuncSetDistByHorseForWormCtrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1452858u); float r1; e.si(2, nb::SCRFuncSetDistByHorseForWormCtrl(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.i(29), r1)); e.sf(0, r1); }
 void SCRFuncSetDistByHorseForWormCtrl_0x1452858(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncSetDistByHorseForWormCtrl(m, c, r); }
 void lift_d1::SCRFuncSetAttainPosForEscapeToPlayer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14529b8u); e.si(2, nb::SCRFuncSetAttainPosForEscapeToPlayer(e.i(4), e.f(12), e.f(13), e.i(29))); }
@@ -4419,8 +4433,4 @@ void a6ad::SCRConditionOverPlayerGrip(uint8_t *, R5900Context *c, PS2Runtime *) 
 void SCRConditionOverPlayerGrip_0x1458fd8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRConditionOverPlayerGrip(m, c, r); }
 void a6ad::SCRConditionLessPlayerGrip(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1459010u); float r1; e.si(2, nb::SCRConditionLessPlayerGrip(e.f(12), r1)); e.sf(0, r1); }
 void SCRConditionLessPlayerGrip_0x1459010(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRConditionLessPlayerGrip(m, c, r); }
-void lift_d1::SCRConditionBossCheck(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1459048u); float r1; e.si(2, nb::SCRConditionBossCheck(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
-void SCRConditionBossCheck_0x1459048(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionBossCheck(m, c, r); }
-void a7ad::SCRConditionOverRandomVal(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14590e0u); float r1; e.si(2, nb::SCRConditionOverRandomVal(e.i(4), e.f(12), e.i(29), r1)); e.sf(0, r1); }
-void SCRConditionOverRandomVal_0x14590e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRConditionOverRandomVal(m, c, r); }
 #endif

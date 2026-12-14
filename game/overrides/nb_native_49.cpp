@@ -4,6 +4,40 @@
 
 namespace nb
 {
+// gamecore_sub_01414210 (0x1414210)
+void gamecore_sub_01414210(gptr<S2874> p1, gptr<S1105> p2, gptr<S2806> p3, gptr<S1105> p4, float x1, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    float x2{}, x3{}, x4{}, x5{}, x6{};
+    tick(8);
+    x2 = GAMEUTIL_get_yaw_by_direction(p3, fr);
+    x3 = p1->f32_0148;
+    if (fin(x3) != fin(g::f32_0146c464))
+    {
+        tick(8);
+        x4 = GAMEUTIL_get_difference_yaw_and_yaw(x3, x2);
+        if (0.052359875f > fin(x4))
+        {
+            x5 = p1->f32_0148;
+            goto L_1414294;
+        }
+    }
+    p1->f32_0148 = x2;
+    x5 = p1->f32_0148;
+L_1414294:;
+    tick(8);
+    GAMEUTIL_get_direction_by_yaw(fr, x5, fr);
+    p1->i32_002c = 0;
+    p1->i32_0034 = 0;
+    tick(8);
+    gamecore_sub_01413960(p1, p2, p3, p4, x1, fr);
+    if (p1->i32_014c != 1)
+        return;
+    x6 = p1->f32_0170;
+    p1->f32_002c = p1->f32_0174;
+    p1->f32_0034 = x6;
+}
+
 // gamecore_sub_01414300 (0x1414300)
 void gamecore_sub_01414300(gptr<S2874> p1, gptr<S1105> p2, int32_t n1, uint32_t sp)
 {
@@ -4878,48 +4912,13 @@ void CAM_doit_camera_warp_cntrl(gptr<S1105> p1, gptr<S1105> p2, float x1, float 
     gamecore_sub_0141BC78(p1, p2, x3, x4);
 }
 
-// CAM_act_warp_camera_warp_cntrl (0x141aba8)
-int32_t CAM_act_warp_camera_warp_cntrl(gptr<S8722> p1, int32_t n1, float x1, float x2)
-{
-    float x3{}, x4{}, xd{}, x5{}, x6{};
-    uint32_t nd{}, p2{};
-    x3 = fin(x2);
-    x4 = fin(x1);
-    p2 = slot::get_game_camera(n1, xd, nd, 0x141abd0u);
-    if (at<int32_t>(p2 + 64) != 0)
-        return 0;
-    if (0.0f >= x4 || !(x4 <= fin(p1->f32_0008)))
-    {
-        if (0.0f >= x3)
-            x5 = p1->f32_0020;
-        else
-        {
-            if (x3 <= fin(p1->f32_0010))
-                goto L_141ac48;
-            x5 = p1->f32_0020;
-        }
-        if (0.0001f > fin(x5) && p1->i32_0028 != 1)
-            return 0;
-    }
-L_141ac48:;
-    x6 = g::f32_0146c4a4;
-    p1->f32_003c = 1.0f;
-    p1->i32_0004 = 0;
-    p1->i32_0008 = 0;
-    p1->i32_0010 = 0;
-    p1->i32_0020 = 0;
-    p1->i32_0024 = 0;
-    p1->i32_0028 = 0;
-    p1->i32_002c = 0;
-    p1->f32_0030 = x6;
-    p1->f32_0038 = x6;
-    p1->f32_0034 = x6;
-    return 1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::CAM_get_interp_slope_pitch_ofst(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1414200u); e.sf(0, nb::CAM_get_interp_slope_pitch_ofst(e.i(4))); }
+void CAM_get_interp_slope_pitch_ofst_0x1414200(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CAM_get_interp_slope_pitch_ofst(m, c, r); }
+void lift_d1::gamecore_sub_01414210(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1414210u); nb::gamecore_sub_01414210(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29)); }
+void gamecore_sub_01414210_0x1414210(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01414210(m, c, r); }
 void gamecore_sub_01414300_0x1414300(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1414300u); nb::gamecore_sub_01414300(e.i(4), e.i(5), e.i(6), e.i(29)); }
 void lift_d1::gamecore_sub_014143D8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14143d8u); e.sf(0, nb::gamecore_sub_014143D8(e.i(4), e.i(29))); }
 void gamecore_sub_014143D8_0x14143d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014143D8(m, c, r); }
@@ -5149,8 +5148,4 @@ void lift_d1::CAM_reset_camera_warp_cntrl(uint8_t *, R5900Context *c, PS2Runtime
 void CAM_reset_camera_warp_cntrl_0x141aad0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CAM_reset_camera_warp_cntrl(m, c, r); }
 void lift_d1::CAM_doit_camera_warp_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x141ab10u); nb::CAM_doit_camera_warp_cntrl(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29)); }
 void CAM_doit_camera_warp_cntrl_0x141ab10(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CAM_doit_camera_warp_cntrl(m, c, r); }
-void lift_d1::CAM_act_warp_camera_warp_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x141aba8u); e.si(2, nb::CAM_act_warp_camera_warp_cntrl(e.i(4), e.i(6), e.f(12), e.f(13))); }
-void CAM_act_warp_camera_warp_cntrl_0x141aba8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CAM_act_warp_camera_warp_cntrl(m, c, r); }
-void lift_d1::CAM_set_invisible_warp_apply_range_camera_warp_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x141aca8u); nb::CAM_set_invisible_warp_apply_range_camera_warp_cntrl(e.i(4), e.f(12), e.f(13)); }
-void CAM_set_invisible_warp_apply_range_camera_warp_cntrl_0x141aca8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CAM_set_invisible_warp_apply_range_camera_warp_cntrl(m, c, r); }
 #endif

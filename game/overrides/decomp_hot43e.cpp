@@ -896,6 +896,54 @@ namespace decomp_hot43e
                                         const uint32_t fp = sp + 0x50u;
                                         s(30, fp);
                                         frame(0x100u, kMask18);
+                                        // Round NB18: each guest call of the part loop as one step that sets every argument register its
+                                        // callee reads, then calls (tools/nb_handcalls.py reads a lambda's writes before its call).
+                                        // getStageLayoutGeometryPointer(sp, the layout object, the part + 0x10); s2 = sp in the jal's
+                                        // delay slot.
+                                        auto geometryAt = [&](uint32_t layoutObj, uint32_t at)
+                                        {
+                                            a(4, sp);
+                                            a(5, layoutObj);
+                                            a(6, at + 0x10u);
+                                            s(18, sp);
+                                            call(kGeometry, 0x013F0500u);
+                                        };
+                                        // The placement callback *(type + 0x18): one of the seven *InitFunc the small-animal sheet's
+                                        // function list names (docs/nb18_icalls.txt; none reads t1, t2 or t3: nb_abi IN). t1 is the
+                                        // mask for the first part only, as the code sets it (from the second part on the code leaves
+                                        // loadObj's t1 there, which no target reads).
+                                        auto place = [&](uint32_t target, uint32_t ra, uint32_t at, uint32_t point, int32_t part0) -> uint32_t
+                                        {
+                                            a(4, sp + 0x40u);
+                                            a(5, at);
+                                            a(6, sp);
+                                            a(7, point);
+                                            a(8, frameWord(0xF8u));
+                                            if (part0 == 0)
+                                                a(9, kMask18);
+                                            a(10, kMask18);
+                                            return call(target, ra);
+                                        };
+                                        // GetQuaternionByDegEulerYXZ(sp + 0xb0, f12 / f13 / f14 the part's angles), through the code's jal.
+                                        auto quaternion = [&](float x, float y, float z)
+                                        {
+                                            ctx->f[13] = y;
+                                            ctx->f[12] = x;
+                                            ctx->f[14] = z;
+                                            a(4, sp + 0xB0u);
+                                            call(jalTarget(rdram, 0x013F05E8u), 0x013F05F0u);
+                                        };
+                                        // loadObj(the mesh, the description at sp + 0x60, the callback struct, the load name, 0, 4).
+                                        auto loadPart = [&](uint32_t mesh) -> uint32_t
+                                        {
+                                            a(4, mesh);
+                                            a(5, sp + 0x60u);
+                                            a(6, relocated(rdram, 0x013F06C4u, 0x013F06D4u));
+                                            a(7, kLoadName);
+                                            a(8, 0);
+                                            a(9, 4);
+                                            return call(kLoadObj, 0x013F06E8u);
+                                        };
                                         for (int32_t k = 0;;)
                                         {
                                             const uint32_t mesh = element(part + 4u, relocated(rdram, 0x013F04A0u, 0x013F04A4u)); // s6
@@ -912,11 +960,7 @@ namespace decomp_hot43e
                                             }
                                             if (layoutObj != 0)
                                             {
-                                                a(4, sp);
-                                                a(5, layoutObj);
-                                                a(6, part + 0x10u);
-                                                s(18, sp); // the jal's delay slot
-                                                call(kGeometry, 0x013F0500u);
+                                                geometryAt(layoutObj, part);
                                                 geometry = sp;
                                             }
                                             else
@@ -924,15 +968,7 @@ namespace decomp_hot43e
                                                 const uint32_t placement = u32(type(s16(pointData + 0x14u)) + 0x18u);
                                                 if (placement != 0)
                                                 {
-                                                    a(4, sp + 0x40u);
-                                                    a(5, fp);
-                                                    a(6, sp);
-                                                    a(7, pointData);
-                                                    a(8, frameWord(0xF8u));
-                                                    if (k == 0)
-                                                        a(9, kMask18);
-                                                    a(10, kMask18);
-                                                    geometry = call(placement, 0x013F0548u);
+                                                    geometry = place(placement, 0x013F0548u, fp, pointData, k);
                                                     sV0(18);
                                                     if (u32(type(s16(frameWord(0xF4u) + 0x14u)) + 0x1Cu) != 0 && geometry == 0)
                                                     {
@@ -959,12 +995,8 @@ namespace decomp_hot43e
                                             f = FPU_NEG_S(f);
                                             putf(sp + 0xA8u, f);
                                             setF0(f);
-                                            ctx->f[13] = FPU_NEG_S(f32(part + 0x28u));
-                                            ctx->f[12] = f32(part + 0x24u);
-                                            ctx->f[14] = f32(part + 0x2Cu);
                                             ctx->f[1] = f32(part + 0x1Cu); // f1 as the code leaves it
-                                            a(4, sp + 0xB0u);
-                                            call(jalTarget(rdram, 0x013F05E8u), 0x013F05F0u);
+                                            quaternion(f32(part + 0x24u), FPU_NEG_S(f32(part + 0x28u)), f32(part + 0x2Cu));
                                             // loadObj's description (sp + 0x60).
                                             put32(sp + 0x6Cu, sp + 0xC0u);
                                             put32(sp + 0x64u, sp + 0xA0u);
@@ -991,13 +1023,7 @@ namespace decomp_hot43e
                                                 put32(sp + 0x60u, relocated(rdram, 0x013F06ACu, 0x013F06B4u));
                                                 put32(sp + 0x68u, fp);
                                             }
-                                            a(4, mesh);
-                                            a(5, sp + 0x60u);
-                                            a(6, relocated(rdram, 0x013F06C4u, 0x013F06D4u));
-                                            a(7, kLoadName);
-                                            a(8, 0);
-                                            a(9, 4);
-                                            const uint32_t loaded = call(kLoadObj, 0x013F06E8u);
+                                            const uint32_t loaded = loadPart(mesh);
                                             if (k != 0)
                                                 put32(obj + 4u, loaded);
                                             else
