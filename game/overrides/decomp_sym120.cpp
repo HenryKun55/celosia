@@ -29,12 +29,15 @@
 // code that unwinds through it). The `break 0` of an entry with neither
 // flag goes to the runtime's break handler as the recompiled code does.
 // Module code: the jal sites and the boot ELF's addresses are read from the
-// live words (relocated).
+// live words (relocated). Round NB19: sheetMgrResolve's declines (a moved
+// site, SOTC_SYM120=0) run its exact body (sheet_exact.h), never the
+// recompiled function.
 //
 // SOTC_SYM120_LOG=1: "[sym120]" every 600 frames: calls, sheets, entries,
 // lookups (found), imports looked at / retried / resolved.
 #include "sotc_decomp.h"
 #include "d1_native.h"
+#include "sheet_exact.h"
 #include "runtime/ps2_diag.h"
 
 #include "ps2_runtime_macros.h"
@@ -55,7 +58,7 @@ namespace decomp_sym120
     using sotc_decomp::jalTarget;
     using sotc_decomp::relocated;
 
-    constexpr uint32_t kSearchKey = 0x001CBE70u, kSearchSymbol = 0x001B5F28u, kResolveImports = 0x001B4760u, kSheetResolve = 0x0115D170u;
+    constexpr uint32_t kSearchKey = 0x001CBE70u, kSearchSymbol = 0x001B5F28u, kResolveImports = 0x001B4760u;
     constexpr uint32_t kTable = 0x00202658u, kUndef = 0x001E0ED4u;
 
     inline uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
@@ -335,7 +338,7 @@ namespace decomp_sym120
     void sheetResolveBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const Ram ram{rdram};
-        // The sites must still be the calls this code makes (module code moved or patched: the original).
+        // The sites must still be the calls this code makes (module code moved or patched: the exact body, sheet_exact.h).
         const uint32_t tTick = jalTarget(rdram, kSiteTick1), tSearch = jalTarget(rdram, kSiteSearch), tFirst = jalTarget(rdram, kSiteForFirst),
                        tNext = jalTarget(rdram, kSiteForNext), tExit = jalTarget(rdram, kSiteForExit), tAdd = jalTarget(rdram, kSiteAdd),
                        tTick2 = jalTarget(rdram, kSiteTick2), tSeconds = jalTarget(rdram, kSiteSeconds), tOne = jalTarget(rdram, kSiteResolveOne),
@@ -349,11 +352,10 @@ namespace decomp_sym120
             if (!told && logOn())
             {
                 told = true;
-                std::fprintf(stderr, "[sym120] sheetMgrResolve: a site is not the expected call (%08x %08x %08x %08x %08x %08x %08x %08x %08x %08x undef %08x): recompiled\n",
+                std::fprintf(stderr, "[sym120] sheetMgrResolve: a site is not the expected call (%08x %08x %08x %08x %08x %08x %08x %08x %08x %08x undef %08x): exact\n",
                              tTick, tSearch, tFirst, tNext, tExit, tAdd, tTick2, tSeconds, tOne, tTail, undefAt);
             }
-            ctx->pc = kSheetResolve;
-            return sotc_decomp::recompiled(kSheetResolve)(rdram, ctx, runtime);
+            return sheet_exact::sheetResolve(rdram, ctx, runtime);
         }
         const bool stats = logOn();
         if (stats)
@@ -448,8 +450,7 @@ namespace decomp_sym120
                                     {
                                         setS(s0, s1, s2, s3, s4, s5, s6, s7, fp);
                                         SET_GPR_U64(ctx, 30, fp64);
-                                        ctx->pc = 0x0115D248u;
-                                        runtime->handleBreak(rdram, ctx);
+                                        sheet_exact::breakAt(rdram, ctx, runtime, 0x0115D248u);
                                     }
                                     a0 = static_cast<int32_t>(ram.u32(s4 + 0x18u));
                                 }
@@ -616,8 +617,8 @@ namespace decomp_sym120
 
     }
     // The call, timed with SOTC_SYM120_LOG=1 (the tail into
-    // isysResolveAllProgramModule included), native or recompiled by the
-    // switch (the A/B's windows): "[sym120]" every 60 calls.
+    // isysResolveAllProgramModule included), native or exact (sheet_exact.h)
+    // by the switch (the A/B's windows): "[sym120]" every 60 calls.
     inline uint64_t nowUs()
     {
 #if defined(__vita__)
@@ -639,10 +640,7 @@ namespace decomp_sym120
         if (on)
             sheetResolveBody(rdram, ctx, runtime);
         else
-        {
-            ctx->pc = kSheetResolve;
-            sotc_decomp::recompiled(kSheetResolve)(rdram, ctx, runtime);
-        }
+            sheet_exact::sheetResolve(rdram, ctx, runtime);
         if (!log)
             return;
         const uint64_t us = nowUs() - t0;
@@ -654,7 +652,7 @@ namespace decomp_sym120
             const Stats &st = g_stats;
             const double c = st.sheetCalls ? static_cast<double>(st.sheetCalls) : 1.0;
             std::fprintf(stderr,
-                         "[sym120] 60 calls: native %llu avg %.0f us max %llu | recompiled %llu avg %.0f us max %llu | native calls: sheets %.1f entries %.1f "
+                         "[sym120] 60 calls: native %llu avg %.0f us max %llu | exact %llu avg %.0f us max %llu | native calls: sheets %.1f entries %.1f "
                          "lookups %.1f (found %.1f) modules %.1f imports %.1f retried %.1f resolved %.2f\n",
                          (unsigned long long)g_time.n[1], g_time.n[1] ? static_cast<double>(g_time.us[1]) / g_time.n[1] : 0.0, (unsigned long long)g_time.max[1],
                          (unsigned long long)g_time.n[0], g_time.n[0] ? static_cast<double>(g_time.us[0]) / g_time.n[0] : 0.0, (unsigned long long)g_time.max[0],

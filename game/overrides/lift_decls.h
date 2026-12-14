@@ -3482,7 +3482,6 @@ namespace lift_d1
     LiftFn isatty;
     LiftFn ischedRestart;
     LiftFn ischedStop;
-    LiftFn isysAddGroupWithLinkParam;
     LiftFn isysCreateExceptionThread;
     LiftFn isysCreateModuleObjExisted;
     LiftFn isysDebugSetSubThreadSleepProtection;
@@ -3742,7 +3741,6 @@ namespace lift_d1
     LiftFn manager_sub_010F3798;
     LiftFn manager_sub_010F37B0;
     LiftFn manager_sub_010F37C8;
-    LiftFn manager_sub_010F3CF0;
     LiftFn manager_sub_010F6590;
     LiftFn manager_sub_010F6B60;
     LiftFn manager_sub_010F7900;

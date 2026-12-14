@@ -245,6 +245,15 @@ def fallbacks():
     return {o for p in glob.glob(OVR + '/decomp_lift*.cpp') for o in fb.findall(open(p).read())}
 
 
+def held_labels():
+    """Round NB19: {address} of the slots a hand native's registrar takes by a literal address (SOTC_DECOMP_RESUME at a label,
+    SOTC_DECOMP_*FUNCTION at a function start that the recompiler put inside another function's body: isysSleepSubThread
+    0x1c9e4c inside isysWakeupSubThread's). sotc_decomp::install writes the native over the table's entry, so a jump or call
+    there runs the native, never the body around it."""
+    reg = re.compile(r'SOTC_DECOMP_(?:RESUME|FUNCTION|SWITCH_FUNCTION|SWITCH_ONCE_FUNCTION|COROUTINE|UNCHECKED)\(\s*(0x[0-9A-Fa-f]+)u?\s*,')
+    return {int(a, 16) for p in glob.glob(OVR + '/*.cpp') for a in reg.findall(nocom(open(p, errors='replace').read()))}
+
+
 def keep(run):
     """Everything that must keep its generated body (and a lifted function its label line): {symbol: why}."""
     slot = slots(run)
@@ -256,7 +265,13 @@ def keep(run):
     for s in fallbacks():
         if entry(s) not in again:  # (DeleteCollisionFinder: recompiled() gives round CW1's function)
             out[s] = 'the lifted copy behind a native'
+    held = held_labels()
     for s, l in cross(run, slot).items():
+        # (round NB19: for a function listed as gone, the labels a native's registrar holds are not entered in its body)
+        if entry(s) in again:
+            l = {a for a in l if a not in held}
+            if not l:
+                continue
         out[s] = 'labels entered through the table: ' + ' '.join('%x' % a for a in sorted(l)[:4])
     return out
 

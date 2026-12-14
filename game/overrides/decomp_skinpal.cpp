@@ -3,20 +3,21 @@
 // demo): every bone's matrix (object +0x160, +0x40 apart, +0x1b4 of them)
 // times the camera's (iosgluGetCameraContext + 0x1a0) into the palette of
 // the model's display object (+0x144 -> +0xc -> +0x104; one more qword
-// after every 64 bones), then modelDisp and the shadow. The palette loop,
-// four VU0 matrix-vector products a bone (the camera's rows clamped once
-// for all of them, vu::apply), was ~1% of the throttled Vita3K game thread.
+// after every 64 bones), then modelDisp and the shadow.
 //
-// Done natively: the camera context call (a guest call: the native hook)
-// and the loop. Then the recompiled function from 0x10f3df0 (a resume
-// point after its other path's call): there it reloads a0 from v0 + 0x144
-// and stores *(a0 + 0xc) back over itself, so with v0 = the object that is
-// the same as the loop path's 0x10f3e00 (a0 = object +0x144), with the
-// frame the prologue makes. Objects with +0x194 set (the other path) go to
-// the recompiled code from the start.
+// The fast core (round D1): the checks, the hooks (S4 / pf141), the frame,
+// the camera context call (a guest call) and the palette natively (round
+// T2's host palette, else four matrix-vector products a bone as d1 vec4
+// math: the operand clamps left out (finite data), each product and sum a
+// NEON op with its result clamp), then the function's rest exact from
+// 0x10f3e00 (skinpal_exact::afterPalette) with the registers as the loop
+// leaves them. Objects with +0x194 set (a parent's palette), a count below
+// 0 or past 1024, or memory outside RAM: the whole function exact
+// (skinpal_exact::dispSkinned; round NB19: the recompiled code is gone).
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "sotc_pf141.h"
+#include "skinpal_exact.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -27,149 +28,18 @@ namespace s4disp
 {
     void paletteWritten(uint32_t own);
 }
-
-namespace decomp_skinpal
-{
-    namespace vu = sotc_decomp::vu;
-
-    constexpr uint32_t kSkinned = 0x010F3CF0u, kCameraContext = 0x0108F518u;
-
-    inline bool inRam(uint32_t a, uint32_t bytes) { return a < PS2_RAM_SIZE && a + bytes <= PS2_RAM_SIZE; }
-
-    struct Ram
-    {
-        uint8_t *rdram;
-        uint32_t u32(uint32_t a) const
-        {
-            uint32_t v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
-            return v;
-        }
-        int16_t s16(uint32_t a) const
-        {
-            int16_t v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 2);
-            return v;
-        }
-        __m128 q(uint32_t a) const
-        {
-            __m128 v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK & ~0xFu), 16);
-            return v;
-        }
-        void putq(uint32_t a, __m128 v) const { std::memcpy(rdram + (a & PS2_RAM_MASK & ~0xFu), &v, 16); }
-        void put64(uint32_t a, uint64_t v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 8); }
-    };
-
-    void skinned(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const Ram ram{rdram};
-        const uint32_t object = GPR_U32(ctx, 5);
-        // Round S4 (s4_palette.cpp): the instance chain's palette is (or may be: the fallback paths) written now.
-        if (inRam(object, 0x1B8u))
-        {
-            const uint32_t d = ram.u32(object + 0x144u);
-            if (inRam(d, 0x10u))
-            {
-                s4disp::paletteWritten(ram.u32(d + 0xCu));
-            }
-        }
-        if (!inRam(object, 0x1B8u) || ram.u32(object + 0x194u) != 0u)
-            return sotc_decomp::recompiled(kSkinned)(rdram, ctx, runtime);
-        const int32_t bones = ram.s16(object + 0x1B4u);
-        const uint32_t bonesAt = ram.u32(object + 0x160u), disp = ram.u32(object + 0x144u);
-        if (bones < 0 || bones > 1024 || (bones && (!inRam(bonesAt, static_cast<uint32_t>(bones) * 0x40u) || !inRam(disp, 0x10u))))
-            return sotc_decomp::recompiled(kSkinned)(rdram, ctx, runtime);
-        uint32_t palette = 0u, model = 0u;
-        if (bones)
-        {
-            model = ram.u32(disp + 0xCu);
-            if (!inRam(model, 0x108u))
-                return sotc_decomp::recompiled(kSkinned)(rdram, ctx, runtime);
-            palette = ram.u32(model + 0x104u);
-            const uint32_t last = static_cast<uint32_t>(bones - 1);
-            if (!inRam(palette, ((last * 4u + ((last + 1u) >> 6)) << 4) + 0x40u))
-                return sotc_decomp::recompiled(kSkinned)(rdram, ctx, runtime);
-        }
-        if (__builtin_expect(pf141::g_cur != nullptr, 0) && bones)
-        {
-            // Round 141 (prefetch only): the bones and the palette, for the next frame's helper.
-            pf141::noteGuest(rdram, object, 0x1C0u);
-            pf141::noteGuest(rdram, bonesAt, static_cast<uint32_t>(bones) * 0x40u);
-            const uint32_t last = static_cast<uint32_t>(bones - 1);
-            pf141::noteGuest(rdram, palette, ((last * 4u + ((last + 1u) >> 6)) << 4) + 0x40u);
-        }
-
-        // The prologue: the frame and its saved registers.
-        const uint32_t sp0 = GPR_U32(ctx, 29), frame = sp0 - 0x30u;
-        ram.put64(frame, GPR_U64(ctx, 16));
-        ram.put64(frame + 0x18u, GPR_U64(ctx, 19));
-        ram.put64(frame + 8u, GPR_U64(ctx, 17));
-        ram.put64(frame + 0x10u, GPR_U64(ctx, 18));
-        ram.put64(frame + 0x20u, GPR_U64(ctx, 31));
-        SET_GPR_U64(ctx, 16, GPR_U64(ctx, 5));
-        SET_GPR_U64(ctx, 19, GPR_U64(ctx, 6));
-        SET_GPR_S32(ctx, 17, 0);
-        SET_GPR_S32(ctx, 18, bones);
-        sotc_decomp::callGuest(rdram, ctx, runtime, kCameraContext, 0x010F3D20u, frame);
-        const uint32_t camera = GPR_U32(ctx, 2) + 0x1A0u;
-
-        // The palette.
-        uint32_t i = 0u;
-        if (bones)
-        {
-            const __m128 raw[4] = {ram.q(camera), ram.q(camera + 0x10u), ram.q(camera + 0x20u), ram.q(camera + 0x30u)};
-            const vu::Rows rows = vu::clampRows(raw);
-            __m128 r[4], acc = ctx->vu0_acc;
-            uint32_t at = bonesAt;
-            for (; i < static_cast<uint32_t>(bones); ++i, at += 0x40u)
-            {
-                for (int k = 0; k < 4; ++k)
-                    r[k] = vu::apply(rows, ram.q(at + k * 0x10u), &acc);
-                const uint32_t out = palette + ((i * 4u + ((i + 1u) >> 6)) << 4);
-                for (int k = 0; k < 4; ++k)
-                    ram.putq(out + k * 0x10u, r[k]);
-            }
-            for (int k = 0; k < 4; ++k)
-            {
-                ctx->vu0_vf[14 + k] = raw[k];
-                ctx->vu0_vf[24 + k] = r[k];
-            }
-            ctx->vu0_acc = acc;
-            SET_GPR_U32(ctx, 5, disp);
-            SET_GPR_U32(ctx, 6, i);
-        }
-        SET_GPR_U32(ctx, 8, camera);
-        SET_GPR_U32(ctx, 7, bonesAt + i * 0x40u);
-        SET_GPR_U32(ctx, 3, i);
-        // The rest: the recompiled code from 0x10f3df0 with v0 = the object (see above).
-        SET_GPR_U32(ctx, 29, frame);
-        SET_GPR_U32(ctx, 31, 0x010F3D20u);
-        SET_GPR_U64(ctx, 2, GPR_U64(ctx, 16));
-        ctx->pc = 0x010F3DF0u;
-        sotc_decomp::recompiled(kSkinned)(rdram, ctx, runtime);
-    }
-}
-
-namespace decomp_skinpal
-{
-    void skinnedSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-}
-SOTC_DECOMP_AB_FUNCTION(0x010F3CF0u, dispSkinned, decomp_skinpal::skinnedSw);
-D1_ALIAS(0x010F3CF0u, dispSkinned, decomp_skinpal::skinnedSw, decomp_skinpal::skinned);
-
-// ---- Round D1 (d1native, SOTC_D1NATIVE=1): the palette loop as a typed core ---------------------------------------------
-// The checks, the hooks (S4 / S14 / pf141 as before), the camera context call and the recompiled tail stay the old
-// body's; the loop (four matrix-vector products a bone: vmulax / vmadday / vmaddaz / vmaddw of the camera's rows) is
-// d1 vec4 math on d1::Mem: the operand clamps left out (finite data), each product and sum a NEON op with its result
-// clamp, as vu::apply's mulN / addN.
 namespace t2b // round T2 (t2_bridge.cpp)
 {
     const float *palette(uint8_t *ram, int lane, uint32_t object, uint32_t bonesAt, int bones, const __m128 *camera, __m128 *lastR, __m128 &acc);
     void publishPalette(uint8_t *ram, uint32_t palette, int bones, const float *rows);
 }
+
 namespace decomp_skinpal
 {
+    constexpr uint32_t kCameraContext = 0x0108F518u;
+
+    inline bool inRam(uint32_t a, uint32_t bytes) { return a < PS2_RAM_SIZE && a + bytes <= PS2_RAM_SIZE; }
+
     D1_COUNTER(c_d1Skinned, "dispSkinned");
 
     struct D1Palette
@@ -206,7 +76,7 @@ namespace decomp_skinpal
         ++c_d1Skinned.n;
         const d1::Mem m{rdram};
         const uint32_t object = GPR_U32(ctx, 5);
-        // Round S4 (s4_palette.cpp): the instance chain's palette is (or may be: the fallback paths) written now.
+        // Round S4 (s4_palette.cpp): the instance chain's palette is (or may be: the exact body's paths) written now.
         if (inRam(object, 0x1B8u))
         {
             const uint32_t d = m.get<uint32_t>(object + 0x144u);
@@ -216,21 +86,21 @@ namespace decomp_skinpal
             }
         }
         if (!inRam(object, 0x1B8u) || m.get<uint32_t>(object + 0x194u) != 0u)
-            return sotc_decomp::recompiled(kSkinned)(rdram, ctx, runtime);
+            return skinpal_exact::dispSkinned(rdram, ctx, runtime);
         const int32_t bones = m.get<int16_t>(object + 0x1B4u);
         const uint32_t bonesAt = m.get<uint32_t>(object + 0x160u), disp = m.get<uint32_t>(object + 0x144u);
         if (bones < 0 || bones > 1024 || (bones && (!inRam(bonesAt, static_cast<uint32_t>(bones) * 0x40u) || !inRam(disp, 0x10u))))
-            return sotc_decomp::recompiled(kSkinned)(rdram, ctx, runtime);
+            return skinpal_exact::dispSkinned(rdram, ctx, runtime);
         uint32_t palette = 0u, model = 0u;
         if (bones)
         {
             model = m.get<uint32_t>(disp + 0xCu);
             if (!inRam(model, 0x108u))
-                return sotc_decomp::recompiled(kSkinned)(rdram, ctx, runtime);
+                return skinpal_exact::dispSkinned(rdram, ctx, runtime);
             palette = m.get<uint32_t>(model + 0x104u);
             const uint32_t last = static_cast<uint32_t>(bones - 1);
             if (!inRam(palette, ((last * 4u + ((last + 1u) >> 6)) << 4) + 0x40u))
-                return sotc_decomp::recompiled(kSkinned)(rdram, ctx, runtime);
+                return skinpal_exact::dispSkinned(rdram, ctx, runtime);
         }
         if (__builtin_expect(pf141::g_cur != nullptr, 0) && bones)
         {
@@ -282,25 +152,18 @@ namespace decomp_skinpal
                 ctx->vu0_vf[24 + k] = p.r[k];
             }
             ctx->vu0_acc = p.acc;
-            SET_GPR_U32(ctx, 5, disp);
-            SET_GPR_U32(ctx, 6, i);
+            SET_GPR_S32(ctx, 5, disp);
+            SET_GPR_S32(ctx, 6, i);
+            SET_GPR_S32(ctx, 4, model);
         }
-        SET_GPR_U32(ctx, 8, camera);
-        SET_GPR_U32(ctx, 7, bonesAt + i * 0x40u);
-        SET_GPR_U32(ctx, 3, i);
-        // The rest: the recompiled code from 0x10f3df0 with v0 = the object (see above).
-        SET_GPR_U32(ctx, 29, frame);
-        SET_GPR_U32(ctx, 31, 0x010F3D20u);
-        SET_GPR_U64(ctx, 2, GPR_U64(ctx, 16));
-        ctx->pc = 0x010F3DF0u;
-        sotc_decomp::recompiled(kSkinned)(rdram, ctx, runtime);
-    }
-
-    void skinnedSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            skinnedD1(rdram, ctx, runtime);
-        else
-            skinned(rdram, ctx, runtime);
+        // The rest: the exact body from 0x10f3e00 with the registers as the loop leaves them.
+        SET_GPR_S32(ctx, 8, camera);
+        SET_GPR_S32(ctx, 7, bonesAt + i * 0x40u);
+        SET_GPR_S32(ctx, 3, i);
+        SET_GPR_S32(ctx, 2, 0);
+        SET_GPR_S32(ctx, 29, frame);
+        SET_GPR_S32(ctx, 31, 0x010F3D20u);
+        skinpal_exact::afterPalette(rdram, ctx, runtime);
     }
 }
+SOTC_DECOMP_FUNCTION(0x010F3CF0u, dispSkinned, decomp_skinpal::skinnedD1);

@@ -26,6 +26,7 @@
 #include "t3_ps2view.h" // round T3: the walk's second sort list as a host list
 #include "t4b_objects.h" // round T4b
 #include "t4c_check.h" // round T4c: the checks (SOTC_T4B_CHECK)
+#include "lightpass_exact.h" // round NB19: the light pass exact (the fast core's declines)
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -1308,8 +1309,8 @@ namespace decomp_light
     // taking that one's lights; LoopExecAfterLightColMan (a tail jump).
     // GetFirstSortObj / GetNextSortObj / GetLayoutClass / GetGeoDispClass /
     // iosCopyMatrix inline; the rest guest calls from the original's frame.
-    constexpr uint32_t kLightPass = 0x010F4FB8u, kPreLight = 0x010F5CF8u, kAfterLight = 0x010F63C8u, kCameraContext = 0x0108F518u;
-    constexpr uint32_t kReverb = 0x010F6420u, kGetLayoutClass = 0x010F1A20u, kObjLight = 0x010F4A18u, kCopyMatrix = 0x001B9148u;
+    constexpr uint32_t kPreLight = 0x010F5CF8u, kAfterLight = 0x010F63C8u, kCameraContext = 0x0108F518u;
+    constexpr uint32_t kReverb = 0x010F6420u, kObjLight = 0x010F4A18u, kCopyMatrix = 0x001B9148u;
 
     // Round 49 (SOTC_FASTNATIVE): the sort list's bucket array as one host
     // range, so the scans for the next non-empty bucket (most of the light
@@ -1448,7 +1449,7 @@ namespace decomp_light
     // geometry from the host record their writers keep) or geodisp nodes the display walk registered (their object; the
     // node is their GetGeoDispClass). Native only when called from a native display walk that registered every node it
     // put in the list (t4b::Nodes known); otherwise (SOTC_T4=0 / SOTC_T4B=0, the recompiled walk, the records off) the
-    // recompiled light pass for the whole call (nullptr).
+    // exact light pass for the whole call (nullptr; lightpass_exact.h).
     t4b::Table *t4cLight(PS2Runtime *runtime)
     {
         if (!t4b::nodes().known() || sotc_decomp::onWorkerLane(runtime))
@@ -1502,22 +1503,24 @@ namespace decomp_light
         return p;
     }
 
-    void lightPass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    // The slot's body (round NB19: the only one; decomp_walk.cpp's T3 slot test names lightPassSw). Round D1's lightPassD1 (it ran
+    // only with SOTC_W1=0) and the dispatcher are gone; every call this core declines runs lightpass_exact.h.
+    void lightPassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         static sotc_decomp::NativeCount count("lightPass_010F4FB8");
         count.hit();
         const bool fast = sotc_decomp::fastNativeOn();
         const Mem m(rdram, runtime);
         const uint32_t list = GPR_U32(ctx, 4), sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), frame = sp0 - 0x30u;
-        // Round T4c: the nodes' objects, classes, records and geometries from host data (t4cLight), else the
-        // recompiled light pass for the whole call (no class lookup and no PS2 view below).
+        // Round T4c: the nodes' objects, classes, records and geometries from host data (t4cLight), else the exact
+        // light pass for the whole call (round NB19, lightpass_exact.h; nothing below has run: the caller's state).
         t4b::Table *const t4bt = t4cLight(runtime);
         if (!t4bt || !Mem::ok(list, 0x14u) || frame >= PS2_RAM_SIZE || sotc_decomp::jalTarget(rdram, 0x010F523Cu) != kCopyMatrix ||
             sotc_decomp::jalTarget(rdram, 0x010F5258u) != kCopyMatrix)
         {
             t4b::stats().fbLight += t4bt ? 0u : 1u;
-            t3view::list2Publish(rdram); // round T3: the recompiled light pass reads the PS2 list
-            return sotc_decomp::recompiled(kLightPass)(rdram, ctx, runtime);
+            t3view::list2Publish(rdram); // round T3: the exact light pass reads the PS2 list
+            return lightpass_exact::lightPass(rdram, ctx, runtime);
         }
         const SortList sorted{m, list, fast};
         const bool t4bchk = t4b::checkOn();
@@ -1912,14 +1915,12 @@ namespace decomp_light
 namespace decomp_light
 {
     void objectLightSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void lightPassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void lightMatricesSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void execGlobalLightManSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 SOTC_DECOMP_FUNCTION(0x010F4A18u, objectLight_010F4A18, decomp_light::objectLightSw);
 D1_ALIAS(0x010F4A18u, objectLight_010F4A18, decomp_light::objectLightSw, decomp_light::objectLight);
 SOTC_DECOMP_FUNCTION(0x010F4FB8u, lightPass_010F4FB8, decomp_light::lightPassSw);
-D1_ALIAS(0x010F4FB8u, lightPass_010F4FB8, decomp_light::lightPassSw, decomp_light::lightPass);
 SOTC_DECOMP_FUNCTION(0x010F5F60u, lightMatrices_010F5F60, decomp_light::lightMatricesSw);
 D1_ALIAS(0x010F5F60u, lightMatrices_010F5F60, decomp_light::lightMatricesSw, decomp_light::lightMatrices);
 SOTC_DECOMP_FUNCTION(0x010F8728u, ExecGlobalLightMan, decomp_light::execGlobalLightManSw);
@@ -1949,7 +1950,6 @@ D1_ALIAS(0x01136F30u, GetRateInOutCube, decomp_light::getRateInOutCubeSw, decomp
 // exit (the guest calls that remain see the old body's register state).
 namespace decomp_light
 {
-    D1_COUNTER(c_d1LightPass, "lightPass_010F4FB8");
     D1_COUNTER(c_d1ExecGlobal, "ExecGlobalLightMan");
     D1_COUNTER(c_d1ObjectLight, "objectLight_010F4A18");
     D1_COUNTER(c_d1LightMatrices, "lightMatrices_010F5F60");
@@ -1981,16 +1981,9 @@ namespace decomp_light
             std::memcpy(&v, d1ptr(a & ~0xFu), 16);
             return v;
         }
-        uint64_t d1u64(uint32_t a) const
-        {
-            uint64_t v;
-            std::memcpy(&v, d1ptr(a & ~7u), 8);
-            return v;
-        }
         void d1put32(uint32_t a, uint32_t v) const { std::memcpy(d1ptr(a & ~3u), &v, 4); }
         void d1putf(uint32_t a, float v) const { std::memcpy(d1ptr(a & ~3u), &v, 4); }
         void d1putq(uint32_t a, __m128 v) const { std::memcpy(d1ptr(a & ~0xFu), &v, 16); }
-        void d1put64(uint32_t a, uint64_t v) const { std::memcpy(d1ptr(a & ~7u), &v, 8); }
     };
     inline D1Spr d1Spr(uint8_t *ram, PS2Runtime *runtime) { return D1Spr{ram, runtime->memory().getScratchpad()}; }
 
@@ -2490,209 +2483,6 @@ namespace decomp_light
             objectLightD3(rdram, ctx, runtime);
         else
             objectLight(rdram, ctx, runtime);
-    }
-
-    // ---- manager_sub_010F4FB8 (lightPass) --------------------------------------------------------------------------------
-    // The three walks over the sort list with the callbacks as guest calls (the old body's frame, return addresses and
-    // registers); the nodes' objects, classes, records and geometries from host data (round T4b / T4c, no GetLayoutClass);
-    // the scale of the second walk as d1 math (FPU_C_EQ_S -> d1::eq, the vmulx -> d1::vmul); f0 / the condition bit as
-    // locals stored at the exit. fastnative off, s23light or c2scene on: the old fn (their host lists / prefetches).
-    void lightPassD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ++c_d1LightPass.n;
-        if (!sotc_decomp::fastNativeOn() || c2scene::on())
-            return lightPass(rdram, ctx, runtime);
-        const Mem mo(rdram, runtime);
-        const D1Spr m{mo.rdram, mo.spr};
-        const uint32_t list = GPR_U32(ctx, 4), sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), frame = sp0 - 0x30u;
-        // Round T4c: the nodes from host data (t4cLight), else lightPass (which runs the recompiled light pass).
-        t4b::Table *const t4bt = t4cLight(runtime);
-        if (!t4bt || !Mem::ok(list, 0x14u) || frame >= PS2_RAM_SIZE || sotc_decomp::jalTarget(rdram, 0x010F523Cu) != kCopyMatrix ||
-            sotc_decomp::jalTarget(rdram, 0x010F5258u) != kCopyMatrix)
-            return lightPass(rdram, ctx, runtime);
-        const SortList sorted{mo, list, true};
-        const bool t4bchk = t4b::checkOn();
-        auto call = [&](uint32_t target, uint32_t site) { sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, frame); };
-        // Round D3: the slot holds objectLight's dispatcher (d1native on): its D3 body called directly.
-        const bool objDirect = sotc_decomp::guestFunction(runtime, kObjLight) == &objectLightSw && !sotc_decomp::onWorkerLane(runtime);
-        auto flags64 = [&](uint32_t a) { return m.d1u64(a); };
-        // A particle / other object's light callback (`geo` its GetGeoDispClass, 0: none).
-        auto geoCallback = [&](uint32_t id, uint32_t obj, uint32_t geo)
-        {
-            uint32_t callback;
-            if (geo != 0u && (callback = m.d1u32(geo + 224u)) != 0u)
-            {
-                SET_GPR_U32(ctx, 4, id);
-                SET_GPR_U32(ctx, 5, obj);
-                // Round 83: a particle system's light through the colours' cache.
-                call(callback, 0x010F5074u);
-            }
-        };
-
-        call(kPreLight, 0x010F4FD4u);
-        call(kCameraContext, 0x010F4FDCu);
-        SET_GPR_U32(ctx, 4, GPR_U32(ctx, 2) + 320u);
-        call(kReverb, 0x010F4FE4u);
-        sotc_decomp::walk83LightBegin(rdram, runtime); // round 83: the lights' signature for this pass
-
-        // The objects' light callbacks.
-        for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
-        {
-            // Round T4b / T4c: a layout record's object, record and geometry from its host record; a geodisp node's
-            // object from the walk's registration.
-            const t4b::Obj *ob;
-            uint32_t id;
-            if (!t4cNode(*t4bt, obj, ob, id))
-                continue;
-            if (t4bchk)
-                t4c_check::node(rdram, obj, ob, id);
-            if (ob)
-            {
-                const uint32_t geo = ob->rec;
-                uint32_t callback = 0u;
-                if ((flags64(ob->geo + 608u) & 2u) != 0u && geo != 0u)
-                    callback = m.d1u32(geo + 224u);
-                if (callback != 0u)
-                {
-                    SET_GPR_U32(ctx, 4, id);
-                    SET_GPR_U32(ctx, 5, obj);
-                    call(callback, 0x010F5044u);
-                }
-            }
-            else
-                geoCallback(id, obj, obj); // (round T4c: the node is the geodisp's class, as the walk registered it)
-        }
-
-        // Round 95 (join95): the display walk's particle geodisps joined here, then their own callbacks.
-        if (const sotc_decomp::LightMid95 mid = sotc_decomp::g_lightMid95)
-        {
-            sotc_decomp::g_lightMid95 = nullptr;
-            std::vector<uint32_t> nodes;
-            const float fs0 = ctx->f[0], fs1 = ctx->f[1], fs2 = ctx->f[2];
-            const uint32_t fcr = ctx->fcr31;
-            mid(rdram, ctx, runtime, frame, nodes);
-            ctx->f[0] = fs0;
-            ctx->f[1] = fs1;
-            ctx->f[2] = fs2;
-            ctx->fcr31 = fcr;
-            for (const uint32_t obj : nodes)
-            {
-                const uint32_t id = m.d1u32(obj);
-                geoCallback(id, obj, m.ram[(id + 8u) & PS2_RAM_MASK] == 0x24u ? id + 32u : 0u); // (GetGeoDispClass: type 0x24 -> +0x20)
-            }
-        }
-
-        sotc_decomp::walk83LightEnd();
-
-        // The layout objects' own lights (010F4A18) and their scale.
-        float f0 = ctx->f[0];
-        bool c = (ctx->fcr31 & 0x800000u) != 0u;
-        for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
-        {
-            const t4b::Obj *ob = t4cRecord(*t4bt, obj); // round T4b / T4c
-            if (!ob)
-                continue; // (a geodisp: GetLayoutClass 0)
-            const uint32_t id = ob->object;
-            const uint32_t lc = ob->lc;
-            uint32_t r = ob->geo;
-            if ((flags64(r + 608u) & 2u) != 0u)
-            {
-                const uint32_t geo = ob->rec;
-                if (geo != 0u && m.d1u32(geo + 224u) != 0u && m.d1u32(lc + 408u) == 0u)
-                {
-                    SET_GPR_U32(ctx, 4, id);
-                    if (objDirect)
-                    {
-                        // Round D3: objectLight's D3 body straight (the jal's ra / sp, as callGuest gives them).
-                        SET_GPR_U32(ctx, 31, 0x010F5108u);
-                        SET_GPR_U32(ctx, 29, frame);
-                        ctx->pc = kObjLight;
-                        objectLightD3(rdram, ctx, runtime);
-                    }
-                    else
-                        call(kObjLight, 0x010F5100u);
-                    if (t4b::Table::still(ob, id)) // (after the object's light: the record, else the handle taken before)
-                        r = ob->geo;
-                    else
-                        ++t4b::stats().lost;
-                }
-            }
-            // The scale (the model header's +0x2c) on the matrices' +0x80 unless it is 1: v1 = its bits (mfc1), the
-            // 128-bit register the vmulx operand.
-            const uint32_t header = m.d1u32(r);
-            f0 = m.d1f32(m.d1u32(m.d1u32(header + 32u) + 8u) + 44u);
-            c = d1::eq(f0, 1.0f);
-            if (!c)
-            {
-                const uint32_t at = m.d1u32(r + 12u) + 128u;
-                SET_GPR_U32(ctx, 3, d1LightFBits(f0));
-                const __m128 vf6 = _mm_castsi128_ps(GPR_VEC(ctx, 3));
-                const __m128 vf5 = d1::vmul(m.d1q(at), d1::bc<0>(vf6));
-                m.d1putq(at, vf5);
-                ctx->vu0_vf[5] = vf5;
-                ctx->vu0_vf[6] = vf6;
-            }
-        }
-
-        // The objects with a light parent (+0x198): its lights taken over.
-        for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
-        {
-            // Round T4b: both objects' records and geometries from their host records (no guest call in this body).
-            const t4b::Obj *ob = t4cRecord(*t4bt, obj);
-            if (!ob)
-                continue; // (a geodisp: GetLayoutClass 0)
-            const uint32_t lc = ob->lc;
-            const uint32_t geo1 = ob->geo;
-            if ((flags64(geo1 + 608u) & 2u) == 0u)
-                continue;
-            const uint32_t geo = ob->rec;
-            if (geo == 0u || m.d1u32(geo + 224u) == 0u)
-                continue;
-            const uint32_t parent = m.d1u32(lc + 408u);
-            if (parent == 0u)
-                continue;
-            const t4b::Obj *pb = t4cParent(*t4bt, parent, rdram, t4bchk);
-            if (!pb)
-                continue;
-            const uint32_t rec1 = geo, rec2 = pb->rec;
-            const uint32_t geo2 = pb->geo;
-            m.d1putq(rec1 + 16u, m.d1q(rec2 + 16u));
-            {
-                const uint32_t a1 = rec1, a0 = rec2;
-                const uint64_t v = (flags64(a1 + 192u) & ~1ull) | (static_cast<uint64_t>(m.ram[(a0 + 192u) & PS2_RAM_MASK]) & 1u);
-                m.d1put64(a1 + 192u, v);
-            }
-            {
-                const uint32_t a0 = geo2, a1 = geo1;
-                const uint64_t v = (flags64(a1 + 608u) & ~8ull) | (((flags64(a0 + 608u) >> 3) & 0xFFFFu & 1u) << 3);
-                m.d1put64(a1 + 608u, v);
-            }
-            for (const uint32_t off : {80u, 16u})
-            {
-                const uint32_t dst = m.d1u32(geo1 + 12u) + off, src = m.d1u32(geo2 + 12u) + off;
-                for (int k = 3; k >= 0; --k)
-                    m.d1putq(dst + static_cast<uint32_t>(k) * 16u, m.d1q(src + static_cast<uint32_t>(k) * 16u));
-            }
-            f0 = m.d1f32(m.d1u32(geo2 + 12u) + 212u);
-            m.d1putf(m.d1u32(geo1 + 12u) + 212u, f0);
-            f0 = m.d1f32(m.d1u32(geo2 + 12u) + 216u);
-            m.d1putf(m.d1u32(geo1 + 12u) + 216u, f0);
-        }
-        ctx->f[0] = f0;
-        cond(ctx, c);
-        // The tail jump: LoopExecAfterLightColMan, returning to our caller.
-        sotc_decomp::callGuest(rdram, ctx, runtime, kAfterLight, ra0, sp0);
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra0);
-        returnTo(ctx);
-    }
-
-    void lightPassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            lightPassD1(rdram, ctx, runtime);
-        else
-            lightPass(rdram, ctx, runtime);
     }
 
     // ---- ExecGlobalLightMan (s21light on: execImpl's S21 path) ----------------------------------------------

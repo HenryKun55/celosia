@@ -20,7 +20,8 @@
 // owns it already (the display walk and the collision walks do): the depth
 // goes up and back down, no semaphore call. Otherwise (and for anything
 // that would write outside the table's sane state: an empty free list, a
-// zero group or object, a broken list) the recompiled function runs from
+// zero group or object, a broken list) the recompiled function (the add's:
+// its exact body, isys_add_exact.h) runs from
 // its start, nothing written before; GetThreadId (no side effects) is all
 // that ran. iosDlLockObj's fallback sets the registers and frame its
 // recompiled code has at that call (its return label may resume there
@@ -191,86 +192,16 @@ namespace decomp_isys
         m.put16(prev + 0xEu, indexOf(link));
     }
 
-    // The add's checks (reads only): the link it will take (the free list's
-    // head), 0 when the recompiled code must run (an empty free list, a zero
-    // or odd object / group, a broken list: its error paths).
-    uint32_t addPlan(const M &m, uint32_t object, uint32_t group)
-    {
-        const uint32_t link = m.u32(kFree);
-        if (!sane(link) || object == 0u || group == 0u || !M::ok(object, 0x10u) || !M::ok(group, 4u))
-            return 0u;
-        const uint32_t last = linkAt(m.u16(group + 2u));
-        if (last != 0u)
-        {
-            if (!sane(last) || !M::ok(m.u32(last + 4u), 4u))
-                return 0u;
-            if (const uint16_t n = m.u16(last + 0xEu); n != 0u && !sane(linkAt(n)))
-                return 0u;
-        }
-        if (m.u16(object + 0xCu) != 0u && !sane(linkAt(m.u16(object + 0xEu))))
-            return 0u;
-        return link;
-    }
-
-    // The add's writes, in the original's order.
-    void addDo(const M &m, uint32_t link, uint32_t object, uint32_t group, uint32_t word)
-    {
-        m.put32(kFree, linkAt(m.u16(link + 0xEu)));
-        m.put32(link + 8u, word);
-        m.put32(link, object);
-        m.put32(link + 4u, group);
-        insertAfter(m, linkAt(m.u16(group + 2u)), link);
-        if (m.u16(object + 0xCu) == 0u)
-        {
-            m.put16(link + 0x14u, 0u);
-            m.put16(object + 0xCu, indexOf(link));
-        }
-        else
-        {
-            m.put16(link + 0x14u, m.u16(object + 0xEu));
-            m.put16(linkAt(m.u16(object + 0xEu)) + 0x12u, indexOf(link));
-        }
-        m.put16(link + 0x12u, 0u);
-        m.put16(object + 0xEu, indexOf(link));
-    }
-
-    void addGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const M m{rdram};
-        const uint32_t object = GPR_U32(ctx, 4), group = GPR_U32(ctx, 5), word = GPR_U32(ctx, 7);
-        const uint32_t spIn = GPR_U32(ctx, 29), ra = GPR_U32(ctx, 31);
-        const uint32_t link = addPlan(m, object, group);
-        const Lock lock = link == 0u ? Lock::No : acquire(m, rdram, ctx, runtime);
-        if (lock == Lock::No)
-        {
-            ctx->pc = kAdd;
-            SET_GPR_U32(ctx, 4, object);
-            return sotc_decomp::recompiled(kAdd)(rdram, ctx, runtime);
-        }
-        addDo(m, link, object, group, word);
-        if (release(m))
-        {
-            // The original's frame (sp - 0x40: s0..s6 at 0..0x30, ra at 0x38), s0 the link.
-            const uint32_t frame = spIn - 0x40u;
-            saveFrame(rdram, ctx, frame, 7, 0x38u);
-            const uint64_t s0 = GPR_U64(ctx, 16);
-            SET_GPR_U32(ctx, 16, link);
-            signal(m, rdram, ctx, runtime, 0x001C6784u, frame);
-            SET_GPR_U64(ctx, 16, s0);
-            SET_GPR_U32(ctx, 29, spIn);
-            SET_GPR_U32(ctx, 31, ra);
-        }
-        SET_GPR_U64(ctx, 2, 1u);
-        returnTo(ctx);
-    }
+    // isysAddGroupWithLinkParam's slot (round D2's core, else the exact body: end of file's D2 section).
+    void addGroupSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 
     // isysAddGroupWithLinkParamNoWait: j isysAddGroupWithLinkParam (its own
     // frame popped first), to the native when the table holds it.
     void addGroupNoWait(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         ctx->pc = kAdd;
-        if (runtime->guestFunctionAt(kAdd) == &addGroup)
-            return addGroup(rdram, ctx, runtime);
+        if (runtime->guestFunctionAt(kAdd) == &addGroupSw)
+            return addGroupSw(rdram, ctx, runtime);
         sotc_decomp::callGuest(rdram, ctx, runtime, kAdd, GPR_U32(ctx, 31), GPR_U32(ctx, 29));
     }
 
@@ -467,9 +398,7 @@ namespace decomp_isys
 
     void forFirstSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void forExitSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void addGroupSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     SOTC_DECOMP_FUNCTION(kAdd, isysAddGroupWithLinkParam, addGroupSw);
-    D1_ALIAS(kAdd, isysAddGroupWithLinkParam, addGroupSw, addGroup);
     SOTC_DECOMP_FUNCTION(kAddNoWait, isysAddGroupWithLinkParamNoWait, addGroupNoWait);
     SOTC_DECOMP_FUNCTION(kInsert, kernel_sub_001C6180, insert);
     SOTC_DECOMP_FUNCTION(kRemove, kernel_sub_001C6408, remove);
@@ -604,16 +533,20 @@ namespace decomp_isys
     }
 }
 
-// ---- Round D2 (d1native, SOTC_D1NATIVE=1): isysAddGroupWithLinkParam -----------------------------------------------------
+// ---- Round D2: isysAddGroupWithLinkParam; round NB19: the exact body behind it (isys_add_exact.h) -------------------------
 // The add's plan (the checks, reads only) and its writes (the free list's head taken, the link filled and put last in the
-// group's list and the object's) as typed cores on d1::Mem, in the old order; the lock (GetThreadId / PollSema /
-// SignalSema: the scheduler's; a SignalSema can hand the CPU to a woken thread) stays the old helpers' calls with the
-// same frame and registers, as isysGroupForFirst's D1 body.
+// group's list and the object's) as typed cores on d1::Mem, in the original's order; the lock (GetThreadId / PollSema /
+// SignalSema: the scheduler's; a SignalSema can hand the CPU to a woken thread) the old helpers' calls with the same frame and
+// registers, as isysGroupForFirst's D1 body. Every case the core declines (an empty free list, a zero or odd object / group, a
+// broken list, the lock another thread's: the original waits in WaitSema, a plain call since round CO1) runs the exact body
+// from the caller's state (only GetThreadId / PollSema ran before: v0 and a0 put back).
+#include "isys_add_exact.h"
+
 namespace decomp_isys
 {
     D1_COUNTER(c_d1AddGroup, "isysAddGroupWithLinkParam");
 
-    // addPlan on d1::Mem: the link the add takes (the free list's head), 0 when the old path must run.
+    // The add's checks (reads only): the link it takes (the free list's head), 0: the exact body runs.
     uint32_t addPlanCore(const d1::Mem m, uint32_t object, uint32_t group)
     {
         const uint32_t link = m.get<uint32_t>(kFree);
@@ -654,7 +587,7 @@ namespace decomp_isys
         m.set<uint16_t>(prev + 0xEu, indexOf(link));
     }
 
-    // addDo on d1::Mem: the add's writes in the original's order.
+    // The add's writes in the original's order.
     void addDoCore(const d1::Mem m, uint32_t link, uint32_t object, uint32_t group, uint32_t word)
     {
         m.set<uint32_t>(kFree, linkAt(m.get<uint16_t>(link + 0xEu)));
@@ -676,7 +609,7 @@ namespace decomp_isys
         m.set<uint16_t>(object + 0xEu, indexOf(link));
     }
 
-    void addGroupD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    void addGroupSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         ++c_d1AddGroup.n;
         const d1::Mem dm{rdram};
@@ -684,12 +617,14 @@ namespace decomp_isys
         const uint32_t object = GPR_U32(ctx, 4), group = GPR_U32(ctx, 5), word = GPR_U32(ctx, 7);
         const uint32_t spIn = GPR_U32(ctx, 29), ra = GPR_U32(ctx, 31);
         const uint32_t link = addPlanCore(dm, object, group);
-        const Lock lock = link == 0u ? Lock::No : acquire(m, rdram, ctx, runtime);
-        if (lock == Lock::No)
+        if (link == 0u)
+            return isys_add_exact::addGroup(rdram, ctx, runtime);
+        const __m128i v0 = ctx->r[2], a0 = ctx->r[4];
+        if (acquire(m, rdram, ctx, runtime) == Lock::No)
         {
-            ctx->pc = kAdd;
-            SET_GPR_U32(ctx, 4, object);
-            return sotc_decomp::recompiled(kAdd)(rdram, ctx, runtime);
+            ctx->r[2] = v0;
+            ctx->r[4] = a0;
+            return isys_add_exact::addGroup(rdram, ctx, runtime);
         }
         addDoCore(dm, link, object, group, word);
         if (release(m))
@@ -706,14 +641,6 @@ namespace decomp_isys
         }
         SET_GPR_U64(ctx, 2, 1u);
         returnTo(ctx);
-    }
-
-    void addGroupSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            addGroupD1(rdram, ctx, runtime);
-        else
-            addGroup(rdram, ctx, runtime);
     }
 }
 
