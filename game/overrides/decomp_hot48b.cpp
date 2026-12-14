@@ -43,14 +43,10 @@
 //   scale, rotation, priority 1, and a tail jump to spriteSetBlendMode
 //   (+0x50 the mode through a 7-entry jump table: 0 .. 6, else 0; +0x54 /
 //   +0x58 its arguments).
-// - bossDeathEffectEnd (0x1085e40), its every-frame path: with the effect
-//   flags (0x01186290) 0 it only builds the effect's buffer records on the
-//   stack (the draw buffer's FBP / TBP, the screen and off-screen buffers'
-//   block addresses from getDrawScreenWidth / Height / getFrameBufferSize,
-//   32 getter calls), copies them to sp + 0 and updates the flags: a pending
-//   request (0x01186294, cleared) sets bit 1, else bit 0 alone is kept. With
-//   flags != 0 (the boss's death: 4 KB of gsReg drawing) the whole function
-//   is the recompiled code, decided at entry before any effect.
+// - bossDeathEffectEnd (0x1085e40): bossdeath_exact.h (round NB16), the
+//   whole function (the every-frame records, the death glow's passes, the
+//   flags), exact against the MIPS (tools/nb16_bdecheck.py); its recompiled
+//   code and lifted copy are gone (docs/nb16_removed.txt).
 //
 // Not here: manager_sub_010E0558 (2 KB, a dynamic stack allocation sized by
 // the node count, ~20 VU0 matrix blocks, qmtc2 from GPRs whose upper words
@@ -70,6 +66,7 @@
 // checkpoints (left out).
 #include "sotc_decomp.h"
 #include "d1_native.h"
+#include "bossdeath_exact.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -819,257 +816,10 @@ namespace decomp_hot48b
         callGuest(rdram, ctx, runtime, kSpriteSetBlendMode, ret, entrySp);
     }
 
-    // ---- bossDeathEffectEnd (its every-frame path) ------------------------
-    constexpr uint32_t kBossDeathEffectEnd = 0x01085E40u;
-    constexpr uint32_t kBossFlags = 0x01186290u, kBossRequest = 0x01186294u;
-    constexpr uint32_t kBossDrawLabel = 0x010860F8u, kSiteBossPush = 0x010860F0u;
-
+    // ---- bossDeathEffectEnd: the whole function (round NB16, bossdeath_exact.h) ----
     void bossDeathEffectEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        // The effect itself (flags != 0: the boss's death, 4 KB of gsReg
-        // drawing) stays the recompiled code, decided here before any effect.
-        if (!sotc_decomp::hotList48On() || READ32(kBossFlags) != 0u)
-            return fallback(kBossDeathEffectEnd, rdram, ctx, runtime);
-        const uint64_t ra = GPR_U64(ctx, 31);
-        const uint32_t entrySp = GPR_U32(ctx, 29), sp = entrySp - 0x210u;
-        WRITE64(sp + 0x1C0u, GPR_U64(ctx, 16));
-        SET_GPR_S32(ctx, 16, 9);
-        WRITE64(sp + 0x1C8u, GPR_U64(ctx, 17));
-        WRITE64(sp + 0x1D0u, GPR_U64(ctx, 18));
-        SET_GPR_S32(ctx, 18, 0x40);
-        WRITE64(sp + 0x1D8u, GPR_U64(ctx, 19));
-        SET_GPR_S32(ctx, 19, 6);
-        WRITE64(sp + 0x1E0u, GPR_U64(ctx, 20));
-        WRITE64(sp + 0x1E8u, GPR_U64(ctx, 21));
-        WRITE64(sp + 0x1F0u, GPR_U64(ctx, 22));
-        WRITE64(sp + 0x1F8u, GPR_U64(ctx, 23));
-        WRITE64(sp + 0x200u, GPR_U64(ctx, 30));
-        WRITE64(sp + 0x208u, ra);
-        // The screen getters (relocated jal sites; the site + 8 their ra).
-        auto get = [&](uint32_t site) -> uint32_t
-        {
-            callGuest(rdram, ctx, runtime, jalTarget(rdram, site), site + 8u, sp);
-            return GPR_U32(ctx, 2);
-        };
-        auto W = [&](uint32_t off, uint32_t v) { WRITE32(sp + off, v); };
-        auto sra = [](uint32_t v, int n) { return static_cast<uint32_t>(static_cast<int32_t>(v) >> n); };
-        // mult rd, rs, rt: rd and LO the product's low word, HI its high word.
-        auto mult = [&](int rd, uint32_t a, uint32_t b)
-        {
-            const int64_t result = static_cast<int64_t>(static_cast<int32_t>(a)) * static_cast<int64_t>(static_cast<int32_t>(b));
-            ctx->lo = sx(static_cast<uint32_t>(result));
-            ctx->hi = sx(static_cast<uint32_t>(result >> 32));
-            SET_GPR_U64(ctx, rd, sx(static_cast<uint32_t>(result)));
-        };
-        auto s = [&](int r) { return GPR_U32(ctx, r); };
-        auto setS = [&](int r, uint32_t v) { SET_GPR_U64(ctx, r, sx(v)); };
-        // The effect's buffer records at sp + 0xb0 .. (built every frame,
-        // copied to sp + 0 below): the draw buffer's FBP / TBP, the screen
-        // and the off-screen buffers' block addresses and sizes.
-        W(0xB0u, 0u);
-        uint32_t v = get(0x01085E78u); // getDrawBufferAddressFBP
-        W(0xB4u, v);
-        v = get(0x01085E80u); // getDrawBufferAddressTBP
-        W(0xBCu, s(16));
-        W(0xC0u, s(16));
-        W(0xB8u, v);
-        v = get(0x01085E90u); // getDrawScreenWidth
-        W(0xC4u, v);
-        v = get(0x01085E98u); // getDrawScreenHeight
-        W(0xC8u, v);
-        W(0xCCu, 0u);
-        v = get(0x01085EA4u); // getFrameBufferSize
-        v = sra(v, 11);
-        SET_GPR_U64(ctx, 2, sx(v));
-        W(0xD0u, v);
-        v = get(0x01085EB0u); // getFrameBufferSize
-        v = sra(v, 6);
-        SET_GPR_U64(ctx, 2, sx(v));
-        W(0xDCu, s(16));
-        W(0xD8u, s(16));
-        W(0xD4u, v);
-        v = get(0x01085EC4u); // getDrawScreenWidth
-        W(0xE0u, v);
-        v = get(0x01085ECCu); // getDrawScreenHeight
-        W(0xE4u, v);
-        W(0xE8u, 0u);
-        get(0x01085ED8u); // getFrameBufferSize
-        SET_GPR_U64(ctx, 17, GPR_U64(ctx, 2));
-        get(0x01085EE0u); // getDrawScreenWidth
-        SET_GPR_U64(ctx, 16, GPR_U64(ctx, 2));
-        v = get(0x01085EE8u); // getDrawScreenHeight
-        mult(16, s(16), v);
-        setS(17, sra(s(17), 11));
-        setS(16, sra(s(16), 11));
-        setS(17, s(17) + s(16));
-        W(0xECu, s(17));
-        get(0x01085F00u); // getFrameBufferSize
-        SET_GPR_U64(ctx, 17, GPR_U64(ctx, 2));
-        get(0x01085F08u); // getDrawScreenWidth
-        SET_GPR_U64(ctx, 16, GPR_U64(ctx, 2));
-        v = get(0x01085F10u); // getDrawScreenHeight
-        mult(16, s(16), v);
-        SET_GPR_S32(ctx, 2, 8);
-        setS(17, sra(s(17), 6));
-        SET_GPR_S32(ctx, 3, 0x100);
-        W(0x100u, 0x100u);
-        W(0xFCu, 0x100u);
-        setS(16, sra(s(16), 6));
-        W(0xF8u, 8u);
-        setS(17, s(17) + s(16));
-        W(0xF4u, 8u);
-        W(0xF0u, s(17));
-        W(0x104u, 0u);
-        get(0x01085F44u); // getFrameBufferSize
-        SET_GPR_U64(ctx, 16, GPR_U64(ctx, 2));
-        get(0x01085F4Cu); // getDrawScreenWidth
-        SET_GPR_U64(ctx, 17, GPR_U64(ctx, 2));
-        v = get(0x01085F54u); // getDrawScreenHeight
-        mult(17, s(17), v);
-        setS(16, sra(s(16), 11));
-        setS(17, sra(s(17), 11));
-        setS(16, s(16) + s(17));
-        setS(16, s(16) + 0x20u);
-        W(0x108u, s(16));
-        get(0x01085F70u); // getFrameBufferSize
-        SET_GPR_U64(ctx, 16, GPR_U64(ctx, 2));
-        get(0x01085F78u); // getDrawScreenWidth
-        SET_GPR_U64(ctx, 17, GPR_U64(ctx, 2));
-        v = get(0x01085F80u); // getDrawScreenHeight
-        mult(17, s(17), v);
-        SET_GPR_S32(ctx, 2, 7);
-        setS(16, sra(s(16), 6));
-        SET_GPR_S32(ctx, 3, 0x80);
-        W(0x11Cu, 0x80u);
-        W(0x118u, 0x80u);
-        setS(17, sra(s(17), 6));
-        W(0x114u, 7u);
-        setS(16, s(16) + s(17));
-        W(0x110u, 7u);
-        setS(16, s(16) + 0x400u);
-        W(0x120u, 0u);
-        W(0x10Cu, s(16));
-        get(0x01085FB8u); // getFrameBufferSize
-        SET_GPR_U64(ctx, 16, GPR_U64(ctx, 2));
-        get(0x01085FC0u); // getDrawScreenWidth
-        SET_GPR_U64(ctx, 17, GPR_U64(ctx, 2));
-        v = get(0x01085FC8u); // getDrawScreenHeight
-        mult(17, s(17), v);
-        setS(16, sra(s(16), 11));
-        setS(17, sra(s(17), 11));
-        setS(16, s(16) + s(17));
-        setS(16, s(16) + 0x28u);
-        W(0x124u, s(16));
-        get(0x01085FE4u); // getFrameBufferSize
-        SET_GPR_U64(ctx, 16, GPR_U64(ctx, 2));
-        get(0x01085FECu); // getDrawScreenWidth
-        SET_GPR_U64(ctx, 17, GPR_U64(ctx, 2));
-        v = get(0x01085FF4u); // getDrawScreenHeight
-        mult(17, s(17), v);
-        setS(16, sra(s(16), 6));
-        W(0x12Cu, s(19));
-        W(0x130u, s(19));
-        W(0x134u, s(18));
-        setS(17, sra(s(17), 6));
-        W(0x138u, s(18));
-        setS(16, s(16) + s(17));
-        W(0x13Cu, 0u);
-        setS(16, s(16) + 0x500u);
-        W(0x128u, s(16));
-        get(0x01086024u); // getFrameBufferSize
-        SET_GPR_U64(ctx, 16, GPR_U64(ctx, 2));
-        get(0x0108602Cu); // getDrawScreenWidth
-        SET_GPR_U64(ctx, 17, GPR_U64(ctx, 2));
-        v = get(0x01086034u); // getDrawScreenHeight
-        mult(17, s(17), v);
-        setS(16, sra(s(16), 11));
-        setS(17, sra(s(17), 11));
-        setS(16, s(16) + s(17));
-        setS(16, s(16) + 0x2Au);
-        W(0x140u, s(16));
-        get(0x01086050u); // getFrameBufferSize
-        SET_GPR_U64(ctx, 16, GPR_U64(ctx, 2));
-        get(0x01086058u); // getDrawScreenWidth
-        SET_GPR_U64(ctx, 17, GPR_U64(ctx, 2));
-        v = get(0x01086060u); // getDrawScreenHeight
-        mult(17, s(17), v);
-        setS(16, sra(s(16), 6));
-        W(0x14Cu, s(19));
-        W(0x154u, s(18));
-        W(0x148u, s(19));
-        setS(17, sra(s(17), 6));
-        W(0x150u, s(18));
-        setS(16, s(16) + s(17));
-        setS(16, s(16) + 0x540u);
-        W(0x144u, s(16));
-        // The records (0xa8 bytes) copied to sp + 0: 32 bytes a round
-        // through a1 - a3 / t0, the last 8 by ldl / ldr / sdl / sdr.
-        uint32_t from = sp + 0xB0u, to = sp;
-        do
-        {
-            SET_GPR_U64(ctx, 5, READ64(from + 0x0u));
-            SET_GPR_U64(ctx, 6, READ64(from + 0x8u));
-            SET_GPR_U64(ctx, 7, READ64(from + 0x10u));
-            SET_GPR_U64(ctx, 8, READ64(from + 0x18u));
-            WRITE64(to + 0x0u, GPR_U64(ctx, 5));
-            WRITE64(to + 0x8u, GPR_U64(ctx, 6));
-            WRITE64(to + 0x10u, GPR_U64(ctx, 7));
-            WRITE64(to + 0x18u, GPR_U64(ctx, 8));
-            from += 0x20u;
-            to += 0x20u;
-        } while (from != sp + 0x150u);
-        SET_GPR_U64(ctx, 2, sx(from));
-        SET_GPR_U64(ctx, 3, sx(to));
-        SET_GPR_U64(ctx, 4, sx(sp + 0x150u)); // the loop's end (ldl keeps its other bytes)
-        { uint32_t addr = ADD32(GPR_U32(ctx, 2), 7); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); SET_GPR_U64(ctx, 4, (GPR_U64(ctx, 4) & keepMask) | (mem << shift)); }
-        { uint32_t addr = ADD32(GPR_U32(ctx, 2), 0); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); SET_GPR_U64(ctx, 4, (GPR_U64(ctx, 4) & keepMask) | (mem >> shift)); }
-        { uint32_t addr = ADD32(GPR_U32(ctx, 3), 7); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = GPR_U64(ctx, 4); uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); WRITE64(aligned_addr, new_data); }
-        SET_GPR_S32(ctx, 8, 0x01180000);
-        { uint32_t addr = ADD32(GPR_U32(ctx, 3), 0); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = GPR_U64(ctx, 4); uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); WRITE64(aligned_addr, new_data); }
-        SET_GPR_U64(ctx, 2, sx(READ32(kBossFlags)));
-        SET_GPR_S32(ctx, 4, 8);
-        if (GPR_U64(ctx, 2) != 0u)
-        {
-            // Not seen (the getters do not touch the flags): the effect's
-            // drawing, the recompiled code from the label after its first
-            // call with the state as the original has it there.
-            SET_GPR_S32(ctx, 22, 0x01190000);
-            callGuest(rdram, ctx, runtime, jalTarget(rdram, kSiteBossPush), kBossDrawLabel, sp);
-            ctx->pc = kBossDrawLabel;
-            sotc_decomp::recompiled(kBossDeathEffectEnd)(rdram, ctx, runtime);
-            return;
-        }
-        // 0x1087094: a pending request (0x01186294) turns into flag bit 1;
-        // else only bit 0 is kept.
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(kBossRequest));
-        const uint32_t request = READ32(kBossRequest);
-        SET_GPR_U64(ctx, 3, sx(request));
-        SET_GPR_S32(ctx, 4, 0x01180000);
-        if (request != 0u)
-        {
-            WRITE32(kBossRequest, 0u);
-            SET_GPR_S32(ctx, 3, static_cast<int32_t>(kBossFlags));
-            SET_GPR_U64(ctx, 2, sx(READ32(kBossFlags)) | 2u);
-        }
-        else
-        {
-            SET_GPR_S32(ctx, 5, 0x01180000);
-            SET_GPR_S32(ctx, 3, static_cast<int32_t>(kBossFlags));
-            SET_GPR_U64(ctx, 2, sx(READ32(kBossFlags)) & 1u);
-        }
-        WRITE32(kBossFlags, GPR_U32(ctx, 2));
-        SET_GPR_U64(ctx, 16, READ64(sp + 0x1C0u));
-        SET_GPR_U64(ctx, 17, READ64(sp + 0x1C8u));
-        SET_GPR_U64(ctx, 18, READ64(sp + 0x1D0u));
-        SET_GPR_U64(ctx, 19, READ64(sp + 0x1D8u));
-        SET_GPR_U64(ctx, 20, READ64(sp + 0x1E0u));
-        SET_GPR_U64(ctx, 21, READ64(sp + 0x1E8u));
-        SET_GPR_U64(ctx, 22, READ64(sp + 0x1F0u));
-        SET_GPR_U64(ctx, 23, READ64(sp + 0x1F8u));
-        SET_GPR_U64(ctx, 30, READ64(sp + 0x200u));
-        SET_GPR_U64(ctx, 31, READ64(sp + 0x208u));
-        SET_GPR_S32(ctx, 29, static_cast<int32_t>(entrySp));
-        ctx->pc = GPR_U32(ctx, 31);
+        bossdeath_exact::run(rdram, ctx, runtime);
     }
 }
 
