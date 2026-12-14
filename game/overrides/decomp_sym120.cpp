@@ -16,28 +16,31 @@
 // the key (the precomputed hash), +8 the symbol (+4 its value), +0xc the
 // next entry in the bucket.
 //
-// Natively, exact: the same reads and RAM writes in the same order, the
-// same guest calls (the group walk, the group add, the tick count's float,
-// the module resolve, the tail jump) with the original's ra and frame sp,
-// the return values the original leaves (v0; v1 where cheap). Not written:
-// the callee-saved registers' spills in the natives' own frames (the dead
-// stack below the caller's sp; no guest code runs between the spill and the
-// reload in SearchStrHashKey / isysSearchSymbol / 001B4760, and the
-// registers themselves are never changed). sheetMgrResolve's frame is
-// written where its callees could look at it (sp[0], sp[4]) and its saved
-// registers are spilled as the original does (its callees can run guest
-// code that unwinds through it). The `break 0` of an entry with neither
-// flag goes to the runtime's break handler as the recompiled code does.
-// Module code: the jal sites and the boot ELF's addresses are read from the
-// live words (relocated). Round NB19: sheetMgrResolve's declines (a moved
-// site, SOTC_SYM120=0) run its exact body (sheet_exact.h), never the
-// recompiled function.
+// Natively: the same reads and RAM writes in the same order, the same guest
+// calls (the group walk, the group add, the tick count's float, the module
+// resolve, the tail jump) with the original's ra and frame sp, the return
+// values the original leaves (v0; v1 where cheap). Not written: the
+// callee-saved registers' spills in the natives' own frames (the dead stack
+// below the caller's sp; no guest code runs between the spill and the reload
+// in SearchStrHashKey / isysSearchSymbol / 001B4760, and the registers
+// themselves are never changed). sheetMgrResolve's frame is written where its
+// callees could look at it (sp[0], sp[4]) and its saved registers are spilled
+// as the original does (its callees can run guest code that unwinds through
+// it). The `break 0` of an entry with neither flag goes to the runtime's
+// break handler as the recompiled code does. Module code: the jal sites and
+// the boot ELF's addresses are read from the live words (relocated).
+// Every case a native declines (SOTC_SYM120=0, a moved site, a key / string
+// pointer whose high half is not its low word's sign, a string outside main
+// RAM) runs the function's exact body from the caller's state, never the
+// recompiled function: sheetMgrResolve sheet_exact.h (round NB19), the other
+// four sym_exact.h (round NB20).
 //
-// SOTC_SYM120_LOG=1: "[sym120]" every 600 frames: calls, sheets, entries,
-// lookups (found), imports looked at / retried / resolved.
+// SOTC_SYM120_LOG=1: "[sym120]" every 60 sheetMgrResolve calls: their time,
+// sheets, entries, lookups (found).
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "sheet_exact.h"
+#include "sym_exact.h"
 #include "runtime/ps2_diag.h"
 
 #include "ps2_runtime_macros.h"
@@ -58,10 +61,12 @@ namespace decomp_sym120
     using sotc_decomp::jalTarget;
     using sotc_decomp::relocated;
 
-    constexpr uint32_t kSearchKey = 0x001CBE70u, kSearchSymbol = 0x001B5F28u, kResolveImports = 0x001B4760u;
+    constexpr uint32_t kSearchSymbol = 0x001B5F28u;
     constexpr uint32_t kTable = 0x00202658u, kUndef = 0x001E0ED4u;
 
     inline uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+    // A register whose high half is its low word's sign (what the natives assume of a key / pointer argument).
+    inline bool sx64(R5900Context *ctx, int r) { return GPR_U64(ctx, r) == sx(GPR_U32(ctx, r)); }
 
     struct Ram
     {
@@ -72,9 +77,7 @@ namespace decomp_sym120
             std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
             return v;
         }
-        uint8_t u8(uint32_t a) const { return rdram[a & PS2_RAM_MASK]; }
         void put32(uint32_t a, uint32_t v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 4); }
-        void put8(uint32_t a, uint8_t v) const { rdram[a & PS2_RAM_MASK] = v; }
         void put64(uint32_t a, uint64_t v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 8); }
         uint64_t u64(uint32_t a) const
         {
@@ -87,7 +90,7 @@ namespace decomp_sym120
     // ---- statistics (SOTC_SYM120_LOG=1) ------------------------------------
     struct Stats
     {
-        uint64_t sheetCalls = 0, sheets = 0, entries = 0, lookups = 0, found = 0, modules = 0, imports = 0, retried = 0, resolved = 0;
+        uint64_t sheetCalls = 0, sheets = 0, entries = 0, lookups = 0, found = 0;
     };
     Stats g_stats;
     int g_log = -1;
@@ -130,11 +133,9 @@ namespace decomp_sym120
 
     void searchKey(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::switchOn(sotc_decomp::kSym120))
-        {
-            ctx->pc = kSearchKey;
-            return sotc_decomp::recompiled(kSearchKey)(rdram, ctx, runtime);
-        }
+        // The key compare is 64-bit (a key with an odd high half is never found): the exact body.
+        if (!sotc_decomp::switchOn(sotc_decomp::kSym120) || !sx64(ctx, 5))
+            return sym_exact::searchKey(rdram, ctx, runtime);
         const Ram ram{rdram};
         const Search r = search(ram, GPR_U32(ctx, 4), GPR_U32(ctx, 5));
         SET_GPR_U64(ctx, 2, sx(r.v0));
@@ -164,11 +165,8 @@ namespace decomp_sym120
 
     void searchSymbolFn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::switchOn(sotc_decomp::kSym120))
-        {
-            ctx->pc = kSearchSymbol;
-            return sotc_decomp::recompiled(kSearchSymbol)(rdram, ctx, runtime);
-        }
+        if (!sotc_decomp::switchOn(sotc_decomp::kSym120) || !sx64(ctx, 5))
+            return sym_exact::searchSymbol(rdram, ctx, runtime);
         const Ram ram{rdram};
         uint32_t v1 = GPR_U32(ctx, 3);
         const uint32_t key = GPR_U32(ctx, 5);
@@ -176,155 +174,6 @@ namespace decomp_sym120
         SET_GPR_U64(ctx, 2, v0);
         if (key != 0u)
             SET_GPR_U64(ctx, 3, sx(v1));
-        sotc_decomp::returnTo(ctx);
-    }
-
-    // kernel_sub_001B4760(module): its unresolved imports looked up again.
-    // a0 +0x1c the import descriptor (+0x1c the count, +0x20 the index list,
-    // +0x28 the import records, 16 bytes: +4 the value or the undefined mark,
-    // +0xd resolved), +0x28 the links (16 bytes: +0 the key, +4 the record
-    // it is on, +8 / +0xc the reference list's previous (tagged 0x80000000:
-    // the symbol itself) / next).
-    void resolveImports(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::switchOn(sotc_decomp::kSym120))
-        {
-            ctx->pc = kResolveImports;
-            return sotc_decomp::recompiled(kResolveImports)(rdram, ctx, runtime);
-        }
-        const Ram ram{rdram};
-        const uint32_t module = GPR_U32(ctx, 4);
-        const uint32_t desc = ram.u32(module + 0x1Cu);
-        uint32_t count = ram.u32(desc + 0x1Cu);
-        uint32_t resolvedCount = 0u;
-        uint64_t v1 = sx(desc);
-        if (count != 0u)
-        {
-            const uint32_t records = ram.u32(desc + 0x28u);
-            uint32_t link = ram.u32(module + 0x28u);
-            uint32_t index = ram.u32(desc + 0x20u);
-            const bool stats = logOn();
-            if (stats)
-            {
-                ++g_stats.modules;
-                g_stats.imports += count;
-            }
-            for (uint32_t n = count; n != 0u; --n, index += 4u, link += 0x10u)
-            {
-                const uint32_t rec = records + (ram.u32(index) << 4);
-                const uint32_t undef = ram.u32(kUndef);
-                if (ram.u32(rec + 4u) != undef)
-                    continue;
-                if (stats)
-                    ++g_stats.retried;
-                const Search r = search(ram, kTable, ram.u32(link));
-                const uint32_t sym = r.v0;
-                if (sym == 0u)
-                {
-                    if (ram.u8(rec + 0xDu) != 0u)
-                        ++resolvedCount;
-                    continue;
-                }
-                const uint32_t value = ram.u32(ram.u32(sym + 8u) + 4u);
-                // Off the reference list it is on.
-                const uint32_t prev = ram.u32(link + 8u);
-                if (prev != 0u)
-                {
-                    const uint32_t next = ram.u32(link + 0xCu);
-                    if ((prev & 0x80000000u) != 0u)
-                        ram.put32((prev & 0x7FFFFFFFu) + 4u, next);
-                    else
-                        ram.put32(prev + 0xCu, next);
-                    if (next != 0u)
-                        ram.put32(next + 8u, prev);
-                }
-                const uint32_t old = ram.u32(link + 4u);
-                ram.put32(link + 0xCu, 0u);
-                ram.put32(link + 8u, 0u);
-                ram.put8(old + 0xDu, 1u);
-                ram.put32(old + 4u, ram.u32(kUndef));
-                // Onto the symbol's list, first.
-                const uint32_t head = ram.u32(sym + 4u);
-                ram.put32(link + 8u, sym | 0x80000000u);
-                ram.put32(link + 0xCu, head);
-                ram.put32(sym + 4u, link);
-                if (head != 0u)
-                    ram.put32(head + 8u, link);
-                ram.put8(rec + 0xDu, 1u);
-                ram.put32(rec + 4u, value);
-                ++resolvedCount; // the byte just set
-                if (stats)
-                    ++g_stats.resolved;
-            }
-            v1 = ~0ull; // addiu $v1, $zero, -1 (the loop's test)
-        }
-        SET_GPR_U64(ctx, 2, resolvedCount);
-        SET_GPR_U64(ctx, 3, v1);
-        sotc_decomp::returnTo(ctx);
-    }
-
-
-    // MakeStrHashValue(s) (0x1cbdb8): 0 for a null string or the string at
-    // 0x1e4608 (strcmp); else over the even characters, then the odd ones,
-    // hash = hash * 77 + (c - 0x2d) (32-bit; strlen read again at every
-    // step, as the original does, here once: the string is not written).
-    // lo / hi as the last mult leaves them.
-    constexpr uint32_t kMakeHash = 0x001CBDB8u, kHashSkip = 0x001E4608u;
-    void makeHash(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::switchOn(sotc_decomp::kSym120))
-        {
-            ctx->pc = kMakeHash;
-            return sotc_decomp::recompiled(kMakeHash)(rdram, ctx, runtime);
-        }
-        const uint32_t str = GPR_U32(ctx, 4);
-        // A string outside main RAM (the scratchpad: the game builds names there): the original.
-        if (str >= PS2_RAM_SIZE)
-        {
-            ctx->pc = kMakeHash;
-            return sotc_decomp::recompiled(kMakeHash)(rdram, ctx, runtime);
-        }
-        const Ram ram{rdram};
-        uint32_t hash = 0u;
-        bool any = false;
-        if (str != 0u)
-        {
-            uint32_t i = 0u;
-            for (;; ++i)
-            {
-                const uint8_t a = ram.u8(kHashSkip + i), b = ram.u8(str + i);
-                if (a != b)
-                {
-                    any = true;
-                    break;
-                }
-                if (a == 0u)
-                    break;
-            }
-        }
-        if (any)
-        {
-            uint32_t len = 0u;
-            while (ram.u8(str + len) != 0u)
-                ++len;
-            for (uint32_t pass = 0u; pass < 2u; ++pass)
-                for (uint32_t i = pass; i < len; i += 2u)
-                {
-                    const int64_t prod = static_cast<int64_t>(static_cast<int32_t>(hash)) * 0x4D;
-                    ctx->lo = sx(static_cast<uint32_t>(prod));
-                    ctx->hi = sx(static_cast<uint32_t>(static_cast<uint64_t>(prod) >> 32));
-                    hash = static_cast<uint32_t>(prod) + static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(ram.u8(str + i))) - 0x2D);
-                }
-            // The last pass's failing test is after one more mult.
-            const int64_t prod = static_cast<int64_t>(static_cast<int32_t>(hash)) * 0x4D;
-            ctx->lo = sx(static_cast<uint32_t>(prod));
-            ctx->hi = sx(static_cast<uint32_t>(static_cast<uint64_t>(prod) >> 32));
-            // The EE cycles the original's loop charges (a back edge and a call a character): the
-            // game polls a module's names through this while the loader runs, which must see
-            // the clock move (charging nothing left the boot waiting for good).
-            (void)runtime->m_eeClock.charge(40u * (len + 2u));
-        }
-        SET_GPR_U64(ctx, 2, sx(hash));
         sotc_decomp::returnTo(ctx);
     }
 
@@ -653,10 +502,10 @@ namespace decomp_sym120
             const double c = st.sheetCalls ? static_cast<double>(st.sheetCalls) : 1.0;
             std::fprintf(stderr,
                          "[sym120] 60 calls: native %llu avg %.0f us max %llu | exact %llu avg %.0f us max %llu | native calls: sheets %.1f entries %.1f "
-                         "lookups %.1f (found %.1f) modules %.1f imports %.1f retried %.1f resolved %.2f\n",
+                         "lookups %.1f (found %.1f)\n",
                          (unsigned long long)g_time.n[1], g_time.n[1] ? static_cast<double>(g_time.us[1]) / g_time.n[1] : 0.0, (unsigned long long)g_time.max[1],
                          (unsigned long long)g_time.n[0], g_time.n[0] ? static_cast<double>(g_time.us[0]) / g_time.n[0] : 0.0, (unsigned long long)g_time.max[0],
-                         st.sheets / c, st.entries / c, st.lookups / c, st.found / c, st.modules / c, st.imports / c, st.retried / c, st.resolved / c);
+                         st.sheets / c, st.entries / c, st.lookups / c, st.found / c);
             g_time = Timing{};
             g_stats = Stats{};
         }
@@ -667,20 +516,20 @@ SOTC_DECOMP_FUNCTION(0x001CBE70u, SearchStrHashKey, decomp_sym120::searchKey);
 SOTC_DECOMP_FUNCTION(0x001B5F28u, isysSearchSymbol, decomp_sym120::searchSymbolFn);
 namespace decomp_sym120
 {
-    void resolveImportsSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void makeHashSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D3 (end of file)
+    void resolveImports(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void makeHash(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
-SOTC_DECOMP_FUNCTION(0x001B4760u, kernel_sub_001B4760, decomp_sym120::resolveImportsSw);
-D1_ALIAS(0x001B4760u, kernel_sub_001B4760, decomp_sym120::resolveImportsSw, decomp_sym120::resolveImports);
+SOTC_DECOMP_FUNCTION(0x001B4760u, kernel_sub_001B4760, decomp_sym120::resolveImports);
 SOTC_DECOMP_FUNCTION(0x0115D170u, sheetMgrResolve, decomp_sym120::sheetResolve);
-SOTC_DECOMP_FUNCTION(0x001CBDB8u, MakeStrHashValue, decomp_sym120::makeHashSw);
-D1_ALIAS(0x001CBDB8u, MakeStrHashValue, decomp_sym120::makeHashSw, decomp_sym120::makeHash);
+SOTC_DECOMP_FUNCTION(0x001CBDB8u, MakeStrHashValue, decomp_sym120::makeHash);
 
-// ---- Round D2 (d1native, SOTC_D1NATIVE=1): kernel_sub_001B4760 as a typed core -----------------------------------------
-// A module's unresolved imports looked up again: resolveImports' steps on d1::Mem (the same reads, the same writes in
-// the same order, the hash chain walk as SearchStrHashKey's). Integer only, 0 math. The adapter reads a0 once and writes
-// v0 (the resolved count) / v1 (the descriptor, or -1 after the loop) as the old body; sym120 off or its log on (the
-// statistics): the old body.
+// ---- Round D2: kernel_sub_001B4760 as a typed core ---------------------------------------------------------------------
+// A module's unresolved imports looked up again: for every import (+0x1c the import descriptor: +0x1c the count, +0x20 the
+// index list, +0x28 the records, 16 bytes: +4 the value or the undefined mark, +0xd resolved) whose record still holds the
+// mark, its link (module +0x28, 16 bytes: +0 the key, +4 the record it is on, +8 / +0xc the reference list's previous (tagged
+// 0x80000000: the symbol itself) / next) looked up; found: the link moved onto the symbol's list, the record given the value.
+// The same reads, the same writes in the same order, the hash chain walk as SearchStrHashKey's. The adapter reads a0 once
+// and writes v0 (the resolved count) / v1 (the descriptor, or -1 after the loop); SOTC_SYM120=0: the exact body.
 namespace decomp_sym120
 {
     D1_COUNTER(c_d1ResolveImports, "kernel_sub_001B4760");
@@ -758,10 +607,10 @@ namespace decomp_sym120
         return resolvedCount;
     }
 
-    void resolveImportsD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    void resolveImports(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::switchOn(sotc_decomp::kSym120) || logOn())
-            return resolveImports(rdram, ctx, runtime);
+        if (!sotc_decomp::switchOn(sotc_decomp::kSym120))
+            return sym_exact::resolveImports(rdram, ctx, runtime);
         ++c_d1ResolveImports.n;
         uint64_t v1 = 0u;
         const uint32_t n = resolveImportsCore(d1::Mem{rdram}, GPR_U32(ctx, 4), v1);
@@ -769,23 +618,17 @@ namespace decomp_sym120
         SET_GPR_U64(ctx, 3, v1);
         sotc_decomp::returnTo(ctx);
     }
-
-    void resolveImportsSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            resolveImportsD1(rdram, ctx, runtime);
-        else
-            resolveImports(rdram, ctx, runtime);
-    }
 }
 
-// ---- Round D3 (d1native, SOTC_D1NATIVE=1): MakeStrHashValue as a typed core ----------------------------------------------
-// makeHash's steps on d1::Mem: the compare with the string at 0x1e4608, then hash = hash * 77 + (c - 0x2d) over the even
-// characters and then the odd ones (32-bit), the last mult's product for LO / HI. Integer only, 0 math. The adapter reads
-// a0 once and writes v0 (sign-extended), LO / HI (when the string was hashed) and charges the EE clock as the old body;
-// sym120 off or a string outside main RAM: the old body.
+// ---- Round D3: MakeStrHashValue as a typed core ----------------------------------------------------------------------------
+// MakeStrHashValue(s) (0x1cbdb8): 0 for a null string or the string at 0x1e4608 (the original's strcmp); else
+// hash = hash * 77 + (c - 0x2d) over the even characters and then the odd ones (32-bit; the original's strlen at every step,
+// here once: the string is not written), the last mult's product for LO / HI. The adapter reads a0 once and writes v0
+// (sign-extended), LO / HI (when the string was hashed) and charges the EE clock; SOTC_SYM120=0, a string outside main RAM
+// (the scratchpad: the game builds names there) or a0 with an odd high half: the exact body.
 namespace decomp_sym120
 {
+    constexpr uint32_t kHashSkip = 0x001E4608u;
     D1_COUNTER(c_d3MakeHash, "MakeStrHashValue");
 
     struct D3HashOut
@@ -831,11 +674,11 @@ namespace decomp_sym120
         o.length = len;
     }
 
-    void makeHashD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    void makeHash(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t str = GPR_U32(ctx, 4);
-        if (!sotc_decomp::switchOn(sotc_decomp::kSym120) || str >= PS2_RAM_SIZE)
-            return makeHash(rdram, ctx, runtime);
+        if (!sotc_decomp::switchOn(sotc_decomp::kSym120) || str >= PS2_RAM_SIZE || !sx64(ctx, 4))
+            return sym_exact::makeHash(rdram, ctx, runtime);
         ++c_d3MakeHash.n;
         D3HashOut o;
         d3MakeHashCore(d1::Mem{rdram}, str, o);
@@ -843,18 +686,12 @@ namespace decomp_sym120
         {
             ctx->lo = sx(static_cast<uint32_t>(o.product));
             ctx->hi = sx(static_cast<uint32_t>(static_cast<uint64_t>(o.product) >> 32));
-            // The EE cycles the original's loop charges (see makeHash).
+            // The EE cycles the original's loop charges (a back edge and a call a character): the game polls a module's
+            // names through this while the loader runs, which must see the clock move (charging nothing left the boot
+            // waiting for good).
             (void)runtime->m_eeClock.charge(40u * (o.length + 2u));
         }
         SET_GPR_U64(ctx, 2, sx(o.hash));
         sotc_decomp::returnTo(ctx);
-    }
-
-    void makeHashSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            makeHashD3(rdram, ctx, runtime);
-        else
-            makeHash(rdram, ctx, runtime);
     }
 }

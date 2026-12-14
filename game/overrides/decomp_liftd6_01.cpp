@@ -5072,7 +5072,6 @@ namespace
                 {0x010EE6F8u, &lift_d1::FlushJudgeVolumeClass},
                 {0x010EE768u, &lift_d1::GetJudgeVolumeClassWorkSize},
                 {0x010F0F18u, &lift_d1::FlushLayoutObjImmediate},
-                {0x010F13A0u, &lift_d1::SetLayoutObjAccessSwitch},
                 {0x010F6900u, &lift_d1::DeleteGameLight},
                 {0x010F7510u, &lift_d1::AddGaLightMan},
                 {0x010F7658u, &lift_d1::ForceGameLightFlagEnvelope},

@@ -31,7 +31,7 @@ from t2_markers import strip_comments  # noqa: E402
 def removed():
     out = {}
     # (round NB12: and docs/nb12_removed.txt, the next rounds' lists the same way)
-    for l in (x for f in sorted(glob.glob(os.path.join(REPO, 'docs/nb1[1-9]_removed.txt'))) for x in open(f)):
+    for l in (x for f in sorted([p for p in glob.glob(os.path.join(REPO, 'docs/nb*_removed.txt')) if re.search(r'nb(1[1-9]|[2-9][0-9])_removed', p)]) for x in open(f)):
         w = l.split()
         if len(w) >= 3 and w[0].startswith('0x'):
             out[int(w[0], 16)] = w[1]

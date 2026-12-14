@@ -2691,7 +2691,6 @@ namespace
                 {0x010896F0u, &lift_d1::setFogImmediate},
                 {0x010BAAF0u, &lift_d1::manager_sub_010BAAF0},
                 {0x010C2AD8u, &lift_d1::CallMotShiftCallBackElemLeaveFunc},
-                {0x010F13A0u, &lift_d1::SetLayoutObjAccessSwitch},
                 {0x010F6358u, &lift_d1::GetLightColMan},
                 {0x01103C30u, &lift_d1::PlayScriptAnimationSequence},
                 {0x01106A68u, &lift_d1::CreateScriptAnimationSequence},

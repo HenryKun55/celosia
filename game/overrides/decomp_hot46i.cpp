@@ -90,6 +90,7 @@
 #include "sotc_p2.h"
 #include "y3_objanim.h"
 #include "t4b_hooks.h" // round T4b
+#include "partclock_exact.h" // round NB20: the part callees 01107220 / 01103AE8 exact
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -1308,3 +1309,7 @@ SOTC_DECOMP_FUNCTION(0x0110A130u, ExecObjectAnimation, decomp_hot46i::execObject
 SOTC_DECOMP_FUNCTION(0x01103FC8u, updateObjectGeo, decomp_hot46i::updateObjectGeo);
 SOTC_DECOMP_FUNCTION(0x010B1458u, GetObjectAnimationFloatFrame, decomp_hot46i::getObjectAnimationFloatFrame);
 SOTC_DECOMP_FUNCTION(0x010B2A20u, GetMotionDirectResourceNodeQuaternionPosFloatFrame, decomp_hot46i::directNodeQuatPos);
+// Round NB20: the two part callees above (kAnimTimeStep, kPartClock) exact (partclock_exact.h, tools/nb20_partcheck.py); they
+// hold their slots (01103AE8's lifted D3 copy and 01107220's generated body no longer run).
+SOTC_DECOMP_FUNCTION(0x01107220u, manager_sub_01107220, partclock_exact::animTimeStep);
+SOTC_DECOMP_FUNCTION(0x01103AE8u, manager_sub_01103AE8, partclock_exact::partClock);

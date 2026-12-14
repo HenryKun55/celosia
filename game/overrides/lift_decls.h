@@ -1246,8 +1246,6 @@ namespace lift_d1
     LiftFn SetLayoutClassRootQuaternion;
     LiftFn SetLayoutClassScaleElem;
     LiftFn SetLayoutDisplayFlag;
-    LiftFn SetLayoutObjAccessSwitch;
-    LiftFn SetLayoutObjAccessSwitchThisObjOnly;
     LiftFn SetLayoutObjCollisionEnableFlag;
     LiftFn SetLayoutObjDebugResetFunc;
     LiftFn SetLayoutObjSubDispFunc;
@@ -3501,7 +3499,6 @@ namespace lift_d1
     LiftFn isysGetSubThreadWorkSize;
     LiftFn isysGetXffEntryPointPreRelocation;
     LiftFn isysGetXffWorkSize;
-    LiftFn isysGroupForFirst;
     LiftFn isysInitGroup;
     LiftFn isysInitISYSLetterObj;
     LiftFn isysInitModuleObjExisted;
@@ -3570,7 +3567,6 @@ namespace lift_d1
     LiftFn kernel_sub_001C2CE0;
     LiftFn kernel_sub_001C37F0;
     LiftFn kernel_sub_001C38D8;
-    LiftFn kernel_sub_001C6180;
     LiftFn kernel_sub_001C7AE0;
     LiftFn kernel_sub_001C80A0;
     LiftFn kernel_sub_001C8180;
@@ -3763,7 +3759,6 @@ namespace lift_d1
     LiftFn manager_sub_011031F8;
     LiftFn manager_sub_011034E8;
     LiftFn manager_sub_01103908;
-    LiftFn manager_sub_01103AE8;
     LiftFn manager_sub_01104868;
     LiftFn manager_sub_01104BA0;
     LiftFn manager_sub_01105938;

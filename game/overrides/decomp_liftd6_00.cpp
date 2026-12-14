@@ -6711,130 +6711,6 @@ L_10f10c8:
     }
 }
 
-// SetLayoutObjAccessSwitchThisObjOnly (0x10f2ba8-0x10f2c78)
-void SetLayoutObjAccessSwitchThisObjOnly(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x10F2BA8u, 0)) { t4b_hooks::resumed(runtime); SetLayoutObjAccessSwitchThisObjOnly_0x10f2ba8(rdram, ctx, runtime); return; } // (round T4b: its store not seen)
-    uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17);
-    const uint32_t t4bObject = (uint32_t)a0; // round T4b: the object (t4b_hooks.h)
-    bool df_sp = false;
-    sp = sp - 0x20u; df_sp = true;
-    WRITE64_B(sp, 8, s1);
-    WRITE64_B(sp, 0, s0);
-    WRITE64_B(sp, 16, Ps2GprU64(ctx, 31));
-    (v0 = (uint64_t)(uint32_t)((uint8_t)READ8_B((uint32_t)a0, 8)));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 4294967287))));
-    (v1 = (uint64_t)(((uint64_t)RC_U64X(v0) < (uint64_t)(int64_t)(int32_t)14) ? 1 : 0));
-    {
-        const bool c = (int64_t)v1 == 0;
-        (s1 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 2))));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)281 << 16))));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, (uint32_t)v0))));
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v1, 16944))));
-            {
-                const uint32_t jumpTarget = (uint32_t)v1;
-                Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1);
-                ctx->pc = jumpTarget;
-                switch (jumpTarget) { case 0x10F2BE8u: goto L_10f2be8; case 0x10F2BF0u: goto L_10f2bf0; case 0x10F2C00u: goto L_10f2c00; case 0x10F2C18u: goto L_10f2c18; case 0x10F2C28u: goto L_10f2c28; case 0x10F2C30u: goto L_10f2c30; default: break; }
-                PS2_JUMP_GUEST(jumpTarget);
-                return;
-            }
-L_10f2be8:
-            (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 32))));
-            goto L_10f2c34;
-L_10f2bf0:
-            {
-                ra = 0x10F2BF8u;
-                Ps2SetGpr64(ctx, 31, sx64(ra));
-                ctx->pc = 0x110D058u;
-                if (!PS2_CALL_GUEST_KNOWN(0x110D058u, GetScriptLayoutClass_0x110d058, 0x10F2BF8u, 0x10F2BF0u, DirectCall, "JAL")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_sp = false;
-            (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 112))));
-            goto L_10f2c34;
-L_10f2c00:
-            {
-                ra = 0x10F2C08u;
-                Ps2SetGpr64(ctx, 31, sx64(ra));
-                ctx->pc = 0x1162E08u;
-                if (!PS2_CALL_GUEST_DIRECT_NOCHK(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj, 0x10F2C08u, 0x10F2C00u, DirectCall, "JAL")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_sp = false;
-            {
-                ra = 0x10F2C10u;
-                (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-                Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-                ctx->pc = 0x1162F08u;
-                if (!PS2_CALL_GUEST_DIRECT_NOCHK(0x1162F08u, lift_d1::get_camera_obj_layout_class, 0x10F2C10u, 0x10F2C08u, DirectCall, "JAL")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_sp = false;
-            (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-            goto L_10f2c34;
-L_10f2c18:
-            {
-                ra = 0x10F2C20u;
-                Ps2SetGpr64(ctx, 31, sx64(ra));
-                ctx->pc = 0x10F93F0u;
-                if (!PS2_CALL_GUEST_KNOWN(0x10F93F0u, GetLightClass_0x10f93f0, 0x10F2C20u, 0x10F2C18u, DirectCall, "JAL")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_sp = false;
-            (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-            goto L_10f2c34;
-L_10f2c28:
-            (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 144))));
-            goto L_10f2c34;
-        }
-    }
-L_10f2c30:
-    (s0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_10f2c34:
-    {
-        const bool c = (int64_t)s0 == 0;
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int8_t)READ8_B((uint32_t)s0, 440))));
-            // Round T4b: the host access byte (the guest byte ends equal to (uint8_t)a1 whether or not it is stored).
-            t4b_hooks::flag(runtime, t4bObject, 2, (uint8_t)(uint32_t)s1, false);
-            {
-                const bool c = (int64_t)v0 == (int64_t)s1;
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (!c) {
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 384))));
-                    {
-                        const bool c = (int64_t)v0 == 0;
-                        WRITE8_B((uint32_t)s0, 440, (uint8_t)(uint32_t)s1);
-                        if (!c) {
-                            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 376))));
-                            {
-                                ra = 0x10F2C60u;
-                                (a1 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
-                                Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1);
-                                ctx->pc = 0x11394C0u;
-                                if (!PS2_CALL_GUEST_DIRECT(0x11394C0u, lift_d1::SetClothAccessSwitch, 0x10F2C60u, 0x10F2C58u, DirectCall, "JAL")) { return; }
-                            }
-                            s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_sp = false;
-                        }
-                    }
-                    (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-                }
-            }
-        }
-    }
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 17, v); s1 = (uint64_t)v; } // restore s1
-    { const uint64_t v = READ64_B(sp, 16); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x20u; df_sp = true;
-        Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1);
-        ctx->pc = target;
-        return;
-    }
-}
-
 // LoopExecPreLightColMan (0x10f5cf8-0x10f5f60)
 void LoopExecPreLightColMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -8371,7 +8247,7 @@ L_1103f08:
                         f12 = FPU_MOV_S(f20);
                         ctx->f[12] = f12; ctx->f[20] = f20; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 18, s2); if (df_s3) Ps2SetGpr64(ctx, 19, sx64(s3)); Ps2SetGpr64(ctx, 2, v0); if (df_s4) Ps2SetGpr64(ctx, 20, sx64(s4)); Ps2SetGpr64(ctx, 22, s6); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 30, fp); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1);
                         ctx->pc = 0x1103AE8u;
-                        if (!PS2_CALL_GUEST_KNOWN(0x1103AE8u, lift_d1::manager_sub_01103AE8, 0x1103F38u, 0x1103F30u, DirectCall, "JAL")) { return; }
+                        if (!PS2_CALL_GUEST_KNOWN(0x1103AE8u, manager_sub_01103AE8_0x1103ae8, 0x1103F38u, 0x1103F30u, DirectCall, "JAL")) { return; }
                     }
                     f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; at = Ps2GprU32(ctx, 1); t2 = Ps2GprU64(ctx, 10); t3 = Ps2GprU64(ctx, 11); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU32(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU32(ctx, 9); hi = ctx->hi; lo = ctx->lo; df_at = false; df_v1 = false; df_s3 = false; df_s4 = false;
                     (a0 = (uint64_t)((uint64_t)s7 + (uint64_t)0ULL));
@@ -8510,7 +8386,6 @@ SOTC_DECOMP_LIFT_FUNCTION_D6(0x010F0E08u, FlushLayoutObj, lift_d1::FlushLayoutOb
 SOTC_DECOMP_LIFT_FUNCTION_D6(0x010F0F18u, FlushLayoutObjImmediate, lift_d1::FlushLayoutObjImmediate, FlushLayoutObjImmediate_0x10f0f18);
 SOTC_DECOMP_LIFT_FUNCTION_D6(0x010F1630u, CreateLayoutObj, lift_d1::CreateLayoutObj, CreateLayoutObj_0x10f1630);
 SOTC_DECOMP_LIFT_FUNCTION_D6(0x010F1B50u, InitLayoutObj, lift_d1::InitLayoutObj, InitLayoutObj_0x10f1b50);
-SOTC_DECOMP_LIFT_FUNCTION_D6(0x010F2BA8u, SetLayoutObjAccessSwitchThisObjOnly, lift_d1::SetLayoutObjAccessSwitchThisObjOnly, SetLayoutObjAccessSwitchThisObjOnly_0x10f2ba8);
 SOTC_DECOMP_LIFT_FUNCTION_D6(0x010F3670u, manager_sub_010F3670, lift_d1::manager_sub_010F3670, manager_sub_010F3670_0x10f3670);
 SOTC_DECOMP_LIFT_FUNCTION_D6(0x010F3798u, manager_sub_010F3798, lift_d1::manager_sub_010F3798, manager_sub_010F3798_0x10f3798);
 SOTC_DECOMP_LIFT_FUNCTION_D6(0x010F37B0u, manager_sub_010F37B0, lift_d1::manager_sub_010F37B0, manager_sub_010F37B0_0x10f37b0);

@@ -20,8 +20,9 @@
 // owns it already (the display walk and the collision walks do): the depth
 // goes up and back down, no semaphore call. Otherwise (and for anything
 // that would write outside the table's sane state: an empty free list, a
-// zero group or object, a broken list) the recompiled function (the add's:
-// its exact body, isys_add_exact.h) runs from
+// zero group or object, a broken list) the recompiled function (the add's,
+// ForFirst's, ForExit's: their exact bodies, isys_add_exact.h /
+// isys_for_exact.h) runs from
 // its start, nothing written before; GetThreadId (no side effects) is all
 // that ran. iosDlLockObj's fallback sets the registers and frame its
 // recompiled code has at that call (its return label may resume there
@@ -31,6 +32,7 @@
 #include "s11rt.h"
 #include "w1_disp.h" // round W1
 #include "runtime/ps2_diag.h"
+#include "isys_link_exact.h" // round NB20: kernel_sub_001C6180 / 001C6408 exact
 
 #include "ps2_runtime_macros.h"
 #include "ps2_syscalls.h"
@@ -78,7 +80,6 @@ namespace decomp_isys
     }
     inline uint32_t linkAt(uint16_t index) { return index == 0u ? 0u : kBase + static_cast<uint32_t>(index) * 0x18u; }
     // A link address the code could form (in the table's range, main RAM).
-    inline bool sane(uint32_t link) { return link >= kBase && link < kBase + 0x10000u * 0x18u && M::ok(link, 0x18u); }
 
     // SOTC_ISYS_STATS=1 (measuring): how the lock was found, every 100 000 calls.
     void stat(int how)
@@ -169,29 +170,6 @@ namespace decomp_isys
         std::memcpy(rdram + ((sp + raAt) & PS2_RAM_MASK), &r, 8);
     }
 
-    // kernel_sub_001C6180 with a2 = 1 (after `prev`; 0: the group's only
-    // link): the link put into its group's list.
-    void insertAfter(const M &m, uint32_t prev, uint32_t link)
-    {
-        if (prev == 0u)
-        {
-            const uint32_t group = m.u32(link + 4u);
-            m.put16(group, indexOf(link));
-            m.put16(group + 2u, indexOf(link));
-            m.put16(link + 0x10u, 0u);
-            m.put16(link + 0xEu, 0u);
-            return;
-        }
-        m.put16(link + 0x10u, indexOf(prev));
-        const uint16_t next = m.u16(prev + 0xEu);
-        m.put16(link + 0xEu, next);
-        if (next == 0u)
-            m.put16(m.u32(prev + 4u) + 2u, indexOf(link));
-        else
-            m.put16(linkAt(next) + 0x10u, indexOf(link));
-        m.put16(prev + 0xEu, indexOf(link));
-    }
-
     // isysAddGroupWithLinkParam's slot (round D2's core, else the exact body: end of file's D2 section).
     void addGroupSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 
@@ -203,154 +181,6 @@ namespace decomp_isys
         if (runtime->guestFunctionAt(kAdd) == &addGroupSw)
             return addGroupSw(rdram, ctx, runtime);
         sotc_decomp::callGuest(rdram, ctx, runtime, kAdd, GPR_U32(ctx, 31), GPR_U32(ctx, 29));
-    }
-
-    void insert(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const M m{rdram};
-        const uint32_t prev = GPR_U32(ctx, 4), link = GPR_U32(ctx, 5), mode = GPR_U32(ctx, 6);
-        // Mode 1 (after prev) is the add's; the rest (and odd links) recompiled.
-        if (GPR_U64(ctx, 6) != 1u || mode != 1u || !sane(link) || (prev != 0u && !sane(prev)))
-        {
-            ctx->pc = kInsert;
-            return sotc_decomp::recompiled(kInsert)(rdram, ctx, runtime);
-        }
-        if (prev == 0u && !M::ok(m.u32(link + 4u), 4u))
-        {
-            ctx->pc = kInsert;
-            return sotc_decomp::recompiled(kInsert)(rdram, ctx, runtime);
-        }
-        if (prev != 0u)
-        {
-            const uint16_t n = m.u16(prev + 0xEu);
-            if ((n == 0u && !M::ok(m.u32(prev + 4u), 4u)) || (n != 0u && !sane(linkAt(n))))
-            {
-                ctx->pc = kInsert;
-                return sotc_decomp::recompiled(kInsert)(rdram, ctx, runtime);
-            }
-        }
-        insertAfter(m, prev, link);
-        // v0 as the original leaves it: the link's index product (mult's
-        // 32-bit result, sign-extended).
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(link - kBase) >> 3) * 0xAAAAAAABu));
-        returnTo(ctx);
-    }
-
-    // kernel_sub_001C6408: a link taken out of its group's and its object's
-    // lists and pushed on the free list (+0 zeroed, +0xc cleared). An object
-    // 0, or an index out of the table: the recompiled code.
-    void remove(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const M m{rdram};
-        const uint32_t link = GPR_U32(ctx, 4);
-        auto recompiled = [&]()
-        {
-            ctx->pc = kRemove;
-            return sotc_decomp::recompiled(kRemove)(rdram, ctx, runtime);
-        };
-        if (!sane(link))
-            return recompiled();
-        const uint32_t group = m.u32(link + 4u), object = m.u32(link);
-        const uint16_t next = m.u16(link + 0xEu), prev = m.u16(link + 0x10u), objNext = m.u16(link + 0x12u), objPrev = m.u16(link + 0x14u);
-        if (object == 0u || !M::ok(object, 0x10u) || (group != 0u && !M::ok(group, 4u)) || (next && !sane(linkAt(next))) || (prev && !sane(linkAt(prev))) ||
-            (objNext && !sane(linkAt(objNext))) || (objPrev && !sane(linkAt(objPrev))))
-            return recompiled();
-        if (next != 0u)
-            m.put16(linkAt(next) + 0x10u, m.u16(link + 0x10u));
-        else if (group != 0u)
-            m.put16(group + 2u, m.u16(link + 0x10u));
-        if (const uint16_t p = m.u16(link + 0x10u); p != 0u)
-            m.put16(linkAt(p) + 0xEu, m.u16(link + 0xEu));
-        else if (group != 0u)
-            m.put16(group, m.u16(link + 0xEu));
-        if (const uint16_t n = m.u16(link + 0x12u); n != 0u)
-            m.put16(linkAt(n) + 0x14u, m.u16(link + 0x14u));
-        else
-            m.put16(object + 0xEu, m.u16(link + 0x14u));
-        if (const uint16_t p = m.u16(link + 0x14u); p != 0u)
-            m.put16(linkAt(p) + 0x12u, m.u16(link + 0x12u));
-        else
-            m.put16(object + 0xCu, m.u16(link + 0x12u));
-        m.put32(link, 0u);
-        m.put8(link + 0xCu, 0u);
-        const uint32_t head = m.u32(kFree);
-        const int32_t product = head == 0u ? 0 : static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(head - kBase) >> 3) * 0xAAAAAAABu);
-        m.put16(link + 0xEu, static_cast<uint16_t>(product));
-        m.put32(kFree, link);
-        SET_GPR_S32(ctx, 2, product);
-        returnTo(ctx);
-    }
-
-    void forFirst(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const M m{rdram};
-        const uint32_t group = GPR_U32(ctx, 4), spIn = GPR_U32(ctx, 29), ra = GPR_U32(ctx, 31);
-        auto recompiled = [&]()
-        {
-            ctx->pc = kForFirst;
-            SET_GPR_U32(ctx, 4, group);
-            return sotc_decomp::recompiled(kForFirst)(rdram, ctx, runtime);
-        };
-        if (!M::ok(group, 2u))
-            return recompiled();
-        // A dry walk first (reads only): every link and object sane.
-        uint32_t found = 0u;
-        for (uint32_t link = linkAt(m.u16(group)), steps = 0; link != 0u; link = linkAt(m.u16(link + 0xEu)))
-        {
-            if (!sane(link) || ++steps > 0x10000u)
-                return recompiled();
-            if (m.u8(link + 0xCu) != 0u)
-                continue;
-            const uint32_t object = m.u32(link);
-            if (!M::ok(object, 0x10u))
-                return recompiled();
-            if ((m.u16(object + 0xAu) & 1u) != 0u)
-                continue;
-            found = link;
-            break;
-        }
-        if (acquire(m, rdram, ctx, runtime) == Lock::No)
-            return recompiled();
-        if (found != 0u)
-        {
-            const uint32_t object = m.u32(found);
-            m.put8(object + 9u, static_cast<uint8_t>(m.u8(object + 9u) + 1u));
-        }
-        if (release(m))
-        {
-            // The frame (sp - 0x30: s0..s3, ra at 0x20), s0 the result.
-            const uint32_t frame = spIn - 0x30u;
-            saveFrame(rdram, ctx, frame, 4, 0x20u);
-            const uint64_t s0 = GPR_U64(ctx, 16);
-            SET_GPR_U32(ctx, 16, found);
-            signal(m, rdram, ctx, runtime, 0x001C723Cu, frame);
-            SET_GPR_U64(ctx, 16, s0);
-            SET_GPR_U32(ctx, 29, spIn);
-            SET_GPR_U32(ctx, 31, ra);
-        }
-        SET_GPR_U64(ctx, 2, found);
-        returnTo(ctx);
-    }
-
-    void forExit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const M m{rdram};
-        const uint32_t object = GPR_U32(ctx, 4), spIn = GPR_U32(ctx, 29), ra = GPR_U32(ctx, 31);
-        if (!M::ok(object, 0x10u) || acquire(m, rdram, ctx, runtime) == Lock::No)
-        {
-            ctx->pc = kForExit;
-            SET_GPR_U32(ctx, 4, object);
-            return sotc_decomp::recompiled(kForExit)(rdram, ctx, runtime);
-        }
-        const uint32_t b = m.u8(object + 9u);
-        m.put8(object + 9u, static_cast<uint8_t>(b - 1u));
-        // v0: lbu + 0xff (addiu, not wrapped to a byte).
-        SET_GPR_U64(ctx, 2, b + 0xFFu);
-        if (release(m))
-            signal(m, rdram, ctx, runtime, ra, spIn); // the original's tail jump (j SignalSema)
-        SET_GPR_U32(ctx, 29, spIn);
-        SET_GPR_U32(ctx, 31, ra);
-        returnTo(ctx);
     }
 
     // iosDlLockObj (0x1c00c8): isysObjDeleteLock (the object's +8 bits 17..
@@ -400,21 +230,23 @@ namespace decomp_isys
     void forExitSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     SOTC_DECOMP_FUNCTION(kAdd, isysAddGroupWithLinkParam, addGroupSw);
     SOTC_DECOMP_FUNCTION(kAddNoWait, isysAddGroupWithLinkParamNoWait, addGroupNoWait);
-    SOTC_DECOMP_FUNCTION(kInsert, kernel_sub_001C6180, insert);
-    SOTC_DECOMP_FUNCTION(kRemove, kernel_sub_001C6408, remove);
+    SOTC_DECOMP_FUNCTION(kInsert, kernel_sub_001C6180, isys_link_exact::insert); // round NB20: the exact bodies
+    SOTC_DECOMP_FUNCTION(kRemove, kernel_sub_001C6408, isys_link_exact::remove);
     SOTC_DECOMP_FUNCTION(kForFirst, isysGroupForFirst, forFirstSw);
-    D1_ALIAS(kForFirst, isysGroupForFirst, forFirstSw, forFirst);
     SOTC_DECOMP_FUNCTION(kForExit, isysGroupForExit, forExitSw);
-    D1_ALIAS(kForExit, isysGroupForExit, forExitSw, forExit);
     void lockObjSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D3 (end of file)
     SOTC_DECOMP_FUNCTION(kLockObj, iosDlLockObj, lockObjSw);
     D1_ALIAS(kLockObj, iosDlLockObj, lockObjSw, lockObj);
 }
 
-// ---- Round D1 (d1native, SOTC_D1NATIVE=1): isysGroupForFirst / isysGroupForExit ------------------------------------------
+// ---- Round D1: isysGroupForFirst / isysGroupForExit; round NB20: the exact bodies behind them (isys_for_exact.h) --------
 // The group walk and the walk-count byte as typed cores on d1::Mem; the lock (GetThreadId / PollSema / SignalSema, the
-// scheduler's: a SignalSema can hand the CPU to a woken thread) stays the old helpers' calls, in the old order, with
-// the same frame and registers.
+// scheduler's: a SignalSema can hand the CPU to a woken thread) the old helpers' calls, in the old order, with the same frame
+// and registers. Every case a core declines (a link or object out of range, the lock another thread's: the original waits in
+// WaitSema, a plain call since round CO1) runs the exact body from the caller's state (only GetThreadId / PollSema ran
+// before: v0 and a0 put back).
+#include "isys_for_exact.h"
+
 namespace decomp_isys
 {
     D1_COUNTER(c_d1ForFirst, "isysGroupForFirst");
@@ -425,7 +257,7 @@ namespace decomp_isys
     inline bool d1Sane(uint32_t link) { return link >= kBase && link < kBase + 0x10000u * 0x18u && d1IsysOk(link, 0x18u); }
 
     // The group's first link not being removed (+0xc) whose object's +0xa bit 0 is clear (0: none). Reads only; false:
-    // a link or object out of range (the old fn then).
+    // a link or object out of range (the exact body then).
     bool forFirstFind(const d1::Mem m, uint32_t group, uint32_t &found)
     {
         found = 0u;
@@ -448,22 +280,8 @@ namespace decomp_isys
         }
         return true;
     }
-    // The walk count (+9) of the found link's object up by one.
-    inline void forFirstCount(const d1::Mem m, uint32_t found)
-    {
-        uint8_t *const n = m.at<uint8_t>(m.get<uint32_t>(found) + 9u);
-        *n = static_cast<uint8_t>(*n + 1u);
-    }
-    // The object's walk count down by one; v0 the old byte + 0xff (addiu, not wrapped).
-    inline uint32_t forExitCount(const d1::Mem m, uint32_t object)
-    {
-        uint8_t *const n = m.at<uint8_t>(object + 9u);
-        const uint32_t b = *n;
-        *n = static_cast<uint8_t>(b - 1u);
-        return b + 0xFFu;
-    }
 
-    void forFirstD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    void forFirstSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         ++c_d1ForFirst.n;
         const d1::Mem dm{rdram};
@@ -471,15 +289,19 @@ namespace decomp_isys
         const uint32_t group = GPR_U32(ctx, 4), spIn = GPR_U32(ctx, 29), ra = GPR_U32(ctx, 31);
         uint32_t found;
         if (!forFirstFind(dm, group, found))
-            return forFirst(rdram, ctx, runtime);
+            return isys_for_exact::forFirst(rdram, ctx, runtime);
+        const __m128i v0 = ctx->r[2], a0 = ctx->r[4];
         if (acquire(m, rdram, ctx, runtime) == Lock::No)
         {
-            ctx->pc = kForFirst;
-            SET_GPR_U32(ctx, 4, group);
-            return sotc_decomp::recompiled(kForFirst)(rdram, ctx, runtime);
+            ctx->r[2] = v0;
+            ctx->r[4] = a0;
+            return isys_for_exact::forFirst(rdram, ctx, runtime);
         }
-        if (found != 0u)
-            forFirstCount(dm, found);
+        if (found != 0u) // the found link's object's walk count (+9) up
+        {
+            uint8_t *const n = dm.at<uint8_t>(dm.get<uint32_t>(found) + 9u);
+            *n = static_cast<uint8_t>(*n + 1u);
+        }
         if (release(m))
         {
             // The frame (sp - 0x30: s0..s3, ra at 0x20), s0 the result.
@@ -496,40 +318,30 @@ namespace decomp_isys
         returnTo(ctx);
     }
 
-    void forExitD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    void forExitSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         ++c_d1ForExit.n;
         const M m{rdram};
         const uint32_t object = GPR_U32(ctx, 4), spIn = GPR_U32(ctx, 29), ra = GPR_U32(ctx, 31);
         if (!d1IsysOk(object, 0x10u))
-            return forExit(rdram, ctx, runtime);
+            return isys_for_exact::forExit(rdram, ctx, runtime);
+        const __m128i v0 = ctx->r[2], a0 = ctx->r[4];
         if (acquire(m, rdram, ctx, runtime) == Lock::No)
         {
-            ctx->pc = kForExit;
-            SET_GPR_U32(ctx, 4, object);
-            return sotc_decomp::recompiled(kForExit)(rdram, ctx, runtime);
+            ctx->r[2] = v0;
+            ctx->r[4] = a0;
+            return isys_for_exact::forExit(rdram, ctx, runtime);
         }
-        SET_GPR_U64(ctx, 2, forExitCount(d1::Mem{rdram}, object));
+        // The walk count down; v0 the old byte + 0xff (addiu, not wrapped).
+        uint8_t *const n = d1::Mem{rdram}.at<uint8_t>(object + 9u);
+        const uint32_t b = *n;
+        *n = static_cast<uint8_t>(b - 1u);
+        SET_GPR_U64(ctx, 2, b + 0xFFu);
         if (release(m))
             signal(m, rdram, ctx, runtime, ra, spIn); // the original's tail jump (j SignalSema)
         SET_GPR_U32(ctx, 29, spIn);
         SET_GPR_U32(ctx, 31, ra);
         returnTo(ctx);
-    }
-
-    void forFirstSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            forFirstD1(rdram, ctx, runtime);
-        else
-            forFirst(rdram, ctx, runtime);
-    }
-    void forExitSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            forExitD1(rdram, ctx, runtime);
-        else
-            forExit(rdram, ctx, runtime);
     }
 }
 
