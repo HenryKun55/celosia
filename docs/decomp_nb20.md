@@ -117,13 +117,17 @@ the exact bodies (nothing logs it); the host checks stand for the exact bodies' 
 |---|---:|---:|
 | lifted batches (with lift_decls.h) | 181 401 | 180 432 (-969) |
 | typed_a* | 3 581 | 3 548 (-33) |
-| other overrides (hand code) | 114 735 | 115 154 (+419) |
+| other overrides (hand code) | 114 735 | 114 722 (-13) |
 | generated bodies compiled | 116 075 (824 files) | 114 710 (813 files, -1 365) |
 | stubs | 14 | 14 |
-| **GRAND TOTAL** | **415 808** | **413 858 (-1 950, -0.5 %)** |
+| **GRAND TOTAL** | **415 808** | **413 426 (-2 382, -0.6 %)** |
 
 By layer: the five lifted copies -969 and two typed bodies -33; eleven generated bodies -1 365 (01103AE8's was already left out);
-the hand code +419 (the five headers and the new holder, 1 415 lines, against the deleted cores and variants).
+the hand code -13 (the five headers and the new holder, 1 415 lines, against the deleted cores and variants, and the hot order's 261
+dead lines: 432 counted references).
+
+Corrected in NB21: the first version of this table said other 115 154 / total 413 858 (-1 950), counted on nb20a's tree before
+the hot order's 261 dead lines were dropped; `tools/grand_total.py` on the committed tree (366660c0) prints 114 722 / 413 426.
 
 ## 7. What is left by weight
 
