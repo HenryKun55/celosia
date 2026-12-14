@@ -32,6 +32,9 @@ namespace dc2
                 return;
             }
         }
+        else
+            pf10::probe::count(pf10::probe::kCloth, false, 30u); // (round PF10's probe: not offered to the native driver)
+        const pf10::probe::Scope probe(pf10::probe::kCloth, false, 31u); // the old driver (D1)
         entryDynamicsD1(rdram, ctx, runtime);
     }
 } // namespace dc2

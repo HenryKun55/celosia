@@ -72,6 +72,7 @@
 // CheckLetter's loop checkpoint is left out; GetScriptClass takes the
 // recompiled code (before any store) for a jump table entry it does not know.
 #include "sotc_decomp.h"
+#include "cw1_coll.h"
 #include "d1_native.h"
 #include "sotc_pf141.h"
 
@@ -252,6 +253,7 @@ namespace decomp_scriptvm3
         }
         else
             callGuest(rdram, ctx, runtime, jalTarget(rdram, 0x013CFC50u), 0x013CFC58u, kWorkStack); // ExecCharaGeometry
+        cw1::pf7Kick(rdram, runtime, GPR_U32(ctx, 16)); // round PF7: a colossus' posed parts to the worker
         move(ctx, 4, 16);
         callGuest(rdram, ctx, runtime, jalTarget(rdram, 0x013CFC58u), 0x013CFC60u, kWorkStack); // GetLayoutClass
         SET_GPR_S32(ctx, 4, (int32_t)READ32(GPR_U32(ctx, 2) + 0x134u)); // the layout's area

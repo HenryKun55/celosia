@@ -70,6 +70,7 @@
 // GPRs the VU0 moves read, are set; at / v1 / a0 ... in between are not),
 // the loop's EE checkpoint (left out).
 #include "sotc_decomp.h"
+#include "pf10.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -163,7 +164,15 @@ namespace decomp_hot47d
         const uint64_t entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0x110u;
         const uint64_t spX = sx(sp); // daddu rX, sp: the register's 64-bit value
-        auto call = [&](uint32_t target, uint32_t ret) { callGuest(rdram, ctx, runtime, target, ret, sp); };
+        // round PF10 (SOTC_PF10_PROBE): the whole and each callee, by the object (P the player)
+        const pf10::probe::Object probeObj(GPR_U32(ctx, 4));
+        const bool probePlayer = pf10::probe::playerNow();
+        const pf10::probe::Scope probeWhole(pf10::probe::kWhole, probePlayer, kSelf);
+        auto call = [&](uint32_t target, uint32_t ret)
+        {
+            const pf10::probe::Scope probe(pf10::probe::kRoot, probePlayer, target);
+            callGuest(rdram, ctx, runtime, target, ret, sp);
+        };
 
         // The prologue: the saves, s2 = t1, s4 = a2, s5 = a3, s6 = the kind
         // words' lui, fp = a1, f23..f20 = f12..f15, a0 / t0 into the frame.

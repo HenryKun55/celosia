@@ -11,6 +11,7 @@
 // row pointers, so there is nothing to gather or publish for them. The pins' bone matrices come from the owner's host
 // t2::Character (T2's layout output, `scaled`) when T2's last layout of it published them, else from its buffer.
 #include "t2_chara.h"
+#include "pf10.h"
 #include "decomp_group.h"
 #include "runtime/ee_scheduler.h"
 
@@ -168,6 +169,33 @@ namespace dc2
                 ranges.push_back({a, n});
                 bytes.insert(bytes.end(), ram + a, ram + a + n);
             }
+            // Round PF10 (SOTC_PF10_CLOTHPLAN): the words of those bytes the conversion's values and tests come from (a mask
+            // for a half word). The records read above hold more than that (a pin entry's +4 .. +0x10, a row parameter's
+            // +0x1C .. +0x24, the grid's +2, +0x10, +0x24): the conversion is the same while these words are.
+            struct Used
+            {
+                uint32_t at, mask, value;
+            };
+            std::vector<Used> usedWords;
+            void use(const uint8_t *ram, uint32_t a, uint32_t words, uint32_t mask = ~0u)
+            {
+                for (uint32_t i = 0; i < words; ++i)
+                {
+                    const uint32_t at = a + i * 4u;
+                    usedWords.push_back({at, mask, g32(ram, at) & mask});
+                }
+            }
+            bool sameUsed(const uint8_t *ram) const
+            {
+                for (const Used &u : usedWords)
+                {
+                    uint32_t v;
+                    std::memcpy(&v, ram + u.at, 4);
+                    if ((v & u.mask) != u.value)
+                        return false;
+                }
+                return true;
+            }
             bool same(const uint8_t *ram) const
             {
                 size_t o = 0;
@@ -186,8 +214,10 @@ namespace dc2
 
         bool convert(const uint8_t *ram, uint32_t cloth, Entry &e)
         {
+            pf10::probe::count(pf10::probe::kCloth, false, 3u);
             e.ranges.clear();
             e.bytes.clear();
+            e.usedWords.clear();
             e.rows.clear();
             e.pins.clear();
             if (!inB(cloth, 0x90u))
@@ -207,6 +237,13 @@ namespace dc2
             e.read(ram, cloth + 0xCu, 4u);
             e.read(ram, grid, 0x2Cu);
             e.read(ram, params, static_cast<uint32_t>(rows) * 0x24u);
+            e.use(ram, cloth, 1u);
+            e.use(ram, cloth + 0xCu, 1u);
+            e.use(ram, grid, 1u, 0xFFFFu); // the type (a half word)
+            e.use(ram, grid + 4u, 3u);     // rows, cols, spread0
+            e.use(ram, grid + 0x14u, 4u);  // gravity, damping, spread, the wind's scale
+            e.use(ram, grid + 0x28u, 1u);  // the row parameters
+            e.use(ram, params + 4u, 2u);   // row 0's length and 1 / max
             const uint32_t bytes = static_cast<uint32_t>(cols) * 16u;
             e.bufA.resize(rows);
             e.bufB.resize(rows);
@@ -219,6 +256,7 @@ namespace dc2
             {
                 const uint32_t rec = recs + static_cast<uint32_t>(i) * 0x18u;
                 e.read(ram, rec, 0x10u);
+                e.use(ram, rec, 4u);
                 e.bufA[i] = g32(ram, rec);
                 e.bufB[i] = g32(ram, rec + 4u);
                 e.vel[i] = g32(ram, rec + 8u);
@@ -228,6 +266,9 @@ namespace dc2
                 if (!inQ(e.nrm[i], bytes))
                     e.meshOk = false;
                 const uint32_t pr = params + static_cast<uint32_t>(i) * 0x24u;
+                e.use(ram, pr + 0xCu, 4u); // the two pin lists (count, entries)
+                if (i + 1 < rows)
+                    e.use(ram, pr, 1u); // the limit record
                 t2::ClothRowDef d{};
                 for (int l = 0; l < 2; ++l) // 0: the end (+0xC), 1: the top (+0x14)
                 {
@@ -237,6 +278,11 @@ namespace dc2
                     if (n < 1 || n > 64 || !inQ(ents, static_cast<uint64_t>(n) * 0x20u))
                         return false;
                     e.read(ram, ents, static_cast<uint32_t>(n) * 0x20u);
+                    for (int32_t k = 0; k < n; ++k)
+                    {
+                        e.use(ram, ents + static_cast<uint32_t>(k) * 0x20u, 1u);         // the bone
+                        e.use(ram, ents + static_cast<uint32_t>(k) * 0x20u + 0x10u, 4u); // the offset
+                    }
                     const uint16_t first = static_cast<uint16_t>(e.pins.size());
                     for (int32_t k = 0; k < n; ++k)
                     {
@@ -262,6 +308,7 @@ namespace dc2
                     if (inB(lim, 8u))
                     {
                         e.read(ram, lim, 8u);
+                        e.use(ram, lim, 2u);
                         d.limLength = gf(ram, lim);
                         d.limMaxInv = gf(ram, lim + 4u);
                     }
@@ -299,47 +346,166 @@ namespace dc2
             }
             return true;
         }
+        // Round PF10: two conversions the same (the check)
+        bool sameEntry(const Entry &a, const Entry &b)
+        {
+            auto vec = [](const auto &x, const auto &y) { return x.size() == y.size() && (x.empty() || std::memcmp(x.data(), y.data(), x.size() * sizeof x[0]) == 0); };
+            const t2::Cloth &p = a.c, &q = b.c;
+            return p.rows == q.rows && p.cols == q.cols && p.type == q.type && std::memcmp(&p.spread0, &q.spread0, 7u * sizeof(float)) == 0 && p.maxBone == q.maxBone &&
+                   a.meshOk == b.meshOk && a.strandsOk == b.strandsOk && vec(a.rows, b.rows) && vec(a.pins, b.pins) && vec(a.bufA, b.bufA) && vec(a.bufB, b.bufB) &&
+                   vec(a.vel, b.vel) && vec(a.nrm, b.nrm) && vec(a.pA, b.pA) && vec(a.pB, b.pB) && vec(a.pV, b.pV) && vec(a.pN, b.pN);
+        }
+        // A kept cloth still the conversion of the bytes now: the bytes it read (the old test), or with SOTC_PF10_CLOTHPLAN
+        // the words its values come from. The check: when the words are the same but the bytes are not, the conversion the
+        // old test would make is made on the side and compared with the kept one.
+        bool convert(const uint8_t *ram, uint32_t cloth, Entry &e);
+        bool validate(const uint8_t *ram, uint32_t cloth, Entry &e)
+        {
+            if (!pf10::active(pf10::kClothPlan))
+                return e.same(ram);
+            if (!e.sameUsed(ram))
+            {
+                pf10::probe::count(pf10::probe::kCloth, false, 6u);
+                return false;
+            }
+            if (pf10::probe::on() && !e.same(ram))
+                pf10::probe::count(pf10::probe::kCloth, false, 5u); // a conversion the old test makes again
+            if (pf10::check())
+            {
+                // every kept cloth against a conversion made now on the side
+                static Entry *side = new Entry();
+                const bool ok = convert(ram, cloth, *side);
+                pf10::checked(pf10::kClothPlan, ok && sameEntry(*side, e), "a cloth's conversion");
+            }
+            return true;
+        }
+        // A kept cloth, validated once a game frame (converted again when it is not the same).
+        Entry *keep(const uint8_t *ram, uint32_t cloth, Entry *e, uint64_t fr)
+        {
+            e->used = ++g_useTick;
+            if (e->checked != fr)
+            {
+                e->checked = fr;
+                ++g_validated;
+                pf10::probe::count(pf10::probe::kCloth, false, 4u);
+                if (!validate(ram, cloth, *e))
+                {
+                    ++g_stale;
+                    if (!convert(ram, cloth, *e))
+                    {
+                        e->cloth = 0;
+                        return nullptr;
+                    }
+                    ++g_made;
+                }
+            }
+            return e;
+        }
+        // Round PF10 (SOTC_PF10_CLOTHPLAN): the cache holds kEntriesPf10 cloths (64 before) and is found by the cloth's address
+        // (g_index) instead of a walk over every slot. The cache decides only which conversions are made again, and a
+        // conversion of the same words is the same (validate): the same entries come out. With the switch off (the A/B's odd
+        // frames): the first 64 slots walked as before; the index is kept for every conversion either way.
+        constexpr int kEntriesPf10 = 256;
+        Entry *g_entryPf10[kEntriesPf10 - kEntries] = {};
+        inline Entry *&entrySlot(int i) { return i < kEntries ? g_entry[i] : g_entryPf10[i - kEntries]; }
+        struct Index
+        {
+            uint32_t cloth[2 * kEntriesPf10];
+            int16_t slot[2 * kEntriesPf10];
+            static uint32_t h(uint32_t c) { return (c * 0x9E3779B1u) >> 23; } // 9 bits
+            int find(uint32_t c) const
+            {
+                for (uint32_t i = h(c), n = 0; n < 2u * kEntriesPf10; ++n, i = (i + 1u) & (2u * kEntriesPf10 - 1u))
+                {
+                    if (cloth[i] == c)
+                        return slot[i];
+                    if (cloth[i] == 0u)
+                        return -1;
+                }
+                return -1;
+            }
+            void put(uint32_t c, int s)
+            {
+                for (uint32_t i = h(c), n = 0; n < 2u * kEntriesPf10; ++n, i = (i + 1u) & (2u * kEntriesPf10 - 1u))
+                    if (cloth[i] == c || cloth[i] == 0u || cloth[i] == ~0u)
+                    {
+                        cloth[i] = c;
+                        slot[i] = static_cast<int16_t>(s);
+                        return;
+                    }
+            }
+            void drop(uint32_t c, int s)
+            {
+                for (uint32_t i = h(c), n = 0; n < 2u * kEntriesPf10; ++n, i = (i + 1u) & (2u * kEntriesPf10 - 1u))
+                {
+                    if (cloth[i] == 0u)
+                        return;
+                    if (cloth[i] == c && slot[i] == s)
+                    {
+                        cloth[i] = ~0u; // (a tombstone)
+                        return;
+                    }
+                }
+            }
+        };
+        Index *g_index = nullptr;
         Entry *entryFor(const uint8_t *ram, uint32_t cloth)
         {
             const uint64_t fr = tick();
+            if (!g_index)
+                g_index = new Index{};
+            const bool big = pf10::active(pf10::kClothPlan);
             int slot = 0;
-            uint64_t best = ~0ull;
-            for (int i = 0; i < kEntries; ++i)
+            if (big)
             {
-                Entry *e = g_entry[i];
-                if (e && e->cloth == cloth)
+                const int s = g_index->find(cloth);
+                if (s >= 0 && entrySlot(s) && entrySlot(s)->cloth == cloth)
                 {
-                    e->used = ++g_useTick;
-                    if (e->checked != fr)
-                    {
-                        e->checked = fr;
-                        ++g_validated;
-                        if (!e->same(ram))
-                        {
-                            ++g_stale;
-                            if (!convert(ram, cloth, *e))
-                            {
-                                e->cloth = 0;
-                                return nullptr;
-                            }
-                            ++g_made;
-                        }
-                    }
+                    Entry *e = keep(ram, cloth, entrySlot(s), fr);
+                    if (!e)
+                        g_index->drop(cloth, s);
                     return e;
                 }
-                const uint64_t u = (!e || e->cloth == 0u) ? 0u : e->used;
-                if (u < best)
-                    best = u, slot = i;
+                uint64_t best = ~0ull;
+                for (int i = 0; i < kEntriesPf10; ++i)
+                {
+                    const Entry *e = entrySlot(i);
+                    const uint64_t u = (!e || e->cloth == 0u) ? 0u : e->used;
+                    if (u < best)
+                        best = u, slot = i;
+                }
             }
-            Entry *e = g_entry[slot];
-            if (!e)
-                e = g_entry[slot] = new Entry();
+            else
+            {
+                uint64_t best = ~0ull;
+                for (int i = 0; i < kEntries; ++i)
+                {
+                    Entry *e = g_entry[i];
+                    if (e && e->cloth == cloth)
+                    {
+                        Entry *k = keep(ram, cloth, e, fr);
+                        if (!k)
+                            g_index->drop(cloth, i);
+                        return k;
+                    }
+                    const uint64_t u = (!e || e->cloth == 0u) ? 0u : e->used;
+                    if (u < best)
+                        best = u, slot = i;
+                }
+            }
+            Entry *&at = entrySlot(slot);
+            if (!at)
+                at = new Entry();
+            Entry *e = at;
+            if (e->cloth != 0u)
+                g_index->drop(e->cloth, slot);
             e->cloth = cloth;
             if (!convert(ram, cloth, *e))
             {
                 e->cloth = 0;
                 return nullptr;
             }
+            g_index->put(cloth, slot);
             ++g_made;
             e->checked = fr;
             e->used = ++g_useTick;
@@ -675,20 +841,54 @@ namespace dc2
             return true;
         }
 
+        // (round PF10's probe: why a plan declines, the cloth table's keys 10 ..)
+        inline bool declined(uint32_t why)
+        {
+            pf10::probe::count(pf10::probe::kCloth, false, why);
+            return false;
+        }
+        // Round PF10 (SOTC_PF10_CLOTHPLAN): a type-1 cloth without a callback is declined (the old driver runs it) before its
+        // entry is looked up, validated and its rows viewed: the type from the grid's half word, the word the conversion takes
+        // it from (in the fight ~30 of the ~55 plans a frame are these). Declined either way when the cloth does not convert.
+        // The check: the entry looked up as before and its decision compared.
+        inline bool typeOneBare(const uint8_t *ram, const DynCall &k)
+        {
+            if (k.callback != 0u || !inB(k.cloth, 0x90u))
+                return false;
+            const uint32_t grid = g32(ram, k.cloth);
+            if (!inB(grid, 0x2Cu))
+                return false;
+            int16_t type;
+            std::memcpy(&type, ram + grid, 2);
+            return type == 1;
+        }
         bool plan(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, DynPlan &p)
         {
+            if (pf10::active(pf10::kClothPlan) && typeOneBare(ram, k))
+            {
+                if (pf10::check())
+                {
+                    const Entry *c = entryFor(ram, k.cloth);
+                    pf10::checked(pf10::kClothPlan, c == nullptr || (c->c.type == 1 && k.callback == 0u), "a type-1 cloth's early decline");
+                }
+                return declined(11u);
+            }
             Entry *e = entryFor(ram, k.cloth);
-            if (!e || (e->c.type == 1 && k.callback == 0u) || !views(ram, k.cloth, *e))
-                return false;
+            if (!e)
+                return declined(10u);
+            if (e->c.type == 1 && k.callback == 0u)
+                return declined(11u);
+            if (!views(ram, k.cloth, *e))
+                return declined(12u);
             if (e->c.type == 1 && !gatherString(ram, runtime, k, *e, p))
-                return ++g_declined[kString], false;
+                return ++g_declined[kString], declined(13u);
             const int need = e->c.maxBone + 1;
             const uint32_t owner = k.owner;
             if (!inB(owner, 0x1A0u))
-                return false;
+                return declined(14u);
             const uint32_t bonesAt = g32(ram, owner + 0x15Cu), windAt = g32(ram, owner + 0x19Cu);
             if (!inQ(bonesAt, static_cast<uint64_t>(need) * 64u) || !inB(windAt, 0x88u) || ((windAt + 0x70u) & 0xFu) != 0u)
-                return false;
+                return declined(15u);
             bool ok;
             switch (k.callback)
             {
@@ -705,7 +905,7 @@ namespace dc2
             default: ok = false; break;
             }
             if (!ok)
-                return false;
+                return declined(16u + (k.callback == y2::kStrands ? 1u : k.callback == z2::kCbKeep ? 2u : k.callback == z2::kCbThree ? 3u : k.callback == z2::kCbHead ? 4u : k.callback == z2::kCbPass ? 5u : 0u));
             t2::ClothDynIn &in = p.in;
             const float *hb = t2b::hostScaled(owner, bonesAt, need);
             in.bones = hb ? hb : gfp(ram, bonesAt);
@@ -741,9 +941,13 @@ namespace dc2
         bool dynamics(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, uint32_t &r, bool &rUsed)
         {
             DynPlan p;
-            if (!plan(ram, runtime, k, p))
-                return false;
+            {
+                const pf10::probe::Scope probe(pf10::probe::kCloth, false, 1u);
+                if (!plan(ram, runtime, k, p))
+                    return false;
+            }
             ++g_calls[p.item];
+            const pf10::probe::Scope probe(pf10::probe::kCloth, false, 7u);
             run(ram, p, r, rUsed);
             return true;
         }
