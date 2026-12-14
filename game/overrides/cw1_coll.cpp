@@ -3475,7 +3475,8 @@ for (int k = 0; k < 3; ++k)
 
         // ---- Round PF15 (SOTC_PF15_GATHER / _LATE): the camera's segment tests of one camera update read the group's objects
         // gathered once. A window: the game frame, the group, the count of other queries begun (none may run between: they belong
-        // to the game's logic, which moves things), no guest code run by a camera test's judges since it was made. Each entry is
+        // to the game's logic, which moves things; nor a work flush), no guest code run by a camera test's object, part or surface
+        // judge since it was made (the game's getters by call, GetLayoutClass and the id judge, read only). Each entry is
         // made when the window's first segment reaches the object, from what segObject reads there (the class without guest
         // code, its two enable bytes, the model, the scale, the position, the parts' spheres in world space through the part
         // matrices); the next segments of the window take it from there. The order of everything that has state (the judges,

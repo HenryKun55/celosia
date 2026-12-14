@@ -5463,14 +5463,15 @@ namespace decomp_collision
             uint32_t sp, start, end, user;
             uint32_t filter[4]; // object, part, surface (sphere), id
             bool matrices;      // the segment's matrices at sp / sp + 0x40 (GetArbitraryDirectionInverseMatrix), for a judge
-            bool guest = false; // round PF15: a judge or the class was asked by a guest call
+            uint32_t guest = 0u; // round PF15: guest calls made: 1 the class, 2 the object judge, 4 the part judge or the matrices, 8 the
+                                 // surface judge, 16 the id judge
         };
         void needMatrices(Host &h)
         {
             if (h.matrices)
                 return;
             h.matrices = true;
-            h.guest = true;
+            h.guest |= 4u;
             call(h.g, 0x01133548u, 0x0112D5FCu, h.sp, {h.sp + 0x40u, h.sp, h.start, h.end}); // GetArbitraryDirectionInverseMatrix
         }
         inline void putV(const G &g, uint32_t a, cw1::V3 v, float w)
@@ -5493,18 +5494,18 @@ namespace decomp_collision
                 if (objectFilter(g, h.filter[0], object, h.user, pass))
                     return pass != 0u;
                 cw1::pf8probe::count(cw1::pf8probe::kSegAsk0Guest);
-                h.guest = true;
+                h.guest |= 2u;
                 call(g, h.filter[0], 0x0112D654u, h.sp, {object, h.user});
                 return GPR_U64(g.ctx, 2) != 0u;
             }
             case 1: // the part judge (its sphere's centre, the segment's two matrices, user)
                 needMatrices(h);
                 putV(g, h.sp + 0xB0u, centre, 1.0f);
-                h.guest = true;
+                h.guest |= 4u;
                 call(g, h.filter[1], word != 0u ? 0x0112DD3Cu : 0x0112D880u, h.sp, {h.sp + 0xB0u, h.sp, h.sp + 0x40u, h.user});
                 return GPR_U64(g.ctx, 2) != 0u;
             case 2: // the surface judge: a rigid surface's world boundary (w = 1) and the segment's matrix; a skinned one's (centre, r^2)
-                h.guest = true;
+                h.guest |= 8u;
                 if (word & 0x40000000u)
                 {
                     putV(g, h.sp + 0x170u, centre, radius * radius);
@@ -5524,7 +5525,7 @@ namespace decomp_collision
                 const uint64_t runs0 = runsOf(g.runtime);
                 const bool pass = directFilter(g, h.filter[3], h.sp + 0x100u, h.user, 0x0112DC08u, h.sp);
                 if (runsOf(g.runtime) != runs0)
-                    h.guest = true; // (the id judge by call)
+                    h.guest |= 16u; // (the id judge by call)
                 return pass;
             }
             }
@@ -5551,7 +5552,7 @@ namespace decomp_collision
             uint32_t cls;
             if (layoutClass(h.g, object, cls))
                 return cls;
-            h.guest = true;
+            h.guest |= 1u;
             return layoutClassAny(h.g, object, 0x0112D668u, h.sp);
         }
         // The hit record as ClipCollisionDB writes it: the name, u / v, the point (+0x40, the start's w), the kind (+0x30: 2 a
@@ -5648,8 +5649,15 @@ namespace decomp_collision
                 t0 = pf15::probe::now();
             }
             const bool any = cw1::segment(q, hit);
-            if (site != 0u && h.guest)
-                cw1::pf15Dirty(); // (a judge or the class ran guest code: the camera's window is made again)
+            // (an object, part or surface judge ran guest code: the camera's window is made again; not for the game's getters: the
+            // class GetLayoutClass computes by a call (an object of such a class goes through segObject itself, every time) and
+            // the id judge, the filter of a crossing surface's attribute bits (the camera's CollisionPlaneJudgeCallbackCameraVisibility
+            // by call when the surface's object has such a class); the check compares every window entry a segment takes with
+            // memory as it is then)
+            if (site != 0u && (h.guest & (2u | 4u | 8u)) != 0u)
+                cw1::pf15Dirty();
+            if (probe && h.guest != 0u)
+                pf15::probe::guest(h.guest, h.filter[3]);
             if (probe)
             {
                 const float fp[3] = {any ? hit.touch.point.x : 0.0f, any ? hit.touch.point.y : 0.0f, any ? hit.touch.point.z : 0.0f};

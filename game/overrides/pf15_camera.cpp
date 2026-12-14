@@ -111,7 +111,8 @@ namespace pf15
             uint64_t g_sideFrames[2] = {0, 0}, g_sideUs[2] = {0, 0}, g_sideOuter[2] = {0, 0};
             int g_side = 1;
             uint64_t g_from = 0, g_frames = 0, g_lastFrame = ~0ull, g_allSegUs0 = 0, g_allSegUs = 0, g_allSegCalls0 = 0, g_allSegCalls = 0;
-            uint64_t g_why[7] = {};
+            uint64_t g_why[7] = {}, g_guest[5] = {};
+            uint32_t g_guestId = 0;
             std::map<uint64_t, uint64_t> g_between; // (host << 32 | guest ra) -> count
             uint64_t g_camFrame = ~0ull;            // the frame of the last camera segment
             // the dependency census (a camera segment against the camera segment before it this frame)
@@ -183,6 +184,9 @@ namespace pf15
                                  g_sideFrames[0] ? (double)st.usSide[0] / g_sideFrames[0] : 0.0);
                 }
                 std::fprintf(stderr, " (us a frame, on/off)\n");
+                std::fprintf(stderr, "[pf15p]   guest calls in camera segments (a frame): class %.2f, object judge %.2f, part judge %.2f, surface judge %.2f, id judge %.2f (%08x)\n",
+                             g_guest[0] / n, g_guest[1] / n, g_guest[2] / n, g_guest[3] / n, g_guest[4] / n, g_guestId);
+                std::memset(g_guest, 0, sizeof g_guest);
                 std::fprintf(stderr, "[pf15p]   dep:");
                 for (int k = 0; k < kDepN; ++k)
                     std::fprintf(stderr, " %s %.2f", kDepName[k], g_dep[k] / n);
@@ -334,6 +338,13 @@ namespace pf15
             s.usOuter += us;
             ++s.outerCalls;
             g_sideOuter[g_side] += us;
+        }
+        void guest(uint32_t bits, uint32_t idJudge)
+        {
+            for (int k = 0; k < 5; ++k)
+                if (bits & (1u << k))
+                    ++g_guest[k];
+            g_guestId = idJudge;
         }
         void between(uint32_t host, uint32_t guestRa)
         {

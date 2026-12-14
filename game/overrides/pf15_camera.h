@@ -58,5 +58,7 @@ namespace pf15
         // a query of the game's logic begun after a camera segment this frame: who began it (the host address in cw1, and the
         // segment test's guest caller when it is one)
         void between(uint32_t host, uint32_t guestRa);
+        // a camera segment's guest calls (ct1seg's Host::guest bits) and its id judge
+        void guest(uint32_t bits, uint32_t idJudge);
     }
 }
