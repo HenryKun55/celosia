@@ -4,6 +4,31 @@
 
 namespace nb
 {
+// isysInitObjSystem (0x1c7890)
+void isysInitObjSystem(uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    g::i32_0026d988 = 0;
+    g::i32_0026d984 = 0;
+    lib::memset(2210048, 0, 336000);
+    int32_t n1 = 0;
+    int32_t n2 = 13998;
+    for (;;)
+    {
+        if (n1 + 2210072 == 0)
+            at<int16_t>(n1 + 2210048 + 14) = 0;
+        else
+            at<int16_t>(n1 + 2210048 + 14) = (n1 + 24 >> 3) * -1431655765;
+        if (n2 - 1 < 0)
+            break;
+        n1 += 24;
+        n2 -= 1;
+    }
+    g::i32_0026d980 = 2210072;
+    const int32_t n3 = iosCreateSema(1, 1, fr);
+    g::i32_0026d98c = n3;
+}
+
 // isysGetLinkNum (0x1c7948)
 int32_t isysGetLinkNum()
 {
@@ -198,6 +223,27 @@ int32_t create_letter(gptr<S2068> p1, int32_t n1, int32_t n2, int32_t n3, int32_
     return 0;
 }
 
+// decrement_letter_refcount (0x1c8510)
+int32_t decrement_letter_refcount(gptr<S2084> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    const gptr<S2085> p2 = p1->p_0000;
+    if (p2 == 0)
+        return 0;
+    p2->i32_0000 = p2->i32_0000 - 1;
+    const gptr<S2085> p3 = p1->p_0000;
+    if (p3->i32_0000 != 0)
+    {
+        p1->p_0000 = 0;
+        return 0;
+    }
+    uint32_t nd{};
+    float xd{};
+    slot::iosFree(p3, 0, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x1c8550u);
+    p1->p_0000 = 0;
+    return 1;
+}
+
 // is_letter_reach_time (0x1c8570)
 int32_t is_letter_reach_time(gptr<S2092> p1, float x1, float &r_f0)
 {
@@ -293,16 +339,14 @@ void init_letter_manager(uint32_t sp)
 }
 
 // send_letter (0x1c8750)
-int32_t send_letter(gptr<S2084> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp, float &r_f0)
+int32_t send_letter(gptr<S2084> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
 {
     const uint32_t fr = sp - 16;
     tick(8);
     push_back_letter_in_post(uint32_t(g::i32_00270a10), p1->p_0000, n1, n2, n3, n4, n5, fr);
-    uint32_t nd{};
-    float x1{};
-    const int32_t n6 = slot::decrement_letter_refcount(p1, 0, 0, 0, 0, 0, 0, fr, x1, nd, 0x1c8778u);
+    tick(8);
+    const int32_t n6 = decrement_letter_refcount(p1, 0, 0, 0, 0, 0, 0, fr);
     p1->p_0000 = 0;
-    r_f0 = x1;
     return n6;
 }
 
@@ -385,8 +429,8 @@ int32_t discard_selecting_letter_in_post(gptr<S2124> p1, int32_t n1, int32_t n2,
     const gptr<S2084> p2 = p1->p_000c;
     if (p2 == 0)
         return 1;
-    uint32_t nd{};
     float xd{};
+    uint32_t nd{};
     if (p1->i32_0000 != 1)
     {
         const int32_t n8 = p1->i32_0004;
@@ -412,16 +456,18 @@ int32_t discard_selecting_letter_in_post(gptr<S2124> p1, int32_t n1, int32_t n2,
             p1->i32_0004 = p4;
             at<int32_t>(p4 + 8) = 0;
         }
-        const int32_t n11 = p1->p_000c;
-        slot::decrement_letter_refcount(n11, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x1c8aa0u);
-        slot::iosFree(n11, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1c8aa8u);
+        const gptr<S2084> p5 = p1->p_000c;
+        tick(8);
+        decrement_letter_refcount(p5, n1, n2, n3, n4, n5, n6, fr);
+        slot::iosFree(p5, 0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1c8aa8u);
         p1->p_000c = 0;
-        const int32_t n12 = p1->i32_0000;
-        p1->i32_0000 = n12 - 1;
-        return n12 - 1;
+        const int32_t n11 = p1->i32_0000;
+        p1->i32_0000 = n11 - 1;
+        return n11 - 1;
     }
-    slot::decrement_letter_refcount(p2, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x1c8a2cu);
-    const int32_t n7 = slot::iosFree(p2, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1c8a34u);
+    tick(8);
+    decrement_letter_refcount(p2, n1, n2, n3, n4, n5, n6, fr);
+    const int32_t n7 = slot::iosFree(p2, 0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1c8a34u);
     p1->i32_0000 = 0;
     p1->i32_0010 = 0;
     p1->i32_0004 = 0;
@@ -3237,17 +3283,11 @@ void doit_debug_utility(float x1)
     g::i32_01185cf4 = (int32_t)(n2 == 0);
 }
 
-// disp_debug_utility (0x107c718)
-void disp_debug_utility(uint32_t sp)
-{
-    if (0.0f >= fin(g::f32_01185cf8))
-        return;
-    manager_sub_0107B2C8(sp);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::isysInitObjSystem(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c7890u); nb::isysInitObjSystem(e.i(29)); }
+void isysInitObjSystem_0x1c7890(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysInitObjSystem(m, c, r); }
 void lift_d1::isysGetLinkNum(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c7948u); e.si(2, nb::isysGetLinkNum()); }
 void isysGetLinkNum_0x1c7948(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysGetLinkNum(m, c, r); }
 void lift_d1::isysGetLinkMax(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c79a8u); e.si(2, nb::isysGetLinkMax()); }
@@ -3292,6 +3332,8 @@ void lift_d1::kernel_sub_001C84F0(uint8_t *, R5900Context *c, PS2Runtime *) { En
 void kernel_sub_001C84F0_0x1c84f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001C84F0(m, c, r); }
 void lift_d1::increment_letter_refcount(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c8500u); nb::increment_letter_refcount(e.i(4)); }
 void increment_letter_refcount_0x1c8500(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::increment_letter_refcount(m, c, r); }
+void lift_d1::decrement_letter_refcount(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c8510u); e.si(2, nb::decrement_letter_refcount(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
+void decrement_letter_refcount_0x1c8510(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::decrement_letter_refcount(m, c, r); }
 void lift_d1::is_letter_reach_time(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c8570u); float r1; e.si(2, nb::is_letter_reach_time(e.i(4), e.f(12), r1)); e.sf(0, r1); }
 void is_letter_reach_time_0x1c8570(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::is_letter_reach_time(m, c, r); }
 void lift_d1::is_init_letter_called(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c8598u); e.si(2, nb::is_init_letter_called(e.i(4))); }
@@ -3306,7 +3348,7 @@ void lift_d1::doit_letter_manager(uint8_t *, R5900Context *c, PS2Runtime *) { En
 void doit_letter_manager_0x1c85b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::doit_letter_manager(m, c, r); }
 void lift_d1::init_letter_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c8718u); nb::init_letter_manager(e.i(29)); }
 void init_letter_manager_0x1c8718(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::init_letter_manager(m, c, r); }
-void lift_d1::send_letter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c8750u); float r1; e.si(2, nb::send_letter(e.i(4), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::send_letter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c8750u); e.si(2, nb::send_letter(e.i(4), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void send_letter_0x1c8750(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::send_letter(m, c, r); }
 void lift_d1::kernel_sub_001C8790(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c8790u); e.si(2, nb::kernel_sub_001C8790(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void kernel_sub_001C8790_0x1c8790(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001C8790(m, c, r); }
@@ -3462,7 +3504,4 @@ void DEBUG_disp_collision_attribute_info_0x107c260(uint8_t *, R5900Context *c, P
 void DEBUG_disp_center_collision_attribute_info_0x107c558(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c558u); e.si(2, nb::DEBUG_disp_center_collision_attribute_info(e.l(4), e.i(5), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void a6ad::doit_debug_utility(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c6c0u); nb::doit_debug_utility(e.f(12)); }
 void doit_debug_utility_0x107c6c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::doit_debug_utility(m, c, r); }
-void disp_debug_utility_0x107c718(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c718u); nb::disp_debug_utility(e.i(29)); }
-void a6ad::DEBUG_set_update_position_method_pointer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c750u); e.si(2, nb::DEBUG_set_update_position_method_pointer(e.i(4))); }
-void DEBUG_set_update_position_method_pointer_0x107c750(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::DEBUG_set_update_position_method_pointer(m, c, r); }
 #endif

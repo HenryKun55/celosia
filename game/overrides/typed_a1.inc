@@ -363,13 +363,6 @@ inline uint32_t usbdevMouseGetStatus(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
     return z2::usbdevMouseGetStatus();
 }
 
-// GAMEUTIL_is_status_change_status_manager (0x1344628): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GAMEUTIL_is_status_change_status_manager (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline a1::RetVF GAMEUTIL_is_status_change_status_manager(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    const z2::RetVF r = z2::GAMEUTIL_is_status_change_status_manager(z2::S1105{a0});
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // getFadeValue (0x1346210): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getFadeValue (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline a1::RetVF getFadeValue(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -402,12 +395,6 @@ inline a1::RetVF setFadeParam(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32
     return a1::RetVF{r.v0, r.f0};
 }
 
-// _gameWorkChk (0x134f108): typed by tools/typed_lift.py (round A1) // z2: the body is z2::_gameWorkChk (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t _gameWorkChk(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::_gameWorkChk(a0);
-}
-
 // getGameClearCnt (0x134f278): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getGameClearCnt (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t getGameClearCnt(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -430,12 +417,6 @@ inline uint32_t getSavedPlaceId(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 inline uint32_t getOptionDataAdrsAndSize(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::getOptionDataAdrsAndSize(z2::S7021{a0});
-}
-
-// gameflowSetJumpSekiban (0x13524c8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gameflowSetJumpSekiban (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t gameflowSetJumpSekiban(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::gameflowSetJumpSekiban(a0);
 }
 
 // gStatGetOmakeStatAdrs (0x1353570): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gStatGetOmakeStatAdrs (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
@@ -522,12 +503,6 @@ inline uint32_t setHorseAIStopFlag(uint8_t *, [[maybe_unused]] PS2Runtime *rt, u
     return z2::setHorseAIStopFlag(a0);
 }
 
-// bossCloudStart (0x13d0ab8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::bossCloudStart (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t bossCloudStart(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::bossCloudStart();
-}
-
 // AI_UpdateVelocity (0x13d3da0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::AI_UpdateVelocity (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline a1::RetVF AI_UpdateVelocity(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13)
 {
@@ -563,12 +538,6 @@ inline uint32_t setSmallManagerSystemLock(uint8_t *, [[maybe_unused]] PS2Runtime
 inline uint32_t gamecore_sub_013F1190(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::gamecore_sub_013F1190(z2::S7132{a0});
-}
-
-// getSelectWeapon (0x1407310): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getSelectWeapon (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getSelectWeapon(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::getSelectWeapon();
 }
 
 // is_end_camera_pause_rise (0x1412a70): typed by tools/typed_lift.py (round A1) // z2: the body is z2::is_end_camera_pause_rise (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)

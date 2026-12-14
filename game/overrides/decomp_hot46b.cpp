@@ -1141,14 +1141,13 @@ namespace decomp_hot46b
     }
 
     // The speed and turn limits after a stop test: sp + 0x220 below tuning
-    // +0x9c and |sp + 0x224| (degrees) above tuning +0xa0.
-    // g: the slope stop's (f1 loaded by the caller, f0 = +0x224 in the
-    // branch's delay slot either way).
+    // +0x9c and |sp + 0x224| (degrees) above tuning +0xa0. f1 = sp + 0x220,
+    // loaded by the caller (round NB15: the front stop's lwc1 moved to its
+    // call, before tuning()'s load: no register between them).
+    // g: the slope stop's (f0 = +0x224 in the branch's delay slot either way).
     bool Step::stopLimits(bool g)
     {
         const uint32_t t = tuning();
-        if (!g)
-            lwc1(1, sp + 0x220u);
         lwc1(0, t + 0x9Cu);
         const bool slow = cond(FPU_C_OLT_S(f(1), f(0)));
         if (g)
@@ -1198,6 +1197,7 @@ namespace decomp_hot46b
                 stopSteering(0x01393680u, 0x01393904u, 0x01393690u, 0x01393920u, 0x01393698u, 0x01393938u);
                 return u32(sp + 0x25Cu);
             }
+            lwc1(1, sp + 0x220u);
             if (stopLimits(false))
             {
                 clearBit(0x013936E4u, 0x013936ECu);

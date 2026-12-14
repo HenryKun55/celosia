@@ -203,12 +203,6 @@ inline void glSetLightVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_
     z2::glSetLightVector(a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9);
 }
 
-// glSetLightColor (0x108f478): typed by tools/typed_lift2.py (round A6; frame calls; VU0 in -, out h6 h7 h8 h9, relocated calls 1, frame 16 bytes, 0 slot accesses) // z3: the body is z2::glSetLightColor (tools/z3b_rewrite.py)
-inline void glSetLightColor(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
-{
-    z2::glSetLightColor(a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9);
-}
-
 // debugLineObjectCreateAttributre (0x1095998): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h2, out h5, relocated calls 1) // z3: the body is z2::debugLineObjectCreateAttributre (tools/z3b_rewrite.py)
 inline a1::RetVF debugLineObjectCreateAttributre(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, float f12, float f13, float f14, float f15, float f20, float f21, float f22, float f23, uint64_t io_h2, uint64_t &io_h5)
 {

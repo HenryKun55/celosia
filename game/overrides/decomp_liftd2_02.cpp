@@ -61,12 +61,6 @@ void getPassageWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint64_t a1_5 = Ps2GprU64(ctx, 5); const uint64_t a1_r = typed::getPassageWork(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
-// adjustAnglePI (0x1446f80-0x1447018)
-void adjustAnglePI(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const float a2_f12 = ctx->f[12]; uint64_t a3_xo[1] = {(uint64_t)a1_bits(ctx->f[12])}; const float a2_r = typed::adjustAnglePI(rdram, runtime, a2_f12, a3_xo); ctx->f[0] = a2_r; ctx->f[12] = a1_flt((uint32_t)a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
 }
 
 #pragma GCC diagnostic pop

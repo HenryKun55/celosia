@@ -5458,23 +5458,6 @@ L_10c0efc:
     }
 }
 
-// ResetCharacterClassCtrlRelationInfos (0x10c1120-0x10c1138)
-void ResetCharacterClassCtrlRelationInfos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    uint32_t a0 = Ps2GprU32(ctx, 4), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    sp = sp - 0x10u;
-    a0 = a0 + 0x10E4u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x10C1130u) & 0x3FFFFFFu) << 2);
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = jumpTarget;
-        PS2_JUMP_GUEST(jumpTarget); return;
-    }
-}
-
 // AddCharacterClassOptionNodeSubGeometry (0x10c3650-0x10c38e8)
 void AddCharacterClassOptionNodeSubGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

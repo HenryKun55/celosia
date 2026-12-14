@@ -163,7 +163,6 @@ uint32_t sceCdSearchFile(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uin
 uint32_t _sceCd_scmd_prechk(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t sceCdInit(uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t sceCdMmode(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t sub_0011C3B0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t sub_0011C7D8(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t _sceMcFatGetDir(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t _sceMcCoreInit(uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -324,7 +323,6 @@ uint32_t setVIntrBaseTime(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra)
 uint32_t getVIntrDiffTime(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t addVIntrTime(uint32_t a0, float f12, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t isysLetterObjDiscardLetterAll(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t decrement_letter_refcount(uint32_t a0, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t discard_all_letter_in_post(uint32_t a0, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t open_letter_post(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t close_letter_post(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -472,7 +470,6 @@ uint32_t ExecCharaGeometryPreprocess(uint32_t a0, float f12, float f13, float f1
 uint32_t ExecCharaGeometryPostprocess(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetCharacterClassMotionFrontDirection(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetCharacterClassOptionNodeLocalQuaternionPos(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t ResetCharacterClassCtrlRelationInfos(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetCharacterClassNodeQuaternionPos(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t regularizeMatAry(uint32_t a0, uint32_t a1, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t GetGeometryPointerCharColAttr(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -508,7 +505,6 @@ uint32_t charrootdyn_getRegularColFinderPosition(uint32_t a0, uint32_t a1, uint3
 uint32_t charrootdyn_updateCharacterClassParentGeometry(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t charrootdyn_parentpointxzfitstab(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_010E4590(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t ExecChildGroupManagerObj(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t ExecFogColMan(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t CreateGeoDispObj(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t FlushJudgeVolumeClass(float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -544,7 +540,6 @@ uint32_t GetScriptClass(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, u
 uint32_t PlayScriptAnimationSequence(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t updateObjectGeo(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t2, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t updateParticleGeo(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t updateSEGeo(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_01105938(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t updateDamageGeo(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t DebugDispVolumeShapeColor(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -725,13 +720,10 @@ uint32_t manager_sub_0116A0D4(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
 uint32_t rand_(uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_0133D0D0(uint32_t a0, uint32_t a1, uint32_t a2, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t DebugControl(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f13, float f14, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t GAMEUTIL_is_status_change_status_manager(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_013448C0(uint32_t a0, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_013455F8(uint64_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t bossStatStartDemo(uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t nico_GetGeometryPointerAttr(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t setFadeParam(uint32_t a0, uint32_t a1, float f12, float f13, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t _gameFlagSet(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t _gameFlagChk(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t getGameClearCnt(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t getGameHardMode(float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -743,7 +735,6 @@ uint64_t getStageLayoutGeometryPointer(uint32_t a0, uint32_t a1, uint32_t a2, ui
 uint32_t st_opflow(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t updatePowerWork(uint32_t a0, float f12, float f13, float f14, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t getPlayerMaxHp(uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t getPlayerMaxGripRatio(uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_01358A68(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_01359898(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_0135AE50(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -752,7 +743,6 @@ uint32_t updateSpecialEffectManager(uint32_t a2, uint32_t a3, uint32_t t0, uint3
 uint32_t gamecore_sub_01362208(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t StageManagerCheckAreaExist(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t stagemanager_getStageNumberWithStageDataStrptr(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t stagemanager_checkstageAlreadyLoadedByStrptr(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t stagemanager_changeSegmentVariation(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t bgmStartGameOver(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t bgmEndGameOver(float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -771,8 +761,6 @@ uint32_t gamecore_sub_0137F850(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a
 uint32_t gamecore_sub_01386770(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t effect_blood_frame(uint32_t a0, uint32_t a1, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t doit_expression(uint32_t a0, float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t gamecore_sub_01394150(uint32_t a0, uint32_t a1, uint32_t a2, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t gamecore_sub_01395BC8(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t nico_resetHorseRidingStatusForHorse(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t ColCont2_IsParentObj(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t MVHIST_Update(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -823,12 +811,10 @@ uint32_t get_camera_move_collision_group(uint32_t a0, float &r_f0, uint32_t &r_v
 uint32_t get_game_camera(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t get_cur_camera_target(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t get_game_camera_WV_matrix(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t get_main_cameraman_camera_obj(uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_0141D4F0(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_0141F310(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t end_object_interest_game_camera(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t begin_check_and_boot_boss_subjective_camera_lws_animation(float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t gamecore_sub_01426100(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_01426250(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_014262B0(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_014262B8(float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -836,8 +822,6 @@ uint32_t gamecore_sub_01426368(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_01427AD8(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t t1, uint32_t t2, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t doit_game_camera_param_manager(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t get_interp_game_camera_param_game_camera_param_manager(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t reset_game_camera_param_update_data_manager(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t set_update_data_game_camera_param_update_data_manager(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t execPointListSort(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_014307E8(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t t0, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t getPassageWork(uint32_t a0, uint32_t a1, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -845,7 +829,6 @@ uint32_t setDataHeaderFromAreaIdx(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t getLineDataByAreaIdx(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t getPointDataByAreaIdx(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_014454E0(float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t adjustAnglePI(float f12, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t getValueInterp(float f12, float f13, float f14, float f15, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t execCondition(uint32_t a0, uint32_t a1, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t getSCRDataCtrlWork(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);

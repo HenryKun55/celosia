@@ -4,6 +4,92 @@
 
 namespace nb
 {
+// begin_neck_turn (0x10ba578)
+uint64_t begin_neck_turn(gptr<S3671> p1)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
+    uint64_t w2 = static_cast<uint64_t>(vu.hget(4));
+    const int32_t n1 = p1->i32_0030;
+    uint64_t w3{};
+    if (n1 != 0)
+        w3 = sx64(n1);
+    else
+    {
+        p1->i32_0000 = 0;
+        q128 q1 = g::q_001e0f90;
+        p1->q_0010 = q1;
+        q128 q2 = g::q_001e0f90;
+        p1->i32_0030 = 1;
+        p1->q_0020 = q2;
+        w1 = q1.hi;
+        w2 = q2.hi;
+        w3 = q1.lo;
+    }
+    p1->i32_0034 = 0;
+    vu.hset(2, w1);
+    vu.hset(4, w2);
+    return w3;
+}
+
+// doit_neck_turn (0x10ba5d8)
+uint64_t doit_neck_turn(gptr<S3674> p1, gptr<S3675> p2, gptr<S3676> p3, gptr<S3677> p4, float x1, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
+    const uint32_t fr = sp - 48;
+    const int32_t n1 = p1->i32_0030;
+    uint64_t w2{};
+    if (n1 == 0)
+    {
+        w2 = sx64(n1);
+        vu.hset(2, w1);
+        return w2;
+    }
+    uint64_t w3{}, w4{};
+    if (p1->i32_0034 == 0)
+    {
+        q128 q1 = p2->q_0000;
+        w3 = q1.lo;
+        w4 = q1.hi;
+    }
+    else
+    {
+        q128 q2 = p3->q_0000;
+        w3 = q2.lo;
+        w4 = q2.hi;
+    }
+    at<q128>(fr) = q128{w3, w4};
+    const int32_t n2 = p4->i32_0000 & 0x3ffffu;
+    const uint32_t p5 = n2 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p4 - n2));
+    int32_t n3{};
+    if (p5 == 0)
+        n3 = 0;
+    else
+        n3 = p5 == g::i32_001e0ed4 ? int32_t(0) : int32_t(at<int32_t>(p5 + 16));
+    vu.hset(2, w4);
+    manager_sub_010BA1F0(fr + 16, p1, fr, n3, x1, fr);
+    const int32_t n4 = p1->i32_0034;
+    q128 q3 = at<q128>(fr + 16);
+    p1->q_0020 = q3;
+    if (n4 == 0)
+        w2 = q3.lo;
+    else
+    {
+        const int32_t n5 = p1->i32_0000;
+        if (n5 == 0)
+        {
+            p1->i32_0030 = 0;
+            w2 = sx64(n5);
+        }
+        else
+            w2 = sx64(n5);
+    }
+    w1 = q3.hi;
+    vu.hset(2, w1);
+    return w2;
+}
+
 // manager_sub_010BA688 (0x10ba688)
 float manager_sub_010BA688(gptr<S3665> p1, float x1, float x2, float x3)
 {
@@ -1431,6 +1517,16 @@ int32_t GetCharacterClassIKNodeBooleanInfo(gptr<S3459> p1, gptr<S3771> p2, int32
         return 0;
     }
     return -1;
+}
+
+// ResetCharacterClassCtrlRelationInfos (0x10c1120)
+int32_t ResetCharacterClassCtrlRelationInfos(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, uint32_t sp, float &r_f0)
+{
+    uint32_t nd{};
+    float x1{};
+    const int32_t n9 = slot::isysDeleteGroupAllObj(n1 + 4324, n2, n3, n4, n5, n6, n7, n8, sp, x1, nd, 0x0u);
+    r_f0 = x1;
+    return n9;
 }
 
 // ResetCharacterClassFallDownInfo (0x10c1138)
@@ -5668,148 +5764,16 @@ float CharaCtrlPlayableControl(int32_t n1, int32_t n2, int32_t n3, float x1, uin
     return x2;
 }
 
-// CharaCtrlPlayableControlExt (0x10cbf40)
-float CharaCtrlPlayableControlExt(int32_t n1, int32_t n2, int32_t n3, float x1, uint32_t sp)
-{
-    if (fin(x1) == 0.0f)
-        return 0.0f;
-    uint32_t nd{};
-    float x2{};
-    slot::manager_sub_010CABA0(n1, n2, n3, 1, x1, sp, x2, nd, 0x0u);
-    return x2;
-}
-
-// CharaCtrlAIControl (0x10cbf78)
-float CharaCtrlAIControl(int32_t n1, int32_t n2, float x1, float x2, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    if (fin(x2) == 0.0f)
-        return 0.0f;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::GetCharacterClass(n1, xd, nd, 0x10cbfb8u);
-    float x3{};
-    slot::ViewIntervalClip(n1, n2, x1, fr, x3, nd, 0x10cbfccu);
-    if (at<int32_t>(p1 + 4208) != 1)
-        x2 = x3;
-    float x4{};
-    slot::manager_sub_010CABA0(n1, 0, 0, 0, x2, fr + 48, x4, nd, 0x0u);
-    return x4;
-}
-
-// CharaCtrlResetCtrlStatus (0x10cc030)
-int32_t CharaCtrlResetCtrlStatus(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    int32_t n2 = slot::GetCharacterClass(n1, xd, nd, 0x10cc044u);
-    if (n2 == 0)
-    {
-        const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x10cc05cu);
-        if (at<int32_t>(p1 + 292) == 0)
-            n2 = 0;
-        else
-        {
-            const uint32_t p2 = slot::GetGeometryPointerObject(p1 + 192, xd, nd, 0x10cc074u);
-            n2 = at<uint8_t>(p2 + 8) != 22 ? int32_t(0) : int32_t(slot::GetCharacterClass(p2, xd, nd, 0x10cc090u));
-        }
-        if (n2 == 0)
-            return 18415616;
-    }
-    uint32_t p3 = g::a_0118c7d0;
-    uint32_t p4 = n2 + 1888;
-    for (;;)
-    {
-        const uint64_t w1 = at<uint64_t>(p3 + 8);
-        const uint64_t w2 = at<uint64_t>(p3 + 16);
-        const uint64_t w3 = at<uint64_t>(p3 + 24);
-        at<uint64_t>(p4) = at<uint64_t>(p3);
-        at<uint64_t>(p4 + 8) = w1;
-        at<uint64_t>(p4 + 16) = w2;
-        at<uint64_t>(p4 + 24) = w3;
-        if (p3 + 32 == g::a_0118c9b0)
-            break;
-        p3 += 32;
-        p4 += 32;
-    }
-    const uint64_t w4 = at<uint64_t>(p3 + 40);
-    at<uint64_t>(p4 + 32) = at<uint64_t>(p3 + 32);
-    at<uint64_t>(p4 + 40) = w4;
-    return p3 + 32;
-}
-
-// CharaCtrlResetPlayableCtrlStatus (0x10cc2a8)
-void CharaCtrlResetPlayableCtrlStatus(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    int32_t n2 = slot::GetCharacterClass(n1, xd, nd, 0x10cc2bcu);
-    if (n2 == 0)
-    {
-        const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x10cc2d4u);
-        if (at<int32_t>(p1 + 292) == 0)
-            n2 = 0;
-        else
-        {
-            const uint32_t p2 = slot::GetGeometryPointerObject(p1 + 192, xd, nd, 0x10cc2ecu);
-            n2 = at<uint8_t>(p2 + 8) != 22 ? int32_t(0) : int32_t(slot::GetCharacterClass(p2, xd, nd, 0x10cc308u));
-        }
-        if (n2 == 0)
-            return;
-    }
-    uint32_t p3 = g::a_0118c690;
-    uint32_t p4 = n2 + 2016;
-    for (;;)
-    {
-        const uint64_t w1 = at<uint64_t>(p3 + 8);
-        const uint64_t w2 = at<uint64_t>(p3 + 16);
-        const uint64_t w3 = at<uint64_t>(p3 + 24);
-        at<uint64_t>(p4) = at<uint64_t>(p3);
-        at<uint64_t>(p4 + 8) = w1;
-        at<uint64_t>(p4 + 16) = w2;
-        at<uint64_t>(p4 + 24) = w3;
-        if (p3 + 32 == g::a_0118c710)
-            break;
-        p3 += 32;
-        p4 += 32;
-    }
-}
-
-// CharaCtrlSetOutsideScriptCtrlStatus (0x10cc370)
-uint64_t CharaCtrlSetOutsideScriptCtrlStatus(int32_t n1, uint32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n3 = slot::GetCharacterClass(n1, xd, nd, 0x10cc38cu);
-    uint32_t p1{};
-    if (n3 != 0)
-        p1 = n3;
-    else
-    {
-        const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x10cc39cu);
-        int32_t n4{};
-        if (at<int32_t>(p2 + 292) == 0)
-            n4 = 0;
-        else
-        {
-            const uint32_t p3 = slot::GetGeometryPointerObject(p2 + 192, xd, nd, 0x10cc3b0u);
-            n4 = at<uint8_t>(p3 + 8) != 22 ? int32_t(0) : int32_t(slot::GetCharacterClass(p3, xd, nd, 0x10cc3c8u));
-        }
-        if (n4 == 0)
-            return sx64(n4);
-        p1 = n4;
-    }
-    const uint64_t w1 = at<uint64_t>(p1 + 2344) | 1ull << (n2 & 0x3fu);
-    at<uint64_t>(p1 + 2344) = w1;
-    return w1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void a6ad::begin_neck_turn(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ba578u); e.sl(2, nb::begin_neck_turn(e.i(4))); }
+void begin_neck_turn_0x10ba578(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::begin_neck_turn(m, c, r); }
+void a6ad::request_end_neck_turn(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ba5b0u); e.si(2, nb::request_end_neck_turn(e.i(4))); }
+void request_end_neck_turn_0x10ba5b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::request_end_neck_turn(m, c, r); }
+void a6ad::is_doit_neck_turn_need(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ba5d0u); e.si(2, nb::is_doit_neck_turn_need(e.i(4))); }
+void is_doit_neck_turn_need_0x10ba5d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::is_doit_neck_turn_need(m, c, r); }
+void doit_neck_turn_0x10ba5d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ba5d8u); e.sl(2, nb::doit_neck_turn(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29))); }
 void a6ad::manager_sub_010BA688(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ba688u); e.sf(0, nb::manager_sub_010BA688(e.i(4), e.f(12), e.f(13), e.f(14))); }
 void manager_sub_010BA688_0x10ba688(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::manager_sub_010BA688(m, c, r); }
 void lift_d1::initGazeIKWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ba718u); float r1; e.si(2, nb::initGazeIKWork(e.i(6), r1)); e.sf(0, r1); }
@@ -5876,6 +5840,8 @@ void GetCharacterClassControlFrontDirection_0x10c0e48(uint8_t *m, R5900Context *
 void a6ad::GetCharacterClassControlDirection(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10c0f90u); e.si(2, nb::GetCharacterClassControlDirection(e.i(4), e.i(5), e.i(6))); }
 void GetCharacterClassControlDirection_0x10c0f90(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetCharacterClassControlDirection(m, c, r); }
 void GetCharacterClassIKNodeBooleanInfo_0x10c1018(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10c1018u); e.si(2, nb::GetCharacterClassIKNodeBooleanInfo(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void lift_d1::ResetCharacterClassCtrlRelationInfos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10c1120u); float r1; e.si(2, nb::ResetCharacterClassCtrlRelationInfos(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void ResetCharacterClassCtrlRelationInfos_0x10c1120(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ResetCharacterClassCtrlRelationInfos(m, c, r); }
 void lift_d1::ResetCharacterClassFallDownInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10c1138u); e.sl(2, nb::ResetCharacterClassFallDownInfo(e.i(4))); }
 void ResetCharacterClassFallDownInfo_0x10c1138(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ResetCharacterClassFallDownInfo(m, c, r); }
 void lift_d1::ResetCharacterClassIKInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10c1158u); nb::ResetCharacterClassIKInfo(e.i(4)); }
@@ -6026,13 +5992,4 @@ void lift_d1::CheckControlDefByStatus(uint8_t *, R5900Context *c, PS2Runtime *) 
 void CheckControlDefByStatus_0x10cbe38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CheckControlDefByStatus(m, c, r); }
 void lift_d1::CharaCtrlPlayableControl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10cbf08u); e.sf(0, nb::CharaCtrlPlayableControl(e.i(4), e.i(5), e.i(6), e.f(12), e.i(29))); }
 void CharaCtrlPlayableControl_0x10cbf08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CharaCtrlPlayableControl(m, c, r); }
-void CharaCtrlPlayableControlExt_0x10cbf40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10cbf40u); e.sf(0, nb::CharaCtrlPlayableControlExt(e.i(4), e.i(5), e.i(6), e.f(12), e.i(29))); }
-void lift_d1::CharaCtrlAIControl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10cbf78u); e.sf(0, nb::CharaCtrlAIControl(e.i(4), e.i(5), e.f(12), e.f(13), e.i(29))); }
-void CharaCtrlAIControl_0x10cbf78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CharaCtrlAIControl(m, c, r); }
-void lift_d1::CharaCtrlResetCtrlStatus(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10cc030u); e.si(2, nb::CharaCtrlResetCtrlStatus(e.i(4), e.i(29))); }
-void CharaCtrlResetCtrlStatus_0x10cc030(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CharaCtrlResetCtrlStatus(m, c, r); }
-void lift_d1::CharaCtrlResetPlayableCtrlStatus(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10cc2a8u); nb::CharaCtrlResetPlayableCtrlStatus(e.i(4), e.i(29)); }
-void CharaCtrlResetPlayableCtrlStatus_0x10cc2a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CharaCtrlResetPlayableCtrlStatus(m, c, r); }
-void lift_d1::CharaCtrlSetOutsideScriptCtrlStatus(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10cc370u); e.sl(2, nb::CharaCtrlSetOutsideScriptCtrlStatus(e.i(4), e.i(5), e.i(29))); }
-void CharaCtrlSetOutsideScriptCtrlStatus_0x10cc370(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CharaCtrlSetOutsideScriptCtrlStatus(m, c, r); }
 #endif

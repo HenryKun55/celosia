@@ -30,13 +30,6 @@ inline uint64_t ptclmanBuildVtxPacket(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::ptclmanBuildVtxPacket(a0, a1, sp, io_h14, io_h24, xo);
 }
 
-// spriteInitObject (0x10a1d50): typed by tools/typed_lift2.py (round A5; guest frame leaf; VU0 in -, out -) // z3: the body is z2::spriteInitObject (tools/z3b_rewrite.py)
-inline a1::RetVF spriteInitObject(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp)
-{
-    const z2::RetVF r = z2::spriteInitObject(a0, a1, sp);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // charrootdyn_getRegularColFinderPosition (0x10de1a0): typed by tools/typed_lift2.py (round A5; guest frame leaf, extra outputs xo[0]=a1; VU0 in vf0 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vacc, out vf4 vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vacc) // z3: the body is z2::charrootdyn_getRegularColFinderPosition (tools/z3b_rewrite.py)
 inline uint64_t charrootdyn_getRegularColFinderPosition(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf12, a4::vec4 &io_vf13, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, uint64_t *xo = nullptr)
 {

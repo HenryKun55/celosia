@@ -4,6 +4,37 @@
 
 namespace nb
 {
+// sub_001259E0 (0x1259e0)
+int32_t sub_001259E0(gptr<S0848> p1, gptr<S0849> p2)
+{
+    int32_t n1 = p1;
+    uint32_t n2 = 0;
+    uint32_t n3 = 0;
+    uint32_t n4{}, n5{};
+    for (;;)
+    {
+        n4 = at<uint8_t>(n1);
+        n5 = n3 | (n4 & 0x7fu) << (n2 & 0x1fu);
+        if ((n4 & 0x80u) == 0)
+            break;
+        n1 += 1;
+        n2 += 7;
+        n3 = n5;
+    }
+    if (n2 + 7 >= 32u)
+    {
+        p2->i32_0000 = n5;
+        return n1 + 1;
+    }
+    if ((n4 & 0x40u) == 0)
+    {
+        p2->i32_0000 = n5;
+        return n1 + 1;
+    }
+    p2->i32_0000 = n5 | -1 << (n2 + 7 & 0x1fu);
+    return n1 + 1;
+}
+
 // sub_00125A38 (0x125a38)
 void sub_00125A38(gptr<S0856> p1, gptr<S0857> p2)
 {
@@ -6805,21 +6836,11 @@ int32_t iosCreateSema(int32_t n1, int32_t n2, uint32_t sp)
     return n3;
 }
 
-// iosDeleteSema (0x1ad438)
-int32_t iosDeleteSema(int32_t n1, uint32_t sp, float &r_f0)
-{
-    tick(8);
-    LoaderSysDeleteExternalSemaList(n1);
-    uint32_t nd{};
-    float x1{};
-    const int32_t n2 = slot::DeleteSema(n1, sp, x1, nd, 0x0u);
-    r_f0 = x1;
-    return n2;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::sub_001259E0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1259e0u); e.si(2, nb::sub_001259E0(e.i(4), e.i(5))); }
+void sub_001259E0_0x1259e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_001259E0(m, c, r); }
 void lift_d1::sub_00125A38(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x125a38u); nb::sub_00125A38(e.i(4), e.i(5)); }
 void sub_00125A38_0x125a38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00125A38(m, c, r); }
 void lift_d1::ps2___register_frame_info(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1260a8u); float r1; e.si(2, nb::__register_frame_info(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
@@ -7002,5 +7023,4 @@ void lift_d1::iosAddIntcHandler(uint8_t *, R5900Context *c, PS2Runtime *) { Entr
 void iosAddIntcHandler_0x1ad338(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosAddIntcHandler(m, c, r); }
 void lift_d1::iosCreateSema(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad3f8u); e.si(2, nb::iosCreateSema(e.i(4), e.i(5), e.i(29))); }
 void iosCreateSema_0x1ad3f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosCreateSema(m, c, r); }
-void iosDeleteSema_0x1ad438(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad438u); float r1; e.si(2, nb::iosDeleteSema(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 #endif

@@ -4,6 +4,449 @@
 
 namespace nb
 {
+// manager_sub_010A8E38 (0x10a8e38)
+gptr<S9575> manager_sub_010A8E38(gptr<S3302> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    gptr<S9575> p2{}, p3{};
+    uint32_t n1{}, n5{}, nd{}, p4{}, n8{};
+    int32_t n2{}, n3{}, n4{}, n6{}, n7{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{}, n20{}, n21{};
+    float xd{};
+    p2 = p1->p_0020;
+    n1 = (p2->i32_001c & 0x3fu) - 19;
+    if (n1 >= 26u)
+        n2 = 0;
+    else
+    {
+        switch (n1)
+        {
+        case 0: case 8:
+        {
+            n2 = 1024;
+            goto L_10a8e9c;
+        }
+        case 1: case 17: case 25:
+        {
+            n2 = 64;
+            goto L_10a8e9c;
+        }
+        case 2: case 3: case 4: case 5: case 6: case 7: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 18: case 19: case 20: case 21: case 22: case 23: case 24:
+        {
+            n2 = 0;
+            goto L_10a8e9c;
+        }
+        default: __builtin_unreachable();
+        }
+    }
+L_10a8e9c:;
+    tick(8);
+    n3 = lib::strchr((uint32_t)p2 + p2->i32_0018 + n2, 46);
+    if (n3 == 0)
+        n4 = p1->i32_0000;
+    else
+    {
+        p3 = p1->p_0020;
+        n5 = (p3->i32_001c & 0x3fu) - 19;
+        if (n5 >= 26u)
+            n6 = 0;
+        else
+        {
+            switch (n5)
+            {
+            case 0: case 8:
+            {
+                n6 = 1024;
+                goto L_10a8efc;
+            }
+            case 1: case 17: case 25:
+            {
+                n6 = 64;
+                goto L_10a8efc;
+            }
+            case 2: case 3: case 4: case 5: case 6: case 7: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 18: case 19: case 20: case 21: case 22: case 23: case 24:
+            {
+                n6 = 0;
+                goto L_10a8efc;
+            }
+            default: __builtin_unreachable();
+            }
+        }
+L_10a8efc:;
+        tick(8);
+        n7 = lib::strchr((uint32_t)p3 + p3->i32_0018 + n6, 46);
+        at<int8_t>(n7) = 0;
+        n4 = p1->i32_0000;
+    }
+    p4 = slot::iosMallocAlign(n4, 76, 16, 0, 0, 0, 0, 0, fr, xd, nd, 0x10a8f24u);
+    at<int32_t>(p4 + 40) = p1;
+    at<int32_t>(p4 + 20) = 0;
+    at<int32_t>(p4 + 16) = 0;
+    at<int32_t>(p4 + 28) = 0;
+    at<int32_t>(p4 + 24) = 0;
+    at<int32_t>(p4 + 32) = 0;
+    at<int32_t>(p4 + 36) = 0;
+    at<int16_t>(p4 + 4) = 0;
+    at<int16_t>(p4) = 0;
+    at<int16_t>(p4 + 6) = 0;
+    at<int16_t>(p4 + 2) = 0;
+    at<int16_t>(p4 + 8) = 0;
+    at<int16_t>(p4 + 10) = 0;
+    n8 = (p2->i32_001c & 0x3fu) - 19;
+    if (n8 < 26u)
+    {
+        switch (n8)
+        {
+        case 0: case 8:
+        {
+            n9 = slot::iosMallocAlign(p1->i32_0000, 1024, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10a8fa4u);
+            at<int32_t>(p4 + 64) = n9;
+            tick(8);
+            lib::memcpy(n9, (uint32_t)p2 + p2->i32_0018, 1024);
+            n10 = 0;
+            n11 = p1->i32_0000;
+            n12 = p4 + 68;
+            for (;;)
+            {
+                tick(32);
+                n13 = slot::iosMallocAlign(n11, 1024, 16, 0, 0, 0, 0, 0, fr, xd, nd, 0x10a8fd8u);
+                at<int32_t>(n12) = n13;
+                tick(8);
+                lib::memcpy(n13, (uint32_t)p2 + p2->i32_0018, 1024);
+                if (n10 + 1 >= 2)
+                    break;
+                n10 += 1;
+                n11 = p1->i32_0000;
+                n12 += 4;
+            }
+            n14 = at<int32_t>(p4 + 64);
+            goto L_10a90a8;
+        }
+        case 1: case 17: case 25:
+        {
+            n15 = slot::iosMallocAlign(p1->i32_0000, 64, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10a901cu);
+            at<int32_t>(p4 + 64) = n15;
+            tick(8);
+            lib::memcpy(n15, (uint32_t)p2 + p2->i32_0018, 64);
+            n16 = 0;
+            n17 = p1->i32_0000;
+            n18 = p4 + 68;
+            for (;;)
+            {
+                tick(32);
+                n19 = slot::iosMallocAlign(n17, 64, 16, 0, 0, 0, 0, 0, fr, xd, nd, 0x10a9050u);
+                at<int32_t>(n18) = n19;
+                tick(8);
+                lib::memcpy(n19, (uint32_t)p2 + p2->i32_0018, 64);
+                if (n16 + 1 >= 2)
+                    break;
+                n16 += 1;
+                n17 = p1->i32_0000;
+                n18 += 4;
+            }
+            n14 = at<int32_t>(p4 + 64);
+            goto L_10a90a8;
+        }
+        case 2: case 3: case 4: case 5: case 6: case 7: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 18: case 19: case 20: case 21: case 22: case 23: case 24:
+        {
+            goto L_10a9084;
+        }
+        default: __builtin_unreachable();
+        }
+    }
+L_10a9084:;
+    n20 = 1;
+    n21 = p4 + 72;
+    for (;;)
+    {
+        tick(32);
+        at<int32_t>(n21) = 0;
+        if (n20 - 1 < 0)
+            break;
+        n20 -= 1;
+        n21 -= 4;
+    }
+    n14 = at<int32_t>(p4 + 64);
+L_10a90a8:;
+    at<int32_t>(p4 + 12) = n14;
+    p2->i32_000c = p4;
+    return p2;
+}
+
+// texInit (0x10aa748)
+void texInit(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    g::i32_01215e4c = n1;
+    tick(8);
+    isysInitGroup(18964032);
+    uint32_t nd{};
+    float xd{};
+    const int32_t n2 = slot::iosMallocAlign(g::a_001e0c88, g::i32_01215e4c << 2, 16, 0, 0, 0, 0, 0, fr, xd, nd, 0x10aa798u);
+    const int32_t n3 = g::i32_01215e4c;
+    g::i32_01215e44 = n2;
+    const int32_t n4 = slot::iosMallocAlign(g::a_001e0c88, n3 << 2, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10aa7b8u);
+    g::i32_01215e48 = n4;
+    const uint32_t p1 = slot::iosgluGetCameraContext(fr, xd, nd, 0x10aa7c0u);
+    int32_t n5{};
+    if (p1 == 0)
+        n5 = g::i32_01215e4c;
+    else
+    {
+        g::f32_0118c180 = fdiv(fin(at<float>(p1 + 12)), 5e+02f);
+        n5 = g::i32_01215e4c;
+    }
+    if (n5 > 0)
+    {
+        int32_t n6 = 0;
+        uint32_t n7 = at<int32_t>(18964036);
+        for (;;)
+        {
+            tick(32);
+            const uint32_t n8 = n6 << 2;
+            at<int32_t>(n8 + at<int32_t>(18964040)) = 0;
+            at<int32_t>(n8 + n7) = 0;
+            if (!(n6 + 1 < at<int32_t>(18964044)))
+                break;
+            n6 += 1;
+            n7 = at<int32_t>(18964036);
+        }
+    }
+    slot::vramReset(fr, xd, nd, 0x10aa83cu);
+    uint32_t p2 = g::i32_0118c184;
+    if (p2 == 0)
+    {
+        g::i32_0118c178 = 1;
+        return;
+    }
+    uint32_t p3 = at<int32_t>(p2 + 4);
+    for (;;)
+    {
+        tick(32);
+        const uint32_t p4 = at<int32_t>(at<int32_t>(at<int32_t>(p3 + 40) + 32) + 12);
+        at<int32_t>(p4 + 24) = 0;
+        at<int32_t>(p4 + 20) = 0;
+        at<int32_t>(p4 + 16) = 0;
+        at<int32_t>(p4 + 28) = 0;
+        const uint32_t p5 = at<int32_t>(p2 + 12);
+        if (p5 == 0)
+            break;
+        p3 = at<int32_t>(p5 + 4);
+        p2 = p5;
+    }
+    g::i32_0118c178 = 1;
+}
+
+// texScaleClutAlphaByName (0x10aa8a0)
+int32_t texScaleClutAlphaByName(int32_t n1, float x1)
+{
+    float x2{};
+    uint32_t p1{}, p2{}, p3{}, p4{}, n3{}, p5{}, n5{}, n6{}, n7{}, n9{}, p6{};
+    int32_t n2{}, n4{}, n8{}, n10{}, n11{};
+    bool b1{}, b2{};
+    x2 = fin(x1);
+    p1 = g::i32_0118c184;
+    if (p1 == 0)
+    {
+        p2 = 0;
+        n2 = 18415616;
+    }
+    else
+    {
+        p3 = at<int32_t>(p1 + 4);
+        for (;;)
+        {
+            p2 = at<int32_t>(p3 + 40);
+            p4 = at<int32_t>(p2 + 32);
+            n3 = (at<int32_t>(p4 + 28) & 0x3fu) - 19;
+            if (n3 >= 26u)
+                n4 = 0;
+            else
+            {
+                switch (n3)
+                {
+                case 0: case 8:
+                {
+                    n4 = 1024;
+                    goto L_10aa91c;
+                }
+                case 1: case 17: case 25:
+                {
+                    n4 = 64;
+                    goto L_10aa91c;
+                }
+                case 2: case 3: case 4: case 5: case 6: case 7: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 18: case 19: case 20: case 21: case 22: case 23: case 24:
+                {
+                    n4 = 0;
+                    goto L_10aa91c;
+                }
+                default: __builtin_unreachable();
+                }
+            }
+L_10aa91c:;
+            n2 = lib::strcmp(n1, p4 + at<int32_t>(p4 + 24) + n4);
+            if (n2 == 0)
+                break;
+            p1 = at<int32_t>(p1 + 12);
+            if (p1 == 0)
+            {
+                p2 = 0;
+                goto L_10aa944;
+            }
+            p3 = at<int32_t>(p1 + 4);
+        }
+    }
+L_10aa944:;
+    if (p2 == 0)
+        return n2;
+    p5 = at<int32_t>(p2 + 32);
+    n5 = (at<int32_t>(p5 + 28) & 0x3fu) - 19;
+    n6 = at<int32_t>(at<int32_t>(p5 + 12) + 64);
+    b1 = n5 < 26u;
+    n7 = p5 + at<int32_t>(p5 + 24);
+    if (!b1)
+    {
+        n8 = 0;
+        n2 = (int32_t)(b1);
+    }
+    else
+    {
+        n2 = n5 << 2;
+        switch (n5)
+        {
+        case 0: case 8:
+        {
+            n8 = 256;
+            goto L_10aa99c;
+        }
+        case 1: case 17: case 25:
+        {
+            n8 = 16;
+            goto L_10aa99c;
+        }
+        case 2: case 3: case 4: case 5: case 6: case 7: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 18: case 19: case 20: case 21: case 22: case 23: case 24:
+        {
+            n8 = 0;
+            goto L_10aa99c;
+        }
+        default: __builtin_unreachable();
+        }
+    }
+L_10aa99c:;
+    if (n8 == 0 || n8 == 0)
+        return n2;
+    n9 = 0;
+    n10 = 0;
+    for (;;)
+    {
+        p6 = n9 + n6;
+        n11 = toint((float)at<uint8_t>(n9 + n7 + 3) * x2);
+        if (n11 >= 256)
+            at<int8_t>(p6 + 3) = -1;
+        else
+            at<int8_t>(p6 + 3) = n11 < 0 ? 0 : n11;
+        b2 = n10 + 1 < n8;
+        if (!b2)
+            break;
+        n9 = n10 + 1 << 2;
+        n10 += 1;
+    }
+    return (int32_t)(b2);
+}
+
+// texScaleClut (0x10aaa20)
+int32_t texScaleClut(gptr<S3311> p1, gptr<S3312> p2, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    gptr<S9577> p3{};
+    uint32_t n1{}, n2{}, n3{}, n6{}, p4{};
+    bool b1{}, b2{};
+    int32_t n4{}, n5{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{};
+    float x1{}, x2{}, x3{};
+    uint64_t w1{};
+    p3 = p1->p_0020;
+    n1 = (p3->i32_001c & 0x3fu) - 19;
+    n2 = at<int32_t>(p3->i32_000c + 64);
+    b1 = n1 < 26u;
+    n3 = (uint32_t)p3 + p3->i32_0018;
+    if (!b1)
+    {
+        n4 = 0;
+        n5 = (int32_t)(b1);
+    }
+    else
+    {
+        n5 = n1 << 2;
+        switch (n1)
+        {
+        case 0: case 8:
+        {
+            n4 = 256;
+            goto L_10aaa7c;
+        }
+        case 1: case 17: case 25:
+        {
+            n4 = 16;
+            goto L_10aaa7c;
+        }
+        case 2: case 3: case 4: case 5: case 6: case 7: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 18: case 19: case 20: case 21: case 22: case 23: case 24:
+        {
+            n4 = 0;
+            goto L_10aaa7c;
+        }
+        default: __builtin_unreachable();
+        }
+    }
+L_10aaa7c:;
+    if (n4 == 0 || n4 == 0)
+        return n5;
+    n6 = 0;
+    n7 = 0;
+    for (;;)
+    {
+        p4 = n6 + n3;
+        x1 = p2->f32_0004;
+        x2 = p2->f32_0008;
+        x3 = p2->f32_000c;
+        at<float>(fr + 16) = asfloat((uint32_t)toint((float)at<uint8_t>(p4) * fin(p2->f32_0000)));
+        at<float>(fr + 20) = asfloat((uint32_t)toint((float)at<uint8_t>(p4 + 1) * fin(x1)));
+        w1 = at<uint64_t>(fr + 16);
+        at<float>(fr + 24) = asfloat((uint32_t)toint((float)at<uint8_t>(p4 + 2) * fin(x2)));
+        n8 = at<uint8_t>(p4 + 3);
+        at<uint64_t>(fr) = w1;
+        n9 = at<int32_t>(fr);
+        at<float>(fr + 28) = asfloat((uint32_t)toint((float)n8 * fin(x3)));
+        at<uint64_t>(fr + 8) = at<uint64_t>(fr + 24);
+        if (n9 >= 256)
+            n10 = -1;
+        else
+            n10 = n9 < 0 ? 0 : n9;
+        at<int8_t>(n6 + n2) = n10;
+        n11 = at<int32_t>(fr + 4);
+        if (n11 >= 256)
+            n12 = -1;
+        else
+            n12 = n11 < 0 ? 0 : n11;
+        at<int8_t>(n6 + n2 + 1) = n12;
+        n13 = at<int32_t>(fr + 8);
+        if (n13 >= 256)
+            n14 = -1;
+        else
+            n14 = n13 < 0 ? 0 : n13;
+        at<int8_t>(n6 + n2 + 2) = n14;
+        n15 = at<int32_t>(fr + 12);
+        if (n15 >= 256)
+            n16 = -1;
+        else
+            n16 = n15 < 0 ? 0 : n15;
+        at<int8_t>(n6 + n2 + 3) = n16;
+        b2 = n7 + 1 < n4;
+        if (!b2)
+            return (int32_t)(b2);
+        n6 = n7 + 1 << 2;
+        n7 += 1;
+    }
+}
+
 // texName (0x10aabd0)
 int32_t texName(gptr<S3313> p1)
 {
@@ -6509,95 +6952,17 @@ uint64_t constructor_neck_turn(gptr<S3670> p1)
     return q1.lo;
 }
 
-// begin_neck_turn (0x10ba578)
-uint64_t begin_neck_turn(gptr<S3671> p1)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
-    uint64_t w2 = static_cast<uint64_t>(vu.hget(4));
-    const int32_t n1 = p1->i32_0030;
-    uint64_t w3{};
-    if (n1 != 0)
-        w3 = sx64(n1);
-    else
-    {
-        p1->i32_0000 = 0;
-        q128 q1 = g::q_001e0f90;
-        p1->q_0010 = q1;
-        q128 q2 = g::q_001e0f90;
-        p1->i32_0030 = 1;
-        p1->q_0020 = q2;
-        w1 = q1.hi;
-        w2 = q2.hi;
-        w3 = q1.lo;
-    }
-    p1->i32_0034 = 0;
-    vu.hset(2, w1);
-    vu.hset(4, w2);
-    return w3;
-}
-
-// doit_neck_turn (0x10ba5d8)
-uint64_t doit_neck_turn(gptr<S3674> p1, gptr<S3675> p2, gptr<S3676> p3, gptr<S3677> p4, float x1, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
-    const uint32_t fr = sp - 48;
-    const int32_t n1 = p1->i32_0030;
-    uint64_t w2{};
-    if (n1 == 0)
-    {
-        w2 = sx64(n1);
-        vu.hset(2, w1);
-        return w2;
-    }
-    uint64_t w3{}, w4{};
-    if (p1->i32_0034 == 0)
-    {
-        q128 q1 = p2->q_0000;
-        w3 = q1.lo;
-        w4 = q1.hi;
-    }
-    else
-    {
-        q128 q2 = p3->q_0000;
-        w3 = q2.lo;
-        w4 = q2.hi;
-    }
-    at<q128>(fr) = q128{w3, w4};
-    const int32_t n2 = p4->i32_0000 & 0x3ffffu;
-    const uint32_t p5 = n2 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p4 - n2));
-    int32_t n3{};
-    if (p5 == 0)
-        n3 = 0;
-    else
-        n3 = p5 == g::i32_001e0ed4 ? int32_t(0) : int32_t(at<int32_t>(p5 + 16));
-    vu.hset(2, w4);
-    manager_sub_010BA1F0(fr + 16, p1, fr, n3, x1, fr);
-    const int32_t n4 = p1->i32_0034;
-    q128 q3 = at<q128>(fr + 16);
-    p1->q_0020 = q3;
-    if (n4 == 0)
-        w2 = q3.lo;
-    else
-    {
-        const int32_t n5 = p1->i32_0000;
-        if (n5 == 0)
-        {
-            p1->i32_0030 = 0;
-            w2 = sx64(n5);
-        }
-        else
-            w2 = sx64(n5);
-    }
-    w1 = q3.hi;
-    vu.hset(2, w1);
-    return w2;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::manager_sub_010A8E38(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a8e38u); e.si(2, nb::manager_sub_010A8E38(e.i(4), e.i(29))); }
+void manager_sub_010A8E38_0x10a8e38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010A8E38(m, c, r); }
+void lift_d1::texInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10aa748u); nb::texInit(e.i(4), e.i(29)); }
+void texInit_0x10aa748(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::texInit(m, c, r); }
+void a6ad::texScaleClutAlphaByName(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10aa8a0u); e.si(2, nb::texScaleClutAlphaByName(e.i(4), e.f(12))); }
+void texScaleClutAlphaByName_0x10aa8a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::texScaleClutAlphaByName(m, c, r); }
+void lift_d1::texScaleClut(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10aaa20u); e.si(2, nb::texScaleClut(e.i(4), e.i(5), e.i(29))); }
+void texScaleClut_0x10aaa20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::texScaleClut(m, c, r); }
 void a6ad::texName(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10aabd0u); e.si(2, nb::texName(e.i(4))); }
 void texName_0x10aabd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::texName(m, c, r); }
 void a6ad::texNameRes(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10aac28u); e.si(2, nb::texNameRes(e.i(4))); }
@@ -6815,11 +7180,4 @@ void a6ad::manager_sub_010BA1F0(uint8_t *, R5900Context *c, PS2Runtime *) { Entr
 void manager_sub_010BA1F0_0x10ba1f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::manager_sub_010BA1F0(m, c, r); }
 void a6ad::constructor_neck_turn(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ba550u); e.sl(2, nb::constructor_neck_turn(e.i(4))); }
 void constructor_neck_turn_0x10ba550(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::constructor_neck_turn(m, c, r); }
-void a6ad::begin_neck_turn(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ba578u); e.sl(2, nb::begin_neck_turn(e.i(4))); }
-void begin_neck_turn_0x10ba578(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::begin_neck_turn(m, c, r); }
-void a6ad::request_end_neck_turn(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ba5b0u); e.si(2, nb::request_end_neck_turn(e.i(4))); }
-void request_end_neck_turn_0x10ba5b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::request_end_neck_turn(m, c, r); }
-void a6ad::is_doit_neck_turn_need(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ba5d0u); e.si(2, nb::is_doit_neck_turn_need(e.i(4))); }
-void is_doit_neck_turn_need_0x10ba5d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::is_doit_neck_turn_need(m, c, r); }
-void doit_neck_turn_0x10ba5d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ba5d8u); e.sl(2, nb::doit_neck_turn(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29))); }
 #endif

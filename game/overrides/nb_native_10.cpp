@@ -4,6 +4,38 @@
 
 namespace nb
 {
+// manager_sub_01082BD8 (0x1082bd8)
+float manager_sub_01082BD8(float x1)
+{
+    const float x2 = fin(x1);
+    if (x2 > 3.1415925f || -3.1415925f > x2)
+    {
+        x1 = x2 - (float)toint(fdiv(x2, 6.283185f)) * 6.283185f;
+        if (3.1415925f >= x1)
+        {
+            if (x1 < -3.1415925f)
+                return x1 + 6.283185f;
+            return x1;
+        }
+        return x1 - 6.283185f;
+    }
+    return x1;
+}
+
+// manager_sub_01082C78 (0x1082c78)
+float manager_sub_01082C78(float x1)
+{
+    const float x2 = fin(x1);
+    int32_t n1{};
+    if (x2 >= 0.0f)
+        n1 = x2 > 0.0001f ? 0 : 1;
+    else
+        n1 = fin(-x1) <= 0.0001f ? 1 : 0;
+    if (n1 == 0)
+        return x1;
+    return 1.0f;
+}
+
 // manager_sub_01082CD8 (0x1082cd8)
 float manager_sub_01082CD8(float x1, float x2, float x3)
 {
@@ -3277,30 +3309,13 @@ int32_t setFadeColor(int32_t n1)
     return g::a_01186340;
 }
 
-// cameraBlurClearIntensityArray (0x108b9c8)
-void cameraBlurClearIntensityArray(uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 32;
-    int32_t n1 = 7;
-    int32_t n2 = 18960092;
-    for (;;)
-    {
-        at<int32_t>(n2) = 0;
-        if (n1 - 1 < 0)
-            break;
-        n1 -= 1;
-        n2 -= 4;
-    }
-    gluGetLookAtPosition(fr, g::f32_01186368);
-    q128 q1 = at<q128>(fr);
-    g::q_01214eb0 = q1;
-    vu.hset(3, q1.hi);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::manager_sub_01082BD8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1082bd8u); e.sf(0, nb::manager_sub_01082BD8(e.f(12))); }
+void manager_sub_01082BD8_0x1082bd8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01082BD8(m, c, r); }
+void lift_d1::manager_sub_01082C78(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1082c78u); e.sf(0, nb::manager_sub_01082C78(e.f(12))); }
+void manager_sub_01082C78_0x1082c78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01082C78(m, c, r); }
 void lift_d1::manager_sub_01082CD8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1082cd8u); e.sf(0, nb::manager_sub_01082CD8(e.f(12), e.f(13), e.f(14))); }
 void manager_sub_01082CD8_0x1082cd8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01082CD8(m, c, r); }
 void lift_d1::initmanager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1082d30u); nb::initmanager(e.i(29)); }
@@ -3534,8 +3549,4 @@ void lift_d1::setFadeColor(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void setFadeColor_0x108b970(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setFadeColor(m, c, r); }
 void lift_d1::setFadeLayer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108b9b8u); nb::setFadeLayer(e.i(4)); }
 void setFadeLayer_0x108b9b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setFadeLayer(m, c, r); }
-void lift_d1::cameraBlurClearIntensityArray(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108b9c8u); nb::cameraBlurClearIntensityArray(e.i(29)); }
-void cameraBlurClearIntensityArray_0x108b9c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::cameraBlurClearIntensityArray(m, c, r); }
-void lift_d1::getCameraBlurSw(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108ba28u); e.si(2, nb::getCameraBlurSw()); }
-void getCameraBlurSw_0x108ba28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getCameraBlurSw(m, c, r); }
 #endif

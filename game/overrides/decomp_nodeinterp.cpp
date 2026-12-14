@@ -2,8 +2,8 @@
 // for this frame, blended from the motion's (ExecCharaGeometry; a0 the
 // object, a1 the character class, f12 the frame's weight scale).
 //
-// s3 = a0 + 0x90 (a character: type byte +8 is 9 or 0x16; any other type:
-// the recompiled code). The root: +0x40 / +0x80 (position / rotation) from
+// s3 = a0 + 0x90 (a character: type byte +8 is 9 or 0x16; any other type: s3 = 0,
+// low RAM read as the code does). The root: +0x40 / +0x80 (position / rotation) from
 // the motion's (+0x134 / +0x13c's qwords), then by the motion object the
 // class's handle (+8) leads to (compared with three boot-ELF words, relocated):
 //   A  the y offset (+0x6d4) turned by -angle(+0x728) about the axis at
@@ -26,10 +26,11 @@
 //
 // The paths: t2::nodeInterp (t2_cloth.cpp: native C++ on host pointers, plain IEEE; its deviation from the PS2-shaped
 // path was measured by round T2d's check) through the boundary below, with T2b on (SOTC_T2B / SOTC_T2, on); declined
-// or T2b off: the recompiled code. Round X1 deleted round D3's core (the recompiled code's statements on d1 vec4
-// ops), the last C++ copy below the native path, with the check and SOTC_T2D.
+// or T2b off: nodeinterp_exact.h (round NB15), the whole function as its MIPS does it (every register and store,
+// tools/nb15_nodecheck.py's check against the ELF's own instructions), which replaced the recompiled function.
 #include "sotc_decomp.h"
 #include "t2_chara.h"
+#include "nodeinterp_exact.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -45,11 +46,6 @@ namespace decomp_nodeinterp
 {
     using sotc_decomp::relocated;
     using sotc_decomp::returnTo;
-
-    constexpr uint32_t kCalcNodeInterp = 0x010BB258u;
-
-    // Where the native path declines: the recompiled function.
-    void original(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { sotc_decomp::recompiled(kCalcNodeInterp)(rdram, ctx, runtime); }
 
     // ---- Round T2d (docs/decomp_t2.md section 8): CalcNodeInterp by t2::nodeInterp ------------------------------------
     // The boundary (PS2 by construction): the character's words gathered (the root's position / quaternion pointers, the
@@ -174,7 +170,8 @@ namespace decomp_nodeinterp
     {
         if (t2::t2bOn() && t2d::entry(rdram, ctx, runtime))
             return;
-        original(rdram, ctx, runtime);
+        nodeinterp_exact::run(rdram, ctx, runtime); // (declined, or T2b off: the exact native)
+        returnTo(ctx);
     }
 } // namespace decomp_nodeinterp
 

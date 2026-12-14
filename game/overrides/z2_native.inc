@@ -3055,25 +3055,10 @@ inline void GAMEUTIL_reset_status_manager(S1105 a0, uint32_t a1)
     nb::GAMEUTIL_reset_status_manager(a0.a, (uint32_t)a1);
 }
 
-// GAMEUTIL_is_status_change_status_manager (0x1344628): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S1105
+// GAMEUTIL_is_status_change_status_manager (0x1344628): nb1: the native nb::GAMEUTIL_is_status_change_status_manager with the typed text's signature
 inline RetVF GAMEUTIL_is_status_change_status_manager(S1105 a0)
 {
-    uint32_t v0 = 0;
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    bool fcc = false;
-    f1 = a0.f32_000c();
-    f0 = z2f::flt(0u);
-    fcc = pf::le(f1, f0);
-    {
-        const bool c = fcc;
-        v0 = 1u;
-        if (!c)
-        {
-            v0 = 0u;
-        }
-    }
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    const uint32_t r0 = nb::GAMEUTIL_is_status_change_status_manager(a0.a); return RetVF{z2f::sx64(r0), 0.0f};
 }
 
 // GAMEUTIL_get_status_continue_time_status_manager (0x1344648): nb1: the native nb::GAMEUTIL_get_status_continue_time_status_manager with the typed text's signature
@@ -5762,22 +5747,6 @@ inline RetVF GAMEUTIL_get_difference_value(uint64_t a0, float f12, float f13)
     __builtin_unreachable();
 }
 
-// get_main_cameraman_camera_obj (0x141d390): native of the A2 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint32_t get_main_cameraman_camera_obj()
-{
-    uint32_t v0 = 0;
-    uint32_t v1 = 0;
-    uint32_t a0 = 0;
-    v1 = g::a_01200000;
-    v1 = v1 - 0x4A00u;
-    v0 = g::u32_011fb600();
-    v0 = v0 << 2;
-    v1 = v1 + v0;
-    a0 = arena::ldb<uint32_t>(v1, 8);
-    return get_camera_obj(S1105{(uint32_t)(a0)});
-    __builtin_unreachable();
-}
-
 // iGetTimerSystemTime (0x110c78): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t iGetTimerSystemTime(uint64_t *xo)
 {
@@ -8125,42 +8094,6 @@ inline uint32_t GetDamagerClassDamageSheetType(S6367 a0, uint64_t *xo)
     __builtin_unreachable();
 }
 
-// _gameFlagSet (0x134efb0): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t _gameFlagSet(uint64_t a0, uint64_t *xo)
-{
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint32_t a1 = 0;
-    uint32_t a2 = 0;
-    (v0 = (uint64_t)(((int64_t)(int64_t)a0 < (int64_t)(int32_t)0) ? 1 : 0));
-    (a2 = (uint32_t)((int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 7))));
-    (v1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)(a0 & (uint64_t)(uint16_t)7));
-    if (Z2_SX64(v0) != 0)
-    {
-        v1 = (uint64_t)(z2f::sx64(a2));
-    }
-    a1 = 1u;
-    (v1 = (uint64_t)((int64_t)(int32_t)(Z2_SRA32((int32_t)v1, 3))));
-    (a1 = (uint32_t)((int32_t)((int32_t)Z2_SLL32(a1, (uint32_t)a0 & 0x1F))));
-    at = g::a_011e0000;
-    at = at - 0x830u;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(at, (uint32_t)v1))));
-    (v0 = (uint64_t)(uint32_t)((uint8_t)arena::ldb<uint8_t>((uint32_t)v1, 0)));
-    (v0 = (uint64_t)(Z2_SX64(v0) | z2f::sx64(a1)));
-    arena::stb<uint8_t>((uint32_t)v1, 0, (uint8_t)(uint32_t)v0);
-    if (xo)
-    {
-        xo[0] = z2f::sx64(at);
-        xo[1] = a0;
-        xo[2] = z2f::sx64(a1);
-        xo[3] = z2f::sx64(a2);
-    }
-    return v0;
-    __builtin_unreachable();
-}
-
 // _gameFlagChk (0x134f030): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t _gameFlagChk(uint64_t a0, uint64_t *xo)
 {
@@ -8188,12 +8121,6 @@ inline uint64_t _gameFlagChk(uint64_t a0, uint64_t *xo)
     }
     return v0;
     __builtin_unreachable();
-}
-
-// _gameFWorkChk (0x134f120): nb1: the native nb::_gameFWorkChk with the typed text's signature
-inline RetVF _gameFWorkChk(uint32_t a0, uint64_t *xo)
-{
-    float r1; const uint32_t r0 = nb::_gameFWorkChk((uint32_t)a0, r1); /* xo: 0=a0 */ if (xo) { xo[0] = z2f::sx64(a0); } return RetVF{z2f::sx64(r0), r1};
 }
 
 // tailsFlagChk (0x134f820): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
@@ -9723,75 +9650,6 @@ inline uint64_t gamecore_sub_013F1430(uint64_t a0, uint64_t a1, uint64_t a2, uin
     __builtin_unreachable();
 }
 
-// adjustAnglePI (0x1446f80): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline float adjustAnglePI(float f12, uint64_t *xo)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint32_t at = 0;
-    bool fcc = false;
-    at = 0x40C90000u;
-    at = at | 0xFDAu;
-    f1 = z2f::flt(at);
-    fcc = pf::lt(f1, f12);
-    if (fcc)
-    {
-        f12 = pf::sub(f12, f1);
-    }
-    else
-    {
-        at = 0xC0C90000u;
-        at = at | 0xFDAu;
-        f0 = z2f::flt(at);
-        fcc = pf::lt(f12, f0);
-        if (fcc)
-        {
-            f12 = pf::add(f12, f1);
-        }
-    }
-    at = 0x40490000u;
-    at = at | 0xFDAu;
-    f0 = z2f::flt(at);
-    fcc = pf::lt(f0, f12);
-    if (fcc)
-    {
-        at = 0xC0C90000u;
-        at = at | 0xFDAu;
-        f0 = z2f::flt(at);
-        f12 = pf::add(f12, f0);
-        f0 = ((float)(f12));
-        if (xo)
-        {
-            xo[0] = z2f::bits(f12);
-        }
-        return f0;
-    }
-    at = 0xC0490000u;
-    at = at | 0xFDAu;
-    f0 = z2f::flt(at);
-    fcc = pf::lt(f12, f0);
-    if (!fcc)
-    {
-        f0 = ((float)(f12));
-        if (xo)
-        {
-            xo[0] = z2f::bits(f12);
-        }
-        return f0;
-    }
-    at = 0x40C90000u;
-    at = at | 0xFDAu;
-    f0 = z2f::flt(at);
-    f12 = pf::add(f12, f0);
-    f0 = ((float)(f12));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f12);
-    }
-    return f0;
-    __builtin_unreachable();
-}
-
 // kernel_sub_001AD958 (0x1ad958): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
 inline uint64_t kernel_sub_001AD958(uint64_t a0, uint64_t a1, uint32_t a2)
 {
@@ -10053,26 +9911,6 @@ L_10df600:;
 L_10df6b4:;
     (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
     return v0;
-    __builtin_unreachable();
-}
-
-// getPlayerMaxGripRatio (0x13586d0): native of the A3 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF getPlayerMaxGripRatio(uint32_t a0, float f0)
-{
-    float f1 = 0.0f;
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    bool fcc = false;
-    a0 = 0xCu;
-    {
-        const RetVF a2_r = _gameFWorkChk(a0);
-        v0 = (uint32_t)a2_r.v0;
-        f0 = a2_r.f0;
-    }
-    at = 0x42C80000u;
-    f1 = z2f::flt(at);
-    f0 = pf::divq(f0, f1);
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
     __builtin_unreachable();
 }
 
@@ -13144,153 +12982,6 @@ L_109a064:;
     }
     io_h14 = h14;
     return v0;
-    __builtin_unreachable();
-}
-
-// spriteInitObject (0x10a1d50): native of the A5 typed body (tools/z3b_rewrite.py, round Z3b)
-inline RetVF spriteInitObject(uint64_t a0, uint64_t a1, uint64_t sp)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    uint64_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t t1 = 0;
-    uint64_t t2 = 0;
-    uint64_t t3 = 0;
-    uint64_t t4 = 0;
-    uint64_t t5 = 0;
-    uint64_t t6 = 0;
-    uint64_t t7 = 0;
-    uint64_t s0 = 0;
-    uint64_t s1 = 0;
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967280))));
-    f0 = 0.0f;
-    (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)65529 << 16))));
-    (s0 = (uint64_t)(Z2_SX64(s0) | (uint64_t)(uint16_t)65535));
-    (s0 = (uint64_t)(Z2_SX64(s0) << 16));
-    (s0 = (uint64_t)(s0 | (uint64_t)(uint16_t)65535));
-    (s0 = (uint64_t)(s0 << 16));
-    (s0 = (uint64_t)(s0 | (uint64_t)(uint16_t)65535));
-    (s1 = (uint64_t)(0ULL | (uint64_t)(uint16_t)32768));
-    (s1 = (uint64_t)(Z2_SX64(s1) << (32 + 2)));
-    (at = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)16256 << 16))));
-    {
-        uint32_t bits = (uint32_t)at;
-        std::memcpy(&f1, &bits, sizeof(bits));
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)255 << 16))));
-    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)S3258{(uint32_t)a1}.u32_0020())));
-    S3257{(uint32_t)a0}.u32_0000((uint32_t)a1);
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967168))));
-    S3257{(uint32_t)a0}.f32_0034(f0);
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-    S3257{(uint32_t)a0}.f32_0030(f0);
-    (t2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294963455))));
-    (t2 = (uint64_t)(Z2_SX64(t2) << 16));
-    (t2 = (uint64_t)(t2 | (uint64_t)(uint16_t)65535));
-    (t2 = (uint64_t)(t2 << 16));
-    (t2 = (uint64_t)(t2 | (uint64_t)(uint16_t)65535));
-    S3257{(uint32_t)a0}.f32_0020(f0);
-    (t3 = (uint64_t)(0ULL | (uint64_t)(uint16_t)32768));
-    (t3 = (uint64_t)(Z2_SX64(t3) << 25));
-    S3257{(uint32_t)a0}.f32_0024(f0);
-    (t4 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294955007))));
-    (t4 = (uint64_t)(Z2_SX64(t4) << 16));
-    (t4 = (uint64_t)(t4 | (uint64_t)(uint16_t)65535));
-    (t4 = (uint64_t)(t4 << 16));
-    (t4 = (uint64_t)(t4 | (uint64_t)(uint16_t)65535));
-    S3257{(uint32_t)a0}.u32_000c((uint32_t)v0);
-    (t5 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)65535 << 16))));
-    (t5 = (uint64_t)(Z2_SX64(t5) | (uint64_t)(uint16_t)16383));
-    (t5 = (uint64_t)(Z2_SX64(t5) << 16));
-    (t5 = (uint64_t)(t5 | (uint64_t)(uint16_t)65535));
-    (t5 = (uint64_t)(t5 << 16));
-    (t5 = (uint64_t)(t5 | (uint64_t)(uint16_t)65535));
-    S3257{(uint32_t)a0}.f32_0028(f1);
-    (t6 = (uint64_t)(0ULL | (uint64_t)(uint16_t)32768));
-    (t6 = (uint64_t)(Z2_SX64(t6) << 31));
-    S3257{(uint32_t)a0}.f32_002c(f1);
-    (t7 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)65534 << 16))));
-    (t7 = (uint64_t)(Z2_SX64(t7) | (uint64_t)(uint16_t)65535));
-    (t7 = (uint64_t)(Z2_SX64(t7) << 16));
-    (t7 = (uint64_t)(t7 | (uint64_t)(uint16_t)65535));
-    (t7 = (uint64_t)(t7 << 16));
-    (t7 = (uint64_t)(t7 | (uint64_t)(uint16_t)65535));
-    S3257{(uint32_t)a0}.u32_0010(0u);
-    (t1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)65511 << 16))));
-    (t1 = (uint64_t)(Z2_SX64(t1) | (uint64_t)(uint16_t)65535));
-    (t1 = (uint64_t)(Z2_SX64(t1) << 16));
-    (t1 = (uint64_t)(t1 | (uint64_t)(uint16_t)65535));
-    (t1 = (uint64_t)(t1 << 16));
-    (t1 = (uint64_t)(t1 | (uint64_t)(uint16_t)65535));
-    S3257{(uint32_t)a0}.u32_0014(0u);
-    (t0 = (uint64_t)(0ULL | (uint64_t)(uint16_t)32768));
-    (t0 = (uint64_t)(Z2_SX64(t0) << (32 + 4)));
-    (v0 = (uint64_t)(uint32_t)((uint16_t)arena::ldb<uint16_t>((uint32_t)a3, 30)));
-    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)15));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a2, (uint32_t)v0 & 0x1F))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v0, 4294967295))));
-    S3257{(uint32_t)a0}.u32_0018((uint32_t)v0);
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a3, 28))));
-    S3257{(uint32_t)a0}.f32_0048(f0);
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32((uint32_t)v1, 20))));
-    S3257{(uint32_t)a0}.u8_0004((uint8_t)(uint32_t)a1);
-    (v0 = (uint64_t)(S3257{(uint32_t)a0}.u64_0048()));
-    (v1 = (uint64_t)(Z2_SX64(v1) & (uint64_t)(uint16_t)15));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a2, (uint32_t)v1 & 0x1F))));
-    S3257{(uint32_t)a0}.f32_0008(f1);
-    (v0 = (uint64_t)(v0 & t2));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, 4294967295))));
-    (v0 = (uint64_t)(v0 | t3));
-    S3257{(uint32_t)a0}.u32_001c((uint32_t)v1);
-    (v0 = (uint64_t)(v0 & t4));
-    S3257{(uint32_t)a0}.f32_0044(f1);
-    (v0 = (uint64_t)(v0 & t5));
-    S3257{(uint32_t)a0}.f32_0040(f1);
-    (v0 = (uint64_t)(v0 | t6));
-    S3257{(uint32_t)a0}.u8_0007((uint8_t)(uint32_t)a1);
-    (v0 = (uint64_t)(v0 & t7));
-    S3257{(uint32_t)a0}.u8_0006((uint8_t)(uint32_t)a1);
-    (v0 = (uint64_t)(v0 & s0));
-    (v0 = (uint64_t)(v0 | s1));
-    (v0 = (uint64_t)(v0 & t1));
-    S3257{(uint32_t)a0}.u8_0005((uint8_t)(uint32_t)a1);
-    (v0 = (uint64_t)(v0 | t0));
-    S3257{(uint32_t)a0}.u64_0048(v0);
-    (v1 = (uint64_t)(uint32_t)((uint16_t)arena::ldb<uint16_t>((uint32_t)a3, 30)));
-    (v1 = (uint64_t)(Z2_SX64(v1) & (uint64_t)(uint16_t)15));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a2, (uint32_t)v1 & 0x1F))));
-    {
-        uint32_t bits = (uint32_t)v1;
-        std::memcpy(&f0, &bits, sizeof(bits));
-    }
-    {
-        int32_t tmp;
-        std::memcpy(&tmp, &f0, sizeof(tmp));
-        f0 = ((float)(int32_t)(tmp));
-    }
-    S3257{(uint32_t)a0}.f32_0038(f0);
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a3, 28))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32((uint32_t)v0, 20))));
-    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)15));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SLL32((uint32_t)a2, (uint32_t)v0 & 0x1F))));
-    {
-        uint32_t bits = (uint32_t)a2;
-        std::memcpy(&f0, &bits, sizeof(bits));
-    }
-    {
-        int32_t tmp;
-        std::memcpy(&tmp, &f0, sizeof(tmp));
-        f0 = ((float)(int32_t)(tmp));
-    }
-    S3257{(uint32_t)a0}.f32_003c(f0);
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 16))));
-    return RetVF{(uint64_t)v0, f0};
     __builtin_unreachable();
 }
 
@@ -19426,26 +19117,6 @@ inline void glSetLightVector(uint64_t a0, float f12, float f13, float f14, float
     __builtin_unreachable();
 }
 
-// glSetLightColor (0x108f478): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
-inline void glSetLightColor(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9)
-{
-    uint64_t a1 = 0;
-    uint64_t h6 = io_h6;
-    uint64_t h7 = io_h7;
-    uint64_t h8 = io_h8;
-    uint64_t h9 = io_h9;
-    (a1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)280 << 16))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, 25856))));
-    iosCopyMatrix((uint32_t)a0, (uint32_t)a1, h6, h7, h8, h9);
-    io_h6 = h6;
-    io_h7 = h7;
-    io_h8 = h8;
-    io_h9 = h9;
-    return;
-    __builtin_unreachable();
-}
-
 // debugLineObjectCreateAttributre (0x1095998): native of the A6 typed body (tools/z3b_rewrite.py, round Z3b)
 inline RetVF debugLineObjectCreateAttributre(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, float f12, float f13, float f14, float f15, float f20, float f21, float f22, float f23, uint64_t  io_h2, uint64_t & io_h5)
 {
@@ -20517,12 +20188,6 @@ inline uint64_t GetScriptAnimationClass_x7(uint64_t a0, uint64_t & io_h2, uint64
     const uint32_t r0 = nb::GetScriptAnimationClass((uint32_t)a0); /* xo: 0=v1 1=a0 */ if (xo) { xo[0] = 0u; xo[1] = a0; } return z2f::sx64(r0);
 }
 
-// sheetMgrChkStageIndexResolve_x7 (0x115ee68): nb1: the native nb::sheetMgrChkStageIndexResolve with the typed text's signature
-inline uint64_t sheetMgrChkStageIndexResolve_x7(uint64_t a0, uint64_t & io_h2, uint64_t  io_h7, uint64_t *xo)
-{
-    const uint32_t r0 = nb::sheetMgrChkStageIndexResolve((uint32_t)a0); /* xo: 0=a0 1=a1 2=a2 3=a3 */ if (xo) { xo[0] = a0; xo[1] = 0u; xo[2] = 0u; xo[3] = 0u; } return z2f::sx64(r0);
-}
-
 // DecreaseDamageLockTime_x7 (0x1166e50): nb1: the native nb::DecreaseDamageLockTime with the typed text's signature
 inline uint32_t DecreaseDamageLockTime_x7(S6366 a0, float f12, uint64_t *xo)
 {
@@ -20793,12 +20458,6 @@ L_1433420:;
     }
     return getLineData(a0, w64_a1);
     __builtin_unreachable();
-}
-
-// calcProgRotRatio_x7 (0x1445ec8): nb1: the native nb::calcProgRotRatio with the typed text's signature
-inline RetVF calcProgRotRatio_x7(float f0, float f12, float f13, float f14, float f15, float f16, float f20, float f21, float f22, float f23, float f24, float f25, uint64_t *xo)
-{
-    const float r0 = nb::calcProgRotRatio(f12, f13, f14, f15, f16); /* xo: 0=f12 1=f13 2=f14 3=f20 4=f21 5=f22 6=f23 7=f24 8=f25 */ if (xo) { xo[0] = z2f::bits(f12); xo[1] = z2f::bits(f13); xo[2] = z2f::bits(f14); xo[3] = z2f::bits(f20); xo[4] = z2f::bits(f21); xo[5] = z2f::bits(f22); xo[6] = z2f::bits(f23); xo[7] = z2f::bits(f24); xo[8] = z2f::bits(f25); } return RetVF{0, r0};
 }
 
 // isysGroupForNext (0x1c76d0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
@@ -22040,162 +21699,6 @@ inline RetVF getPlayerMaxHp(uint64_t *xo)
         }
         return a7_t;
     }
-    __builtin_unreachable();
-}
-
-// stagemanager_checkstageAlreadyLoadedByStrptr (0x13668f0): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
-inline uint64_t stagemanager_checkstageAlreadyLoadedByStrptr(uint64_t a0, uint64_t & io_h2, uint64_t & io_h3, uint64_t  io_h7, uint64_t *xo)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a1 = 0;
-    uint64_t a2 = 0;
-    uint64_t a3 = 0;
-    uint64_t hi = 0;
-    uint64_t lo = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    uint64_t h7 = io_h7;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)65535));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)S7330{(uint32_t)a0}.u32_0000())));
-    (v0 = (uint64_t)(Z2_SX64(a2) & Z2_SX64(v0)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a0, (uint32_t)v0))));
-        if (!c)
-        {
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v0, 0))));
-        }
-        else
-        {
-            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    {
-        const bool c = (int64_t)a0 == 0;
-        {
-            const uint32_t _dynInsn = g::u32_01366920();
-            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-            (void)_dynSimm;
-            (void)_dynImm;
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-        }
-        if (!c)
-        {
-            {
-                const uint32_t _dynInsn = g::u32_01366924();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
-            }
-            {
-                const bool c = (int64_t)a0 == (int64_t)v1;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SRL32((uint32_t)a2, 18))));
-                if (!c)
-                {
-                    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 8))));
-                    (v0 = (uint64_t)(Z2_SX64(v0) & (uint64_t)(uint16_t)4095));
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a0, 16))));
-                    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)a1, 12))));
-                    {
-                        int64_t result = (int64_t)(int32_t)v0 * (int64_t)(int32_t)v1;
-                        lo = (uint64_t)(int64_t)(int32_t)result;
-                        hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
-                    }
-                    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)a0, (uint32_t)v0))));
-                    goto L_1366954;
-                }
-            }
-        }
-    }
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1366954:;
-    {
-        const bool c = (int64_t)a1 == 0;
-        {
-            const uint32_t _dynInsn = g::u32_01366958();
-            const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-            const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-            (void)_dynSimm;
-            (void)_dynImm;
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-        }
-        if (!c)
-        {
-            {
-                const uint32_t _dynInsn = g::u32_0136695c();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16))));
-            }
-            {
-                const uint32_t _dynInsn = g::u32_01366960();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::lda<uint32_t>(Z2_ADD32((uint32_t)v0, _dynSimm)))));
-            }
-            {
-                const uint32_t _dynInsn = g::u32_01366964();
-                const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu);
-                const uint32_t _dynImm = _dynInsn & 0xFFFFu;
-                (void)_dynSimm;
-                (void)_dynImm;
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)v1, _dynSimm))));
-            }
-            (a0 = (uint64_t)(Z2_SX64(a0) ^ Z2_SX64(v1)));
-            if (Z2_SX64(a0) == 0)
-            {
-                do { const a4::q128 _v = (a4v::setzero_si128()); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-            }
-            {
-                const bool c = (int64_t)v1 == 0;
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (!c)
-                {
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)arena::ldb<uint32_t>((uint32_t)v1, 16))));
-                }
-            }
-            (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_SUB32((uint32_t)a1, (uint32_t)v0))));
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)52428 << 16))));
-            (v1 = (uint64_t)((int64_t)(int32_t)(Z2_SRA32((int32_t)v1, 2))));
-            (v0 = (uint64_t)(Z2_SX64(v0) | (uint64_t)(uint16_t)52429));
-            {
-                int64_t result = (int64_t)(int32_t)v1 * (int64_t)(int32_t)v0;
-                lo = (uint64_t)(int64_t)(int32_t)result;
-                hi = (uint64_t)(int64_t)(int32_t)(result >> 32);
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)result)));
-            }
-        }
-        else
-        {
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 4294967295))));
-        }
-    }
-    {
-        uint64_t a7c[4] = {0u, 0u, 0u, 0u};
-        v0 = sheetMgrChkStageIndexResolve_x7(a0, h2, h7, a7c);
-        a1 = a7c[1];
-        a2 = a7c[2];
-        a3 = a7c[3];
-    }
-    if (xo)
-    {
-        xo[0] = a1;
-        xo[1] = a2;
-        xo[2] = a3;
-    }
-    io_h2 = h2;
-    io_h3 = h3;
-    return v0;
     __builtin_unreachable();
 }
 

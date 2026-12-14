@@ -4,6 +4,16 @@
 
 namespace nb
 {
+// iosGetSin (0x1be1a8)
+int32_t iosGetSin(int32_t n1, float &r_f0)
+{
+    uint32_t nd{};
+    float x1{};
+    const int32_t n2 = slot::iosGetSinf((float)n1 * 4.6566098e-10f * 3.1415925f, x1, nd, 0x0u);
+    r_f0 = x1;
+    return n2;
+}
+
 // iosGetCos (0x1be1e8)
 int32_t iosGetCos(int32_t n1, float &r_f0)
 {
@@ -2013,34 +2023,10 @@ int32_t isysGroupGetObjNumForce(int32_t n1, uint32_t sp, float &r_f0)
     return n5;
 }
 
-// isysInitObjSystem (0x1c7890)
-void isysInitObjSystem(uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    g::i32_0026d988 = 0;
-    g::i32_0026d984 = 0;
-    lib::memset(2210048, 0, 336000);
-    int32_t n1 = 0;
-    int32_t n2 = 13998;
-    for (;;)
-    {
-        if (n1 + 2210072 == 0)
-            at<int16_t>(n1 + 2210048 + 14) = 0;
-        else
-            at<int16_t>(n1 + 2210048 + 14) = (n1 + 24 >> 3) * -1431655765;
-        if (n2 - 1 < 0)
-            break;
-        n1 += 24;
-        n2 -= 1;
-    }
-    g::i32_0026d980 = 2210072;
-    const int32_t n3 = iosCreateSema(1, 1, fr);
-    g::i32_0026d98c = n3;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void iosGetSin_0x1be1a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be1a8u); float r1; e.si(2, nb::iosGetSin(e.i(4), r1)); e.sf(0, r1); }
 void iosGetCos_0x1be1e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be1e8u); float r1; e.si(2, nb::iosGetCos(e.i(4), r1)); e.sf(0, r1); }
 void a9ad::iosGetTan(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be228u); float r1; e.si(2, nb::iosGetTan(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void iosGetTan_0x1be228(uint8_t *m, R5900Context *c, PS2Runtime *r) { a9ad::iosGetTan(m, c, r); }
@@ -2256,6 +2242,4 @@ void lift_d1::isysInitGroup(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(
 void isysInitGroup_0x1c7658(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysInitGroup(m, c, r); }
 void lift_d1::isysObjDeleteLock(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c7680u); nb::isysObjDeleteLock(e.i(4)); }
 void isysObjDeleteLock_0x1c7680(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysObjDeleteLock(m, c, r); }
-void lift_d1::isysInitObjSystem(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c7890u); nb::isysInitObjSystem(e.i(29)); }
-void isysInitObjSystem_0x1c7890(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysInitObjSystem(m, c, r); }
 #endif

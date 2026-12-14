@@ -5728,6 +5728,14 @@ inline void GAMEUTIL_reset_status_continue_time_status_manager(gptr<S6590> p1)
     p1->i32_000c = 0;
 }
 
+// GAMEUTIL_is_status_change_status_manager (0x1344628)
+inline int32_t GAMEUTIL_is_status_change_status_manager(gptr<S1105> p1)
+{
+    if (fin(p1->f32_000c) <= 0.0f)
+        return 1;
+    return 0;
+}
+
 // GAMEUTIL_get_status_continue_time_status_manager (0x1344648)
 inline float GAMEUTIL_get_status_continue_time_status_manager(gptr<S6591> p1)
 {
@@ -6233,6 +6241,15 @@ inline int32_t _optionWorkChk(int32_t n1)
 inline int32_t _optionWorkPtr(int32_t n1)
 {
     return (n1 << 2) + 18741064;
+}
+
+// _gameFlagSet (0x134efb0)
+inline int32_t _gameFlagSet(int32_t n1)
+{
+    const uint32_t p1 = (n1 < 0 ? n1 + 7 : n1) >> 3;
+    const int32_t n2 = at<uint8_t>(p1 + 18741200) | 1 << (n1 & 7 & 0x1fu);
+    at<int8_t>(p1 + 18741200) = n2;
+    return n2;
 }
 
 // _gameFlagCls (0x134eff0)

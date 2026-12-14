@@ -653,46 +653,60 @@ int32_t sub_0011C320(int32_t n1, uint32_t sp)
     return 1;
 }
 
+// sub_0011C3B0 (0x11c3b0)
+int32_t sub_0011C3B0(int32_t n1, int32_t n2, gptr<S0781> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 144;
+    int32_t n3{}, n5{}, n6{}, n4{};
+    uint32_t p2{};
+    float xd{};
+    n3 = sub_0011C200(n1, n2, p1, fr);
+    if (p1->i32_0000 != 0)
+        return 0;
+    p2 = n1 * 2200;
+    if (at<int32_t>(p2 + 1435464) != n3)
+    {
+        n5 = sub_0011C320(n1, fr);
+        if (n5 != 0)
+        {
+            n6 = _sceMcpReadClust(n1, p2 + 1434440, n3, 1, fr, xd);
+            if (n6 != 0)
+            {
+                at<int32_t>(p2 + 1435464) = n3;
+                goto L_11c47c;
+            }
+        }
+        p1->i32_0000 = -2130640785;
+        return 0;
+    }
+L_11c47c:;
+    n4 = at<int32_t>(1433416 + ((n2 - (((-1 < n2 ? n2 : n2 + 255) >> 8) << 8) << 2) + n1 * 2200) + 1024);
+    p1->i32_0000 = 0;
+    return n4;
+}
+
 // sub_0011C4C8 (0x11c4c8)
-int32_t sub_0011C4C8(int32_t n1, int32_t n2, gptr<S0781> p1, uint32_t sp, float &r_f0)
+int32_t sub_0011C4C8(int32_t n1, int32_t n2, gptr<S0781> p1, uint32_t sp)
 {
     const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    float x1{};
-    const int32_t n3 = slot::sub_0011C3B0(n1, n2, p1, fr, x1, nd, 0x11c4dcu);
+    const int32_t n3 = sub_0011C3B0(n1, n2, p1, fr);
     if (n3 != 2147483647)
-    {
-        r_f0 = x1;
         return n3;
-    }
     p1->i32_0000 = -2130604030;
-    r_f0 = x1;
     return n3;
 }
 
 // sub_0011C510 (0x11c510)
-int32_t sub_0011C510(int32_t n1, int32_t n2, gptr<S0781> p1, uint32_t sp, float &r_f0)
+int32_t sub_0011C510(int32_t n1, int32_t n2, gptr<S0781> p1, uint32_t sp)
 {
     const uint32_t fr = sp - 32;
-    float x1{};
-    const int32_t n3 = sub_0011C4C8(n1, n2, p1, fr, x1);
-    int32_t n4{};
+    const int32_t n3 = sub_0011C4C8(n1, n2, p1, fr);
     if (p1->i32_0000 != 0)
-    {
-        n4 = 0;
-        r_f0 = x1;
-        return n4;
-    }
+        return 0;
     if (n3 != -1)
-    {
-        n4 = n3 & 0x7fffffffu;
-        r_f0 = x1;
-        return n4;
-    }
+        return n3 & 0x7fffffffu;
     p1->i32_0000 = -2130640807;
-    n4 = -1;
-    r_f0 = x1;
-    return n4;
+    return -1;
 }
 
 // sub_0011C578 (0x11c578)
@@ -734,8 +748,7 @@ int32_t sub_0011C6A8(int32_t n1, gptr<S0781> p1, uint32_t sp)
 {
     const uint32_t fr = sp - 176;
     int32_t n2{}, n3{}, n4{}, n5{}, n6{};
-    uint32_t p2{}, p3{}, nd{}, n7{}, p4{};
-    float xd{};
+    uint32_t p2{}, p3{}, n7{}, p4{};
     n2 = n1 * 2200;
     p2 = n1 * 388;
     p3 = p2 + g::a_00135638;
@@ -751,7 +764,7 @@ int32_t sub_0011C6A8(int32_t n1, gptr<S0781> p1, uint32_t sp)
         {
             for (;;)
             {
-                n7 = slot::sub_0011C3B0(n1, n5, p1, fr, xd, nd, 0x11c744u);
+                n7 = sub_0011C3B0(n1, n5, p1, fr);
                 if (p1->i32_0000 != 0)
                     return 0;
                 if ((n7 & 0x80000000u) == 0)
@@ -833,8 +846,7 @@ int32_t sub_0011C8B0(int32_t n1, gptr<S0787> p1, int32_t n2, int32_t n3, uint32_
             }
             return -2130640785;
         }
-        float xd{};
-        const int32_t n4 = sub_0011C510(n1, n2, fr, fr, xd);
+        const int32_t n4 = sub_0011C510(n1, n2, fr, fr);
         const int32_t n5 = at<int32_t>(fr);
         if (n5 == -2130640807)
             return -2130640894;
@@ -854,8 +866,7 @@ int32_t sub_0011CA30(int32_t n1, int32_t n2, uint32_t sp)
         int32_t n3 = 1;
         for (;;)
         {
-            float xd{};
-            const int32_t n4 = sub_0011C4C8(n1, n2, fr, fr, xd);
+            const int32_t n4 = sub_0011C4C8(n1, n2, fr, fr);
             const int32_t n5 = at<int32_t>(fr);
             if (n5 != 0)
                 return n5;
@@ -1496,7 +1507,6 @@ int32_t sub_0011D9E8(int32_t n1, gptr<S0799> p1, gptr<S0800> p2, int32_t n2, int
     int32_t n5{}, n6{}, n7{}, n9{}, n11{}, n14{}, n15{}, n16{}, n17{}, n12{};
     uint32_t n8{}, n10{}, n13{}, p3{}, p4{}, p5{}, p6{}, p7{};
     uint64_t w1{}, w2{}, w3{}, w4{}, w5{}, w6{};
-    float xd{};
     at<int32_t>(fr + 1024) = 0;
     at<int32_t>(fr + 1028) = 1;
     n5 = 0;
@@ -1601,7 +1611,7 @@ L_11da7c:;
             return 0;
         }
 L_11db90:;
-        n17 = sub_0011C4C8(n1, n3, fr + 1024, fr, xd);
+        n17 = sub_0011C4C8(n1, n3, fr + 1024, fr);
         n12 = at<int32_t>(fr + 1024);
         if (n12 != 0)
             return n12;
@@ -1873,8 +1883,7 @@ int32_t sub_0011E0B0(int32_t n1, gptr<S0801> p1, int32_t n2, int32_t n3, uint32_
             const int32_t n7 = _sceMcpWriteUserClust(n1, 1437824, n2, fr);
             return n7 != 0 ? 0 : -2130640785;
         }
-        float xd{};
-        const int32_t n4 = sub_0011C4C8(n1, n2, fr, fr, xd);
+        const int32_t n4 = sub_0011C4C8(n1, n2, fr, fr);
         const int32_t n5 = at<int32_t>(fr);
         if (n5 != 0)
             return n5;
@@ -1891,7 +1900,6 @@ int32_t sub_0011E258(int32_t n1, int32_t n2, int32_t n3, gptr<S0781> p1, uint32_
 {
     const uint32_t fr = sp - 160;
     int32_t n4{}, n5{}, n6{}, n7{}, n8{}, n9{};
-    float xd{};
     p1->i32_0000 = 0;
     n4 = 0;
     for (;;)
@@ -1917,7 +1925,7 @@ int32_t sub_0011E258(int32_t n1, int32_t n2, int32_t n3, gptr<S0781> p1, uint32_
             n3 -= 1;
             n8 += 1;
         }
-        n9 = sub_0011C4C8(n1, n2, p1, fr, xd);
+        n9 = sub_0011C4C8(n1, n2, p1, fr);
         if (p1->i32_0000 != 0)
             return -1;
         if (n9 == -1)
@@ -1936,7 +1944,6 @@ int32_t sub_0011E388(int32_t n1, gptr<S0802> p1, uint32_t n2, int32_t n3, gptr<S
     int32_t n4{}, n5{}, n6{}, n7{}, n9{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n20{};
     uint32_t p3{}, n8{}, p4{}, p5{}, p6{}, p7{}, p8{}, p9{}, n19{}, p10{}, p11{}, p12{}, p13{};
     uint64_t w1{}, w2{}, w3{}, w4{}, w5{}, w6{}, w7{}, w8{}, w9{}, w10{}, w11{}, w12{}, w13{}, w14{}, w15{}, w16{}, w17{}, w18{};
-    float xd{};
     at<int32_t>(fr + 528) = -1;
     at<int32_t>(fr + 1028) = (int32_t)(n2 == 0);
     at<int32_t>(fr + 1024) = 0;
@@ -2008,7 +2015,7 @@ L_11e3e8:;
                         p2->i32_0000 = -2130640873;
                         return -1;
                     }
-                    n11 = sub_0011C4C8(n1, n4, p2, fr, xd);
+                    n11 = sub_0011C4C8(n1, n4, p2, fr);
                     if (p2->i32_0000 != 0)
                         return -1;
                     if (n11 != -1)
@@ -2448,7 +2455,7 @@ int32_t _sceMcFatReadFile(int32_t n1, gptr<S0774> p1, int32_t n2, int32_t n3, in
                             n2 = n2 + 1024 - n3;
                             n3 = 0;
                         }
-                        n14 = sub_0011C4C8(n1, n10, fr + 640, fr, xd);
+                        n14 = sub_0011C4C8(n1, n10, fr + 640, fr);
                         n15 = at<int32_t>(fr + 640);
                         if (n15 != 0)
                         {
@@ -2610,7 +2617,7 @@ L_11f55c:;
                                             n2 = n2 + 1024 - n3;
                                             n3 = 0;
                                         }
-                                        n35 = sub_0011C4C8(n1, n17, fr + 668, fr, xd);
+                                        n35 = sub_0011C4C8(n1, n17, fr + 668, fr);
                                         n6 = at<int32_t>(fr + 668);
                                         if (n6 != 0)
                                             goto L_11f3d8;
@@ -2758,7 +2765,7 @@ int32_t _sceMcFatDeleteFile(int32_t n1, gptr<S0774> p1, uint32_t sp)
                             {
                                 for (;;)
                                 {
-                                    n8 = sub_0011C4C8(n1, n7, fr + 796, fr, xd);
+                                    n8 = sub_0011C4C8(n1, n7, fr + 796, fr);
                                     n2 = at<int32_t>(fr + 796);
                                     if (n2 != 0)
                                         break;
@@ -5393,37 +5400,6 @@ int32_t sub_00125998(gptr<S0841> p1, gptr<S0842> p2)
     }
 }
 
-// sub_001259E0 (0x1259e0)
-int32_t sub_001259E0(gptr<S0848> p1, gptr<S0849> p2)
-{
-    int32_t n1 = p1;
-    uint32_t n2 = 0;
-    uint32_t n3 = 0;
-    uint32_t n4{}, n5{};
-    for (;;)
-    {
-        n4 = at<uint8_t>(n1);
-        n5 = n3 | (n4 & 0x7fu) << (n2 & 0x1fu);
-        if ((n4 & 0x80u) == 0)
-            break;
-        n1 += 1;
-        n2 += 7;
-        n3 = n5;
-    }
-    if (n2 + 7 >= 32u)
-    {
-        p2->i32_0000 = n5;
-        return n1 + 1;
-    }
-    if ((n4 & 0x40u) == 0)
-    {
-        p2->i32_0000 = n5;
-        return n1 + 1;
-    }
-    p2->i32_0000 = n5 | -1 << (n2 + 7 & 0x1fu);
-    return n1 + 1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
@@ -5471,9 +5447,11 @@ void lift_d1::sub_0011C200(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void sub_0011C200_0x11c200(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0011C200(m, c, r); }
 void lift_d1::sub_0011C320(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11c320u); e.si(2, nb::sub_0011C320(e.i(4), e.i(29))); }
 void sub_0011C320_0x11c320(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0011C320(m, c, r); }
-void lift_d1::sub_0011C4C8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11c4c8u); float r1; e.si(2, nb::sub_0011C4C8(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::sub_0011C3B0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11c3b0u); e.si(2, nb::sub_0011C3B0(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void sub_0011C3B0_0x11c3b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0011C3B0(m, c, r); }
+void lift_d1::sub_0011C4C8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11c4c8u); e.si(2, nb::sub_0011C4C8(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void sub_0011C4C8_0x11c4c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0011C4C8(m, c, r); }
-void lift_d1::sub_0011C510(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11c510u); float r1; e.si(2, nb::sub_0011C510(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::sub_0011C510(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11c510u); e.si(2, nb::sub_0011C510(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void sub_0011C510_0x11c510(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0011C510(m, c, r); }
 void sub_0011C578_0x11c578(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11c578u); e.sf(0, nb::sub_0011C578(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
 void sub_0011C6A8_0x11c6a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11c6a8u); e.si(2, nb::sub_0011C6A8(e.i(4), e.i(5), e.i(29))); }
@@ -5595,6 +5573,4 @@ void a8ad::ps2___make_dp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 
 void ps2___make_dp_0x125870(uint8_t *m, R5900Context *c, PS2Runtime *r) { a8ad::ps2___make_dp(m, c, r); }
 void lift_d1::sub_00125998(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x125998u); e.si(2, nb::sub_00125998(e.i(4), e.i(5))); }
 void sub_00125998_0x125998(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00125998(m, c, r); }
-void lift_d1::sub_001259E0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1259e0u); e.si(2, nb::sub_001259E0(e.i(4), e.i(5))); }
-void sub_001259E0_0x1259e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_001259E0(m, c, r); }
 #endif

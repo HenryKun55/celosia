@@ -389,8 +389,9 @@
 0011c198 _sceMcFatInit2 | - | - | -
 0011c200 sub_0011C200 | v0 | v0 | -
 0011c320 sub_0011C320 | v0 | v0 | -
-0011c4c8 sub_0011C4C8 | v0 f0 | v0 | -
-0011c510 sub_0011C510 | v0 f0 | v0 | -
+0011c3b0 sub_0011C3B0 | v0 | v0 | -
+0011c4c8 sub_0011C4C8 | v0 | v0 | -
+0011c510 sub_0011C510 | v0 | v0 | -
 0011c578 sub_0011C578 | f0 | - | -
 0011c6a8 sub_0011C6A8 | v0 | v0 | -
 0011c8b0 sub_0011C8B0 | v0 | v0 | -
@@ -983,6 +984,7 @@
 001c84e8 get_letter_contents_data | v0 | v0 | -
 001c84f0 kernel_sub_001C84F0 | - | - | -
 001c8500 increment_letter_refcount | - | - | -
+001c8510 decrement_letter_refcount | v0 | - | -
 001c8570 is_letter_reach_time | v0 f0 | - | -
 001c8598 is_init_letter_called | v0 | - | -
 001c85a0 get_reference_letter_type | v0 | v0 | -
@@ -990,7 +992,7 @@
 001c85b0 get_letter_receiver_data | v0 | v0 | -
 001c85b8 doit_letter_manager | v0 | - | -
 001c8718 init_letter_manager | - | - | -
-001c8750 send_letter | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+001c8750 send_letter | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 001c8790 kernel_sub_001C8790 | v0 | v0 | -
 001c8808 create_letter_post | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 001c8848 check_free_letter_post | v0 | - | -
@@ -1368,6 +1370,7 @@
 0108f3c0 glSetReg | v0 | - | -
 0108f3f0 glGetCurrentMatrix | v0 | - | -
 0108f420 glLightVector | v0 f0 | - | -
+0108f478 glSetLightColor | - | - | -
 0108f498 gluSetWrapMode | f0 | vf31.y vf31.z | vf31.y vf31.z
 0108f608 glSetFogFactorDirect | v0 | - | -
 0108f618 gluGetLookAtPosition | - | - | -
@@ -1541,6 +1544,7 @@
 010a17e8 getSolarFlareZoomOfsV | v0 | - | -
 010a17f8 manager_sub_010A17F8 | v0 f0 | - | -
 010a1ac8 manager_sub_010A1AC8 | v0 f0 | - | -
+010a1d50 spriteInitObject | f0 | - | -
 010a1f10 manager_sub_010A1F10 | - | - | -
 010a2040 manager_sub_010A2040 | v0 f0 | v0 | -
 010a21f8 manager_sub_010A21F8 | v0 f0 | v0 | -
@@ -1715,6 +1719,7 @@
 010c0e48 GetCharacterClassControlFrontDirection | - | vf5.y vf5.z vf5.w | vf5.y vf5.z vf5.w
 010c0f90 GetCharacterClassControlDirection | v0 | - | -
 010c1018 GetCharacterClassIKNodeBooleanInfo | v0 | - | -
+010c1120 ResetCharacterClassCtrlRelationInfos | v0 f0 | - | -
 010c1138 ResetCharacterClassFallDownInfo | v0 | - | -
 010c1158 ResetCharacterClassIKInfo | - | - | -
 010c11b8 ResetCharacterClassWaterStatus | - | - | -
@@ -1811,7 +1816,7 @@
 010cc718 resetOutsideScriptCtrlStatus | - | - | -
 010cc720 GetPadControlFlag | v0 | - | -
 010cc778 YattsukeSetPlayerR1ON | - | - | -
-010cc8c0 SendCharaAttackMsg | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf24.w vf26.x
+010cc8c0 SendCharaAttackMsg | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf24.w vf26.x
 010cc9b8 SendCharaControlChangeMsg | f0 | - | -
 010cca08 SendCharaControlledChangeMsg | f0 | - | -
 010cca98 SendCharaMotionSyncStartMsg | - | - | -
@@ -2018,6 +2023,7 @@
 010eb918 GetChildGroupManagerClass | v0 | - | -
 010eb968 InitChildGroupManagerObj | - | - | -
 010eba40 FlushChildGroupManagerObj | f0 | - | -
+010ebaa8 ExecChildGroupManagerObj | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 010ebb90 GetDemoOrientNext | v0 | v0 | -
 010ebc80 SetDemoMotionOrientInfo | v0 | v0 | -
 010ebdb0 manager_sub_010EBDB0 | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
@@ -2277,8 +2283,10 @@
 011034e8 manager_sub_011034E8 | f0 | - | -
 01103908 manager_sub_01103908 | f0 | - | -
 01104868 manager_sub_01104868 | v0 f0 | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w
+01104ba0 manager_sub_01104BA0 | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01104ed0 updateWindGeo | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01105248 updateWindBoxGeo | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01105620 updateSEGeo | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 011067f8 CreateScriptAnimationObj | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01106a68 CreateScriptAnimationSequence | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01106bf8 kickLWS | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -2331,6 +2339,8 @@
 0110c328 manager_sub_0110C328 | v0 f0 | - | -
 0110c400 manager_sub_0110C400 | v0 f0 | - | -
 0110c420 manager_sub_0110C420 | v0 f0 | - | -
+0110c530 manager_sub_0110C530 | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+0110c660 manager_sub_0110C660 | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0110c7d0 manager_sub_0110C7D0 | v0 | - | -
 0110c7e8 GetMotionResourceTime | v0 f0 | - | -
 0110c878 UpdateOutRangeLightGeo | v0 f0 | - | -
@@ -3130,11 +3140,11 @@
 01165dd0 manager_sub_01165DD0 | v0 f0 | v0 | -
 01166168 manager_sub_01166168 | v0 | - | -
 011662c8 manager_sub_011662C8 | f0 | - | -
-01166418 SendDamageLetter | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
-01166570 SendDamageCylinderLetter | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
-01166710 SendDamageBoxLetter | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
-011668c0 SendDirectDamageLetter | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf24.w vf26.x
-011669b0 SendVolumeShapeDamageLetter | v0 f0 | - | -
+01166418 SendDamageLetter | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01166570 SendDamageCylinderLetter | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01166710 SendDamageBoxLetter | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+011668c0 SendDirectDamageLetter | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf24.w vf26.x
+011669b0 SendVolumeShapeDamageLetter | v0 | - | -
 01166c98 CheckDamageLetter | v0 | - | -
 01166da0 InitDamageClass | - | - | -
 01166de8 ResetDamageClass | v0 | - | -
@@ -3367,6 +3377,7 @@
 013445c0 GAMEUTIL_reset_status_manager | - | - | -
 013445d8 GAMEUTIL_doit_status_manager | f0 | - | -
 01344620 GAMEUTIL_reset_status_continue_time_status_manager | - | - | -
+01344628 GAMEUTIL_is_status_change_status_manager | v0 | v0 | -
 01344648 GAMEUTIL_get_status_continue_time_status_manager | f0 | f0 | -
 01344650 GAMEUTIL_get_cur_status_status_manager | v0 | v0 | -
 01344658 GAMEUTIL_get_pre_status_status_manager | v0 | v0 | -
@@ -3528,6 +3539,7 @@
 013494d8 bossStatSetActiveBoss | v0 | - | -
 013496c0 bossStatGetFromIconGObj | v0 | v0 | -
 01349880 gamecore_sub_01349880 | f0 | - | -
+01349a98 bossStatStartDemo | v0 | - | -
 01349c38 bossStatInitCloudLayout | - | - | -
 01349d90 gamecore_sub_01349D90 | - | - | -
 01349ed8 bossStatInit | - | - | -
@@ -3571,7 +3583,7 @@
 0134c110 nico_SendAttackMailToVCol | v0 | - | -
 0134c198 nico_SendSuicideMail | v0 | - | -
 0134c1c8 nico_SendPlayerFallDownDamageMail | v0 | - | -
-0134c210 nico_SendPlayerBoundDamageMail | v0 f0 | - | -
+0134c210 nico_SendPlayerBoundDamageMail | v0 | - | -
 0134c258 nico_GetCharacterAttackedFlag | v0 | v0 | -
 0134c280 nico_GetCharacterAttackedGPAttr | v0 | v0 | -
 0134c2c8 nico_GetCharacterParentGPAttr | v0 | - | -
@@ -3637,6 +3649,7 @@
 0134ef68 _optionWorkCls | - | - | -
 0134ef80 _optionWorkChk | v0 | v0 | -
 0134ef98 _optionWorkPtr | v0 | v0 | -
+0134efb0 _gameFlagSet | v0 | - | -
 0134eff0 _gameFlagCls | v0 | - | -
 0134f060 _gameFlagXor | v0 | - | -
 0134f0a8 _gameWorkSet | - | - | -
@@ -3816,6 +3829,7 @@
 01358600 getPlayerMaxGrip | f0 | f0 | -
 01358618 setPlayerMaxGrip | - | - | -
 01358658 addPlayerMaxGrip | f0 | - | -
+013586d0 getPlayerMaxGripRatio | f0 | f0 | -
 01358700 getPlayerO2 | v0 f0 | - | -
 01358710 setPlayerO2 | v0 f0 | - | -
 01358740 addPlayerO2 | v0 f0 | - | -
@@ -3962,6 +3976,7 @@
 01366858 stagemanager_getNbWorldLayoutDatas | v0 | v0 | -
 01366890 stagemanager_checkstageAlreadyLoadRequested | v0 | - | -
 013668d8 stagemanager_checkstageAlreadyLoaded | v0 | - | -
+013668f0 stagemanager_checkstageAlreadyLoadedByStrptr | v0 | v0 | -
 013669b0 stagemanager_checkstageAlreadyLoadedByStageData | v0 | v0 | -
 01366a00 stagemanager_unloadstageByStrptr | v0 f0 | - | -
 01366b60 stagemanager_getSegmentVariation | v0 | v0 | -
@@ -4153,6 +4168,7 @@
 01378a58 chkBossTrigTurnOff | v0 f0 | v0 vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 01378af0 SCRGetBossWork | v0 | v0 | -
 01378b10 SCRGetBossTypeDef | v0 | v0 | -
+01378b40 setBossAbsoluteDeath | v0 | - | -
 01378b68 SCRGetBossPartsDamageNum | v0 | - | -
 01378b90 SCRGetBossPartsDamageFromIndex | v0 | v0 | -
 01378bd8 SCRGetBossPartsDamageFromColAttr | v0 | v0 | -
@@ -4180,9 +4196,9 @@
 01379900 gamecore_sub_01379900 | v0 | - | -
 01379a28 nico_cerberusEye | - | - | -
 01379ea8 nico_cerberusRStart | - | - | -
-0137a140 SCRConditionSendDamageToCollisionObject2 | v0 f0 | - | -
-0137a958 gamecore_sub_0137A958 | v0 f0 | v0 | -
-0137acf8 SCRConditionSendDamageToCollisionObject3 | v0 f0 | - | -
+0137a140 SCRConditionSendDamageToCollisionObject2 | v0 | - | -
+0137a958 gamecore_sub_0137A958 | v0 | v0 | -
+0137acf8 SCRConditionSendDamageToCollisionObject3 | v0 | - | -
 0137b1c0 nico_leoBodyExpression | v0 f0 | - | -
 0137b400 gamecore_sub_0137B400 | v0 | - | -
 0137b428 gamecore_sub_0137B428 | - | - | -
@@ -4451,8 +4467,12 @@
 01390a90 gamecore_sub_01390A90 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01390f48 nico_horseRStart | - | - | -
 013917d8 nico_horseBodyExpression | v0 f0 | - | -
+01394150 gamecore_sub_01394150 | v0 f0 | v0 | -
+01394580 gamecore_sub_01394580 | v0 f0 | v0 | -
 01394a08 gamecore_sub_01394A08 | v0 f0 | v0 | -
 01395418 SCRFuncHorseStandRundmSendkey | v0 | - | -
+01395960 gamecore_sub_01395960 | v0 | v0 | -
+01395bc8 gamecore_sub_01395BC8 | v0 f0 | - | -
 01395dc0 nico_hydeHorseByNearClip | v0 | - | -
 01395e00 setHorseAIStopFlag | - | - | -
 01395e10 getHorseStandByMode | v0 | v0 | -
@@ -4970,6 +4990,7 @@
 013b7678 gamecore_sub_013B7678 | v0 | - | -
 013b76a0 gamecore_sub_013B76A0 | v0 | - | -
 013b76c0 gamecore_sub_013B76C0 | v0 | - | -
+013b7730 gamecore_sub_013B7730 | v0 | - | -
 013b77c8 gamecore_sub_013B77C8 | v0 f0 | - | -
 013b77e0 gamecore_sub_013B77E0 | f0 | - | -
 013b7808 gamecore_sub_013B7808 | v0 | - | -
@@ -6062,6 +6083,7 @@
 0141d180 gamecore_sub_0141D180 | - | - | -
 0141d208 init_cameraman_manager | - | vf24.w vf26.x | vf24.w vf26.x
 0141d370 get_main_cameraman | v0 | v0 | -
+0141d390 get_main_cameraman_camera_obj | v0 | v0 | -
 0141d3c0 get_cameraman | v0 | - | -
 0141d3f8 get_cameraman_camera_obj | v0 | - | -
 0141d430 employ_cameraman | v0 | v0 | -
@@ -6188,6 +6210,7 @@
 01425e70 gamecore_sub_01425E70 | - | - | -
 01425f78 gamecore_sub_01425F78 | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 01425fe8 gamecore_sub_01425FE8 | - | - | -
+01426100 gamecore_sub_01426100 | f0 | - | -
 01426218 gamecore_sub_01426218 | v0 | v0 | -
 01426250 gamecore_sub_01426250 | - | - | -
 01426258 gamecore_sub_01426258 | - | - | -
@@ -6248,6 +6271,8 @@
 0142c248 act_camera_cutout_game_camera_param_manager | v0 | v0 | -
 0142c270 drop_camera_cutout_flag_game_camera_param_manager | - | - | -
 0142c278 constructor_game_camera_param_update_data_manager | - | - | -
+0142c288 reset_game_camera_param_update_data_manager | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
+0142c330 set_update_data_game_camera_param_update_data_manager | f0 | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w
 0142c398 is_already_set_game_camera_param_update_data_manager | v0 | v0 | -
 0142c3b8 constructor_game_camera_mode_local_parameter | - | - | -
 0142c428 get_mode_common_data_filter_base_dist_to_look_at | f0 | f0 | -
@@ -6554,6 +6579,7 @@
 01446b20 adjustQuaternionYXZForLimit | - | - | -
 01446c88 adjustQuaternionZXYForLimit | v0 | - | -
 01446de8 adjustQuaternionYXZForLimit2 | - | - | -
+01446f80 adjustAnglePI | f0 | f0 | -
 01447018 GetAdjustQuaternion | - | - | -
 014470d8 GetScaleQuaternion | - | - | -
 014471c8 createSlowLegCtrlWork | - | vf1.w vf10.y vf10.z | vf1.w vf10.y vf10.z
@@ -6628,7 +6654,7 @@
 0144ea30 gamecore_sub_0144EA30 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0144eb50 SCRFuncProgramRotInputForGP | v0 | - | -
 0144f068 SCRFuncCheckBoneColAndSendDamage | v0 f0 | - | -
-0144f4e8 SCRFuncDamageSendFunc | v0 f0 | - | -
+0144f4e8 SCRFuncDamageSendFunc | v0 | - | -
 0144f8d0 SCRFuncSetNextRouteMaxAngle | v0 f0 | - | -
 0144f918 SCRFuncLineCut | v0 | - | -
 0144f948 SCRFuncLineConnect | v0 | - | -
@@ -6667,7 +6693,7 @@
 01451110 SCRFuncStartGameObjectLWS | v0 | - | -
 014511b0 SCRFuncStartGameObjectLWSCheckStatus | v0 | - | -
 01451278 SCRFuncStartEventDemo | v0 | - | -
-01451640 SCRFuncBootBoss | v0 f0 | - | -
+01451640 SCRFuncBootBoss | v0 | - | -
 01451658 SCRFuncSetGameFlagByGameObj | v0 | - | -
 01451790 SCRFuncSetGameFlag | v0 | - | -
 014517a8 SCRFuncClsGameFlag | v0 | - | -

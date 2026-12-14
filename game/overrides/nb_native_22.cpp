@@ -4,6 +4,214 @@
 
 namespace nb
 {
+// SetGeometryPointerGlobalStatePosPointer (0x1132998)
+uint64_t SetGeometryPointerGlobalStatePosPointer(gptr<S5409> p1, int32_t n1, int32_t n2, gptr<S5410> p2, gptr<S5411> p3)
+{
+    const slot::Vu vu = slot::vufile();
+    p1->i32_0000 = n1;
+    p1->i32_0030 = 7;
+    p1->i32_0004 = n2;
+    q128 q1 = p2->q_0000;
+    p1->q_0010 = q1;
+    q128 q2 = p3->q_0000;
+    p1->q_0020 = q2;
+    vu.hset(2, q1.hi);
+    vu.hset(3, q2.hi);
+    return q1.lo;
+}
+
+// ConvertGeometryPointerZNormalMode (0x1132a20)
+float ConvertGeometryPointerZNormalMode(gptr<S3889> p1, gptr<S1105> p2, float x1, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    int32_t n1{};
+    uint32_t nd{};
+    float xd{};
+    p1->u64_0000 = p2->u64_0000;
+    p1->u64_0008 = p2->u64_0008;
+    p1->u64_0010 = p2->u64_0010;
+    p1->u64_0018 = p2->u64_0018;
+    p1->u64_0020 = p2->u64_0020;
+    p1->u64_0028 = p2->u64_0028;
+    p1->u64_0030 = p2->u64_0030;
+    p1->u64_0038 = p2->u64_0038;
+    n1 = p2->i32_0030;
+    if ((uint32_t)(n1 - 2) < 9u)
+    {
+        switch (n1 - 2)
+        {
+        case 0: case 1:
+        {
+            goto L_1132ac4;
+        }
+        case 2:
+        {
+            slot::GetGeometryPointerPosition(fr, p2, fr, xd, nd, 0x1132ab4u);
+            x1 = GetGeometryPointerWithCollisionDBDataGlobalPoint(p1, p2, fr, fr);
+            goto L_1132ac4;
+        }
+        case 3: case 8:
+        {
+            return x1;
+        }
+        case 4: case 5: case 6: case 7:
+        {
+            goto L_1132ad4;
+        }
+        default: __builtin_unreachable();
+        }
+L_1132ac4:;
+        p1->i32_0030 = 5;
+        return x1;
+    }
+L_1132ad4:;
+    slot::iosJumpRecoverPoint(g::a_01195560, n1, 0, 0, 0, 0, 0, 0, fr, x1, nd, 0x1132adcu);
+    return x1;
+}
+
+// GetGeometryPointerSurfaceZTopYPlaneCoordQuaternion (0x1132b48)
+int32_t GetGeometryPointerSurfaceZTopYPlaneCoordQuaternion(int32_t n1, gptr<S1105> p1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t n2{}, nd{};
+    int32_t n3{}, n4{}, n5{};
+    float xd{}, x1{};
+    n2 = p1->i32_0030;
+    if (n2 < 9u)
+    {
+        switch (n2)
+        {
+        case 0: case 1: case 6: case 7: case 8:
+        {
+            goto L_1132b88;
+        }
+        case 2: case 3: case 4: case 5:
+        {
+            n3 = p1;
+            goto L_1132b8c;
+        }
+        default: __builtin_unreachable();
+        }
+    }
+L_1132b88:;
+    n3 = 0;
+L_1132b8c:;
+    if (n3 == 0)
+        n4 = g::a_001e0fb0;
+    else
+        n4 = slot::GetCollisionDBPlane(n3, fr, xd, nd, 0x1132ba0u);
+    n5 = GetPlaneZTopYPlaneCoordQuaternion(n1, n4, fr + 16, x1);
+    r_f0 = x1;
+    return n5;
+}
+
+// GetGeometryPointerSurfaceYTopZMinusPlaneCoordQuaternion (0x1132bb8)
+void GetGeometryPointerSurfaceYTopZMinusPlaneCoordQuaternion(int32_t n1, gptr<S1105> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    uint32_t n2{}, nd{};
+    int32_t n3{}, n4{};
+    float xd{}, x1{}, x2{}, x3{};
+    n2 = p1->i32_0030;
+    if (n2 < 9u)
+    {
+        switch (n2)
+        {
+        case 0: case 1: case 6: case 7: case 8:
+        {
+            goto L_1132bf8;
+        }
+        case 2: case 3: case 4: case 5:
+        {
+            n3 = p1;
+            goto L_1132bfc;
+        }
+        default: __builtin_unreachable();
+        }
+    }
+L_1132bf8:;
+    n3 = 0;
+L_1132bfc:;
+    if (n3 == 0)
+        n4 = g::a_001e0fb0;
+    else
+        n4 = slot::GetCollisionDBPlane(n3, fr, xd, nd, 0x1132c10u);
+    GetPlaneTopDir(fr, n4, fr);
+    x1 = at<float>(n4 + 4);
+    x2 = at<float>(n4 + 8);
+    x3 = at<float>(n4 + 12);
+    at<float>(fr + 16) = vumul(fin(at<float>(n4)), -1.0f);
+    at<float>(fr + 20) = vumul(fin(x1), -1.0f);
+    at<float>(fr + 24) = vumul(fin(x2), -1.0f);
+    at<float>(fr + 28) = x3;
+    slot::GetQuaternionByAxisDirZY(n1, fr + 16, fr, fr, xd, nd, 0x1132c4cu);
+}
+
+// SetGeometryPointerNodePosState (0x1132c60)
+uint64_t SetGeometryPointerNodePosState(gptr<S5414> p1, int32_t n1, int32_t n2, gptr<S5415> p2, gptr<S5416> p3)
+{
+    const slot::Vu vu = slot::vufile();
+    p1->i32_0000 = n1;
+    p1->i32_0030 = 1;
+    p1->i32_0004 = n2;
+    q128 q1 = p2->q_0000;
+    p1->q_0010 = q1;
+    q128 q2 = p3->q_0000;
+    p1->q_0020 = q2;
+    vu.hset(2, q1.hi);
+    vu.hset(3, q2.hi);
+    return q1.lo;
+}
+
+// SetGeometryPointerNodePosStateGlobalRot (0x1132c88)
+void SetGeometryPointerNodePosStateGlobalRot(gptr<S5417> p1, int32_t n1, int32_t n2, gptr<S5418> p2, gptr<S5419> p3)
+{
+    const slot::Vu vu = slot::vufile();
+    p1->i32_0000 = n1;
+    p1->i32_0030 = 8;
+    p1->i32_0004 = n2;
+    q128 q1 = p2->q_0000;
+    p1->q_0010 = q1;
+    q128 q2 = p3->q_0000;
+    p1->q_0020 = q2;
+    vu.hset(2, q1.hi);
+    vu.hset(3, q2.hi);
+}
+
+// GetGeometryPointerCollisionDB (0x1132cc8)
+gptr<S5143> GetGeometryPointerCollisionDB(gptr<S5143> p1)
+{
+    const uint32_t n1 = p1->i32_0030;
+    if (n1 >= 9u)
+        return 0;
+    switch (n1)
+    {
+    case 0: case 1: case 6: case 7: case 8:
+    {
+        return 0;
+    }
+    case 2: case 3: case 4: case 5:
+    {
+        return p1;
+    }
+    default: __builtin_unreachable();
+    }
+}
+
+// GetGeometryPointerWithCollisionAttributeJudgeFunc (0x1132d00)
+int32_t GetGeometryPointerWithCollisionAttributeJudgeFunc(gptr<S5282> p1, int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    tick(8);
+    float xd{};
+    const int32_t n3 = GetLayoutObjCollisionDBWithTargetAttributeJudgeFunc(fr, n1, n2, fr, xd);
+    if (n3 == 0)
+        return n3;
+    tick(8);
+    MakeGeometryPointerCollisionInfo(p1, g::a_001e0fd0, fr, 0.0f, 0.0f, fr);
+    return n3;
+}
+
 // ExchangeGeometryPointerCollisionEdgeOtherSideInfo (0x1132d80)
 void ExchangeGeometryPointerCollisionEdgeOtherSideInfo(gptr<S5285> p1, gptr<S1105> p2, uint32_t sp)
 {
@@ -6154,366 +6362,28 @@ int32_t mcSetCompleteTimeAttack(int32_t n1, int32_t n2, int32_t n3)
     return 1;
 }
 
-// initMcManager (0x114a368)
-void initMcManager(gptr<S5831> p1, int32_t n1, int32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    g::i32_0121af78 = n1;
-    g::i32_0121af7c = n2;
-    g::i32_0121af80 = p1;
-    g::i32_0118d630 = 225;
-    int32_t n3 = p1->i32_0000;
-    int32_t n4{};
-    if (n3 < 0)
-        n4 = 0;
-    else
-    {
-        uint32_t p2 = p1;
-        int32_t n5 = 0;
-        for (;;)
-        {
-            tick(32);
-            tick(8);
-            const int32_t n6 = sheetFsGetDirectFileSize(n3);
-            at<int32_t>(g::a_0118d630) = at<int32_t>(g::a_0118d630) + ((n6 + 1023 < 0 ? n6 + 2046 : n6 + 1023) >> 10);
-            n3 = at<int32_t>(p2 + 8);
-            if (n3 < 0)
-            {
-                n4 = n5 + 1;
-                break;
-            }
-            p2 += 8;
-            n5 += 1;
-        }
-    }
-    const int32_t n7 = g::i32_0118d630;
-    g::i32_0121af84 = n4 + 1;
-    g::i32_0118d630 = n7 + ((int32_t)(n4 + 2 + ((uint32_t)(n4 + 2) >> 31)) >> 1);
-    tick(8);
-    iosCreateMsgQueue(18984784, 18984816, 1);
-    tick(8);
-    const int32_t n8 = iosCreateThread(g::a_011490f8, 18980688, 4096, 47, fr);
-    g::i32_01219f44 = n8;
-    int32_t n9 = 1;
-    int32_t n10 = 18984896;
-    for (;;)
-    {
-        tick(32);
-        at<int32_t>(n10) = 0;
-        if (n9 - 1 < 0)
-            break;
-        n9 -= 1;
-        n10 -= 48;
-    }
-    iosStartThread(g::i32_01219f44, 0, fr + 48);
-}
-
-// manager_sub_0114A4B0 (0x114a4b0)
-int32_t manager_sub_0114A4B0(uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 64;
-    uint32_t nd{};
-    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{};
-    int32_t n1{}, n2{}, n3{}, n4{};
-    n1 = slot::getVIntrCnt(xd, nd, 0x114a4dcu);
-    if (0.0f < fin(g::f32_0121aff0) && g::i32_0118d62c == 0)
-    {
-        do
-        {
-            tick(32);
-            n2 = slot::getVIntrCnt(xd, nd, 0x114a520u);
-            n3 = n2 - n1;
-            if (n3 < 0)
-            {
-                x1 = (float)(int32_t)(n3 & 1 | (uint32_t)n3 >> 1);
-                x2 = x1 + x1;
-            }
-            else
-                x2 = (float)n3;
-            x3 = x2 * 0.016666666f;
-            tick(8);
-            waitVscheduler(slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
-            x4 = fin(g::f32_0121aff0);
-            g::f32_0118d618 = 1.0f - fdiv(x4 - x3, x4);
-            if (x3 >= x4)
-                goto L_114a59c;
-        } while (g::i32_0118d62c == 0);
-    }
-L_114a59c:;
-    g::f32_0118d618 = 1.0f;
-    n4 = iosDeleteThread(0, fr + 64, x5);
-    r_f0 = x5;
-    return n4;
-}
-
-// mouseDrawCursor (0x114a5e8)
-int32_t mouseDrawCursor(int32_t n1, float x1, float x2, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 80;
-    uint32_t nd{};
-    float xd{}, x3{}, x4{}, x5{};
-    uint64_t w1{};
-    int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n7{};
-    w1 = slot::iosGetTCountExtension(xd, nd, 0x114a60cu);
-    x3 = iosGetSecondFromTCount(w1, slot::reg(14));
-    x4 = fin(x3) - fin(g::f32_0118d634);
-    if (5.0f < x4)
-    {
-        n2 = 18415616;
-        r_f0 = x4;
-        return n2;
-    }
-    if (n1 == 6)
-    {
-        n2 = 6;
-        r_f0 = x4;
-        return n2;
-    }
-    gsRegBegin();
-    slot::gsReg(8ull, 5ull, xd, nd, 0x114a654u);
-    slot::gsReg(0x42ull, 0x8000000044ull, xd, nd, 0x114a668u);
-    slot::gsReg(0x14ull, 0ull, xd, nd, 0x114a674u);
-    slot::gsReg(0x47ull, 0x30000ull, xd, nd, 0x114a680u);
-    if (n1 == 2)
-    {
-        n3 = -8;
-        n4 = 0;
-        n5 = -4;
-        n6 = 48;
-    }
-    else
-    {
-        if (n1 >= 3)
-        {
-            if (n1 == 3)
-            {
-                n3 = -8;
-                n4 = 16;
-                n5 = -8;
-                n6 = 48;
-                goto L_114a6fc;
-            }
-            if (n1 == 4)
-            {
-                n3 = -8;
-                n4 = 32;
-                n5 = -8;
-                n6 = 32;
-                goto L_114a6fc;
-            }
-        }
-        else if (n1 == 1)
-        {
-            n3 = -4;
-            n4 = 16;
-            n5 = -8;
-            n6 = 32;
-            goto L_114a6fc;
-        }
-        n3 = 0;
-        n4 = 0;
-        n5 = 0;
-        n6 = 32;
-    }
-L_114a6fc:;
-    at<int32_t>(fr) = n4 + 16;
-    at<int32_t>(fr + 24) = 255;
-    at<int32_t>(fr + 32) = 128;
-    at<int32_t>(fr + 8) = 255;
-    at<int32_t>(fr + 16) = 255;
-    slot::spriteDraw(toint(fin(x1) + (float)n3), toint(fin(x2) + (float)n5), 16, 16, 0xffffffull, n6, n4, n6 + 16, fr, xd, nd, 0x114a760u);
-    slot::gsReg(0x47ull, 0x5000dull, xd, nd, 0x114a770u);
-    n7 = slot::gsRegEnd(fr + 80, x5, nd, 0x0u);
-    r_f0 = x5;
-    return n7;
-}
-
-// manager_sub_0114A7A0 (0x114a7a0)
-int32_t manager_sub_0114A7A0(gptr<S5838> p1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 96;
-    uint32_t nd{}, n1{}, n2{}, n3{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{};
-    float xd{}, x1{}, x2{}, x3{}, x4{};
-    uint64_t w1{};
-    bool b1{}, b2{};
-    int32_t n4{}, n19{}, n20{}, n21{};
-    w1 = slot::iosGetTCountExtension(xd, nd, 0x114a7dcu);
-    x1 = iosGetSecondFromTCount(w1, slot::reg(14));
-    g::f32_0118d634 = x1;
-    at<int32_t>(fr) = 0;
-    x2 = g::f32_0121b004;
-    x3 = g::f32_0121b008;
-    n1 = g::i32_0121b048;
-    n2 = g::i32_0121b00c;
-    b1 = (n1 & 4) != 0;
-    b2 = (n1 & 2) != 0;
-    n3 = g::i32_0121b010;
-    n4 = n1 & 1;
-    n5 = g::i32_0121b014;
-    g::f32_0121b000 = fin(g::f32_0121b000) + (float)asint(p1->f32_000c);
-    n6 = g::i32_0121b030;
-    n7 = g::i32_0121b034;
-    n8 = g::i32_0121b038;
-    n9 = g::i32_0121b018;
-    n10 = g::i32_0121b01c;
-    n11 = g::i32_0121b020;
-    g::f32_0121b004 = fin(x2) + (float)asint(p1->f32_0010);
-    x4 = (float)asint(p1->f32_0014);
-    g::f32_0121b008 = fin(x3) + x4;
-    n12 = p1->i32_0008;
-    n13 = (int32_t)((n12 & 2) != 0);
-    n14 = (int32_t)((n12 & 4) != 0);
-    n15 = n12 & 1;
-    g::i32_0121b00c = n2 | n15;
-    g::i32_0121b010 = n3 | n13;
-    g::i32_0121b014 = n5 | n14;
-    g::i32_0121b030 = n6 | (n4 == 0 ? 0 : (int32_t)(n15 == 0));
-    g::i32_0121b034 = n7 | (!b2 ? 0 : (int32_t)(n13 == 0));
-    g::i32_0121b038 = n8 | (!b1 ? 0 : (int32_t)(n14 == 0));
-    g::i32_0121b018 = n9 | (n4 == 0 ? n15 : (uint32_t)0);
-    g::i32_0121b01c = n10 | (!b2 ? n13 : (uint32_t)0);
-    g::i32_0121b020 = n11 | (!b1 ? n14 : (uint32_t)0);
-    if (n4 == 0)
-    {
-        if (n15 == 0)
-        {
-            n16 = g::i32_0121b024;
-            goto L_114a930;
-        }
-        x4 = fin(x1) - fin(g::f32_0121b03c);
-        if (x4 >= 0.25f)
-        {
-            n16 = g::i32_0121b024;
-            goto L_114a930;
-        }
-        at<int32_t>(fr) = 1;
-    }
-    n16 = g::i32_0121b024;
-L_114a930:;
-    g::i32_0121b024 = n16 | at<int32_t>(fr);
-    if (b2)
-        n17 = 0;
-    else
-    {
-        x4 = g::f32_0118d634;
-        if (n13 == 0)
-            n17 = 0;
-        else
-        {
-            x4 = fin(x4) - fin(g::f32_0121b040);
-            n17 = x4 < 0.25f ? 1 : 0;
-        }
-    }
-    g::i32_0121b028 = g::i32_0121b028 | n17;
-    if (b1)
-        n18 = 0;
-    else
-    {
-        x4 = g::f32_0118d634;
-        if (n14 == 0)
-            n18 = 0;
-        else
-        {
-            x4 = fin(x4) - fin(g::f32_0121b044);
-            n18 = x4 < 0.25f ? 1 : 0;
-        }
-    }
-    n19 = g::i32_0121b024;
-    g::i32_0121b02c = g::i32_0121b02c | n18;
-    if (n19 == 0)
-    {
-        x4 = g::f32_0118d634;
-        if (g::i32_0121b018 != 0)
-            g::f32_0121b03c = x4;
-    }
-    if (g::i32_0121b028 != 0)
-        n20 = g::i32_0121b02c;
-    else
-    {
-        x4 = g::f32_0118d634;
-        if (g::i32_0121b01c != 0)
-            g::f32_0121b040 = x4;
-        n20 = g::i32_0121b02c;
-    }
-    if (n20 != 0)
-    {
-        n21 = p1->i32_0008;
-        g::i32_0121b048 = n21;
-        r_f0 = x4;
-        return 1;
-    }
-    x4 = g::f32_0118d634;
-    if (g::i32_0121b020 != 0)
-        g::f32_0121b044 = x4;
-    n21 = p1->i32_0008;
-    g::i32_0121b048 = n21;
-    r_f0 = x4;
-    return 1;
-}
-
-// mouseClearStatus (0x114ad50)
-float mouseClearStatus(gptr<S5855> p1)
-{
-    p1->i32_001c = 0;
-    p1->f32_0008 = 0.0f;
-    p1->i32_0018 = 0;
-    p1->i32_0014 = 0;
-    p1->i32_0040 = 0;
-    p1->i32_003c = 0;
-    p1->i32_0038 = 0;
-    p1->i32_0028 = 0;
-    p1->i32_0024 = 0;
-    p1->i32_0020 = 0;
-    p1->i32_0034 = 0;
-    p1->i32_0030 = 0;
-    p1->i32_002c = 0;
-    p1->f32_0010 = 0.0f;
-    p1->f32_000c = 0.0f;
-    return 0.0f;
-}
-
-// mouseDispCursor (0x114ad98)
-void mouseDispCursor()
-{
-    uint32_t nd{};
-    float xd{};
-    const uint64_t w1 = slot::iosGetTCountExtension(xd, nd, 0x114ada8u);
-    const float x1 = iosGetSecondFromTCount(w1, slot::reg(14));
-    g::f32_0118d634 = x1;
-}
-
-// mouseInit (0x114adc8)
-void mouseInit(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    tick(8);
-    usbdevAddCallbackFunc(g::a_0114a7a0, 0, n1, n2, n3, n4, n5, fr);
-    uint32_t nd{};
-    float xd{};
-    const int32_t n6 = slot::getDrawScreenWidth(xd, nd, 0x114adf8u);
-    g::f32_0121aff8 = (float)(8 - (n6 >> 1));
-    const int32_t n7 = slot::getDrawScreenHeight(xd, nd, 0x114ae10u);
-    g::i32_0121b014 = 0;
-    g::f32_0121b000 = 0.0f;
-    g::i32_0121b010 = 0;
-    g::i32_0121b00c = 0;
-    g::i32_0121b038 = 0;
-    g::f32_0121affc = (float)(8 - (n7 >> 1));
-    g::i32_0121b034 = 0;
-    g::i32_0121b030 = 0;
-    g::i32_0121b020 = 0;
-    g::i32_0121b01c = 0;
-    g::i32_0121b018 = 0;
-    g::i32_0121b02c = 0;
-    g::i32_0121b028 = 0;
-    g::i32_0121b024 = 0;
-    g::f32_0121b008 = 0.0f;
-    g::f32_0121b004 = 0.0f;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void a6ad::SetGeometryPointerGlobalStatePosPointer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1132998u); e.sl(2, nb::SetGeometryPointerGlobalStatePosPointer(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8))); }
+void SetGeometryPointerGlobalStatePosPointer_0x1132998(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SetGeometryPointerGlobalStatePosPointer(m, c, r); }
+void lift_d1::GetGeometryPointerObjectParentNodeId(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1132a00u); e.si(2, nb::GetGeometryPointerObjectParentNodeId(e.i(4))); }
+void GetGeometryPointerObjectParentNodeId_0x1132a00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetGeometryPointerObjectParentNodeId(m, c, r); }
+void lift_d1::ConvertGeometryPointerZNormalMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1132a20u); e.sf(0, nb::ConvertGeometryPointerZNormalMode(e.i(4), e.i(5), e.f(0), e.i(29))); }
+void ConvertGeometryPointerZNormalMode_0x1132a20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ConvertGeometryPointerZNormalMode(m, c, r); }
+void a9ad::GetGeometryPointerSurfaceZTopYPlaneCoordQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1132b48u); float r1; e.si(2, nb::GetGeometryPointerSurfaceZTopYPlaneCoordQuaternion(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
+void GetGeometryPointerSurfaceZTopYPlaneCoordQuaternion_0x1132b48(uint8_t *m, R5900Context *c, PS2Runtime *r) { a9ad::GetGeometryPointerSurfaceZTopYPlaneCoordQuaternion(m, c, r); }
+void lift_d1::GetGeometryPointerSurfaceYTopZMinusPlaneCoordQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1132bb8u); nb::GetGeometryPointerSurfaceYTopZMinusPlaneCoordQuaternion(e.i(4), e.i(5), e.i(29)); }
+void GetGeometryPointerSurfaceYTopZMinusPlaneCoordQuaternion_0x1132bb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetGeometryPointerSurfaceYTopZMinusPlaneCoordQuaternion(m, c, r); }
+void lift_d1::SetGeometryPointerNodePosState(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1132c60u); e.sl(2, nb::SetGeometryPointerNodePosState(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8))); }
+void SetGeometryPointerNodePosState_0x1132c60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetGeometryPointerNodePosState(m, c, r); }
+void lift_d1::SetGeometryPointerNodePosStateGlobalRot(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1132c88u); nb::SetGeometryPointerNodePosStateGlobalRot(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8)); }
+void SetGeometryPointerNodePosStateGlobalRot_0x1132c88(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetGeometryPointerNodePosStateGlobalRot(m, c, r); }
+void lift_d1::SetGeometryPointerChainPos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1132cb0u); nb::SetGeometryPointerChainPos(e.i(4), e.i(5), e.i(6), e.f(12)); }
+void SetGeometryPointerChainPos_0x1132cb0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetGeometryPointerChainPos(m, c, r); }
+void lift_d1::GetGeometryPointerCollisionDB(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1132cc8u); e.si(2, nb::GetGeometryPointerCollisionDB(e.i(4))); }
+void GetGeometryPointerCollisionDB_0x1132cc8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetGeometryPointerCollisionDB(m, c, r); }
+void GetGeometryPointerWithCollisionAttributeJudgeFunc_0x1132d00(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1132d00u); e.si(2, nb::GetGeometryPointerWithCollisionAttributeJudgeFunc(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void lift_d1::CheckLegalCollisionGP(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1132d58u); e.si(2, nb::CheckLegalCollisionGP(e.i(4))); }
 void CheckLegalCollisionGP_0x1132d58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CheckLegalCollisionGP(m, c, r); }
 void lift_d1::ExchangeGeometryPointerCollisionEdgeOtherSideInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1132d80u); nb::ExchangeGeometryPointerCollisionEdgeOtherSideInfo(e.i(4), e.i(5), e.i(29)); }
@@ -6715,21 +6585,4 @@ void lift_d1::mcGetCompleteTimeAttack(uint8_t *, R5900Context *c, PS2Runtime *) 
 void mcGetCompleteTimeAttack_0x114a320(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::mcGetCompleteTimeAttack(m, c, r); }
 void a6ad::mcSetCompleteTimeAttack(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114a340u); e.si(2, nb::mcSetCompleteTimeAttack(e.i(2), e.i(4), e.i(5))); }
 void mcSetCompleteTimeAttack_0x114a340(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::mcSetCompleteTimeAttack(m, c, r); }
-void lift_d1::initMcManager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114a368u); nb::initMcManager(e.i(4), e.i(5), e.i(6), e.i(29)); }
-void initMcManager_0x114a368(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::initMcManager(m, c, r); }
-void lift_d1::manager_sub_0114A4B0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114a4b0u); float r1; e.si(2, nb::manager_sub_0114A4B0(e.i(29), r1)); e.sf(0, r1); }
-void manager_sub_0114A4B0_0x114a4b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_0114A4B0(m, c, r); }
-void a6ad::mcReqSync(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114a5d8u); e.si(2, nb::mcReqSync(e.i(4))); }
-void mcReqSync_0x114a5d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::mcReqSync(m, c, r); }
-void mouseDrawCursor_0x114a5e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114a5e8u); float r1; e.si(2, nb::mouseDrawCursor(e.i(4), e.f(12), e.f(13), e.i(29), r1)); e.sf(0, r1); }
-void manager_sub_0114A7A0_0x114a7a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114a7a0u); float r1; e.si(2, nb::manager_sub_0114A7A0(e.i(4), e.i(29), r1)); e.sf(0, r1); }
-void lift_d1::mouseSetCursorPosition(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114ad38u); nb::mouseSetCursorPosition(e.f(12), e.f(13)); }
-void mouseSetCursorPosition_0x114ad38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::mouseSetCursorPosition(m, c, r); }
-void a6ad::mouseClearStatus(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114ad50u); e.sf(0, nb::mouseClearStatus(e.i(4))); }
-void mouseClearStatus_0x114ad50(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::mouseClearStatus(m, c, r); }
-void mouseDispCursor_0x114ad98(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114ad98u); nb::mouseDispCursor(); }
-void lift_d1::mouseInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114adc8u); nb::mouseInit(e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
-void mouseInit_0x114adc8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::mouseInit(m, c, r); }
-void lift_d1::mouseMoveCursorPosition(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114ae78u); float r1; e.si(2, nb::mouseMoveCursorPosition(e.f(12), e.f(13), r1)); e.sf(0, r1); }
-void mouseMoveCursorPosition_0x114ae78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::mouseMoveCursorPosition(m, c, r); }
 #endif

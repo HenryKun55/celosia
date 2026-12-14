@@ -838,7 +838,6 @@
     uint32_t get_camera_move_collision_group(S1105 a0);
     uint32_t get_cur_camera_target(S1105 a0);
     RetVF GAMEUTIL_get_difference_value(uint64_t a0, float f12, float f13);
-    uint32_t get_main_cameraman_camera_obj();
     uint64_t iGetTimerSystemTime(uint64_t *xo = nullptr);
     uint64_t sceVif1PkAddGsData(uint64_t a0, uint64_t a1, uint64_t *xo = nullptr);
     uint64_t sceGsSetDefAlphaEnv(uint64_t a0, uint64_t a1, uint64_t *xo = nullptr);
@@ -869,9 +868,7 @@
     uint32_t GetImpactWorstWorkLightClass(uint32_t a0);
     uint32_t ConstructorCollisionObjectJudgeCallbackData(uint32_t a0);
     uint32_t GetDamagerClassDamageSheetType(S6367 a0, uint64_t *xo = nullptr);
-    uint64_t _gameFlagSet(uint64_t a0, uint64_t *xo = nullptr);
     uint64_t _gameFlagChk(uint64_t a0, uint64_t *xo = nullptr);
-    RetVF _gameFWorkChk(uint32_t a0, uint64_t *xo = nullptr);
     uint32_t tailsFlagChk(uint64_t a0, uint64_t a1, uint32_t a3, uint64_t *xo = nullptr);
     uint32_t gexsFlagChk(uint64_t a0, uint64_t a1, uint32_t a3, uint64_t *xo = nullptr);
     uint32_t gamecore_sub_01358A68(uint64_t a0, uint64_t *xo = nullptr);
@@ -884,10 +881,8 @@
     uint64_t gamecore_sub_013F1370(uint32_t a0, uint64_t *xo = nullptr);
     uint32_t gamecore_sub_013F13E0(uint32_t a0, uint64_t a1);
     uint64_t gamecore_sub_013F1430(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t *xo = nullptr);
-    float adjustAnglePI(float f12, uint64_t *xo = nullptr);
     uint64_t kernel_sub_001AD958(uint64_t a0, uint64_t a1, uint32_t a2);
     uint64_t manager_sub_010DF5D0(uint64_t a0, uint64_t a1);
-    RetVF getPlayerMaxGripRatio(uint32_t a0, float f0);
     void iosUnitCurrentMatrix(const a4::vec4 & io_vf0, a4::vec4 & io_vf1, a4::vec4 & io_vf2, a4::vec4 & io_vf3, a4::vec4 & io_vf4);
     uint32_t iosPushVu0RegistersToWork(uint32_t a0, const a4::vec4 & io_vf1, const a4::vec4 & io_vf2, const a4::vec4 & io_vf3, const a4::vec4 & io_vf4, const a4::vec4 & io_vf5, const a4::vec4 & io_vf6, const a4::vec4 & io_vf7, const a4::vec4 & io_vf8, const a4::vec4 & io_vf9, const a4::vec4 & io_vf10, const a4::vec4 & io_vf11, const a4::vec4 & io_vf12, const a4::vec4 & io_vf13, const a4::vec4 & io_vf14, const a4::vec4 & io_vf15, const a4::vec4 & io_vf16, const a4::vec4 & io_vf17, const a4::vec4 & io_vf18, const a4::vec4 & io_vf19, const a4::vec4 & io_vf20, const a4::vec4 & io_vf21, const a4::vec4 & io_vf22, const a4::vec4 & io_vf23, const a4::vec4 & io_vf24, const a4::vec4 & io_vf25, const a4::vec4 & io_vf26, const a4::vec4 & io_vf27, const a4::vec4 & io_vf28, const a4::vec4 & io_vf29, const a4::vec4 & io_vf30, const a4::vec4 & io_vf31);
     uint32_t iosPopVu0RegistersFromWork(uint32_t a0, a4::vec4 & io_vf1, a4::vec4 & io_vf2, a4::vec4 & io_vf3, a4::vec4 & io_vf4, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, a4::vec4 & io_vf8, a4::vec4 & io_vf9, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf18, a4::vec4 & io_vf19, a4::vec4 & io_vf20, a4::vec4 & io_vf21, a4::vec4 & io_vf22, a4::vec4 & io_vf23, a4::vec4 & io_vf24, a4::vec4 & io_vf25, a4::vec4 & io_vf26, a4::vec4 & io_vf27, a4::vec4 & io_vf28, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31);
@@ -929,7 +924,6 @@
     uint64_t glEnable(uint64_t a0, uint64_t *xo = nullptr);
     uint64_t glDisable(uint64_t a0, uint64_t *xo = nullptr);
     uint64_t ptclmanBuildVtxPacket(uint64_t a0, uint64_t a1, uint64_t sp, uint64_t & io_h14, uint64_t  io_h24, uint64_t *xo = nullptr);
-    RetVF spriteInitObject(uint64_t a0, uint64_t a1, uint64_t sp);
     uint64_t charrootdyn_getRegularColFinderPosition(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, const a4::vec4 & io_vf0, a4::vec4 & io_vf4, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf11, a4::vec4 & io_vf12, a4::vec4 & io_vf13, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vacc, uint64_t *xo = nullptr);
     RetVF UpdateFogAnim(uint64_t a0, uint32_t a1, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2, uint64_t & io_h3);
     RetVF UpdateGlobalLightOutRange(S4585 a0, uint32_t a1, uint32_t sp, a4::vec4 & io_vf5, a4::vec4 & io_vf6, a4::vec4 & io_vf7, uint64_t & io_h2, uint64_t & io_h3);
@@ -1440,7 +1434,6 @@
     uint32_t SCRConditionResultHorse();
     uint64_t PushQuaternion(const a4::vec4 & io_vf0, uint64_t & io_h2, uint64_t *xo = nullptr);
     void glSetLightVector(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9);
-    void glSetLightColor(uint64_t a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h6, uint64_t & io_h7, uint64_t & io_h8, uint64_t & io_h9);
     RetVF debugLineObjectCreateAttributre(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, float f12, float f13, float f14, float f15, float f20, float f21, float f22, float f23, uint64_t  io_h2, uint64_t & io_h5);
     uint64_t ChangeCharacterObjControlledTarget(uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo = nullptr);
     uint32_t SetVIF1MarkCallbackFunc();
@@ -1458,7 +1451,6 @@
     uint64_t modelGetDlLayer_x7(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t & io_h2, uint64_t  io_h3, uint64_t *xo = nullptr);
     uint64_t GetCharacterClass_x7(uint64_t a0, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo = nullptr);
     uint64_t GetScriptAnimationClass_x7(uint64_t a0, uint64_t & io_h2, uint64_t *xo = nullptr);
-    uint64_t sheetMgrChkStageIndexResolve_x7(uint64_t a0, uint64_t & io_h2, uint64_t  io_h7, uint64_t *xo = nullptr);
     uint32_t DecreaseDamageLockTime_x7(S6366 a0, float f12, uint64_t *xo = nullptr);
     uint32_t GetDamagerClassDamageSheetType_x7(S6367 a0, uint64_t *xo = nullptr);
     uint64_t _gameFlagChk_x7(uint64_t a0, uint64_t & io_h3, uint64_t  io_h5, uint64_t *xo = nullptr);
@@ -1467,7 +1459,6 @@
     uint64_t GetScriptLayoutClass_x7(uint64_t a0, uint64_t & io_h2, uint64_t *xo = nullptr);
     RetVF constructor_camera_context_x7(uint32_t v0, uint64_t a0, uint64_t *xo = nullptr);
     uint64_t getLineDataByAreaIdx_x7(uint64_t a0, uint64_t w64_a1, uint64_t a2, uint64_t *xo = nullptr);
-    RetVF calcProgRotRatio_x7(float f0, float f12, float f13, float f14, float f15, float f16, float f20, float f21, float f22, float f23, float f24, float f25, uint64_t *xo = nullptr);
     uint64_t isysGroupForNext(uint64_t a0);
     uint64_t GetScriptCharacterClass(uint64_t a0, uint64_t & io_h2, uint64_t *xo = nullptr);
     uint64_t EntryModifiedManager(uint64_t a0, uint32_t a1, uint64_t *xo = nullptr);
@@ -1486,7 +1477,6 @@
     float SetLayoutClassScaleElem(uint64_t a0, uint32_t a1, uint64_t a2, uint64_t & io_h2, uint64_t & io_h3, uint64_t *xo = nullptr);
     uint64_t getLayoutClassCollisionIndepSurfBoundary(uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, a4::vec4 & io_vf8, a4::vec4 & io_vf10, a4::vec4 & io_vf14, a4::vec4 & io_vf15, a4::vec4 & io_vf16, a4::vec4 & io_vf17, a4::vec4 & io_vf29, a4::vec4 & io_vf30, a4::vec4 & io_vf31, a4::vec4 & io_vacc, uint64_t & io_h3, uint64_t *xo = nullptr);
     RetVF getPlayerMaxHp(uint64_t *xo = nullptr);
-    uint64_t stagemanager_checkstageAlreadyLoadedByStrptr(uint64_t a0, uint64_t & io_h2, uint64_t & io_h3, uint64_t  io_h7, uint64_t *xo = nullptr);
     uint64_t SCRSetCharaMotionPlaySpeedRatioDirect(uint64_t v0, uint64_t w64_a0, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, uint64_t & io_h2, uint64_t  io_h5, uint64_t *xo = nullptr);
     RetVF GAMEUTIL_get_increase_value(uint64_t a0, float f3, float f12, float f13, uint64_t *xo = nullptr);
     RetVF init_camera_context_manager(uint32_t v0, uint64_t a0, uint64_t *xo = nullptr);

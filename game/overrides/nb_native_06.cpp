@@ -4,6 +4,60 @@
 
 namespace nb
 {
+// isysResolveAllProgramModule (0x1b63a8)
+int32_t isysResolveAllProgramModule(uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 48;
+    uint32_t nd{};
+    float xd{};
+    slot::iosGetTCount(xd, nd, 0x1b63c8u);
+    float x1{};
+    int32_t n1 = slot::isysGroupForFirst(g::a_001e0ec0, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1b63d8u);
+    int32_t n2{};
+    if (n1 == 0)
+        n2 = 0;
+    else
+    {
+        uint32_t p1 = at<int32_t>(n1);
+        for (;;)
+        {
+            tick(32);
+            slot::iosResetCpuRapCounter(2, xd, nd, 0x1b63f8u);
+            const int32_t n3 = slot::kernel_sub_001B4760(p1, fr, xd, nd, 0x1b6400u);
+            float x2{};
+            slot::iosGetCpuRapCountPar1Int(x2, nd, 0x1b6408u);
+            if ((at<int32_t>(p1 + 44) & 0x20000000u) == 0)
+            {
+                tick(8);
+                kernel_sub_001B4170(p1, 1, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x2, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
+                at<int32_t>(p1 + 44) = at<int32_t>(p1 + 44) | 0x20000000u;
+            }
+            else if (n3 != 0)
+            {
+                tick(8);
+                kernel_sub_001B4170(p1, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x2, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
+            }
+            slot::iosGetCpuRapCountPar1Int(xd, nd, 0x1b6454u);
+            const int32_t n4 = slot::isysGroupForNext(n1, x1, nd, 0x1b6460u);
+            if (n4 == 0)
+            {
+                n2 = p1;
+                break;
+            }
+            p1 = at<int32_t>(n4);
+            n1 = n4;
+        }
+    }
+    if (n2 == 0)
+    {
+        r_f0 = x1;
+        return 1;
+    }
+    slot::isysGroupForExit(n2, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1b647cu);
+    r_f0 = x1;
+    return 1;
+}
+
 // isysLaunchExecModule (0x1b64a0)
 int32_t isysLaunchExecModule(gptr<S1339> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
 {
@@ -4736,19 +4790,11 @@ int32_t iosGetSinCos(int32_t n1, int32_t n2)
     return slot::iosGetSinCosf(n1, (float)n2 * 4.6566098e-10f * 3.1415925f, xd, nd, 0x0u);
 }
 
-// iosGetSin (0x1be1a8)
-int32_t iosGetSin(int32_t n1, float &r_f0)
-{
-    uint32_t nd{};
-    float x1{};
-    const int32_t n2 = slot::iosGetSinf((float)n1 * 4.6566098e-10f * 3.1415925f, x1, nd, 0x0u);
-    r_f0 = x1;
-    return n2;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::isysResolveAllProgramModule(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b63a8u); float r1; e.si(2, nb::isysResolveAllProgramModule(e.i(29), r1)); e.sf(0, r1); }
+void isysResolveAllProgramModule_0x1b63a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysResolveAllProgramModule(m, c, r); }
 void isysLaunchExecModule_0x1b64a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b64a0u); float r1; e.si(2, nb::isysLaunchExecModule(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::isysInitModuleObjExisted(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b64f0u); e.sf(0, nb::isysInitModuleObjExisted(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(29))); }
 void isysInitModuleObjExisted_0x1b64f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysInitModuleObjExisted(m, c, r); }
@@ -4965,5 +5011,4 @@ void lift_d1::iosGetAlignSinCosf(uint8_t *, R5900Context *c, PS2Runtime *) { Ent
 void iosGetAlignSinCosf_0x1bdd78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosGetAlignSinCosf(m, c, r); }
 void a9ad::iosGetSinCos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be168u); e.si(2, nb::iosGetSinCos(e.i(4), e.i(5))); }
 void iosGetSinCos_0x1be168(uint8_t *m, R5900Context *c, PS2Runtime *r) { a9ad::iosGetSinCos(m, c, r); }
-void iosGetSin_0x1be1a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1be1a8u); float r1; e.si(2, nb::iosGetSin(e.i(4), r1)); e.sf(0, r1); }
 #endif

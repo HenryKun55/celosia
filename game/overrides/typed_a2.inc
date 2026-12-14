@@ -91,9 +91,3 @@ inline a1::RetVF GAMEUTIL_get_difference_value(uint8_t *, [[maybe_unused]] PS2Ru
     return a1::RetVF{r.v0, r.f0};
 }
 
-// get_main_cameraman_camera_obj (0x141d390): typed by tools/typed_lift2.py (round A2; frame calls, frame 16 bytes, 0 slot accesses) // z3: the body is z2::get_main_cameraman_camera_obj (tools/z3b_rewrite.py)
-inline uint32_t get_main_cameraman_camera_obj(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::get_main_cameraman_camera_obj();
-}
-

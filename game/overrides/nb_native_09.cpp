@@ -4,6 +4,14 @@
 
 namespace nb
 {
+// disp_debug_utility (0x107c718)
+void disp_debug_utility(uint32_t sp)
+{
+    if (0.0f >= fin(g::f32_01185cf8))
+        return;
+    manager_sub_0107B2C8(sp);
+}
+
 // DEBUG_update_position (0x107c770)
 float DEBUG_update_position(int32_t n1, gptr<S2575> p1, float x1, uint32_t sp)
 {
@@ -5082,41 +5090,12 @@ int32_t manager_sub_01082B58(int32_t n1, int32_t n2, uint32_t sp)
     return SetCharacterClassRootQuaternionWithInterpolationGeometry(n3, n2, sp);
 }
 
-// manager_sub_01082BD8 (0x1082bd8)
-float manager_sub_01082BD8(float x1)
-{
-    const float x2 = fin(x1);
-    if (x2 > 3.1415925f || -3.1415925f > x2)
-    {
-        x1 = x2 - (float)toint(fdiv(x2, 6.283185f)) * 6.283185f;
-        if (3.1415925f >= x1)
-        {
-            if (x1 < -3.1415925f)
-                return x1 + 6.283185f;
-            return x1;
-        }
-        return x1 - 6.283185f;
-    }
-    return x1;
-}
-
-// manager_sub_01082C78 (0x1082c78)
-float manager_sub_01082C78(float x1)
-{
-    const float x2 = fin(x1);
-    int32_t n1{};
-    if (x2 >= 0.0f)
-        n1 = x2 > 0.0001f ? 0 : 1;
-    else
-        n1 = fin(-x1) <= 0.0001f ? 1 : 0;
-    if (n1 == 0)
-        return x1;
-    return 1.0f;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void disp_debug_utility_0x107c718(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c718u); nb::disp_debug_utility(e.i(29)); }
+void a6ad::DEBUG_set_update_position_method_pointer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c750u); e.si(2, nb::DEBUG_set_update_position_method_pointer(e.i(4))); }
+void DEBUG_set_update_position_method_pointer_0x107c750(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::DEBUG_set_update_position_method_pointer(m, c, r); }
 void a6ad::DEBUG_is_locking_debug_camera(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c760u); e.si(2, nb::DEBUG_is_locking_debug_camera()); }
 void DEBUG_is_locking_debug_camera_0x107c760(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::DEBUG_is_locking_debug_camera(m, c, r); }
 void DEBUG_update_position_0x107c770(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107c770u); e.sf(0, nb::DEBUG_update_position(e.i(4), e.i(5), e.f(0), e.i(29))); }
@@ -5341,8 +5320,4 @@ void a6ad::GAMEUTIL_is_inside(uint8_t *, R5900Context *c, PS2Runtime *) { Entry 
 void GAMEUTIL_is_inside_0x1082a90(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_is_inside(m, c, r); }
 void lift_d1::manager_sub_01082B58(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1082b58u); e.si(2, nb::manager_sub_01082B58(e.i(4), e.i(5), e.i(29))); }
 void manager_sub_01082B58_0x1082b58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01082B58(m, c, r); }
-void lift_d1::manager_sub_01082BD8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1082bd8u); e.sf(0, nb::manager_sub_01082BD8(e.f(12))); }
-void manager_sub_01082BD8_0x1082bd8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01082BD8(m, c, r); }
-void lift_d1::manager_sub_01082C78(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1082c78u); e.sf(0, nb::manager_sub_01082C78(e.f(12))); }
-void manager_sub_01082C78_0x1082c78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01082C78(m, c, r); }
 #endif

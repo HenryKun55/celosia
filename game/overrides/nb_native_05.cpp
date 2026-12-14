@@ -4,6 +4,18 @@
 
 namespace nb
 {
+// iosDeleteSema (0x1ad438)
+int32_t iosDeleteSema(int32_t n1, uint32_t sp, float &r_f0)
+{
+    tick(8);
+    LoaderSysDeleteExternalSemaList(n1);
+    uint32_t nd{};
+    float x1{};
+    const int32_t n2 = slot::DeleteSema(n1, sp, x1, nd, 0x0u);
+    r_f0 = x1;
+    return n2;
+}
+
 // iosGetSecondFromTCount (0x1ad550)
 float iosGetSecondFromTCount(uint64_t w1, uint64_t w2)
 {
@@ -4850,63 +4862,10 @@ int32_t isysRemoveModuleObjGroup(gptr<S1105> p1, uint32_t sp)
     return _isysDeleteGroup(p1, g::a_001e0ec8, 0, fr + 16, xd);
 }
 
-// isysResolveAllProgramModule (0x1b63a8)
-int32_t isysResolveAllProgramModule(uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t nd{};
-    float xd{};
-    slot::iosGetTCount(xd, nd, 0x1b63c8u);
-    float x1{};
-    int32_t n1 = slot::isysGroupForFirst(g::a_001e0ec0, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1b63d8u);
-    int32_t n2{};
-    if (n1 == 0)
-        n2 = 0;
-    else
-    {
-        uint32_t p1 = at<int32_t>(n1);
-        for (;;)
-        {
-            tick(32);
-            slot::iosResetCpuRapCounter(2, xd, nd, 0x1b63f8u);
-            const int32_t n3 = slot::kernel_sub_001B4760(p1, fr, xd, nd, 0x1b6400u);
-            float x2{};
-            slot::iosGetCpuRapCountPar1Int(x2, nd, 0x1b6408u);
-            if ((at<int32_t>(p1 + 44) & 0x20000000u) == 0)
-            {
-                tick(8);
-                kernel_sub_001B4170(p1, 1, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x2, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
-                at<int32_t>(p1 + 44) = at<int32_t>(p1 + 44) | 0x20000000u;
-            }
-            else if (n3 != 0)
-            {
-                tick(8);
-                kernel_sub_001B4170(p1, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x2, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
-            }
-            slot::iosGetCpuRapCountPar1Int(xd, nd, 0x1b6454u);
-            const int32_t n4 = slot::isysGroupForNext(n1, x1, nd, 0x1b6460u);
-            if (n4 == 0)
-            {
-                n2 = p1;
-                break;
-            }
-            p1 = at<int32_t>(n4);
-            n1 = n4;
-        }
-    }
-    if (n2 == 0)
-    {
-        r_f0 = x1;
-        return 1;
-    }
-    slot::isysGroupForExit(n2, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1b647cu);
-    r_f0 = x1;
-    return 1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void iosDeleteSema_0x1ad438(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad438u); float r1; e.si(2, nb::iosDeleteSema(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::iosGetSecondFromTCount(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad550u); e.sf(0, nb::iosGetSecondFromTCount(e.l(4), e.l(14))); }
 void iosGetSecondFromTCount_0x1ad550(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosGetSecondFromTCount(m, c, r); }
 void lift_d1::iosDI(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad6d0u); nb::iosDI(e.i(29)); }
@@ -5111,6 +5070,4 @@ void isysSearchModuleFuncNameByAddr_0x1b5f80(uint8_t *, R5900Context *c, PS2Runt
 void isysDumpExecutableModules_0x1b60d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b60d0u); float r1; e.si(2, nb::isysDumpExecutableModules(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void isysSearchModuleSymbolByGroup_0x1b6138(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b6138u); e.si(2, nb::isysSearchModuleSymbolByGroup(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void isysRemoveModuleObjGroup_0x1b62a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b62a8u); e.si(2, nb::isysRemoveModuleObjGroup(e.i(4), e.i(29))); }
-void lift_d1::isysResolveAllProgramModule(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b63a8u); float r1; e.si(2, nb::isysResolveAllProgramModule(e.i(29), r1)); e.sf(0, r1); }
-void isysResolveAllProgramModule_0x1b63a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysResolveAllProgramModule(m, c, r); }
 #endif
