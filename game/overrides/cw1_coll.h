@@ -18,6 +18,7 @@
 // list with its links (the edge finder, the scripts' character classes, DeleteCollisionFinder), the hit records.
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 class PS2Runtime;
@@ -228,6 +229,66 @@ namespace cw1
         {
             if (on())
                 g_acc[which].n += n;
+        }
+    }
+
+    // ---- Round PF14 (docs/pf14_broadphase.md): the collision queries' broad phase, exact. SOTC_PF14_<NAME>=0 turns one change off,
+    // SOTC_PF14=0 all; SOTC_PF14_AB=1 (parity) / =2 (60-frame blocks, the changes in even blocks); SOTC_PF14_CHECK=1: each query run
+    // with the changes and without, compared bit for bit ([pf14chk] lines); SOTC_PF14_PROBE=<frames>: [pf14p] lines (counts and
+    // microseconds a frame). SOTC_M4_AB's old blocks turn them off too.
+    namespace pf14
+    {
+        enum Sw : int
+        {
+            kSegGroups, // segSkinned: a posed part's groups against the segment four at a time (a conservative mask), nearRun on those left
+            kFillMask,  // the walkers' skinned loop: the triangles' spheres over their poses four at a time (a conservative far mask)
+            kFillDup,   // the fill's tree walk: "this surface is in the list already" by a table of the walk's own entries, not a scan
+            kSwN
+        };
+        bool active(Sw s);
+        bool check();
+        extern bool g_old; // the check's run without the changes
+        void checked(int what, bool same, const char *line = nullptr);
+        enum Chk : int
+        {
+            kChkSeg,
+            kChkFill,
+            kChkN
+        };
+        namespace probe
+        {
+            enum : int
+            {
+                kSegCalls, kSegRepeat, kSegObjects, kSegBound, kSegParts, kSegSurf, kSegSkinNear, kSegBox, kSegGroups, kSegGroupNear, kSegTris,
+                kFillCalls, kFillRepeat, kFillObjects, kFillNear, kFillParts, kFillSkinParts, kFillIter, kFillFar, kFillKnownAsk, kFillCand, kFillAdded,
+                kUsSeg, kUsSegSkin, kUsSegWalk, kUsFill, kUsFillSkin, kUsFillWalk, kSegTry, kSegCross, kFillTry, kFillHasScan, kFillByCall, kUsSegPose, kSegNodes, kSegBlocks, kFillBlocks, kN
+            };
+            extern int g_on;
+            bool envOn();
+            inline bool on() { return __builtin_expect(g_on != 0, 0) && envOn(); }
+            // (each A/B side its own counts: g_cur is this game frame's side, chosen by tick())
+            extern uint64_t *g_cur;
+            inline void count(int k, uint64_t n = 1u)
+            {
+                if (on())
+                    g_cur[k] += n;
+            }
+            uint64_t now();
+            void tick();
+            struct Scope
+            {
+                int k;
+                uint64_t t0;
+                explicit Scope(int which) : k(on() ? which : -1), t0(k >= 0 ? now() : 0u) {}
+                ~Scope()
+                {
+                    if (k >= 0)
+                        g_cur[k] += now() - t0;
+                }
+            };
+            // the census of repeats: a segment / a fill whose inputs are byte-equal to an earlier one this game frame
+            void segInputs(const void *p, std::size_t n);
+            void fillInputs(const void *p, std::size_t n);
         }
     }
 }

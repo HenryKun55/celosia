@@ -195,6 +195,191 @@ namespace cw1
         inline bool shell() { return active(g_shell, "SOTC_PF8_SHELL"); }
     }
 
+    // ---- Round PF14 (docs/pf14_broadphase.md): the switches, the check's counts, the probe ---------------------------------------
+    namespace pf14
+    {
+        namespace
+        {
+            const char *const kSwEnv[kSwN] = {"SOTC_PF14_SEGGROUPS", "SOTC_PF14_FILLMASK", "SOTC_PF14_FILLDUP"};
+            // Round PF14's measured result (docs/pf14_broadphase.md): FILLDUP on by default (proven the same and faster); SEGGROUPS and
+            // FILLMASK (NEON) off by default: the same bits, but not faster in Vita3K's 240 MHz runs (=1 turns them on, for the
+            // console's A/B).
+            const bool kSwDefault[kSwN] = {false, false, true};
+            int g_sw[kSwN] = {-1, -1, -1};
+            int g_all = -1, g_ab = -1, g_check = -1;
+            inline int read(int &v, const char *name, bool def, bool say)
+            {
+                if (__builtin_expect(v < 0, 0))
+                {
+                    const char *e = ps2_diag::env(name);
+                    v = e && e[0] ? std::atoi(e) : (def ? 1 : 0);
+                    if (say)
+                        std::fprintf(stderr, "[pf14] %s %d\n", name, v);
+                }
+                return v;
+            }
+            uint64_t g_cmp[kChkN], g_diff[kChkN], g_cmpTot[kChkN], g_diffTot[kChkN], g_chkFrom = 0;
+            const char *const kChkName[kChkN] = {"segments", "fills"};
+        }
+        bool g_old = false;
+        bool check() { return read(g_check, "SOTC_PF14_CHECK", false, false) == 1; }
+        // the A/B's side of a game frame (SOTC_PF14_AB=1: even frames; =2: even 60-frame blocks) and SOTC_M4_AB's
+        bool onAt(uint64_t frame)
+        {
+            const int ab = read(g_ab, "SOTC_PF14_AB", false, false);
+            if (ab == 1 && (frame & 1u) != 0u)
+                return false;
+            if (ab == 2 && ((frame / 60u) & 1u) != 0u)
+                return false;
+            return !sotc_decomp::m4Old();
+        }
+        bool active(Sw s)
+        {
+            if (g_old || read(g_all, "SOTC_PF14", true, false) == 0 || read(g_sw[s], kSwEnv[s], kSwDefault[s], true) == 0)
+                return false;
+            return onAt(sotc_decomp::g_gameFrame);
+        }
+        void checked(int what, bool same, const char *line)
+        {
+            ++g_cmp[what];
+            ++g_cmpTot[what];
+            if (!same)
+            {
+                ++g_diff[what];
+                ++g_diffTot[what];
+                if (g_diffTot[what] <= 40u)
+                    std::fprintf(stderr, "[pf14chk] frame %llu %s differs%s%s\n", (unsigned long long)sotc_decomp::g_gameFrame, kChkName[what], line ? ": " : "",
+                                 line ? line : "");
+            }
+            const uint64_t f = sotc_decomp::g_gameFrame;
+            if (g_chkFrom == 0u)
+                g_chkFrom = f;
+            if (f >= g_chkFrom + 300u)
+            {
+                std::fprintf(stderr, "[pf14chk] frame %llu:", (unsigned long long)f);
+                for (int i = 0; i < kChkN; ++i)
+                    std::fprintf(stderr, " %s %llu compared %llu differ (total %llu / %llu);", kChkName[i], (unsigned long long)g_cmp[i], (unsigned long long)g_diff[i],
+                                 (unsigned long long)g_cmpTot[i], (unsigned long long)g_diffTot[i]);
+                std::fprintf(stderr, "\n");
+                std::memset(g_cmp, 0, sizeof g_cmp);
+                std::memset(g_diff, 0, sizeof g_diff);
+                g_chkFrom = f;
+            }
+        }
+        namespace probe
+        {
+            int g_on = -1;
+            uint64_t g_side[2][kN];
+            uint64_t *g_cur = g_side[1];
+            namespace
+            {
+                uint32_t g_every = 0;
+                uint64_t g_from = 0, g_seenFrame = ~0ull, g_curFrame = ~0ull, g_frames[2] = {0, 0};
+                // the inputs seen this game frame (hashes; a hash match is then compared byte for byte)
+                struct Seen
+                {
+                    uint32_t h;
+                    uint8_t bytes[96];
+                    uint32_t n;
+                };
+                std::vector<Seen> g_seenSeg, g_seenFill;
+                uint32_t hashOf(const void *p, size_t n)
+                {
+                    const uint8_t *b = static_cast<const uint8_t *>(p);
+                    uint32_t h = 2166136261u;
+                    for (size_t i = 0; i < n; ++i)
+                        h = (h ^ b[i]) * 16777619u;
+                    return h;
+                }
+                bool seen(std::vector<Seen> &v, const void *p, size_t n)
+                {
+                    if (g_seenFrame != sotc_decomp::g_gameFrame)
+                    {
+                        g_seenFrame = sotc_decomp::g_gameFrame;
+                        g_seenSeg.clear();
+                        g_seenFill.clear();
+                    }
+                    n = n < sizeof(Seen::bytes) ? n : sizeof(Seen::bytes);
+                    const uint32_t h = hashOf(p, n);
+                    for (const Seen &s : v)
+                        if (s.h == h && s.n == n && std::memcmp(s.bytes, p, n) == 0)
+                            return true;
+                    Seen s{h, {}, static_cast<uint32_t>(n)};
+                    std::memcpy(s.bytes, p, n);
+                    v.push_back(s);
+                    return false;
+                }
+            }
+            bool envOn()
+            {
+                if (g_on < 0)
+                {
+                    const char *e = ps2_diag::env("SOTC_PF14_PROBE");
+                    g_every = e ? static_cast<uint32_t>(std::atoi(e)) : 0u;
+                    g_on = g_every != 0u ? 1 : 0;
+                }
+                return g_on == 1;
+            }
+            uint64_t now()
+            {
+#if defined(__vita__)
+                return sceKernelGetProcessTimeWide();
+#else
+                return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+#endif
+            }
+            void segInputs(const void *p, size_t n)
+            {
+                if (on() && seen(g_seenSeg, p, n))
+                    ++g_cur[kSegRepeat];
+            }
+            void fillInputs(const void *p, size_t n)
+            {
+                if (on() && seen(g_seenFill, p, n))
+                    ++g_cur[kFillRepeat];
+            }
+            void tick()
+            {
+                if (!on())
+                    return;
+                // (windows aligned to multiples of <frames>; each line both A/B sides, each a frame of its own side: with
+                // SOTC_PF14_AB=1 a 60-frame window holds 30 frames of each)
+                const uint64_t f = sotc_decomp::g_gameFrame;
+                if (g_from == 0u)
+                    g_from = f;
+                if (f / g_every != g_from / g_every)
+                {
+                    static const char *const names[kN] = {"segCalls", "segRepeat", "segObjects", "segBound", "segParts", "segSurf", "segSkinNear", "segBox", "segGroups",
+                                                          "segGroupNear", "segTris", "fillCalls", "fillRepeat", "fillObjects", "fillNear", "fillParts", "fillSkinParts",
+                                                          "fillIter", "fillFar", "fillKnownAsk", "fillCand", "fillSphere", "usSeg", "usSegSkin", "usSegWalk", "usFill",
+                                                          "usFillSkin", "usFillWalk", "segTry", "segCross", "fillTry", "fillHasScan", "fillByCall", "usSegPose", "segNodes",
+                                                          "segBlocks", "fillBlocks"};
+                    for (int side = 1; side >= 0; --side)
+                    {
+                        if (g_frames[side] == 0u)
+                            continue;
+                        const double n = static_cast<double>(g_frames[side]);
+                        std::fprintf(stderr, "[pf14p] frame %llu: from %llu on %d frames %llu:", static_cast<unsigned long long>(f), static_cast<unsigned long long>(g_from),
+                                     side, static_cast<unsigned long long>(g_frames[side]));
+                        for (int i = 0; i < kN; ++i)
+                            std::fprintf(stderr, " %s %.1f", names[i], static_cast<double>(g_side[side][i]) / n);
+                        std::fprintf(stderr, " (a frame; us* microseconds)\n");
+                    }
+                    std::memset(g_side, 0, sizeof g_side);
+                    g_frames[0] = g_frames[1] = 0u;
+                    g_from = f;
+                }
+                if (f != g_curFrame)
+                {
+                    g_curFrame = f;
+                    const int side = onAt(f) ? 1 : 0;
+                    g_cur = g_side[side];
+                    ++g_frames[side];
+                }
+            }
+        }
+    }
+
     void compare(Instance &i)
     {
         i.checked = g_query;
@@ -353,6 +538,7 @@ namespace cw1
         return sum;
     }
     V3 skinVertex(const Instance &i, const coll::DB &db, uint32_t bone, uint32_t vertex) { return skinVertexAt(in<const uint8_t>(i.bones), db, bone, vertex); }
+
 
     constexpr uint32_t kTriangleSets = 256, kTriangleWays = 4;
     Triangle g_triangles[kTriangleSets * kTriangleWays];
@@ -1921,9 +2107,53 @@ for (int k = 0; k < 3; ++k)
         float scale, radius, localRadius, localSlack, sphereScale;
         bool uniform;
         int32_t from;
+        bool dupFast = false; // round PF14 (SOTC_PF14_FILLDUP): has() through g_dup (the walk's own entries)
     };
-    inline void tryTriangle(const Near &n, uint32_t surface, bool once)
+    // Round PF14 (SOTC_PF14_FILLDUP): the surfaces a part's tree walk put into the finder's list (only those stored: index below the
+    // capacity), so "is it there from `from` on" (Out::has, a scan of the part's entries for each one) is a lookup. Exact while
+    // nothing but the walk writes the list between (no judge asked by call: objectNear uses it only then).
+    struct Dup
     {
+        uint32_t key[512], stamp[512];
+        uint32_t now = 0;
+        void reset()
+        {
+            if (++now == 0u)
+            {
+                std::memset(stamp, 0, sizeof stamp);
+                now = 1u;
+            }
+        }
+        bool has(uint32_t surface) const
+        {
+            for (uint32_t h = (surface * 0x9E3779B1u) >> 23, i = 0; i < 512u; ++i, h = (h + 1u) & 511u)
+            {
+                if (stamp[h] != now)
+                    return false;
+                if (key[h] == surface)
+                    return true;
+            }
+            return false;
+        }
+        bool add(uint32_t surface) // false: full (the caller goes back to the scan)
+        {
+            for (uint32_t h = (surface * 0x9E3779B1u) >> 23, i = 0; i < 384u; ++i, h = (h + 1u) & 511u)
+            {
+                if (stamp[h] != now)
+                {
+                    stamp[h] = now, key[h] = surface;
+                    return true;
+                }
+                if (key[h] == surface)
+                    return true;
+            }
+            return false;
+        }
+    };
+    Dup g_dup;
+    inline void tryTriangle(Near &n, uint32_t surface, bool once)
+    {
+        pf14::probe::count(pf14::probe::kFillTry);
         const uint32_t name = surface | (n.part << 24) | 0x80000000u;
         const Triangle *tp;
         {
@@ -1947,13 +2177,18 @@ for (int k = 0; k < 3; ++k)
             return;
         if (!passes(n.q.triangle, t))
             return;
-        if (once && n.out.has(surface, n.from))
+        if (once && pf14::probe::on())
+            pf14::probe::count(pf14::probe::kFillHasScan, static_cast<uint64_t>(n.out.finder->count - n.from));
+        if (once && (n.dupFast ? g_dup.has(surface) : n.out.has(surface, n.from)))
             return;
+        if (once && n.dupFast && n.out.room() && !g_dup.add(surface))
+            n.dupFast = false; // (the table full: the scan from here on; it holds every entry of the walk so far)
         n.out.add(name);
     }
-    void leaf(const Near &n, const Block *b, int blocks)
+    void leaf(Near &n, const Block *b, int blocks)
     {
         g_stats.blocks += static_cast<uint64_t>(blocks);
+        pf14::probe::count(pf14::probe::kFillBlocks, static_cast<uint64_t>(blocks));
         for (; blocks > 0; --blocks, ++b)
         {
             uint32_t hit = 0;
@@ -1993,7 +2228,7 @@ for (int k = 0; k < 3; ++k)
                 }
         }
     }
-    void walk(const Near &n, const coll::Tree &tree, const coll::Part &p, Mesh &mesh, Format f)
+    void walk(Near &n, const coll::Tree &tree, const coll::Part &p, Mesh &mesh, Format f)
     {
         uint32_t stack[64];
         int depth = 0;
@@ -2035,6 +2270,45 @@ for (int k = 0; k < 3; ++k)
             if (toLow)
                 stack[depth++] = low; // the low side first, as the game
         }
+    }
+    // Round PF14: a filter passes() answers without a call (none, or one of the walkers' known judges).
+    inline bool nativeFilter(const Filter &f)
+    {
+        return f.address == 0u || f.address == kCharacterSurface || f.address == kSlide || f.address == kNotWater30 || f.address == kNotKind28 ||
+               f.address == kFeet;
+    }
+    // Round PF14 (SOTC_PF14_FILLMASK): bit k - first (first .. end - 1, at most 32) set only for a triangle whose sphere over its
+    // poses the walkers' loop calls far: whole = (int)(w * scale + radius), off = (x, y, z) * scale - centre, whole^2 < |off|^2.
+    // Four at a time (NEON) with margins far above both forms' rounding: whole from w * scale + radius raised by 1e-5 of itself
+    // + 1e-5 (the truncation is monotone, so never below the loop's whole; a lane whose sum is not clearly positive stays
+    // clear), |off|^2 lowered by 1e-5 of itself; a NaN, an infinity or a lane near the limit stays clear (the loop computes it).
+    inline uint32_t fillFarMask(const coll::Vec4 *s, int32_t first, int32_t end, float scale, float radius, V3 c)
+    {
+        uint32_t mask = 0u;
+#if defined(__ARM_NEON)
+        const float32x4_t vs = vdupq_n_f32(scale), vr = vdupq_n_f32(radius), cx = vdupq_n_f32(c.x), cy = vdupq_n_f32(c.y), cz = vdupq_n_f32(c.z);
+        const float32x4_t e5 = vdupq_n_f32(1e-5f);
+        static const uint32_t bits[4] = {1u, 2u, 4u, 8u};
+        const uint32x4_t vbits = vld1q_u32(bits);
+        for (int32_t k = first; k + 4 <= end; k += 4)
+        {
+            const float32x4x4_t v = vld4q_f32(&s[k].x);
+            const float32x4_t wr = vaddq_f32(vmulq_f32(v.val[3], vs), vr);
+            const float32x4_t up = vaddq_f32(vaddq_f32(wr, vmulq_f32(vabsq_f32(wr), e5)), e5);
+            const float32x4_t whole = vcvtq_f32_s32(vcvtq_s32_f32(up));
+            const float32x4_t ox = vsubq_f32(vmulq_f32(v.val[0], vs), cx), oy = vsubq_f32(vmulq_f32(v.val[1], vs), cy), oz = vsubq_f32(vmulq_f32(v.val[2], vs), cz);
+            const float32x4_t off2 = vaddq_f32(vaddq_f32(vmulq_f32(ox, ox), vmulq_f32(oy, oy)), vmulq_f32(oz, oz));
+            const float32x4_t lhs = vaddq_f32(vaddq_f32(vmulq_f32(whole, whole), vmulq_f32(vmulq_f32(whole, whole), e5)), e5);
+            const float32x4_t rhs = vsubq_f32(off2, vmulq_f32(off2, e5));
+            const uint32x4_t far = vandq_u32(vcltq_f32(lhs, rhs), vcgtq_f32(wr, e5));
+            const uint32x4_t m = vandq_u32(far, vbits);
+            const uint32x2_t q = vorr_u32(vget_low_u32(m), vget_high_u32(m));
+            mask |= (vget_lane_u32(q, 0) | vget_lane_u32(q, 1)) << (k - first);
+        }
+#else
+        (void)s, (void)first, (void)end, (void)scale, (void)radius, (void)c;
+#endif
+        return mask;
     }
     void skinnedTriangles(const Near &n, const coll::DB &db, const coll::Part &p)
     {
@@ -2109,18 +2383,56 @@ for (int k = 0; k < 3; ++k)
             }
             const uint32_t *index = in<const uint32_t>(p.skinIndex);
             const uint8_t *flags = in<const uint8_t>(made.flags);
+            pf14::probe::count(pf14::probe::kFillIter, static_cast<uint64_t>(p.skinCount));
+            // Round PF14 (SOTC_PF14_FILLMASK): the triangles' spheres over their poses 32 at a time (fillFarMask: a bit only for a
+            // triangle the test below calls far), so those skip the test; the window is made again after a judge asked by call (the
+            // game's code ran: nothing it could have changed is trusted from before it).
+            const bool fmask = pf14::active(pf14::kFillMask);
+            const bool byCall = n.q.sphere.address != 0u || !nativeFilter(n.q.triangle);
+            if (byCall)
+                pf14::probe::count(pf14::probe::kFillByCall);
+            uint32_t farBits = 0u;
+            int32_t farFirst = -32;
             for (int32_t k = 0; k < p.skinCount; ++k)
             {
                 const uint32_t name = (n.part << 24) | static_cast<uint32_t>(k);
-                const float whole = static_cast<float>(static_cast<int32_t>(s[k].w * n.scale + n.radius));
-                const V3 off = V3{s[k].x, s[k].y, s[k].z} * n.scale - n.treeCentre;
-                if (whole * whole < dot(off, off) && flags[index[k]] == 0u)
+                bool far;
+                if (fmask)
+                {
+                    if (k >= farFirst + 32)
+                    {
+                        farFirst = k;
+                        farBits = fillFarMask(s, k, std::min<int32_t>(p.skinCount, k + 32), n.scale, n.radius, n.treeCentre);
+                    }
+                    if ((farBits >> (k - farFirst)) & 1u)
+                        far = true;
+                    else
+                    {
+                        const float whole = static_cast<float>(static_cast<int32_t>(s[k].w * n.scale + n.radius));
+                        const V3 off = V3{s[k].x, s[k].y, s[k].z} * n.scale - n.treeCentre;
+                        far = whole * whole < dot(off, off);
+                    }
+                }
+                else
+                {
+                    const float whole = static_cast<float>(static_cast<int32_t>(s[k].w * n.scale + n.radius));
+                    const V3 off = V3{s[k].x, s[k].y, s[k].z} * n.scale - n.treeCentre;
+                    far = whole * whole < dot(off, off);
+                }
+                if (far && flags[index[k]] == 0u)
                 {
                     pf8probe::count(pf8probe::kFillKnown);
                     const bool same = inst.checked == g_query && inst.object == n.out.object && inst.part == key;
-                    if (same ? inst.cached == 0u || !knownAs(n.out.object, name, inst.gen) : !known(n.out.object, name))
+                    if (same && inst.cached == 0u)
+                    {
+                        pf14::probe::count(pf14::probe::kFillFar);
+                        continue;
+                    }
+                    pf14::probe::count(pf14::probe::kFillKnownAsk);
+                    if (same ? !knownAs(n.out.object, name, inst.gen) : !known(n.out.object, name))
                         continue;
                 }
+                pf14::probe::count(pf14::probe::kFillCand);
                 ++g_stats.tested;
                 Triangle *tp;
                 V3 tc;
@@ -2160,8 +2472,11 @@ for (int k = 0; k < 3; ++k)
                 const float r = tr + n.radius;
                 if (!(dot(w, w) <= r * r))
                     continue;
+                pf14::probe::count(pf14::probe::kFillAdded);
                 if (t.pending)
                     finishPending(t, inst.object == n.out.object && inst.part == key ? &inst : nullptr, static_cast<uint32_t>(k));
+                if (byCall)
+                    farFirst = -32; // (round PF14: a judge by call below: the next triangle's window made again)
                 if (n.q.sphere.address != 0u && !n.q.askSphere(n.q.sphere.host, n.q, 0u, n.part, t.c, t.r2))
                     continue;
                 if (passes(n.q.triangle, t))
@@ -2198,6 +2513,7 @@ for (int k = 0; k < 3; ++k)
     int32_t objectNear(const Query &q, uint32_t object)
     {
         ++g_stats.objects;
+        pf14::probe::count(pf14::probe::kFillObjects);
         const uint32_t cls = classOf(object);
         if (cls == 0u || *in<const int8_t>(cls + coll::layout::kEnableB) == 0 || *in<const int8_t>(cls + coll::layout::kEnableA) == 0)
             return 0;
@@ -2221,6 +2537,7 @@ for (int k = 0; k < 3; ++k)
                 return 0;
         }
         ++g_stats.near;
+        pf14::probe::count(pf14::probe::kFillNear);
         const uint32_t toPart = word(cls + coll::layout::kPartInverse), toPartThen = word(cls + 0x168u), toWorld = word(cls + coll::layout::kPartToTree);
         for (int32_t part = 0; part < db.partCount; ++part)
         {
@@ -2228,6 +2545,7 @@ for (int k = 0; k < 3; ++k)
             if (p.vertices == 0u)
                 continue;
             const uint32_t at = static_cast<uint32_t>(part) * 0x40u;
+            pf14::probe::count(pf14::probe::kFillParts);
             const V3 a = matrixAt(toPart + at).point(q.a), b = matrixAt(toPartThen + at).point(q.b), c = (a + b) * 0.5f;
             Near n{q, out, cls, static_cast<uint32_t>(part), c, matrixAt(toWorld + at).point(c), {}, scale, std::sqrt(dot(c - a, c - a)) + q.radius, 0.0f, 0.0f, 0.0f,
                    sx == sy && sy == sz, out.finder->count};
@@ -2248,6 +2566,12 @@ for (int k = 0; k < 3; ++k)
                     n.part = 0u; // (the trees' surfaces are named as part 0's)
                     const coll::Tree &tree = *in<const coll::Tree>(db.tree);
                     const pf8probe::Scope probeWalk(pf8probe::kFillWalk);
+                    const pf14::probe::Scope probeWalk14(pf14::probe::kUsFillWalk);
+                    if (pf14::active(pf14::kFillDup) && q.sphere.address == 0u && nativeFilter(q.triangle))
+                    {
+                        g_dup.reset();
+                        n.dupFast = true;
+                    }
                     walk(n, tree, in<const coll::Part>(db.parts)[0], meshOf(db.tree, in<const coll::Part>(db.parts)[0]),
                          tree.oldNodes != 0u ? Format::wide : db.kind < 3 ? Format::half : Format::byte);
                 }
@@ -2267,6 +2591,8 @@ for (int k = 0; k < 3; ++k)
                 else
                 {
                     const pf8probe::Scope probeSkin(pf8probe::kFillSkin);
+                    const pf14::probe::Scope probeSkin14(pf14::probe::kUsFillSkin);
+                    pf14::probe::count(pf14::probe::kFillSkinParts);
                     skinnedTriangles(n, db, p);
                 }
             }
@@ -2275,6 +2601,7 @@ for (int k = 0; k < 3; ++k)
     }
     int32_t addObject(const Query &q, uint32_t object)
     {
+        pf14::probe::tick();
         begin();
         g_active = nullptr;
         return objectNear(q, object);
@@ -2300,6 +2627,40 @@ for (int k = 0; k < 3; ++k)
     }
     void fill(const Query &q)
     {
+        pf14::probe::tick();
+        const pf14::probe::Scope probe14(pf14::probe::kUsFill);
+        if (pf14::probe::on())
+        {
+            pf14::probe::count(pf14::probe::kFillCalls);
+            uint32_t in[11 + 17];
+            std::memcpy(in, &q.a, 12);
+            std::memcpy(in + 3, &q.b, 12);
+            std::memcpy(in + 6, &q.radius, 4);
+            in[7] = q.finder, in[8] = q.group, in[9] = q.object.address, in[10] = q.triangle.address;
+            for (int k = 0; k < 17; ++k)
+                in[11 + k] = q.object.user != nullptr ? q.object.user[k] : 0u;
+            pf14::probe::fillInputs(in, sizeof in);
+        }
+        if (__builtin_expect(pf14::check(), 0))
+        {
+            // SOTC_PF14_CHECK: the fill with this round's changes, its list kept, then without them (the game goes on from that one),
+            // the two lists compared word for word.
+            fillRun(q);
+            const coll::Finder &f = *in<const coll::Finder>(q.finder);
+            const int32_t n1 = f.count, m1 = n1 < f.capacity ? n1 : f.capacity;
+            std::vector<coll::SurfaceId> first(in<const coll::SurfaceId>(f.ids), in<const coll::SurfaceId>(f.ids) + (m1 > 0 ? m1 : 0));
+            pf14::g_old = true;
+            fillRun(q);
+            pf14::g_old = false;
+            const int32_t n2 = f.count, m2 = n2 < f.capacity ? n2 : f.capacity;
+            const bool same = n1 == n2 && m1 == m2 &&
+                              (m1 <= 0 || std::memcmp(first.data(), in<const coll::SurfaceId>(f.ids), static_cast<size_t>(m1) * sizeof(coll::SurfaceId)) == 0);
+            char line[160];
+            if (!same)
+                std::snprintf(line, sizeof line, "finder %08x group %08x, %d / %d entries (new / old)", (unsigned)q.finder, (unsigned)q.group, (int)n1, (int)n2);
+            pf14::checked(pf14::kChkFill, same, same ? nullptr : line);
+            return;
+        }
         if (__builtin_expect(!pf8::check(), 1))
             return fillRun(q);
         // SOTC_PF8_CHECK: the fill with this round's rewrites, its list kept, then without them (the game goes on from that one),
@@ -2601,7 +2962,8 @@ for (int k = 0; k < 3; ++k)
             return p < lo - (rr * len) * 1e-4f - slack || p > hi + hi * 1e-4f + slack ||
                    w2 * len2 - p * p > rr * rr * len2 * 1.0001f + w2 * len2 * 1e-4f + 1e-6f;
         }
-        inline uint32_t segSkinMask(const SegRun &r, const PosedPart &pp, int32_t first, int32_t end)
+        // (Round PF14: on any four arrays of spheres; first .. end - 1, at most 32.)
+        inline uint32_t sphereMask(const SegRun &r, const float *cx, const float *cy, const float *cz, const float *cr, int32_t first, int32_t end)
         {
             const V3 d = r.d;
             const float len = r.len, len2 = dot(d, d);
@@ -2612,9 +2974,9 @@ for (int k = 0; k < 3; ++k)
                               dz = vdupq_n_f32(d.z), vlen = vdupq_n_f32(len), vlen2 = vdupq_n_f32(len2);
             for (; k + 4 <= end; k += 4)
             {
-                const float32x4_t rr = vaddq_f32(vmulq_n_f32(vld1q_f32(&pp.cr[static_cast<size_t>(k)]), 1.001f), vdupq_n_f32(1e-3f));
-                const float32x4_t wx = vsubq_f32(vld1q_f32(&pp.cx[static_cast<size_t>(k)]), ax), wy = vsubq_f32(vld1q_f32(&pp.cy[static_cast<size_t>(k)]), ay),
-                                  wz = vsubq_f32(vld1q_f32(&pp.cz[static_cast<size_t>(k)]), az);
+                const float32x4_t rr = vaddq_f32(vmulq_n_f32(vld1q_f32(cr + k), 1.001f), vdupq_n_f32(1e-3f));
+                const float32x4_t wx = vsubq_f32(vld1q_f32(cx + k), ax), wy = vsubq_f32(vld1q_f32(cy + k), ay),
+                                  wz = vsubq_f32(vld1q_f32(cz + k), az);
                 const float32x4_t w2 = vaddq_f32(vaddq_f32(vmulq_f32(wx, wx), vmulq_f32(wy, wy)), vmulq_f32(wz, wz));
                 const float32x4_t pp4 = vaddq_f32(vaddq_f32(vmulq_f32(wx, dx), vmulq_f32(wy, dy)), vmulq_f32(wz, dz));
                 const float32x4_t slack = vaddq_f32(vmulq_n_f32(vaddq_f32(w2, vlen2), 1e-4f), vdupq_n_f32(1e-6f));
@@ -2633,21 +2995,27 @@ for (int k = 0; k < 3; ++k)
             }
 #endif
             for (; k < end; ++k)
-                if (!segSkinFar(pp.cx[static_cast<size_t>(k)], pp.cy[static_cast<size_t>(k)], pp.cz[static_cast<size_t>(k)], pp.cr[static_cast<size_t>(k)], r.a, d, len, len2))
+                if (!segSkinFar(cx[k], cy[k], cz[k], cr[k], r.a, d, len, len2))
                     mask |= 1u << (k - first);
             return mask;
+        }
+        inline uint32_t segSkinMask(const SegRun &r, const PosedPart &pp, int32_t first, int32_t end)
+        {
+            return sphereMask(r, pp.cx.data(), pp.cy.data(), pp.cz.data(), pp.cr.data(), first, end);
         }
         // A surface the segment may cross: crossed (cross1), then the judges; a hit shortens the segment.
         void segTryAt(SegRun &r, uint32_t part, uint32_t name, bool skinned, const Triangle *t);
         void segTry(SegRun &r, uint32_t part, uint32_t name, bool skinned)
         {
             ++g_stats.segTested;
+            pf14::probe::count(pf14::probe::kSegTry);
             segTryAt(r, part, name, skinned, triangleOf(r.object, name));
         }
         void segTryAt(SegRun &r, uint32_t part, uint32_t name, bool skinned, const Triangle *t)
         {
             if (!nearRun(r, t->c, t->r))
                 return;
+            pf14::probe::count(pf14::probe::kSegCross);
             Touch h;
             if (!cross1(*t, r.a, r.b, h))
                 return;
@@ -2716,6 +3084,7 @@ for (int k = 0; k < 3; ++k)
             int blocks;
             const Block *b = leafBlocks(w.mesh, w.tree, w.format, w.p0, index, blocks);
             pf8probe::count(pf8probe::kSegBlocks, static_cast<uint64_t>(blocks));
+            pf14::probe::count(pf14::probe::kSegBlocks, static_cast<uint64_t>(blocks));
             V3 la, lb, dir;
             float len, margin;
             if (cache != nullptr)
@@ -2801,6 +3170,7 @@ for (int k = 0; k < 3; ++k)
             {
                 const uint32_t node = stack[--depth];
                 pf8probe::count(pf8probe::kSegNodes);
+                pf14::probe::count(pf14::probe::kSegNodes);
                 if (node & 0x80000000u)
                 {
                     segLeaf(r, w, node & 0x7FFFFFFFu, cache);
@@ -2861,26 +3231,57 @@ for (int k = 0; k < 3; ++k)
             {
                 // Round PF2: the part posed for the generation; its box, then each triangle's own sphere against the segment (as
                 // it is now: a hit shortens it), then the crossing and the judges, in the triangles' order as before.
-                Instance &inst = instance(r.object, part | kSkinned);
+                Instance *instp;
                 PosedPart *ppp;
                 {
+                    const pf14::probe::Scope probePose14(pf14::probe::kUsSegPose);
+                    instp = &instance(r.object, part | kSkinned);
                     const pf8probe::Scope probePosed(pf8probe::kSegPosed);
-                    ppp = &posedPart(inst, r.object, part, p);
+                    ppp = &posedPart(*instp, r.object, part, p);
                 }
+                Instance &inst = *instp;
                 PosedPart &pp = *ppp;
                 ++g_stats.segSkinPartsNear;
                 if (!segmentMeetsBox(r.a, r.b, pp.lo, pp.hi, 1e-2f))
                     return;
+                pf14::probe::count(pf14::probe::kSegBox);
                 g_stats.segSkinChecked += static_cast<uint64_t>(p.skinCount);
                 if (pf8::segSkin() && !r.point)
                 {
                     // Round PF8 (SOTC_PF8_SEGSKIN): a group that meets the segment (the same test), then its triangles' spheres
                     // four at a time against the segment without the division (segSkinMask: leaves out only spheres nearRun
                     // would leave out), then nearRun on each one left, in the same order; made again after a hit or a judge.
+                    // Round PF14 (SOTC_PF14_SEGGROUPS): the part's group spheres 32 at a time through the same conservative mask
+                    // (sphereMask: a group is left out only when nearRun would leave it out), made again when the segment changed
+                    // (a hit or a judge: r.ver); nearRun on each group left, in the same order.
+                    const bool groupsMask = pf14::active(pf14::kSegGroups);
+                    uint32_t gver = r.ver, gmask = 0u;
+                    int32_t gfirst = -1;
+                    pf14::probe::count(pf14::probe::kSegGroups, static_cast<uint64_t>((p.skinCount + kGroup - 1) / kGroup));
                     for (int32_t g = 0, groups = (p.skinCount + kGroup - 1) / kGroup; g < groups; ++g)
                     {
+                        if (groupsMask)
+                        {
+                            if (gfirst < 0 || g >= gfirst + 32 || r.ver != gver)
+                            {
+                                gfirst = g, gver = r.ver;
+                                gmask = sphereMask(r, pp.gx.data(), pp.gy.data(), pp.gz.data(), pp.gr.data(), g, std::min<int32_t>(groups, g + 32));
+                            }
+                            const uint32_t rest = gmask >> (g - gfirst);
+                            if (rest == 0u)
+                            {
+                                g = std::min<int32_t>(groups, gfirst + 32) - 1; // (none of this window's groups is near)
+                                continue;
+                            }
+                            if ((rest & 1u) == 0u)
+                            {
+                                g += __builtin_ctz(rest) - 1;
+                                continue;
+                            }
+                        }
                         if (!nearRun(r, V3{pp.gx[g], pp.gy[g], pp.gz[g]}, pp.gr[g]))
                             continue;
+                        pf14::probe::count(pf14::probe::kSegGroupNear);
                         ensureGroup(pp, static_cast<size_t>(g));
                         const int32_t first = g * kGroup, end = std::min<int32_t>(p.skinCount, first + kGroup);
                         uint32_t ver = r.ver, mask = segSkinMask(r, pp, first, end);
@@ -2888,7 +3289,10 @@ for (int k = 0; k < 3; ++k)
                         {
                             if (r.ver != ver)
                                 ver = r.ver, mask = segSkinMask(r, pp, first, end);
-                            if (((mask >> (k - first)) & 1u) == 0u || !nearRun(r, V3{pp.cx[k], pp.cy[k], pp.cz[k]}, pp.cr[k]))
+                            if (((mask >> (k - first)) & 1u) == 0u)
+                                continue;
+                            pf14::probe::count(pf14::probe::kSegTris);
+                            if (!nearRun(r, V3{pp.cx[k], pp.cy[k], pp.cz[k]}, pp.cr[k]))
                                 continue;
                             ++g_stats.segTested;
                             ++g_stats.segSkinNear;
@@ -2975,6 +3379,7 @@ for (int k = 0; k < 3; ++k)
         void segObject(SegRun &r, uint32_t object)
         {
             ++g_stats.segObjects;
+            pf14::probe::count(pf14::probe::kSegObjects);
             const pf8probe::Scope probe(pf8probe::kSegObj);
             if (r.s.object && !r.s.ask(r.s.host, 0, object, 0u, 0u, 0u, {}, 0.0f))
                 return;
@@ -2987,6 +3392,7 @@ for (int k = 0; k < 3; ++k)
             const float scale = real(cls + coll::layout::kScale);
             if (db.radius != 0.0f && !nearRun(r, vec(word(cls + coll::layout::kPosition)), db.radius * scale))
                 return;
+            pf14::probe::count(pf14::probe::kSegBound);
             const uint32_t bones = word(cls + coll::layout::kPartWorld);
             for (int32_t part = 0; part < db.partCount; ++part)
             {
@@ -2995,6 +3401,7 @@ for (int k = 0; k < 3; ++k)
                     continue;
                 ++g_stats.segParts;
                 pf8probe::count(pf8probe::kSegParts);
+                pf14::probe::count(pf14::probe::kSegParts);
                 const uint32_t at = static_cast<uint32_t>(part) * 0x40u;
                 if (p.surfaceCount != 0)
                 {
@@ -3002,6 +3409,7 @@ for (int k = 0; k < 3; ++k)
                     const float rad = p.sphereRadius * scale;
                     if (nearRun(r, c, rad) && (!r.s.part || r.s.ask(r.s.host, 1, object, cls, static_cast<uint32_t>(part), 0u, c, rad)))
                     {
+                        pf14::probe::count(pf14::probe::kSegSurf);
                         if (db.tree != 0u)
                         {
                             const float sx = scale, sy = real(cls + 0x94u), sz = real(cls + 0x98u);
@@ -3014,6 +3422,7 @@ for (int k = 0; k < 3; ++k)
                                                 matrixAt(word(cls + coll::layout::kPartInverse) + at), {sx, sy, sz}, sx, std::fabs(real(cls + 0x9Cu)) / least,
                                                 sx == sy && sy == sz};
                                 const pf8probe::Scope probeTree(pf8probe::kSegTree);
+                                const pf14::probe::Scope probeWalk14(pf14::probe::kUsSegWalk);
                                 segWalk(r, w);
                             }
                         }
@@ -3029,6 +3438,8 @@ for (int k = 0; k < 3; ++k)
                     if (nearRun(r, c, rad) && (!r.s.part || r.s.ask(r.s.host, 1, object, cls, static_cast<uint32_t>(part), 1u, c, rad)))
                     {
                         const pf8probe::Scope probeSkin(pf8probe::kSegSkin);
+                        const pf14::probe::Scope probeSkin14(pf14::probe::kUsSegSkin);
+                        pf14::probe::count(pf14::probe::kSegSkinNear);
                         segSkinned(r, db, p, static_cast<uint32_t>(part), scale);
                     }
                 }
@@ -3038,6 +3449,13 @@ for (int k = 0; k < 3; ++k)
 
     namespace
     {
+        // the triangle's geometry bit for bit (the checks of rounds PF8 and PF14)
+        bool sameGeometry(const Triangle &a, const Triangle &b)
+        {
+            return std::memcmp(&a.n, &b.n, sizeof a.n) == 0 && std::memcmp(&a.d, &b.d, 4) == 0 && std::memcmp(&a.c, &b.c, sizeof a.c) == 0 &&
+                   std::memcmp(&a.r2, &b.r2, 4) == 0 && std::memcmp(&a.r, &b.r, 4) == 0 && std::memcmp(a.v, b.v, sizeof a.v) == 0 &&
+                   std::memcmp(&a.du, &b.du, sizeof a.du) == 0 && std::memcmp(&a.dv, &b.dv, sizeof a.dv) == 0 && a.attribute == b.attribute;
+        }
         uint64_t segNow()
         {
 #if defined(__vita__)
@@ -3051,7 +3469,29 @@ for (int k = 0; k < 3; ++k)
     bool segment(const Segment &s, SegmentHit &hit)
     {
         pf8probe::tick();
+        pf14::probe::tick();
         const pf8probe::Scope probe(pf8probe::kSeg);
+        const pf14::probe::Scope probe14(pf14::probe::kUsSeg);
+        pf14::probe::count(pf14::probe::kSegCalls);
+        if (__builtin_expect(pf14::check(), 0))
+        {
+            // SOTC_PF14_CHECK: the segment with this round's changes, then without them (the game goes on from that answer): hit or
+            // not, the surface's name, the touch (point, u, v, plane) and the triangle's geometry compared bit for bit.
+            SegmentHit first;
+            const bool any = segmentRun(s, first);
+            const Triangle firstT = any ? *first.t : Triangle{};
+            pf14::g_old = true;
+            const bool any2 = segmentRun(s, hit);
+            pf14::g_old = false;
+            const bool same = any == any2 && (!any || (firstT.object == hit.t->object && firstT.word == hit.t->word && sameGeometry(firstT, *hit.t) &&
+                                                       std::memcmp(&first.touch, &hit.touch, sizeof hit.touch) == 0));
+            char line[160];
+            if (!same)
+                std::snprintf(line, sizeof line, "new %d %08x/%08x, old %d %08x/%08x", any ? 1 : 0, any ? firstT.object : 0u, any ? firstT.word : 0u, any2 ? 1 : 0,
+                              any2 ? hit.t->object : 0u, any2 ? hit.t->word : 0u);
+            pf14::checked(pf14::kChkSeg, same, same ? nullptr : line);
+            return any2;
+        }
         if (__builtin_expect(pf8::check(), 0))
         {
             // SOTC_PF8_CHECK: the segment with this round's rewrites, then without them (the game goes on from that answer): hit
