@@ -5447,6 +5447,16 @@ namespace decomp_collision
             h.user = h.g.u32(spIn);
             const coll::Vec4 &a = *reinterpret_cast<const coll::Vec4 *>(rdram + (start & PS2_RAM_MASK));
             const coll::Vec4 &b = *reinterpret_cast<const coll::Vec4 *>(rdram + (end & PS2_RAM_MASK));
+            if (cw1::pf14::probe::on())
+            {
+                // (round PF14's census: a segment whose inputs are byte-equal to an earlier one this game frame)
+                uint32_t in[14];
+                std::memcpy(in, &a, 12);
+                std::memcpy(in + 3, &b, 12);
+                in[6] = GPR_U32(ctx, 7), in[7] = h.filter[0], in[8] = h.filter[1], in[9] = h.filter[2], in[10] = h.filter[3], in[11] = h.user;
+                in[12] = in[13] = 0u;
+                cw1::pf14::probe::segInputs(in, 48);
+            }
             cw1::Segment q;
             q.a = {a.x, a.y, a.z};
             q.b = {b.x, b.y, b.z};
