@@ -19,11 +19,13 @@ paths and trees; `chain15b.sh`, `tools/probe15.py`, `tools/pairs15.py`, `tools/c
 - **Sameness** (section 5): `SOTC_PF15_CHECK=1` (each camera call the new way and the old way: v0, the hit record, the judge data, the
   whole register file; each camera segment with and without GATHER / LATE; every window entry against memory): **0 differ** through the kill to the shrine (chk_pf15g: 375 572 calls, 429 453 segments, 10 078 314 window entries) and on ride7
   (115 526 / 134 227 / 1 540 125).
-- **Time** (section 6, Vita3K 240 MHz, host load 17-32): the block A/B's fight **53.1 (63.4) on / 52.6 (62.4) off**, paired busy
-  difference mean +0.56 / median +0.60 ms (on lower in 6 of 12): the frame cannot show it; **the camera's own time 1 601 on / 1 663 off
-  us a frame** (median of the probe's windows, -4%).
-- **30 fps is not reached**: the fight is ~52 ms in this loaded run; the camera's tests are ~1.6-2.2 ms of it, and an exact change of
-  their path can take only their object loop (~0.1 ms) off them.
+- **Time** (section 6, Vita3K 240 MHz): the **quiet-host solo** block A/B (load 1.6-4.8) fight **48.1 (53.6) on / 47.3 (52.8) off**,
+  paired busy difference mean +0.79 / median +2.20 ms (on lower in 3 of 12); **the camera's own time 1 433 on / 1 349 off us a frame**
+  (+6%: the window's making costs what its reuse saves). The loaded block A/B (load 17-32) read the other way (1 601 on / 1 663 off,
+  frame 53.1 / 52.6). **So GATHER and LATE are off by default** (exact, kept for a console A/B: `SOTC_PF15_GATHER=1 SOTC_PF15_LATE=1`);
+  DIRECT (the same work less one dispatch) stays on. Defaults build pf15h (857b558d): gates, art, 3 boots, heap gate, fcheck.
+- **30 fps is not reached**: the fight is ~47-48 ms on a quiet host (52-53 loaded); the camera's tests are ~1.4-2.2 ms of it, and an
+  exact change of their path can only reach their object loop (~0.1 ms), which gathering does not make cheaper in Vita3K.
 
 ## 1. The camera's segment tests (measured: the census, `SOTC_PF15_PROBE=300 SOTC_PF14_PROBE=300`)
 
@@ -74,7 +76,7 @@ by site (deltas of `[pf14p]`'s counters around each test). Run probe_pf15d (buil
 ## 3. What was made (decomp_collision.cpp, cw1_coll.cpp, pf15_camera.cpp / .h)
 
 `SOTC_PF15_<NAME>=0` turns one off, `SOTC_PF15=0` all of them; `SOTC_PF15_AB=1` (even game frames) / `=2` (even 60-frame blocks) and
-`SOTC_M4_AB`'s old blocks turn them off on the other side; all on by default.
+`SOTC_M4_AB`'s old blocks turn them off on the other side. Defaults (section 6): DIRECT on; GATHER and LATE off (`=1` turns them on).
 
 - **DIRECT**: cameraCheckDirect calls ClipCollisionDirectCallBack's body (`ct1seg::core`: ct1seg::run without the register decoding)
   as host code where the function table holds its native and on the game thread, instead of the guest dispatch. The same
@@ -171,6 +173,29 @@ block lower in 6 of 12** (single pairs from -3.8 to +6.1 ms: the host). **The fr
 | h (visible group: first of its window) | 123 | 108 |
 | i (post-update second test: reads the window) | 228 | 261 |
 
+**The quiet-host solo block A/B** (solo_blk_pf15g_1, absolo.sh: all four Vita3K slots held, 1-minute load 1.6-4.8; the same build and
+switches; W = 8 507; stopped by PID at frame 29 306, past the white light):
+
+| phase | on | off | over 33.3 on / off | busy on / off (median / mean) | frames on / off |
+|---|---|---|---|---|---|
+| fight | 48.1 (53.6) | 47.3 (52.8) | 100% / 100% | 47.2 / 47.4 ; 46.5 / 46.8 | 733 / 768 |
+| collapse | 39.7 (46.2) | 41.3 (46.8) | 92% / 99% | 39.5 / 39.5 ; 41.1 / 42.1 | 107 / 69 (two blocks: no reading) |
+| tendrils | 45.1 (62.9) | 45.5 (59.9) | 100% / 100% | 44.8 / 47.6 ; 45.3 / 47.4 | 165 / 171 |
+| peak | 57.4 (67.7) | 63.6 (71.6) | 100% / 100% | 57.1 / 56.3 ; 62.9 / 63.2 | 40 / 60 (one block each: no reading) |
+| white light | 30.2 (44.8) | 32.6 (42.5) | 43% / 47% | 16.0 / 22.7 ; 12.9 / 18.9 | 205 / 180 |
+
+Paired blocks (frames 6 432-7 932): 12 pairs, busy difference **mean +0.79 ms, median +2.20 ms, the on block lower in 3 of 12**. The
+camera's own time (probe, the fight's 25 windows): **on 1 433 (mean 1 399) / off 1 349 (mean 1 345) us a frame**; by site on / off: a
+344 / 305, f 99 / 65, g 425 / 426, e 231 / 223, h 119 / 101, i 197 / 234: the window-making tests (a, f, h) cost more, the reading ones
+no less (g) or a little less (i).
+
+**Read, both A/Bs together: the changes are exact and do not make the camera's tests faster in Vita3K.** On a loaded host the reuse
+read -4% of the camera's time, on a quiet one +6%; the frame shows neither. The object loop they share is a few microseconds a test
+(a class switch, two loads, ~60 matrix x point for Valus' parts); copying it into the window (a vector of entries) costs as much as the
+2-3 tests that read it save. GATHER and LATE are therefore **off by default** (pf15h, 857b558d), kept with their check for the console
+(a Cortex-A9's VFP is slower per matrix x point than the host's JIT; an A/B there may differ: estimate, not measured). DIRECT stays on
+(the same calls less the function table's dispatch and the register decoding: it cannot be slower; not separable in these A/Bs).
+
 On the on side the windows serve 3.0 of the camera's 7 tests a frame in the fight (2 made new for the frame, 2 after Wander's fill
 and water probe; 0 after guest judge code, 0 after a flush, 0 object changes). **Read: the camera's tests are ~60-100 us a frame
 (~4-6%) cheaper with this round's changes; the tests that read a window are the ones that went down, the ones that make one went up a
@@ -179,6 +204,11 @@ period resolves at this load.**
 
 ## 7. Validation
 
+- **The defaults' build pf15h** (857b558d: GATHER and LATE off by default, nothing else changed): 0 errors, 0 overlap, spalign 0 of
+  2 292, sotc_vita_elf_room 0001e000, RELA OFF, .text 23 348 268; art 13 / 13 byte-equal (artcheck-pf15h.txt; pf15h.vpk md5
+  e6fb677111cf606b6488a4969b2f9db6, eboot 4cfcb8f891a6ad22efda26dca518c0fd); **Load Game boots 3 / 3 OK** on the first try (bl2-pf15h.log,
+  0 Unhandled / hang / stalls), **heap_gate OK 3 / 3** (arena peak 85.4-85.7 MB), **fcheck gaps 0** in 3 / 3. With GATHER / LATE off the
+  camera's tests take segObject's path, the one the check compared them against.
 - **Gates** (pf15g = 1cd21fcb's code; kit `gates-pf15g.txt`): 0 errors, 0 segment overlap, spalign 0 of 2 292 (sp-based :128 NEON),
   sotc_vita_elf_room 0001e000, PS2X_VITA_RELA OFF (CMakeCache), .text 23 347 796 (pf14e 23 318 444).
 - **VPK art** (`artcheck.sh pf15g`, art_local copied from pf14's worktree): 13 / 13 files byte-equal to install-gp1's VPK (but eboot.bin
@@ -213,4 +243,5 @@ period resolves at this load.**
 - The Mac was loaded through the whole round (1-minute load 11-32): no solo A/B was possible; a change of ~0.1 ms is below what the
   frame period shows at this load, only the probe's by-side time resolves it.
 - Kit: `build/agent-scratch/pf15` (chain15b.sh, tools/probe15.py, tools/pairs15.py, tools/chk15.py; runs/: probe_pf15a, probe_pf15d,
-  probe_pf15f, chk_pf15a / c / d / e (earlier builds, superseded), chk_pf15g, ab_pf15g, boss_pf15g_1, g_pf15g_ride7, bl2_pf15g_*).
+  probe_pf15f, chk_pf15a / c / d / e (earlier builds, superseded), chk_pf15g, ab_pf15g, solo_blk_pf15g_1, boss_pf15g_1, g_pf15g_ride7,
+  bl2_pf15g_*, bl2_pf15h_*).
