@@ -1526,6 +1526,14 @@ for (int k = 0; k < 3; ++k)
     constexpr float kIn = -2e-05f, kOut = 2e-05f, kSpan = 0.0004999999f;
     inline bool inside(const Triangle &t, V3 w, float &u, float &v)
     {
+        // Round WB: a triangle with no area (its corners on one line: finishTriangle's da / db2 are 0 and
+        // du / dv were left 0) contains no point. The game's face test (0111C078) gets u and v by division (div.s: 0 / 0 here,
+        // +-FLT_MAX on the PS2), and either sign fails u >= kIn, v >= kIn or u + v - 1 <= kOut: it never touches such a
+        // triangle. With du = dv = 0 this test read u = v = 0 and touched it everywhere near its plane (whose normal is 0 too):
+        // at Barba's ledge (a sliver at y -65, z 749, word 80000ab6) the walker stopped on it and the slide's 0 / 0 went NaN
+        // (the white screen). A triangle with area never has du or dv = 0 (du is (e1 x e2) x e2 over |e1 x e2|^2).
+        if ((t.du.x == 0.0f && t.du.y == 0.0f && t.du.z == 0.0f) || (t.dv.x == 0.0f && t.dv.y == 0.0f && t.dv.z == 0.0f))
+            return false;
         u = dot(t.du, w);
         if (u < kIn)
             return false;

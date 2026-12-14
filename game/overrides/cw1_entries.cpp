@@ -469,8 +469,28 @@ namespace cw1
             V3 n;
             float d;
         };
-        inline V3 onto(const Plane &p, V3 q) { return q + p.n * -((dot(p.n, q) + p.d) / dot(p.n, p.n)); }
-        inline V3 unit(V3 v) { return v * (1.0f / std::sqrt(dot(v, v))); }
+        // Round WB: the PS2's arithmetic where the host's would make an Inf / NaN. Before WB's fix in inside() (cw1_coll.cpp) a
+        // triangle with no area at Barba's ledge reached the slide as a plane with n = 0: onto's 0 / 0 and unit's 1 / sqrt(0)
+        // made Inf, 0 x Inf made NaN, xz put Wander at -FLT_MAX and the camera followed him into the fog (the white screen).
+        // The original (GetPlaneFittingPointForUnnormalizedPlane 0x1134440: div.s; the body 0x111f688: VU0 RSQRT, vmulq) gets
+        // +-FLT_MAX for x / 0 (the sign: the xor of the operands') and 0 x FLT_MAX = 0: such a plane moves nothing. ps2Div /
+        // ps2Mul / ps2Add give those (a guard for any zero-normal plane left, e.g. a wall plane); every other case is the same
+        // host division, product and sum as before (the same bits).
+        inline float ps2Clamp(float v) { return std::isinf(v) ? std::copysign(3.40282347e+38f, v) : v; }
+        inline float ps2Div(float a, float b)
+        {
+            if (b == 0.0f)
+                return (std::signbit(a) != std::signbit(b)) ? -3.40282347e+38f : 3.40282347e+38f;
+            return ps2Clamp(a / b);
+        }
+        inline V3 ps2Mul(V3 v, float s) { return {ps2Clamp(v.x * s), ps2Clamp(v.y * s), ps2Clamp(v.z * s)}; }
+        inline V3 ps2Add(V3 a, V3 b) { return {ps2Clamp(a.x + b.x), ps2Clamp(a.y + b.y), ps2Clamp(a.z + b.z)}; }
+        inline V3 onto(const Plane &p, V3 q) { return ps2Add(q, ps2Mul(p.n, -ps2Div(dot(p.n, q) + p.d, dot(p.n, p.n)))); }
+        inline V3 unit(V3 v)
+        {
+            const float l2 = dot(v, v);
+            return ps2Mul(v, l2 == 0.0f ? 3.40282347e+38f : 1.0f / std::sqrt(l2));
+        }
         // The plane that closes the corner between two walls at `at`: upright on their common line, facing out of `a` (0x1133df8
         // with t0 0). False: the walls are as good as parallel, or a level gutter whose sides face each other.
         bool cornerPlane(const Plane &a, const Plane &b, V3 at, Plane &out)
@@ -483,7 +503,7 @@ namespace cw1
             // where the two walls meet the plane across their line at `at`
             const float dl = -dot(line, at);
             const V3 bl = cross(b.n, line), la = cross(line, a.n), ab = cross(a.n, b.n);
-            const V3 p = (bl * a.d + la * b.d + ab * dl) * (-1.0f / dot(a.n, bl));
+            const V3 p = ps2Mul(bl * a.d + la * b.d + ab * dl, ps2Div(-1.0f, dot(a.n, bl)));
             out.d = -dot(out.n, p);
             const bool level = line.y < 0.0f ? line.y > -0.01f : line.y < 0.01f;
             return !(level && a.n.y >= 0.0f && b.n.y >= 0.0f && dot(a.n, b.n) <= 0.0f);
