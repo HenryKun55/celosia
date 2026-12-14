@@ -161,8 +161,8 @@ code -24 (leader_exact.h against round 106's native; the hot43e lambdas; the nat
 
 ## 7. Leftovers
 
-- The kit keeps the round's build (nb18b.vpk / .elf / .map), nb18a's VPK / ELF, the runs and sheets, chk18.log, apply-a1.log,
-  census-a1.txt, lo/ (taken.py, collide.py, the nb_abi cache and the lists). The throwaway worktree nb18t is deleted. The Vita3K trees
+- The kit keeps the round's build (nb18b.vpk / .elf / .map), the runs and sheets, chk18.log, apply-a1.log,
+  census-a1.txt, lo/ (taken.py, collide.py, the nb_abi cache and the lists). The throwaway worktree nb18t, the build directory and nb18a's files are deleted. The Vita3K trees
   ../vita3k-celosia-nb18 / -nb18b stay.
 - `tools/nb18_leadercheck.py --cases N [--mutant K]` re-runs the check; `tools/nb_handcalls.py <tree> --cache P 1354b78` the checker.
 - To apply again: as NB15 (docs/decomp_nb15.md section 7) with `NB18_ICALL=0 NB18_DEADIN=0` added to the knobs.
