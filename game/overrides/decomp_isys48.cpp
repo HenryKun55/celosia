@@ -1,6 +1,12 @@
-// Round 48 (SOTC_ISYS=0 puts all of them back to the recompiled code; each
-// table entry alone with SOTC_DECOMP_SKIP=<name>): the isys object lifetime,
-// the boot ELF's object / group / letter system.
+// Round 48 (SOTC_ISYS=0 puts round 48's natives below back to the recompiled
+// code; each table entry alone with SOTC_DECOMP_SKIP=<name>): the isys object
+// lifetime, the boot ELF's object / group / letter system.
+//
+// Round NB21: seven functions run their exact bodies (isys48_exact.h, checked
+// by tools/nb21_isys48check.py), no native in front and no recompiled
+// fallback: isysObjWaitSema, isysObjSignalSema, isysGroupForFirstForce,
+// isysRequestDeleteObj, isysDeleteObjManager, discard_all_letter_in_post and
+// isysLetterObjDiscardLetterAll (their descriptions there).
 //
 // The group links (decomp_isys.cpp, round 11): 0x18-byte records in a table
 // at 0x21b900 named by u16 indices (0: none; index = ((address - base) >> 3)
@@ -33,16 +39,8 @@
 //   it was marked already) and its group cleared (+4 = 0); the group's
 //   first / last emptied. Called by iosDlSwap with the lock held (nested)
 //   and by ReleaseCharacterClassMotSyncAnim (taken here).
-// - isysGroupForFirstForce (0x1c7260, a0 the group): the group's first link
-//   whatever its state (v0, 0 none), its object's walk count (+9) up.
 // - isysObjDeleteUnLock (0x1c76a8, a0 an object): the delete lock count
 //   (+8 bits 17..) down.
-// - isysObjWaitSema (0x1c7a18) / isysObjSignalSema (0x1c7a90): the lock
-//   alone. Native only on their host-neutral paths: WaitSema nested (depth
-//   up), SignalSema with the depth staying above 0. Taking (PollSema) or
-//   releasing to 0 (SignalSema) alone would change the kernel's count, host
-//   state a difftest leg does not put back (two legs would take or signal
-//   twice): those go to the recompiled code before anything is written.
 // - kernel_sub_001BF590 (0x1bf590): the display list's current buffer reset
 //   (0x2132d8: +0 / +4 two words by buffer, +8 / +0xc the packet buffers,
 //   +0x10 the current word, +0x14 the packet count, +0x18 the buffer index):
@@ -50,24 +48,8 @@
 //   the following packet at +0x10, the self pointers at +0x20 / +0x24, the
 //   rest 0), the end packet (0x1e10c0 << 32 | 2 tags, 0x50000002 words), the
 //   GIF tag at 0x1e10c0 (zeroed, then NLOOP 1, EOP, NREG 1 ... A+D 0x61).
-// - isysDeleteObjManager (0x1c5e60, the main loop's): the deferred deletes.
-//   The links being removed whose object's walk count is 0 are taken out
-//   (kernel_sub_001C6408), the others kept on the list (reversed). The
-//   objects on the delete list with no delete lock / request bits (+8 &
-//   0xfffeff00 == 0) lose all their links (kernel_sub_001C6408 each) and go
-//   to a local list; the others stay (reversed). Each deleted object: its
-//   destructor (+0x14, a0 the object) when set, then iosFree(+0).
-// - isysRequestDeleteObj (0x1c7548, a0 an object): its pre-delete callback
-//   (+0x18, then cleared) without the lock, then under the lock: +4 = the
-//   caller's ra, +8 |= 0x10000, pushed on the delete list.
 // - isysGetGroupSrhNext (0x1c79e0, a0 a link): the next link (+0xe) or 0.
-// - isysLetterObjDiscardLetterAll (0x1c82d8, a0 an object): by its type
-//   (+8, 6..22) through the jump tables at 0x1e4060 (letters or not) and
-//   0x1e40b0 (the object or 0 as the base): its post (+0x1c) opened, every
-//   letter discarded, closed (a tail jump). v0 0 for a type without letters.
-//   open_letter_post (0x1c8900): +0xc = 0, +0x10 = +4 (the first letter);
-//   discard_all_letter_in_post (0x1c8888): each letter (by +4)
-//   decrement_letter_refcount'ed and iosFree'd, the post's words cleared;
+// - open_letter_post (0x1c8900): +0xc = 0, +0x10 = +4 (the first letter);
 //   close_letter_post (0x1c8938): +0x10, +0xc = 0.
 // - texTransRequest (0x10aad48, a0 the texture, a1 a word, a2 0 / 1 the
 //   slot): a texture upload request into the display list. iosDlLockObj
@@ -95,12 +77,11 @@
 // the epilogues reload them; v0 as the code leaves it; LO / HI as the last
 // index mult leaves them.
 // Not as the original: the scratch GPRs (only the calls' arguments, v0 and
-// what a callee reads are set), the loops' EE checkpoints, and two read-only
-// walks isysDeleteObjManager makes after its passes (to the end of the kept
-// links and the kept objects: no store, no register it leaves that is read).
+// what a callee reads are set) and the loops' EE checkpoints.
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "s11rt.h"
+#include "isys48_exact.h"
 
 #include "ps2_runtime_macros.h"
 #include "ps2_syscalls.h"
@@ -118,22 +99,15 @@ namespace sotc_native
 namespace decomp_isys48
 {
     using sotc_decomp::callGuest;
-    using sotc_decomp::callNative;
     using sotc_decomp::returnTo;
     using sotc_decomp::SFrame;
 
-    constexpr uint32_t kDeleteGroupAllObj = 0x001C6DB8u, kForFirstForce = 0x001C7260u, kDeleteUnLock = 0x001C76A8u, kObjWaitSema = 0x001C7A18u,
-                       kObjSignalSema = 0x001C7A90u, kDlReset = 0x001BF590u, kDeleteObjManager = 0x001C5E60u, kRequestDeleteObj = 0x001C7548u,
-                       kSrhNext = 0x001C79E0u, kDiscardLetterAll = 0x001C82D8u, kOpenPost = 0x001C8900u, kDiscardPost = 0x001C8888u,
-                       kClosePost = 0x001C8938u, kTexTransRequest = 0x010AAD48u;
-
-    // Callees.
-    constexpr uint32_t kSignalSema = 0x00107000u, kRemove = 0x001C6408u /* kernel_sub_001C6408 */, kIosFree = 0x001B0328u,
-                       kDecrementLetter = 0x001C8510u /* decrement_letter_refcount */;
+    constexpr uint32_t kDeleteGroupAllObj = 0x001C6DB8u, kDeleteUnLock = 0x001C76A8u, kDlReset = 0x001BF590u, kSrhNext = 0x001C79E0u,
+                       kOpenPost = 0x001C8900u, kClosePost = 0x001C8938u, kTexTransRequest = 0x010AAD48u;
 
     constexpr uint32_t kBase = 0x0021B900u;                                         // the link table
     constexpr uint32_t kOwner = 0x001E130Cu, kDepth = 0x001E1310u, kSemaWord = 0x0026D98Cu; // the lock
-    constexpr uint32_t kRemoving = 0x0026D984u, kDeleting = 0x0026D988u;           // the deferred lists
+    constexpr uint32_t kRemoving = 0x0026D984u;                                     // the links being removed
 
     inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -258,50 +232,6 @@ namespace decomp_isys48
         releaseTail(rdram, ctx, runtime, f, 0x20u, entrySp);
     }
 
-    // ---- isysGroupForFirstForce ---------------------------------------------
-    void groupForFirstForce(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::isysOn())
-            return fallback(kForFirstForce, rdram, ctx, runtime);
-        const uint64_t a0 = GPR_U64(ctx, 4);
-        uint64_t tid;
-        if (acquire(rdram, ctx, runtime, tid) == Lock::No)
-        {
-            SET_GPR_U64(ctx, 4, a0);
-            return fallback(kForFirstForce, rdram, ctx, runtime);
-        }
-        // The frame (sp - 0x30: s0..s3, ra at 0x20).
-        const uint32_t entrySp = GPR_U32(ctx, 29), sp = entrySp - 0x30u;
-        const SFrame f{rdram, ctx, sp, {0, 8, 0x10, 0x18, -1, -1, -1, -1, -1}};
-        f.save();
-        WRITE64(sp + 0x20u, GPR_U64(ctx, 31));
-        const uint32_t link = linkAt(READ16(static_cast<uint32_t>(a0)));
-        if (link != 0u)
-        {
-            const uint32_t object = READ32(link);
-            WRITE8(object + 9u, static_cast<uint8_t>(READ8(object + 9u) + 1u));
-        }
-        const uint32_t depth = READ32(kDepth) - 1u;
-        WRITE32(kDepth, depth);
-        if (depth == 0u)
-        {
-            // jal SignalSema at 0x1c7334 (owner -1 in its delay slot), s0 the result.
-            SET_GPR_S32(ctx, 3, -1);
-            SET_GPR_S32(ctx, 4, static_cast<int32_t>(READ32(kSemaWord)));
-            WRITE32(kOwner, 0xFFFFFFFFu);
-            f.setS32(0, link);
-            f.setS32(1, kOwner);
-            f.set(2, a0);
-            f.setS32(3, 0x001E0000u);
-            s11rt::signalSema(rdram, ctx, runtime, 0x001C733Cu, sp); // round S11 (kLock)
-        }
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(link));
-        f.restore();
-        SET_GPR_U64(ctx, 31, READ64(sp + 0x20u));
-        SET_GPR_U32(ctx, 29, entrySp);
-        returnTo(ctx);
-    }
-
     // ---- isysObjDeleteUnLock ------------------------------------------------
     void objDeleteUnLock(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -315,41 +245,6 @@ namespace decomp_isys48
         const uint32_t a1 = (w & 0x0001FFFFu) | count;
         SET_GPR_S32(ctx, 5, static_cast<int32_t>(a1));
         WRITE32(object + 8u, a1);
-        returnTo(ctx);
-    }
-
-    // ---- isysObjWaitSema (nested only) ---------------------------------------
-    void objWaitSema(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::isysOn())
-            return fallback(kObjWaitSema, rdram, ctx, runtime);
-        sotc_decomp::getThreadId139(rdram, ctx, runtime);
-        const uint64_t tid = GPR_U64(ctx, 2);
-        if (tid != sx(READ32(kOwner)))
-            return fallback(kObjWaitSema, rdram, ctx, runtime); // WaitSema: the kernel's count (see the header)
-        // The frame (sp - 0x20: s0, s1, ra at 0x10); s0 / s1 are reloaded with no call between.
-        const uint32_t sp = GPR_U32(ctx, 29) - 0x20u;
-        WRITE64(sp, GPR_U64(ctx, 16));
-        WRITE64(sp + 8u, GPR_U64(ctx, 17));
-        WRITE64(sp + 0x10u, GPR_U64(ctx, 31));
-        const uint32_t depth = READ32(kDepth) + 1u;
-        WRITE32(kDepth, depth);
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(depth));
-        returnTo(ctx);
-    }
-
-    // ---- isysObjSignalSema (depth staying above 0 only) ---------------------
-    void objSignalSema(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::isysOn())
-            return fallback(kObjSignalSema, rdram, ctx, runtime);
-        const uint32_t depth = READ32(kDepth) - 1u;
-        if (depth == 0u)
-            return fallback(kObjSignalSema, rdram, ctx, runtime); // SignalSema: the kernel's count (see the header)
-        WRITE64(GPR_U32(ctx, 29) - 0x10u, GPR_U64(ctx, 31)); // the frame's ra
-        SET_GPR_S32(ctx, 3, static_cast<int32_t>(kDepth));
-        WRITE32(kDepth, depth);
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(depth));
         returnTo(ctx);
     }
 
@@ -431,185 +326,6 @@ namespace decomp_isys48
         returnTo(ctx);
     }
 
-    // ---- isysDeleteObjManager -----------------------------------------------
-    void deleteObjManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::isysOn())
-            return fallback(kDeleteObjManager, rdram, ctx, runtime);
-        const uint64_t a0 = GPR_U64(ctx, 4);
-        uint64_t tid;
-        if (acquire(rdram, ctx, runtime, tid) == Lock::No)
-        {
-            SET_GPR_U64(ctx, 4, a0);
-            return fallback(kDeleteObjManager, rdram, ctx, runtime);
-        }
-        // The frame (sp - 0x50: s0..s7 at 0..0x38, fp 0x40, ra 0x48).
-        const uint32_t entrySp = GPR_U32(ctx, 29), sp = entrySp - 0x50u;
-        const SFrame f{rdram, ctx, sp, {0, 8, 0x10, 0x18, 0x20, 0x28, 0x30, 0x38, 0x40}};
-        f.save();
-        WRITE64(sp + 0x48u, GPR_U64(ctx, 31));
-        f.set(0, tid);
-        f.setS32(1, kOwner);
-
-        // 1. The links being removed: out (kernel_sub_001C6408) when their
-        //    object is not walked (+9 == 0), else kept (s1, reversed by +0x16).
-        f.setS32(4, 0x00270000u);
-        uint32_t link = READ32(kRemoving);
-        uint32_t kept = 0u;
-        f.set(1, 0u);
-        if (link != 0u)
-        {
-            f.setS32(2, kBase);
-            f.set(3, 0xFFFFFFFFAAAAAAABull);
-            do
-            {
-                const uint32_t next = linkAt(READ16(link + 0x16u));
-                f.setS32(0, next);
-                const uint32_t object = READ32(link);
-                if (READ8(object + 9u) == 0u)
-                {
-                    SET_GPR_S32(ctx, 4, static_cast<int32_t>(link));
-                    callGuest(rdram, ctx, runtime, kRemove, 0x001C5F44u, sp);
-                }
-                else
-                {
-                    WRITE16(link + 0x16u, static_cast<uint16_t>(kept == 0u ? 0u : indexProduct(ctx, kept)));
-                    kept = link;
-                    f.setS32(1, kept);
-                }
-                link = next;
-            } while (link != 0u);
-        }
-        WRITE32(kRemoving, kept);
-
-        // 2. The objects to delete: no delete lock / request (+8 & 0xfffeff00
-        //    == 0): every link out, onto the local list (s5, by +0x10), +0xc
-        //    0; else kept (s4, reversed by +0x10).
-        uint32_t keptObjects = 0u, deleted = 0u;
-        f.set(4, 0u);
-        uint32_t object = READ32(kDeleting);
-        f.setS32(1, object);
-        f.set(5, 0u);
-        if (object != 0u)
-        {
-            f.set(6, 0xFFFFFFFFFFFEFF00ull);
-            f.setS32(SFrame::kFp, 0x00220000u);
-            f.setS32(7, kBase);
-            do
-            {
-                const uint32_t flags = READ32(object + 8u);
-                const uint32_t nextObject = READ32(object + 0x10u);
-                f.setS32(3, nextObject);
-                if ((flags & 0xFFFEFF00u) != 0u)
-                {
-                    WRITE32(object + 0x10u, keptObjects);
-                    keptObjects = object;
-                    f.setS32(4, object);
-                }
-                else
-                {
-                    uint32_t l = linkAt(READ16(object + 0xCu));
-                    f.setS32(0, l);
-                    if (l != 0u)
-                    {
-                        f.setS32(2, kBase);
-                        do
-                        {
-                            SET_GPR_S32(ctx, 4, static_cast<int32_t>(l));
-                            callGuest(rdram, ctx, runtime, kRemove, 0x001C6040u, sp);
-                            l = linkAt(READ16(l + 0x12u));
-                            f.setS32(0, l);
-                        } while (l != 0u);
-                    }
-                    WRITE32(object + 0x10u, deleted);
-                    deleted = object;
-                    f.setS32(5, object);
-                    WRITE16(object + 0xCu, 0u);
-                }
-                object = nextObject;
-                f.setS32(1, object);
-            } while (object != 0u);
-        }
-        WRITE32(kDeleting, keptObjects);
-
-        // 3. Each deleted object: its destructor (+0x14) when set, then iosFree(+0).
-        f.setS32(1, deleted);
-        for (uint32_t o = deleted; o != 0u;)
-        {
-            const uint32_t destructor = READ32(o + 0x14u);
-            const uint32_t next = READ32(o + 0x10u);
-            f.setS32(0, next);
-            if (destructor != 0u)
-            {
-                SET_GPR_S32(ctx, 2, static_cast<int32_t>(destructor));
-                SET_GPR_S32(ctx, 4, static_cast<int32_t>(o));
-                callGuest(rdram, ctx, runtime, destructor, 0x001C60B8u, sp);
-            }
-            SET_GPR_S32(ctx, 4, static_cast<int32_t>(READ32(o)));
-            f.setS32(1, next);
-            callGuest(rdram, ctx, runtime, kIosFree, 0x001C60C4u, sp);
-            o = next;
-        }
-        // (4. the original's walk to the kept objects' end: reads only.)
-        releaseTail(rdram, ctx, runtime, f, 0x48u, entrySp);
-    }
-
-    // ---- isysRequestDeleteObj -----------------------------------------------
-    void requestDeleteObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::isysOn())
-            return fallback(kRequestDeleteObj, rdram, ctx, runtime);
-        const uint64_t a0 = GPR_U64(ctx, 4), ra = GPR_U64(ctx, 31);
-        const uint32_t object = static_cast<uint32_t>(a0);
-        const uint32_t entrySp = GPR_U32(ctx, 29), sp = entrySp - 0x30u;
-        // The frame (sp - 0x30: s0..s4, ra at 0x28); s0 the object, s3 the caller's ra.
-        const SFrame f{rdram, ctx, sp, {0, 8, 0x10, 0x18, 0x20, -1, -1, -1, -1}};
-        const uint32_t callback = READ32(object + 0x18u);
-        uint64_t tid;
-        if (callback == 0u)
-        {
-            if (acquire(rdram, ctx, runtime, tid) == Lock::No)
-            {
-                SET_GPR_U64(ctx, 4, a0);
-                return fallback(kRequestDeleteObj, rdram, ctx, runtime);
-            }
-            f.save();
-            WRITE64(sp + 0x28u, ra);
-            f.set(0, a0);
-            f.set(3, ra);
-        }
-        else
-        {
-            // The pre-delete callback (jalr, a0 the object), before the lock.
-            f.save();
-            WRITE64(sp + 0x28u, ra);
-            f.set(0, a0);
-            f.set(3, ra);
-            SET_GPR_S32(ctx, 2, static_cast<int32_t>(callback));
-            callGuest(rdram, ctx, runtime, callback, 0x001C757Cu, sp);
-            // At its return label 0x1c757c. The lock would block: the
-            // recompiled function from that label (its entry switches on
-            // pc), with the frame and the s-registers it has there (v0 / a0
-            // are set again before they are read).
-            if (acquire(rdram, ctx, runtime, tid) == Lock::No)
-            {
-                ctx->pc = 0x001C757Cu;
-                SET_GPR_U32(ctx, 29, sp);
-                return sotc_decomp::recompiled(kRequestDeleteObj)(rdram, ctx, runtime);
-            }
-            WRITE32(object + 0x18u, 0u);
-        }
-        f.setS32(4, 0x001E0000u);
-        f.setS32(2, kOwner);
-        f.set(1, tid);
-        const uint32_t flags = READ32(object + 8u) | 0x00010000u; // delete requested
-        WRITE32(object + 4u, static_cast<uint32_t>(ra));
-        WRITE32(object + 8u, flags);
-        WRITE32(object + 0x10u, READ32(kDeleting));
-        WRITE32(kDeleting, object);
-        releaseTail(rdram, ctx, runtime, f, 0x28u, entrySp);
-    }
-
     // ---- isysGetGroupSrhNext ------------------------------------------------
     void groupSrhNext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -647,103 +363,6 @@ namespace decomp_isys48
         WRITE32(post + 0x10u, 0u);
         WRITE32(post + 0xCu, 0u);
         returnTo(ctx);
-    }
-
-    void discardAllLetterInPost(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::isysOn())
-            return fallback(kDiscardPost, rdram, ctx, runtime);
-        const uint64_t a0 = GPR_U64(ctx, 4);
-        const uint32_t post = static_cast<uint32_t>(a0);
-        // The frame (sp - 0x20: s0..s2, ra at 0x18); s2 the post, s1 the letter, s0 the next.
-        const uint32_t entrySp = GPR_U32(ctx, 29), sp = entrySp - 0x20u;
-        const SFrame f{rdram, ctx, sp, {0, 8, 0x10, -1, -1, -1, -1, -1, -1}};
-        f.save();
-        WRITE64(sp + 0x18u, GPR_U64(ctx, 31));
-        f.set(2, a0);
-        uint32_t letter = READ32(post + 4u);
-        f.setS32(1, letter);
-        if (letter != 0u)
-        {
-            uint32_t next = READ32(letter + 4u);
-            f.setS32(0, next);
-            for (;;)
-            {
-                SET_GPR_S32(ctx, 4, static_cast<int32_t>(letter));
-                callGuest(rdram, ctx, runtime, kDecrementLetter, 0x001C88B8u, sp);
-                SET_GPR_S32(ctx, 4, static_cast<int32_t>(letter));
-                letter = next;
-                f.setS32(1, letter);
-                callGuest(rdram, ctx, runtime, kIosFree, 0x001C88C4u, sp);
-                if (letter == 0u)
-                    break;
-                next = READ32(letter + 4u);
-                f.setS32(0, next);
-            }
-        }
-        WRITE32(post + 0x10u, 0u);
-        WRITE32(post, 0u);
-        WRITE32(post + 4u, 0u);
-        WRITE32(post + 8u, 0u);
-        WRITE32(post + 0xCu, 0u);
-        f.restore();
-        SET_GPR_U64(ctx, 31, READ64(sp + 0x18u));
-        SET_GPR_U32(ctx, 29, entrySp);
-        returnTo(ctx);
-    }
-
-    // ---- isysLetterObjDiscardLetterAll --------------------------------------
-    void discardLetterAll(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::isysOn())
-            return fallback(kDiscardLetterAll, rdram, ctx, runtime);
-        constexpr uint32_t kHasLetters = 0x001E4060u, kPostBase = 0x001E40B0u; // the jump tables (types 6..22)
-        const uint64_t a0 = GPR_U64(ctx, 4);
-        const uint32_t object = static_cast<uint32_t>(a0);
-        const uint32_t type = READ8(object + 8u);
-        const uint32_t k = type - 6u; // sltiu 0x11 on the sign-extended value: unsigned
-        // Both jump tables decided first (reads only): an unknown target -> the recompiled code.
-        uint64_t v0 = 0u, base = a0;
-        if (k < 0x11u)
-        {
-            const uint32_t t1 = READ32(kHasLetters + (k << 2));
-            if (t1 == 0x001C8310u)
-                v0 = a0;
-            else if (t1 != 0x001C8318u)
-                return fallback(kDiscardLetterAll, rdram, ctx, runtime);
-            if (v0 != 0u)
-            {
-                const uint32_t t2 = READ32(kPostBase + (k << 2));
-                if (t2 == 0x001C8348u)
-                    base = 0u;
-                else if (t2 != 0x001C834Cu)
-                    return fallback(kDiscardLetterAll, rdram, ctx, runtime);
-            }
-        }
-        // The frame (sp - 0x10: s0, ra at 8).
-        const uint32_t entrySp = GPR_U32(ctx, 29), sp = entrySp - 0x10u;
-        const uint64_t ra = GPR_U64(ctx, 31);
-        WRITE64(sp, GPR_U64(ctx, 16));
-        WRITE64(sp + 8u, ra);
-        SET_GPR_U64(ctx, 5, type);
-        if (v0 == 0u)
-        {
-            SET_GPR_U64(ctx, 2, 0u);
-            returnTo(ctx);
-            return;
-        }
-        // s0 the post (+0x1c of the object, or of 0).
-        const uint32_t post = READ32(static_cast<uint32_t>(base) + 0x1Cu);
-        SET_GPR_S32(ctx, 16, static_cast<int32_t>(post));
-        SET_GPR_S32(ctx, 4, static_cast<int32_t>(post));
-        callNative(rdram, ctx, runtime, kOpenPost, &openLetterPost, 0x001C8358u, sp);
-        SET_GPR_S32(ctx, 4, static_cast<int32_t>(post));
-        callNative(rdram, ctx, runtime, kDiscardPost, &discardAllLetterInPost, 0x001C8360u, sp);
-        SET_GPR_S32(ctx, 4, static_cast<int32_t>(post));
-        SET_GPR_U64(ctx, 31, READ64(sp + 8u));
-        SET_GPR_U64(ctx, 16, READ64(sp));
-        // j close_letter_post (the frame popped).
-        callNative(rdram, ctx, runtime, kClosePost, &closeLetterPost, static_cast<uint32_t>(ra), entrySp);
     }
 
     // ---- texTransRequest ----------------------------------------------------
@@ -870,7 +489,6 @@ namespace decomp_isys48
 namespace decomp_isys48
 {
     void deleteGroupAllObjSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void discardLetterAllSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void objDeleteUnLockSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D3
     void dlResetSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);         // round D3
     void openPostSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);        // round D3
@@ -878,38 +496,33 @@ namespace decomp_isys48
 }
 SOTC_DECOMP_FUNCTION(0x001C6DB8u, isysDeleteGroupAllObj, decomp_isys48::deleteGroupAllObjSw);
 D1_ALIAS(0x001C6DB8u, isysDeleteGroupAllObj, decomp_isys48::deleteGroupAllObjSw, decomp_isys48::deleteGroupAllObj);
-SOTC_DECOMP_FUNCTION(0x001C7260u, isysGroupForFirstForce, decomp_isys48::groupForFirstForce);
+SOTC_DECOMP_FUNCTION(0x001C7260u, isysGroupForFirstForce, isys48_exact::groupForFirstForce);
 SOTC_DECOMP_FUNCTION(0x001C76A8u, isysObjDeleteUnLock, decomp_isys48::objDeleteUnLockSw);
 D1_ALIAS(0x001C76A8u, isysObjDeleteUnLock, decomp_isys48::objDeleteUnLockSw, decomp_isys48::objDeleteUnLock);
-SOTC_DECOMP_UNCHECKED(0x001C7A18u, isysObjWaitSema, decomp_isys48::objWaitSema);
-SOTC_DECOMP_UNCHECKED(0x001C7A90u, isysObjSignalSema, decomp_isys48::objSignalSema);
+SOTC_DECOMP_UNCHECKED(0x001C7A18u, isysObjWaitSema, isys48_exact::objWaitSema);   // (the kernel's count: no difftest legs)
+SOTC_DECOMP_UNCHECKED(0x001C7A90u, isysObjSignalSema, isys48_exact::objSignalSema);
 SOTC_DECOMP_FUNCTION(0x001BF590u, kernel_sub_001BF590, decomp_isys48::dlResetSw);
 D1_ALIAS(0x001BF590u, kernel_sub_001BF590, decomp_isys48::dlResetSw, decomp_isys48::dlReset);
-SOTC_DECOMP_FUNCTION(0x001C5E60u, isysDeleteObjManager, decomp_isys48::deleteObjManager);
-SOTC_DECOMP_FUNCTION(0x001C7548u, isysRequestDeleteObj, decomp_isys48::requestDeleteObj);
+SOTC_DECOMP_FUNCTION(0x001C5E60u, isysDeleteObjManager, isys48_exact::deleteObjManager);
+SOTC_DECOMP_FUNCTION(0x001C7548u, isysRequestDeleteObj, isys48_exact::requestDeleteObj);
 SOTC_DECOMP_FUNCTION(0x001C79E0u, isysGetGroupSrhNext, decomp_isys48::groupSrhNext);
 SOTC_DECOMP_FUNCTION(0x001C8900u, open_letter_post, decomp_isys48::openPostSw);
 D1_ALIAS(0x001C8900u, open_letter_post, decomp_isys48::openPostSw, decomp_isys48::openLetterPost);
-SOTC_DECOMP_FUNCTION(0x001C8888u, discard_all_letter_in_post, decomp_isys48::discardAllLetterInPost);
+SOTC_DECOMP_FUNCTION(0x001C8888u, discard_all_letter_in_post, isys48_exact::discardAllLetterInPost);
 SOTC_DECOMP_FUNCTION(0x001C8938u, close_letter_post, decomp_isys48::closePostSw);
 D1_ALIAS(0x001C8938u, close_letter_post, decomp_isys48::closePostSw, decomp_isys48::closeLetterPost);
-SOTC_DECOMP_FUNCTION(0x001C82D8u, isysLetterObjDiscardLetterAll, decomp_isys48::discardLetterAllSw);
-D1_ALIAS(0x001C82D8u, isysLetterObjDiscardLetterAll, decomp_isys48::discardLetterAllSw, decomp_isys48::discardLetterAll);
+SOTC_DECOMP_FUNCTION(0x001C82D8u, isysLetterObjDiscardLetterAll, isys48_exact::discardLetterAll);
 SOTC_DECOMP_FUNCTION(0x010AAD48u, texTransRequest, decomp_isys48::texTransRequest);
 
-// ---- Round D2 (d1native, SOTC_D1NATIVE=1): isysDeleteGroupAllObj / isysLetterObjDiscardLetterAll ------------------------
-// Partial (the lock and the letter-post calls stay as the old bodies make them):
+// ---- Round D2 (d1native, SOTC_D1NATIVE=1): isysDeleteGroupAllObj ---------------------------------------------------------
+// Partial (the lock stays as the old body makes it):
 // - isysDeleteGroupAllObj: the lock (acquire: GetThreadId / PollSema; releaseTail: SignalSema, a scheduler call) and the
 //   frame's saves kept verbatim in the adapter; the group walk (marks, the being-removed list, the links' group words,
 //   the group emptied) a typed core on d1::Mem in the old order; LO / HI from the core's last index product. A group
 //   word outside main RAM goes to the old body before the lock.
-// - isysLetterObjDiscardLetterAll: the type's two jump tables decided, the frame's two saves and the post word read by a
-//   typed core (the same order: tables, saves, post); open / discard / close_letter_post stay callNative calls with the
-//   old registers, ra and sp. An unknown jump-table target, the object or the frame outside main RAM: the old body.
 namespace decomp_isys48
 {
     D1_COUNTER(c_d2DeleteGroupAll, "isysDeleteGroupAllObj");
-    D1_COUNTER(c_d2DiscardLetterAll, "isysLetterObjDiscardLetterAll");
 
     inline bool d2IsysInRam(uint32_t a, uint32_t bytes) { return a < PS2_RAM_SIZE && a + bytes <= PS2_RAM_SIZE; }
 
@@ -976,89 +589,12 @@ namespace decomp_isys48
         releaseTail(rdram, ctx, runtime, f, 0x20u, entrySp);
     }
 
-    // -1: an unknown jump-table target or an address outside main RAM (nothing written); 0: a type without letters; 1: a
-    // post (in `post`). The frame's saves (s0 at sp, ra at sp + 8) written between the tables and the post's read.
-    int discardLetterCore(const d1::Mem m, uint32_t object, uint32_t sp, uint64_t s0, uint64_t ra, uint32_t &type, uint32_t &post)
-    {
-        constexpr uint32_t kHasLetters = 0x001E4060u, kPostBase = 0x001E40B0u; // the jump tables (types 6..22)
-        if (!d2IsysInRam(object, 0x20u) || !d2IsysInRam(sp, 0x10u))
-            return -1;
-        type = m.get<uint8_t>(object + 8u);
-        const uint32_t k = type - 6u;
-        bool letters = false;
-        uint32_t base = object;
-        if (k < 0x11u)
-        {
-            const uint32_t t1 = m.u32(kHasLetters + (k << 2));
-            if (t1 == 0x001C8310u)
-                letters = object != 0u;
-            else if (t1 != 0x001C8318u)
-                return -1;
-            if (letters)
-            {
-                const uint32_t t2 = m.u32(kPostBase + (k << 2));
-                if (t2 == 0x001C8348u)
-                    base = 0u;
-                else if (t2 != 0x001C834Cu)
-                    return -1;
-            }
-        }
-        m.set<uint64_t>(sp, s0);
-        m.set<uint64_t>(sp + 8u, ra);
-        if (!letters)
-            return 0;
-        post = m.u32(base + 0x1Cu);
-        return 1;
-    }
-
-    void discardLetterAllD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ++c_d2DiscardLetterAll.n;
-        const uint64_t a0 = GPR_U64(ctx, 4);
-        // v0 = a0 (64 bits) is what the old body tests: a non-zero upper word with a zero lower one goes to the old body.
-        if (!sotc_decomp::isysOn() || (static_cast<uint32_t>(a0) == 0u && a0 != 0u))
-            return discardLetterAll(rdram, ctx, runtime);
-        const uint32_t entrySp = GPR_U32(ctx, 29), sp = entrySp - 0x10u;
-        const uint64_t ra = GPR_U64(ctx, 31);
-        uint32_t type = 0u, post = 0u;
-        const int r = discardLetterCore(d1::Mem{rdram}, static_cast<uint32_t>(a0), sp, GPR_U64(ctx, 16), ra, type, post);
-        if (r < 0)
-            return discardLetterAll(rdram, ctx, runtime);
-        SET_GPR_U64(ctx, 5, type);
-        if (r == 0)
-        {
-            SET_GPR_U64(ctx, 2, 0u);
-            returnTo(ctx);
-            return;
-        }
-        // s0 the post (+0x1c of the object, or of 0).
-        SET_GPR_S32(ctx, 16, static_cast<int32_t>(post));
-        SET_GPR_S32(ctx, 4, static_cast<int32_t>(post));
-        callNative(rdram, ctx, runtime, kOpenPost, &openLetterPost, 0x001C8358u, sp);
-        SET_GPR_S32(ctx, 4, static_cast<int32_t>(post));
-        callNative(rdram, ctx, runtime, kDiscardPost, &discardAllLetterInPost, 0x001C8360u, sp);
-        SET_GPR_S32(ctx, 4, static_cast<int32_t>(post));
-        SET_GPR_U64(ctx, 31, READ64(sp + 8u));
-        SET_GPR_U64(ctx, 16, READ64(sp));
-        // j close_letter_post (the frame popped).
-        callNative(rdram, ctx, runtime, kClosePost, &closeLetterPost, static_cast<uint32_t>(ra), entrySp);
-    }
-
     void deleteGroupAllObjSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (d1::on())
             deleteGroupAllObjD1(rdram, ctx, runtime);
         else
             deleteGroupAllObj(rdram, ctx, runtime);
-    }
-
-    void discardLetterAllD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D3 (end of file)
-    void discardLetterAllSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            discardLetterAllD3(rdram, ctx, runtime);
-        else
-            discardLetterAll(rdram, ctx, runtime);
     }
 }
 
@@ -1071,16 +607,12 @@ namespace decomp_isys48
 //   with the old re-reads; v0 (128 bits: the por's zero, then the byte count) / v1 as the old body. The buffer, the end
 //   packet or the index word outside main RAM, or a buffer overlapping the display list's words / the GIF tag (a re-read
 //   could change): the old body before anything is written.
-// isysLetterObjDiscardLetterAll (D2 partial) now calls the open / close cores directly when the table holds their
-// dispatchers (calls direct 2); discard_all_letter_in_post (decrement_letter_refcount / iosFree a letter: lifted guest
-// code) stays a callNative call, so it stays partial.
 namespace decomp_isys48
 {
     D1_COUNTER(c_d3OpenPost, "open_letter_post");
     D1_COUNTER(c_d3ClosePost, "close_letter_post");
     D1_COUNTER(c_d3DeleteUnLock, "isysObjDeleteUnLock");
     D1_COUNTER(c_d3DlReset, "kernel_sub_001BF590");
-    D1_COUNTER(c_d3DiscardLetterAll, "isysLetterObjDiscardLetterAll.d3");
 
     inline bool d3IsysInRam(uint32_t a, uint32_t bytes) { return a < PS2_RAM_SIZE && bytes <= PS2_RAM_SIZE - a; }
     inline bool d3IsysApart(uint32_t a, uint32_t an, uint32_t b, uint32_t bn) { return a + an <= b || b + bn <= a; }
@@ -1234,59 +766,6 @@ namespace decomp_isys48
         SET_GPR_S32(ctx, 2, static_cast<int32_t>(bytes));
         SET_GPR_S32(ctx, 3, static_cast<int32_t>(end));
         returnTo(ctx);
-    }
-
-    // isysLetterObjDiscardLetterAll: D2's adapter with open / close_letter_post's cores called directly (their slots
-    // holding the round D3 dispatchers and the post in main RAM; else the callNative calls as before).
-    void discardLetterAllD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ++c_d3DiscardLetterAll.n;
-        const uint64_t a0 = GPR_U64(ctx, 4);
-        if (!sotc_decomp::isysOn() || (static_cast<uint32_t>(a0) == 0u && a0 != 0u))
-            return discardLetterAll(rdram, ctx, runtime);
-        const uint32_t entrySp = GPR_U32(ctx, 29), sp = entrySp - 0x10u;
-        const uint64_t ra = GPR_U64(ctx, 31);
-        uint32_t type = 0u, post = 0u;
-        const d1::Mem m{rdram};
-        const int r = discardLetterCore(m, static_cast<uint32_t>(a0), sp, GPR_U64(ctx, 16), ra, type, post);
-        if (r < 0)
-            return discardLetterAll(rdram, ctx, runtime);
-        SET_GPR_U64(ctx, 5, type);
-        if (r == 0)
-        {
-            SET_GPR_U64(ctx, 2, 0u);
-            returnTo(ctx);
-            return;
-        }
-        // s0 the post (+0x1c of the object, or of 0).
-        SET_GPR_S32(ctx, 16, static_cast<int32_t>(post));
-        SET_GPR_S32(ctx, 4, static_cast<int32_t>(post));
-        const bool postOk = d3IsysInRam(post, 0x14u);
-        if (postOk && sotc_decomp::guestFunction(runtime, kOpenPost) == &openPostSw)
-        {
-            ++c_d3OpenPost.n;
-            SET_GPR_S32(ctx, 2, static_cast<int32_t>(d3OpenPostCore(m, post)));
-            SET_GPR_U32(ctx, 31, 0x001C8358u);
-            SET_GPR_U32(ctx, 29, sp);
-        }
-        else
-            callNative(rdram, ctx, runtime, kOpenPost, &openLetterPost, 0x001C8358u, sp);
-        SET_GPR_S32(ctx, 4, static_cast<int32_t>(post));
-        callNative(rdram, ctx, runtime, kDiscardPost, &discardAllLetterInPost, 0x001C8360u, sp);
-        SET_GPR_S32(ctx, 4, static_cast<int32_t>(post));
-        SET_GPR_U64(ctx, 31, READ64(sp + 8u));
-        SET_GPR_U64(ctx, 16, READ64(sp));
-        // j close_letter_post (the frame popped).
-        if (postOk && sotc_decomp::guestFunction(runtime, kClosePost) == &closePostSw)
-        {
-            ++c_d3ClosePost.n;
-            d3ClosePostCore(m, post);
-            SET_GPR_U32(ctx, 31, static_cast<uint32_t>(ra));
-            SET_GPR_U32(ctx, 29, entrySp);
-            returnTo(ctx);
-        }
-        else
-            callNative(rdram, ctx, runtime, kClosePost, &closeLetterPost, static_cast<uint32_t>(ra), entrySp);
     }
 
     void openPostSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)

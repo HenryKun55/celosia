@@ -23,6 +23,7 @@
 // code; one alone with SOTC_DECOMP_SKIP=<name>.
 #include "sotc_decomp.h"
 #include "motion_exact.h"
+#include "optnode_exact.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -246,11 +247,13 @@ namespace decomp_motion
     }
     void getOptionNodePhysicalNodeId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
+        // (round NB21: motion off, or a motion without its resource on the way: the exact body, optnode_exact.h, from the
+        // function's start; optionNodeId only reads)
         if (!motionOn())
-            return sotc_decomp::recompiled(0x010C6710u)(rdram, ctx, runtime);
+            return optnode_exact::physicalNodeId(rdram, ctx, runtime);
         int64_t v0 = -1;
         if (!optionNodeId(Ram{rdram}, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U64(ctx, 6), v0))
-            return sotc_decomp::recompiled(0x010C6710u)(rdram, ctx, runtime);
+            return optnode_exact::physicalNodeId(rdram, ctx, runtime);
         SET_GPR_U64(ctx, 2, static_cast<uint64_t>(v0));
         returnTo(ctx);
     }
@@ -292,8 +295,8 @@ namespace decomp_motion
         returnTo(ctx);
     }
 
-    // manager_sub_010BC4F0 (ExecCharaGeometry's option nodes): its exact body (motion_exact.h, round NB17), dc1_motion's path
-    // with dc1mot off or its links missing (round 41's native, the site checks and the recompiled code behind it: deleted).
+    // manager_sub_010BC4F0 (ExecCharaGeometry's option nodes): its exact body (motion_exact.h, round NB17), the slot's holder
+    // (dc1_motion.cpp registers it; round NB21: DC1's / D1's cores in front of it are gone).
     void optionNodes(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { motion_exact::optionNodes(rdram, ctx, runtime); }
 
     // GetMotionNodeBasePos (0x10b6e80): a0 = the constant qword at 0x1e0fd0

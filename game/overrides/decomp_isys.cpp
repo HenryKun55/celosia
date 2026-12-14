@@ -16,29 +16,25 @@
 // count, +0xa flags. The free list's head is *0x26d980.
 //
 // The lock: a per-thread recursive one (owner *0x1e130c, depth *0x1e1310,
-// semaphore *0x26d98c). These run natively only when the calling thread
-// owns it already (the display walk and the collision walks do): the depth
-// goes up and back down, no semaphore call. Otherwise (and for anything
-// that would write outside the table's sane state: an empty free list, a
-// zero group or object, a broken list) the recompiled function (the add's,
-// ForFirst's, ForExit's: their exact bodies, isys_add_exact.h /
-// isys_for_exact.h) runs from
-// its start, nothing written before; GetThreadId (no side effects) is all
-// that ran. iosDlLockObj's fallback sets the registers and frame its
-// recompiled code has at that call (its return label may resume there
-// after a blocking WaitSema).
+// semaphore *0x26d98c). Round NB21: the add, ForFirst and ForExit are their
+// exact bodies only (isys_add_exact.h / isys_for_exact.h: GetThreadId,
+// WaitSema, SignalSema through the table as the MIPS makes them); D1 / D2's
+// fast cores in front of them are gone (not provable: they skipped the
+// GetThreadId call, the frame and took PollSema for WaitSema,
+// tools/nb21_isyscheck.py --core). iosDlLockObj's fallback sets the
+// registers and frame its recompiled code has at that call.
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "s11rt.h"
 #include "w1_disp.h" // round W1
-#include "runtime/ps2_diag.h"
 #include "isys_link_exact.h" // round NB20: kernel_sub_001C6180 / 001C6408 exact
+#include "isys_add_exact.h"  // round NB19: isysAddGroupWithLinkParam exact
+#include "isys_for_exact.h"  // round NB20: isysGroupForFirst / isysGroupForExit exact
 
 #include "ps2_runtime_macros.h"
 #include "ps2_syscalls.h"
 #include "runtime/ps2_memory.h"
 
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
@@ -60,16 +56,7 @@ namespace decomp_isys
             std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
             return v;
         }
-        uint16_t u16(uint32_t a) const
-        {
-            uint16_t v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 2);
-            return v;
-        }
-        uint8_t u8(uint32_t a) const { return rdram[a & PS2_RAM_MASK]; }
         void put32(uint32_t a, uint32_t v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 4); }
-        void put16(uint32_t a, uint16_t v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 2); }
-        void put8(uint32_t a, uint8_t v) const { rdram[a & PS2_RAM_MASK] = v; }
     };
 
     inline uint16_t indexOf(uint32_t link)
@@ -79,84 +66,7 @@ namespace decomp_isys
         return static_cast<uint16_t>(static_cast<uint32_t>(static_cast<int32_t>(link - kBase) >> 3) * 0xAAAAAAABu);
     }
     inline uint32_t linkAt(uint16_t index) { return index == 0u ? 0u : kBase + static_cast<uint32_t>(index) * 0x18u; }
-    // A link address the code could form (in the table's range, main RAM).
 
-    // SOTC_ISYS_STATS=1 (measuring): how the lock was found, every 100 000 calls.
-    void stat(int how)
-    {
-        static const bool on = ps2_diag::env("SOTC_ISYS_STATS") != nullptr;
-        if (!on)
-            return;
-        static uint64_t n[3] = {};
-        ++n[how];
-        if ((n[0] + n[1] + n[2]) % 100000u == 0u)
-            std::fprintf(stderr, "[isys] nested %llu taken %llu recompiled %llu\n", (unsigned long long)n[0], (unsigned long long)n[1], (unsigned long long)n[2]);
-    }
-
-    constexpr uint32_t kSemaWord = 0x0026D98Cu, kSignalSema = 0x00107000u;
-    enum class Lock
-    {
-        Nested, // ours already: depth up
-        Taken,  // free: the semaphore taken (PollSema, as WaitSema does when it can), owner set, depth 1
-        No      // another thread's: the recompiled code (it waits); nothing changed
-    };
-    Lock acquire(const M &m, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        // Round S11 (s11rt kLock): GetThreadId / PollSema inline from the scheduler's state (the same v0).
-        const bool s11 = s11rt::on(s11rt::kLock);
-        int fast = s11 ? s11rt::threadId(rdram, runtime) : -1;
-        if (fast >= 0)
-            setReturnS32(ctx, fast);
-        else
-            sotc_decomp::getThreadId139(rdram, ctx, runtime);
-        const uint32_t tid = GPR_U32(ctx, 2);
-        if (tid == m.u32(kOwner))
-        {
-            const int32_t depth = static_cast<int32_t>(m.u32(kDepth));
-            if (depth < 1)
-            {
-                stat(2);
-                return Lock::No;
-            }
-            m.put32(kDepth, static_cast<uint32_t>(depth + 1));
-            stat(0);
-            return Lock::Nested;
-        }
-        SET_GPR_U32(ctx, 4, m.u32(kSemaWord));
-        if (s11 && s11rt::pollSema(static_cast<int32_t>(m.u32(kSemaWord)), rdram, runtime, fast))
-            setReturnS32(ctx, fast);
-        else
-            sotc_decomp::pollSema139(rdram, ctx, runtime);
-        if (static_cast<int32_t>(GPR_U32(ctx, 2)) < 0)
-        {
-            stat(2);
-            return Lock::No;
-        }
-        m.put32(kOwner, tid);
-        m.put32(kDepth, 1u);
-        stat(1);
-        return Lock::Taken;
-    }
-    // Depth down; true when it reached 0: the owner cleared, the caller
-    // signals the semaphore (signal()).
-    bool release(const M &m)
-    {
-        const uint32_t depth = m.u32(kDepth) - 1u;
-        m.put32(kDepth, depth);
-        if (depth != 0u)
-            return false;
-        m.put32(kOwner, 0xFFFFFFFFu);
-        return true;
-    }
-    // SignalSema as the original's jal at (ra - 8) from its frame: a woken
-    // thread can take over there (the scheduler's transfer), and this thread
-    // later goes on in the recompiled function at ra, from the frame and
-    // registers the caller set up for it.
-    void signal(const M &m, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ra, uint32_t sp)
-    {
-        SET_GPR_U32(ctx, 4, m.u32(kSemaWord));
-        s11rt::signalSema(rdram, ctx, runtime, ra, sp); // round S11: inline when uncontended (s11rt kLock), else the table's
-    }
     // The callee-saved registers s0..s(n-1) and ra into a frame as a prologue
     // writes them (s at +8 i, ra at raAt).
     void saveFrame(uint8_t *rdram, const R5900Context *ctx, uint32_t sp, int n, uint32_t raAt)
@@ -170,16 +80,13 @@ namespace decomp_isys
         std::memcpy(rdram + ((sp + raAt) & PS2_RAM_MASK), &r, 8);
     }
 
-    // isysAddGroupWithLinkParam's slot (round D2's core, else the exact body: end of file's D2 section).
-    void addGroupSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-
     // isysAddGroupWithLinkParamNoWait: j isysAddGroupWithLinkParam (its own
     // frame popped first), to the native when the table holds it.
     void addGroupNoWait(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         ctx->pc = kAdd;
-        if (runtime->guestFunctionAt(kAdd) == &addGroupSw)
-            return addGroupSw(rdram, ctx, runtime);
+        if (runtime->guestFunctionAt(kAdd) == &isys_add_exact::addGroup)
+            return isys_add_exact::addGroup(rdram, ctx, runtime);
         sotc_decomp::callGuest(rdram, ctx, runtime, kAdd, GPR_U32(ctx, 31), GPR_U32(ctx, 29));
     }
 
@@ -226,139 +133,27 @@ namespace decomp_isys
         returnTo(ctx);
     }
 
-    void forFirstSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void forExitSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    SOTC_DECOMP_FUNCTION(kAdd, isysAddGroupWithLinkParam, addGroupSw);
+    SOTC_DECOMP_FUNCTION(kAdd, isysAddGroupWithLinkParam, isys_add_exact::addGroup); // round NB21: the exact bodies only
     SOTC_DECOMP_FUNCTION(kAddNoWait, isysAddGroupWithLinkParamNoWait, addGroupNoWait);
     SOTC_DECOMP_FUNCTION(kInsert, kernel_sub_001C6180, isys_link_exact::insert); // round NB20: the exact bodies
     SOTC_DECOMP_FUNCTION(kRemove, kernel_sub_001C6408, isys_link_exact::remove);
-    SOTC_DECOMP_FUNCTION(kForFirst, isysGroupForFirst, forFirstSw);
-    SOTC_DECOMP_FUNCTION(kForExit, isysGroupForExit, forExitSw);
+    SOTC_DECOMP_FUNCTION(kForFirst, isysGroupForFirst, isys_for_exact::forFirst);
+    SOTC_DECOMP_FUNCTION(kForExit, isysGroupForExit, isys_for_exact::forExit);
     void lockObjSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D3 (end of file)
     SOTC_DECOMP_FUNCTION(kLockObj, iosDlLockObj, lockObjSw);
     D1_ALIAS(kLockObj, iosDlLockObj, lockObjSw, lockObj);
 }
 
-// ---- Round D1: isysGroupForFirst / isysGroupForExit; round NB20: the exact bodies behind them (isys_for_exact.h) --------
-// The group walk and the walk-count byte as typed cores on d1::Mem; the lock (GetThreadId / PollSema / SignalSema, the
-// scheduler's: a SignalSema can hand the CPU to a woken thread) the old helpers' calls, in the old order, with the same frame
-// and registers. Every case a core declines (a link or object out of range, the lock another thread's: the original waits in
-// WaitSema, a plain call since round CO1) runs the exact body from the caller's state (only GetThreadId / PollSema ran
-// before: v0 and a0 put back).
-#include "isys_for_exact.h"
-
+// ---- Round D2's add cores, kept for round W1's host lock (w1LockHost below) ---------------------------------------------
+// The add's plan (the checks, reads only) and its writes (the free list's head taken, the link filled and put last in the
+// group's list and the object's) as typed cores on d1::Mem, in the original's order. Since round NB21 only W1 runs them
+// (the slot is the exact body, isys_add_exact.h).
 namespace decomp_isys
 {
-    D1_COUNTER(c_d1ForFirst, "isysGroupForFirst");
-    D1_COUNTER(c_d1ForExit, "isysGroupForExit");
-
     inline bool d1IsysOk(uint32_t a, uint32_t n) { return a < PS2_RAM_SIZE - n; }
-    inline uint32_t d1LinkAt(uint32_t index) { return index == 0u ? 0u : kBase + index * 0x18u; }
     inline bool d1Sane(uint32_t link) { return link >= kBase && link < kBase + 0x10000u * 0x18u && d1IsysOk(link, 0x18u); }
 
-    // The group's first link not being removed (+0xc) whose object's +0xa bit 0 is clear (0: none). Reads only; false:
-    // a link or object out of range (the exact body then).
-    bool forFirstFind(const d1::Mem m, uint32_t group, uint32_t &found)
-    {
-        found = 0u;
-        if (!d1IsysOk(group, 2u))
-            return false;
-        uint32_t steps = 0;
-        for (uint32_t link = d1LinkAt(m.get<uint16_t>(group)); link != 0u; link = d1LinkAt(m.get<uint16_t>(link + 0xEu)))
-        {
-            if (!d1Sane(link) || ++steps > 0x10000u)
-                return false;
-            if (m.get<uint8_t>(link + 0xCu) != 0u)
-                continue;
-            const uint32_t object = m.get<uint32_t>(link);
-            if (!d1IsysOk(object, 0x10u))
-                return false;
-            if ((m.get<uint16_t>(object + 0xAu) & 1u) != 0u)
-                continue;
-            found = link;
-            return true;
-        }
-        return true;
-    }
-
-    void forFirstSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ++c_d1ForFirst.n;
-        const d1::Mem dm{rdram};
-        const M m{rdram};
-        const uint32_t group = GPR_U32(ctx, 4), spIn = GPR_U32(ctx, 29), ra = GPR_U32(ctx, 31);
-        uint32_t found;
-        if (!forFirstFind(dm, group, found))
-            return isys_for_exact::forFirst(rdram, ctx, runtime);
-        const __m128i v0 = ctx->r[2], a0 = ctx->r[4];
-        if (acquire(m, rdram, ctx, runtime) == Lock::No)
-        {
-            ctx->r[2] = v0;
-            ctx->r[4] = a0;
-            return isys_for_exact::forFirst(rdram, ctx, runtime);
-        }
-        if (found != 0u) // the found link's object's walk count (+9) up
-        {
-            uint8_t *const n = dm.at<uint8_t>(dm.get<uint32_t>(found) + 9u);
-            *n = static_cast<uint8_t>(*n + 1u);
-        }
-        if (release(m))
-        {
-            // The frame (sp - 0x30: s0..s3, ra at 0x20), s0 the result.
-            const uint32_t frame = spIn - 0x30u;
-            saveFrame(rdram, ctx, frame, 4, 0x20u);
-            const uint64_t s0 = GPR_U64(ctx, 16);
-            SET_GPR_U32(ctx, 16, found);
-            signal(m, rdram, ctx, runtime, 0x001C723Cu, frame);
-            SET_GPR_U64(ctx, 16, s0);
-            SET_GPR_U32(ctx, 29, spIn);
-            SET_GPR_U32(ctx, 31, ra);
-        }
-        SET_GPR_U64(ctx, 2, found);
-        returnTo(ctx);
-    }
-
-    void forExitSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ++c_d1ForExit.n;
-        const M m{rdram};
-        const uint32_t object = GPR_U32(ctx, 4), spIn = GPR_U32(ctx, 29), ra = GPR_U32(ctx, 31);
-        if (!d1IsysOk(object, 0x10u))
-            return isys_for_exact::forExit(rdram, ctx, runtime);
-        const __m128i v0 = ctx->r[2], a0 = ctx->r[4];
-        if (acquire(m, rdram, ctx, runtime) == Lock::No)
-        {
-            ctx->r[2] = v0;
-            ctx->r[4] = a0;
-            return isys_for_exact::forExit(rdram, ctx, runtime);
-        }
-        // The walk count down; v0 the old byte + 0xff (addiu, not wrapped).
-        uint8_t *const n = d1::Mem{rdram}.at<uint8_t>(object + 9u);
-        const uint32_t b = *n;
-        *n = static_cast<uint8_t>(b - 1u);
-        SET_GPR_U64(ctx, 2, b + 0xFFu);
-        if (release(m))
-            signal(m, rdram, ctx, runtime, ra, spIn); // the original's tail jump (j SignalSema)
-        SET_GPR_U32(ctx, 29, spIn);
-        SET_GPR_U32(ctx, 31, ra);
-        returnTo(ctx);
-    }
-}
-
-// ---- Round D2: isysAddGroupWithLinkParam; round NB19: the exact body behind it (isys_add_exact.h) -------------------------
-// The add's plan (the checks, reads only) and its writes (the free list's head taken, the link filled and put last in the
-// group's list and the object's) as typed cores on d1::Mem, in the original's order; the lock (GetThreadId / PollSema /
-// SignalSema: the scheduler's; a SignalSema can hand the CPU to a woken thread) the old helpers' calls with the same frame and
-// registers, as isysGroupForFirst's D1 body. Every case the core declines (an empty free list, a zero or odd object / group, a
-// broken list, the lock another thread's: the original waits in WaitSema, a plain call since round CO1) runs the exact body
-// from the caller's state (only GetThreadId / PollSema ran before: v0 and a0 put back).
-#include "isys_add_exact.h"
-
-namespace decomp_isys
-{
-    D1_COUNTER(c_d1AddGroup, "isysAddGroupWithLinkParam");
-
-    // The add's checks (reads only): the link it takes (the free list's head), 0: the exact body runs.
+    // The add's checks (reads only): the link it takes (the free list's head), 0: W1 declines.
     uint32_t addPlanCore(const d1::Mem m, uint32_t object, uint32_t group)
     {
         const uint32_t link = m.get<uint32_t>(kFree);
@@ -419,40 +214,6 @@ namespace decomp_isys
         }
         m.set<uint16_t>(link + 0x12u, 0u);
         m.set<uint16_t>(object + 0xEu, indexOf(link));
-    }
-
-    void addGroupSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ++c_d1AddGroup.n;
-        const d1::Mem dm{rdram};
-        const M m{rdram};
-        const uint32_t object = GPR_U32(ctx, 4), group = GPR_U32(ctx, 5), word = GPR_U32(ctx, 7);
-        const uint32_t spIn = GPR_U32(ctx, 29), ra = GPR_U32(ctx, 31);
-        const uint32_t link = addPlanCore(dm, object, group);
-        if (link == 0u)
-            return isys_add_exact::addGroup(rdram, ctx, runtime);
-        const __m128i v0 = ctx->r[2], a0 = ctx->r[4];
-        if (acquire(m, rdram, ctx, runtime) == Lock::No)
-        {
-            ctx->r[2] = v0;
-            ctx->r[4] = a0;
-            return isys_add_exact::addGroup(rdram, ctx, runtime);
-        }
-        addDoCore(dm, link, object, group, word);
-        if (release(m))
-        {
-            // The original's frame (sp - 0x40: s0..s6 at 0..0x30, ra at 0x38), s0 the link.
-            const uint32_t frame = spIn - 0x40u;
-            saveFrame(rdram, ctx, frame, 7, 0x38u);
-            const uint64_t s0 = GPR_U64(ctx, 16);
-            SET_GPR_U32(ctx, 16, link);
-            signal(m, rdram, ctx, runtime, 0x001C6784u, frame);
-            SET_GPR_U64(ctx, 16, s0);
-            SET_GPR_U32(ctx, 29, spIn);
-            SET_GPR_U32(ctx, 31, ra);
-        }
-        SET_GPR_U64(ctx, 2, 1u);
-        returnTo(ctx);
     }
 }
 
@@ -525,7 +286,7 @@ namespace decomp_isys
 }
 
 // ---- Round W1 (SOTC_W1=1; docs/decomp_w1.md): iosDlLockObj from the display walk's draw loop as host code ---------------
-// While the calling thread holds the isys lock (the display walk does: the nested case of acquire, no semaphore, no
+// While the calling thread holds the isys lock (the display walk does: the lock's nested case, no semaphore, no
 // scheduler call), iosDlLockObj (D3 / old: the same writes) and its isysAddGroupWithLinkParam are host code called
 // straight from the walk: the object's delete lock (+8), the frame's saves (s0, s1, ra), the link from the free list into
 // the display list's current group (addPlanCore / addDoCore, word 0), the depth up and down (the same value), the group's
@@ -536,7 +297,7 @@ namespace decomp_isys
 {
     bool w1LockHost(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t object, uint32_t site, uint32_t spIn)
     {
-        if (sotc_decomp::guestFunction(runtime, kLockObj) != &lockObjSw || sotc_decomp::guestFunction(runtime, kAdd) != &addGroupSw)
+        if (sotc_decomp::guestFunction(runtime, kLockObj) != &lockObjSw || sotc_decomp::guestFunction(runtime, kAdd) != &isys_add_exact::addGroup)
             return false;
         const d1::Mem dm{rdram};
         const M m{rdram};

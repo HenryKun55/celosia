@@ -22,6 +22,7 @@
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 #include "d1_native.h"
+#include "leaves_exact.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -1710,82 +1711,19 @@ D1_ALIAS(0x010B1D60u, GetMotionMatrix, decomp_skeleton::motionMatrixSw, decomp_s
 
 namespace decomp_skeleton
 {
-    // regularizeMatAry (0x10c1a98, round 11): a1 quaternions at a0 each
-    // normalised in place, the VU0 block normalised() does (vf14 the
-    // quaternion, vf15 the result, Q). A negative count: the recompiled code.
-    void regularizeMatAry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        static sotc_decomp::NativeCount count("regularizeMatAry");
-        count.hit();
-        const int32_t n = static_cast<int32_t>(GPR_U32(ctx, 5));
-        uint32_t a = GPR_U32(ctx, 4);
-        if (n < 0 || n > 0x10000 || a >= PS2_RAM_SIZE - 16u * static_cast<uint32_t>(n))
-            return sotc_decomp::recompiled(0x010C1A98u)(rdram, ctx, runtime);
-        if (sotc_decomp::fastNativeOn() && n > 0)
-        {
-            // Round 49: the rsqrt as r49::Rsq (vf0w == 1.0: no branches, the
-            // status from masks once), vf14 / vf15 / Q / the status written
-            // once, as the last quaternion left them.
-            uint32_t w;
-            std::memcpy(&w, reinterpret_cast<const uint8_t *>(&ctx->vu0_vf[0]) + 12, 4);
-            if (w == 0x3F800000u)
-            {
-                r49::Rsq rs;
-                rs.ctx = ctx;
-                rs.reset();
-                __m128 v = _mm_setzero_ps(), r = _mm_setzero_ps();
-                for (int32_t i = 0; i < n; ++i, a += 16u)
-                {
-                    uint8_t *const at = rdram + (a & ~0xFu);
-                    std::memcpy(&v, at, 16);
-                    r = rs.nrm(vu::clamp(v));
-                    std::memcpy(at, &r, 16);
-                }
-                ctx->vu0_vf[14] = v;
-                ctx->vu0_vf[15] = r;
-                rs.flush();
-                SET_GPR_S32(ctx, 3, -1);
-                SET_GPR_U32(ctx, 4, a);
-                SET_GPR_S32(ctx, 2, -1);
-                returnTo(ctx);
-                return;
-            }
-        }
-        for (int32_t i = 0; i < n; ++i, a += 16u)
-        {
-            const uint32_t at = a & ~0xFu;
-            __m128 v, vf15;
-            std::memcpy(&v, rdram + at, 16);
-            ctx->vu0_vf[14] = v;
-            const __m128 r = normalised(ctx, v, vf15);
-            ctx->vu0_vf[15] = r;
-            std::memcpy(rdram + at, &r, 16);
-        }
-        if (n > 0)
-            SET_GPR_S32(ctx, 3, -1);
-        SET_GPR_U32(ctx, 4, a);
-        SET_GPR_S32(ctx, 2, -1);
-        returnTo(ctx);
-    }
+    void regularizeMatAry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D1 (below)
 }
-namespace decomp_skeleton
-{
-    void regularizeMatArySw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D1 (below)
-}
-SOTC_DECOMP_FUNCTION(0x010C1A98u, regularizeMatAry, decomp_skeleton::regularizeMatArySw);
-D1_ALIAS(0x010C1A98u, regularizeMatAry, decomp_skeleton::regularizeMatArySw, decomp_skeleton::regularizeMatAry);
+SOTC_DECOMP_FUNCTION(0x010C1A98u, regularizeMatAry, decomp_skeleton::regularizeMatAry);
 
 // ---- Round D1 (d1native, d1_native.h): regularizeMatAry as native C++ ------------------------------------------------
 // The default path of the old body (round 49's: fastNativeOn, vf0.w == 1.0, n > 0) as a typed core: each quaternion's
 // dot with itself (d1 vec4 ops: vmul, then the y / z / w lanes added to every lane, as normalised()'s VU0 block), its
 // rsqrt as the old body computes it (the same scalar expression, the Q clamp), the quaternion times Q written back. The
 // adapter leaves what the old body leaves: vf14 / vf15 the last quaternion and result, Q, the status (D / DS as Rsq
-// derives them), v1 = v0 = -1, a0 past the array. Any other case (a count out of range, round 49 off, vf0.w not 1.0,
-// no quaternion): the old body.
+// derives them), v1 = v0 = -1, a0 past the array. Any other case (d1native or round 49 off, a count out of range, vf0.w
+// not 1.0, no quaternion): the exact body (round NB21, leaves_exact.h; round 11's native is gone).
 namespace decomp_skeleton
 {
-    D1_COUNTER(c_d1Regularize, "regularizeMatAry");
-
     struct D1RegOut
     {
         __m128 v, r, q;   // the last quaternion read, its result, Q (lane 0)
@@ -1825,15 +1763,15 @@ namespace decomp_skeleton
         o.lastNonZero = lastNonZero;
     }
 
-    void regularizeMatAryD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    void regularizeMatAry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const int32_t n = static_cast<int32_t>(GPR_U32(ctx, 5));
         const uint32_t a = GPR_U32(ctx, 4);
         uint32_t w;
         std::memcpy(&w, reinterpret_cast<const uint8_t *>(&ctx->vu0_vf[0]) + 12, 4);
-        if (__builtin_expect(n <= 0 || n > 0x10000 || a >= PS2_RAM_SIZE - 16u * static_cast<uint32_t>(n) || w != 0x3F800000u || !sotc_decomp::fastNativeOn(), 0))
-            return regularizeMatAry(rdram, ctx, runtime);
-        ++c_d1Regularize.n;
+        if (__builtin_expect(n <= 0 || n > 0x10000 || a >= PS2_RAM_SIZE - 16u * static_cast<uint32_t>(n) || w != 0x3F800000u || !d1::on() ||
+                             !sotc_decomp::fastNativeOn(), 0))
+            return leaves_exact::regularizeMatAry(rdram, ctx, runtime);
         D1RegOut o;
         regularizeMatAryD1Core(d1::Mem{rdram}, a, n, o);
         uint16_t s = static_cast<uint16_t>(ctx->vu0_status & ~(PS2_VU_STATUS_I | PS2_VU_STATUS_D));
@@ -1849,13 +1787,6 @@ namespace decomp_skeleton
         SET_GPR_U32(ctx, 4, o.end);
         SET_GPR_S32(ctx, 2, -1);
         returnTo(ctx);
-    }
-    void regularizeMatArySw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            regularizeMatAryD1(rdram, ctx, runtime);
-        else
-            regularizeMatAry(rdram, ctx, runtime);
     }
 } // namespace decomp_skeleton
 

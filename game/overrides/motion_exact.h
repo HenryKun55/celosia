@@ -1,7 +1,6 @@
-// motion_exact.h (round NB17): the motion frames as their MIPS does them (docs/decomp_nb17.md), the exact bodies behind the
-// fast paths (decomp_motionframe.cpp, dc2_chara.cpp, s11_motion.cpp, decomp_curve.cpp): every call those decline and every case
-// the old natives sent to the recompiled code (a count outside 0..4096, a motion of another type, a blend, a motion without its
-// resource, the object animation, the switch-off paths) runs here. They replaced the recompiled functions and their lifted copies.
+// motion_exact.h (round NB17): the motion frames as their MIPS does them (docs/decomp_nb17.md), the exact bodies in the
+// slots (decomp_motionframe.cpp, dc2_chara.cpp, s11_motion.cpp, decomp_curve.cpp, dc1_motion.cpp; round NB21: the fast cores
+// that stood in front of them, not bit-exact, are gone). They replaced the recompiled functions and their lifted copies.
 //
 //   floatFrame      GetMotionFloatFrameNoCaribration (0x10ad1b0): the keys of frame k (and k + 1) through manager_sub_010B81F8
 //                   into two arrays on a variable frame, blended by the fraction (the second negated on a negative dot)
@@ -13,7 +12,7 @@
 //   rootIntFrame    GetMotionRootIntFrame (0x10b4098): manager_sub_010AD048's key (a blend: its base motion, again)
 //   rootFloatFrame  GetMotionRootFloatFrame (0x10b4478): the root key at a float frame (two keys lerped by the fraction)
 //   rootInfo        GetMotionRootInfo (0x10b67a8): the root's move between two frames (wrapped through the motion's end)
-//   optionNodes     manager_sub_010BC4F0 (0x10bc4f0): a character's option nodes at the frame (dc1_motion.cpp's fast core first)
+//   optionNodes     manager_sub_010BC4F0 (0x10bc4f0): a character's option nodes at the frame (the slot, dc1_motion.cpp)
 //
 // Exact against the recompiled code (tools/nb17_motioncheck.py runs each generated function and this header, both compiled for
 // the host with the tree's ps2_runtime_macros.h, against the same callee stubs): each instruction's effect on the registers

@@ -57,103 +57,6 @@ namespace lift_d1
 // N4 native entries (tools/n4_native.py; docs/native_n4b.md)
 // gluGetBrightness: native entry (0x108f7e0)
 // N4 native entries end
-// isysObjWaitSema (0x1c7a18-0x1c7a90)
-void isysObjWaitSema(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1C7A18u, 0)) { isysObjWaitSema_0x1c7a18(rdram, ctx, runtime); return; }
-    uint32_t v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), s1 = Ps2GprU32(ctx, 17), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), s0 = Ps2GprU64(ctx, 16);
-    bool df_a0 = false, df_s1 = false;
-    sp = sp - 0x20u;
-    WRITE64_B(sp, 0, s0);
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 17));
-    WRITE64_B(sp, 16, Ps2GprU64(ctx, 31));
-    {
-        ra = 0x1C7A30u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = 0x106ED0u;
-        if (!PS2_CALL_GUEST_KNOWN(0x106ED0u, GetThreadId_0x106ed0, 0x1C7A30u, 0x1C7A28u, DirectCall, "JAL")) { return; }
-    }
-    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); df_a0 = false; df_s1 = false;
-    v1 = 0x1E0000u;
-    (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    (s1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, 4876)))); df_s1 = true;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)30 << 16))));
-    (a0 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v0, 4880)))); df_a0 = true;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(s1, 0))));
-    {
-        const bool c = (int64_t)s0 != (int64_t)v0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)39 << 16))));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(a0, 0))));
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 1))));
-            WRITE32_B(a0, 0, (uint32_t)v0);
-            goto L_1c7a78;
-        }
-    }
-    {
-        ra = 0x1C7A68u;
-        (a0 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)v0, -9844)))); df_a0 = true;
-        Ps2SetGpr64(ctx, 16, s0); if (df_s1) Ps2SetGpr64(ctx, 17, sx64(s1)); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = 0x107020u;
-        if (!PS2_CALL_GUEST_KNOWN(0x107020u, WaitSema_0x107020, 0x1C7A68u, 0x1C7A60u, DirectCall, "JAL")) { return; }
-    }
-    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); df_a0 = false; df_s1 = false;
-    v1 = 0x1E0000u;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    WRITE32_B(s1, 0, (uint32_t)s0);
-    WRITE32_B(v1, 4880, (uint32_t)v0);
-L_1c7a78:
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 17, v); s1 = (uint32_t)v; } df_s1 = false; // restore s1
-    { const uint64_t v = READ64_B(sp, 16); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x20u;
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1)); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = target;
-        return;
-    }
-}
-
-// isysObjSignalSema (0x1c7a90-0x1c7ae0)
-void isysObjSignalSema(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    sp = sp - 0x10u;
-    v1 = 0x1E0000u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    v1 = v1 + 0x1310u;
-    v0 = READ32(v1);
-    v0 = v0 - 1u;
-    {
-        const bool c = v0 != 0;
-        WRITE32(v1, v0);
-        if (!c) {
-            v0 = 0x270000u;
-            { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-            a0 = READ32(v0 - 0x2674u);
-            a1 = 0x1E0000u;
-            v1 = 0xFFFFFFFFu;
-            WRITE32_B(a1, 4876, v1);
-            {
-                sp = sp + 0x10u;
-                Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, sx64(a0)); Ps2SetGpr64(ctx, 5, sx64(a1));
-                ctx->pc = 0x107000u;
-                PS2_TAIL_GUEST_KNOWN(0x107000u, SignalSema_0x107000); return;
-            }
-        }
-    }
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
-}
-
 // manager_sub_010AF4D8 (0x10af4d8-0x10af7c0)
 void manager_sub_010AF4D8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
@@ -2699,8 +2602,6 @@ void moveCtrlWallJudgeFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
 
 #pragma GCC diagnostic pop
 
-SOTC_DECOMP_LIFT_FALLBACK_D9(0x001C7A18u, isysObjWaitSema, lift_d1::isysObjWaitSema, isysObjWaitSema_0x1c7a18);
-SOTC_DECOMP_LIFT_FALLBACK_D9(0x001C7A90u, isysObjSignalSema, lift_d1::isysObjSignalSema, isysObjSignalSema_0x1c7a90);
 SOTC_DECOMP_LIFT_FALLBACK_D9(0x010AF4D8u, manager_sub_010AF4D8, lift_d1::manager_sub_010AF4D8, manager_sub_010AF4D8_0x10af4d8);
 SOTC_DECOMP_LIFT_FALLBACK_D9(0x010D41E0u, manager_sub_010D41E0, lift_d1::manager_sub_010D41E0, manager_sub_010D41E0_0x10d41e0);
 SOTC_DECOMP_LIFT_FALLBACK_D9(0x010F1A20u, GetLayoutClass, lift_d1::GetLayoutClass, GetLayoutClass_0x10f1a20);

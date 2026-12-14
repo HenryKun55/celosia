@@ -1,0 +1,23 @@
+# Round NB21's functions without their generated body (docs/decomp_nb21.md), as docs/nb11_removed.txt .. nb20_removed.txt: their slot's
+# hand native (game/overrides) never runs the recompiled code any more, their lifted copies are deleted. tools/co1_reach.py (remade():
+# 'gone'), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x001c5e60 isysDeleteObjManager gone
+0x001c7548 isysRequestDeleteObj gone
+0x001c7260 isysGroupForFirstForce gone
+0x001c7a18 isysObjWaitSema gone
+0x001c7a90 isysObjSignalSema gone
+0x0110dc20 AddSortObj gone
+0x001bfe88 iosDlChainTailCurrent gone
+0x001c0198 iosDlGetLayer gone
+0x001c76d0 isysGroupForNext gone
+0x001c7758 isysGroupForNextForce gone
+0x010f5820 InitLayoutObjMatrix gone
+0x001be700 iosFTOI4Vector gone
+0x01160f68 get_cur_camera_context gone
+0x00128e6c strcmp gone
+0x001b9148 iosCopyMatrix gone
+0x010c1a98 regularizeMatAry gone
+0x010c0a70 GetCharacterClass gone
+0x010c6710 GetOptionNodePhysicalNodeId gone
+0x001c82d8 isysLetterObjDiscardLetterAll gone
+0x001c8888 discard_all_letter_in_post gone

@@ -1,6 +1,5 @@
-// isys_for_exact.h (round NB20): isysGroupForFirst (0x1c7110) and isysGroupForExit (0x1c77b8) as their MIPS does them. They
-// replaced the recompiled functions behind decomp_isys.cpp's forFirstSw / forExitSw (the lock another thread's: the original
-// waits; a link or object out of range).
+// isys_for_exact.h (round NB20): isysGroupForFirst (0x1c7110) and isysGroupForExit (0x1c77b8) as their MIPS does them; since
+// round NB21 they hold the slots alone (decomp_isys.cpp: the D1 cores in front of them dropped).
 //
 // The isys lock (owner *0x1e130c, depth *0x1e1310, semaphore *0x26d98c): GetThreadId; the owner: depth up, else WaitSema,
 // owner = the thread, depth 1. ForFirst (a0 the group, s2): the group's links (+0 the first index, +0xe the next; a link =

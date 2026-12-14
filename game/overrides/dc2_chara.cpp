@@ -45,12 +45,6 @@ namespace dc2old
 namespace decomp_characlass { void getCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_classes { void animationClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_chara { void findRecord(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_motionframe { void intFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace char122::keys
-{
-    bool intKeysC1(const uint8_t *rdram, const PS2Runtime *runtime, uint32_t header, uint32_t formats, uint32_t chans, int32_t n, uint32_t frame, float *tmp,
-                   uint64_t &v0);
-}
 
 namespace dc2
 {
@@ -86,7 +80,6 @@ namespace dc2
     void entryTensionSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void entryCharacterClassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void entryFindRecordSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void entryIntFrameD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void entryDynamicsSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 // The function table's entries (the old natives' registrations moved here: they call the old natives).
@@ -105,7 +98,7 @@ D1_ALIAS(0x010C0A70u, GetCharacterClass, dc2::entryCharacterClassSw, dc2::entryC
 SOTC_DECOMP_FUNCTION(0x010BA7A8u, GetAnimationClass, dc2::entryAnimationClass);
 SOTC_DECOMP_FUNCTION(0x010CDD10u, findRecord, dc2::entryFindRecordSw);
 D1_ALIAS(0x010CDD10u, findRecord, dc2::entryFindRecordSw, dc2::entryFindRecord);
-SOTC_DECOMP_FUNCTION(0x010B3E98u, GetMotionIntFrame, dc2::entryIntFrameD1);
+SOTC_DECOMP_FUNCTION(0x010B3E98u, GetMotionIntFrame, dc2::entryIntFrame); // (round NB21: round D1's core gone, not bit-exact)
 
 // =====================================================================================================================
 // Round D1 (switch d1native, docs/decomp_d1.md): new bodies of the entries above for the default configuration (each
@@ -686,87 +679,6 @@ namespace dc2
         else
             entryFindRecord(rdram, ctx, runtime);
     }
-} // namespace dc2
-
-// Round D1: GetMotionIntFrame's fast core (a plain motion's integer-frame keys through T2's host clip / round 122's decodeKey,
-// char122::keys::intKeysC1, called directly); everything it declines runs the exact body (round NB17: the gates before it,
-// SOTC_MOTION / key136 / d1native / the jal site, and the recompiled function behind them are gone).
-namespace dc2
-{
-    namespace d1b
-    {
-        D1_COUNTER(c_d1IntFrame, "dc2.intFrame");
-
-        enum class D1IntFrame
-        {
-            Fallback, // the old native (nothing written)
-            V0,       // v0 only
-            V0V1      // the keys written, v0, v1 = 0
-        };
-        // The handle's table (0: none or the empty one at `empty`).
-        PS2_FORCE_INLINE uint32_t d1tableOf(const d1::Mem m, uint32_t h, uint32_t empty)
-        {
-            const uint32_t off = m.u32(h) & 0x3FFFFu;
-            const uint32_t t = off ? m.u32(h - off) : 0u;
-            return t != 0u && t != m.u32(empty) ? t : 0u;
-        }
-        D1IntFrame intFrameD1Core(const d1::Mem m, const PS2Runtime *rt, uint32_t out, uint32_t h, uint64_t frame, int64_t a3, uint64_t &v0)
-        {
-            const uint32_t plain = d1reloc(m, 0x010B3F04u, 0x010B3F0Cu);
-            if (m.u32(d1tableOf(m, h, d1reloc(m, 0x010B3EF0u, 0x010B3EF4u)) + 8u) != plain)
-            {
-                v0 = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(plain)));
-                return D1IntFrame::V0;
-            }
-            uint32_t e = 0u;
-            {
-                const uint32_t t = d1tableOf(m, h, d1reloc(m, 0x010B3F40u, 0x010B3F44u));
-                if (t != 0u)
-                    e = m.u32(t + 0x10u) + ((m.u32(h) >> 18) & 0xFFFu) * m.u32(m.u32(t + 8u) + 0xCu);
-            }
-            const uint32_t resource = m.u32(e + 0xCu);
-            if (resource == 0u)
-                return D1IntFrame::Fallback; // iosJumpRecoverPoint
-            const uint32_t header = m.u32(resource + 0x20u);
-            const uint32_t formats = m.u32(header + 8u);
-            if (formats == 0u)
-                return D1IntFrame::Fallback; // the object animation
-            const int64_t nodes = m.s32(header + 0x14u);
-            int64_t s2 = a3;
-            const bool less = nodes < s2;
-            if (s2 != nodes && less)
-                s2 = nodes;
-            if (static_cast<int32_t>(s2) <= 0)
-            {
-                v0 = less ? 1u : 0u;
-                return D1IntFrame::V0;
-            }
-            if (!(s2 <= 256 && (out & 0xFu) == 0u && out >= 0x1000u && out + static_cast<uint32_t>(s2) * 16u <= PS2_RAM_SIZE))
-                return D1IntFrame::Fallback;
-            float tmp[256 * 4];
-            if (!char122::keys::intKeysC1(m.base, rt, header, formats, m.u32(header + 0x10u), static_cast<int32_t>(s2), static_cast<uint32_t>(frame), tmp, v0))
-                return D1IntFrame::Fallback; // a key format decodeKey does not know: the old native's curveEval loop
-            std::memcpy(m.at<uint8_t>(out), tmp, static_cast<size_t>(s2) * 16u);
-            return D1IntFrame::V0V1;
-        }
-    } // namespace d1b
-
-    void entryIntFrameD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const int64_t a3 = GPR_S64(ctx, 7);
-        if (a3 > 4096 || a3 != static_cast<int64_t>(static_cast<int32_t>(a3))) // (a count whose high half is not its sign: the loop tests 64 bits)
-            return entryIntFrame(rdram, ctx, runtime);
-        uint64_t v0 = 0u;
-        const d1b::D1IntFrame res = d1b::intFrameD1Core(d1::Mem{rdram}, runtime, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U64(ctx, 6), a3, v0);
-        if (res == d1b::D1IntFrame::Fallback)
-            return entryIntFrame(rdram, ctx, runtime);
-        ++d1b::c_d1IntFrame.n;
-        SET_GPR_U64(ctx, 2, v0);
-        if (res == d1b::D1IntFrame::V0V1)
-            SET_GPR_U64(ctx, 3, 0u);
-        returnTo(ctx);
-    }
-
 } // namespace dc2
 
 // Round D1: getClothDynamics (0x11399e0; the default path of the old decomp_hot47j copy), partial: the arguments read once,

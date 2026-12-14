@@ -626,22 +626,6 @@ namespace char122
             v0 = target == 0x010AC700u ? 1u : 0u;
             return true;
         }
-        // intKeys through T2's host clip (header = the resource: +8 formats, +0x10 channels) when it serves the call; else
-        // intKeys itself. (Round C1's host rows that sat between them: deleted in round Z3a.)
-        bool intKeysC1(const uint8_t *rdram, const PS2Runtime *runtime, uint32_t header, uint32_t formats, uint32_t chans, int32_t n, uint32_t frame, float *tmp,
-                       uint64_t &v0)
-        {
-            // Round T2 (SOTC_T2, on): the motion's host clip first (frac 0: one key a channel), sampled natively.
-            if (n > 0 && n <= 512 && inRam(formats, static_cast<uint32_t>(n)) && inRam(chans, static_cast<uint32_t>(n) * 4u) && inRam(header, 0x18u) &&
-                t2b::keys(rdram, sotc_decomp::lane(runtime), header, formats, chans, n, static_cast<int32_t>(frame), 0.0f, tmp))
-            {
-                const uint32_t fmt = *at(rdram, formats + static_cast<uint32_t>(n - 1));
-                const uint32_t target = fmt < 15u ? rd32(rdram, kCurveTable + fmt * 4u) : 0x010AC700u;
-                v0 = target == 0x010AC700u ? 1u : 0u;
-                return true;
-            }
-            return intKeys(rdram, formats, chans, n, frame, tmp, v0);
-        }
     }
 
     // =========================================================================

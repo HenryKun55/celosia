@@ -89,12 +89,6 @@ inline uint64_t getLineDataByAreaIdx_x7(uint8_t *, [[maybe_unused]] PS2Runtime *
     return z2::getLineDataByAreaIdx_x7(a0, w64_a1, a2, xo);
 }
 
-// isysGroupForNext (0x1c76d0): typed by tools/typed_lift2.py (round A6; loop leaf; VU0 in -, out -) // z3: the body is z2::isysGroupForNext (tools/z3b_rewrite.py)
-inline uint64_t isysGroupForNext(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0)
-{
-    return z2::isysGroupForNext(a0);
-}
-
 // GetScriptCharacterClass (0x110cb28): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a0; VU0 in -, out h2) // z3: the body is z2::GetScriptCharacterClass (tools/z3b_rewrite.py)
 inline uint64_t GetScriptCharacterClass(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2, uint64_t *xo = nullptr)
 {

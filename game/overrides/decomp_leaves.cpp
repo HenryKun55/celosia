@@ -3,18 +3,11 @@
 // one back to the recompiled code; each table entry alone with
 // SOTC_DECOMP_SKIP=<name>).
 //
-// - get_cur_camera_context (0x1160f68): *(0x122a8f0 + 4 x *0x118fe4c), v1 the
-//   index x 4. iosgluGetCameraContext (0x108f518) is a frame around a tail
-//   jump to it (ra stored at sp - 16 and loaded back). sotc_native hooks
-//   0x108f518 (it notes the context): the hook calls this native
+// - get_cur_camera_context (0x1160f68), iosgluGetCameraContext (0x108f518, a
+//   frame around the tail jump to it), iosDlPushLayer (0x1c0210) / iosDlPopLayer
+//   (0x1bf8c0): the exact bodies (leaves_exact.h, round NB21). sotc_native
+//   hooks 0x108f518, 0x1c0210 and 0x1bf8c0: the hooks call these
 //   (sotc_decomp::behindHook).
-// - iosDlPushLayer (0x1c0210) / iosDlPopLayer (0x1bf8c0): the display list's
-//   layer stack (*0x1e10b0 its depth, the saved layers from 0x213308, the
-//   current layer at 0x2132d8 + 0x1c, the layer count at + 0x14; a layer past
-//   the count is the last one). The error reports (a depth of 256, a negative
-//   layer, popping an empty stack: LoaderSysPrintf) run the recompiled code
-//   from the start (nothing written before). sotc_native hooks both (its own
-//   layer stack): the hooks call these natives.
 // - spriteNoTexFast (0x1c5110): an untextured sprite as A+D pairs into the
 //   display list (*0x1e11a4: +0xc the write pointer, +0x1c non-zero: the
 //   pairs are dropped). Mode *0x1e11a8 == 0: PRIM, RGBAQ (Q 1.0), XYZ2 at
@@ -27,15 +20,16 @@
 // - floorf (0x1e0010): newlib's bit version (the "huge + x > 0" test with
 //   the code's FPU add and compare: f0, f1, f12 and the condition bit as it
 //   leaves them).
-// - strcmp (0x128e6c): the result of the byte loop (its quadword and
-//   doubleword scans only find where to start it); v0.
-// - iosFTOI4Vector (0x1be700): vftoi4 of the quadword at a1 to a0 (vf5 /
-//   vf6 as the code leaves them).
+// - strcmp (0x128e6c): the result of the byte loop; v0 (leaves off: the
+//   runtime's stub, as the generated body: leaves_exact.h).
+// - iosFTOI4Vector (0x1be700): the exact body; with a9cmp on the Vita the
+//   positive-overflow lanes as one integer compare (a9cmp.h).
 #include "sotc_decomp.h"
 #include "a9cmp.h"
 #include "s9rt.h"
 #include "d1_native.h"
 #include "struct_copy.h"
+#include "leaves_exact.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -46,12 +40,7 @@ namespace decomp_leaves
 {
     using sotc_decomp::returnTo;
 
-    constexpr uint32_t kCurCameraContext = 0x01160F68u, kGluCameraContext = 0x0108F518u;
-    constexpr uint32_t kPushLayer = 0x001C0210u, kPopLayer = 0x001BF8C0u;
-    constexpr uint32_t kSprite = 0x001C5110u, kFloorf = 0x001E0010u, kStrcmp = 0x00128E6Cu, kFtoi4 = 0x001BE700u;
-
     // The display list's globals (boot ELF: absolute).
-    constexpr uint32_t kDepth = 0x001E10B0u, kSaved = 0x00213308u, kDl = 0x002132D8u;
     constexpr uint32_t kWriter = 0x001E11A4u, kSpriteMode = 0x001E11A8u;
 
     inline int64_t sx(uint32_t v) { return static_cast<int64_t>(static_cast<int32_t>(v)); }
@@ -68,74 +57,11 @@ namespace decomp_leaves
         return f;
     }
 
-    // ---- the camera context ---------------------------------------------------
-    inline uint32_t cameraContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t &v1)
-    {
-        v1 = READ32(0x0118FE4Cu) << 2;
-        return READ32(0x0122A8F0u + v1);
-    }
-
-    void curCameraContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::leavesOn())
-            return sotc_decomp::recompiled(kCurCameraContext)(rdram, ctx, runtime);
-        uint32_t v1;
-        const uint32_t v0 = cameraContext(rdram, ctx, runtime, v1);
-        SET_GPR_S32(ctx, 3, static_cast<int32_t>(v1));
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(v0));
-        returnTo(ctx);
-    }
-
-    void gluCameraContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::leavesOn())
-            return sotc_decomp::recompiled(kGluCameraContext)(rdram, ctx, runtime);
-        WRITE64(GPR_U32(ctx, 29) - 0x10u, GPR_U64(ctx, 31)); // its frame's ra
-        uint32_t v1;
-        const uint32_t v0 = cameraContext(rdram, ctx, runtime, v1);
-        SET_GPR_S32(ctx, 3, static_cast<int32_t>(v1));
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(v0));
-        returnTo(ctx);
-    }
-
-    // ---- the layer stack --------------------------------------------------------
-    void pushLayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const int32_t layer = GPR_S32(ctx, 4);
-        const int32_t depth = static_cast<int32_t>(READ32(kDepth));
-        if (!sotc_decomp::leavesOn() || depth + 1 >= 0x100 || layer < 0)
-            return sotc_decomp::recompiled(kPushLayer)(rdram, ctx, runtime);
-        const uint32_t current = READ32(kDl + 0x1Cu);
-        WRITE32(kSaved + static_cast<uint32_t>(depth) * 4u, current);
-        WRITE32(kDepth, static_cast<uint32_t>(depth + 1));
-        const int32_t count = static_cast<int32_t>(READ32(kDl + 0x14u));
-        const int32_t set = layer < count ? layer : count - 1;
-        WRITE32(kDl + 0x1Cu, static_cast<uint32_t>(set));
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(kDl));
-        SET_GPR_S32(ctx, 3, static_cast<int32_t>(kDepth));
-        SET_GPR_S32(ctx, 4, 0x001E0000);
-        SET_GPR_S32(ctx, 5, depth + 1);
-        SET_GPR_S32(ctx, 6, layer);
-        SET_GPR_S32(ctx, 7, static_cast<int32_t>(current));
-        returnTo(ctx);
-    }
-
-    void popLayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const int32_t depth = static_cast<int32_t>(READ32(kDepth)) - 1;
-        if (!sotc_decomp::leavesOn() || depth < 0 || static_cast<int32_t>(READ32(kSaved + static_cast<uint32_t>(depth) * 4u)) < 0)
-            return sotc_decomp::recompiled(kPopLayer)(rdram, ctx, runtime);
-        WRITE32(kDepth, static_cast<uint32_t>(depth));
-        int32_t layer = static_cast<int32_t>(READ32(kSaved + static_cast<uint32_t>(READ32(kDepth)) * 4u));
-        if (!(layer < static_cast<int32_t>(READ32(kDl + 0x14u))))
-            layer = static_cast<int32_t>(READ32(kDl + 0x14u)) - 1;
-        const uint32_t top = kSaved + READ32(kDepth) * 4u;
-        WRITE32(kDl + 0x1Cu, static_cast<uint32_t>(layer));
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(READ32(top)));
-        SET_GPR_S32(ctx, 3, static_cast<int32_t>(top));
-        SET_GPR_S32(ctx, 4, static_cast<int32_t>(kDl));
-        returnTo(ctx);
-    }
+    // ---- the camera context, the layer stack: the exact bodies --------------------
+    void curCameraContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_exact::curCameraContext(rdram, ctx, runtime); }
+    void gluCameraContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_exact::gluCameraContext(rdram, ctx, runtime); }
+    void pushLayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_exact::pushLayer(rdram, ctx, runtime); }
+    void popLayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_exact::popLayer(rdram, ctx, runtime); }
 
     // ---- spriteNoTexFast ----------------------------------------------------------
     struct Writer
@@ -302,7 +228,7 @@ namespace decomp_leaves
     void strCmp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (!sotc_decomp::leavesOn())
-            return sotc_decomp::recompiled(kStrcmp)(rdram, ctx, runtime);
+            return leaves_exact::strCmp(rdram, ctx, runtime);
         uint32_t a = GPR_U32(ctx, 4), b = GPR_U32(ctx, 5);
         uint8_t ca, cb;
         for (;; ++a, ++b)
@@ -317,33 +243,22 @@ namespace decomp_leaves
     }
 
     // ---- iosFTOI4Vector ---------------------------------------------------------
-    // Decomp D11 (SOTC_A9CMP): two copies (A9: the integer compares; a9cmp.h), apart for the sampler.
-    template <bool A9>
-    __attribute__((noinline)) void ftoi4A9(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::leavesOn())
-            return sotc_decomp::recompiled(kFtoi4)(rdram, ctx, runtime);
-        const __m128 v = _mm_castsi128_ps(READ128(GPR_U32(ctx, 5)));
-        ctx->vu0_vf[5] = v;
-        const __m128 src = _mm_mul_ps(v, _mm_set1_ps(16.0f));
-#if defined(__ARM_NEON)
-        // Decomp D11 (SOTC_A9CMP): the positive-overflow lanes as one integer compare (a9cmp.h: posOverflowQ).
-        const __m128i positiveOverflow = A9 ? vreinterpretq_m128i_u32(a9cmp::posOverflowQ(vreinterpretq_f32_m128(src))) :
-            _mm_andnot_si128(_mm_srai_epi32(_mm_castps_si128(src), 31), _mm_castps_si128(_mm_cmpnlt_ps(src, _mm_set1_ps(2147483648.0f))));
-#else
-        const __m128i positiveOverflow =
-            _mm_andnot_si128(_mm_srai_epi32(_mm_castps_si128(src), 31), _mm_castps_si128(_mm_cmpnlt_ps(src, _mm_set1_ps(2147483648.0f))));
-#endif
-        ctx->vu0_vf[6] = _mm_castsi128_ps(_mm_xor_si128(_mm_cvttps_epi32(src), positiveOverflow));
-        WRITE128(GPR_U32(ctx, 4), _mm_castps_si128(ctx->vu0_vf[6]));
-        returnTo(ctx);
-    }
     void ftoi4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
+#if defined(__ARM_NEON)
+        // Decomp D11 (SOTC_A9CMP): the positive-overflow lanes as one integer compare (a9cmp.h: posOverflowQ, the same mask).
         if (a9cmp::on())
-            ftoi4A9<true>(rdram, ctx, runtime);
-        else
-            ftoi4A9<false>(rdram, ctx, runtime);
+        {
+            const __m128 v = _mm_castsi128_ps(READ128(GPR_U32(ctx, 5)));
+            ctx->vu0_vf[5] = v;
+            const __m128 src = _mm_mul_ps(v, _mm_set1_ps(16.0f));
+            const __m128i positiveOverflow = vreinterpretq_m128i_u32(a9cmp::posOverflowQ(vreinterpretq_f32_m128(src)));
+            ctx->vu0_vf[6] = _mm_castsi128_ps(_mm_xor_si128(_mm_cvttps_epi32(src), positiveOverflow));
+            WRITE128(GPR_U32(ctx, 4), _mm_castps_si128(ctx->vu0_vf[6]));
+            return returnTo(ctx);
+        }
+#endif
+        leaves_exact::ftoi4(rdram, ctx, runtime);
     }
 }
 
@@ -394,118 +309,13 @@ SOTC_DECOMP_FUNCTION(0x014274A8u, gamecore_sub_014274A8, decomp_leaves::camParam
 D1_ALIAS(0x014274A8u, gamecore_sub_014274A8, decomp_leaves::camParamCopySw, decomp_leaves::cameraParamCopy);
 SOTC_DECOMP_FUNCTION(0x01160F68u, get_cur_camera_context, decomp_leaves::curCameraContext);
 SOTC_DECOMP_FUNCTION(0x0108F518u, iosgluGetCameraContext, decomp_leaves::gluCameraContext);
-namespace decomp_leaves
-{
-    void pushLayerSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void popLayerSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-}
-SOTC_DECOMP_FUNCTION(0x001C0210u, iosDlPushLayer, decomp_leaves::pushLayerSw);
-D1_ALIAS(0x001C0210u, iosDlPushLayer, decomp_leaves::pushLayerSw, decomp_leaves::pushLayer);
-SOTC_DECOMP_FUNCTION(0x001BF8C0u, iosDlPopLayer, decomp_leaves::popLayerSw);
-D1_ALIAS(0x001BF8C0u, iosDlPopLayer, decomp_leaves::popLayerSw, decomp_leaves::popLayer);
+SOTC_DECOMP_FUNCTION(0x001C0210u, iosDlPushLayer, decomp_leaves::pushLayer);
+SOTC_DECOMP_FUNCTION(0x001BF8C0u, iosDlPopLayer, decomp_leaves::popLayer);
 SOTC_DECOMP_FUNCTION(0x001C5110u, spriteNoTexFast, decomp_leaves::sprite);
 SOTC_DECOMP_FLOAT_FUNCTION(0x001E0010u, floorf, decomp_leaves::floorSw);
 D1_ALIAS(0x001E0010u, floorf, decomp_leaves::floorSw, decomp_leaves::floorF);
 SOTC_DECOMP_FUNCTION(0x00128E6Cu, strcmp, decomp_leaves::strCmp);
 SOTC_DECOMP_FUNCTION(0x001BE700u, iosFTOI4Vector, decomp_leaves::ftoi4);
-
-// ---- Round D2 (d1native, SOTC_D1NATIVE=1): the layer stack as typed cores ----------------------------------------------
-// iosDlPushLayer / iosDlPopLayer on d1::Mem: the depth, the saved layers and the display list's current layer / count
-// (all at fixed boot-ELF addresses in main RAM, apart: 0x1e10b0, 0x213308.., 0x2132d8..), the same stores in the same
-// order, the same registers at the exit. The old bodies' error cases (a full stack, a negative layer, an empty stack, a
-// negative saved layer) and a depth outside 0..0xff (the saved slot could leave main RAM) go to the old body before
-// anything is written. sotc_native's pushLayerHook / popLayerHook call these dispatchers (behindHook).
-// (iosgluGetCameraContext stays the old function: sotc_native's a10CamHookHolds and the typed adapters' A8_HOLDS test its
-// slot / hook target against &gluCameraContext itself.)
-namespace decomp_leaves
-{
-    D1_COUNTER(c_d2PushLayer, "iosDlPushLayer");
-    D1_COUNTER(c_d2PopLayer, "iosDlPopLayer");
-
-    struct LayerOut
-    {
-        uint32_t current; // push: the layer saved; pop: the word at the new top
-        int32_t depth;    // the depth after the call
-        uint32_t top;     // pop: the top slot's address
-    };
-
-    bool pushLayerCore(const d1::Mem m, int32_t layer, LayerOut &out)
-    {
-        const int32_t depth = m.s32(kDepth);
-        if (depth < 0 || depth + 1 >= 0x100 || layer < 0)
-            return false;
-        const uint32_t current = m.u32(kDl + 0x1Cu);
-        m.set<uint32_t>(kSaved + static_cast<uint32_t>(depth) * 4u, current);
-        m.set<uint32_t>(kDepth, static_cast<uint32_t>(depth + 1));
-        const int32_t count = m.s32(kDl + 0x14u);
-        const int32_t set = layer < count ? layer : count - 1;
-        m.set<uint32_t>(kDl + 0x1Cu, static_cast<uint32_t>(set));
-        out = {current, depth + 1, 0u};
-        return true;
-    }
-
-    bool popLayerCore(const d1::Mem m, LayerOut &out)
-    {
-        const int32_t depth = m.s32(kDepth) - 1;
-        if (depth < 0 || depth >= 0x100)
-            return false;
-        const uint32_t top = kSaved + static_cast<uint32_t>(depth) * 4u;
-        int32_t layer = m.s32(top);
-        if (layer < 0)
-            return false;
-        m.set<uint32_t>(kDepth, static_cast<uint32_t>(depth));
-        const int32_t count = m.s32(kDl + 0x14u);
-        if (!(layer < count))
-            layer = count - 1;
-        m.set<uint32_t>(kDl + 0x1Cu, static_cast<uint32_t>(layer));
-        out = {m.u32(top), depth, top};
-        return true;
-    }
-
-    void pushLayerD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ++c_d2PushLayer.n;
-        const int32_t layer = GPR_S32(ctx, 4);
-        LayerOut r;
-        if (!sotc_decomp::leavesOn() || !pushLayerCore(d1::Mem{rdram}, layer, r))
-            return pushLayer(rdram, ctx, runtime);
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(kDl));
-        SET_GPR_S32(ctx, 3, static_cast<int32_t>(kDepth));
-        SET_GPR_S32(ctx, 4, 0x001E0000);
-        SET_GPR_S32(ctx, 5, r.depth);
-        SET_GPR_S32(ctx, 6, layer);
-        SET_GPR_S32(ctx, 7, static_cast<int32_t>(r.current));
-        returnTo(ctx);
-    }
-
-    void popLayerD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ++c_d2PopLayer.n;
-        LayerOut r;
-        if (!sotc_decomp::leavesOn() || !popLayerCore(d1::Mem{rdram}, r))
-            return popLayer(rdram, ctx, runtime);
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(r.current));
-        SET_GPR_S32(ctx, 3, static_cast<int32_t>(r.top));
-        SET_GPR_S32(ctx, 4, static_cast<int32_t>(kDl));
-        returnTo(ctx);
-    }
-
-    void pushLayerSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            pushLayerD1(rdram, ctx, runtime);
-        else
-            pushLayer(rdram, ctx, runtime);
-    }
-
-    void popLayerSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            popLayerD1(rdram, ctx, runtime);
-        else
-            popLayer(rdram, ctx, runtime);
-    }
-}
 
 // ---- Round D3 (d1native, SOTC_D1NATIVE=1): floorf and gamecore_sub_014274A8 as cores ----------------------------------
 // floorf: newlib's bit version as a pure function of x: the integer steps on the bits, the "huge + x > 0" test as

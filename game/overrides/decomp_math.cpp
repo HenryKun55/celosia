@@ -7,6 +7,7 @@
 // a3 / t0) is written back at the end.
 #include "sotc_decomp.h"
 #include "d1_native.h"
+#include "leaves_exact.h"
 #include "runtime/ps2_diag.h"
 
 #include "ps2_runtime_macros.h"
@@ -311,33 +312,14 @@ D1_ALIAS(0x001BDF00u, iosGetSinf, decomp_math::sinOrCosSw<false>, decomp_math::s
 SOTC_DECOMP_FLOAT_FUNCTION(0x001BE020u, iosGetCosf, decomp_math::sinOrCosSw<true>);
 D1_ALIAS(0x001BE020u, iosGetCosf, decomp_math::sinOrCosSw<true>, decomp_math::sinOrCos<true>);
 
-// iosCopyMatrix (0x1b9148, round 11): a 4x4 matrix copied, a1 to a0, rows
-// 3, 2, 1, 0 in that order (as its lq / sq pairs); outside main RAM: the
-// recompiled code.
+// iosCopyMatrix (0x1b9148): a 4x4 matrix copied, a1 to a0, rows 3, 2, 1, 0 in
+// that order through t1 .. a2 (its lq / sq pairs): the exact body (round NB21,
+// leaves_exact.h).
 namespace decomp_copymatrix
 {
-    void copyMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t to = GPR_U32(ctx, 4) & ~0xFu, from = GPR_U32(ctx, 5) & ~0xFu;
-        if (to >= PS2_RAM_SIZE - 0x40u || from >= PS2_RAM_SIZE - 0x40u)
-            return sotc_decomp::recompiled(0x001B9148u)(rdram, ctx, runtime);
-        static constexpr int kReg[4] = {6, 7, 8, 9}; // a2, a3, t0, t1 hold rows 0..3 after it
-        for (int row = 3; row >= 0; --row)
-        {
-            __m128i v;
-            std::memcpy(&v, rdram + from + row * 16u, 16);
-            std::memcpy(rdram + to + row * 16u, &v, 16);
-            SET_GPR_VEC(ctx, kReg[row], v);
-        }
-        sotc_decomp::returnTo(ctx);
-    }
+    void copyMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_exact::copyMatrix(rdram, ctx, runtime); }
 }
-namespace decomp_copymatrix
-{
-    void copyMatrixSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D1 (d1native): the dispatcher (end of file)
-}
-SOTC_DECOMP_FUNCTION(0x001B9148u, iosCopyMatrix, decomp_copymatrix::copyMatrixSw);
-D1_ALIAS(0x001B9148u, iosCopyMatrix, decomp_copymatrix::copyMatrixSw, decomp_copymatrix::copyMatrix);
+SOTC_DECOMP_FUNCTION(0x001B9148u, iosCopyMatrix, decomp_copymatrix::copyMatrix);
 
 // Round 42.
 // CopyMultiMatrix (0x1132ec8): a2 matrices copied, a1 to a0, 0x40 bytes
@@ -936,11 +918,6 @@ namespace decomp_math
 
 namespace decomp_copymatrix
 {
-    namespace
-    {
-        D1_COUNTER(c_d1CopyMatrix, "iosCopyMatrix");
-    }
-
     // The rows 3, 2, 1, 0: each read, then written (to and from may overlap: the original's lq / sq order); rows[] gets
     // them (the adapter puts them in a2, a3, t0, t1 as the original leaves them).
     void copyMatrixCore(d1::Mem m, uint32_t to, uint32_t from, __m128 rows[4])
@@ -950,29 +927,6 @@ namespace decomp_copymatrix
             rows[row] = m.q(from + static_cast<uint32_t>(row) * 16u);
             m.putq(to + static_cast<uint32_t>(row) * 16u, rows[row]);
         }
-    }
-
-    void copyMatrixD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t to = GPR_U32(ctx, 4) & ~0xFu, from = GPR_U32(ctx, 5) & ~0xFu;
-        if (to >= PS2_RAM_SIZE - 0x40u || from >= PS2_RAM_SIZE - 0x40u)
-            return sotc_decomp::recompiled(0x001B9148u)(rdram, ctx, runtime);
-        ++c_d1CopyMatrix.n;
-        __m128 rows[4];
-        copyMatrixCore(d1::Mem{rdram}, to, from, rows);
-        SET_GPR_VEC(ctx, 6, _mm_castps_si128(rows[0]));
-        SET_GPR_VEC(ctx, 7, _mm_castps_si128(rows[1]));
-        SET_GPR_VEC(ctx, 8, _mm_castps_si128(rows[2]));
-        SET_GPR_VEC(ctx, 9, _mm_castps_si128(rows[3]));
-        sotc_decomp::returnTo(ctx);
-    }
-
-    void copyMatrixSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            copyMatrixD1(rdram, ctx, runtime);
-        else
-            copyMatrix(rdram, ctx, runtime);
     }
 }
 
@@ -1093,7 +1047,7 @@ namespace decomp_copymatrix
     inline bool d3CopyMatrixSlotOk(PS2Runtime *runtime)
     {
         const PS2Runtime::RecompiledFunction fn = sotc_decomp::guestFunction(runtime, 0x001B9148u);
-        return fn == &copyMatrix || fn == &copyMatrixSw;
+        return fn == &copyMatrix;
     }
     inline void d3CopyMultiExit(R5900Context *ctx, const D3CopyMultiOut &o)
     {

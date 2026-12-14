@@ -17,14 +17,13 @@
 //   GetMotionNodeBasePos 0x10B6E80        basePos()         a node's rest position up its parent chain
 //   GetMotionNodeBaseQuaternion 0x10B6F60 baseQuaternion()  a node's rest rotation up its parent chain
 //   AddCharacterClassOptionNodeSubGeometries 0x10C6798 subGeometries()  each live anime slot's sub geometry
-//   manager_sub_010BC4F0 (ExecCharaGeometry's option nodes) optionNodes()
-// and the direct calls from the converted callers: ExecCharaGeometry's option nodes (decomp_charageo.cpp) and the
-// aim IK's base positions / quaternions (decomp_hot46e.cpp).
+// and the direct calls from the converted callers: ExecCharaGeometry's option nodes (decomp_charageo.cpp, x1_charageo.cpp: a
+// guest call of manager_sub_010BC4F0, whose slot is its exact body, motion_exact.h) and the aim IK's base positions /
+// quaternions (decomp_hot46e.cpp). Round NB21: round DC1's and D1's option-node cores (the callees inlined, the frame's
+// saves not written: not bit-exact) are gone.
 //
-// What is still a guest call: the functions of the chain that are not converted (GetMotionOptionNodeFloatFrame
-// 0x10B6650, AddCharacterClassOptionNodeSubGeometry 0x10C3650, GetMotionOptionNodeBooleanInfoFloatFrame 0x10B3508):
-// their arguments go in the argument registers at the original's frame (sp - 0x70 for the option nodes, sp - 0x40
-// for the sub geometries), as a jal would.
+// What is still a guest call: AddCharacterClassOptionNodeSubGeometry 0x10C3650, its arguments in the argument registers at
+// the original's frame (sp - 0x40), as a jal would.
 //
 // Exactness. The integer accessors read the same words and compare the same way. The two base functions are the
 // VU0 code's operations in its order (ps2VuMulK / AddK / SubK, PS2_VMUL / PS2_VADD: the recompiled code's clamped
@@ -104,16 +103,6 @@ namespace dc1mot
     static_assert(offsetof(MotionTable, type) == 8 && offsetof(MotionTable, elements) == 0x10 && offsetof(TableType, stride) == 0xC &&
                       offsetof(MotionElement, resource) == 0xC && offsetof(MotionResource, header) == 0x20,
                   "motion table layout");
-    // The option node record of the skeleton (chara::Skeleton::optionNodes, 0x40 each).
-    struct OptionNode
-    {
-        u32 w00[4];
-        Vec4 position; // +0x10
-        Quat rotation; // +0x20
-        s32 parent;    // +0x30
-        u32 w34[3];
-    };
-    static_assert(sizeof(OptionNode) == 0x40 && offsetof(OptionNode, position) == 0x10 && offsetof(OptionNode, rotation) == 0x20, "OptionNode");
     // One of the character's anime slots (class +0x30C, 0x80 each, class +0x3FC of them).
     struct AnimeSlot
     {
@@ -125,16 +114,7 @@ namespace dc1mot
     static_assert(sizeof(AnimeSlot) == 0x80 && offsetof(AnimeSlot, state) == 0x44, "AnimeSlot");
     constexpr uint32_t kEmptySlot = 0xFFFFFFFEu;
 
-    // The character class fields the option nodes use (chara_types.h cls:: names the rest).
-    namespace cls
-    {
-        using namespace chara::cls;
-        constexpr uint32_t kOptionQuats = 0x2EC, kOptionPositions = 0x2F0, kOptionFlags = 0x2FC; // -> per option node: quat, pos, 3 bytes
-        constexpr uint32_t kSubGeoMode = 0xD90, kSubGeoD20 = 0xD20, kSubGeoBlend = 0x734;
-    }
-    // The skeleton's option-node list (chara::Skeleton; its +0x20 is the option nodes' count here, the word
-    // chara_types.h names ikRecords from another reader; +0x24 the nodes; +0 above 0: version-5 physical ids).
-    constexpr uint32_t kSkelOptionCount = 0x20;
+    namespace cls = chara::cls;
 
     // ---- Guest RAM as host memory ----------------------------------------------------------------------------------
     struct Ram
@@ -161,17 +141,16 @@ namespace dc1mot
     {
         uint64_t frame = ~0ull;
         uint32_t empty = 0, plain = 0, blend = 0, base = 0; // base: GetMotionNodeBasePos's starting qword (0x1e0fd0)
-        uint32_t optionConst = 0;                           // the option nodes' constant qword (0x1e0fe0)
         bool ok = false;
     };
     Links g_links[2];
     struct Stats
     {
-        uint64_t calls[12] = {}, linkFail = 0, fallback = 0;
+        uint64_t calls[10] = {}, linkFail = 0, fallback = 0;
     };
     Stats g_st;
-    enum Fn { kFBlend, kFVersion, kFNb, kFPhys, kFOptId, kFBasePos, kFBaseQuat, kFSubGeos, kFOptionNodes, kFDirectOption, kFDirectBase, kFCount };
-    const char *const kFnNames[kFCount] = {"blendLast", "version", "nbOption", "physicalId", "optionNodeId", "basePos", "baseQuat", "subGeos", "optionNodes", "directOption", "directBase"};
+    enum Fn { kFBlend, kFVersion, kFNb, kFPhys, kFOptId, kFBasePos, kFBaseQuat, kFSubGeos, kFDirectBase, kFCount };
+    const char *const kFnNames[kFCount] = {"blendLast", "version", "nbOption", "physicalId", "optionNodeId", "basePos", "baseQuat", "subGeos", "directBase"};
 
     int g_log = -1;
     __attribute__((noinline)) void readEnv()
@@ -216,17 +195,12 @@ namespace dc1mot
         const uint32_t b = relocated(m, kBlend[0][0], kBlend[0][1]);
         for (const auto &s : kBlend)
             ok = ok && relocated(m, s[0], s[1]) == b;
-        // The option nodes' call sites must name the functions this file stands for (as round 41 checks them).
-        static constexpr uint32_t kSites[8][2] = {{0x010BC590u, 0x010C6710u}, {0x010BC5B0u, 0x010B6650u}, {0x010BC5F4u, 0x010C6798u},
-                                                  {0x010BC640u, 0x010C3650u}, {0x010BC68Cu, 0x010B39B0u}, {0x010BC6A4u, 0x010B3810u},
-                                                  {0x010BC6C0u, 0x010B3508u}, {0x010C67F8u, 0x010C3650u}};
-        for (const auto &s : kSites)
-            ok = ok && sotc_decomp::jalTarget(m, s[0]) == s[1];
+        // The sub geometries' call site must name the function the walk calls (as round 41 checks it).
+        ok = ok && sotc_decomp::jalTarget(m, 0x010C67F8u) == 0x010C3650u;
         k.empty = e;
         k.plain = p;
         k.blend = b;
         k.base = relocated(m, 0x010B6E80u, 0x010B6E88u);
-        k.optionConst = relocated(m, 0x010BC5C4u, 0x010BC5C8u);
         k.ok = ok;
         if (!ok)
             ++g_st.linkFail;
@@ -448,7 +422,7 @@ namespace dc1mot
         void a64(int reg, uint64_t v) const { SET_GPR_U64(ctx, reg, v); }
         void s(int reg, int32_t v) const { SET_GPR_S32(ctx, reg, v); }
     };
-    constexpr uint32_t kSubGeometry = 0x010C3650u, kOptionFloatFrame = 0x010B6650u, kOptionBoolean = 0x010B3508u;
+    constexpr uint32_t kSubGeometry = 0x010C3650u;
 
     // AddCharacterClassOptionNodeSubGeometries(quat, pos, chara, index): for each live anime slot,
     // AddCharacterClassOptionNodeSubGeometry(quat, pos, chara, slot + 4, index) (guest; the count re-read after each).
@@ -469,115 +443,6 @@ namespace dc1mot
             g.call(kSubGeometry, 0x010C67F8u, sp);
             n = *r.at<s32>(chara + cls::kAnimeSlotCount);
         }
-    }
-
-    // manager_sub_010BC4F0(chara): each option node's quaternion / position for the frame (from the motion when the
-    // node is in it, else the node's rest values), its sub geometries, the position scaled by the class scale, and
-    // its three boolean flags. false: the first node met a motion without its resource before anything was written
-    // (the caller runs the original from the start).
-    bool optionNodes(const Ram r, const Links &k, const Guest &g, uint32_t chara, uint32_t sp0)
-    {
-        const uint32_t sp = sp0 - 0x70u;
-        uint32_t list = *r.at<u32>(chara + cls::kSkeleton);
-        const int32_t count = list != 0u ? *r.at<s32>(list + kSkelOptionCount) : 0;
-        uint32_t quat = *r.at<u32>(chara + cls::kOptionQuats), pos = *r.at<u32>(chara + cls::kOptionPositions);
-        uint32_t flags = *r.at<u32>(chara + cls::kOptionFlags);
-        for (int32_t i = 0; i < count; ++i, pos += 0x10u, quat += 0x10u, flags += 3u)
-        {
-            if (i > 0)
-                list = *r.at<u32>(chara + cls::kSkeleton);
-            const uint32_t node = r.at<chara::Skeleton>(list)->optionNodes + static_cast<uint32_t>(i) * sizeof(OptionNode);
-            const uint32_t motion = *r.at<u32>(chara + cls::kMotion);
-            const uint32_t motionH = motion + 0x50u;
-            int64_t id = -1;
-            if (motion != 0u && motionH != 0u)
-            {
-                if (!optionNodeId(r, k, list, motionH, static_cast<uint64_t>(i), id))
-                {
-                    if (i == 0)
-                        return false;
-                    g.a(4, list);
-                    g.a(5, motionH);
-                    g.s(6, i);
-                    g.call(0x010C6710u, 0x010BC590u, sp);
-                    id = static_cast<int64_t>(GPR_U64(g.ctx, 2));
-                }
-            }
-            if (id >= 0)
-            {
-                // GetMotionOptionNodeFloatFrame(quat, pos, sp, motion, id, f12 = the frame).
-                g.a(4, quat);
-                g.a(5, pos);
-                g.a(6, sp);
-                g.a(7, motionH);
-                g.a64(8, static_cast<uint64_t>(id));
-                g.ctx->f[12] = *r.at<f32>(chara + cls::kFrameF);
-                g.call(kOptionFloatFrame, 0x010BC5B0u, sp);
-            }
-            else
-            {
-                r.putq(quat, r.q(node + offsetof(OptionNode, rotation)));
-                r.putq(pos, r.q(node + offsetof(OptionNode, position)));
-                r.putq(sp, r.q(k.optionConst));
-            }
-            if (*r.at<chara::u8>(chara + cls::kSubGeo) != 0u)
-            {
-                subGeometries(r, g, quat, pos, chara, static_cast<uint64_t>(i), sp);
-                if (*r.at<u8>(chara + cls::kSubGeoMode) == 2u &&
-                    (*r.at<u32>(chara + cls::kSubGeoD20) != 0u || *r.at<f32>(chara + cls::kSubGeoBlend) < 1.0f))
-                {
-                    g.a(4, quat);
-                    g.a(5, pos);
-                    g.a(6, chara);
-                    g.a(7, chara + cls::kSubGeoD20);
-                    g.s(8, i);
-                    g.call(kSubGeometry, 0x010BC640u, sp);
-                }
-            }
-            // The position x the class scale (xyz).
-            const __m128 p = r.q(pos);
-            r.putq(pos, sel(p, PS2_VMUL(p, r.q(chara + cls::kScale)), 1, 1, 1, 0));
-            const uint32_t m1 = *r.at<u32>(chara + cls::kMotion);
-            const uint32_t m = m1 != 0u ? m1 + 0x50u : 0u;
-            const uint32_t list2 = *r.at<u32>(chara + cls::kSkeleton);
-            *r.at<u8>(flags + 2u) = 0u;
-            *r.at<u8>(flags + 1u) = 0u;
-            *r.at<u8>(flags) = 0u;
-            if (m != 0u && *r.at<s32>(list2) > 0)
-            {
-                bool missing = false;
-                int32_t version = motionVersion(r, k, m, missing);
-                int32_t pid = -1;
-                if (!missing && version >= 5)
-                    pid = physicalId(r, k, m, static_cast<uint64_t>(i), missing);
-                if (missing)
-                {
-                    // The guest functions for this node, as the original calls them (they longjmp).
-                    g.a(4, m);
-                    g.call(0x010B39B0u, 0x010BC68Cu, sp);
-                    version = static_cast<int32_t>(GPR_U32(g.ctx, 2));
-                    pid = -1;
-                    if (version >= 5)
-                    {
-                        g.a(4, m);
-                        g.s(5, i);
-                        g.call(0x010B3810u, 0x010BC6A4u, sp);
-                        pid = static_cast<int32_t>(GPR_U32(g.ctx, 2));
-                    }
-                }
-                if (version >= 5 && pid >= 0)
-                {
-                    // GetMotionOptionNodeBooleanInfoFloatFrame(flags, motion, pid, f12 / f13 = the frames).
-                    g.a(4, flags);
-                    g.a(5, m);
-                    g.s(6, pid);
-                    g.ctx->f[12] = *r.at<f32>(chara + cls::kFrameF);
-                    g.ctx->f[13] = *r.at<f32>(chara + cls::kFrameF2);
-                    g.call(kOptionBoolean, 0x010BC6C0u, sp);
-                }
-            }
-        }
-        return true;
     }
 
     // ---- The guest-signature entries (the function table) -----------------------------------------------------------
@@ -669,27 +534,6 @@ namespace dc1mot
         ret(ctx);
     }
 
-    // The option nodes from a converted caller or the entry: ra / sp are put back as after a jal.
-    // false: the original must run from the start (nothing written).
-    bool optionNodesRun(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, const Links &k, uint32_t chara, uint32_t ra, uint32_t sp0, int fn)
-    {
-        const Ram r{rdram};
-        const Guest g{rdram, ctx, runtime};
-        ++g_st.calls[fn];
-        if (!optionNodes(r, k, g, chara, sp0))
-            return false;
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra);
-        return true;
-    }
-    void entryOptionNodes(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        DC1_ENTRY_PRELUDE(optionNodes)
-        (void)r;
-        if (!optionNodesRun(rdram, ctx, runtime, k, GPR_U32(ctx, 4), GPR_U32(ctx, 31), GPR_U32(ctx, 29), kFOptionNodes))
-            return decomp_motion::optionNodes(rdram, ctx, runtime); // the exact body (motion_exact.h)
-        ret(ctx);
-    }
     void entrySubGeometries(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         DC1_ENTRY_PRELUDE(addSubGeometries)
@@ -703,18 +547,11 @@ namespace dc1mot
 #undef DC1_ENTRY_PRELUDE
 
     // ---- Direct calls from the converted callers --------------------------------------------------------------------
-    // ExecCharaGeometry's option nodes (its jal at 0x10BFC60, frame sp).
+    // ExecCharaGeometry's option nodes (its jal at 0x10BFC60, frame sp): the guest call (the slot: the exact body).
     void optionNodesCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t chara, uint32_t sp)
     {
-        constexpr uint32_t kSite = 0x010BFC60u;
-        if (on() && sotc_decomp::motionOn())
-        {
-            const Links &k = links(rdram, runtime);
-            if (k.ok && optionNodesRun(rdram, ctx, runtime, k, chara, kSite + 8u, sp, kFDirectOption))
-                return;
-        }
         SET_GPR_U32(ctx, 4, chara);
-        sotc_decomp::callGuest(rdram, ctx, runtime, 0x010BC4F0u, kSite + 8u, sp);
+        sotc_decomp::callGuest(rdram, ctx, runtime, 0x010BC4F0u, 0x010BFC60u + 8u, sp);
     }
     // The aim IK's GetMotionNodeBasePos / GetMotionNodeBaseQuaternion(out, skel, quats, node) (true: done here).
     bool baseCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, bool pos, uint32_t out, uint32_t skel, uint32_t quats, uint64_t node, uint32_t site, uint32_t sp)
@@ -738,7 +575,6 @@ namespace dc1mot
 {
     // Round D1 (d1native): the dispatchers (the D1 bodies at the end of this file).
     void entryBasePosSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void entryOptionNodesSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     // Round D2 (d1native)
     void entryBaseQuatSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void entrySubGeometriesSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
@@ -755,19 +591,15 @@ SOTC_DECOMP_FUNCTION(0x010B36C8u, GetMotionNbOptionNodes, dc1mot::entryNbOptionN
 SOTC_DECOMP_FUNCTION(0x010C6710u, GetOptionNodePhysicalNodeId, dc1mot::entryOptionNodeId);
 SOTC_DECOMP_FUNCTION(0x010C6798u, AddCharacterClassOptionNodeSubGeometries, dc1mot::entrySubGeometriesSw);
 D1_ALIAS(0x010C6798u, AddCharacterClassOptionNodeSubGeometries, dc1mot::entrySubGeometriesSw, dc1mot::entrySubGeometries);
-SOTC_DECOMP_FUNCTION(0x010BC4F0u, manager_sub_010BC4F0, dc1mot::entryOptionNodesSw);
-D1_ALIAS(0x010BC4F0u, manager_sub_010BC4F0, dc1mot::entryOptionNodesSw, dc1mot::entryOptionNodes);
+SOTC_DECOMP_FUNCTION(0x010BC4F0u, manager_sub_010BC4F0, decomp_motion::optionNodes); // the exact body (motion_exact.h)
 
-// ---- Round D1 (d1native, d1_native.h): GetMotionNodeBasePos and the option nodes as native C++ -----------------------
+// ---- Round D1 (d1native, d1_native.h): GetMotionNodeBasePos as native C++ ------------------------------------------------
 // GetMotionNodeBasePos: the adapter reads the four arguments and the decoded starting qword, the core basePosD1 is plain
 // vec4 math on typed guest memory (the VU0 ops as d1::v* NEON ops, the operand clamps of the old body dropped: finite
 // data; the result clamps kept). The old body leaves no register but pc (DC1's entries): neither does this one.
-// manager_sub_010BC4F0 (partial): the same walk on typed memory, the scale product a d1::vmul; its guest calls
-// (GetMotionOptionNodeFloatFrame, AddCharacterClassOptionNodeSubGeometry, ...) as the old body makes them.
 namespace dc1mot
 {
     D1_COUNTER(c_d1BasePos, "GetMotionNodeBasePos");
-    D1_COUNTER(c_d1OptionNodes, "manager_sub_010BC4F0");
 
     // A qword at a 16-byte aligned address (the original's lqc2 / sqc2 drop the low four bits).
     PS2_FORCE_INLINE __m128 d1q(const d1::Mem m, uint32_t a) { return m.q(a & ~0xFu); }
@@ -860,133 +692,6 @@ namespace dc1mot
             entryBasePos(rdram, ctx, runtime);
     }
 
-    // optionNodes on typed memory; the guest calls as the old body makes them (g: the context for those only).
-    bool optionNodesD1(const d1::Mem m, const Links &k, const Guest &g, uint32_t chara, uint32_t sp0)
-    {
-        const uint32_t sp = sp0 - 0x70u;
-        const Ram r{m.base};
-        uint32_t list = *m.at<u32>(chara + cls::kSkeleton);
-        const int32_t count = list != 0u ? *m.at<s32>(list + kSkelOptionCount) : 0;
-        uint32_t quat = *m.at<u32>(chara + cls::kOptionQuats), pos = *m.at<u32>(chara + cls::kOptionPositions);
-        uint32_t flags = *m.at<u32>(chara + cls::kOptionFlags);
-        for (int32_t i = 0; i < count; ++i, pos += 0x10u, quat += 0x10u, flags += 3u)
-        {
-            if (i > 0)
-                list = *m.at<u32>(chara + cls::kSkeleton);
-            const uint32_t node = m.at<chara::Skeleton>(list)->optionNodes + static_cast<uint32_t>(i) * sizeof(OptionNode);
-            const uint32_t motion = *m.at<u32>(chara + cls::kMotion);
-            const uint32_t motionH = motion + 0x50u;
-            int64_t id = -1;
-            if (motion != 0u && motionH != 0u)
-            {
-                if (!optionNodeId(r, k, list, motionH, static_cast<uint64_t>(i), id))
-                {
-                    if (i == 0)
-                        return false;
-                    g.a(4, list);
-                    g.a(5, motionH);
-                    g.s(6, i);
-                    g.call(0x010C6710u, 0x010BC590u, sp);
-                    id = static_cast<int64_t>(GPR_U64(g.ctx, 2));
-                }
-            }
-            if (id >= 0)
-            {
-                g.a(4, quat);
-                g.a(5, pos);
-                g.a(6, sp);
-                g.a(7, motionH);
-                g.a64(8, static_cast<uint64_t>(id));
-                g.ctx->f[12] = *m.at<f32>(chara + cls::kFrameF);
-                g.call(kOptionFloatFrame, 0x010BC5B0u, sp);
-            }
-            else
-            {
-                d1putq(m, quat, d1q(m, node + offsetof(OptionNode, rotation)));
-                d1putq(m, pos, d1q(m, node + offsetof(OptionNode, position)));
-                d1putq(m, sp, d1q(m, k.optionConst));
-            }
-            if (*m.at<chara::u8>(chara + cls::kSubGeo) != 0u)
-            {
-                subGeometries(r, g, quat, pos, chara, static_cast<uint64_t>(i), sp);
-                if (*m.at<u8>(chara + cls::kSubGeoMode) == 2u &&
-                    (*m.at<u32>(chara + cls::kSubGeoD20) != 0u || d1::lt(*m.at<f32>(chara + cls::kSubGeoBlend), 1.0f)))
-                {
-                    g.a(4, quat);
-                    g.a(5, pos);
-                    g.a(6, chara);
-                    g.a(7, chara + cls::kSubGeoD20);
-                    g.s(8, i);
-                    g.call(kSubGeometry, 0x010BC640u, sp);
-                }
-            }
-            // The position x the class scale (xyz).
-            const __m128 p = d1q(m, pos);
-            d1putq(m, pos, d1::vsel(p, d1::vmul(p, d1q(m, chara + cls::kScale)), d1::mask(1, 1, 1, 0)));
-            const uint32_t m1 = *m.at<u32>(chara + cls::kMotion);
-            const uint32_t mo = m1 != 0u ? m1 + 0x50u : 0u;
-            const uint32_t list2 = *m.at<u32>(chara + cls::kSkeleton);
-            *m.at<u8>(flags + 2u) = 0u;
-            *m.at<u8>(flags + 1u) = 0u;
-            *m.at<u8>(flags) = 0u;
-            if (mo != 0u && *m.at<s32>(list2) > 0)
-            {
-                bool missing = false;
-                int32_t version = motionVersion(r, k, mo, missing);
-                int32_t pid = -1;
-                if (!missing && version >= 5)
-                    pid = physicalId(r, k, mo, static_cast<uint64_t>(i), missing);
-                if (missing)
-                {
-                    g.a(4, mo);
-                    g.call(0x010B39B0u, 0x010BC68Cu, sp);
-                    version = static_cast<int32_t>(GPR_U32(g.ctx, 2));
-                    pid = -1;
-                    if (version >= 5)
-                    {
-                        g.a(4, mo);
-                        g.s(5, i);
-                        g.call(0x010B3810u, 0x010BC6A4u, sp);
-                        pid = static_cast<int32_t>(GPR_U32(g.ctx, 2));
-                    }
-                }
-                if (version >= 5 && pid >= 0)
-                {
-                    g.a(4, flags);
-                    g.a(5, mo);
-                    g.s(6, pid);
-                    g.ctx->f[12] = *m.at<f32>(chara + cls::kFrameF);
-                    g.ctx->f[13] = *m.at<f32>(chara + cls::kFrameF2);
-                    g.call(kOptionBoolean, 0x010BC6C0u, sp);
-                }
-            }
-        }
-        return true;
-    }
-
-    void entryOptionNodesD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (__builtin_expect(!on(), 0))
-            return entryOptionNodes(rdram, ctx, runtime);
-        const Links &k = links(rdram, runtime);
-        if (__builtin_expect(!k.ok || !sotc_decomp::motionOn(), 0))
-            return entryOptionNodes(rdram, ctx, runtime);
-        ++c_d1OptionNodes.n;
-        ++g_st.calls[kFOptionNodes];
-        const uint32_t chara = GPR_U32(ctx, 4), ra = GPR_U32(ctx, 31), sp0 = GPR_U32(ctx, 29);
-        if (!optionNodesD1(d1::Mem{rdram}, k, Guest{rdram, ctx, runtime}, chara, sp0))
-            return decomp_motion::optionNodes(rdram, ctx, runtime); // the exact body (motion_exact.h)
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra);
-        ret(ctx);
-    }
-    void entryOptionNodesSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            entryOptionNodesD1(rdram, ctx, runtime);
-        else
-            entryOptionNodes(rdram, ctx, runtime);
-    }
 } // namespace dc1mot
 
 // ---- Round D2 (d1native, d1_native.h): GetMotionNodeBaseQuaternion and the option node's sub geometries ------------------

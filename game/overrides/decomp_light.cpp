@@ -39,7 +39,6 @@ namespace decomp_light
 {
     using sotc_decomp::returnTo;
 
-    constexpr uint32_t kSetWork = 0x010F9168u, kInvQuatPos = 0x001BBE60u, kRateCube = 0x01136F30u;
     constexpr uint32_t kIosAbsVector = 0x001BE898u;
 
     // Main RAM or the scratchpad, as the guest address says.
@@ -109,7 +108,7 @@ namespace decomp_light
         }
     };
 
-    const __m128 kAll = _mm_castsi128_ps(_mm_set1_epi32(-1)), kXyz = _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1)),
+    const __m128 kXyz = _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1)),
                  kX = _mm_castsi128_ps(_mm_set_epi32(0, 0, 0, -1)), kY = _mm_castsi128_ps(_mm_set_epi32(0, 0, -1, 0)),
                  kZ = _mm_castsi128_ps(_mm_set_epi32(0, -1, 0, 0)), kW = _mm_castsi128_ps(_mm_set_epi32(-1, 0, 0, 0)),
                  kYz = _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, 0));
@@ -747,7 +746,7 @@ namespace decomp_light
     // (getAmbientColorC, a guest call), put back after; no light: the
     // ambient record (+0xf0) copied over them. Called with a0 == a1 (the
     // work area) by SetGeoDispClassLightColMan.
-    constexpr uint32_t kGlobalLights = 0x010F8728u, kAmbientColorC = 0x01091E30u, kBrightness = 0x001BEB88u;
+    constexpr uint32_t kAmbientColorC = 0x01091E30u, kBrightness = 0x001BEB88u;
     constexpr uint32_t kRateElliptical = 0x01136D88u;
 
     // ---- Round S21 (SOTC_S21LIGHT, A/B s21light): the global lights as host records --------------------------------
@@ -1117,7 +1116,7 @@ namespace decomp_light
     // at +0x80, flag 2 of +0xc0 set. With +0x18 set in the work area
     // instead: the first work light with flag 4 as the only colour, or the
     // flag cleared when there is none. GetDirColorFromWorkLight inline.
-    constexpr uint32_t kLightMatrices = 0x010F5F60u, kNormalMatrix = 0x001B9468u, kColorMatrix = 0x001B9598u;
+    constexpr uint32_t kNormalMatrix = 0x001B9468u, kColorMatrix = 0x001B9598u;
 
     // iosMakeNormalLightMatrix (0x1b9468): four directions negated and
     // normalised (VU0 RSQRT), the 4x4 transposed.
@@ -1655,12 +1654,8 @@ namespace decomp_light
                 std::memcpy(m.p(at & ~0xFu), v, 16);
             }
         };
-        auto s23Walk = [&](auto &&body, int walk) __attribute__((always_inline))
-        {
-            for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
-                body(obj);
-        };
-        s23Walk(walk2, 2);
+        for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
+            walk2(obj);
 
         // The objects with a light parent (+0x198): its lights taken over.
         auto walk3 = [&](uint32_t obj) __attribute__((always_inline))
@@ -1707,7 +1702,8 @@ namespace decomp_light
             f0 = m.f32(m.u32(geo2 + 12u) + 216u);
             m.putf(m.u32(geo1 + 12u) + 216u, f0);
         };
-        s23Walk(walk3, 3);
+        for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
+            walk3(obj);
         if (c2)
             c2scene::lightEnd();
         ctx->f[0] = f0;
@@ -1732,7 +1728,7 @@ namespace decomp_light
     // GetCharacterClass, iosCalcFColorToBrightness, iosCopyMatrix,
     // iosTransposeMatrix and iosInverseMatrix inline; the camera context
     // (iosgluGetCameraContext) a guest call.
-    constexpr uint32_t kObjLightFn = 0x010F4A18u, kInverse = 0x001B9238u, kTranspose = 0x001B91F0u;
+    constexpr uint32_t kInverse = 0x001B9238u, kTranspose = 0x001B91F0u;
 
     void objectLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -2287,8 +2283,7 @@ namespace decomp_light
 
     // ---- manager_sub_010F4A18 (objectLight) -----------------------------------------------------------------------------
     // Flag 4 of the geometry's +0x260: the light position through the inverse of +0x158 (or the lights off), no call: a
-    // core. Otherwise the facing / specular / light-matrix math between the two camera context calls (guest calls with
-    // the old body's registers and frame) as d1 ops.
+    // core (objectLightD3's flag-4 branch). (Round NB21: round D1's objectLightD1, never called since D3, deleted.)
     struct D1ObjLightOwn
     {
         D1Inverse inv;
@@ -2328,152 +2323,6 @@ namespace decomp_light
         r.acc = acc;
         r.moved = true;
         r.v0 = m.d1u32(m.d1u32(lc + 324u) + 12u);
-    }
-
-    void objectLightD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ++c_d1ObjectLight.n;
-        const Mem mo(rdram, runtime);
-        const D1Spr m{mo.rdram, mo.spr};
-        const uint32_t id = GPR_U32(ctx, 4), sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), frame = sp0 - 0x90u;
-        const uint32_t index = static_cast<uint32_t>(rdram[(id + 8u) & PS2_RAM_MASK]) - 9u;
-        const uint32_t target = index < 0xEu ? m.d1u32(0x01194070u + index * 4u) : 0u;
-        const uint32_t lc = target == 0x010F1A58u ? id + 0x20u : (target == 0x010F1A98u ? id + 0x90u : 0u);
-        if (lc == 0u || !Mem::ok(id, 0x10u) || frame >= PS2_RAM_SIZE || sotc_decomp::jalTarget(rdram, 0x010F4A60u) != kCopyMatrix ||
-            sotc_decomp::jalTarget(rdram, 0x010F4A6Cu) != kInverse || sotc_decomp::jalTarget(rdram, 0x010F4B60u) != kBrightness ||
-            sotc_decomp::jalTarget(rdram, 0x010F4C24u) != kCopyMatrix || sotc_decomp::jalTarget(rdram, 0x010F4C38u) != kTranspose)
-            return objectLight(rdram, ctx, runtime);
-        const __m128 vf0 = ctx->vu0_vf[0];
-        auto matrices = [&] { return m.d1u32(m.d1u32(lc + 324u) + 12u); };
-        uint64_t flags;
-        std::memcpy(&flags, m.d1ptr((m.d1u32(lc + 324u) + 608u) & ~7u), 8);
-        float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2];
-        if (flags & 4u)
-        {
-            D1ObjLightOwn r;
-            objectLightOwnCore(m, lc, flags, vf0, ctx->vu0_acc, r);
-            if (r.moved)
-            {
-                const D1Inverse &v = r.inv;
-                ctx->vu0_vf[1] = v.vf1;
-                ctx->vu0_vf[2] = v.vf2;
-                ctx->vu0_vf[3] = v.vf3;
-                ctx->vu0_vf[4] = v.vf4;
-                ctx->vu0_vf[9] = v.vf9;
-                for (int k = 0; k < 8; ++k)
-                    ctx->r[8 + k] = _mm_castps_si128(v.t[k]);
-                ctx->vu0_vf[8] = r.vf8;
-                ctx->vu0_vf[10] = r.vf10;
-                ctx->vu0_vf[14] = v.vf3;
-                ctx->vu0_vf[15] = v.vf4;
-                ctx->vu0_vf[16] = v.vf8;
-                ctx->vu0_vf[17] = v.vf1;
-                ctx->vu0_acc = r.acc;
-                f0 = r.f0;
-            }
-            SET_GPR_U32(ctx, 2, r.v0);
-        }
-        else
-        {
-            const float f20 = 1.0f;
-            const uint32_t geo = m.d1u32(lc + 320u);
-            const __m128 facing = d1::make(m.d1f32(geo + 64u), m.d1f32(geo + 80u), m.d1f32(geo + 96u), f20);
-            f0 = m.d1f32(geo + 96u);
-            SET_GPR_U32(ctx, 4, id);
-            sotc_decomp::callGuest(rdram, ctx, runtime, kCameraContext, 0x010F4B4Cu, frame);
-            const uint32_t camera = GPR_U32(ctx, 2);
-            const uint32_t specularity = 0x0118BA60u; // getSpecularity (lui 0x119, addiu -0x45a0)
-            const __m128 white = m.d1q(0x001E2BD0u);
-            // iosCalcFColorToBrightness(geo + 0xb0).
-            const __m128 b = d1::vmul(m.d1q(m.d1u32(lc + 320u) + 176u), white);
-            f0 = d1::add(d1::add(d1Lane<0>(b), d1Lane<1>(b)), d1Lane<2>(b));
-            f2 = d1::mul(m.d1f32(specularity), f0);
-            m.d1putf(matrices() + 212u, f2);
-            const __m128 vf5 = m.d1q(camera + 336u);
-            const __m128 mx = d1::mask(1, 0, 0, 0);
-            const __m128 vf7 = d1::vsel(ctx->vu0_vf[7], d1::vadd(vf0, d1::bc<3>(vf0)), mx);
-            __m128 vf6 = d1::vsel(facing, d1::vmul(vf5, facing), d1::mask(1, 1, 1, 0));
-            __m128 acc = d1::vsel(ctx->vu0_acc, d1::vadd(vf0, d1::bc<0>(vf6)), mx);
-            acc = d1::vsel(acc, d1::vadd(acc, d1::vmul(vf7, d1::bc<1>(vf6))), mx);
-            vf6 = d1::vsel(vf6, d1::vadd(acc, d1::vmul(vf7, d1::bc<2>(vf6))), mx);
-            ctx->r[2] = _mm_castps_si128(vf6);
-            f1 = d1::add(d1Lane<0>(vf6), f20);
-            const float f3 = 0.25f;
-            f2 = 0.5f;
-            f1 = d1::mul(f1, f3);
-            f0 = m.d1f32(matrices() + 212u);
-            f1 = d1::add(f1, f2);
-            f0 = d1::mul(f0, f1);
-            m.d1putf(matrices() + 216u, f0);
-            ctx->vu0_vf[5] = vf5;
-            ctx->vu0_vf[6] = vf6;
-            ctx->vu0_vf[7] = vf7;
-            ctx->f[3] = f3;
-            // GetCharacterClass(id): kind 4 has its light matrix's +0x1c / +0x2c / +0x3c set first.
-            const uint8_t type = rdram[(id + 8u) & PS2_RAM_MASK];
-            const uint32_t character = (type == 9u || type == 22u) ? id + 144u : 0u;
-            if (character != 0u)
-            {
-                int16_t kind;
-                std::memcpy(&kind, m.d1ptr((character + 880u) & ~1u), 2);
-                if (kind == 4)
-                {
-                    m.d1put32(matrices() + 28u, 0u);
-                    m.d1putf(matrices() + 44u, f20);
-                    m.d1put32(matrices() + 60u, 0u);
-                }
-            }
-            sotc_decomp::callGuest(rdram, ctx, runtime, kCameraContext, 0x010F4C20u, frame);
-            const uint32_t camera2 = GPR_U32(ctx, 2);
-            // iosCopyMatrix(frame, camera + 0x1a0), w row 0 0 0 1, iosTransposeMatrix(frame, frame).
-            __m128 rot[4];
-            for (int k = 3; k >= 0; --k)
-                rot[k] = m.d1q(camera2 + 416u + static_cast<uint32_t>(k) * 16u);
-            rot[3] = vf0;
-            const float32x4x2_t z01 = vzipq_f32(rot[0], rot[1]); // t12, t13
-            const float32x4x2_t z23 = vzipq_f32(rot[2], rot[3]); // t14, t15
-            const __m128 cols[4] = {vcombine_f32(vget_low_f32(z01.val[0]), vget_low_f32(z23.val[0])), vcombine_f32(vget_high_f32(z01.val[0]), vget_high_f32(z23.val[0])),
-                                    vcombine_f32(vget_low_f32(z01.val[1]), vget_low_f32(z23.val[1])), vcombine_f32(vget_high_f32(z01.val[1]), vget_high_f32(z23.val[1]))};
-            for (int k = 0; k < 4; ++k)
-                ctx->r[8 + k] = _mm_castps_si128(cols[k]);
-            ctx->r[12] = _mm_castps_si128(z01.val[0]);
-            ctx->r[13] = _mm_castps_si128(z01.val[1]);
-            ctx->r[14] = _mm_castps_si128(z23.val[0]);
-            ctx->r[15] = _mm_castps_si128(z23.val[1]);
-            // The light matrix (+0x10..) times the transposed rotation.
-            const uint32_t lm = matrices() + 16u;
-            const __m128 rows[4] = {m.d1q(lm), m.d1q(lm + 16u), m.d1q(lm + 32u), m.d1q(lm + 48u)};
-            __m128 out[4];
-            for (int k = 0; k < 4; ++k)
-                out[k] = d1Xform(rows, cols[k], acc);
-            for (int k = 0; k < 4; ++k)
-                m.d1putq(lm + static_cast<uint32_t>(k) * 16u, out[k]);
-            for (int k = 0; k < 4; ++k)
-            {
-                ctx->vu0_vf[14 + k] = rows[k];
-                ctx->vu0_vf[24 + k] = out[k];
-            }
-            ctx->vu0_acc = acc;
-            for (uint32_t at : {28u, 44u, 60u})
-            {
-                const uint32_t r = m.d1u32(lc + 324u);
-                f1 = m.d1f32(r + 648u);
-                f2 = m.d1f32(r + 652u);
-                f1 = -f1;
-                const uint32_t mat = m.d1u32(r + 12u);
-                f0 = m.d1f32(mat + at);
-                f1 = d1::mul(f1, f2);
-                f0 = d1::mul(f0, f1);
-                m.d1putf(mat + at, f0);
-            }
-            SET_GPR_U32(ctx, 2, m.d1u32(lc + 324u));
-        }
-        ctx->f[0] = f0;
-        ctx->f[1] = f1;
-        ctx->f[2] = f2;
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra0);
-        returnTo(ctx);
     }
 
     void objectLightD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D3 (end of file)

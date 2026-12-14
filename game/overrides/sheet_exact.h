@@ -1,6 +1,5 @@
 // sheet_exact.h (round NB19): the sheet manager's per-frame resolve sheetMgrResolve (0x115d170) as its MIPS does it. It replaced
-// the recompiled function behind round 120's fast native (decomp_sym120.cpp: sheetResolveBody, which declines to this body when a
-// call site moved, and SOTC_SYM120=0).
+// the recompiled function behind round 120's fast native; since round NB21 it holds the slot alone (decomp_sym120.cpp).
 //
 // The pending sheets (*0x118fe28, +0x58 next, +0x5c back): each sheet's descriptor (+0x38: +0x1c the entries, +0x18 their count),
 // timed by iosGetTCount / iosGetSecondFromTCount; each entry (12 bytes: +0 the object, +4 the key, +8 flags: kind bits 11..14,

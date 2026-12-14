@@ -1,10 +1,4 @@
 // typed_a6.inc: round A6's typed functions (tools/typed_lift2.py, stage 6: never-lifted functions and hand natives typed from their MIPS, the typed runtime stubs, break). Generated: do not edit. Included inside a namespace (typed_a6.h: namespace typed), after typed_a5.inc.
-// iosCopyMatrix (0x1b9148): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h6 h7 h8 h9) // z3: the body is z2::iosCopyMatrix (tools/z3b_rewrite.py)
-inline void iosCopyMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9)
-{
-    z2::iosCopyMatrix(a0, a1, io_h6, io_h7, io_h8, io_h9);
-}
-
 // printGifTag (0x108f828): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out -)
 inline void printGifTag(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt)
 {

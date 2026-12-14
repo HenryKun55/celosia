@@ -856,37 +856,4 @@ namespace t2b
         st.items += static_cast<uint64_t>(n);
         return true;
     }
-
-    // ---- dispSkinned's palette (the D1 body) ---------------------------------------------------------------------
-    // The rows from the skinning matrices (+0x160, gathered into the character's arena) and the camera's raw rows.
-    const float *palette(uint8_t *ram, int lane, uint32_t object, uint32_t bonesAt, int bones, const __m128 *camera, __m128 *lastR, __m128 &acc)
-    {
-        if (lane != 0 || !on())
-            return nullptr;
-        tick();
-        Stat &st = g_st[kPalette];
-        if (bones <= 0 || bones > 1024 || !inRam(bonesAt, static_cast<uint32_t>(bones) * 0x40u))
-            return ++st.declined, nullptr;
-        CharEntry *ce = charFor(object, bones);
-        Character &c = ce->c;
-        std::memcpy(c.skin, at(ram, bonesAt), static_cast<size_t>(bones) * 64u);
-        float cam[16], la[4];
-        std::memcpy(cam, camera, 64);
-        Scratch &sc = scratch();
-        t2::palette(c.skin, cam, bones, sc.rows, la);
-        for (int k = 0; k < 4; ++k)
-            lastR[k] = vld1q_f32(sc.rows + 16 * (bones - 1) + 4 * k);
-        acc = vld1q_f32(la);
-        ++st.calls;
-        st.items += static_cast<uint64_t>(bones);
-        return sc.rows;
-    }
-    void publishPalette(uint8_t *ram, uint32_t palette, int bones, const float *rows)
-    {
-        for (int i = 0; i < bones; ++i)
-        {
-            const uint32_t out = palette + ((static_cast<uint32_t>(i) * 4u + ((static_cast<uint32_t>(i) + 1u) >> 6)) << 4);
-            std::memcpy(at(ram, out), rows + 16 * i, 64);
-        }
-    }
 } // namespace t2b

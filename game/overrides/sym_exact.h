@@ -1,6 +1,6 @@
 // sym_exact.h (round NB20): the module system's symbol lookups as their MIPS does them. They replaced the recompiled functions
-// behind round 120's fast natives (decomp_sym120.cpp), which decline to these bodies (SOTC_SYM120=0, a key or string pointer
-// with an odd high half, a string outside main RAM).
+// behind round 120's fast natives; since round NB21 they hold their slots (decomp_sym120.cpp), isysSearchSymbol and 001B4760
+// behind sym_core.h's proven cores (which decline here for a key with an odd high half).
 //
 //   SearchStrHashKey(table, key) (0x1cbe70): the bucket ((size - 1) & key) of the table (+0 size, +4 buckets), its chain
 //     (entry +0 the key, +0xc the next) walked to the key (a 64-bit compare: a key with an odd high half is never found);

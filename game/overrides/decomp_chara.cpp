@@ -9,6 +9,7 @@
 // time (relocated lui / lw pairs, read from the code).
 #include "sotc_decomp.h"
 #include "d1_native.h"
+#include "leaves_exact.h"
 #include "runtime/ps2_diag.h"
 
 #include "ps2_runtime_macros.h"
@@ -362,14 +363,15 @@ D1_ALIAS(0x010CE558u, charaLinks, decomp_chara::charaLinksSw, decomp_chara::char
 // GetCharacterClass (0x10c0a70, round 11): a layout object's character
 // class, the object + 0x90 for types 9 and 0x16, else 0 (v0 only; ~0.2% of
 // the Vita's walk frame in the recompiled copy, called by every character
-// function).
+// function). An object whose +8 leaves main RAM: the exact body (round NB21,
+// leaves_exact.h).
 namespace decomp_characlass
 {
     void getCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t object = GPR_U32(ctx, 4);
         if (object + 8u >= PS2_RAM_SIZE)
-            return sotc_decomp::recompiled(0x010C0A70u)(rdram, ctx, runtime);
+            return leaves_exact::getCharacterClass(rdram, ctx, runtime);
         const uint8_t type = rdram[object + 8u];
         SET_GPR_U64(ctx, 2, (type == 9u || type == 0x16u) ? static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(object + 0x90u))) : 0u);
         sotc_decomp::returnTo(ctx);
