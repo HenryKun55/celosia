@@ -6301,6 +6301,20 @@ namespace decomp_collision
         returnTo(ctx);
     }
     void attributeAdrSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { attributeAdrD3(rdram, ctx, runtime); } // (NB11: d1native's read gone)
+    // Round PF13 (pf13_bodies.h, docs/pf13_direct.md): attributeAdrD3's step on a typed argument for the direct calls (the
+    // game thread's: its lane's count; `count` false in PF13's check, whose call as before counts it); false, nothing counted,
+    // where attributeAdrD3 takes the old body.
+    bool attributeAdrDirect(uint8_t *rdram, uint32_t id, uint32_t &v0, bool count)
+    {
+        if (!d2Plain(id, 8u) || !d3AttrAddr(d1::Mem{rdram}, id, v0))
+            return false;
+        if (count)
+        {
+            ++c_d3Attr.n;
+            ++g_guestRuns; // (runsOf(the game thread's runtime))
+        }
+        return true;
+    }
 
     // ---- manager_sub_01114C70 (the vertex fetcher) -----------------------------------------------------------------------
     // v0 as verticesIndepEntry leaves it: 0 for packed / short ids, else out + 8.

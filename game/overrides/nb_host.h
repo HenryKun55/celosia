@@ -33,6 +33,16 @@ namespace nb::host
         }
     };
 }
+// Round PF13 (docs/pf13_direct.md): PF13_CENSUS 1 builds the census of the slot calls (pf13_census.cpp); 0 in every other build.
+#ifndef PF13_CENSUS
+#define PF13_CENSUS 0
+#endif
+#if PF13_CENSUS
+namespace pf13cen
+{
+    void note(uint32_t target, uint32_t ra, PS2Runtime::RecompiledFunction fn);
+}
+#endif
 namespace nb::slotcall
 {
     // Round NB3 (docs/decomp_nb3.md): a native calling a function through the function table, as the recompiled code calls it (namespace slot
@@ -70,6 +80,9 @@ namespace nb::slotcall
         __attribute__((always_inline)) void run(uint32_t target, uint32_t sp, uint32_t ra)
         {
             const uint32_t back = ra ? ra : static_cast<uint32_t>(ra0);
+#if PF13_CENSUS
+            pf13cen::note(target, back, rt->guestFunctionAt(target));
+#endif
             Ps2SetGpr64(c, 29, sx64(sp));
             Ps2SetGpr64(c, 31, sx64(back));
             if (!ra)
