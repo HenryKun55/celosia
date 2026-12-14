@@ -6,7 +6,7 @@
 //
 //   - the entries DC2 registered in the function table (the older natives' registrations moved here), each now a thin
 //     forwarder to what it called with dc2chara off: the recompiled cloth functions (dc2old), decomp_characlass /
-//     decomp_classes / decomp_chara's natives, decomp_motionframe::intFrame. The entries keep their symbols and their
+//     decomp_classes / decomp_chara's natives, GetMotionIntFrame's exact body (motion_exact.h, round NB17). The entries keep their symbols and their
 //     registrations: other code tests the table's slots against them (decomp_chara.cpp's charaLinksD3,
 //     decomp_hot44d.cpp, t1_core.cpp, typed_a6_rt.h);
 //   - round D1's bodies of those entries (the default with d1native on) and their dispatchers (`<entry>Sw`);
@@ -16,6 +16,7 @@
 #include "d1_native.h"
 #include "y2_cloth.h"
 #include "sotc_worker.h"
+#include "motion_exact.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -74,7 +75,7 @@ namespace dc2
     void entryCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { decomp_characlass::getCharacterClass(rdram, ctx, runtime); }
     void entryAnimationClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { decomp_classes::animationClass(rdram, ctx, runtime); }
     void entryFindRecord(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { decomp_chara::findRecord(rdram, ctx, runtime); }
-    void entryIntFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { decomp_motionframe::intFrame(rdram, ctx, runtime); }
+    void entryIntFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { motion_exact::intFrame(rdram, ctx, runtime); }
 }
 
 // Round D1 (switch d1native): the dispatchers (defined at the end of the file).
@@ -85,7 +86,7 @@ namespace dc2
     void entryTensionSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void entryCharacterClassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void entryFindRecordSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void entryIntFrameSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void entryIntFrameD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void entryDynamicsSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 // The function table's entries (the old natives' registrations moved here: they call the old natives).
@@ -104,8 +105,7 @@ D1_ALIAS(0x010C0A70u, GetCharacterClass, dc2::entryCharacterClassSw, dc2::entryC
 SOTC_DECOMP_FUNCTION(0x010BA7A8u, GetAnimationClass, dc2::entryAnimationClass);
 SOTC_DECOMP_FUNCTION(0x010CDD10u, findRecord, dc2::entryFindRecordSw);
 D1_ALIAS(0x010CDD10u, findRecord, dc2::entryFindRecordSw, dc2::entryFindRecord);
-SOTC_DECOMP_FUNCTION(0x010B3E98u, GetMotionIntFrame, dc2::entryIntFrameSw);
-D1_ALIAS(0x010B3E98u, GetMotionIntFrame, dc2::entryIntFrameSw, dc2::entryIntFrame);
+SOTC_DECOMP_FUNCTION(0x010B3E98u, GetMotionIntFrame, dc2::entryIntFrameD1);
 
 // =====================================================================================================================
 // Round D1 (switch d1native, docs/decomp_d1.md): new bodies of the entries above for the default configuration (each
@@ -688,8 +688,9 @@ namespace dc2
     }
 } // namespace dc2
 
-// Round D1: GetMotionIntFrame (the default path of decomp_motionframe::intFrame: a plain motion's integer-frame keys through
-// T2's host clip / round 122's decodeKey, char122::keys::intKeysC1, called directly).
+// Round D1: GetMotionIntFrame's fast core (a plain motion's integer-frame keys through T2's host clip / round 122's decodeKey,
+// char122::keys::intKeysC1, called directly); everything it declines runs the exact body (round NB17: the gates before it,
+// SOTC_MOTION / key136 / d1native / the jal site, and the recompiled function behind them are gone).
 namespace dc2
 {
     namespace d1b
@@ -753,8 +754,7 @@ namespace dc2
     void entryIntFrameD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const int64_t a3 = GPR_S64(ctx, 7);
-        if (!sotc_decomp::motionOn() || a3 > 4096 || sotc_decomp::jalTarget(rdram, 0x010B3FF0u) != 0x010AC6C8u ||
-            !sotc_decomp::switchOn(sotc_decomp::kKey136))
+        if (a3 > 4096 || a3 != static_cast<int64_t>(static_cast<int32_t>(a3))) // (a count whose high half is not its sign: the loop tests 64 bits)
             return entryIntFrame(rdram, ctx, runtime);
         uint64_t v0 = 0u;
         const d1b::D1IntFrame res = d1b::intFrameD1Core(d1::Mem{rdram}, runtime, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U64(ctx, 6), a3, v0);
@@ -766,13 +766,7 @@ namespace dc2
             SET_GPR_U64(ctx, 3, 0u);
         returnTo(ctx);
     }
-    void entryIntFrameSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            entryIntFrameD1(rdram, ctx, runtime);
-        else
-            entryIntFrame(rdram, ctx, runtime);
-    }
+
 } // namespace dc2
 
 // Round D1: getClothDynamics (0x11399e0; the default path of the old decomp_hot47j copy), partial: the arguments read once,

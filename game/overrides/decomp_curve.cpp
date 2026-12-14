@@ -29,6 +29,7 @@
 // the return. f0, v0, fcr31 and the VU0 registers it writes (vf1, vf5-vf7,
 // Q, the status) as the original leaves them.
 #include "sotc_decomp.h"
+#include "motion_exact.h"
 #include "runtime/ps2_diag.h"
 
 #include "ps2_runtime_macros.h"
@@ -665,57 +666,19 @@ namespace decomp_curve
 
     void curveEval(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { evalKey(rdram, ctx, runtime); } // (every format: round NB13)
 
-    // manager_sub_010B81F8(a0 out, a1 the motion, a2 the key, a3 count):
-    // min(count, motion +0x14) channels' keys (formats at *(motion +8), the
-    // channels at *(motion +0x10)) into consecutive qwords, curveEval each
-    // (natively, or through the function table for the formats it leaves to
-    // the recompiled code). A motion without the format table (+8 == 0: the
-    // other path, 010B1458 / 010B59C0) goes to the recompiled code.
-    void motionKeys(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const Ram ram{rdram};
-        const uint32_t out = GPR_U32(ctx, 4), motion = GPR_U32(ctx, 5);
-        if (!inRam(motion, 0x18u) || ram.u32(motion + 8u) == 0u)
-            return sotc_decomp::recompiled(kMotionKeys)(rdram, ctx, runtime);
-        const int32_t channels = static_cast<int32_t>(ram.u32(motion + 0x14u));
-        int32_t n = GPR_S32(ctx, 7);
-        const bool fewer = channels < n;
-        if (n != channels && fewer)
-            n = channels;
-        const uint64_t key64 = GPR_U64(ctx, 6); // s2 (daddu), each call's a3
-        if (n <= 0)
-        {
-            SET_GPR_U64(ctx, 2, fewer ? 1u : 0u);
-            return returnTo(ctx);
-        }
-        const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), frame = sp0 - 0xF0u;
-        SET_GPR_U32(ctx, 29, frame);
-        for (int32_t i = 0; i < n; ++i)
-        {
-            const uint32_t formats = ram.u32(motion + 8u), chans = ram.u32(motion + 0x10u);
-            SET_GPR_U32(ctx, 4, out + static_cast<uint32_t>(i) * 16u);
-            SET_GPR_U64(ctx, 5, rdram[(formats + static_cast<uint32_t>(i)) & PS2_RAM_MASK]);
-            SET_GPR_S32(ctx, 6, static_cast<int32_t>(ram.u32(chans + static_cast<uint32_t>(i) * 4u)));
-            SET_GPR_U64(ctx, 7, key64);
-            SET_GPR_U32(ctx, 31, 0x010B8290u);
-            if (!evalKey(rdram, ctx, runtime))
-                sotc_decomp::callGuest(rdram, ctx, runtime, kCurveEval, 0x010B8290u, frame);
-        }
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra0);
-        returnTo(ctx);
-    }
+    // manager_sub_010B81F8(a0 out, a1 the motion, a2 the key, a3 count): its exact body (motion_exact.h, round NB17), what
+    // motionKeysD3's core declines (the object animation, pointers outside RAM, a decode it does not take, the switches).
+    void motionKeys(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { motion_exact::motionKeys(rdram, ctx, runtime); }
 }
 
 namespace decomp_curve // round D2
 {
     void curveEvalSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void motionKeysSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void motionKeysD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 SOTC_DECOMP_AB_FUNCTION(0x010AC6C8u, curveEval, decomp_curve::curveEvalSw);
 D1_ALIAS(0x010AC6C8u, curveEval, decomp_curve::curveEvalSw, decomp_curve::curveEval);
-SOTC_DECOMP_AB_FUNCTION(0x010B81F8u, motionKeys, decomp_curve::motionKeysSw);
-D1_ALIAS(0x010B81F8u, motionKeys, decomp_curve::motionKeysSw, decomp_curve::motionKeys);
+SOTC_DECOMP_FUNCTION(0x010B81F8u, motionKeys, decomp_curve::motionKeysD3);
 
 // ---- Round D2 (switch d1native, d1_native.h): manager_sub_010AC6C8 (curveEval) as native C++ --------------------------------
 // The default (fastnative) path as a typed core on d1::Mem: formats 0 (the channel's qword), 7..9 (none: vf0, v0 = 1),
@@ -730,7 +693,6 @@ D1_ALIAS(0x010B81F8u, motionKeys, decomp_curve::motionKeysSw, decomp_curve::moti
 namespace decomp_curve
 {
     D1_COUNTER(c_d2CurveEval, "manager_sub_010AC6C8");
-    D1_COUNTER(c_d2MotionKeys, "motionKeys");
 
     namespace d2c
     {
@@ -934,53 +896,7 @@ namespace decomp_curve
             curveEval(rdram, ctx, runtime);
     }
 
-    // motionKeys (partial): the old body's loop on d1::Mem, each channel by the D2 decoder (then the old evalKey, then the
-    // guest call: the formats neither decodes).
-    void motionKeysD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t out = GPR_U32(ctx, 4), motion = GPR_U32(ctx, 5);
-        const d1::Mem m{rdram};
-        if (!sotc_decomp::fastNativeOn() || g_statsOn != 0 || !inRam(motion, 0x18u) || m.u32(motion + 8u) == 0u)
-            return motionKeys(rdram, ctx, runtime);
-        ++c_d2MotionKeys.n;
-        const int32_t channels = m.s32(motion + 0x14u);
-        int32_t n = GPR_S32(ctx, 7);
-        const bool fewer = channels < n;
-        if (n != channels && fewer)
-            n = channels;
-        const uint64_t key64 = GPR_U64(ctx, 6);
-        if (n <= 0)
-        {
-            SET_GPR_U64(ctx, 2, fewer ? 1u : 0u);
-            return returnTo(ctx);
-        }
-        const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), frame = sp0 - 0xF0u;
-        SET_GPR_U32(ctx, 29, frame);
-        for (int32_t i = 0; i < n; ++i)
-        {
-            const uint32_t formats = m.u32(motion + 8u), chans = m.u32(motion + 0x10u);
-            SET_GPR_U32(ctx, 4, out + static_cast<uint32_t>(i) * 16u);
-            SET_GPR_U64(ctx, 5, m.get<uint8_t>(formats + static_cast<uint32_t>(i)));
-            SET_GPR_S32(ctx, 6, m.s32(chans + static_cast<uint32_t>(i) * 4u));
-            SET_GPR_U64(ctx, 7, key64);
-            SET_GPR_U32(ctx, 31, 0x010B8290u);
-            if (curveD2(rdram, ctx))
-                returnTo(ctx);
-            else if (!evalKey(rdram, ctx, runtime))
-                sotc_decomp::callGuest(rdram, ctx, runtime, kCurveEval, 0x010B8290u, frame);
-        }
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra0);
-        returnTo(ctx);
-    }
     void motionKeysD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D3 (below): the full body
-    void motionKeysSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            motionKeysD3(rdram, ctx, runtime);
-        else
-            motionKeys(rdram, ctx, runtime);
-    }
 } // namespace decomp_curve
 
 // ---- Round D3 (d1native): motionKeys (0x010B81F8) partial -> full; curveCore's refusals as a test for callers ----------
@@ -1112,7 +1028,8 @@ namespace decomp_curve
     {
         const uint32_t out = GPR_U32(ctx, 4), motion = GPR_U32(ctx, 5);
         const d1::Mem m{rdram};
-        if (!sotc_decomp::fastNativeOn() || g_statsOn != 0 || !inRam(motion, 0x18u) || m.u32(motion + 8u) == 0u)
+        if (!sotc_decomp::fastNativeOn() || g_statsOn != 0 || !inRam(motion, 0x18u) || m.u32(motion + 8u) == 0u ||
+            GPR_S64(ctx, 7) != static_cast<int64_t>(GPR_S32(ctx, 7))) // (a count whose high half is not its sign: the loop tests 64 bits)
             return motionKeys(rdram, ctx, runtime);
         const int32_t channels = m.s32(motion + 0x14u);
         int32_t n = GPR_S32(ctx, 7);

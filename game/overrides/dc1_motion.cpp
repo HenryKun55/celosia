@@ -687,7 +687,7 @@ namespace dc1mot
         DC1_ENTRY_PRELUDE(optionNodes)
         (void)r;
         if (!optionNodesRun(rdram, ctx, runtime, k, GPR_U32(ctx, 4), GPR_U32(ctx, 31), GPR_U32(ctx, 29), kFOptionNodes))
-            return sotc_decomp::recompiled(0x010BC4F0u)(rdram, ctx, runtime);
+            return decomp_motion::optionNodes(rdram, ctx, runtime); // the exact body (motion_exact.h)
         ret(ctx);
     }
     void entrySubGeometries(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -975,7 +975,7 @@ namespace dc1mot
         ++g_st.calls[kFOptionNodes];
         const uint32_t chara = GPR_U32(ctx, 4), ra = GPR_U32(ctx, 31), sp0 = GPR_U32(ctx, 29);
         if (!optionNodesD1(d1::Mem{rdram}, k, Guest{rdram, ctx, runtime}, chara, sp0))
-            return sotc_decomp::recompiled(0x010BC4F0u)(rdram, ctx, runtime);
+            return decomp_motion::optionNodes(rdram, ctx, runtime); // the exact body (motion_exact.h)
         SET_GPR_U32(ctx, 29, sp0);
         SET_GPR_U32(ctx, 31, ra);
         ret(ctx);

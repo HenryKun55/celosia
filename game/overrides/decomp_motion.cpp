@@ -22,6 +22,7 @@
 // SOTC_MOTION=0 puts every function of this file back to the recompiled
 // code; one alone with SOTC_DECOMP_SKIP=<name>.
 #include "sotc_decomp.h"
+#include "motion_exact.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -291,157 +292,9 @@ namespace decomp_motion
         returnTo(ctx);
     }
 
-    // manager_sub_010BC4F0 (ExecCharaGeometry's option nodes): for each
-    // option node i of the character a0's list (+0x358: +0x20 the count,
-    // +0x24 the nodes, 0x40 each), its quaternion (+0x2ec) and position
-    // (+0x2f0) from the motion at +0x1c0 (+0x50) when the node is in it
-    // (GetOptionNodePhysicalNodeId, GetMotionOptionNodeFloatFrame at frame
-    // +0x1c8, guest), else the node's own (+0x20 / +0x10) and the constant
-    // qword at 0x1e0fe0 (relocated) on the frame; the sub geometries when
-    // +0x52e is set (AddCharacterClassOptionNodeSubGeometries natively, the
-    // +0xd20 one when +0xd90 is 2 and +0xd20 is set or +0x734 < 1.0); the
-    // position scaled by +0x90 (xyz); the node's three flags (+0x2fc, 3
-    // bytes) cleared, then from GetMotionOptionNodeBooleanInfoFloatFrame
-    // (guest) when the list's +0 is above 0, the motion's version is 5 or
-    // more and the node is in it. GetMotionVersion / ..PhysicalId /
-    // GetOptionNodePhysicalNodeId natively (a motion without its resource:
-    // the recompiled code from the start if nothing was written yet, else
-    // the guest functions for that node).
-    constexpr uint32_t kOptionNodes = 0x010BC4F0u;
-    bool optionNodesSites(const uint8_t *rdram)
-    {
-        static constexpr uint32_t kSites[7][2] = {{0x010BC590u, 0x010C6710u}, {0x010BC5B0u, 0x010B6650u}, {0x010BC5F4u, 0x010C6798u},
-                                                  {0x010BC640u, 0x010C3650u}, {0x010BC68Cu, 0x010B39B0u}, {0x010BC6A4u, 0x010B3810u},
-                                                  {0x010BC6C0u, 0x010B3508u}};
-        for (const auto &s : kSites)
-            if (sotc_decomp::jalTarget(rdram, s[0]) != s[1])
-                return false;
-        return sotc_decomp::jalTarget(rdram, 0x010C67F8u) == kSubGeometry;
-    }
-    void optionNodes(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!motionOn() || !optionNodesSites(rdram))
-            return sotc_decomp::recompiled(kOptionNodes)(rdram, ctx, runtime);
-        const Ram r{rdram};
-        const uint32_t chara = GPR_U32(ctx, 4), sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x70u;
-        uint32_t list = r.u32(chara + 0x358u);
-        int32_t count = 0;
-        if (list != 0u)
-        {
-            count = r.s32(list + 0x20u);
-            SET_GPR_S32(ctx, 2, count);
-        }
-        uint32_t quat = r.u32(chara + 0x2ECu), pos = r.u32(chara + 0x2F0u), flags = r.u32(chara + 0x2FCu);
-        auto guest = [&](uint32_t site) { sotc_decomp::callGuest(rdram, ctx, runtime, sotc_decomp::jalTarget(rdram, site), site + 8u, sp); };
-        for (int32_t i = 0; i < count; ++i, pos += 0x10u, quat += 0x10u, flags += 3u)
-        {
-            if (i > 0)
-                list = r.u32(chara + 0x358u);
-            const uint32_t node = r.u32(list + 0x24u) + (static_cast<uint32_t>(i) << 6);
-            const uint32_t motion = r.u32(chara + 0x1C0u);
-            int64_t id = -1;
-            if (motion != 0u && motion + 0x50u != 0u)
-            {
-                if (!optionNodeId(r, list, motion + 0x50u, static_cast<uint64_t>(i), id))
-                {
-                    if (i == 0)
-                        return sotc_decomp::recompiled(kOptionNodes)(rdram, ctx, runtime);
-                    SET_GPR_U32(ctx, 4, list);
-                    SET_GPR_U32(ctx, 5, motion + 0x50u);
-                    SET_GPR_S32(ctx, 6, i);
-                    guest(0x010BC590u);
-                    id = static_cast<int64_t>(GPR_U64(ctx, 2));
-                }
-            }
-            if (id >= 0)
-            {
-                SET_GPR_U32(ctx, 4, quat);
-                SET_GPR_U32(ctx, 5, pos);
-                SET_GPR_U32(ctx, 6, sp);
-                SET_GPR_U32(ctx, 7, motion + 0x50u);
-                SET_GPR_U64(ctx, 8, static_cast<uint64_t>(id));
-                std::memcpy(&ctx->f[12], rdram + ((chara + 0x1C8u) & PS2_RAM_MASK), 4);
-                guest(0x010BC5B0u); // (the original's a2 is fp = sp; fp itself is not read by the callee)
-            }
-            else
-            {
-                r.putq(quat, r.q(node + 0x20u));
-                r.putq(pos, r.q(node + 0x10u));
-                r.putq(sp, r.q(relocated(rdram, 0x010BC5C4u, 0x010BC5C8u)));
-            }
-            if (static_cast<int8_t>(r.u8(chara + 0x52Eu)) != 0)
-            {
-                subGeometries(r, ctx, runtime, quat, pos, chara, static_cast<uint64_t>(i), sp);
-                if (r.u8(chara + 0xD90u) == 2u)
-                {
-                    bool call = r.u32(chara + 0xD20u) != 0u;
-                    if (!call)
-                    {
-                        float f1;
-                        std::memcpy(&f1, rdram + ((chara + 0x734u) & PS2_RAM_MASK), 4);
-                        ctx->f[0] = 1.0f;
-                        call = f1 < 1.0f;
-                    }
-                    if (call)
-                    {
-                        SET_GPR_U32(ctx, 4, quat);
-                        SET_GPR_U32(ctx, 5, pos);
-                        SET_GPR_U32(ctx, 6, chara);
-                        SET_GPR_U32(ctx, 7, chara + 0xD20u);
-                        SET_GPR_S32(ctx, 8, i);
-                        guest(0x010BC640u);
-                    }
-                }
-            }
-            __m128 v5 = r.q(pos);
-            const __m128 v6 = r.q(chara + 0x90u);
-            { __m128 res = PS2_VMUL(v5, v6); __m128i mask = _mm_set_epi32(0, -1, -1, -1); v5 = PS2_VBLEND(v5, res, _mm_castsi128_ps(mask)); }
-            r.putq(pos, v5);
-            ctx->vu0_vf[5] = v5;
-            ctx->vu0_vf[6] = v6;
-            const uint32_t m1 = r.u32(chara + 0x1C0u);
-            const uint32_t m = m1 != 0u ? m1 + 0x50u : 0u;
-            const uint32_t list2 = r.u32(chara + 0x358u);
-            r.rdram[(flags + 2u) & PS2_RAM_MASK] = 0u;
-            r.rdram[(flags + 1u) & PS2_RAM_MASK] = 0u;
-            r.rdram[flags & PS2_RAM_MASK] = 0u;
-            if (m != 0u && r.s32(list2) > 0)
-            {
-                bool missing = false;
-                const int32_t version = motionVersion(r, m, missing);
-                int32_t pid = -1;
-                if (!missing && version >= 5)
-                    pid = physicalId(r, m, static_cast<uint64_t>(i), missing);
-                if (missing)
-                {
-                    // the guest functions for this node, as the original calls them
-                    SET_GPR_U32(ctx, 4, m);
-                    guest(0x010BC68Cu);
-                    pid = -1;
-                    if (static_cast<int32_t>(GPR_U32(ctx, 2)) >= 5)
-                    {
-                        SET_GPR_U32(ctx, 4, m);
-                        SET_GPR_S32(ctx, 5, i);
-                        guest(0x010BC6A4u);
-                        pid = static_cast<int32_t>(GPR_U32(ctx, 2));
-                    }
-                }
-                if (version >= 5 && pid >= 0)
-                {
-                    SET_GPR_U32(ctx, 4, flags);
-                    SET_GPR_U32(ctx, 5, m);
-                    SET_GPR_S32(ctx, 6, pid);
-                    std::memcpy(&ctx->f[12], rdram + ((chara + 0x1C8u) & PS2_RAM_MASK), 4);
-                    std::memcpy(&ctx->f[13], rdram + ((chara + 0x1CCu) & PS2_RAM_MASK), 4);
-                    guest(0x010BC6C0u);
-                }
-            }
-            SET_GPR_U64(ctx, 2, i + 1 < count ? 1u : 0u);
-        }
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra0);
-        returnTo(ctx);
-    }
+    // manager_sub_010BC4F0 (ExecCharaGeometry's option nodes): its exact body (motion_exact.h, round NB17), dc1_motion's path
+    // with dc1mot off or its links missing (round 41's native, the site checks and the recompiled code behind it: deleted).
+    void optionNodes(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { motion_exact::optionNodes(rdram, ctx, runtime); }
 
     // GetMotionNodeBasePos (0x10b6e80): a0 = the constant qword at 0x1e0fd0
     // (relocated), then for node a3 up to the root: a0 rotated by node's

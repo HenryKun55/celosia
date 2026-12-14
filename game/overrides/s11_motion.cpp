@@ -18,152 +18,25 @@
 //               +0x14) x 2^-15 (1 + 2^-15) plus its base (D +0 / +8 / +0x10), other a float3 per frame at D.
 //
 // Anything else (an address outside main RAM, a motion of another kind, the error print, the blend base's recursion)
-// runs the recompiled function from its start: nothing is written before those tests.
+// runs the exact body (motion_exact.h, round NB17: the S11 host routine, its switch and the recompiled function it fell
+// back to are gone; D2's core below is the fast path): nothing is written before those tests.
 #include "s11_motion.h"
+#include "motion_exact.h"
 
 namespace s11motion
 {
     using sotc_decomp::returnTo;
 
-    Result compute(const uint8_t *ram, R5900Context *ctx)
-    {
-        Result r;
-        const uint32_t out = GPR_U32(ctx, 4), ref = GPR_U32(ctx, 5);
-        if (!okAddr(out) || !okAddr(ref) || (ref & 3u) != 0u || (out & 0xFu) != 0u)
-            return r;
-        const uint32_t word = rd32(ram, ref);
-        // The resource kind test (0x10b44bc..0x10b44e0): the owner, not the global at 0x1e0ed4, its descriptor the kind.
-        const uint32_t g1 = sotc_decomp::relocated(ram, 0x010B44C0u, 0x010B44C4u);
-        if (!okAddr(g1 & ~3u))
-            return r;
-        const uint32_t owner1 = ownerOf(ram, ref, word, rd32(ram, g1));
-        if (!okAddr(owner1))
-            return r; // (a null owner reads address 8: the recompiled code)
-        if (rd32(ram, owner1 + layout::kSetDescriptor) != sotc_decomp::relocated(ram, 0x010B44D4u, 0x010B44DCu))
-            return r; // another kind: the blend base's path (recompiled)
-        // The motion (0x10b4504..0x10b4530).
-        const uint32_t g2 = sotc_decomp::relocated(ram, 0x010B4508u, 0x010B450Cu);
-        if (!okAddr(g2 & ~3u))
-            return r;
-        const uint32_t owner = ownerOf(ram, ref, word, rd32(ram, g2));
-        if (!okAddr(owner))
-            return r;
-        const uint32_t desc = rd32(ram, owner + layout::kSetDescriptor);
-        if (!okAddr(desc))
-            return r;
-        const uint32_t index = (word >> layout::kRefIndexShift) & layout::kRefIndexMask;
-        const uint32_t motion = rd32(ram, owner + layout::kSetMotions) + index * rd32(ram, desc + layout::kDescStride);
-        if (!okAddr(motion))
-            return r;
-        const uint32_t root = rd32(ram, motion + layout::kMotionRoot);
-        if (root == 0u || !okAddr(root))
-            return r; // the error print (recompiled)
-        const uint32_t track = rd32(ram, root + layout::kRootTrack);
-        // The frame (0x10b4558..0x10b457c).
-        const float frame = ctx->f[12];
-        const int32_t i = FPU_CVT_W_S(frame);
-        const float frac = FPU_SUB_S(frame, FPU_CVT_S_W(i));
-        if (FPU_C_EQ_S(frac, 0.0f))
-        {
-            const Key k = rootKey(ram, track, static_cast<uint32_t>(i));
-            if (!k.ok)
-            {
-                s11rt::g_st.motionPacked += k.packed;
-                return r;
-            }
-            r.key = k;
-            r.packed = k.packedHost;
-            r.out = _mm_setr_ps(k.v[0], k.v[1], k.v[2], 1.0f);
-            r.v0 = k.v0;
-            r.v0Full = k.full;
-            r.v0Upper = keyUpper(k.v);
-            r.cEq = true;
-            r.ok = true;
-            return r;
-        }
-        const Key k1 = rootKey(ram, track, static_cast<uint32_t>(i));
-        const Key k2 = rootKey(ram, track, static_cast<uint32_t>(i) + 1u);
-        if (!k1.ok || !k2.ok)
-        {
-            s11rt::g_st.motionPacked += k1.packed || k2.packed;
-            return r;
-        }
-        r.key = k1.packedHost ? k1 : k2;
-        r.packed = k1.packedHost || k2.packedHost;
-        r.v0Full = k2.full; // (both keys come from one track: one kind)
-        r.v0Upper = keyUpper(k2.v);
-        r.cEq = false;
-        // The lerp as the original's VU0 code (0x10b45b4..0x10b45d4), the runtime's own VU0 operations.
-        const uint32_t sp = GPR_U32(ctx, 29) - 0x50u;
-        const uint64_t t0 = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(bitsf(frac))));
-        __m128i t0v = ctx->r[8];
-        {
-            uint64_t lanes[2];
-            std::memcpy(lanes, &t0v, 16);
-            lanes[0] = t0;
-            std::memcpy(&t0v, lanes, 16);
-        }
-        const __m128 vf0 = _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f);
-        const __m128 vf7 = _mm_castsi128_ps(t0v);
-        const __m128 vf5in = _mm_setr_ps(k2.v[0], k2.v[1], k2.v[2], k2.v[3]);
-        const __m128 vf6 = _mm_setr_ps(k1.v[0], k1.v[1], k1.v[2], k1.v[3]);
-        const __m128 x = _mm_shuffle_ps(vf7, vf7, _MM_SHUFFLE(0, 0, 0, 0));
-        __m128 vf8 = PS2_VSUB_K(1, 0, vf0, x);
-        vf8 = _mm_blendv_ps(ctx->vu0_vf[8], vf8, _mm_castsi128_ps(_mm_set_epi32(-1, 0, 0, 0)));
-        const __m128 xyz = _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1));
-        const __m128 acc = _mm_blendv_ps(ctx->vu0_acc, PS2_VMUL(vf5in, x), xyz);
-        const __m128 mul = PS2_VMUL_K(0, 1, vf6, _mm_shuffle_ps(vf8, vf8, _MM_SHUFFLE(3, 3, 3, 3)));
-        const __m128 vf5 = _mm_blendv_ps(vf5in, PS2_VADD_K(1, 1, acc, mul), xyz);
-        r.vf5 = vf5;
-        r.vf6 = vf6;
-        r.vf7 = vf7;
-        r.vf8 = vf8;
-        r.acc = acc;
-        r.t0 = t0;
-        r.lerp = true;
-        float o[4];
-        _mm_storeu_ps(o, vf5);
-        o[3] = 1.0f;
-        r.out = _mm_loadu_ps(o);
-        r.v0 = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(sp + 0x10u)));
-        r.ok = true;
-        return r;
-    }
-
-    PS2Runtime::RecompiledFunction g_rec = nullptr;
-    PS2Runtime::RecompiledFunction rec()
-    {
-        if (__builtin_expect(g_rec == nullptr, 0))
-            g_rec = sotc_decomp::recompiled(kSelf);
-        return g_rec;
-    }
-
-    void rootFloatFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!s11rt::on(s11rt::kMotion))
-            return rec()(rdram, ctx, runtime);
-        const Result r = compute(rdram, ctx);
-        if (!r.ok)
-        {
-            ++s11rt::g_st.motionFallback;
-            return rec()(rdram, ctx, runtime);
-        }
-        apply(rdram, ctx, r);
-        ++s11rt::g_st.motionHost;
-        if (sotc_decomp::onWorkerLane(runtime))
-            ++s11rt::g_st.motionWorker;
-        returnTo(ctx);
-    }
+    void rootFloatFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { motion_exact::rootFloatFrame(rdram, ctx, runtime); }
 }
 
 #include "d1_native.h"
 namespace s11motion
 {
-    void rootFloatFrameSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D2 (d1native): below
+    void rootFloatFrameD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D2: below
 }
 
-SOTC_DECOMP_FUNCTION(0x010B4478u, GetMotionRootFloatFrame, s11motion::rootFloatFrameSw);
-D1_ALIAS(0x010B4478u, GetMotionRootFloatFrame, s11motion::rootFloatFrameSw, s11motion::rootFloatFrame);
+SOTC_DECOMP_FUNCTION(0x010B4478u, GetMotionRootFloatFrame, s11motion::rootFloatFrameD1);
 
 // ---- Round D2 (switch d1native, d1_native.h): GetMotionRootFloatFrame as native C++ (full) ------------------------------
 // The S11 host path (compute + apply) with the arguments read once by the adapter: the core takes the call's inputs as
@@ -355,8 +228,6 @@ namespace s11motion
 
     void rootFloatFrameD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!s11rt::on(s11rt::kMotion))
-            return rootFloatFrame(rdram, ctx, runtime);
         RootFrameD2In in;
         in.out = GPR_U32(ctx, 4);
         in.ref = GPR_U32(ctx, 5);
@@ -371,7 +242,7 @@ namespace s11motion
         in.packedHost = s11rt::g_packed;
         RootFrameD2Out o;
         if (!rootFrameD2Core(d1::Mem{rdram}, in, o))
-            return rootFloatFrame(rdram, ctx, runtime); // (nothing written: the old body refuses the same way)
+            return rootFloatFrame(rdram, ctx, runtime); // (nothing written: the exact body, motion_exact.h)
         ++c_d2RootFloat.n;
         SET_GPR_U64(ctx, 2, o.v0);
         if (o.v0Full)
@@ -389,12 +260,6 @@ namespace s11motion
         }
         returnTo(ctx);
     }
-    void rootFloatFrameSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            rootFloatFrameD1(rdram, ctx, runtime);
-        else
-            rootFloatFrame(rdram, ctx, runtime);
-    }
+
 } // namespace s11motion
 

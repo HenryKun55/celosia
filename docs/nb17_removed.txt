@@ -1,0 +1,12 @@
+# Round NB17's functions without their generated body (docs/decomp_nb17.md), as docs/nb11_removed.txt .. nb16_removed.txt: their slot's
+# hand native (game/overrides) never runs the recompiled code any more, their lifted copies are deleted. tools/co1_reach.py (remade():
+# 'gone'), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x010ad1b0 GetMotionFloatFrameNoCaribration gone
+0x010b4fd8 GetMotionFloatFrame gone
+0x010b3e98 GetMotionIntFrame gone
+0x010b67a8 GetMotionRootInfo gone
+0x010b4098 GetMotionRootIntFrame gone
+0x010b4478 GetMotionRootFloatFrame gone
+0x010b81f8 manager_sub_010B81F8 gone
+0x010b7158 getMotionFloatFrameWithLimitCaribration gone
+0x010bc4f0 manager_sub_010BC4F0 gone
