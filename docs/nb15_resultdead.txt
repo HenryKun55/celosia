@@ -1,0 +1,66 @@
+# nb15_resultdead.txt (tools/nb15_resultdead.py, round NB15): hand-registered addresses whose return hands the listed results
+# (not always set by them) to no reader: no direct caller of the ELF reads them before writing them (to any depth), no
+# well-typed indirect call reads a result its target does not always set, the hand files that name the address were
+# reviewed. tools/nb_handcalls.py's entry rule leaves them out (NB15_RDEAD). Generated.
+001000d0 f0     # ResolveRelocation (decomp_reloc.cpp); hand namers: none
+00101518 f0     # LoaderSysRelocateOnlineElfInfo (decomp_reloc.cpp); hand namers: none
+001016e8 f0     # RelocateCode (decomp_reloc.cpp); hand namers: none
+0011c7d8 f0     # sub_0011C7D8 (decomp_mcfat.cpp); hand namers: none
+001252e0 f0     # dpadd (decomp_softfloat.cpp); hand namers: none
+00125338 f0     # dpsub (decomp_softfloat.cpp); hand namers: none
+00125628 f0     # dpdiv (decomp_softfloat.cpp); hand namers: none
+00125768 f0     # dpcmp (decomp_softfloat.cpp); hand namers: none
+001257b8 f0     # litodp (decomp_softfloat.cpp); hand namers: none
+00131b10 f0     # dptoli (decomp_softfloat.cpp); hand namers: none
+001b4760 f0     # kernel_sub_001B4760 (decomp_sym120.cpp); hand namers: none
+001b5f28 f0     # isysSearchSymbol (decomp_sym120.cpp); hand namers: none
+001bbe60 f0     # GetInverseMatrixFromQuaternionPos (decomp_light.cpp); hand namers: none
+001bf590 f0     # kernel_sub_001BF590 (decomp_isys48.cpp); hand namers: none
+001c5e60 v0,f0  # isysDeleteObjManager (decomp_isys48.cpp); hand namers: none
+001c6db8 v0,f0  # isysDeleteGroupAllObj (decomp_isys48.cpp); hand namers: none
+001c76a8 f0     # isysObjDeleteUnLock (decomp_isys48.cpp); hand namers: none
+001c8888 f0     # discard_all_letter_in_post (decomp_isys48.cpp); hand namers: none
+001c8900 f0     # open_letter_post (decomp_isys48.cpp); hand namers: none
+001cbdb8 f0     # MakeStrHashValue (decomp_sym120.cpp); hand namers: none
+001cbe70 f0     # SearchStrHashKey (decomp_sym120.cpp); hand namers: none
+001dd190 f0     # mktime (decomp_time.cpp); hand namers: none
+010ab6d0 f0     # manager_sub_010AB6D0 (decomp_hot47g.cpp); hand namers: none
+010ab848 f0     # manager_sub_010AB848 (decomp_hot47g.cpp); hand namers: none
+010ab9a0 f0     # manager_sub_010AB9A0 (decomp_hot47g.cpp); hand namers: none
+010b7158 v0,f0  # getMotionFloatFrameWithLimitCaribration (decomp_motionframe.cpp); hand namers: none
+010bc900 f0     # manager_sub_010BC900 (decomp_hot47a.cpp); hand namers: none
+010cc100 f0     # CharaCtrlResetAllScriptCtrlStatus (decomp_scriptvm3.cpp); hand namers: none
+010cc178 f0     # CharaCtrlSetScriptCtrlStatus (decomp_scriptvm3.cpp); hand namers: none
+010cc210 f0     # CharaCtrlResetScriptCtrlStatus (decomp_scriptvm3.cpp); hand namers: none
+010cc730 f0     # checkScriptControlDef (decomp_scriptvm3.cpp); hand namers: none
+01108960 f0     # manager_sub_01108960 (decomp_hot46j.cpp); hand namers: decomp_hot46i.cpp y3_objanim.cpp
+0110a130 f0     # ExecObjectAnimation (decomp_hot46i.cpp); hand namers: sotc_p2.cpp sotc_prof.cpp y3_objanim.cpp y3_objanim.h
+0110c790 f0     # manager_sub_0110C790 (decomp_collision.cpp); hand namers: none
+0110de38 f0     # ClearSortList (decomp_sortlist.cpp); hand namers: none
+01123850 f0     # CollisionPlaneJudgeCallbackCameraMove (decomp_collision.cpp); hand namers: none
+01123a58 f0     # CollisionPlaneJudgeCallbackCameraVisibility (decomp_collision.cpp); hand namers: none
+01123c60 f0     # CollisionPlaneJudgeCallbackCameraLeave (decomp_collision.cpp); hand namers: none
+011288d0 f0     # CollisionObjectJudgeCallbackExceptPluralObj (decomp_collision.cpp); hand namers: none
+01128918 f0     # CollisionObjectJudgeCallbackExceptDescendPluralObj (decomp_collision.cpp); hand namers: none
+01132ec8 v0,f0  # CopyMultiMatrix (decomp_math.cpp); hand namers: none
+01147bd0 f0     # kbGetStatus (decomp_keyboard.cpp); hand namers: none
+0115d170 f0     # sheetMgrResolve (decomp_sym120.cpp); hand namers: none
+0135ae50 f0     # gamecore_sub_0135AE50 (decomp_hot46d.cpp); hand namers: none
+0137c798 f0     # SCRCharaTurnDirectInput (decomp_scriptvm2.cpp); hand namers: none
+01391e30 f0     # gamecore_sub_01391E30 (decomp_hot46b.cpp); hand namers: sotc_p2.cpp sotc_prof.cpp sotc_replay.cpp sotc_replay.h
+013b54c8 f0     # playerPlaneJudgeFuncCameraFilter (decomp_collision.cpp); hand namers: none
+013cb8e8 f0     # gamecore_sub_013CB8E8 (decomp_collision.cpp); hand namers: none
+013cfb08 f0     # CheckSCRCharaAIWorkPtr (decomp_scriptvm2.cpp); hand namers: none
+013ef378 f0     # gamecore_sub_013EF378 (decomp_hot43e.cpp); hand namers: none
+0140fab8 f0     # gamecore_sub_0140FAB8 (decomp_collision.cpp); hand namers: none
+014274a8 f0     # gamecore_sub_014274A8 (decomp_leaves.cpp); hand namers: none
+01427ad8 f0     # gamecore_sub_01427AD8 (decomp_hot43a.cpp); hand namers: none
+01433450 f0     # getPointDataByAreaIdx (decomp_pointsort.cpp); hand namers: none
+014336a0 f0     # pathJudgeFunc (decomp_collision.cpp); hand namers: none
+01434c00 f0     # gamecore_sub_01434C00 (decomp_collision.cpp); hand namers: none
+01434fc0 f0     # gamecore_sub_01434FC0 (decomp_collision.cpp); hand namers: none
+01444800 f0     # gamecore_sub_01444800 (decomp_collision.cpp); hand namers: none
+01456a38 f0     # SCRConditionPlayerParentColAttr (decomp_scriptvm2.cpp); hand namers: none
+01457648 f0     # SCRConditionPlayerLastMotionShiftCheck (decomp_scriptvm2.cpp); hand namers: none
+01457708 f0     # SCRConditionPlayerControlModeCheck (decomp_scriptvm2.cpp); hand namers: none
+01464ed0 f0     # SCRSoundConditionPlayerParentColAttr (decomp_scriptvm2.cpp); hand namers: none

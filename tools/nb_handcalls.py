@@ -225,6 +225,25 @@ BARRIER = re.compile(r'\b(goto|break|continue|case|default)\b')
 FLOW = os.environ.get('NB14_FLOW', '1') == '1'  # (round NB14: a break / return on every way ends it: Checker.scan; 0: the rule before)
 JAL = os.environ.get('NB14_JAL', '1') == '1'  # (round NB14: a call's target from a constant jal site: Checker.target; 0: the rule before)
 NEST = os.environ.get('NB14_NEST', '1') == '1'  # (round NB14: writes inside a block opened after the start: Checker.scan; 0: the rule before)
+# Round NB15 (docs/decomp_nb15.md section 2), each 0: the rule before:
+#  NB15_RESULTS: a later guest call of a known callee writes the results it always sets (v0 / f0 in its MUST and its interface, which the
+#    recompiled body and a native's entry both leave in the context);
+#  NB15_LOCAL: a call of a function of the file reads what that function reads before writing it (Checker.scan over its body, as the rest
+#    of a function after a call is read) instead of everything it reads anywhere, and writes what it writes on every way to its first return;
+#  NB15_LOOPFLOW: the flow rule inside a loop too: when a `return` ends every way from the call (no continue, no goto, no break that
+#    leaves a loop before it), the loops around the call never run it again;
+#  NB15_RDEAD: an entry's return (back to guest code) reads f0 / v0 only when docs/nb15_resultdead.txt (tools/nb15_resultdead.py) does
+#    not list the registered address for it.
+RESULTS = os.environ.get('NB15_RESULTS', '1') == '1'
+LOCAL = os.environ.get('NB15_LOCAL', '1') == '1'
+LOOPFLOW = os.environ.get('NB15_LOOPFLOW', '1') == '1'
+RDEAD = os.environ.get('NB15_RDEAD', '1') == '1'
+
+
+def tg_loop(S, at):
+    """round NB15: the innermost switch / loop around a `break` at `at` is a loop"""
+    tg = [b for b in S.enclosing(at) if b.kind in ('ctl:switch', 'ctl:for', 'ctl:while', 'ctl:do')]
+    return bool(tg) and tg[-1].kind != 'ctl:switch'
 
 
 def regno(x, consts):
@@ -248,6 +267,173 @@ def loopregs(S, at, name):
     return list(range(a, b + 1)) if 0 <= a <= b < 32 else None
 
 
+_VCTX = r'(?:\bctx|\bc|\bcx|\bwc|\bcontext)\s*->\s*'
+
+
+def _split_args(s):
+    out, d, cur = [], 0, ''
+    for ch in s:
+        if ch in '([{':
+            d += 1
+        elif ch in ')]}':
+            d -= 1
+        if ch == ',' and d == 0:
+            out.append(cur)
+            cur = ''
+        else:
+            cur += ch
+    out.append(cur)
+    return [x.strip() for x in out]
+
+
+def _vu_eval(e, env, consts):
+    """round NB15: an __m128 expression of the generator's VU0 statements as four lanes, each the set of VU0 locations it depends on;
+    None when the expression is not one of the known forms"""
+    e = e.strip()
+    while e.startswith('(') and e.endswith(')') and _split_args(e[1:-1]) == [e[1:-1].strip()] and e.count('(') >= 1:
+        inner = e[1:-1]
+        if re.match(r'^\s*__m128i?\s*\)', inner):
+            break
+        e = inner.strip()
+    m = re.fullmatch(r'\(\s*__m128\s*\)\s*\((.*)\)', e, re.S)
+    if m:
+        return _vu_eval(m.group(1), env, consts)
+    if re.fullmatch(r'\w+', e) and e in env:
+        return env[e]
+    m = re.fullmatch(_VCTX + r'vu0_vf\s*\[\s*([^\]]+)\]', e)
+    if m:
+        n = regno(m.group(1), consts)
+        if n is None or not 0 <= n < 32:
+            return None
+        return [set() if n == 0 else {A.VFL + 4 * n + i} for i in range(4)]
+    if re.fullmatch(_VCTX + r'vu0_acc', e):
+        return [{A.VFL + 4 * 32 + i} for i in range(4)]
+    m = re.fullmatch(r'(\w+)\s*(?:<[^<>()]*>)?\s*\((.*)\)', e, re.S)
+    if not m:
+        return None
+    f, args = m.group(1), _split_args(m.group(2))
+    if f in ('_mm_castsi128_ps', '_mm_castps_si128') and len(args) == 1:
+        a = args[0]
+        if re.match(r'(READ128|GPR_VEC|_mm_set_epi32|_mm_setzero_si128|_mm_load)', a):
+            return [set(), set(), set(), set()]
+        return _vu_eval(a, env, consts)
+    if f == '_mm_set1_ps' and len(args) == 1:
+        d = {A.VQ} if re.fullmatch(_VCTX + r'vu0_q', args[0]) else (None if 'vu0_' in args[0] else set())
+        return None if d is None else [set(d) for _ in range(4)]
+    if f in ('_mm_setzero_ps',) and not args[0]:
+        return [set(), set(), set(), set()]
+    if f == '_mm_shuffle_ps' and len(args) == 3:
+        mm = re.fullmatch(r'_MM_SHUFFLE\s*\(\s*(\d)\s*,\s*(\d)\s*,\s*(\d)\s*,\s*(\d)\s*\)', args[2])
+        x, y = _vu_eval(args[0], env, consts), _vu_eval(args[1], env, consts)
+        if not mm or x is None or y is None:
+            return None
+        z3, z2, z1, z0 = (int(g) for g in mm.groups())
+        return [set(x[z0]), set(x[z1]), set(y[z2]), set(y[z3])]
+    lanewise = {'PS2_VMUL': 2, 'PS2_VADD': 2, 'PS2_VSUB': 2, 'PS2_VMUL_K': 4, 'PS2_VADD_K': 4, 'PS2_VSUB_K': 4, '_mm_mul_ps': 2,
+                '_mm_add_ps': 2, '_mm_sub_ps': 2, 'PS2_VMIN': 2, 'PS2_VMAX': 2, '_mm_min_ps': 2, '_mm_max_ps': 2, 'ps2VuMul': 2, 'ps2VuAdd': 2,
+                'ps2VuSub': 2}
+    if f in lanewise and len(args) == lanewise[f]:
+        a, b = (_vu_eval(x, env, consts) for x in args[-2:])
+        if a is None or b is None:
+            return None
+        return [a[i] | b[i] for i in range(4)]
+    if f in ('PS2_VBLEND', '_mm_blendv_ps', 'PS2_BLENDV_PS') and len(args) == 3:
+        a, b, mk = _vu_eval(args[0], env, consts), _vu_eval(args[1], env, consts), _vu_mask(args[2], env)
+        if a is None or b is None or mk is None:
+            return None
+        return [set(b[i]) if mk[i] else set(a[i]) for i in range(4)]
+    return None
+
+
+def _vu_mask(e, env):
+    e = e.strip()
+    m = re.fullmatch(r'_mm_castsi128_ps\s*\((.*)\)', e, re.S)
+    if m:
+        e = m.group(1).strip()
+    if re.fullmatch(r'\w+', e):
+        return env.get('#mask:' + e)
+    m = re.fullmatch(r'_mm_set_epi32\s*\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\)', e)
+    if not m:
+        return None
+    v = [int(g) for g in m.groups()]
+    if any(x not in (0, -1) for x in v):
+        return None
+    return [v[3] == -1, v[2] == -1, v[1] == -1, v[0] == -1]
+
+
+def vu_block_events(t, o, c, consts):
+    """round NB15 (NB15_LOCAL): one `{ ... }` of the generator's VU0 statements (on one line): its register events lane by lane (a blend's
+    kept lanes neither read nor written, a shuffle's unused lanes not read); None when a statement is not one of the known forms"""
+    body = t[o + 1:c]
+    if '\n' in body or '{' in body:
+        return None
+    env, ev = {}, []
+    pos = o
+    k = 0  # (the k-th destination statement: its reads at o + 1 + 2k, its writes at o + 2 + 2k)
+    for st in body.split(';'):
+        s0 = st
+        st = st.strip()
+        at = pos
+        pos += len(s0) + 1
+        if not st:
+            continue
+        m = re.fullmatch(r'__m128i\s+(\w+)\s*=\s*(_mm_set_epi32\s*\(.*\))', st, re.S)
+        if m:
+            mk = _vu_mask(m.group(2), env)
+            if mk is None:
+                return None
+            env['#mask:' + m.group(1)] = mk
+            continue
+        m = re.fullmatch(r'__m128\s+(\w+)\s*=\s*(.*)', st, re.S)
+        if m:
+            v = _vu_eval(m.group(2), env, consts)
+            if v is None:
+                return None
+            env[m.group(1)] = v
+            continue
+        m = re.fullmatch(r'float\s+(\w+)\s*=\s*_mm_cvtss_f32\s*\((.*)\)', st, re.S)
+        if m:
+            v = _vu_eval(m.group(2), env, consts)
+            if v is None:
+                return None
+            env['#f:' + m.group(1)] = v[0]
+            continue
+        m = re.fullmatch(_VCTX + r'vu0_q\s*=\s*ps2Vu(?:Rsqrt|Div|Sqrt)\s*\(\s*' + _VCTX + r'vu0_status\s*,\s*(\w+)\s*(?:,\s*(\w+)\s*)?\)', st)
+        if m:
+            for nm in (m.group(1), m.group(2)):
+                if nm is None:
+                    continue
+                if '#f:' + nm not in env:
+                    return None
+                for x in env['#f:' + nm]:
+                    ev.append((o + 1 + 2 * k, 'r', x, ''))
+            ev.append((o + 2 + 2 * k, 'w', A.VQ, ''))
+            k += 1
+            continue
+        m = re.fullmatch(_VCTX + r'(vu0_vf\s*\[\s*([^\]]+)\]|vu0_acc)\s*=\s*(.*)', st, re.S)
+        if m:
+            if m.group(1).startswith('vu0_acc'):
+                dst = [A.VFL + 4 * 32 + i for i in range(4)]
+            else:
+                n = regno(m.group(2), consts)
+                if n is None or not 0 < n < 32:
+                    return None
+                dst = [A.VFL + 4 * n + i for i in range(4)]
+            v = _vu_eval(m.group(3), env, consts)
+            if v is None:
+                return None
+            for i in range(4):
+                if v[i] == {dst[i]}:
+                    continue  # (a kept lane)
+                for x in v[i]:
+                    ev.append((o + 1 + 2 * k, 'r', x, ''))
+                ev.append((o + 2 + 2 * k, 'w', dst[i], ''))
+            k += 1
+            continue
+        return None
+    return ev
+
+
 def raw_events(S, lo, hi, consts):
     """register accesses in [lo, hi) by the macros themselves: (position, 'r' | 'w' | 'x', loc or None, number text)"""
     t = S.t
@@ -268,7 +454,11 @@ def raw_events(S, lo, hi, consts):
         n = regno(m.group(2), consts)
         loc = None if n is None else (n if m.group(1) == 'r' else A.F + n)
         rest = t[m.end():m.end() + 6]
-        ev.append((m.start(), 'w' if re.match(r'\s*=(?!=)', rest) else 'r', loc, ('' if m.group(1) == 'r' else 'f:') + m.group(2).strip()))
+        w = re.match(r'\s*=(?!=)', rest)
+        if LOCAL and m.group(1) == 'f' and re.search(r'\bmemcpy\s*\(\s*&\s*$', t[max(0, m.start() - 40):m.start()]) and \
+                re.match(r'\s*,[^;]*?,\s*(?:4|sizeof\s*\(\s*float\s*\))\s*\)', t[m.end():m.end() + 80]):
+            w = True  # (round NB15: an FPR as memcpy's destination, its 4 bytes: a write)
+        ev.append((m.start(), 'w' if w else 'r', loc, ('' if m.group(1) == 'r' else 'f:') + m.group(2).strip()))
     # a name for the context's FPR / GPR arrays (`float *const f = ctx->f;`): its elements are those registers
     for nm, kind in S.alias:
         for m in re.finditer(r'(?<![\w.>])%s\s*\[\s*([^\]]+)\]' % re.escape(nm), t[lo:hi]):
@@ -279,8 +469,22 @@ def raw_events(S, lo, hi, consts):
     # VU0 / hi / lo / FP condition: the locations of nb_abi (a vf register as its four lanes, ACC, Q; vi / I / R are left out: no native
     # writes them, the register file has what the MIPS left)
     alias = S.vfalias
+    done = []  # (round NB15: the spans of the generator's VU0 statement blocks read lane by lane)
+    if LOCAL:
+        for o in sorted(S.br):
+            if o < lo or o >= hi or t[o] != '{':
+                continue
+            c = S.br[o]
+            if c > hi or 'vu0_' not in t[o:c]:
+                continue
+            e = vu_block_events(t, o, c, consts)
+            if e is not None:
+                ev.extend(e)
+                done.append((o, c))
     for m in re.finditer(r'(?:(?:\bctx|\bc|\bcx|\bwc|\bcontext)\s*->\s*vu0_vf|' + (r'(?<![\w.>])vf' if alias else r'(?!x)x') + r')\s*\[\s*([^\]]+)\]', t[lo:hi]):
         at = lo + m.start()
+        if any(o < at < c for o, c in done):
+            continue
         n = regno(m.group(1), consts)
         locs = [A.VFL + 4 * n + k for k in range(4)] if n is not None and 0 < n < 32 else ([] if n == 0 else None)
         stmt_end = t.find(';', lo + m.end())
@@ -296,10 +500,15 @@ def raw_events(S, lo, hi, consts):
                 ev.append((at, 'r', x, ''))
     for m in re.finditer(r'(?:\bctx|\bc|\bcx|\bwc|\bcontext)\s*->\s*(vu0_acc|vu0_q|hi1|lo1|hi|lo|fcr31|sa)\b', t[lo:hi]):
         at = lo + m.start()
+        if m.group(1) in ('vu0_acc', 'vu0_q') and any(o < at < c for o, c in done):
+            continue
         locs = {'vu0_acc': [A.VFL + 4 * 32 + k for k in range(4)], 'vu0_q': [A.VQ], 'hi': [A.HI], 'lo': [A.LO], 'hi1': [A.HI1], 'lo1': [A.LO1],
                 'fcr31': [A.FCC], 'sa': [A.SA]}[m.group(1)]
         rhs = t[lo + m.end():t.find(';', lo + m.end())]
         w = re.match(r'\s*=(?!=)', rhs) and not re.search(r'->\s*%s\b' % m.group(1), rhs)
+        if LOCAL and m.group(1) == 'fcr31' and re.fullmatch(r'\s*=\s*\w+\s*\?\s*\(\s*(?:ctx|c|cx|context)\s*->\s*fcr31\s*\|\s*0x0*800000u?\s*\)\s*:\s*'
+                                                       r'\(\s*(?:ctx|c|cx|context)\s*->\s*fcr31\s*&\s*~\s*0x0*800000u?\s*\)\s*', rhs):
+            w = True  # (round NB15: the condition bit set or cleared whole (`c ? (fcr31 | C) : (fcr31 & ~C)`): a write of FCC)
         for x in locs:
             ev.append((at, 'w' if w else 'r', x, ''))
     for m in re.finditer(r'\b(cBit|setC|condBit)\s*\(', t[lo:hi]):
@@ -415,6 +624,8 @@ class Checker:
             for b in bs:
                 ps = param_names(b.params)
                 acc = []
+                ref = LOCAL and re.search(r'&\s*%s\s*\(' % re.escape(name), b.src.t[b.src.t.rfind('\n', 0, b.o) + 1:b.o]) and \
+                    re.fullmatch(r'\{\s*return\s+(?:ctx|c|cx|context)\s*->\s*(?:r|f)\s*\[\s*\w+\s*\]\s*;\s*\}', b.src.t[b.o:b.c + 1])
                 for pos, k, loc, txt in raw_events(b.src, b.o, b.c, s.cst[b.src.path]):
                     if loc is None and k in 'rw':
                         isf = txt.startswith('f:')
@@ -422,7 +633,7 @@ class Checker:
                         base = re.sub(r'\s*\+\s*\d+$', '', txt)
                         off = int(re.search(r'\+\s*(\d+)$', txt).group(1)) if re.search(r'\+\s*(\d+)$', txt) else 0
                         if base in ps:
-                            acc.append((ps.index(base), k, 'f' if isf else 'g', off))
+                            acc.append((ps.index(base), 'ref' if ref else k, 'f' if isf else 'g', off))
                 if acc:
                     out[name] = acc
         return out
@@ -455,7 +666,18 @@ class Checker:
                     args = split_top(S.t[ca[2] + 1:ca[3]])
                     for i, k, gf, off in ACC[w]:
                         n = regno(args[i], s.cst[S.path]) if i < len(args) else None
-                        ev.append((at, k, None if n is None else (n + off if gf == 'g' else A.F + n + off)))
+                        loc = None if n is None else (n + off if gf == 'g' else A.F + n + off)
+                        if k == 'ref':
+                            # (round NB15: `float &f(int r) { return ctx->f[r]; }`: `f(n) = ..` writes it, `f(n) op= ..` reads and writes it)
+                            rest = S.t[ca[3] + 1:ca[3] + 8]
+                            if re.match(r'\s*=(?!=)', rest):
+                                ev.append((at, 'w', loc))
+                            else:
+                                ev.append((at, 'r', loc))
+                                if re.match(r'\s*(?:[-+*/|&^]|<<|>>)=', rest):
+                                    ev.append((at + 1, 'w', loc))
+                            continue
+                        ev.append((at, k, loc))
             elif w in FN:
                 ev.append((at, 'l', w))
         for m in BARRIER.finditer(S.t, lo, hi):
@@ -503,6 +725,45 @@ class Checker:
                     out |= s.wholereads(p, x, seen, why)
         return out
 
+    def localrw(s, p, name, why, S=None, at=None):
+        """round NB15 (NB15_LOCAL): a function of the file as its call sees it: (the registers it reads before writing them, Checker.scan over
+        its body with its own calls of the file's functions the same way; the registers it writes on every way to its first return). Every
+        definition of the name (overloads, the methods of other classes) counts: the union of the reads, the intersection of the writes.
+        A function already being read (recursion): wholereads, no writes."""
+        defs = s.fns[p].get(name, [])
+        if S is not None:
+            # a lambda defined in the function the call is in (the nearest before it): that one only
+            encl = [b for b in S.enclosing(at) if b.kind in ('fn', 'lambda')]
+            mine = [b for b in defs if b.kind == 'lambda' and b.src is S and b.o < at and encl and encl[0].o < b.o < encl[0].c]
+            if mine:
+                defs = [max(mine, key=lambda b: b.o)]
+        key = (p, name, tuple(sorted((id(b.src), b.o) for b in defs)))
+        memo = s.__dict__.setdefault('_lrw', {})
+        if key in memo:
+            r, k, w = memo[key]
+            why.extend(w)
+            return r, k
+        busy = s.__dict__.setdefault('_lrwbusy', set())
+        if key in busy:
+            return s.wholereads(p, name, set(), why), set()
+        busy.add(key)
+        reads, kills, w = set(), None, []
+        try:
+            for b in defs:
+                if b.kind not in ('fn', 'lambda'):
+                    continue
+                r, k = s.scan(p, b.src, b.o + 1, b.c, True, w, True, name)
+                reads |= r
+                kills = set(k) if kills is None else kills & k
+            if not defs:
+                reads = s.wholereads(p, name, set(), w)
+        finally:
+            busy.discard(key)
+        kills = kills or set()
+        memo[key] = (reads, kills, list(w))
+        why.extend(w)
+        return reads, kills
+
     def ins(s, g, why):
         ins = (g.IN if g is not None and not g.bad else A.ARGS) & ~A.BASE
         if g is None or g.bad:
@@ -523,19 +784,24 @@ class Checker:
         base = d = 0
         q, barrier = lo, False
         goto_seen, skip_to, stop_at = False, -1, None
+        s.lastcertain = False  # (round NB15, NB15_LOOPFLOW: a `return` ends every way, with no continue / goto / break-skip before it)
+        cont_seen = skipped = False
         # (round NB14, NB14_NEST: a block opened after the start keeps its own writes: a read later in the same block, on the way through
         # it, comes after them; they are dropped when it closes. A switch's block is entered at its labels: each case / default starts
         # again from the writes before the switch)
         nest = []  # [(the block's open position, its writes)] for the blocks opened since the start and not closed
-        byopen = s.byopen(S) if NEST else {}
+        byopen = s.byopen(S) if (NEST or LOCAL) else {}
 
         def cur():
             return nest[-1][1] if nest else killed
-        ev = s.events(p, lo, hi, S) + [(m.start(), 'ret', None) for m in re.finditer(r'\breturn\b', S.t[lo:hi])]
+        ev = s.events(p, lo, hi, S) + [(s.retpos(S, lo, m), 'ret', None) for m in re.finditer(r'\breturn\b', S.t[lo:hi])]
         ev = [(e[0] + (lo if e[1] == 'ret' else 0), e[1], e[2]) for e in ev]
         lam = [(b.o, b.c) for b in S.fn if b.kind == 'lambda' and lo <= b.o < hi]  # (a lambda defined here runs where it is called)
         ev = [e for e in ev if not any(o < e[0] < c for o, c in lam)]
         ev.sort(key=lambda e: e[0])
+        # (round NB15, NB15_LOCAL: `if (..) {A} else {B}` with no return / break / continue / goto / case inside either: what both
+        # write holds after it)
+        opened, thenw, nexit = {}, {}, 0
         for at, k, x in ev:
             if stop_at is not None and at > stop_at:
                 break
@@ -545,28 +811,49 @@ class Checker:
                     d += 1
                     if NEST:
                         nest.append((q, set(cur())))
+                        opened[q] = nexit
                 elif ch == '}':
                     d -= 1
                     if nest:
-                        nest.pop()
+                        o, ws = nest.pop()
+                        bl = byopen.get(o) if LOCAL else None
+                        if bl is not None and bl.kind == 'block' and opened.get(o) == nexit and not barrier and (nest or d == base):
+                            cur().update(ws)  # (round NB15: a plain `{ .. }` runs whole: its writes hold after it)
+                        if bl is not None and opened.get(o) == nexit:
+                            if bl.kind == 'ctl:if' and re.match(r'\s*else\s*\{', S.t[q + 1:q + 60]) and not s.unbraced(S, bl.head):
+                                thenw[S.t.find('{', q + 1)] = ws
+                            elif bl.kind == 'ctl:else' and o in thenw and not barrier and (nest or d == base):
+                                cur().update(thenw.pop(o) & ws)
                     base = min(base, d)
                 q += 1
+            if k in ('ret', 'b'):
+                nexit += 1
             if at < skip_to:
                 continue
             if k == 'ret':
-                if out is None:
+                if LOCAL:
+                    # (round NB15: what holds at every return: the writes on the way to each one, nested blocks' included)
+                    out = set(cur()) if out is None else out & cur()
+                elif out is None:
                     out = set(killed)
                 if flow and not goto_seen and d == base and stop_at is None and not s.unbraced(S, at):
                     e = S.t.find(';', at)
                     stop_at = e if e >= 0 else hi  # (round NB14: the way ends after this return's statement)
+                    s.lastcertain = not cont_seen and not skipped
                 continue
             if k == 'b' and x == 'goto':
                 goto_seen = True
+            if k == 'b' and x == 'continue':
+                cont_seen = True
             if k == 'b' and x == 'break' and flow and not goto_seen and d == base and not s.unbraced(S, at):
                 tg = [b for b in S.enclosing(at) if b.kind in ('ctl:switch', 'ctl:for', 'ctl:while', 'ctl:do')]
                 if tg and tg[-1].c <= hi:
                     skip_to = tg[-1].c  # (round NB14: on to the end of the switch / loop this break leaves)
+                    if tg[-1].kind != 'ctl:switch':
+                        skipped = True
                     continue
+            if k == 'b' and x == 'break' and tg_loop(S, at):
+                skipped = True  # (round NB15: a break that may leave a loop: the way can go on past the loop)
             if k == 'b' and x in ('case', 'default') and nest:
                 # (a label of a switch opened after the start: that block and the ones in it start again from the writes before it)
                 for i in range(len(nest) - 1, -1, -1):
@@ -610,14 +897,34 @@ class Checker:
                     cur().update(pre)
                 got = {y for y in s.ins(g, why) if y not in cur() and y not in pre}
                 reads |= got
+                if RESULTS and here and g is not None and not g.bad:
+                    # (round NB15: the results the callee always sets, in its interface: written by the call, recompiled or native)
+                    cur().update({y for y in (2, A.F) if g.MUST >> y & 1 and (g.OUT & g.MAY) >> y & 1})
                 if DEBUG and got:
                     print('  call %s reads %s at %s:%d' % (x, ' '.join(A.locname(y) for y in sorted(got)), os.path.basename(S.path), S.t.count('\n', 0, at) + 1), file=sys.stderr)
             elif k == 'l' and x != fname:
-                got = {y for y in s.wholereads(p, x, set(), why) if y not in cur()}
+                if LOCAL:
+                    lr, lk = s.localrw(p, x, why, S, at)
+                    got = {y for y in lr if y not in cur()}
+                    if here:
+                        cur().update(lk)
+                else:
+                    got = {y for y in s.wholereads(p, x, set(), why) if y not in cur()}
                 reads |= got
                 if DEBUG and got:
                     print('  local %s reads %s at %s:%d' % (x, ' '.join(A.locname(y) for y in sorted(got)), os.path.basename(S.path), S.t.count('\n', 0, at) + 1), file=sys.stderr)
+        if LOCAL and out is not None and stop_at is None:
+            out &= killed  # (round NB15: and the way past the last return, to the end of the span)
         return reads, (killed if out is None else out)
+
+    @staticmethod
+    def retpos(S, lo, m):
+        """a `return`'s event: at its keyword; round NB15 (NB15_LOCAL): at the end of its statement, after the calls in its expression
+        (`return finish(1u);`: finish's writes come before the return)"""
+        if not LOCAL:
+            return m.start()
+        e = S.t.find(';', lo + m.end())
+        return (e - lo) if e >= 0 else m.start()
 
     @staticmethod
     def byopen(S):
@@ -664,7 +971,9 @@ class Checker:
         # (round NB14: an unbraced loop around the call's statement or around a block that holds it runs it again too: no flow rule then)
         ul = bool(re.search(r'\b(for|while|do)\b', S.t[S.stmt_start(pos):pos])) or any(
             b.o > F.o and re.search(r'\b(for|while|do)\b', S.t[S.stmt_start(b.head):b.head]) for b in encl)
-        reads, killed = s.scan(p, S, end + 1, F.c, True, why, used, F.name, flow=FLOW and not loops and not ul)
+        reads, killed = s.scan(p, S, end + 1, F.c, True, why, used, F.name, flow=FLOW and (LOOPFLOW or not loops) and not ul)
+        if loops and LOOPFLOW and s.lastcertain:
+            loops = []  # (round NB15: a return ends every way from the call: no loop runs it again)
         if loops and NEST:
             # (round NB14: every loop around the call runs again: its header, then its body from the top to the call, the body's own
             # writes before a read counting)
@@ -691,7 +1000,10 @@ class Checker:
             want = set()
             for r in rs:
                 g = s.P.fns.get(r)
-                want |= {x for x in list(range(32)) + list(range(A.F, A.F + 32)) if g is not None and g.OUT >> x & 1} if g is not None else {2, 3, A.F}
+                w1 = {x for x in list(range(32)) + list(range(A.F, A.F + 32)) if g is not None and g.OUT >> x & 1} if g is not None else {2, 3, A.F}
+                if RDEAD:
+                    w1 -= rdead().get(r, set())  # (round NB15: results nobody reads, tools/nb15_resultdead.py)
+                want |= w1
             reads |= {x for x in (want if rs else (2, 3, A.F)) if x not in killed}
             if DEBUG:
                 print('  entry %s registered %s: reads %s' % (F.name, ' '.join('%x' % r for r in rs), ' '.join(A.locname(x) for x in sorted(want if rs else (2, 3, A.F)) if x not in killed)), file=sys.stderr)
@@ -958,6 +1270,23 @@ class Checker:
                 return False, 'reads %s after a call in %s (the callee may change it%s)' % (
                     ' '.join(A.locname(x) for x in sorted(risky)), os.path.basename(q), '' if not risky & {2, A.F} else '; v0 / f0 not always set')
         return True, '%d call%s in %s' % (len(sites), 's' if len(sites) > 1 else '', ' '.join(sorted({os.path.basename(q) for q, _, _ in sites})))
+
+
+_RDEAD = None
+
+
+def rdead():
+    """round NB15: docs/nb15_resultdead.txt: address -> the result locations (v0 / f0) its return hands to no reader"""
+    global _RDEAD
+    if _RDEAD is None:
+        _RDEAD = {}
+        p = os.path.join(os.path.dirname(TOOLS), 'docs', 'nb15_resultdead.txt')
+        if os.path.exists(p):
+            for l in open(p):
+                if l.strip() and l[0] != '#':
+                    w = l.split('#')[0].split()
+                    _RDEAD[int(w[0], 16)] = {2 if r == 'v0' else A.F for r in w[1].split(',') if r in ('v0', 'f0')}
+    return _RDEAD
 
 
 def hand_files(T):

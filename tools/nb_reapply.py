@@ -166,6 +166,10 @@ def text_slots(T, starts, write=True, cache=None):
     # nb_decomp.py converts the MIPS and nb_apply.py deletes the z2 text, so converting it would bring the old body back (build n2:
     # the stream's seeks never reached the disc reader, GAMECORE's modules were read from the wrong place, the boot hung)
     gen_ns = set('a4v a4 a4m a4n arena z2 z2c z2f pf g std lib typed'.split())
+    if os.environ.get('NB15_Z2NB', '1') == '1':
+        # (round NB15: nb:: are the generated natives (nb_native_*.cpp), which the z2 views call once an apply has converted a function:
+        # no hand host code. Without this, today's tree held every converted function a z2 view names. NB15_Z2NB=0: the rule before)
+        gen_ns.add('nb')
     for p in sorted(glob.glob(T + '/game/overrides/z2_*.inc')):
         t = open(p, errors='replace').read()
         heads = list(re.finditer(r'^// (\w+) \(0x([0-9a-f]+)\): ', t, re.M))
