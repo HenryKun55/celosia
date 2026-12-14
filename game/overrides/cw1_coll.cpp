@@ -5,6 +5,7 @@
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
 #include "pf1_ab.h"
+#include "pf15_camera.h"
 #include "sotc_worker.h"
 
 #include <atomic>
@@ -100,10 +101,29 @@ namespace cw1
     uint32_t g_flushes[kWorks], g_flushesAll = 1;
     inline uint32_t workSlot(uint32_t work) { return (work * 0x9E3779B1u) >> 22; }
     inline uint32_t flushesOf(uint32_t work) { return g_flushes[workSlot(work)] + g_flushesAll; }
-    void flushed(uint32_t work) { ++g_flushes[workSlot(work)]; }
-    void flushedAll() { ++g_flushesAll; }
+    extern uint32_t g_pf15Epoch;
+    void flushed(uint32_t work)
+    {
+        ++g_flushes[workSlot(work)];
+        g_pf15Epoch += 1u << 20; // (round PF15: a skinned object's work flushed: its pose moves on; the camera's window is not used again)
+    }
+    void flushedAll()
+    {
+        ++g_flushesAll;
+        g_pf15Epoch += 1u << 20;
+    }
 
-    void begin() { ++g_query; }
+    uint32_t g_pf15Epoch = 0; // round PF15: the queries begun outside the camera's segment tests (+ 2^20 x the works flushed)
+    __attribute__((noinline)) void begin()
+    {
+        ++g_query;
+        if (pf15::g_site == 0u)
+        {
+            ++g_pf15Epoch; // (a query of the game's logic: the camera's window is not used again)
+            if (pf15::probe::on())
+                pf15::probe::between(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(__builtin_return_address(0))), pf15::g_segRa);
+        }
+    }
 
     namespace pf8probe
     {
@@ -3376,6 +3396,39 @@ for (int k = 0; k < 3; ++k)
                 segTry(r, part, name, true);
             }
         }
+        // A part whose surfaces' sphere the segment met (and the part judge passed): the tree's leaves, or every surface.
+        void segPartSurfaces(SegRun &r, const coll::DB &db, uint32_t cls, int32_t part, const coll::Part &p, float scale)
+        {
+            pf14::probe::count(pf14::probe::kSegSurf);
+            if (db.tree != 0u)
+            {
+                const float sx = scale, sy = real(cls + 0x94u), sz = real(cls + 0x98u);
+                const float least = fmn(std::fabs(sx), fmn(std::fabs(sy), std::fabs(sz)));
+                if (least > 0.0f)
+                {
+                    const uint32_t at = static_cast<uint32_t>(part) * 0x40u;
+                    const coll::Tree &tree = *in<const coll::Tree>(db.tree);
+                    const coll::Part &p0 = in<const coll::Part>(db.parts)[0];
+                    const SegTree w{tree, tree.oldNodes != 0u ? Format::wide : db.kind < 3 ? Format::half : Format::byte, meshOf(db.tree, p0), p0,
+                                    matrixAt(word(cls + coll::layout::kPartInverse) + at), {sx, sy, sz}, sx, std::fabs(real(cls + 0x9Cu)) / least,
+                                    sx == sy && sy == sz};
+                    const pf8probe::Scope probeTree(pf8probe::kSegTree);
+                    const pf14::probe::Scope probeWalk14(pf14::probe::kUsSegWalk);
+                    segWalk(r, w);
+                }
+            }
+            else
+                for (int32_t k = 0; k < p.surfaceCount; ++k)
+                    segTry(r, static_cast<uint32_t>(part), static_cast<uint32_t>(k) | (static_cast<uint32_t>(part) << 24) | 0x80000000u, false);
+        }
+        // A part whose skinned group's sphere the segment met (and the part judge passed).
+        void segPartSkin(SegRun &r, const coll::DB &db, int32_t part, const coll::Part &p, float scale)
+        {
+            const pf8probe::Scope probeSkin(pf8probe::kSegSkin);
+            const pf14::probe::Scope probeSkin14(pf14::probe::kUsSegSkin);
+            pf14::probe::count(pf14::probe::kSegSkinNear);
+            segSkinned(r, db, p, static_cast<uint32_t>(part), scale);
+        }
         void segObject(SegRun &r, uint32_t object)
         {
             ++g_stats.segObjects;
@@ -3408,41 +3461,159 @@ for (int k = 0; k < 3; ++k)
                     const V3 c = matrixAt(bones + at).point({p.sphereCentre.x, p.sphereCentre.y, p.sphereCentre.z});
                     const float rad = p.sphereRadius * scale;
                     if (nearRun(r, c, rad) && (!r.s.part || r.s.ask(r.s.host, 1, object, cls, static_cast<uint32_t>(part), 0u, c, rad)))
-                    {
-                        pf14::probe::count(pf14::probe::kSegSurf);
-                        if (db.tree != 0u)
-                        {
-                            const float sx = scale, sy = real(cls + 0x94u), sz = real(cls + 0x98u);
-                            const float least = fmn(std::fabs(sx), fmn(std::fabs(sy), std::fabs(sz)));
-                            if (least > 0.0f)
-                            {
-                                const coll::Tree &tree = *in<const coll::Tree>(db.tree);
-                                const coll::Part &p0 = in<const coll::Part>(db.parts)[0];
-                                const SegTree w{tree, tree.oldNodes != 0u ? Format::wide : db.kind < 3 ? Format::half : Format::byte, meshOf(db.tree, p0), p0,
-                                                matrixAt(word(cls + coll::layout::kPartInverse) + at), {sx, sy, sz}, sx, std::fabs(real(cls + 0x9Cu)) / least,
-                                                sx == sy && sy == sz};
-                                const pf8probe::Scope probeTree(pf8probe::kSegTree);
-                                const pf14::probe::Scope probeWalk14(pf14::probe::kUsSegWalk);
-                                segWalk(r, w);
-                            }
-                        }
-                        else
-                            for (int32_t k = 0; k < p.surfaceCount; ++k)
-                                segTry(r, static_cast<uint32_t>(part), static_cast<uint32_t>(k) | (static_cast<uint32_t>(part) << 24) | 0x80000000u, false);
-                    }
+                        segPartSurfaces(r, db, cls, part, p, scale);
                 }
                 if (p.skinCount != 0)
                 {
                     const V3 c = matrixAt(bones + at).point({p.skinCentre.x, p.skinCentre.y, p.skinCentre.z});
                     const float rad = p.skinRadius * scale;
                     if (nearRun(r, c, rad) && (!r.s.part || r.s.ask(r.s.host, 1, object, cls, static_cast<uint32_t>(part), 1u, c, rad)))
-                    {
-                        const pf8probe::Scope probeSkin(pf8probe::kSegSkin);
-                        const pf14::probe::Scope probeSkin14(pf14::probe::kUsSegSkin);
-                        pf14::probe::count(pf14::probe::kSegSkinNear);
-                        segSkinned(r, db, p, static_cast<uint32_t>(part), scale);
-                    }
+                        segPartSkin(r, db, part, p, scale);
                 }
+            }
+        }
+
+        // ---- Round PF15 (SOTC_PF15_GATHER / _LATE): the camera's segment tests of one camera update read the group's objects
+        // gathered once. A window: the game frame, the group, the count of other queries begun (none may run between: they belong
+        // to the game's logic, which moves things), no guest code run by a camera test's judges since it was made. Each entry is
+        // made when the window's first segment reaches the object, from what segObject reads there (the class without guest
+        // code, its two enable bytes, the model, the scale, the position, the parts' spheres in world space through the part
+        // matrices); the next segments of the window take it from there. The order of everything that has state (the judges,
+        // the walks, the skinned parts, the triangle cache) is segObject's. LATE: an always-native judge (reading memory only)
+        // asked after the bound test, not before (an object out of the bound never needed its answer).
+        namespace pf15w
+        {
+            enum : uint8_t
+            {
+                kOff,  // no class or not enabled: segObject returns after the judge and the class
+                kOn,   // gathered
+                kSlow, // the class needs the game's GetLayoutClass (a guest call): segObject itself, every time
+            };
+            struct Part
+            {
+                int32_t part;
+                uint8_t surf, skin;
+                V3 sc, kc;
+                float sr, kr;
+            };
+            struct Obj
+            {
+                uint32_t object, cls;
+                const coll::DB *db;
+                float scale, rad;
+                V3 pos;
+                uint32_t first, count;
+                uint8_t kind;
+                bool bound; // db.radius != 0
+            };
+            struct Window
+            {
+                uint64_t frame = ~0ull;
+                uint32_t group = 0, epoch = 0;
+                bool dirty = true;
+                std::vector<Obj> objs;
+                std::vector<Part> parts;
+            };
+            Window g_wins[2]; // (the camera's two groups: its move group and its visible group)
+        }
+        void pf15Gather(pf15w::Obj &o, pf15w::Window &w, const Segment &s, uint32_t object)
+        {
+            o = pf15w::Obj{};
+            o.object = object;
+            o.first = static_cast<uint32_t>(w.parts.size());
+            uint32_t cls = 0u;
+            if (!s.classPure(s.host, object, cls))
+            {
+                o.kind = pf15w::kSlow;
+                return;
+            }
+            if (cls == 0u || *in<const int8_t>(cls + coll::layout::kEnableA) == 0 || *in<const int8_t>(cls + coll::layout::kEnableB) == 0)
+            {
+                o.kind = pf15w::kOff;
+                return;
+            }
+            o.kind = pf15w::kOn;
+            o.cls = cls;
+            o.db = modelOf(cls);
+            o.scale = real(cls + coll::layout::kScale);
+            o.bound = o.db->radius != 0.0f;
+            o.pos = vec(word(cls + coll::layout::kPosition));
+            o.rad = o.db->radius * o.scale;
+            const uint32_t bones = word(cls + coll::layout::kPartWorld);
+            for (int32_t part = 0; part < o.db->partCount; ++part)
+            {
+                const coll::Part &p = in<const coll::Part>(o.db->parts)[part];
+                if (p.vertices == 0u)
+                    continue;
+                pf15w::Part q{};
+                q.part = part;
+                const uint32_t at = static_cast<uint32_t>(part) * 0x40u;
+                q.surf = p.surfaceCount != 0;
+                q.skin = p.skinCount != 0;
+                if (q.surf)
+                    q.sc = matrixAt(bones + at).point({p.sphereCentre.x, p.sphereCentre.y, p.sphereCentre.z}), q.sr = p.sphereRadius * o.scale;
+                if (q.skin)
+                    q.kc = matrixAt(bones + at).point({p.skinCentre.x, p.skinCentre.y, p.skinCentre.z}), q.kr = p.skinRadius * o.scale;
+                w.parts.push_back(q);
+            }
+            o.count = static_cast<uint32_t>(w.parts.size()) - o.first;
+        }
+        bool pf15SameObj(const pf15w::Obj &a, const pf15w::Part *pa, const pf15w::Obj &b, const pf15w::Part *pb)
+        {
+            if (a.object != b.object || a.kind != b.kind)
+                return false;
+            if (a.kind != pf15w::kOn)
+                return true;
+            if (a.cls != b.cls || a.db != b.db || std::memcmp(&a.scale, &b.scale, 4) != 0 || std::memcmp(&a.rad, &b.rad, 4) != 0 ||
+                std::memcmp(&a.pos, &b.pos, sizeof a.pos) != 0 || a.bound != b.bound || a.count != b.count)
+                return false;
+            for (uint32_t k = 0; k < a.count; ++k)
+            {
+                const pf15w::Part &x = pa[k], &y = pb[k];
+                if (x.part != y.part || x.surf != y.surf || x.skin != y.skin)
+                    return false;
+                if (x.surf && (std::memcmp(&x.sc, &y.sc, sizeof x.sc) != 0 || std::memcmp(&x.sr, &y.sr, 4) != 0))
+                    return false;
+                if (x.skin && (std::memcmp(&x.kc, &y.kc, sizeof x.kc) != 0 || std::memcmp(&x.kr, &y.kr, 4) != 0))
+                    return false;
+            }
+            return true;
+        }
+        // segObject on a gathered object: the same answers, the same calls with state, in the same order.
+        void segObjectGathered(SegRun &r, const pf15w::Obj &o, const pf15w::Part *parts, bool late)
+        {
+            ++g_stats.segObjects;
+            pf14::probe::count(pf14::probe::kSegObjects);
+            const pf8probe::Scope probe(pf8probe::kSegObj);
+            const bool judgeLate = late && r.s.judgePure;
+            if (o.kind == pf15w::kOff)
+            {
+                // (segObject: the judge, then the class: 0 or not enabled; a judge that is only a read changes nothing)
+                if (r.s.object && !r.s.judgePure)
+                    (void)r.s.ask(r.s.host, 0, o.object, 0u, 0u, 0u, {}, 0.0f);
+                return;
+            }
+            if (r.s.object && !judgeLate && !r.s.ask(r.s.host, 0, o.object, 0u, 0u, 0u, {}, 0.0f))
+                return;
+            r.object = o.object;
+            r.cls = o.cls;
+            if (o.bound && !nearRun(r, o.pos, o.rad))
+                return;
+            if (r.s.object && judgeLate && !r.s.ask(r.s.host, 0, o.object, 0u, 0u, 0u, {}, 0.0f))
+                return;
+            pf14::probe::count(pf14::probe::kSegBound);
+            const coll::DB &db = *o.db;
+            for (uint32_t k = 0; k < o.count; ++k)
+            {
+                const pf15w::Part &q = parts[k];
+                const coll::Part &p = in<const coll::Part>(db.parts)[q.part];
+                ++g_stats.segParts;
+                pf8probe::count(pf8probe::kSegParts);
+                pf14::probe::count(pf14::probe::kSegParts);
+                if (q.surf && nearRun(r, q.sc, q.sr) && (!r.s.part || r.s.ask(r.s.host, 1, o.object, o.cls, static_cast<uint32_t>(q.part), 0u, q.sc, q.sr)))
+                    segPartSurfaces(r, db, o.cls, q.part, p, o.scale);
+                if (q.skin && nearRun(r, q.kc, q.kr) && (!r.s.part || r.s.ask(r.s.host, 1, o.object, o.cls, static_cast<uint32_t>(q.part), 1u, q.kc, q.kr)))
+                    segPartSkin(r, db, q.part, p, o.scale);
             }
         }
     }
@@ -3473,6 +3644,25 @@ for (int k = 0; k < 3; ++k)
         const pf8probe::Scope probe(pf8probe::kSeg);
         const pf14::probe::Scope probe14(pf14::probe::kUsSeg);
         pf14::probe::count(pf14::probe::kSegCalls);
+        if (__builtin_expect(pf15::check(), 0) && pf15::g_site != 0u && !pf15::g_old)
+        {
+            // SOTC_PF15_CHECK: a camera segment with GATHER / LATE (as switched), then without them (the game goes on from that
+            // answer): hit or not, the surface's name, the touch (point, u, v, plane) and the triangle's geometry bit for bit.
+            SegmentHit first;
+            const bool any = segmentRun(s, first);
+            const Triangle firstT = any ? *first.t : Triangle{};
+            pf15::g_old = true;
+            const bool any2 = segmentRun(s, hit);
+            pf15::g_old = false;
+            const bool same = any == any2 && (!any || (firstT.object == hit.t->object && firstT.word == hit.t->word && sameGeometry(firstT, *hit.t) &&
+                                                       std::memcmp(&first.touch, &hit.touch, sizeof hit.touch) == 0));
+            char line[160];
+            if (!same)
+                std::snprintf(line, sizeof line, "site %08x: new %d %08x/%08x, old %d %08x/%08x", pf15::g_site, any ? 1 : 0, any ? firstT.object : 0u,
+                              any ? firstT.word : 0u, any2 ? 1 : 0, any2 ? hit.t->object : 0u, any2 ? hit.t->word : 0u);
+            pf15::checked(pf15::kChkSeg, same, same ? nullptr : line);
+            return any2;
+        }
         if (__builtin_expect(pf14::check(), 0))
         {
             // SOTC_PF14_CHECK: the segment with this round's changes, then without them (the game goes on from that answer): hit or
@@ -3582,6 +3772,65 @@ for (int k = 0; k < 3; ++k)
         r.terms();
         const coll::GroupLink *links = in<const coll::GroupLink>(coll::kGroupLinks);
         uint32_t steps = 0;
+        if (pf15::g_site != 0u && s.classPure != nullptr && pf15::active(pf15::kGather))
+        {
+            // Round PF15: the camera's segment through the window (made by its first segment, as segObject reaches each object)
+            const uint64_t frame = sotc_decomp::g_gameFrame;
+            pf15w::Window &w = pf15w::g_wins[0].group == s.group ? pf15w::g_wins[0] : pf15w::g_wins[1].group == s.group ? pf15w::g_wins[1]
+                               : pf15w::g_wins[0].frame != frame || pf15w::g_wins[0].epoch != g_pf15Epoch ? pf15w::g_wins[0] : pf15w::g_wins[1];
+            const int why = w.group != s.group ? 1 : w.frame != frame ? 2 : ((w.epoch ^ g_pf15Epoch) & 0xFFFFFu) != 0u ? 3 : w.epoch != g_pf15Epoch ? 6 : w.dirty ? 4 : 0;
+            if (why != 0)
+            {
+                w.objs.clear();
+                w.parts.clear();
+                w.frame = frame, w.group = s.group, w.epoch = g_pf15Epoch, w.dirty = false;
+            }
+            if (pf15::probe::on())
+                pf15::probe::window(why);
+            const bool late = pf15::active(pf15::kLate), check = pf15::check();
+            size_t j = 0;
+            bool lost = false; // the group's objects are not the window's any more: segObject from here on
+            for (uint32_t i = *in<const coll::u16>(s.group); i != 0u && steps < 0x10000u; i = links[i].next, ++steps)
+            {
+                if (links[i].deleting != 0u || (*in<const coll::u16>(links[i].object + coll::object::kFlags) & 1u) != 0u)
+                    continue;
+                const uint32_t object = links[i].object;
+                if (!lost && j == w.objs.size())
+                {
+                    w.objs.emplace_back();
+                    pf15Gather(w.objs.back(), w, s, object);
+                }
+                else if (!lost && w.objs[j].object != object)
+                {
+                    lost = true, w.dirty = true;
+                    if (pf15::probe::on())
+                        pf15::probe::window(5);
+                }
+                if (lost)
+                {
+                    segObject(r, object);
+                    continue;
+                }
+                const pf15w::Obj &o = w.objs[j++];
+                if (__builtin_expect(check, 0))
+                {
+                    // (SOTC_PF15_CHECK: the entry against what segObject reads now, bit for bit)
+                    pf15w::Window fresh;
+                    pf15w::Obj f;
+                    pf15Gather(f, fresh, s, object);
+                    const bool same = pf15SameObj(o, w.parts.data() + o.first, f, fresh.parts.data() + f.first);
+                    char line[64];
+                    if (!same)
+                        std::snprintf(line, sizeof line, "object %08x site %08x", object, pf15::g_site);
+                    pf15::checked(pf15::kChkWin, same, same ? nullptr : line);
+                }
+                if (o.kind == pf15w::kSlow)
+                    segObject(r, object);
+                else
+                    segObjectGathered(r, o, w.parts.data() + o.first, late);
+            }
+            return r.any;
+        }
         for (uint32_t i = *in<const coll::u16>(s.group); i != 0u && steps < 0x10000u; i = links[i].next, ++steps)
         {
             if (links[i].deleting != 0u || (*in<const coll::u16>(links[i].object + coll::object::kFlags) & 1u) != 0u)
@@ -3590,6 +3839,11 @@ for (int k = 0; k < 3; ++k)
         }
         return r.any;
     }
+    }
+    // Round PF15: the camera's test ran guest code (a judge by call): its window is not used again.
+    void pf15Dirty() { pf15w::g_wins[0].dirty = pf15w::g_wins[1].dirty = true; }
+    namespace
+    {
     }
     // Round PF7: a character's geometry ended (decomp_scriptvm3's charaGeometry): its posed parts to the worker when it has any.
     void pf7Kick(uint8_t *rdram, PS2Runtime *runtime, uint32_t object) { pf7::kick(rdram, runtime, object); }

@@ -161,6 +161,10 @@ namespace cw1
         // 2: a surface's sphere (rigid: word = the surface's name; skinned: word 0x40000000 | name); 3: a surface's name
         bool (*ask)(void *host, int kind, uint32_t object, uint32_t cls, uint32_t part, uint32_t word, V3 centre, float radius) = nullptr;
         uint32_t (*classOf)(void *host, uint32_t object) = nullptr; // the object's layout class (GetLayoutClass), 0: none
+        // Round PF15: the class without guest code (false: classOf would call the game's GetLayoutClass); the object judge always
+        // answered natively and only reading memory (so it may be asked after the object's bound test: SOTC_PF15_LATE)
+        bool (*classPure)(void *host, uint32_t object, uint32_t &cls) = nullptr;
+        bool judgePure = false;
     };
     struct SegmentHit
     {
@@ -169,6 +173,8 @@ namespace cw1
     };
     // True when something was hit: the nearest hit (the triangle, its point, u / v).
     bool segment(const Segment &s, SegmentHit &hit);
+    // Round PF15: the camera's segment test ran guest code (a judge by call): the camera's gathered window is not used again.
+    void pf15Dirty();
 
     // cw1_entries.cpp: the game's entries
     void install(PS2Runtime &runtime);

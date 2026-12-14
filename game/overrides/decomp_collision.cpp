@@ -37,6 +37,7 @@
 #include "sotc_pf141.h"
 #include "runtime/ps2_diag.h"
 #include "lines67.h"
+#include "pf15_camera.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -3886,8 +3887,73 @@ namespace decomp_collision
         }
     }
 
+    namespace ct1seg
+    {
+        // (below) ClipCollisionDirectCallBack's body on its arguments: the record a0, the end points a1 / a2, the group a3, the four
+        // judges t0-t3, the callee's sp (its first stack word the judges' user word) and its return address (the PF4 log's caller).
+        bool core(const G g, uint32_t record, uint32_t start, uint32_t end, uint32_t group, const uint32_t filter[4], uint32_t spIn, uint32_t ra);
+    }
+    void directCallBackSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    // Round PF15 (SOTC_PF15_CHECK=1): one camera_collision_check_direct call the new way (DIRECT, GATHER, LATE as switched), then the
+    // old way (the guest dispatch, every PF15 change off) from the same memory and the same register file: v0, the hit record (0x50
+    // bytes), the judge data (sp .. sp + 0x30) and the register file as the caller finds it (the 32 GPRs, all 128 bits: the camera's
+    // natives read the upper halves of v0 / v1 / a0 after the call; the FPU registers, HI / LO, VU0's vf registers, ACC and Q)
+    // compared bit for bit; the game goes on from the old way's answer.
+    void cameraCheckBoth(const G g, uint32_t ra, uint32_t spIn, uint32_t sp, uint32_t record)
+    {
+        constexpr uint32_t kRec = 0x50u, kJudge = 0x30u;
+        static R5900Context s_before, s_new; // (the game thread's; the camera never runs on the worker)
+        const bool recOk = record != 0u && G::plain(record, kRec) && G::plain(sp, kJudge);
+        uint8_t before[kRec] = {}, recNew[kRec] = {}, judgeNew[kJudge] = {};
+        if (recOk)
+            std::memcpy(before, g.rdram + (record & PS2_RAM_MASK), kRec);
+        std::memcpy(static_cast<void *>(&s_before), g.ctx, sizeof s_before);
+        const uint32_t filters[4] = {GPR_U32(g.ctx, 8), 0u, 0u, GPR_U32(g.ctx, 11)};
+        runsOf(g.runtime) += 2u;
+        const bool anyNew = ct1seg::core(g, record, GPR_U32(g.ctx, 5), GPR_U32(g.ctx, 6), GPR_U32(g.ctx, 7), filters, sp, 0x0140EF8Cu);
+        SET_GPR_U64(g.ctx, 2, anyNew ? 1u : 0u);
+        SET_GPR_U32(g.ctx, 31, ra);
+        SET_GPR_U32(g.ctx, 29, spIn);
+        std::memcpy(static_cast<void *>(&s_new), g.ctx, sizeof s_new);
+        if (recOk)
+        {
+            std::memcpy(recNew, g.rdram + (record & PS2_RAM_MASK), kRec);
+            std::memcpy(judgeNew, g.rdram + (sp & PS2_RAM_MASK), kJudge);
+            std::memcpy(g.rdram + (record & PS2_RAM_MASK), before, kRec);
+        }
+        std::memcpy(static_cast<void *>(g.ctx), &s_before, sizeof s_before);
+        pf15::g_old = true;
+        guestCall(g.rdram, g.ctx, g.runtime, kDirectCallBack, 0x0140EF8Cu, sp);
+        pf15::g_old = false;
+        SET_GPR_U32(g.ctx, 31, ra);
+        SET_GPR_U32(g.ctx, 29, spIn);
+        const R5900Context &o = *g.ctx, &n = s_new;
+        const bool anyOld = GPR_U64(g.ctx, 2) != 0u;
+        const bool regs = std::memcmp(o.r, n.r, sizeof o.r) == 0 && std::memcmp(o.f, n.f, sizeof o.f) == 0 && o.hi == n.hi && o.lo == n.lo &&
+                          o.hi1 == n.hi1 && o.lo1 == n.lo1 && std::memcmp(o.vu0_vf, n.vu0_vf, sizeof o.vu0_vf) == 0 &&
+                          std::memcmp(&o.vu0_acc, &n.vu0_acc, sizeof o.vu0_acc) == 0 && std::memcmp(&o.vu0_q, &n.vu0_q, sizeof o.vu0_q) == 0 && o.fcr31 == n.fcr31;
+        const bool same = anyNew == anyOld && regs && (!recOk || (std::memcmp(recNew, g.rdram + (record & PS2_RAM_MASK), kRec) == 0 &&
+                                                                  std::memcmp(judgeNew, g.rdram + (sp & PS2_RAM_MASK), kJudge) == 0));
+        char line[112];
+        if (!same)
+            std::snprintf(line, sizeof line, "site %08x: new %d, old %d, registers %s%s", ra, anyNew ? 1 : 0, anyOld ? 1 : 0, regs ? "same" : "differ",
+                          recOk ? "" : " (record not compared)");
+        pf15::checked(pf15::kChkCall, same, same ? nullptr : line);
+    }
+
     void cameraCheckDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
+        const uint64_t pf15t0 = pf15::probe::on() ? pf15::probe::now() : 0u;
+        struct Outer
+        {
+            uint32_t ra;
+            uint64_t t0;
+            ~Outer()
+            {
+                if (t0 != 0u)
+                    pf15::probe::outer(ra, pf15::probe::now() - t0);
+            }
+        } pf15outer{GPR_U32(ctx, 31), pf15t0};
         using sotc_decomp::jalTarget;
         using sotc_decomp::relocated;
         if (!sotc_decomp::camCollOn() || jalTarget(rdram, 0x0140EEB0u) != kJudgeCtor || jalTarget(rdram, 0x0140EEE8u) != kCurTarget ||
@@ -3920,7 +3986,23 @@ namespace decomp_collision
         SET_GPR_U64(ctx, 9, 0u);
         SET_GPR_U64(ctx, 10, 0u);
         SET_GPR_U32(ctx, 11, idFilter);
-        guestCall(rdram, ctx, runtime, kDirectCallBack, 0x0140EF8Cu, sp);
+        pf15::g_checkSite = ra;
+        // (round PF15: the host call only where the function table holds ClipCollisionDirectCallBack's native, on the game thread)
+        const bool direct = !ps2_worker::isShell(runtime) && sotc_decomp::guestFunction(runtime, kDirectCallBack) == &directCallBackSw;
+        if (__builtin_expect(pf15::check(), 0) && direct)
+            cameraCheckBoth(g, ra, spIn, sp, memoOut);
+        else if (direct && pf15::active(pf15::kDirect))
+        {
+            // Round PF15 (SOTC_PF15_DIRECT): ClipCollisionDirectCallBack's body called as host code with the arguments set above
+            // (ct1seg::run without the function table's dispatch and the register decoding): the same writes, v0 the same.
+            const uint32_t filters[4] = {filter, 0u, 0u, idFilter};
+            runsOf(runtime) += 2u; // (the guest call's count and ClipCollisionDirectCallBack's entry's, as the dispatch counts them)
+            const bool any = ct1seg::core(g, memoOut, GPR_U32(ctx, 5), GPR_U32(ctx, 6), group, filters, sp, 0x0140EF8Cu);
+            SET_GPR_U64(ctx, 2, any ? 1u : 0u);
+        }
+        else
+            guestCall(rdram, ctx, runtime, kDirectCallBack, 0x0140EF8Cu, sp);
+        pf15::g_checkSite = 0u;
         SET_GPR_U32(ctx, 31, ra);
         SET_GPR_U32(ctx, 29, spIn);
         if (memo)
@@ -5381,12 +5463,14 @@ namespace decomp_collision
             uint32_t sp, start, end, user;
             uint32_t filter[4]; // object, part, surface (sphere), id
             bool matrices;      // the segment's matrices at sp / sp + 0x40 (GetArbitraryDirectionInverseMatrix), for a judge
+            bool guest = false; // round PF15: a judge or the class was asked by a guest call
         };
         void needMatrices(Host &h)
         {
             if (h.matrices)
                 return;
             h.matrices = true;
+            h.guest = true;
             call(h.g, 0x01133548u, 0x0112D5FCu, h.sp, {h.sp + 0x40u, h.sp, h.start, h.end}); // GetArbitraryDirectionInverseMatrix
         }
         inline void putV(const G &g, uint32_t a, cw1::V3 v, float w)
@@ -5409,15 +5493,18 @@ namespace decomp_collision
                 if (objectFilter(g, h.filter[0], object, h.user, pass))
                     return pass != 0u;
                 cw1::pf8probe::count(cw1::pf8probe::kSegAsk0Guest);
+                h.guest = true;
                 call(g, h.filter[0], 0x0112D654u, h.sp, {object, h.user});
                 return GPR_U64(g.ctx, 2) != 0u;
             }
             case 1: // the part judge (its sphere's centre, the segment's two matrices, user)
                 needMatrices(h);
                 putV(g, h.sp + 0xB0u, centre, 1.0f);
+                h.guest = true;
                 call(g, h.filter[1], word != 0u ? 0x0112DD3Cu : 0x0112D880u, h.sp, {h.sp + 0xB0u, h.sp, h.sp + 0x40u, h.user});
                 return GPR_U64(g.ctx, 2) != 0u;
             case 2: // the surface judge: a rigid surface's world boundary (w = 1) and the segment's matrix; a skinned one's (centre, r^2)
+                h.guest = true;
                 if (word & 0x40000000u)
                 {
                     putV(g, h.sp + 0x170u, centre, radius * radius);
@@ -5431,17 +5518,40 @@ namespace decomp_collision
                 }
                 return GPR_U64(g.ctx, 2) != 0u;
             default: // the id judge (the surface's name, user)
+            {
                 g.put32(h.sp + 0x100u, object);
                 g.put32(h.sp + 0x104u, word);
-                return directFilter(g, h.filter[3], h.sp + 0x100u, h.user, 0x0112DC08u, h.sp);
+                const uint64_t runs0 = runsOf(g.runtime);
+                const bool pass = directFilter(g, h.filter[3], h.sp + 0x100u, h.user, 0x0112DC08u, h.sp);
+                if (runsOf(g.runtime) != runs0)
+                    h.guest = true; // (the id judge by call)
+                return pass;
+            }
             }
             (void)cls;
             (void)part;
+        }
+        bool classOfPure(void *host, uint32_t object, uint32_t &cls)
+        {
+            Host &h = *static_cast<Host *>(host);
+            return layoutClass(h.g, object, cls);
+        }
+        // (objectFilter's judges that it always answers itself, reading memory only)
+        bool judgePure(const G g, uint32_t f)
+        {
+            if (f == 0u || !sotc_decomp::camCollOn())
+                return false;
+            return f == kExceptPlural || f == kNotPlayer || (f == kNotCharacter && sotc_decomp::jalTarget(g.rdram, 0x0140FAC0u) == 0x010C0A70u) ||
+                   (f == kNotCharacter2 && sotc_decomp::jalTarget(g.rdram, 0x013D54F8u) == 0x010C0A70u);
         }
         uint32_t classOfObject(void *host, uint32_t object)
         {
             Host &h = *static_cast<Host *>(host);
             const cw1::pf8probe::Scope probe(cw1::pf8probe::kSegClass);
+            uint32_t cls;
+            if (layoutClass(h.g, object, cls))
+                return cls;
+            h.guest = true;
             return layoutClassAny(h.g, object, 0x0112D668u, h.sp);
         }
         // The hit record as ClipCollisionDB writes it: the name, u / v, the point (+0x40, the start's w), the kind (+0x30: 2 a
@@ -5464,10 +5574,9 @@ namespace decomp_collision
             else
                 r.kind = 3;
         }
-        void run(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+        bool core(const G g, uint32_t record, uint32_t start, uint32_t end, uint32_t group, const uint32_t filter[4], uint32_t spIn, uint32_t ra)
         {
-            const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29);
-            const uint32_t record = GPR_U32(ctx, 4), start = GPR_U32(ctx, 5), end = GPR_U32(ctx, 6);
+            uint8_t *const rdram = g.rdram;
             {
                 // Round PF4 (SOTC_PF4_SEGLOG=1): the segment tests counted by caller (ra), printed every 600 game frames.
                 static const bool log = [] { const char *e = ps2_diag::env("SOTC_PF4_SEGLOG"); return e && e[0] == '1'; }();
@@ -5497,7 +5606,7 @@ namespace decomp_collision
                     }
                 }
             }
-            Host h{G{rdram, ctx, runtime}, spIn - 0x270u, start, end, 0u, {GPR_U32(ctx, 8), GPR_U32(ctx, 9), GPR_U32(ctx, 10), GPR_U32(ctx, 11)}, false};
+            Host h{g, spIn - 0x270u, start, end, 0u, {filter[0], filter[1], filter[2], filter[3]}, false};
             h.user = h.g.u32(spIn);
             const coll::Vec4 &a = *reinterpret_cast<const coll::Vec4 *>(rdram + (start & PS2_RAM_MASK));
             const coll::Vec4 &b = *reinterpret_cast<const coll::Vec4 *>(rdram + (end & PS2_RAM_MASK));
@@ -5507,14 +5616,14 @@ namespace decomp_collision
                 uint32_t in[14];
                 std::memcpy(in, &a, 12);
                 std::memcpy(in + 3, &b, 12);
-                in[6] = GPR_U32(ctx, 7), in[7] = h.filter[0], in[8] = h.filter[1], in[9] = h.filter[2], in[10] = h.filter[3], in[11] = h.user;
+                in[6] = group, in[7] = h.filter[0], in[8] = h.filter[1], in[9] = h.filter[2], in[10] = h.filter[3], in[11] = h.user;
                 in[12] = in[13] = 0u;
                 cw1::pf14::probe::segInputs(in, 48);
             }
             cw1::Segment q;
             q.a = {a.x, a.y, a.z};
             q.b = {b.x, b.y, b.z};
-            q.group = GPR_U32(ctx, 7);
+            q.group = group;
             q.object = h.filter[0] != 0u;
             q.part = h.filter[1] != 0u;
             q.sphere = h.filter[2] != 0u;
@@ -5522,10 +5631,41 @@ namespace decomp_collision
             q.host = &h;
             q.ask = ask;
             q.classOf = classOfObject;
+            q.classPure = classOfPure;
+            q.judgePure = judgePure(g, h.filter[0]);
             cw1::SegmentHit hit;
+            // Round PF15: the camera's segment tests (their call site: camera_collision_check_direct's caller, or this caller)
+            const uint32_t site = pf15::cameraRa(ra) ? (ra == 0x0140EF8Cu && pf15::g_checkSite != 0u ? pf15::g_checkSite : ra) : 0u;
+            const uint32_t outerSite = pf15::g_site;
+            pf15::g_site = site;
+            pf15::g_segRa = site == 0u ? ra : 0u;
+            const bool probe = site != 0u && pf15::probe::on();
+            uint64_t t0 = 0u;
+            if (probe)
+            {
+                const float fa[3] = {a.x, a.y, a.z}, fb[3] = {b.x, b.y, b.z};
+                pf15::probe::begin(site, fa, fb, group, h.filter[0]);
+                t0 = pf15::probe::now();
+            }
             const bool any = cw1::segment(q, hit);
+            if (site != 0u && h.guest)
+                cw1::pf15Dirty(); // (a judge or the class ran guest code: the camera's window is made again)
+            if (probe)
+            {
+                const float fp[3] = {any ? hit.touch.point.x : 0.0f, any ? hit.touch.point.y : 0.0f, any ? hit.touch.point.z : 0.0f};
+                pf15::probe::end(any, fp, pf15::probe::now() - t0);
+            }
+            pf15::g_site = outerSite;
+            pf15::g_segRa = 0u;
             if (any)
                 publish(h.g, record, start, hit);
+            return any;
+        }
+        void run(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+        {
+            const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29);
+            const uint32_t filter[4] = {GPR_U32(ctx, 8), GPR_U32(ctx, 9), GPR_U32(ctx, 10), GPR_U32(ctx, 11)};
+            const bool any = core(G{rdram, ctx, runtime}, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U32(ctx, 7), filter, spIn, ra);
             SET_GPR_U32(ctx, 31, ra);
             SET_GPR_U32(ctx, 29, spIn);
             SET_GPR_U64(ctx, 2, any ? 1u : 0u);
