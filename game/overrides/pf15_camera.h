@@ -2,7 +2,7 @@
 // generated functions, nb_native_49 / 51, and is_hit_cam_opt_leave_collision_attribute) on a native path, exact.
 //
 // Switches: SOTC_PF15_<NAME>=0 turns one change off, SOTC_PF15=0 all of them; SOTC_PF15_AB=1 (even game frames) / =2 (even 60-frame
-// blocks) and SOTC_M4_AB's old blocks turn them off on the other side. SOTC_PF15_CHECK=1: each camera segment test run with the
+// blocks) and SOTC_M4_AB's old blocks turn them off on the other side. Defaults: DIRECT on, GATHER and LATE off (=1 turns them on). SOTC_PF15_CHECK=1: each camera segment test run with the
 // changes, then without them (the game goes on from the second), compared bit for bit ([pf15chk] lines). SOTC_PF15_PROBE=<frames>:
 // [pf15p] lines, the census of the camera's segments by call site (with SOTC_PF14_PROBE as well: the scopes' counts by site).
 #pragma once

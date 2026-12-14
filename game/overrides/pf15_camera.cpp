@@ -23,7 +23,10 @@ namespace pf15
     namespace
     {
         const char *const kSwEnv[kSwN] = {"SOTC_PF15_DIRECT", "SOTC_PF15_GATHER", "SOTC_PF15_LATE"};
-        const bool kSwDefault[kSwN] = {true, true, true};
+        // Round PF15's measured result (docs/pf15_camera.md section 6): DIRECT on by default (the same work less the dispatch); GATHER
+        // and LATE off by default: the same bits (chk_pf15g, ride7), but not faster in the quiet-host solo A/B (the window's making
+        // costs what its reuse saves); =1 turns them on, for the console's A/B.
+        const bool kSwDefault[kSwN] = {true, false, false};
         int g_sw[kSwN] = {-1, -1, -1};
         int g_all = -1, g_ab = -1, g_check = -1;
         inline int read(int &v, const char *name, bool def, bool say)
