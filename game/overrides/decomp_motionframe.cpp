@@ -14,6 +14,7 @@
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
 #include "motion_exact.h"
+#include "motion_core.h"
 
 #include <cstring>
 
@@ -84,11 +85,11 @@ namespace decomp_motionframe
                 ctx->f[12] = FPU_CVT_S_W(end);
             }
         }
-        sotc_decomp::callNative(rdram, ctx, runtime, kFloatFrame, &motion_exact::floatFrame, ra0, sp0);
+        sotc_decomp::callNative(rdram, ctx, runtime, kFloatFrame, &motion_core::floatFrame, ra0, sp0);
     }
 } // namespace decomp_motionframe
 
-SOTC_DECOMP_FUNCTION(0x010AD1B0u, GetMotionFloatFrameNoCaribration, motion_exact::floatFrame);
+SOTC_DECOMP_FUNCTION(0x010AD1B0u, GetMotionFloatFrameNoCaribration, motion_core::floatFrame);
 SOTC_DECOMP_FUNCTION(0x010B4FD8u, GetMotionFloatFrame, motion_exact::motionFloatFrame);
 SOTC_DECOMP_FUNCTION(0x010B7198u, getMotionFloatFrame, decomp_motionframe::wrapFrame);
 SOTC_DECOMP_FUNCTION(0x010B7158u, getMotionFloatFrameWithLimitCaribration, motion_exact::limitFrame);

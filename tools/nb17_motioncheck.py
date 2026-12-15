@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""nb17_motioncheck.py (round NB17, docs/decomp_nb17.md): the check of game/overrides/motion_exact.h, the motion frames' exact
+"""nb17_motioncheck.py (round NB17, docs/decomp_nb17.md; round NB24: the loops left for motion_core.h and
+tools/nb24_motioncheck.py, the four bodies kept here checked): the check of game/overrides/motion_exact.h, the motion frames' exact
 natives, against the recompiled functions they replaced (the generated code the runner compiled, build/agent-scratch/x1/runner).
 Each generated function and the header's function are compiled for the host into one driver with the tree's own
 ps2_runtime_macros.h (the generated code's guest calls through a stub PS2Runtime that runs the same callee stub as the native's
@@ -33,15 +34,10 @@ MAIN = os.path.dirname(os.path.dirname(os.path.dirname(WT)))
 GEN = os.path.join(MAIN, 'build/agent-scratch/x1/runner')
 
 FUNCS = [  # (id, generated name, native, entry)
-    (0, 'GetMotionFloatFrameNoCaribration_0x10ad1b0', 'floatFrame', 0x10AD1B0),
     (1, 'getMotionFloatFrameWithLimitCaribration_0x10b7158', 'limitFrame', 0x10B7158),
     (2, 'GetMotionFloatFrame_0x10b4fd8', 'motionFloatFrame', 0x10B4FD8),
-    (3, 'GetMotionIntFrame_0x10b3e98', 'intFrame', 0x10B3E98),
-    (4, 'manager_sub_010B81F8_0x10b81f8', 'motionKeys', 0x10B81F8),
     (5, 'GetMotionRootIntFrame_0x10b4098', 'rootIntFrame', 0x10B4098),
-    (6, 'GetMotionRootFloatFrame_0x10b4478', 'rootFloatFrame', 0x10B4478),
     (7, 'GetMotionRootInfo_0x10b67a8', 'rootInfo', 0x10B67A8),
-    (8, 'manager_sub_010BC4F0_0x10bc4f0', 'optionNodes', 0x10BC4F0),
 ]
 
 STUB_H = r'''
@@ -390,7 +386,7 @@ int main(int argc, char **argv)
     PS2Runtime rt;
     for (int fn = 0; fn < 9; ++fn)
     {
-        if (only >= 0 && fn != only) continue;
+        if ((only >= 0 && fn != only) || !gen[fn]) continue;
         unsigned bad = 0, calls = 0;
         for (unsigned n = 0; n < cases; ++n)
         {
@@ -444,13 +440,9 @@ int main(int argc, char **argv)
 '''
 
 MUTANTS = {
-    1: ('o.set(v0, static_cast<int64_t>(o.g(a2)) < static_cast<int64_t>(o.g(s0)) ? 1u : 0u);',
-        'o.set(v0, static_cast<int32_t>(o.w(a2)) < static_cast<int32_t>(o.w(s0)) ? 1u : 0u);'),  # the loop test on 32 bits
     2: ('o.cond(FPU_C_OLE_S(ctx->f[0], ctx->f[12]));', 'o.cond(FPU_C_OLT_S(ctx->f[0], ctx->f[12]));'),          # limit: < for <=
     3: ('            o.lw(v0, s0, 0xC);\n            o.set(v1, 1u);\n        }', '        }'),                   # no re-read after the recover
     4: ('o.sw(0, s0, 0xC);', 'o.sw(0, s0, 0x8);'),                                                               # rootInfo's w
-    5: ('o.callCurve(big ? 0x010B8290u : 0x010B3FF8u);', 'o.callCurve(0x010B3FF8u);'),               # motionKeys' ra
-    6: ('o.set(v0, static_cast<int64_t>(o.g(v0)) < 5 ? 1u : 0u);', 'o.set(v0, static_cast<int64_t>(o.g(v0)) < 4 ? 1u : 0u);'),  # option nodes' version test
 }
 
 
@@ -501,8 +493,11 @@ def main():
         decls = '\n'.join('void %s(uint8_t *, R5900Context *, PS2Runtime *) {}' % r for r in sorted(refs - defined))
         fwd = '\n'.join('void %s(uint8_t *, R5900Context *, PS2Runtime *);' % r for r in sorted(refs | defined))
         drv = DRIVER.replace('@GENS@', fwd + '\n' + '\n'.join(gens)).replace('@DECLS@', decls)
-        drv = drv.replace('@GENFNS@', ', '.join(f[1] for f in FUNCS)).replace('@NATFNS@', ', '.join('motion_exact::' + f[2] for f in FUNCS))
-        drv = drv.replace('@NAMES@', ', '.join('"%s"' % f[1] for f in FUNCS)).replace('@ENTRIES@', ', '.join('0x%xu' % f[3] for f in FUNCS))
+        by = {f[0]: f for f in FUNCS}  # (round NB24: the ids of the bodies left; the loops moved to motion_core.h, nb24_motioncheck.py)
+        drv = drv.replace('@GENFNS@', ', '.join(by[i][1] if i in by else 'nullptr' for i in range(9)))
+        drv = drv.replace('@NATFNS@', ', '.join('motion_exact::' + by[i][2] if i in by else 'nullptr' for i in range(9)))
+        drv = drv.replace('@NAMES@', ', '.join('"%s"' % by[i][1] if i in by else '""' for i in range(9)))
+        drv = drv.replace('@ENTRIES@', ', '.join('0x%xu' % by[i][3] if i in by else '0u' for i in range(9)))
         src = os.path.join(tmp, 'drv.cpp')
         open(src, 'w').write(drv)
         with open(os.path.join(tmp, 'code.bin'), 'wb') as fo:

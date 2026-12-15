@@ -5,10 +5,10 @@
 // Round NB23 (docs/decomp_nb23.md): the slot is curve_core.h's body, exact for every format (every register, the frame's saves,
 // the out qword: tools/nb23_curvecheck.py), with its proven host-float path for formats 3-6 and 12 behind the channel's finite
 // test. Round 48's evalKey, round 49's packed core, round D2's curveD2 / curveEvalD1 / curveEvalSw (none exact) and the
-// generated body (retired, docs/nb23_removed.txt) are gone. GetMotionIntFrame / motionKeys call it directly (motion_exact.h).
+// generated body (retired, docs/nb23_removed.txt) are gone. GetMotionIntFrame / motionKeys decode inline (motion_core.h, round NB24).
 // Round D3's callers (decomp_hot46h, decomp_gaze) keep their interface: d2c::curveCore is the same body on their registers.
 #include "sotc_decomp.h"
-#include "motion_exact.h"
+#include "motion_core.h"
 #include "curve_core.h"
 
 #include "ps2_runtime_macros.h"
@@ -25,8 +25,8 @@ namespace decomp_curve
 } // namespace decomp_curve
 
 SOTC_DECOMP_FUNCTION(0x010AC6C8u, curveEval, decomp_curve::curveEval);
-// manager_sub_010B81F8 (motionKeys: a0 out, a1 the motion, a2 the key, a3 count): its exact body (motion_exact.h, round NB17).
-SOTC_DECOMP_FUNCTION(0x010B81F8u, motionKeys, motion_exact::motionKeys);
+// manager_sub_010B81F8 (motionKeys: a0 out, a1 the motion, a2 the key, a3 count): the native loop (motion_core.h, round NB24).
+SOTC_DECOMP_FUNCTION(0x010B81F8u, motionKeys, motion_core::motionKeys);
 
 // ---- Round D3's interface on curve_core (decomp_hot46h / decomp_gaze) ------------------------------------------------------
 // curveCore: the decode on a caller's own registers. The registers they carry (f0, fcr31, vf1 / a2's 128 bits, vf7, Q, the

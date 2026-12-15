@@ -22,7 +22,7 @@
 // SOTC_MOTION=0 puts every function of this file back to the recompiled
 // code; one alone with SOTC_DECOMP_SKIP=<name>.
 #include "sotc_decomp.h"
-#include "motion_exact.h"
+#include "motion_core.h"
 #include "optnode_exact.h"
 
 #include "ps2_runtime_macros.h"
@@ -295,9 +295,9 @@ namespace decomp_motion
         returnTo(ctx);
     }
 
-    // manager_sub_010BC4F0 (ExecCharaGeometry's option nodes): its exact body (motion_exact.h, round NB17), the slot's holder
+    // manager_sub_010BC4F0 (ExecCharaGeometry's option nodes): its native loop (motion_core.h, round NB24), the slot's holder
     // (dc1_motion.cpp registers it; round NB21: DC1's / D1's cores in front of it are gone).
-    void optionNodes(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { motion_exact::optionNodes(rdram, ctx, runtime); }
+    void optionNodes(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { motion_core::optionNodes(rdram, ctx, runtime); }
 
     // GetMotionNodeBasePos (0x10b6e80): a0 = the constant qword at 0x1e0fd0
     // (relocated), then for node a3 up to the root: a0 rotated by node's

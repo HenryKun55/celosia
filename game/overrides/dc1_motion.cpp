@@ -18,7 +18,7 @@
 //   GetMotionNodeBaseQuaternion 0x10B6F60 baseQuaternion()  a node's rest rotation up its parent chain
 //   AddCharacterClassOptionNodeSubGeometries 0x10C6798 subGeometries()  each live anime slot's sub geometry
 // and the direct calls from the converted callers: ExecCharaGeometry's option nodes (decomp_charageo.cpp, x1_charageo.cpp: a
-// guest call of manager_sub_010BC4F0, whose slot is its exact body, motion_exact.h) and the aim IK's base positions /
+// guest call of manager_sub_010BC4F0, whose slot is its native loop, motion_core.h) and the aim IK's base positions /
 // quaternions (decomp_hot46e.cpp). Round NB21: round DC1's and D1's option-node cores (the callees inlined, the frame's
 // saves not written: not bit-exact) are gone.
 //
@@ -591,7 +591,7 @@ SOTC_DECOMP_FUNCTION(0x010B36C8u, GetMotionNbOptionNodes, dc1mot::entryNbOptionN
 SOTC_DECOMP_FUNCTION(0x010C6710u, GetOptionNodePhysicalNodeId, dc1mot::entryOptionNodeId);
 SOTC_DECOMP_FUNCTION(0x010C6798u, AddCharacterClassOptionNodeSubGeometries, dc1mot::entrySubGeometriesSw);
 D1_ALIAS(0x010C6798u, AddCharacterClassOptionNodeSubGeometries, dc1mot::entrySubGeometriesSw, dc1mot::entrySubGeometries);
-SOTC_DECOMP_FUNCTION(0x010BC4F0u, manager_sub_010BC4F0, decomp_motion::optionNodes); // the exact body (motion_exact.h)
+SOTC_DECOMP_FUNCTION(0x010BC4F0u, manager_sub_010BC4F0, decomp_motion::optionNodes); // the native loop (motion_core.h, round NB24)
 
 // ---- Round D1 (d1native, d1_native.h): GetMotionNodeBasePos as native C++ ------------------------------------------------
 // GetMotionNodeBasePos: the adapter reads the four arguments and the decoded starting qword, the core basePosD1 is plain

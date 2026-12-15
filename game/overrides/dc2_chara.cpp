@@ -6,7 +6,7 @@
 //
 //   - the entries DC2 registered in the function table (the older natives' registrations moved here), each now a thin
 //     forwarder to what it called with dc2chara off: the recompiled cloth functions (dc2old), decomp_characlass /
-//     decomp_classes / decomp_chara's natives, GetMotionIntFrame's exact body (motion_exact.h, round NB17). The entries keep their symbols and their
+//     decomp_classes / decomp_chara's natives, GetMotionIntFrame's native loop (motion_core.h, round NB24). The entries keep their symbols and their
 //     registrations: other code tests the table's slots against them (decomp_chara.cpp's charaLinksD3,
 //     decomp_hot44d.cpp, t1_core.cpp, typed_a6_rt.h);
 //   - round D1's bodies of those entries (the default with d1native on) and their dispatchers (`<entry>Sw`);
@@ -16,7 +16,7 @@
 #include "d1_native.h"
 #include "y2_cloth.h"
 #include "sotc_worker.h"
-#include "motion_exact.h"
+#include "motion_core.h"
 #include "leaves_core.h" // GetCharacterClass's core (round NB22)
 
 #include "ps2_runtime_macros.h"
@@ -70,7 +70,7 @@ namespace dc2
     void entryCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { decomp_characlass::getCharacterClass(rdram, ctx, runtime); }
     void entryAnimationClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { decomp_classes::animationClass(rdram, ctx, runtime); }
     void entryFindRecord(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { decomp_chara::findRecord(rdram, ctx, runtime); }
-    void entryIntFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { motion_exact::intFrame(rdram, ctx, runtime); }
+    void entryIntFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { motion_core::intFrame(rdram, ctx, runtime); }
 }
 
 // Round D1 (switch d1native): the dispatchers (defined at the end of the file).
