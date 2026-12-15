@@ -36,6 +36,5 @@ namespace z1coll
 
     // The functions (decomp_collision.cpp, z1_oneobj.inc).
     bool oneObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    bool multiDep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     bool direct(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }

@@ -918,6 +918,5 @@ namespace decomp_collision
 namespace z1coll
 {
     bool oneObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { return decomp_collision::z1OneObj(rdram, ctx, runtime); }
-    bool multiDep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { return decomp_collision::z1MultiDepCall(rdram, ctx, runtime); }
     bool direct(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { return decomp_collision::z1Direct(rdram, ctx, runtime); }
 }

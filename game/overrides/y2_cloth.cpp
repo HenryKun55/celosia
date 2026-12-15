@@ -87,18 +87,6 @@ namespace y2
             readBrackets();
         return g_idStrands;
     }
-    int bracketStep()
-    {
-        if (__builtin_expect(g_idStep == -2, 0))
-            readBrackets();
-        return g_idStep;
-    }
-    int bracketVelocity()
-    {
-        if (__builtin_expect(g_idVelocity == -2, 0))
-            readBrackets();
-        return g_idVelocity;
-    }
     void tick()
     {
         static uint64_t last = 0;
@@ -359,14 +347,6 @@ namespace y2
             if (sotc_decomp::jalTarget(rdram, s[0]) != s[1])
                 return false;
         return true;
-    }
-
-    void transRotX(const uint8_t *rdram, uint32_t in, float x, float y, float z, int32_t angle, float out[16])
-    {
-        const Mem m{const_cast<uint8_t *>(rdram)};
-        const Mat r = rotX(m, transF(m, in, x, y, z), angle);
-        for (int i = 0; i < 4; ++i)
-            vst1q_f32(out + 4 * i, r.r[i]);
     }
 
     // ---- the solver ----------------------------------------------------------------------------------------------

@@ -35,7 +35,6 @@ namespace c2scene
 
     // The last complete walk's scene (empty: none) and the group it was read from.
     const std::vector<Obj> &last();
-    uint32_t lastGroup();
 
     // InitLayoutObjMatrix (decomp_group.cpp): ask for the lines of the objects after `object` (its turn in the walk).
     struct Ahead

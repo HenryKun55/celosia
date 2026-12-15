@@ -309,8 +309,6 @@ namespace sotc_decomp
         PS2Runtime *g_abRuntime = nullptr;
     }
 
-    bool abNew() { return g_abNew; }
-
     // Decomp D1's lifted functions (tools/lift_d1.py): their table entries swapped when SOTC_LIFTD1 changes at run
     // time (an A/B window, SOTC_AB_FLAG=liftd1), as abTick swaps SOTC_AB's set.
     // Decomp D2: the same for D2's batch (SOTC_LIFTD2, SOTC_AB_FLAG=liftd2), its own list; D3 likewise (SOTC_LIFTD3,

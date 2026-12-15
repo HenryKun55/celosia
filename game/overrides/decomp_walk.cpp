@@ -1408,7 +1408,6 @@ namespace decomp_walk
     {
         using c2scene::Obj;
         std::vector<Obj> g_last, g_build;
-        uint32_t g_lastGroup = 0, g_buildGroup = 0;
         bool g_walkOn = false;   // this walk runs with the switch on (latched at its start)
         bool g_fromScene = false; // round 140's list of this walk came from the scene
         int g_log = -1;
@@ -1453,7 +1452,7 @@ namespace decomp_walk
             g_walkOn = true;
             g_fromScene = false;
             g_build.clear();
-            g_buildGroup = group;
+            (void)group; // (round NB25: the group was kept only for lastGroup(), which nothing called)
             ++g_st.walks;
         }
         inline void note(uint32_t entry, uint32_t object, uint32_t lc, uint32_t rec, uint32_t geo, uint32_t flags)
@@ -1510,7 +1509,6 @@ namespace decomp_walk
         void complete()
         {
             g_last.swap(g_build);
-            g_lastGroup = g_buildGroup;
             g_build.clear();
             ++g_st.complete;
             if (logEvery() > 0)
@@ -4687,7 +4685,6 @@ namespace c2scene
     bool on() { return w1::part(w1::kScene); } // round W1: the scene is part of W1 (round F1 deleted C2's own switch, SOTC_C2SCENE)
     int prefetchLevel() { return decomp_walk::c2::pfLevel(); }
     const std::vector<Obj> &last() { return decomp_walk::c2::g_last; }
-    uint32_t lastGroup() { return decomp_walk::c2::g_lastGroup; }
     void initAhead(const uint8_t *rdram, Ahead &a, uint32_t object) { decomp_walk::c2::initAhead(rdram, a, object); }
     void lightBegin(const uint8_t *rdram, uint32_t list) { decomp_walk::c2::lightBegin(rdram, list); }
     void lightAhead(const uint8_t *rdram, int walk, uint32_t node) { decomp_walk::c2::lightAhead(rdram, walk, node); }

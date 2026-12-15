@@ -973,7 +973,6 @@ namespace sotc_worker
     uint32_t spMin() { return g_spMin; }
     void recompiledNext() { g_nextRecomp = true; }
     void nativesNext(bool on) { g_nextNat108 = on; }
-    void moduleFreeNext() { g_nextModuleFree = true; }
     void deferNext(uint32_t target) { g_deferNextTarget = target; }
     bool deferHost(void (*fn)(void *), void *arg)
     {
