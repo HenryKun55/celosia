@@ -3444,6 +3444,9 @@ namespace sotc_native
             {"ptcl", &native_renderer::Tuning::particles},
             {"gp1", &native_renderer::Tuning::gp1Particles},          // round GP1 (its windows turn it off)
             {"gp2", &native_renderer::Tuning::gp2HalfParticles},      // round GP2 (its windows turn it off)
+            {"gx1at", &native_renderer::Tuning::gx1At},               // round GX1 (its windows turn it off)
+            {"gx1empty", &native_renderer::Tuning::gx1Empty},         // round GX1 (its windows turn it off)
+            {"gx1depth", &native_renderer::Tuning::gx1Depth},         // round GX1 (its windows turn it off)
             {"reflect", &native_renderer::Tuning::reflections},
             {"refract", &native_renderer::Tuning::refraction},
             {"subtract", &native_renderer::Tuning::subtract},
@@ -3886,6 +3889,29 @@ namespace sotc_native
         for (size_t i = 0; i < kTuningCount; ++i)
             if (tuningAt[i] >= 0)
                 t.*(kTuningFlags[i].field) = isOffAt(tuningAt[i]) ? false : start.*(kTuningFlags[i].field);
+        {
+            // Round GX1: `gx1all` the round's GPU cuts (gx1at, gx1empty, gx1depth) off together in its windows;
+            // "[gx1ab] frame F: cuts on|off" at each change (any gx1 name listed) for tools/gx1_ab.py.
+            static const int atGx1[4] = {indexOf("gx1all"), indexOf("gx1at"), indexOf("gx1empty"), indexOf("gx1depth")};
+            static int lastGx1 = -1;
+            if (atGx1[0] >= 0)
+            {
+                const bool off = isOffAt(atGx1[0]);
+                t.gx1At = off ? false : start.gx1At;
+                t.gx1Empty = off ? false : start.gx1Empty;
+                t.gx1Depth = off ? false : start.gx1Depth;
+            }
+            if (atGx1[0] >= 0 || atGx1[1] >= 0 || atGx1[2] >= 0 || atGx1[3] >= 0)
+            {
+                const int on = (t.gx1At ? 1 : 0) | (t.gx1Empty ? 2 : 0) | (t.gx1Depth ? 4 : 0);
+                if (on != lastGx1)
+                {
+                    lastGx1 = on;
+                    std::fprintf(stderr, "[gx1ab] frame %llu: cuts %s (at %d empty %d depth %d)\n", (unsigned long long)g_frame, on ? "on" : "off", t.gx1At ? 1 : 0,
+                                 t.gx1Empty ? 1 : 0, t.gx1Depth ? 1 : 0);
+                }
+            }
+        }
         if (r74AllAt >= 0) // round 74: the round's render-thread savings off together
         {
             const bool off = isOffAt(r74AllAt);

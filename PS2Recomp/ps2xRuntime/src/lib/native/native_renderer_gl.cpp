@@ -114,16 +114,58 @@ namespace
     namespace gpu86
     {
 #if defined(PS2X_NATIVE_VITA)
+        // Round GX1 (SOTC_GPU_SCENES=<frames>, a measuring switch for env.txt; 0 / unset: off): every frame's scenes,
+        // each named (its target, the renderer's first work in it, its size, its depth / stencil load and store, its
+        // draws) and timed from the scene notifications as [gpu86s] does, summed over <frames> frames into one
+        // [gpuscn] table (see scenesPrint). SOTC_GPU_SPLIT=1 (with it): the picture's scenes broken at every layer
+        // (2: and at every change of skinned / blend inside a layer) by an empty 16 x 16 scene, so that each layer
+        // gets a scene and a time of its own (each break costs the picture a store and a load: a measurement only).
+        uint32_t scenesEvery()
+        {
+            static const uint32_t v = []
+            {
+                const char *e = ps2_diag::env("SOTC_GPU_SCENES");
+                return e ? static_cast<uint32_t>(std::clamp(std::atoi(e), 0, 6000)) : 0u;
+            }();
+            return v;
+        }
+        int split()
+        {
+            static const int v = []
+            {
+                const char *e = ps2_diag::env("SOTC_GPU_SPLIT");
+                return e && scenesEvery() ? std::clamp(std::atoi(e), 0, 2) : 0;
+            }();
+            return v;
+        }
         bool on()
         {
             static const bool v = []
             {
+                if (scenesEvery())
+                    return true;
                 if (const char *e = ps2_diag::env("SOTC_GPU86_LOG"))
                     return std::atoi(e) != 0;
                 const char *a = ps2_diag::env("SOTC_FRAME_LOG_ALL");
                 return a && std::atoi(a) != 0;
             }();
             return v;
+        }
+        // Round GX1: the draw calls issued (geometry and full-screen passes), counted per scene at each bind.
+        uint32_t g_drawCount = 0, g_bindDraws = 0;
+        inline void drew() { ++g_drawCount; }
+        // Round GX1: each framebuffer's depth / stencil setting (vglCeloDepthKeep: bit 0 load, bit 1 store, -1 vitaGL's
+        // own: both for the picture-like targets, the scratch setting for the scratch depths), noted where it is set.
+        std::unordered_map<uint32_t, int8_t> g_keep;
+        void noteKeep(uint32_t fbo, int keep)
+        {
+            if (scenesEvery())
+                g_keep[fbo] = static_cast<int8_t>(keep);
+        }
+        int8_t keepOf(uint32_t fbo)
+        {
+            const auto it = g_keep.find(fbo);
+            return it == g_keep.end() ? static_cast<int8_t>(-2) : it->second;
         }
         constexpr uint32_t kRing = 4096u;
         std::atomic<uint32_t> g_tag[kRing];
@@ -199,6 +241,9 @@ namespace
         {
             uint32_t value, fbo, w, h;
             char what[24];
+            uint32_t draws = 0; // round GX1: the draw calls until the next bind
+            int8_t keep = -2;   // round GX1: its depth / stencil setting (keepOf)
+            char name[16] = ""; // round GX1: the target's name (namedTargets)
         };
         struct Frame
         {
@@ -212,17 +257,57 @@ namespace
         // The 120 presents' sums.
         double g_presentUs = 0, g_swapUs = 0, g_backlog = 0, g_gpuFrameUs = 0;
         uint64_t g_gpuFrames = 0, g_lastSwap = 0, g_busy0 = 0, g_idle0 = 0, g_n = 0;
-        void bind(uint32_t fbo, uint32_t w, uint32_t h)
+        void bind(uint32_t fbo, uint32_t w, uint32_t h, const char *name = nullptr)
         {
             if (!on())
                 return;
             start();
+            if (!g_binds.empty())
+                g_binds.back().draws = g_drawCount - g_bindDraws;
+            g_bindDraws = g_drawCount;
             if (g_binds.size() < 256u)
             {
                 Bind b{sent(), fbo, w, h, {}};
                 std::memcpy(b.what, g_label, sizeof b.what);
+                b.keep = keepOf(fbo);
+                std::snprintf(b.name, sizeof b.name, "%s", name ? name : fbo ? "?" : "display");
                 g_binds.push_back(b);
             }
+        }
+        // Round GX1: the [gpuscn] table's sums (scenesAdd, scenesPrint).
+        struct SceneAcc
+        {
+            double us = 0.0, draws = 0.0, pos = 0.0;
+            uint32_t n = 0, w = 0, h = 0;
+            int8_t keep = -2;
+        };
+        std::map<std::string, SceneAcc> g_sceneAcc;
+        uint64_t g_sceneFrames = 0, g_sceneFirst = 0, g_sceneMissing = 0;
+        double g_sceneFrameUs = 0.0, g_sceneCount = 0.0;
+        void scenesPrint(uint64_t present)
+        {
+            if (!g_sceneFrames)
+                return;
+            const double n = static_cast<double>(g_sceneFrames);
+            double sum = 0.0;
+            for (const auto &[key, a] : g_sceneAcc)
+                sum += a.us;
+            std::fprintf(stderr, "[gpuscn] presents %llu-%llu: %llu frames timed, GPU %.2f ms a frame (frame to frame %.2f), %.1f scenes a frame, %llu scenes not timed\n",
+                         (unsigned long long)g_sceneFirst, (unsigned long long)present, (unsigned long long)g_sceneFrames, sum / n / 1000.0,
+                         g_sceneFrameUs / n / 1000.0, g_sceneCount / n, (unsigned long long)g_sceneMissing);
+            std::vector<std::pair<std::string, SceneAcc>> rows(g_sceneAcc.begin(), g_sceneAcc.end());
+            std::sort(rows.begin(), rows.end(), [](const auto &x, const auto &y) { return x.second.pos / x.second.n < y.second.pos / y.second.n; });
+            for (const auto &[key, a] : rows)
+            {
+                const char *keep = a.keep == -2 ? "?" : a.keep == -1 ? "vgl" : a.keep == 0 ? "-" : a.keep == 1 ? "L" : a.keep == 2 ? "S" : "LS";
+                std::fprintf(stderr, "[gpuscn]   #%4.1f %-36s %4ux%-4u depth %-3s %6.2f ms a frame (%6.2f a scene, %5.1f%% of frames, %5.1f%% of the GPU) draws %6.1f\n",
+                             a.pos / a.n, key.c_str(), a.w, a.h, keep, a.us / n / 1000.0, a.us / a.n / 1000.0, 100.0 * a.n / n, sum > 0.0 ? 100.0 * a.us / sum : 0.0,
+                             a.draws / a.n);
+            }
+            g_sceneAcc.clear();
+            g_sceneFrames = g_sceneMissing = 0;
+            g_sceneFrameUs = g_sceneCount = 0.0;
+            g_sceneFirst = present + 1u;
         }
         uint32_t backlog() { return on() ? sent() - done() : 0u; }
         // Round 87: the scene count at the last present, and the render thread's time waiting for the GPU to reach it (the
@@ -256,6 +341,9 @@ namespace
             const uint64_t swap = ps2x_vita_swap_us;
             Frame &f = g_frames[g_presents % kFrames];
             f.last = sent();
+            if (!g_binds.empty()) // (round GX1: the display's draws, made after its bind)
+                g_binds.back().draws = g_drawCount - g_bindDraws;
+            g_bindDraws = g_drawCount;
             f.binds.swap(g_binds);
             g_binds.clear();
             ++g_presents;
@@ -273,6 +361,49 @@ namespace
                 {
                     g_gpuFrameUs += static_cast<double>(tb - ta);
                     ++g_gpuFrames;
+                }
+                // Round GX1 (SOTC_GPU_SCENES): every scene of frame b, timed as the [gpu86s] rows below, into the table.
+                if (scenesEvery() && g_checked && b.last - a.last < 256u && tb >= ta && ta)
+                {
+                    uint64_t tPrev = ta;
+                    bool havePrev = true;
+                    for (uint32_t v = a.last + 1u; v - a.last <= b.last - a.last; ++v)
+                    {
+                        uint64_t t = 0;
+                        if (!doneTime(v, t))
+                        {
+                            havePrev = false;
+                            ++g_sceneMissing;
+                            continue;
+                        }
+                        uint64_t ts = 0, from = tPrev;
+                        if (sentTime(v, ts) && ts > from)
+                            from = ts;
+                        const Bind *l = labelOf(v, b, a);
+                        if (havePrev && t >= from)
+                        {
+                            char key[64];
+                            if (l)
+                                std::snprintf(key, sizeof key, "%s [%s]", l->fbo ? l->name : "display", l->fbo ? l->what : "");
+                            else
+                                std::snprintf(key, sizeof key, "? (scene %u)", v - a.last);
+                            SceneAcc &acc = g_sceneAcc[key];
+                            acc.us += static_cast<double>(t - from);
+                            acc.pos += static_cast<double>(v - a.last);
+                            acc.draws += l ? l->draws : 0u;
+                            ++acc.n;
+                            if (l)
+                                acc.w = l->fbo ? l->w : 960u, acc.h = l->fbo ? l->h : 544u, acc.keep = l->keep;
+                        }
+                        else
+                            ++g_sceneMissing;
+                        tPrev = t;
+                        havePrev = true;
+                    }
+                    g_sceneFrameUs += static_cast<double>(tb - ta);
+                    g_sceneCount += static_cast<double>(b.last - a.last);
+                    if (++g_sceneFrames >= scenesEvery())
+                        scenesPrint(g_checked + 1u);
                 }
                 // Every 600 presents: frame b's scenes, the slowest first. Round IN1: SOTC_GPU86S_EVERY=<n> presents instead
                 // (the intro's scenes on the console change every few seconds).
@@ -366,7 +497,11 @@ namespace
         }
 #else
         bool on() { return false; }
-        void bind(uint32_t, uint32_t, uint32_t) {}
+        uint32_t scenesEvery() { return 0u; }
+        int split() { return 0; }
+        inline void drew() {}
+        void noteKeep(uint32_t, int) {}
+        void bind(uint32_t, uint32_t, uint32_t, const char * = nullptr) {}
         void label(const char *, int = 0, int = 0) {}
         uint32_t backlog() { return 0u; }
         void presented(uint64_t, uint32_t) {}
@@ -924,6 +1059,12 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : 
 #ifndef UNTEX
 #define UNTEX 0
 #endif
+#ifndef AT
+#define AT 0
+#endif
+#ifndef ATHI
+#define ATHI 0
+#endif
 float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1,
 #if !NOSCREEN
             float4 vScreen : TEXCOORD2,
@@ -955,7 +1096,24 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1,
     float4 t = textured > 0.5 ? tex2Dlod(uTex, float4(vUV.xy, 0.0, lod)) : float4(0.50196, 0.50196, 0.50196, 1.0); // untextured: the vertex colour as is (255 = white)
     float alpha = saturate(t.a * (textured > 0.5 ? 2.0 : 1.0) * vColor.a);
 #endif
-#if CUT && SOFT
+#if CUT && AT
+    // Round GX1 (Tuning gx1At): a draw without the guard (NOSCREEN) whose
+    // cut-out's two sides the CPU gives as they are: x the least alpha kept
+    // (max(0.02, AREF) as the CUT programs take it, the same float), y the
+    // alpha from which the pixel is cut too (ATHI only: the alpha test's
+    // second pass). The same compares on the same values without the max and
+    // the y > 0 juggling (~20 of the CUT programs' ~34 instructions a pixel
+    // were the booleans).
+#if ATHI
+    bool away = alpha < uAlpha.x || alpha >= uAlpha.y;
+#else
+    bool away = alpha < uAlpha.x;
+#endif
+#if !SOFT
+    if (away)
+        discard;
+#endif
+#elif CUT && SOFT
     // Round 75: the cut-out without `discard`, for draws that write no depth
     // or stencil and blend by the source alpha into a target whose alpha is
     // kept or never read again: a cut pixel leaves 0 x its colour + the
@@ -1697,6 +1855,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         {
             uint64_t draws = 0, verts = 0;
         } gp1Stats;
+        // Round GX1 ([gx1] line, with [r92]): draws through the AT programs (gx1At: first passes, alpha-test second
+        // passes), draws left out as drawing nothing (gx1Empty), the picture's last scenes without the depth load (gx1Depth).
+        struct
+        {
+            uint64_t first = 0, second = 0, empty = 0, emptyVerts = 0, noDepth = 0, depthNeeded = 0;
+        } gx1Stats;
         // Round GP2 (Tuning gp2HalfParticles, the Vita): the layers made of
         // particles only drawn into ptclHalf (half the picture's size each
         // way) against the picture's depth (sceneDepthTexture: the picture's
@@ -1940,6 +2104,28 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // bloomAtlas: the GS bloom chain's two blurs, 128 x 128 (B) and the
         // 64 x 64 history (A). Made with the picture-sized targets.
         Target fxAtlas[2], bloomAtlas;
+        Target gx1Split; // round GX1 (SOTC_GPU_SPLIT, measuring): the empty 16 x 16 scene that breaks the picture's at a layer
+        uint32_t gx1Splits = 0; // this frame's breaks (at most 48)
+#if defined(PS2X_NATIVE_VITA)
+        void gx1SplitAt(const Target &picture, uint32_t layer, uint32_t cls)
+        {
+            if (!gx1Split.fbo)
+            {
+                makeTarget(gx1Split, 16, 16, false);
+                boundFbo = ~0u; // (makeTarget bound it)
+            }
+            ++gx1Splits;
+            gpu86::label("split");
+            bindTarget(gx1Split);
+            glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+            glClear(GL_COLOR_BUFFER_BIT); // (a scene needs work: the picture's ends here)
+            if (cls)
+                gpu86::label("L%d c%d", static_cast<int>(layer), static_cast<int>(cls - 1u));
+            else
+                gpu86::label("L%d", static_cast<int>(layer));
+            bindTarget(picture);
+        }
+#endif
         bool bloomAtlasHistory = false; // the GS chain's history is in bloomAtlas (bloom94), else in gsBloom[4]
         Region fxSH() const { return Region{0, 0, bloomTex[0].width, bloomTex[0].height}; }
         Region fxGR() const { return Region{bloomTex[0].width, 0, 64, 64}; }
@@ -1984,6 +2170,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         static constexpr int kGp1Instr[2] = {12, 16};
         // Round GP2: the half-size particle programs' (no fog mix, with it): Vita3K's shader log of the fog one, 29 a pixel after PHAS; the other estimated 4 fewer.
         static constexpr int kGp2Instr[2] = {25, 29};
+        // Round GX1: the AT programs' instructions a pixel [kind][SOFT][ATHI] (Vita3K's shader log of gx1b, docs/decomp_gx1.md:
+        // NOLOD soft 20 / soft hi 21 / cut 19, UNTEX cut 16, LOD 36-37; the others the nearest one's + 1).
+        static constexpr int kGx1AtInstr[3][2][2] = {{{36, 37}, {36, 37}}, {{19, 20}, {20, 21}}, {{16, 17}, {17, 18}}};
         static int px98Instr(int slot)
         {
             // slots: 0 main / 1 skinned main (148); lean 2 + 4 sk + 2 BG + CUT (LOD: 28 / 50 / 53 / 76);
@@ -2016,6 +2205,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 return slot == 39 ? kGp1Instr[0] : kGp1Instr[1];
             if (slot == 41 || slot == 42) // round GP2 (Vita3K's shader log of the build: see docs/gp2_title_gpu.md)
                 return slot == 41 ? kGp2Instr[0] : kGp2Instr[1];
+            if (slot >= 43 && slot < 67) // round GX1 (the AT programs; Vita3K's shader log of the build: see docs/decomp_gx1.md)
+                return kGx1AtInstr[(slot - 43) / 8][((slot - 43) >> 1) & 1][(slot - 43) & 1];
             return 50;
         }
         static const char *px98SlotName(int slot)
@@ -2025,6 +2216,19 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                                             "soft", "softSk", "ns", "nsSk", "nsPlain", "nsPlainSk",
                                             "untex", "untexCut", "untexBG", "untexBGCut", "untexSk", "untexSkCut", "untexSkBG", "untexSkBGCut",
                                             "untexSoft", "untexSoftSk", "nsUntex", "nsUntexSk", "plainSoft", "plainSoftSk", "ptcl", "ptclFog", "ptclHalf", "ptclHalfFog"};
+            if (slot >= 43 && slot < 67) // round GX1: the AT programs (kAtSlot)
+            {
+                static char at[24][24];
+                static bool made = false;
+                if (!made)
+                {
+                    static const char *kinds[3] = {"atLod", "atPlain", "atUntex"};
+                    for (int i = 0; i < 24; ++i)
+                        std::snprintf(at[i], sizeof at[i], "%s%s%s%s", kinds[i / 8], (i & 4) ? "Sk" : "", (i & 2) ? "Soft" : "Cut", (i & 1) ? "Hi" : "");
+                    made = true;
+                }
+                return at[slot - 43];
+            }
             return slot >= 0 && slot < 43 ? names[slot] : "?";
         }
         // One triangle's covered pixels in a w x h target: clipped in clip
@@ -2528,7 +2732,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // Round GP2: 41-42 the particles' half-size picture's
         // (kParticleHalfFragment, Tuning gp2HalfParticles) through the main
         // vertex program, at 41 + the vertex fog's mix.
-        static constexpr int kMainSlots = 43;
+        // Round GX1 (Tuning gx1At): 43-66 the CUT and SOFT lean programs without the guard and with the cut-out's sides
+        // from the CPU (kWorldFragment's AT), through the vertex program without the screen varying, at
+        // 43 + 8 x kind (0 LOD, 1 NOLOD, 2 UNTEX) + 4 x skinned + 2 x SOFT + ATHI.
+        static constexpr int kAtSlot = 43;
+        static constexpr int kMainSlots = 67;
         static constexpr int kParticleHalfSlot = 41;
         static constexpr int kParticleSlot = 39;
         static constexpr int kPlainSoftSlot = 37;
@@ -2966,10 +3174,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             return head + pose + body;
         }
 
-        static std::string worldFragment(bool bg, bool cut, bool nolod = false, bool soft = false, bool untex = false)
+        static std::string worldFragment(bool bg, bool cut, bool nolod = false, bool soft = false, bool untex = false, int at = -1)
         {
-            const std::string defines = std::string("#define BG ") + (bg ? "1" : "0") + "\n#define CUT " + (cut ? "1" : "0") + "\n#define NOLOD " + (nolod ? "1" : "0") +
-                                        "\n#define SOFT " + (soft ? "1" : "0") + "\n#define UNTEX " + (untex ? "1" : "0") + "\n";
+            std::string defines = std::string("#define BG ") + (bg ? "1" : "0") + "\n#define CUT " + (cut ? "1" : "0") + "\n#define NOLOD " + (nolod ? "1" : "0") +
+                                  "\n#define SOFT " + (soft ? "1" : "0") + "\n#define UNTEX " + (untex ? "1" : "0") + "\n";
+            if (at >= 0) // round GX1: the AT programs (at 1: ATHI)
+                defines = "#define NOSCREEN 1\n#define AT 1\n#define ATHI " + std::string(at ? "1" : "0") + "\n" + defines;
 #if defined(PS2X_NATIVE_VITA)
             return defines + kWorldFragment;
 #else
@@ -3166,6 +3376,19 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         if (!mains[kParticleSlot + pfog].program)
                             std::cerr << "[native:gl] no particle program (round GP1): particles drawn with the plain SOFT one" << std::endl;
                     }
+                    // Round GX1 (Tuning gx1At): the AT programs.
+                    for (int kind = 0; kind < 3; ++kind)
+                        for (int skinned = 0; skinned < 2; ++skinned)
+                            for (int soft = 0; soft < 2; ++soft)
+                                for (int hi = 0; hi < 2; ++hi)
+                                {
+                                    if (skinned && !nsSkinVertex)
+                                        continue;
+                                    const std::string fragment = worldFragment(false, true, kind == 1, soft != 0, kind == 2, hi);
+                                    mains[kAtSlot + kind * 8 + skinned * 4 + soft * 2 + hi].program =
+                                        skinned ? program(nsSkinVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV", "aBones", "aWeights"})
+                                                : program(nsVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
+                                }
                     for (int plain = 0; plain < 3; ++plain) // (2: round 98's untextured)
                         for (int skinned = 0; skinned < 2; ++skinned)
                         {
@@ -3818,6 +4041,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         return;
                     makeTarget(t, 256, 256, true);
                     vglCeloDepthKeep(t.fbo, native_renderer::tuning().glDepthKeep ? 0 : -1);
+                    gpu86::noteKeep(t.fbo, native_renderer::tuning().glDepthKeep ? 0 : -1);
                 };
                 lowTarget(native_renderer::tuning().glBgSmall87 != 0, backgroundLow);
                 lowTarget(native_renderer::tuning().glBgSmall87 && native_renderer::tuning().glBgCopy94, backgroundLow94);
@@ -3936,7 +4160,19 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 glViewport(0, 0, static_cast<GLsizei>(t.width), static_cast<GLsizei>(t.height));
             boundFbo = t.fbo;
             ++stats.targets;
+#if defined(PS2X_NATIVE_VITA)
+            const char *gx1Name = nullptr; // round GX1 (SOTC_GPU_SCENES): the target's name in the [gpuscn] table
+            if (gpu86::scenesEvery())
+            {
+                gx1Name = &t == &gx1Split ? "split" : "?";
+                for (const auto &[what, known] : namedTargets())
+                    if (known == &t)
+                        gx1Name = what;
+            }
+            gpu86::bind(t.fbo, t.width, t.height, gx1Name);
+#else
             gpu86::bind(t.fbo, t.width, t.height);
+#endif
         }
 
         // Round W1: reflectionBegin's mirror blur (SOTC_WATER=0: off, the mirror unblurred as before).
@@ -3965,6 +4201,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         {
             gpu86::label("q%d", mode);
             bindTarget(target);
+            gpu86::drew(); // (round GX1)
             useQuad(mode);
             glDisable(GL_DEPTH_TEST);
             glDepthMask(GL_FALSE); // vitaGL still writes depth with the test off (GXM: always pass)
@@ -4030,6 +4267,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #if defined(PS2X_NATIVE_VITA)
             gpu86::label("r%d", mode);
             bindTarget(target);
+            gpu86::drew(); // (round GX1)
             glViewport(0, 0, static_cast<GLsizei>(target.width), static_cast<GLsizei>(target.height));
             useRegion(mode);
             glDisable(GL_DEPTH_TEST);
@@ -4156,6 +4394,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // vertices: the indices count from the start of the arena).
         void drawMesh(const Mesh &mesh, GLint firstVertex)
         {
+            gpu86::drew(); // (round GX1)
             const uint32_t count = diagHalf(mesh.count);
             if (mesh.shapePool >= 0)
             {
@@ -5211,6 +5450,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     }
     void Renderer::drawRun(const Planned &planned, const Mesh &mesh, GLint firstVertex)
     {
+        gpu86::drew(); // (round GX1)
         const uint32_t count = diagHalf(planned.mergedCount);
         if (!planned.shapeRun)
         {
@@ -5409,6 +5649,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 std::fprintf(stderr, "[gp1] per frame: gp1 %d: %.1f particle draws (%.0f vertices) through the particles' program\n", native_renderer::tuning().gp1Particles ? 1 : 0,
                              gp1Stats.draws / fr, gp1Stats.verts / fr);
                 gp1Stats = {};
+                std::fprintf(stderr, "[gx1] per frame: gx1at %d: %.1f first passes, %.1f second passes through the AT programs | gx1empty %d: %.1f draws (%.0f vertices) left out (every pixel cut) | gx1depth %d: last scenes without the depth load %.2f (needing it %.2f)\n",
+                             native_renderer::tuning().gx1At ? 1 : 0, gx1Stats.first / fr, gx1Stats.second / fr, native_renderer::tuning().gx1Empty ? 1 : 0, gx1Stats.empty / fr,
+                             gx1Stats.emptyVerts / fr, native_renderer::tuning().gx1Depth ? 1 : 0, gx1Stats.noDepth / fr, gx1Stats.depthNeeded / fr);
+                gx1Stats = {};
                 std::fprintf(stderr, "[gp2] per frame: gp2 %d: %.2f particle layers at half size (%.1f draws, %.0f vertices; %.1f pictures of area each); left in the picture: %.2f with other draws, "
                                      "%.2f under %.2f pictures (%.1f each), %.2f fogged by depth, %.2f mostly Additive; %.1f draws without their texture left out\n",
                              native_renderer::tuning().gp2HalfParticles ? 1 : 0, gp2Stats.layers / fr, gp2Stats.draws / fr, gp2Stats.verts / fr,
@@ -5865,6 +6109,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         const bool fewScenes = false;
 #endif
         boundFbo = boundProgram = ~0u;
+        gx1Splits = 0; // round GX1 (SOTC_GPU_SPLIT)
         // (a frame that drew its screen blur on the second picture: the
         // targets back in their places for the next one, whichever way it ends)
         struct PictureBack
@@ -5910,10 +6155,15 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             }
         }
         vglCeloDepthKeep(0, depthKeep ? 0 : -1);
+        gpu86::noteKeep(0u, depthKeep ? 0 : -1);
         auto keepDepth = [&](const Target &t, int keep)
         {
-            if (t.fbo)
-                vglCeloDepthKeep(t.fbo, depthKeep ? keep : -1);
+            if (!t.fbo)
+                return;
+            if (gpu86::split() && &t == &color) // round GX1 (SOTC_GPU_SPLIT, measuring): every scene of the picture may be broken
+                keep = 3;
+            vglCeloDepthKeep(t.fbo, depthKeep ? keep : -1);
+            gpu86::noteKeep(t.fbo, depthKeep ? keep : -1);
         };
         keepDepth(background, 0);
         keepDepth(reflection, 0);
@@ -6233,6 +6483,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 firstAt = static_cast<size_t>(std::partition_point(leaders.begin(), leaders.end(), [&](uint32_t k) { return layerOf(k) < fromOrder; }) - leaders.begin());
                 endAt = static_cast<size_t>(std::partition_point(leaders.begin(), leaders.end(), [&](uint32_t k) { return layerOf(k) < toOrder; }) - leaders.begin());
             }
+            uint32_t gx1SplitLast = ~0u; // round GX1 (SOTC_GPU_SPLIT): the class of the last draw drawn
+            (void)gx1SplitLast;
             for (size_t li = firstAt; li < endAt; ++li)
             {
                 const size_t k = byLeaders ? leaders[li] : li;
@@ -6327,6 +6579,17 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     continue;
                 if (d.state.gp1Check && (d.state.gp1Check == 1u) != native_renderer::tuning().gp1Particles) // round GP1's check build
                     continue;
+#if defined(PS2X_NATIVE_VITA)
+                // Round GX1 (SOTC_GPU_SPLIT, measuring only): the picture's scene broken where the layer (2: or the
+                // skinned / blend class) changes, so that the [gpuscn] table times each part on its own.
+                if (gpu86::split() && &target == &color && !mirror && !backgroundOnly && !apart)
+                {
+                    const uint32_t cls = d.state.order * 64u + (gpu86::split() == 2 ? (planned.mesh->skinned ? 8u : 0u) + static_cast<uint32_t>(d.state.blend) + 1u : 0u);
+                    if (gx1SplitLast != ~0u && cls != gx1SplitLast && gx1Splits < 48u)
+                        gx1SplitAt(target, d.state.order, cls & 63u);
+                    gx1SplitLast = cls;
+                }
+#endif
                 Mesh &mesh = *planned.mesh;
                 if (bloomLog() && mesh.dynamic && !mesh.indexed && &target == &color) // (round 65e) the frame's non-indexed per-frame draws
                     std::fprintf(stderr, "[gl:dyn] f=%llu order %u screen %d blend %d tex %llx count %u skinned %d overlay %d mesh %016llx\n",
@@ -6400,6 +6663,24 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 }
                 Texture *tex = planned.tex;
                 const int textured = (skipKind == 4 && mesh.skinned) ? 0 : d.state.previousFrame ? 5 : d.state.reflectionSample ? 2 : (d.state.refractionSample ? 3 : (d.state.screenCopy ? 4 : (tex ? 1 : 0)));
+                // Round GX1 (Tuning gx1Empty): a draw whose every pixel is under the cut-out (alpha < 0.02: the greatest
+                // vertex alpha x opacity x the texture's greatest alpha say, a margin for the GPU's rounding) draws
+                // nothing: every program it can take cuts such a pixel (discard, or the SOFT / particle programs' 0 x
+                // colour + the target, whose alpha is kept or not read again: see softOn), and it writes no depth or
+                // stencil. Left out (the GPU shaded all its pixels to cut them).
+                if (native_renderer::tuning().gx1Empty && (textured == 0 || textured == 1) && !d.state.shadowVolume && !d.state.fresnel && !d.state.debugColour &&
+                    planned.maxAlpha != 0xFFu && &target != &glowLayer)
+                {
+                    float greatest = static_cast<float>(planned.maxAlpha) / 128.0f * d.state.opacity;
+                    if (textured == 1)
+                        greatest *= static_cast<float>(tex->maxAlpha) / 255.0f * 2.0f;
+                    if (greatest < 0.02f - 1.0f / 256.0f) // (the margin alphaTestMerge takes)
+                    {
+                        ++gx1Stats.empty;
+                        gx1Stats.emptyVerts += planned.run > 1 ? planned.mergedCount : mesh.count;
+                        continue;
+                    }
+                }
                 const bool vertexFog = fog.vertexFog && !d.state.screen && !d.state.noVertexFog && (!d.state.background || (d.state.backgroundFge && bgFgeOn()));
 #if defined(PS2X_NATIVE_VITA)
                 // No depth texture for the zFog pass: the world before its layer
@@ -6494,6 +6775,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 const bool softHere = softOn && blendsBySourceAlpha && !backdropDraw && !d.state.shadowVolume;
                 GLuint softSecond = 0; // the alpha test's second pass (no depth writes) through the SOFT program
                 bool cutUsed = false, softUsed = false, leanNoCut = false, lod0Draw = false;
+                int gx1KindFirst = -1, gx1KindSecond = -1; // round GX1: the lean CUT / SOFT programs' kind (0 LOD, 1 NOLOD, 2 UNTEX)
+                GLuint gx1Lean = 0;
                 if (leanOn && !d.state.shadowVolume && textured <= 1 && !d.state.debugColour && !tintThis)
                 {
                     bool cut = true;
@@ -6531,14 +6814,20 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         const GLuint softU = untex ? mains[kUntexSoftSlot + (skinned ? 1 : 0)].program : plainSoft ? mains[kPlainSoftSlot + (skinned ? 1 : 0)].program : 0;
                         const GLuint soft = softU ? softU : softProgram(skinned);
                         r98Stats.plainSoft += plainSoft ? 1u : 0u;
+                        const int softKind = untex ? 2 : plainSoft ? 1 : 0; // (round GX1)
                         if (soft && writesNoDepth)
-                            lean = soft, softUsed = true;
+                            lean = soft, softUsed = true, gx1KindFirst = softKind;
                         else if (soft && atSecond)
-                            softSecond = soft;
+                            softSecond = soft, gx1KindSecond = softKind;
                     }
+                    if (lean && cut && !softUsed && !(fogA[3] > 0.5f)) // (round GX1: the CUT program's kind)
+                        gx1KindFirst = untex ? 2 : (plain && lean == leanProgram(skinned, false, true, true)) ? 1 : (lean == leanProgram(skinned, false, true)) ? 0 : -1;
+                    if (atSecond && !softSecond)
+                        gx1KindSecond = gx1KindFirst; // (the second pass through the first's program)
                     if (lean)
                     {
                         program = lean;
+                        gx1Lean = lean;
                         drawStats.noDiscard += cut ? 0u : 1u;
                         cutUsed = cut && !softUsed;
                         leanNoCut = !cut;
@@ -6595,6 +6884,35 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     }
                     ++gp2Stats.draws;
                     gp2Stats.verts += planned.run > 1 ? planned.mergedCount : mesh.count;
+                }
+                // Round GX1 (Tuning gx1At): a draw through a lean CUT or SOFT program without the guard and without the
+                // background fog takes the AT one of the same kind (kWorldFragment's AT: the cut-out's sides from the CPU,
+                // the vertex program without the screen varying); its alpha test's second pass too.
+                bool gx1AtFirst = false, gx1AtSecond = false;
+                if (native_renderer::tuning().gx1At && !(guard[0] > 0.0f) && !(fogA[3] > 0.5f) && !gp2Here && !d.state.shadowVolume)
+                {
+                    const int sk = skinned ? 4 : 0;
+                    if (gx1KindFirst >= 0 && program == gx1Lean && (cutUsed || softUsed))
+                    {
+                        const int hi = atAllUnder && aref > 0.0f ? 1 : 0;
+                        if (const GLuint p = mains[kAtSlot + gx1KindFirst * 8 + sk + (softUsed ? 2 : 0) + hi].program)
+                        {
+                            program = p;
+                            gx1AtFirst = true;
+                            ++gx1Stats.first;
+                        }
+                    }
+                    if (atSecond && gx1KindSecond >= 0 && (softSecond || cutUsed || gx1AtFirst))
+                    {
+                        const bool soft2 = softSecond != 0;
+                        const int hi = aref > 0.0f ? 1 : 0;
+                        if (const GLuint p = mains[kAtSlot + gx1KindSecond * 8 + sk + (soft2 ? 2 : 0) + hi].program)
+                        {
+                            softSecond = p; // (through the second pass's own program and uniforms)
+                            gx1AtSecond = true;
+                            ++gx1Stats.second;
+                        }
+                    }
                 }
                 useProgram(program);
                 auto sendPalette = [&]
@@ -6924,7 +7242,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 G1U4(uFogColour, fogColour, 1);
                 G1U4(uDebug, debug, 1);
                 G1U4(uGuard, guard, 1);
-                const float alphaCut[4] = {atSecond ? aref : 0.0f, atAllUnder ? aref : 0.0f, 0.0f, 0.0f};
+                float alphaCut[4] = {atSecond ? aref : 0.0f, atAllUnder ? aref : 0.0f, 0.0f, 0.0f};
+                if (gx1AtFirst) // round GX1: the AT program's sides, x max(0.02, x) as the CUT programs take it
+                    alphaCut[0] = std::max(0.02f, alphaCut[0]);
                 if (atAllUnder)
                     ++alphaStats.merged;
                 if (atSecond && !planned.minAlpha)
@@ -7078,7 +7398,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 if (atSecond && !(diag98Class == 1 && !mirror && !backgroundOnly && ++diag98Skipped)) // (round 98 diagnostic class 1: the second pass left out)
                 {
                     // The pixels under AREF: colour, no depth write.
-                    const float under[4] = {0.0f, aref, 0.0f, 0.0f};
+                    const float under[4] = {gx1AtSecond ? 0.02f : 0.0f, aref, 0.0f, 0.0f}; // (round GX1: the AT program's x, max(0.02, 0))
                     if (softSecond)
                     {
                         // Round 75: through the SOFT program (its own uniforms).
@@ -7183,7 +7503,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     makeTarget(reflectionLow, 256, 256, true);
 #if defined(PS2X_NATIVE_VITA)
                 if (reflectionLow.fbo)
+                {
                     vglCeloDepthKeep(reflectionLow.fbo, depthKeep ? 0 : -1);
+                    gpu86::noteKeep(reflectionLow.fbo, depthKeep ? 0 : -1); // (round GX1)
+                }
 #endif
                 if (reflectionLow.fbo)
                     mirrorTarget = &reflectionLow;
@@ -7283,7 +7606,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     makeTarget(backgroundLow, 256, 256, true);
 #if defined(PS2X_NATIVE_VITA)
                 if (backgroundLow.fbo)
+                {
                     vglCeloDepthKeep(backgroundLow.fbo, depthKeep ? 0 : -1);
+                    gpu86::noteKeep(backgroundLow.fbo, depthKeep ? 0 : -1); // (round GX1)
+                }
 #endif
             }
             // Round 94: the background layer's fogged draws read uBackground
@@ -7305,7 +7631,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 makeTarget(backgroundLow94, 256, 256, true);
 #if defined(PS2X_NATIVE_VITA)
                 if (backgroundLow94.fbo)
+                {
                     vglCeloDepthKeep(backgroundLow94.fbo, depthKeep ? 0 : -1);
+                    gpu86::noteKeep(backgroundLow94.fbo, depthKeep ? 0 : -1); // (round GX1)
+                }
 #endif
             }
             if (bgCopy94 && backgroundLow94.fbo)
@@ -8947,7 +9276,28 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 doBlur(blurs[static_cast<size_t>(ev.blur)], ev.prefix >= 0 ? &prefix[ev.prefix] : nullptr);
         }
         // The last one: nothing reads its depth after it (the next frame clears).
-        keepDepth(color, loaded ? 1 : 0);
+        // Round GX1 (Tuning gx1Depth): nor before, when every draw left for it is a screen-space or background
+        // draw without the depth test (the full-screen overlays after the bloom: the depth test off, no stencil):
+        // the picture's depth / stencil (1.1 MB at 512 x 448) not loaded either.
+        int lastKeep = loaded ? 1 : 0;
+        if (loaded && native_renderer::tuning().gx1Depth)
+        {
+            bool needed = false;
+            for (const Draw &d : draws)
+                if (d.state.order >= from && (!(d.state.screen || d.state.background) || d.state.screenDepthTest || d.state.shadowVolume))
+                {
+                    needed = true;
+                    break;
+                }
+            if (needed)
+                ++gx1Stats.depthNeeded;
+            else
+            {
+                lastKeep = 0;
+                ++gx1Stats.noDepth;
+            }
+        }
+        keepDepth(color, lastKeep);
         pass(color, false, from, ~0u, loaded);
         const bool bloomAdd = keepAlpha;
         keepAlpha = false;
