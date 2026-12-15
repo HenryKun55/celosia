@@ -45,7 +45,7 @@ int main(int argc, char **argv)
     int32_t p1 = 0, p2 = 0;
     double avgD2 = 0.0;
     uint64_t lastClick = 0;
-    std::vector<double> cutTimes;
+    std::vector<double> cutTimes, clickTimes;
     for (;;)
     {
         const size_t got = std::fread(buf.data(), 4, 4096, f);
@@ -63,7 +63,11 @@ int main(int argc, char **argv)
             const int32_t d2 = std::abs(m - 2 * p1 + p2);
             p2 = p1, p1 = m;
             if (used > 3 && d2 > 3000 && d2 > 8.0 * avgD2 + 1.0 && n - lastClick > 480)
+            {
                 ++clicks, lastClick = n;
+                if (clickTimes.size() < 60)
+                    clickTimes.push_back(double(n) / kRate);
+            }
             avgD2 += (d2 - avgD2) / 480.0;
             // silence runs
             const bool silent = l == 0 && r == 0;
@@ -117,6 +121,9 @@ int main(int argc, char **argv)
     {
         std::printf(" | cut at");
         for (double t : cutTimes)
+            std::printf(" %.2f", t);
+        std::printf(" | click at");
+        for (double t : clickTimes)
             std::printf(" %.2f", t);
     }
     std::printf("\n");
