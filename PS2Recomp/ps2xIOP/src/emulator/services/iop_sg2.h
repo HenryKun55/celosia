@@ -161,5 +161,9 @@ namespace ps2x::iop::detail
         std::array<std::unordered_map<uint32_t, uint64_t>, 48> m_sourceHash{};
         std::vector<uint64_t> m_pcmHash;
         uint64_t m_lastStatusUs = 0;
+        // Round AU1: sound ticks served (the mixer's sound time); kTickStamp: the pseudo-command that carries a deferred
+        // request's tick to the audio thread (no game command has that number).
+        static constexpr uint32_t kTickStamp = 0xA0100u;
+        uint32_t m_ticks = 0;
     };
 }

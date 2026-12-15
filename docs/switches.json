@@ -19530,5 +19530,22 @@
    "docs/gp2_title_gpu.md"
   ],
   "compiled_out_by_release_build": true
+ },
+ "SOTC_AU1": {
+  "class": "A",
+  "default_now": "on (=0 off)",
+  "proposed_default": "on; delete the =0 path once a console run confirms",
+  "files": [
+   "PS2Recomp/ps2xIOP/include/ps2x/iop/audio_stats.h",
+   "PS2Recomp/ps2xIOP/src/native/sound_mixer.cpp",
+   "PS2Recomp/ps2xIOP/src/emulator/services/iop_sg2.cpp"
+  ],
+  "round": "AU1",
+  "evidence": "docs/decomp_au1.md: the voices' sound time by the driver's ticks (ENVX at the tick, key offs held to their tick's frame)",
+  "role": "kill switch",
+  "console": "no",
+  "docs": [
+   "docs/decomp_au1.md"
+  ]
  }
 }

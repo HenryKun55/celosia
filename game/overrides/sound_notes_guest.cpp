@@ -9,6 +9,7 @@
 #include "ps2_sg2_direct.h"
 #include "runtime/ps2_diag.h"
 #include "runtime/ps2_stats.h"
+#include "ps2x/iop/audio_stats.h"
 
 #include <cinttypes>
 #include <vector>
@@ -81,7 +82,20 @@ namespace sound_notes
     {
         void bytes(uint32_t at, void *to, uint32_t n) { std::memcpy(to, s_ram + (at & PS2_RAM_MASK), n); }
         void command(uint32_t what, uint32_t a, uint32_t b, uint32_t c) { s_queue.insert(s_queue.end(), {what, a, b, c}); }
-        int loudnessOf(int voice) { return s_answer.loudness[voice]; }
+        int loudnessOf(int voice)
+        {
+            // (Asked only by the died-away test, three ticks after a key on: below 2 ends the note. Round AU1 counts them,
+            // and those whose reply came before the mix reached the tick: audio_stats::lagMask.)
+            const int level = s_answer.loudness[voice];
+            if (level < 2)
+            {
+                namespace as = ps2x::iop::audio_stats;
+                as::deaths.fetch_add(1, std::memory_order_relaxed);
+                if (as::lagMask.load(std::memory_order_relaxed) >> voice & 1u)
+                    as::earlyDeaths.fetch_add(1, std::memory_order_relaxed);
+            }
+            return level;
+        }
         bool reverbWanted() { return read<uint32_t>(kReverbWanted) != 0u; }
         // PS2X_SG2_TRACE=1 (debugging; round RT2's audio comparison): each tick's commands with the game frame (the display
         // kicks), and the bytes of each sample transfer as the sound processor will read them (an FNV-1a hash).
