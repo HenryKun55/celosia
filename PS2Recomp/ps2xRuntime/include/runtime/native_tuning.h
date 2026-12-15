@@ -670,6 +670,22 @@ namespace native_renderer
         bool gx2NoFog = false;
         bool gx2Soft = false;
 #endif
+        // Round GX3 (docs/decomp_gx3.md, the Vita GPU): player options of the
+        // Graphics tab's "GPU cuts" group, OFF by default on every platform:
+        // each changes the picture a little for GPU time in the fights.
+        // gx3Fur: inside each stack of the colossi's fur shells every other
+        // one left out (never the first or the last), the shell after it at
+        // 1.25x opacity so the coat stays about as dense (SOTC_GX3_FUR; A/B
+        // `gx3fur`). gx3Bloom: the bloom's mask made at 64 x 64 inside the
+        // temporal step (the 256 x 256 mask and its two reductions, three of
+        // the chain's five scenes, left out) (SOTC_GX3_BLOOM; A/B `gx3bloom`).
+        // gx3Blur: the screen blur's copies halved (every other one, the same
+        // span) (SOTC_GX3_BLUR; A/B `gx3blur`). The resolution item
+        // (render_scale) is the fourth (A/B `gx3res`: 0.75x), gx2NoFog the
+        // fifth (A/B `gx2nofog`); `gx3all` flips all five together.
+        bool gx3Fur = false;
+        bool gx3Bloom = false;
+        bool gx3Blur = false;
         // Round 74 (the console, an experiment): the render thread above the
         // hook worker in priority (149; 191 before) while a frame is drawn:
         // the console's render thread is ~13 ms a frame longer in the wall

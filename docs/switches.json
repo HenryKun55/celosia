@@ -19798,5 +19798,82 @@
    "docs/decomp_pl1.md",
    "docs/release_config.md"
   ]
+ },
+ "SOTC_GX3_FUR": {
+  "class": "B",
+  "default_now": "off (Tuning default false on every platform; a player option, settings.cfg key gx3_fur)",
+  "proposed_default": "off: a player option in Settings > Graphics > GPU cuts (changes the picture a little)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h",
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp"
+  ],
+  "round": "GX3",
+  "evidence": "Fur shells: runs of skinned alpha-tested draws in a layer, each run its own texture and the same vertex counts in order, form a stack; every other inner shell is left out and the next one drawn at 1.25x opacity. Valus's fight (frozen hand-over 6300): see docs/decomp_gx3.md for the px98 change and the side-by-side.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx3fur (its on windows force it on, off windows off) or gx3all",
+  "docs": [
+   "docs/decomp_gx3.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX3_BLOOM": {
+  "class": "B",
+  "default_now": "off (Tuning default false on every platform; a player option, settings.cfg key gx3_bloom)",
+  "proposed_default": "off: a player option in Settings > Graphics > GPU cuts (changes the picture a little)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h",
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp"
+  ],
+  "round": "GX3",
+  "evidence": "The Vita bloom chain's 256 mask and its 128 / 64 reductions (3 of its 5 scenes) left out: region mode 31 makes the 64 x 64 mask from 16 nearest picture texels inside the temporal step. Shrine frozen frame: 1 038 pixels of 1.9 M differ (RMSE 0.0028).",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx3bloom (its on windows force it on, off windows off) or gx3all",
+  "docs": [
+   "docs/decomp_gx3.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX3_BLUR": {
+  "class": "B",
+  "default_now": "off (Tuning default false on every platform; a player option, settings.cfg key gx3_blur)",
+  "proposed_default": "off: a player option in Settings > Graphics > GPU cuts (changes the picture a little)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h",
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp"
+  ],
+  "round": "GX3",
+  "evidence": "The screen blur's copies halved (rounded up; same span, same averaging): title flyover blur frame steps 4 -> 2, edges move by a few levels.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx3blur (its on windows force it on, off windows off) or gx3all",
+  "docs": [
+   "docs/decomp_gx3.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX3_FUR_ALPHA": {
+  "class": "D",
+  "default_now": "unset (1.25)",
+  "proposed_default": "unset / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "GX3",
+  "evidence": "with gx3Fur: the opacity factor of the shell after one left out (1-4)",
+  "role": "switch",
+  "parent": "SOTC_GX3_FUR",
+  "docs": [
+   "docs/decomp_gx3.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  }
 }

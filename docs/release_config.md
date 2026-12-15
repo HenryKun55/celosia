@@ -41,6 +41,13 @@ classification is `docs/switches.md`.
   `gx2all`). **Off with no env:** `SOTC_GX2_NOFOG=1` (both without the vertex fog's mix where there is no vertex fog: may move a pixel
   by one level on the console's half floats; A/B `gx2nofog` with the =1).
   Debug: `SOTC_GL_FREEZE_BLUR=1` freezes the first frame with a screen blur.
+- **GPU cuts the player may turn on** (round GX3, docs/decomp_gx3.md, the Vita): Settings > Graphics > "GPU cuts (change the
+  picture a little)", **all OFF with no env and no settings.cfg**: "Lighter fur" (`SOTC_GX3_FUR=1`, key `gx3_fur`: every other inner
+  fur shell left out, the next at 1.25x opacity), "Faster bloom" (`SOTC_GX3_BLOOM=1`, `gx3_bloom`: the bloom mask made at 64 x 64
+  inside the temporal step, 3 of the chain's 5 scenes left out), "Lighter screen blur" (`SOTC_GX3_BLUR=1`, `gx3_blur`: half the
+  blur's copies), "Lean far-scenery shading" (GX2's `SOTC_GX2_NOFOG=1`, `gx2_nofog`), and the existing Resolution item (0.75x).
+  The row "All GPU cuts" turns the five on or off together. A/B names `gx3fur`, `gx3bloom`, `gx3blur`, `gx3res` (0.75x against the
+  menu's scale), group `gx3all` (with gx2nofog). Debug: `SOTC_GX3_FUR_ALPHA` (the kept shell's opacity factor, default 1.25).
 - **The A/B is a measuring layer** (round GP2): `SOTC_AB_FLAG`'s windows hold switches apart from the player's settings; the menu
   shows and changes the player's values and settings.cfg keeps them (before GP2 a save during a window kept the window's value).
 - **Test-only, unproven and dead paths are off.** Class F (C1CORE3 / C1MAP / K2REMAP / M1 / G1 and the rest, now

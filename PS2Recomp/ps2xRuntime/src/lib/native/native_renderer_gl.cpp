@@ -1571,6 +1571,28 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     if (uA.x > 4.5) // round GP2: the half-size picture's own clear (nothing, nothing covered)
         return float4(0.0, 0.0, 0.0, 0.0);
     return uA.x > 0.5 ? (uA.x > 1.5 ? float4(h.rgb, 1.0) : float4(h.aaa, 1.0)) : h;
+#elif MODE == 31
+    // Round GX3 (gx3bloom, a player option: not the same picture): the GS
+    // chain's mask straight at 64 x 64 inside the temporal step (mode 23).
+    // A 64 x 64 texel is the mean of 4 x 4 texels of the 256 x 256 mask
+    // (mode 15, then the 128 and 64 bilinear halvings); here each of those 16
+    // is the picture's mask at the nearest PS2 texel (mode 15's bilinear of
+    // four left out), in the mask colour uB.rgb, stored in 8 bits as the
+    // chain's 64 x 64 copy. uA.x the history's share, uA.zw the picture's
+    // size, uSize the history's region (as mode 23). Rows from the top.
+    float2 q = float2(floor(uv.x * 64.0), 63.0 - floor(uv.y * 64.0)) * 4.0;
+    float2 sz = uA.zw, s31 = uA.zw / float2(512.0, 448.0);
+    float m = 0.0;
+#define M31(I, J) { float2 a = clamp(floor((q + float2(I, J) + 0.5) * float2(2.0, 1.75)), float2(0.0, 0.0), float2(511.0, 447.0)); \
+        float2 x = min(floor((a + 0.5) * s31), sz - 1.0); \
+        m += step(0.5, tex2D(uSrc, (float2(x.x, sz.y - 1.0 - x.y) + 0.5) / sz).a); }
+    M31(0.0, 0.0) M31(1.0, 0.0) M31(2.0, 0.0) M31(3.0, 0.0)
+    M31(0.0, 1.0) M31(1.0, 1.0) M31(2.0, 1.0) M31(3.0, 1.0)
+    M31(0.0, 2.0) M31(1.0, 2.0) M31(2.0, 2.0) M31(3.0, 2.0)
+    M31(0.0, 3.0) M31(1.0, 3.0) M31(2.0, 3.0) M31(3.0, 3.0)
+    float3 cd = floor(uB.rgb * (m * 0.0625) * 255.0 + 0.5);
+    float3 cs = floor(tex2D(uSrc2, uv * uSize.xy + uSize.zw).rgb * 255.0 + 0.5);
+    return float4((cd + floor((cs - cd) * uA.x)) / 255.0, 1.0);
 #else
     return float4(tex2D(uSrc, uv).rgb * uB.rgb * uB.a, 1.0);
 #endif
@@ -1821,7 +1843,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         GLuint skinProgram = 0; // the main program posing a skinned mesh's bind pose first (0: not built)
 #if defined(PS2X_NATIVE_VITA)
         GLuint quadPrograms[30] = {}; // (19-21: round 93's, the Vita; 26: round 98's glow98; 28: round W1's; 29: round GP2's)
-        GLuint regionPrograms[28] = {}; // round 94 (the Vita): kQuadVertexRegion + CLAMPED by mode (0, 1, 9, 16, 19-25; 27: round W1's)
+        GLuint regionPrograms[32] = {}; // round 94 (the Vita): kQuadVertexRegion + CLAMPED by mode (0, 1, 9, 16, 19-25; 27: round W1's; 31: round GX3's)
         static constexpr int kRegionModes[] = {0, 1, 9, 13, 16, 19, 20, 21, 22, 23, 24, 25, 27};
         bool regionReady = false; // every one of them built // by mode (8 and 11: the bloom mask's, see kQuadFragment; 12 unused; 15-18 the GS bloom chain, round 65b)
 #endif
@@ -1883,6 +1905,24 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         {
             uint64_t bg = 0, bgNoFog = 0, soft = 0, softNoFog = 0, last = 0, lastNeeded = 0, store = 0, storeSkipped = 0, broken = 0;
         } gx2Stats;
+        // Round GX3 ([gx3] line, with [gx2]): fur shells left out and kept (gx3Fur), bloom chains made by the 64 x 64 mask
+        // (gx3Bloom), screen blurs drawn with half the copies and the copies left out (gx3Blur).
+        struct
+        {
+            uint64_t furCut = 0, furKept = 0, bloom = 0, blurs = 0, blurCut = 0;
+        } gx3Stats;
+        // Round GX3 (gx3Blur, a player option): a screen blur's copies, halved (rounded up) when it is on. The copies stay
+        // evenly spread over the same span (copy i at (n - i) / n of the turn, zoom and shift) and are averaged as before,
+        // so the blur keeps its length with fewer, wider-spaced ghosts.
+        int gx3Steps(int steps)
+        {
+            if (!native_renderer::tuning().gx3Blur || steps <= 1)
+                return steps;
+            const int n = (steps + 1) / 2;
+            ++gx3Stats.blurs;
+            gx3Stats.blurCut += static_cast<uint64_t>(steps - n);
+            return n;
+        }
         // Round GX2 (gx2Store): armed from the shadows' darkening until the bloom's add. vitaGL's count of scenes
         // begun (vgl_celo_scenes) when the darkening was drawn; whether the darkening began a scene (with the keep set
         // for it) or was drawn into one already open; a scene begun between it and the bloom mask's draws.
@@ -2568,8 +2608,18 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             uint8_t maxAlpha = 0xFF;   // round 45: the greatest (0xFF: not known)
             float minW = -1.0f;        // round 75: a background draw's least clip w over its mesh(es)' bounds (-1: not known)
             float maxW = -1.0f;        // round 98: a draw's greatest clip w over its mesh(es)' bounds (-1: not known; nofog98)
+            float opacity = 1.0f;      // round GX3 (gx3Fur): the draw's opacity scaled by this (the fur shell after one left out)
         };
         std::vector<Planned> plan;
+        // Round GX3 (gx3Fur, a player option): the frame's records in order as fur shells are told apart (planFrame).
+        struct FurRec
+        {
+            size_t first, end;
+            uint32_t layer;
+            uint64_t tex, sig;
+            int chain; // -1 not a shell; 0 the first of a stack, 1 the next ...
+        };
+        std::vector<FurRec> furRecs;
         void drawRun(const Planned &planned, const Mesh &mesh, GLint firstVertex); // a merged run's draw
         // Round 118: uploadTexture's parts ([hitch112] with SOTC_HITCH112_LOG=1).
         struct
@@ -3284,6 +3334,20 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 if (mode == 23)
                     glUniform1i(uniform(false, "uSrc2"), 1);
             }
+            {
+                // Round GX3 (gx3bloom): its region program apart (without it the option does nothing; regionReady stays as it was).
+                const std::string source = "#define CLAMPED 1\n#define MODE 31\n" + std::string(kQuadFragment);
+                regionPrograms[31] = program(kQuadVertexRegion, source.c_str(), {"aPos"});
+                if (regionPrograms[31])
+                {
+                    quadProgram = regionPrograms[31];
+                    glUseProgram(quadProgram);
+                    glUniform1i(uniform(false, "uSrc"), 0);
+                    glUniform1i(uniform(false, "uSrc2"), 1);
+                }
+                else
+                    std::fprintf(stderr, "[native:gl] round GX3 region program 31 did not build (gx3bloom does nothing)\n");
+            }
             quadProgram = quadPrograms[0];
 #else
             quadProgram = program(kQuadVertex, kQuadFragment, {"aPos"});
@@ -3613,7 +3677,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             }
             // Round 93's affine programs and round 94's region ones (quad blends).
             {
-                std::vector<GLuint> extra = {quadPrograms[19], quadPrograms[20], quadPrograms[21], quadPrograms[26]};
+                std::vector<GLuint> extra = {quadPrograms[19], quadPrograms[20], quadPrograms[21], quadPrograms[26], regionPrograms[31]}; // (31: round GX3)
                 for (int mode : kRegionModes)
                     extra.push_back(regionPrograms[mode]);
                 glEnableVertexAttribArray(0);
@@ -5713,6 +5777,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     gx2Stats = {};
                     gx2Stats.broken = broken; // (a count since the start: must stay 0)
                 }
+                std::fprintf(stderr, "[gx3] per frame: gx3fur %d: %.1f fur shells left out, %.1f kept | gx3bloom %d: %.2f bloom chains from the 64 x 64 mask | "
+                                     "gx3blur %d: %.2f screen blurs with half the copies (%.2f copies left out) | render scale %.2f\n",
+                             native_renderer::tuning().gx3Fur ? 1 : 0, gx3Stats.furCut / fr, gx3Stats.furKept / fr, native_renderer::tuning().gx3Bloom ? 1 : 0,
+                             gx3Stats.bloom / fr, native_renderer::tuning().gx3Blur ? 1 : 0, gx3Stats.blurs / fr, gx3Stats.blurCut / fr,
+                             static_cast<double>(native_renderer::tuning().renderScale));
+                gx3Stats = {};
                 gp1Stats = {};
                 std::fprintf(stderr, "[gx1] per frame: gx1at %d: %.1f first passes, %.1f second passes through the AT programs | gx1empty %d: %.1f draws (%.0f vertices) left out (every pixel cut) | gx1depth %d: last scenes without the depth load %.2f (needing it %.2f)\n",
                              native_renderer::tuning().gx1At ? 1 : 0, gx1Stats.first / fr, gx1Stats.second / fr, native_renderer::tuning().gx1Empty ? 1 : 0, gx1Stats.empty / fr,
@@ -5752,6 +5822,83 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 shadowStats = {};
                 shadowStats.since = now;
                 shadowStats.lastFrame = last;
+            }
+        }
+        // Round GX3 (Tuning gx3Fur, a player option, default off): fewer fur
+        // shells. A colossus's fur is a stack of shells: runs of draws one after
+        // the other in a layer, skinned, alpha-tested, each run its own texture
+        // and the same meshes (the same vertex counts in the same order; Valus's
+        // fight: three runs of 5 drawn packets, ~0.6 Mpx each, twice with the
+        // alpha test's second pass). Every other shell inside a stack is left
+        // out (never the first or the last), and the shell after one left out
+        // is drawn at SOTC_GX3_FUR_ALPHA x its opacity (default 1.25: more of
+        // its texels over the cut-out, so the fur stays about as thick).
+        if (native_renderer::tuning().gx3Fur && n)
+        {
+            static const float furAlpha = []
+            {
+                const char *e = ps2_diag::env("SOTC_GX3_FUR_ALPHA");
+                return e ? std::clamp(static_cast<float>(std::atof(e)), 1.0f, 4.0f) : 1.25f;
+            }();
+            // A draw that may be a shell's: its mesh skinned (or none: drawn nothing this frame).
+            auto shellDraw = [&](size_t j)
+            {
+                const Draw &d = drawAt(j);
+                const Mesh *m = plan[j].mesh;
+                return (d.state.alphaTest & 1u) && d.state.texture && !d.state.overlay && !d.state.screen && !d.state.background && !d.state.shadowVolume &&
+                       d.state.blend != native_renderer::Blend::Additive && (!m || m->skinned);
+            };
+            furRecs.clear();
+            for (size_t k = 0; k < n;)
+            {
+                const Draw &d = drawAt(k);
+                size_t e = k + 1u;
+                bool shell = shellDraw(k);
+                if (shell)
+                    while (e < n && drawAt(e).state.order == d.state.order && drawAt(e).state.texture == d.state.texture && shellDraw(e))
+                        ++e;
+                uint64_t sig = 0;
+                unsigned drawn = 0;
+                for (size_t j = k; shell && j < e; ++j)
+                    if (const Mesh *m = plan[j].mesh)
+                    {
+                        sig = sig * 1000003ull + m->count + 1u;
+                        ++drawn;
+                    }
+                shell = shell && drawn > 0u;
+                int chain = -1;
+                if (shell)
+                {
+                    chain = 0;
+                    if (!furRecs.empty())
+                    {
+                        const FurRec &p = furRecs.back();
+                        if (p.chain >= 0 && p.end == k && p.layer == d.state.order && p.tex != d.state.texture && p.sig == sig)
+                            chain = p.chain + 1;
+                    }
+                }
+                furRecs.push_back({k, e, d.state.order, d.state.texture, sig, chain});
+                k = e;
+            }
+            for (size_t i = 0; i < furRecs.size(); ++i)
+            {
+                const FurRec &c = furRecs[i];
+                if (c.chain <= 0)
+                    continue;
+                const bool last = i + 1u == furRecs.size() || furRecs[i + 1u].chain != c.chain + 1;
+                if ((c.chain & 1) && !last)
+                {
+                    for (size_t j = c.first; j < c.end; ++j)
+                        plan[j].mesh = nullptr;
+                    ++gx3Stats.furCut;
+                }
+                else
+                {
+                    if ((c.chain - 1) & 1) // the one before was left out
+                        for (size_t j = c.first; j < c.end; ++j)
+                            plan[j].opacity = furAlpha;
+                    ++gx3Stats.furKept;
+                }
             }
         }
         static const bool log = ps2_diag::env("SOTC_GL_DRAW_LOG") != nullptr;
@@ -6736,7 +6883,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 if (native_renderer::tuning().gx1Empty && (textured == 0 || textured == 1) && !d.state.shadowVolume && !d.state.fresnel && !d.state.debugColour &&
                     planned.maxAlpha != 0xFFu && &target != &glowLayer)
                 {
-                    float greatest = static_cast<float>(planned.maxAlpha) / 128.0f * d.state.opacity;
+                    float greatest = static_cast<float>(planned.maxAlpha) / 128.0f * d.state.opacity * planned.opacity;
                     if (textured == 1)
                         greatest *= static_cast<float>(tex->maxAlpha) / 255.0f * 2.0f;
                     if (greatest < 0.02f - 1.0f / 256.0f) // (the margin alphaTestMerge takes)
@@ -6780,7 +6927,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 float leastAlpha = -1.0f;
                 if (!d.state.fresnel && planned.minAlpha && (textured == 0 || textured == 1))
                 {
-                    leastAlpha = static_cast<float>(planned.minAlpha) / 128.0f * d.state.opacity;
+                    leastAlpha = static_cast<float>(planned.minAlpha) / 128.0f * d.state.opacity * planned.opacity;
                     if (textured == 1)
                         leastAlpha *= static_cast<float>(tex->minAlpha) / 255.0f * 2.0f;
                 }
@@ -6802,7 +6949,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 bool atAllUnder = false;
                 if (atOn && native_renderer::tuning().alphaTestMerge && !d.state.fresnel && planned.maxAlpha != 0xFFu && (textured == 0 || textured == 1))
                 {
-                    float greatest = static_cast<float>(planned.maxAlpha) / 128.0f * d.state.opacity;
+                    float greatest = static_cast<float>(planned.maxAlpha) / 128.0f * d.state.opacity * planned.opacity;
                     if (textured == 1)
                         greatest *= static_cast<float>(tex->maxAlpha) / 255.0f * 2.0f;
                     atAllUnder = greatest < aref - 1.0f / 256.0f;
@@ -7302,7 +7449,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         bindTexture(0, texName);
                     }
                 }
-                const float misc[4] = {d.state.fresnel ? -1.0f : (d.state.lit ? 1.0f : 0.0f), d.state.opacity, d.state.uvOffset[0], d.state.uvOffset[1]};
+                const float misc[4] = {d.state.fresnel ? -1.0f : (d.state.lit ? 1.0f : 0.0f), d.state.opacity * planned.opacity, d.state.uvOffset[0], d.state.uvOffset[1]};
                 const float fogB[4] = {static_cast<float>(w), fog.behind, vertexFog ? 1.0f : 0.0f, fog.base};
                 // The mirror's ripple (t, H) where a reflection reads no mip level.
                 const float fogC[4] = {fog.scale, d.state.reflectionSample ? d.state.mirrorRipple[0] : d.state.lodK,
@@ -7841,9 +7988,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             if (!redrawn)
                 snapshotColor();
             bindTexture(0, redrawn ? redrawn->texture : snapshot.texture);
-            for (int i = 0; i < b.steps; ++i)
+            const int steps = gx3Steps(b.steps); // (round GX3: gx3Blur halves them)
+            for (int i = 0; i < steps; ++i)
             {
-                const float f = static_cast<float>(b.steps - i) / static_cast<float>(b.steps);
+                const float f = static_cast<float>(steps - i) / static_cast<float>(steps);
                 const float params[4] = {(b.scale - 1.0f) * f + 1.0f, std::fabs(b.angle) >= 0.01570796f ? -b.angle * f : 0.0f,
                                          b.dx * f / 256.0f, -b.dy * f / 224.0f}; // PS2 pixels
                 const float alpha[4] = {1.0f / static_cast<float>(i + 1), 0, 0, 0};
@@ -7920,9 +8068,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             bindTexture(0, from);
             quad(blurOut, 13, QuadBlend::None, none); // a plain copy, its alpha too (the Vita bloom's mask)
             bindTexture(0, from);
-            for (int i = 0; i < b.steps; ++i)
+            const int steps = gx3Steps(b.steps); // (round GX3: gx3Blur halves them)
+            for (int i = 0; i < steps; ++i)
             {
-                const float f = static_cast<float>(b.steps - i) / static_cast<float>(b.steps);
+                const float f = static_cast<float>(steps - i) / static_cast<float>(steps);
                 const float params[4] = {(b.scale - 1.0f) * f + 1.0f, std::fabs(b.angle) >= 0.01570796f ? -b.angle * f : 0.0f,
                                          b.dx * f / 256.0f, -b.dy * f / 224.0f}; // PS2 pixels
                 const float alpha[4] = {1.0f / static_cast<float>(i + 1), 0, 0, 0};
@@ -8718,6 +8867,18 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     quadRegion(bloomAtlas, bloomA(), 0, QuadBlend::None);
                     ++r94Stats.histMove;
                 }
+                if (native_renderer::tuning().gx3Bloom && regionPrograms[31])
+                {
+                    // Round GX3 (gx3bloom, a player option): the mask made at 64 x 64 in the temporal step's own pass
+                    // (mode 31): gsBloom[0..2]'s three scenes left out.
+                    const float share31[4] = {gsBloomHistory ? bloom.temporal : 0.0f, 0, static_cast<float>(width), static_cast<float>(height)};
+                    bindTexture(0, color.texture);
+                    bindTexture(1, bloomAtlas.texture);
+                    quadRegion(gsBloom[3], whole(gsBloom[3]), 31, QuadBlend::None, share31, maskColour, nullptr, nullptr, histUv);
+                    ++gx3Stats.bloom;
+                }
+                else
+                {
                 useQuad(15);
                 const float size15[4] = {static_cast<float>(width), static_cast<float>(height), 0, 0};
                 glUniform4fv(uniform(false, "uSize"), 1, size15);
@@ -8731,6 +8892,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 bindTexture(0, gsBloom[2].texture);
                 bindTexture(1, bloomAtlas.texture);
                 quadRegion(gsBloom[3], whole(gsBloom[3]), 23, QuadBlend::None, share, nullptr, nullptr, nullptr, histUv);
+                }
                 const float taps = bloomTapAlpha();
                 bindTexture(0, gsBloom[3].texture);
                 const bool sum = native_renderer::tuning().glBlur93;
@@ -9969,6 +10131,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             }
             else if (m_frozen)
             {
+                // Round GX3: the frozen frame drawn at the size asked now (the A/B's gx3res flips the resolution).
+                m_width = width;
+                m_height = height;
                 r->uploads.swap(m_rec.uploads);
                 shapesHandOver(); // round WV1
                 clearFrame();

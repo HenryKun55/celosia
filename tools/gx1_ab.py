@@ -21,13 +21,13 @@ def main():
     ap.add_argument('--from', dest='lo', type=int, default=0)
     ap.add_argument('--to', dest='hi', type=int, default=1 << 60)
     ap.add_argument('--min-period', type=float, default=0.0)
-    ap.add_argument('--tag', default='gx1ab', help='the A/B line tag: gx1ab (GX1), gx2ab (round GX2, SOTC_AB_FLAG=gx2all)')
+    ap.add_argument('--tag', default='gx1ab', help='the A/B line tag: gx1ab (GX1), gx2ab (round GX2, SOTC_AB_FLAG=gx2all), gx3ab (round GX3, SOTC_AB_FLAG=gx3all: "options on|off")')
     a = ap.parse_args()
     changes = []  # (frame, state)
     rows = []
     pat = re.compile(r'^\[frame\] (\d+): ([\d.]+) ms \(.*?\| game ([\d.]+) hooks [\d.]+ .*? render ([\d.]+) present ([\d.]+) wait ([\d.]+)')
     for line in open(a.err, errors='replace'):
-        m = re.match(r'^\[' + a.tag + r'\] frame (\d+): cuts (on|off)', line)
+        m = re.match(r'^\[' + a.tag + r'\] frame (\d+): (?:cuts|options) (on|off)', line)
         if m:
             changes.append((int(m[1]), m[2]))
             continue

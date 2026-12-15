@@ -211,7 +211,7 @@ namespace native_renderer
                                          {"SOTC_GL_PRESENT86", &Tuning::glPresent86},
                                          {"SOTC_GL_VOL87", &Tuning::glVol87},
                                          {"SOTC_GL_BGSMALL87", &Tuning::glBgSmall87}, {"SOTC_GL_OPAQUE88", &Tuning::glOpaque88}, {"SOTC_GL_MIRROR88", &Tuning::glMirror88},
-                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}, {"SOTC_GP1", &Tuning::gp1Particles}, {"SOTC_GP2", &Tuning::gp2HalfParticles}, {"SOTC_GX1_AT", &Tuning::gx1At}, {"SOTC_GX1_EMPTY", &Tuning::gx1Empty}, {"SOTC_GX1_DEPTH", &Tuning::gx1Depth}, {"SOTC_GX2_LAST", &Tuning::gx2Last}, {"SOTC_GX2_STORE", &Tuning::gx2Store}, {"SOTC_GX2_BG", &Tuning::gx2Bg}, {"SOTC_GX2_NOFOG", &Tuning::gx2NoFog}, {"SOTC_GX2_SOFT", &Tuning::gx2Soft}})
+                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}, {"SOTC_GP1", &Tuning::gp1Particles}, {"SOTC_GP2", &Tuning::gp2HalfParticles}, {"SOTC_GX1_AT", &Tuning::gx1At}, {"SOTC_GX1_EMPTY", &Tuning::gx1Empty}, {"SOTC_GX1_DEPTH", &Tuning::gx1Depth}, {"SOTC_GX2_LAST", &Tuning::gx2Last}, {"SOTC_GX2_STORE", &Tuning::gx2Store}, {"SOTC_GX2_BG", &Tuning::gx2Bg}, {"SOTC_GX2_NOFOG", &Tuning::gx2NoFog}, {"SOTC_GX2_SOFT", &Tuning::gx2Soft}, {"SOTC_GX3_FUR", &Tuning::gx3Fur}, {"SOTC_GX3_BLOOM", &Tuning::gx3Bloom}, {"SOTC_GX3_BLUR", &Tuning::gx3Blur}})
                 if (on(name))
                     d.*flag = std::atoi(ps2_diag::env(name)) != 0;
             if (on("SOTC_GL_REDRAW"))
@@ -296,7 +296,7 @@ namespace native_renderer
                                          {"SOTC_GL_PRESENT86", &Tuning::glPresent86},
                                          {"SOTC_GL_VOL87", &Tuning::glVol87},
                                          {"SOTC_GL_BGSMALL87", &Tuning::glBgSmall87}, {"SOTC_GL_OPAQUE88", &Tuning::glOpaque88}, {"SOTC_GL_MIRROR88", &Tuning::glMirror88},
-                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}, {"SOTC_GP1", &Tuning::gp1Particles}, {"SOTC_GP2", &Tuning::gp2HalfParticles}, {"SOTC_GX1_AT", &Tuning::gx1At}, {"SOTC_GX1_EMPTY", &Tuning::gx1Empty}, {"SOTC_GX1_DEPTH", &Tuning::gx1Depth}, {"SOTC_GX2_LAST", &Tuning::gx2Last}, {"SOTC_GX2_STORE", &Tuning::gx2Store}, {"SOTC_GX2_BG", &Tuning::gx2Bg}, {"SOTC_GX2_NOFOG", &Tuning::gx2NoFog}, {"SOTC_GX2_SOFT", &Tuning::gx2Soft}})
+                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}, {"SOTC_GP1", &Tuning::gp1Particles}, {"SOTC_GP2", &Tuning::gp2HalfParticles}, {"SOTC_GX1_AT", &Tuning::gx1At}, {"SOTC_GX1_EMPTY", &Tuning::gx1Empty}, {"SOTC_GX1_DEPTH", &Tuning::gx1Depth}, {"SOTC_GX2_LAST", &Tuning::gx2Last}, {"SOTC_GX2_STORE", &Tuning::gx2Store}, {"SOTC_GX2_BG", &Tuning::gx2Bg}, {"SOTC_GX2_NOFOG", &Tuning::gx2NoFog}, {"SOTC_GX2_SOFT", &Tuning::gx2Soft}, {"SOTC_GX3_FUR", &Tuning::gx3Fur}, {"SOTC_GX3_BLOOM", &Tuning::gx3Bloom}, {"SOTC_GX3_BLUR", &Tuning::gx3Blur}})
             if (t.*flag != d.*flag)
                 add(std::string(name) + "=" + (t.*flag ? "1" : "0"));
         if (t.asyncBuilds != d.asyncBuilds)
@@ -484,6 +484,65 @@ namespace native_renderer
                 if (n == 0)
                     return std::string(pt ? "Desligado (X: ligar)" : "Off (X: turn on)");
                 return std::string(pt ? "Parcial, " : "Partly, ") + std::to_string(n) + (pt ? " de 4 (X: ligar)" : " of 4 (X: turn on)");
+            };
+            v.push_back(item);
+        }
+        // Round GX3 (docs/decomp_gx3.md): the GPU cuts that change the picture a little, for the colossus fights on the
+        // Vita (the Graphics page's last group, in no preset, all off by default and saved); the last row turns them on
+        // or off together with the resolution at 0.75x.
+        v.push_back({"gx3_fur", "Lighter fur", "Pelo mais leve",
+                     "GPU (the colossus fights): the colossi's fur is drawn as many stacked layers; every other layer is left out and the "
+                     "one after each gap is drawn more opaque, so the coat keeps its thickness and colour with fewer layers (the hair looks a "
+                     "little coarser up close). Off: every layer, as on the PS2.",
+                     "GPU (as lutas com colossos): o pelo dos colossos é desenhado em muitas camadas empilhadas; uma camada sim, outra não "
+                     "fica de fora e a camada depois de cada falha é desenhada mais opaca, então a pelagem mantém a espessura e a cor com menos "
+                     "camadas (de perto o pelo fica um pouco mais grosseiro). Desligado: todas as camadas, como no PS2.",
+                     &Tuning::gx3Fur, nullptr, 0, 1, 1, "SOTC_GX3_FUR"});
+        v.push_back({"gx3_bloom", "Faster bloom", "Bloom mais rápido",
+                     "GPU (every scene with bloom): the glow's mask is made straight at its small size instead of from a larger copy "
+                     "reduced twice (three of the bloom's five small passes left out). The glow's edges may shimmer a little more where "
+                     "thin bright shapes move. Off: as on the PS2.",
+                     "GPU (toda cena com bloom): a máscara do brilho é feita direto no tamanho pequeno em vez de vir de uma cópia maior "
+                     "reduzida duas vezes (três das cinco passadas pequenas do bloom ficam de fora). As bordas do brilho podem tremular um "
+                     "pouco mais onde formas claras e finas se movem. Desligado: como no PS2.",
+                     &Tuning::gx3Bloom, nullptr, 0, 1, 1, "SOTC_GX3_BLOOM"});
+        v.push_back({"gx3_blur", "Lighter screen blur", "Borrão de tela mais leve",
+                     "GPU (while a motion or impact blur is on screen): the blur is made from half as many copies of the picture over the "
+                     "same distance, so it is as long but its steps can show as faint ghosts. Off: every copy, as on the PS2.",
+                     "GPU (enquanto um borrão de movimento ou impacto aparece): o borrão é feito com metade das cópias da imagem na mesma "
+                     "distância, então tem o mesmo comprimento mas os passos podem aparecer como fantasmas fracos. Desligado: todas as "
+                     "cópias, como no PS2.",
+                     &Tuning::gx3Blur, nullptr, 0, 1, 1, "SOTC_GX3_BLUR"});
+        v.push_back({"gx2_nofog", "Lean far-scenery shading", "Sombreamento enxuto do cenário distante",
+                     "GPU (small): the far scenery's cut-out draws and some soft draws skip a fog step that changes nothing there; on the "
+                     "console's GPU a pixel may come out one shade off. Off: as before.",
+                     "GPU (pequeno): os recortes do cenário distante e alguns desenhos suaves pulam um passo de névoa que não muda nada ali; "
+                     "na GPU do console um pixel pode sair um tom diferente. Desligado: como antes.",
+                     &Tuning::gx2NoFog, nullptr, 0, 1, 1, "SOTC_GX2_NOFOG"});
+        {
+            TuningItem item{"gx3_all", "All GPU cuts", "Todos os cortes de GPU",
+                            "X: turns the four cuts above on and the Resolution to 0.75x (or, when they are all on, the four off and the "
+                            "Resolution back to 1x). Each can still be changed on its own.",
+                            "X: liga os quatro cortes acima e põe a Resolução em 0,75x (ou, quando já estão todos ligados, desliga os quatro e "
+                            "volta a Resolução para 1x). Cada um ainda pode ser mudado sozinho.",
+                            nullptr, nullptr, 0, 1, 1, nullptr};
+            item.action = []
+            {
+                Tuning &t = tuning();
+                const bool all = t.gx3Fur && t.gx3Bloom && t.gx3Blur && t.gx2NoFog && t.renderScale == 0.75f;
+                t.gx3Fur = t.gx3Bloom = t.gx3Blur = t.gx2NoFog = !all;
+                t.renderScale = all ? 1.0f : 0.75f;
+                t.preset = static_cast<float>(matchingPreset(t));
+            };
+            item.actionText = [](bool pt)
+            {
+                const Tuning &t = tuning();
+                const int n = (t.gx3Fur ? 1 : 0) + (t.gx3Bloom ? 1 : 0) + (t.gx3Blur ? 1 : 0) + (t.gx2NoFog ? 1 : 0) + (t.renderScale == 0.75f ? 1 : 0);
+                if (n == 5)
+                    return std::string(pt ? "Ligado (X: desligar)" : "On (X: turn off)");
+                if (n == 0)
+                    return std::string(pt ? "Desligado (X: ligar)" : "Off (X: turn on)");
+                return std::string(pt ? "Parcial, " : "Partly, ") + std::to_string(n) + (pt ? " de 5 (X: ligar)" : " of 5 (X: turn on)");
             };
             v.push_back(item);
         }
@@ -735,6 +794,11 @@ namespace native_renderer
             {"sac_camcoll", 8, nullptr, nullptr},
             {"sac_farchara", 8, nullptr, nullptr},
             {"sac_max", 8, nullptr, nullptr},
+            {"gx3_fur", 9, nullptr, nullptr},
+            {"gx3_bloom", 9, nullptr, nullptr},
+            {"gx3_blur", 9, nullptr, nullptr},
+            {"gx2_nofog", 9, nullptr, nullptr},
+            {"gx3_all", 9, nullptr, nullptr},
         };
         static std::deque<std::string> helps; // (stable addresses)
         for (TuningItem &item : v)
@@ -760,8 +824,8 @@ namespace native_renderer
                 item.backends = 1;
             if (key == "bloom_rounds" || key == "bloom_spread" || key == "dbg_haze_source" || key == "dbg_water_source" || key == "dbg_redraw_mode0" || key == "dbg_glow_vita" || key == "dbg_bloom_sameframe" ||
                 key == "dbg_gpu_skin" || key == "dbg_render_thread" || key == "dbg_gl_pools" || key == "dbg_gl_merge" || key == "dbg_gl_lean" ||
-                key == "dbg_gl_nodiscard")
-                item.backends = 2;
+                key == "dbg_gl_nodiscard" || key == "gx3_fur" || key == "gx3_bloom" || key == "gx3_blur" || key == "gx2_nofog" || key == "gx3_all")
+                item.backends = 2; // (round GX3: its options are the Vita renderer's)
         }
         return v;
         }();

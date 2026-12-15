@@ -4075,6 +4075,41 @@ namespace sotc_native
                 }
             }
         }
+        {
+            // Round GX3: the player options (default OFF) turned ON in a name's "on" windows and OFF in its odd ones,
+            // whatever the menu holds: `gx3fur`, `gx3bloom`, `gx3blur`, `gx3res` (the resolution at 0.75x; the menu's
+            // own scale in the off windows: each change waits for the GPU and makes the picture's targets again, as
+            // gfx124preset's) and `gx3all`, the five together (with gx2nofog). "[gx3ab] frame F: options on|off (...)" at
+            // each change, for tools/gx1_ab.py --tag gx3ab.
+            static const int atGx3[5] = {indexOf("gx3all"), indexOf("gx3fur"), indexOf("gx3bloom"), indexOf("gx3blur"), indexOf("gx3res")};
+            static int lastGx3 = -1;
+            bool any = false;
+            for (int i = 0; i < 5; ++i)
+                any = any || atGx3[i] >= 0;
+            if (any)
+            {
+                const bool all = atGx3[0] >= 0;
+                const bool allOn = all && !isOffAt(atGx3[0]);
+                const auto onAt = [&](int k) { return atGx3[k] >= 0 ? !isOffAt(atGx3[k]) : allOn; };
+                if (all || atGx3[1] >= 0)
+                    t.gx3Fur = onAt(1);
+                if (all || atGx3[2] >= 0)
+                    t.gx3Bloom = onAt(2);
+                if (all || atGx3[3] >= 0)
+                    t.gx3Blur = onAt(3);
+                if (all || atGx3[4] >= 0)
+                    t.renderScale = onAt(4) ? 0.75f : start.renderScale;
+                if (all)
+                    t.gx2NoFog = allOn;
+                const int on = (t.gx3Fur ? 1 : 0) | (t.gx3Bloom ? 2 : 0) | (t.gx3Blur ? 4 : 0) | (t.renderScale == 0.75f ? 8 : 0) | (t.gx2NoFog ? 16 : 0);
+                if (on != lastGx3)
+                {
+                    lastGx3 = on;
+                    std::fprintf(stderr, "[gx3ab] frame %llu: options %s (fur %d bloom %d blur %d res %.2f nofog %d)\n", (unsigned long long)g_frame, on ? "on" : "off",
+                                 t.gx3Fur ? 1 : 0, t.gx3Bloom ? 1 : 0, t.gx3Blur ? 1 : 0, static_cast<double>(t.renderScale), t.gx2NoFog ? 1 : 0);
+                }
+            }
+        }
         if (r74AllAt >= 0) // round 74: the round's render-thread savings off together
         {
             const bool off = isOffAt(r74AllAt);
