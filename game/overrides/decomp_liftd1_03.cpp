@@ -61,59 +61,10 @@ namespace lift_d1
 // N4 native entries (tools/n4_native.py; docs/native_n4b.md)
 // GAMEUTIL_is_nearly_equal_zero: native entry (0x107ec28)
 // N4 native entries end
-// fabsf (0x1dd8a0-0x1dd8c8)
-void fabsf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f12 = ctx->f[12];
-    sp = sp - 0x10u;
-    f0 = FPU_MOV_S(f12);
-    WRITE32(sp, lift_d1::bits(f0));
-    v0 = 0x7FFF0000u;
-    v1 = READ32(sp);
-    v0 = v0 | 0xFFFFu;
-    v1 = v1 & v0;
-    f0 = lift_d1::flt(v1);
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        ctx->f[0] = f0; Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
-}
-
 // ps2___ieee754_fmodf (0x1de720-0x1de8f0)
 void ps2___ieee754_fmodf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     { const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; A3_IN(125); const a1::RetVF a2_r = typed::ps2___ieee754_fmodf(rdram, runtime, a2_f12, a2_f13); A3_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
-// copysignf (0x1e01b0-0x1e01f0)
-void copysignf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f12 = ctx->f[12], f13 = ctx->f[13];
-    sp = sp - 0x10u;
-    f0 = FPU_MOV_S(f12);
-    WRITE32(sp, lift_d1::bits(f0));
-    WRITE32_B(sp, 4, lift_d1::bits(f13));
-    v0 = 0x7FFF0000u;
-    v1 = 0x80000000u;
-    a0 = READ32_B(sp, 4);
-    v0 = v0 | 0xFFFFu;
-    v1 = a0 & v1;
-    a0 = READ32(sp);
-    v0 = a0 & v0;
-    v0 = v0 | v1;
-    f0 = lift_d1::flt(v0);
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        ctx->f[0] = f0; Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = target;
-        return;
-    }
 }
 
 // GAMEUTIL_set_param_interp_ratio_cntrl (0x1084308-0x1084378)

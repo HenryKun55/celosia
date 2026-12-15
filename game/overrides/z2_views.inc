@@ -13494,12 +13494,6 @@ namespace g // the globals view: absolute and gp-relative addresses (named by ad
     inline uint32_t u32_001e1550() { return arena::lda<uint32_t>(0x1e1550u); }
     inline uint64_t u64_001fd8a0() { return arena::lda<uint64_t>(0x1fd8a0u); }
     inline uint32_t u32_002132f0() { return arena::lda<uint32_t>(0x2132f0u); }
-    inline constexpr uint32_t k_u32_00213818 = 0x213818u;
-    inline uint32_t u32_00213818() { return arena::lda<uint32_t>(k_u32_00213818); }
-    inline void u32_00213818(uint32_t v) { arena::sta<uint32_t>(k_u32_00213818, v); }
-    inline constexpr uint32_t k_u32_0021381c = 0x21381cu;
-    inline uint32_t u32_0021381c() { return arena::lda<uint32_t>(k_u32_0021381c); }
-    inline void u32_0021381c(uint32_t v) { arena::sta<uint32_t>(k_u32_0021381c, v); }
     inline constexpr uint32_t k_u32_0021389c = 0x21389cu;
     inline uint32_t u32_0021389c() { return arena::lda<uint32_t>(k_u32_0021389c); }
     inline void u32_0021389c(uint32_t v) { arena::sta<uint32_t>(k_u32_0021389c, v); }

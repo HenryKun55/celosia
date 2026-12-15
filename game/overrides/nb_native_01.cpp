@@ -3502,32 +3502,6 @@ int32_t isceSifSendCmd(int32_t n1, int32_t n2, int32_t n3, uint32_t sp, float &r
     return n4;
 }
 
-// sub_00114108 (0x114108)
-int32_t sub_00114108(uint32_t sp)
-{
-    const uint32_t fr = sp - 320;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n1 = slot::sceOpen(g::a_001384a8, 1, fr, xd, nd, 0x11412cu);
-    if (n1 >= 0)
-    {
-        uint32_t n2 = 0;
-        int32_t n3 = fr;
-        while (n2 < 256u)
-        {
-            slot::sceRead(n1, n3, 1, fr, xd, nd, 0x114164u);
-            if (at<int8_t>(n3) == 0)
-                break;
-            n2 += 1;
-            n3 += 1;
-        }
-        slot::sceClose(n1, fr, xd, nd, 0x114178u);
-        const int32_t n4 = atoi_(fr + (n2 - 9), slot::reg(11), fr);
-        return (int32_t)(20010608 < n4);
-    }
-    return -1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
@@ -3683,5 +3657,6 @@ void sub_001128A0_0x1128a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1
 void lift_d1::sub_001128C0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1128c0u); e.si(2, nb::sub_001128C0(e.i(4), e.i(5))); }
 void sub_001128C0_0x1128c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_001128C0(m, c, r); }
 void isceSifSendCmd_0x112e40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112e40u); float r1; e.si(2, nb::isceSifSendCmd(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
-void sub_00114108_0x114108(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114108u); e.si(2, nb::sub_00114108(e.i(29))); }
+void lift_d1::sceGsSetDefAlphaEnv(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114020u); nb::sceGsSetDefAlphaEnv(e.i(4), e.i(5)); }
+void sceGsSetDefAlphaEnv_0x114020(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sceGsSetDefAlphaEnv(m, c, r); }
 #endif

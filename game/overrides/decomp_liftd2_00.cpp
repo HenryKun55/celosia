@@ -56,19 +56,6 @@ void GAMEUTIL_is_nearly_equal_zero(uint8_t *rdram, R5900Context *ctx, PS2Runtime
     { const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const a1::RetVF a1_r = typed::GAMEUTIL_is_nearly_equal_zero(rdram, runtime, a1_f12, a1_f13); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
-// manager_sub_01084978 (0x1084978-0x1084a70)
-void manager_sub_01084978(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    if (__builtin_expect(ctx->pc != 0x1084978u, 0)) { manager_sub_01084978_0x1084978(rdram, ctx, runtime); return; }
-    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const a1::RetVF a1_r = typed::manager_sub_01084978(rdram, runtime, a1_4, a1_f12, a1_f13); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
-}
-
-// getZ (0x1087498-0x10874e8)
-void getZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-{
-    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf1 = ctx->vu0_vf[1]; a4::vec4 a4_vf24 = ctx->vu0_vf[24]; a4::vec4 a4_vf25 = ctx->vu0_vf[25]; a4::vec4 a4_vf26 = ctx->vu0_vf[26]; a4::vec4 a4_vf27 = ctx->vu0_vf[27]; a4::vec4 a4_vf28 = ctx->vu0_vf[28]; a4::vec4 a4_vacc = ctx->vu0_acc; typed::getZ(rdram, runtime, a2_4, a2_5, a2_6, a4_vf0, a4_vf1, a4_vf24, a4_vf25, a4_vf26, a4_vf27, a4_vf28, a4_vacc); ctx->vu0_vf[1] = a4_vf1; ctx->vu0_vf[24] = a4_vf24; ctx->vu0_vf[25] = a4_vf25; ctx->vu0_vf[26] = a4_vf26; ctx->vu0_vf[27] = a4_vf27; ctx->vu0_vf[28] = a4_vf28; ctx->vu0_acc = a4_vacc; ctx->pc = Ps2GprU32(ctx, 31); return; }
-}
-
 // modelResetSurface (0x10993c8-0x10993e0)
 void modelResetSurface(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {

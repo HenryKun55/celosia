@@ -187,6 +187,19 @@ inline int32_t sub_001128C0(gptr<S0614> p1, gptr<S0615> p2)
     return n1;
 }
 
+// sceGsSetDefAlphaEnv (0x114020)
+inline void sceGsSetDefAlphaEnv(gptr<S0635> p1, int32_t n1)
+{
+    p1->u64_0008 = 0x42ull;
+    p1->u64_0000 = 0x44ull;
+    p1->u64_0018 = 0x49ull;
+    p1->u64_0010 = (uint64_t)((int64_t)(sx64((int16_t)n1) << 48) >> 48);
+    p1->u64_0028 = 0x3bull;
+    p1->u64_0020 = 0x810000807full;
+    p1->u64_0038 = 0x4aull;
+    p1->u64_0030 = 0ull;
+}
+
 // sub_001148B8 (0x1148b8)
 inline int32_t sub_001148B8(uint32_t n1)
 {
@@ -305,6 +318,12 @@ inline void InitDebPc() {}
 inline void iosGetClock(gptr<S1076> p1)
 {
     p1->u64_0000 = g::u64_001fd898;
+}
+
+// iosGetTCount (0x1ad510)
+inline uint64_t iosGetTCount()
+{
+    return g::u64_001fd8a0;
 }
 
 // iosEE2IopEndChk (0x1ad948)
@@ -474,11 +493,17 @@ inline float iosFourthBezier(gptr<S1400> p1, float x1)
     return x5 * x4 * fin(p1->f32_0000) + x5 * 3.0f * x2 * fin(p1->f32_0004) + x4 * 3.0f * x3 * fin(p1->f32_0008) + x3 * x2 * fin(p1->f32_000c);
 }
 
+// iosSetTransCurrentMatrix (0x1b8898)
+inline void iosSetTransCurrentMatrix() {}
+
 // iosClearTransCurrentMatrix (0x1b88a8)
 inline void iosClearTransCurrentMatrix() {}
 
 // iosScaleCurrentMatrix (0x1b8c00)
 inline void iosScaleCurrentMatrix() {}
+
+// iosMulCurrentMatrixL (0x1b8d38)
+inline void iosMulCurrentMatrixL() {}
 
 // iosTransposeCurrentMatrix (0x1b8e00)
 inline void iosTransposeCurrentMatrix() {}
@@ -543,6 +568,12 @@ inline int32_t iosIColToMvecSl(gptr<S1609> p1, uint32_t n1)
     return n2;
 }
 
+// GetCurrentQuaternion (0x1bb868)
+inline int32_t GetCurrentQuaternion()
+{
+    return (g::i32_001e0f60 << 4) + 2108096;
+}
+
 // GetLastQuaternion (0x1bb888)
 inline int32_t GetLastQuaternion()
 {
@@ -559,6 +590,14 @@ inline int32_t SetCurrentQuaternion(gptr<S1652> p1)
     return 1966080;
 }
 
+// PopQuaternion (0x1bbc08)
+inline int32_t PopQuaternion()
+{
+    const int32_t n1 = g::i32_001e0f60;
+    g::i32_001e0f60 = n1 - 1 < 0 ? 0 : n1 - 1;
+    return g::a_001e0f60;
+}
+
 // InitQuaternionDrive (0x1bbc28)
 inline void InitQuaternionDrive()
 {
@@ -567,6 +606,16 @@ inline void InitQuaternionDrive()
     g::f32_00202ac4 = 0.0f;
     g::f32_00202ac8 = 0.0f;
     g::f32_00202acc = 1.0f;
+}
+
+// iosGetACosf (0x1be260)
+inline float iosGetACosf(float x1)
+{
+    const float x2 = fin(x1);
+    const float x3 = x2 * x2 * x2;
+    const float x4 = x3 * x2 * x2;
+    const float x5 = x4 * x2 * x2;
+    return psub(psub(psub(psub(psub(1.5707963f, x2), x3 * 0.16666666f), x4 * 0.074999996f), x5 * 0.044642854f), x5 * x2 * x2 * 0.030381942f);
 }
 
 // iosGetASin (0x1be4d8)
@@ -662,6 +711,9 @@ inline void iosITOF4Vector(gptr<S1784> p1, gptr<S1785> p2)
     p1->f32_0008 = vumul(vuitof(asint(x2)), 0.0625f);
     p1->f32_000c = vumul(vuitof(asint(x3)), 0.0625f);
 }
+
+// iosDumpFVector (0x1be8e0)
+inline void iosDumpFVector() {}
 
 // iosDumpIVector (0x1be8e8)
 inline void iosDumpIVector() {}
@@ -804,6 +856,18 @@ inline int32_t getDispScreenWidth()
 inline int32_t getDispScreenHeight()
 {
     return g::i32_00213814;
+}
+
+// getDrawScreenWidth (0x1c2038)
+inline int32_t getDrawScreenWidth()
+{
+    return g::i32_00213818;
+}
+
+// getDrawScreenHeight (0x1c2048)
+inline int32_t getDrawScreenHeight()
+{
+    return g::i32_0021381c;
 }
 
 // getFrameBufferSizeFBP (0x1c2088)
@@ -1231,6 +1295,20 @@ inline void AddStrHashKey(gptr<S2246> p1, gptr<S2247> p2)
     const uint32_t n1 = p2->i32_0000;
     p2->i32_000c = at<int32_t>(((n1 & p1->i32_0000 - 1) << 2) + p1->i32_0004);
     at<int32_t>(((n1 & p1->i32_0000 - 1) << 2) + p1->i32_0004) = p2;
+}
+
+// fabsf (0x1dd8a0)
+inline float fabsf_(float x1)
+{
+    return asfloat(asint(x1) & 0x7fffffffu);
+}
+
+// copysignf (0x1e01b0)
+inline int32_t copysignf_(float x1, float x2, float &r_f0)
+{
+    const int32_t n1 = asint(x1) & 0x7fffffffu | asint(x2) & 0x80000000u;
+    r_f0 = asfloat((uint32_t)n1);
+    return n1;
 }
 
 // DEBUG_set_update_position_method_pointer (0x107c750)
@@ -2663,6 +2741,12 @@ inline void zFogInit() {}
 inline float getZFogNear()
 {
     return fin(g::f32_0118c480) - fin(g::f32_0118c474) - fin(g::f32_0118c470);
+}
+
+// GetMotionOptionNodeParentId (0x10b63c0)
+inline int32_t GetMotionOptionNodeParentId(gptr<S1409> p1, int32_t n1)
+{
+    return at<int32_t>(p1->i32_0024 + (n1 << 6) + 48);
 }
 
 // GetObjectAnimationParentNodeId (0x10b6788)

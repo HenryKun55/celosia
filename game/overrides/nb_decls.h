@@ -1315,6 +1315,8 @@ namespace a9ad
 }
 namespace lift_d1
 {
+    lift_d1::LiftFn copysignf;
+    lift_d1::LiftFn fabsf;
     lift_d1::LiftFn isinf;
     lift_d1::LiftFn isnan;
 }

@@ -49,26 +49,6 @@ namespace lift_d1
 {
 
 // N4 native entries (tools/n4_native.py; docs/native_n4b.md)
-// padSysGet: native entry (0x104e78)
-static inline void sub_00116C58_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r5, uint32_t n4_r6, uint32_t n4_r7, uint32_t n4_r8, uint32_t n4_r9, uint32_t n4_r10, uint32_t n4_r11, uint32_t n4_r29, uint32_t n4_r31)
-{
-    uint32_t a1 = n4_r5, a2 = n4_r6, a3 = n4_r7, t0 = n4_r8, t1 = n4_r9, t2 = n4_r10, t3 = n4_r11, sp = n4_r29, ra = n4_r31;
-    sp = sp - 0x80u;
-    WRITE64_B(sp, 72, Ps2GprU64(ctx, 5));
-    WRITE64_B(sp, 80, Ps2GprU64(ctx, 6));
-    WRITE64_B(sp, 88, Ps2GprU64(ctx, 7));
-    WRITE64_B(sp, 96, Ps2GprU64(ctx, 8));
-    WRITE64_B(sp, 104, Ps2GprU64(ctx, 9));
-    WRITE64_B(sp, 112, Ps2GprU64(ctx, 10));
-    WRITE64_B(sp, 120, Ps2GprU64(ctx, 11));
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x80u;
-        Ps2SetGpr64(ctx, 29, sx64(sp));
-        ctx->pc = target;
-        return;
-    }
-}
 // increment_letter_refcount: native entry (0x1c8500)
 static inline uint64_t InitMotionBoolInfo_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r4, uint32_t n4_r5, uint32_t n4_r6, uint32_t n4_r7, uint32_t n4_r31)
 {
@@ -172,31 +152,6 @@ static inline uint64_t charrootdyn_getRegularColFinderPosition_n4(uint8_t *rdram
         const uint32_t target = ra;
         sp = sp + 0x40u;
         Ps2SetGpr64(ctx, 2, (n4_v0 = (v0))); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 5, sx64(a1)); ctx->vu0_vf[10] = vf10; ctx->vu0_vf[11] = vf11; ctx->vu0_vf[12] = vf12; ctx->vu0_vf[13] = vf13; ctx->vu0_vf[14] = vf14; ctx->vu0_vf[15] = vf15; ctx->vu0_vf[16] = vf16; ctx->vu0_vf[17] = vf17; ctx->vu0_vf[4] = vf4; ctx->vu0_vf[8] = vf8; ctx->vu0_acc = vacc;
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// SetFogColAvailableFlag: native entry (0x10ed520)
-static inline uint64_t sheetFileGetDataAdrs_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r4, uint32_t n4_r5, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, v1 = n4_r3, a0 = n4_r4, a1 = n4_r5, ra = n4_r31;
-    uint64_t hi = ctx->hi;
-    uint64_t lo = ctx->lo;
-    bool df_v1 = false, df_a0 = false;
-    v0 = READ32_B(a0, 4);
-    a1 = READ32_B(v0, 16);
-    if (a1 != 0) {
-        v0 = READ32_B(v0, 8);
-        a0 = READ32_B(a0, 8); df_a0 = true;
-        v1 = READ32_B(v0, 12); df_v1 = true;
-        { int64_t result = (int64_t)(int32_t)v1 * (int64_t)(int32_t)a0; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint32_t)((int32_t)((int32_t)result))); }
-        a1 = v0 + a1;
-    }
-    {
-        const uint32_t target = ra;
-        v0 = a1;
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0)); Ps2SetGpr64(ctx, 5, sx64(a1)); ctx->hi = hi; ctx->lo = lo;
         ctx->pc = target;
         return n4_v0;
     }

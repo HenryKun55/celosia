@@ -42,8 +42,8 @@ int32_t bgDraw(uint32_t sp)
     const uint32_t fr = sp - 64;
     uint32_t nd{};
     float xd{};
-    const int32_t n1 = slot::getDrawScreenWidth(xd, nd, 0x108526cu);
-    const int32_t n2 = slot::getDrawScreenHeight(xd, nd, 0x1085274u);
+    const int32_t n1 = zslot::getDrawScreenWidth(xd, nd, 0x108526cu);
+    const int32_t n2 = zslot::getDrawScreenHeight(xd, nd, 0x1085274u);
     const uint32_t n3 = 0 - n2;
     const uint32_t n4 = 0 - n1;
     const uint64_t w1 = g::u64_01191538;
@@ -64,7 +64,7 @@ int32_t bgDraw(uint32_t sp)
     slot::gsReg(0x42ull, 0x8000000044ull, xd, nd, 0x1085388u);
     slot::gsReg(0x47ull, 0x5100dull, xd, nd, 0x1085398u);
     slot::gsRegEnd(fr, xd, nd, 0x10853a0u);
-    const int32_t n6 = slot::texResetVRAMRequest(0, fr, xd, nd, 0x10853a8u);
+    const int32_t n6 = zslot::texResetVRAMRequest(0, fr, xd, nd, 0x10853a8u);
     return n6;
 }
 
@@ -86,18 +86,18 @@ float depthOfField(uint32_t sp)
     at<int32_t>(fr + 120) = n2;
     at<int32_t>(fr + 128) = 9;
     at<int32_t>(fr + 124) = 9;
-    const int32_t n3 = slot::getDrawScreenWidth(xd, nd, 0x1087530u);
+    const int32_t n3 = zslot::getDrawScreenWidth(xd, nd, 0x1087530u);
     at<int32_t>(fr + 132) = n3;
-    const int32_t n4 = slot::getDrawScreenHeight(xd, nd, 0x1087538u);
+    const int32_t n4 = zslot::getDrawScreenHeight(xd, nd, 0x1087538u);
     at<int32_t>(fr + 136) = n4;
     at<int32_t>(fr + 140) = 0;
     const int32_t n5 = zslot::getFrameBufferSizeFBP(xd, nd, 0x1087544u);
-    const int32_t n6 = slot::getDrawScreenWidth(xd, nd, 0x108754cu);
-    const int32_t n7 = slot::getDrawScreenHeight(xd, nd, 0x1087554u);
+    const int32_t n6 = zslot::getDrawScreenWidth(xd, nd, 0x108754cu);
+    const int32_t n7 = zslot::getDrawScreenHeight(xd, nd, 0x1087554u);
     at<int32_t>(fr + 144) = n5 + (n6 * n7 >> 11);
     const int32_t n8 = zslot::getFrameBufferSizeTBP(xd, nd, 0x1087568u);
-    const int32_t n9 = slot::getDrawScreenWidth(xd, nd, 0x1087570u);
-    const int32_t n10 = slot::getDrawScreenHeight(xd, nd, 0x1087578u);
+    const int32_t n9 = zslot::getDrawScreenWidth(xd, nd, 0x1087570u);
+    const int32_t n10 = zslot::getDrawScreenHeight(xd, nd, 0x1087578u);
     at<int32_t>(fr + 156) = 8;
     at<int32_t>(fr + 164) = 256;
     at<int32_t>(fr + 160) = 256;
@@ -105,12 +105,12 @@ float depthOfField(uint32_t sp)
     at<int32_t>(fr + 168) = 0;
     at<int32_t>(fr + 148) = n8 + (n9 * n10 >> 6);
     const int32_t n11 = zslot::getFrameBufferSizeFBP(xd, nd, 0x10875a8u);
-    const int32_t n12 = slot::getDrawScreenWidth(xd, nd, 0x10875b0u);
-    const int32_t n13 = slot::getDrawScreenHeight(xd, nd, 0x10875b8u);
+    const int32_t n12 = zslot::getDrawScreenWidth(xd, nd, 0x10875b0u);
+    const int32_t n13 = zslot::getDrawScreenHeight(xd, nd, 0x10875b8u);
     at<int32_t>(fr + 172) = n11 + (n12 * n13 >> 11) + 32;
     const int32_t n14 = zslot::getFrameBufferSizeTBP(xd, nd, 0x10875d0u);
-    const int32_t n15 = slot::getDrawScreenWidth(xd, nd, 0x10875d8u);
-    const int32_t n16 = slot::getDrawScreenHeight(xd, nd, 0x10875e0u);
+    const int32_t n15 = zslot::getDrawScreenWidth(xd, nd, 0x10875d8u);
+    const int32_t n16 = zslot::getDrawScreenHeight(xd, nd, 0x10875e0u);
     at<int32_t>(fr + 184) = 7;
     at<int32_t>(fr + 192) = 128;
     at<int32_t>(fr + 188) = 128;
@@ -118,13 +118,13 @@ float depthOfField(uint32_t sp)
     at<int32_t>(fr + 196) = 0;
     at<int32_t>(fr + 176) = n14 + (n15 * n16 >> 6) + 1024;
     const int32_t n17 = zslot::getFrameBufferSizeFBP(xd, nd, 0x1087614u);
-    const int32_t n18 = slot::getDrawScreenWidth(xd, nd, 0x108761cu);
-    const int32_t n19 = slot::getDrawScreenHeight(xd, nd, 0x1087624u);
+    const int32_t n18 = zslot::getDrawScreenWidth(xd, nd, 0x108761cu);
+    const int32_t n19 = zslot::getDrawScreenHeight(xd, nd, 0x1087624u);
     at<int32_t>(fr + 200) = n17 + (n18 * n19 >> 11) + 40;
     const int32_t n20 = zslot::getFrameBufferSizeTBP(xd, nd, 0x108763cu);
-    const int32_t n21 = slot::getDrawScreenWidth(xd, nd, 0x1087644u);
+    const int32_t n21 = zslot::getDrawScreenWidth(xd, nd, 0x1087644u);
     float x5{};
-    const int32_t n22 = slot::getDrawScreenHeight(x5, nd, 0x108764cu);
+    const int32_t n22 = zslot::getDrawScreenHeight(x5, nd, 0x108764cu);
     at<int32_t>(fr + 212) = 6;
     at<int32_t>(fr + 220) = 64;
     at<int32_t>(fr + 208) = 6;
@@ -510,7 +510,7 @@ int32_t ParentLayoutObj(int32_t n1, int32_t n2, uint32_t sp, float &r_f0)
     float xd{};
     const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x10f1f08u);
     slot::GetGeometryPointerQuaternion(fr, n2, fr, xd, nd, 0x10f1f18u);
-    slot::DivQuaternion(p1 + 96, at<int32_t>(p1 + 316), fr, fr, xd, nd, 0x10f1f28u);
+    zslot::DivQuaternion(p1 + 96, at<int32_t>(p1 + 316), fr, fr, xd, nd, 0x10f1f28u);
     const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x10f1f30u);
     const int32_t n3 = slot::GetGeometryPointerObject(n2, xd, nd, 0x10f1f3cu);
     const int32_t n4 = slot::GetGeometryPointerObject(p2 + 192, xd, nd, 0x10f1f4cu);
@@ -719,7 +719,7 @@ uint64_t GetQuaternionFromDir(gptr<S1669> p1, gptr<S5441> p2, gptr<S1447> p3, in
         vu.set(22, x15);
         vu.set(23, x17);
         vu.set(31, x21);
-        const int32_t n2 = slot::SetQuaternionByAxisRotateV(p1, (int16_t)(0 - toint(fdiv(fin(x11) * 32768.0f, 3.1415925f))), fr, fr, x22, nd, 0x11359d8u);
+        const int32_t n2 = zslot::SetQuaternionByAxisRotateV(p1, (int16_t)(0 - toint(fdiv(fin(x11) * 32768.0f, 3.1415925f))), fr, fr, x22, nd, 0x11359d8u);
         x3 = vu.get(21);
         x4 = vu.get(22);
         x5 = vu.get(23);

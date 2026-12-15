@@ -4,6 +4,48 @@
 
 namespace nb
 {
+// sceGsSetHalfOffset (0x114080)
+void sceGsSetHalfOffset(gptr<S0636> p1, int32_t n1, int32_t n2, int32_t n3)
+{
+    const uint64_t w1 = p1->u64_0030;
+    const uint64_t w2 = (uint64_t)((int64_t)(sx64((int16_t)n2) << 48) >> 48) - (sx64(((uint32_t)(w1 >> 48) & 0x7ffu) + 1) >> 1);
+    uint64_t w3{};
+    if (n3 << 16 == 0)
+    {
+        w3 = w2 << 36;
+        p1->u64_0020 = (uint64_t)((int64_t)(sx64((int16_t)n1) << 48) >> 48) - (sx64(((uint32_t)(w1 >> 16) & 0x7ffu) + 1) >> 1) << 4 | w3;
+        return;
+    }
+    w3 = (w2 << 4) + 8ull << 32;
+    p1->u64_0020 = (uint64_t)((int64_t)(sx64((int16_t)n1) << 48) >> 48) - (sx64(((uint32_t)(w1 >> 16) & 0x7ffu) + 1) >> 1) << 4 | w3;
+}
+
+// sub_00114108 (0x114108)
+int32_t sub_00114108(uint32_t sp)
+{
+    const uint32_t fr = sp - 320;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n1 = slot::sceOpen(g::a_001384a8, 1, fr, xd, nd, 0x11412cu);
+    if (n1 >= 0)
+    {
+        uint32_t n2 = 0;
+        int32_t n3 = fr;
+        while (n2 < 256u)
+        {
+            slot::sceRead(n1, n3, 1, fr, xd, nd, 0x114164u);
+            if (at<int8_t>(n3) == 0)
+                break;
+            n2 += 1;
+            n3 += 1;
+        }
+        slot::sceClose(n1, fr, xd, nd, 0x114178u);
+        const int32_t n4 = atoi_(fr + (n2 - 9), slot::reg(11), fr);
+        return (int32_t)(20010608 < n4);
+    }
+    return -1;
+}
+
 // sub_001147C0 (0x1147c0)
 int32_t sub_001147C0(gptr<S0638> p1, uint32_t sp)
 {
@@ -3184,78 +3226,12 @@ int32_t sceMc2RenameAsync(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
     return -2130608127;
 }
 
-// sceMc2GetEntSpaceAsync (0x11b370)
-int32_t sceMc2GetEntSpaceAsync(int32_t n1, int32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 64;
-    if (g::i32_00135630 != 0)
-    {
-        uint32_t nd{};
-        float xd{};
-        const int32_t n3 = slot::_sceMcCoreChangeSocketTypeDbc2Mc(n1, n2, fr, xd, nd, 0x11b3acu);
-        if (n3 >= 0)
-        {
-            tick(8);
-            const uint32_t n4 = lib::strlen(n2);
-            if (n4 < 128u)
-            {
-                slot::WaitSema(g::i32_00151e2c, fr, xd, nd, 0x11b3ecu);
-                if (g::i32_00151904 == 0)
-                {
-                    g::i32_00151900 = n3;
-                    g::i32_00151904 = 15;
-                    tick(8);
-                    lib::strcpy(1383708, n2);
-                    slot::SignalSema(g::i32_00151e24, fr, xd, nd, 0x11b434u);
-                    slot::SignalSema(g::i32_00151e2c, fr, xd, nd, 0x11b43cu);
-                    return 0;
-                }
-                slot::SignalSema(g::i32_00151e2c, fr, xd, nd, 0x11b408u);
-                return -2130640880;
-            }
-            return -2130640805;
-        }
-        return -2130608126;
-    }
-    return -2130608127;
-}
-
-// sub_0011B670 (0x11b670)
-int32_t sub_0011B670(int32_t n1, gptr<S0763> p1, gptr<S0764> p2, uint32_t sp)
-{
-    const uint32_t fr = sp - 64;
-    const int32_t n2 = g::i32_00151904;
-    if (n2 != 0)
-    {
-        if (p1 != 0)
-            p1->i32_0000 = n2;
-        uint32_t nd{};
-        float xd{};
-        if (n1 != 0)
-        {
-            const int32_t n3 = slot::PollSema(g::i32_00151e28, fr, xd, nd, 0x11b6ccu);
-            if (n3 < 0)
-                return 0;
-        }
-        else
-            slot::WaitSema(g::i32_00151e28, fr, xd, nd, 0x11b6bcu);
-        if (p2 != 0)
-            p2->i32_0000 = g::i32_00151908;
-        if (p1 == 0)
-            g::i32_00151904 = 0;
-        else
-        {
-            p1->i32_0000 = g::i32_00151904;
-            g::i32_00151904 = 0;
-        }
-        return 1;
-    }
-    return -1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::sceGsSetHalfOffset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114080u); nb::sceGsSetHalfOffset(e.i(4), e.i(5), e.i(6), e.i(7)); }
+void sceGsSetHalfOffset_0x114080(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sceGsSetHalfOffset(m, c, r); }
+void sub_00114108_0x114108(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114108u); e.si(2, nb::sub_00114108(e.i(29))); }
 void sub_001147C0_0x1147c0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1147c0u); e.si(2, nb::sub_001147C0(e.i(4), e.i(29))); }
 void sub_00114830_0x114830(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114830u); e.si(2, nb::sub_00114830(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void lift_d1::sub_001148B8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1148b8u); e.si(2, nb::sub_001148B8(e.i(4))); }
@@ -3399,7 +3375,4 @@ void lift_d1::sceMc2ChdirAsync(uint8_t *, R5900Context *c, PS2Runtime *) { Entry
 void sceMc2ChdirAsync_0x11b050(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sceMc2ChdirAsync(m, c, r); }
 void sceMc2ChmodAsync_0x11b150(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b150u); e.si(2, nb::sceMc2ChmodAsync(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void sceMc2RenameAsync_0x11b250(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b250u); e.si(2, nb::sceMc2RenameAsync(e.i(4), e.i(5), e.i(6), e.i(29))); }
-void sceMc2GetEntSpaceAsync_0x11b370(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b370u); e.si(2, nb::sceMc2GetEntSpaceAsync(e.i(4), e.i(5), e.i(29))); }
-void lift_d1::sub_0011B670(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b670u); e.si(2, nb::sub_0011B670(e.i(4), e.i(5), e.i(6), e.i(29))); }
-void sub_0011B670_0x11b670(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0011B670(m, c, r); }
 #endif

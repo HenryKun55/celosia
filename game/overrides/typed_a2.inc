@@ -5,12 +5,6 @@ inline uint64_t iosCdStSectorAlignSkip(uint8_t *, [[maybe_unused]] PS2Runtime *r
     return z2::iosCdStSectorAlignSkip();
 }
 
-// iosGetTCount (0x1ad510): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::iosGetTCount (tools/z3b_rewrite.py)
-inline uint64_t iosGetTCount(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::iosGetTCount();
-}
-
 // iosGetCpuRapCountPar1Int (0x1ad658): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::iosGetCpuRapCountPar1Int (tools/z3b_rewrite.py)
 inline a1::RetVF iosGetCpuRapCountPar1Int(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
 {
@@ -22,18 +16,6 @@ inline a1::RetVF iosGetCpuRapCountPar1Int(uint8_t *, [[maybe_unused]] PS2Runtime
 inline uint32_t iosSprToMemDmaAdrCopy(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2)
 {
     return z2::iosSprToMemDmaAdrCopy(a0, a1, a2);
-}
-
-// PopQuaternion (0x1bbc08): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::PopQuaternion (tools/z3b_rewrite.py)
-inline uint32_t PopQuaternion(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::PopQuaternion();
-}
-
-// iosGetACosf (0x1be260): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::iosGetACosf (tools/z3b_rewrite.py)
-inline float iosGetACosf(uint8_t *, [[maybe_unused]] PS2Runtime *rt, float f12)
-{
-    return z2::iosGetACosf(f12);
 }
 
 // getVIntrCnt (0x1c7d98): typed by tools/typed_lift2.py (round A2; leaf) // z3: the body is z2::getVIntrCnt (tools/z3b_rewrite.py)

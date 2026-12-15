@@ -253,6 +253,12 @@ inline uint32_t getDrawBufferAddressFBP(float &r_f0, uint32_t &r_v1, uint32_t ra
 inline uint32_t gsRegBegin(uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra) { ZSlot c;  c.run(0x1c39e8u, sp, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }
 inline uint32_t asinf_(float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra) { ZSlot c; c.f(12, f12); c.run(0x1dd9e0u, sp, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }
 inline uint32_t GetWindVector(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra) { ZSlot c; c.i(4, a0); c.i(5, a1); c.run(0x1146a50u, sp, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }
+// (round ZL2: natives of the apply since ZL2, no longer slot:: wrappers of nb_bound.h; these natives still call them through their slot)
+inline uint32_t getDrawScreenWidth(float &r_f0, uint32_t &r_v1, uint32_t ra) { ZSlot c;  c.run(0x1c2038u, (uint32_t)c.sp0, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }
+inline uint32_t getDrawScreenHeight(float &r_f0, uint32_t &r_v1, uint32_t ra) { ZSlot c;  c.run(0x1c2048u, (uint32_t)c.sp0, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }
+inline uint32_t texResetVRAMRequest(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra) { ZSlot c; c.i(4, a0); c.run(0x10aafa8u, sp, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }
+inline uint32_t DivQuaternion(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra) { ZSlot c; c.i(4, a0); c.i(5, a1); c.i(6, a2); c.run(0x1bbe10u, sp, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }
+inline uint32_t SetQuaternionByAxisRotateV(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra) { ZSlot c; c.i(4, a0); c.i(5, a1); c.i(6, a2); c.run(0x1bbd20u, sp, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }
 inline uint32_t AI_CheckDamage_Bow(uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra) { ZSlot c; c.i(5, a1); c.run(0x13d5330u, sp, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }
 inline uint32_t AI_CheckDamage_SoundBow(uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra) { ZSlot c; c.i(5, a1); c.run(0x13d5390u, sp, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }
 inline uint32_t AI_CheckDamage_Impact(uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra) { ZSlot c; c.i(5, a1); c.run(0x13d53d0u, sp, ra); r_f0 = c.f(0); r_v1 = c.g(3); return c.g(2); }

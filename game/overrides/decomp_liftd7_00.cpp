@@ -109,66 +109,6 @@ static inline void PutStringS_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *
         return;
     }
 }
-// sub_00110998: native entry (0x110998)
-static inline void sub_00116C58_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r5, uint32_t n4_r6, uint32_t n4_r7, uint32_t n4_r8, uint32_t n4_r9, uint32_t n4_r10, uint32_t n4_r11, uint32_t n4_r29, uint32_t n4_r31)
-{
-    uint32_t a1 = n4_r5, a2 = n4_r6, a3 = n4_r7, t0 = n4_r8, t1 = n4_r9, t2 = n4_r10, t3 = n4_r11, sp = n4_r29, ra = n4_r31;
-    sp = sp - 0x80u;
-    WRITE64_B(sp, 72, Ps2GprU64(ctx, 5));
-    WRITE64_B(sp, 80, Ps2GprU64(ctx, 6));
-    WRITE64_B(sp, 88, Ps2GprU64(ctx, 7));
-    WRITE64_B(sp, 96, Ps2GprU64(ctx, 8));
-    WRITE64_B(sp, 104, Ps2GprU64(ctx, 9));
-    WRITE64_B(sp, 112, Ps2GprU64(ctx, 10));
-    WRITE64_B(sp, 120, Ps2GprU64(ctx, 11));
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x80u;
-        Ps2SetGpr64(ctx, 29, sx64(sp));
-        ctx->pc = target;
-        return;
-    }
-}
-// _sceMcFatInit2: native entry (0x11c198)
-static inline uint64_t _sceMcFatInit2_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r4, uint32_t n4_r5, uint32_t n4_r8, uint32_t n4_r9, uint32_t n4_r10, uint32_t n4_r11, uint32_t n4_r31, uint64_t n4_r6, uint64_t n4_r7)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, v1 = n4_r3, a0 = n4_r4, a1 = n4_r5, t0 = n4_r8, t1 = n4_r9, t2 = n4_r10, t3 = n4_r11, ra = n4_r31;
-    uint64_t a2 = n4_r6, a3 = n4_r7;
-    uint64_t hi = ctx->hi;
-    uint64_t lo = ctx->lo;
-    v0 = 0x898u;
-    v1 = 0x160000u;
-    { int64_t result = (int64_t)(int32_t)a0 * (int64_t)(int32_t)v0; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (a0 = (uint32_t)((int32_t)((int32_t)result))); }
-    v1 = v1 - 0x20B8u;
-    t0 = 0xFFFFFFFFu;
-    t1 = 1u;
-    t2 = v1 + 0x808u;
-    t3 = 0x140000u;
-    a1 = v1 + a0;
-    WRITE32_B(a1, 2048, t0);
-    (a2 = (uint64_t)((uint64_t)sx64(a1) + (uint64_t)0ULL));
-    WRITE32_B((uint32_t)a2, 2052, t0);
-    (a3 = (uint64_t)((uint64_t)sx64(a1) + (uint64_t)0ULL));
-    WRITE32_B((uint32_t)a3, 2196, 0u);
-    v1 = a1;
-    WRITE32_B(a1, 2184, t1);
-    a0 = a0 + t2;
-    WRITE32_B((uint32_t)a2, 2188, 0u);
-    WRITE32_B(v1, 2192, 0u);
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(t3, 4294937864))));
-    (v1 = (uint32_t)((int32_t)((int8_t)READ8_B((uint32_t)a3, 0))));
-    (a1 = (uint32_t)((int32_t)((int8_t)READ8_B((uint32_t)a3, 1))));
-    WRITE8(a0, (uint8_t)v1);
-    WRITE8_B(a0, 1, (uint8_t)a1);
-    {
-        const uint32_t target = ra;
-        v0 = 1u;
-        Ps2SetGpr64(ctx, 10, sx64(t2)); Ps2SetGpr64(ctx, 11, sx64(t3)); Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, sx64(a0)); Ps2SetGpr64(ctx, 5, sx64(a1)); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3); Ps2SetGpr64(ctx, 8, sx64(t0)); Ps2SetGpr64(ctx, 9, sx64(t1)); ctx->hi = hi; ctx->lo = lo;
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
 // iosEE2IopEndChk: native entry (0x1ad948)
 static inline uint64_t InitQuaternionDrive_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r31)
 {
@@ -183,34 +123,6 @@ static inline uint64_t InitQuaternionDrive_n4(uint8_t *rdram, R5900Context *ctx,
     {
         const uint32_t target = ra;
         Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// iosITOF0Vector: native entry (0x1be778)
-static inline uint64_t AddStrHashKey_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r4, uint32_t n4_r5, uint32_t n4_r6, uint32_t n4_r7, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, v1 = n4_r3, a0 = n4_r4, a1 = n4_r5, a2 = n4_r6, a3 = n4_r7, ra = n4_r31;
-    v0 = READ32(a0);
-    a2 = READ32(a1);
-    v0 = v0 - 1u;
-    a3 = READ32_B(a0, 4);
-    v0 = a2 & v0;
-    v0 = v0 << 2;
-    v0 = v0 + a3;
-    v1 = READ32(v0);
-    WRITE32_B(a1, 12, v1);
-    v0 = READ32(a0);
-    v1 = READ32_B(a0, 4);
-    v0 = v0 - 1u;
-    a2 = a2 & v0;
-    a2 = a2 << 2;
-    a2 = a2 + v1;
-    {
-        const uint32_t target = ra;
-        WRITE32(a2, a1);
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 6, sx64(a2)); Ps2SetGpr64(ctx, 7, sx64(a3));
         ctx->pc = target;
         return n4_v0;
     }

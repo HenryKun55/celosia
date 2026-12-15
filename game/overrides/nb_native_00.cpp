@@ -2943,17 +2943,17 @@ void Sync(uint32_t sp)
     if (g::i32_0013a138 == 0)
     {
         tick(8);
-        z2c::sceGsSetHalfOffset(538176448, 2048, 2048, (int16_t)n4);
+        sceGsSetHalfOffset(538176448, 2048, 2048, (int16_t)n4);
         slot::sceGsPutDrawEnv(538176432, fr, xd, nd, 0x105c80u);
     }
     else
     {
         tick(8);
-        z2c::sceGsSetHalfOffset(538176688, 2048, 2048, (int16_t)n4);
+        sceGsSetHalfOffset(538176688, 2048, 2048, (int16_t)n4);
         slot::sceGsPutDrawEnv(538176672, fr, xd, nd, 0x105c54u);
     }
     tick(8);
-    z2c::sceGsSetDefAlphaEnv(538124736, 0);
+    sceGsSetDefAlphaEnv(538124736, 0);
     g::u64_001321c0 = 0x44ull;
     g::u64_001321b8 = 0x47ull;
     g::u64_001321b0 = 0x20000ull;
@@ -3006,7 +3006,7 @@ void ReinitDisp(uint32_t sp)
 void ExecBaseProc(uint32_t sp)
 {
     const uint32_t fr = sp - 32;
-    z2c::sceGsSetDefAlphaEnv(538124736, 0);
+    sceGsSetDefAlphaEnv(538124736, 0);
     g::u64_001321c0 = 0x48ull;
     g::u64_001321b8 = 0x47ull;
     g::u64_001321b0 = 0x20000ull;
@@ -3114,13 +3114,13 @@ int32_t RestoreNormalDrawEnvironment(uint32_t n1, int32_t n2, int32_t n3, uint32
     uint32_t nd{};
     if (n2 == 0)
     {
-        z2c::sceGsSetHalfOffset(n4 + 96, 2048, 2048, (int16_t)n3);
+        sceGsSetHalfOffset(n4 + 96, 2048, 2048, (int16_t)n3);
         float x1{};
         const int32_t n5 = slot::sceGsPutDrawEnv(n4 + 80, sp, x1, nd, 0x0u);
         r_f0 = x1;
         return n5;
     }
-    z2c::sceGsSetHalfOffset(n4 + 336, 2048, 2048, (int16_t)n3);
+    sceGsSetHalfOffset(n4 + 336, 2048, 2048, (int16_t)n3);
     float x2{};
     const int32_t n6 = slot::sceGsPutDrawEnv(n4 + 320, sp, x2, nd, 0x0u);
     r_f0 = x2;
@@ -3137,7 +3137,7 @@ int32_t SetTextureWithFrameBuffer(int32_t n1, uint32_t sp, float &r_f0)
     at<int32_t>(fr + 8) = 0;
     at<int32_t>(fr + 16) = 0;
     z2c::sceGsSetDefTexEnv(538124336, 0, (int16_t)n1, (n2 < 0 ? n2 + 63 : n2) << 10 >> 16, 1, 10, 8, 0, fr);
-    z2c::sceGsSetDefAlphaEnv(538124272, 0);
+    sceGsSetDefAlphaEnv(538124272, 0);
     g::u64_00131ff0 = 0x44ull;
     g::u64_00131fe8 = 0x47ull;
     g::u64_00132040 = 0x61ull;
@@ -3178,7 +3178,7 @@ int32_t SetDrawnTextureEnvironment(int32_t n1, uint32_t sp, float &r_f0)
     at<int32_t>(fr + 8) = 0;
     at<int32_t>(fr + 16) = 0;
     z2c::sceGsSetDefTexEnv(538124640, 0, (int16_t)n1, (n2 < 0 ? n2 + 63 : n2) << 10 >> 16, 0, 10, 8, 0, fr);
-    z2c::sceGsSetDefAlphaEnv(538124576, 0);
+    sceGsSetDefAlphaEnv(538124576, 0);
     g::u64_00132120 = 0x44ull;
     g::u64_00132118 = 0x47ull;
     g::u64_00132170 = 0x61ull;
@@ -3201,7 +3201,7 @@ int32_t SetDrawEnvironment(uint32_t n1, uint32_t sp, float &r_f0)
     int32_t n2{}, n3{};
     uint32_t nd{};
     float xd{}, x1{};
-    z2c::sceGsSetDefAlphaEnv(538124736, 0);
+    sceGsSetDefAlphaEnv(538124736, 0);
     if (n1 < 5u)
     {
         switch (n1)
