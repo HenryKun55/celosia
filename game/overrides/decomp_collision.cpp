@@ -4925,19 +4925,6 @@ namespace decomp_collision
         return ret(1u);
     }
 
-    void clipCollisionDBD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::fastNativeOn())
-            return clipCollisionDB(rdram, ctx, runtime);
-        ++c_d1ClipDB.n;
-        const G g{rdram, ctx, runtime};
-        const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
-        const uint64_t v0 = clipDBD1(g, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U32(ctx, 7), ra, sp);
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, sp);
-        SET_GPR_U64(ctx, 2, v0);
-        returnTo(ctx);
-    }
     void clipCollisionDBD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D3 (the full core)
     void clipCollisionDBSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -5448,9 +5435,8 @@ namespace decomp_collision
         return true;
     }
 
-    // ---- manager_sub_01117340 (the water surface): waterSurfaceBody's S2 / S6 path ---------------------------------------
-    // vopmula / vopmsub (outer, the old body's operands unclamped).
-    inline __m128 d1Outer(__m128 a, __m128 b) { return d1::vsub(d1::vmul(d1Yzx(a), d1Zxy(b)), d1::vmul(d1Yzx(b), d1Zxy(a))); }
+    // ---- manager_sub_01117340 (the water surface): round D3's core (below) took waterSurfaceD1's S2 / S6 path (round NB24
+    // deleted D1's copy, never reached: the switch runs D3's) ------------------------------------------------------------
     // dotX: 0 + m.x, + 1 x m.y, + 1 x m.z on lane 0 (1 x a NEON result is that result: the products by one left out).
     inline float d1DotX(__m128 a, __m128 b)
     {
@@ -5458,127 +5444,6 @@ namespace decomp_collision
         __m128 acc = d1::vadd(d1::zero4(), d1::bc<0>(m));
         acc = d1::vadd(acc, d1::bc<1>(m));
         return d1::lane<0>(d1::vadd(acc, d1::bc<2>(m)));
-    }
-    void waterSurfaceD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        // the old body for a log mode, a triangle filter (guest calls per triangle) and every non-S2 case
-        if (s6coll::logOn() || s2water::logOn() || !sotc_decomp::collProbeOn() ||
-            sotc_decomp::jalTarget(rdram, 0x01117394u) != kGetLayoutClass || GPR_U32(ctx, 9) != 0u || !s2water::on(runtime))
-            return waterSurface(rdram, ctx, runtime);
-        const G g{rdram, ctx, runtime};
-        uint32_t cls;
-        if (!layoutClass(g, GPR_U32(ctx, 7), cls))
-            return waterSurface(rdram, ctx, runtime);
-        const uint32_t work = sotc_decomp::relocated(rdram, 0x011173ACu, 0x011173B4u), cross = sotc_decomp::relocated(rdram, 0x011173A0u, 0x011173A4u);
-        const uint32_t rec = g.u32(g.u32(cls + 0x184u) + 0x20u);
-        const int32_t count = static_cast<int32_t>(g.u32(rec + 0x38u));
-        const uint32_t t0 = g.u32(rec + 0x3Cu);
-        if (!(count > 0 && G::plain(t0, 0x20u * static_cast<uint32_t>(count)) && G::plain(work, 0x40u) && G::plain(cross, 0x10u)))
-            return waterSurface(rdram, ctx, runtime);
-        ++c_d1Water.n;
-        const uint32_t m = g.u32(cls + 0x164u);
-        const __m128 p0 = d1Xf(g, m, g.q(GPR_U32(ctx, 5))), p1 = d1Xf(g, m, g.q(GPR_U32(ctx, 6)));
-        const float p0x = d1::lane<0>(p0), p0y = d1::lane<1>(p0), p0z = d1::lane<2>(p0);
-        const float p1x = d1::lane<0>(p1), p1y = d1::lane<1>(p1), p1z = d1::lane<2>(p1);
-        const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29);
-        const float lowLimit = bitsFloat(0xB7A7C5ACu), highLimit = bitsFloat(0x37A7C5ACu), one = bitsFloat(0x3F800000u);
-        uint32_t &fcr31 = ctx->fcr31;
-        // one triangle: its words into the work block, then the crossing's barycentric (true: inside, the old body's case)
-        auto tri = [&](uint32_t t, float &f0) -> bool
-        {
-            const float vx = g.f32(t + 8u), vz = g.f32(t + 0xCu), h = g.f32(t + 4u);
-            g.put32(work + 0x10u, floatBits(d1::sub(g.f32(t + 0x10u), vx)));
-            g.put32(work + 0x18u, floatBits(d1::sub(g.f32(t + 0x14u), vz)));
-            g.put32(work + 0x20u, floatBits(d1::sub(g.f32(t + 0x18u), vx)));
-            g.put32(work, floatBits(vx));
-            g.put32(work + 8u, floatBits(vz));
-            g.put32(work + 0x28u, floatBits(d1::sub(g.f32(t + 0x1Cu), vz)));
-            g.put32(work + 0x30u, floatBits(h));
-            f0 = h;
-            if (!d1::lt(p1y, h))
-                return false;
-            f0 = p0y;
-            if (!d1::lt(h, p0y))
-                return false;
-            const float k = ps2FpuDivide(fcr31, d1::sub(h, p0y), d1::sub(p1y, p0y));
-            const __m128 kx = d1::splat(k);
-            const __m128 w = d1::vsub(d1::vf0(), kx); // vsubx.w vf8, vf0, vf7 (lane w)
-            const __m128 q = d1::vadd(d1::vmul(p1, kx), d1::vmul(p0, d1::bc<3>(w)));
-            g.put32(cross, floatBits(d1::sub(d1::lane<0>(q), vx)));
-            g.put32(cross + 8u, floatBits(d1::sub(d1::lane<2>(q), vz)));
-            const __m128 a = g.q(work + 0x10u), b = g.q(work + 0x20u), c = g.q(cross);
-            const __m128 n = d1Outer(a, b);
-            const __m128 nb = d1Outer(n, b);
-            const float u = ps2FpuDivide(fcr31, d1DotX(nb, c), d1DotX(nb, a));
-            const __m128 na = d1Outer(n, a);
-            const float v = ps2FpuDivide(fcr31, d1DotX(na, c), d1DotX(na, b));
-            f0 = u;
-            if (d1::lt(u, lowLimit) || d1::lt(v, lowLimit))
-                return false;
-            f0 = d1::sub(d1::add(u, v), one);
-            if (d1::lt(highLimit, f0))
-                return false;
-            return true;
-        };
-        float f0n = ctx->f[0];
-        bool slow;
-        s6coll::Index *ix = s6coll::active(runtime) ? const_cast<s6coll::Index *>(s6coll::find(g.rdram, t0, count)) : nullptr;
-        std::vector<uint16_t> &cands = s6coll::scratch();
-        const float bx0 = p0x < p1x ? p0x : p1x, bx1 = p0x > p1x ? p0x : p1x, bz0 = p0z < p1z ? p0z : p1z, bz1 = p0z > p1z ? p0z : p1z;
-        const int32_t lastB = ix ? s6coll::lastBetween(*ix, p1y, p0y) : -1;
-        bool byIndex = ix != nullptr;
-        if (byIndex)
-        {
-            cands.clear();
-            if (lastB >= 0)
-                byIndex = s6coll::boxCands(*ix, bx0, bx1, bz0, bz1, cands);
-        }
-        if (byIndex)
-        {
-            uint32_t visited = 0;
-            bool done = false;
-            slow = false;
-            auto visit = [&](int32_t i)
-            {
-                const uint32_t t = t0 + 0x20u * static_cast<uint32_t>(i);
-                const float h = g.f32(t + 4u);
-                if (!(d1::lt(p1y, h) && d1::lt(h, p0y)))
-                    return;
-                if (i != lastB && s2water::outsideBox(g.rdram, t, bx0, bx1, bz0, bz1))
-                    return;
-                ++visited;
-                if (tri(t, f0n))
-                    slow = done = true;
-            };
-            bool lastSeen = false;
-            for (const uint16_t i : cands)
-            {
-                const int32_t k = static_cast<int32_t>(i);
-                if (k + 1 >= count || k > lastB)
-                    break;
-                lastSeen = lastSeen || k == lastB;
-                visit(k);
-                if (done)
-                    break;
-            }
-            if (!done && !lastSeen && lastB >= 0 && lastB + 1 < count)
-                visit(lastB);
-            if (!done)
-            {
-                ++visited;
-                slow = tri(t0 + 0x20u * static_cast<uint32_t>(count - 1), f0n);
-            }
-            s6coll::noteProbe(1, true, visited);
-        }
-        else
-            slow = s2water::surface(g.rdram, t0, count, p0x, p0y, p0z, p1x, p1y, p1z, [&](uint32_t t) { return tri(t, f0n); });
-        if (slow)
-            return sotc_decomp::recompiled(kWaterSurface)(rdram, ctx, runtime);
-        ctx->f[0] = f0n;
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, spIn);
-        SET_GPR_U64(ctx, 2, 0u);
-        returnTo(ctx);
     }
     void waterSurfaceD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D3 (the full core)
     void waterSurfaceSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)

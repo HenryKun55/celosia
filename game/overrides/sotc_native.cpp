@@ -9389,26 +9389,8 @@ namespace sotc_native
             out[r] = vuNorm(b + vuNorm(m[12 + r] * w));
         }
     }
-    // ps2VuClipFlags(v, v): +x 0, -x 1, +y 2, -y 3, +z 4, -z 5 against |w|.
-    uint32_t vuClipFlags(const float v[4])
-    {
-        uint32_t wBits;
-        std::memcpy(&wBits, &v[3], 4);
-        const int32_t limit = (wBits & 0x7F800000u) != 0u ? static_cast<int32_t>(wBits & 0x7FFFFFFFu) : 0x007FFFFF;
-        uint32_t flags = 0u;
-        for (int c = 0; c < 3; ++c)
-        {
-            uint32_t bits;
-            std::memcpy(&bits, &v[c], 4);
-            if (static_cast<int32_t>(bits) > limit)
-                flags |= 1u << (2 * c);
-            if (static_cast<int32_t>(bits ^ 0x80000000u) > limit)
-                flags |= 2u << (2 * c);
-        }
-        return flags;
-    }
 
-    // vuClipFlags (bits as ordered integers against |w|) for four vectors at
+    // ps2VuClipFlags(v, v): +x 0, -x 1, +y 2, -y 3, +z 4, -z 5 against |w| (bits as ordered integers against |w|) for four vectors at
     // once, one per lane of the result: no move to the ARM registers per vector.
     inline __m128i vuClipFlags4x(__m128 a, __m128 b, __m128 c, __m128 d)
     {
