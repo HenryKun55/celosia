@@ -43,6 +43,12 @@
 #include "sotc_decomp.h"
 #endif
 
+#if defined(__clang__)
+#define CURVE_EXACT_ATTR __attribute__((noinline, cold))
+#else
+#define CURVE_EXACT_ATTR __attribute__((noinline, noclone, cold))
+#endif
+
 namespace curve_core
 {
 #ifdef CURVE_HOST_TEST
@@ -411,7 +417,10 @@ namespace curve_core
             else
                 return exactBody(fmt, index);
         }
-        __attribute__((noinline, cold)) bool exactBody(uint64_t fmt, uint32_t index)
+        // Round NB25: noclone. Without it GCC's IPA-SRA made a local clone (exactBody.isra.0, internal linkage) of
+        // Eval<LocalFile>'s instance in each unity object that runs a motion loop (dc2_chara's keys<false>, decomp_curve's
+        // keys<true>): two 17 KB copies. A plain weak instance is one copy in the link.
+        CURVE_EXACT_ATTR bool exactBody(uint64_t fmt, uint32_t index)
         {
             if (fmt >= 15u)
             {
