@@ -11,6 +11,12 @@
 //                   the guest stack, blended by the fraction (the nearer one negated on a negative dot)
 //   rootFloatFrame  GetMotionRootFloatFrame (0x10b4478): the root key at a float frame (two root keys lerped)
 //   optionNodes     manager_sub_010BC4F0 (0x10bc4f0): a character's option nodes at the frame
+//   (round NB25, the last of NB17's exact bodies; motion_exact.h is gone:)
+//   limitFrame      getMotionFloatFrameWithLimitCaribration (0x10b7158): a frame at or past the length takes the keys of n
+//   motionFloatFrame GetMotionFloatFrame (0x10b4fd8): the handle's motion, the frame wrapped into its length (a blend:
+//                   manager_sub_010B4AE8)
+//   rootIntFrame    GetMotionRootIntFrame (0x10b4098): manager_sub_010AD048's key (a blend: its base motion's)
+//   rootInfo        GetMotionRootInfo (0x10b67a8): the root's move between two frames (through the motion's end)
 //
 // The contract (the MIPS ABI, what a caller can read): memory above the entry sp and every store below it that a later read
 // of the function itself depends on, in the order the MIPS makes them; s0-s7 / fp / gp / sp / ra and f20-f31 as at the
@@ -19,7 +25,9 @@
 // each guest call, the argument registers the MIPS sets there (a0-a3, t0, f12 / f13), with the return address and the
 // frame's sp, so a callee sees what it saw. Every value a caller reads is the MIPS's bit for bit: the same FPU / VU0
 // operations (FPU_* / PS2_V* / curve_core's proven host-float path) in the same order. Proven by tools/nb24_motioncheck.py
-// (the generated functions, curveEval and manager_sub_010B81F8 included, against these, in the game's float mode).
+// (the generated functions, curveEval and manager_sub_010B81F8 included, against these, in the game's float mode) and
+// tools/nb25_motioncheck.py (the four NB25 entries). A tail jump (`j` after the frame's pop) is a guest call with the entry
+// sp and ra; the callee returns to the caller.
 //
 // curveEval inline: formats 0, 1, 3-12, 14 and >= 15 (curve_core's body with no guest call). Formats 2 / 13 (iosGetSinCosf)
 // and a jump-table word that names no case go to the slot through callGuest with the MIPS's registers.
@@ -106,7 +114,8 @@ namespace motion_core
 
     constexpr uint32_t kCurve = 0x010AC6C8u, kKeys = 0x010B81F8u, kObjFrame = 0x010B1458u, kObjTrs = 0x010B59C0u,
                        kRootKey = 0x010AD048u, kBlendBase = 0x010B2790u, kRootFloat = 0x010B4478u, kRecover = 0x01193330u,
-                       kCurveTable = 0x01193230u;
+                       kCurveTable = 0x01193230u, kFloatFrame = 0x010AD1B0u, kBlendFrame = 0x010B4AE8u, kRootInt = 0x010B4098u,
+                       kFrames = 0x010B63D8u;
 
     // One channel's key: curveEval(out, format, channel, index) with ra `ret` and the caller's frame sp.
     // R: the caller's local register file, made once a loop (the decoder writes every register before it reads it; zeroing
@@ -401,6 +410,174 @@ namespace motion_core
             m.putq(out, _mm_castps_si128(_mm_blendv_ps(b, r, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1)))));
         }
         m.put(out + 0xCu, 1.0f);
+        m.ret(sp0, ra0);
+    }
+
+    // ---- round NB25: the four frame entries NB17 left as exact bodies (motion_exact.h, deleted) ------------------------
+    // A tail jump (the frame popped, `j`): the callee runs with the entry sp and returns to the entry ra (the caller's).
+    PS2_FORCE_INLINE void tail(const Guest &m, uint32_t target, uint32_t sp0, uint64_t ra0) { m.call(target, static_cast<uint32_t>(ra0), sp0); }
+
+    // ---- getMotionFloatFrameWithLimitCaribration (0x10b7158): a0 out, a1 the motion's header (+4 its length, s16), a2 the
+    // count, f12 the frame. At or past the length (float(n) <= f12): the keys of frame n (manager_sub_010B81F8, a2 = n);
+    // else GetMotionFloatFrameNoCaribration. Both tail jumps with a3 = the count (64 bits).
+    inline void limitFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const Guest m = guest(rdram, ctx, runtime);
+        const uint32_t sp0 = m.reg(sp);
+        const uint64_t ra0 = m.reg64(ra);
+        const int32_t n = m.s16(m.reg(a1) + 4u);
+        m.arg64(a3, m.reg64(a2));
+        if (FPU_C_OLE_S(FPU_CVT_S_W(n), m.freg(12)))
+        {
+            MOTION_COV(21);
+            m.arg(a2, static_cast<uint32_t>(n));
+            return tail(m, kKeys, sp0, ra0);
+        }
+        MOTION_COV(22);
+        tail(m, kFloatFrame, sp0, ra0);
+    }
+
+    // ---- GetMotionFloatFrame (0x10b4fd8): a0 out, a1 the handle, a2 a record (+4 the count), f12 the frame -------------
+    // A plain motion: the frame wrapped into the motion's length n (+4 of its header, s16): f - k for n == 1 (k = cvt.w(f)),
+    // else f - (n - 1) x cvt.w(f / (n - 1)) (the mult's low word); a frame that wraps to 0 from above 0 is n - 1 (n read
+    // again); then GetMotionFloatFrameNoCaribration (tail: a0 out, a1 the header, a2 the count). A blend:
+    // manager_sub_010B4AE8 (a0 out, a1 its element or 0, a2 the record, f12 the frame). a3 = the handle's word from the walk on.
+    inline void motionFloatFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const Guest m = guest(rdram, ctx, runtime);
+        const uint32_t sp0 = m.reg(sp), frame = sp0 - 0x30u, h = m.reg(a1), rec = m.reg(a2);
+        const uint64_t ra0 = m.reg64(ra), out64 = m.reg64(a0), rec64 = m.reg64(a2);
+        const float f = m.freg(12);
+        Walk w = walk(m, h, 0x010B5028u, 0x010B502Cu);
+        m.arg(a3, w.word);
+        if (m.u32(w.table + 8u) != m.pair(0x010B503Cu, 0x010B5044u))
+        {
+            w = walk(m, h, 0x010B5188u, 0x010B518Cu);
+            m.arg(a3, w.word);
+            if (m.u32(w.table + 8u) == m.pair(0x010B519Cu, 0x010B51A4u))
+            {
+                MOTION_COV(23);
+                m.arg(a1, element(m, w, 0x010B51D8u, 0x010B51DCu));
+                m.arg64(a0, out64);
+                m.farg(12, f);
+                m.arg64(a2, rec64);
+                m.call(kBlendFrame, 0x010B521Cu, frame);
+            }
+            return m.ret(sp0, ra0);
+        }
+        MOTION_COV(24);
+        const uint32_t elem = element(m, w, 0x010B5070u, 0x010B5074u);
+        m.arg(a2, w.table);
+        const uint32_t hdr = m.u32(motionOf(m, elem, 0x010B50B8u, frame) + 0x20u);
+        const int32_t n = m.s16(hdr + 4u);
+        const uint32_t cnt = m.u32(rec + 4u);
+        int32_t whole;
+        if (n == 1)
+            whole = FPU_CVT_W_S(f);
+        else
+        {
+            uint32_t fcr = 0u; // (the divide's flags: scratch; its divisor n - 1 is never 0 here)
+            whole = static_cast<int32_t>(static_cast<uint32_t>(n - 1) * static_cast<uint32_t>(FPU_CVT_W_S(ps2FpuDivide(fcr, f, FPU_CVT_S_W(n - 1)))));
+        }
+        float wrapped = FPU_SUB_S(f, FPU_CVT_S_W(whole));
+        if (FPU_C_EQ_S(wrapped, 0.0f) && FPU_C_OLT_S(0.0f, f))
+        {
+            MOTION_COV(25);
+            wrapped = FPU_CVT_S_W(m.s16(hdr + 4u) - 1);
+        }
+        m.arg64(a0, out64);
+        m.arg(a1, hdr);
+        m.arg(a2, cnt);
+        m.farg(12, wrapped);
+        tail(m, kFloatFrame, sp0, ra0);
+    }
+
+    // ---- GetMotionRootIntFrame (0x10b4098): a0 out, a1 the handle, a2 the frame ---------------------------------------
+    // A plain motion: manager_sub_010AD048 (tail: a0 out, a1 the header, a2 the frame); a blend: its base motion
+    // (manager_sub_010B2790(handle)), then GetMotionRootIntFrame on it again. a3 = the handle's word from the walk on.
+    inline void rootIntFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const Guest m = guest(rdram, ctx, runtime);
+        const uint32_t sp0 = m.reg(sp), frame = sp0 - 0x20u, h = m.reg(a1);
+        const uint64_t ra0 = m.reg64(ra), out64 = m.reg64(a0), h64 = m.reg64(a1), frm64 = m.reg64(a2);
+        Walk w = walk(m, h, 0x010B40E0u, 0x010B40E4u);
+        m.arg(a3, w.word);
+        if (m.u32(w.table + 8u) != m.pair(0x010B40F4u, 0x010B40FCu))
+        {
+            w = walk(m, h, 0x010B41C0u, 0x010B41C4u);
+            m.arg(a3, w.word);
+            if (m.u32(w.table + 8u) == m.pair(0x010B41D4u, 0x010B41DCu))
+            {
+                MOTION_COV(26);
+                m.arg64(a0, h64); // (a1 the handle, as at the entry)
+                m.arg(a2, w.table);
+                m.call(kBlendBase, 0x010B41F0u, frame);
+                m.arg64(a1, m.reg64(2));
+                m.arg64(a0, out64);
+                m.arg64(a2, frm64);
+                m.call(kRootInt, 0x010B4200u, frame);
+            }
+            return m.ret(sp0, ra0);
+        }
+        MOTION_COV(27);
+        const uint32_t elem = element(m, w, 0x010B4128u, 0x010B412Cu);
+        m.arg(a2, w.table);
+        const uint32_t hdr = m.u32(motionOf(m, elem, 0x010B4170u, frame) + 0x20u);
+        m.arg64(a0, out64);
+        m.arg64(a2, frm64);
+        m.arg(a1, hdr);
+        tail(m, kRootKey, sp0, ra0);
+    }
+
+    // ---- GetMotionRootInfo (0x10b67a8): a0 the key (in / out), a1 out, a2 the handle, f12 / f13 the two frames, f14 the
+    // scale. The root key at f12 into a0 and at f13 into the frame (GetMotionRootFloatFrame); out.xyz = (key - frame's key)
+    // when f13 <= f12, else through the motion's end: (key at the last frame - key at f13) + (key - key at frame 0)
+    // (GetMotionRootIntFrame, GetMotionFrames); then out.xyz x the scale, out.w = 0. The two sums' spills to the frame
+    // (+0x30 / +0x40, read back only by this function) stay in registers.
+    inline void rootInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const Guest m = guest(rdram, ctx, runtime);
+        const uint32_t sp0 = m.reg(sp), frame = sp0 - 0x90u, key = m.reg(a0), out = m.reg(a1);
+        const uint64_t ra0 = m.reg64(ra), h64 = m.reg64(a2);
+        const float f12 = m.freg(12), f13 = m.freg(13);
+        uint32_t scale;
+        {
+            const float f14 = m.freg(14);
+            std::memcpy(&scale, &f14, 4);
+        }
+        m.arg64(a1, h64);
+        m.call(kRootFloat, 0x010B67E8u, frame);
+        m.arg64(a1, h64);
+        m.arg(a0, frame);
+        m.farg(12, f13);
+        m.call(kRootFloat, 0x010B67F8u, frame);
+        const __m128 xyz = _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1));
+        __m128 d;
+        if (FPU_C_OLE_S(f13, f12))
+        {
+            MOTION_COV(28);
+            const __m128 k = _mm_castsi128_ps(m.q(key));
+            d = PS2_VBLEND(k, PS2_VSUB(k, _mm_castsi128_ps(m.q(frame))), xyz);
+        }
+        else
+        {
+            MOTION_COV(29);
+            m.arg64(a1, h64);
+            m.arg(a0, frame + 0x10u);
+            m.arg(a2, 0u);
+            m.call(kRootInt, 0x010B6830u, frame);
+            m.arg64(a0, h64);
+            m.call(kFrames, 0x010B6838u, frame);
+            m.arg64(a1, h64);
+            m.arg(a0, frame + 0x20u);
+            m.arg64(a2, m.reg64(2));
+            m.call(kRootInt, 0x010B6848u, frame);
+            const __m128 toEnd = PS2_VSUB(_mm_castsi128_ps(m.q(frame + 0x20u)), _mm_castsi128_ps(m.q(frame)));
+            const __m128 fromStart = PS2_VSUB(_mm_castsi128_ps(m.q(key)), _mm_castsi128_ps(m.q(frame + 0x10u)));
+            d = PS2_VADD(toEnd, fromStart);
+        }
+        const __m128 r = PS2_VBLEND(d, PS2_VMUL(d, _mm_castsi128_ps(_mm_set1_epi32(static_cast<int>(scale)))), xyz);
+        m.putq(out, _mm_and_si128(_mm_castps_si128(r), _mm_castps_si128(xyz)));
         m.ret(sp0, ra0);
     }
 

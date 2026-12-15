@@ -3,17 +3,16 @@
 //   getMotionFloatFrame (0x10b7198)               wrapFrame: the frame wrapped into the motion's length, then floatFrame
 //   GetMotionFloatFrameNoCaribration (0x10ad1b0), getMotionFloatFrameWithLimitCaribration (0x10b7158), GetMotionFloatFrame
 //   (0x10b4fd8), GetMotionRootIntFrame (0x10b4098), GetMotionRootInfo (0x10b67a8)
-//                                                 motion_exact.h (the whole functions as their MIPS does them)
+//                                                 motion_core.h (host functions on their own registers: round NB24 for
+//                                                 floatFrame, round NB25 for the other four, tools/nb25_motioncheck.py)
 //
 // GetMotionIntFrame (dc2_chara.cpp), GetMotionRootFloatFrame (s11_motion.cpp) and manager_sub_010B81F8 (decomp_curve.cpp)
-// hold the same exact bodies (round NB21: round D3's floatFrame core and the other fast cores in front of them, keys122's
-// host-float decode and blend, are gone: not bit-exact). Round NB17 removed the gates in front of these (SOTC_MOTION,
-// the leaves switch, keys122 / S3's states, d1native, the worker lane, the callee's slot test, the counts outside 0..4096)
-// and the recompiled functions they led to (docs/nb17_removed.txt; tools/nb17_motioncheck.py proves motion_exact.h).
+// are motion_core.h's too. Round NB17 removed the gates in front of these (SOTC_MOTION, the leaves switch, keys122 / S3's
+// states, d1native, the worker lane, the callee's slot test, the counts outside 0..4096) and the recompiled functions they
+// led to (docs/nb17_removed.txt).
 #include "sotc_decomp.h"
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
-#include "motion_exact.h"
 #include "motion_core.h"
 
 #include <cstring>
@@ -90,9 +89,9 @@ namespace decomp_motionframe
 } // namespace decomp_motionframe
 
 SOTC_DECOMP_FUNCTION(0x010AD1B0u, GetMotionFloatFrameNoCaribration, motion_core::floatFrame);
-SOTC_DECOMP_FUNCTION(0x010B4FD8u, GetMotionFloatFrame, motion_exact::motionFloatFrame);
+SOTC_DECOMP_FUNCTION(0x010B4FD8u, GetMotionFloatFrame, motion_core::motionFloatFrame);
 SOTC_DECOMP_FUNCTION(0x010B7198u, getMotionFloatFrame, decomp_motionframe::wrapFrame);
-SOTC_DECOMP_FUNCTION(0x010B7158u, getMotionFloatFrameWithLimitCaribration, motion_exact::limitFrame);
-SOTC_DECOMP_FUNCTION(0x010B4098u, GetMotionRootIntFrame, motion_exact::rootIntFrame);
-SOTC_DECOMP_FUNCTION(0x010B67A8u, GetMotionRootInfo, motion_exact::rootInfo);
+SOTC_DECOMP_FUNCTION(0x010B7158u, getMotionFloatFrameWithLimitCaribration, motion_core::limitFrame);
+SOTC_DECOMP_FUNCTION(0x010B4098u, GetMotionRootIntFrame, motion_core::rootIntFrame);
+SOTC_DECOMP_FUNCTION(0x010B67A8u, GetMotionRootInfo, motion_core::rootInfo);
 // GetMotionIntFrame: dc2_chara.cpp; GetMotionRootFloatFrame: s11_motion.cpp; manager_sub_010B81F8: decomp_curve.cpp.
