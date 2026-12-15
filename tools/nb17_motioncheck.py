@@ -449,7 +449,7 @@ MUTANTS = {
     2: ('o.cond(FPU_C_OLE_S(ctx->f[0], ctx->f[12]));', 'o.cond(FPU_C_OLT_S(ctx->f[0], ctx->f[12]));'),          # limit: < for <=
     3: ('            o.lw(v0, s0, 0xC);\n            o.set(v1, 1u);\n        }', '        }'),                   # no re-read after the recover
     4: ('o.sw(0, s0, 0xC);', 'o.sw(0, s0, 0x8);'),                                                               # rootInfo's w
-    5: ('o.call(kCurveEval, big ? 0x010B8290u : 0x010B3FF8u);', 'o.call(kCurveEval, 0x010B3FF8u);'),               # motionKeys' ra
+    5: ('o.callCurve(big ? 0x010B8290u : 0x010B3FF8u);', 'o.callCurve(0x010B3FF8u);'),               # motionKeys' ra
     6: ('o.set(v0, static_cast<int64_t>(o.g(v0)) < 5 ? 1u : 0u);', 'o.set(v0, static_cast<int64_t>(o.g(v0)) < 4 ? 1u : 0u);'),  # option nodes' version test
 }
 

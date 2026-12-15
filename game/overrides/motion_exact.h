@@ -27,6 +27,11 @@
 #include "ps2_runtime_macros.h"
 #ifndef MOTION_HOST_TEST
 #include "sotc_decomp.h"
+
+namespace decomp_curve
+{
+    void curveEval(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // (the slot: curve_core::eval<true>)
+}
 #endif
 
 namespace motion_exact
@@ -127,6 +132,25 @@ namespace motion_exact
         {
             sx(ra, ret);
             callGuest(rdram, ctx, runtime, target, ret, w(sp));
+        }
+        // jal curveEval (round NB23): while the table holds the slot's function (curve_core), a direct call, as callGuest
+        // would make it; else callGuest.
+        void callCurve(uint32_t ret) const
+        {
+            constexpr uint32_t kCurve = 0x010AC6C8u;
+#ifdef MOTION_HOST_TEST
+            call(kCurve, ret); // (the check records the call)
+#else
+            const uint32_t sp0 = w(sp);
+            if (__builtin_expect(ps2_worker::isShell(runtime) || sotc_decomp::guestFunction(runtime, kCurve) != &decomp_curve::curveEval, 0))
+                return call(kCurve, ret);
+            SET_GPR_U32(ctx, 31, ret);
+            SET_GPR_U32(ctx, 29, sp0);
+            ctx->pc = kCurve;
+            decomp_curve::curveEval(rdram, ctx, runtime); // (direct: one copy of the decoder)
+            if (__builtin_expect(ctx->pc != ret || w(sp) != sp0, 0))
+                sotc_decomp::finishGuestCall(rdram, ctx, runtime, ret, sp0);
+#endif
         }
         // j target (the frame already popped): the callee returns to ra.
         void tail(uint32_t target) const { callGuest(rdram, ctx, runtime, target, w(ra), w(sp)); }
@@ -583,7 +607,7 @@ namespace motion_exact
                 o.addu(a0, s4, a0);
                 o.mov(a3, frm);
                 o.addiu(s0, s0, 1);
-                o.call(kCurveEval, big ? 0x010B8290u : 0x010B3FF8u);
+                o.callCurve(big ? 0x010B8290u : 0x010B3FF8u);
                 o.set(v1, static_cast<int64_t>(o.g(s0)) < static_cast<int64_t>(o.g(cnt)) ? 1u : 0u);
                 if (o.g(v1) == 0u)
                     return;

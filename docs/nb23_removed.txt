@@ -1,0 +1,4 @@
+# Round NB23's functions without their generated body (docs/decomp_nb23.md), as docs/nb11_removed.txt .. nb22: their slot's hand
+# native (game/overrides) never runs the recompiled code any more. tools/co1_reach.py (remade(): 'gone'), x1_dead_generated.py and
+# tools/nb11_retire.py read this list.
+0x010ac6c8 manager_sub_010AC6C8 gone

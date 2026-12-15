@@ -1191,192 +1191,6 @@ namespace decomp_hot46h
             posKeyLerp(rdram, ctx, runtime);
     }
 
-    // manager_sub_010AE128 (partial): the guest calls (curve decoder, vec3 key) kept with the old body's registers; the
-    // rest on d1::Mem and the d2h cores.
-    void optionNodeSampleD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t sp0 = GPR_U32(ctx, 29);
-        const uint32_t quatOut = GPR_U32(ctx, 4), posOut = GPR_U32(ctx, 5), scaleOut = GPR_U32(ctx, 6), record = GPR_U32(ctx, 7);
-        if (!sotc_decomp::hotList46On() || sp0 < 0xC0u || sp0 > PS2_RAM_SIZE || quatOut > PS2_RAM_SIZE - 16u || posOut > PS2_RAM_SIZE - 16u ||
-            scaleOut > PS2_RAM_SIZE - 16u || record > PS2_RAM_SIZE - 0x10u)
-            return optionNodeSample(rdram, ctx, runtime);
-        ++c_d2OptionNode.n;
-        const d1::Mem m{rdram};
-        ctx->f[0] = static_cast<float>(GPR_S32(ctx, 8));
-        const uint32_t sp = sp0 - 0xC0u;
-        SET_GPR_S32(ctx, 29, static_cast<int32_t>(sp));
-        m.set<uint64_t>(sp + 0x80u, GPR_U64(ctx, 16));
-        SET_GPR_U64(ctx, 16, GPR_U64(ctx, 7));
-        m.set<uint64_t>(sp + 0x90u, GPR_U64(ctx, 18));
-        SET_GPR_U64(ctx, 18, GPR_U64(ctx, 5));
-        m.set<uint64_t>(sp + 0x98u, GPR_U64(ctx, 19));
-        SET_GPR_U64(ctx, 19, GPR_U64(ctx, 4));
-        setCond(ctx, d1::lt(ctx->f[0], ctx->f[12]));
-        m.set<uint64_t>(sp + 0xA8u, GPR_U64(ctx, 21));
-        m.set<uint64_t>(sp + 0x88u, GPR_U64(ctx, 17));
-        SET_GPR_U64(ctx, 21, GPR_U64(ctx, 6));
-        m.set<uint64_t>(sp + 0xA0u, GPR_U64(ctx, 20));
-        m.set<uint64_t>(sp + 0xB0u, GPR_U64(ctx, 31));
-        m.set<float>(sp + 0xB8u, ctx->f[20]);
-        if (cond(ctx))
-        {
-            d2h::LoopRegs l{GPR_U64(ctx, 2), GPR_U64(ctx, 3), ctx->lo, ctx->hi, ctx->f[0], ctx->f[1], ctx->f[12], ctx->fcr31};
-            d2h::d2LoopFrame(GPR_U64(ctx, 8), l);
-            SET_GPR_U64(ctx, 2, l.v0);
-            SET_GPR_U64(ctx, 3, l.v1);
-            ctx->lo = l.lo;
-            ctx->hi = l.hi;
-            ctx->f[0] = l.f0;
-            ctx->f[1] = l.f1;
-            ctx->f[12] = l.f12;
-            ctx->fcr31 = l.fcr31;
-        }
-        // 0x10ae1b4: the key index and the fraction.
-        {
-            const int32_t w = ps2FpuConvertToWord(ctx->f[12]);
-            std::memcpy(&ctx->f[0], &w, 4);
-            SET_GPR_S32(ctx, 17, w);
-        }
-        setBits(ctx, 1, 0u);
-        ctx->f[0] = static_cast<float>(GPR_S32(ctx, 17));
-        ctx->f[20] = d1::sub(ctx->f[12], ctx->f[0]);
-        setCond(ctx, d1::eq(ctx->f[20], ctx->f[1]));
-        SET_GPR_S32(ctx, 20, static_cast<int32_t>(GPR_U32(ctx, 17) + 1u));
-
-        const uint32_t key = GPR_U32(ctx, 17), nextKey = GPR_U32(ctx, 20);
-        // a0 = +4; with a table its key into out (d2PosKey on the registers); then a2 = +8.
-        auto position = [&](uint32_t index, uint32_t out)
-        {
-            SET_GPR_S32(ctx, 4, static_cast<int32_t>(m.u32(record + 4u)));
-            if (GPR_U64(ctx, 4) != 0)
-            {
-                SET_GPR_ZE32(ctx, 3, m.get<uint8_t>(record + 2u));
-                d2h::KeyRegs k;
-                for (int i = 0; i < 8; ++i)
-                    k.f[i] = ctx->f[i];
-                k.at = GPR_U64(ctx, 1);
-                k.v0 = GPR_U64(ctx, 2);
-                k.v1 = GPR_U64(ctx, 3);
-                d2h::d2PosKey(m, GPR_U32(ctx, 4), GPR_U64(ctx, 3), index, out, k);
-                for (int i = 0; i < 4; ++i)
-                    ctx->f[i] = k.f[i];
-                SET_GPR_U64(ctx, 1, k.at);
-                SET_GPR_U64(ctx, 2, k.v0);
-                SET_GPR_U64(ctx, 3, k.v1);
-            }
-            SET_GPR_S32(ctx, 6, static_cast<int32_t>(m.u32(record + 8u)));
-        };
-
-        if (cond(ctx))
-        {
-            // No fraction: the keys straight into the outs.
-            position(key, posOut);
-            SET_GPR_U64(ctx, 4, GPR_U64(ctx, 19));
-            if (GPR_U64(ctx, 6) != 0)
-            {
-                SET_GPR_ZE32(ctx, 5, m.get<uint8_t>(record + 1u));
-                SET_GPR_U64(ctx, 7, GPR_U64(ctx, 17));
-                curveCall(rdram, ctx, runtime, 0x010AE2E0u, sp);
-            }
-            SET_GPR_S32(ctx, 6, static_cast<int32_t>(m.u32(record + 0xCu)));
-            SET_GPR_U64(ctx, 4, GPR_U64(ctx, 21));
-            if (GPR_U64(ctx, 6) != 0)
-            {
-                SET_GPR_ZE32(ctx, 5, m.get<uint8_t>(record + 0u));
-                SET_GPR_U64(ctx, 7, GPR_U64(ctx, 17));
-                vec3Call(rdram, ctx, runtime, 0x010AE2F8u, sp);
-            }
-        }
-        else
-        {
-            // 0x10ae300: both keys into the frame (+0 / +0x10 the rotations, +0x20 / +0x30 the positions, +0x40 / +0x50
-            // the scales).
-            position(key, sp + 0x20u);
-            SET_GPR_U64(ctx, 4, GPR_U64(ctx, 29));
-            if (GPR_U64(ctx, 6) != 0)
-            {
-                SET_GPR_ZE32(ctx, 5, m.get<uint8_t>(record + 1u));
-                SET_GPR_U64(ctx, 7, GPR_U64(ctx, 17));
-                curveCall(rdram, ctx, runtime, 0x010AE408u, sp);
-            }
-            SET_GPR_S32(ctx, 6, static_cast<int32_t>(m.u32(record + 0xCu)));
-            SET_GPR_U64(ctx, 7, GPR_U64(ctx, 17));
-            if (GPR_U64(ctx, 6) != 0)
-            {
-                SET_GPR_ZE32(ctx, 5, m.get<uint8_t>(record + 0u));
-                SET_GPR_S32(ctx, 4, static_cast<int32_t>(sp + 0x40u));
-                vec3Call(rdram, ctx, runtime, 0x010AE420u, sp);
-            }
-            position(nextKey, sp + 0x30u);
-            SET_GPR_S32(ctx, 4, static_cast<int32_t>(sp + 0x10u));
-            if (GPR_U64(ctx, 6) != 0)
-            {
-                SET_GPR_ZE32(ctx, 5, m.get<uint8_t>(record + 1u));
-                SET_GPR_U64(ctx, 7, GPR_U64(ctx, 20));
-                curveCall(rdram, ctx, runtime, 0x010AE528u, sp);
-            }
-            SET_GPR_S32(ctx, 6, static_cast<int32_t>(m.u32(record + 0xCu)));
-            SET_GPR_U64(ctx, 7, GPR_U64(ctx, 20));
-            if (GPR_U64(ctx, 6) != 0)
-            {
-                SET_GPR_ZE32(ctx, 5, m.get<uint8_t>(record + 0u));
-                SET_GPR_S32(ctx, 4, static_cast<int32_t>(sp + 0x50u));
-                vec3Call(rdram, ctx, runtime, 0x010AE540u, sp);
-            }
-            // 0x10ae540..: the closing block as a core on the registers.
-            d2h::BlendRegs b;
-            b.v.vf5 = ctx->vu0_vf[5];
-            b.v.vf6 = ctx->vu0_vf[6];
-            b.v.vf7 = ctx->vu0_vf[7];
-            b.v.vf8 = ctx->vu0_vf[8];
-            b.v.vf9 = ctx->vu0_vf[9];
-            b.v.vf14 = ctx->vu0_vf[14];
-            b.v.vf15 = ctx->vu0_vf[15];
-            b.v.acc = ctx->vu0_acc;
-            b.v.t0 = _mm_castsi128_ps(ctx->r[8]);
-            b.v.q = ctx->vu0_q;
-            b.v.status = ctx->vu0_status;
-            b.at = GPR_U64(ctx, 1);
-            b.v0 = GPR_U64(ctx, 2);
-            b.v1 = GPR_U64(ctx, 3);
-            b.a0 = GPR_U64(ctx, 4);
-            b.a1 = GPR_U64(ctx, 5);
-            b.f0 = ctx->f[0];
-            b.f1 = ctx->f[1];
-            d2h::d2OptionBlend(m, sp, ctx->f[20], quatOut, posOut, scaleOut, b);
-            ctx->vu0_vf[5] = b.v.vf5;
-            ctx->vu0_vf[6] = b.v.vf6;
-            ctx->vu0_vf[7] = b.v.vf7;
-            ctx->vu0_vf[8] = b.v.vf8;
-            ctx->vu0_vf[9] = b.v.vf9;
-            ctx->vu0_vf[14] = b.v.vf14;
-            ctx->vu0_vf[15] = b.v.vf15;
-            ctx->vu0_acc = b.v.acc;
-            ctx->r[8] = _mm_castps_si128(b.v.t0);
-            ctx->vu0_q = b.v.q;
-            ctx->vu0_status = b.v.status;
-            SET_GPR_U64(ctx, 1, b.at);
-            ctx->r[2] = _mm_castps_si128(b.v0q);
-            SET_GPR_U64(ctx, 2, b.v0);
-            ctx->r[3] = _mm_castps_si128(b.v1q);
-            SET_GPR_U64(ctx, 3, b.v1);
-            SET_GPR_U64(ctx, 4, b.a0);
-            SET_GPR_U64(ctx, 5, b.a1);
-            ctx->f[0] = b.f0;
-            ctx->f[1] = b.f1;
-        }
-        // 0x10ae630
-        SET_GPR_U64(ctx, 16, m.get<uint64_t>(sp + 0x80u));
-        SET_GPR_U64(ctx, 17, m.get<uint64_t>(sp + 0x88u));
-        SET_GPR_U64(ctx, 18, m.get<uint64_t>(sp + 0x90u));
-        SET_GPR_U64(ctx, 19, m.get<uint64_t>(sp + 0x98u));
-        SET_GPR_U64(ctx, 20, m.get<uint64_t>(sp + 0xA0u));
-        SET_GPR_U64(ctx, 21, m.get<uint64_t>(sp + 0xA8u));
-        SET_GPR_U64(ctx, 31, m.get<uint64_t>(sp + 0xB0u));
-        ctx->f[20] = m.f32(sp + 0xB8u);
-        SET_GPR_S32(ctx, 29, static_cast<int32_t>(sp + 0xC0u));
-        returnTo(ctx);
-    }
     void optionNodeSampleD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D3 (below): the full body
     void optionNodeSampleSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -1404,8 +1218,8 @@ namespace decomp_hot46h
 // anything is written. Everything else as D2's body (the frame loop, the position keys, the closing blend: d2h cores).
 namespace decomp_curve
 {
+    void curveEval(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     bool d3CurveDefault();
-    void curveEvalSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     namespace d2c
     {
         // (decomp_curve.cpp's definition, the same tokens)
@@ -1883,7 +1697,7 @@ namespace decomp_hot46h
                              0))
             return optionNodeSample(rdram, ctx, runtime);
         const PS2Runtime::RecompiledFunction cs = sotc_decomp::guestFunction(runtime, kCurveEval), vs = sotc_decomp::guestFunction(runtime, kKeyVec3);
-        if (__builtin_expect((cs != &decomp_curve::curveEval && cs != &decomp_curve::curveEvalSw) || (vs != &keyVec3 && vs != &keyVec3Sw), 0))
+        if (__builtin_expect(cs != &decomp_curve::curveEval || (vs != &keyVec3 && vs != &keyVec3Sw), 0))
             return optionNodeSample(rdram, ctx, runtime);
         d3h::OnsIn in;
         in.sp0 = sp0;
@@ -2267,7 +2081,7 @@ namespace decomp_hot46h
             return objectAnimSample(rdram, ctx, runtime);
         const PS2Runtime::RecompiledFunction cs = sotc_decomp::guestFunction(runtime, kCurveEval), vs = sotc_decomp::guestFunction(runtime, kKeyVec3),
                                              ps = sotc_decomp::guestFunction(runtime, kPosKeyLerp);
-        if (__builtin_expect((cs != &decomp_curve::curveEval && cs != &decomp_curve::curveEvalSw) || (vs != &keyVec3 && vs != &keyVec3Sw) ||
+        if (__builtin_expect(cs != &decomp_curve::curveEval || (vs != &keyVec3 && vs != &keyVec3Sw) ||
                                  (ps != &posKeyLerp && ps != &posKeyLerpSw),
                              0))
             return objectAnimSample(rdram, ctx, runtime);

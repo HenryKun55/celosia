@@ -709,14 +709,13 @@ namespace decomp_gaze
 // of every node is tested first with decomp_curve's d3CurveTakes (curveCore's own refusals: format 13, the recompiled
 // formats, an overlap, a non-finite channel word) and d3CurveReadsMiss (no word a decode reads lies in the frame's key
 // slots or the pose the loop writes), so the core runs with no fallback; any key it would refuse, curveEval's slot held by
-// something else, fastnative off / SOTC_CURVE_STATS, quat122 off or its check mode, a worker lane: the D1 body.
+// something else, fastnative off, quat122 off or its check mode, a worker lane: the D1 body.
 // The registers the old body leaves (with its callees' leftovers): v0 (the last dot's 128 bits, low word sign-extended),
 // v1 -1, a0-a3 / t0 as the last key's call set them (t0's low word the blend weight's bits), f0 the last dot, f12 / f13,
 // fcr31, vf1 (the last packed key's), vf5-vf16, ACC, Q and the status of the gaze's own normalisations.
 namespace decomp_curve
 {
     void curveEval(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void curveEvalSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     bool d3CurveDefault();
     namespace d2c
     {
@@ -1007,7 +1006,7 @@ namespace decomp_gaze
             jalTarget(rdram, 0x010C63D8u) != kWrapper || jalTarget(rdram, 0x010C63ECu) != kWrapper || jalTarget(rdram, 0x010B64E8u) != kCurveEval)
             return gazeD1(rdram, ctx, runtime);
         const PS2Runtime::RecompiledFunction at = sotc_decomp::guestFunction(runtime, kAtan2), ce = sotc_decomp::guestFunction(runtime, kCurveEval);
-        if (!(at == &decomp_quat::atan2ExactSw || at == &decomp_quat::atan2Exact) || !(ce == &decomp_curve::curveEvalSw || ce == &decomp_curve::curveEval))
+        if (!(at == &decomp_quat::atan2ExactSw || at == &decomp_quat::atan2Exact) || ce != &decomp_curve::curveEval)
             return gazeD1(rdram, ctx, runtime);
         const d1::Mem m{rdram};
         const uint32_t sp0 = GPR_U32(ctx, 29);
