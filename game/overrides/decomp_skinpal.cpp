@@ -6,13 +6,15 @@
 // after every 64 bones), then modelDisp and the shadow.
 //
 // The slot: the hooks (S4's palette serial, pf141's prefetch notes: neither
-// writes guest state), then the exact body (skinpal_exact.h, round NB19).
+// writes guest state), then the fast core (skinpal_core.h, round NB22: the
+// exact body with its palette loop in locals, bit-exact, tools/
+// nb22_skincheck.py) in front of the exact body (skinpal_exact.h, NB19).
 // Round NB21: round D1's core (round T2's host palette, else d1 vec4 math
 // without the operand clamps) is gone: not bit-equal for Inf / NaN / huge
 // bone or camera words.
 #include "sotc_decomp.h"
 #include "sotc_pf141.h"
-#include "skinpal_exact.h"
+#include "skinpal_core.h"
 
 #include "ps2_runtime_macros.h"
 
@@ -56,7 +58,7 @@ namespace decomp_skinpal
                 }
             }
         }
-        skinpal_exact::dispSkinned(rdram, ctx, runtime);
+        skinpal_core::dispSkinned(rdram, ctx, runtime);
     }
 }
 SOTC_DECOMP_FUNCTION(0x010F3CF0u, dispSkinned, decomp_skinpal::dispSkinned);

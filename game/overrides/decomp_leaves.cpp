@@ -5,9 +5,11 @@
 //
 // - get_cur_camera_context (0x1160f68), iosgluGetCameraContext (0x108f518, a
 //   frame around the tail jump to it), iosDlPushLayer (0x1c0210) / iosDlPopLayer
-//   (0x1bf8c0): the exact bodies (leaves_exact.h, round NB21). sotc_native
-//   hooks 0x108f518, 0x1c0210 and 0x1bf8c0: the hooks call these
-//   (sotc_decomp::behindHook).
+//   (0x1bf8c0): the exact bodies (leaves_exact.h, round NB21); push / pop
+//   through round NB22's proven cores (leaves_core.h: the common push / pop,
+//   the error reports and a frame over the stack's globals declined to the
+//   exact bodies). sotc_native hooks 0x108f518, 0x1c0210 and 0x1bf8c0: the
+//   hooks call these (sotc_decomp::behindHook).
 // - spriteNoTexFast (0x1c5110): an untextured sprite as A+D pairs into the
 //   display list (*0x1e11a4: +0xc the write pointer, +0x1c non-zero: the
 //   pairs are dropped). Mode *0x1e11a8 == 0: PRIM, RGBAQ (Q 1.0), XYZ2 at
@@ -20,16 +22,18 @@
 // - floorf (0x1e0010): newlib's bit version (the "huge + x > 0" test with
 //   the code's FPU add and compare: f0, f1, f12 and the condition bit as it
 //   leaves them).
-// - strcmp (0x128e6c): the result of the byte loop; v0 (leaves off: the
-//   runtime's stub, as the generated body: leaves_exact.h).
-// - iosFTOI4Vector (0x1be700): the exact body; with a9cmp on the Vita the
-//   positive-overflow lanes as one integer compare (a9cmp.h).
+// - strcmp (0x128e6c): round NB22's core (leaves_core.h): the runtime's stub
+//   inline (::strcmp, v0 at 128 bits); an address past main RAM: the stub.
+// - iosFTOI4Vector (0x1be700): with a9cmp on the Vita round NB22's core
+//   (leaves_core.h: the positive-overflow lanes as one integer compare,
+//   proven); else the exact body.
 #include "sotc_decomp.h"
 #include "a9cmp.h"
 #include "s9rt.h"
 #include "d1_native.h"
 #include "struct_copy.h"
 #include "leaves_exact.h"
+#include "leaves_core.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -60,8 +64,8 @@ namespace decomp_leaves
     // ---- the camera context, the layer stack: the exact bodies --------------------
     void curCameraContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_exact::curCameraContext(rdram, ctx, runtime); }
     void gluCameraContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_exact::gluCameraContext(rdram, ctx, runtime); }
-    void pushLayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_exact::pushLayer(rdram, ctx, runtime); }
-    void popLayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_exact::popLayer(rdram, ctx, runtime); }
+    void pushLayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_core::pushLayer(rdram, ctx, runtime); }
+    void popLayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_core::popLayer(rdram, ctx, runtime); }
 
     // ---- spriteNoTexFast ----------------------------------------------------------
     struct Writer
@@ -224,40 +228,15 @@ namespace decomp_leaves
         returnTo(ctx);
     }
 
-    // ---- strcmp -----------------------------------------------------------------
-    void strCmp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::leavesOn())
-            return leaves_exact::strCmp(rdram, ctx, runtime);
-        uint32_t a = GPR_U32(ctx, 4), b = GPR_U32(ctx, 5);
-        uint8_t ca, cb;
-        for (;; ++a, ++b)
-        {
-            ca = static_cast<uint8_t>(READ8(a));
-            cb = static_cast<uint8_t>(READ8(b));
-            if (ca == 0u || ca != cb)
-                break;
-        }
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(static_cast<uint32_t>(ca) - static_cast<uint32_t>(cb)));
-        returnTo(ctx);
-    }
+    // ---- strcmp: round NB22's core (the runtime's stub inline; tools/nb22_leafcheck.py) ------------------------------
+    void strCmp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_core::strCmp(rdram, ctx, runtime); }
 
     // ---- iosFTOI4Vector ---------------------------------------------------------
+    // Decomp D11 (SOTC_A9CMP): the positive-overflow lanes as one integer compare, round NB22's proven core (leaves_core.h).
     void ftoi4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-#if defined(__ARM_NEON)
-        // Decomp D11 (SOTC_A9CMP): the positive-overflow lanes as one integer compare (a9cmp.h: posOverflowQ, the same mask).
         if (a9cmp::on())
-        {
-            const __m128 v = _mm_castsi128_ps(READ128(GPR_U32(ctx, 5)));
-            ctx->vu0_vf[5] = v;
-            const __m128 src = _mm_mul_ps(v, _mm_set1_ps(16.0f));
-            const __m128i positiveOverflow = vreinterpretq_m128i_u32(a9cmp::posOverflowQ(vreinterpretq_f32_m128(src)));
-            ctx->vu0_vf[6] = _mm_castsi128_ps(_mm_xor_si128(_mm_cvttps_epi32(src), positiveOverflow));
-            WRITE128(GPR_U32(ctx, 4), _mm_castps_si128(ctx->vu0_vf[6]));
-            return returnTo(ctx);
-        }
-#endif
+            return leaves_core::ftoi4(rdram, ctx, runtime);
         leaves_exact::ftoi4(rdram, ctx, runtime);
     }
 }

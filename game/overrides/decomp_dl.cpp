@@ -12,8 +12,9 @@
 // packet taken from the display list's work buffer (*0x2132e8, +0x20), made
 // a tag and linked behind the current layer's tail, which becomes the tail.
 //
-// Round NB21: the D2 cores hold the slots; their declines (and iosDlGetLayer's
-// slot) run the exact bodies of dl_exact.h, the recompiled functions are gone.
+// Round NB21: the D2 cores held the slots, their declines ran dl_exact.h.
+// Round NB22: dl_core.h's proven cores (no declines) are the slots; dl_exact.h
+// stays as the reference (and iosDlGetLayer's slot).
 //
 // Not here: iosDlPushLayer / iosDlPopLayer (0x1c0210 / 0x1bf8c0, ~0.4% each).
 // sotc_native.cpp hooks them (the native renderer's layer stack), and
@@ -24,6 +25,7 @@
 #include "r1sort.h"
 #include "d1_native.h"
 #include "dl_exact.h" // round NB21
+#include "dl_core.h"  // round NB22: the proven fast cores
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -197,181 +199,18 @@ namespace decomp_dl
 SOTC_DECOMP_FUNCTION(0x0110DC20u, AddSortObj, decomp_dl::addSortObjSw);
 SOTC_DECOMP_FUNCTION(0x001BFE88u, iosDlChainTailCurrent, decomp_dl::chainTailSw);
 
-// ---- Round D2: AddSortObj and iosDlChainTailCurrent as typed cores (the slots; since NB21 always, SOTC_D1NATIVE not read) --
-// AddSortObj: round 6's native's reads, checks (before any store), compares and stores on d1::Mem; FPU_MUL_S -> d1::mul,
-// FPU_C_OLT_S -> d1::lt (the keys are finite game data), the conversion through the same ps2FpuConvertToWord; f0 / f1 /
-// f2, the condition bit and the GPRs the old body leaves written by the adapter from the core's result.
-// iosDlChainTailCurrent: the packet's stores, the two re-reads of the layer's tail and the tail's link on d1::Mem in the
-// old order; a layout where a store before a re-read could reach the word re-read (or an address outside main RAM) goes
-// to the exact body (dl_exact.h, round NB21) before anything is written, so every re-read is in the range checked at the
-// entry. A core's decline: the exact body from the caller's state.
+// ---- Round NB22: the slots run dl_core.h's proven cores (tools/nb22_dlcheck.py: the slot against the generated function,
+// bit for bit at 128 bits / all 32 MB, 20 000 cases, nothing declined). addSortObjSw / chainTailSw keep their names: other
+// files ask the table whether it holds them (decomp_hot48b, D3's transMicroCode below).
+// Round D2's chainTailCore stays for its direct callers (D3's transMicroCode, decomp_hot48b): on d1::Mem in the old order; a
+// layout where a store before a re-read could reach the word re-read (or an address outside main RAM) is declined before
+// anything is written.
 namespace decomp_dl
 {
     inline bool d2Ok(uint32_t a, uint32_t bytes) { return a < PS2_RAM_SIZE && a + bytes <= PS2_RAM_SIZE; }
     inline bool d2Overlap(uint32_t a, uint32_t an, uint32_t b, uint32_t bn) { return a < b + bn && b < a + an; }
 
-    struct SortOut
-    {
-        enum Exit
-        {
-            kEmpty, // the bucket was empty
-            kPrev,  // dd14: first in the +8 direction
-            kHead,  // dc90: the bucket's new head
-            kMid    // dcc0: between node and its +0xc neighbour
-        } exit;
-        float key, f0;
-        int32_t word, mode;
-        bool cond;
-        uint32_t offset, buckets, slot, node, next, v0;
-    };
-
-    // False: an address outside main RAM or misaligned (nothing written).
-    bool addSortCore(const d1::Mem m, uint32_t list, uint32_t obj, bool condIn, SortOut &o)
-    {
-        if (!d2Ok(list, 0x10u) || !d2Ok(obj, 0x10u) || (list & 3u) || (obj & 3u))
-            return false;
-        const float key = m.f32(obj + 4u);
-        const int32_t count = m.s32(list + 4u);
-        const float product = d1::mul(key, m.f32(list + 8u));
-        const int32_t word = ps2FpuConvertToWord(product);
-        int32_t index;
-        if (word < count)
-            index = word < 0 ? 0 : word;
-        else
-            index = count - 1;
-        const int32_t mode = m.s32(list + 0xCu);
-        if (mode == 1)
-            index = count - index - 1;
-        const uint32_t offset = static_cast<uint32_t>(index) << 2;
-        const uint32_t buckets = m.u32(list);
-        const uint32_t slot = offset + buckets;
-        if (!d2Ok(slot, 4u) || (slot & 3u))
-            return false;
-        o.key = key;
-        o.word = word;
-        o.mode = mode;
-        o.offset = offset;
-        o.buckets = buckets;
-        o.slot = slot;
-        const uint32_t head = m.u32(slot);
-        float f0 = product;
-        bool cond = condIn;
-        if (head == 0u)
-        {
-            m.set<uint32_t>(slot, obj);
-            m.set<uint32_t>(obj + 8u, 0u);
-            m.set<uint32_t>(obj + 0xCu, 0u);
-            o.exit = SortOut::kEmpty;
-            o.f0 = f0;
-            o.cond = cond;
-            return true;
-        }
-        uint32_t node = head, next = 0u;
-        bool toPrev = false;
-        for (uint32_t steps = 0;; ++steps)
-        {
-            if (!d2Ok(node, 0x10u) || (node & 3u) || steps > (1u << 20))
-                return false;
-            bool goPrev = false;
-            if (mode == 0)
-            {
-                f0 = m.f32(node + 4u);
-                cond = d1::lt(f0, key);
-                goPrev = cond;
-            }
-            if (!goPrev && mode == 1)
-            {
-                f0 = m.f32(node + 4u);
-                cond = d1::lt(key, f0);
-                goPrev = cond;
-            }
-            if (goPrev)
-            {
-                next = m.u32(node + 8u);
-                if (next != 0u)
-                {
-                    node = next;
-                    continue;
-                }
-                toPrev = true;
-            }
-            else
-                next = m.u32(node + 0xCu);
-            break;
-        }
-        o.f0 = f0;
-        o.cond = cond;
-        o.node = node;
-        o.next = next;
-        if (toPrev)
-        {
-            m.set<uint32_t>(obj + 8u, 0u);
-            m.set<uint32_t>(obj + 0xCu, node);
-            m.set<uint32_t>(node + 8u, obj);
-            o.exit = SortOut::kPrev;
-            return true;
-        }
-        if (next == 0u)
-        {
-            m.set<uint32_t>(slot, obj);
-            m.set<uint32_t>(obj + 0xCu, 0u);
-            m.set<uint32_t>(obj + 8u, node);
-            m.set<uint32_t>(node + 0xCu, obj);
-            o.exit = SortOut::kHead;
-            return true;
-        }
-        if (!d2Ok(next, 0x10u))
-            return false; // nothing written yet
-        m.set<uint32_t>(next + 8u, obj);
-        const uint32_t v0 = m.u32(node + 0xCu); // after that store, as the old body reads it
-        m.set<uint32_t>(obj + 8u, node);
-        m.set<uint32_t>(obj + 0xCu, v0);
-        m.set<uint32_t>(node + 0xCu, obj);
-        o.v0 = v0;
-        o.exit = SortOut::kMid;
-        return true;
-    }
-
-    void addSortObjSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        SortOut o;
-        if (!addSortCore(d1::Mem{rdram}, GPR_U32(ctx, 4), GPR_U32(ctx, 5), (ctx->fcr31 & 0x800000u) != 0u, o))
-            return dl_exact::addSortObj(rdram, ctx, runtime);
-        ctx->f[1] = o.key;
-        std::memcpy(&ctx->f[2], &o.word, 4);
-        ctx->f[0] = o.f0;
-        if (o.exit == SortOut::kEmpty)
-        {
-            SET_GPR_S32(ctx, 2, static_cast<int32_t>(o.offset));
-            SET_GPR_U64(ctx, 3, 0u);
-            SET_GPR_S32(ctx, 4, static_cast<int32_t>(o.buckets));
-            SET_GPR_S32(ctx, 6, static_cast<int32_t>(o.slot));
-            SET_GPR_S32(ctx, 8, o.mode);
-            return returnTo(ctx);
-        }
-        setCond(ctx, o.cond);
-        SET_GPR_S32(ctx, 4, static_cast<int32_t>(o.buckets));
-        SET_GPR_S32(ctx, 6, static_cast<int32_t>(o.node));
-        SET_GPR_S32(ctx, 7, o.mode);
-        SET_GPR_S32(ctx, 8, o.mode);
-        SET_GPR_U64(ctx, 9, 1u);
-        switch (o.exit)
-        {
-        case SortOut::kPrev:
-            SET_GPR_U64(ctx, 3, 0u);
-            SET_GPR_S32(ctx, 2, static_cast<int32_t>(o.offset));
-            break;
-        case SortOut::kHead:
-            SET_GPR_U64(ctx, 3, 0u);
-            SET_GPR_S32(ctx, 2, static_cast<int32_t>(o.slot));
-            break;
-        default:
-            SET_GPR_S32(ctx, 3, static_cast<int32_t>(o.next));
-            SET_GPR_S32(ctx, 2, static_cast<int32_t>(o.v0));
-            break;
-        }
-        returnTo(ctx);
-    }
+    void addSortObjSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { dl_core::addSortObj(rdram, ctx, runtime); }
 
     struct ChainOut
     {
@@ -414,21 +253,7 @@ namespace decomp_dl
         return true;
     }
 
-    void chainTailSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ChainOut o;
-        if (!chainTailCore(d1::Mem{rdram}, GPR_U32(ctx, 4), o))
-            return dl_exact::chainTailCurrent(rdram, ctx, runtime);
-        SET_GPR_U64(ctx, 2, o.v0);
-        SET_GPR_S32(ctx, 3, static_cast<int32_t>(o.tail));
-        SET_GPR_U64(ctx, 4, o.addr);
-        SET_GPR_U64(ctx, 5, 0x7FFFFFFFu);
-        SET_GPR_S32(ctx, 6, static_cast<int32_t>(o.packet));
-        SET_GPR_S32(ctx, 7, static_cast<int32_t>(o.record));
-        SET_GPR_U64(ctx, 8, 0x20000000u);
-        SET_GPR_U64(ctx, 9, 0x80000000FFFFFFFFull);
-        returnTo(ctx);
-    }
+    void chainTailSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { dl_core::chainTailCurrent(rdram, ctx, runtime); }
 }
 
 // ---- Round D3 (d1native, SOTC_D1NATIVE=1): transMicroCode as a typed core -------------------------------------------------

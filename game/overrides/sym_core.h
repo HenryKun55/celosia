@@ -8,9 +8,19 @@
 //     (v0 v1 a0 a1 a2) and every memory access in the original's order.
 //
 // SearchStrHashKey inline is what its slot runs (sym_exact::searchKey: it writes v0 / v1 / a0 only, no memory, at 64 bits).
+//
+// Round NB22 (tools/nb22_symcheck.py, the same kind of check):
+//   MakeStrHashValue (0x1cbdb8): makeHash, strcmp (0x128e6c) and strlen (0x1290c4) inline as the runtime stubs the
+//     original's calls reach (ps2_stubs: v0 = the result, its 128 bits {value, 0}); strlen's answer is the same at every
+//     step (nothing writes memory between the calls), so the hash is one pass over the even characters, one over the odd
+//     ones; the frame's six saves written and read back, v0 / v1 / a0 / a1 / lo / hi as the last mult leaves them.
+//     Declines (before writing) to sym_exact::makeHash: a string pointer with an odd high half or outside main RAM, no NUL
+//     before RAM's end, the string or strcmp's reference (0x1e4608) under the frame the saves write, a frame outside RAM.
+//   SearchStrHashKey keeps sym_exact::searchKey: a core on locals was proven too but --bench measured it no faster (0.9x).
 #pragma once
 
 #include <cstdint>
+#include <cstring>
 #include "ps2_runtime_macros.h"
 #include "sym_exact.h"
 
@@ -161,6 +171,74 @@ namespace sym_core
         for (const uint8_t r : kSaveOrder)
             SET_GPR_U64(ctx, r, READ64(sp + kSaveAt[r]));
         SET_GPR_U32(ctx, 29, sp + 0x70u);
+        ctx->pc = GPR_U32(ctx, 31);
+    }
+
+    inline void makeHash(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        constexpr uint32_t kRef = 0x001E4608u; // strcmp's other string: a name that hashes to 0
+        const uint64_t s = GPR_U64(ctx, 4);
+        const uint32_t top = GPR_U32(ctx, 29), f = top - 0x30u;
+        const uint32_t p = static_cast<uint32_t>(s);
+        const uint8_t *q = rdram + (p & PS2_RAM_MASK);
+        uint32_t len = 0u;
+        if (s != 0u)
+        {
+            if (s != sx(p) || p >= PS2_RAM_SIZE || f >= PS2_RAM_SIZE - 0x30u)
+                return sym_exact::makeHash(rdram, ctx, runtime);
+            const void *z = std::memchr(q, 0, PS2_RAM_SIZE - p);
+            if (z == nullptr)
+                return sym_exact::makeHash(rdram, ctx, runtime);
+            len = static_cast<uint32_t>(static_cast<const uint8_t *>(z) - q);
+            // strcmp reads at most len + 1 bytes of each string: the saves must not change them
+            if ((p < top && p + len + 1u > f) || (kRef < top && kRef + len + 1u > f))
+                return sym_exact::makeHash(rdram, ctx, runtime);
+        }
+        // the frame, in the original's order
+        WRITE64(f + 8u, GPR_U64(ctx, 17));
+        WRITE64(f + 0x18u, GPR_U64(ctx, 19));
+        WRITE64(f, GPR_U64(ctx, 16));
+        WRITE64(f + 0x10u, GPR_U64(ctx, 18));
+        WRITE64(f + 0x20u, GPR_U64(ctx, 20));
+        WRITE64(f + 0x28u, GPR_U64(ctx, 31));
+        if (s == 0u)
+            SET_GPR_U64(ctx, 2, 0u);
+        else
+        {
+            SET_GPR_U64(ctx, 5, s);
+            const uint8_t *r = rdram + kRef;
+            uint32_t i = 0u;
+            while (q[i] != 0u && q[i] == r[i])
+                ++i;
+            if (q[i] == r[i]) // the reference name: 0 (strcmp's v0 {0, 0}, then v0 = 0)
+            {
+                SET_GPR_U64(ctx, 4, sx(kRef));
+                ctx->r[2] = _mm_set_epi64x(0, 0);
+            }
+            else
+            {
+                // hash = hash * 77 + (c - 0x2d) over the even characters, then the odd ones (32-bit wrap)
+                uint32_t h = 0u;
+                for (uint32_t k = 0u; k < len; k += 2u)
+                    h = h * 77u + static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(q[k])) - 0x2D);
+                for (uint32_t k = 1u; k < len; k += 2u)
+                    h = h * 77u + static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(q[k])) - 0x2D);
+                // the last step's mult (the final hash * 77); v1 = s + the odd index that ended the second pass
+                const int64_t m = static_cast<int64_t>(static_cast<int32_t>(h)) * 77;
+                ctx->lo = sx(static_cast<uint32_t>(m));
+                ctx->hi = sx(static_cast<uint32_t>(static_cast<uint64_t>(m) >> 32));
+                SET_GPR_U64(ctx, 4, sx(static_cast<uint32_t>(m)));
+                SET_GPR_U64(ctx, 3, sx(p + (len | 1u)));
+                ctx->r[2] = _mm_set_epi64x(0, static_cast<int64_t>(sx(h))); // strlen's v0 {len, 0}, then v0 = the hash
+            }
+        }
+        SET_GPR_U64(ctx, 16, READ64(f));
+        SET_GPR_U64(ctx, 17, READ64(f + 8u));
+        SET_GPR_U64(ctx, 18, READ64(f + 0x10u));
+        SET_GPR_U64(ctx, 19, READ64(f + 0x18u));
+        SET_GPR_U64(ctx, 20, READ64(f + 0x20u));
+        SET_GPR_U64(ctx, 31, READ64(f + 0x28u));
+        SET_GPR_U32(ctx, 29, top);
         ctx->pc = GPR_U32(ctx, 31);
     }
 }

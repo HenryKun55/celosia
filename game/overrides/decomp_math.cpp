@@ -7,7 +7,7 @@
 // a3 / t0) is written back at the end.
 #include "sotc_decomp.h"
 #include "d1_native.h"
-#include "leaves_exact.h"
+#include "leaves_core.h"
 #include "runtime/ps2_diag.h"
 
 #include "ps2_runtime_macros.h"
@@ -313,11 +313,12 @@ SOTC_DECOMP_FLOAT_FUNCTION(0x001BE020u, iosGetCosf, decomp_math::sinOrCosSw<true
 D1_ALIAS(0x001BE020u, iosGetCosf, decomp_math::sinOrCosSw<true>, decomp_math::sinOrCos<true>);
 
 // iosCopyMatrix (0x1b9148): a 4x4 matrix copied, a1 to a0, rows 3, 2, 1, 0 in
-// that order through t1 .. a2 (its lq / sq pairs): the exact body (round NB21,
-// leaves_exact.h).
+// that order through t1 .. a2 (its lq / sq pairs): round NB22's proven core
+// (leaves_core.h: host pointers when both blocks are in main RAM, each row read
+// before it is written; else the exact body, leaves_exact.h).
 namespace decomp_copymatrix
 {
-    void copyMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_exact::copyMatrix(rdram, ctx, runtime); }
+    void copyMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_core::copyMatrix(rdram, ctx, runtime); }
 }
 SOTC_DECOMP_FUNCTION(0x001B9148u, iosCopyMatrix, decomp_copymatrix::copyMatrix);
 

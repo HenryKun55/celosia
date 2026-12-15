@@ -7,8 +7,13 @@
 // isysSearchSymbol / kernel_sub_001B4760: sym_core.h's cores (the hash walk inline, bit-exact; tools/nb21_symcheck.py),
 // declining to sym_exact.h. MakeStrHashValue: sym_exact.h, then the EE cycles the original's loop charges (the boot polls a
 // module's names through it while the loader runs and must see the clock move; round 120's p4-p6 stuck without it).
+//
+// Round NB22: proven fast cores in front of the exact bodies. sheetMgrResolve: sheet_core.h (registers in locals,
+// isysSearchSymbol's lookup inline; tools/nb22_sheetcheck.py). MakeStrHashValue: sym_core::makeHash (strcmp / strlen inline as
+// the runtime's stubs; tools/nb22_symcheck.py), the clock charge after it unchanged.
 #include "sotc_decomp.h"
 #include "sheet_exact.h"
+#include "sheet_core.h"
 #include "sym_exact.h"
 #include "sym_core.h"
 
@@ -19,13 +24,13 @@ namespace decomp_sym120
 {
     void searchSymbolFn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { sym_core::searchSymbol(rdram, ctx, runtime); }
     void resolveImports(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { sym_core::resolveImports(rdram, ctx, runtime); }
-    void sheetResolve(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { sheet_exact::sheetResolve(rdram, ctx, runtime); }
+    void sheetResolve(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { sheet_core::sheetResolve(rdram, ctx, runtime); }
     void searchKey(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { sym_exact::searchKey(rdram, ctx, runtime); }
 
     void makeHash(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t str = GPR_U32(ctx, 4);
-        sym_exact::makeHash(rdram, ctx, runtime);
+        sym_core::makeHash(rdram, ctx, runtime);
         // ~40 cycles a character (a back edge and the strlen call), as round 120's core charged (the clock is not guest state).
         if (str == 0u)
             return;

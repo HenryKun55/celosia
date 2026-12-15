@@ -16,12 +16,13 @@
 // count, +0xa flags. The free list's head is *0x26d980.
 //
 // The lock: a per-thread recursive one (owner *0x1e130c, depth *0x1e1310,
-// semaphore *0x26d98c). Round NB21: the add, ForFirst and ForExit are their
-// exact bodies only (isys_add_exact.h / isys_for_exact.h: GetThreadId,
-// WaitSema, SignalSema through the table as the MIPS makes them); D1 / D2's
-// fast cores in front of them are gone (not provable: they skipped the
-// GetThreadId call, the frame and took PollSema for WaitSema,
-// tools/nb21_isyscheck.py --core). iosDlLockObj's fallback sets the
+// semaphore *0x26d98c). Round NB21: the add, ForFirst and ForExit were their
+// exact bodies only (D1 / D2's cores were not provable: they skipped the
+// GetThreadId call, the frame and took PollSema for WaitSema). Round NB22:
+// isys_core.h's proven cores hold the slots (the exact bodies with the
+// registers in locals; GetThreadId, WaitSema, SignalSema still through the
+// table; kernel_sub_001C6180 inline in the add while its slot is the exact
+// insert; tools/nb22_isyscheck.py). iosDlLockObj's fallback sets the
 // registers and frame its recompiled code has at that call.
 #include "sotc_decomp.h"
 #include "d1_native.h"
@@ -30,6 +31,7 @@
 #include "isys_link_exact.h" // round NB20: kernel_sub_001C6180 / 001C6408 exact
 #include "isys_add_exact.h"  // round NB19: isysAddGroupWithLinkParam exact
 #include "isys_for_exact.h"  // round NB20: isysGroupForFirst / isysGroupForExit exact
+#include "isys_core.h"       // round NB22: their proven fast cores (the slots)
 
 #include "ps2_runtime_macros.h"
 #include "ps2_syscalls.h"
@@ -85,8 +87,8 @@ namespace decomp_isys
     void addGroupNoWait(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         ctx->pc = kAdd;
-        if (runtime->guestFunctionAt(kAdd) == &isys_add_exact::addGroup)
-            return isys_add_exact::addGroup(rdram, ctx, runtime);
+        if (runtime->guestFunctionAt(kAdd) == &isys_core::addGroup)
+            return isys_core::addGroup(rdram, ctx, runtime);
         sotc_decomp::callGuest(rdram, ctx, runtime, kAdd, GPR_U32(ctx, 31), GPR_U32(ctx, 29));
     }
 
@@ -133,12 +135,12 @@ namespace decomp_isys
         returnTo(ctx);
     }
 
-    SOTC_DECOMP_FUNCTION(kAdd, isysAddGroupWithLinkParam, isys_add_exact::addGroup); // round NB21: the exact bodies only
+    SOTC_DECOMP_FUNCTION(kAdd, isysAddGroupWithLinkParam, isys_core::addGroup); // round NB22: the proven cores (isys_core.h)
     SOTC_DECOMP_FUNCTION(kAddNoWait, isysAddGroupWithLinkParamNoWait, addGroupNoWait);
     SOTC_DECOMP_FUNCTION(kInsert, kernel_sub_001C6180, isys_link_exact::insert); // round NB20: the exact bodies
     SOTC_DECOMP_FUNCTION(kRemove, kernel_sub_001C6408, isys_link_exact::remove);
-    SOTC_DECOMP_FUNCTION(kForFirst, isysGroupForFirst, isys_for_exact::forFirst);
-    SOTC_DECOMP_FUNCTION(kForExit, isysGroupForExit, isys_for_exact::forExit);
+    SOTC_DECOMP_FUNCTION(kForFirst, isysGroupForFirst, isys_core::forFirst);
+    SOTC_DECOMP_FUNCTION(kForExit, isysGroupForExit, isys_core::forExit);
     void lockObjSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D3 (end of file)
     SOTC_DECOMP_FUNCTION(kLockObj, iosDlLockObj, lockObjSw);
     D1_ALIAS(kLockObj, iosDlLockObj, lockObjSw, lockObj);
@@ -297,7 +299,7 @@ namespace decomp_isys
 {
     bool w1LockHost(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t object, uint32_t site, uint32_t spIn)
     {
-        if (sotc_decomp::guestFunction(runtime, kLockObj) != &lockObjSw || sotc_decomp::guestFunction(runtime, kAdd) != &isys_add_exact::addGroup)
+        if (sotc_decomp::guestFunction(runtime, kLockObj) != &lockObjSw || sotc_decomp::guestFunction(runtime, kAdd) != &isys_core::addGroup)
             return false;
         const d1::Mem dm{rdram};
         const M m{rdram};

@@ -5,16 +5,18 @@
 // at 0x12010c8 + set x 0x98 (+0x90 their count; 0x24 bytes each: +0 the area,
 // +4 its point count). The slot is the exact body (pointsort_exact.h, round
 // NB19: the function as its MIPS does it, getPointDataByAreaIdx a guest call;
-// round NB21: round D1's core in front of it, not bit-equal, is gone).
+// round NB21: round D1's core in front of it, not bit-equal, is gone; round
+// NB22: pointsort_core.h in front of it, bit-exact with its callees inline,
+// tools/nb22_sortcheck.py).
 #include "sotc_decomp.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
 
 #include <cstring>
-#include "pointsort_exact.h"
+#include "pointsort_core.h"
 
-SOTC_DECOMP_FUNCTION(0x0142DA48u, execPointListSort, pointsort_exact::sort);
+SOTC_DECOMP_FUNCTION(0x0142DA48u, execPointListSort, pointsort_core::sort);
 
 // getPointDataByAreaIdx (0x1433450, round 11): the path's point table of
 // an area (a2: its id, searched in the current area set's list at

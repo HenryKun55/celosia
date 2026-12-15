@@ -27,15 +27,18 @@
 // The slot is nodeinterp_exact.h (round NB15), the whole function as its MIPS does it (every register and store,
 // tools/nb15_nodecheck.py's check against the ELF's own instructions), which replaced the recompiled function. Round NB21:
 // round T2d's core in front of it (t2::nodeInterp on host pointers, plain IEEE, the callee inlined: not bit-exact, its
-// deviation measured by T2d's check, docs/decomp_t2.md section 8) is gone.
+// deviation measured by T2d's check, docs/decomp_t2.md section 8) is gone. Round NB22: nodeinterp_core.h's fast core in front
+// of it, bit-exact (the same instructions with the registers in locals, the callees memset / SetQuaternionByAxisRotateVWith-
+// NoRegularize / iosGetTableSin / Cos inline, the non-root blend nodes without their read backs; tools/nb22_nodecheck.py: the
+// slot against the generated function); a changed jal word declines to the exact body.
 #include "sotc_decomp.h"
-#include "nodeinterp_exact.h"
+#include "nodeinterp_core.h"
 
 namespace decomp_nodeinterp
 {
     void calcNodeInterp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        nodeinterp_exact::run(rdram, ctx, runtime);
+        nodeinterp_core::run(rdram, ctx, runtime);
         sotc_decomp::returnTo(ctx);
     }
 } // namespace decomp_nodeinterp

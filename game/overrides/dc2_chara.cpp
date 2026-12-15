@@ -17,6 +17,7 @@
 #include "y2_cloth.h"
 #include "sotc_worker.h"
 #include "motion_exact.h"
+#include "leaves_core.h" // GetCharacterClass's core (round NB22)
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -114,7 +115,6 @@ namespace dc2
         D1_COUNTER(c_d1Step, "dc2.clothStep");
         D1_COUNTER(c_d1Velocity, "dc2.clothVelocity");
         D1_COUNTER(c_d1Tension, "dc2.tensionMove");
-        D1_COUNTER(c_d1CharClass, "dc2.characterClass");
         D1_COUNTER(c_d1FindRecord, "dc2.findRecord");
 
         using V4 = __m128;
@@ -465,13 +465,6 @@ namespace dc2
             s.fcr31 = fcr31;
         }
 
-        // ---- GetCharacterClass (decomp_characlass::getCharacterClass): the object + 0x90 for types 9 / 0x16 ----------
-        PS2_FORCE_INLINE uint32_t characterClassD1Core(const d1::Mem m, uint32_t object)
-        {
-            const uint8_t type = m.get<uint8_t>(object + 8u);
-            return (type == 9u || type == 0x16u) ? object + 0x90u : 0u;
-        }
-
         // ---- manager_sub_010CDD10 (decomp_chara::findRecord) --------------------------------------------------------
         // lui at hi + the signed immediate at lo (the module's relocated pairs, read from the code).
         PS2_FORCE_INLINE uint32_t d1reloc(const d1::Mem m, uint32_t hi, uint32_t lo)
@@ -649,22 +642,9 @@ namespace dc2
             entryTension(rdram, ctx, runtime);
     }
 
-    void entryCharacterClassD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t object = GPR_U32(ctx, 4);
-        if (object + 8u >= PS2_RAM_SIZE)
-            return entryCharacterClass(rdram, ctx, runtime);
-        ++d1b::c_d1CharClass.n;
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(d1b::characterClassD1Core(d1::Mem{rdram}, object)));
-        returnTo(ctx);
-    }
-    void entryCharacterClassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            entryCharacterClassD1(rdram, ctx, runtime);
-        else
-            entryCharacterClass(rdram, ctx, runtime);
-    }
+    // Round NB22: both ways the proven core (leaves_core.h: v0 / v1 / a0 / a1 as the MIPS leaves them; the v0-only D1
+    // core is gone). The slot keeps this dispatcher (decomp_chara's charaLinksD3 tests the slot against it).
+    void entryCharacterClassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_core::characterClass(rdram, ctx, runtime); }
 
     void entryFindRecordD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
