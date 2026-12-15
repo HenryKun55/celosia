@@ -114,29 +114,6 @@ static inline uint64_t iosGsSetMode_n4(uint8_t *rdram, R5900Context *ctx, PS2Run
         return n4_v0;
     }
 }
-// getDispScreenWidth: native entry (0x1c2018)
-static inline uint64_t get_next_letter_in_post_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r4, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, v1 = n4_r3, a0 = n4_r4, ra = n4_r31;
-    bool df_v0 = false;
-    v1 = READ32_B(a0, 16);
-    if (v1 == 0) {
-        v1 = 0u;
-    } else {
-        WRITE32_B(a0, 12, v1);
-        v0 = READ32_B(v1, 4); df_v0 = true;
-        v1 = READ32(v1);
-        WRITE32_B(a0, 16, v0);
-    }
-    {
-        const uint32_t target = ra;
-        v0 = v1; df_v0 = true;
-        if (df_v0) Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
 // N4 native entries end
 // SetQuaternionByAxisRotateVExact (0x1bbd68-0x1bbda8)
 void SetQuaternionByAxisRotateVExact(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)

@@ -56,59 +56,6 @@ namespace lift_d1
 {
 
 // N4 native entries (tools/n4_native.py; docs/native_n4b.md)
-// getexpressiondatapoint: native entry (0x137def8)
-static inline void adjustAnglePI_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r1, uint32_t n4_r31, float n4_f0, float n4_f1, float n4_f12)
-{
-    uint32_t at = n4_r1, ra = n4_r31;
-    float f0 = n4_f0, f1 = n4_f1, f12 = n4_f12;
-    uint32_t fcr31 = ctx->fcr31;
-    at = 0x40C90000u;
-    at = at | 0xFDAu;
-    f1 = lift_d1::flt(at);
-    fcr31 = (FPU_C_OLT_S(f1, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) {
-        f12 = FPU_SUB_S(f12, f1);
-        goto L_1446fb8;
-    }
-    at = 0xC0C90000u;
-    at = at | 0xFDAu;
-    f0 = lift_d1::flt(at);
-    fcr31 = (FPU_C_OLT_S(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) {
-        f12 = FPU_ADD_S(f12, f1);
-    } else {
-    }
-L_1446fb8:
-    at = 0x40490000u;
-    at = at | 0xFDAu;
-    f0 = lift_d1::flt(at);
-    fcr31 = (FPU_C_OLT_S(f0, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) {
-        at = 0xC0C90000u;
-        at = at | 0xFDAu;
-        f0 = lift_d1::flt(at);
-        f12 = FPU_ADD_S(f12, f0);
-        goto L_1447010;
-    }
-    at = 0xC0490000u;
-    at = at | 0xFDAu;
-    f0 = lift_d1::flt(at);
-    fcr31 = (FPU_C_OLT_S(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    if ((fcr31 & 0x800000u) != 0u) {
-        at = 0x40C90000u;
-        at = at | 0xFDAu;
-        f0 = lift_d1::flt(at);
-        f12 = FPU_ADD_S(f12, f0);
-    }
-L_1447010:
-    {
-        const uint32_t target = ra;
-        f0 = FPU_MOV_S(f12);
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[12] = f12; Ps2SetGpr64(ctx, 1, sx64(at)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
-}
 // setAttainSpeedWormCtrlWork: native entry (0x144cc60)
 // N4 native entries end
 }

@@ -55,25 +55,6 @@ namespace lift_d1
 {
 
 // N4 native entries (tools/n4_native.py; docs/native_n4b.md)
-// GAMEUTIL_reset_status_manager: native entry (0x13445c0)
-static inline uint64_t ReleaseGame_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r31, uint64_t n4_r3, uint64_t n4_r4)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, ra = n4_r31;
-    uint64_t v1 = n4_r3, a0 = n4_r4;
-    v0 = 0x1460000u;
-    (a0 = (uint64_t)(~(0ULL | a0)));
-    v0 = v0 + 0x5650u;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(v0, 428))));
-    (v1 = (uint64_t)(RC_U64X(v1) & a0));
-    {
-        const uint32_t target = ra;
-        WRITE32_B(v0, 428, (uint32_t)v1);
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
 // set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl: native entry (0x1346df0)
 // N4 native entries end
 // stagemanager_getStageNumberWithStageDataStrptr (0x13663d0-0x1366478)
