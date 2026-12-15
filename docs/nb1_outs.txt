@@ -2010,6 +2010,7 @@
 010e35b8 manager_sub_010E35B8 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 010e3b28 edgexz | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 010e3f60 GetPleneFittingPointWithNormal | v0 f0 | - | -
+010e4590 manager_sub_010E4590 | v0 f0 | vi1 vi2 vi3 vi4 vi15 | vi1 vi2 vi3 vi4 vi15
 010e48b8 parentpointxzfit | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 010e4c28 motrootdyn_startparentpointxzfit_from_pendulum | v0 | - | -
 010e4ca8 motrootdyn_startparentpointxzfit | - | vi1 vi2 vi3 vi4 vi15 | vi1 vi2 vi3 vi4 vi15
@@ -2035,6 +2036,8 @@
 010e8738 motrootdyn_startxzfit | v0 f0 | - | -
 010e8ba8 motrootdyn_parent_from_falldown | - | vi1 vi2 vi3 vi4 vi15 vf1.w | vi1 vi2 vi3 vi4 vi15 vf1.w
 010e9260 manager_sub_010E9260 | v0 f0 | - | -
+010e9578 manager_sub_010E9578 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w | vi1 vi2 vi3 vi4 vi15 vr vf1.w
+010ea718 manager_sub_010EA718 | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf24.w vf26.x
 010eb438 motrootdyn_changehcol_from_xz | - | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w
 010eb568 motrootdyn_startxzfit_common | v0 | - | -
 010eb6b0 motrootdyn_startxzfit_from_falldown | v0 f0 | - | -
@@ -4496,6 +4499,8 @@
 01390a48 home_sound | v0 | - | -
 01390a90 gamecore_sub_01390A90 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01390f48 nico_horseRStart | - | - | -
+01391138 SCRFuncHorseBossCircumferenceMain | v0 | - | -
+01391498 SCRFuncHorseEscapeFromBossMain | v0 f0 | - | -
 013917d8 nico_horseBodyExpression | v0 f0 | - | -
 01394150 gamecore_sub_01394150 | v0 f0 | v0 | -
 01394580 gamecore_sub_01394580 | v0 f0 | v0 | -
@@ -5529,6 +5534,7 @@
 013fb7c8 gamecore_sub_013FB7C8 | - | - | -
 013fb9d8 gamecore_sub_013FB9D8 | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 013fc148 gamecore_sub_013FC148 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+013fc450 gamecore_sub_013FC450 | v0 f0 | - | -
 013fc7e0 gamecore_sub_013FC7E0 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 013fca10 gamecore_sub_013FCA10 | v0 | v0 | -
 013fcb50 gamecore_sub_013FCB50 | v0 f0 | - | -
