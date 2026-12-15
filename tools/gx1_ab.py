@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """gx1_ab.py (round GX1, docs/decomp_gx1.md): the console's in-run A/B of the GX1 GPU cuts (SOTC_AB_FLAG=gx1all).
 
-usage: gx1_ab.py err.txt [--from F] [--to F] [--min-period MS]
+usage: gx1_ab.py err.txt [--from F] [--to F] [--min-period MS] [--tag gx2ab]
 
 Reads the `[gx1ab] frame F: cuts on|off` lines (each window change) and the frame log's 60-frame `[frame] N: P ms ...`
 summaries (SOTC_FRAME_LOG=1). A summary whose 60 frames lie inside one state goes to that state; one that spans a change is
@@ -21,12 +21,13 @@ def main():
     ap.add_argument('--from', dest='lo', type=int, default=0)
     ap.add_argument('--to', dest='hi', type=int, default=1 << 60)
     ap.add_argument('--min-period', type=float, default=0.0)
+    ap.add_argument('--tag', default='gx1ab', help='the A/B line tag: gx1ab (GX1), gx2ab (round GX2, SOTC_AB_FLAG=gx2all)')
     a = ap.parse_args()
     changes = []  # (frame, state)
     rows = []
     pat = re.compile(r'^\[frame\] (\d+): ([\d.]+) ms \(.*?\| game ([\d.]+) hooks [\d.]+ .*? render ([\d.]+) present ([\d.]+) wait ([\d.]+)')
     for line in open(a.err, errors='replace'):
-        m = re.match(r'^\[gx1ab\] frame (\d+): cuts (on|off)', line)
+        m = re.match(r'^\[' + a.tag + r'\] frame (\d+): cuts (on|off)', line)
         if m:
             changes.append((int(m[1]), m[2]))
             continue

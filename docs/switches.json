@@ -19578,5 +19578,225 @@
   "docs": [
    "docs/decomp_au1.md"
   ]
+ },
+ "SOTC_GX2_LAST": {
+  "class": "A",
+  "default_now": "on on the Vita (Tuning default; off on the Mac: no CG programs / vitaGL keep there)",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx2last, group gx2all)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX2",
+  "evidence": "The picture's last scene (begun by the bloom's add after the Vita bloom mask, finalKeep) loads no depth / stencil when no draw from the bloom's layer on needs them (GX1's test; gx1Depth's setting came after that scene had begun with a load: [gpuscn] showed r19 'L'). ~1.1 MB of load a frame less. Vita3K frozen frames with gx2all flipping: 0 pixels differ (docs/decomp_gx2.md).",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx2last (or gx2all; its windows turn it off)",
+  "docs": [
+   "docs/decomp_gx2.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX2_STORE": {
+  "class": "A",
+  "default_now": "on on the Vita (Tuning default; off on the Mac: no CG programs / vitaGL keep there)",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx2store, group gx2all)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX2",
+  "evidence": "With gx2last: the scene before it (the shadows' darkening, the layers up to the bloom, the bloom mask) stores no depth / stencil (nothing loads them after it). Armed only when the shadows' event is the one run just before the bloom; vitaGL's scene count checks that the mask was drawn in the darkening's scene ([gx2] broken must stay 0). ~1.1 MB of store a frame less. 0 pixels differ.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx2store (or gx2all; its windows turn it off)",
+  "docs": [
+   "docs/decomp_gx2.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX2_BG": {
+  "class": "A",
+  "default_now": "on on the Vita (Tuning default; off on the Mac: no CG programs / vitaGL keep there)",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx2bg, group gx2all)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX2",
+  "evidence": "The background's alpha-tested draws with the guard (layer 1, 256 x 256) through AT programs with the screen varying: the guard and the cut-out (alpha < max(0.02, x) from the CPU) as one discard, no y > 0 terms. Vita3K shader log: the plain (NOLOD) cut-out program with the guard 32 -> 21 lines after PHAS (15 without the fog mix), LOD 33. 0 pixels differ.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx2bg (or gx2all; its windows turn it off)",
+  "docs": [
+   "docs/decomp_gx2.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX2_NOFOG": {
+  "class": "A",
+  "default_now": "on on the Vita (Tuning default; off on the Mac: no CG programs / vitaGL keep there)",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx2nofog, group gx2all)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX2",
+  "evidence": "gx2bg's and gx2soft's programs without the vertex fog's mix for draws without vertex fog (the factor is w / w), as GP1's PFOG 0: guard plain 21 -> 15 lines after PHAS, particle 18 -> 12. 0 pixels differ in Vita3K's frozen frames.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx2nofog (or gx2all; its windows turn it off)",
+  "docs": [
+   "docs/decomp_gx2.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX2_SOFT": {
+  "class": "A",
+  "default_now": "on on the Vita (Tuning default; off on the Mac: no CG programs / vitaGL keep there)",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx2soft, group gx2all)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX2",
+  "evidence": "Draws that are not particles but took GX1's plain SOFT AT program (NOLOD, not skinned, no alpha-test pass) through GP1's particle program (the cut-out 0.02 as a constant): 18 -> 18 lines after PHAS with the fog mix (one uniform fewer), 12 without (gx2nofog). 0 pixels differ.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx2soft (or gx2all; its windows turn it off)",
+  "docs": [
+   "docs/decomp_gx2.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GL_FREEZE_BLUR": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "GX2",
+  "evidence": "with SOTC_GL_FREEZE: the frozen frame is the first hand-over from n with a screen blur (the q13 path), for the frozen-frame pixel compare",
+  "role": "switch",
+  "parent": "SOTC_GL_FREEZE",
+  "docs": [
+   "docs/decomp_gx2.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_GX1_AT": {
+  "class": "A",
+  "default_now": "gx1At / gx1Depth on on the Vita, off on the Mac; gx1Empty on",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx1at, group gx1all)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX1",
+  "evidence": "Lean alpha-test draws (CUT / SOFT, no guard, no background fog) through AT programs: the cut-out's sides from the CPU, no guard and no always-false terms (fur 34 -> 20/21 instructions a pixel). Registered by round GX2 (GX1 left it out).",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx1at or gx1all",
+  "docs": [
+   "docs/decomp_gx1.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX1_EMPTY": {
+  "class": "A",
+  "default_now": "gx1At / gx1Depth on on the Vita, off on the Mac; gx1Empty on",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx1empty, group gx1all)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX1",
+  "evidence": "A draw whose every pixel is under the cut-out (greatest alpha under 0.02) left out. Registered by round GX2.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx1empty or gx1all",
+  "docs": [
+   "docs/decomp_gx1.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX1_DEPTH": {
+  "class": "A",
+  "default_now": "gx1At / gx1Depth on on the Vita, off on the Mac; gx1Empty on",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx1depth, group gx1all)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX1",
+  "evidence": "The picture's last scene without the depth / stencil load when nothing left tests depth (set after that scene had begun in the bloom-last frames: round GX2's gx2last does it there). Registered by round GX2.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx1depth or gx1all",
+  "docs": [
+   "docs/decomp_gx1.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GPU_SCENES": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "GX1",
+  "evidence": "measuring: a [gpuscn] table every n timed frames (each scene's target, size, depth load / store, GPU ms a frame and a scene, share, draws; vitaGL's scene notifications). Registered by round GX2.",
+  "role": "switch",
+  "docs": [
+   "docs/decomp_gx1.md",
+   "docs/decomp_gx2.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_GPU_SPLIT": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "GX1",
+  "evidence": "measuring only (slower): the picture's scene broken at every layer (2: and class) by an empty 16 x 16 scene, so that [gpuscn] times each layer. Registered by round GX2.",
+  "role": "switch",
+  "parent": "SOTC_GPU_SCENES",
+  "docs": [
+   "docs/decomp_gx1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_PL1_CORES": {
+  "class": "A",
+  "default_now": "1 (std::getenv)",
+  "proposed_default": "1; 0 restores the old core map, 2 puts both workers on cores 1 + 3",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "PL1",
+  "evidence": "docs/decomp_pl1.md: with core 3 ours (K3 state 2) the helpers leave the render thread's core 2 (0x60000 before). In-run A/B name pl1cores (tools/pl1_ab.py). Registered by round GX2 (PL1 left it out).",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=pl1cores",
+  "docs": [
+   "docs/decomp_pl1.md",
+   "docs/release_config.md"
+  ]
  }
 }

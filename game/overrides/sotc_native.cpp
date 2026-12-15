@@ -3577,6 +3577,11 @@ namespace sotc_native
             {"gx1at", &native_renderer::Tuning::gx1At},               // round GX1 (its windows turn it off)
             {"gx1empty", &native_renderer::Tuning::gx1Empty},         // round GX1 (its windows turn it off)
             {"gx1depth", &native_renderer::Tuning::gx1Depth},         // round GX1 (its windows turn it off)
+            {"gx2last", &native_renderer::Tuning::gx2Last},           // round GX2 (its windows turn it off)
+            {"gx2store", &native_renderer::Tuning::gx2Store},         // round GX2 (its windows turn it off)
+            {"gx2bg", &native_renderer::Tuning::gx2Bg},               // round GX2 (its windows turn it off)
+            {"gx2nofog", &native_renderer::Tuning::gx2NoFog},         // round GX2 (its windows turn it off)
+            {"gx2soft", &native_renderer::Tuning::gx2Soft},           // round GX2 (its windows turn it off)
             {"reflect", &native_renderer::Tuning::reflections},
             {"refract", &native_renderer::Tuning::refraction},
             {"subtract", &native_renderer::Tuning::subtract},
@@ -4039,6 +4044,34 @@ namespace sotc_native
                     lastGx1 = on;
                     std::fprintf(stderr, "[gx1ab] frame %llu: cuts %s (at %d empty %d depth %d)\n", (unsigned long long)g_frame, on ? "on" : "off", t.gx1At ? 1 : 0,
                                  t.gx1Empty ? 1 : 0, t.gx1Depth ? 1 : 0);
+                }
+            }
+        }
+        {
+            // Round GX2: `gx2all` the round's GPU cuts (gx2last, gx2store, gx2bg, gx2nofog, gx2soft) off together in its
+            // windows; "[gx2ab] frame F: cuts on|off" at each change (any gx2 name listed) for tools/gx1_ab.py --tag gx2ab.
+            static const int atGx2[6] = {indexOf("gx2all"), indexOf("gx2last"), indexOf("gx2store"), indexOf("gx2bg"), indexOf("gx2nofog"), indexOf("gx2soft")};
+            static int lastGx2 = -1;
+            if (atGx2[0] >= 0)
+            {
+                const bool off = isOffAt(atGx2[0]);
+                t.gx2Last = off ? false : start.gx2Last;
+                t.gx2Store = off ? false : start.gx2Store;
+                t.gx2Bg = off ? false : start.gx2Bg;
+                t.gx2NoFog = off ? false : start.gx2NoFog;
+                t.gx2Soft = off ? false : start.gx2Soft;
+            }
+            bool any = false;
+            for (int i = 0; i < 6; ++i)
+                any = any || atGx2[i] >= 0;
+            if (any)
+            {
+                const int on = (t.gx2Last ? 1 : 0) | (t.gx2Store ? 2 : 0) | (t.gx2Bg ? 4 : 0) | (t.gx2NoFog ? 8 : 0) | (t.gx2Soft ? 16 : 0);
+                if (on != lastGx2)
+                {
+                    lastGx2 = on;
+                    std::fprintf(stderr, "[gx2ab] frame %llu: cuts %s (last %d store %d bg %d nofog %d soft %d)\n", (unsigned long long)g_frame, on ? "on" : "off",
+                                 t.gx2Last ? 1 : 0, t.gx2Store ? 1 : 0, t.gx2Bg ? 1 : 0, t.gx2NoFog ? 1 : 0, t.gx2Soft ? 1 : 0);
                 }
             }
         }

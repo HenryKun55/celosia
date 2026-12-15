@@ -27,6 +27,19 @@ classification is `docs/switches.md`.
   over the picture once. On with no env; `SOTC_GP2=0` turns it off (the console A/B's baseline; A/B name `gp2`); `SOTC_GP2_MIN`
   (default 1 picture) is the least screen area of a layer for it; `SOTC_GP2_FINE` (default 2048 pixels) keeps the small particles at the
   picture's size.
+- **Lean alpha-test programs and the empty draws** (round GX1, docs/decomp_gx1.md, the Vita): alpha-tested draws (the fur, the
+  grass) through programs with no guard and no always-false terms; draws whose every pixel is under the cut-out left out; the last
+  scene without the depth load when nothing tests depth after it. The same pixels. On with no env; `SOTC_GX1_AT=0`,
+  `SOTC_GX1_EMPTY=0`, `SOTC_GX1_DEPTH=0` turn each off (A/B names `gx1at`, `gx1empty`, `gx1depth`, all three `gx1all`).
+  Measuring only: `SOTC_GPU_SCENES=<frames>` (`[gpuscn]` table), `SOTC_GPU_SPLIT=1` (a scene per layer, slower).
+- **Worker cores** (round PL1, docs/decomp_pl1.md): with core 3 ours the helpers leave the render thread's core. `SOTC_PL1_CORES`
+  (default 1; 0 = the old map, 2 = cores 1 + 3; A/B name `pl1cores`).
+- **Fight GPU: loads, stores and lean programs** (round GX2, docs/decomp_gx2.md, the Vita): the picture's last scene (the bloom's add)
+  loads no depth (`SOTC_GX2_LAST`), the scene before it stores none (`SOTC_GX2_STORE`), the background's guarded cut-out draws
+  through lean AT programs (`SOTC_GX2_BG`), the plain soft draws through the particles' program (`SOTC_GX2_SOFT`), and both
+  without the vertex fog's mix where there is no vertex fog (`SOTC_GX2_NOFOG`). The same pixels (frozen-frame compare, 0 differ).
+  On with no env; `=0` turns each off (A/B names `gx2last`, `gx2store`, `gx2bg`, `gx2soft`, `gx2nofog`, all five `gx2all`).
+  Debug: `SOTC_GL_FREEZE_BLUR=1` freezes the first frame with a screen blur.
 - **The A/B is a measuring layer** (round GP2): `SOTC_AB_FLAG`'s windows hold switches apart from the player's settings; the menu
   shows and changes the player's values and settings.cfg keeps them (before GP2 a save during a window kept the window's value).
 - **Test-only, unproven and dead paths are off.** Class F (C1CORE3 / C1MAP / K2REMAP / M1 / G1 and the rest, now

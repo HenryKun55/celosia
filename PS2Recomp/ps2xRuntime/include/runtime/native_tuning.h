@@ -636,6 +636,37 @@ namespace native_renderer
         bool gx1Empty = true;
         bool gx1Depth = false;
 #endif
+        // Round GX2 (docs/decomp_gx2.md, the Vita GPU; all the same pixels):
+        // gx2Last: the picture's last scene (begun by the bloom's add after the
+        // bloom mask) does not load the depth / stencil when nothing left in it
+        // tests depth (gx1Depth's setting came after that scene had begun: it
+        // still loaded). SOTC_GX2_LAST=0/1; A/B `gx2last`.
+        // gx2Store: and the scene before it (the shadows' darkening, the layers
+        // up to the bloom, the bloom mask) does not store them: nothing loads
+        // them after it. SOTC_GX2_STORE=0/1; A/B `gx2store`.
+        // gx2Bg: the background's alpha-tested draws with the guard (layer 1)
+        // through AT programs of their own: the guard kept, the cut-out's sides
+        // from the CPU (GX1's AT without NOSCREEN). SOTC_GX2_BG=0/1; A/B `gx2bg`.
+        // gx2NoFog: those programs and gx2Soft's without the vertex fog's mix
+        // when the draw has no vertex fog (its factor is w / w). SOTC_GX2_NOFOG;
+        // A/B `gx2nofog`.
+        // gx2Soft: a draw that is not a particle but took the plain SOFT AT
+        // program (one-level read, the cut-out at 0.02, no alpha-test pass)
+        // goes through GP1's particle program (the same arithmetic with the
+        // cut-out as a constant). SOTC_GX2_SOFT=0/1; A/B `gx2soft`.
+#if defined(__vita__)
+        bool gx2Last = true;
+        bool gx2Store = true;
+        bool gx2Bg = true;
+        bool gx2NoFog = true;
+        bool gx2Soft = true;
+#else
+        bool gx2Last = false;
+        bool gx2Store = false;
+        bool gx2Bg = false;
+        bool gx2NoFog = false;
+        bool gx2Soft = false;
+#endif
         // Round 74 (the console, an experiment): the render thread above the
         // hook worker in priority (149; 191 before) while a frame is drawn:
         // the console's render thread is ~13 ms a frame longer in the wall

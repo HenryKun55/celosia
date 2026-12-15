@@ -1065,6 +1065,9 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : 
 #ifndef ATHI
 #define ATHI 0
 #endif
+#ifndef NOFOGMIX
+#define NOFOGMIX 0
+#endif
 float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1,
 #if !NOSCREEN
             float4 vScreen : TEXCOORD2,
@@ -1109,6 +1112,12 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1,
 #else
     bool away = alpha < uAlpha.x;
 #endif
+#if !NOSCREEN
+    // Round GX2 (Tuning gx2Bg): the background's draws with the guard: the
+    // CUT program's two discards (layer 1 nearer than its near plane; the
+    // cut-out) as one, the cut-out's side from the CPU as above.
+    away = away || vScreen.w < 0.0;
+#endif
 #if !SOFT
     if (away)
         discard;
@@ -1133,7 +1142,12 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1,
         discard;
 #endif
     float3 rgb = saturate(t.rgb * vColor.rgb);
+#if !NOFOGMIX
+    // (Round GX2, Tuning gx2NoFog: NOFOGMIX 1 for a draw without vertex fog,
+    // whose vertex program gives vUV.w = vUV.z: the factor w / w, the mix left
+    // out as GP1's PFOG 0.)
     rgb = lerp(uFogColour.rgb, rgb, saturate(vUV.w / vUV.z));
+#endif
 #if BG
     if (uFogA.w > 0.5)
     {
@@ -1861,6 +1875,19 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         {
             uint64_t first = 0, second = 0, empty = 0, emptyVerts = 0, noDepth = 0, depthNeeded = 0;
         } gx1Stats;
+        // Round GX2 ([gx2] line, with [gx1]): the background's draws through the guard's AT programs (gx2Bg; with the
+        // fog's mix left out: gx2NoFog), the plain SOFT draws through the particles' program (gx2Soft; without the
+        // mix), the picture's last scenes begun without the depth load (gx2Last; needing it), the scenes before them
+        // begun without the store (gx2Store), and colour scenes begun after such a scene before the last one (must stay 0).
+        struct
+        {
+            uint64_t bg = 0, bgNoFog = 0, soft = 0, softNoFog = 0, last = 0, lastNeeded = 0, store = 0, storeSkipped = 0, broken = 0;
+        } gx2Stats;
+        // Round GX2 (gx2Store): armed from the shadows' darkening until the bloom's add. vitaGL's count of scenes
+        // begun (vgl_celo_scenes) when the darkening was drawn; whether the darkening began a scene (with the keep set
+        // for it) or was drawn into one already open; a scene begun between it and the bloom mask's draws.
+        bool gx2StoreArmed = false, gx2DarkenNew = false, gx2StoreBroken = false;
+        uint32_t gx2SceneMark = 0;
         // Round GP2 (Tuning gp2HalfParticles, the Vita): the layers made of
         // particles only drawn into ptclHalf (half the picture's size each
         // way) against the picture's depth (sceneDepthTexture: the picture's
@@ -2173,6 +2200,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // Round GX1: the AT programs' instructions a pixel [kind][SOFT][ATHI] (Vita3K's shader log of gx1b, docs/decomp_gx1.md:
         // NOLOD soft 20 / soft hi 21 / cut 19, UNTEX cut 16, LOD 36-37; the others the nearest one's + 1).
         static constexpr int kGx1AtInstr[3][2][2] = {{{36, 37}, {36, 37}}, {{19, 20}, {20, 21}}, {{16, 17}, {17, 18}}};
+        // Round GX2: the guard's AT programs' instructions a pixel [NOFOGMIX][kind] (Vita3K's shader log of gx2a, docs/decomp_gx2.md, on GX1's
+        // scale: lines after PHAS - 1; LOD 32, NOLOD 20, NOLOD without the mix 14 read; the UNTEX ones and the LOD one without the mix estimated).
+        static constexpr int kGx2GuardInstr[2][3] = {{32, 20, 16}, {26, 14, 11}};
         static int px98Instr(int slot)
         {
             // slots: 0 main / 1 skinned main (148); lean 2 + 4 sk + 2 BG + CUT (LOD: 28 / 50 / 53 / 76);
@@ -2207,6 +2237,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 return slot == 41 ? kGp2Instr[0] : kGp2Instr[1];
             if (slot >= 43 && slot < 67) // round GX1 (the AT programs; Vita3K's shader log of the build: see docs/decomp_gx1.md)
                 return kGx1AtInstr[(slot - 43) / 8][((slot - 43) >> 1) & 1][(slot - 43) & 1];
+            if (slot >= 67 && slot < 73) // round GX2 (the guard's AT programs; Vita3K's shader log of the build: see docs/decomp_gx2.md)
+                return kGx2GuardInstr[(slot - 67) / 3][(slot - 67) % 3];
             return 50;
         }
         static const char *px98SlotName(int slot)
@@ -2216,6 +2248,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                                             "soft", "softSk", "ns", "nsSk", "nsPlain", "nsPlainSk",
                                             "untex", "untexCut", "untexBG", "untexBGCut", "untexSk", "untexSkCut", "untexSkBG", "untexSkBGCut",
                                             "untexSoft", "untexSoftSk", "nsUntex", "nsUntexSk", "plainSoft", "plainSoftSk", "ptcl", "ptclFog", "ptclHalf", "ptclHalfFog"};
+            if (slot >= 67 && slot < 73) // round GX2: the guard's AT programs (kGuardSlot)
+            {
+                static const char *g[6] = {"atgLodCut", "atgPlainCut", "atgUntexCut", "atgLodCutNf", "atgPlainCutNf", "atgUntexCutNf"};
+                return g[slot - 67];
+            }
             if (slot >= 43 && slot < 67) // round GX1: the AT programs (kAtSlot)
             {
                 static char at[24][24];
@@ -2736,7 +2773,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // from the CPU (kWorldFragment's AT), through the vertex program without the screen varying, at
         // 43 + 8 x kind (0 LOD, 1 NOLOD, 2 UNTEX) + 4 x skinned + 2 x SOFT + ATHI.
         static constexpr int kAtSlot = 43;
-        static constexpr int kMainSlots = 67;
+        // Round GX2 (Tuning gx2Bg): 67-72 the background's CUT draws with the
+        // guard through GX1's AT programs with the screen varying (the guard
+        // kept: kWorldFragment's AT without NOSCREEN), at 67 + 3 x NOFOGMIX
+        // (gx2NoFog) + kind (0 LOD, 1 NOLOD, 2 UNTEX); never skinned, never an
+        // alpha-test pass (the guard is the background's only).
+        static constexpr int kGuardSlot = 67;
+        static constexpr int kMainSlots = 73;
         static constexpr int kParticleHalfSlot = 41;
         static constexpr int kParticleSlot = 39;
         static constexpr int kPlainSoftSlot = 37;
@@ -3174,12 +3217,15 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             return head + pose + body;
         }
 
-        static std::string worldFragment(bool bg, bool cut, bool nolod = false, bool soft = false, bool untex = false, int at = -1)
+        static std::string worldFragment(bool bg, bool cut, bool nolod = false, bool soft = false, bool untex = false, int at = -1, bool atGuard = false,
+                                         bool noFogMix = false)
         {
             std::string defines = std::string("#define BG ") + (bg ? "1" : "0") + "\n#define CUT " + (cut ? "1" : "0") + "\n#define NOLOD " + (nolod ? "1" : "0") +
                                   "\n#define SOFT " + (soft ? "1" : "0") + "\n#define UNTEX " + (untex ? "1" : "0") + "\n";
-            if (at >= 0) // round GX1: the AT programs (at 1: ATHI)
-                defines = "#define NOSCREEN 1\n#define AT 1\n#define ATHI " + std::string(at ? "1" : "0") + "\n" + defines;
+            if (at >= 0) // round GX1: the AT programs (at 1: ATHI); round GX2: atGuard, with the screen varying and the guard (gx2Bg)
+                defines = std::string(atGuard ? "#define NOSCREEN 0\n" : "#define NOSCREEN 1\n") + "#define AT 1\n#define ATHI " + std::string(at ? "1" : "0") + "\n" + defines;
+            if (noFogMix) // round GX2 (gx2NoFog)
+                defines = "#define NOFOGMIX 1\n" + defines;
 #if defined(PS2X_NATIVE_VITA)
             return defines + kWorldFragment;
 #else
@@ -3389,6 +3435,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                                         skinned ? program(nsSkinVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV", "aBones", "aWeights"})
                                                 : program(nsVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
                                 }
+                    // Round GX2 (Tuning gx2Bg / gx2NoFog): the guard's AT programs, through the main vertex program.
+                    for (int nofog = 0; nofog < 2; ++nofog)
+                        for (int kind = 0; kind < 3; ++kind)
+                        {
+                            const std::string fragment = worldFragment(false, true, kind == 1, false, kind == 2, 0, true, nofog != 0);
+                            mains[kGuardSlot + nofog * 3 + kind].program = program(mainVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
+                        }
                     for (int plain = 0; plain < 3; ++plain) // (2: round 98's untextured)
                         for (int skinned = 0; skinned < 2; ++skinned)
                         {
@@ -5648,6 +5701,18 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                              (unsigned long long)r92Stats.tex, (unsigned long long)r92Stats.half, r92Stats.halfCut / fr);
                 std::fprintf(stderr, "[gp1] per frame: gp1 %d: %.1f particle draws (%.0f vertices) through the particles' program\n", native_renderer::tuning().gp1Particles ? 1 : 0,
                              gp1Stats.draws / fr, gp1Stats.verts / fr);
+                std::fprintf(stderr, "[gx2] per frame: gx2bg %d: %.1f background draws through the guard's AT programs (%.1f without the fog mix) | gx2soft %d: %.1f plain SOFT "
+                                     "draws through the particles' program (%.1f without the mix) | gx2nofog %d | gx2last %d: last scenes without the depth load %.2f "
+                                     "(needing it %.2f) | gx2store %d: scenes before them without the store %.2f (not armed %.2f), broken %llu\n",
+                             native_renderer::tuning().gx2Bg ? 1 : 0, gx2Stats.bg / fr, gx2Stats.bgNoFog / fr, native_renderer::tuning().gx2Soft ? 1 : 0, gx2Stats.soft / fr,
+                             gx2Stats.softNoFog / fr, native_renderer::tuning().gx2NoFog ? 1 : 0, native_renderer::tuning().gx2Last ? 1 : 0, gx2Stats.last / fr,
+                             gx2Stats.lastNeeded / fr, native_renderer::tuning().gx2Store ? 1 : 0, gx2Stats.store / fr, gx2Stats.storeSkipped / fr,
+                             (unsigned long long)gx2Stats.broken);
+                {
+                    const uint64_t broken = gx2Stats.broken;
+                    gx2Stats = {};
+                    gx2Stats.broken = broken; // (a count since the start: must stay 0)
+                }
                 gp1Stats = {};
                 std::fprintf(stderr, "[gx1] per frame: gx1at %d: %.1f first passes, %.1f second passes through the AT programs | gx1empty %d: %.1f draws (%.0f vertices) left out (every pixel cut) | gx1depth %d: last scenes without the depth load %.2f (needing it %.2f)\n",
                              native_renderer::tuning().gx1At ? 1 : 0, gx1Stats.first / fr, gx1Stats.second / fr, native_renderer::tuning().gx1Empty ? 1 : 0, gx1Stats.empty / fr,
@@ -6914,6 +6979,44 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         }
                     }
                 }
+#if defined(PS2X_NATIVE_VITA)
+                // Round GX2 (Tuning gx2Bg): a background draw with the guard through a lean CUT program (GX1 above
+                // takes none with the guard) takes the guard's AT program of its kind: the same compares on the same
+                // floats (the guard, alpha < max(0.02, x)) without the max and the y > 0 terms (never an alpha-test
+                // pass: atOn is off for background draws). gx2NoFog: without the vertex fog's mix when the draw has
+                // no vertex fog (fogB.z 0: the vertex program's vUV.w is vUV.z).
+                bool gx2GuardFirst = false;
+                if (native_renderer::tuning().gx2Bg && guard[0] > 0.0f && !(fogA[3] > 0.5f) && !gp2Here && !d.state.shadowVolume && !skinned && !gx1AtFirst &&
+                    gx1KindFirst >= 0 && program == gx1Lean && cutUsed && !softUsed && !atSecond && !atAllUnder)
+                {
+                    const bool nf = native_renderer::tuning().gx2NoFog && !vertexFog;
+                    if (const GLuint p = mains[kGuardSlot + (nf ? 3 : 0) + gx1KindFirst].program)
+                    {
+                        program = p;
+                        gx2GuardFirst = true;
+                        ++gx2Stats.bg;
+                        gx2Stats.bgNoFog += nf ? 1u : 0u;
+                    }
+                }
+                // Round GX2 (Tuning gx2Soft): a draw that is not a particle and took GX1's plain SOFT AT program
+                // (NOLOD, not skinned, not ATHI: its cut-out alpha < max(0.02, 0)) takes GP1's particle program:
+                // alpha < 0.02 as a constant, the same colour; the vertex fog's mix as the draw has it (gx2NoFog: left
+                // out without vertex fog, as GP1 does for particles). The particle program's vertex program is GX1's
+                // (the one without the screen varying).
+                if (native_renderer::tuning().gx2Soft && gx1AtFirst && softUsed && gx1KindFirst == 1 && !skinned && !atSecond && !atAllUnder &&
+                    !d.state.particle && !d.state.debugColour && !tintThis)
+                {
+                    const bool nf = native_renderer::tuning().gx2NoFog && !vertexFog;
+                    if (const GLuint p = mains[kParticleSlot + (nf ? 0 : 1)].program)
+                    {
+                        program = p;
+                        ++gx2Stats.soft;
+                        gx2Stats.softNoFog += nf ? 1u : 0u;
+                    }
+                }
+#else
+                const bool gx2GuardFirst = false;
+#endif
                 useProgram(program);
                 auto sendPalette = [&]
                 {
@@ -7243,7 +7346,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 G1U4(uDebug, debug, 1);
                 G1U4(uGuard, guard, 1);
                 float alphaCut[4] = {atSecond ? aref : 0.0f, atAllUnder ? aref : 0.0f, 0.0f, 0.0f};
-                if (gx1AtFirst) // round GX1: the AT program's sides, x max(0.02, x) as the CUT programs take it
+                if (gx1AtFirst || gx2GuardFirst) // round GX1: the AT program's sides, x max(0.02, x) as the CUT programs take it (round GX2: the guard's too)
                     alphaCut[0] = std::max(0.02f, alphaCut[0]);
                 if (atAllUnder)
                     ++alphaStats.merged;
@@ -7843,10 +7946,35 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // write-back begins is the picture's last, which need not store its
         // depth / stencil (finalKeep, called just before that write-back).
         bool hoistGlow = false, lastEvent = false, glowWasHoisted = false;
-        auto finalKeep = [&]
+        // Round GX2 (gx2Last / gx2Store, set before the events below): gx2LastFree, the scene the bloom's add begins
+        // (the picture's last) loads nothing: no draw from the bloom's layer on tests depth or stencil; gx2StoreAt,
+        // the event (the shadows', just before the bloom) whose darkening begins the scene before it, which then
+        // loads but stores nothing.
+        bool gx2LastFree = false;
+        size_t gx2StoreAt = ~size_t(0);
+        bool gx2StoreNow = false; // (the shadows' event at gx2StoreAt is being run)
+        auto finalKeep = [&](bool bloomAdd = false)
         {
             if (fewScenes && lastEvent)
-                keepDepth(color, 1);
+                keepDepth(color, bloomAdd && gx2LastFree ? 0 : 1);
+            if (bloomAdd && fewScenes && lastEvent && gx2LastFree)
+                ++gx2Stats.last;
+            if (bloomAdd && gx2StoreArmed)
+            {
+                // The darkening began the scene the mask was drawn in (stored nothing); or it was drawn into a scene
+                // already open (begun before its keep: stores as before); or a scene began between the darkening and
+                // the mask's draws, loading what the darkening's did not store (must not happen: [gx2] broken).
+                if (gx2StoreBroken)
+                {
+                    ++gx2Stats.broken;
+                    std::fprintf(stderr, "[gx2] frame %llu: a scene begun between the darkening and the bloom mask (gx2store)\n", (unsigned long long)arenaFrame);
+                }
+                else if (gx2DarkenNew)
+                    ++gx2Stats.store;
+                else
+                    ++gx2Stats.storeSkipped;
+                gx2StoreArmed = false;
+            }
         };
         // Round 87 (the Tuning glShmask87 switch deleted in F1; fx94 below uses the fuse). The soft
         // shadows' mask needs the picture put down (its alpha reduced 4 x 4
@@ -8331,11 +8459,27 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     return;
                 }
                 finalKeep();
+#if defined(PS2X_NATIVE_VITA)
+                if (gx2StoreNow && !pendingResolve) // round GX2 (gx2Store): the darkening's scene loads, stores nothing
+                {
+                    keepDepth(color, 1);
+                    gx2StoreArmed = true;
+                    gx2StoreBroken = false;
+                    gx2SceneMark = vgl_celo_scenes;
+                }
+#endif
                 glEnable(GL_STENCIL_TEST);
                 glStencilMask(0xFF);
                 glStencilFunc(GL_ALWAYS, 0, 0xFF);
                 glStencilOp(GL_KEEP, GL_KEEP, GL_ZERO);
                 darken(color);
+#if defined(PS2X_NATIVE_VITA)
+                if (gx2StoreArmed)
+                {
+                    gx2DarkenNew = vgl_celo_scenes != gx2SceneMark;
+                    gx2SceneMark = vgl_celo_scenes;
+                }
+#endif
                 glDisable(GL_STENCIL_TEST);
                 ++shadowStats.darkens;
                 return;
@@ -8832,8 +8976,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             glDepthFunc(GL_LEQUAL);
             if (bloomSameFrame)
             {
+#if defined(PS2X_NATIVE_VITA)
+                if (gx2StoreArmed && vgl_celo_scenes != gx2SceneMark) // round GX2 (gx2Store): the mask in the darkening's scene?
+                    gx2StoreBroken = true;
+#endif
                 bloomReduce();
-                finalKeep();
+                finalKeep(true);
                 if (gsChain)
                     gsBloomAdd();
                 else
@@ -9205,12 +9353,44 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         for (size_t i = 0; i < events.size(); ++i)
             if (!eventSkipped(events[i]))
                 lastRun = i;
+        gx2StoreArmed = false;
+#if defined(PS2X_NATIVE_VITA)
+        // Round GX2 (Tuning gx2Last / gx2Store): the frame's last event is the bloom (the Vita's, mask and add in
+        // this frame): the scene its add begins is the picture's last. gx2Last: it loads no depth / stencil when no
+        // draw from the bloom's layer on needs them (GX1's test for gx1Depth, whose setting came after that scene had
+        // begun with finalKeep's load). gx2Store: then, when the event run just before it is the shadows' (their
+        // darkening on the picture begins the scene the bloom's mask is drawn in, nothing else binds the picture in
+        // between: no event, no deferred resolve, no split), that scene stores nothing either.
+        if (fewScenes && bloomSameFrame && lastRun < events.size() && events[lastRun].blur == -8 && native_renderer::tuning().gx2Last && !gpu86::split())
+        {
+            bool needed = false;
+            for (const Draw &d : draws)
+                if (d.state.order >= events[lastRun].order && (!(d.state.screen || d.state.background) || d.state.screenDepthTest || d.state.shadowVolume))
+                {
+                    needed = true;
+                    break;
+                }
+            if (needed)
+                ++gx2Stats.lastNeeded;
+            gx2LastFree = !needed;
+            if (gx2LastFree && native_renderer::tuning().gx2Store)
+            {
+                size_t prev = events.size();
+                for (size_t i = 0; i < lastRun; ++i)
+                    if (!eventSkipped(events[i]))
+                        prev = i;
+                if (prev < lastRun && events[prev].blur == -3 && events[prev].order <= events[lastRun].order)
+                    gx2StoreAt = prev;
+            }
+        }
+#endif
         for (size_t ei = 0; ei < events.size(); ++ei)
         {
             const Event &ev = events[ei];
             if (eventSkipped(ev))
                 continue;
             lastEvent = ei == lastRun;
+            gx2StoreNow = ei == gx2StoreAt;
 #if defined(PS2X_NATIVE_VITA)
             // Round 73: the glow layer at the shadows' layer (the shadows' event comes first there).
             hoistGlow = fewScenes && native_renderer::tuning().glGlowHoist && ev.blur == -3 && ei + 1u < events.size() && events[ei + 1u].blur == -2 && events[ei + 1u].order == ev.order &&
@@ -9221,7 +9401,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             // pass begins takes the setting at its start: back to "both" as
             // soon as the first one is open (an effect's quads on the picture
             // begin the next one).
-            keepDepth(color, loaded ? 3 : 2);
+            keepDepth(color, gx2StoreArmed ? (loaded ? 1 : 0) : loaded ? 3 : 2); // (round GX2: in gx2Store's window nothing is stored)
             // Round 94 (fx94): no draw between the last effect and this one
             // and nothing waiting for the picture: not bound (a bind with no
             // draw is a scene of its own; the effect's quads bind what they draw on).
@@ -9235,7 +9415,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 ++r94Stats.emptyPass;
             else
                 pass(color, false, from, ev.order, loaded);
-            keepDepth(color, 3);
+            keepDepth(color, gx2StoreArmed ? 1 : 3);
             loaded = true;
             from = ev.order;
             spike.event = ev.blur;
@@ -9780,7 +9960,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 return std::pair<uint64_t, uint64_t>(n, d);
             }();
             ++m_handOvers;
-            if (freezeAt.first && !m_frozen && m_handOvers >= freezeAt.first && m_rec.draws.size() >= freezeAt.second)
+            // SOTC_GL_FREEZE_BLUR=1 (round GX2, debugging): the frozen frame one with a screen blur (its q13 path).
+            static const bool freezeBlur = ps2_diag::env("SOTC_GL_FREEZE_BLUR") && std::atoi(ps2_diag::env("SOTC_GL_FREEZE_BLUR")) != 0;
+            if (freezeAt.first && !m_frozen && m_handOvers >= freezeAt.first && m_rec.draws.size() >= freezeAt.second && (!freezeBlur || !m_rec.blurs.empty()))
             {
                 m_frozen = true;
                 std::fprintf(stderr, "[gl:freeze] hand-over %llu: this frame (%u draws) drawn from now on\n", (unsigned long long)m_handOvers, static_cast<unsigned>(m_rec.draws.size()));
