@@ -56,31 +56,6 @@ namespace lift_d1
 {
 
 // N4 native entries (tools/n4_native.py; docs/native_n4b.md)
-// spriteSetPosition: native entry (0x10a52d0)
-static inline uint64_t sheetFileGetDataAdrs_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r4, uint32_t n4_r5, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, v1 = n4_r3, a0 = n4_r4, a1 = n4_r5, ra = n4_r31;
-    uint64_t hi = ctx->hi;
-    uint64_t lo = ctx->lo;
-    bool df_v1 = false, df_a0 = false;
-    v0 = READ32_B(a0, 4);
-    a1 = READ32_B(v0, 16);
-    if (a1 != 0) {
-        v0 = READ32_B(v0, 8);
-        a0 = READ32_B(a0, 8); df_a0 = true;
-        v1 = READ32_B(v0, 12); df_v1 = true;
-        { int64_t result = (int64_t)(int32_t)v1 * (int64_t)(int32_t)a0; lo = (uint64_t)(int64_t)(int32_t)result; hi = (uint64_t)(int64_t)(int32_t)(result >> 32); (v0 = (uint32_t)((int32_t)((int32_t)result))); }
-        a1 = v0 + a1;
-    }
-    {
-        const uint32_t target = ra;
-        v0 = a1;
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0)); Ps2SetGpr64(ctx, 5, sx64(a1)); ctx->hi = hi; ctx->lo = lo;
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
 // GetScreenRadius: native entry (0x1160b00)
 // N4 native entries end
 // ClipCollisionDirect (0x112ed58-0x112f850)

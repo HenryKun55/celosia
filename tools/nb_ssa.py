@@ -1373,7 +1373,13 @@ class Builder:
         register the EE ABI has: the ones this function set or was given; the others 0 (a callee does not read what its caller did not set)"""
         sg = self.dyn
         if self.vu:
-            raise Refuse('VU0 and an indirect call')  # (round NB6: what an unknown callee does with the VU0 is not known here)
+            # (round NB6 refused this: what an unknown callee does with the VU0 is not known here. Round ZL1b: what call() does for a callee
+            # nb_abi does not know: every lane this function holds goes to the running thread's register file before the call, and every lane
+            # is read back from there after it (vuclobber(None)); NB6_VUIO=0 keeps NB6's refusal.)
+            if not self.vuio:
+                raise Refuse('VU0 and an indirect call')
+            self.vuflush(self.VUL, getattr(self, 'vudone', None), 0)
+            self.vudone = None
         # (round NB6: ('link', pc): a jal the game's linker writes: the target read from the word at run time, nb_rt.h linkjal<pc>())
         tgt = self.new('linkjal', [], reg[1]) if isinstance(reg, tuple) else self.g(reg)
         self.hflush(m=self.HM)
@@ -1396,6 +1402,7 @@ class Builder:
                 else:
                     self.write(self.cur, loc, self.undef(loc_ty(loc), getattr(sg, 'kind', '') in ('slot', 'dyn'), loc))
         self.hclobber(None)
+        self.vuclobber(None)  # (round ZL1b: an indirect callee may change any lane: read back from the register file)
         return c
 
     def call(self, t, pc):

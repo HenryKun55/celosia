@@ -85,6 +85,8 @@ def main():
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--secs', type=int, default=20)
     ap.add_argument('--build-only', action='store_true')
+    ap.add_argument('--read', action='store_true', help='round ZL1b: compare only the results some direct caller reads (nb_abi reads: '
+                    'docs/nb1_outs.txt\'s second column), as round NB4 accepted a v0 / f0 no caller reads')
     a = ap.parse_args()
     inc = os.path.join(a.out, 'inc')
     os.makedirs(inc, exist_ok=True)
@@ -198,6 +200,8 @@ def main():
         nat.append('static void n_%x(R5900Context *cx) { g_utCtx = cx; Entry e(cx, cx->pc); %s%s%s }' % (x, pre, c, post))
         m = 0
         for i, l in enumerate(outs):
+            if a.read and not (P.reads.get(x, 0) >> l & 1):
+                continue
             m |= 1 if l == 2 else 2
             if part[i]:
                 m |= 4 if l == 2 else 8  # some path leaves the result unset: there the native answers 0
