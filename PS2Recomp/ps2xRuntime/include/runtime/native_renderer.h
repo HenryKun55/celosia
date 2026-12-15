@@ -629,6 +629,11 @@ namespace native_renderer
         // Round 100: every thread of a kind noted so far at priority `prio`
         // (64 the highest .. 191; 0: the priority place() gave it).
         void setKindPriority(Kind kind, int prio);
+        // Round PL1 (docs/decomp_pl1.md): SOTC_PL1_CORES's helper map applied (true) or today's 0x60000 masks put back (false) on
+        // every thread place() moved, from any thread (the A/B flag `pl1cores`); a no-op off the Vita or when nothing moved.
+        void pl1Apply(bool on);
+        // Round PL1: the calling thread pinned itself after place() (the DT1 worker on core 1): that mask in both of pl1Apply's states.
+        void pl1Own(int mask);
         // " | cpu game 40.1 (3p 0m) worker ...": each kind's CPU time (ms),
         // thread preemptions (p) and moves to another core (m) since the last
         // call, averaged over `frames`; empty off the Vita or before any

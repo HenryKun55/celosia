@@ -3822,6 +3822,22 @@ namespace sotc_native
             if (at143 >= 0)
                 ps2x_vita_pace143_ab(isOffAt(at143) ? 0 : 1);
         }
+        {
+            // Round PL1: `pl1cores` (the helpers off the render thread's core 2, SOTC_PL1_CORES) off in its windows: today's
+            // 0x60000 masks put back on the moved threads at each change of window.
+            static const int atPl1 = indexOf("pl1cores");
+            static int lastPl1 = -1;
+            if (atPl1 >= 0)
+            {
+                const int on = isOffAt(atPl1) ? 0 : 1;
+                if (on != lastPl1)
+                {
+                    native_renderer::threads::pl1Apply(on != 0);
+                    lastPl1 = on;
+                    std::fprintf(stderr, "[pl1] frame %llu: cores map %s\n", (unsigned long long)g_frame, on ? "on" : "off (0x60000)");
+                }
+            }
+        }
 #endif
         {
             // Round 111: `hold111` (characters read by another object kept on the game thread), `delta111` (the areas
@@ -11471,6 +11487,9 @@ namespace sotc_native
             {
                 const int rc = sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), SCE_KERNEL_CPU_MASK_USER_1);
                 std::fprintf(stderr, "[dt1] worker on core 1 (rc %d)\n", rc);
+                if (rc >= 0)
+                    native_renderer::threads::pl1Own(SCE_KERNEL_CPU_MASK_USER_1); // round PL1: core 1 in both of pl1cores' states
+
             }
             // The hook worker waits for the records (and the kick drains them): above the hook worker's priority (150), as
             // round 91's guest worker (140).
