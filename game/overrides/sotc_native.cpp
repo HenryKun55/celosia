@@ -761,6 +761,7 @@ namespace sotc_native
         }
     };
     uint64_t decodedTexture(uint32_t header);
+    uint64_t livePalette(uint32_t header, uint64_t key); // round SG1
     // texture() asked again for a header in the same frame: the key it gave
     // (the contents sampled once a frame; was every draw).
     struct TextureMemo
@@ -773,7 +774,7 @@ namespace sotc_native
     {
         SOTC_READ_SITE(6);
         if (!native_renderer::tuning().fastHooks)
-            return decodedTexture(header);
+            return livePalette(header, decodedTexture(header));
         TextureMemo &memo = g_textureMemo[(header ^ (header >> 9)) & 255u];
         if (HookStats &hs = hookStats(); hs.on)
             ++hs.textures, hs.textureSet.insert(header);
@@ -781,7 +782,7 @@ namespace sotc_native
             return memo.key;
         if (HookStats &hs = hookStats(); hs.on)
             ++hs.decoded;
-        const uint64_t key = decodedTexture(header);
+        const uint64_t key = livePalette(header, decodedTexture(header));
         memo = {header, g_frame, key};
         return key;
     }
@@ -837,7 +838,8 @@ namespace sotc_native
     }
 
     // The source of a texture (formats checked by the caller); false: no room.
-    bool texSource(uint32_t header, TexSource &src, bool withPixels = true)
+    // `palette`: where the CLUT is read (0: the file's, header + +0x18).
+    bool texSource(uint32_t header, TexSource &src, bool withPixels = true, uint32_t palette = 0)
     {
         SOTC_READ_SITE(6);
         const uint32_t format = word(header + 0x1Cu);
@@ -853,7 +855,7 @@ namespace sotc_native
         src.swizzleBits = g_ram[(header + 0x1Fu) & 0x1FFFFFFu];
         if (src.psm != 0x00u)
         {
-            const uint32_t clut = header + word(header + 0x18u);
+            const uint32_t clut = palette ? palette : header + word(header + 0x18u);
             const uint32_t entries = src.psm == 0x14u ? 16u : 256u;
             for (uint32_t i = 0; i < entries; ++i)
             {
@@ -1442,6 +1444,121 @@ namespace sotc_native
             textures::queue(t);
         }
         return t->key;
+    }
+
+    // Round SG1 (docs/decomp_sg1.md): a texture drawn with the palette the GS is given, not the file's. Each texture's state
+    // block B (header +0xc, made by manager_sub_010A8E38 at texInitialize) holds a working copy of the CLUT (B +0x40, copied
+    // from the file's) and the palette in use (B +0xc: the working copy, unless texAnim animates the palette), which
+    // texTransResolve uploads with the texture (decomp_hot46f.cpp: D +4, the CLUT's pixels). texScaleClutAlpha / texScaleClut
+    // and their ByName forms write the working copy: the colossi's vital-point sigils (SCRCharaInitBossWork sets their
+    // alpha to 0; SCRExecBossPreProcess scales it every frame by getWeakPointEffectIntensity, which the sword's light on
+    // the point and Wander's nearness raise, and flashes it when the point breaks), the colossi's eye colour
+    // (updateEyeWork), the scripts' texture fades (gamecore_sub_0137BEE8). Textures are unpacked once, from the file's
+    // palette, so all of that was lost: the sigils were drawn at the file's alpha all the time. Now a texture whose
+    // palette in use differs from the file's is unpacked again from it, here, at its first draw of a frame in which that
+    // palette changed, under ids of its own (four in turn, as the boss mask's: a frame still in flight keeps the one it
+    // named). SOTC_SG1=0: the file's palette, as before. SOTC_SG1_LOG=1: counts every 600 frames.
+    constexpr uint64_t kLivePaletteId = 0x0200C1A700000000ull; // bit 57, as kBossMaskId (another tag)
+    struct LivePalette
+    {
+        uint64_t base = 0; // the key of the file palette's unpacking it was made beside (another texture there: made again)
+        uint64_t key = 0;  // the last unpacking
+        uint32_t index = 0, slot = 0;
+        uint32_t words[256] = {}; // the palette it was made from
+    };
+    std::mutex g_livePaletteLock;
+    std::unordered_map<uint32_t, LivePalette> g_livePalettes; // by header
+    uint32_t g_livePaletteNext = 0;
+    struct LivePaletteStats
+    {
+        uint64_t checked = 0, bytes = 0, live = 0, made = 0, frame = 0;
+    } g_livePaletteStats;
+    uint64_t livePalette(uint32_t header, uint64_t key)
+    {
+        static const bool on = !(std::getenv("SOTC_SG1") && std::atoi(std::getenv("SOTC_SG1")) == 0); // (release builds too)
+        if (!key || !on)
+            return key;
+        const uint32_t psm = word(header + 0x1Cu) & 0x3Fu;
+        if (psm != 0x13u && psm != 0x14u)
+            return key;
+        const uint32_t block = word(header + 0xCu);
+        if (!block)
+            return key;
+        const uint32_t inUse = word(block + 0xCu) & 0x1FFFFFFu, file = (header + word(header + 0x18u)) & 0x1FFFFFFu;
+        const uint32_t bytes = psm == 0x14u ? 64u : 1024u;
+        if (!inUse || inUse == file || inUse + bytes > 0x2000000u || file + bytes > 0x2000000u)
+            return key;
+        static const bool log = ps2_diag::env("SOTC_SG1_LOG") != nullptr;
+        LivePaletteStats &st = g_livePaletteStats;
+        if (log)
+        {
+            ++st.checked, st.bytes += bytes;
+            if (g_frame >= st.frame + 600u)
+            {
+                std::lock_guard<std::mutex> lock(g_livePaletteLock);
+                std::fprintf(stderr, "[sg1] frame %llu: %llu palettes compared (%llu KB), %llu live, %llu unpacked, %u kept\n",
+                             (unsigned long long)g_frame, (unsigned long long)st.checked, (unsigned long long)(st.bytes / 1024u),
+                             (unsigned long long)st.live, (unsigned long long)st.made, static_cast<unsigned>(g_livePalettes.size()));
+                st = {};
+                st.frame = g_frame;
+            }
+        }
+        noteRead(inUse, bytes), noteRead(file, bytes);
+        if (std::memcmp(g_ram + inUse, g_ram + file, bytes) == 0)
+            return key;
+        if (log)
+            ++st.live;
+        std::lock_guard<std::mutex> lock(g_livePaletteLock);
+        if (g_livePalettes.size() > 4096u)
+            g_livePalettes.clear(); // (the headers of textures long gone; their ids age out of the renderer)
+        LivePalette &p = g_livePalettes[header & 0x1FFFFFFu];
+        if (p.base == key && p.key && std::memcmp(p.words, g_ram + inUse, bytes) == 0 && native_renderer::hasTexture(p.key))
+            return p.key;
+        TexSource src;
+        std::vector<uint8_t> rgba;
+        uint32_t decoded = 0;
+        if (!texSource(header, src, true, inUse) || !decodeTexture(src, rgba, decoded) || !decoded)
+            return key;
+        if (p.base != key || !p.key)
+            p.index = g_livePaletteNext++ & 0xFFFFFFu;
+        p.base = key;
+        p.slot = (p.slot + 1u) & 3u;
+        p.key = kLivePaletteId | (static_cast<uint64_t>(p.index) << 2) | p.slot;
+        std::memcpy(p.words, g_ram + inUse, bytes);
+        native_renderer::uploadTexture(p.key, src.width, src.height, rgba.data(), decoded);
+        if (log)
+        {
+            ++st.made;
+            uint32_t lo = 0xFF, hi = 0;
+            for (uint32_t i = 0; i < bytes / 4u; ++i)
+                lo = std::min<uint32_t>(lo, g_ram[inUse + i * 4u + 3u]), hi = std::max<uint32_t>(hi, g_ram[inUse + i * 4u + 3u]);
+            std::fprintf(stderr, "[sg1] frame %llu: header %08x %ux%u psm %02x palette %08x (file %08x) alpha %02x..%02x -> %016llx\n",
+                         (unsigned long long)g_frame, header, src.width, src.height, psm, inUse, file, lo, hi, (unsigned long long)p.key);
+            // SOTC_SG1_DUMP=<dir> (debugging): level 0 of each texture once its live alpha reaches 0x40, as <dir>/<header>.rgba
+            // ("w h\n" then RGBA8), and the file palette's unpacking as <header>f.rgba.
+            static const char *dump = ps2_diag::env("SOTC_SG1_DUMP");
+            static std::unordered_map<uint32_t, bool> dumped;
+            if (dump && hi >= 0x40u && !dumped[header])
+            {
+                dumped[header] = true;
+                TexSource fileSrc;
+                std::vector<uint8_t> fileRgba;
+                uint32_t fileLevels = 0;
+                const bool haveFile = texSource(header, fileSrc, true) && decodeTexture(fileSrc, fileRgba, fileLevels) && fileLevels;
+                for (int k = 0; k < (haveFile ? 2 : 1); ++k)
+                {
+                    char path[512];
+                    std::snprintf(path, sizeof(path), "%s/%08x%s.rgba", dump, header, k ? "f" : "");
+                    if (FILE *f = std::fopen(path, "wb"))
+                    {
+                        std::fprintf(f, "%u %u\n", src.width, src.height);
+                        std::fwrite((k ? fileRgba : rgba).data(), 1, static_cast<size_t>(src.width) * src.height * 4u, f);
+                        std::fclose(f);
+                    }
+                }
+            }
+        }
+        return p.key;
     }
 
     // Round GP1: the alpha cells of the texture a header names (null: not unpacked, or none).
@@ -2420,11 +2537,22 @@ namespace sotc_native
     // A skinned packet's bind pose for the GPU (native_renderer::uploadSkinnedMesh):
     // the strip vertices, and the strips' triangles as indices (those with two
     // corners the same vertex left out: no matrix pulls them apart).
-    void uploadSkinned(uint64_t id, const SkinnedPacket &packet)
+    // Round SG1: `second`: with the second texture's coordinates (the strips' u2 / v2, in the same order as `bind`).
+    void uploadSkinned(uint64_t id, const SkinnedPacket &packet, bool second = false)
     {
         static std::vector<native_renderer::SkinVertex> vertices;
         static std::vector<uint32_t> indices;
         vertices.resize(packet.bind.size());
+        static std::vector<float> uv2;
+        if (second)
+        {
+            uv2.clear();
+            for (const Strip &strip : packet.strips)
+                for (const BatchVertex &v : strip)
+                    uv2.push_back(v.u2), uv2.push_back(v.v2);
+            if (uv2.size() != packet.bind.size() * 2u)
+                return;
+        }
         for (size_t i = 0; i < packet.bind.size(); ++i)
         {
             const SkinBind &b = packet.bind[i];
@@ -2433,6 +2561,8 @@ namespace sotc_native
             o.x = b.x, o.y = b.y, o.z = b.z;
             o.nx = b.nx, o.ny = b.ny, o.nz = b.nz;
             o.u = b.u, o.v = b.v;
+            if (second)
+                o.u = uv2[i * 2u], o.v = uv2[i * 2u + 1u];
             o.r = b.r, o.g = b.g, o.b = b.b, o.a = b.a;
             for (uint32_t k = 0; k < b.bones; ++k)
             {
@@ -12846,6 +12976,37 @@ namespace sotc_native
             state.texture = full ? full->texture : surfaceTexture(header, surface);
             state.blend = full ? full->blend : surfaceBlend(s);
             state.clamp = full ? full->clamp : surfaceClamp(s);
+            {
+                // SOTC_SG1_LOG (debugging): the first draw of each surface that names a live-palette texture.
+                static const bool sg1Log = ps2_diag::env("SOTC_SG1_LOG") != nullptr;
+                static std::set<uint32_t> sg1Seen;
+                if (sg1Log && (state.texture >> 32) == (kLivePaletteId >> 32) && sg1Seen.insert(s).second)
+                {
+                    std::string regs;
+                    char item[40];
+                    for (uint32_t q = s + 0x20u; q < s + 0x100u; q += 16u)
+                    {
+                        const uint32_t r = word(q + 8u) & 0xFFu;
+                        if (r == 0x06u || r == 0x07u || r == 0x14u || r == 0x15u || r == 0x42u || r == 0x43u || r == 0x47u || r == 0x48u || r == 0x4Eu || r == 0x4Fu)
+                        {
+                            std::snprintf(item, sizeof(item), " %02x:%08x%08x", r, word(q + 4u), word(q));
+                            regs += item;
+                        }
+                    }
+                    uint8_t lo[4] = {255, 255, 255, 255}, hi[4] = {0, 0, 0, 0};
+                    if (skinnedPacket)
+                        for (const SkinBind &b : skinnedPacket->bind)
+                        {
+                            const uint8_t c[4] = {b.r, b.g, b.b, b.a};
+                            for (int k = 0; k < 4; ++k)
+                                lo[k] = std::min(lo[k], c[k]), hi[k] = std::max(hi[k], c[k]);
+                        }
+                    std::fprintf(stderr, "[sg1] draw: header %08x surface %u s %08x flags %08x%08x texmode %u layer %u blend %d opacity %.3f tex %llx lit %d skinned %d rgba %02x..%02x %02x..%02x %02x..%02x %02x..%02x regs%s\n",
+                                 header, surface, s, word(s + 0x1Cu), word(s + 0x18u), word(s + 0x1Cu), layer, (int)state.blend, opacity,
+                                 (unsigned long long)state.texture, (shape ? shape->lit : known ? e->lit : g_litPackets.count(id)) ? 1 : 0, skinnedPacket ? 1 : 0,
+                                 lo[0], hi[0], lo[1], hi[1], lo[2], hi[2], lo[3], hi[3], regs.c_str());
+                }
+            }
             state.order = layer; // surfaceLayer above (pure)
             state.opacity = opacity;
             // The models' TEST (both contexts; PS2X_TEST_LOG on the route: 0x5140b
@@ -12980,7 +13141,13 @@ namespace sotc_native
             // rings round Wander, which lie 2e-5 under the surface.
             if (layer == 17u && w2WaterOn())
                 state.noDepthWrite = true;
-            const bool twoTextures = (full ? full->texMode : word(s + 0x1Cu)) == 2u && !posed && !state.debugColour;
+            // Round SG1: skinned two-texture surfaces (the colossi's sigils:
+            // the glow cloud first, the glyph second) get their second pass
+            // too when the GPU poses them (the bind pose again under
+            // id ^ 1 << 61 with the second coordinates, the same palette).
+            static const bool sg1Second = !(std::getenv("SOTC_SG1") && std::atoi(std::getenv("SOTC_SG1")) == 0);
+            const bool posedSecond = posed && skinPalette && skinnedPacket && sg1Second;
+            const bool twoTextures = (full ? full->texMode : word(s + 0x1Cu)) == 2u && (!posed || posedSecond) && !state.debugColour;
             // SOTC_LOG_HEADER=<hex> (debugging, round 38): that model's surfaces as drawn.
             static const uint32_t logHeader = ps2_diag::env("SOTC_LOG_HEADER") ? static_cast<uint32_t>(std::strtoul(ps2_diag::env("SOTC_LOG_HEADER"), nullptr, 16)) : 0u;
             if (logHeader && header == logHeader && g_frame % 30u == 0u)
@@ -13042,6 +13209,23 @@ namespace sotc_native
                 }
                 second.writeDepth = false;
                 second.overlay = true;
+                if (posed && !native_renderer::hasMesh(id ^ (1ull << 61)))
+                    uploadSkinned(id ^ (1ull << 61), *skinnedPacket, true);
+                if (posed)
+                {
+                    // SOTC_SG1_LOG (debugging): each skinned surface's second pass once.
+                    static const bool sg1Log2 = ps2_diag::env("SOTC_SG1_LOG") != nullptr;
+                    static std::set<uint64_t> told2;
+                    if (sg1Log2 && told2.insert((static_cast<uint64_t>(header) << 16) | surface).second)
+                    {
+                        float lo[2] = {1e9f, 1e9f}, hi[2] = {-1e9f, -1e9f};
+                        for (const Strip &strip : skinnedPacket->strips)
+                            for (const BatchVertex &v : strip)
+                                lo[0] = std::min(lo[0], v.u2), lo[1] = std::min(lo[1], v.v2), hi[0] = std::max(hi[0], v.u2), hi[1] = std::max(hi[1], v.v2);
+                        std::fprintf(stderr, "[sg1] second: header %08x surface %u tex %llx tex2 %llx blend2 %d layer %u uv2 %.3f..%.3f %.3f..%.3f\n", header, surface,
+                                     (unsigned long long)state.texture, (unsigned long long)second.texture, (int)second.blend, layer, lo[0], hi[0], lo[1], hi[1]);
+                    }
+                }
                 native_renderer::draw(id ^ (1ull << 61), transform, second);
                 ++g_frameDraws;
             }
