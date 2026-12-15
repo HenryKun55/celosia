@@ -615,6 +615,27 @@ namespace native_renderer
         // mist's edges against nearer geometry at half resolution.
         // SOTC_GP2=0/1; A/B name `gp2`.
         bool gp2HalfParticles = true;
+        // Round GX1 (docs/decomp_gx1.md, the Vita GPU):
+        // gx1At: a draw through a lean CUT or SOFT program (alpha test) with no
+        // guard and no background fog goes through a program of its own (the
+        // vertex program without the screen varying; the cut-out's two sides
+        // from the CPU: alpha < max(0.02, AREF), alpha >= AREF for the second
+        // pass), the same compares on the same floats without the guard and
+        // the always-false terms. The same pixels. SOTC_GX1_AT=0/1; A/B `gx1at`.
+        // gx1Empty: a draw whose every pixel is under the cut-out (its greatest
+        // vertex alpha x opacity x texture alpha under 0.02) is left out: it
+        // drew nothing. SOTC_GX1_EMPTY=0/1; A/B `gx1empty`.
+        // gx1Depth: the picture's last scene does not load its depth / stencil
+        // when nothing left in it tests depth. SOTC_GX1_DEPTH=0/1; A/B `gx1depth`.
+#if defined(__vita__)
+        bool gx1At = true;
+        bool gx1Empty = true;
+        bool gx1Depth = true;
+#else
+        bool gx1At = false;
+        bool gx1Empty = true;
+        bool gx1Depth = false;
+#endif
         // Round 74 (the console, an experiment): the render thread above the
         // hook worker in priority (149; 191 before) while a frame is drawn:
         // the console's render thread is ~13 ms a frame longer in the wall

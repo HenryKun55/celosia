@@ -211,7 +211,7 @@ namespace native_renderer
                                          {"SOTC_GL_PRESENT86", &Tuning::glPresent86},
                                          {"SOTC_GL_VOL87", &Tuning::glVol87},
                                          {"SOTC_GL_BGSMALL87", &Tuning::glBgSmall87}, {"SOTC_GL_OPAQUE88", &Tuning::glOpaque88}, {"SOTC_GL_MIRROR88", &Tuning::glMirror88},
-                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}, {"SOTC_GP1", &Tuning::gp1Particles}, {"SOTC_GP2", &Tuning::gp2HalfParticles}})
+                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}, {"SOTC_GP1", &Tuning::gp1Particles}, {"SOTC_GP2", &Tuning::gp2HalfParticles}, {"SOTC_GX1_AT", &Tuning::gx1At}, {"SOTC_GX1_EMPTY", &Tuning::gx1Empty}, {"SOTC_GX1_DEPTH", &Tuning::gx1Depth}})
                 if (on(name))
                     d.*flag = std::atoi(ps2_diag::env(name)) != 0;
             if (on("SOTC_GL_REDRAW"))
@@ -296,7 +296,7 @@ namespace native_renderer
                                          {"SOTC_GL_PRESENT86", &Tuning::glPresent86},
                                          {"SOTC_GL_VOL87", &Tuning::glVol87},
                                          {"SOTC_GL_BGSMALL87", &Tuning::glBgSmall87}, {"SOTC_GL_OPAQUE88", &Tuning::glOpaque88}, {"SOTC_GL_MIRROR88", &Tuning::glMirror88},
-                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}, {"SOTC_GP1", &Tuning::gp1Particles}, {"SOTC_GP2", &Tuning::gp2HalfParticles}})
+                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}, {"SOTC_GP1", &Tuning::gp1Particles}, {"SOTC_GP2", &Tuning::gp2HalfParticles}, {"SOTC_GX1_AT", &Tuning::gx1At}, {"SOTC_GX1_EMPTY", &Tuning::gx1Empty}, {"SOTC_GX1_DEPTH", &Tuning::gx1Depth}})
             if (t.*flag != d.*flag)
                 add(std::string(name) + "=" + (t.*flag ? "1" : "0"));
         if (t.asyncBuilds != d.asyncBuilds)
@@ -1377,6 +1377,7 @@ namespace native_renderer
                 uint32_t preempts = 0, moves = 0;
                 bool seen = false;
                 int placed = 0; // round 100: the priority place() left it at (setKindPriority's 0)
+                int pl1Mask = 0, todayMask = 0; // round PL1: the PL1 map's mask and today's (0: place() did not move it)
             };
             Slot g_slots[kSlots];
             std::atomic<int> g_slotCount{0};
@@ -1544,6 +1545,48 @@ namespace native_renderer
                 mask = wide ? SCE_KERNEL_CPU_MASK_USER_1 | SCE_KERNEL_CPU_MASK_USER_2 | SCE_KERNEL_CPU_MASK_SYSTEM : SCE_KERNEL_CPU_MASK_SYSTEM;
                 k3moved = true;
             }
+            // Round PL1 (docs/decomp_pl1.md; SOTC_PL1_CORES, default 1): with core 3 ours (K3 state 2, no C1 map) the render
+            // thread gets core 2 to itself. The console's Barba fight (WB10, 2026-12-15) had worker / lane / offload / guest /
+            // build on 0x60000: core 1 mostly idle while the hook worker (priority 150, above the render thread's 191) and the
+            // guest worker (140) could take core 2 from the render thread. 1: the hook worker and the guest worker (their jobs
+            // are joined by the game thread) on core 1 alone; lane / offload / build / recorder / dma on cores 1 and 3 (the
+            // scheduler balances them against the light threads K3 put on core 3). 2: every one of them on cores 1 and 3.
+            // 0: today's 0x60000. Core 3 not ours: nothing changes. Priorities unchanged. A refused mask: today's again.
+            static const int pl1 = []
+            {
+                const char *e = std::getenv("SOTC_PL1_CORES");
+                return e && e[0] ? std::atoi(e) : 1;
+            }();
+            // SOTC_PL1_FORCE=1 (tests): the map without core 3 being ours (Vita3K ignores affinity; a console without the
+            // hook refuses the masks and the refused-mask path below puts today's back: logged).
+            static const bool pl1force = []
+            {
+                const char *e = ps2_diag::env("SOTC_PL1_FORCE");
+                return e && e[0] && e[0] != '0';
+            }();
+            bool pl1moved = false;
+            if (pl1 > 0 && (k3 == 2 || pl1force) && c1map <= 0 && !k3moved)
+            {
+                constexpr int U1 = SCE_KERNEL_CPU_MASK_USER_1, C3 = SCE_KERNEL_CPU_MASK_SYSTEM;
+                switch (kind)
+                {
+                case kWorker:
+                case kGuest:
+                    mask = pl1 == 2 ? U1 | C3 : U1;
+                    pl1moved = true;
+                    break;
+                case kLane:
+                case kOffload:
+                case kBuild:
+                case kRecorder:
+                case kDma:
+                    mask = U1 | C3;
+                    pl1moved = true;
+                    break;
+                default:
+                    break;
+                }
+            }
             // Round 70 (console experiments): SOTC_THREAD_PRIO=<kind>:<prio>,...
             // and SOTC_THREAD_CORES=<kind>:<mask bits 0-2>,... over the
             // placement above (the console's frame log showed the game thread
@@ -1581,6 +1624,15 @@ namespace native_renderer
                 maskResult = again;
                 k3moved = false;
             }
+            else if (maskResult < 0 && pl1moved)
+            {
+                // Round PL1: refused although the core-3 test passed: today's mask.
+                const int again = k3before ? sceKernelChangeThreadCpuAffinityMask(self, k3before) : 0;
+                std::fprintf(stderr, "[threads] %s: PL1 mask 0x%x refused (0x%08x), today's 0x%x instead (rc 0x%08x)\n", kNames[kind],
+                             static_cast<unsigned>(mask), static_cast<unsigned>(maskResult), static_cast<unsigned>(k3before), static_cast<unsigned>(again));
+                maskResult = again;
+                pl1moved = false;
+            }
             else if (maskResult < 0 && (mask & SCE_KERNEL_CPU_MASK_SYSTEM))
             {
                 const int fallback = (mask & ~SCE_KERNEL_CPU_MASK_SYSTEM) ? (mask & ~SCE_KERNEL_CPU_MASK_SYSTEM) : SCE_KERNEL_CPU_MASK_USER_2;
@@ -1589,6 +1641,16 @@ namespace native_renderer
                     std::fprintf(stderr, "[threads] %s: cores 0x%x refused (0x%08x), 0x%x instead\n", kNames[kind], static_cast<unsigned>(mask),
                                  static_cast<unsigned>(maskResult), static_cast<unsigned>(fallback));
                 maskResult = again;
+            }
+            if (pl1moved)
+            {
+                std::lock_guard<std::mutex> lock(g_slotMutex);
+                for (int i = 0; i < g_slotCount.load(std::memory_order_relaxed); ++i)
+                    if (g_slots[i].id == self)
+                    {
+                        g_slots[i].pl1Mask = mask;
+                        g_slots[i].todayMask = k3before;
+                    }
             }
             const int prioResult = prio >= 64 && prio <= 191 ? sceKernelChangeThreadPriority(self, prio) : 0;
             SceKernelThreadInfo info{};
@@ -1603,9 +1665,9 @@ namespace native_renderer
             }
             if (haveInfo)
             {
-                if (k3 > 0 && c1map <= 0)
+                if ((k3 > 0 || pl1moved) && c1map <= 0)
                     std::fprintf(stderr, "[threads] %s (%s, layout %d, K3 core 3 %s%s): cores 0x%x%s (rc 0x%08x), priority %d%s\n", kNames[kind], info.name,
-                                 layout() ? 1 : 0, k3 == 2 ? "on" : "off (fallback: today's cores)", k3moved ? ", moved to core 3" : "",
+                                 layout() ? 1 : 0, k3 == 2 ? "on" : "off (fallback: today's cores)", k3moved ? ", moved to core 3" : pl1moved ? ", PL1 map" : "",
                                  static_cast<unsigned>(info.currentCpuAffinityMask), maskResult < 0 ? " (refused)" : "", static_cast<unsigned>(maskResult),
                                  info.currentPriority, prioResult < 0 ? " (refused)" : "");
                 else if (c1map > 0)
@@ -1617,6 +1679,25 @@ namespace native_renderer
                                  static_cast<unsigned>(info.currentCpuAffinityMask), maskResult < 0 ? " (refused)" : "", info.currentPriority,
                                  prioResult < 0 ? " (refused)" : "");
             }
+        }
+        void pl1Apply(bool on)
+        {
+            std::lock_guard<std::mutex> lock(g_slotMutex);
+            for (int i = 0; i < g_slotCount.load(std::memory_order_relaxed); ++i)
+            {
+                const Slot &t = g_slots[i];
+                const int want = on ? t.pl1Mask : t.todayMask;
+                if (t.pl1Mask && want)
+                    sceKernelChangeThreadCpuAffinityMask(t.id, want);
+            }
+        }
+        void pl1Own(int mask)
+        {
+            const SceUID self = sceKernelGetThreadId();
+            std::lock_guard<std::mutex> lock(g_slotMutex);
+            for (int i = 0; i < g_slotCount.load(std::memory_order_relaxed); ++i)
+                if (g_slots[i].id == self && g_slots[i].pl1Mask)
+                    g_slots[i].pl1Mask = g_slots[i].todayMask = mask;
         }
         // Round 100: every noted thread of a kind at priority `prio` (0: the
         // one place() left it at); threads placed later keep place()'s.
@@ -1817,6 +1898,8 @@ namespace native_renderer
         int k3Count() { return g_slotCount.load(std::memory_order_acquire); }
 #else
         void place(Kind) {}
+        void pl1Apply(bool) {}
+        void pl1Own(int) {}
         void setKindPriority(Kind, int) {}
         void sample() {}
         int line(char *out, size_t room, double, bool, bool)
