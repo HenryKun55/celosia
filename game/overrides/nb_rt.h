@@ -91,9 +91,42 @@ namespace nb
     inline float nearest(double q) { return (float)asdouble(asbits(q) + 0x10000000u); }
     inline float fdiv(float a, float b)
     {
-        if (__builtin_expect(b == 0.0f, 0))
+        if (__builtin_expect(((uint32_t)asint(b) & 0x7F800000u) == 0u, 0)) // (round ZL2: a denormal divisor is a zero too, as ps2FpuDivide's ps2FloatIsZero; b == 0.0f missed it)
             return (asint(a) ^ asint(b)) < 0 ? -kFltMax : kFltMax;
         return nearest((double)a / (double)b);
+    }
+    // Round ZL2 (docs/decomp_zl2.md): the FPU's add / sub as the recompiled code makes them (ps2_runtime_macros.h ps2FpuAdd / Sub):
+    // when the magnitudes subtract (an add of opposite signs, a sub of equal signs) the PS2's adder keeps of the smaller operand only
+    // the bits down to half a unit of the larger one's last place (ps2FpuAlignOperandsRef), then the sum truncates; when they add,
+    // the alignment changes nothing in round toward zero (round 29's proof), so the plain operation. The operands are fin()'s: finite,
+    // so the result's clamp is the identity (a finite sum truncates to at most FLT_MAX). Written by nb_decomp.py for the functions
+    // ZL2_EXACT names (plain + / - elsewhere, NB1's choice).
+    __attribute__((always_inline)) inline void palign(float &a, float &b)
+    {
+        uint32_t ua = (uint32_t)asint(a), ub = (uint32_t)asint(b);
+        const int32_t d = (int32_t)((ua >> 23) & 0xFFu) - (int32_t)((ub >> 23) & 0xFFu);
+        if (d >= 25)
+            ub &= 0x80000000u;
+        else if (d > 0)
+            ub &= 0xFFFFFFFFu << (d - 1);
+        else if (d <= -25)
+            ua &= 0x80000000u;
+        else if (d < 0)
+            ua &= 0xFFFFFFFFu << (-d - 1);
+        a = asfloat(ua);
+        b = asfloat(ub);
+    }
+    __attribute__((always_inline)) inline float padd(float a, float b)
+    {
+        if ((asint(a) ^ asint(b)) < 0)
+            palign(a, b);
+        return a + b;
+    }
+    __attribute__((always_inline)) inline float psub(float a, float b)
+    {
+        if ((asint(a) ^ asint(b)) >= 0)
+            palign(a, b);
+        return a - b;
     }
     inline float fabs_(float a) { return __builtin_fabsf(a); }
     inline float fsqrt(float a) // (round NB8: an exponent of 255, which the recompiled sqrt.s takes as infinity: the largest float)
