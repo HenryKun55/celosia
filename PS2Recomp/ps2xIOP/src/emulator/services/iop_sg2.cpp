@@ -176,9 +176,13 @@ namespace ps2x::iop::detail
                 audio_stats::raiseMax(audio_stats::statusGapMaxUs, now - m_lastStatusUs);
                 if (now - m_lastStatusUs > 50000u)
                     audio_stats::statusGapsOver50.fetch_add(1, std::memory_order_relaxed);
+                if (now - m_lastStatusUs < 4000u)
+                    audio_stats::statusBunched.fetch_add(1, std::memory_order_relaxed);
             }
             m_lastStatusUs = now;
         }
+        // Round AU1: one request a sound tick; the commands that follow are that tick's (the mixer's sound time).
+        ++m_ticks;
         if (audio_stats::sg2q139())
         {
             // Round 139: no wait for the audio thread's piece.
@@ -191,6 +195,7 @@ namespace ps2x::iop::detail
             {
                 ++m_deferredRun;
                 pendLock();
+                m_pending.insert(m_pending.end(), {kTickStamp, m_ticks, 0u, 0u}); // (round AU1: the tick they belong to)
                 m_pending.insert(m_pending.end(), command, command + words);
                 m_pendingReply = true;
                 std::memcpy(replyOut, m_replyOut.data(), m_replyOut.size());
@@ -211,6 +216,7 @@ namespace ps2x::iop::detail
                 }
                 m_deferredRun = 0u;
                 drainPending(); // what an earlier request left, first
+                m_mixer.setTick(m_ticks);
                 for (size_t i = 0; i + 4u <= words; i += 4u)
                     runCommand(&command[i]);
                 fillReply();
@@ -225,6 +231,7 @@ namespace ps2x::iop::detail
         auto lock = m_mixer.holdSpinning();
         const uint64_t got = audio_stats::nowUs();
         audio_stats::rpcLockUs.fetch_add(got - asked, std::memory_order_relaxed);
+        m_mixer.setTick(m_ticks);
         for (size_t i = 0; i + 4u <= words; i += 4u)
             runCommand(&command[i]);
         fillReply();
@@ -506,6 +513,9 @@ namespace ps2x::iop::detail
                 setParam(0x801u, 0xFFFCu);
             }
             break;
+        case kTickStamp: // round AU1: a deferred request's tick
+            m_mixer.setTick(a);
+            break;
         default: // 0, 0x12 (transfer interrupt handler off), 0x17
             break;
         }
@@ -525,9 +535,26 @@ namespace ps2x::iop::detail
             if (m_transfer == 2)
                 m_transfer = 0;
         }
-        for (uint32_t core = 0; core < 2u; ++core)
-            for (uint32_t v = 0; v < 24u; ++v)
-                put((core * 24u + v) * 4u, getParam(core | (v << 1u) | 0x500u));
+        // ENVX (getParam 0x500), at the tick's sound time (round AU1: SoundMixer::envelopeAt).
+        uint64_t low = 0;
+        for (uint32_t i = 0; i < 48u; ++i)
+        {
+            bool lagging = false;
+            const uint16_t level = m_mixer.envelopeAt(static_cast<int>(i), lagging);
+            put(i * 4u, level);
+            if (lagging)
+            {
+                audio_stats::au1Lagging.fetch_add(1, std::memory_order_relaxed);
+                if (m_mixer.envelope(static_cast<int>(i)) < 2u)
+                {
+                    low |= uint64_t{1} << i;
+                    audio_stats::au1Low.fetch_add(1, std::memory_order_relaxed);
+                    if (level >= 2u)
+                        audio_stats::au1Saved.fetch_add(1, std::memory_order_relaxed);
+                }
+            }
+        }
+        audio_stats::lagMask.store(low, std::memory_order_relaxed);
         for (uint32_t i = 0; i < 48u; ++i) // 0x2518
             put(0xC0u + i * 4u, static_cast<uint32_t>(m_streams[i].position));
         streamTick();

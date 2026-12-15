@@ -8,6 +8,9 @@
 #include "sound_notes.h"
 
 #include "old_call.h"
+#include "ps2x/iop/audio_stats.h"
+
+#include <algorithm>
 
 namespace sound_streams
 {
@@ -107,12 +110,61 @@ namespace sound_streams
             const Moment now(c);
             fadeFrame();
         }
+        // Round AU1 (measuring, SOTC_AUDIO_LOG on): how much sound each playing stream's voices have ahead of them before
+        // the first ring region whose disc load is not in yet (asked of the loader or still held for the next send).
+        void aheadCheck(OldCall &c)
+        {
+            namespace as = ps2x::iop::audio_stats;
+            const int ringBytes = static_cast<int>(c.read<uint32_t>(kRingBytes));
+            for (int i = 0; i < kStreams; ++i)
+            {
+                const Stream &s = stream(i);
+                if (!s.used || s.state != State::Playing || s.held || ringBytes <= 0 || s.head.rate <= 0 || s.head.channels <= 0)
+                    continue;
+                int voice = -1;
+                for (int v = 0; v < kVoices && voice < 0; ++v)
+                    if (s.voices >> v & 1u)
+                        voice = v;
+                if (voice < 0)
+                    continue;
+                const int now = sound_notes::streamPlace(voice);
+                int ahead = ringBytes;
+                bool starved = false;
+                auto look = [&](int p) {
+                    const Piece &piece = s.pieces[p];
+                    if (piece.sectors == 0)
+                        return;
+                    const int start = static_cast<int>(piece.at - s.ring), length = piece.sectors * kSector;
+                    const int distance = ((start - now) % ringBytes + ringBytes) % ringBytes;
+                    if (distance > ringBytes - length)
+                        starved = true; // the voice is inside it
+                    ahead = std::min(ahead, distance);
+                };
+                for (int p = s.waiting; p >= 0; p = s.pieces[p].next)
+                    look(p);
+                for (int p = s.asked; p >= 0; p = s.pieces[p].next)
+                    if (!env::loaded(i, p))
+                        look(p);
+                as::streamChecks.fetch_add(1, std::memory_order_relaxed);
+                if (starved)
+                    as::streamStarved.fetch_add(1, std::memory_order_relaxed);
+                // ring bytes a second: rate x channels x 16 / 28 (ADPCM)
+                const double perSecond = static_cast<double>(s.head.rate) * s.head.channels * 16.0 / 28.0 * std::max(1, s.pitch) / 100.0;
+                const uint64_t ms = starved ? 0u : static_cast<uint64_t>(static_cast<double>(ahead) * 1000.0 / perSecond);
+                uint64_t old = as::streamAheadMinMs.load(std::memory_order_relaxed);
+                while (ms < old && !as::streamAheadMinMs.compare_exchange_weak(old, ms, std::memory_order_relaxed))
+                {
+                }
+            }
+        }
         void mainTurn(OldCall &c)
         {
             const Moment now(c);
             if (const uint32_t music = c.read<uint32_t>(kMusicFrame)) // the music code's turn comes with ours
                 c.call(music, {0u});
             frame();
+            if (ps2x::iop::audio_stats::level() != 0)
+                aheadCheck(c);
         }
     }
 

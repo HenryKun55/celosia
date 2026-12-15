@@ -5586,6 +5586,23 @@ namespace sotc_native
                      mx(as::otherReadMaxUs), (d(&Totals::iopReads) + d(&Totals::otherReads)) ? d(&Totals::wakeUs) / 1000.0 / (d(&Totals::iopReads) + d(&Totals::otherReads)) : 0.0,
                      mx(as::wakeMaxUs), d(&Totals::cacheHits), d(&Totals::cacheBytes) / 1024.0, (unsigned long long)queueMax, (unsigned long long)adpcmMax,
                      (unsigned long long)adpcmJobs, adpcmJobs ? adpcmWaitUs / 1000.0 / adpcmJobs : 0.0, adpcmWaitMaxUs / 1000.0, (unsigned long long)busyFrames);
+        {
+            // Round AU1 (docs/decomp_au1.md): the sound ticks' bursts, the voices' sound time, the died-away test, the streams' lead.
+            static uint64_t a0[9] = {};
+            const uint64_t a[9] = {as::status.load(std::memory_order_relaxed), as::statusBunched.load(std::memory_order_relaxed),
+                                   as::au1Lagging.load(std::memory_order_relaxed), as::au1Low.load(std::memory_order_relaxed),
+                                   as::au1Saved.load(std::memory_order_relaxed), as::au1OffEarly.load(std::memory_order_relaxed),
+                                   as::deaths.load(std::memory_order_relaxed), as::earlyDeaths.load(std::memory_order_relaxed),
+                                   as::streamStarved.load(std::memory_order_relaxed)};
+            const uint64_t ahead = as::streamAheadMinMs.exchange(~0ull, std::memory_order_relaxed);
+            native_renderer::logf("[au1] %.1f s: ticks %llu (bunched %llu) | voices behind the tick %llu (mix level < 2: %llu, kept %llu) key offs early %llu"
+                                  " | died away %llu (behind the tick %llu) | streams ahead min %lld ms, starved %llu | retrig %llu | au1 %d\n",
+                                  secs, (unsigned long long)(a[0] - a0[0]), (unsigned long long)(a[1] - a0[1]), (unsigned long long)(a[2] - a0[2]),
+                                  (unsigned long long)(a[3] - a0[3]), (unsigned long long)(a[4] - a0[4]), (unsigned long long)(a[5] - a0[5]),
+                                  (unsigned long long)(a[6] - a0[6]), (unsigned long long)(a[7] - a0[7]), ahead == ~0ull ? -1ll : (long long)ahead,
+                                  (unsigned long long)(a[8] - a0[8]), d(&Totals::retrig), as::au1On() ? 1 : 0);
+            std::copy(a, a + 9, a0);
+        }
         loaderReport(now);
         last = now;
         before = t;

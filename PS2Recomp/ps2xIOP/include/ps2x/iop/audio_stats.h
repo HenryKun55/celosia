@@ -186,6 +186,29 @@ namespace ps2x::iop::audio_stats
         return v;
     }
     inline std::atomic<uint64_t> reverbFlushes[2]{};
+    // Round AU1 (docs/decomp_au1.md, the [au1] line): the sound ticks' timing and the voices' sound time.
+    // statusBunched: status requests (sound ticks) less than 4 ms after the one before (a burst of VBlank ticks at the
+    // end of a slow frame). au1Lagging: ENVX replies of a voice keyed on within 8 ticks whose tick's frames were not
+    // mixed yet (au1Low: of those, the mix's own level below 2: the game's "died away" test would end the note; au1Saved:
+    // of those, the level worked out at the tick's time 2 or more: a note SOTC_AU1 kept). au1OffEarly: key offs that
+    // came before the frames since their key on's tick were mixed (held with SOTC_AU1). lagMask: the voices whose last
+    // reply was au1Low (bit per voice), read by the game's died-away test: deaths, earlyDeaths (of those, au1Low ones).
+    inline std::atomic<uint64_t> statusBunched{0}, au1Lagging{0}, au1Low{0}, au1Saved{0}, au1OffEarly{0}, deaths{0}, earlyDeaths{0};
+    inline std::atomic<uint64_t> lagMask{0};
+    // SOTC_AU1=0: the round's kill switch (SoundMixer::envelopeAt / keyOff as before). Read at the first use.
+    inline bool au1On()
+    {
+        static const bool on = []
+        {
+            const char *value = std::getenv("SOTC_AU1");
+            return !(value && std::atoi(value) == 0);
+        }();
+        return on;
+    }
+    // The streamed pieces (sound_streams): the least time of sound the voices had ahead of them before reaching a ring
+    // region whose disc load was not in yet (ms, since the last line; ~0: none pending), and refills that found the voice
+    // already in such a region (it plays old data).
+    inline std::atomic<uint64_t> streamAheadMinMs{~0ull}, streamStarved{0}, streamChecks{0};
     inline void setMix90Voice(bool on) { g_mix90Voice.store(on ? 1 : 0, std::memory_order_relaxed); }
     inline void setMix90Core(bool on) { g_mix90Core.store(on ? 1 : 0, std::memory_order_relaxed); }
 }
