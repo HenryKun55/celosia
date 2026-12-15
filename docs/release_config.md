@@ -36,9 +36,10 @@ classification is `docs/switches.md`.
   (default 1; 0 = the old map, 2 = cores 1 + 3; A/B name `pl1cores`).
 - **Fight GPU: loads, stores and lean programs** (round GX2, docs/decomp_gx2.md, the Vita): the picture's last scene (the bloom's add)
   loads no depth (`SOTC_GX2_LAST`), the scene before it stores none (`SOTC_GX2_STORE`), the background's guarded cut-out draws
-  through lean AT programs (`SOTC_GX2_BG`), the plain soft draws through the particles' program (`SOTC_GX2_SOFT`), and both
-  without the vertex fog's mix where there is no vertex fog (`SOTC_GX2_NOFOG`). The same pixels (frozen-frame compare, 0 differ).
-  On with no env; `=0` turns each off (A/B names `gx2last`, `gx2store`, `gx2bg`, `gx2soft`, `gx2nofog`, all five `gx2all`).
+  through lean AT programs (`SOTC_GX2_BG`), the plain soft draws through the particles' program (`SOTC_GX2_SOFT`). The same pixels
+  (frozen-frame compare, 0 differ). On with no env; `=0` turns each off (A/B names `gx2last`, `gx2store`, `gx2bg`, `gx2soft`, all
+  `gx2all`). **Off with no env:** `SOTC_GX2_NOFOG=1` (both without the vertex fog's mix where there is no vertex fog: may move a pixel
+  by one level on the console's half floats; A/B `gx2nofog` with the =1).
   Debug: `SOTC_GL_FREEZE_BLUR=1` freezes the first frame with a screen blur.
 - **The A/B is a measuring layer** (round GP2): `SOTC_AB_FLAG`'s windows hold switches apart from the player's settings; the menu
   shows and changes the player's values and settings.cfg keeps them (before GP2 a save during a window kept the window's value).

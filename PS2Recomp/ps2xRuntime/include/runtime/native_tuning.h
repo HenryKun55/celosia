@@ -636,7 +636,7 @@ namespace native_renderer
         bool gx1Empty = true;
         bool gx1Depth = false;
 #endif
-        // Round GX2 (docs/decomp_gx2.md, the Vita GPU; all the same pixels):
+        // Round GX2 (docs/decomp_gx2.md, the Vita GPU; the same pixels but gx2NoFog):
         // gx2Last: the picture's last scene (begun by the bloom's add after the
         // bloom mask) does not load the depth / stencil when nothing left in it
         // tests depth (gx1Depth's setting came after that scene had begun: it
@@ -648,8 +648,11 @@ namespace native_renderer
         // through AT programs of their own: the guard kept, the cut-out's sides
         // from the CPU (GX1's AT without NOSCREEN). SOTC_GX2_BG=0/1; A/B `gx2bg`.
         // gx2NoFog: those programs and gx2Soft's without the vertex fog's mix
-        // when the draw has no vertex fog (its factor is w / w). SOTC_GX2_NOFOG;
-        // A/B `gx2nofog`.
+        // when the draw has no vertex fog (its factor is w / w). Default OFF:
+        // the programs take w x rcp(z) in half floats (shader log), which can be
+        // 1 - 2^-11 rather than 1, so a pixel may move by a level on the
+        // console (0 pixels in Vita3K's frozen frames, which do not prove the
+        // console's half floats). SOTC_GX2_NOFOG=1; A/B `gx2nofog`.
         // gx2Soft: a draw that is not a particle but took the plain SOFT AT
         // program (one-level read, the cut-out at 0.02, no alpha-test pass)
         // goes through GP1's particle program (the same arithmetic with the
@@ -658,7 +661,7 @@ namespace native_renderer
         bool gx2Last = true;
         bool gx2Store = true;
         bool gx2Bg = true;
-        bool gx2NoFog = true;
+        bool gx2NoFog = false; // (default off: see above)
         bool gx2Soft = true;
 #else
         bool gx2Last = false;

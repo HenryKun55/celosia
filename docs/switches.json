@@ -19637,9 +19637,9 @@
   ]
  },
  "SOTC_GX2_NOFOG": {
-  "class": "A",
-  "default_now": "on on the Vita (Tuning default; off on the Mac: no CG programs / vitaGL keep there)",
-  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx2nofog, group gx2all)",
+  "class": "F",
+  "default_now": "off (Tuning default false; SOTC_GX2_NOFOG=1 turns it on)",
+  "proposed_default": "off until a console frozen-frame / picture check: may move a pixel by one level on the console",
   "files": [
    "game/overrides/sotc_native.cpp",
    "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
@@ -19647,9 +19647,9 @@
    "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
   ],
   "round": "GX2",
-  "evidence": "gx2bg's and gx2soft's programs without the vertex fog's mix for draws without vertex fog (the factor is w / w), as GP1's PFOG 0: guard plain 21 -> 15 lines after PHAS, particle 18 -> 12. 0 pixels differ in Vita3K's frozen frames.",
+  "evidence": "gx2bg's and gx2soft's programs without the vertex fog's mix for draws without vertex fog (the factor is w / w), as GP1's PFOG 0: guard plain 21 -> 15 lines after PHAS, particle 18 -> 12. Vita3K frozen frames: 0 pixels differ, but the programs take w x rcp(z) in half floats (shader log), which can be 1 - 2^-11 on the console: a pixel may move by one level there. Default off (a pixel-changing candidate); its A/B needs SOTC_GX2_NOFOG=1 in env.txt.",
   "role": "switch",
-  "console": "A/B with SOTC_AB_FLAG=gx2nofog (or gx2all; its windows turn it off)",
+  "console": "A/B with SOTC_GX2_NOFOG=1 SOTC_AB_FLAG=gx2nofog (without the =1 the A/B is A/A)",
   "docs": [
    "docs/decomp_gx2.md",
    "docs/release_config.md"
