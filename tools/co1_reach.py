@@ -255,13 +255,23 @@ def held_labels():
     return {int(a, 16) for p in glob.glob(OVR + '/*.cpp') for a in reg.findall(nocom(open(p, errors='replace').read()))}
 
 
+def remade_natives():
+    """Round GB2: {address} of the SOTC_REMADE registrations (the native answers its function's dead stub too)."""
+    reg = re.compile(r'SOTC_REMADE\(\s*(0x[0-9A-Fa-f]+)u?\s*,')
+    return {int(a, 16) for p in glob.glob(OVR + '/*.cpp') for a in reg.findall(nocom(open(p, errors='replace').read()))}
+
+
 def keep(run):
     """Everything that must keep its generated body (and a lifted function its label line): {symbol: why}."""
     slot = slots(run)
     starts = {a: s for a, s in slot.items() if a == entry(s)}
     out = {}
+    # (round GB2: not a function a SOTC_REMADE native holds: its left-out body's stub runs that native (sotc_decomp.cpp,
+    # ps2xDeadGenerated: remade()), so a hook that saved the slot's old entry still runs the native)
+    rem = remade_natives()
     for a, b in hooked(starts).items():
-        out[starts[a]] = 'named in a file that installs hooks: ' + b
+        if a not in rem:
+            out[starts[a]] = 'named in a file that installs hooks: ' + b
     again = remade()
     for s in fallbacks():
         if entry(s) not in again:  # (DeleteCollisionFinder: recompiled() gives round CW1's function)
