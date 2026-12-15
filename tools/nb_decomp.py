@@ -85,6 +85,9 @@ class St:
 
 
 TERMS = {'return', 'break', 'continue', 'goto'}
+# round ZL2 (docs/decomp_zl2.md): ZL2_EXACT=<file>[,<file>...] (hex addresses, '#' comments): functions whose FPU add / sub are written
+# as the PS2's adder makes them (nb_rt.h padd / psub: the operand alignment), not as plain C; bit-exact against the recompiled body
+EXACT = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL2_EXACT', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}
 
 
 def ends(body):
@@ -1303,6 +1306,8 @@ class Func:
             return ('asfloat(%s)' % s.asu(s.low(a[0]))[0], 20, 'f')
         if op in ('fadd', 'fsub', 'fmul') and v.k == 'vu':  # (round NB8: VU0's arithmetic, nb_rt.h)
             return ('%s(%s, %s)' % ({'fadd': 'vuadd', 'fsub': 'vusub', 'fmul': 'vumul'}[op], s.ex(a[0])[0], s.ex(a[1])[0]), 20, 'f')
+        if op in ('fadd', 'fsub') and s.f.addr in EXACT:  # (round ZL2: the PS2 adder's alignment, nb_rt.h padd / psub)
+            return ('%s(%s, %s)' % ({'fadd': 'padd', 'fsub': 'psub'}[op], s.ex(a[0])[0], s.ex(a[1])[0]), 20, 'f')
         if op in ('fadd', 'fsub', 'fmul'):
             sym, p = {'fadd': ('+', 12), 'fsub': ('-', 12), 'fmul': ('*', 13)}[op]
             x, y = s.ex(a[0]), s.ex(a[1])
@@ -3326,6 +3331,12 @@ def main():
     cand = pickle.load(open(a.candfile, 'rb')) if a.candfile else D.candidates()
     if a.only:
         cand = {int(x, 16) for x in a.only.split(',')}
+    # round ZL2 (docs/decomp_zl2.md): ZL2_ADD=<file>[,<file>...] (hex addresses, one per line, '#' comments) adds functions to the
+    # candidates of a whole apply: round ZL1b's natives (written by --only on hand slots whose lifted copies it deleted) and the A half's
+    # lifted functions whose slot only a site list names, converted with every other native so the calls between them and the apply's
+    # natives are direct (kind nb), not through slots
+    for p in filter(None, os.environ.get('ZL2_ADD', '').split(',')):
+        cand |= {int(l.split()[0], 16) for l in open(p) if l.strip() and l[0] != '#'}
     D.run(cand)
     print('%d of %d converted' % (len(D.text), len(cand)))
     if os.environ.get('NB6_CENSUS'):

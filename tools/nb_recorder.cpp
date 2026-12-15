@@ -2,8 +2,11 @@
 // six calls of each in every phase of a run) and writes RAM dumps, the input of tools/nb_unittest.py and tools/nb_linked.py.
 // Use: copy it into a snapshot of game/overrides, call nb1rec::install(runtime) at the end of sotc_decomp.cpp's registration, build, and run with
 // NB1_REC=<n>,<m> (a RAM dump after n and after m calls of 0x10f6d48, about 5 a frame). Files: ux0:data/celosia/nb1rec.bin, nb1ram<k>.bin, nb1slots.txt.
+// Round ZL2 (docs/decomp_zl2.md): NB1_REC_N=<k> records the first k calls of each function per phase (default 6); NB1_REC_FRAMES=1 reads
+// NB1_REC's numbers as game frames (ps2_stats::vif1Chains), so the dumps come at the route's frames whatever the list holds.
 #include "ps2_runtime.h"
 #include "ps2_runtime_macros.h"
+#include "runtime/ps2_stats.h"
 #include <cstdio>
 #include <cstdlib>
 #include <mutex>
@@ -28,6 +31,8 @@ namespace nb1rec
     static std::mutex g_m;
     static FILE *g_f = nullptr;
     static uint32_t g_phase = 0, g_light = 0, g_dumpAt[4] = {}, g_dumps = 0;
+    static uint32_t g_maxN = 6;     // (ZL2: NB1_REC_N)
+    static bool g_byFrame = false;  // (ZL2: NB1_REC_FRAMES)
     static inline E &slot(uint32_t a)
     {
         uint32_t i = (a >> 3) * 2654435761u >> 17;
@@ -53,13 +58,18 @@ namespace nb1rec
         const uint32_t a = ctx->pc;
         E &e = slot(a);
         if (e.addr != a) { std::fprintf(stderr, "[nb1rec] bad pc %08x\n", (unsigned)a); std::abort(); }
-        if (a == 0x10f6d48u)
+        if (g_byFrame)
+        {
+            const uint64_t fr = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+            if (g_phase < 4u && g_dumpAt[g_phase] && fr >= g_dumpAt[g_phase]) { std::lock_guard<std::mutex> l(g_m); if (g_phase < 4u && fr >= g_dumpAt[g_phase]) dump(rdram, rt); }
+        }
+        else if (a == 0x10f6d48u)
         {
             ++g_light;
             if (g_phase < 4u && g_dumpAt[g_phase] && g_light >= g_dumpAt[g_phase]) { std::lock_guard<std::mutex> l(g_m); dump(rdram, rt); }
         }
         ++e.total;
-        if (e.n < 6u && g_f)
+        if (e.n < g_maxN && g_f)
         {
             std::lock_guard<std::mutex> l(g_m);
             ++e.n;
@@ -85,6 +95,8 @@ namespace nb1rec
         unsigned d[4] = {};
         std::sscanf(e, "%u,%u,%u,%u", &d[0], &d[1], &d[2], &d[3]);
         for (int i = 0; i < 4; ++i) g_dumpAt[i] = d[i];
+        if (const char *k = std::getenv("NB1_REC_N")) g_maxN = (uint32_t)std::atoi(k);
+        if (const char *k = std::getenv("NB1_REC_FRAMES")) g_byFrame = k[0] == '1';
         g_f = std::fopen("ux0:data/celosia/nb1rec.bin", "wb");
         uint32_t n = 0;
         for (uint32_t a : kAll)

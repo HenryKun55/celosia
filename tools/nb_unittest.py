@@ -443,8 +443,11 @@ static void fpmode()
 #endif
 }
 struct Stat { uint64_t calls, bad, fdiff; double maxrel; int side; };
+// round ZL2: NBUT_EXACT=1 at run time: a float word must be bit-equal too (every difference is BAD, with its place)
+static const bool g_exactF = [] { const char *e = std::getenv("NBUT_EXACT"); return e && e[0] == '1'; }();
 static bool closeF(uint32_t a, uint32_t b, double &rel)
 {
+    if (g_exactF) return false;
     float x, y; std::memcpy(&x, &a, 4); std::memcpy(&y, &b, 4);
     const uint32_t ea = a >> 23 & 255, eb = b >> 23 & 255;
     if (ea == 255 || eb == 255) return false;
@@ -642,6 +645,7 @@ int main(int argc, char **argv)
         if (r.st.bad) { ++fb; recbad += r.recs > 0; }
         if (r.state != 2) { ++dead; std::printf("STOPPED %08x %s after %llu calls (%s): %s, signal %d\n", kFns[k].addr, kFns[k].name, (unsigned long long)r.st.calls, r.recs ? "recorded" : "synthetic", r.st.side == 1 ? "in the generated body" : r.st.side == 2 ? "IN THE NATIVE" : "between", r.sig); }
         if (r.st.maxrel > 1e-6) std::printf("FLOAT %08x %s max rel %.2e\n", kFns[k].addr, kFns[k].name, r.st.maxrel);
+        if (r.st.fdiff) std::printf("FDIFF %08x %s %llu float words in %llu calls, max rel %.2e\n", kFns[k].addr, kFns[k].name, (unsigned long long)r.st.fdiff, (unsigned long long)r.st.calls, r.st.maxrel); // (round ZL2)
     }
     std::printf("[nbut] functions %d (%llu with recorded calls), calls %llu (%llu recorded, %llu on hardware or unaligned addresses left out), bad %llu in %llu functions (%llu recorded), stopped %llu, float words that differ %llu, max rel %.2e\n", N,
                 (unsigned long long)recfn, (unsigned long long)calls, (unsigned long long)rc, (unsigned long long)hw, (unsigned long long)bad, (unsigned long long)fb, (unsigned long long)recbad, (unsigned long long)dead, (unsigned long long)fd, mr);
