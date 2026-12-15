@@ -213,9 +213,6 @@ uint64_t setAttainmentPosAndDirPos(uint32_t a0, uint32_t a1, uint32_t a2, uint32
 uint64_t setAttainmentPosAndDirPosAndLock(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t getPointDataByAreaIdx(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t getSCRDataCtrlWork(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t reg(int r); // (nb_rt.cpp: a register of the running thread's register file, as the last call through a slot left it)
-float freg(int r);
-uint32_t dyn(uint32_t target, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t ra); // (nb_rt.cpp)
 }
 
 // the natives (nb_decomp.py nb_native.h)

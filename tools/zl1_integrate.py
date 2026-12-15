@@ -65,11 +65,15 @@ def main():
     inl = inl.split('\n', 1)[1] if inl.startswith('//') else inl
     h = [head % ('nb_%s.h' % tag), '#pragma once\n#include "nb_native.h"\n\nnamespace nb\n{\nnamespace %s\n{\n' % tag]
     h.append('// the objects and globals (nb_decomp.py nb_structs.h)\n' + using(body_of(st, 'nb_structs.h'), inner))
-    h.append('// the boundary (nb_decomp.py nb_bound.h)\n' + using(body_of(bh, 'nb_bound.h'), inner))
+    # (the declarations nb_bound.h has of nb_rt.cpp's functions, slot::reg / freg / dyn, stay the NB apply's: found through the using)
+    bc = open(os.path.join(so, 'nb_bound.cpp')).read()
+    defined = set(re.findall(r'(?m)^[A-Za-z][^\n;]*? (\w+)\([^\n;]*\) \{', bc))
+    bb = '\n'.join(l for l in body_of(bh, 'nb_bound.h').split('\n')
+                   if not (re.match(r'^[A-Za-z][\w:<> ]*[ &*](\w+)\(.*\);', l) and re.match(r'^[A-Za-z][\w:<> ]*[ &*](\w+)\(', l).group(1) not in defined))
+    h.append('// the boundary (nb_decomp.py nb_bound.h)\n' + using(bb, inner))
     h.append('// the natives (nb_decomp.py nb_native.h)\n' + decls + ('\n' + inl if inl.strip() else ''))
     h.append('}\n}\n')
     n = put(os.path.join(OV, 'nb_%s.h' % tag), '\n'.join(h))
-    bc = open(os.path.join(so, 'nb_bound.cpp')).read()
     b = bc.split('\n', 1)[1].replace('#include "nb_bound.h"\n', '#include "nb_%s.h"\n' % tag)
     b = b.replace('namespace nb\n{\n', 'namespace nb\n{\nnamespace %s\n{\n' % tag, 1)
     b = b.rstrip('\n') + '\n}\n'
