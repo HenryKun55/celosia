@@ -5,9 +5,11 @@
 // core and round D2's curveEvalD1 / curveD2 in the slot (none wrote the scratch registers or the frame; D2 also left out v0's
 // upper half of formats 0 and 12 and the out / channel overlap of format 12) and the generated body (retired).
 //
-// The body runs on a register file and a memory view (template Rf / the Mem below), not on the context: Rf is the context
-// itself for the slot (CtxFile) or a motion loop's own registers (motion_core.h), Mem reads / writes guest RAM by address
-// (main RAM directly, the rest through the runtime's slow paths, as the generated loads / stores do).
+// The body runs on a register file and a memory view (template Rf / the Mem below), not on the context: Rf is LocalFile (the
+// motion loops' registers on locals; round NB28: the slot's too, loaded from the context and stored back at its guest calls
+// and its end, so the link holds one exact body) or, for the fast path alone, the context (CtxFile, the slot) or round D3's
+// CurveFile; Mem reads / writes guest RAM by address (main RAM directly, the rest through the runtime's slow paths, as the
+// generated loads / stores do).
 //
 // a0 out, a1 the format (sltiu on its 64 bits), a2 the channel, a3 the key's index; v0 1 for a format with no data. The jump
 // table at 0x1193230 (module data) is read live, as the jr does. Formats (the table's targets):
@@ -152,7 +154,7 @@ namespace curve_core
         PS2_FORCE_INLINE const uint8_t *host(uint32_t a) const { return rdram + a; } // (a tested in main RAM)
     };
 
-    // The context as the register file (the slot).
+    // The context as the register file (the slot's prologue, fast path and epilogue).
     struct CtxFile
     {
         R5900Context *c;
@@ -167,8 +169,82 @@ namespace curve_core
         PS2_FORCE_INLINE float &vq() const { return c->vu0_q; }
         PS2_FORCE_INLINE uint16_t &st() const { return c->vu0_status; }
         PS2_FORCE_INLINE void setPc(uint32_t pc) const { c->pc = pc; }
-        PS2_FORCE_INLINE void flush() const {}
-        PS2_FORCE_INLINE void reload() const {}
+    };
+
+    // A register file on locals (round NB24's motion loops; round NB28 moved it here from motion_core.h): nothing escapes
+    // but what an out-of-line exact body reads. hi: the upper halves of r0-r7 (q / sq name only v0, a1, a2; s keeps them,
+    // as the context's 64-bit store does).
+    // sync (round NB28, the slot): the context the file stands for. Every register the exact body reads or writes is in
+    // the file: at, v0-a3 (128 bits), s0 / s1 / sp / ra (64 bits), f0-f15, fcr31, vf0-vf7, Q, the VU status. load / store
+    // copy all of them from / to the context, so at a guest call (flush, then reload) and at the end the context holds what
+    // the generated code leaves there. Null in the motion loops: they send the formats that call out to the slot.
+    struct LocalFile
+    {
+        mutable uint64_t gr[32] = {};
+        mutable uint64_t hi[8] = {};
+        mutable float fr[32] = {};
+        mutable uint32_t fc = 0u;
+        mutable __m128 v[8] = {_mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f)}; // vf0
+        mutable float qv = 0.0f;
+        mutable uint16_t stv = 0u;
+        R5900Context *sync = nullptr;
+        PS2_FORCE_INLINE uint64_t g(int r) const { return gr[r]; }
+        PS2_FORCE_INLINE uint32_t w(int r) const { return static_cast<uint32_t>(gr[r]); }
+        PS2_FORCE_INLINE void s(int r, uint64_t x) const { gr[r] = x; }
+        PS2_FORCE_INLINE __m128i q(int r) const { return _mm_set_epi64x(static_cast<int64_t>(hi[r]), static_cast<int64_t>(gr[r])); }
+        PS2_FORCE_INLINE void sq(int r, __m128i x) const
+        {
+            uint64_t h[2];
+            std::memcpy(h, &x, 16);
+            gr[r] = h[0];
+            hi[r] = h[1];
+        }
+        PS2_FORCE_INLINE float &f(int i) const { return fr[i]; }
+        PS2_FORCE_INLINE uint32_t &fcr() const { return fc; }
+        PS2_FORCE_INLINE __m128 &vf(int i) const { return v[i]; }
+        PS2_FORCE_INLINE float &vq() const { return qv; }
+        PS2_FORCE_INLINE uint16_t &st() const { return stv; }
+        PS2_FORCE_INLINE void setPc(uint32_t) const {}
+        PS2_FORCE_INLINE void flush() const
+        {
+            if (sync)
+                store();
+        }
+        PS2_FORCE_INLINE void reload() const
+        {
+            if (sync)
+                load();
+        }
+        [[gnu::noinline]] void load() const
+        {
+            for (int r = 1; r < 8; ++r)
+            {
+                std::memcpy(&gr[r], &sync->r[r], 8);
+                std::memcpy(&hi[r], reinterpret_cast<const uint8_t *>(&sync->r[r]) + 8, 8);
+            }
+            for (int r : {s0, s1, sp, ra})
+                gr[r] = Ps2GprU64(sync, r);
+            std::memcpy(fr, sync->f, 16 * 4);
+            fc = sync->fcr31;
+            std::memcpy(v, sync->vu0_vf, sizeof(v));
+            qv = sync->vu0_q;
+            stv = sync->vu0_status;
+        }
+        [[gnu::noinline]] void store() const
+        {
+            for (int r = 1; r < 8; ++r)
+            {
+                std::memcpy(&sync->r[r], &gr[r], 8);
+                std::memcpy(reinterpret_cast<uint8_t *>(&sync->r[r]) + 8, &hi[r], 8);
+            }
+            for (int r : {s0, s1, sp, ra})
+                Ps2SetGpr64(sync, r, gr[r]);
+            std::memcpy(sync->f, fr, 16 * 4);
+            sync->fcr31 = fc;
+            std::memcpy(sync->vu0_vf, v, sizeof(v));
+            sync->vu0_q = qv;
+            sync->vu0_status = stv;
+        }
     };
 
     // Exponent 255 in any of the eight words at p.
@@ -413,19 +489,6 @@ namespace curve_core
             }
         }
 
-        // ---- the body after the prologue (false: the jr went to a word that names no case). The fast path (P) inline:
-        // formats 3-6 and 12 whose channel passes the test; everything else the exact body, out of line (the slot's code
-        // stays small: the routes' keys are these formats).
-        template <bool P>
-        PS2_FORCE_INLINE bool body(uint64_t fmt, uint32_t index)
-        {
-            if constexpr (P)
-            {
-                if (fast(fmt, index))
-                    return true;
-            }
-            return exactBody(fmt, index);
-        }
         // Round NB25: noclone. Without it GCC's IPA-SRA made a local clone (exactBody.isra.0, internal linkage) of
         // Eval<LocalFile>'s instance in each unity object that runs a motion loop (dc2_chara's keys<false>, decomp_curve's
         // keys<true>): two 17 KB copies. A plain weak instance is one copy in the link.
@@ -675,11 +738,29 @@ namespace curve_core
         }
     };
 
-    // The function from its entry on a register file: ra / sp as the caller's jal leaves them. P: the fast path where its
-    // test holds. False: the jr went to an unknown word (the file flushed, the jump made).
-    template <bool P, class Rf>
-    PS2_FORCE_INLINE bool run(const Mem &m, const Rf &R)
+    // Every key the fast path does not take (P = false: every key), on LocalFile's exact body (the motion loops' instance:
+    // the one exact body in the link), the file loaded from the context and written back at the guest calls and the end.
+    // False: the jr went to an unknown word (the file flushed, the jump made).
+    [[gnu::noinline]] inline bool exactOnCtx(const Mem &m, uint32_t fsp, uint32_t out, uint32_t ch, uint64_t fmt, uint32_t index)
     {
+        LocalFile L;
+        L.sync = m.ctx;
+        L.load();
+        Eval<LocalFile> e{m, L, fsp, out, ch};
+        if (!e.exactBody(fmt, index))
+            return false;
+        L.store();
+        return true;
+    }
+
+    // The slot's function on the context, from its entry (ra / sp as the caller's jal leaves them): the prologue, the fast
+    // path (P: formats 3-6 / 12 whose channel passes the test) and the epilogue on the context, every other key on
+    // exactOnCtx (round NB28: the context's own exact body, 17 KB, is gone).
+    template <bool P>
+    PS2_FORCE_INLINE void eval(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const Mem m{rdram, ctx, runtime};
+        const CtxFile R{ctx};
         const uint32_t fsp = R.w(sp) - 0x40u;
         R.s(sp, sx(fsp));
         const uint64_t fmt = R.g(a1);
@@ -690,9 +771,15 @@ namespace curve_core
         m.put64(fsp + 0x28u, R.g(s1));
         R.s(s1, out);
         m.put64(fsp + 0x30u, R.g(ra));
-        Eval<Rf> e{m, R, fsp, static_cast<uint32_t>(out), static_cast<uint32_t>(chan)};
-        if (!e.template body<P>(fmt, R.w(a3)))
-            return false;
+        const uint32_t index = R.w(a3);
+        bool done = false;
+        if constexpr (P)
+        {
+            const Eval<CtxFile> e{m, R, fsp, static_cast<uint32_t>(out), static_cast<uint32_t>(chan)};
+            done = e.fast(fmt, index);
+        }
+        if (!done && !exactOnCtx(m, fsp, static_cast<uint32_t>(out), static_cast<uint32_t>(chan), fmt, index))
+            return;
         // 0x10ad034: the frame's reloads, jr ra
         const uint32_t s = R.w(sp);
         R.s(s0, m.u64(s + 0x20u));
@@ -701,13 +788,5 @@ namespace curve_core
         R.s(ra, r);
         R.s(sp, sx(s + 0x40u));
         R.setPc(static_cast<uint32_t>(r));
-        return true;
-    }
-
-    // The slot's function on the context.
-    template <bool P>
-    PS2_FORCE_INLINE void eval(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        run<P>(Mem{rdram, ctx, runtime}, CtxFile{ctx});
     }
 } // namespace curve_core

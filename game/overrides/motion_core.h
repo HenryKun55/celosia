@@ -88,29 +88,9 @@ namespace motion_core
     };
     PS2_FORCE_INLINE Guest guest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { return Guest{{rdram, ctx, runtime}}; }
 
-    // curve_core's register file on locals (nothing escapes: the compiler keeps what a later read needs in registers).
-    struct LocalFile
-    {
-        mutable uint64_t gr[32] = {};
-        mutable float fr[32] = {};
-        mutable uint32_t fc = 0u;
-        mutable __m128 v[8] = {_mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f)}; // vf0
-        mutable float qv = 0.0f;
-        mutable uint16_t stv = 0u;
-        PS2_FORCE_INLINE uint64_t g(int r) const { return gr[r]; }
-        PS2_FORCE_INLINE uint32_t w(int r) const { return static_cast<uint32_t>(gr[r]); }
-        PS2_FORCE_INLINE void s(int r, uint64_t x) const { gr[r] = x; }
-        PS2_FORCE_INLINE __m128i q(int r) const { return _mm_set_epi64x(0, static_cast<int64_t>(gr[r])); }
-        PS2_FORCE_INLINE void sq(int r, __m128i x) const { std::memcpy(&gr[r], &x, 8); }
-        PS2_FORCE_INLINE float &f(int i) const { return fr[i]; }
-        PS2_FORCE_INLINE uint32_t &fcr() const { return fc; }
-        PS2_FORCE_INLINE __m128 &vf(int i) const { return v[i]; }
-        PS2_FORCE_INLINE float &vq() const { return qv; }
-        PS2_FORCE_INLINE uint16_t &st() const { return stv; }
-        PS2_FORCE_INLINE void setPc(uint32_t) const {}
-        PS2_FORCE_INLINE void flush() const {}
-        PS2_FORCE_INLINE void reload() const {}
-    };
+    // curve_core's register file on locals (nothing escapes: the compiler keeps what a later read needs in registers; round
+    // NB28 moved it to curve_core.h, whose slot runs its exact body on it too).
+    using curve_core::LocalFile;
 
     constexpr uint32_t kCurve = 0x010AC6C8u, kKeys = 0x010B81F8u, kObjFrame = 0x010B1458u, kObjTrs = 0x010B59C0u,
                        kRootKey = 0x010AD048u, kBlendBase = 0x010B2790u, kRootFloat = 0x010B4478u, kRecover = 0x01193330u,
