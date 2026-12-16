@@ -117,7 +117,6 @@ namespace s3chara
     {
         uint64_t calls = 0, bones = 0, rigsMade = 0, rigMiss = 0, fallback = 0, jobs = 0, steals = 0, waits = 0, waitUs = 0, us = 0, offCalls = 0, offUs = 0;
         uint64_t onFrames = 0, offFrames = 0, lastOn = ~0ull, lastOff = ~0ull;
-        uint64_t keyJobs = 0;
     };
     Stats g_st;
     uint64_t g_logStart = 0;
@@ -132,7 +131,7 @@ namespace s3chara
             sum[state] += us;
             sq[state] += us * us;
         }
-    } g_time, g_keyTime; // the pose; the motion keys (keys122's decode, split or not)
+    } g_time; // the pose
 
     // =================================================================================================================
     // The S3 worker: one host thread, single-slot fork / join with work stealing.
@@ -792,11 +791,8 @@ namespace s3chara
         std::fprintf(stderr, "[s3keep] frame %llu: kept %.1f%% of %llu bones posed with a kept set\n", (unsigned long long)fr,
                      g_keptOf ? 100.0 * static_cast<double>(g_kept) / static_cast<double>(g_keptOf) : 0.0, (unsigned long long)g_keptOf);
         g_kept = g_keptOf = 0;
-        for (int cat = 0; cat < 2; ++cat)
         {
-            Timing &t = cat == 0 ? g_time : g_keyTime;
-            if (cat == 1)
-                t.frames[0] = g_time.frames[0], t.frames[1] = g_time.frames[1];
+            const Timing &t = g_time;
             double m[2], v[2];
             for (int k = 0; k < 2; ++k)
             {
@@ -804,15 +800,13 @@ namespace s3chara
                 v[k] = t.n[k] > 1 ? (t.sq[k] - t.n[k] * m[k] * m[k]) / (t.n[k] - 1.0) : 0.0;
             }
             const double se = std::sqrt((t.n[0] > 0 ? v[0] / t.n[0] : 0.0) + (t.n[1] > 0 ? v[1] / t.n[1] : 0.0));
-            std::fprintf(stderr, "[s3time] frame %llu: %s us a call off %.2f (%.0f calls) on %.2f (%.0f calls), z %.1f; ms a frame off %.4f on %.4f\n", (unsigned long long)fr,
-                         cat == 0 ? "pose" : "keys", m[0], t.n[0], m[1], t.n[1], se > 0 ? (m[0] - m[1]) / se : 0.0, t.frames[0] > 0 ? t.sum[0] / t.frames[0] / 1000.0 : 0.0,
+            std::fprintf(stderr, "[s3time] frame %llu: pose us a call off %.2f (%.0f calls) on %.2f (%.0f calls), z %.1f; ms a frame off %.4f on %.4f\n", (unsigned long long)fr,
+                         m[0], t.n[0], m[1], t.n[1], se > 0 ? (m[0] - m[1]) / se : 0.0, t.frames[0] > 0 ? t.sum[0] / t.frames[0] / 1000.0 : 0.0,
                          t.frames[1] > 0 ? t.sum[1] / t.frames[1] / 1000.0 : 0.0);
         }
-        std::fprintf(stderr, "[s3chk] frame %llu: key jobs %llu\n", (unsigned long long)fr, (unsigned long long)s.keyJobs);
         const Stats keep = s;
         s = Stats{};
         s.rigsMade = keep.rigsMade, s.rigMiss = keep.rigMiss;
-        s.keyJobs = keep.keyJobs;
         g_logStart = fr;
     }
 
@@ -881,24 +875,8 @@ namespace s3chara
     }
     bool timing() { return logEvery() > 0; }
 
-    // ---- keys122's split (decomp_char122.cpp: decodeRange over two channel ranges) ----
-    A9S_HOIST(int, a9s_s3_chara_v_932, envInt("SOTC_S3CHARA_KEYS_MIN", 24)); // round A9 sweep (a9sweep.h)
-    int keysMin()
-    {
-        return A9S_VAL(::a9sweep::on(), a9s_s3_chara_v_932, int, envInt("SOTC_S3CHARA_KEYS_MIN", 24));
-    }
-    int32_t keysSplitAt(PS2Runtime *runtime, int32_t n)
-    {
-        if (n < keysMin() || !on() || sotc_decomp::lane(runtime) != 0 || !jobsOn())
-            return 0;
-        jobs::kick();
-        ++g_st.keyJobs;
-        ++g_st.jobs;
-        return n / 2;
-    }
     void post(void (*fn)(void *), void *arg) { jobs::post(fn, arg); }
     void join() { jobs::join(); }
-    void keysTime(bool state, uint64_t us) { g_keyTime.add(state ? 1 : 0, static_cast<double>(us)); }
 
     // =================================================================================================================
     // Round W2 (w2, w2_chara.h, docs/decomp_w2.md): the pose with its normalisations batched, called by GetMotionMatrix's

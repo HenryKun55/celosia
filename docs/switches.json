@@ -14715,18 +14715,6 @@
    "docs/decomp_r1.md"
   ]
  },
- "SOTC_S3CHARA_KEYS_MIN": {
-  "class": "A",
-  "default_now": "value 24",
-  "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "game/overrides/s3_chara.cpp"
-  ],
-  "round": "S3",
-  "evidence": "tuning knob of SOTC_S3CHARA (class follows the parent)",
-  "parent": "SOTC_S3CHARA",
-  "role": "sub-knob"
- },
  "SOTC_S3CHARA_LOG": {
   "class": "D",
   "default_now": "value 0",

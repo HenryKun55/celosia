@@ -35,13 +35,11 @@ namespace t2b // round T2 (t2_bridge.cpp)
 }
 namespace s3chara
 {
-    int32_t keysSplitAt(PS2Runtime *runtime, int32_t n);
     void post(void (*fn)(void *), void *arg);
     void join();
     bool timing();
     bool on();
     uint64_t nowUs();
-    void keysTime(bool on, uint64_t us);
 }
 
 #include "ps2_runtime_macros.h"
