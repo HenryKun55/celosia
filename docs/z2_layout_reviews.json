@@ -1,0 +1,823 @@
+{
+  "schema_version": 1,
+  "layouts": [
+    {
+      "class_id": 2788,
+      "executable_sha256": "12a574f7ebe46b6c77b0e58c2f3baa4ffb2575acfee167220d6fca51de524e03",
+      "layout_signatures": [
+        "0b6332c5077886cb20779b45dfe4f49e0768b7ea288a591e39e8daf5afad103f",
+        "913d9e13152321ec10447b579adca1c08d30ac6b42ec33c09d6dd5e2fbcf2934"
+      ],
+      "corroborated_accesses": [
+        [
+          48,
+          4,
+          "i"
+        ],
+        [
+          52,
+          4,
+          "i"
+        ],
+        [
+          56,
+          4,
+          "i"
+        ],
+        [
+          64,
+          4,
+          "f"
+        ],
+        [
+          68,
+          4,
+          "i"
+        ],
+        [
+          72,
+          4,
+          "i"
+        ],
+        [
+          80,
+          4,
+          "f"
+        ],
+        [
+          92,
+          4,
+          "f"
+        ],
+        [
+          104,
+          4,
+          "f"
+        ],
+        [
+          112,
+          4,
+          "f"
+        ],
+        [
+          120,
+          4,
+          "f"
+        ],
+        [
+          128,
+          4,
+          "f"
+        ],
+        [
+          132,
+          4,
+          "f"
+        ],
+        [
+          168,
+          4,
+          "f"
+        ],
+        [
+          172,
+          4,
+          "f"
+        ],
+        [
+          204,
+          4,
+          "i"
+        ],
+        [
+          232,
+          4,
+          "i"
+        ],
+        [
+          260,
+          4,
+          "i"
+        ],
+        [
+          264,
+          4,
+          "i"
+        ],
+        [
+          268,
+          4,
+          "i"
+        ],
+        [
+          272,
+          4,
+          "f"
+        ],
+        [
+          276,
+          4,
+          "f"
+        ],
+        [
+          280,
+          4,
+          "f"
+        ],
+        [
+          288,
+          4,
+          "f"
+        ],
+        [
+          292,
+          4,
+          "f"
+        ],
+        [
+          296,
+          4,
+          "f"
+        ],
+        [
+          300,
+          4,
+          "f"
+        ]
+      ],
+      "minimum_corroborated_span_end": 304,
+      "review_scope": {
+        "census_nodes": 23,
+        "direct_census_records": 114,
+        "ghidra_requests": 113,
+        "confirmed_ghidra_requests": 104,
+        "confirmed_instruction_records": 105,
+        "corroborating_functions": 15,
+        "pending_shapes": {
+          "overlapping": 7,
+          "single_routine": 31
+        },
+        "pointer_relationships_pending_offsets": [
+          16,
+          24,
+          48,
+          52,
+          56,
+          60,
+          68,
+          72,
+          76,
+          204,
+          232
+        ],
+        "slots_without_direct_accesses": [
+          {
+            "entry": "0x01080b28",
+            "register": "a0",
+            "function": "GAMEUTIL_get_move_radi_from_yaw1_to_yaw2"
+          },
+          {
+            "entry": "0x01347180",
+            "register": "a0",
+            "function": "get_max_min_clip_base_pitch_nico_yaw_pitch_cntrl"
+          },
+          {
+            "entry": "0x01347bd8",
+            "register": "a0",
+            "function": "gamecore_sub_01347BD8"
+          }
+        ],
+        "pending_census_accesses": [
+          {
+            "entry": "0x01412550",
+            "register": "a0",
+            "offset": 0,
+            "width": 16,
+            "kind": "v",
+            "mode": "S"
+          },
+          {
+            "entry": "0x01347548",
+            "register": "a2",
+            "offset": 4,
+            "width": 4,
+            "kind": "f",
+            "mode": "L"
+          },
+          {
+            "entry": "0x01347548",
+            "register": "a2",
+            "offset": 8,
+            "width": 4,
+            "kind": "f",
+            "mode": "L"
+          },
+          {
+            "entry": "0x0138b918",
+            "register": "a0",
+            "offset": 8,
+            "width": 4,
+            "kind": "f",
+            "mode": "L"
+          },
+          {
+            "entry": "0x0138b918",
+            "register": "a0",
+            "offset": 12,
+            "width": 4,
+            "kind": "f",
+            "mode": "L"
+          },
+          {
+            "entry": "0x0138b918",
+            "register": "a0",
+            "offset": 16,
+            "width": 4,
+            "kind": "i",
+            "mode": "L"
+          },
+          {
+            "entry": "0x0138b918",
+            "register": "a0",
+            "offset": 20,
+            "width": 4,
+            "kind": "f",
+            "mode": "L"
+          },
+          {
+            "entry": "0x0138b918",
+            "register": "a0",
+            "offset": 24,
+            "width": 4,
+            "kind": "i",
+            "mode": "L"
+          },
+          {
+            "entry": "0x0138b918",
+            "register": "a0",
+            "offset": 28,
+            "width": 4,
+            "kind": "i",
+            "mode": "L"
+          }
+        ]
+      }
+    },
+    {
+      "class_id": 2874,
+      "executable_sha256": "12a574f7ebe46b6c77b0e58c2f3baa4ffb2575acfee167220d6fca51de524e03",
+      "layout_signatures": [
+        "589147a17d885273522dc75316b4406841f4f3a4ec8326b075cc9a59d70eed04",
+        "b90533541c6edaa6f2c23b9337612c9edc585fcca27f499d907a099fe432327d"
+      ],
+      "corroborated_accesses": [
+        [
+          0,
+          4,
+          "f"
+        ],
+        [
+          4,
+          4,
+          "f"
+        ],
+        [
+          8,
+          4,
+          "f"
+        ],
+        [
+          12,
+          4,
+          "f"
+        ],
+        [
+          16,
+          4,
+          "f"
+        ],
+        [
+          20,
+          4,
+          "i"
+        ],
+        [
+          56,
+          4,
+          "f"
+        ],
+        [
+          60,
+          4,
+          "f"
+        ],
+        [
+          176,
+          4,
+          "i"
+        ],
+        [
+          324,
+          4,
+          "i"
+        ],
+        [
+          328,
+          4,
+          "f"
+        ],
+        [
+          332,
+          4,
+          "i"
+        ],
+        [
+          492,
+          4,
+          "f"
+        ],
+        [
+          500,
+          4,
+          "f"
+        ],
+        [
+          504,
+          4,
+          "f"
+        ],
+        [
+          544,
+          4,
+          "i"
+        ],
+        [
+          608,
+          4,
+          "i"
+        ]
+      ],
+      "minimum_corroborated_span_end": 612,
+      "review_scope": {
+        "census_nodes": 32,
+        "direct_census_records": 153,
+        "ghidra_requests": 148,
+        "confirmed_ghidra_requests": 105,
+        "partially_confirmed_ghidra_requests": 4,
+        "confirmed_instruction_records": 110,
+        "partially_confirmed_instruction_records": 4,
+        "corroborating_functions": 16,
+        "pending_shapes": {
+          "overlapping": 50,
+          "single_routine": 12,
+          "vector_needs_second_confirmation": 13
+        },
+        "pointer_relationships_pending_offsets": [
+          20,
+          256
+        ],
+        "slots_without_direct_accesses": [
+          {
+            "entry": "0x01410c10",
+            "register": "a0",
+            "function": "constructor_camera_dist_to_look_at"
+          },
+          {
+            "entry": "0x01413b60",
+            "register": "a0",
+            "function": "CAM_reset_slope_cntrl"
+          },
+          {
+            "entry": "0x01413e90",
+            "register": "a0",
+            "function": "gamecore_sub_01413E90"
+          },
+          {
+            "entry": "0x0141aa08",
+            "register": "a1",
+            "function": "CAM_is_need_obstacle_avoid_ofst"
+          },
+          {
+            "entry": "0x0141ab80",
+            "register": "a0",
+            "function": "CAM_constructor_look_at_spring"
+          },
+          {
+            "entry": "0x0141ac08",
+            "register": "a0",
+            "function": "CAM_doit_look_at_spring"
+          },
+          {
+            "entry": "0x0141b1d0",
+            "register": "a1",
+            "function": "gamecore_sub_0141B1D0"
+          },
+          {
+            "entry": "0x0141b908",
+            "register": "a0",
+            "function": "gamecore_sub_0141B908"
+          },
+          {
+            "entry": "0x0141c300",
+            "register": "a0",
+            "function": "constructor_camera_view_angle_cntrl"
+          },
+          {
+            "entry": "0x014247e8",
+            "register": "a1",
+            "function": "get_game_camera_cur_mode"
+          }
+        ],
+        "pending_census_accesses": [
+          {
+            "entry": "0x01416db0",
+            "register": "a0",
+            "offset": 96,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01417530",
+            "register": "a1",
+            "offset": 96,
+            "width": 16,
+            "kind": "v",
+            "mode": "L",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01416db0",
+            "register": "a0",
+            "offset": 112,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01417530",
+            "register": "a1",
+            "offset": 112,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01416db0",
+            "register": "a0",
+            "offset": 128,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01416f10",
+            "register": "a0",
+            "offset": 128,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01416db0",
+            "register": "a0",
+            "offset": 192,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01417898",
+            "register": "a0",
+            "offset": 208,
+            "width": 8,
+            "kind": "i",
+            "mode": "L",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01417898",
+            "register": "a0",
+            "offset": 216,
+            "width": 8,
+            "kind": "i",
+            "mode": "L",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01417898",
+            "register": "a0",
+            "offset": 224,
+            "width": 8,
+            "kind": "i",
+            "mode": "L",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01417898",
+            "register": "a0",
+            "offset": 232,
+            "width": 8,
+            "kind": "i",
+            "mode": "L",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01417898",
+            "register": "a0",
+            "offset": 240,
+            "width": 8,
+            "kind": "i",
+            "mode": "L",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01413320",
+            "register": "a0",
+            "offset": 240,
+            "width": 16,
+            "kind": "v",
+            "mode": "L",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01417898",
+            "register": "a0",
+            "offset": 248,
+            "width": 8,
+            "kind": "i",
+            "mode": "L",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01417898",
+            "register": "a0",
+            "offset": 256,
+            "width": 4,
+            "kind": "i",
+            "mode": "L",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01413320",
+            "register": "a0",
+            "offset": 256,
+            "width": 16,
+            "kind": "v",
+            "mode": "L",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01416db0",
+            "register": "a0",
+            "offset": 336,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01417118",
+            "register": "a0",
+            "offset": 336,
+            "width": 16,
+            "kind": "v",
+            "mode": "LS",
+            "confirmed_modes": "L"
+          },
+          {
+            "entry": "0x014130e0",
+            "register": "a0",
+            "offset": 352,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01413320",
+            "register": "a0",
+            "offset": 352,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x014130e0",
+            "register": "a0",
+            "offset": 384,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01413320",
+            "register": "a0",
+            "offset": 384,
+            "width": 16,
+            "kind": "v",
+            "mode": "LS",
+            "confirmed_modes": "L"
+          },
+          {
+            "entry": "0x014130e0",
+            "register": "a0",
+            "offset": 400,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x014130e0",
+            "register": "a0",
+            "offset": 416,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01413320",
+            "register": "a0",
+            "offset": 416,
+            "width": 16,
+            "kind": "v",
+            "mode": "LS",
+            "confirmed_modes": "L"
+          },
+          {
+            "entry": "0x014130e0",
+            "register": "a0",
+            "offset": 432,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01413320",
+            "register": "a0",
+            "offset": 432,
+            "width": 16,
+            "kind": "v",
+            "mode": "LS",
+            "confirmed_modes": "L"
+          },
+          {
+            "entry": "0x014130e0",
+            "register": "a0",
+            "offset": 464,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x014130e0",
+            "register": "a0",
+            "offset": 512,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01413320",
+            "register": "a0",
+            "offset": 512,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x014130e0",
+            "register": "a0",
+            "offset": 528,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01413320",
+            "register": "a0",
+            "offset": 528,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x014130e0",
+            "register": "a0",
+            "offset": 560,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01413320",
+            "register": "a0",
+            "offset": 560,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x014130e0",
+            "register": "a0",
+            "offset": 576,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01413320",
+            "register": "a0",
+            "offset": 576,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x014130e0",
+            "register": "a0",
+            "offset": 592,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01413320",
+            "register": "a0",
+            "offset": 592,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x014130e0",
+            "register": "a0",
+            "offset": 624,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01413320",
+            "register": "a0",
+            "offset": 624,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01413320",
+            "register": "a0",
+            "offset": 640,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01413320",
+            "register": "a0",
+            "offset": 656,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          },
+          {
+            "entry": "0x01413320",
+            "register": "a0",
+            "offset": 688,
+            "width": 16,
+            "kind": "v",
+            "mode": "S",
+            "confirmed_modes": ""
+          }
+        ]
+      }
+    }
+  ]
+}
