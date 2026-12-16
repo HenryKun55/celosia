@@ -1,6 +1,6 @@
 #!/bin/bash
 # valmg2.sh <B> [steps] (round MG2): ONE Vita3K at a time (tree ../vita3k-celosia-mg2), each run in a shared heavy slot and a v3kslot
-# (one.sh / bl3.sh) under shared/memcap.sh (V3K_CAP_MB 6 144), 240 MHz, muted: the boss route through the Valus kill to the shrine,
+# (one.sh / bl3.sh) under shared/memcap.sh (V3K_CAP_MB 5 120 since the 19:38 reboot), 240 MHz, muted: the boss route through the Valus kill to the shrine,
 # title, the 12 area changes, 3 Load Game boots. steps: any of "boss title areas boots" (default all). SFX: a suffix of the run names;
 # EXTRA: more K=V for every run (the GX3 options run). Then heap_gate / fcheck -> heapgate-<B><SFX>.txt, fcheck-<B><SFX>.txt,
 # val-<B><SFX>.done
@@ -10,7 +10,7 @@ M=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/share
 SL=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/shared/slot.sh
 cd $W; B=$1; V=$W/$B.vpk; ST=" ${2:-boss title areas boots} "; SFX=${SFX:-}
 rm -f val-$B$SFX.done; echo $$ > valmg2.pid
-. $W/sum.inc; export MHZ=240 V3K_CAP_MB=${V3K_CAP_MB:-6144} T3=mg2
+. $W/sum.inc; export MHZ=240 V3K_CAP_MB=${V3K_CAP_MB:-5120} T3=mg2
 st() { echo "$(date +%H:%M) $1 start, load $(uptime | sed 's/.*averages: //')" >> val.log; }
 go() { [ -f $W/stop ] && return; st $3; bash one.sh "$@" $EXTRA; sum $3 val.log; }
 case "$ST" in *" boss "*) [ -f $W/stop ] || { st boss_$B$SFX; INB=in_bossn2.txt TPB=tp_bossn.txt bash boss2.sh mg2 $V boss_$B$SFX 2400 SOTC_FRAME_LOG_ALL=1 $EXTRA; };; esac
