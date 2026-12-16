@@ -10,8 +10,11 @@ import ghidra.program.model.address.AddressFormatException;
 import ghidra.program.model.data.BitFieldDataType;
 import ghidra.program.model.data.DataType;
 import ghidra.program.model.data.DataTypeComponent;
+import ghidra.program.model.data.Pointer;
 import ghidra.program.model.data.Structure;
+import ghidra.program.model.lang.Register;
 import ghidra.program.model.listing.Function;
+import ghidra.program.model.listing.VariableStorage;
 import ghidra.program.model.pcode.HighFunction;
 import ghidra.program.model.pcode.HighSymbol;
 import ghidra.program.model.pcode.LocalSymbolMap;
@@ -234,6 +237,13 @@ public class ExportTypes extends GhidraScript {
         json.beginObject();
         json.name("name").value(symbol.getName());
         json.name("type_locked").value(symbol.isTypeLocked());
+        VariableStorage storage = symbol.getStorage();
+        if (storage != null && storage.isRegisterStorage()) {
+            Register register = storage.getRegister();
+            if (register != null) {
+                json.name("storage_register").value(register.getName());
+            }
+        }
         json.name("type");
         writeType(json, symbol.getDataType());
         json.endObject();
@@ -248,6 +258,9 @@ public class ExportTypes extends GhidraScript {
         json.name("name").value(type.getDisplayName());
         json.name("path").value(type.getPathName());
         json.name("size").value(type.getLength());
+        if (type instanceof Pointer pointer && pointer.getDataType() != null) {
+            json.name("pointee_path").value(pointer.getDataType().getPathName());
+        }
         json.endObject();
     }
 }

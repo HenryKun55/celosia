@@ -102,6 +102,29 @@ unsuccessful entry has a `status` describing the result. `type_locked`
 reports Ghidra's type lock on a symbol. Check the types against instructions
 and call sites before using them in T2.
 
+### Comparing the type inventory with the T2 census
+
+Generate both inputs from the same linked ELF. Use a build-local census so
+the existing Z2 layout generator keeps its canonical input.
+
+```sh
+build="${CELOSIA_BUILD:-$PWD/build}"
+tools/ghidra.sh ExportTypes.java "$build/t3-types.json" --all
+python3 tools/z2_census.py --elf "$build/recomp/game/SOTC.elf" \
+    --functions "$build/recomp/game/functions.csv" --out "$build/t2-census.tsv"
+python3 tools/t2_ghidra_evidence.py "$build/t3-types.json" "$build/t2-census.tsv" \
+    > "$build/t2-evidence.json"
+```
+
+The report requires the same ELF SHA-256 in both inputs. It joins function
+entry addresses and observed argument registers, recording direct and
+one-dereference accesses and any census class at that register. A class
+association can exist without a local access. Class IDs are local to their
+census. Use the entry address and register when comparing against the
+canonical Z2 census. Where a pointer's type path names a structure in the
+same export, the report includes that layout for review. Treat the joined
+observations as evidence to check before editing a layout.
+
 ## Done
 
 | Module | Functions | Checks on the route | Notes |

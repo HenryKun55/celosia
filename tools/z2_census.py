@@ -21,6 +21,7 @@ Classes: union-find over the nodes P(function, parameter) and F(node, offset) (a
 and by a pointer field's loads in each function. Each class is one struct candidate (z2_types.py turns it into a struct).
 
 Output (default docs/z2_census.tsv; deterministic: sorted, no timestamps):
+  # executable_sha256 <sha256>                                          the analyzed ELF's fingerprint
   # header lines: the totals (the Z0 measures: loads / stores by base, distinct offsets, accesses, classes, leaves)
   F <addr> <name> <BLOCK|NOBLOCK> <leaf 0|1> <stackonly 0|1> <stores 0|1> <fpu> <vu0> <mmi> <syscall> <jalr>
   A <addr> <reg> <off> <width> <kind> <L|S|LS> <count>                    a parameter access (off: delta + immediate)
@@ -35,6 +36,7 @@ Usage: z2_census.py [--elf build/recomp/game/SOTC.elf] [--functions build/recomp
 """
 import argparse
 import collections
+import hashlib
 import os
 import re
 import struct
@@ -391,6 +393,7 @@ def main():
         out.append('K %d %d %d %s' % (i, len(ns), nf, ' '.join(nstr(x) for x in ns)))
     hdr = [
         '# z2_census.tsv: round Z2 field census (tools/z2_census.py; docs/decomp_z2_views.md). Generated: do not edit.',
+        '# executable_sha256 ' + hashlib.sha256(elf.data).hexdigest(),
         '# functions %d; loads/stores: sp %d, pointer %d, absolute %d, gp %d' % (len(funcs), tot['sp'], tot['ptr'], tot['abs'], tot['gp']),
         '# distinct parameter offsets %d; parameter accesses (function, parameter, offset, width, kind) %d; one-dereference accesses %d' % (len(offsets), nacc, ndacc),
         '# parameters used as pointers %d; classes %d (with >= 3 fields %d, >= 10 fields %d); fields summed %d' % (
@@ -399,7 +402,7 @@ def main():
         '# globals %d distinct (address, width, kind); leaves %d, leaves with no memory but the stack %d, leaves that store nothing %d' % (
             len(gl), tot['leaf'], tot['leafstack'], tot['leafnostore']),
     ]
-    with open(a.out, 'w') as fo:
+    with open(a.out, 'w', encoding='utf-8', newline='\n') as fo:
         fo.write('\n'.join(hdr + out) + '\n')
     print('\n'.join(hdr))
 
