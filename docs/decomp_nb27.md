@@ -88,7 +88,7 @@ The proof chain on the final code (tools/nb27_chk.sh, tag c, at 62be57fb):
 | nb23_curvecheck | 30 000 | 0 differ; mutants 1-15 all caught (4 to 4 000 differ) |
 | nb24_motioncheck | 100 000 a function (500 000) | 0 differ; 54 generated branch ways, none unreached; every native path reached |
 | nb25_motioncheck | 80 000 a function (320 000) | 0 differ; 32 branch ways, none unreached |
-| nb24_motioncheck mutants 1 / 3 (their text is in the changed code: the loop's test, format 2 inline) | 2 000 a function | @NB24MUT@ |
+| nb24_motioncheck mutants 1 / 3 (their text is in the changed code: the loop's test, format 2 inline) | 2 000 a function | caught: 61 / 433 differ of 10 000 |
 | nb24 host bench | 100 000 iters | native / generated 0.99-1.63x, native / NB23 1.03-1.99x (as NB24-NB26; host load 70-100, so no old-vs-new claim) |
 
 tools/nb24_motioncheck.py: mutant 1's text follows the loop's new form (the test is the same).
