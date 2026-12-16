@@ -6,7 +6,8 @@
 // the out qword: tools/nb23_curvecheck.py), with its proven host-float path for formats 3-6 and 12 behind the channel's finite
 // test. Round 48's evalKey, round 49's packed core, round D2's curveD2 / curveEvalD1 / curveEvalSw (none exact) and the
 // generated body (retired, docs/nb23_removed.txt) are gone. GetMotionIntFrame / motionKeys decode inline (motion_core.h, round NB24).
-// Round D3's callers (decomp_hot46h, decomp_gaze) keep their interface: d2c::curveCore is the same body on their registers.
+// Round D3's callers (decomp_hot46h, decomp_gaze) keep their interface: d2c::curveCore is the same fast path on their registers
+// and, for the other keys, the motion loops' LocalFile exact body (round NB26: one exact copy less, 16.9 KB).
 #include "sotc_decomp.h"
 #include "motion_core.h"
 #include "curve_core.h"
@@ -115,12 +116,56 @@ namespace decomp_curve
             PS2_FORCE_INLINE void reload() const {}
         };
 
+        // Round NB26: the fast path (formats 3-6 / 12, the routes' keys) on CurveFile, inline; every other key on the motion
+        // loops' LocalFile and its exact body (one 17 KB copy in the link, not a CurveFile one too). The keys d3CurveTakes
+        // passes besides the fast ones are format 0 and the no-data formats: their exact body writes only v0 of what CurveFile
+        // carries (v1 / the frame's words are locals there too), so v0 is the one register copied back. Outside the
+        // contract (a key d3CurveTakes refuses), the values LocalFile ends with go back for every register CurveFile carries,
+        // a flag set where its bits changed (CurveFile set it on any access; and a2's / vf1's upper halves are LocalFile's:
+        // 0): d3CurveTakes is the callers' test, so no caller makes one.
         bool curveCore(const d1::Mem &m, uint32_t out, uint64_t format, uint32_t chan, uint32_t index, CurveRegs &r)
         {
             const curve_core::Mem cm{m.base, nullptr, nullptr};
-            const CurveFile file{r};
-            curve_core::Eval<CurveFile> e{cm, file, 0u, out, chan};
-            return e.body<true>(format, index);
+            {
+                const CurveFile file{r};
+                const curve_core::Eval<CurveFile> e{cm, file, 0u, out, chan};
+                if (e.fast(format, index))
+                    return true;
+            }
+            const motion_core::LocalFile L;
+            L.gr[curve_core::a2] = CurveFile::low(r.a2q);
+            L.fc = r.fcr31;
+            L.stv = r.status; // (v0 is written on every path; f0 / vf1 / vf7 / Q start at 0, as the callers' CurveRegs carry none in)
+            curve_core::Eval<motion_core::LocalFile> e{cm, L, 0u, out, chan};
+            const bool ok = e.exactBody(format, index);
+            r.v0 = L.gr[curve_core::v0];
+            r.fcr31 = L.fc;
+            const uint64_t a2 = L.gr[curve_core::a2];
+            std::memcpy(&r.a2q, &a2, 8);
+            auto bits = [](const void *p, size_t n) {
+                uint8_t z = 0u;
+                for (size_t i = 0; i < n; ++i)
+                    z |= static_cast<const uint8_t *>(p)[i];
+                return z != 0u;
+            };
+            if (bits(&L.fr[0], 4))
+            {
+                r.setF0 = true;
+                r.f0 = L.fr[0];
+            }
+            if (bits(&L.v[7], 16))
+            {
+                r.vu7 = true;
+                r.vf7 = L.v[7];
+            }
+            if (bits(&L.v[1], 16) || bits(&L.qv, 4) || L.stv != r.status)
+            {
+                r.vu1 = true;
+                r.vf1 = L.v[1];
+                r.q = L.qv;
+                r.status = L.stv;
+            }
+            return ok;
         }
 
         PS2_FORCE_INLINE bool d2Overlaps(uint32_t a, uint32_t an, uint32_t b, uint32_t bn) { return a < b + bn && b < a + an; }

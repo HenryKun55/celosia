@@ -376,6 +376,42 @@ namespace curve_core
             R.reload();
         }
 
+        // ---- the fast path alone (round NB26): formats 3-6 and 12 whose channel passes the test; false (nothing read past
+        // the table word, nothing written) for every other key. D3's callers (decomp_curve's d2c::curveCore) run it on their
+        // own register file and the rest on LocalFile's exact body, so their file has no exact body of its own.
+        PS2_FORCE_INLINE bool fast(uint64_t fmt, uint32_t index) const
+        {
+            if (fmt < 15u)
+            {
+                const uint32_t target = m.u32(kTable + (static_cast<uint32_t>(fmt) << 2));
+                const bool packedKey = target == 0x010AC978u || target == 0x010ACAB0u || target == 0x010ACBE8u || target == 0x010ACD20u;
+                if ((packedKey || target == 0x010AC8A8u) && fastTest())
+                {
+                    R.s(v0, sx(static_cast<uint32_t>(fmt) << 2));
+                    R.s(v1, sx(target));
+                    if (target == 0x010AC978u)
+                        packed<true, 5, 14, 23, 1, 1, 2, 3, 0, 31>(index);
+                    else if (target == 0x010ACAB0u)
+                        packed<true, 0, 14, 23, 10, 0, 2, 3, 1, 22>(index);
+                    else if (target == 0x010ACBE8u)
+                        packed<true, 0, 9, 23, 19, 0, 1, 3, 2, 13>(index);
+                    else if (target == 0x010ACD20u)
+                        packed<true, 0, 9, 18, 28, 0, 1, 2, 3, 4>(index);
+                    else
+                    {
+                        CURVE_COV(10);
+                        s16Key<true>(index);
+                        R.s(v0, 0u);
+                        return true;
+                    }
+                    CURVE_COV(8);
+                    R.s(v0, 0u);
+                    return true;
+                }
+            }
+            return false;
+        }
+
         // ---- the body after the prologue (false: the jr went to a word that names no case). The fast path (P) inline:
         // formats 3-6 and 12 whose channel passes the test; everything else the exact body, out of line (the slot's code
         // stays small: the routes' keys are these formats).
@@ -384,38 +420,10 @@ namespace curve_core
         {
             if constexpr (P)
             {
-                if (fmt < 15u)
-                {
-                    const uint32_t target = m.u32(kTable + (static_cast<uint32_t>(fmt) << 2));
-                    const bool packedKey = target == 0x010AC978u || target == 0x010ACAB0u || target == 0x010ACBE8u || target == 0x010ACD20u;
-                    if ((packedKey || target == 0x010AC8A8u) && fastTest())
-                    {
-                        R.s(v0, sx(static_cast<uint32_t>(fmt) << 2));
-                        R.s(v1, sx(target));
-                        if (target == 0x010AC978u)
-                            packed<true, 5, 14, 23, 1, 1, 2, 3, 0, 31>(index);
-                        else if (target == 0x010ACAB0u)
-                            packed<true, 0, 14, 23, 10, 0, 2, 3, 1, 22>(index);
-                        else if (target == 0x010ACBE8u)
-                            packed<true, 0, 9, 23, 19, 0, 1, 3, 2, 13>(index);
-                        else if (target == 0x010ACD20u)
-                            packed<true, 0, 9, 18, 28, 0, 1, 2, 3, 4>(index);
-                        else
-                        {
-                            CURVE_COV(10);
-                            s16Key<true>(index);
-                            R.s(v0, 0u);
-                            return true;
-                        }
-                        CURVE_COV(8);
-                        R.s(v0, 0u);
-                        return true;
-                    }
-                }
-                return exactBody(fmt, index);
+                if (fast(fmt, index))
+                    return true;
             }
-            else
-                return exactBody(fmt, index);
+            return exactBody(fmt, index);
         }
         // Round NB25: noclone. Without it GCC's IPA-SRA made a local clone (exactBody.isra.0, internal linkage) of
         // Eval<LocalFile>'s instance in each unity object that runs a motion loop (dc2_chara's keys<false>, decomp_curve's
