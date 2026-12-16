@@ -506,8 +506,9 @@ class Func:
     def hwflow(s, p):
         """round ZL5 (ZL5_HWFLOW, on by default): hwuse's rule with the lui's register followed through the same 64 bytes. The old rule
         took any ori / addiu on it for an address; the GIF / DMA tag words (lui 0x1000; ori; dsll32 -> a 64-bit data word) are not.
-        An address: a load / store base or a call argument / jump target from the lui's register or what an ALU op made of it, or a
-        value an ALU op made of it still live at the window's end (the old rule's case). A shift by 32 or more makes data of it."""
+        An address: a load / store base or a jump target from the lui's register or what an ALU op made of it, a call argument an ALU op
+        made of it, or such a value still live at the window's end (the old rule's case). A shift by 32 or more makes data of it. Never
+        stricter than the old rule: the lui's own register as a call argument or a stored value is not an address (as before)."""
         W = s.f.words
         S, D = {W[p] >> 16 & 31}, set()
         GLOAD = {0x1A, 0x1B, 0x1E, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x30, 0x34, 0x37}
@@ -535,7 +536,7 @@ class Func:
             elif op == 0x0F:
                 put(rt, False)
             elif op == 3:
-                if S & {4, 5, 6, 7}:
+                if D & S & {4, 5, 6, 7}:
                     return True
             elif op == 0:
                 fn = w & 63
@@ -543,7 +544,7 @@ class Func:
                     if rs in S and rs != 31:
                         return True
                 elif fn == 9:
-                    if rs in S or S & {4, 5, 6, 7}:
+                    if rs in S or D & S & {4, 5, 6, 7}:
                         return True
                     put(rd, False)
                 elif fn in (0x00, 0x02, 0x03, 0x38, 0x3A, 0x3B):
