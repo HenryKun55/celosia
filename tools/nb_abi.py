@@ -425,6 +425,51 @@ class Program:
         return self.elf.read32(a) if w is None else w
 
 
+# Round ZL6 (docs/decomp_zl6.md section 2): ZL6_JTAB (default 1; 0: the old rule). A switch whose bound check (`sltiu`) lies more than 16
+# instructions before its `jr` (the compiler scheduled the argument moves and the frame's saves between them: StartAnimationSubObjInfinitePart,
+# iosTransTex) had no bound in jump_table()'s window, so the function was refused as an "indirect jump". far_bound() takes it from anywhere
+# before the `sll` that scales the index, back to the function's start, only in the compiler's shape: `sltiu c, i, n` with i the index the
+# `sll` scales, a `beq c, zero` / `beqz c` after it (the out-of-range branch), and neither i nor c written between the sltiu and the sll
+# (straight-line code: no branch or jump, no label a branch of the function targets, between them).
+JTAB6 = os.environ.get('ZL6_JTAB', '1') == '1'
+
+
+def far_bound(f, idxreg, tabreg, scaled, spc):
+    W = f.words
+    for t, i in ((tabreg, idxreg), (idxreg, tabreg)):
+        if i not in scaled:
+            continue
+        src, sll = scaled[i], spc[i]
+        targets = set()
+        for q, w in W.items():
+            op = w >> 26
+            if op in (4, 5, 6, 7, 0x14, 0x15, 0x16, 0x17) or (op == 1 and (w >> 16 & 31) in (0, 1, 2, 3)):
+                targets.add(q + 4 + 4 * s16(w & 0xFFFF))
+        q = sll - 4
+        cond = None
+        while q >= f.addr:
+            w = W[q]
+            op = w >> 26
+            if (q + 4) in targets:
+                return None  # (a label between: another path may reach the sll)
+            if op in (2, 3, 4, 5, 6, 7, 0x14, 0x15, 0x16, 0x17) or (op == 0 and (w & 63) in (8, 9)) or (op == 1 and (w >> 16 & 31) in (0, 1, 2, 3, 0x10, 0x11, 0x12, 0x13)):
+                if op in (4, 0x14) and (w >> 16 & 31) == 0 and cond is None:
+                    cond = (q, w >> 21 & 31)  # (beq c, zero: the out-of-range branch; its delay slot is straight-line too)
+                    q -= 4
+                    continue
+                return None
+            if op == 0x0B and (w >> 21 & 31) == src:
+                c = w >> 16 & 31
+                if cond is None or cond[1] != c:
+                    return None
+                for x in range(q + 4, sll, 4):
+                    if x != cond[0] and usedef(W[x])[1] & bit(src, c):
+                        return None
+                return (w & 0xFFFF, src)
+            q -= 4
+    return None
+
+
 def jump_table(P, f, pc):
     """the targets of `jr reg` at pc when it is a switch: bounds from `sltiu`, the table from the lui / addiu pair before"""
     W = f.words
@@ -456,6 +501,7 @@ def jump_table(P, f, pc):
     val = {}
     n = None
     scaled = {}
+    spc = {}
     for q in range(lo, lw + 4, 4):
         w = W[q]
         op, rs, rt, rd = w >> 26, w >> 21 & 31, w >> 16 & 31, w >> 11 & 31
@@ -465,8 +511,11 @@ def jump_table(P, f, pc):
             val[rt] = (val[rs] + s16(w & 0xFFFF)) & 0xFFFFFFFF
         elif op == 0 and w & 63 == 0 and w >> 6 & 31 == 2:
             scaled[rd] = rt
+            spc[rd] = q
         elif op == 0x0B:
             n = (w & 0xFFFF, rs)
+    if n is None and JTAB6:
+        n = far_bound(f, idxreg, tabreg, scaled, spc)
     for t, i in ((tabreg, idxreg), (idxreg, tabreg)):
         if t in val and i in scaled and n:
             tab = (val[t] + off) & 0xFFFFFFFF
