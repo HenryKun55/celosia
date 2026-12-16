@@ -294,4 +294,69 @@ namespace nb
         inline int32_t EIntr() { return 0; }
         inline int32_t SyncDCache() { return 0; }
     }
+
+    // round ZL5 (tools/nb_ssa.py ZL5_MMI): the EE's lane-wise MMI ops on one 64-bit half of a 128-bit register (two words, four
+    // halfwords, eight bytes), as the recompiler's PS2_* / ps2_* macros (ps2_runtime_macros.h) compute them.
+    template <class F>
+    inline uint64_t mmi_w2(uint64_t a, uint64_t b, F f)
+    {
+        return (uint64_t)f((uint32_t)a, (uint32_t)b) | (uint64_t)f((uint32_t)(a >> 32), (uint32_t)(b >> 32)) << 32;
+    }
+    inline uint64_t mmi_paddw(uint64_t a, uint64_t b) { return mmi_w2(a, b, [](uint32_t x, uint32_t y) { return x + y; }); }
+    inline uint64_t mmi_psubw(uint64_t a, uint64_t b) { return mmi_w2(a, b, [](uint32_t x, uint32_t y) { return x - y; }); }
+    inline uint64_t mmi_pceqw(uint64_t a, uint64_t b) { return mmi_w2(a, b, [](uint32_t x, uint32_t y) { return x == y ? 0xFFFFFFFFu : 0u; }); }
+    inline uint64_t mmi_paddsw(uint64_t a, uint64_t b)
+    {
+        return mmi_w2(a, b, [](uint32_t x, uint32_t y) {
+            int64_t r = (int64_t)(int32_t)x + (int32_t)y;
+            return (uint32_t)(r > 0x7FFFFFFF ? 0x7FFFFFFF : r < -0x7FFFFFFF - 1 ? -0x7FFFFFFF - 1 : r);
+        });
+    }
+    inline uint64_t mmi_psubsw(uint64_t a, uint64_t b)
+    {
+        return mmi_w2(a, b, [](uint32_t x, uint32_t y) {
+            int64_t r = (int64_t)(int32_t)x - (int32_t)y;
+            return (uint32_t)(r > 0x7FFFFFFF ? 0x7FFFFFFF : r < -0x7FFFFFFF - 1 ? -0x7FFFFFFF - 1 : r);
+        });
+    }
+    inline uint64_t mmi_padduw(uint64_t a, uint64_t b)
+    {
+        return mmi_w2(a, b, [](uint32_t x, uint32_t y) { uint32_t r = x + y; return r < x ? 0xFFFFFFFFu : r; });
+    }
+    inline uint64_t mmi_psllw(uint64_t a, uint32_t n) { return mmi_w2(a, 0, [n](uint32_t x, uint32_t) { return x << n; }); }
+    inline uint64_t mmi_psrlw(uint64_t a, uint32_t n) { return mmi_w2(a, 0, [n](uint32_t x, uint32_t) { return x >> n; }); }
+    inline uint64_t mmi_paddub(uint64_t a, uint64_t b)
+    {
+        uint64_t r = 0;
+        for (int i = 0; i < 64; i += 8)
+        {
+            uint32_t s = (uint32_t)(a >> i & 0xFF) + (uint32_t)(b >> i & 0xFF);
+            r |= (uint64_t)(s > 0xFF ? 0xFFu : s) << i;
+        }
+        return r;
+    }
+    // pextlh / pextlb: the low words of rs (s) and rt (t) interleaved, rt's element first
+    inline uint64_t mmi_ilvh(uint64_t s, uint64_t t)
+    {
+        return (t & 0xFFFF) | (s & 0xFFFF) << 16 | (t >> 16 & 0xFFFF) << 32 | (s >> 16 & 0xFFFF) << 48;
+    }
+    inline uint64_t mmi_ilvb(uint64_t s, uint64_t t)
+    {
+        uint64_t r = 0;
+        for (int i = 0; i < 4; ++i)
+            r |= (t >> 8 * i & 0xFF) << 16 * i | (s >> 8 * i & 0xFF) << (16 * i + 8);
+        return r;
+    }
+    // ppach / ppacb: the even elements of a 128-bit register (lo, hi halves) packed in one half
+    inline uint64_t mmi_pach(uint64_t lo, uint64_t hi)
+    {
+        return (lo & 0xFFFF) | (lo >> 32 & 0xFFFF) << 16 | (hi & 0xFFFF) << 32 | (hi >> 32 & 0xFFFF) << 48;
+    }
+    inline uint64_t mmi_pacb(uint64_t lo, uint64_t hi)
+    {
+        uint64_t r = 0;
+        for (int i = 0; i < 4; ++i)
+            r |= (lo >> 16 * i & 0xFF) << 8 * i | (hi >> 16 * i & 0xFF) << (8 * i + 32);
+        return r;
+    }
 }

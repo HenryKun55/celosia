@@ -395,7 +395,7 @@ class Func:
             elif v.op in ('shr64', 'sar64'):
                 if v.op == 'sar64' or True:
                     mark(v.a[0])
-            elif v.op == 'qmake':
+            elif v.op == 'qmake' or v.op == 'mmi':
                 mark(v.a[0])
                 mark(v.a[1])
             elif v.op in ('asdouble', 'l2f'):
@@ -462,7 +462,7 @@ class Func:
         for v in order:
             if v.op == 'store' and v.k[0] in ('d', 'ud') or v.op == 'vfset' and A.H < v.k < A.H + 32:
                 mk(v.a[1] if v.op == 'store' else v.a[0])
-            elif v.op in ('shr64', 'sar64', 'eq', 'ne', 'le0', 'gt0', 'lt0', 'ge0', 'slt', 'sltu', 'qmake', 'asdouble', 'l2f'):
+            elif v.op in ('shr64', 'sar64', 'eq', 'ne', 'le0', 'gt0', 'lt0', 'ge0', 'slt', 'sltu', 'qmake', 'asdouble', 'l2f', 'mmi'):
                 for x in v.a[:1] if v.op in ('shr64', 'sar64') else v.a:
                     mk(x)
             elif v.op == 'call':
@@ -1414,6 +1414,10 @@ class Func:
             return ('q128{0, 0}', 20, 'q')
         if op == 'qmake':
             return ('q128{%s, %s}' % (s.asl(a[0])[0], s.asl(a[1])[0]), 20, 'q')
+        if op == 'mmi':  # (round ZL5: nb_rt.h's lane ops on a 64-bit half)
+            y = '%du' % a[1].k if v.k in ('psllw', 'psrlw') else s.asl(a[1])[0]
+            t = 'mmi_%s(%s, %s)' % (v.k, s.asl(a[0])[0], y)
+            return (t, 20, 'l') if w64 else ('(uint32_t)' + t, 15, 'u')
         raise Refuse('expression ' + op)
 
     NEG = {'==': '!=', '!=': '==', '<': '>=', '>=': '<', '>': '<=', '<=': '>'}
@@ -2825,6 +2829,9 @@ class Decomp:
                     mark(v.a[1])
                 elif v.op in ('shr64', 'sar64'):
                     mark(v.a[0])
+                elif v.op == 'mmi':  # (round ZL5: an MMI op reads both halves' 64 bits)
+                    for x in v.a:
+                        mark(x)
                 elif v.op == 'call' and not (D.P.owner(v.k[0]) in D.P.hosts):
                     w = D.wide(v.k[0])[0]
                     for x, l in zip(v.a, v.k[1].ins):
@@ -2852,7 +2859,7 @@ class Decomp:
             if id(v) in seen or d > 12:
                 return False
             seen.add(id(v))
-            if v.op in ('add64', 'sub64', 'shl64', 'zx', 'qlo', 'mul64s'):
+            if v.op in ('add64', 'sub64', 'shl64', 'zx', 'qlo', 'mul64s', 'mmi'):
                 return True
             if v.op == 'load':
                 return v.k[0] in ('d', 'wu', 'ud')
