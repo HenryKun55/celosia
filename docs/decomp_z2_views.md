@@ -61,6 +61,33 @@ offset `0x13c`.
 | Direct access coverage | Three class members with no direct access in the census |
 | Type and size evidence | Targets for 11 inferred pointer offsets, the representation of the overlapping prefix and the full object size |
 
+### S2874 access review
+
+The canonical census and the census of the reviewed ELF agree on all 92
+access shapes and 153 direct access records for this class. Six MANAGER
+entries keep their addresses, and the 26 GAMECORE entries move by `-0x640`
+in the reviewed capture. Both layout signatures are bound to the ELF
+fingerprint in the [review manifest](z2_layout_reviews.json).
+
+Ghidra checked 148 requests across 22 of the 32 parameter slots and
+confirmed every requested mode for 105 of them. Inspection of the actual
+instruction words, including delay slots, corroborated 110 census records.
+Each of the 17 reviewed shapes is supported by at least two functions. The
+reviewed accesses reach `0x264` exclusive. The census extends to `0x2c0`
+exclusive.
+
+| Pending evidence | Scope |
+| --- | --- |
+| Overlapping access shapes | 50 shapes with overlapping ranges or access families |
+| Recurrence in separate functions | 12 shapes observed in a single function |
+| Vector access corroboration | 13 recurring 16-byte shapes awaiting two confirming functions |
+| Individual direct accesses | Four census records partially confirmed and 39 awaiting evidence |
+| Flow and coverage | Ten slots with no direct access in the census, 36 parameter flows and three pointer-field flows |
+| Type and size evidence | The inferred targets at `0x14` and `0x100`, the representation of overlapping shapes and the full object size |
+
+The review corroborates four-byte accesses to `p_0014`. Its inferred
+`S2738` target remains a separate type question.
+
 ## 3. What a converted function is
 
 The rewriter takes a typed body (tools/typed_lift*.py's text: real parameters and returns, MIPS registers as locals, guest
