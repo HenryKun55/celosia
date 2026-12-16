@@ -381,9 +381,11 @@ namespace curve_core
         // own register file and the rest on LocalFile's exact body, so their file has no exact body of its own.
         PS2_FORCE_INLINE bool fast(uint64_t fmt, uint32_t index) const
         {
-            if (fmt >= 15u)
-                return false;
-            const uint32_t target = m.u32(kTable + (static_cast<uint32_t>(fmt) << 2));
+            return fmt < 15u && fastAt(fmt, index, m.u32(kTable + (static_cast<uint32_t>(fmt) << 2)));
+        }
+        // Round NB27: the same with the table word already read (fmt < 15; motion_core's keys read it once a key).
+        PS2_FORCE_INLINE bool fastAt(uint64_t fmt, uint32_t index, uint32_t target) const
+        {
             // the channel's test, then v0 / v1 as the jr leaves them, the format's decode, v0 = 0 (the epilogue)
             auto take = [&](auto decode) {
                 if (!fastTest())

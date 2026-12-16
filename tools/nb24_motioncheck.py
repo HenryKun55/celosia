@@ -544,8 +544,8 @@ void callGuest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *rt, uint32_t targe
 '''
 
 MUTANTS = {  # K: (text in motion_core.h, wrong text)
-    1: ('                if (!(static_cast<int64_t>(sx(i)) < static_cast<int64_t>(cnt)))\n                    return;\n                fmts',
-        '                if (!(static_cast<int32_t>(i) < static_cast<int32_t>(cnt)))\n                    return;\n                fmts'),  # the key loop's test on 32 bits
+    1: ('                if (!(static_cast<int64_t>(sx(i)) < static_cast<int64_t>(cnt)))\n                    return;\n                const uint32_t fm',
+        '                if (!(static_cast<int32_t>(i) < static_cast<int32_t>(cnt)))\n                    return;\n                const uint32_t fm'),  # the key loop's test on 32 bits
     2: ('                cnt = lim; // (movn)\n', ''),                                                         # no clamp to the channel count
     3: ('            case 0x010AC700u: case 0x010AC798u:', '            case 0x010ACF58u: case 0x010AC700u: case 0x010AC798u:'),  # format 2 inline
     4: ('        if (!FPU_C_OLT_S(frac, 0.5f))', '        if (!FPU_C_OLE_S(frac, 0.5f))'),                  # floatFrame: the half's side

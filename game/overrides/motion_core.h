@@ -117,26 +117,36 @@ namespace motion_core
                        kCurveTable = 0x01193230u, kFloatFrame = 0x010AD1B0u, kBlendFrame = 0x010B4AE8u, kRootInt = 0x010B4098u,
                        kFrames = 0x010B63D8u;
 
+    // A word at a host pointer (main RAM: the guest's bytes as they are).
+    PS2_FORCE_INLINE uint32_t ld(const uint8_t *p)
+    {
+        uint32_t v;
+        std::memcpy(&v, p, 4);
+        return v;
+    }
+
     // One channel's key: curveEval(out, format, channel, index) with ra `ret` and the caller's frame sp.
     // R: the caller's local register file, made once a loop (the decoder writes every register before it reads it; zeroing
-    // ~0.5 KB a key cost more than the decode).
+    // ~0.5 KB a key cost more than the decode). Round NB27: the table word read once (the table is in main RAM), the fast
+    // formats first (fastAt reads nothing past the channel's test and writes nothing when it does not take the key).
     PS2_FORCE_INLINE void curveKey(const Guest &m, const LocalFile &R, uint32_t out, uint32_t fmt, uint32_t ch, uint64_t index, uint32_t ret,
                                    uint32_t frame)
     {
+        curve_core::Eval<LocalFile> e{m, R, frame - 0x40u, out, ch};
         if (fmt < 15u)
         {
-            bool pure;
-            switch (m.u32(kCurveTable + (fmt << 2)))
+            const uint32_t target = ld(m.host(kCurveTable + (fmt << 2)));
+            if (__builtin_expect(e.fastAt(fmt, static_cast<uint32_t>(index), target), 1))
+            {
+                MOTION_COV(2);
+                return;
+            }
+            switch (target)
             {
             case 0x010AD028u: case 0x010AC710u: case 0x010AC978u: case 0x010ACAB0u: case 0x010ACBE8u: case 0x010ACD20u:
             case 0x010AC700u: case 0x010AC798u: case 0x010AC800u: case 0x010AC8A8u: case 0x010ACE58u:
-                pure = true;
                 break;
             default:
-                pure = false;
-            }
-            if (__builtin_expect(!pure, 0))
-            {
                 MOTION_COV(1); // formats 2 / 13 (iosGetSinCosf) or an unknown table word: the slot, as the jal makes it
                 m.arg(a0, out);
                 m.arg64(a1, fmt);
@@ -146,9 +156,35 @@ namespace motion_core
             }
         }
         MOTION_COV(2);
-        curve_core::Eval<LocalFile> e{m, R, frame - 0x40u, out, ch};
-        e.template body<true>(fmt, static_cast<uint32_t>(index));
+        e.exactBody(fmt, static_cast<uint32_t>(index));
     }
+
+    // ---- round NB27 (docs/nb26_motion_view_design.md, step 3's first part): the header as host data ------------------
+    // The loop reads the header (+8 the format bytes, +0x10 the channel words, +0x14 the channel count), the format bytes
+    // and the channel words through host pointers when they lie in main RAM (every motion the game loads: one relocated
+    // XFF image in the garbage heap), else through the guest view. Live reads both ways, at the MIPS's points: a key's
+    // store over the header or the arrays is seen by the next read, as by its lw / lbu. The arrays' ranges (n entries, the
+    // call's clamped count) are tested once, and again when the header's +8 / +0x10 words change (a key landed on them).
+    struct View
+    {
+        const Guest &m;
+        uint32_t hdr;
+        const uint8_t *h, *f = nullptr, *c = nullptr; // the header, the format bytes, the channel words (host), or null
+        uint32_t fmts = 0u, chans = 0u, n = 0u;      // what f / c were tested for
+        View(const Guest &g, uint32_t a) : m(g), hdr(a), h(span(g, a, 0x18u)) {}
+        // n bytes at a as host memory, or null (not all in main RAM)
+        static PS2_FORCE_INLINE const uint8_t *span(const Guest &g, uint32_t a, uint32_t bytes) { return curve_core::inRam(a, bytes) ? g.host(a) : nullptr; }
+        PS2_FORCE_INLINE uint32_t word(uint32_t off) const { return h ? ld(h + off) : m.u32(hdr + off); }
+        PS2_FORCE_INLINE void arrays(uint32_t fm, uint32_t chs)
+        {
+            fmts = fm;
+            chans = chs;
+            f = span(m, fm, n);
+            c = n <= (PS2_RAM_SIZE >> 2) ? span(m, chs, n << 2) : nullptr;
+        }
+        PS2_FORCE_INLINE uint32_t fmt(uint32_t i) const { return f ? f[i] : m.u8(fmts + i); }
+        PS2_FORCE_INLINE uint32_t chan(uint32_t i) const { return c ? ld(c + (i << 2)) : m.u32(chans + (i << 2)); }
+    };
 
     // ---- keys: s3 the header, the frame (a 64-bit register: its low word is the key index), the count, out ------------
     // The format bytes (+8; 0: the object animation), the channels (+0x10), the channel count (+0x14) clamp the count;
@@ -157,26 +193,29 @@ namespace motion_core
     template <bool Big>
     inline void keys(const Guest &m, uint32_t out, uint32_t hdr, uint64_t frm, uint64_t cnt, uint32_t frame)
     {
-        uint32_t fmts = m.u32(hdr + 8u);
-        if (fmts != 0u)
+        View v{m, hdr};
+        if (v.word(8u) != 0u)
         {
-            const uint64_t lim = sx(m.u32(hdr + 0x14u));
+            const uint64_t lim = sx(v.word(0x14u));
             if (static_cast<int64_t>(lim) < static_cast<int64_t>(cnt))
                 cnt = lim; // (movn)
             if (static_cast<int32_t>(cnt) <= 0)
                 return;
-            uint32_t chans = m.u32(hdr + 0x10u);
+            // the keys the loop makes: cnt (<= lim < 2^31), or 1 for a count whose 64 bits are negative
+            v.n = static_cast<int64_t>(cnt) > 0 ? static_cast<uint32_t>(cnt) : 1u;
+            v.arrays(v.word(8u), v.word(0x10u));
             const LocalFile R;
             for (uint32_t i = 0;;)
             {
-                const uint32_t fmt = m.u8(fmts + i), ch = m.u32(chans + (i << 2));
+                const uint32_t fmt = v.fmt(i), ch = v.chan(i);
                 const uint32_t o = out + (i << 4);
                 ++i;
                 curveKey(m, R, o, fmt, ch, frm, Big ? 0x010B8290u : 0x010B3FF8u, frame);
                 if (!(static_cast<int64_t>(sx(i)) < static_cast<int64_t>(cnt)))
                     return;
-                fmts = m.u32(hdr + 8u);
-                chans = m.u32(hdr + 0x10u);
+                const uint32_t fm = v.word(8u), chs = v.word(0x10u);
+                if (__builtin_expect(fm != v.fmts || chs != v.chans, 0))
+                    v.arrays(fm, chs);
             }
         }
         // the object animation: GetObjectAnimationFloatFrame into frame + 0x40, its TRS into frame .. + 0x30, the +0x10 qword out
