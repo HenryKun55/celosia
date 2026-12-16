@@ -169,7 +169,28 @@ spec = C.spec(RESULTS, {4: 'arg32(0x%xu)' % CAM, 5: 'arg32(0x%xu)' % CH, 6: 'arg
 spec = spec.replace('static const int kResultsG[]', SETUP + 'static const int kResultsG[]', 1)
 
 FUNCS = {}
-FUNCS['strips'] = dict(gen=GEN_NAME, native='gb5h::stripsGuest', entry=0x10f3eb8, frame=0x1F0, data=[], spec=spec, never={}, mutants={})
+# each mutant a real change of behaviour (none equivalent: each one is caught; a text must occur once in gb5_strips.h)
+MUTANTS = {
+    1: ('m.put32(sp + 0x140u, count - 1u);', 'm.put32(sp + 0x140u, count);'),                       # one segment more
+    2: ('boneInverse(m, u, vf0, ob + bones, sp + 0x40u);', 'boneInverse(m, u, vf0, oa + bones, sp + 0x40u);'),  # b through a's bone
+    3: ('(FPU_C_OLT_S(f2, f27) && FPU_C_OLT_S(f1, f27))', '(FPU_C_OLT_S(f2, f27) || FPU_C_OLT_S(f1, f27))'),  # the distance test
+    4: ('FPU_MUL_SF(FPU_ADD_S(m.f(out), FPU_CVT_S_W(hw)), 256.0f)', 'FPU_MUL_S(FPU_ADD_S(m.f(out), FPU_CVT_S_W(hw)), 256.0f)'),  # x's mul.s form
+    5: ('m.putq(sp + 0x120u, lerp(w, vf0, t0(0.5f), a, c100));', 'm.putq(sp + 0x120u, lerp(w, vf0, t0(f22), a, c100));'),  # the half point
+    6: ('vf[28] = vf28; ', ''),                                                                  # vf28 not left in VU0
+    7: ('const float f21 = FPU_C_OLE_S(fb, f25) ? fb : 1.0f;', 'const float f21 = FPU_C_OLE_S(fb, f25) ? fb : 0.5f;'),  # b's alpha clamp
+    8: ('const __m128i hi = ctx->r[t0r];', 'const __m128i hi = _mm_setzero_si128();'),            # vf7.zw without t0's upper half
+    9: ('ps2FpuSqrt(ctx->fcr31, f23)', 'ps2FpuSqrt(ctx->fcr31, f24)'),                          # b's width from a's ratio
+    10: ('{16, 17, 18, 19, 20, 21, 22, 23, 30, 31}', '{16, 17, 18, 19, 20, 21, 22, 23, 28, 31}'),  # gp saved in fp's slot
+    11: ('FPU_MUL_S(f21, f28)', 'f21'),                                                         # the far edge's alpha
+    12: ('ctx->f[13] = m.f(s.v[i].v);', 'ctx->f[13] = m.f(s.v[i].u);'),                          # glTexCoord2f's t
+    13: ('call(kGlEnd, s.end + 8u, sp);', 'call(kGlEnd, s.end + 4u, sp);'),                      # glEnd's return address
+    14: ('u.vf28 = sel(u.vf28, PS2_VSUB(u.vf28, u.vf28), mW());', ''),                          # vf28.w kept
+    15: ('v = sel(v, PS2_VADD_K(1, 1, v, bc<2>(v)), mX());', 'v = sel(v, PS2_VADD_K(1, 1, v, bc<3>(v)), mX());'),  # w for z in |a - b|^2
+    16: ('const int32_t hw = static_cast<int32_t>(static_cast<uint32_t>(w1) + (static_cast<uint32_t>(w1) >> 31)) >> 1;', 'const int32_t hw = w1 >> 1;'),  # the half width's rounding
+    17: ('m.putf(out + 4u, y);', ''),                                                          # y not stored back
+    18: ('const uint32_t s7 = lc + 0x90u;', 'const uint32_t s7 = lc + 0x80u;'),                  # the scale's place
+}
+FUNCS['strips'] = dict(gen=GEN_NAME, native='gb5h::stripsGuest', entry=0x10f3eb8, frame=0x1F0, data=[], spec=spec, never={}, mutants=MUTANTS)
 
 G.FUNCS = FUNCS
 

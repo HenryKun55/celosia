@@ -107,8 +107,8 @@ namespace gb5h
             SET_GPR_U64(ctx, a1r, static_cast<uint64_t>(sx(point)));
             call(kViewCoord, site + 8u, sp);
         }
-        // getDrawScreenWidth / Height twice (the jals at site and site + 8): both results
-        PS2_FORCE_INLINE void screenSize(const Mem &m, uint32_t site, uint32_t sp, int32_t &first, int32_t &second) const
+        // getDrawScreenWidth (height false) / Height (true) twice (the jals at site and site + 8): both results
+        PS2_FORCE_INLINE void screenSize(const Mem &m, bool, uint32_t site, uint32_t sp, int32_t &first, int32_t &second) const
         {
             call(m.jal(site), site + 8u, sp);
             first = static_cast<int32_t>(GPR_U32(ctx, 2));
@@ -227,11 +227,11 @@ namespace gb5h
     {
         R5900Context *ctx = m.ctx;
         int32_t w1, w2, h1, h2;
-        h.screenSize(m, ws, sp, w1, w2);
+        h.screenSize(m, false, ws, sp, w1, w2);
         const int32_t hw = static_cast<int32_t>(static_cast<uint32_t>(w1) + (static_cast<uint32_t>(w1) >> 31)) >> 1;
         const float x = ps2FpuDivide(ctx->fcr31, FPU_MUL_SF(FPU_ADD_S(m.f(out), FPU_CVT_S_W(hw)), 256.0f), FPU_CVT_S_W(w2));
         m.putf(out, x);
-        h.screenSize(m, hs, sp, h1, h2);
+        h.screenSize(m, true, hs, sp, h1, h2);
         const int32_t hh = static_cast<int32_t>(static_cast<uint32_t>(h1) + (static_cast<uint32_t>(h1) >> 31)) >> 1;
         const float y = ps2FpuDivide(ctx->fcr31, FPU_MUL_S(FPU_ADD_S(m.f(out + 4u), FPU_CVT_S_W(hh)), 256.0f), FPU_CVT_S_W(h2));
         m.putf(out + 4u, y);

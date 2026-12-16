@@ -16374,22 +16374,6 @@
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
- "SOTC_STRIPS_DEBUG": {
-  "class": "D",
-  "default_now": "off",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "game/overrides/decomp_walk.cpp"
-  ],
-  "round": "",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "role": "switch",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
  "SOTC_SUB139": {
   "class": "A",
   "default_now": "on (switch table)",
