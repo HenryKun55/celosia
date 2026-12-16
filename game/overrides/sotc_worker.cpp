@@ -1168,8 +1168,7 @@ namespace sotc_worker
         g_admitFn = nullptr;
         g_recompOnly = false;
         g_nat108 = false;
-        g_moduleFree = false;
-        g_snapOn = false;
+        g_snapOn = false; // (round MG2: g_moduleFree's reset gone: NB26 deleted the flag, dead since NB25)
         g_deferTarget = 0;
         g_joinedFn = nullptr;
         g_joinedArg = nullptr;
