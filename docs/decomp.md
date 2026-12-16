@@ -83,6 +83,25 @@ What a native function has to keep, learned the hard way:
   frame it expects there (decomp_cloth.cpp, at 0x1138200).
 - **Unity build:** every decomp_*.cpp gets a namespace of its own.
 
+## Exporting type evidence (T3)
+
+After importing the ELF, select functions by global name or by an address
+inside the function. The JSON file is useful even when reviewing only a few
+functions from a profiler capture.
+
+```sh
+tools/ghidra.sh ExportTypes.java build/ghidra/types.json GetLayoutClass
+```
+
+Use `--all` as the sole selector to export every function that Ghidra has
+defined. The report includes the ELF's SHA-256, function entry addresses,
+return types, parameters and locals. It also includes the defined fields
+of the program's structures with their byte offsets and sizes. The `counts`
+object summarizes successful, skipped and failed decompilations. Each
+unsuccessful entry has a `status` describing the result. `type_locked`
+reports Ghidra's type lock on a symbol. Check the types against instructions
+and call sites before using them in T2.
+
 ## Done
 
 | Module | Functions | Checks on the route | Notes |
