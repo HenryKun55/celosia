@@ -7,12 +7,13 @@ after its four code commits; round NB26b finished it (proof chain on the final t
 
 ## 0. Problems first
 
-- **Vita3K validation and the A/B are not done: blocked by the memory cap.** The round's resource rule runs every heavy job under
-  shared/memcap.sh at 2 GB (6 GB only for the release link); one.sh (NB26) put each Vita3K run under it. Vita3K's process tree
-  passes 2 GB while booting (killed at 2 097-2 182 MB in the first try); a trial at 3 GB was killed too (3 090-3 624 MB within the
-  first two minutes of each run: the boss route, title, areas12, the Load Game boots). No run reached a frame, so nb26b has no
-  Vita3K result. Running it needs a cap the coordinator allows for Vita3K (4-6 GB looks enough); one.sh takes V3K_CAP_MB and
-  valnb26.sh passes it to the boots.
+- **The Vita3K memory cap.** one.sh (NB26) runs each Vita3K run under shared/memcap.sh; at its 2 GB default (and a 3 GB trial) Vita3K
+  was killed while booting (2 097-3 624 MB), no frame. The coordinator then set the rule: Vita3K under memcap at V3K_CAP_MB=6144
+  (memguard at 8 GB behind it; 2 GB stays for checkers / tools). one.sh takes V3K_CAP_MB, valnb26.sh passes it to the boots; every
+  run below ran with it, and none hit it.
+- **The A/B is pending: host loaded.** Other projects held the host's 1-minute load at 20-80 through the validation (50 at its end).
+- **The areas runs were starved in their second half** (host load 50-80: Vita3K's draw took 3-7 s a frame, game and host fps both
+  near 0). The first run made all 12 area changes before that; a rerun (a_nb26b_areas2) was starved earlier (8 changes).
 - **Step 3 (the motion data in host structs) was not coded.** Its exactness proof (the host copy equal to guest RAM on every call)
   needs facts this round could only partly establish; docs/nb26_motion_view_design.md records what was traced and the design for
   the round that codes it. Nothing unproven went into the build.
@@ -65,11 +66,19 @@ Host proof chain on the final code (tools/nb26_chk.sh, tag b, after 3ab24149's s
 text -20 206 bytes on nb25b's 21 107 434. PS2X_VITA_RELA OFF; art: 13 of 13 files byte-equal to install-gp1's VPK (art_local);
 nb_check 0 faults (1 311 forwards); co1_reach 0 wrong (1 287 left out, 174 must stay); nb11_retire --check 251 functions, 0 paths.
 
-Vita3K (nb26b): **not run - blocked by memcap** (section 0). Both attempts (CAP_MB 2 048, then 3 072) were killed during boot;
-0 frames, so no Unhandled / x1dead result either way.
+Vita3K (nb26b, 240 MHz, muted, one at a time in a shared heavy slot, memcap V3K_CAP_MB 6144; sheets/ in the kit, every one looked at):
 
-A/B against nb25b: **pending** - it needs Vita3K, blocked as above (the host load had fallen to ~10 by then). The round changes
-game-thread code only in curve_core's dispatch form and D3's cold exact path, so no frame-time change is expected.
+| check | run | host load (1 min, min / max) | frames | result |
+|---|---|---|---:|---|
+| boss route, 2 400 s | boss_nb26b_1 | 9 / 48 | 31 182 | the shrine with Agro, the plains, the fight on Valus, the kill (frame 19 819; boss dead state 2 at 27 135), the white-out, Wander standing in the shrine to the end |
+| title, 150 s | t_nb26b | 11 / 15 | 7 518 | the hawk, the cliffs, the rider through the forest, the rain on the plains, Agro |
+| 12 area changes, 800 s | a_nb26b_areas / a_nb26b_areas2 | 8 / 65; 17 / 80 | 16 829 / 8 887 | **12** / 8 changes (both starved late, section 0); the shrine, the plains, Agro and Wander with shadows, the fog at the bridge |
+| 3 Load Game boots | bl3_nb26b_1_2 / 2_3 / 3_1 | max 32 / 27 / 31 | | OK, OK, OK (540 / 242 / 241 frames in the last 15 s); tries 1_1, 2_1, 2_2 HOSTLOAD:SHORT (load 48-69), repeated; the shrine, Wander, Mono, Agro |
+
+Every run: 0 Unhandled / x1dead / floor / Vita3K crash words; heap_gate OK on all 10 (arena peaks 79.2-106.3 MB, 0 alloc fails).
+
+A/B against nb25b: **pending - host loaded** (load 20-80 through the validation, 50 at its end; the gate is < 10). The round
+changes game-thread code only in curve_core's dispatch form and D3's cold exact path, so no frame-time change is expected.
 
 ## 5. grand_total
 
@@ -81,8 +90,7 @@ game-thread code only in curve_core's dispatch form and D3's cold exact path, so
 - The motion data in host structs (docs/nb26_motion_view_design.md): the next step out of PS2 for this family.
 - The slot's exactBody (CtxFile) is the one curve_core exact body left besides LocalFile's; folding it is the next 17 KB.
 - The motion functions' generated bodies and their lifted copies (decomp_liftd*, owned by ZL2): retire them when ZL2 is in.
-- nb26b in Vita3K (boss route through the kill to the shrine, title, areas12, 3 Load Game boots) and the A/B vs nb25b, under a
-  Vita3K memory cap the coordinator sets (section 0).
+- The A/B vs nb25b in a quiet window (section 4).
 
 ## 7. Kit
 
@@ -90,4 +98,4 @@ build/agent-scratch/nb26-kit (in the main repository): nb26b.vpk ae30530e7eb4491
 71e5c4a5197346d3d8b2f9a7ef6e3fa4, nb26b.eboot cfa4383e9e5a3d77afe041c56126af74 (md5.txt), nb26b.map; checks/ (the proof chain's
 outputs, tag b: d3curvecheck, curvecheck23, motioncheck24 / 25, the bench; nbcheck, co1reach, nb11retire, gates-nb26a / -nb26b,
 art-nb26b, deadsrc-nb26a, grandtotal at 38d53108 / f7d2825e / 54a475b6 / 8a7be9ec; vita3k-memcap-kills.txt); scripts/ (chk26,
-valnb26, one, bw, b). No contact sheets: no Vita3K run reached a frame.
+valnb26, one, bw, b, areas2); val/ (val.log, bl3-nb26b.log, heapgate, fcheck); sheets/ (boss, title, areas x2, the three boots).
