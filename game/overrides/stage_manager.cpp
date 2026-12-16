@@ -477,7 +477,6 @@ namespace stage_manager
         } g_seen[2];
         uint32_t g_fx1Lines = 0;
     }
-    uint32_t g_fx1At = 0; // the walker's place (guest address of x) for the diagnostic native watch below
     void watchPlaces(const uint8_t *rdram, uint64_t frame)
     {
         if (!rdram)
@@ -488,7 +487,6 @@ namespace stage_manager
         const uint32_t wp = w ? word(w + 0x90u + 0x134u) : 0u;
         if (wp && wp < 0x2000000u - 12u && !(wp & 3u))
             whoOf[0] = w, at[0] = wp;
-        g_fx1At = at[0];
         // (round FX1: when the walker's script / outside-script control words (+0x920 / +0x928) turn on or off: a scene takes or gives it)
         {
             static uint32_t s_who = 0, s_words[4] = {}, s_lines = 0;
@@ -539,35 +537,6 @@ namespace stage_manager
         }
     }
 
-    // Round FX1, diagnostic builds only (a build whose nb_entry.h defines NB_FX1_WATCH: never a package): at every native's
-    // entry and return the walker's place (g_fx1At, set once a frame above) is tested; the first entry / return that finds it
-    // not finite after it was, says so with the last 24 natives entered (+0) and left (+1). Not thread-safe (a diagnostic).
-    namespace
-    {
-        uint32_t g_ring[32] = {}, g_ringN = 0, g_reports = 0;
-        bool g_wasBad = false;
-    }
-    void fx1Native(uint32_t address, bool leaving)
-    {
-        if (g_fx1At && g_mem)
-        {
-            const bool bad = badf(real(g_fx1At)) || badf(real(g_fx1At + 4u)) || badf(real(g_fx1At + 8u));
-            if (bad && !g_wasBad && g_reports < 24u)
-            {
-                ++g_reports;
-                char text[24 * 12 + 8];
-                int n = 0;
-                for (uint32_t k = 0; k < 24u && k < g_ringN; ++k)
-                    n += std::snprintf(text + n, sizeof(text) - static_cast<size_t>(n), " %08x", g_ring[(g_ringN - 1u - k) & 31u]);
-                text[n] = 0;
-                std::fprintf(stderr, "[fx1d] frame %llu: the walker's place %08x (%g %g %g) not finite at the %s of native %08x; the natives before, newest first (+1 left):%s\n",
-                             (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), g_fx1At, (double)real(g_fx1At), (double)real(g_fx1At + 4u),
-                             (double)real(g_fx1At + 8u), leaving ? "return" : "entry", address, text);
-            }
-            g_wasBad = bad;
-        }
-        g_ring[g_ringN++ & 31u] = address | (leaving ? 1u : 0u);
-    }
 }
 
 namespace lift_d1
