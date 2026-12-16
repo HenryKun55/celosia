@@ -369,8 +369,6 @@ uint32_t kprintfContext(uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint
 uint32_t kprintfContextCentering(uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint64_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t manager_sub_010912C8(uint32_t v1, uint32_t a2, uint32_t a3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t getAmbientColorC(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint64_t debugLineObjectCreateAndSetAttributreIfChange(uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, float f14, float f15, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t lineObjectCreatef(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t modelResetSurface(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t modelInitialize(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t ModelDispGetWorkSize(float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -739,8 +737,6 @@ uint32_t SCRGetCollisionCallBack(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t
 uint32_t SCRGetGetGeometryPointerLegalParentObj(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t _setNodeHPBIllegal(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, float f13, float f14, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_0137F850(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t gamecore_sub_01386770(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t effect_blood_frame(uint32_t a0, uint32_t a1, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t doit_expression(uint32_t a0, float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t ColCont2_IsParentObj(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t MVHIST_Update(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);

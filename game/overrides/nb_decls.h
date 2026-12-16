@@ -398,6 +398,7 @@ namespace a6ad
     lift_d1::LiftFn convert_from_slide_bar_value_to_ratio;
     lift_d1::LiftFn createHumanCtrlWork;
     lift_d1::LiftFn cursorLockParamMenu;
+    lift_d1::LiftFn debugLineObjectCreateAttributre;
     lift_d1::LiftFn deleteAmbientLightObj;
     lift_d1::LiftFn deleteBirdCtrlWork;
     lift_d1::LiftFn deleteFastLegCtrlWork;

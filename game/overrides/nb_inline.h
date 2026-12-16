@@ -557,6 +557,28 @@ inline int32_t iosMvecZero(gptr<S1537> p1)
     return 0;
 }
 
+// iosMvecAllOnes (0x1b9d88)
+inline uint64_t iosMvecAllOnes(gptr<S1538> p1)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint64_t w1 = mmi_pceqw(0ull, 0ull);
+    const uint64_t w2 = mmi_pceqw(0ull, 0ull);
+    p1->q_0000 = q128{w1, w2};
+    vu.hset(2, w2);
+    return w1;
+}
+
+// iosMvecAllOne (0x1b9d98)
+inline uint64_t iosMvecAllOne(gptr<S1539> p1)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint64_t w1 = mmi_psrlw(mmi_pceqw(0ull, 0ull), 31u);
+    const uint64_t w2 = mmi_psrlw(mmi_pceqw(0ull, 0ull), 31u);
+    p1->q_0000 = q128{w1, w2};
+    vu.hset(2, w2);
+    return w1;
+}
+
 // iosIColToMvecSl (0x1ba428)
 inline int32_t iosIColToMvecSl(gptr<S1609> p1, uint32_t n1)
 {

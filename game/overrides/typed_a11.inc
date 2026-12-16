@@ -412,12 +412,6 @@ L_1125afc:;
     __builtin_unreachable();
 }
 
-// CompareString16 (0x1b85d0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in -, out h8 h9 h10) // z3: the body is z2::CompareString16 (tools/z3b_rewrite.py)
-inline uint64_t CompareString16(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp, uint64_t &io_h8, uint64_t &io_h9, uint64_t &io_h10)
-{
-    return z2::CompareString16(a0, a1, sp, io_h8, io_h9, io_h10);
-}
-
 // iosTransposeMatrix (0x1b91f0): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=t0 xo[1]=t1 xo[2]=t2 xo[3]=t3; VU0 in -, out h8 h9 h10 h11 h12 h13 h14 h15) // z3: the body is z2::iosTransposeMatrix (tools/z3b_rewrite.py)
 inline void iosTransposeMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t &io_h8, uint64_t &io_h9, uint64_t &io_h10, uint64_t &io_h11, uint64_t &io_h12, uint64_t &io_h13, uint64_t &io_h14, uint64_t &io_h15, uint64_t *xo = nullptr)
 {
@@ -434,50 +428,6 @@ inline void iosInverseMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_
 inline uint64_t iosSetCameraMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t sp, const a4::vec4 &io_vf0, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf9, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc, float &io_vq, uint16_t &io_vstat, uint64_t &io_h2, uint64_t &io_h8, uint64_t &io_h9, uint64_t &io_h10, uint64_t &io_h11, uint64_t &io_h12, uint64_t &io_h13, uint64_t &io_h14, uint64_t &io_h15, uint64_t *xo = nullptr)
 {
     return z2::iosSetCameraMatrix(a0, a1, a2, a3, sp, io_vf0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf5, io_vf6, io_vf7, io_vf8, io_vf9, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc, io_vq, io_vstat, io_h2, io_h8, io_h9, io_h10, io_h11, io_h12, io_h13, io_h14, io_h15, xo);
-}
-
-// iosMvecAllOnes (0x1b9d88): typed by tools/typed_lift2.py (round A6; leaf; VU0 in -, out h2) // z3: the body is z2::iosMvecAllOnes (tools/z3b_rewrite.py)
-inline uint64_t iosMvecAllOnes(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t &io_h2)
-{
-    return z2::iosMvecAllOnes(a0, io_h2);
-}
-
-// iosAddMvec (0x1b9da8): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in -, out h2 h3) // z3: the body is z2::iosAddMvec (tools/z3b_rewrite.py)
-inline uint64_t iosAddMvec(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, uint64_t &io_h2, uint64_t &io_h3)
-{
-    return z2::iosAddMvec(a0, a1, a2, sp, io_h2, io_h3);
-}
-
-// iosClampUW_AddMvec (0x1b9e28): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in -, out h2 h3)
-inline uint64_t iosClampUW_AddMvec(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, uint64_t &io_h2, uint64_t &io_h3)
-{
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a3 = 0;
-    uint64_t t0 = 0;
-    uint64_t h2 = io_h2;
-    uint64_t h3 = io_h3;
-    (a3 = (uint64_t)(A1_R64B((uint32_t)a1, 8)));
-    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967264))));
-    (t0 = (uint64_t)(A1_R64B((uint32_t)a2, 8)));
-    (v0 = (uint64_t)(A1_R64B((uint32_t)a1, 0)));
-    (v1 = (uint64_t)(A1_R64B((uint32_t)a2, 0)));
-    A1_W64B((uint32_t)sp, 0, v0);
-    A1_W64B((uint32_t)sp, 8, a3);
-    A1_W64B((uint32_t)sp, 16, v1);
-    A1_W64B((uint32_t)sp, 24, t0);
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)sp, 0))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    do { const a4::q128 _v = (A4_R128(ADD32((uint32_t)sp, 16))); h3 = a4::hi64(_v); std::memcpy(&v1, &_v, 8); } while (0);
-    do { const a4::q128 _v = (ps2_paddu32(a4::mk128(h2, v0), a4::mk128(h3, v1))); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)a0, 0), a4::mk128(h2, v0));
-    { (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 32)))); io_h2 = h2; io_h3 = h3; return v0; }
-    __builtin_unreachable();
-}
-
-// iosSubMvec (0x1b9e68): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in -, out h2 h3) // z3: the body is z2::iosSubMvec (tools/z3b_rewrite.py)
-inline uint64_t iosSubMvec(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, uint64_t &io_h2, uint64_t &io_h3)
-{
-    return z2::iosSubMvec(a0, a1, a2, sp, io_h2, io_h3);
 }
 
 // GetTargetLocalDir (0x11359f8): typed by tools/typed_lift2.py (round A6; guest frame leaf, extra outputs xo[0]=t0 xo[1]=t1 xo[2]=t2 xo[3]=t3; VU0 in vf0 vf10 vf12 vf13 vf14 vf15 vf16 vf17 vf25 vf28 vf29 vacc, out vf8 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vf24 vf25 vf26 vf28 vf29 vacc h8 h9 h10 h11 h12 h13 h14 h15) // z3: the body is z2::GetTargetLocalDir (tools/z3b_rewrite.py)

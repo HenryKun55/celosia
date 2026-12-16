@@ -197,13 +197,6 @@ inline void glSetLightVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_
     z2::glSetLightVector(a0, f12, f13, f14, f15, f16, f17, f18, f19, io_h6, io_h7, io_h8, io_h9);
 }
 
-// debugLineObjectCreateAttributre (0x1095998): typed by tools/typed_lift2.py (round A6; guest frame calls; VU0 in h2, out h5, relocated calls 1) // z3: the body is z2::debugLineObjectCreateAttributre (tools/z3b_rewrite.py)
-inline a1::RetVF debugLineObjectCreateAttributre(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t v0, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t sp, float f12, float f13, float f14, float f15, float f20, float f21, float f22, float f23, uint64_t io_h2, uint64_t &io_h5)
-{
-    const z2::RetVF r = z2::debugLineObjectCreateAttributre(v0, a0, a1, a2, sp, f12, f13, f14, f15, f20, f21, f22, f23, io_h2, io_h5);
-    return a1::RetVF{r.v0, r.f0};
-}
-
 // SetCharacterClassMotionAddSyncMode (0x10bc1d0): typed signature of nb::SetCharacterClassMotionAddSyncMode (round NB1)
 inline uint64_t SetCharacterClassMotionAddSyncMode(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint64_t &io_h2, uint64_t &io_h3, uint64_t &io_h4)
 {
