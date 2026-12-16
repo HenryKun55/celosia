@@ -429,7 +429,7 @@ namespace nb
 '''
 
 MAINC = r'''
-static uint64_t g_seed = 88172645463325252ull;
+static uint64_t g_seed = [] { const char *e = std::getenv("NBUT_SEED"); return e && *e ? 88172645463325252ull ^ std::strtoull(e, nullptr, 10) * 0x9E3779B97F4A7C15ull : 88172645463325252ull; }(); // (round ZL5: NBUT_SEED=<n>: other synthetic calls; unset: the old ones)
 static uint32_t rnd() { g_seed ^= g_seed << 13; g_seed ^= g_seed >> 7; g_seed ^= g_seed << 17; return (uint32_t)(g_seed >> 16); }
 struct Rec { uint32_t phase; R5900Context c; };
 static std::map<uint32_t, std::vector<std::pair<int, Rec>>> g_recs; // by address: (memory image, registers)
