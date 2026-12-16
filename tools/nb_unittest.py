@@ -465,6 +465,7 @@ static void fpmode()
 #endif
 }
 struct Stat { uint64_t calls, bad, fdiff; double maxrel; int side; };
+static const bool g_wide = [] { const char *e = std::getenv("NBUT_WIDE"); return e && e[0] == '1'; }(); // (round ZL6)
 // round ZL2: NBUT_EXACT=1 at run time: a float word must be bit-equal too (every difference is BAD, with its place)
 static const bool g_exactF = [] { const char *e = std::getenv("NBUT_EXACT"); return e && e[0] == '1'; }();
 static bool closeF(uint32_t a, uint32_t b, double &rel)
@@ -633,6 +634,13 @@ int main(int argc, char **argv)
                             }
                         };
                         for (int g = 1; g < 32; ++g) SET_GPR_S32(&c, g, (int32_t)word());
+                        if (g_wide) // (round ZL6: NBUT_WIDE=1: half the argument registers get an upper word of their own: the 64-bit
+                            for (int g = 2; g < 12; ++g) // library routines (__moddi3, _strtod_r's) see more than sign extensions)
+                                if (rnd() % 2)
+                                {
+                                    const uint32_t up = rnd() % 4 == 0 ? (uint32_t)(rnd() % 16) : rnd() % 4 == 0 ? 0xFFFFFFFFu - (uint32_t)(rnd() % 16) : (uint32_t)rnd();
+                                    SET_GPR_U64(&c, g, (uint64_t)up << 32 | GPR_U32(&c, g));
+                                }
                         for (int g = 0; g < 32; ++g) c.f[g] = (float)((int)(rnd() % 4000) - 2000) / 64.0f;
                         SET_GPR_U32(&c, 28, 0x141d70u); SET_GPR_U32(&c, 29, 0x1FE0000u); SET_GPR_U32(&c, 31, 4u);
                         for (int g = 1; g < 32; ++g) // (round NB6: VU0 lanes in, the same on both sides)
