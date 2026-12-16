@@ -49,6 +49,21 @@ def mutate(body):
     m = re.search(r'\b(\d+\.\d*(?:e[-+]?\d+)?)f\b', body)
     if m:
         return 'float x2', body[:m.start()] + '(2.0f * %sf)' % m.group(1) + body[m.end():]
+    # round ZL5 (only where (1)-(3) find no site): (4) the first MMI lane op swapped for another; (5) the first member read of a
+    # struct (u64_0008 ...) plus one; (6) the first hex / decimal literal of a store plus one
+    m = re.search(r'\bmmi_(paddw|psubw|paddsw|psubsw|padduw|pceqw|paddub|psllw|psrlw|ilvh|ilvb|pach|pacb)\(', body)
+    if m:
+        alt = {'paddw': 'psubw', 'psubw': 'paddw', 'paddsw': 'paddw', 'psubsw': 'psubw', 'padduw': 'paddw', 'pceqw': 'psubw',
+               'paddub': 'pxor_', 'psllw': 'psrlw', 'psrlw': 'psllw', 'ilvh': 'ilvb', 'ilvb': 'ilvh', 'pach': 'pacb', 'pacb': 'pach'}[m.group(1)]
+        if alt == 'pxor_':
+            return 'mmi paddub -> paddw', body[:m.start(1)] + 'paddw' + body[m.end(1):]
+        return 'mmi %s -> %s' % (m.group(1), alt), body[:m.start(1)] + alt + body[m.end(1):]
+    m = re.search(r'->(?:u|i)(8|16|32|64)_([0-9a-f]{4})\b', body)
+    if m:
+        return 'member %s read + 1' % m.group(2), body[:m.end()] + (' + 1' if 'q_' not in m.group(0) else '') + body[m.end():]
+    m = re.search(r'= (0x[0-9a-f]+|\d+)(ull|u)?;', body)
+    if m:
+        return 'literal %s + 1' % m.group(1), body[:m.end(2) if m.group(2) else m.end(1)] + ' + 1' + body[m.end(2) if m.group(2) else m.end(1):]
     return None
 
 
