@@ -304,6 +304,10 @@ static void makeWorld(uint8_t *ram)
         std::memcpy(ram + ((w.bones + 0x280u) & ~0xFu), ram + (w.bones & ~0xFu), 64);
     else
         matrix(ram, (w.bones + 0x280u) & ~0xFu, mk, ox + rf(-0.3, 0.3), oy + rf(-0.3, 0.3), oz + rf(-0.3, 0.3));
+    // (1 in 12) odd words in the bones: denormals, huge, the clamp value, Inf / NaN (the callees clamp their operands)
+    if (small(12) == 0)
+        for (int i = 0, n = 1 + (int)small(3); i < n; ++i)
+            w32(ram, ((small(2) ? w.bones + 0x280u : w.bones) & ~0xFu) + 4u * small(16), odd(true));
     w.owner = take(0x160u, 4u);
     w32(ram, w.owner + 0x158u, w.bones);
     w.pblock = take(0x18u, 4u);
@@ -458,6 +462,7 @@ int main(int argc, char **argv)
         // the unit matrix the x turn starts from (and the next qwords): exact, or (1 in 10) perturbed
         for (int i = 0; i < 0x20; ++i) wf(g_ramA, 0x1E0F00u + 4u * i, (i < 16 && i % 5 == 0) ? 1.0f : i < 16 ? 0.0f : rf(-1, 1));
         if (small(10) == 0) wf(g_ramA, 0x1E0F00u + 4u * small(16), rf(-1, 1));
+        if (small(40) == 0) w32(g_ramA, 0x1E0F00u + 4u * small(16), odd(true)); // (and 1 in 40 an odd word)
         makeWorld(g_ramA);
         std::memcpy(g_ramB, g_ramA, PS2_RAM_SIZE);
         const World w = g_w;
@@ -552,6 +557,7 @@ MUTANTS = {
     19: ('            if (cb[1].fn != 0u && P->scale < 0)\n            {\n                fn = cb[1].fn;',
          '            if (cb[1].fn != 0u && P->scale < 0)\n            {\n                fn = cb[0].fn;'),                 # callback b's address
     20: ('        if (!(f < fromBits(kRadius2)))', '        if (!(f <= fromBits(kRadius2) * 1.0001f))'),                 # the cylinder's radius
+    21: ('            o.r[i] = applyCallee(in, t.r[i]);', '            o.r[i] = apply(in, t.r[i]);'),                         # the x turn without the operand clamp
 }
 
 

@@ -183,6 +183,16 @@ namespace y2::strand
         acc = vadd(acc, vmul(m.r[2], bc<2>(v)));
         return vadd(acc, vmul(m.r[3], bc<3>(v)));
     }
+    // The same for the two callees (iosTransMatrixF / iosMulRotMatrixXInt16): their products clamp the operands too (ps2VuMul,
+    // ps2VuAddK<1, 1>: the generated code's and z2_native's ops). On the Vita the same bits as apply() for finite operands
+    // (NEON flushes denormals); an Inf / NaN in a bone or the unit matrix is clamped before it is multiplied.
+    inline V applyCallee(const Mat &m, V v)
+    {
+        V acc = ps2VuMul(m.r[0], bc<0>(v));
+        acc = ps2VuAddK<1, 1>(acc, ps2VuMul(m.r[1], bc<1>(v)));
+        acc = ps2VuAddK<1, 1>(acc, ps2VuMul(m.r[2], bc<2>(v)));
+        return ps2VuAddK<1, 1>(acc, ps2VuMul(m.r[3], bc<3>(v)));
+    }
     // A rigid frame's inverse: the 3x3 transposed (the transposed rows' w 0), the origin -R^T t, w 1.
     inline Mat inverse(const Mat &m)
     {
@@ -249,7 +259,7 @@ namespace y2::strand
         Mat o;
         for (int i = 0; i < 4; ++i)
             o.r[i] = r.qword(in + static_cast<uint32_t>(i) * 16u);
-        o.r[3] = apply(o, V{x, y, z, 1.0f});
+        o.r[3] = applyCallee(o, V{x, y, z, 1.0f});
         return o;
     }
     // iosMulRotMatrixXInt16(out, in, angle): in x the turn about x (the unit matrix with its y / z rows (c, s) / (-s, c)).
@@ -265,7 +275,7 @@ namespace y2::strand
         t.r[2] = vsetq_lane_f32(c, t.r[2], 2);
         Mat o;
         for (int i = 0; i < 4; ++i)
-            o.r[i] = apply(in, t.r[i]);
+            o.r[i] = applyCallee(in, t.r[i]);
         return o;
     }
     // A unit quaternion's rotation matrix: rows 0-2, w 0.
