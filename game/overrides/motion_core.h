@@ -174,7 +174,10 @@ namespace motion_core
         View(const Guest &g, uint32_t a) : m(g), hdr(a), h(span(g, a, 0x18u)) {}
         // n bytes at a as host memory, or null (not all in main RAM)
         static PS2_FORCE_INLINE const uint8_t *span(const Guest &g, uint32_t a, uint32_t bytes) { return curve_core::inRam(a, bytes) ? g.host(a) : nullptr; }
-        PS2_FORCE_INLINE uint32_t word(uint32_t off) const { return h ? ld(h + off) : m.u32(hdr + off); }
+        // the guest view, out of line (never taken by a motion the game loads)
+        [[gnu::noinline, gnu::cold]] static uint32_t guest32(const Guest &g, uint32_t a) { return g.u32(a); }
+        [[gnu::noinline, gnu::cold]] static uint32_t guest8(const Guest &g, uint32_t a) { return g.u8(a); }
+        PS2_FORCE_INLINE uint32_t word(uint32_t off) const { return h ? ld(h + off) : guest32(m, hdr + off); }
         PS2_FORCE_INLINE void arrays(uint32_t fm, uint32_t chs)
         {
             fmts = fm;
@@ -182,8 +185,8 @@ namespace motion_core
             f = span(m, fm, n);
             c = n <= (PS2_RAM_SIZE >> 2) ? span(m, chs, n << 2) : nullptr;
         }
-        PS2_FORCE_INLINE uint32_t fmt(uint32_t i) const { return f ? f[i] : m.u8(fmts + i); }
-        PS2_FORCE_INLINE uint32_t chan(uint32_t i) const { return c ? ld(c + (i << 2)) : m.u32(chans + (i << 2)); }
+        PS2_FORCE_INLINE uint32_t fmt(uint32_t i) const { return f ? f[i] : guest8(m, fmts + i); }
+        PS2_FORCE_INLINE uint32_t chan(uint32_t i) const { return c ? ld(c + (i << 2)) : guest32(m, chans + (i << 2)); }
     };
 
     // ---- keys: s3 the header, the frame (a 64-bit register: its low word is the key index), the count, out ------------
