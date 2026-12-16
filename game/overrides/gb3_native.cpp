@@ -2,6 +2,8 @@
 // they answer the retired generated body's stub too; docs/gb3_removed.txt lists the bodies, game/runner_dead.txt their stubs).
 #include "gb3_core.h"
 #include "gb3_math.h"
+#include "gb3_sprite.h"
+#include "gb3_tex.h"
 
 SOTC_REMADE(0x010ABD38u, vramAlloc, gb3::vramAlloc);
 SOTC_REMADE(0x010ABF20u, vramReset, gb3::vramReset);
@@ -22,3 +24,9 @@ SOTC_REMADE(0x010B7EB8u, GetMorphAnimation, gb3::getMorphAnimation);
 SOTC_REMADE(0x01348468u, dispVuColiDispWork, gb3::dispVuColiDispWork);
 SOTC_REMADE(0x001DF6A0u, ps2___kernel_rem_pio2f, gb3m::kernelRemPio2f);
 SOTC_REMADE(0x001B7D98u, kernel_sub_001B7D98, gb3m::matInverse);
+SOTC_REMADE(0x010A24C0u, spriteDrawSpriteTexNoSet, gb3s::spriteDrawSpriteTexNoSet);
+SOTC_REMADE(0x010A45F0u, spriteDrawSpriteUV, gb3s::spriteDrawSpriteUV);
+SOTC_REMADE(0x010A4890u, spriteDrawSpriteST, gb3s::spriteDrawSpriteST);
+SOTC_REMADE(0x010A90D8u, texClutScrollOne, gb3t::texClutScrollOne);
+SOTC_REMADE(0x00105408u, PutFont, gb3t::putFont);
+SOTC_REMADE(0x01155B98u, windowSpriteNoTex, gb3t::windowSpriteNoTex);

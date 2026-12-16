@@ -841,6 +841,10 @@ def build(tmp, name, mutant, opt):
     return exe, ' '.join(cmd), names
 
 
+# the time limit of one mutant driver run (seconds; GB3: a texClutScrollOne mutant looped for hours without one)
+MUT_TIMEOUT = int(os.environ.get('GB_MUT_TIMEOUT', '600'))
+
+
 def run(name, cases, seed, jobs, mutant, quiet=False):
     F = FUNCS[name]
     with tempfile.TemporaryDirectory() as tmp:
@@ -851,7 +855,14 @@ def run(name, cases, seed, jobs, mutant, quiet=False):
         per = [cases // jobs + (1 if i < cases % jobs else 0) for i in range(jobs)]
 
         def job(i):
-            return subprocess.run(['nice', '-n', '20', exe, str(per[i]), str(seed * 101 + i)], capture_output=True, text=True).stdout
+            # a mutant can make a driver loop forever: its run has a time limit (MUT_TIMEOUT s), and running past it counts as a
+            # changed behaviour (one differing case, the mutant caught)
+            lim = MUT_TIMEOUT if mutant else None
+            try:
+                return subprocess.run(['nice', '-n', '20', exe, str(per[i]), str(seed * 101 + i)], capture_output=True, text=True,
+                                      timeout=lim).stdout
+            except subprocess.TimeoutExpired:
+                return 'DIFF timeout: driver %d ran past %d s\nRESULT %d 1' % (i, lim, per[i])
         with ThreadPoolExecutor(jobs) as ex:
             outs = list(ex.map(job, range(jobs)))
     tot = [0] * 36
@@ -901,7 +912,8 @@ def main():
                 r = run(name, 2000, a.seed + k, a.jobs, k, quiet=True)
                 ok = r['bad'] > 0
                 caught += ok
-                print('%s mutant %d: %d of %d cases differ%s' % (name, k, r['bad'], r['cases'], '' if ok else '  NOT CAUGHT'))
+                print('%s mutant %d: %d of %d cases differ%s%s' % (name, k, r['bad'], r['cases'], '' if ok else '  NOT CAUGHT',
+                                                     ' (a driver timed out: looped)' if any(d.startswith('DIFF timeout') for d in r['diffs']) else ''))
             print('%s: %d of %d mutants caught' % (name, caught, len(ks)))
             fail |= caught != len(ks)
             continue

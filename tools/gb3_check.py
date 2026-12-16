@@ -100,7 +100,7 @@ fn('vramReset', 'vramReset_0x10abf20', 'gb3::vramReset', 0x10abf20,
    spec({}, {}, [(A1, 0x600), (A2, 0x600), (0x118C450, 0x10)], VRAM_SETUP),
    mutants={1: ('                const uint32_t next = g.u32(req + 4u);\n', ''),
             2: ('if ((g.u32(req + 0xCu) & 1u) == 0u && g.u32(req + 8u) == 2u)', 'if ((g.u32(req + 0xCu) & 1u) == 0u)'),
-            3: ('            g.set64(v0, 0x01190000u);', '            g.set64(v0, 0u);'),
+            3: ('        if (grp == 0u)\n            g.set64(v0, 0x01190000u);', '        if (grp == 0u)\n            g.set64(v0, 0u);'),
             4: ('g.set64(a1, sxa(g.u32(grp + 0x4Cu)));', 'g.set64(a1, sxa(g.u32(grp + 0x5Cu)));')})
 # (mutant 1 leaves `next` undefined: replaced below by a re-read after the call)
 FUNCS['vramReset']['mutants'][1] = ('                req = next;', '                req = g.u32(req + 4u);')
@@ -136,11 +136,11 @@ ADDSUB_SETUP = r'''
 fn('addSubGeometry', 'AddSubGeometry_0x10c6840', 'gb3::addSubGeometry', 0x10c6840,
    spec({}, {r: 'nx()' for r in (4, 5, 6, 8, 9, 10, 11)} | {7: 'arg32(0x%x)' % A4}, [(A1, 0x400), (A2, 0x400), (A3, 0x100), (A4, 0x100), (0x1E0ED0, 8)],
         ADDSUB_SETUP, frame=[(0x40, 0x28)]),
-   mutants={1: ('const uint32_t back = w & 0x3FFFFu;', 'const uint32_t back = w & 0x1FFFFu;'),
+   mutants={1: ('const uint32_t back = w & 0x3FFFFu;', 'const uint32_t back = (w & 0x3FFFFu) + 4u;'),
             2: ('const uint32_t idx = (w >> 18) & 0xFFFu;', 'const uint32_t idx = (w >> 18) & 0x7FFu;'),
             3: ('g.put32(frame + 8u, t3v);', 'g.put32(frame + 8u, gp);'),
             4: ('if (obj != 0u && obj != g.u32(0x001E0ED4u))', 'if (obj != 0u)'),
-            5: ('g.set64(t3, sxa(gp));', 'g.set64(t3, gp);')})
+            5: ('g.set64(t3, sxa(gp));', 'g.set64(t3, sxa(t3v));')})
 
 MAIN_ANIM = {0x10C0A70: 'sx64(0x%x + 0x80u * small(4u))' % A1, 0x10D1EE0: 'small(3) == 0 ? (small(2) ? 0u : nx() << 32) : nx()',
              0x10D21F0: 'small(3) == 0 ? (small(2) ? 0u : nx() << 32) : nx()', 0x110D868: 'small(2) ? 0u : (small(2) ? nx() << 32 : nx())'}
@@ -174,7 +174,7 @@ fn('kPrintf', 'kPrintf_0x1090a88', 'gb3::kPrintf', 0x1090a88, spec(KP_RES, KP_AR
    mutants={1: ('g.put32(frame + 0x10u, cvtw(static_cast<int32_t>(0u - v - 16u)));', 'g.put32(frame + 0x10u, cvtw(static_cast<int32_t>(0u - v)));'),
             2: ('        g.put32(frame + 0x38u, layer2);\n', ''),
             3: ('        g.put32(frame + 0x3Cu, scale);\n        g.put32(frame + 0x1Cu, cvtw(static_cast<int32_t>(v)));',
-                '        g.put32(frame + 0x1Cu, cvtw(static_cast<int32_t>(v)));\n        g.put32(frame + 0x3Cu, scale);'),
+                '        g.put32(frame + 0x3Cu, scale ^ 0x00800000u);\n        g.put32(frame + 0x1Cu, cvtw(static_cast<int32_t>(v)));'),
             4: ('const uint32_t fx = cvtw(static_cast<int32_t>(x)), fy = cvtw(static_cast<int32_t>(y));', 'const uint32_t fx = cvtw(static_cast<int32_t>(y)), fy = cvtw(static_cast<int32_t>(x));'),
             5: ('g.put32(frame + 0x30u, g.u32(kKp + 0xA0u));', 'g.put32(frame + 0x30u, g.u32(kKp + 0x9Cu));'),
             6: ('spillArgs(g, a3, frame + 0x88u);\n        if (g.u32(kKp) == 0u)\n        {\n            g.set64(v0, 0u);\n            return g.ret();\n        }\n        static constexpr uint32_t r[8] = {0x01090B38u',
@@ -193,7 +193,7 @@ fn('kprintf', 'kprintf_0x108f78', 'gb3::kprintf', 0x108f78, spec(KP_RES, KP_ARGS
             3: ('        g.set64(a2, ~0ull);', '        g.set64(a2, 0xFFFFFFFFu);')})
 fn('kprintfContext', 'kprintfContext_0x1090ff8', 'gb3::kprintfContext', 0x1090ff8,
    spec(KP_RES, KP_ARGS | {4: 'ptrIn(0x%x, 0x100)' % A1}, KP_REG, KP_SETUP, frame=[(0x30, 0x30)]),
-   mutants={1: ('            g.set64(v0, 0x01190000u);', '            g.set64(v0, 0u);'),
+   mutants={1: ('            g.set64(v0, 0x01190000u);\n            return g.ret();\n        }\n        g.set64(a0, sxa(g.u32(static_cast<uint32_t>(c) + 0x38u)));', '            g.set64(v0, 0u);\n            return g.ret();\n        }\n        g.set64(a0, sxa(g.u32(static_cast<uint32_t>(c) + 0x38u)));'),
             2: ('        g.set64(a0, sxa(g.u32(static_cast<uint32_t>(c) + 0x38u)));', '        g.set64(a0, sxa(g.u32(static_cast<uint32_t>(c) + 0x34u)));'),
             3: ('        g.set64(a0, c);\n        g.set64(a1, kKpText);\n        g.set64(a2, 0x001C9550u);\n        g.call(0x010905A0u, 0x0109108Cu',
                 '        g.set64(a0, sxa(static_cast<uint32_t>(c)));\n        g.set64(a1, kKpText);\n        g.set64(a2, 0x001C9550u);\n        g.call(0x010905A0u, 0x0109108Cu')})
@@ -203,7 +203,7 @@ fn('kprintfContextCentering', 'kprintfContextCentering_0x10910b0', 'gb3::kprintf
    mutants={1: ('for (uint32_t p = kKpText; s8(g, p) != 0 && s8(g, p) != 10; ++p)', 'for (uint32_t p = kKpText; s8(g, p) != 0; ++p)'),
             2: ('const uint32_t w = (g.u32(frame + 0x10u) << 1) - g.u32(frame + 0x18u);', 'const uint32_t w = (g.u32(frame + 0x10u) << 1) - g.u32(frame + 0x14u);'),
             3: ('static_cast<uint32_t>(static_cast<int32_t>(w) >> 1)', '(w >> 1)'),
-            4: ('g.put32(cw, bits(FPU_SUB_S(fl(g.u32(cw + 8u)), half)));', 'g.put32(cw, bits(FPU_SUB_S(fl(g.u32(cw + 4u)), half)));')})
+            4: ('const float x = FPU_SUB_S(fl(g.u32(cw + 8u)), half);', 'const float x = FPU_SUB_S(fl(g.u32(cw + 4u)), half);')})
 
 # ----------------------------------------------------------------------------------------------------- isys objects / groups
 fn('isysCreateObj', '_isysCreateObj_0x1c7488', 'gb3::isysCreateObj', 0x1c7488,
@@ -224,7 +224,7 @@ GRP_REG = [(0x1E1300, 0x20), (0x26D980, 0x10), (0x21B900, 0x180), (A1, 0x100)]
 GRP_ADD = r'''
     w32(0x26D980u, small(4) ? 0x21B900u + 24u * (1u + small(15u)) : 0u);
     for (uint32_t i = 1; i < 16u; ++i) w16(0x21B900u + 24u * i + 0xEu, small(4) ? (uint16_t)small(16u) : (uint16_t)nx());
-    for (uint32_t i = 0; i < 8u; ++i) { const uint32_t o = 0x%xu + 0x20u * i; w16(o + 0xCu, small(3) ? 0u : 1u + small(15u)); w16(o + 0xEu, 1u + small(15u)); }
+    for (uint32_t i = 0; i < 8u; ++i) { const uint32_t o = 0x%xu + 0x20u * i; w16(o + 0xCu, small(3) ? 0u : 1u + small(15u)); w16(o + 0xEu, small(8) == 0 ? 0u : 1u + small(15u)); }
 ''' % A1
 fn('isysAddGroupRelativeWithLinkParam', 'isysAddGroupRelativeWithLinkParam_0x1c67b0', 'gb3::isysAddGroupRelativeWithLinkParam', 0x1c67b0,
    spec(GRP_RES, {4: 'small(8) == 0 ? 0u : sx64(0x%x + 0x20u * small(8u))' % A1, 5: 'small(8) == 0 ? 0u : nx()', 6: 'nx()', 7: 'nx()', 8: 'nx()', 9: 'nx()'},
@@ -293,6 +293,8 @@ fn('dispVuColiDispWork', 'dispVuColiDispWork_0x1348468', 'gb3::dispVuColiDispWor
         '    w32(0x11DF41Cu, small(5) == 0 ? ((uint32_t)nx() | 0x80000000u) : small(70u) - 4u);\n'
         '    for (uint32_t i = 0; i < 0x200u; i += 8) w32(0x%xu + i, small(2) ? 0u : (uint32_t)nx());\n' % (A1, A1),
         frame=[(0xA0, 0x30)], fregs={20: 'fnum()'}, rf=(20,)),
+   never={('134850c', 'taken'): 's2 <= 0 with s3 > 0: s3 (0 in 0x13484a4\'s delay slot) counts only in the loop that runs when s2 > 0 '
+                                 '(0x13484bc), and s2 is callee-saved across 0x109a1a8'},
    mutants={1: ('const int32_t n = na < nb ? na : nb;', 'const int32_t n = na > nb ? na : nb;'),
             2: ('g.put32(frame + 0xCu, 0x3F800000u);', 'g.put32(frame + 0xCu, 0u);'),
             3: ('                g.setf(20, f20);\n', ''),
