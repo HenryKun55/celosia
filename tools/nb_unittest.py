@@ -466,6 +466,49 @@ static void fpmode()
 }
 struct Stat { uint64_t calls, bad, fdiff; double maxrel; int side; };
 static const bool g_wide = [] { const char *e = std::getenv("NBUT_WIDE"); return e && e[0] == '1'; }(); // (round ZL6)
+// round ZL6 (docs/decomp_zl6.md section 3): NBUT_STR=1: half the synthetic calls get text in two argument registers (the same bytes on both
+// sides, at 0x1F00000 / 0x1F01000): numbers as strtod reads them and printf formats, so the string routines' branches are walked
+static const bool g_str = [] { const char *e = std::getenv("NBUT_STR"); return e && e[0] == '1'; }();
+static int mkstr(char *s, int cap)
+{
+    int n = 0;
+    auto put = [&](char ch) { if (n < cap - 1) s[n++] = ch; };
+    auto digits = [&](int k) { for (int i = 0; i < k; ++i) put((char)('0' + rnd() % 10)); };
+    const int parts = 1 + rnd() % 4;
+    for (int p = 0; p < parts; ++p)
+        switch (rnd() % 6)
+        {
+        case 0: case 1: // a number as strtod / atof read it
+        {
+            for (int k = rnd() % 3; k; --k) put(" \t\n"[rnd() % 3]);
+            if (rnd() % 3 == 0) put("+-"[rnd() % 2]);
+            const int r = rnd() % 16;
+            if (r == 0) { const char *w[] = {"inf", "INF", "nan", "NaN", "infinity", "0x1f", "0X", "."}; for (const char *q = w[rnd() % 8]; *q; ++q) put(*q); break; }
+            digits(rnd() % 4 == 0 ? rnd() % 30 : rnd() % 6);
+            if (rnd() % 2) { put('.'); digits(rnd() % 4 == 0 ? rnd() % 30 : rnd() % 6); }
+            if (rnd() % 3 == 0) { put("eE"[rnd() % 2]); if (rnd() % 2) put("+-"[rnd() % 2]); digits(rnd() % 5 == 0 ? 3 + rnd() % 3 : rnd() % 3); }
+            break;
+        }
+        case 2: case 3: // a printf conversion
+        {
+            put('%');
+            for (int k = rnd() % 3; k; --k) put("-+ #0"[rnd() % 5]);
+            if (rnd() % 3 == 0) { if (rnd() % 4 == 0) put('*'); else digits(1 + rnd() % 2); }
+            if (rnd() % 3 == 0) { put('.'); if (rnd() % 4 == 0) put('*'); else digits(rnd() % 3); }
+            if (rnd() % 3 == 0) { const char *w[] = {"h", "l", "ll", "q", "L", "hh"}; for (const char *q = w[rnd() % 6]; *q; ++q) put(*q); }
+            put("diouxXcspfeEgGn%DOUa"[rnd() % 20]);
+            break;
+        }
+        case 4: // plain text
+            for (int k = 1 + rnd() % 8; k; --k) put((char)(32 + rnd() % 95));
+            break;
+        default: // any byte
+            for (int k = 1 + rnd() % 4; k; --k) put((char)(1 + rnd() % 255));
+            break;
+        }
+    s[n] = 0;
+    return n;
+}
 // round ZL2: NBUT_EXACT=1 at run time: a float word must be bit-equal too (every difference is BAD, with its place)
 static const bool g_exactF = [] { const char *e = std::getenv("NBUT_EXACT"); return e && e[0] == '1'; }();
 static bool closeF(uint32_t a, uint32_t b, double &rel)
@@ -487,6 +530,16 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
     const uint32_t sp = GPR_U32(&c0, 29) & (kRam - 1u);
     R5900Context a = c0, b = c0;
     a.pc = b.pc = fn.addr;
+    if (g_str && !std::strcmp(src, "synthetic") && rnd() % 2)
+        for (int k = 0; k < 2; ++k)
+        {
+            char s[256];
+            const int n = mkstr(s, (int)sizeof s);
+            const uint32_t at = 0x1F00000u + 0x1000u * (uint32_t)k;
+            std::memcpy(A + at, s, (size_t)n + 1); std::memcpy(B + at, s, (size_t)n + 1);
+            const int r = 4 + (int)(rnd() % 4);
+            SET_GPR_U32(&a, r, at); SET_GPR_U32(&b, r, at);
+        }
     g_sp = 0x000F0000u; // (the kernel's own memory: nothing of the game's is there; left out of the comparison)
     fpmode();
     g_outside = 0;
