@@ -29,6 +29,7 @@ from grand_total import main_repo  # noqa: E402
 
 MAIN = main_repo()
 RUN = MAIN + '/build/agent-scratch/x1/runner'
+COV = os.environ.get('NBUT_COV') == '1'
 FLAGS = ['-std=c++20', '-DUSE_SSE2NEON', '-DNB_UNITTEST', '-Wno-everything', '-fno-strict-aliasing', '-fwrapv', '-ffp-contract=off', '-I' + MAIN + '/build/cmake/_deps/sse2neon-src', '-I' + REPO + '/game/overrides',
          '-I' + REPO + '/PS2Recomp/ps2xRuntime/include', '-I' + REPO + '/PS2Recomp/ps2xRuntime/include/runtime', '-I' + REPO + '/PS2Recomp/ps2xIOP/include', '-I' + RUN]
 
@@ -247,7 +248,10 @@ def main():
         dep = [src] + ([os.path.join(REPO, 'game/overrides', n) for n in os.listdir(os.path.join(REPO, 'game/overrides')) if n.startswith('nb_') and n.endswith('.h')] if 'gen_' not in src else [])
         if os.path.exists(obj) and all(os.path.getmtime(obj) > os.path.getmtime(d) for d in dep):
             return None
-        r = subprocess.run(['nice', 'clang++'] + FLAGS + [o, '-c', src, '-o', obj] + (['-Druntime=((UtRt*)runtime_)'] if False else []), capture_output=True, text=True)
+        # round ZL6 (docs/decomp_zl6.md section 3): NBUT_COV=1 builds the natives' units with clang's source coverage (their branches
+        # walked: tools/zl6_cov.py reads the run's default.profraw with llvm-profdata / llvm-cov)
+        cov = ['-fprofile-instr-generate', '-fcoverage-mapping'] if COV and re.search(r'nb_native_\d+\.cpp$', src) else []
+        r = subprocess.run(['nice', 'clang++'] + FLAGS + cov + [o, '-c', src, '-o', obj] + (['-Druntime=((UtRt*)runtime_)'] if False else []), capture_output=True, text=True)
         return '%s\n%s' % (src, '\n'.join([l for l in r.stderr.split('\n') if 'error' in l][:8])) if r.returncode else None
     with ThreadPoolExecutor(a.jobs) as ex:
         bad = [x for x in ex.map(cc, tus) if x]
@@ -255,7 +259,7 @@ def main():
         print('\n'.join(bad[:8]))
         return 1
     exe = os.path.join(a.out, 'ut')
-    r = subprocess.run(['clang++', '-o', exe] + objs, capture_output=True, text=True)
+    r = subprocess.run(['clang++', '-o', exe] + (['-fprofile-instr-generate'] if COV else []) + objs, capture_output=True, text=True)
     if r.returncode:
         print(r.stderr[-6000:])
         return 1
@@ -429,6 +433,7 @@ namespace nb
 '''
 
 MAINC = r'''
+extern "C" __attribute__((weak)) int __llvm_profile_write_file(void); // (round ZL6: the coverage runtime when NBUT_COV=1 linked it)
 static uint64_t g_seed = [] { const char *e = std::getenv("NBUT_SEED"); return e && *e ? 88172645463325252ull ^ std::strtoull(e, nullptr, 10) * 0x9E3779B97F4A7C15ull : 88172645463325252ull; }(); // (round ZL5: NBUT_SEED=<n>: other synthetic calls; unset: the old ones)
 static uint32_t rnd() { g_seed ^= g_seed << 13; g_seed ^= g_seed >> 7; g_seed ^= g_seed << 17; return (uint32_t)(g_seed >> 16); }
 struct Rec { uint32_t phase; R5900Context c; };
@@ -642,6 +647,7 @@ int main(int argc, char **argv)
                         std::fflush(stdout);
                     }
                 r.state = 2;
+                if (__llvm_profile_write_file) __llvm_profile_write_file(); // (round ZL6: NBUT_COV=1, LLVM_PROFILE_FILE=<dir>/cov-%p.profraw)
                 _Exit(0);
             }
             ++running;
