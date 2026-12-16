@@ -13649,7 +13649,7 @@ void installSotcNative(PS2Runtime &runtime)
     }
     if (runtime.hasFunction(kSpriteTexFast))
     {
-        g_spriteTexFast = runtime.lookupFunction(kSpriteTexFast);
+        g_spriteTexFast = sotc_decomp::behindHook(runtime, kSpriteTexFast); // round GB2's native (gb2_native.cpp)
         runtime.registerFunction(kSpriteTexFast, spriteTexFastHook);
     }
     if (runtime.hasFunction(kShadowDisp))

@@ -1,0 +1,31 @@
+# Round GB3's functions without their generated body (docs/decomp_gb3.md): reached bodies that ran as PS2-generated C with no
+# holder (tools/gb1_reach.py's "none" class) remade as host C++ (game/overrides/gb3_core.h, gb3_math.h, gb3_sprite.h, gb3_tex.h,
+# proven against the generated bodies by tools/gb3_check.py, gb3m_check.py, gb3s_check.py, gb3t_check.py); their native
+# (game/overrides/gb3_native.cpp, SOTC_REMADE) holds the slot and answers the stub.
+# `entry`: the function is reached and answered by the native (tools/gb1_reach.py --check checks only `gone` lines).
+# tools/co1_reach.py (remade()), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x00105408 PutFont entry
+0x00108f78 kprintf entry
+0x001b7d98 kernel_sub_001B7D98 entry
+0x001c67b0 isysAddGroupRelativeWithLinkParam entry
+0x001c6bd0 isysDeleteGroupWithLinkParam entry
+0x001c7488 _isysCreateObj entry
+0x001df6a0 ps2___kernel_rem_pio2f entry
+0x01090a88 kPrintf entry
+0x01090bd8 kPrintfScale entry
+0x01090d28 kPrintfAsSprite entry
+0x01090ff8 kprintfContext entry
+0x010910b0 kprintfContextCentering entry
+0x0109a4d8 meshDispInstance entry
+0x010a24c0 spriteDrawSpriteTexNoSet entry
+0x010a45f0 spriteDrawSpriteUV entry
+0x010a4890 spriteDrawSpriteST entry
+0x010a90d8 texClutScrollOne entry
+0x010abd38 vramAlloc entry
+0x010abf20 vramReset entry
+0x010b7eb8 GetMorphAnimation entry
+0x010c6840 AddSubGeometry entry
+0x010d37c8 GetMainAnimation entry
+0x01155b98 windowSpriteNoTex entry
+0x01348398 updateVuColiDispWork entry
+0x01348468 dispVuColiDispWork entry
