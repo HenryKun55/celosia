@@ -4,15 +4,6 @@
 
 namespace nb
 {
-// GAMEUTIL_increase_yaw_limit (0x10803a0)
-int32_t GAMEUTIL_increase_yaw_limit(int32_t n1, int32_t n2, float x1, float x2, float x3, float x4, uint32_t sp, float &r_f0)
-{
-    float x5{};
-    const int32_t n3 = GAMEUTIL_increase_yaw_limit_extend(n1, 1, 1, n2, x1, x2, x3, x4, sp, x5);
-    r_f0 = x5;
-    return n3;
-}
-
 // GAMEUTIL_increase_yaw_region (0x10803c0)
 float GAMEUTIL_increase_yaw_region(int32_t n1, float x1, float x2, float x3, float x4, uint32_t sp)
 {
@@ -4356,10 +4347,27 @@ float effectSet(float x1, uint32_t sp)
     return x5;
 }
 
+// fsEffectSetParam (0x1088a38)
+void fsEffectSetParam(gptr<S2987> p1)
+{
+    if (p1 == 0)
+        return;
+    const uint32_t p2 = g::i32_011862f0;
+    if (p2 == 0)
+    {
+        g::i32_011862f0 = p1;
+        return;
+    }
+    if (!(p1->i32_0004 << 4 < at<int32_t>(p2 + 4) << 4))
+    {
+        g::i32_011862f0 = p1;
+        return;
+    }
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void GAMEUTIL_increase_yaw_limit_0x10803a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10803a0u); float r1; e.si(2, nb::GAMEUTIL_increase_yaw_limit(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::GAMEUTIL_increase_yaw_region(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10803c0u); e.sf(0, nb::GAMEUTIL_increase_yaw_region(e.i(5), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29))); }
 void GAMEUTIL_increase_yaw_region_0x10803c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_increase_yaw_region(m, c, r); }
 void GAMEUTIL_increase_yaw_limit_clip_0x1080508(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1080508u); float r1; e.si(2, nb::GAMEUTIL_increase_yaw_limit_clip(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29), r1)); e.sf(0, r1); }
@@ -4593,4 +4601,6 @@ void lift_d1::manager_sub_010881D0(uint8_t *, R5900Context *c, PS2Runtime *) { E
 void manager_sub_010881D0_0x10881d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010881D0(m, c, r); }
 void lift_d1::effectSet(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10888a8u); e.sf(0, nb::effectSet(e.f(0), e.i(29))); }
 void effectSet_0x10888a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::effectSet(m, c, r); }
+void lift_d1::fsEffectSetParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1088a38u); nb::fsEffectSetParam(e.i(4)); }
+void fsEffectSetParam_0x1088a38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fsEffectSetParam(m, c, r); }
 #endif

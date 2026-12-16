@@ -769,7 +769,6 @@
 001b7bb8 iosCubicInterVectorXYZ lift_d1::iosCubicInterVectorXYZ iosCubicInterVectorXYZ_0x1b7bb8 | 14 | 0 | 14 | 0 | 0 | - | 0
 001b7c20 iosFourthBezier lift_d1::iosFourthBezier iosFourthBezier_0x1b7c20 | 5 | 0 | 4 | 0 | 0 | - | 0
 001b7c88 iosCubicBezierVectorXYZ lift_d1::iosCubicBezierVectorXYZ iosCubicBezierVectorXYZ_0x1b7c88 | 32 | 0 | 30 | 0 | 0 | - | 0
-001b85d0 CompareString16 lift_d1::CompareString16 CompareString16_0x1b85d0 | 12 | 0 | 2 | 0 | 3 | sp | 0
 001b8620 iosUnitCurrentMatrix lift_d1::iosUnitCurrentMatrix iosUnitCurrentMatrix_0x1b8620 | 17 | 0 | 0 | 0 | 0 | - | 0
 001b8878 iosTransCurrentMatrix lift_d1::iosTransCurrentMatrix iosTransCurrentMatrix_0x1b8878 | 26 | 0 | 4 | 0 | 0 | - | 0
 001b8898 iosSetTransCurrentMatrix lift_d1::iosSetTransCurrentMatrix iosSetTransCurrentMatrix_0x1b8898 | 0 | 0 | 0 | 0 | 0 | - | 0
@@ -1507,14 +1506,12 @@
 01092680 rotLightVector lift_d1::rotLightVector rotLightVector_0x1092680 | 24 | 0 | 3 | 3 | 0 | sp | 5
 01092790 CopyAmbFromAmbdef a6ad::CopyAmbFromAmbdef CopyAmbFromAmbdef_0x1092790 | 5 | 0 | 0 | 2 | 0 | - | 0
 010927b0 getLightVector a6ad::getLightVector getLightVector_0x10927b0 | 10 | 0 | 4 | 4 | 0 | - | 0
-010927e8 debugLineObjectCreateAndSetAttributreIfChange - debugLineObjectCreateAndSetAttributreIfChange_0x10927e8 | 77 | 0 | 0 | 4 | 19 | - | 2
 01092c28 lineObjectCreatef - lineObjectCreatef_0x1092c28 | 109 | 2 | 0 | 2 | 76 | sp | 4
 010934b8 manager_sub_010934B8 lift_d1::manager_sub_010934B8 manager_sub_010934B8_0x10934b8 | 60 | 0 | 0 | 2 | 26 | sp | 1
 01093680 manager_sub_01093680 lift_d1::manager_sub_01093680 manager_sub_01093680_0x1093680 | 60 | 0 | 0 | 2 | 26 | sp | 1
 01093848 manager_sub_01093848 lift_d1::manager_sub_01093848 manager_sub_01093848_0x1093848 | 60 | 0 | 0 | 2 | 26 | sp | 1
 01093a08 manager_sub_01093A08 lift_d1::manager_sub_01093A08 manager_sub_01093A08_0x1093a08 | 75 | 0 | 0 | 1 | 34 | sp | 3
 01093c40 manager_sub_01093C40 lift_d1::manager_sub_01093C40 manager_sub_01093C40_0x1093c40 | 65 | 0 | 0 | 2 | 32 | sp | 1
-01093e50 manager_sub_01093E50 lift_d1::manager_sub_01093E50 manager_sub_01093E50_0x1093e50 | 161 | 0 | 0 | 1 | 65 | sp | 3
 010942d0 manager_sub_010942D0 lift_d1::manager_sub_010942D0 manager_sub_010942D0_0x10942d0 | 143 | 0 | 0 | 1 | 79 | sp | 3
 01094748 manager_sub_01094748 lift_d1::manager_sub_01094748 manager_sub_01094748_0x1094748 | 136 | 0 | 0 | 1 | 70 | sp | 4
 01094b90 manager_sub_01094B90 lift_d1::manager_sub_01094B90 manager_sub_01094B90_0x1094b90 | 101 | 0 | 0 | 1 | 66 | sp | 1
@@ -4447,7 +4444,6 @@
 013862f0 getPendulumSideFriction a6ad::getPendulumSideFriction getPendulumSideFriction_0x13862f0 | 1 | 0 | 0 | 1 | 0 | - | 0
 01386300 dynamicstest a6ad::dynamicstest dynamicstest_0x1386300 | 0 | 0 | 0 | 0 | 0 | - | 0
 01386308 gamecore_sub_01386308 lift_d1::gamecore_sub_01386308 gamecore_sub_01386308_0x1386308 | 144 | 0 | 6 | 6 | 43 | sp | 0
-01386770 gamecore_sub_01386770 lift_d1::gamecore_sub_01386770 gamecore_sub_01386770_0x1386770 | 216 | 1 | 9 | 11 | 108 | sp | 1
 01386b98 gamecore_sub_01386B98 lift_d1::gamecore_sub_01386B98 gamecore_sub_01386B98_0x1386b98 | 49 | 0 | 0 | 1 | 14 | - | 0
 01386c60 gamecore_sub_01386C60 lift_d1::gamecore_sub_01386C60 gamecore_sub_01386C60_0x1386c60 | 134 | 3 | 8 | 4 | 42 | sp | 10
 01386ef8 gamecore_sub_01386EF8 - gamecore_sub_01386EF8_0x1386ef8 | 48 | 0 | 2 | 2 | 32 | sp | 4

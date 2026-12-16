@@ -4,69 +4,6 @@
 
 namespace nb
 {
-// gamecore_sub_01427118 (0x1427118)
-int32_t gamecore_sub_01427118(int32_t n1, gptr<S8836> p1, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(3));
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p2 = slot::GetLayoutClass(p1->i32_0128, fr, xd, nd, 0x1427130u);
-    int32_t n2{};
-    if (p2 == 0)
-    {
-        n2 = p2;
-        vu.hset(3, w1);
-        return n2;
-    }
-    q128 q1 = at<q128>(at<int32_t>(p2 + 308));
-    at<q128>(n1) = q1;
-    w1 = q1.hi;
-    n2 = 1;
-    vu.hset(3, w1);
-    return n2;
-}
-
-// gamecore_sub_01427160 (0x1427160)
-void gamecore_sub_01427160(gptr<S7058> p1)
-{
-    int32_t n1 = p1->i32_0080;
-    if (n1 == 0)
-        return;
-    do
-    {
-        int32_t n2{};
-        if (n1 <= 0)
-        {
-            gameModeSet(1);
-            n2 = p1->i32_0080 + 1;
-        }
-        else
-        {
-            gameModeCls(1);
-            n2 = p1->i32_0080 - 1;
-        }
-        p1->i32_0080 = n2;
-        n1 = p1->i32_0080;
-    } while (n1 != 0);
-}
-
-// gamecore_sub_014271D0 (0x14271d0)
-int32_t gamecore_sub_014271D0(gptr<S8845> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    if (p1->i32_0090 != 0)
-        return 0;
-    const int32_t n2 = p1->i32_00f8;
-    if (n2 == 0)
-        return 0;
-    boot_camera_lws_animation_by_script(n2, fr);
-    const int32_t n3 = get_main_type_camera_lws_animation();
-    p1->i32_0090 = n3;
-    return 1;
-}
-
 // gamecore_sub_01427270 (0x1427270)
 void gamecore_sub_01427270(gptr<S1105> p1, int32_t n1, uint32_t sp)
 {
@@ -7959,17 +7896,181 @@ int32_t setSearchRadius(gptr<S1105> p1, float x1, float &r_f0)
     return 21430272;
 }
 
+// setReductionCosUserPathWork (0x14328f8)
+float setReductionCosUserPathWork(gptr<S1105> p1, float x1)
+{
+    if (fin(x1) != 3.1415925f)
+    {
+        uint32_t nd{};
+        float x2{};
+        slot::iosGetCosf(x1, x2, nd, 0x1432938u);
+        p1->f32_03c8 = x2;
+        return x2;
+    }
+    p1->f32_03c8 = -1.0f;
+    return -1.0f;
+}
+
+// setEventLineAttr (0x1432950)
+int32_t setEventLineAttr(gptr<S9053> p1, int32_t n1, uint32_t n2)
+{
+    uint32_t p2{}, p3{}, p4{}, n9{}, n10{};
+    int32_t n3{}, n5{}, n6{}, n7{}, n8{};
+    bool b1{};
+    p2 = getPathInfo(p1);
+    n3 = at<int32_t>(p2 + 144);
+    if (n3 <= 0)
+        return p2;
+    n5 = p2 + 8;
+    n6 = 0;
+    for (;;)
+    {
+        p3 = at<int32_t>(n5);
+        if (p3 != 0 && at<int32_t>(p3) != 0)
+        {
+            n7 = 0;
+            n8 = 0;
+            for (;;)
+            {
+                p4 = getLineData(p3, n8);
+                if (n1 == at<int16_t>(p4 + 16))
+                    n9 = at<int32_t>(p4 + 8);
+                else
+                {
+                    if (n1 != at<int16_t>(p4 + 18))
+                    {
+                        n10 = at<int32_t>(p3);
+                        goto L_14329f0;
+                    }
+                    n9 = at<int32_t>(p4 + 8);
+                }
+                at<int32_t>(p4 + 8) = n9 | n2;
+                n10 = at<int32_t>(p3);
+L_14329f0:;
+                if ((uint32_t)(n7 + 1) >= n10)
+                    break;
+                n8 = n7 + 1;
+                n7 += 1;
+            }
+            n3 = at<int32_t>(p2 + 144);
+        }
+        b1 = n6 + 1 < n3;
+        if (!b1)
+            break;
+        n5 += 36;
+        n6 += 1;
+    }
+    return (int32_t)(b1);
+}
+
+// unsetEventLineAttr (0x1432a38)
+int32_t unsetEventLineAttr(gptr<S9053> p1, int32_t n1, uint32_t n2)
+{
+    uint32_t p2{}, p3{}, n7{}, p4{}, n10{}, n11{};
+    int32_t n3{}, n5{}, n6{}, n8{}, n9{};
+    bool b1{};
+    p2 = getPathInfo(p1);
+    n3 = at<int32_t>(p2 + 144);
+    if (n3 <= 0)
+        return p2;
+    n5 = p2 + 8;
+    n6 = 0;
+    for (;;)
+    {
+        p3 = at<int32_t>(n5);
+        if (p3 != 0 && at<int32_t>(p3) != 0)
+        {
+            n7 = ~n2;
+            n8 = 0;
+            n9 = 0;
+            for (;;)
+            {
+                p4 = getLineData(p3, n9);
+                if (n1 == at<int16_t>(p4 + 16))
+                    n10 = at<int32_t>(p4 + 8);
+                else
+                {
+                    if (n1 != at<int16_t>(p4 + 18))
+                    {
+                        n11 = at<int32_t>(p3);
+                        goto L_1432ae0;
+                    }
+                    n10 = at<int32_t>(p4 + 8);
+                }
+                at<int32_t>(p4 + 8) = n10 & n7;
+                n11 = at<int32_t>(p3);
+L_1432ae0:;
+                if ((uint32_t)(n8 + 1) >= n11)
+                    break;
+                n9 = n8 + 1;
+                n8 += 1;
+            }
+            n3 = at<int32_t>(p2 + 144);
+        }
+        b1 = n6 + 1 < n3;
+        if (!b1)
+            break;
+        n5 += 36;
+        n6 += 1;
+    }
+    return (int32_t)(b1);
+}
+
+// resetEventLineAttr (0x1432b30)
+int32_t resetEventLineAttr(gptr<S9053> p1, int32_t n1)
+{
+    uint32_t p2{}, p3{}, p4{}, n9{};
+    int32_t n2{}, n4{}, n5{}, n6{}, n7{}, n8{};
+    bool b1{};
+    p2 = getPathInfo(p1);
+    n2 = at<int32_t>(p2 + 144);
+    if (n2 <= 0)
+        return p2;
+    n4 = p2 + 8;
+    n5 = 0;
+    for (;;)
+    {
+        p3 = at<int32_t>(n4);
+        if (p3 != 0 && at<int32_t>(p3) != 0)
+        {
+            n6 = 0;
+            n7 = 0;
+            for (;;)
+            {
+                p4 = getLineData(p3, n7);
+                if (n1 == at<int16_t>(p4 + 16))
+                    n8 = at<int32_t>(p4 + 4);
+                else
+                {
+                    if (n1 != at<int16_t>(p4 + 18))
+                    {
+                        n9 = at<int32_t>(p3);
+                        goto L_1432bc4;
+                    }
+                    n8 = at<int32_t>(p4 + 4);
+                }
+                at<int32_t>(p4 + 8) = n8;
+                n9 = at<int32_t>(p3);
+L_1432bc4:;
+                if ((uint32_t)(n6 + 1) >= n9)
+                    break;
+                n7 = n6 + 1;
+                n6 += 1;
+            }
+            n2 = at<int32_t>(p2 + 144);
+        }
+        b1 = n5 + 1 < n2;
+        if (!b1)
+            break;
+        n4 += 36;
+        n5 += 1;
+    }
+    return (int32_t)(b1);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::gamecore_sub_01427118(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1427118u); e.si(2, nb::gamecore_sub_01427118(e.i(4), e.i(5), e.i(29))); }
-void gamecore_sub_01427118_0x1427118(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01427118(m, c, r); }
-void lift_d1::gamecore_sub_01427160(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1427160u); nb::gamecore_sub_01427160(e.i(4)); }
-void gamecore_sub_01427160_0x1427160(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01427160(m, c, r); }
-void lift_d1::gamecore_sub_014271D0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14271d0u); e.si(2, nb::gamecore_sub_014271D0(e.i(4), e.i(29))); }
-void gamecore_sub_014271D0_0x14271d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014271D0(m, c, r); }
-void lift_d1::gamecore_sub_01427230(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1427230u); e.si(2, nb::gamecore_sub_01427230(e.i(4))); }
-void gamecore_sub_01427230_0x1427230(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01427230(m, c, r); }
 void lift_d1::gamecore_sub_01427270(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1427270u); nb::gamecore_sub_01427270(e.i(4), e.i(5), e.i(29)); }
 void gamecore_sub_01427270_0x1427270(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01427270(m, c, r); }
 void lift_d1::gamecore_sub_01427360(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1427360u); e.si(2, nb::gamecore_sub_01427360(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29))); }
@@ -8195,4 +8296,11 @@ void lift_d1::setSearchPointMax(uint8_t *, R5900Context *c, PS2Runtime *) { Entr
 void setSearchPointMax_0x14328d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setSearchPointMax(m, c, r); }
 void lift_d1::setPathRayWideParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14328e8u); nb::setPathRayWideParam(e.i(4), e.i(5), e.f(12)); }
 void setPathRayWideParam_0x14328e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setPathRayWideParam(m, c, r); }
+void lift_d1::setReductionCosUserPathWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14328f8u); e.sf(0, nb::setReductionCosUserPathWork(e.i(4), e.f(12))); }
+void setReductionCosUserPathWork_0x14328f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setReductionCosUserPathWork(m, c, r); }
+void lift_d1::setEventLineAttr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432950u); e.si(2, nb::setEventLineAttr(e.i(4), e.i(5), e.i(6))); }
+void setEventLineAttr_0x1432950(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setEventLineAttr(m, c, r); }
+void lift_d1::unsetEventLineAttr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432a38u); e.si(2, nb::unsetEventLineAttr(e.i(4), e.i(5), e.i(6))); }
+void unsetEventLineAttr_0x1432a38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::unsetEventLineAttr(m, c, r); }
+void resetEventLineAttr_0x1432b30(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432b30u); e.si(2, nb::resetEventLineAttr(e.i(4), e.i(5))); }
 #endif

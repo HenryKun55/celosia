@@ -268,8 +268,6 @@ struct S1399;
 struct S1400;
 struct S1401;
 struct S1402;
-struct S1406;
-struct S1407;
 struct S1408;
 struct S1409;
 struct S1426;
@@ -2250,10 +2248,7 @@ struct S7637;
 struct S7645;
 struct S7646;
 struct S7647;
-struct S7648;
 struct S7653;
-struct S7654;
-struct S7655;
 struct S7656;
 struct S7662;
 struct S7677;
@@ -3558,8 +3553,6 @@ struct S9938;
 struct S9939;
 struct S9940;
 struct S9941;
-struct S9942;
-struct S9943;
 struct S9944;
 struct S9945;
 struct S9946;
@@ -6534,14 +6527,6 @@ struct S1402
     float f32_0020;
     float f32_0024;
     float f32_0028;
-};
-struct S1406
-{
-    q128 q_0000;
-};
-struct S1407
-{
-    q128 q_0000;
 };
 struct S1408
 {
@@ -23558,27 +23543,8 @@ struct S7647
         struct { uint8_t _1[4]; int32_t i32_001c; };
     };
 };
-struct S7648
-{
-    float f32_0000;
-    float f32_0004;
-    float f32_0008;
-    float f32_000c;
-};
 struct S7653
 {
-};
-struct S7654
-{
-    uint8_t _0[324];
-    fptr<S9942> p_0144;
-};
-struct S7655
-{
-    uint8_t _0[80];
-    int32_t i32_0050;
-    uint8_t _1[12];
-    fptr<S9943> p_0060;
 };
 struct S7656
 {
@@ -35672,14 +35638,6 @@ struct S9941
     uint8_t _0[80];
     int32_t i32_0050;
 };
-struct S9942
-{
-    int32_t i32_0000;
-};
-struct S9943
-{
-    int32_t i32_0000;
-};
 struct S9944
 {
     int32_t i32_0000;
@@ -38882,8 +38840,6 @@ static_assert(offsetof(S1402, f32_0018) == 0x18);
 static_assert(offsetof(S1402, f32_0020) == 0x20);
 static_assert(offsetof(S1402, f32_0024) == 0x24);
 static_assert(offsetof(S1402, f32_0028) == 0x28);
-static_assert(offsetof(S1406, q_0000) == 0x0);
-static_assert(offsetof(S1407, q_0000) == 0x0);
 static_assert(offsetof(S1408, f32_0000) == 0x0);
 static_assert(offsetof(S1408, q_0000) == 0x0);
 static_assert(offsetof(S1408, f32_0004) == 0x4);
@@ -47293,13 +47249,6 @@ static_assert(offsetof(S7645, i32_0000) == 0x0);
 static_assert(offsetof(S7646, i32_0000) == 0x0);
 static_assert(offsetof(S7647, u64_0018) == 0x18);
 static_assert(offsetof(S7647, i32_001c) == 0x1c);
-static_assert(offsetof(S7648, f32_0000) == 0x0);
-static_assert(offsetof(S7648, f32_0004) == 0x4);
-static_assert(offsetof(S7648, f32_0008) == 0x8);
-static_assert(offsetof(S7648, f32_000c) == 0xc);
-static_assert(offsetof(S7654, p_0144) == 0x144);
-static_assert(offsetof(S7655, i32_0050) == 0x50);
-static_assert(offsetof(S7655, p_0060) == 0x60);
 static_assert(offsetof(S7656, i32_0000) == 0x0);
 static_assert(offsetof(S7656, i32_0004) == 0x4);
 static_assert(offsetof(S7662, i32_0000) == 0x0);
@@ -53374,8 +53323,6 @@ static_assert(offsetof(S9937, f32_000c) == 0xc);
 static_assert(offsetof(S9940, i32_0380) == 0x380);
 static_assert(offsetof(S9940, i32_0384) == 0x384);
 static_assert(offsetof(S9941, i32_0050) == 0x50);
-static_assert(offsetof(S9942, i32_0000) == 0x0);
-static_assert(offsetof(S9943, i32_0000) == 0x0);
 static_assert(offsetof(S9944, i32_0000) == 0x0);
 static_assert(offsetof(S9945, f32_0014) == 0x14);
 static_assert(offsetof(S9945, f32_0070) == 0x70);
@@ -56433,7 +56380,6 @@ inline constexpr gvar<int32_t> i32_0146651c{0x146651cu};
 inline constexpr gvar<float> f32_01466520{0x1466520u};
 inline constexpr gvar<float> f32_01466524{0x1466524u};
 inline constexpr gvar<float> f32_01466528{0x1466528u};
-inline constexpr gvar<int32_t> i32_01466530{0x1466530u};
 inline constexpr gvar<int32_t> i32_014666e0{0x14666e0u};
 inline constexpr gvar<float> f32_014666e4{0x14666e4u};
 inline constexpr gvar<float> f32_014666e8{0x14666e8u};

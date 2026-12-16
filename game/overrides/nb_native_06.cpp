@@ -1481,23 +1481,6 @@ int32_t iosCubicBezierVectorXYZ(gptr<S1401> p1, gptr<S1402> p2, float x1, float 
     return asint(x14);
 }
 
-// CompareString16 (0x1b85d0)
-int32_t CompareString16(gptr<S1406> p1, gptr<S1407> p2, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 16;
-    q128 q1 = p1->q_0000;
-    q128 q2 = p2->q_0000;
-    const uint64_t w1 = q1.hi ^ q2.hi;
-    at<q128>(fr) = q128{q1.lo ^ q2.lo, w1};
-    const uint32_t n1 = (uint32_t)at<uint64_t>(fr);
-    const uint32_t n2 = (uint32_t)at<uint64_t>(fr + 8);
-    vu.hset(8, q1.hi);
-    vu.hset(9, q2.hi);
-    vu.hset(10, w1);
-    return n1 | n2;
-}
-
 // iosUnitCurrentMatrix (0x1b8620)
 void iosUnitCurrentMatrix()
 {
@@ -4503,8 +4486,6 @@ void lift_d1::iosFourthBezier(uint8_t *, R5900Context *c, PS2Runtime *) { Entry 
 void iosFourthBezier_0x1b7c20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosFourthBezier(m, c, r); }
 void lift_d1::iosCubicBezierVectorXYZ(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b7c88u); float r1; e.si(2, nb::iosCubicBezierVectorXYZ(e.i(4), e.i(5), e.f(12), r1)); e.sf(0, r1); }
 void iosCubicBezierVectorXYZ_0x1b7c88(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosCubicBezierVectorXYZ(m, c, r); }
-void lift_d1::CompareString16(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b85d0u); e.si(2, nb::CompareString16(e.i(4), e.i(5), e.i(29))); }
-void CompareString16_0x1b85d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CompareString16(m, c, r); }
 void lift_d1::iosUnitCurrentMatrix(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b8620u); nb::iosUnitCurrentMatrix(); }
 void iosUnitCurrentMatrix_0x1b8620(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosUnitCurrentMatrix(m, c, r); }
 void lift_d1::iosTransCurrentMatrix(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b8878u); nb::iosTransCurrentMatrix(e.i(4)); }
@@ -4639,4 +4620,6 @@ void lift_d1::GetEulerXYZFromQuaternion(uint8_t *, R5900Context *c, PS2Runtime *
 void GetEulerXYZFromQuaternion_0x1baea0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetEulerXYZFromQuaternion(m, c, r); }
 void GetRotLimitationQuaternion_0x1bb1c0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb1c0u); float r1; e.si(2, nb::GetRotLimitationQuaternion(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
 void GetLimitationQuaternionWithBaseAxis_0x1bb530(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb530u); float r1; e.si(2, nb::GetLimitationQuaternionWithBaseAxis(e.i(4), e.i(5), e.i(6), e.f(12), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::GetCurrentQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb868u); e.si(2, nb::GetCurrentQuaternion()); }
+void GetCurrentQuaternion_0x1bb868(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCurrentQuaternion(m, c, r); }
 #endif

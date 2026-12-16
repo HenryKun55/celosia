@@ -770,7 +770,6 @@
 001b7bb8 iosCubicInterVectorXYZ | f0 | - | -
 001b7c20 iosFourthBezier | f0 | - | -
 001b7c88 iosCubicBezierVectorXYZ | v0 f0 | - | -
-001b85d0 CompareString16 | v0 | - | -
 001b8620 iosUnitCurrentMatrix | - | vf1.x vf1.y vf1.z vf1.w vf2.x vf2.y vf2.z vf2.w vf3.x vf3.y vf3.z vf3.w vf4.x vf4.y vf4.z vf4.w | vf1.x vf1.y vf1.z vf1.w vf2.x vf2.y vf2.z vf2.w vf3.x vf3.y vf3.z vf3.w vf4.x vf4.y vf4.z vf4.w
 001b8878 iosTransCurrentMatrix | - | vf4.x vf4.y vf4.z vf4.w | vf4.x vf4.y vf4.z vf4.w
 001b8898 iosSetTransCurrentMatrix | - | - | -
@@ -1508,14 +1507,12 @@
 01092680 rotLightVector | - | vf1.w vf10.y vf10.z vf10.w | vf1.w vf10.y vf10.z vf10.w
 01092790 CopyAmbFromAmbdef | v0 | - | -
 010927b0 getLightVector | v0 | - | -
-010927e8 debugLineObjectCreateAndSetAttributreIfChange | - | - | -
 01092c28 lineObjectCreatef | v0 | v0 | -
 010934b8 manager_sub_010934B8 | v0 f0 | - | -
 01093680 manager_sub_01093680 | v0 f0 | - | -
 01093848 manager_sub_01093848 | v0 f0 | - | -
 01093a08 manager_sub_01093A08 | v0 f0 | - | -
 01093c40 manager_sub_01093C40 | v0 f0 | - | -
-01093e50 manager_sub_01093E50 | v0 f0 | - | -
 010942d0 manager_sub_010942D0 | v0 f0 | - | -
 01094748 manager_sub_01094748 | v0 f0 | - | -
 01094b90 manager_sub_01094B90 | v0 f0 | - | -
@@ -4448,7 +4445,6 @@
 013862f0 getPendulumSideFriction | v0 | - | -
 01386300 dynamicstest | - | - | -
 01386308 gamecore_sub_01386308 | v0 | v0 | -
-01386770 gamecore_sub_01386770 | - | vf1.w vf24.w vf26.x | vf1.w vf24.w vf26.x
 01386b98 gamecore_sub_01386B98 | - | - | -
 01386c60 gamecore_sub_01386C60 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01386ef8 gamecore_sub_01386EF8 | - | - | -

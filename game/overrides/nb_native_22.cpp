@@ -4,118 +4,6 @@
 
 namespace nb
 {
-// GetCollisionDBOriginQuatPos (0x11255a8)
-int32_t GetCollisionDBOriginQuatPos(gptr<S1105> p1, gptr<S5218> p2, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 48;
-    const uint32_t n1 = p2->i32_0004;
-    const int32_t n2 = n1 >> 24 & 0x7fu;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p3 = slot::GetLayoutClass(p2->i32_0000, fr, xd, nd, 0x11255e8u);
-    int32_t n3{};
-    uint64_t w1{}, w2{};
-    if (p2->i32_0004 >= 0)
-    {
-        n3 = manager_sub_01119568(p1, p3, at<int32_t>(((n1 & 0xffffffu) << 2) + at<int32_t>(n2 * 144 + at<int32_t>(at<int32_t>(at<int32_t>(p3 + 388) + 32) + 8) + 84)), fr, xd);
-        q128 q1 = at<q128>(n3);
-        w1 = q1.lo;
-        w2 = q1.hi;
-    }
-    else
-    {
-        p1->q_0000 = at<q128>((n2 << 4) + at<int32_t>(p3 + 340));
-        const uint32_t p4 = (n2 << 6) + at<int32_t>(p3 + 348);
-        q128 q2 = at<q128>(p4 + 48);
-        w1 = q2.lo;
-        w2 = q2.hi;
-        n3 = p4;
-    }
-    p1->q_0010 = q128{w1, w2};
-    vu.hset(3, w2);
-    return n3;
-}
-
-// GetCollisionDBVectorPlane (0x1125680)
-int32_t GetCollisionDBVectorPlane(gptr<S5219> p1, gptr<S5220> p2, gptr<S5221> p3, uint32_t sp)
-{
-    const uint32_t fr = sp - 64;
-    const uint32_t n1 = p3->i32_0004;
-    const int32_t n2 = n1 & 0xffffffu;
-    const int32_t n3 = n1 >> 24 & 0x7fu;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p4 = slot::GetLayoutClass(p3->i32_0000, fr, xd, nd, 0x11256c8u);
-    int32_t n5{};
-    if (p3->i32_0004 >= 0)
-    {
-        const uint32_t p5 = at<int32_t>(p4 + 372);
-        const uint32_t p6 = at<int32_t>(at<int32_t>(p4 + 388) + 32);
-        const uint32_t n4 = at<int32_t>(p6 + 8);
-        slot::manager_sub_01116108(p6, fr, 0, p5 + 40, at<int32_t>(p5 + 36), at<int32_t>(p4 + 348), n4, at<int32_t>(p6 + 20), at<int32_t>(p6 + 24) + (at<int32_t>((n2 << 2) + at<int32_t>(n3 * 144 + n4 + 84)) << 6), fr, xd, nd, 0x1125750u);
-        n5 = at<int32_t>(fr + 4);
-    }
-    else
-    {
-        slot::manager_sub_01114C70(fr, 0, p4, n3, n2, fr, xd, nd, 0x1125704u);
-        n5 = at<int32_t>(fr + 4);
-    }
-    const float x1 = at<float>(n5 + 4);
-    const float x2 = at<float>(n5 + 8);
-    const float x3 = at<float>(n5 + 12);
-    const uint32_t p7 = at<int32_t>(fr);
-    const float x4 = fin(at<float>(p7));
-    const float x5 = fin(at<float>(p7 + 4));
-    const float x6 = fin(at<float>(p7 + 8));
-    const float x7 = fin(at<float>(p7 + 12));
-    p1->f32_0000 = vusub(fin(at<float>(n5)), x4);
-    p1->f32_0004 = vusub(fin(x1), x5);
-    p1->f32_0008 = vusub(fin(x2), x6);
-    p1->f32_000c = vusub(fin(x3), x7);
-    const uint32_t p8 = at<int32_t>(fr + 8);
-    const float x8 = at<float>(p8 + 4);
-    const float x9 = at<float>(p8 + 8);
-    const float x10 = at<float>(p8 + 12);
-    p2->f32_0000 = vusub(fin(at<float>(p8)), x4);
-    p2->f32_0004 = vusub(fin(x8), x5);
-    p2->f32_0008 = vusub(fin(x9), x6);
-    p2->f32_000c = vusub(fin(x10), x7);
-    return at<int32_t>(fr);
-}
-
-// GetCollisionDBAttribute (0x1125a08)
-uint32_t GetCollisionDBAttribute(gptr<S5222> p1, gptr<S5223> p2, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 48;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p3 = slot::GetLayoutClass(p2->i32_0000, fr, xd, nd, 0x1125a34u);
-    const uint32_t n1 = p2->i32_0004;
-    const int32_t n2 = n1 & 0xffffffu;
-    const uint32_t p4 = at<int32_t>(at<int32_t>(p3 + 388) + 32);
-    const uint32_t p5 = slot::GetLayoutClass(p2->i32_0000, fr, xd, nd, 0x1125a5cu);
-    const uint32_t n3 = (n1 >> 24 & 0x7fu) * 144;
-    const uint32_t p6 = at<int32_t>(at<int32_t>(p5 + 388) + 32);
-    int32_t n4{};
-    if (p2->i32_0004 >= 0)
-        n4 = at<int32_t>((at<int32_t>((n2 << 2) + at<int32_t>(n3 + at<int32_t>(p6 + 8) + 84)) << 6) + at<int32_t>(p6 + 24) + 60);
-    else
-    {
-        const uint32_t p7 = at<int32_t>(p6 + 8) + n3;
-        if (at<uint8_t>(p7 + 8) == 0)
-            n4 = at<int32_t>(n2 * 52 + at<int32_t>(p7 + 20) + 48);
-        else
-            n4 = at<uint16_t>(n2 * 20 + at<int32_t>(p7 + 20));
-    }
-    const uint32_t p8 = at<int32_t>(p4 + 52) + (n4 << 4);
-    q128 q1 = at<q128>(p8);
-    p1->q_0000 = q1;
-    vu.hset(3, q1.hi);
-    return p8;
-}
-
 // ClipCollisionDBDoubleSide (0x1125c40)
 int32_t ClipCollisionDBDoubleSide(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp, float &r_f0)
 {
@@ -5370,15 +5258,47 @@ void CompletePlaneD(gptr<S1105> p1, gptr<S5155> p2)
     p1->f32_000c = vusub(vusub(1.0f, 1.0f), vuadd(vuadd(vumul(fin(x1), fin(x4)), vumul(fin(x2), fin(x5))), vumul(fin(x3), fin(x6))));
 }
 
+// GetSTPositionOfVectorPlane (0x1134250)
+uint64_t GetSTPositionOfVectorPlane(gptr<S5456> p1, int32_t n1, gptr<S5457> p2, gptr<S5458> p3, gptr<S5459> p4, float &r_f0)
+{
+    const slot::Vu vu = slot::vufile();
+    float x1 = vu.get(41);
+    float x2 = vu.get(42);
+    float x3 = vu.get(43);
+    const float x4 = fin(p2->f32_0000);
+    const float x5 = fin(p2->f32_0004);
+    const float x6 = fin(p2->f32_0008);
+    const float x7 = fin(p3->f32_0000);
+    const float x8 = fin(p3->f32_0004);
+    const float x9 = fin(p3->f32_0008);
+    const float x10 = fin(p4->f32_0000);
+    const float x11 = fin(p4->f32_0004);
+    const float x12 = fin(p4->f32_0008);
+    const float x13 = vusub(vumul(x5, x9), vumul(x8, x6));
+    const float x14 = vusub(vumul(x6, x7), vumul(x9, x4));
+    const float x15 = vusub(vumul(x4, x8), vumul(x7, x5));
+    const float x16 = vusub(vumul(x14, x9), vumul(x8, x15));
+    const float x17 = vusub(vumul(x15, x7), vumul(x9, x13));
+    const float x18 = vusub(vumul(x13, x8), vumul(x7, x14));
+    const float x19 = vuadd(0.0f, 1.0f);
+    const float x20 = vuadd(0.0f, 1.0f);
+    const float x21 = fdiv(fin(asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(0.0f, vumul(x16, x10)), vumul(x19, vumul(x17, x11))), vumul(x19, vumul(x18, x12)))) | 0))), fin(asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(0.0f, vumul(x16, x4)), vumul(x20, vumul(x17, x5))), vumul(x20, vumul(x18, x6)))) | 0))));
+    const float x22 = vusub(vumul(x14, x6), vumul(x5, x15));
+    const float x23 = vusub(vumul(x15, x4), vumul(x6, x13));
+    const float x24 = vusub(vumul(x13, x5), vumul(x4, x14));
+    const float x25 = vuadd(0.0f, 1.0f);
+    const float x26 = vuadd(0.0f, 1.0f);
+    const uint64_t w1 = (uint64_t)(uint32_t)asint(vuadd(vuadd(vuadd(0.0f, vumul(x22, x7)), vumul(x26, vumul(x23, x8))), vumul(x26, vumul(x24, x9)))) | sx64(asint(x1)) << 32;
+    p1->f32_0000 = x21;
+    at<float>(n1) = fdiv(fin(asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(0.0f, vumul(x22, x10)), vumul(x25, vumul(x23, x11))), vumul(x25, vumul(x24, x12)))) | 0))), fin(asfloat((uint32_t)w1)));
+    vu.hset(2, (uint64_t)(uint32_t)asint(x2) | sx64(asint(x3)) << 32);
+    r_f0 = x21;
+    return w1;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void a9ad::GetCollisionDBOriginQuatPos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11255a8u); e.si(2, nb::GetCollisionDBOriginQuatPos(e.i(4), e.i(5), e.i(29))); }
-void GetCollisionDBOriginQuatPos_0x11255a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a9ad::GetCollisionDBOriginQuatPos(m, c, r); }
-void a8ad::GetCollisionDBVectorPlane(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1125680u); e.si(2, nb::GetCollisionDBVectorPlane(e.i(4), e.i(5), e.i(6), e.i(29))); }
-void GetCollisionDBVectorPlane_0x1125680(uint8_t *m, R5900Context *c, PS2Runtime *r) { a8ad::GetCollisionDBVectorPlane(m, c, r); }
-void lift_d1::GetCollisionDBAttribute(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1125a08u); e.si(2, nb::GetCollisionDBAttribute(e.i(4), e.i(5), e.i(29))); }
-void GetCollisionDBAttribute_0x1125a08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCollisionDBAttribute(m, c, r); }
 void ClipCollisionDBDoubleSide_0x1125c40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1125c40u); float r1; e.si(2, nb::ClipCollisionDBDoubleSide(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
 void ClipCollisionFinder4D_0x1125ea8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1125ea8u); e.si(2, nb::ClipCollisionFinder4D(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
 void lift_d1::ClipCollisionFinderWithKeep4D(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1126090u); e.si(2, nb::ClipCollisionFinderWithKeep4D(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29))); }
@@ -5597,4 +5517,10 @@ void lift_d1::MultiMatrixByPlane(uint8_t *, R5900Context *c, PS2Runtime *) { Ent
 void MultiMatrixByPlane_0x11341c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::MultiMatrixByPlane(m, c, r); }
 void lift_d1::CompletePlaneD(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1134228u); nb::CompletePlaneD(e.i(4), e.i(5)); }
 void CompletePlaneD_0x1134228(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CompletePlaneD(m, c, r); }
+void lift_d1::GetSTPositionOfVectorPlane(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1134250u); float r1; e.sl(2, nb::GetSTPositionOfVectorPlane(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), r1)); e.sf(0, r1); }
+void GetSTPositionOfVectorPlane_0x1134250(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetSTPositionOfVectorPlane(m, c, r); }
+void lift_d1::GetYHeightOfPlaneXZProjection(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1134308u); e.sf(0, nb::GetYHeightOfPlaneXZProjection(e.i(4), e.i(5))); }
+void GetYHeightOfPlaneXZProjection_0x1134308(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetYHeightOfPlaneXZProjection(m, c, r); }
+void a6ad::GetYDifferenceOfPlaneXZProjection(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1134348u); e.sf(0, nb::GetYDifferenceOfPlaneXZProjection(e.i(4), e.i(5))); }
+void GetYDifferenceOfPlaneXZProjection_0x1134348(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetYDifferenceOfPlaneXZProjection(m, c, r); }
 #endif

@@ -412,6 +412,12 @@ L_1125afc:;
     __builtin_unreachable();
 }
 
+// CompareString16 (0x1b85d0): typed by tools/typed_lift2.py (round A6; guest frame leaf; VU0 in -, out h8 h9 h10) // z3: the body is z2::CompareString16 (tools/z3b_rewrite.py)
+inline uint64_t CompareString16(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp, uint64_t &io_h8, uint64_t &io_h9, uint64_t &io_h10)
+{
+    return z2::CompareString16(a0, a1, sp, io_h8, io_h9, io_h10);
+}
+
 // iosTransposeMatrix (0x1b91f0): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=t0 xo[1]=t1 xo[2]=t2 xo[3]=t3; VU0 in -, out h8 h9 h10 h11 h12 h13 h14 h15) // z3: the body is z2::iosTransposeMatrix (tools/z3b_rewrite.py)
 inline void iosTransposeMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t &io_h8, uint64_t &io_h9, uint64_t &io_h10, uint64_t &io_h11, uint64_t &io_h12, uint64_t &io_h13, uint64_t &io_h14, uint64_t &io_h15, uint64_t *xo = nullptr)
 {

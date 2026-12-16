@@ -4,24 +4,6 @@
 
 namespace nb
 {
-// fsEffectSetParam (0x1088a38)
-void fsEffectSetParam(gptr<S2987> p1)
-{
-    if (p1 == 0)
-        return;
-    const uint32_t p2 = g::i32_011862f0;
-    if (p2 == 0)
-    {
-        g::i32_011862f0 = p1;
-        return;
-    }
-    if (!(p1->i32_0004 << 4 < at<int32_t>(p2 + 4) << 4))
-    {
-        g::i32_011862f0 = p1;
-        return;
-    }
-}
-
 // fsEffectSetParamSheetSeg (0x1088a78)
 void fsEffectSetParamSheetSeg(gptr<S2988> p1)
 {
@@ -3317,8 +3299,6 @@ int32_t graphFrameBufferReInitialize(int32_t n1, int32_t n2, uint32_t sp)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::fsEffectSetParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1088a38u); nb::fsEffectSetParam(e.i(4)); }
-void fsEffectSetParam_0x1088a38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fsEffectSetParam(m, c, r); }
 void lift_d1::fsEffectSetParamSheetSeg(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1088a78u); nb::fsEffectSetParamSheetSeg(e.i(4)); }
 void fsEffectSetParamSheetSeg_0x1088a78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fsEffectSetParamSheetSeg(m, c, r); }
 void a6ad::fogEffectSetParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1088b10u); e.si(2, nb::fogEffectSetParam(e.i(4))); }
@@ -3552,4 +3532,6 @@ void lift_d1::graphFrameFinish(uint8_t *, R5900Context *c, PS2Runtime *) { Entry
 void graphFrameFinish_0x108f8d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::graphFrameFinish(m, c, r); }
 void lift_d1::graphFrameBufferReInitialize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108fa08u); e.si(2, nb::graphFrameBufferReInitialize(e.i(10), e.i(11), e.i(29))); }
 void graphFrameBufferReInitialize_0x108fa08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::graphFrameBufferReInitialize(m, c, r); }
+void a6ad::LockFullScreenEffect(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108faf8u); e.si(2, nb::LockFullScreenEffect()); }
+void LockFullScreenEffect_0x108faf8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::LockFullScreenEffect(m, c, r); }
 #endif

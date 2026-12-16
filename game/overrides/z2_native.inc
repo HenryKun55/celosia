@@ -25419,6 +25419,35 @@ L_1166c8c:;
     __builtin_unreachable();
 }
 
+// CompareString16 (0x1b85d0): native of the A11 typed body (tools/z3b_rewrite.py, round Z3b)
+inline uint64_t CompareString16(uint64_t a0, uint64_t a1, uint64_t sp, uint64_t & io_h8, uint64_t & io_h9, uint64_t & io_h10)
+{
+    uint64_t v0 = 0;
+    uint64_t v1 = 0;
+    uint64_t t0 = 0;
+    uint64_t t1 = 0;
+    uint64_t t2 = 0;
+    uint64_t h8 = io_h8;
+    uint64_t h9 = io_h9;
+    uint64_t h10 = io_h10;
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 4294967280))));
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a0, 0)) & ~0xFu)); h8 = a4::hi64(_v); std::memcpy(&t0, &_v, 8); } while (0);
+    do { const a4::q128 _v = (arena::ldq((uint32_t)(Z2_ADD32((uint32_t)a1, 0)) & ~0xFu)); h9 = a4::hi64(_v); std::memcpy(&t1, &_v, 8); } while (0);
+    do { const a4::q128 _v = (a4m::pxor(a4::mk128(h8, t0), a4::mk128(h9, t1))); h10 = a4::hi64(_v); std::memcpy(&t2, &_v, 8); } while (0);
+    arena::stq((uint32_t)(Z2_ADD32((uint32_t)sp, 0)) & ~0xFu, a4::mk128(h10, t2));
+    (v0 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)sp, 0)));
+    (v1 = (uint64_t)(arena::ldb<uint64_t>((uint32_t)sp, 8)));
+    (v0 = (uint64_t)(v0 | v1));
+    (v0 = (uint64_t)(v0 << (32 + 0)));
+    (v0 = (uint64_t)((int64_t)v0 >> (32 + 0)));
+    (sp = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32((uint32_t)sp, 16))));
+    io_h8 = h8;
+    io_h9 = h9;
+    io_h10 = h10;
+    return v0;
+    __builtin_unreachable();
+}
+
 // iosTransposeMatrix (0x1b91f0): native of the A11 typed body (tools/z3b_rewrite.py, round Z3b)
 inline void iosTransposeMatrix(uint64_t a0, uint64_t a1, uint64_t & io_h8, uint64_t & io_h9, uint64_t & io_h10, uint64_t & io_h11, uint64_t & io_h12, uint64_t & io_h13, uint64_t & io_h14, uint64_t & io_h15, uint64_t *xo)
 {

@@ -55,6 +55,12 @@ namespace lift_d1
     void fabsf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void copysignf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 
+// CompareString16 (0x1b85d0-0x1b8600)
+void CompareString16(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+{
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_29 = Ps2GprU64(ctx, 29); uint64_t a4_h8 = a4::hi64(ctx->r[8]); uint64_t a4_h9 = a4::hi64(ctx->r[9]); uint64_t a4_h10 = a4::hi64(ctx->r[10]); A11_IN(0); const uint64_t a2_r = typed::CompareString16(rdram, runtime, a2_4, a2_5, a2_29, a4_h8, a4_h9, a4_h10); A11_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[8] = a4::mk128(a4_h8, Ps2GprU64(ctx, 8)); ctx->r[9] = a4::mk128(a4_h9, Ps2GprU64(ctx, 9)); ctx->r[10] = a4::mk128(a4_h10, Ps2GprU64(ctx, 10)); ctx->pc = Ps2GprU32(ctx, 31); return; }
+}
+
 // iosPushVu0RegistersToWork (0x1b8668-0x1b8770)
 void iosPushVu0RegistersToWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
