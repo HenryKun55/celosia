@@ -615,6 +615,77 @@ namespace native_renderer
         // mist's edges against nearer geometry at half resolution.
         // SOTC_GP2=0/1; A/B name `gp2`.
         bool gp2HalfParticles = true;
+        // Round GX1 (docs/decomp_gx1.md, the Vita GPU):
+        // gx1At: a draw through a lean CUT or SOFT program (alpha test) with no
+        // guard and no background fog goes through a program of its own (the
+        // vertex program without the screen varying; the cut-out's two sides
+        // from the CPU: alpha < max(0.02, AREF), alpha >= AREF for the second
+        // pass), the same compares on the same floats without the guard and
+        // the always-false terms. The same pixels. SOTC_GX1_AT=0/1; A/B `gx1at`.
+        // gx1Empty: a draw whose every pixel is under the cut-out (its greatest
+        // vertex alpha x opacity x texture alpha under 0.02) is left out: it
+        // drew nothing. SOTC_GX1_EMPTY=0/1; A/B `gx1empty`.
+        // gx1Depth: the picture's last scene does not load its depth / stencil
+        // when nothing left in it tests depth. SOTC_GX1_DEPTH=0/1; A/B `gx1depth`.
+#if defined(__vita__)
+        bool gx1At = true;
+        bool gx1Empty = true;
+        bool gx1Depth = true;
+#else
+        bool gx1At = false;
+        bool gx1Empty = true;
+        bool gx1Depth = false;
+#endif
+        // Round GX2 (docs/decomp_gx2.md, the Vita GPU; the same pixels but gx2NoFog):
+        // gx2Last: the picture's last scene (begun by the bloom's add after the
+        // bloom mask) does not load the depth / stencil when nothing left in it
+        // tests depth (gx1Depth's setting came after that scene had begun: it
+        // still loaded). SOTC_GX2_LAST=0/1; A/B `gx2last`.
+        // gx2Store: and the scene before it (the shadows' darkening, the layers
+        // up to the bloom, the bloom mask) does not store them: nothing loads
+        // them after it. SOTC_GX2_STORE=0/1; A/B `gx2store`.
+        // gx2Bg: the background's alpha-tested draws with the guard (layer 1)
+        // through AT programs of their own: the guard kept, the cut-out's sides
+        // from the CPU (GX1's AT without NOSCREEN). SOTC_GX2_BG=0/1; A/B `gx2bg`.
+        // gx2NoFog: those programs and gx2Soft's without the vertex fog's mix
+        // when the draw has no vertex fog (its factor is w / w). Default OFF:
+        // the programs take w x rcp(z) in half floats (shader log), which can be
+        // 1 - 2^-11 rather than 1, so a pixel may move by a level on the
+        // console (0 pixels in Vita3K's frozen frames, which do not prove the
+        // console's half floats). SOTC_GX2_NOFOG=1; A/B `gx2nofog`.
+        // gx2Soft: a draw that is not a particle but took the plain SOFT AT
+        // program (one-level read, the cut-out at 0.02, no alpha-test pass)
+        // goes through GP1's particle program (the same arithmetic with the
+        // cut-out as a constant). SOTC_GX2_SOFT=0/1; A/B `gx2soft`.
+#if defined(__vita__)
+        bool gx2Last = true;
+        bool gx2Store = true;
+        bool gx2Bg = true;
+        bool gx2NoFog = false; // (default off: see above)
+        bool gx2Soft = true;
+#else
+        bool gx2Last = false;
+        bool gx2Store = false;
+        bool gx2Bg = false;
+        bool gx2NoFog = false;
+        bool gx2Soft = false;
+#endif
+        // Round GX3 (docs/decomp_gx3.md, the Vita GPU): player options of the
+        // Graphics tab's "GPU cuts" group, OFF by default on every platform:
+        // each changes the picture a little for GPU time in the fights.
+        // gx3Fur: inside each stack of the colossi's fur shells every other
+        // one left out (never the first or the last), the shell after it at
+        // 1.25x opacity so the coat stays about as dense (SOTC_GX3_FUR; A/B
+        // `gx3fur`). gx3Bloom: the bloom's mask made at 64 x 64 inside the
+        // temporal step (the 256 x 256 mask and its two reductions, three of
+        // the chain's five scenes, left out) (SOTC_GX3_BLOOM; A/B `gx3bloom`).
+        // gx3Blur: the screen blur's copies halved (every other one, the same
+        // span) (SOTC_GX3_BLUR; A/B `gx3blur`). The resolution item
+        // (render_scale) is the fourth (A/B `gx3res`: 0.75x), gx2NoFog the
+        // fifth (A/B `gx2nofog`); `gx3all` flips all five together.
+        bool gx3Fur = false;
+        bool gx3Bloom = false;
+        bool gx3Blur = false;
         // Round 74 (the console, an experiment): the render thread above the
         // hook worker in priority (149; 191 before) while a frame is drawn:
         // the console's render thread is ~13 ms a frame longer in the wall

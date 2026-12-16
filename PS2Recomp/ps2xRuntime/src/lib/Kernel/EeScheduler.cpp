@@ -9,6 +9,7 @@
 #include "runtime/ps2_hx1.h"
 #include "runtime/ps2_thread_load.h"
 #include "runtime/ps2_a9.h"
+#include "runtime/pf12_ctxcache.h"
 #include "ps2x/iop/audio_stats.h"
 
 #include <algorithm>
@@ -135,6 +136,11 @@ namespace
     }
 }
 
+namespace pf12rt
+{
+    R5900Context *g_ctx[2] = {nullptr, nullptr}; // (PF12: runtime/pf12_ctxcache.h)
+}
+
 EeScheduler::EeScheduler(PS2Runtime &runtime)
     : m_runtime(runtime),
       m_clock(runtime.m_eeClock),
@@ -152,7 +158,7 @@ void EeScheduler::reset(uint8_t *rdram, const R5900Context &mainContext)
     m_executorThread = std::this_thread::get_id();
     m_rdram = rdram;
     m_readyQueues = {};
-    m_threads.clear();
+    m_threads.clear(); pf12rt::inval(); // (PF12)
     forgetThreadCache();
     m_coFree.clear();
     for (const auto &co : m_co)
@@ -181,7 +187,7 @@ void EeScheduler::reset(uint8_t *rdram, const R5900Context &mainContext)
     m_dmacTailOrder = 1000;
     m_enabledIntcMask = 0xFFFFFFFFu;
     m_enabledDmacMask = 0xFFFFFFFFu;
-    m_currentThreadId = 0;
+    m_currentThreadId = 0; pf12rt::inval(); // (PF12)
     m_rescheduleRequested = false;
     m_timeSliceExpired = false;
     m_insideInterrupt = false;
@@ -361,7 +367,7 @@ void EeScheduler::run()
             {
                 GuestThread *owner = &acquireInvocationThread();
                 owner->status = EeThreadStatus::Running;
-                m_currentThreadId = owner->id;
+                m_currentThreadId = owner->id; pf12rt::inval(); // (PF12)
                 renewTimeSlice();
             }
         }
@@ -738,7 +744,7 @@ int EeScheduler::deleteThread(int id, uint32_t &ownedStack)
     {
         ownedStack = it->second.stack;
     }
-    m_threads.erase(it);
+    m_threads.erase(it); pf12rt::inval(); // (PF12)
     forgetThreadCache();
     publishSnapshot();
     return KE_OK;
@@ -784,10 +790,10 @@ int EeScheduler::startThread(int id, uint32_t arg, const R5900Context &caller, b
     const int id = exiting->id;
     const uint32_t ownedStack = deleteThreadRecord && exiting->ownsStack ? exiting->stack : 0u;
     makeDormant(*exiting);
-    m_currentThreadId = 0;
+    m_currentThreadId = 0; pf12rt::inval(); // (PF12)
     if (deleteThreadRecord && id != kMainThreadId)
     {
-        m_threads.erase(id);
+        m_threads.erase(id); pf12rt::inval(); // (PF12)
         forgetThreadCache();
     }
     if (ownedStack != 0u)
@@ -848,7 +854,7 @@ int EeScheduler::suspendThread(int id, bool interruptSafe)
     {
     case EeThreadStatus::Running:
         target->status = EeThreadStatus::Suspended;
-        m_currentThreadId = 0;
+        m_currentThreadId = 0; pf12rt::inval(); // (PF12)
         m_rescheduleRequested = true;
         break;
     case EeThreadStatus::Ready:
@@ -1086,7 +1092,7 @@ int EeScheduler::rotateReadyQueue(int priority, bool interruptSafe)
     else if (self && self->currentPriority == priority)
     {
         enqueueReady(*self);
-        m_currentThreadId = 0;
+        m_currentThreadId = 0; pf12rt::inval(); // (PF12)
         m_rescheduleRequested = true;
     }
     else
@@ -1138,7 +1144,7 @@ void EeScheduler::transferIfRequested(bool interruptSafe)
         GuestThread *self = currentThread();
         assert(self != nullptr);
         enqueueReady(*self, true);
-        m_currentThreadId = 0;
+        m_currentThreadId = 0; pf12rt::inval(); // (PF12)
     }
     m_rescheduleRequested = false;
     m_timeSliceExpired = false;
@@ -1449,7 +1455,7 @@ void EeScheduler::invokeCurrent(GuestInvocation invocation)
     invocation.sequence = ++m_invocationSequence;
     if (owner->invocations.size() >= GuestThread::kMaxInvocations)
         throw std::runtime_error("EE: too many nested guest callbacks");
-    owner->invocations.push_back(std::move(invocation));
+    owner->invocations.push_back(std::move(invocation)); pf12rt::inval(); // (PF12)
     publishSnapshot();
     runInvocation(*owner);
 }
@@ -2087,7 +2093,7 @@ void EeScheduler::makeRunning(GuestThread &item)
     assert(m_currentThreadId == 0);
     assert(item.status == EeThreadStatus::Ready);
     item.status = EeThreadStatus::Running;
-    m_currentThreadId = item.id;
+    m_currentThreadId = item.id; pf12rt::inval(); // (PF12)
     ++g_eeS11.runs[item.id >= 0 && item.id < 15 ? item.id : 15];
     renewTimeSlice();
 }
@@ -2103,7 +2109,7 @@ void EeScheduler::makeDormant(GuestThread &item)
     item.resumeCompletion = {};
     item.suspendCount = 0;
     item.wakeupCount = 0;
-    item.invocations.clear();
+    item.invocations.clear(); pf12rt::inval(); // (PF12)
     if (item.co && item.co != m_coRunning)
     {
         // Another thread ended it (TerminateThread): its frames are given up where they are.
@@ -2198,7 +2204,7 @@ EeHostCo &EeScheduler::coFor(GuestThread &item)
     co->depth = 0;
     co->sp = host_co::make(co->stack.top(), &EeScheduler::coEntry, co);
     item.co = co;
-    item.invocations.reserve(GuestThread::kMaxInvocations);
+    item.invocations.reserve(GuestThread::kMaxInvocations); pf12rt::inval(); // (PF12)
     return *co;
 }
 
@@ -2239,7 +2245,7 @@ void EeScheduler::coEntry(void *co)
     if (GuestThread *self = thread(id); self && self->co == &co) // (not after ExitThread: exitCurrent ended it)
     {
         makeDormant(*self);
-        m_currentThreadId = 0;
+        m_currentThreadId = 0; pf12rt::inval(); // (PF12)
     }
     freeCo(&co); // (its stack is used again only from the dispatcher)
     m_coRunning = nullptr;
@@ -2355,7 +2361,7 @@ void EeScheduler::pushPending(GuestThread &self)
 {
     const bool needsStack = getRegU32(&m_pendingInvocations.front().context, 29) == 0u;
     const uint32_t stackTop = needsStack ? invocationStackTop() : 0u;
-    GuestInvocation &invocation = self.invocations.emplace_back(std::move(m_pendingInvocations.front()));
+    GuestInvocation &invocation = self.invocations.emplace_back(std::move(m_pendingInvocations.front())); pf12rt::inval(); // (PF12)
     m_pendingInvocations.pop_front();
     if (needsStack)
         SET_GPR_U32(&invocation.context, 29, stackTop);
@@ -2377,7 +2383,7 @@ void EeScheduler::runInvocation(GuestThread &self)
     if (m_vu0OwnerValid && m_vu0Owner.threadId == self.id && m_vu0Owner.depth == self.invocations.size())
         flushVu0Owner();
     GuestInvocation completed = std::move(self.invocations.back());
-    self.invocations.pop_back();
+    self.invocations.pop_back(); pf12rt::inval(); // (PF12)
     m_insideInterrupt = wasInside;
     vu0Acquire(self);
     m_profileContext.store(&self.activeContext(), std::memory_order_relaxed);
@@ -2444,7 +2450,7 @@ void EeScheduler::parkCurrent(EeWaitState wait)
     }
     self->wait = std::move(wait);
     self->status = self->suspendCount == 0 ? EeThreadStatus::Waiting : EeThreadStatus::WaitingSuspended;
-    m_currentThreadId = 0;
+    m_currentThreadId = 0; pf12rt::inval(); // (PF12)
     publishSnapshot();
 }
 
@@ -2503,7 +2509,7 @@ void EeScheduler::applyPendingPreemption()
     GuestThread *self = currentThread();
     assert(self != nullptr);
     enqueueReady(*self, !m_timeSliceExpired);
-    m_currentThreadId = 0;
+    m_currentThreadId = 0; pf12rt::inval(); // (PF12)
     m_rescheduleRequested = false;
     m_timeSliceExpired = false;
 }
@@ -3090,7 +3096,7 @@ bool EeScheduler::n5IdleYield()
     }
     ++n5stat::idleYields;
     enqueueReady(*self);
-    m_currentThreadId = 0;
+    m_currentThreadId = 0; pf12rt::inval(); // (PF12)
     m_rescheduleRequested = true;
     transferIfRequested(false);
     return true;

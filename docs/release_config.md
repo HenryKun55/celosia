@@ -27,6 +27,27 @@ classification is `docs/switches.md`.
   over the picture once. On with no env; `SOTC_GP2=0` turns it off (the console A/B's baseline; A/B name `gp2`); `SOTC_GP2_MIN`
   (default 1 picture) is the least screen area of a layer for it; `SOTC_GP2_FINE` (default 2048 pixels) keeps the small particles at the
   picture's size.
+- **Lean alpha-test programs and the empty draws** (round GX1, docs/decomp_gx1.md, the Vita): alpha-tested draws (the fur, the
+  grass) through programs with no guard and no always-false terms; draws whose every pixel is under the cut-out left out; the last
+  scene without the depth load when nothing tests depth after it. The same pixels. On with no env; `SOTC_GX1_AT=0`,
+  `SOTC_GX1_EMPTY=0`, `SOTC_GX1_DEPTH=0` turn each off (A/B names `gx1at`, `gx1empty`, `gx1depth`, all three `gx1all`).
+  Measuring only: `SOTC_GPU_SCENES=<frames>` (`[gpuscn]` table), `SOTC_GPU_SPLIT=1` (a scene per layer, slower).
+- **Worker cores** (round PL1, docs/decomp_pl1.md): with core 3 ours the helpers leave the render thread's core. `SOTC_PL1_CORES`
+  (default 1; 0 = the old map, 2 = cores 1 + 3; A/B name `pl1cores`).
+- **Fight GPU: loads, stores and lean programs** (round GX2, docs/decomp_gx2.md, the Vita): the picture's last scene (the bloom's add)
+  loads no depth (`SOTC_GX2_LAST`), the scene before it stores none (`SOTC_GX2_STORE`), the background's guarded cut-out draws
+  through lean AT programs (`SOTC_GX2_BG`), the plain soft draws through the particles' program (`SOTC_GX2_SOFT`). The same pixels
+  (frozen-frame compare, 0 differ). On with no env; `=0` turns each off (A/B names `gx2last`, `gx2store`, `gx2bg`, `gx2soft`, all
+  `gx2all`). **Off with no env:** `SOTC_GX2_NOFOG=1` (both without the vertex fog's mix where there is no vertex fog: may move a pixel
+  by one level on the console's half floats; A/B `gx2nofog` with the =1).
+  Debug: `SOTC_GL_FREEZE_BLUR=1` freezes the first frame with a screen blur.
+- **GPU cuts the player may turn on** (round GX3, docs/decomp_gx3.md, the Vita): Settings > Graphics > "GPU cuts (change the
+  picture a little)", **all OFF with no env and no settings.cfg**: "Lighter fur" (`SOTC_GX3_FUR=1`, key `gx3_fur`: every other inner
+  fur shell left out, the next at 1.25x opacity), "Faster bloom" (`SOTC_GX3_BLOOM=1`, `gx3_bloom`: the bloom mask made at 64 x 64
+  inside the temporal step, 3 of the chain's 5 scenes left out), "Lighter screen blur" (`SOTC_GX3_BLUR=1`, `gx3_blur`: half the
+  blur's copies), "Lean far-scenery shading" (GX2's `SOTC_GX2_NOFOG=1`, `gx2_nofog`), and the existing Resolution item (0.75x).
+  The row "All GPU cuts" turns the five on or off together. A/B names `gx3fur`, `gx3bloom`, `gx3blur`, `gx3res` (0.75x against the
+  menu's scale), group `gx3all` (with gx2nofog). Debug: `SOTC_GX3_FUR_ALPHA` (the kept shell's opacity factor, default 1.25).
 - **The A/B is a measuring layer** (round GP2): `SOTC_AB_FLAG`'s windows hold switches apart from the player's settings; the menu
   shows and changes the player's values and settings.cfg keeps them (before GP2 a save during a window kept the window's value).
 - **Test-only, unproven and dead paths are off.** Class F (C1CORE3 / C1MAP / K2REMAP / M1 / G1 and the rest, now
@@ -94,7 +115,9 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_H1TURN=0` | round H1's Load Game hang fix off: the frame's release no longer waits for the memory-card manager thread (`[h1turn]` lines; docs/decomp_h1.md); Load Game can hang | no |
 | `SOTC_CR3=0` | round CR3's flight recorder off: no ux0:data/celosia/flight.txt (the last coarse events, written every 50 ms) and no exception handler (crash.txt, with kubridge on the console); docs/cr3_flight.md | no |
 | `SOTC_HW1=0` | round HW1's hang watchdog off (no reports in ur0:data/celosia_hang.txt / ux0:data/celosia/hang.txt when the game stops; docs/decomp_hw1.md) | no |
+| `SOTC_AU1=0` | round AU1 (docs/decomp_au1.md): the sound driver's reply gives the mixer's envelope as mixed so far (a note keyed on in a burst of ticks can read as died away and lose its voice) and a key off acts at once (a note released before any of it was mixed) | no |
 | `SOTC_WATER2=0` | round W2 (docs/w1_water.md, section 9): the lake's water as round W1 drew it (pale walls on black in the reflection, no distance fog on it, no rings round Wander, wrong fog on triangles crossing the near plane, the last frame's picture over the under-water view) | no |
+| `SOTC_SG1=0` | round SG1 (docs/decomp_sg1.md): textures drawn with their file's palette again, not the palette the game rescales at run time (the colossi's vital-point sigils always shown at full strength, their eyes' colour changes and the scripts' texture fades lost; skinned two-texture surfaces again without their second pass: the sigils' glyph missing) | no |
 | `SOTC_T4B_CHECK=1` / `SOTC_T4_CHECK=1` | rounds T4 / T4b / T4c's checks (getenv, release too; all check code in game/overrides/t4c_check.h): every field taken from a host object record / every list node / the clip result / list 1's key compared with the guest word it replaces (`[t4bchk]` / `[t4chk]`, counters in `[t4b]` / `[t4]` every 600 walks with the `[t4c]` fallback line; `SOTC_T4B_LOG=1` the counters alone); costs a guest read per field | no |
 
 The switches are independent in the code. X1, W2 and X3 were only ever checked with D1NATIVE on (W2 acts inside D1's bodies):

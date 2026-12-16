@@ -915,6 +915,14 @@ namespace decomp_math
     }
     template void sinOrCosSw<false>(uint8_t *, R5900Context *, PS2Runtime *);
     template void sinOrCosSw<true>(uint8_t *, R5900Context *, PS2Runtime *);
+    // Round PF13 (pf13_bodies.h, docs/pf13_direct.md): the D-body sinOrCosSw runs with d1native on, for the direct calls.
+    template <bool Cos>
+    void sinOrCosDirect(uint8_t *rdram, R5900Context *ctx)
+    {
+        sinOrCosD1<Cos>(rdram, ctx, nullptr);
+    }
+    template void sinOrCosDirect<false>(uint8_t *, R5900Context *);
+    template void sinOrCosDirect<true>(uint8_t *, R5900Context *);
 }
 
 namespace decomp_copymatrix

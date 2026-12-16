@@ -17,6 +17,7 @@
 // dot products at a time, the bone products with the next bones' lines prefetched. The guest calls, their arguments,
 // the frame slots and the callee-saved registers at each call are the original's.
 #include "x1_chara.h"
+#include "pf10.h"
 
 #include "sotc_decomp.h"
 #include "sotc_p2.h"
@@ -504,8 +505,10 @@ namespace x1geo
         const uint32_t obj = GPR_U32(ctx, 4), point = GPR_U32(ctx, 5);
         const uint32_t sp0 = GPR_U32(ctx, 29), sp = sp0 - 0x110u;
         const bool game = !sotc_decomp::onWorkerLane(runtime);
+        const pf10::probe::Object probeObj(obj); // round PF10: the probe's callee tables split by the player
         auto call = [&](uint32_t site, uint32_t target)
         {
+            const pf10::probe::Scope probe(pf10::probe::kGeo, pf10::probe::playerNow(), target);
             sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, sp);
         };
         auto sreg = [&](int reg, uint32_t v) { SET_GPR_S32(ctx, reg, static_cast<int32_t>(v)); };

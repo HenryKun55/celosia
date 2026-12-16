@@ -192,6 +192,7 @@ static void a11FlagsNow() { g_a11Typed = sotc_decomp::switchOn(sotc_decomp::kA11
 // Rounds A12-A14 (typed_a12-14, opt-in stages, off by default) were deleted in round Z3a (docs/decomp_z3a.md).
 namespace s3chara { bool on(); }
 #include "w1_disp.h" // round W1
+#include "pf9_draw.h" // round PF9: the joins and the game thread's DT1 records by frame parity
 #include "sotc_p2.h" // round W1: the direct brackets
 
 namespace native_renderer
@@ -760,6 +761,7 @@ namespace sotc_native
         }
     };
     uint64_t decodedTexture(uint32_t header);
+    uint64_t livePalette(uint32_t header, uint64_t key); // round SG1
     // texture() asked again for a header in the same frame: the key it gave
     // (the contents sampled once a frame; was every draw).
     struct TextureMemo
@@ -772,7 +774,7 @@ namespace sotc_native
     {
         SOTC_READ_SITE(6);
         if (!native_renderer::tuning().fastHooks)
-            return decodedTexture(header);
+            return livePalette(header, decodedTexture(header));
         TextureMemo &memo = g_textureMemo[(header ^ (header >> 9)) & 255u];
         if (HookStats &hs = hookStats(); hs.on)
             ++hs.textures, hs.textureSet.insert(header);
@@ -780,7 +782,7 @@ namespace sotc_native
             return memo.key;
         if (HookStats &hs = hookStats(); hs.on)
             ++hs.decoded;
-        const uint64_t key = decodedTexture(header);
+        const uint64_t key = livePalette(header, decodedTexture(header));
         memo = {header, g_frame, key};
         return key;
     }
@@ -836,7 +838,8 @@ namespace sotc_native
     }
 
     // The source of a texture (formats checked by the caller); false: no room.
-    bool texSource(uint32_t header, TexSource &src, bool withPixels = true)
+    // `palette`: where the CLUT is read (0: the file's, header + +0x18).
+    bool texSource(uint32_t header, TexSource &src, bool withPixels = true, uint32_t palette = 0)
     {
         SOTC_READ_SITE(6);
         const uint32_t format = word(header + 0x1Cu);
@@ -852,7 +855,7 @@ namespace sotc_native
         src.swizzleBits = g_ram[(header + 0x1Fu) & 0x1FFFFFFu];
         if (src.psm != 0x00u)
         {
-            const uint32_t clut = header + word(header + 0x18u);
+            const uint32_t clut = palette ? palette : header + word(header + 0x18u);
             const uint32_t entries = src.psm == 0x14u ? 16u : 256u;
             for (uint32_t i = 0; i < entries; ++i)
             {
@@ -1441,6 +1444,121 @@ namespace sotc_native
             textures::queue(t);
         }
         return t->key;
+    }
+
+    // Round SG1 (docs/decomp_sg1.md): a texture drawn with the palette the GS is given, not the file's. Each texture's state
+    // block B (header +0xc, made by manager_sub_010A8E38 at texInitialize) holds a working copy of the CLUT (B +0x40, copied
+    // from the file's) and the palette in use (B +0xc: the working copy, unless texAnim animates the palette), which
+    // texTransResolve uploads with the texture (decomp_hot46f.cpp: D +4, the CLUT's pixels). texScaleClutAlpha / texScaleClut
+    // and their ByName forms write the working copy: the colossi's vital-point sigils (SCRCharaInitBossWork sets their
+    // alpha to 0; SCRExecBossPreProcess scales it every frame by getWeakPointEffectIntensity, which the sword's light on
+    // the point and Wander's nearness raise, and flashes it when the point breaks), the colossi's eye colour
+    // (updateEyeWork), the scripts' texture fades (gamecore_sub_0137BEE8). Textures are unpacked once, from the file's
+    // palette, so all of that was lost: the sigils were drawn at the file's alpha all the time. Now a texture whose
+    // palette in use differs from the file's is unpacked again from it, here, at its first draw of a frame in which that
+    // palette changed, under ids of its own (four in turn, as the boss mask's: a frame still in flight keeps the one it
+    // named). SOTC_SG1=0: the file's palette, as before. SOTC_SG1_LOG=1: counts every 600 frames.
+    constexpr uint64_t kLivePaletteId = 0x0200C1A700000000ull; // bit 57, as kBossMaskId (another tag)
+    struct LivePalette
+    {
+        uint64_t base = 0; // the key of the file palette's unpacking it was made beside (another texture there: made again)
+        uint64_t key = 0;  // the last unpacking
+        uint32_t index = 0, slot = 0;
+        uint32_t words[256] = {}; // the palette it was made from
+    };
+    std::mutex g_livePaletteLock;
+    std::unordered_map<uint32_t, LivePalette> g_livePalettes; // by header
+    uint32_t g_livePaletteNext = 0;
+    struct LivePaletteStats
+    {
+        uint64_t checked = 0, bytes = 0, live = 0, made = 0, frame = 0;
+    } g_livePaletteStats;
+    uint64_t livePalette(uint32_t header, uint64_t key)
+    {
+        static const bool on = !(std::getenv("SOTC_SG1") && std::atoi(std::getenv("SOTC_SG1")) == 0); // (release builds too)
+        if (!key || !on)
+            return key;
+        const uint32_t psm = word(header + 0x1Cu) & 0x3Fu;
+        if (psm != 0x13u && psm != 0x14u)
+            return key;
+        const uint32_t block = word(header + 0xCu);
+        if (!block)
+            return key;
+        const uint32_t inUse = word(block + 0xCu) & 0x1FFFFFFu, file = (header + word(header + 0x18u)) & 0x1FFFFFFu;
+        const uint32_t bytes = psm == 0x14u ? 64u : 1024u;
+        if (!inUse || inUse == file || inUse + bytes > 0x2000000u || file + bytes > 0x2000000u)
+            return key;
+        static const bool log = ps2_diag::env("SOTC_SG1_LOG") != nullptr;
+        LivePaletteStats &st = g_livePaletteStats;
+        if (log)
+        {
+            ++st.checked, st.bytes += bytes;
+            if (g_frame >= st.frame + 600u)
+            {
+                std::lock_guard<std::mutex> lock(g_livePaletteLock);
+                std::fprintf(stderr, "[sg1] frame %llu: %llu palettes compared (%llu KB), %llu live, %llu unpacked, %u kept\n",
+                             (unsigned long long)g_frame, (unsigned long long)st.checked, (unsigned long long)(st.bytes / 1024u),
+                             (unsigned long long)st.live, (unsigned long long)st.made, static_cast<unsigned>(g_livePalettes.size()));
+                st = {};
+                st.frame = g_frame;
+            }
+        }
+        noteRead(inUse, bytes), noteRead(file, bytes);
+        if (std::memcmp(g_ram + inUse, g_ram + file, bytes) == 0)
+            return key;
+        if (log)
+            ++st.live;
+        std::lock_guard<std::mutex> lock(g_livePaletteLock);
+        if (g_livePalettes.size() > 4096u)
+            g_livePalettes.clear(); // (the headers of textures long gone; their ids age out of the renderer)
+        LivePalette &p = g_livePalettes[header & 0x1FFFFFFu];
+        if (p.base == key && p.key && std::memcmp(p.words, g_ram + inUse, bytes) == 0 && native_renderer::hasTexture(p.key))
+            return p.key;
+        TexSource src;
+        std::vector<uint8_t> rgba;
+        uint32_t decoded = 0;
+        if (!texSource(header, src, true, inUse) || !decodeTexture(src, rgba, decoded) || !decoded)
+            return key;
+        if (p.base != key || !p.key)
+            p.index = g_livePaletteNext++ & 0xFFFFFFu;
+        p.base = key;
+        p.slot = (p.slot + 1u) & 3u;
+        p.key = kLivePaletteId | (static_cast<uint64_t>(p.index) << 2) | p.slot;
+        std::memcpy(p.words, g_ram + inUse, bytes);
+        native_renderer::uploadTexture(p.key, src.width, src.height, rgba.data(), decoded);
+        if (log)
+        {
+            ++st.made;
+            uint32_t lo = 0xFF, hi = 0;
+            for (uint32_t i = 0; i < bytes / 4u; ++i)
+                lo = std::min<uint32_t>(lo, g_ram[inUse + i * 4u + 3u]), hi = std::max<uint32_t>(hi, g_ram[inUse + i * 4u + 3u]);
+            std::fprintf(stderr, "[sg1] frame %llu: header %08x %ux%u psm %02x palette %08x (file %08x) alpha %02x..%02x -> %016llx\n",
+                         (unsigned long long)g_frame, header, src.width, src.height, psm, inUse, file, lo, hi, (unsigned long long)p.key);
+            // SOTC_SG1_DUMP=<dir> (debugging): level 0 of each texture once its live alpha reaches 0x40, as <dir>/<header>.rgba
+            // ("w h\n" then RGBA8), and the file palette's unpacking as <header>f.rgba.
+            static const char *dump = ps2_diag::env("SOTC_SG1_DUMP");
+            static std::unordered_map<uint32_t, bool> dumped;
+            if (dump && hi >= 0x40u && !dumped[header])
+            {
+                dumped[header] = true;
+                TexSource fileSrc;
+                std::vector<uint8_t> fileRgba;
+                uint32_t fileLevels = 0;
+                const bool haveFile = texSource(header, fileSrc, true) && decodeTexture(fileSrc, fileRgba, fileLevels) && fileLevels;
+                for (int k = 0; k < (haveFile ? 2 : 1); ++k)
+                {
+                    char path[512];
+                    std::snprintf(path, sizeof(path), "%s/%08x%s.rgba", dump, header, k ? "f" : "");
+                    if (FILE *f = std::fopen(path, "wb"))
+                    {
+                        std::fprintf(f, "%u %u\n", src.width, src.height);
+                        std::fwrite((k ? fileRgba : rgba).data(), 1, static_cast<size_t>(src.width) * src.height * 4u, f);
+                        std::fclose(f);
+                    }
+                }
+            }
+        }
+        return p.key;
     }
 
     // Round GP1: the alpha cells of the texture a header names (null: not unpacked, or none).
@@ -2419,11 +2537,22 @@ namespace sotc_native
     // A skinned packet's bind pose for the GPU (native_renderer::uploadSkinnedMesh):
     // the strip vertices, and the strips' triangles as indices (those with two
     // corners the same vertex left out: no matrix pulls them apart).
-    void uploadSkinned(uint64_t id, const SkinnedPacket &packet)
+    // Round SG1: `second`: with the second texture's coordinates (the strips' u2 / v2, in the same order as `bind`).
+    void uploadSkinned(uint64_t id, const SkinnedPacket &packet, bool second = false)
     {
         static std::vector<native_renderer::SkinVertex> vertices;
         static std::vector<uint32_t> indices;
         vertices.resize(packet.bind.size());
+        static std::vector<float> uv2;
+        if (second)
+        {
+            uv2.clear();
+            for (const Strip &strip : packet.strips)
+                for (const BatchVertex &v : strip)
+                    uv2.push_back(v.u2), uv2.push_back(v.v2);
+            if (uv2.size() != packet.bind.size() * 2u)
+                return;
+        }
         for (size_t i = 0; i < packet.bind.size(); ++i)
         {
             const SkinBind &b = packet.bind[i];
@@ -2432,6 +2561,8 @@ namespace sotc_native
             o.x = b.x, o.y = b.y, o.z = b.z;
             o.nx = b.nx, o.ny = b.ny, o.nz = b.nz;
             o.u = b.u, o.v = b.v;
+            if (second)
+                o.u = uv2[i * 2u], o.v = uv2[i * 2u + 1u];
             o.r = b.r, o.g = b.g, o.b = b.b, o.a = b.a;
             for (uint32_t k = 0; k < b.bones; ++k)
             {
@@ -3443,6 +3574,14 @@ namespace sotc_native
             {"ptcl", &native_renderer::Tuning::particles},
             {"gp1", &native_renderer::Tuning::gp1Particles},          // round GP1 (its windows turn it off)
             {"gp2", &native_renderer::Tuning::gp2HalfParticles},      // round GP2 (its windows turn it off)
+            {"gx1at", &native_renderer::Tuning::gx1At},               // round GX1 (its windows turn it off)
+            {"gx1empty", &native_renderer::Tuning::gx1Empty},         // round GX1 (its windows turn it off)
+            {"gx1depth", &native_renderer::Tuning::gx1Depth},         // round GX1 (its windows turn it off)
+            {"gx2last", &native_renderer::Tuning::gx2Last},           // round GX2 (its windows turn it off)
+            {"gx2store", &native_renderer::Tuning::gx2Store},         // round GX2 (its windows turn it off)
+            {"gx2bg", &native_renderer::Tuning::gx2Bg},               // round GX2 (its windows turn it off)
+            {"gx2nofog", &native_renderer::Tuning::gx2NoFog},         // round GX2 (its windows turn it off)
+            {"gx2soft", &native_renderer::Tuning::gx2Soft},           // round GX2 (its windows turn it off)
             {"reflect", &native_renderer::Tuning::reflections},
             {"refract", &native_renderer::Tuning::refraction},
             {"subtract", &native_renderer::Tuning::subtract},
@@ -3821,6 +3960,22 @@ namespace sotc_native
             if (at143 >= 0)
                 ps2x_vita_pace143_ab(isOffAt(at143) ? 0 : 1);
         }
+        {
+            // Round PL1: `pl1cores` (the helpers off the render thread's core 2, SOTC_PL1_CORES) off in its windows: today's
+            // 0x60000 masks put back on the moved threads at each change of window.
+            static const int atPl1 = indexOf("pl1cores");
+            static int lastPl1 = -1;
+            if (atPl1 >= 0)
+            {
+                const int on = isOffAt(atPl1) ? 0 : 1;
+                if (on != lastPl1)
+                {
+                    native_renderer::threads::pl1Apply(on != 0);
+                    lastPl1 = on;
+                    std::fprintf(stderr, "[pl1] frame %llu: cores map %s\n", (unsigned long long)g_frame, on ? "on" : "off (0x60000)");
+                }
+            }
+        }
 #endif
         {
             // Round 111: `hold111` (characters read by another object kept on the game thread), `delta111` (the areas
@@ -3869,6 +4024,92 @@ namespace sotc_native
         for (size_t i = 0; i < kTuningCount; ++i)
             if (tuningAt[i] >= 0)
                 t.*(kTuningFlags[i].field) = isOffAt(tuningAt[i]) ? false : start.*(kTuningFlags[i].field);
+        {
+            // Round GX1: `gx1all` the round's GPU cuts (gx1at, gx1empty, gx1depth) off together in its windows;
+            // "[gx1ab] frame F: cuts on|off" at each change (any gx1 name listed) for tools/gx1_ab.py.
+            static const int atGx1[4] = {indexOf("gx1all"), indexOf("gx1at"), indexOf("gx1empty"), indexOf("gx1depth")};
+            static int lastGx1 = -1;
+            if (atGx1[0] >= 0)
+            {
+                const bool off = isOffAt(atGx1[0]);
+                t.gx1At = off ? false : start.gx1At;
+                t.gx1Empty = off ? false : start.gx1Empty;
+                t.gx1Depth = off ? false : start.gx1Depth;
+            }
+            if (atGx1[0] >= 0 || atGx1[1] >= 0 || atGx1[2] >= 0 || atGx1[3] >= 0)
+            {
+                const int on = (t.gx1At ? 1 : 0) | (t.gx1Empty ? 2 : 0) | (t.gx1Depth ? 4 : 0);
+                if (on != lastGx1)
+                {
+                    lastGx1 = on;
+                    std::fprintf(stderr, "[gx1ab] frame %llu: cuts %s (at %d empty %d depth %d)\n", (unsigned long long)g_frame, on ? "on" : "off", t.gx1At ? 1 : 0,
+                                 t.gx1Empty ? 1 : 0, t.gx1Depth ? 1 : 0);
+                }
+            }
+        }
+        {
+            // Round GX2: `gx2all` the round's GPU cuts (gx2last, gx2store, gx2bg, gx2nofog, gx2soft) off together in its
+            // windows; "[gx2ab] frame F: cuts on|off" at each change (any gx2 name listed) for tools/gx1_ab.py --tag gx2ab.
+            static const int atGx2[6] = {indexOf("gx2all"), indexOf("gx2last"), indexOf("gx2store"), indexOf("gx2bg"), indexOf("gx2nofog"), indexOf("gx2soft")};
+            static int lastGx2 = -1;
+            if (atGx2[0] >= 0)
+            {
+                const bool off = isOffAt(atGx2[0]);
+                t.gx2Last = off ? false : start.gx2Last;
+                t.gx2Store = off ? false : start.gx2Store;
+                t.gx2Bg = off ? false : start.gx2Bg;
+                t.gx2NoFog = off ? false : start.gx2NoFog;
+                t.gx2Soft = off ? false : start.gx2Soft;
+            }
+            bool any = false;
+            for (int i = 0; i < 6; ++i)
+                any = any || atGx2[i] >= 0;
+            if (any)
+            {
+                const int on = (t.gx2Last ? 1 : 0) | (t.gx2Store ? 2 : 0) | (t.gx2Bg ? 4 : 0) | (t.gx2NoFog ? 8 : 0) | (t.gx2Soft ? 16 : 0);
+                if (on != lastGx2)
+                {
+                    lastGx2 = on;
+                    std::fprintf(stderr, "[gx2ab] frame %llu: cuts %s (last %d store %d bg %d nofog %d soft %d)\n", (unsigned long long)g_frame, on ? "on" : "off",
+                                 t.gx2Last ? 1 : 0, t.gx2Store ? 1 : 0, t.gx2Bg ? 1 : 0, t.gx2NoFog ? 1 : 0, t.gx2Soft ? 1 : 0);
+                }
+            }
+        }
+        {
+            // Round GX3: the player options (default OFF) turned ON in a name's "on" windows and OFF in its odd ones,
+            // whatever the menu holds: `gx3fur`, `gx3bloom`, `gx3blur`, `gx3res` (the resolution at 0.75x; the menu's
+            // own scale in the off windows: each change waits for the GPU and makes the picture's targets again, as
+            // gfx124preset's) and `gx3all`, the five together (with gx2nofog). "[gx3ab] frame F: options on|off (...)" at
+            // each change, for tools/gx1_ab.py --tag gx3ab.
+            static const int atGx3[5] = {indexOf("gx3all"), indexOf("gx3fur"), indexOf("gx3bloom"), indexOf("gx3blur"), indexOf("gx3res")};
+            static int lastGx3 = -1;
+            bool any = false;
+            for (int i = 0; i < 5; ++i)
+                any = any || atGx3[i] >= 0;
+            if (any)
+            {
+                const bool all = atGx3[0] >= 0;
+                const bool allOn = all && !isOffAt(atGx3[0]);
+                const auto onAt = [&](int k) { return atGx3[k] >= 0 ? !isOffAt(atGx3[k]) : allOn; };
+                if (all || atGx3[1] >= 0)
+                    t.gx3Fur = onAt(1);
+                if (all || atGx3[2] >= 0)
+                    t.gx3Bloom = onAt(2);
+                if (all || atGx3[3] >= 0)
+                    t.gx3Blur = onAt(3);
+                if (all || atGx3[4] >= 0)
+                    t.renderScale = onAt(4) ? 0.75f : start.renderScale;
+                if (all)
+                    t.gx2NoFog = allOn;
+                const int on = (t.gx3Fur ? 1 : 0) | (t.gx3Bloom ? 2 : 0) | (t.gx3Blur ? 4 : 0) | (t.renderScale == 0.75f ? 8 : 0) | (t.gx2NoFog ? 16 : 0);
+                if (on != lastGx3)
+                {
+                    lastGx3 = on;
+                    std::fprintf(stderr, "[gx3ab] frame %llu: options %s (fur %d bloom %d blur %d res %.2f nofog %d)\n", (unsigned long long)g_frame, on ? "on" : "off",
+                                 t.gx3Fur ? 1 : 0, t.gx3Bloom ? 1 : 0, t.gx3Blur ? 1 : 0, static_cast<double>(t.renderScale), t.gx2NoFog ? 1 : 0);
+                }
+            }
+        }
         if (r74AllAt >= 0) // round 74: the round's render-thread savings off together
         {
             const bool off = isOffAt(r74AllAt);
@@ -5413,6 +5654,23 @@ namespace sotc_native
                      mx(as::otherReadMaxUs), (d(&Totals::iopReads) + d(&Totals::otherReads)) ? d(&Totals::wakeUs) / 1000.0 / (d(&Totals::iopReads) + d(&Totals::otherReads)) : 0.0,
                      mx(as::wakeMaxUs), d(&Totals::cacheHits), d(&Totals::cacheBytes) / 1024.0, (unsigned long long)queueMax, (unsigned long long)adpcmMax,
                      (unsigned long long)adpcmJobs, adpcmJobs ? adpcmWaitUs / 1000.0 / adpcmJobs : 0.0, adpcmWaitMaxUs / 1000.0, (unsigned long long)busyFrames);
+        {
+            // Round AU1 (docs/decomp_au1.md): the sound ticks' bursts, the voices' sound time, the died-away test, the streams' lead.
+            static uint64_t a0[9] = {};
+            const uint64_t a[9] = {as::status.load(std::memory_order_relaxed), as::statusBunched.load(std::memory_order_relaxed),
+                                   as::au1Lagging.load(std::memory_order_relaxed), as::au1Low.load(std::memory_order_relaxed),
+                                   as::au1Saved.load(std::memory_order_relaxed), as::au1OffEarly.load(std::memory_order_relaxed),
+                                   as::deaths.load(std::memory_order_relaxed), as::earlyDeaths.load(std::memory_order_relaxed),
+                                   as::streamStarved.load(std::memory_order_relaxed)};
+            const uint64_t ahead = as::streamAheadMinMs.exchange(~0ull, std::memory_order_relaxed);
+            native_renderer::logf("[au1] %.1f s: ticks %llu (bunched %llu) | voices behind the tick %llu (mix level < 2: %llu, kept %llu) key offs early %llu"
+                                  " | died away %llu (behind the tick %llu) | streams ahead min %lld ms, starved %llu | retrig %llu | au1 %d\n",
+                                  secs, (unsigned long long)(a[0] - a0[0]), (unsigned long long)(a[1] - a0[1]), (unsigned long long)(a[2] - a0[2]),
+                                  (unsigned long long)(a[3] - a0[3]), (unsigned long long)(a[4] - a0[4]), (unsigned long long)(a[5] - a0[5]),
+                                  (unsigned long long)(a[6] - a0[6]), (unsigned long long)(a[7] - a0[7]), ahead == ~0ull ? -1ll : (long long)ahead,
+                                  (unsigned long long)(a[8] - a0[8]), d(&Totals::retrig), as::au1On() ? 1 : 0);
+            std::copy(a, a + 9, a0);
+        }
         loaderReport(now);
         last = now;
         before = t;
@@ -10953,6 +11211,8 @@ namespace sotc_native
             if (!c.pending && g_done.load(std::memory_order_acquire) == g_pushed)
                 return;
             ++g_joinCount[site >= 0 && site < kJSites ? site : kJHook];
+            ++pf9::g_joins[pf9::g_oddFrame][site >= 0 && site < kJSites ? site : kJHook]; // round PF9
+            pf9::noteJoinAt(c.ctx ? c.ctx->pc : 0u, static_cast<uint32_t>(site));
             if (g_done.load(std::memory_order_acquire) != g_pushed)
             {
                 const uint64_t t0 = native_renderer::nowUs();
@@ -11450,6 +11710,9 @@ namespace sotc_native
             {
                 const int rc = sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), SCE_KERNEL_CPU_MASK_USER_1);
                 std::fprintf(stderr, "[dt1] worker on core 1 (rc %d)\n", rc);
+                if (rc >= 0)
+                    native_renderer::threads::pl1Own(SCE_KERNEL_CPU_MASK_USER_1); // round PL1: core 1 in both of pl1cores' states
+
             }
             // The hook worker waits for the records (and the kick drains them): above the hook worker's priority (150), as
             // round 91's guest worker (140).
@@ -11555,6 +11818,7 @@ namespace sotc_native
             const sotc_p2::Scope br(bracket(g_brDrain, "display:dt1Drain"));
             const uint64_t t0 = native_renderer::nowUs();
             ++g_st.drains;
+            ++pf9::g_drains[pf9::g_oddFrame]; // round PF9
             t_gameThread = true;
             g_helpWanted.store(true, std::memory_order_seq_cst);
             bool waited = false;
@@ -11564,6 +11828,7 @@ namespace sotc_native
                 if (!g_token.load(std::memory_order_relaxed) && runTo(g_pushed, &made))
                 {
                     g_st.gameMade += made;
+                    pf9::g_gameMade[pf9::g_oddFrame] += made; // round PF9
                     continue;
                 }
                 waited = true;
@@ -12778,6 +13043,37 @@ namespace sotc_native
             state.texture = full ? full->texture : surfaceTexture(header, surface);
             state.blend = full ? full->blend : surfaceBlend(s);
             state.clamp = full ? full->clamp : surfaceClamp(s);
+            {
+                // SOTC_SG1_LOG (debugging): the first draw of each surface that names a live-palette texture.
+                static const bool sg1Log = ps2_diag::env("SOTC_SG1_LOG") != nullptr;
+                static std::set<uint32_t> sg1Seen;
+                if (sg1Log && (state.texture >> 32) == (kLivePaletteId >> 32) && sg1Seen.insert(s).second)
+                {
+                    std::string regs;
+                    char item[40];
+                    for (uint32_t q = s + 0x20u; q < s + 0x100u; q += 16u)
+                    {
+                        const uint32_t r = word(q + 8u) & 0xFFu;
+                        if (r == 0x06u || r == 0x07u || r == 0x14u || r == 0x15u || r == 0x42u || r == 0x43u || r == 0x47u || r == 0x48u || r == 0x4Eu || r == 0x4Fu)
+                        {
+                            std::snprintf(item, sizeof(item), " %02x:%08x%08x", r, word(q + 4u), word(q));
+                            regs += item;
+                        }
+                    }
+                    uint8_t lo[4] = {255, 255, 255, 255}, hi[4] = {0, 0, 0, 0};
+                    if (skinnedPacket)
+                        for (const SkinBind &b : skinnedPacket->bind)
+                        {
+                            const uint8_t c[4] = {b.r, b.g, b.b, b.a};
+                            for (int k = 0; k < 4; ++k)
+                                lo[k] = std::min(lo[k], c[k]), hi[k] = std::max(hi[k], c[k]);
+                        }
+                    std::fprintf(stderr, "[sg1] draw: header %08x surface %u s %08x flags %08x%08x texmode %u layer %u blend %d opacity %.3f tex %llx lit %d skinned %d rgba %02x..%02x %02x..%02x %02x..%02x %02x..%02x regs%s\n",
+                                 header, surface, s, word(s + 0x1Cu), word(s + 0x18u), word(s + 0x1Cu), layer, (int)state.blend, opacity,
+                                 (unsigned long long)state.texture, (shape ? shape->lit : known ? e->lit : g_litPackets.count(id)) ? 1 : 0, skinnedPacket ? 1 : 0,
+                                 lo[0], hi[0], lo[1], hi[1], lo[2], hi[2], lo[3], hi[3], regs.c_str());
+                }
+            }
             state.order = layer; // surfaceLayer above (pure)
             state.opacity = opacity;
             // The models' TEST (both contexts; PS2X_TEST_LOG on the route: 0x5140b
@@ -12912,7 +13208,13 @@ namespace sotc_native
             // rings round Wander, which lie 2e-5 under the surface.
             if (layer == 17u && w2WaterOn())
                 state.noDepthWrite = true;
-            const bool twoTextures = (full ? full->texMode : word(s + 0x1Cu)) == 2u && !posed && !state.debugColour;
+            // Round SG1: skinned two-texture surfaces (the colossi's sigils:
+            // the glow cloud first, the glyph second) get their second pass
+            // too when the GPU poses them (the bind pose again under
+            // id ^ 1 << 61 with the second coordinates, the same palette).
+            static const bool sg1Second = !(std::getenv("SOTC_SG1") && std::atoi(std::getenv("SOTC_SG1")) == 0);
+            const bool posedSecond = posed && skinPalette && skinnedPacket && sg1Second;
+            const bool twoTextures = (full ? full->texMode : word(s + 0x1Cu)) == 2u && (!posed || posedSecond) && !state.debugColour;
             // SOTC_LOG_HEADER=<hex> (debugging, round 38): that model's surfaces as drawn.
             static const uint32_t logHeader = ps2_diag::env("SOTC_LOG_HEADER") ? static_cast<uint32_t>(std::strtoul(ps2_diag::env("SOTC_LOG_HEADER"), nullptr, 16)) : 0u;
             if (logHeader && header == logHeader && g_frame % 30u == 0u)
@@ -12974,6 +13276,23 @@ namespace sotc_native
                 }
                 second.writeDepth = false;
                 second.overlay = true;
+                if (posed && !native_renderer::hasMesh(id ^ (1ull << 61)))
+                    uploadSkinned(id ^ (1ull << 61), *skinnedPacket, true);
+                if (posed)
+                {
+                    // SOTC_SG1_LOG (debugging): each skinned surface's second pass once.
+                    static const bool sg1Log2 = ps2_diag::env("SOTC_SG1_LOG") != nullptr;
+                    static std::set<uint64_t> told2;
+                    if (sg1Log2 && told2.insert((static_cast<uint64_t>(header) << 16) | surface).second)
+                    {
+                        float lo[2] = {1e9f, 1e9f}, hi[2] = {-1e9f, -1e9f};
+                        for (const Strip &strip : skinnedPacket->strips)
+                            for (const BatchVertex &v : strip)
+                                lo[0] = std::min(lo[0], v.u2), lo[1] = std::min(lo[1], v.v2), hi[0] = std::max(hi[0], v.u2), hi[1] = std::max(hi[1], v.v2);
+                        std::fprintf(stderr, "[sg1] second: header %08x surface %u tex %llx tex2 %llx blend2 %d layer %u uv2 %.3f..%.3f %.3f..%.3f\n", header, surface,
+                                     (unsigned long long)state.texture, (unsigned long long)second.texture, (int)second.blend, layer, lo[0], hi[0], lo[1], hi[1]);
+                    }
+                }
                 native_renderer::draw(id ^ (1ull << 61), transform, second);
                 ++g_frameDraws;
             }
@@ -13481,6 +13800,97 @@ namespace mdsjoin
     };
     constexpr int kFnCount = sizeof(kFns) / sizeof(kFns[0]);
     PS2Runtime::RecompiledFunction g_orig[kFnCount] = {};
+    // ---- Round PF9 (SOTC_PF9_LAZYCLIP, pf9_draw.h): the gl path's polygon clipper (0x108c188) without the join ----
+    // Its six plane passes each make a vclipw.xyz of the polygon's first vertex before any read of the CLIP register,
+    // then one before each read, and each read is masked to the two judgements just made (s7: the plane's bit for the
+    // newest and the one before, both of this pass). So nothing it does depends on the register's value at its entry, and
+    // after its six or more judgements the register's 24 bits are its own last four. While the register is pending (the
+    // model hooks' records not made), it runs without the join; the register it leaves is then the true one, kept as the
+    // lazy register's known bits (shifts 4: a join puts exactly them back). Before, every clipped primitive of the draw
+    // half's particles and sword blur joined the hook lane (the game thread made the pending records itself).
+    // SOTC_PF9_CHECK=1: the join made, then the clipper run twice from the same memory and registers: first with the
+    // register's 24 bits flipped and the polygon's draw (0x108bda0) only recorded, then for real; the polygon handed to
+    // the draw (count and its three arrays) and the register left compared bit for bit.
+    constexpr uint32_t kGlClipper = 0x0108C188u, kGlPolyDraw = 0x0108BDA0u;
+    struct PolySeen
+    {
+        uint32_t at = 0;
+        bool seen = false;
+        uint8_t bytes[0x790];
+    };
+    PolySeen g_polyDry, g_polyReal;
+    PS2Runtime::RecompiledFunction g_polyDrawOrig = nullptr;
+    void polyNote(PolySeen &p, uint8_t *rdram, R5900Context *ctx)
+    {
+        p.at = GPR_U32(ctx, 4);
+        p.seen = true;
+        std::memcpy(p.bytes, rdram + (p.at & PS2_RAM_MASK), sizeof(p.bytes));
+    }
+    void polyDry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *)
+    {
+        polyNote(g_polyDry, rdram, ctx);
+        ctx->pc = GPR_U32(ctx, 31); // (recorded, not drawn)
+    }
+    void polySpy(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        polyNote(g_polyReal, rdram, ctx);
+        g_polyDrawOrig(rdram, ctx, runtime);
+    }
+    bool pf9LazyClipper(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, PS2Runtime::RecompiledFunction orig)
+    {
+        sotc_decomp::LazyClip &c = sotc_decomp::g_lazyClip;
+        if (!pf9::lazyClip())
+            return false;
+        if (pf9::check())
+        {
+            // (every call checked, pending or not: the claim is the clipper's own, whatever the register holds)
+            sotc_native::mdslane::join(kClip); // (the old way: the true register first)
+            const uint32_t a0 = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5);
+            if (a0 >= PS2_RAM_SIZE - 0x790u || a1 >= PS2_RAM_SIZE - 0x790u)
+            {
+                orig(rdram, ctx, runtime);
+                return true;
+            }
+            static std::vector<uint8_t> polyA(0x790), polyB(0x790);
+            std::memcpy(polyA.data(), rdram + a0, 0x790);
+            std::memcpy(polyB.data(), rdram + a1, 0x790);
+            const R5900Context saved = *ctx;
+            g_polyDrawOrig = runtime->lookupFunction(kGlPolyDraw);
+            g_polyDry.seen = g_polyReal.seen = false;
+            ctx->vu0_clip_flags ^= 0xFFFFFFu; // (another register at its entry)
+            runtime->registerFunction(kGlPolyDraw, polyDry);
+            orig(rdram, ctx, runtime);
+            const uint32_t clipDry = ctx->vu0_clip_flags & 0xFFFFFFu;
+            std::memcpy(rdram + a0, polyA.data(), 0x790);
+            std::memcpy(rdram + a1, polyB.data(), 0x790);
+            *ctx = saved;
+            runtime->registerFunction(kGlPolyDraw, polySpy);
+            orig(rdram, ctx, runtime);
+            runtime->registerFunction(kGlPolyDraw, g_polyDrawOrig);
+            const uint32_t clipReal = ctx->vu0_clip_flags & 0xFFFFFFu;
+            uint32_t n = 0;
+            if (g_polyDry.seen)
+                std::memcpy(&n, g_polyDry.bytes + 0x780u, 4);
+            n = std::min<uint32_t>(n, 24u);
+            const bool same = g_polyDry.seen == g_polyReal.seen && g_polyDry.at == g_polyReal.at && clipDry == clipReal &&
+                              std::memcmp(g_polyDry.bytes + 0x780u, g_polyReal.bytes + 0x780u, 4) == 0 &&
+                              std::memcmp(g_polyDry.bytes + 0x180u, g_polyReal.bytes + 0x180u, n * 16u) == 0 &&
+                              std::memcmp(g_polyDry.bytes + 0x480u, g_polyReal.bytes + 0x480u, n * 16u) == 0 &&
+                              std::memcmp(g_polyDry.bytes + 0x600u, g_polyReal.bytes + 0x600u, n * 16u) == 0;
+            pf9::checkNote(pf9::kChkClip, same, [&]
+                           { std::fprintf(stderr, "[pf9chk] clipper frame %llu: polygon %08x/%08x seen %d/%d count %u, CLIP flipped-entry %06x / true-entry %06x\n",
+                                          (unsigned long long)sotc_decomp::g_gameFrame, g_polyDry.at, g_polyReal.at, g_polyDry.seen ? 1 : 0, g_polyReal.seen ? 1 : 0, n,
+                                          clipDry, clipReal); });
+            return true;
+        }
+        if (!pf9::live(true) || !(c.pending && c.ctx == ctx))
+            return false;
+        orig(rdram, ctx, runtime);
+        c.known = ctx->vu0_clip_flags & 0xFFFFFFu; // (its last four judgements: the register a join puts back)
+        c.shifts = 4u;
+        ++pf9::g_clipperLazy[pf9::g_oddFrame ? 1 : 0];
+        return true;
+    }
     template <int I>
     void wrap(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -13488,6 +13898,8 @@ namespace mdsjoin
         if (kFns[I].address == sotc_native::s10draw::kSetSurface || kFns[I].address == sotc_native::s10draw::kResetSurface)
             if (sotc_native::s10draw::cacheSite(rdram, ctx, runtime, kFns[I].address, g_orig[I]))
                 return;
+        if (kFns[I].address == kGlClipper && pf9LazyClipper(rdram, ctx, runtime, g_orig[I]))
+            return;
         sotc_native::mdslane::join(kFns[I].site);
         g_orig[I](rdram, ctx, runtime);
     }

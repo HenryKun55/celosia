@@ -832,4 +832,108 @@ namespace decomp_hot44a
         SET_GPR_U32(ctx, 29, sp0);
         returnTo(ctx);
     }
+
+    // Round PF10 (SOTC_PF10_MOVED, pf10.h): the walkers' stop (cw1_entries.cpp) asks movedPoint once a skinned contact and once
+    // a wall record a frame. Here the call is made as a C++ call of the core the table's entry reaches (movedPointD3 with
+    // d1native: the same core on the same frame, sp0 the callee's entry sp as the call would set it), without the function
+    // table and the dispatchers: what it writes to memory and the registers it leaves (VU0, ACC, f0 / f1, fcr31, v0 / v1,
+    // a0 - t3) are what that call's movedPointD3 writes and leaves (sp / ra: the caller puts them back as the call does). A step
+    // the core leaves to the old body: as movedPointD3 does (the corners' VU0 state back, the old body on the context). v0 in k.
+    // False: not this path (the entry's slot holds another function, d1native off, an address outside the plain block, the
+    // worker's shell): the caller asks as before.
+    // made: the call filled a cache entry the next call would find (a vertex's position, a corner): that call leaves other
+    // registers (the check compares the registers only when it is false).
+    bool movedPointDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t out, uint32_t id, uint32_t point, uint32_t which, uint32_t sp0,
+                          uint32_t ra, uint32_t &k, bool &made)
+    {
+        made = true;
+        if (ps2_worker::isShell(runtime) || !d1::on() || sotc_decomp::guestFunction(runtime, 0x01118B88u) != &movedPointSw || !sotc_decomp::hotList44On() ||
+            !sotc_decomp::fastNativeOn() || sotc_decomp::guestFunction(runtime, kLayoutClass) != &decomp_layoutclass::getLayoutClassSw ||
+            sotc_decomp::guestFunction(runtime, kVertices) != &decomp_skinfinder::cornersSw)
+            return false;
+        D3MvIn in{out, id, point, which, sp0 - 0xC0u,
+                  sotc_decomp::camCollOn() && sotc_decomp::guestFunction(runtime, kEntryModified) == &decomp_collision::entryModifiedSw, {}};
+        if (!d3MvPlain(in.out & ~0xFu, 0x10u) || !d3MvPlain(in.id, 8u) || !d3MvPlain(in.point & ~0xFu, 0x10u) || !d3MvPlain(sp0 - 0x130u, 0x130u))
+            return false;
+        static constexpr int kSavedMv[9] = {16, 17, 18, 19, 20, 21, 22, 23, 30};
+        for (int i = 0; i < 9; ++i)
+            in.saved[i] = GPR_U64(ctx, kSavedMv[i]);
+        in.saved[9] = 0x01118CACu;
+        D2MvRegs r;
+        r.vf5 = ctx->vu0_vf[5];
+        r.vf6 = ctx->vu0_vf[6];
+        r.vf7 = ctx->vu0_vf[7];
+        r.vf8 = ctx->vu0_vf[8];
+        r.vf10 = ctx->vu0_vf[10];
+        r.vf14 = ctx->vu0_vf[14];
+        r.vf15 = ctx->vu0_vf[15];
+        r.vf16 = ctx->vu0_vf[16];
+        r.vf17 = ctx->vu0_vf[17];
+        r.acc = ctx->vu0_acc;
+        r.f0 = ctx->f[0];
+        r.f1 = ctx->f[1];
+        r.r2 = ctx->r[2];
+        r.fcr31 = ctx->fcr31;
+        D3MvOut o;
+        for (int j = 0; j < 3; ++j)
+            o.cvu[8 + j] = ctx->vu0_vf[29 + j];
+        const int res = mvD3Core(d1::Mem{rdram}, in, r, o);
+        made = res < 0 || o.modified || o.cornerFlags != 0;
+        if (o.cornerFlags & 1)
+        {
+            ctx->vu0_vf[8] = o.cvu[0];
+            for (int j = 0; j < 4; ++j)
+                ctx->vu0_vf[14 + j] = o.cvu[1 + j];
+            ctx->vu0_vf[10] = o.cvu[5];
+            ctx->vu0_acc = o.cvu[6];
+        }
+        if (o.cornerFlags & 2)
+            for (int j = 0; j < 3; ++j)
+                ctx->vu0_vf[29 + j] = o.cvu[8 + j];
+        if (res >= 0)
+        {
+            // the registers as the call and movedPointD3 leave them (the next guest call may read VU0's: 0111DDC0 reads ACC's
+            // w): the arguments first, as the call sets them
+            ++c_d3MovedPoint.n;
+            SET_GPR_U32(ctx, 4, out);
+            SET_GPR_U32(ctx, 5, id);
+            SET_GPR_U32(ctx, 6, point);
+            SET_GPR_U32(ctx, 7, which);
+            ctx->vu0_vf[5] = r.vf5;
+            ctx->vu0_vf[6] = r.vf6;
+            ctx->vu0_vf[7] = r.vf7;
+            ctx->vu0_vf[8] = r.vf8;
+            ctx->vu0_vf[10] = r.vf10;
+            ctx->vu0_vf[14] = r.vf14;
+            ctx->vu0_vf[15] = r.vf15;
+            ctx->vu0_vf[16] = r.vf16;
+            ctx->vu0_vf[17] = r.vf17;
+            ctx->vu0_acc = r.acc;
+            ctx->f[0] = r.f0;
+            ctx->f[1] = r.f1;
+            ctx->r[2] = r.r2;
+            ctx->fcr31 = r.fcr31;
+            if (o.corners)
+                for (int j = 0; j < 8; ++j)
+                    SET_GPR_U32(ctx, 4 + j, o.args[j]);
+            SET_GPR_U32(ctx, 4, o.a0);
+            if (o.corners)
+                SET_GPR_U32(ctx, 5, o.a1);
+            SET_GPR_S32(ctx, 3, static_cast<int32_t>(o.v1));
+            SET_GPR_U32(ctx, 2, o.k);
+            k = o.k;
+            return true;
+        }
+        // the old body, as movedPointD3 sends it there
+        SET_GPR_U32(ctx, 4, out);
+        SET_GPR_U32(ctx, 5, id);
+        SET_GPR_U32(ctx, 6, point);
+        SET_GPR_U32(ctx, 7, which);
+        SET_GPR_U32(ctx, 31, ra);
+        SET_GPR_U32(ctx, 29, sp0);
+        ctx->pc = 0x01118B88u;
+        movedPoint(rdram, ctx, runtime);
+        k = GPR_U32(ctx, 2);
+        return true;
+    }
 }

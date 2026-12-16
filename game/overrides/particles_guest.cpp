@@ -13,6 +13,8 @@
 // In the old RAM the system owns one table, a Place per emitter slot: the engine's geometry pointer (its functions read and
 // write it, and the weak points' code moves an emitter by writing the one behind the pointer it got) and the collision
 // cloud. An emitter's handle is that record's address less 0xE0: the weak points' code adds 0x10 and 0xD0 to it.
+#include "pf9_draw.h" // round PF9: the beside job's waits counted
+#include <chrono>
 #include "particles.h"
 #include "particles_internal.h"
 
@@ -223,9 +225,26 @@ namespace particles
             s_besidePending = false;
             int expect = kPosted;
             if (s_beside.compare_exchange_strong(expect, kTaken, std::memory_order_acq_rel))
+            {
+                ++pf9::g_besideSelf[pf9::g_oddFrame ? 1 : 0]; // round PF9 (the [pf9j] line)
                 s_besideJob();
+            }
+            else if (s_beside.load(std::memory_order_acquire) == kDone)
+                ;
             else
             {
+                // Round PF9: the wait timed (the [pf9j] line; two clock reads a wait)
+                const auto w0 = std::chrono::steady_clock::now();
+                struct WaitNote
+                {
+                    std::chrono::steady_clock::time_point t0;
+                    ~WaitNote()
+                    {
+                        const int o = pf9::g_oddFrame ? 1 : 0;
+                        ++pf9::g_besideWaits[o];
+                        pf9::g_besideWaitUs[o] += static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count());
+                    }
+                } waitNote{w0};
                 // (round HW1's rule: std::this_thread::yield() is empty in the Vita's libstdc++; after 256 looks the wait sleeps)
                 ps2_hang::mark(ps2_hang::kGame, "waits for the particles' thread");
                 for (uint32_t look = 0; s_beside.load(std::memory_order_acquire) != kDone; ++look)

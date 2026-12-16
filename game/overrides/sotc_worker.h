@@ -25,12 +25,20 @@ namespace sotc_worker
         kSiteChar,   // round 104: a character's job joined where its results are needed (decomp_char104.cpp)
         kSiteAccess, // round 104: the game thread named the job's character (an accessor, a geometry pointer)
         kSiteChan,   // round 104: the game thread reached a shared channel (the heap, the random numbers, ...)
+        kSitePf7,    // round PF7: a host job's result first used (cw1_coll.cpp: a colossus' posed parts)
         kSiteCount
     };
 
     // The game thread hands `job` over; false when the worker cannot take it
     // (not wanted, not started): the caller runs the work itself.
     bool kick(uint8_t *rdram, PS2Runtime *runtime, const R5900Context &from, Job job, void *arg);
+    // Round PF7: a host job (plain C++ on its own data: no guest context, no guest calls) handed over only when the worker
+    // is idle; false when a job is in flight (not joined yet), the worker is not wanted or not started: the caller runs the
+    // work itself (the inline fallback). Joined as any job (join(site), the next hand-over, the heap's moves, the frame's end).
+    bool kickHost(uint8_t *rdram, PS2Runtime *runtime, void (*fn)(void *), void *arg);
+    // Round PF7: the host job handed over and not started by the worker yet is taken back (true: the worker will not run it,
+    // nothing to join; the caller runs it); false when the worker has started it (join it) or none is pending.
+    bool revokeHost();
     // The game thread waits until the job is done; a job waiting for the game
     // thread (it reached code it may not run beside it) runs to its end now.
     void join(Site site);

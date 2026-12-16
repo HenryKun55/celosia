@@ -85,6 +85,9 @@ namespace decomp_group
 
     // Round 106 (decomp_hot44c's groupFix, decomp_w3): the core for a caller without a context.
     bool nextAt(uint8_t *rdram, uint32_t entry, NextRegs &r) { return groupNextCore(d1::Mem{rdram}, entry, r); }
+    // Round PF13: the core of pf13_bodies.h's isysGroupForNext direct call (round MG2: PF13's ForNextForce core is not kept: NB22
+    // put the proven exact core in that slot, and D2's core it used was the one NB22 found not provable).
+    bool groupNextAt(uint8_t *rdram, uint32_t entry, NextRegs &r) { return groupNextCore(d1::Mem{rdram}, entry, r); }
 
     // The slot (round NB22): isys_core.h's proven core. The name stays: other files ask the table whether it holds it
     // (decomp_w3, t2b_cloth) and isys_core::initLayout inlines ForNext while it does.
