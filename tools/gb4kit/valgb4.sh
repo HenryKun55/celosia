@@ -10,7 +10,7 @@ cd $W; B=$1; V=$W/$B.vpk; ST=" ${2:-boss title areas boots} "; SFX=${SFX:-}
 rm -f val-$B$SFX.done; echo $$ > valgb4.pid
 . $W/sum.inc; export MHZ=240 V3K_CAP_MB=${V3K_CAP_MB:-6144}
 load1() { uptime | awk -F'load averages?: ' '{print $2}' | awk '{print int($1)}'; }
-calm() { local end=$(( $(date +%s) + 3600 )); while [ $(load1) -ge ${LMAX:-45} ] && [ $(date +%s) -lt $end ]; do sleep 30; done; echo "$(date +%H:%M) $1 start, load $(load1)" >> val.log; }
+calm() { local end=$(( $(date +%s) + ${CALM_MAX:-3600} )); while [ $(load1) -ge ${LMAX:-45} ] && [ $(date +%s) -lt $end ]; do sleep 30; done; echo "$(date +%H:%M) $1 start, load $(load1)" >> val.log; }
 go() { [ -f $W/stop ] && return; calm $3; bash one.sh "$@"; sum $3 val.log; }
 case "$ST" in *" boss "*) [ -f $W/stop ] || { calm boss_$B$SFX; INB=in_bossn2.txt TPB=tp_bossn.txt bash boss2.sh gb4 $V boss_$B$SFX 2400 SOTC_FRAME_LOG_ALL=1; };; esac
 case "$ST" in *" title "*) export T3=gb4; SETTINGS=$W/settings-console.cfg SHOTS_FROM=10 SHOTS_EVERY=5 go title $V t_$B$SFX 150 SOTC_FRAME_SLOW_MS=55 SOTC_BODY_SHADOWS=1;; esac
