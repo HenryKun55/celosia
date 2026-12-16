@@ -32,6 +32,7 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 WT = os.path.dirname(TOOLS)
 MAIN = os.path.dirname(os.path.dirname(os.path.dirname(WT))) if '/.claude/worktrees/' in WT else WT
 GEN = os.path.join(MAIN, 'build/agent-scratch/x1/runner')
+CORE = 'gb2_core.h'  # the header under test (tools/gb3_check.py sets gb3_core.h, which includes gb2_core.h)
 sys.path.insert(0, TOOLS)
 
 STUB_H = r'''
@@ -67,6 +68,8 @@ public:
         ctx->pc = ret;
         return true;
     }
+    bool callGuestFn(RecompiledFunction, uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t ret, uint32_t s, GuestBranchKind k, const char *n)
+    { return callGuestKnown(nullptr, nullptr, rdram, ctx, target, ret, s, k, n); }
     bool callGuestKnownNoCheck(RecompiledFunction a, RecompiledFunction b, uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t ret, uint32_t s, GuestBranchKind k, const char *n)
     { return callGuestKnown(a, b, rdram, ctx, target, ret, s, k, n); }
     static void tailGuestKnown(RecompiledFunction, RecompiledFunction, uint8_t *rdram, R5900Context *ctx, PS2Runtime *, uint32_t target)
@@ -755,7 +758,7 @@ def abi():
     global _ABI
     if _ABI is None:
         import nb_abi
-        cache = os.path.join(WT, 'build/agent-scratch/gb2/nbabi.pkl')
+        cache = os.path.join(WT, 'build/agent-scratch/%s/nbabi.pkl' % CORE.split('_')[0])
         os.makedirs(os.path.dirname(cache), exist_ok=True)
         _ABI = nb_abi.load(cache)
     return _ABI
@@ -793,19 +796,20 @@ def build(tmp, name, mutant, opt):
     open(os.path.join(inc, 'ps2_recompiled_functions.h'), 'w').write('#pragma once\n#define PS2X_RECOMP_TABLE_BASE 0u\n#define PS2X_RECOMP_TABLE_SLOTS 1u\n')
     for h in ('ps2_recompiled_stubs.h', 'ps2_syscalls.h', 'ps2_stubs.h'):
         open(os.path.join(inc, h), 'w').write('#pragma once\n')
-    hdr = open(os.path.join(WT, 'game/overrides/gb2_core.h')).read()
+    open(os.path.join(inc, 'gb2_core.h'), 'w').write(open(os.path.join(WT, 'game/overrides/gb2_core.h')).read())
+    hdr = open(os.path.join(WT, 'game/overrides', CORE)).read()
     if mutant:
         x, y = F['mutants'][mutant]
         assert hdr.count(x) == 1, 'mutant %d: text found %d times' % (mutant, hdr.count(x))
         hdr = hdr.replace(x, y, 1)
-    open(os.path.join(inc, 'gb2_core.h'), 'w').write(hdr)
+    open(os.path.join(inc, CORE), 'w').write(hdr)
     names = []
 
     def instrument(m):
         names.append('%x' % int(m.group(3), 16))
         return '%s cov(%d, %s);' % (m.group(1), len(names) - 1, m.group(2))
     src = open(os.path.join(GEN, F['gen'] + '.cpp')).read()
-    refs = set(re.findall(r'PS2_(?:CALL|TAIL)_GUEST\w*\([^,]+, (\w+)', src))
+    refs = set(n for n in re.findall(r'PS2_(?:CALL|TAIL)_GUEST\w*\([^,]+, (\w+)', src) if not n[0].isdigit())
     open(os.path.join(inc, 'gen_fn.cpp'), 'w').write(BRANCH.sub(instrument, src))
     fwd = '\n'.join('void %s(uint8_t *, R5900Context *, PS2Runtime *);' % r for r in sorted(refs | {F['gen']}))
     decls = '\n'.join('void %s(uint8_t *, R5900Context *, PS2Runtime *) {}' % r for r in sorted(refs - {F['gen']}))
@@ -817,7 +821,7 @@ def build(tmp, name, mutant, opt):
             words = [elf.read32(addr + k) for k in range(0, n, 4)]
             bs = b''.join(w.to_bytes(4, 'little') for w in words)
             spec = spec.replace('@DATA%d@' % i, ', '.join(str(x) for x in bs[:n]))
-    drv = DRIVER.replace('@FWD@', fwd).replace('@DECLS@', decls).replace('@SPEC@', spec)
+    drv = DRIVER.replace('#include "gb2_core.h"', '#include "%s"' % CORE).replace('@FWD@', fwd).replace('@DECLS@', decls).replace('@SPEC@', spec)
     drv = drv.replace('@GENFN@', F['gen']).replace('@NATFN@', F['native']).replace('@NAME@', name).replace('@ENTRY@', '0x%xu' % F['entry'])
     drv = drv.replace('@NBR@', str(max(len(names), 1)))
     drv = drv.replace('@CALLEEIN@', callee_in(src) or '{0u, 0x0FF0u, 0xFF000u}')
