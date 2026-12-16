@@ -141,6 +141,7 @@ struct World
     int hz;
 };
 static World g_w;
+static unsigned g_setOver;
 static uint64_t g_seed;
 static unsigned g_calls;
 static std::vector<uint32_t> g_rec[2];
@@ -295,31 +296,35 @@ static void makeWorld(uint8_t *ram)
     w.C = small(12) == 0 ? 1 : 2 + (int)small(9);
     if (w.hz >= 2 && w.hz <= 7) w.C = 2 + (int)small(2); // (a strand over a record: its points 1-2 inside the record's slack)
     const bool nonFinite = w.hz == 0 && small(5) == 0;
+    // (1 in 6 of hazard 0) the set over the anchor vector: its grid word is the anchor's y (0x14669f4), which the frames write
+    // (y1, not in front: the two frames the same, the anchor's z negative), so the walk's grid is another one (its counts)
+    const bool setOver = w.hz == 0 && small(6) == 0;
     // the bones (bone 0 at +0, bone 10 at +0x280), the owner, the parameter block
     w.bones = take(0x2C0u, 16u, small(4) == 0 ? 4u * small(4) : 0u);
     const float ox = rf(-50, 50), oy = rf(-5, 5), oz = rf(-50, 50);
-    const int mk = small(8) == 0 ? 1 : 0;
+    const int mk = !setOver && small(8) == 0 ? 1 : 0;
     matrix(ram, w.bones & ~0xFu, mk, ox + rf(-0.3, 0.3), oy + rf(-0.3, 0.3), oz + rf(-0.3, 0.3));
-    if (small(10) == 0) // the two frames the same: anchors that can coincide (distance 0)
+    if (setOver || small(10) == 0) // the two frames the same: anchors that can coincide (distance 0)
         std::memcpy(ram + ((w.bones + 0x280u) & ~0xFu), ram + (w.bones & ~0xFu), 64);
     else
         matrix(ram, (w.bones + 0x280u) & ~0xFu, mk, ox + rf(-0.3, 0.3), oy + rf(-0.3, 0.3), oz + rf(-0.3, 0.3));
     // (1 in 12) odd words in the bones: denormals, huge, the clamp value, Inf / NaN (the callees clamp their operands)
-    if (small(12) == 0)
+    if (!setOver && small(12) == 0)
         for (int i = 0, n = 1 + (int)small(3); i < n; ++i)
             w32(ram, ((small(2) ? w.bones + 0x280u : w.bones) & ~0xFu) + 4u * small(16), odd(true));
     w.owner = take(0x160u, 4u);
     w32(ram, w.owner + 0x158u, w.bones);
     w.pblock = take(0x18u, 4u);
-    const bool same = small(10) == 0;
+    const bool same = setOver || small(10) == 0;
     const float len = rf(-0.5, 0.5), yy = rf(-0.5, 0.5);
     wf(ram, w.pblock + 0u, len); wf(ram, w.pblock + 4u, same ? len : rf(-0.5, 0.5));
     wf(ram, w.pblock + 8u, yy); wf(ram, w.pblock + 12u, same ? yy : rf(-0.5, 0.5));
     const int16_t scale = small(6) == 0 ? 0 : (int16_t)((int)small(21) - 10);
     w16(ram, w.pblock + 0x10u, (uint16_t)scale);
     const uint16_t ang = (uint16_t)nx();
-    w16(ram, w.pblock + 0x12u, small(8) == 0 ? (uint16_t)small(0x10000) : (uint16_t)(small(0x2000) - 0x1000));
-    w16(ram, w.pblock + 0x14u, same ? (uint16_t)r32(ram, w.pblock + 0x12u) : ang);
+    const uint16_t ang0 = small(8) == 0 ? (uint16_t)small(0x10000) : (uint16_t)(small(0x2000) - 0x1000);
+    w16(ram, w.pblock + 0x12u, ang0);
+    w16(ram, w.pblock + 0x14u, same ? ang0 : ang);
     const bool near = small(3) != 0; // points along the frames' cylinders (no turn about x)
     if (near) { w16(ram, w.pblock + 0x12u, 0); w16(ram, w.pblock + 0x14u, 0); }
     // the frames' cylinders (with no turn): the origin and the axes
@@ -366,9 +371,24 @@ static void makeWorld(uint8_t *ram)
     const int np = w.R > 0 ? w.R : 1;
     w.params = take(0x24u * np + 16u, 4u, 0u);
     if (w.hz == 3) w.params = (w.params & ~0xFu) + 12u; // row 0's length at a qword
+    if (setOver) w.set = 0x14669F4u;
     w32(ram, w.set + 0u, w.grid);
     w32(ram, w.set + 4u, (uint32_t)nx()); w32(ram, w.set + 8u, (uint32_t)nx());
     w32(ram, w.set + 0xCu, w.rows);
+    if (setOver)
+    {
+        wf(ram, w.set + 4u, rf(-1.0, -0.2)); // the anchor's z: behind the first frame
+        wf(ram, w.set + 8u, 1.0f);           // its w
+        const uint32_t g2 = take(0x2Cu, 4u);
+        w32(ram, g2 + 4u, small(w.R + 1));
+        w32(ram, g2 + 8u, 1u + small(w.C));
+        w32(ram, g2 + 0x28u, w.params);
+        w32(ram, w.pblock + 0xCu, g2);       // y1: the second grid's address
+        for (int i = 0; i < 16; ++i) wf(ram, 0x1E0F00u + 4u * i, i % 5 == 0 ? 1.0f : 0.0f); // (the unit matrix exact: rigid frames)
+        for (uint32_t b : {w.bones & ~0xFu, (w.bones + 0x280u) & ~0xFu}) // (and the bones' w lanes 0, 0, 0, 1)
+            for (int r = 0; r < 4; ++r) wf(ram, b + 16u * r + 12u, r == 3 ? 1.0f : 0.0f);
+        ++g_setOver;
+    }
     w32(ram, w.grid + 4u, (uint32_t)w.R);
     w32(ram, w.grid + 8u, (uint32_t)w.C);
     w32(ram, w.grid + 0x28u, w.params);
@@ -514,7 +534,7 @@ int main(int argc, char **argv)
                             g_ramA[at], g_ramB[at], w.R, w.C, w.hz, g_rec[0].size(), g_rec[1].size());
         }
     }
-    std::printf("RESULT %u %u %u %u %u %u %u %u\n", done, bad, outside, g_cbCalls, g_qCalls, inFront, withCb, cbScaleOff);
+    std::printf("RESULT %u %u %u %u %u %u %u %u\n", done, bad, outside, g_cbCalls, g_qCalls, inFront, withCb, g_setOver);
     std::printf("HZ");
     for (int i = 0; i < NHZ_; ++i) std::printf(" %u", g_hzHits[i]);
     std::printf("\nKINDS %u %u %u %u\n", g_kinds[0], g_kinds[1], g_kinds[2], g_kinds[3]);
@@ -539,7 +559,9 @@ MUTANTS = {
     7: ('                if (fn != 0u)\n                    hooks.perPoint(fn, position + 16u * static_cast<uint32_t>(k + 1), arg, position + 16u * static_cast<uint32_t>(k), calleeSp);',
         '                if (fn != 0u)\n                    hooks.perPoint(fn, position + 16u * static_cast<uint32_t>(k + 1), arg, position + 16u * static_cast<uint32_t>(k + 1), calleeSp);'),  # a2
     8: ('                anchor[1] = -shoulder;', '                anchor[1] = shoulder;'),                                # the third anchor's height
-    9: ('        origin = sel(origin, vsub(origin, origin), kW);\n', ''),                                                # the inverse's w
+    # (9's first form, the inverse's w without its vsub, was equivalent: the transposed rows' w are 0 and negT's w 0, so the ACC's w
+    # is 0 before the vsub as after it)
+    9: ('        origin = sel(origin, vadd(origin, unitW()), kW);\n', ''),                                              # the inverse's w 1
     10: ('                M3.r[3] = vsetq_lane_f32(1.0f, anchor1, 3);', '                M3.r[3] = anchor1;'),             # the third origin's w
     11: ('        M1 = turnedX(r, M1, P->angle0);\n        M2 = turnedX(r, M2, P->angle1);',
          '        M1 = turnedX(r, M1, P->angle1);\n        M2 = turnedX(r, M2, P->angle0);'),                             # the angles
@@ -689,10 +711,11 @@ def main():
                     nt, tk = it.split(':')[1].split('/')
                     br[i][0] += int(nt)
                     br[i][1] += int(tk)
-    cases, bad, outside, cbc, qc, front, withcb = tot[:7]
+    cases, bad, outside, cbc, qc, front, withcb, setover = tot[:8]
     print('%d cases (both float modes), %d differ, %d outside the contract; per-point callback calls %d (cases with a callback set %d), '
           'quaternion calls %d (in front %d)' % (cases, bad, outside, cbc, withcb, qc, front))
-    print('  R 0 / R 1 / C 1 / both > 1: %s; hazards 0-8 (cases / writes): %s' % (' / '.join(map(str, kinds)), ' '.join(map(str, hz))))
+    print('  R 0 / R 1 / C 1 / both > 1: %s; hazards 0-8 (cases / writes): %s; the set over the anchor (the walk on another grid): %d'
+          % (' / '.join(map(str, kinds)), ' '.join(map(str, hz)), setover))
     missed = [(n, d) for n, (nt, tk) in zip(names, br) for d, c in (('not taken', nt), ('taken', tk)) if c == 0]
     print('  old body branches (not taken / taken): ' + ' '.join('%s:%d/%d' % (n, x, y) for n, (x, y) in zip(names, br)))
     print('  old body branch ways never reached: %s' % (', '.join('%s %s' % m for m in missed) if missed else 'none'))
