@@ -131,6 +131,7 @@ def addr_of(tok, text, gconst):
 def check(rm):
     E = ends()
     bad = []
+    native = {l.strip() for l in open(os.path.join(REPO, 'game/runner_native.txt')) if l.strip() and l[0] != '#'}
     texts = {p: strip_comments(open(p, errors='replace').read()) for p in files()}
     gconst = {}
     for t in texts.values():
@@ -163,6 +164,11 @@ def check(rm):
                     continue
                 if re.match(r'\s*void %s\(uint8_t \*rdram, R5900Context \*ctx, PS2Runtime \*runtime\);' % re.escape(sym), line):
                     continue  # a declaration
+                # (round MG2: a generated native's own entry, in nb_native_*.cpp, for a name game/runner_native.txt lists: the native
+                # defines the symbol in place of the recompiled body, as --dead's rule says; no path to recompiled code. GB1 lists four
+                # functions as gone that the ZL lane made natives: _dtoa_r, iosFvecToMmColMvec, lineObjectCreate, lineObjectCreatef.)
+                if b.startswith('nb_native_') and sym in native and re.match(r'\s*void %s\(uint8_t \*, R5900Context \*c, PS2Runtime \*\) \{ Entry e\(c, ' % re.escape(sym), line):
+                    continue
                 bad.append('%s:%d uses %s: %s' % (b, t.count('\n', 0, m.start()) + 1, sym, line.strip()[:120]))
             for m in re.finditer(r'\blift_d1::%s\b' % re.escape(name), t):
                 bad.append('%s:%d names the lifted copy lift_d1::%s' % (b, t.count('\n', 0, m.start()) + 1, name))
