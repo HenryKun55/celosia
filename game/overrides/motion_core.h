@@ -204,6 +204,8 @@ namespace motion_core
             // the keys the loop makes: cnt (<= lim < 2^31), or 1 for a count whose 64 bits are negative
             v.n = static_cast<int64_t>(cnt) > 0 ? static_cast<uint32_t>(cnt) : 1u;
             v.arrays(v.word(8u), v.word(0x10u));
+            MOTION_COV(v.h ? 40 : 41);
+            MOTION_COV(v.f && v.c ? 42 : 43);
             const LocalFile R;
             for (uint32_t i = 0;;)
             {
@@ -215,7 +217,10 @@ namespace motion_core
                     return;
                 const uint32_t fm = v.word(8u), chs = v.word(0x10u);
                 if (__builtin_expect(fm != v.fmts || chs != v.chans, 0))
+                {
+                    MOTION_COV(44);
                     v.arrays(fm, chs);
+                }
             }
         }
         // the object animation: GetObjectAnimationFloatFrame into frame + 0x40, its TRS into frame .. + 0x30, the +0x10 qword out
