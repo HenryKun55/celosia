@@ -51,8 +51,10 @@ MUTANTS = {  # K: (text in the new curve_core.h, wrong text)
     12: ('            for (int i = 0; i < 8; ++i)\n                v[i] = sync->vf(i);',
          '            for (int i = 0; i < 4; ++i)\n                v[i] = sync->vf(i);'),                              # load: vf4-vf7 left out
     13: ('            sync->vq() = qv;\n', ''),                                                                       # store: Q left out
-    14: ('            for (int r : {s0, s1, sp, ra})\n                sync->s(r, gr[r]);',
-         '            for (int r : {s0, s1, sp})\n                sync->s(r, gr[r]);'),                               # store: ra left out (the jal's)
+    # (14 was the final store without ra: equivalent - the exact body writes ra only at a guest call, right before the flush, and the
+    # call itself sets ra; the store's ra is always the context's. Replaced by a store without a1-a3.)
+    14: ('            for (int r = at; r <= a3; ++r)\n                sync->sq(r, q(r));',
+         '            for (int r = at; r <= a0; ++r)\n                sync->sq(r, q(r));'),                               # store: a1-a3 left out
     15: ('i = (d >> 2) | (d << 30);', 'i = d >> 2;'),                                                              # kindOf: a word off the 4-byte grid named
     16: ('0x010AC978u, 0x010ACAB0u, 0x010ACBE8u, 0x010ACD20u,', '0x010AC978u, 0x010ACAB0u, 0x010ACD20u, 0x010ACBE8u,'),  # kinds: formats 5 / 6 swapped
     17: ('        bool done = false;\n', '        bool done = true;\n'),                                              # the slot: no exact body (fast or nothing)
