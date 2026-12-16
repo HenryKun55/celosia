@@ -17,10 +17,13 @@ Usage: z2_types.py [--census docs/z2_census.tsv] [--out game/overrides/z2_struct
 """
 import argparse
 import collections
+import hashlib
+import json
 import os
 import re
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REVIEWS = os.path.join(REPO, 'docs/z2_layout_reviews.json')
 TYPES = {(1, 'i'): 'uint8_t', (2, 'i'): 'uint16_t', (4, 'i'): 'uint32_t', (8, 'i'): 'uint64_t', (4, 'f'): 'float', (16, 'v'): 'q128'}
 PFX = {(1, 'i'): 'u8', (2, 'i'): 'u16', (4, 'i'): 'u32', (8, 'i'): 'u64', (4, 'f'): 'f32', (16, 'v'): 'q128'}
 
@@ -80,7 +83,67 @@ def read_census(path):
     return fields, ptrs, node_class
 
 
-def layout(i, fs, ptrs, known):
+def layout_review_signature(i, fields, ptrs, node_class):
+    # Class IDs are local to a census. Bind the review to the actual layout inputs.
+    inputs = {
+        'class_id': i,
+        'nodes': sorted(node for node, class_id in node_class.items() if class_id == i),
+        'accesses': sorted(fields.get(i, ())),
+        'pointers': sorted(ptrs.get(i, {}).items()),
+    }
+    payload = json.dumps(inputs, sort_keys=True, separators=(',', ':')).encode('utf-8')
+    return hashlib.sha256(payload).hexdigest()
+
+
+def read_layout_reviews(path, fields, ptrs, node_class):
+    try:
+        with open(path, encoding='utf-8') as source:
+            document = json.load(source)
+    except FileNotFoundError:
+        return {}
+    if not isinstance(document, dict) or document.get('schema_version') != 1:
+        raise ValueError('Expected layout review schema version 1')
+    reviews = document.get('layouts')
+    if not isinstance(reviews, list):
+        raise ValueError('Expected a layouts list in the layout review manifest')
+
+    matched = {}
+    for review in reviews:
+        if not isinstance(review, dict):
+            raise ValueError('Expected each layout review to be an object')
+        i = review.get('class_id')
+        if type(i) is not int or i < 0:
+            raise ValueError('Expected a nonnegative layout review class ID')
+        executable = review.get('executable_sha256')
+        if not isinstance(executable, str) or not re.fullmatch(r'[0-9a-f]{64}', executable):
+            raise ValueError(f'Invalid executable SHA-256 for {sname(i)}')
+        signatures = review.get('layout_signatures')
+        if not isinstance(signatures, list) or not signatures or any(
+                not isinstance(signature, str) or not re.fullmatch(r'[0-9a-f]{64}', signature)
+                for signature in signatures):
+            raise ValueError(f'Invalid layout signatures for {sname(i)}')
+        if i not in fields or layout_review_signature(i, fields, ptrs, node_class) not in signatures:
+            continue
+        if i in matched:
+            raise ValueError(f'Multiple matching layout reviews for {sname(i)}')
+
+        accesses = review.get('corroborated_accesses')
+        if not isinstance(accesses, list):
+            raise ValueError(f'Expected a corroborated access list for {sname(i)}')
+        corroborated = set()
+        for access in accesses:
+            if (not isinstance(access, list) or len(access) != 3 or type(access[0]) is not int
+                    or type(access[1]) is not int or not isinstance(access[2], str)):
+                raise ValueError(f'Invalid corroborated access for {sname(i)}')
+            shape = tuple(access)
+            if shape not in fields[i]:
+                raise ValueError(f'Corroborated access {shape!r} is absent from {sname(i)}')
+            corroborated.add(shape)
+        matched[i] = corroborated
+    return matched
+
+
+def layout(i, fs, ptrs, known, corroborated=None):
     """C++ text of struct S<i>"""
     items = sorted(fs)
     # clusters of overlapping [off, off + w)
@@ -102,13 +165,20 @@ def layout(i, fs, ptrs, known):
             return 'gptr<%s> p_%04x' % (sname(t), off), 'p_%04x' % off
         return '%s %s' % (TYPES[(w, k)], mname(off, w, k)), mname(off, w, k)
 
+    def access_note(shape):
+        if corroborated is None:
+            return ''
+        if shape in corroborated:
+            return ' // T2 access corroborated'
+        return ' // T2 access pending'
+
     for start, end, mem in clusters:
         if start > pos:
             lines.append('    uint8_t _pad%d[0x%x];' % (npad, start - pos))
             npad += 1
         if len(mem) == 1:
             decl, name = member(*mem[0])
-            lines.append('    %s;' % decl)
+            lines.append('    %s;%s' % (decl, access_note(mem[0])))
             asserts.append((name, mem[0][0]))
         else:
             lines.append('    union')
@@ -119,10 +189,12 @@ def layout(i, fs, ptrs, known):
                 if name in seen:
                     continue
                 seen.add(name)
+                note = access_note((off, w, k))
                 if off == start:
-                    lines.append('        %s;' % decl)
+                    lines.append('        %s;%s' % (decl, note))
                 else:
-                    lines.append('        struct __attribute__((packed)) { uint8_t _pad%d[0x%x]; %s; };' % (npad, off - start, decl))
+                    lines.append('        struct __attribute__((packed)) { uint8_t _pad%d[0x%x]; %s; };%s'
+                                 % (npad, off - start, decl, note))
                     npad += 1
                 asserts.append((name, off))
             lines.append('    };')
@@ -139,6 +211,10 @@ def main():
     ap.add_argument('--out', default=os.path.join(REPO, 'game/overrides/z2_structs.h'))
     a = ap.parse_args()
     fields, ptrs, node_class = read_census(a.census)
+    try:
+        reviews = read_layout_reviews(REVIEWS, fields, ptrs, node_class)
+    except (OSError, ValueError) as exc:
+        ap.error(str(exc))
     known = {c for c, fs in fields.items() if any(off >= 0 for off, w, k in fs)}
     out = [
         '// z2_structs.h: round Z2\'s struct layouts (tools/z2_types.py from docs/z2_census.tsv; docs/decomp_z2_views.md). Generated: do not edit.',
@@ -160,7 +236,7 @@ def main():
     nstruct = nfield = 0
     for i in sorted(known):
         fs = [f for f in fields[i] if f[0] >= 0]
-        lines, size = layout(i, fs, ptrs[i], known)
+        lines, size = layout(i, fs, ptrs[i], known, reviews.get(i))
         out.append('')
         out.extend('    ' + l for l in lines)
         nstruct += 1

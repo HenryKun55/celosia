@@ -16854,76 +16854,76 @@ namespace z2s
     {
         union
         {
-            float f32_0000;
-            uint32_t u32_0000;
-            q128 q128_0000;
-            struct __attribute__((packed)) { uint8_t _pad0[0x4]; float f32_0004; };
-            struct __attribute__((packed)) { uint8_t _pad1[0x4]; uint32_t u32_0004; };
-            struct __attribute__((packed)) { uint8_t _pad2[0x8]; float f32_0008; };
-            struct __attribute__((packed)) { uint8_t _pad3[0xc]; float f32_000c; };
+            float f32_0000; // T2 access pending
+            uint32_t u32_0000; // T2 access pending
+            q128 q128_0000; // T2 access pending
+            struct __attribute__((packed)) { uint8_t _pad0[0x4]; float f32_0004; }; // T2 access pending
+            struct __attribute__((packed)) { uint8_t _pad1[0x4]; uint32_t u32_0004; }; // T2 access pending
+            struct __attribute__((packed)) { uint8_t _pad2[0x8]; float f32_0008; }; // T2 access pending
+            struct __attribute__((packed)) { uint8_t _pad3[0xc]; float f32_000c; }; // T2 access pending
         };
-        gptr<S7533> p_0010;
-        float f32_0014;
-        gptr<S7533> p_0018;
-        uint32_t u32_001c;
+        gptr<S7533> p_0010; // T2 access pending
+        float f32_0014; // T2 access pending
+        gptr<S7533> p_0018; // T2 access pending
+        uint32_t u32_001c; // T2 access pending
         uint8_t _pad4[0xc];
-        uint32_t u32_002c;
-        uint32_t u32_0030;
-        uint32_t u32_0034;
-        uint32_t u32_0038;
-        uint32_t u32_003c;
-        float f32_0040;
-        uint32_t u32_0044;
-        uint32_t u32_0048;
-        uint32_t u32_004c;
-        float f32_0050;
-        float f32_0054;
-        float f32_0058;
-        float f32_005c;
-        float f32_0060;
-        float f32_0064;
-        float f32_0068;
-        float f32_006c;
-        float f32_0070;
-        float f32_0074;
-        float f32_0078;
-        float f32_007c;
-        float f32_0080;
-        float f32_0084;
+        uint32_t u32_002c; // T2 access pending
+        uint32_t u32_0030; // T2 access corroborated
+        uint32_t u32_0034; // T2 access corroborated
+        uint32_t u32_0038; // T2 access corroborated
+        uint32_t u32_003c; // T2 access pending
+        float f32_0040; // T2 access corroborated
+        uint32_t u32_0044; // T2 access corroborated
+        uint32_t u32_0048; // T2 access corroborated
+        uint32_t u32_004c; // T2 access pending
+        float f32_0050; // T2 access corroborated
+        float f32_0054; // T2 access pending
+        float f32_0058; // T2 access pending
+        float f32_005c; // T2 access corroborated
+        float f32_0060; // T2 access pending
+        float f32_0064; // T2 access pending
+        float f32_0068; // T2 access corroborated
+        float f32_006c; // T2 access pending
+        float f32_0070; // T2 access corroborated
+        float f32_0074; // T2 access pending
+        float f32_0078; // T2 access corroborated
+        float f32_007c; // T2 access pending
+        float f32_0080; // T2 access corroborated
+        float f32_0084; // T2 access corroborated
         uint8_t _pad5[0x1c];
-        float f32_00a4;
-        float f32_00a8;
-        float f32_00ac;
+        float f32_00a4; // T2 access pending
+        float f32_00a8; // T2 access corroborated
+        float f32_00ac; // T2 access corroborated
         uint8_t _pad6[0x1c];
-        uint32_t u32_00cc;
-        float f32_00d0;
-        float f32_00d4;
-        float f32_00d8;
-        float f32_00dc;
-        float f32_00e0;
-        float f32_00e4;
-        uint32_t u32_00e8;
-        float f32_00ec;
-        float f32_00f0;
-        float f32_00f4;
-        float f32_00f8;
-        float f32_00fc;
-        float f32_0100;
-        uint32_t u32_0104;
-        uint32_t u32_0108;
-        uint32_t u32_010c;
-        float f32_0110;
-        float f32_0114;
-        float f32_0118;
+        uint32_t u32_00cc; // T2 access corroborated
+        float f32_00d0; // T2 access pending
+        float f32_00d4; // T2 access pending
+        float f32_00d8; // T2 access pending
+        float f32_00dc; // T2 access pending
+        float f32_00e0; // T2 access pending
+        float f32_00e4; // T2 access pending
+        uint32_t u32_00e8; // T2 access corroborated
+        float f32_00ec; // T2 access pending
+        float f32_00f0; // T2 access pending
+        float f32_00f4; // T2 access pending
+        float f32_00f8; // T2 access pending
+        float f32_00fc; // T2 access pending
+        float f32_0100; // T2 access pending
+        uint32_t u32_0104; // T2 access corroborated
+        uint32_t u32_0108; // T2 access corroborated
+        uint32_t u32_010c; // T2 access corroborated
+        float f32_0110; // T2 access corroborated
+        float f32_0114; // T2 access corroborated
+        float f32_0118; // T2 access corroborated
         uint8_t _pad7[0x4];
-        float f32_0120;
-        float f32_0124;
-        float f32_0128;
-        float f32_012c;
-        uint32_t u32_0130;
-        uint32_t u32_0134;
-        float f32_0138;
-        float f32_013c;
+        float f32_0120; // T2 access corroborated
+        float f32_0124; // T2 access corroborated
+        float f32_0128; // T2 access corroborated
+        float f32_012c; // T2 access corroborated
+        uint32_t u32_0130; // T2 access pending
+        uint32_t u32_0134; // T2 access pending
+        float f32_0138; // T2 access pending
+        float f32_013c; // T2 access pending
     };
     static_assert(offsetof(S2788, f32_0000) == 0x0, "S2788.f32_0000");
     static_assert(offsetof(S2788, u32_0000) == 0x0, "S2788.u32_0000");
