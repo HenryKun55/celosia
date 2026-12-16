@@ -195,8 +195,7 @@ fn('kprintfContext', 'kprintfContext_0x1090ff8', 'gb3::kprintfContext', 0x1090ff
    spec(KP_RES, KP_ARGS | {4: 'ptrIn(0x%x, 0x100)' % A1}, KP_REG, KP_SETUP, frame=[(0x30, 0x30)]),
    mutants={1: ('            g.set64(v0, 0x01190000u);\n            return g.ret();\n        }\n        g.set64(a0, sxa(g.u32(static_cast<uint32_t>(c) + 0x38u)));', '            g.set64(v0, 0u);\n            return g.ret();\n        }\n        g.set64(a0, sxa(g.u32(static_cast<uint32_t>(c) + 0x38u)));'),
             2: ('        g.set64(a0, sxa(g.u32(static_cast<uint32_t>(c) + 0x38u)));', '        g.set64(a0, sxa(g.u32(static_cast<uint32_t>(c) + 0x34u)));'),
-            3: ('        g.set64(a0, c);\n        g.set64(a1, kKpText);\n        g.set64(a2, 0x001C9550u);\n        g.call(0x010905A0u, 0x0109108Cu',
-                '        g.set64(a0, sxa(static_cast<uint32_t>(c)));\n        g.set64(a1, kKpText);\n        g.set64(a2, 0x001C9550u);\n        g.call(0x010905A0u, 0x0109108Cu')})
+            3: ('        g.set64(a1, kKpText);\n        g.call(0x010905A0u, 0x0109108Cu', '        g.set64(a1, kKpText + 1u);\n        g.call(0x010905A0u, 0x0109108Cu')})
 fn('kprintfContextCentering', 'kprintfContextCentering_0x10910b0', 'gb3::kprintfContextCentering', 0x10910b0,
    spec(KP_RES, KP_ARGS | {4: 'ptrIn(0x%x, 0x100)' % A1}, KP_REG, KP_SETUP + '    for (uint32_t i = 0; i < 0x100u; i += 4) if (small(3) == 0) w32(0x%x + i, fnum());\n' % A1,
         frame=[(0xB0, 0x20), (0x30, 0x30)]),

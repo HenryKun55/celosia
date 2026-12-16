@@ -862,7 +862,7 @@ def run(name, cases, seed, jobs, mutant, quiet=False):
                 return subprocess.run(['nice', '-n', '20', exe, str(per[i]), str(seed * 101 + i)], capture_output=True, text=True,
                                       timeout=lim).stdout
             except subprocess.TimeoutExpired:
-                return 'DIFF timeout: driver %d ran past %d s\nRESULT %d 1' % (i, lim, per[i])
+                return 'DIFF timeout: driver %d ran past %d s\nRESULT %d 1%s' % (i, lim, per[i], ' 0' * 34)
         with ThreadPoolExecutor(jobs) as ex:
             outs = list(ex.map(job, range(jobs)))
     tot = [0] * 36
