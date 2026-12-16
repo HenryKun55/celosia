@@ -6725,34 +6725,11 @@ int32_t GetMotionNodeExistNodeAnimationData(int32_t n1, int32_t n2, uint32_t sp)
     return ~n5 >> 31;
 }
 
-// getAnimObjResource (0x10b70b8)
-int32_t getAnimObjResource(gptr<S3466> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    const uint32_t n1 = p1->p_0000;
-    const int32_t n2 = n1 & 0x3ffffu;
-    const uint32_t p2 = n2 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n2));
-    uint32_t p3{};
-    if (p2 != 0 && p2 != g::i32_001e0ed4)
-        p3 = at<int32_t>(p2 + 16) + (n1 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p2 + 8) + 12);
-    else
-        p3 = 0;
-    uint32_t p4{};
-    if (at<int32_t>(p3 + 12) != 0)
-    {
-        p4 = at<int32_t>(p3 + 12);
-        return at<int32_t>(p4 + 32);
-    }
-    uint32_t nd{};
-    float xd{};
-    slot::iosJumpRecoverPoint(g::a_01193330, at<int32_t>(p3), n1, 0, 0, 0, 0, 0, fr, xd, nd, 0x10b7140u);
-    p4 = at<int32_t>(p3 + 12);
-    return at<int32_t>(p4 + 32);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::shadowModelReInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109df30u); e.sl(2, nb::shadowModelReInit(e.i(4))); }
+void shadowModelReInit_0x109df30(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::shadowModelReInit(m, c, r); }
 void shadowReInit_0x109df58(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109df58u); nb::shadowReInit(); }
 void lift_d1::shadowInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109e000u); nb::shadowInit(e.i(29)); }
 void shadowInit_0x109e000(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::shadowInit(m, c, r); }
@@ -6979,6 +6956,4 @@ void GetMotionBasePos_0x10b6d18(uint8_t *m, R5900Context *c, PS2Runtime *r) { a1
 void a6ad::GetMotionNodeParentBaseQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10b6fd0u); nb::GetMotionNodeParentBaseQuaternion(e.i(4), e.i(5), e.i(6), e.i(7)); }
 void GetMotionNodeParentBaseQuaternion_0x10b6fd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetMotionNodeParentBaseQuaternion(m, c, r); }
 void GetMotionNodeExistNodeAnimationData_0x10b7050(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10b7050u); e.si(2, nb::GetMotionNodeExistNodeAnimationData(e.i(4), e.i(5), e.i(29))); }
-void lift_d1::getAnimObjResource(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10b70b8u); e.si(2, nb::getAnimObjResource(e.i(4), e.i(29))); }
-void getAnimObjResource_0x10b70b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getAnimObjResource(m, c, r); }
 #endif

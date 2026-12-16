@@ -4,6 +4,40 @@
 
 namespace nb
 {
+// sheetFileLoadBootData (0x115d048)
+void sheetFileLoadBootData(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
+{
+    g::i32_0121ec70 = n2;
+    g::i32_0121ec6c = n3;
+    g::i32_0121ec74 = n4;
+    g::i32_0121ec60 = n1;
+    sheetFsLoadBootData(g::a_0115cd60, sp);
+}
+
+// sheetFileLoadMap (0x115d090)
+void sheetFileLoadMap(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp)
+{
+    g::i32_0121ec5c = n7;
+    g::i32_0121ec60 = n6;
+    g::i32_0121ec64 = n2;
+    g::i32_0121ec68 = n5;
+    sheetFsLoadMap(n1, n2, n3, n4, n5, g::a_0115cb00, sp);
+}
+
+// sheetFileLoadStageTex (0x115d0d8)
+void sheetFileLoadStageTex(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
+{
+    g::i32_0121ec5c = n3;
+    g::i32_0121ec60 = n2;
+    sheetFsLoadStageTex(n1, g::a_0115d158, sp);
+}
+
+// sheetfileInit (0x115d110)
+void sheetfileInit(uint32_t sp)
+{
+    sheetFsInit(sp);
+}
+
 // manager_sub_0115D128 (0x115d128)
 int32_t manager_sub_0115D128(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp)
 {
@@ -3970,155 +4004,17 @@ int32_t manager_sub_01162F38(uint32_t p1)
     return GetLayoutObjWorkSize(p1);
 }
 
-// manager_sub_01162F78 (0x1162f78)
-int32_t manager_sub_01162F78(gptr<S1105> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    tick(8);
-    const int32_t n1 = dynamic_cast_to_camera_obj(p1);
-    if (n1 == 0)
-        return n1;
-    tick(8);
-    isysFlushISYSLetterObj(n1, 0, 0, 0, 0, 0, 0, fr);
-    tick(8);
-    check_free_clip_screen(n1 + 592, 0, 0, 0, 0, 0, 0, 0, 0.0f, fr);
-    return check_free_transform_matrix_set(n1 + 596, 0, 0, 0, 0, 0, 0, 0, sp);
-}
-
-// manager_sub_01162FD8 (0x1162fd8)
-int32_t manager_sub_01162FD8(gptr<S5525> p1, gptr<S2578> p2, gptr<S6289> p3, gptr<S6289> p4, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
-    float x1 = vu.get(21);
-    float x2 = vu.get(22);
-    float x3 = vu.get(23);
-    const uint32_t fr = sp - 96;
-    int32_t n1{}, n2{}, n3{}, n4{};
-    gptr<S9885> p5{};
-    q128 q1{}, q2{};
-    uint64_t w2{}, w3{};
-    float x4{}, x5{}, x6{}, x7{};
-    gptr<S5526> p6{};
-    n1 = is_have_region_camera_region(p3, fr);
-    if (n1 != 1)
-        n2 = 0;
-    else
-    {
-        p5 = p3->p_0014;
-        if (p4 == 0)
-        {
-            q1 = p2->q_0090;
-            w2 = q1.lo;
-            w1 = q1.hi;
-        }
-        else
-        {
-            if (!(p3->i32_0010 != p4->i32_0010))
-            {
-                at<float>(fr + 32) = p5->f32_0014;
-                at<float>(fr + 36) = p5->f32_0014;
-                x4 = p5->f32_0014;
-                at<int32_t>(fr + 44) = 0;
-                at<float>(fr + 40) = x4;
-                w3 = at<uint64_t>(fr + 40);
-                at<uint64_t>(fr + 16) = at<uint64_t>(fr + 32);
-                at<uint64_t>(fr + 24) = w3;
-                x3 = p2->f32_009c;
-                x1 = vuadd(fin(p2->f32_0094), fin(at<float>(fr + 20)));
-                x2 = vuadd(fin(p2->f32_0098), fin(at<float>(fr + 24)));
-                at<float>(fr) = vuadd(fin(p2->f32_0090), fin(at<float>(fr + 16)));
-                at<float>(fr + 4) = x1;
-                at<float>(fr + 8) = x2;
-                at<float>(fr + 12) = x3;
-                n3 = p3->i32_0004;
-                goto L_1163084;
-            }
-            q2 = p2->q_0090;
-            w2 = q2.lo;
-            w1 = q2.hi;
-        }
-        at<q128>(fr) = q128{w2, w1};
-        n3 = p3->i32_0004;
-L_1163084:;
-        if (n3 == 40)
-        {
-            n4 = 3;
-            p6 = p2->p_0134;
-            x5 = at<float>(fr);
-            x6 = at<float>(fr + 4);
-        }
-        else if (n3 >= 41)
-        {
-            if (n3 == 41)
-            {
-                n4 = 2;
-                p6 = p2->p_0134;
-                x5 = 2.0f;
-                x6 = at<float>(fr);
-                x7 = at<float>(fr + 4);
-                goto L_1163140;
-            }
-            if (n3 != 42)
-            {
-                n2 = 0;
-                goto L_1163150;
-            }
-            p6 = p2->p_0134;
-            n4 = 1;
-            x5 = at<float>(fr);
-            x6 = at<float>(fr + 4);
-        }
-        else
-        {
-            if (n3 != 39)
-            {
-                n2 = 0;
-                goto L_1163150;
-            }
-            p6 = p2->p_0134;
-            n4 = 0;
-            x5 = at<float>(fr);
-            x6 = at<float>(fr + 4);
-        }
-        x7 = at<float>(fr + 8);
-L_1163140:;
-        vu.hset(2, w1);
-        vu.set(21, x1);
-        vu.set(22, x2);
-        vu.set(23, x3);
-        n2 = IsInsideOfRegion(n4, p1, p6, (uint32_t)p3 + 32, x5, x6, x7, fr);
-        x1 = vu.get(21);
-        x2 = vu.get(22);
-        x3 = vu.get(23);
-        w1 = vu.hget(2);
-    }
-L_1163150:;
-    vu.set(21, x1);
-    vu.set(22, x2);
-    vu.set(23, x3);
-    vu.hset(2, w1);
-    return n2;
-}
-
-// constructor_camera_region (0x1163448)
-int32_t constructor_camera_region(gptr<S6294> p1)
-{
-    p1->i32_0000 = -1;
-    p1->i32_0004 = 0;
-    p1->u64_0008 = 0ull;
-    p1->i32_0010 = 0;
-    p1->i32_0014 = 0;
-    p1->f32_0020 = 0.0f;
-    p1->f32_0024 = 0.0f;
-    p1->f32_0028 = 0.0f;
-    p1->f32_002c = 1.0f;
-    return -1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::sheetFileLoadBootData(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115d048u); nb::sheetFileLoadBootData(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29)); }
+void sheetFileLoadBootData_0x115d048(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sheetFileLoadBootData(m, c, r); }
+void lift_d1::sheetFileLoadMap(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115d090u); nb::sheetFileLoadMap(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(29)); }
+void sheetFileLoadMap_0x115d090(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sheetFileLoadMap(m, c, r); }
+void lift_d1::sheetFileLoadStageTex(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115d0d8u); nb::sheetFileLoadStageTex(e.i(4), e.i(5), e.i(6), e.i(29)); }
+void sheetFileLoadStageTex_0x115d0d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sheetFileLoadStageTex(m, c, r); }
+void lift_d1::sheetfileInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115d110u); nb::sheetfileInit(e.i(29)); }
+void sheetfileInit_0x115d110(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sheetfileInit(m, c, r); }
 void lift_d1::manager_sub_0115D128(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115d128u); e.si(2, nb::manager_sub_0115D128(e.i(4), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void manager_sub_0115D128_0x115d128(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_0115D128(m, c, r); }
 void lift_d1::manager_sub_0115D140(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115d140u); e.si(2, nb::manager_sub_0115D140(e.i(4), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
@@ -4341,11 +4237,4 @@ void lift_d1::create_original_view_matrix(uint8_t *, R5900Context *c, PS2Runtime
 void create_original_view_matrix_0x1162f20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::create_original_view_matrix(m, c, r); }
 void lift_d1::manager_sub_01162F38(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162f38u); e.si(2, nb::manager_sub_01162F38(e.i(4))); }
 void manager_sub_01162F38_0x1162f38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01162F38(m, c, r); }
-void manager_sub_01162F78_0x1162f78(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162f78u); e.si(2, nb::manager_sub_01162F78(e.i(4), e.i(29))); }
-void lift_d1::get_view_matrix(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162fd0u); e.si(2, nb::get_view_matrix(e.i(4))); }
-void get_view_matrix_0x1162fd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_view_matrix(m, c, r); }
-void a11ad::manager_sub_01162FD8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162fd8u); e.si(2, nb::manager_sub_01162FD8(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
-void manager_sub_01162FD8_0x1162fd8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a11ad::manager_sub_01162FD8(m, c, r); }
-void a6ad::constructor_camera_region(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1163448u); e.si(2, nb::constructor_camera_region(e.i(4))); }
-void constructor_camera_region_0x1163448(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::constructor_camera_region(m, c, r); }
 #endif

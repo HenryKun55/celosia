@@ -4,6 +4,89 @@
 
 namespace nb
 {
+// GAMEUTIL_near_to_aim_yaw_angle (0x1081158)
+int32_t GAMEUTIL_near_to_aim_yaw_angle(gptr<S2596> p1, gptr<S2597> p2, float x1, float x2, float x3, float &r_f0)
+{
+    float x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{};
+    int32_t n1{}, n3{}, n4{};
+    uint32_t n2{};
+    x4 = fin(x3);
+    x5 = fin(x1);
+    n1 = GAMEUTIL_inc_or_dec_for_near_to_aim_yaw(p1, x1, x2, x3);
+    if (p2 != 0)
+        p2->i32_0000 = n1;
+    x6 = p1->f32_0000;
+    x7 = fin(x6);
+    x8 = x5 - x7;
+    if (x8 >= 0.0f)
+    {
+        if (3.1415925f < x8)
+        {
+            n2 = 1;
+            x9 = 3.1415925f;
+        }
+        else
+        {
+            n2 = 0;
+            x9 = 3.1415925f;
+        }
+    }
+    else if (x8 < -3.1415925f)
+    {
+        n2 = 1;
+        x9 = -3.1415925f;
+    }
+    else
+    {
+        n2 = 0;
+        x9 = -3.1415925f;
+    }
+    if (x5 > x4 || x4 > x7)
+    {
+        n3 = (int32_t)(n2 != 0);
+        if (x7 <= x4)
+        {
+            if (x4 > x5)
+                goto L_1081218;
+            n3 = (int32_t)(n2 == 0);
+        }
+    }
+    else
+        n3 = (int32_t)(n2 == 0);
+L_1081218:;
+    if (n3 == 1)
+        p1->f32_0000 = x3;
+    else
+    {
+        x10 = x4 - x7;
+        if (x10 < 0.0f)
+            x10 = -x10;
+        if (3.1415925f >= x10)
+            x9 = 3.1415925f;
+        else
+        {
+            x10 = 6.283185f - x10;
+            x9 = 6.283185f;
+        }
+        if (x10 >= 0.0f)
+            n4 = x10 > 0.0001f ? 0 : 1;
+        else
+        {
+            x9 = -x10;
+            n4 = x9 <= 0.0001f ? 1 : 0;
+        }
+        if (n4 != 1)
+        {
+            p1->f32_0000 = x6;
+            r_f0 = x9;
+            return 0;
+        }
+        p1->f32_0000 = x3;
+    }
+    r_f0 = x9;
+    return 1;
+}
+
 // GAMEUTIL_near_to_aim_pitch_angle (0x10812d8)
 void GAMEUTIL_near_to_aim_pitch_angle(gptr<S2596> p1, gptr<S2804> p2, int32_t n1, float x1, float x2, float x3, float x4, float x5)
 {
@@ -4077,90 +4160,10 @@ void manager_sub_01089340(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_
     }
 }
 
-// foginterp (0x10893c0)
-uint64_t foginterp(float &r_f0)
-{
-    const int32_t n1 = g::i32_01186320;
-    if (n1 != 0)
-    {
-        const int32_t n2 = g::i32_012147f0;
-        const float x1 = fdiv(1.0f, (float)n1);
-        const float x2 = g::f32_012147c0;
-        const int32_t n3 = g::i32_012147d4;
-        const int32_t n4 = g::i32_012147c8;
-        const int32_t n5 = g::i32_012147cc;
-        const int32_t n6 = g::i32_012147d0;
-        const int32_t n7 = g::i32_012147f4;
-        const int32_t n8 = g::i32_012147f8;
-        const int32_t n9 = g::i32_012147fc;
-        const float x3 = g::f32_012147b4;
-        const float x4 = g::f32_012147b8;
-        const float x5 = g::f32_012147bc;
-        const float x6 = fin(g::f32_012147dc);
-        const float x7 = fin(g::f32_012147e0);
-        const float x8 = fin(g::f32_012147e4);
-        const float x9 = fin(g::f32_012147e8);
-        g::i32_01186320 = n1 - 1;
-        g::f32_012147fc = asfloat((uint32_t)toint((float)n9 + (float)(n3 - n9) * x1));
-        g::f32_012147e8 = x9 + (fin(x2) - x9) * x1;
-        g::f32_012147f0 = asfloat((uint32_t)toint((float)n2 + (float)(n4 - n2) * x1));
-        g::f32_012147dc = x6 + (fin(x3) - x6) * x1;
-        g::f32_012147f4 = asfloat((uint32_t)toint((float)n7 + (float)(n5 - n7) * x1));
-        g::f32_012147e0 = x7 + (fin(x4) - x7) * x1;
-        g::f32_012147f8 = asfloat((uint32_t)toint((float)n8 + (float)(n6 - n8) * x1));
-        g::f32_012147e4 = x8 + (fin(x5) - x8) * x1;
-    }
-    else
-    {
-        const float x10 = g::f32_012147b4;
-        const float x11 = g::f32_012147b8;
-        const float x12 = g::f32_012147bc;
-        const float x13 = g::f32_012147c0;
-        const int32_t n10 = g::i32_012147c8;
-        const int32_t n11 = g::i32_012147cc;
-        const int32_t n12 = g::i32_012147d0;
-        g::i32_012147fc = g::i32_012147d4;
-        g::i32_012147d8 = 1;
-        g::f32_012147dc = x10;
-        g::f32_012147e0 = x11;
-        g::f32_012147e4 = x12;
-        g::f32_012147e8 = x13;
-        g::i32_012147f0 = n10;
-        g::i32_012147f4 = n11;
-        g::i32_012147f8 = n12;
-    }
-    const float x14 = fin(g::f32_01186324);
-    const int32_t n13 = toint((float)asint(g::f32_012147f4) * x14);
-    const int32_t n14 = toint((float)asint(g::f32_012147f8) * x14);
-    const int32_t n15 = toint((float)asint(g::f32_012147fc) * x14);
-    if (at<int32_t>(18958296) == 0)
-    {
-        const float x15 = fin(g::f32_012147e0);
-        const float x16 = fin(g::f32_012147dc);
-        const float x17 = fin(g::f32_012147e4);
-        const float x18 = fin(g::f32_012147e8);
-        const float x19 = x15 - x16;
-        graphSetFogParam(sx64(n13), sx64(n14), sx64(n15), g::i32_012147f0, fdiv(x15 * x16 * (x17 - x18), x19), (fdiv((x18 - x17) * (x15 + x16), x19) + (x18 + x17)) * fin(g::f32_012147ec));
-    }
-    else
-        graphSetFogParam(sx64(n13), sx64(n14), sx64(n15), g::i32_012147f0, 0.0f, 5.1e+02f);
-    uint64_t w1{};
-    if (g::i32_0118632c == 0)
-    {
-        w1 = iosSetBGColor(n13, n14, n15);
-        g::f32_01186324 = 1.0f;
-        r_f0 = 1.0f;
-        return w1;
-    }
-    w1 = iosSetBGColor(toint(g::f32_01214800), toint(g::f32_01214804), toint(g::f32_01214808));
-    g::f32_01186324 = 1.0f;
-    r_f0 = 1.0f;
-    return w1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void GAMEUTIL_near_to_aim_yaw_angle_0x1081158(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1081158u); float r1; e.si(2, nb::GAMEUTIL_near_to_aim_yaw_angle(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), r1)); e.sf(0, r1); }
 void lift_d1::GAMEUTIL_near_to_aim_pitch_angle(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10812d8u); nb::GAMEUTIL_near_to_aim_pitch_angle(e.i(4), e.i(5), e.i(6), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16)); }
 void GAMEUTIL_near_to_aim_pitch_angle_0x10812d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_near_to_aim_pitch_angle(m, c, r); }
 void lift_d1::GAMEUTIL_get_yaw_matrix(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10813e0u); float r1; e.si(2, nb::GAMEUTIL_get_yaw_matrix(e.i(4), e.f(12), e.i(29), r1)); e.sf(0, r1); }
@@ -4396,6 +4399,4 @@ void lift_d1::manager_sub_010892E8(uint8_t *, R5900Context *c, PS2Runtime *) { E
 void manager_sub_010892E8_0x10892e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010892E8(m, c, r); }
 void lift_d1::manager_sub_01089340(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089340u); nb::manager_sub_01089340(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
 void manager_sub_01089340_0x1089340(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01089340(m, c, r); }
-void lift_d1::foginterp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10893c0u); float r1; e.sl(2, nb::foginterp(r1)); e.sf(0, r1); }
-void foginterp_0x10893c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::foginterp(m, c, r); }
 #endif

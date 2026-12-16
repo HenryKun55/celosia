@@ -4,6 +4,87 @@
 
 namespace nb
 {
+// foginterp (0x10893c0)
+uint64_t foginterp(float &r_f0)
+{
+    const int32_t n1 = g::i32_01186320;
+    if (n1 != 0)
+    {
+        const int32_t n2 = g::i32_012147f0;
+        const float x1 = fdiv(1.0f, (float)n1);
+        const float x2 = g::f32_012147c0;
+        const int32_t n3 = g::i32_012147d4;
+        const int32_t n4 = g::i32_012147c8;
+        const int32_t n5 = g::i32_012147cc;
+        const int32_t n6 = g::i32_012147d0;
+        const int32_t n7 = g::i32_012147f4;
+        const int32_t n8 = g::i32_012147f8;
+        const int32_t n9 = g::i32_012147fc;
+        const float x3 = g::f32_012147b4;
+        const float x4 = g::f32_012147b8;
+        const float x5 = g::f32_012147bc;
+        const float x6 = fin(g::f32_012147dc);
+        const float x7 = fin(g::f32_012147e0);
+        const float x8 = fin(g::f32_012147e4);
+        const float x9 = fin(g::f32_012147e8);
+        g::i32_01186320 = n1 - 1;
+        g::f32_012147fc = asfloat((uint32_t)toint((float)n9 + (float)(n3 - n9) * x1));
+        g::f32_012147e8 = x9 + (fin(x2) - x9) * x1;
+        g::f32_012147f0 = asfloat((uint32_t)toint((float)n2 + (float)(n4 - n2) * x1));
+        g::f32_012147dc = x6 + (fin(x3) - x6) * x1;
+        g::f32_012147f4 = asfloat((uint32_t)toint((float)n7 + (float)(n5 - n7) * x1));
+        g::f32_012147e0 = x7 + (fin(x4) - x7) * x1;
+        g::f32_012147f8 = asfloat((uint32_t)toint((float)n8 + (float)(n6 - n8) * x1));
+        g::f32_012147e4 = x8 + (fin(x5) - x8) * x1;
+    }
+    else
+    {
+        const float x10 = g::f32_012147b4;
+        const float x11 = g::f32_012147b8;
+        const float x12 = g::f32_012147bc;
+        const float x13 = g::f32_012147c0;
+        const int32_t n10 = g::i32_012147c8;
+        const int32_t n11 = g::i32_012147cc;
+        const int32_t n12 = g::i32_012147d0;
+        g::i32_012147fc = g::i32_012147d4;
+        g::i32_012147d8 = 1;
+        g::f32_012147dc = x10;
+        g::f32_012147e0 = x11;
+        g::f32_012147e4 = x12;
+        g::f32_012147e8 = x13;
+        g::i32_012147f0 = n10;
+        g::i32_012147f4 = n11;
+        g::i32_012147f8 = n12;
+    }
+    const float x14 = fin(g::f32_01186324);
+    const int32_t n13 = toint((float)asint(g::f32_012147f4) * x14);
+    const int32_t n14 = toint((float)asint(g::f32_012147f8) * x14);
+    const int32_t n15 = toint((float)asint(g::f32_012147fc) * x14);
+    if (at<int32_t>(18958296) == 0)
+    {
+        const float x15 = fin(g::f32_012147e0);
+        const float x16 = fin(g::f32_012147dc);
+        const float x17 = fin(g::f32_012147e4);
+        const float x18 = fin(g::f32_012147e8);
+        const float x19 = x15 - x16;
+        graphSetFogParam(sx64(n13), sx64(n14), sx64(n15), g::i32_012147f0, fdiv(x15 * x16 * (x17 - x18), x19), (fdiv((x18 - x17) * (x15 + x16), x19) + (x18 + x17)) * fin(g::f32_012147ec));
+    }
+    else
+        graphSetFogParam(sx64(n13), sx64(n14), sx64(n15), g::i32_012147f0, 0.0f, 5.1e+02f);
+    uint64_t w1{};
+    if (g::i32_0118632c == 0)
+    {
+        w1 = iosSetBGColor(n13, n14, n15);
+        g::f32_01186324 = 1.0f;
+        r_f0 = 1.0f;
+        return w1;
+    }
+    w1 = iosSetBGColor(toint(g::f32_01214800), toint(g::f32_01214804), toint(g::f32_01214808));
+    g::f32_01186324 = 1.0f;
+    r_f0 = 1.0f;
+    return w1;
+}
+
 // setFogImmediate (0x10896f0)
 uint64_t setFogImmediate(float &r_f0)
 {
@@ -3251,68 +3332,11 @@ L_1090858:;
     return w2;
 }
 
-// kprintfSJIS (0x1090ea8)
-uint64_t kprintfSJIS(int32_t n1, int32_t n2, int32_t n3, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const uint32_t fr = sp - 176;
-    const int32_t n4 = g::i32_0118b900;
-    at<uint64_t>(fr + 136) = w1;
-    at<uint64_t>(fr + 144) = w2;
-    at<uint64_t>(fr + 152) = w3;
-    at<uint64_t>(fr + 160) = w4;
-    at<uint64_t>(fr + 168) = w5;
-    at<float>(fr + 104) = x1;
-    at<float>(fr + 108) = x2;
-    at<float>(fr + 112) = x3;
-    at<float>(fr + 116) = x4;
-    at<float>(fr + 120) = x5;
-    at<float>(fr + 124) = x6;
-    at<float>(fr + 128) = x7;
-    at<float>(fr + 132) = x8;
-    if (n4 == 0)
-        return sx64(n4);
-    const float x9 = (float)n1;
-    const float x10 = (float)n2;
-    const float x11 = g::f32_0118b994;
-    const int32_t n5 = g::i32_0118b9a0;
-    const float x12 = g::f32_0118b998;
-    const float x13 = g::f32_0118b99c;
-    at<float>(fr + 32) = g::f32_0118b990;
-    at<float>(fr + 36) = x11;
-    at<int32_t>(fr + 52) = 0;
-    at<float>(fr) = x9;
-    at<float>(fr + 4) = x10;
-    at<float>(fr + 40) = x12;
-    at<float>(fr + 44) = x13;
-    at<int32_t>(fr + 48) = n5;
-    at<float>(fr + 8) = x9;
-    at<float>(fr + 12) = x10;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n6 = slot::iosDlGetLayer(xd, nd, 0x1090f58u);
-    at<int32_t>(fr + 56) = n6;
-    tick(8);
-    const int32_t n7 = getDrawScreenWidth();
-    at<float>(fr + 16) = (float)(0 - n7 - 16);
-    tick(8);
-    const int32_t n8 = getDrawScreenHeight();
-    at<float>(fr + 20) = (float)(0 - n8 - 16);
-    tick(8);
-    const int32_t n9 = getDrawScreenWidth();
-    at<float>(fr + 24) = (float)n9;
-    tick(8);
-    const int32_t n10 = getDrawScreenHeight();
-    at<float>(fr + 60) = 1.0f;
-    at<float>(fr + 28) = (float)n10;
-    const int32_t n11 = slot::iosDlGetLayer(xd, nd, 0x1090fbcu);
-    at<int32_t>(fr + 56) = n11;
-    slot::vsprintf(18962152, n3, fr + 136, fr, xd, nd, 0x1090fd0u);
-    return manager_sub_010905A0(fr, 18962152, g::a_001c9498, fr);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::foginterp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10893c0u); float r1; e.sl(2, nb::foginterp(r1)); e.sf(0, r1); }
+void foginterp_0x10893c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::foginterp(m, c, r); }
 void lift_d1::setFogImmediate(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10896f0u); float r1; e.sl(2, nb::setFogImmediate(r1)); e.sf(0, r1); }
 void setFogImmediate_0x10896f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setFogImmediate(m, c, r); }
 void a6ad::GetNowFogColorR(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10898c8u); e.si(2, nb::GetNowFogColorR()); }
@@ -3542,5 +3566,4 @@ void graphInitAllLayer_0x108fee0(uint8_t *, R5900Context *c, PS2Runtime *) { Ent
 void manager_sub_0108FF60_0x108ff60(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108ff60u); nb::manager_sub_0108FF60(e.i(4), e.i(5), e.i(6), e.i(29)); }
 void manager_sub_010901A8_0x10901a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10901a8u); float r1; e.si(2, nb::manager_sub_010901A8(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29), r1)); e.sf(0, r1); }
 void manager_sub_010905A0_0x10905a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10905a0u); e.sl(2, nb::manager_sub_010905A0(e.i(4), e.i(5), e.i(6), e.i(29))); }
-void kprintfSJIS_0x1090ea8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1090ea8u); e.sl(2, nb::kprintfSJIS(e.i(4), e.i(5), e.i(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 #endif

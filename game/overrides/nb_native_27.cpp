@@ -4,6 +4,71 @@
 
 namespace nb
 {
+// SequenceKickCameraVibration (0x11694f8)
+int32_t SequenceKickCameraVibration(gptr<S4773> p1, int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n4 = slot::CreateSubLinkObjByGeometryPointer(n1, 8, n2, n3, fr, xd, nd, 0x116952cu);
+    int32_t n5 = n1;
+    int32_t n6 = 0;
+    for (;;)
+    {
+        tick(32);
+        const int32_t n7 = slot::GetGeometryPointerObject(n5, xd, nd, 0x1169540u);
+        if (n7 != 0)
+        {
+            const uint32_t p2 = slot::GetLayoutClass(n7, fr, xd, nd, 0x1169554u);
+            if (p2 != 0)
+            {
+                if (at<int32_t>(p2 + 292) != 0)
+                {
+                    n5 = p2 + 192;
+                    n6 = n7;
+                    continue;
+                }
+                n6 = n7;
+            }
+        }
+        tick(8);
+        const int32_t n8 = boot_camera_lws_animation(p1, n1, g::a_01169630, n4, n6, 0.0f, fr);
+        at<int32_t>(fr + 16) = n8;
+        at<int32_t>(fr + 20) = p1;
+        at<un64>(fr) = at<un64>(fr + 16);
+        if (at<int32_t>(fr) >= 0)
+        {
+            tick(8);
+            SetSubLinkObjDeleteFuncInfo(n4, g::a_011695f8, fr, 8);
+            return n4;
+        }
+        slot::isysRequestDeleteObj(n4, 18284544, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x11695b8u);
+        return 0;
+    }
+}
+
+// manager_sub_011695F8 (0x11695f8)
+int32_t manager_sub_011695F8(gptr<S6222> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    tick(8);
+    stop_camera_lws_animation_callback(p1->p_0000);
+    tick(8);
+    end_camera_lws_animation(p1->p_0000, 0.0f, fr);
+    const int32_t n1 = p1->p_0000;
+    return stop_camera_lws_animation_geometry_pointer_reference(n1);
+}
+
+// manager_sub_01169630 (0x1169630)
+int32_t manager_sub_01169630(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp, float &r_f0)
+{
+    float x9{};
+    uint32_t nd{};
+    const int32_t n9 = slot::isysRequestDeleteObj(n1, n2, n3, n4, n5, n6, n7, n8, x1, x2, x3, x4, x5, x6, x7, x8, sp, x9, nd, 0x0u);
+    r_f0 = x9;
+    return n9;
+}
+
 // getBootParent (0x1169648)
 int32_t getBootParent(int32_t n1, uint32_t sp)
 {
@@ -1934,7 +1999,7 @@ L_133b3ac:;
 }
 
 // gamecore_sub_0133B450 (0x133b450)
-int32_t gamecore_sub_0133B450(int32_t n1, int32_t n2, uint32_t sp)
+int32_t gamecore_sub_0133B450(int32_t n1, uint32_t sp)
 {
     const slot::Vu vu = slot::vufile();
     const uint32_t fr = sp - 528;
@@ -1944,26 +2009,26 @@ int32_t gamecore_sub_0133B450(int32_t n1, int32_t n2, uint32_t sp)
     if (g::i32_014653f8 == 0 || p1 == 0)
         return 21364736;
     const uint32_t p2 = at<int32_t>(p1 + 856);
-    int32_t n3{};
+    int32_t n2{};
     if (p2 == 0)
-        n3 = p2;
+        n2 = p2;
     else
     {
         at<int32_t>(fr + 368) = at<int32_t>(p2 + 8);
         const uint32_t p3 = slot::GetLayoutClass(n1, fr, xd, nd, 0x133b4d0u);
-        const int32_t n4 = at<int16_t>(p3 + 436);
-        const int32_t n5 = at<int32_t>(p3 + 344);
-        int32_t n6 = at<int32_t>(p3 + 340);
+        const int32_t n3 = at<int16_t>(p3 + 436);
+        const int32_t n4 = at<int32_t>(p3 + 344);
+        int32_t n5 = at<int32_t>(p3 + 340);
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f, xd);
         slot::iosDlPushLayer(0x17ull, sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x133b500u);
-        const int32_t n7 = glGetZTest();
-        at<int32_t>(fr + 372) = n7;
+        const int32_t n6 = glGetZTest();
+        at<int32_t>(fr + 372) = n6;
         at<float>(fr + 12) = 1.0f;
         at<float>(fr + 8) = 0.049999997f;
         at<float>(fr) = 0.049999997f;
         at<float>(fr + 4) = 0.049999997f;
         debugLineObjectSetup(fr);
-        if (n4 - 1 != -1)
+        if (n3 - 1 != -1)
         {
             at<int32_t>(fr + 396) = 1966080;
             at<int32_t>(fr + 380) = fr + 256;
@@ -1972,8 +2037,9 @@ int32_t gamecore_sub_0133B450(int32_t n1, int32_t n2, uint32_t sp)
             at<int32_t>(fr + 400) = fr + 80;
             at<int32_t>(fr + 392) = fr + 176;
             at<int32_t>(fr + 376) = fr + 352;
-            uint32_t p4 = n5;
-            int32_t n8 = n4 - 1;
+            const int32_t n7 = at<int32_t>(fr + 384);
+            uint32_t p4 = n4;
+            int32_t n8 = n3 - 1;
             for (;;)
             {
                 const int32_t n9 = at<int32_t>(at<int32_t>(fr + 368) + 56);
@@ -2000,10 +2066,10 @@ int32_t gamecore_sub_0133B450(int32_t n1, int32_t n2, uint32_t sp)
                 const float x6 = fin(at<float>(fr + 36));
                 const float x7 = fin(at<float>(fr + 40));
                 const float x8 = fin(at<float>(fr + 44));
-                const float x9 = fin(at<float>(n6));
-                const float x10 = fin(at<float>(n6 + 4));
-                const float x11 = fin(at<float>(n6 + 8));
-                const float x12 = fin(at<float>(n6 + 12));
+                const float x9 = fin(at<float>(n5));
+                const float x10 = fin(at<float>(n5 + 4));
+                const float x11 = fin(at<float>(n5 + 8));
+                const float x12 = fin(at<float>(n5 + 12));
                 at<float>(fr + 48) = vuadd(vuadd(vumul(x9, x8), vumul(x5, x12)), vusub(vumul(x10, x7), vumul(x6, x11)));
                 at<float>(fr + 52) = vuadd(vuadd(vumul(x10, x8), vumul(x6, x12)), vusub(vumul(x11, x5), vumul(x7, x9)));
                 at<float>(fr + 56) = vuadd(vuadd(vumul(x11, x8), vumul(x7, x12)), vusub(vumul(x9, x6), vumul(x5, x10)));
@@ -2215,9 +2281,10 @@ int32_t gamecore_sub_0133B450(int32_t n1, int32_t n2, uint32_t sp)
                 at<float>(p19 + 52) = x115;
                 at<float>(p19 + 56) = x116;
                 at<float>(p19 + 60) = 1.0f;
-                slot::iosScaleMatrixV(n2, n2, fr, xd, nd, 0x133ba34u);
+                at<int32_t>(fr + 384) = n7;
+                slot::iosScaleMatrixV(n7, n7, fr, xd, nd, 0x133ba34u);
                 slot::debugLineObjectCreateAndSetAttributreIfChange(1, at<int32_t>(fr + 372), 0, 0.0f, 0.0f, 1.0f, 1.0f, fr, xd, nd, 0x133ba54u);
-                debugLineObjectSetMatrix(n2, fr);
+                debugLineObjectSetMatrix(n7, fr);
                 debugLineObjectDisp(7);
                 const float x117 = at<float>(fr + 72);
                 at<int32_t>(fr + 376) = fr + 352;
@@ -2239,16 +2306,16 @@ int32_t gamecore_sub_0133B450(int32_t n1, int32_t n2, uint32_t sp)
                 at<int32_t>(fr + 368) = at<int32_t>(fr + 368) + 64;
                 if (n8 - 1 == -1)
                     break;
-                n6 += 16;
+                n5 += 16;
                 p4 += 64;
                 n8 -= 1;
             }
         }
         float x126{}, x132{}, x131{}, x130{}, x133{}, x127{}, x128{}, x129{};
         int32_t n17{}, n15{}, n14{}, n16{}, n12{}, n13{}, n18{};
-        n3 = slot::iosDlPopLayer(sx64(n12), sx64(n13), sx64(n14), sx64(n15), sx64(n16), sx64(n17), sx64(n18), x126, x127, x128, x129, x130, x131, x132, x133, fr, xd, nd, 0x133bb04u);
+        n2 = slot::iosDlPopLayer(sx64(n12), sx64(n13), sx64(n14), sx64(n15), sx64(n16), sx64(n17), sx64(n18), x126, x127, x128, x129, x130, x131, x132, x133, fr, xd, nd, 0x133bb04u);
     }
-    return n3;
+    return n2;
 }
 
 // gamecore_sub_0133BB48 (0x133bb48)
@@ -6170,6 +6237,14 @@ float convert_from_slide_bar_value_to_ratio(int32_t n1, float x1, float x2)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void a6ad::AnimeTableInfoDebugMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11694e8u); e.si(2, nb::AnimeTableInfoDebugMode(e.i(4))); }
+void AnimeTableInfoDebugMode_0x11694e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::AnimeTableInfoDebugMode(m, c, r); }
+void lift_d1::SequenceKickCameraVibration(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11694f8u); e.si(2, nb::SequenceKickCameraVibration(e.i(4), e.i(5), e.i(10), e.i(11), e.i(29))); }
+void SequenceKickCameraVibration_0x11694f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SequenceKickCameraVibration(m, c, r); }
+void lift_d1::manager_sub_011695F8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11695f8u); e.si(2, nb::manager_sub_011695F8(e.i(5), e.i(29))); }
+void manager_sub_011695F8_0x11695f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_011695F8(m, c, r); }
+void lift_d1::manager_sub_01169630(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1169630u); float r1; e.si(2, nb::manager_sub_01169630(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29), r1)); e.sf(0, r1); }
+void manager_sub_01169630_0x1169630(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01169630(m, c, r); }
 void a7ad::getBootParent(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1169648u); e.si(2, nb::getBootParent(e.i(4), e.i(29))); }
 void getBootParent_0x1169648(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::getBootParent(m, c, r); }
 void lift_d1::KickParticleGetResourceId(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1169778u); e.si(2, nb::KickParticleGetResourceId(e.i(4))); }
@@ -6253,7 +6328,7 @@ void gamecore_sub_0133A398_0x133a398(uint8_t *, R5900Context *c, PS2Runtime *) {
 void gamecore_sub_0133A948_0x133a948(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133a948u); e.si(2, nb::gamecore_sub_0133A948(e.i(4), e.f(12), e.i(29))); }
 void gamecore_sub_0133AD68_0x133ad68(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133ad68u); e.si(2, nb::gamecore_sub_0133AD68(e.i(4), e.i(29))); }
 void gamecore_sub_0133AFA0_0x133afa0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133afa0u); e.si(2, nb::gamecore_sub_0133AFA0(e.i(4), e.i(29))); }
-void gamecore_sub_0133B450_0x133b450(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133b450u); e.si(2, nb::gamecore_sub_0133B450(e.i(4), e.i(22), e.i(29))); }
+void gamecore_sub_0133B450_0x133b450(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133b450u); e.si(2, nb::gamecore_sub_0133B450(e.i(4), e.i(29))); }
 void gamecore_sub_0133BB48_0x133bb48(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133bb48u); float r1; e.si(2, nb::gamecore_sub_0133BB48(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void DebugGetGlobalDiffWith2ndController_0x133bcd0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133bcd0u); e.si(2, nb::DebugGetGlobalDiffWith2ndController(e.i(4), e.i(29))); }
 void DebugGlobalMoveWith1stController_0x133bee8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133bee8u); nb::DebugGlobalMoveWith1stController(e.i(4), e.i(5), e.i(29)); }
@@ -6363,12 +6438,4 @@ void lift_d1::GAMEUTIL_get_sight_on_reverse_cntrlLR_bool(uint8_t *, R5900Context
 void GAMEUTIL_get_sight_on_reverse_cntrlLR_bool_0x1342b40(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_sight_on_reverse_cntrlLR_bool(m, c, r); }
 void a6ad::GAMEUTIL_set_sight_on_reverse_cntrlUD(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342b50u); e.si(2, nb::GAMEUTIL_set_sight_on_reverse_cntrlUD(e.i(4))); }
 void GAMEUTIL_set_sight_on_reverse_cntrlUD_0x1342b50(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_set_sight_on_reverse_cntrlUD(m, c, r); }
-void a6ad::GAMEUTIL_get_sight_on_reverse_cntrlUD_int(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342b60u); e.si(2, nb::GAMEUTIL_get_sight_on_reverse_cntrlUD_int()); }
-void GAMEUTIL_get_sight_on_reverse_cntrlUD_int_0x1342b60(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_get_sight_on_reverse_cntrlUD_int(m, c, r); }
-void lift_d1::GAMEUTIL_get_sight_on_reverse_cntrlUD_bool(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342b70u); e.si(2, nb::GAMEUTIL_get_sight_on_reverse_cntrlUD_bool()); }
-void GAMEUTIL_get_sight_on_reverse_cntrlUD_bool_0x1342b70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_sight_on_reverse_cntrlUD_bool(m, c, r); }
-void a6ad::GAMEUTIL_set_sight_on_angle_vel_ratio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342b80u); e.si(2, nb::GAMEUTIL_set_sight_on_angle_vel_ratio(e.i(4))); }
-void GAMEUTIL_set_sight_on_angle_vel_ratio_0x1342b80(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_set_sight_on_angle_vel_ratio(m, c, r); }
-void a6ad::GAMEUTIL_get_sight_on_angle_vel_ratio_int(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342b90u); e.si(2, nb::GAMEUTIL_get_sight_on_angle_vel_ratio_int()); }
-void GAMEUTIL_get_sight_on_angle_vel_ratio_int_0x1342b90(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_get_sight_on_angle_vel_ratio_int(m, c, r); }
 #endif

@@ -4,6 +4,316 @@
 
 namespace nb
 {
+// bossStatSetActiveBoss (0x13494d8)
+int32_t bossStatSetActiveBoss(uint32_t p1)
+{
+    const int32_t n1 = linked<0x13494e8u, 0x13494f0u>();
+    const uint32_t p2 = g::i32_001e0ed4 != n1 ? n1 : 0;
+    const int32_t n2 = at<int32_t>(p2 + 16);
+    if (at<int32_t>(p2 + 12) > 0)
+    {
+        uint32_t p3 = n2;
+        int32_t n3 = 0;
+        for (;;)
+        {
+            const uint32_t n4 = at<int32_t>(p3 + 36);
+            const int32_t n5 = n4 & 0x3ffffu;
+            const uint32_t p4 = n5 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p3 + 36 - n5));
+            const int32_t n6 = g::i32_001e0ed4;
+            uint32_t p5{};
+            if (p4 != 0 && p4 != n6)
+                p5 = at<int32_t>(p4 + 16) + (n4 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p4 + 8) + 12);
+            else
+                p5 = 0;
+            const int32_t n7 = at<int32_t>(p5 + 12);
+            int32_t n8{};
+            if (p1 != p3)
+            {
+                _gameFlagSet(n7);
+                n8 = at<int32_t>(p2 + 12);
+            }
+            else
+            {
+                _gameFlagCls(n7);
+                n8 = at<int32_t>(p2 + 12);
+            }
+            if (n3 + 1 >= n8)
+                break;
+            p3 += 236;
+            n3 += 1;
+        }
+    }
+    if (p1 != 0)
+    {
+        const uint32_t p6 = linkhi<0x13494e8u>() + linklo<0x1349608u>();
+        const uint32_t n9 = g::i32_001e0ed4;
+        if (236 == 0)
+            trap(0x1349624u);
+        const int32_t n10 = (p1 - at<int32_t>(((n9 ^ p6) != 0 ? p6 : (uint32_t)0) + 16)) / (uint32_t)236;
+        _gameWorkSet(8, n10);
+        setBossClearCnt(n10);
+        _gameFlagSet(at<int32_t>(p1 + 24));
+        const uint32_t p7 = at<int32_t>(g::a_001e0ed4) == p6 ? (uint32_t)0 : p6;
+        int32_t n11 = at<int32_t>(p7 + 12);
+        const uint32_t p8 = at<int32_t>(p7 + 16);
+        if (n11 <= 0)
+            return n11;
+        int32_t n12 = p8;
+        int32_t n13 = at<int32_t>(p8 + 32);
+        for (;;)
+        {
+            if (n13 != 0)
+                n13 = _gameFlagCls(n13);
+            if (n11 - 1 == 0)
+                return n13;
+            n13 = at<int32_t>(n12 + 236 + 32);
+            n12 += 236;
+            n11 -= 1;
+        }
+    }
+    _gameWorkSet(8, -1);
+    return setBossClearCnt(0);
+}
+
+// bossStatGetFromIconGObj (0x13496c0)
+int32_t bossStatGetFromIconGObj(int32_t n1, gptr<S6787> p1, gptr<S6788> p2, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    int32_t n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n14{}, n15{}, n18{}, n19{}, n20{};
+    uint32_t p3{}, nd{}, p4{}, p5{}, n13{}, p6{}, n17{}, p7{};
+    float xd{}, x1{};
+    n6 = g::i32_001e0ed4;
+    n7 = linked<0x13496c4u, 0x13496d0u>();
+    p3 = n6 == n7 ? uint32_t(0) : uint32_t(n7);
+    n8 = at<int32_t>(p3 + 16);
+    n9 = slot::SCRGetFirstObj(g::a_01465900, p2, n6, n2, n3, n4, n5, fr, xd, nd, 0x1349728u);
+    p4 = slot::GetLayoutClass(n9, fr, x1, nd, 0x1349730u);
+    tick(8);
+    n10 = GetStageAreaNumberByPos(at<int32_t>(p4 + 308), x1, fr, xd);
+    n11 = at<int32_t>(p3 + 12);
+    p2->i32_0000 = 0;
+    p1->i32_0000 = 0;
+    if (n11 > 0)
+    {
+        p5 = n8;
+        for (;;)
+        {
+            tick(32);
+            if (n1 == 0)
+                n12 = at<uint8_t>(p5 + 81);
+            else
+            {
+                n13 = at<int32_t>(p5 + 40);
+                n14 = n13 & 0x3ffffu;
+                p6 = n14 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p5 + 40 - n14));
+                if (p6 == 0)
+                    n15 = 0;
+                else if (p6 == at<int32_t>(g::a_001e0ed4))
+                    n15 = 0;
+                else
+                    n15 = at<int32_t>(p6 + 16) + (n13 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p6 + 8) + 12);
+                if (n15 == n1)
+                    return p5;
+                n17 = at<int32_t>(p5 + 44);
+                n18 = n17 & 0x3ffffu;
+                p7 = n18 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p5 + 44 - n18));
+                if (p7 == 0)
+                    n19 = 0;
+                else if (p7 == at<int32_t>(g::a_001e0ed4))
+                    n19 = 0;
+                else
+                    n19 = at<int32_t>(p7 + 16) + (n17 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p7 + 8) + 12);
+                if (n19 == n1)
+                    return p5;
+                n12 = at<uint8_t>(p5 + 81);
+            }
+            if (n10 == n12)
+                break;
+            n20 = p1->i32_0000;
+            p1->i32_0000 = n20 + 1;
+            if (n20 + 1 >= n11)
+                goto L_1349854;
+            p5 += 236;
+        }
+        p2->i32_0000 = 1;
+        return p5;
+    }
+L_1349854:;
+    p1->i32_0000 = -1;
+    return 0;
+}
+
+// gamecore_sub_01349880 (0x1349880)
+float gamecore_sub_01349880(uint32_t sp)
+{
+    const uint32_t fr = sp - 144;
+    tick(8);
+    const int32_t n1 = _gameWorkChk(8);
+    uint32_t p1{};
+    if (n1 != g::i32_01465ad0)
+    {
+        g::i32_01465ad0 = n1;
+        if (n1 != -1)
+        {
+            const int32_t n2 = linked<0x13498f4u, 0x13498fcu>();
+            const int32_t n3 = at<int32_t>((g::i32_001e0ed4 == n2 ? 0 : n2) + 16) + n1 * 236;
+            g::i32_01465ad4 = n3;
+            p1 = n3;
+        }
+        else
+        {
+            g::i32_01465ad4 = 0;
+            p1 = 0;
+        }
+    }
+    else
+        p1 = g::i32_01465ad4;
+    if (p1 != 0)
+    {
+        tick(8);
+        lib::memset(fr + 32, 0, 16);
+        at<float>(fr + 32) = -at<float>(p1 + 84);
+        at<float>(fr + 36) = at<float>(p1 + 88);
+        const float x1 = at<float>(p1 + 92);
+        const uint64_t w1 = at<uint64_t>(fr + 32);
+        at<int32_t>(fr + 48) = 0;
+        at<uint64_t>(fr + 16) = w1;
+        at<float>(fr + 40) = -x1;
+        at<uint64_t>(fr + 24) = at<uint64_t>(fr + 40);
+        const float x2 = at<float>(p1 + 96);
+        at<int32_t>(fr + 56) = 0;
+        at<float>(fr + 52) = x2;
+        const int32_t n4 = at<int32_t>(fr + 56);
+        at<un64>(fr + 32) = at<un64>(fr + 48);
+        at<int32_t>(fr + 40) = n4;
+        tick(8);
+        lib::memset(fr + 80, 0, 16);
+        at<float>(fr + 80) = -at<float>(p1 + 100);
+        at<float>(fr + 84) = at<float>(p1 + 104);
+        const float x3 = at<float>(p1 + 108);
+        const uint64_t w2 = at<uint64_t>(fr + 80);
+        at<int32_t>(fr + 80) = 0;
+        at<uint64_t>(fr + 64) = w2;
+        at<float>(fr + 88) = -x3;
+        at<uint64_t>(fr + 72) = at<uint64_t>(fr + 88);
+        const float x4 = at<float>(p1 + 112);
+        at<int32_t>(fr + 88) = 0;
+        at<float>(fr + 84) = x4;
+        const int32_t n5 = at<int32_t>(fr + 88);
+        at<un64>(fr + 48) = at<un64>(fr + 80);
+        at<int32_t>(fr + 56) = n5;
+        tick(8);
+        YattsukeGetSeamlessAreaCenter(fr, at<uint8_t>(p1 + 81));
+        const uint32_t p2 = fr;
+        const float x5 = at<float>(p2 + 4);
+        const float x6 = at<float>(p2 + 8);
+        const float x7 = at<float>(p2 + 12);
+        const float x8 = at<float>(fr + 20);
+        const float x9 = at<float>(fr + 24);
+        at<float>(fr + 16) = vuadd(fin(at<float>(p2)), fin(at<float>(fr + 16)));
+        at<float>(fr + 20) = vuadd(fin(x5), fin(x8));
+        at<float>(fr + 24) = vuadd(fin(x6), fin(x9));
+        at<float>(fr + 28) = x7;
+        const uint32_t p3 = fr;
+        const float x10 = at<float>(p3 + 4);
+        const float x11 = at<float>(p3 + 8);
+        const float x12 = at<float>(p3 + 12);
+        const float x13 = at<float>(fr + 68);
+        const float x14 = at<float>(fr + 72);
+        at<float>(fr + 64) = vuadd(fin(at<float>(p3)), fin(at<float>(fr + 64)));
+        at<float>(fr + 68) = vuadd(fin(x10), fin(x13));
+        at<float>(fr + 72) = vuadd(fin(x11), fin(x14));
+        at<float>(fr + 76) = x12;
+        tick(8);
+        _gameFlagSet(29);
+        tick(8);
+        gStatChekcPointSaveHookPlayerHorsePos(fr + 16, fr + 32, fr + 64, fr + 48, at<uint8_t>(p1 + 82), 0, 0, 0, fr);
+        tick(8);
+        _gameFlagCls(29);
+        return 0.0f;
+    }
+    tick(8);
+    const float x15 = gStatCheckPointSave(fr);
+    return x15;
+}
+
+// bossStatStartDemo (0x1349a98)
+int32_t bossStatStartDemo(uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    tick(8);
+    const int32_t n1 = _gameWorkChk(8);
+    uint32_t p1{};
+    if (n1 != g::i32_01465ad0)
+    {
+        g::i32_01465ad0 = n1;
+        if (n1 != -1)
+        {
+            const int32_t n2 = linked<0x1349af4u, 0x1349b00u>();
+            const int32_t n3 = at<int32_t>((g::i32_001e0ed4 == n2 ? 0 : n2) + 16) + n1 * 236;
+            g::i32_01465ad4 = n3;
+            p1 = n3;
+        }
+        else
+        {
+            g::i32_01465ad4 = 0;
+            p1 = 0;
+        }
+    }
+    else
+        p1 = g::i32_01465ad4;
+    g::i32_01465bb0 = 0;
+    const uint32_t n4 = at<int32_t>(p1 + 80);
+    uint32_t n5{};
+    if ((n4 & 1) == 0)
+        n5 = n4 >> 2;
+    else
+    {
+        tick(8);
+        gameflowSetJumpSekiban(1);
+        uint32_t nd{};
+        float xd{};
+        const int32_t n6 = slot::SCRGetFirstObj(g::a_01465904, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1349b5cu);
+        if (n6 != 0)
+        {
+            at<float>(fr + 32) = -at<float>(p1 + 100);
+            at<float>(fr + 36) = at<float>(p1 + 104);
+            const float x1 = at<float>(p1 + 108);
+            const uint64_t w1 = at<uint64_t>(fr + 32);
+            at<float>(fr + 44) = 1.0f;
+            at<uint64_t>(fr + 16) = w1;
+            at<float>(fr + 40) = -x1;
+            at<uint64_t>(fr + 24) = at<uint64_t>(fr + 40);
+            tick(8);
+            YattsukeGetSeamlessAreaCenter(fr, at<uint8_t>(p1 + 81));
+            const uint32_t p2 = fr;
+            const float x2 = at<float>(p2 + 4);
+            const float x3 = at<float>(p2 + 8);
+            const float x4 = at<float>(p2 + 12);
+            const float x5 = at<float>(fr + 20);
+            const float x6 = at<float>(fr + 24);
+            at<float>(fr + 16) = vuadd(fin(at<float>(p2)), fin(at<float>(fr + 16)));
+            at<float>(fr + 20) = vuadd(fin(x2), fin(x5));
+            at<float>(fr + 24) = vuadd(fin(x3), fin(x6));
+            at<float>(fr + 28) = x4;
+            slot::gameflowSetPos(n6, -at<float>(fr + 16), at<float>(fr + 20), -at<float>(fr + 24), 0.0f, at<float>(p1 + 112), 0.0f, fr, xd, nd, 0x1349be8u);
+        }
+        n5 = (uint32_t)at<int32_t>(p1 + 80) >> 2;
+    }
+    if ((n5 & 1) != 0)
+    {
+        tick(8);
+        bossCloudStart();
+    }
+    tick(8);
+    gamecore_sub_01349880(fr);
+    if (g::i32_01465d38 == 0)
+        return 21364736;
+    tick(8);
+    const int32_t n7 = gStatStartTimeAttack();
+    return n7;
+}
+
 // bossStatInitCloudLayout (0x1349c38)
 void bossStatInitCloudLayout(uint32_t sp)
 {
@@ -3313,38 +3623,16 @@ void gameFlagInit()
     lib::memset(18742584, 0, 800);
 }
 
-// fruitsFlagSet (0x134f150)
-void fruitsFlagSet(uint32_t n1, int32_t n2, int32_t n3)
-{
-    int32_t n4{}, n6{};
-    uint32_t n5{};
-    if (n1 < 100u)
-    {
-        if (n2 >= 32)
-        {
-            n4 = 0;
-            n5 = n3;
-            goto L_134f190;
-        }
-        if (n2 >= 0)
-        {
-            n6 = (n1 << 5) + n2;
-            n4 = (n6 >> 3) + 18741384;
-            n5 = n6 & 7;
-            goto L_134f190;
-        }
-    }
-    n4 = 0;
-    n5 = n3;
-L_134f190:;
-    if (n4 == 0)
-        return;
-    at<int8_t>(n4) = at<uint8_t>(n4) | 1 << (n5 & 0x1fu);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::bossStatSetActiveBoss(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13494d8u); e.si(2, nb::bossStatSetActiveBoss(e.i(4))); }
+void bossStatSetActiveBoss_0x13494d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bossStatSetActiveBoss(m, c, r); }
+void bossStatGetFromIconGObj_0x13496c0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13496c0u); e.si(2, nb::bossStatGetFromIconGObj(e.i(4), e.i(5), e.i(6), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
+void lift_d1::gamecore_sub_01349880(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1349880u); e.sf(0, nb::gamecore_sub_01349880(e.i(29))); }
+void gamecore_sub_01349880_0x1349880(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01349880(m, c, r); }
+void lift_d1::bossStatStartDemo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1349a98u); e.si(2, nb::bossStatStartDemo(e.i(29))); }
+void bossStatStartDemo_0x1349a98(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bossStatStartDemo(m, c, r); }
 void lift_d1::bossStatInitCloudLayout(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1349c38u); nb::bossStatInitCloudLayout(e.i(29)); }
 void bossStatInitCloudLayout_0x1349c38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bossStatInitCloudLayout(m, c, r); }
 void lift_d1::gamecore_sub_01349D90(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1349d90u); nb::gamecore_sub_01349D90(e.i(4)); }
@@ -3553,12 +3841,4 @@ void lift_d1::_gameIWorkSet(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(
 void _gameIWorkSet_0x134f0d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::_gameIWorkSet(m, c, r); }
 void a6ad::_gameWorkCls(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134f0f0u); nb::_gameWorkCls(e.i(4)); }
 void _gameWorkCls_0x134f0f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::_gameWorkCls(m, c, r); }
-void lift_d1::_gameWorkChk(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134f108u); e.si(2, nb::_gameWorkChk(e.i(4))); }
-void _gameWorkChk_0x134f108(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::_gameWorkChk(m, c, r); }
-void lift_d1::_gameFWorkChk(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134f120u); float r1; e.si(2, nb::_gameFWorkChk(e.i(4), r1)); e.sf(0, r1); }
-void _gameFWorkChk_0x134f120(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::_gameFWorkChk(m, c, r); }
-void lift_d1::_gameIWorkChk(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134f138u); e.si(2, nb::_gameIWorkChk(e.i(4))); }
-void _gameIWorkChk_0x134f138(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::_gameIWorkChk(m, c, r); }
-void lift_d1::fruitsFlagSet(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134f150u); nb::fruitsFlagSet(e.i(4), e.i(5), e.i(7)); }
-void fruitsFlagSet_0x134f150(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fruitsFlagSet(m, c, r); }
 #endif

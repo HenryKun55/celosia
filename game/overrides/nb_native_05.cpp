@@ -4,6 +4,34 @@
 
 namespace nb
 {
+// kernel_sub_001AD270 (0x1ad270)
+void kernel_sub_001AD270(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    for (;;)
+    {
+        tick(32);
+        uint32_t nd{};
+        float xd{};
+        slot::iosRecvMsg(2082928, 0, 0, n1, n2, n3, n4, n5, fr, xd, nd, 0x1ad2c0u);
+        const int32_t n6 = at<int32_t>(g::a_001e0b48);
+        at<int32_t>(g::a_001e0b48) = n6 - 1;
+        if (n6 - 1 < 0)
+        {
+            const int32_t n7 = slot::sceCdReadClock(fr, fr, xd, nd, 0x1ad2dcu);
+            if (n7 != 1)
+                g::i32_001e0b48 = 1000000;
+            else if (at<uint8_t>(fr) != 0)
+                g::i32_001e0b48 = 1000000;
+            else
+            {
+                g::u64_001fd898 = at<uint64_t>(fr);
+                g::i32_001e0b48 = 1000000;
+            }
+        }
+    }
+}
+
 // iosInit (0x1ad300)
 void iosInit(uint32_t sp)
 {
@@ -4703,6 +4731,8 @@ void IosLoadIrxSimulation(uint32_t sp)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::kernel_sub_001AD270(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad270u); nb::kernel_sub_001AD270(e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
+void kernel_sub_001AD270_0x1ad270(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001AD270(m, c, r); }
 void lift_d1::iosInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad300u); nb::iosInit(e.i(29)); }
 void iosInit_0x1ad300(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosInit(m, c, r); }
 void lift_d1::iosAddIntcHandler(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad338u); nb::iosAddIntcHandler(e.i(4), e.i(5), e.i(29)); }
@@ -4910,6 +4940,4 @@ void lift_d1::InitDld(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1
 void InitDld_0x1b5e28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitDld(m, c, r); }
 void lift_d1::IosLoadIrxSimulation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b5eb0u); nb::IosLoadIrxSimulation(e.i(29)); }
 void IosLoadIrxSimulation_0x1b5eb0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::IosLoadIrxSimulation(m, c, r); }
-void lift_d1::IosGetMergeDataFileName(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b5f18u); e.si(2, nb::IosGetMergeDataFileName()); }
-void IosGetMergeDataFileName_0x1b5f18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::IosGetMergeDataFileName(m, c, r); }
 #endif

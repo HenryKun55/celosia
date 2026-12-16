@@ -4,6 +4,129 @@
 
 namespace nb
 {
+// AI_PlayerParentFlag (0x13d4dc0)
+int32_t AI_PlayerParentFlag(uint32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n3 = slot::GetLayoutClass(n2, fr, xd, nd, 0x13d4dd8u);
+    const uint32_t n4 = slot::GetGeometryPointerObject(n3 + 192, xd, nd, 0x13d4de0u);
+    return (int32_t)((n4 ^ n1) == 0);
+}
+
+// AI_CheckNormZero (0x13d4df8)
+int32_t AI_CheckNormZero(gptr<S8140> p1, float &r_f0)
+{
+    const float x1 = fin(p1->f32_0000);
+    float x2{};
+    if (x1 >= 0.0f)
+    {
+        if (x1 >= 0.0001f)
+        {
+            r_f0 = 0.0001f;
+            return 1;
+        }
+        x2 = p1->f32_0004;
+    }
+    else
+    {
+        if (-0.0001f >= x1)
+        {
+            r_f0 = -0.0001f;
+            return 1;
+        }
+        x2 = p1->f32_0004;
+    }
+    const float x3 = fin(x2);
+    float x4{};
+    if (x3 >= 0.0f)
+    {
+        if (x3 >= 0.0001f)
+        {
+            r_f0 = 0.0001f;
+            return 1;
+        }
+        x4 = p1->f32_0008;
+    }
+    else
+    {
+        if (-0.0001f >= x3)
+        {
+            r_f0 = -0.0001f;
+            return 1;
+        }
+        x4 = p1->f32_0008;
+    }
+    const float x5 = fin(x4);
+    if (x5 >= 0.0f)
+    {
+        if (x5 >= 0.0001f)
+        {
+            r_f0 = 0.0001f;
+            return 1;
+        }
+        r_f0 = 0.0001f;
+        return 0;
+    }
+    if (-0.0001f < x5)
+    {
+        r_f0 = -0.0001f;
+        return 0;
+    }
+    r_f0 = -0.0001f;
+    return 1;
+}
+
+// AI_GetRandomCircleOfsXZ (0x13d4f38)
+float AI_GetRandomCircleOfsXZ(gptr<S8142> p1, float x1, float x2)
+{
+    const float x3 = fin(x1);
+    uint32_t nd{};
+    float x4{};
+    slot::iosGetRandom(x4, nd, 0x13d4f68u);
+    const float x5 = fin(x4);
+    float x6{};
+    slot::iosGetRandom(x6, nd, 0x13d4f70u);
+    const float x7 = x3 + (fin(x2) - x3) * fin(x6);
+    const int32_t n1 = (int16_t)toint(fdiv((x5 + x5) * 3.1415925f * 32768.0f, 3.1415925f));
+    float x8{};
+    iosGetTableSin(n1, x8);
+    p1->i32_0004 = 0;
+    p1->f32_0000 = fin(x8) * x7;
+    float x9{};
+    iosGetTableCos(n1, x9);
+    p1->i32_000c = 0;
+    const float x10 = fin(x9) * x7;
+    p1->f32_0008 = x10;
+    return x10;
+}
+
+// AI_GetRandomCircleOfsXY (0x13d5000)
+int32_t AI_GetRandomCircleOfsXY(gptr<S8143> p1, float x1, float x2, float &r_f0)
+{
+    const float x3 = fin(x1);
+    uint32_t nd{};
+    float x4{};
+    slot::iosGetRandom(x4, nd, 0x13d5030u);
+    const float x5 = fin(x4);
+    float x6{};
+    slot::iosGetRandom(x6, nd, 0x13d5038u);
+    const float x7 = x3 + (fin(x2) - x3) * fin(x6);
+    const int32_t n1 = (int16_t)toint(fdiv((x5 + x5) * 3.1415925f * 32768.0f, 3.1415925f));
+    float x8{};
+    iosGetTableCos(n1, x8);
+    p1->f32_0000 = fin(x8) * x7;
+    float x9{};
+    const int32_t n2 = iosGetTableSin(n1, x9);
+    p1->i32_0008 = 0;
+    p1->i32_000c = 0;
+    const float x10 = fin(-x9) * x7;
+    p1->f32_0004 = x10;
+    r_f0 = x10;
+    return n2;
+}
+
 // AI_GetRandomRectOfsXY (0x13d50d0)
 void AI_GetRandomRectOfsXY(gptr<S8144> p1, float x1, float x2, float x3, float x4)
 {
@@ -12212,140 +12335,16 @@ L_13e79b0:;
     return n2;
 }
 
-// AI_UpdateLeaderPathWork (0x13e7a10)
-float AI_UpdateLeaderPathWork(gptr<S1105> p1, gptr<S8252> p2, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
-    const uint32_t fr = sp - 48;
-    uint32_t p3{}, p4{}, p5{}, nd{}, p6{}, p7{}, p8{};
-    float x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{};
-    int32_t n1{};
-    if (p1 == 0 || p2->i32_0004 < 0)
-    {
-        p3 = (uint32_t)p2 + 288;
-        x1 = at<float>(p3 + 4);
-        x2 = at<float>(p3 + 8);
-        x3 = at<float>(p3 + 12);
-        p4 = (uint32_t)p2 + 416;
-        x4 = at<float>(p4 + 4);
-        x5 = at<float>(p4 + 8);
-        p5 = fr;
-        at<float>(p5) = vuadd(fin(at<float>(p3)), fin(at<float>(p4)));
-        at<float>(p5 + 4) = vuadd(fin(x1), fin(x4));
-        at<float>(p5 + 8) = vuadd(fin(x2), fin(x5));
-        at<float>(p5 + 12) = x3;
-        x6 = fin(at<float>((uint32_t)p2 + 288 + 144));
-        x7 = at<float>((uint32_t)p2 + 288 + 148);
-        p6 = slot::GetLayoutClass(at<int32_t>((uint32_t)p2 + 288 + 200), fr, x8, nd, 0x13e7a7cu);
-        if (p6 == 0)
-            n1 = 0;
-        else
-        {
-            x9 = fin(at<float>(fr + 4));
-            x10 = fin(x7) * 0.5f;
-            p7 = at<int32_t>(p6 + 308);
-            x11 = fin(at<float>(p7 + 4));
-            x8 = x9 - x10;
-            if (x11 < x8)
-            {
-                at<int32_t>((uint32_t)p2 + 288 + 152) = 0;
-                goto L_13e7aec;
-            }
-            x8 = x9 + x10;
-            if (x8 < x11)
-            {
-                at<int32_t>((uint32_t)p2 + 288 + 152) = 0;
-                goto L_13e7aec;
-            }
-            p8 = fr;
-            x12 = vusub(fin(at<float>(p7)), fin(at<float>(p8)));
-            x13 = vusub(fin(at<float>(p7 + 8)), fin(at<float>(p8 + 8)));
-            x14 = vumul(x13, x13);
-            w1 = (uint64_t)(uint32_t)asint(x14) | sx64(asint(vusub(fin(at<float>(p7 + 12)), fin(at<float>(p8 + 12))))) << 32;
-            x8 = asfloat((uint32_t)(asint(vuadd(vumul(x12, x12), x14)) | 0));
-            n1 = x6 * x6 < fin(x8) ? 0 : 1;
-        }
-        at<int32_t>((uint32_t)p2 + 288 + 152) = n1;
-L_13e7aec:;
-        vu.hset(2, w1);
-        return x8;
-    }
-    tick(8);
-    updateUserPathWork(p2->i32_00f0, p1, fr);
-    w1 = vu.hget(2);
-    vu.hset(2, w1);
-    return x8;
-}
-
-// AI_UpdateChildPathWork (0x13e7b08)
-float AI_UpdateChildPathWork(gptr<S8258> p1, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
-    const uint32_t fr = sp - 48;
-    int32_t n1{};
-    uint32_t nd{}, p2{}, p3{};
-    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{};
-    q128 q1{};
-    n1 = p1->i32_00f0;
-    slot::isysGetThisSubThread(xd, nd, 0x13e7b24u);
-    p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x13e7b2cu);
-    x1 = fin(p1->f32_00e0);
-    q1 = p1->q_0010;
-    x2 = p1->f32_00e4;
-    at<q128>(fr) = q1;
-    x3 = at<float>(fr + 4);
-    x4 = at<float>(fr + 8);
-    x5 = at<float>(fr + 12);
-    x6 = p1->f32_00d4;
-    x7 = p1->f32_00d8;
-    x8 = p1->f32_00dc;
-    at<float>(fr) = vuadd(fin(at<float>(fr)), fin(p1->f32_00d0));
-    at<float>(fr + 4) = vuadd(fin(x3), fin(x6));
-    at<float>(fr + 8) = vuadd(fin(x4), fin(x7));
-    at<float>(fr + 12) = vuadd(fin(x5), fin(x8));
-    p1->i32_00e8 = 0;
-    p1->i32_00ec = 0;
-    x9 = fin(x2) * 0.5f;
-    x10 = fin(at<float>(fr + 4));
-    p3 = at<int32_t>(p2 + 308);
-    x11 = x10 - x9;
-    x12 = fin(at<float>(p3 + 4));
-    if (x12 >= x11)
-    {
-        x11 = x10 + x9;
-        if (x11 < x12)
-            goto L_13e7bcc;
-        x13 = at<float>(p3 + 12);
-        x14 = at<float>(fr + 12);
-        x15 = vusub(fin(at<float>(p3)), fin(at<float>(fr)));
-        x16 = vusub(fin(at<float>(p3 + 8)), fin(at<float>(fr + 8)));
-        x17 = vumul(x16, x16);
-        x11 = asfloat((uint32_t)(asint(vuadd(vumul(x15, x15), x17)) | 0));
-        if (x1 * x1 >= fin(x11))
-        {
-            p1->i32_00ec = 1;
-            p1->i32_00e8 = 1;
-        }
-        w1 = (uint64_t)(uint32_t)asint(x17) | sx64(asint(vusub(fin(x13), fin(x14)))) << 32;
-    }
-L_13e7bcc:;
-    vu.hset(2, w1);
-    vu.hset(3, q1.hi);
-    return x11;
-}
-
-// Kite_InitKiteAdvertisePathWork (0x13e7bd8)
-void Kite_InitKiteAdvertisePathWork(gptr<S8230> p1, int32_t n1, float x1, float x2)
-{
-    Kite_InitKitePathWork(p1, n1, x1, x2);
-    p1->i32_0004 = 0;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::AI_PlayerParentFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13d4dc0u); e.si(2, nb::AI_PlayerParentFlag(e.i(4), e.i(5), e.i(29))); }
+void AI_PlayerParentFlag_0x13d4dc0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::AI_PlayerParentFlag(m, c, r); }
+void lift_d1::AI_CheckNormZero(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13d4df8u); float r1; e.si(2, nb::AI_CheckNormZero(e.i(4), r1)); e.sf(0, r1); }
+void AI_CheckNormZero_0x13d4df8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::AI_CheckNormZero(m, c, r); }
+void lift_d1::AI_GetRandomCircleOfsXZ(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13d4f38u); e.sf(0, nb::AI_GetRandomCircleOfsXZ(e.i(4), e.f(12), e.f(13))); }
+void AI_GetRandomCircleOfsXZ_0x13d4f38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::AI_GetRandomCircleOfsXZ(m, c, r); }
+void AI_GetRandomCircleOfsXY_0x13d5000(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13d5000u); float r1; e.si(2, nb::AI_GetRandomCircleOfsXY(e.i(4), e.f(12), e.f(13), r1)); e.sf(0, r1); }
 void lift_d1::AI_GetRandomRectOfsXY(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13d50d0u); nb::AI_GetRandomRectOfsXY(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15)); }
 void AI_GetRandomRectOfsXY_0x13d50d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::AI_GetRandomRectOfsXY(m, c, r); }
 void lift_d1::AI_GetRandomCylinderOfs(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13d51e8u); e.sf(0, nb::AI_GetRandomCylinderOfs(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15))); }
@@ -12546,12 +12545,4 @@ void lift_d1::AI_CheckPathPoint(uint8_t *, R5900Context *c, PS2Runtime *) { Entr
 void AI_CheckPathPoint_0x13e7918(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::AI_CheckPathPoint(m, c, r); }
 void lift_d1::Kite_CmpPathPoint(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13e79c8u); e.si(2, nb::Kite_CmpPathPoint(e.i(4), e.i(5))); }
 void Kite_CmpPathPoint_0x13e79c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::Kite_CmpPathPoint(m, c, r); }
-void lift_d1::Kite_InitKitePathPoint(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13e79f8u); nb::Kite_InitKitePathPoint(e.i(4)); }
-void Kite_InitKitePathPoint_0x13e79f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::Kite_InitKitePathPoint(m, c, r); }
-void lift_d1::AI_UpdateLeaderPathWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13e7a10u); e.sf(0, nb::AI_UpdateLeaderPathWork(e.i(4), e.i(5), e.i(29))); }
-void AI_UpdateLeaderPathWork_0x13e7a10(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::AI_UpdateLeaderPathWork(m, c, r); }
-void lift_d1::AI_UpdateChildPathWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13e7b08u); e.sf(0, nb::AI_UpdateChildPathWork(e.i(4), e.i(29))); }
-void AI_UpdateChildPathWork_0x13e7b08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::AI_UpdateChildPathWork(m, c, r); }
-void a7ad::Kite_InitKiteAdvertisePathWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13e7bd8u); nb::Kite_InitKiteAdvertisePathWork(e.i(4), e.i(5), e.f(12), e.f(13)); }
-void Kite_InitKiteAdvertisePathWork_0x13e7bd8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::Kite_InitKiteAdvertisePathWork(m, c, r); }
 #endif

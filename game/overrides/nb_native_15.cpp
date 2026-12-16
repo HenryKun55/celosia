@@ -4,6 +4,87 @@
 
 namespace nb
 {
+// PredictMotionGeometryPotential (0x10c20c8)
+int32_t PredictMotionGeometryPotential(gptr<S1518> p1, gptr<S3856> p2, int32_t n1, float x1, float x2, uint32_t sp, float &r_f0)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 144;
+    float x3{}, x4{}, xd{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{};
+    uint32_t nd{}, p3{}, p4{};
+    int32_t n2{}, n3{}, n4{}, n5{};
+    uint64_t w1{};
+    q128 q1{};
+    x3 = fin(x2);
+    x4 = fin(x1);
+    n2 = slot::GetMotionResourceFrames(n1 + 80, fr, xd, nd, 0x10c210cu);
+    if (x4 >= 0.0f)
+    {
+        x5 = (float)n2;
+        if (x5 < x4)
+        {
+            x6 = 0.0f;
+            goto L_10c21d4;
+        }
+    }
+    else
+    {
+        x1 = 0.0f;
+        x5 = (float)n2;
+    }
+    slot::GetMotionRootFloatFrame(fr, n1 + 80, x1, fr, xd, nd, 0x10c2154u);
+    n3 = slot::GetMotionRootDirInfo(fr + 32, n1 + 80, x1, fr, xd, nd, 0x10c2168u);
+    if (n3 == 0)
+    {
+        at<float>(fr + 32) = 0.0f;
+        at<float>(fr + 36) = 0.0f;
+        at<float>(fr + 40) = 0.0f;
+        at<float>(fr + 44) = 1.0f;
+    }
+    if (!(x3 >= 0.0f && x5 > x3))
+        x2 = x5;
+    slot::GetMotionRootFloatFrame(fr + 16, n1 + 80, x2, fr, xd, nd, 0x10c21a8u);
+    n4 = slot::GetMotionRootDirInfo(fr + 48, n1 + 80, x2, fr, x6, nd, 0x10c21bcu);
+    w1 = vu.hget(3);
+    if (n4 == 0)
+    {
+        at<float>(fr + 48) = 0.0f;
+        at<float>(fr + 52) = 0.0f;
+        at<float>(fr + 56) = 0.0f;
+        at<float>(fr + 60) = 1.0f;
+    }
+    if (fin(x2) >= fin(x1))
+    {
+        p3 = fr + 16;
+        x7 = at<float>(p3 + 4);
+        x8 = at<float>(p3 + 8);
+        x9 = at<float>(p3 + 12);
+        p4 = fr;
+        x10 = at<float>(p4 + 4);
+        x11 = at<float>(p4 + 8);
+        p2->f32_0000 = vusub(fin(at<float>(p3)), fin(at<float>(p4)));
+        p2->f32_0004 = vusub(fin(x7), fin(x10));
+        p2->f32_0008 = vusub(fin(x8), fin(x11));
+        p2->f32_000c = x9;
+        p2->i32_000c = 0;
+        n5 = slot::DivQuaternion(p1, fr + 32, fr + 48, fr, x6, nd, 0x10c2214u);
+        vu.hset(3, w1);
+        r_f0 = x6;
+        return n5;
+    }
+L_10c21d4:;
+    q1 = g::q_001e0f90;
+    p2->q_0000 = q1;
+    p1->f32_0000 = 0.0f;
+    p1->f32_0004 = 0.0f;
+    p1->f32_0008 = 0.0f;
+    p1->f32_000c = 1.0f;
+    w1 = q1.hi;
+    n5 = g::a_001e0f90;
+    vu.hset(3, w1);
+    r_f0 = x6;
+    return n5;
+}
+
 // PredictMotionGeometryPotentialWithScaleElem (0x10c2240)
 int32_t PredictMotionGeometryPotentialWithScaleElem(gptr<S1518> p1, gptr<S3857> p2, int32_t n1, int32_t n2, float x1, float x2, uint32_t sp, float &r_f0)
 {
@@ -7117,172 +7198,10 @@ uint32_t ContinueMotionCurrentSpeed(int32_t n1, float &r_f0)
     return p1;
 }
 
-// checkShift (0x10d32f0)
-int32_t checkShift(gptr<S4046> p1, gptr<S4047> p2, gptr<S4048> p3, gptr<S4049> p4, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 48;
-    gptr<S9650> p5{};
-    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x19{}, x20{}, x21{}, x12{}, x14{}, x15{}, x16{}, x17{}, x18{}, x13{};
-    uint32_t nd{}, n3{}, p6{}, n6{}, p7{}, n10{}, p8{}, n13{}, p9{};
-    int32_t n1{}, n4{}, n5{}, n7{}, n8{}, n9{}, n11{}, n12{}, n14{}, n15{}, n16{};
-    bool b1{};
-    p5 = p4->p_0000;
-    if ((uint32_t)p5 + 80 == 0)
-    {
-        p2->i32_000c = 0;
-        p2->i32_0008 = 1;
-        p2->i32_0010 = 0;
-    }
-    else
-    {
-        n1 = slot::GetMotionResourceFrames((uint32_t)p5 + 80, fr, xd, nd, 0x10d3330u);
-        x1 = p1->f32_000c;
-        x2 = fin(x1);
-        if (x2 >= 1e+05f)
-        {
-            x3 = (x2 - 1e+05f) * fin(p4->f32_0028);
-            x4 = fin(p4->f32_0018) - fin(p3->f32_0434);
-            x5 = x4 - x3;
-            x6 = fin(p4->f32_0008) - x5;
-            if (x6 >= 0.0f)
-            {
-                x7 = x6 + 0.0f;
-                x8 = 0.0f;
-            }
-            else
-            {
-                x8 = (float)n1;
-                x7 = x6 + x8;
-            }
-            if (x3 > x4)
-            {
-                r_f0 = x8;
-                return 2;
-            }
-            x9 = (float)asint(p5->f32_005c) * fin(p3->f32_0374) * fin(p4->f32_001c) * fin(p3->f32_0524);
-            x10 = x9 == 0.0f ? x5 * 0.0f : x5 * fdiv(1.0f, x9);
-            p2->i32_0008 = 1;
-            p2->f32_0010 = x7;
-            p2->f32_000c = x10;
-            goto L_10d36a4;
-        }
-        b1 = x2 < 0.0f;
-        if (b1)
-            x8 = 1e+05f;
-        else
-        {
-            x8 = p4->f32_0028;
-            x1 = x2 * fin(x8);
-            b1 = x1 < 0.0f;
-        }
-        x11 = fin(x1);
-        if (b1)
-        {
-            if (p4->i32_0020 == 0)
-            {
-                r_f0 = x8;
-                return 0;
-            }
-            x19 = (float)asint(p5->f32_005c) * fin(p3->f32_0374) * fin(p4->f32_001c) * fin(p3->f32_0524);
-            x20 = x19 == 0.0f ? 0.0f : fdiv(1.0f, x19);
-            p2->i32_0008 = 1;
-            x21 = p4->f32_0008;
-            p2->f32_0010 = (float)n1;
-            p2->f32_000c = fin(x21) * x20;
-            n3 = p1->i32_0008;
-            n4 = n3 & 0x3ffffu;
-            p6 = n4 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 + 8 - n4));
-            if (p6 != 0 && p6 != g::i32_001e0ed4)
-                n5 = at<int32_t>(p6 + 16) + (n3 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p6 + 8) + 12);
-            else
-                n5 = 0;
-            p2->i32_0014 = n5;
-            n6 = p1->i32_0004;
-            n7 = n6 & 0x3ffffu;
-            p7 = n7 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 + 4 - n7));
-            if (p7 == 0)
-                n8 = 0;
-            else if (p7 == g::i32_001e0ed4)
-                n8 = 0;
-            else
-                n8 = at<int32_t>(p7 + 16) + (n6 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p7 + 8) + 12);
-            p2->i32_0018 = n8;
-            x8 = p1->f32_0010;
-            p2->f32_001c = x8;
-            n9 = p1->i32_0014;
-            p2->i32_0024 = (uint32_t)p1 + 24;
-            p2->i32_0020 = n9;
-            p2->i32_0028 = 0;
-            r_f0 = x8;
-            return 1;
-        }
-        x12 = fin(p4->f32_0018);
-        if (x11 > x12)
-        {
-            r_f0 = x8;
-            return 0;
-        }
-        if (x11 == 0.0f)
-        {
-            x14 = (float)asint(p5->f32_005c) * fin(p3->f32_0374) * fin(p4->f32_001c) * fin(p3->f32_0524);
-            if (x14 == 0.0f)
-            {
-                x15 = p4->f32_0008;
-                x16 = 0.0f;
-            }
-            else
-            {
-                x15 = p4->f32_0008;
-                x16 = fdiv(1.0f, x14);
-            }
-            x17 = fin(x15) - fin(p4->f32_000c);
-            x18 = x17 >= 0.0f ? x17 + 0.0f : x17 + (float)n1;
-            if (x18 < 0.0f)
-                x18 = 0.0f;
-            p2->i32_0008 = 1;
-            p2->f32_000c = x18 * x16;
-            p2->f32_0010 = p4->f32_000c;
-            goto L_10d36a4;
-        }
-        x13 = p4->f32_000c;
-        if (x11 >= x12 - (x12 - fin(x13)))
-            x13 = x1;
-        p2->f32_0010 = x13;
-        p2->i32_0008 = 1;
-        p2->i32_000c = 0;
-    }
-L_10d36a4:;
-    n10 = at<int32_t>((uint32_t)p1 + 8);
-    n11 = n10 & 0x3ffffu;
-    p8 = n11 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 + 8 - n11));
-    if (p8 != 0 && p8 != g::i32_001e0ed4)
-        n12 = at<int32_t>(p8 + 16) + (n10 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p8 + 8) + 12);
-    else
-        n12 = 0;
-    p2->i32_0014 = n12;
-    n13 = p1->i32_0004;
-    n14 = n13 & 0x3ffffu;
-    p9 = n14 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 + 4 - n14));
-    if (p9 == 0)
-        n15 = 0;
-    else if (p9 == g::i32_001e0ed4)
-        n15 = 0;
-    else
-        n15 = at<int32_t>(p9 + 16) + (n13 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p9 + 8) + 12);
-    p2->i32_0018 = n15;
-    x8 = p1->f32_0010;
-    p2->f32_001c = x8;
-    n16 = p1->i32_0014;
-    p2->i32_0028 = 1;
-    p2->i32_0020 = n16;
-    p2->i32_0024 = (uint32_t)p1 + 24;
-    r_f0 = x8;
-    return 1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void PredictMotionGeometryPotential_0x10c20c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10c20c8u); float r1; e.si(2, nb::PredictMotionGeometryPotential(e.i(4), e.i(5), e.i(6), e.f(12), e.f(13), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::PredictMotionGeometryPotentialWithScaleElem(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10c2240u); float r1; e.si(2, nb::PredictMotionGeometryPotentialWithScaleElem(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.f(13), e.i(29), r1)); e.sf(0, r1); }
 void PredictMotionGeometryPotentialWithScaleElem_0x10c2240(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::PredictMotionGeometryPotentialWithScaleElem(m, c, r); }
 void a6ad::GetCharacterClassMotionInterpNodePosition(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10c23d8u); e.si(2, nb::GetCharacterClassMotionInterpNodePosition(e.i(4), e.i(5), e.i(6))); }
@@ -7505,6 +7424,4 @@ void lift_d1::SetMotionMaximumSpeed(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void SetMotionMaximumSpeed_0x10d3280(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetMotionMaximumSpeed(m, c, r); }
 void lift_d1::ContinueMotionCurrentSpeed(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10d32c0u); float r1; e.si(2, nb::ContinueMotionCurrentSpeed(e.i(4), r1)); e.sf(0, r1); }
 void ContinueMotionCurrentSpeed_0x10d32c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ContinueMotionCurrentSpeed(m, c, r); }
-void a7ad::checkShift(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10d32f0u); float r1; e.si(2, nb::checkShift(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
-void checkShift_0x10d32f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::checkShift(m, c, r); }
 #endif

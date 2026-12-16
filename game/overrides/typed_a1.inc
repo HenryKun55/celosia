@@ -479,36 +479,6 @@ inline uint32_t gamecore_sub_013F1190(uint8_t *, [[maybe_unused]] PS2Runtime *rt
     return z2::gamecore_sub_013F1190(z2::S7132{a0});
 }
 
-// is_end_camera_pause_rise (0x1412a70): typed by tools/typed_lift.py (round A1) // z2: the body is z2::is_end_camera_pause_rise (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t is_end_camera_pause_rise(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::is_end_camera_pause_rise(z2::S8519{a0});
-}
-
-// CAM_get_target_riding_obj (0x141a7c0): typed by tools/typed_lift.py (round A1) // z2: the body is z2::CAM_get_target_riding_obj (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t CAM_get_target_riding_obj(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::CAM_get_target_riding_obj(z2::S6492{a0});
-}
-
-// CAM_is_visible_now_target_visibility (0x141aa80): typed by tools/typed_lift.py (round A1) // z2: the body is z2::CAM_is_visible_now_target_visibility (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t CAM_is_visible_now_target_visibility(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::CAM_is_visible_now_target_visibility(z2::S8713{a0});
-}
-
-// CAM_is_return_cam_posi_target_visibility (0x141aa90): typed by tools/typed_lift.py (round A1) // z2: the body is z2::CAM_is_return_cam_posi_target_visibility (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t CAM_is_return_cam_posi_target_visibility(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::CAM_is_return_cam_posi_target_visibility(z2::S8714{a0});
-}
-
-// CAM_set_invisible_warp_apply_range_camera_warp_cntrl (0x141aca8): typed by tools/typed_lift.py (round A1) // z2: the body is z2::CAM_set_invisible_warp_apply_range_camera_warp_cntrl (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline void CAM_set_invisible_warp_apply_range_camera_warp_cntrl(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, float f12, float f13)
-{
-    z2::CAM_set_invisible_warp_apply_range_camera_warp_cntrl(z2::S8723{a0}, f12, f13);
-}
-
 // get_camera_obj (0x141cd68): typed by tools/typed_lift.py (round A1) // z2: the body is z2::get_camera_obj (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t get_camera_obj(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
@@ -537,12 +507,6 @@ inline void end_stream_lws_movie_playing_game_camera(uint8_t *, [[maybe_unused]]
 inline float get_interp_time_game_camera_param_manager(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
     return z2::get_interp_time_game_camera_param_manager(z2::S8945{a0});
-}
-
-// act_camera_cutout_game_camera_param_manager (0x142c248): typed by tools/typed_lift.py (round A1) // z2: the body is z2::act_camera_cutout_game_camera_param_manager (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t act_camera_cutout_game_camera_param_manager(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::act_camera_cutout_game_camera_param_manager(a0, z2::S1105{a1});
 }
 
 // gamecore_sub_0142C530 (0x142c530): typed by tools/typed_lift.py (round A1) // z2: the body is z2::gamecore_sub_0142C530 (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)

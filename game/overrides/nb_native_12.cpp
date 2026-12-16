@@ -4,6 +4,65 @@
 
 namespace nb
 {
+// kprintfSJIS (0x1090ea8)
+uint64_t kprintfSJIS(int32_t n1, int32_t n2, int32_t n3, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    const uint32_t fr = sp - 176;
+    const int32_t n4 = g::i32_0118b900;
+    at<uint64_t>(fr + 136) = w1;
+    at<uint64_t>(fr + 144) = w2;
+    at<uint64_t>(fr + 152) = w3;
+    at<uint64_t>(fr + 160) = w4;
+    at<uint64_t>(fr + 168) = w5;
+    at<float>(fr + 104) = x1;
+    at<float>(fr + 108) = x2;
+    at<float>(fr + 112) = x3;
+    at<float>(fr + 116) = x4;
+    at<float>(fr + 120) = x5;
+    at<float>(fr + 124) = x6;
+    at<float>(fr + 128) = x7;
+    at<float>(fr + 132) = x8;
+    if (n4 == 0)
+        return sx64(n4);
+    const float x9 = (float)n1;
+    const float x10 = (float)n2;
+    const float x11 = g::f32_0118b994;
+    const int32_t n5 = g::i32_0118b9a0;
+    const float x12 = g::f32_0118b998;
+    const float x13 = g::f32_0118b99c;
+    at<float>(fr + 32) = g::f32_0118b990;
+    at<float>(fr + 36) = x11;
+    at<int32_t>(fr + 52) = 0;
+    at<float>(fr) = x9;
+    at<float>(fr + 4) = x10;
+    at<float>(fr + 40) = x12;
+    at<float>(fr + 44) = x13;
+    at<int32_t>(fr + 48) = n5;
+    at<float>(fr + 8) = x9;
+    at<float>(fr + 12) = x10;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n6 = slot::iosDlGetLayer(xd, nd, 0x1090f58u);
+    at<int32_t>(fr + 56) = n6;
+    tick(8);
+    const int32_t n7 = getDrawScreenWidth();
+    at<float>(fr + 16) = (float)(0 - n7 - 16);
+    tick(8);
+    const int32_t n8 = getDrawScreenHeight();
+    at<float>(fr + 20) = (float)(0 - n8 - 16);
+    tick(8);
+    const int32_t n9 = getDrawScreenWidth();
+    at<float>(fr + 24) = (float)n9;
+    tick(8);
+    const int32_t n10 = getDrawScreenHeight();
+    at<float>(fr + 60) = 1.0f;
+    at<float>(fr + 28) = (float)n10;
+    const int32_t n11 = slot::iosDlGetLayer(xd, nd, 0x1090fbcu);
+    at<int32_t>(fr + 56) = n11;
+    slot::vsprintf(18962152, n3, fr + 136, fr, xd, nd, 0x1090fd0u);
+    return manager_sub_010905A0(fr, 18962152, g::a_001c9498, fr);
+}
+
 // kprintfContextSJIS (0x1091210)
 int32_t kprintfContextSJIS(gptr<S3114> p1, int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
@@ -2659,6 +2718,7 @@ void shadowModelInit(int32_t n1, gptr<S3244> p1, int32_t n2, int32_t n3, int32_t
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void kprintfSJIS_0x1090ea8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1090ea8u); e.sl(2, nb::kprintfSJIS(e.i(4), e.i(5), e.i(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void kprintfContextSJIS_0x1091210(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1091210u); e.si(2, nb::kprintfContextSJIS(e.i(4), e.i(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void lift_d1::kInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1091410u); nb::kInit(e.i(29)); }
 void kInit_0x1091410(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kInit(m, c, r); }
@@ -2880,6 +2940,4 @@ void lift_d1::shadowGetWorkSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entr
 void shadowGetWorkSize_0x109deb0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::shadowGetWorkSize(m, c, r); }
 void lift_d1::shadowModelInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109deb8u); nb::shadowModelInit(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.i(29)); }
 void shadowModelInit_0x109deb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::shadowModelInit(m, c, r); }
-void lift_d1::shadowModelReInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109df30u); e.sl(2, nb::shadowModelReInit(e.i(4))); }
-void shadowModelReInit_0x109df30(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::shadowModelReInit(m, c, r); }
 #endif

@@ -534,6 +534,7 @@
 0012c208 atof lift_d1::atof_lift atof_0x12c208 | 1 | 0 | 0 | 0 | 0 | sp | 1
 0012c220 atol - atol_0x12c220 | 1 | 0 | 0 | 0 | 0 | sp | 1
 0012c240 sub_0012C240 - sub_0012C240_0x12c240 | 102 | 3 | 6 | 0 | 13 | - | 1
+0012c470 _dtoa_r - _dtoa_r_0x12c470 | 903 | 47 | 12 | 11 | 273 | sp | 20
 0012d7f0 sub_0012D7F0 lift_d1::sub_0012D7F0 sub_0012D7F0_0x12d7f0 | 14 | 0 | 14 | 4 | 0 | - | 0
 0012d850 __sfmoreglue - ps2___sfmoreglue_0x12d850 | 12 | 0 | 0 | 0 | 3 | sp | 2
 0012d8c8 __sfp - ps2___sfp_0x12d8c8 | 51 | 1 | 2 | 0 | 18 | sp | 2
@@ -819,7 +820,7 @@
 001ba4b8 iosFastPowf lift_d1::iosFastPowf iosFastPowf_0x1ba4b8 | 3 | 0 | 0 | 0 | 0 | sp | 1
 001bab90 GetEulerZXYFromQuaternion lift_d1::GetEulerZXYFromQuaternion GetEulerZXYFromQuaternion_0x1bab90 | 159 | 0 | 13 | 2 | 101 | sp | 4
 001baea0 GetEulerXYZFromQuaternion lift_d1::GetEulerXYZFromQuaternion GetEulerXYZFromQuaternion_0x1baea0 | 155 | 0 | 13 | 2 | 101 | sp | 4
-001bb1c0 GetRotLimitationQuaternion - GetRotLimitationQuaternion_0x1bb1c0 | 162 | 6 | 42 | 3 | 30 | sp | 2
+001bb1c0 GetRotLimitationQuaternion - GetRotLimitationQuaternion_0x1bb1c0 | 160 | 6 | 42 | 3 | 28 | sp | 2
 001bb530 GetLimitationQuaternionWithBaseAxis - GetLimitationQuaternionWithBaseAxis_0x1bb530 | 193 | 4 | 35 | 0 | 85 | sp | 4
 001bb868 GetCurrentQuaternion lift_d1::GetCurrentQuaternion GetCurrentQuaternion_0x1bb868 | 1 | 0 | 0 | 1 | 0 | - | 0
 001bb888 GetLastQuaternion lift_d1::GetLastQuaternion GetLastQuaternion_0x1bb888 | 1 | 0 | 0 | 1 | 0 | - | 0
@@ -2797,7 +2798,10 @@
 01147bc8 GetTwoWayLinkData lift_d1::GetTwoWayLinkData GetTwoWayLinkData_0x1147bc8 | 1 | 0 | 1 | 0 | 0 | - | 0
 01147d78 manager_sub_01147D78 - manager_sub_01147D78_0x1147d78 | 40 | 0 | 3 | 5 | 8 | - | 0
 01147e88 kbInit lift_d1::kbInit kbInit_0x1147e88 | 38 | 0 | 0 | 4 | 6 | sp | 1
+01147f80 manager_sub_01147F80 lift_d1::manager_sub_01147F80 manager_sub_01147F80_0x1147f80 | 290 | 10 | 2 | 11 | 89 | sp | 6
+01148548 manager_sub_01148548 - manager_sub_01148548_0x1148548 | 378 | 12 | 38 | 30 | 94 | sp | 18
 01148d38 manager_sub_01148D38 lift_d1::manager_sub_01148D38 manager_sub_01148D38_0x1148d38 | 59 | 0 | 6 | 12 | 6 | sp | 2
+01148ec8 manager_sub_01148EC8 - manager_sub_01148EC8_0x1148ec8 | 30 | 0 | 8 | 2 | 4 | sp | 4
 01149028 manager_sub_01149028 - manager_sub_01149028_0x1149028 | 21 | 0 | 12 | 0 | 3 | sp | 6
 01149350 mcWrite - mcWrite_0x1149350 | 14 | 0 | 0 | 1 | 8 | sp | 2
 011493d8 mcRead lift_d1::mcRead mcRead_0x11493d8 | 13 | 0 | 0 | 1 | 8 | sp | 2
@@ -3286,7 +3290,7 @@
 0133a948 gamecore_sub_0133A948 - gamecore_sub_0133A948_0x133a948 | 164 | 5 | 0 | 6 | 49 | sp | 11
 0133ad68 gamecore_sub_0133AD68 - gamecore_sub_0133AD68_0x133ad68 | 41 | 0 | 0 | 5 | 9 | sp | 10
 0133afa0 gamecore_sub_0133AFA0 - gamecore_sub_0133AFA0_0x133afa0 | 176 | 1 | 0 | 16 | 23 | sp | 17
-0133b450 gamecore_sub_0133B450 - gamecore_sub_0133B450_0x133b450 | 313 | 0 | 0 | 6 | 206 | sp | 13
+0133b450 gamecore_sub_0133B450 - gamecore_sub_0133B450_0x133b450 | 315 | 0 | 0 | 6 | 208 | sp | 13
 0133bb48 gamecore_sub_0133BB48 - gamecore_sub_0133BB48_0x133bb48 | 52 | 0 | 3 | 2 | 6 | sp | 7
 0133bcd0 DebugGetGlobalDiffWith2ndController - DebugGetGlobalDiffWith2ndController_0x133bcd0 | 49 | 0 | 0 | 3 | 15 | sp | 5
 0133bee8 DebugGlobalMoveWith1stController - DebugGlobalMoveWith1stController_0x133bee8 | 58 | 0 | 8 | 2 | 26 | sp | 5
@@ -4888,7 +4892,7 @@
 013af240 pauseMenuScript lift_d1::pauseMenuScript pauseMenuScript_0x13af240 | 67 | 2 | 0 | 6 | 10 | sp | 12
 013af3f8 gamecore_sub_013AF3F8 lift_d1::gamecore_sub_013AF3F8 gamecore_sub_013AF3F8_0x13af3f8 | 19 | 0 | 1 | 0 | 0 | sp | 3
 013af470 PauseMenuStart lift_d1::PauseMenuStart PauseMenuStart_0x13af470 | 2 | 0 | 0 | 0 | 1 | sp | 1
-013af4a0 physicalOp - physicalOp_0x13af4a0 | 277 | 5 | 0 | 15 | 143 | sp | 18
+013af4a0 physicalOp - physicalOp_0x13af4a0 | 279 | 5 | 0 | 15 | 145 | sp | 18
 013af9d0 gamecore_sub_013AF9D0 lift_d1::gamecore_sub_013AF9D0 gamecore_sub_013AF9D0_0x13af9d0 | 42 | 1 | 0 | 3 | 14 | sp | 3
 013afb38 gamecore_sub_013AFB38 lift_d1::gamecore_sub_013AFB38 gamecore_sub_013AFB38_0x13afb38 | 78 | 2 | 29 | 5 | 9 | sp | 4
 013afd20 gamecore_sub_013AFD20 lift_d1::gamecore_sub_013AFD20 gamecore_sub_013AFD20_0x13afd20 | 130 | 2 | 2 | 3 | 33 | sp | 7
@@ -6176,11 +6180,13 @@
 0141e680 set_debug_camera_move_diff a6ad::set_debug_camera_move_diff set_debug_camera_move_diff_0x141e680 | 2 | 0 | 0 | 2 | 0 | - | 0
 0141e698 check_and_boot_boss_subjective_camera_lws_animation - check_and_boot_boss_subjective_camera_lws_animation_0x141e698 | 123 | 2 | 0 | 6 | 21 | sp | 10
 0141e9a8 constructor_game_camera lift_d1::constructor_game_camera constructor_game_camera_0x141e9a8 | 35 | 0 | 4 | 0 | 0 | sp | 15
+0141ea78 gamecore_sub_0141EA78 lift_d1::gamecore_sub_0141EA78 gamecore_sub_0141EA78_0x141ea78 | 90 | 2 | 8 | 4 | 2 | sp | 25
 0141ecf0 gamecore_sub_0141ECF0 lift_d1::gamecore_sub_0141ECF0 gamecore_sub_0141ECF0_0x141ecf0 | 237 | 7 | 20 | 7 | 13 | sp | 16
 0141f098 gamecore_sub_0141F098 - gamecore_sub_0141F098_0x141f098 | 100 | 0 | 1 | 3 | 9 | sp | 9
 0141f568 gamecore_sub_0141F568 lift_d1::gamecore_sub_0141F568 gamecore_sub_0141F568_0x141f568 | 185 | 7 | 0 | 0 | 64 | sp | 12
 0141f840 gamecore_sub_0141F840 lift_d1::gamecore_sub_0141F840 gamecore_sub_0141F840_0x141f840 | 247 | 9 | 0 | 0 | 86 | sp | 11
 0141fb88 gamecore_sub_0141FB88 lift_d1::gamecore_sub_0141FB88 gamecore_sub_0141FB88_0x141fb88 | 142 | 9 | 13 | 1 | 7 | sp | 20
+0141fea0 gamecore_sub_0141FEA0 lift_d1::gamecore_sub_0141FEA0 gamecore_sub_0141FEA0_0x141fea0 | 56 | 0 | 1 | 0 | 0 | sp | 9
 0141ff70 gamecore_sub_0141FF70 lift_d1::gamecore_sub_0141FF70 gamecore_sub_0141FF70_0x141ff70 | 124 | 0 | 58 | 21 | 0 | sp | 22
 01420238 gamecore_sub_01420238 lift_d1::gamecore_sub_01420238 gamecore_sub_01420238_0x1420238 | 51 | 0 | 12 | 8 | 0 | sp | 15
 01420418 gamecore_sub_01420418 lift_d1::gamecore_sub_01420418 gamecore_sub_01420418_0x1420418 | 158 | 1 | 19 | 6 | 93 | sp | 9
@@ -6190,7 +6196,11 @@
 01420cf0 gamecore_sub_01420CF0 lift_d1::gamecore_sub_01420CF0 gamecore_sub_01420CF0_0x1420cf0 | 67 | 2 | 39 | 3 | 0 | sp | 8
 01420ee8 gamecore_sub_01420EE8 lift_d1::gamecore_sub_01420EE8 gamecore_sub_01420EE8_0x1420ee8 | 263 | 5 | 84 | 7 | 55 | sp | 24
 01421588 gamecore_sub_01421588 lift_d1::gamecore_sub_01421588 gamecore_sub_01421588_0x1421588 | 201 | 10 | 40 | 6 | 33 | sp | 20
+01421a68 gamecore_sub_01421A68 lift_d1::gamecore_sub_01421A68 gamecore_sub_01421A68_0x1421a68 | 260 | 3 | 49 | 5 | 111 | sp | 31
+014220d8 gamecore_sub_014220D8 lift_d1::gamecore_sub_014220D8 gamecore_sub_014220D8_0x14220d8 | 127 | 8 | 52 | 0 | 35 | sp | 9
+01422410 gamecore_sub_01422410 lift_d1::gamecore_sub_01422410 gamecore_sub_01422410_0x1422410 | 46 | 0 | 28 | 0 | 33 | sp | 3
 014225a8 gamecore_sub_014225A8 lift_d1::gamecore_sub_014225A8 gamecore_sub_014225A8_0x14225a8 | 29 | 1 | 14 | 1 | 1 | sp | 7
+01422710 gamecore_sub_01422710 lift_d1::gamecore_sub_01422710 gamecore_sub_01422710_0x1422710 | 105 | 1 | 35 | 0 | 51 | sp | 8
 01422d38 gamecore_sub_01422D38 lift_d1::gamecore_sub_01422D38 gamecore_sub_01422D38_0x1422d38 | 30 | 0 | 33 | 0 | 2 | sp | 8
 01422e90 gamecore_sub_01422E90 lift_d1::gamecore_sub_01422E90 gamecore_sub_01422E90_0x1422e90 | 223 | 2 | 41 | 5 | 40 | sp | 39
 01423410 gamecore_sub_01423410 lift_d1::gamecore_sub_01423410 gamecore_sub_01423410_0x1423410 | 53 | 0 | 43 | 16 | 0 | - | 2
@@ -6207,6 +6217,7 @@
 01424c68 update_by_yaw_pitch_mode_common_camera_data lift_d1::update_by_yaw_pitch_mode_common_camera_data update_by_yaw_pitch_mode_common_camera_data_0x1424c68 | 3 | 0 | 3 | 0 | 0 | sp | 2
 01424cb8 update_by_cam_and_look_at_posi_mode_common_camera_data lift_d1::update_by_cam_and_look_at_posi_mode_common_camera_data update_by_cam_and_look_at_posi_mode_common_camera_data_0x1424cb8 | 28 | 0 | 23 | 0 | 0 | sp | 1
 01424d40 flush_game_camera - flush_game_camera_0x1424d40 | 1 | 0 | 0 | 0 | 0 | sp | 1
+01424d58 doit_game_camera lift_d1::doit_game_camera doit_game_camera_0x1424d58 | 21 | 0 | 3 | 1 | 0 | sp | 4
 01424e18 reset_game_camera lift_d1::reset_game_camera reset_game_camera_0x1424e18 | 2 | 0 | 1 | 0 | 0 | - | 0
 01424e28 get_game_camera_cur_mode lift_d1::get_game_camera_cur_mode get_game_camera_cur_mode_0x1424e28 | 1 | 0 | 1 | 0 | 0 | - | 0
 01424e30 is_reset_or_lws_movie_game_camera lift_d1::is_reset_or_lws_movie_game_camera is_reset_or_lws_movie_game_camera_0x1424e30 | 4 | 0 | 1 | 0 | 0 | - | 0

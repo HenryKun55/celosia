@@ -4,6 +4,15 @@
 
 namespace nb
 {
+// iosSignalIopSema (0x1cb680)
+float iosSignalIopSema(uint32_t sp)
+{
+    uint32_t nd{};
+    float x1{};
+    slot::SignalSema(g::i32_00271c10, sp, x1, nd, 0x0u);
+    return x1;
+}
+
 // InitIopDev (0x1cb6a0)
 void InitIopDev(uint32_t sp)
 {
@@ -5217,92 +5226,11 @@ L_10810cc:;
     return 1;
 }
 
-// GAMEUTIL_near_to_aim_yaw_angle (0x1081158)
-int32_t GAMEUTIL_near_to_aim_yaw_angle(gptr<S2596> p1, gptr<S2597> p2, float x1, float x2, float x3, float &r_f0)
-{
-    float x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{};
-    int32_t n1{}, n3{}, n4{};
-    uint32_t n2{};
-    x4 = fin(x3);
-    x5 = fin(x1);
-    n1 = GAMEUTIL_inc_or_dec_for_near_to_aim_yaw(p1, x1, x2, x3);
-    if (p2 != 0)
-        p2->i32_0000 = n1;
-    x6 = p1->f32_0000;
-    x7 = fin(x6);
-    x8 = x5 - x7;
-    if (x8 >= 0.0f)
-    {
-        if (3.1415925f < x8)
-        {
-            n2 = 1;
-            x9 = 3.1415925f;
-        }
-        else
-        {
-            n2 = 0;
-            x9 = 3.1415925f;
-        }
-    }
-    else if (x8 < -3.1415925f)
-    {
-        n2 = 1;
-        x9 = -3.1415925f;
-    }
-    else
-    {
-        n2 = 0;
-        x9 = -3.1415925f;
-    }
-    if (x5 > x4 || x4 > x7)
-    {
-        n3 = (int32_t)(n2 != 0);
-        if (x7 <= x4)
-        {
-            if (x4 > x5)
-                goto L_1081218;
-            n3 = (int32_t)(n2 == 0);
-        }
-    }
-    else
-        n3 = (int32_t)(n2 == 0);
-L_1081218:;
-    if (n3 == 1)
-        p1->f32_0000 = x3;
-    else
-    {
-        x10 = x4 - x7;
-        if (x10 < 0.0f)
-            x10 = -x10;
-        if (3.1415925f >= x10)
-            x9 = 3.1415925f;
-        else
-        {
-            x10 = 6.283185f - x10;
-            x9 = 6.283185f;
-        }
-        if (x10 >= 0.0f)
-            n4 = x10 > 0.0001f ? 0 : 1;
-        else
-        {
-            x9 = -x10;
-            n4 = x9 <= 0.0001f ? 1 : 0;
-        }
-        if (n4 != 1)
-        {
-            p1->f32_0000 = x6;
-            r_f0 = x9;
-            return 0;
-        }
-        p1->f32_0000 = x3;
-    }
-    r_f0 = x9;
-    return 1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::iosSignalIopSema(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cb680u); e.sf(0, nb::iosSignalIopSema(e.i(29))); }
+void iosSignalIopSema_0x1cb680(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosSignalIopSema(m, c, r); }
 void lift_d1::InitIopDev(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cb6a0u); nb::InitIopDev(e.i(29)); }
 void InitIopDev_0x1cb6a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitIopDev(m, c, r); }
 void kernel_sub_001CB6D0_0x1cb6d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cb6d0u); nb::kernel_sub_001CB6D0(e.i(29)); }
@@ -5515,5 +5443,4 @@ void lift_d1::GAMEUTIL_is_reach_aim_yaw_angle(uint8_t *, R5900Context *c, PS2Run
 void GAMEUTIL_is_reach_aim_yaw_angle_0x1080f50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_is_reach_aim_yaw_angle(m, c, r); }
 void lift_d1::GAMEUTIL_is_reach_aim_pitch_angle(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1081090u); e.si(2, nb::GAMEUTIL_is_reach_aim_pitch_angle(e.i(4), e.f(12), e.f(13), e.f(14))); }
 void GAMEUTIL_is_reach_aim_pitch_angle_0x1081090(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_is_reach_aim_pitch_angle(m, c, r); }
-void GAMEUTIL_near_to_aim_yaw_angle_0x1081158(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1081158u); float r1; e.si(2, nb::GAMEUTIL_near_to_aim_yaw_angle(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), r1)); e.sf(0, r1); }
 #endif

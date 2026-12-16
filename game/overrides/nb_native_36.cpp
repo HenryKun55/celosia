@@ -4,6 +4,100 @@
 
 namespace nb
 {
+// _SCRPlayLWS (0x137cb40)
+void _SCRPlayLWS(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    at<int32_t>(fr) = n1;
+    at<int32_t>(fr + 12) = n2;
+    at<int32_t>(fr + 16) = n3;
+    at<int32_t>(fr + 24) = n4;
+    at<int32_t>(fr + 4) = g::a_001e0c88;
+    at<int32_t>(fr + 36) = 1;
+    at<int32_t>(fr + 40) = -1;
+    at<int32_t>(fr + 8) = 0;
+    at<int32_t>(fr + 20) = 0;
+    at<int32_t>(fr + 28) = 0;
+    at<int32_t>(fr + 32) = 0;
+    tick(8);
+    float xd{};
+    const int32_t n5 = CreateScriptAnimationSequence(fr, fr, xd);
+    if (n5 == 0)
+        return;
+    uint32_t nd{};
+    slot::PlayScriptAnimationSequence(n5, 0, -1, 3, fr, xd, nd, 0x137cbb0u);
+    tick(8);
+    const int32_t n6 = get_main_cameraman_camera_obj();
+    slot::ExecObjectAnimation(n5, n6, g::f32_014657d0, g::f32_014657d4, fr, xd, nd, 0x137cbd4u);
+}
+
+// _SCRSetupLWSWithTargetNodeParent (0x137cbe8)
+int32_t _SCRSetupLWSWithTargetNodeParent(int32_t n1, int32_t n2, gptr<S7534> p1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 96;
+    tick(8);
+    SetGeometryPointerNodePosState(18767712, n2, p1->i32_0008, g::a_001e0f40, g::a_001e0fd0);
+    at<int32_t>(fr) = n1;
+    at<int32_t>(fr + 8) = 18767712;
+    at<int32_t>(fr + 12) = g::a_001e0fd0;
+    at<int32_t>(fr + 16) = g::a_001e0f40;
+    at<int32_t>(fr + 24) = n2;
+    at<int32_t>(fr + 4) = g::a_001e0c88;
+    at<int32_t>(fr + 36) = 1;
+    at<int32_t>(fr + 40) = -1;
+    at<int32_t>(fr + 20) = 0;
+    at<int32_t>(fr + 28) = 0;
+    at<int32_t>(fr + 32) = 0;
+    tick(8);
+    float x1{};
+    const int32_t n3 = CreateScriptAnimationSequence(fr, fr, x1);
+    r_f0 = x1;
+    return n3;
+}
+
+// _SCRSetupLWS (0x137cca0)
+int32_t _SCRSetupLWS(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 64;
+    at<int32_t>(fr) = n1;
+    at<int32_t>(fr + 4) = g::a_001e0c88;
+    at<int32_t>(fr + 8) = n2;
+    at<int32_t>(fr + 12) = n3;
+    at<int32_t>(fr + 16) = n4;
+    at<int32_t>(fr + 24) = n5;
+    at<int32_t>(fr + 36) = 1;
+    at<int32_t>(fr + 40) = -1;
+    at<int32_t>(fr + 20) = 0;
+    at<int32_t>(fr + 28) = 0;
+    at<int32_t>(fr + 32) = 0;
+    tick(8);
+    float x1{};
+    const int32_t n6 = CreateScriptAnimationSequence(fr, fr, x1);
+    r_f0 = x1;
+    return n6;
+}
+
+// _SCRSetupLWSIgnorePauseSetStackSize (0x137ccf8)
+int32_t _SCRSetupLWSIgnorePauseSetStackSize(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    at<int32_t>(fr) = n1;
+    at<int32_t>(fr + 4) = g::a_001e0c88;
+    at<int32_t>(fr + 8) = n2;
+    at<int32_t>(fr + 12) = n3;
+    at<int32_t>(fr + 16) = n4;
+    at<int32_t>(fr + 24) = n5;
+    at<int32_t>(fr + 28) = g::a_0137e248;
+    at<int32_t>(fr + 36) = 1;
+    at<int32_t>(fr + 40) = n6;
+    at<int32_t>(fr + 20) = 0;
+    at<int32_t>(fr + 32) = 0;
+    tick(8);
+    float xd{};
+    const int32_t n7 = CreateScriptAnimationSequence(fr, fr, xd);
+    return n7;
+}
+
 // _SCRSetupLWSIgnorePause (0x137cd58)
 int32_t _SCRSetupLWSIgnorePause(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
 {
@@ -7742,6 +7836,14 @@ void effect_death(int32_t n1, uint32_t sp)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::ps2__SCRPlayLWS(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137cb40u); nb::_SCRPlayLWS(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29)); }
+void ps2__SCRPlayLWS_0x137cb40(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2__SCRPlayLWS(m, c, r); }
+void lift_d1::ps2__SCRSetupLWSWithTargetNodeParent(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137cbe8u); float r1; e.si(2, nb::_SCRSetupLWSWithTargetNodeParent(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
+void ps2__SCRSetupLWSWithTargetNodeParent_0x137cbe8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2__SCRSetupLWSWithTargetNodeParent(m, c, r); }
+void lift_d1::ps2__SCRSetupLWS(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137cca0u); float r1; e.si(2, nb::_SCRSetupLWS(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29), r1)); e.sf(0, r1); }
+void ps2__SCRSetupLWS_0x137cca0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2__SCRSetupLWS(m, c, r); }
+void lift_d1::ps2__SCRSetupLWSIgnorePauseSetStackSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137ccf8u); e.si(2, nb::_SCRSetupLWSIgnorePauseSetStackSize(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(29))); }
+void ps2__SCRSetupLWSIgnorePauseSetStackSize_0x137ccf8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2__SCRSetupLWSIgnorePauseSetStackSize(m, c, r); }
 void ps2__SCRSetupLWSIgnorePause_0x137cd58(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137cd58u); e.si(2, nb::_SCRSetupLWSIgnorePause(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29))); }
 void lift_d1::ps2__SCRSetupLWSSetScriptSetStackSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137cdb8u); float r1; e.si(2, nb::_SCRSetupLWSSetScriptSetStackSize(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(29), r1)); e.sf(0, r1); }
 void ps2__SCRSetupLWSSetScriptSetStackSize_0x137cdb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2__SCRSetupLWSSetScriptSetStackSize(m, c, r); }
@@ -7955,12 +8057,4 @@ void a6ad::gamecore_sub_01388638(uint8_t *, R5900Context *c, PS2Runtime *) { Ent
 void gamecore_sub_01388638_0x1388638(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_01388638(m, c, r); }
 void a6ad::gamecore_sub_01388648(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1388648u); e.si(2, nb::gamecore_sub_01388648()); }
 void gamecore_sub_01388648_0x1388648(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_01388648(m, c, r); }
-void a6ad::gamecore_sub_01388658(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1388658u); e.si(2, nb::gamecore_sub_01388658()); }
-void gamecore_sub_01388658_0x1388658(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_01388658(m, c, r); }
-void a6ad::gamecore_sub_01388668(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1388668u); e.si(2, nb::gamecore_sub_01388668()); }
-void gamecore_sub_01388668_0x1388668(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_01388668(m, c, r); }
-void a6ad::gamecore_sub_01388678(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1388678u); e.si(2, nb::gamecore_sub_01388678()); }
-void gamecore_sub_01388678_0x1388678(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_01388678(m, c, r); }
-void a6ad::getWeakGlowSpeed(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1388688u); e.si(2, nb::getWeakGlowSpeed()); }
-void getWeakGlowSpeed_0x1388688(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getWeakGlowSpeed(m, c, r); }
 #endif

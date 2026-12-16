@@ -4,6 +4,28 @@
 
 namespace nb
 {
+// RotQuaternionZExact (0x1bc1e0)
+void RotQuaternionZExact(gptr<S1706> p1, gptr<S1707> p2, float x1, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    uint32_t nd{};
+    float xd{};
+    slot::iosGetSinCosf(fr + 16, fin(-x1) * 0.5f, xd, nd, 0x1bc220u);
+    const float x2 = fin(at<float>(fr + 20));
+    const float x3 = vumul(fin(g::f32_001e0fc0), x2);
+    const float x4 = vumul(fin(g::f32_001e0fc4), x2);
+    const float x5 = vumul(fin(g::f32_001e0fc8), x2);
+    const float x6 = fin(at<float>(fr + 16));
+    const float x7 = fin(p2->f32_0000);
+    const float x8 = fin(p2->f32_0004);
+    const float x9 = fin(p2->f32_0008);
+    const float x10 = fin(p2->f32_000c);
+    p1->f32_0000 = vuadd(vuadd(vumul(x3, x10), vumul(x7, x6)), vusub(vumul(x4, x9), vumul(x8, x5)));
+    p1->f32_0004 = vuadd(vuadd(vumul(x4, x10), vumul(x8, x6)), vusub(vumul(x5, x7), vumul(x9, x3)));
+    p1->f32_0008 = vuadd(vuadd(vumul(x5, x10), vumul(x9, x6)), vusub(vumul(x3, x8), vumul(x7, x4)));
+    p1->f32_000c = vusub(vumul(x10, x6), vuadd(vuadd(vumul(x7, x3), vumul(x8, x4)), vumul(x9, x5)));
+}
+
 // GetQuaternionFromMatrix (0x1bc298)
 float GetQuaternionFromMatrix(int32_t n1, int32_t n2, uint32_t sp)
 {
@@ -1932,41 +1954,11 @@ void InitGp(uint32_t sp)
     g::i32_002138b4 = 0;
 }
 
-// ClearVRAM (0x1c2c08)
-int32_t ClearVRAM(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 128;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n6 = slot::iosMallocAlign(g::a_001e0c88, 262144, 16, n1, n2, n3, n4, n5, fr, xd, nd, 0x1c2c38u);
-    tick(8);
-    lib::memset(n6, 0, 4);
-    int32_t n7 = 0;
-    int32_t n8 = 0;
-    int32_t n9 = 15;
-    for (;;)
-    {
-        tick(32);
-        slot::sceGsSetDefLoadImage(fr, n8 >> 16, 4, 0, 0, 0, 256, 256, fr, xd, nd, 0x1c2c78u);
-        tick(8);
-        lib::SyncDCache();
-        slot::sceGsExecLoadImage(fr, n6, fr, xd, nd, 0x1c2c90u);
-        slot::sceGsSyncPath(0, fr, xd, nd, 0x1c2c9cu);
-        if (n9 - 1 < 0)
-            break;
-        n8 = n7 + 1024 << 16;
-        n7 += 1024;
-        n9 -= 1;
-    }
-    float x1{};
-    const int32_t n10 = slot::iosFree(n6, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1c2cacu);
-    r_f0 = x1;
-    return n10;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::RotQuaternionZExact(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bc1e0u); nb::RotQuaternionZExact(e.i(4), e.i(5), e.f(12), e.i(29)); }
+void RotQuaternionZExact_0x1bc1e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::RotQuaternionZExact(m, c, r); }
 void lift_d1::GetQuaternionFromMatrix(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bc298u); e.sf(0, nb::GetQuaternionFromMatrix(e.i(4), e.i(5), e.i(29))); }
 void GetQuaternionFromMatrix_0x1bc298(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetQuaternionFromMatrix(m, c, r); }
 void lift_d1::GetQuaternionByAxisDirZX(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bc6a0u); float r1; e.si(2, nb::GetQuaternionByAxisDirZX(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
@@ -2192,5 +2184,4 @@ void lift_d1::getCRTCoffsetU(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e
 void getCRTCoffsetU_0x1c2be8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getCRTCoffsetU(m, c, r); }
 void lift_d1::getCRTCoffsetV(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c2bf8u); e.si(2, nb::getCRTCoffsetV()); }
 void getCRTCoffsetV_0x1c2bf8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getCRTCoffsetV(m, c, r); }
-void ClearVRAM_0x1c2c08(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c2c08u); float r1; e.si(2, nb::ClearVRAM(e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 #endif

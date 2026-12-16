@@ -4,6 +4,37 @@
 
 namespace nb
 {
+// manager_sub_01113C60 (0x1113c60)
+int32_t manager_sub_01113C60(gptr<S4899> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    const uint32_t n6 = p1->u8_0008;
+    const uint32_t p2 = n6 == 33 ? (uint32_t)p1 + 144 : (uint32_t)0;
+    int32_t n7 = at<int32_t>(p2 + 8);
+    if (n7 <= 0)
+        return n6 ^ 0x21u;
+    uint32_t n9 = at<int32_t>(p2 + 4);
+    uint32_t n10 = 0;
+    int32_t n11 = 0;
+    for (;;)
+    {
+        tick(32);
+        const uint32_t p3 = n9 + n10;
+        if ((at<int32_t>(p3 + 8) & 0xfu) != 0)
+        {
+            tick(8);
+            manager_sub_01110E98(p3, n1, n2, n3, n4, n5, 1.0f, fr);
+            n7 = at<int32_t>(p2 + 8);
+        }
+        const bool b1 = n11 + 1 < n7;
+        if (!b1)
+            return (int32_t)(b1);
+        n9 = at<int32_t>(p2 + 4);
+        n10 += 68;
+        n11 += 1;
+    }
+}
+
 // manager_sub_01113D00 (0x1113d00)
 int32_t manager_sub_01113D00(int32_t n1, uint32_t sp, float &r_f0)
 {
@@ -9121,19 +9152,11 @@ void GetCollisionDBGroupCallBack(int32_t n1, int32_t n2, int32_t n3, int32_t n4,
     slot::isysGroupForExit(n28, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1128730u);
 }
 
-// GetCollisionDBLastPointOnCurrentPlane (0x1128760)
-int32_t GetCollisionDBLastPointOnCurrentPlane(int32_t n1, int32_t n2, int32_t n3, uint32_t sp, float &r_f0)
-{
-    uint32_t nd{};
-    float x1{};
-    const int32_t n4 = slot::manager_sub_01118B88(n1, n2, n3, 1, sp, x1, nd, 0x0u);
-    r_f0 = x1;
-    return n4;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::manager_sub_01113C60(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1113c60u); e.si(2, nb::manager_sub_01113C60(e.i(4), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
+void manager_sub_01113C60_0x1113c60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01113C60(m, c, r); }
 void lift_d1::manager_sub_01113D00(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1113d00u); float r1; e.si(2, nb::manager_sub_01113D00(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void manager_sub_01113D00_0x1113d00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01113D00(m, c, r); }
 void lift_d1::manager_sub_01113D18(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1113d18u); e.sf(0, nb::manager_sub_01113D18(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.i(29))); }
@@ -9346,6 +9369,4 @@ void GetGeometryPointerCollisionSurfSTPosition_0x1128400(uint8_t *m, R5900Contex
 void GetCollisionDBOneObjCallBack_0x1128468(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1128468u); e.si(2, nb::GetCollisionDBOneObjCallBack(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void lift_d1::GetCollisionDBGroupCallBack(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11285b8u); nb::GetCollisionDBGroupCallBack(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
 void GetCollisionDBGroupCallBack_0x11285b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCollisionDBGroupCallBack(m, c, r); }
-void lift_d1::GetCollisionDBLastPointOnCurrentPlane(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1128760u); float r1; e.si(2, nb::GetCollisionDBLastPointOnCurrentPlane(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
-void GetCollisionDBLastPointOnCurrentPlane_0x1128760(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCollisionDBLastPointOnCurrentPlane(m, c, r); }
 #endif

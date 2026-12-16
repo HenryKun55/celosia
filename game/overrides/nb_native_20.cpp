@@ -4,6 +4,12 @@
 
 namespace nb
 {
+// manager_sub_0110C7D0 (0x110c7d0)
+uint64_t manager_sub_0110C7D0(int32_t n1, int32_t n2)
+{
+    return seSetKeyOnOff(n1, n2);
+}
+
 // GetMotionResourceTime (0x110c7e8)
 int32_t GetMotionResourceTime(gptr<S4849> p1, float x1, float &r_f0)
 {
@@ -5433,40 +5439,10 @@ int32_t manager_sub_01113BD8(gptr<S4873> p1)
     return n2;
 }
 
-// manager_sub_01113C60 (0x1113c60)
-int32_t manager_sub_01113C60(gptr<S4899> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    const uint32_t n6 = p1->u8_0008;
-    const uint32_t p2 = n6 == 33 ? (uint32_t)p1 + 144 : (uint32_t)0;
-    int32_t n7 = at<int32_t>(p2 + 8);
-    if (n7 <= 0)
-        return n6 ^ 0x21u;
-    uint32_t n9 = at<int32_t>(p2 + 4);
-    uint32_t n10 = 0;
-    int32_t n11 = 0;
-    for (;;)
-    {
-        tick(32);
-        const uint32_t p3 = n9 + n10;
-        if ((at<int32_t>(p3 + 8) & 0xfu) != 0)
-        {
-            tick(8);
-            manager_sub_01110E98(p3, n1, n2, n3, n4, n5, 1.0f, fr);
-            n7 = at<int32_t>(p2 + 8);
-        }
-        const bool b1 = n11 + 1 < n7;
-        if (!b1)
-            return (int32_t)(b1);
-        n9 = at<int32_t>(p2 + 4);
-        n10 += 68;
-        n11 += 1;
-    }
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void manager_sub_0110C7D0_0x110c7d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110c7d0u); e.sl(2, nb::manager_sub_0110C7D0(e.i(4), e.i(5))); }
 void a6ad::GetMotionResourceTime(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110c7e8u); float r1; e.si(2, nb::GetMotionResourceTime(e.i(4), e.f(12), r1)); e.sf(0, r1); }
 void GetMotionResourceTime_0x110c7e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetMotionResourceTime(m, c, r); }
 void a6ad::UpdateOutRangeLightGeo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110c878u); float r1; e.si(2, nb::UpdateOutRangeLightGeo(e.i(2), e.i(4), e.i(5), e.i(6), e.f(0), e.i(29), r1)); e.sf(0, r1); }
@@ -5688,6 +5664,4 @@ void lift_d1::spriteMenuObjPadChangeHorse(uint8_t *, R5900Context *c, PS2Runtime
 void spriteMenuObjPadChangeHorse_0x1113b48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::spriteMenuObjPadChangeHorse(m, c, r); }
 void lift_d1::manager_sub_01113BD8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1113bd8u); e.si(2, nb::manager_sub_01113BD8(e.i(4))); }
 void manager_sub_01113BD8_0x1113bd8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01113BD8(m, c, r); }
-void lift_d1::manager_sub_01113C60(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1113c60u); e.si(2, nb::manager_sub_01113C60(e.i(4), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
-void manager_sub_01113C60_0x1113c60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01113C60(m, c, r); }
 #endif

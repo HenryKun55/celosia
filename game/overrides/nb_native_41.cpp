@@ -4,6 +4,147 @@
 
 namespace nb
 {
+// gamecore_sub_013B3B98 (0x13b3b98)
+int32_t gamecore_sub_013B3B98(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13b3bb4u);
+    slot::CopyGeometryPointer(p1 + 160, p1 + 240, xd, nd, 0x13b3bc8u);
+    at<int32_t>(p1 + 368) = 1;
+    const uint64_t w1 = slot::nico_GetGeometryPointerAttr(p1 + 160, fr, xd, nd, 0x13b3bd8u);
+    const int32_t n2 = at<int32_t>(p1 + 112);
+    at<uint64_t>(p1 + 376) = w1;
+    if (n2 != 9)
+    {
+        if (n2 != 3)
+        {
+            if (at<int32_t>(linklo<0x13b3c9cu>() + 1966080) == linked<0x13b3c98u, 0x13b3ca0u>())
+            {
+                const int32_t n3 = at<int32_t>(linked<0x13b3cd8u, 0x13b3ce8u>());
+                return slot::ExecEff(n3, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+            }
+            const int32_t n4 = at<int32_t>(linked<0x13b3ca8u, 0x13b3cb8u>());
+            return slot::ExecEff(n4, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+        }
+        if (g::i32_001e0ed4 == linked<0x13b3c28u, 0x13b3c30u>())
+        {
+            const int32_t n5 = at<int32_t>(linked<0x13b3c68u, 0x13b3c78u>());
+            return slot::ExecEff(n5, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+        }
+        const int32_t n6 = at<int32_t>(linked<0x13b3c38u, 0x13b3c48u>());
+        return slot::ExecEff(n6, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+    }
+    const int32_t n7 = at<int32_t>(linked<0x13b3bfcu, 0x13b3c04u>());
+    return slot::ExecEff(n7, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+}
+
+// gamecore_sub_013B3D08 (0x13b3d08)
+int32_t gamecore_sub_013B3D08(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13b3d24u);
+    at<int32_t>(p1 + 368) = 1;
+    const uint64_t w1 = slot::nico_GetGeometryPointerAttr(p1 + 160, fr, xd, nd, 0x13b3d3cu);
+    const int32_t n2 = at<int32_t>(p1 + 112);
+    at<uint64_t>(p1 + 376) = w1;
+    if (n2 != 9)
+    {
+        if (n2 != 3)
+        {
+            if (at<int32_t>(linklo<0x13b3dfcu>() + 1966080) == linked<0x13b3df8u, 0x13b3e00u>())
+            {
+                const int32_t n3 = at<int32_t>(linked<0x13b3e38u, 0x13b3e48u>());
+                return slot::ExecEff(n3, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+            }
+            const int32_t n4 = at<int32_t>(linked<0x13b3e08u, 0x13b3e18u>());
+            return slot::ExecEff(n4, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+        }
+        if (g::i32_001e0ed4 == linked<0x13b3d88u, 0x13b3d90u>())
+        {
+            const int32_t n5 = at<int32_t>(linked<0x13b3dc8u, 0x13b3dd8u>());
+            return slot::ExecEff(n5, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+        }
+        const int32_t n6 = at<int32_t>(linked<0x13b3d98u, 0x13b3da8u>());
+        return slot::ExecEff(n6, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+    }
+    const int32_t n7 = at<int32_t>(linked<0x13b3d60u, 0x13b3d68u>());
+    return slot::ExecEff(n7, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+}
+
+// gamecore_sub_013B3E68 (0x13b3e68)
+int32_t gamecore_sub_013B3E68(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13b3e84u);
+    at<int32_t>(p1 + 368) = 1;
+    const uint64_t w1 = slot::nico_GetGeometryPointerAttr(p1 + 160, fr, xd, nd, 0x13b3e9cu);
+    const int32_t n2 = at<int32_t>(p1 + 112);
+    at<uint64_t>(p1 + 376) = w1;
+    if (n2 != 9)
+    {
+        if (n2 != 3)
+        {
+            if (at<int32_t>(linklo<0x13b3f5cu>() + 1966080) == linked<0x13b3f58u, 0x13b3f60u>())
+            {
+                const int32_t n3 = at<int32_t>(linked<0x13b3f98u, 0x13b3fa8u>());
+                return slot::ExecEff(n3, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+            }
+            const int32_t n4 = at<int32_t>(linked<0x13b3f68u, 0x13b3f78u>());
+            return slot::ExecEff(n4, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+        }
+        if (g::i32_001e0ed4 == linked<0x13b3ee8u, 0x13b3ef0u>())
+        {
+            const int32_t n5 = at<int32_t>(linked<0x13b3f28u, 0x13b3f38u>());
+            return slot::ExecEff(n5, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+        }
+        const int32_t n6 = at<int32_t>(linked<0x13b3ef8u, 0x13b3f08u>());
+        return slot::ExecEff(n6, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+    }
+    const int32_t n7 = at<int32_t>(linked<0x13b3ec0u, 0x13b3ec8u>());
+    return slot::ExecEff(n7, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+}
+
+// gamecore_sub_013B3FC8 (0x13b3fc8)
+int32_t gamecore_sub_013B3FC8(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13b3fe4u);
+    at<int32_t>(p1 + 368) = 1;
+    const uint64_t w1 = slot::nico_GetGeometryPointerAttr(p1 + 160, fr, xd, nd, 0x13b3ffcu);
+    const int32_t n2 = at<int32_t>(p1 + 112);
+    at<uint64_t>(p1 + 376) = w1;
+    if (n2 != 9)
+    {
+        if (n2 != 3)
+        {
+            if (at<int32_t>(linklo<0x13b40bcu>() + 1966080) == linked<0x13b40b8u, 0x13b40c0u>())
+            {
+                const int32_t n3 = at<int32_t>(linked<0x13b40f8u, 0x13b4108u>());
+                return slot::ExecEff(n3, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+            }
+            const int32_t n4 = at<int32_t>(linked<0x13b40c8u, 0x13b40d8u>());
+            return slot::ExecEff(n4, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+        }
+        if (g::i32_001e0ed4 == linked<0x13b4048u, 0x13b4050u>())
+        {
+            const int32_t n5 = at<int32_t>(linked<0x13b4088u, 0x13b4098u>());
+            return slot::ExecEff(n5, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+        }
+        const int32_t n6 = at<int32_t>(linked<0x13b4058u, 0x13b4068u>());
+        return slot::ExecEff(n6, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+    }
+    const int32_t n7 = at<int32_t>(linked<0x13b4020u, 0x13b4028u>());
+    return slot::ExecEff(n7, 0, n1, 0, p1 + 160, sp, xd, nd, 0x0u);
+}
+
 // gamecore_sub_013B4128 (0x13b4128)
 int32_t gamecore_sub_013B4128(int32_t n1, uint32_t sp)
 {
@@ -1887,90 +2028,15 @@ L_13b6c60:;
     return nico_setHorseBridleRightLong(n2, fr + 32, xd);
 }
 
-// nico_setPlayerHorseBridleDoubleLong (0x13b6c90)
-int32_t nico_setPlayerHorseBridleDoubleLong(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t nd{}, p1{}, p2{};
-    float xd{};
-    int32_t n2{};
-    p1 = slot::GetCharacterClass(n1, xd, nd, 0x13b6ca8u);
-    n2 = at<int32_t>(p1 + 2384);
-    if (n2 != n1)
-    {
-        p2 = slot::GetCharacterClass(n2, xd, nd, 0x13b6cbcu);
-        if (at<int16_t>(p2 + 880) == 3)
-            goto L_13b6cd0;
-    }
-    n2 = 0;
-L_13b6cd0:;
-    if (n2 == 0)
-        return n2;
-    return nico_setHorseBridleDoubleLong(n2, fr + 32, xd);
-}
-
-// nico_ForceChangePlayerHorseRidingControl (0x13b6f88)
-int32_t nico_ForceChangePlayerHorseRidingControl(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 96;
-    uint32_t nd{};
-    float x1{};
-    const int32_t n8 = slot::SCRGetFirstObj(g::a_01465904, n2, n3, n4, n5, n6, n7, fr, x1, nd, 0x13b6facu);
-    if (n8 == 0)
-    {
-        r_f0 = x1;
-        return n8;
-    }
-    tick(8);
-    SetGeometryPointerNodePosState(fr, n8, 0, g::a_001e0f40, g::a_001e0fd0);
-    float xd{};
-    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13b6fdcu);
-    const int32_t n9 = slot::GetGeometryPointerObject(fr, xd, nd, 0x13b6fe8u);
-    tick(8);
-    SendCharaControlChangeMsg(n1, n9, fr);
-    tick(8);
-    SendCharaControlledChangeMsg(n9, n1, fr, fr);
-    tick(8);
-    SendCharaAddMotionSyncStartMsg(n1, n9, fr);
-    const int32_t n10 = slot::GetGeometryPointerObject(fr, xd, nd, 0x13b701cu);
-    tick(8);
-    SendCharaNodeParentSetMsg(n1, n10, 65536, fr);
-    tick(8);
-    nico_setHorseRidingStatusForHorse(n9, n1, at<int32_t>(at<int32_t>(linked<0x13b702cu, 0x13b7030u>()) + 8), g::a_01469670, 0.034999996f, fr, x1);
-    at<int32_t>(p1 + 3480) = 1;
-    r_f0 = x1;
-    return 1;
-}
-
-// nico_ChangePlayerHorseRidingParentWithVCol (0x13b7078)
-int32_t nico_ChangePlayerHorseRidingParentWithVCol(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::GetCharacterClass(n1, xd, nd, 0x13b708cu);
-    if (at<int32_t>(p1 + 3900) == 0)
-        return p1;
-    const int32_t n3 = slot::GetGeometryPointerObject(p1 + 3824, xd, nd, 0x13b70a0u);
-    return SendCharaNodeParentSetMsg(n1, n3, 65536, fr);
-}
-
-// nico_setPlayerEdgePoint (0x13b70c0)
-int32_t nico_setPlayerEdgePoint(int32_t n1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13b70d4u);
-    float x1{};
-    const int32_t n3 = player_setEdgeHangPointGeometry(n1, n2 + 6848, sp, x1);
-    r_f0 = x1;
-    return n3;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void gamecore_sub_013B3B98_0x13b3b98(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b3b98u); e.si(2, nb::gamecore_sub_013B3B98(e.i(4), e.i(29))); }
+void lift_d1::gamecore_sub_013B3D08(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b3d08u); e.si(2, nb::gamecore_sub_013B3D08(e.i(4), e.i(29))); }
+void gamecore_sub_013B3D08_0x13b3d08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013B3D08(m, c, r); }
+void gamecore_sub_013B3E68_0x13b3e68(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b3e68u); e.si(2, nb::gamecore_sub_013B3E68(e.i(4), e.i(29))); }
+void lift_d1::gamecore_sub_013B3FC8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b3fc8u); e.si(2, nb::gamecore_sub_013B3FC8(e.i(4), e.i(29))); }
+void gamecore_sub_013B3FC8_0x13b3fc8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013B3FC8(m, c, r); }
 void lift_d1::gamecore_sub_013B4128(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b4128u); e.si(2, nb::gamecore_sub_013B4128(e.i(4), e.i(29))); }
 void gamecore_sub_013B4128_0x13b4128(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013B4128(m, c, r); }
 void lift_d1::nico_playerstart(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b4218u); nb::nico_playerstart(e.i(29)); }
@@ -2189,10 +2255,4 @@ void nico_setPlayerHorseBridle_0x13b6aa8(uint8_t *, R5900Context *c, PS2Runtime 
 void nico_setPlayerHorseBridleDoubleShort_0x13b6b40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b6b40u); e.si(2, nb::nico_setPlayerHorseBridleDoubleShort(e.i(4), e.i(29))); }
 void nico_setPlayerHorseBridleLeftLong_0x13b6bb0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b6bb0u); e.si(2, nb::nico_setPlayerHorseBridleLeftLong(e.i(4), e.i(29))); }
 void nico_setPlayerHorseBridleRightLong_0x13b6c20(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b6c20u); e.si(2, nb::nico_setPlayerHorseBridleRightLong(e.i(4), e.i(29))); }
-void nico_setPlayerHorseBridleDoubleLong_0x13b6c90(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b6c90u); e.si(2, nb::nico_setPlayerHorseBridleDoubleLong(e.i(4), e.i(29))); }
-void nico_ForceChangePlayerHorseRidingControl_0x13b6f88(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b6f88u); float r1; e.si(2, nb::nico_ForceChangePlayerHorseRidingControl(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
-void a7ad::nico_ChangePlayerHorseRidingParentWithVCol(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b7078u); e.si(2, nb::nico_ChangePlayerHorseRidingParentWithVCol(e.i(4), e.i(29))); }
-void nico_ChangePlayerHorseRidingParentWithVCol_0x13b7078(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::nico_ChangePlayerHorseRidingParentWithVCol(m, c, r); }
-void lift_d1::nico_setPlayerEdgePoint(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b70c0u); float r1; e.si(2, nb::nico_setPlayerEdgePoint(e.i(4), e.i(29), r1)); e.sf(0, r1); }
-void nico_setPlayerEdgePoint_0x13b70c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_setPlayerEdgePoint(m, c, r); }
 #endif

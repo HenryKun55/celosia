@@ -4,6 +4,123 @@
 
 namespace nb
 {
+// gamecore_sub_013F6300 (0x13f6300)
+void gamecore_sub_013F6300(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    updateSmallManager(at<int32_t>(at<int32_t>(linked<0x13f6304u, 0x13f630cu>()) + 8), n1, n2, n3, n4, n5, n6, n7, x1, x2, x3, x4, x5, x6, x7, x8, sp);
+}
+
+// gamecore_sub_013F6320 (0x13f6320)
+int32_t gamecore_sub_013F6320(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    return terminateSmallManager(n1, n2, n3, n4, n5, n6, n7, x1, x2, x3, x4, x5, x6, x7, x8, sp);
+}
+
+// spritedisplaytrigger (0x13f6338)
+int32_t spritedisplaytrigger(gptr<S8325> p1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 64;
+    uint32_t nd{}, p2{}, p3{};
+    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{};
+    int32_t n1{}, n2{};
+    n1 = slot::isysGetThisSubThread(xd, nd, 0x13f6364u);
+    tick(8);
+    p2 = GetSpriteClass(n1);
+    x1 = fin(g::f32_014657b8);
+    do
+    {
+        tick(32);
+        slot::scrRun(fr, xd, nd, 0x13f6388u);
+    } while (fin(p1->p_0008->f32_0000) > fin(g::f32_014657b8) - x1);
+    at<float>(p2 + 52) = g::f32_014657b8;
+    x2 = g::f32_014657b8;
+    for (;;)
+    {
+        tick(32);
+        x3 = fin(at<float>(p2 + 60));
+        x4 = fin(x2) - fin(at<float>(p2 + 52));
+        if (x4 > x3)
+        {
+            x5 = fin(at<float>(p2 + 64));
+            if (x4 <= x5)
+            {
+                at<float>(p2 + 48) = 1.0f;
+                goto L_13f642c;
+            }
+            x6 = fin(at<float>(p2 + 68));
+            if (x4 > x6)
+                break;
+            x7 = fdiv(x6 - x4, x6 - x5);
+        }
+        else
+            x7 = 1.0f - fdiv(x3 - x4, x3);
+        at<float>(p2 + 48) = x7;
+L_13f642c:;
+        slot::dyn(at<int32_t>(p2 + 84), n1, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, 0x13f6438u);
+        slot::scrRun(fr, xd, nd, 0x13f6440u);
+        x2 = g::f32_014657b8;
+    }
+    p3 = p1->i32_0000;
+    if (p3 != 0)
+        at<int32_t>(p3) = 1;
+    n2 = slot::iosFree(p1, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 64, x8, nd, 0x0u);
+    r_f0 = x8;
+    return n2;
+}
+
+// spritedisplay (0x13f6480)
+void spritedisplay(gptr<S4991> p1, int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t p2{};
+    float x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, xd{};
+    tick(8);
+    p2 = GetSpriteClass(p1);
+    x1 = fin(at<float>(p2 + 52));
+    x2 = g::f32_014657b8;
+    x3 = at<float>(p2 + 48);
+    x4 = fin(x3);
+    if (x1 != 0.0f)
+    {
+        x5 = fin(x2) - x1;
+        if (n1 == 0)
+        {
+            x3 = x4 - fdiv(x5, fin(at<float>(p2 + 68)) - fin(at<float>(p2 + 64)));
+            if (0.0f >= x3)
+                x3 = 0.0f;
+        }
+        else
+        {
+            x3 = x4 + fdiv(x5, fin(at<float>(p2 + 60)));
+            if (x3 < 1.0f)
+                goto L_13f6528;
+            x3 = 1.0f;
+        }
+    }
+L_13f6528:;
+    x6 = fin(x3);
+    if (0.0f >= x6 || x6 >= 1.0f)
+    {
+        if (x6 != 0.0f || n1 == 0)
+        {
+            if (x6 != 1.0f)
+                at<int32_t>(p2 + 52) = 0;
+            else if (n1 != 0)
+                at<int32_t>(p2 + 52) = 0;
+            else
+                at<float>(p2 + 52) = x2;
+        }
+        else
+            at<float>(p2 + 52) = x2;
+    }
+    else
+        at<float>(p2 + 52) = x2;
+    at<float>(p2 + 48) = x3;
+    if (x6 == 0.0f)
+        return;
+    slot::dyn(at<int32_t>(p2 + 84), p1, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x13f659cu);
+}
+
 // _SCRStartSpriteAnim (0x13f65b0)
 void _SCRStartSpriteAnim(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, uint32_t sp)
 {
@@ -5689,63 +5806,13 @@ void timeAttackTimeScriptBegin(int32_t n1, float x1, uint32_t sp)
     _SCRStartSpriteMenuAnim(at<int32_t>(linked<0x1401f5cu, 0x1401f68u>()), 0, 0, g::a_01466d88, 0, 0, g::a_01466d88, n1, sp, xd);
 }
 
-// timeAttackGameOverScriptBegin (0x1401f90)
-void timeAttackGameOverScriptBegin(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    const uint32_t n2 = g::i32_01466d3c;
-    const int32_t n3 = g::i32_01466d80;
-    g::i32_01466d38 = 1;
-    g::i32_01466d3c = n2 & 0xffffff7fu;
-    g::i32_01466d34 = 7;
-    int32_t n4{};
-    float xd{};
-    if (n3 == 0)
-        n4 = g::a_01466d80;
-    else
-    {
-        g::i32_01466d80 = 0;
-        tick(8);
-        _SCRStartSpriteMenuAnim(at<int32_t>(linked<0x1401fe4u, 0x1401ff0u>()), 0, 0, g::a_01466d80, 0, 0, g::a_01466d80, n1, fr, xd);
-    }
-    const uint32_t n5 = g::i32_01466d3c;
-    g::i32_01466d38 = 1;
-    g::i32_01466d34 = 7;
-    const int32_t n6 = g::i32_01466d84;
-    g::i32_01466d3c = n5 & 0xffffffbfu;
-    if (n6 == 0)
-        return;
-    g::i32_01466d84 = 0;
-    _SCRStartSpriteMenuAnim(at<int32_t>(linked<0x1402030u, 0x140203cu>()), 0, 0, g::a_01466d84, 0, 0, n4, n1, fr + 32, xd);
-}
-
-// GetTimeAttackNextPhase (0x1402078)
-int32_t GetTimeAttackNextPhase()
-{
-    const int32_t n1 = g::i32_01466d34;
-    if (n1 == 9)
-        return 2;
-    int32_t n3{}, n2{};
-    if (n1 >= 10)
-    {
-        if (n1 == 11)
-            return 3;
-        n3 = 13;
-        n2 = 4;
-    }
-    else
-    {
-        n3 = 8;
-        n2 = 1;
-    }
-    if (n1 != n3)
-        return 0;
-    return n2;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void gamecore_sub_013F6300_0x13f6300(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13f6300u); nb::gamecore_sub_013F6300(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
+void gamecore_sub_013F6320_0x13f6320(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13f6320u); e.si(2, nb::gamecore_sub_013F6320(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void spritedisplaytrigger_0x13f6338(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13f6338u); float r1; e.si(2, nb::spritedisplaytrigger(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void spritedisplay_0x13f6480(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13f6480u); nb::spritedisplay(e.i(4), e.i(5), e.i(29)); }
 void lift_d1::ps2__SCRStartSpriteAnim(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13f65b0u); nb::_SCRStartSpriteAnim(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
 void ps2__SCRStartSpriteAnim_0x13f65b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2__SCRStartSpriteAnim(m, c, r); }
 void lift_d1::ps2__SCRStartSpriteMenuAnim(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13f6658u); float r1; e.si(2, nb::_SCRStartSpriteMenuAnim(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
@@ -5945,11 +6012,4 @@ void ReplayPauseScriptBegin_0x1401ce0(uint8_t *, R5900Context *c, PS2Runtime *) 
 void timeAttackInScriptBegin_0x1401e28(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1401e28u); e.si(2, nb::timeAttackInScriptBegin(e.i(11), e.i(29))); }
 void timeAttackPauseScriptBegin_0x1401ea0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1401ea0u); e.sf(0, nb::timeAttackPauseScriptBegin(e.i(11), e.f(0), e.i(29))); }
 void timeAttackTimeScriptBegin_0x1401f18(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1401f18u); nb::timeAttackTimeScriptBegin(e.i(11), e.f(12), e.i(29)); }
-void timeAttackGameOverScriptBegin_0x1401f90(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1401f90u); nb::timeAttackGameOverScriptBegin(e.i(11), e.i(29)); }
-void a6ad::GetTimeAttackNextPhase(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1402078u); e.si(2, nb::GetTimeAttackNextPhase()); }
-void GetTimeAttackNextPhase_0x1402078(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetTimeAttackNextPhase(m, c, r); }
-void a6ad::GetTimeAttackTimer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14020c8u); float r1; e.si(2, nb::GetTimeAttackTimer(r1)); e.sf(0, r1); }
-void GetTimeAttackTimer_0x14020c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetTimeAttackTimer(m, c, r); }
-void a6ad::SetTimeAttackTimeFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14020d8u); e.si(2, nb::SetTimeAttackTimeFlag(e.i(4))); }
-void SetTimeAttackTimeFlag_0x14020d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SetTimeAttackTimeFlag(m, c, r); }
 #endif

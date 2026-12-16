@@ -4,6 +4,87 @@
 
 namespace nb
 {
+// nico_setPlayerHorseBridleDoubleLong (0x13b6c90)
+int32_t nico_setPlayerHorseBridleDoubleLong(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t nd{}, p1{}, p2{};
+    float xd{};
+    int32_t n2{};
+    p1 = slot::GetCharacterClass(n1, xd, nd, 0x13b6ca8u);
+    n2 = at<int32_t>(p1 + 2384);
+    if (n2 != n1)
+    {
+        p2 = slot::GetCharacterClass(n2, xd, nd, 0x13b6cbcu);
+        if (at<int16_t>(p2 + 880) == 3)
+            goto L_13b6cd0;
+    }
+    n2 = 0;
+L_13b6cd0:;
+    if (n2 == 0)
+        return n2;
+    return nico_setHorseBridleDoubleLong(n2, fr + 32, xd);
+}
+
+// nico_ForceChangePlayerHorseRidingControl (0x13b6f88)
+int32_t nico_ForceChangePlayerHorseRidingControl(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 96;
+    uint32_t nd{};
+    float x1{};
+    const int32_t n8 = slot::SCRGetFirstObj(g::a_01465904, n2, n3, n4, n5, n6, n7, fr, x1, nd, 0x13b6facu);
+    if (n8 == 0)
+    {
+        r_f0 = x1;
+        return n8;
+    }
+    tick(8);
+    SetGeometryPointerNodePosState(fr, n8, 0, g::a_001e0f40, g::a_001e0fd0);
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13b6fdcu);
+    const int32_t n9 = slot::GetGeometryPointerObject(fr, xd, nd, 0x13b6fe8u);
+    tick(8);
+    SendCharaControlChangeMsg(n1, n9, fr);
+    tick(8);
+    SendCharaControlledChangeMsg(n9, n1, fr, fr);
+    tick(8);
+    SendCharaAddMotionSyncStartMsg(n1, n9, fr);
+    const int32_t n10 = slot::GetGeometryPointerObject(fr, xd, nd, 0x13b701cu);
+    tick(8);
+    SendCharaNodeParentSetMsg(n1, n10, 65536, fr);
+    tick(8);
+    nico_setHorseRidingStatusForHorse(n9, n1, at<int32_t>(at<int32_t>(linked<0x13b702cu, 0x13b7030u>()) + 8), g::a_01469670, 0.034999996f, fr, x1);
+    at<int32_t>(p1 + 3480) = 1;
+    r_f0 = x1;
+    return 1;
+}
+
+// nico_ChangePlayerHorseRidingParentWithVCol (0x13b7078)
+int32_t nico_ChangePlayerHorseRidingParentWithVCol(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetCharacterClass(n1, xd, nd, 0x13b708cu);
+    if (at<int32_t>(p1 + 3900) == 0)
+        return p1;
+    const int32_t n3 = slot::GetGeometryPointerObject(p1 + 3824, xd, nd, 0x13b70a0u);
+    return SendCharaNodeParentSetMsg(n1, n3, 65536, fr);
+}
+
+// nico_setPlayerEdgePoint (0x13b70c0)
+int32_t nico_setPlayerEdgePoint(int32_t n1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n2 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13b70d4u);
+    float x1{};
+    const int32_t n3 = player_setEdgeHangPointGeometry(n1, n2 + 6848, sp, x1);
+    r_f0 = x1;
+    return n3;
+}
+
 // nico_setPlayerGripPoint (0x13b70f0)
 int32_t nico_setPlayerGripPoint(int32_t n1, uint32_t sp, float &r_f0)
 {
@@ -11473,211 +11554,15 @@ void player_updateSlipEffect(int32_t n1, gptr<S7999> p1, uint32_t sp)
     vu.hset(2, w1);
 }
 
-// player_initSlipEffect (0x13cd5f8)
-void player_initSlipEffect(gptr<S8000> p1)
-{
-    p1->u64_0008 = 0ull;
-    p1->i32_0000 = 0;
-    g::i32_011e7104 = 1;
-    g::i32_011e711c = 2;
-    g::i32_011e7120 = 0;
-    g::i32_011e70e8 = 0;
-    g::i32_011e70ec = 0;
-    g::i32_011e70f0 = 0;
-    g::i32_011e70f4 = 0;
-    g::i32_011e7108 = 0;
-    g::i32_011e70f8 = 0;
-    g::i32_011e70fc = 0;
-    g::i32_011e7100 = 0;
-    g::i32_011e710c = 0;
-    g::i32_011e7110 = 0;
-    g::i32_011e7114 = 0;
-    g::i32_011e7118 = 0;
-}
-
-// player_resetSlipEffect (0x13cd650)
-int32_t player_resetSlipEffect(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    const int32_t n7 = p1->p_0000;
-    if (n7 == 0)
-        return n7;
-    float xd{};
-    uint32_t nd{};
-    const int32_t n8 = slot::isysRequestDeleteObj(n7, p1, n1, n2, n3, n4, n5, n6, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x13cd674u);
-    p1->p_0000 = 0;
-    return n8;
-}
-
-// SCRGetPlayerTiredParam (0x13cd688)
-int32_t SCRGetPlayerTiredParam(int32_t n1, float &r_f0)
-{
-    uint32_t nd{}, p1{}, p2{};
-    float xd{}, x1{}, x2{}, x4{}, x5{}, x6{};
-    int32_t n2{};
-    p1 = slot::GetCharacterClass(n1, xd, nd, 0x13cd698u);
-    if (p1 == 0)
-        n2 = p1;
-    else
-    {
-        n2 = at<int32_t>(p1 + 292);
-        if (n2 != 0)
-        {
-            p2 = at<int32_t>(p1 + 412);
-            x1 = at<float>(p2 + 136);
-            x2 = fin(x1);
-            if (x2 >= 0.0f)
-            {
-                if (1e+01f >= x2)
-                {
-                    x1 = at<float>(p2 + 136);
-                    goto L_13cd710;
-                }
-            }
-            else if (x2 >= -1e+01f)
-                goto L_13cd710;
-            r_f0 = 0.099999994f;
-            return p2;
-L_13cd710:;
-            x4 = fin(x1);
-            if (x4 >= 0.0f)
-            {
-                if (3.0f >= x4)
-                {
-                    x5 = at<float>(p2 + 136);
-                    goto L_13cd768;
-                }
-            }
-            else if (x4 >= -3.0f)
-            {
-                x5 = at<float>(p2 + 136);
-                goto L_13cd768;
-            }
-            r_f0 = 0.03f;
-            return p2;
-L_13cd768:;
-            x6 = fin(x5);
-            if (x6 >= 0.0f)
-            {
-                if (1.0f >= x6)
-                {
-                    n2 = p2;
-                    goto L_13cd7c0;
-                }
-            }
-            else if (x6 >= -1.0f)
-            {
-                n2 = p2;
-                goto L_13cd7c0;
-            }
-            r_f0 = 0.01f;
-            return p2;
-        }
-    }
-L_13cd7c0:;
-    r_f0 = 0.0f;
-    return n2;
-}
-
-// gamecore_sub_013CD7D0 (0x13cd7d0)
-int32_t gamecore_sub_013CD7D0(int32_t n1, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 176;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13cd7f4u);
-    tick(8);
-    lib::memset(fr, 0, 16);
-    const uint32_t p2 = linked<0x13cd7e0u, 0x13cd810u>();
-    at<float>(fr + 12) = 1.0f;
-    slot::GetMotionNodeQuaternionPos(fr + 112, fr + 32, n1, at<int32_t>(at<int32_t>(p2) + 8), 1, fr, xd, nd, 0x13cd834u);
-    const uint32_t p3 = slot::GetLayoutClass(n1, fr, xd, nd, 0x13cd83cu);
-    const uint32_t p4 = at<int32_t>(p3 + 308);
-    const uint32_t p5 = at<int32_t>(at<int32_t>(p1 + 16524) + 308);
-    const float x1 = at<float>(p4 + 4);
-    const float x2 = at<float>(p4 + 8);
-    const float x3 = at<float>(p4 + 12);
-    const float x4 = at<float>(p5 + 4);
-    const float x5 = at<float>(p5 + 8);
-    const float x6 = at<float>(p5 + 12);
-    at<float>(fr + 16) = vusub(fin(at<float>(p4)), fin(at<float>(p5)));
-    at<float>(fr + 20) = vusub(fin(x1), fin(x4));
-    at<float>(fr + 24) = vusub(fin(x2), fin(x5));
-    at<float>(fr + 28) = vusub(fin(x3), fin(x6));
-    at<int32_t>(fr + 20) = 0;
-    const float x7 = fin(at<float>(fr + 16));
-    const float x8 = fin(at<float>(fr + 20));
-    const float x9 = fin(at<float>(fr + 24));
-    const float x10 = at<float>(fr + 28);
-    const float x11 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x7, x7)), vumul(1.0f, vumul(x8, x8))), vumul(1.0f, vumul(x9, x9))));
-    at<float>(fr + 16) = vumul(x7, x11);
-    at<float>(fr + 20) = vumul(x8, x11);
-    at<float>(fr + 24) = vumul(x9, x11);
-    at<float>(fr + 28) = x10;
-    const float x12 = at<float>(fr + 20);
-    const float x13 = at<float>(fr + 24);
-    const float x14 = at<float>(fr + 28);
-    at<float>(fr + 16) = vumul(fin(at<float>(fr + 16)), 0.099999994f);
-    at<float>(fr + 20) = vumul(fin(x12), 0.099999994f);
-    at<float>(fr + 24) = vumul(fin(x13), 0.099999994f);
-    at<float>(fr + 28) = vumul(fin(x14), 0.099999994f);
-    const uint32_t p6 = at<int32_t>(at<int32_t>(p1 + 16524) + 308);
-    const float x15 = at<float>(fr + 28);
-    const float x16 = vuadd(fin(at<float>(fr + 20)), fin(at<float>(p6 + 4)));
-    const float x17 = vuadd(fin(at<float>(fr + 24)), fin(at<float>(p6 + 8)));
-    at<float>(fr + 16) = vuadd(fin(at<float>(fr + 16)), fin(at<float>(p6)));
-    at<float>(fr + 20) = x16;
-    at<float>(fr + 24) = x17;
-    at<float>(fr + 28) = x15;
-    vu.set(21, x16);
-    vu.set(22, x17);
-    vu.set(23, x15);
-    float x18{};
-    slot::iosGetRandom(x18, nd, 0x13cd8c4u);
-    at<float>(fr + 8) = fin(x18) * 0.03f;
-    float x19{};
-    slot::iosGetRandom(x19, nd, 0x13cd8dcu);
-    const float x20 = fin(x19) * 3.1415925f;
-    tick(8);
-    iosRotMatrixY(fr + 48, x20 + x20, fr, xd);
-    const float x21 = fin(at<float>(fr));
-    const float x22 = fin(at<float>(fr + 4));
-    const float x23 = fin(at<float>(fr + 8));
-    const float x24 = fin(at<float>(fr + 12));
-    const float x25 = at<float>(fr + 52);
-    const float x26 = at<float>(fr + 56);
-    const float x27 = at<float>(fr + 60);
-    const float x28 = at<float>(fr + 68);
-    const float x29 = at<float>(fr + 72);
-    const float x30 = at<float>(fr + 76);
-    const float x31 = at<float>(fr + 84);
-    const float x32 = at<float>(fr + 88);
-    const float x33 = at<float>(fr + 92);
-    const float x34 = at<float>(fr + 100);
-    const float x35 = at<float>(fr + 104);
-    const float x36 = at<float>(fr + 108);
-    at<float>(fr) = vuadd(vuadd(vuadd(vumul(fin(at<float>(fr + 48)), x21), vumul(fin(at<float>(fr + 64)), x22)), vumul(fin(at<float>(fr + 80)), x23)), vumul(fin(at<float>(fr + 96)), x24));
-    at<float>(fr + 4) = vuadd(vuadd(vuadd(vumul(fin(x25), x21), vumul(fin(x28), x22)), vumul(fin(x31), x23)), vumul(fin(x34), x24));
-    at<float>(fr + 8) = vuadd(vuadd(vuadd(vumul(fin(x26), x21), vumul(fin(x29), x22)), vumul(fin(x32), x23)), vumul(fin(x35), x24));
-    at<float>(fr + 12) = vuadd(vuadd(vuadd(vumul(fin(x27), x21), vumul(fin(x30), x22)), vumul(fin(x33), x23)), vumul(fin(x36), x24));
-    const float x37 = at<float>(fr + 4);
-    const float x38 = at<float>(fr + 8);
-    const float x39 = at<float>(fr + 12);
-    const float x40 = at<float>(fr + 20);
-    const float x41 = at<float>(fr + 24);
-    at<float>(fr) = vuadd(fin(at<float>(fr)), fin(at<float>(fr + 16)));
-    at<float>(fr + 4) = vuadd(fin(x37), fin(x40));
-    at<float>(fr + 8) = vuadd(fin(x38), fin(x41));
-    at<float>(fr + 12) = x39;
-    tick(8);
-    const int32_t n2 = gamecore_sub_013CE170(n1, fr, at<int32_t>(p2), fr);
-    return n2;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void nico_setPlayerHorseBridleDoubleLong_0x13b6c90(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b6c90u); e.si(2, nb::nico_setPlayerHorseBridleDoubleLong(e.i(4), e.i(29))); }
+void nico_ForceChangePlayerHorseRidingControl_0x13b6f88(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b6f88u); float r1; e.si(2, nb::nico_ForceChangePlayerHorseRidingControl(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void a7ad::nico_ChangePlayerHorseRidingParentWithVCol(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b7078u); e.si(2, nb::nico_ChangePlayerHorseRidingParentWithVCol(e.i(4), e.i(29))); }
+void nico_ChangePlayerHorseRidingParentWithVCol_0x13b7078(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::nico_ChangePlayerHorseRidingParentWithVCol(m, c, r); }
+void lift_d1::nico_setPlayerEdgePoint(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b70c0u); float r1; e.si(2, nb::nico_setPlayerEdgePoint(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void nico_setPlayerEdgePoint_0x13b70c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_setPlayerEdgePoint(m, c, r); }
 void lift_d1::nico_setPlayerGripPoint(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b70f0u); float r1; e.si(2, nb::nico_setPlayerGripPoint(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void nico_setPlayerGripPoint_0x13b70f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_setPlayerGripPoint(m, c, r); }
 void lift_d1::SetPlayerDangerEdgePoint(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b7120u); float r1; e.sl(2, nb::SetPlayerDangerEdgePoint(e.i(4), e.i(29), r1)); e.sf(0, r1); }
@@ -11876,12 +11761,4 @@ void lift_d1::nico_player_avoid_ControlRootY(uint8_t *, R5900Context *c, PS2Runt
 void nico_player_avoid_ControlRootY_0x13cd340(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_player_avoid_ControlRootY(m, c, r); }
 void lift_d1::player_updateSlipEffect(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13cd3f0u); nb::player_updateSlipEffect(e.i(4), e.i(5), e.i(29)); }
 void player_updateSlipEffect_0x13cd3f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::player_updateSlipEffect(m, c, r); }
-void lift_d1::player_initSlipEffect(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13cd5f8u); nb::player_initSlipEffect(e.i(5)); }
-void player_initSlipEffect_0x13cd5f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::player_initSlipEffect(m, c, r); }
-void lift_d1::player_resetSlipEffect(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13cd650u); e.si(2, nb::player_resetSlipEffect(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void player_resetSlipEffect_0x13cd650(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::player_resetSlipEffect(m, c, r); }
-void a6ad::SCRGetPlayerTiredParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13cd688u); float r1; e.si(2, nb::SCRGetPlayerTiredParam(e.i(4), r1)); e.sf(0, r1); }
-void SCRGetPlayerTiredParam_0x13cd688(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRGetPlayerTiredParam(m, c, r); }
-void lift_d1::gamecore_sub_013CD7D0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13cd7d0u); e.si(2, nb::gamecore_sub_013CD7D0(e.i(4), e.i(29))); }
-void gamecore_sub_013CD7D0_0x13cd7d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013CD7D0(m, c, r); }
 #endif

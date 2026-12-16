@@ -4,6 +4,16 @@
 
 namespace nb
 {
+// GetAliasLayoutObjWorkSize (0x10f34a0)
+int32_t GetAliasLayoutObjWorkSize(gptr<S1114> p1)
+{
+    const gptr<S5574> p2 = p1->p_000c;
+    if (p2 == 0)
+        return 0;
+    const int32_t n2 = at<int32_t>(p2->i32_0008 + 32);
+    return GetClothWorkSize(n2);
+}
+
 // UpdateAliasLayoutObjClothGeometry (0x10f34d0)
 void UpdateAliasLayoutObjClothGeometry(gptr<S4487> p1, uint32_t sp)
 {
@@ -6265,6 +6275,8 @@ int32_t skelSegInit(gptr<S4716> p1, float x1)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void a6ad::GetAliasLayoutObjWorkSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f34a0u); e.si(2, nb::GetAliasLayoutObjWorkSize(e.i(4))); }
+void GetAliasLayoutObjWorkSize_0x10f34a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetAliasLayoutObjWorkSize(m, c, r); }
 void lift_d1::UpdateAliasLayoutObjClothGeometry(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f34d0u); nb::UpdateAliasLayoutObjClothGeometry(e.i(4), e.i(29)); }
 void UpdateAliasLayoutObjClothGeometry_0x10f34d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::UpdateAliasLayoutObjClothGeometry(m, c, r); }
 void lift_d1::manager_sub_010F3668(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f3668u); nb::manager_sub_010F3668(e.i(4)); }
@@ -6489,6 +6501,4 @@ void a6ad::GetModelObjGroup(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(
 void GetModelObjGroup_0x1101728(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetModelObjGroup(m, c, r); }
 void lift_d1::skelSegInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1101738u); e.si(2, nb::skelSegInit(e.i(4), e.f(0))); }
 void skelSegInit_0x1101738(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::skelSegInit(m, c, r); }
-void lift_d1::skelSegDel(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11017e0u); nb::skelSegDel(); }
-void skelSegDel_0x11017e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::skelSegDel(m, c, r); }
 #endif

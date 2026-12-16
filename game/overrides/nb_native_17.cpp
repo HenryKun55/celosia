@@ -4,6 +4,107 @@
 
 namespace nb
 {
+// charrootdyn_edgepointstab (0x10e31f0)
+int32_t charrootdyn_edgepointstab(gptr<S1105> p1, gptr<S1105> p2, int32_t n1, int32_t n2, gptr<S1623> p3, int32_t n3, int32_t n4, int32_t n5, float x1, float x2, float x3, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(3));
+    float x4 = vu.get(31);
+    const uint32_t fr = sp - 160;
+    int32_t n6{};
+    if ((uint32_t)p3->p_00f0 != 4)
+    {
+        n6 = 0;
+        vu.hset(3, w1);
+        return n6;
+    }
+    uint32_t nd{};
+    float xd{};
+    if (p2 != 0)
+    {
+        const int32_t n7 = slot::GetCollisionDBPlane((uint32_t)p3 + 192, fr, xd, nd, 0x10e3278u);
+        x4 = vu.get(31);
+        q128 q1 = at<q128>(n7);
+        p2->q_0000 = q1;
+        w1 = q1.hi;
+    }
+    const float x5 = fin(x4);
+    int32_t n9{};
+    if (n5 == 0)
+    {
+        const int32_t n8 = at<int32_t>(sp + 8);
+        vu.hset(3, w1);
+        tick(8);
+        manager_sub_010E22F8(p1, p2, n1, n2, p3, n3, n4, n8, x1, x2, x3, fr);
+        w1 = vu.hget(3);
+        n9 = at<int32_t>(sp);
+    }
+    else
+    {
+        vu.hset(3, w1);
+        tick(8);
+        GetCollisionEdgePointerVertexPoint(fr + 32, (uint32_t)p3 + 192, fr);
+        const uint32_t p4 = at<int32_t>(fr + 36);
+        const uint32_t p5 = at<int32_t>(fr + 32);
+        const float x6 = at<float>(p4 + 4);
+        const float x7 = at<float>(p4 + 8);
+        const float x8 = at<float>(p4 + 12);
+        const float x9 = at<float>(p5 + 4);
+        const float x10 = at<float>(p5 + 8);
+        at<float>(fr + 16) = vusub(fin(at<float>(p4)), fin(at<float>(p5)));
+        at<float>(fr + 20) = vusub(fin(x6), fin(x9));
+        at<float>(fr + 24) = vusub(fin(x7), fin(x10));
+        at<float>(fr + 28) = x8;
+        const float x11 = fin(at<float>(fr + 16));
+        const float x12 = fin(at<float>(fr + 20));
+        const float x13 = fin(at<float>(fr + 24));
+        const float x14 = fin(g::f32_001e0fb0);
+        const float x15 = fin(g::f32_001e0fb4);
+        const float x16 = fin(g::f32_001e0fb8);
+        const uint32_t p6 = fr;
+        at<float>(p6) = vusub(vumul(x12, x16), vumul(x15, x13));
+        at<float>(p6 + 4) = vusub(vumul(x13, x14), vumul(x16, x11));
+        at<float>(p6 + 8) = vusub(vumul(x11, x15), vumul(x14, x12));
+        at<float>(p6 + 12) = vusub(x5, x5);
+        const uint32_t p7 = fr;
+        const float x17 = fin(at<float>(p7));
+        const float x18 = fin(at<float>(p7 + 4));
+        const float x19 = fin(at<float>(p7 + 8));
+        const float x20 = at<float>(p7 + 12);
+        const float x21 = vuadd(vuadd(vumul(1.0f, vumul(x17, x17)), vumul(1.0f, vumul(x18, x18))), vumul(1.0f, vumul(x19, x19)));
+        const float x22 = vursqrt(1.0f, x21);
+        const uint32_t p8 = fr;
+        at<float>(p8) = vumul(x17, x22);
+        at<float>(p8 + 4) = vumul(x18, x22);
+        at<float>(p8 + 8) = vumul(x19, x22);
+        at<float>(p8 + 12) = x20;
+        vu.set(31, x21);
+        slot::GetQuaternionByAxisDirZY(p1, fr, g::a_001e0fb0, fr, xd, nd, 0x10e32fcu);
+        n9 = at<int32_t>(sp);
+    }
+    if (n9 != 0)
+    {
+        vu.hset(3, w1);
+        slot::SetQuaternionByAxisRotateVWithNoRegularize(fr, -32768, g::a_001e0fb0, fr, xd, nd, 0x10e3354u);
+        const float x23 = fin(p1->f32_0000);
+        const float x24 = fin(p1->f32_0004);
+        const float x25 = fin(p1->f32_0008);
+        const float x26 = fin(p1->f32_000c);
+        const uint32_t p9 = fr;
+        const float x27 = fin(at<float>(p9));
+        const float x28 = fin(at<float>(p9 + 4));
+        const float x29 = fin(at<float>(p9 + 8));
+        const float x30 = fin(at<float>(p9 + 12));
+        p1->f32_0000 = vuadd(vuadd(vumul(x27, x26), vumul(x23, x30)), vusub(vumul(x28, x25), vumul(x24, x29)));
+        p1->f32_0004 = vuadd(vuadd(vumul(x28, x26), vumul(x24, x30)), vusub(vumul(x29, x23), vumul(x25, x27)));
+        p1->f32_0008 = vuadd(vuadd(vumul(x29, x26), vumul(x25, x30)), vusub(vumul(x27, x24), vumul(x23, x28)));
+        p1->f32_000c = vusub(vumul(x26, x30), vuadd(vuadd(vumul(x23, x27), vumul(x24, x28)), vumul(x25, x29)));
+    }
+    n6 = 1;
+    vu.hset(3, w1);
+    return n6;
+}
+
 // motrootdyn_startedgepoint_from_pendulum_with_edge (0x10e33c8)
 int32_t motrootdyn_startedgepoint_from_pendulum_with_edge(int32_t n1, gptr<S1623> p1, uint32_t sp)
 {
@@ -8056,19 +8157,11 @@ int32_t GetLayoutParentObj(gptr<S4486> p1)
     return slot::GetGeometryPointerObject((uint32_t)p1 + 192, xd, nd, 0x0u);
 }
 
-// GetAliasLayoutObjWorkSize (0x10f34a0)
-int32_t GetAliasLayoutObjWorkSize(gptr<S1114> p1)
-{
-    const gptr<S5574> p2 = p1->p_000c;
-    if (p2 == 0)
-        return 0;
-    const int32_t n2 = at<int32_t>(p2->i32_0008 + 32);
-    return GetClothWorkSize(n2);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::charrootdyn_edgepointstab(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10e31f0u); e.si(2, nb::charrootdyn_edgepointstab(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.i(29))); }
+void charrootdyn_edgepointstab_0x10e31f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::charrootdyn_edgepointstab(m, c, r); }
 void lift_d1::motrootdyn_startedgepoint_from_pendulum_with_edge(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10e33c8u); e.si(2, nb::motrootdyn_startedgepoint_from_pendulum_with_edge(e.i(4), e.i(5), e.i(29))); }
 void motrootdyn_startedgepoint_from_pendulum_with_edge_0x10e33c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::motrootdyn_startedgepoint_from_pendulum_with_edge(m, c, r); }
 void motrootdyn_setupedgepoint_0x10e34a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10e34a8u); float r1; e.si(2, nb::motrootdyn_setupedgepoint(e.i(4), e.i(29), r1)); e.sf(0, r1); }
@@ -8288,6 +8381,4 @@ void a6ad::getSeqNo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f
 void getSeqNo_0x10f3450(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getSeqNo(m, c, r); }
 void lift_d1::manager_sub_010F3470(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f3470u); e.si(2, nb::manager_sub_010F3470(e.i(4))); }
 void manager_sub_010F3470_0x10f3470(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010F3470(m, c, r); }
-void a6ad::GetAliasLayoutObjWorkSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f34a0u); e.si(2, nb::GetAliasLayoutObjWorkSize(e.i(4))); }
-void GetAliasLayoutObjWorkSize_0x10f34a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetAliasLayoutObjWorkSize(m, c, r); }
 #endif

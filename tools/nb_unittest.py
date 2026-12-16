@@ -38,6 +38,7 @@ PRE = r'''
 #include "ps2_runtime.h"
 #include <ps2_recompiled_functions.h>
 bool utCall(PS2Runtime::RecompiledFunction f, uint32_t target, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ret);
+PS2Runtime::RecompiledFunction utFind(uint32_t target); // (round ZL4: a call / jump by address: the harness's own table of the bodies)
 #undef PS2_CALL_GUEST
 #undef PS2_CALL_GUEST_KNOWN
 #undef PS2_CALL_GUEST_DIRECT
@@ -47,13 +48,13 @@ bool utCall(PS2Runtime::RecompiledFunction f, uint32_t target, uint8_t *rdram, R
 #undef PS2_TAIL_GUEST_DIRECT
 #undef PS2_JUMP_GUEST
 #undef PS2_CHECKPOINT_DUE_AT
-#define PS2_CALL_GUEST(target, ret, src, kind, name) utCall(nullptr, target, rdram, ctx, runtime, ret)
+#define PS2_CALL_GUEST(target, ret, src, kind, name) utCall(utFind(target), target, rdram, ctx, runtime, ret)
 #define PS2_CALL_GUEST_KNOWN(target, fn, ret, src, kind, name) utCall(&fn, target, rdram, ctx, runtime, ret)
 #define PS2_CALL_GUEST_NOCHK(target, fn, ret, src, kind, name) utCall(&fn, target, rdram, ctx, runtime, ret)
 #define PS2_CALL_GUEST_DIRECT(target, fn, ret, src, kind, name) utCall(&fn, target, rdram, ctx, runtime, ret)
 #define PS2_CALL_GUEST_DIRECT_NOCHK(target, fn, ret, src, kind, name) utCall(&fn, target, rdram, ctx, runtime, ret)
 #define PS2_TAIL_GUEST_KNOWN(target, fn) (ctx->pc = (target), (void)fn(rdram, ctx, runtime))
-#define PS2_JUMP_GUEST(target) (void)utCall(nullptr, target, rdram, ctx, runtime, 0)
+#define PS2_JUMP_GUEST(target) (void)utCall(utFind(target), target, rdram, ctx, runtime, 0)
 #define PS2_CHECKPOINT_DUE_AT(pc) false
 extern uint64_t g_unaligned;
 uint8_t *utWhere(uint8_t *rdram, uint32_t a, uint32_t n);
@@ -115,6 +116,11 @@ def main():
             continue
         need.add(x)
         work.extend(int(m, 16) for m in set(re.findall(r'\b[A-Za-z_]\w*_0x([0-9a-f]+)\b', txt.split('// Address: 0x', 1)[-1])))
+        # (round ZL4: a jump or fall-through into another function by address: PS2_JUMP_GUEST(0x..) / ctx->pc = 0x..u; then jumpGuest)
+        body = txt.split('// Address: 0x', 1)[-1]
+        # (a target inside a function, a second entry the body's switch on ctx->pc takes: its owner)
+        work.extend(P.owner(int(m, 16)) or 0 for m in set(re.findall(r'PS2_JUMP_GUEST\(0x([0-9A-Fa-f]+)', body) +
+                                                       re.findall(r'ctx->pc = 0x([0-9A-Fa-f]+)u;\s*\n(?:[^\n]*\n)?\s*runtime->jumpGuest\(', body)))
     bodies, stubs = sorted(need), sorted(stubs)
     # symbols the bodies name besides: link-time stand-ins
     tus = []
@@ -134,6 +140,7 @@ def main():
     h = [PRE, '#include "nb_native.h"', '#include "nb_entry.h"', '#include <csetjmp>', '#include <cstdio>', '#include <cstdlib>', '#include <cmath>', '#include <unistd.h>',
          '#include <sys/wait.h>', '#include <sys/mman.h>', '#include <vector>', '#include <string>', '#include <map>', HARNESS]
     h.append('// runtime stubs: the same stand-in for both sides')
+    utf = [(x, gen[x]) for x in sorted(set(bodies) | set(stubs))]
     for x in stubs:
         n = (P.names.get(x) or gen[x].rsplit('_0x', 1)[0]).replace('ps2_', '')
         h.append('void %s(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { utStub("%s", 0x%x, rdram, ctx, %d); }' % (gen[x], n, x, A.stubargs(n) or 0))
@@ -160,7 +167,7 @@ def main():
     h.append('namespace nb::slot\n{')
     for x, n, r, ps, ins, outs in slots:
         if x not in gen:  # (round NB9: the sub-thread switch's second entries, host code with no generated body: a sleep or a jump ends the run on both sides)
-            h.append('%s %s(%s) { ::_Exit(9); }' % (r, n, ', '.join(ps + ['uint32_t ra'])))
+            h.append('%s %s(%s) { std::fprintf(stderr, "UTSTOP slot %s\\n"); ::_Exit(9); }' % (r, n, ', '.join(ps + ['uint32_t ra']), n))
             continue
         s = ['UtSlot u;']
         for p, loc in zip(ps, ins):
@@ -179,10 +186,19 @@ def main():
     h.append('Vu vufile() { return {reinterpret_cast<float *>(&g_utCtx->vu0_vf[0]), reinterpret_cast<float *>(&g_utCtx->vu0_acc), &g_utCtx->vu0_q, reinterpret_cast<char *>(&g_utCtx->r[0])}; }  // (round NB6; NB8: the GPRs)')
     # an indirect call stops the run on both sides (the generated body's jalr has no function in the harness either)
     h.append('uint32_t dyn(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float, '
-             'uint32_t, float &, uint32_t) { ::_Exit(9); }')
+             'uint32_t, float &, uint32_t) { std::fprintf(stderr, "UTSTOP slot::dyn\\n"); ::_Exit(9); }')
     h.append('}')
     h.append('namespace nb\n{\nvoid tick(uint32_t) {}\n}')
     only = {int(x, 16) for x in a.only.split(',') if x}
+    # round ZL4: utFind(address): the bodies and stubs of the harness by address, for calls / jumps the generated text makes by address
+    for x in bodies:
+        h.append('void %s(uint8_t *, R5900Context *, PS2Runtime *);' % gen[x])
+    # (a target inside a body (a second entry: the generated body switches on ctx->pc, as the runtime's table maps such an address to it): the
+    # body whose range holds it)
+    h.append('static const struct { uint32_t a, e; PS2Runtime::RecompiledFunction f; } kUtFind[] = {%s};' % ', '.join(
+        '{0x%xu, 0x%xu, &::%s}' % (x, P.fns[x].end if x in P.fns else x + 4, n) for x, n in utf))
+    h.append('PS2Runtime::RecompiledFunction utFind(uint32_t t) { const size_t N = sizeof kUtFind / sizeof kUtFind[0]; size_t lo = 0, hi = N; while (lo < hi) { const size_t m = (lo + hi) / 2; '
+             'if (kUtFind[m].a <= t) lo = m + 1; else hi = m; } return lo > 0 && t < kUtFind[lo - 1].e ? kUtFind[lo - 1].f : nullptr; }')
     h.append('static const UtFn kFns[] = {')
     nat = []
     for k, x in enumerate(sorted(nb)):
@@ -290,7 +306,7 @@ namespace ps2_guest_mem
 bool utCall(PS2Runtime::RecompiledFunction f, uint32_t target, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ret)
 {
     if (!f)
-        _Exit(9);
+    { std::fprintf(stderr, "UTSTOP call of %08x (no body in the harness), ra %08x\n", (unsigned)target, (unsigned)ret); _Exit(9); }  // (round ZL4: why a run stops)
     ctx->pc = target;
     f(rdram, ctx, runtime);
     ctx->pc = ret;
@@ -299,12 +315,13 @@ bool utCall(PS2Runtime::RecompiledFunction f, uint32_t target, uint8_t *rdram, R
 // the members of the runtime the generated bodies call
 void PS2Runtime::handleBreak(uint8_t *, R5900Context *) {}
 void PS2Runtime::handleTrap(uint8_t *, R5900Context *) {}
+void PS2Runtime::SignalException(R5900Context *c, PS2Exception) { std::fprintf(stderr, "UTSTOP exception at %08x\n", (unsigned)c->pc); _Exit(9); }  // (round ZL4: an overflow trap in a body utFind reaches: the run stops on both sides)
 void PS2Runtime::clearLLBit(R5900Context *) {}
-void PS2Runtime::handleSyscall(uint8_t *, R5900Context *) { _Exit(9); }
+void PS2Runtime::handleSyscall(uint8_t *, R5900Context *c) { std::fprintf(stderr, "UTSTOP syscall at %08x\n", (unsigned)c->pc); _Exit(9); }
 // round NB3: what the generated bodies of the callees through slots name besides: a kernel call answers 0 on both sides (the wait is not made),
 // a jump out of the body stops the run, the checkpoints and the table are nothing
 void PS2Runtime::handleSyscall(uint8_t *, R5900Context *ctx, uint32_t) { SET_GPR_U64(ctx, 2, 0); }
-void PS2Runtime::jumpGuestSlow(PS2Runtime::RecompiledFunction, uint8_t *, R5900Context *) { _Exit(9); }
+void PS2Runtime::jumpGuestSlow(PS2Runtime::RecompiledFunction, uint8_t *rdram, R5900Context *ctx) { const auto f = utFind(ctx->pc); if (!f) { std::fprintf(stderr, "UTSTOP jump to %08x (no body)\n", (unsigned)ctx->pc); _Exit(9); } f(rdram, ctx, this); }  // (round ZL4: a jump / fall-through into the next function: run it, as the runtime nests it)
 void PS2Runtime::eeCheckpointSlow() noexcept {}
 const uint32_t g_ps2RecompiledFunctionTableBase = 0, g_ps2RecompiledFunctionTableEnd = 0, g_ps2RecompiledFunctionTableSlotCount = 0;
 PS2Runtime::RecompiledFunction g_ps2RecompiledFunctionTable[1] = {nullptr};

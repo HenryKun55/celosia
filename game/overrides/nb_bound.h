@@ -198,6 +198,7 @@ uint32_t fread(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, 
 uint32_t _free_r(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t _mbtowc_r(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t memchr_(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint32_t _pow5mult(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t _strtod_r(uint32_t a0, uint32_t a1, uint64_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t _calloc_r(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t _realloc_r(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -778,6 +779,7 @@ uint32_t camera_collision_check_direct(uint32_t a0, uint32_t a1, uint32_t a2, ui
 uint32_t camera_invisible_collision_check_direct_by_exception_obj(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t doit_camera_default_angle(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t is_pass_camera_etc_condition(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint64_t doit_camera_final_update(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t CAM_doit_slope_cntrl(uint32_t a0, uint32_t a1, uint32_t a2, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t CAM_doit_aim_angle_rot(uint32_t a0, uint32_t a1, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t CAM_doit_subjective_target_visibility_and_update_cam_data(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -785,13 +787,17 @@ uint32_t CAM_doit_target_offset(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t 
 uint64_t CAM_doit_post_update_new_camera_data_target_offset(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t CAM_doit_view_cut_avoid_cntrl(uint32_t a0, uint32_t a1, uint32_t a2, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t CAM_doit_obstacle_avoid_cntrl(uint32_t a0, uint32_t a1, uint32_t a2, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint32_t CAM_doit_target(uint32_t a0, uint32_t a1, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint64_t CAM_doit_objective_target_visibility(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t CAM_doit_follow_rot(uint32_t a0, uint32_t a1, uint32_t a2, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint32_t doit_camera_view_angle_cntrl(uint32_t a0, uint32_t a1, uint32_t a2, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t get_camera_move_collision_group(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t get_game_camera(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t get_cur_camera_target(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t get_game_camera_WV_matrix(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_0141D4F0(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_0141F310(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint32_t gamecore_sub_01422A28(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t end_object_interest_game_camera(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t begin_check_and_boot_boss_subjective_camera_lws_animation(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_01426250(float &r_f0, uint32_t &r_v1, uint32_t ra);

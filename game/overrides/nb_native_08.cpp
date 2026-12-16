@@ -4,6 +4,38 @@
 
 namespace nb
 {
+// ClearVRAM (0x1c2c08)
+int32_t ClearVRAM(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 128;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n6 = slot::iosMallocAlign(g::a_001e0c88, 262144, 16, n1, n2, n3, n4, n5, fr, xd, nd, 0x1c2c38u);
+    tick(8);
+    lib::memset(n6, 0, 4);
+    int32_t n7 = 0;
+    int32_t n8 = 0;
+    int32_t n9 = 15;
+    for (;;)
+    {
+        tick(32);
+        slot::sceGsSetDefLoadImage(fr, n8 >> 16, 4, 0, 0, 0, 256, 256, fr, xd, nd, 0x1c2c78u);
+        tick(8);
+        lib::SyncDCache();
+        slot::sceGsExecLoadImage(fr, n6, fr, xd, nd, 0x1c2c90u);
+        slot::sceGsSyncPath(0, fr, xd, nd, 0x1c2c9cu);
+        if (n9 - 1 < 0)
+            break;
+        n8 = n7 + 1024 << 16;
+        n7 += 1024;
+        n9 -= 1;
+    }
+    float x1{};
+    const int32_t n10 = slot::iosFree(n6, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1c2cacu);
+    r_f0 = x1;
+    return n10;
+}
+
 // iosGsChangeScreenOffset (0x1c2cc8)
 uint64_t iosGsChangeScreenOffset(uint64_t w1)
 {
@@ -2777,18 +2809,10 @@ void iosWaitIopSema(uint32_t sp)
     slot::WaitSema(g::i32_00271c10, sp, xd, nd, 0x0u);
 }
 
-// iosSignalIopSema (0x1cb680)
-float iosSignalIopSema(uint32_t sp)
-{
-    uint32_t nd{};
-    float x1{};
-    slot::SignalSema(g::i32_00271c10, sp, x1, nd, 0x0u);
-    return x1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void ClearVRAM_0x1c2c08(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c2c08u); float r1; e.si(2, nb::ClearVRAM(e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::iosGsChangeScreenOffset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c2cc8u); e.sl(2, nb::iosGsChangeScreenOffset(e.l(9))); }
 void iosGsChangeScreenOffset_0x1c2cc8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosGsChangeScreenOffset(m, c, r); }
 void lift_d1::set_nowloadingflag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c30d0u); e.si(2, nb::set_nowloadingflag(e.i(4), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
@@ -3010,6 +3034,4 @@ void a6ad::iosGetIopTotalMemSize(uint8_t *, R5900Context *c, PS2Runtime *) { Ent
 void iosGetIopTotalMemSize_0x1cb630(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::iosGetIopTotalMemSize(m, c, r); }
 void lift_d1::iosWaitIopSema(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cb660u); nb::iosWaitIopSema(e.i(29)); }
 void iosWaitIopSema_0x1cb660(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosWaitIopSema(m, c, r); }
-void lift_d1::iosSignalIopSema(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cb680u); e.sf(0, nb::iosSignalIopSema(e.i(29))); }
-void iosSignalIopSema_0x1cb680(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosSignalIopSema(m, c, r); }
 #endif

@@ -4,6 +4,31 @@
 
 namespace nb
 {
+// getAnimObjResource (0x10b70b8)
+int32_t getAnimObjResource(gptr<S3466> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    const uint32_t n1 = p1->p_0000;
+    const int32_t n2 = n1 & 0x3ffffu;
+    const uint32_t p2 = n2 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n2));
+    uint32_t p3{};
+    if (p2 != 0 && p2 != g::i32_001e0ed4)
+        p3 = at<int32_t>(p2 + 16) + (n1 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p2 + 8) + 12);
+    else
+        p3 = 0;
+    uint32_t p4{};
+    if (at<int32_t>(p3 + 12) != 0)
+    {
+        p4 = at<int32_t>(p3 + 12);
+        return at<int32_t>(p4 + 32);
+    }
+    uint32_t nd{};
+    float xd{};
+    slot::iosJumpRecoverPoint(g::a_01193330, at<int32_t>(p3), n1, 0, 0, 0, 0, 0, fr, xd, nd, 0x10b7140u);
+    p4 = at<int32_t>(p3 + 12);
+    return at<int32_t>(p4 + 32);
+}
+
 // GetMotionNS_RootInfo (0x10b7240)
 void GetMotionNS_RootInfo(gptr<S3508> p1, gptr<S3515> p2, gptr<S3509> p3, int32_t n1, float x1, float x2, float x3, uint32_t sp)
 {
@@ -4603,90 +4628,11 @@ int32_t DebugGetParentCharColAttr(gptr<S3851> p1, gptr<S1105> p2, uint32_t sp)
     return 1;
 }
 
-// PredictMotionGeometryPotential (0x10c20c8)
-int32_t PredictMotionGeometryPotential(gptr<S1518> p1, gptr<S3856> p2, int32_t n1, float x1, float x2, uint32_t sp, float &r_f0)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 144;
-    float x3{}, x4{}, xd{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{};
-    uint32_t nd{}, p3{}, p4{};
-    int32_t n2{}, n3{}, n4{}, n5{};
-    uint64_t w1{};
-    q128 q1{};
-    x3 = fin(x2);
-    x4 = fin(x1);
-    n2 = slot::GetMotionResourceFrames(n1 + 80, fr, xd, nd, 0x10c210cu);
-    if (x4 >= 0.0f)
-    {
-        x5 = (float)n2;
-        if (x5 < x4)
-        {
-            x6 = 0.0f;
-            goto L_10c21d4;
-        }
-    }
-    else
-    {
-        x1 = 0.0f;
-        x5 = (float)n2;
-    }
-    slot::GetMotionRootFloatFrame(fr, n1 + 80, x1, fr, xd, nd, 0x10c2154u);
-    n3 = slot::GetMotionRootDirInfo(fr + 32, n1 + 80, x1, fr, xd, nd, 0x10c2168u);
-    if (n3 == 0)
-    {
-        at<float>(fr + 32) = 0.0f;
-        at<float>(fr + 36) = 0.0f;
-        at<float>(fr + 40) = 0.0f;
-        at<float>(fr + 44) = 1.0f;
-    }
-    if (!(x3 >= 0.0f && x5 > x3))
-        x2 = x5;
-    slot::GetMotionRootFloatFrame(fr + 16, n1 + 80, x2, fr, xd, nd, 0x10c21a8u);
-    n4 = slot::GetMotionRootDirInfo(fr + 48, n1 + 80, x2, fr, x6, nd, 0x10c21bcu);
-    w1 = vu.hget(3);
-    if (n4 == 0)
-    {
-        at<float>(fr + 48) = 0.0f;
-        at<float>(fr + 52) = 0.0f;
-        at<float>(fr + 56) = 0.0f;
-        at<float>(fr + 60) = 1.0f;
-    }
-    if (fin(x2) >= fin(x1))
-    {
-        p3 = fr + 16;
-        x7 = at<float>(p3 + 4);
-        x8 = at<float>(p3 + 8);
-        x9 = at<float>(p3 + 12);
-        p4 = fr;
-        x10 = at<float>(p4 + 4);
-        x11 = at<float>(p4 + 8);
-        p2->f32_0000 = vusub(fin(at<float>(p3)), fin(at<float>(p4)));
-        p2->f32_0004 = vusub(fin(x7), fin(x10));
-        p2->f32_0008 = vusub(fin(x8), fin(x11));
-        p2->f32_000c = x9;
-        p2->i32_000c = 0;
-        n5 = slot::DivQuaternion(p1, fr + 32, fr + 48, fr, x6, nd, 0x10c2214u);
-        vu.hset(3, w1);
-        r_f0 = x6;
-        return n5;
-    }
-L_10c21d4:;
-    q1 = g::q_001e0f90;
-    p2->q_0000 = q1;
-    p1->f32_0000 = 0.0f;
-    p1->f32_0004 = 0.0f;
-    p1->f32_0008 = 0.0f;
-    p1->f32_000c = 1.0f;
-    w1 = q1.hi;
-    n5 = g::a_001e0f90;
-    vu.hset(3, w1);
-    r_f0 = x6;
-    return n5;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::getAnimObjResource(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10b70b8u); e.si(2, nb::getAnimObjResource(e.i(4), e.i(29))); }
+void getAnimObjResource_0x10b70b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getAnimObjResource(m, c, r); }
 void lift_d1::GetMotionNS_RootInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10b7240u); nb::GetMotionNS_RootInfo(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.f(13), e.f(14), e.i(29)); }
 void GetMotionNS_RootInfo_0x10b7240(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetMotionNS_RootInfo(m, c, r); }
 void lift_d1::GetMotionNS_RootShiftInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10b72f8u); nb::GetMotionNS_RootShiftInfo(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.i(29)); }
@@ -4914,5 +4860,4 @@ void lift_d1::GetParentCharColAttr(uint8_t *, R5900Context *c, PS2Runtime *) { E
 void GetParentCharColAttr_0x10c1f90(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetParentCharColAttr(m, c, r); }
 void a7ad::DebugGetParentCharColAttr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10c2010u); e.si(2, nb::DebugGetParentCharColAttr(e.i(4), e.i(5), e.i(29))); }
 void DebugGetParentCharColAttr_0x10c2010(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::DebugGetParentCharColAttr(m, c, r); }
-void PredictMotionGeometryPotential_0x10c20c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10c20c8u); float r1; e.si(2, nb::PredictMotionGeometryPotential(e.i(4), e.i(5), e.i(6), e.f(12), e.f(13), e.i(29), r1)); e.sf(0, r1); }
 #endif

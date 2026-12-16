@@ -535,6 +535,7 @@
 0012c208 atof | v0 | v0 | -
 0012c220 atol | v0 | v0 | -
 0012c240 sub_0012C240 | v0 | v0 | -
+0012c470 _dtoa_r | v0 | v0 | -
 0012d7f0 sub_0012D7F0 | - | - | -
 0012d850 __sfmoreglue | v0 | v0 | -
 0012d8c8 __sfp | v0 | - | -
@@ -2798,7 +2799,10 @@
 01147bc8 GetTwoWayLinkData | v0 | v0 | -
 01147d78 manager_sub_01147D78 | v0 | - | -
 01147e88 kbInit | - | - | -
+01147f80 manager_sub_01147F80 | - | - | -
+01148548 manager_sub_01148548 | v0 | - | -
 01148d38 manager_sub_01148D38 | - | - | -
+01148ec8 manager_sub_01148EC8 | - | - | -
 01149028 manager_sub_01149028 | - | - | -
 01149350 mcWrite | v0 | v0 | -
 011493d8 mcRead | v0 | v0 | -
@@ -6177,11 +6181,13 @@
 0141e680 set_debug_camera_move_diff | - | - | -
 0141e698 check_and_boot_boss_subjective_camera_lws_animation | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0141e9a8 constructor_game_camera | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
+0141ea78 gamecore_sub_0141EA78 | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0141ecf0 gamecore_sub_0141ECF0 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf10.y vf10.z vf10.w
 0141f098 gamecore_sub_0141F098 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0141f568 gamecore_sub_0141F568 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0141f840 gamecore_sub_0141F840 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0141fb88 gamecore_sub_0141FB88 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w
+0141fea0 gamecore_sub_0141FEA0 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x
 0141ff70 gamecore_sub_0141FF70 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01420238 gamecore_sub_01420238 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01420418 gamecore_sub_01420418 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -6191,7 +6197,11 @@
 01420cf0 gamecore_sub_01420CF0 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x
 01420ee8 gamecore_sub_01420EE8 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x
 01421588 gamecore_sub_01421588 | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
+01421a68 gamecore_sub_01421A68 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x
+014220d8 gamecore_sub_014220D8 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x
+01422410 gamecore_sub_01422410 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x
 014225a8 gamecore_sub_014225A8 | - | vi1 vi2 vi3 vi4 vi15 vf1.w | vi1 vi2 vi3 vi4 vi15 vf1.w
+01422710 gamecore_sub_01422710 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x
 01422d38 gamecore_sub_01422D38 | - | - | -
 01422e90 gamecore_sub_01422E90 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.w vf24.w vf26.x
 01423410 gamecore_sub_01423410 | - | - | -
@@ -6208,6 +6218,7 @@
 01424c68 update_by_yaw_pitch_mode_common_camera_data | - | vf10.y vf10.z vf10.w | vf10.y vf10.z vf10.w
 01424cb8 update_by_cam_and_look_at_posi_mode_common_camera_data | f0 | - | -
 01424d40 flush_game_camera | - | - | -
+01424d58 doit_game_camera | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01424e18 reset_game_camera | v0 | - | -
 01424e28 get_game_camera_cur_mode | v0 | v0 | -
 01424e30 is_reset_or_lws_movie_game_camera | v0 | v0 | -

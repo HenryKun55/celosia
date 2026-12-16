@@ -4,6 +4,16 @@
 
 namespace nb
 {
+// GetCollisionDBLastPointOnCurrentPlane (0x1128760)
+int32_t GetCollisionDBLastPointOnCurrentPlane(int32_t n1, int32_t n2, int32_t n3, uint32_t sp, float &r_f0)
+{
+    uint32_t nd{};
+    float x1{};
+    const int32_t n4 = slot::manager_sub_01118B88(n1, n2, n3, 1, sp, x1, nd, 0x0u);
+    r_f0 = x1;
+    return n4;
+}
+
 // ChangeCollisionResourceAttribute (0x1128778)
 uint64_t ChangeCollisionResourceAttribute(gptr<S5289> p1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6)
 {
@@ -4965,57 +4975,11 @@ L_1136bc4:;
     return n2;
 }
 
-// CheckCylinderVolumeWithInverseMatrix (0x1136be0)
-int32_t CheckCylinderVolumeWithInverseMatrix(gptr<S5542> p1, gptr<S5543> p2, gptr<S5544> p3, uint32_t sp, float &r_f0)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 16;
-    const float x1 = fin(p2->f32_0000);
-    const float x2 = fin(p2->f32_0004);
-    const float x3 = fin(p2->f32_0008);
-    const float x4 = fin(p2->f32_000c);
-    const float x5 = p1->f32_0004;
-    const float x6 = p1->f32_0008;
-    const float x7 = p1->f32_000c;
-    const float x8 = p1->f32_0014;
-    const float x9 = p1->f32_0018;
-    const float x10 = p1->f32_001c;
-    const float x11 = p1->f32_0024;
-    const float x12 = p1->f32_0028;
-    const float x13 = p1->f32_002c;
-    const float x14 = p1->f32_0034;
-    const float x15 = p1->f32_0038;
-    const float x16 = p1->f32_003c;
-    at<float>(fr) = vuadd(vuadd(vuadd(vumul(fin(p1->f32_0000), x1), vumul(fin(p1->f32_0010), x2)), vumul(fin(p1->f32_0020), x3)), vumul(fin(p1->f32_0030), x4));
-    at<float>(fr + 4) = vuadd(vuadd(vuadd(vumul(fin(x5), x1), vumul(fin(x8), x2)), vumul(fin(x11), x3)), vumul(fin(x14), x4));
-    at<float>(fr + 8) = vuadd(vuadd(vuadd(vumul(fin(x6), x1), vumul(fin(x9), x2)), vumul(fin(x12), x3)), vumul(fin(x15), x4));
-    at<float>(fr + 12) = vuadd(vuadd(vuadd(vumul(fin(x7), x1), vumul(fin(x10), x2)), vumul(fin(x13), x3)), vumul(fin(x16), x4));
-    const float x17 = fin(at<float>(fr + 4));
-    const uint32_t n1 = fin(p3->f32_0004) > x17 || !(x17 <= fin(p3->f32_0008)) ? 0 : 1;
-    const uint32_t p4 = fr;
-    const float x18 = fin(at<float>(p4));
-    const float x19 = fin(at<float>(p4 + 8));
-    const float x20 = at<float>(p4 + 12);
-    const float x21 = vumul(x19, x19);
-    const float x22 = fin(p3->f32_0000);
-    const float x23 = x22 * x22;
-    int32_t n2{};
-    if (fin(asfloat((uint32_t)(asint(vuadd(vumul(x18, x18), x21)) | 0))) < x23)
-    {
-        n2 = (int32_t)(n1 != 0);
-        vu.hset(2, (uint64_t)(uint32_t)asint(x21) | sx64(asint(x20)) << 32);
-        r_f0 = x23;
-        return n2;
-    }
-    n2 = 0;
-    vu.hset(2, (uint64_t)(uint32_t)asint(x21) | sx64(asint(x20)) << 32);
-    r_f0 = x23;
-    return n2;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::GetCollisionDBLastPointOnCurrentPlane(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1128760u); float r1; e.si(2, nb::GetCollisionDBLastPointOnCurrentPlane(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
+void GetCollisionDBLastPointOnCurrentPlane_0x1128760(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCollisionDBLastPointOnCurrentPlane(m, c, r); }
 void lift_d1::ChangeCollisionResourceAttribute(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1128778u); e.sl(2, nb::ChangeCollisionResourceAttribute(e.i(4), e.l(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10))); }
 void ChangeCollisionResourceAttribute_0x1128778(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ChangeCollisionResourceAttribute(m, c, r); }
 void lift_d1::GetCollisionResource(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11287d0u); e.si(2, nb::GetCollisionResource(e.i(4))); }
@@ -5243,6 +5207,4 @@ void CheckEllipticalSphereVolumeShape_0x11366c0(uint8_t *, R5900Context *c, PS2R
 void CheckEllipticalCylinderVolumeShapeWithInverseMatrix_0x1136858(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1136858u); float r1; e.si(2, nb::CheckEllipticalCylinderVolumeShapeWithInverseMatrix(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::CheckEllipticalCylinderVolumeShape(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1136a00u); float r1; e.si(2, nb::CheckEllipticalCylinderVolumeShape(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
 void CheckEllipticalCylinderVolumeShape_0x1136a00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CheckEllipticalCylinderVolumeShape(m, c, r); }
-void a6ad::CheckCylinderVolumeWithInverseMatrix(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1136be0u); float r1; e.si(2, nb::CheckCylinderVolumeWithInverseMatrix(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
-void CheckCylinderVolumeWithInverseMatrix_0x1136be0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::CheckCylinderVolumeWithInverseMatrix(m, c, r); }
 #endif
