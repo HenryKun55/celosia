@@ -1089,17 +1089,17 @@ void debugLineObjectCreateAndSetAttributreIfChange(int32_t n1, int32_t n2, int32
     if (p1 != 0xffffffffu)
     {
         const float x9 = x8 * 255.0f;
-        const int32_t n4 = 2.1474836e+09f > x9 ? int32_t(toint(x9)) : int32_t(toint(x9 - 2.1474836e+09f) | 0x80000000u);
+        const int32_t n4 = 2.1474836e+09f > x9 ? int32_t(toint(x9)) : int32_t(toint(psub(x9, 2.1474836e+09f)) | 0x80000000u);
         const float x10 = x7 * 255.0f;
-        const int32_t n5 = 2.1474836e+09f > x10 ? int32_t(toint(x10)) : int32_t(toint(x10 - 2.1474836e+09f) | 0x80000000u);
+        const int32_t n5 = 2.1474836e+09f > x10 ? int32_t(toint(x10)) : int32_t(toint(psub(x10, 2.1474836e+09f)) | 0x80000000u);
         const float x11 = x6 * 255.0f;
-        const int32_t n6 = 2.1474836e+09f > x11 ? int32_t(toint(x11)) : int32_t(toint(x11 - 2.1474836e+09f) | 0x80000000u);
+        const int32_t n6 = 2.1474836e+09f > x11 ? int32_t(toint(x11)) : int32_t(toint(psub(x11, 2.1474836e+09f)) | 0x80000000u);
         const float x12 = x5 * 128.0f;
         uint64_t w1{};
         if (2.1474836e+09f > x12)
             w1 = sx64(toint(x12)) << 32;
         else
-            w1 = sx64(toint(x12 - 2.1474836e+09f) | 0x80000000u) << 32;
+            w1 = sx64(toint(psub(x12, 2.1474836e+09f)) | 0x80000000u) << 32;
         if (!(at<uint64_t>(p1 + 48) != ((uint64_t)(uint32_t)n4 | 0x3f80000000000000ull | (sx64(n5) << 32 >> 16 | sx64(n6) << 32 >> 24) | w1 >> 8)))
         {
             const uint64_t w2 = at<uint64_t>(p1 + 64);
@@ -1120,17 +1120,17 @@ void debugLineObjectCreateAndSetAttributreIfChange(int32_t n1, int32_t n2, int32
     at<uint64_t>(p2 + 32) = 0x1000000000008003ull;
     at<uint64_t>(p2 + 40) = 0xeull;
     at<int32_t>(p2 + 12) = 0;
-    const int32_t n7 = 2.1474836e+09f > x13 ? int32_t(toint(x13)) : int32_t(toint(x13 - 2.1474836e+09f) | 0x80000000u);
+    const int32_t n7 = 2.1474836e+09f > x13 ? int32_t(toint(x13)) : int32_t(toint(psub(x13, 2.1474836e+09f)) | 0x80000000u);
     const float x14 = x7 * 255.0f;
-    const int32_t n8 = 2.1474836e+09f > x14 ? int32_t(toint(x14)) : int32_t(toint(x14 - 2.1474836e+09f) | 0x80000000u);
+    const int32_t n8 = 2.1474836e+09f > x14 ? int32_t(toint(x14)) : int32_t(toint(psub(x14, 2.1474836e+09f)) | 0x80000000u);
     const float x15 = x6 * 255.0f;
-    const int32_t n9 = 2.1474836e+09f > x15 ? int32_t(toint(x15)) : int32_t(toint(x15 - 2.1474836e+09f) | 0x80000000u);
+    const int32_t n9 = 2.1474836e+09f > x15 ? int32_t(toint(x15)) : int32_t(toint(psub(x15, 2.1474836e+09f)) | 0x80000000u);
     const float x16 = x5 * 128.0f;
     uint64_t w5{};
     if (2.1474836e+09f > x16)
         w5 = sx64(toint(x16)) << 32;
     else
-        w5 = sx64(toint(x16 - 2.1474836e+09f) | 0x80000000u) << 32;
+        w5 = sx64(toint(psub(x16, 2.1474836e+09f)) | 0x80000000u) << 32;
     at<uint64_t>(p2 + 48) = (uint64_t)(uint32_t)n7 | 0x3f80000000000000ull | (sx64(n8) << 32 >> 16 | sx64(n9) << 32 >> 24) | w5 >> 8;
     const uint64_t w6 = sx64(n2 + 1) << 17;
     at<uint64_t>(p2 + 56) = 1ull;
@@ -1665,7 +1665,7 @@ uint32_t manager_sub_01093E50(int32_t n1, int32_t n2, int32_t n3, int32_t n4, in
         for (;;)
         {
             tick(32);
-            const float x1 = fdiv(((float)n7 + 1.0f) * 3.1415925f, 12.0f);
+            const float x1 = fdiv(padd((float)n7, 1.0f) * 3.1415925f, 12.0f);
             vu.hset(2, w1);
             float x2{};
             slot::iosGetSinf(x1, x2, nd, 0x1094040u);
@@ -1838,7 +1838,7 @@ int32_t manager_sub_010942D0(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int
             tick(32);
             at<uint64_t>(p3) = w5;
             at<uint64_t>(p3 + 8) = 0xdf00000004ull;
-            const float x1 = fdiv((float)n9, 9.0f) + -0.5f;
+            const float x1 = padd(fdiv((float)n9, 9.0f), -0.5f);
             int32_t n10 = 0;
             p4 = p3 + 16;
             for (;;)
@@ -2720,18 +2720,18 @@ uint32_t debugLineObjectCreateAttributre(int32_t n1, int32_t n2, int32_t n3, flo
     at<uint64_t>(p1 + 32) = 0x1000000000008003ull;
     at<uint64_t>(p1 + 40) = 0xeull;
     at<int32_t>(p1 + 12) = 0;
-    const int32_t n4 = 2.1474836e+09f > x5 ? int32_t(toint(x5)) : int32_t(toint(x5 - 2.1474836e+09f) | 0x80000000u);
+    const int32_t n4 = 2.1474836e+09f > x5 ? int32_t(toint(x5)) : int32_t(toint(psub(x5, 2.1474836e+09f)) | 0x80000000u);
     const float x6 = fin(x3) * 255.0f;
-    const int32_t n5 = 2.1474836e+09f > x6 ? int32_t(toint(x6)) : int32_t(toint(x6 - 2.1474836e+09f) | 0x80000000u);
+    const int32_t n5 = 2.1474836e+09f > x6 ? int32_t(toint(x6)) : int32_t(toint(psub(x6, 2.1474836e+09f)) | 0x80000000u);
     const float x7 = fin(x2) * 255.0f;
-    const int32_t n6 = 2.1474836e+09f > x7 ? int32_t(toint(x7)) : int32_t(toint(x7 - 2.1474836e+09f) | 0x80000000u);
+    const int32_t n6 = 2.1474836e+09f > x7 ? int32_t(toint(x7)) : int32_t(toint(psub(x7, 2.1474836e+09f)) | 0x80000000u);
     float x8 = fin(x4) * 128.0f;
     uint64_t w1{};
     if (2.1474836e+09f > x8)
         w1 = sx64(toint(x8)) << 32;
     else
     {
-        x8 = x8 - 2.1474836e+09f;
+        x8 = psub(x8, 2.1474836e+09f);
         w1 = sx64(toint(x8) | 0x80000000u) << 32;
     }
     at<uint64_t>(p1 + 48) = (uint64_t)(uint32_t)n4 | 0x3f80000000000000ull | (sx64(n5) << 32 >> 16 | sx64(n6) << 32 >> 24) | w1 >> 8;
