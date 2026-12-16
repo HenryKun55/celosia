@@ -62,11 +62,50 @@ GetMotionFloatFrameNoCaribration, the generated code against motion_core), with 
 | iosGetSinCosf (formats 2 / 13 through the slot) writes the header | a guest call changes the header under the loop |
 | a random header pointer | low RAM, past 32 MB |
 
-@PROOF@
+Paths and hazards reached in the 60 000-case run: the header through host pointers 29 019 calls / the guest view 3 062; the
+arrays host 27 616 / guest view 4 465; arrays tested again after the header changed 2 477; the slot (formats 2 / 13, unknown
+words) 15 670 keys, inline 820 284; every hazard ~6 900 times; 1 744 jumps to a word that names no case, on both sides at the
+same key. Every generated branch of the three functions reached both ways.
+
+Mutants (3 000 cases a function each), all caught:
+
+| mutant | what | differ |
+|---|---|---:|
+| 1 | the arrays not tested again when the header changes | 236 |
+| 2 | the header's range test 0x10 bytes, not 0x18 | 144 |
+| 3 | the channel words' range n bytes, not 4n | 18 |
+| 4 | the arrays' range one entry short | 9 |
+| 5 | the header's +8 / +0x10 not read again after a key | 236 |
+| 6 | format 13 (iosGetSinCosf) decoded inline on the local register file | 576 |
+| 7 | the table word kept from an earlier key | 63 |
+
+The proof chain on the final code (tools/nb27_chk.sh, tag c, at 62be57fb):
+
+| check | cases | result |
+|---|---:|---|
+| nb27_viewcheck | 60 000 (3 x 20 000) | **0 differ**; mutants 1-7 all caught |
+| nb26_d3curvecheck | 50 000 (23 870 in the contract) | 0 differ; mutants 1-5: 1 426 / 252 / 1 625 / 1 625 / 281 differ |
+| nb23_curvecheck | 30 000 | 0 differ; mutants 1-15 all caught (4 to 4 000 differ) |
+| nb24_motioncheck | 100 000 a function (500 000) | 0 differ; 54 generated branch ways, none unreached; every native path reached |
+| nb25_motioncheck | 80 000 a function (320 000) | 0 differ; 32 branch ways, none unreached |
+| nb24_motioncheck mutants 1 / 3 (their text is in the changed code: the loop's test, format 2 inline) | 2 000 a function | @NB24MUT@ |
+| nb24 host bench | 100 000 iters | native / generated 0.99-1.63x, native / NB23 1.03-1.99x (as NB24-NB26; host load 70-100, so no old-vs-new claim) |
+
+tools/nb24_motioncheck.py: mutant 1's text follows the loop's new form (the test is the same).
 
 ## 3. Builds and gates
 
-@BUILDS@
+| build | what | errors / overlap | sp-based NEON | room | size text | elf / vpk |
+|---|---|---|---|---|---:|---|
+| nb27a | ade320de (View fallbacks inline; no LiveArea art) | 0 / 0 | 0 of 2 322 | 0001e000 | 21 089 552 | 37 506 860 / 13 475 200 |
+| **nb27b** | **62be57fb (the fallbacks out of line, cold)** | **0 / 0** | **0 of 2 322** | **0001e000** | **21 086 904** | **37 506 544 / 14 424 760** |
+
+nb27b's text is -324 bytes on nb26b's 21 087 228: keys<true> / keys<false> 0x3b50 bytes each (nb26b 0x3bc0), View::guest8 /
+guest32 0x22 / 0x20; Eval<LocalFile>::exactBody unchanged (0x4396). PS2X_VITA_RELA OFF; art: 13 of 13 files byte-equal to
+install-gp1's VPK (art_local); nb_check 0 faults (1 311 forwards); co1_reach 0 wrong (1 287 left out, 174 must stay);
+nb11_retire --check 251 functions, 0 paths.
+
+Nothing new became dead: curveKey no longer calls body<true>, but body<P> stays for the slot (run<P>), and fast() for D3.
 
 ## 4. Vita3K
 
