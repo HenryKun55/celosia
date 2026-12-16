@@ -10,7 +10,7 @@ muted, 240 MHz), deleted at the end of the round.
   invalidation hooks in the module system; this round codes the per-call view, which is exact by construction (section 1), and
   leaves the rest written down (section 6).
 - **The total goes down by 7 only** (409 251 -> 409 244): the loop's guest reads become one host path plus three out-of-line
-  guest-view fallbacks (for a header or arrays not in main RAM, which no loaded motion has but the contract allows).
+  guest-view reads (for a header or arrays not in main RAM, which no loaded motion has but the contract allows).
 - **nb27a had no LiveArea art** (the worktree had no PS2Recomp/ps2xRuntime/vita/art_local, git-ignored): its VPK was 13.5 MB.
   art_local copied from the zl4 worktree; nb27b (the committed tree) has 13 of 13 art files byte-equal to install-gp1.
 - **nb27a's keys<> grew** (0x3bc0 -> 0x40a0 bytes each: the guest-view fallbacks inline). 62be57fb moved them out of line and
@@ -19,7 +19,9 @@ muted, 240 MHz), deleted at the end of the round.
   the 32 MB top (3, 4), and mutant 6 (format 3's key sent to the slot) is equivalent under the contract (the slot is the same
   exact decode). The hazards now end the arrays in the last 16 bytes / words below 32 MB, and mutant 6 is format 13 inline
   (iosGetSinCosf from the local register file); all runs below are with them.
-- **The host was loaded** (1-minute load 22-102 through the round, other projects): the A/B gate is < 10 (section 4).
+- **The host was loaded** (1-minute load 18-153 through the round, other projects): the boss route was starved twice (4 159 /
+  7 596 frames, the kill not reached), areas12 made 10 of 12 changes, boot 1 needed ten tries (one FROZE on the card menu during
+  a 7.6 s host stall, section 4); the A/B gate is < 10: pending.
 
 ## 1. What step 3 is and what this round coded
 
@@ -109,13 +111,32 @@ Nothing new became dead: curveKey no longer calls body<true>, but body<P> stays 
 
 ## 4. Vita3K
 
-@V3K@
+nb27b, 240 MHz, muted, one Vita3K at a time in a shared heavy slot, memcap V3K_CAP_MB 6144 (none hit it); sheets/ in the kit,
+every one looked at. The host was loaded by other projects through the whole validation (1-minute load 18-153):
+
+| check | run | host load (1 min, start / end) | frames | result |
+|---|---|---|---:|---|
+| boss route, 2 400 s | boss_nb27b_1 | 55 / 98 (peaks 118) | 4 159 | starved (Vita3K 30-40 s a frame): Wander at the route's start, Agro; no fault |
+| boss route again, 2 400 s | boss_nb27b_2 | 20 / 114 (peaks 139) | 7 596 | the shrine, Agro, the ride, **the fight on Valus** (Wander climbing his back, the colossus animating); the kill (nb26b: frame 19 819) not reached: starved |
+| title, 150 s | t_nb27b | 72 / 45 | 3 738 | the hawk, the cliffs, the rider through the forest, Agro (up to 60 fps) |
+| 12 area changes, 800 s | a_nb27b_areas | 45 / 89 | 10 454 | **10** of 12 changes (starved late); the loading screen, the shrine, the plains with Agro and Wander, the bridge fog, shadows |
+| Load Game boot 1 | bl3_nb27b_1_1-5, bl3_nb27b2_1_1-5 | 31-153 | | first five tries HOSTLOAD:SHORT (load 60-93: still loading, frames advancing); rerun: SHORT, **FROZE** (1_2, load 153: still on the card menu, no world load, a 7.6 s whole-process wall-clock gap logged by [resume]: the inputs were eaten by the host stall), SHORT (menu again), SHORT, **OK** (1_5, load 31: 185 frames in the last 15 s, the shrine) |
+| Load Game boot 2 | bl3_nb27b_2_1-3 | 34-71 | | SHORT (one 6 s hang report: the game thread in a frame, pc 0x140f3e0, then frames go on), SHORT (one 6 s report, pc 0x1b2d08, then frames go on; nb26b's boot 2_2 had one too), **OK** (2_3: 145 frames in the last 15 s) |
+| Load Game boot 3 | bl3_nb27b_3_1 | 36 | | **OK** (100 frames in the last 15 s) |
+
+Every run: 0 Unhandled / x1dead / floor / Vita3K crash words. heap_gate OK on every run that loaded the world (arena peaks
+74-103 MB, 0 alloc fails); FAIL "no [t1] alloc line" on the two boot tries that never left the card menu (1_2, 1_3 of the rerun).
+
+The FROZE try never reached the world (no motion code ran in it); the boss and areas runs, which run the keys loop thousands
+of times a frame, show no fault. The hang reports are the in-game watchdog's 6 s mark during host stalls; the game went on.
+
+A/B against nb26b: **pending - host loaded** (load 18-153 through the validation; the gate is < 10).
 
 ## 5. grand_total
 
 409 251 (nb26, aaab2488) -> **409 244** (tools/grand_total.py --rev HEAD): overrides other ram 45 118 -> 45 111 (-7). motion_core.h: the loop's
-seven guest reads (+8 twice, +0x14, +0x10 twice, the format byte, the channel word) are three guest-view fallbacks in View (one
-of each kind) and one range test; curveKey's table word is a host read.
+seven guest reads (+8 twice, +0x14, +0x10 twice, the format byte, the channel word) are two out-of-line guest-view reads in View
+(a word, a byte) and one range test; curveKey's table word is a host read.
 
 ## 6. What is left (step 3's rest, docs/nb26_motion_view_design.md)
 
@@ -132,4 +153,9 @@ of each kind) and one range test; curveKey's table word is a host read.
 
 ## 7. Kit
 
-@KIT@
+build/agent-scratch/nb27-kit (in the main repository): nb27b.vpk ce0dbc44a0fd11f4e8896e12b7d9784e, nb27b.elf
+d10874af26a6630cd4da45a0a3497660, nb27b.eboot 8933b24fd16eca85d9d697819abf3adc (md5.txt), nb27b.map; checks/ (the proof chain's
+outputs, tag c: viewcheck27, d3curvecheck, curvecheck23, motioncheck24 / 25 + nb24 mutants 1 / 3, the bench; nbcheck, co1reach,
+nb11retire, gates-nb27a / -nb27b, art-nb27b, grandtotal at nb26 / 62be57fb); scripts/ (valnb27, rerun, one, b, bw, build, sync,
+setup, gates, art); val/ (val.log, bl3 logs, heap gates, fcheck, the run loads, the two hang reports, the FROZE try's err tail);
+sheets/ (boss x2, title, areas, the boots). Host proof chain: tools/nb27_chk.sh; the new check: tools/nb27_viewcheck.py.
