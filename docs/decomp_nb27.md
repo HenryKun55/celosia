@@ -6,7 +6,20 @@ muted, 240 MHz), deleted at the end of the round.
 
 ## 0. Problems first
 
-@PROBLEMS@
+- **Only step 3's first part is coded.** The view kept across calls (the design's whole point for speed) needs a census build and
+  invalidation hooks in the module system; this round codes the per-call view, which is exact by construction (section 1), and
+  leaves the rest written down (section 6).
+- **The total goes down by 7 only** (409 251 -> 409 244): the loop's guest reads become one host path plus three out-of-line
+  guest-view fallbacks (for a header or arrays not in main RAM, which no loaded motion has but the contract allows).
+- **nb27a had no LiveArea art** (the worktree had no PS2Recomp/ps2xRuntime/vita/art_local, git-ignored): its VPK was 13.5 MB.
+  art_local copied from the zl4 worktree; nb27b (the committed tree) has 13 of 13 art files byte-equal to install-gp1.
+- **nb27a's keys<> grew** (0x3bc0 -> 0x40a0 bytes each: the guest-view fallbacks inline). 62be57fb moved them out of line and
+  cold; nb27b's keys<> are 0x3b50 (-112 bytes each on nb26b) and every check below ran on that code.
+- **The first nb27_viewcheck mutant runs let 3 / 4 / 6 pass**: the hazards never put the arrays within a call's few channels of
+  the 32 MB top (3, 4), and mutant 6 (format 3's key sent to the slot) is equivalent under the contract (the slot is the same
+  exact decode). The hazards now end the arrays in the last 16 bytes / words below 32 MB, and mutant 6 is format 13 inline
+  (iosGetSinCosf from the local register file); all runs below are with them.
+- **The host was loaded** (1-minute load 22-102 through the round, other projects): the A/B gate is < 10 (section 4).
 
 ## 1. What step 3 is and what this round coded
 
@@ -61,7 +74,7 @@ GetMotionFloatFrameNoCaribration, the generated code against motion_core), with 
 
 ## 5. grand_total
 
-409 251 (nb26, aaab2488) -> **@GT@** (tools/grand_total.py --rev HEAD): overrides other ram @GTRAM@. motion_core.h: the loop's
+409 251 (nb26, aaab2488) -> **409 244** (tools/grand_total.py --rev HEAD): overrides other ram 45 118 -> 45 111 (-7). motion_core.h: the loop's
 seven guest reads (+8 twice, +0x14, +0x10 twice, the format byte, the channel word) are three guest-view fallbacks in View (one
 of each kind) and one range test; curveKey's table word is a host read.
 
