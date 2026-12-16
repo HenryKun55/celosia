@@ -1,0 +1,5 @@
+# zl6_notentered.txt (round ZL6, docs/decomp_zl6.md section 2; tools/nb_decomp.py midentry(), ZL6_NOTENTERED): labels co1_reach.cross()
+# names "entered from outside" whose only evidence is an address that tools/co1_reach.py taken_addresses() pairs from a lui and an addiu
+# 1-15 instructions apart. Each was read in the MIPS: the value is never built, or never jumped through. No word of the ELF holds it.
+# label  function  the pairs, and why they are not this address
+00130060 _strtod_r  three lui s0,0x13 / addiu a0,s0,0x60 pairs. SetTextureWithFrameBuffer 106594/1065bc and SetDrawnTextureEnvironment 10670c/106734: `addiu s0,s0,0x1FD0` / `0x2100` and `or s0,s0,0x20000000` lie between them, a0 = 0x20131FD0 + 0x60 / 0x20132100 + 0x60 (uncached GS environment structs), data for func_113F10. Sync 105c58/105c64: the lui is the delay slot of a `b` to 105c84; 105c64 is reached only from the beqz at 105c38, where s0 = (0x140000 - 0x14A0) | 0x20000000, a0 = 0x2013EBC0, data for func_114080. Never 0x130060, never a jump target.

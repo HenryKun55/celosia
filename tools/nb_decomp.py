@@ -2396,8 +2396,7 @@ class Decomp:
         hosts = set(N5.read_hosts(os.path.join(REPO, 'docs/n5_hosts.txt')))
         hosts |= D.hostslots
         if D.co:  # round NB3: a function another one jumps into the middle of (co1_reach.py cross(): a native has no labels) is never written
-            import co1_reach as CR
-            hosts |= {CR.entry(s) for s in CR.cross(main_repo() + '/build/agent-scratch/x1/runner')}
+            hosts |= midentry()
         if D.co:  # round NB3: a BLOCK function too; the areas of rounds still open (D.open) stay theirs
             # BLOCK functions in these address ranges are left out (NB3_SKIP=lo-hi,... hex). Default since round NB5: none. Round NB3 left out
             # GAMECORE from 0x1150000 on: converted there, the boot stopped on a black screen. The cause (docs/decomp_nb5.md): the boot menu
@@ -3323,6 +3322,39 @@ def write(D, holders):
     return inl
 
 
+_CROSS = None
+
+
+def midentry():
+    """the functions another one enters in the middle (co1_reach.py cross(): a native has no labels): never written.
+    Round ZL6 (docs/decomp_zl6.md section 2), ZL6_MIDENTRY (default 1; 0: zl5's set, byte for byte):
+      - a recompiler chunk `entry_<start>_0x<end>` (code between two symbols) is entered at <start>, its own start: co1_reach.entry() reads
+        <end>, the next function's address, so cross() named the chunk's start a label "in the middle" and held the function at <end>
+        (__moddi3: held for entry_123820_0x123a18's own start 0x123820). Its start is not a label of the middle, and the function held is
+        the chunk (a label past its start), never the one at <end>.
+      - ZL6_NOTENTERED=<file> (hex label, '#' reason): labels whose only evidence of an entry is an address some code builds and never
+        jumps through (co1_reach.taken_addresses() takes every lui + addiu pair of a 16-instruction window); each line says why. A native
+        entered there anyway stops the run loudly (nb_entry.h badEntry)."""
+    import co1_reach as CR
+    global _CROSS
+    if _CROSS is None:
+        _CROSS = CR.cross(main_repo() + '/build/agent-scratch/x1/runner')
+    c = _CROSS
+    if os.environ.get('ZL6_MIDENTRY', '1') != '1':
+        return {CR.entry(s) for s in c}
+    ne = set()
+    p = os.environ.get('ZL6_NOTENTERED', '')
+    if p:
+        ne = {int(l.split()[0], 16) for l in open(p) if l.strip() and l[0] != '#'}
+    out = set()
+    for s, labels in c.items():
+        m = re.match(r'entry_([0-9a-f]+)_0x[0-9a-f]+$', s)
+        st = int(m.group(1), 16) if m else CR.entry(s)
+        if {a for a in labels if a != st and a not in ne}:
+            out.add(st)
+    return out
+
+
 def census(D, cand, path):
     """round NB6 (docs/decomp_nb6.md section 1): for every table function, why it is not a native, in the order candidates() and run()
     decide it. One line each: address name blocking reason (tools/nb_census.py adds the grand_total weight of what is left of it)."""
@@ -3337,8 +3369,7 @@ def census(D, cand, path):
         extra = {int(l.split()[0], 16) for l in open(p) if l[0] != '#'}
     cross = set()
     if D.co:
-        import co1_reach as CR
-        cross = {CR.entry(s) for s in CR.cross(main_repo() + '/build/agent-scratch/x1/runner')}
+        cross = midentry()
     L = ['# nb6_census: address name blocking reason (tools/nb_decomp.py with NB6_CENSUS; generated)']
     for a, f in sorted(P.fns.items()):
         if a in D.text:
