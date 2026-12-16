@@ -10,6 +10,7 @@
 //                 (IndepSurfBoundary 0x1119248) in the query's space, the query's two filters, then ClipCollisionDB (0x111b9f0)
 //                 forward (mode != 1, 2), both ways (mode 1) or backward (mode 2); a hit shortens the segment to it
 //   leaf<Narrow>  manager_sub_0112B250 (0x112b250): the same over 4-byte leaves (u16 count, u16 first) and 2-byte indices
+//   cubeVolume    CheckCubeVolumeWithInverseMatrix (0x1136240): a point inside a box volume (its inverse matrix, its half extents)
 // The query (t1): +0 its id, +4 IndepSurfBoundary's object, +8 the reach, +0xc the segment's matrix, +0x10 the spheres' matrix,
 // +0x14 the split scale, +0x18 the mode, +0x1c / +0x20 the two filters, +0x24 their argument. The result (a0): +0 the query id,
 // +4 the triangle index | 0x80000000, +0x40 the hit point (ClipCollisionDB writes it).
@@ -173,6 +174,24 @@ namespace gb4c
             }
         }
         g.set64(v0, hit);
+        g.ret();
+    }
+
+    // CheckCubeVolumeWithInverseMatrix (0x1136240): v0 = 1 when the point a1, through the matrix a0 (a volume's inverse matrix)
+    // and made absolute (iosAbsVector 0x1be898, in place in the frame), is inside the half extents a2 (x, y, z: <=), else 0.
+    inline void cubeVolume(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const Guest g{rdram, ctx, runtime};
+        const uint32_t sp = g.sp0 - 0x20u, half = g.reg(a2);
+        sq(g, sp, xform(g, g.reg(a1), g.reg(a0)));
+        g.set64(a0, sxa(sp));
+        g.set64(a1, sxa(sp));
+        g.call(0x001BE898u, 0x01136284u, sp);
+        uint64_t in = 0u;
+        if (FPU_C_OLE_S(lf(g, sp), lf(g, half)) && FPU_C_OLE_S(lf(g, sp + 4u), lf(g, half + 4u)) &&
+            FPU_C_OLE_S(lf(g, sp + 8u), lf(g, half + 8u)))
+            in = 1u;
+        g.set64(v0, in);
         g.ret();
     }
 

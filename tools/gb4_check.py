@@ -189,7 +189,7 @@ LEAF_MUT = {
     2: ('                g.put32(tmp + 4u, K::index(g, list) | 0x80000000u);', '                g.put32(tmp + 4u, K::index(g, list));'),
     3: ('                if (kind == 1 && got == 0u)', '                if (kind == 1 && got == 1u)'),
     4: ('                g.putq(sp + 0x10u, at);\n', ''),
-    5: ('        ctx->vu0_acc = acc;\n', ''),
+    5: ('        ctx->vu0_vf[14] = r0;\n', ''),
     6: ('                if (kind != 1) // (mode 1', '                if (kind != 2) // (mode 1'),
     7: ('                const float reach = lf(g, q + 8u), r = lf(g, sph + 0xCu);', '                const float reach = lf(g, q + 8u), r = lf(g, (sph & ~15u) + 0xCu);'),
 }
@@ -197,6 +197,30 @@ fn('leaf', 'manager_sub_0112A690_0x112a690', 'gb4c::leaf<false>', 0x112a690, lea
 fn('leafNarrow', 'manager_sub_0112B250_0x112b250', 'gb4c::leaf<true>', 0x112b250, leaf_spec(True),
    never={(a, 'taken'): "impossible: the u16 count (lhu, v1) was tested nonzero at the loop's head (beqz v1) and v1 is unchanged up to this second beqz (the Wide body's blez there tests a negative count)" for a in ('112b328', '112b500', '112b6f4')},
    mutants={**LEAF_MUT, 8: ('for (int32_t n = count; n > 0; --n, list += K::kStride)', 'for (int32_t n = count; n > 0; --n, list += 4u)')})
+
+# ------------------------------------------------------------------------------------------------------------- the cube volume
+CUBE_EXTRA = r"""
+    for (uint32_t i = 0; i < 0x100u; i += 4) w32(0x%(A1)xu + i, pickf());
+    for (uint32_t i = 0; i < 0x40u; i += 4) w32(0x%(A3)xu + i, small(2) ? fbits((float)(int32_t)small(3) - 1.0f) : pickf());
+    for (uint32_t i = 0; i < 0x10u; i += 4) w32(0x%(A4)xu + i, small(6) ? fbits((float)small(5)) : pickf());
+""" % dict(A1=A1, A3=A3, A4=A4)
+# iosAbsVector (0x1be898) answers as it does (|x|, |y|, |z| in place at a0 = a1 = the frame), now and then anything
+CUBE_SETUP = PICK + r"""
+static uint64_t absVec(R5900Context *ctx)
+{
+    const uint32_t p = (uint32_t)GPR_U64(ctx, 4);
+    for (uint32_t k = 0; k < 12u; k += 4) w32(p + k, small(16) ? r32(p + k) & 0x7FFFFFFFu : pickf());
+    return nx();
+}
+"""
+s4 = C.spec({0x1BE898: 'absVec(ctx)'}, {4: 'arg32(0x%xu)' % A3, 5: 'arg32(ptA1())', 6: 'arg32(0x%xu)' % A4},
+            [(A1, 0x100), (A3, 0x40), (A4, 0x10)], CUBE_EXTRA, frame=[(0x20, 0x10)], kframe=0x20)
+s4 = s4.replace('static const int kResultsG[]', CUBE_SETUP + 'static const int kResultsG[]', 1)
+fn('cubeVolume', 'CheckCubeVolumeWithInverseMatrix_0x1136240', 'gb4c::cubeVolume', 0x1136240, s4,
+   mutants={1: ('FPU_C_OLE_S(lf(g, sp + 4u), lf(g, half + 4u))', 'FPU_C_OLE_S(lf(g, sp + 4u), lf(g, half + 8u))'),
+            2: ('FPU_C_OLE_S(lf(g, sp + 8u), lf(g, half + 8u))', 'FPU_C_OLE_S(lf(g, half + 8u), lf(g, sp + 8u))'),
+            3: ('        g.set64(a1, sxa(sp));\n        g.call(0x001BE898u', '        g.set64(a1, sxa(sp + 4u));\n        g.call(0x001BE898u'),
+            4: ('        ctx->vu0_vf[17] = r3;\n', '')})
 
 G.FUNCS = FUNCS
 
