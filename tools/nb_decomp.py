@@ -85,6 +85,10 @@ class St:
 
 
 TERMS = {'return', 'break', 'continue', 'goto'}
+# round ZL2 (docs/decomp_zl2.md): ZL2_EXACT=<file>[,<file>...] (hex addresses, '#' comments): functions whose FPU add / sub are written
+# as the PS2's adder makes them (nb_rt.h padd / psub: the operand alignment), not as plain C; bit-exact against the recompiled body
+HWFLOW = os.environ.get('ZL5_HWFLOW', '1') == '1'  # (round ZL5: hwuse follows the lui's register, nb_decomp.hwflow; 0: the old rule)
+EXACT = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL2_EXACT', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}
 
 
 def ends(body):
@@ -391,7 +395,7 @@ class Func:
             elif v.op in ('shr64', 'sar64'):
                 if v.op == 'sar64' or True:
                     mark(v.a[0])
-            elif v.op == 'qmake':
+            elif v.op == 'qmake' or v.op == 'mmi':
                 mark(v.a[0])
                 mark(v.a[1])
             elif v.op in ('asdouble', 'l2f'):
@@ -458,7 +462,7 @@ class Func:
         for v in order:
             if v.op == 'store' and v.k[0] in ('d', 'ud') or v.op == 'vfset' and A.H < v.k < A.H + 32:
                 mk(v.a[1] if v.op == 'store' else v.a[0])
-            elif v.op in ('shr64', 'sar64', 'eq', 'ne', 'le0', 'gt0', 'lt0', 'ge0', 'slt', 'sltu', 'qmake', 'asdouble', 'l2f'):
+            elif v.op in ('shr64', 'sar64', 'eq', 'ne', 'le0', 'gt0', 'lt0', 'ge0', 'slt', 'sltu', 'qmake', 'asdouble', 'l2f', 'mmi'):
                 for x in v.a[:1] if v.op in ('shr64', 'sar64') else v.a:
                     mk(x)
             elif v.op == 'call':
@@ -490,12 +494,73 @@ class Func:
         r = W[p] >> 16 & 31
         if W[p] & 0xFFFF == 0x7000:
             return True
+        if HWFLOW:
+            return s.hwflow(p)
         for q in range(p + 4, min(p + 64, s.f.end), 4):
             w = W[q]
             op, rs, rt = w >> 26, w >> 21 & 31, w >> 16 & 31
             if op >= 0x20 and rs == r or op == 9 and rs == r or op == 0x0D and rs == r:
                 return True
         return False
+
+    def hwflow(s, p):
+        """round ZL5 (ZL5_HWFLOW, on by default): hwuse's rule with the lui's register followed through the same 64 bytes. The old rule
+        took any ori / addiu on it for an address; the GIF / DMA tag words (lui 0x1000; ori; dsll32 -> a 64-bit data word) are not.
+        An address: a load / store base or a jump target from the lui's register or what an ALU op made of it, a call argument an ALU op
+        made of it, or such a value still live at the window's end (the old rule's case). A shift by 32 or more makes data of it. Never
+        stricter than the old rule: the lui's own register as a call argument or a stored value is not an address (as before)."""
+        W = s.f.words
+        S, D = {W[p] >> 16 & 31}, set()
+        GLOAD = {0x1A, 0x1B, 0x1E, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x30, 0x34, 0x37}
+        IMM = {0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x18, 0x19}
+
+        def put(d, x):
+            if d == 0:
+                return
+            if x:
+                S.add(d)
+                D.add(d)
+            else:
+                S.discard(d)
+                D.discard(d)
+        for q in range(p + 4, min(p + 64, s.f.end), 4):
+            w = W[q]
+            op, rs, rt, rd = w >> 26, w >> 21 & 31, w >> 16 & 31, w >> 11 & 31
+            if op >= 0x20 or op in (0x1A, 0x1B, 0x1E, 0x1F):
+                if rs in S:
+                    return True
+                if op in GLOAD:
+                    put(rt, False)
+            elif op in IMM:
+                put(rt, rs in S)
+            elif op == 0x0F:
+                put(rt, False)
+            elif op == 3:
+                if D & S & {4, 5, 6, 7}:
+                    return True
+            elif op == 0:
+                fn = w & 63
+                if fn == 8:
+                    if rs in S and rs != 31:
+                        return True
+                elif fn == 9:
+                    if rs in S or D & S & {4, 5, 6, 7}:
+                        return True
+                    put(rd, False)
+                elif fn in (0x00, 0x02, 0x03, 0x38, 0x3A, 0x3B):
+                    put(rd, rt in S)
+                elif fn in (0x3C, 0x3E, 0x3F):
+                    put(rd, False)
+                elif fn in (0x10, 0x12):
+                    put(rd, False)
+                elif fn in (0x04, 0x06, 0x07, 0x0A, 0x0B, 0x14, 0x16, 0x17) or 0x20 <= fn <= 0x2F:
+                    put(rd, rs in S or rt in S)
+            elif op == 0x1C:
+                if rs in S or rt in S:
+                    put(rd, True)
+            elif op == 0x11 and rs in (0, 1):  # mfc1 / dmfc1
+                put(rt, False)
+        return bool(D & S)
 
     @staticmethod
     def issx(v):
@@ -1303,6 +1368,8 @@ class Func:
             return ('asfloat(%s)' % s.asu(s.low(a[0]))[0], 20, 'f')
         if op in ('fadd', 'fsub', 'fmul') and v.k == 'vu':  # (round NB8: VU0's arithmetic, nb_rt.h)
             return ('%s(%s, %s)' % ({'fadd': 'vuadd', 'fsub': 'vusub', 'fmul': 'vumul'}[op], s.ex(a[0])[0], s.ex(a[1])[0]), 20, 'f')
+        if op in ('fadd', 'fsub') and s.f.addr in EXACT:  # (round ZL2: the PS2 adder's alignment, nb_rt.h padd / psub)
+            return ('%s(%s, %s)' % ({'fadd': 'padd', 'fsub': 'psub'}[op], s.ex(a[0])[0], s.ex(a[1])[0]), 20, 'f')
         if op in ('fadd', 'fsub', 'fmul'):
             sym, p = {'fadd': ('+', 12), 'fsub': ('-', 12), 'fmul': ('*', 13)}[op]
             x, y = s.ex(a[0]), s.ex(a[1])
@@ -1348,6 +1415,10 @@ class Func:
             return ('q128{0, 0}', 20, 'q')
         if op == 'qmake':
             return ('q128{%s, %s}' % (s.asl(a[0])[0], s.asl(a[1])[0]), 20, 'q')
+        if op == 'mmi':  # (round ZL5: nb_rt.h's lane ops on a 64-bit half)
+            y = '%du' % a[1].k if v.k in ('psllw', 'psrlw') else s.asl(a[1])[0]
+            t = 'mmi_%s(%s, %s)' % (v.k, s.asl(a[0])[0], y)
+            return (t, 20, 'l') if w64 else ('(uint32_t)' + t, 15, 'u')
         raise Refuse('expression ' + op)
 
     NEG = {'==': '!=', '!=': '==', '<': '>=', '>=': '<', '>': '<=', '<=': '>'}
@@ -2759,6 +2830,9 @@ class Decomp:
                     mark(v.a[1])
                 elif v.op in ('shr64', 'sar64'):
                     mark(v.a[0])
+                elif v.op == 'mmi':  # (round ZL5: an MMI op reads both halves' 64 bits)
+                    for x in v.a:
+                        mark(x)
                 elif v.op == 'call' and not (D.P.owner(v.k[0]) in D.P.hosts):
                     w = D.wide(v.k[0])[0]
                     for x, l in zip(v.a, v.k[1].ins):
@@ -2786,7 +2860,7 @@ class Decomp:
             if id(v) in seen or d > 12:
                 return False
             seen.add(id(v))
-            if v.op in ('add64', 'sub64', 'shl64', 'zx', 'qlo', 'mul64s'):
+            if v.op in ('add64', 'sub64', 'shl64', 'zx', 'qlo', 'mul64s', 'mmi'):
                 return True
             if v.op == 'load':
                 return v.k[0] in ('d', 'wu', 'ud')
@@ -3326,6 +3400,12 @@ def main():
     cand = pickle.load(open(a.candfile, 'rb')) if a.candfile else D.candidates()
     if a.only:
         cand = {int(x, 16) for x in a.only.split(',')}
+    # round ZL2 (docs/decomp_zl2.md): ZL2_ADD=<file>[,<file>...] (hex addresses, one per line, '#' comments) adds functions to the
+    # candidates of a whole apply: round ZL1b's natives (written by --only on hand slots whose lifted copies it deleted) and the A half's
+    # lifted functions whose slot only a site list names, converted with every other native so the calls between them and the apply's
+    # natives are direct (kind nb), not through slots
+    for p in filter(None, os.environ.get('ZL2_ADD', '').split(',')):
+        cand |= {int(l.split()[0], 16) for l in open(p) if l.strip() and l[0] != '#'}
     D.run(cand)
     print('%d of %d converted' % (len(D.text), len(cand)))
     if os.environ.get('NB6_CENSUS'):

@@ -1,10 +1,4 @@
 // typed_a7.inc: round A7's typed functions (tools/typed_lift2.py, stage 7: typed callers take their callees' extra outputs back, the printf-family cores, more MIPS-step natives). Generated: do not edit. Included inside a namespace (typed_a7.h: namespace typed), after typed_a6.inc. First the variants of earlier functions (<name>_x7: the same MIPS typed with extra outputs, called by stage-7 functions only), then stage 7's functions.
-// sub_0012D7F0_x7 (0x12d7f0): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=t0 xo[1]=t1; VU0 in -, out -) // z3: the body is z2::sub_0012D7F0_x7 (tools/z3b_rewrite.py)
-inline uint32_t sub_0012D7F0_x7(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint64_t *xo = nullptr)
-{
-    return z2::sub_0012D7F0_x7(z2::S0994{a0}, a1, a2, a3, xo);
-}
-
 // iosCopyMatrix_x7 (0x1b9148): typed by tools/typed_lift2.py (round A6; leaf, extra outputs xo[0]=a2 xo[1]=a3 xo[2]=t0 xo[3]=t1; VU0 in -, out h6 h7 h8 h9) // z3: the body is z2::iosCopyMatrix_x7 (tools/z3b_rewrite.py)
 inline void iosCopyMatrix_x7(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9, uint64_t *xo = nullptr)
 {
@@ -99,13 +93,6 @@ inline uint64_t GetScriptCharacterClass(uint8_t *, [[maybe_unused]] PS2Runtime *
 inline uint64_t dptoul(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t sp, uint64_t *xo = nullptr)
 {
     return z2::dptoul(a0, a1, sp, xo);
-}
-
-// iosMulRotMatrixXInt16 (0x1b96d0): typed by tools/typed_lift2.py (round A6; frame calls, extra outputs xo[0]=f20 xo[1]=a2 xo[2]=a3 xo[3]=t0 xo[4]=t1; VU0 in vacc, out vf14 vf15 vf16 vf17 vf24 vf25 vf26 vf27 vacc h6 h7 h8 h9, frame 112 bytes, 14 slot accesses) // z3: the body is z2::iosMulRotMatrixXInt16 (tools/z3b_rewrite.py)
-inline a1::RetVF iosMulRotMatrixXInt16(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, float f0, float f20, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vf24, a4::vec4 &io_vf25, a4::vec4 &io_vf26, a4::vec4 &io_vf27, a4::vec4 &io_vacc, uint64_t &io_h6, uint64_t &io_h7, uint64_t &io_h8, uint64_t &io_h9, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::iosMulRotMatrixXInt16(a0, a1, a2, f0, f20, io_vf14, io_vf15, io_vf16, io_vf17, io_vf24, io_vf25, io_vf26, io_vf27, io_vacc, io_h6, io_h7, io_h8, io_h9, xo);
-    return a1::RetVF{r.v0, r.f0};
 }
 
 // iosGsResetCRTC (0x1c2a00): typed by tools/typed_lift2.py (round A6; loop frame calls, extra outputs xo[0]=a0 xo[1]=a1 xo[2]=a2 xo[3]=a3 xo[4]=t0 xo[5]=t1 xo[6]=t2 xo[7]=t3; VU0 in -, out -, frame 16 bytes, 0 slot accesses) // z3: the body is z2::iosGsResetCRTC (tools/z3b_rewrite.py)

@@ -48,6 +48,7 @@ BASE = bit(28, 29)
 RESULTS = bit(2, F)
 SAVEDG = set(range(16, 24)) | {28, 30, 31}
 SAVEDF = set(range(F + 20, F + 32))
+FPFRAME = os.environ.get('ZL4_FPFRAME', '1') == '1'  # (round ZL4: find_saves follows a frame pointer's frame; 0: the old rule)
 SCRATCH = bit(1, *range(2, 16), 24, 25, 31, *range(F, F + 20), FCC, FACC, HI, LO, HI1, LO1, SA) | bit(*range(H, H + 16), H + 24, H + 25) | bit(*range(VQ, VR + 1), *range(VFL + 4, NLOC))
 # the compiler keeps no value in a scratch register over a call (checked: the uses after a call without a write in between are all
 # partial writes, lwl / movz / mtc2's unused upper half); the VU0 registers do live over calls (inline assembly: the current matrix)
@@ -691,20 +692,52 @@ def find_saves(f):
     regs = SAVEDG | SAVEDF
 
     def run(rest):
-        """forward: (sp offset, registers that may differ from their entry value) per block; the saves seen while unchanged"""
-        st = {f.addr: (0, 0)}
+        """forward: (sp offset, registers that may differ from their entry value, fp's sp offset or None) per block; the saves seen while
+        unchanged. Round ZL4 (ZL4_FPFRAME, on by default): a frame with a frame pointer: `daddu fp, sp, zero` gives fp the sp offset,
+        `sw sp, o(fp)` / `lw sp, o(fp)` keep and take back an sp offset (an alloca's), `daddu sp, fp, zero` puts sp back to fp's offset
+        before the restores (gamecore_sub_01421A68, manager_sub_01147F80: their restores were read at the alloca's offset, so every saved
+        register looked changed for the caller: "output s0-s7 fp f20")"""
+        st = {f.addr: (0, 0, None)}
         work = [f.addr]
         saves, ld, ends = {}, {}, []
+        spslot = {}
         low = 0
         while work:
             b = work.pop()
-            sp, c = st[b]
+            sp, c, fpo = st[b]
             pcs, succ, term = f.blocks[b]
             for p, ctl in seq_of(f, b):
                 if ctl:
                     continue
                 w = W[p]
                 op, rs, rt = w >> 26, w >> 21 & 31, w >> 16 & 31
+                if FPFRAME:
+                    rd, fn = w >> 11 & 31, w & 63
+                    if op == 0 and fn in (0x21, 0x25, 0x2D) and rt == 0 and rd == 30 and rs == 29:
+                        fpo = sp
+                        c |= 1 << 30
+                        continue
+                    if op == 0 and fn in (0x21, 0x25, 0x2D) and rt == 0 and rd == 29 and rs == 30:
+                        if fpo is None:
+                            return None
+                        sp = fpo
+                        continue
+                    if op == 0x2B and rs == 30 and rt == 29 and fpo is not None:
+                        k = fpo + s16(w & 0xFFFF)
+                        spslot[k] = sp if spslot.get(k, sp) == sp else 'x'
+                        continue
+                    if op == 0x23 and rs == 30 and rt == 29:
+                        v = spslot.get(fpo + s16(w & 0xFFFF)) if fpo is not None else None
+                        if v is None or v == 'x':
+                            return None
+                        sp = v
+                        continue
+                    if fpo is not None:
+                        try:
+                            if usedef(w)[1] >> 30 & 1:
+                                fpo = None
+                        except Unknown:
+                            fpo = None
                 if op == 9 and rs == 29 and rt == 29:
                     sp += s16(w & 0xFFFF)
                     low = min(low, sp)
@@ -734,12 +767,12 @@ def find_saves(f):
             for s in succ:
                 o = st.get(s)
                 if o is None:
-                    st[s] = (sp, c)
+                    st[s] = (sp, c, fpo)
                     work.append(s)
                 elif o[0] != sp:
                     return None
-                elif o[1] | c != o[1]:
-                    st[s] = (sp, o[1] | c)
+                elif o[1] | c != o[1] or o[2] != fpo and o[2] is not None:
+                    st[s] = (sp, o[1] | c, fpo if o[2] == fpo else None)
                     work.append(s)
         return st, saves, ld, ends, low
     r = run(set())
@@ -749,8 +782,12 @@ def find_saves(f):
     st, saves, ld, ends, low = r
     f.frame = -low
     slot = {}
+    # (round ZL4, ZL4_FPFRAME: a slot is a save's only where a save of an unchanged register goes; a store of a saved register after it
+    # changed, to a slot no such save uses, is a spill (Kite_GetPassageWork's `sd s2, 0(sp)` / `ld s2, 0(sp)`), not a save and its restore)
+    okslot = {o for p, (reg, o, ok) in saves.items() if ok}
     for p, (reg, o, ok) in saves.items():
-        slot.setdefault(o, []).append((p, reg, ok))
+        if not FPFRAME or o in okslot:
+            slot.setdefault(o, []).append((p, reg, ok))
     rest = {p for p, (reg, o) in ld.items() if o in slot and all(x[1] == reg for x in slot[o])}
     for _ in range(3):
         r = run(rest)
@@ -1243,7 +1280,7 @@ def scratch_reach(P):
 def load(cache=None):
     """the analysed program, cached (the cache is keyed by this file's text)"""
     import hashlib
-    key = hashlib.sha1(open(__file__, 'rb').read() + open(os.path.join(REPO, 'docs/nb1_linked.txt'), 'rb').read() + str(CSMAY).encode() + str(NORET_ON).encode()).hexdigest()
+    key = hashlib.sha1(open(__file__, 'rb').read() + open(os.path.join(REPO, 'docs/nb1_linked.txt'), 'rb').read() + str(CSMAY).encode() + str(NORET_ON).encode() + str(FPFRAME).encode()).hexdigest()
     if cache and os.path.exists(cache):
         k, P = pickle.load(open(cache, 'rb'))
         if k == key:

@@ -107,45 +107,6 @@ L_1447010:
         return;
     }
 }
-// setRatioGazeIKWork: native entry (0x1461758)
-static inline uint64_t setRatioGazeIKWork_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r1, uint32_t n4_r2, uint32_t n4_r4, uint32_t n4_r31, float n4_f0, float n4_f12, float n4_f13, float n4_f14)
-{
-    uint64_t n4_v0;
-    uint32_t at = n4_r1, v0 = n4_r2, a0 = n4_r4, ra = n4_r31;
-    float f0 = n4_f0, f12 = n4_f12, f13 = n4_f13, f14 = n4_f14;
-    uint32_t fcr31 = ctx->fcr31;
-    bool df_at = false;
-    v0 = READ32_B(a0, 4364);
-    if (v0 != 0) {
-        f0 = lift_d1::flt(READ32_B(v0, 52));
-        fcr31 = (FPU_C_EQ_S(f0, f12)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u) {
-            f0 = lift_d1::flt(READ32_B(v0, 56));
-            fcr31 = (FPU_C_EQ_S(f0, f13)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u) {
-                f0 = lift_d1::flt(READ32_B(v0, 60));
-                fcr31 = (FPU_C_EQ_S(f0, f14)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) != 0u) {
-                    WRITE32_B(v0, 60, lift_d1::bits(f14));
-                    goto L_14617a4;
-                }
-            }
-        }
-        at = 0x3F800000u; df_at = true;
-        f0 = lift_d1::flt(at);
-        WRITE32_B(v0, 112, lift_d1::bits(f0));
-        WRITE32_B(v0, 60, lift_d1::bits(f14));
-L_14617a4:
-        WRITE32_B(v0, 52, lift_d1::bits(f12));
-        WRITE32_B(v0, 56, lift_d1::bits(f13));
-    }
-    {
-        const uint32_t target = ra;
-        ctx->f[0] = f0; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
 // setGoingAngleGazeIKWork: native entry (0x14617b8)
 // N4 native entries end
 // getLineDataByAreaIdx (0x14333b0-0x1433450)

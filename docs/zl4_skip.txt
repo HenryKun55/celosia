@@ -1,0 +1,10 @@
+# round ZL4 (docs/decomp_zl4.md): NB6_SKIPLIST of the final apply: functions the ZL4 fix made convertible that stay lifted, because
+# the proof (tools/nb_unittest.py NBUT_EXACT=1, recorded boss-route calls + synthetic; tools/zl2_mutants.py) did not hold them
+013d71f8 gamecore_sub_013D71F8   differ (synthetic: a sign bit / FLT_MAX word)
+013d79a8 gamecore_sub_013D79A8   differ (synthetic: a sign bit)
+013e1190 gamecore_sub_013E1190   differ (synthetic: a pointer word, a FLT_MAX word)
+013e73f0 Kite_GetPassageWork     differ (synthetic: a VU0 lane)
+0012b018 sub_0012B018            mutant not caught (776 synthetic calls, no difference)
+011490f8 mcManager               no call reached the comparison (the generated body stops on synthetic arguments; not recorded)
+013451c0 gamecore_sub_013451C0   no call reached the comparison, no mutant site
+01422a28 gamecore_sub_01422A28   differ (synthetic call 14 of the final apply's run: one ulp in a float word at 0167c878)

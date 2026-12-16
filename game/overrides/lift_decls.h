@@ -4276,7 +4276,6 @@ namespace lift_d1
     LiftFn scrFadeBlackOut;
     LiftFn scrFadeIn;
     LiftFn scrInit;
-    LiftFn screenBlur;
     LiftFn screenBrightness;
     LiftFn scriptIntrAllDeleteJump;
     LiftFn scriptIntrEntryChildThread;
@@ -4479,8 +4478,6 @@ namespace lift_d1
     LiftFn set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl;
     LiftFn setgrip;
     LiftFn setrollup;
-    LiftFn shadowDisp;
-    LiftFn shadowDraw;
     LiftFn shadowGetWorkSize;
     LiftFn shadowInit;
     LiftFn shadowModelInit;
@@ -4766,7 +4763,6 @@ namespace lift_d1
     LiftFn vramInit;
     LiftFn vschedSetNextFrameForceGarbage;
     LiftFn waitVscheduler;
-    LiftFn waterRefractionBegin;
     LiftFn waterRefractionEnd;
     LiftFn widePathCollisionDirect;
     LiftFn windowDeleteAllObjByGroup;
@@ -4776,6 +4772,5 @@ namespace lift_d1
     LiftFn windowSetMouseStatus;
     LiftFn windowSetTex;
     LiftFn xzfit;
-    LiftFn zFog;
     LiftFn zFogInit;
 }

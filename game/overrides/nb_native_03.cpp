@@ -4,6 +4,75 @@
 
 namespace nb
 {
+// sceMc2GetEntSpaceAsync (0x11b370)
+int32_t sceMc2GetEntSpaceAsync(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    if (g::i32_00135630 != 0)
+    {
+        uint32_t nd{};
+        float xd{};
+        const int32_t n3 = slot::_sceMcCoreChangeSocketTypeDbc2Mc(n1, n2, fr, xd, nd, 0x11b3acu);
+        if (n3 >= 0)
+        {
+            tick(8);
+            const uint32_t n4 = lib::strlen(n2);
+            if (n4 < 128u)
+            {
+                slot::WaitSema(g::i32_00151e2c, fr, xd, nd, 0x11b3ecu);
+                if (g::i32_00151904 == 0)
+                {
+                    g::i32_00151900 = n3;
+                    g::i32_00151904 = 15;
+                    tick(8);
+                    lib::strcpy(1383708, n2);
+                    slot::SignalSema(g::i32_00151e24, fr, xd, nd, 0x11b434u);
+                    slot::SignalSema(g::i32_00151e2c, fr, xd, nd, 0x11b43cu);
+                    return 0;
+                }
+                slot::SignalSema(g::i32_00151e2c, fr, xd, nd, 0x11b408u);
+                return -2130640880;
+            }
+            return -2130640805;
+        }
+        return -2130608126;
+    }
+    return -2130608127;
+}
+
+// sub_0011B670 (0x11b670)
+int32_t sub_0011B670(int32_t n1, gptr<S0763> p1, gptr<S0764> p2, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    const int32_t n2 = g::i32_00151904;
+    if (n2 != 0)
+    {
+        if (p1 != 0)
+            p1->i32_0000 = n2;
+        uint32_t nd{};
+        float xd{};
+        if (n1 != 0)
+        {
+            const int32_t n3 = slot::PollSema(g::i32_00151e28, fr, xd, nd, 0x11b6ccu);
+            if (n3 < 0)
+                return 0;
+        }
+        else
+            slot::WaitSema(g::i32_00151e28, fr, xd, nd, 0x11b6bcu);
+        if (p2 != 0)
+            p2->i32_0000 = g::i32_00151908;
+        if (p1 == 0)
+            g::i32_00151904 = 0;
+        else
+        {
+            p1->i32_0000 = g::i32_00151904;
+            g::i32_00151904 = 0;
+        }
+        return 1;
+    }
+    return -1;
+}
+
 // sceMc2CheckAsync (0x11b718)
 int32_t sceMc2CheckAsync(gptr<S0763> p1, gptr<S0764> p2, uint32_t sp)
 {
@@ -5357,52 +5426,12 @@ int32_t sub_00125080(gptr<S0836> p1, gptr<S0837> p2, gptr<S0838> p3)
     return g::a_00139238;
 }
 
-// __make_dp (0x125870)
-uint64_t __make_dp(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    at<int32_t>(fr) = n1;
-    at<int32_t>(fr + 4) = n2;
-    at<int32_t>(fr + 8) = (uint32_t)w1;
-    at<uint64_t>(fr + 16) = w2;
-    const uint64_t w3 = __pack_d(fr, w1);
-    return w3;
-}
-
-// sub_00125998 (0x125998)
-int32_t sub_00125998(gptr<S0841> p1, gptr<S0842> p2)
-{
-    const uint32_t n1 = p1->u8_0000;
-    int32_t n2 = n1 & 0x7fu;
-    int32_t n3{};
-    if ((n1 & 0x80u) == 0)
-    {
-        n3 = (uint32_t)p1 + 1;
-        p2->i32_0000 = n2;
-        return n3;
-    }
-    int32_t n4 = (uint32_t)p1 + 1;
-    int32_t n5 = 0;
-    uint32_t n6 = n2;
-    for (;;)
-    {
-        const uint32_t n7 = at<uint8_t>(n4);
-        n2 = n6 | (n7 & 0x7fu) << (n5 + 7 & 0x1fu);
-        if ((n7 & 0x80u) == 0)
-        {
-            n3 = n4 + 1;
-            p2->i32_0000 = n2;
-            return n3;
-        }
-        n4 += 1;
-        n5 += 7;
-        n6 = n2;
-    }
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void sceMc2GetEntSpaceAsync_0x11b370(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b370u); e.si(2, nb::sceMc2GetEntSpaceAsync(e.i(4), e.i(5), e.i(29))); }
+void lift_d1::sub_0011B670(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b670u); e.si(2, nb::sub_0011B670(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void sub_0011B670_0x11b670(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0011B670(m, c, r); }
 void sceMc2CheckAsync_0x11b718(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b718u); e.si(2, nb::sceMc2CheckAsync(e.i(4), e.i(5), e.i(29))); }
 void lift_d1::sceMc2Sync(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b740u); nb::sceMc2Sync(e.i(4), e.i(5), e.i(29)); }
 void sceMc2Sync_0x11b740(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sceMc2Sync(m, c, r); }
@@ -5569,8 +5598,4 @@ void lift_d1::ps2___main(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 
 void ps2___main_0x125008(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___main(m, c, r); }
 void lift_d1::sub_00125080(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x125080u); e.si(2, nb::sub_00125080(e.i(4), e.i(5), e.i(6))); }
 void sub_00125080_0x125080(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00125080(m, c, r); }
-void a8ad::ps2___make_dp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x125870u); e.sl(2, nb::__make_dp(e.i(4), e.i(5), e.l(6), e.l(7), e.i(29))); }
-void ps2___make_dp_0x125870(uint8_t *m, R5900Context *c, PS2Runtime *r) { a8ad::ps2___make_dp(m, c, r); }
-void lift_d1::sub_00125998(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x125998u); e.si(2, nb::sub_00125998(e.i(4), e.i(5))); }
-void sub_00125998_0x125998(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00125998(m, c, r); }
 #endif

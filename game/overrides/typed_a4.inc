@@ -1,10 +1,4 @@
 // typed_a4.inc: round A4's typed functions (tools/typed_lift2.py, stage 4: VU0 / 128-bit). Generated: do not edit. Included inside a namespace (typed_a4.h: namespace typed), after typed_a3.inc.
-// iosUnitCurrentMatrix (0x1b8620): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf1 vf2 vf3 vf4, out vf1 vf2 vf3 vf4) // z3: the body is z2::iosUnitCurrentMatrix (tools/z3b_rewrite.py)
-inline void iosUnitCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, const a4::vec4 &io_vf0, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf4)
-{
-    z2::iosUnitCurrentMatrix(io_vf0, io_vf1, io_vf2, io_vf3, io_vf4);
-}
-
 // iosPushVu0RegistersToWork (0x1b8668): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf1 vf2 vf3 vf4 vf5 vf6 vf7 vf8 vf9 vf10 vf11 vf12 vf13 vf14 vf15 vf16 vf17 vf18 vf19 vf20 vf21 vf22 vf23 vf24 vf25 vf26 vf27 vf28 vf29 vf30 vf31, out -) // z3: the body is z2::iosPushVu0RegistersToWork (tools/z3b_rewrite.py)
 inline uint32_t iosPushVu0RegistersToWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, const a4::vec4 &io_vf1, const a4::vec4 &io_vf2, const a4::vec4 &io_vf3, const a4::vec4 &io_vf4, const a4::vec4 &io_vf5, const a4::vec4 &io_vf6, const a4::vec4 &io_vf7, const a4::vec4 &io_vf8, const a4::vec4 &io_vf9, const a4::vec4 &io_vf10, const a4::vec4 &io_vf11, const a4::vec4 &io_vf12, const a4::vec4 &io_vf13, const a4::vec4 &io_vf14, const a4::vec4 &io_vf15, const a4::vec4 &io_vf16, const a4::vec4 &io_vf17, const a4::vec4 &io_vf18, const a4::vec4 &io_vf19, const a4::vec4 &io_vf20, const a4::vec4 &io_vf21, const a4::vec4 &io_vf22, const a4::vec4 &io_vf23, const a4::vec4 &io_vf24, const a4::vec4 &io_vf25, const a4::vec4 &io_vf26, const a4::vec4 &io_vf27, const a4::vec4 &io_vf28, const a4::vec4 &io_vf29, const a4::vec4 &io_vf30, const a4::vec4 &io_vf31)
 {
@@ -17,58 +11,10 @@ inline uint32_t iosPopVu0RegistersFromWork(uint8_t *, [[maybe_unused]] PS2Runtim
     return z2::iosPopVu0RegistersFromWork(a0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf5, io_vf6, io_vf7, io_vf8, io_vf9, io_vf10, io_vf11, io_vf12, io_vf13, io_vf14, io_vf15, io_vf16, io_vf17, io_vf18, io_vf19, io_vf20, io_vf21, io_vf22, io_vf23, io_vf24, io_vf25, io_vf26, io_vf27, io_vf28, io_vf29, io_vf30, io_vf31);
 }
 
-// iosTransCurrentMatrix (0x1b8878): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf1 vf2 vf3 vf4 vacc, out vf4 vf8 vacc) // z3: the body is z2::iosTransCurrentMatrix (tools/z3b_rewrite.py)
-inline void iosTransCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, const a4::vec4 &io_vf0, const a4::vec4 &io_vf1, const a4::vec4 &io_vf2, const a4::vec4 &io_vf3, a4::vec4 &io_vf4, a4::vec4 &io_vf8, a4::vec4 &io_vacc)
-{
-    z2::iosTransCurrentMatrix(a0, io_vf0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf8, io_vacc);
-}
-
-// iosSetTransCurrentMatrix (0x1b8898): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf4, out vf4 vf8) // z3: the body is z2::iosSetTransCurrentMatrix (tools/z3b_rewrite.py)
-inline void iosSetTransCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, a4::vec4 &io_vf4, a4::vec4 &io_vf8)
-{
-    z2::iosSetTransCurrentMatrix(a0, io_vf4, io_vf8);
-}
-
-// iosGetCurrentMatrix (0x1b8c90): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf1 vf2 vf3 vf4, out -) // z3: the body is z2::iosGetCurrentMatrix (tools/z3b_rewrite.py)
-inline void iosGetCurrentMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, const a4::vec4 &io_vf1, const a4::vec4 &io_vf2, const a4::vec4 &io_vf3, const a4::vec4 &io_vf4)
-{
-    z2::iosGetCurrentMatrix(a0, io_vf1, io_vf2, io_vf3, io_vf4);
-}
-
-// iosGetCurrentMatrixTrans (0x1b8ca8): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf4, out -) // z3: the body is z2::iosGetCurrentMatrixTrans (tools/z3b_rewrite.py)
-inline void iosGetCurrentMatrixTrans(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, const a4::vec4 &io_vf4)
-{
-    z2::iosGetCurrentMatrixTrans(a0, io_vf4);
-}
-
-// iosMulCurrentMatrixR (0x1b8cd0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf1 vf2 vf3 vf4 vacc, out vf1 vf2 vf3 vf4 vf14 vf15 vf16 vf17 vacc) // z3: the body is z2::iosMulCurrentMatrixR (tools/z3b_rewrite.py)
-inline void iosMulCurrentMatrixR(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf4, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc)
-{
-    z2::iosMulCurrentMatrixR(a0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc);
-}
-
-// iosMulCurrentMatrixL (0x1b8d38): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf1 vf2 vf3 vf4 vacc, out vf1 vf2 vf3 vf4 vf14 vf15 vf16 vf17 vacc) // z3: the body is z2::iosMulCurrentMatrixL (tools/z3b_rewrite.py)
-inline void iosMulCurrentMatrixL(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, a4::vec4 &io_vf1, a4::vec4 &io_vf2, a4::vec4 &io_vf3, a4::vec4 &io_vf4, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vacc)
-{
-    z2::iosMulCurrentMatrixL(a0, io_vf1, io_vf2, io_vf3, io_vf4, io_vf14, io_vf15, io_vf16, io_vf17, io_vacc);
-}
-
 // iosApplyRotMatrix (0x1b9170): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf10 vacc, out vf8 vf10 vf14 vf15 vf16 vacc) // z3: the body is z2::iosApplyRotMatrix (tools/z3b_rewrite.py)
 inline void iosApplyRotMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf8, a4::vec4 &io_vf10, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vacc)
 {
     z2::iosApplyRotMatrix(a0, a1, a2, io_vf0, io_vf8, io_vf10, io_vf14, io_vf15, io_vf16, io_vacc);
-}
-
-// iosUnitMatrix (0x1b91a0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf14 vf15 vf16 vf17, out vf14 vf15 vf16 vf17) // z3: the body is z2::iosUnitMatrix (tools/z3b_rewrite.py)
-inline void iosUnitMatrix(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, const a4::vec4 &io_vf0, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17)
-{
-    z2::iosUnitMatrix(a0, io_vf0, io_vf14, io_vf15, io_vf16, io_vf17);
-}
-
-// iosUnitRotation (0x1b91c8): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf14 vf15 vf16 vf17, out vf14 vf15 vf16 vf17) // z3: the body is z2::iosUnitRotation (tools/z3b_rewrite.py)
-inline void iosUnitRotation(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, const a4::vec4 &io_vf0, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17)
-{
-    z2::iosUnitRotation(a0, io_vf0, io_vf14, io_vf15, io_vf16, io_vf17);
 }
 
 // iosScaleMatrixV (0x1b92d0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in -, out vf8 vf14 vf15 vf16 vf17) // z3: the body is z2::iosScaleMatrixV (tools/z3b_rewrite.py)
@@ -107,126 +53,11 @@ inline void iosITOF0Vector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t 
     z2::iosITOF0Vector(a0, a1, io_vf5, io_vf6);
 }
 
-// iosGetReflectVector (0x1be8b0): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf6 vf7, out vf4 vf5 vf6 vf7) // z3: the body is z2::iosGetReflectVector (tools/z3b_rewrite.py)
-inline void iosGetReflectVector(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf4, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7)
-{
-    z2::iosGetReflectVector(a0, a1, a2, io_vf0, io_vf4, io_vf5, io_vf6, io_vf7);
-}
-
 // iosCalcFColorToBrightness (0x1beb88): typed by tools/typed_lift2.py (round A4; frame leaf; VU0 in -, out vf5 vf6, frame 16 bytes, 4 slot accesses) // z3: the body is z2::iosCalcFColorToBrightness (tools/z3b_rewrite.py)
 inline a1::RetVF iosCalcFColorToBrightness(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, a4::vec4 &io_vf5, a4::vec4 &io_vf6)
 {
     const z2::RetVF r = z2::iosCalcFColorToBrightness(a0, io_vf5, io_vf6);
     return a1::RetVF{r.v0, r.f0};
-}
-
-// getZ (0x1087498): typed by tools/typed_lift2.py (round A4; leaf; VU0 in vf0 vf28 vacc, out vf1 vf24 vf25 vf26 vf27 vf28 vacc) // z3: the body is z2::getZ (tools/z3b_rewrite.py)
-inline void getZ(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1, uint32_t a2, const a4::vec4 &io_vf0, a4::vec4 &io_vf1, a4::vec4 &io_vf24, a4::vec4 &io_vf25, a4::vec4 &io_vf26, a4::vec4 &io_vf27, a4::vec4 &io_vf28, a4::vec4 &io_vacc)
-{
-    z2::getZ(a0, a1, a2, io_vf0, io_vf1, io_vf24, io_vf25, io_vf26, io_vf27, io_vf28, io_vacc);
-}
-
-// manager_sub_010AD048 (0x10ad048): typed by tools/typed_lift2.py (round A4; frame leaf, extra outputs xo[0]=a3; VU0 in -, out h2, frame 32 bytes, 9 slot accesses)
-inline a1::RetVF manager_sub_010AD048(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint32_t a1, uint32_t a2, uint64_t &io_h2, uint64_t *xo = nullptr)
-{
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t a3 = 0;
-    uint64_t h2 = io_h2;
-    uint8_t a2fr[32];
-    (v1 = (uint64_t)((int64_t)(int32_t)((int16_t)A1_R16B(a1, 0))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32(a2, 1))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, a2))));
-    (a3 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v1 = (uint64_t)(((int64_t)(int64_t)RC_U64X(v1) < (int64_t)(int32_t)6) ? 1 : 0));
-    { const bool c = (int64_t)v1 != 0; (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v0, 2)))); if (c) goto L_10ad160; }
-    (v0 = (uint64_t)(uint32_t)((uint16_t)A1_R16B(a1, 6)));
-    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16256 << 16))));
-    { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-    (v1 = (uint64_t)(RC_U64X(v0) & (uint64_t)(uint16_t)15));
-    a1 = A1_R32B(a1, 12);
-    { const bool c = (int64_t)v1 == 0; { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a3, 12, bits); } if (c) goto L_10ad140; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 2))));
-    { const bool c = (int64_t)v1 == (int64_t)v0; (v0 = (uint64_t)((uint64_t)RC_U64X(a0) + (uint64_t)0ULL)); if (c) goto L_10ad0b0; }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(a1, (uint32_t)v0))));
-    { uint32_t bits = A1_R32B((uint32_t)v0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a3, 0, bits); }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    { float f = f1; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a3, 4, bits); }
-    { uint32_t bits = A1_R32B((uint32_t)v0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a3, 8, bits); }
-    goto L_10ad1a4;
-L_10ad0b0:;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32(a2, 1))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a1, 24))));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v1, a2))));
-    { uint32_t bits = A1_R32B(a1, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)v1, 1))));
-    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)14336 << 16))));
-    at = at | 0x100u;
-    { uint32_t bits = at; std::memcpy(&f3, &bits, sizeof(bits)); }
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v1))));
-    f1 = a1_flt(A1_R32(a1));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int16_t)A1_R16B((uint32_t)a0, 0))));
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-    { int32_t tmp; std::memcpy(&tmp, &f0, sizeof(tmp)); f0 = ((float)(int32_t)(tmp)); }
-    f0 = a1f::mul(f0, f2);
-    f0 = a1f::mul(f0, f3);
-    f0 = a1f::add(f0, f1);
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a3, 0, bits); }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int16_t)A1_R16B((uint32_t)a0, 2))));
-    f1 = a1_flt(A1_R32B(a1, 12));
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-    { int32_t tmp; std::memcpy(&tmp, &f0, sizeof(tmp)); f0 = ((float)(int32_t)(tmp)); }
-    { uint32_t bits = A1_R32B(a1, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    f0 = a1f::mul(f0, f1);
-    f0 = a1f::mul(f0, f3);
-    f0 = a1f::add(f0, f2);
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a3, 4, bits); }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int16_t)A1_R16B((uint32_t)a0, 4))));
-    f1 = a1_flt(A1_R32B(a1, 20));
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f0, &bits, sizeof(bits)); }
-    { int32_t tmp; std::memcpy(&tmp, &f0, sizeof(tmp)); f0 = ((float)(int32_t)(tmp)); }
-    { uint32_t bits = A1_R32B(a1, 16); float f; std::memcpy(&f, &bits, sizeof(f)); f2 = f; }
-    f0 = a1f::mul(f0, f1);
-    f0 = a1f::mul(f0, f3);
-    f0 = a1f::add(f0, f2);
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a3, 8, bits); }
-    goto L_10ad1a4;
-L_10ad140:;
-    f0 = a1_flt(A1_R32(a1));
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a3, 0, bits); }
-    f1 = a1_flt(A1_R32B(a1, 4));
-    { float f = f1; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a3, 4, bits); }
-    f0 = a1_flt(A1_R32B(a1, 8));
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); A1_W32B((uint32_t)a3, 8, bits); }
-    goto L_10ad1a4;
-L_10ad160:;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)A1_R32B(a1, 12))));
-    (at = (uint32_t)((int32_t)((int32_t)((uint32_t)16256 << 16))));
-    { uint32_t bits = at; std::memcpy(&f2, &bits, sizeof(bits)); }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, (uint32_t)v0))));
-    { uint32_t bits = A1_R32B((uint32_t)v0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    a2::frSt<uint32_t>(a2fr, 16, a1_bits(f0));
-    { uint32_t bits = A1_R32B((uint32_t)v0, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f1 = f; }
-    a2::frSt<uint32_t>(a2fr, 20, a1_bits(f1));
-    { uint32_t bits = A1_R32B((uint32_t)v0, 8); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    { float f = f2; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); a2::frSt<uint32_t>(a2fr, 28, bits); }
-    a2::frSt<uint32_t>(a2fr, 24, a1_bits(f0));
-    (v0 = (uint64_t)(a2::frLd<uint64_t>(a2fr, 16)));
-    (v1 = (uint64_t)(a2::frLd<uint64_t>(a2fr, 24)));
-    a2::frSt<uint64_t>(a2fr, 0, v0);
-    a2::frSt<uint64_t>(a2fr, 8, v1);
-    do { const a4::q128 _v = (a2::frLd<a4::q128>(a2fr, 0)); h2 = a4::hi64(_v); std::memcpy(&v0, &_v, 8); } while (0);
-    A4_W128(ADD32((uint32_t)a3, 0), a4::mk128(h2, v0));
-L_10ad1a4:;
-    { if (xo) { xo[0] = a3; } io_h2 = h2; return a1::RetVF{(uint64_t)v0, f0}; }
-    __builtin_unreachable();
 }
 
 // GetCharacterClassOptionNodeLocalQuaternionPos (0x10c10e0): typed by tools/typed_lift2.py (round A4; leaf, extra outputs xo[0]=a1 xo[1]=a3 xo[2]=t0 xo[3]=t1; VU0 in -, out h3 h8) // z3: the body is z2::GetCharacterClassOptionNodeLocalQuaternionPos (tools/z3b_rewrite.py)

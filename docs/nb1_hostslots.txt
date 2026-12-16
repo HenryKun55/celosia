@@ -89,6 +89,7 @@
 001df6a0  # table sotc_worker.cpp
 001e00e8  # table sotc_worker.cpp
 001e01b0  # table sotc_worker.cpp
+001e0558  # body under a lifted name zl1a_native_00.cpp
 0107ec28  # constant (used as other than a call target in decomp_hot48c.cpp: sotc_decomp::guestFunction(runtime, kNearlyZero) != &li) decomp_hot48c.cpp
 01080220  # constant (used as other than a call target in decomp_hot48c.cpp: !inRam(param, 0xCu) || sotc_decomp::guestFunction(runti) decomp_hot48c.cpp
 01080258  # constant (used as other than a call target in decomp_hot48c.cpp: sotc_decomp::guestFunction(runtime, kIncrease) != &lift) decomp_hot48c.cpp
@@ -233,12 +234,12 @@
 010efd08  # lifted text calls host code decomp_liftd6_00.cpp
 010f0e08  # lifted text calls host code decomp_liftd6_00.cpp
 010f0f18  # lifted text calls host code decomp_liftd6_00.cpp
-010f13a0  # constant (reads v1 a1 a2 a3 t0 h_v0 h_v1 f0 fcc after a call in decomp_hot46i.cpp (the callee may change it; v0 / f0 not) decomp_hot46i.cpp
+010f13a0  # registration decomp_access.cpp
 010f1ee0  # table decomp_char104.cpp
 010f1fc0  # table decomp_char104.cpp
 010f2178  # table decomp_char104.cpp
 010f2b50  # table decomp_charageo.cpp
-010f2ba8  # lifted text calls host code decomp_liftd6_00.cpp
+010f2ba8  # registration decomp_access.cpp
 010f2c78  # table decomp_charageo.cpp
 010f2db0  # constant (reads v1 a1 h_v0 h_v1 fcc after a call in decomp_hot46i.cpp (the callee may change it)) decomp_hot46i.cpp
 010f37c8  # constant (the callee may change VU0 / hi / lo / FCC, which through reads after a call (decomp_walk.cpp)) decomp_walk.cpp
@@ -370,7 +371,7 @@
 013d89a8  # table decomp_x2.cpp
 013dc5f8  # table decomp_x2.cpp
 013dcb80  # table decomp_x2.cpp
-013e1460  # constant (never called by the constant (only compared with the code's jal: called through it, not checked)) decomp_ai106.cpp
+013e1460  # constant (register number not a literal in ld (line 47) after a call (leader_exact.h)) decomp_ai106.cpp
 013e1738  # table decomp_x2.cpp
 013e5880  # keep-out nb4_keepout.txt
 013f0888  # constant (reads a0 a1 a2 a3 t0 t1 t2 t3 f0 f12 f13 f14 f15 f16 f17 f18 f19 fcc after a call in decomp_hot43e.cpp (the ca) decomp_hot43e.cpp

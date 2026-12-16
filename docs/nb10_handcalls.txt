@@ -407,7 +407,7 @@
 01132af0 GetGeometryPointerSurfaceAttribute           keep     the address is named in sotc_replay.cpp: if (runtime.hasFunction(0x01132AF0u) && runtime.hasFunction(0x010C1F68u))
 01132c60 SetGeometryPointerNodePosState               keep     reads h_v0 h_v1 after a call in decomp_hot46j.cpp (the callee may change it)
 01132cc8 GetGeometryPointerCollisionDB                convert  1 call in decomp_hot47j.cpp
-01132d58 CheckLegalCollisionGP                        convert  1 call in decomp_hot47d.cpp
+01132d58 CheckLegalCollisionGP                        keep     a register by a computed number (line 97) after a call (partclock_exact.h)
 011333b8 ClipPoint                                    keep     the address is named in sotc_native.cpp: {0x01087260u, kClip, " "}, {0x01087300u, kClip, " "}, {0x011333B8u, kClip, " "},
 01133548 GetArbitraryDirectionInverseMatrix           keep     used as other than a call target in decomp_quat.cpp: return sotc_decomp::recompiled(kInvMatrix)(rdram, ctx, runtime);
 01134628 GetPlaneFittingVector                        keep     reads vacc.x after a call in decomp_hot47d.cpp (the callee may change it)
@@ -526,7 +526,7 @@
 013d5510 AI_JudgeColAttrFunc                          keep     used as other than a call target in decomp_collision.cpp: case kAiJudgeColAttr:
 013d8b38 gamecore_sub_013D8B38                        keep     reads v1 a1 a2 f1 f2 f12 vf5.x vf5.y vf5.z vf5.w vf6.x vf6.y vf6.z vf6.w vf8.x vf8.y vf8.z vf10.x vf10.y vf10.z vf10.w vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot44c.cpp (the callee may change it)
 013dd228 gamecore_sub_013DD228                        keep     used as other than a call target in decomp_hot43i.cpp: return sotc_decomp::recompiled(kSteer)(rdram, ctx, runtime);
-013e1460 gamecore_sub_013E1460                        keep     never called by the constant (only compared with the code's jal: called through it, not checked)
+013e1460 gamecore_sub_013E1460                        keep     register number not a literal in ld (line 47) after a call (leader_exact.h)
 013e1520 gamecore_sub_013E1520                        keep     used as other than a call target in decomp_ai106.cpp: ctx->pc = kLeader;
 013e1e48 gamecore_sub_013E1E48                        keep     used as other than a call target in decomp_hot43d.cpp: return sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
 013e30d0 gamecore_sub_013E30D0                        keep     a later guest call reads vf10.y vf10.z vf10.w, which the callee may change (decomp_scriptvm4.cpp)

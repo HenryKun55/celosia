@@ -4,6 +4,93 @@
 
 namespace nb
 {
+// kernel_sub_001AD270 (0x1ad270)
+void kernel_sub_001AD270(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    for (;;)
+    {
+        tick(32);
+        uint32_t nd{};
+        float xd{};
+        slot::iosRecvMsg(2082928, 0, 0, n1, n2, n3, n4, n5, fr, xd, nd, 0x1ad2c0u);
+        const int32_t n6 = at<int32_t>(g::a_001e0b48);
+        at<int32_t>(g::a_001e0b48) = n6 - 1;
+        if (n6 - 1 < 0)
+        {
+            const int32_t n7 = slot::sceCdReadClock(fr, fr, xd, nd, 0x1ad2dcu);
+            if (n7 != 1)
+                g::i32_001e0b48 = 1000000;
+            else if (at<uint8_t>(fr) != 0)
+                g::i32_001e0b48 = 1000000;
+            else
+            {
+                g::u64_001fd898 = at<uint64_t>(fr);
+                g::i32_001e0b48 = 1000000;
+            }
+        }
+    }
+}
+
+// iosInit (0x1ad300)
+void iosInit(uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    tick(8);
+    iosInitThreadSystem(fr);
+    tick(8);
+    iosInitMessageSystem();
+    tick(8);
+    iosCreateIdleThread(fr);
+    tick(8);
+    iosCreatePrintMgr();
+    iosCreateIopMgr();
+}
+
+// iosAddIntcHandler (0x1ad338)
+void iosAddIntcHandler(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    int32_t n3 = g::a_001e0b50;
+    int32_t n4 = 0;
+    int32_t n5 = 0;
+    uint32_t nd{};
+    float xd{};
+    while (at<int32_t>(n3) != n1)
+    {
+        if ((uint32_t)(n5 + 1) >= 11u)
+        {
+            slot::iosJumpRecoverPoint(g::a_001e1b38, n2, n3 + 12, n5 + 1, n4 + 12, 0, 0, 0, fr + 16, xd, nd, 0x0u);
+            return;
+        }
+        n3 += 12;
+        n4 += 12;
+        n5 += 1;
+    }
+    if (at<int32_t>(n4 + g::a_001e0b58) == 0)
+    {
+        at<int32_t>(n4 + g::a_001e0b58) = n2;
+        const int32_t n6 = slot::AddIntcHandler(at<int32_t>(n4 + g::a_001e0b54), n2, 0, n5, fr, xd, nd, 0x1ad3d8u);
+        LoaderSysEntryExternalIntcHandlerList(n6, at<int32_t>(n4 + g::a_001e0b54));
+        slot::EnableIntc(at<int32_t>(n4 + g::a_001e0b54), fr + 16, xd, nd, 0x0u);
+        return;
+    }
+    slot::iosJumpRecoverPoint(g::a_001e1b80, n2, n3 + 12, n5, n4, 0, 0, 0, fr + 16, xd, nd, 0x0u);
+}
+
+// iosCreateSema (0x1ad3f8)
+int32_t iosCreateSema(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    at<int32_t>(fr + 8) = n1;
+    at<int32_t>(fr + 4) = n2;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n3 = slot::CreateSema(fr, fr, xd, nd, 0x1ad414u);
+    LoaderSysEntryExternalSemaList(n3);
+    return n3;
+}
+
 // iosDeleteSema (0x1ad438)
 int32_t iosDeleteSema(int32_t n1, uint32_t sp, float &r_f0)
 {
@@ -4052,11 +4139,11 @@ uint32_t isysCreateModuleObjExisted(gptr<S0003> p1, int32_t n1, int32_t n2, int3
 float isysResolveAllModuleObjHasUndefSymbol(uint32_t sp)
 {
     const uint32_t fr = sp - 48;
+    tick(8);
+    iosGetTCount();
     uint32_t nd{};
-    float xd{};
-    slot::iosGetTCount(xd, nd, 0x1b4ff8u);
     float x1{};
-    int32_t n1 = slot::isysGroupForFirst(g::a_001e0ec8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1b5008u);
+    int32_t n1 = slot::isysGroupForFirst(g::a_001e0ec8, 0, 0, 0, 0, 0, 0, 0, fr, x1, nd, 0x1b5008u);
     int32_t n2{};
     if (n1 == 0)
         n2 = 0;
@@ -4066,6 +4153,7 @@ float isysResolveAllModuleObjHasUndefSymbol(uint32_t sp)
         for (;;)
         {
             tick(32);
+            float xd{};
             slot::iosResetCpuRapCounter(2, xd, nd, 0x1b5028u);
             const int32_t n3 = slot::kernel_sub_001B4760(p1, fr, xd, nd, 0x1b5030u);
             float x2{};
@@ -4640,232 +4728,20 @@ void IosLoadIrxSimulation(uint32_t sp)
     iosLoadIopModule(g::a_001e2700, 0x1e2720ull, 0ull, 0ull, sp);
 }
 
-// isysSearchModuleFuncNameByAddr (0x1b5f80)
-void isysSearchModuleFuncNameByAddr(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, uint32_t sp)
-{
-    const uint32_t fr = sp - 64;
-    uint32_t nd{}, p1{}, p2{}, p3{};
-    float xd{};
-    int32_t n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{}, n20{}, n22{}, n21{};
-    n9 = slot::isysGroupForFirst(g::a_001e0ec0, 0, n3, n4, n5, n6, n7, n8, fr, xd, nd, 0x1b5fc8u);
-    if (n9 == 0)
-        n10 = 0;
-    else
-    {
-        p1 = at<int32_t>(n9);
-        for (;;)
-        {
-            tick(32);
-            p2 = at<int32_t>(p1 + 28);
-            n11 = at<int32_t>(p2 + 36);
-            n12 = at<int32_t>(p2 + 44);
-            n13 = at<int32_t>(p2 + 40);
-            if (n11 - 2 != -1)
-            {
-                p3 = n13;
-                n14 = n11 - 2;
-                while (!(at<uint16_t>(p3 + 14) != 65521 && (at<uint8_t>(p3 + 12) & 0xfu) == 2 && at<int32_t>(p3 + 4) == n3))
-                {
-                    tick(32);
-                    if (n14 - 1 == -1)
-                    {
-                        n13 = p3 + 16;
-                        n15 = -1;
-                        n16 = 2;
-                        n17 = 65521;
-                        goto L_1b603c;
-                    }
-                    p3 += 16;
-                    n14 -= 1;
-                }
-                n18 = at<int32_t>(p3);
-                n19 = n12 + n18;
-                n13 = p3;
-                n15 = -1;
-                n16 = 2;
-                n17 = 65521;
-                goto L_1b6040;
-            }
-L_1b603c:;
-            n19 = 0;
-L_1b6040:;
-            if (n19 != 0)
-                break;
-            n20 = slot::isysGroupForNext(n9, xd, nd, 0x1b6088u);
-            if (n20 == 0)
-            {
-                n10 = p1;
-                goto L_1b6094;
-            }
-            p1 = at<int32_t>(n20);
-            n9 = n20;
-        }
-        if (n1 != 0)
-        {
-            tick(8);
-            lib::strcpy(n1, at<int32_t>(p1 + 56));
-        }
-        if (n2 == 0)
-            n10 = p1;
-        else
-        {
-            tick(8);
-            lib::strcpy(n2, n19);
-            n10 = p1;
-        }
-    }
-L_1b6094:;
-    if (n10 == 0)
-        return;
-    slot::isysGroupForExit(n10, 0, n13, n15, n16, n17, n21, n22, fr, xd, nd, 0x1b60a4u);
-}
-
-// isysDumpExecutableModules (0x1b60d0)
-int32_t isysDumpExecutableModules(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float x1{};
-    int32_t n7 = slot::isysGroupForFirst(g::a_001e0ec0, 0, n1, n2, n3, n4, n5, n6, fr, x1, nd, 0x1b60f0u);
-    int32_t n8{};
-    if (n7 == 0)
-        n8 = 0;
-    else
-    {
-        int32_t n9 = n7;
-        for (;;)
-        {
-            tick(32);
-            n8 = at<int32_t>(n7);
-            const int32_t n10 = slot::isysGroupForNext(n9, x1, nd, 0x1b6104u);
-            if (n10 == 0)
-            {
-                n7 = n10;
-                break;
-            }
-            n7 = n10;
-            n9 = n10;
-        }
-    }
-    if (n8 == 0)
-    {
-        r_f0 = x1;
-        return n7;
-    }
-    float x2{};
-    const int32_t n11 = slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 16, x2, nd, 0x0u);
-    r_f0 = x2;
-    return n11;
-}
-
-// isysSearchModuleSymbolByGroup (0x1b6138)
-int32_t isysSearchModuleSymbolByGroup(gptr<S1359> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp)
-{
-    const uint32_t fr = sp - 96;
-    uint32_t nd{}, p2{}, p3{}, p4{}, p5{};
-    float xd{};
-    int32_t n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n21{}, n22{}, n23{}, n24{}, n16{}, n17{}, n19{}, n20{}, n18{}, n15{};
-    n8 = slot::isysGroupForFirst(n2, 0, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x1b6180u);
-    at<int32_t>(fr) = 0;
-    if (n8 == 0)
-        n9 = 0;
-    else
-    {
-        p2 = at<int32_t>(n8);
-        for (;;)
-        {
-            tick(32);
-            if (p2 != n3)
-            {
-                n10 = slot::MakeStrHashValue(n1, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1b61a0u);
-                p3 = at<int32_t>(p2 + 28);
-                if ((at<int32_t>(p2 + 44) & 0x80000000u) == 0)
-                {
-                    n11 = at<int32_t>(p3 + 36);
-                    n12 = at<int32_t>(p3 + 44);
-                    p4 = at<int32_t>(p3 + 40);
-                    if (n11 - 2 != -1)
-                    {
-                        n13 = at<uint16_t>(p4 + 14);
-                        n14 = n11 - 2;
-                        for (;;)
-                        {
-                            tick(32);
-                            if (n13 != 0)
-                            {
-                                tick(8);
-                                n21 = lib::strcmp(n12 + at<int32_t>(p4), n1);
-                                if (n21 == 0)
-                                    break;
-                            }
-                            if (n14 - 1 == -1)
-                                goto L_1b6238;
-                            n13 = at<uint16_t>(p4 + 14);
-                            n14 -= 1;
-                        }
-                        n22 = at<int32_t>(p4 + 4);
-                        p1->i32_0000 = n22;
-                        n23 = 1;
-                        goto L_1b623c;
-                    }
-                }
-                else
-                {
-                    p5 = slot::SearchStrHashKey(2106968, n10, xd, nd, 0x1b61c4u);
-                    if (p5 != 0)
-                    {
-                        p1->i32_0000 = at<int32_t>(at<int32_t>(p5 + 8) + 4);
-                        n23 = 1;
-                        goto L_1b623c;
-                    }
-                }
-L_1b6238:;
-                n23 = 0;
-L_1b623c:;
-                if (n23 != 0)
-                    break;
-            }
-            n24 = slot::isysGroupForNext(n8, xd, nd, 0x1b6258u);
-            if (n24 == 0)
-            {
-                n9 = p2;
-                goto L_1b6264;
-            }
-            p2 = at<int32_t>(n24);
-            n8 = n24;
-        }
-        at<int32_t>(fr) = p2;
-        n9 = p2;
-    }
-L_1b6264:;
-    if (n9 == 0)
-        return at<int32_t>(fr);
-    slot::isysGroupForExit(n9, 0, n15, n16, n17, n18, n19, n20, fr, xd, nd, 0x1b6274u);
-    return at<int32_t>(fr);
-}
-
-// isysRemoveModuleObjGroup (0x1b62a8)
-int32_t isysRemoveModuleObjGroup(gptr<S1105> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    gptr<S2080> p2 = p1->p_001c;
-    float xd{};
-    if (p2->i32_0024 != 0)
-    {
-        tick(8);
-        _isysDeleteGroup(p1, g::a_001e0ed0, 0, fr, xd);
-        p2 = p1->p_001c;
-    }
-    const int32_t n1 = p2->i32_001c;
-    if (n1 == 0)
-        return n1;
-    return _isysDeleteGroup(p1, g::a_001e0ec8, 0, fr + 16, xd);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::kernel_sub_001AD270(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad270u); nb::kernel_sub_001AD270(e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
+void kernel_sub_001AD270_0x1ad270(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001AD270(m, c, r); }
+void lift_d1::iosInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad300u); nb::iosInit(e.i(29)); }
+void iosInit_0x1ad300(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosInit(m, c, r); }
+void lift_d1::iosAddIntcHandler(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad338u); nb::iosAddIntcHandler(e.i(4), e.i(5), e.i(29)); }
+void iosAddIntcHandler_0x1ad338(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosAddIntcHandler(m, c, r); }
+void lift_d1::iosCreateSema(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad3f8u); e.si(2, nb::iosCreateSema(e.i(4), e.i(5), e.i(29))); }
+void iosCreateSema_0x1ad3f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosCreateSema(m, c, r); }
 void iosDeleteSema_0x1ad438(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad438u); float r1; e.si(2, nb::iosDeleteSema(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::iosGetTCount(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad510u); e.sl(2, nb::iosGetTCount()); }
+void iosGetTCount_0x1ad510(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosGetTCount(m, c, r); }
 void lift_d1::iosGetSecondFromTCount(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad550u); e.sf(0, nb::iosGetSecondFromTCount(e.l(4), e.l(14))); }
 void iosGetSecondFromTCount_0x1ad550(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosGetSecondFromTCount(m, c, r); }
 void lift_d1::iosDI(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad6d0u); nb::iosDI(e.i(29)); }
@@ -5064,10 +4940,4 @@ void lift_d1::InitDld(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1
 void InitDld_0x1b5e28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitDld(m, c, r); }
 void lift_d1::IosLoadIrxSimulation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b5eb0u); nb::IosLoadIrxSimulation(e.i(29)); }
 void IosLoadIrxSimulation_0x1b5eb0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::IosLoadIrxSimulation(m, c, r); }
-void lift_d1::IosGetMergeDataFileName(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b5f18u); e.si(2, nb::IosGetMergeDataFileName()); }
-void IosGetMergeDataFileName_0x1b5f18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::IosGetMergeDataFileName(m, c, r); }
-void isysSearchModuleFuncNameByAddr_0x1b5f80(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b5f80u); nb::isysSearchModuleFuncNameByAddr(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
-void isysDumpExecutableModules_0x1b60d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b60d0u); float r1; e.si(2, nb::isysDumpExecutableModules(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
-void isysSearchModuleSymbolByGroup_0x1b6138(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b6138u); e.si(2, nb::isysSearchModuleSymbolByGroup(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
-void isysRemoveModuleObjGroup_0x1b62a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b62a8u); e.si(2, nb::isysRemoveModuleObjGroup(e.i(4), e.i(29))); }
 #endif

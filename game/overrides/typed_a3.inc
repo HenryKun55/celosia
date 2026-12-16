@@ -76,18 +76,6 @@ inline uint64_t sceVif1PkAddGsData(uint8_t *, [[maybe_unused]] PS2Runtime *rt, u
     return z2::sceVif1PkAddGsData(a0, a1, xo);
 }
 
-// sceGsSetDefAlphaEnv (0x114020): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a2 xo[1]=a3 xo[2]=t0 xo[3]=t1) // z3: the body is z2::sceGsSetDefAlphaEnv (tools/z3b_rewrite.py)
-inline uint64_t sceGsSetDefAlphaEnv(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo = nullptr)
-{
-    return z2::sceGsSetDefAlphaEnv(a0, a1, xo);
-}
-
-// sceGsSetHalfOffset (0x114080): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a1 xo[1]=a2 xo[2]=a3) // z3: the body is z2::sceGsSetHalfOffset (tools/z3b_rewrite.py)
-inline uint64_t sceGsSetHalfOffset(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t *xo = nullptr)
-{
-    return z2::sceGsSetHalfOffset(a0, a1, a2, a3, xo);
-}
-
 // iosCdStStart (0x1acdf8): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a2 xo[1]=a3) // z3: the body is z2::iosCdStStart (tools/z3b_rewrite.py)
 inline uint64_t iosCdStStart(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t *xo = nullptr)
 {
@@ -116,13 +104,6 @@ inline uint32_t iosMemToSprDmaAdrCopy(uint8_t *, [[maybe_unused]] PS2Runtime *rt
 inline float kernel_sub_001BA690(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t *xo = nullptr)
 {
     return z2::kernel_sub_001BA690(a0, a1, xo);
-}
-
-// iosGetTableCos (0x1be570): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a0) // z3: the body is z2::iosGetTableCos (tools/z3b_rewrite.py)
-inline a1::RetVF iosGetTableCos(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t *xo = nullptr)
-{
-    const z2::RetVF r = z2::iosGetTableCos(a0, xo);
-    return a1::RetVF{r.v0, r.f0};
 }
 
 // kernel_sub_001C1538 (0x1c1538): typed by tools/typed_lift2.py (round A3; frame leaf, extra outputs xo[0]=t2 xo[1]=t3 xo[2]=t4 xo[3]=t5 xo[4]=t6 xo[5]=t7, frame 16 bytes, 0 slot accesses) // z3: the body is z2::kernel_sub_001C1538 (tools/z3b_rewrite.py)
@@ -193,12 +174,6 @@ inline uint32_t meshFlip(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0
 inline uint64_t manager_sub_010AE658(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint64_t a1, uint32_t a2, float f12, float f13, uint64_t *xo = nullptr)
 {
     return z2::manager_sub_010AE658(z2::S3402{a0}, a1, a2, f12, f13, xo);
-}
-
-// GetMotionOptionNodeParentId (0x10b63c0): typed by tools/typed_lift2.py (round A3; leaf) // z3: the body is z2::GetMotionOptionNodeParentId (tools/z3b_rewrite.py)
-inline uint32_t GetMotionOptionNodeParentId(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
-{
-    return z2::GetMotionOptionNodeParentId(z2::S1409{a0}, a1);
 }
 
 // RequestCharacterClassMotionChangeWithParam (0x10d2b18): typed by tools/typed_lift2.py (round A3; leaf, extra outputs xo[0]=a1) // z3: the body is z2::RequestCharacterClassMotionChangeWithParam (tools/z3b_rewrite.py)

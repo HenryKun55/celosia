@@ -7,6 +7,7 @@ above its low 32 bits). A value with one of the two is a plain 32-bit int; only 
 The stack frame: a slot that is only read and written at fixed offsets and that no escaping address reaches is a variable (the
 saves of callee-saved registers disappear that way); the rest stays frame memory.
 """
+import os
 import nb_abi as A
 from nb_abi import G, H, F, FCC, FACC, HI, LO, HI1, LO1, SA, bit, s16
 
@@ -91,6 +92,12 @@ class V:
 OPS32 = {'linked', 'linkhi', 'linklo', 'linkjal', 'add', 'sub', 'shl', 'shr', 'sar', 'mul', 'mulhs', 'mulhu', 'divs', 'divu', 'rems', 'remu', 'slt', 'sltu', 'fbits', 'ftoi', 'b2i', 'd2i', 'dcmp', 'sext8', 'sext16', 'zext8', 'zext16'}
 BITOPS = {'and', 'or', 'xor', 'nor'}
 OPS64 = {'add64', 'sub64', 'shl64', 'shr64', 'sar64', 'zx', 'mul64s', 'mul64u'}
+# round ZL5 (ZL5_MMI): MMI ops written as nb::mmi_<name> on 64-bit halves (nb_rt.h)
+MMI5 = os.environ.get('ZL5_MMI', '1') == '1'
+MMI_LANE = {(0x08, 0x00): 'paddw', (0x08, 0x01): 'psubw', (0x08, 0x10): 'paddsw', (0x08, 0x11): 'psubsw', (0x28, 0x02): 'pceqw',
+            (0x28, 0x10): 'padduw', (0x28, 0x18): 'paddub', (0x09, 0x13): 'pxor'}
+MMI_LOW = {(0x08, 0x16): 'ilvh', (0x08, 0x1A): 'ilvb'}
+MMI_PAC = {(0x08, 0x17): 'pach', (0x08, 0x1B): 'pacb'}
 SOFT = {'fptodp', 'dptofp', 'litodp', 'dptoli', 'dpadd', 'dpsub', 'dpmul', 'dpdiv', 'dpcmp', '__floatdisf'}
 LOADS = {0x20: ('b', 1), 0x24: ('bu', 1), 0x21: ('h', 2), 0x25: ('hu', 2), 0x23: ('w', 4), 0x27: ('wu', 4), 0x37: ('d', 8), 0x31: ('f', 4), 0x1E: ('q', 16)}
 STORES = {0x28: ('b', 1), 0x29: ('h', 2), 0x2B: ('w', 4), 0x3F: ('d', 8), 0x39: ('f', 4), 0x1F: ('q', 16)}
@@ -1328,6 +1335,30 @@ class Builder:
                 self.sg(rd, lo)
                 self.write(self.cur, H + rd, hh)
             return
+        # round ZL5 (ZL5_MMI, on by default; 0: the old refusals): the lane-wise MMI ops the ios* vector helpers use, on the two 64-bit
+        # halves (an 'mmi' node: nb_rt.h nb::mmi_<k>(half, half), the lanes as the recompiler's PS2_* / ps2_* macros make them)
+        if MMI5 and ((fn, sa) in MMI_LANE or (fn, sa) in MMI_LOW or (fn, sa) in MMI_PAC or (fn in (0x3C, 0x3E) and sa)):
+            hi = lambda r: self.const(0) if r == 0 else self.read(self.cur, H + r)  # noqa: E731
+            s0, s1, t0, t1 = g(rs), hi(rs), g(rt), hi(rt)
+            m = lambda k, x, y: self.new('mmi', [x, y], k)  # noqa: E731
+            if fn in (0x3C, 0x3E):  # psllw / psrlw by sa
+                k = 'psllw' if fn == 0x3C else 'psrlw'
+                lo, hh = m(k, t0, self.const(sa)), m(k, t1, self.const(sa))
+            elif (fn, sa) == (0x09, 0x13):  # pxor
+                lo, hh = self.new('xor', [s0, t0]), self.new('xor', [s1, t1])
+            elif (fn, sa) in MMI_LANE:
+                k = MMI_LANE[(fn, sa)]
+                lo, hh = m(k, s0, t0), m(k, s1, t1)
+            elif (fn, sa) in MMI_LOW:  # pextlh / pextlb: the low halves' lower words, then their upper words
+                k = MMI_LOW[(fn, sa)]
+                lo, hh = m(k, s0, t0), m(k, self.new('shr64', [s0, self.const(32)]), self.new('shr64', [t0, self.const(32)]))
+            else:  # ppach / ppacb: rt's even elements low, rs's high
+                k = MMI_PAC[(fn, sa)]
+                lo, hh = m(k, t0, t1), m(k, s0, s1)
+            if rd:
+                self.sg(rd, lo)
+                self.write(self.cur, H + rd, hh)
+            return
         raise Refuse('mmi %02x.%02x' % (fn, sa))
 
     # ---- double arithmetic: the compiler's soft-float routines on 64-bit patterns are the operations themselves
@@ -1373,7 +1404,13 @@ class Builder:
         register the EE ABI has: the ones this function set or was given; the others 0 (a callee does not read what its caller did not set)"""
         sg = self.dyn
         if self.vu:
-            raise Refuse('VU0 and an indirect call')  # (round NB6: what an unknown callee does with the VU0 is not known here)
+            # (round NB6 refused this: what an unknown callee does with the VU0 is not known here. Round ZL1b: what call() does for a callee
+            # nb_abi does not know: every lane this function holds goes to the running thread's register file before the call, and every lane
+            # is read back from there after it (vuclobber(None)); NB6_VUIO=0 keeps NB6's refusal.)
+            if not self.vuio:
+                raise Refuse('VU0 and an indirect call')
+            self.vuflush(self.VUL, getattr(self, 'vudone', None), 0)
+            self.vudone = None
         # (round NB6: ('link', pc): a jal the game's linker writes: the target read from the word at run time, nb_rt.h linkjal<pc>())
         tgt = self.new('linkjal', [], reg[1]) if isinstance(reg, tuple) else self.g(reg)
         self.hflush(m=self.HM)
@@ -1396,6 +1433,7 @@ class Builder:
                 else:
                     self.write(self.cur, loc, self.undef(loc_ty(loc), getattr(sg, 'kind', '') in ('slot', 'dyn'), loc))
         self.hclobber(None)
+        self.vuclobber(None)  # (round ZL1b: an indirect callee may change any lane: read back from the register file)
         return c
 
     def call(self, t, pc):

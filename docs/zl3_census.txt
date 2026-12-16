@@ -1,0 +1,401 @@
+# zl3_census.txt (round ZL3, docs/decomp_zl3.md section 2): every function with a section in a decomp_liftd*.cpp batch of zl2 (d315e5e5),
+# why the whole NB apply (tools/zl_apply.sh c0 with NB6_CENSUS, tools/nb_census.py --list) does not make it a native.
+# kind: refused = the decompiler (tools/nb_decomp.py) refuses it; held = hand code / a list keeps it out before the decompiler.
+# markers = grand_total markers of what is left of it (generated body + lifted section + typed text).
+# address name batch blocking kind markers(gen lifted typed) | class | the reason as nb_decomp.py writes it
+0145fec8 nico_gazeHeadIK4 liftd4_04 NOBLOCK held 10431(5146 5285 0) | entered in the middle (co1_reach cross) | midentry [vu]
+013568c8 st_opflow liftd6_01 BLOCK held 8673(0 8673 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+010e4fe8 pendulum liftd14_00 BLOCK held 7654(0 7654 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010bdbf8 InitCharacterObj liftd6_00 BLOCK held 5027(0 5027 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+01130490 ClipCollisionDirectCallBackDoubleSide liftd9_90 BLOCK held 4499(1858 2641 0) | slot holder: hand host code (n5_hosts) | host decomp_collision::directDoubleSide [vu]
+01105938 manager_sub_01105938 liftd6_01 BLOCK held 4490(0 4490 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+010ea718 manager_sub_010EA718 liftd7_03 BLOCK held 4342(0 4342 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+0012fbb0 _strtod_r liftd8_00 NOBLOCK held 3906(1235 2671 0) | entered in the middle (co1_reach cross) | midentry
+010efd08 manager_sub_010EFD08 liftd6_00 BLOCK held 3653(0 3653 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010d1100 manager_sub_010D1100 liftd6_00 BLOCK held 2851(0 2851 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+010d8340 manager_sub_010D8340 liftd7_02 BLOCK held 2668(0 2668 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+001033b0 sub_001033B0 liftd7_00 BLOCK refused 2582(0 2582 0) | waits in a loop | refused waits in a loop
+0109c610 manager_sub_0109C610 liftd13_00 NOBLOCK held 2519(832 1687 0) | entered in the middle (co1_reach cross) | midentry
+0111ddc0 manager_sub_0111DDC0 liftd4_01 NOBLOCK held 2397(0 2397 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+01403558 titlemenu liftd7_08 BLOCK held 2277(683 1594 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01421a68 gamecore_sub_01421A68 liftd7_09 BLOCK refused 2245(0 2245 0) | interface: output sN | refused output s0 s1 s2 s3 s4 s5 s6 s7 fp f20 [vu]
+0112ca30 ClipCollisionDirectCallBackOneObj liftd5_00 BLOCK held 2208(0 2208 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+01385128 dischargeMain liftd12_00 BLOCK held 2157(694 1463 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+013703f0 character_ikcolsearch liftd7_07 BLOCK held 2029(0 2029 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+0112ed58 ClipCollisionDirect liftd7_04 BLOCK held 1875(0 1875 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010d62f8 charrootdyn_HslidecollisionCB liftd7_02 BLOCK held 1834(0 1834 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+010e4020 charrootdyn_parentpointxzfitstab liftd14_00 BLOCK held 1684(0 1684 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+01137f78 manager_sub_01137F78 liftd9_90 BLOCK held 1592(591 1001 0) | slot holder: hand host code (n5_hosts) | host decomp_cloth::cloth [vu]
+01117ea0 manager_sub_01117EA0 liftd9_90 BLOCK held 1526(767 759 0) | slot holder: hand host code (n5_hosts) | host decomp_collision::waterProbeSw [vu]
+010e48b8 parentpointxzfit liftd14_00 BLOCK held 1349(0 1349 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010d9aa0 norootdynamics liftd6_00 BLOCK held 1324(0 1324 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+013a1ab0 memoryCardSaveScript liftd16_00 BLOCK held 1274(0 1274 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+01099a08 manager_sub_01099A08 liftd7_02 NOBLOCK held 1228(439 789 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010e4590 manager_sub_010E4590 liftd14_00 BLOCK held 1176(0 1176 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+0134b490 gamecore_sub_0134B490 liftd13_00 BLOCK held 1156(361 795 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01104368 updateParticleGeo liftd5_00 BLOCK held 1117(0 1117 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+010f37c8 manager_sub_010F37C8 liftd3_01 NOBLOCK held 1051(359 692 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010e8e90 motrootdyn_startxzfit_from_xz liftd10_00 BLOCK held 930(0 930 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+0134b6f8 gamecore_sub_0134B6F8 liftd8_01 BLOCK held 927(442 485 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010fbaf0 manager_sub_010FBAF0 liftd7_03 BLOCK refused 921(0 921 0) | callee X | refused callee 11035f8
+01103c30 PlayScriptAnimationSequence liftd6_00 BLOCK refused 847(0 847 0) | callee X | refused callee 11035f8
+01422710 gamecore_sub_01422710 liftd10_00 BLOCK refused 836(0 836 0) | callee X | refused callee 1421a68
+01391498 SCRFuncHorseEscapeFromBossMain liftd12_00 BLOCK held 789(0 789 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+0141ea78 gamecore_sub_0141EA78 liftd6_02 BLOCK refused 776(0 776 0) | callee X | refused callee 141fea0
+013fc450 gamecore_sub_013FC450 liftd9_00 BLOCK held 766(0 766 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+010a95f8 texAnimationOne liftd11_00 NOBLOCK refused 760(0 760 0) | irreducible | refused irreducible
+014220d8 gamecore_sub_014220D8 liftd11_00 BLOCK refused 759(0 759 0) | callee X | refused callee 1421a68
+0011fb48 _sceMcFatGetDir liftd5_00 NOBLOCK refused 757(0 757 0) | irreducible | refused irreducible
+01147f80 manager_sub_01147F80 liftd6_01 BLOCK refused 752(0 752 0) | interface: output sN | refused output s0 s2 s3 s4 s5 s6 s7 fp
+01428370 doit_game_camera_param_manager liftd7_10 BLOCK refused 744(0 744 0) | callee X | refused callee 14274a8
+010af4d8 manager_sub_010AF4D8 liftd9_90 NOBLOCK held 743(373 370 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+011035f8 StartAnimationSubObjInfinitePart liftd6_00 BLOCK refused 735(0 735 0) | indirect jump | refused indirect jump
+00100d48 sub_00100D48 liftd7_00 BLOCK refused 732(0 732 0) | varargs: no read-only format string at X | refused varargs: no read-only format string at 139e58
+01422a28 gamecore_sub_01422A28 liftd7_09 BLOCK refused 727(0 727 0) | callee X | refused callee 1421a68
+001c7ae0 kernel_sub_001C7AE0 liftd7_01 BLOCK refused 720(0 720 0) | waits in a loop | refused waits in a loop
+0136f420 st_mcBootChk liftd7_07 BLOCK refused 718(0 718 0) | irreducible | refused irreducible
+01355978 gamecore_sub_01355978 liftd7_06 BLOCK refused 714(0 714 0) | irreducible | refused irreducible
+010f6d48 ExecGameLight liftd4_01 NOBLOCK refused 700(0 700 0) | scratchpad address [vu] | refused scratchpad address [vu]
+013fdb28 gamecore_sub_013FDB28 liftd3_03 NOBLOCK held 688(0 688 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+011490f8 mcManager liftd7_04 BLOCK refused 670(0 670 0) | callee X | refused callee 1148ec8
+010b1168 manager_sub_010B1168 liftd8_00 NOBLOCK held 661(0 661 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+01093e50 manager_sub_01093E50 liftd7_02 BLOCK refused 648(0 648 0) | hardware address | refused hardware address
+00100278 DecodeSection liftd5_50 BLOCK held 643(250 393 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+014033f0 gamecore_sub_014033F0 liftd7_08 NOBLOCK held 619(240 379 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01406ba8 spriteweaponsight liftd7_09 BLOCK held 619(0 619 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+01108658 updateVolumeShapePQSGeo liftd8_00 BLOCK held 618(0 618 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+013e1190 gamecore_sub_013E1190 liftd6_02 BLOCK refused 613(0 613 0) | callee X | refused callee 13e73f0
+010f6170 InitStageLightColMan liftd7_03 NOBLOCK refused 595(0 595 0) | scratchpad address [vu] | refused scratchpad address [vu]
+0108a288 drawFrontFog liftd3_00 NOBLOCK held 585(231 354 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001109d0 sub_001109D0 liftd7_00 NOBLOCK held 563(221 342 0) | slot holder: hand host code (n5_hosts) | host anon::sysnative::timerInterrupt
+010942d0 manager_sub_010942D0 liftd7_02 BLOCK refused 555(0 555 0) | hardware address | refused hardware address
+010afdc0 manager_sub_010AFDC0 liftd8_00 NOBLOCK held 555(0 555 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+01087300 clipByMinMaxCube liftd3_00 NOBLOCK held 549(0 549 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010b09a0 manager_sub_010B09A0 liftd12_00 NOBLOCK held 540(0 540 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+0134b2c8 gamecore_sub_0134B2C8 liftd13_00 BLOCK held 540(403 137 0) | entered in the middle (co1_reach cross) | midentry
+0011b458 sub_0011B458 liftd6_00 BLOCK held 536(453 83 0) | entered in the middle (co1_reach cross) | midentry
+010f5cf8 LoopExecPreLightColMan liftd6_00 BLOCK held 535(0 535 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010b03b0 manager_sub_010B03B0 liftd7_02 NOBLOCK held 534(0 534 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010c3fd8 manager_sub_010C3FD8 liftd3_01 NOBLOCK held 532(0 532 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+013e73f0 Kite_GetPassageWork liftd4_03 NOBLOCK refused 512(0 512 0) | interface: output sN | refused output s2 [vu]
+010d3950 manager_sub_010D3950 liftd4_01 BLOCK held 508(0 508 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+01094748 manager_sub_01094748 liftd7_02 BLOCK refused 493(0 493 0) | hardware address | refused hardware address
+0139e4b0 gamecore_sub_0139E4B0 liftd16_00 BLOCK held 492(382 110 0) | entered in the middle (co1_reach cross) | midentry
+01386770 gamecore_sub_01386770 liftd14_00 NOBLOCK refused 486(0 486 0) | mmi 08.1a [vu] | refused mmi 08.1a [vu]
+010912c8 manager_sub_010912C8 liftd7_01 BLOCK refused 470(0 470 0) | callee X | refused callee 1c5b60
+010f17b0 CreateLayoutObjVU0Secure liftd7_03 BLOCK refused 464(0 464 0) | callee X | refused callee 1b8668
+0141d280 doit_cameraman_manager liftd9_90 BLOCK held 464(199 265 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+013d38c0 AI_OptFloatFrameSample liftd3_02 NOBLOCK held 436(132 304 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001c19c0 iosCopyFrameBuffer liftd7_01 NOBLOCK held 434(242 192 0) | slot holder: hand host code (n5_hosts) | host anon::sysnative::copyFrameBuffer [vu]
+011532d0 windowSetMouseStatus liftd7_04 NOBLOCK held 434(0 434 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010f0f18 FlushLayoutObjImmediate liftd6_00 BLOCK held 416(0 416 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+011193c8 GetCollisionDBSurfBoundary liftd9_90 NOBLOCK held 415(286 94 35) | slot holder: hand host code (n5_hosts) | host decomp_collision::surfBoundarySw [vu]
+010ef930 manager_sub_010EF930 liftd6_00 BLOCK held 407(0 407 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01359898 gamecore_sub_01359898 liftd6_01 BLOCK held 396(0 396 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+013d3c68 AI_GetYRotQuaternion liftd7_90 NOBLOCK held 394(334 60 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+013b9ee8 gamecore_sub_013B9EE8 liftd8_01 BLOCK held 393(0 393 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+01160f88 manager_sub_01160F88 liftd7_05 BLOCK held 391(0 391 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001b0fc0 iosSendMsg liftd12_00 BLOCK held 386(160 226 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+013455f8 gamecore_sub_013455F8 liftd3_02 NOBLOCK held 375(0 375 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010f7d88 AddGlLightMan liftd6_00 BLOCK refused 372(0 372 0) | scratchpad address | refused scratchpad address
+01422410 gamecore_sub_01422410 liftd9_00 BLOCK refused 360(0 360 0) | callee X | refused callee 1421a68
+010af938 manager_sub_010AF938 liftd12_00 NOBLOCK held 354(0 354 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+01087260 clipBySphere liftd4_00 NOBLOCK held 341(144 197 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010f81e8 GlobalLightConsistencyWorkGrp liftd6_00 BLOCK refused 336(0 336 0) | scratchpad address | refused scratchpad address
+0141fea0 gamecore_sub_0141FEA0 liftd6_02 BLOCK refused 334(0 334 0) | callee X | refused callee 1422a28
+001c3340 iosSyncGP liftd7_01 BLOCK refused 333(0 333 0) | callee X | refused callee 1c2ce0
+010d41e0 manager_sub_010D41E0 liftd9_90 NOBLOCK held 326(217 87 22) | slot holder: hand host code (n5_hosts) | host decomp_collision::filterEntry<1> [vu]
+010f7510 AddGaLightMan liftd7_03 BLOCK refused 323(0 323 0) | callee X | refused callee 10f6590
+01424d58 doit_game_camera liftd7_09 BLOCK refused 322(0 322 0) | callee X | refused callee 141ea78
+001c0fe0 iosSyncPath liftd7_01 BLOCK held 316(0 316 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+013d89a8 gamecore_sub_013D89A8 liftd6_02 BLOCK held 314(0 314 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+0137f850 gamecore_sub_0137F850 liftd15_00 NOBLOCK held 313(0 201 112) | keep-out list (docs/nb4_keepout.txt) | keepout [vu]
+010f6590 manager_sub_010F6590 liftd7_03 BLOCK refused 308(0 308 0) | callee X | refused callee 1b9f70
+010cc7a0 RecvCharacterObjMail liftd7_02 NOBLOCK held 291(201 55 35) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001bda70 GetQuaternionByDegEulerYXZ liftd4_00 NOBLOCK refused 277(0 277 0) | scratchpad address [vu] | refused scratchpad address [vu]
+013451c0 gamecore_sub_013451C0 liftd6_01 BLOCK refused 273(0 273 0) | callee X | refused callee 141d280
+01132af0 GetGeometryPointerSurfaceAttribute liftd3_01 NOBLOCK held 264(0 256 8) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01119248 getLayoutClassCollisionIndepSurfBoundary liftd7_90 NOBLOCK held 252(192 60 0) | slot holder: hand host code (n5_hosts) | host decomp_collision::indepBoundarySw [vu]
+0141d188 gamecore_sub_0141D188 liftd6_02 BLOCK held 252(120 132 0) | entered in the middle (co1_reach cross) | midentry
+001af658 kernel_sub_001AF658 liftd7_00 BLOCK refused 247(0 247 0) | returns through the return address a call left | refused returns through the return address a call left
+0141cc90 doit_cameraman liftd6_02 BLOCK refused 245(0 245 0) | callee X | refused callee 141d188
+01093a08 manager_sub_01093A08 liftd7_01 BLOCK refused 238(0 238 0) | hardware address | refused hardware address
+0139aaa0 ColCont2_IsParentObj liftd12_00 NOBLOCK held 234(54 175 5) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+013a74e8 MVHIST_Update liftd5_50 NOBLOCK held 234(141 72 21) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+0108d060 glEnd liftd11_00 NOBLOCK held 233(110 123 0) | slot holder: hand host code (n5_hosts) | host sotc_native::glEndHook
+010f6900 DeleteGameLight liftd7_03 BLOCK refused 232(0 232 0) | scratchpad address | refused scratchpad address
+010f7f60 DeleteGlobalLight liftd5_00 BLOCK refused 232(0 232 0) | scratchpad address | refused scratchpad address
+01093c40 manager_sub_01093C40 liftd7_01 BLOCK refused 227(0 227 0) | hardware address | refused hardware address
+0110beb0 manager_sub_0110BEB0 liftd12_00 BLOCK held 227(0 227 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+011348e0 GetCrossPositionPlaneLine liftd7_04 NOBLOCK held 227(196 31 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+00110430 InitTimer liftd7_00 NOBLOCK refused 225(0 225 0) | hardware address | refused hardware address
+01102930 execScript liftd7_03 BLOCK held 225(0 225 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0108fcc8 graphFsEffectReset liftd3_00 NOBLOCK held 222(0 222 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0109a280 ptclmanBuildEnvPacket liftd7_02 NOBLOCK held 219(159 60 0) | slot holder: hand host code (n5_hosts) | host sotc_native::ptclEnvHook
+010f0e08 FlushLayoutObj liftd6_00 BLOCK held 217(0 217 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001c38d8 kernel_sub_001C38D8 liftd7_01 BLOCK refused 211(0 211 0) | callee X | refused callee 1c0fe0
+0115c1f8 sheetFsSrhSpecialFs liftd7_04 NOBLOCK held 209(0 209 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01094b90 manager_sub_01094B90 liftd7_02 BLOCK refused 207(0 207 0) | hardware address | refused hardware address
+001ad958 kernel_sub_001AD958 liftd7_00 NOBLOCK held 203(190 13 0) | slot holder: hand host code (n5_hosts) | host anon::sysnative::copyViaSpr
+01099f38 ptclmanBuildVtxPacket liftd7_02 NOBLOCK held 203(169 34 0) | slot holder: hand host code (n5_hosts) | host sotc_native::ptclVtxHook
+01094e08 manager_sub_01094E08 liftd7_02 BLOCK refused 201(0 201 0) | hardware address | refused hardware address
+013e1460 gamecore_sub_013E1460 liftd6_02 BLOCK held 199(0 199 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010c6a88 AddCharacterClassSubGeometriesOfMatrix liftd7_02 NOBLOCK held 196(0 196 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+014383f0 moveCtrlWallJudgeFunc liftd9_90 NOBLOCK held 193(80 108 5) | slot holder: hand host code (n5_hosts) | host decomp_collision::filterEntry<13>
+001c5b60 iosTransTex liftd7_01 NOBLOCK refused 192(0 192 0) | indirect jump | refused indirect jump
+013f0888 gamecore_sub_013F0888 liftd7_08 BLOCK held 189(0 189 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+011697e8 manager_sub_011697E8 liftd7_05 BLOCK held 180(0 180 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001c1ea8 iosSetScreenEnv liftd7_01 BLOCK held 176(0 176 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+001b34f8 kernel_sub_001B34F8 liftd7_00 BLOCK refused 175(0 175 0) | waits in a loop | refused waits in a loop
+0109a228 ptclmanEnd liftd7_02 NOBLOCK held 170(72 98 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010b4668 GetMotionRootDirInfo liftd3_01 NOBLOCK held 170(0 170 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010dc7c0 charrootdyn_getLandingSurface liftd7_02 BLOCK held 169(0 169 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010cc628 IsParentCharOrLwsOrient liftd3_01 NOBLOCK held 168(93 63 12) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+014119e8 is_pass_camera_etc_condition liftd3_03 NOBLOCK held 168(0 168 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001c34b8 bootGPThread liftd7_01 BLOCK refused 167(0 167 0) | hardware address | refused hardware address
+010e21c0 CalcRootFitting liftd4_01 BLOCK held 163(0 163 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001c3628 iosGPFrameInit liftd7_01 BLOCK refused 162(0 162 0) | callee X | refused callee 1c2ce0
+01095070 manager_sub_01095070 liftd7_02 BLOCK refused 162(0 162 0) | hardware address | refused hardware address
+01095248 manager_sub_01095248 liftd7_02 BLOCK refused 162(0 162 0) | hardware address | refused hardware address
+01095420 manager_sub_01095420 liftd7_02 BLOCK refused 162(0 162 0) | hardware address | refused hardware address
+001ad460 iosInitIntrSystem liftd7_00 NOBLOCK held 161(70 91 0) | slot holder: hand host code (n5_hosts) | host anon::sysnative::initIntrSystem
+010f1a20 GetLayoutClass liftd9_90 NOBLOCK held 161(90 29 42) | slot holder: hand host code (n5_hosts) | host decomp_layoutclass::getLayoutClassSw
+010934b8 manager_sub_010934B8 liftd7_01 BLOCK refused 156(0 156 0) | hardware address | refused hardware address
+01093680 manager_sub_01093680 liftd7_01 BLOCK refused 156(0 156 0) | hardware address | refused hardware address
+001c2ce0 kernel_sub_001C2CE0 liftd13_00 NOBLOCK refused 155(0 155 0) | branch into another function | refused branch into another function
+013f1430 gamecore_sub_013F1430 liftd4_03 NOBLOCK held 154(0 154 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010c0e90 GetCharacterClassMotionFrontDirection liftd7_02 NOBLOCK held 153(0 153 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+00110780 sub_00110780 liftd7_00 NOBLOCK refused 152(0 152 0) | hardware address | refused hardware address
+001b9ea8 iosMulMvec liftd8_00 NOBLOCK refused 152(0 152 0) | mmi 09.0c | refused mmi 09.0c
+001b6cb0 kernel_sub_001B6CB0 liftd6_00 BLOCK held 151(0 151 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01093848 manager_sub_01093848 liftd7_01 BLOCK refused 150(0 150 0) | hardware address | refused hardware address
+010c0d50 GetCharacterClassMotionTopDirection liftd7_02 NOBLOCK held 149(0 149 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010f64c0 SetGeoDispClassLightColMan liftd7_03 BLOCK refused 149(0 149 0) | scratchpad address | refused scratchpad address
+010f69f0 UpdateClipGameLight liftd17_00 BLOCK held 149(0 149 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+00110670 StartTimerSystemTime liftd7_00 NOBLOCK held 146(58 88 0) | slot holder: hand host code (n5_hosts) | host anon::sysnative::startTimerSystemTime
+001b17c0 InitNet liftd7_00 BLOCK refused 144(0 144 0) | waits in a loop | refused waits in a loop
+0109d008 refractionEnd liftd3_01 NOBLOCK refused 143(0 143 0) | callee X | refused callee 109c5b0
+013f67b8 gamecore_sub_013F67B8 liftd7_08 NOBLOCK held 143(0 143 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010f6420 SetCameraReverbFlag liftd6_00 BLOCK held 142(0 142 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01447178 getValueInterp liftd1_03 NOBLOCK held 142(0 142 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010f1fc0 ForceUnparentLayoutObj liftd5_50 NOBLOCK held 141(83 41 17) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010c6c80 GetCharacterClassGazeAddMotions liftd7_90 NOBLOCK held 138(74 64 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0110b648 updateGameLightGeo liftd16_00 BLOCK refused 138(0 138 0) | callee X [vu] | refused callee 10f7690 [vu]
+01133748 iosRotMatrixAxis liftd5_00 NOBLOCK held 138(0 138 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010f7690 UpdateGameLight liftd7_03 BLOCK held 135(0 135 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001dd8c8 sinf liftd7_01 NOBLOCK held 133(0 133 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001dd7c8 cosf liftd7_01 NOBLOCK held 131(0 131 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0108e2b8 glReset liftd11_00 NOBLOCK held 131(0 131 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001c2570 iosDmaSendSChainPath1 liftd7_01 NOBLOCK held 129(58 71 0) | slot holder: hand host code (n5_hosts) | host anon::sysnative::dmaSendPath1 [vu]
+01358a68 gamecore_sub_01358A68 liftd4_02 NOBLOCK held 129(0 129 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010c2c20 LinkSecureParentInfoByGP liftd5_50 NOBLOCK held 127(83 38 6) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010c0be0 ExecCharaGeometryPostprocess liftd5_50 NOBLOCK held 126(66 60 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010d38b0 GetSubAnimation liftd6_00 BLOCK held 125(0 125 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010f2178 AddLayoutObjSubLink liftd5_50 NOBLOCK held 124(61 59 4) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001052d8 usbSerialSysInit liftd7_00 NOBLOCK refused 123(0 123 0) | waits in a loop | refused waits in a loop
+00100010 sub_00100010 liftd7_00 BLOCK refused 121(0 121 0) | returns through the return address a call left | refused returns through the return address a call left
+001004b8 RelocateElfInfoHeader liftd5_50 NOBLOCK held 119(73 19 27) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01126e30 SlideCollisionFinder4DCB liftd4_01 BLOCK held 117(0 117 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+013f1370 gamecore_sub_013F1370 liftd2_01 NOBLOCK held 116(0 116 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+011328f8 SetGeometryPointerGlobalState liftd2_00 NOBLOCK held 115(0 115 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001b6310 isysResolveOneModuleObj liftd3_00 NOBLOCK held 111(0 111 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010c1f68 GetGeometryPointerCharColAttr liftd3_01 NOBLOCK held 110(40 67 3) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0134b3e8 gamecore_sub_0134B3E8 liftd13_00 BLOCK held 110(79 31 0) | entered in the middle (co1_reach cross) | midentry
+01099e00 ptclmanBuildMatPacket liftd7_02 NOBLOCK held 106(79 27 0) | slot holder: hand host code (n5_hosts) | host sotc_native::ptclMatHook
+014336a0 pathJudgeFunc liftd9_90 NOBLOCK held 106(67 36 3) | slot holder: hand host code (n5_hosts) | host decomp_collision::filterEntry<4>
+01434c00 gamecore_sub_01434C00 liftd9_90 NOBLOCK held 106(67 36 3) | slot holder: hand host code (n5_hosts) | host decomp_collision::filterEntry<2>
+013522a0 gameflowSetPos liftd7_06 BLOCK held 105(0 105 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0109c5b0 manager_sub_0109C5B0 liftd13_00 NOBLOCK held 101(52 49 0) | entered in the middle (co1_reach cross) | midentry
+010f8ea8 UpdateGlobalLightDistant liftd7_03 NOBLOCK held 99(0 99 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01366ae0 stagemanager_changeSegmentVariation liftd7_07 BLOCK held 98(0 98 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01084378 GAMEUTIL_set_param_extend_interp_ratio_cntrl liftd1_03 NOBLOCK refused 97(0 97 0) | callee X | refused callee 10849c0
+010b7710 GetDissolveAnimation liftd4_01 NOBLOCK held 91(0 91 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+013f13e0 gamecore_sub_013F13E0 liftd8_02 NOBLOCK held 87(0 87 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001b7d18 InitMath liftd7_00 NOBLOCK held 86(0 86 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+0134a388 bossStatGetDeadBossNum liftd4_02 NOBLOCK held 86(0 86 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010998b8 modelSetEnviroment liftd3_01 NOBLOCK held 81(0 81 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0134c400 nico_GetGeometryPointerAttr liftd3_02 NOBLOCK held 80(0 78 2) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01084308 GAMEUTIL_set_param_interp_ratio_cntrl liftd1_03 NOBLOCK refused 79(0 79 0) | callee X | refused callee 10849c0
+010eb9c0 EntryChildGroupManagerObj liftd10_00 BLOCK held 78(0 78 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+011359f8 GetTargetLocalDir liftd14_00 NOBLOCK held 75(0 75 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+001ba360 iosSwClipMvec liftd1_01 NOBLOCK refused 74(0 74 0) | mmi 28.02 | refused mmi 28.02
+00110390 SetT2 liftd7_00 NOBLOCK refused 73(0 73 0) | op 10 | refused op 10
+001c37f0 kernel_sub_001C37F0 liftd4_00 BLOCK refused 73(0 73 0) | op 10 | refused op 10
+001be838 iosGetRandomVector liftd5_50 NOBLOCK held 72(37 35 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+001bbe10 DivQuaternion liftd1_01 NOBLOCK held 71(0 71 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+001b8770 iosPopVu0RegistersFromWork liftd1_01 NOBLOCK held 70(0 70 0) | VU0 macro ops (COP2 / lqc2 / sqc2) | vu0
+0109a170 ptclDisplayListPut liftd7_02 NOBLOCK held 69(54 15 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01124368 _CalcCollisionMultiDepSurfBoundary liftd5_00 NOBLOCK held 69(0 69 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010f6b60 manager_sub_010F6B60 liftd17_00 NOBLOCK refused 68(0 68 0) | scratchpad address [vu] | refused scratchpad address [vu]
+011398f8 ResetClothDynamics liftd4_02 NOBLOCK held 66(0 66 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010f63c8 LoopExecAfterLightColMan liftd3_01 NOBLOCK held 65(46 19 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001c2a78 iosCheckDrawFinish liftd7_01 NOBLOCK held 64(37 27 0) | slot holder: hand host code (n5_hosts) | host anon::sysnative::checkDrawFinish [vu]
+010c10e0 GetCharacterClassOptionNodeLocalQuaternionPos liftd5_50 NOBLOCK held 64(39 25 0) | slot holder: hand host code (n5_hosts) | host cam126::localQPSw
+011333b8 ClipPoint liftd7_04 NOBLOCK held 64(0 64 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+0112a350 CopyCollisionFinder liftd5_50 NOBLOCK held 61(37 9 15) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+011329c0 GetGeometryPointerObject liftd5_50 NOBLOCK held 60(41 12 7) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001b9f70 iosCalcIcolorToBrightness liftd7_00 NOBLOCK refused 58(0 58 0) | callee X | refused callee 1b9ea8
+010b6b90 GetMotionFrame liftd3_01 NOBLOCK held 56(0 46 10) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010c2be8 UnlinkSecureParentInfo liftd5_50 NOBLOCK held 56(36 16 4) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001b9238 iosInverseMatrix liftd1_01 NOBLOCK held 54(0 54 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+0111ecf0 ClipCollisionFinderWithKeep4DSlopeLimit liftd8_00 BLOCK held 54(0 54 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01387ed0 effect_blood_frame liftd8_01 NOBLOCK refused 54(0 54 0) | mmi 28.02 [vu] | refused mmi 28.02 [vu]
+01431ce0 getPassageWork liftd2_02 NOBLOCK held 54(0 54 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001b2a18 iosMemToSprDmaAdrCopy liftd1_00 NOBLOCK held 52(32 20 0) | slot holder: hand host code (n5_hosts) | host anon::sysnative::memToSpr
+01147ab0 DeleteTwoWayLink liftd5_50 NOBLOCK held 52(33 8 11) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010c32e8 manager_sub_010C32E8 liftd4_01 BLOCK held 51(0 51 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+013d4ef8 AI_GetSideSignalFromDirLev liftd2_01 NOBLOCK held 50(0 50 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+001ad850 kernel_sub_001AD850 liftd7_00 NOBLOCK held 49(23 26 0) | slot holder: hand host code (n5_hosts) | host anon::sysnative::tcountOverflow
+00110c78 iGetTimerSystemTime liftd1_00 NOBLOCK held 48(33 15 0) | slot holder: hand host code (n5_hosts) | host anon::sysnative::timerSystemTime
+001ad658 iosGetCpuRapCountPar1Int liftd1_00 NOBLOCK held 48(37 11 0) | slot holder: hand host code (n5_hosts) | host anon::sysnative::getCpuRapCount
+001ba180 iosUcharColClampAdd liftd1_01 NOBLOCK refused 48(0 48 0) | mmi 28.18 | refused mmi 28.18
+0108f530 glSetFogFactor liftd7_01 NOBLOCK held 47(0 47 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+001c98a0 isysStartSubThread liftd7_01 BLOCK held 46(0 46 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001b8650 iosPopCurrentMatrix liftd7_00 NOBLOCK held 45(0 45 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+001ba0d8 iosSwClip255Mvec liftd1_01 NOBLOCK refused 43(0 43 0) | mmi 28.02 | refused mmi 28.02
+01147a88 AddTwoWayLinkNext liftd5_50 NOBLOCK held 42(26 9 7) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001b2a80 iosSprToMemDmaAdrCopy liftd1_00 NOBLOCK held 41(31 10 0) | slot holder: hand host code (n5_hosts) | host anon::sysnative::sprToMem
+001b8638 iosPushCurrentMatrix liftd4_00 NOBLOCK held 41(0 41 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+0108ed78 glLoadMatrixf liftd5_00 NOBLOCK held 41(0 41 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001b91f0 iosTransposeMatrix liftd1_01 NOBLOCK held 40(0 40 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001beb88 iosCalcFColorToBrightness liftd1_01 NOBLOCK held 40(0 40 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010abee0 vramFree liftd11_00 NOBLOCK held 40(0 40 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001b8668 iosPushVu0RegistersToWork liftd1_01 NOBLOCK held 39(0 39 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010b63d8 GetMotionResourceFrames liftd3_01 NOBLOCK held 37(0 35 2) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010de1a0 charrootdyn_getRegularColFinderPosition liftd2_00 NOBLOCK held 37(0 37 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010c6ee8 manager_sub_010C6EE8 liftd4_01 NOBLOCK held 36(0 36 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+01136d88 GetRateInOutEllipticalSphereVolumeWithInverseMatrix liftd2_01 NOBLOCK held 36(0 36 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+001b9468 iosMakeNormalLightMatrix liftd1_01 NOBLOCK held 35(0 35 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+001b9de8 iosClampSW_AddMvec liftd1_01 NOBLOCK refused 35(0 35 0) | mmi 08.10 | refused mmi 08.10
+0010fb20 DIntr liftd3_00 NOBLOCK refused 34(0 34 0) | op 10 | refused op 10
+001ba108 iosIColAddVecXYZ liftd1_01 NOBLOCK refused 34(0 34 0) | mmi 28.18 | refused mmi 28.18
+001ad628 iosResetCpuRapCounter liftd1_00 NOBLOCK held 33(21 12 0) | slot holder: hand host code (n5_hosts) | host anon::sysnative::resetCpuRapCounter
+001bbd68 SetQuaternionByAxisRotateVExact liftd7_01 NOBLOCK held 33(0 33 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010b7690 MultiGlobalQuaternionToRootSkeleton liftd7_02 NOBLOCK held 33(0 33 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+01147a78 InitTwoWayLink liftd5_50 NOBLOCK held 33(21 8 4) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+00113368 sceVif1PkAddGsData liftd1_00 NOBLOCK held 32(21 11 0) | open round's area (VX1) | openarea VX1
+001c2858 iosSyncV liftd7_01 BLOCK refused 32(0 32 0) | hardware address | refused hardware address
+001c35e8 iosChkGpDlTransExec liftd1_01 NOBLOCK held 32(23 9 0) | slot holder: hand host code (n5_hosts) | host anon::sysnative::chkGpDlTransExec
+010993c8 modelResetSurface liftd2_00 NOBLOCK held 32(22 10 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01134628 GetPlaneFittingVector liftd2_01 NOBLOCK held 32(0 32 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+013e5880 gamecore_sub_013E5880 liftd10_00 NOBLOCK held 31(0 31 0) | keep-out list (docs/nb4_keepout.txt) | keepout
+001c8180 kernel_sub_001C8180 liftd6_00 BLOCK refused 30(0 30 0) | op 10 | refused op 10
+010dc220 charrootdyn_getInterpPoint liftd2_00 NOBLOCK held 30(0 30 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+001b9e28 iosClampUW_AddMvec liftd1_01 NOBLOCK refused 29(0 17 12) | mmi 28.10 | refused mmi 28.10
+001ad528 iosGetTCountExtension liftd1_00 NOBLOCK held 28(19 9 0) | slot holder: hand host code (n5_hosts) | host anon::sysnative::getTCountExtension
+001ba0a8 iosIColAddVec liftd1_01 NOBLOCK refused 27(0 27 0) | mmi 28.18 | refused mmi 28.18
+0108f458 glSetLightVector liftd3_00 NOBLOCK held 27(0 27 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+00113f10 sceGsSetDefTexEnv liftd1_00 NOBLOCK held 26(0 26 0) | open round's area (VX1) | openarea VX1
+010b63f8 GetMotionNodeQuaternionPosToolCoord liftd3_01 NOBLOCK held 26(0 26 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010f2db0 SetLayoutClassScaleElem liftd4_01 NOBLOCK held 26(0 26 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01166c10 GetDamageClass liftd4_02 NOBLOCK held 26(0 26 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0137ca60 SCRSetCharaMotionPlaySpeedRatioDirect liftd3_02 NOBLOCK held 26(0 26 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01393e58 gamecore_sub_01393E58 liftd4_03 NOBLOCK held 25(0 25 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001b9598 iosMakeLightColorMatrix liftd1_01 NOBLOCK held 24(0 24 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01099890 modelGetDlLayerIndex liftd11_00 NOBLOCK held 24(0 24 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001ba240 iosSWToMmColMvec liftd1_01 NOBLOCK refused 23(0 23 0) | mmi 3c.17 | refused mmi 3c.17
+001ba268 iosMmColToSWMvec liftd1_01 NOBLOCK refused 23(0 23 0) | mmi 3e.17 | refused mmi 3e.17
+001ba290 iosITOF15ToMmColMvec liftd1_01 NOBLOCK refused 23(0 23 0) | mmi 3c.08 | refused mmi 3c.08
+001ba2b8 iosMmColToITOF15Mvec liftd1_01 NOBLOCK refused 23(0 23 0) | mmi 3e.08 | refused mmi 3e.08
+001c2a00 iosGsResetCRTC liftd3_00 NOBLOCK held 23(0 23 0) | open round's area (VX1) | openarea VX1
+010ed3a8 UpdateFogAnim liftd8_00 NOBLOCK held 23(0 23 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010f8d60 UpdateGlobalLightOutRange liftd7_03 NOBLOCK held 23(0 23 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+01366bf0 stagemanager_loadstage_nowait_norefcount liftd7_07 BLOCK held 23(0 23 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001b9170 iosApplyRotMatrix liftd1_01 NOBLOCK held 22(0 22 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+001bb8a8 MultiCurrentQuaternion liftd1_01 NOBLOCK held 22(0 22 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+0114aa50 mouseGetStatus liftd7_04 NOBLOCK held 22(0 22 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+013b5390 getPlayerColCont2 liftd3_02 NOBLOCK held 22(0 20 2) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0010fb70 EIntr liftd3_00 NOBLOCK refused 19(0 19 0) | op 10 | refused op 10
+001b85d0 CompareString16 liftd1_01 NOBLOCK refused 19(0 19 0) | mmi 09.13 | refused mmi 09.13
+001b92d0 iosScaleMatrixV liftd1_01 NOBLOCK held 19(0 19 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+001c1538 kernel_sub_001C1538 liftd1_01 NOBLOCK refused 19(0 19 0) | hardware address | refused hardware address
+010ae658 manager_sub_010AE658 liftd5_00 NOBLOCK held 18(0 18 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010c6d30 manager_sub_010C6D30 liftd2_00 NOBLOCK held 18(0 18 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+014333b0 getLineDataByAreaIdx liftd4_04 NOBLOCK held 18(0 18 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001b9da8 iosAddMvec liftd1_01 NOBLOCK refused 17(0 17 0) | mmi 08.00 | refused mmi 08.00
+001b9e68 iosSubMvec liftd1_01 NOBLOCK refused 17(0 17 0) | mmi 08.01 | refused mmi 08.01
+010f8e40 UpdateGlobalLightAmbient liftd7_03 NOBLOCK held 17(0 17 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001258f8 dptoul liftd3_00 NOBLOCK refused 16(0 16 0) | shl64 low | refused shl64 low
+01080258 GAMEUTIL_get_increase_value liftd3_00 NOBLOCK held 16(0 16 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0134f938 gexsFlagChk liftd2_01 NOBLOCK held 16(0 16 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010f8d30 UpdateGlobalLightInRange liftd7_03 NOBLOCK held 15(0 15 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+001c7e30 addVIntrTime liftd1_01 NOBLOCK held 14(0 14 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010f90c8 CalcColorParamDistantLight liftd7_03 NOBLOCK refused 14(0 14 0) | scratchpad address | refused scratchpad address
+010f9110 CalcColorParamAmbientLight liftd7_03 NOBLOCK refused 14(0 14 0) | scratchpad address | refused scratchpad address
+013663d0 stagemanager_getStageNumberWithStageDataStrptr liftd7_07 NOBLOCK held 14(0 14 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+013d4a28 AI_GetInterRatio liftd2_01 NOBLOCK held 14(0 14 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+00106c90 SetVTLBRefillHandler liftd7_00 BLOCK refused 13(0 13 0) | special 0c | refused special 0c
+00106ca0 SetVCommonHandler liftd7_00 BLOCK refused 13(0 13 0) | special 0c | refused special 0c
+0010f360 sub_0010F360 liftd7_00 BLOCK refused 13(0 13 0) | special 0c | refused special 0c
+0010f3a8 sub_0010F3A8 liftd7_00 BLOCK refused 13(0 13 0) | special 0c | refused special 0c
+0010f3b8 sub_0010F3B8 liftd7_00 NOBLOCK refused 13(0 13 0) | special 0c | refused special 0c
+0010fc80 sub_0010FC80 liftd7_00 BLOCK refused 13(0 13 0) | special 0c | refused special 0c
+0010fdc8 sub_0010FDC8 liftd8_00 NOBLOCK refused 13(0 13 0) | special 0c | refused special 0c
+001b9d98 iosMvecAllOne liftd1_01 NOBLOCK refused 13(0 13 0) | mmi 28.02 | refused mmi 28.02
+01088b20 effectReset liftd3_00 NOBLOCK held 13(0 13 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010a53b8 spriteSetTextureCoordinateUV liftd2_00 NOBLOCK held 13(0 13 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010d2b18 RequestCharacterClassMotionChangeWithParam liftd2_00 NOBLOCK held 13(0 13 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+00107c70 sub_00107C70 liftd1_00 NOBLOCK refused 12(0 12 0) | hardware address | refused hardware address
+001acdf8 iosCdStStart liftd1_00 NOBLOCK held 12(0 12 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001be778 iosITOF0Vector liftd1_01 NOBLOCK refused 12(0 12 0) | scratchpad address [vu] | refused scratchpad address [vu]
+0108e358 glEnable liftd5_00 NOBLOCK held 12(0 12 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010cc788 ResetCharacterClassMailRelationalTriggerFlags liftd3_01 NOBLOCK held 12(0 12 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010d2b48 RequestCharacterClassMotionDirection liftd7_02 NOBLOCK held 12(0 12 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01160e80 init_camera_context_manager liftd7_05 NOBLOCK held 12(0 12 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0134db68 setFadeParam liftd7_06 NOBLOCK held 12(0 12 0) | keep-out list (docs/nb4_keepout.txt) | keepout
+0134f030 _gameFlagChk liftd2_01 NOBLOCK held 12(0 12 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0134f820 tailsFlagChk liftd8_01 NOBLOCK held 12(0 12 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001b9d88 iosMvecAllOnes liftd1_01 NOBLOCK refused 11(0 11 0) | mmi 28.02 | refused mmi 28.02
+001ba690 kernel_sub_001BA690 liftd1_01 NOBLOCK held 11(0 11 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001c7dc8 getVIntrDiffTime liftd1_01 NOBLOCK held 11(0 11 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01080220 GAMEUTIL_get_difference_value liftd3_00 NOBLOCK held 11(0 11 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010ed440 UpdateFogCol liftd8_00 NOBLOCK held 11(0 11 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010f8ff0 globalLightCalcLightNum liftd7_03 NOBLOCK refused 11(0 11 0) | scratchpad address | refused scratchpad address
+013d3da0 AI_UpdateVelocity liftd2_01 NOBLOCK held 11(0 11 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001de720 __ieee754_fmodf liftd1_03 NOBLOCK held 10(0 10 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0107ec28 GAMEUTIL_is_nearly_equal_zero liftd2_00 NOBLOCK held 10(0 10 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0108e448 glDisable liftd5_00 NOBLOCK held 10(0 10 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0109aa48 GetMeshClass liftd2_00 NOBLOCK held 10(0 10 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0109abc8 meshFlip liftd2_00 NOBLOCK held 10(0 10 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0112a2f0 DeleteCollisionFinder liftd7_90 NOBLOCK held 10(0 5 5) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01166e98 GetDamagerClassDamageSheetType liftd7_05 NOBLOCK held 10(0 10 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+013583f8 getPlayerMaxHp liftd3_02 NOBLOCK held 10(0 10 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+013f1290 gamecore_sub_013F1290 liftd4_03 NOBLOCK held 10(0 10 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+013f1330 gamecore_sub_013F1330 liftd2_01 NOBLOCK held 10(0 10 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+00110400 SetT2_COUNT liftd7_00 NOBLOCK refused 9(0 9 0) | hardware address | refused hardware address
+00110410 SetT2_MODE liftd7_00 NOBLOCK refused 9(0 9 0) | hardware address | refused hardware address
+00110420 SetT2_COMP liftd7_00 NOBLOCK refused 9(0 9 0) | hardware address | refused hardware address
+001be980 iosGetScaleInverseVector liftd1_01 NOBLOCK held 9(0 9 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001c7fb0 ischedStop liftd1_02 NOBLOCK refused 9(0 9 0) | hardware address | refused hardware address
+010d2ae0 RequestCharacterClassAdditionMotionChange liftd2_00 NOBLOCK held 9(0 9 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010df5d0 manager_sub_010DF5D0 liftd12_00 NOBLOCK held 9(0 9 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010f8f90 IsEnvelopeDistantLightType liftd2_00 NOBLOCK held 9(0 9 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+011327b0 CopyGeometryPointer liftd2_00 NOBLOCK held 9(0 9 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+013d4ce0 AI_GetAreaDistScale liftd2_01 NOBLOCK held 9(0 9 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+013f12f0 gamecore_sub_013F12F0 liftd4_03 NOBLOCK held 9(0 9 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+00107d90 sub_00107D90 liftd1_00 NOBLOCK refused 8(0 8 0) | shl64 low | refused shl64 low
+001acf40 iosCdStSkip liftd1_00 NOBLOCK held 8(0 8 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001be2e8 iosGetACos liftd1_01 NOBLOCK held 8(0 8 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001c7db0 setVIntrBaseTime liftd1_01 NOBLOCK held 8(0 8 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010b7650 GetMotionResourceRotAngle liftd2_00 NOBLOCK held 8(0 8 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+010f7658 ForceGameLightFlagEnvelope liftd7_03 NOBLOCK refused 8(0 8 0) | scratchpad address | refused scratchpad address
+010f92b0 GetImpactWorstWorkLightClass liftd7_03 NOBLOCK refused 8(0 8 0) | scratchpad address | refused scratchpad address
+010f9508 GetAmbientLightClass liftd2_00 NOBLOCK held 8(0 8 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+01128898 ConstructorCollisionObjectJudgeCallbackData liftd2_00 NOBLOCK held 8(0 8 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0141ce38 get_camera_move_collision_group liftd7_09 NOBLOCK held 8(0 8 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0141ce60 get_cur_camera_target liftd2_02 NOBLOCK held 8(0 8 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+00110640 GetTimerPreScaleFactor liftd1_00 NOBLOCK refused 7(0 7 0) | hardware address | refused hardware address
+001acf60 iosCdStSectorAlignSkip liftd1_00 NOBLOCK held 7(0 7 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001c0138 iosDlGetWorkBufId liftd1_01 NOBLOCK held 7(0 7 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001c28b0 iosGetField liftd1_01 NOBLOCK refused 7(0 7 0) | hardware address | refused hardware address
+001c2b98 iosWaitDMA liftd13_00 NOBLOCK refused 7(0 7 0) | op 10 | refused op 10
+001c7d98 getVIntrCnt liftd1_01 NOBLOCK held 7(0 7 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001c7ff0 ischedRestart liftd1_02 NOBLOCK refused 7(0 7 0) | hardware address | refused hardware address
+010871c8 setShadowEffect liftd7_01 NOBLOCK held 7(0 7 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+011008b0 GetLayoutDispObjGroup liftd4_01 NOBLOCK held 7(0 7 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0134f278 getGameClearCnt liftd2_01 NOBLOCK held 7(0 7 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0134f2a8 getGameHardMode liftd2_01 NOBLOCK held 7(0 7 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+001b06c8 kernel_sub_001B06C8 liftd13_00 NOBLOCK refused 6(0 6 0) | op 10 | refused op 10
+010d43e8 charrootdyn_getCollisionDB liftd7_02 BLOCK held 5(0 5 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
+010dc990 charrootdyn_getWaterStatus liftd8_00 BLOCK held 5(0 5 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot
+0111f688 manager_sub_0111F688 liftd4_01 BLOCK held 5(0 5 0) | hand code in this tree holds / wraps the slot (nb1_hostslots) | handslot [vu]
