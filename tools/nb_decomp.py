@@ -87,6 +87,7 @@ class St:
 TERMS = {'return', 'break', 'continue', 'goto'}
 # round ZL2 (docs/decomp_zl2.md): ZL2_EXACT=<file>[,<file>...] (hex addresses, '#' comments): functions whose FPU add / sub are written
 # as the PS2's adder makes them (nb_rt.h padd / psub: the operand alignment), not as plain C; bit-exact against the recompiled body
+HWFLOW = os.environ.get('ZL5_HWFLOW', '1') == '1'  # (round ZL5: hwuse follows the lui's register, nb_decomp.hwflow; 0: the old rule)
 EXACT = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL2_EXACT', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}
 
 
@@ -493,12 +494,72 @@ class Func:
         r = W[p] >> 16 & 31
         if W[p] & 0xFFFF == 0x7000:
             return True
+        if HWFLOW:
+            return s.hwflow(p)
         for q in range(p + 4, min(p + 64, s.f.end), 4):
             w = W[q]
             op, rs, rt = w >> 26, w >> 21 & 31, w >> 16 & 31
             if op >= 0x20 and rs == r or op == 9 and rs == r or op == 0x0D and rs == r:
                 return True
         return False
+
+    def hwflow(s, p):
+        """round ZL5 (ZL5_HWFLOW, on by default): hwuse's rule with the lui's register followed through the same 64 bytes. The old rule
+        took any ori / addiu on it for an address; the GIF / DMA tag words (lui 0x1000; ori; dsll32 -> a 64-bit data word) are not.
+        An address: a load / store base or a call argument / jump target from the lui's register or what an ALU op made of it, or a
+        value an ALU op made of it still live at the window's end (the old rule's case). A shift by 32 or more makes data of it."""
+        W = s.f.words
+        S, D = {W[p] >> 16 & 31}, set()
+        GLOAD = {0x1A, 0x1B, 0x1E, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x30, 0x34, 0x37}
+        IMM = {0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x18, 0x19}
+
+        def put(d, x):
+            if d == 0:
+                return
+            if x:
+                S.add(d)
+                D.add(d)
+            else:
+                S.discard(d)
+                D.discard(d)
+        for q in range(p + 4, min(p + 64, s.f.end), 4):
+            w = W[q]
+            op, rs, rt, rd = w >> 26, w >> 21 & 31, w >> 16 & 31, w >> 11 & 31
+            if op >= 0x20 or op in (0x1A, 0x1B, 0x1E, 0x1F):
+                if rs in S:
+                    return True
+                if op in GLOAD:
+                    put(rt, False)
+            elif op in IMM:
+                put(rt, rs in S)
+            elif op == 0x0F:
+                put(rt, False)
+            elif op == 3:
+                if S & {4, 5, 6, 7}:
+                    return True
+            elif op == 0:
+                fn = w & 63
+                if fn == 8:
+                    if rs in S and rs != 31:
+                        return True
+                elif fn == 9:
+                    if rs in S or S & {4, 5, 6, 7}:
+                        return True
+                    put(rd, False)
+                elif fn in (0x00, 0x02, 0x03, 0x38, 0x3A, 0x3B):
+                    put(rd, rt in S)
+                elif fn in (0x3C, 0x3E, 0x3F):
+                    put(rd, False)
+                elif fn in (0x10, 0x12):
+                    put(rd, False)
+                elif fn in (0x04, 0x06, 0x07, 0x0A, 0x0B, 0x14, 0x16, 0x17) or 0x20 <= fn <= 0x2F:
+                    put(rd, rs in S or rt in S)
+            elif op == 0x1C:
+                if rs in S or rt in S:
+                    put(rd, True)
+            elif op == 0x11 and rs in (0, 1):  # mfc1 / dmfc1
+                put(rt, False)
+        return bool(D & S)
 
     @staticmethod
     def issx(v):
