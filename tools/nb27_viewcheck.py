@@ -11,7 +11,8 @@ f20-f31, all memory but the dead stack), with its random worlds plus the View's 
   1  out over the format bytes, 2 out over the channel words (a key rewrites the arrays the next keys read)
   3  out over the curve table (0x1193230): a key rewrites the table word a later key dispatches on
   4  the header moved to the top of RAM (0x1ffffe8 + 4k: straddling, through the guest view)
-  5  the format bytes / channel words at the top of RAM (straddling) or past 32 MB (the guest view wraps there)
+  5  the format bytes / channel words ending in the last 16 bytes / words below 32 MB (straddling or ending on it) or past
+     32 MB (the guest view wraps there)
   6  iosGetSinCosf (formats 2 / 13 through the slot) writes the header's +8 / +0x10 words
   7  a random header pointer (anywhere: low RAM, past 32 MB)
 
@@ -41,7 +42,7 @@ def patch(text, old, new):
 
 D = B.DRIVER
 D = patch(D, 'static uint32_t g_plain, g_blend, g_emptyAt;\n',
-          'static uint32_t g_plain, g_blend, g_emptyAt;\nstatic uint32_t g_hdr, g_fm, g_chs, g_mo;\nstatic bool g_hzw;\nstatic unsigned g_hz[%d];\n' % NHZ)
+          'static uint32_t g_plain, g_blend, g_emptyAt;\nstatic uint32_t g_hdr, g_fm, g_chs, g_mo;\nstatic bool g_hzw;\nvoid stubJump(R5900Context *, uint32_t);\nstatic unsigned g_hz[%d];\n' % NHZ)
 D = patch(D, '    if (target == 0x1BDDB0u) // iosGetSinCosf: sin / cos at a0\n    {\n',
           '    if (target == 0x1BDDB0u) // iosGetSinCosf: sin / cos at a0\n    {\n'
           '        if (g_hzw && nx() % 2u == 0u) w32(rdram, g_hdr + ((nx() & 1u) ? 8u : 0x10u), (nx() & 1u) ? g_fm + 4u * small(8) : (uint32_t)nx()); // hazard 6\n')
@@ -77,8 +78,9 @@ static void hazard(uint8_t *ram, R5900Context &c, int fn)
     case 4: { const uint32_t nh = 0x01FFFFE8u + 4u * small(6); copyWrap(ram, nh, g_hdr, 0x18u); setHeader(ram, c, fn, nh); break; }
     case 5:
     {
-        if (small(2)) { const uint32_t f = small(2) ? 0x01FFFFC0u + small(40) : 0x02000000u + g_fm; if (f < 0x02000000u) copyWrap(ram, f, g_fm, 64u); w32(ram, g_hdr + 8u, f); }
-        if (small(2)) { const uint32_t h = small(2) ? 0x01FFFE00u + 4u * small(100) : 0x02000000u + g_chs; if (h < 0x02000000u) copyWrap(ram, h, g_chs, 256u); w32(ram, g_hdr + 0x10u, h); }
+        // (at the top: the last 1-16 bytes / 1-16 words below 32 MB, so a call's few channels straddle it or end on it)
+        if (small(2)) { const uint32_t f = small(2) ? 0x02000000u - 1u - small(16) : 0x02000000u + g_fm; if (f < 0x02000000u) copyWrap(ram, f, g_fm, 64u); w32(ram, g_hdr + 8u, f); }
+        if (small(2)) { const uint32_t h = small(2) ? 0x02000000u - 4u - 4u * small(16) : 0x02000000u + g_chs; if (h < 0x02000000u) copyWrap(ram, h, g_chs, 256u); w32(ram, g_hdr + 0x10u, h); }
         break;
     }
     case 6: g_hzw = true; break;
@@ -103,11 +105,14 @@ D = patch(D, '        if (only >= 0 && fn != only) continue;\n        unsigned b
           '        if ((only >= 0 && fn != only) || fn > 2) continue;\n        unsigned bad = 0, calls = 0, curves = 0;')
 D = patch(D, '    std::printf("SKIP %u\\n", g_skipped);\n',
           '    std::printf("SKIP %%u\\n", g_skipped);\n    std::printf("HZ"); for (int i = 0; i < %d; ++i) std::printf(" %%u", g_hz[i]); std::printf(" %%u\\n", g_jumps);\n' % NHZ)
+D = patch(D, 'void jumpUnknown(uint8_t *, R5900Context *, PS2Runtime *, uint32_t) { std::abort(); }',
+          'void jumpUnknown(uint8_t *, R5900Context *, PS2Runtime *, uint32_t t) { ::stubJump(nullptr, t); }')
 B.DRIVER = D
 # Hazard 3 makes the curve table's words keys (floats): the jr to a word that names no case. Both sides take it in the
 # generated curveEval (motion_core sends such a key to the slot); the stub records the target and ends the case there (the
 # jr leaves the function mid-frame): both sides must jump at the same key with the same calls and memory (the end-of-function
-# registers are then not compared).
+# registers are then not compared). curve_core's own jump (exactBody's default, never reached from motion_core's keys: its
+# purity test sends every such word to the slot) ends the case the same way.
 B.STUB_H = patch(B.STUB_H, '    void jumpGuestFn(RecompiledFunction, uint8_t *, R5900Context *, uint32_t) { std::abort(); }',
                  '    void jumpGuestFn(RecompiledFunction, uint8_t *, R5900Context *c, uint32_t t) { void stubJump(R5900Context *, uint32_t); stubJump(c, t); }')
 
@@ -118,7 +123,7 @@ B.MUTANTS = {  # K: (text in motion_core.h, wrong text)
     3: ('? span(m, chs, n << 2)', '? span(m, chs, n)'),                                           # the channel words' range in bytes
     4: ('static_cast<uint32_t>(cnt) : 1u;', 'static_cast<uint32_t>(cnt) - 1u : 1u;'),               # the arrays' range one short
     5: ('const uint32_t fm = v.word(8u), chs = v.word(0x10u);', 'const uint32_t fm = v.fmts, chs = v.chans;'),  # the header not read again
-    6: ('            case 0x010AD028u: case 0x010AC710u: case 0x010AC978u:', '            case 0x010AD028u: case 0x010AC710u:'),  # format 3's exact key to the slot
+    6: ('            case 0x010AC700u: case 0x010AC798u: case 0x010AC800u:', '            case 0x010ACFA0u: case 0x010AC700u: case 0x010AC798u: case 0x010AC800u:'),  # format 13 (iosGetSinCosf) inline
     7: ('            const uint32_t target = ld(m.host(kCurveTable + (fmt << 2)));\n',
         '            static uint32_t tc[15]; static bool tv[15];\n            if (!tv[fmt]) { tv[fmt] = true; tc[fmt] = ld(m.host(kCurveTable + (fmt << 2))); }\n            const uint32_t target = tc[fmt];\n'),  # the table word kept from an earlier key
 }
