@@ -37,8 +37,7 @@ MUTANTS = {
     2: ('                if (e.fast(format, index))\n', '                if (false && e.fast(format, index))\n'),  # no fast path
     3: ('            L.stv = r.status;', '            L.stv = 0;'),                          # the status not carried in
     4: ('            L.fc = r.fcr31;\n', ''),                                                 # fcr31 not carried in
-    5: ('                    R.s(v0, 0u);\n                    return true;\n                }\n            }\n            return false;',
-        '                    return true;\n                }\n            }\n            return false;'),  # curve_core fast: v0 left
+    5: ('                decode();\n                R.s(v0, 0u);\n', '                decode();\n'),        # curve_core fast: v0 left
 }
 
 DRIVER = r'''

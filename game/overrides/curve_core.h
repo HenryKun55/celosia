@@ -381,35 +381,34 @@ namespace curve_core
         // own register file and the rest on LocalFile's exact body, so their file has no exact body of its own.
         PS2_FORCE_INLINE bool fast(uint64_t fmt, uint32_t index) const
         {
-            if (fmt < 15u)
+            if (fmt >= 15u)
+                return false;
+            const uint32_t target = m.u32(kTable + (static_cast<uint32_t>(fmt) << 2));
+            // the channel's test, then v0 / v1 as the jr leaves them, the format's decode, v0 = 0 (the epilogue)
+            auto take = [&](auto decode) {
+                if (!fastTest())
+                    return false;
+                R.s(v0, sx(static_cast<uint32_t>(fmt) << 2));
+                R.s(v1, sx(target));
+                decode();
+                R.s(v0, 0u);
+                return true;
+            };
+            switch (target)
             {
-                const uint32_t target = m.u32(kTable + (static_cast<uint32_t>(fmt) << 2));
-                const bool packedKey = target == 0x010AC978u || target == 0x010ACAB0u || target == 0x010ACBE8u || target == 0x010ACD20u;
-                if ((packedKey || target == 0x010AC8A8u) && fastTest())
-                {
-                    R.s(v0, sx(static_cast<uint32_t>(fmt) << 2));
-                    R.s(v1, sx(target));
-                    if (target == 0x010AC978u)
-                        packed<true, 5, 14, 23, 1, 1, 2, 3, 0, 31>(index);
-                    else if (target == 0x010ACAB0u)
-                        packed<true, 0, 14, 23, 10, 0, 2, 3, 1, 22>(index);
-                    else if (target == 0x010ACBE8u)
-                        packed<true, 0, 9, 23, 19, 0, 1, 3, 2, 13>(index);
-                    else if (target == 0x010ACD20u)
-                        packed<true, 0, 9, 18, 28, 0, 1, 2, 3, 4>(index);
-                    else
-                    {
-                        CURVE_COV(10);
-                        s16Key<true>(index);
-                        R.s(v0, 0u);
-                        return true;
-                    }
-                    CURVE_COV(8);
-                    R.s(v0, 0u);
-                    return true;
-                }
+            case 0x010AC978u:
+                return take([&] { packed<true, 5, 14, 23, 1, 1, 2, 3, 0, 31>(index); CURVE_COV(8); });
+            case 0x010ACAB0u:
+                return take([&] { packed<true, 0, 14, 23, 10, 0, 2, 3, 1, 22>(index); CURVE_COV(8); });
+            case 0x010ACBE8u:
+                return take([&] { packed<true, 0, 9, 23, 19, 0, 1, 3, 2, 13>(index); CURVE_COV(8); });
+            case 0x010ACD20u:
+                return take([&] { packed<true, 0, 9, 18, 28, 0, 1, 2, 3, 4>(index); CURVE_COV(8); });
+            case 0x010AC8A8u:
+                return take([&] { CURVE_COV(10); s16Key<true>(index); });
+            default:
+                return false;
             }
-            return false;
         }
 
         // ---- the body after the prologue (false: the jr went to a word that names no case). The fast path (P) inline:
@@ -455,22 +454,22 @@ namespace curve_core
                 m.putq(out, _mm_castps_si128(R.vf(0)));
                 R.s(v0, 1u);
                 return true;
-            case 0x010AC978u:
-            case 0x010ACAB0u:
-            case 0x010ACBE8u:
-            case 0x010ACD20u:
-            {
+            case 0x010AC978u: // 3-6: the packed keys
                 CURVE_COV(9);
-                if (target == 0x010AC978u)
-                    packed<false, 5, 14, 23, 1, 1, 2, 3, 0, 31>(index);
-                else if (target == 0x010ACAB0u)
-                    packed<false, 0, 14, 23, 10, 0, 2, 3, 1, 22>(index);
-                else if (target == 0x010ACBE8u)
-                    packed<false, 0, 9, 23, 19, 0, 1, 3, 2, 13>(index);
-                else
-                    packed<false, 0, 9, 18, 28, 0, 1, 2, 3, 4>(index);
+                packed<false, 5, 14, 23, 1, 1, 2, 3, 0, 31>(index);
                 break;
-            }
+            case 0x010ACAB0u:
+                CURVE_COV(9);
+                packed<false, 0, 14, 23, 10, 0, 2, 3, 1, 22>(index);
+                break;
+            case 0x010ACBE8u:
+                CURVE_COV(9);
+                packed<false, 0, 9, 23, 19, 0, 1, 3, 2, 13>(index);
+                break;
+            case 0x010ACD20u:
+                CURVE_COV(9);
+                packed<false, 0, 9, 18, 28, 0, 1, 2, 3, 4>(index);
+                break;
             case 0x010AC8A8u: // 12
                 CURVE_COV(11);
                 s16Key<false>(index);
