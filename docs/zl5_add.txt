@@ -1,0 +1,21 @@
+# round ZL5 (docs/decomp_zl5.md): ZL2_EXACT additions (FPU add / sub as the PS2's adder makes them): the GS packet / debug line builders
+# ZL5_HWFLOW freed and the two VU0 effect functions ZL5_MMI freed (manager_sub_01093E50 / 010942D0 differed by one ulp without it)
+010927e8 debugLineObjectCreateAndSetAttributreIfChange
+01092c28 lineObjectCreatef
+010934b8 manager_sub_010934B8
+01093680 manager_sub_01093680
+01093848 manager_sub_01093848
+01093a08 manager_sub_01093A08
+01093c40 manager_sub_01093C40
+01093e50 manager_sub_01093E50
+010942d0 manager_sub_010942D0
+01094748 manager_sub_01094748
+01094b90 manager_sub_01094B90
+01094e08 manager_sub_01094E08
+01095070 manager_sub_01095070
+01095248 manager_sub_01095248
+01095420 manager_sub_01095420
+01095998 debugLineObjectCreateAttributre
+01096230 lineObjectCreate
+01386770 gamecore_sub_01386770
+01387ed0 effect_blood_frame
