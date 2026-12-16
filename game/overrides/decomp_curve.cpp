@@ -20,7 +20,7 @@
 
 namespace decomp_curve
 {
-    constexpr uint32_t kTable = 0x01193230u;
+    using curve_core::kTable;
 
     void curveEval(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { curve_core::eval<true>(rdram, ctx, runtime); }
 } // namespace decomp_curve
@@ -188,21 +188,22 @@ namespace decomp_curve
         {
             if (!d2InRam(out, 16u) || !d2InRam(chan, 0x20u))
                 return false;
-            const uint32_t target = format < 15u ? m.u32(kTable + static_cast<uint32_t>(format) * 4u) : 0x010AC700u;
-            switch (target)
+            using curve_core::Kind;
+            const Kind kind = format < 15u ? curve_core::kindOf(m.u32(kTable + static_cast<uint32_t>(format) * 4u)) : Kind::None;
+            switch (kind)
             {
-            case 0x010AD028u:
-            case 0x010AC700u:
+            case Kind::Qword:
+            case Kind::None:
                 return true;
-            case 0x010AC978u:
-            case 0x010ACAB0u:
-            case 0x010ACBE8u:
-            case 0x010ACD20u:
+            case Kind::Pack3:
+            case Kind::Pack4:
+            case Kind::Pack5:
+            case Kind::Pack6:
             {
                 const uint32_t key = m.u32(chan + 0x20u) + (index << 2);
                 return d2InRam(key, 4u) && !d2Overlaps(out, 16u, chan, 0x20u) && !d2Overlaps(out, 16u, key, 4u) && !anyNonFinite8(m.at<uint8_t>(chan));
             }
-            case 0x010AC8A8u:
+            case Kind::S16Off:
             {
                 const uint32_t rec = m.u32(chan + 0x18u) + index * 6u;
                 return d2InRam(rec, 6u) && !anyNonFinite8(m.at<uint8_t>(chan));

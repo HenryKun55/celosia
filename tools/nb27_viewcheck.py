@@ -123,7 +123,7 @@ B.MUTANTS = {  # K: (text in motion_core.h, wrong text)
     3: ('? span(m, chs, n << 2)', '? span(m, chs, n)'),                                           # the channel words' range in bytes
     4: ('static_cast<uint32_t>(cnt) : 1u;', 'static_cast<uint32_t>(cnt) - 1u : 1u;'),               # the arrays' range one short
     5: ('const uint32_t fm = v.word(8u), chs = v.word(0x10u);', 'const uint32_t fm = v.fmts, chs = v.chans;'),  # the header not read again
-    6: ('            case 0x010AC700u: case 0x010AC798u: case 0x010AC800u:', '            case 0x010ACFA0u: case 0x010AC700u: case 0x010AC798u: case 0x010AC800u:'),  # format 13 (iosGetSinCosf) inline
+    6: ('            if (k == Kind::AxisSin || k == Kind::HalfAngle || k == Kind::Unknown)', '            if (k == Kind::AxisSin || k == Kind::Unknown)'),  # format 13 (iosGetSinCosf) inline (round NB28: the kind test)
     7: ('            const uint32_t target = ld(m.host(kCurveTable + (fmt << 2)));\n',
         '            static uint32_t tc[15]; static bool tv[15];\n            if (!tv[fmt]) { tv[fmt] = true; tc[fmt] = ld(m.host(kCurveTable + (fmt << 2))); }\n            const uint32_t target = tc[fmt];\n'),  # the table word kept from an earlier key
 }

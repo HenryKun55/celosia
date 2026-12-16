@@ -547,7 +547,7 @@ MUTANTS = {  # K: (text in motion_core.h, wrong text)
     1: ('                if (!(static_cast<int64_t>(sx(i)) < static_cast<int64_t>(cnt)))\n                    return;\n                const uint32_t fm',
         '                if (!(static_cast<int32_t>(i) < static_cast<int32_t>(cnt)))\n                    return;\n                const uint32_t fm'),  # the key loop's test on 32 bits
     2: ('                cnt = lim; // (movn)\n', ''),                                                         # no clamp to the channel count
-    3: ('            case 0x010AC700u: case 0x010AC798u:', '            case 0x010ACF58u: case 0x010AC700u: case 0x010AC798u:'),  # format 2 inline
+    3: ('            if (k == Kind::AxisSin || k == Kind::HalfAngle || k == Kind::Unknown)', '            if (k == Kind::HalfAngle || k == Kind::Unknown)'),  # format 2 inline (round NB28: the kind test)
     4: ('        if (!FPU_C_OLT_S(frac, 0.5f))', '        if (!FPU_C_OLE_S(frac, 0.5f))'),                  # floatFrame: the half's side
     5: ('        m.put(out + 0xCu, 1.0f);\n', ''),                                                         # rootFloatFrame: w not 1
     6: ('            if (static_cast<int64_t>(m.reg64(2)) < 5)', '            if (static_cast<int64_t>(m.reg64(2)) < 4)'),  # option nodes' version test

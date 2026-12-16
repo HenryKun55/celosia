@@ -94,7 +94,7 @@ namespace motion_core
 
     constexpr uint32_t kCurve = 0x010AC6C8u, kKeys = 0x010B81F8u, kObjFrame = 0x010B1458u, kObjTrs = 0x010B59C0u,
                        kRootKey = 0x010AD048u, kBlendBase = 0x010B2790u, kRootFloat = 0x010B4478u, kRecover = 0x01193330u,
-                       kCurveTable = 0x01193230u, kFloatFrame = 0x010AD1B0u, kBlendFrame = 0x010B4AE8u, kRootInt = 0x010B4098u,
+                       kCurveTable = curve_core::kTable, kFloatFrame = 0x010AD1B0u, kBlendFrame = 0x010B4AE8u, kRootInt = 0x010B4098u,
                        kFrames = 0x010B63D8u;
 
     // A word at a host pointer (main RAM: the guest's bytes as they are).
@@ -121,12 +121,10 @@ namespace motion_core
                 MOTION_COV(2);
                 return;
             }
-            switch (target)
+            using curve_core::Kind;
+            const Kind k = curve_core::kindOf(target);
+            if (k == Kind::AxisSin || k == Kind::HalfAngle || k == Kind::Unknown)
             {
-            case 0x010AD028u: case 0x010AC710u: case 0x010AC978u: case 0x010ACAB0u: case 0x010ACBE8u: case 0x010ACD20u:
-            case 0x010AC700u: case 0x010AC798u: case 0x010AC800u: case 0x010AC8A8u: case 0x010ACE58u:
-                break;
-            default:
                 MOTION_COV(1); // formats 2 / 13 (iosGetSinCosf) or an unknown table word: the slot, as the jal makes it
                 m.arg(a0, out);
                 m.arg64(a1, fmt);

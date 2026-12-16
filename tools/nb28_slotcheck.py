@@ -34,24 +34,67 @@ BASE = 'f34e9b0e'
 WT, MAIN, GEN, FN = C.WT, C.MAIN, C.GEN, C.FN
 
 MUTANTS = {  # K: (text in the new curve_core.h, wrong text)
-    1: ('                std::memcpy(&hi[r], reinterpret_cast<const uint8_t *>(&sync->r[r]) + 8, 8);\n', ''),     # load: no upper halves
-    2: ('                std::memcpy(reinterpret_cast<uint8_t *>(&sync->r[r]) + 8, &hi[r], 8);\n', ''),           # store: no upper halves
-    3: ('            for (int r : {s0, s1, sp, ra})\n                gr[r] = Ps2GprU64(sync, r);',
-        '            for (int r : {s0, sp, ra})\n                gr[r] = Ps2GprU64(sync, r);'),                       # load: s1 left out
-    4: ('            sync->fcr31 = fc;\n', ''),                                                                       # store: fcr31 left out
-    5: ('            std::memcpy(fr, sync->f, 16 * 4);', '            std::memcpy(fr, sync->f, 8 * 4);'),             # load: f8-f15 (f12) left out
-    6: ('            sync->vu0_status = stv;\n', ''),                                                               # store: the status left out
+    1: ('                sq(r, sync->q(r));\n', '                s(r, sync->g(r));\n'),                                 # load: no upper halves
+    2: ('                sync->sq(r, q(r));\n', '                sync->s(r, gr[r]);\n'),                                # store: no upper halves
+    3: ('            for (int r : {s0, s1, sp, ra})\n                gr[r] = sync->g(r);',
+        '            for (int r : {s0, sp, ra})\n                gr[r] = sync->g(r);'),                                # load: s1 left out
+    4: ('            sync->fcr() = fc;\n', ''),                                                                       # store: fcr31 left out
+    5: ('            for (int i = 0; i < 16; ++i)\n                fr[i] = sync->f(i);',
+        '            for (int i = 0; i < 8; ++i)\n                fr[i] = sync->f(i);'),                               # load: f8-f15 (f12) left out
+    6: ('            sync->st() = stv;\n', ''),                                                                       # store: the status left out
     7: ('            if (sync)\n                store();', '            if (false)\n                store();'),     # no flush before a guest call / the jump
     8: ('            if (sync)\n                load();', '            if (false)\n                load();'),       # no reload after a guest call
     9: ('            gr[r] = h[0];\n            hi[r] = h[1];', '            gr[r] = h[0];'),                       # sq: the upper half dropped
     10: ('return _mm_set_epi64x(static_cast<int64_t>(hi[r]), static_cast<int64_t>(gr[r]));',
          'return _mm_set_epi64x(0, static_cast<int64_t>(gr[r]));'),                                                   # q: the upper half 0 (NB27's file)
     11: ('            return false;\n        L.store();\n        return true;', '            return false;\n        return true;'),  # no store at the end
-    12: ('            std::memcpy(v, sync->vu0_vf, sizeof(v));', '            std::memcpy(v, sync->vu0_vf, 4 * sizeof(v[0]));'),  # load: vf4-vf7 left out
-    13: ('            sync->vu0_q = qv;\n', ''),                                                                     # store: Q left out
-    14: ('            for (int r : {s0, s1, sp, ra})\n                Ps2SetGpr64(sync, r, gr[r]);',
-         '            for (int r : {s0, s1, sp})\n                Ps2SetGpr64(sync, r, gr[r]);'),                     # store: ra left out (the jal's)
+    12: ('            for (int i = 0; i < 8; ++i)\n                v[i] = sync->vf(i);',
+         '            for (int i = 0; i < 4; ++i)\n                v[i] = sync->vf(i);'),                              # load: vf4-vf7 left out
+    13: ('            sync->vq() = qv;\n', ''),                                                                       # store: Q left out
+    14: ('            for (int r : {s0, s1, sp, ra})\n                sync->s(r, gr[r]);',
+         '            for (int r : {s0, s1, sp})\n                sync->s(r, gr[r]);'),                               # store: ra left out (the jal's)
+    15: ('i = (d >> 2) | (d << 30);', 'i = d >> 2;'),                                                              # kindOf: a word off the 4-byte grid named
+    16: ('0x010AC978u, 0x010ACAB0u, 0x010ACBE8u, 0x010ACD20u,', '0x010AC978u, 0x010ACAB0u, 0x010ACD20u, 0x010ACBE8u,'),  # kinds: formats 5 / 6 swapped
+    17: ('        bool done = false;\n', '        bool done = true;\n'),                                              # the slot: no exact body (fast or nothing)
 }
+
+# the old code's mapping (nb27: every switch on the table word), for the exhaustive kind check
+KIND_REF = r"""
+static curve_core::Kind kindRef(uint32_t t)
+{
+    using curve_core::Kind;
+    switch (t)
+    {
+    case 0x010AD028u: return Kind::Qword;
+    case 0x010AC710u: return Kind::Unit;
+    case 0x010ACF58u: return Kind::AxisSin;
+    case 0x010AC978u: return Kind::Pack3;
+    case 0x010ACAB0u: return Kind::Pack4;
+    case 0x010ACBE8u: return Kind::Pack5;
+    case 0x010ACD20u: return Kind::Pack6;
+    case 0x010AC700u: return Kind::None;
+    case 0x010AC798u: return Kind::Float;
+    case 0x010AC800u: return Kind::S16;
+    case 0x010AC8A8u: return Kind::S16Off;
+    case 0x010ACFA0u: return Kind::HalfAngle;
+    case 0x010ACE58u: return Kind::Bits11;
+    default: return Kind::Unknown;
+    }
+}
+static int kinds()
+{
+    unsigned long long bad = 0, named = 0;
+    uint32_t t = 0;
+    do
+    {
+        const curve_core::Kind k = curve_core::kindOf(t);
+        named += k != curve_core::Kind::Unknown;
+        if (k != kindRef(t) && ++bad <= 8) std::printf("KINDDIFF %08x %d %d\n", t, (int)k, (int)kindRef(t));
+    } while (++t != 0u);
+    std::printf("KINDS %llu %llu\n", named, bad);
+    return bad ? 1 : 0;
+}
+"""
 
 CASES_KEYS = [0x10AD028, 0x10AC710, 0x10ACF58, 0x10AC978, 0x10ACAB0, 0x10ACBE8, 0x10ACD20, 0x10AC700, 0x10AC798, 0x10AC800,
               0x10AC8A8, 0x10ACFA0, 0x10ACE58]
@@ -129,7 +172,7 @@ void jumpUnknown(uint8_t *rdram, R5900Context *ctx, PS2Runtime *, uint32_t targe
         uint32_t w;
         for (;;)
         {
-            w = small(2) ? 0x010AC6C8u + 4u * small(0x260u) : (uint32_t)nx();
+            const uint32_t r = small(3); w = r == 0 ? 0x010AC6C8u + 4u * small(0x260u) : (r == 1 ? 0x010AC6C8u + small(0x980u) : (uint32_t)nx());
             bool hit = false;
             for (uint32_t k : known) hit |= k == w;
             if (!hit) break;
@@ -138,6 +181,7 @@ void jumpUnknown(uint8_t *rdram, R5900Context *ctx, PS2Runtime *, uint32_t targe
         ++g_unknown;
     }
 ''', 1)
+    d = d.replace('int main(int argc, char **argv)\n{\n', KIND_REF + 'int main(int argc, char **argv)\n{\n    if (argc > 1 && !std::strcmp(argv[1], "kinds")) return kinds();\n', 1)
     d = d.replace('@KNOWN@', ', '.join('0x%08xu' % k for k in CASES_KEYS))
     # the old slot as a third side
     d = d.replace('static void exact(uint8_t *rdram, R5900Context *ctx, PS2Runtime *rt) { ctx->pc = 0x10AC6C8u; curve_core::eval<false>(rdram, ctx, rt); }\n',
@@ -227,7 +271,18 @@ def main():
                                   capture_output=True, text=True)
         with ThreadPoolExecutor(a.jobs) as ex:
             res = list(ex.map(job, range(a.jobs)))
+        kr = subprocess.run(['nice', '-n', '20', 'perl', '-e', 'alarm shift; exec @ARGV', '1800', exe, 'kinds'], capture_output=True, text=True)
     crashed = [r.returncode for r in res if r.returncode not in (0, 1)]
+    kl = [l for l in kr.stdout.splitlines() if l.startswith('KIND')]
+    for l in kl:
+        print(l)
+    kline = [l for l in kl if l.startswith('KINDS ')]
+    kbad = int(kline[0].split()[2]) if kline else -1
+    print('  kindOf against the old switch over all 2^32 words: %s' % ('%s named, %d differ' % (kline[0].split()[1], kbad) if kline else 'did not finish (rc %d)' % kr.returncode))
+    if kbad != 0:
+        bad_k = 1
+    else:
+        bad_k = 0
     tot = [0] * 26
     covs = [0] * 24
     br = [[0, 0] for _ in names]
@@ -262,8 +317,9 @@ def main():
                                                                             ', '.join(cmiss) if cmiss else 'none'))
     if crashed:
         print('  driver runs ended abnormally (a timeout or a crash: counts as caught for a mutant): %s' % crashed)
-    print('nb28_slotcheck%s: %d cases, %d differ%s' % (' (mutant %d)' % a.mutant if a.mutant else '', cases, bad, ', CRASH' if crashed else ''))
-    sys.exit(1 if bad or crashed or ((missed or cmiss) and not a.mutant) else 0)
+    print('nb28_slotcheck%s: %d cases, %d differ%s%s' % (' (mutant %d)' % a.mutant if a.mutant else '', cases, bad, ', CRASH' if crashed else '',
+                                                       ', kindOf WRONG' if bad_k else ''))
+    sys.exit(1 if bad or crashed or bad_k or ((missed or cmiss) and not a.mutant) else 0)
 
 
 if __name__ == '__main__':

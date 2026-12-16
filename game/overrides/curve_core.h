@@ -72,6 +72,35 @@ namespace curve_core
     enum : int { at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31 };
     constexpr uint32_t kTable = 0x01193230u, kSinCosSite2 = 0x010ACF70u, kSinCosSite13 = 0x010ACFE4u;
 
+    // Round NB28: the jump table's words as the decoder's kinds, the one place the code addresses are named (the table is
+    // still read live, as the jr reads it); every switch on a key's format is on its kind. Any other word: Unknown (the jr
+    // to it). kTargets in Kind's order from Qword.
+    enum class Kind : uint8_t { Unknown, Qword, Unit, AxisSin, Pack3, Pack4, Pack5, Pack6, None, Float, S16, S16Off, HalfAngle, Bits11 };
+    constexpr uint32_t kTargets[] = {0x010AD028u, 0x010AC710u, 0x010ACF58u, 0x010AC978u, 0x010ACAB0u, 0x010ACBE8u, 0x010ACD20u,
+                                     0x010AC700u, 0x010AC798u, 0x010AC800u, 0x010AC8A8u, 0x010ACFA0u, 0x010ACE58u};
+    constexpr uint32_t kTargetLo = kTargets[7], kTargetWords = ((kTargets[0] - kTargetLo) >> 2) + 1u;
+    static_assert([] {
+        for (uint32_t t : kTargets)
+            if (t < kTargetLo || t > kTargets[0] || (t & 3u) != 0u)
+                return false;
+        return true;
+    }());
+    struct KindTable
+    {
+        uint8_t at[kTargetWords] = {};
+        constexpr KindTable()
+        {
+            for (uint32_t k = 0; k < sizeof(kTargets) / 4; ++k)
+                at[(kTargets[k] - kTargetLo) >> 2] = static_cast<uint8_t>(k + 1u);
+        }
+    };
+    inline constexpr KindTable kKindAt{};
+    PS2_FORCE_INLINE Kind kindOf(uint32_t target)
+    {
+        const uint32_t d = target - kTargetLo, i = (d >> 2) | (d << 30); // a word index, or >= 2^30 when d is not a multiple of 4
+        return i < kTargetWords ? static_cast<Kind>(kKindAt.at[i]) : Kind::Unknown;
+    }
+
     PS2_FORCE_INLINE float fl(uint32_t b)
     {
         float f;
@@ -174,10 +203,10 @@ namespace curve_core
     // A register file on locals (round NB24's motion loops; round NB28 moved it here from motion_core.h): nothing escapes
     // but what an out-of-line exact body reads. hi: the upper halves of r0-r7 (q / sq name only v0, a1, a2; s keeps them,
     // as the context's 64-bit store does).
-    // sync (round NB28, the slot): the context the file stands for. Every register the exact body reads or writes is in
-    // the file: at, v0-a3 (128 bits), s0 / s1 / sp / ra (64 bits), f0-f15, fcr31, vf0-vf7, Q, the VU status. load / store
-    // copy all of them from / to the context, so at a guest call (flush, then reload) and at the end the context holds what
-    // the generated code leaves there. Null in the motion loops: they send the formats that call out to the slot.
+    // sync (round NB28, the slot): the context's file this one stands for. Every register the exact body reads or writes is
+    // in the file: at, v0-a3 (128 bits), s0 / s1 / sp / ra (64 bits), f0-f15, fcr31, vf0-vf7, Q, the VU status. load / store
+    // copy all of them from / to sync, so at a guest call (flush, then reload) and at the end the context holds what the
+    // generated code leaves there. Null in the motion loops: they send the formats that call out to the slot.
     struct LocalFile
     {
         mutable uint64_t gr[32] = {};
@@ -187,7 +216,7 @@ namespace curve_core
         mutable __m128 v[8] = {_mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f)}; // vf0
         mutable float qv = 0.0f;
         mutable uint16_t stv = 0u;
-        R5900Context *sync = nullptr;
+        const CtxFile *sync = nullptr;
         PS2_FORCE_INLINE uint64_t g(int r) const { return gr[r]; }
         PS2_FORCE_INLINE uint32_t w(int r) const { return static_cast<uint32_t>(gr[r]); }
         PS2_FORCE_INLINE void s(int r, uint64_t x) const { gr[r] = x; }
@@ -217,33 +246,31 @@ namespace curve_core
         }
         [[gnu::noinline]] void load() const
         {
-            for (int r = 1; r < 8; ++r)
-            {
-                std::memcpy(&gr[r], &sync->r[r], 8);
-                std::memcpy(&hi[r], reinterpret_cast<const uint8_t *>(&sync->r[r]) + 8, 8);
-            }
+            for (int r = at; r <= a3; ++r)
+                sq(r, sync->q(r));
             for (int r : {s0, s1, sp, ra})
-                gr[r] = Ps2GprU64(sync, r);
-            std::memcpy(fr, sync->f, 16 * 4);
-            fc = sync->fcr31;
-            std::memcpy(v, sync->vu0_vf, sizeof(v));
-            qv = sync->vu0_q;
-            stv = sync->vu0_status;
+                gr[r] = sync->g(r);
+            for (int i = 0; i < 16; ++i)
+                fr[i] = sync->f(i);
+            fc = sync->fcr();
+            for (int i = 0; i < 8; ++i)
+                v[i] = sync->vf(i);
+            qv = sync->vq();
+            stv = sync->st();
         }
         [[gnu::noinline]] void store() const
         {
-            for (int r = 1; r < 8; ++r)
-            {
-                std::memcpy(&sync->r[r], &gr[r], 8);
-                std::memcpy(reinterpret_cast<uint8_t *>(&sync->r[r]) + 8, &hi[r], 8);
-            }
+            for (int r = at; r <= a3; ++r)
+                sync->sq(r, q(r));
             for (int r : {s0, s1, sp, ra})
-                Ps2SetGpr64(sync, r, gr[r]);
-            std::memcpy(sync->f, fr, 16 * 4);
-            sync->fcr31 = fc;
-            std::memcpy(sync->vu0_vf, v, sizeof(v));
-            sync->vu0_q = qv;
-            sync->vu0_status = stv;
+                sync->s(r, gr[r]);
+            for (int i = 0; i < 16; ++i)
+                sync->f(i) = fr[i];
+            sync->fcr() = fc;
+            for (int i = 0; i < 8; ++i)
+                sync->vf(i) = v[i];
+            sync->vq() = qv;
+            sync->st() = stv;
         }
     };
 
@@ -472,17 +499,17 @@ namespace curve_core
                 R.s(v0, 0u);
                 return true;
             };
-            switch (target)
+            switch (kindOf(target))
             {
-            case 0x010AC978u:
+            case Kind::Pack3:
                 return take([&] { packed<true, 5, 14, 23, 1, 1, 2, 3, 0, 31>(index); CURVE_COV(8); });
-            case 0x010ACAB0u:
+            case Kind::Pack4:
                 return take([&] { packed<true, 0, 14, 23, 10, 0, 2, 3, 1, 22>(index); CURVE_COV(8); });
-            case 0x010ACBE8u:
+            case Kind::Pack5:
                 return take([&] { packed<true, 0, 9, 23, 19, 0, 1, 3, 2, 13>(index); CURVE_COV(8); });
-            case 0x010ACD20u:
+            case Kind::Pack6:
                 return take([&] { packed<true, 0, 9, 18, 28, 0, 1, 2, 3, 4>(index); CURVE_COV(8); });
-            case 0x010AC8A8u:
+            case Kind::S16Off:
                 return take([&] { CURVE_COV(10); s16Key<true>(index); });
             default:
                 return false;
@@ -504,9 +531,9 @@ namespace curve_core
             R.s(v0, sx(static_cast<uint32_t>(fmt) << 2));
             const uint32_t target = m.u32(kTable + (static_cast<uint32_t>(fmt) << 2));
             R.s(v1, sx(target));
-            switch (target)
+            switch (kindOf(target))
             {
-            case 0x010AD028u: // 0: the channel's qword (v0 its 128 bits)
+            case Kind::Qword: // 0: the channel's qword (v0 its 128 bits)
             {
                 CURVE_COV(6);
                 const __m128i q = m.q(ch);
@@ -514,32 +541,32 @@ namespace curve_core
                 m.putq(out, q);
                 break;
             }
-            case 0x010AC700u: // 7-9: none
+            case Kind::None: // 7-9: none
                 CURVE_COV(7);
                 m.putq(out, _mm_castps_si128(R.vf(0)));
                 R.s(v0, 1u);
                 return true;
-            case 0x010AC978u: // 3-6: the packed keys
+            case Kind::Pack3: // 3-6: the packed keys
                 CURVE_COV(9);
                 packed<false, 5, 14, 23, 1, 1, 2, 3, 0, 31>(index);
                 break;
-            case 0x010ACAB0u:
+            case Kind::Pack4:
                 CURVE_COV(9);
                 packed<false, 0, 14, 23, 10, 0, 2, 3, 1, 22>(index);
                 break;
-            case 0x010ACBE8u:
+            case Kind::Pack5:
                 CURVE_COV(9);
                 packed<false, 0, 9, 23, 19, 0, 1, 3, 2, 13>(index);
                 break;
-            case 0x010ACD20u:
+            case Kind::Pack6:
                 CURVE_COV(9);
                 packed<false, 0, 9, 18, 28, 0, 1, 2, 3, 4>(index);
                 break;
-            case 0x010AC8A8u: // 12
+            case Kind::S16Off: // 12
                 CURVE_COV(11);
                 s16Key<false>(index);
                 break;
-            case 0x010AC710u: // 1: float xyz (16-byte records), w = sqrt(1 - min(1, |xyz|^2)), negative by +1's byte
+            case Kind::Unit: // 1: float xyz (16-byte records), w = sqrt(1 - min(1, |xyz|^2)), negative by +1's byte
             {
                 CURVE_COV(12);
                 const uint32_t rec = ch + (index << 4);
@@ -585,7 +612,7 @@ namespace curve_core
                 m.put(out + 0xCu, f0);
                 break;
             }
-            case 0x010AC798u: // 10: float xyz (12-byte records), w from VU0 |xyz|^2, negative by x's low bit
+            case Kind::Float: // 10: float xyz (12-byte records), w from VU0 |xyz|^2, negative by x's low bit
             {
                 CURVE_COV(15);
                 const uint32_t rec = ch + (((index << 1) + index) << 2);
@@ -597,7 +624,7 @@ namespace curve_core
                 wSqrt(f1, m.u32(rec) & 1u);
                 break;
             }
-            case 0x010AC800u: // 11: s16 xyz x 2^-15 (vmulx), w likewise
+            case Kind::S16: // 11: s16 xyz x 2^-15 (vmulx), w likewise
             {
                 CURVE_COV(16);
                 const uint32_t rec = ch + (((index << 1) + index) << 1);
@@ -614,7 +641,7 @@ namespace curve_core
                 wSqrt(f1, m.u16(rec) & 1u);
                 break;
             }
-            case 0x010ACE58u: // 14: 11 / 10 / 10-bit key (table +0x18) with offset / scale; w 0 when 1 - |xyz|^2 < 0
+            case Kind::Bits11: // 14: 11 / 10 / 10-bit key (table +0x18) with offset / scale; w 0 when 1 - |xyz|^2 < 0
             {
                 CURVE_COV(17);
                 uint32_t key = m.u32(ch + 0x18u);
@@ -664,7 +691,7 @@ namespace curve_core
                 m.put(out + 0xCu, f0);
                 break;
             }
-            case 0x010ACF58u: // 2: the channel's qword, its xyz x cos and w = sin of a float angle (table +0xc)
+            case Kind::AxisSin: // 2: the channel's qword, its xyz x cos and w = sin of a float angle (table +0xc)
             {
                 CURVE_COV(20);
                 const __m128i q = m.q(ch);
@@ -688,7 +715,7 @@ namespace curve_core
                 m.put(out + 0xCu, f1);
                 break;
             }
-            case 0x010ACFA0u: // 13: an s16 angle (table +0x14) with offset / scale, halved: sin / cos, the channel's axis x cos
+            case Kind::HalfAngle: // 13: an s16 angle (table +0x14) with offset / scale, halved: sin / cos, the channel's axis x cos
             {
                 CURVE_COV(21);
                 const uint32_t tab = m.u32(ch + 0x14u);
@@ -741,10 +768,10 @@ namespace curve_core
     // Every key the fast path does not take (P = false: every key), on LocalFile's exact body (the motion loops' instance:
     // the one exact body in the link), the file loaded from the context and written back at the guest calls and the end.
     // False: the jr went to an unknown word (the file flushed, the jump made).
-    [[gnu::noinline]] inline bool exactOnCtx(const Mem &m, uint32_t fsp, uint32_t out, uint32_t ch, uint64_t fmt, uint32_t index)
+    [[gnu::noinline]] inline bool exactOn(const Mem &m, const CtxFile &C, uint32_t fsp, uint32_t out, uint32_t ch, uint64_t fmt, uint32_t index)
     {
         LocalFile L;
-        L.sync = m.ctx;
+        L.sync = &C;
         L.load();
         Eval<LocalFile> e{m, L, fsp, out, ch};
         if (!e.exactBody(fmt, index))
@@ -755,7 +782,7 @@ namespace curve_core
 
     // The slot's function on the context, from its entry (ra / sp as the caller's jal leaves them): the prologue, the fast
     // path (P: formats 3-6 / 12 whose channel passes the test) and the epilogue on the context, every other key on
-    // exactOnCtx (round NB28: the context's own exact body, 17 KB, is gone).
+    // exactOn (round NB28: the context's own exact body, 17 KB, is gone).
     template <bool P>
     PS2_FORCE_INLINE void eval(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -778,7 +805,7 @@ namespace curve_core
             const Eval<CtxFile> e{m, R, fsp, static_cast<uint32_t>(out), static_cast<uint32_t>(chan)};
             done = e.fast(fmt, index);
         }
-        if (!done && !exactOnCtx(m, fsp, static_cast<uint32_t>(out), static_cast<uint32_t>(chan), fmt, index))
+        if (!done && !exactOn(m, R, fsp, static_cast<uint32_t>(out), static_cast<uint32_t>(chan), fmt, index))
             return;
         // 0x10ad034: the frame's reloads, jr ra
         const uint32_t s = R.w(sp);
