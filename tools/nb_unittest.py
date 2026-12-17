@@ -31,6 +31,11 @@ MAIN = main_repo()
 RUN = MAIN + '/build/agent-scratch/x1/runner'
 COV = os.environ.get('NBUT_COV') == '1'
 DYN = os.environ.get('NBUT_DYN') == '1'
+# round ZL7 (docs/decomp_zl7.md section 3): NBUT_FROZEN=<file> (hex addresses, at build time): the natives the game's table already holds for
+# these functions (zl6's, docs/zl7_freeze.txt) answer the generated side's calls of them too (utFind: their wrapper), as in the game a lifted
+# body's call reaches the native through its slot. The function under test is its generated text on one side, its native on the other, both
+# over the same callees; a frozen native's own difference from its generated text (round ZL6's proof) no longer shows as its callers'.
+FROZEN = {int(l.split()[0], 16) for l in open(os.environ['NBUT_FROZEN']) if l.strip() and l[0] != '#'} if os.environ.get('NBUT_FROZEN') else set()
 FLAGS = ['-std=c++20', '-DUSE_SSE2NEON', '-DNB_UNITTEST', '-Wno-everything', '-fno-strict-aliasing', '-fwrapv', '-ffp-contract=off', '-I' + MAIN + '/build/cmake/_deps/sse2neon-src', '-I' + REPO + '/game/overrides',
          '-I' + REPO + '/PS2Recomp/ps2xRuntime/include', '-I' + REPO + '/PS2Recomp/ps2xRuntime/include/runtime', '-I' + REPO + '/PS2Recomp/ps2xIOP/include', '-I' + RUN]
 
@@ -153,7 +158,7 @@ def main():
             os.remove(os.path.join(a.out, n))
     # wrappers
     h = [PRE, '#include "nb_native.h"', '#include "nb_entry.h"', '#include <csetjmp>', '#include <cstdio>', '#include <cstdlib>', '#include <cmath>', '#include <unistd.h>',
-         '#include <sys/wait.h>', '#include <sys/mman.h>', '#include <sys/time.h>', '#include <csignal>', '#include <vector>', '#include <string>', '#include <map>', HARNESS]
+         '#include <sys/wait.h>', '#include <sys/mman.h>', '#include <sys/time.h>', '#include <ctime>', '#include <csignal>', '#include <vector>', '#include <string>', '#include <map>', HARNESS]
     h.append('// runtime stubs: the same stand-in for both sides')
     utf = [(x, gen[x]) for x in sorted(set(bodies) | set(stubs))]
     for x in stubs:
@@ -215,6 +220,11 @@ def main():
     h.append('}')
     h.append('namespace nb\n{\nvoid tick(uint32_t) {}\n}')
     only = {int(x, 16) for x in a.only.split(',') if x}
+    froz = sorted(x for x in FROZEN if x in nb and x not in only)
+    for x in froz:
+        h.append('static void a_%x(uint8_t *, R5900Context *, PS2Runtime *);' % x)
+    h.append('static const struct { uint32_t a; PS2Runtime::RecompiledFunction f; } kUtFrozen[] = {%s};' % (
+        ', '.join('{0x%xu, &a_%x}' % (x, x) for x in froz) or '{0u, nullptr}'))
     # round ZL4: utFind(address): the bodies and stubs of the harness by address, for calls / jumps the generated text makes by address
     for x in bodies:
         h.append('void %s(uint8_t *, R5900Context *, PS2Runtime *);' % gen[x])
@@ -232,14 +242,16 @@ def main():
         h.append('static void utPlaceholder(uint8_t *, R5900Context *c, PS2Runtime *) { uint32_t fb; std::memcpy(&fb, &c->f[12], 4); '
                  'const uint32_t h = (GPR_U32(c, 4) * 0x9E3779B1u ^ fb * 0x85EBCA77u) * 0xC2B2AE3Du; '
                  'Ps2SetGpr64(c, 2, (h & 3) == 0 ? 0ull : (uint64_t)(int64_t)(int32_t)(h >> 2)); c->f[0] = c->f[12] * 0.5f + 1.0f; }')
-    h.append(('PS2Runtime::RecompiledFunction utFind(uint32_t t) { %sconst size_t N' % ('if (t == 0x1b7b60u) return &utPlaceholder; ' if DYN else '')) +
+    h.append(('PS2Runtime::RecompiledFunction utFind(uint32_t t) { %s%sconst size_t N' % ('if (t == 0x1b7b60u) return &utPlaceholder; ' if DYN else '',
+              '{ size_t lo = 0, hi = sizeof kUtFrozen / sizeof kUtFrozen[0]; while (lo < hi) { const size_t m = (lo + hi) / 2; if (kUtFrozen[m].a < t) lo = m + 1; else hi = m; } '
+              'if (lo < sizeof kUtFrozen / sizeof kUtFrozen[0] && kUtFrozen[lo].a == t && kUtFrozen[lo].f) return kUtFrozen[lo].f; } ' if FROZEN else '')) +
              ' = sizeof kUtFind / sizeof kUtFind[0]; size_t lo = 0, hi = N; while (lo < hi) { const size_t m = (lo + hi) / 2; '
              'if (kUtFind[m].a <= t) lo = m + 1; else hi = m; } return lo > 0 && t < kUtFind[lo - 1].e ? kUtFind[lo - 1].f : nullptr; }')
     h.append('static const UtFn kFns[] = {')
     nat = []
     for k, x in enumerate(sorted(nb)):
         name, ins, pt, outs, rt, decl, hold, part = nb[x][:8]
-        if only and x not in only:
+        if only and x not in only and x not in froz:
             continue
         args = ['e.f(%d)' % (l - A.F) if l >= A.F else ('e.l(%d)' if pt[i] == 'l' else 'e.i(%d)') % l for i, l in enumerate(ins)]
         pre = post = ''
@@ -250,6 +262,9 @@ def main():
         c = 'nb::%s(%s)' % (name, ', '.join(args))
         c = c + ';' if not outs else ('e.sf(0, %s);' if outs[0] == A.F else 'e.sl(2, %s);' if rt[0] == 'l' else 'e.si(2, %s);') % c
         nat.append('static void n_%x(R5900Context *cx) { g_utCtx = cx; Entry e(cx, cx->pc); %s%s%s }' % (x, pre, c, post))
+        if x in froz:
+            nat.append('static void a_%x(uint8_t *, R5900Context *c, PS2Runtime *) { R5900Context *const o = g_utCtx; n_%x(c); g_utCtx = o; }' % (x, x))
+            continue
         m = 0
         for i, l in enumerate(outs):
             if a.read and not (P.reads.get(x, 0) >> l & 1):
@@ -734,6 +749,7 @@ int main(int argc, char **argv)
             if (fork() == 0)
             {
                 alarm(secs);
+                const time_t t0 = time(nullptr); // (round ZL7: the synthetic loop ends itself 10% before the alarm, so the child writes its coverage)
                 if (g_callms) std::signal(SIGVTALRM, onSlow);
                 g_bufA = (uint8_t *)mmap(nullptr, kRam + 2 * kGuard, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
                 g_bufB = (uint8_t *)mmap(nullptr, kRam + 2 * kGuard, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
@@ -757,6 +773,11 @@ int main(int argc, char **argv)
                 if (it == g_recs.end())
                     for (int j = 0; j < iters; ++j)
                     {
+                        if (time(nullptr) - t0 >= secs - secs / 10 - 1)
+                        {
+                            std::printf("DEADLINE %08x %s: %d synthetic calls run before NBUT's soft deadline (%d s)\n", fn.addr, fn.name, j, secs - secs / 10 - 1);
+                            break;
+                        }
                         R5900Context c; std::memset(&c, 0, sizeof c);
                         const uint8_t *im = imgs[imgs.size() > 1 ? 1 + rnd() % (imgs.size() - 1) : 0];
                         auto word = [&]() -> uint32_t {

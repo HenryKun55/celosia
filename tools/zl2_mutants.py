@@ -38,6 +38,25 @@ def mutate(body):
     """(kind, new body) or None"""
     # round ZL6: ZL6_MUTSITE=k: the k-th `if (` (0 = the first, the old rule); with k > 0 a body with fewer is left without a mutant
     k = int(os.environ.get('ZL6_MUTSITE', '0'))
+    # round ZL7: ZL7_MUTVX=k: the k-th nb::vx lane operation (nb_vx.h) swapped for another (add <-> sub, mul -> add, max <-> min, abs -> the
+    # operand, div -> mul, sqrt -> abs, rsqrt -> div, itof / ftoi: the scale doubled); a body with fewer is left without a mutant
+    if os.environ.get('ZL7_MUTVX'):
+        j = int(os.environ['ZL7_MUTVX'])
+        vs = list(re.finditer(r'\bvx::(add|sub|mul|max|min|abs|div|sqrt|rsqrt|itof|ftoi)\(', body))
+        if j >= len(vs):
+            return None
+        m = vs[j]
+        op = m.group(1)
+        if op in ('itof', 'ftoi'):
+            i, depth = m.end(), 1
+            while depth:
+                depth += {'(': 1, ')': -1}.get(body[i], 0)
+                i += 1
+            return 'vx %s scale x2' % op, body[:i - 1] + ' * 2.0f' + body[i - 1:]
+        if op == 'abs':
+            return 'vx abs -> operand', body[:m.start()] + '(' + body[m.end():]
+        alt = {'add': 'sub', 'sub': 'add', 'mul': 'add', 'max': 'min', 'min': 'max', 'div': 'mul', 'sqrt': 'abs', 'rsqrt': 'div'}[op]
+        return 'vx %s -> %s' % (op, alt), body[:m.start(1)] + alt + body[m.end(1):]
     ms = list(re.finditer(r'\bif \(', body))
     m = ms[k] if k < len(ms) else None
     if k and not m:
