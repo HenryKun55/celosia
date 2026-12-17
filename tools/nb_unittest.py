@@ -252,9 +252,17 @@ def main():
         # first argument (a0, f12: what every site sets; which others a linked function reads the harness does not know, and natives pass 0
         # where the linked function's interface has no argument), every other register and the memory kept. Both sides reach it the same way: the generated jal through utFind, the
         # native's slot::dyn(linkjal<pc>()) through utFind)
-        h.append('static void utPlaceholder(uint8_t *, R5900Context *c, PS2Runtime *) { uint32_t fb; std::memcpy(&fb, &c->f[12], 4); '
-                 'const uint32_t h = (GPR_U32(c, 4) * 0x9E3779B1u ^ fb * 0x85EBCA77u) * 0xC2B2AE3Du; '
-                 'Ps2SetGpr64(c, 2, (h & 3) == 0 ? 0ull : (uint64_t)(int64_t)(int32_t)(h >> 2)); c->f[0] = c->f[12] * 0.5f + 1.0f; }')
+        # (round ZL7: NBUT_PHMEM=1: the model also reads 64 bytes behind each argument register a0..a3 that looks like a RAM pointer and
+        # answers with them in v0 / f0, so what a function hands the linked function (a matrix on its stack: DEBUG_disp_box_object) shows)
+        h.append('static void utPlaceholder(uint8_t *rd, R5900Context *c, PS2Runtime *) { uint32_t fb; std::memcpy(&fb, &c->f[12], 4); '
+                 'uint32_t h = (GPR_U32(c, 4) * 0x9E3779B1u ^ fb * 0x85EBCA77u) * 0xC2B2AE3Du; float add = 1.0f; '
+                 + ('for (int r = 4; r < 8; ++r) { const uint32_t p = GPR_U32(c, r); if (p >= 0x100000u && p + 64u <= 0x2000000u && !(p & 3u)) '
+                    'for (int i = 0; i < 16; ++i) { uint32_t w; std::memcpy(&w, rd + p + 4u * (uint32_t)i, 4); h = (h ^ w) * 0x9E3779B1u + (uint32_t)r; } } '
+                    'add = (float)(h >> 28); { uint32_t k; std::memcpy(&k, rd + 0x1F70000u, 4); const uint32_t at = 0x1F70010u + (k++ % 64u) * 256u; std::memcpy(rd + 0x1F70000u, &k, 4); '
+                    'for (int r = 4; r < 8; ++r) { const uint32_t p = GPR_U32(c, r); if (p >= 0x100000u && p + 64u <= 0x2000000u && !(p & 3u)) std::memcpy(rd + at + 64u * (uint32_t)(r - 4), rd + p, 64); } } '
+                    if os.environ.get('NBUT_PHMEM') == '1' else '') +  # (and copies those bytes to a ring at 0x1F70010, compared: the callers of a
+                    # debug draw read neither its v0 nor its f0)
+                 'Ps2SetGpr64(c, 2, (h & 3) == 0 ? 0ull : (uint64_t)(int64_t)(int32_t)(h >> 2)); c->f[0] = c->f[12] * 0.5f + add; }')
     h.append(('PS2Runtime::RecompiledFunction utFind(uint32_t t) { %s%sconst size_t N' % ('if (t == 0x1b7b60u) return &utPlaceholder; ' if DYN else '',
               '{ size_t lo = 0, hi = sizeof kUtFrozen / sizeof kUtFrozen[0]; while (lo < hi) { const size_t m = (lo + hi) / 2; if (kUtFrozen[m].a < t) lo = m + 1; else hi = m; } '
               'if (lo < sizeof kUtFrozen / sizeof kUtFrozen[0] && kUtFrozen[lo].a == t && kUtFrozen[lo].f) return kUtFrozen[lo].f; } ' if FROZEN else '')) +
