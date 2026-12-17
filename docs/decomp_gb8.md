@@ -194,7 +194,19 @@ sides).
 **Vita3K** (240 MHz, muted, own trees ../vita3k-celosia-gb8 / -gb8b, V3K_CAP_MB 5 120, each run under shared/v3klock.sh). The
 kit's scripts were checked as executable first. The order allowed two runs: the boss route and one Load Game boot. No A/B was run.
 
-TODO
+| run | result |
+|---|---|
+| boss_gb8a | Booted on try 1 and ran 2 400 s (frame 76 767). Valus was found at frame 5 375; his handle went to 0 at frame 17 691 (the kill). The sheet (build/agent-scratch/gb8-kit/sheets/boss.png) shows: the save point, the ride, the climb on the fur, the stabs, the light, the tendrils, the save prompt ("No", then going on without saving), Mono on the altar, the shrine's voice ("Raise thy courage...") and Wander at the shrine. 0 Unhandled, 0 x1dead, 0 floor, 0 Vita3K crashes. y3_objanim's native ExecObjectAnimation stayed on: no "[y3] the old body" line, so the updateDamageGeo check in section 1 holds. |
+| bl3_gb8a_1_1 | Load Game boot OK (411 -> 2 058 -> 2 538): the memory card menu (Shrine of Worship, 4 defeated), then the shrine. 0 Unhandled, 0 x1dead, 0 stalls; load max 13.5 s. |
+| heap_gate | Both OK. Alloc fails 0; arena peak 93.2 MB (boss) and 85.1 MB (boot). |
+| fcheck | Flight recorders have no gaps. |
+
+The first boss pass ran nothing. The kit's copy of tools/valkit (NB26's kit) still named NB26's scratch in run.sh (`D=`), its
+worktree's tools/ and the nb26 Vita3K trees, and that scratch no longer exists. mkkit.sh now points all of them at the round.
+The rerun above is the one counted.
+
+The kit is in build/agent-scratch/gb8-kit: the vpk / elf / eboot, md5.txt, sheets/ (boss.png, boot.png) and logs/ (gates, art,
+checks, val.log, heap_gate, fcheck, both err.txt files, and the proof logs cardf.out, ayd.out, dmut.out).
 
 ## 7. What is left
 
