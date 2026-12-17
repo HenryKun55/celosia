@@ -474,7 +474,7 @@ static const bool g_wide = [] { const char *e = std::getenv("NBUT_WIDE"); return
 static const bool g_mag = [] { const char *e = std::getenv("NBUT_MAG"); return e && e[0] == '1'; }(); // (round ZL6)
 // round ZL6 (docs/decomp_zl6.md section 3): NBUT_STR=1: half the synthetic calls get text in two argument registers (the same bytes on both
 // sides, at 0x1F00000 / 0x1F01000): numbers as strtod reads them and printf formats, so the string routines' branches are walked
-static const bool g_str = [] { const char *e = std::getenv("NBUT_STR"); return e && e[0] == '1'; }();
+static const int g_str = [] { const char *e = std::getenv("NBUT_STR"); return e && (e[0] == '1' || e[0] == '2') ? e[0] - '0' : 0; }(); // (2: every call)
 static int mkstr(char *s, int cap)
 {
     int n = 0;
@@ -498,6 +498,13 @@ static int mkstr(char *s, int cap)
                                    "0.000000000000000000000000000001", "1e-400", "1e400", "5e-324", "1e-320", "1.5e-316", "0.5", "1.0000000000000002",
                                    "0.99999999999999989", "4503599627370496.5", "4503599627370497.5", "2.225073858507201e-308", "3.4028235e38"};
                 for (const char *q = w[rnd() % 26]; *q; ++q) put(*q);
+                break;
+            }
+            if (g_mag && (r == 3 || r == 4)) // (round ZL6, NBUT_MAG=1: 16 to 40 digits, any exponent of the double's range: strtod's
+            {                                // correction loop, the approximation one ulp off either way)
+                digits(1 + rnd() % 20); put('.'); digits(rnd() % 20 + (rnd() % 4 == 0 ? 20 : 0));
+                put('e'); const int e = (int)(rnd() % 660) - 345; if (e < 0) put('-'); const int a = e < 0 ? -e : e;
+                if (a >= 100) put((char)('0' + a / 100)); if (a >= 10) put((char)('0' + a / 10 % 10)); put((char)('0' + a % 10));
                 break;
             }
             if (g_mag && r == 2) // (round ZL6, NBUT_MAG=1: 1 to 25 digits with an exponent near the double's range ends)
@@ -552,7 +559,7 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
     const uint32_t sp = GPR_U32(&c0, 29) & (kRam - 1u);
     R5900Context a = c0, b = c0;
     a.pc = b.pc = fn.addr;
-    if (g_str && !std::strcmp(src, "synthetic") && rnd() % 2)
+    if (g_str && !std::strcmp(src, "synthetic") && (g_str == 2 || rnd() % 2))
         for (int k = 0; k < 2; ++k)
         {
             char s[256];
@@ -729,6 +736,7 @@ int main(int argc, char **argv)
                                 case 3: if (g > 4) v = GPR_U64(&c, g - 1) >> (rnd() % 33) | (uint64_t)(rnd() % 2) << 63; break;
                                 case 4: v = (uint64_t)1 << (rnd() % 64); if (rnd() % 2) v -= 1; break;
                                 case 5: v = (uint64_t)(0xFFFF0000u | (rnd() % 0x10000u)) << (rnd() % 33); break;
+                                case 6: v = rnd() % 2 ? 0x8000000000000000ull : (uint64_t)(rnd() % 2 ? 0xFFFFFFFFu : 0x80000000u) << (rnd() % 2 ? 32 : 0); break;
                                 default: break;
                                 }
                                 SET_GPR_U64(&c, g, v);
