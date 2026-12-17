@@ -31,10 +31,11 @@ namespace gb6m
         SET_GPR_U64(ctx, 4, static_cast<uint64_t>(sx(sp)));
         SET_GPR_U64(ctx, 7, GPR_U64(ctx, 8));
         gb2::callGuest(rdram, ctx, runtime, 0x011358C0u, 0x011338ACu, sp); // GetQuaternionFromDir
-        gb6p::Vu u(ctx);
+        gb6p::Vu u;
+        u.load<gb6p::kVuRows>(ctx);
         const __m128 vf0 = ctx->vu0_vf[0];
         gb6p::quatRows(m, u, vf0, m.q(sp), out);
-        u.flush(ctx);
+        u.flush<gb6p::kVuRows>(ctx);
         m.putq(out + 0x30u, vf0);
         m.putqi(out + 0x30u, m.qi(pos));
         m.put32(out + 0x3Cu, 0x3F800000u);

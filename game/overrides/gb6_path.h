@@ -31,6 +31,7 @@
 // walked, the mutants caught.
 #pragma once
 
+#include <initializer_list>
 #include "gb2_core.h"
 
 namespace gb6p
@@ -83,27 +84,39 @@ namespace gb6p
         PS2_FORCE_INLINE uint32_t lo(uint32_t site) const { return static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(u32(site) & 0xFFFFu))); }
     };
 
-    // The VU0 registers this function writes, in locals: read from the context at a block's start, written back before the next
-    // call / the return.
+    // The VU0 registers this function writes, in locals: a block reads the ones it uses from the context (load<M>) and writes them back
+    // before the next call / the return (flush<M>). M: bit i vf<i>, kAcc ACC, kQ Q (a block's mask names every register it touches).
+    constexpr uint64_t kAcc = 1ull << 32, kQ = 1ull << 33;
+    constexpr uint64_t vfs(std::initializer_list<int> l) { uint64_t m = 0; for (int i : l) m |= 1ull << i; return m; }
     struct Vu
     {
         __m128 vf4, vf5, vf6, vf7, vf8, vf10, vf11, vf12, vf13, vf14, vf15, vf16, vf17, vf24, vf25, vf26, vf28, vf29, acc;
         float q;
-        PS2_FORCE_INLINE explicit Vu(const R5900Context *c)
+#define GB6_VU_REGS(X) X(4) X(5) X(6) X(7) X(8) X(10) X(11) X(12) X(13) X(14) X(15) X(16) X(17) X(24) X(25) X(26) X(28) X(29)
+        template <uint64_t M> PS2_FORCE_INLINE void load(const R5900Context *c)
         {
-            const __m128 *vf = c->vu0_vf;
-            vf4 = vf[4]; vf5 = vf[5]; vf6 = vf[6]; vf7 = vf[7]; vf8 = vf[8]; vf10 = vf[10]; vf11 = vf[11]; vf12 = vf[12]; vf13 = vf[13];
-            vf14 = vf[14]; vf15 = vf[15]; vf16 = vf[16]; vf17 = vf[17]; vf24 = vf[24]; vf25 = vf[25]; vf26 = vf[26]; vf28 = vf[28];
-            vf29 = vf[29]; acc = c->vu0_acc; q = c->vu0_q;
+#define GB6_LD(i) if constexpr ((M >> i) & 1u) vf##i = c->vu0_vf[i];
+            GB6_VU_REGS(GB6_LD)
+#undef GB6_LD
+            if constexpr ((M & kAcc) != 0u) acc = c->vu0_acc;
+            if constexpr ((M & kQ) != 0u) q = c->vu0_q;
         }
-        PS2_FORCE_INLINE void flush(R5900Context *c) const
+        template <uint64_t M> PS2_FORCE_INLINE void flush(R5900Context *c) const
         {
-            __m128 *vf = c->vu0_vf;
-            vf[4] = vf4; vf[5] = vf5; vf[6] = vf6; vf[7] = vf7; vf[8] = vf8; vf[10] = vf10; vf[11] = vf11; vf[12] = vf12; vf[13] = vf13;
-            vf[14] = vf14; vf[15] = vf15; vf[16] = vf16; vf[17] = vf17; vf[24] = vf24; vf[25] = vf25; vf[26] = vf26; vf[28] = vf28;
-            vf[29] = vf29; c->vu0_acc = acc; c->vu0_q = q;
+#define GB6_ST(i) if constexpr ((M >> i) & 1u) c->vu0_vf[i] = vf##i;
+            GB6_VU_REGS(GB6_ST)
+#undef GB6_ST
+            if constexpr ((M & kAcc) != 0u) c->vu0_acc = acc;
+            if constexpr ((M & kQ) != 0u) c->vu0_q = q;
         }
+#undef GB6_VU_REGS
     };
+    // the blocks' masks: the legs (dot, unit), the point in the user's frame (quatRows, vf4, invert, xform, dot), the direction in
+    // it (quatRows, invert, xform, unit), the quaternion's rows alone
+    constexpr uint64_t kVuLegs = vfs({5, 6, 7}) | kAcc | kQ;
+    constexpr uint64_t kVuRows = vfs({10, 11, 12, 13, 14, 15, 16, 17}) | kAcc;
+    constexpr uint64_t kVuFrame = kVuRows | vfs({4, 5, 6, 7, 8, 24, 25, 26, 28, 29});
+    constexpr uint64_t kVuDir = kVuRows | vfs({5, 7, 8, 24, 25, 26, 28, 29}) | kQ;
 
     // a . b in x (vf5 = a, vf6 = b: vaddw.x vf7 = 1, vmul.xyz vf6, vaddax.x / vmadday.x / vmaddz.x vf6)
     PS2_FORCE_INLINE float dot(Vu &u, __m128 vf0, __m128 a, __m128 b)
@@ -264,7 +277,8 @@ namespace gb6p
             else
             {
                 // the legs: d = pos - last (sp+0x10), a = point - last (sp), b = point - pos (sp+0x20)
-                Vu u(ctx);
+                Vu u;
+                u.load<kVuLegs>(ctx);
                 const __m128 pos = m.q(pw), last = m.q(pw + 0x30u), pt = m.q(s3);
                 u.vf5 = pos;
                 u.vf6 = last;
@@ -285,7 +299,7 @@ namespace gb6p
                 m.putq(sp + 0x20u, unit(u, ctx->vu0_status, vf0, m.q(sp + 0x20u)));
                 m.putq(sp, unit(u, ctx->vu0_status, vf0, m.q(sp)));
                 const float f1 = dot(u, vf0, m.q(sp + 0x20u), m.q(sp));
-                u.flush(ctx);
+                u.flush<kVuLegs>(ctx);
                 if (FPU_C_OLT_S(f1, 0.0f) && FPU_C_OLT_S(f2, f3))
                     s7 = true;
                 v1 = m.u32(pw + 0x3A0u);
@@ -314,14 +328,15 @@ namespace gb6p
                     s7 = true;
                     return;
                 }
-                Vu u(ctx);
+                Vu u;
+                u.load<kVuDir>(ctx);
                 quatRows(m, u, vf0, m.q(ob + 0x470u), sp + 0x30u);
                 m.putq(sp + 0x60u, vf0);
                 invert(m, u, vf0, sp + 0x30u);
                 m.putq(sp + 0x70u, xform(m, u, m.q(pw + 0xB0u), sp + 0x30u));
                 m.put32(sp + 0x74u, 0u);
                 m.putq(sp + 0x70u, unit(u, ctx->vu0_status, vf0, m.q(sp + 0x70u)));
-                u.flush(ctx);
+                u.flush<kVuDir>(ctx);
                 ctx->f[12] = m.f(sp + 0x70u);
                 ctx->f[13] = m.f(sp + 0x78u);
                 call(m.jal(0x01430EB8u), 0x01430EC0u); // iosGetATan2fExact
@@ -337,7 +352,8 @@ namespace gb6p
                 call(m.jal(0x014309D8u), 0x014309E0u); // StabilizeToYRotQuaternion
             }
             {
-                Vu u(ctx);
+                Vu u;
+                u.load<kVuFrame>(ctx);
                 const uint32_t posp = m.u32(lay + 0x134u);
                 quatRows(m, u, vf0, m.q(sp + 0x30u), sp + 0x40u);
                 u.vf4 = sel(m.q(posp), vf0, mW());
@@ -348,7 +364,7 @@ namespace gb6p
                 const float f2 = m.f(sp + 0x84u);
                 m.put32(sp + 0x84u, 0u);
                 const float f1 = dot(u, vf0, m.q(sp + 0x80u), m.q(sp + 0x80u));
-                u.flush(ctx);
+                u.flush<kVuFrame>(ctx);
                 const float r = m.f(pw + 0x3CCu);
                 if (!FPU_C_OLE_S(f1, FPU_MUL_S(r, r)))
                     return;
