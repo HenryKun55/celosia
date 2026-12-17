@@ -31,6 +31,7 @@ MAIN = main_repo()
 RUN = MAIN + '/build/agent-scratch/x1/runner'
 COV = os.environ.get('NBUT_COV') == '1'
 DYN = os.environ.get('NBUT_DYN') == '1'
+GLOBALS = os.environ.get('NBUT_GLOBALS') == '1'
 # round ZL7 (docs/decomp_zl7.md section 3): NBUT_FROZEN=<file> (hex addresses, at build time): the natives the game's table already holds for
 # these functions (zl6's, docs/zl7_freeze.txt) answer the generated side's calls of them too (utFind: their wrapper), as in the game a lifted
 # body's call reaches the native through its slot. The function under test is its generated text on one side, its native on the other, both
@@ -159,7 +160,7 @@ def main():
             os.remove(os.path.join(a.out, n))
     # wrappers
     h = [PRE, '#include "nb_native.h"', '#include "nb_entry.h"', '#include <csetjmp>', '#include <cstdio>', '#include <cstdlib>', '#include <cmath>', '#include <unistd.h>',
-         '#include <sys/wait.h>', '#include <sys/mman.h>', '#include <sys/time.h>', '#include <ctime>', '#include <csignal>', '#include <vector>', '#include <string>', '#include <map>', HARNESS]
+         '#include <sys/wait.h>', '#include <sys/mman.h>', '#include <sys/time.h>', '#include <ctime>', '#include <csignal>', '#include <vector>', '#include <string>', '#include <fstream>', '#include <map>', HARNESS]
     h.append('// runtime stubs: the same stand-in for both sides')
     utf = [(x, gen[x]) for x in sorted(set(bodies) | set(stubs))]
     for x in stubs:
@@ -292,7 +293,25 @@ def main():
         vl = [132 if l == A.VQ else l - A.VFL for l in [A.VQ] + list(range(A.VFL + 4, A.NLOC)) if (f.OUT & f.MAY) >> l & 1] if getattr(f, 'vu', False) else []
         nat.append('static const uint8_t vu_%x[] = {%s};' % (x, ', '.join(str(i) for i in vl + [255])))
         h.append('    {0x%xu, "%s", &::%s, &n_%x, %d, 0x%xu, vu_%x},' % (x, P.names[x], gen[x], x, m, mask, x))
-    h.append('};\n' + MAINC)
+    h.append('};')
+    # round ZL7: NBUT_GLOBALS=1: the scalar globals each tested native names (g::i32_XXXXXXXX ...: its text in game/overrides), so the
+    # synthetic calls vary them (the ELF image alone walks every branch on a global one way only)
+    gl = []
+    if GLOBALS:
+        txt = ''.join(open(os.path.join(REPO, 'game/overrides', n)).read() for n in sorted(os.listdir(os.path.join(REPO, 'game/overrides')))
+                      if n.startswith('nb_native_') and n.endswith('.cpp'))
+        for x in sorted(only):
+            m = re.search(r'(?m)^[A-Za-z][^\n;]*?[ *&]%s\([^\n;]*\)\n\{\n' % re.escape(P.names.get(x, '')), txt) if x in P.names else None
+            if not m:
+                continue
+            e = txt.find('\n}\n', m.end())
+            sz = {'i32': 4, 'u32': 4, 'f32': 4, 'p': 4, 'i16': 2, 'u16': 2, 'i8': 1, 'u8': 1, 'u64': 8, 'i64': 8}
+            gs = sorted({(int(a_, 16), sz[t]) for t, a_ in re.findall(r'\bg::([a-z0-9]+)_([0-9a-f]{8})\b', txt[m.end():e]) if t in sz})
+            if gs:
+                gl.append('{0x%xu, {%s}}' % (x, ', '.join('{0x%xu, %d, %d}' % (a_, n_, 1 if t_ else 0) for (a_, n_), t_ in
+                                                           zip(gs, [re.search(r'\bg::f32_%08x\b' % a_, txt[m.end():e]) is not None for a_, n_ in gs]))))
+    h.append('struct UtGlob { uint32_t a; int n, fl; }; static const std::vector<std::pair<uint32_t, std::vector<UtGlob>>> kGlobs = {%s};' % ', '.join(gl))
+    h.append(MAINC)
     i = h.index('static const UtFn kFns[] = {')
     h[i:i] = nat
     p = os.path.join(a.out, 'ut_main.cpp')
@@ -543,7 +562,8 @@ static const int g_str = [] { const char *e = std::getenv("NBUT_STR"); return e 
 // round ZL7 (docs/decomp_zl7.md section 4): NBUT_STRFILE=<file>: texts of its own (one a line) for half of mkstr()'s strings (with a random
 // sign / leading blanks / trailing garbage), NBUT_STRREG=<r>: the first string always in register r (strtod's a1 = 5)
 static const std::vector<std::string> g_strfile = [] { std::vector<std::string> v; const char *e = std::getenv("NBUT_STRFILE"); if (!e || !*e) return v;
-    FILE *f = std::fopen(e, "r"); char line[512]; while (f && std::fgets(line, sizeof line, f)) { std::string t = line; while (!t.empty() && (t.back() == '\n' || t.back() == '\r')) t.pop_back(); if (!t.empty() && t[0] != '#') v.push_back(t); } if (f) std::fclose(f); return v; }();
+    // (round ZL7: whole lines, any length; fgets into 512 bytes split the long exact half-way texts into pieces)
+    std::ifstream f(e); std::string t; while (std::getline(f, t)) { while (!t.empty() && t.back() == '\r') t.pop_back(); if (!t.empty() && t[0] != '#') v.push_back(t); } return v; }();
 static const int g_strreg = [] { const char *e = std::getenv("NBUT_STRREG"); return e && *e ? std::atoi(e) : 0; }();
 // round ZL7: NBUT_STRPTR=<r>[,<r>...]: with the texts, these registers hold aligned words of RAM of their own (0x1F02000 + 0x100 * i, zeroed): a
 // reentrancy structure / an end pointer the function writes (_strtod_r's a0 / a2), not a random word that leaves the call out (hardware, unaligned)
@@ -661,17 +681,20 @@ static bool closeF(uint32_t a, uint32_t b, double &rel)
     if (r <= 1e-4 || (d < 1e-6 && m < 1e6 && ea > 64)) { if (r <= 1e-4 && r > rel) rel = r; return true; }
     return false;
 }
+static std::vector<std::pair<uint32_t, uint64_t>> g_poke; // (round ZL7: NBUT_GLOBALS: this synthetic call's global values, both sides)
 static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat &st, int it, const char *src, bool verbose)
 {
     uint8_t *A = g_bufA + kGuard, *B = g_bufB + kGuard;
     std::memcpy(A, img, kRam); std::memcpy(B, img, kRam);
+    if (!std::strcmp(src, "synthetic"))
+        for (const auto &pk : g_poke) { const int n = (int)(pk.second >> 56); const uint64_t v = pk.second & 0x00FFFFFFFFFFFFFFull; std::memcpy(A + pk.first, &v, (size_t)n); std::memcpy(B + pk.first, &v, (size_t)n); }
     const uint32_t sp = GPR_U32(&c0, 29) & (kRam - 1u);
     R5900Context a = c0, b = c0;
     a.pc = b.pc = fn.addr;
     if (g_str && !std::strcmp(src, "synthetic") && (g_str == 2 || rnd() % 2))
         for (int k = 0; k < 2; ++k)
         {
-            char s[256];
+            char s[1024]; // (round ZL7: 1024, strtod_hard.py's exact half-way points run to ~770 digits)
             const int n = mkstr(s, (int)sizeof s);
             const uint32_t at = 0x1F00000u + 0x1000u * (uint32_t)k;
             std::memcpy(A + at, s, (size_t)n + 1); std::memcpy(B + at, s, (size_t)n + 1);
@@ -822,6 +845,26 @@ int main(int argc, char **argv)
                         }
                         R5900Context c; std::memset(&c, 0, sizeof c);
                         const uint8_t *im = imgs[imgs.size() > 1 ? 1 + rnd() % (imgs.size() - 1) : 0];
+                        g_poke.clear();
+                        for (const auto &fg : kGlobs) // (round ZL7: NBUT_GLOBALS=1: each global the native names, in half the calls: 0, 1, 2, 3,
+                            if (fg.first == fn.addr) // -1, a small number, a float, a pointer-looking word of the image; the same on both sides)
+                                for (const UtGlob &gg : fg.second)
+                                    if (rnd() % 2 && gg.a + gg.n <= kRam)
+                                    {
+                                        uint64_t v;
+                                        switch (rnd() % 8)
+                                        {
+                                        case 0: v = 0; break;
+                                        case 1: v = 1; break;
+                                        case 2: v = 2 + rnd() % 2; break;
+                                        case 3: v = (uint64_t)-1; break;
+                                        case 4: v = rnd() % 64; break;
+                                        case 5: { float f = (float)((int)(rnd() % 4000) - 2000) / 16.0f; uint32_t b; std::memcpy(&b, &f, 4); v = b; break; }
+                                        default: { uint32_t w; std::memcpy(&w, im + 0x150000u + (rnd() % 0x600000u) * 4u, 4); v = w; break; }
+                                        }
+                                        if (gg.fl && rnd() % 2) { float f = (float)((int)(rnd() % 4000) - 2000) / 16.0f; uint32_t b; std::memcpy(&b, &f, 4); v = b; }
+                                        g_poke.push_back({gg.a, (v & 0x00FFFFFFFFFFFFFFull) | (uint64_t)gg.n << 56});
+                                    }
                         auto word = [&]() -> uint32_t {
                             switch (rnd() % 8)
                             {
