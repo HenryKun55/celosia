@@ -220,7 +220,16 @@ def main():
     h.append('}')
     h.append('namespace nb\n{\nvoid tick(uint32_t) {}\n}')
     only = {int(x, 16) for x in a.only.split(',') if x}
-    froz = sorted(x for x in FROZEN if x in nb and x not in only)
+    # (the ones the generated side reaches by direct calls from the functions under test: their whole direct-call closure)
+    reach, todo = set(only), list(only)
+    while todo and FROZEN:
+        f = P.fns.get(todo.pop())
+        for t in (f.calls if f else ()):
+            o = P.owner(t)
+            if o is not None and o not in reach:
+                reach.add(o)
+                todo.append(o)
+    froz = sorted(x for x in FROZEN if x in nb and x not in only and x in reach and x in bodies)
     for x in froz:
         h.append('static void a_%x(uint8_t *, R5900Context *, PS2Runtime *);' % x)
     h.append('static const struct { uint32_t a; PS2Runtime::RecompiledFunction f; } kUtFrozen[] = {%s};' % (
@@ -263,7 +272,7 @@ def main():
         c = c + ';' if not outs else ('e.sf(0, %s);' if outs[0] == A.F else 'e.sl(2, %s);' if rt[0] == 'l' else 'e.si(2, %s);') % c
         nat.append('static void n_%x(R5900Context *cx) { g_utCtx = cx; Entry e(cx, cx->pc); %s%s%s }' % (x, pre, c, post))
         if x in froz:
-            nat.append('static void a_%x(uint8_t *, R5900Context *c, PS2Runtime *) { R5900Context *const o = g_utCtx; n_%x(c); g_utCtx = o; }' % (x, x))
+            nat.append("static void a_%x(uint8_t *rdram, R5900Context *c, PS2Runtime *) { R5900Context *const o = g_utCtx; uint8_t *const m = g_ps2gmRdram; g_ps2gmRdram = rdram; n_%x(c); g_utCtx = o; g_ps2gmRdram = m; }  // (the native over the calling side's memory)" % (x, x))
             continue
         m = 0
         for i, l in enumerate(outs):
