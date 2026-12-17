@@ -4,32 +4,6 @@
 
 namespace nb
 {
-// isysGetSubThreadStackSize (0x1ca558)
-int32_t isysGetSubThreadStackSize(gptr<S2174> p1)
-{
-    const int32_t n1 = p1->u8_0008;
-    uint32_t p2{};
-    if ((uint32_t)(n1 - 6) >= 28u)
-    {
-        p2 = 0;
-        return at<int32_t>(p2 + 20);
-    }
-    switch (n1 - 6)
-    {
-    case 0: case 3: case 5: case 6: case 7: case 8: case 16: case 23: case 27:
-    {
-        p2 = (uint32_t)p1 + 32;
-        return at<int32_t>(p2 + 20);
-    }
-    case 1: case 2: case 4: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 17: case 18: case 19: case 20: case 21: case 22: case 24: case 25: case 26:
-    {
-        p2 = 0;
-        return at<int32_t>(p2 + 20);
-    }
-    default: __builtin_unreachable();
-    }
-}
-
 // sndVabCreate (0x1caf10)
 int32_t sndVabCreate()
 {
@@ -5368,11 +5342,18 @@ void GAMEUTIL_act_axis_rot_root_quaternion_abs(int32_t n1, gptr<S2737> p1, float
     manager_sub_01082B58(n1, fr, fr);
 }
 
+// GAMEUTIL_is_between_value (0x1080290)
+int32_t GAMEUTIL_is_between_value(int32_t n1, float x1, float x2, float x3)
+{
+    if (n1 != 1)
+        return GAMEUTIL_is_between_pitch_and_pitch(x1, x2, x3);
+    float xd{};
+    return GAMEUTIL_is_between_yaw_and_yaw(x1, x2, x3, xd);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::isysGetSubThreadStackSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ca558u); e.si(2, nb::isysGetSubThreadStackSize(e.i(4))); }
-void isysGetSubThreadStackSize_0x1ca558(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysGetSubThreadStackSize(m, c, r); }
 void lift_d1::isysDumpSubThreadPC(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ca5a0u); nb::isysDumpSubThreadPC(); }
 void isysDumpSubThreadPC_0x1ca5a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysDumpSubThreadPC(m, c, r); }
 void lift_d1::isysDebugSetSubThreadSleepProtection(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ca5a8u); e.si(2, nb::isysDebugSetSubThreadSleepProtection(e.i(4))); }
@@ -5583,4 +5564,6 @@ void GAMEUTIL_convert_from_cos_to_linear_ratio_0x1080090(uint8_t *m, R5900Contex
 void GAMEUTIL_act_axis_rot_root_quaternion_0x10800d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10800d0u); e.si(2, nb::GAMEUTIL_act_axis_rot_root_quaternion(e.i(4), e.i(5), e.f(12), e.i(29))); }
 void lift_d1::GAMEUTIL_act_axis_rot_root_quaternion_abs(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10801a8u); nb::GAMEUTIL_act_axis_rot_root_quaternion_abs(e.i(4), e.i(5), e.f(12), e.i(29)); }
 void GAMEUTIL_act_axis_rot_root_quaternion_abs_0x10801a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_act_axis_rot_root_quaternion_abs(m, c, r); }
+void lift_d1::GAMEUTIL_is_between_value(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1080290u); e.si(2, nb::GAMEUTIL_is_between_value(e.i(4), e.f(12), e.f(13), e.f(14))); }
+void GAMEUTIL_is_between_value_0x1080290(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_is_between_value(m, c, r); }
 #endif

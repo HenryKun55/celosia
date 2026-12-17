@@ -4040,11 +4040,98 @@ int32_t GetMotionColSphereInfoIntFrame(gptr<S3384> p1, gptr<S3385> p2, int32_t n
     return 0;
 }
 
+// manager_sub_010AF7C0 (0x10af7c0)
+float manager_sub_010AF7C0(int32_t n1, gptr<S3420> p1, int32_t n2, float x1, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(8));
+    float x2 = vu.get(39);
+    const uint32_t fr = sp - 96;
+    const float x3 = fin(x1);
+    if ((float)n2 < x3)
+    {
+        const int32_t n3 = n2 != 1 ? int32_t((n2 - 1) * toint(fdiv(x3, (float)(n2 - 1)))) : int32_t(toint(x1));
+        x1 = psub(x3, (float)n3);
+    }
+    const int32_t n4 = toint(x1);
+    const int32_t n5 = p1->i8_0002;
+    const int32_t n6 = p1->p_0004;
+    const int32_t n7 = n4 + 1;
+    at<int32_t>(fr + 32) = n4;
+    at<int32_t>(fr + 36) = n7;
+    const int32_t n8 = at<int32_t>(fr + 32);
+    const float x4 = psub(fin(x1), (float)asint(at<float>(fr + 32)));
+    at<float>(fr + 40) = x4;
+    uint32_t nd{};
+    float xd{};
+    slot::manager_sub_010AEAF8(n1, n5, n6, n8, n7, x4, fr, xd, nd, 0x10af88cu);
+    float x5 = vu.get(21);
+    float x6 = vu.get(22);
+    float x7 = vu.get(23);
+    float x8 = vu.get(27);
+    float x9 = vu.get(31);
+    float x10 = vu.get(35);
+    const int32_t n9 = p1->i8_0001;
+    const float x11 = fin(at<float>(fr + 40));
+    const int32_t n10 = at<int32_t>(fr + 32);
+    const int32_t n11 = at<int32_t>(fr + 36);
+    float x12{};
+    if (x11 != 0.0f)
+    {
+        int32_t n12 = p1->i32_0008;
+        if (n12 == 0)
+            x12 = 0.0f;
+        else
+        {
+            slot::manager_sub_010AC6C8(fr, n9, n12, n10, fr, x12, nd, 0x10af8dcu);
+            n12 = p1->i32_0008;
+        }
+        if (n12 != 0)
+            slot::manager_sub_010AC6C8(fr + 16, n9, n12, n11, fr, x12, nd, 0x10af8f4u);
+        x5 = at<float>(fr + 20);
+        x6 = at<float>(fr + 24);
+        x7 = at<float>(fr + 28);
+        const uint32_t p2 = fr;
+        const float x13 = at<float>(p2 + 4);
+        const float x14 = at<float>(p2 + 8);
+        x8 = at<float>(p2 + 12);
+        x10 = vusub(1.0f, x11);
+        x2 = vuadd(vumul(fin(x7), x11), vumul(fin(x8), x10));
+        const uint32_t p3 = n1 + 16;
+        at<float>(p3) = vuadd(vumul(fin(at<float>(fr + 16)), x11), vumul(fin(at<float>(p2)), x10));
+        at<float>(p3 + 4) = vuadd(vumul(fin(x5), x11), vumul(fin(x13), x10));
+        at<float>(p3 + 8) = vuadd(vumul(fin(x6), x11), vumul(fin(x14), x10));
+        at<float>(p3 + 12) = x2;
+        x9 = asfloat((uint32_t)(w1 >> 32));
+    }
+    else
+    {
+        const int32_t n13 = p1->i32_0008;
+        if (n13 == 0)
+            x12 = 0.0f;
+        else
+        {
+            slot::manager_sub_010AC6C8(n1 + 16, n9, n13, n10, fr, x12, nd, 0x10af8c0u);
+            x5 = vu.get(21);
+            x6 = vu.get(22);
+            x7 = vu.get(23);
+            x8 = vu.get(27);
+            x9 = vu.get(31);
+        }
+    }
+    vu.set(21, x5);
+    vu.set(22, x6);
+    vu.set(23, x7);
+    vu.set(27, x8);
+    vu.set(31, x9);
+    vu.set(35, x10);
+    vu.set(39, x2);
+    return x12;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::ptclmanGet(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109a3d8u); e.si(2, nb::ptclmanGet()); }
-void ptclmanGet_0x109a3d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ptclmanGet(m, c, r); }
 void lift_d1::ptclmanPut(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109a3f8u); nb::ptclmanPut(e.i(4)); }
 void ptclmanPut_0x109a3f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ptclmanPut(m, c, r); }
 void lift_d1::ptclmanFrameInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109a410u); nb::ptclmanFrameInit(e.i(29)); }
@@ -4271,4 +4358,6 @@ void lift_d1::manager_sub_010ADBD0(uint8_t *, R5900Context *c, PS2Runtime *) { E
 void manager_sub_010ADBD0_0x10adbd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010ADBD0(m, c, r); }
 void lift_d1::GetMotionColSphereInfoIntFrame(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10adfc0u); e.si(2, nb::GetMotionColSphereInfoIntFrame(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void GetMotionColSphereInfoIntFrame_0x10adfc0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetMotionColSphereInfoIntFrame(m, c, r); }
+void lift_d1::manager_sub_010AF7C0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10af7c0u); e.sf(0, nb::manager_sub_010AF7C0(e.i(4), e.i(5), e.i(6), e.f(12), e.i(29))); }
+void manager_sub_010AF7C0_0x10af7c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010AF7C0(m, c, r); }
 #endif

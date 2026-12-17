@@ -16,7 +16,6 @@ uint64_t iosGsResetCRTC();
 uint32_t iosWaitDMA();
 uint32_t ischedStop();
 uint32_t ischedRestart();
-uint32_t ForceGameLightFlagEnvelope(uint32_t a0);
 }
 namespace host
 {
@@ -479,10 +478,8 @@ uint32_t GetCharaRootDynamics(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
 uint32_t GetCharaRootDynamicsAfter(uint32_t a0, uint32_t a1, float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t charrootdyn_slidecollision(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t charrootdyn_getInterpPoint(uint32_t a0, uint32_t a1, uint32_t a2, float f12, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t charrootdyn_getGPPlaneInfo(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t charrootdyn_getLandingSurface(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t charrootdyn_getWaterStatus(uint32_t a0, uint32_t a1, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t charrootdyn_addSlideElement(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, float f13, float f15, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t charrootdyn_addWindDynamicsToRoot(uint32_t a0, float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t charrootdyn_restoreposition(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t charrootdyn_getRegularColFinderPosition(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -516,10 +513,7 @@ uint32_t InitLayoutObjMatrix(uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t 
 uint64_t DispLayoutObjModel(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t InitStageLightColMan(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t DeleteGameLight(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t AddGaLightMan(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t AddGlLightMan(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t DeleteGlobalLight(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t GlobalLightConsistencyWorkGrp(uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t UpdateGlobalLightOutRange(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_010FBAF0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetLayoutDispObjGroup(float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -561,7 +555,6 @@ uint32_t manager_sub_01120CB8(uint32_t a0, float f12, float f13, float f14, floa
 uint32_t manager_sub_011214D0(uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, float f14, float f15, float f16, float f17, float f18, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t DebugDispCollisionFinder(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetRayVolumeUncollisionPoint(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t _CalcCollisionMultiDepSurfBoundary(uint32_t v1, uint32_t a0, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t ClipCollisionFinderWithVariableKeepCB(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t ClipCollisionFinderWithVariableKeep4DCB(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetCollisionDBCallBack(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -569,7 +562,6 @@ uint32_t GetCollisionDBPlane(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_
 uint32_t GetCollisionDBAttributeAdr(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t ClipCollisionFinderCallBack(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t ClipCollisionFinder(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t ClipCollisionFinderWithKeep(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t ClipCollisionFinderWithKeepSlopeLimit(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t ClipCollisionFinderWithKeepSlopeLimitCB(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t SlideCollisionFinder4D(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -578,13 +570,8 @@ uint32_t ConstructorCollisionObjectJudgeCallbackData(uint32_t a0, float &r_f0, u
 uint32_t CollisionObjectJudgeCallbackExceptPluralObj(uint32_t a0, uint32_t a1, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_011298A8(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t manager_sub_01129988(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t GetCollisionEdgeLinkDBVWallFinder(uint32_t a0, uint32_t a1, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t FlushCollisionFinder(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t DeleteCollisionFinder(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t manager_sub_0112ACD0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t manager_sub_0112B890(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t manager_sub_0112C498(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t manager_sub_0112C610(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t ClipCollisionDirectCallBackOneObj(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t ClipCollisionDirectCallBack(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t ClipCollisionDirectCallBackObjAry(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -598,7 +585,6 @@ uint64_t SetGeometryPointerGlobalState(uint32_t a0, uint32_t a1, uint32_t a2, fl
 uint32_t GetGeometryPointerObject(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetGeometryPointerSurfaceAttribute(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t CopyMultiMatrix(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t ClipPoint(uint32_t a0, uint32_t a1, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetArbitraryDirectionInverseMatrix(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t iosRotMatrixAxis(uint32_t a0, uint32_t a1, uint32_t a2, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetPlaneFittingVector(uint32_t a0, uint32_t a1, uint32_t a2, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -627,7 +613,6 @@ uint32_t set_npe_blend_ratio_particle_emitter(uint32_t a1, float f12, uint32_t s
 uint32_t end_particle_emitter(uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t get_particle_effect_id_by_name(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t get_particle_effect_id_from_sheet(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t get_particle_camera_follow_attr_from_effect_id(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t get_particle_emitter_from_emitter_id(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t get_main_particle_effect_lod_from_sheet(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t get_sub_particle_effect_lod_from_sheet(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
