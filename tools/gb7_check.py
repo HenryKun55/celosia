@@ -28,6 +28,17 @@ _NEW_SREC = (_OLD_SREC + '    for (int r : {16, 17, 18, 19, 20, 21, 22, 23, 30})
 assert G.DRIVER.count(_OLD_SREC) == 1
 G.DRIVER = G.DRIVER.replace(_OLD_SREC, _NEW_SREC)
 
+# GB7: the bench also times an empty function over the same states (the context copy and the loop: the harness's own cost), and
+# prints the bodies' ratio without it, (generated - empty) / (native - empty)
+for _a, _b in (('typedef void (*Fn)(uint8_t *, R5900Context *, PS2Runtime *);\n',
+                'typedef void (*Fn)(uint8_t *, R5900Context *, PS2Runtime *);\n'
+                'static void benchNoop(uint8_t *, R5900Context *c, PS2Runtime *) { c->pc = GPR_U32(c, 31); }\n'),
+               ('        double ns[2];\n        for (int side = 0; side < 2; ++side)', '        double ns[3];\n        for (int side = 0; side < 3; ++side)'),
+               ('            const Fn f = side ? nat : gen;', '            const Fn f = side == 2 ? benchNoop : (side ? nat : gen);'),
+               ('ns/call (%.2fx)\\n", ns[0], ns[1], ns[0] / ns[1]);', 'ns/call (%.2fx); empty %.1f ns, bodies %.1f -> %.1f ns (%.2fx)\\n", ns[0], ns[1], ns[0] / ns[1], ns[2], ns[0] - ns[2], ns[1] - ns[2], (ns[0] - ns[2]) / (ns[1] - ns[2]));')):
+    assert G.DRIVER.count(_a) == 1, _a
+    G.DRIVER = G.DRIVER.replace(_a, _b)
+
 # ------------------------------------------------------------------------------------------------ getAverageNormal (0x10d7500)
 OUT = 0x00600000   # the normal out (a0)
 PTS = 0x00610000   # the four points out (a1)
@@ -111,7 +122,7 @@ FUNCS['avg'] = dict(gen='getAverageNormal_0x10d7500', native='gb7a::averageNorma
     11: ('if (FPU_C_OLT_S(f0, f20))', 'if (FPU_C_OLE_S(f0, f20))'),                                                     # the slope test
     12: ('if (FPU_C_OLT_S(0.0f, ctx->f[0]))', 'if (FPU_C_OLT_S(ctx->f[0], 0.0f))'),                                     # the second test
     13: ('setLo(5, pos64);', 'setLo(5, static_cast<uint64_t>(sx(pos)));'),                                            # a1's upper word
-    14: ('ctx->r[2] = v0q;', ''),                                                                                       # v0's 128 bits
+    14: ('const __m128i v0q = m.qi(hit);', 'const __m128i v0q = m.qi(hit + 0x10u);'),                                # the fitted point's place
     15: ('f0 = FPU_NEG_S(f0);', 'f0 = f0;'),                                                                            # |d|
     16: ('u.vf7 = _mm_castsi128_ps(ctx->r[8]);', 'u.vf7 = _mm_set1_ps(f0);'),                                           # qmtc2's 128 bits
     17: ('u.vf8 = sel(u.vf8, PS2_VSUB_K(1, 0, vf0, bc<0>(u.vf7)), mW());', 'u.vf8 = sel(u.vf8, PS2_VSUB_K(1, 0, vf0, bc<0>(u.vf7)), mXyz());'),  # vf8's lane
