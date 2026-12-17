@@ -171,6 +171,12 @@ def main():
             cmd += ['--rec', r]
         r = subprocess.run(['nice', '-n', '20'] + cmd, capture_output=True, text=True, env=env)
         out = r.stdout + r.stderr
+        # round ZL7: nb_unittest.py prints only the last 5 000 characters of the harness's stdout, and NOBODY / SLOW lines pushed
+        # the BAD lines out of it (mutants counted missed that were caught): read the run's whole log (<out>/ut.log) instead
+        ul = os.path.join(a.out, 'ut.log')
+        if 'built:' in out and os.path.exists(ul):
+            out = 'built:\n' + open(ul).read()
+            os.replace(ul, os.path.join(a.out, 'batch%02d.ut.log' % k))
         open(os.path.join(a.out, 'batch%02d.log' % k), 'w').write(out)
         bad = {int(m, 16) for m in re.findall(r'(?m)^BAD ([0-9a-f]{8}) ', out)}
         stop = {int(m, 16) for m in re.findall(r'(?m)^STOPPED ([0-9a-f]{8}) ', out)}
