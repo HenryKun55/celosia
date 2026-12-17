@@ -164,7 +164,7 @@ The card proof was rerun with that generator (chk/cardf.out).
 |---|---:|---:|---:|
 | generated bodies compiled (files) | 504 | 500 | -4 |
 | generated bodies compiled (markers) | 66 721 | 62 800 | -3 921 |
-| overrides (markers) | 298 508 | 299 123 | +615 |
+| overrides (markers) | 298 508 | 299 122 | +614 |
 | stubs (files) | 1 576 | 1 580 | +4 |
 
 ## 6. Builds, gates, Vita3K
