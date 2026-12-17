@@ -101,12 +101,12 @@ FUNCS['avg'] = dict(gen='getAverageNormal_0x10d7500', native='gb7a::averageNorma
     1: ('m.put32(kSize + 0x14u, bits(f22));', 'm.put32(kSize + 0x14u, bits(f21));'),                                 # the sizes' order
     2: ('float f0 = m.f(sp + 0x130u);', 'float f0 = m.f(sp + 0x134u);'),                                             # the distance word
     3: ('static_cast<int32_t>(static_cast<uint32_t>(w) << 16) >> 16', 'static_cast<int32_t>(static_cast<uint32_t>(w) << 15) >> 15'),  # the 16-bit angle
-    4: ('m.putq(sp + 0x80u, vf0);', ''),                                                                              # the rows' w row
+    4: ('setLo(30, static_cast<uint64_t>(sx(fp)));', ''),                                                             # fp at the calls
     5: ('u.vf15, u.vf16, sp + 0x90u);', 'u.vf15, u.vf16, sp + 0xA0u);'),                                             # the inverse's place
     6: ('m.putq(sp + 0x10u, sel(p, PS2_VADD(p, c), mXyz()));', 'm.putq(sp + 0x10u, PS2_VADD(p, c));'),               # the corner's w
     7: ('u.vf4 = sel(p, vf0, mW());', 'u.vf4 = p;'),                                                                  # the position's w
     8: ('setLo(7, k);', 'setLo(7, 3u - k);'),                                                                         # the probe's index
-    9: ('if (mode == 2)', 'if (mode == 4)'),                                                                          # mode 2 keeps
+    9: ('bool s1 = mode == 2;', 'bool s1 = mode == 1;'),                                                              # mode 2 keeps
     10: ('s1 = GPR_U64(ctx, 2) == 0u;', 's1 = GPR_U32(ctx, 2) == 0u;'),                                                # the callback's 64 bits
     11: ('if (FPU_C_OLT_S(f0, f20))', 'if (FPU_C_OLE_S(f0, f20))'),                                                     # the slope test
     12: ('if (FPU_C_OLT_S(0.0f, ctx->f[0]))', 'if (FPU_C_OLT_S(ctx->f[0], 0.0f))'),                                     # the second test

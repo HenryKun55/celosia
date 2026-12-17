@@ -172,7 +172,7 @@ namespace gb7a
             u.vf10 = u.vf14 = u.vf15 = u.vf16 = u.vf17 = u.vf25 = u.vf28 = u.acc = _mm_setzero_ps();
             const __m128 q = m.q(quat), p = m.q(pos);
             gb6p::quatRows(m, u, vf0, q, fp);
-            m.putq(sp + 0x80u, vf0);
+            // (the MIPS stores vf0 at sp+0x80 = fp+0x30 here as row 3; nothing reads it before the position replaces it below)
             invertRows(m, u, vf0, u.vf14, u.vf15, u.vf16, sp + 0x90u);
             const __m128 r0 = u.vf14, r1 = u.vf15, r2 = u.vf16;
             __m128 c = xformRows(u, m.q(kSize), r0, r1, r2, vf0);
