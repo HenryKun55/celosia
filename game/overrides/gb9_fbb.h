@@ -76,10 +76,27 @@ namespace gb9f
         u.vf6 = _mm_blendv_ps(u.vf6, PS2_VADD_K(1, 1, u.acc, PS2_VMUL_K(1, 1, u.vf7, lane<2>(u.vf6))), mi(0, 0, 0, -1));
     }
 
-    inline void weakPointHit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    static constexpr int kSaved[9] = {16, 17, 18, 19, 20, 21, 22, 23, 31}; // s0 - s7 +0x90 .., ra +0xd0
+
+    // the return: s0 - s7 / ra / f20 - f22 from the frame, sp back, v0
+    PS2_FORCE_INLINE void finishAt(const Mem &m, R5900Context *ctx, uint32_t sp0, uint64_t v0)
+    {
+        const uint32_t sp = sp0 - 0xF0u;
+        SET_GPR_U64(ctx, 2, v0);
+        for (int i = 0; i < 9; ++i)
+            SET_GPR_U64(ctx, kSaved[i], m.u64(sp + 0x90u + 8u * static_cast<uint32_t>(i)));
+        ctx->f[22] = m.f(sp + 0xE8u);
+        ctx->f[21] = m.f(sp + 0xE0u);
+        ctx->f[20] = m.f(sp + 0xD8u);
+        SET_GPR_U32(ctx, 29, sp0);
+        ctx->pc = GPR_U32(ctx, 31);
+    }
+
+    // steps 2-7 (out of line: the first step's way out stays short)
+    __attribute__((noinline)) inline void hitRest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp0, uint64_t s5)
     {
         const Mem m{rdram, ctx, runtime};
-        const uint32_t sp0 = GPR_U32(ctx, 29), sp = sp0 - 0xF0u;
+        const uint32_t sp = sp0 - 0xF0u;
         auto set = [&](int r, uint64_t v) { SET_GPR_U64(ctx, r, v); };
         auto x = [](uint32_t v) { return static_cast<uint64_t>(sx(v)); };
         float f20 = ctx->f[20], f21 = ctx->f[21], f22 = ctx->f[22];
@@ -93,36 +110,9 @@ namespace gb9f
             return GPR_U64(ctx, 2);
         };
         auto call = [&](uint32_t site) { return callK(m.jal(site), site); };
-        // the saves: s0 - s7 +0x90 .., ra +0xd0, f20 +0xd8, f21 +0xe0, f22 +0xe8
-        static constexpr int kSaved[9] = {16, 17, 18, 19, 20, 21, 22, 23, 31};
-        for (int i = 0; i < 9; ++i)
-            m.put64(sp + 0x90u + 8u * static_cast<uint32_t>(i), GPR_U64(ctx, kSaved[i]));
-        m.put32(sp + 0xE8u, bits(f22));
-        m.put32(sp + 0xE0u, bits(f21));
-        m.put32(sp + 0xD8u, bits(f20));
-        const uint64_t s6 = GPR_U64(ctx, 4), s0 = GPR_U64(ctx, 5);
+        auto finish = [&](uint64_t v0) { finishAt(m, ctx, sp0, v0); };
+        const uint64_t s6 = GPR_U64(ctx, 22), s0 = GPR_U64(ctx, 16);
         const uint32_t q = static_cast<uint32_t>(s0);
-        set(22, s6);
-        set(16, s0);
-        auto finish = [&](uint64_t v0)
-        {
-            set(2, v0);
-            for (int i = 0; i < 9; ++i)
-                set(kSaved[i], m.u64(sp + 0x90u + 8u * static_cast<uint32_t>(i)));
-            ctx->f[22] = m.f(sp + 0xE8u);
-            ctx->f[21] = m.f(sp + 0xE0u);
-            ctx->f[20] = m.f(sp + 0xD8u);
-            SET_GPR_U32(ctx, 29, sp0);
-            ctx->pc = GPR_U32(ctx, 31);
-        };
-        // 1. the first character and its AI work
-        set(2, 0x01460000u);
-        set(4, 0x01465908u);
-        const uint64_t s5 = callK(0x0137C348u, 0x013FBBF0u);
-        set(21, s5);
-        set(4, s5);
-        if (callK(0x013CFB08u, 0x013FBBFCu) == 0u)
-            return finish(0u);
         // 2. the attribute and the mode
         set(4, s6);
         const uint64_t s2 = m.u64(static_cast<uint32_t>(call(0x013FBC0Cu)));
@@ -341,5 +331,29 @@ namespace gb9f
         m.put32(q + 0x90u, w0);
         m.put32(q + 0x94u, m.u32(static_cast<uint32_t>(s6) + 4u));
         return finish(x(w0));
+    }
+
+    inline void weakPointHit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const Mem m{rdram, ctx, runtime};
+        const uint32_t sp0 = GPR_U32(ctx, 29), sp = sp0 - 0xF0u;
+        for (int i = 0; i < 9; ++i)
+            m.put64(sp + 0x90u + 8u * static_cast<uint32_t>(i), GPR_U64(ctx, kSaved[i]));
+        m.put32(sp + 0xE8u, bits(ctx->f[22]));
+        m.put32(sp + 0xE0u, bits(ctx->f[21]));
+        m.put32(sp + 0xD8u, bits(ctx->f[20]));
+        SET_GPR_U64(ctx, 22, GPR_U64(ctx, 4));
+        SET_GPR_U64(ctx, 16, GPR_U64(ctx, 5));
+        // 1. the first character and its AI work (f20 - f22 are still the caller's in the context)
+        SET_GPR_U64(ctx, 2, 0x01460000u);
+        SET_GPR_U64(ctx, 4, 0x01465908u);
+        gb2::callGuest(rdram, ctx, runtime, 0x0137C348u, 0x013FBBF8u, sp);
+        const uint64_t s5 = GPR_U64(ctx, 2);
+        SET_GPR_U64(ctx, 21, s5);
+        SET_GPR_U64(ctx, 4, s5);
+        gb2::callGuest(rdram, ctx, runtime, 0x013CFB08u, 0x013FBC04u, sp);
+        if (GPR_U64(ctx, 2) == 0u)
+            return finishAt(m, ctx, sp0, 0u);
+        hitRest(rdram, ctx, runtime, sp0, s5);
     }
 }

@@ -54,8 +54,9 @@ static uint64_t attrPtr() { const uint32_t a = 0x%(ATTR)xu + 8u * small(8u); w64
 static uint64_t wpIndex() { const uint32_t k = small(5); return k == 0 ? ~0ull : (k == 1 ? nx() : (uint64_t)small(8)); }
 static uint64_t damage(R5900Context *ctx) { setF0(ctx, pu()); return nx(); }
 static uint64_t angle(R5900Context *ctx) { setF0(ctx, small(4) ? fbits((float)small(180)) : pf()); return nx(); }
-static uint64_t cosv(R5900Context *ctx) { setF0(ctx, small(5) ? fbits((float)unif() * 2.0f - 1.0f) : pf()); return nx(); }
-static uint64_t boundary(R5900Context *ctx) { if (small(8)) quadf(GPR_U32(ctx, 4)); return nx(); }
+static uint64_t cosv(R5900Context *ctx) { setF0(ctx, small(5) ? fbits((float)unif() * 1.6f - 1.0f) : pf()); return nx(); }
+// (the stub clobbers the argument registers before the callee runs: the frame's address from the entry sp)
+static uint64_t boundary(R5900Context *) { if (small(8)) quadf(g_sp0 - 0xF0u); return nx(); }
 static uint64_t plane() { const uint32_t a = 0x%(PLN)xu + 0x10u * small(8u); quadf(a); return small(8) == 0 ? (nx() << 32) | a : sx64(a); }
 static uint64_t record() { return sx64(0x%(REC)xu + 0x10u * small(8u)); }
 ''' % dict(ATTR=ATTR, PLN=PLN, REC=REC)
@@ -65,7 +66,7 @@ EXTRA = r'''
     for (uint32_t k = 0; k < 4u; ++k)
     {
         const uint32_t q = 0x%(QRY)xu + 0x100u * k;
-        w32(q + 0x10u, small(6) ? fbits((float)small(16) * 0.5f) : pf());   // the reach
+        w32(q + 0x10u, small(6) ? fbits(3.0f + (float)small(16) * 0.5f) : pf());   // the reach
         w32(q + 0xC0u, small(3) ? fbits((float)unif() * 2.5f - 1.5f) : pf());   // the best cosine
         w32(q + 0xCCu, pf());
     }
@@ -78,7 +79,7 @@ EXTRA = r'''
 ''' % dict(QRY=QRY, GLB=GLB, REC=REC, SURF=SURF)
 
 RESULTS = {0x137C348: 'small(8) == 0 ? 0u : nx()', 0x13CFB08: 'small(8) == 0 ? 0u : nx()', 0x1125B30: 'attrPtr()',
-           0x134F2A8: 'small(3) == 0 ? (small(2) ? 1u : nx()) : 0u', 0x1378D00: 'wpIndex()', 0x1378AF0: 'nx()',
+           0x134F2A8: 'small(6) == 0 ? (small(2) ? 1u : nx()) : 0u', 0x1378D00: 'wpIndex()', 0x1378AF0: 'nx()',
            0x1379270: 'damage(ctx)', 0x1378A58: 'small(6) == 0 ? nx() : 0u', 0x1378D90: 'angle(ctx)',
            0x11193C8: 'boundary(ctx)', 0x1BE020: 'cosv(ctx)', 0x1125C40: 'small(5) == 0 ? 0u : nx()', 0x11257A0: 'plane()',
            0x1378B90: 'record()', 0x11327B0: 'nx()', 0x1B7B60: 'nx()'}
@@ -87,5 +88,55 @@ spec = C.spec(RESULTS, {},
               EXTRA, frame=[(0xF0, 0x90)], kframe=0)
 spec = spec.replace('static const int kResultsG[]', SETUP + 'static const int kResultsG[]', 1)
 
+NEVER = {
+    ('13fbebc', 'taken'): 'f3 is clamped to 0..1; f3 > 0 needs *0x1466c28 < clamp(f21) <= 1, so the divisor 1 - c28 is > 0 and the '
+                          'quotient >= 0; f3 = 0 gives +-0 (or the 0 / 0 answer), none compares below +0 (ps2FpuCompareKey: -0 == +0)',
+    ('13fc04c', 'taken'): 's2 is unchanged since 0x13fbd14, which already returned when s2 & 0xf80000000 is 0 on this (no boss part) way',
+}
+
 FUNCS = {'fbb': dict(gen='gamecore_sub_013FBBB0_0x13fbbb0', native='gb9f::weakPointHit', entry=0x13fbbb0, frame=0xF0, data=[],
-                     spec=spec, never={}, core='gb9_fbb.h', mutants={})}
+                     spec=spec, never=NEVER, core='gb9_fbb.h', mutants={
+    1: ('SET_GPR_U64(ctx, 4, 0x01465908u);', 'SET_GPR_U64(ctx, 4, 0x01465900u);'),
+    2: ('if (GPR_U64(ctx, 2) == 0u)\n            return finishAt', 'if (GPR_U64(ctx, 2) != 0u)\n            return finishAt'),
+    3: ('const uint64_t b56 = s2 & (0x8000ull << 41);', 'const uint64_t b56 = s2 & (0x8000ull << 40);'),
+    4: ('set(3, hard != 0u ? (b56 != 0u ? 0u : 1u)', 'set(3, hard != 0u ? (b56 != 0u ? 1u : 0u)'),
+    5: ('return finish(b56);', 'return finish(0u);'),
+    6: ('constexpr uint64_t kPart = 0xC000ull << 40', 'constexpr uint64_t kPart = 0x4000ull << 40'),
+    7: ('FPU_MUL_S(FPU_SUB_S(1.0f, c), f20));', 'FPU_MUL_S(FPU_SUB_S(1.0f, c), c));'),
+    8: ('if (FPU_C_OLT_S(0.0f, f20))', 'if (FPU_C_OLE_S(0.0f, f20))'),
+    9: ('if (FPU_C_EQ_S(f20, 0.0f) || s4 == ~0ull)', 'if (FPU_C_EQ_S(f20, 0.0f))'),
+    10: ('return finish(~0ull);\n        }\n        else', 'return finish(0u);\n        }\n        else'),
+    11: ('if (v1 == (0xD800ull << 20)) s1 = 0u;', 'if (v1 == (0xD800ull << 20)) s1 = 1u;'),
+    12: ('else if (v1 == kKind) s1 = 4u;', 'else if (v1 == kKind) s1 = 3u;'),
+    13: ('                s1 = ~0ull;', '                s1 = 5u;'),
+    14: ('set(4, s2 & kKind);\n            s4', 'set(4, s2);\n            s4'),
+    15: ('if (trig != 0u)', 'if (trig == 1u)'),
+    16: ('f20 = fl(0x3F800000u);', 'f20 = fl(0x3F000000u);'),
+    17: ('f22 = FPU_MOV_S(ctx->f[0]);', 'f22 = FPU_MOV_S(ctx->f[1]);'),
+    18: ('u.vf5 = PS2_VBLEND(u.vf5, PS2_VSUB(u.vf5, u.vf6), mi(0, -1, -1, -1));', 'u.vf5 = PS2_VBLEND(u.vf5, PS2_VSUB(u.vf5, u.vf6), mi(-1, -1, -1, -1));'),
+    19: ('u.q = ps2VuRsqrt(ctx->vu0_status, gb6p::lane3(vf0), gb6p::lane3(u.vf7));', 'u.q = ps2VuSqrt(ctx->vu0_status, gb6p::lane3(u.vf7));'),
+    20: ('m.putq(sp + 0x20u, u.vf5);', 'm.putq(sp + 0x30u, u.vf5);'),
+    21: ('f2 = FPU_SUB_S(f2, c28);', 'f2 = FPU_SUB_S(c28, f2);'),
+    22: ('FPU_MUL_S(FPU_MUL_S(f22, 0.5f), fl(0x3C8EFA35u));', 'FPU_MUL_S(FPU_MUL_S(f22, 0.25f), fl(0x3C8EFA35u));'),
+    23: ('FPU_MUL_S(f20, m.f(0x01466C20u))', 'FPU_MUL_S(f20, m.f(0x01466C24u))'),
+    24: ('if (FPU_C_OLT_S(f21, m.f(q + 0xC0u)))', 'if (FPU_C_OLT_S(m.f(q + 0xC0u), f21))'),
+    25: ('m.put32(q + 0xC0u, bits(f21));', ''),
+    26: ('PS2_VMUL(u.vf5, lane<0>(u.vf6))', 'PS2_VMUL(u.vf5, lane<1>(u.vf6))'),
+    27: ('u.vf7 = PS2_VBLEND(u.vf7, PS2_VSUB(u.vf5, u.vf6), mi(-1, -1, -1, -1));', 'u.vf7 = PS2_VBLEND(u.vf7, PS2_VADD(u.vf5, u.vf6), mi(-1, -1, -1, -1));'),
+    28: ('if (FPU_C_OLT_S(m.f(q + 0x10u), u.q))', 'if (FPU_C_OLT_S(m.f(q + 0x14u), u.q))'),
+    29: ('set(6, x(a2));', 'set(6, x(sp + 0x70u));'),
+    30: ('if (call(0x013FBFA0u) == 0u)', 'if (call(0x013FBFA0u) != 0u)'),
+    31: ('m.put32(q + 0x14u, 1u);', 'm.put32(q + 0x14u, 2u);'),
+    32: ('m.put32(q + 0x18u, facing);', 'm.put32(q + 0x18u, dist2);'),
+    33: ('m.put64(q + 0x20u, s2);', 'm.put64(q + 0x20u, s4);'),
+    34: ('>> 54) - 1u));', '>> 54) - 0u));'),
+    35: ('slot = x(static_cast<uint32_t>(v1) + 3u);', 'slot = x(static_cast<uint32_t>(v1) + 2u);'),
+    36: ('static_cast<int64_t>(slot) < 3 ? 0u : 1u', 'static_cast<int64_t>(slot) < 4 ? 0u : 1u'),
+    37: ('m.put32(q + 0x3Cu, m.u32(rec + 0x38u));', 'm.put32(q + 0x3Cu, m.u32(rec + 0x34u));'),
+    38: ('m.u32(static_cast<uint32_t>(s6) + 4u));', 'm.u32(static_cast<uint32_t>(s6) + 0u));'),
+    39: ('return finish(x(w0));', 'return finish(w0);'),
+    40: ('set(4, x(q + 0x40u));', 'set(4, x(q + 0x50u));'),
+    41: ('SET_GPR_U64(ctx, 22, GPR_U64(ctx, 4));\n', ''),
+    42: ('ctx->r[2] = _mm_castps_si128(u.vf6);\n        f21', 'f21'),
+    43: ('PS2_VADD_K(1, 1, vf0, lane<3>(vf0)), mi(0, 0, 0, -1));', 'PS2_VADD_K(1, 1, vf0, lane<2>(vf0)), mi(0, 0, 0, -1));'),
+})}
