@@ -1,21 +1,17 @@
 #!/bin/bash
-# valgb5.sh <B> [steps]: round GB5's validation, ONE Vita3K at a time, each run in a shared heavy slot (one.sh / bl3.sh) under
-# shared/memcap.sh (V3K_CAP_MB 6 144), 240 MHz, muted, each run after a wait for a 1-minute load below LMAX (45; up to 60 min):
-# the boss route through the Valus kill to the shrine (tree gb5), title (gb5), the 12 area changes (gb5b), 3 Load Game boots (gb5b).
-# steps: any of "boss title areas boots" (default all). Then heap_gate / fcheck -> heapgate-<B>.txt, fcheck-<B>.txt, val-<B>.done
+# valgb5.sh <B> [steps]: round GB5's validation (the 2026-12-16 22:40 order: only the boss route to the Valus kill + 1 Load Game
+# boot), 240 MHz, muted; each Vita3K run under shared/v3klock.sh (one Vita3K at a time across all rounds), then a shared heavy
+# slot (load < 30, 6 GB free), under shared/memcap.sh (V3K_CAP_MB 5 120): the boss route through the Valus kill to the shrine
+# (tree gb5), 1 Load Game boot (tree gb5b). steps: any of "boss boot" (default both). Then heap_gate / fcheck -> heapgate-<B>.txt,
+# fcheck-<B>.txt, val-<B>.done
 W=/Users/flaviohenrique/Documents/workspace/games/sotc/.claude/worktrees/agent-a9d7ebb3a21ea516c/build/agent-scratch/gb5
-M=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/shared/memcap.sh
-SL=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/shared/slot.sh
-cd $W; B=$1; V=$W/$B.vpk; ST=" ${2:-boss title areas boots} "; SFX=${SFX:-}
+SH=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/shared
+M=$SH/memcap.sh
+cd $W; B=$1; V=$W/$B.vpk; ST=" ${2:-boss boot} "; SFX=${SFX:-}
 rm -f val-$B$SFX.done; echo $$ > valgb5.pid
-. $W/sum.inc; export MHZ=240 V3K_CAP_MB=${V3K_CAP_MB:-6144}
-load1() { uptime | awk -F'load averages?: ' '{print $2}' | awk '{print int($1)}'; }
-calm() { local end=$(( $(date +%s) + ${CALM_MAX:-3600} )); while [ $(load1) -ge ${LMAX:-45} ] && [ $(date +%s) -lt $end ]; do sleep 30; done; echo "$(date +%H:%M) $1 start, load $(load1)" >> val.log; }
-go() { [ -f $W/stop ] && return; calm $3; bash one.sh "$@"; sum $3 val.log; }
-case "$ST" in *" boss "*) [ -f $W/stop ] || { calm boss_$B$SFX; INB=in_bossn2.txt TPB=tp_bossn.txt bash boss2.sh gb5 $V boss_$B$SFX 2400 SOTC_FRAME_LOG_ALL=1; };; esac
-case "$ST" in *" title "*) export T3=gb5; SETTINGS=$W/settings-console.cfg SHOTS_FROM=10 SHOTS_EVERY=5 go title $V t_$B$SFX 150 SOTC_FRAME_SLOW_MS=55 SOTC_BODY_SHADOWS=1;; esac
-case "$ST" in *" areas "*) export T3=gb5b; SETTINGS=$W/settings-old38.cfg SHOTS_EVERY=60 go areas12 $V a_${B}${SFX}_areas 800 SOTC_FRAME_SLOW_MS=55 SOTC_BODY_SHADOWS=1 SOTC_POS_LOG=30;; esac
-case "$ST" in *" boots "*) [ -f $W/stop ] || { export T3=gb5b; calm boots_$B$SFX; SETTINGS=$W/settings-old38.cfg bash $SL env CAP_MB=$V3K_CAP_MB bash $M bash bl3.sh $V $B$SFX 3 260; };; esac
-$M python3 /Users/flaviohenrique/Documents/workspace/games/sotc/.claude/worktrees/agent-a9d7ebb3a21ea516c/tools/heap_gate.py runs/*_${B}* > heapgate-$B$SFX.txt 2>&1
-$M python3 fcheck.py runs/*_${B}* > fcheck-$B$SFX.txt 2>&1
+. $W/sum.inc; export MHZ=240 V3K_CAP_MB=5120
+case "$ST" in *" boss "*) [ -f $W/stop ] || { echo "$(date +%H:%M) boss_$B$SFX queued" >> val.log; INB=in_bossn2.txt TPB=tp_bossn.txt bash $SH/v3klock.sh bash $SH/slot.sh env CAP_MB=$V3K_CAP_MB bash $M bash boss2.sh gb5 $V boss_$B$SFX 2400 SOTC_FRAME_LOG_ALL=1; };; esac
+case "$ST" in *" boot "*) [ -f $W/stop ] || { export T3=gb5b; echo "$(date +%H:%M) boot_$B$SFX queued" >> val.log; SETTINGS=$W/settings-old38.cfg bash $SH/v3klock.sh bash $SH/slot.sh env CAP_MB=$V3K_CAP_MB bash $M bash bl3.sh $V $B$SFX 1 260; };; esac
+CAP_MB=1536 bash $M python3 /Users/flaviohenrique/Documents/workspace/games/sotc/.claude/worktrees/agent-a9d7ebb3a21ea516c/tools/heap_gate.py runs/*_${B}* > heapgate-$B$SFX.txt 2>&1
+CAP_MB=1536 bash $M python3 fcheck.py runs/*_${B}* > fcheck-$B$SFX.txt 2>&1
 touch val-$B$SFX.done
