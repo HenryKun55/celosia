@@ -75,15 +75,15 @@ MUTANTS = {  # (text, replacement) in foot_ik.cpp
     9: ('        return base + n * g.word(desc + 0xCu);', '        return base + n * g.word(desc + 0x8u);'),           # the handle's stride
     10: ('                if (lt(lift, 0.0f))\n                    lift = -lift;\n', ''),                             # the lift's absolute value
     11: ('                if (static_cast<int32_t>(bits(fr->dot)) < 0)', '                if (static_cast<int32_t>(bits(fr->dot)) > 0)'),  # the short way round
-    12: ('            const float hold = prm->holdTime;\n            bool held = eq(hold, 0.0f);',
-         '            const float hold = 0.0f;\n            bool held = eq(prm->holdTime, 0.0f);'),                        # a value read in the wrong place
+    12: ('                const float hold = prm->holdTime;\n                bool held = eq(hold, 0.0f);',
+         '                const float hold = 0.0f;\n                bool held = eq(prm->holdTime, 0.0f);'),                        # a value read in the wrong place
     13: ('        st(fr->inLeg, matApply(ld(fr->target), w->matrix));', '        st(fr->inLeg, matApply(ld(fr->goal), w->matrix));'),  # the wrong vector
     14: ('            setF21(fromBits(fr->f21));\n            setF20(fromBits(fr->f20));', '            setF21(fromBits(fr->f20));\n            setF20(fromBits(fr->f21));'),  # f20 / f21 swapped
     15: ('                        wt[2] = h10;\n                        wt[1] = h01;', '                        wt[2] = h01;\n                        wt[1] = h10;'),  # the weights' slots
     16: ('            if (!skipGrounded)\n                L->grounded = 1;', '            if (!skipGrounded && lower != 0)\n                L->grounded = 1;'),  # the grounded byte
     17: ('                    const float u = fdiv(b, prm->holdTime);\n                    const V vf7 = t.gprWithLow(8, u);',
          '                    const float u = fdiv(b, prm->holdTime);\n                    const V vf7 = _mm_set_ps(0.0f, 0.0f, 0.0f, u);'),  # vf7 without t0's upper half (read by DiffQuat's vf7.w)
-    18: ('                if (eq(left, 0.0f))', '                if (le(left, 0.0f))'),                           # (equivalent? left >= 0: replaced below if so)
+    18: ('L->tilt = fmul(tilt, fdiv(left, hold));', 'L->tilt = fmul(tilt, fdiv(hold, left));'),          # the tilt's decay ratio
     19: ('        const uint32_t idx = w->leg & 0xFFFEFFFFu;', '        const uint32_t idx = w->leg;'),                 # the index's flag bit
     20: ('                v28 = sel<8>(v28, vsub(v28, v28));\n                t.vf(28) = v28;', '                t.vf(28) = v28;\n                v28 = sel<8>(v28, vsub(v28, v28));'),  # vf28.w left stale
 }
@@ -442,8 +442,11 @@ static bool inWorld(uint32_t a, uint32_t n)
     return (a >= kArena && a + n <= kArena + kArenaSize) || (a >= g_winLo && a + n <= g_winHi) || (a >= kOutPage && a + n <= kOutPage + 0x1000u);
 }
 static uint64_t g_calls;
+static bool g_bench;
+static void benchStub(uint8_t *ram, R5900Context *c, uint32_t target, uint32_t sp);
 static void calleeStub(uint8_t *ram, R5900Context *c, uint32_t target, uint32_t ra, uint32_t sp)
 {
+    if (g_bench) { benchStub(ram, c, target, sp); return; }
     const Callee *cl = nullptr;
     for (const Callee &k : kCallees) if (k.addr == target) cl = &k;
     std::vector<uint64_t> &L = *g_log;
@@ -526,6 +529,17 @@ static void calleeStub(uint8_t *ram, R5900Context *c, uint32_t target, uint32_t 
     c->vu0_q = rf(r, -2, 2); c->vu0_status = (uint16_t)r.u32(); c->fcr31 = r.u32(); c->hi = r.next(); c->lo = r.next();
 }
 
+// The bench's callees: instant (no records, no hashes): v0 / f0 as a fixed function of the target, outputs untouched.
+static void benchStub(uint8_t *, R5900Context *c, uint32_t target, uint32_t)
+{
+    uint64_t v0 = 1;
+    if (target == 0x10C0A70u) v0 = (uint64_t)(int64_t)(int32_t)g_chara;
+    else if (target == 0x1132850u) v0 = (uint64_t)(int64_t)(int32_t)g_plane[0];
+    else if (target == 0x10B2DE8u) v0 = 0x00800010u;
+    SET_GPR_U64(c, 2, v0);
+    c->f[0] = 0.5f;
+}
+
 // ---- one side -------------------------------------------------------------------------------------------------------------
 typedef void (*Body)(uint8_t *, R5900Context *, PS2Runtime *);
 static void setup(R5900Context &c)
@@ -567,6 +581,7 @@ int main(int argc, char **argv)
     {
         const int iters = std::atoi(argv[4]);
         g_hazardOn = false;
+        g_bench = true;
         makeWorld(g_rng);
         std::vector<uint64_t> log;
         log.reserve(1 << 16);
@@ -579,7 +594,7 @@ int main(int argc, char **argv)
             for (int i = 0; i < iters; ++i) { log.clear(); runSide(side, fn, c, log); }
             ns[side] = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count() / iters;
         }
-        std::printf("BENCH old %.1f new %.1f ns a call (with the stand-in callees and their records)\n", ns[0], ns[1]);
+        std::printf("BENCH old %.1f new %.1f ns a call (instant callees; the same world every call)\n", ns[0], ns[1]);
         return 0;
     }
     unsigned bad = 0, calls = 0, ncalls[2] = {0, 0}, hazard = 0;
