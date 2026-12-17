@@ -433,7 +433,8 @@ namespace nb
 '''
 
 MAINC = r'''
-extern "C" __attribute__((weak)) int __llvm_profile_write_file(void); // (round ZL6: the coverage runtime when NBUT_COV=1 linked it)
+extern "C" __attribute__((weak)) int __llvm_profile_write_file(void);
+extern "C" __attribute__((weak)) void __llvm_profile_set_filename(const char *); // (round ZL6: the coverage runtime when NBUT_COV=1 linked it)
 static uint64_t g_seed = [] { const char *e = std::getenv("NBUT_SEED"); return e && *e ? 88172645463325252ull ^ std::strtoull(e, nullptr, 10) * 0x9E3779B97F4A7C15ull : 88172645463325252ull; }(); // (round ZL5: NBUT_SEED=<n>: other synthetic calls; unset: the old ones)
 static uint32_t rnd() { g_seed ^= g_seed << 13; g_seed ^= g_seed >> 7; g_seed ^= g_seed << 17; return (uint32_t)(g_seed >> 16); }
 struct Rec { uint32_t phase; R5900Context c; };
@@ -708,7 +709,13 @@ int main(int argc, char **argv)
                         std::fflush(stdout);
                     }
                 r.state = 2;
-                if (__llvm_profile_write_file) __llvm_profile_write_file(); // (round ZL6: NBUT_COV=1, LLVM_PROFILE_FILE=<dir>/cov-%p.profraw)
+                if (__llvm_profile_write_file) // (round ZL6: NBUT_COV=1: each child its own file, cov-<pid>.profraw beside the harness)
+                {
+                    static char pf[64];
+                    std::snprintf(pf, sizeof pf, "cov-%d.profraw", (int)getpid());
+                    __llvm_profile_set_filename(pf);
+                    __llvm_profile_write_file();
+                }
                 _Exit(0);
             }
             ++running;
