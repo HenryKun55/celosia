@@ -187,6 +187,12 @@ static void worldIk(Rng &r, uint8_t *ram)
     const uint32_t unit = alloc(r, 0x10u); putQuat(ram, r, unit);
     const uint32_t unit2 = r.chance(10) ? alloc(r, 0x10u) : unit; putQuat(ram, r, unit2);
     const uint32_t emptyAt = alloc(r, 0x10u), emptyAt2 = r.chance(10) ? alloc(r, 0x10u) : emptyAt;
+    { // the empty table itself: a record pointer and a count as a real one has (only the address tells them apart)
+        const uint32_t e = alloc(r, 0x20u);
+        for (uint32_t a = e; a < e + 0x20u; a += 4) put32(ram, a, r.u32());
+        put32(ram, e + 0xCu, r.small(3)); put32(ram, e + 0x10u, r.chance(4) ? 0u : kArena + 0x100u);
+        put32(ram, emptyAt, e);
+    }
     site(2, unit); site(3, unit2); site(0, emptyAt); site(1, emptyAt2);
     // the motion slot (a1 + 0x30): a handle back to its table
     const uint32_t holder = alloc(r, 0x10u), tbl = alloc(r, 0x20u);
