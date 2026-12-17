@@ -1,0 +1,8 @@
+010d1100 manager_sub_010D1100
+010d62f8 charrootdyn_HslidecollisionCB
+01108658 updateVolumeShapePQSGeo
+0110beb0 manager_sub_0110BEB0
+0112f850 ClipCollisionDirectCallBackObjAryDoubleSide
+013d79a8 gamecore_sub_013D79A8
+013e73f0 Kite_GetPassageWork
+014307e8 gamecore_sub_014307E8

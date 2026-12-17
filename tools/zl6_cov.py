@@ -45,19 +45,31 @@ def main():
     for m, n in zip(mangled, out):
         dem[m] = n
     agg = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0]))
+    imap = []  # (round ZL9: NBUT_CALLEE_RET's copies: first line, last line in ut_inj.cpp, the native's file, its first line there)
+    if os.path.exists(os.path.join(d, 'ut_inj.map')):
+        for l in open(os.path.join(d, 'ut_inj.map')):
+            if l.strip():
+                w = l.split()
+                imap.append((int(w[0]), int(w[1]), w[2], int(w[3])))
     files = {}
     for f in fns:
         n = dem.get(f['name'], f['name'])
-        mm = re.match(r'(?:[\w:<>]+ )?nb::(\w+)\(', n)
+        mm = re.match(r'(?:[\w:<>]+ )?nb::(?:utj_[0-9a-f]+::)?(\w+)\(', n)  # (round ZL9: nb::utj_<address>::<name>, NBUT_CALLEE_RET's copy)
         if not mm:
-            mm = re.match(r'nb::(\w+)\(', n)
+            mm = re.match(r'nb::(?:utj_[0-9a-f]+::)?(\w+)\(', n)
         if not mm or mm.group(1) not in names:
             continue
         nm = mm.group(1)
         for b in f.get('branches', []):
             fid = b[6] if len(b) > 6 else 0
             fn = f['filenames'][fid]
-            key = (fn, b[0], b[1], b[2], b[3])
+            l0, l1 = b[0], b[2]
+            if os.path.basename(fn) == 'ut_inj.cpp':  # (round ZL9: the copy's lines are the native's own: ut_inj.map)
+                for s0, e0, orig, o0 in imap:
+                    if s0 <= l0 <= e0:
+                        fn, l0, l1 = orig, o0 + l0 - s0, o0 + l1 - s0
+                        break
+            key = (fn, l0, b[1], l1, b[3])
             agg[nm][key][0] += b[4]
             agg[nm][key][1] += b[5]
             files[fn] = None

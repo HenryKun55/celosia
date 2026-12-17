@@ -1,0 +1,14 @@
+010bdbf8 InitCharacterObj
+010d7500 getAverageNormal
+010e4020 charrootdyn_parentpointxzfitstab
+010e8e90 motrootdyn_startxzfit_from_xz
+01104368 updateParticleGeo
+01105938 manager_sub_01105938
+0112a690 manager_sub_0112A690
+013568c8 st_opflow
+01385ba8 nico_pendulumtest
+01386770 gamecore_sub_01386770
+013a1ab0 memoryCardSaveScript
+013b9ee8 gamecore_sub_013B9EE8
+013d71f8 gamecore_sub_013D71F8
+01406ba8 spriteweaponsight
