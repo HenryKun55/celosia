@@ -16,7 +16,7 @@
 // - the bookkeeping guest calls, their arguments, s0-s7 / fp and the frame slots exactly as before (round 48's rule);
 // - the sample: a plain case's evaluator (the object / alpha / vector / colour samplers ...) called directly with the
 //   registers the sampler's prologue and case leave for it; the vec3 blend (type 3) as direct C++ (the frame's cycle
-//   wrap, D2's posKeyLerpCore and D3's d3Vec3Core, the blend's VU0 statements on host vectors);
+//   wrap, key_sample.cpp's position lerp and vec3 key cores (round NB33), the blend's VU0 statements on host vectors);
 // - the kick: the four global light cases natively (the kick's registers from its prologue, GetLayoutClass's plain
 //   cases and the light type tests as host reads, the out-of-range case's VU0 placing, then the light's update as the
 //   one guest call left, with s0-s7 / fp / sp / ra as the kick holds them); the damage case (types 3 / 10 / 13 ->
@@ -57,11 +57,11 @@ namespace decomp_hot46j
 {
     void kick(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
-namespace decomp_hot46h
+namespace key_sample
 {
-    void posKeyLerpSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void keyVec3Sw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void objectAnimSampleSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void posKeyLerp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void keyVec3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void objectAnimSample(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 
 namespace y3
@@ -298,7 +298,7 @@ namespace y3
         const uint32_t posTable = d->posTable, keys = d->keys;
         const bool hasTable = posTable != 0u, onKey = FPU_C_EQ_S(frac, 0.0f);
         const uint32_t spg = c.sp - 0xD0u; // the sampler's frame
-        // posKeyLerpD1's and keyVec3D3's gates (their old bodies' cases), and the blend of the frame's stale contents.
+        // the old D2 / D3 bodies' gates (kept: pointers in main RAM; the blend of the frame's stale contents left to the slot).
         if (!inRam(c.out + 0x10u, 16u) || spg < 0x20u || spg > PS2_RAM_SIZE || (hasTable && !inRam(posTable, 0x20u)) || (!hasTable && !d1::eq(frac, 0.0f)))
             return false;
         if (keys != 0u ? !inRam(keys, 0x20u) : !onKey)
@@ -308,18 +308,18 @@ namespace y3
 
         m.set<uint32_t>(c.out, c.type);
         Vu vu{ctx->vu0_vf[5], ctx->vu0_vf[6], ctx->vu0_vf[7], ctx->vu0_vf[8], ctx->vu0_acc, _mm_castsi128_ps(ctx->r[8])};
-        decomp_hot46h::y3PosKeyLerp(rdram, c.out + 0x10u, d->posFormat, posTable, hasTable, static_cast<uint32_t>(k), static_cast<uint32_t>(k) + 1u, frac,
+        key_sample::y3PosKeyLerp(rdram, c.out + 0x10u, d->posFormat, posTable, hasTable, static_cast<uint32_t>(k), static_cast<uint32_t>(k) + 1u, frac,
                                     spg - 0x20u, vu, f);
         f = setCond(f, onKey);
         if (onKey)
         {
             if (keys != 0u)
-                decomp_hot46h::y3KeyVec3(rdram, c.out + 0x20u, d->keyFormat, keys, static_cast<uint32_t>(k));
+                key_sample::y3KeyVec3(rdram, c.out + 0x20u, d->keyFormat, keys, static_cast<uint32_t>(k));
         }
         else
         {
-            decomp_hot46h::y3KeyVec3(rdram, spg, d->keyFormat, keys, static_cast<uint32_t>(k));
-            decomp_hot46h::y3KeyVec3(rdram, spg + 0x10u, d->keyFormat, keys, static_cast<uint32_t>(k) + 1u);
+            key_sample::y3KeyVec3(rdram, spg, d->keyFormat, keys, static_cast<uint32_t>(k));
+            key_sample::y3KeyVec3(rdram, spg + 0x10u, d->keyFormat, keys, static_cast<uint32_t>(k) + 1u);
             // 0x10b17e0-0x10b1800: B (spg + 0x10) x frac + A (spg) x (1 - frac), xyz; vf7 = t0 (its low 64 bits frac's
             // bits sign-extended, its high half as it was).
             uint64_t t0[2];
@@ -630,11 +630,11 @@ namespace y3
             return 1;
         if (guestFunction(runtime, kKick) != &decomp_hot46j::kick)
             return 2;
-        if (guestFunction(runtime, kPosKeyLerp) != &decomp_hot46h::posKeyLerpSw)
+        if (guestFunction(runtime, kPosKeyLerp) != &key_sample::posKeyLerp)
             return 3;
-        if (guestFunction(runtime, kKeyVec3) != &decomp_hot46h::keyVec3Sw)
+        if (guestFunction(runtime, kKeyVec3) != &key_sample::keyVec3)
             return 4;
-        if (guestFunction(runtime, kObjectSample) != &decomp_hot46h::objectAnimSampleSw)
+        if (guestFunction(runtime, kObjectSample) != &key_sample::objectAnimSample)
             return 5;
         // updateDamageGeo has no native: its slot holds the recompiled code (or its lean copy); a native registered
         // for it later would show in recompiled() (the table of the functions natives stand in for).
