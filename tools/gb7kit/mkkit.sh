@@ -22,4 +22,5 @@ if [ ! -d $WT/PS2Recomp/ps2xRuntime/vita/art_local ]; then
   cp -R ${ART_FROM:?} $WT/PS2Recomp/ps2xRuntime/vita/art_local
   echo "art_local from $ART_FROM: $(cd $ART_FROM && find . -type f | sort | xargs md5 -q | md5 -q) / here $(cd $WT/PS2Recomp/ps2xRuntime/vita/art_local && find . -type f | sort | xargs md5 -q | md5 -q)"
 fi
+chmod +x $W/*.sh   # boss2.sh / bl3.sh run ./one.sh and ./run.sh directly (GB7's first Vita3K pass died on 'Permission denied')
 echo "kit in $W: $(ls $W | wc -l | tr -d ' ') files"
