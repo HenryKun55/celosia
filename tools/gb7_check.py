@@ -20,6 +20,14 @@ import gb2_check as G  # noqa: E402
 G.CORE = 'gb7_avg.h'
 FUNCS = {}
 
+# GB7: every guest call's record also holds s0-s7 / fp (64 bits) and f20-f31 as the code has set them there (decomp_hot46a.cpp's
+# round 48: a callee can copy a stale stack slot holding one of them, so the natives keep them in the context at their calls)
+_OLD_SREC = '    put(&ctx->vu0_acc, 16);\n'
+_NEW_SREC = (_OLD_SREC + '    for (int r : {16, 17, 18, 19, 20, 21, 22, 23, 30}) { const uint64_t v = GPR_U64(ctx, r); put(&v, 8); }\n'
+             '    put(&ctx->f[20], 48);\n')
+assert G.DRIVER.count(_OLD_SREC) == 1
+G.DRIVER = G.DRIVER.replace(_OLD_SREC, _NEW_SREC)
+
 # ------------------------------------------------------------------------------------------------ getAverageNormal (0x10d7500)
 OUT = 0x00600000   # the normal out (a0)
 PTS = 0x00610000   # the four points out (a1)
@@ -116,6 +124,68 @@ FUNCS['avg'] = dict(gen='getAverageNormal_0x10d7500', native='gb7a::averageNorma
     24: ('if (mode == 3)', 'if (mode == 5)'),                                                                          # mode 3
     25: ('const int32_t mode = m.s32(s6);', 'const int32_t mode = static_cast<int32_t>(mode0);'),                     # the mode read again
     26: ('m.put32(kSize + 0x28u, bits(f21));', ''),                                                                     # the third size
+    27: ('setLo(23, k);', ''),                                                                                          # s7 at the calls
+    28: ('setLo(16, GPR_U64(ctx, 6));', ''),                                                                            # s0 at the first calls
+    29: ('            if (mode >= 3)\n', '            if (mode > 3)\n'),                                               # s0 in mode 4+
+})
+
+# ------------------------------------------------------------------------------- gamecore_sub_01370030 (0x1370030, gb7_more.h)
+GEO = 0x00700000   # the geometry pointer (a1: +0x40 its position)
+QU2 = 0x00710000   # the quaternions (a2)
+STP = 0x00720000   # the step records (t0: +0x40 .. +0x58)
+REC2 = 0x00730000  # the geometry's records 0x1132cc8 answers (+0 a word, +4 the flag word)
+
+STEP_SETUP = r'''
+static uint32_t pickq() { return small(8) ? fbits(((float)(int32_t)small(5) - 2.0f) * 0.5f) : (small(6) ? fnum() : (small(2) ? fbits(bitsf(fnum()) * 1.0e30f) : (small(2) ? 0x80000000u : 0u))); }
+static void quadq(uint32_t a) { for (uint32_t i = 0; i < 16u; i += 4u) w32(a + i, pickq()); }
+// the geometry's record: one of the table's or anything
+static uint64_t geomRec() { return small(16) == 0 ? nx() : sx64(0x%(REC)xu + 16u * small(16u)); }
+// a callee that writes its quaternion / vector out at a0 (and a1)
+static uint64_t outA0(R5900Context *ctx) { if (small(8)) quadq(GPR_U32(ctx, 4)); return nx(); }
+static uint64_t outA0A1(R5900Context *ctx) { if (small(8)) quadq(GPR_U32(ctx, 4)); if (small(8)) quadq(GPR_U32(ctx, 5)); return nx(); }
+''' % dict(REC=REC2)
+
+STEP_EXTRA = r'''
+    for (uint32_t a = 0x%(GEO)xu; a < 0x%(GEO)xu + 0x100u; a += 4u) w32(a, pickq());
+    for (uint32_t a = 0x%(QU)xu; a < 0x%(QU)xu + 0x100u; a += 4u) w32(a, pickq());
+    for (uint32_t a = 0x%(STP)xu; a < 0x%(STP)xu + 0x100u; a += 4u) w32(a, pickq());
+    for (uint32_t k = 0; k < 16u; ++k)
+    {
+        w32(0x%(REC)xu + 16u * k, (uint32_t)nx());
+        const uint32_t s = small(8);
+        w32(0x%(REC)xu + 16u * k + 4u, s == 0 ? 0u : (s < 3 ? (uint32_t)nx() & 0x7FFFFFFFu : (uint32_t)nx() | 0x80000000u));
+    }
+    for (uint32_t a = g_sp0 - 0x170u; a < g_sp0 - 0x50u; a += 4u) w32(a, pickq());
+    setArg(c, 5, arg32(0x%(GEO)xu + 16u * small(8u)));
+    setArg(c, 6, arg32(0x%(QU)xu + 16u * small(16u)));
+    setArg(c, 7, small(2) ? nx() : arg32(0x%(QU)xu + 16u * small(16u)));
+    setArg(c, 8, arg32(0x%(STP)xu + 16u * small(8u)));
+''' % dict(GEO=GEO, QU=QU2, STP=STP, REC=REC2)
+
+STEP_RESULTS = {0x1132CC8: 'geomRec()', 0x10B63F8: 'outA0A1(ctx)', 0x1BC308: 'outA0(ctx)', 0x1BBDA8: 'outA0(ctx)', 0x1BDA70: 'outA0(ctx)',
+                0x1BBE10: 'nx()', 0x1132C60: 'nx()', 0x1169388: 'nx()'}
+sspec = C.spec(STEP_RESULTS, {4: 'nx()'},
+               [(GEO, 0x100), (QU2, 0x100), (STP, 0x100), (REC2, 0x100)],
+               STEP_EXTRA, frame=[(0x170, 0x120)], kframe=0)
+sspec = sspec.replace('static const int kResultsG[]', STEP_SETUP + 'static const int kResultsG[]', 1)
+FUNCS['step'] = dict(gen='gamecore_sub_01370030_0x1370030', native='gb7m::geomStepEffect', entry=0x1370030, frame=0x170, data=[],
+                     spec=sspec, never={}, core='gb7_more.h', mutants={
+    1: ('if (static_cast<int32_t>(w4) >= 0)', 'if (static_cast<int32_t>(w4) > 0)'),                                 # the flag word's sign
+    2: ('s4 &= 0x7Fu;', 's4 &= 0xFFu;'),                                                                            # the bits
+    3: ('u.vf4 = sel(m.q(sp + 0x10u), vf0, mW());', 'u.vf4 = m.q(sp + 0x10u);'),                                   # the position's w
+    4: ('v6 = sel(v6, PS2_VADD_K(1, 1, v7, bc<3>(v7)), mY());', 'v6 = sel(v6, PS2_VSUB_K(1, 1, v7, bc<3>(v7)), mY());'),  # the direction's y
+    5: ('v6 = sel(v6, PS2_VADD_K(1, 1, v6, bc<3>(vf0)), mZ());', ''),                                               # the direction's z + 1
+    6: ('setLo(5, static_cast<uint64_t>(sx(0xFFFFC000u)));', 'setLo(5, 0xFFFFC000u);'),                             # the angle's sign
+    7: ('m.lo(0x013701F8u)', 'm.lo(0x013701F4u)'),                                                                  # the pair's low word
+    8: ('f13 = FPU_NEG_S(f13);', ''),                                                                               # f13's sign
+    9: ('m.put32(sp + 0xE4u, gb6p::bits(f2));', 'm.put32(sp + 0xE4u, gb6p::bits(f1));'),                             # the angles' order
+    10: ('v13 = sel(v13, PS2_VSUB_K(1, 1, v13, bc<0>(v13)), mW());', ''),                                           # the product's w
+    11: ('const __m128 vf18 = sel(m.q(static_cast<uint32_t>(geom) + 0x40u), vf0, mW());', 'const __m128 vf18 = m.q(static_cast<uint32_t>(geom) + 0x40u);'),  # row 3's w
+    12: ('setLo(6, owner);', 'setLo(6, geom);'),                                                                    # ExecEff's a2
+    13: ('        setLo(19, s3);\n', ''),                                                                           # s3 at the calls
+    14: ('ctx->vu0_vf[18] = vf18;', ''),                                                                            # vf18
+    15: ('setLo(5, s3);', 'setLo(5, rec);'),                                                                        # 0x1132c60's a1
+    16: ('u.vf15 = sel(u.vf15, PS2_VMUL(a, bc<3>(b)), mXyz());', 'u.vf15 = sel(u.vf15, PS2_VMUL(b, bc<3>(a)), mXyz());'),  # the product's terms
 })
 
 G.FUNCS = FUNCS

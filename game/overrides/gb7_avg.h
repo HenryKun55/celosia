@@ -126,6 +126,11 @@ namespace gb7a
         const uint32_t out = GPR_U32(ctx, 4), quat = GPR_U32(ctx, 6), s6 = GPR_U32(ctx, 9);
         const uint64_t pts64 = GPR_U64(ctx, 5), pos64 = GPR_U64(ctx, 7);
         const uint32_t pts = static_cast<uint32_t>(pts64), pos = static_cast<uint32_t>(pos64);
+        // the s registers as the code sets them (a callee can copy a stale stack slot holding one: decomp_hot46a.cpp's round 48)
+        setLo(16, GPR_U64(ctx, 6));
+        setLo(18, pos64);
+        setLo(20, pts64);
+        setLo(22, GPR_U64(ctx, 9));
         const float f23 = ctx->f[12], f22 = ctx->f[13], f21 = ctx->f[14];
         ctx->f[23] = f23;
         ctx->f[22] = f22;
@@ -188,9 +193,13 @@ namespace gb7a
         ctx->f[24] = 0.0f;
         // ------------------------------------------------------------------ the four probes
         const uint32_t s5 = sp + 0xD0u, hit = sp + 0x120u;
+        setLo(30, static_cast<uint64_t>(sx(fp)));
+        setLo(21, static_cast<uint64_t>(sx(s5)));
         for (uint32_t k = 0; k < 4u; ++k)
         {
             const uint32_t s3 = 0x10u * k;
+            setLo(23, k);
+            setLo(19, s3);
             setLo(6, static_cast<uint64_t>(sx(m.u32(sp + 0x138u))));
             setLo(4, static_cast<uint64_t>(sx(s5)));
             setLo(5, static_cast<uint64_t>(sx(sp + 0x130u)));
@@ -210,13 +219,17 @@ namespace gb7a
                 continue;
             }
             const int32_t mode = m.s32(s6);
-            bool s1 = false;
+            bool s1 = mode == 2;
+            setLo(17, s1 ? 1u : 0u);
+            if (mode >= 3)
+                setLo(16, static_cast<uint64_t>(sx(hit)));
             if (mode == 3)
             {
             }
             else if (mode == 0)
             {
                 const uint32_t cb = m.u32(s6 + 8u);
+                setLo(16, static_cast<uint64_t>(sx(hit)));
                 if (cb != 0u)
                 {
                     setLo(4, static_cast<uint64_t>(sx(s5)));
@@ -227,8 +240,6 @@ namespace gb7a
             else
             {
                 // modes 1, 2 and the others: the callback may refuse the hit, then the hit's normal against the limits
-                if (mode == 2)
-                    s1 = true;
                 const uint32_t cb = m.u32(s6 + 8u);
                 bool test = true;
                 if (cb != 0u)
@@ -241,6 +252,7 @@ namespace gb7a
                         test = false;
                     }
                 }
+                setLo(16, static_cast<uint64_t>(sx(hit)));
                 if (test)
                 {
                     setLo(4, static_cast<uint64_t>(sx(s5)));
@@ -263,6 +275,7 @@ namespace gb7a
                     }
                 }
             }
+            setLo(17, s1 ? 1u : 0u);
             setLo(5, static_cast<uint64_t>(sx(m.u32(sp + 0x13Cu))));
             setLo(4, static_cast<uint64_t>(sx(hit)));
             setLo(6, static_cast<uint64_t>(sx(sp + s3)));

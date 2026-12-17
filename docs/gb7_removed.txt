@@ -1,0 +1,8 @@
+# Round GB7's functions without their generated body (docs/decomp_gb7.md): reached bodies that ran as PS2-generated C with no holder
+# remade as host C++ (game/overrides/gb7_avg.h: getAverageNormal; game/overrides/gb7_more.h: gamecore_sub_01370030, the footstep
+# effect on a moving geometry), proven against the generated bodies by tools/gb7_check.py; their natives (game/overrides/gb7_native.cpp,
+# SOTC_REMADE) hold the slots and answer the stubs.
+# `entry`: the function is reached and answered by the native (tools/gb1_reach.py --check checks only `gone` lines).
+# tools/co1_reach.py (remade()), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x010d7500 getAverageNormal entry
+0x01370030 gamecore_sub_01370030 entry
