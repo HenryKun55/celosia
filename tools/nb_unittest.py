@@ -195,7 +195,9 @@ def main():
             if loc == 29:
                 continue
             s.append(('u.f(%d, %s);' % (loc - A.F, v)) if loc >= A.F else ('u.l(%d, %s);' % (loc, v)) if p.startswith('uint64') else 'u.i(%d, %s);' % (loc, v))
-        s.append('u.run(&::%s, 0x%x, %s, ra);' % (gen[x], x, 'sp' if 29 in ins else '(uint32_t)u.sp0'))
+        # (round ZL7: NBUT_FROZEN: what utFind gives, a frozen native's wrapper as on the generated side's calls)
+        fx = ('(utFind(0x%xu) ? utFind(0x%xu) : &::%s)' % (x, x, gen[x])) if x in FROZEN else '&::%s' % gen[x]
+        s.append('u.run(%s, 0x%x, %s, ra);' % (fx, x, 'sp' if 29 in ins else '(uint32_t)u.sp0'))
         for i in range(1, len(outs)):
             v = ps[len(ins) + i - 1].split('&')[1]
             s.append('%s = %s;' % (v, 'u.c->f[%d]' % (outs[i] - A.F) if outs[i] >= A.F else 'GPR_U64(u.c, %d)' % outs[i]))
@@ -542,6 +544,32 @@ static const int g_strreg = [] { const char *e = std::getenv("NBUT_STRREG"); ret
 // round ZL7: NBUT_STRPTR=<r>[,<r>...]: with the texts, these registers hold aligned words of RAM of their own (0x1F02000 + 0x100 * i, zeroed): a
 // reentrancy structure / an end pointer the function writes (_strtod_r's a0 / a2), not a random word that leaves the call out (hardware, unaligned)
 static const std::vector<int> g_strptr = [] { std::vector<int> v; const char *e = std::getenv("NBUT_STRPTR"); while (e && *e) { v.push_back(std::atoi(e)); e = std::strchr(e, ','); if (e) ++e; } return v; }();
+// round ZL7: NBUT_STRPOOL=1: the first NBUT_STRPTR register is newlib's struct _reent with its Bigint free lists filled (the word at +0x4c: an
+// array of 16 lists, k 0..9 with 16 blocks each, 0x1F03000..): _Balloc takes a block from a list and never reaches _calloc_r (the game's heap,
+// which the harness does not have), so the dtoa routines' whole correction loop runs and is compared
+static const bool g_strpool = [] { const char *e = std::getenv("NBUT_STRPOOL"); return e && e[0] == '1'; }();
+static void strpool(uint8_t *M, uint32_t reent)
+{
+    const uint32_t arr = 0x1F03000u;
+    std::memset(M + arr, 0, 0x12000);
+    uint32_t at = arr + 0x40;
+    auto w32 = [&](uint32_t a, uint32_t v) { std::memcpy(M + a, &v, 4); };
+    w32(reent + 0x4c, arr);
+    for (uint32_t k = 0; k < 10; ++k)
+    {
+        uint32_t head = 0;
+        for (int i = 0; i < 16; ++i)
+        {
+            const uint32_t sz = (20u + 4u * (1u << k) + 15u) & ~15u;
+            w32(at, head);
+            w32(at + 4, k);
+            w32(at + 8, 1u << k);
+            head = at;
+            at += sz;
+        }
+        w32(arr + 4 * k, head);
+    }
+}
 static int mkstr(char *s, int cap)
 {
     int n = 0;
@@ -648,9 +676,10 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
             if (k == 1)
                 for (size_t i = 0; i < g_strptr.size(); ++i)
                 {
-                    const uint32_t p = 0x1F02000u + 0x100u * (uint32_t)i;
-                    std::memset(A + p, 0, 0x100); std::memset(B + p, 0, 0x100);
+                    const uint32_t p = i > 0 && rnd() % 8 == 0 ? 0u : 0x1F02000u + 0x100u * (uint32_t)i; // (after the first: a null pointer one call in 8, _strtod_r's endptr)
+                    if (p) { std::memset(A + p, 0, 0x100); std::memset(B + p, 0, 0x100); }
                     SET_GPR_U32(&a, g_strptr[i], p); SET_GPR_U32(&b, g_strptr[i], p);
+                    if (i == 0 && g_strpool) { strpool(A, p); strpool(B, p); }
                 }
         }
     g_sp = 0x000F0000u; // (the kernel's own memory: nothing of the game's is there; left out of the comparison)
