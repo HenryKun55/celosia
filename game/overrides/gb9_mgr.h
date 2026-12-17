@@ -60,70 +60,86 @@ namespace gb9m
 
     constexpr uint32_t kPlanes = 0x0118B5C0u, kSigns = 0x0118B5D8u;
 
-    // the VU0 registers the clippers use
+    // the prologue's sd / the epilogue's ld of the saved registers R... at at, at + 8, .. (unrolled: constant offsets)
+    template <int... R> PS2_FORCE_INLINE void saveRegs(const Mem &m, R5900Context *ctx, uint32_t at)
+    {
+        uint32_t o = at;
+        ((m.put64(o, GPR_U64(ctx, R)), o += 8u), ...);
+    }
+    template <int... R> PS2_FORCE_INLINE void loadRegs(const Mem &m, R5900Context *ctx, uint32_t at)
+    {
+        uint32_t o = at;
+        ((SET_GPR_U64(ctx, R, m.u64(o)), o += 8u), ...);
+    }
+
+    // the VU0 registers the clippers use: the matrices vf11-vf18 are read from the context where the MIPS reads them; vf27 / ACC
+    // and vf29-vf31 are stored into the context as each block writes them (no vector stays live across a guest call); CLIP is
+    // kept in a local, stored before every call and at the return, loaded again after every call
     struct ClipVu
     {
-        __m128 mt[8], acc, v27, v29, v30, v31;
+        R5900Context *c;
+        __m128 mt[8]; // vf11 - vf18 as the multiplies see them (ps2VuOperand applied once: it works lane by lane and a second
+                      // pass changes nothing, so PS2_VMUL_K(1, 1, ..) on these equals PS2_VMUL on the registers)
+        __m128 v27, v31;
         uint32_t clip;
-        PS2_FORCE_INLINE void load(const R5900Context *c)
+        PS2_FORCE_INLINE void load()
         {
-            for (int i = 0; i < 8; ++i)
-                mt[i] = c->vu0_vf[11 + i];
-            v27 = c->vu0_vf[27];
-            v29 = c->vu0_vf[29];
-            v30 = c->vu0_vf[30];
-            v31 = c->vu0_vf[31];
-            acc = c->vu0_acc;
             clip = c->vu0_clip_flags;
-        }
-        PS2_FORCE_INLINE void flush(R5900Context *c) const
-        {
             for (int i = 0; i < 8; ++i)
-                c->vu0_vf[11 + i] = mt[i];
-            c->vu0_vf[27] = v27;
-            c->vu0_vf[29] = v29;
-            c->vu0_vf[30] = v30;
-            c->vu0_vf[31] = v31;
-            c->vu0_acc = acc;
-            c->vu0_clip_flags = clip;
+                mt[i] = ps2VuOperand(c->vu0_vf[11 + i]);
         }
-        // the two matrices (vmulax / vmadday / vmaddaz / vmaddw twice) and vclipw.xyz vf27, vf27w
-        PS2_FORCE_INLINE void judge(__m128 p)
+        PS2_FORCE_INLINE void flush() const { c->vu0_clip_flags = clip; }
+        // the two matrices (vmulax / vmadday / vmaddaz / vmaddw twice) and vclipw.xyz vf27, vf27w (St false: ACC / vf27 are written
+        // again before any call or the return, so this block's values never reach the context)
+        template <bool St = true> PS2_FORCE_INLINE void judge(__m128 p)
         {
-            __m128 a = PS2_VMUL(mt[0], bc<0>(p));
-            a = PS2_VADD_K(1, 1, a, PS2_VMUL(mt[1], bc<1>(p)));
-            a = PS2_VADD_K(1, 1, a, PS2_VMUL(mt[2], bc<2>(p)));
-            const __m128 t = PS2_VADD_K(1, 1, a, PS2_VMUL(mt[3], bc<3>(p)));
-            a = PS2_VMUL(mt[4], bc<0>(t));
-            a = PS2_VADD_K(1, 1, a, PS2_VMUL(mt[5], bc<1>(t)));
-            a = PS2_VADD_K(1, 1, a, PS2_VMUL(mt[6], bc<2>(t)));
-            acc = a;
-            v27 = PS2_VADD_K(1, 1, a, PS2_VMUL(mt[7], bc<3>(t)));
+            p = ps2VuOperand(p); // (t below is a VU result, already in that form)
+            __m128 a = PS2_VMUL_K(1, 1, mt[0], bc<0>(p));
+            a = PS2_VADD_K(1, 1, a, PS2_VMUL_K(1, 1, mt[1], bc<1>(p)));
+            a = PS2_VADD_K(1, 1, a, PS2_VMUL_K(1, 1, mt[2], bc<2>(p)));
+            const __m128 t = PS2_VADD_K(1, 1, a, PS2_VMUL_K(1, 1, mt[3], bc<3>(p)));
+            a = PS2_VMUL_K(1, 1, mt[4], bc<0>(t));
+            a = PS2_VADD_K(1, 1, a, PS2_VMUL_K(1, 1, mt[5], bc<1>(t)));
+            a = PS2_VADD_K(1, 1, a, PS2_VMUL_K(1, 1, mt[6], bc<2>(t)));
+            v27 = PS2_VADD_K(1, 1, a, PS2_VMUL_K(1, 1, mt[7], bc<3>(t)));
+            if constexpr (St)
+            {
+                c->vu0_acc = a;
+                c->vu0_vf[27] = v27;
+            }
             clip = ((clip << 6) | ps2VuClipFlags(v27, v27)) & 0xFFFFFFu;
         }
-        // vf29 = *a, vf30 = *b; vf30 = vf29 + (vf30 - vf29) * vf31.x; *out = vf30
-        PS2_FORCE_INLINE void lerp(const Mem &m, uint32_t a, uint32_t b, uint32_t out)
+        // vf29 = *a, vf30 = *b; vf30 = vf29 + (vf30 - vf29) * vf31.x; *out = vf30 (St false: the next lerp writes vf29 / vf30 again)
+        template <bool St = true> PS2_FORCE_INLINE void lerp(const Mem &m, uint32_t a, uint32_t b, uint32_t out)
         {
-            v29 = m.q(a);
-            v30 = m.q(b);
+            const __m128 v29 = m.q(a);
+            __m128 v30 = m.q(b);
             const __m128 d = PS2_VMUL_K(1, 0, PS2_VSUB(v30, v29), bc<0>(v31));
             v30 = PS2_VADD_K(0, 1, v29, d);
             m.putq(out, v30);
+            if constexpr (St)
+            {
+                c->vu0_vf[29] = v29;
+                c->vu0_vf[30] = v30;
+            }
         }
         // mfc1 t0, f0; qmtc2 t0, vf31 (t0's upper half as the context holds it)
-        PS2_FORCE_INLINE void ratio(const R5900Context *c, float f)
+        PS2_FORCE_INLINE void ratio(float f)
         {
             v31 = _mm_castsi128_ps(Ps2GprVecWithLow(c->r[8], static_cast<uint64_t>(sx(bits(f)))));
+            c->vu0_vf[31] = v31;
         }
     };
 
-    PS2_FORCE_INLINE void loadMatrices(const Mem &m, ClipVu &u)
+    PS2_FORCE_INLINE void loadMatrices(const Mem &m, ClipVu &u, R5900Context *ctx)
     {
         const uint32_t ma = 0x01214EE0u + (m.u32(0x012156E0u) << 6), mb = m.u32(0x01186390u) + 0x5E0u;
         for (uint32_t i = 0; i < 4u; ++i)
-            u.mt[i] = m.q(ma + 0x10u * i);
+            ctx->vu0_vf[11 + i] = m.q(ma + 0x10u * i);
         for (uint32_t i = 0; i < 4u; ++i)
-            u.mt[4 + i] = m.q(mb + 0x10u * i);
+            ctx->vu0_vf[15 + i] = m.q(mb + 0x10u * i);
+        for (int i = 0; i < 8; ++i)
+            u.mt[i] = ps2VuOperand(ctx->vu0_vf[11 + i]);
     }
 
     inline void clipPolygon(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -131,23 +147,22 @@ namespace gb9m
         const Mem m{rdram, ctx, runtime};
         const uint32_t sp0 = GPR_U32(ctx, 29), sp = sp0 - 0x80u;
         // the saves: s0 - s7 +0x10 .., fp +0x50, ra +0x58; f22 / f21 / f20 +0x70 / +0x68 / +0x60
-        static constexpr int kSaved[10] = {16, 17, 18, 19, 20, 21, 22, 23, 30, 31};
-        for (int i = 0; i < 10; ++i)
-            m.put64(sp + 0x10u + 8u * static_cast<uint32_t>(i), GPR_U64(ctx, kSaved[i]));
+        saveRegs<16, 17, 18, 19, 20, 21, 22, 23, 30, 31>(m, ctx, sp + 0x10u);
         m.put32(sp + 0x70u, bits(ctx->f[22]));
         m.put32(sp + 0x68u, bits(ctx->f[21]));
         m.put32(sp + 0x60u, bits(ctx->f[20]));
         m.put32(sp, GPR_U32(ctx, 4));
         m.put32(sp + 4u, GPR_U32(ctx, 5));
         ClipVu u;
-        u.load(ctx);
-        loadMatrices(m, u);
+        u.c = ctx;
+        u.clip = ctx->vu0_clip_flags;
+        loadMatrices(m, u, ctx);
         uint64_t s0 = GPR_U64(ctx, 16), s1, s2 = GPR_U64(ctx, 18), s3, s4 = GPR_U64(ctx, 20), s5 = GPR_U64(ctx, 21), s6 = 0u, s7;
         uint64_t hi = ctx->hi, lo = ctx->lo;
         uint32_t fcr = ctx->fcr31;
         float f20, f21 = ctx->f[21];
         const float f22 = fl(0u);
-        auto call = [&](uint32_t site, uint64_t a0, uint64_t a1, uint64_t a2)
+        auto call = [&](uint32_t site, uint64_t a0, uint64_t a1, uint64_t a2) __attribute__((always_inline))
         {
             SET_GPR_U64(ctx, 4, a0);
             SET_GPR_U64(ctx, 5, a1);
@@ -167,9 +182,9 @@ namespace gb9m
             ctx->fcr31 = fcr;
             ctx->hi = hi;
             ctx->lo = lo;
-            u.flush(ctx);
+            u.flush();
             gb2::callGuest(rdram, ctx, runtime, m.jal(site), site + 8u, sp);
-            u.load(ctx);
+            u.load();
             fcr = ctx->fcr31;
         };
         do
@@ -238,9 +253,9 @@ namespace gb9m
                             const uint32_t a3 = static_cast<uint32_t>(s0) + b, a2 = (static_cast<uint32_t>(s1) << 4) + b;
                             const uint32_t a1 = (cnt << 4) + t3;
                             f0 = ps2FpuDivide(fcr, f21, f0);
-                            u.ratio(ctx, f0);
-                            u.lerp(m, a2 + 0x180u, a3 + 0x180u, a1 + 0x180u);
-                            u.lerp(m, a2 + 0x480u, a3 + 0x480u, a1 + 0x480u);
+                            u.ratio(f0);
+                            u.lerp<false>(m, a2 + 0x180u, a3 + 0x180u, a1 + 0x180u);
+                            u.lerp<false>(m, a2 + 0x480u, a3 + 0x480u, a1 + 0x480u);
                             u.lerp(m, a2 + 0x600u, a3 + 0x600u, a1 + 0x600u);
                             m.put32(t3 + 0x780u, cnt + 1u);
                             t1 = m.u32(sp);
@@ -253,9 +268,9 @@ namespace gb9m
                             const uint32_t cnt = m.u32(to + 0x780u);
                             f0 = ps2FpuDivide(fcr, f20, f0);
                             const uint32_t a0 = (cnt << 4) + to;
-                            u.ratio(ctx, f0);
-                            u.lerp(m, pt + 0x180u, a2 + 0x180u, a0 + 0x180u);
-                            u.lerp(m, pt + 0x480u, a2 + 0x480u, a0 + 0x480u);
+                            u.ratio(f0);
+                            u.lerp<false>(m, pt + 0x180u, a2 + 0x180u, a0 + 0x180u);
+                            u.lerp<false>(m, pt + 0x480u, a2 + 0x480u, a0 + 0x480u);
                             u.lerp(m, pt + 0x600u, a2 + 0x600u, a0 + 0x600u);
                             m.put32(to + 0x780u, cnt + 1u);
                             t1 = m.u32(sp);
@@ -274,11 +289,14 @@ namespace gb9m
             m.put32(t1 + 0x780u, 0u);
         } while (s6 < 6u);
         call(0x0108C590u, sx(m.u32(sp)), GPR_U64(ctx, 5), GPR_U64(ctx, 6));
-        for (int i = 0; i < 10; ++i)
-            SET_GPR_U64(ctx, kSaved[i], m.u64(sp + 0x10u + 8u * static_cast<uint32_t>(i)));
-        ctx->f[22] = m.f(sp + 0x70u);
-        ctx->f[21] = m.f(sp + 0x68u);
-        ctx->f[20] = m.f(sp + 0x60u);
+        // (sp through an empty asm: the compiler recomputes the epilogue's frame addresses rather than keeping the prologue's
+        // across the whole function, which spilled them)
+        uint32_t spR = sp;
+        asm volatile("" : "+r"(spR));
+        loadRegs<16, 17, 18, 19, 20, 21, 22, 23, 30, 31>(m, ctx, spR + 0x10u);
+        ctx->f[22] = m.f(spR + 0x70u);
+        ctx->f[21] = m.f(spR + 0x68u);
+        ctx->f[20] = m.f(spR + 0x60u);
         SET_GPR_U32(ctx, 29, sp0);
         ctx->pc = GPR_U32(ctx, 31);
     }
@@ -288,21 +306,20 @@ namespace gb9m
         const Mem m{rdram, ctx, runtime};
         const uint32_t sp0 = GPR_U32(ctx, 29), sp = sp0 - 0x40u;
         // the saves: s0 - s2 +0x10 .., ra +0x28; f21 / f20 +0x38 / +0x30
-        static constexpr int kSaved[4] = {16, 17, 18, 31};
-        for (int i = 0; i < 4; ++i)
-            m.put64(sp + 0x10u + 8u * static_cast<uint32_t>(i), GPR_U64(ctx, kSaved[i]));
+        saveRegs<16, 17, 18, 31>(m, ctx, sp + 0x10u);
         m.put32(sp + 0x38u, bits(ctx->f[21]));
         m.put32(sp + 0x30u, bits(ctx->f[20]));
         m.put32(sp, GPR_U32(ctx, 4));
         m.put32(sp + 4u, GPR_U32(ctx, 5));
         ClipVu u;
-        u.load(ctx);
-        loadMatrices(m, u);
+        u.c = ctx;
+        u.clip = ctx->vu0_clip_flags;
+        loadMatrices(m, u, ctx);
         uint32_t fcr = ctx->fcr31;
         float f0 = ctx->f[0], f20 = ctx->f[20], f21 = ctx->f[21];
         uint32_t a2 = m.u32(sp);
         uint32_t s0 = 0u;
-        auto call = [&](uint32_t site, uint64_t a0, uint64_t a1, uint64_t a2v)
+        auto call = [&](uint32_t site, uint64_t a0, uint64_t a1, uint64_t a2v) __attribute__((always_inline))
         {
             SET_GPR_U64(ctx, 4, a0);
             SET_GPR_U64(ctx, 5, a1);
@@ -313,45 +330,36 @@ namespace gb9m
             ctx->f[20] = f20;
             ctx->f[21] = f21;
             ctx->fcr31 = fcr;
-            u.flush(ctx);
+            u.flush();
             gb2::callGuest(rdram, ctx, runtime, m.jal(site), site + 8u, sp);
-            u.load(ctx);
+            u.load();
             fcr = ctx->fcr31;
             f0 = ctx->f[0];
         };
-        auto restore = [&]()
-        {
-            for (int i = 0; i < 4; ++i)
-                SET_GPR_U64(ctx, kSaved[i], m.u64(sp + 0x10u + 8u * static_cast<uint32_t>(i)));
-            ctx->f[21] = m.f(sp + 0x38u);
-            ctx->f[20] = m.f(sp + 0x30u);
-            SET_GPR_U32(ctx, 29, sp0);
-            ctx->pc = GPR_U32(ctx, 31);
-        };
-        static constexpr uint32_t kBoth[6] = {0x41u, 0x82u, 0x104u, 0x208u, 0x410u, 0x820u};
         do
         {
             const uint32_t pv = m.u32((s0 << 2) + kPlanes);
             const uint32_t a0b = 1u << (pv & 31u), sg = (pv & 1u) << 2, t4 = a0b << 6, t0 = pv >> 1;
             const uint32_t mask = t4 | a0b;
-            u.judge(m.q(a2 + 0x180u));
+            u.judge<false>(m.q(a2 + 0x180u));
             m.putq(a2, u.v27);
             u.judge(m.q(a2 + 0x190u));
             m.putq(a2 + 0x10u, u.v27);
             const uint32_t cl = u.clip;
             if (cl == 0xFFFu)
                 break;
-            for (int k = 0; k < 6; ++k)
-                if ((cl & kBoth[k]) == kBoth[k])
-                {
-                    // both vertices out of one plane: back at once (v0 the mask, v1 the delay slot's next test)
-                    SET_GPR_U64(ctx, 2, kBoth[k]);
-                    SET_GPR_U64(ctx, 3, cl & kBoth[k < 5 ? k + 1 : 5]);
-                    ctx->f[0] = f0;
-                    ctx->fcr31 = fcr;
-                    u.flush(ctx);
-                    return restore();
-                }
+            // the six tests (cl & 0x41 << k) == 0x41 << k, k = 0..5, in order: the first k whose pair of bits is set
+            if (const uint32_t both = cl & (cl >> 6) & 0x3Fu)
+            {
+                // both vertices out of one plane: back at once (v0 the mask, v1 the delay slot's next test)
+                const int k = __builtin_ctz(both);
+                SET_GPR_U64(ctx, 2, 0x41u << k);
+                SET_GPR_U64(ctx, 3, cl & (0x41u << (k < 5 ? k + 1 : 5)));
+                ctx->f[0] = f0;
+                ctx->fcr31 = fcr;
+                u.flush();
+                goto back;
+            }
             const uint32_t out = cl & mask;
             if (out != 0u)
             {
@@ -375,9 +383,9 @@ namespace gb9m
                     const uint32_t cnt = m.u32(t2 + 0x780u);
                     f0 = ps2FpuDivide(fcr, f21, f0);
                     const uint32_t v1 = (cnt << 4) + t2;
-                    u.ratio(ctx, f0);
-                    u.lerp(m, a1 + 0x180u, a1 + 0x190u, v1 + 0x180u);
-                    u.lerp(m, a1 + 0x480u, a1 + 0x490u, v1 + 0x480u);
+                    u.ratio(f0);
+                    u.lerp<false>(m, a1 + 0x180u, a1 + 0x190u, v1 + 0x180u);
+                    u.lerp<false>(m, a1 + 0x480u, a1 + 0x490u, v1 + 0x480u);
                     u.lerp(m, a1 + 0x600u, a1 + 0x610u, v1 + 0x600u);
                     m.put32(t2 + 0x780u, cnt + 1u);
                     v0 = m.u32(sp);
@@ -389,9 +397,9 @@ namespace gb9m
                     const uint32_t cnt = m.u32(t1 + 0x780u);
                     f0 = ps2FpuDivide(fcr, f21, f0);
                     const uint32_t v1 = (cnt << 4) + t1;
-                    u.ratio(ctx, f0);
-                    u.lerp(m, a2 + 0x180u, a2 + 0x190u, v1 + 0x180u);
-                    u.lerp(m, a2 + 0x480u, a2 + 0x490u, v1 + 0x480u);
+                    u.ratio(f0);
+                    u.lerp<false>(m, a2 + 0x180u, a2 + 0x190u, v1 + 0x180u);
+                    u.lerp<false>(m, a2 + 0x480u, a2 + 0x490u, v1 + 0x480u);
                     u.lerp(m, a2 + 0x600u, a2 + 0x610u, v1 + 0x600u);
                     m.put32(t1 + 0x780u, cnt + 1u);
                     call(0x0108CD24u, sx(m.u32(sp + 4u)), sx(m.u32(sp)), 1u);
@@ -409,6 +417,15 @@ namespace gb9m
             ++s0;
         } while (s0 < 6u);
         call(0x0108CD58u, sx(a2), GPR_U64(ctx, 5), GPR_U64(ctx, 6));
-        restore();
+    back:
+        // (sp through an empty asm: the compiler recomputes the epilogue's frame addresses rather than keeping the prologue's
+        // across the whole function, which spilled them)
+        uint32_t spR = sp;
+        asm volatile("" : "+r"(spR));
+        loadRegs<16, 17, 18, 31>(m, ctx, spR + 0x10u);
+        ctx->f[21] = m.f(spR + 0x38u);
+        ctx->f[20] = m.f(spR + 0x30u);
+        SET_GPR_U32(ctx, 29, sp0);
+        ctx->pc = GPR_U32(ctx, 31);
     }
 }
