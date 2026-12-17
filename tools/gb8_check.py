@@ -64,7 +64,9 @@ CARD_EXTRA = r'''
     wrand(low, 0x3F0u + 0x50u);
     w32(fp, small(4) == 0 ? (uint32_t)nx() : small(8));
     for (uint32_t k = 0; k < 8u; ++k) w32(low + 0x38u * k + 0x10u, pickSize());
-    w32(fp + 0x14u, (g_benchMode || small(2)) ? 0xDEAFu + small(2) : (uint32_t)nx());
+    // the end word: done (0xdeaf / 0xdeb0) at the start; the reads and the waits change it (endWord). The bench's states are set up
+    // before g_benchMode is on and its callees write nothing, so a word that never ends would hang the wait loops there.
+    w32(fp + 0x14u, 0xDEAFu + small(2));
     for (uint32_t k = 0; k < 4u; ++k)
     {
         const uint32_t r = 0x%(RQ)xu + 0x40u * k;
