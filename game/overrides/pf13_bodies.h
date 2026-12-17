@@ -12,39 +12,40 @@
 
 #include "decomp_group.h"
 #include "lift_decls.h"
-#include "pf13_charclass.h" // round NB31
+#include "leaves_core.h" // round NB31: GetCharacterClass's body
 
+// The slots' functions the bodies stand for, declared through lift_decls.h's one function type (round NB31).
 namespace decomp_group
 {
-    void groupForNextSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);      // decomp_group.cpp
+    lift_d1::LiftFn groupForNextSw; // decomp_group.cpp
 }
 namespace dc2
 {
-    void entryCharacterClassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // dc2_chara.cpp
+    lift_d1::LiftFn entryCharacterClassSw; // dc2_chara.cpp
 }
 namespace decomp_math
 {
     template <bool Cos>
-    void sinOrCosSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // decomp_math.cpp
+    void sinOrCosSw(uint8_t *, R5900Context *, PS2Runtime *); // decomp_math.cpp
     template <bool Cos>
-    void sinOrCosDirect(uint8_t *rdram, R5900Context *ctx); // decomp_math.cpp: sinOrCosD1
+    void sinOrCosDirect(uint8_t *, R5900Context *); // decomp_math.cpp: sinOrCosD1
 }
 namespace decomp_scriptvm3
 {
-    void thisSubThreadSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // decomp_scriptvm3.cpp
+    lift_d1::LiftFn thisSubThreadSw; // decomp_scriptvm3.cpp
 }
 namespace decomp_collision
 {
-    void attributeAdrSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);       // decomp_collision.cpp
-    bool attributeAdrDirect(uint8_t *rdram, uint32_t id, uint32_t &v0, bool count);   // decomp_collision.cpp: attributeAdrD3's step
+    lift_d1::LiftFn attributeAdrSw;                                        // decomp_collision.cpp
+    bool attributeAdrDirect(uint8_t *, uint32_t id, uint32_t &v0, bool count); // decomp_collision.cpp: attributeAdrD3's step
 }
 namespace decomp_leaves
 {
-    void ftoi4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // decomp_leaves.cpp
+    lift_d1::LiftFn ftoi4; // decomp_leaves.cpp
 }
 namespace decomp_isys48
 {
-    void objDeleteUnLockSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // decomp_isys48.cpp
+    lift_d1::LiftFn objDeleteUnLockSw; // decomp_isys48.cpp
 }
 namespace nb
 {
@@ -56,7 +57,7 @@ namespace nb
 }
 namespace decomp_layoutclass
 {
-    void getLayoutClassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // decomp_layout.cpp
+    lift_d1::LiftFn getLayoutClassSw; // decomp_layout.cpp
 }
 
 namespace pf13::d
@@ -192,8 +193,11 @@ namespace pf13::d
     // groupForNextForceSw, which no slot holds any more. kGroupForce stays in pf13_targets.inc (SOTC_PF13_GROUPFORCE does nothing).
 
     // ---- GetCharacterClass (0x10c0a70; slot: dc2::entryCharacterClassSw -> leaves_core::characterClass since NB22) ------
-    // pf13_charclass.h (round NB31): the slot's own body, v0 / v1 / a0 / a1 as the MIPS writes them (PF13's D1 core wrote v0
-    // only: NB30's check found v1 differing in every call).
+    // Round NB31: the slot's own body, v0 / v1 / a0 / a1 (and v0's high half for type 0x16: movz's 128-bit copy) as the MIPS writes
+    // them (PF13's body was D1's core, which writes v0 only: NB30's check found v1 differing in every call), then pc = the return
+    // address (on the leaf fast side ra still holds the caller's: the core's own pc = ra overwritten). An object whose type byte
+    // is outside main RAM declines (the slot's function reads it through the runtime's slow path, as before).
+    // (tools/nb31_charclass_check.py compiles this lambda's text.)
     __attribute__((always_inline)) inline bool GetCharacterClass(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra, uint32_t &ret)
     {
         constexpr uint32_t kT = 0x010C0A70u;
@@ -204,7 +208,14 @@ namespace pf13::d
         Ps2SetGpr64(c, 4, nb::sx64(a0));
         run<true>(
             k, kCharClass, &dc2::entryCharacterClassSw, static_cast<uint32_t>(k.sp0),
-            [&]() -> bool { return charClassBody(g_ps2gmRdram, c, k.rt, a0, k.back); },
+            [&]() -> bool
+            {
+                if (__builtin_expect(a0 >= PS2_RAM_SIZE - 8u, 0))
+                    return false;
+                leaves_core::characterClass(g_ps2gmRdram, c, k.rt);
+                c->pc = k.back;
+                return true;
+            },
             noWindows);
         r_f0 = c->f[0];
         r_v1 = Ps2GprU32(c, 3);
@@ -274,7 +285,8 @@ namespace pf13::d
 
     // ---- GetCollisionDBAttributeAdr (0x1125b30; slot: decomp_collision::attributeAdrSw -> attributeAdrD3) ----------------
     // d3AttrAddr (the attribute record's address by the id's words); the D-body's count of guest runs goes up as there (the
-    // collision caches' epoch); v0 written (SET_GPR_U32).
+    // collision caches' epoch); v0 written (SET_GPR_U32). (Round NB31: no d1native test: the slot's attributeAdrSw has not read it
+    // since NB11, so a declined call ran the same D3 step.)
     __attribute__((always_inline)) inline bool GetCollisionDBAttributeAdr(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra, uint32_t &ret)
     {
         constexpr uint32_t kT = 0x01125B30u;
@@ -288,7 +300,7 @@ namespace pf13::d
             [&]() -> bool
             {
                 uint32_t v0;
-                if (!d1::on() || !decomp_collision::attributeAdrDirect(g_ps2gmRdram, a0, v0, !(g.extra != 0 && g.check > 0)))
+                if (!decomp_collision::attributeAdrDirect(g_ps2gmRdram, a0, v0, !(g.extra != 0 && g.check > 0)))
                     return false;
                 SET_GPR_U32(c, 2, v0);
                 c->pc = k.back;

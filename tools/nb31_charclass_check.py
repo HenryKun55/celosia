@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""nb31_charclass_check.py (round NB31, docs/decomp_nb31.md): PF13's direct GetCharacterClass call (game/overrides/pf13_charclass.h,
-the tree's text, as pf13_bodies.h runs it) against the call as before with the PS2 body in the slot: the recompiled function
+"""nb31_charclass_check.py (round NB31, docs/decomp_nb31.md): PF13's direct GetCharacterClass call (the body lambda of
+game/overrides/pf13_bodies.h's GetCharacterClass, the tree's text, cut out and compiled, as pf13::run<true> runs it) against the call as before with the PS2 body in the slot: the recompiled function
 GetCharacterClass_0x10c0a70 (build/agent-scratch/x1/runner, the generated code; its branches counted).
 
 Each case (nb22_leafcheck.py's worlds for GetCharacterClass: an object with type byte 9 / 0x16 / other / random, a0 under a random
@@ -9,7 +9,7 @@ high half or any word, every other register random at 128 bits; the realistic ha
     kept, sp = sx64(sp's low word), ra = sx64(the return address), pc = the target, the PS2 body, pc tested = the return
     address, sp / ra put back;
   B (the direct call, pf13_direct.h run<true>): the same a0 write; the charge's fast side (nothing else written: half the cases)
-    or its slow side (sp / ra / pc set before the body as above, put back after); charClassBody; a decline runs the slot's
+    or its slow side (sp / ra / pc set before the body as above, put back after); the body; a decline runs the slot's
     function (dc2::entryCharacterClassSw = leaves_core::characterClass) as runKnown does;
   C (measured, not a gate): PF13's old body (D1's core: v0 only), on B's path.
 Compared A / B: the whole register file (32 GPRs x 128 bits, pc, hi / lo, the FPU, fcr31, VU0, ACC, Q, the status) and all 32 MB.
@@ -33,10 +33,12 @@ WT = L.WT
 GEN = L.GEN
 
 MUTANTS = {  # (file, text, replacement)
-    1: ('pf13_charclass.h', '        leaves_core::characterClass(rdram, ctx, runtime);\n',
-        '        { const uint8_t type = READ8(a0 + 8u); Ps2SetGpr64(ctx, 2, (uint64_t)(int64_t)(int32_t)((type == 9u || type == 0x16u) ? a0 + 0x90u : 0u)); }\n'),  # PF13's old D1 body
-    2: ('pf13_charclass.h', '        ctx->pc = back;\n', ''),                                                     # pc left as the core's (the ra register)
-    3: ('pf13_charclass.h', '            return false;\n', '            return true;\n'),                          # a decline that claims the call
+    1: ('pf13_bodies.h', '                leaves_core::characterClass(g_ps2gmRdram, c, k.rt);\n',
+        '                { const uint8_t type = g_ps2gmRdram[a0 + 8u]; Ps2SetGpr64(c, 2, (uint64_t)(int64_t)(int32_t)((type == 9u || type == 0x16u) ? a0 + 0x90u : 0u)); }\n'),  # PF13's old D1 body
+    2: ('pf13_bodies.h', '                leaves_core::characterClass(g_ps2gmRdram, c, k.rt);\n                c->pc = k.back;\n',
+        '                leaves_core::characterClass(g_ps2gmRdram, c, k.rt);\n'),                                   # pc left as the core's (the ra register)
+    3: ('pf13_bodies.h', '                if (__builtin_expect(a0 >= PS2_RAM_SIZE - 8u, 0))\n                    return false;\n',
+        '                if (__builtin_expect(a0 >= PS2_RAM_SIZE - 8u, 0))\n                    return true;\n'),     # a decline that claims the call
     4: ('leaves_core.h', '                std::memcpy(reinterpret_cast<uint8_t *>(&ctx->r[2]) + 8, &high, 8);\n', ''),  # movz on 64 bits
     5: ('leaves_core.h', '            setLow(ctx, 3, 9u);\n', ''),                                                # v1 not written for type 9
     6: ('leaves_core.h', '        setLow(ctx, 5, a1);\n', ''),                                                    # a1 not written
@@ -44,7 +46,14 @@ MUTANTS = {  # (file, text, replacement)
 }
 
 DRIVER_TAIL = r'''
-#include "pf13_charclass.h"
+static uint8_t *g_ps2gmRdram;
+struct KK { PS2Runtime *rt; uint32_t back; };
+static bool charClassBody(uint8_t *ram, R5900Context *c, const KK &k, uint32_t a0)
+{
+    g_ps2gmRdram = ram;
+    auto body = @LAMBDA@;
+    return body();
+}
 static void oldBody(uint8_t *rdram, R5900Context *c, PS2Runtime *runtime, uint32_t a0, uint32_t back, bool &ok)
 {   // pf13_bodies.h at nb30 (PF13's D1 core), on a d1::Mem read of main RAM
     ok = false;
@@ -116,7 +125,7 @@ int main(int argc, char **argv)
                 for (unsigned i = 0; i < iters; ++i)
                 {
                     const uint32_t a0 = objs[i % 3u], back = 0x010F090Cu;
-                    if (v == 0) callDirect(ramA, &c, &rt, a0, back, false, [&] { return pf13::d::charClassBody(ramA, &c, &rt, a0, back); });
+                    if (v == 0) callDirect(ramA, &c, &rt, a0, back, false, [&] { return charClassBody(ramA, &c, KK{&rt, back}, a0); });
                     else if (v == 1) callDirect(ramA, &c, &rt, a0, back, false, [&] { bool ok; oldBody(ramA, &c, &rt, a0, back, ok); return ok; });
                     else { Ps2SetGpr64(&c, 4, (uint64_t)(int64_t)(int32_t)a0); K k; keep(k, &c); setEntry(&c, (uint32_t)k.sp0, back); Fn volatile f = slotFn; f(ramA, &c, &rt); leave(k, &c); }
                     asm volatile("" ::: "memory");
@@ -147,7 +156,7 @@ int main(int argc, char **argv)
         g_gen = true;
         callOld(ramA, &a, &rt, a0, back);
         g_gen = false;
-        const int t = callDirect(ramB, &b, &rt, a0, back, slowSide, [&] { return pf13::d::charClassBody(ramB, &b, &rt, a0, back); });
+        const int t = callDirect(ramB, &b, &rt, a0, back, slowSide, [&] { return charClassBody(ramB, &b, KK{&rt, back}, a0); });
         if (t) ++took; else ++declined;
         stateOf(&a, sA); stateOf(&b, sB);
         const char *what = nullptr; size_t at = 0;
@@ -194,21 +203,25 @@ def main():
         for h in ('ps2_recompiled_stubs.h', 'ps2_syscalls.h', 'ps2_stubs.h'):
             open(os.path.join(inc, h), 'w').write('#pragma once\n')
         files = {}
-        for f in ('leaves_exact.h', 'leaves_core.h', 'pf13_charclass.h'):
+        for f in ('leaves_exact.h', 'leaves_core.h', 'pf13_bodies.h'):
             files[f] = open(os.path.join(WT, 'game/overrides', f)).read()
         if a.mutant:
             f, x, y = MUTANTS[a.mutant]
             assert x in files[f], 'mutant %d: text not found' % a.mutant
             files[f] = files[f].replace(x, y, 1)
-        for f, t in files.items():
-            open(os.path.join(inc, f), 'w').write(t)
+        for f in ('leaves_exact.h', 'leaves_core.h'):
+            open(os.path.join(inc, f), 'w').write(files[f])
+        b = files['pf13_bodies.h']
+        b = b[b.index('inline bool GetCharacterClass('):]
+        i = b.index('            [&]() -> bool\n')
+        lam = b[i:b.index('            },\n            noWindows);', i) + len('            }')]
         import re
         src = open(os.path.join(GEN, 'GetCharacterClass_0x10c0a70.cpp')).read()
         src = re.sub(r'(const bool (branch_taken_0x([0-9a-f]+)) = \((?!RC_U64\(0\) == RC_U64\(0\))[^;]*\);)', r'\1 brk(0x\3u, \2);', src)
         open(os.path.join(inc, 'gen_cls.cpp'), 'w').write(src)
         head = L.DRIVER.split('typedef void (*Fn)')[0]
         head = head.replace('@GENS@', 'void GetCharacterClass_0x10c0a70(uint8_t *, R5900Context *, PS2Runtime *);\n#include "gen_cls.cpp"\n').replace('@DECLS@', '')
-        drv = head + 'typedef void (*Fn)(uint8_t *, R5900Context *, PS2Runtime *);\n' + DRIVER_TAIL
+        drv = head + 'typedef void (*Fn)(uint8_t *, R5900Context *, PS2Runtime *);\n' + DRIVER_TAIL.replace('@LAMBDA@', lam)
         p = os.path.join(tmp, 'drv.cpp')
         open(p, 'w').write(drv)
         exe = os.path.join(tmp, 'drv')
