@@ -49,7 +49,7 @@
 #include <cstdlib>
 #include <cstring>
 
-namespace decomp_hot46i
+namespace obj_anim
 {
     void getObjectAnimationFloatFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
@@ -626,7 +626,7 @@ namespace y3
     inline int slotsBad(PS2Runtime *runtime)
     {
         using sotc_decomp::guestFunction;
-        if (guestFunction(runtime, kSampler) != &decomp_hot46i::getObjectAnimationFloatFrame)
+        if (guestFunction(runtime, kSampler) != &obj_anim::getObjectAnimationFloatFrame)
             return 1;
         if (guestFunction(runtime, kKick) != &decomp_hot46j::kick)
             return 2;
@@ -816,7 +816,7 @@ namespace y3
                             SET_GPR_U32(ctx, 5, res);
                             ctx->f[12] = keyFrame;
                             ctx->f[13] = keyStep;
-                            sotc_decomp::callNative(rdram, ctx, runtime, kSampler, decomp_hot46i::getObjectAnimationFloatFrame, 0x0110A2C0u, sp);
+                            sotc_decomp::callNative(rdram, ctx, runtime, kSampler, obj_anim::getObjectAnimationFloatFrame, 0x0110A2C0u, sp);
                         };
                         // The kick's arguments (the old walk's), the tenth on the stack.
                         auto kickArgs = [&]()

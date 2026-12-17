@@ -35,11 +35,11 @@ import nb_abi as A  # noqa: E402
 # (or hands the call's return on unread). Keyed by (address, file).
 REVIEWED = {
     (0x01108960, 'decomp_hot46j.cpp'): 'the kick itself (its registration and its own constant)',
-    (0x01108960, 'decomp_hot46i.cpp'): 'ExecObjectAnimation\'s hand body calls the kick at 0x110a2f4 as its MIPS does (the ELF graph covers it)',
+    (0x01108960, 'obj_anim.cpp'): 'ExecObjectAnimation\'s host body calls the kick at 0x110a2f4 as its MIPS does (the ELF graph covers it)',
     (0x01108960, 'y3_objanim.cpp'): 'the object animation sampler (y3): calls the kick at 0x110a2f4 as ExecObjectAnimation\'s MIPS; never reads '
                                     'ctx->f[0] or v0 after it (next: the channel loop, ExecChildGroupManagerObj, the cloth calls)',
-    (0x0110A130, 'decomp_hot46i.cpp'): 'its own registration',
-    (0x0110A130, 'y3_objanim.cpp'): 'Y3\'s host body of ExecObjectAnimation itself (entered from decomp_hot46i\'s), comments',
+    (0x0110A130, 'obj_anim.cpp'): 'its own registration',
+    (0x0110A130, 'y3_objanim.cpp'): 'Y3\'s host body of ExecObjectAnimation itself (entered from obj_anim\'s), comments',
     (0x0110A130, 'y3_objanim.h'): 'comments',
     (0x0110A130, 'sotc_p2.cpp'): 'the P2 bracket table: a measuring wrapper that calls the slot and returns its registers unread',
     (0x0110A130, 'sotc_prof.cpp'): 'the profiler bracket table: a measuring wrapper (as sotc_p2)',
