@@ -56,7 +56,9 @@ MUTANTS = {  # (file, text, replacement)
           '                const uint32_t counter = fr->counter + 1u;\n                t.set(3, counter);'),
     13: (0, '                t.set(4, g.word(nodeRec + 8u));', '                t.set(4, nodeRec);'),
     14: (0, '                t.set(8, nd->extra);', '                t.set(8, nd->rec);'),
-    15: (0, '                v0 = static_cast<int32_t>(fr->counter) < rec->count ? 1u : 0u;', '                v0 = fr->counter < static_cast<uint32_t>(rec->count) ? 1u : 0u;'),
+    # (the first 15, the loop's compare unsigned, is equivalent while the count and the counter stay >= 0, and a negative
+    #  count read back would run the mutant ~2^32 times: replaced)
+    15: (0, '                base = sx(n + 0x38u);', '                base = sx(n + 0x34u);'),
     16: (0, '        for (int k = 25; k >= 20; --k)', '        for (int k = 25; k >= 21; --k)'),
     17: (0, '        fr->s[6] = t.get(22);', '        fr->s[6] = t.get(21);'),
     18: (0, '                t.set64(17, ns1);', '                t.set64(17, ns0);'),
@@ -180,6 +182,16 @@ static void worldString(Rng &r, uint8_t *ram)
     putVec(ram, r, pts, -3, 3);
     for (int k = 0; k < 4; ++k)
         put32(ram, pts + 0x10u + 4u * k, r.chance(4) ? get32p(ram, pts + 4u * k) : fbits(bitsf(get32p(ram, pts + 4u * k)) + rf(r, -2, 2) * (r.chance(3) ? 0.05f : 1.0f)));
+    if (r.chance(4))
+    {
+        // the limit exactly the inverse length (the keep's compare's equal case)
+        using namespace host_kit;
+        const Block g{ram};
+        V sq = vmul(vsub(g.q(pts + 0x10u), g.q(pts)), vsub(g.q(pts + 0x10u), g.q(pts)));
+        sq = sel<1>(sq, vadd(sq, bc<1>(sq)));
+        sq = sel<1>(sq, vadd(sq, bc<2>(sq)));
+        put32(ram, limits + 8u, fbits(vuRsqrt(1.0f, lx(sq))));
+    }
     const uint32_t cls = alloc(r, 0x170u);
     for (uint32_t a = cls; a < cls + 0x170u; a += 4) put32(ram, a, r.u32());
     put32(ram, cls + 0x158u, matrix(r, ram));
