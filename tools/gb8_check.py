@@ -237,6 +237,126 @@ FUNCS['animal'] = dict(gen='gamecore_sub_013D79A8_0x13d79a8', native='gb8a::anim
     35: ('set(20, x(sp + 0x20u));', ''),
 })
 
+# ------------------------------------------------------------------------------------ gamecore_sub_0140B8B0 (0x140b8b0, gb8_yamori.h)
+YOUT = 0x00800000  # the points out (a1)
+YMD = 0x00810000   # the models' +0x41c4 words (0x13cfae8 answers YMD + 16 k - 0x41c4)
+YWK = 0x00820000   # the works' +0x4030 quads and +0x407c layouts (0x1455f80 answers YWK + 0x80 k - 0x4030)
+YLAY = 0x00830000  # the layouts (+0x134 a pointer into YQP)
+YQP = 0x00840000   # the positions
+
+YAMORI_SETUP = r"""
+static uint32_t pf()
+{
+    switch (small(12))
+    {
+    case 0: return fnum();
+    case 1: return fbits(((float)(int32_t)small(17) - 8.0f) * 0.5f);
+    case 2: return small(2) ? 0x80000000u : 0u;
+    case 3: return fbits(bitsf(fnum()) * 1.0e30f);
+    default: return fbits(((float)(int32_t)small(81) - 40.0f) * 0.25f);
+    }
+}
+static void quadf(uint32_t a) { for (uint32_t i = 0; i < 16u; i += 4u) w32(a + i, pf()); }
+// the angle (0x1be458): radians over the whole turn, the sectors' edges, now and then anything
+static uint64_t angle(R5900Context *ctx)
+{
+    uint32_t b;
+    switch (small(8))
+    {
+    case 0: b = pf(); break;
+    case 1: b = fbits((180.0f - 22.5f * (float)small(17) + (small(2) ? 0.0f : 0.5f)) / 57.29578f); break;
+    default: b = fbits((float)(unif() * 6.6 - 3.3)); break;
+    }
+    std::memcpy(&ctx->f[0], &b, 4);
+    return nx();
+}
+static uint64_t rows(R5900Context *ctx) { if (small(4)) for (uint32_t i = 0; i < 0x40u; i += 16u) quadf(GPR_U32(ctx, 4) + i); return nx(); }
+static uint64_t fRes(R5900Context *ctx) { const uint32_t b = pf(); std::memcpy(&ctx->f[0], &b, 4); return nx(); }
+"""
+
+YAMORI_EXTRA = r"""
+    for (uint32_t a = 0x%(MD)xu; a < 0x%(MD)xu + 0x40u; a += 4u) w32(a, pf());
+    for (uint32_t a = 0x%(QP)xu; a < 0x%(QP)xu + 0x100u; a += 4u) w32(a, pf());
+    for (uint32_t a = 0x%(WK)xu; a < 0x%(WK)xu + 0x100u; a += 4u) w32(a, pf());
+    for (uint32_t k = 0; k < 2u; ++k) w32(0x%(WK)xu + 0x80u * k + 0x4Cu, small(8) == 0 ? (uint32_t)nx() : 0x%(LAY)xu + 0x200u * small(2u));
+    for (uint32_t k = 0; k < 2u; ++k) w32(0x%(LAY)xu + 0x200u * k + 0x134u, 0x%(QP)xu + 0x10u * small(16u));
+    for (uint32_t a = 0x146C1C0u; a < 0x146C200u; a += 4u) w32(a, pf());
+    for (uint32_t a = 0x1E0F40u; a < 0x1E0F50u; a += 4u) w32(a, small(8) ? fbits(((float)(int32_t)small(5) - 2.0f) * 0.5f) : pf());
+    for (uint32_t a = 0x1E1020u; a < 0x1E1030u; a += 4u) w32(a, pf());
+    {   // the sentinel: a yaw, the low band, -6.1 or anything
+        const uint32_t k = small(6);
+        w32(0x146C1E0u, k == 0 ? fbits(14.0f + 45.0f * (float)small(9)) : (k == 1 ? 0xC0C33333u : (k == 2 ? 0x3FB33333u : pf())));
+    }
+    // the tables: four sector ids and two yaws (0x18 apart); band, sector, -, yaw (0x10 apart)
+    for (uint32_t k = 0; k < 4u; ++k)
+    {
+        for (uint32_t i = 0; i < 4u; ++i) w32(0x1466F40u + 0x18u * k + 4u * i, small(10) == 0 ? (uint32_t)nx() : small(17));
+        w32(0x1466F40u + 0x18u * k + 0x10u, small(8) == 0 ? (uint32_t)nx() : small(16));
+        w32(0x1466F40u + 0x18u * k + 0x14u, small(8) == 0 ? (uint32_t)nx() : (uint32_t)((int32_t)small(16) - 4));
+    }
+    for (uint32_t k = 0; k < 22u; ++k)
+    {
+        w32(0x1466FA0u + 0x10u * k, small(10) == 0 ? (uint32_t)nx() : small(6));
+        w32(0x1466FA0u + 0x10u * k + 4u, small(10) == 0 ? (uint32_t)nx() : small(17));
+        w32(0x1466FA0u + 0x10u * k + 0xCu, small(8) == 0 ? (uint32_t)nx() : (uint32_t)((int32_t)small(16) - 4));
+    }
+    setArg(c, 5, arg32(0x%(OUT)xu + 0x10u * small(8u)));
+    setArg(c, 6, small(2) ? 0u : (small(4) ? 1u : nx()));
+    setArg(c, 7, small(2) ? 0u : (small(4) ? 1u : nx() << 32));
+""" % dict(MD=YMD, QP=YQP, WK=YWK, LAY=YLAY, OUT=YOUT)
+
+YAMORI_RESULTS = {0x13CFAE8: 'sx64(0x%xu + 16u * small(4u) - 0x41C4u)' % YMD, 0x1455F80: 'sx64(0x%xu + 0x80u * small(2u) - 0x4030u)' % YWK,
+                  0x1BE458: 'angle(ctx)', 0x1B9A58: 'rows(ctx)', 0x137C310: 'small(3) ? 3u : (small(2) ? nx() : (uint64_t)small(5))',
+                  0x108E8B8: 'fRes(ctx)', 0x1B7B60: 'fRes(ctx)'}
+yspec = C.spec(YAMORI_RESULTS, {4: 'nx()'},
+               [(YOUT, 0x100), (YMD, 0x40), (YWK, 0x100), (YLAY, 0x400), (YQP, 0x100), (0x146C1C0, 0x40), (0x1E0F40, 0x10),
+                (0x1E1020, 0x10), (0x1466F40, 0x1C0)],
+               YAMORI_EXTRA, frame=[(0x110, 0xC0)], kframe=0, rg=(2, 3), rf=(0,))
+yspec = yspec.replace('static const int kResultsG[]', YAMORI_SETUP + 'static const int kResultsG[]', 1)
+FUNCS['yamori'] = dict(gen='gamecore_sub_0140B8B0_0x140b8b0', native='gb8y::attackPoint', entry=0x140b8b0, frame=0x110, data=[],
+                       spec=yspec, never={}, core='gb8_yamori.h', mutants={
+    1: ('const int32_t h = static_cast<int32_t>(v + (v >> 31)) >> 1;', 'const int32_t h = static_cast<int32_t>(v) >> 1;'),
+    2: ('return (v & 1u) ? FPU_ADD_S(f, odd) : FPU_ADD_S(f, even);', 'return (v & 1u) ? FPU_ADD_S(f, even) : FPU_ADD_S(f, odd);'),
+    3: ('m.put32(sp + 0xF8u, bits(ctx->f[20]));', ''),
+    4: ('set(16, 0u);', ''),
+    5: ('set(21, s5);', ''),
+    6: ('m.put64(sp + 8u, pz);', 'm.put64(sp + 8u, pz ^ 1u);'),
+    7: ('u.vf4 = sel(m.q(sp), vf0, mW());', 'u.vf4 = m.q(sp);'),
+    8: ('set(5, x(sp + 0x20u));', ''),
+    9: ('if (choice != 0u)', 'if (static_cast<uint32_t>(choice) != 0u)'),
+    10: ('const uint32_t lay = m.u32(static_cast<uint32_t>(work) + 0x407Cu);', 'const uint32_t lay = m.u32(static_cast<uint32_t>(work) + 0x4078u);'),
+    11: ('m.put32(sp + 0x74u, 0u);', ''),
+    12: ('ctx->f[13] = m.f(sp + 0x78u);', 'ctx->f[13] = m.f(sp + 0x74u);'),
+    13: ('ctx->f[22] = f22;', ''),
+    14: ('f0 = FPU_MUL_S(f0, fl(0x42652EE0u));', 'f0 = FPU_MUL_S(f0, fl(0x42652EE1u));'),
+    15: ('const bool below = FPU_C_OLE_S(f3, f2);', 'const bool below = FPU_C_OLT_S(f3, f2);'),
+    16: ('if (below && FPU_C_OLE_S(f2, f1))', 'if (below && FPU_C_OLT_S(f2, f1))'),
+    17: ('f0 = fl(0x43B18000u); // 355', 'f0 = fl(0x43B20000u); // 355'),
+    18: ('f1 = fl(0x43B40000u); // 360', 'f1 = fl(0x43B30000u); // 360'),
+    19: ('if (FPU_C_EQ_S(f20, m.f(kSentinel)))', 'if (FPU_C_EQ_S(f0, m.f(kSentinel)))'),
+    20: ('if (FPU_C_OLE_S(f1, fl(0u)))', 'if (FPU_C_OLT_S(f1, fl(0u)))'),
+    21: ('float f = FPU_CVT_S_W(s1 + 1);', 'float f = FPU_CVT_S_W(s1);'),
+    22: ('v1 = s1 < 5 ? 1u : 0u;', 'v1 = s1 < 4 ? 1u : 0u;'),
+    23: ('v0 = ~0ull;', 'v0 = 0xFFFFFFFFull;'),
+    24: ('|| m.u32(a2 + 0xCu) == s0u)', ')'),
+    25: ('if (a3 >= 4u)', 'if (a3 >= 3u)'),
+    26: ('set(7, a3);', ''),
+    27: ('f20 = FPU_MUL_S(f, fl(0x3F000000u));', 'f20 = f;'),
+    28: ('if (static_cast<int32_t>(m.u32(e)) == s1 && m.u32(e + 4u) == s0u)', 'if (m.u32(e + 4u) == s0u)'),
+    29: ('if (n >= 22u)', 'if (n >= 21u)'),
+    30: ('set(17, static_cast<uint64_t>(static_cast<int64_t>(s1)));', ''),
+    31: ('ctx->f[12] = FPU_MUL_S(FPU_NEG_S(f20), fl(0x3C8EFA35u));', 'ctx->f[12] = FPU_MUL_S(f20, fl(0x3C8EFA35u));'),
+    32: ('u.vf6 = _mm_castsi128_ps(ctx->r[4]);', 'u.vf6 = _mm_set1_ps(f);'),
+    33: ('m.put32(sp + 0x6Cu, 0x3F800000u);', ''),
+    34: ('h = FPU_ADD_S(h, f22);', ''),
+    35: ('m.put32(out + 0xCu, 0x3F800000u);', ''),
+    36: ('v1 = 3u;', ''),
+    37: ('ctx->f[15] = fl(0x3F800000u);', 'ctx->f[15] = fl(0u);'),
+    38: ('set(5, 5u);', 'set(5, 4u);'),
+    39: ('ctx->f[21] = m.f(sp + 0x100u);', 'ctx->f[21] = f21;'),
+    40: ('ctx->f[20] = fl(0x3F800000u);', ''),
+})
+
 G.FUNCS = FUNCS
 _build = gb7_check._build
 
