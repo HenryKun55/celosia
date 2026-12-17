@@ -32,9 +32,9 @@
 #include "a9sweep.h"
 #include "d1_native.h"
 
-namespace decomp_hot47i
+namespace motion_change
 {
-    void motionChange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // the whole function (round 47)
+    void run(uint8_t *block, R5900Context *c, PS2Runtime *rt); // the match path as host C++ (round NB35, motion_change.cpp)
 }
 
 namespace decomp_motionpredict
@@ -143,9 +143,9 @@ namespace decomp_motionpredict
                 std::fprintf(stderr, "[motionpredict] %llu calls, %llu matched (recompiled)\n", static_cast<unsigned long long>(g_stats.calls),
                              static_cast<unsigned long long>(g_stats.matches));
         }
-        // Round 47: a match natively too (decomp_hot47i.cpp).
+        // A match: motion_change.cpp (round NB35; round 47's decomp_hot47i.cpp before).
         if (match)
-            return decomp_hot47i::motionChange(rdram, ctx, runtime); // (NB11: hotlist47's read and the recompiled code gone)
+            return motion_change::run(rdram, ctx, runtime); // (NB35: host C++, motion_change.cpp)
         SET_GPR_U64(ctx, 2, 0u);
         returnTo(ctx);
     }
@@ -158,7 +158,7 @@ D1_ALIAS(0x010CF210u, manager_sub_010CF210, decomp_motionpredict::predictSw, dec
 // ---- Round D2 (switch d1native, d1_native.h): manager_sub_010CF210 as native C++ ---------------------------------------------
 // The default path (motion on, no stats): the two link searches as a typed core on d1::Mem (the handles' tables, the
 // relocated words read from the live code words as sotc_decomp::relocated does). No match: v0 = 0 (nothing else written,
-// as the old body). A match: the old body's own match path (decomp_hot47i::motionChange, or the recompiled code with
+// as the old body). A match: the old body's own match path (motion_change::run since NB35, or the recompiled code with
 // hotlist47 off), entered before anything is written. Motion off or the stats on: the old body.
 namespace decomp_motionpredict
 {
@@ -233,7 +233,7 @@ namespace decomp_motionpredict
         ++c_d1Predict.n;
         const uint32_t chara = GPR_U32(ctx, 5), motion = GPR_U32(ctx, 7), target = GPR_U32(ctx, 8);
         if (d2p::anyMatchCore(d1::Mem{rdram}, chara, motion, target))
-            return decomp_hot47i::motionChange(rdram, ctx, runtime); // (NB11: hotlist47's read and the recompiled code gone)
+            return motion_change::run(rdram, ctx, runtime); // (NB35: host C++, motion_change.cpp)
         SET_GPR_U64(ctx, 2, 0u);
         returnTo(ctx);
     }
