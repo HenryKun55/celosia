@@ -9,14 +9,16 @@ S=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch
 mkdir -p $W
 for f in $WT/tools/valkit/*; do
   b=$(basename $f)
-  [ -f $W/$b ] && continue
-  sed -E "s#^( *)W=/Users/[^ ]*/build/agent-scratch/[a-z0-9]+#\1W=$W#" $f > $W/$b
+  [ -f $W/$b ] && [ -z "$KIT_FORCE" ] && continue
+  # (GB8: valkit is NB26's kit; besides W= it names NB26's scratch, its worktree's tools/ and the nb26 Vita3K trees: all pointed
+  # at this round, the default tree gb8; its first boss run died on run.sh's D= into a scratch that no longer exists)
+  sed -E "s#^( *)W=/Users/[^ ]*/build/agent-scratch/[a-z0-9]+#\1W=$W#; s#/Users/flaviohenrique/Documents/workspace/games/sotc/.claude/worktrees/agent-[a-z0-9]+/build/agent-scratch/nb26#$W#g; s#/Users/flaviohenrique/Documents/workspace/games/sotc/.claude/worktrees/agent-[a-z0-9]+/tools/#$WT/tools/#g; s#agent-scratch/nb26/#agent-scratch/gb8/#g; s#T3:-nb26#T3:-gb8#g; s#nb26\*\)#gb8*)#g; s#an nb26 tree#a gb8 tree#g" $f > $W/$b
 done
 for f in $WT/tools/gb8kit/*.sh $WT/tools/gb8kit/*.py; do
   b=$(basename $f)
   sed -E "s#/Users/flaviohenrique/Documents/workspace/games/sotc/.claude/worktrees/agent-[a-z0-9]+/build/agent-scratch/gb[0-9]+#$W#g; s#agent-a82939a772cb155a7#$(basename $WT)#g" $f > $W/$b
 done
-cp -n $S/shared/cards/Mcd001-console.ps2 $S/shared/cards/Mcd001-m7.ps2 $W/
+cp -n $S/shared/cards/Mcd001-console.ps2 $S/shared/cards/Mcd001-m7.ps2 $W/ || true   # (macOS cp -n fails when they exist)
 [ -d $W/vitagl ] || cp -R ${VITAGL_FROM:?} $W/vitagl
 if [ ! -d $WT/PS2Recomp/ps2xRuntime/vita/art_local ]; then
   cp -R ${ART_FROM:?} $WT/PS2Recomp/ps2xRuntime/vita/art_local
