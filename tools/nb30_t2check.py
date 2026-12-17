@@ -385,6 +385,8 @@ def build(tmp, mutant, opt, covflags=False):
             assert gather.count(x) == 1, 'mutant %d: text not found once (%d)' % (mutant, gather.count(x))
             gather = gather.replace(x, y, 1)
     for t, i in DECISIONS:
+        if mutant and gather.count(t) == 0: # (the mutant changed or removed this decision's text: not counted)
+            continue
         assert gather.count(t) == 1, 'decision text %r' % t
         gather = gather.replace(t, 'dcov(%d, %s)' % (i, t), 1)
     if os.environ.get('NB30_NOCLAMP'): # (bench experiment only: where the solver's time goes)
@@ -461,8 +463,11 @@ def main():
             e = dict(os.environ)
             if a.cov:
                 e['LLVM_PROFILE_FILE'] = os.path.join(tmp, 'p%d.profraw' % i)
-            return subprocess.run(['nice', '-n', '20', exe, str(per[i]), str(a.seed * 101 + i), str(0 if a.bench else i % 2), '1' if a.bench else '0'],
-                                  capture_output=True, text=True, env=e).stdout
+            p = subprocess.run(['nice', '-n', '20', exe, str(per[i]), str(a.seed * 101 + i), str(0 if a.bench else i % 2), '1' if a.bench else '0'],
+                               capture_output=True, text=True, env=e)
+            if p.returncode != 0: # (a job that crashed or exited early: its cases are lost, the run fails)
+                return p.stdout + '\nJOBFAIL %d rc %d\n' % (i, p.returncode)
+            return p.stdout
         with ThreadPoolExecutor(a.jobs) as ex:
             outs = list(ex.map(job, range(a.jobs)))
         if a.cov:
@@ -479,9 +484,13 @@ def main():
     br = [[0, 0] for _ in names]
     dec = [[0, 0] for _ in range(8)]
     bench = [0, 0.0, 0.0, 0]
+    jobfail = 0
     for o in outs:
         for line in o.splitlines():
-            if line.startswith('DIFF') or line.startswith('OUT'):
+            if line.startswith('JOBFAIL'):
+                print(line)
+                jobfail += 1
+            elif line.startswith('DIFF') or line.startswith('OUT'):
                 print(line)
             elif line.startswith('RESULT'):
                 tot = [x + int(y) for x, y in zip(tot, line.split()[1:])]
@@ -521,7 +530,9 @@ def main():
     print('  old body branch ways never reached: %s' % (', '.join('%s %s' % m for m in missed) if missed else 'none'))
     print('  decision branch ways never reached: %s' % (', '.join('%d %s' % m for m in dmiss) if dmiss else 'none'))
     print('nb30_t2check%s: %d cases, %d differ' % (' (mutant %d)' % a.mutant if a.mutant else '', done, bad))
-    fail = bad or outside or (not a.mutant and (missed or dmiss or (a.cases >= 40000 and acc < 20000)))
+    if jobfail:
+        print('nb30_t2check: %d job(s) crashed or exited early' % jobfail)
+    fail = jobfail or bad or outside or (not a.mutant and (missed or dmiss or (a.cases >= 40000 and acc < 20000)))
     sys.exit(1 if fail else 0)
 
 
