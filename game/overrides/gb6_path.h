@@ -64,6 +64,9 @@ namespace gb6p
         PS2_FORCE_INLINE uint32_t u32(uint32_t a) const { return READ32(a); }
         PS2_FORCE_INLINE int32_t s32(uint32_t a) const { return static_cast<int32_t>(READ32(a)); }
         PS2_FORCE_INLINE int32_t s16(uint32_t a) const { return static_cast<int16_t>(READ16(a)); }
+        PS2_FORCE_INLINE uint32_t u16(uint32_t a) const { return READ16(a); }
+        PS2_FORCE_INLINE uint32_t u8(uint32_t a) const { return READ8(a); }
+        PS2_FORCE_INLINE void put8(uint32_t a, uint8_t v) const { WRITE8(a, v); }
         PS2_FORCE_INLINE uint64_t u64(uint32_t a) const { return READ64(a); }
         PS2_FORCE_INLINE float f(uint32_t a) const { return fl(READ32(a)); }
         PS2_FORCE_INLINE __m128 q(uint32_t a) const { return _mm_castsi128_ps(READ128(a)); } // (the address's low 4 bits dropped)

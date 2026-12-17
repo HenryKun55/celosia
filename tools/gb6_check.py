@@ -10,7 +10,7 @@ bit; the end state compares all of VU0, Q, the status and fcr31 the same way), a
   - the path work's fields, the object's quaternion, the layout's position pointer, the area table at 0x12010c8 and the records
     getPointData answers drawn so that every way of every test comes (radii, angles, modes, counts, the table's keys).
 
-usage: gb6_check.py pass [--cases N] [--seed S] [--jobs J] [--mutant K | --mutants] [--bench]
+usage: gb6_check.py pass|matrix|module|all [--cases N] [--seed S] [--jobs J] [--mutant K | --mutants] [--bench]
 """
 import os
 import sys
@@ -138,11 +138,127 @@ spec = spec.replace('static const int kResultsG[]', SETUP + 'static const int kR
 
 FUNCS = {}
 # each mutant a real change of behaviour (a text must occur once in gb6_path.h)
-MUTANTS = {}
+MUTANTS = {
+    1: ('if (static_cast<uint64_t>(sx(n)) < 2u)', 'if (static_cast<uint64_t>(sx(n)) < 3u)'),                         # the legs' test from 3 points
+    2: ('m.put32(sp + 0x14u, 0u);', ''),                                                                              # d's height kept
+    3: ('FPU_C_OLT_S(f2, f3)', 'FPU_C_OLT_S(f3, f2)'),                                                                # the legs' order
+    4: ('m.u32(pw + 0x394u) != 0u', 'm.u32(pw + 0x398u) != 0u'),                                                      # the "past at once" flag
+    5: ('FPU_C_EQ_S(m.f(pw + 0x3F4u), 0.0f)', 'FPU_C_OLE_S(m.f(pw + 0x3F4u), 0.0f)'),                                  # mode 0's test
+    6: ('setLo(t0r, ob64);', 'setLo(t0r, lay64);'),                                                                   # chkAttainExecOffsetData's t0
+    7: ('fl(0x40490FDAu)', 'fl(0x40490FDBu)'),                                                                        # the angle limit's pi
+    8: ('m.putq(sp + 0x60u, vf0);', ''),                                                                              # the frame's translation row
+    9: ('vf16 = sel(vf16, PS2_VSUB_K(1, 1, acc, PS2_VMUL_K(1, 0, vf10, bc<3>(vf11))), mXyz());', 'vf16 = sel(vf16, PS2_VADD_K(1, 1, acc, PS2_VMUL_K(1, 0, vf10, bc<3>(vf11))), mXyz());'),  # the rotation's sign
+    10: ('u.vf4 = sel(m.q(posp), vf0, mW());', 'u.vf4 = m.q(posp);'),                                                  # the position's w
+    11: ('m.put32(s3 + 0xCu, 0x3F800000u);', 'm.put32(s3 + 0xCu, 0x3F000000u);'),                                     # the point's w
+    12: ('FPU_C_OLE_S(FPU_ABS_S(f2), m.f(pw + 0x3D0u))', 'FPU_C_OLE_S(f2, m.f(pw + 0x3D0u))'),                          # the height's sign
+    13: ('ctx->r[a2r] = ctx->r[v1r]; // movn: v1\'s 128 bits', 'setLo(a2r, static_cast<uint64_t>(sx(next)));'),          # a2's upper half
+    14: ('m.s32(pw + 0x3C40u) > 0))', 'm.s32(pw + 0x3C40u) >= 0))'),                                                  # the wide test's count
+    15: ('const uint64_t from = 0u < a3w ?', 'const uint64_t from = 1u < a3w ?'),                                      # the wide test's first end
+    16: ('m.put16(s3 + 0x18u, 1u);', 'm.put16(s3 + 0x18u, 2u);'),                                                      # the last point's mark
+    17: ('kAreaTable + idx * 0x98u', 'kAreaTable + idx * 0x90u'),                                                      # the area's size
+    18: ('} while (t0 < static_cast<uint64_t>(sx(a3 - 1u)));', '} while (t0 <= static_cast<uint64_t>(sx(a3 - 1u)));'),  # one point more shifted
+    19: ('m.put16(a2 - 8u, 0u);', ''),                                                                                 # the shifted point's mark kept
+    20: ('if (mode == 0u && m.u32(pw + 0x380u) == 0u)', 'if (m.u32(pw + 0x380u) == 0u)'),                              # the end flag's mode
+    21: ('ctx->r[8] = c0;', ''),                                                                                       # t0's 128 bits
+    22: ('u.q = ps2VuRsqrt(status, lane3(vf0), lane3(u.vf7));', 'u.q = 1.0f / std::sqrt(lane3(u.vf7));'),               # Q and the status
+    23: ('acc = sel(acc, PS2_VADD_K(1, 1, acc, PS2_VMUL_K(1, 1, u.vf7, bc<1>(v6))), mX());', 'acc = sel(acc, PS2_VADD_K(1, 1, acc, PS2_VMUL_K(1, 1, u.vf7, bc<3>(v6))), mX());'),  # w for y in the dot
+    24: ('u.vf28 = sel(u.vf28, PS2_VSUB(u.vf28, u.vf28), mW());', ''),                                              # vf28.w kept
+    25: ('call(kAttain, 0x01430D2Cu);', 'call(kAttain, 0x01430D28u);'),                                                # a return address
+    26: ('setLo(a1r, static_cast<uint64_t>(sx(static_cast<uint32_t>(a1))));', 'setLo(a1r, 0u);'),                      # getPointData's a1
+}
 FUNCS['pass'] = dict(gen='gamecore_sub_014307E8_0x14307e8', native='gb6p::passPoint', entry=0x14307e8, frame=0x1D0, data=[], spec=spec,
                      never={}, mutants=MUTANTS)
 
+# ------------------------------------------------------------------ gb6_more.h: iosGetMatrixFromDirPosi, isysMoveModuleObj
+MO = 0x00700000    # the matrix out / the isys object
+MS = 0x00710000    # the position / the module
+ML = 0x00720000    # the object's group slots (0x10 apart)
+MC = 0x00730000    # the waiting chains' nodes (0x10 apart: +4 the owner, +0xc the next)
+MW = 0x00740000    # the owners (+4, +0xd)
+ME = 0x00750000    # the module's entries (0x10 apart, +0xe in use)
+MI = 0x00760000    # the module's id list
+MD = 0x00770000    # the object's table (0x10 apart, +4 the entry pointer)
+
+MATRIX_SETUP = r"""
+static uint32_t pickq() { return small(8) ? fbits(((float)(int32_t)small(5) - 2.0f) * 0.5f) : fnum(); }
+// GetQuaternionFromDir: its quaternion at a0 (the caller's frame: sp)
+static uint64_t quatOut() { for (uint32_t i = 0; i < 16u; i += 4u) w32(g_sp0 - 0x30u + i, pickq()); ++g_paths[5]; return nx(); }
+"""
+MATRIX_EXTRA = r"""
+    for (uint32_t i = 0; i < 0x100u; i += 4u) w32(0x%(MS)xu + i, pickq());
+    setArg(c, 7, arg32(0x%(MS)xu + 4u * small(16u)));
+    if (small(8) == 0) setArg(c, 7, arg32(0x%(MO)xu + 0x30u)); // the position in the matrix's last row
+""" % dict(MS=MS, MO=MO)
+mspec = C.spec({0x11358C0: 'quatOut()'}, {4: 'arg32(0x%xu + 16u * small(4u))' % MO, 5: 'nx()', 6: 'nx()', 8: 'nx()'},
+               [(MO, 0x100), (MS, 0x100)], MATRIX_EXTRA, frame=[(0x30, 0x10)], kframe=0, rg=(2,), rf=(0,))
+mspec = mspec.replace('static const int kResultsG[]', MATRIX_SETUP + 'static const int kResultsG[]', 1)
+FUNCS['matrix'] = dict(gen='iosGetMatrixFromDirPosi_0x1133888', native='gb6m::matrixFromDirPosi', entry=0x1133888, frame=0x30, data=[],
+                       spec=mspec, never={}, core='gb6_more.h', mutants={
+    1: ('m.put32(out + 0x3Cu, 0x3F800000u);', ''),                                                    # the position's w
+    2: ('SET_GPR_U64(ctx, 7, GPR_U64(ctx, 8));', ''),                                                 # t0 not passed on
+    3: ('m.putq(out + 0x30u, vf0);\n        m.putqi(out + 0x30u, m.qi(pos));', 'm.putqi(out + 0x30u, m.qi(pos));\n        m.putq(out + 0x30u, vf0);'),  # the order
+    4: ('ctx->f[0] = 1.0f;', ''),                                                                     # f0
+    5: ('gb6p::quatRows(m, u, vf0, m.q(sp), out);', 'gb6p::quatRows(m, u, vf0, m.q(sp + 0x10u), out);'),  # the quaternion's place
+})
+
+MODULE_EXTRA = r"""
+    const uint32_t o = 0x%(MO)xu, md = 0x%(MS)xu;
+    w32(0x1E0ED4u, (uint32_t)nx());
+    w32(o, (uint32_t)nx());
+    w32(o + 0x2Cu, (uint32_t)nx());
+    w32(o + 0x24u, small(5) == 0 ? 0u : 0x%(ML)xu + 0x10u * small(4u));
+    w32(o + 0x28u, 0x%(MD)xu + 0x10u * small(4u));
+    w8(md + 0xCu, (uint8_t)(small(3) == 0 ? 0u : small(4u)));
+    const uint32_t first = r32(md + 0xCu) & 0xFFu, skip = first ? first + 1u : 2u;
+    w32(md + 0x24u, small(6) == 0 ? skip : skip + 1u + small(6u)); // (fewer than skip: the slot loop runs 2^32 times, the generated code too)
+    w32(md + 0x28u, 0x%(ME)xu + 0x10u * small(4u));
+    w32(md + 0x1Cu, small(6) == 0 ? 0u : small(7u));
+    w32(md + 0x20u, 0x%(MI)xu + 4u * small(4u));
+    w32(md + 0x10u, (uint32_t)nx());
+    for (uint32_t k = 0; k < 32u; ++k)
+    {
+        w16(0x%(ME)xu + 0x10u * k + 0xEu, (uint16_t)(small(3) == 0 ? 0u : (uint32_t)nx()));
+        w32(0x%(ML)xu + 0x10u * k + 8u, small(4) == 0 ? 0u : (uint32_t)nx());
+        w32(0x%(ML)xu + 0x10u * k + 4u, small(3) == 0 ? 0u : 0x%(MC)xu + 0x10u * small(32u));
+        w32(0x%(MC)xu + 0x10u * k + 4u, 0x%(MW)xu + 0x10u * small(32u) + (small(8) == 0 ? small(16u) : 0u));
+        w32(0x%(MC)xu + 0x10u * k + 0xCu, small(3) == 0 ? 0u : 0x%(MC)xu + 0x10u * small(32u));
+        w32(0x%(MI)xu + 4u * k, small(8) ? small(32u) : (uint32_t)nx());
+    }
+""" % dict(MO=MO, MS=MS, ML=ML, MC=MC, MW=MW, ME=ME, MI=MI, MD=MD)
+dspec = C.spec({0x1B44D8: 'nx()'}, {4: 'arg32(0x%xu)' % MO, 5: 'arg32(0x%xu)' % MS},
+               [(MO, 0x40), (MS, 0xC), (MS + 0x10, 0x4), (MS + 0x20, 0x4), (ML, 0x200), (MC, 0x200), (MW, 0x210), (ME, 0x200), (MI, 0x80), (MD, 0x200), (0x1E0ED0, 0x10)],
+               MODULE_EXTRA, frame=[], kframe=0, rg=(2,))
+FUNCS['module'] = dict(gen='isysMoveModuleObj_0x1b4c20', native='gb6m::moveModuleObj', entry=0x1b4c20, frame=0x20, data=[], spec=dspec,
+                       never={}, core='gb6_more.h', mutants={
+    1: ('m.u32(obj + 0x2Cu) & 0xDFFFFFFFu', 'm.u32(obj + 0x2Cu) & 0xFFFFFFFFu'),                    # the flag kept
+    2: ('const uint32_t skip = first != 0u ? first + 1u : 2u;', 'const uint32_t skip = first + 1u;'),  # index 0's skip
+    3: ('m.put8(owner + 0xDu, 1u);', 'm.put8(owner + 0xDu, 2u);'),                                    # the owner's wake
+    4: ('m.put32(node + 0xCu, 0u);', ''),                                                             # the node's link kept
+    5: ('                        slot += 0x10u;\n', ''),                                              # the slot not advanced
+    6: ('v0 = table + (m.u32(ids) << 4);', 'v0 = table + (m.u32(ids) << 3);'),                         # the entry stride
+    7: ('SET_GPR_U64(ctx, 11, 0u);', ''),                                                             # t3
+    8: ('uint32_t n = m.u32(mod + 0x1Cu) - 1u;', 'uint32_t n = m.u32(mod + 0x1Cu) - 2u;'),              # one id less
+    9: ('m.put32(owner + 4u, m.u32(kWaitTag));', 'm.put32(owner + 4u, 0u);'),                          # the owner's tag
+})
+
 G.FUNCS = FUNCS
+
+# every gb6_*.h in the driver's include directory (gb6_more.h includes gb6_path.h); FUNCS[fn]['core'] the header under test
+_build = G.build
+
+
+def _gb6_build(tmp, name, mutant, opt):
+    import glob
+    import shutil
+    inc = os.path.join(tmp, 'inc')
+    os.makedirs(inc, exist_ok=True)
+    G.CORE = FUNCS[name].get('core', 'gb6_path.h')
+    for h in glob.glob(os.path.join(G.WT, 'game/overrides/gb6_*.h')):
+        shutil.copy(h, inc)
+    return _build(tmp, name, mutant, opt)
+
+
+G.build = _gb6_build
 
 if __name__ == '__main__':
     G.main()
