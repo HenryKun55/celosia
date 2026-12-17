@@ -117,7 +117,17 @@ nb11_retire --check "251 functions, 0 paths left", nb11_retire --dead "1200 name
 
 ## 5. Vita3K (240 MHz, muted, ../vita3k-celosia-zl6, shared/v3klock.sh; the user's order: boss route + 1 Load Game boot)
 
-__VITA3K__
+Host load 4-14 (quiet for once).
+
+- **zl6b boss route (boss_zl6b_1)**: the kill (boss dead state 1 at frame 8 019; zl6a 8 454, zl5b 7 916) and the death to the
+  shrine, frame 77 780 in 2 400 s, 0 Unhandled, 0 x1dead, 0 floor, 0 Vita3K crash words. Sheets (build/agent-scratch/zl6-kit/
+  sheets): the ground and Agro, Valus's fur, the white flash, "Raise thy courage to defeat it", the shrine, Wander waking and
+  climbing, standing at the shrine: right.
+- **zl6b Load Game boot (bl3_zl6b_1_1)**: OK on the first try (last 15 s 360 frames, 1 800 in 60 s), 0 Unhandled, 0 hang, 0 stalls;
+  title -> Load Game -> the shrine with Wander and Agro: right.
+- heap_gate OK in both (alloc fails 0, arena peak 94.0 MB).
+- zl6a (with _strtod_r native) also passed both before the skip: boss kill at 8 454, frame 75 678; boot OK (531 frames last 15 s).
+- A/B zl6b vs zl5b: not run (the user's fast-validation order: boss route + 1 boot only).
 
 ## 6. Left
 
@@ -126,4 +136,4 @@ __VITA3K__
 - The printf family: a harness that runs slot::dyn output callbacks and DIntr / EIntr.
 - midentry's real mid entries (0109C5B0 / 0109C610, 0141D188, the three unresolved tables).
 - GAMEUTIL -> 0x10849C0 inside native manager_sub_01084978 (badEntry if ever run).
-- A/B zl6b vs zl5b on a quiet host.
+- A/B zl6b vs zl5b (not run: fast-validation order).
