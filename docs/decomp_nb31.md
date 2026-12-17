@@ -10,7 +10,7 @@ proofs), tools/nb31kit/val.sh (the Vita3K runs), tools/nb31kit/filemarks.py (gra
 - **PF13's direct GetCharacterClass was not exact (NB30 section 5).** Its body was D1's core, which writes only v0; since round
   NB22 the slot holds leaves_core::characterClass, the exact body, which also writes v1 (9, or type ^ 0x16), a0 (the type byte),
   a1 (object + 0x90) and, for type 0x16, v0's high half (movz copies all 128 bits of a1). The caller at 0x10f090c passes v1 on.
-  Fixed (section 2); proven against the PS2 body (section 3); the Vita3K check: @PF13CC@.
+  Fixed (section 2); proven against the PS2 body (section 3); the Vita3K check: 9.80 M GetCharacterClass calls compared in the PF13-alone run, 0 differ (NB30: 8.87 M differ).
 - **The other PF13 targets** were read against their current slot holders (section 4): no other body was proven against a core
   that has since changed what it writes. Two findings: SCRH / SCRW had no caller left (nb_inline.h reads the two words inline):
   dead bodies, deleted; ATTRADR's `d1::on()` test was redundant (the slot's attributeAdrSw has not read it since NB11).
@@ -114,12 +114,29 @@ after, the check's verdicts; whether the call went direct (no callGuest) exactly
   once): as before 7.6 ns, now 8.7 ns a call (runs 6.2-7.6 / 7.1-8.7 over the round). In this harness the path as before is a lean
   stand-in (no real callGuestFnBody, a one-load where()); the direct path pays PF13's gate (the switch mask, the frame check, the
   slot test) as PF13's other targets do. On the Vita the path as before also runs where() (a cross-unit call), the runtime's
-  callGuest (table bounds, the host-stack floor, the jump serial) and the entry's indirect call: @THUMB@. The callbacks run only in
+  callGuest (table bounds, the host-stack floor, the jump serial) and the entry's indirect call. In the nb31a ELF (Thumb-2, read, not timed): the path as before is slot::dyn (0x668 bytes: a bl to where(), the register stores, the table lookup, a blx to the entry, which reads the registers again and calls the native: two calls and an indirect one before the native); strandCallback (0x556 bytes) reaches the native with a direct bl after the address compares (a binary tree of at most 4), the slot test, begin's tests and the same register stores, and one memset call (32 bytes: f12-f19 = 0; dyn stores them with two vst1). Fewer calls and no indirect call on the Vita; the memset is a small item left (section 8). No console or Vita3K timing of this path (it runs only in the demos). The callbacks run only in
   the demos (the cut-scenes with nico_setPlayerDemoAdditionClothCollision*), once per point of Wander's mantle.
 
 ## 6. Builds, gates, Vita3K
 
-@BUILD@
+Build nb31a (buildA.sh, synced at efbd70f1, 0 dirty; waited ~25 min for a shared slot): **0 errors, 0 overlap, 0 sp-based
+:128/:256 NEON accesses (of 1 999), room 0x1e000, PS2X_VITA_RELA OFF** (CMakeCache), relcheck: no packed velf. Art (art_local):
+**13 of 13 files byte-equal** to install-gp1, 0 missing. Tree checks: section 7. md5: nb31a.vpk 06459b07fda21e1dfcf37e657ca10a18,
+nb31a.elf b78b3d987088398b23b1afd589ff9110, nb31a.eboot f7fb00445e079fa9d2a8ab0e3fb587dc.
+
+Vita3K (240 MHz, muted, tree ../vita3k-celosia-nb31, V3K_CAP_MB 5120, every run inside shared/v3klock.sh; tools/nb31kit/val.sh,
+val2.sh; the lock was held by other rounds ~55 min before the first run and ~70 min before the last):
+
+| run | result |
+|---|---|
+| boss_nb31a (the boss route, SOTC_T2_LOG=600) | 2 400 s, frame 70 724, **unh 0**, x1dead 0, v3k-crash 0; Valus killed, the death sequence, the save prompt, the shrine (sheet: Wander standing in the shrine, the mantle right); [t2b] dyn-strands 2 a frame (14 in 30 frames), declined 0 |
+| bl3_nb31a_1_1 (Load Game boot) | booted on the first try, in game at the shrine (85 s, 3 020 frames, 27.6 fps) |
+| boss_nb31a_pf13 (SOTC_PF13_CHECK=1 SOTC_PF13_PROBE=1 alone) | 2 400 s, frame 24 947 (check mode ~10 fps: still fighting Valus at the end), unh 0; **69 236 753 compared, 0 differ**: layoutclass 14 235 932, groupnext 7 552 647, **charclass 9 804 433**, sin 3 396 527, cos 3 399 252, thissub 4 370 431, attradr 7 339 717, ftoi4 3 395 168, delunlock 2 487 390, letter 7 748 728, letterrecv 5 506 528, every one 0 differ. strandcb: no call (the route never reached a cut-scene at check-mode speed) |
+| boss_nb31a_cb (val2.sh: the same check + probe, every PF13 target off but strandcb, so the route runs at the plain speed) | 2 405 s, frame 72 103, unh 0, the kill and the shrine; **strandcb 24 481 compared, 0 differ** (frames 13 300-13 900: the cut-scene of Wander waking in the shrine after the save prompt, 29.7-37.6 direct calls a frame, fallback 0); every other target 0 direct (all through the slot, as switched) |
+
+heap_gate: alloc fails 0 on all four runs (arena peak 85-100 MB). fcheck: flight recorders whole, no gaps. Sheets in the kit:
+boss_nb31a.png, bl3_nb31a_1_1.png, boss_nb31a_pf13.png (the fight, picture right), boss_nb31a_cb.png and boss_nb31a_cb_demo.png
+(the save prompt, the shrine cut-scene: right).
 
 ## 7. grand_total
 
@@ -135,10 +152,11 @@ the register file). Tree checks at efbd70f1 (checks-c.out): nb_check 0 faults (1
   still run getClothDynamics' old driver); with the callbacks now direct, every call could go through the native driver.
 - The PF13 census's next targets (docs/pf13_direct.md section 7): gsReg, isysGroupForFirst / Exit, entryDynamics, the cw1 sweep.
 - **attributeAdrD3** writes only v0 where the PS2 body also leaves registers from its calls: D3's exactness, not checked here.
+- strandCallback's f12-f19 zeroing compiles to a memset call (32 bytes): two NEON stores would do; left (a source change needs the proofs and Vita3K runs again).
 - A console A/B: not run (no console runs in this phase).
 
 ## 9. Kit
 
 build/agent-scratch/nb31-kit (main repository): nb31a.vpk / .elf / .eboot / .map, md5.txt; checks/ (tag c: the proofs, benches,
 mutants; tags a / b: the earlier runs, b stopped for the final text); checks-c.out (tree checks, grand_total); build / gates / art
-logs; val.log, heapgate / fcheck; sheets/.
+logs; val.log, heapgate / fcheck; sheets/. (The runs, the build dir and the Vita3K tree deleted at the end.)
