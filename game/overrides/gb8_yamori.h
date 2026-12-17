@@ -24,7 +24,7 @@
 // Written the GB6 / GB7 way (gb2_core.h's contract; gb6p's VU0 helpers): values in locals, the guest context written at the calls and
 // the return; the argument registers the MIPS sets since the last call (t0-t7 as gb6p::invert leaves them); s0-s5 and f20-f22 with
 // the code's values at every call; all of VU0 as the MIPS leaves it; the floats through the generated code's FPU_* macros, the same
-// variant per instruction; the jal words and the loader-linked lui / immediate words read at run time; at the return s0-s5 / ra /
+// variant per instruction (the sector's edges are constants: their c.le.s keys from a table, no adds); the jal words and the loader-linked lui / immediate words read at run time; at the return s0-s5 / ra /
 // f20-f22 read back from the frame.
 //
 // Proven by tools/gb8_check.py (`yamori`).
