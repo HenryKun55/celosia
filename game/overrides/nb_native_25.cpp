@@ -4,51 +4,6 @@
 
 namespace nb
 {
-// csvMakeBlockWriteData (0x115ae60)
-int32_t csvMakeBlockWriteData(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 160;
-    at<int32_t>(fr + 52) = n1;
-    at<uint64_t>(fr + 112) = w1;
-    at<uint64_t>(fr + 120) = w2;
-    at<uint64_t>(fr + 128) = w3;
-    at<uint64_t>(fr + 136) = w4;
-    at<uint64_t>(fr + 144) = w5;
-    at<uint64_t>(fr + 152) = w6;
-    at<float>(fr + 80) = x1;
-    at<float>(fr + 84) = x2;
-    at<float>(fr + 88) = x3;
-    at<float>(fr + 92) = x4;
-    at<float>(fr + 96) = x5;
-    at<float>(fr + 100) = x6;
-    at<float>(fr + 104) = x7;
-    at<float>(fr + 108) = x8;
-    at<int32_t>(fr + 48) = 2006;
-    g::i8_0121ebf8 = 0;
-    uint32_t nd{};
-    float xd{};
-    slot::vsprintf(18996216, n2, fr + 112, fr, xd, nd, 0x115aec8u);
-    if (g::i8_0121ebf8 != 0)
-        slot::iosJumpRecoverPoint(g::a_01196678, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x115aee0u);
-    tick(8);
-    const int32_t n3 = lib::strlen(18996216);
-    at<int32_t>(fr + 56) = n3 + 1;
-    tick(8);
-    const float x9 = nicosysdSendDataStart(fr, 1001, g::a_001e0c88, n3 + 13, 0, 0, 0, 0, 0.0f, fr);
-    tick(8);
-    const float x10 = nicosysdSendDataWrite(fr, fr + 48, 4, x9, fr);
-    tick(8);
-    const float x11 = nicosysdSendDataWrite(fr, fr + 52, 4, x10, fr);
-    tick(8);
-    const float x12 = nicosysdSendDataWrite(fr, fr + 56, 4, x11, fr);
-    tick(8);
-    const float x13 = nicosysdSendDataWrite(fr, 18996216, at<int32_t>(fr + 56), x12, fr);
-    tick(8);
-    const float x14 = nicosysdExec(fr, fr + 32, g::a_0115ad28, x13, fr);
-    r_f0 = x14;
-    return at<int32_t>(fr + 36);
-}
-
 // csvMakeClose (0x115af70)
 int32_t csvMakeClose(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, float x1, uint32_t sp)
 {
@@ -4691,10 +4646,15 @@ int32_t get_interest_type_camera_lws_animation()
     return manager_sub_011629E8(2);
 }
 
+// get_fixed_point_type_camera_lws_animation (0x11621c0)
+int32_t get_fixed_point_type_camera_lws_animation()
+{
+    return manager_sub_011629E8(3);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void csvMakeBlockWriteData_0x115ae60(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115ae60u); float r1; e.si(2, nb::csvMakeBlockWriteData(e.i(4), e.i(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29), r1)); e.sf(0, r1); }
 void csvMakeClose_0x115af70(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115af70u); e.si(2, nb::csvMakeClose(e.i(4), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.i(29))); }
 void csvMakeDeleteSegment_0x115afe0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115afe0u); float r1; e.si(2, nb::csvMakeDeleteSegment(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
 void csvMakeCreateNewSegment_0x115b090(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115b090u); float r1; e.si(2, nb::csvMakeCreateNewSegment(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
@@ -4918,4 +4878,6 @@ void lift_d1::get_main_type_camera_lws_animation(uint8_t *, R5900Context *c, PS2
 void get_main_type_camera_lws_animation_0x1162190(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_main_type_camera_lws_animation(m, c, r); }
 void lift_d1::get_interest_type_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11621a8u); e.si(2, nb::get_interest_type_camera_lws_animation()); }
 void get_interest_type_camera_lws_animation_0x11621a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_interest_type_camera_lws_animation(m, c, r); }
+void lift_d1::get_fixed_point_type_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11621c0u); e.si(2, nb::get_fixed_point_type_camera_lws_animation()); }
+void get_fixed_point_type_camera_lws_animation_0x11621c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_fixed_point_type_camera_lws_animation(m, c, r); }
 #endif

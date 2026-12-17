@@ -4,53 +4,6 @@
 
 namespace nb
 {
-// gamecore_sub_01423730 (0x1423730)
-void gamecore_sub_01423730(gptr<S7058> p1, gptr<S1105> p2, int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    tick(8);
-    const uint32_t p3 = get_camera_lws_animation_param(p2);
-    p1->i32_009c = (uint32_t)at<int32_t>(p3 + 16) >> 6 & 1;
-    p1->i32_00a0 = (uint32_t)(sx64(at<uint8_t>(p3 + 16)) >> 7);
-    p1->f32_00a4 = at<float>(p3 + 32);
-    p1->f32_00a8 = at<float>(p3 + 36);
-    p1->f32_00ac = at<float>(p3 + 40);
-    p1->f32_00b0 = at<float>(p3 + 44);
-    p1->f32_00b4 = at<float>(p3 + 48);
-    p1->i32_00b8 = (uint32_t)at<int32_t>(p3 + 16) >> 8 & 1;
-    p1->f32_00bc = at<float>(p3 + 52);
-    p1->f32_00c0 = at<float>(p3 + 56);
-    p1->i32_00c4 = (uint32_t)at<int32_t>(p3 + 16) >> 9 & 1;
-    p1->p_00c8 = (uint32_t)at<int32_t>(p3 + 16) >> 10 & 1;
-    tick(8);
-    const int32_t n2 = get_boot_obj_camera_lws_animation(p2);
-    tick(8);
-    const int32_t n3 = CAM_get_parent_obj_by_base_space(at<int32_t>(p3 + 76), p3 + 80, n2, n1, 0, 0, 0, 0, fr);
-    p1->i32_00cc = n3;
-    p1->i32_00d0 = at<int32_t>(p3 + 132);
-    p1->f32_00d4 = at<float>(p3 + 136);
-    p1->i32_00d8 = at<int32_t>(p3 + 148);
-    p1->i32_00dc = at<int32_t>(p3 + 152);
-    p1->f32_00e0 = at<float>(p3 + 156);
-    p1->f32_00e4 = at<float>(p3 + 160);
-    p1->f32_00e8 = at<float>(p3 + 164);
-    p1->f32_00ec = at<float>(p3 + 168);
-    p1->f32_00f0 = at<float>(p3 + 172);
-    p1->f32_00f4 = at<float>(p3 + 176);
-    const uint32_t n4 = at<int32_t>(p3 + 180);
-    const int32_t n5 = n4 & 0x3ffffu;
-    const uint32_t p4 = n5 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p3 + 180 - n5));
-    int32_t n6{};
-    if (p4 == 0)
-        n6 = 0;
-    else if (p4 == g::i32_001e0ed4)
-        n6 = 0;
-    else
-        n6 = at<int32_t>(p4 + 16) + (n4 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p4 + 8) + 12);
-    p1->i32_00f8 = n6;
-    p1->i32_00fc = at<int32_t>(p3 + 184);
-}
-
 // gamecore_sub_014238D0 (0x14238d0)
 void gamecore_sub_014238D0(gptr<S8845> p1, gptr<S1105> p2, int32_t n1, int32_t n2, uint32_t sp)
 {
@@ -2477,11 +2430,24 @@ void gamecore_sub_01427160(gptr<S7058> p1)
     } while (n1 != 0);
 }
 
+// gamecore_sub_014271D0 (0x14271d0)
+int32_t gamecore_sub_014271D0(gptr<S8845> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    if (p1->i32_0090 != 0)
+        return 0;
+    const int32_t n2 = p1->i32_00f8;
+    if (n2 == 0)
+        return 0;
+    boot_camera_lws_animation_by_script(n2, fr);
+    const int32_t n3 = get_main_type_camera_lws_animation();
+    p1->i32_0090 = n3;
+    return 1;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::gamecore_sub_01423730(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1423730u); nb::gamecore_sub_01423730(e.i(4), e.i(5), e.i(6), e.i(29)); }
-void gamecore_sub_01423730_0x1423730(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01423730(m, c, r); }
 void lift_d1::gamecore_sub_014238D0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14238d0u); nb::gamecore_sub_014238D0(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29)); }
 void gamecore_sub_014238D0_0x14238d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014238D0(m, c, r); }
 void gamecore_sub_01423AF8_0x1423af8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1423af8u); nb::gamecore_sub_01423AF8(e.i(4), e.i(5), e.i(6), e.i(29)); }
@@ -2713,4 +2679,6 @@ void lift_d1::gamecore_sub_01427118(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_01427118_0x1427118(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01427118(m, c, r); }
 void lift_d1::gamecore_sub_01427160(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1427160u); nb::gamecore_sub_01427160(e.i(4)); }
 void gamecore_sub_01427160_0x1427160(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01427160(m, c, r); }
+void lift_d1::gamecore_sub_014271D0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14271d0u); e.si(2, nb::gamecore_sub_014271D0(e.i(4), e.i(29))); }
+void gamecore_sub_014271D0_0x14271d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014271D0(m, c, r); }
 #endif

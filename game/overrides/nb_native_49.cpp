@@ -4,32 +4,6 @@
 
 namespace nb
 {
-// demoManEnd (0x140e3c0)
-void demoManEnd(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::GetScriptLayoutClass(n1, fr, xd, nd, 0x140e3d4u);
-    const uint32_t p2 = at<int32_t>(p1 + 728);
-    const int32_t n2 = at<int32_t>(p2 + 32);
-    if (n2 > 0)
-    {
-        tick(8);
-        createScriptObj(g::a_0140e598, n2, g::a_001e0c88, 4096, 0, 1, 0, 0, fr, xd);
-    }
-    const int32_t n3 = at<int32_t>(p2 + 44);
-    if (n3 > 0)
-    {
-        tick(8);
-        createScriptObj(g::a_0140e598, n3, g::a_001e0c88, 4096, 0, 1, 0, 0, fr, xd);
-    }
-    at<int32_t>(p2 + 16) = 1;
-    tick(8);
-    CancelCaptionSubThreadAll(fr);
-    SetDisplayModelNearClippingSwitch(1);
-}
-
 // demoManChkLoadFinish (0x140e468)
 int32_t demoManChkLoadFinish(int32_t n1, uint32_t sp)
 {
@@ -4435,11 +4409,15 @@ int32_t is_cut_default_pitch_interp_camera_target_approach(gptr<S1105> p1)
     return 0;
 }
 
+// reset_pitch_rot_cntrl_camera_target_approach (0x14147e8)
+void reset_pitch_rot_cntrl_camera_target_approach(int32_t n1)
+{
+    CAM_reset_aim_angle_rot(n1 + 68);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::demoManEnd(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140e3c0u); nb::demoManEnd(e.i(4), e.i(29)); }
-void demoManEnd_0x140e3c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::demoManEnd(m, c, r); }
 void a7ad::demoManChkLoadFinish(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140e468u); e.si(2, nb::demoManChkLoadFinish(e.i(4), e.i(29))); }
 void demoManChkLoadFinish_0x140e468(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::demoManChkLoadFinish(m, c, r); }
 void demoManSkip_0x140e4b0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140e4b0u); nb::demoManSkip(e.i(4), e.i(5), e.i(29)); }
@@ -4673,4 +4651,6 @@ void lift_d1::get_upper_limit_clip_default_pitch_camera_target_approach(uint8_t 
 void get_upper_limit_clip_default_pitch_camera_target_approach_0x1414748(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_upper_limit_clip_default_pitch_camera_target_approach(m, c, r); }
 void lift_d1::is_cut_default_pitch_interp_camera_target_approach(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1414798u); e.si(2, nb::is_cut_default_pitch_interp_camera_target_approach(e.i(4))); }
 void is_cut_default_pitch_interp_camera_target_approach_0x1414798(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::is_cut_default_pitch_interp_camera_target_approach(m, c, r); }
+void lift_d1::reset_pitch_rot_cntrl_camera_target_approach(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14147e8u); nb::reset_pitch_rot_cntrl_camera_target_approach(e.i(4)); }
+void reset_pitch_rot_cntrl_camera_target_approach_0x14147e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::reset_pitch_rot_cntrl_camera_target_approach(m, c, r); }
 #endif

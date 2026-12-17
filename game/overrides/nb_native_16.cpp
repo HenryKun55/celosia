@@ -4,139 +4,6 @@
 
 namespace nb
 {
-// manager_sub_010D08A0 (0x10d08a0)
-int32_t manager_sub_010D08A0(int32_t n1, gptr<S4026> p1)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
-    uint32_t n2{}, p2{}, n5{}, p3{}, p4{}, nd{}, p5{}, p6{}, p7{}, p8{}, p9{}, p10{}, p11{}, p12{};
-    int32_t n3{}, n4{}, n6{};
-    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{}, x22{}, x23{}, x24{}, x25{}, x26{}, x27{}, x28{}, x29{}, x30{}, x31{}, x32{}, x33{}, x34{}, x35{}, x36{}, x37{}, x38{}, x39{}, x40{}, x41{};
-    n2 = p1->i32_0000;
-    n3 = n2 & 0x3ffffu;
-    p2 = n3 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n3));
-    if (p2 == 0)
-        n4 = 1966080;
-    else
-    {
-        n5 = n2 >> 18;
-        if (p2 != g::i32_001e0ed4)
-        {
-            n4 = (n5 & 0xfffu) * at<int32_t>(at<int32_t>(p2 + 8) + 12);
-            p3 = at<int32_t>(p2 + 16) + n4;
-            goto L_10d090c;
-        }
-        n4 = n5;
-    }
-    p3 = 0;
-L_10d090c:;
-    if (p3 == 0)
-    {
-        vu.hset(2, w1);
-        return n4;
-    }
-    p4 = slot::GetCharacterClass(n1, xd, nd, 0x10d091cu);
-    n6 = toint(at<float>(p3));
-    if (n6 >= 0)
-    {
-        x1 = (float)(n6 * n6);
-        x2 = fin(at<float>(p4 + 48));
-        x3 = fin(at<float>(p4 + 52));
-        x4 = fin(at<float>(p4 + 56));
-        x5 = vumul(x3, x3);
-        x6 = asfloat((uint32_t)(asint(vuadd(vuadd(vumul(x2, x2), x5), vumul(x4, x4))) | 0));
-        x7 = fin(x6);
-        x8 = at<float>(p3 + 4);
-        x9 = fin(x8);
-        if (x1 < x7)
-        {
-            x10 = fdiv(1.0f, x9);
-            if (x1 * (x10 * x10) >= x7)
-            {
-                x11 = (float)n6;
-                x12 = fdiv(fsqrt(x6) - x11, x11 * x10 - x11);
-                x8 = 1.0f - x12 + x9 * x12;
-            }
-            x13 = fin(x8);
-            p5 = p4 + 48;
-            x14 = at<float>(p5 + 4);
-            x15 = at<float>(p5 + 8);
-            x16 = at<float>(p5 + 12);
-            p6 = p4 + 48;
-            at<float>(p6) = vumul(fin(at<float>(p5)), x13);
-            at<float>(p6 + 4) = vumul(fin(x14), x13);
-            at<float>(p6 + 8) = vumul(fin(x15), x13);
-            at<float>(p6 + 12) = x16;
-        }
-    }
-    x17 = fin(at<float>(p3 + 8));
-    p7 = p4 + 48;
-    x18 = fin(at<float>(p7));
-    x19 = fin(at<float>(p7 + 4));
-    x20 = fin(at<float>(p7 + 8));
-    x21 = at<float>(p7 + 12);
-    x22 = vumul(x19, x19);
-    x23 = vumul(x20, x20);
-    if (0.0f > x17)
-        x24 = at<float>(p3 + 12);
-    else if (!(x17 * x17 < fin(asfloat((uint32_t)(asint(vuadd(vuadd(vumul(x18, x18), x22), x23)) | 0)))))
-        x24 = at<float>(p3 + 12);
-    else
-    {
-        p8 = p4 + 48;
-        x25 = fin(at<float>(p8));
-        x26 = fin(at<float>(p8 + 4));
-        x27 = fin(at<float>(p8 + 8));
-        x28 = at<float>(p8 + 12);
-        x29 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x25, x25)), vumul(1.0f, vumul(x26, x26))), vumul(1.0f, vumul(x27, x27))));
-        p9 = p4 + 48;
-        at<float>(p9) = vumul(x25, x29);
-        at<float>(p9 + 4) = vumul(x26, x29);
-        at<float>(p9 + 8) = vumul(x27, x29);
-        at<float>(p9 + 12) = x28;
-        p10 = p4 + 48;
-        x30 = at<float>(p10 + 4);
-        x31 = at<float>(p10 + 8);
-        x32 = at<float>(p10 + 12);
-        p11 = p4 + 48;
-        at<float>(p11) = vumul(fin(at<float>(p10)), x17);
-        at<float>(p11 + 4) = vumul(fin(x30), x17);
-        at<float>(p11 + 8) = vumul(fin(x31), x17);
-        at<float>(p11 + 12) = vumul(fin(x32), x17);
-        x24 = at<float>(p3 + 12);
-    }
-    x33 = fin(x24) * 0.017453292f;
-    if (at<int8_t>(p4 + 1321) != 0)
-    {
-        p12 = at<int32_t>(p4 + 412);
-        if (0.0f > x33)
-            goto L_10d0ad8;
-        x34 = fin(at<float>(p12 + 80));
-        if (x33 >= x34)
-            goto L_10d0ad8;
-        x35 = at<float>(p3 + 16);
-        x36 = fin(x35);
-        x37 = x33 * fdiv(1.0f, x36);
-        if (x37 >= x34)
-        {
-            x38 = fdiv(x34 - x33, x37 - x33);
-            x35 = 1.0f - x38 + x36 * x38;
-        }
-        at<float>(p12 + 80) = fin(at<float>(p12 + 80)) * fin(x35);
-    }
-    p12 = at<int32_t>(p4 + 412);
-L_10d0ad8:;
-    x39 = at<float>(p3 + 20);
-    x40 = fin(x39);
-    x41 = at<float>(p12 + 80);
-    if (0.0f <= x40 && x40 < fin(x41))
-        at<float>(p12 + 80) = x39;
-    w1 = (uint64_t)(uint32_t)asint(x23) | sx64(asint(x21)) << 32;
-    n4 = p12;
-    vu.hset(2, w1);
-    return n4;
-}
-
 // character_motchange_adjustrootrot (0x10d0b08)
 void character_motchange_adjustrootrot(gptr<S1623> p1, gptr<S3466> p2, gptr<S1114> p3, int32_t n1, float x1, uint32_t sp)
 {
@@ -8485,8 +8352,6 @@ void charrootdyn_getEdgeEffectivityCheckRayPosition(gptr<S4213> p1, int32_t n1, 
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::manager_sub_010D08A0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10d08a0u); e.si(2, nb::manager_sub_010D08A0(e.i(4), e.i(5))); }
-void manager_sub_010D08A0_0x10d08a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010D08A0(m, c, r); }
 void lift_d1::character_motchange_adjustrootrot(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10d0b08u); nb::character_motchange_adjustrootrot(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29)); }
 void character_motchange_adjustrootrot_0x10d0b08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::character_motchange_adjustrootrot(m, c, r); }
 void lift_d1::manager_sub_010D1D08(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10d1d08u); e.si(2, nb::manager_sub_010D1D08(e.i(4), e.f(12), e.i(29))); }
@@ -8715,4 +8580,6 @@ void a6ad::getEdgeHangDebugFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entr
 void getEdgeHangDebugFlag_0x10df560(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getEdgeHangDebugFlag(m, c, r); }
 void a6ad::getAirResistEnableFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10df570u); e.si(2, nb::getAirResistEnableFlag()); }
 void getAirResistEnableFlag_0x10df570(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getAirResistEnableFlag(m, c, r); }
+void a6ad::getDisableExtendWallFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10df580u); e.si(2, nb::getDisableExtendWallFlag()); }
+void getDisableExtendWallFlag_0x10df580(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDisableExtendWallFlag(m, c, r); }
 #endif

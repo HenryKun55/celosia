@@ -9169,11 +9169,136 @@ void manager_sub_010EF660(int32_t n1, gptr<S4399> p1, gptr<S1447> p2, int32_t n2
     vu.hset(15, w9);
 }
 
+// manager_sub_010EFB50 (0x10efb50)
+int32_t manager_sub_010EFB50(gptr<S1105> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    int32_t n1{}, n2{}, n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{};
+    uint32_t p2{}, nd{}, p3{}, p4{};
+    float xd{};
+    n1 = p1->u8_0008;
+    if ((uint32_t)(n1 - 9) >= 14u)
+        p2 = 0;
+    else
+    {
+        switch (n1 - 9)
+        {
+        case 0: case 4: case 13:
+        {
+            p2 = (uint32_t)p1 + 144;
+            goto L_10efbe4;
+        }
+        case 1:
+        {
+            p2 = (uint32_t)p1 + 32;
+            goto L_10efbe4;
+        }
+        case 2:
+        {
+            n2 = slot::GetScriptLayoutClass(p1, fr, xd, nd, 0x10efba8u);
+            p2 = n2 + 112;
+            goto L_10efbe4;
+        }
+        case 3: case 5: case 6: case 7: case 9: case 11: case 12:
+        {
+            p2 = 0;
+            goto L_10efbe4;
+        }
+        case 8:
+        {
+            tick(8);
+            n3 = dynamic_cast_to_camera_obj(p1);
+            n4 = slot::get_camera_obj_layout_class(n3, xd, nd, 0x10efbc0u);
+            p2 = n4;
+            goto L_10efbe4;
+        }
+        case 10:
+        {
+            tick(8);
+            n5 = GetLightClass(p1);
+            p2 = n5;
+            goto L_10efbe4;
+        }
+        default: __builtin_unreachable();
+        }
+    }
+L_10efbe4:;
+    n6 = at<int32_t>(p2 + 372);
+    if (n6 >= 0)
+        return n6;
+    p3 = at<int32_t>(p2 + 388);
+    for (;;)
+    {
+        tick(32);
+        tick(8);
+        n7 = InitCollisionWork(g::a_001e0c88, at<int32_t>(p3 + 32), p2, 1, fr);
+        if (n7 != 0)
+            break;
+        slot::isysSleepSubThread(fr, xd, nd, 0x10efce0u);
+        n6 = at<int32_t>(p2 + 372);
+        if (n6 >= 0)
+            return n6;
+        p3 = at<int32_t>(p2 + 388);
+    }
+    n8 = p1->u8_0008;
+    if ((uint32_t)(n8 - 9) >= 14u)
+        p4 = 0;
+    else
+    {
+        switch (n8 - 9)
+        {
+        case 0: case 4: case 13:
+        {
+            p4 = (uint32_t)p1 + 144;
+            goto L_10efc94;
+        }
+        case 1:
+        {
+            p4 = (uint32_t)p1 + 32;
+            goto L_10efc94;
+        }
+        case 2:
+        {
+            n9 = slot::GetScriptLayoutClass(p1, fr, xd, nd, 0x10efc58u);
+            p4 = n9 + 112;
+            goto L_10efc94;
+        }
+        case 3: case 5: case 6: case 7: case 9: case 11: case 12:
+        {
+            p4 = 0;
+            goto L_10efc94;
+        }
+        case 8:
+        {
+            tick(8);
+            n10 = dynamic_cast_to_camera_obj(p1);
+            n11 = slot::get_camera_obj_layout_class(n10, xd, nd, 0x10efc70u);
+            p4 = n11;
+            goto L_10efc94;
+        }
+        case 10:
+        {
+            tick(8);
+            n12 = GetLightClass(p1);
+            p4 = n12;
+            goto L_10efc94;
+        }
+        default: __builtin_unreachable();
+        }
+    }
+L_10efc94:;
+    at<int32_t>(p4 + 372) = n7;
+    at<int8_t>(p4 + 443) = 1;
+    tick(8);
+    n13 = GetCollisionWorkSize(at<int32_t>(at<int32_t>(p4 + 388) + 32));
+    at<int32_t>(p4 + 328) = n13;
+    n14 = at<int32_t>(p4 + 380);
+    return EntryObjectManagerCollisionGroup(p1, n14, fr + 48, xd);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void a6ad::getDisableExtendWallFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10df580u); e.si(2, nb::getDisableExtendWallFlag()); }
-void getDisableExtendWallFlag_0x10df580(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDisableExtendWallFlag(m, c, r); }
 void charrootdyn_exchangeEdgePointOtherSideSurface_0x10df6d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10df6d0u); e.si(2, nb::charrootdyn_exchangeEdgePointOtherSideSurface(e.i(4), e.i(29))); }
 void charrootdyn_checkParentGPPlaneDir_0x10df740(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10df740u); e.si(2, nb::charrootdyn_checkParentGPPlaneDir(e.i(4), e.i(5), e.f(12), e.i(29))); }
 void a8ad::charrootdyn_memoryposition(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10df928u); float r1; e.si(2, nb::charrootdyn_memoryposition(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29), r1)); e.sf(0, r1); }
@@ -9390,4 +9515,5 @@ void lift_d1::manager_sub_010EF500(uint8_t *, R5900Context *c, PS2Runtime *) { E
 void manager_sub_010EF500_0x10ef500(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010EF500(m, c, r); }
 void lift_d1::manager_sub_010EF660(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ef660u); nb::manager_sub_010EF660(e.i(4), e.i(5), e.i(6), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
 void manager_sub_010EF660_0x10ef660(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010EF660(m, c, r); }
+void manager_sub_010EFB50_0x10efb50(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10efb50u); e.si(2, nb::manager_sub_010EFB50(e.i(4), e.i(29))); }
 #endif

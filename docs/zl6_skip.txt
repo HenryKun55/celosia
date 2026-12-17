@@ -20,3 +20,4 @@
 00108e88 sceVprintf             as sub_00107FF8 (0 calls compared)
 00108f78 kprintf                as sub_00107FF8 (0 calls compared; its caller sub_00112400 differed in the kernel's memory at 0x10b8)
 011035f8 StartAnimationSubObjInfinitePart  ZL6_JTAB frees it; synthetic run p1: call 1417 differs (the native wrote 0x10c at address 0), and two of its callees whose text changed with it (add_object_animation_camera_region: memory at 4 differs on calls 23 / 168; update_camera_region_geometry) are not proven
+0012fbb0 _strtod_r  midentry freed it (docs/zl6_notentered.txt); 0 bad in 30 000 synthetic calls (20 351 fully compared, NBUT_MAG / NBUT_STR=2 numbers), mutants caught, but 24 of 157 branch conditions never walked (Gay's correction loop: dsign never 1, the largest-double and subnormal steps) and not proven impossible

@@ -4,20 +4,6 @@
 
 namespace nb
 {
-// SCRFuncUnagiSetAttackParam0 (0x1406788)
-uint32_t SCRFuncUnagiSetAttackParam0(int32_t n1, float x1, float x2, float x3, float x4, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x14067b4u);
-    at<float>(p1 + 23228) = x4;
-    at<float>(p1 + 23216) = x1;
-    at<float>(p1 + 23220) = x2;
-    at<float>(p1 + 23224) = x3;
-    return p1;
-}
-
 // SCRFuncUnagiSetAttackParam1 (0x14067e0)
 uint32_t SCRFuncUnagiSetAttackParam1(int32_t n1, float x1, float x2, float x3, uint32_t sp)
 {
@@ -4681,11 +4667,35 @@ int32_t demoManChkStart(int32_t n1, uint32_t sp)
     return (int32_t)(at<int32_t>(at<int32_t>(p1 + 728) + 68) != 0);
 }
 
+// demoManEnd (0x140e3c0)
+void demoManEnd(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetScriptLayoutClass(n1, fr, xd, nd, 0x140e3d4u);
+    const uint32_t p2 = at<int32_t>(p1 + 728);
+    const int32_t n2 = at<int32_t>(p2 + 32);
+    if (n2 > 0)
+    {
+        tick(8);
+        createScriptObj(g::a_0140e598, n2, g::a_001e0c88, 4096, 0, 1, 0, 0, fr, xd);
+    }
+    const int32_t n3 = at<int32_t>(p2 + 44);
+    if (n3 > 0)
+    {
+        tick(8);
+        createScriptObj(g::a_0140e598, n3, g::a_001e0c88, 4096, 0, 1, 0, 0, fr, xd);
+    }
+    at<int32_t>(p2 + 16) = 1;
+    tick(8);
+    CancelCaptionSubThreadAll(fr);
+    SetDisplayModelNearClippingSwitch(1);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::SCRFuncUnagiSetAttackParam0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1406788u); e.si(2, nb::SCRFuncUnagiSetAttackParam0(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29))); }
-void SCRFuncUnagiSetAttackParam0_0x1406788(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncUnagiSetAttackParam0(m, c, r); }
 void lift_d1::SCRFuncUnagiSetAttackParam1(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14067e0u); e.si(2, nb::SCRFuncUnagiSetAttackParam1(e.i(4), e.f(12), e.f(13), e.f(14), e.i(29))); }
 void SCRFuncUnagiSetAttackParam1_0x14067e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncUnagiSetAttackParam1(m, c, r); }
 void lift_d1::SCRConditionUnagiSelectAttackLine(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1406828u); e.si(2, nb::SCRConditionUnagiSelectAttackLine(e.i(4), e.i(11), e.i(29))); }
@@ -4896,4 +4906,6 @@ void lift_d1::demoManStart(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void demoManStart_0x140e350(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::demoManStart(m, c, r); }
 void lift_d1::demoManChkStart(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140e398u); e.si(2, nb::demoManChkStart(e.i(4), e.i(29))); }
 void demoManChkStart_0x140e398(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::demoManChkStart(m, c, r); }
+void lift_d1::demoManEnd(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x140e3c0u); nb::demoManEnd(e.i(4), e.i(29)); }
+void demoManEnd_0x140e3c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::demoManEnd(m, c, r); }
 #endif

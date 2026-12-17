@@ -4,12 +4,6 @@
 
 namespace nb
 {
-// get_fixed_point_type_camera_lws_animation (0x11621c0)
-int32_t get_fixed_point_type_camera_lws_animation()
-{
-    return manager_sub_011629E8(3);
-}
-
 // boot_camera_lws_animation_by_script (0x11621d8)
 int32_t boot_camera_lws_animation_by_script(int32_t n1, uint32_t sp)
 {
@@ -3393,11 +3387,71 @@ void SendDamageCylinderLetter(int32_t n1, int32_t n2, int32_t n3, gptr<S1105> p1
     send_letter(fr + 200, 0, 0, 0, 0, 0, fr);
 }
 
+// SendDamageBoxLetter (0x1166710)
+void SendDamageBoxLetter(int32_t n1, int32_t n2, int32_t n3, gptr<S1105> p1, gptr<S2073> p2, gptr<S2073> p3, uint32_t sp)
+{
+    const uint32_t fr = sp - 256;
+    const int32_t n4 = g::i32_0118fe74;
+    at<int32_t>(fr + 192) = 0;
+    at<int32_t>(fr + 196) = 0;
+    tick(8);
+    const int32_t n5 = create_letter(fr + 192, fr + 196, n4, 0, n2, fr);
+    const float x1 = p3->f32_0008;
+    const float x2 = p1->f32_0000;
+    const float x3 = p1->f32_0004;
+    const float x4 = p1->f32_0008;
+    const float x5 = p2->f32_0000;
+    const float x6 = p2->f32_0004;
+    const float x7 = p2->f32_0008;
+    const float x8 = p2->f32_000c;
+    const float x9 = p3->f32_0000;
+    const float x10 = p3->f32_0004;
+    at<int32_t>(fr + 48) = n1;
+    at<int32_t>(fr + 92) = n3;
+    at<int32_t>(fr + 200) = n5;
+    at<float>(fr + 52) = x2;
+    at<float>(fr + 56) = x3;
+    at<float>(fr + 60) = x4;
+    at<float>(fr + 64) = x5;
+    at<float>(fr + 68) = x6;
+    at<float>(fr + 72) = x7;
+    at<float>(fr + 76) = x8;
+    at<float>(fr + 80) = x9;
+    at<float>(fr + 84) = x10;
+    at<float>(fr + 88) = x1;
+    const uint64_t w1 = at<un64>(fr + 56);
+    const uint64_t w2 = at<un64>(fr + 64);
+    const uint64_t w3 = at<un64>(fr + 72);
+    at<un64>(fr) = at<un64>(fr + 48);
+    at<un64>(fr + 8) = w1;
+    at<un64>(fr + 16) = w2;
+    at<un64>(fr + 24) = w3;
+    const uint64_t w4 = at<un64>(fr + 88);
+    at<un64>(fr + 32) = at<un64>(fr + 80);
+    at<un64>(fr + 40) = w4;
+    at<int32_t>(fr + 96) = 0;
+    tick(8);
+    lib::memset(fr + 112, 0, 80);
+    at<int32_t>(fr + 112) = n1;
+    at<int32_t>(fr + 116) = n3;
+    uint32_t nd{};
+    float xd{};
+    slot::SetGeometryPointerGlobalState(fr + 128, p2, p1, xd, nd, 0x1166854u);
+    const uint32_t p4 = at<int32_t>(fr + 192);
+    at<int32_t>(p4) = g::a_01166168;
+    tick(8);
+    lib::memcpy(p4 + 16, fr, 48);
+    tick(8);
+    lib::memcpy(at<int32_t>(fr + 196), fr + 96, 96);
+    tick(8);
+    init_letter(at<int32_t>(fr + 200), fr + 192, fr + 196);
+    tick(8);
+    send_letter(fr + 200, 0, 0, 0, 0, 0, fr);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::get_fixed_point_type_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11621c0u); e.si(2, nb::get_fixed_point_type_camera_lws_animation()); }
-void get_fixed_point_type_camera_lws_animation_0x11621c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_fixed_point_type_camera_lws_animation(m, c, r); }
 void lift_d1::boot_camera_lws_animation_by_script(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11621d8u); e.si(2, nb::boot_camera_lws_animation_by_script(e.i(4), e.i(29))); }
 void boot_camera_lws_animation_by_script_0x11621d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::boot_camera_lws_animation_by_script(m, c, r); }
 void lift_d1::stop_camera_lws_animation_geometry_pointer_reference(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162208u); e.si(2, nb::stop_camera_lws_animation_geometry_pointer_reference(e.i(4))); }
@@ -3630,4 +3684,6 @@ void lift_d1::SendDamageLetter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry
 void SendDamageLetter_0x1166418(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SendDamageLetter(m, c, r); }
 void lift_d1::SendDamageCylinderLetter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166570u); nb::SendDamageCylinderLetter(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(29)); }
 void SendDamageCylinderLetter_0x1166570(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SendDamageCylinderLetter(m, c, r); }
+void lift_d1::SendDamageBoxLetter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166710u); nb::SendDamageBoxLetter(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(29)); }
+void SendDamageBoxLetter_0x1166710(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SendDamageBoxLetter(m, c, r); }
 #endif

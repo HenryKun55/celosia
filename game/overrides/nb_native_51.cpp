@@ -4,22 +4,6 @@
 
 namespace nb
 {
-// CAM_constructor_base_look_at (0x141b110)
-void CAM_constructor_base_look_at(gptr<S8735> p1)
-{
-    const slot::Vu vu = slot::vufile();
-    p1->q_0000 = g::q_001e0fd0;
-    p1->q_0010 = g::q_001e0fd0;
-    q128 q1 = g::q_001e0f90;
-    p1->q_0020 = q1;
-    q128 q2 = g::q_001e0f90;
-    p1->f32_0040 = 0.0f;
-    p1->q_0030 = q2;
-    p1->f32_0044 = 0.0f;
-    vu.hset(2, q2.hi);
-    vu.hset(3, q1.hi);
-}
-
 // CAM_doit_base_look_at (0x141b150)
 void CAM_doit_base_look_at(gptr<S2713> p1, gptr<S1105> p2, gptr<S1105> p3, gptr<S1105> p4, float x1, uint32_t sp)
 {
@@ -5512,11 +5496,56 @@ void gamecore_sub_014235D0(gptr<S7058> p1, gptr<S1105> p2, int32_t n1, uint32_t 
     p1->i32_0084 = 1;
 }
 
+// gamecore_sub_01423730 (0x1423730)
+void gamecore_sub_01423730(gptr<S7058> p1, gptr<S1105> p2, int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    tick(8);
+    const uint32_t p3 = get_camera_lws_animation_param(p2);
+    p1->i32_009c = (uint32_t)at<int32_t>(p3 + 16) >> 6 & 1;
+    p1->i32_00a0 = (uint32_t)(sx64(at<uint8_t>(p3 + 16)) >> 7);
+    p1->f32_00a4 = at<float>(p3 + 32);
+    p1->f32_00a8 = at<float>(p3 + 36);
+    p1->f32_00ac = at<float>(p3 + 40);
+    p1->f32_00b0 = at<float>(p3 + 44);
+    p1->f32_00b4 = at<float>(p3 + 48);
+    p1->i32_00b8 = (uint32_t)at<int32_t>(p3 + 16) >> 8 & 1;
+    p1->f32_00bc = at<float>(p3 + 52);
+    p1->f32_00c0 = at<float>(p3 + 56);
+    p1->i32_00c4 = (uint32_t)at<int32_t>(p3 + 16) >> 9 & 1;
+    p1->p_00c8 = (uint32_t)at<int32_t>(p3 + 16) >> 10 & 1;
+    tick(8);
+    const int32_t n2 = get_boot_obj_camera_lws_animation(p2);
+    tick(8);
+    const int32_t n3 = CAM_get_parent_obj_by_base_space(at<int32_t>(p3 + 76), p3 + 80, n2, n1, 0, 0, 0, 0, fr);
+    p1->i32_00cc = n3;
+    p1->i32_00d0 = at<int32_t>(p3 + 132);
+    p1->f32_00d4 = at<float>(p3 + 136);
+    p1->i32_00d8 = at<int32_t>(p3 + 148);
+    p1->i32_00dc = at<int32_t>(p3 + 152);
+    p1->f32_00e0 = at<float>(p3 + 156);
+    p1->f32_00e4 = at<float>(p3 + 160);
+    p1->f32_00e8 = at<float>(p3 + 164);
+    p1->f32_00ec = at<float>(p3 + 168);
+    p1->f32_00f0 = at<float>(p3 + 172);
+    p1->f32_00f4 = at<float>(p3 + 176);
+    const uint32_t n4 = at<int32_t>(p3 + 180);
+    const int32_t n5 = n4 & 0x3ffffu;
+    const uint32_t p4 = n5 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p3 + 180 - n5));
+    int32_t n6{};
+    if (p4 == 0)
+        n6 = 0;
+    else if (p4 == g::i32_001e0ed4)
+        n6 = 0;
+    else
+        n6 = at<int32_t>(p4 + 16) + (n4 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p4 + 8) + 12);
+    p1->i32_00f8 = n6;
+    p1->i32_00fc = at<int32_t>(p3 + 184);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::CAM_constructor_base_look_at(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x141b110u); nb::CAM_constructor_base_look_at(e.i(4)); }
-void CAM_constructor_base_look_at_0x141b110(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CAM_constructor_base_look_at(m, c, r); }
 void lift_d1::CAM_doit_base_look_at(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x141b150u); nb::CAM_doit_base_look_at(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29)); }
 void CAM_doit_base_look_at_0x141b150(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CAM_doit_base_look_at(m, c, r); }
 void lift_d1::CAM_constructor_look_at_spring(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x141b1c0u); nb::CAM_constructor_look_at_spring(e.i(4), e.i(29)); }
@@ -5744,4 +5773,6 @@ void lift_d1::gamecore_sub_01423410(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_01423410_0x1423410(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01423410(m, c, r); }
 void lift_d1::gamecore_sub_014235D0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14235d0u); nb::gamecore_sub_014235D0(e.i(4), e.i(5), e.i(6), e.i(29)); }
 void gamecore_sub_014235D0_0x14235d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014235D0(m, c, r); }
+void lift_d1::gamecore_sub_01423730(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1423730u); nb::gamecore_sub_01423730(e.i(4), e.i(5), e.i(6), e.i(29)); }
+void gamecore_sub_01423730_0x1423730(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01423730(m, c, r); }
 #endif

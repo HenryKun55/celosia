@@ -4,32 +4,6 @@
 
 namespace nb
 {
-// isysGetSubThreadStackSize (0x1ca558)
-int32_t isysGetSubThreadStackSize(gptr<S2174> p1)
-{
-    const int32_t n1 = p1->u8_0008;
-    uint32_t p2{};
-    if ((uint32_t)(n1 - 6) >= 28u)
-    {
-        p2 = 0;
-        return at<int32_t>(p2 + 20);
-    }
-    switch (n1 - 6)
-    {
-    case 0: case 3: case 5: case 6: case 7: case 8: case 16: case 23: case 27:
-    {
-        p2 = (uint32_t)p1 + 32;
-        return at<int32_t>(p2 + 20);
-    }
-    case 1: case 2: case 4: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 17: case 18: case 19: case 20: case 21: case 22: case 24: case 25: case 26:
-    {
-        p2 = 0;
-        return at<int32_t>(p2 + 20);
-    }
-    default: __builtin_unreachable();
-    }
-}
-
 // sndVabCreate (0x1caf10)
 int32_t sndVabCreate()
 {
@@ -4801,11 +4775,35 @@ int32_t GAMEUTIL_is_max_input(float x1, float x2, float &r_f0)
     return 0;
 }
 
+// GAMEUTIL_increase_yaw (0x1080310)
+float GAMEUTIL_increase_yaw(gptr<S2583> p1, float x1, float x2)
+{
+    const float x3 = fin(x2);
+    int32_t n1{};
+    if (x3 >= 0.0f)
+        n1 = x3 > 0.0001f ? 0 : 1;
+    else
+        n1 = fin(-x2) <= 0.0001f ? 1 : 0;
+    int32_t n2{};
+    if (n1 != 0)
+        n2 = 0;
+    else
+    {
+        const float x4 = manager_sub_01082BD8(fin(x1) + x3);
+        n2 = 1;
+        x1 = x4;
+    }
+    if (p1 != 0)
+    {
+        p1->i32_0000 = n2;
+        return x1;
+    }
+    return x1;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::isysGetSubThreadStackSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ca558u); e.si(2, nb::isysGetSubThreadStackSize(e.i(4))); }
-void isysGetSubThreadStackSize_0x1ca558(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysGetSubThreadStackSize(m, c, r); }
 void lift_d1::isysDumpSubThreadPC(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ca5a0u); nb::isysDumpSubThreadPC(); }
 void isysDumpSubThreadPC_0x1ca5a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysDumpSubThreadPC(m, c, r); }
 void lift_d1::isysDebugSetSubThreadSleepProtection(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ca5a8u); e.si(2, nb::isysDebugSetSubThreadSleepProtection(e.i(4))); }
@@ -5019,4 +5017,6 @@ void a6ad::GAMEUTIL_is_max_input(uint8_t *, R5900Context *c, PS2Runtime *) { Ent
 void GAMEUTIL_is_max_input_0x10802c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_is_max_input(m, c, r); }
 void lift_d1::GAMEUTIL_convert_from_lw_to_game_coord(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10802f0u); nb::GAMEUTIL_convert_from_lw_to_game_coord(e.i(4)); }
 void GAMEUTIL_convert_from_lw_to_game_coord_0x10802f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_convert_from_lw_to_game_coord(m, c, r); }
+void lift_d1::GAMEUTIL_increase_yaw(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1080310u); e.sf(0, nb::GAMEUTIL_increase_yaw(e.i(4), e.f(12), e.f(13))); }
+void GAMEUTIL_increase_yaw_0x1080310(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_increase_yaw(m, c, r); }
 #endif

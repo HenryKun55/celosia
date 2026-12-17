@@ -4,32 +4,6 @@
 
 namespace nb
 {
-// GAMEUTIL_increase_yaw (0x1080310)
-float GAMEUTIL_increase_yaw(gptr<S2583> p1, float x1, float x2)
-{
-    const float x3 = fin(x2);
-    int32_t n1{};
-    if (x3 >= 0.0f)
-        n1 = x3 > 0.0001f ? 0 : 1;
-    else
-        n1 = fin(-x2) <= 0.0001f ? 1 : 0;
-    int32_t n2{};
-    if (n1 != 0)
-        n2 = 0;
-    else
-    {
-        const float x4 = manager_sub_01082BD8(fin(x1) + x3);
-        n2 = 1;
-        x1 = x4;
-    }
-    if (p1 != 0)
-    {
-        p1->i32_0000 = n2;
-        return x1;
-    }
-    return x1;
-}
-
 // GAMEUTIL_increase_yaw_limit (0x10803a0)
 int32_t GAMEUTIL_increase_yaw_limit(int32_t n1, int32_t n2, float x1, float x2, float x3, float x4, uint32_t sp, float &r_f0)
 {
@@ -4289,11 +4263,102 @@ float manager_sub_010881D0(gptr<S2971> p1, uint32_t sp)
     return 0.0f;
 }
 
+// effectSet (0x10888a8)
+float effectSet(float x1, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    const uint32_t p1 = g::i32_011862f0;
+    if (p1 != 0)
+    {
+        int32_t n1{};
+        if (at<int32_t>(p1 + 4) << 4 < 1585)
+            n1 = p1;
+        else
+        {
+            cameraBlurClearIntensityArray(fr);
+            n1 = g::i32_011862f0;
+        }
+        x1 = manager_sub_010881D0(n1, fr);
+    }
+    const uint32_t p2 = g::i32_011862f4;
+    if (p2 == 0)
+        return x1;
+    float x2{};
+    if (fin(at<float>(p2 + 4)) == -1.0f)
+        x2 = at<float>(p2 + 8);
+    else
+    {
+        const int32_t n2 = getFogNearDist();
+        at<float>(n2) = at<float>(p2 + 4);
+        x2 = at<float>(p2 + 8);
+    }
+    float x3{};
+    if (fin(x2) == -1.0f)
+        x3 = at<float>(p2 + 12);
+    else
+    {
+        const int32_t n3 = getFogFarDist();
+        at<float>(n3) = at<float>(p2 + 8);
+        x3 = at<float>(p2 + 12);
+    }
+    float x4{};
+    if (fin(x3) == -1.0f)
+        x4 = at<float>(p2 + 16);
+    else
+    {
+        const int32_t n4 = getFogNearRate();
+        at<float>(n4) = at<float>(p2 + 12);
+        x4 = at<float>(p2 + 16);
+    }
+    int32_t n5{};
+    if (fin(x4) == -1.0f)
+        n5 = at<int32_t>(p2 + 20);
+    else
+    {
+        const int32_t n6 = getFogFarRate();
+        at<float>(n6) = at<float>(p2 + 16);
+        n5 = at<int32_t>(p2 + 20);
+    }
+    int32_t n7{};
+    if (n5 == -1)
+        n7 = at<int32_t>(p2 + 24);
+    else
+    {
+        const int32_t n8 = getFogColorR();
+        at<int32_t>(n8) = at<int32_t>(p2 + 20);
+        n7 = at<int32_t>(p2 + 24);
+    }
+    int32_t n9{};
+    if (n7 == -1)
+        n9 = at<int32_t>(p2 + 28);
+    else
+    {
+        const int32_t n10 = getFogColorG();
+        at<int32_t>(n10) = at<int32_t>(p2 + 24);
+        n9 = at<int32_t>(p2 + 28);
+    }
+    int32_t n11{};
+    if (n9 == -1)
+        n11 = at<int32_t>(p2 + 32);
+    else
+    {
+        const int32_t n12 = getFogColorB();
+        at<int32_t>(n12) = at<int32_t>(p2 + 28);
+        n11 = at<int32_t>(p2 + 32);
+    }
+    if (n11 != -1)
+    {
+        const int32_t n13 = getFogOffset();
+        at<int32_t>(n13) = at<int32_t>(p2 + 32);
+    }
+    float x5{};
+    changeFogParam(x5);
+    return x5;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::GAMEUTIL_increase_yaw(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1080310u); e.sf(0, nb::GAMEUTIL_increase_yaw(e.i(4), e.f(12), e.f(13))); }
-void GAMEUTIL_increase_yaw_0x1080310(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_increase_yaw(m, c, r); }
 void GAMEUTIL_increase_yaw_limit_0x10803a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10803a0u); float r1; e.si(2, nb::GAMEUTIL_increase_yaw_limit(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::GAMEUTIL_increase_yaw_region(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10803c0u); e.sf(0, nb::GAMEUTIL_increase_yaw_region(e.i(5), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29))); }
 void GAMEUTIL_increase_yaw_region_0x10803c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_increase_yaw_region(m, c, r); }
@@ -4526,4 +4591,6 @@ void lift_d1::getDepthOfFieldNearZ(uint8_t *, R5900Context *c, PS2Runtime *) { E
 void getDepthOfFieldNearZ_0x10881c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getDepthOfFieldNearZ(m, c, r); }
 void lift_d1::manager_sub_010881D0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10881d0u); e.sf(0, nb::manager_sub_010881D0(e.i(4), e.i(29))); }
 void manager_sub_010881D0_0x10881d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010881D0(m, c, r); }
+void lift_d1::effectSet(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10888a8u); e.sf(0, nb::effectSet(e.f(0), e.i(29))); }
+void effectSet_0x10888a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::effectSet(m, c, r); }
 #endif

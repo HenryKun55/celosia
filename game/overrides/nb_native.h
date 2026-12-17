@@ -579,9 +579,8 @@ int32_t __sread(gptr<S1033> p1, int32_t n1, int32_t n2, uint32_t sp, float &r_f0
 int32_t __swrite(gptr<S1034> p1, int32_t n1, int32_t n2, uint32_t sp, float &r_f0);
 int32_t __sseek(gptr<S1035> p1, int32_t n1, int32_t n2, uint32_t sp, float &r_f0);
 int32_t __sclose(gptr<S1036> p1, uint32_t sp, float &r_f0);
-uint64_t _strtod_r(gptr<S0971> p1, gptr<S1037> p2, int32_t n1, uint32_t sp);
-uint64_t strtod_(int32_t n1, int32_t n2, uint32_t sp);
-float strtodf(int32_t n1, int32_t n2, uint32_t sp);
+uint64_t strtod_(int32_t n1, uint64_t w1, uint32_t sp);
+float strtodf(int32_t n1, uint64_t w1, uint32_t sp);
 uint64_t _strtoul_r(int32_t n1, gptr<S1038> p1, gptr<S0538> p2, uint64_t w1, uint64_t w2, uint32_t sp);
 uint64_t strtoul_(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, uint32_t sp);
 int32_t __submore(gptr<S0953> p1, uint32_t sp);

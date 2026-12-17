@@ -573,8 +573,7 @@
 0012faa8 __swrite - ps2___swrite_0x12faa8 | 13 | 0 | 7 | 0 | 0 | sp | 2
 0012fb28 __sseek - ps2___sseek_0x12fb28 | 17 | 0 | 6 | 0 | 0 | sp | 1
 0012fb90 __sclose - ps2___sclose_0x12fb90 | 4 | 0 | 2 | 0 | 0 | sp | 1
-0012fbb0 _strtod_r lift_d1::_strtod_r _strtod_r_0x12fbb0 | 760 | 45 | 2 | 8 | 126 | sp | 22
-00130ac8 strtod lift_d1::strtod_lift strtod_0x130ac8 | 2 | 0 | 0 | 1 | 0 | sp | 1
+00130ac8 strtod lift_d1::strtod_lift strtod_0x130ac8 | 4 | 0 | 0 | 1 | 0 | sp | 1
 00130af0 strtodf - strtodf_0x130af0 | 3 | 0 | 0 | 0 | 0 | sp | 2
 00130b18 _strtoul_r lift_d1::_strtoul_r _strtoul_r_0x130b18 | 105 | 2 | 1 | 0 | 14 | sp | 3
 00130d48 strtoul lift_d1::strtoul_lift strtoul_0x130d48 | 2 | 0 | 0 | 1 | 0 | sp | 1

@@ -4,99 +4,6 @@
 
 namespace nb
 {
-// effectSet (0x10888a8)
-float effectSet(float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    const uint32_t p1 = g::i32_011862f0;
-    if (p1 != 0)
-    {
-        int32_t n1{};
-        if (at<int32_t>(p1 + 4) << 4 < 1585)
-            n1 = p1;
-        else
-        {
-            cameraBlurClearIntensityArray(fr);
-            n1 = g::i32_011862f0;
-        }
-        x1 = manager_sub_010881D0(n1, fr);
-    }
-    const uint32_t p2 = g::i32_011862f4;
-    if (p2 == 0)
-        return x1;
-    float x2{};
-    if (fin(at<float>(p2 + 4)) == -1.0f)
-        x2 = at<float>(p2 + 8);
-    else
-    {
-        const int32_t n2 = getFogNearDist();
-        at<float>(n2) = at<float>(p2 + 4);
-        x2 = at<float>(p2 + 8);
-    }
-    float x3{};
-    if (fin(x2) == -1.0f)
-        x3 = at<float>(p2 + 12);
-    else
-    {
-        const int32_t n3 = getFogFarDist();
-        at<float>(n3) = at<float>(p2 + 8);
-        x3 = at<float>(p2 + 12);
-    }
-    float x4{};
-    if (fin(x3) == -1.0f)
-        x4 = at<float>(p2 + 16);
-    else
-    {
-        const int32_t n4 = getFogNearRate();
-        at<float>(n4) = at<float>(p2 + 12);
-        x4 = at<float>(p2 + 16);
-    }
-    int32_t n5{};
-    if (fin(x4) == -1.0f)
-        n5 = at<int32_t>(p2 + 20);
-    else
-    {
-        const int32_t n6 = getFogFarRate();
-        at<float>(n6) = at<float>(p2 + 16);
-        n5 = at<int32_t>(p2 + 20);
-    }
-    int32_t n7{};
-    if (n5 == -1)
-        n7 = at<int32_t>(p2 + 24);
-    else
-    {
-        const int32_t n8 = getFogColorR();
-        at<int32_t>(n8) = at<int32_t>(p2 + 20);
-        n7 = at<int32_t>(p2 + 24);
-    }
-    int32_t n9{};
-    if (n7 == -1)
-        n9 = at<int32_t>(p2 + 28);
-    else
-    {
-        const int32_t n10 = getFogColorG();
-        at<int32_t>(n10) = at<int32_t>(p2 + 24);
-        n9 = at<int32_t>(p2 + 28);
-    }
-    int32_t n11{};
-    if (n9 == -1)
-        n11 = at<int32_t>(p2 + 32);
-    else
-    {
-        const int32_t n12 = getFogColorB();
-        at<int32_t>(n12) = at<int32_t>(p2 + 28);
-        n11 = at<int32_t>(p2 + 32);
-    }
-    if (n11 != -1)
-    {
-        const int32_t n13 = getFogOffset();
-        at<int32_t>(n13) = at<int32_t>(p2 + 32);
-    }
-    float x5{};
-    changeFogParam(x5);
-    return x5;
-}
-
 // fsEffectSetParam (0x1088a38)
 void fsEffectSetParam(gptr<S2987> p1)
 {
@@ -3365,11 +3272,51 @@ int32_t graphFrameFinish(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, flo
     return slot::iosDlPopLayer(sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr + 16, xd, nd, 0x0u);
 }
 
+// graphFrameBufferReInitialize (0x108fa08)
+int32_t graphFrameBufferReInitialize(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    if (g::i32_0118b8c4 == 0)
+        return 18415616;
+    uint32_t nd{};
+    float xd{};
+    slot::iosSetScreenEnv(n1, n2, fr, xd, nd, 0x108fa34u);
+    tick(8);
+    vramDeleteBlock(g::i32_0118b8d0, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
+    tick(8);
+    vramDeleteBlock(g::i32_0118b8d4, 0, 0, 0, 0, 0, 0, 0, fr);
+    tick(8);
+    vramDeleteBlock(g::i32_0118b8d8, 0, 0, 0, 0, 0, 0, 0, fr);
+    tick(8);
+    vramEnd(0, 0, 0, 0, 0, 0, 0, fr);
+    tick(8);
+    vramInit(0, 0, 0, 0, 0, fr);
+    tick(8);
+    const int32_t n4 = getFrameBufferSizeTBP();
+    tick(8);
+    const int32_t n5 = getFrameBufferSizeTBP();
+    tick(8);
+    const int32_t n6 = vramCreateBlock(0, n4, 16187 - n5, 0, 0, 0, 0, fr);
+    g::i32_0118b8d0 = n6;
+    tick(8);
+    const int32_t n7 = vramCreateBlock(1, 16187, 125, 0, 0, 0, 0, fr);
+    g::i32_0118b8d4 = n7;
+    tick(8);
+    const int32_t n8 = vramCreateBlock(0, 16320, 64, 0, 0, 0, 0, fr);
+    g::i32_0118b8d8 = n8;
+    tick(8);
+    shadowReInit();
+    tick(8);
+    windowReInit(fr);
+    tick(8);
+    const int32_t n3 = inWaterEffectInit(0, 0, 0, 0, 0, 0, 0, 0, fr);
+    g::i32_0118b8c4 = 0;
+    return n3;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::effectSet(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10888a8u); e.sf(0, nb::effectSet(e.f(0), e.i(29))); }
-void effectSet_0x10888a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::effectSet(m, c, r); }
 void lift_d1::fsEffectSetParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1088a38u); nb::fsEffectSetParam(e.i(4)); }
 void fsEffectSetParam_0x1088a38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fsEffectSetParam(m, c, r); }
 void lift_d1::fsEffectSetParamSheetSeg(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1088a78u); nb::fsEffectSetParamSheetSeg(e.i(4)); }
@@ -3603,4 +3550,6 @@ void setv3f_0x108f8a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::setv3f
 void glResetWithLayerNo_0x108f8b0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108f8b0u); e.si(2, nb::glResetWithLayerNo(e.l(4), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void lift_d1::graphFrameFinish(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108f8d8u); e.si(2, nb::graphFrameFinish(e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void graphFrameFinish_0x108f8d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::graphFrameFinish(m, c, r); }
+void lift_d1::graphFrameBufferReInitialize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108fa08u); e.si(2, nb::graphFrameBufferReInitialize(e.i(10), e.i(11), e.i(29))); }
+void graphFrameBufferReInitialize_0x108fa08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::graphFrameBufferReInitialize(m, c, r); }
 #endif

@@ -4,103 +4,6 @@
 
 namespace nb
 {
-// gamecore_sub_0137C028 (0x137c028)
-void gamecore_sub_0137C028(gptr<S4395> p1, int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 224;
-    int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{};
-    uint32_t p2{}, p3{}, nd{}, p4{}, p5{};
-    float x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, xd{}, x16{}, x17{}, x18{}, x19{}, x20{};
-    at<int32_t>(fr + 128) = n1;
-    n2 = GetTwoWayLinkNext((uint32_t)p1 + 268);
-    p2 = at<int32_t>(fr + 128);
-    x1 = at<float>(p2 + 4);
-    x2 = at<float>(p2 + 8);
-    x3 = at<float>(p2 + 12);
-    x4 = p1->f32_00a4;
-    x5 = p1->f32_00a8;
-    at<float>(fr) = vumul(fin(at<float>(p2)), fin(p1->f32_00a0));
-    at<float>(fr + 4) = vumul(fin(x1), fin(x4));
-    at<float>(fr + 8) = vumul(fin(x2), fin(x5));
-    at<float>(fr + 12) = x3;
-    x6 = p1->f32_04e4;
-    x7 = p1->f32_04e8;
-    x8 = p1->f32_04ec;
-    x9 = at<float>(fr + 4);
-    x10 = at<float>(fr + 8);
-    p1->f32_04e0 = vumul(fin(p1->f32_04e0), fin(at<float>(fr)));
-    p1->f32_04e4 = vumul(fin(x6), fin(x9));
-    p1->f32_04e8 = vumul(fin(x7), fin(x10));
-    p1->f32_04ec = x8;
-    x11 = p1->f32_04f4;
-    x12 = p1->f32_04f8;
-    x13 = p1->f32_04fc;
-    x14 = at<float>(fr + 4);
-    x15 = at<float>(fr + 8);
-    p1->f32_04f0 = vumul(fin(p1->f32_04f0), fin(at<float>(fr)));
-    p1->f32_04f4 = vumul(fin(x11), fin(x14));
-    p1->f32_04f8 = vumul(fin(x12), fin(x15));
-    p1->f32_04fc = x13;
-    if (n2 == 0)
-        n3 = at<int32_t>(fr + 128);
-    else
-    {
-        for (;;)
-        {
-            n4 = GetTwoWayLinkData(n2);
-            p3 = GetScriptAnimationClass(n4);
-            if (p3 != 0)
-            {
-                n5 = at<int32_t>(p3 + 824);
-                n6 = at<int32_t>(at<int32_t>(p3 + 808));
-                if (n6 - 1 != -1)
-                {
-                    n7 = 0;
-                    n8 = n6 - 1;
-                    for (;;)
-                    {
-                        n9 = at<int32_t>(n5);
-                        if (n9 != 0)
-                        {
-                            p4 = slot::GetLayoutClass(n9, fr, xd, nd, 0x137c110u);
-                            n10 = lib::strcmp(at<int32_t>(p4 + 304), g::a_01468570);
-                            if (n10 == 0)
-                                break;
-                        }
-                        if (n8 - 1 == -1)
-                            goto L_137c184;
-                        n5 += 8;
-                        n7 += 1;
-                        n8 -= 1;
-                    }
-                    slot::GetObjectAnimationFloatFrame(fr + 16, at<int32_t>(p3 + 820), n7, at<float>((uint32_t)p1 + 448 + 8), at<float>((uint32_t)p1 + 448 + 12), fr, xd, nd, 0x137c13cu);
-                    p5 = at<int32_t>(fr + 128);
-                    x16 = at<float>(p5 + 4);
-                    x17 = at<float>(p5 + 8);
-                    x18 = at<float>(p5 + 12);
-                    x19 = at<float>(fr + 68);
-                    x20 = at<float>(fr + 72);
-                    at<float>(fr + 112) = vumul(fin(at<float>(p5)), fin(at<float>(fr + 64)));
-                    at<float>(fr + 116) = vumul(fin(x16), fin(x19));
-                    at<float>(fr + 120) = vumul(fin(x17), fin(x20));
-                    at<float>(fr + 124) = x18;
-                    slot::SetLayoutClassScaleElem(p1, fr + 112, 1, fr, xd, nd, 0x137c16cu);
-                    return;
-                }
-            }
-L_137c184:;
-            n11 = GetTwoWayLinkNext(n2);
-            if (n11 == 0)
-            {
-                n3 = at<int32_t>(fr + 128);
-                break;
-            }
-            n2 = n11;
-        }
-    }
-    slot::SetLayoutClassScaleElem(p1, n3, 1, fr, xd, nd, 0x137c1a4u);
-}
-
 // nico_parentAndScaleSync (0x137c1d8)
 void nico_parentAndScaleSync(uint32_t sp)
 {
@@ -7326,7 +7229,6 @@ int32_t nico_balltest(uint32_t sp, float &r_f0)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void gamecore_sub_0137C028_0x137c028(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c028u); nb::gamecore_sub_0137C028(e.i(4), e.i(5), e.i(29)); }
 void lift_d1::nico_parentAndScaleSync(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c1d8u); nb::nico_parentAndScaleSync(e.i(29)); }
 void nico_parentAndScaleSync_0x137c1d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_parentAndScaleSync(m, c, r); }
 void a6ad::getDebugDispType(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c2c0u); e.si(2, nb::getDebugDispType()); }
@@ -7552,4 +7454,6 @@ void dischargeTerm_0x1385610(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_
 void nico_dorminStart_0x1385630(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1385630u); nb::nico_dorminStart(e.i(29)); }
 void gamecore_sub_01385710_0x1385710(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1385710u); nb::gamecore_sub_01385710(e.i(4), e.i(29)); }
 void nico_balltest_0x13857b0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13857b0u); float r1; e.si(2, nb::nico_balltest(e.i(29), r1)); e.sf(0, r1); }
+void a6ad::getDynamicsTestType(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13862c0u); e.si(2, nb::getDynamicsTestType()); }
+void getDynamicsTestType_0x13862c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDynamicsTestType(m, c, r); }
 #endif
