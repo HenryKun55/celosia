@@ -12,7 +12,6 @@
 
 #include "decomp_group.h"
 #include "lift_decls.h"
-#include "z2_native.h"
 #include "pf13_charclass.h" // round NB31
 
 namespace decomp_group
@@ -302,34 +301,9 @@ namespace pf13::d
         return true;
     }
 
-    // ---- getDrawScreenHeight (0x1c2048) / getDrawScreenWidth (0x1c2038); slot: lift_d1::<name> -> typed::<name> -> z2 ----
-    // The lifted entry's whole body: v0 = the typed native's word (sign-extended), pc = ra.
-    template <bool Height>
-    __attribute__((always_inline)) inline bool drawScreen(float &r_f0, uint32_t &r_v1, uint32_t ra, uint32_t &ret)
-    {
-        constexpr uint32_t kT = Height ? 0x001C2048u : 0x001C2038u;
-        constexpr Sw kS = Height ? kScrH : kScrW;
-        constexpr Fn kKnown = Height ? &lift_d1::getDrawScreenHeight : &lift_d1::getDrawScreenWidth;
-        Call k;
-        if (!begin(k, kS, kT, kKnown, ra))
-            return false;
-        R5900Context *const c = k.c;
-        run<true>(
-            k, kS, kKnown, static_cast<uint32_t>(k.sp0),
-            [&]() -> bool
-            {
-                Ps2SetGpr64(c, 2, nb::sx64(Height ? z2::getDrawScreenHeight() : z2::getDrawScreenWidth()));
-                c->pc = k.back;
-                return true;
-            },
-            noWindows);
-        r_f0 = c->f[0];
-        r_v1 = Ps2GprU32(c, 3);
-        ret = Ps2GprU32(c, 2);
-        return true;
-    }
-    __attribute__((always_inline)) inline bool getDrawScreenHeight(float &r_f0, uint32_t &r_v1, uint32_t ra, uint32_t &ret) { return drawScreen<true>(r_f0, r_v1, ra, ret); }
-    __attribute__((always_inline)) inline bool getDrawScreenWidth(float &r_f0, uint32_t &r_v1, uint32_t ra, uint32_t &ret) { return drawScreen<false>(r_f0, r_v1, ra, ret); }
+    // ---- getDrawScreenHeight (0x1c2048) / getDrawScreenWidth (0x1c2038): no direct call since nb_inline.h reads the two words
+    // inline (no slot wrapper calls them any more); round NB31 deleted the dead bodies. kScrH / kScrW stay in pf13_targets.inc
+    // (SOTC_PF13_SCRH / SCRW do nothing).
 
     // ---- iosFTOI4Vector (0x1be700; slot: decomp_leaves::ftoi4 -> ftoi4A9<a9cmp>) -------------------------------------------
     // The native itself on the register file it reads (a0 the destination, a1 the source: vf5 = the source, vf6 = its
@@ -402,8 +376,10 @@ namespace pf13::d
     // the entry would read (dyn writes a0-t3, f12-f19, t9 as before; sp / ra set before the checkpoint: the native calls on).
     // The check (no copies: the body is the same function and calls on): the entry's own reads of the register file at
     // the call compared with the typed arguments, and its writes (v0, pc = ra) with the register file after.
-    __attribute__((noinline)) void entryCheck(const Call &k, Sw s, const uint8_t *regs, const uint32_t *args, int n, uint32_t sp, bool after, uint32_t v0); // pf13_direct.cpp
-    template <class Body>
+    // F0 (round NB31): the entry also writes f0 (`e.sf(0, r1)`: a native with a float result); body(float &r1) gives it.
+    __attribute__((noinline)) void entryCheck(const Call &k, Sw s, const uint8_t *regs, const uint32_t *args, int n, uint32_t sp, bool after, uint32_t v0,
+                                              const float *f0 = nullptr); // pf13_direct.cpp
+    template <bool F0, class Body>
     __attribute__((always_inline)) inline bool dynEntry(Call &k, Sw s, Fn known, uint32_t sp, float &r_f0, uint32_t &ret, const uint8_t *regs, const uint32_t *args, int n, Body body)
     {
         R5900Context *const c = k.c;
@@ -414,11 +390,14 @@ namespace pf13::d
                 const bool chk = g.extra != 0 && g.check > 0;
                 if (__builtin_expect(chk, 0))
                     entryCheck(k, s, regs, args, n, sp, false, 0u);
-                const int32_t v = body();
+                float r1;
+                const int32_t v = body(r1);
                 Ps2SetGpr64(c, 2, nb::sx64(static_cast<uint32_t>(v))); // (Entry::si)
+                if (F0)
+                    c->f[0] = r1;                                       // (Entry::sf)
                 c->pc = Ps2GprU32(c, 31);                               // (~Entry)
                 if (__builtin_expect(chk, 0))
-                    entryCheck(k, s, regs, args, n, sp, true, static_cast<uint32_t>(v));
+                    entryCheck(k, s, regs, args, n, sp, true, static_cast<uint32_t>(v), F0 ? &r1 : nullptr);
                 return true;
             },
             noWindows);
@@ -458,11 +437,11 @@ namespace pf13::d
             // lift_d1::manager_sub_01166FF0: e.si(2, nb::manager_sub_01166FF0(e.i(5), e.i(29)))
             const uint8_t regs[1] = {5};
             const uint32_t args[1] = {a1};
-            return dynEntry(k, s, known, sp, r_f0, ret, regs, args, 1, [&]() { return nb::manager_sub_01166FF0(a1, sp); });
+            return dynEntry<false>(k, s, known, sp, r_f0, ret, regs, args, 1, [&](float &) { return nb::manager_sub_01166FF0(a1, sp); });
         }
         // lift_d1::manager_sub_01165820: e.si(2, nb::manager_sub_01165820(e.i(4), e.i(5), e.i(29)))
         const uint8_t regs[2] = {4, 5};
         const uint32_t args[2] = {a0, a1};
-        return dynEntry(k, s, known, sp, r_f0, ret, regs, args, 2, [&]() { return nb::manager_sub_01165820(a0, a1, sp); });
+        return dynEntry<false>(k, s, known, sp, r_f0, ret, regs, args, 2, [&](float &) { return nb::manager_sub_01165820(a0, a1, sp); });
     }
 }

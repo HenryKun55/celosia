@@ -13,6 +13,7 @@
 #include "sotc_decomp.h"
 #include "sotc_p2.h"
 #include "d1_native.h"
+#include "pf13.h" // round NB31: pf13::d::strandCallback
 
 #include "ps2_runtime_macros.h"
 
@@ -81,6 +82,10 @@ namespace y2
             // them), its frame below the solver's.
             void perPoint(uint32_t fn, uint32_t point, uint32_t arg, uint32_t prev, uint32_t sp) const
             {
+                // Round NB31: the eleven callbacks' natives called directly (PF13's dyn path: the same registers, sp / ra / pc,
+                // checkpoint, v0 / f0 / pc after); anything else (or a decline) through nb::slot::dyn as before.
+                if (pf13::d::strandCallback(fn, point, arg, prev, sp, strand::kCallbackReturn))
+                    return;
                 float f0;
                 nb::slot::dyn(fn, point, arg, prev, fn, 0u, arg, 0u, 0u, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, sp, f0, strand::kCallbackReturn);
             }

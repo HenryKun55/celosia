@@ -48,6 +48,12 @@ namespace pf13
         };
         void count(Sw s, Kind k);
     }
+    namespace d
+    {
+        // Round NB31 (pf13_direct.cpp): the strand solver's per-point callback fn(point, arg) called directly, as nb::slot::dyn
+        // would call it; false: nothing written (the caller calls dyn).
+        bool strandCallback(uint32_t fn, uint32_t point, uint32_t arg, uint32_t prev, uint32_t sp, uint32_t ra);
+    }
 }
 
 #include "sotc_decomp.h"

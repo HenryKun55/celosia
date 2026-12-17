@@ -2,6 +2,8 @@
 // slot's call runs it, and the check's copies and comparison.
 #include "pf13_direct.h"
 #include "pf13_bodies.h"
+#include "nb_decls.h"                 // round NB31: the callbacks' entries (a6ad / a11ad)
+#include <ps2_recompiled_functions.h> // (and their table names)
 
 #include <cstdio>
 
@@ -98,7 +100,7 @@ namespace pf13
     // The generated natives' entry, checked around a direct call (pf13_bodies.h dynEntry): before the body, the registers the
     // entry would read (the arguments, sp) and pc (its entry test) against the typed arguments; after it, v0 and pc as the
     // entry leaves them.
-    void d::entryCheck(const Call &k, Sw s, const uint8_t *regs, const uint32_t *args, int n, uint32_t sp, bool after, uint32_t v0)
+    void d::entryCheck(const Call &k, Sw s, const uint8_t *regs, const uint32_t *args, int n, uint32_t sp, bool after, uint32_t v0, const float *f0)
     {
         char what[192];
         if (!after)
@@ -118,11 +120,99 @@ namespace pf13
             }
             return checked(s, true);
         }
-        const bool same = Ps2GprU64(k.c, 2) == nb::sx64(v0) && k.c->pc == k.back && Ps2GprU32(k.c, 31) == k.back && Ps2GprU32(k.c, 29) == sp;
+        const bool same = Ps2GprU64(k.c, 2) == nb::sx64(v0) && k.c->pc == k.back && Ps2GprU32(k.c, 31) == k.back && Ps2GprU32(k.c, 29) == sp &&
+                          (f0 == nullptr || __builtin_bit_cast(uint32_t, k.c->f[0]) == __builtin_bit_cast(uint32_t, *f0));
         if (same)
             return checked(s, true);
         std::snprintf(what, sizeof what, "target %08x ra %08x: after: v0 %016llx (%08x), pc %08x, ra %08x, sp %08x", (unsigned)k.target, (unsigned)k.back,
                       (unsigned long long)Ps2GprU64(k.c, 2), (unsigned)v0, (unsigned)k.c->pc, (unsigned)Ps2GprU32(k.c, 31), (unsigned)Ps2GprU32(k.c, 29));
         checked(s, false, what);
+    }
+
+    // ---- Round NB31: the strand solver's per-point callbacks (y2_cloth.cpp Hooks::perPoint) -------------------------------
+    // The callback words at 0x14669e0 / 0x14669e8 (set by nico_setPlayerDemoAdditionClothCollision*) hold one of eleven
+    // functions, each a generated native behind an entry (nb_native_42.cpp: Entry e; e.si(2, native(e.i(4) [, e.i(5)] [, e.i(29)]
+    // [, r1])); [e.sf(0, r1)]). perPoint called them through nb::slot::dyn(fn, point, arg, prev, fn, 0, arg, 0, 0, 0.0f x 8, sp,
+    // ra = 0x13b9a04); here the same registers are written in dyn's order (pf13::d::dyn's), sp / ra / pc set before the
+    // checkpoint (the natives call on), and the native is called with the arguments its entry reads; v0 (and f0) and pc = ra
+    // as the entry leaves them. Declines (nothing written): another target, the slot holding anything but one of the target's
+    // entries, begin()'s tests; the caller then calls dyn as before.
+}
+namespace nb
+{
+    struct S7948; struct S7949; struct S7950; struct S7951; struct S7952; struct S7953; struct S0552; struct S7954; struct S7955; struct S7956;
+    struct S7957; struct S7958; struct S7959;
+    int32_t gamecore_sub_013BA928(gptr<S7948> p1, uint32_t sp, float &r_f0);
+    int32_t gamecore_sub_013BAAC8(gptr<S7949> p1, gptr<S7950> p2, uint32_t sp, float &r_f0);
+    int32_t gamecore_sub_013BAC98(gptr<S7951> p1, gptr<S7952> p2, uint32_t sp, float &r_f0);
+    int32_t gamecore_sub_013BB078(gptr<S7953> p1, uint32_t sp, float &r_f0);
+    int32_t gamecore_sub_013BB218(gptr<S0552> p1);
+    int32_t gamecore_sub_013BB280(gptr<S7954> p1, int32_t n1, uint32_t sp);
+    int32_t gamecore_sub_013BB470(gptr<S7955> p1, float &r_f0);
+    int32_t gamecore_sub_013BB4A0(gptr<S7956> p1, int32_t n1, uint32_t sp, float &r_f0);
+    int32_t gamecore_sub_013BB630(gptr<S7957> p1, int32_t n1, uint32_t sp);
+    int32_t gamecore_sub_013BB998(gptr<S7958> p1, int32_t n1, uint32_t sp, float &r_f0);
+    int32_t gamecore_sub_013BBC90(gptr<S7959> p1, int32_t n1, uint32_t sp, float &r_f0);
+}
+namespace pf13
+{
+    namespace
+    {
+        // The entries a callback's slot may hold (the same Entry line either way).
+        inline bool heldIs(Fn held, Fn a, Fn b = nullptr) { return held == a || (b != nullptr && held == b); }
+        bool strandEntry(uint32_t fn, Fn held)
+        {
+            switch (fn)
+            {
+            case 0x013BA928u: return heldIs(held, &lift_d1::gamecore_sub_013BA928, &::gamecore_sub_013BA928_0x13ba928);
+            case 0x013BAAC8u: return heldIs(held, &lift_d1::gamecore_sub_013BAAC8, &::gamecore_sub_013BAAC8_0x13baac8);
+            case 0x013BAC98u: return heldIs(held, &lift_d1::gamecore_sub_013BAC98, &::gamecore_sub_013BAC98_0x13bac98);
+            case 0x013BB078u: return heldIs(held, &::gamecore_sub_013BB078_0x13bb078);
+            case 0x013BB218u: return heldIs(held, &::gamecore_sub_013BB218_0x13bb218);
+            case 0x013BB280u: return heldIs(held, &::gamecore_sub_013BB280_0x13bb280);
+            case 0x013BB470u: return heldIs(held, &a6ad::gamecore_sub_013BB470, &::gamecore_sub_013BB470_0x13bb470);
+            case 0x013BB4A0u: return heldIs(held, &a11ad::gamecore_sub_013BB4A0, &::gamecore_sub_013BB4A0_0x13bb4a0);
+            case 0x013BB630u: return heldIs(held, &::gamecore_sub_013BB630_0x13bb630);
+            case 0x013BB998u: return heldIs(held, &a11ad::gamecore_sub_013BB998, &::gamecore_sub_013BB998_0x13bb998);
+            case 0x013BBC90u: return heldIs(held, &a11ad::gamecore_sub_013BBC90, &::gamecore_sub_013BBC90_0x13bbc90);
+            default: return false;
+            }
+        }
+    }
+
+    bool d::strandCallback(uint32_t fn, uint32_t point, uint32_t arg, uint32_t prev, uint32_t sp, uint32_t ra)
+    {
+        if (!strandEntry(fn, reinterpret_cast<Fn>(g.slots[fn >> 2])))
+            return false;
+        const Fn known = reinterpret_cast<Fn>(g.slots[fn >> 2]);
+        Call k;
+        if (!begin(k, kStrandCb, fn, known, ra))
+            return false;
+        R5900Context *const c = k.c;
+        // (nb_rt.cpp slot::dyn's writes, in its order: a0-a3, t0-t3, f12-f19, t9)
+        Ps2SetGpr64(c, 4, nb::sx64(point)); Ps2SetGpr64(c, 5, nb::sx64(arg)); Ps2SetGpr64(c, 6, nb::sx64(prev)); Ps2SetGpr64(c, 7, nb::sx64(fn));
+        Ps2SetGpr64(c, 8, 0u); Ps2SetGpr64(c, 9, nb::sx64(arg)); Ps2SetGpr64(c, 10, 0u); Ps2SetGpr64(c, 11, 0u);
+        for (int f = 12; f <= 19; ++f)
+            c->f[f] = 0.0f;
+        Ps2SetGpr64(c, 25, nb::sx64(fn));
+        float r_f0;
+        uint32_t ret;
+        const uint8_t r4[1] = {4}, r45[2] = {4, 5};
+        const uint32_t a4[1] = {point}, a45[2] = {point, arg};
+        const int32_t n1 = static_cast<int32_t>(arg);
+        switch (fn)
+        {
+        case 0x013BA928u: return d::dynEntry<true>(k, kStrandCb, known, sp, r_f0, ret, r4, a4, 1, [&](float &r) { return nb::gamecore_sub_013BA928(point, sp, r); });
+        case 0x013BAAC8u: return d::dynEntry<true>(k, kStrandCb, known, sp, r_f0, ret, r45, a45, 2, [&](float &r) { return nb::gamecore_sub_013BAAC8(point, arg, sp, r); });
+        case 0x013BAC98u: return d::dynEntry<true>(k, kStrandCb, known, sp, r_f0, ret, r45, a45, 2, [&](float &r) { return nb::gamecore_sub_013BAC98(point, arg, sp, r); });
+        case 0x013BB078u: return d::dynEntry<true>(k, kStrandCb, known, sp, r_f0, ret, r4, a4, 1, [&](float &r) { return nb::gamecore_sub_013BB078(point, sp, r); });
+        case 0x013BB218u: return d::dynEntry<false>(k, kStrandCb, known, sp, r_f0, ret, r4, a4, 1, [&](float &) { return nb::gamecore_sub_013BB218(point); });
+        case 0x013BB280u: return d::dynEntry<false>(k, kStrandCb, known, sp, r_f0, ret, r45, a45, 2, [&](float &) { return nb::gamecore_sub_013BB280(point, n1, sp); });
+        case 0x013BB470u: return d::dynEntry<true>(k, kStrandCb, known, sp, r_f0, ret, r4, a4, 1, [&](float &r) { return nb::gamecore_sub_013BB470(point, r); });
+        case 0x013BB4A0u: return d::dynEntry<true>(k, kStrandCb, known, sp, r_f0, ret, r45, a45, 2, [&](float &r) { return nb::gamecore_sub_013BB4A0(point, n1, sp, r); });
+        case 0x013BB630u: return d::dynEntry<false>(k, kStrandCb, known, sp, r_f0, ret, r45, a45, 2, [&](float &) { return nb::gamecore_sub_013BB630(point, n1, sp); });
+        case 0x013BB998u: return d::dynEntry<true>(k, kStrandCb, known, sp, r_f0, ret, r45, a45, 2, [&](float &r) { return nb::gamecore_sub_013BB998(point, n1, sp, r); });
+        default: return d::dynEntry<true>(k, kStrandCb, known, sp, r_f0, ret, r45, a45, 2, [&](float &r) { return nb::gamecore_sub_013BBC90(point, n1, sp, r); }); // 0x013BBC90
+        }
     }
 }
