@@ -77,6 +77,15 @@ template <class T> static inline void utWrite(uint8_t *rdram, uint32_t a, T v) {
 '''
 
 
+if DYN:
+    # (round ZL7: a jal whose word the game's linker writes, PS2_CALL_GUEST_KNOWN(<the word's target>, <the placeholder's body>): the runtime
+    # runs what the table holds for the target (ps2_runtime.h callGuestKnownBody: fn, not known, when they differ), as nb_rt.h linkjal does
+    # for the native; the harness ran the placeholder's body on the generated side whatever the word said)
+    PRE = PRE.replace('#define PS2_CALL_GUEST_KNOWN(target, fn, ret, src, kind, name) utCall(&fn, target, rdram, ctx, runtime, ret)',
+                      '#define PS2_CALL_GUEST_KNOWN(target, fn, ret, src, kind, name) utCall(utFind(target), target, rdram, ctx, runtime, ret)')
+    assert 'utCall(utFind(target), target, rdram, ctx, runtime, ret)\n#define PS2_CALL_GUEST_NOCHK' in PRE
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--nb', required=True, help='the pickle of nb_decomp.py --write')
