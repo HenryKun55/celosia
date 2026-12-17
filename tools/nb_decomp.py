@@ -89,6 +89,9 @@ TERMS = {'return', 'break', 'continue', 'goto'}
 # as the PS2's adder makes them (nb_rt.h padd / psub: the operand alignment), not as plain C; bit-exact against the recompiled body
 HWFLOW = os.environ.get('ZL5_HWFLOW', '1') == '1'  # (round ZL5: hwuse follows the lui's register, nb_decomp.hwflow; 0: the old rule)
 EXACT = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL2_EXACT', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}
+# round ZL7 (docs/decomp_zl7.md section 2): ZL7_VUX=<file>[,<file>...] (hex addresses): these functions' VU0 macro operations are written with
+# game/overrides/nb_vx.h (nb::vx::add ...: the recompiler's own lane arithmetic, clamps included), their operands taken as they are (no fin)
+VUX = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL7_VUX', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}
 
 
 def ends(body):
@@ -226,9 +229,10 @@ class Func:
                 L.insert(i, n)
                 made[v] = n
             return made[v]
+        vux = s.f.addr in VUX
         for b in s.f.order:
             for v in list(B.items[b]):
-                if v.op in use:
+                if v.op in use and not (vux and v.k == 'vu'):  # (round ZL7: nb_vx.h takes a VU0 lane as it is, as the generated code does)
                     v.a = [fin(x) for x in v.a]
 
     def vuflow(s):
@@ -1356,6 +1360,13 @@ class Func:
             c = a[0]
             t = s.calltext(c)
             return (t[0], 20, t[1])
+        if op in ('itof', 'ftoi') and isinstance(v.k, tuple):  # (round ZL7: vitof / vftoi of a ZL7_VUX function, the scale inside, nb_vx.h)
+            if op == 'itof':
+                return ('vx::itof(%s, %sf)' % (s.asi(s.low(a[0]))[0], float(v.k[1]).hex()), 20, 'f')
+            return ('vx::ftoi(%s, %sf)' % (s.ex(a[0])[0], float(v.k[1]).hex()), 20, 'i')
+        if s.f.addr in VUX and (op in ('fadd', 'fsub', 'fmul', 'fmax', 'fmin', 'fabs') and v.k == 'vu' or op in ('vudiv', 'vusqrt', 'vursqrt')):
+            n = {'fadd': 'add', 'fsub': 'sub', 'fmul': 'mul', 'fmax': 'max', 'fmin': 'min', 'fabs': 'abs', 'vudiv': 'div', 'vusqrt': 'sqrt', 'vursqrt': 'rsqrt'}[op]
+            return ('vx::%s(%s)' % (n, ', '.join(s.ex(x)[0] for x in a)), 20, 'f')
         if op == 'itof' and v.k == 'vu':
             return ('vuitof(%s)' % s.asi(s.low(a[0]))[0], 20, 'f')
         if op == 'itof':
@@ -2420,7 +2431,16 @@ class Decomp:
         """round NB6 (docs/decomp_nb6.md section 2): a function with VU0 macro instructions is a candidate when its VU0 state is its own:
         no lane, Q, vi or flag is live at its entry (f.IN), none it may change is read by a caller (f.OUT & f.MAY), no callee reads one (the
         native's lanes are locals; nothing reaches the thread's register file), no indirect call. NB6_VU=0: none (the rule before NB6)."""
-        if os.environ.get('NB6_VU', '1') == '0' or f.bad or f.indirect:
+        if os.environ.get('NB6_VU', '1') == '0' or f.bad:
+            return False
+        # round ZL7 (docs/decomp_zl7.md section 2), ZL7_VU0 (default 1; 0: zl6's rule, byte for byte): an indirect call no longer refuses a
+        # VU0 function. nb_ssa.py icall() (round ZL1b) writes every lane this function holds to the running thread's register file before
+        # the call and reads every lane back after it, as for a callee nb_abi does not know. The one state that does not go through the
+        # register file, the flags (VST), cannot matter: the only instructions of the whole ELF that read VST across a function's entry
+        # are cfc2 of FBRST (28) / VPU_STAT (29) and one bc2 (iosWaitVU1: VU1's busy bit), never MAC / status / clip (16-18); neither a
+        # native nor the recompiled macro ops write FBRST / VPU_STAT (nb_ssa.py refuses ctc2 and vcallms; the recompiler writes no flags
+        # in its macro ops at all, only vclip's clip flags, which nb_ssa.py refuses).
+        if f.indirect and os.environ.get('ZL7_VU0', '1') != '1':
             return False
         # the lanes of vf1-vf31, ACC and Q may cross a call or the entry / a return: through the running thread's register file (nb_ssa.py
         # vuflush / vuclobber, nb_rt.h slot::Vu), as a call through a slot carries them. The integer registers vi, I and R stay in the register
@@ -2553,17 +2573,22 @@ class Decomp:
                 D.z2[a] = g
 
     def sigof(D, a):
+        # round ZL7 (docs/decomp_zl7.md section 2), ZL7_FREEZE=<file> (hex addresses: the natives of the base apply, zl6's docs/nb1_native.txt)
+        # and ZL7_NEW=<file> (the candidates only ZL7's knobs made: they were no candidates in the base apply): a frozen native calls a new
+        # one as it called it when it was no candidate (its typed copy or its slot, below), so its text stays the base's byte for byte
+        # (nothing of it to prove again); run() writes the base's candidates first, in the base's order. The new natives call anything directly.
+        old = bool(D.freeze) and getattr(D, 'curfn', None) in D.freeze and a in D.new
         if a in D.viaslot:  # (round NB9: a measuring wrapper's function, native or not: through its slot, so the wrapper sees the call)
             g = D.slot(a)
             if g is not None:
                 return g
-        g = D.sigs.get(a)
+        g = D.sigs.get(a) if not old else None
         if g:
             return g
-        if D.prov is not None and D.prov.addr == a:
+        if D.prov is not None and D.prov.addr == a and not old:
             D.provused = True
             return D.prov
-        if a in D.cand:
+        if a in D.cand and not old:
             if D.co and D.state.get(a) == 1:
                 return D.slot(a)  # (round NB3: a call back into a function being written: through its slot)
             return None
@@ -3028,13 +3053,14 @@ class Decomp:
                 return
             state[a] = 1
             for t in sorted(fns[a].calls):
-                if t in D.cand and not state.get(t):
+                if t in D.cand and not state.get(t) and (t not in D.new or newpass):  # (round ZL7: ZL7_NEW's functions in a pass of their own)
                     visit(t)
             try:
                 if fns[a].bad:
                     raise Refuse(fns[a].bad)
                 if D.co and os.environ.get('NB9_RALEFT', '1') == '1' and ra_left(fns[a]):
                     raise Refuse('returns through the return address a call left')  # (round NB9: ra_left())
+                D.curfn = a  # (round ZL7: the function being written, for ZL7_FREEZE in sigof())
                 D.convert(fns[a])
             except Refuse as e:
                 D.why[a] = str(e)
@@ -3047,6 +3073,11 @@ class Decomp:
             state[a] = 2
             if a not in D.sigs:
                 D.cand.discard(a)
+        newpass = False
+        for a in sorted(cand):
+            if a not in D.new:
+                visit(a)
+        newpass = True
         for a in sorted(cand):
             visit(a)
 
@@ -3291,7 +3322,8 @@ def write(D, holders):
         'namespace %s\n{\n%s}\n' % (k, ''.join('    lift_d1::LiftFn %s;\n' % x for x in sorted(v))) for k, v in sorted(ns.items())))
     wfile('nb_bound.h', bound_h(D))
     wfile('nb_bound.cpp', bound_cpp(D))
-    out = [HEAD % 'nb_native.h' + '// The natives (nb_native_*.cpp); the small leaves are inline (nb_inline.h).\n#pragma once\n#include "nb_bound.h"\n#include "nb_structs.h"\n\nnamespace nb\n{']
+    out = [HEAD % 'nb_native.h' + '// The natives (nb_native_*.cpp); the small leaves are inline (nb_inline.h).\n#pragma once\n#include "nb_bound.h"\n#include "nb_structs.h"\n' +
+           ('#include "nb_vx.h" // (round ZL7: ZL7_VUX)\n' if VUX else '') + '\nnamespace nb\n{']
     for a in fs:
         out.append('%s%s;' % ('inline ' if a in inl else '', D.text[a][0]))
     out.append('#include "nb_inline.h"\n}\n')
@@ -3427,6 +3459,10 @@ def main():
     P = A.load(a.cache)
     a.purehost = pickle.load(open(a.hostfile, 'rb')) if a.hostfile else purehosts()
     D = Decomp(P, a)
+    fz = os.environ.get('ZL7_FREEZE', '')
+    D.freeze = {int(l.split()[0], 16) for l in open(fz) if l.strip() and l[0] != '#'} if fz else set()
+    nw = os.environ.get('ZL7_NEW', '')
+    D.new = {int(l.split()[0], 16) for l in open(nw) if l.strip() and l[0] != '#'} if nw else set()
     D.open = set(x for x in a.open.split(',') if x)
     cand = pickle.load(open(a.candfile, 'rb')) if a.candfile else D.candidates()
     if a.only:
@@ -3437,6 +3473,16 @@ def main():
     # natives are direct (kind nb), not through slots
     for p in filter(None, os.environ.get('ZL2_ADD', '').split(',')):
         cand |= {int(l.split()[0], 16) for l in open(p) if l.strip() and l[0] != '#'}
+    # round ZL7 (docs/decomp_zl7.md section 3), ZL7_MIDADD (default 1; 0: zl6's set): ZL2_ADD bypassed candidates(), so the midentry() rule
+    # never saw its functions. manager_sub_01084978 is entered at 0x10849C0 (GAMEUTIL_set_param[_extend]_interp_ratio_cntrl's tail jump,
+    # PS2_JUMP_GUEST(0x10849C0)): the table's slot there holds the generated symbol (the native's entry), the start's slot the D2 registrar's
+    # lift_d1:: entry, so nb_rt.cpp badEntry() saw two different functions and let the native run from its start: the camera's interpolation
+    # ratio was never set. A function another one enters in the middle stays lifted (its generated body switches on ctx->pc).
+    if os.environ.get('ZL2_ADD') and os.environ.get('ZL7_MIDADD', '1') == '1' and D.co:
+        mid = midentry()
+        for x in sorted(cand & mid):
+            print('ZL7_MIDADD: %08x %s entered in the middle: left lifted' % (x, P.names.get(x, '?')))
+        cand -= mid
     D.run(cand)
     print('%d of %d converted' % (len(D.text), len(cand)))
     if os.environ.get('NB6_CENSUS'):

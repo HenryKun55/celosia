@@ -11,6 +11,9 @@ import os
 import nb_abi as A
 from nb_abi import G, H, F, FCC, FACC, HI, LO, HI1, LO1, SA, bit, s16
 
+# round ZL7 (docs/decomp_zl7.md section 2): the functions of ZL7_VUX (nb_decomp.py reads the same files): their VU0 operations for nb_vx.h
+VUX = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL7_VUX', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}
+
 M32, M64 = 0xFFFFFFFF, 0xFFFFFFFFFFFFFFFF
 
 
@@ -1171,10 +1174,12 @@ class Builder:
             for l, v in vals:
                 self.vwr(n, l, v)
 
+        vux = self.f.addr in VUX  # (round ZL7: nb_decomp.py ZL7_VUX: vmax / vmini / vabs / vitof / vftoi marked as VU0's too, for nb_vx.h)
+
         def fop(o, a, b):
             # (round NB8: k 'vu': VU0's own add / sub / mul, as the recompiled code makes them (nb_rt.h vuadd): its vector arithmetic,
             # which on the Vita's NEON rounds to nearest whatever the thread's FPSCR says; the natives' plain float follows the FPSCR)
-            return self.new(o, [a, b], 'vu' if o in ('fadd', 'fsub', 'fmul') else None, 'f')
+            return self.new(o, [a, b], 'vu' if o in ('fadd', 'fsub', 'fmul') or o in ('fmax', 'fmin') and vux else None, 'f')
 
         def arith(kind, acc_in, dst, src2):
             """dst lanes = [ACC +/-] fs * / + / - src2(l)"""
@@ -1211,7 +1216,10 @@ class Builder:
             vals = []
             for l in L:
                 v = R(fs, l)
-                if x < 0x14:
+                if vux:  # (round ZL7: the scale inside the conversion, as the generated code multiplies: nb_vx.h itof / ftoi)
+                    r = self.new('itof', [self.new('fbits', [v])], ('vx', s), 'f') if x < 0x14 else \
+                        self.new('bitsf', [self.new('ftoi', [v], ('vx', 1.0 / s))], ty='f')
+                elif x < 0x14:
                     r = self.new('itof', [self.new('fbits', [v])], 'vu', 'f')  # (round NB8: VU0's conversion, nb_rt.h vuitof)
                     if s != 1.0:
                         r = fop('fmul', r, self.fconst(fbits_of(s)))
@@ -1224,7 +1232,7 @@ class Builder:
         if x in (0x1C, 0x20, 0x21, 0x24, 0x25):  # mulaq addaq maddaq subaq msubaq
             return arith({0x1C: 'mul', 0x20: 'add', 0x21: 'madd', 0x24: 'sub', 0x25: 'msub'}[x], None, 32, q)
         if x == 0x1D:  # vabs
-            return put(ft, [(l, self.new('fabs', [R(fs, l)], ty='f')) for l in L])
+            return put(ft, [(l, self.new('fabs', [R(fs, l)], 'vu' if vux else None, 'f')) for l in L])
         if x in (0x28, 0x29, 0x2A, 0x2C, 0x2D):
             return arith({0x28: 'add', 0x29: 'madd', 0x2A: 'mul', 0x2C: 'sub', 0x2D: 'msub'}[x], None, 32, full)
         if x == 0x2E:  # vopmula ACC.xyz = fs.yzx * ft.zxy

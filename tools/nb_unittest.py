@@ -30,6 +30,7 @@ from grand_total import main_repo  # noqa: E402
 MAIN = main_repo()
 RUN = MAIN + '/build/agent-scratch/x1/runner'
 COV = os.environ.get('NBUT_COV') == '1'
+DYN = os.environ.get('NBUT_DYN') == '1'
 FLAGS = ['-std=c++20', '-DUSE_SSE2NEON', '-DNB_UNITTEST', '-Wno-everything', '-fno-strict-aliasing', '-fwrapv', '-ffp-contract=off', '-I' + MAIN + '/build/cmake/_deps/sse2neon-src', '-I' + REPO + '/game/overrides',
          '-I' + REPO + '/PS2Recomp/ps2xRuntime/include', '-I' + REPO + '/PS2Recomp/ps2xRuntime/include/runtime', '-I' + REPO + '/PS2Recomp/ps2xIOP/include', '-I' + RUN]
 
@@ -107,6 +108,10 @@ def main():
             gen[int(m.group(2), 16)] = n[:-4]
     # the closure of generated bodies: the functions their text names
     need, stubs, work = set(), set(), list(nb) + [x[0] for x in z2 + host + slots]
+    # round ZL7 (docs/decomp_zl7.md section 4): NBUT_DYN=1: every function whose address is taken (nb_abi P.taken: a data word, a lui pair,
+    # no direct caller) in the harness too, so an indirect call (the generated body's jalr, the native's slot::dyn) finds a body
+    if DYN:
+        work += sorted(P.taken)
     while work:
         x = work.pop()
         if x in need or x in stubs or x not in gen:
@@ -185,9 +190,19 @@ def main():
         h.append('%s %s(%s) { %s }' % (r, n, ', '.join(ps + ['uint32_t ra']), ' '.join(s)))
     h.append('uint32_t reg(int r) { return GPR_U32(g_utCtx, r); } float freg(int r) { return g_utCtx->f[r]; }')
     h.append('Vu vufile() { return {reinterpret_cast<float *>(&g_utCtx->vu0_vf[0]), reinterpret_cast<float *>(&g_utCtx->vu0_acc), &g_utCtx->vu0_q, reinterpret_cast<char *>(&g_utCtx->r[0])}; }  // (round NB6; NB8: the GPRs)')
-    # an indirect call stops the run on both sides (the generated body's jalr has no function in the harness either)
-    h.append('uint32_t dyn(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float, '
-             'uint32_t, float &, uint32_t) { std::fprintf(stderr, "UTSTOP slot::dyn\\n"); ::_Exit(9); }')
+    if DYN:
+        # (round ZL7: slot::dyn as nb_rt.cpp's: the arguments in a0-a3 / t0-t3 / f12-f19, t9 the target, through the target's body as the
+        # harness finds it (utFind, the generated side's jalr finds the same one); no body: the run stops, as on the generated side)
+        h.append('uint32_t dyn(uint32_t target, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, '
+                 'float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t ra) { '
+                 'PS2Runtime::RecompiledFunction fn = utFind(target); if (!fn) { std::fprintf(stderr, "UTSTOP slot::dyn %08x (no body in the harness)\\n", (unsigned)target); ::_Exit(9); } '
+                 'UtSlot u; u.i(4, a0); u.i(5, a1); u.i(6, a2); u.i(7, a3); u.i(8, t0); u.i(9, t1); u.i(10, t2); u.i(11, t3); '
+                 'u.f(12, f12); u.f(13, f13); u.f(14, f14); u.f(15, f15); u.f(16, f16); u.f(17, f17); u.f(18, f18); u.f(19, f19); u.i(25, target); '
+                 'u.run(fn, target, sp, ra); r_f0 = u.c->f[0]; return GPR_U32(u.c, 2); }')
+    else:
+        # an indirect call stops the run on both sides (the generated body's jalr has no function in the harness either)
+        h.append('uint32_t dyn(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float, '
+                 'uint32_t, float &, uint32_t) { std::fprintf(stderr, "UTSTOP slot::dyn\\n"); ::_Exit(9); }')
     h.append('}')
     h.append('namespace nb\n{\nvoid tick(uint32_t) {}\n}')
     only = {int(x, 16) for x in a.only.split(',') if x}
@@ -475,9 +490,24 @@ static const bool g_mag = [] { const char *e = std::getenv("NBUT_MAG"); return e
 // round ZL6 (docs/decomp_zl6.md section 3): NBUT_STR=1: half the synthetic calls get text in two argument registers (the same bytes on both
 // sides, at 0x1F00000 / 0x1F01000): numbers as strtod reads them and printf formats, so the string routines' branches are walked
 static const int g_str = [] { const char *e = std::getenv("NBUT_STR"); return e && (e[0] == '1' || e[0] == '2') ? e[0] - '0' : 0; }(); // (2: every call)
+// round ZL7 (docs/decomp_zl7.md section 4): NBUT_STRFILE=<file>: texts of its own (one a line) for half of mkstr()'s strings (with a random
+// sign / leading blanks / trailing garbage), NBUT_STRREG=<r>: the first string always in register r (strtod's a1 = 5)
+static const std::vector<std::string> g_strfile = [] { std::vector<std::string> v; const char *e = std::getenv("NBUT_STRFILE"); if (!e || !*e) return v;
+    FILE *f = std::fopen(e, "r"); char line[512]; while (f && std::fgets(line, sizeof line, f)) { std::string t = line; while (!t.empty() && (t.back() == '\n' || t.back() == '\r')) t.pop_back(); if (!t.empty() && t[0] != '#') v.push_back(t); } if (f) std::fclose(f); return v; }();
+static const int g_strreg = [] { const char *e = std::getenv("NBUT_STRREG"); return e && *e ? std::atoi(e) : 0; }();
 static int mkstr(char *s, int cap)
 {
     int n = 0;
+    if (!g_strfile.empty() && rnd() % 2)
+    {
+        auto put = [&](char ch) { if (n < cap - 1) s[n++] = ch; };
+        for (int k = rnd() % 4 == 0 ? rnd() % 3 : 0; k; --k) put(" \t\n"[rnd() % 3]);
+        if (rnd() % 4 == 0) put("+-"[rnd() % 2]);
+        for (const char ch : g_strfile[rnd() % g_strfile.size()]) put(ch);
+        if (rnd() % 4 == 0) put(" x,e+.-0"[rnd() % 8]);
+        s[n] = 0;
+        return n;
+    }
     auto put = [&](char ch) { if (n < cap - 1) s[n++] = ch; };
     auto digits = [&](int k) { for (int i = 0; i < k; ++i) put((char)('0' + rnd() % 10)); };
     const int parts = 1 + rnd() % 4;
@@ -566,7 +596,7 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
             const int n = mkstr(s, (int)sizeof s);
             const uint32_t at = 0x1F00000u + 0x1000u * (uint32_t)k;
             std::memcpy(A + at, s, (size_t)n + 1); std::memcpy(B + at, s, (size_t)n + 1);
-            const int r = 4 + (int)(rnd() % 4);
+            const int r = k == 0 && g_strreg ? g_strreg : 4 + (int)(rnd() % 4);
             SET_GPR_U32(&a, r, at); SET_GPR_U32(&b, r, at);
         }
     g_sp = 0x000F0000u; // (the kernel's own memory: nothing of the game's is there; left out of the comparison)
