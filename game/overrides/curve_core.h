@@ -480,7 +480,7 @@ namespace curve_core
         }
 
         // ---- the fast path alone (round NB26): formats 3-6 and 12 whose channel passes the test; false (nothing read past
-        // the table word, nothing written) for every other key. D3's callers (decomp_curve's d2c::curveCore) run it on their
+        // the table word, nothing written) for every other key. D3's callers (decomp_curve's d2c::curveCore, gone since NB35) ran it on their
         // own register file and the rest on LocalFile's exact body, so their file has no exact body of its own.
         PS2_FORCE_INLINE bool fast(uint64_t fmt, uint32_t index) const
         {
