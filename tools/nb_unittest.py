@@ -139,7 +139,7 @@ def main():
             os.remove(os.path.join(a.out, n))
     # wrappers
     h = [PRE, '#include "nb_native.h"', '#include "nb_entry.h"', '#include <csetjmp>', '#include <cstdio>', '#include <cstdlib>', '#include <cmath>', '#include <unistd.h>',
-         '#include <sys/wait.h>', '#include <sys/mman.h>', '#include <vector>', '#include <string>', '#include <map>', HARNESS]
+         '#include <sys/wait.h>', '#include <sys/mman.h>', '#include <sys/time.h>', '#include <csignal>', '#include <vector>', '#include <string>', '#include <map>', HARNESS]
     h.append('// runtime stubs: the same stand-in for both sides')
     utf = [(x, gen[x]) for x in sorted(set(bodies) | set(stubs))]
     for x in stubs:
@@ -466,6 +466,10 @@ static void fpmode()
 #endif
 }
 struct Stat { uint64_t calls, bad, fdiff; double maxrel; int side; };
+static sigjmp_buf g_jb; // (round ZL6: NBUT_CALLMS)
+static volatile sig_atomic_t g_inCall = 0;
+static const int g_callms = [] { const char *e = std::getenv("NBUT_CALLMS"); return e && *e ? std::atoi(e) : 0; }();
+static void onSlow(int) { if (g_inCall) siglongjmp(g_jb, 1); }
 static const bool g_wide = [] { const char *e = std::getenv("NBUT_WIDE"); return e && e[0] == '1'; }(); // (round ZL6)
 // round ZL6 (docs/decomp_zl6.md section 3): NBUT_STR=1: half the synthetic calls get text in two argument registers (the same bytes on both
 // sides, at 0x1F00000 / 0x1F01000): numbers as strtod reads them and printf formats, so the string routines' branches are walked
@@ -634,7 +638,7 @@ int main(int argc, char **argv)
         std::fclose(f);
     }
     const int N = sizeof(kFns) / sizeof(kFns[0]);
-    struct Res { int state; Stat st; int recs, synth, hw, pid, sig; };
+    struct Res { int state; Stat st; int recs, synth, hw, pid, sig, slow; };
     Res *res = (Res *)mmap(nullptr, sizeof(Res) * N, PROT_READ | PROT_WRITE, MAP_ANON | MAP_SHARED, -1, 0);
     int running = 0, next = 0;
     std::fflush(stdout);
@@ -646,6 +650,7 @@ int main(int argc, char **argv)
             if (fork() == 0)
             {
                 alarm(secs);
+                if (g_callms) std::signal(SIGVTALRM, onSlow);
                 g_bufA = (uint8_t *)mmap(nullptr, kRam + 2 * kGuard, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
                 g_bufB = (uint8_t *)mmap(nullptr, kRam + 2 * kGuard, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
                 g_spr = (uint8_t *)std::calloc(1, 0x4000);
@@ -703,7 +708,17 @@ int main(int argc, char **argv)
                         c.vu0_acc = c.vu0_vf[1];
                         c.vu0_q = 1.5f;
                         c.vu0_vf[0] = _mm_set_ps(1, 0, 0, 0);
+                        // round ZL6: NBUT_CALLMS=<ms>: a synthetic call that takes more CPU time than that (a loop over random memory on
+                        // either side) is abandoned, counted apart (SLOW: not compared), and the run goes on with the next call
+                        if (g_callms)
+                        {
+                            if (sigsetjmp(g_jb, 1)) { g_inCall = 0; ++r.slow; continue; }
+                            itimerval it{}; it.it_value.tv_sec = g_callms / 1000; it.it_value.tv_usec = (g_callms % 1000) * 1000;
+                            setitimer(ITIMER_VIRTUAL, &it, nullptr);
+                            g_inCall = 1;
+                        }
                         const int t = test(fn, c, im, r.st, j, "synthetic", true);
+                        if (g_callms) { g_inCall = 0; itimerval it{}; setitimer(ITIMER_VIRTUAL, &it, nullptr); }
                         ++r.synth;
                         if (t == 2 || t == 4) ++r.hw;
                         std::fflush(stdout);
@@ -735,6 +750,7 @@ int main(int argc, char **argv)
         if (r.st.maxrel > mr) mr = r.st.maxrel;
         if (r.st.bad) { ++fb; recbad += r.recs > 0; }
         if (r.state != 2) { ++dead; std::printf("STOPPED %08x %s after %llu calls (%s): %s, signal %d\n", kFns[k].addr, kFns[k].name, (unsigned long long)r.st.calls, r.recs ? "recorded" : "synthetic", r.st.side == 1 ? "in the generated body" : r.st.side == 2 ? "IN THE NATIVE" : "between", r.sig); }
+        if (r.slow) std::printf("SLOW %08x %s %d synthetic calls abandoned after NBUT_CALLMS=%d ms (not compared)\n", kFns[k].addr, kFns[k].name, r.slow, g_callms); // (round ZL6)
         if (r.st.maxrel > 1e-6) std::printf("FLOAT %08x %s max rel %.2e\n", kFns[k].addr, kFns[k].name, r.st.maxrel);
         if (r.st.fdiff) std::printf("FDIFF %08x %s %llu float words in %llu calls, max rel %.2e\n", kFns[k].addr, kFns[k].name, (unsigned long long)r.st.fdiff, (unsigned long long)r.st.calls, r.st.maxrel); // (round ZL2)
     }

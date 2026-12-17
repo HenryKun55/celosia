@@ -14,3 +14,8 @@
 01386770 gamecore_sub_01386770  mutant stopped (the generated body stops on synthetic arguments, no call reached the comparison)
 01103c30 PlayScriptAnimationSequence  ZL6_JTAB frees it; as a native its interface ripples into 52 existing natives (kickLWS, st_gameflow, _SCRStartLWS ...: new float arguments), whose bodies stop on synthetic arguments: not provable in this round
 010fbaf0 manager_sub_010FBAF0   as PlayScriptAnimationSequence (a caller of StartAnimationSubObjInfinitePart whose native interface ripples into existing natives)
+00107ff8 sub_00107FF8           ZL6_MIDENTRY frees it (its callee __moddi3); the harness cannot run it: its output callback is an indirect call (slot::dyn) and its callers' kernel calls (DIntr / EIntr) stop the test (0 calls compared)
+00108e08 sceVsnprintf           as sub_00107FF8 (0 calls compared)
+00108e40 sceSnprintf            as sub_00107FF8 (0 calls compared)
+00108e88 sceVprintf             as sub_00107FF8 (0 calls compared)
+00108f78 kprintf                as sub_00107FF8 (0 calls compared; its caller sub_00112400 differed in the kernel's memory at 0x10b8)
