@@ -4721,30 +4721,11 @@ L_1b5df0:;
     return 0;
 }
 
-// InitDld (0x1b5e28)
-void InitDld(uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    tick(8);
-    iosCdInit(fr);
-    tick(8);
-    InitStrHash(2106968, g::a_001e0c88, 65536, 0, 0, 0, 0, 0, fr);
-    tick(8);
-    isysInitGroup(g::a_001e0ec0);
-    tick(8);
-    isysInitGroup(g::a_001e0ec8);
-    tick(8);
-    isysInitGroup(g::a_001e0ed0);
-    tick(8);
-    LoaderSysGetMemoryInfo(2106864);
-    tick(8);
-    kernel_sub_001B5640(2106896, uint32_t(g::i32_00202654), g::a_001e0c88, fr);
-    isysCreateExceptionThread();
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::iosGetClock(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad1f0u); nb::iosGetClock(e.i(4)); }
+void iosGetClock_0x1ad1f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosGetClock(m, c, r); }
 void lift_d1::iosGetClockSecond(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad200u); e.sl(2, nb::iosGetClockSecond(e.i(4), e.i(29))); }
 void iosGetClockSecond_0x1ad200(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosGetClockSecond(m, c, r); }
 void lift_d1::kernel_sub_001AD270(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad270u); nb::kernel_sub_001AD270(e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
@@ -4952,6 +4933,4 @@ void lift_d1::IosCdvdManagerSimulation(uint8_t *, R5900Context *c, PS2Runtime *)
 void IosCdvdManagerSimulation_0x1b5a00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::IosCdvdManagerSimulation(m, c, r); }
 void lift_d1::isysGetXffEntryPointPreRelocation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b5cd0u); e.si(2, nb::isysGetXffEntryPointPreRelocation(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void isysGetXffEntryPointPreRelocation_0x1b5cd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysGetXffEntryPointPreRelocation(m, c, r); }
-void lift_d1::InitDld(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b5e28u); nb::InitDld(e.i(29)); }
-void InitDld_0x1b5e28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitDld(m, c, r); }
 #endif

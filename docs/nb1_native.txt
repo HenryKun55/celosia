@@ -573,6 +573,7 @@
 0012faa8 __swrite - ps2___swrite_0x12faa8 | 13 | 0 | 7 | 0 | 0 | sp | 2
 0012fb28 __sseek - ps2___sseek_0x12fb28 | 17 | 0 | 6 | 0 | 0 | sp | 1
 0012fb90 __sclose - ps2___sclose_0x12fb90 | 4 | 0 | 2 | 0 | 0 | sp | 1
+0012fbb0 _strtod_r lift_d1::_strtod_r _strtod_r_0x12fbb0 | 760 | 45 | 2 | 8 | 126 | sp | 22
 00130ac8 strtod lift_d1::strtod_lift strtod_0x130ac8 | 4 | 0 | 0 | 1 | 0 | sp | 1
 00130af0 strtodf - strtodf_0x130af0 | 3 | 0 | 0 | 0 | 0 | sp | 2
 00130b18 _strtoul_r lift_d1::_strtoul_r _strtoul_r_0x130b18 | 105 | 2 | 1 | 0 | 14 | sp | 3
@@ -1127,6 +1128,7 @@
 0107b8d0 DEBUG_get_cur_using_anb_file_name a7ad::DEBUG_get_cur_using_anb_file_name DEBUG_get_cur_using_anb_file_name_0x107b8d0 | 30 | 0 | 0 | 2 | 10 | - | 2
 0107b9e8 DEBUG_disp_object_info - DEBUG_disp_object_info_0x107b9e8 | 115 | 1 | 0 | 15 | 14 | sp | 9
 0107bd38 DEBUG_disp_ray - DEBUG_disp_ray_0x107bd38 | 57 | 0 | 6 | 3 | 27 | sp | 1
+0107bef8 DEBUG_disp_cylinder_object - DEBUG_disp_cylinder_object_0x107bef8 | 307 | 0 | 7 | 4 | 161 | sp | 4
 0107c260 DEBUG_disp_collision_attribute_info - DEBUG_disp_collision_attribute_info_0x107c260 | 48 | 0 | 0 | 11 | 7 | sp | 2
 0107c558 DEBUG_disp_center_collision_attribute_info - DEBUG_disp_center_collision_attribute_info_0x107c558 | 9 | 0 | 0 | 3 | 7 | sp | 1
 0107c6c0 doit_debug_utility a6ad::doit_debug_utility doit_debug_utility_0x107c6c0 | 10 | 0 | 0 | 7 | 0 | - | 0
@@ -1142,6 +1144,8 @@
 0107c9a0 DEBUG_get_base_name_extention_cut - DEBUG_get_base_name_extention_cut_0x107c9a0 | 18 | 0 | 0 | 0 | 2 | - | 2
 0107ca20 DEBUG_get_parent_layout_name a7ad::DEBUG_get_parent_layout_name DEBUG_get_parent_layout_name_0x107ca20 | 9 | 0 | 0 | 0 | 1 | sp | 2
 0107ca68 DEBUG_disp_region_object - DEBUG_disp_region_object_0x107ca68 | 24 | 0 | 0 | 0 | 0 | sp | 3
+0107cb28 DEBUG_disp_sphere_object - DEBUG_disp_sphere_object_0x107cb28 | 177 | 0 | 7 | 4 | 64 | sp | 1
+0107ccf8 DEBUG_disp_box_object - DEBUG_disp_box_object_0x107ccf8 | 91 | 0 | 7 | 0 | 16 | sp | 0
 0107cd98 DEBUG_disp_collision_attribute_info_extend - DEBUG_disp_collision_attribute_info_extend_0x107cd98 | 26 | 0 | 0 | 2 | 3 | sp | 6
 0107ce88 DEBUG_disp_collision_name - DEBUG_disp_collision_name_0x107ce88 | 25 | 0 | 0 | 2 | 2 | sp | 5
 0107cf60 GAMEUTIL_increase_yaw_limit_extend lift_d1::GAMEUTIL_increase_yaw_limit_extend GAMEUTIL_increase_yaw_limit_extend_0x107cf60 | 80 | 3 | 1 | 0 | 5 | sp | 4
@@ -1295,7 +1299,6 @@
 010848a8 reset_aim_angle_interp_cntrl lift_d1::reset_aim_angle_interp_cntrl reset_aim_angle_interp_cntrl_0x10848a8 | 1 | 0 | 1 | 0 | 0 | - | 0
 010848b8 doit_aim_angle_interp_cntrl lift_d1::doit_aim_angle_interp_cntrl doit_aim_angle_interp_cntrl_0x10848b8 | 31 | 3 | 9 | 0 | 0 | sp | 2
 01084968 set_interp_param_aim_angle_interp_cntrl lift_d1::set_interp_param_aim_angle_interp_cntrl set_interp_param_aim_angle_interp_cntrl_0x1084968 | 2 | 0 | 2 | 0 | 0 | - | 0
-01084978 manager_sub_01084978 lift_d1::manager_sub_01084978 manager_sub_01084978_0x1084978 | 20 | 0 | 3 | 0 | 0 | - | 0
 01084a70 manager_sub_01084A70 lift_d1::manager_sub_01084A70 manager_sub_01084A70_0x1084a70 | 61 | 3 | 0 | 0 | 3 | sp | 4
 01084c30 manager_sub_01084C30 lift_d1::manager_sub_01084C30 manager_sub_01084C30_0x1084c30 | 60 | 2 | 0 | 0 | 2 | sp | 3
 01084de8 bgEnd lift_d1::bgEnd bgEnd_0x1084de8 | 120 | 0 | 0 | 4 | 76 | sp | 15
@@ -1791,6 +1794,7 @@
 010bcec8 CharacterClassMalloc lift_d1::CharacterClassMalloc CharacterClassMalloc_0x10bcec8 | 128 | 0 | 34 | 1 | 10 | sp | 1
 010bd0f0 GetCharacterObjWorkSize lift_d1::GetCharacterObjWorkSize GetCharacterObjWorkSize_0x10bd0f0 | 102 | 0 | 20 | 3 | 12 | sp | 4
 010bd930 SetCharacterObjDemoMotionMode lift_d1::SetCharacterObjDemoMotionMode SetCharacterObjDemoMotionMode_0x10bd930 | 117 | 0 | 3 | 5 | 26 | sp | 9
+010bdbf8 InitCharacterObj lift_d1::InitCharacterObj InitCharacterObj_0x10bdbf8 | 1910 | 10 | 92 | 58 | 713 | sp | 32
 010bf4e0 ReleaseCharacterClassMotSyncAnim lift_d1::ReleaseCharacterClassMotSyncAnim ReleaseCharacterClassMotSyncAnim_0x10bf4e0 | 59 | 0 | 2 | 0 | 4 | sp | 5
 010bf618 FlushCharacterObjImmediate lift_d1::FlushCharacterObjImmediate FlushCharacterObjImmediate_0x10bf618 | 146 | 0 | 3 | 1 | 28 | sp | 14
 010c0858 getClothGeometry lift_d1::getClothGeometry getClothGeometry_0x10c0858 | 83 | 3 | 1 | 1 | 18 | sp | 5
@@ -1921,6 +1925,7 @@
 010d01a8 manager_sub_010D01A8 a8ad::manager_sub_010D01A8 manager_sub_010D01A8_0x10d01a8 | 238 | 5 | 60 | 11 | 52 | sp | 1
 010d08a0 manager_sub_010D08A0 lift_d1::manager_sub_010D08A0 manager_sub_010D08A0_0x10d08a0 | 128 | 3 | 1 | 1 | 51 | - | 1
 010d0b08 character_motchange_adjustrootrot lift_d1::character_motchange_adjustrootrot character_motchange_adjustrootrot_0x10d0b08 | 321 | 1 | 42 | 10 | 163 | sp | 12
+010d1100 manager_sub_010D1100 lift_d1::manager_sub_010D1100 manager_sub_010D1100_0x10d1100 | 766 | 7 | 20 | 14 | 154 | sp | 28
 010d1d08 manager_sub_010D1D08 lift_d1::manager_sub_010D1D08 manager_sub_010D1D08_0x10d1d08 | 59 | 1 | 0 | 0 | 21 | sp | 3
 010d1ee0 manager_sub_010D1EE0 - manager_sub_010D1EE0_0x10d1ee0 | 119 | 2 | 0 | 2 | 52 | sp | 6
 010d21f0 manager_sub_010D21F0 lift_d1::manager_sub_010D21F0 manager_sub_010D21F0_0x10d21f0 | 259 | 5 | 0 | 5 | 84 | sp | 18
@@ -1965,9 +1970,11 @@
 010d5a40 charrootdyn_getChainStatus lift_d1::charrootdyn_getChainStatus charrootdyn_getChainStatus_0x10d5a40 | 93 | 2 | 0 | 1 | 16 | sp | 10
 010d5bf0 charrootdyn_getNipPlaneStatus lift_d1::charrootdyn_getNipPlaneStatus charrootdyn_getNipPlaneStatus_0x10d5bf0 | 91 | 0 | 4 | 0 | 49 | sp | 5
 010d5d70 GetCharaVCollisionStatus lift_d1::GetCharaVCollisionStatus GetCharaVCollisionStatus_0x10d5d70 | 302 | 0 | 66 | 3 | 140 | sp | 14
+010d62f8 charrootdyn_HslidecollisionCB lift_d1::charrootdyn_HslidecollisionCB charrootdyn_HslidecollisionCB_0x10d62f8 | 535 | 4 | 29 | 2 | 335 | sp | 11
 010d6bd8 charrootdyn_setkeepcolhitstatus lift_d1::charrootdyn_setkeepcolhitstatus charrootdyn_setkeepcolhitstatus_0x10d6bd8 | 115 | 0 | 35 | 0 | 19 | sp | 3
 010d6e30 charrootdyn_slidecollisionCB lift_d1::charrootdyn_slidecollisionCB charrootdyn_slidecollisionCB_0x10d6e30 | 224 | 2 | 60 | 0 | 96 | sp | 7
 010d71c0 manager_sub_010D71C0 lift_d1::manager_sub_010D71C0 manager_sub_010D71C0_0x10d71c0 | 136 | 0 | 16 | 5 | 61 | sp | 7
+010d7500 getAverageNormal - getAverageNormal_0x10d7500 | 484 | 9 | 49 | 11 | 199 | sp | 5
 010d7a70 charrootdyn_getCompleteFittingYQFromStabGPWithSlopeLimit_X lift_d1::charrootdyn_getCompleteFittingYQFromStabGPWithSlopeLimit_X charrootdyn_getCompleteFittingYQFromStabGPWithSlopeLimit_X_0x10d7a70 | 328 | 0 | 40 | 15 | 216 | sp | 5
 010d7fa8 manager_sub_010D7FA8 lift_d1::manager_sub_010D7FA8 manager_sub_010D7FA8_0x10d7fa8 | 103 | 0 | 33 | 3 | 27 | sp | 2
 010d8158 charrootdyn_setLandingStatus lift_d1::charrootdyn_setLandingStatus charrootdyn_setLandingStatus_0x10d8158 | 83 | 0 | 0 | 1 | 62 | sp | 14
@@ -2080,6 +2087,8 @@
 010e35b8 manager_sub_010E35B8 lift_d1::manager_sub_010E35B8 manager_sub_010E35B8_0x10e35b8 | 225 | 1 | 0 | 1 | 135 | sp | 12
 010e3b28 edgexz lift_d1::edgexz edgexz_0x10e3b28 | 196 | 2 | 2 | 3 | 121 | sp | 16
 010e3f60 GetPleneFittingPointWithNormal a6ad::GetPleneFittingPointWithNormal GetPleneFittingPointWithNormal_0x10e3f60 | 44 | 0 | 21 | 0 | 7 | sp | 1
+010e4020 charrootdyn_parentpointxzfitstab lift_d1::charrootdyn_parentpointxzfitstab charrootdyn_parentpointxzfitstab_0x10e4020 | 385 | 5 | 35 | 8 | 128 | sp | 12
+010e4590 manager_sub_010E4590 lift_d1::manager_sub_010E4590 manager_sub_010E4590_0x10e4590 | 149 | 4 | 4 | 1 | 50 | sp | 12
 010e4c28 motrootdyn_startparentpointxzfit_from_pendulum lift_d1::motrootdyn_startparentpointxzfit_from_pendulum motrootdyn_startparentpointxzfit_from_pendulum_0x10e4c28 | 11 | 0 | 2 | 1 | 0 | sp | 4
 010e4ca8 motrootdyn_startparentpointxzfit lift_d1::motrootdyn_startparentpointxzfit motrootdyn_startparentpointxzfit_0x10e4ca8 | 3 | 0 | 0 | 0 | 0 | sp | 1
 010e4cc8 motrootdyn_startparentpointxzfit_from_falldown - motrootdyn_startparentpointxzfit_from_falldown_0x10e4cc8 | 29 | 0 | 8 | 0 | 0 | sp | 4
@@ -2102,8 +2111,11 @@
 010e8560 manager_sub_010E8560 lift_d1::manager_sub_010E8560 manager_sub_010E8560_0x10e8560 | 62 | 2 | 8 | 1 | 7 | sp | 8
 010e8738 motrootdyn_startxzfit lift_d1::motrootdyn_startxzfit motrootdyn_startxzfit_0x10e8738 | 200 | 2 | 63 | 2 | 59 | sp | 15
 010e8ba8 motrootdyn_parent_from_falldown lift_d1::motrootdyn_parent_from_falldown motrootdyn_parent_from_falldown_0x10e8ba8 | 138 | 0 | 26 | 1 | 85 | sp | 7
+010e8e90 motrootdyn_startxzfit_from_xz lift_d1::motrootdyn_startxzfit_from_xz motrootdyn_startxzfit_from_xz_0x10e8e90 | 220 | 4 | 40 | 4 | 49 | sp | 11
 010e9260 manager_sub_010E9260 lift_d1::manager_sub_010E9260 manager_sub_010E9260_0x10e9260 | 192 | 0 | 29 | 2 | 100 | sp | 5
 010e9578 manager_sub_010E9578 lift_d1::manager_sub_010E9578 manager_sub_010E9578_0x10e9578 | 294 | 1 | 33 | 0 | 133 | sp | 7
+010e9a50 manager_sub_010E9A50 - manager_sub_010E9A50_0x10e9a50 | 704 | 10 | 3 | 4 | 438 | sp | 41
+010ea718 manager_sub_010EA718 lift_d1::manager_sub_010EA718 manager_sub_010EA718_0x10ea718 | 775 | 12 | 3 | 6 | 505 | sp | 40
 010eb438 motrootdyn_changehcol_from_xz lift_d1::motrootdyn_changehcol_from_xz motrootdyn_changehcol_from_xz_0x10eb438 | 39 | 0 | 0 | 0 | 21 | sp | 3
 010eb568 motrootdyn_startxzfit_common a6ad::motrootdyn_startxzfit_common motrootdyn_startxzfit_common_0x10eb568 | 51 | 0 | 18 | 2 | 20 | sp | 1
 010eb6b0 motrootdyn_startxzfit_from_falldown lift_d1::motrootdyn_startxzfit_from_falldown motrootdyn_startxzfit_from_falldown_0x10eb6b0 | 7 | 0 | 0 | 0 | 0 | sp | 2
@@ -2374,11 +2386,13 @@
 01103338 SetScriptAnimationObjAccessSwitch lift_d1::SetScriptAnimationObjAccessSwitch SetScriptAnimationObjAccessSwitch_0x1103338 | 91 | 1 | 2 | 0 | 18 | sp | 6
 011034e8 manager_sub_011034E8 lift_d1::manager_sub_011034E8 manager_sub_011034E8_0x11034e8 | 49 | 1 | 2 | 0 | 13 | sp | 2
 01103908 manager_sub_01103908 lift_d1::manager_sub_01103908 manager_sub_01103908_0x1103908 | 107 | 2 | 2 | 0 | 24 | sp | 4
+01104368 updateParticleGeo lift_d1::updateParticleGeo updateParticleGeo_0x1104368 | 555 | 8 | 18 | 8 | 166 | sp | 7
 01104868 manager_sub_01104868 lift_d1::manager_sub_01104868 manager_sub_01104868_0x1104868 | 215 | 2 | 8 | 3 | 136 | sp | 3
 01104ba0 manager_sub_01104BA0 lift_d1::manager_sub_01104BA0 manager_sub_01104BA0_0x1104ba0 | 181 | 1 | 4 | 8 | 58 | sp | 13
 01104ed0 updateWindGeo lift_d1::updateWindGeo updateWindGeo_0x1104ed0 | 246 | 2 | 9 | 5 | 138 | sp | 5
 01105248 updateWindBoxGeo lift_d1::updateWindBoxGeo updateWindBoxGeo_0x1105248 | 272 | 2 | 0 | 5 | 161 | sp | 5
 01105620 updateSEGeo lift_d1::updateSEGeo updateSEGeo_0x1105620 | 202 | 3 | 8 | 9 | 81 | sp | 6
+01105938 manager_sub_01105938 lift_d1::manager_sub_01105938 manager_sub_01105938_0x1105938 | 886 | 28 | 2 | 29 | 461 | sp | 31
 011067f8 CreateScriptAnimationObj lift_d1::CreateScriptAnimationObj CreateScriptAnimationObj_0x11067f8 | 106 | 0 | 7 | 4 | 11 | sp | 16
 01106a68 CreateScriptAnimationSequence lift_d1::CreateScriptAnimationSequence CreateScriptAnimationSequence_0x1106a68 | 72 | 0 | 11 | 6 | 32 | sp | 3
 01106bf8 kickLWS lift_d1::kickLWS kickLWS_0x1106bf8 | 250 | 2 | 8 | 4 | 84 | sp | 15
@@ -2388,6 +2402,8 @@
 01107ef0 manager_sub_01107EF0 - manager_sub_01107EF0_0x1107ef0 | 21 | 0 | 8 | 0 | 4 | sp | 9
 01108030 manager_sub_01108030 - manager_sub_01108030_0x1108030 | 109 | 0 | 0 | 0 | 48 | sp | 4
 011082e8 manager_sub_011082E8 - manager_sub_011082E8_0x11082e8 | 56 | 0 | 4 | 0 | 24 | sp | 9
+011084c0 DebugDispVolumeShapeColor - DebugDispVolumeShapeColor_0x11084c0 | 111 | 3 | 10 | 0 | 19 | sp | 6
+01108658 updateVolumeShapePQSGeo lift_d1::updateVolumeShapePQSGeo updateVolumeShapePQSGeo_0x1108658 | 290 | 2 | 8 | 3 | 122 | sp | 4
 0110a3c0 ExecMotionSyncAnimation - ExecMotionSyncAnimation_0x110a3c0 | 141 | 0 | 1 | 1 | 61 | sp | 11
 0110a670 SetScriptAnimationGlobalBaseInfo lift_d1::SetScriptAnimationGlobalBaseInfo SetScriptAnimationGlobalBaseInfo_0x110a670 | 10 | 0 | 1 | 6 | 10 | - | 0
 0110a6d8 GetScriptAnimationGlobalBaseInfo lift_d1::GetScriptAnimationGlobalBaseInfo GetScriptAnimationGlobalBaseInfo_0x110a6d8 | 1 | 0 | 0 | 1 | 0 | - | 0
@@ -2421,6 +2437,7 @@
 0110bc50 DebugDispVolumeAllColor - DebugDispVolumeAllColor_0x110bc50 | 37 | 0 | 0 | 0 | 3 | sp | 7
 0110bd08 DeleteAllActiveScriptAnimationObj lift_d1::DeleteAllActiveScriptAnimationObj DeleteAllActiveScriptAnimationObj_0x110bd08 | 47 | 2 | 0 | 1 | 9 | sp | 4
 0110be10 GetScriptAnimationObjResourcePlayTime a6ad::GetScriptAnimationObjResourcePlayTime GetScriptAnimationObjResourcePlayTime_0x110be10 | 23 | 0 | 1 | 0 | 4 | - | 0
+0110beb0 manager_sub_0110BEB0 lift_d1::manager_sub_0110BEB0 manager_sub_0110BEB0_0x110beb0 | 66 | 0 | 4 | 1 | 11 | sp | 2
 0110bfb8 manager_sub_0110BFB8 lift_d1::manager_sub_0110BFB8 manager_sub_0110BFB8_0x110bfb8 | 12 | 0 | 0 | 1 | 4 | sp | 2
 0110c050 manager_sub_0110C050 lift_d1::manager_sub_0110C050 manager_sub_0110C050_0x110c050 | 11 | 0 | 0 | 1 | 4 | sp | 2
 0110c0e8 manager_sub_0110C0E8 lift_d1::manager_sub_0110C0E8 manager_sub_0110C0E8_0x110c0e8 | 6 | 0 | 0 | 2 | 0 | sp | 2
@@ -2606,9 +2623,12 @@
 011208b0 GetCollisionWorkSize lift_d1::GetCollisionWorkSize GetCollisionWorkSize_0x11208b0 | 32 | 0 | 4 | 0 | 2 | - | 1
 011209d8 GetCollisionCameraAttributeShareArrayNumber lift_d1::GetCollisionCameraAttributeShareArrayNumber GetCollisionCameraAttributeShareArrayNumber_0x11209d8 | 31 | 1 | 2 | 0 | 4 | sp | 3
 01120a70 GetCollisionCameraAttributeShareArray lift_d1::GetCollisionCameraAttributeShareArray GetCollisionCameraAttributeShareArray_0x1120a70 | 60 | 0 | 12 | 0 | 31 | sp | 2
+01120cb8 manager_sub_01120CB8 - manager_sub_01120CB8_0x1120cb8 | 393 | 4 | 10 | 0 | 251 | sp | 9
+011214d0 manager_sub_011214D0 - manager_sub_011214D0_0x11214d0 | 125 | 0 | 8 | 1 | 60 | sp | 5
 01121838 DebugDispCollisionDBEdge - DebugDispCollisionDBEdge_0x1121838 | 69 | 0 | 3 | 1 | 18 | sp | 13
 01121a78 DebugDispCollisionDBEdgeAngle - DebugDispCollisionDBEdgeAngle_0x1121a78 | 51 | 0 | 3 | 1 | 29 | sp | 6
 01121c28 DebugDispCollisionEdge - DebugDispCollisionEdge_0x1121c28 | 105 | 0 | 0 | 2 | 24 | sp | 14
+01121f60 DebugDispCollisionFinder - DebugDispCollisionFinder_0x1121f60 | 344 | 4 | 2 | 3 | 179 | sp | 16
 01122760 DebugDispManualEdgeCollisionDB - DebugDispManualEdgeCollisionDB_0x1122760 | 55 | 0 | 0 | 2 | 24 | sp | 4
 01122910 DebugDispCollisionFinderKeep - DebugDispCollisionFinderKeep_0x1122910 | 42 | 0 | 4 | 0 | 4 | sp | 7
 01122a58 GetRayVolumeUncollisionPoint - GetRayVolumeUncollisionPoint_0x1122a58 | 612 | 4 | 54 | 2 | 387 | sp | 8
@@ -2629,6 +2649,7 @@
 011242d0 DebugDispManualEdgeCollisionFinder - DebugDispManualEdgeCollisionFinder_0x11242d0 | 23 | 0 | 5 | 0 | 1 | sp | 1
 011244d0 ReleaseCollisionWork lift_d1::ReleaseCollisionWork ReleaseCollisionWork_0x11244d0 | 6 | 0 | 2 | 0 | 0 | sp | 1
 01124540 Check_InVariableXZSurfJudgeFunc_LowerSurface - Check_InVariableXZSurfJudgeFunc_LowerSurface_0x1124540 | 32 | 0 | 2 | 2 | 14 | sp | 4
+01124660 ClipCollisionVariableXZSurfaceCB - ClipCollisionVariableXZSurfaceCB_0x1124660 | 488 | 3 | 3 | 0 | 65 | sp | 5
 01124888 ClipCollisionFinderWithVariableKeepCB lift_d1::ClipCollisionFinderWithVariableKeepCB ClipCollisionFinderWithVariableKeepCB_0x1124888 | 134 | 2 | 8 | 0 | 21 | sp | 3
 01124a70 ClipCollisionFinderWithVariableKeep4DCB lift_d1::ClipCollisionFinderWithVariableKeep4DCB ClipCollisionFinderWithVariableKeep4DCB_0x1124a70 | 141 | 1 | 9 | 0 | 22 | sp | 4
 01124f08 AddCollisionDBCallBack - AddCollisionDBCallBack_0x1124f08 | 134 | 3 | 9 | 0 | 30 | sp | 7
@@ -2725,7 +2746,11 @@
 0112a5d8 RequestCollisionWideAreaSearch a6ad::RequestCollisionWideAreaSearch RequestCollisionWideAreaSearch_0x112a5d8 | 7 | 0 | 2 | 0 | 0 | - | 1
 0112a628 CancelRequestCollisionWideAreaSearch a6ad::CancelRequestCollisionWideAreaSearch CancelRequestCollisionWideAreaSearch_0x112a628 | 0 | 0 | 0 | 0 | 0 | - | 0
 0112a630 DebugTestWideAreaSearch - DebugTestWideAreaSearch_0x112a630 | 9 | 0 | 0 | 1 | 0 | sp | 2
+0112a690 manager_sub_0112A690 - manager_sub_0112A690_0x112a690 | 864 | 12 | 165 | 0 | 148 | sp | 2
+0112b250 manager_sub_0112B250 - manager_sub_0112B250_0x112b250 | 864 | 12 | 165 | 0 | 148 | sp | 2
 0112c780 CheckCollisionInsideOfSurfaceXZ lift_d1::CheckCollisionInsideOfSurfaceXZ CheckCollisionInsideOfSurfaceXZ_0x112c780 | 169 | 4 | 7 | 0 | 70 | sp | 4
+0112f850 ClipCollisionDirectCallBackObjAryDoubleSide - ClipCollisionDirectCallBackObjAryDoubleSide_0x112f850 | 2759 | 21 | 10 | 0 | 544 | sp | 11
+011310f0 ClipCollisionDirectCallBackOneObjDoubleSide - ClipCollisionDirectCallBackOneObjDoubleSide_0x11310f0 | 1905 | 14 | 9 | 0 | 513 | sp | 11
 01131c50 ClipCollisionDirectExceptObj - ClipCollisionDirectExceptObj_0x1131c50 | 7 | 0 | 0 | 1 | 1 | sp | 1
 01131d70 manager_sub_01131D70 a6ad::manager_sub_01131D70 manager_sub_01131D70_0x1131d70 | 1 | 0 | 0 | 0 | 0 | - | 0
 01132650 GetGeometryPointerVirtualSurfacePlane lift_d1::GetGeometryPointerVirtualSurfacePlane GetGeometryPointerVirtualSurfacePlane_0x1132650 | 83 | 4 | 10 | 2 | 5 | sp | 4
@@ -3156,6 +3181,7 @@
 01162f78 manager_sub_01162F78 - manager_sub_01162F78_0x1162f78 | 10 | 0 | 0 | 0 | 0 | sp | 4
 01162fd0 get_view_matrix lift_d1::get_view_matrix get_view_matrix_0x1162fd0 | 1 | 0 | 0 | 0 | 0 | - | 0
 01162fd8 manager_sub_01162FD8 a11ad::manager_sub_01162FD8 manager_sub_01162FD8_0x1162fd8 | 111 | 4 | 18 | 0 | 25 | sp | 2
+01163170 disp_camera_region - disp_camera_region_0x1163170 | 272 | 3 | 10 | 0 | 58 | sp | 3
 01163448 constructor_camera_region a6ad::constructor_camera_region constructor_camera_region_0x1163448 | 10 | 0 | 9 | 0 | 0 | - | 0
 01163470 create_and_init_camera_region lift_d1::create_and_init_camera_region create_and_init_camera_region_0x1163470 | 7 | 0 | 0 | 0 | 0 | sp | 2
 01163500 check_free_camera_region lift_d1::check_free_camera_region check_free_camera_region_0x1163500 | 8 | 0 | 2 | 0 | 0 | sp | 1
@@ -3331,6 +3357,8 @@
 0133c170 DebugPrintf3D - DebugPrintf3D_0x133c170 | 29 | 0 | 0 | 0 | 14 | sp | 3
 0133c230 disphalfarc - disphalfarc_0x133c230 | 88 | 2 | 0 | 3 | 23 | sp | 10
 0133c508 disphalfarcpillar - disphalfarcpillar_0x133c508 | 248 | 2 | 0 | 0 | 99 | sp | 10
+0133cbe8 gamecore_sub_0133CBE8 - gamecore_sub_0133CBE8_0x133cbe8 | 170 | 12 | 24 | 10 | 25 | sp | 6
+0133d0d0 gamecore_sub_0133D0D0 - gamecore_sub_0133D0D0_0x133d0d0 | 693 | 3 | 0 | 65 | 254 | sp | 26
 0133e698 gamecore_sub_0133E698 - gamecore_sub_0133E698_0x133e698 | 79 | 0 | 1 | 2 | 24 | sp | 12
 0133e8a8 DebugSnapShot - DebugSnapShot_0x133e8a8 | 133 | 1 | 0 | 31 | 7 | sp | 9
 0133ec80 gamecore_sub_0133EC80 - gamecore_sub_0133EC80_0x133ec80 | 43 | 0 | 6 | 3 | 19 | sp | 3
@@ -3614,6 +3642,7 @@
 013481a0 gamecore_sub_013481A0 lift_d1::gamecore_sub_013481A0 gamecore_sub_013481A0_0x13481a0 | 6 | 0 | 0 | 0 | 0 | - | 1
 01348218 gamecore_sub_01348218 lift_d1::gamecore_sub_01348218 gamecore_sub_01348218_0x1348218 | 6 | 0 | 0 | 0 | 0 | sp | 3
 01348298 gamecore_sub_01348298 lift_d1::gamecore_sub_01348298 gamecore_sub_01348298_0x1348298 | 23 | 0 | 7 | 0 | 0 | sp | 4
+01348398 updateVuColiDispWork - updateVuColiDispWork_0x1348398 | 31 | 0 | 0 | 3 | 7 | sp | 5
 01348618 initVuColiDispWork - initVuColiDispWork_0x1348618 | 5 | 0 | 0 | 4 | 0 | sp | 1
 01348658 gamecore_sub_01348658 - gamecore_sub_01348658_0x1348658 | 49 | 1 | 0 | 12 | 7 | sp | 9
 013487b0 activedemoflowDemoEnd a6ad::activedemoflowDemoEnd activedemoflowDemoEnd_0x13487b0 | 3 | 0 | 0 | 2 | 0 | - | 0
@@ -3901,6 +3930,7 @@
 01356800 languageMenuUnload lift_d1::languageMenuUnload languageMenuUnload_0x1356800 | 3 | 0 | 0 | 0 | 0 | sp | 1
 01356828 StartLwsDemoManager lift_d1::StartLwsDemoManager StartLwsDemoManager_0x1356828 | 12 | 0 | 0 | 2 | 6 | sp | 2
 013568b0 gamecore_sub_013568B0 lift_d1::gamecore_sub_013568B0 gamecore_sub_013568B0_0x13568b0 | 8 | 0 | 0 | 0 | 0 | sp | 1
+013568c8 st_opflow lift_d1::st_opflow st_opflow_0x13568c8 | 630 | 1 | 0 | 69 | 155 | sp | 84
 01357648 opflowOp1End lift_d1::opflowOp1End opflowOp1End_0x1357648 | 1 | 0 | 0 | 2 | 0 | - | 0
 01357660 opflowOp2Start lift_d1::opflowOp2Start opflowOp2Start_0x1357660 | 1 | 0 | 0 | 2 | 0 | - | 0
 01357678 opflowOp2End lift_d1::opflowOp2End opflowOp2End_0x1357678 | 1 | 0 | 0 | 2 | 0 | - | 0
@@ -4439,12 +4469,14 @@
 01385630 nico_dorminStart - nico_dorminStart_0x1385630 | 28 | 0 | 0 | 2 | 2 | sp | 13
 01385710 gamecore_sub_01385710 - gamecore_sub_01385710_0x1385710 | 25 | 0 | 0 | 0 | 1 | sp | 8
 013857b0 nico_balltest - nico_balltest_0x13857b0 | 172 | 0 | 0 | 11 | 106 | sp | 13
+01385ba8 nico_pendulumtest - nico_pendulumtest_0x1385ba8 | 406 | 1 | 0 | 11 | 239 | sp | 24
 013862c0 getDynamicsTestType a6ad::getDynamicsTestType getDynamicsTestType_0x13862c0 | 1 | 0 | 0 | 1 | 0 | - | 0
 013862d0 getPendulumGravityRatio a6ad::getPendulumGravityRatio getPendulumGravityRatio_0x13862d0 | 1 | 0 | 0 | 1 | 0 | - | 0
 013862e0 getPendulumAirResistRatio a6ad::getPendulumAirResistRatio getPendulumAirResistRatio_0x13862e0 | 1 | 0 | 0 | 1 | 0 | - | 0
 013862f0 getPendulumSideFriction a6ad::getPendulumSideFriction getPendulumSideFriction_0x13862f0 | 1 | 0 | 0 | 1 | 0 | - | 0
 01386300 dynamicstest a6ad::dynamicstest dynamicstest_0x1386300 | 0 | 0 | 0 | 0 | 0 | - | 0
 01386308 gamecore_sub_01386308 lift_d1::gamecore_sub_01386308 gamecore_sub_01386308_0x1386308 | 144 | 0 | 6 | 6 | 43 | sp | 0
+01386770 gamecore_sub_01386770 lift_d1::gamecore_sub_01386770 gamecore_sub_01386770_0x1386770 | 215 | 1 | 9 | 11 | 108 | sp | 1
 01386b98 gamecore_sub_01386B98 lift_d1::gamecore_sub_01386B98 gamecore_sub_01386B98_0x1386b98 | 49 | 0 | 0 | 1 | 14 | - | 0
 01386c60 gamecore_sub_01386C60 lift_d1::gamecore_sub_01386C60 gamecore_sub_01386C60_0x1386c60 | 134 | 3 | 8 | 4 | 42 | sp | 10
 01386ef8 gamecore_sub_01386EF8 - gamecore_sub_01386EF8_0x1386ef8 | 48 | 0 | 2 | 2 | 32 | sp | 4
@@ -4569,6 +4601,7 @@
 01390a90 gamecore_sub_01390A90 - gamecore_sub_01390A90_0x1390a90 | 212 | 14 | 20 | 4 | 41 | sp | 19
 01390f48 nico_horseRStart lift_d1::nico_horseRStart nico_horseRStart_0x1390f48 | 73 | 0 | 0 | 9 | 31 | sp | 15
 01391138 SCRFuncHorseBossCircumferenceMain lift_d1::SCRFuncHorseBossCircumferenceMain SCRFuncHorseBossCircumferenceMain_0x1391138 | 259 | 0 | 0 | 1 | 115 | sp | 10
+01391498 SCRFuncHorseEscapeFromBossMain lift_d1::SCRFuncHorseEscapeFromBossMain SCRFuncHorseEscapeFromBossMain_0x1391498 | 206 | 3 | 0 | 3 | 99 | sp | 10
 013917d8 nico_horseBodyExpression lift_d1::nico_horseBodyExpression nico_horseBodyExpression_0x13917d8 | 52 | 0 | 0 | 0 | 38 | sp | 7
 01394150 gamecore_sub_01394150 lift_d1::gamecore_sub_01394150 gamecore_sub_01394150_0x1394150 | 213 | 19 | 19 | 4 | 68 | sp | 3
 01394580 gamecore_sub_01394580 lift_d1::gamecore_sub_01394580 gamecore_sub_01394580_0x1394580 | 295 | 10 | 7 | 2 | 129 | sp | 6
@@ -4745,6 +4778,7 @@
 0139fc98 gamecore_sub_0139FC98 lift_d1::gamecore_sub_0139FC98 gamecore_sub_0139FC98_0x139fc98 | 61 | 0 | 7 | 18 | 0 | sp | 5
 0139ff08 gamecore_sub_0139FF08 lift_d1::gamecore_sub_0139FF08 gamecore_sub_0139FF08_0x139ff08 | 9 | 0 | 0 | 16 | 0 | sp | 1
 013a0000 gamecore_sub_013A0000 lift_d1::gamecore_sub_013A0000 gamecore_sub_013A0000_0x13a0000 | 1485 | 63 | 146 | 153 | 81 | sp | 19
+013a1ab0 memoryCardSaveScript lift_d1::memoryCardSaveScript memoryCardSaveScript_0x13a1ab0 | 163 | 3 | 0 | 21 | 70 | sp | 20
 013a1e50 gamecore_sub_013A1E50 lift_d1::gamecore_sub_013A1E50 gamecore_sub_013A1E50_0x13a1e50 | 56 | 4 | 0 | 20 | 0 | - | 1
 013a1f98 gamecore_sub_013A1F98 lift_d1::gamecore_sub_013A1F98 gamecore_sub_013A1F98_0x13a1f98 | 63 | 1 | 0 | 5 | 31 | sp | 2
 013a20e8 gamecore_sub_013A20E8 lift_d1::gamecore_sub_013A20E8 gamecore_sub_013A20E8_0x13a20e8 | 56 | 0 | 7 | 15 | 0 | sp | 5
@@ -5117,6 +5151,7 @@
 013b8c50 player_setDangerEdgeOtherSidePlanePoint - player_setDangerEdgeOtherSidePlanePoint_0x13b8c50 | 15 | 0 | 0 | 0 | 1 | sp | 8
 013b8cd8 player_setHellDangerPoint lift_d1::player_setHellDangerPoint player_setHellDangerPoint_0x13b8cd8 | 5 | 0 | 0 | 0 | 0 | sp | 1
 013b8cf0 player_AvoidDangerCliff lift_d1::player_AvoidDangerCliff player_AvoidDangerCliff_0x13b8cf0 | 32 | 0 | 0 | 0 | 17 | sp | 6
+013b9ee8 gamecore_sub_013B9EE8 lift_d1::gamecore_sub_013B9EE8 gamecore_sub_013B9EE8_0x13b9ee8 | 225 | 0 | 4 | 2 | 111 | sp | 0
 013ba0e0 nico_execPlayerMantle - nico_execPlayerMantle_0x13ba0e0 | 62 | 0 | 0 | 4 | 19 | sp | 3
 013ba2d8 nico_execPlayerFringe lift_d1::nico_execPlayerFringe nico_execPlayerFringe_0x13ba2d8 | 47 | 0 | 0 | 5 | 4 | sp | 3
 013ba418 nico_setPlayerDemoAdditionClothCollisionFloorTable1 lift_d1::nico_setPlayerDemoAdditionClothCollisionFloorTable1 nico_setPlayerDemoAdditionClothCollisionFloorTable1_0x13ba418 | 7 | 0 | 0 | 9 | 0 | - | 0
@@ -5360,9 +5395,11 @@
 013d6db0 gamecore_sub_013D6DB0 - gamecore_sub_013D6DB0_0x13d6db0 | 60 | 4 | 15 | 0 | 0 | - | 2
 013d6eb8 gamecore_sub_013D6EB8 - gamecore_sub_013D6EB8_0x13d6eb8 | 87 | 7 | 12 | 0 | 0 | sp | 5
 013d7038 gamecore_sub_013D7038 - gamecore_sub_013D7038_0x13d7038 | 126 | 7 | 65 | 6 | 0 | - | 1
+013d71f8 gamecore_sub_013D71F8 - gamecore_sub_013D71F8_0x13d71f8 | 179 | 3 | 118 | 3 | 10 | sp | 6
 013d74f8 gamecore_sub_013D74F8 - gamecore_sub_013D74F8_0x13d74f8 | 34 | 0 | 13 | 1 | 0 | sp | 7
 013d75b8 gamecore_sub_013D75B8 - gamecore_sub_013D75B8_0x13d75b8 | 108 | 5 | 66 | 1 | 8 | sp | 8
 013d7870 gamecore_sub_013D7870 a6ad::gamecore_sub_013D7870 gamecore_sub_013D7870_0x13d7870 | 82 | 4 | 37 | 0 | 0 | - | 0
+013d79a8 gamecore_sub_013D79A8 - gamecore_sub_013D79A8_0x13d79a8 | 243 | 1 | 89 | 10 | 62 | sp | 10
 013d7e90 gamecore_sub_013D7E90 - gamecore_sub_013D7E90_0x13d7e90 | 392 | 15 | 63 | 9 | 78 | sp | 24
 013d84f0 gamecore_sub_013D84F0 a7ad::gamecore_sub_013D84F0 gamecore_sub_013D84F0_0x13d84f0 | 25 | 0 | 0 | 0 | 18 | sp | 4
 013d85d8 nico_SmallBatStart - nico_SmallBatStart_0x13d85d8 | 122 | 0 | 0 | 11 | 57 | sp | 20
@@ -5431,6 +5468,7 @@
 013e6c20 gamecore_sub_013E6C20 lift_d1::gamecore_sub_013E6C20 gamecore_sub_013E6C20_0x13e6c20 | 163 | 0 | 21 | 5 | 67 | sp | 5
 013e7020 KiteSpecial_SetNewPathPoint lift_d1::KiteSpecial_SetNewPathPoint KiteSpecial_SetNewPathPoint_0x13e7020 | 118 | 0 | 34 | 0 | 58 | sp | 3
 013e7240 gamecore_sub_013E7240 lift_d1::gamecore_sub_013E7240 gamecore_sub_013E7240_0x13e7240 | 74 | 1 | 35 | 0 | 0 | sp | 2
+013e73f0 Kite_GetPassageWork lift_d1::Kite_GetPassageWork Kite_GetPassageWork_0x13e73f0 | 330 | 8 | 94 | 0 | 87 | sp | 3
 013e7900 Kite_InitSpecialPathWork lift_d1::Kite_InitSpecialPathWork Kite_InitSpecialPathWork_0x13e7900 | 1 | 0 | 0 | 0 | 0 | - | 1
 013e7918 AI_CheckPathPoint lift_d1::AI_CheckPathPoint AI_CheckPathPoint_0x13e7918 | 51 | 1 | 0 | 0 | 10 | sp | 1
 013e79c8 Kite_CmpPathPoint lift_d1::Kite_CmpPathPoint Kite_CmpPathPoint_0x13e79c8 | 5 | 0 | 4 | 0 | 0 | - | 0
@@ -5602,7 +5640,9 @@
 013fb270 gamecore_sub_013FB270 - gamecore_sub_013FB270_0x13fb270 | 162 | 0 | 4 | 23 | 72 | sp | 7
 013fb7c8 gamecore_sub_013FB7C8 - gamecore_sub_013FB7C8_0x13fb7c8 | 91 | 0 | 0 | 2 | 46 | sp | 3
 013fb9d8 gamecore_sub_013FB9D8 - gamecore_sub_013FB9D8_0x13fb9d8 | 49 | 0 | 4 | 8 | 6 | sp | 5
+013fbbb0 gamecore_sub_013FBBB0 - gamecore_sub_013FBBB0_0x13fbbb0 | 324 | 1 | 2 | 10 | 83 | sp | 15
 013fc148 gamecore_sub_013FC148 - gamecore_sub_013FC148_0x13fc148 | 107 | 0 | 4 | 13 | 46 | sp | 13
+013fc450 gamecore_sub_013FC450 lift_d1::gamecore_sub_013FC450 gamecore_sub_013FC450_0x13fc450 | 207 | 1 | 2 | 5 | 25 | sp | 11
 013fc7e0 gamecore_sub_013FC7E0 lift_d1::gamecore_sub_013FC7E0 gamecore_sub_013FC7E0_0x13fc7e0 | 67 | 0 | 1 | 13 | 19 | sp | 6
 013fca10 gamecore_sub_013FCA10 - gamecore_sub_013FCA10_0x13fca10 | 50 | 2 | 6 | 1 | 9 | sp | 2
 013fcb50 gamecore_sub_013FCB50 - gamecore_sub_013FCB50_0x13fcb50 | 74 | 0 | 12 | 6 | 12 | sp | 5
@@ -5770,6 +5810,7 @@
 01406ac0 SCRFuncUnageMainBossNotParentTime a7ad::SCRFuncUnageMainBossNotParentTime SCRFuncUnageMainBossNotParentTime_0x1406ac0 | 14 | 0 | 0 | 1 | 4 | sp | 4
 01406b38 SCRConditionUnageBossNotParentTime a7ad::SCRConditionUnageBossNotParentTime SCRConditionUnageBossNotParentTime_0x1406b38 | 15 | 0 | 0 | 0 | 1 | sp | 1
 01406b70 nico_eelHigeTexEnd lift_d1::nico_eelHigeTexEnd nico_eelHigeTexEnd_0x1406b70 | 4 | 0 | 0 | 1 | 0 | sp | 2
+01406ba8 spriteweaponsight lift_d1::spriteweaponsight spriteweaponsight_0x1406ba8 | 222 | 3 | 0 | 12 | 134 | sp | 6
 01406ec0 SCRSetupWeaponPlayer lift_d1::SCRSetupWeaponPlayer SCRSetupWeaponPlayer_0x1406ec0 | 60 | 0 | 0 | 9 | 26 | sp | 6
 014070e8 setIsWeapon lift_d1::setIsWeapon setIsWeapon_0x14070e8 | 46 | 0 | 0 | 13 | 2 | sp | 3
 01407228 nico_weaponstart lift_d1::nico_weaponstart nico_weaponstart_0x1407228 | 40 | 1 | 0 | 2 | 4 | sp | 8
@@ -5829,6 +5870,7 @@
 0140b310 nico_yamori2Start - nico_yamori2Start_0x140b310 | 37 | 0 | 0 | 4 | 13 | sp | 12
 0140b428 gamecore_sub_0140B428 - gamecore_sub_0140B428_0x140b428 | 40 | 0 | 0 | 0 | 8 | sp | 7
 0140b538 SCRFuncYamoriBSendFallKey a11ad::SCRFuncYamoriBSendFallKey SCRFuncYamoriBSendFallKey_0x140b538 | 201 | 1 | 0 | 4 | 85 | sp | 3
+0140b8b0 gamecore_sub_0140B8B0 - gamecore_sub_0140B8B0_0x140b8b0 | 515 | 4 | 5 | 18 | 163 | sp | 6
 0140bf38 SCRFuncYamoriBProgramRotForWindAttack - SCRFuncYamoriBProgramRotForWindAttack_0x140bf38 | 159 | 0 | 1 | 3 | 89 | sp | 11
 0140c268 gamecore_sub_0140C268 - gamecore_sub_0140C268_0x140c268 | 62 | 0 | 4 | 0 | 27 | sp | 5
 0140c3d0 SCRFuncYamoriAdjustment - SCRFuncYamoriAdjustment_0x140c3d0 | 273 | 0 | 1 | 3 | 155 | sp | 5
@@ -6415,6 +6457,7 @@
 01430058 gamecore_sub_01430058 lift_d1::gamecore_sub_01430058 gamecore_sub_01430058_0x1430058 | 99 | 6 | 7 | 0 | 10 | - | 0
 01430248 gamecore_sub_01430248 lift_d1::gamecore_sub_01430248 gamecore_sub_01430248_0x1430248 | 82 | 3 | 13 | 0 | 20 | - | 0
 014303a8 getNearPointPosUserPathWork lift_d1::getNearPointPosUserPathWork getNearPointPosUserPathWork_0x14303a8 | 255 | 12 | 6 | 1 | 73 | sp | 3
+014307e8 gamecore_sub_014307E8 - gamecore_sub_014307E8_0x14307e8 | 1618 | 12 | 84 | 4 | 231 | sp | 8
 014310a8 getDeadPosAndQuaternion lift_d1::getDeadPosAndQuaternion getDeadPosAndQuaternion_0x14310a8 | 206 | 5 | 8 | 2 | 77 | sp | 6
 01431460 gamecore_sub_01431460 lift_d1::gamecore_sub_01431460 gamecore_sub_01431460_0x1431460 | 200 | 4 | 25 | 0 | 94 | sp | 1
 01431738 gamecore_sub_01431738 lift_d1::gamecore_sub_01431738 gamecore_sub_01431738_0x1431738 | 469 | 2 | 31 | 4 | 243 | sp | 7
@@ -6818,6 +6861,8 @@
 014518b8 SCRFuncParentRelateMain lift_d1::SCRFuncParentRelateMain SCRFuncParentRelateMain_0x14518b8 | 72 | 0 | 1 | 3 | 16 | sp | 4
 01451a58 SCRFuncSetGeoAndSendKey - SCRFuncSetGeoAndSendKey_0x1451a58 | 55 | 0 | 0 | 6 | 19 | sp | 3
 01451bb0 SCRFuncCheckColAndSendKey - SCRFuncCheckColAndSendKey_0x1451bb0 | 56 | 0 | 0 | 3 | 21 | sp | 6
+01451d88 SCRFuncSetAttainForPreParallelTrans - SCRFuncSetAttainForPreParallelTrans_0x1451d88 | 104 | 0 | 0 | 2 | 65 | sp | 10
+01451f70 SCRFuncSetAttainForParallelTrans - SCRFuncSetAttainForParallelTrans_0x1451f70 | 102 | 0 | 0 | 2 | 67 | sp | 10
 01452138 SCRFuncSetAttainHitPosByWayCollision - SCRFuncSetAttainHitPosByWayCollision_0x1452138 | 9 | 0 | 0 | 0 | 2 | sp | 3
 01452198 SCRFuncSetAttainPointPosForEventID - SCRFuncSetAttainPointPosForEventID_0x1452198 | 8 | 0 | 0 | 0 | 0 | sp | 3
 014521f0 SCRFuncSetAngryValue lift_d1::SCRFuncSetAngryValue SCRFuncSetAngryValue_0x14521f0 | 6 | 0 | 0 | 0 | 1 | sp | 1

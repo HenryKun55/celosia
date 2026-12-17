@@ -4,6 +4,99 @@
 
 namespace nb
 {
+// glResetWithLayerNo (0x108f8b0)
+int32_t glResetWithLayerNo(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    float xd{};
+    uint32_t nd{};
+    slot::iosDlPushLayer(w1, w2, w3, w4, w5, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x108f8c0u);
+    slot::iosDlChainTailCurrent(0x118b5e0ull, xd, nd, 0x108f8ccu);
+    return slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, xd, nd, 0x0u);
+}
+
+// graphFrameFinish (0x108f8d8)
+int32_t graphFrameFinish(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    if (g::i32_0118b74c == 0)
+        return 18415616;
+    uint32_t nd{};
+    float xd{};
+    if (g::i32_0118b748 != 0 && g::i32_0118b8c8 == 0)
+    {
+        slot::bossDeathEffectEnd(fr, xd, nd, 0x108f910u);
+        solarFlare(fr);
+        reflectionEnd(sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+        slot::refractionEnd(sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x108f928u);
+        waterRefractionEnd(slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
+        slot::shadowDraw(fr, xd, nd, 0x108f938u);
+        slot::bgEnd(fr, xd, nd, 0x108f940u);
+        const int32_t n1 = getFogMode();
+        if (at<int32_t>(n1) != 0)
+            slot::zFog(fr, xd, nd, 0x108f95cu);
+        const int32_t n2 = g::i32_0118b740;
+        if (n2 <= 0)
+        {
+            if (n2 < 0)
+                g::i32_0118b740 = 0 - n2;
+        }
+        else
+            feedbackBlur2(sx64(n2), fr);
+        cameraBlur(1, g::f32_0118b8c0, fr);
+        screenBrightness(g::i32_0118b744, fr);
+        slot::drawFrontFog(fr, xd, nd, 0x108f9c4u);
+    }
+    slot::iosDlPushLayer(0x17ull, w1, w2, w3, w4, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x108f9ccu);
+    iosSetRootDC();
+    slot::iosDlPopLayer(sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x108f9dcu);
+    slot::iosDlPushLayer(0x14ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x108f9e4u);
+    iosSetRootDC();
+    return slot::iosDlPopLayer(sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr + 16, xd, nd, 0x0u);
+}
+
+// graphFrameBufferReInitialize (0x108fa08)
+int32_t graphFrameBufferReInitialize(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    if (g::i32_0118b8c4 == 0)
+        return 18415616;
+    uint32_t nd{};
+    float xd{};
+    slot::iosSetScreenEnv(n1, n2, fr, xd, nd, 0x108fa34u);
+    tick(8);
+    vramDeleteBlock(g::i32_0118b8d0, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
+    tick(8);
+    vramDeleteBlock(g::i32_0118b8d4, 0, 0, 0, 0, 0, 0, 0, fr);
+    tick(8);
+    vramDeleteBlock(g::i32_0118b8d8, 0, 0, 0, 0, 0, 0, 0, fr);
+    tick(8);
+    vramEnd(0, 0, 0, 0, 0, 0, 0, fr);
+    tick(8);
+    vramInit(0, 0, 0, 0, 0, fr);
+    tick(8);
+    const int32_t n4 = getFrameBufferSizeTBP();
+    tick(8);
+    const int32_t n5 = getFrameBufferSizeTBP();
+    tick(8);
+    const int32_t n6 = vramCreateBlock(0, n4, 16187 - n5, 0, 0, 0, 0, fr);
+    g::i32_0118b8d0 = n6;
+    tick(8);
+    const int32_t n7 = vramCreateBlock(1, 16187, 125, 0, 0, 0, 0, fr);
+    g::i32_0118b8d4 = n7;
+    tick(8);
+    const int32_t n8 = vramCreateBlock(0, 16320, 64, 0, 0, 0, 0, fr);
+    g::i32_0118b8d8 = n8;
+    tick(8);
+    shadowReInit();
+    tick(8);
+    windowReInit(fr);
+    tick(8);
+    const int32_t n3 = inWaterEffectInit(0, 0, 0, 0, 0, 0, 0, 0, fr);
+    g::i32_0118b8c4 = 0;
+    return n3;
+}
+
 // graphSetFogParam (0x108fb18)
 void graphSetFogParam(uint64_t w1, uint64_t w2, uint64_t w3, int32_t n1, float x1, float x2)
 {
@@ -4051,31 +4144,14 @@ void ptclmanBegin()
     g::i32_01215bec = 0;
 }
 
-// ptclmanFrameInit (0x109a410)
-void ptclmanFrameInit(uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::iosgluGetCameraContext(fr, xd, nd, 0x109a42cu);
-    const int32_t n1 = g::i32_0118bff0 ^ 1;
-    g::i32_0118bff0 = n1;
-    const int32_t n2 = n1 * 288 + 18963456;
-    g::i32_0118bff4 = n2;
-    slot::iosCopyMatrix(n2, p1 + 416, xd, nd, 0x109a46cu);
-    slot::iosCopyMatrix(g::i32_0118bff4 + 64, p1 + 1184, xd, nd, 0x109a47cu);
-    slot::iosCopyMatrix(g::i32_0118bff4 + 128, p1 + 1632, xd, nd, 0x109a48cu);
-    slot::iosCopyMatrix(g::i32_0118bff4 + 192, p1 + 1440, xd, nd, 0x109a49cu);
-    at<q128>(g::i32_0118bff4 + 256) = at<q128>(p1 + 320);
-    q128 q1 = at<q128>(p1 + 336);
-    at<q128>(g::i32_0118bff4 + 272) = q1;
-    vu.hset(2, q1.hi);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void glResetWithLayerNo_0x108f8b0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108f8b0u); e.si(2, nb::glResetWithLayerNo(e.l(4), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void lift_d1::graphFrameFinish(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108f8d8u); e.si(2, nb::graphFrameFinish(e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void graphFrameFinish_0x108f8d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::graphFrameFinish(m, c, r); }
+void lift_d1::graphFrameBufferReInitialize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108fa08u); e.si(2, nb::graphFrameBufferReInitialize(e.i(10), e.i(11), e.i(29))); }
+void graphFrameBufferReInitialize_0x108fa08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::graphFrameBufferReInitialize(m, c, r); }
 void a6ad::LockFullScreenEffect(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108faf8u); e.si(2, nb::LockFullScreenEffect()); }
 void LockFullScreenEffect_0x108faf8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::LockFullScreenEffect(m, c, r); }
 void a6ad::UnlockFullScreenEffect(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108fb08u); e.si(2, nb::UnlockFullScreenEffect()); }
@@ -4290,10 +4366,4 @@ void lift_d1::ptclDisplayListGet(uint8_t *, R5900Context *c, PS2Runtime *) { Ent
 void ptclDisplayListGet_0x109a1a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ptclDisplayListGet(m, c, r); }
 void lift_d1::ptclmanBegin(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109a1f8u); nb::ptclmanBegin(); }
 void ptclmanBegin_0x109a1f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ptclmanBegin(m, c, r); }
-void lift_d1::ptclmanGet(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109a3d8u); e.si(2, nb::ptclmanGet()); }
-void ptclmanGet_0x109a3d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ptclmanGet(m, c, r); }
-void lift_d1::ptclmanPut(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109a3f8u); nb::ptclmanPut(e.i(4)); }
-void ptclmanPut_0x109a3f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ptclmanPut(m, c, r); }
-void lift_d1::ptclmanFrameInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109a410u); nb::ptclmanFrameInit(e.i(29)); }
-void ptclmanFrameInit_0x109a410(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ptclmanFrameInit(m, c, r); }
 #endif

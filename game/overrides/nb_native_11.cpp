@@ -4,6 +4,490 @@
 
 namespace nb
 {
+// manager_sub_010881D0 (0x10881d0)
+float manager_sub_010881D0(gptr<S2971> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    const uint32_t n1 = p1->i32_0008;
+    int32_t n2{}, n3{};
+    if ((n1 & 0x1fu) == 31)
+    {
+        n2 = n1 & 0x3fe0u;
+        n3 = n1;
+    }
+    else
+    {
+        const int32_t n4 = getSolarFlareSw();
+        if (!(at<int32_t>(n4) == p1->i32_0008 << 27 >> 27))
+        {
+            uint32_t nd{};
+            float xd{};
+            slot::solarFlareReset(sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x1088228u);
+        }
+        const int32_t n5 = getSolarFlareSw();
+        at<int32_t>(n5) = p1->i32_0008 << 27 >> 27;
+        const uint32_t n6 = p1->i32_0008;
+        n2 = n6 & 0x3fe0u;
+        n3 = n6;
+    }
+    uint32_t n7{};
+    if (n2 == 16352)
+        n7 = n3;
+    else
+    {
+        const int32_t n8 = getSolarFlareBlur();
+        at<int32_t>(n8) = p1->i32_0008 << 18 >> 23;
+        n7 = p1->i32_0008;
+    }
+    if ((n7 & 0x7fc000u) != 8372224)
+    {
+        const int32_t n9 = getSolarFlareSolarLevel();
+        at<int32_t>(n9) = p1->i32_0008 << 9 >> 23;
+        n7 = p1->i32_0008;
+    }
+    uint32_t n10{};
+    if ((n7 & 0xff800000u) == 0xff800000u)
+        n10 = p1->i32_000c;
+    else
+    {
+        const int32_t n11 = getSolarGlowLevel();
+        at<int32_t>(n11) = p1->i32_0008 >> 23;
+        n10 = p1->i32_000c;
+    }
+    if ((n10 & 0x1ffu) != 511)
+    {
+        const int32_t n12 = getSolarFlareColorR();
+        at<int32_t>(n12) = p1->i32_000c << 23 >> 23;
+        n10 = p1->i32_000c;
+    }
+    if ((n10 & 0x3fe00u) != 261632)
+    {
+        const int32_t n13 = getSolarFlareColorG();
+        at<int32_t>(n13) = p1->i32_000c << 14 >> 23;
+        n10 = p1->i32_000c;
+    }
+    int32_t n14{};
+    if ((n10 & 0x7fc0000u) == 133955584)
+        n14 = p1->i32_0010;
+    else
+    {
+        const int32_t n15 = getSolarFlareColorB();
+        at<int32_t>(n15) = p1->i32_000c << 5 >> 23;
+        n14 = p1->i32_0010;
+    }
+    uint32_t n16{};
+    if (n14 == -1)
+        n16 = p1->i32_0014;
+    else
+    {
+        const int32_t n17 = getSolarFlareSamplePix();
+        at<int32_t>(n17) = p1->i32_0010;
+        n16 = p1->i32_0014;
+    }
+    int32_t n18{};
+    if ((n16 & 3) == 3)
+        n18 = n16 & 0x3cu;
+    else
+    {
+        const int32_t n19 = getDepthOfFieldSw();
+        at<int32_t>(n19) = p1->i32_0014 << 30 >> 30;
+        n16 = p1->i32_0014;
+        n18 = n16 & 0x3cu;
+    }
+    int32_t n20{};
+    if (n18 == 60)
+        n20 = n16 & 0xffc0u;
+    else
+    {
+        const int32_t n21 = getDepthOfFieldLevel();
+        at<int32_t>(n21) = p1->i32_0014 << 26 >> 28;
+        n20 = p1->i32_0014 & 0xffc0u;
+    }
+    int32_t n22{};
+    if (n20 == 65472)
+        n22 = p1->i16_0016;
+    else
+    {
+        const int32_t n23 = getDepthOfFieldPlanes();
+        at<int32_t>(n23) = p1->i32_0014 << 16 >> 22;
+        n22 = p1->i16_0016;
+    }
+    uint32_t n24{};
+    if (n22 == -1)
+        n24 = p1->i32_0018;
+    else
+    {
+        const int32_t n25 = getDepthOfFieldNearZ();
+        at<int32_t>(n25) = p1->i16_0016;
+        n24 = p1->i32_0018;
+    }
+    int32_t n26{};
+    if ((n24 & 3) == 3)
+        n26 = n24 & 0x1cu;
+    else
+    {
+        const int32_t n27 = getIsInWater();
+        at<int32_t>(n27) = p1->i32_0018 << 30 >> 30;
+        n26 = p1->i32_0018 & 0x1cu;
+    }
+    float x1{};
+    if (n26 == 28)
+        x1 = p1->f32_001c;
+    else
+    {
+        const int32_t n28 = getRefBlurLevel();
+        at<int32_t>(n28) = p1->i32_0018 << 27 >> 29;
+        x1 = p1->f32_001c;
+    }
+    float x2{};
+    if (fin(x1) == -1.0f)
+        x2 = p1->f32_0020;
+    else
+    {
+        const int32_t n29 = getRefractBlurSpeed();
+        at<float>(n29) = p1->f32_001c;
+        x2 = p1->f32_0020;
+    }
+    float x3{};
+    if (fin(x2) == -1.0f)
+        x3 = p1->f32_0024;
+    else
+    {
+        const int32_t n30 = getRefractBlurSpeedRand();
+        at<float>(n30) = p1->f32_0020;
+        x3 = p1->f32_0024;
+    }
+    float x4{};
+    if (fin(x3) == -1.0f)
+        x4 = p1->f32_0028;
+    else
+    {
+        const int32_t n31 = getRefractBlurLevel();
+        at<float>(n31) = p1->f32_0024;
+        x4 = p1->f32_0028;
+    }
+    float x5{};
+    if (fin(x4) == -1.0f)
+        x5 = p1->f32_002c;
+    else
+    {
+        const int32_t n32 = getRefractBlurLevelRand();
+        at<float>(n32) = p1->f32_0028;
+        x5 = p1->f32_002c;
+    }
+    uint32_t n33{};
+    if (fin(x5) == -1.0f)
+        n33 = p1->i32_0018;
+    else
+    {
+        const int32_t n34 = getRefractLengthRatio();
+        at<float>(n34) = asfloat((uint32_t)toint(p1->f32_002c));
+        n33 = p1->i32_0018;
+    }
+    if ((n33 & 0x3fe0u) != 16352)
+    {
+        const int32_t n35 = getRefractBlendRatio();
+        at<int32_t>(n35) = p1->i32_0018 << 18 >> 23;
+        n33 = p1->i32_0018;
+    }
+    float x6{};
+    if ((n33 & 0x7fc000u) == 8372224)
+        x6 = p1->f32_0030;
+    else
+    {
+        const int32_t n36 = getRefractBrightness();
+        at<int32_t>(n36) = p1->i32_0018 << 9 >> 23;
+        x6 = p1->f32_0030;
+    }
+    int32_t n37{};
+    if (fin(x6) == -1.0f)
+        n37 = p1->i32_0034;
+    else
+    {
+        const int32_t n38 = getSpecularity();
+        at<float>(n38) = p1->f32_0030;
+        n37 = p1->i32_0034;
+    }
+    uint32_t n39{};
+    if (n37 == -1)
+        n39 = p1->i32_0038;
+    else
+    {
+        const int32_t n40 = getShadowIntensity();
+        at<int32_t>(n40) = p1->i32_0034;
+        n39 = p1->i32_0038;
+    }
+    int32_t n41{};
+    if ((n39 & 0x1ffu) == 511)
+        n41 = n39 & 0x600u;
+    else
+    {
+        const int32_t n42 = getMBlur();
+        at<int32_t>(n42) = p1->i32_0038 << 23 >> 23;
+        n39 = p1->i32_0038;
+        n41 = n39 & 0x600u;
+    }
+    int32_t n43{};
+    if (n41 == 1536)
+        n43 = n39 & 0x1800u;
+    else
+    {
+        const int32_t n44 = getCameraBlurSw();
+        at<int32_t>(n44) = p1->i32_0038 << 21 >> 30;
+        n39 = p1->i32_0038;
+        n43 = n39 & 0x1800u;
+    }
+    int32_t n45{}, n46{};
+    if (n43 == 6144)
+    {
+        n45 = n39 & 0x6000u;
+        n46 = n39;
+    }
+    else
+    {
+        const int32_t n47 = getBlurAlsoChara();
+        at<int32_t>(n47) = p1->i32_0038 << 19 >> 30;
+        const uint32_t n48 = p1->i32_0038;
+        n45 = n48 & 0x6000u;
+        n46 = n48;
+    }
+    uint32_t n49{};
+    if (n45 == 24576)
+        n49 = n46;
+    else
+    {
+        const int32_t n50 = getBlurWorkSize();
+        at<int32_t>(n50) = p1->i32_0038 << 17 >> 30;
+        n49 = p1->i32_0038;
+    }
+    if ((n49 & 0x1f8000u) != 2064384)
+    {
+        const int32_t n51 = getNBlurPlanes();
+        at<int32_t>(n51) = p1->i32_0038 << 11 >> 26;
+        n49 = p1->i32_0038;
+    }
+    float x7{};
+    if ((n49 & 0x1fe00000u) == 534773760)
+        x7 = p1->f32_003c;
+    else
+    {
+        const int32_t n52 = getBlurIntensity();
+        at<int32_t>(n52) = p1->i32_0038 << 3 >> 24;
+        x7 = p1->f32_003c;
+    }
+    float x8{};
+    if (fin(x7) == -1.0f)
+        x8 = p1->f32_0044;
+    else
+    {
+        const int32_t n53 = getBlurZBase();
+        at<float>(n53) = p1->f32_003c;
+        x8 = p1->f32_0044;
+    }
+    float x9{};
+    if (fin(x8) == -1.0f)
+        x9 = p1->f32_0048;
+    else
+    {
+        const int32_t n54 = getBlurMinThreshold();
+        at<float>(n54) = p1->f32_0044;
+        x9 = p1->f32_0048;
+    }
+    float x10{};
+    if (fin(x9) == -1.0f)
+        x10 = p1->f32_0040;
+    else
+    {
+        const int32_t n55 = getBlurMaxThreshold();
+        at<float>(n55) = p1->f32_0048;
+        x10 = p1->f32_0040;
+    }
+    float x11{};
+    if (fin(x10) == -1.0f)
+        x11 = p1->f32_004c;
+    else
+    {
+        const int32_t n56 = getBlurShutterSpeed();
+        at<float>(n56) = p1->f32_0040;
+        x11 = p1->f32_004c;
+    }
+    float x12{};
+    if (fin(x11) == -1.0f)
+        x12 = p1->f32_0050;
+    else
+    {
+        const int32_t n57 = getBlurXYZRatio();
+        at<float>(n57) = p1->f32_004c;
+        x12 = p1->f32_0050;
+    }
+    uint32_t n58{};
+    if (fin(x12) == -1.0f)
+        n58 = p1->i32_0054;
+    else
+    {
+        const int32_t n59 = getBlurCamMoveThreshold();
+        x12 = p1->f32_0050;
+        at<float>(n59) = x12;
+        n58 = p1->i32_0054;
+    }
+    int32_t n60{}, n61{};
+    if ((n58 & 0x1fu) == 31)
+    {
+        n60 = n58 & 0x3fe0u;
+        n61 = n58;
+    }
+    else
+    {
+        const int32_t n62 = getBossEffectBlurLevel();
+        at<int32_t>(n62) = p1->i32_0054 << 27 >> 27;
+        const uint32_t n63 = p1->i32_0054;
+        n60 = n63 & 0x3fe0u;
+        n61 = n63;
+    }
+    uint32_t n64{};
+    if (n60 == 16352)
+        n64 = n61;
+    else
+    {
+        const int32_t n65 = getBossEffectColorR();
+        at<int32_t>(n65) = p1->i32_0054 << 18 >> 23;
+        n64 = p1->i32_0054;
+    }
+    if ((n64 & 0x7fc000u) != 8372224)
+    {
+        const int32_t n66 = getBossEffectColorG();
+        at<int32_t>(n66) = p1->i32_0054 << 9 >> 23;
+        n64 = p1->i32_0054;
+    }
+    int32_t n67{};
+    if ((n64 & 0xff800000u) == 0xff800000u)
+        n67 = p1->i16_0058;
+    else
+    {
+        const int32_t n68 = getBossEffectColorB();
+        at<int32_t>(n68) = p1->i32_0054 >> 23;
+        n67 = p1->i16_0058;
+    }
+    int32_t n69{};
+    if (n67 == -1)
+        n69 = p1->i16_005a;
+    else
+    {
+        const int32_t n70 = getBossEffectBlendRatio();
+        at<int32_t>(n70) = p1->i16_0058;
+        n69 = p1->i16_005a;
+    }
+    int32_t n71{};
+    if (n69 == -1)
+        n71 = p1->i16_005c;
+    else
+    {
+        const int32_t n72 = getBossEffectOutLine();
+        at<int32_t>(n72) = p1->i16_005a;
+        n71 = p1->i16_005c;
+    }
+    if (n71 == -1)
+        return x12;
+    const int32_t n73 = getFogMode();
+    at<int32_t>(n73) = (int32_t)(0 < p1->i16_005c);
+    const int32_t n74 = getZFogDivide();
+    at<int32_t>(n74) = p1->i16_005c;
+    return 0.0f;
+}
+
+// effectSet (0x10888a8)
+float effectSet(float x1, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    const uint32_t p1 = g::i32_011862f0;
+    if (p1 != 0)
+    {
+        int32_t n1{};
+        if (at<int32_t>(p1 + 4) << 4 < 1585)
+            n1 = p1;
+        else
+        {
+            cameraBlurClearIntensityArray(fr);
+            n1 = g::i32_011862f0;
+        }
+        x1 = manager_sub_010881D0(n1, fr);
+    }
+    const uint32_t p2 = g::i32_011862f4;
+    if (p2 == 0)
+        return x1;
+    float x2{};
+    if (fin(at<float>(p2 + 4)) == -1.0f)
+        x2 = at<float>(p2 + 8);
+    else
+    {
+        const int32_t n2 = getFogNearDist();
+        at<float>(n2) = at<float>(p2 + 4);
+        x2 = at<float>(p2 + 8);
+    }
+    float x3{};
+    if (fin(x2) == -1.0f)
+        x3 = at<float>(p2 + 12);
+    else
+    {
+        const int32_t n3 = getFogFarDist();
+        at<float>(n3) = at<float>(p2 + 8);
+        x3 = at<float>(p2 + 12);
+    }
+    float x4{};
+    if (fin(x3) == -1.0f)
+        x4 = at<float>(p2 + 16);
+    else
+    {
+        const int32_t n4 = getFogNearRate();
+        at<float>(n4) = at<float>(p2 + 12);
+        x4 = at<float>(p2 + 16);
+    }
+    int32_t n5{};
+    if (fin(x4) == -1.0f)
+        n5 = at<int32_t>(p2 + 20);
+    else
+    {
+        const int32_t n6 = getFogFarRate();
+        at<float>(n6) = at<float>(p2 + 16);
+        n5 = at<int32_t>(p2 + 20);
+    }
+    int32_t n7{};
+    if (n5 == -1)
+        n7 = at<int32_t>(p2 + 24);
+    else
+    {
+        const int32_t n8 = getFogColorR();
+        at<int32_t>(n8) = at<int32_t>(p2 + 20);
+        n7 = at<int32_t>(p2 + 24);
+    }
+    int32_t n9{};
+    if (n7 == -1)
+        n9 = at<int32_t>(p2 + 28);
+    else
+    {
+        const int32_t n10 = getFogColorG();
+        at<int32_t>(n10) = at<int32_t>(p2 + 24);
+        n9 = at<int32_t>(p2 + 28);
+    }
+    int32_t n11{};
+    if (n9 == -1)
+        n11 = at<int32_t>(p2 + 32);
+    else
+    {
+        const int32_t n12 = getFogColorB();
+        at<int32_t>(n12) = at<int32_t>(p2 + 28);
+        n11 = at<int32_t>(p2 + 32);
+    }
+    if (n11 != -1)
+    {
+        const int32_t n13 = getFogOffset();
+        at<int32_t>(n13) = at<int32_t>(p2 + 32);
+    }
+    float x5{};
+    changeFogParam(x5);
+    return x5;
+}
+
 // fsEffectSetParam (0x1088a38)
 void fsEffectSetParam(gptr<S2987> p1)
 {
@@ -3221,102 +3705,15 @@ void manager_sub_0108F858(gptr<S3094> p1, uint32_t n1, int32_t n2)
     vu.hset(8, q1.hi);
 }
 
-// glResetWithLayerNo (0x108f8b0)
-int32_t glResetWithLayerNo(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    float xd{};
-    uint32_t nd{};
-    slot::iosDlPushLayer(w1, w2, w3, w4, w5, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x108f8c0u);
-    slot::iosDlChainTailCurrent(0x118b5e0ull, xd, nd, 0x108f8ccu);
-    return slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, xd, nd, 0x0u);
-}
-
-// graphFrameFinish (0x108f8d8)
-int32_t graphFrameFinish(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    if (g::i32_0118b74c == 0)
-        return 18415616;
-    uint32_t nd{};
-    float xd{};
-    if (g::i32_0118b748 != 0 && g::i32_0118b8c8 == 0)
-    {
-        slot::bossDeathEffectEnd(fr, xd, nd, 0x108f910u);
-        solarFlare(fr);
-        reflectionEnd(sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
-        slot::refractionEnd(sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x108f928u);
-        waterRefractionEnd(slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
-        slot::shadowDraw(fr, xd, nd, 0x108f938u);
-        slot::bgEnd(fr, xd, nd, 0x108f940u);
-        const int32_t n1 = getFogMode();
-        if (at<int32_t>(n1) != 0)
-            slot::zFog(fr, xd, nd, 0x108f95cu);
-        const int32_t n2 = g::i32_0118b740;
-        if (n2 <= 0)
-        {
-            if (n2 < 0)
-                g::i32_0118b740 = 0 - n2;
-        }
-        else
-            feedbackBlur2(sx64(n2), fr);
-        cameraBlur(1, g::f32_0118b8c0, fr);
-        screenBrightness(g::i32_0118b744, fr);
-        slot::drawFrontFog(fr, xd, nd, 0x108f9c4u);
-    }
-    slot::iosDlPushLayer(0x17ull, w1, w2, w3, w4, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x108f9ccu);
-    iosSetRootDC();
-    slot::iosDlPopLayer(sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x108f9dcu);
-    slot::iosDlPushLayer(0x14ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x108f9e4u);
-    iosSetRootDC();
-    return slot::iosDlPopLayer(sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr + 16, xd, nd, 0x0u);
-}
-
-// graphFrameBufferReInitialize (0x108fa08)
-int32_t graphFrameBufferReInitialize(int32_t n1, int32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    if (g::i32_0118b8c4 == 0)
-        return 18415616;
-    uint32_t nd{};
-    float xd{};
-    slot::iosSetScreenEnv(n1, n2, fr, xd, nd, 0x108fa34u);
-    tick(8);
-    vramDeleteBlock(g::i32_0118b8d0, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
-    tick(8);
-    vramDeleteBlock(g::i32_0118b8d4, 0, 0, 0, 0, 0, 0, 0, fr);
-    tick(8);
-    vramDeleteBlock(g::i32_0118b8d8, 0, 0, 0, 0, 0, 0, 0, fr);
-    tick(8);
-    vramEnd(0, 0, 0, 0, 0, 0, 0, fr);
-    tick(8);
-    vramInit(0, 0, 0, 0, 0, fr);
-    tick(8);
-    const int32_t n4 = getFrameBufferSizeTBP();
-    tick(8);
-    const int32_t n5 = getFrameBufferSizeTBP();
-    tick(8);
-    const int32_t n6 = vramCreateBlock(0, n4, 16187 - n5, 0, 0, 0, 0, fr);
-    g::i32_0118b8d0 = n6;
-    tick(8);
-    const int32_t n7 = vramCreateBlock(1, 16187, 125, 0, 0, 0, 0, fr);
-    g::i32_0118b8d4 = n7;
-    tick(8);
-    const int32_t n8 = vramCreateBlock(0, 16320, 64, 0, 0, 0, 0, fr);
-    g::i32_0118b8d8 = n8;
-    tick(8);
-    shadowReInit();
-    tick(8);
-    windowReInit(fr);
-    tick(8);
-    const int32_t n3 = inWaterEffectInit(0, 0, 0, 0, 0, 0, 0, 0, fr);
-    g::i32_0118b8c4 = 0;
-    return n3;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::getDepthOfFieldNearZ(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10881c0u); e.si(2, nb::getDepthOfFieldNearZ()); }
+void getDepthOfFieldNearZ_0x10881c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getDepthOfFieldNearZ(m, c, r); }
+void lift_d1::manager_sub_010881D0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10881d0u); e.sf(0, nb::manager_sub_010881D0(e.i(4), e.i(29))); }
+void manager_sub_010881D0_0x10881d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010881D0(m, c, r); }
+void lift_d1::effectSet(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10888a8u); e.sf(0, nb::effectSet(e.f(0), e.i(29))); }
+void effectSet_0x10888a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::effectSet(m, c, r); }
 void lift_d1::fsEffectSetParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1088a38u); nb::fsEffectSetParam(e.i(4)); }
 void fsEffectSetParam_0x1088a38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fsEffectSetParam(m, c, r); }
 void lift_d1::fsEffectSetParamSheetSeg(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1088a78u); nb::fsEffectSetParamSheetSeg(e.i(4)); }
@@ -3547,9 +3944,4 @@ void lift_d1::manager_sub_0108F858(uint8_t *, R5900Context *c, PS2Runtime *) { E
 void manager_sub_0108F858_0x108f858(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_0108F858(m, c, r); }
 void a6ad::setv3f(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108f8a8u); nb::setv3f(); }
 void setv3f_0x108f8a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::setv3f(m, c, r); }
-void glResetWithLayerNo_0x108f8b0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108f8b0u); e.si(2, nb::glResetWithLayerNo(e.l(4), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void lift_d1::graphFrameFinish(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108f8d8u); e.si(2, nb::graphFrameFinish(e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void graphFrameFinish_0x108f8d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::graphFrameFinish(m, c, r); }
-void lift_d1::graphFrameBufferReInitialize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108fa08u); e.si(2, nb::graphFrameBufferReInitialize(e.i(10), e.i(11), e.i(29))); }
-void graphFrameBufferReInitialize_0x108fa08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::graphFrameBufferReInitialize(m, c, r); }
 #endif
