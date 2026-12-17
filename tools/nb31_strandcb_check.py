@@ -38,25 +38,27 @@ OV = os.path.join(WT, 'game/overrides')
 
 MUTANTS = {  # (file, text, replacement)
     1: ('pf13_direct.cpp', 'Ps2SetGpr64(c, 9, nb::sx64(arg));', 'Ps2SetGpr64(c, 9, 0u);'),                                    # t1 not the arg
-    2: ('pf13_direct.cpp', 'return nb::gamecore_sub_013BAAC8(point, arg, sp, r);', 'return nb::gamecore_sub_013BAAC8(point, point, sp, r);'),  # a wrong argument
-    3: ('pf13_direct.cpp', 'case 0x013BA928u: return d::dynEntry<true>', 'case 0x013BA928u: return d::dynEntry<false>'),        # f0 not written
-    4: ('pf13_direct.cpp', 'return nb::gamecore_sub_013BB630(point, n1, sp);', 'return nb::gamecore_sub_013BB630(point, n1, sp + 16u);'),  # the native's sp
-    5: ('pf13_direct.cpp', 'case 0x013BB998u: return heldIs(held, &a11ad::gamecore_sub_013BB998,', 'case 0x013BB998u: return heldIs(held, &a11ad::gamecore_sub_013BBC90,'),  # another target's entry accepted
+    2: ('pf13_direct.cpp', 'v = nb::gamecore_sub_013BAAC8(point, arg, sp, r);', 'v = nb::gamecore_sub_013BAAC8(point, point, sp, r);'),  # a wrong argument
+    3: ('pf13_direct.cpp', 'case 0: v = nb::gamecore_sub_013BA928(point, sp, r); break;', 'case 0: { float t; v = nb::gamecore_sub_013BA928(point, sp, t); r = c->f[0]; } break;'),  # f0 not written
+    4: ('pf13_direct.cpp', 'v = nb::gamecore_sub_013BB630(point, n1, sp);', 'v = nb::gamecore_sub_013BB630(point, n1, sp + 16u);'),  # the native's sp
+    5: ('pf13_direct.cpp', '{&a11ad::gamecore_sub_013BB998, &::gamecore_sub_013BB998_0x13bb998},', '{&a11ad::gamecore_sub_013BBC90, &::gamecore_sub_013BB998_0x13bb998},'),  # another target's entry accepted
     6: ('pf13_direct.cpp', 'for (int f = 12; f <= 19; ++f)', 'for (int f = 12; f <= 18; ++f)'),                                 # f19 not written
     7: ('pf13_direct.cpp', '        Ps2SetGpr64(c, 25, nb::sx64(fn));\n', ''),                                                     # t9 not written
     8: ('pf13_bodies.h', '                    c->f[0] = r1;                                       // (Entry::sf)\n', ''),          # dynEntry: f0 never written
     9: ('pf13_direct.cpp', 'Ps2SetGpr64(c, 6, nb::sx64(prev));', 'Ps2SetGpr64(c, 6, nb::sx64(point));'),                        # a2 the point
     10: ('pf13_direct.cpp', 'Ps2SetGpr64(c, 8, 0u);', ''),                                                                       # t0 not written
     11: ('pf13_bodies.h', '                c->pc = Ps2GprU32(c, 31);                               // (~Entry)\n', ''),            # pc not set to ra
-    12: ('pf13_direct.cpp', 'case 0x013BB280u: return d::dynEntry<false>(k, kStrandCb, known, sp, r_f0, ret, r45, a45, 2, [&](float &) { return nb::gamecore_sub_013BB280(point, n1, sp); });',
-         'case 0x013BB280u: return d::dynEntry<false>(k, kStrandCb, known, sp, r_f0, ret, r45, a45, 2, [&](float &) { return nb::gamecore_sub_013BB630(point, n1, sp); });'),  # a wrong native
+    12: ('pf13_direct.cpp', 'case 5: v = nb::gamecore_sub_013BB280(point, n1, sp);', 'case 5: v = nb::gamecore_sub_013BB630(point, n1, sp);'),  # a wrong native
+    13: ('pf13_direct.cpp', '            case 0x013BB630u: return 8;', '            case 0x013BB630u: return 5;'),  # an address mapped to another callback's index
+    14: ('pf13_direct.cpp', 'case 4: v = nb::gamecore_sub_013BB218(point); r = c->f[0]; break;', 'case 4: v = nb::gamecore_sub_013BB218(point); r = 0.0f; break;'),  # f0 written where the entry does not  # a wrong native
 }
 
 STUB_EXTRA = r'''
     struct Clock { bool charge(uint32_t) { extern bool g_chargeOk; return g_chargeOk; } } m_eeClock;
     static constexpr uint32_t kEeDispatchCycles = 8u;
     void eeCheckpointSlow();
-    bool hostStackDeep() const { return false; }
+    uintptr_t m_hostStackFloor = 0;
+    bool hostStackDeep() const { return reinterpret_cast<uintptr_t>(__builtin_frame_address(0)) < m_hostStackFloor; }
     uint32_t m_guestJumpSerial = 0;
     bool finishGuestCall(R5900Context *, uint32_t, uint32_t, uint32_t);
     bool isStopRequested() const { return false; }
@@ -101,7 +103,7 @@ bool PS2Runtime::callGuest(uint8_t *rdram, R5900Context *ctx, uint32_t target, u
     const RecompiledFunction fn = guestFunctionAt(target);
     ++g_guestCalls;
     ctx->pc = target;
-    if (!fn) std::abort();
+    if (!fn || hostStackDeep()) std::abort();
     if (!m_eeClock.charge(kEeDispatchCycles)) eeCheckpointSlow();
     const uint32_t jumpSerial = m_guestJumpSerial;
     fn(rdram, ctx, this);
@@ -114,7 +116,12 @@ namespace nb
     void switched(const R5900Context *) {}
     namespace slotcall
     {
-        Where where() { return {pf12rt::g_ctx[0], g_ps2gmRuntime}; }
+        __attribute__((noinline)) Where where() // (pf12_slots.cpp's: the remembered register file, the worker test)
+        {
+            R5900Context *const c = pf12rt::g_ctx[0];
+            if (__builtin_expect(c != nullptr, 1) && __builtin_expect(!pf12::onWorker(), 1)) return {c, g_ps2gmRuntime};
+            std::abort();
+        }
         void lost(uint32_t, const R5900Context *) { ++g_lost; std::fprintf(stderr, "lost\n"); std::exit(3); }
     }
 }
@@ -143,8 +150,10 @@ namespace pf13
 static uint64_t g_x;
 static uint64_t nx() { g_x ^= g_x >> 12; g_x ^= g_x << 25; g_x ^= g_x >> 27; return g_x * 0x2545F4914F6CDD1DULL; }
 static uint64_t hashCtx(const R5900Context *c) { const uint8_t *p = (const uint8_t *)c; uint64_t h = 1469598103934665603ULL; for (size_t i = 0; i < sizeof(R5900Context); ++i) h = (h ^ p[i]) * 1099511628211ULL; return h; }
+static bool g_bench; // (the bench: the stand-in natives return at once)
 static int32_t nat(int id, uint32_t p1, uint32_t p2, uint32_t sp, float *rf0)
 {
+    if (g_bench) { if (rf0) *rf0 = 0.0f; return id; }
     R5900Context *c = pf12rt::g_ctx[0];
     const uint32_t tag = 0xA0000000u | (uint32_t)id;
     logBytes(&tag, 4); logBytes(&p1, 4); logBytes(&p2, 4); logBytes(&sp, 4); logCtx(c);
@@ -190,6 +199,7 @@ int main(int argc, char **argv)
     if (argc > 3) // bench: ns a callback call, as before / now (the stand-ins' cost included; the slot holding the first entry)
     {
         const unsigned iters = (unsigned)std::atoi(argv[3]);
+        g_bench = true;
         alignas(16) R5900Context c{};
         pf12rt::g_ctx[0] = &c;
         for (int i = 0; i < nAlt; ++i) g_table[(kAlts[i].addr - kTableBase) >> 2] = (void *)kAlts[i].e[0];
@@ -197,17 +207,20 @@ int main(int argc, char **argv)
         for (int round = 0; round < 2; ++round)
             for (int v = 0; v < 2; ++v)
             {
+                // one callback at a time (a demo sets one: every point of the walk calls the same function), each of the eleven in turn
                 const auto t0 = std::chrono::steady_clock::now();
-                for (unsigned i = 0; i < iters; ++i)
+                for (int t = 0; t < nAlt; ++t)
                 {
-                    g_log.clear();
-                    const uint32_t fn = kAlts[i % (unsigned)nAlt].addr;
-                    if (v == 0) HooksOld{}.perPoint(fn, 0x00400000u + i * 16u, 0x00500000u, 0x00400000u, 0x01F00000u);
-                    else HooksNew{}.perPoint(fn, 0x00400000u + i * 16u, 0x00500000u, 0x00400000u, 0x01F00000u);
+                    const uint32_t fn = kAlts[t].addr;
+                    for (unsigned i = 0; i < iters / (unsigned)nAlt; ++i)
+                    {
+                        if (v == 0) HooksOld{}.perPoint(fn, 0x00400000u + i * 16u, 0x00500000u, 0x00400000u, 0x01F00000u);
+                        else HooksNew{}.perPoint(fn, 0x00400000u + i * 16u, 0x00500000u, 0x00400000u, 0x01F00000u);
+                    }
                 }
-                ns[v] = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count() / iters;
+                ns[v] = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count() / (iters / (unsigned)nAlt * (unsigned)nAlt);
             }
-        std::printf("bench: as before (slot::dyn) %.1f ns, now (strandCallback) %.1f ns a callback call (the stand-in native's cost in both)\n", ns[0], ns[1]);
+        std::printf("bench: as before (slot::dyn) %.1f ns, now (strandCallback) %.1f ns a callback call (the stand-in natives return at once; the runtime's dispatch a stand-in)\n", ns[0], ns[1]);
         return 0;
     }
     unsigned bad = 0, direct = 0, notDirect = 0, slowN = 0, chkN = 0, dirAt[16] = {}, altHeld[16][2] = {}, declStranger = 0, declNeighbour = 0, wrongWay = 0, declTarget = 0, declOff = 0;
@@ -355,9 +368,10 @@ def main():
     # the entries a slot may hold (strandCallback's strandEntry lists them)
     alts = []
     orig = open(os.path.join(OV, 'pf13_direct.cpp')).read()  # (the alternatives from the tree's text, not a mutant's)
-    for m in re.finditer(r'case (0x013B[0-9A-F]{4})u: return heldIs\(held, ([^;]*)\);', orig):
-        es = [e.strip() for e in m.group(2).rstrip(')').split(',')]
-        alts.append('    {%su, {%s}, %d},' % (m.group(1), ', '.join(es + ['nullptr'] * (2 - len(es))), len(es)))
+    rows = re.findall(r'\{(&[\w:]+), (&[\w:]+|nullptr)\},', orig[orig.index('kStrandCbs[11] = {'):])[:11]
+    idx = {int(m.group(2)): m.group(1) for m in re.finditer(r'case (0x013B[0-9A-F]{4})u: return (\d+);', orig)}
+    for i, (ea, eb) in enumerate(rows):
+        alts.append('    {%su, {%s, %s}, %d},' % (idx[i], ea, eb, 1 if eb == 'nullptr' else 2))
     assert len(alts) == 11
     stub = L.STUB_H.replace('    void jumpGuest(uint8_t *, R5900Context *, uint32_t) { std::abort(); }\n};',
                             '    void jumpGuest(uint8_t *, R5900Context *, uint32_t) { std::abort(); }\n' + STUB_EXTRA + '};')

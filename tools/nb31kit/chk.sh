@@ -2,7 +2,7 @@
 # chk.sh <outdir> [tag] (round NB31): the host proofs (docs/decomp_nb31.md) on the tree as it is, one after another, nice 20, under
 # memcap (1.5 GB), each under a perl alarm (a mutant that times out counts as caught): tools/nb31_charclass_check.py (PF13's direct
 # GetCharacterClass against the PS2 body: 40 000 cases x 2 seeds, the bench, mutants 1-7 at 2 000 cases) and
-# tools/nb31_strandcb_check.py (the per-point callbacks direct against nb::slot::dyn: 40 000 cases x 2 seeds, the bench, mutants 1-12).
+# tools/nb31_strandcb_check.py (the per-point callbacks direct against nb::slot::dyn: 40 000 cases x 2 seeds, the bench, mutants 1-14).
 # Single-threaded, < 100 MB each: not a heavy job (no shared slot). <outdir>/chk31-<tag>.done
 R=$(cd "$(dirname "$0")/../.." && pwd)
 S=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/shared
@@ -18,5 +18,5 @@ for k in 1 2 3 4 5 6 7; do run cls-mut$k-$T.txt 600 python3 tools/nb31_charclass
 run cb-40000-s31-$T.txt 3600 python3 tools/nb31_strandcb_check.py --cases 40000 --seed 31
 run cb-40000-s312-$T.txt 3600 python3 tools/nb31_strandcb_check.py --cases 40000 --seed 312
 run cb-bench-$T.txt 1800 python3 tools/nb31_strandcb_check.py --bench --iters 2000000
-for k in $(seq 1 12); do run cb-mut$k-$T.txt 600 python3 tools/nb31_strandcb_check.py --cases 2000 --mutant $k; done
+for k in $(seq 1 14); do run cb-mut$k-$T.txt 600 python3 tools/nb31_strandcb_check.py --cases 2000 --mutant $k; done
 touch "$K/chk31-$T.done"
