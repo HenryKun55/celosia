@@ -87,7 +87,8 @@ MUTANTS = {  # (text, replacement) in obj_anim.cpp
     # updateObjectGeo
     7: ('        n2 = sel<1>(n2, vaddK<1, 1>(n2, bc<3>(n2)));\n', ''),
     8: ('            fr->matrix[3] = sel<8>(fr->nodePos, unitW());', '            fr->matrix[3] = fr->nodePos;'),
-    9: ('        if (node >= 0 && (node == 0 || (node64 & 0x10000u) == 0u))', '        if (node >= 0 && (node64 & 0x10000u) == 0u)'),
+    # (round NB34: the first mutant 9, the node == 0 test dropped, is equivalent: node 0's word has bit 16 clear; replaced)
+    9: ('            nodeQuat = g.word(animCls + 0x154u) + (static_cast<uint32_t>(node) << 4);', '            nodeQuat = g.word(animCls + 0x154u) + (static_cast<uint32_t>(node) << 6);'),
     10: ('                else if (eq(scale, 0.0f))', '                else if (le(scale, 0.0f))'),
     11: ('            t.set(5, mode != 2 ? 1u : (clipped ? 0u : 1u));', '            t.set(5, mode != 2 ? 1u : (clipped ? 1u : 0u));'),
     12: ('        t.vf(6) = v6;\n        t.set(5, sp + 0x60u);', '        t.set(5, sp + 0x60u);'),
@@ -95,9 +96,10 @@ MUTANTS = {  # (text, replacement) in obj_anim.cpp
     # getObjectAnimationFloatFrame
     14: ('        c1A40, c1C88, c1C88, c1A20, c1A40, c1A60, c1A80, c1A80, cVersioned, c16A8,               // 21-30',
          '        c1A40, c1C88, c1C88, c1A20, c1A40, c1A60, c1A80, c1A60, cVersioned, c16A8,               // 21-30'),
-    15: ('                g.word(value + 0x38u, (flags & 6u) >> 1);', '                g.word(value + 0x38u, (flags & 7u) >> 1);'),
+    # (round NB34: the first 15, (flags & 7) >> 1, and the first 17, frac0 for the slot just written, are equivalent; replaced)
+    15: ('                g.word(value + 0x38u, (flags & 6u) >> 1);', '                g.word(value + 0x38u, (flags & 6u) >> 2);'),
     16: ('        const V v8 = sel<8>(t.vf(8), vsubK<1, 0>(unitW(), bc<0>(v7)));', '        const V v8 = sel<8>(t.vf(8), vsubK<1, 0>(unitW(), bc<1>(v7)));'),
-    17: ('                const float frac = fromBits(fr->frac3);', '                const float frac = frac0;'),
+    17: ('                const uint32_t format = g.byte(data); // s0\n                const float frac = fromBits(fr->frac3);', '                const uint32_t format = g.byte(data + 1u); // s0\n                const float frac = fromBits(fr->frac3);'),
     18: ('                const bool late = le(step, frame);', '                const bool late = lt(step, frame);'),
     19: ('                g.byte(flagsOut + 2u, static_cast<uint8_t>(b2 | b0));', '                g.byte(flagsOut + 2u, static_cast<uint8_t>(b2 | b1));'),
     20: ('            t.hiLo(sx(static_cast<uint32_t>(product >> 32)), sx(static_cast<uint32_t>(product)));',
@@ -559,6 +561,8 @@ static bool inWorld(uint32_t a, uint32_t n)
 }
 static uint64_t g_calls;
 static bool g_bench;
+// an animation's channel count is never a vector's lane (a float there is a count of ~10^9 channels: a run that never ends)
+static bool holdsCount(uint32_t a) { a &= ~15u; return (a == (g_anims[0] & ~15u)) || (a == (g_anims[1] & ~15u)); }
 static void calleeStub(uint8_t *ram, R5900Context *c, uint32_t target, uint32_t ra, uint32_t sp)
 {
     if (g_bench)
@@ -587,8 +591,8 @@ static void calleeStub(uint8_t *ram, R5900Context *c, uint32_t target, uint32_t 
     else if (target == 0x011333B8u) v0 = r.small(2);                                // ClipPoint
     if (target == 0x010AD1B0u && inWorld(a0, 16u * g_keyCount))                    // the motion's keys
         for (uint32_t k = 0; k < g_keyCount; ++k) putQuat(ram, r, (a0 & ~15u) + 16u * k);
-    else if (inWorld(a0, 16) && !r.chance(10)) putQuat(ram, r, a0 & ~15u);
-    if (inWorld(a1, 16) && r.chance(2)) putVec(ram, r, a1 & ~15u, -5, 5);
+    else if (inWorld(a0, 16) && !r.chance(10) && !holdsCount(a0)) putQuat(ram, r, a0 & ~15u);
+    if (inWorld(a1, 16) && r.chance(2) && !holdsCount(a1)) putVec(ram, r, a1 & ~15u, -5, 5);
     if (g_hazardOn && r.chance(6) && g_nHazard)
     {
         const Hz h = g_hazard[r.small(g_nHazard)];

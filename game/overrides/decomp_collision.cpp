@@ -2632,7 +2632,7 @@ namespace decomp_collision
                        kIkColAttr = 0x01374F08u;
 
     // ---- round 71: the root dynamics' two id filters natively (SOTC_COLL71) ----
-    // charrootdyn_slideExceptionJudgeCB (0x10dc808; decomp_hot47c.cpp has its
+    // charrootdyn_slideExceptionJudgeCB (0x10dc808; root_dyn.cpp has its
     // table entry, which asked GetCollisionDBAttributeAdr through the table):
     // the landing's and the slide's filter. manager_sub_010DF8F0 (recompiled
     // until now): the slide callback's ClipCollisionFinderCallBack filter, 1
