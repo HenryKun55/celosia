@@ -2596,35 +2596,13 @@ L_1ca4e4:;
     return n5;
 }
 
-// isysGetSubThreadStackSize (0x1ca558)
-int32_t isysGetSubThreadStackSize(gptr<S2174> p1)
-{
-    const int32_t n1 = p1->u8_0008;
-    uint32_t p2{};
-    if ((uint32_t)(n1 - 6) >= 28u)
-    {
-        p2 = 0;
-        return at<int32_t>(p2 + 20);
-    }
-    switch (n1 - 6)
-    {
-    case 0: case 3: case 5: case 6: case 7: case 8: case 16: case 23: case 27:
-    {
-        p2 = (uint32_t)p1 + 32;
-        return at<int32_t>(p2 + 20);
-    }
-    case 1: case 2: case 4: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 17: case 18: case 19: case 20: case 21: case 22: case 24: case 25: case 26:
-    {
-        p2 = 0;
-        return at<int32_t>(p2 + 20);
-    }
-    default: __builtin_unreachable();
-    }
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::getFrameBufferSizeTBP(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c20b8u); e.si(2, nb::getFrameBufferSizeTBP()); }
+void getFrameBufferSizeTBP_0x1c20b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFrameBufferSizeTBP(m, c, r); }
+void lift_d1::getDispBufferAddressTBP(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c20e8u); e.si(2, nb::getDispBufferAddressTBP()); }
+void getDispBufferAddressTBP_0x1c20e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getDispBufferAddressTBP(m, c, r); }
 void lift_d1::getDispBufferAddressFBP(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c20f0u); e.si(2, nb::getDispBufferAddressFBP()); }
 void getDispBufferAddressFBP_0x1c20f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getDispBufferAddressFBP(m, c, r); }
 void lift_d1::getDrawBufferAddressTBP(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c20f8u); e.si(2, nb::getDrawBufferAddressTBP()); }
@@ -2842,8 +2820,4 @@ void lift_d1::isysGetSubThreadWorkSize(uint8_t *, R5900Context *c, PS2Runtime *)
 void isysGetSubThreadWorkSize_0x1ca4a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysGetSubThreadWorkSize(m, c, r); }
 void lift_d1::isysGetSubThreadStackUse(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ca4a8u); float r1; e.si(2, nb::isysGetSubThreadStackUse(e.i(4), r1)); e.sf(0, r1); }
 void isysGetSubThreadStackUse_0x1ca4a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysGetSubThreadStackUse(m, c, r); }
-void lift_d1::isysGetSubThreadStackSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ca558u); e.si(2, nb::isysGetSubThreadStackSize(e.i(4))); }
-void isysGetSubThreadStackSize_0x1ca558(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysGetSubThreadStackSize(m, c, r); }
-void lift_d1::isysDumpSubThreadPC(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ca5a0u); nb::isysDumpSubThreadPC(); }
-void isysDumpSubThreadPC_0x1ca5a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysDumpSubThreadPC(m, c, r); }
 #endif

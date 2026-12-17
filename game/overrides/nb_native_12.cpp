@@ -4,6 +4,48 @@
 
 namespace nb
 {
+// graphFrameBufferReInitialize (0x108fa08)
+int32_t graphFrameBufferReInitialize(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    if (g::i32_0118b8c4 == 0)
+        return 18415616;
+    uint32_t nd{};
+    float xd{};
+    slot::iosSetScreenEnv(n1, n2, fr, xd, nd, 0x108fa34u);
+    tick(8);
+    vramDeleteBlock(g::i32_0118b8d0, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
+    tick(8);
+    vramDeleteBlock(g::i32_0118b8d4, 0, 0, 0, 0, 0, 0, 0, fr);
+    tick(8);
+    vramDeleteBlock(g::i32_0118b8d8, 0, 0, 0, 0, 0, 0, 0, fr);
+    tick(8);
+    vramEnd(0, 0, 0, 0, 0, 0, 0, fr);
+    tick(8);
+    vramInit(0, 0, 0, 0, 0, fr);
+    tick(8);
+    const int32_t n4 = getFrameBufferSizeTBP();
+    tick(8);
+    const int32_t n5 = getFrameBufferSizeTBP();
+    tick(8);
+    const int32_t n6 = vramCreateBlock(0, n4, 16187 - n5, 0, 0, 0, 0, fr);
+    g::i32_0118b8d0 = n6;
+    tick(8);
+    const int32_t n7 = vramCreateBlock(1, 16187, 125, 0, 0, 0, 0, fr);
+    g::i32_0118b8d4 = n7;
+    tick(8);
+    const int32_t n8 = vramCreateBlock(0, 16320, 64, 0, 0, 0, 0, fr);
+    g::i32_0118b8d8 = n8;
+    tick(8);
+    shadowReInit();
+    tick(8);
+    windowReInit(fr);
+    tick(8);
+    const int32_t n3 = inWaterEffectInit(0, 0, 0, 0, 0, 0, 0, 0, fr);
+    g::i32_0118b8c4 = 0;
+    return n3;
+}
+
 // graphSetFogParam (0x108fb18)
 void graphSetFogParam(uint64_t w1, uint64_t w2, uint64_t w3, int32_t n1, float x1, float x2)
 {
@@ -574,6 +616,50 @@ int32_t kprintfContextSJIS(gptr<S3114> p1, int32_t n1, uint64_t w1, uint64_t w2,
     return slot::iosDlPopLayer(sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x10912acu);
 }
 
+// manager_sub_010912C8 (0x10912c8)
+void manager_sub_010912C8(uint32_t sp)
+{
+    const uint32_t fr = sp - 112;
+    tick(8);
+    iosGetFontInfo(fr, g::i32_0118b904);
+    int32_t n1 = 0;
+    uint32_t nd{};
+    float xd{};
+    for (;;)
+    {
+        tick(32);
+        tick(8);
+        lib::SyncDCache();
+        slot::iosSyncGP(0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1091310u);
+        tick(8);
+        const int32_t n2 = getDispBufferAddressTBP();
+        if (7 == 0)
+            trap(0x1091320u);
+        slot::iosTransTex(sx64(at<int32_t>(fr + 8) + (n1 << 15)), sx64(n2 + (n1 % 7 << 10)), 0x100ull, 0x100ull, sx64(n1 / 7 == 0 ? 36 : 44), fr, xd, nd, 0x1091358u);
+        if (n1 + 1 >= 14)
+            break;
+        n1 += 1;
+    }
+    tick(8);
+    lib::SyncDCache();
+    slot::iosSyncGP(0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x109137cu);
+    slot::iosTransTex(0x118b910ull, 0x3fb8ull, 8ull, 2ull, 0ull, fr, xd, nd, 0x1091394u);
+    tick(8);
+    lib::SyncDCache();
+    slot::iosSyncGP(0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x10913a4u);
+    slot::iosTransTex(0x118b950ull, 0x3fb9ull, 8ull, 2ull, 0ull, fr, xd, nd, 0x10913bcu);
+    tick(8);
+    lib::SyncDCache();
+    slot::iosSyncGP(0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x10913ccu);
+    tick(8);
+    iosGetFontInfo(fr + 32, g::i32_0118b904);
+    const int32_t n3 = at<int32_t>(fr + 40);
+    if (n3 == 0)
+        return;
+    slot::iosFree(n3, 0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x10913ecu);
+    at<int32_t>(fr + 40) = 0;
+}
+
 // kInit (0x1091410)
 void kInit(uint32_t sp)
 {
@@ -639,8 +725,6 @@ void kInit(uint32_t sp)
     int32_t n15 = g::a_01191b88;
     int32_t n16 = 0;
     int32_t n17 = g::a_0118b950;
-    uint32_t n20{};
-    bool b1{};
     for (;;)
     {
         tick(32);
@@ -659,25 +743,23 @@ void kInit(uint32_t sp)
             n19 = toint(x8 - 2.1474836e+09f) | 0x80000000u;
             x9 = at<float>(n15);
         }
-        n20 = n18 << 24 | n19;
         const float x10 = fin(x9) * 255.0f;
         float x11{};
-        int32_t n21{};
+        int32_t n20{};
         if (2.1474836e+09f > x10)
         {
             x11 = at<float>(n15);
-            n21 = toint(x10);
+            n20 = toint(x10);
         }
         else
         {
             x11 = at<float>(n15);
-            n21 = toint(x10 - 2.1474836e+09f) | 0x80000000u;
+            n20 = toint(x10 - 2.1474836e+09f) | 0x80000000u;
         }
         const float x12 = fin(x11) * 255.0f;
-        const int32_t n22 = 2.1474836e+09f > x12 ? int32_t(toint(x12)) : int32_t(toint(x12 - 2.1474836e+09f) | 0x80000000u);
-        b1 = n16 + 1 < 16;
-        at<int32_t>(n17) = n20 | (n21 << 8 | n22 << 16);
-        if (!b1)
+        const int32_t n21 = 2.1474836e+09f > x12 ? int32_t(toint(x12)) : int32_t(toint(x12 - 2.1474836e+09f) | 0x80000000u);
+        at<int32_t>(n17) = n18 << 24 | n19 | (n20 << 8 | n21 << 16);
+        if (n16 + 1 >= 16)
             break;
         n14 += 4;
         n15 += 4;
@@ -689,9 +771,8 @@ void kInit(uint32_t sp)
     g::f32_0118b99c = 1.0f;
     g::f32_0118b998 = 1.0f;
     g::f32_0118b994 = 1.0f;
-    uint32_t nd{};
-    float xd{};
-    slot::manager_sub_010912C8((int32_t)(b1), n20, n15 + 4, fr, xd, nd, 0x10916d8u);
+    tick(8);
+    manager_sub_010912C8(fr);
     g::i32_0118b900 = 1;
 }
 
@@ -4051,31 +4132,13 @@ void ptclmanBegin()
     g::i32_01215bec = 0;
 }
 
-// ptclmanFrameInit (0x109a410)
-void ptclmanFrameInit(uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::iosgluGetCameraContext(fr, xd, nd, 0x109a42cu);
-    const int32_t n1 = g::i32_0118bff0 ^ 1;
-    g::i32_0118bff0 = n1;
-    const int32_t n2 = n1 * 288 + 18963456;
-    g::i32_0118bff4 = n2;
-    slot::iosCopyMatrix(n2, p1 + 416, xd, nd, 0x109a46cu);
-    slot::iosCopyMatrix(g::i32_0118bff4 + 64, p1 + 1184, xd, nd, 0x109a47cu);
-    slot::iosCopyMatrix(g::i32_0118bff4 + 128, p1 + 1632, xd, nd, 0x109a48cu);
-    slot::iosCopyMatrix(g::i32_0118bff4 + 192, p1 + 1440, xd, nd, 0x109a49cu);
-    at<q128>(g::i32_0118bff4 + 256) = at<q128>(p1 + 320);
-    q128 q1 = at<q128>(p1 + 336);
-    at<q128>(g::i32_0118bff4 + 272) = q1;
-    vu.hset(2, q1.hi);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::graphFrameBufferReInitialize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108fa08u); e.si(2, nb::graphFrameBufferReInitialize(e.i(10), e.i(11), e.i(29))); }
+void graphFrameBufferReInitialize_0x108fa08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::graphFrameBufferReInitialize(m, c, r); }
+void a6ad::LockFullScreenEffect(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108faf8u); e.si(2, nb::LockFullScreenEffect()); }
+void LockFullScreenEffect_0x108faf8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::LockFullScreenEffect(m, c, r); }
 void a6ad::UnlockFullScreenEffect(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108fb08u); e.si(2, nb::UnlockFullScreenEffect()); }
 void UnlockFullScreenEffect_0x108fb08(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::UnlockFullScreenEffect(m, c, r); }
 void lift_d1::graphSetFogParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108fb18u); nb::graphSetFogParam(e.l(4), e.l(5), e.l(6), e.i(7), e.f(12), e.f(13)); }
@@ -4107,6 +4170,8 @@ void manager_sub_010901A8_0x10901a8(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void manager_sub_010905A0_0x10905a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10905a0u); e.sl(2, nb::manager_sub_010905A0(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void kprintfSJIS_0x1090ea8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1090ea8u); e.sl(2, nb::kprintfSJIS(e.i(4), e.i(5), e.i(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void kprintfContextSJIS_0x1091210(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1091210u); e.si(2, nb::kprintfContextSJIS(e.i(4), e.i(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void lift_d1::manager_sub_010912C8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10912c8u); nb::manager_sub_010912C8(e.i(29)); }
+void manager_sub_010912C8_0x10912c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010912C8(m, c, r); }
 void lift_d1::kInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1091410u); nb::kInit(e.i(29)); }
 void kInit_0x1091410(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kInit(m, c, r); }
 void lift_d1::kSetTex(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10916f8u); nb::kSetTex(e.i(4)); }
@@ -4290,10 +4355,4 @@ void lift_d1::ptclmanBegin(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void ptclmanBegin_0x109a1f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ptclmanBegin(m, c, r); }
 void lift_d1::ptclmanGet(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109a3d8u); e.si(2, nb::ptclmanGet()); }
 void ptclmanGet_0x109a3d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ptclmanGet(m, c, r); }
-void lift_d1::ptclmanPut(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109a3f8u); nb::ptclmanPut(e.i(4)); }
-void ptclmanPut_0x109a3f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ptclmanPut(m, c, r); }
-void lift_d1::ptclmanFrameInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109a410u); nb::ptclmanFrameInit(e.i(29)); }
-void ptclmanFrameInit_0x109a410(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ptclmanFrameInit(m, c, r); }
-void lift_d1::ptclCounterInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109a4c8u); nb::ptclCounterInit(); }
-void ptclCounterInit_0x109a4c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ptclCounterInit(m, c, r); }
 #endif

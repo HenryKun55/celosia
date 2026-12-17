@@ -2057,6 +2057,7 @@ SpriteSubMenuSetPadEventCallback_0x1111a08
 StabilizeToYRotQuaternion_0x1bca40
 StaffRollCancel_0x135fed8
 StaffRollStart_0x135fe70
+StartAnimationSubObjInfinitePart_0x11035f8
 StartEndTelop_0x138b900
 StartFilmBurn_0x1388908
 StartLwsDemoManager_0x1356828
@@ -2201,6 +2202,7 @@ _setStopCtrlModeBaseMoveWork_0x1437a68
 _setlocale_r_0x12e490
 _signal_r_0x1286f8
 _sprintf_r_0x1289e8
+_strtod_r_0x12fbb0
 _strtol_r_0x1295c8
 _strtoul_r_0x130b18
 _ulp_0x12f2d0
@@ -5302,6 +5304,7 @@ manager_sub_0108F858_0x108f858
 manager_sub_0108FF60_0x108ff60
 manager_sub_010901A8_0x10901a8
 manager_sub_010905A0_0x10905a0
+manager_sub_010912C8_0x10912c8
 manager_sub_010919A0_0x10919a0
 manager_sub_010934B8_0x10934b8
 manager_sub_01093680_0x1093680
@@ -6127,6 +6130,7 @@ ps2___make_dp_0x125870
 ps2___make_fp_0x1270a8
 ps2___mcmp_0x12f0d8
 ps2___mdiff_0x12f140
+ps2___moddi3_0x123a18
 ps2___muldi3_0x126f28
 ps2___pack_d_0x1270d8
 ps2___pack_f_0x127390

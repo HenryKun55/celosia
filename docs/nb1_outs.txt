@@ -473,6 +473,7 @@
 00123208 sub_00123208 | f0 | - | -
 00123260 sce_call_rpc | v0 f0 | v0 | -
 001232f0 sce_sync | v0 | v0 | -
+00123a18 __moddi3 | v0 | v0 | -
 001240a8 __udivdi3 | v0 | v0 | -
 00124628 __umoddi3 | v0 | v0 | -
 00124c78 __fixunsdfdi | v0 | v0 | -
@@ -573,6 +574,7 @@
 0012faa8 __swrite | v0 f0 | - | -
 0012fb28 __sseek | v0 f0 | - | -
 0012fb90 __sclose | v0 f0 | - | -
+0012fbb0 _strtod_r | v0 | v0 | -
 00130ac8 strtod | v0 | v0 | -
 00130af0 strtodf | f0 | - | -
 00130b18 _strtoul_r | v0 | - | -
@@ -1253,7 +1255,7 @@
 01082bd8 manager_sub_01082BD8 | f0 | f0 | -
 01082c78 manager_sub_01082C78 | f0 | f0 | -
 01082cd8 manager_sub_01082CD8 | f0 | f0 | -
-01082d30 initmanager | - | - | -
+01082d30 initmanager | - | vr vf5.y vf5.z vf5.w | vr vf5.y vf5.z vf5.w
 01082da0 get_fast_get_malloc_partition | v0 | v0 | -
 01082ed0 entrymanager | - | - | -
 01082ed8 initmanagerPartitionConf | v0 | - | -
@@ -1460,6 +1462,7 @@
 010905a0 manager_sub_010905A0 | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01090ea8 kprintfSJIS | v0 | - | -
 01091210 kprintfContextSJIS | v0 | - | -
+010912c8 manager_sub_010912C8 | - | vr vf5.y vf5.z vf5.w | vr vf5.y vf5.z vf5.w
 01091410 kInit | - | vr vf5.y vf5.z vf5.w | vr vf5.y vf5.z vf5.w
 010916f8 kSetTex | - | - | -
 01091708 kColor | - | - | -
@@ -1553,7 +1556,7 @@
 01099658 modelGetWorkSize | v0 | v0 | -
 01099750 modelGetName | v0 | v0 | -
 01099758 SetDisplayModelNearClippingSwitch | - | - | -
-01099980 modelInit | - | - | -
+01099980 modelInit | - | vr vf5.y vf5.z vf5.w | vr vf5.y vf5.z vf5.w
 01099a00 ModelDispGetWorkSize | v0 | v0 | -
 0109a1a8 ptclDisplayListGet | v0 | v0 | -
 0109a1f8 ptclmanBegin | - | - | -
@@ -1637,7 +1640,7 @@
 010a54d8 spriteSetPriority | - | - | -
 010a54e0 getSpriteDispFlag | v0 | v0 | -
 010a8e38 manager_sub_010A8E38 | v0 | - | -
-010aa748 texInit | - | - | -
+010aa748 texInit | - | vr vf5.y vf5.z vf5.w | vr vf5.y vf5.z vf5.w
 010aa8a0 texScaleClutAlphaByName | v0 | - | -
 010aaa20 texScaleClut | v0 | - | -
 010aabd0 texName | v0 | - | -
@@ -2373,6 +2376,7 @@
 011031f8 manager_sub_011031F8 | f0 | - | -
 01103338 SetScriptAnimationObjAccessSwitch | v0 | - | -
 011034e8 manager_sub_011034E8 | f0 | - | -
+011035f8 StartAnimationSubObjInfinitePart | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01103908 manager_sub_01103908 | f0 | - | -
 01104868 manager_sub_01104868 | v0 f0 | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w
 01104ba0 manager_sub_01104BA0 | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -2404,9 +2408,9 @@
 0110ad58 updateLWSTriggerGeo | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0110b038 updateLightGeo | - | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w
 0110b210 updateParticleDissolveGeo | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
-0110b2a0 update_camera_region_geometry | - | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w
+0110b2a0 update_camera_region_geometry | f0 | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w | vi1 vi2 vi3 vi4 vi15 vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w
 0110b500 kickEffect | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
-0110b518 kickParticle | v0 f0 | v0 | -
+0110b518 kickParticle | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0110b530 particleOnOff | v0 | - | -
 0110b590 GetScriptAnimationObjChildObjWithName | v0 | v0 | -
 0110b818 IsNonISysObjTypeRes | v0 | v0 | -
@@ -2421,16 +2425,16 @@
 0110bc50 DebugDispVolumeAllColor | v0 | - | -
 0110bd08 DeleteAllActiveScriptAnimationObj | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0110be10 GetScriptAnimationObjResourcePlayTime | v0 f0 | - | -
-0110bfb8 manager_sub_0110BFB8 | v0 f0 | - | -
-0110c050 manager_sub_0110C050 | v0 f0 | - | -
-0110c0e8 manager_sub_0110C0E8 | v0 | - | -
+0110bfb8 manager_sub_0110BFB8 | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+0110c050 manager_sub_0110C050 | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+0110c0e8 manager_sub_0110C0E8 | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0110c130 getLWSDebugMode2 | v0 | - | -
 0110c140 getExternalLWSFlag | v0 | - | -
 0110c150 manager_sub_0110C150 | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0110c2c8 manager_sub_0110C2C8 | v0 | - | -
 0110c328 manager_sub_0110C328 | v0 f0 | - | -
 0110c400 manager_sub_0110C400 | v0 f0 | - | -
-0110c420 manager_sub_0110C420 | v0 f0 | - | -
+0110c420 manager_sub_0110C420 | v0 f0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0110c530 manager_sub_0110C530 | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0110c660 manager_sub_0110C660 | v0 f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 0110c7d0 manager_sub_0110C7D0 | v0 | - | -
@@ -2830,7 +2834,7 @@
 01147bb0 RelocateTwoWayLinkHeader | - | - | -
 01147bc8 GetTwoWayLinkData | v0 | v0 | -
 01147d78 manager_sub_01147D78 | v0 | - | -
-01147e88 kbInit | - | - | -
+01147e88 kbInit | - | vr vf5.y vf5.z vf5.w | vr vf5.y vf5.z vf5.w
 01147f80 manager_sub_01147F80 | - | - | -
 01148548 manager_sub_01148548 | v0 | - | -
 01148d38 manager_sub_01148D38 | - | - | -
@@ -2866,7 +2870,7 @@
 0114ad38 mouseSetCursorPosition | - | - | -
 0114ad50 mouseClearStatus | f0 | - | -
 0114ad98 mouseDispCursor | - | - | -
-0114adc8 mouseInit | - | - | -
+0114adc8 mouseInit | - | vr vf5.y vf5.z vf5.w | vr vf5.y vf5.z vf5.w
 0114ae78 mouseMoveCursorPosition | v0 f0 | - | -
 0114aea0 EntryPadHistory | v0 f0 | - | -
 0114b3d0 InitPadHistory | - | - | -
@@ -2876,8 +2880,8 @@
 0114b620 svdLoadFile | v0 | - | -
 0114b6e0 usbdevMouseGetStatus | v0 | v0 | -
 0114b6f0 usbdevKeybdGetStatus | v0 | - | -
-0114b730 usbdevAddCallbackFunc | - | - | -
-0114b818 usbdevInit | - | - | -
+0114b730 usbdevAddCallbackFunc | - | vr vf5.y vf5.z vf5.w | vr vf5.y vf5.z vf5.w
+0114b818 usbdevInit | - | vr vf5.y vf5.z vf5.w | vr vf5.y vf5.z vf5.w
 0114b8b8 manager_sub_0114B8B8 | v0 | - | -
 0114b910 manager_sub_0114B910 | v0 | - | -
 0114b968 manager_sub_0114B968 | v0 | - | -
@@ -3061,7 +3065,7 @@
 0115ed38 sheetMgrAddSegInitList | - | - | -
 0115ed70 sheetMgrCheckSegInitList | v0 | v0 | -
 0115edb0 sheetMgrGetSegInitHeader | v0 | v0 | -
-0115edc0 sheetMgrCreateStageIndexSkipInfo | - | - | -
+0115edc0 sheetMgrCreateStageIndexSkipInfo | - | vr vf5.y vf5.z vf5.w | vr vf5.y vf5.z vf5.w
 0115ee68 sheetMgrChkStageIndexResolve | v0 | v0 | -
 0115f6a0 sheetMgrDirectFileLoad | f0 | - | -
 0115fa20 sheetMgrSetNoWaitMode | - | - | -
@@ -3157,7 +3161,7 @@
 01162fd0 get_view_matrix | v0 | v0 | -
 01162fd8 manager_sub_01162FD8 | v0 | v0 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01163448 constructor_camera_region | v0 | - | -
-01163470 create_and_init_camera_region | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr | vi1 vi2 vi3 vi4 vi15 vr
+01163470 create_and_init_camera_region | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01163500 check_free_camera_region | f0 | - | -
 01163538 doit_camera_region | v0 | - | -
 01163618 is_clear_camera_region_condition | v0 | v0 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
@@ -3174,7 +3178,7 @@
 01163c48 init_camera_region_manager | - | - | -
 01163c70 doit_camera_region_manager | v0 | - | -
 01163ce0 get_camera_region_resource_id_by_name | v0 | v0 | -
-01163e08 add_object_animation_camera_region | v0 | - | -
+01163e08 add_object_animation_camera_region | f0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01163e88 delete_object_animation_camera_region | f0 | - | -
 01163ef0 get_apply_camera_region | v0 | v0 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01164098 disp_object_animation_camera_region_group | v0 | - | -
@@ -3274,7 +3278,7 @@
 011692a8 ResetAnimeFrameTableInfo | - | - | -
 011694d8 getSETriggerTestMode | v0 | - | -
 011694e8 AnimeTableInfoDebugMode | v0 | - | -
-011694f8 SequenceKickCameraVibration | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+011694f8 SequenceKickCameraVibration | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 011695f8 manager_sub_011695F8 | v0 | - | -
 01169630 manager_sub_01169630 | v0 f0 | - | -
 01169648 getBootParent | v0 | - | -
@@ -3283,9 +3287,9 @@
 01169898 seSetKeyOnOff | v0 | - | -
 011698d8 manager_sub_011698D8 | v0 | - | -
 011698f0 manager_sub_011698F0 | v0 f0 | - | -
-01169908 SequenceKickWind | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
-011699b8 SequenceKickWindBox | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
-01169a68 SequenceKickWindVolumeShape | v0 | - | -
+01169908 SequenceKickWind | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+011699b8 SequenceKickWindBox | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01169a68 SequenceKickWindVolumeShape | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf5.y vf5.z vf5.w vf6.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01169b20 manager_sub_01169B20 | v0 | - | -
 01169b58 manager_sub_01169B58 | v0 f0 | - | -
 01169b70 initLoadObjEditWork | v0 f0 | - | -

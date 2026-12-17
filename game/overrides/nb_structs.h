@@ -209,6 +209,7 @@ struct S1033;
 struct S1034;
 struct S1035;
 struct S1036;
+struct S1037;
 struct S1038;
 struct S1039;
 struct S1040;
@@ -4762,7 +4763,8 @@ struct S0963
 };
 struct S0971
 {
-    uint8_t _0[64];
+    int32_t i32_0000;
+    uint8_t _0[60];
     fptr<S1013> p_0040;
     int32_t i32_0044;
     uint8_t _1[4];
@@ -4931,6 +4933,9 @@ struct S1036
     int16_t i16_000e;
     uint8_t _1[68];
     int32_t i32_0054;
+};
+struct S1037
+{
 };
 struct S1038
 {
@@ -37871,6 +37876,7 @@ static_assert(offsetof(S0961, u16_000e) == 0xe);
 static_assert(offsetof(S0961, i32_001c) == 0x1c);
 static_assert(offsetof(S0961, i32_0024) == 0x24);
 static_assert(offsetof(S0961, i32_0054) == 0x54);
+static_assert(offsetof(S0971, i32_0000) == 0x0);
 static_assert(offsetof(S0971, p_0040) == 0x40);
 static_assert(offsetof(S0971, i32_0044) == 0x44);
 static_assert(offsetof(S0971, i32_004c) == 0x4c);
@@ -54394,6 +54400,10 @@ inline constexpr gvar<uint64_t> u64_00139ad0{0x139ad0u};
 inline constexpr gvar<uint64_t> u64_00139ad8{0x139ad8u};
 inline constexpr gvar<uint64_t> u64_00139ae0{0x139ae0u};
 inline constexpr gvar<uint64_t> u64_00139c48{0x139c48u};
+inline constexpr gvar<uint64_t> u64_00139d38{0x139d38u};
+inline constexpr gvar<uint64_t> u64_00139d40{0x139d40u};
+inline constexpr gvar<uint64_t> u64_00139d48{0x139d48u};
+inline constexpr gvar<uint64_t> u64_00139d50{0x139d50u};
 inline constexpr gvar<float> f32_00139d80{0x139d80u};
 inline constexpr gvar<int32_t> i32_00139e00{0x139e00u};
 inline constexpr gvar<int32_t> i32_00139e04{0x139e04u};
@@ -57597,6 +57607,7 @@ inline constexpr uint32_t a_00139b08 = 0x139b08u;
 inline constexpr uint32_t a_00139b38 = 0x139b38u;
 inline constexpr uint32_t a_00139b48 = 0x139b48u;
 inline constexpr uint32_t a_00139c28 = 0x139c28u;
+inline constexpr uint32_t a_00139c50 = 0x139c50u;
 inline constexpr uint32_t a_00139e48 = 0x139e48u;
 inline constexpr uint32_t a_00139e60 = 0x139e60u;
 inline constexpr uint32_t a_00139ff8 = 0x139ff8u;

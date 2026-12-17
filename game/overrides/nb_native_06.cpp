@@ -4,6 +4,38 @@
 
 namespace nb
 {
+// InitDld (0x1b5e28)
+void InitDld(uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    tick(8);
+    iosCdInit(fr);
+    tick(8);
+    InitStrHash(2106968, g::a_001e0c88, 65536, 0, 0, 0, 0, 0, fr);
+    tick(8);
+    isysInitGroup(g::a_001e0ec0);
+    tick(8);
+    isysInitGroup(g::a_001e0ec8);
+    tick(8);
+    isysInitGroup(g::a_001e0ed0);
+    tick(8);
+    LoaderSysGetMemoryInfo(2106864);
+    tick(8);
+    kernel_sub_001B5640(2106896, uint32_t(g::i32_00202654), g::a_001e0c88, fr);
+    isysCreateExceptionThread();
+}
+
+// IosLoadIrxSimulation (0x1b5eb0)
+void IosLoadIrxSimulation(uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    tick(8);
+    iosLoadIopModule(g::a_001e26b0, 0x1e26d0ull, 0ull, 0ull, fr);
+    tick(8);
+    iosLoadIopModule(g::a_001e26d8, 0x1e26f0ull, 0ull, 0ull, fr);
+    iosLoadIopModule(g::a_001e2700, 0x1e2720ull, 0ull, 0ull, sp);
+}
+
 // isysSearchModuleFuncNameByAddr (0x1b5f80)
 void isysSearchModuleFuncNameByAddr(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, uint32_t sp)
 {
@@ -4209,207 +4241,13 @@ L_1bb334:;
     return n2;
 }
 
-// GetLimitationQuaternionWithBaseAxis (0x1bb530)
-int32_t GetLimitationQuaternionWithBaseAxis(gptr<S1646> p1, gptr<S1647> p2, gptr<S1648> p3, float x1, uint32_t sp, float &r_f0)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 240;
-    float x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{}, x22{}, x23{}, x24{}, x25{}, x26{}, x27{}, x28{}, x29{}, x30{}, x31{}, x32{}, x33{}, x34{}, x35{}, x36{}, x37{}, xd{}, x38{}, x39{}, x40{}, x41{}, x42{}, x43{}, x44{}, x45{}, x46{}, x47{}, x48{}, x49{}, x50{}, x51{}, x52{}, x53{}, x54{}, x55{}, x56{}, x57{}, x58{}, x59{}, x60{}, x61{}, x62{}, x63{}, x64{}, x65{}, x66{}, x67{}, x68{}, x69{}, x70{}, x71{}, x72{}, x73{}, x74{}, x75{}, x76{}, x77{}, x78{}, x79{}, x80{}, x81{}, x82{}, x83{}, x84{};
-    uint32_t nd{}, p4{}, p5{}, p6{}, p7{}, p8{}, p9{}, p10{};
-    q128 q1{}, q2{};
-    uint64_t w1{};
-    int32_t n1{};
-    x2 = fin(x1);
-    x3 = vuadd(0.0f, 1.0f);
-    x4 = vuadd(0.0f, 1.0f);
-    x5 = vuadd(0.0f, 1.0f);
-    x6 = fin(p2->f32_000c);
-    x7 = vumul(fin(p2->f32_0004), x5);
-    x8 = vumul(fin(p2->f32_0008), x3);
-    x9 = vumul(fin(p2->f32_0000), x4);
-    x10 = vuadd(x7, vumul(0.0f, 0.0f));
-    x11 = vuadd(x8, vumul(0.0f, 0.0f));
-    x12 = vuadd(x9, vumul(0.0f, 0.0f));
-    x13 = vuadd(x7, vumul(x10, x3));
-    x14 = vuadd(x8, vumul(x11, x4));
-    x15 = vuadd(x9, vumul(x12, x5));
-    x16 = vumul(x10, x13);
-    x17 = vumul(x11, x14);
-    x18 = vumul(x12, x15);
-    x19 = vumul(x11, x15);
-    x20 = vumul(x12, x13);
-    x21 = vumul(x10, x14);
-    at<float>(fr) = vusub(x3, vuadd(vumul(x17, x5), vumul(x16, x3)));
-    at<float>(fr + 4) = vusub(x20, vumul(x14, x6));
-    at<float>(fr + 8) = vuadd(vumul(vuadd(x19, vumul(x13, x6)), x4), vumul(0.0f, 0.0f));
-    at<float>(fr + 12) = 0.0f;
-    at<float>(fr + 16) = vuadd(vumul(vuadd(x20, vumul(x14, x6)), x5), vumul(0.0f, 0.0f));
-    at<float>(fr + 20) = vusub(x4, vuadd(vumul(x18, x3), vumul(x17, x4)));
-    at<float>(fr + 24) = vusub(x21, vumul(x15, x6));
-    at<float>(fr + 28) = 0.0f;
-    at<float>(fr + 32) = vusub(x19, vumul(x13, x6));
-    at<float>(fr + 36) = vuadd(vumul(vuadd(x21, vumul(x15, x6)), x3), vumul(0.0f, 0.0f));
-    at<float>(fr + 40) = vusub(x5, vuadd(vumul(x16, x4), vumul(x18, x5)));
-    at<float>(fr + 44) = 0.0f;
-    at<float>(fr + 48) = 0.0f;
-    at<float>(fr + 52) = 0.0f;
-    at<float>(fr + 56) = 0.0f;
-    at<float>(fr + 60) = 1.0f;
-    x22 = fin(p3->f32_0000);
-    x23 = fin(p3->f32_0004);
-    x24 = fin(p3->f32_0008);
-    x25 = fin(p3->f32_000c);
-    x26 = at<float>(fr + 4);
-    x27 = at<float>(fr + 8);
-    x28 = at<float>(fr + 12);
-    x29 = at<float>(fr + 20);
-    x30 = at<float>(fr + 24);
-    x31 = at<float>(fr + 28);
-    x32 = at<float>(fr + 36);
-    x33 = at<float>(fr + 40);
-    x34 = at<float>(fr + 44);
-    x35 = at<float>(fr + 52);
-    x36 = at<float>(fr + 56);
-    x37 = at<float>(fr + 60);
-    at<float>(fr + 64) = vuadd(vuadd(vuadd(vumul(fin(at<float>(fr)), x22), vumul(fin(at<float>(fr + 16)), x23)), vumul(fin(at<float>(fr + 32)), x24)), vumul(fin(at<float>(fr + 48)), x25));
-    at<float>(fr + 68) = vuadd(vuadd(vuadd(vumul(fin(x26), x22), vumul(fin(x29), x23)), vumul(fin(x32), x24)), vumul(fin(x35), x25));
-    at<float>(fr + 72) = vuadd(vuadd(vuadd(vumul(fin(x27), x22), vumul(fin(x30), x23)), vumul(fin(x33), x24)), vumul(fin(x36), x25));
-    at<float>(fr + 76) = vuadd(vuadd(vuadd(vumul(fin(x28), x22), vumul(fin(x31), x23)), vumul(fin(x34), x24)), vumul(fin(x37), x25));
-    slot::iosGetArbitraryUpVectorElement(fr + 96, p3, fr, xd, nd, 0x1bb614u);
-    slot::GetDifferencialQuaternionWithNoRegularize(fr + 80, fr + 64, p3, fr + 96, fr, xd, nd, 0x1bb62cu);
-    slot::iosGetACosfExact(at<float>(fr + 92), fr, x38, nd, 0x1bb638u);
-    x39 = fin(x38);
-    x40 = x39 + x39;
-    if (x40 >= 0.0f)
-    {
-        q1 = at<q128>(fr + 80);
-        if (x2 >= x40)
-        {
-            p1->q_0000 = q1;
-            w1 = q1.hi;
-            goto L_1bb6fc;
-        }
-        w1 = q1.hi;
-    }
-    else
-    {
-        q2 = at<q128>(fr + 80);
-        if (x2 >= -x40)
-        {
-            p1->q_0000 = q2;
-            w1 = q2.hi;
-            goto L_1bb6fc;
-        }
-        w1 = q2.hi;
-    }
-    x41 = x40 >= 0.0f ? x2 * 0.5f : fin(-x1) * 0.5f;
-    vu.hset(2, w1);
-    slot::iosGetSinCosf(fr + 112, x41, xd, nd, 0x1bb6acu);
-    p4 = fr + 80;
-    x42 = fin(at<float>(p4));
-    x43 = fin(at<float>(p4 + 4));
-    x44 = fin(at<float>(p4 + 8));
-    x45 = at<float>(p4 + 12);
-    x46 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x42, x42)), vumul(1.0f, vumul(x43, x43))), vumul(1.0f, vumul(x44, x44))));
-    p1->f32_0000 = vumul(x42, x46);
-    p1->f32_0004 = vumul(x43, x46);
-    p1->f32_0008 = vumul(x44, x46);
-    p1->f32_000c = x45;
-    x47 = fin(at<float>(fr + 116));
-    x48 = p1->f32_0004;
-    x49 = p1->f32_0008;
-    x50 = p1->f32_000c;
-    p1->f32_0000 = vumul(fin(p1->f32_0000), x47);
-    p1->f32_0004 = vumul(fin(x48), x47);
-    p1->f32_0008 = vumul(fin(x49), x47);
-    p1->f32_000c = x50;
-    p1->f32_000c = at<float>(fr + 112);
-L_1bb6fc:;
-    p5 = fr + 80;
-    x51 = at<float>(p5 + 4);
-    x52 = at<float>(p5 + 8);
-    x53 = at<float>(p5 + 12);
-    x54 = vusub(0.0f, 1.0f);
-    at<float>(fr + 144) = vumul(fin(at<float>(p5)), x54);
-    at<float>(fr + 148) = vumul(fin(x51), x54);
-    at<float>(fr + 152) = vumul(fin(x52), x54);
-    at<float>(fr + 156) = x53;
-    x55 = fin(at<float>(fr + 144));
-    x56 = fin(at<float>(fr + 148));
-    x57 = fin(at<float>(fr + 152));
-    x58 = fin(at<float>(fr + 156));
-    x59 = fin(p2->f32_0000);
-    x60 = fin(p2->f32_0004);
-    x61 = fin(p2->f32_0008);
-    x62 = fin(p2->f32_000c);
-    at<float>(fr + 128) = vuadd(vuadd(vumul(x59, x58), vumul(x55, x62)), vusub(vumul(x60, x57), vumul(x56, x61)));
-    at<float>(fr + 132) = vuadd(vuadd(vumul(x60, x58), vumul(x56, x62)), vusub(vumul(x61, x55), vumul(x57, x59)));
-    at<float>(fr + 136) = vuadd(vuadd(vumul(x61, x58), vumul(x57, x62)), vusub(vumul(x59, x56), vumul(x55, x60)));
-    at<float>(fr + 140) = vusub(vumul(x58, x62), vuadd(vuadd(vumul(x55, x59), vumul(x56, x60)), vumul(x57, x61)));
-    x63 = at<float>(fr + 140);
-    vu.hset(2, w1);
-    n1 = slot::iosGetACosfExact(x63, fr, x64, nd, 0x1bb758u);
-    x65 = fin(x64);
-    x66 = x65 + x65;
-    if (x66 >= 0.0f)
-    {
-        if (x2 >= x66)
-            goto L_1bb810;
-    }
-    else
-    {
-        x64 = -x66;
-        if (x2 >= x64)
-            goto L_1bb810;
-    }
-    x67 = x66 >= 0.0f ? x2 * 0.5f : fin(-x1) * 0.5f;
-    slot::iosGetSinCosf(fr + 160, x67, xd, nd, 0x1bb7ccu);
-    p6 = fr + 128;
-    x68 = fin(at<float>(p6));
-    x69 = fin(at<float>(p6 + 4));
-    x70 = fin(at<float>(p6 + 8));
-    x71 = at<float>(p6 + 12);
-    x72 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x68, x68)), vumul(1.0f, vumul(x69, x69))), vumul(1.0f, vumul(x70, x70))));
-    p7 = fr + 128;
-    at<float>(p7) = vumul(x68, x72);
-    at<float>(p7 + 4) = vumul(x69, x72);
-    at<float>(p7 + 8) = vumul(x70, x72);
-    at<float>(p7 + 12) = x71;
-    x64 = at<float>(fr + 164);
-    x73 = fin(x64);
-    p8 = fr + 128;
-    x74 = at<float>(p8 + 4);
-    x75 = at<float>(p8 + 8);
-    x76 = at<float>(p8 + 12);
-    p9 = fr + 128;
-    at<float>(p9) = vumul(fin(at<float>(p8)), x73);
-    at<float>(p9 + 4) = vumul(fin(x74), x73);
-    at<float>(p9 + 8) = vumul(fin(x75), x73);
-    at<float>(p9 + 12) = x76;
-    at<float>(fr + 140) = at<float>(fr + 160);
-    n1 = asint(x64);
-L_1bb810:;
-    x77 = fin(p1->f32_0000);
-    x78 = fin(p1->f32_0004);
-    x79 = fin(p1->f32_0008);
-    x80 = fin(p1->f32_000c);
-    p10 = fr + 128;
-    x81 = fin(at<float>(p10));
-    x82 = fin(at<float>(p10 + 4));
-    x83 = fin(at<float>(p10 + 8));
-    x84 = fin(at<float>(p10 + 12));
-    p1->f32_0000 = vuadd(vuadd(vumul(x81, x80), vumul(x77, x84)), vusub(vumul(x82, x79), vumul(x78, x83)));
-    p1->f32_0004 = vuadd(vuadd(vumul(x82, x80), vumul(x78, x84)), vusub(vumul(x83, x77), vumul(x79, x81)));
-    p1->f32_0008 = vuadd(vuadd(vumul(x83, x80), vumul(x79, x84)), vusub(vumul(x81, x78), vumul(x77, x82)));
-    p1->f32_000c = vusub(vumul(x80, x84), vuadd(vuadd(vumul(x77, x81), vumul(x78, x82)), vumul(x79, x83)));
-    vu.hset(2, w1);
-    r_f0 = x64;
-    return n1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::InitDld(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b5e28u); nb::InitDld(e.i(29)); }
+void InitDld_0x1b5e28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitDld(m, c, r); }
+void lift_d1::IosLoadIrxSimulation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b5eb0u); nb::IosLoadIrxSimulation(e.i(29)); }
+void IosLoadIrxSimulation_0x1b5eb0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::IosLoadIrxSimulation(m, c, r); }
 void lift_d1::IosGetMergeDataFileName(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b5f18u); e.si(2, nb::IosGetMergeDataFileName()); }
 void IosGetMergeDataFileName_0x1b5f18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::IosGetMergeDataFileName(m, c, r); }
 void isysSearchModuleFuncNameByAddr_0x1b5f80(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b5f80u); nb::isysSearchModuleFuncNameByAddr(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
@@ -4619,7 +4457,4 @@ void GetEulerZXYFromQuaternion_0x1bab90(uint8_t *m, R5900Context *c, PS2Runtime 
 void lift_d1::GetEulerXYZFromQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1baea0u); nb::GetEulerXYZFromQuaternion(e.i(4), e.i(5), e.i(29)); }
 void GetEulerXYZFromQuaternion_0x1baea0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetEulerXYZFromQuaternion(m, c, r); }
 void GetRotLimitationQuaternion_0x1bb1c0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb1c0u); float r1; e.si(2, nb::GetRotLimitationQuaternion(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
-void GetLimitationQuaternionWithBaseAxis_0x1bb530(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb530u); float r1; e.si(2, nb::GetLimitationQuaternionWithBaseAxis(e.i(4), e.i(5), e.i(6), e.f(12), e.i(29), r1)); e.sf(0, r1); }
-void lift_d1::GetCurrentQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb868u); e.si(2, nb::GetCurrentQuaternion()); }
-void GetCurrentQuaternion_0x1bb868(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCurrentQuaternion(m, c, r); }
 #endif
