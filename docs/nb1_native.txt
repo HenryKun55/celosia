@@ -472,6 +472,7 @@
 00123208 sub_00123208 - sub_00123208_0x123208 | 16 | 0 | 0 | 2 | 0 | sp | 3
 00123260 sce_call_rpc - sce_call_rpc_0x123260 | 15 | 0 | 0 | 2 | 1 | sp | 3
 001232f0 sce_sync - sce_sync_0x1232f0 | 31 | 0 | 0 | 3 | 0 | sp | 3
+00123a18 __moddi3 - ps2___moddi3_0x123a18 | 312 | 10 | 0 | 0 | 9 | sp | 0
 001240a8 __udivdi3 lift_d1::ps2___udivdi3 ps2___udivdi3_0x1240a8 | 334 | 6 | 0 | 0 | 3 | - | 0
 00124628 __umoddi3 lift_d1::ps2___umoddi3 ps2___umoddi3_0x124628 | 285 | 6 | 0 | 0 | 10 | sp | 0
 00124c78 __fixunsdfdi - ps2___fixunsdfdi_0x124c78 | 27 | 0 | 0 | 0 | 0 | sp | 6
@@ -1126,6 +1127,7 @@
 0107b8d0 DEBUG_get_cur_using_anb_file_name a7ad::DEBUG_get_cur_using_anb_file_name DEBUG_get_cur_using_anb_file_name_0x107b8d0 | 30 | 0 | 0 | 2 | 10 | - | 2
 0107b9e8 DEBUG_disp_object_info - DEBUG_disp_object_info_0x107b9e8 | 115 | 1 | 0 | 15 | 14 | sp | 9
 0107bd38 DEBUG_disp_ray - DEBUG_disp_ray_0x107bd38 | 57 | 0 | 6 | 3 | 27 | sp | 1
+0107bef8 DEBUG_disp_cylinder_object - DEBUG_disp_cylinder_object_0x107bef8 | 307 | 0 | 7 | 4 | 161 | sp | 4
 0107c260 DEBUG_disp_collision_attribute_info - DEBUG_disp_collision_attribute_info_0x107c260 | 48 | 0 | 0 | 11 | 7 | sp | 2
 0107c558 DEBUG_disp_center_collision_attribute_info - DEBUG_disp_center_collision_attribute_info_0x107c558 | 9 | 0 | 0 | 3 | 7 | sp | 1
 0107c6c0 doit_debug_utility a6ad::doit_debug_utility doit_debug_utility_0x107c6c0 | 10 | 0 | 0 | 7 | 0 | - | 0
@@ -1141,6 +1143,8 @@
 0107c9a0 DEBUG_get_base_name_extention_cut - DEBUG_get_base_name_extention_cut_0x107c9a0 | 18 | 0 | 0 | 0 | 2 | - | 2
 0107ca20 DEBUG_get_parent_layout_name a7ad::DEBUG_get_parent_layout_name DEBUG_get_parent_layout_name_0x107ca20 | 9 | 0 | 0 | 0 | 1 | sp | 2
 0107ca68 DEBUG_disp_region_object - DEBUG_disp_region_object_0x107ca68 | 24 | 0 | 0 | 0 | 0 | sp | 3
+0107cb28 DEBUG_disp_sphere_object - DEBUG_disp_sphere_object_0x107cb28 | 177 | 0 | 7 | 4 | 64 | sp | 1
+0107ccf8 DEBUG_disp_box_object - DEBUG_disp_box_object_0x107ccf8 | 91 | 0 | 7 | 0 | 16 | sp | 0
 0107cd98 DEBUG_disp_collision_attribute_info_extend - DEBUG_disp_collision_attribute_info_extend_0x107cd98 | 26 | 0 | 0 | 2 | 3 | sp | 6
 0107ce88 DEBUG_disp_collision_name - DEBUG_disp_collision_name_0x107ce88 | 25 | 0 | 0 | 2 | 2 | sp | 5
 0107cf60 GAMEUTIL_increase_yaw_limit_extend lift_d1::GAMEUTIL_increase_yaw_limit_extend GAMEUTIL_increase_yaw_limit_extend_0x107cf60 | 80 | 3 | 1 | 0 | 5 | sp | 4
@@ -1294,7 +1298,6 @@
 010848a8 reset_aim_angle_interp_cntrl lift_d1::reset_aim_angle_interp_cntrl reset_aim_angle_interp_cntrl_0x10848a8 | 1 | 0 | 1 | 0 | 0 | - | 0
 010848b8 doit_aim_angle_interp_cntrl lift_d1::doit_aim_angle_interp_cntrl doit_aim_angle_interp_cntrl_0x10848b8 | 31 | 3 | 9 | 0 | 0 | sp | 2
 01084968 set_interp_param_aim_angle_interp_cntrl lift_d1::set_interp_param_aim_angle_interp_cntrl set_interp_param_aim_angle_interp_cntrl_0x1084968 | 2 | 0 | 2 | 0 | 0 | - | 0
-01084978 manager_sub_01084978 lift_d1::manager_sub_01084978 manager_sub_01084978_0x1084978 | 20 | 0 | 3 | 0 | 0 | - | 0
 01084a70 manager_sub_01084A70 lift_d1::manager_sub_01084A70 manager_sub_01084A70_0x1084a70 | 61 | 3 | 0 | 0 | 3 | sp | 4
 01084c30 manager_sub_01084C30 lift_d1::manager_sub_01084C30 manager_sub_01084C30_0x1084c30 | 60 | 2 | 0 | 0 | 2 | sp | 3
 01084de8 bgEnd lift_d1::bgEnd bgEnd_0x1084de8 | 120 | 0 | 0 | 4 | 76 | sp | 15

@@ -4,6 +4,76 @@
 
 namespace nb
 {
+// SCRGuardArrowShoot (0x1390550)
+int32_t SCRGuardArrowShoot(int32_t n1)
+{
+    return RequestCharacterMotionShiftFunc(n1, g::a_01390690);
+}
+
+// gamecore_sub_01390570 (0x1390570)
+void gamecore_sub_01390570(gptr<S7759> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 96;
+    const uint32_t n1 = linkhi<0x13905b0u>();
+    uint32_t nd{};
+    float xd{};
+    const int32_t n2 = slot::isysGetThisSubThread(xd, nd, 0x13905b4u);
+    const int32_t n3 = linked<0x13905b8u, 0x13905c0u>();
+    for (;;)
+    {
+        tick(32);
+        const int32_t n4 = slot::isysGetThisSubThread(xd, nd, 0x13905d0u);
+        const int32_t n5 = at<int32_t>(at<int32_t>(n3) + 8);
+        slot::CharaCtrlResetAllScriptCtrlStatus(n4, fr, xd, nd, 0x13905e4u);
+        tick(8);
+        updateUserPathWork(n4, (uint32_t)p1 + 16, fr);
+        tick(8);
+        updateHumanCtrlWork(n4, (uint32_t)p1 + 15472, (uint32_t)p1 + 16, fr);
+        const int32_t n6 = slot::GetCharacterClass(n4, xd, nd, 0x1390608u);
+        const uint32_t p2 = slot::GetLayoutClass(n5, fr, xd, nd, 0x1390614u);
+        tick(8);
+        updateGazeIKWork(n6, at<int32_t>(p2 + 308));
+        tick(8);
+        guardDamageMain(n2, p1->i32_3cb4, p1->i32_3cb8, fr);
+        if (at<int32_t>(at<int32_t>(linked<0x1390630u, 0x1390634u>()) + 8) != 0)
+        {
+            const int32_t n7 = at<int32_t>(n1 + linklo<0x1390650u>());
+            if (at<int32_t>(at<int32_t>(n3) + 8) != 0)
+            {
+                tick(8);
+                guardMainCommon(n2, fr, (uint32_t)p1 + 16, (uint32_t)p1 + 15472, n7, p1->f32_3cb0, 1.5f, fr);
+            }
+        }
+        slot::isysGetThisSubThread(xd, nd, 0x139067cu);
+        slot::scrRunM(1, fr, xd, nd, 0x1390684u);
+    }
+}
+
+// gamecore_sub_01390690 (0x1390690)
+int32_t gamecore_sub_01390690(int32_t n1, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 80;
+    uint32_t nd{};
+    float xd{};
+    slot::GetMotionNodeQuaternionPos(fr + 32, fr, n1, at<int32_t>(at<int32_t>(linked<0x1390694u, 0x13906b0u>()) + 8), 1, fr, xd, nd, 0x13906c8u);
+    const float x1 = fin(at<float>(fr + 32));
+    const float x2 = fin(at<float>(fr + 36));
+    const float x3 = fin(at<float>(fr + 40));
+    const float x4 = fin(at<float>(fr + 44));
+    const float x5 = vumul(x1, x4);
+    const float x6 = vuadd(1.0f, 1.0f);
+    at<float>(fr + 16) = vumul(vusub(vumul(x3, x1), vumul(x4, x2)), x6);
+    at<float>(fr + 20) = vumul(vuadd(vumul(x3, x2), x5), x6);
+    at<float>(fr + 24) = vuadd(vumul(vusub(vusub(0.0f, vumul(x1, x1)), vumul(x2, x2)), x6), 1.0f);
+    at<float>(fr + 28) = vusub(1.0f, 1.0f);
+    at<float>(fr + 28) = 1.0f;
+    vu.set(31, x5);
+    tick(8);
+    const int32_t n2 = SCRSetupArrow1ByPlayer2(4, fr + 16, fr, fr);
+    return n2;
+}
+
 // r1_alert (0x1390738)
 int32_t r1_alert(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
 {
@@ -6725,71 +6795,13 @@ uint32_t SCRFuncKirinCameraNeckDownIdReset(int32_t n1, uint32_t sp)
     return p1;
 }
 
-// SCRKirinFallRockEnd (0x139cbf0)
-int32_t SCRKirinFallRockEnd(int32_t n1)
-{
-    return RequestCharacterMotionShiftFunc(n1, g::a_0139ce08);
-}
-
-// SCRFuncSetFallRockTimerAndSetGroundDestFlag (0x139cc10)
-int32_t SCRFuncSetFallRockTimerAndSetGroundDestFlag(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float x1{};
-    int32_t n7 = slot::SCRGetFirstObj(g::a_01465908, n1, n2, n3, n4, n5, n6, fr, x1, nd, 0x139cc24u);
-    if (n7 != 0)
-    {
-        const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n7, fr, x1, nd, 0x139cc34u);
-        n7 = at<int32_t>(p1 + 16824);
-        if (n7 == 0)
-        {
-            r_f0 = x1;
-            return n7;
-        }
-        x1 = fin(at<float>(p1 + 16820)) + 0.5f;
-        at<float>(p1 + 16820) = x1;
-        if (5.0f < x1)
-            at<float>(p1 + 16820) = 5.0f;
-        at<int32_t>(p1 + 16828) = 1;
-        n7 = 1;
-    }
-    r_f0 = x1;
-    return n7;
-}
-
-// SCRFuncSetFallRockTimer (0x139cc80)
-int32_t SCRFuncSetFallRockTimer(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float x1{};
-    int32_t n7 = slot::SCRGetFirstObj(g::a_01465908, n1, n2, n3, n4, n5, n6, fr, x1, nd, 0x139cc94u);
-    if (n7 != 0)
-    {
-        const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n7, fr, x1, nd, 0x139cca4u);
-        n7 = at<int32_t>(p1 + 16824);
-        if (n7 == 0)
-        {
-            r_f0 = x1;
-            return n7;
-        }
-        x1 = fin(at<float>(p1 + 16820)) + 0.5f;
-        at<float>(p1 + 16820) = x1;
-        if (5.0f >= x1)
-        {
-            r_f0 = x1;
-            return n7;
-        }
-        at<float>(p1 + 16820) = 5.0f;
-    }
-    r_f0 = x1;
-    return n7;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void a6ad::SCRGuardArrowShoot(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1390550u); e.si(2, nb::SCRGuardArrowShoot(e.i(4))); }
+void SCRGuardArrowShoot_0x1390550(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRGuardArrowShoot(m, c, r); }
+void gamecore_sub_01390570_0x1390570(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1390570u); nb::gamecore_sub_01390570(e.i(4), e.i(29)); }
+void gamecore_sub_01390690_0x1390690(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1390690u); e.si(2, nb::gamecore_sub_01390690(e.i(4), e.i(29))); }
 void r1_alert_0x1390738(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1390738u); float r1; e.si(2, nb::r1_alert(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void checkpoint_alert_0x1390898(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1390898u); float r1; e.si(2, nb::checkpoint_alert(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void home_test_anim_0x13909e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13909e8u); nb::home_test_anim(e.i(29)); }
@@ -7000,10 +7012,4 @@ void lift_d1::SCRFuncKirinCameraNeckDownIdSet(uint8_t *, R5900Context *c, PS2Run
 void SCRFuncKirinCameraNeckDownIdSet_0x139cba8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncKirinCameraNeckDownIdSet(m, c, r); }
 void a7ad::SCRFuncKirinCameraNeckDownIdReset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139cbd0u); e.si(2, nb::SCRFuncKirinCameraNeckDownIdReset(e.i(4), e.i(29))); }
 void SCRFuncKirinCameraNeckDownIdReset_0x139cbd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncKirinCameraNeckDownIdReset(m, c, r); }
-void a6ad::SCRKirinFallRockEnd(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139cbf0u); e.si(2, nb::SCRKirinFallRockEnd(e.i(4))); }
-void SCRKirinFallRockEnd_0x139cbf0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRKirinFallRockEnd(m, c, r); }
-void lift_d1::SCRFuncSetFallRockTimerAndSetGroundDestFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139cc10u); float r1; e.si(2, nb::SCRFuncSetFallRockTimerAndSetGroundDestFlag(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
-void SCRFuncSetFallRockTimerAndSetGroundDestFlag_0x139cc10(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncSetFallRockTimerAndSetGroundDestFlag(m, c, r); }
-void lift_d1::SCRFuncSetFallRockTimer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139cc80u); float r1; e.si(2, nb::SCRFuncSetFallRockTimer(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
-void SCRFuncSetFallRockTimer_0x139cc80(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncSetFallRockTimer(m, c, r); }
 #endif

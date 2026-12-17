@@ -4,6 +4,38 @@
 
 namespace nb
 {
+// is_cut_default_pitch_interp_camera_target_approach (0x1414798)
+int32_t is_cut_default_pitch_interp_camera_target_approach(gptr<S1105> p1)
+{
+    const int32_t n1 = GAMEUTIL_get_cur_status_status_manager(p1);
+    if (n1 == 1)
+    {
+        const int32_t n2 = GAMEUTIL_is_status_change_status_manager(p1);
+        if (n2 == n1)
+            return n2;
+    }
+    return 0;
+}
+
+// reset_pitch_rot_cntrl_camera_target_approach (0x14147e8)
+void reset_pitch_rot_cntrl_camera_target_approach(int32_t n1)
+{
+    CAM_reset_aim_angle_rot(n1 + 68);
+}
+
+// act_pitch_rot_camera_target_approach (0x1414800)
+float act_pitch_rot_camera_target_approach(gptr<S1105> p1, float x1, float x2, float x3, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    const uint32_t n1 = GAMEUTIL_get_cur_status_status_manager(p1);
+    CAM_set_interp_param_aim_rot_common((uint32_t)p1 + 68, 0.0f, 0.29999998f, fr);
+    at<float>(fr) = x3;
+    uint32_t nd{};
+    float x4{};
+    slot::CAM_doit_aim_angle_rot((uint32_t)p1 + 68, (int32_t)((n1 ^ 1) == 0), x1, x2, 0.0f, 0.0f, 1e+02f, 1.0f, 4e+01f, 0.79999995f, fr, x4, nd, 0x14148a0u);
+    return x4;
+}
+
 // act_approach_judge_ray_check_camera_target_approach (0x14148c8)
 int32_t act_approach_judge_ray_check_camera_target_approach(gptr<S5183> p1, gptr<S1105> p2, gptr<S1105> p3, gptr<S1105> p4, int32_t n1, int32_t n2, uint32_t sp)
 {
@@ -4844,34 +4876,15 @@ int32_t CAM_act_avoid_rot_obstacle_avoid_cntrl(gptr<S1105> p1, gptr<S2775> p2)
     return 1;
 }
 
-// CAM_constructor_base_look_at (0x141b110)
-void CAM_constructor_base_look_at(gptr<S8735> p1)
-{
-    const slot::Vu vu = slot::vufile();
-    p1->q_0000 = g::q_001e0fd0;
-    p1->q_0010 = g::q_001e0fd0;
-    q128 q1 = g::q_001e0f90;
-    p1->q_0020 = q1;
-    q128 q2 = g::q_001e0f90;
-    p1->f32_0040 = 0.0f;
-    p1->q_0030 = q2;
-    p1->f32_0044 = 0.0f;
-    vu.hset(2, q2.hi);
-    vu.hset(3, q1.hi);
-}
-
-// CAM_doit_base_look_at (0x141b150)
-void CAM_doit_base_look_at(gptr<S2713> p1, gptr<S1105> p2, gptr<S1105> p3, gptr<S1105> p4, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    const int32_t n1 = is_reset_or_lws_movie_or_cutout_game_camera(p3);
-    gamecore_sub_01418BA8(p1, p2, n1, x1, fr);
-    gamecore_sub_0141BE60(p1, p2, p4, sp);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::is_cut_default_pitch_interp_camera_target_approach(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1414798u); e.si(2, nb::is_cut_default_pitch_interp_camera_target_approach(e.i(4))); }
+void is_cut_default_pitch_interp_camera_target_approach_0x1414798(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::is_cut_default_pitch_interp_camera_target_approach(m, c, r); }
+void lift_d1::reset_pitch_rot_cntrl_camera_target_approach(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14147e8u); nb::reset_pitch_rot_cntrl_camera_target_approach(e.i(4)); }
+void reset_pitch_rot_cntrl_camera_target_approach_0x14147e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::reset_pitch_rot_cntrl_camera_target_approach(m, c, r); }
+void lift_d1::act_pitch_rot_camera_target_approach(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1414800u); e.sf(0, nb::act_pitch_rot_camera_target_approach(e.i(4), e.f(12), e.f(13), e.f(14), e.i(29))); }
+void act_pitch_rot_camera_target_approach_0x1414800(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::act_pitch_rot_camera_target_approach(m, c, r); }
 void lift_d1::act_approach_judge_ray_check_camera_target_approach(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14148c8u); e.si(2, nb::act_approach_judge_ray_check_camera_target_approach(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(29))); }
 void act_approach_judge_ray_check_camera_target_approach_0x14148c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::act_approach_judge_ray_check_camera_target_approach(m, c, r); }
 void lift_d1::get_status_camera_target_approach(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1414a48u); e.si(2, nb::get_status_camera_target_approach(e.i(4))); }
@@ -5100,10 +5113,4 @@ void lift_d1::CAM_is_need_obstacle_avoid_ofst(uint8_t *, R5900Context *c, PS2Run
 void CAM_is_need_obstacle_avoid_ofst_0x141b048(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CAM_is_need_obstacle_avoid_ofst(m, c, r); }
 void lift_d1::CAM_act_avoid_rot_obstacle_avoid_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x141b0a0u); e.si(2, nb::CAM_act_avoid_rot_obstacle_avoid_cntrl(e.i(4), e.i(5))); }
 void CAM_act_avoid_rot_obstacle_avoid_cntrl_0x141b0a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CAM_act_avoid_rot_obstacle_avoid_cntrl(m, c, r); }
-void a6ad::CAM_is_use_obstacle_target_ofst_interp_coe(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x141b0f8u); e.si(2, nb::CAM_is_use_obstacle_target_ofst_interp_coe(e.f(12), e.f(13))); }
-void CAM_is_use_obstacle_target_ofst_interp_coe_0x141b0f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::CAM_is_use_obstacle_target_ofst_interp_coe(m, c, r); }
-void lift_d1::CAM_constructor_base_look_at(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x141b110u); nb::CAM_constructor_base_look_at(e.i(4)); }
-void CAM_constructor_base_look_at_0x141b110(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CAM_constructor_base_look_at(m, c, r); }
-void lift_d1::CAM_doit_base_look_at(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x141b150u); nb::CAM_doit_base_look_at(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29)); }
-void CAM_doit_base_look_at_0x141b150(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CAM_doit_base_look_at(m, c, r); }
 #endif

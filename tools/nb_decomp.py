@@ -89,6 +89,13 @@ TERMS = {'return', 'break', 'continue', 'goto'}
 # as the PS2's adder makes them (nb_rt.h padd / psub: the operand alignment), not as plain C; bit-exact against the recompiled body
 HWFLOW = os.environ.get('ZL5_HWFLOW', '1') == '1'  # (round ZL5: hwuse follows the lui's register, nb_decomp.hwflow; 0: the old rule)
 EXACT = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL2_EXACT', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}
+# round ZL7 (docs/decomp_zl7.md section 2): ZL7_VUX=<file>[,<file>...] (hex addresses): these functions' VU0 macro operations are written with
+# game/overrides/nb_vx.h (nb::vx::add ...: the recompiler's own lane arithmetic, clamps included), their operands taken as they are (no fin)
+VUX = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL7_VUX', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}
+# round ZL7 (docs/decomp_zl7.md section 3): ZL7_LT0=1 (default): in the functions of ZL7_NEW, bltz / bgez / blez / bgtz of a 64-bit value test its low
+# word (int32_t), as the recompiler's text does (RC_S32(rc) < 0); the (int64_t) test read bit 63, a different branch where the upper word is not
+# the low word's sign (manager_sub_011214D0's a2, synthetic call 8 of ut-p5). The zl6 natives keep their text (ZL7_FREEZE); 0: the old test
+LT0 = {int(l.split()[0], 16) for l in open(os.environ['ZL7_NEW']) if l.strip() and l[0] != '#'} if os.environ.get('ZL7_LT0', '1') == '1' and os.environ.get('ZL7_NEW') else set()
 
 
 def ends(body):
@@ -226,9 +233,10 @@ class Func:
                 L.insert(i, n)
                 made[v] = n
             return made[v]
+        vux = s.f.addr in VUX
         for b in s.f.order:
             for v in list(B.items[b]):
-                if v.op in use:
+                if v.op in use and not (vux and v.k == 'vu'):  # (round ZL7: nb_vx.h takes a VU0 lane as it is, as the generated code does)
                     v.a = [fin(x) for x in v.a]
 
     def vuflow(s):
@@ -1311,7 +1319,7 @@ class Func:
             return ('%s %s %s' % (s.par(x, 10), sym, s.par(y, 10)), 9, 'b')
         if op in ('le0', 'gt0', 'lt0', 'ge0'):
             sym = {'le0': '<=', 'gt0': '>', 'lt0': '<', 'ge0': '>='}[op]
-            if s.width(a[0]) == 64:
+            if s.width(a[0]) == 64 and s.f.addr not in LT0:
                 return ('(int64_t)%s %s 0' % (s.par(s.asl(a[0]), 15), sym), 10, 'b')
             return ('%s %s 0' % (s.par(s.asi(s.low(a[0])), 10), sym), 10, 'b')
         if op == 'not':
@@ -1356,6 +1364,13 @@ class Func:
             c = a[0]
             t = s.calltext(c)
             return (t[0], 20, t[1])
+        if op in ('itof', 'ftoi') and isinstance(v.k, tuple):  # (round ZL7: vitof / vftoi of a ZL7_VUX function, the scale inside, nb_vx.h)
+            if op == 'itof':
+                return ('vx::itof(%s, %sf)' % (s.asi(s.low(a[0]))[0], float(v.k[1]).hex()), 20, 'f')
+            return ('vx::ftoi(%s, %sf)' % (s.ex(a[0])[0], float(v.k[1]).hex()), 20, 'i')
+        if s.f.addr in VUX and (op in ('fadd', 'fsub', 'fmul', 'fmax', 'fmin', 'fabs') and v.k == 'vu' or op in ('vudiv', 'vusqrt', 'vursqrt')):
+            n = {'fadd': 'add', 'fsub': 'sub', 'fmul': 'mul', 'fmax': 'max', 'fmin': 'min', 'fabs': 'abs', 'vudiv': 'div', 'vusqrt': 'sqrt', 'vursqrt': 'rsqrt'}[op]
+            return ('vx::%s(%s)' % (n, ', '.join(s.ex(x)[0] for x in a)), 20, 'f')
         if op == 'itof' and v.k == 'vu':
             return ('vuitof(%s)' % s.asi(s.low(a[0]))[0], 20, 'f')
         if op == 'itof':
@@ -2396,8 +2411,7 @@ class Decomp:
         hosts = set(N5.read_hosts(os.path.join(REPO, 'docs/n5_hosts.txt')))
         hosts |= D.hostslots
         if D.co:  # round NB3: a function another one jumps into the middle of (co1_reach.py cross(): a native has no labels) is never written
-            import co1_reach as CR
-            hosts |= {CR.entry(s) for s in CR.cross(main_repo() + '/build/agent-scratch/x1/runner')}
+            hosts |= midentry()
         if D.co:  # round NB3: a BLOCK function too; the areas of rounds still open (D.open) stay theirs
             # BLOCK functions in these address ranges are left out (NB3_SKIP=lo-hi,... hex). Default since round NB5: none. Round NB3 left out
             # GAMECORE from 0x1150000 on: converted there, the boot stopped on a black screen. The cause (docs/decomp_nb5.md): the boot menu
@@ -2421,7 +2435,16 @@ class Decomp:
         """round NB6 (docs/decomp_nb6.md section 2): a function with VU0 macro instructions is a candidate when its VU0 state is its own:
         no lane, Q, vi or flag is live at its entry (f.IN), none it may change is read by a caller (f.OUT & f.MAY), no callee reads one (the
         native's lanes are locals; nothing reaches the thread's register file), no indirect call. NB6_VU=0: none (the rule before NB6)."""
-        if os.environ.get('NB6_VU', '1') == '0' or f.bad or f.indirect:
+        if os.environ.get('NB6_VU', '1') == '0' or f.bad:
+            return False
+        # round ZL7 (docs/decomp_zl7.md section 2), ZL7_VU0 (default 1; 0: zl6's rule, byte for byte): an indirect call no longer refuses a
+        # VU0 function. nb_ssa.py icall() (round ZL1b) writes every lane this function holds to the running thread's register file before
+        # the call and reads every lane back after it, as for a callee nb_abi does not know. The one state that does not go through the
+        # register file, the flags (VST), cannot matter: the only instructions of the whole ELF that read VST across a function's entry
+        # are cfc2 of FBRST (28) / VPU_STAT (29) and one bc2 (iosWaitVU1: VU1's busy bit), never MAC / status / clip (16-18); neither a
+        # native nor the recompiled macro ops write FBRST / VPU_STAT (nb_ssa.py refuses ctc2 and vcallms; the recompiler writes no flags
+        # in its macro ops at all, only vclip's clip flags, which nb_ssa.py refuses).
+        if f.indirect and os.environ.get('ZL7_VU0', '1') != '1':
             return False
         # the lanes of vf1-vf31, ACC and Q may cross a call or the entry / a return: through the running thread's register file (nb_ssa.py
         # vuflush / vuclobber, nb_rt.h slot::Vu), as a call through a slot carries them. The integer registers vi, I and R stay in the register
@@ -2554,17 +2577,22 @@ class Decomp:
                 D.z2[a] = g
 
     def sigof(D, a):
+        # round ZL7 (docs/decomp_zl7.md section 2), ZL7_FREEZE=<file> (hex addresses: the natives of the base apply, zl6's docs/nb1_native.txt)
+        # and ZL7_NEW=<file> (the candidates only ZL7's knobs made: they were no candidates in the base apply): a frozen native calls a new
+        # one as it called it when it was no candidate (its typed copy or its slot, below), so its text stays the base's byte for byte
+        # (nothing of it to prove again); run() writes the base's candidates first, in the base's order. The new natives call anything directly.
+        old = bool(D.freeze) and getattr(D, 'curfn', None) in D.freeze and a in D.new
         if a in D.viaslot:  # (round NB9: a measuring wrapper's function, native or not: through its slot, so the wrapper sees the call)
             g = D.slot(a)
             if g is not None:
                 return g
-        g = D.sigs.get(a)
+        g = D.sigs.get(a) if not old else None
         if g:
             return g
-        if D.prov is not None and D.prov.addr == a:
+        if D.prov is not None and D.prov.addr == a and not old:
             D.provused = True
             return D.prov
-        if a in D.cand:
+        if a in D.cand and not old:
             if D.co and D.state.get(a) == 1:
                 return D.slot(a)  # (round NB3: a call back into a function being written: through its slot)
             return None
@@ -3029,13 +3057,14 @@ class Decomp:
                 return
             state[a] = 1
             for t in sorted(fns[a].calls):
-                if t in D.cand and not state.get(t):
+                if t in D.cand and not state.get(t) and (t not in D.new or newpass):  # (round ZL7: ZL7_NEW's functions in a pass of their own)
                     visit(t)
             try:
                 if fns[a].bad:
                     raise Refuse(fns[a].bad)
                 if D.co and os.environ.get('NB9_RALEFT', '1') == '1' and ra_left(fns[a]):
                     raise Refuse('returns through the return address a call left')  # (round NB9: ra_left())
+                D.curfn = a  # (round ZL7: the function being written, for ZL7_FREEZE in sigof())
                 D.convert(fns[a])
             except Refuse as e:
                 D.why[a] = str(e)
@@ -3048,6 +3077,11 @@ class Decomp:
             state[a] = 2
             if a not in D.sigs:
                 D.cand.discard(a)
+        newpass = False
+        for a in sorted(cand):
+            if a not in D.new:
+                visit(a)
+        newpass = True
         for a in sorted(cand):
             visit(a)
 
@@ -3292,7 +3326,8 @@ def write(D, holders):
         'namespace %s\n{\n%s}\n' % (k, ''.join('    lift_d1::LiftFn %s;\n' % x for x in sorted(v))) for k, v in sorted(ns.items())))
     wfile('nb_bound.h', bound_h(D))
     wfile('nb_bound.cpp', bound_cpp(D))
-    out = [HEAD % 'nb_native.h' + '// The natives (nb_native_*.cpp); the small leaves are inline (nb_inline.h).\n#pragma once\n#include "nb_bound.h"\n#include "nb_structs.h"\n\nnamespace nb\n{']
+    out = [HEAD % 'nb_native.h' + '// The natives (nb_native_*.cpp); the small leaves are inline (nb_inline.h).\n#pragma once\n#include "nb_bound.h"\n#include "nb_structs.h"\n' +
+           ('#include "nb_vx.h" // (round ZL7: ZL7_VUX)\n' if VUX else '') + '\nnamespace nb\n{']
     for a in fs:
         out.append('%s%s;' % ('inline ' if a in inl else '', D.text[a][0]))
     out.append('#include "nb_inline.h"\n}\n')
@@ -3323,6 +3358,39 @@ def write(D, holders):
     return inl
 
 
+_CROSS = None
+
+
+def midentry():
+    """the functions another one enters in the middle (co1_reach.py cross(): a native has no labels): never written.
+    Round ZL6 (docs/decomp_zl6.md section 2), ZL6_MIDENTRY (default 1; 0: zl5's set, byte for byte):
+      - a recompiler chunk `entry_<start>_0x<end>` (code between two symbols) is entered at <start>, its own start: co1_reach.entry() reads
+        <end>, the next function's address, so cross() named the chunk's start a label "in the middle" and held the function at <end>
+        (__moddi3: held for entry_123820_0x123a18's own start 0x123820). Its start is not a label of the middle, and the function held is
+        the chunk (a label past its start), never the one at <end>.
+      - ZL6_NOTENTERED=<file> (hex label, '#' reason): labels whose only evidence of an entry is an address some code builds and never
+        jumps through (co1_reach.taken_addresses() takes every lui + addiu pair of a 16-instruction window); each line says why. A native
+        entered there anyway stops the run loudly (nb_entry.h badEntry)."""
+    import co1_reach as CR
+    global _CROSS
+    if _CROSS is None:
+        _CROSS = CR.cross(main_repo() + '/build/agent-scratch/x1/runner')
+    c = _CROSS
+    if os.environ.get('ZL6_MIDENTRY', '1') != '1':
+        return {CR.entry(s) for s in c}
+    ne = set()
+    p = os.environ.get('ZL6_NOTENTERED', '')
+    if p:
+        ne = {int(l.split()[0], 16) for l in open(p) if l.strip() and l[0] != '#'}
+    out = set()
+    for s, labels in c.items():
+        m = re.match(r'entry_([0-9a-f]+)_0x[0-9a-f]+$', s)
+        st = int(m.group(1), 16) if m else CR.entry(s)
+        if {a for a in labels if a != st and a not in ne}:
+            out.add(st)
+    return out
+
+
 def census(D, cand, path):
     """round NB6 (docs/decomp_nb6.md section 1): for every table function, why it is not a native, in the order candidates() and run()
     decide it. One line each: address name blocking reason (tools/nb_census.py adds the grand_total weight of what is left of it)."""
@@ -3337,8 +3405,7 @@ def census(D, cand, path):
         extra = {int(l.split()[0], 16) for l in open(p) if l[0] != '#'}
     cross = set()
     if D.co:
-        import co1_reach as CR
-        cross = {CR.entry(s) for s in CR.cross(main_repo() + '/build/agent-scratch/x1/runner')}
+        cross = midentry()
     L = ['# nb6_census: address name blocking reason (tools/nb_decomp.py with NB6_CENSUS; generated)']
     for a, f in sorted(P.fns.items()):
         if a in D.text:
@@ -3396,6 +3463,10 @@ def main():
     P = A.load(a.cache)
     a.purehost = pickle.load(open(a.hostfile, 'rb')) if a.hostfile else purehosts()
     D = Decomp(P, a)
+    fz = os.environ.get('ZL7_FREEZE', '')
+    D.freeze = {int(l.split()[0], 16) for l in open(fz) if l.strip() and l[0] != '#'} if fz else set()
+    nw = os.environ.get('ZL7_NEW', '')
+    D.new = {int(l.split()[0], 16) for l in open(nw) if l.strip() and l[0] != '#'} if nw else set()
     D.open = set(x for x in a.open.split(',') if x)
     cand = pickle.load(open(a.candfile, 'rb')) if a.candfile else D.candidates()
     if a.only:
@@ -3406,6 +3477,16 @@ def main():
     # natives are direct (kind nb), not through slots
     for p in filter(None, os.environ.get('ZL2_ADD', '').split(',')):
         cand |= {int(l.split()[0], 16) for l in open(p) if l.strip() and l[0] != '#'}
+    # round ZL7 (docs/decomp_zl7.md section 3), ZL7_MIDADD (default 1; 0: zl6's set): ZL2_ADD bypassed candidates(), so the midentry() rule
+    # never saw its functions. manager_sub_01084978 is entered at 0x10849C0 (GAMEUTIL_set_param[_extend]_interp_ratio_cntrl's tail jump,
+    # PS2_JUMP_GUEST(0x10849C0)): the table's slot there holds the generated symbol (the native's entry), the start's slot the D2 registrar's
+    # lift_d1:: entry, so nb_rt.cpp badEntry() saw two different functions and let the native run from its start: the camera's interpolation
+    # ratio was never set. A function another one enters in the middle stays lifted (its generated body switches on ctx->pc).
+    if os.environ.get('ZL2_ADD') and os.environ.get('ZL7_MIDADD', '1') == '1' and D.co:
+        mid = midentry()
+        for x in sorted(cand & mid):
+            print('ZL7_MIDADD: %08x %s entered in the middle: left lifted' % (x, P.names.get(x, '?')))
+        cand -= mid
     D.run(cand)
     print('%d of %d converted' % (len(D.text), len(cand)))
     if os.environ.get('NB6_CENSUS'):

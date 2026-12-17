@@ -509,10 +509,16 @@ struct S2560;
 struct S2562;
 struct S2563;
 struct S2564;
+struct S2565;
+struct S2566;
 struct S2575;
 struct S2576;
 struct S2577;
 struct S2578;
+struct S2579;
+struct S2580;
+struct S2581;
+struct S2582;
 struct S2583;
 struct S2584;
 struct S2588;
@@ -8954,6 +8960,19 @@ struct S2564
 {
     q128 q_0000;
 };
+struct S2565
+{
+    float f32_0000;
+    float f32_0004;
+    float f32_0008;
+};
+struct S2566
+{
+    float f32_0000;
+    float f32_0004;
+    float f32_0008;
+    float f32_000c;
+};
 struct S2575
 {
     q128 q_0000;
@@ -8979,6 +8998,32 @@ struct S2578
     };
     uint8_t _4[148];
     fptr<S5526> p_0134;
+};
+struct S2579
+{
+    float f32_0000;
+    float f32_0004;
+    float f32_0008;
+};
+struct S2580
+{
+    float f32_0000;
+    float f32_0004;
+    float f32_0008;
+    float f32_000c;
+};
+struct S2581
+{
+    float f32_0000;
+    float f32_0004;
+    float f32_0008;
+};
+struct S2582
+{
+    float f32_0000;
+    float f32_0004;
+    float f32_0008;
+    float f32_000c;
 };
 struct S2583
 {
@@ -40237,6 +40282,13 @@ static_assert(offsetof(S2560, f32_000c) == 0xc);
 static_assert(offsetof(S2562, q_0000) == 0x0);
 static_assert(offsetof(S2563, q_0000) == 0x0);
 static_assert(offsetof(S2564, q_0000) == 0x0);
+static_assert(offsetof(S2565, f32_0000) == 0x0);
+static_assert(offsetof(S2565, f32_0004) == 0x4);
+static_assert(offsetof(S2565, f32_0008) == 0x8);
+static_assert(offsetof(S2566, f32_0000) == 0x0);
+static_assert(offsetof(S2566, f32_0004) == 0x4);
+static_assert(offsetof(S2566, f32_0008) == 0x8);
+static_assert(offsetof(S2566, f32_000c) == 0xc);
 static_assert(offsetof(S2575, q_0000) == 0x0);
 static_assert(offsetof(S2576, f32_0000) == 0x0);
 static_assert(offsetof(S2577, f32_0000) == 0x0);
@@ -40246,6 +40298,20 @@ static_assert(offsetof(S2578, f32_0094) == 0x94);
 static_assert(offsetof(S2578, f32_0098) == 0x98);
 static_assert(offsetof(S2578, f32_009c) == 0x9c);
 static_assert(offsetof(S2578, p_0134) == 0x134);
+static_assert(offsetof(S2579, f32_0000) == 0x0);
+static_assert(offsetof(S2579, f32_0004) == 0x4);
+static_assert(offsetof(S2579, f32_0008) == 0x8);
+static_assert(offsetof(S2580, f32_0000) == 0x0);
+static_assert(offsetof(S2580, f32_0004) == 0x4);
+static_assert(offsetof(S2580, f32_0008) == 0x8);
+static_assert(offsetof(S2580, f32_000c) == 0xc);
+static_assert(offsetof(S2581, f32_0000) == 0x0);
+static_assert(offsetof(S2581, f32_0004) == 0x4);
+static_assert(offsetof(S2581, f32_0008) == 0x8);
+static_assert(offsetof(S2582, f32_0000) == 0x0);
+static_assert(offsetof(S2582, f32_0004) == 0x4);
+static_assert(offsetof(S2582, f32_0008) == 0x8);
+static_assert(offsetof(S2582, f32_000c) == 0xc);
 static_assert(offsetof(S2583, f32_0000) == 0x0);
 static_assert(offsetof(S2583, i32_0000) == 0x0);
 static_assert(offsetof(S2584, f32_0000) == 0x0);
@@ -55026,6 +55092,8 @@ inline constexpr gvar<float> f32_01185cf0{0x1185cf0u};
 inline constexpr gvar<int32_t> i32_01185cf4{0x1185cf4u};
 inline constexpr gvar<float> f32_01185cf8{0x1185cf8u};
 inline constexpr gvar<int32_t> i32_01185cfc{0x1185cfcu};
+inline constexpr gvar<int32_t> i32_01185d00{0x1185d00u};
+inline constexpr gvar<int32_t> i32_01185d04{0x1185d04u};
 inline constexpr gvar<int32_t> i32_01186250{0x1186250u};
 inline constexpr gvar<int32_t> i32_01186254{0x1186254u};
 inline constexpr gvar<int32_t> i32_01186290{0x1186290u};

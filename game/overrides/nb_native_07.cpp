@@ -2281,6 +2281,8 @@ int32_t iosGsResizeRootDC()
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::GetCurrentQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb868u); e.si(2, nb::GetCurrentQuaternion()); }
+void GetCurrentQuaternion_0x1bb868(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCurrentQuaternion(m, c, r); }
 void lift_d1::GetLastQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb888u); e.si(2, nb::GetLastQuaternion()); }
 void GetLastQuaternion_0x1bb888(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetLastQuaternion(m, c, r); }
 void lift_d1::MultiCurrentQuaternionL(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bb900u); e.si(2, nb::MultiCurrentQuaternionL(e.i(4))); }
@@ -2509,6 +2511,4 @@ void lift_d1::getFrameBufferSizeFBP(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void getFrameBufferSizeFBP_0x1c2088(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFrameBufferSizeFBP(m, c, r); }
 void lift_d1::getFrameBufferSizeTBP(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c20b8u); e.si(2, nb::getFrameBufferSizeTBP()); }
 void getFrameBufferSizeTBP_0x1c20b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFrameBufferSizeTBP(m, c, r); }
-void lift_d1::getDispBufferAddressTBP(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c20e8u); e.si(2, nb::getDispBufferAddressTBP()); }
-void getDispBufferAddressTBP_0x1c20e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getDispBufferAddressTBP(m, c, r); }
 #endif

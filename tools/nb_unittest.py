@@ -29,6 +29,14 @@ from grand_total import main_repo  # noqa: E402
 
 MAIN = main_repo()
 RUN = MAIN + '/build/agent-scratch/x1/runner'
+COV = os.environ.get('NBUT_COV') == '1'
+DYN = os.environ.get('NBUT_DYN') == '1'
+GLOBALS = os.environ.get('NBUT_GLOBALS') == '1'
+# round ZL7 (docs/decomp_zl7.md section 3): NBUT_FROZEN=<file> (hex addresses, at build time): the natives the game's table already holds for
+# these functions (zl6's, docs/zl7_freeze.txt) answer the generated side's calls of them too (utFind: their wrapper), as in the game a lifted
+# body's call reaches the native through its slot. The function under test is its generated text on one side, its native on the other, both
+# over the same callees; a frozen native's own difference from its generated text (round ZL6's proof) no longer shows as its callers'.
+FROZEN = {int(l.split()[0], 16) for l in open(os.environ['NBUT_FROZEN']) if l.strip() and l[0] != '#'} if os.environ.get('NBUT_FROZEN') else set()
 FLAGS = ['-std=c++20', '-DUSE_SSE2NEON', '-DNB_UNITTEST', '-Wno-everything', '-fno-strict-aliasing', '-fwrapv', '-ffp-contract=off', '-I' + MAIN + '/build/cmake/_deps/sse2neon-src', '-I' + REPO + '/game/overrides',
          '-I' + REPO + '/PS2Recomp/ps2xRuntime/include', '-I' + REPO + '/PS2Recomp/ps2xRuntime/include/runtime', '-I' + REPO + '/PS2Recomp/ps2xIOP/include', '-I' + RUN]
 
@@ -39,6 +47,7 @@ PRE = r'''
 #include <ps2_recompiled_functions.h>
 bool utCall(PS2Runtime::RecompiledFunction f, uint32_t target, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ret);
 PS2Runtime::RecompiledFunction utFind(uint32_t target); // (round ZL4: a call / jump by address: the harness's own table of the bodies)
+[[noreturn]] void utNoBody(); // (round ZL7: a call to an address with no body: the synthetic call is abandoned (NBUT_CALLMS), else the run stops)
 #undef PS2_CALL_GUEST
 #undef PS2_CALL_GUEST_KNOWN
 #undef PS2_CALL_GUEST_DIRECT
@@ -75,6 +84,15 @@ template <class T> static inline void utWrite(uint8_t *rdram, uint32_t a, T v) {
 '''
 
 
+if DYN:
+    # (round ZL7: a jal whose word the game's linker writes, PS2_CALL_GUEST_KNOWN(<the word's target>, <the placeholder's body>): the runtime
+    # runs what the table holds for the target (ps2_runtime.h callGuestKnownBody: fn, not known, when they differ), as nb_rt.h linkjal does
+    # for the native; the harness ran the placeholder's body on the generated side whatever the word said)
+    PRE = PRE.replace('#define PS2_CALL_GUEST_KNOWN(target, fn, ret, src, kind, name) utCall(&fn, target, rdram, ctx, runtime, ret)',
+                      '#define PS2_CALL_GUEST_KNOWN(target, fn, ret, src, kind, name) utCall(utFind(target), target, rdram, ctx, runtime, ret)')
+    assert 'utCall(utFind(target), target, rdram, ctx, runtime, ret)\n#define PS2_CALL_GUEST_NOCHK' in PRE
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--nb', required=True, help='the pickle of nb_decomp.py --write')
@@ -106,6 +124,10 @@ def main():
             gen[int(m.group(2), 16)] = n[:-4]
     # the closure of generated bodies: the functions their text names
     need, stubs, work = set(), set(), list(nb) + [x[0] for x in z2 + host + slots]
+    # round ZL7 (docs/decomp_zl7.md section 4): NBUT_DYN=1: every function whose address is taken (nb_abi P.taken: a data word, a lui pair,
+    # no direct caller) in the harness too, so an indirect call (the generated body's jalr, the native's slot::dyn) finds a body
+    if DYN:
+        work += sorted(P.taken)
     while work:
         x = work.pop()
         if x in need or x in stubs or x not in gen:
@@ -138,7 +160,7 @@ def main():
             os.remove(os.path.join(a.out, n))
     # wrappers
     h = [PRE, '#include "nb_native.h"', '#include "nb_entry.h"', '#include <csetjmp>', '#include <cstdio>', '#include <cstdlib>', '#include <cmath>', '#include <unistd.h>',
-         '#include <sys/wait.h>', '#include <sys/mman.h>', '#include <vector>', '#include <string>', '#include <map>', HARNESS]
+         '#include <sys/wait.h>', '#include <sys/mman.h>', '#include <sys/time.h>', '#include <ctime>', '#include <csignal>', '#include <vector>', '#include <string>', '#include <fstream>', '#include <map>', HARNESS]
     h.append('// runtime stubs: the same stand-in for both sides')
     utf = [(x, gen[x]) for x in sorted(set(bodies) | set(stubs))]
     for x in stubs:
@@ -175,7 +197,9 @@ def main():
             if loc == 29:
                 continue
             s.append(('u.f(%d, %s);' % (loc - A.F, v)) if loc >= A.F else ('u.l(%d, %s);' % (loc, v)) if p.startswith('uint64') else 'u.i(%d, %s);' % (loc, v))
-        s.append('u.run(&::%s, 0x%x, %s, ra);' % (gen[x], x, 'sp' if 29 in ins else '(uint32_t)u.sp0'))
+        # (round ZL7: NBUT_FROZEN: what utFind gives, a frozen native's wrapper as on the generated side's calls)
+        fx = ('(utFind(0x%xu) ? utFind(0x%xu) : &::%s)' % (x, x, gen[x])) if x in FROZEN else '&::%s' % gen[x]
+        s.append('u.run(%s, 0x%x, %s, ra);' % (fx, x, 'sp' if 29 in ins else '(uint32_t)u.sp0'))
         for i in range(1, len(outs)):
             v = ps[len(ins) + i - 1].split('&')[1]
             s.append('%s = %s;' % (v, 'u.c->f[%d]' % (outs[i] - A.F) if outs[i] >= A.F else 'GPR_U64(u.c, %d)' % outs[i]))
@@ -184,12 +208,36 @@ def main():
         h.append('%s %s(%s) { %s }' % (r, n, ', '.join(ps + ['uint32_t ra']), ' '.join(s)))
     h.append('uint32_t reg(int r) { return GPR_U32(g_utCtx, r); } float freg(int r) { return g_utCtx->f[r]; }')
     h.append('Vu vufile() { return {reinterpret_cast<float *>(&g_utCtx->vu0_vf[0]), reinterpret_cast<float *>(&g_utCtx->vu0_acc), &g_utCtx->vu0_q, reinterpret_cast<char *>(&g_utCtx->r[0])}; }  // (round NB6; NB8: the GPRs)')
-    # an indirect call stops the run on both sides (the generated body's jalr has no function in the harness either)
-    h.append('uint32_t dyn(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float, '
-             'uint32_t, float &, uint32_t) { std::fprintf(stderr, "UTSTOP slot::dyn\\n"); ::_Exit(9); }')
+    if DYN:
+        # (round ZL7: slot::dyn as nb_rt.cpp's: the arguments in a0-a3 / t0-t3 / f12-f19, t9 the target, through the target's body as the
+        # harness finds it (utFind, the generated side's jalr finds the same one); no body: the run stops, as on the generated side)
+        h.append('uint32_t dyn(uint32_t target, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, '
+                 'float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t ra) { '
+                 'PS2Runtime::RecompiledFunction fn = utFind(target); if (!fn) { std::fprintf(stderr, "UTSTOP slot::dyn %08x (no body in the harness)\\n", (unsigned)target); ::utNoBody(); } '
+                 'UtSlot u; u.i(4, a0); u.i(5, a1); u.i(6, a2); u.i(7, a3); u.i(8, t0); u.i(9, t1); u.i(10, t2); u.i(11, t3); '
+                 'u.f(12, f12); u.f(13, f13); u.f(14, f14); u.f(15, f15); u.f(16, f16); u.f(17, f17); u.f(18, f18); u.f(19, f19); u.i(25, target); '
+                 'u.run(fn, target, sp, ra); r_f0 = u.c->f[0]; return GPR_U32(u.c, 2); }')
+    else:
+        # an indirect call stops the run on both sides (the generated body's jalr has no function in the harness either)
+        h.append('uint32_t dyn(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float, float, float, float, '
+                 'uint32_t, float &, uint32_t) { std::fprintf(stderr, "UTSTOP slot::dyn\\n"); ::_Exit(9); }')
     h.append('}')
     h.append('namespace nb\n{\nvoid tick(uint32_t) {}\n}')
     only = {int(x, 16) for x in a.only.split(',') if x}
+    # (the ones the generated side reaches by direct calls from the functions under test: their whole direct-call closure)
+    reach, todo = set(only), list(only)
+    while todo and FROZEN:
+        f = P.fns.get(todo.pop())
+        for t in (f.calls if f else ()):
+            o = P.owner(t)
+            if o is not None and o not in reach:
+                reach.add(o)
+                todo.append(o)
+    froz = sorted(x for x in FROZEN if x in nb and x not in only and x in reach and x in bodies)
+    for x in froz:
+        h.append('static void a_%x(uint8_t *, R5900Context *, PS2Runtime *);' % x)
+    h.append('static const struct { uint32_t a; PS2Runtime::RecompiledFunction f; } kUtFrozen[] = {%s};' % (
+        ', '.join('{0x%xu, &a_%x}' % (x, x) for x in froz) or '{0u, nullptr}'))
     # round ZL4: utFind(address): the bodies and stubs of the harness by address, for calls / jumps the generated text makes by address
     for x in bodies:
         h.append('void %s(uint8_t *, R5900Context *, PS2Runtime *);' % gen[x])
@@ -197,13 +245,34 @@ def main():
     # body whose range holds it)
     h.append('static const struct { uint32_t a, e; PS2Runtime::RecompiledFunction f; } kUtFind[] = {%s};' % ', '.join(
         '{0x%xu, 0x%xu, &::%s}' % (x, P.fns[x].end if x in P.fns else x + 4, n) for x, n in utf))
-    h.append('PS2Runtime::RecompiledFunction utFind(uint32_t t) { const size_t N = sizeof kUtFind / sizeof kUtFind[0]; size_t lo = 0, hi = N; while (lo < hi) { const size_t m = (lo + hi) / 2; '
+    if DYN:
+        # (round ZL7: the placeholder 0x1b7b60, nb_abi.PLACEHOLDER: a jal the game's linker writes before the module runs. Its target is
+        # not in the ELF; the placeholder's own body (the kernel's unresolved-import handler, 0x1b7798) is never what the game runs there
+        # and does not keep the callee-saved registers, so the harness models the linked function as an ABI one: v0 / f0 from its
+        # first argument (a0, f12: what every site sets; which others a linked function reads the harness does not know, and natives pass 0
+        # where the linked function's interface has no argument), every other register and the memory kept. Both sides reach it the same way: the generated jal through utFind, the
+        # native's slot::dyn(linkjal<pc>()) through utFind)
+        # (round ZL7: NBUT_PHMEM=1: the model also reads 64 bytes behind each argument register a0..a3 that looks like a RAM pointer and
+        # answers with them in v0 / f0, so what a function hands the linked function (a matrix on its stack: DEBUG_disp_box_object) shows)
+        h.append('static void utPlaceholder(uint8_t *rd, R5900Context *c, PS2Runtime *) { uint32_t fb; std::memcpy(&fb, &c->f[12], 4); '
+                 'uint32_t h = (GPR_U32(c, 4) * 0x9E3779B1u ^ fb * 0x85EBCA77u) * 0xC2B2AE3Du; float add = 1.0f; '
+                 + ('for (int r = 4; r < 8; ++r) { const uint32_t p = GPR_U32(c, r); if (p >= 0x100000u && p + 64u <= 0x2000000u && !(p & 3u)) '
+                    'for (int i = 0; i < 16; ++i) { uint32_t w; std::memcpy(&w, rd + p + 4u * (uint32_t)i, 4); h = (h ^ w) * 0x9E3779B1u + (uint32_t)r; } } '
+                    'add = (float)(h >> 28); { uint32_t k; std::memcpy(&k, rd + 0x1F70000u, 4); const uint32_t at = 0x1F70010u + (k++ % 64u) * 256u; std::memcpy(rd + 0x1F70000u, &k, 4); '
+                    'for (int r = 4; r < 8; ++r) { const uint32_t p = GPR_U32(c, r); if (p >= 0x100000u && p + 64u <= 0x2000000u && !(p & 3u)) std::memcpy(rd + at + 64u * (uint32_t)(r - 4), rd + p, 64); } } '
+                    if os.environ.get('NBUT_PHMEM') == '1' else '') +  # (and copies those bytes to a ring at 0x1F70010, compared: the callers of a
+                    # debug draw read neither its v0 nor its f0)
+                 'Ps2SetGpr64(c, 2, (h & 3) == 0 ? 0ull : (uint64_t)(int64_t)(int32_t)(h >> 2)); c->f[0] = c->f[12] * 0.5f + add; }')
+    h.append(('PS2Runtime::RecompiledFunction utFind(uint32_t t) { %s%sconst size_t N' % ('if (t == 0x1b7b60u) return &utPlaceholder; ' if DYN else '',
+              '{ size_t lo = 0, hi = sizeof kUtFrozen / sizeof kUtFrozen[0]; while (lo < hi) { const size_t m = (lo + hi) / 2; if (kUtFrozen[m].a < t) lo = m + 1; else hi = m; } '
+              'if (lo < sizeof kUtFrozen / sizeof kUtFrozen[0] && kUtFrozen[lo].a == t && kUtFrozen[lo].f) return kUtFrozen[lo].f; } ' if FROZEN else '')) +
+             ' = sizeof kUtFind / sizeof kUtFind[0]; size_t lo = 0, hi = N; while (lo < hi) { const size_t m = (lo + hi) / 2; '
              'if (kUtFind[m].a <= t) lo = m + 1; else hi = m; } return lo > 0 && t < kUtFind[lo - 1].e ? kUtFind[lo - 1].f : nullptr; }')
     h.append('static const UtFn kFns[] = {')
     nat = []
     for k, x in enumerate(sorted(nb)):
         name, ins, pt, outs, rt, decl, hold, part = nb[x][:8]
-        if only and x not in only:
+        if only and x not in only and x not in froz:
             continue
         args = ['e.f(%d)' % (l - A.F) if l >= A.F else ('e.l(%d)' if pt[i] == 'l' else 'e.i(%d)') % l for i, l in enumerate(ins)]
         pre = post = ''
@@ -214,6 +283,9 @@ def main():
         c = 'nb::%s(%s)' % (name, ', '.join(args))
         c = c + ';' if not outs else ('e.sf(0, %s);' if outs[0] == A.F else 'e.sl(2, %s);' if rt[0] == 'l' else 'e.si(2, %s);') % c
         nat.append('static void n_%x(R5900Context *cx) { g_utCtx = cx; Entry e(cx, cx->pc); %s%s%s }' % (x, pre, c, post))
+        if x in froz:
+            nat.append("static void a_%x(uint8_t *rdram, R5900Context *c, PS2Runtime *) { R5900Context *const o = g_utCtx; uint8_t *const m = g_ps2gmRdram; g_ps2gmRdram = rdram; n_%x(c); g_utCtx = o; g_ps2gmRdram = m; }  // (the native over the calling side's memory)" % (x, x))
+            continue
         m = 0
         for i, l in enumerate(outs):
             if a.read and not (P.reads.get(x, 0) >> l & 1):
@@ -229,7 +301,25 @@ def main():
         vl = [132 if l == A.VQ else l - A.VFL for l in [A.VQ] + list(range(A.VFL + 4, A.NLOC)) if (f.OUT & f.MAY) >> l & 1] if getattr(f, 'vu', False) else []
         nat.append('static const uint8_t vu_%x[] = {%s};' % (x, ', '.join(str(i) for i in vl + [255])))
         h.append('    {0x%xu, "%s", &::%s, &n_%x, %d, 0x%xu, vu_%x},' % (x, P.names[x], gen[x], x, m, mask, x))
-    h.append('};\n' + MAINC)
+    h.append('};')
+    # round ZL7: NBUT_GLOBALS=1: the scalar globals each tested native names (g::i32_XXXXXXXX ...: its text in game/overrides), so the
+    # synthetic calls vary them (the ELF image alone walks every branch on a global one way only)
+    gl = []
+    if GLOBALS:
+        txt = ''.join(open(os.path.join(REPO, 'game/overrides', n)).read() for n in sorted(os.listdir(os.path.join(REPO, 'game/overrides')))
+                      if n.startswith('nb_native_') and n.endswith('.cpp'))
+        for x in sorted(only):
+            m = re.search(r'(?m)^[A-Za-z][^\n;]*?[ *&]%s\([^\n;]*\)\n\{\n' % re.escape(P.names.get(x, '')), txt) if x in P.names else None
+            if not m:
+                continue
+            e = txt.find('\n}\n', m.end())
+            sz = {'i32': 4, 'u32': 4, 'f32': 4, 'p': 4, 'i16': 2, 'u16': 2, 'i8': 1, 'u8': 1, 'u64': 8, 'i64': 8}
+            gs = sorted({(int(a_, 16), sz[t]) for t, a_ in re.findall(r'\bg::([a-z0-9]+)_([0-9a-f]{8})\b', txt[m.end():e]) if t in sz})
+            if gs:
+                gl.append('{0x%xu, {%s}}' % (x, ', '.join('{0x%xu, %d, %d}' % (a_, n_, 1 if t_ else 0) for (a_, n_), t_ in
+                                                           zip(gs, [re.search(r'\bg::f32_%08x\b' % a_, txt[m.end():e]) is not None for a_, n_ in gs]))))
+    h.append('struct UtGlob { uint32_t a; int n, fl; }; static const std::vector<std::pair<uint32_t, std::vector<UtGlob>>> kGlobs = {%s};' % ', '.join(gl))
+    h.append(MAINC)
     i = h.index('static const UtFn kFns[] = {')
     h[i:i] = nat
     p = os.path.join(a.out, 'ut_main.cpp')
@@ -247,7 +337,10 @@ def main():
         dep = [src] + ([os.path.join(REPO, 'game/overrides', n) for n in os.listdir(os.path.join(REPO, 'game/overrides')) if n.startswith('nb_') and n.endswith('.h')] if 'gen_' not in src else [])
         if os.path.exists(obj) and all(os.path.getmtime(obj) > os.path.getmtime(d) for d in dep):
             return None
-        r = subprocess.run(['nice', 'clang++'] + FLAGS + [o, '-c', src, '-o', obj] + (['-Druntime=((UtRt*)runtime_)'] if False else []), capture_output=True, text=True)
+        # round ZL6 (docs/decomp_zl6.md section 3): NBUT_COV=1 builds the natives' units with clang's source coverage (their branches
+        # walked: tools/zl6_cov.py reads the run's default.profraw with llvm-profdata / llvm-cov)
+        cov = ['-fprofile-instr-generate', '-fcoverage-mapping'] if COV and re.search(r'nb_native_\d+\.cpp$', src) else []
+        r = subprocess.run(['nice', 'clang++'] + FLAGS + cov + [o, '-c', src, '-o', obj] + (['-Druntime=((UtRt*)runtime_)'] if False else []), capture_output=True, text=True)
         return '%s\n%s' % (src, '\n'.join([l for l in r.stderr.split('\n') if 'error' in l][:8])) if r.returncode else None
     with ThreadPoolExecutor(a.jobs) as ex:
         bad = [x for x in ex.map(cc, tus) if x]
@@ -255,7 +348,7 @@ def main():
         print('\n'.join(bad[:8]))
         return 1
     exe = os.path.join(a.out, 'ut')
-    r = subprocess.run(['clang++', '-o', exe] + objs, capture_output=True, text=True)
+    r = subprocess.run(['clang++', '-o', exe] + (['-fprofile-instr-generate'] if COV else ['-Wl,-U,___llvm_profile_write_file', '-Wl,-U,___llvm_profile_set_filename']) + objs, capture_output=True, text=True)
     if r.returncode:
         print(r.stderr[-6000:])
         return 1
@@ -306,7 +399,7 @@ namespace ps2_guest_mem
 bool utCall(PS2Runtime::RecompiledFunction f, uint32_t target, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ret)
 {
     if (!f)
-    { std::fprintf(stderr, "UTSTOP call of %08x (no body in the harness), ra %08x\n", (unsigned)target, (unsigned)ret); _Exit(9); }  // (round ZL4: why a run stops)
+    { std::fprintf(stderr, "UTSTOP call of %08x (no body in the harness), ra %08x\n", (unsigned)target, (unsigned)ret); utNoBody(); }  // (round ZL4: why a run stops)
     ctx->pc = target;
     f(rdram, ctx, runtime);
     ctx->pc = ret;
@@ -321,7 +414,7 @@ void PS2Runtime::handleSyscall(uint8_t *, R5900Context *c) { std::fprintf(stderr
 // round NB3: what the generated bodies of the callees through slots name besides: a kernel call answers 0 on both sides (the wait is not made),
 // a jump out of the body stops the run, the checkpoints and the table are nothing
 void PS2Runtime::handleSyscall(uint8_t *, R5900Context *ctx, uint32_t) { SET_GPR_U64(ctx, 2, 0); }
-void PS2Runtime::jumpGuestSlow(PS2Runtime::RecompiledFunction, uint8_t *rdram, R5900Context *ctx) { const auto f = utFind(ctx->pc); if (!f) { std::fprintf(stderr, "UTSTOP jump to %08x (no body)\n", (unsigned)ctx->pc); _Exit(9); } f(rdram, ctx, this); }  // (round ZL4: a jump / fall-through into the next function: run it, as the runtime nests it)
+void PS2Runtime::jumpGuestSlow(PS2Runtime::RecompiledFunction, uint8_t *rdram, R5900Context *ctx) { const auto f = utFind(ctx->pc); if (!f) { std::fprintf(stderr, "UTSTOP jump to %08x (no body)\n", (unsigned)ctx->pc); utNoBody(); } f(rdram, ctx, this); }  // (round ZL4: a jump / fall-through into the next function: run it, as the runtime nests it)
 void PS2Runtime::eeCheckpointSlow() noexcept {}
 const uint32_t g_ps2RecompiledFunctionTableBase = 0, g_ps2RecompiledFunctionTableEnd = 0, g_ps2RecompiledFunctionTableSlotCount = 0;
 PS2Runtime::RecompiledFunction g_ps2RecompiledFunctionTable[1] = {nullptr};
@@ -429,6 +522,8 @@ namespace nb
 '''
 
 MAINC = r'''
+extern "C" __attribute__((weak)) int __llvm_profile_write_file(void);
+extern "C" __attribute__((weak)) void __llvm_profile_set_filename(const char *); // (round ZL6: the coverage runtime when NBUT_COV=1 linked it)
 static uint64_t g_seed = [] { const char *e = std::getenv("NBUT_SEED"); return e && *e ? 88172645463325252ull ^ std::strtoull(e, nullptr, 10) * 0x9E3779B97F4A7C15ull : 88172645463325252ull; }(); // (round ZL5: NBUT_SEED=<n>: other synthetic calls; unset: the old ones)
 static uint32_t rnd() { g_seed ^= g_seed << 13; g_seed ^= g_seed >> 7; g_seed ^= g_seed << 17; return (uint32_t)(g_seed >> 16); }
 struct Rec { uint32_t phase; R5900Context c; };
@@ -460,6 +555,126 @@ static void fpmode()
 #endif
 }
 struct Stat { uint64_t calls, bad, fdiff; double maxrel; int side; };
+static sigjmp_buf g_jb; // (round ZL6: NBUT_CALLMS)
+static volatile sig_atomic_t g_inCall = 0;
+static const int g_callms = [] { const char *e = std::getenv("NBUT_CALLMS"); return e && *e ? std::atoi(e) : 0; }();
+static void onSlow(int) { if (g_inCall) siglongjmp(g_jb, 1); }
+// round ZL7: an indirect call through a synthetic pointer to an address with no body abandons only that call (counted apart: NOBODY, not
+// compared), as a slow one; the next synthetic call runs (it ended the whole function's run before: InitCharacterObj stopped after 19 calls)
+[[noreturn]] void utNoBody() { if (g_inCall) siglongjmp(g_jb, 2); _Exit(9); }
+static const bool g_wide = [] { const char *e = std::getenv("NBUT_WIDE"); return e && e[0] == '1'; }(); // (round ZL6)
+static const bool g_mag = [] { const char *e = std::getenv("NBUT_MAG"); return e && e[0] == '1'; }(); // (round ZL6)
+// round ZL6 (docs/decomp_zl6.md section 3): NBUT_STR=1: half the synthetic calls get text in two argument registers (the same bytes on both
+// sides, at 0x1F00000 / 0x1F01000): numbers as strtod reads them and printf formats, so the string routines' branches are walked
+static const int g_str = [] { const char *e = std::getenv("NBUT_STR"); return e && (e[0] == '1' || e[0] == '2') ? e[0] - '0' : 0; }(); // (2: every call)
+// round ZL7 (docs/decomp_zl7.md section 4): NBUT_STRFILE=<file>: texts of its own (one a line) for half of mkstr()'s strings (with a random
+// sign / leading blanks / trailing garbage), NBUT_STRREG=<r>: the first string always in register r (strtod's a1 = 5)
+static const std::vector<std::string> g_strfile = [] { std::vector<std::string> v; const char *e = std::getenv("NBUT_STRFILE"); if (!e || !*e) return v;
+    // (round ZL7: whole lines, any length; fgets into 512 bytes split the long exact half-way texts into pieces)
+    std::ifstream f(e); std::string t; while (std::getline(f, t)) { while (!t.empty() && t.back() == '\r') t.pop_back(); if (!t.empty() && t[0] != '#') v.push_back(t); } return v; }();
+static const int g_strreg = [] { const char *e = std::getenv("NBUT_STRREG"); return e && *e ? std::atoi(e) : 0; }();
+// round ZL7: NBUT_STRPTR=<r>[,<r>...]: with the texts, these registers hold aligned words of RAM of their own (0x1F02000 + 0x100 * i, zeroed): a
+// reentrancy structure / an end pointer the function writes (_strtod_r's a0 / a2), not a random word that leaves the call out (hardware, unaligned)
+static const std::vector<int> g_strptr = [] { std::vector<int> v; const char *e = std::getenv("NBUT_STRPTR"); while (e && *e) { v.push_back(std::atoi(e)); e = std::strchr(e, ','); if (e) ++e; } return v; }();
+// round ZL7: NBUT_STRPOOL=1: the first NBUT_STRPTR register is newlib's struct _reent with its Bigint free lists filled (the word at +0x4c: an
+// array of 16 lists, k 0..9 with 16 blocks each, 0x1F03000..): _Balloc takes a block from a list and never reaches _calloc_r (the game's heap,
+// which the harness does not have), so the dtoa routines' whole correction loop runs and is compared
+static const bool g_strpool = [] { const char *e = std::getenv("NBUT_STRPOOL"); return e && e[0] == '1'; }();
+static void strpool(uint8_t *M, uint32_t reent)
+{
+    const uint32_t arr = 0x1F03000u;
+    std::memset(M + arr, 0, 0x12000);
+    uint32_t at = arr + 0x40;
+    auto w32 = [&](uint32_t a, uint32_t v) { std::memcpy(M + a, &v, 4); };
+    w32(reent + 0x4c, arr);
+    for (uint32_t k = 0; k < 10; ++k)
+    {
+        uint32_t head = 0;
+        for (int i = 0; i < 16; ++i)
+        {
+            const uint32_t sz = (20u + 4u * (1u << k) + 15u) & ~15u;
+            w32(at, head);
+            w32(at + 4, k);
+            w32(at + 8, 1u << k);
+            head = at;
+            at += sz;
+        }
+        w32(arr + 4 * k, head);
+    }
+}
+static int mkstr(char *s, int cap)
+{
+    int n = 0;
+    if (!g_strfile.empty() && rnd() % 2)
+    {
+        auto put = [&](char ch) { if (n < cap - 1) s[n++] = ch; };
+        for (int k = rnd() % 4 == 0 ? rnd() % 3 : 0; k; --k) put(" \t\n"[rnd() % 3]);
+        if (rnd() % 4 == 0) put("+-"[rnd() % 2]);
+        for (const char ch : g_strfile[rnd() % g_strfile.size()]) put(ch);
+        if (rnd() % 4 == 0) put(" x,e+.-0"[rnd() % 8]);
+        s[n] = 0;
+        return n;
+    }
+    auto put = [&](char ch) { if (n < cap - 1) s[n++] = ch; };
+    auto digits = [&](int k) { for (int i = 0; i < k; ++i) put((char)('0' + rnd() % 10)); };
+    const int parts = 1 + rnd() % 4;
+    for (int p = 0; p < parts; ++p)
+        switch (rnd() % 6)
+        {
+        case 0: case 1: // a number as strtod / atof read it
+        {
+            for (int k = rnd() % 3; k; --k) put(" \t\n"[rnd() % 3]);
+            if (rnd() % 3 == 0) put("+-"[rnd() % 2]);
+            const int r = rnd() % 16;
+            if (r == 0) { const char *w[] = {"inf", "INF", "nan", "NaN", "infinity", "0x1f", "0X", "."}; for (const char *q = w[rnd() % 8]; *q; ++q) put(*q); break; }
+            if (g_mag && r == 1) // (round ZL6, NBUT_MAG=1: the double's edges: subnormals, the largest, halfway cases, 17+ digits)
+            {
+                const char *w[] = {"2.2250738585072014e-308", "2.2250738585072011e-308", "4.9406564584124654e-324", "2.4703282292062327e-324",
+                                   "2.4703282292062328e-324", "1.7976931348623157e308", "1.7976931348623158e308", "1.7976931348623159e308",
+                                   "9007199254740993", "9007199254740992.5", "123456789012345678901234567890", "1e23", "8.98846567431158e307",
+                                   "0.000000000000000000000000000001", "1e-400", "1e400", "5e-324", "1e-320", "1.5e-316", "0.5", "1.0000000000000002",
+                                   "0.99999999999999989", "4503599627370496.5", "4503599627370497.5", "2.225073858507201e-308", "3.4028235e38"};
+                for (const char *q = w[rnd() % 26]; *q; ++q) put(*q);
+                break;
+            }
+            if (g_mag && (r == 3 || r == 4)) // (round ZL6, NBUT_MAG=1: 16 to 40 digits, any exponent of the double's range: strtod's
+            {                                // correction loop, the approximation one ulp off either way)
+                digits(1 + rnd() % 20); put('.'); digits(rnd() % 20 + (rnd() % 4 == 0 ? 20 : 0));
+                put('e'); const int e = (int)(rnd() % 660) - 345; if (e < 0) put('-'); const int a = e < 0 ? -e : e;
+                if (a >= 100) put((char)('0' + a / 100)); if (a >= 10) put((char)('0' + a / 10 % 10)); put((char)('0' + a % 10));
+                break;
+            }
+            if (g_mag && r == 2) // (round ZL6, NBUT_MAG=1: 1 to 25 digits with an exponent near the double's range ends)
+            {
+                digits(1); if (rnd() % 2) { put('.'); digits(rnd() % 25); }
+                put('e'); put("+-"[rnd() % 2]); const int e = 280 + rnd() % 60; put((char)('0' + e / 100)); put((char)('0' + e / 10 % 10)); put((char)('0' + e % 10));
+                break;
+            }
+            digits(rnd() % 4 == 0 ? rnd() % 30 : rnd() % 6);
+            if (rnd() % 2) { put('.'); digits(rnd() % 4 == 0 ? rnd() % 30 : rnd() % 6); }
+            if (rnd() % 3 == 0) { put("eE"[rnd() % 2]); if (rnd() % 2) put("+-"[rnd() % 2]); digits(rnd() % 5 == 0 ? 3 + rnd() % 3 : rnd() % 3); }
+            break;
+        }
+        case 2: case 3: // a printf conversion
+        {
+            put('%');
+            for (int k = rnd() % 3; k; --k) put("-+ #0"[rnd() % 5]);
+            if (rnd() % 3 == 0) { if (rnd() % 4 == 0) put('*'); else digits(1 + rnd() % 2); }
+            if (rnd() % 3 == 0) { put('.'); if (rnd() % 4 == 0) put('*'); else digits(rnd() % 3); }
+            if (rnd() % 3 == 0) { const char *w[] = {"h", "l", "ll", "q", "L", "hh"}; for (const char *q = w[rnd() % 6]; *q; ++q) put(*q); }
+            put("diouxXcspfeEgGn%DOUa"[rnd() % 20]);
+            break;
+        }
+        case 4: // plain text
+            for (int k = 1 + rnd() % 8; k; --k) put((char)(32 + rnd() % 95));
+            break;
+        default: // any byte
+            for (int k = 1 + rnd() % 4; k; --k) put((char)(1 + rnd() % 255));
+            break;
+        }
+    s[n] = 0;
+    return n;
+}
 // round ZL2: NBUT_EXACT=1 at run time: a float word must be bit-equal too (every difference is BAD, with its place)
 static const bool g_exactF = [] { const char *e = std::getenv("NBUT_EXACT"); return e && e[0] == '1'; }();
 static bool closeF(uint32_t a, uint32_t b, double &rel)
@@ -474,13 +689,34 @@ static bool closeF(uint32_t a, uint32_t b, double &rel)
     if (r <= 1e-4 || (d < 1e-6 && m < 1e6 && ea > 64)) { if (r <= 1e-4 && r > rel) rel = r; return true; }
     return false;
 }
+static std::vector<std::pair<uint32_t, uint64_t>> g_poke; // (round ZL7: NBUT_GLOBALS: this synthetic call's global values, both sides)
 static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat &st, int it, const char *src, bool verbose)
 {
     uint8_t *A = g_bufA + kGuard, *B = g_bufB + kGuard;
     std::memcpy(A, img, kRam); std::memcpy(B, img, kRam);
+    if (!std::strcmp(src, "synthetic"))
+        for (const auto &pk : g_poke) { const int n = (int)(pk.second >> 56); const uint64_t v = pk.second & 0x00FFFFFFFFFFFFFFull; std::memcpy(A + pk.first, &v, (size_t)n); std::memcpy(B + pk.first, &v, (size_t)n); }
     const uint32_t sp = GPR_U32(&c0, 29) & (kRam - 1u);
     R5900Context a = c0, b = c0;
     a.pc = b.pc = fn.addr;
+    if (g_str && !std::strcmp(src, "synthetic") && (g_str == 2 || rnd() % 2))
+        for (int k = 0; k < 2; ++k)
+        {
+            char s[1024]; // (round ZL7: 1024, strtod_hard.py's exact half-way points run to ~770 digits)
+            const int n = mkstr(s, (int)sizeof s);
+            const uint32_t at = 0x1F00000u + 0x1000u * (uint32_t)k;
+            std::memcpy(A + at, s, (size_t)n + 1); std::memcpy(B + at, s, (size_t)n + 1);
+            const int r = k == 0 && g_strreg ? g_strreg : 4 + (int)(rnd() % 4);
+            SET_GPR_U32(&a, r, at); SET_GPR_U32(&b, r, at);
+            if (k == 1)
+                for (size_t i = 0; i < g_strptr.size(); ++i)
+                {
+                    const uint32_t p = i > 0 && rnd() % 8 == 0 ? 0u : 0x1F02000u + 0x100u * (uint32_t)i; // (after the first: a null pointer one call in 8, _strtod_r's endptr)
+                    if (p) { std::memset(A + p, 0, 0x100); std::memset(B + p, 0, 0x100); }
+                    SET_GPR_U32(&a, g_strptr[i], p); SET_GPR_U32(&b, g_strptr[i], p);
+                    if (i == 0 && g_strpool) { strpool(A, p); strpool(B, p); }
+                }
+        }
     g_sp = 0x000F0000u; // (the kernel's own memory: nothing of the game's is there; left out of the comparison)
     fpmode();
     g_outside = 0;
@@ -574,7 +810,7 @@ int main(int argc, char **argv)
         std::fclose(f);
     }
     const int N = sizeof(kFns) / sizeof(kFns[0]);
-    struct Res { int state; Stat st; int recs, synth, hw, pid, sig; };
+    struct Res { int state; Stat st; int recs, synth, hw, pid, sig, slow, nobody; };
     Res *res = (Res *)mmap(nullptr, sizeof(Res) * N, PROT_READ | PROT_WRITE, MAP_ANON | MAP_SHARED, -1, 0);
     int running = 0, next = 0;
     std::fflush(stdout);
@@ -586,6 +822,8 @@ int main(int argc, char **argv)
             if (fork() == 0)
             {
                 alarm(secs);
+                const time_t t0 = time(nullptr); // (round ZL7: the synthetic loop ends itself 10% before the alarm, so the child writes its coverage)
+                if (g_callms) std::signal(SIGVTALRM, onSlow);
                 g_bufA = (uint8_t *)mmap(nullptr, kRam + 2 * kGuard, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
                 g_bufB = (uint8_t *)mmap(nullptr, kRam + 2 * kGuard, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
                 g_spr = (uint8_t *)std::calloc(1, 0x4000);
@@ -608,8 +846,33 @@ int main(int argc, char **argv)
                 if (it == g_recs.end())
                     for (int j = 0; j < iters; ++j)
                     {
+                        if (time(nullptr) - t0 >= secs - secs / 10 - 1)
+                        {
+                            std::printf("DEADLINE %08x %s: %d synthetic calls run before NBUT's soft deadline (%d s)\n", fn.addr, fn.name, j, secs - secs / 10 - 1);
+                            break;
+                        }
                         R5900Context c; std::memset(&c, 0, sizeof c);
                         const uint8_t *im = imgs[imgs.size() > 1 ? 1 + rnd() % (imgs.size() - 1) : 0];
+                        g_poke.clear();
+                        for (const auto &fg : kGlobs) // (round ZL7: NBUT_GLOBALS=1: each global the native names, in half the calls: 0, 1, 2, 3,
+                            if (fg.first == fn.addr) // -1, a small number, a float, a pointer-looking word of the image; the same on both sides)
+                                for (const UtGlob &gg : fg.second)
+                                    if (rnd() % 2 && gg.a + gg.n <= kRam)
+                                    {
+                                        uint64_t v;
+                                        switch (rnd() % 8)
+                                        {
+                                        case 0: v = 0; break;
+                                        case 1: v = 1; break;
+                                        case 2: v = 2 + rnd() % 2; break;
+                                        case 3: v = (uint64_t)-1; break;
+                                        case 4: v = rnd() % 64; break;
+                                        case 5: { float f = (float)((int)(rnd() % 4000) - 2000) / 16.0f; uint32_t b; std::memcpy(&b, &f, 4); v = b; break; }
+                                        default: { uint32_t w; std::memcpy(&w, im + 0x150000u + (rnd() % 0x600000u) * 4u, 4); v = w; break; }
+                                        }
+                                        if (gg.fl && rnd() % 2) { float f = (float)((int)(rnd() % 4000) - 2000) / 16.0f; uint32_t b; std::memcpy(&b, &f, 4); v = b; }
+                                        g_poke.push_back({gg.a, (v & 0x00FFFFFFFFFFFFFFull) | (uint64_t)gg.n << 56});
+                                    }
                         auto word = [&]() -> uint32_t {
                             switch (rnd() % 8)
                             {
@@ -628,6 +891,30 @@ int main(int argc, char **argv)
                             }
                         };
                         for (int g = 1; g < 32; ++g) SET_GPR_S32(&c, g, (int32_t)word());
+                        if (g_wide) // (round ZL6: NBUT_WIDE=1: half the argument registers get an upper word of their own: the 64-bit
+                            for (int g = 2; g < 12; ++g) // library routines (__moddi3, _strtod_r's) see more than sign extensions)
+                                if (rnd() % 2)
+                                {
+                                    const uint32_t up = rnd() % 4 == 0 ? (uint32_t)(rnd() % 16) : rnd() % 4 == 0 ? 0xFFFFFFFFu - (uint32_t)(rnd() % 16) : (uint32_t)rnd();
+                                    SET_GPR_U64(&c, g, (uint64_t)up << 32 | GPR_U32(&c, g));
+                                }
+                        if (g_mag && rnd() % 4) // (round ZL6: NBUT_MAG=1: 64-bit numbers of every size in a0..a3, and pairs that share
+                            for (int g = 4; g < 8; ++g) // their upper word or their top bits: the long-division routines' every step)
+                            {
+                                uint64_t v = ((uint64_t)rnd() << 32 | (uint32_t)rnd()) >> (rnd() % 64);
+                                switch (rnd() % 8)
+                                {
+                                case 0: v = 0 - v; break;
+                                case 1: if (g > 4) v = GPR_U64(&c, g - 1) + (uint64_t)((int)(rnd() % 7) - 3); break;
+                                case 2: if (g > 4) v = (GPR_U64(&c, g - 1) & 0xFFFFFFFF00000000ull) | (uint32_t)rnd(); break;
+                                case 3: if (g > 4) v = GPR_U64(&c, g - 1) >> (rnd() % 33) | (uint64_t)(rnd() % 2) << 63; break;
+                                case 4: v = (uint64_t)1 << (rnd() % 64); if (rnd() % 2) v -= 1; break;
+                                case 5: v = (uint64_t)(0xFFFF0000u | (rnd() % 0x10000u)) << (rnd() % 33); break;
+                                case 6: v = rnd() % 2 ? 0x8000000000000000ull : (uint64_t)(rnd() % 2 ? 0xFFFFFFFFu : 0x80000000u) << (rnd() % 2 ? 32 : 0); break;
+                                default: break;
+                                }
+                                SET_GPR_U64(&c, g, v);
+                            }
                         for (int g = 0; g < 32; ++g) c.f[g] = (float)((int)(rnd() % 4000) - 2000) / 64.0f;
                         SET_GPR_U32(&c, 28, 0x141d70u); SET_GPR_U32(&c, 29, 0x1FE0000u); SET_GPR_U32(&c, 31, 4u);
                         for (int g = 1; g < 32; ++g) // (round NB6: VU0 lanes in, the same on both sides)
@@ -636,12 +923,29 @@ int main(int argc, char **argv)
                         c.vu0_acc = c.vu0_vf[1];
                         c.vu0_q = 1.5f;
                         c.vu0_vf[0] = _mm_set_ps(1, 0, 0, 0);
+                        // round ZL6: NBUT_CALLMS=<ms>: a synthetic call that takes more CPU time than that (a loop over random memory on
+                        // either side) is abandoned, counted apart (SLOW: not compared), and the run goes on with the next call
+                        if (g_callms)
+                        {
+                            if (const int jv = sigsetjmp(g_jb, 1)) { g_inCall = 0; itimerval z{}; setitimer(ITIMER_VIRTUAL, &z, nullptr); if (jv == 2) ++r.nobody; else ++r.slow; continue; }
+                            itimerval it{}; it.it_value.tv_sec = g_callms / 1000; it.it_value.tv_usec = (g_callms % 1000) * 1000;
+                            setitimer(ITIMER_VIRTUAL, &it, nullptr);
+                            g_inCall = 1;
+                        }
                         const int t = test(fn, c, im, r.st, j, "synthetic", true);
+                        if (g_callms) { g_inCall = 0; itimerval it{}; setitimer(ITIMER_VIRTUAL, &it, nullptr); }
                         ++r.synth;
                         if (t == 2 || t == 4) ++r.hw;
                         std::fflush(stdout);
                     }
                 r.state = 2;
+                if (__llvm_profile_write_file) // (round ZL6: NBUT_COV=1: each child its own file, cov-<pid>.profraw beside the harness)
+                {
+                    static char pf[64];
+                    std::snprintf(pf, sizeof pf, "cov-%d.profraw", (int)getpid());
+                    __llvm_profile_set_filename(pf);
+                    __llvm_profile_write_file();
+                }
                 _Exit(0);
             }
             ++running;
@@ -661,6 +965,9 @@ int main(int argc, char **argv)
         if (r.st.maxrel > mr) mr = r.st.maxrel;
         if (r.st.bad) { ++fb; recbad += r.recs > 0; }
         if (r.state != 2) { ++dead; std::printf("STOPPED %08x %s after %llu calls (%s): %s, signal %d\n", kFns[k].addr, kFns[k].name, (unsigned long long)r.st.calls, r.recs ? "recorded" : "synthetic", r.st.side == 1 ? "in the generated body" : r.st.side == 2 ? "IN THE NATIVE" : "between", r.sig); }
+        if (r.slow) std::printf("SLOW %08x %s %d synthetic calls abandoned after NBUT_CALLMS=%d ms (not compared)\n", kFns[k].addr, kFns[k].name, r.slow, g_callms); // (round ZL6)
+        if (r.nobody) std::printf("NOBODY %08x %s %d synthetic calls abandoned at a call with no body in the harness (not compared)\n", kFns[k].addr, kFns[k].name, r.nobody); // (round ZL7)
+        std::printf("CALLS %08x %s %llu compared, %d of them on hardware or unaligned addresses (left out), %d slow (not compared), %llu bad\n", kFns[k].addr, kFns[k].name, (unsigned long long)r.st.calls, r.hw, r.slow, (unsigned long long)r.st.bad); // (round ZL6: per function)
         if (r.st.maxrel > 1e-6) std::printf("FLOAT %08x %s max rel %.2e\n", kFns[k].addr, kFns[k].name, r.st.maxrel);
         if (r.st.fdiff) std::printf("FDIFF %08x %s %llu float words in %llu calls, max rel %.2e\n", kFns[k].addr, kFns[k].name, (unsigned long long)r.st.fdiff, (unsigned long long)r.st.calls, r.st.maxrel); // (round ZL2)
     }

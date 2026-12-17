@@ -4,6 +4,53 @@
 
 namespace nb
 {
+// FlushStageManager (0x1366b70)
+void FlushStageManager(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    if (g::i32_014663bc == n1)
+        return;
+    tick(8);
+    float xd{};
+    const int32_t n2 = createScriptObj(g::a_01361ce8, n1, g::i32_01465958, 4096, 0, 1, 0, 0, fr, xd);
+    uint32_t nd{};
+    slot::isysAddGroupWithLinkParam(n2, 18759696, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1366bd8u);
+    g::i32_014663bc = n1;
+}
+
+// stagemanager_unloadstageByStrptr_nowait_norefcount (0x1366c18)
+int32_t stagemanager_unloadstageByStrptr_nowait_norefcount(gptr<S7333> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    const uint32_t n6 = p1->i32_0000;
+    const int32_t n7 = n6 & 0x3ffffu;
+    const uint32_t p2 = n7 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n7));
+    int32_t n8{};
+    if (p2 != 0 && p2 != g::i32_001e0ed4)
+        n8 = at<int32_t>(p2 + 16) + (n6 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p2 + 8) + 12);
+    else
+        n8 = 0;
+    int32_t n9{}, n10{};
+    if (n8 == 0)
+    {
+        n9 = linkhi<0x1366cc4u>();
+        n10 = -1;
+    }
+    else
+    {
+        const int32_t n11 = linked<0x1366c84u, 0x1366c8cu>();
+        const uint32_t p3 = g::i32_001e0ed4 == n11 ? 0 : n11;
+        const int32_t n12 = p3 == 0 ? int32_t(0) : int32_t(at<int32_t>(p3 + 16));
+        n9 = linkhi<0x1366c84u>();
+        n10 = (n8 - n12 >> 2) * -858993459;
+    }
+    uint32_t nd{};
+    float x1{};
+    const int32_t n13 = slot::sheetMgrUnloadSegmentIndex(n9 + linklo<0x1366cccu>(), n10, 0, n1, n2, n3, n4, n5, fr + 16, x1, nd, 0x0u);
+    r_f0 = x1;
+    return n13;
+}
+
 // initGameObject (0x1366d20)
 int32_t initGameObject(gptr<S7341> p1)
 {
@@ -6857,61 +6904,15 @@ int32_t SCRBirdStartBreath(int32_t n1)
     return RequestCharacterMotionShiftFunc(n1, g::a_0136f238);
 }
 
-// SCRBirdStopBreath (0x136ef78)
-int32_t SCRBirdStopBreath(int32_t n1)
-{
-    return RequestCharacterMotionShiftFunc(n1, g::a_0136f268);
-}
-
-// SCRBirdStartFlap (0x136ef98)
-int32_t SCRBirdStartFlap(int32_t n1)
-{
-    return RequestCharacterMotionShiftFunc(n1, g::a_0136f298);
-}
-
-// SCRFuncBirdSetAttainNearPosForPathData (0x136efb8)
-int32_t SCRFuncBirdSetAttainNearPosForPathData(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 80;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n4 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x136efe0u);
-    const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x136efecu);
-    const int32_t n5 = getPointDataFromEvent(n4 + 16, n2, fr + 16);
-    at<int32_t>(fr) = n5;
-    int32_t n6 = getPointDataFromEvent(n4 + 16, n3, fr + 20);
-    const uint32_t p2 = at<int32_t>(fr);
-    at<int32_t>(fr + 4) = n6;
-    if (p2 != 0)
-    {
-        if (n6 == 0)
-        {
-            n6 = setAttainmentPos(n4 + 16, p2);
-            return n6;
-        }
-        const uint32_t p3 = at<int32_t>(p1 + 308);
-        const float x1 = vusub(fin(at<float>(p2)), fin(at<float>(p3)));
-        const float x2 = vusub(fin(at<float>(p2 + 8)), fin(at<float>(p3 + 8)));
-        const float x3 = vusub(fin(at<float>(n6)), fin(at<float>(p3)));
-        const float x4 = vusub(fin(at<float>(n6 + 8)), fin(at<float>(p3 + 8)));
-        const float x5 = vumul(x4, x4);
-        const uint64_t w1 = (uint64_t)(uint32_t)asint(x5) | sx64(asint(vusub(fin(at<float>(n6 + 12)), fin(at<float>(p3 + 12))))) << 32;
-        if (fin(asfloat((uint32_t)(asint(vuadd(vumul(x1, x1), vumul(x2, x2))) | 0))) < fin(asfloat((uint32_t)(asint(vuadd(vumul(x3, x3), x5)) | 0))))
-        {
-            vu.hset(2, w1);
-            n6 = setAttainmentPos(n4 + 16, p2);
-            return n6;
-        }
-        vu.hset(2, w1);
-        n6 = setAttainmentPos(n4 + 16, n6);
-    }
-    return n6;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::stagemanager_getSegmentVariation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1366b60u); e.si(2, nb::stagemanager_getSegmentVariation()); }
+void stagemanager_getSegmentVariation_0x1366b60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::stagemanager_getSegmentVariation(m, c, r); }
+void lift_d1::FlushStageManager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1366b70u); nb::FlushStageManager(e.i(4), e.i(29)); }
+void FlushStageManager_0x1366b70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::FlushStageManager(m, c, r); }
+void lift_d1::stagemanager_unloadstageByStrptr_nowait_norefcount(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1366c18u); float r1; e.si(2, nb::stagemanager_unloadstageByStrptr_nowait_norefcount(e.i(4), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void stagemanager_unloadstageByStrptr_nowait_norefcount_0x1366c18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::stagemanager_unloadstageByStrptr_nowait_norefcount(m, c, r); }
 void a6ad::getWorldLayoutHead(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1366ce0u); e.si(2, nb::getWorldLayoutHead()); }
 void getWorldLayoutHead_0x1366ce0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getWorldLayoutHead(m, c, r); }
 void lift_d1::initStageLayout(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1366cf0u); nb::initStageLayout(); }
@@ -7122,9 +7123,4 @@ void lift_d1::SCRFuncBirdInputRotateMotionKey(uint8_t *, R5900Context *c, PS2Run
 void SCRFuncBirdInputRotateMotionKey_0x136ec60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncBirdInputRotateMotionKey(m, c, r); }
 void a6ad::SCRBirdStartBreath(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ef58u); e.si(2, nb::SCRBirdStartBreath(e.i(4))); }
 void SCRBirdStartBreath_0x136ef58(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRBirdStartBreath(m, c, r); }
-void a6ad::SCRBirdStopBreath(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ef78u); e.si(2, nb::SCRBirdStopBreath(e.i(4))); }
-void SCRBirdStopBreath_0x136ef78(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRBirdStopBreath(m, c, r); }
-void a6ad::SCRBirdStartFlap(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ef98u); e.si(2, nb::SCRBirdStartFlap(e.i(4))); }
-void SCRBirdStartFlap_0x136ef98(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRBirdStartFlap(m, c, r); }
-void SCRFuncBirdSetAttainNearPosForPathData_0x136efb8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136efb8u); e.si(2, nb::SCRFuncBirdSetAttainNearPosForPathData(e.i(4), e.i(5), e.i(6), e.i(29))); }
 #endif

@@ -1387,10 +1387,41 @@ inline void set_interp_param_aim_angle_interp_cntrl(S2956 a0, float f12, float f
     nb::set_interp_param_aim_angle_interp_cntrl(a0.a, f12, f13);
 }
 
-// manager_sub_01084978 (0x1084978): nb1: the native nb::manager_sub_01084978 with the typed text's signature
+// manager_sub_01084978 (0x1084978): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S2867
 inline RetVF manager_sub_01084978(S2867 a0, float f12, float f13)
 {
-    float r1; const uint32_t r0 = nb::manager_sub_01084978(a0.a, f12, f13, r1); return RetVF{z2f::sx64(r0), r1};
+    uint32_t at = 0;
+    uint32_t a1 = 0;
+    uint64_t v0 = 0;
+    float f0 = 0.0f;
+    float f1 = 0.0f;
+    float f2 = 0.0f;
+    float f3 = 0.0f;
+    float f4 = 0.0f;
+    float f5 = 0.0f;
+    bool fcc = false;
+    f1 = z2f::flt(0u);
+    f0 = a0.f32_000c();
+    fcc = pf::lt(f1, f0);
+    if (fcc)
+    {
+        f0 = a0.f32_0014();
+        fcc = pf::eq(f0, f12);
+        if (fcc)
+        {
+            f0 = a0.f32_0018();
+            fcc = pf::eq(f0, f13);
+            if (fcc)
+            {
+                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+                return RetVF{(uint64_t)v0, f0};
+            }
+        }
+        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
+        return RetVF{(uint64_t)v0, f0};
+    }
+    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
+    return RetVF{(uint64_t)v0, f0};
 }
 
 // getNowBossEffect (0x1087108): nb1: the native nb::getNowBossEffect with the typed text's signature

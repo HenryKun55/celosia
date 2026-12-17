@@ -4,6 +4,16 @@
 
 namespace nb
 {
+// coliJudgeNotWater (0x1464840)
+int32_t coliJudgeNotWater(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n2 = slot::GetCollisionDBAttributeAdr(n1, fr, xd, nd, 0x1464850u);
+    return (int32_t)(0ull < (at<uint64_t>(n2) & 0x7c00ull ^ 0x4400ull));
+}
+
 // nico_restartWormGenealogicalNodeFromDemo (0x1464870)
 uint32_t nico_restartWormGenealogicalNodeFromDemo(int32_t n1, uint32_t sp)
 {
@@ -460,6 +470,12 @@ uint64_t difftime(uint64_t w1, uint64_t w2)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::setWormIKBankInterpSec(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1464820u); nb::setWormIKBankInterpSec(e.i(4), e.f(12)); }
+void setWormIKBankInterpSec_0x1464820(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setWormIKBankInterpSec(m, c, r); }
+void a6ad::setWormIKAttainXVector(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1464828u); e.sl(2, nb::setWormIKAttainXVector(e.i(4), e.i(5))); }
+void setWormIKAttainXVector_0x1464828(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::setWormIKAttainXVector(m, c, r); }
+void lift_d1::coliJudgeNotWater(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1464840u); e.si(2, nb::coliJudgeNotWater(e.i(4), e.i(29))); }
+void coliJudgeNotWater_0x1464840(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::coliJudgeNotWater(m, c, r); }
 void lift_d1::nico_restartWormGenealogicalNodeFromDemo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1464870u); e.si(2, nb::nico_restartWormGenealogicalNodeFromDemo(e.i(4), e.i(29))); }
 void nico_restartWormGenealogicalNodeFromDemo_0x1464870(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_restartWormGenealogicalNodeFromDemo(m, c, r); }
 void lift_d1::nico_calcWormGenealogicalNodeNext(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14648a0u); e.si(2, nb::nico_calcWormGenealogicalNodeNext(e.i(4), e.i(29))); }

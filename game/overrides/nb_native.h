@@ -3,6 +3,7 @@
 #pragma once
 #include "nb_bound.h"
 #include "nb_structs.h"
+#include "nb_vx.h" // (round ZL7: ZL7_VUX)
 
 namespace nb
 {
@@ -478,6 +479,7 @@ int32_t sub_001231A8(uint32_t sp);
 float sub_00123208(uint32_t sp);
 int32_t sce_call_rpc(int32_t n1, int32_t n2, int32_t n3, uint32_t sp, float &r_f0);
 int32_t sce_sync(int32_t n1, uint32_t sp);
+uint64_t __moddi3(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, uint32_t sp);
 uint64_t __udivdi3(uint64_t w1, uint64_t w2, uint64_t w3);
 uint64_t __umoddi3(uint64_t w1, uint64_t w2, uint64_t w3, uint32_t sp);
 uint64_t __fixunsdfdi(uint64_t w1, uint32_t sp);
@@ -1132,6 +1134,7 @@ int32_t DEBUG_update_direction(gptr<S2559> p1, gptr<S2560> p2, int32_t n1, uint3
 int32_t DEBUG_get_cur_using_anb_file_name(int32_t n1, int32_t n2);
 void DEBUG_disp_object_info(int32_t n1, int32_t n2, float x1, float x2, float x3, uint32_t sp);
 int32_t DEBUG_disp_ray(gptr<S2562> p1, gptr<S2563> p2, int32_t n1, gptr<S2564> p3, int32_t n2, float x1, uint32_t sp);
+float DEBUG_disp_cylinder_object(gptr<S2565> p1, gptr<S2566> p2, int32_t n1, int32_t n2, float x1, float x2, float x3, uint32_t sp);
 float DEBUG_disp_collision_attribute_info(uint64_t w1, int32_t n1, float x1, float x2, float x3, uint32_t sp);
 int32_t DEBUG_disp_center_collision_attribute_info(uint64_t w1, int32_t n1, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp);
 void doit_debug_utility(float x1);
@@ -1147,6 +1150,8 @@ int32_t DEBUG_get_base_name(int32_t n1);
 int32_t DEBUG_get_base_name_extention_cut(int32_t n1);
 int32_t DEBUG_get_parent_layout_name(int32_t n1, int32_t n2, uint32_t sp);
 float DEBUG_disp_region_object(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp);
+float DEBUG_disp_sphere_object(gptr<S2579> p1, gptr<S2580> p2, int32_t n1, int32_t n2, float x1, float x2, float x3, uint32_t sp);
+float DEBUG_disp_box_object(gptr<S2581> p1, gptr<S2582> p2, int32_t n1, int32_t n2, uint32_t sp);
 void DEBUG_disp_collision_attribute_info_extend(int32_t n1, int32_t n2, float x1, float x2, float x3, uint32_t sp);
 float DEBUG_disp_collision_name(int32_t n1, int32_t n2, float x1, float x2, float x3, uint32_t sp);
 int32_t GAMEUTIL_increase_yaw_limit_extend(gptr<S2583> p1, int32_t n1, int32_t n2, int32_t n3, float x1, float x2, float x3, float x4, uint32_t sp, float &r_f0);
@@ -1300,7 +1305,6 @@ inline void constructor_aim_angle_interp_cntrl(gptr<S2953> p1, int32_t n1);
 inline void reset_aim_angle_interp_cntrl(gptr<S2954> p1, float x1);
 void doit_aim_angle_interp_cntrl(gptr<S2955> p1, int32_t n1, float x1, float x2, float x3, uint32_t sp);
 inline void set_interp_param_aim_angle_interp_cntrl(gptr<S2956> p1, float x1, float x2);
-int32_t manager_sub_01084978(gptr<S2867> p1, float x1, float x2, float &r_f0);
 float manager_sub_01084A70(uint32_t n1, float x1, float x2, float x3, float x4, float x5, float x6, uint32_t sp);
 float manager_sub_01084C30(float x1, float x2, float x3, float x4, float x5, uint32_t sp);
 float bgEnd(uint32_t sp);

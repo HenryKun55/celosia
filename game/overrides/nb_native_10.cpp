@@ -4,6 +4,55 @@
 
 namespace nb
 {
+// GAMEUTIL_is_max_input (0x10802c0)
+int32_t GAMEUTIL_is_max_input(float x1, float x2, float &r_f0)
+{
+    const float x3 = fin(x2);
+    const float x4 = fin(x1);
+    if (0.98999995f < x4 * x4 + x3 * x3)
+    {
+        r_f0 = 0.98999995f;
+        return 1;
+    }
+    r_f0 = 0.98999995f;
+    return 0;
+}
+
+// GAMEUTIL_increase_yaw (0x1080310)
+float GAMEUTIL_increase_yaw(gptr<S2583> p1, float x1, float x2)
+{
+    const float x3 = fin(x2);
+    int32_t n1{};
+    if (x3 >= 0.0f)
+        n1 = x3 > 0.0001f ? 0 : 1;
+    else
+        n1 = fin(-x2) <= 0.0001f ? 1 : 0;
+    int32_t n2{};
+    if (n1 != 0)
+        n2 = 0;
+    else
+    {
+        const float x4 = manager_sub_01082BD8(fin(x1) + x3);
+        n2 = 1;
+        x1 = x4;
+    }
+    if (p1 != 0)
+    {
+        p1->i32_0000 = n2;
+        return x1;
+    }
+    return x1;
+}
+
+// GAMEUTIL_increase_yaw_limit (0x10803a0)
+int32_t GAMEUTIL_increase_yaw_limit(int32_t n1, int32_t n2, float x1, float x2, float x3, float x4, uint32_t sp, float &r_f0)
+{
+    float x5{};
+    const int32_t n3 = GAMEUTIL_increase_yaw_limit_extend(n1, 1, 1, n2, x1, x2, x3, x4, sp, x5);
+    r_f0 = x5;
+    return n3;
+}
+
 // GAMEUTIL_increase_yaw_region (0x10803c0)
 float GAMEUTIL_increase_yaw_region(int32_t n1, float x1, float x2, float x3, float x4, uint32_t sp)
 {
@@ -3229,31 +3278,6 @@ void doit_aim_angle_interp_cntrl(gptr<S2955> p1, int32_t n1, float x1, float x2,
 L_1084950:;
 }
 
-// manager_sub_01084978 (0x1084978)
-int32_t manager_sub_01084978(gptr<S2867> p1, float x1, float x2, float &r_f0)
-{
-    float x3 = p1->f32_000c;
-    if (0.0f >= fin(x3))
-    {
-        r_f0 = x3;
-        return 0;
-    }
-    x3 = p1->f32_0014;
-    if (fin(x3) != fin(x1))
-    {
-        r_f0 = x3;
-        return 1;
-    }
-    x3 = p1->f32_0018;
-    if (fin(x3) == fin(x2))
-    {
-        r_f0 = x3;
-        return 0;
-    }
-    r_f0 = x3;
-    return 1;
-}
-
 // manager_sub_01084A70 (0x1084a70)
 float manager_sub_01084A70(uint32_t n1, float x1, float x2, float x3, float x4, float x5, float x6, uint32_t sp)
 {
@@ -3863,511 +3887,16 @@ void getZ(gptr<S2966> p1, gptr<S2967> p2, gptr<S2968> p3)
     p1->f32_000c = vuadd(vuadd(vuadd(vumul(fin(x5), x1), vumul(fin(x6), x2)), vumul(fin(x7), x3)), vumul(fin(x8), 1.0f));
 }
 
-// manager_sub_010881D0 (0x10881d0)
-float manager_sub_010881D0(gptr<S2971> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    const uint32_t n1 = p1->i32_0008;
-    int32_t n2{}, n3{};
-    if ((n1 & 0x1fu) == 31)
-    {
-        n2 = n1 & 0x3fe0u;
-        n3 = n1;
-    }
-    else
-    {
-        const int32_t n4 = getSolarFlareSw();
-        if (!(at<int32_t>(n4) == p1->i32_0008 << 27 >> 27))
-        {
-            uint32_t nd{};
-            float xd{};
-            slot::solarFlareReset(sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x1088228u);
-        }
-        const int32_t n5 = getSolarFlareSw();
-        at<int32_t>(n5) = p1->i32_0008 << 27 >> 27;
-        const uint32_t n6 = p1->i32_0008;
-        n2 = n6 & 0x3fe0u;
-        n3 = n6;
-    }
-    uint32_t n7{};
-    if (n2 == 16352)
-        n7 = n3;
-    else
-    {
-        const int32_t n8 = getSolarFlareBlur();
-        at<int32_t>(n8) = p1->i32_0008 << 18 >> 23;
-        n7 = p1->i32_0008;
-    }
-    if ((n7 & 0x7fc000u) != 8372224)
-    {
-        const int32_t n9 = getSolarFlareSolarLevel();
-        at<int32_t>(n9) = p1->i32_0008 << 9 >> 23;
-        n7 = p1->i32_0008;
-    }
-    uint32_t n10{};
-    if ((n7 & 0xff800000u) == 0xff800000u)
-        n10 = p1->i32_000c;
-    else
-    {
-        const int32_t n11 = getSolarGlowLevel();
-        at<int32_t>(n11) = p1->i32_0008 >> 23;
-        n10 = p1->i32_000c;
-    }
-    if ((n10 & 0x1ffu) != 511)
-    {
-        const int32_t n12 = getSolarFlareColorR();
-        at<int32_t>(n12) = p1->i32_000c << 23 >> 23;
-        n10 = p1->i32_000c;
-    }
-    if ((n10 & 0x3fe00u) != 261632)
-    {
-        const int32_t n13 = getSolarFlareColorG();
-        at<int32_t>(n13) = p1->i32_000c << 14 >> 23;
-        n10 = p1->i32_000c;
-    }
-    int32_t n14{};
-    if ((n10 & 0x7fc0000u) == 133955584)
-        n14 = p1->i32_0010;
-    else
-    {
-        const int32_t n15 = getSolarFlareColorB();
-        at<int32_t>(n15) = p1->i32_000c << 5 >> 23;
-        n14 = p1->i32_0010;
-    }
-    uint32_t n16{};
-    if (n14 == -1)
-        n16 = p1->i32_0014;
-    else
-    {
-        const int32_t n17 = getSolarFlareSamplePix();
-        at<int32_t>(n17) = p1->i32_0010;
-        n16 = p1->i32_0014;
-    }
-    int32_t n18{};
-    if ((n16 & 3) == 3)
-        n18 = n16 & 0x3cu;
-    else
-    {
-        const int32_t n19 = getDepthOfFieldSw();
-        at<int32_t>(n19) = p1->i32_0014 << 30 >> 30;
-        n16 = p1->i32_0014;
-        n18 = n16 & 0x3cu;
-    }
-    int32_t n20{};
-    if (n18 == 60)
-        n20 = n16 & 0xffc0u;
-    else
-    {
-        const int32_t n21 = getDepthOfFieldLevel();
-        at<int32_t>(n21) = p1->i32_0014 << 26 >> 28;
-        n20 = p1->i32_0014 & 0xffc0u;
-    }
-    int32_t n22{};
-    if (n20 == 65472)
-        n22 = p1->i16_0016;
-    else
-    {
-        const int32_t n23 = getDepthOfFieldPlanes();
-        at<int32_t>(n23) = p1->i32_0014 << 16 >> 22;
-        n22 = p1->i16_0016;
-    }
-    uint32_t n24{};
-    if (n22 == -1)
-        n24 = p1->i32_0018;
-    else
-    {
-        const int32_t n25 = getDepthOfFieldNearZ();
-        at<int32_t>(n25) = p1->i16_0016;
-        n24 = p1->i32_0018;
-    }
-    int32_t n26{};
-    if ((n24 & 3) == 3)
-        n26 = n24 & 0x1cu;
-    else
-    {
-        const int32_t n27 = getIsInWater();
-        at<int32_t>(n27) = p1->i32_0018 << 30 >> 30;
-        n26 = p1->i32_0018 & 0x1cu;
-    }
-    float x1{};
-    if (n26 == 28)
-        x1 = p1->f32_001c;
-    else
-    {
-        const int32_t n28 = getRefBlurLevel();
-        at<int32_t>(n28) = p1->i32_0018 << 27 >> 29;
-        x1 = p1->f32_001c;
-    }
-    float x2{};
-    if (fin(x1) == -1.0f)
-        x2 = p1->f32_0020;
-    else
-    {
-        const int32_t n29 = getRefractBlurSpeed();
-        at<float>(n29) = p1->f32_001c;
-        x2 = p1->f32_0020;
-    }
-    float x3{};
-    if (fin(x2) == -1.0f)
-        x3 = p1->f32_0024;
-    else
-    {
-        const int32_t n30 = getRefractBlurSpeedRand();
-        at<float>(n30) = p1->f32_0020;
-        x3 = p1->f32_0024;
-    }
-    float x4{};
-    if (fin(x3) == -1.0f)
-        x4 = p1->f32_0028;
-    else
-    {
-        const int32_t n31 = getRefractBlurLevel();
-        at<float>(n31) = p1->f32_0024;
-        x4 = p1->f32_0028;
-    }
-    float x5{};
-    if (fin(x4) == -1.0f)
-        x5 = p1->f32_002c;
-    else
-    {
-        const int32_t n32 = getRefractBlurLevelRand();
-        at<float>(n32) = p1->f32_0028;
-        x5 = p1->f32_002c;
-    }
-    uint32_t n33{};
-    if (fin(x5) == -1.0f)
-        n33 = p1->i32_0018;
-    else
-    {
-        const int32_t n34 = getRefractLengthRatio();
-        at<float>(n34) = asfloat((uint32_t)toint(p1->f32_002c));
-        n33 = p1->i32_0018;
-    }
-    if ((n33 & 0x3fe0u) != 16352)
-    {
-        const int32_t n35 = getRefractBlendRatio();
-        at<int32_t>(n35) = p1->i32_0018 << 18 >> 23;
-        n33 = p1->i32_0018;
-    }
-    float x6{};
-    if ((n33 & 0x7fc000u) == 8372224)
-        x6 = p1->f32_0030;
-    else
-    {
-        const int32_t n36 = getRefractBrightness();
-        at<int32_t>(n36) = p1->i32_0018 << 9 >> 23;
-        x6 = p1->f32_0030;
-    }
-    int32_t n37{};
-    if (fin(x6) == -1.0f)
-        n37 = p1->i32_0034;
-    else
-    {
-        const int32_t n38 = getSpecularity();
-        at<float>(n38) = p1->f32_0030;
-        n37 = p1->i32_0034;
-    }
-    uint32_t n39{};
-    if (n37 == -1)
-        n39 = p1->i32_0038;
-    else
-    {
-        const int32_t n40 = getShadowIntensity();
-        at<int32_t>(n40) = p1->i32_0034;
-        n39 = p1->i32_0038;
-    }
-    int32_t n41{};
-    if ((n39 & 0x1ffu) == 511)
-        n41 = n39 & 0x600u;
-    else
-    {
-        const int32_t n42 = getMBlur();
-        at<int32_t>(n42) = p1->i32_0038 << 23 >> 23;
-        n39 = p1->i32_0038;
-        n41 = n39 & 0x600u;
-    }
-    int32_t n43{};
-    if (n41 == 1536)
-        n43 = n39 & 0x1800u;
-    else
-    {
-        const int32_t n44 = getCameraBlurSw();
-        at<int32_t>(n44) = p1->i32_0038 << 21 >> 30;
-        n39 = p1->i32_0038;
-        n43 = n39 & 0x1800u;
-    }
-    int32_t n45{}, n46{};
-    if (n43 == 6144)
-    {
-        n45 = n39 & 0x6000u;
-        n46 = n39;
-    }
-    else
-    {
-        const int32_t n47 = getBlurAlsoChara();
-        at<int32_t>(n47) = p1->i32_0038 << 19 >> 30;
-        const uint32_t n48 = p1->i32_0038;
-        n45 = n48 & 0x6000u;
-        n46 = n48;
-    }
-    uint32_t n49{};
-    if (n45 == 24576)
-        n49 = n46;
-    else
-    {
-        const int32_t n50 = getBlurWorkSize();
-        at<int32_t>(n50) = p1->i32_0038 << 17 >> 30;
-        n49 = p1->i32_0038;
-    }
-    if ((n49 & 0x1f8000u) != 2064384)
-    {
-        const int32_t n51 = getNBlurPlanes();
-        at<int32_t>(n51) = p1->i32_0038 << 11 >> 26;
-        n49 = p1->i32_0038;
-    }
-    float x7{};
-    if ((n49 & 0x1fe00000u) == 534773760)
-        x7 = p1->f32_003c;
-    else
-    {
-        const int32_t n52 = getBlurIntensity();
-        at<int32_t>(n52) = p1->i32_0038 << 3 >> 24;
-        x7 = p1->f32_003c;
-    }
-    float x8{};
-    if (fin(x7) == -1.0f)
-        x8 = p1->f32_0044;
-    else
-    {
-        const int32_t n53 = getBlurZBase();
-        at<float>(n53) = p1->f32_003c;
-        x8 = p1->f32_0044;
-    }
-    float x9{};
-    if (fin(x8) == -1.0f)
-        x9 = p1->f32_0048;
-    else
-    {
-        const int32_t n54 = getBlurMinThreshold();
-        at<float>(n54) = p1->f32_0044;
-        x9 = p1->f32_0048;
-    }
-    float x10{};
-    if (fin(x9) == -1.0f)
-        x10 = p1->f32_0040;
-    else
-    {
-        const int32_t n55 = getBlurMaxThreshold();
-        at<float>(n55) = p1->f32_0048;
-        x10 = p1->f32_0040;
-    }
-    float x11{};
-    if (fin(x10) == -1.0f)
-        x11 = p1->f32_004c;
-    else
-    {
-        const int32_t n56 = getBlurShutterSpeed();
-        at<float>(n56) = p1->f32_0040;
-        x11 = p1->f32_004c;
-    }
-    float x12{};
-    if (fin(x11) == -1.0f)
-        x12 = p1->f32_0050;
-    else
-    {
-        const int32_t n57 = getBlurXYZRatio();
-        at<float>(n57) = p1->f32_004c;
-        x12 = p1->f32_0050;
-    }
-    uint32_t n58{};
-    if (fin(x12) == -1.0f)
-        n58 = p1->i32_0054;
-    else
-    {
-        const int32_t n59 = getBlurCamMoveThreshold();
-        x12 = p1->f32_0050;
-        at<float>(n59) = x12;
-        n58 = p1->i32_0054;
-    }
-    int32_t n60{}, n61{};
-    if ((n58 & 0x1fu) == 31)
-    {
-        n60 = n58 & 0x3fe0u;
-        n61 = n58;
-    }
-    else
-    {
-        const int32_t n62 = getBossEffectBlurLevel();
-        at<int32_t>(n62) = p1->i32_0054 << 27 >> 27;
-        const uint32_t n63 = p1->i32_0054;
-        n60 = n63 & 0x3fe0u;
-        n61 = n63;
-    }
-    uint32_t n64{};
-    if (n60 == 16352)
-        n64 = n61;
-    else
-    {
-        const int32_t n65 = getBossEffectColorR();
-        at<int32_t>(n65) = p1->i32_0054 << 18 >> 23;
-        n64 = p1->i32_0054;
-    }
-    if ((n64 & 0x7fc000u) != 8372224)
-    {
-        const int32_t n66 = getBossEffectColorG();
-        at<int32_t>(n66) = p1->i32_0054 << 9 >> 23;
-        n64 = p1->i32_0054;
-    }
-    int32_t n67{};
-    if ((n64 & 0xff800000u) == 0xff800000u)
-        n67 = p1->i16_0058;
-    else
-    {
-        const int32_t n68 = getBossEffectColorB();
-        at<int32_t>(n68) = p1->i32_0054 >> 23;
-        n67 = p1->i16_0058;
-    }
-    int32_t n69{};
-    if (n67 == -1)
-        n69 = p1->i16_005a;
-    else
-    {
-        const int32_t n70 = getBossEffectBlendRatio();
-        at<int32_t>(n70) = p1->i16_0058;
-        n69 = p1->i16_005a;
-    }
-    int32_t n71{};
-    if (n69 == -1)
-        n71 = p1->i16_005c;
-    else
-    {
-        const int32_t n72 = getBossEffectOutLine();
-        at<int32_t>(n72) = p1->i16_005a;
-        n71 = p1->i16_005c;
-    }
-    if (n71 == -1)
-        return x12;
-    const int32_t n73 = getFogMode();
-    at<int32_t>(n73) = (int32_t)(0 < p1->i16_005c);
-    const int32_t n74 = getZFogDivide();
-    at<int32_t>(n74) = p1->i16_005c;
-    return 0.0f;
-}
-
-// effectSet (0x10888a8)
-float effectSet(float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    const uint32_t p1 = g::i32_011862f0;
-    if (p1 != 0)
-    {
-        int32_t n1{};
-        if (at<int32_t>(p1 + 4) << 4 < 1585)
-            n1 = p1;
-        else
-        {
-            cameraBlurClearIntensityArray(fr);
-            n1 = g::i32_011862f0;
-        }
-        x1 = manager_sub_010881D0(n1, fr);
-    }
-    const uint32_t p2 = g::i32_011862f4;
-    if (p2 == 0)
-        return x1;
-    float x2{};
-    if (fin(at<float>(p2 + 4)) == -1.0f)
-        x2 = at<float>(p2 + 8);
-    else
-    {
-        const int32_t n2 = getFogNearDist();
-        at<float>(n2) = at<float>(p2 + 4);
-        x2 = at<float>(p2 + 8);
-    }
-    float x3{};
-    if (fin(x2) == -1.0f)
-        x3 = at<float>(p2 + 12);
-    else
-    {
-        const int32_t n3 = getFogFarDist();
-        at<float>(n3) = at<float>(p2 + 8);
-        x3 = at<float>(p2 + 12);
-    }
-    float x4{};
-    if (fin(x3) == -1.0f)
-        x4 = at<float>(p2 + 16);
-    else
-    {
-        const int32_t n4 = getFogNearRate();
-        at<float>(n4) = at<float>(p2 + 12);
-        x4 = at<float>(p2 + 16);
-    }
-    int32_t n5{};
-    if (fin(x4) == -1.0f)
-        n5 = at<int32_t>(p2 + 20);
-    else
-    {
-        const int32_t n6 = getFogFarRate();
-        at<float>(n6) = at<float>(p2 + 16);
-        n5 = at<int32_t>(p2 + 20);
-    }
-    int32_t n7{};
-    if (n5 == -1)
-        n7 = at<int32_t>(p2 + 24);
-    else
-    {
-        const int32_t n8 = getFogColorR();
-        at<int32_t>(n8) = at<int32_t>(p2 + 20);
-        n7 = at<int32_t>(p2 + 24);
-    }
-    int32_t n9{};
-    if (n7 == -1)
-        n9 = at<int32_t>(p2 + 28);
-    else
-    {
-        const int32_t n10 = getFogColorG();
-        at<int32_t>(n10) = at<int32_t>(p2 + 24);
-        n9 = at<int32_t>(p2 + 28);
-    }
-    int32_t n11{};
-    if (n9 == -1)
-        n11 = at<int32_t>(p2 + 32);
-    else
-    {
-        const int32_t n12 = getFogColorB();
-        at<int32_t>(n12) = at<int32_t>(p2 + 28);
-        n11 = at<int32_t>(p2 + 32);
-    }
-    if (n11 != -1)
-    {
-        const int32_t n13 = getFogOffset();
-        at<int32_t>(n13) = at<int32_t>(p2 + 32);
-    }
-    float x5{};
-    changeFogParam(x5);
-    return x5;
-}
-
-// fsEffectSetParam (0x1088a38)
-void fsEffectSetParam(gptr<S2987> p1)
-{
-    if (p1 == 0)
-        return;
-    const uint32_t p2 = g::i32_011862f0;
-    if (p2 == 0)
-    {
-        g::i32_011862f0 = p1;
-        return;
-    }
-    if (!(p1->i32_0004 << 4 < at<int32_t>(p2 + 4) << 4))
-    {
-        g::i32_011862f0 = p1;
-        return;
-    }
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void a6ad::GAMEUTIL_is_max_input(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10802c0u); float r1; e.si(2, nb::GAMEUTIL_is_max_input(e.f(12), e.f(13), r1)); e.sf(0, r1); }
+void GAMEUTIL_is_max_input_0x10802c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_is_max_input(m, c, r); }
+void lift_d1::GAMEUTIL_convert_from_lw_to_game_coord(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10802f0u); nb::GAMEUTIL_convert_from_lw_to_game_coord(e.i(4)); }
+void GAMEUTIL_convert_from_lw_to_game_coord_0x10802f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_convert_from_lw_to_game_coord(m, c, r); }
+void lift_d1::GAMEUTIL_increase_yaw(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1080310u); e.sf(0, nb::GAMEUTIL_increase_yaw(e.i(4), e.f(12), e.f(13))); }
+void GAMEUTIL_increase_yaw_0x1080310(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_increase_yaw(m, c, r); }
+void GAMEUTIL_increase_yaw_limit_0x10803a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10803a0u); float r1; e.si(2, nb::GAMEUTIL_increase_yaw_limit(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::GAMEUTIL_increase_yaw_region(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10803c0u); e.sf(0, nb::GAMEUTIL_increase_yaw_region(e.i(5), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29))); }
 void GAMEUTIL_increase_yaw_region_0x10803c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_increase_yaw_region(m, c, r); }
 void GAMEUTIL_increase_yaw_limit_clip_0x1080508(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1080508u); float r1; e.si(2, nb::GAMEUTIL_increase_yaw_limit_clip(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29), r1)); e.sf(0, r1); }
@@ -4551,8 +4080,6 @@ void lift_d1::doit_aim_angle_interp_cntrl(uint8_t *, R5900Context *c, PS2Runtime
 void doit_aim_angle_interp_cntrl_0x10848b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::doit_aim_angle_interp_cntrl(m, c, r); }
 void lift_d1::set_interp_param_aim_angle_interp_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1084968u); nb::set_interp_param_aim_angle_interp_cntrl(e.i(4), e.f(12), e.f(13)); }
 void set_interp_param_aim_angle_interp_cntrl_0x1084968(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::set_interp_param_aim_angle_interp_cntrl(m, c, r); }
-void lift_d1::manager_sub_01084978(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1084978u); float r1; e.si(2, nb::manager_sub_01084978(e.i(4), e.f(12), e.f(13), r1)); e.sf(0, r1); }
-void manager_sub_01084978_0x1084978(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01084978(m, c, r); }
 void lift_d1::manager_sub_01084A70(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1084a70u); e.sf(0, nb::manager_sub_01084A70(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.i(29))); }
 void manager_sub_01084A70_0x1084a70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01084A70(m, c, r); }
 void lift_d1::manager_sub_01084C30(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1084c30u); e.sf(0, nb::manager_sub_01084C30(e.f(12), e.f(13), e.f(15), e.f(16), e.f(17), e.i(29))); }
@@ -4597,10 +4124,4 @@ void lift_d1::getDepthOfFieldPlanes(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void getDepthOfFieldPlanes_0x10881b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getDepthOfFieldPlanes(m, c, r); }
 void lift_d1::getDepthOfFieldNearZ(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10881c0u); e.si(2, nb::getDepthOfFieldNearZ()); }
 void getDepthOfFieldNearZ_0x10881c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getDepthOfFieldNearZ(m, c, r); }
-void lift_d1::manager_sub_010881D0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10881d0u); e.sf(0, nb::manager_sub_010881D0(e.i(4), e.i(29))); }
-void manager_sub_010881D0_0x10881d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010881D0(m, c, r); }
-void lift_d1::effectSet(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10888a8u); e.sf(0, nb::effectSet(e.f(0), e.i(29))); }
-void effectSet_0x10888a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::effectSet(m, c, r); }
-void lift_d1::fsEffectSetParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1088a38u); nb::fsEffectSetParam(e.i(4)); }
-void fsEffectSetParam_0x1088a38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fsEffectSetParam(m, c, r); }
 #endif

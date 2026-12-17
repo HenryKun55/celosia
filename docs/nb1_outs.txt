@@ -473,6 +473,7 @@
 00123208 sub_00123208 | f0 | - | -
 00123260 sce_call_rpc | v0 f0 | v0 | -
 001232f0 sce_sync | v0 | v0 | -
+00123a18 __moddi3 | v0 | v0 | -
 001240a8 __udivdi3 | v0 | v0 | -
 00124628 __umoddi3 | v0 | v0 | -
 00124c78 __fixunsdfdi | v0 | v0 | -
@@ -1127,6 +1128,7 @@
 0107b8d0 DEBUG_get_cur_using_anb_file_name | v0 | v0 | -
 0107b9e8 DEBUG_disp_object_info | - | - | -
 0107bd38 DEBUG_disp_ray | v0 | - | -
+0107bef8 DEBUG_disp_cylinder_object | f0 | - | -
 0107c260 DEBUG_disp_collision_attribute_info | f0 | f0 | -
 0107c558 DEBUG_disp_center_collision_attribute_info | v0 | - | -
 0107c6c0 doit_debug_utility | - | - | -
@@ -1142,6 +1144,8 @@
 0107c9a0 DEBUG_get_base_name_extention_cut | v0 | - | -
 0107ca20 DEBUG_get_parent_layout_name | v0 | - | -
 0107ca68 DEBUG_disp_region_object | f0 | - | -
+0107cb28 DEBUG_disp_sphere_object | f0 | vi1 vi2 vi3 vi4 vi15 | vi1 vi2 vi3 vi4 vi15
+0107ccf8 DEBUG_disp_box_object | f0 | vi1 vi2 vi3 vi4 vi15 | vi1 vi2 vi3 vi4 vi15
 0107cd98 DEBUG_disp_collision_attribute_info_extend | - | - | -
 0107ce88 DEBUG_disp_collision_name | f0 | f0 | -
 0107cf60 GAMEUTIL_increase_yaw_limit_extend | v0 f0 | f0 | -
@@ -1295,7 +1299,6 @@
 010848a8 reset_aim_angle_interp_cntrl | - | - | -
 010848b8 doit_aim_angle_interp_cntrl | - | - | -
 01084968 set_interp_param_aim_angle_interp_cntrl | - | - | -
-01084978 manager_sub_01084978 | v0 f0 | v0 | -
 01084a70 manager_sub_01084A70 | f0 | f0 | -
 01084c30 manager_sub_01084C30 | f0 | f0 | -
 01084de8 bgEnd | f0 | - | -

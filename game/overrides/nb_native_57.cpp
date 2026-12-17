@@ -4,6 +4,37 @@
 
 namespace nb
 {
+// SCRFuncSegmentLoadRequestByMyself (0x1452cd8)
+int32_t SCRFuncSegmentLoadRequestByMyself(int32_t n1, gptr<S7310> p1, uint32_t sp)
+{
+    tick(8);
+    const int32_t n2 = stagemanager_checkstageAlreadyLoadRequestedByStrptr(p1);
+    if (n2 != 0)
+        return n2;
+    float xd{};
+    return stagemanager_loadstageByStrptrWithTargetObjectAreaCenter(p1, n1, sp, xd);
+}
+
+// SCRFuncSegmentUnloadRequest (0x1452d30)
+int32_t SCRFuncSegmentUnloadRequest(gptr<S7310> p1, uint32_t sp)
+{
+    tick(8);
+    const int32_t n1 = stagemanager_checkstageAlreadyLoadRequestedByStrptr(p1);
+    if (n1 == 0)
+        return n1;
+    float xd{};
+    return stagemanager_unloadstageByStrptr(p1, sp, xd);
+}
+
+// SCRFuncSegmentLoadWait (0x1452d70)
+int32_t SCRFuncSegmentLoadWait(gptr<S7310> p1)
+{
+    const int32_t n1 = stagemanager_checkstageAlreadyLoadRequestedByStrptr(p1);
+    if (n1 != 0)
+        return n1;
+    return setLoadingCheckFunc(g::a_01365ab0, p1);
+}
+
 // SCRFuncSetPerceptionParam (0x1452db8)
 void SCRFuncSetPerceptionParam(int32_t n1, int32_t n2, uint32_t sp)
 {
@@ -3982,66 +4013,15 @@ int32_t SCRConditionLessHorseSpeed(int32_t n1, int32_t n2, int32_t n3, int32_t n
     return 0;
 }
 
-// SCRConditionCheckGameObjLwsPlayMode (0x14591a0)
-int32_t SCRConditionCheckGameObjLwsPlayMode(uint32_t n1, gptr<S9388> p1)
-{
-    const int32_t n2 = p1->i32_0000 & 0x3ffffu;
-    const uint32_t p2 = n2 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n2));
-    uint32_t p3{};
-    if (p2 == 0)
-        p3 = 0;
-    else
-        p3 = p2 == g::i32_001e0ed4 ? uint32_t(0) : uint32_t(at<int32_t>(p2 + 16));
-    if (p3 == 0)
-        return 0;
-    const int32_t n4 = at<int32_t>(p3 + 8);
-    if (n4 == 0)
-        return 0;
-    const uint32_t p4 = GetScriptAnimationClass(n4);
-    return (int32_t)((n1 ^ at<int8_t>(p4 + 868)) == 0);
-}
-
-// SCRConditionOverLengthXZPlayerFromGp (0x1459230)
-int32_t SCRConditionOverLengthXZPlayerFromGp(int32_t n1, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x1459250u);
-    const int32_t n2 = getGoalPointDataByAreaIdx(p1, at<int32_t>(p1 + 15504), at<int32_t>(p1 + 15500));
-    if (n2 == 0)
-        return n2;
-    const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x1459274u);
-    const uint32_t p3 = at<int32_t>(p2 + 308);
-    const float x2 = vusub(fin(at<float>(p3)), fin(at<float>(n2)));
-    const float x3 = vusub(fin(at<float>(p3 + 8)), fin(at<float>(n2 + 8)));
-    if (fin(x1) <= vusqrt(vuadd(vumul(x2, x2), vumul(x3, x3))))
-        return 1;
-    return 0;
-}
-
-// SCRConditionLessLengthXZPlayerFromGp (0x14592c8)
-int32_t SCRConditionLessLengthXZPlayerFromGp(int32_t n1, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x14592e8u);
-    const int32_t n2 = getGoalPointDataByAreaIdx(p1, at<int32_t>(p1 + 15504), at<int32_t>(p1 + 15500));
-    if (n2 == 0)
-        return n2;
-    const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x145930cu);
-    const uint32_t p3 = at<int32_t>(p2 + 308);
-    const float x2 = vusub(fin(at<float>(p3)), fin(at<float>(n2)));
-    const float x3 = vusub(fin(at<float>(p3 + 8)), fin(at<float>(n2 + 8)));
-    if (vusqrt(vuadd(vumul(x2, x2), vumul(x3, x3))) <= fin(x1))
-        return 1;
-    return 0;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::SCRFuncSegmentLoadRequestByMyself(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1452cd8u); e.si(2, nb::SCRFuncSegmentLoadRequestByMyself(e.i(4), e.i(10), e.i(29))); }
+void SCRFuncSegmentLoadRequestByMyself_0x1452cd8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncSegmentLoadRequestByMyself(m, c, r); }
+void lift_d1::SCRFuncSegmentUnloadRequest(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1452d30u); e.si(2, nb::SCRFuncSegmentUnloadRequest(e.i(10), e.i(29))); }
+void SCRFuncSegmentUnloadRequest_0x1452d30(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncSegmentUnloadRequest(m, c, r); }
+void a6ad::SCRFuncSegmentLoadWait(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1452d70u); e.si(2, nb::SCRFuncSegmentLoadWait(e.i(10))); }
+void SCRFuncSegmentLoadWait_0x1452d70(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRFuncSegmentLoadWait(m, c, r); }
 void a7ad::SCRFuncSetPerceptionParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1452db8u); nb::SCRFuncSetPerceptionParam(e.i(4), e.i(10), e.i(29)); }
 void SCRFuncSetPerceptionParam_0x1452db8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncSetPerceptionParam(m, c, r); }
 void lift_d1::SCRFuncChangeSegmentVariation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1452e48u); e.si(2, nb::SCRFuncChangeSegmentVariation(e.i(5), e.i(29))); }
@@ -4261,10 +4241,4 @@ void SCRConditionOverRandomVal_0x14590e0(uint8_t *m, R5900Context *c, PS2Runtime
 void a7ad::SCRConditionLessRandomVal(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1459118u); float r1; e.si(2, nb::SCRConditionLessRandomVal(e.i(4), e.f(12), e.i(29), r1)); e.sf(0, r1); }
 void SCRConditionLessRandomVal_0x1459118(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRConditionLessRandomVal(m, c, r); }
 void SCRConditionLessHorseSpeed_0x1459150(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1459150u); float r1; e.si(2, nb::SCRConditionLessHorseSpeed(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.i(29), r1)); e.sf(0, r1); }
-void lift_d1::SCRConditionCheckGameObjLwsPlayMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14591a0u); e.si(2, nb::SCRConditionCheckGameObjLwsPlayMode(e.i(5), e.i(11))); }
-void SCRConditionCheckGameObjLwsPlayMode_0x14591a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionCheckGameObjLwsPlayMode(m, c, r); }
-void a7ad::SCRConditionOverLengthXZPlayerFromGp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1459230u); e.si(2, nb::SCRConditionOverLengthXZPlayerFromGp(e.i(4), e.f(12), e.i(29))); }
-void SCRConditionOverLengthXZPlayerFromGp_0x1459230(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRConditionOverLengthXZPlayerFromGp(m, c, r); }
-void a7ad::SCRConditionLessLengthXZPlayerFromGp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14592c8u); e.si(2, nb::SCRConditionLessLengthXZPlayerFromGp(e.i(4), e.f(12), e.i(29))); }
-void SCRConditionLessLengthXZPlayerFromGp_0x14592c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRConditionLessLengthXZPlayerFromGp(m, c, r); }
 #endif

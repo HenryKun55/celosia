@@ -31,6 +31,8 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = 'nb_abi nb_ssa nb_decomp nb_apply nb_linked nb_unittest nb_check nb_reapply n5_hosts n5_blocking nb3_stubargs nb_handcalls'.split()
 DOCS = 'nb1_linked.txt nb1_excluded.txt nb1_dropped.txt n5_audit.txt n5_hosts.txt n5_blocking.txt'.split()
 HAND = 'nb_rt.h nb_rt.cpp nb_entry.h nb_host.h'.split()
+if os.environ.get('ZL7_VUX'):
+    HAND.append('nb_vx.h')  # (round ZL7: the VU0 lane helpers of ZL7_VUX's functions)
 
 
 def cp(src, dst_dir):
