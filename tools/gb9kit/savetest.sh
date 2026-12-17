@@ -1,7 +1,7 @@
 #!/bin/bash
 # savetest.sh <B> [steps] (round GB9): the memory card's save path in a real run. steps "save" / "load" (default both).
-# save: NB10's boss route (in_bossn2 / tp_bossn) with the save prompt answered YES (in_bosssave.txt: CROSS 1 500 VBlanks after
-#   st_boss_dead's 0x1466abc reads 2, then CROSS every 300 VBlanks, 10 times: the card screen, the file, the confirmations), tree gb9,
+# save: NB10's boss route (in_bossn2 / tp_bossn) with the save prompt answered YES (in_bosssave.txt, 1 500 VBlanks after
+#   st_boss_dead's 0x1466abc reads 2: CROSS "Yes", CROSS slot 1, CROSS the first file, UP + CROSS "Yes" at "Would you like to overwrite?" (its cursor starts on "No"), then CROSS every 400 VBlanks 4 times), tree gb9,
 #   2 400 s, KEEPCARD=1: the tree's card copy after the run -> runs/save_<B>/card.ps2 (the card is a copy of shared/cards/Mcd001-m7.ps2).
 # load: a Load Game boot (bl3.sh, tree gb9b) from that saved card (MCD=runs/save_<B>/card.ps2) to the shrine.
 # 240 MHz, muted, each Vita3K run under shared/v3klock.sh + one shared heavy slot (never nested: ZL2_SLOT=1), memcap V3K_CAP_MB 5 120.
