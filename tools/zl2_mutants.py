@@ -36,7 +36,12 @@ def body_span(text, name):
 
 def mutate(body):
     """(kind, new body) or None"""
-    m = re.search(r'\bif \(', body)
+    # round ZL6: ZL6_MUTSITE=k: the k-th `if (` (0 = the first, the old rule); with k > 0 a body with fewer is left without a mutant
+    k = int(os.environ.get('ZL6_MUTSITE', '0'))
+    ms = list(re.finditer(r'\bif \(', body))
+    m = ms[k] if k < len(ms) else None
+    if k and not m:
+        return None
     if m:
         i, depth = m.end(), 1
         while depth and i < len(body):
@@ -64,6 +69,10 @@ def mutate(body):
     m = re.search(r'= (0x[0-9a-f]+|\d+)(ull|u)?;', body)
     if m:
         return 'literal %s + 1' % m.group(1), body[:m.end(2) if m.group(2) else m.end(1)] + ' + 1' + body[m.end(2) if m.group(2) else m.end(1):]
+    # round ZL6: (7) the function's first parameter passed on to a call plus one (the string routines atof / strtod / strtodf)
+    m = re.search(r'\bn1\b(?= *[,)])', body)
+    if m:
+        return 'argument n1 + 1', body[:m.end()] + ' + 1' + body[m.end():]
     return None
 
 

@@ -259,7 +259,7 @@ def main():
         print('\n'.join(bad[:8]))
         return 1
     exe = os.path.join(a.out, 'ut')
-    r = subprocess.run(['clang++', '-o', exe] + (['-fprofile-instr-generate'] if COV else []) + objs, capture_output=True, text=True)
+    r = subprocess.run(['clang++', '-o', exe] + (['-fprofile-instr-generate'] if COV else ['-Wl,-U,___llvm_profile_write_file', '-Wl,-U,___llvm_profile_set_filename']) + objs, capture_output=True, text=True)
     if r.returncode:
         print(r.stderr[-6000:])
         return 1
@@ -471,6 +471,7 @@ static volatile sig_atomic_t g_inCall = 0;
 static const int g_callms = [] { const char *e = std::getenv("NBUT_CALLMS"); return e && *e ? std::atoi(e) : 0; }();
 static void onSlow(int) { if (g_inCall) siglongjmp(g_jb, 1); }
 static const bool g_wide = [] { const char *e = std::getenv("NBUT_WIDE"); return e && e[0] == '1'; }(); // (round ZL6)
+static const bool g_mag = [] { const char *e = std::getenv("NBUT_MAG"); return e && e[0] == '1'; }(); // (round ZL6)
 // round ZL6 (docs/decomp_zl6.md section 3): NBUT_STR=1: half the synthetic calls get text in two argument registers (the same bytes on both
 // sides, at 0x1F00000 / 0x1F01000): numbers as strtod reads them and printf formats, so the string routines' branches are walked
 static const bool g_str = [] { const char *e = std::getenv("NBUT_STR"); return e && e[0] == '1'; }();
@@ -489,6 +490,22 @@ static int mkstr(char *s, int cap)
             if (rnd() % 3 == 0) put("+-"[rnd() % 2]);
             const int r = rnd() % 16;
             if (r == 0) { const char *w[] = {"inf", "INF", "nan", "NaN", "infinity", "0x1f", "0X", "."}; for (const char *q = w[rnd() % 8]; *q; ++q) put(*q); break; }
+            if (g_mag && r == 1) // (round ZL6, NBUT_MAG=1: the double's edges: subnormals, the largest, halfway cases, 17+ digits)
+            {
+                const char *w[] = {"2.2250738585072014e-308", "2.2250738585072011e-308", "4.9406564584124654e-324", "2.4703282292062327e-324",
+                                   "2.4703282292062328e-324", "1.7976931348623157e308", "1.7976931348623158e308", "1.7976931348623159e308",
+                                   "9007199254740993", "9007199254740992.5", "123456789012345678901234567890", "1e23", "8.98846567431158e307",
+                                   "0.000000000000000000000000000001", "1e-400", "1e400", "5e-324", "1e-320", "1.5e-316", "0.5", "1.0000000000000002",
+                                   "0.99999999999999989", "4503599627370496.5", "4503599627370497.5", "2.225073858507201e-308", "3.4028235e38"};
+                for (const char *q = w[rnd() % 26]; *q; ++q) put(*q);
+                break;
+            }
+            if (g_mag && r == 2) // (round ZL6, NBUT_MAG=1: 1 to 25 digits with an exponent near the double's range ends)
+            {
+                digits(1); if (rnd() % 2) { put('.'); digits(rnd() % 25); }
+                put('e'); put("+-"[rnd() % 2]); const int e = 280 + rnd() % 60; put((char)('0' + e / 100)); put((char)('0' + e / 10 % 10)); put((char)('0' + e % 10));
+                break;
+            }
             digits(rnd() % 4 == 0 ? rnd() % 30 : rnd() % 6);
             if (rnd() % 2) { put('.'); digits(rnd() % 4 == 0 ? rnd() % 30 : rnd() % 6); }
             if (rnd() % 3 == 0) { put("eE"[rnd() % 2]); if (rnd() % 2) put("+-"[rnd() % 2]); digits(rnd() % 5 == 0 ? 3 + rnd() % 3 : rnd() % 3); }
@@ -700,6 +717,22 @@ int main(int argc, char **argv)
                                     const uint32_t up = rnd() % 4 == 0 ? (uint32_t)(rnd() % 16) : rnd() % 4 == 0 ? 0xFFFFFFFFu - (uint32_t)(rnd() % 16) : (uint32_t)rnd();
                                     SET_GPR_U64(&c, g, (uint64_t)up << 32 | GPR_U32(&c, g));
                                 }
+                        if (g_mag && rnd() % 4) // (round ZL6: NBUT_MAG=1: 64-bit numbers of every size in a0..a3, and pairs that share
+                            for (int g = 4; g < 8; ++g) // their upper word or their top bits: the long-division routines' every step)
+                            {
+                                uint64_t v = ((uint64_t)rnd() << 32 | (uint32_t)rnd()) >> (rnd() % 64);
+                                switch (rnd() % 8)
+                                {
+                                case 0: v = 0 - v; break;
+                                case 1: if (g > 4) v = GPR_U64(&c, g - 1) + (uint64_t)((int)(rnd() % 7) - 3); break;
+                                case 2: if (g > 4) v = (GPR_U64(&c, g - 1) & 0xFFFFFFFF00000000ull) | (uint32_t)rnd(); break;
+                                case 3: if (g > 4) v = GPR_U64(&c, g - 1) >> (rnd() % 33) | (uint64_t)(rnd() % 2) << 63; break;
+                                case 4: v = (uint64_t)1 << (rnd() % 64); if (rnd() % 2) v -= 1; break;
+                                case 5: v = (uint64_t)(0xFFFF0000u | (rnd() % 0x10000u)) << (rnd() % 33); break;
+                                default: break;
+                                }
+                                SET_GPR_U64(&c, g, v);
+                            }
                         for (int g = 0; g < 32; ++g) c.f[g] = (float)((int)(rnd() % 4000) - 2000) / 64.0f;
                         SET_GPR_U32(&c, 28, 0x141d70u); SET_GPR_U32(&c, 29, 0x1FE0000u); SET_GPR_U32(&c, 31, 4u);
                         for (int g = 1; g < 32; ++g) // (round NB6: VU0 lanes in, the same on both sides)
@@ -751,6 +784,7 @@ int main(int argc, char **argv)
         if (r.st.bad) { ++fb; recbad += r.recs > 0; }
         if (r.state != 2) { ++dead; std::printf("STOPPED %08x %s after %llu calls (%s): %s, signal %d\n", kFns[k].addr, kFns[k].name, (unsigned long long)r.st.calls, r.recs ? "recorded" : "synthetic", r.st.side == 1 ? "in the generated body" : r.st.side == 2 ? "IN THE NATIVE" : "between", r.sig); }
         if (r.slow) std::printf("SLOW %08x %s %d synthetic calls abandoned after NBUT_CALLMS=%d ms (not compared)\n", kFns[k].addr, kFns[k].name, r.slow, g_callms); // (round ZL6)
+        std::printf("CALLS %08x %s %llu compared, %d of them on hardware or unaligned addresses (left out), %d slow (not compared), %llu bad\n", kFns[k].addr, kFns[k].name, (unsigned long long)r.st.calls, r.hw, r.slow, (unsigned long long)r.st.bad); // (round ZL6: per function)
         if (r.st.maxrel > 1e-6) std::printf("FLOAT %08x %s max rel %.2e\n", kFns[k].addr, kFns[k].name, r.st.maxrel);
         if (r.st.fdiff) std::printf("FDIFF %08x %s %llu float words in %llu calls, max rel %.2e\n", kFns[k].addr, kFns[k].name, (unsigned long long)r.st.fdiff, (unsigned long long)r.st.calls, r.st.maxrel); // (round ZL2)
     }
