@@ -128,6 +128,7 @@
   *(.text._ZN15decomp_prefetch13aheadWalkDispEPKhj .text.hot._ZN15decomp_prefetch13aheadWalkDispEPKhj)
   *(.text._ZN12_GLOBAL__N_19GlBackend9drawMultiEPKyjPKfRKN15native_renderer9DrawStateE .text.hot._ZN12_GLOBAL__N_19GlBackend9drawMultiEPKyjPKfRKN15native_renderer9DrawStateE)
   *(.text._ZN7ik_quat24calcNodeQuaternionWithIKEPhP12R5900ContextP10PS2Runtime .text.hot._ZN7ik_quat24calcNodeQuaternionWithIKEPhP12R5900ContextP10PS2Runtime)
+  *(.text._ZN7ik_quat6ikStepEN8host_kit6ThreadENS0_5BlockEjjjj .text.hot._ZN7ik_quat6ikStepEN8host_kit6ThreadENS0_5BlockEjjjj)
   *(.text._ZN10chara_ctrl4stepEPhP12R5900ContextP10PS2Runtime .text.hot._ZN10chara_ctrl4stepEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN12decomp_lightL8execImplEPhP12R5900ContextP10PS2Runtimeb .text.hot._ZN12decomp_lightL8execImplEPhP12R5900ContextP10PS2Runtimeb)
   *(.text._ZN7lift_d123SetLayoutClassScaleElemEPhP12R5900ContextP10PS2Runtime .text.hot._ZN7lift_d123SetLayoutClassScaleElemEPhP12R5900ContextP10PS2Runtime)
