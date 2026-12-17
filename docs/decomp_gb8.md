@@ -158,7 +158,7 @@ The card proof was rerun with that generator (chk/cardf.out).
 
 ## 5. grand_total
 
-`tools/grand_total.py --rev HEAD --runner build/runner`: **365 243 -> 361 937** (-3 306).
+`tools/grand_total.py --rev HEAD --runner build/runner`: **365 243 -> 361 936** (-3 307).
 
 | part | gb7 | gb8 | change |
 |---|---:|---:|---:|
