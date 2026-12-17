@@ -92,6 +92,10 @@ EXACT = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL2_EXACT',
 # round ZL7 (docs/decomp_zl7.md section 2): ZL7_VUX=<file>[,<file>...] (hex addresses): these functions' VU0 macro operations are written with
 # game/overrides/nb_vx.h (nb::vx::add ...: the recompiler's own lane arithmetic, clamps included), their operands taken as they are (no fin)
 VUX = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL7_VUX', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}
+# round ZL7 (docs/decomp_zl7.md section 3): ZL7_LT0=1 (default): in the functions of ZL7_NEW, bltz / bgez / blez / bgtz of a 64-bit value test its low
+# word (int32_t), as the recompiler's text does (RC_S32(rc) < 0); the (int64_t) test read bit 63, a different branch where the upper word is not
+# the low word's sign (manager_sub_011214D0's a2, synthetic call 8 of ut-p5). The zl6 natives keep their text (ZL7_FREEZE); 0: the old test
+LT0 = {int(l.split()[0], 16) for l in open(os.environ['ZL7_NEW']) if l.strip() and l[0] != '#'} if os.environ.get('ZL7_LT0', '1') == '1' and os.environ.get('ZL7_NEW') else set()
 
 
 def ends(body):
@@ -1315,7 +1319,7 @@ class Func:
             return ('%s %s %s' % (s.par(x, 10), sym, s.par(y, 10)), 9, 'b')
         if op in ('le0', 'gt0', 'lt0', 'ge0'):
             sym = {'le0': '<=', 'gt0': '>', 'lt0': '<', 'ge0': '>='}[op]
-            if s.width(a[0]) == 64:
+            if s.width(a[0]) == 64 and s.f.addr not in LT0:
                 return ('(int64_t)%s %s 0' % (s.par(s.asl(a[0]), 15), sym), 10, 'b')
             return ('%s %s 0' % (s.par(s.asi(s.low(a[0])), 10), sym), 10, 'b')
         if op == 'not':

@@ -222,7 +222,18 @@ def main():
     # body whose range holds it)
     h.append('static const struct { uint32_t a, e; PS2Runtime::RecompiledFunction f; } kUtFind[] = {%s};' % ', '.join(
         '{0x%xu, 0x%xu, &::%s}' % (x, P.fns[x].end if x in P.fns else x + 4, n) for x, n in utf))
-    h.append('PS2Runtime::RecompiledFunction utFind(uint32_t t) { const size_t N = sizeof kUtFind / sizeof kUtFind[0]; size_t lo = 0, hi = N; while (lo < hi) { const size_t m = (lo + hi) / 2; '
+    if DYN:
+        # (round ZL7: the placeholder 0x1b7b60, nb_abi.PLACEHOLDER: a jal the game's linker writes before the module runs. Its target is
+        # not in the ELF; the placeholder's own body (the kernel's unresolved-import handler, 0x1b7798) is never what the game runs there
+        # and does not keep the callee-saved registers, so the harness models the linked function as an ABI one: v0 / f0 from its
+        # first argument (a0, f12: what every site sets; which others a linked function reads the harness does not know, and natives pass 0
+        # where the linked function's interface has no argument), every other register and the memory kept. Both sides reach it the same way: the generated jal through utFind, the
+        # native's slot::dyn(linkjal<pc>()) through utFind)
+        h.append('static void utPlaceholder(uint8_t *, R5900Context *c, PS2Runtime *) { uint32_t fb; std::memcpy(&fb, &c->f[12], 4); '
+                 'const uint32_t h = (GPR_U32(c, 4) * 0x9E3779B1u ^ fb * 0x85EBCA77u) * 0xC2B2AE3Du; '
+                 'Ps2SetGpr64(c, 2, (h & 3) == 0 ? 0ull : (uint64_t)(int64_t)(int32_t)(h >> 2)); c->f[0] = c->f[12] * 0.5f + 1.0f; }')
+    h.append(('PS2Runtime::RecompiledFunction utFind(uint32_t t) { %sconst size_t N' % ('if (t == 0x1b7b60u) return &utPlaceholder; ' if DYN else '')) +
+             ' = sizeof kUtFind / sizeof kUtFind[0]; size_t lo = 0, hi = N; while (lo < hi) { const size_t m = (lo + hi) / 2; '
              'if (kUtFind[m].a <= t) lo = m + 1; else hi = m; } return lo > 0 && t < kUtFind[lo - 1].e ? kUtFind[lo - 1].f : nullptr; }')
     h.append('static const UtFn kFns[] = {')
     nat = []
@@ -504,6 +515,9 @@ static const int g_str = [] { const char *e = std::getenv("NBUT_STR"); return e 
 static const std::vector<std::string> g_strfile = [] { std::vector<std::string> v; const char *e = std::getenv("NBUT_STRFILE"); if (!e || !*e) return v;
     FILE *f = std::fopen(e, "r"); char line[512]; while (f && std::fgets(line, sizeof line, f)) { std::string t = line; while (!t.empty() && (t.back() == '\n' || t.back() == '\r')) t.pop_back(); if (!t.empty() && t[0] != '#') v.push_back(t); } if (f) std::fclose(f); return v; }();
 static const int g_strreg = [] { const char *e = std::getenv("NBUT_STRREG"); return e && *e ? std::atoi(e) : 0; }();
+// round ZL7: NBUT_STRPTR=<r>[,<r>...]: with the texts, these registers hold aligned words of RAM of their own (0x1F02000 + 0x100 * i, zeroed): a
+// reentrancy structure / an end pointer the function writes (_strtod_r's a0 / a2), not a random word that leaves the call out (hardware, unaligned)
+static const std::vector<int> g_strptr = [] { std::vector<int> v; const char *e = std::getenv("NBUT_STRPTR"); while (e && *e) { v.push_back(std::atoi(e)); e = std::strchr(e, ','); if (e) ++e; } return v; }();
 static int mkstr(char *s, int cap)
 {
     int n = 0;
@@ -607,6 +621,13 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
             std::memcpy(A + at, s, (size_t)n + 1); std::memcpy(B + at, s, (size_t)n + 1);
             const int r = k == 0 && g_strreg ? g_strreg : 4 + (int)(rnd() % 4);
             SET_GPR_U32(&a, r, at); SET_GPR_U32(&b, r, at);
+            if (k == 1)
+                for (size_t i = 0; i < g_strptr.size(); ++i)
+                {
+                    const uint32_t p = 0x1F02000u + 0x100u * (uint32_t)i;
+                    std::memset(A + p, 0, 0x100); std::memset(B + p, 0, 0x100);
+                    SET_GPR_U32(&a, g_strptr[i], p); SET_GPR_U32(&b, g_strptr[i], p);
+                }
         }
     g_sp = 0x000F0000u; // (the kernel's own memory: nothing of the game's is there; left out of the comparison)
     fpmode();

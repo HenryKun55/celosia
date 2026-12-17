@@ -1,5 +1,5 @@
-# round ZL6 (docs/decomp_zl6.md): NB6_SKIPLIST of the final apply: ZL5's list (docs/zl5_skip.txt, with ZL4's) plus the functions ZL6 made
-# convertible that stay lifted (the reason on each line)
+# round ZL7 (docs/decomp_zl7.md): NB6_SKIPLIST of the final apply: ZL6's list (docs/zl6_skip.txt) without _strtod_r and the VU0 functions
+# ZL7 proved, plus the functions ZL7 made convertible that stay lifted (the reason on each line)
 013e1190 gamecore_sub_013E1190   differ (synthetic: a pointer word, a FLT_MAX word)
 0012b018 sub_0012B018            mutant not caught (776 synthetic calls, no difference)
 011490f8 mcManager               no call reached the comparison (the generated body stops on synthetic arguments; not recorded)
