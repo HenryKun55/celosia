@@ -154,7 +154,18 @@ The art comparison uses art_local, copied from another worktree with its md5s ch
 | gb7a.elf | 22f6c193ae575642de21415ee8bedf57 |
 | gb7a.eboot | 7478b9a2d929a3df68c45b0f3a4f957b |
 
-@VITA3K@
+**Vita3K** (240 MHz, muted, own trees ../vita3k-celosia-gb7 / -gb7b, V3K_CAP_MB 5 120, each run under shared/v3klock.sh). The
+order allowed two runs: the boss route and one Load Game boot. No A/B was run.
+
+| run | result |
+|---|---|
+| boss_gb7a | Booted on try 1 and ran 2 405 s (frame 69 858). Valus was found at frame 5 361 and its handle went 0 at frame 28 920 (the kill). The sheets show the climb on the fur, the stab, the light, the save prompt, the shrine cutscene and Wander at the altar. 0 Unhandled, 0 x1dead, 0 floor, 0 Vita3K crashes. |
+| bl3_gb7a_1_1 | Load Game boot OK: memory card menu, then the shrine. 0 Unhandled, 0 x1dead, 0 stalls; load max 12.3 s. |
+| heap_gate | Both OK. Alloc fails 0; arena peak 94.9 MB (boss) and 84.9 MB (boot). |
+| fcheck | Flight recorders have no gaps. |
+
+The first pass ran nothing because the kit's scripts had lost their exec bit (`./one.sh: Permission denied`). mkkit.sh now sets it,
+and the rerun above is the one counted.
 
 ## 7. What is left
 
