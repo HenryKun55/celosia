@@ -1555,6 +1555,7 @@ texTransResolve_0x10a54f0
 tickProcSound_0x1cb2c0
 unload_npe_file_main_0x1140730
 unload_npe_file_sub_0x1140738
+updateDamageGeo_0x1107420
 updateGameLightGeo_0x110b648
 updateObjectGeo_0x1103fc8
 updateParticleGeo_0x1104368
