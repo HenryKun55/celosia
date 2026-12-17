@@ -40,11 +40,12 @@ OTHER_STUBS = {
 }
 
 MUTANTS = {  # (text, replacement) in root_dyn.cpp
+    # (the first 3 / 4 / 21 / 22 survived as equivalent: the angle's rounding order before the 16-bit truncation, an index bit the
+    #  game's handles never set, the mode words' sign extension of small values, a vf6 written again before any read; replaced)
     1: ('        constexpr uint64_t kNoSlide = 0x9000ull << 19, kBits = 0x14000000ull;', '        constexpr uint64_t kNoSlide = 0x9000ull << 19, kBits = 0x1C000000ull;'),
     2: ('            if (g.word(u + 4u) == 0u && kind == kNoSlide)', '            if (g.word(u + 4u) == 0u || kind == kNoSlide)'),
-    3: ('                const float turns = fdiv(fmul(fmul(g.flt(root + 0x50u), t.f(12)), fromBits(0x47000000u)), fromBits(0x40490FDAu));',
-        '                const float turns = fmul(fdiv(fmul(g.flt(root + 0x50u), t.f(12)), fromBits(0x40490FDAu)), fromBits(0x47000000u));'),
-    4: ('                const uint32_t idx = (packed >> 18) & 0xFFFu;', '                const uint32_t idx = (packed >> 18) & 0x7FFu;'),
+    3: ('                t.set(5, static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(w))));', '                t.set(5, w);'),
+    4: ('                    const uint32_t stride = g.word(hdr + 0xCu);', '                    const uint32_t stride = g.word(hdr + 0x8u);'),
     5: ('                quatMulAt(g, sp, s2, s2);', '                quatMulAt(g, s2, sp, s2);'),
     6: ('                        at = s4 + (idx << 4);\n                        if (at == 0u)', '                        at = s4 + (idx << 4);\n                        if (at == 1u)'),
     7: ('            subXyz(t, g, s1 + 0xB40u, sp, sp + 0x10u);', '            subXyz(t, g, s1 + 0xB40u, sp + 0x20u, sp + 0x10u);'),
@@ -61,8 +62,8 @@ MUTANTS = {  # (text, replacement) in root_dyn.cpp
     18: ('                v0 = sx(static_cast<uint32_t>(before));', '                v0 = static_cast<uint32_t>(before) & 0xFFu;'),
     19: ('        else if (before != 0)\n            g.byte(s1 + 0x10A4u, 1u);', '        else\n            g.byte(s1 + 0x10A4u, 1u);'),
     20: ('        t.setF(20, t.f(13));', '        t.setF(20, t.f(12));'),
-    21: ('            path = mode != sx(g.word(t.linked(0x010DAE8Cu, 0x010DB078u))) ? 2 : 1;', '            path = mode != g.word(t.linked(0x010DAE8Cu, 0x010DB078u)) ? 2 : 1;'),
-    22: ('            t.vf(5) = v5;\n            t.vf(6) = v6;\n            g.q(tmp, v5);', '            t.vf(5) = v5;\n            g.q(tmp, v5);'),
+    21: ('        const uint64_t modeA = sx(g.word(t.linked(0x010DAE34u, 0x010DAE74u)));', '        const uint64_t modeA = sx(g.word(t.linked(0x010DAE80u, 0x010DAE84u)));'),
+    22: ('        n = sel<1>(n, vaddK<1, 1>(n, bc<3>(n)));\n', ''),
 }
 
 WORLD = r'''

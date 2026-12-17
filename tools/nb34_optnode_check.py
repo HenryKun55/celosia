@@ -45,7 +45,8 @@ MUTANTS = {  # (text, replacement) in option_node.cpp
     7: ('                const uint32_t local = (node << 4) + cl->localPossL;', '                const uint32_t local = (node << 4) + cl->localPoss;'),
     8: ('                g.q(rotOut, t.vec(3));', '                g.q(rotOut, g.q(v0 + 16u));'),
     9: ('                g.q(rotOut, quatMul(g.q(cls + 0x80u), fr->localRot));', '                g.q(rotOut, quatMul(fr->localRot, g.q(cls + 0x80u)));'),
-    10: ('            if (parent > 0 && optionBit != 0u)', '            if (parent >= 0 && optionBit != 0u)'),
+    # (the first 10, parent >= 0, is equivalent: bit 16 set makes the parent >= 0x10000; replaced)
+    10: ('                s.s[1] = sx(sp + 0x30u);', '                s.s[1] = sx(sp + 0x20u);'),
     11: ('                t.set64(8, s.s[3] & 0xFFFFFFFFFFFEFFFFull);', '                t.set64(8, s.s[3] & 0xFFFFFFFFull);'),
     12: ('                g.q(posOut, quatPoint(t, g, sp + 0x10u, sp + 0x30u, sp + 0x20u));', '                g.q(posOut, quatPoint(t, g, sp + 0x10u, sp + 0x20u, sp + 0x30u));'),
     13: ('                else if (cl->matsMade != 0)', '                else if (cl->matsMade > 0)'),

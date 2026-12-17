@@ -561,6 +561,8 @@ static bool inWorld(uint32_t a, uint32_t n)
 }
 static uint64_t g_calls;
 static bool g_bench;
+struct Runaway {};
+static unsigned g_runaway;
 // an animation's channel count is never a vector's lane (a float there is a count of ~10^9 channels: a run that never ends)
 static bool holdsCount(uint32_t a) { a &= ~15u; return (a == (g_anims[0] & ~15u)) || (a == (g_anims[1] & ~15u)); }
 static void calleeStub(uint8_t *ram, R5900Context *c, uint32_t target, uint32_t ra, uint32_t sp)
@@ -571,6 +573,7 @@ static void calleeStub(uint8_t *ram, R5900Context *c, uint32_t target, uint32_t 
         SET_GPR_U64(c, 2, v0); c->f[0] = 0.5f; return;
     }
     std::vector<uint64_t> &L = *g_log;
+    if (L.size() > 400000) throw Runaway{}; // (a hazard write made a count of ~10^9: both sides stop at the same call, compared as they are)
     const size_t start = L.size();
     L.push_back(0xCA11000000000000ULL | target);
     L.push_back(ra); L.push_back(sp);
@@ -648,7 +651,7 @@ static void runSide(int side, Body fn, R5900Context &c, std::vector<uint64_t> &l
 {
     setup(c);
     g_log = &log;
-    fn(g_ram[side], &c, &g_rt);
+    try { fn(g_ram[side], &c, &g_rt); } catch (const Runaway &) { log.push_back(0xDEADDEADDEADDEADULL); ++g_runaway; }
 }
 static bool cmpRegion(uint32_t lo, uint32_t hi, const char *what, uint32_t cs)
 {
@@ -778,6 +781,7 @@ int main(int argc, char **argv)
         if (c[0].pc != c[1].pc) { ok = false; std::printf("DIFF fn %d case %d: pc\n", g_fn, cs); }
         if (!ok) { ++bad[g_fn]; std::memcpy(g_ram[1], g_ram[0], PS2_RAM_SIZE); if (bad[0] + bad[1] + bad[2] + bad[3] > 40) break; }
     }
+    std::printf("RUNAWAY %u cases stopped at ~4 700 guest calls (400 000 record words) (both sides at the same call)\n", g_runaway / 2);
     std::printf("RESULT %u %u %u %u %u %u %u %u %u %u\n", done[0], bad[0], done[1], bad[1], done[2], bad[2], done[3], bad[3], calls, hazard);
     return 0;
 }
@@ -891,6 +895,8 @@ def main():
     for o in outs:
         for line in o.splitlines():
             if line.startswith('DIFF'):
+                print(line)
+            elif line.startswith('RUNAWAY') and not line.startswith('RUNAWAY 0 '):
                 print(line)
             elif line.startswith('RESULT'):
                 tot = [x + int(y) for x, y in zip(tot, line.split()[1:])]
