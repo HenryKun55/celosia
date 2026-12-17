@@ -762,6 +762,7 @@ gamecore_sub_01422710_0x1422710
 gamecore_sub_01422A28_0x1422a28
 gamecore_sub_014274A8_0x14274a8
 gamecore_sub_01427AD8_0x1427ad8
+gamecore_sub_014307E8_0x14307e8
 gameflowSetPos_0x13522a0
 getAmbientColorC_0x1091e30
 getBlendLastMotion_0x10b28e0
@@ -890,6 +891,7 @@ iosGetArbitraryUpVectorElement_0x1be8f0
 iosGetCurrentMatrixTrans_0x1b8ca8
 iosGetCurrentMatrix_0x1b8c90
 iosGetField_0x1c28b0
+iosGetMatrixFromDirPosi_0x1133888
 iosGetRandom_0x1be7e8
 iosGetReflectVector_0x1be8b0
 iosGetScaleInverseVector_0x1be980
@@ -966,6 +968,7 @@ isysGroupForFirst_0x1c7110
 isysGroupForNextForce_0x1c7758
 isysGroupForNext_0x1c76d0
 isysLetterObjDiscardLetterAll_0x1c82d8
+isysMoveModuleObj_0x1b4c20
 isysObjSignalSema_0x1c7a90
 isysObjWaitSema_0x1c7a18
 isysRequestDeleteObj_0x1c7548
