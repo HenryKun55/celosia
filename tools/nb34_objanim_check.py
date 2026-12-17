@@ -892,6 +892,7 @@ def main():
                 for l in unrun[:80]:
                     print('  ' + l.rstrip())
     tot = [0] * 10
+    ended = 0  # (a job that dies, e.g. a mutant that crashes the driver, prints no RESULT: counted as a difference)
     for o in outs:
         for line in o.splitlines():
             if line.startswith('DIFF'):
@@ -900,6 +901,7 @@ def main():
                 print(line)
             elif line.startswith('RESULT'):
                 tot = [x + int(y) for x, y in zip(tot, line.split()[1:])]
+                ended += 1
     names = ('execObjectAnimation', 'updateObjectGeo', 'getObjectAnimationFloatFrame', 'directNodeQuatPos')
     for i in range(4):
         if tot[2 * i]:
@@ -907,6 +909,9 @@ def main():
     bad = tot[1] + tot[3] + tot[5] + tot[7]
     print('%d guest calls (%d cases with callee hazard writes)' % (tot[8], tot[9]))
     print('nb34_objanim_check%s: %d cases, %d differ' % (' (mutant %d)' % a.mutant if a.mutant else '', tot[0] + tot[2] + tot[4] + tot[6], bad))
+    if ended < len(outs):
+        print('%d of %d jobs died before their RESULT line' % (len(outs) - ended, len(outs)))
+        sys.exit(1)
     sys.exit(1 if bad else 0)
 
 

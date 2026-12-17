@@ -649,12 +649,14 @@ def main():
                 for l in unrun[:80]:
                     print('  ' + l.rstrip())
     tot = [0] * 6
+    ended = 0  # (a job that dies, e.g. a mutant that crashes the driver, prints no RESULT: counted as a difference)
     for o in outs:
         for line in o.splitlines():
             if line.startswith('DIFF'):
                 print(line)
             elif line.startswith('RESULT'):
                 tot = [x + int(y) for x, y in zip(tot, line.split()[1:])]
+                ended += 1
     names = ('slideExceptionJudge', 'rootDynamicsAfter')
     for i in range(2):
         if tot[2 * i]:
@@ -662,6 +664,9 @@ def main():
     bad = tot[1] + tot[3]
     print('%d guest calls (%d cases with callee hazard writes)' % (tot[4], tot[5]))
     print('nb34_rootdyn_check%s: %d cases, %d differ' % (' (mutant %d)' % a.mutant if a.mutant else '', tot[0] + tot[2], bad))
+    if ended < len(outs):
+        print('%d of %d jobs died before their RESULT line' % (len(outs) - ended, len(outs)))
+        sys.exit(1)
     sys.exit(1 if bad else 0)
 
 

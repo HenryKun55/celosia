@@ -503,15 +503,20 @@ def main():
                 for l in unrun[:80]:
                     print('  ' + l.rstrip())
     tot = [0] * 4
+    ended = 0  # (a job that dies, e.g. a mutant that crashes the driver, prints no RESULT: counted as a difference)
     for o in outs:
         for line in o.splitlines():
             if line.startswith('DIFF'):
                 print(line)
             elif line.startswith('RESULT'):
                 tot = [x + int(y) for x, y in zip(tot, line.split()[1:])]
+                ended += 1
     print('  %-28s %6d cases, %d differ' % ('optionNode', tot[0], tot[1]))
     print('%d guest calls (%d cases with callee hazard writes)' % (tot[2], tot[3]))
     print('nb34_optnode_check%s: %d cases, %d differ' % (' (mutant %d)' % a.mutant if a.mutant else '', tot[0], tot[1]))
+    if ended < len(outs):
+        print('%d of %d jobs died before their RESULT line' % (len(outs) - ended, len(outs)))
+        sys.exit(1)
     sys.exit(1 if tot[1] else 0)
 
 
