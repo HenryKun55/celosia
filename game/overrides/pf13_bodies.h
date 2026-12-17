@@ -13,6 +13,7 @@
 #include "decomp_group.h"
 #include "lift_decls.h"
 #include "z2_native.h"
+#include "pf13_charclass.h" // round NB31
 
 namespace decomp_group
 {
@@ -191,8 +192,9 @@ namespace pf13::d
     // in the slot; this body's core was D2's groupNextForceCore, the one NB22 found not provable, and its guard named
     // groupForNextForceSw, which no slot holds any more. kGroupForce stays in pf13_targets.inc (SOTC_PF13_GROUPFORCE does nothing).
 
-    // ---- GetCharacterClass (0x10c0a70; slot: dc2::entryCharacterClassSw -> entryCharacterClassD1) ----------------------
-    // characterClassD1Core: the object + 0x90 for the type bytes 9 / 0x16, else 0 (dc2_chara.cpp); only v0 written.
+    // ---- GetCharacterClass (0x10c0a70; slot: dc2::entryCharacterClassSw -> leaves_core::characterClass since NB22) ------
+    // pf13_charclass.h (round NB31): the slot's own body, v0 / v1 / a0 / a1 as the MIPS writes them (PF13's D1 core wrote v0
+    // only: NB30's check found v1 differing in every call).
     __attribute__((always_inline)) inline bool GetCharacterClass(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra, uint32_t &ret)
     {
         constexpr uint32_t kT = 0x010C0A70u;
@@ -203,15 +205,7 @@ namespace pf13::d
         Ps2SetGpr64(c, 4, nb::sx64(a0));
         run<true>(
             k, kCharClass, &dc2::entryCharacterClassSw, static_cast<uint32_t>(k.sp0),
-            [&]() -> bool
-            {
-                if (!d1::on() || a0 + 8u >= PS2_RAM_SIZE)
-                    return false;
-                const uint8_t type = d1::Mem{g_ps2gmRdram}.get<uint8_t>(a0 + 8u);
-                SET_GPR_S32(c, 2, static_cast<int32_t>((type == 9u || type == 0x16u) ? a0 + 0x90u : 0u));
-                c->pc = k.back;
-                return true;
-            },
+            [&]() -> bool { return charClassBody(g_ps2gmRdram, c, k.rt, a0, k.back); },
             noWindows);
         r_f0 = c->f[0];
         r_v1 = Ps2GprU32(c, 3);
