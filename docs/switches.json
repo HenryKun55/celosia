@@ -8217,19 +8217,6 @@
    "docs/decomp.md"
   ]
  },
- "SOTC_IK80_LOG": {
-  "class": "D",
-  "default_now": "unset (off)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "game/overrides/decomp_ikquat.cpp"
-  ],
-  "round": "r80",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "role": "switch",
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
  "SOTC_IMM128": {
   "class": "A",
   "default_now": "on (switch table)",
