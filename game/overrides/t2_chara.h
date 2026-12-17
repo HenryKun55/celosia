@@ -199,20 +199,8 @@ namespace t2
     // the vertices (16 floats a vertex: the position at +12 floats... see t2_cloth.cpp; rowStride floats a row).
     void clothMesh(const Cloth &c, const ClothRows &r, float *vertices, int rowStride);
 
-    // The strand solver (Wander's mantle): the strands relaxed in pairs, the two anchor frames on bones 10 and 0, the
-    // third frame when the second anchor is in front, the walk's length keep and cylinder pushes. sinTable: the quarter
-    // wave (0x4001 floats, 1/65536 turns). Returns the anchor vector's y as the solver leaves it (the global it writes).
-    struct StrandIn
-    {
-        const float *bone10, *bone0; // 16 floats each
-        float anchor[4];             // the global anchor vector (its y replaced by the solver)
-        float relA[4], relB[4];      // the third frame's two axis vectors
-        float axisZ[4], axisY[4];    // GetQuaternionByAxisDirZY's reference axes
-        float len0, len1, y0, y1;
-        int16_t scale, angle0, angle1;
-        const float *sinTable;
-    };
-    float strands(const Cloth &c, float *const *pos, const StrandIn &in);
+    // (Round NB30: T2's copy of the strand solver is gone. The driver's kStrands case calls ClothDynIn::strands, which the
+    // boundary (t2b_cloth.inc) points at the one solver, y2::strand::solve (y2_strands.h): the PS2 function's own bits.)
 
     // ---- the rest of the cloth driver (round T2c; t2_cloth.cpp) -------------------------------------------------------
     // The reins' three cylinders (gamecore_sub_013978E8): the shapes block as the game lays it out (0x190 bytes: per
@@ -270,8 +258,9 @@ namespace t2
         const ClothShapes *three = nullptr;
         const float *headFrame = nullptr;
         const ClothPass *pass = nullptr;
-        const StrandIn *strand = nullptr;
-        float *strandY = nullptr; // the strand solver's anchor y (out)
+        // kStrands: the strand solver on the guest's records (after the step, before the velocities); arg its call.
+        void (*strands)(const void *arg) = nullptr;
+        const void *strandsArg = nullptr;
         const float *keepToLocal = nullptr, *keepToWorld = nullptr;
     };
     void clothDynamics(const Cloth &c, ClothState &s, const ClothDynIn &in, uint32_t &rng, bool &rngUsed);

@@ -17,8 +17,9 @@ namespace y2
     // The strand solver: set (a0), owner (a1), params (a2), sp the caller's stack pointer (the per-point callback's frame
     // is below the solver's). false: outside its contract (y2_strands.h; stopped there, counted, the first one logged).
     bool strands(uint8_t *rdram, uint32_t set, uint32_t owner, uint32_t params, uint32_t sp);
-    // Round T2b: the strand solver's callees are the expected ones (T2's core stands for them: t2b_cloth.inc).
-    bool strandsDomain(uint8_t *rdram, PS2Runtime *runtime);
+    // T2's native driver (t2b_cloth.inc) may call y2::strands for the guest's call: the table's entry for 0x13B8DC8 is
+    // strandsEntry (round NB30; before it, T2's own copy of the solver and the old body's switches / jal sites).
+    bool strandsDomain(PS2Runtime *runtime);
     // The table entry (gamecore_sub_013B8DC8): the guest arguments, then pc = ra.
     void strandsEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }

@@ -3,9 +3,10 @@
 // body that ran the rest, decomp_gc13b8dc8.cpp, is deleted). Here: its table entry (the guest arguments read once), the
 // hooks it calls (GetQuaternionByAxisDirZY's host core, the per-point callback as a guest call), the counters.
 //
-// Where it runs: getClothDynamics' native driver (y2_dynamics.inc, t2b_cloth.inc) solves the mantle with T2's core
-// (t2_cloth.cpp) and comes here through the table only for what T2 declines: the demos' per-point callbacks
-// (0x14669e0 / 0x14669e8 set by nico_setPlayerDemoAdditionClothCollision*), or getClothDynamics' D1 driver.
+// Where it runs: getClothDynamics' native driver (y2_dynamics.inc, t2b_cloth.inc) calls y2::strands after its step
+// (round NB30: T2's own copy of the solver, t2_cloth.cpp, is gone); the table entry for what the native driver declines
+// (the demos' per-point callbacks, 0x14669e0 / 0x14669e8 set by nico_setPlayerDemoAdditionClothCollision*) and
+// getClothDynamics' D1 driver.
 #include "y2_cloth.h"
 #include "y2_strands.h"
 
@@ -22,12 +23,7 @@
 
 namespace char122::quat
 {
-    bool on();
     float32x4_t axisDirZYCore(const uint8_t *ram, float32x4_t dir, float32x4_t v, float &cosOut);
-}
-namespace decomp_quat
-{
-    void axisDirZYSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 namespace nb::slot
 {
@@ -66,25 +62,9 @@ namespace y2
     }
 
     // ---- T2's domain test (t2b_cloth.inc) -------------------------------------------------------------------------
-    namespace
-    {
-        // The five jal sites name their expected callees.
-        bool sitesOk(const uint8_t *rdram)
-        {
-            static constexpr uint32_t kSites[5][2] = {{0x013B8FFCu, 0x001B9628u}, {0x013B901Cu, 0x001B9628u}, {0x013B902Cu, 0x001B96D0u},
-                                                      {0x013B903Cu, 0x001B96D0u}, {0x013B9294u, 0x001BC308u}};
-            for (const auto &s : kSites)
-                if (sotc_decomp::jalTarget(rdram, s[0]) != s[1])
-                    return false;
-            return true;
-        }
-    }
-    // Round T2b: the solver's callees are the ones its native replacement (t2::strands) stands for.
-    bool strandsDomain(uint8_t *rdram, PS2Runtime *runtime)
-    {
-        return sotc_decomp::motionOn() && sitesOk(rdram) && char122::quat::on() &&
-               sotc_decomp::guestFunction(runtime, 0x001BC308u) == &decomp_quat::axisDirZYSw;
-    }
+    // Round NB30: T2's native driver calls y2::strands itself where getClothDynamics would call the solver through the
+    // table: right while the table's entry for it is this file's (the callees are host code in y2_strands.h either way).
+    bool strandsDomain(PS2Runtime *runtime) { return sotc_decomp::guestFunction(runtime, kStrands) == &strandsEntry; }
 
     // ---- the solver's hooks and its entry --------------------------------------------------------------------------
     namespace

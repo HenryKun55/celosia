@@ -4,13 +4,14 @@
 // (decomp_cloth.cpp). PS2 by construction: it reads the call's guest arguments, converts / validates the cloth once,
 // resolves the row buffers to host pointers, gathers the per-call inputs (the rows' current / before buffers as the
 // records name them, the wind, the bones' buffer), runs the native core, and writes what unconverted code still reads
-// (the strand solver's anchor y: a global; a type-1 cloth's layout objects). Round T2d: the native driver no longer
+// (a type-1 cloth's layout objects; round NB30: the strand solver, y2_strands.h, writes its anchor global itself). Round T2d: the native driver no longer
 // flips the row buffers, so the flip byte and the row records are not written at all.
 //
 // The cloth's points stay in the row buffers the game allocated (float4 rows): the cores work on them through the
 // row pointers, so there is nothing to gather or publish for them. The pins' bone matrices come from the owner's host
 // t2::Character (T2's layout output, `scaled`) when T2's last layout of it published them, else from its buffer.
 #include "t2_chara.h"
+#include "y2_strands.h"
 #include "pf10.h"
 #include "decomp_group.h"
 #include "runtime/ee_scheduler.h"
@@ -541,7 +542,7 @@ namespace dc2
         // ---- gamecore_sub_013B8DC8 (the strand solver: Wander's mantle) ---------------------------------------------
         float *g_sin = nullptr; // the quarter wave, converted once (0x4001 floats from 0x202ec0)
         uint64_t g_sinChecked = ~0ull;
-        constexpr uint32_t kSinTable = 0x00202EC0u, kSinCount = 0x4001u, kAnchor = 0x014669F0u;
+        constexpr uint32_t kSinTable = 0x00202EC0u, kSinCount = 0x4001u;
         const float *sinTable(const uint8_t *ram)
         {
             const uint64_t fr = sotc_decomp::g_gameFrame;
@@ -614,7 +615,6 @@ namespace dc2
             Entry *e = nullptr;
             int item = kDynConstrain;
             t2::ClothDynIn in;
-            float strandY = 0.0f;
             t2::ClothString str; // type 1
         };
         constexpr int kMaxLinks = 64;
@@ -622,46 +622,47 @@ namespace dc2
         uint32_t g_linkObj[kMaxLinks]; // the objects (the check's regions)
         t2::ClothShapes g_shapes;
         t2::ClothPass g_pass;
-        t2::StrandIn g_strand;
         float g_headFrame[16];
         constexpr uint32_t kGeoPosFn = 0x01131D80u;
 
         // The callbacks' inputs, one gather each (false: declined, nothing written).
+        // Round NB30: the strand solver is y2_strands.h's (the PS2 function's own bits, its records read live), called by the
+        // driver after the step on the cloth's rows (the records name the buffers the step wrote: no flip). Declined as
+        // before: a cloth whose conversion found a limit record outside RAM, the parameter block or the bones outside RAM,
+        // the solver's table entry not y2's (strandsDomain), the demos' per-point callbacks (the old driver runs those: the
+        // callback's frame is the old driver's), a relocated vector outside RAM.
+        struct StrandsCall
+        {
+            uint8_t *ram;
+            uint32_t cloth, owner, params, sp;
+        };
+        StrandsCall g_strandsCall;
+        void strandsHook(const void *arg)
+        {
+            const StrandsCall &s = *static_cast<const StrandsCall *>(arg);
+            y2::strands(s.ram, s.cloth, s.owner, s.params, s.sp);
+        }
         bool gatherStrands(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, const Entry &e, DynPlan &p)
         {
             const uint32_t params = k.word, owner = k.owner;
-            if (!e.strandsOk || !inB(params, 0x16u) || !y2::strandsDomain(ram, runtime))
+            if (!e.strandsOk || !inB(params, 0x16u) || !y2::strandsDomain(runtime))
                 return false;
-            const uint32_t bone0 = g32(ram, owner + 0x158u), bone10 = bone0 + 0x280u;
+            const uint32_t bone0 = g32(ram, owner + 0x158u);
             if (!inQ(bone0, 0x2C0u))
                 return false;
             int16_t scale;
             std::memcpy(&scale, ram + params + 0x10u, 2);
-            const uint32_t cbA = g32(ram, 0x014669E0u), cbB = g32(ram, 0x014669E8u);
-            if ((cbA != 0u && scale > 0) || (cbB != 0u && scale < 0)) // the demos' per-point callbacks: the old body
+            const uint32_t cbA = g32(ram, y2::strand::kCallbacks), cbB = g32(ram, y2::strand::kCallbacks + 8u);
+            if ((cbA != 0u && scale > 0) || (cbB != 0u && scale < 0)) // the demos' per-point callbacks: the old driver
                 return false;
-            const uint32_t relA = sotc_decomp::relocated(ram, 0x013B9154u, 0x013B915Cu), relB = sotc_decomp::relocated(ram, 0x013B9188u, 0x013B9190u);
+            const y2::strand::Ram r{ram};
+            const uint32_t relA = r.linked(y2::strand::kRelAHi, y2::strand::kRelALo), relB = r.linked(y2::strand::kRelBHi, y2::strand::kRelBLo);
             if (!inB(relA, 16u) || !inB(relB, 16u))
                 return false;
-            t2::StrandIn &s = g_strand;
-            s.bone10 = gfp(ram, bone10);
-            s.bone0 = gfp(ram, bone0);
-            std::memcpy(s.anchor, ram + kAnchor, 16);
-            std::memcpy(s.relA, ram + (relA & ~0xFu), 16);
-            std::memcpy(s.relB, ram + (relB & ~0xFu), 16);
-            std::memcpy(s.axisZ, ram + 0x001E0FC0u, 16);
-            std::memcpy(s.axisY, ram + 0x001E0FB0u, 16);
-            s.len0 = gf(ram, params);
-            s.len1 = gf(ram, params + 4u);
-            s.y0 = gf(ram, params + 8u);
-            s.y1 = gf(ram, params + 0xCu);
-            s.scale = scale;
-            std::memcpy(&s.angle0, ram + params + 0x12u, 2);
-            std::memcpy(&s.angle1, ram + params + 0x14u, 2);
-            s.sinTable = sinTable(ram);
+            g_strandsCall = StrandsCall{ram, k.cloth, owner, params, k.cbSp};
             p.in.kind = t2::ClothCb::kStrands;
-            p.in.strand = &s;
-            p.in.strandY = &p.strandY;
+            p.in.strands = &strandsHook;
+            p.in.strandsArg = &g_strandsCall;
             p.item = kDynStrands;
             return true;
         }
@@ -920,7 +921,7 @@ namespace dc2
                 p.item = kDynType1;
             return true;
         }
-        // The native driver and (type 1) the string; the strand solver's anchor y.
+        // The native driver and (type 1) the string.
         void run(uint8_t *ram, DynPlan &p, uint32_t &r, bool &rUsed)
         {
             Entry &e = *p.e;
@@ -930,8 +931,6 @@ namespace dc2
             s.vel = e.pV.data();
             s.nrm = e.pN.data();
             t2::clothDynamics(e.c, s, p.in, r, rUsed);
-            if (p.in.kind == t2::ClothCb::kStrands)
-                std::memcpy(ram + kAnchor + 4u, &p.strandY, 4);
             if (p.item == kDynType1)
             {
                 ++g_calls[kString];
