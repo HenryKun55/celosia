@@ -134,6 +134,109 @@ FUNCS['card'] = dict(gen='manager_sub_01148548_0x1148548', native='gb8c::cardSav
     34: ('set(9, x(sp));', 'set(9, x(sp + 0x10u));'),
 })
 
+# ---------------------------------------------------------------------------------- gamecore_sub_013D79A8 (0x13d79a8, gb8_animal.h)
+AW = 0x00700000    # the AI works (a0)
+SET = 0x00710000   # the settings (+0x20 of the work)
+LAY = 0x00720000   # the layout classes (+0x134 the position, +0x13c the quaternion pointers)
+QP = 0x00730000    # the positions / quaternions
+CHR = 0x00740000   # the character classes (+0x750 the kind word, +0xff0 a flag)
+
+ANIMAL_SETUP = r"""
+// a float the tests split on: small values, halves, signed zeros, now and then anything or a huge one
+static uint32_t pf()
+{
+    switch (small(12))
+    {
+    case 0: return fnum();
+    case 1: return fbits(((float)(int32_t)small(17) - 8.0f) * 0.5f);
+    case 2: return small(2) ? 0x80000000u : 0u;
+    case 3: return fbits(bitsf(fnum()) * 1.0e30f);
+    default: return fbits(((float)(int32_t)small(9) - 4.0f) * 0.25f);
+    }
+}
+static void quadf(uint32_t a) { for (uint32_t i = 0; i < 16u; i += 4u) w32(a + i, pf()); }
+static uint64_t f0Res(R5900Context *ctx) { const uint32_t b = small(3) ? fbits((float)unif()) : pf(); std::memcpy(&ctx->f[0], &b, 4); return nx(); }
+static uint64_t layout() { return small(10) == 0 ? nx() : sx64(0x%(LAY)xu + 0x200u * small(4u)); }
+static uint64_t charClass() { return small(10) == 0 ? nx() : sx64(0x%(CHR)xu + 0x1000u * small(2u)); }
+static uint64_t outQuad(R5900Context *ctx) { if (small(8)) quadf(GPR_U32(ctx, 4)); return nx(); }
+""" % dict(LAY=LAY, CHR=CHR)
+
+ANIMAL_EXTRA = r"""
+    for (uint32_t a = 0x%(AW)xu; a < 0x%(AW)xu + 0x700u; a += 4u) w32(a, pf());
+    for (uint32_t a = 0x%(SET)xu; a < 0x%(SET)xu + 0x40u; a += 4u) w32(a, small(4) ? fbits((float)small(40) * 0.25f) : pf());
+    for (uint32_t a = 0x%(QP)xu; a < 0x%(QP)xu + 0x200u; a += 4u) w32(a, pf());
+    for (uint32_t a = 0x1E0F80u; a < 0x1E1000u; a += 4u) w32(a, pf());
+    for (uint32_t k = 0; k < 4u; ++k)
+    {
+        w32(0x%(LAY)xu + 0x200u * k + 0x134u, 0x%(QP)xu + 0x10u * small(32u));
+        w32(0x%(LAY)xu + 0x200u * k + 0x13Cu, 0x%(QP)xu + 0x10u * small(32u));
+    }
+    w32(0x1B7B60u, small(3) == 0 ? 0x1234u : (uint32_t)nx());
+    // the three lw words of the kind's linked pairs relinked now and then (the generated code reads them at run time)
+    for (uint32_t a : {0x13D7A20u, 0x13D7A30u, 0x13D7A44u}) if (small(4) == 0) w32(a, (r32(a) & 0xFFFF0000u) | (0x7B40u + 4u * small(16u)));
+    for (uint32_t k = 0; k < 2u; ++k)
+    {
+        const uint32_t c = 0x%(CHR)xu + 0x1000u * k, s = small(5);
+        // the kind words where the code's linked lui / lw pairs point (the pairs may be relinked: kLinkedStar)
+        auto linkedWord = [](uint32_t hi, uint32_t lo) { return r32(((r32(hi) & 0xFFFFu) << 16) + (uint32_t)(int32_t)(int16_t)(r32(lo) & 0xFFFFu)); };
+        w32(c + 0x750u, s == 0 ? linkedWord(0x13D7A18u, 0x13D7A20u) : (s == 1 ? linkedWord(0x13D7A2Cu, 0x13D7A30u) : (s == 2 ? linkedWord(0x13D7A3Cu, 0x13D7A44u) : (s == 3 ? (uint32_t)nx() : 0x1234u))));
+        w32(c + 0xFF0u, small(2) ? 0u : (uint32_t)nx());
+    }
+    for (uint32_t k = 0; k < 4u; ++k)
+    {
+        const uint32_t wk = 0x%(AW)xu + 0x10u * k;
+        w32(wk + 0x20u, 0x%(SET)xu + 0x10u * small(3u));
+        w32(wk + 0x230u, small(2) ? 0u : (uint32_t)nx());
+        w32(wk + 0x140u, small(3) ? fbits((float)small(8) * 0.05f) : pf());
+    }
+    setArg(c, 4, small(16) == 0 ? (nx() << 32) | (0x%(AW)xu + 0x10u * small(4u)) : arg32(0x%(AW)xu + 0x10u * small(4u)));
+""" % dict(AW=AW, SET=SET, LAY=LAY, QP=QP, CHR=CHR)
+
+ANIMAL_RESULTS = {0x1CA1B0: 'nx()', 0x10F1A20: 'layout()', 0x10C0A70: 'charClass()', 0x13D71F8: 'nx()', 0x13D7870: 'nx()',
+                  0x13D3AB8: 'nx()', 0x1BA4D0: 'outQuad(ctx)', 0x1BE7E8: 'f0Res(ctx)', 0x1BDF00: 'f0Res(ctx)', 0x1BE020: 'f0Res(ctx)'}
+aspec = C.spec(ANIMAL_RESULTS, {},
+               [(AW, 0x700), (SET, 0x40), (LAY, 0x800), (QP, 0x200), (CHR, 0x2000), (0x1E0F80, 0x80), (0x1B7B40, 0x40)],
+               ANIMAL_EXTRA, frame=[(0x90, 0x30)], kframe=0, rg=(2, 3), rf=(0,))
+aspec = aspec.replace('static const int kResultsG[]', ANIMAL_SETUP + 'static const int kResultsG[]', 1)
+FUNCS['animal'] = dict(gen='gamecore_sub_013D79A8_0x13d79a8', native='gb8a::animalFrame', entry=0x13d79a8, frame=0xA0, data=[],
+                       spec=aspec, never={}, core='gb8_animal.h', mutants={
+    1: ('? 0xCu : 0xEu;', '? 0xCu : 0xCu;'),
+    2: ('a2 = 0xDu;', 'a2 = 0xCu;'),
+    3: ('set(4, 0xCu);', ''),
+    4: ('set(5, a1);', ''),
+    5: ('m.put32(w + 0x190u, static_cast<uint32_t>(a2));', 'm.put32(w + 0x194u, static_cast<uint32_t>(a2));'),
+    6: ('m.putq(w + 0x170u, turn(', 'm.putq(w + 0x160u, turn('),
+    7: ('PS2_VMUL_K(1, 0, u.vf16, bc<2>(p))', 'PS2_VMUL_K(1, 0, u.vf16, bc<1>(p))'),
+    8: ('PS2_VMUL_K(1, 0, vf0, bc<3>(p))', 'PS2_VMUL_K(1, 0, vf0, bc<2>(p))'),
+    9: ('m.put32(w + 0x184u, 0u);', ''),
+    10: ('PS2_VMUL_K(0, 1, q, bc<0>(u.vf5)), mXyz()', 'PS2_VMUL_K(0, 1, q, bc<0>(u.vf5)), mX()'),
+    11: ('set(21, x(s5));', ''),
+    12: ('u.flush<kVu>(ctx);\n        set(4, w64);\n        call(0x013D7BB4u);', 'set(4, w64);\n        call(0x013D7BB4u);'),
+    13: ('kIn[3] = {0x4F0u, 0x570u, 0x530u}', 'kIn[3] = {0x4F0u, 0x530u, 0x570u}'),
+    14: ('b = m.q(w + 0x4D0u);', 'b = m.q(w + 0x4E0u);'),
+    15: ('set(30, fp);', ''),
+    16: ('set(9, x(s3));\n        call(0x013D7C30u);', 'set(9, x(s5));\n        call(0x013D7C30u);'),
+    17: ('fresh = m.u32(static_cast<uint32_t>(s0) + 0xFF0u) != 0u;', 'fresh = m.u32(static_cast<uint32_t>(s0) + 0xFF0u) == 0u;'),
+    18: ('m.putqi(w + 0x200u, v0q);', 'm.putqi(w + 0x210u, v0q);'),
+    19: ('set(7, x(s4 + m.lo(0x013D7C78u)));', 'set(7, x(s4 + m.lo(0x013D7C70u)));'),
+    20: ('m.put32(sp + 0x34u, static_cast<uint32_t>(lay2));', ''),
+    21: ('float f21 = FPU_MUL_S(ctx->f[0], f1);', 'float f21 = FPU_MUL_S(f1, f1);'),
+    22: ('f20 = FPU_ADD_SF(f20, f20);', ''),
+    23: ('ctx->f[12] = f20;\n            float f0', 'ctx->f[12] = f21;\n            float f0'),
+    24: ('if (FPU_C_OLT_S(f1, f0))', 'if (FPU_C_OLT_S(f0, f1))'),
+    25: ('m.put32(s2 + 0xCu, 0x3F800000u);', 'm.put32(s2 + 0xCu, 0x3F000000u);'),
+    26: ('const uint32_t pos = m.u32(m.u32(sp + 0x34u) + 0x134u);', 'const uint32_t pos = m.u32(m.u32(sp + 0x34u) + 0x13Cu);'),
+    27: ('m.put32(w + 0x230u, 1u);', ''),
+    28: ('if (FPU_C_OLE_S(f1, fl(0x3DCCCCCCu)))', 'if (FPU_C_OLT_S(f1, fl(0x3DCCCCCCu)))'),
+    29: ('FPU_C_OLT_S(lim, t) ? 0u : 1u', 'FPU_C_OLT_S(t, lim) ? 0u : 1u'),
+    30: ('set(5, x(m.u32(lay0 + 0x134u)));', 'set(5, x(m.u32(lay0 + 0x13Cu)));'),
+    31: ('u.vf6 = _mm_castsi128_ps(ctx->r[4]);', 'u.vf6 = _mm_set1_ps(fl(f0b));'),
+    32: ('set(3, at(0x120u));', ''),
+    33: ('ctx->f[21] = m.f(sp + 0x98u);', 'ctx->f[21] = m.f(sp + 0x90u);'),
+    34: ('m.put32(sp + 0x30u, static_cast<uint32_t>(lay));', ''),
+    35: ('set(20, x(sp + 0x20u));', ''),
+})
+
 G.FUNCS = FUNCS
 _build = gb7_check._build
 
