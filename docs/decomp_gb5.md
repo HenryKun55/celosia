@@ -81,7 +81,14 @@ markers (-1 809); overrides 297 679 -> 297 732 (+53: the new template's guest ca
 
 ## 6. Builds, gates, Vita3K, A/B
 
-BUILD_VITA3K_PENDING
+**Build gb5a** (Vita release, PGO profile, -j6 in a shared slot under memcap 5 120 MB; build/agent-scratch/gb5-kit): 0 errors,
+0 overlap, 0 sp-based :128/:256 NEON accesses (of 2 335 hinted), room 0x1e000, PS2X_VITA_RELA OFF; art 13 of 13 files byte-equal
+to install-gp1 (art_local). .text 20 442 988 bytes (gb4a 20 454 408: -11 420). The first build attempt stopped at configure
+(co1_reach: the src snapshot lacked docs/gb*_removed.txt, fixed in sync.sh); the second was cut by the Mac's freeze and reboot
+at 19:38 and was made again from scratch.
+md5: gb5a.vpk 8b0988d23650ffbd7bbc96b6c4e38123, gb5a.elf 2708a9f268f6efc3e658c5172acf5c1d, gb5a.eboot b5e1365304756b87c22efb5cefcc324e.
+
+VITA3K_PENDING
 
 ## 7. What is left
 
