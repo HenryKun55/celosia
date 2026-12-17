@@ -46,6 +46,7 @@ PRE = r'''
 #include <ps2_recompiled_functions.h>
 bool utCall(PS2Runtime::RecompiledFunction f, uint32_t target, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ret);
 PS2Runtime::RecompiledFunction utFind(uint32_t target); // (round ZL4: a call / jump by address: the harness's own table of the bodies)
+[[noreturn]] void utNoBody(); // (round ZL7: a call to an address with no body: the synthetic call is abandoned (NBUT_CALLMS), else the run stops)
 #undef PS2_CALL_GUEST
 #undef PS2_CALL_GUEST_KNOWN
 #undef PS2_CALL_GUEST_DIRECT
@@ -211,7 +212,7 @@ def main():
         # harness finds it (utFind, the generated side's jalr finds the same one); no body: the run stops, as on the generated side)
         h.append('uint32_t dyn(uint32_t target, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, '
                  'float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t ra) { '
-                 'PS2Runtime::RecompiledFunction fn = utFind(target); if (!fn) { std::fprintf(stderr, "UTSTOP slot::dyn %08x (no body in the harness)\\n", (unsigned)target); ::_Exit(9); } '
+                 'PS2Runtime::RecompiledFunction fn = utFind(target); if (!fn) { std::fprintf(stderr, "UTSTOP slot::dyn %08x (no body in the harness)\\n", (unsigned)target); ::utNoBody(); } '
                  'UtSlot u; u.i(4, a0); u.i(5, a1); u.i(6, a2); u.i(7, a3); u.i(8, t0); u.i(9, t1); u.i(10, t2); u.i(11, t3); '
                  'u.f(12, f12); u.f(13, f13); u.f(14, f14); u.f(15, f15); u.f(16, f16); u.f(17, f17); u.f(18, f18); u.f(19, f19); u.i(25, target); '
                  'u.run(fn, target, sp, ra); r_f0 = u.c->f[0]; return GPR_U32(u.c, 2); }')
@@ -371,7 +372,7 @@ namespace ps2_guest_mem
 bool utCall(PS2Runtime::RecompiledFunction f, uint32_t target, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ret)
 {
     if (!f)
-    { std::fprintf(stderr, "UTSTOP call of %08x (no body in the harness), ra %08x\n", (unsigned)target, (unsigned)ret); _Exit(9); }  // (round ZL4: why a run stops)
+    { std::fprintf(stderr, "UTSTOP call of %08x (no body in the harness), ra %08x\n", (unsigned)target, (unsigned)ret); utNoBody(); }  // (round ZL4: why a run stops)
     ctx->pc = target;
     f(rdram, ctx, runtime);
     ctx->pc = ret;
@@ -386,7 +387,7 @@ void PS2Runtime::handleSyscall(uint8_t *, R5900Context *c) { std::fprintf(stderr
 // round NB3: what the generated bodies of the callees through slots name besides: a kernel call answers 0 on both sides (the wait is not made),
 // a jump out of the body stops the run, the checkpoints and the table are nothing
 void PS2Runtime::handleSyscall(uint8_t *, R5900Context *ctx, uint32_t) { SET_GPR_U64(ctx, 2, 0); }
-void PS2Runtime::jumpGuestSlow(PS2Runtime::RecompiledFunction, uint8_t *rdram, R5900Context *ctx) { const auto f = utFind(ctx->pc); if (!f) { std::fprintf(stderr, "UTSTOP jump to %08x (no body)\n", (unsigned)ctx->pc); _Exit(9); } f(rdram, ctx, this); }  // (round ZL4: a jump / fall-through into the next function: run it, as the runtime nests it)
+void PS2Runtime::jumpGuestSlow(PS2Runtime::RecompiledFunction, uint8_t *rdram, R5900Context *ctx) { const auto f = utFind(ctx->pc); if (!f) { std::fprintf(stderr, "UTSTOP jump to %08x (no body)\n", (unsigned)ctx->pc); utNoBody(); } f(rdram, ctx, this); }  // (round ZL4: a jump / fall-through into the next function: run it, as the runtime nests it)
 void PS2Runtime::eeCheckpointSlow() noexcept {}
 const uint32_t g_ps2RecompiledFunctionTableBase = 0, g_ps2RecompiledFunctionTableEnd = 0, g_ps2RecompiledFunctionTableSlotCount = 0;
 PS2Runtime::RecompiledFunction g_ps2RecompiledFunctionTable[1] = {nullptr};
@@ -531,6 +532,9 @@ static sigjmp_buf g_jb; // (round ZL6: NBUT_CALLMS)
 static volatile sig_atomic_t g_inCall = 0;
 static const int g_callms = [] { const char *e = std::getenv("NBUT_CALLMS"); return e && *e ? std::atoi(e) : 0; }();
 static void onSlow(int) { if (g_inCall) siglongjmp(g_jb, 1); }
+// round ZL7: an indirect call through a synthetic pointer to an address with no body abandons only that call (counted apart: NOBODY, not
+// compared), as a slow one; the next synthetic call runs (it ended the whole function's run before: InitCharacterObj stopped after 19 calls)
+[[noreturn]] void utNoBody() { if (g_inCall) siglongjmp(g_jb, 2); _Exit(9); }
 static const bool g_wide = [] { const char *e = std::getenv("NBUT_WIDE"); return e && e[0] == '1'; }(); // (round ZL6)
 static const bool g_mag = [] { const char *e = std::getenv("NBUT_MAG"); return e && e[0] == '1'; }(); // (round ZL6)
 // round ZL6 (docs/decomp_zl6.md section 3): NBUT_STR=1: half the synthetic calls get text in two argument registers (the same bytes on both
@@ -775,7 +779,7 @@ int main(int argc, char **argv)
         std::fclose(f);
     }
     const int N = sizeof(kFns) / sizeof(kFns[0]);
-    struct Res { int state; Stat st; int recs, synth, hw, pid, sig, slow; };
+    struct Res { int state; Stat st; int recs, synth, hw, pid, sig, slow, nobody; };
     Res *res = (Res *)mmap(nullptr, sizeof(Res) * N, PROT_READ | PROT_WRITE, MAP_ANON | MAP_SHARED, -1, 0);
     int running = 0, next = 0;
     std::fflush(stdout);
@@ -872,7 +876,7 @@ int main(int argc, char **argv)
                         // either side) is abandoned, counted apart (SLOW: not compared), and the run goes on with the next call
                         if (g_callms)
                         {
-                            if (sigsetjmp(g_jb, 1)) { g_inCall = 0; ++r.slow; continue; }
+                            if (const int jv = sigsetjmp(g_jb, 1)) { g_inCall = 0; itimerval z{}; setitimer(ITIMER_VIRTUAL, &z, nullptr); if (jv == 2) ++r.nobody; else ++r.slow; continue; }
                             itimerval it{}; it.it_value.tv_sec = g_callms / 1000; it.it_value.tv_usec = (g_callms % 1000) * 1000;
                             setitimer(ITIMER_VIRTUAL, &it, nullptr);
                             g_inCall = 1;
@@ -911,6 +915,7 @@ int main(int argc, char **argv)
         if (r.st.bad) { ++fb; recbad += r.recs > 0; }
         if (r.state != 2) { ++dead; std::printf("STOPPED %08x %s after %llu calls (%s): %s, signal %d\n", kFns[k].addr, kFns[k].name, (unsigned long long)r.st.calls, r.recs ? "recorded" : "synthetic", r.st.side == 1 ? "in the generated body" : r.st.side == 2 ? "IN THE NATIVE" : "between", r.sig); }
         if (r.slow) std::printf("SLOW %08x %s %d synthetic calls abandoned after NBUT_CALLMS=%d ms (not compared)\n", kFns[k].addr, kFns[k].name, r.slow, g_callms); // (round ZL6)
+        if (r.nobody) std::printf("NOBODY %08x %s %d synthetic calls abandoned at a call with no body in the harness (not compared)\n", kFns[k].addr, kFns[k].name, r.nobody); // (round ZL7)
         std::printf("CALLS %08x %s %llu compared, %d of them on hardware or unaligned addresses (left out), %d slow (not compared), %llu bad\n", kFns[k].addr, kFns[k].name, (unsigned long long)r.st.calls, r.hw, r.slow, (unsigned long long)r.st.bad); // (round ZL6: per function)
         if (r.st.maxrel > 1e-6) std::printf("FLOAT %08x %s max rel %.2e\n", kFns[k].addr, kFns[k].name, r.st.maxrel);
         if (r.st.fdiff) std::printf("FDIFF %08x %s %llu float words in %llu calls, max rel %.2e\n", kFns[k].addr, kFns[k].name, (unsigned long long)r.st.fdiff, (unsigned long long)r.st.calls, r.st.maxrel); // (round ZL2)
