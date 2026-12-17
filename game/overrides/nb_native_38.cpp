@@ -4,40 +4,6 @@
 
 namespace nb
 {
-// nico_guardDStart (0x1390478)
-void nico_guardDStart(uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x1390494u);
-    const int32_t n2 = slot::iosCreatePartition(g::a_001e0c88, 15603, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13904a8u);
-    const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x13904b4u);
-    at<int32_t>(p1 + 4604) = n2;
-    tick(8);
-    CharaCtrlResetCtrlStatus(n1, fr);
-    slot::CharaCtrlResetAllScriptCtrlStatus(n1, fr, xd, nd, 0x13904c8u);
-    const uint32_t p2 = slot::GetScriptCharacterClass(n1, xd, nd, 0x13904d0u);
-    tick(8);
-    const uint32_t p3 = _SCRMallocAlign(n2, 15552, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
-    at<int32_t>(p2 + 4608) = p3;
-    tick(8);
-    CharaCtrlResetCtrlStatus(n1, fr);
-    tick(8);
-    gamecore_sub_01390238(p3, fr);
-    at<float>(p3 + 15536) = -1.0471975f;
-    at<int32_t>(p3 + 15540) = at<int32_t>(linked<0x1390508u, 0x1390518u>());
-    at<int32_t>(p3 + 15544) = at<int32_t>(linked<0x139050cu, 0x1390520u>());
-    slot::scrRunM(1, fr, xd, nd, 0x139052cu);
-    isysJumpSubThread(g::a_01390570, p3);
-}
-
-// SCRGuardArrowShoot (0x1390550)
-int32_t SCRGuardArrowShoot(int32_t n1)
-{
-    return RequestCharacterMotionShiftFunc(n1, g::a_01390690);
-}
-
 // gamecore_sub_01390570 (0x1390570)
 void gamecore_sub_01390570(gptr<S7759> p1, uint32_t sp)
 {
@@ -6812,12 +6778,26 @@ uint32_t SCRFuncKirinCameraNeckDownIdSet(int32_t n1, uint32_t sp)
     return p1;
 }
 
+// SCRFuncKirinCameraNeckDownIdReset (0x139cbd0)
+uint32_t SCRFuncKirinCameraNeckDownIdReset(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x139cbe0u);
+    at<int32_t>(p1 + 428) = 0;
+    return p1;
+}
+
+// SCRKirinFallRockEnd (0x139cbf0)
+int32_t SCRKirinFallRockEnd(int32_t n1)
+{
+    return RequestCharacterMotionShiftFunc(n1, g::a_0139ce08);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void nico_guardDStart_0x1390478(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1390478u); nb::nico_guardDStart(e.i(29)); }
-void a6ad::SCRGuardArrowShoot(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1390550u); e.si(2, nb::SCRGuardArrowShoot(e.i(4))); }
-void SCRGuardArrowShoot_0x1390550(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRGuardArrowShoot(m, c, r); }
 void gamecore_sub_01390570_0x1390570(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1390570u); nb::gamecore_sub_01390570(e.i(4), e.i(29)); }
 void gamecore_sub_01390690_0x1390690(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1390690u); e.si(2, nb::gamecore_sub_01390690(e.i(4), e.i(29))); }
 void r1_alert_0x1390738(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1390738u); float r1; e.si(2, nb::r1_alert(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
@@ -7028,4 +7008,8 @@ void lift_d1::gamecore_sub_0139CB18(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_0139CB18_0x139cb18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0139CB18(m, c, r); }
 void lift_d1::SCRFuncKirinCameraNeckDownIdSet(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139cba8u); e.si(2, nb::SCRFuncKirinCameraNeckDownIdSet(e.i(4), e.i(29))); }
 void SCRFuncKirinCameraNeckDownIdSet_0x139cba8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncKirinCameraNeckDownIdSet(m, c, r); }
+void a7ad::SCRFuncKirinCameraNeckDownIdReset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139cbd0u); e.si(2, nb::SCRFuncKirinCameraNeckDownIdReset(e.i(4), e.i(29))); }
+void SCRFuncKirinCameraNeckDownIdReset_0x139cbd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncKirinCameraNeckDownIdReset(m, c, r); }
+void a6ad::SCRKirinFallRockEnd(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x139cbf0u); e.si(2, nb::SCRKirinFallRockEnd(e.i(4))); }
+void SCRKirinFallRockEnd_0x139cbf0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRKirinFallRockEnd(m, c, r); }
 #endif

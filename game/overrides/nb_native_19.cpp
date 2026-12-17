@@ -4,84 +4,6 @@
 
 namespace nb
 {
-// initAliasLayoutObj (0x10fe230)
-int32_t initAliasLayoutObj(int32_t n1, gptr<S4683> p1, gptr<S3729> p2, int32_t n2, gptr<S1105> p3, int32_t n3, int32_t n4, uint32_t sp)
-{
-    const uint32_t fr = sp - 368;
-    const uint32_t n5 = p1->i32_0004;
-    const int32_t n6 = n5 & 0x3ffffu;
-    const uint32_t p4 = n6 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 + 4 - n6));
-    uint32_t p5{};
-    if (p4 != 0 && p4 != g::i32_001e0ed4)
-        p5 = at<int32_t>(p4 + 16) + (n5 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p4 + 8) + 12);
-    else
-        p5 = 0;
-    const int32_t n7 = p5 == 0 ? int32_t(0) : int32_t(at<int32_t>(p5 + 8));
-    const uint32_t n8 = p1->i32_000c;
-    const int32_t n9 = n8 & 0x3ffffu;
-    const uint32_t p6 = n9 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 + 12 - n9));
-    uint32_t p7{};
-    if (p6 != 0 && p6 != g::i32_001e0ed4)
-        p7 = at<int32_t>(p6 + 16) + (n8 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p6 + 8) + 12);
-    else
-        p7 = 0;
-    const int32_t n10 = p7 == 0 ? int32_t(0) : int32_t(at<int32_t>(p7 + 8));
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p8 = slot::GetLayoutClass(p3, fr, xd, nd, 0x10fe360u);
-    const uint32_t n11 = p1->i32_0008;
-    at<int32_t>(fr + 64) = p1->i32_0000;
-    const int32_t n12 = n11 & 0x3ffffu;
-    at<int32_t>(fr + 68) = at<int16_t>(p8 + 436);
-    const uint32_t p9 = n12 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 + 8 - n12));
-    int32_t n13{};
-    if (p9 != 0 && p9 != g::i32_001e0ed4)
-        n13 = at<int32_t>(p9 + 16) + (n11 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p9 + 8) + 12);
-    else
-        n13 = 0;
-    const uint32_t n14 = p1->i32_0010;
-    const int32_t n15 = n14 & 0x3ffffu;
-    at<int32_t>(fr + 72) = n13;
-    const uint32_t p10 = n15 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 + 16 - n15));
-    int32_t n16{};
-    if (p10 != 0 && p10 != g::i32_001e0ed4)
-        n16 = at<int32_t>(p10 + 16) + (n14 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p10 + 8) + 12);
-    else
-        n16 = 0;
-    at<int32_t>(fr + 76) = n16;
-    at<int32_t>(fr + 88) = n2;
-    at<int32_t>(fr + 92) = 4096;
-    at<int32_t>(fr + 80) = 0;
-    at<int32_t>(fr + 84) = 0;
-    at<int32_t>(fr + 96) = 0;
-    at<int32_t>(fr + 100) = 0;
-    const uint64_t w1 = at<un64>(fr + 72);
-    const uint64_t w2 = at<un64>(fr + 80);
-    const uint64_t w3 = at<un64>(fr + 88);
-    at<un64>(fr + 16) = at<un64>(fr + 64);
-    at<un64>(fr + 24) = w1;
-    at<un64>(fr + 32) = w2;
-    at<un64>(fr + 40) = w3;
-    at<un64>(fr + 48) = at<un64>(fr + 96);
-    at<int32_t>(fr + 8) = n4;
-    at<int32_t>(fr) = 0;
-    tick(8);
-    manager_sub_010FDAC8(fr + 112, n7, n10, fr + 16, p2, 0, n3, fr);
-    tick(8);
-    const int32_t n17 = CreateAliasScriptLayoutObj(n1, 0, fr + 112, p3, fr);
-    const int32_t n18 = at<int32_t>(fr + 24);
-    if (n17 != 0)
-    {
-        if (n18 == 0)
-            return n17;
-        tick(8);
-        const int32_t n19 = CheckLayoutObjChainExist(n17, fr);
-        if (n19 != 0)
-            slot::isysAddGroupWithLinkParam(n17, g::i32_0118cb20 + 24, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x10fe530u);
-    }
-    return n17;
-}
-
 // initScriptCharObj (0x10fe568)
 int32_t initScriptCharObj(int32_t n1, gptr<S4684> p1, gptr<S3729> p2, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp)
 {
@@ -3251,105 +3173,6 @@ L_11035c8:;
     }
 }
 
-// StartAnimationSubObjInfinitePart (0x11035f8)
-int32_t StartAnimationSubObjInfinitePart(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, gptr<S4772> p1, gptr<S4773> p2, uint32_t sp)
-{
-    const uint32_t fr = sp - 160;
-    if ((uint32_t)(n5 - 2) >= 47u)
-        return 0;
-    int32_t n6{};
-    float xd{};
-    uint32_t nd{};
-    switch (n5 - 2)
-    {
-    case 0:
-    {
-        tick(8);
-        n6 = manager_sub_0110BFB8(n2, n4, n4, (uint32_t)p1 + 16, p2, n3, fr, xd);
-        return n6;
-    }
-    case 1: case 3: case 4: case 6: case 7: case 8: case 9: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21: case 22: case 23: case 24: case 25: case 26: case 27: case 28: case 29: case 30: case 31: case 32: case 33: case 34: case 35: case 36: case 41: case 42: case 44:
-    {
-        return 0;
-    }
-    case 2:
-    {
-        tick(8);
-        updateWindGeo(n2, n4, 0, p1, p2, 1, fr);
-        const int32_t n7 = slot::GetLayoutClass(n2, fr, xd, nd, 0x110367cu);
-        at<int32_t>(fr + 16) = n7 + 440;
-        at<int32_t>(fr + 24) = n7 + 64;
-        at<int32_t>(fr + 28) = n7 + 68;
-        at<int32_t>(fr + 20) = n7 + 72;
-        tick(8);
-        SetGeometryPointerNodePosState(fr + 32, n2, 0, g::a_001e0f40, g::a_001e0fd0);
-        tick(8);
-        n6 = SequenceKickWind(p2, fr + 16, 0, 0, fr);
-        return n6;
-    }
-    case 5:
-    {
-        tick(8);
-        updateCamVibGeo(n2, n4, 0, (uint32_t)p1 + 16, p2, 1, fr);
-        tick(8);
-        n6 = manager_sub_0110C0E8(p2, n2, 0, fr);
-        return n6;
-    }
-    case 10:
-    {
-        tick(8);
-        updateSEGeo(0, n2, n4, n4, 0, (uint32_t)p1 + 16, p2, 1, fr);
-        at<int32_t>(fr) = g::a_001e0fd0;
-        n6 = slot::manager_sub_0110BEB0(g::a_0110b500, p2, n2, n4, n1, n2, 0, g::a_001e0f40, fr, xd, nd, 0x11038acu);
-        return n6;
-    }
-    case 37: case 38: case 39: case 40:
-    {
-        tick(8);
-        const float x1 = update_camera_region_geometry(n2, n4, 0, p1, n5, fr);
-        tick(8);
-        add_object_animation_camera_region(n2, p2, n5, 0, 0, x1, fr);
-        return 0;
-    }
-    case 43:
-    {
-        tick(8);
-        n6 = manager_sub_0110C050(n2, n4, n4, (uint32_t)p1 + 16, p2, n3, fr, xd);
-        return n6;
-    }
-    case 45:
-    {
-        slot::updateVolumeShapePQSGeo(n2, n4, 0, p1, p2, 1, 0, fr, xd, nd, 0x1103764u);
-        const int32_t n8 = slot::GetLayoutClass(n2, fr, xd, nd, 0x1103770u);
-        at<int32_t>(fr + 16) = n8 + 440;
-        at<int32_t>(fr + 24) = n8 + 64;
-        at<int32_t>(fr + 28) = n8 + 68;
-        at<int32_t>(fr + 20) = n8 + 72;
-        tick(8);
-        SetGeometryPointerNodePosState(fr + 32, n2, 0, g::a_001e0f40, g::a_001e0fd0);
-        tick(8);
-        n6 = SequenceKickWindVolumeShape(p2, fr + 16, 0, 0, fr);
-        return n6;
-    }
-    case 46:
-    {
-        tick(8);
-        updateWindGeo(n2, n4, 0, p1, p2, 1, fr);
-        const int32_t n9 = slot::GetLayoutClass(n2, fr, xd, nd, 0x11036f4u);
-        at<int32_t>(fr + 16) = n9 + 440;
-        at<int32_t>(fr + 24) = n9 + 64;
-        at<int32_t>(fr + 28) = n9 + 68;
-        at<int32_t>(fr + 20) = n9 + 72;
-        tick(8);
-        SetGeometryPointerNodePosState(fr + 32, n2, 0, g::a_001e0f40, g::a_001e0fd0);
-        tick(8);
-        n6 = SequenceKickWindBox(p2, fr + 16, 0, 0, fr);
-        return n6;
-    }
-    default: __builtin_unreachable();
-    }
-}
-
 // manager_sub_01103908 (0x1103908)
 float manager_sub_01103908(gptr<S1105> p1, int32_t n1, uint32_t sp)
 {
@@ -5898,8 +5721,6 @@ int32_t SetScriptAnimationSinglePlay(gptr<S4785> p1, uint32_t sp, float &r_f0)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::initAliasLayoutObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10fe230u); e.si(2, nb::initAliasLayoutObj(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(29))); }
-void initAliasLayoutObj_0x10fe230(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::initAliasLayoutObj(m, c, r); }
 void lift_d1::initScriptCharObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10fe568u); e.si(2, nb::initScriptCharObj(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void initScriptCharObj_0x10fe568(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::initScriptCharObj(m, c, r); }
 void lift_d1::initScriptLwsorientObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ff2b0u); e.si(2, nb::initScriptLwsorientObj(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
@@ -6076,8 +5897,6 @@ void lift_d1::SetScriptAnimationObjAccessSwitch(uint8_t *, R5900Context *c, PS2R
 void SetScriptAnimationObjAccessSwitch_0x1103338(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetScriptAnimationObjAccessSwitch(m, c, r); }
 void lift_d1::manager_sub_011034E8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11034e8u); e.sf(0, nb::manager_sub_011034E8(e.i(4), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void manager_sub_011034E8_0x11034e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_011034E8(m, c, r); }
-void lift_d1::StartAnimationSubObjInfinitePart(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11035f8u); e.si(2, nb::StartAnimationSubObjInfinitePart(e.i(4), e.i(5), e.i(6), e.i(7), e.i(9), e.i(10), e.i(11), e.i(29))); }
-void StartAnimationSubObjInfinitePart_0x11035f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::StartAnimationSubObjInfinitePart(m, c, r); }
 void lift_d1::manager_sub_01103908(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1103908u); e.sf(0, nb::manager_sub_01103908(e.i(4), e.i(5), e.i(29))); }
 void manager_sub_01103908_0x1103908(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01103908(m, c, r); }
 void lift_d1::manager_sub_01104868(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1104868u); float r1; e.si(2, nb::manager_sub_01104868(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29), r1)); e.sf(0, r1); }
@@ -6119,4 +5938,8 @@ void getLWSDebugMode_0x110a828(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6a
 void lift_d1::GetScriptAnimationClass(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110a838u); e.si(2, nb::GetScriptAnimationClass(e.i(4))); }
 void GetScriptAnimationClass_0x110a838(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetScriptAnimationClass(m, c, r); }
 void SetScriptAnimationSinglePlay_0x110a858(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110a858u); float r1; e.si(2, nb::SetScriptAnimationSinglePlay(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void a6ad::SetScriptAnimationObjGeometryOverrideCallBackFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110a8a8u); e.si(2, nb::SetScriptAnimationObjGeometryOverrideCallBackFunc(e.i(4), e.i(5), e.i(6))); }
+void SetScriptAnimationObjGeometryOverrideCallBackFunc_0x110a8a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SetScriptAnimationObjGeometryOverrideCallBackFunc(m, c, r); }
+void lift_d1::SetScriptAnimationObjChildEntryGroup(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110a8e0u); nb::SetScriptAnimationObjChildEntryGroup(e.i(4), e.i(5)); }
+void SetScriptAnimationObjChildEntryGroup_0x110a8e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetScriptAnimationObjChildEntryGroup(m, c, r); }
 #endif

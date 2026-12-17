@@ -4,152 +4,6 @@
 
 namespace nb
 {
-// gamecore_sub_0135CB00 (0x135cb00)
-float gamecore_sub_0135CB00(gptr<S7197> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
-{
-    const uint32_t fr = sp - 64;
-    const int32_t n6 = p1->i32_0010 & 0x3ffffu;
-    const uint32_t p2 = n6 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 + 16 - n6));
-    int32_t n7{};
-    if (p2 == 0)
-        n7 = 0;
-    else
-        n7 = p2 == g::i32_001e0ed4 ? int32_t(0) : int32_t(at<int32_t>(p2 + 16));
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p3 = slot::iosMallocAlign(g::a_001e0c88, 36, 16, n1, n2, n3, n4, n5, fr, xd, nd, 0x135cb80u);
-    at<int32_t>(p3 + 8) = -1;
-    at<int32_t>(p3 + 4) = -1;
-    at<int32_t>(p3 + 12) = 0;
-    at<int32_t>(p3 + 16) = 0;
-    at<int32_t>(p3 + 28) = 0;
-    at<int32_t>(p3 + 32) = g::i32_01465e50;
-    g::i32_01465e50 = p3;
-    at<int32_t>(p3) = 5;
-    at<int32_t>(p3 + 4) = p1->i32_0000;
-    at<int32_t>(p3 + 8) = g::i32_01465ecc - p1->i32_0004 - 1;
-    at<int32_t>(p3 + 12) = p1->i32_0008;
-    at<int32_t>(p3 + 16) = p1->i32_000c;
-    const int32_t n8 = at<int32_t>((uint32_t)p1 + 16) & 0x3ffffu;
-    const uint32_t p4 = n8 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 + 16 - n8));
-    int32_t n9{};
-    if (p4 == 0)
-        n9 = 0;
-    else
-        n9 = p4 == g::i32_001e0ed4 ? int32_t(0) : int32_t(at<int32_t>(p4 + 12));
-    at<int32_t>(p3 + 20) = n9;
-    float x1{};
-    const int32_t n10 = slot::iosMallocAlign(g::a_001e0c88, n9 << 3, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x135cc48u);
-    const int32_t n11 = at<int32_t>(p3 + 20);
-    at<int32_t>(p3 + 24) = n10;
-    if (n11 > 0)
-    {
-        uint32_t p5 = n7;
-        int32_t n12 = 0;
-        uint32_t p6 = n10;
-        for (;;)
-        {
-            tick(32);
-            at<int16_t>(p6) = at<uint16_t>(p5);
-            at<int16_t>(p6 + 2) = g::u16_01465ecc - at<uint16_t>(p5 + 4) - 1;
-            at<int16_t>(p6 + 4) = at<uint16_t>(p5 + 8);
-            if (!(n12 + 1 < at<int32_t>(p3 + 20)))
-                break;
-            p5 += 12;
-            n12 += 1;
-            p6 += 8;
-        }
-    }
-    const int32_t n13 = g::i32_01465ecc;
-    const int32_t n14 = p1->i32_0000;
-    const int32_t n15 = n13 - p1->i32_0004 - 1;
-    int32_t n17{};
-    if (n14 >= 0)
-    {
-        const int32_t n16 = g::i32_01465ec8;
-        if (n14 >= n16)
-        {
-            n17 = -1;
-            at<int32_t>(n17 * 24 + g::i32_01465e88 + 16) = p3;
-            return x1;
-        }
-        if (n15 >= 0 && n15 < n13)
-        {
-            n17 = n15 * n16 + n14;
-            at<int32_t>(n17 * 24 + g::i32_01465e88 + 16) = p3;
-            return x1;
-        }
-    }
-    n17 = -1;
-    at<int32_t>(n17 * 24 + g::i32_01465e88 + 16) = p3;
-    return x1;
-}
-
-// gamecore_sub_0135CD28 (0x135cd28)
-float gamecore_sub_0135CD28(gptr<S7198> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    const int32_t n5 = p1->i32_0044 & 0x3ffffu;
-    const uint32_t p2 = n5 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 + 68 - n5));
-    int32_t n6{};
-    if (p2 == 0)
-        n6 = 0;
-    else
-        n6 = p2 == g::i32_001e0ed4 ? int32_t(0) : int32_t(at<int32_t>(p2 + 16));
-    const int32_t n7 = p1->i32_0048 & 0x3ffffu;
-    const uint32_t p3 = n7 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 + 72 - n7));
-    int32_t n8{};
-    if (p3 == 0)
-        n8 = 0;
-    else
-        n8 = p3 == g::i32_001e0ed4 ? int32_t(0) : int32_t(at<int32_t>(p3 + 16));
-    const int32_t n9 = at<int32_t>((uint32_t)p1 + 68) & 0x3ffffu;
-    const uint32_t p4 = n9 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 + 68 - n9));
-    int32_t n10{};
-    if (p4 == 0)
-        n10 = 0;
-    else
-        n10 = p4 == g::i32_001e0ed4 ? int32_t(0) : int32_t(at<int32_t>(p4 + 12));
-    const int32_t n11 = at<int32_t>((uint32_t)p1 + 72) & 0x3ffffu;
-    const uint32_t p5 = n11 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 + 72 - n11));
-    int32_t n12{};
-    if (p5 == 0)
-        n12 = 0;
-    else
-        n12 = p5 == g::i32_001e0ed4 ? int32_t(0) : int32_t(at<int32_t>(p5 + 12));
-    if (n10 > 0)
-    {
-        int32_t n13 = n6;
-        const int32_t n14 = n6;
-        for (;;)
-        {
-            tick(32);
-            tick(8);
-            x1 = gamecore_sub_0135C7B0(n13, n14, n1, n2, n3, n4, fr);
-            if (n10 - 1 == 0)
-                break;
-            n10 -= 1;
-            n13 = n6 + 20;
-            n6 += 20;
-        }
-    }
-    if (n12 <= 0)
-        return x1;
-    int32_t n15 = n8;
-    for (;;)
-    {
-        tick(32);
-        tick(8);
-        x1 = gamecore_sub_0135CB00(n15, n6, n1, n2, n3, n4, fr);
-        if (n12 - 1 == 0)
-            break;
-        n12 -= 1;
-        n15 = n8 + 20;
-        n8 += 20;
-    }
-    return x1;
-}
-
 // InitSeamlessStageLoad (0x135ced0)
 int32_t InitSeamlessStageLoad(gptr<S7199> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
 {
@@ -4379,13 +4233,38 @@ int32_t stagemanager_checkstageAlreadyLoadedByStageData(int32_t n1)
     return n4;
 }
 
+// stagemanager_unloadstageByStrptr (0x1366a00)
+int32_t stagemanager_unloadstageByStrptr(gptr<S7332> p1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    const uint32_t n1 = p1->i32_0000;
+    const int32_t n2 = n1 & 0x3ffffu;
+    const uint32_t p2 = n2 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n2));
+    int32_t n3{};
+    if (p2 != 0 && p2 != g::i32_001e0ed4)
+        n3 = at<int32_t>(p2 + 16) + (n1 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p2 + 8) + 12);
+    else
+        n3 = 0;
+    int32_t n4{};
+    if (n3 == 0)
+        n4 = -1;
+    else
+    {
+        const int32_t n5 = linked<0x1366a6cu, 0x1366a74u>();
+        const uint32_t p3 = g::i32_001e0ed4 == n5 ? 0 : n5;
+        const int32_t n6 = p3 == 0 ? int32_t(0) : int32_t(at<int32_t>(p3 + 16));
+        n4 = (n3 - n6 >> 2) * -858993459;
+    }
+    tick(8);
+    float x1{};
+    const int32_t n7 = createScriptObj(g::a_013674b0, n4, g::i32_01465958, 4096, 0, 1, 0, 0, fr, x1);
+    r_f0 = x1;
+    return n7;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::gamecore_sub_0135CB00(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x135cb00u); e.sf(0, nb::gamecore_sub_0135CB00(e.i(4), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
-void gamecore_sub_0135CB00_0x135cb00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0135CB00(m, c, r); }
-void lift_d1::gamecore_sub_0135CD28(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x135cd28u); e.sf(0, nb::gamecore_sub_0135CD28(e.i(4), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.i(29))); }
-void gamecore_sub_0135CD28_0x135cd28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0135CD28(m, c, r); }
 void lift_d1::InitSeamlessStageLoad(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x135ced0u); e.si(2, nb::InitSeamlessStageLoad(e.i(4), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void InitSeamlessStageLoad_0x135ced0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitSeamlessStageLoad(m, c, r); }
 void lift_d1::gamecore_sub_0135D280(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x135d280u); float r1; e.si(2, nb::gamecore_sub_0135D280(e.i(4), e.i(29), r1)); e.sf(0, r1); }
@@ -4592,4 +4471,8 @@ void lift_d1::stagemanager_checkstageAlreadyLoadedByStrptr(uint8_t *, R5900Conte
 void stagemanager_checkstageAlreadyLoadedByStrptr_0x13668f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::stagemanager_checkstageAlreadyLoadedByStrptr(m, c, r); }
 void lift_d1::stagemanager_checkstageAlreadyLoadedByStageData(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13669b0u); e.si(2, nb::stagemanager_checkstageAlreadyLoadedByStageData(e.i(4))); }
 void stagemanager_checkstageAlreadyLoadedByStageData_0x13669b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::stagemanager_checkstageAlreadyLoadedByStageData(m, c, r); }
+void lift_d1::stagemanager_unloadstageByStrptr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1366a00u); float r1; e.si(2, nb::stagemanager_unloadstageByStrptr(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void stagemanager_unloadstageByStrptr_0x1366a00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::stagemanager_unloadstageByStrptr(m, c, r); }
+void lift_d1::stagemanager_getSegmentVariation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1366b60u); e.si(2, nb::stagemanager_getSegmentVariation()); }
+void stagemanager_getSegmentVariation_0x1366b60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::stagemanager_getSegmentVariation(m, c, r); }
 #endif

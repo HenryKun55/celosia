@@ -4,50 +4,6 @@
 
 namespace nb
 {
-// gamecore_sub_013C9050 (0x13c9050)
-float gamecore_sub_013C9050(int32_t n1, int32_t n2, gptr<S7867> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 96;
-    int32_t n3{}, n4{};
-    float x1{};
-    uint32_t p2{};
-    n3 = nico_playerGetExpressionChange(n1, fr);
-    constructor_expression_change(n3);
-    if (n2 >= 3)
-    {
-        if (n2 >= 13 && (n2 >= 24 || n2 < 14))
-            goto L_13c90f8;
-        gamecore_sub_013BBE20(fr, n2);
-        add_element_expression_change(n3, n2, at<int32_t>(fr + 12), at<int32_t>(fr + 20), fin(at<float>(fr + 4)) * 0.017453292f, fin(at<float>(fr + 8)) * 0.017453292f, fin(at<float>(fr + 16)) * 0.017453292f);
-    }
-L_13c90f8:;
-    n4 = is_doing_nico_sight_on(p1);
-    x1 = n4 != 1 ? 0.0f : get_object_local_base_yaw_nico_sight_on(p1, fr);
-    p2 = doit_expression_change(n3, n2, n1, x1, fr);
-    if (p2 != 0)
-        return at<float>(p2 + 4);
-    return 0.0f;
-}
-
-// gamecore_sub_013C9158 (0x13c9158)
-int32_t gamecore_sub_013C9158(uint32_t n1)
-{
-    if (n1 >= 24u)
-        return 0;
-    switch (n1)
-    {
-    case 0: case 1: case 4: case 6: case 8: case 10: case 12: case 15: case 17: case 19: case 21: case 23:
-    {
-        return 1;
-    }
-    case 2: case 3: case 5: case 7: case 9: case 11: case 13: case 14: case 16: case 18: case 20: case 22:
-    {
-        return 0;
-    }
-    default: __builtin_unreachable();
-    }
-}
-
 // gamecore_sub_013C9190 (0x13c9190)
 void gamecore_sub_013C9190(int32_t n1, float x1, float x2, float x3, float x4, uint32_t sp)
 {
@@ -8280,10 +8236,6 @@ int32_t AI_CheckSightOn(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t 
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::gamecore_sub_013C9050(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13c9050u); e.sf(0, nb::gamecore_sub_013C9050(e.i(4), e.i(5), e.i(6), e.i(29))); }
-void gamecore_sub_013C9050_0x13c9050(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013C9050(m, c, r); }
-void lift_d1::gamecore_sub_013C9158(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13c9158u); e.si(2, nb::gamecore_sub_013C9158(e.i(4))); }
-void gamecore_sub_013C9158_0x13c9158(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013C9158(m, c, r); }
 void gamecore_sub_013C9190_0x13c9190(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13c9190u); nb::gamecore_sub_013C9190(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29)); }
 void gamecore_sub_013C91A8_0x13c91a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13c91a8u); nb::gamecore_sub_013C91A8(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29)); }
 void gamecore_sub_013C9390_0x13c9390(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13c9390u); nb::gamecore_sub_013C9390(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29)); }
@@ -8492,4 +8444,8 @@ void AI_GetQuaternionNodeDirTarget_0x13d30e8(uint8_t *m, R5900Context *c, PS2Run
 void AI_CheckSightOn_0x13d3640(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13d3640u); e.si(2, nb::AI_CheckSightOn(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.i(29))); }
 void lift_d1::AI_InitAnimalOptimize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13d38a0u); nb::AI_InitAnimalOptimize(e.i(4)); }
 void AI_InitAnimalOptimize_0x13d38a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::AI_InitAnimalOptimize(m, c, r); }
+void lift_d1::AI_InitAnimalLayout(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13d3980u); e.si(2, nb::AI_InitAnimalLayout(e.i(4))); }
+void AI_InitAnimalLayout_0x13d3980(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::AI_InitAnimalLayout(m, c, r); }
+void lift_d1::AI_SetAnimalLayout(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13d39a0u); nb::AI_SetAnimalLayout(e.i(4), e.i(5), e.f(12), e.f(13)); }
+void AI_SetAnimalLayout_0x13d39a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::AI_SetAnimalLayout(m, c, r); }
 #endif

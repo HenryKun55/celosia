@@ -616,50 +616,6 @@ int32_t kprintfContextSJIS(gptr<S3114> p1, int32_t n1, uint64_t w1, uint64_t w2,
     return slot::iosDlPopLayer(sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x10912acu);
 }
 
-// manager_sub_010912C8 (0x10912c8)
-void manager_sub_010912C8(uint32_t sp)
-{
-    const uint32_t fr = sp - 112;
-    tick(8);
-    iosGetFontInfo(fr, g::i32_0118b904);
-    int32_t n1 = 0;
-    uint32_t nd{};
-    float xd{};
-    for (;;)
-    {
-        tick(32);
-        tick(8);
-        lib::SyncDCache();
-        slot::iosSyncGP(0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1091310u);
-        tick(8);
-        const int32_t n2 = getDispBufferAddressTBP();
-        if (7 == 0)
-            trap(0x1091320u);
-        slot::iosTransTex(sx64(at<int32_t>(fr + 8) + (n1 << 15)), sx64(n2 + (n1 % 7 << 10)), 0x100ull, 0x100ull, sx64(n1 / 7 == 0 ? 36 : 44), fr, xd, nd, 0x1091358u);
-        if (n1 + 1 >= 14)
-            break;
-        n1 += 1;
-    }
-    tick(8);
-    lib::SyncDCache();
-    slot::iosSyncGP(0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x109137cu);
-    slot::iosTransTex(0x118b910ull, 0x3fb8ull, 8ull, 2ull, 0ull, fr, xd, nd, 0x1091394u);
-    tick(8);
-    lib::SyncDCache();
-    slot::iosSyncGP(0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x10913a4u);
-    slot::iosTransTex(0x118b950ull, 0x3fb9ull, 8ull, 2ull, 0ull, fr, xd, nd, 0x10913bcu);
-    tick(8);
-    lib::SyncDCache();
-    slot::iosSyncGP(0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x10913ccu);
-    tick(8);
-    iosGetFontInfo(fr + 32, g::i32_0118b904);
-    const int32_t n3 = at<int32_t>(fr + 40);
-    if (n3 == 0)
-        return;
-    slot::iosFree(n3, 0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x10913ecu);
-    at<int32_t>(fr + 40) = 0;
-}
-
 // kInit (0x1091410)
 void kInit(uint32_t sp)
 {
@@ -725,6 +681,8 @@ void kInit(uint32_t sp)
     int32_t n15 = g::a_01191b88;
     int32_t n16 = 0;
     int32_t n17 = g::a_0118b950;
+    uint32_t n20{};
+    bool b1{};
     for (;;)
     {
         tick(32);
@@ -743,23 +701,25 @@ void kInit(uint32_t sp)
             n19 = toint(x8 - 2.1474836e+09f) | 0x80000000u;
             x9 = at<float>(n15);
         }
+        n20 = n18 << 24 | n19;
         const float x10 = fin(x9) * 255.0f;
         float x11{};
-        int32_t n20{};
+        int32_t n21{};
         if (2.1474836e+09f > x10)
         {
             x11 = at<float>(n15);
-            n20 = toint(x10);
+            n21 = toint(x10);
         }
         else
         {
             x11 = at<float>(n15);
-            n20 = toint(x10 - 2.1474836e+09f) | 0x80000000u;
+            n21 = toint(x10 - 2.1474836e+09f) | 0x80000000u;
         }
         const float x12 = fin(x11) * 255.0f;
-        const int32_t n21 = 2.1474836e+09f > x12 ? int32_t(toint(x12)) : int32_t(toint(x12 - 2.1474836e+09f) | 0x80000000u);
-        at<int32_t>(n17) = n18 << 24 | n19 | (n20 << 8 | n21 << 16);
-        if (n16 + 1 >= 16)
+        const int32_t n22 = 2.1474836e+09f > x12 ? int32_t(toint(x12)) : int32_t(toint(x12 - 2.1474836e+09f) | 0x80000000u);
+        b1 = n16 + 1 < 16;
+        at<int32_t>(n17) = n20 | (n21 << 8 | n22 << 16);
+        if (!b1)
             break;
         n14 += 4;
         n15 += 4;
@@ -771,8 +731,9 @@ void kInit(uint32_t sp)
     g::f32_0118b99c = 1.0f;
     g::f32_0118b998 = 1.0f;
     g::f32_0118b994 = 1.0f;
-    tick(8);
-    manager_sub_010912C8(fr);
+    uint32_t nd{};
+    float xd{};
+    slot::manager_sub_010912C8((int32_t)(b1), n20, n15 + 4, fr, xd, nd, 0x10916d8u);
     g::i32_0118b900 = 1;
 }
 
@@ -4170,8 +4131,6 @@ void manager_sub_010901A8_0x10901a8(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void manager_sub_010905A0_0x10905a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10905a0u); e.sl(2, nb::manager_sub_010905A0(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void kprintfSJIS_0x1090ea8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1090ea8u); e.sl(2, nb::kprintfSJIS(e.i(4), e.i(5), e.i(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void kprintfContextSJIS_0x1091210(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1091210u); e.si(2, nb::kprintfContextSJIS(e.i(4), e.i(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void lift_d1::manager_sub_010912C8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10912c8u); nb::manager_sub_010912C8(e.i(29)); }
-void manager_sub_010912C8_0x10912c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010912C8(m, c, r); }
 void lift_d1::kInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1091410u); nb::kInit(e.i(29)); }
 void kInit_0x1091410(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kInit(m, c, r); }
 void lift_d1::kSetTex(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10916f8u); nb::kSetTex(e.i(4)); }
@@ -4355,4 +4314,6 @@ void lift_d1::ptclmanBegin(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void ptclmanBegin_0x109a1f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ptclmanBegin(m, c, r); }
 void lift_d1::ptclmanGet(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109a3d8u); e.si(2, nb::ptclmanGet()); }
 void ptclmanGet_0x109a3d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ptclmanGet(m, c, r); }
+void lift_d1::ptclmanPut(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109a3f8u); nb::ptclmanPut(e.i(4)); }
+void ptclmanPut_0x109a3f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ptclmanPut(m, c, r); }
 #endif

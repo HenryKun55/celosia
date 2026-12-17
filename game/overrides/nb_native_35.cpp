@@ -4,18 +4,6 @@
 
 namespace nb
 {
-// SCRBirdStartBreath (0x136ef58)
-int32_t SCRBirdStartBreath(int32_t n1)
-{
-    return RequestCharacterMotionShiftFunc(n1, g::a_0136f238);
-}
-
-// SCRBirdStopBreath (0x136ef78)
-int32_t SCRBirdStopBreath(int32_t n1)
-{
-    return RequestCharacterMotionShiftFunc(n1, g::a_0136f268);
-}
-
 // SCRBirdStartFlap (0x136ef98)
 int32_t SCRBirdStartFlap(int32_t n1)
 {
@@ -7977,13 +7965,242 @@ int32_t _SCRPlayLWSWithTargetAttackedPoint(int32_t n1, int32_t n2, uint32_t sp)
     return n5;
 }
 
+// _SCRGetCollisionTwoBoneRay (0x137bb00)
+int32_t _SCRGetCollisionTwoBoneRay(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 624;
+    uint32_t nd{}, n22{};
+    float xd{};
+    int32_t n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{}, n20{}, n21{};
+    q128 q1{}, q2{}, q3{}, q4{}, q5{}, q6{}, q7{}, q8{}, q9{};
+    uint64_t w1{}, w2{};
+    n8 = slot::GetCharacterClass(n5, xd, nd, 0x137bb4cu);
+    tick(8);
+    n9 = GetCharacterClassMotionInterpNodePosition(fr + 32, n8, n3);
+    if (n9 == 0)
+        return n9;
+    at<int32_t>(fr + 528) = 0;
+    tick(8);
+    GetCharacterClassMotionInterpNodePosition(fr + 16, n8, n2);
+    tick(8);
+    GetCharacterClassMotionInterpNodeLastPosition(fr + 48, n8, n2, fr);
+    tick(8);
+    GetCharacterClassMotionInterpNodeLastPosition(fr + 64, n8, n3, fr);
+    if (n4 == 0)
+    {
+        if (n6 == 0)
+        {
+            n10 = slot::ClipCollisionFinder(fr + 80, fr + 48, fr + 16, n8 + 3616, fr, xd, nd, 0x137be30u);
+            if (n10 == 0)
+            {
+                n11 = slot::ClipCollisionFinder(fr + 80, fr + 64, fr + 32, n8 + 3616, fr, xd, nd, 0x137be50u);
+                if (n11 == 0)
+                {
+                    n12 = slot::ClipCollisionFinder(fr + 80, fr + 48, fr + 32, n8 + 3616, fr, xd, nd, 0x137be70u);
+                    if (n12 == 0)
+                    {
+                        n13 = slot::ClipCollisionFinder(fr + 80, fr + 64, fr + 16, n8 + 3616, fr, xd, nd, 0x137be8cu);
+                        if (n13 == 0)
+                            goto L_137be98;
+                    }
+                }
+            }
+            at<int32_t>(fr + 528) = 1;
+        }
+        else
+        {
+            n14 = slot::ClipCollisionFinderCallBack(fr + 80, fr + 48, fr + 16, n8 + 3616, n6, n7, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x137bd90u);
+            if (n14 == 0)
+            {
+                n15 = slot::ClipCollisionFinderCallBack(fr + 80, fr + 64, fr + 32, n8 + 3616, n6, n7, slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x137bdb8u);
+                if (n15 == 0)
+                {
+                    n16 = slot::ClipCollisionFinderCallBack(fr + 80, fr + 48, fr + 32, n8 + 3616, n6, n7, slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x137bde0u);
+                    if (n16 == 0)
+                    {
+                        n17 = slot::ClipCollisionFinderCallBack(fr + 80, fr + 64, fr + 16, n8 + 3616, n6, n7, slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x137be04u);
+                        if (n17 == 0)
+                            goto L_137be98;
+                    }
+                }
+            }
+            at<int32_t>(fr + 528) = 1;
+        }
+L_137be98:;
+        if (at<int32_t>(fr + 528) != 0)
+            slot::CopyGeometryPointer(n1, fr + 80, xd, nd, 0x137beacu);
+    }
+    else
+    {
+        q1 = at<q128>(fr + 16);
+        q2 = at<q128>(fr + 48);
+        at<q128>(fr + 80) = q2;
+        at<q128>(fr + 96) = q1;
+        at<float>(fr + 92) = 1.0f;
+        at<float>(fr + 108) = 1.0f;
+        at<int32_t>(fr) = n7;
+        vu.hset(2, q2.hi);
+        vu.hset(3, q1.hi);
+        n18 = slot::ClipCollisionDirectCallBack(fr + 112, fr + 80, fr + 96, n4, 0, 0, 0, n6, fr, xd, nd, 0x137bbf4u);
+        if (n18 != 0)
+        {
+            if (n1 != 0)
+                slot::CopyGeometryPointer(n1, fr + 112, xd, nd, 0x137bc10u);
+            if (n18 != 0)
+                goto L_137bd5c;
+        }
+        q3 = at<q128>(fr + 64);
+        q4 = at<q128>(fr + 32);
+        at<q128>(fr + 192) = q3;
+        at<q128>(fr + 208) = q4;
+        at<float>(fr + 204) = 1.0f;
+        at<float>(fr + 220) = 1.0f;
+        at<int32_t>(fr) = n7;
+        vu.hset(2, q3.hi);
+        vu.hset(3, q4.hi);
+        n19 = slot::ClipCollisionDirectCallBack(fr + 224, fr + 192, fr + 208, n4, 0, 0, 0, n6, fr, xd, nd, 0x137bc60u);
+        if (n19 != 0)
+        {
+            if (n1 != 0)
+                slot::CopyGeometryPointer(n1, fr + 224, xd, nd, 0x137bc7cu);
+            if (n19 != 0)
+                goto L_137bd5c;
+        }
+        q5 = at<q128>(fr + 48);
+        q6 = at<q128>(fr + 32);
+        at<q128>(fr + 304) = q5;
+        at<q128>(fr + 320) = q6;
+        at<float>(fr + 316) = 1.0f;
+        at<float>(fr + 332) = 1.0f;
+        at<int32_t>(fr) = n7;
+        vu.hset(2, q5.hi);
+        vu.hset(3, q6.hi);
+        n20 = slot::ClipCollisionDirectCallBack(fr + 336, fr + 304, fr + 320, n4, 0, 0, 0, n6, fr, xd, nd, 0x137bcccu);
+        if (n20 == 0)
+        {
+            q7 = at<q128>(fr + 16);
+            w1 = q7.lo;
+            w2 = q7.hi;
+        }
+        else
+        {
+            if (n1 != 0)
+                slot::CopyGeometryPointer(n1, fr + 336, xd, nd, 0x137bce8u);
+            if (n20 != 0)
+                goto L_137bd5c;
+            q8 = at<q128>(fr + 16);
+            w1 = q8.lo;
+            w2 = q8.hi;
+        }
+        q9 = at<q128>(fr + 64);
+        at<q128>(fr + 416) = q9;
+        at<q128>(fr + 432) = q128{w1, w2};
+        at<int32_t>(fr) = n7;
+        at<float>(fr + 444) = 1.0f;
+        at<float>(fr + 428) = 1.0f;
+        vu.hset(2, w2);
+        vu.hset(3, q9.hi);
+        n21 = slot::ClipCollisionDirectCallBack(fr + 448, fr + 416, fr + 432, n4, 0, 0, 0, n6, fr, xd, nd, 0x137bd38u);
+        if (n21 == 0)
+        {
+            n22 = at<int32_t>(fr + 528);
+            goto L_137beb0;
+        }
+        if (n1 != 0)
+            slot::CopyGeometryPointer(n1, fr + 448, xd, nd, 0x137bd54u);
+        if (n21 == 0)
+            goto L_137beac;
+L_137bd5c:;
+        at<int32_t>(fr + 528) = 1;
+    }
+L_137beac:;
+    n22 = at<int32_t>(fr + 528);
+L_137beb0:;
+    return (int32_t)(n22 != 0);
+}
+
+// gamecore_sub_0137BEE8 (0x137bee8)
+int32_t gamecore_sub_0137BEE8(gptr<S3333> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t nd{};
+    int32_t n5{}, n6{};
+    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{};
+    n5 = slot::texSearchMopByName(p1->i32_0010, n1, n2, n3, n4, fr, xd, nd, 0x137bf04u);
+    x1 = fin(p1->f32_000c);
+    if (0.0f >= x1)
+    {
+        if (x1 >= 0.0f)
+        {
+            x2 = p1->f32_0008;
+            p1->f32_0004 = x2;
+            tick(8);
+            n6 = texScaleClutAlpha(n5, x2);
+            p1->i32_0000 = 0;
+            return n6;
+        }
+        x3 = p1->f32_0004;
+        x4 = fin(x3);
+        x5 = p1->f32_0008;
+        if (fin(x5) >= x4)
+            goto L_137bfec;
+        x6 = x4 + x1;
+        for (;;)
+        {
+            tick(32);
+            p1->f32_0004 = x6;
+            if (x6 < fin(x5))
+                break;
+            tick(8);
+            texScaleClutAlpha(n5, p1->f32_0004);
+            slot::scrRun(fr, xd, nd, 0x137bfbcu);
+            x3 = p1->f32_0004;
+            x7 = fin(x3);
+            x5 = p1->f32_0008;
+            if (fin(x5) >= x7)
+                goto L_137bfec;
+            x6 = x7 + fin(p1->f32_000c);
+        }
+        p1->f32_0004 = x5;
+    }
+    else
+    {
+        x3 = p1->f32_0004;
+        x8 = fin(x3);
+        x5 = p1->f32_0008;
+        if (x8 >= fin(x5))
+            goto L_137bfec;
+        x9 = x8 + x1;
+        for (;;)
+        {
+            tick(32);
+            p1->f32_0004 = x9;
+            if (fin(x5) < x9)
+                break;
+            tick(8);
+            texScaleClutAlpha(n5, p1->f32_0004);
+            slot::scrRun(fr, xd, nd, 0x137bf4cu);
+            x3 = p1->f32_0004;
+            x10 = fin(x3);
+            x5 = p1->f32_0008;
+            if (x10 >= fin(x5))
+                goto L_137bfec;
+            x9 = x10 + fin(p1->f32_000c);
+        }
+        p1->f32_0004 = x5;
+    }
+    x3 = x5;
+L_137bfec:;
+    tick(8);
+    n6 = texScaleClutAlpha(n5, x3);
+    p1->i32_0000 = 0;
+    return n6;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void a6ad::SCRBirdStartBreath(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ef58u); e.si(2, nb::SCRBirdStartBreath(e.i(4))); }
-void SCRBirdStartBreath_0x136ef58(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRBirdStartBreath(m, c, r); }
-void a6ad::SCRBirdStopBreath(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ef78u); e.si(2, nb::SCRBirdStopBreath(e.i(4))); }
-void SCRBirdStopBreath_0x136ef78(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRBirdStopBreath(m, c, r); }
 void a6ad::SCRBirdStartFlap(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ef98u); e.si(2, nb::SCRBirdStartFlap(e.i(4))); }
 void SCRBirdStartFlap_0x136ef98(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRBirdStartFlap(m, c, r); }
 void SCRFuncBirdSetAttainNearPosForPathData_0x136efb8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136efb8u); e.si(2, nb::SCRFuncBirdSetAttainNearPosForPathData(e.i(4), e.i(5), e.i(6), e.i(29))); }
@@ -8195,4 +8412,8 @@ void nico_bossAIWalk_0x137b860(uint8_t *, R5900Context *c, PS2Runtime *) { Entry
 void nico_CommonBossStart_0x137b8d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b8d0u); e.si(2, nb::nico_CommonBossStart(e.i(29))); }
 void lift_d1::ps2__SCRPlayLWSWithTargetAttackedPoint(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b998u); e.si(2, nb::_SCRPlayLWSWithTargetAttackedPoint(e.i(4), e.i(5), e.i(29))); }
 void ps2__SCRPlayLWSWithTargetAttackedPoint_0x137b998(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2__SCRPlayLWSWithTargetAttackedPoint(m, c, r); }
+void lift_d1::ps2__SCRGetCollisionTwoBoneRay(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137bb00u); e.si(2, nb::_SCRGetCollisionTwoBoneRay(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(29))); }
+void ps2__SCRGetCollisionTwoBoneRay_0x137bb00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2__SCRGetCollisionTwoBoneRay(m, c, r); }
+void lift_d1::gamecore_sub_0137BEE8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137bee8u); e.si(2, nb::gamecore_sub_0137BEE8(e.i(4), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
+void gamecore_sub_0137BEE8_0x137bee8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0137BEE8(m, c, r); }
 #endif

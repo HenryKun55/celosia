@@ -425,13 +425,13 @@ class Program:
         return self.elf.read32(a) if w is None else w
 
 
-# Round ZL6 (docs/decomp_zl6.md section 2): ZL6_JTAB (default 1; 0: the old rule). A switch whose bound check (`sltiu`) lies more than 16
+# Round ZL6 (docs/decomp_zl6.md section 2): ZL6_JTAB (default 0 = the old rule; 1: the far-bound rule below, left off: every function it frees ripples into unproven interfaces, see docs/decomp_zl6.md). A switch whose bound check (`sltiu`) lies more than 16
 # instructions before its `jr` (the compiler scheduled the argument moves and the frame's saves between them: StartAnimationSubObjInfinitePart,
 # iosTransTex) had no bound in jump_table()'s window, so the function was refused as an "indirect jump". far_bound() takes it from anywhere
 # before the `sll` that scales the index, back to the function's start, only in the compiler's shape: `sltiu c, i, n` with i the index the
 # `sll` scales, a `beq c, zero` / `beqz c` after it (the out-of-range branch), and neither i nor c written between the sltiu and the sll
 # (straight-line code: no branch or jump, no label a branch of the function targets, between them).
-JTAB6 = os.environ.get('ZL6_JTAB', '1') == '1'
+JTAB6 = os.environ.get('ZL6_JTAB', '0') == '1'
 
 
 def far_bound(f, idxreg, tabreg, scaled, spc):

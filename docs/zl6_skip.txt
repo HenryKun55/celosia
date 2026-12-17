@@ -19,3 +19,4 @@
 00108e40 sceSnprintf            as sub_00107FF8 (0 calls compared)
 00108e88 sceVprintf             as sub_00107FF8 (0 calls compared)
 00108f78 kprintf                as sub_00107FF8 (0 calls compared; its caller sub_00112400 differed in the kernel's memory at 0x10b8)
+011035f8 StartAnimationSubObjInfinitePart  ZL6_JTAB frees it; synthetic run p1: call 1417 differs (the native wrote 0x10c at address 0), and two of its callees whose text changed with it (add_object_animation_camera_region: memory at 4 differs on calls 23 / 168; update_camera_region_geometry) are not proven

@@ -4,59 +4,6 @@
 
 namespace nb
 {
-// CompletePlaneD (0x1134228)
-void CompletePlaneD(gptr<S1105> p1, gptr<S5155> p2)
-{
-    const float x1 = p1->f32_0000;
-    const float x2 = p1->f32_0004;
-    const float x3 = p1->f32_0008;
-    const float x4 = p2->f32_0000;
-    const float x5 = p2->f32_0004;
-    const float x6 = p2->f32_0008;
-    p1->f32_0000 = x1;
-    p1->f32_0004 = x2;
-    p1->f32_0008 = x3;
-    p1->f32_000c = vusub(vusub(1.0f, 1.0f), vuadd(vuadd(vumul(fin(x1), fin(x4)), vumul(fin(x2), fin(x5))), vumul(fin(x3), fin(x6))));
-}
-
-// GetSTPositionOfVectorPlane (0x1134250)
-uint64_t GetSTPositionOfVectorPlane(gptr<S5456> p1, int32_t n1, gptr<S5457> p2, gptr<S5458> p3, gptr<S5459> p4, float &r_f0)
-{
-    const slot::Vu vu = slot::vufile();
-    float x1 = vu.get(41);
-    float x2 = vu.get(42);
-    float x3 = vu.get(43);
-    const float x4 = fin(p2->f32_0000);
-    const float x5 = fin(p2->f32_0004);
-    const float x6 = fin(p2->f32_0008);
-    const float x7 = fin(p3->f32_0000);
-    const float x8 = fin(p3->f32_0004);
-    const float x9 = fin(p3->f32_0008);
-    const float x10 = fin(p4->f32_0000);
-    const float x11 = fin(p4->f32_0004);
-    const float x12 = fin(p4->f32_0008);
-    const float x13 = vusub(vumul(x5, x9), vumul(x8, x6));
-    const float x14 = vusub(vumul(x6, x7), vumul(x9, x4));
-    const float x15 = vusub(vumul(x4, x8), vumul(x7, x5));
-    const float x16 = vusub(vumul(x14, x9), vumul(x8, x15));
-    const float x17 = vusub(vumul(x15, x7), vumul(x9, x13));
-    const float x18 = vusub(vumul(x13, x8), vumul(x7, x14));
-    const float x19 = vuadd(0.0f, 1.0f);
-    const float x20 = vuadd(0.0f, 1.0f);
-    const float x21 = fdiv(fin(asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(0.0f, vumul(x16, x10)), vumul(x19, vumul(x17, x11))), vumul(x19, vumul(x18, x12)))) | 0))), fin(asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(0.0f, vumul(x16, x4)), vumul(x20, vumul(x17, x5))), vumul(x20, vumul(x18, x6)))) | 0))));
-    const float x22 = vusub(vumul(x14, x6), vumul(x5, x15));
-    const float x23 = vusub(vumul(x15, x4), vumul(x6, x13));
-    const float x24 = vusub(vumul(x13, x5), vumul(x4, x14));
-    const float x25 = vuadd(0.0f, 1.0f);
-    const float x26 = vuadd(0.0f, 1.0f);
-    const uint64_t w1 = (uint64_t)(uint32_t)asint(vuadd(vuadd(vuadd(0.0f, vumul(x22, x7)), vumul(x26, vumul(x23, x8))), vumul(x26, vumul(x24, x9)))) | sx64(asint(x1)) << 32;
-    p1->f32_0000 = x21;
-    at<float>(n1) = fdiv(fin(asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(0.0f, vumul(x22, x10)), vumul(x25, vumul(x23, x11))), vumul(x25, vumul(x24, x12)))) | 0))), fin(asfloat((uint32_t)w1)));
-    vu.hset(2, (uint64_t)(uint32_t)asint(x2) | sx64(asint(x3)) << 32);
-    r_f0 = x21;
-    return w1;
-}
-
 // GetPlaneFittingDiffVector (0x1134390)
 void GetPlaneFittingDiffVector(gptr<S4156> p1, gptr<S1105> p2, gptr<S5462> p3)
 {
@@ -6508,13 +6455,49 @@ L_114b800:;
 L_114b804:;
 }
 
+// usbdevInit (0x114b818)
+void usbdevInit(uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    g::i32_0121b050 = 0;
+    g::i32_0121b0a8 = 0;
+    tick(8);
+    iosMouseSetCallBackFunc(g::a_0114b8b8);
+    tick(8);
+    iosKeybdSetCallBackFunc(g::a_0114b910);
+    tick(8);
+    mouseInit(0, 0, 0, 0, 0, fr);
+    tick(8);
+    kbInit(0, 0, 0, fr);
+    uint32_t nd{};
+    float xd{};
+    slot::mouseGetStatus(18985044, fr, xd, nd, 0x114b864u);
+    slot::kbGetStatus(18985136, 18985132, xd, nd, 0x0u);
+}
+
+// manager_sub_0114B8B8 (0x114b8b8)
+int32_t manager_sub_0114B8B8(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t p1 = g::i32_0121b050;
+    if (p1 == 0)
+        return 1;
+    int32_t n9 = at<int32_t>(p1);
+    for (;;)
+    {
+        tick(32);
+        float xd{};
+        slot::dyn(n9, n1, n2, n3, n4, n5, n6, n7, n8, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, 0x114b8e8u);
+        p1 = at<int32_t>(p1 + 4);
+        if (p1 == 0)
+            return 1;
+        n9 = at<int32_t>(p1);
+    }
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::CompletePlaneD(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1134228u); nb::CompletePlaneD(e.i(4), e.i(5)); }
-void CompletePlaneD_0x1134228(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CompletePlaneD(m, c, r); }
-void lift_d1::GetSTPositionOfVectorPlane(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1134250u); float r1; e.sl(2, nb::GetSTPositionOfVectorPlane(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), r1)); e.sf(0, r1); }
-void GetSTPositionOfVectorPlane_0x1134250(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetSTPositionOfVectorPlane(m, c, r); }
 void lift_d1::GetYHeightOfPlaneXZProjection(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1134308u); e.sf(0, nb::GetYHeightOfPlaneXZProjection(e.i(4), e.i(5))); }
 void GetYHeightOfPlaneXZProjection_0x1134308(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetYHeightOfPlaneXZProjection(m, c, r); }
 void a6ad::GetYDifferenceOfPlaneXZProjection(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1134348u); e.sf(0, nb::GetYDifferenceOfPlaneXZProjection(e.i(4), e.i(5))); }
@@ -6726,4 +6709,7 @@ void a6ad::usbdevKeybdGetStatus(uint8_t *, R5900Context *c, PS2Runtime *) { Entr
 void usbdevKeybdGetStatus_0x114b6f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::usbdevKeybdGetStatus(m, c, r); }
 void lift_d1::usbdevAddCallbackFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114b730u); nb::usbdevAddCallbackFunc(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
 void usbdevAddCallbackFunc_0x114b730(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::usbdevAddCallbackFunc(m, c, r); }
+void lift_d1::usbdevInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114b818u); nb::usbdevInit(e.i(29)); }
+void usbdevInit_0x114b818(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::usbdevInit(m, c, r); }
+void manager_sub_0114B8B8_0x114b8b8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114b8b8u); e.si(2, nb::manager_sub_0114B8B8(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 #endif

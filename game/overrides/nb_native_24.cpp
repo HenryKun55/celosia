@@ -4,46 +4,6 @@
 
 namespace nb
 {
-// usbdevInit (0x114b818)
-void usbdevInit(uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    g::i32_0121b050 = 0;
-    g::i32_0121b0a8 = 0;
-    tick(8);
-    iosMouseSetCallBackFunc(g::a_0114b8b8);
-    tick(8);
-    iosKeybdSetCallBackFunc(g::a_0114b910);
-    tick(8);
-    mouseInit(0, 0, 0, 0, 0, fr);
-    tick(8);
-    kbInit(0, 0, 0, fr);
-    uint32_t nd{};
-    float xd{};
-    slot::mouseGetStatus(18985044, fr, xd, nd, 0x114b864u);
-    slot::kbGetStatus(18985136, 18985132, xd, nd, 0x0u);
-}
-
-// manager_sub_0114B8B8 (0x114b8b8)
-int32_t manager_sub_0114B8B8(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t p1 = g::i32_0121b050;
-    if (p1 == 0)
-        return 1;
-    int32_t n9 = at<int32_t>(p1);
-    for (;;)
-    {
-        tick(32);
-        float xd{};
-        slot::dyn(n9, n1, n2, n3, n4, n5, n6, n7, n8, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, 0x114b8e8u);
-        p1 = at<int32_t>(p1 + 4);
-        if (p1 == 0)
-            return 1;
-        n9 = at<int32_t>(p1);
-    }
-}
-
 // manager_sub_0114B910 (0x114b910)
 int32_t manager_sub_0114B910(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
@@ -8790,12 +8750,45 @@ void nicosysdInit(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint32_t s
     g::i32_0121db24 = n1;
 }
 
+// manager_sub_0115AD28 (0x115ad28)
+int32_t manager_sub_0115AD28(int32_t n1, gptr<S6068> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    const int32_t n2 = p1->i32_0008;
+    const int32_t n3 = fr - (((uint32_t)(n2 + 15) >> 4) << 4);
+    const int32_t n4 = nicosysdRecvDataRead(n1, n3, n2, n3);
+    return n4;
+}
+
+// csvMakeOpen (0x115ad78)
+int32_t csvMakeOpen(uint64_t w1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 144;
+    tick(8);
+    const int32_t n1 = lib::strlen((uint32_t)w1);
+    const int32_t n2 = fr - (((uint32_t)(n1 + 75) >> 4) << 4);
+    at<int32_t>(fr + 52) = n1 + 60;
+    at<int32_t>(fr + 48) = 1000;
+    tick(8);
+    float x1{};
+    iosSPrintf(n2, g::a_01196670, w1, 0x3e8ull, sx64(0), sx64(0), sx64(0), sx64(0), n2, x1);
+    tick(8);
+    const float x2 = nicosysdSendDataStart(fr, 1001, g::a_001e0c88, n1 + 68, 0, 0, 0, 0, x1, n2);
+    tick(8);
+    const float x3 = nicosysdSendDataWrite(fr, fr + 48, 4, x2, n2);
+    tick(8);
+    const float x4 = nicosysdSendDataWrite(fr, fr + 52, 4, x3, n2);
+    tick(8);
+    const float x5 = nicosysdSendDataWrite(fr, n2, at<int32_t>(fr + 52), x4, n2);
+    tick(8);
+    const float x6 = nicosysdExec(fr, fr + 32, g::a_0115ad28, x5, n2);
+    r_f0 = x6;
+    return at<int32_t>(fr + 36);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::usbdevInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114b818u); nb::usbdevInit(e.i(29)); }
-void usbdevInit_0x114b818(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::usbdevInit(m, c, r); }
-void manager_sub_0114B8B8_0x114b8b8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114b8b8u); e.si(2, nb::manager_sub_0114B8B8(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void manager_sub_0114B910_0x114b910(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114b910u); e.si(2, nb::manager_sub_0114B910(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void manager_sub_0114B968_0x114b968(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114b968u); e.sl(2, nb::manager_sub_0114B968(e.i(5), e.i(29))); }
 void manager_sub_0114C008_0x114c008(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114c008u); e.sl(2, nb::manager_sub_0114C008(e.i(4), e.i(29))); }
@@ -8953,4 +8946,6 @@ void nicosysdForceEchoReadCallBack_0x115aab8(uint8_t *, R5900Context *c, PS2Runt
 void nicosysdEchoDdebugPrintReadCallBack_0x115ab80(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115ab80u); e.si(2, nb::nicosysdEchoDdebugPrintReadCallBack(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void lift_d1::nicosysdInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115ac68u); nb::nicosysdInit(e.l(8), e.l(9), e.l(10), e.l(11), e.i(29)); }
 void nicosysdInit_0x115ac68(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nicosysdInit(m, c, r); }
+void manager_sub_0115AD28_0x115ad28(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115ad28u); e.si(2, nb::manager_sub_0115AD28(e.i(4), e.i(5), e.i(29))); }
+void csvMakeOpen_0x115ad78(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115ad78u); float r1; e.si(2, nb::csvMakeOpen(e.l(4), e.i(29), r1)); e.sf(0, r1); }
 #endif

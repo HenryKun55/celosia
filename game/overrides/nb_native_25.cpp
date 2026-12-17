@@ -4,42 +4,6 @@
 
 namespace nb
 {
-// manager_sub_0115AD28 (0x115ad28)
-int32_t manager_sub_0115AD28(int32_t n1, gptr<S6068> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 64;
-    const int32_t n2 = p1->i32_0008;
-    const int32_t n3 = fr - (((uint32_t)(n2 + 15) >> 4) << 4);
-    const int32_t n4 = nicosysdRecvDataRead(n1, n3, n2, n3);
-    return n4;
-}
-
-// csvMakeOpen (0x115ad78)
-int32_t csvMakeOpen(uint64_t w1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 144;
-    tick(8);
-    const int32_t n1 = lib::strlen((uint32_t)w1);
-    const int32_t n2 = fr - (((uint32_t)(n1 + 75) >> 4) << 4);
-    at<int32_t>(fr + 52) = n1 + 60;
-    at<int32_t>(fr + 48) = 1000;
-    tick(8);
-    float x1{};
-    iosSPrintf(n2, g::a_01196670, w1, 0x3e8ull, sx64(0), sx64(0), sx64(0), sx64(0), n2, x1);
-    tick(8);
-    const float x2 = nicosysdSendDataStart(fr, 1001, g::a_001e0c88, n1 + 68, 0, 0, 0, 0, x1, n2);
-    tick(8);
-    const float x3 = nicosysdSendDataWrite(fr, fr + 48, 4, x2, n2);
-    tick(8);
-    const float x4 = nicosysdSendDataWrite(fr, fr + 52, 4, x3, n2);
-    tick(8);
-    const float x5 = nicosysdSendDataWrite(fr, n2, at<int32_t>(fr + 52), x4, n2);
-    tick(8);
-    const float x6 = nicosysdExec(fr, fr + 32, g::a_0115ad28, x5, n2);
-    r_f0 = x6;
-    return at<int32_t>(fr + 36);
-}
-
 // csvMakeBlockWriteData (0x115ae60)
 int32_t csvMakeBlockWriteData(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp, float &r_f0)
 {
@@ -4715,11 +4679,21 @@ int32_t get_camera_lws_animation_parameter_by_name(gptr<S6205> p1, int32_t n1)
     return 0;
 }
 
+// get_main_type_camera_lws_animation (0x1162190)
+int32_t get_main_type_camera_lws_animation()
+{
+    return manager_sub_011629E8(0);
+}
+
+// get_interest_type_camera_lws_animation (0x11621a8)
+int32_t get_interest_type_camera_lws_animation()
+{
+    return manager_sub_011629E8(2);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void manager_sub_0115AD28_0x115ad28(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115ad28u); e.si(2, nb::manager_sub_0115AD28(e.i(4), e.i(5), e.i(29))); }
-void csvMakeOpen_0x115ad78(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115ad78u); float r1; e.si(2, nb::csvMakeOpen(e.l(4), e.i(29), r1)); e.sf(0, r1); }
 void csvMakeBlockWriteData_0x115ae60(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115ae60u); float r1; e.si(2, nb::csvMakeBlockWriteData(e.i(4), e.i(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29), r1)); e.sf(0, r1); }
 void csvMakeClose_0x115af70(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115af70u); e.si(2, nb::csvMakeClose(e.i(4), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.i(29))); }
 void csvMakeDeleteSegment_0x115afe0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115afe0u); float r1; e.si(2, nb::csvMakeDeleteSegment(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
@@ -4940,4 +4914,8 @@ void lift_d1::get_camera_lws_animation_parameter_by_name(uint8_t *, R5900Context
 void get_camera_lws_animation_parameter_by_name_0x1162028(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_camera_lws_animation_parameter_by_name(m, c, r); }
 void lift_d1::is_same_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162150u); e.si(2, nb::is_same_camera_lws_animation(e.i(4), e.i(5))); }
 void is_same_camera_lws_animation_0x1162150(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::is_same_camera_lws_animation(m, c, r); }
+void lift_d1::get_main_type_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162190u); e.si(2, nb::get_main_type_camera_lws_animation()); }
+void get_main_type_camera_lws_animation_0x1162190(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_main_type_camera_lws_animation(m, c, r); }
+void lift_d1::get_interest_type_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11621a8u); e.si(2, nb::get_interest_type_camera_lws_animation()); }
+void get_interest_type_camera_lws_animation_0x11621a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_interest_type_camera_lws_animation(m, c, r); }
 #endif

@@ -280,12 +280,10 @@ uint32_t iosDlPushLayer(uint64_t a0, uint64_t t0, uint64_t t1, uint64_t t2, uint
 uint64_t iosSetScreenEnv(uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t getFrameBufferSize(float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t iosDmaSendSChainPath1(uint32_t a0, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t iosSyncGP(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gsRegEnd(uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t spriteNoTexFast(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint64_t t0, uint32_t t1, uint32_t t2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t spriteTexFast(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint64_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gsReg(uint64_t a0, uint64_t a1, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint64_t iosTransTex(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t isysAddGroupWithLinkParam(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t isysAddGroupRelativeWithLinkParam(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t isysDeleteGroupWithLinkParam(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -368,6 +366,7 @@ uint64_t kPrintf(uint32_t a0, uint32_t a1, uint32_t a2, uint64_t a3, uint64_t t0
 uint64_t kPrintfScale(uint32_t a0, uint32_t a1, uint32_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint64_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t kprintfContext(uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint64_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t kprintfContextCentering(uint32_t a0, uint32_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2, uint64_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint64_t manager_sub_010912C8(uint32_t v1, uint32_t a2, uint32_t a3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t getAmbientColorC(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t debugLineObjectCreateAndSetAttributreIfChange(uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, float f14, float f15, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t modelResetSurface(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -531,7 +530,6 @@ uint64_t manager_sub_01108960(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
 uint32_t ExecObjectAnimation(uint32_t a0, uint32_t a1, float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t updateGameLightGeo(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t updateClipGameLightGeo(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t manager_sub_0110BEB0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetScriptCharacterClass(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t GetScriptLayoutClass(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint64_t SpriteMenuSetSpriteObjectParam(uint32_t a0, uint32_t a1, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
