@@ -155,8 +155,8 @@ namespace gb7m
         {
             // the frame's rows, inverted in place; the quaternion a2 as a direction
             Vu u;
-            u.load<vfs({10, 12, 13, 17})>(ctx);
-            u.vf14 = u.vf15 = u.vf16 = u.vf25 = u.vf28 = u.acc = _mm_setzero_ps();
+            u.load<vfs({10, 12, 13, 17, 28})>(ctx);
+            u.vf14 = u.vf15 = u.vf16 = u.vf25 = u.acc = _mm_setzero_ps();
             gb6p::quatRows(m, u, vf0, m.q(sp), sp + 0x20u);
             u.vf4 = sel(m.q(sp + 0x10u), vf0, mW());
             m.putq(sp + 0x50u, u.vf4);

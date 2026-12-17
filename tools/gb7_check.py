@@ -172,7 +172,7 @@ FUNCS['step'] = dict(gen='gamecore_sub_01370030_0x1370030', native='gb7m::geomSt
                      spec=sspec, never={}, core='gb7_more.h', mutants={
     1: ('if (static_cast<int32_t>(w4) >= 0)', 'if (static_cast<int32_t>(w4) > 0)'),                                 # the flag word's sign
     2: ('s4 &= 0x7Fu;', 's4 &= 0xFFu;'),                                                                            # the bits
-    3: ('u.vf4 = sel(m.q(sp + 0x10u), vf0, mW());', 'u.vf4 = m.q(sp + 0x10u);'),                                   # the position's w
+    3: ('u.vf4 = sel(m.q(sp + 0x10u), vf0, mW());', 'u.vf4 = sel(m.q(sp + 0x10u), vf0, mX());'),                   # the position's x
     4: ('v6 = sel(v6, PS2_VADD_K(1, 1, v7, bc<3>(v7)), mY());', 'v6 = sel(v6, PS2_VSUB_K(1, 1, v7, bc<3>(v7)), mY());'),  # the direction's y
     5: ('v6 = sel(v6, PS2_VADD_K(1, 1, v6, bc<3>(vf0)), mZ());', ''),                                               # the direction's z + 1
     6: ('setLo(5, static_cast<uint64_t>(sx(0xFFFFC000u)));', 'setLo(5, 0xFFFFC000u);'),                             # the angle's sign

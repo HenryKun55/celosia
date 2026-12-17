@@ -165,11 +165,11 @@ namespace gb7a
         const __m128 vf0 = ctx->vu0_vf[0];
         {
             // (the frame is new memory below the caller's sp: the arguments' quaternion and position are read once, the rows and
-            // the corners kept in registers after their stores; only vf12 / vf13 keep a lane of their old value, the others are
-            // written whole before the block ends)
+            // the corners kept in registers after their stores; only vf12 / vf13 keep a lane of their old value and vf28's w goes
+            // through vsub.w, the others are written whole before the block ends)
             Vu u;
-            u.load<vfs({12, 13})>(ctx);
-            u.vf10 = u.vf14 = u.vf15 = u.vf16 = u.vf17 = u.vf25 = u.vf28 = u.acc = _mm_setzero_ps();
+            u.load<vfs({12, 13, 28})>(ctx);
+            u.vf10 = u.vf14 = u.vf15 = u.vf16 = u.vf17 = u.vf25 = u.acc = _mm_setzero_ps();
             const __m128 q = m.q(quat), p = m.q(pos);
             gb6p::quatRows(m, u, vf0, q, fp);
             // (the MIPS stores vf0 at sp+0x80 = fp+0x30 here as row 3; nothing reads it before the position replaces it below)
