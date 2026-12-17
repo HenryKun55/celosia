@@ -27,9 +27,11 @@ BUF = 0x00650000   # the buffers 0x1affd8 answers
 CB = 0x01500000    # the callbacks (+0 / +8)
 
 CARD_SETUP = r'''
-static uint32_t pickSize() { const uint32_t k = small(6); return k < 2 ? 0x37C00u : (k < 3 ? 0x100u : (k < 4 ? 0x200u : (k < 5 ? (uint32_t)nx() : 0u))); }
+static uint32_t g_csize; // the case's file size (the directory's sizes and the size call agree more often)
+static bool g_happy;     // a third of the cases: the card calls answer 0 (on), down to the file compare
+static uint32_t pickSize() { const uint32_t k = small(8); return k < 4 ? g_csize : (k < 5 ? 0x37C00u : (k < 6 ? 0x100u : (k < 7 ? (uint32_t)nx() : 0u))); }
 // a card call's result: mostly 0 (on), now and then 6 or anything
-static uint64_t mcRes() { const uint32_t k = small(10); return k == 0 ? 6u : (k == 1 ? nx() : (k == 2 ? (uint64_t)small(8) : 0u)); }
+static uint64_t mcRes() { if (g_happy && small(16)) return 0u; const uint32_t k = small(10); return k == 0 ? 6u : (k == 1 ? nx() : (k == 2 ? (uint64_t)small(8) : 0u)); }
 // iosMcGetDir: the count at t2 (fp + 0), the entries' sizes at t1 (0x38 apart, +0x10)
 static uint64_t dirOut(R5900Context *ctx)
 {
@@ -37,6 +39,7 @@ static uint64_t dirOut(R5900Context *ctx)
     if (small(4)) w32(cnt, small(5) == 0 ? (uint32_t)nx() : small(8));
     if (small(4)) for (uint32_t k = 0; k < 8u; ++k) w32(ent + 0x38u * k + 0x10u, pickSize());
     const uint32_t k = small(8);
+    if (g_happy && small(16)) return 0u;
     return k < 2 ? 6u : (k == 2 ? nx() : (k == 3 ? (uint64_t)small(8) : 0u));
 }
 // 0x114a320: its two answers (a0, a1)
@@ -46,7 +49,7 @@ static void endWord(uint32_t a)
 {
     const uint32_t fp = g_sp0 - 0xA0u, k = small(4);
     if (k == 0) w32(a, (uint32_t)nx());
-    else if (k == 1) w32(a, 0u - r32(fp + 0x28u) + small(2));
+    else if (k == 1) w32(a, 0u - r32(fp + 0x28u) + small(3));
     else if (k == 2) w32(a, 0xDEAFu + small(2));
 }
 static uint64_t readFile(R5900Context *ctx) { endWord(GPR_U32(ctx, 8)); return nx(); }
@@ -56,6 +59,8 @@ static uint64_t bufPtr() { return small(8) == 0 ? nx() : sx64(0x%(BUF)xu + 0x100
 
 CARD_EXTRA = r'''
     const uint32_t fp = g_sp0 - 0xA0u, low = fp - 0x3F0u;
+    g_csize = small(2) ? 0x37C00u : (0x100u << small(2u));
+    g_happy = small(3) == 0;
     wrand(low, 0x3F0u + 0x50u);
     w32(fp, small(4) == 0 ? (uint32_t)nx() : small(8));
     for (uint32_t k = 0; k < 8u; ++k) w32(low + 0x38u * k + 0x10u, pickSize());
@@ -88,11 +93,11 @@ CARD_EXTRA = r'''
 
 CARD_RESULTS = {0x1B0E38: 'dirOut(ctx)', 0x1B09C0: 'mcRes()', 0x1B0918: 'mcRes()', 0x128E6C: 'small(3) == 0 ? 0u : nx()',
                 0x1B0B10: 'mcRes()', 0x1B0A68: 'mcRes()', 0x1B0CB0: 'mcRes()', 0x1283D0: 'nx()', 0x128FB0: 'nx()',
-                0x114A300: 'small(2) ? 0u : nx()', 0x114A320: 'twoFlags(ctx)', 0x115C1E0: 'small(6) == 0 ? nx() : (uint64_t)pickSize()',
+                0x114A300: 'small(2) ? 0u : nx()', 0x114A320: 'twoFlags(ctx)', 0x115C1E0: 'g_happy ? (small(4) == 0 ? (nx() << 32) | g_csize : (uint64_t)g_csize) : (small(6) == 0 ? nx() : (small(6) == 0 ? (nx() << 32) | pickSize() : (uint64_t)pickSize()))',
                 0x1AFFD8: 'bufPtr()', 0x115F6A0: 'readFile(ctx)', 0x1B0BB8: 'mcRes()', 0x1C7E98: 'waitOnce()',
-                0x128188: 'small(2) ? 0u : nx()', 0x1B0328: 'nx()', CB: 'small(5) == 0 ? nx() : 0u', CB + 8: 'small(5) == 0 ? nx() : 0u'}
+                0x128188: 'small(2) ? 0u : (small(2) ? 1u : nx())', 0x1B0328: 'nx()', CB: 'small(5) == 0 ? nx() : 0u', CB + 8: 'small(5) == 0 ? nx() : 0u'}
 cspec = C.spec(CARD_RESULTS, {},
-               [(RQ, 0x100), (ST, 0x200), (HD, 0x400), (CBL, 0x80), (FL, 0x100), (BUF, 0x400), (0x1195A00, 0x40), (0x1219F00, 0x40),
+               [(RQ, 0x100), (ST, 0x200), (HD, 0x400), (CBL, 0x80), (FL, 0x100), (BUF, 0x400), (0x1195A00, 0x40), (0x1219F00, 0x50),
                 (0x118D610, 0x10)],
                CARD_EXTRA, frame=[(0x490, 0x440)], kframe=0)
 cspec = cspec.replace('static const int kResultsG[]', CARD_SETUP + 'static const int kResultsG[]', 1)
@@ -119,8 +124,8 @@ FUNCS['card'] = dict(gen='manager_sub_01148548_0x1148548', native='gb8c::cardSav
     19: ('if (static_cast<int64_t>(a0) >= 0)', 'if (static_cast<int64_t>(a0) > 0)'),
     20: ('x(m.u32(fp + 4u)) == s2)', 'm.u32(fp + 4u) == static_cast<uint32_t>(s2))'),
     21: ('if (m.u32(fp + 0x14u) + w28 < 2u)', 'if (m.u32(fp + 0x14u) + w28 <= 2u)'),
-    22: ('set(5, x(w28));', ''),
-    23: ('set(6, 1u);', ''),
+    22: ('if (differ)', 'if (!differ)'),
+    23: ('differ = call(0x01148C0Cu) != 0u;', 'differ = call(0x01148C0Cu) == 1u;'),
     24: ('set(8, x(again));\n                if', 'if'),
     25: ('} while (m.u32(fp + 0x14u) + 0xFFFF2151u >= 2u);', '} while (m.u32(fp + 0x14u) + 0xFFFF2150u >= 2u);'),
     26: ('set(9, s2);\n                            set(5, s7);', 'set(9, s5);\n                            set(5, s7);'),
@@ -187,7 +192,7 @@ ANIMAL_EXTRA = r"""
         const uint32_t wk = 0x%(AW)xu + 0x10u * k;
         w32(wk + 0x20u, 0x%(SET)xu + 0x10u * small(3u));
         w32(wk + 0x230u, small(2) ? 0u : (uint32_t)nx());
-        w32(wk + 0x140u, small(3) ? fbits((float)small(8) * 0.05f) : pf());
+        w32(wk + 0x140u, small(4) == 0 ? 0x3DCCCCCCu + small(2) : (small(3) ? fbits((float)small(8) * 0.05f) : pf()));
     }
     setArg(c, 4, small(16) == 0 ? (nx() << 32) | (0x%(AW)xu + 0x10u * small(4u)) : arg32(0x%(AW)xu + 0x10u * small(4u)));
 """ % dict(AW=AW, SET=SET, LAY=LAY, QP=QP, CHR=CHR)
@@ -202,8 +207,8 @@ FUNCS['animal'] = dict(gen='gamecore_sub_013D79A8_0x13d79a8', native='gb8a::anim
                        spec=aspec, never={}, core='gb8_animal.h', mutants={
     1: ('? 0xCu : 0xEu;', '? 0xCu : 0xCu;'),
     2: ('a2 = 0xDu;', 'a2 = 0xCu;'),
-    3: ('set(4, 0xCu);', ''),
-    4: ('set(5, a1);', ''),
+    3: ('m.put32(w + 0x1D0u, 0u);', ''),
+    4: ('lim = m.f(m.u32(w + 0x20u) + 0xCu);', 'lim = m.f(m.u32(w + 0x20u) + 0x8u);'),
     5: ('m.put32(w + 0x190u, static_cast<uint32_t>(a2));', 'm.put32(w + 0x194u, static_cast<uint32_t>(a2));'),
     6: ('m.putq(w + 0x170u, turn(', 'm.putq(w + 0x160u, turn('),
     7: ('PS2_VMUL_K(1, 0, u.vf16, bc<2>(p))', 'PS2_VMUL_K(1, 0, u.vf16, bc<1>(p))'),
@@ -226,7 +231,7 @@ FUNCS['animal'] = dict(gen='gamecore_sub_013D79A8_0x13d79a8', native='gb8a::anim
     24: ('if (FPU_C_OLT_S(f1, f0))', 'if (FPU_C_OLT_S(f0, f1))'),
     25: ('m.put32(s2 + 0xCu, 0x3F800000u);', 'm.put32(s2 + 0xCu, 0x3F000000u);'),
     26: ('const uint32_t pos = m.u32(m.u32(sp + 0x34u) + 0x134u);', 'const uint32_t pos = m.u32(m.u32(sp + 0x34u) + 0x13Cu);'),
-    27: ('m.put32(w + 0x230u, 1u);', ''),
+    27: ('m.put32(w + 0x230u, 0u);', 'm.put32(w + 0x230u, 2u);'),
     28: ('if (FPU_C_OLE_S(f1, fl(0x3DCCCCCCu)))', 'if (FPU_C_OLT_S(f1, fl(0x3DCCCCCCu)))'),
     29: ('FPU_C_OLT_S(lim, t) ? 0u : 1u', 'FPU_C_OLT_S(t, lim) ? 0u : 1u'),
     30: ('set(5, x(m.u32(lay0 + 0x134u)));', 'set(5, x(m.u32(lay0 + 0x13Cu)));'),
@@ -258,13 +263,28 @@ static uint32_t pf()
 }
 static void quadf(uint32_t a) { for (uint32_t i = 0; i < 16u; i += 4u) w32(a + i, pf()); }
 // the angle (0x1be458): radians over the whole turn, the sectors' edges, now and then anything
+static bool g_ylast; // the second table: only its last entry can match (sector 7: the angle 0)
+static uint32_t edgeAngle()
+{
+    // radians r with r * 57.29578 (float) = 180 - an edge (0, 23 + 22.5 k, 360) exactly, when such an r exists
+    const float e = small(5) == 0 ? (small(2) ? 0.0f : 360.0f) : 23.0f + 22.5f * (float)small(15), t = 180.0f - e, c = bitsf(0x42652EE0u);
+    float r = t / c;
+    for (int i = 0; i < 64; ++i)
+    {
+        const float p = r * c;
+        if (p == t) break;
+        r = std::nextafter(r, p < t ? 1e30f : -1e30f);
+    }
+    return fbits(r);
+}
 static uint64_t angle(R5900Context *ctx)
 {
     uint32_t b;
-    switch (small(8))
+    switch (g_ylast ? 8u : small(8))
     {
     case 0: b = pf(); break;
-    case 1: b = fbits((180.0f - 22.5f * (float)small(17) + (small(2) ? 0.0f : 0.5f)) / 57.29578f); break;
+    case 1: case 2: b = edgeAngle(); break;
+    case 8: b = 0u; break;
     default: b = fbits((float)(unif() * 6.6 - 3.3)); break;
     }
     std::memcpy(&ctx->f[0], &b, 4);
@@ -300,6 +320,13 @@ YAMORI_EXTRA = r"""
         w32(0x1466FA0u + 0x10u * k + 4u, small(10) == 0 ? (uint32_t)nx() : small(17));
         w32(0x1466FA0u + 0x10u * k + 0xCu, small(8) == 0 ? (uint32_t)nx() : (uint32_t)((int32_t)small(16) - 4));
     }
+    g_ylast = small(4) == 0;
+    if (g_ylast)
+    {
+        for (uint32_t k = 0; k < 21u; ++k) w32(0x1466FA0u + 0x10u * k, 9u);
+        w32(0x1466FA0u + 0x10u * 21u, small(2));
+        w32(0x1466FA0u + 0x10u * 21u + 4u, 7u);
+    }
     setArg(c, 5, arg32(0x%(OUT)xu + 0x10u * small(8u)));
     setArg(c, 6, small(2) ? 0u : (small(4) ? 1u : nx()));
     setArg(c, 7, small(2) ? 0u : (small(4) ? 1u : nx() << 32));
@@ -322,17 +349,17 @@ FUNCS['yamori'] = dict(gen='gamecore_sub_0140B8B0_0x140b8b0', native='gb8y::atta
     5: ('set(21, s5);', ''),
     6: ('m.put64(sp + 8u, pz);', 'm.put64(sp + 8u, pz ^ 1u);'),
     7: ('u.vf4 = sel(m.q(sp), vf0, mW());', 'u.vf4 = m.q(sp);'),
-    8: ('set(5, x(sp + 0x20u));', ''),
+    8: ('m.putq(sp + 0x50u, u.vf4);', ''),
     9: ('if (choice != 0u)', 'if (static_cast<uint32_t>(choice) != 0u)'),
     10: ('const uint32_t lay = m.u32(static_cast<uint32_t>(work) + 0x407Cu);', 'const uint32_t lay = m.u32(static_cast<uint32_t>(work) + 0x4078u);'),
     11: ('m.put32(sp + 0x74u, 0u);', ''),
     12: ('ctx->f[13] = m.f(sp + 0x78u);', 'ctx->f[13] = m.f(sp + 0x74u);'),
     13: ('ctx->f[22] = f22;', ''),
-    14: ('f0 = FPU_MUL_S(f0, fl(0x42652EE0u));', 'f0 = FPU_MUL_S(f0, fl(0x42652EE1u));'),
-    15: ('const bool below = FPU_C_OLE_S(f3, f2);', 'const bool below = FPU_C_OLT_S(f3, f2);'),
-    16: ('if (below && FPU_C_OLE_S(f2, f1))', 'if (below && FPU_C_OLT_S(f2, f1))'),
+    14: ('f0 = FPU_MUL_S(f0, fl(0x42652EE0u));', 'f0 = FPU_MUL_S(f0, fl(0x42662EE0u));'),
+    15: ('if (key(kEdge[s0]) <= k2 &&', 'if (key(kEdge[s0]) < k2 &&'),
+    16: ('k2 <= key(kEdge[s0 + 1]))', 'k2 < key(kEdge[s0 + 1]))'),
     17: ('f0 = fl(0x43B18000u); // 355', 'f0 = fl(0x43B20000u); // 355'),
-    18: ('f1 = fl(0x43B40000u); // 360', 'f1 = fl(0x43B30000u); // 360'),
+    18: ('0x43A90000u, 0x43B40000u}', '0x43A90000u, 0x43B30000u}'),
     19: ('if (FPU_C_EQ_S(f20, m.f(kSentinel)))', 'if (FPU_C_EQ_S(f0, m.f(kSentinel)))'),
     20: ('if (FPU_C_OLE_S(f1, fl(0u)))', 'if (FPU_C_OLT_S(f1, fl(0u)))'),
     21: ('float f = FPU_CVT_S_W(s1 + 1);', 'float f = FPU_CVT_S_W(s1);'),
@@ -340,21 +367,131 @@ FUNCS['yamori'] = dict(gen='gamecore_sub_0140B8B0_0x140b8b0', native='gb8y::atta
     23: ('v0 = ~0ull;', 'v0 = 0xFFFFFFFFull;'),
     24: ('|| m.u32(a2 + 0xCu) == s0u)', ')'),
     25: ('if (a3 >= 4u)', 'if (a3 >= 3u)'),
-    26: ('set(7, a3);', ''),
+    26: ('a2 += 0x18u;', 'a2 += 0x14u;'),
     27: ('f20 = FPU_MUL_S(f, fl(0x3F000000u));', 'f20 = f;'),
     28: ('if (static_cast<int32_t>(m.u32(e)) == s1 && m.u32(e + 4u) == s0u)', 'if (m.u32(e + 4u) == s0u)'),
     29: ('if (n >= 22u)', 'if (n >= 21u)'),
     30: ('set(17, static_cast<uint64_t>(static_cast<int64_t>(s1)));', ''),
     31: ('ctx->f[12] = FPU_MUL_S(FPU_NEG_S(f20), fl(0x3C8EFA35u));', 'ctx->f[12] = FPU_MUL_S(f20, fl(0x3C8EFA35u));'),
-    32: ('u.vf6 = _mm_castsi128_ps(ctx->r[4]);', 'u.vf6 = _mm_set1_ps(f);'),
+    32: ('u.vf5 = sel(a, PS2_VMUL(a, bc<0>(u.vf6)), mXyz());', 'u.vf5 = sel(a, PS2_VMUL(a, bc<1>(u.vf6)), mXyz());'),
     33: ('m.put32(sp + 0x6Cu, 0x3F800000u);', ''),
     34: ('h = FPU_ADD_S(h, f22);', ''),
     35: ('m.put32(out + 0xCu, 0x3F800000u);', ''),
     36: ('v1 = 3u;', ''),
     37: ('ctx->f[15] = fl(0x3F800000u);', 'ctx->f[15] = fl(0u);'),
-    38: ('set(5, 5u);', 'set(5, 4u);'),
+    38: ('if (v0 != 3u)', 'if (v0 != 4u)'),
     39: ('ctx->f[21] = m.f(sp + 0x100u);', 'ctx->f[21] = f21;'),
     40: ('ctx->f[20] = fl(0x3F800000u);', ''),
+})
+
+# ------------------------------------------------------------------------------------ updateDamageGeo (0x1107420, gb8_damage.h)
+DREC = 0x00900000  # the damage records (a3)
+DLAY = 0x00910000  # two layouts (0x200 apart): +0x90 the scale, +0x134 / +0x13c the position / rotation, +0x154 / +0x15c the tables
+DPOS = 0x00920000  # the positions and rotations
+DROT = 0x00930000  # the parts' rotations (0x10 a part)
+DMAT = 0x00940000  # the parts' matrices (0x40 a part)
+
+DAMAGE_SETUP = r"""
+static uint32_t pf()
+{
+    switch (small(12))
+    {
+    case 0: return fnum();
+    case 1: return fbits(((float)(int32_t)small(17) - 8.0f) * 0.5f);
+    case 2: return small(2) ? 0x80000000u : 0u;
+    case 3: return fbits(bitsf(fnum()) * 1.0e30f);
+    default: return fbits(((float)(int32_t)small(81) - 40.0f) * 0.25f);
+    }
+}
+static void quadf(uint32_t a) { for (uint32_t i = 0; i < 16u; i += 4u) w32(a + i, pf()); }
+static uint64_t layout() { return small(10) == 0 ? 0u : sx64(0x%(LAY)xu + 0x200u * small(2u)); }
+// 0x10b63f8: the part's quaternion at a0, its position at a1
+static uint64_t partFrame(R5900Context *ctx) { if (small(4)) { quadf(GPR_U32(ctx, 4)); quadf(GPR_U32(ctx, 5)); } return nx(); }
+""" % dict(LAY=DLAY)
+
+DAMAGE_EXTRA = r"""
+    for (uint32_t a = 0x%(REC)xu; a < 0x%(REC)xu + 0x100u; a += 4u) w32(a, pf());
+    for (uint32_t k = 0; k < 4u; ++k)   // the weights: around 0.001
+    {
+        w32(0x%(REC)xu + 0x40u * k + 0x34u, small(3) ? fbits(small(2) ? 0.001f : 0.5f) : pf());
+        w32(0x%(REC)xu + 0x40u * k + 0x44u, small(3) ? fbits(small(2) ? 0.001f : 0.5f) : pf());
+    }
+    for (uint32_t a = 0x%(POS)xu; a < 0x%(POS)xu + 0x100u; a += 4u) w32(a, pf());
+    for (uint32_t a = 0x%(ROT)xu; a < 0x%(ROT)xu + 0x40u; a += 4u) w32(a, pf());
+    for (uint32_t a = 0x%(MAT)xu; a < 0x%(MAT)xu + 0x100u; a += 4u) w32(a, pf());
+    for (uint32_t a = 0x1E0FE0u; a < 0x1E0FF0u; a += 4u) w32(a, pf());
+    for (uint32_t k = 0; k < 2u; ++k)
+    {
+        const uint32_t l = 0x%(LAY)xu + 0x200u * k;
+        for (uint32_t a = l + 0x90u; a < l + 0xA0u; a += 4u) w32(a, pf());
+        w32(l + 0x134u, 0x%(POS)xu + 0x10u * small(8u));
+        w32(l + 0x13Cu, 0x%(POS)xu + 0x80u + 0x10u * small(8u));
+        w32(l + 0x154u, 0x%(ROT)xu);
+        w32(l + 0x15Cu, 0x%(MAT)xu);
+    }
+    {
+        const uint32_t k = small(8);
+        setArg(c, 5, k == 0 ? 0u : (k == 1 ? nx() : 0x%(LAY)xu + 0x200u * small(2u)));
+    }
+    {
+        const uint32_t k = small(6);
+        setArg(c, 6, k == 0 ? (uint64_t)(-(int64_t)(1 + small(3))) : (k == 1 ? (nx() | (1ull << 63)) : (k == 2 ? 0x10000u + small(4) :
+                     (k == 3 ? ((nx() | 0x10000u) & 0x7FFFFFFFFFFFFFFFull) : (uint64_t)small(4)))));
+    }
+    setArg(c, 7, small(16) == 0 ? (nx() << 32) | (0x%(REC)xu + 0x40u * small(4u)) : arg32(0x%(REC)xu + 0x40u * small(4u)));
+    {
+        const uint32_t k = small(8);
+        setArg(c, 9, k < 3 ? 3u : (k < 5 ? 10u : (k < 7 ? 13u : (small(2) ? nx() : (uint64_t)small(16)))));
+    }
+""" % dict(REC=DREC, POS=DPOS, ROT=DROT, MAT=DMAT, LAY=DLAY)
+
+DAMAGE_RESULTS = {0x10F1A20: 'layout()', 0x10B63F8: 'partFrame(ctx)', 0x1166418: 'nx()', 0x1166710: 'nx()', 0x1166570: 'nx()'}
+dspec = C.spec(DAMAGE_RESULTS, {4: 'nx()', 8: 'nx()'},
+               [(DREC, 0x100), (DLAY, 0x400), (DPOS, 0x100), (DROT, 0x40), (DMAT, 0x100), (0x1E0FE0, 0x10), (0x118CCC8, 4)],
+               DAMAGE_EXTRA, frame=[(0xE0, 0x90)], kframe=0, rg=(2, 3), rf=(0,))
+dspec = dspec.replace('static const int kResultsG[]', DAMAGE_SETUP + 'static const int kResultsG[]', 1)
+FUNCS['damage'] = dict(gen='updateDamageGeo_0x1107420', native='gb8d::damageGeo', entry=0x1107420, frame=0xE0, data=[],
+                       spec=dspec, never={}, core='gb8_damage.h', mutants={
+    1: ('v = sel(v, PS2_VADD_K(1, 1, v, bc<1>(v)), mX());', 'v = sel(v, PS2_VADD_K(1, 1, v, bc<2>(v)), mX());'),
+    2: ('u.q = ps2VuRsqrt(status, gb6p::lane3(vf0), _mm_cvtss_f32(v));', 'u.q = ps2VuRsqrt(status, 1.0f, _mm_cvtss_f32(v)) * 1.0000001f;'),
+    3: ('m.put32(sp + 0x80u, GPR_U32(ctx, 8));', ''),
+    4: ('set(18, part);', ''),
+    5: ('set(22, 0u);', ''),
+    6: ('            if (lay != 0u)\n', ''),
+    7: ('const uint64_t v1 = x(static_cast<uint32_t>(lay) + 0x90u);', 'const uint64_t v1 = x(static_cast<uint32_t>(lay) + 0x80u);'),
+    8: ('u.vf5 = sel(a, PS2_VMUL(a, b), mXyz());', 'u.vf5 = PS2_VMUL(a, b);'),
+    9: ('u.vf6 = b;', ''),
+    10: ('const float f0 = m.f(s4 + 0x14u);', 'const float f0 = m.f(s4 + 0x10u);'),
+    11: ('if (static_cast<int32_t>(part) > 0 && (part & 0x10000u) == 0u)', 'if (static_cast<int32_t>(part) >= 0 && (part & 0x10000u) == 0u)'),
+    12: ('if (static_cast<int32_t>(part) > 0 &&', 'if (static_cast<int64_t>(part) > 0 &&'),
+    13: ('frame = tab + (static_cast<uint32_t>(part) << 6);', 'frame = tab + (static_cast<uint32_t>(part) << 5);'),
+    14: ('                set(4, x(sp + 0x60u));\n                set(7, part);', '                set(4, x(sp + 0x50u));\n                set(7, part);'),
+    15: ('                set(8, 1u);\n                frame = sp + 0x10u;', '                frame = sp + 0x10u;'),
+    16: ('gb6p::quatRows(m, u, vf0, m.q(sp + 0x60u), frame);', 'gb6p::quatRows(m, u, vf0, m.q(sp + 0x50u), frame);'),
+    17: ('u.vf4 = sel(m.q(sp + 0x50u), vf0, mW());', 'u.vf4 = m.q(sp + 0x50u);'),
+    18: ('const float f0b = FPU_MUL_S(m.f(sp + 4u), fl(0x3F000000u));', 'const float f0b = FPU_MUL_S(m.f(sp), fl(0x3F000000u));'),
+    19: ('ctx->r[3] = v1q;', ''),
+    20: ('            set(7, x(sp + 0x70u));\n            m.putqi(sp + 0x70u, v1q);', '            set(7, x(sp + 0x70u));'),
+    21: ('m.put32(sp + 0x7Cu, bits(f0b));', ''),
+    22: ('ctx->f[1] = fl(0x3F000000u);', ''),
+    23: ('            set(22, 1u);\n            ctx->f[0] = f0b;', '            ctx->f[0] = f0b;'),
+    24: ('return finish(1u);', 'return finish(0u);'),
+    25: ('const float f0 = m.f(s5 + 0x24u);', 'const float f0 = m.f(s5 + 0x14u);'),
+    26: ('set(30, x(sp));', ''),
+    27: ('const uint64_t s1 = x(m.u32(static_cast<uint32_t>(slay) + 0x13Cu));', 'const uint64_t s1 = x(m.u32(static_cast<uint32_t>(slay) + 0x138u));'),
+    28: ('if (static_cast<int32_t>(part) >= 0 && (static_cast<int32_t>(part) == 0 ||', 'if (static_cast<int32_t>(part) >= 0 && ('),
+    29: ('rot = a0 + (static_cast<uint32_t>(part) << 4);', 'rot = a0 + (static_cast<uint32_t>(part) << 5);'),
+    30: ('            set(4, x(a0));\n', ''),
+    31: ('            rot = sp + 0x50u;\n            set(16, x(rot));', '            rot = sp + 0x50u;'),
+    32: ('            set(6, tgt);\n            set(8, 1u);\n            call(0x011076ACu);', '            set(6, src);\n            set(8, 1u);\n            call(0x011076ACu);'),
+    33: ('m.putq(static_cast<uint32_t>(s1), gb7m::quatMul(u, a, b));', 'm.putq(static_cast<uint32_t>(s1), gb7m::quatMul(u, b, a));'),
+    34: ('m.putq(static_cast<uint32_t>(s1), unit4(u, ctx->vu0_status, vf0, m.q(static_cast<uint32_t>(s1))));', ''),
+    35: ('if (kind == 10u || kind == 13u)', 'if (kind == 10u)'),
+    36: ('call(kind == 13u ? 0x011077E4u : 0x01107810u);', 'call(kind == 10u ? 0x011077E4u : 0x01107810u);'),
+    37: ('set(8, s1);', 'set(8, s4);'),
+    38: ('set(9, x(sp));', ''),
+    39: ('        set(22, 1u);\n        finish(1u);', '        finish(1u);'),
+    40: ('set(kSaved[i], m.u64(sp + 0x90u + 8u * static_cast<uint32_t>(i)));', 'if (i) set(kSaved[i], m.u64(sp + 0x90u + 8u * static_cast<uint32_t>(i)));'),
 })
 
 G.FUNCS = FUNCS

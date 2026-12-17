@@ -143,17 +143,21 @@ namespace gb8y
             SET_GPR_U32(ctx, 29, sp0);
             ctx->pc = GPR_U32(ctx, 31);
         };
-        // the sector
+        // the sector: the MIPS walks the edges 0, 23, 45.5 .. 338 (+22.5 each, ps2FpuAdd exact on these), the last one 360 (an edge
+        // past 355), until f2 = 180 - the angle in degrees lies in [lo, hi] (c.le.s both ends); no sector: s0 16, f0 355. The edges
+        // are constants, so the compares are the c.le.s keys (ps2FpuCompareKey) against a table.
         int32_t s0 = 0;
         {
             f0 = FPU_MUL_S(f0, fl(0x42652EE0u));
-            float f1 = fl(0x41B80000u), f3 = fl(0u);
-            const float f2 = FPU_SUB_SF(fl(0x43340000u), f0), f4 = fl(0x41B40000u);
-            for (;;)
+            const float f2 = FPU_SUB_SF(fl(0x43340000u), f0);
+            static constexpr uint32_t kEdge[17] = {0x00000000u, 0x41B80000u, 0x42360000u, 0x42880000u, 0x42B50000u, 0x42E20000u,
+                                                   0x43078000u, 0x431E0000u, 0x43348000u, 0x434B0000u, 0x43618000u, 0x43780000u,
+                                                   0x43874000u, 0x43928000u, 0x439DC000u, 0x43A90000u, 0x43B40000u};
+            auto key = [](uint32_t b) { return b == 0u ? 0x80000000u : b ^ 0x80000000u; }; // ps2FpuCompareKey of a positive edge
+            const uint32_t k2 = ps2FpuCompareKey(f2);
+            for (;; ++s0)
             {
-                const bool below = FPU_C_OLE_S(f3, f2);
-                f3 = FPU_MOV_S(f1);
-                if (below && FPU_C_OLE_S(f2, f1))
+                if (key(kEdge[s0]) <= k2 && k2 <= key(kEdge[s0 + 1]))
                 {
                     const uint32_t s = static_cast<uint32_t>(s0);
                     v0 = x(static_cast<uint32_t>(static_cast<int32_t>(s + (s >> 31)) >> 1));
@@ -161,13 +165,12 @@ namespace gb8y
                     f20 = FPU_MOV_S(f0);
                     break;
                 }
-                f1 = FPU_ADD_S(f3, f4);
-                f0 = fl(0x43B18000u); // 355
-                if (FPU_C_OLT_S(f0, f1))
-                    f1 = fl(0x43B40000u); // 360
-                ++s0;
-                if (!FPU_C_OLE_S(f3, f0))
+                if (s0 == 15)
+                {
+                    s0 = 16;
+                    f0 = fl(0x43B18000u); // 355
                     break;
+                }
             }
         }
         if (FPU_C_EQ_S(f20, m.f(kSentinel)))
