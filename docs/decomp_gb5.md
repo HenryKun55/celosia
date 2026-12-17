@@ -88,7 +88,20 @@ to install-gp1 (art_local). .text 20 442 988 bytes (gb4a 20 454 408: -11 420). T
 at 19:38 and was made again from scratch.
 md5: gb5a.vpk 8b0988d23650ffbd7bbc96b6c4e38123, gb5a.elf 2708a9f268f6efc3e658c5172acf5c1d, gb5a.eboot b5e1365304756b87c22efb5cefcc324e.
 
-VITA3K_PENDING
+**Vita3K 240 MHz, muted** (own trees ../vita3k-celosia-gb5 / -gb5b, deleted after; the 22:40 order: only the boss route and one
+Load Game boot, each under shared/v3klock.sh (one Vita3K at a time across rounds), a shared slot (load < 30, 6 GB free) and
+shared/memcap.sh (V3K_CAP_MB 5 120): tools/gb5kit/valgb5.sh). Host load 7-13.
+- the boss route (boss_gb5a): Load Game, Wander dropped on Valus, the climb on the fur, grip and stabs (the health bar going down),
+  the kill (boss dead state 1 at frame 8 990, 2 at 9 161), the collapse, the save prompt ("No", then "Yes" to going on), the
+  white-out, the shrine (Dormin's words), Wander standing on the shrine floor to the end; 72 486 frames in 2 400 s; unh 0,
+  x1dead 0, floor 0, no hang report, no Vita3K crash; heap_gate OK (0 alloc fails).
+- 1 Load Game boot (bl3_gb5a_1_1): OK (537 frames in the last 15 s, 2 232 in 60 s); the card's load screen, Wander at the
+  altar with Agro; unh 0, x1dead 0, heap_gate OK.
+Contact sheets (gb5-kit/sheets) looked at: ground, Wander, Agro, Valus (fur, the stab points, the bars), the collapse, the shrine
+light, the HUD, the prompts; nothing missing or misdrawn.
+
+**A/B vs gb4a: not run** (the 22:40 validation order: only the boss route and one boot). The host benches (section 2) are the only
+speed figures (estimates, not console numbers).
 
 ## 7. What is left
 
