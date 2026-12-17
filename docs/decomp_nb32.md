@@ -11,16 +11,16 @@ its jal sites), tools/nb32kit/cfc1scan.py (every cfc1 / cfc2 in the game: who re
 
 - **Step 2 (NB30 item 3: the strandsDomain gate and gatherStrands' declines) was not done.** The foot IK rewrite, its proofs, the
   build and the Vita3K runs took the round; removing the gate needs its own proof of the demos path (t2b_cloth.inc's declines).
-  Left (section 8).
+  Left (section 7).
 - **The first build had no art** (art 4 of 11 differ, 2 missing): the worktree had no PS2Recomp/ps2xRuntime/vita/art_local
-  (gitignored). Copied from another worktree (md5s equal across two worktrees' copies), rebuilt: section 6.
+  (gitignored). Copied from another worktree (md5s equal across two worktrees' copies), rebuilt: section 5.
 - **Three of the twenty mutants survived the first sweep and were replaced or the checker strengthened** (section 3): 17 was
   equivalent where written (t0's upper half there is the transposes' (r0.x, r1.x, r2.x, 0), so vf7.w = 0 either way: moved to the
   second lerp, where t0's upper half is whatever the callees left); 18 was equivalent (the hold left is clamped to >= 0, so
   `== 0` and `<= 0` agree: replaced by the tilt ratio's operands); 20 (vf28.w left stale) survived because the stand-in callees
   scrambled every VU0 register at every call: now half the cases have "quiet" callees that leave every register but v0 / f0 as
   they found it (a real callee may not touch vf28), and one case in four is steered down the moving-geometry way.
-- **The host bench is a host estimate** (section 5), not a console number.
+- **The host bench is a host estimate** (section 4), not a console number.
 
 ## 1. What was picked, and why
 
@@ -76,25 +76,40 @@ s-regs / fp), pc.
 | coverage (seed 321) | 4 000 | 0 differ; **every line of both bodies run (old 1 068 / 1 068, new: every line but the two unused helpers (99.4 %))**; branch sides never taken outside sse2neon's folded constant checks: old 76 = the RAM fast path's `_addr < PS2_RAM_SIZE` (74) and GPR_U64 / SET_GPR's `reg == 0` (2): impossible (main-RAM data: 0x1372068 is not in nb_abi.scratch_reach; the registers are constants != 0); new 1 = GPR_U64's `reg == 0` (same) |
 | calls by callee (seed 32) | | 0x10c0a70 24 000, 0x10c10e0 24 000, 0x10b63f8 24 000, 0x10b2de8 / 0x10b2a20 12 024, 0x13703f0 24 925, 0x1371108 3 281, 0x1371ac0 604, 0x1132850 15 982, 0x11328f8 3 903, 0x1bc308 3 903, 0x1132098 6 888, 0x1bbe10 3 903, 0x1370030 3 501, 0x1131d80 2 985, 0x1134628 2 985, 0x1be388 4 773, 0x1bdf00 15 483, 0x1ba4d0 15 989 |
 
-Mutants (2 000 cases each, perl alarm 600 s): **20 of 20 caught** (17 with 2 differing cases, 6 with 36, the others the 42 cap):
+Mutants (2 000 cases each, perl alarm 600 s; 12 and 18 rerun after their fix in fa24bda5, the bench too): **20 of 20 caught** (17 with 2 differing cases, 6 with 36, the others the 42 cap):
 the ratio's branch; vf7 not left for GetQuaternionByAxisDirZY; the attach after a hit above; a frame slot not written; a Hermite
 weight; v0's upper half after the probe; f20 not in the thread at calls; s0 = 1 not set; the handle's stride; the lift's absolute
 value; the short way round; a value read in the wrong place (hold); the wrong vector into the leg space; f20 / f21 swapped at exit;
 the weights' slots; the grounded byte; vf7 without t0's upper half (the second lerp); the tilt ratio's operands; the index's flag
 bit; vf28.w left stale.
 
-## 5. Speed (host, estimates, not console numbers)
+## 4. Speed (host, estimates, not console numbers)
 
 `--bench --iters 400000` (-O2, instant callees, the same world every call): **old 323.5 / new 283.1 ns a call** (the host's float
 mode), **329.8 / 279.3** (the game thread's): new 12-15 % faster. Where it comes from: values in vector registers between
 operations instead of the context's VU0 file and memory; the frame writes kept (the callees see them). On the Vita the old body's
 context traffic is heavier (every VU op loaded and stored the register file), so the direction should hold; not measured there.
 
-## 6. Builds, gates, Vita3K
+## 5. Builds, gates, Vita3K
 
-@BUILD@
+Build nb32a (buildA.sh, synced at fa24bda5: the game sources of fd2ca650; the first build had no art_local, rebuilt after copying
+it; waited ~40 min for a shared slot): **0 errors, 0 overlap, 0 sp-based :128/:256 NEON accesses (of 2 232), room 0x1e000,
+PS2X_VITA_RELA OFF** (CMakeCache), relcheck: no packed velf. Art (art_local): **13 of 13 files byte-equal** to install-gp1, 0
+missing. md5: nb32a.vpk d2ffda11214d49cdd2f99c2e66fed6e2, nb32a.elf 02d316bc8141953a2e9a7eef28f5e8ed, nb32a.eboot
+fbf98dc1f377c16168bad06f80bbb6f4.
 
-## 7. grand_total
+Vita3K (240 MHz, muted, tree ../vita3k-celosia-nb32, V3K_CAP_MB 5120, every run inside shared/v3klock.sh; tools/nb32kit/val.sh).
+The first boss run (08:00) was cut by the Mac's restart (~10:11); it was run again from the start at 10:48:
+
+| run | result |
+|---|---|
+| boss_nb32a (the boss route, SOTC_T2_LOG=600) | 2 405 s, frame 54 507, **unh 0**, x1dead 0, v3k-crash 0; **Valus killed** (boss dead state 2 at frame 8 732), the death sequence, the shrine, Wander standing in the shrine. Sheet sheets/boss_nb32a.png looked at: Wander climbing Valus's back and stabbing, Valus falling, the shrine cut-scene, Wander walking in the shrine: feet on the ground, the picture right |
+| bl3_nb32a_1_1 (Load Game boot) | booted on the first try (verdict OK), in game at the shrine (85 s, 2 638 frames, 27.2 fps); sheet: Wander and Agro at the altar, right |
+
+heap_gate: alloc fails 0 on both (arena peak 93.5 / 85.3 MB). fcheck: flight recorders whole. The foot IK runs every frame a
+character stands (Wander, Agro, Valus): the boss route covers it; no targeted run was needed.
+
+## 6. grand_total
 
 309 763 (nb31) -> **307 891** (tools/grand_total.py --rev HEAD): **-1 872**. By file (tools/nb31kit/filemarks.py nb31 HEAD):
 decomp_hot46a.cpp 1 961 -> 0, foot_ik.cpp 0 -> 93 (the call boundary: the thread's registers a callee sees, callGuest, the jal /
@@ -102,7 +117,7 @@ relocation reads), vita_hot_order.ld 3 134 -> 3 130. Tree checks (checks-a.out, 
 7 109 natives); co1_reach 0 wrong (1 478 left out, 160 must stay); nb11_retire --check 533 functions, 0 paths; gb1_reach --check
 238 listed gone, 0 reached.
 
-## 8. What is left
+## 7. What is left
 
 - **NB30 item 3**: the strandsDomain gate and gatherStrands' declines to the old driver (every call through the native driver,
   the demos included); needs a proof of the demos path.
@@ -114,7 +129,7 @@ relocation reads), vita_hot_order.ld 3 134 -> 3 130. Tree checks (checks-a.out, 
   hot47a / c).
 - A console A/B: not run (no console runs in this phase).
 
-## 9. Kit
+## 8. Kit
 
 build/agent-scratch/nb32-kit: nb32a.vpk / .elf / .eboot / .map, md5.txt, gates-nb32a.txt, art-nb32a.txt, checks-a.out,
 chk/ (the proofs' outputs, the coverage dumps), sheets/, the run logs (runs/ deleted after the sheets).
