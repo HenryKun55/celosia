@@ -1,0 +1,11 @@
+# Round GB5's functions without their generated body (docs/decomp_gb5.md): the heat haze strips, one MIPS function the recompiler
+# split in two at the branch target 0x10f3fb0 (manager_sub_010F3EB8: the prologue and the segment table, then a jump into
+# manager_sub_010F3FB0: the rest), remade as host C++ (game/overrides/gb5_strips.h, proven against both generated bodies chained by
+# tools/gb5_check.py). The native (decomp_walk.cpp's strips, SOTC_REMADE at 0x10f3eb8) runs the whole function and answers
+# 0x10f3eb8's stub; the old native's fallbacks into the generated code (recompiled(), the loop head 0x10f4068) are gone.
+# 0x10f3fb0 was entered only by 0x10f3eb8's generated body (and that native's fallbacks): `entry` as well (tools/gb1_reach.py
+# counts sotc_native.cpp's return-address bound 0x10F3FB0 as a name; nothing jumps there).
+# `entry`: the function is reached and answered by the native (tools/gb1_reach.py --check checks only `gone` lines).
+# tools/co1_reach.py (remade()), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x010f3eb8 manager_sub_010F3EB8 entry
+0x010f3fb0 manager_sub_010F3FB0 entry

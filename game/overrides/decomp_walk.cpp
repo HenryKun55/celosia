@@ -65,6 +65,7 @@
 // with the registers it has there, the callbacks from their entry before
 // anything is written.
 #include "sotc_decomp.h"
+#include "gb5_strips.h"
 #include "d1_native.h"
 #include "a9cmp.h"
 #include "runtime/ps2_diag.h"
@@ -3480,364 +3481,53 @@ namespace decomp_walk
         calls();
     }
 
-    void strips(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    // Round GB5 (docs/decomp_gb5.md): the whole function (its prologue at 0x10f3eb8 and the rest the recompiler split off at
+    // 0x10f3fb0) is gb5_strips.h's gb5h::strips, proven against both generated bodies with every callee a guest call; here four
+    // callees stay inline as above: iosgluGetViewCoordPosition (viewCoord), getDrawScreenWidth / Height (their words) and each
+    // strip's glBegin .. glEnd (prim128 / quadRun117: rounds 117, 128). Round 134's prof129 zones (0x2010 the set-up and the tail,
+    // 0x2011 a segment's math, 0x2012 its two strips) through zone().
+    struct StripsHost : gb5h::GuestHost
     {
-        // Round 134: prof129 zones (0x2010 set-up / tail, 0x2011 a segment's math, 0x2012 its two quads): the
-        // console's 3.2% at pc 0x10f4020 (this loop after glZOffset's return) told apart.
-        const ps2_load::GameZone zone134(0x2010u);
-        const auto zone = [](uint32_t z)
+        G g;
+        void zone(uint32_t z) const
         {
             if (ps2_load::zonesWanted() && ps2_load::t_slot == ps2_load::kGame)
                 ps2_load::gameZone.store(z, std::memory_order_relaxed);
-        };
-        G g(rdram, ctx, runtime);
-        const Ram m = g.m;
-        const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x1F0u;
-        const uint32_t cameraClass = GPR_U32(ctx, 4), chara = GPR_U32(ctx, 5), lc = GPR_U32(ctx, 6);
-        if (!Ram::ok(sp, 0x1F0u) || !Ram::ok(chara, 0x1144u) || !Ram::ok(lc, 0x170u) || !Ram::ok(cameraClass, 0x170u) ||
-            !Ram::ok(m.u32(chara + 0x1140u), 0x14u))
-            return fallback(rdram, ctx, runtime, kStrips);
-        static const int saved[] = {16, 17, 18, 19, 20, 21, 22, 23, 30, 31};
-        static const uint32_t slot[] = {0x150u, 0x158u, 0x160u, 0x168u, 0x170u, 0x178u, 0x180u, 0x188u, 0x190u, 0x198u};
-        uint64_t in[10];
-        for (int i = 0; i < 10; ++i)
-        {
-            in[i] = GPR_U64(ctx, saved[i]);
-            m.put64(sp + slot[i], in[i]);
         }
-        float fin[9];
-        for (int i = 0; i < 9; ++i)
+        void viewCoord(uint32_t out, uint32_t point, uint32_t, uint32_t) const { decomp_walk::viewCoord(ctx, g.m, out, point); }
+        void screenSize(const gb5h::Mem &, bool height, uint32_t, uint32_t, int32_t &first, int32_t &second) const
         {
-            fin[i] = ctx->f[20 + i];
-            m.putf(sp + 0x1A0u + static_cast<uint32_t>(i) * 8u, fin[i]);
+            first = second = g.m.s32(height ? 0x0021381Cu : 0x00213818u); // getDrawScreenHeight / Width's words
         }
-        SET_GPR_U32(ctx, 29, sp);
-        SET_GPR_U64(ctx, 18, GPR_U64(ctx, 6));
-        // The segment table: a handle at the character's +0x1140 (+0x10: its
-        // offset back to the record in the low 18 bits, the index in bits 18-29).
-        const uint32_t handle = m.u32(chara + 0x1140u) + 0x10u;
-        const uint32_t word = m.u32(handle), back = word & 0x3FFFFu;
-        const uint32_t sentinel = m.u32(sotc_decomp::relocated(rdram, 0x010F3F40u, 0x010F3F44u));
-        const uint32_t record = back ? m.u32(handle - back) : 0u;
-        const uint32_t count = (record == 0u || record == sentinel) ? 0u : m.u32(record + 0xCu);
-        uint32_t s1 = 0u;
-        if (record != 0u && record != sentinel)
+        void strip(const gb5h::Mem &, const gb5h::Strip &s, uint32_t sp) const
         {
-            if (!Ram::ok(record, 0x14u) || !Ram::ok(m.u32(record + 8u), 0x10u))
-                return fallback(rdram, ctx, runtime, kStrips);
-            const uint32_t index = (word >> 18) & 0xFFFu;
-            s1 = m.u32(record + 0x10u) + static_cast<uint32_t>(static_cast<int32_t>(index) * m.s32(m.u32(record + 8u) + 0xCu));
-        }
-        const uint32_t fp = m.u32(cameraClass + 0x16Cu);
-        const uint32_t s7 = lc + 0x90u;
-        auto sreg = [&](int r, uint32_t v) { SET_GPR_S32(ctx, r, static_cast<int32_t>(v)); };
-        sreg(16, count);
-        sreg(17, s1);
-        sreg(23, s7);
-        sreg(30, fp);
-        auto enable = [&](uint32_t target, uint32_t cap, uint32_t site)
-        {
-            g.a(4, cap);
-            g.call(target, site, sp);
-        };
-        enable(kGlEnable, 0u, 0x010F3FBCu);
-        enable(kGlEnable, 0x14u, 0x010F3FC8u);
-        enable(kGlDisable, 2u, 0x010F3FD0u);
-        enable(kGlEnable, 3u, 0x010F3FD8u);
-        enable(kGlDisable, 8u, 0x010F3FE0u);
-        g.a(4, sotc_decomp::relocated(rdram, 0x010F3FE8u, 0x010F3FF0u));
-        m.put32(sp + 0x140u, count - 1u);
-        g.call(kGlLoadMatrixf, 0x010F3FF4u, sp);
-        g.a(4, 0x17u);
-        g.callRel(0x010F3FFCu, sp); // iosDlPushLayer (sotc_native's hook)
-        g.call(kScreenCopy, 0x010F4004u, sp);
-        ctx->f[12] = bitsf(0x3F866666u);
-        g.call(kGlZOffset, 0x010F4018u, sp);
-        const uint32_t matrices = m.u32(lc + 0x15Cu), bones = m.u32(lc + 0x168u);
-        m.put32(sp + 0x144u, matrices);
-        m.put32(sp + 0x148u, bones);
-        if (count != 0u)
-        {
-            const float f25 = 1.0f, f27 = bitsf(0x3A83126Eu), f28 = 0.0f, f26 = 0.5f;
-            const uint32_t s3 = sp + 0xC0u, s2 = sp + 0xD0u, s4 = sp + 0xA0u, s5 = sp + 0xB0u, s6 = sp + 0xE0u;
-            sreg(19, s3);
-            sreg(18, s2);
-            __m128 *vf = ctx->vu0_vf;
-            const __m128 vf0 = vf[0];
-            __m128 vf28 = vf[28];
-            float f20 = ctx->f[20], f21 = ctx->f[21], f22 = ctx->f[22], f23 = ctx->f[23], f24 = ctx->f[24];
-            auto syncFloats = [&]()
+            Vert117 vs[4];
+            for (int i = 0; i < 4; ++i)
+                vs[i] = Vert117{s.v[i].alpha, g.m.f32(s.v[i].u), g.m.f32(s.v[i].v), s.v[i].pos, s.color + 0x2Cu * static_cast<uint32_t>(i) + 0x14u};
+            auto calls = [&]
             {
-                ctx->f[20] = f20;
-                ctx->f[21] = f21;
-                ctx->f[22] = f22;
-                ctx->f[23] = f23;
-                ctx->f[24] = f24;
-                ctx->f[25] = f25;
-                ctx->f[26] = f26;
-                ctx->f[27] = f27;
-                ctx->f[28] = f28;
-            };
-            // A point (w 1) x the scale (+0x90), through the inverse of its
-            // bone (the bone table +0x168) and the view matrix.
-            auto boneInverse = [&](uint32_t bone, uint32_t out)
-            {
-                __m128 vf24 = m.q(bone + 0x30u);
-                const __m128 vf25x = PS2_VSUB(vf0, lane<3>(vf0));
-                vf28 = sel(vf28, PS2_VMUL(vf24, lane<0>(vf25x)), kXyz);
-                vf28 = sel(vf28, PS2_VSUB(vf28, vf28), kW);
-                const __m128i t0 = m.qi(bone), t1 = m.qi(bone + 0x10u), t2 = m.qi(bone + 0x20u), t3 = _mm_castps_si128(vf0);
-                const __m128i t4 = PS2_PEXTLW(t1, t0), t5 = PS2_PEXTUW(t1, t0), t6 = PS2_PEXTLW(t3, t2), t7 = PS2_PEXTUW(t3, t2);
-                const __m128 r0 = _mm_castsi128_ps(PS2_PCPYLD(t6, t4)), r1 = _mm_castsi128_ps(_mm_unpackhi_epi64(t4, t6)),
-                             r2 = _mm_castsi128_ps(PS2_PCPYLD(t7, t5));
-                __m128 acc = PS2_VMUL(r0, lane<0>(vf28));
-                acc = PS2_VADD(acc, PS2_VMUL(r1, lane<1>(vf28)));
-                acc = PS2_VADD(acc, PS2_VMUL(r2, lane<2>(vf28)));
-                __m128 vf29 = PS2_VADD(acc, PS2_VMUL(vf0, lane<3>(vf28)));
-                vf29 = sel(vf29, PS2_VSUB(vf29, vf29), kW);
-                vf29 = sel(vf29, PS2_VADD(vf29, vf0), kW);
-                m.putq(out, r0);
-                m.putq(out + 0x10u, r1);
-                m.putq(out + 0x20u, r2);
-                m.putq(out + 0x30u, vf29);
-                vf[24] = r0;
-                vf[25] = sel(vf[25], vf25x, kX);
-                vf[25] = r1;
-                vf[26] = r2;
-                vf[29] = vf29;
-                ctx->vu0_acc = acc;
-            };
-            auto through = [&](uint32_t mat, uint32_t point, uint32_t out)
-            {
-                const __m128 c[4] = {m.q(mat), m.q(mat + 0x10u), m.q(mat + 0x20u), m.q(mat + 0x30u)};
-                __m128 acc;
-                const __m128 vf8 = m.q(point);
-                const __m128 r = apply(c, vf8, acc);
-                m.putq(out, r);
-                vf[8] = vf8;
-                vf[10] = r;
                 for (int i = 0; i < 4; ++i)
-                    vf[14 + i] = c[i];
-                ctx->vu0_acc = acc;
+                {
+                    glColor4f(ctx, g.m, 0.5f, 0.5f, 0.5f, vs[i].alpha);
+                    glTexCoord2f(ctx, g.m, vs[i].u, vs[i].v);
+                    glVertex3fv(g, vs[i].pos, vs[i].site, sp);
+                }
             };
-            // |a - b|^2 (x of vsub, vmul.xyz, x + y + z).
-            auto dist2 = [&](uint32_t a, uint32_t b) -> float
-            {
-                const __m128 vf5 = m.q(a), vf6 = m.q(b);
-                __m128 vf7 = PS2_VSUB(vf5, vf6);
-                vf7 = sel(vf7, PS2_VMUL(vf7, vf7), kXyz);
-                vf7 = sel(vf7, PS2_VADD(vf7, lane<1>(vf7)), kX);
-                vf7 = sel(vf7, PS2_VADD(vf7, lane<2>(vf7)), kX);
-                vf[5] = vf5;
-                vf[6] = vf6;
-                vf[7] = vf7;
-                SET_GPR_VEC(ctx, 2, _mm_castps_si128(vf7));
-                return _mm_cvtss_f32(vf7);
-            };
-            const uint32_t width = 0x00213818u, height = 0x0021381Cu; // getDrawScreenWidth / Height
-            // The point's screen copy coordinates (256 x 256 over the draw screen); true when off it.
-            auto screen = [&](uint32_t out, uint32_t point, float &x, float &y) -> bool
-            {
-                static const bool debug = ps2_diag::env("SOTC_STRIPS_DEBUG") != nullptr;
-                if (debug)
-                {
-                    g.a(4, out);
-                    g.a(5, point);
-                    g.call(0x0108F678u, 0x010F43B8u, sp);
-                    const __m128i guest = m.qi(out);
-                    viewCoord(ctx, m, out, point);
-                    const __m128i mine = m.qi(out);
-                    if (!A9_MEMEQ(&guest, &mine, 16))
+            // Round 117 (glv117): the four vertices in one pass (quad117), else as the calls; round 128 (imm128): each glBegin ..
+            // glEnd without the GIF packet (prim128), else as the calls.
+            prim128(g, sp, vs, 4, 5u, s.begin, s.end, true, [&]
                     {
-                        float a[4], b[4];
-                        std::memcpy(a, &guest, 16);
-                        std::memcpy(b, &mine, 16);
-                        std::fprintf(stderr, "[strips] viewCoord guest %g %g %g %g native %g %g %g %g\n", a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3]);
-                    }
-                }
-                else
-                    viewCoord(ctx, m, out, point);
-                const int32_t w = m.s32(width), h = m.s32(height);
-                const int32_t hw = static_cast<int32_t>(static_cast<uint32_t>(w) + (static_cast<uint32_t>(w) >> 31)) >> 1;
-                const int32_t hh = static_cast<int32_t>(static_cast<uint32_t>(h) + (static_cast<uint32_t>(h) >> 31)) >> 1;
-                x = ps2FpuDivide(ctx->fcr31, FPU_MUL_S(FPU_ADD_S(m.f32(out), FPU_CVT_S_W(hw)), 256.0f), FPU_CVT_S_W(w));
-                m.putf(out, x);
-                y = ps2FpuDivide(ctx->fcr31, FPU_MUL_S(FPU_ADD_S(m.f32(out + 4u), FPU_CVT_S_W(hh)), 256.0f), FPU_CVT_S_W(h));
-                m.putf(out + 4u, y);
-                ctx->f[0] = y;
-                SET_GPR_S32(ctx, 2, h);
-                return FPU_C_OLT_S(x, 0.0f) || FPU_C_OLT_S(y, 0.0f) || FPU_C_OLE_S(256.0f, x) || FPU_C_OLE_S(256.0f, y);
-            };
-            // (a lerp of two points, xyz: a x t + b x (1 - t))
-            auto lerp = [&](uint32_t a, uint32_t b, float t, uint32_t out)
-            {
-                const __m128 vf7 = _mm_set1_ps(t);
-                const __m128 vf5 = m.q(a), vf6 = m.q(b);
-                const __m128 vf8 = sel(vf[8], PS2_VSUB(vf0, vf7), kW);
-                const __m128 acc = sel(ctx->vu0_acc, PS2_VMUL(vf5, vf7), kXyz);
-                const __m128 r = sel(vf5, PS2_VADD(acc, PS2_VMUL(vf6, lane<3>(vf8))), kXyz);
-                m.putq(out, r);
-                vf[5] = r;
-                vf[6] = vf6;
-                vf[8] = vf8;
-                ctx->vu0_acc = acc;
-            };
-            uint32_t counter = count - 1u;
-            for (;;)
-            {
-                if (!Ram::ok(s1, 0x34u) || !Ram::ok(bones, 0x40u) || !Ram::ok(matrices, 0x40u) || !Ram::ok(fp, 0x40u))
-                {
-                    // The recompiled code from its loop head (0x10f4068).
-                    sreg(17, s1);
-                    syncFloats();
-                    ctx->pc = 0x010F4068u;
-                    return runToReturn(rdram, ctx, runtime, sotc_decomp::recompiled(kStrips), ra0, sp0);
-                }
-                sreg(17, s1);
-                zone(0x2011u);
-                const int32_t a = m.s16(s1 + 8u), b = m.s16(s1 + 0x20u);
-                m.putf(sp + 0x80u, m.f32(s1 + 0xCu));
-                m.putf(sp + 0x84u, m.f32(s1 + 0x10u));
-                m.putf(sp + 0x88u, m.f32(s1 + 0x14u));
-                m.putf(sp + 0x8Cu, f25);
-                m.putf(sp + 0x90u, m.f32(s1 + 0x24u));
-                m.putf(sp + 0x94u, m.f32(s1 + 0x28u));
-                m.putf(sp + 0x98u, m.f32(s1 + 0x2Cu));
-                m.putf(sp + 0x9Cu, f25);
-                m.putqi(sp + 0xA0u, m.qi(sp + 0x90u));
-                {
-                    const __m128 scale = m.q(s7);
-                    const __m128 pa = m.q(sp + 0x80u), pb = m.q(sp + 0x90u);
-                    m.putq(s3, sel(pa, PS2_VMUL(pa, scale), kXyz));
-                    const __m128 qb = sel(pb, PS2_VMUL(pb, scale), kXyz);
-                    m.putq(s2, qb);
-                    vf[5] = qb;
-                    vf[6] = scale;
-                }
-                boneInverse(bones + static_cast<uint32_t>(a << 6), sp);
-                through(sp, s3, s3);
-                through(fp, s3, s3);
-                boneInverse(bones + static_cast<uint32_t>(b << 6), sp + 0x40u);
-                through(sp + 0x40u, s2, s2);
-                through(fp, s2, s2);
-                through(matrices + static_cast<uint32_t>(a << 6), sp + 0x80u, sp + 0xA0u);
-                through(matrices + static_cast<uint32_t>(b << 6), sp + 0x90u, sp + 0xB0u);
-                const float f2 = dist2(sp + 0xA0u, s3);
-                f24 = ps2FpuDivide(ctx->fcr31, FPU_MUL_S(m.f32(s1), m.f32(s1)), f2);
-                const float f1 = dist2(sp + 0xB0u, s2);
-                const float rb2 = FPU_MUL_S(m.f32(s1 + 0x18u), m.f32(s1 + 0x18u));
-                f23 = ps2FpuDivide(ctx->fcr31, rb2, f1);
-                ctx->f[0] = rb2;
-                bool skip = (FPU_C_OLT_S(f24, f27) && FPU_C_OLT_S(f23, f27)) || (FPU_C_OLT_S(f2, f27) && FPU_C_OLT_S(f1, f27));
-                float ax = 0, ay = 0, bx = 0, by = 0;
-                if (!skip)
-                {
-                    sreg(20, s4);
-                    sreg(22, s6);
-                    f22 = m.f32(s1 + 0x30u);
-                    skip = screen(s6, s4, ax, ay);
-                    f20 = ax;
-                    f21 = 256.0f;
-                    sreg(21, s5);
-                }
-                if (!skip)
-                {
-                    skip = screen(sp + 0xF0u, sp + 0xB0u, bx, by);
-                    f20 = bx;
-                }
-                if (!skip)
-                {
-                    const float inv = ps2FpuDivide(ctx->fcr31, f25, f22);
-                    float fa = FPU_MUL_S(ps2FpuSqrt(ctx->fcr31, f24), inv);
-                    float fb = FPU_MUL_S(ps2FpuSqrt(ctx->fcr31, f23), inv);
-                    {
-                        // vf7 from t0 (mfc1 f22, qmtc2: the 128-bit register, x the width)
-                        uint32_t bits;
-                        std::memcpy(&bits, &f22, 4);
-                        SET_GPR_S32(ctx, 8, static_cast<int32_t>(bits));
-                    }
-                    const float t = f22;
-                    lerp(s4, s3, t, sp + 0x100u);
-                    lerp(s5, s2, t, sp + 0x110u);
-                    lerp(s4, sp + 0x100u, f26, sp + 0x120u);
-                    lerp(s5, sp + 0x110u, f26, sp + 0x130u);
-                    vf[7] = _mm_castsi128_ps(GPR_VEC(ctx, 8));
-                    f20 = fa;
-                    if (!FPU_C_OLE_S(f20, f25))
-                        f20 = 1.0f;
-                    float f15 = fb;
-                    if (!FPU_C_OLE_S(f15, f25))
-                        f15 = 1.0f;
-                    f21 = f15;
-                    syncFloats();
-                    ctx->f[15] = f15;
-                    auto vertex = [&](float alpha, float u, float v, uint32_t pos, uint32_t site)
-                    {
-                        glColor4f(ctx, m, 0.5f, 0.5f, 0.5f, alpha);
-                        glTexCoord2f(ctx, m, u, v);
-                        glVertex3fv(g, pos, site, sp);
-                    };
-                    // Round 117 (glv117): each strip's four vertices in one pass (quad117), else as the calls.
-                    auto four = [&](const Vert117 *vs)
-                    {
-                        auto calls = [&]
-                        {
-                            for (int i = 0; i < 4; ++i)
-                                vertex(vs[i].alpha, vs[i].u, vs[i].v, vs[i].pos, vs[i].site);
-                        };
                         if (!sotc_decomp::glv117On())
                             return calls();
                         quadRun117(g, sp, vs, 4, calls);
-                    };
-                    // Round 128 (imm128): each glBegin .. glEnd without the GIF packet (prim128), else as the calls.
-                    zone(0x2012u);
-                    {
-                        const Vert117 vs[4] = {{f20, m.f32(s6), m.f32(sp + 0xE4u), sp + 0xA0u, 0x010F4690u},
-                                               {f21, m.f32(sp + 0xF0u), m.f32(sp + 0xF4u), sp + 0xB0u, 0x010F46BCu},
-                                               {f20, m.f32(s6), m.f32(sp + 0xE4u), sp + 0x120u, 0x010F46E8u},
-                                               {f21, m.f32(sp + 0xF0u), m.f32(sp + 0xF4u), sp + 0x130u, 0x010F4714u}};
-                        prim128(g, sp, vs, 4, 5u, 0x010F4664u, 0x010F471Cu, true, [&] { four(vs); });
-                    }
-                    {
-                        const Vert117 vs[4] = {{f20, m.f32(s6), m.f32(sp + 0xE4u), sp + 0x120u, 0x010F4750u},
-                                               {f21, m.f32(sp + 0xF0u), m.f32(sp + 0xF4u), sp + 0x130u, 0x010F477Cu},
-                                               {FPU_MUL_S(f20, f28), m.f32(s6), m.f32(sp + 0xE4u), sp + 0x100u, 0x010F47A8u},
-                                               {FPU_MUL_S(f21, f28), m.f32(sp + 0xF0u), m.f32(sp + 0xF4u), sp + 0x110u, 0x010F47D4u}};
-                        prim128(g, sp, vs, 4, 5u, 0x010F4724u, 0x010F47DCu, true, [&] { four(vs); });
-                    }
-                }
-                (void)ax;
-                (void)ay;
-                (void)bx;
-                (void)by;
-                s1 += 0x34u;
-                const uint32_t left = counter - 1u;
-                m.put32(sp + 0x140u, left);
-                counter = left;
-                if (left == 0xFFFFFFFFu)
-                    break;
-            }
-            vf[28] = vf28;
-            ctx->f[20] = f20;
-            ctx->f[21] = f21;
-            ctx->f[22] = f22;
+                    });
         }
-        zone(0x2010u);
-        ctx->f[12] = 1.0f;
-        g.call(kGlZOffset, 0x010F4804u, sp);
-        enable(kGlDisable, 0u, 0x010F480Cu);
-        enable(kGlDisable, 0x14u, 0x010F4814u);
-        enable(kGlEnable, 2u, 0x010F481Cu);
-        enable(kGlEnable, 3u, 0x010F4824u);
-        enable(kGlDisable, 8u, 0x010F482Cu);
-        g.callRel(0x010F4834u, sp); // iosDlPopLayer (sotc_native's hook)
-        for (int i = 0; i < 10; ++i)
-            SET_GPR_U64(ctx, saved[i], in[i]);
-        for (int i = 0; i < 9; ++i)
-            ctx->f[20 + i] = fin[i];
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra0);
-        returnTo(ctx);
+    };
+    void strips(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const ps2_load::GameZone zone134(0x2010u);
+        const StripsHost h{{rdram, ctx, runtime}, G(rdram, ctx, runtime)};
+        gb5h::strips(h, rdram, ctx, runtime);
     }
 
     // ---- DispLayoutObjModel (0x10f5920; a0 the camera object, a1 the object)
@@ -5507,7 +5197,7 @@ SOTC_DECOMP_AB_FUNCTION(0x010F5920u, DispLayoutObjModel, decomp_walk::dispLayout
 SOTC_DECOMP_AB_FUNCTION(0x010F3A08u, solidDisp_010F3A08, decomp_walk::solidDispSw);
 D1_ALIAS(0x010F3A08u, solidDisp_010F3A08, decomp_walk::solidDispSw, decomp_walk::solidDisp);
 SOTC_DECOMP_FLOAT_FUNCTION(0x01098840u, modelClipSolid, decomp_walk::modelClipSolid);
-SOTC_DECOMP_AB_FUNCTION(0x010F3EB8u, hazeStrips_010F3EB8, decomp_walk::strips);
+SOTC_REMADE(0x010F3EB8u, hazeStrips_010F3EB8, decomp_walk::strips); // round GB5: its generated bodies are gone
 SOTC_DECOMP_AB_FUNCTION(0x0108D730u, glVertexKick_0108D730, decomp_walk::glVertexKickSw);
 D1_ALIAS(0x0108D730u, glVertexKick_0108D730, decomp_walk::glVertexKickSw, decomp_walk::glVertexKick);
 SOTC_DECOMP_AB_FUNCTION(0x0108EBC0u, glVertex3fv, decomp_walk::glVertex3fvEntry);

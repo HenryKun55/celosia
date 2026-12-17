@@ -20,7 +20,7 @@
 // - the kick: the four global light cases natively (the kick's registers from its prologue, GetLayoutClass's plain
 //   cases and the light type tests as host reads, the out-of-range case's VU0 placing, then the light's update as the
 //   one guest call left, with s0-s7 / fp / sp / ra as the kick holds them); the damage case (types 3 / 10 / 13 ->
-//   updateDamageGeo, still recompiled MIPS: the colossi's weak points) natively up to its size test (the record's
+//   updateDamageGeo, round GB8's native gb8d::damageGeo: the colossi's weak points) natively up to its size test (the record's
 //   +0x24 / +0x34 against 0.001): below it nothing runs, above it the kick is called as before;
 // - every other sampler / kick case: the old statements (guest calls).
 // What a later reader can see is kept: every byte the old chain writes outside the dead stack below the frame, the
@@ -40,6 +40,11 @@
 #include "sotc_decomp.h"
 #include "sotc_p2.h"
 #include "d1_native.h"
+
+namespace gb8d
+{
+    extern const PS2Runtime::RecompiledFunction kDamageGeoNative; // game/overrides/gb8_native.cpp: &damageGeo
+}
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -636,9 +641,9 @@ namespace y3
             return 4;
         if (guestFunction(runtime, kObjectSample) != &key_sample::objectAnimSample)
             return 5;
-        // updateDamageGeo has no native: its slot holds the recompiled code (or its lean copy); a native registered
-        // for it later would show in recompiled() (the table of the functions natives stand in for).
-        if (!guestFunction(runtime, kDamageGeo) || sotc_decomp::recompiled(kDamageGeo) != nullptr)
+        // updateDamageGeo: round GB8's native (gb8d::damageGeo, proven equal to the generated body it retired) holds the slot;
+        // the size test below is that native's (and the old body's) first way out.
+        if (guestFunction(runtime, kDamageGeo) != gb8d::kDamageGeoNative)
             return 6;
         return 0;
     }
