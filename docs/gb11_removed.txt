@@ -20,3 +20,5 @@
 0x013f8958 gamecore_sub_013F8958 entry
 0x0108ec08 glVertex4f entry
 0x011084c0 DebugDispVolumeShapeColor entry
+0x0012ee80 _pow5mult entry
+0x001b9ff8 iosIColScale entry
