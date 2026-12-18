@@ -28,6 +28,9 @@
 
 #include <cmath>
 #include <cstddef>
+#if defined(__ARM_NEON)
+#include "neon_fcmp.h"
+#endif
 
 namespace decomp_prefetch
 {
@@ -182,7 +185,7 @@ namespace layout_clip
             return vget_lane_u32(h, 0) != 0u;
         };
         for (int c = 0; c < 3; ++c)
-            if (all(vcgtq_f32(cA[c], wA), vcgtq_f32(cB[c], wB)) || all(vcltq_f32(cA[c], nwA), vcltq_f32(cB[c], nwB)))
+            if (all(nfcmp::gtQ(cA[c], wA), nfcmp::gtQ(cB[c], wB)) || all(nfcmp::ltQ(cA[c], nwA), nfcmp::ltQ(cB[c], nwB))) // (PERF3: nfcmp; NEON results)
                 return true;
         return false;
 #else

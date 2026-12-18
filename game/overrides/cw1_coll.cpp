@@ -21,6 +21,7 @@
 #include <chrono>
 #if defined(__ARM_NEON)
 #include <arm_neon.h>
+#include "neon_fcmp.h"
 #endif
 #if defined(__vita__)
 #include <psp2/kernel/processmgr.h>
@@ -2227,13 +2228,14 @@ for (int k = 0; k < 3; ++k)
             float32x4_t d2 = vmulq_f32(dx, dx);
             d2 = vmlaq_f32(d2, dy, dy);
             d2 = vmlaq_f32(d2, dz, dz);
-            uint32x4_t in4 = vcleq_f32(d2, vmulq_f32(reach, reach));
+            // (PERF3: nfcmp, NEON's compare: d2 and reach * reach are NEON results, localRadius on the flush-to-zero thread)
+            uint32x4_t in4 = nfcmp::leQ(d2, vmulq_f32(reach, reach));
             if (n.uniform)
             {
                 float32x4_t d = vmlaq_n_f32(vld1q_f32(b->d), vld1q_f32(b->nx), n.local.x);
                 d = vmlaq_n_f32(d, vld1q_f32(b->ny), n.local.y);
                 d = vmlaq_n_f32(d, vld1q_f32(b->nz), n.local.z);
-                in4 = vandq_u32(in4, vcleq_f32(vabsq_f32(d), vdupq_n_f32(n.localRadius)));
+                in4 = vandq_u32(in4, nfcmp::leQ(vabsq_f32(d), vdupq_n_f32(n.localRadius)));
             }
             static const uint32_t bits[4] = {1u, 2u, 4u, 8u};
             const uint32x4_t m = vandq_u32(in4, vld1q_u32(bits));
@@ -2328,7 +2330,7 @@ for (int k = 0; k < 3; ++k)
             const float32x4_t off2 = vaddq_f32(vaddq_f32(vmulq_f32(ox, ox), vmulq_f32(oy, oy)), vmulq_f32(oz, oz));
             const float32x4_t lhs = vaddq_f32(vaddq_f32(vmulq_f32(whole, whole), vmulq_f32(vmulq_f32(whole, whole), e5)), e5);
             const float32x4_t rhs = vsubq_f32(off2, vmulq_f32(off2, e5));
-            const uint32x4_t far = vandq_u32(vcltq_f32(lhs, rhs), vcgtq_f32(wr, e5));
+            const uint32x4_t far = vandq_u32(nfcmp::ltQ(lhs, rhs), nfcmp::gtQ(wr, e5)); // (PERF3: NEON results and a constant)
             const uint32x4_t m = vandq_u32(far, vbits);
             const uint32x2_t q = vorr_u32(vget_low_u32(m), vget_high_u32(m));
             mask |= (vget_lane_u32(q, 0) | vget_lane_u32(q, 1)) << (k - first);
@@ -2831,7 +2833,7 @@ for (int k = 0; k < 3; ++k)
         d = vmlaq_n_f32(d, vld1q_f32(&c->ny[static_cast<size_t>(first)]), end.y);
         d = vmlaq_n_f32(d, vld1q_f32(&c->nz[static_cast<size_t>(first)]), end.z);
         static const uint32_t bits[4] = {1u, 2u, 4u, 8u};
-        const uint32x4_t m = vandq_u32(vcltq_f32(d, vdupq_n_f32(radius + 1e-3f)), vld1q_u32(bits)); // (sweepFace decides exactly)
+        const uint32x4_t m = vandq_u32(nfcmp::ltQ(d, vdupq_n_f32(radius + 1e-3f)), vld1q_u32(bits)); // (sweepFace decides exactly; PERF3: nfcmp)
         const uint32x2_t p = vorr_u32(vget_low_u32(m), vget_high_u32(m));
         return vget_lane_u32(p, 0) | vget_lane_u32(p, 1);
 #else
@@ -2855,7 +2857,7 @@ for (int k = 0; k < 3; ++k)
         da = vmlaq_n_f32(da, ny, a.y), db = vmlaq_n_f32(db, ny, b.y);
         da = vmlaq_n_f32(da, nz, a.z), db = vmlaq_n_f32(db, nz, b.z);
         static const uint32_t bits[4] = {1u, 2u, 4u, 8u};
-        const uint32x4_t m = vandq_u32(vandq_u32(vcgeq_f32(da, vdupq_n_f32(-1e-3f)), vcleq_f32(db, vdupq_n_f32(1e-3f))), vld1q_u32(bits));
+        const uint32x4_t m = vandq_u32(vandq_u32(nfcmp::geQ(da, vdupq_n_f32(-1e-3f)), nfcmp::leQ(db, vdupq_n_f32(1e-3f))), vld1q_u32(bits)); // (PERF3: nfcmp)
         const uint32x2_t p = vorr_u32(vget_low_u32(m), vget_high_u32(m));
         return vget_lane_u32(p, 0) | vget_lane_u32(p, 1);
 #else
@@ -3015,7 +3017,8 @@ for (int k = 0; k < 3; ++k)
                 const float32x4_t wl = vmulq_f32(w2, vlen2);
                 const float32x4_t lhs = vsubq_f32(wl, vmulq_f32(pp4, pp4));
                 const float32x4_t rhs = vaddq_f32(vaddq_f32(vmulq_n_f32(vmulq_f32(vmulq_f32(rr, rr), vlen2), 1.0001f), vmulq_n_f32(wl, 1e-4f)), vdupq_n_f32(1e-6f));
-                const uint32x4_t far = vorrq_u32(vorrq_u32(vcltq_f32(pp4, lo), vcgtq_f32(pp4, hi)), vcgtq_f32(lhs, rhs));
+                // (PERF3: nfcmp, NEON's compare: every operand a NEON result)
+                const uint32x4_t far = vorrq_u32(vorrq_u32(nfcmp::ltQ(pp4, lo), nfcmp::gtQ(pp4, hi)), nfcmp::gtQ(lhs, rhs));
                 static const uint32_t bits[4] = {1u, 2u, 4u, 8u};
                 const uint32x4_t near = vbicq_u32(vld1q_u32(bits), far);
                 const uint32x2_t q = vorr_u32(vget_low_u32(near), vget_high_u32(near));
@@ -3150,8 +3153,10 @@ for (int k = 0; k < 3; ++k)
                     const float32x4_t reach = vaddq_f32(vmulq_f32(vmulq_f32(vld1q_f32(b->r), scale4), grow), margin4);
                     const float32x4_t t = vaddq_f32(vaddq_f32(vmulq_f32(wx, dx), vmulq_f32(wy, dy)), vmulq_f32(wz, dz));
                     const float32x4_t ww = vaddq_f32(vaddq_f32(vmulq_f32(wx, wx), vmulq_f32(wy, wy)), vmulq_f32(wz, wz));
-                    const uint32x4_t in = vandq_u32(vandq_u32(vcltq_f32(vnegq_f32(reach), t), vcltq_f32(t, vaddq_f32(len4, reach))),
-                                                    vcltq_f32(vsubq_f32(ww, vmulq_f32(t, t)), vmulq_f32(reach, reach)));
+                    // Round PERF3: nfcmp's compares, one NEON instruction each (GCC made each vcltq_f32 four scalar compares with
+                    // a pipeline sync and a trip through the stack); every operand is a NEON result, so the same lanes.
+                    const uint32x4_t in = vandq_u32(vandq_u32(nfcmp::ltQ(vnegq_f32(reach), t), nfcmp::ltQ(t, vaddq_f32(len4, reach))),
+                                                    nfcmp::ltQ(vsubq_f32(ww, vmulq_f32(t, t)), vmulq_f32(reach, reach)));
                     // Round PERF2: the lanes that pass and are not empty as four bits, one NEON -> core move a block (the A9
                     // stalls on those); a block with none (most of them) costs no store and no lane loop. The same lanes in the
                     // same order as before.
