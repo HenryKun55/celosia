@@ -26,6 +26,214 @@ namespace pointsort_core
     __attribute__((always_inline)) inline uint64_t hiOf(const R5900Context *ctx, int r) { uint64_t h; std::memcpy(&h, reinterpret_cast<const uint8_t *>(&ctx->r[r]) + 8, 8); return h; }
     __attribute__((always_inline)) inline __m128i q(uint64_t lo, uint64_t hi) { return _mm_set_epi64x(static_cast<long long>(hi), static_cast<long long>(lo)); }
 
+    // Round PERF2: the plain path of the area walk. When nothing the walk writes (the output list, the frame's per-point stores)
+    // can reach anything it reads (the walker's set word, the area set, the area records' ids, the point-count words, the points,
+    // the position) and every address is in main RAM, each area's getPointDataByAreaIdx search gives the same answer for every
+    // point and the frame stores are the same every point: the search runs once an area (from a plan read up front), the
+    // distances four points at a time with the same lane-wise VU0 operations (ps2VuSub / ps2VuMul / ps2VuAddK / ps2VuMulK, the
+    // generated statements' clamps: bit-equal lanes), the kept entries written as one 8-byte store each, and the registers / the
+    // frame left as the last point leaves them (its statements run as before). Anything else: 0, nothing written (the exact walk).
+    // Returns 1 (no point ran) or 2 (points ran: v0's high half, f0 / cc set). tools/nb22_sortcheck.py checks it.
+    struct PlainIn
+    {
+        uint32_t walker, list, pos, sp, s7, cnt, s5;
+        float f20;
+        uint64_t a3lo, a3hi, t0lo, t0hi, t1hi, a3;
+        const __m128 *vf0;
+    };
+    struct PlainOut
+    {
+        uint64_t &at, &v0, &v1, &a0, &a1, &a2, &t1, &t2, &s0, &s1, &s2, &s3, &s4, &s6;
+        float &f0;
+        bool &cc;
+        __m128 &vf5, &vf6, &vf7, &acc;
+    };
+    constexpr uint32_t kPlainAreas = 8u, kPlainPoints = 0x10000u;
+    __attribute__((always_inline)) inline int plainAreas(uint8_t *rdram, const PlainIn &in, PlainOut &o)
+    {
+#if PS2X_GUEST_READ_WATCH
+        if (g_ps2ReadWatchMap != nullptr)
+            return 0;
+#endif
+#if PS2X_GUEST_WRITE_TRACE
+        if (g_ps2WatchWriteEnabled)
+            return 0;
+#endif
+        const uint32_t cnt = in.cnt;
+        if (cnt > kPlainAreas)
+            return 0;
+        auto fits = [](uint32_t a, uint32_t len) { return len <= PS2_RAM_SIZE && a <= PS2_RAM_SIZE - len; };
+        auto r32 = [rdram](uint32_t a) { uint32_t v; std::memcpy(&v, rdram + a, 4); return v; };
+        // the ranges read ([lo, hi)), at most 2 + 4 an area + 1
+        uint32_t lo[2u + 4u * kPlainAreas + 1u], hi[2u + 4u * kPlainAreas + 1u];
+        unsigned nr = 0u;
+        auto add = [&](uint32_t a, uint32_t len) { lo[nr] = a; hi[nr] = a + len; ++nr; };
+        if (!fits(in.walker + 0x3C50u, 4u) || in.walker + 0x3C50u < in.walker)
+            return 0;
+        add(in.walker + 0x3C50u, 4u);
+        const uint32_t setLen = 0x24u * (cnt - 1u) + 8u;
+        if (!fits(in.s7, setLen) || !fits(in.s7 + 0x90u, 4u) || in.s7 + 0x90u < in.s7)
+            return 0;
+        add(in.s7, setLen);
+        add(in.s7 + 0x90u, 4u);
+        uint32_t rec[kPlainAreas], hdr[kPlainAreas], id[kPlainAreas], n[kPlainAreas];
+        for (uint32_t k = 0u; k < cnt; ++k)
+        {
+            const uint32_t e = in.s7 + 0x24u * k;
+            rec[k] = r32(e);
+            hdr[k] = r32(e + 4u);
+            const uint32_t ia = rec[k] + 0x1Cu;
+            if (ia < rec[k] || !fits(ia, 4u))
+                return 0;
+            id[k] = r32(ia);
+            add(ia, 4u);
+            n[k] = 0u;
+            if (hdr[k] != 0u)
+            {
+                if (!fits(hdr[k], 4u))
+                    return 0;
+                n[k] = r32(hdr[k]);
+                if (n[k] > kPlainPoints)
+                    return 0;
+                add(hdr[k], 4u);
+            }
+        }
+        // each walked area's search: the first area of the same id (its own at the latest), its point table and count
+        uint32_t tbl[kPlainAreas], m[kPlainAreas], fnd[kPlainAreas];
+        uint32_t total = 0u;
+        bool zero = false;
+        for (uint32_t k = 0u; k < cnt; ++k)
+        {
+            if (n[k] == 0u)
+                continue;
+            uint32_t f = 0u;
+            while (id[f] != id[k])
+                ++f;
+            fnd[k] = f;
+            tbl[k] = hdr[f];
+            m[k] = tbl[k] != 0u ? (n[k] < n[f] ? n[k] : n[f]) : 0u;
+            if (m[k] != 0u)
+            {
+                const uint32_t p0 = (tbl[k] + 0x10u) & ~0xFu, p1 = ((tbl[k] + 0x10u + 0x30u * (m[k] - 1u)) & ~0xFu) + 16u;
+                if (tbl[k] > PS2_RAM_SIZE || p1 <= p0 || p1 > PS2_RAM_SIZE)
+                    return 0;
+                add(p0, p1 - p0);
+            }
+            zero |= m[k] < n[k];
+            total += n[k];
+        }
+        if (zero)
+            add(0u, 16u);
+        const uint32_t posA = in.pos & ~0xFu;
+        if (!fits(posA, 16u))
+            return 0;
+        add(posA, 16u);
+        // the list (its count and every entry it can get) and the frame's per-point stores away from all of it
+        if (total > (PS2_RAM_SIZE - 4u) / 8u || !fits(in.list, 4u + 8u * total))
+            return 0;
+        const uint32_t l0 = in.list, l1 = in.list + 4u + 8u * total, f0 = in.sp - 0x10u, f1 = in.sp + 0x50u, fEnd = in.sp + 0xB0u;
+        if (l0 < fEnd && f0 < l1)
+            return 0;
+        for (unsigned r = 0u; r < nr; ++r)
+            if ((l0 < hi[r] && lo[r] < l1) || (f0 < hi[r] && lo[r] < f1))
+                return 0;
+
+        // the walk
+        const __m128 vf0 = *in.vf0;
+        const __m128 posv = _mm_castsi128_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(rdram + posA)));
+        const __m128 px = _mm_shuffle_ps(posv, posv, _MM_SHUFFLE(0, 0, 0, 0)), py = _mm_shuffle_ps(posv, posv, _MM_SHUFFLE(1, 1, 1, 1)),
+                     pz = _mm_shuffle_ps(posv, posv, _MM_SHUFFLE(2, 2, 2, 2));
+        const __m128 v0x = _mm_shuffle_ps(vf0, vf0, _MM_SHUFFLE(0, 0, 0, 0));
+        const __m128 one = ps2VuAddK<1, 1>(v0x, _mm_shuffle_ps(vf0, vf0, _MM_SHUFFLE(3, 3, 3, 3))); // vf7.x: vf0.x + vf0.w
+        const uint32_t keyR = ps2FpuCompareKeyFast(in.f20);
+        uint32_t e = in.s5 + (static_cast<uint32_t>(o.s4) << 3), kept = static_cast<uint32_t>(o.s4), lastT1 = 0u;
+        int ran = 1;
+        for (uint32_t k = 0u; k < cnt; ++k)
+        {
+            o.v1 = sx(in.s7 + 0x24u * k);
+            o.a0 = sx(rec[k]);
+            o.s1 = sx(hdr[k]);
+            o.s3 = sx(id[k]);
+            if (hdr[k] != 0u)
+                o.s2 = 0u;
+            if (n[k] == 0u)
+                continue;
+            const uint32_t nk = n[k], mk = m[k], t = tbl[k] + 0x10u, idw = (id[k] & 0xFFFFu) << 16;
+            auto block = [&](uint32_t i) { return i < mk ? (t + 0x30u * i) & ~0xFu : 0u; };
+            for (uint32_t i = 0u; i < nk; i += 4u)
+            {
+                __m128 X = _mm_castsi128_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(rdram + block(i))));
+                __m128 Y = _mm_castsi128_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(rdram + block(i + 1u))));
+                __m128 Z = _mm_castsi128_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(rdram + block(i + 2u))));
+                __m128 W = _mm_castsi128_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(rdram + block(i + 3u))));
+                _MM_TRANSPOSE4_PS(X, Y, Z, W);
+                const __m128 dx = ps2VuSub(px, X), dy = ps2VuSub(py, Y), dz = ps2VuSub(pz, Z);
+                __m128 d = ps2VuAddK<1, 1>(v0x, ps2VuMul(dx, dx));
+                d = ps2VuAddK<1, 1>(d, ps2VuMulK<1, 1>(one, ps2VuMul(dy, dy)));
+                d = ps2VuAddK<1, 1>(d, ps2VuMulK<1, 1>(one, ps2VuMul(dz, dz)));
+                uint32_t db[4];
+                std::memcpy(db, &d, 16);
+                const uint32_t lanes = nk - i < 4u ? nk - i : 4u;
+                for (uint32_t j = 0u; j < lanes; ++j)
+                {
+                    uint32_t kb = db[j];
+                    kb &= 0u - static_cast<uint32_t>((kb & 0x7F800000u) != 0u);
+                    kb ^= static_cast<uint32_t>(static_cast<int32_t>(kb) >> 31) | 0x80000000u;
+                    if (kb <= keyR)
+                    {
+                        const uint32_t w[2] = {((i + j) & 0xFFFFu) | idw, db[j]};
+                        std::memcpy(rdram + e, w, 8);
+                        e += 8u;
+                        ++kept;
+                    }
+                }
+            }
+            // the last point's registers, by the generated statements (the frame round trip of vf7 is the identity here)
+            {
+                const uint32_t last = nk - 1u;
+                o.vf5 = posv;
+                o.vf6 = _mm_castsi128_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(rdram + block(last))));
+                o.vf7 = PS2_VSUB(o.vf5, o.vf6);
+                o.vf5 = o.vf7;
+                o.vf6 = o.vf5;
+                { __m128 res = PS2_VADD_K(1, 1, vf0, _mm_shuffle_ps(vf0, vf0, _MM_SHUFFLE(3,3,3,3))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); o.vf7 = _mm_blendv_ps(o.vf7, res, _mm_castsi128_ps(mask)); }
+                { __m128 res = PS2_VMUL(o.vf5, o.vf6); __m128i mask = _mm_set_epi32(0, -1, -1, -1); o.vf6 = PS2_VBLEND(o.vf6, res, _mm_castsi128_ps(mask)); }
+                { __m128 res = PS2_VADD_K(1, 1, vf0, _mm_shuffle_ps(o.vf6, o.vf6, _MM_SHUFFLE(0,0,0,0))); o.acc = _mm_blendv_ps(o.acc, res, _mm_castsi128_ps(_mm_set_epi32(0, 0, 0, -1))); }
+                { __m128 mul_res = PS2_VMUL_K(1, 1, o.vf7, _mm_shuffle_ps(o.vf6, o.vf6, _MM_SHUFFLE(1,1,1,1))); __m128 res = PS2_VADD_K(1, 1, o.acc, mul_res); o.acc = _mm_blendv_ps(o.acc, res, _mm_castsi128_ps(_mm_set_epi32(0, 0, 0, -1))); }
+                { __m128 mul_res = PS2_VMUL_K(1, 1, o.vf7, _mm_shuffle_ps(o.vf6, o.vf6, _MM_SHUFFLE(2,2,2,2))); __m128 res = PS2_VADD_K(1, 1, o.acc, mul_res); __m128i mask = _mm_set_epi32(0, 0, 0, -1); o.vf6 = _mm_blendv_ps(o.vf6, res, _mm_castsi128_ps(mask)); }
+                const float d = _mm_cvtss_f32(o.vf6);
+                o.f0 = d;
+                o.cc = FPU_C_OLE_S(d, in.f20);
+                o.v1 = tbl[k] != 0u ? (static_cast<uint64_t>(last) < sx(n[fnd[k]]) ? 1u : 0u) : sx(rec[fnd[k]]);
+            }
+            o.at = sx(0x012010C8u);
+            o.t2 = sx(cnt);
+            o.a1 = sx(cnt);
+            o.a2 = o.s3;
+            o.a0 = in.a3;
+            o.s2 = sx(nk);
+            o.s0 = sx(e);
+            o.s4 = sx(kept);
+            lastT1 = k;
+            ran = 2;
+        }
+        o.v0 = 0u;
+        o.t1 = sx(cnt);
+        o.s6 = sx(0x24u * cnt);
+        if (ran == 2)
+        {
+            // the frame as the last point leaves it: a3 / t0 / t1 (128 bits), the callee's ra save, the difference
+            const uint64_t q2[2] = {in.a3lo, in.a3hi}, q3[2] = {in.t0lo, in.t0hi}, q4[2] = {static_cast<uint64_t>(lastT1), in.t1hi};
+            std::memcpy(rdram + ((in.sp + 0x20u) & ~0xFu), q2, 16);
+            std::memcpy(rdram + ((in.sp + 0x30u) & ~0xFu), q3, 16);
+            std::memcpy(rdram + ((in.sp + 0x40u) & ~0xFu), q4, 16);
+            const uint64_t ra = sx(0x0142DB28u);
+            std::memcpy(rdram + in.sp - 0x10u, &ra, 8);
+            std::memcpy(rdram + (in.sp & ~0xFu), &o.vf5, 16);
+        }
+        return ran;
+    }
+
     inline void sort(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t sp0 = GPR_U32(ctx, 29);
@@ -108,11 +316,20 @@ namespace pointsort_core
         s2 = GPR_U64(ctx, 18);
         s3 = GPR_U64(ctx, 19);
         s6 = GPR_U64(ctx, 22);
+        bool plain = false; // (PERF2) the areas ran on the plain path: the sort below may too
         if (static_cast<int32_t>(static_cast<uint32_t>(a1)) > 0)
         {
             v0 = sx(static_cast<uint32_t>(s7) + 4u);
             s6 = 0u;
             WRITE32(sp + 0x10u, static_cast<uint32_t>(v0));
+            PlainOut po{at, v0, v1, a0, a1, a2, t1, t2, s0, s1, s2, s3, s4, s6, f0, cc, vf5, vf6, vf7, acc};
+            const int pr = plainAreas(rdram, PlainIn{walker, list, pos, sp, static_cast<uint32_t>(s7), static_cast<uint32_t>(a1),
+                                                      static_cast<uint32_t>(s5), f20, a3, hiOf(ctx, 7), t0, hiOf(ctx, 8), t1hi, a3,
+                                                      &ctx->vu0_vf[0]}, po);
+            plain = pr != 0;
+            if (pr == 2)
+                compared = moved = true;
+            if (!plain)
             do
             {
                 // 0x142dad8: an area (s6 its offset, t1 its number)
@@ -234,7 +451,56 @@ namespace pointsort_core
         }
         // 0x142dbac: the selection sort over the s4 entries (s5 the first)
         s2 = 0u;
-        if (s4 != 0u)
+        if (plain && s4 != 0u)
+        {
+            // (PERF2) the plain sort: the entries are in RAM and away from the frame and everything read (the plan's checks)
+            const uint32_t first = static_cast<uint32_t>(s5), cnt = static_cast<uint32_t>(s4);
+            uint8_t *const base = rdram + first;
+            auto dist = [base](uint32_t k) { uint32_t b; std::memcpy(&b, base + (k << 3) + 4u, 4); return b; };
+            uint64_t old = 0u;
+            for (uint32_t p = 0u;;)
+            {
+                a2 = sx(p + 1u);
+                a1 = a2;
+                uint32_t best = p;
+                if (p + 1u < cnt)
+                {
+                    uint32_t idx = p + 1u, b1, b0;
+                    for (;;)
+                    {
+                        b1 = dist(idx);
+                        b0 = dist(best);
+                        cc = ps2FpuCompareKeyFast(ffrom(b1)) < ps2FpuCompareKeyFast(ffrom(b0));
+                        if (cc)
+                            best = idx;
+                        if (++idx >= cnt)
+                            break;
+                    }
+                    f1 = ffrom(b1);
+                    f0 = ffrom(b0);
+                    compared = true;
+                    a0 = sx(first + 4u + (cnt << 3));
+                    a1 = sx(idx);
+                }
+                v0 = sx(p << 3);
+                uint64_t nv;
+                std::memcpy(&old, base + (p << 3), 8);
+                std::memcpy(&nv, base + (best << 3), 8);
+                std::memcpy(base + (p << 3), &nv, 8);
+                std::memcpy(base + (best << 3), &old, 8);
+                v1 = sx(first + (best << 3));
+                ++p;
+                a0 = p < cnt ? 1u : 0u;
+                v0 = sx(p);
+                s2 = a2;
+                if (p >= cnt)
+                    break;
+            }
+            t1 = old;
+            std::memcpy(rdram + sp, &old, 8);
+            std::memcpy(rdram + list, &cnt, 4);
+        }
+        else if (s4 != 0u)
         {
             const uint32_t first = static_cast<uint32_t>(s5);
             bool more;

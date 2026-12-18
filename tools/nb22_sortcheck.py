@@ -47,7 +47,7 @@ DRIVER = r'''
 #include <chrono>
 static unsigned g_br[@NBR@][2]; // the generated functions' branches: [not taken, taken]
 static inline bool cov(int i, bool t) { ++g_br[i][t ? 1 : 0]; return t; }
-static unsigned g_declines;
+static unsigned g_declines, g_plain, g_plainSort;
 #include "pointsort_core.h"
 @FWD@
 #include "gen_0.cpp"
@@ -351,6 +351,7 @@ int main(int argc, char **argv)
     std::printf("execPointListSort: %u cases, %u differ; %u getPointDataByAreaIdx runs (generated side), other calls none\n", cases, bad, inl);
     std::printf("  cases: realistic %u, realistic odd %u, hostile %u, frame outside RAM %u; core handled %u (%.1f%%), declined %u\n",
                 kinds[0], kinds[1], kinds[2], kinds[3], cases - decl, 100.0 * (cases - decl) / (cases ? cases : 1), decl);
+    std::printf("  PERF2 plain path: the areas %u cases (%.1f%%), the sort %u; the rest the exact walk\n", g_plain, 100.0 * g_plain / (cases ? cases : 1), g_plainSort);
     std::printf("  cases by points: 0:%u 1-9:%u 10-49:%u 50-149:%u 150+:%u\n", g_hist[0], g_hist[1], g_hist[2], g_hist[3], g_hist[4]);
     unsigned missed = 0;
     std::printf("  branches (not taken / taken):");
@@ -384,6 +385,14 @@ MUTANTS = {  # K: (text in pointsort_core.h, wrong text)
     7: ('        SET_GPR_U64(ctx, 1, at);\n', ''),                                                  # at not left
     8: ('                            WRITE16(e + 2u, static_cast<uint16_t>(s3));\n', '                            WRITE16(e + 2u, static_cast<uint16_t>(s2));\n'),  # the entry's area id
     9: ('                        vf6 = vf5;\n', '                        vf6 = _mm_castsi128_ps(READ128(static_cast<uint32_t>(v0)));\n'),  # vf6 not from the frame
+    # PERF2: the plain path (plainAreas and the plain sort)
+    10: ('                    if (kb <= keyR)\n', '                    if (kb < keyR)\n'),                                       # the radius test as <
+    11: ('idw = (id[k] & 0xFFFFu) << 16;', 'idw = (id[k] & 0xFFFFu) << 15;'),                                                    # the entry's area id
+    12: ('        if (l0 < fEnd && f0 < l1)\n            return 0;\n', ''),                                                       # the list over the frame not declined
+    13: ('            uint32_t f = 0u;\n            while (id[f] != id[k])\n                ++f;\n', '            uint32_t f = k;\n'),  # the search not run (a duplicate id)
+    14: ('            std::memcpy(rdram + in.sp - 0x10u, &ra, 8);\n', ''),                                                    # the callee's ra save
+    15: ('cc = ps2FpuCompareKeyFast(ffrom(b1)) < ps2FpuCompareKeyFast(ffrom(b0));', 'cc = ps2FpuCompareKeyFast(ffrom(b1)) <= ps2FpuCompareKeyFast(ffrom(b0));'),  # the sort's compare
+    16: ('static_cast<uint64_t>(last) < sx(n[fnd[k]])', 'static_cast<uint64_t>(last) <= sx(n[fnd[k]])'),                   # getPointData's v1 of the last point
 }
 
 BRANCH = re.compile(r'(const bool (branch_taken_0x([0-9a-f]+)) = \((?!RC_U64\(0\) == RC_U64\(0\)).*?\);)')
@@ -404,6 +413,7 @@ def main():
     ap.add_argument('--mutant', type=int, default=0)
     ap.add_argument('--bench', action='store_true')
     ap.add_argument('--iters', type=int, default=2000)
+    ap.add_argument('--header', help='another pointsort_core.h (PERF2: the bench of the previous one, e.g. git show fba9ad8d:...)')
     a = ap.parse_args()
     src = open(os.path.join(WT, 'game/overrides/decomp_pointsort.cpp')).read()
     regs = re.findall(r'SOTC_DECOMP_FUNCTION\(0x0142DA48u, execPointListSort, ([\w:]+)\)', src)
@@ -419,7 +429,7 @@ def main():
         for h in ('ps2_recompiled_stubs.h', 'ps2_syscalls.h', 'ps2_stubs.h'):
             open(os.path.join(inc, h), 'w').write('#pragma once\n')
         open(os.path.join(inc, 'pointsort_exact.h'), 'w').write(open(os.path.join(WT, 'game/overrides/pointsort_exact.h')).read())
-        hdr = open(os.path.join(WT, 'game/overrides/pointsort_core.h')).read()
+        hdr = open(a.header or os.path.join(WT, 'game/overrides/pointsort_core.h')).read()
         if a.mutant:
             x, y = MUTANTS[a.mutant]
             assert hdr.count(x) == 1, 'mutant %d: text not found once' % a.mutant
@@ -427,6 +437,12 @@ def main():
         dec = '        if (PS2_EXPECT(sp0 < 0xC0u || sp0 > PS2_RAM_SIZE, 0))\n            return'
         assert hdr.count(dec) == 1
         hdr = hdr.replace(dec, '        if (PS2_EXPECT(sp0 < 0xC0u || sp0 > PS2_RAM_SIZE, 0))\n            return ++g_declines,', 1)
+        pl = '            plain = pr != 0;\n'
+        assert hdr.count(pl) == 1 or a.header
+        hdr = hdr.replace(pl, '            plain = pr != 0;\n            g_plain += plain;\n', 1)
+        ps = '        if (plain && s4 != 0u)\n        {\n'
+        assert hdr.count(ps) == 1 or a.header
+        hdr = hdr.replace(ps, ps + '            ++g_plainSort;\n', 1)
         open(os.path.join(inc, 'pointsort_core.h'), 'w').write(hdr)
         names = []
         for i, g in enumerate(GENS):
