@@ -8,8 +8,9 @@ ulp<=4, fltmax, sign, float, other; '-' not sampled), the real verdict and the c
   real-OK       recorded calls, at least one compared, none differ
   real-BAD      a compared real call differs (or the native alone called an address with no body)
   not-reached   no call recorded on the route
-  not-compared  calls recorded, none compared (hardware / unaligned addresses, slow, crashed in the harness): held as real-BAD
-A function in several logs: the counts add up.
+  not-compared  calls recorded (or abandoned by the recorder: run:<run.log>), none compared (hardware / unaligned addresses, slow, crashed in the harness, or the harness's child
+                for it STOPPED: hung / exited, its recorded calls counted from rc:<reccount file> arguments): held as real-BAD
+A function in several logs: the counts add up (a REAL line printed twice counts once).
 """
 import re
 import sys
@@ -47,12 +48,34 @@ def main():
             cls[int(m.group(1), 16)] = fclass(int(m.group(3), 16), int(m.group(4), 16))
         elif re.match(r'BAD ([0-9a-f]+)', l):
             cls[int(l.split()[1], 16)] = 'other'
-    agg, first = {}, {}
-    for lg in sys.argv[4:]:
+    agg, first, stopped, rc = {}, {}, set(), {}
+    logs = [x for x in sys.argv[4:] if not x.startswith(('rc:', 'run:'))]
+    aband = set()  # (run:<run.log>: the recorder's "[zl11] <addr> open since" lines: a call that never returned, its records dropped)
+    for x in sys.argv[4:]:
+        if x.startswith('run:'):
+            for l in open(x[4:], errors='replace'):
+                m = re.match(r'\[zl11\] ([0-9a-f]{8}) open since', l)
+                if m:
+                    aband.add(int(m.group(1), 16))
+    for x in sys.argv[4:]:
+        if x.startswith('rc:'):
+            for l in open(x[3:]):
+                p = l.split()
+                if len(p) > 2 and re.match(r'[0-9a-f]{8}$', p[0]):
+                    rc[int(p[0], 16)] = rc.get(int(p[0], 16), 0) + int(p[2])
+    for lg in logs:
+        seen = set()
         for l in open(lg, errors='replace'):
+            m = re.match(r'STOPPED ([0-9a-f]+) ', l)
+            if m:
+                stopped.add(int(m.group(1), 16))
+                continue
             m = re.match(r'REAL ([0-9a-f]+) (\S+) recorded (\d+) compared (\d+) bad (\d+) hw (\d+) slow (\d+) nobody (\d+) genfault (\d+) natfault (\d+) nodump (\d+)', l)
             if m:
                 a = int(m.group(1), 16)
+                if a in seen:
+                    continue
+                seen.add(a)
                 v = [int(m.group(i)) for i in range(3, 12)]
                 o = agg.setdefault(a, [0] * 9)
                 for i in range(9):
@@ -67,6 +90,14 @@ def main():
         z, name = zl10.get(a, ('?', '?'))
         c = cls.get(a, '-') if z == 'bad' else '-'
         o = agg.get(a)
+        if a in stopped and rc.get(a, 0) > (o[0] if o else 0):
+            o = list(o or [0] * 9)
+            o[0] = rc[a]  # (recorded on the route; the stopped child compared none of what it ran)
+            o[4] += 1
+        if a in aband:
+            o = list(o or [0] * 9)
+            o[4] += 1
+            o[0] = max(o[0], 1)
         if not o or o[0] == 0:
             v = 'not-reached'
         elif o[2]:
