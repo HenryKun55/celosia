@@ -818,7 +818,7 @@ namespace sotc_decomp
     // light callbacks of the sort nodes it returns; the display walk sets it around its light pass call).
     using LightMid95 = void (*)(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp, std::vector<uint32_t> &nodes);
     inline LightMid95 g_lightMid95 = nullptr;
-    // Round 83 (decomp_hot43b.cpp): the light pass's start and end, the light colours' cache around them.
+    // Round 83 (light_layout.cpp since NB40): the light pass's start and end, the light colours' cache around them.
     void walk83LightBegin(uint8_t *rdram, PS2Runtime *runtime);
     void walk83LightEnd();
 

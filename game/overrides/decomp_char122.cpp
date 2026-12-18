@@ -654,13 +654,6 @@ namespace char122
                 return false;
             return floatFn(ctx, [](float v, float) { return acosCore(v); });
         }
-        bool asin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old)
-        {
-            const float x = ctx->f[12];
-            if (!(x >= -1.0f && x <= 1.0f))
-                return false;
-            return floatFn(ctx, [](float v, float) { return std::asin(v); });
-        }
         // iosGetSinCosf(a0, f12): (cos, sin, 0, 0) at a0: the PS2 code's own polynomial (its coefficients
         // in the boot ELF at 0x1e2bc0) on sin(pi/2 -+ x) after the angle is brought into -pi..pi, the other
         // lane +-sqrt(1 - s^2), in plain floats.
