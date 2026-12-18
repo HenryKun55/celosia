@@ -68,10 +68,6 @@
 #endif
 #include "a9sweep.h" // (round A1: on every platform, the Mac build uses A9S_HOIST too)
 
-namespace rest81
-{
-    void nameCharacter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t obj);
-}
 namespace pose82
 {
     bool boneProducts(uint8_t *ram, uint32_t out, uint32_t a, uint32_t b, int count);
@@ -447,7 +443,6 @@ namespace decomp_charageo
     {
         if (__builtin_expect(pf141::g_cur != nullptr, 0))
             note141(rdram, GPR_U32(ctx, 4));
-        rest81::nameCharacter(rdram, ctx, runtime, GPR_U32(ctx, 4));
         // Round X1 (SOTC_X1=1 with d1native; x1_chara.h): the body as native C++ (false: a state the old body keeps).
         // Here, not in the body: the old body's code (and its profile) stays as it is.
         if (__builtin_expect(x1::on(), 0) && d1::on() && geo80::every() == 0u && sotc_decomp::motionOn() && sitesOk(rdram) &&
