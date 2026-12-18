@@ -74,7 +74,10 @@ namespace
 }
 #define R1_SCOPE(seg) R1Scope r1Scope_(seg)
 #define R1_ENTER(seg) r1diag_enter(seg)
+extern "C" void r2diag_trace(unsigned prog, unsigned tex, int blend, int dt, int dm, unsigned buf, unsigned flags, unsigned verts);
+#define R2_TRACE(...) r2diag_trace(__VA_ARGS__)
 #else
+#define R2_TRACE(...) ((void)0)
 #define R1_SCOPE(seg) ((void)0)
 #define R1_ENTER(seg) ((void)0)
 #endif
@@ -7342,6 +7345,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #if !defined(PS2X_NATIVE_VITA)
                     glEnable(GL_DEPTH_CLAMP); // the GS does not cut at the near plane
 #endif
+                    R2_TRACE(boundProgram, 0u, -1, 1, 0, vertexBuffer, 4u | (skinned ? 2u : 0u) | (d.state.order << 16), mesh.count);
                     drawMesh(mesh, firstVertex);
 #if defined(PS2X_NATIVE_VITA)
                     if (volIsp)
@@ -7722,6 +7726,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     }
                 }
 #endif
+                R2_TRACE(boundProgram, textured == 1 ? tex->name : 0u, static_cast<int>(drawBlend), cache.depthTest, cache.depthMask, vertexBuffer,
+                         (atSecond ? 1u : 0u) | (skinned ? 2u : 0u) | (cutUsed ? 8u : 0u) | (softUsed ? 16u : 0u) | (planned.run > 1 ? 32u : 0u) |
+                             (static_cast<unsigned>(textured) << 8) | (d.state.order << 16),
+                         planned.run > 1 ? planned.mergedCount : mesh.count);
                 if (planned.run > 1)
                 {
                     drawStats.merged += planned.run - 1u;
