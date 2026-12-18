@@ -18,6 +18,7 @@
 #include "runtime/ps2_stats.h"
 #include "pf12_slots.h"
 #include <atomic>
+#include <chrono>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
@@ -45,7 +46,7 @@ namespace zl11
             int idx;
             uint32_t addr, dump, frame, np;
             bool drop;
-            uint64_t seq;
+            uint64_t seq, t0;
             R5900Context c;
             uint8_t has[kRam / 4096u];
             uint32_t pg[kMaxPages];
@@ -190,6 +191,26 @@ namespace zl11
             g_pagesOut += r.np;
             if ((++g_written & 255u) == 0) std::fflush(g_out);
         }
+        uint64_t nowNs() { return (uint64_t)std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+        // A record open for more than 2 s or 600 game frames (a native that never returns: a thread's loop, or a guest thread switch below it):
+        // every open record is dropped, the bottom one's native is never recorded again, the block opened. Its Guard's end() finds nothing.
+        void abandon(uint64_t frame)
+        {
+            lock();
+            const int d = g_depth;
+            for (int k = 0; k < d; ++k) g_stack[k].drop = true;
+            const uint32_t a = g_stack[0].addr; const int i = g_stack[0].idx;
+            g_want[i] = 0;
+            g_cnt[i] = g_cap;
+            g_depth = 0;
+            mprotect(g_ram, kRam, PROT_READ | PROT_WRITE);
+            std::memset((void *)g_prot, 0, g_npg);
+            unlock();
+            g_dropped += (uint64_t)d;
+            g_used = 0;
+            g_owner.store(0);
+            std::fprintf(stderr, "[zl11] %08x open since frame %u (now %llu): %d open records dropped, not recorded again\n", (unsigned)a, g_stack[0].frame, (unsigned long long)frame, d);
+        }
         struct Boot
         {
             Boot()
@@ -210,13 +231,18 @@ namespace zl11
     {
         if (!g_on || (!g_ready && !init())) return nullptr;
         if (g_cnt[idx] >= g_cap) { g_want[idx] = 0; return nullptr; }
-        if (g_wcnt[idx] >= g_wcap) return nullptr;
+        if (g_wcnt[idx] >= g_wcap && ps2_stats::vif1Chains.load(std::memory_order_relaxed) / g_winFrames == g_win) return nullptr; // (a new window: go() opens it)
         t_regs.gm = t_regs.fm = 0;
         return &t_regs;
     }
     bool go(int idx, Regs *a)
     {
         const uintptr_t me = reinterpret_cast<uintptr_t>(pthread_self());
+        if (g_depth > 0)
+        {
+            const uint64_t fr = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+            if (fr - g_stack[0].frame > 600u || nowNs() - g_stack[0].t0 > 2000000000ull) abandon(fr);
+        }
         if (g_depth == 0)
         {
             uintptr_t z = 0;
@@ -239,7 +265,7 @@ namespace zl11
         if (!g_seen->insert(h).second) return no();
         R5900Context *c = pf12::ctx();
         Rec &r = g_stack[g_depth];
-        r.idx = idx; r.addr = kAddr[idx]; r.dump = g_dumpIdx; r.frame = (uint32_t)frame; r.np = 0; r.drop = false; r.seq = g_seq++;
+        r.idx = idx; r.addr = kAddr[idx]; r.dump = g_dumpIdx; r.frame = (uint32_t)frame; r.np = 0; r.drop = false; r.seq = g_seq++; r.t0 = nowNs();
         if (c) std::memcpy(&r.c, c, sizeof r.c); else std::memset(&r.c, 0, sizeof r.c);
         for (int i = 0; i < 32; ++i)
         {
@@ -273,7 +299,9 @@ namespace zl11
     {
         lock();
         int d = g_depth - 1;
-        while (d > 0 && g_stack[d].idx != idx) { g_stack[d].drop = true; --d; } // (a record left open below: not written)
+        while (d >= 0 && g_stack[d].idx != idx) --d;
+        if (d < 0) { unlock(); return; } // (abandoned: nothing open of it)
+        for (int k = d + 1; k < g_depth; ++k) g_stack[k].drop = true; // (a record left open above it: not written)
         Rec *done[kMaxDepth]; int nd = 0;
         for (int k = g_depth - 1; k >= d; --k) done[nd++] = &g_stack[k];
         g_depth = d;

@@ -117,9 +117,13 @@ def main():
         hooked += 1
     for n in files:
         t = txt[n]
-        if 'ZL11_HOOK(' in t and '#include "zl11_rec.h"' not in t:
-            t = '#include "zl11_rec.h"\n' + t
+        if 'ZL11_HOOK(' in t and '#include "zl11_rec.h"' not in t and n != 'nb_inline.h':  # (nb_inline.h is included inside namespace nb: nb_native.h
+            t = '#include "zl11_rec.h"\n' + t                                                     # includes the header first)
         open(os.path.join(ov, n), 'w').write(t)
+    p = os.path.join(ov, 'nb_native.h')
+    t = open(p).read()
+    if '#include "zl11_rec.h"' not in t:
+        open(p, 'w').write('#include "zl11_rec.h"\n' + t)
     order = sorted(idx, key=lambda a: idx[a])
     with open(os.path.join(ov, 'zl11_list.inc'), 'w') as f:
         f.write('#define ZL11_COUNT %d\nstatic const uint32_t kAddr[] = {%s};\n' % (max(1, len(order)), ', '.join('0x%xu' % a for a in order) or '0u'))
@@ -144,7 +148,7 @@ def main():
     t = open(p).read()
     o = 'const std::align_val_t kRdramAlignment{4096};'
     assert t.count(o) == 1
-    open(p, 'w').write(t.replace(o, 'const std::align_val_t kRdramAlignment{16384}; // (round ZL11 recorder: the Mac page)'))
+    open(p, 'w').write(t.replace(o, 'const std::align_val_t kRdramAlignment{16384}; /* (round ZL11 recorder: the Mac page) */'))
     print('mkrec: %d of %d natives hooked' % (hooked, len(want)))
     from collections import Counter
     for k, v in Counter(why.values()).most_common():
