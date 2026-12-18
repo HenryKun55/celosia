@@ -442,7 +442,7 @@ namespace math_leaves
     }
 
     // ---- iosGetScaleMatrixV -------------------------------------------------------------------------------------------------
-    // The rows and diagonal into a matrix in main RAM (decomp_layoutsimple.cpp's inline call runs this too): what it leaves in
+    // The rows and diagonal into a matrix in main RAM (layout_simple.cpp's inline call runs this too): what it leaves in
     // `o` (a2..t1 the identity's rows, f0 / f1 the z / y bits).
     void scaleCore(const host_kit::Block &m, uint32_t to, uint32_t scale, ScaleOut &o)
     {

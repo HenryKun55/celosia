@@ -168,9 +168,21 @@ static void calleeStub(uint8_t *ram, R5900Context *c, uint32_t target, uint32_t 
     const size_t start = L.size();
     L.push_back(0xCA11000000000000ULL | target);
     L.push_back(ra); L.push_back(sp);
-    for (int i : {4, 5, 6, 7, 16, 17, 18, 19, 20, 21, 22, 23, 28, 30}) L.push_back(GPR_U64(c, i));
+#ifndef NB_CALL_SKIP_GPR // (NB44: registers a world's callee provably does not read, left out of the call records)
+#define NB_CALL_SKIP_GPR 0u
+#endif
+#ifndef NB_CALL_DEAD_FRAME // (NB44: the bytes [entry sp - n, entry sp) left out of the call records' hashes: a dead frame the callee does not read)
+#define NB_CALL_DEAD_FRAME 0u
+#endif
+    for (int i : {4, 5, 6, 7, 16, 17, 18, 19, 20, 21, 22, 23, 28, 30}) L.push_back((NB_CALL_SKIP_GPR >> i & 1u) ? 0u : GPR_U64(c, i));
     for (int i = 12; i < 16; ++i) L.push_back(fbits(c->f[i]));
-    if (!g_bench) for (const auto &p : g_regions) L.push_back(hashMem(ram, p.first, p.second));
+    if (!g_bench)
+        for (const auto &p : g_regions)
+        {
+            const uint32_t d = g_entrySp - NB_CALL_DEAD_FRAME;
+            if (NB_CALL_DEAD_FRAME && p.first <= d && g_entrySp <= p.second) L.push_back(mix(hashMem(ram, p.first, d), hashMem(ram, g_entrySp, p.second)));
+            else L.push_back(hashMem(ram, p.first, p.second));
+        }
     uint64_t seed = mix(0xABCDEF, start);
     for (size_t i = start; i < L.size(); ++i) seed = mix(seed, L[i]);
     Rng r{seed | 1};
@@ -221,18 +233,25 @@ static bool cmpRegion(uint32_t lo, uint32_t hi, const char *what, int cs)
         if (g_ram[0][a] != g_ram[1][a]) { std::printf("DIFF case %d: memory %s at %08x: old %02x new %02x\n", cs, what, a, g_ram[0][a], g_ram[1][a]); break; }
     return false;
 }
+#ifndef NB_LOW64_GPR // (NB43: registers compared in their low 64 bits only, a world that defines the mask)
+#define NB_LOW64_GPR 0u
+#endif
 static bool cmpRegs(const R5900Context &a, const R5900Context &b, int cs)
 {
     for (int i = 1; i < 32; ++i)
-        if (!(kSkipGpr >> i & 1u) && std::memcmp(&a.r[i], &b.r[i], 16)) { std::printf("DIFF case %d: register %d old %016llx:%016llx new %016llx:%016llx\n", cs, i, (unsigned long long)((uint64_t*)&a.r[i])[1], (unsigned long long)((uint64_t*)&a.r[i])[0], (unsigned long long)((uint64_t*)&b.r[i])[1], (unsigned long long)((uint64_t*)&b.r[i])[0]); return false; }
+        if (!(kSkipGpr >> i & 1u) && std::memcmp(&a.r[i], &b.r[i], (NB_LOW64_GPR >> i & 1u) ? 8 : 16)) { std::printf("DIFF case %d: register %d old %016llx:%016llx new %016llx:%016llx\n", cs, i, (unsigned long long)((uint64_t*)&a.r[i])[1], (unsigned long long)((uint64_t*)&a.r[i])[0], (unsigned long long)((uint64_t*)&b.r[i])[1], (unsigned long long)((uint64_t*)&b.r[i])[0]); return false; }
     for (int i = 0; i < 32; ++i)
         if (!(kSkipFpr >> i & 1u) && fbits(a.f[i]) != fbits(b.f[i])) { std::printf("DIFF case %d: f%d\n", cs, i); return false; }
     if (a.pc != b.pc) { std::printf("DIFF case %d: pc old %08x new %08x\n", cs, a.pc, b.pc); return false; }
+#ifndef NB_SCRATCH_HILO // (NB43: hi / lo the body's scratch)
     if (a.hi != b.hi || a.lo != b.lo) { std::printf("DIFF case %d: hi / lo\n", cs); return false; }
+#endif
+#ifndef NB_SCRATCH_VU // (NB43: a world that defines it: the VU0 registers, ACC and fcr31 are the body's scratch, not compared)
     for (int i = 0; i < 32; ++i)
         if (std::memcmp(&a.vu0_vf[i], &b.vu0_vf[i], 16)) { std::printf("DIFF case %d: vf%d\n", cs, i); return false; }
     if (std::memcmp(&a.vu0_acc, &b.vu0_acc, 16)) { std::printf("DIFF case %d: ACC\n", cs); return false; }
     if (a.fcr31 != b.fcr31) { std::printf("DIFF case %d: fcr31 old %08x new %08x\n", cs, a.fcr31, b.fcr31); return false; }
+#endif
     return true;
 }
 static void copyWorld()
@@ -297,6 +316,9 @@ int main(int argc, char **argv)
             runSide(0, kOld[fn], c[0], log[0]);
             calls += g_calls;
             runSide(1, kNew[fn], c[1], log[1]);
+#ifdef NB_DEAD_STACK // (NB43: the stack below the entry sp is dead at the return: side 0's copied over side 1's before the compare)
+            std::memcpy(g_ram[1] + g_entrySp - 0x600u, g_ram[0] + g_entrySp - 0x600u, 0x600u);
+#endif
             ++done; ++per[fn];
             bool ok = true;
             if (log[0] != log[1])
@@ -355,7 +377,8 @@ def build(M, tmp, mutant, opt, covflags=False):
     open(os.path.join(inc, 'old_body.inc'), 'w').write(old)
     dsrc = os.path.join(tmp, 'drv.cpp')
     tail = TAIL.replace('%(TABLE)s', M.TABLE).replace('%(NAMES)s', ', '.join('"%s"' % n for n in M.FNS))
-    open(dsrc, 'w').write(HEAD + M.WORLD + '#include "old_body.inc"\n' + ''.join('#include "%s"\n' % n for n in M.NEWS) + tail)
+    open(dsrc, 'w').write(getattr(M, 'PRE', '') + HEAD + M.WORLD  # (NB44: PRE, macros the kit's HEAD reads: NB_CALL_SKIP_GPR / NB_CALL_DEAD_FRAME)
+                           + '#include "old_body.inc"\n' + ''.join('#include "%s"\n' % n for n in M.NEWS) + tail)
     exe = os.path.join(tmp, 'drv')
     cmd = ['nice', '-n', '20', 'clang++', '-std=c++20', opt, '-w', '-fno-strict-aliasing', '-fwrapv', '-ffp-contract=off', '-frounding-math',
            '-DUSE_SSE2NEON', '-I', inc, '-I', OA.sse2neon_dir(), dsrc, '-o', exe]

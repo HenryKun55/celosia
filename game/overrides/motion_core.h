@@ -37,6 +37,7 @@
 #include <cstring>
 #include "ps2_runtime_macros.h"
 #include "curve_core.h"
+#include "chara_types.h"
 #ifndef MOTION_HOST_TEST
 #include "sotc_decomp.h"
 #endif
@@ -59,18 +60,90 @@ namespace motion_core
 
     enum : int { a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, sp = 29, ra = 31 };
 
-    // Guest memory (curve_core's view: main RAM directly, the rest through the runtime) and the context, which the
-    // functions touch only at a guest call and at their return.
+    // ---- the game's motion data (round NB44: read as structs in the game's 32 MB block, through host pointers) --------
+    using chara::MotionHeader; // the resource's header: +4 the frame count, +8 the format bytes, +0x10 the channels, +0x14 their count
+    // A handle is a word whose low 18 bits are the distance back to its table's pointer word and whose bits 18-29 are the
+    // element's index. The table's type (+8: plain motion / blend, GAMECORE data) holds the elements' stride (+0xc).
+    struct TableType
+    {
+        chara::u32 w00, w04, w08, stride;
+    };
+    struct MotionTable
+    {
+        chara::u32 w00, w04, type, w0C, elements;
+    };
+    struct MotionElement
+    {
+        chara::u32 word, w04, w08, motion; // motion 0: not loaded (iosJumpRecoverPoint)
+    };
+    struct Motion
+    {
+        chara::u32 w00[8], header; // +0x20 -> MotionHeader
+    };
+    // A motion's option nodes (the character's +0x358): +0 tested > 0, +0x20 the count, +0x24 the records (0x40 each: +0x10
+    // the rest position, +0x20 the rest quaternion).
+    struct OptionList
+    {
+        chara::s32 any;
+        chara::u32 w04[7];
+        chara::s32 count;
+        chara::u32 records;
+    };
+    // The character class's fields manager_sub_010BC4F0 reads.
+    struct OptionChara
+    {
+        chara::u8 w000[0x90];
+        chara::f32 scale[4];  // +0x90 xyz: the class scale
+        chara::u8 w0A0[0x1C0 - 0xA0];
+        chara::u32 current;   // +0x1c0 the current motion's handle (its node at +0x50)
+        chara::u32 w1C4;
+        chara::f32 time;      // +0x1c8 / +0x1cc the frames
+        chara::f32 time2;
+        chara::u8 w1D0[0x2EC - 0x1D0];
+        chara::u32 rot;       // +0x2ec -> the option nodes' quaternions (a qword each)
+        chara::u32 pos;       // +0x2f0 -> their positions
+        chara::u32 w2F4, w2F8;
+        chara::u32 flags;     // +0x2fc -> three bytes a node (the boolean info)
+        chara::u8 w300[0x358 - 0x300];
+        chara::u32 options;   // +0x358 -> OptionList
+        chara::u8 w35C[0x52E - 0x35C];
+        chara::u8 subGeometries; // +0x52e (s8)
+        chara::u8 w52F[0x734 - 0x52F];
+        chara::f32 hitScale;  // +0x734
+        chara::u8 w738[0xD20 - 0x738];
+        chara::u32 hitNode;   // +0xd20
+        chara::u8 wD24[0xD90 - 0xD24];
+        chara::u8 hitKind;    // +0xd90 (2: the hit node's sub geometry)
+    };
+    static_assert(offsetof(MotionTable, type) == 8 && offsetof(MotionTable, elements) == 0x10 && offsetof(TableType, stride) == 0xC &&
+                      offsetof(MotionElement, motion) == 0xC && offsetof(Motion, header) == 0x20 && offsetof(OptionList, count) == 0x20 &&
+                      offsetof(OptionList, records) == 0x24,
+                  "motion tables");
+    static_assert(offsetof(OptionChara, scale) == 0x90 && offsetof(OptionChara, current) == 0x1C0 && offsetof(OptionChara, time) == 0x1C8 &&
+                      offsetof(OptionChara, time2) == 0x1CC && offsetof(OptionChara, rot) == 0x2EC && offsetof(OptionChara, pos) == 0x2F0 &&
+                      offsetof(OptionChara, flags) == 0x2FC && offsetof(OptionChara, options) == 0x358 &&
+                      offsetof(OptionChara, subGeometries) == 0x52E && offsetof(OptionChara, hitScale) == 0x734 &&
+                      offsetof(OptionChara, hitNode) == 0xD20 && offsetof(OptionChara, hitKind) == 0xD90,
+                  "OptionChara layout");
+
+    // The game's memory (main RAM: an address masked into the 32 MB block, as host_kit's Block) and the context, which the
+    // functions touch only at a guest call and at their return. (curveKey's decoder: curve_core's Mem view.)
     struct Guest : curve_core::Mem
     {
-        PS2_FORCE_INLINE uint32_t u8(uint32_t a) const { return READ8(a); }
-        PS2_FORCE_INLINE void put8(uint32_t a, uint8_t v) const { WRITE8(a, v); }
-        PS2_FORCE_INLINE float fq(uint32_t a, int lane) const { return curve_core::fl(u32(a + 4u * lane)); }
+        // the game's struct at a
+        template <class T>
+        PS2_FORCE_INLINE T *at(uint32_t a) const { return reinterpret_cast<T *>(rdram + (a & PS2_RAM_MASK)); }
+        // a qword as lq / sq address it (aligned down)
+        PS2_FORCE_INLINE __m128 q(uint32_t a) const { return _mm_load_ps(reinterpret_cast<const float *>(rdram + (a & (PS2_RAM_MASK & ~0xFu)))); }
+        PS2_FORCE_INLINE void putq(uint32_t a, __m128 v) const { _mm_store_ps(reinterpret_cast<float *>(rdram + (a & (PS2_RAM_MASK & ~0xFu))), v); }
         // A loader-relocated lui / addiu pair, read from its code words as the generated code does.
         PS2_FORCE_INLINE uint32_t pair(uint32_t hi, uint32_t lo) const
         {
-            return ((u32(hi) & 0xFFFFu) << 16) + static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(u32(lo) & 0xFFFFu)));
+            const uint32_t h = *at<const chara::u32>(hi), l = *at<const chara::u32>(lo);
+            return ((h & 0xFFFFu) << 16) + static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(l & 0xFFFFu)));
         }
+        // the target of the jal at site (its word read live)
+        PS2_FORCE_INLINE uint32_t jal(uint32_t site) const { return (*at<const chara::u32>(site) & 0x03FFFFFFu) << 2; }
         PS2_FORCE_INLINE uint32_t reg(int r) const { return GPR_U32(ctx, r); }
         PS2_FORCE_INLINE uint64_t reg64(int r) const { return GPR_U64(ctx, r); }
         PS2_FORCE_INLINE void arg(int r, uint32_t v) const { SET_GPR_S32(ctx, r, v); }
@@ -88,9 +161,6 @@ namespace motion_core
     };
     PS2_FORCE_INLINE Guest guest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { return Guest{{rdram, ctx, runtime}}; }
 
-    // curve_core's register file on locals (nothing escapes: the compiler keeps what a later read needs in registers; round
-    // NB28 moved it to curve_core.h, whose slot runs its exact body on it too).
-    using curve_core::LocalFile;
 
     constexpr uint32_t kCurve = 0x010AC6C8u, kKeys = 0x010B81F8u, kObjFrame = 0x010B1458u, kObjTrs = 0x010B59C0u,
                        kRootKey = 0x010AD048u, kBlendBase = 0x010B2790u, kRootFloat = 0x010B4478u, kRecover = 0x01193330u,
@@ -105,66 +175,55 @@ namespace motion_core
         return v;
     }
 
-    // One channel's key: curveEval(out, format, channel, index) with ra `ret` and the caller's frame sp.
-    // R: the caller's local register file, made once a loop (the decoder writes every register before it reads it; zeroing
-    // ~0.5 KB a key cost more than the decode). Round NB27: the table word read once (the table is in main RAM), the fast
-    // formats first (fastAt reads nothing past the channel's test and writes nothing when it does not take the key).
-    PS2_FORCE_INLINE void curveKey(const Guest &m, const LocalFile &R, uint32_t out, uint32_t fmt, uint32_t ch, uint64_t index, uint32_t ret,
-                                   uint32_t frame)
+    // One channel's key: curveEval(out, format, channel, index) with ra `ret` and the caller's frame sp. Round NB44: curve_core's
+    // host decode (nothing in the register file); formats 2 / 13 (iosGetSinCosf) and an unknown table word go to the slot.
+    PS2_FORCE_INLINE void curveKey(const Guest &m, uint32_t out, uint32_t fmt, uint32_t ch, uint64_t index, uint32_t ret, uint32_t frame)
     {
-        curve_core::Eval<LocalFile> e{m, R, frame - 0x40u, out, ch};
-        if (fmt < 15u)
+        using curve_core::Kind;
+        const Kind k = fmt < 15u ? curve_core::kindOf(ld(m.host(kCurveTable + (fmt << 2)))) : Kind::None;
+        if (__builtin_expect(curve_core::decode(m.rdram, out, ch, fmt, static_cast<uint32_t>(index), k) >= 0, 1))
         {
-            const uint32_t target = ld(m.host(kCurveTable + (fmt << 2)));
-            if (__builtin_expect(e.fastAt(fmt, static_cast<uint32_t>(index), target), 1))
-            {
-                MOTION_COV(2);
-                return;
-            }
-            using curve_core::Kind;
-            const Kind k = curve_core::kindOf(target);
-            if (k == Kind::AxisSin || k == Kind::HalfAngle || k == Kind::Unknown)
-            {
-                MOTION_COV(1); // formats 2 / 13 (iosGetSinCosf) or an unknown table word: the slot, as the jal makes it
-                m.arg(a0, out);
-                m.arg64(a1, fmt);
-                m.arg(a2, ch);
-                m.arg64(a3, index);
-                return m.call(kCurve, ret, frame);
-            }
+            MOTION_COV(2);
+            return;
         }
-        MOTION_COV(2);
-        e.exactBody(fmt, static_cast<uint32_t>(index));
+        MOTION_COV(1); // formats 2 / 13 (iosGetSinCosf) or an unknown table word: the slot, as the jal makes it
+        m.arg(a0, out);
+        m.arg64(a1, fmt);
+        m.arg(a2, ch);
+        m.arg64(a3, index);
+        m.call(kCurve, ret, frame);
     }
 
-    // ---- round NB27 (docs/nb26_motion_view_design.md, step 3's first part): the header as host data ------------------
-    // The loop reads the header (+8 the format bytes, +0x10 the channel words, +0x14 the channel count), the format bytes
-    // and the channel words through host pointers when they lie in main RAM (every motion the game loads: one relocated
-    // XFF image in the garbage heap), else through the guest view. Live reads both ways, at the MIPS's points: a key's
-    // store over the header or the arrays is seen by the next read, as by its lw / lbu. The arrays' ranges (n entries, the
-    // call's clamped count) are tested once, and again when the header's +8 / +0x10 words change (a key landed on them).
+    // ---- the motion's header and its two arrays (round NB27's view; round NB44: the header a struct) ------------------
+    // The loop reads the header (formats: the format bytes, channels: the channel words, channelCount), the format bytes
+    // and the channel words live, at the MIPS's points: a key's store over the header or the arrays is seen by the next
+    // read, as by its lw / lbu (the fields are may_alias). The header as a host struct and the arrays as host arrays when
+    // they lie in main RAM (every motion the game loads: one relocated XFF image in the garbage heap; the arrays' n entries,
+    // the call's clamped count, tested again when formats / channels change); else through the guest view, out of line.
     struct View
     {
         const Guest &m;
         uint32_t hdr;
-        const uint8_t *h, *f = nullptr, *c = nullptr; // the header, the format bytes, the channel words (host), or null
-        uint32_t fmts = 0u, chans = 0u, n = 0u;      // what f / c were tested for
-        View(const Guest &g, uint32_t a) : m(g), hdr(a), h(span(g, a, 0x18u)) {}
-        // n bytes at a as host memory, or null (not all in main RAM)
-        static PS2_FORCE_INLINE const uint8_t *span(const Guest &g, uint32_t a, uint32_t bytes) { return curve_core::inRam(a, bytes) ? g.host(a) : nullptr; }
-        // the guest view, out of line (never taken by a motion the game loads)
+        const MotionHeader *H;                   // the header (host), or null
+        const chara::u8 *f = nullptr;
+        const chara::u32 *c = nullptr;           // the format bytes, the channel words (host), or null
+        uint32_t fmts = 0u, chans = 0u, n = 0u; // what f / c were tested for
+        View(const Guest &g, uint32_t a)
+            : m(g), hdr(a), H(curve_core::inRam(a, sizeof(MotionHeader)) ? g.at<const MotionHeader>(a) : nullptr) {}
         [[gnu::noinline, gnu::cold]] static uint32_t guest32(const Guest &g, uint32_t a) { return g.u32(a); }
-        [[gnu::noinline, gnu::cold]] static uint32_t guest8(const Guest &g, uint32_t a) { return g.u8(a); }
-        PS2_FORCE_INLINE uint32_t word(uint32_t off) const { return h ? ld(h + off) : guest32(m, hdr + off); }
+        [[gnu::noinline, gnu::cold]] static uint32_t guest8(const Guest &g, uint32_t a) { return static_cast<uint8_t>(g.s8(a)); }
+        PS2_FORCE_INLINE uint32_t formats() const { return H ? static_cast<uint32_t>(H->formats) : guest32(m, hdr + 8u); }
+        PS2_FORCE_INLINE uint32_t channels() const { return H ? static_cast<uint32_t>(H->channels) : guest32(m, hdr + 0x10u); }
+        PS2_FORCE_INLINE uint32_t count() const { return H ? static_cast<uint32_t>(H->channelCount) : guest32(m, hdr + 0x14u); }
         PS2_FORCE_INLINE void arrays(uint32_t fm, uint32_t chs)
         {
             fmts = fm;
             chans = chs;
-            f = span(m, fm, n);
-            c = n <= (PS2_RAM_SIZE >> 2) ? span(m, chs, n << 2) : nullptr;
+            f = curve_core::inRam(fm, n) ? m.at<const chara::u8>(fm) : nullptr;
+            c = n <= (PS2_RAM_SIZE >> 2) && curve_core::inRam(chs, n << 2) ? m.at<const chara::u32>(chs) : nullptr;
         }
         PS2_FORCE_INLINE uint32_t fmt(uint32_t i) const { return f ? f[i] : guest8(m, fmts + i); }
-        PS2_FORCE_INLINE uint32_t chan(uint32_t i) const { return c ? ld(c + (i << 2)) : guest32(m, chans + (i << 2)); }
+        PS2_FORCE_INLINE uint32_t chan(uint32_t i) const { return c ? c[i] : guest32(m, chans + (i << 2)); }
     };
 
     // ---- keys: s3 the header, the frame (a 64-bit register: its low word is the key index), the count, out ------------
@@ -175,28 +234,27 @@ namespace motion_core
     inline void keys(const Guest &m, uint32_t out, uint32_t hdr, uint64_t frm, uint64_t cnt, uint32_t frame)
     {
         View v{m, hdr};
-        if (v.word(8u) != 0u)
+        if (v.formats() != 0u)
         {
-            const uint64_t lim = sx(v.word(0x14u));
+            const uint64_t lim = sx(v.count());
             if (static_cast<int64_t>(lim) < static_cast<int64_t>(cnt))
                 cnt = lim; // (movn)
             if (static_cast<int32_t>(cnt) <= 0)
                 return;
             // the keys the loop makes: cnt (<= lim < 2^31), or 1 for a count whose 64 bits are negative
             v.n = static_cast<int64_t>(cnt) > 0 ? static_cast<uint32_t>(cnt) : 1u;
-            v.arrays(v.word(8u), v.word(0x10u));
-            MOTION_COV(v.h ? 40 : 41);
+            v.arrays(v.formats(), v.channels());
+            MOTION_COV(v.H ? 40 : 41);
             MOTION_COV(v.f && v.c ? 42 : 43);
-            const LocalFile R;
             for (uint32_t i = 0;;)
             {
                 const uint32_t fmt = v.fmt(i), ch = v.chan(i);
                 const uint32_t o = out + (i << 4);
                 ++i;
-                curveKey(m, R, o, fmt, ch, frm, Big ? 0x010B8290u : 0x010B3FF8u, frame);
+                curveKey(m, o, fmt, ch, frm, Big ? 0x010B8290u : 0x010B3FF8u, frame);
                 if (!(static_cast<int64_t>(sx(i)) < static_cast<int64_t>(cnt)))
                     return;
-                const uint32_t fm = v.word(8u), chs = v.word(0x10u);
+                const uint32_t fm = v.formats(), chs = v.channels();
                 if (__builtin_expect(fm != v.fmts || chs != v.chans, 0))
                 {
                     MOTION_COV(44);
@@ -236,36 +294,39 @@ namespace motion_core
     struct Walk
     {
         uint32_t word, raw, table; // the handle's word, the table word, the table (0 when none or the empty one)
+        uint32_t type;             // the table's type (no table: word 8 of the block, as the MIPS reads it)
     };
     PS2_FORCE_INLINE Walk walk(const Guest &m, uint32_t h, uint32_t emptyHi, uint32_t emptyLo)
     {
-        const uint32_t word = m.u32(h), off = word & 0x3FFFFu;
-        const uint32_t raw = off != 0u ? m.u32(h - off) : 0u;
-        return Walk{word, raw, raw != 0u && raw != m.u32(m.pair(emptyHi, emptyLo)) ? raw : 0u};
+        const uint32_t word = *m.at<const chara::u32>(h), off = chara::handleOffset(word);
+        const uint32_t raw = off != 0u ? *m.at<const chara::u32>(h - off) : 0u;
+        const uint32_t table = raw != 0u && raw != *m.at<const chara::u32>(m.pair(emptyHi, emptyLo)) ? raw : 0u;
+        return Walk{word, raw, table, m.at<const MotionTable>(table)->type};
     }
-    // The plain motion's element: the table's +0x10 + index (the word's bits 18-29) x its descriptor's +0xc; 0 without a
+    // The plain motion's element: the table's elements + index (the word's bits 18-29) x its type's stride; 0 without a
     // table or with the empty one (its word read again from the element walk's own relocated pair, as the MIPS does).
     PS2_FORCE_INLINE uint32_t element(const Guest &m, const Walk &w, uint32_t emptyHi, uint32_t emptyLo)
     {
-        if (w.raw == 0u || w.raw == m.u32(m.pair(emptyHi, emptyLo)))
+        if (w.raw == 0u || w.raw == *m.at<const chara::u32>(m.pair(emptyHi, emptyLo)))
             return 0u;
-        const uint32_t desc = m.u32(w.raw + 8u), base = m.u32(w.raw + 0x10u), stride = m.u32(desc + 0xCu);
-        return base + ((w.word >> 18) & 0xFFFu) * stride;
+        const MotionTable *t = m.at<const MotionTable>(w.raw);
+        return t->elements + chara::handleIndex(w.word) * m.at<const TableType>(t->type)->stride;
     }
-    // The element's motion (+0xc); iosJumpRecoverPoint(0x01193330, the element's word) when it has none (the jal at `site`,
-    // read live), then the motion read again.
-    PS2_FORCE_INLINE uint32_t motionOf(const Guest &m, uint32_t elem, uint32_t site, uint32_t frame)
+    // The element's motion's header; iosJumpRecoverPoint(0x01193330, the element's word) when it has no motion (the jal at
+    // `site`, read live), then the motion read again.
+    PS2_FORCE_INLINE uint32_t headerOf(const Guest &m, uint32_t elem, uint32_t site, uint32_t frame)
     {
-        uint32_t mo = m.u32(elem + 0xCu);
+        const MotionElement *e = m.at<const MotionElement>(elem);
+        uint32_t mo = e->motion;
         if (mo == 0u)
         {
             MOTION_COV(4);
             m.arg(a0, kRecover);
-            m.arg(a1, m.u32(elem));
-            m.call((m.u32(site) & 0x03FFFFFFu) << 2, site + 8u, frame);
-            mo = m.u32(elem + 0xCu);
+            m.arg(a1, e->word);
+            m.call(m.jal(site), site + 8u, frame);
+            mo = e->motion;
         }
-        return mo;
+        return m.at<const Motion>(mo)->header;
     }
 
     // ---- GetMotionIntFrame (0x10b3e98): a0 out, a1 the handle, a2 the frame, a3 the count ------------------------------
@@ -275,14 +336,13 @@ namespace motion_core
         const uint32_t sp0 = m.reg(sp), frame = sp0 - 0xE0u, out = m.reg(a0), h = m.reg(a1);
         const uint64_t ra0 = m.reg64(ra), frm = m.reg64(a2), cnt = m.reg64(a3);
         const Walk w = walk(m, h, 0x010B3EF0u, 0x010B3EF4u);
-        if (m.u32(w.table + 8u) == m.pair(0x010B3F04u, 0x010B3F0Cu))
+        if (w.type == m.pair(0x010B3F04u, 0x010B3F0Cu))
         {
             MOTION_COV(5);
             const uint32_t elem = element(m, w, 0x010B3F40u, 0x010B3F44u);
             m.arg(a2, w.table);
             m.arg(t0, w.word);
-            const uint32_t hdr = m.u32(motionOf(m, elem, 0x010B3F88u, frame) + 0x20u);
-            keys<false>(m, out, hdr, frm, cnt, frame);
+            keys<false>(m, out, headerOf(m, elem, 0x010B3F88u, frame), frm, cnt, frame);
         }
         m.ret(sp0, ra0);
     }
@@ -336,11 +396,9 @@ namespace motion_core
         // count whose low word is negative wraps them over the frame: the MIPS's callee then saves its registers onto the
         // MIPS's own saves, which it returns with. Outside the contract: no caller passes a negative count.)
         const uint32_t bytes = static_cast<uint32_t>(n) << 4, arrA = sp0 - 0x90u - bytes, arrB = arrA - bytes;
-        // manager_sub_010B81F8 called directly, its argument registers set as the jal's (its callees see them)
+        // manager_sub_010B81F8 called directly. Of the jal's argument registers only a3 (the count) reaches a guest callee:
+        // keys sets a0-a3 before the slot and a0-a2 before GetObjectAnimationFloatFrame, whose a3 is this one.
         auto keysAt = [&](uint32_t dst, int32_t key) {
-            m.arg(a0, dst);
-            m.arg(a1, hdr);
-            m.arg(a2, static_cast<uint32_t>(key));
             m.arg64(a3, n);
             motionKeysAt(m, dst, hdr, sx(static_cast<uint32_t>(key)), n, arrB);
         };
@@ -357,7 +415,7 @@ namespace motion_core
             // frac >= 0.5 (or not ordered): B x frac + A' x (1 - frac)
             MOTION_COV(8);
             for (uint32_t i = 0; static_cast<int64_t>(sx(i)) < static_cast<int64_t>(n); ++i)
-                m.putq(out + (i << 4), _mm_castps_si128(blend(_mm_castsi128_ps(m.q(arrB + (i << 4))), _mm_castsi128_ps(m.q(arrA + (i << 4))), frac, true)));
+                m.putq(out + (i << 4), blend(m.q(arrB + (i << 4)), m.q(arrA + (i << 4)), frac, true));
         }
         else
         {
@@ -367,7 +425,7 @@ namespace motion_core
             if (static_cast<int32_t>(n) > 0)
                 for (uint32_t i = 0;;)
                 {
-                    m.putq(out + (i << 4), _mm_castps_si128(blend(_mm_castsi128_ps(m.q(arrA + (i << 4))), _mm_castsi128_ps(m.q(arrB + (i << 4))), t, true)));
+                    m.putq(out + (i << 4), blend(m.q(arrA + (i << 4)), m.q(arrB + (i << 4)), t, true));
                     ++i;
                     if (!(static_cast<int64_t>(sx(i)) < static_cast<int64_t>(n)))
                         break;
@@ -385,11 +443,11 @@ namespace motion_core
         const float f12 = m.freg(12);
         Walk w = walk(m, h, 0x010B44C0u, 0x010B44C4u);
         m.arg(a3, w.word);
-        if (m.u32(w.table + 8u) != m.pair(0x010B44D4u, 0x010B44DCu))
+        if (w.type != m.pair(0x010B44D4u, 0x010B44DCu))
         {
             // a blend: the root key of its base motion (manager_sub_010B2790), at the same frame
             w = walk(m, h, 0x010B4608u, 0x010B460Cu);
-            if (m.u32(w.table + 8u) == m.pair(0x010B461Cu, 0x010B4624u))
+            if (w.type == m.pair(0x010B461Cu, 0x010B4624u))
             {
                 MOTION_COV(10);
                 m.arg(a0, h);
@@ -406,9 +464,8 @@ namespace motion_core
         MOTION_COV(11);
         const uint32_t elem = element(m, w, 0x010B4508u, 0x010B450Cu);
         m.arg(a2, w.table);
-        motionOf(m, elem, 0x010B4550u, frame);
+        const uint32_t hdr = headerOf(m, elem, 0x010B4550u, frame);
         const int32_t k = FPU_CVT_W_S(f12);
-        const uint32_t hdr = m.u32(m.u32(elem + 0xCu) + 0x20u);
         const float frac = FPU_SUB_S(f12, FPU_CVT_S_W(k));
         m.arg(a2, static_cast<uint32_t>(k));
         m.arg(a1, hdr);
@@ -417,6 +474,7 @@ namespace motion_core
             MOTION_COV(12);
             m.arg(a0, out);
             m.call(kRootKey, 0x010B4590u, frame);
+            *m.at<chara::f32>(out + 0xCu) = 1.0f;
         }
         else
         {
@@ -427,14 +485,19 @@ namespace motion_core
             m.arg(a2, static_cast<uint32_t>(k + 1));
             m.arg(a0, frame + 0x10u);
             m.call(kRootKey, 0x010B45B4u, frame);
-            // xyz = second x frac + first x (vf0.w - frac); w the second's
-            const __m128 b = _mm_castsi128_ps(m.q(frame + 0x10u)), a = _mm_castsi128_ps(m.q(frame));
+            // xyz = second x frac + first x (vf0.w - frac); w 1 (the qword's store, then the word's)
+            const __m128 b = m.q(frame + 0x10u), a = m.q(frame);
             const __m128 tq = _mm_set1_ps(frac);
             const __m128 rest = PS2_VSUB_K(1, 0, _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f), tq);
             const __m128 r = PS2_VADD_K(1, 1, PS2_VMUL(b, tq), PS2_VMUL_K(0, 1, a, _mm_shuffle_ps(rest, rest, _MM_SHUFFLE(3, 3, 3, 3))));
-            m.putq(out, _mm_castps_si128(_mm_blendv_ps(b, r, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1)))));
+            if (__builtin_expect((out & 0xFu) == 0u, 1)) // (an aligned out: the word is the qword's w)
+                m.putq(out, _mm_blendv_ps(_mm_set1_ps(1.0f), r, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1))));
+            else
+            {
+                m.putq(out, _mm_blendv_ps(b, r, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1))));
+                *m.at<chara::f32>(out + 0xCu) = 1.0f;
+            }
         }
-        m.put(out + 0xCu, 1.0f);
         m.ret(sp0, ra0);
     }
 
@@ -450,7 +513,7 @@ namespace motion_core
         const Guest m = guest(rdram, ctx, runtime);
         const uint32_t sp0 = m.reg(sp);
         const uint64_t ra0 = m.reg64(ra);
-        const int32_t n = m.s16(m.reg(a1) + 4u);
+        const int32_t n = m.at<const MotionHeader>(m.reg(a1))->frames;
         m.arg64(a3, m.reg64(a2));
         if (FPU_C_OLE_S(FPU_CVT_S_W(n), m.freg(12)))
         {
@@ -475,11 +538,11 @@ namespace motion_core
         const float f = m.freg(12);
         Walk w = walk(m, h, 0x010B5028u, 0x010B502Cu);
         m.arg(a3, w.word);
-        if (m.u32(w.table + 8u) != m.pair(0x010B503Cu, 0x010B5044u))
+        if (w.type != m.pair(0x010B503Cu, 0x010B5044u))
         {
             w = walk(m, h, 0x010B5188u, 0x010B518Cu);
             m.arg(a3, w.word);
-            if (m.u32(w.table + 8u) == m.pair(0x010B519Cu, 0x010B51A4u))
+            if (w.type == m.pair(0x010B519Cu, 0x010B51A4u))
             {
                 MOTION_COV(23);
                 m.arg(a1, element(m, w, 0x010B51D8u, 0x010B51DCu));
@@ -493,9 +556,10 @@ namespace motion_core
         MOTION_COV(24);
         const uint32_t elem = element(m, w, 0x010B5070u, 0x010B5074u);
         m.arg(a2, w.table);
-        const uint32_t hdr = m.u32(motionOf(m, elem, 0x010B50B8u, frame) + 0x20u);
-        const int32_t n = m.s16(hdr + 4u);
-        const uint32_t cnt = m.u32(rec + 4u);
+        const uint32_t hdr = headerOf(m, elem, 0x010B50B8u, frame);
+        const MotionHeader *H = m.at<const MotionHeader>(hdr);
+        const int32_t n = H->frames;
+        const uint32_t cnt = *m.at<const chara::u32>(rec + 4u);
         int32_t whole;
         if (n == 1)
             whole = FPU_CVT_W_S(f);
@@ -508,7 +572,7 @@ namespace motion_core
         if (FPU_C_EQ_S(wrapped, 0.0f) && FPU_C_OLT_S(0.0f, f))
         {
             MOTION_COV(25);
-            wrapped = FPU_CVT_S_W(m.s16(hdr + 4u) - 1);
+            wrapped = FPU_CVT_S_W(H->frames - 1);
         }
         m.arg64(a0, out64);
         m.arg(a1, hdr);
@@ -527,11 +591,11 @@ namespace motion_core
         const uint64_t ra0 = m.reg64(ra), out64 = m.reg64(a0), h64 = m.reg64(a1), frm64 = m.reg64(a2);
         Walk w = walk(m, h, 0x010B40E0u, 0x010B40E4u);
         m.arg(a3, w.word);
-        if (m.u32(w.table + 8u) != m.pair(0x010B40F4u, 0x010B40FCu))
+        if (w.type != m.pair(0x010B40F4u, 0x010B40FCu))
         {
             w = walk(m, h, 0x010B41C0u, 0x010B41C4u);
             m.arg(a3, w.word);
-            if (m.u32(w.table + 8u) == m.pair(0x010B41D4u, 0x010B41DCu))
+            if (w.type == m.pair(0x010B41D4u, 0x010B41DCu))
             {
                 MOTION_COV(26);
                 m.arg64(a0, h64); // (a1 the handle, as at the entry)
@@ -547,7 +611,7 @@ namespace motion_core
         MOTION_COV(27);
         const uint32_t elem = element(m, w, 0x010B4128u, 0x010B412Cu);
         m.arg(a2, w.table);
-        const uint32_t hdr = m.u32(motionOf(m, elem, 0x010B4170u, frame) + 0x20u);
+        const uint32_t hdr = headerOf(m, elem, 0x010B4170u, frame);
         m.arg64(a0, out64);
         m.arg64(a2, frm64);
         m.arg(a1, hdr);
@@ -581,8 +645,8 @@ namespace motion_core
         if (FPU_C_OLE_S(f13, f12))
         {
             MOTION_COV(28);
-            const __m128 k = _mm_castsi128_ps(m.q(key));
-            d = PS2_VBLEND(k, PS2_VSUB(k, _mm_castsi128_ps(m.q(frame))), xyz);
+            const __m128 k = m.q(key);
+            d = PS2_VBLEND(k, PS2_VSUB(k, m.q(frame)), xyz);
         }
         else
         {
@@ -597,12 +661,12 @@ namespace motion_core
             m.arg(a0, frame + 0x20u);
             m.arg64(a2, m.reg64(2));
             m.call(kRootInt, 0x010B6848u, frame);
-            const __m128 toEnd = PS2_VSUB(_mm_castsi128_ps(m.q(frame + 0x20u)), _mm_castsi128_ps(m.q(frame)));
-            const __m128 fromStart = PS2_VSUB(_mm_castsi128_ps(m.q(key)), _mm_castsi128_ps(m.q(frame + 0x10u)));
+            const __m128 toEnd = PS2_VSUB(m.q(frame + 0x20u), m.q(frame));
+            const __m128 fromStart = PS2_VSUB(m.q(key), m.q(frame + 0x10u));
             d = PS2_VADD(toEnd, fromStart);
         }
         const __m128 r = PS2_VBLEND(d, PS2_VMUL(d, _mm_castsi128_ps(_mm_set1_epi32(static_cast<int>(scale)))), xyz);
-        m.putq(out, _mm_and_si128(_mm_castps_si128(r), _mm_castps_si128(xyz)));
+        m.putq(out, _mm_and_ps(r, xyz));
         m.ret(sp0, ra0);
     }
 
@@ -618,18 +682,17 @@ namespace motion_core
         const Guest m = guest(rdram, ctx, runtime);
         const uint32_t sp0 = m.reg(sp), frame = sp0 - 0x70u, ch = m.reg(a0);
         const uint64_t ra0 = m.reg64(ra);
-        uint32_t mo = m.u32(ch + 0x358u);
-        const int32_t count = mo != 0u ? static_cast<int32_t>(m.u32(mo + 0x20u)) : 0;
-        uint32_t pos = m.u32(ch + 0x2F0u), rot = m.u32(ch + 0x2ECu);
-        uint32_t flags = m.u32(ch + 0x2FCu);
-        const uint32_t cur = ch + 0x1C0u, scale = ch + 0x90u;
+        const OptionChara *C = m.at<const OptionChara>(ch); // (fields read live: the callees may change them)
+        uint32_t mo = C->options;
+        const int32_t count = mo != 0u ? m.at<const OptionList>(mo)->count : 0;
+        uint32_t pos = C->pos, rot = C->rot, flags = C->flags;
         for (int32_t i = 0; i < count; ++i, pos += 0x10u, rot += 0x10u, flags += 3u)
         {
             if (i != 0)
-                mo = m.u32(ch + 0x358u);
+                mo = C->options;
             m.arg(a0, mo);
-            const uint32_t rec = m.u32(mo + 0x24u) + (static_cast<uint32_t>(i) << 6);
-            const uint32_t s0 = m.u32(cur);
+            const uint32_t rec = m.at<const OptionList>(mo)->records + (static_cast<uint32_t>(i) << 6);
+            const uint32_t s0 = C->current;
             uint64_t id = ~0ull;
             if (s0 != 0u && s0 + 0x50u != 0u)
             {
@@ -643,7 +706,7 @@ namespace motion_core
             if (static_cast<int32_t>(id) >= 0)
             {
                 MOTION_COV(15);
-                m.farg(12, m.fq(cur + 8u, 0));
+                m.farg(12, C->time);
                 m.arg(a3, s0 + 0x50u);
                 m.arg64(t0, id);
                 m.arg(a0, rot);
@@ -652,47 +715,40 @@ namespace motion_core
             }
             else
             {
-                MOTION_COV(16);
+                MOTION_COV(16); // the record's rest pose (the identity qword's copy to the frame is dead)
                 m.putq(rot, m.q(rec + 0x20u));
                 m.putq(pos, m.q(rec + 0x10u));
-                m.arg(a0, m.pair(0x010BC5C4u, 0x010BC5C8u)); // (the identity qword: its copy to the frame is dead)
             }
-            m.arg(a0, rot);
-            if (static_cast<int8_t>(m.u8(ch + 0x52Eu)) != 0)
+            if (static_cast<int8_t>(C->subGeometries) != 0)
             {
                 MOTION_COV(17);
+                m.arg(a0, rot);
                 m.arg(a1, pos);
                 m.arg(a2, ch);
                 m.arg(a3, static_cast<uint32_t>(i));
                 m.call(0x010C6798u, 0x010BC5FCu, frame);
-                if (m.u8(ch + 0xD90u) == 2u)
+                if (C->hitKind == 2u && (C->hitNode != 0u || FPU_C_OLT_S(C->hitScale, 1.0f)))
                 {
-                    bool hit = m.u32(ch + 0xD20u) != 0u;
+                    MOTION_COV(18);
                     m.arg(a0, rot);
-                    if (!hit)
-                        hit = FPU_C_OLT_S(m.fq(ch + 0x734u, 0), 1.0f);
-                    if (hit)
-                    {
-                        MOTION_COV(18);
-                        m.arg(a0, rot);
-                        m.arg(a1, pos);
-                        m.arg(a2, ch);
-                        m.arg(a3, ch + 0xD20u);
-                        m.arg(t0, static_cast<uint32_t>(i));
-                        m.call(0x010C3650u, 0x010BC648u, frame);
-                    }
+                    m.arg(a1, pos);
+                    m.arg(a2, ch);
+                    m.arg(a3, ch + 0xD20u);
+                    m.arg(t0, static_cast<uint32_t>(i));
+                    m.call(0x010C3650u, 0x010BC648u, frame);
                 }
             }
             // the position's xyz x the character's scale
-            const __m128 p = _mm_castsi128_ps(m.q(pos));
-            m.putq(pos, _mm_castps_si128(PS2_VBLEND(p, PS2_VMUL(p, _mm_castsi128_ps(m.q(scale))), _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1)))));
-            const uint32_t now = m.u32(cur);
-            mo = m.u32(ch + 0x358u);
-            m.put8(flags + 2u, 0u);
-            m.put8(flags + 1u, 0u);
-            m.put8(flags, 0u);
+            const __m128 p = m.q(pos);
+            m.putq(pos, PS2_VBLEND(p, PS2_VMUL(p, m.q(ch + 0x90u)), _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1))));
+            const uint32_t now = C->current;
+            mo = C->options;
+            chara::u8 *fl = m.at<chara::u8>(flags);
+            fl[2] = 0u;
+            fl[1] = 0u;
+            fl[0] = 0u;
             const uint32_t node = now != 0u ? now + 0x50u : 0u;
-            if (node == 0u || static_cast<int32_t>(m.u32(mo)) <= 0)
+            if (node == 0u || m.at<const OptionList>(mo)->any <= 0)
                 continue;
             m.arg(a0, node);
             m.call(0x010B39B0u, 0x010BC694u, frame);
@@ -707,8 +763,8 @@ namespace motion_core
             if (static_cast<int32_t>(pid) < 0)
                 continue;
             MOTION_COV(20);
-            m.farg(12, m.fq(cur + 8u, 0));
-            m.farg(13, m.fq(cur + 0xCu, 0));
+            m.farg(12, C->time);
+            m.farg(13, C->time2);
             m.arg64(a2, pid);
             m.arg(a0, flags);
             m.call(0x010B3508u, 0x010BC6C8u, frame);

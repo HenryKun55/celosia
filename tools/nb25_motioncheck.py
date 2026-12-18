@@ -186,15 +186,6 @@ void callGuest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *, uint32_t target,
     ctx->pc = ra;
 }
 }
-namespace curve_core
-{
-void callGuest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *, uint32_t target, uint32_t ra, uint32_t sp)
-{
-    stubCall(rdram, ctx, target, ra, sp);
-    ctx->pc = ra;
-}
-void jumpUnknown(uint8_t *, R5900Context *, PS2Runtime *, uint32_t) { std::abort(); }
-}
 @OLDGLUE@
 static uint32_t pick32()
 {
@@ -556,6 +547,7 @@ def build(tmp, mutant, opt, bench):
     for h in ('ps2_recompiled_stubs.h', 'ps2_syscalls.h', 'ps2_stubs.h'):
         open(os.path.join(inc, h), 'w').write('#pragma once\n')
     open(os.path.join(inc, 'curve_core.h'), 'w').write(open(os.path.join(WT, 'game/overrides/curve_core.h')).read())
+    open(os.path.join(inc, 'chara_types.h'), 'w').write(open(os.path.join(WT, 'game/overrides/chara_types.h')).read())  # (NB44: motion_core.h's structs)
     hdr = open(os.path.join(WT, 'game/overrides/motion_core.h')).read()
     if mutant:
         x, y = MUTANTS[mutant]
