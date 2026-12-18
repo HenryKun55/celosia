@@ -626,13 +626,6 @@ namespace decomp_collision
         SET_GPR_S32(g.ctx, 2, static_cast<int32_t>(n));
     }
 
-    void entryModifiedEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const G g{rdram, ctx, runtime};
-        entryModified(g, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 31), GPR_U32(ctx, 29));
-        returnTo(ctx);
-    }
-
     // manager_sub_01114C70 in full (round 39): the vertices not cached yet
     // made here, in the original's order (per vertex: its index out, then,
     // when its flag is clear, the position (int16 x 2^-15 x scale + offset,
@@ -3694,21 +3687,6 @@ namespace decomp_collision
                 });
     }
 
-    // manager_sub_01114C70 from guest code (round 39).
-    void verticesIndepEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const G g{rdram, ctx, runtime}; // (NB11: camcoll's read and the recompiled code gone)
-        const uint32_t out = GPR_U32(ctx, 4), cls = GPR_U32(ctx, 6), index = GPR_U32(ctx, 7);
-        verticesIndep(g, out, GPR_U32(ctx, 5), cls, index, GPR_U32(ctx, 8), GPR_U32(ctx, 31), GPR_U32(ctx, 29));
-        // v0 as the loop leaves it (also when every vertex was cached).
-        const uint32_t record = g.u32(g.u32(g.u32(cls + 0x184u) + 0x20u) + 8u) + index * 0x90u;
-        if (g.u8(record + 9u) != 0u || g.u8(record + 8u) != 0u)
-            SET_GPR_U64(ctx, 2, 0u);
-        else
-            SET_GPR_U32(ctx, 2, out + 8u);
-        returnTo(ctx);
-    }
-
     // ---- round 39: the camera's segment tests ----------------------------------
     // camera_collision_check_direct (0x140ee60) and
     // camera_invisible_collision_check_direct_by_exception_obj (0x140efc0):
@@ -4005,60 +3983,6 @@ namespace decomp_collision
         returnTo(ctx);
     }
 
-    // ---- round 40: GetCollisionDBPlane (0x11257a0) ----------------------------
-    // a0 the surface's id: the address of its plane in the part's cache,
-    // made there first when the flag byte says it is not (the three
-    // vertices by the vertex fetcher, or manager_sub_01116108 for a skinned
-    // surface as a guest call; plane(); EntryModifiedManager), as clipKeep's
-    // first part. A layout class GetLayoutClass computes by a call: the
-    // recompiled code.
-    constexpr uint32_t kCollisionPlane = 0x011257A0u;
-    void collisionPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        // (NB11: collprobe's read, the code-site checks and the recompiled code gone; layoutClass has every kind)
-        const G g{rdram, ctx, runtime};
-        const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29), sp = spIn - 0x80u, id = GPR_U32(ctx, 4);
-        const uint32_t w1 = g.u32(id + 4u);
-        uint32_t cls;
-        layoutClass(g, g.u32(id), cls);
-        COLL_STAT(plane);
-        const uint32_t s3 = w1 & 0x00FFFFFFu, s1 = (w1 >> 24) & 0x7Fu;
-        uint32_t normal;
-        if (static_cast<int32_t>(w1) < 0)
-        {
-            const uint32_t s2 = g.u32(g.u32(cls + 0x174u) + 0x24u) + s1 * 0x60u + 0x30u;
-            normal = g.u32(s2 + 0x14u) + s3 * 16u;
-            if (g.u8(g.u32(s2 + 8u) + s3) == 0u)
-            {
-                COLL_STAT(planeMade);
-                verticesIndep(g, sp, sp + 0x10u, cls, s1, s3, 0x01125838u, sp);
-                plane(g, sp, normal);
-                entryModified(g, s2, s3, 0x011259E8u, sp);
-            }
-        }
-        else
-        {
-            const uint32_t t2 = g.u32(g.u32(cls + 0x184u) + 0x20u);
-            const uint32_t s2 = g.u32(cls + 0x174u) + 0x58u;
-            const uint32_t index = g.u32(g.u32(s1 * 0x90u + g.u32(t2 + 8u) + 0x54u) + s3 * 4u);
-            normal = g.u32(s2 + 0x14u) + index * 16u;
-            if (g.u8(g.u32(s2 + 8u) + index) == 0u)
-            {
-                COLL_STAT(planeMade);
-                const uint32_t a2c = g.u32(cls + 0x174u);
-                call(g, kVertices, 0x01125950u, sp,
-                     {sp + 0x20u, sp + 0x30u, a2c + 0x28u, g.u32(a2c + 0x24u), g.u32(cls + 0x15Cu), g.u32(t2 + 8u), g.u32(t2 + 0x14u),
-                      g.u32(t2 + 0x18u) + index * 0x40u});
-                plane(g, sp + 0x20u, normal);
-                entryModified(g, s2, index, 0x011259E8u, sp);
-            }
-        }
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, spIn);
-        SET_GPR_U32(ctx, 2, normal);
-        returnTo(ctx);
-    }
-
 
 }
 
@@ -4068,10 +3992,6 @@ namespace decomp_collision
 {
     void directCallBackSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void clipCollisionDBSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    // Round D2 / D3 (the same switch)
-    void entryModifiedSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void verticesIndepSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void collisionPlaneSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 SOTC_DECOMP_FUNCTION(0x0112D590u, ClipCollisionDirectCallBack, decomp_collision::directCallBackSw);
 SOTC_DECOMP_FUNCTION(0x0111B9F0u, ClipCollisionDB, decomp_collision::clipCollisionDBSw);
@@ -4088,10 +4008,6 @@ SOTC_DECOMP_FUNCTION(0x014336A0u, pathJudgeFunc, decomp_collision::filterEntry<4
 SOTC_DECOMP_FUNCTION(0x01123A58u, CollisionPlaneJudgeCallbackCameraVisibility, decomp_collision::cameraVisibilityEntry);
 // Round 39: the camera's segment tests (SOTC_CAMCOLL=0: all recompiled).
 SOTC_DECOMP_FUNCTION(0x0140EE60u, camera_collision_check_direct, decomp_collision::cameraCheckDirect);
-SOTC_DECOMP_FUNCTION(0x011478B8u, EntryModifiedManager, decomp_collision::entryModifiedSw);
-D1_ALIAS(0x011478B8u, EntryModifiedManager, decomp_collision::entryModifiedSw, decomp_collision::entryModifiedEntry);
-SOTC_DECOMP_FUNCTION(0x01114C70u, collisionVerticesIndep, decomp_collision::verticesIndepSw);
-D1_ALIAS(0x01114C70u, collisionVerticesIndep, decomp_collision::verticesIndepSw, decomp_collision::verticesIndepEntry);
 SOTC_DECOMP_FUNCTION(0x0140EFC0u, camera_invisible_collision_check_direct_by_exception_obj, decomp_collision::cameraInvisible);
 SOTC_DECOMP_FUNCTION(0x01123850u, CollisionPlaneJudgeCallbackCameraMove, decomp_collision::filterEntry<5>);
 SOTC_DECOMP_FUNCTION(0x013B54C8u, playerPlaneJudgeFuncCameraFilter, decomp_collision::filterEntry<6>);
@@ -4109,8 +4025,6 @@ SOTC_DECOMP_FUNCTION(0x013D5510u, AI_JudgeColAttrFunc, decomp_collision::filterE
 SOTC_DECOMP_FUNCTION(0x014383F0u, moveCtrlWallJudgeFunc, decomp_collision::filterEntry<13>);
 SOTC_DECOMP_FUNCTION(0x0137D1A0u, SCRGetCollisionCallBack, decomp_collision::scrCollision);
 SOTC_DECOMP_FUNCTION(0x01130490u, ClipCollisionDirectCallBackDoubleSide, decomp_collision::directDoubleSide);
-SOTC_DECOMP_FUNCTION(0x011257A0u, GetCollisionDBPlane, decomp_collision::collisionPlaneSw);
-D1_ALIAS(0x011257A0u, GetCollisionDBPlane, decomp_collision::collisionPlaneSw, decomp_collision::collisionPlane);
 // Round 42 (SOTC_LEAVES=0: recompiled).
 SOTC_DECOMP_FUNCTION(0x01374F08u, character_ikcolattrfilter, decomp_collision::filterEntry<14>);
 SOTC_DECOMP_FUNCTION(0x010DF8F0u, manager_sub_010DF8F0, decomp_collision::filterEntry<15>);
@@ -5019,9 +4933,6 @@ namespace decomp_collision
 // What the old bodies' host helpers leave in the context (f0 / f1, VU0 Q / status, v0, a0-a2) comes back in D3Regs.
 namespace decomp_collision
 {
-    D1_COUNTER(c_d3Modified, "collision.entryModified");
-    D1_COUNTER(c_d3Vtx, "collision.verticesIndep");
-    D1_COUNTER(c_d3Plane, "collision.plane");
 
     // What the old helpers leave in the context: f0 / f1, VU0 Q and status (the plane's rsqrt), v0, the runsOf bumps
     // their guest calls / G constructors would make (host epoch only).
@@ -5219,102 +5130,7 @@ namespace decomp_collision
         }
     }
 
-    // ---- EntryModifiedManager (0x11478b8) -------------------------------------------------------------------------------
-    void entryModifiedD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t cache = GPR_U32(ctx, 4), idx = GPR_U32(ctx, 5);
-        const d1::Mem m{rdram};
-        if (!d3ModifiedOk(m, cache, idx))
-            return entryModifiedEntry(rdram, ctx, runtime); // outside main RAM: G's slow paths
-        ++c_d3Modified.n;
-        ++runsOf(runtime); // (the old body's G)
-        D3Regs r;
-        d3EntryModified(m, cache, idx, r);
-        runsOf(runtime) += r.bumps;
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(r.v0));
-        returnTo(ctx);
-    }
-    void entryModifiedSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { entryModifiedD3(rdram, ctx, runtime); } // (NB11: d1native's read gone)
-
-    // ---- manager_sub_01114C70 (the vertex fetcher) -----------------------------------------------------------------------
-    // v0 as verticesIndepEntry leaves it: 0 for packed / short ids, else out + 8.
-    bool d3VerticesCore(const d1::Mem &m, uint32_t out, uint32_t idx, uint32_t cls, uint32_t index, uint32_t surface, D3Regs &r, bool &zeroV0)
-    {
-        if (!d3VtxIndep(m, out, idx, cls, index, surface, true, r))
-            return false;
-        const uint32_t record = m.u32(m.u32(m.u32(cls + 0x184u) + 0x20u) + 8u) + index * 0x90u;
-        zeroV0 = d3U8(m, record + 9u) != 0u || d3U8(m, record + 8u) != 0u;
-        return true;
-    }
-    void verticesIndepD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t out = GPR_U32(ctx, 4), idx = GPR_U32(ctx, 5), cls = GPR_U32(ctx, 6), index = GPR_U32(ctx, 7), surface = GPR_U32(ctx, 8);
-        if (!d2Plain(out, 0xCu) || (idx != 0u && !d2Plain(idx, 0xCu)) || !d2Plain(cls, 0x190u))
-            return verticesIndepEntry(rdram, ctx, runtime);
-        D3Regs r;
-        bool zeroV0 = false;
-        if (!d3VerticesCore(d1::Mem{rdram}, out, idx, cls, index, surface, r, zeroV0))
-            return verticesIndepEntry(rdram, ctx, runtime); // (a list outside the plain block: the old body redoes it)
-        ++c_d3Vtx.n;
-        ++runsOf(runtime); // (the old body's G)
-        d3PutRegs(ctx, runtime, r);
-        if (zeroV0)
-            SET_GPR_U64(ctx, 2, 0u);
-        else
-            SET_GPR_U32(ctx, 2, out + 8u);
-        returnTo(ctx);
-    }
-    void verticesIndepSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { verticesIndepD3(rdram, ctx, runtime); } // (NB11: d1native's read gone)
-
-    // ---- GetCollisionDBPlane (0x11257a0) ---------------------------------------------------------------------------------
-    // The plane's address (made first when not cached: the vertices, plane(), EntryModifiedManager). false: the old body
-    // (a layout class by a call, a skinned surface's plane not cached: 01116108 as a guest call, a step for the guest).
-    bool d3CollisionPlaneCore(const d1::Mem &m, uint32_t id, uint32_t sp, bool camColl, D3Regs &r, uint32_t &normal)
-    {
-        const uint32_t w1 = m.u32(id + 4u);
-        uint32_t cls;
-        if (!d3LayoutClass(m, m.u32(id), cls))
-            return false;
-        const uint32_t s3 = w1 & 0x00FFFFFFu, s1 = (w1 >> 24) & 0x7Fu;
-        if (static_cast<int32_t>(w1) < 0)
-        {
-            const uint32_t s2 = m.u32(m.u32(cls + 0x174u) + 0x24u) + s1 * 0x60u + 0x30u;
-            normal = m.u32(s2 + 0x14u) + s3 * 16u;
-            if (d3U8(m, m.u32(s2 + 8u) + s3) == 0u)
-            {
-                if (!d3VtxIndep(m, sp, sp + 0x10u, cls, s1, s3, camColl, r))
-                    return false;
-                d3Plane(m, sp, normal, r);
-                if (!d3EntryModified(m, s2, s3, r))
-                    return false;
-            }
-            return true;
-        }
-        const uint32_t t2 = m.u32(m.u32(cls + 0x184u) + 0x20u);
-        const uint32_t s2 = m.u32(cls + 0x174u) + 0x58u;
-        const uint32_t index = m.u32(m.u32(s1 * 0x90u + m.u32(t2 + 8u) + 0x54u) + s3 * 4u);
-        normal = m.u32(s2 + 0x14u) + index * 16u;
-        return d3U8(m, m.u32(s2 + 8u) + index) != 0u;
-    }
-    void collisionPlaneD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29), id = GPR_U32(ctx, 4);
-        if (!d2Plain(id, 8u) || !d2Plain(spIn - 0x80u, 0x80u))
-            return collisionPlane(rdram, ctx, runtime);
-        D3Regs r;
-        r.status = ctx->vu0_status;
-        uint32_t normal = 0u;
-        if (!d3CollisionPlaneCore(d1::Mem{rdram}, id, spIn - 0x80u, true, r, normal))
-            return collisionPlane(rdram, ctx, runtime); // nothing written, or a plane / vertex the old body finds made
-        ++c_d3Plane.n;
-        ++runsOf(runtime); // (the old body's G)
-        d3PutRegs(ctx, runtime, r);
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, spIn);
-        SET_GPR_U32(ctx, 2, normal);
-        returnTo(ctx);
-    }
-    void collisionPlaneSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { collisionPlaneD3(rdram, ctx, runtime); } // (NB11: d1native's read gone)
+    // (round NB39: EntryModifiedManager, manager_sub_01114C70 and GetCollisionDBPlane are coll_plane.cpp's)
 
     // ---- GetCollisionDBSurfBoundary (0x11193c8) / getLayoutClassCollisionIndepSurfBoundary (0x1119248) --------------------
     // boundary(): the cached record's address (0: not cached, the guest code makes it).

@@ -87,9 +87,9 @@ namespace motion_leaves // motion_leaves.cpp (round NB38)
     void parentId(uint8_t *block, R5900Context *c, PS2Runtime *rt);
     void localQP(uint8_t *block, R5900Context *c, PS2Runtime *rt);
 }
-namespace decomp_collision
+namespace coll_plane // coll_plane.cpp (round NB39)
 {
-    void collisionPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void planeEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 namespace coll_leaves // coll_leaves.cpp (round NB39)
 {

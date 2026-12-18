@@ -6,8 +6,8 @@
 
 void memcpy_0x12821c(uint8_t *, R5900Context *, PS2Runtime *);
 namespace a6ad { void GetLightClass(uint8_t *, R5900Context *, PS2Runtime *); void SetCharacterClassMotionAddSyncMode(uint8_t *, R5900Context *, PS2Runtime *); void _isysRecvSubMsg(uint8_t *, R5900Context *, PS2Runtime *); }
+namespace coll_plane { void modifiedEntry(uint8_t *, R5900Context *, PS2Runtime *); void verticesEntry(uint8_t *, R5900Context *, PS2Runtime *); }
 namespace decomp_characlass { void getCharacterClass(uint8_t *, R5900Context *, PS2Runtime *); }
-namespace decomp_collision { void entryModifiedEntry(uint8_t *, R5900Context *, PS2Runtime *); void verticesIndepEntry(uint8_t *, R5900Context *, PS2Runtime *); }
 namespace decomp_libm { void acosExact(uint8_t *, R5900Context *, PS2Runtime *); }
 namespace script_class { void layoutClass(uint8_t *, R5900Context *, PS2Runtime *); }
 namespace decomp_skinfinder { void corners(uint8_t *, R5900Context *, PS2Runtime *); }
@@ -38,7 +38,7 @@ const HoldPair kHoldPairs[] = {
     {0x0110D058u, &::script_class::layoutClass, 6u},
     {0x0110D868u, &::lift_d1::GetScrLwsOriClass, 0u},
     {0x01114490u, &::lift_d1::GetSubLinkClass, 0u},
-    {0x01114C70u, &::decomp_collision::verticesIndepEntry, 6u},
+    {0x01114C70u, &::coll_plane::verticesEntry, 6u},
     {0x01116108u, &::decomp_skinfinder::corners, 6u},
     {0x01119248u, &::lift_d1::getLayoutClassCollisionIndepSurfBoundary, 6u},
     {0x0111B410u, &::lift_d1::GetGeometryPointerWithCollisionDBDataGlobalPoint, 6u},
@@ -48,7 +48,7 @@ const HoldPair kHoldPairs[] = {
     {0x011329C0u, &::lift_d1::GetGeometryPointerObject, 6u},
     {0x01132AF0u, &::lift_d1::GetGeometryPointerSurfaceAttribute, 6u},
     {0x011344C0u, &::lift_d1::GetPlaneSlopeDegree, 6u},
-    {0x011478B8u, &::decomp_collision::entryModifiedEntry, 6u},
+    {0x011478B8u, &::coll_plane::modifiedEntry, 6u},
     {0x01147A88u, &::lift_d1::AddTwoWayLinkNext, 6u},
     {0x01147AB0u, &::lift_d1::DeleteTwoWayLink, 6u},
     {0x01162E08u, &::lift_d1::dynamic_cast_to_camera_obj, 6u},
