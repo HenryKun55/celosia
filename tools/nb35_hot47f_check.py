@@ -62,17 +62,19 @@ MUTANTS = {  # (file, text, replacement)
     16: (0, '        for (int k = 25; k >= 20; --k)', '        for (int k = 25; k >= 21; --k)'),
     17: (0, '        fr->s[6] = t.get(22);', '        fr->s[6] = t.get(21);'),
     18: (0, '                t.set64(17, ns1);', '                t.set64(17, ns0);'),
-    19: (1, '        sq = sel<1>(sq, vadd(sq, bc<2>(sq)));', ''),
+    19: (1, '        sq = sel<1>(sq, vaddK<1, 1>(sq, bc<2>(sq)));', ''),
     20: (1, '        if (!lt(q, limit))', '        if (!le(q, limit))'),
     21: (1, '        o.f0 = fmul(length, q);', '        o.f0 = fmul(limit, q);'),
-    22: (1, '        g.q(point, sel<7>(a, vadd(a, s)));', '        g.q(point, vadd(a, s));'),
+    22: (1, '        const V np = sel<7>(a, vaddK<0, 1>(a, s));', '        const V np = vaddK<0, 1>(a, s);'),
     23: (1, '        v7 = sel<3>(v7, vmul(v7, v7));', '        v7 = sel<7>(v7, vmul(v7, v7));'),
     24: (1, '            g.q(local, sel<3>(l, vmul(l, splat(k))));', '            g.q(local, sel<7>(l, vmul(l, splat(k))));'),
     25: (1, '            lengthKeep(g, o2, point, anchor, sp + 0x20u, limit, length);', '            lengthKeep(g, o2, point, anchor, sp, limit, length);'),
     26: (1, '            t.set64(2, lo);', ''),
     27: (1, '        o.f0 = fromBits(0x3CB851EAu); // 0.0225', '        o.f0 = fromBits(0x3CB851ECu); // 0.0225'),
     28: (1, '            const uint32_t m = g.word(cls + 0x158u);', '            const uint32_t m = g.word(cls + 0x164u);'),
-    29: (1, '        const V s = sel<7>(g.q(save), vmul(g.q(save), splat(o.f0)));', '        const V s = sel<7>(g.q(save), vmul(g.q(save), splat(q)));'),
+    29: (1, '        const V s = sel<7>(d, vmulK<1, 0>(d, splat(o.f0)));', '        const V s = sel<7>(d, vmulK<1, 0>(d, splat(q)));'),
+    # (31: the point handed on to the xform is the one before the keep)
+    31: (1, '        return np;', '        return p;'),
     30: (1, '        const float limit = g.flt(limits + 8u), length = g.flt(limits + 4u);', '        const float limit = g.flt(limits + 4u), length = g.flt(limits + 8u);'),
 }
 

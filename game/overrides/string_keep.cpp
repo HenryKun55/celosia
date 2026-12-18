@@ -33,22 +33,26 @@ namespace string_keep
 
     // The length keep: d = point - anchor (stored at save), q its inverse length; when q < limit the point = anchor + d x
     // (length x q). (vf7.w, stale in the code, never reaches a result.)
-    inline void lengthKeep(const Block &g, Out &o, uint32_t point, uint32_t anchor, uint32_t save, float limit, float length)
+    inline V lengthKeep(const Block &g, Out &o, uint32_t point, uint32_t anchor, uint32_t save, float limit, float length)
     {
-        const V d = vsub(g.q(point), g.q(anchor));
-        V sq = vmul(d, d);
-        sq = sel<1>(sq, vadd(sq, bc<1>(sq)));
-        sq = sel<1>(sq, vadd(sq, bc<2>(sq)));
+        const V a = g.q(anchor), p = g.q(point);
+        const V d = vsub(p, a);
+        // (K: an operand that is already a VU0 result, clamped; the clamp is idempotent)
+        V sq = vmulK<1, 1>(d, d);
+        sq = sel<1>(sq, vaddK<1, 1>(sq, bc<1>(sq)));
+        sq = sel<1>(sq, vaddK<1, 1>(sq, bc<2>(sq)));
         const float q = vuRsqrt(1.0f, lx(sq));
         g.q(save, d);
         o.v0lo = sx(bits(q));
         o.f0 = q;
         if (!lt(q, limit))
-            return;
+            return p;
         o.f0 = fmul(length, q);
-        const V a = g.q(anchor);
-        const V s = sel<7>(g.q(save), vmul(g.q(save), splat(o.f0)));
-        g.q(point, sel<7>(a, vadd(a, s)));
+        // (the code re-reads the anchor and the saved d: the same bits, the save slot is the frame's, apart from both)
+        const V s = sel<7>(d, vmulK<1, 0>(d, splat(o.f0)));
+        const V np = sel<7>(a, vaddK<0, 1>(a, s));
+        g.q(point, np);
+        return np;
     }
 
     void run(uint8_t *block, R5900Context *c, PS2Runtime *rt)
@@ -63,17 +67,17 @@ namespace string_keep
         const float limit = g.flt(limits + 8u), length = g.flt(limits + 4u);
         Out o{t.get(2), false, t.vec(2), t.f(0)};
 
-        lengthKeep(g, o, point, anchor, sp, limit, length);
+        const V pt = lengthKeep(g, o, point, anchor, sp, limit, length); // (the point as it is now)
 
         // the point in the class's space (+0x164) at sp + 0x10; its squared xy length
         const uint32_t local = sp + 0x10u;
         {
             const uint32_t m = g.word(cls + 0x164u);
-            g.q(local, apply4<0, 0>(g.q(m), g.q(m + 0x10u), g.q(m + 0x20u), g.q(m + 0x30u), g.q(point)));
+            g.q(local, apply4<0, 0>(g.q(m), g.q(m + 0x10u), g.q(m + 0x20u), g.q(m + 0x30u), pt));
         }
         V v7 = g.q(local);
         v7 = sel<3>(v7, vmul(v7, v7));
-        v7 = sel<1>(v7, vadd(v7, bc<1>(v7)));
+        v7 = sel<1>(v7, vaddK<1, 1>(v7, bc<1>(v7)));
         o.v0q = true;
         o.v0 = v7;
         const float xy = lx(v7);
