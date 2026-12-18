@@ -221,18 +221,25 @@ static bool cmpRegion(uint32_t lo, uint32_t hi, const char *what, int cs)
         if (g_ram[0][a] != g_ram[1][a]) { std::printf("DIFF case %d: memory %s at %08x: old %02x new %02x\n", cs, what, a, g_ram[0][a], g_ram[1][a]); break; }
     return false;
 }
+#ifndef NB_LOW64_GPR // (NB43: registers compared in their low 64 bits only, a world that defines the mask)
+#define NB_LOW64_GPR 0u
+#endif
 static bool cmpRegs(const R5900Context &a, const R5900Context &b, int cs)
 {
     for (int i = 1; i < 32; ++i)
-        if (!(kSkipGpr >> i & 1u) && std::memcmp(&a.r[i], &b.r[i], 16)) { std::printf("DIFF case %d: register %d old %016llx:%016llx new %016llx:%016llx\n", cs, i, (unsigned long long)((uint64_t*)&a.r[i])[1], (unsigned long long)((uint64_t*)&a.r[i])[0], (unsigned long long)((uint64_t*)&b.r[i])[1], (unsigned long long)((uint64_t*)&b.r[i])[0]); return false; }
+        if (!(kSkipGpr >> i & 1u) && std::memcmp(&a.r[i], &b.r[i], (NB_LOW64_GPR >> i & 1u) ? 8 : 16)) { std::printf("DIFF case %d: register %d old %016llx:%016llx new %016llx:%016llx\n", cs, i, (unsigned long long)((uint64_t*)&a.r[i])[1], (unsigned long long)((uint64_t*)&a.r[i])[0], (unsigned long long)((uint64_t*)&b.r[i])[1], (unsigned long long)((uint64_t*)&b.r[i])[0]); return false; }
     for (int i = 0; i < 32; ++i)
         if (!(kSkipFpr >> i & 1u) && fbits(a.f[i]) != fbits(b.f[i])) { std::printf("DIFF case %d: f%d\n", cs, i); return false; }
     if (a.pc != b.pc) { std::printf("DIFF case %d: pc old %08x new %08x\n", cs, a.pc, b.pc); return false; }
+#ifndef NB_SCRATCH_HILO // (NB43: hi / lo the body's scratch)
     if (a.hi != b.hi || a.lo != b.lo) { std::printf("DIFF case %d: hi / lo\n", cs); return false; }
+#endif
+#ifndef NB_SCRATCH_VU // (NB43: a world that defines it: the VU0 registers, ACC and fcr31 are the body's scratch, not compared)
     for (int i = 0; i < 32; ++i)
         if (std::memcmp(&a.vu0_vf[i], &b.vu0_vf[i], 16)) { std::printf("DIFF case %d: vf%d\n", cs, i); return false; }
     if (std::memcmp(&a.vu0_acc, &b.vu0_acc, 16)) { std::printf("DIFF case %d: ACC\n", cs); return false; }
     if (a.fcr31 != b.fcr31) { std::printf("DIFF case %d: fcr31 old %08x new %08x\n", cs, a.fcr31, b.fcr31); return false; }
+#endif
     return true;
 }
 static void copyWorld()
@@ -297,6 +304,9 @@ int main(int argc, char **argv)
             runSide(0, kOld[fn], c[0], log[0]);
             calls += g_calls;
             runSide(1, kNew[fn], c[1], log[1]);
+#ifdef NB_DEAD_STACK // (NB43: the stack below the entry sp is dead at the return: side 0's copied over side 1's before the compare)
+            std::memcpy(g_ram[1] + g_entrySp - 0x600u, g_ram[0] + g_entrySp - 0x600u, 0x600u);
+#endif
             ++done; ++per[fn];
             bool ok = true;
             if (log[0] != log[1])
