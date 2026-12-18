@@ -96,6 +96,12 @@ VUX = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL7_VUX', '')
 # word (int32_t), as the recompiler's text does (RC_S32(rc) < 0); the (int64_t) test read bit 63, a different branch where the upper word is not
 # the low word's sign (manager_sub_011214D0's a2, synthetic call 8 of ut-p5). The zl6 natives keep their text (ZL7_FREEZE); 0: the old test
 LT0 = {int(l.split()[0], 16) for l in open(os.environ['ZL7_NEW']) if l.strip() and l[0] != '#'} if os.environ.get('ZL7_LT0', '1') == '1' and os.environ.get('ZL7_NEW') else set()
+# round ZL9 (docs/decomp_zl9.md section 2): ZL9_RAWF=1: in the functions of ZL7_NEW that ZL2_EXACT names, the FPU's add / sub / mul and compares
+# take their operands as they are (no fin) and are written with nb_rt.h xadd / xsub / xmul / xlt / xle / xeq: the recompiled macros' own text
+# (FPU_ADD_S / FPU_SUB_S / FPU_MUL_S: the host operation on the raw words, then the clamp of an exponent of 255; FPU_C_*: ps2FpuCompareKey).
+# fin(a) * 0.7f gave -0.7 FLT_MAX where the recompiled body clamps the host's NaN to -FLT_MAX (gamecore_sub_0133CBE8, InitCharacterObj), and
+# fin() then compare / subtract took manager_sub_010D1100's other branch. 0 (default): as before
+RAWF = (LT0 if os.environ.get('ZL7_LT0', '1') == '1' else {int(l.split()[0], 16) for l in open(os.environ['ZL7_NEW']) if l.strip() and l[0] != '#'}) & EXACT if os.environ.get('ZL9_RAWF') == '1' and os.environ.get('ZL7_NEW') else set()
 
 
 def ends(body):
@@ -191,6 +197,8 @@ class Func:
         # (round NB8: not fsqrt: the recompiled sqrt.s takes the word as it is, an exponent of 255 gives the largest float (nb_rt.h fsqrt),
         # where the largest float's root is 1.8e19: createUserPathWork stored 0x5f7fffff for the recompiled body's 0x7f7fffff)
         use = {'fadd', 'fsub', 'fmul', 'fdiv', 'frsqrt', 'fmax', 'fmin', 'feq', 'flt', 'fle'}
+        if s.f.addr in RAWF:  # (round ZL9: xadd / xsub / xmul / xlt / xle / xeq take the raw words, as the recompiled macros)
+            use = {'fdiv', 'frsqrt', 'fmax', 'fmin'}
         res = {'fadd', 'fsub', 'fmul', 'fdiv', 'fsqrt', 'frsqrt', 'itof', 'fin', 'fmax', 'fmin', 'undef', 'vudiv', 'vusqrt', 'vursqrt'}
         phis = {p for b in s.f.order for p in B.phis.get(b, []) if p.ty == 'f'}
         no = set()  # phis and selections that may hold one
@@ -234,9 +242,10 @@ class Func:
                 made[v] = n
             return made[v]
         vux = s.f.addr in VUX
+        rawf = s.f.addr in RAWF
         for b in s.f.order:
             for v in list(B.items[b]):
-                if v.op in use and not (vux and v.k == 'vu'):  # (round ZL7: nb_vx.h takes a VU0 lane as it is, as the generated code does)
+                if (v.op in use or rawf and v.op in ('fadd', 'fsub', 'fmul') and v.k == 'vu') and not (vux and v.k == 'vu'):  # (round ZL7: nb_vx.h takes a VU0 lane as it is, as the generated code does; ZL9_RAWF: a non-VUX VU0 op keeps its fin)
                     v.a = [fin(x) for x in v.a]
 
     def vuflow(s):
@@ -1383,6 +1392,8 @@ class Func:
             return ('asfloat(%s)' % s.asu(s.low(a[0]))[0], 20, 'f')
         if op in ('fadd', 'fsub', 'fmul') and v.k == 'vu':  # (round NB8: VU0's arithmetic, nb_rt.h)
             return ('%s(%s, %s)' % ({'fadd': 'vuadd', 'fsub': 'vusub', 'fmul': 'vumul'}[op], s.ex(a[0])[0], s.ex(a[1])[0]), 20, 'f')
+        if op in ('fadd', 'fsub', 'fmul') and s.f.addr in RAWF:  # (round ZL9: ZL9_RAWF, nb_rt.h xadd / xsub / xmul)
+            return ('%s(%s, %s)' % ({'fadd': 'xadd', 'fsub': 'xsub', 'fmul': 'xmul'}[op], s.ex(a[0])[0], s.ex(a[1])[0]), 20, 'f')
         if op in ('fadd', 'fsub') and s.f.addr in EXACT:  # (round ZL2: the PS2 adder's alignment, nb_rt.h padd / psub)
             return ('%s(%s, %s)' % ({'fadd': 'padd', 'fsub': 'psub'}[op], s.ex(a[0])[0], s.ex(a[1])[0]), 20, 'f')
         if op in ('fadd', 'fsub', 'fmul'):
@@ -1419,6 +1430,8 @@ class Func:
             return ('-' + s.par(s.ex(a[0]), 16), 15, 'f')
         if op in ('fmax', 'fmin'):
             return ('%s_(%s, %s)' % (op, s.ex(a[0])[0], s.ex(a[1])[0]), 20, 'f')
+        if op in ('feq', 'flt', 'fle') and s.f.addr in RAWF:  # (round ZL9: ZL9_RAWF, nb_rt.h xeq / xlt / xle: ps2FpuCompareKey's order)
+            return ('x%s(%s, %s)' % (op[1:], s.ex(a[0])[0], s.ex(a[1])[0]), 20, 'b')
         if op in ('feq', 'flt', 'fle'):
             sym, p = {'feq': ('==', 9), 'flt': ('<', 10), 'fle': ('<=', 10)}[op]
             return ('%s %s %s' % (s.par(s.ex(a[0]), p + 1), sym, s.par(s.ex(a[1]), p + 1)), p, 'b')

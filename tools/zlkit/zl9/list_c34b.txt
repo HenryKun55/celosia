@@ -1,0 +1,17 @@
+010d1100 manager_sub_010D1100
+010e4020 charrootdyn_parentpointxzfitstab
+010e8e90 motrootdyn_startxzfit_from_xz
+010ea718 manager_sub_010EA718
+01105938 manager_sub_01105938
+01108658 updateVolumeShapePQSGeo
+01120cb8 manager_sub_01120CB8
+01121f60 DebugDispCollisionFinder
+0112f850 ClipCollisionDirectCallBackObjAryDoubleSide
+01163170 disp_camera_region
+0133d0d0 gamecore_sub_0133D0D0
+01385ba8 nico_pendulumtest
+01391498 SCRFuncHorseEscapeFromBossMain
+013b9ee8 gamecore_sub_013B9EE8
+013e73f0 Kite_GetPassageWork
+01406ba8 spriteweaponsight
+01451f70 SCRFuncSetAttainForParallelTrans

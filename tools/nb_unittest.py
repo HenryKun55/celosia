@@ -59,6 +59,7 @@ PRE = r'''
 bool utCall(PS2Runtime::RecompiledFunction f, uint32_t target, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ret);
 PS2Runtime::RecompiledFunction utFind(uint32_t target); // (round ZL4: a call / jump by address: the harness's own table of the bodies)
 [[noreturn]] void utNoBody(); // (round ZL7: a call to an address with no body: the synthetic call is abandoned (NBUT_CALLMS), else the run stops)
+bool utDynStop(uint32_t target); // (round ZL9: NBUT_DYNSTOP)
 #undef PS2_CALL_GUEST
 #undef PS2_CALL_GUEST_KNOWN
 #undef PS2_CALL_GUEST_DIRECT
@@ -371,7 +372,7 @@ def main():
         # harness finds it (utFind, the generated side's jalr finds the same one); no body: the run stops, as on the generated side)
         h.append('uint32_t dyn(uint32_t target, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, '
                  'float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t ra) { '
-                 'PS2Runtime::RecompiledFunction fn = utFind(target); if (!fn && !utInjHere(target)) { std::fprintf(stderr, "UTSTOP slot::dyn %08x (no body in the harness)\\n", (unsigned)target); ::utNoBody(); } '
+                 'if (utDynStop(target)) { std::fprintf(stderr, "UTDYNSTOP %08x\\n", (unsigned)target); ::utNoBody(); } PS2Runtime::RecompiledFunction fn = utFind(target); if (!fn && !utInjHere(target)) { std::fprintf(stderr, "UTSTOP slot::dyn %08x (no body in the harness)\\n", (unsigned)target); ::utNoBody(); } '
                  'UtSlot u; u.i(4, a0); u.i(5, a1); u.i(6, a2); u.i(7, a3); u.i(8, t0); u.i(9, t1); u.i(10, t2); u.i(11, t3); '
                  'u.f(12, f12); u.f(13, f13); u.f(14, f14); u.f(15, f15); u.f(16, f16); u.f(17, f17); u.f(18, f18); u.f(19, f19); u.i(25, target); '
                  'g_injDyn = true; u.run(fn, target, sp, ra); g_injDyn = false; r_f0 = u.c->f[0]; return GPR_U32(u.c, 2); }')
@@ -414,10 +415,10 @@ def main():
         # answers with them in v0 / f0, so what a function hands the linked function (a matrix on its stack: DEBUG_disp_box_object) shows)
         h.append('static void utPlaceholder(uint8_t *rd, R5900Context *c, PS2Runtime *) { uint32_t fb; std::memcpy(&fb, &c->f[12], 4); '
                  'uint32_t h = (GPR_U32(c, 4) * 0x9E3779B1u ^ fb * 0x85EBCA77u) * 0xC2B2AE3Du; float add = 1.0f; '
-                 + ('for (int r = 4; r < 8; ++r) { const uint32_t p = GPR_U32(c, r); if (p >= 0x100000u && p + 64u <= 0x2000000u && !(p & 3u)) '
+                 + ('for (int r = 4; r < 8; ++r) { const uint32_t p = GPR_U32(c, r); if (p >= 0x100000u && p <= 0x2000000u - 64u && !(p & 3u)) '
                     'for (int i = 0; i < 16; ++i) { uint32_t w; std::memcpy(&w, rd + p + 4u * (uint32_t)i, 4); h = (h ^ w) * 0x9E3779B1u + (uint32_t)r; } } '
                     'add = (float)(h >> 28); { uint32_t k; std::memcpy(&k, rd + 0x1F70000u, 4); const uint32_t at = 0x1F70010u + (k++ % 64u) * 256u; std::memcpy(rd + 0x1F70000u, &k, 4); '
-                    'for (int r = 4; r < 8; ++r) { const uint32_t p = GPR_U32(c, r); if (p >= 0x100000u && p + 64u <= 0x2000000u && !(p & 3u)) std::memcpy(rd + at + 64u * (uint32_t)(r - 4), rd + p, 64); } } '
+                    'for (int r = 4; r < 8; ++r) { const uint32_t p = GPR_U32(c, r); if (p >= 0x100000u && p <= 0x2000000u - 64u && !(p & 3u)) std::memcpy(rd + at + 64u * (uint32_t)(r - 4), rd + p, 64); } } '
                     if os.environ.get('NBUT_PHMEM') == '1' else '') +  # (and copies those bytes to a ring at 0x1F70010, compared: the callers of a
                     # debug draw read neither its v0 nor its f0)
                  'Ps2SetGpr64(c, 2, (h & 3) == 0 ? 0ull : (uint64_t)(int64_t)(int32_t)(h >> 2)); c->f[0] = c->f[12] * 0.5f + add; }')
@@ -574,6 +575,13 @@ namespace ps2_guest_mem
 // the generated side's record of its calls, the native side's place in it, the first difference found
 bool g_inj = false;
 int g_injDepth = 0;
+// round ZL9: NBUT_DYNSTOP=1: in a synthetic call that does not inject, a slot::dyn into game code (>= 0x1000000) abandons the call (NOBODY): the
+// target is a synthetic word (an argument or a field), not a callback of that site, and its body reads registers the native passes as it found
+// them (slot::reg) where the generated side's hold the lifted body's temporaries (updateVolumeShapePQSGeo 2691, charrootdyn_HslidecollisionCB
+// 2223). The injected half compares those sites (the target and the interface's arguments)
+bool g_synthCall = false;
+static const bool g_dynStop = [] { const char *e = std::getenv("NBUT_DYNSTOP"); return e && e[0] == '1'; }();
+bool utDynStop(uint32_t target) { return g_dynStop && g_synthCall && !g_inj && target >= 0x1000000u; }
 bool g_injDyn = false; // (round ZL9: the native side's call is a slot::dyn one)
 uint64_t g_injRegRead = 0; uint32_t g_injFRegRead = 0; // (round ZL9: the registers the native read with slot::reg / freg since its last call)
 bool utInjHere(uint32_t target); // (MAINC: g_inj, depth 0, not a library stand-in)
@@ -934,10 +942,14 @@ static const UtAbi *utAbi(uint32_t t)
 // a plausible result for location loc (nb_abi numbering: GPR 0-31, FPR 64-95, Q 136, VU0 lanes 160 + 4 * register + lane), from the call's seed
 static const UtConsts *g_injK = nullptr; // (round ZL9: the tested native's literals)
 static bool g_deep = false; // (round ZL9: NBUT_DEEPMEM: this call's 0x1C00000-0x1C40000 holds plausible words, pointers into itself)
+static const bool g_mixMem = [] { const char *e = std::getenv("NBUT_MIXMEM"); return e && e[0] == '1'; }(); // (round ZL9: NBUT_MIXMEM=1: ARGMEM / CALLEE_MEM words int or float by a hash, not by parity: an odd word (offset 4, a kind field) gets ints too)
+static std::vector<uint32_t> g_globVals; // (round ZL9: NBUT_GLOBMEM=1: this call's values of the globals the native names)
 static uint32_t utPlaus(uint64_t seed, int loc)
 {
     uint64_t h = mix64(seed ^ (uint64_t)(loc + 1) * 0xD1B54A32D192ED03ull);
     const uint32_t k = (uint32_t)(h >> 40);
+    if (loc < 32 && !g_globVals.empty() && ((h >> 52) & 7u) == 0u) // (NBUT_GLOBMEM: one word in 8 equals a global's value: a sentinel pointer
+        return g_globVals[k % (uint32_t)g_globVals.size()];       // the native compares a loaded word with, e.g. p != g::i32_001e0ed4)
     if (g_injK && (h >> 60) < 4) // (a quarter of the values: a literal of the function's own text, or one off)
     {
         if (loc < 32 && g_injK->ni) return g_injK->ci[k % (uint32_t)g_injK->ni];
@@ -998,8 +1010,9 @@ static const bool g_injMemOn = [] { const char *e = std::getenv("NBUT_CALLEE_MEM
 static uint8_t *g_injMem = nullptr;
 static void utInjFill(uint64_t seed, uint32_t p)
 {
-    if (!g_injMem || p < 0x100000u || p + 64u > 0x2000000u || (p & 3u)) return;
-    for (uint32_t i = 0; i < 16; ++i) { const uint32_t v = utPlaus(seed ^ (uint64_t)p * 0x9E37ull, (i & 1) ? 64 + (int)i : 1 + (int)i); std::memcpy(g_injMem + p + 4u * i, &v, 4); }
+    static const uint32_t nw = [] { const char *e = std::getenv("NBUT_CALLEE_MEMN"); const int b = e && *e ? std::atoi(e) : 64; return (uint32_t)(b < 4 ? 1 : b > 1024 ? 256 : b / 4); }(); // (round ZL9: NBUT_CALLEE_MEMN=<bytes>, default 64: a callee's out structure past its first 64 bytes, e.g. a geometry pointer's 80th byte)
+    if (!g_injMem || p < 0x100000u || p > 0x2000000u - 4u * nw || (p & 3u)) return;
+    for (uint32_t i = 0; i < nw; ++i) { const uint32_t v = utPlaus(seed ^ (uint64_t)p * 0x9E37ull, (g_mixMem ? mix64(seed ^ (uint64_t)p ^ i) % 3 == 2 : (i & 1)) ? 64 + (int)(i % 30) : 1 + (int)(i % 30)); std::memcpy(g_injMem + p + 4u * i, &v, 4); }
 }
 static void utInjSnap(InjRec &r, const R5900Context *c)
 {
@@ -1072,6 +1085,9 @@ static R5900Context *utInjCheck(uint32_t target, const int16_t *L, const uint64_
                 {
                     if (ab && !(ab->fin >> (l - 64) & 1)) continue;
                     if (g_injDyn && (V[i] == 0 || (g_injFRegRead >> (l - 64) & 1))) continue;
+                    // (round ZL9: a printf-like callee's FPRs: the PS2's FPU is single precision, so a variadic float is promoted to a double and
+                    // passed in GPRs (the natives pass asbits((double)x) in a2..); va_start only spills f12-f19, va_arg never reads them back)
+                    if (target == 0x1090ff8u || target == 0x10910b0u || target == 0x1b2920u) continue;
                     if (r.f[l - 64] != (uint32_t)V[i]) injBad("callee float argument", target, r.f[l - 64], (uint32_t)V[i], (uint32_t)l);
                 }
             }
@@ -1107,6 +1123,13 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
     std::memcpy(A, img, kRam); std::memcpy(B, img, kRam);
     if (!std::strcmp(src, "synthetic"))
         for (const auto &pk : g_poke) { const int n = (int)(pk.second >> 56); const uint64_t v = pk.second & 0x00FFFFFFFFFFFFFFull; std::memcpy(A + pk.first, &v, (size_t)n); std::memcpy(B + pk.first, &v, (size_t)n); }
+        static const bool globMem = [] { const char *e = std::getenv("NBUT_GLOBMEM"); return e && e[0] == '1'; }(); // (round ZL9: NBUT_GLOBMEM: the values
+        g_globVals.clear();                                                                                              // of the globals the native names, from this call's RAM)
+        if (globMem && !std::strcmp(src, "synthetic"))
+            for (const auto &fg : kGlobs)
+                if (fg.first == fn.addr)
+                    for (const UtGlob &gg : fg.second)
+                        if (gg.n == 4 && gg.a >= 0x1000u && gg.a + 4u <= kRam) { uint32_t v; std::memcpy(&v, A + gg.a, 4); g_globVals.push_back(v); }
     const uint32_t sp = GPR_U32(&c0, 29) & (kRam - 1u);
     R5900Context a = c0, b = c0;
     a.pc = b.pc = fn.addr;
@@ -1131,6 +1154,7 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
     g_sp = 0x000F0000u; // (the kernel's own memory: nothing of the game's is there; left out of the comparison)
     // round ZL9: NBUT_CALLEE_RET: this call injects its callees' results (1: every synthetic call, 2: half of them)
     g_inj = g_injMode && fn.inj && !std::strcmp(src, "synthetic") && (g_injMode == 1 || rnd() % 2);
+    g_synthCall = !std::strcmp(src, "synthetic");
     g_injK = nullptr;
     g_vb = it == g_vcall && !std::strcmp(src, "synthetic");
     if (g_vb) std::printf("VCALL %08x %s call %d: injected %d\n", fn.addr, fn.name, it, (int)g_inj);
@@ -1141,8 +1165,8 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
         for (int g = 4; g < 8; ++g)
         {
             const uint32_t p = GPR_U32(&a, g);
-            if (p < 0x100000u || p + 256u > 0x1F00000u || (p & 3u)) continue;
-            for (uint32_t i = 0; i < 64; ++i) { const uint32_t v = utPlaus(sd ^ (uint64_t)p, (i & 1) ? 64 + (int)(i % 30) : 1 + (int)(i % 30)); std::memcpy(A + p + 4u * i, &v, 4); std::memcpy(B + p + 4u * i, &v, 4); }
+            if (p < 0x100000u || p > 0x1F00000u - 256u || (p & 3u)) continue; // (round ZL9: p + 256 wrapped for p = -4 (NBUT_ARGK's -1 - 3), a write outside the buffer)
+            for (uint32_t i = 0; i < 64; ++i) { const uint32_t v = utPlaus(sd ^ (uint64_t)p, (g_mixMem ? mix64(sd ^ (uint64_t)p ^ i) % 3 == 2 : (i & 1)) ? 64 + (int)(i % 30) : 1 + (int)(i % 30)); std::memcpy(A + p + 4u * i, &v, 4); std::memcpy(B + p + 4u * i, &v, 4); }
         }
     }
     g_injImg = img;
@@ -1361,6 +1385,12 @@ int main(int argc, char **argv)
                             }
                         };
                         for (int g = 1; g < 32; ++g) SET_GPR_S32(&c, g, (int32_t)word());
+                        static const bool argK = [] { const char *e = std::getenv("NBUT_ARGK"); return e && e[0] == '1'; }();
+                        if (argK) // (round ZL9: NBUT_ARGK=1: an argument register a0..t3 gets, one time in 6, an integer literal of the tested function's
+                            for (const UtConsts &kc : kUtConsts) // own text, or one off (a mode / kind number the function compares an argument with, e.g. == 10))
+                                if (kc.a == fn.addr && kc.ci && kc.ni)
+                                    for (int g = 4; g < 12; ++g)
+                                        if (rnd() % 6 == 0) { const uint32_t v = kc.ci[rnd() % (uint32_t)kc.ni] + (uint32_t)((int)(rnd() % 3) - 1); SET_GPR_S32(&c, g, (int32_t)v); }
                         if (g_wide) // (round ZL6: NBUT_WIDE=1: half the argument registers get an upper word of their own: the 64-bit
                             for (int g = 2; g < 12; ++g) // library routines (__moddi3, _strtod_r's) see more than sign extensions)
                                 if (rnd() % 2)

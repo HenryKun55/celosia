@@ -128,6 +128,39 @@ namespace nb
             palign(a, b);
         return a - b;
     }
+    // Round ZL9 (docs/decomp_zl9.md section 2, nb_decomp.py ZL9_RAWF): the FPU's add / sub / mul / compares of the functions ZL9_RAWF names,
+    // written as the recompiled macros are (ps2_runtime_macros.h FPU_ADD_S / FPU_SUB_S / FPU_MUL_S, FPU_C_EQ_S / OLT_S / OLE_S): the operands
+    // taken as they are (a word with an exponent of 255 too, no fin), the host's operation, then the clamp of an exponent of 255 to the largest
+    // float of its sign (ps2FpuClamp); the compares on ps2FpuCompareKeyRef's order (an exponent of 0 reads as +0). For finite operands xadd /
+    // xsub are padd / psub and xmul is a * b (the clamp is the identity in round toward zero).
+    __attribute__((always_inline)) inline float fclamp(float v)
+    {
+        const uint32_t b = (uint32_t)asint(v);
+        return __builtin_expect((b & 0x7F800000u) == 0x7F800000u, 0) ? asfloat((b & 0x80000000u) | 0x7F7FFFFFu) : v;
+    }
+    __attribute__((always_inline)) inline float xadd(float a, float b)
+    {
+        if ((asint(a) ^ asint(b)) < 0)
+            palign(a, b);
+        return fclamp(a + b);
+    }
+    __attribute__((always_inline)) inline float xsub(float a, float b)
+    {
+        if ((asint(a) ^ asint(b)) >= 0)
+            palign(a, b);
+        return fclamp(a - b);
+    }
+    __attribute__((always_inline)) inline float xmul(float a, float b) { return fclamp(a * b); }
+    __attribute__((always_inline)) inline uint32_t fkey(float v)
+    {
+        uint32_t b = (uint32_t)asint(v);
+        if ((b & 0x7F800000u) == 0u)
+            b = 0u;
+        return (b & 0x80000000u) != 0u ? ~b : b ^ 0x80000000u;
+    }
+    __attribute__((always_inline)) inline bool xeq(float a, float b) { return fkey(a) == fkey(b); }
+    __attribute__((always_inline)) inline bool xlt(float a, float b) { return fkey(a) < fkey(b); }
+    __attribute__((always_inline)) inline bool xle(float a, float b) { return fkey(a) <= fkey(b); }
     inline float fabs_(float a) { return __builtin_fabsf(a); }
     inline float fsqrt(float a) // (round NB8: an exponent of 255, which the recompiled sqrt.s takes as infinity: the largest float)
     {
