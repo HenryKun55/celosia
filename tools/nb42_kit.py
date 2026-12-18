@@ -224,7 +224,7 @@ static bool cmpRegion(uint32_t lo, uint32_t hi, const char *what, int cs)
 static bool cmpRegs(const R5900Context &a, const R5900Context &b, int cs)
 {
     for (int i = 1; i < 32; ++i)
-        if (!(kSkipGpr >> i & 1u) && std::memcmp(&a.r[i], &b.r[i], 16)) { std::printf("DIFF case %d: register %d\n", cs, i); return false; }
+        if (!(kSkipGpr >> i & 1u) && std::memcmp(&a.r[i], &b.r[i], 16)) { std::printf("DIFF case %d: register %d old %016llx:%016llx new %016llx:%016llx\n", cs, i, (unsigned long long)((uint64_t*)&a.r[i])[1], (unsigned long long)((uint64_t*)&a.r[i])[0], (unsigned long long)((uint64_t*)&b.r[i])[1], (unsigned long long)((uint64_t*)&b.r[i])[0]); return false; }
     for (int i = 0; i < 32; ++i)
         if (!(kSkipFpr >> i & 1u) && fbits(a.f[i]) != fbits(b.f[i])) { std::printf("DIFF case %d: f%d\n", cs, i); return false; }
     if (a.pc != b.pc) { std::printf("DIFF case %d: pc old %08x new %08x\n", cs, a.pc, b.pc); return false; }
