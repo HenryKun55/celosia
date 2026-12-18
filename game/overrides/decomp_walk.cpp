@@ -80,6 +80,7 @@
 #include "t4b_hooks.h" // (the writers' slot test)
 #include "t4c_check.h" // round T4c: the checks (SOTC_T4_CHECK / SOTC_T4B_CHECK)
 #include "pf6_split.h" // round PF6: the split walk, the draw half's lock journal
+#include "gl_leaves.h"
 #include "pf9_draw.h" // round PF9: the draw half's steps (the sampler), the round's switches
 
 
@@ -547,15 +548,14 @@ namespace gl_kick
 {
     void run(uint8_t *block, R5900Context *c, PS2Runtime *rt); // (gl_kick.cpp: 0108D730, glVertex's kick)
 }
-namespace solid_disp
+namespace layout_disp
 {
-    void run(uint8_t *block, R5900Context *c, PS2Runtime *rt); // (solid_disp.cpp: 010F3A08)
+    void run(uint8_t *block, R5900Context *c, PS2Runtime *rt); // (layout_disp.cpp: DispLayoutObjModel)
 }
 
 namespace decomp_prefetch
 {
     void aheadClip(const uint8_t *rdram, uint32_t object);
-    void aheadDisp(const uint8_t *rdram, uint32_t object);
     void aheadWalkClip(const uint8_t *rdram, uint32_t object);
     void aheadWalkDisp(const uint8_t *rdram, uint32_t object);
 }
@@ -577,14 +577,14 @@ namespace decomp_walk
 {
     using sotc_decomp::returnTo;
 
-    constexpr uint32_t kWalk = 0x010F52C8u, kClip = 0x010F4890u, kDisp = 0x010F5920u, kSolidDisp = 0x010F3A08u;
+    constexpr uint32_t kWalk = 0x010F52C8u, kClip = 0x010F4890u, kDisp = 0x010F5920u;
     constexpr uint32_t kGetLayoutClass = 0x010F1A20u, kUpdateSimple = 0x010EED58u, kAddSortObj = 0x0110DC20u;
     constexpr uint32_t kGraphFsEffectReset = 0x0108FCC8u, kSetEnviroment = 0x010998B8u, kLightPass = 0x010F4FB8u;
-    constexpr uint32_t kSkinPalette = 0x010F3CF0u, kStrips = 0x010F3EB8u, kClothMesh = 0x01137F78u;
+    constexpr uint32_t kStrips = 0x010F3EB8u;
     constexpr uint32_t kClassTable = 0x01194070u;
     // The display's globals (lui 0x119 - ...).
     constexpr uint32_t kGroupBase = 0x0118CB20u, kWalkOn = 0x0118CB00u, kSortList = 0x0118CB08u, kSortList2 = 0x0118CB0Cu;
-    constexpr uint32_t kStripsOff = 0x0118CAF8u, kClothOn = 0x0118CAF4u;
+    constexpr uint32_t kStripsOff = 0x0118CAF8u;
 
     struct Ram
     {
@@ -1102,7 +1102,6 @@ namespace decomp_walk
         }
     }
 
-    void dispLayoutObjModel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void strips(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     inline float bitsf(uint32_t b)
     {
@@ -1449,98 +1448,6 @@ namespace decomp_walk
     constexpr uint32_t kGlBegin = 0x0108E530u, kGlEnd = 0x0108D060u, kGlVertex = 0x0108D730u, kGlEnable = 0x0108E358u, kGlDisable = 0x0108E448u;
     constexpr uint32_t kGlLoadMatrixf = 0x0108ED78u, kScreenCopy = 0x010F37C8u, kGlZOffset = 0x0108F3B0u;
 
-    // glColor4f (0x108e8b8): r, g, b x 255 and a x 128, each clamped to 0..255.
-    void glColor4f(R5900Context *ctx, const Ram m, float r, float gr, float b, float a)
-    {
-        const float f2 = 255.0f;
-        m.putf(kGl + 0x90u, FPU_MUL_S(r, 255.0f));
-        m.putf(kGl + 0x9Cu, FPU_MUL_S(a, 128.0f));
-        m.putf(kGl + 0x94u, FPU_MUL_S(gr, 255.0f));
-        m.putf(kGl + 0x98u, FPU_MUL_S(b, 255.0f));
-        float f0 = 0.0f;
-        for (uint32_t i = 0; i < 4u; ++i)
-        {
-            const uint32_t at = kGl + 0x90u + i * 4u;
-            f0 = m.f32(at);
-            if (FPU_C_OLT_S(f2, f0))
-            {
-                m.putf(at, f2);
-                f0 = f2;
-            }
-            if (FPU_C_OLT_S(f0, 0.0f))
-                m.put32(at, 0u);
-        }
-        ctx->f[0] = f0;
-    }
-    // glTexCoord2f (0x108e9c8): (s, t, 1, 0).
-    void glTexCoord2f(R5900Context *ctx, const Ram m, float s, float t)
-    {
-        m.putf(kGl + 0xA0u, s);
-        m.putf(kGl + 0xA4u, t);
-        m.putf(kGl + 0xA8u, 1.0f);
-        m.put32(kGl + 0xACu, 0u);
-        ctx->f[0] = 1.0f;
-    }
-    // glVertex3fv (0x108ebc0): 0108D358(1) (the vertex's colour, lit when
-    // bits 0, 1 and 3 of the state say so; its texture coordinates), the
-    // position into the vertex ring, then 0108D730 (a guest call: the tail
-    // jump, from our frame).
-    void glVertex3fv(const G g, uint32_t vertex, uint32_t site, uint32_t sp)
-    {
-        const Ram m = g.m;
-        R5900Context *ctx = g.ctx;
-        uint64_t state = (m.u64(kGl + 0x1B0u) & ~9ull) | 8u;
-        m.put64(kGl + 0x1B0u, state);
-        const uint32_t index = m.u32(kGl + 0x41F0u);
-        const uint32_t dst = kGl + 0x220u + (index << 6);
-        if ((state & 0xBu) == 0xBu)
-        {
-            __m128 *vf = ctx->vu0_vf;
-            const __m128 vf0 = vf[0];
-            const __m128 vf24 = m.q(kGl + 0x90u), vf25 = m.q(kGl + 0x80u);
-            const __m128 c1[4] = {m.q(kGl + 0x130u), m.q(kGl + 0x140u), m.q(kGl + 0x150u), m.q(kGl + 0x160u)};
-            ctx->f[1] = 255.0f;
-            // mfc1 a3, f1 (255.0), qmtc2 a3, vf30: the whole 128-bit register.
-            SET_GPR_U64(ctx, 7, 0x437F0000ull);
-            const __m128 vf30 = _mm_castsi128_ps(GPR_VEC(ctx, 7));
-            __m128 acc = PS2_VMUL(c1[0], lane<0>(vf25));
-            acc = PS2_VADD(acc, PS2_VMUL(c1[1], lane<1>(vf25)));
-            acc = PS2_VADD(acc, PS2_VMUL(c1[2], lane<2>(vf25)));
-            __m128 vf23 = PS2_VADD(acc, PS2_VMUL(c1[3], lane<3>(vf0)));
-            const __m128 c2[4] = {m.q(kGl + 0x170u), m.q(kGl + 0x180u), m.q(kGl + 0x190u), m.q(kGl + 0x1A0u)};
-            vf23 = _mm_max_ps(vf23, lane<0>(vf0));
-            acc = PS2_VMUL(c2[0], lane<0>(vf23));
-            acc = PS2_VADD(acc, PS2_VMUL(c2[1], lane<1>(vf23)));
-            acc = PS2_VADD(acc, PS2_VMUL(c2[2], lane<2>(vf23)));
-            vf23 = PS2_VADD(acc, PS2_VMUL(c2[3], lane<3>(vf0)));
-            __m128 out = sel(vf24, PS2_VMUL(vf24, vf23), kXyz);
-            out = _mm_min_ps(out, lane<0>(vf30));
-            m.putq(dst, out);
-            vf[23] = vf23;
-            vf[24] = out;
-            vf[25] = vf25;
-            for (int i = 0; i < 4; ++i)
-                vf[26 + i] = c2[i];
-            vf[30] = vf30;
-            ctx->vu0_acc = acc;
-        }
-        else
-            m.putqi(dst, m.qi(kGl + 0x90u));
-        if (m.u32(kGl + 0x18u) != 0u)
-        {
-            const uint32_t at = kGl + (m.u32(kGl + 0x41F0u) << 6);
-            m.putf(at + 0x210u, m.f32(kGl + 0xA0u));
-            ctx->f[0] = m.f32(kGl + 0xA4u);
-            m.putf(kGl + (m.u32(kGl + 0x41F0u) << 6) + 0x214u, ctx->f[0]);
-        }
-        m.put64(kGl + 0x1B0u, m.u64(kGl + 0x1B0u) & ~1ull);
-        m.putqi(kGl + (m.u32(kGl + 0x41F0u) << 6) + 0x200u, m.qi(vertex));
-        g.a(4, m.u32(kGl + 0x41F0u));
-        SET_GPR_U32(ctx, 2, kGl + (m.u32(kGl + 0x41F0u) << 6));
-        g.callNative(gl_kick::run, kGlVertex, site, sp);
-    }
-
-
     // vftoi0 / vftoi4 as the generated code has them (truncation, positive
     // overflow to 0x7fffffff by the xor).
     inline __m128 ftoi(__m128 v, float scale, bool a9)
@@ -1581,55 +1488,6 @@ namespace decomp_walk
         }
         std::fprintf(stderr, "%s\n", line.c_str());
     }
-    // glVertex3fv (0x108ebc0; a0 the position): as above, the kick native.
-    void glVertex3fvEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        G g(rdram, ctx, runtime);
-        const uint32_t sp = GPR_U32(ctx, 29), vertex = GPR_U32(ctx, 4);
-        if (!Ram::ok(sp - 0x10u, 0x10u) || !Ram::ok(vertex, 0x10u))
-            return sotc_decomp::recompiled(0x0108EBC0u)(rdram, ctx, runtime);
-        g.m.put64(sp - 0x10u, GPR_U64(ctx, 16));
-        g.m.put64(sp - 8u, GPR_U64(ctx, 31));
-        glVertex3fv(g, vertex, GPR_U32(ctx, 31) - 8u, sp);
-    }
-
-    // iosgluGetViewCoordPosition (0x108f678; out, point): the point through
-    // the current view (the stack at 0x1214ee0) and the camera's +0x660,
-    // divided by w, x / y less 2048.
-    void viewCoord(R5900Context *ctx, const Ram m, uint32_t out, uint32_t point)
-    {
-        const __m128 vf0 = ctx->vu0_vf[0];
-        const uint32_t view = kViewStack + (m.u32(kViewIndex) << 6), cam = m.u32(kGl) + 0x660u;
-        const __m128 a[4] = {m.q(view), m.q(view + 0x10u), m.q(view + 0x20u), m.q(view + 0x30u)};
-        const __m128 b[4] = {m.q(cam), m.q(cam + 0x10u), m.q(cam + 0x20u), m.q(cam + 0x30u)};
-        const __m128 vf10 = m.q(point);
-        __m128 acc = PS2_VMUL(a[0], lane<0>(vf10));
-        acc = PS2_VADD(acc, PS2_VMUL(a[1], lane<1>(vf10)));
-        acc = PS2_VADD(acc, PS2_VMUL(a[2], lane<2>(vf10)));
-        const __m128 vf19 = PS2_VADD(acc, PS2_VMUL(a[3], lane<3>(vf0)));
-        __m128 vf20 = apply(b, vf19, acc);
-        ctx->vu0_q = ps2VuDivide(ctx->vu0_status, _mm_cvtss_f32(lane<3>(vf0)), _mm_cvtss_f32(lane<3>(vf20)));
-        vf20 = sel(vf20, PS2_VMUL(vf20, _mm_set1_ps(ctx->vu0_q)), kXyz);
-        vf20 = sel(vf20, PS2_VMUL(vf0, _mm_set1_ps(ctx->vu0_q)), kW);
-        m.putq(out, vf20);
-        const float x = FPU_SUB_S(m.f32(out), 2048.0f), y = FPU_SUB_S(m.f32(out + 4u), 2048.0f);
-        m.putf(out, x);
-        m.putf(out + 4u, y);
-        __m128 *vf = ctx->vu0_vf;
-        vf[10] = vf10;
-        for (int i = 0; i < 4; ++i)
-        {
-            vf[11 + i] = a[i];
-            vf[15 + i] = b[i];
-        }
-        vf[19] = vf19;
-        vf[20] = vf20;
-        ctx->vu0_acc = acc;
-        ctx->f[0] = x;
-        ctx->f[1] = y;
-        ctx->f[2] = 2048.0f;
-    }
-
     // ---- Round 117 (SOTC_GLV117, default on; A/B `glv117`, `r117all`): the
     // strips' four vertices between a glBegin and its glEnd in one pass.
     // Each vertex is glColor4f, glTexCoord2f, glVertex3fv's own part and the
@@ -1659,6 +1517,7 @@ namespace decomp_walk
     __attribute__((noinline)) bool quad117BodyA9(const G g, uint32_t sp, const Vert117 *vs, int n, uint64_t *host, uint32_t *hostCount)
     {
         const Ram m = g.m;
+        const host_kit::Thread hk{g.rdram, g.ctx, g.runtime};
         R5900Context *ctx = g.ctx;
         const uint32_t camera = m.u32(kGl);
         const uint32_t index0 = m.u32(kGl + 0x41F0u);
@@ -1727,8 +1586,8 @@ namespace decomp_walk
             if (glv116)
                 glv116Note(vx.site + 8u);
             if (vx.colour)
-                glColor4f(ctx, m, 0.5f, 0.5f, 0.5f, vx.alpha);
-            glTexCoord2f(ctx, m, vx.u, vx.v); // (glTexCoord2fv writes the same words)
+                gl_leaves::colour(hk, 0.5f, 0.5f, 0.5f, vx.alpha);
+            gl_leaves::texCoord(hk, vx.u, vx.v); // (glTexCoord2fv writes the same words)
             // glVertex3fv's own part (the lit colour never: bit 0 is cleared first).
             const uint64_t state = (m.u64(kGl + 0x1B0u) & ~9ull) | 8u;
             m.put64(kGl + 0x1B0u, state);
@@ -2092,6 +1951,7 @@ namespace decomp_walk
                 ps2_load::gameZone.store(z, std::memory_order_relaxed);
         };
         G g(rdram, ctx, runtime);
+        const host_kit::Thread hk{rdram, ctx, runtime};
         const Ram m = g.m;
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x1F0u;
         const uint32_t cameraClass = GPR_U32(ctx, 4), chara = GPR_U32(ctx, 5), lc = GPR_U32(ctx, 6);
@@ -2246,7 +2106,7 @@ namespace decomp_walk
                     g.a(5, point);
                     g.call(0x0108F678u, 0x010F43B8u, sp);
                     const __m128i guest = m.qi(out);
-                    viewCoord(ctx, m, out, point);
+                    gl_leaves::viewCoord(hk, out, point);
                     const __m128i mine = m.qi(out);
                     if (!A9_MEMEQ(&guest, &mine, 16))
                     {
@@ -2257,7 +2117,7 @@ namespace decomp_walk
                     }
                 }
                 else
-                    viewCoord(ctx, m, out, point);
+                    gl_leaves::viewCoord(hk, out, point);
                 const int32_t w = m.s32(width), h = m.s32(height);
                 const int32_t hw = static_cast<int32_t>(static_cast<uint32_t>(w) + (static_cast<uint32_t>(w) >> 31)) >> 1;
                 const int32_t hh = static_cast<int32_t>(static_cast<uint32_t>(h) + (static_cast<uint32_t>(h) >> 31)) >> 1;
@@ -2374,9 +2234,9 @@ namespace decomp_walk
                     ctx->f[15] = f15;
                     auto vertex = [&](float alpha, float u, float v, uint32_t pos, uint32_t site)
                     {
-                        glColor4f(ctx, m, 0.5f, 0.5f, 0.5f, alpha);
-                        glTexCoord2f(ctx, m, u, v);
-                        glVertex3fv(g, pos, site, sp);
+                        gl_leaves::colour(hk, 0.5f, 0.5f, 0.5f, alpha);
+                        gl_leaves::texCoord(hk, u, v);
+                        gl_leaves::vertex(hk, pos, site, sp);
                     };
                     // Round 117 (glv117): each strip's four vertices in one pass (quad117), else as the calls.
                     auto four = [&](const Vert117 *vs)
@@ -2441,128 +2301,7 @@ namespace decomp_walk
         returnTo(ctx);
     }
 
-    // ---- DispLayoutObjModel (0x10f5920; a0 the camera object, a1 the object)
-    void dispLayoutObjModel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        G g(rdram, ctx, runtime);
-        const Ram m = g.m;
-        const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x20u;
-        const uint32_t object = GPR_U32(ctx, 5), camera = GPR_U32(ctx, 4);
-        if (!Ram::ok(sp, 0x20u) || !Ram::ok(object, 0x10u))
-            return fallback(rdram, ctx, runtime, kDisp);
-        const lines67::Scope l67(lines67::kDisp, true);
-        lines67::base(object);
-        decomp_prefetch::aheadDisp(rdram, object);
-        const uint64_t in16 = GPR_U64(ctx, 16), in17 = GPR_U64(ctx, 17), in18 = GPR_U64(ctx, 18);
-        m.put64(sp, in16);
-        m.put64(sp + 0x10u, in18);
-        m.put64(sp + 8u, in17);
-        m.put64(sp + 0x18u, GPR_U64(ctx, 31));
-        SET_GPR_U64(ctx, 16, GPR_U64(ctx, 5));
-        SET_GPR_U64(ctx, 18, GPR_U64(ctx, 4));
-        const uint32_t s1 = characterClass(m, object);
-        SET_GPR_S32(ctx, 17, static_cast<int32_t>(s1));
-        const uint32_t s0 = layoutClass(g, object, 0x010F5948u, sp);
-        if (!Ram::ok(s0, 0x188u) || !Ram::ok(m.u32(s0 + 0x144u), 0x268u) || !Ram::ok(m.u32(m.u32(s0 + 0x144u)), 0x24u) ||
-            !Ram::ok(m.u32(m.u32(m.u32(s0 + 0x144u)) + 0x20u), 0x1Cu))
-        {
-            // From after GetLayoutClass (0x10f5950).
-            SET_GPR_S32(ctx, 2, static_cast<int32_t>(s0));
-            SET_GPR_U32(ctx, 29, sp);
-            SET_GPR_U32(ctx, 31, 0x010F5950u);
-            ctx->pc = 0x010F5950u;
-            return runToReturn(rdram, ctx, runtime, sotc_decomp::recompiled(kDisp), ra0, sp0);
-        }
-        SET_GPR_S32(ctx, 16, static_cast<int32_t>(s0));
-        auto finish = [&](uint64_t v0)
-        {
-            SET_GPR_U64(ctx, 2, v0);
-            SET_GPR_U64(ctx, 16, in16);
-            SET_GPR_U64(ctx, 17, in17);
-            SET_GPR_U64(ctx, 18, in18);
-            SET_GPR_U32(ctx, 29, sp0);
-            SET_GPR_U32(ctx, 31, ra0);
-            returnTo(ctx);
-        };
-        const uint32_t header = m.u32(m.u32(m.u32(s0 + 0x144u)) + 0x20u);
-        if ((m.u32(header + 0x18u) & 1u) == 0u)
-        {
-            g.a(4, camera);
-            g.a(5, s0);
-            g.a(6, s1);
-            const x3::Scope brSolid(x3::bSolid); // round X3 (SOTC_X3_BRACKET)
-            pf9::step(pf9::kSolid);
-            g.callNative(solid_disp::run, kSolidDisp, 0x010F59C4u, sp);
-        }
-        else
-        {
-            const x3::Scope brSkinned(x3::bSkinned);
-            ++x3::g_st.skinned;
-            g.a(4, camera);
-            g.a(5, s0);
-            g.a(6, s1);
-            pf9::step(pf9::kSkinned);
-            g.call(kSkinPalette, 0x010F5974u, sp);
-            if (s1 != 0u && m.s8(s1 + 0x10A5u) != 0 && m.u32(kStripsOff) == 0u)
-            {
-                const uint32_t cameraClass = layoutClass(g, camera, 0x010F599Cu, sp);
-                g.a(5, s1);
-                g.a(4, cameraClass);
-                g.a(6, s0);
-                ++x3::g_st.strips;
-                pf9::step(pf9::kStrips);
-                g.callNative(strips, kStrips, 0x010F59ACu, sp);
-            }
-        }
-        uint64_t v0 = 0x01190000u;
-        if (m.u32(kClothOn) == 0u)
-            return finish(v0);
-        v0 = static_cast<uint64_t>(static_cast<int64_t>(m.s32(s0 + 0x180u)));
-        if (v0 == 0u)
-            return finish(v0);
-        v0 = m.u64(m.u32(s0 + 0x144u) + 0x260u) & 0x80u;
-        if (v0 != 0u)
-            return finish(v0);
-        // The tail jump to DispCloth (0x11392c0) with its own frame at our caller's sp - 0x20.
-        const x3::Scope brCloth(x3::bCloth);
-        ++x3::g_st.cloth;
-        pf9::step(pf9::kCloth);
-        const uint32_t cloths = m.u32(s0 + 0x178u);
-        SET_GPR_U64(ctx, 16, in16);
-        SET_GPR_U64(ctx, 17, in17);
-        SET_GPR_U64(ctx, 18, in18);
-        const uint32_t csp = sp0 - 0x20u;
-        m.put64(csp, in16);
-        m.put64(csp + 8u, in17);
-        m.put64(csp + 0x10u, ra0);
-        const int16_t count = m.s16(cloths + 4u);
-        uint32_t s0c = m.u32(cloths);
-        if (count > 0)
-        {
-            int32_t left = count;
-            do
-            {
-                if (m.s8(s0c + 0x81u) != 0)
-                    m.put8(s0c + 0x81u, 0u);
-                else
-                {
-                    SET_GPR_S32(ctx, 16, static_cast<int32_t>(s0c));
-                    SET_GPR_S32(ctx, 17, left);
-                    g.a(4, s0c);
-                    g.call(kClothMesh, 0x011392ECu, csp);
-                }
-                --left;
-                s0c += 0x90u;
-            } while (left != 0);
-        }
-        SET_GPR_U64(ctx, 2, 1u);
-        SET_GPR_U64(ctx, 16, in16);
-        SET_GPR_U64(ctx, 17, in17);
-        SET_GPR_U64(ctx, 18, in18);
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra0);
-        returnTo(ctx);
-    }
+    // ---- DispLayoutObjModel (0x10f5920): layout_disp.cpp (round NB39).
 
     // ---- Round 95 (join95): the particle geodisps held back by the group pass
     // while the guest worker steps them, joined inside the light pass (after
@@ -3979,7 +3718,7 @@ namespace decomp_walk
                     {
                         const x3::Scope brDisp(x3::bDispLayout);
                         pf9::step(pf9::kDispHead);
-                        g.callNative(dispLayoutObjModel, kDisp, 0x010F5754u, sp);
+                        g.callNative(layout_disp::run, kDisp, 0x010F5754u, sp);
                     }
                     else
                     {
@@ -4089,9 +3828,7 @@ namespace w1
 }
 
 SOTC_DECOMP_AB_FUNCTION(0x010F52C8u, DispDispObjGroupModel, decomp_walk::dispDispObjGroupModel);
-SOTC_DECOMP_AB_FUNCTION(0x010F5920u, DispLayoutObjModel, decomp_walk::dispLayoutObjModel);
 SOTC_DECOMP_AB_FUNCTION(0x010F3EB8u, hazeStrips_010F3EB8, decomp_walk::strips);
-SOTC_DECOMP_AB_FUNCTION(0x0108EBC0u, glVertex3fv, decomp_walk::glVertex3fvEntry);
 
 // Round C2 (c2scene.h): the scene's public face.
 namespace c2scene
