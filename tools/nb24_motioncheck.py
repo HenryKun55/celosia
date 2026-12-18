@@ -587,6 +587,7 @@ def build(tmp, mutant, opt, bench):
     for h in ('ps2_recompiled_stubs.h', 'ps2_syscalls.h', 'ps2_stubs.h'):
         open(os.path.join(inc, h), 'w').write('#pragma once\n')
     open(os.path.join(inc, 'curve_core.h'), 'w').write(open(os.path.join(WT, 'game/overrides/curve_core.h')).read())
+    open(os.path.join(inc, 'chara_types.h'), 'w').write(open(os.path.join(WT, 'game/overrides/chara_types.h')).read())  # (NB44: motion_core.h's structs)
     hdr = open(os.path.join(WT, 'game/overrides/motion_core.h')).read()
     if mutant:
         x, y = MUTANTS[mutant]
