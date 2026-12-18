@@ -61,7 +61,6 @@
 #include "a9sweep.h"
 #include "cw1_coll.h" // round CW1: told of every flush
 #include "coll_types.h" // round CT1: the hit record
-#include "s6_coll.h" // round S6: the water probes over a host index
 
 namespace decomp_collision
 {
@@ -81,7 +80,7 @@ namespace decomp_collision
     // SOTC_COLLISION_STATS=1: how often each path runs (stderr, every 600 leaf calls x 100).
     struct Stats
     {
-        std::atomic<uint64_t> clip{0}, clipSlow{0}, boundary{0}, boundarySlow{0}, leaf{0}, surfaces{0}, cylinder{0}, finder{0}, finderSlow{0}, clipPlane{0}, clipCross{0}, keep{0}, keepSlow{0}, direct{0}, directObjects{0}, directTree{0}, directSkinned{0}, vertices{0}, verticesGuest{0}, surfFilter{0}, idFilter{0}, idFilterNative{0}, water{0}, waterSlow{0}, wall{0}, wallGuest{0}, scr{0}, surface{0}, surfaceSlow{0}, surfaceFiltered{0}, plane{0}, planeMade{0};
+        std::atomic<uint64_t> clip{0}, clipSlow{0}, boundary{0}, boundarySlow{0}, leaf{0}, surfaces{0}, cylinder{0}, finder{0}, finderSlow{0}, clipPlane{0}, clipCross{0}, keep{0}, keepSlow{0}, direct{0}, directObjects{0}, directTree{0}, directSkinned{0}, vertices{0}, verticesGuest{0}, surfFilter{0}, idFilter{0}, idFilterNative{0}, wall{0}, wallGuest{0}, scr{0}, plane{0}, planeMade{0};
         std::atomic<uint32_t> lastSurfFilter{0}, lastIdFilter{0};
         // round 71: the finder leaf's surfaces by outcome
         std::atomic<uint64_t> fLeaves{0}, fSurf{0}, fScanRej{0}, fBndRej{0}, fBndFilter{0}, fPlaneRej{0}, fIdNative{0}, fIdGuest{0}, fHas{0}, fHasLen{0}, fHasFound{0}, fEntry{0};
@@ -137,11 +136,8 @@ namespace decomp_collision
                      (unsigned long long)g_stats.fEntry.load());
         std::fprintf(stderr, "[collision] keep %llu (recompiled %llu)\n", (unsigned long long)g_stats.keep.load(), (unsigned long long)g_stats.keepSlow.load());
         std::fprintf(stderr, "[collision] finder leaves %llu (recompiled %llu)\n", (unsigned long long)g_stats.finder.load(), (unsigned long long)g_stats.finderSlow.load());
-        std::fprintf(stderr, "[collision] r40: water probe %llu (recompiled %llu) wall filter %llu (guest %llu) script callback %llu\n", (unsigned long long)g_stats.water.load(),
-                     (unsigned long long)g_stats.waterSlow.load(), (unsigned long long)g_stats.wall.load(), (unsigned long long)g_stats.wallGuest.load(),
+        std::fprintf(stderr, "[collision] r40: wall filter %llu (guest %llu) script callback %llu\n", (unsigned long long)g_stats.wall.load(), (unsigned long long)g_stats.wallGuest.load(),
                      (unsigned long long)g_stats.scr.load());
-        std::fprintf(stderr, "[collision] r40: water surface %llu (recompiled %llu, with a triangle filter %llu)\n", (unsigned long long)g_stats.surface.load(),
-                     (unsigned long long)g_stats.surfaceSlow.load(), (unsigned long long)g_stats.surfaceFiltered.load());
         std::fprintf(stderr, "[collision] r40: GetCollisionDBPlane %llu (made %llu)\n", (unsigned long long)g_stats.plane.load(), (unsigned long long)g_stats.planeMade.load());
     }
 
@@ -4009,416 +4005,6 @@ namespace decomp_collision
         returnTo(ctx);
     }
 
-#include "s2_water.h" // round S2: the water probes' triangle pre-tests
-    // ---- round 40: manager_sub_01117EA0, the water surface under a segment ----
-    // a1 / a2 the segment's points, a3 the water's object, a0 the result.
-    // Both points into the object's space (+0x164's matrix), then each of its
-    // water triangles (the class's +0x184 -> +0x20 record: +0x38 the count,
-    // +0x3c the triangles, 0x20 bytes: +4 the height, +8.. three xz
-    // vertices): the second point's xz in the triangle by the code's own
-    // barycentric (VU0 outer products and dots, two FPU divides, 2e-5 of
-    // slack). A triangle the point is in and that a point is below (the
-    // ray down from a1 and the id check, ClipCollisionDirectCallBackOneObj,
-    // then the hit into world space): the recompiled code, from the start
-    // (nothing written yet; rare on the route). v0 0 and f0 as the loop
-    // leaves it otherwise. The VU0 registers are not written back (no caller
-    // reads them across the call).
-    constexpr uint32_t kWaterProbe = 0x01117EA0u;
-    // vopmula.xyz ACC, a, b; vopmsub.xyz d, b, a: a x b in xyz (a, b clamped;
-    // w left out: no lane of it reaches the dots below).
-    inline __m128 opm(__m128 a, __m128 b)
-    {
-        return vu::mulN(_mm_shuffle_ps(a, a, _MM_SHUFFLE(3, 0, 2, 1)), _mm_shuffle_ps(b, b, _MM_SHUFFLE(3, 1, 0, 2)));
-    }
-    inline __m128 outer(__m128 a, __m128 b) { return vu::subN(opm(a, b), opm(b, a)); }
-    // vaddw.x vf10, vf0, vf0 (1); vmul.xyz vf11, a, b; vaddax.x ACC, vf0,
-    // vf11x; vmadday.x ACC, vf10, vf11y; vmaddz.x vf10, vf10, vf11z: x lane.
-    inline float dotX(__m128 a, __m128 b)
-    {
-        const __m128 m = vu::mulN(a, b), one = _mm_set1_ps(1.0f);
-        __m128 acc = vu::addN(_mm_setzero_ps(), vu::lane<0>(m));
-        acc = vu::addN(acc, vu::mulN(one, vu::lane<1>(m)));
-        return _mm_cvtss_f32(vu::addN(acc, vu::mulN(one, vu::lane<2>(m))));
-    }
-
-    void waterProbeBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    // Round S2: SOTC_S2COLL_LOG=1: each call's host time by the s2coll switch's state ([s2wtime]).
-    void waterProbe(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (__builtin_expect(s6coll::logOn(), 0) && !sotc_decomp::onWorkerLane(runtime))
-        {
-            const int st = s6coll::active(runtime) ? 1 : 0;
-            const uint64_t t0 = coll115::nowUs();
-            waterProbeBody(rdram, ctx, runtime);
-            s6coll::timed(0, st, coll115::nowUs() - t0);
-            return;
-        }
-        if (__builtin_expect(s2water::logOn(), 0) && !sotc_decomp::onWorkerLane(runtime))
-        {
-            const int st = s2water::on(runtime) ? 1 : 0;
-            const uint64_t t0 = coll115::nowUs();
-            waterProbeBody(rdram, ctx, runtime);
-            s2water::timed(0, st, coll115::nowUs() - t0);
-            return;
-        }
-        waterProbeBody(rdram, ctx, runtime);
-    }
-    void waterProbeBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::collProbeOn() || sotc_decomp::jalTarget(rdram, 0x01117EE8u) != kGetLayoutClass)
-            return sotc_decomp::recompiled(kWaterProbe)(rdram, ctx, runtime);
-        const G g{rdram, ctx, runtime};
-        uint32_t cls;
-        if (!layoutClass(g, GPR_U32(ctx, 7), cls))
-            return sotc_decomp::recompiled(kWaterProbe)(rdram, ctx, runtime);
-        COLL_STAT(water);
-        const uint32_t rec = g.u32(g.u32(cls + 0x184u) + 0x20u), m = g.u32(cls + 0x164u);
-        const __m128 rowsIn[4] = {g.q(m), g.q(m + 0x10u), g.q(m + 0x20u), g.q(m + 0x30u)};
-        const vu::Rows rows = vu::clampRows(rowsIn);
-        const __m128 p0 = vu::apply(rows, g.q(GPR_U32(ctx, 5))), p1 = vu::apply(rows, g.q(GPR_U32(ctx, 6)));
-        const float p0y = _mm_cvtss_f32(vu::lane<1>(p0)), p1x = _mm_cvtss_f32(p1), p1y = _mm_cvtss_f32(vu::lane<1>(p1)),
-                    p1z = _mm_cvtss_f32(vu::lane<2>(p1));
-        const int32_t count = static_cast<int32_t>(g.u32(rec + 0x38u));
-        const float lowLimit = bitsFloat(0xB7A7C5ACu), highLimit = bitsFloat(0x37A7C5ACu), one = bitsFloat(0x3F800000u);
-        float f0 = ctx->f[0];
-        const uint32_t t0 = g.u32(rec + 0x3Cu);
-        // One triangle as the loop runs it: true when it sends the call to the recompiled code (the point in the
-        // triangle and a point under its height); f0 as the loop leaves it otherwise.
-        auto tri = [&](uint32_t t, float &f0) -> bool
-        {
-            const float vx = g.f32(t + 8u), vz = g.f32(t + 0xCu);
-            const __m128 a = vu::clamp(_mm_setr_ps(FPU_SUB_S(g.f32(t + 0x10u), vx), 0.0f, FPU_SUB_S(g.f32(t + 0x14u), vz), 0.0f));
-            const __m128 b = vu::clamp(_mm_setr_ps(FPU_SUB_S(g.f32(t + 0x18u), vx), 0.0f, FPU_SUB_S(g.f32(t + 0x1Cu), vz), 0.0f));
-            const __m128 c = vu::clamp(_mm_setr_ps(FPU_SUB_S(p1x, vx), 0.0f, FPU_SUB_S(p1z, vz), 0.0f));
-            const __m128 n = outer(a, b);
-            const __m128 nb = outer(n, b);
-            const float u = ps2FpuDivide(ctx->fcr31, dotX(nb, c), dotX(nb, a)); // div.s as generated
-            const __m128 na = outer(n, a);
-            const float v = ps2FpuDivide(ctx->fcr31, dotX(na, c), dotX(na, b));
-            f0 = u;
-            if (FPU_C_OLT_S(u, lowLimit))
-                return false;
-            f0 = v;
-            if (FPU_C_OLT_S(v, lowLimit))
-                return false;
-            f0 = FPU_SUB_S(FPU_ADD_S(u, v), one);
-            if (FPU_C_OLT_S(highLimit, f0))
-                return false;
-            const float h = g.f32(t + 4u);
-            if (FPU_C_OLT_S(p1y, h))
-                return true;
-            f0 = p0y;
-            if (FPU_C_OLT_S(p0y, h))
-                return true;
-            return false;
-        };
-        auto original = [&](float &f0) -> bool
-        {
-            for (int32_t i = 0; i < count; ++i)
-                if (tri(t0 + 0x20u * static_cast<uint32_t>(i), f0))
-                    return true;
-            return false;
-        };
-        bool slow;
-        // Round S2 (SOTC_S2COLL): only the triangles whose xz box (with a margin) holds the point can send the call to
-        // the recompiled code, and f0 is the last triangle's: those and the last one run the loop's own body
-        // (s2water::probe).
-        if (count > 0 && s2water::on(runtime) && G::plain(t0, 0x20u * static_cast<uint32_t>(count)))
-        {
-            float f0n = f0;
-            // Round S6 (SOTC_S6COLL): the triangles S2's loop runs the body for, from the mesh's host index (s6_coll.h):
-            // the cell's candidates (ascending) through S2's own box test, then the last triangle.
-            const s6coll::Index *ix = s6coll::active(runtime) ? s6coll::find(g.rdram, t0, count) : nullptr;
-            std::vector<uint16_t> &cands = s6coll::scratch();
-            if (ix && s6coll::pointCands(*ix, p1x, p1z, cands))
-            {
-                uint32_t visited = 0;
-                bool done = false;
-                slow = false;
-                for (const uint16_t i : cands)
-                {
-                    if (static_cast<int32_t>(i) + 1 >= count)
-                        break;
-                    const uint32_t t = t0 + 0x20u * i;
-                    if (s2water::outside(g.rdram, t, p1x, p1z))
-                        continue;
-                    ++visited;
-                    if (tri(t, f0n))
-                    {
-                        slow = done = true;
-                        break;
-                    }
-                }
-                if (!done)
-                {
-                    ++visited;
-                    slow = tri(t0 + 0x20u * static_cast<uint32_t>(count - 1), f0n);
-                }
-                s6coll::noteProbe(0, true, visited);
-            }
-            else
-            {
-                if (s6coll::logOn())
-                    s6coll::noteProbe(0, false, 0);
-                slow = s2water::probe(g.rdram, t0, count, p1x, p1z, [&](uint32_t t) { return tri(t, f0n); });
-            }
-            f0 = f0n;
-        }
-        else
-            slow = original(f0);
-        if (slow)
-        {
-            COLL_STAT(waterSlow);
-            return sotc_decomp::recompiled(kWaterProbe)(rdram, ctx, runtime);
-        }
-        ctx->f[0] = f0;
-        SET_GPR_U64(ctx, 2, 0u);
-        returnTo(ctx);
-    }
-
-    // ---- round 40: manager_sub_01117340, the water surface a segment crosses --
-    // a0 the result, a1 / a2 the segment, a3 the water's object, t0 "any
-    // crossing" (no ray check needed), t1 a triangle filter, t2 a hit
-    // callback, t3 their user word. Both points into the object's space,
-    // then each triangle: its origin, edges and height into the work block
-    // at 0x118ce20 (relocated; +0 the origin, +0x10 / +0x20 the edges, +0x30
-    // the height, +0x40 the crossing point; only x and z words written), the
-    // segment's crossing of the height (b over, a under), the crossing's xz
-    // in the triangle (the barycentric of manager_sub_01117EA0 on the block's
-    // qwords). A crossing inside a triangle (the ray down, the callback):
-    // the recompiled code from the start, which writes the block again with
-    // the same words (nothing else written before). A triangle filter (t1)
-    // is a guest call for each triangle (a0 the object, a1 the work block, a2
-    // t3), allowed only when no crossing can come (b not under a).
-    constexpr uint32_t kWaterSurface = 0x01117340u;
-    void waterSurfaceBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void waterSurface(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (__builtin_expect(s6coll::logOn(), 0) && !sotc_decomp::onWorkerLane(runtime))
-        {
-            const int st = s6coll::active(runtime) ? 1 : 0;
-            const uint64_t t0 = coll115::nowUs();
-            waterSurfaceBody(rdram, ctx, runtime);
-            s6coll::timed(1, st, coll115::nowUs() - t0);
-            return;
-        }
-        if (__builtin_expect(s2water::logOn(), 0) && !sotc_decomp::onWorkerLane(runtime))
-        {
-            const int st = s2water::on(runtime) ? 1 : 0;
-            const uint64_t t0 = coll115::nowUs();
-            waterSurfaceBody(rdram, ctx, runtime);
-            s2water::timed(1, st, coll115::nowUs() - t0);
-            return;
-        }
-        waterSurfaceBody(rdram, ctx, runtime);
-    }
-    void waterSurfaceBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!sotc_decomp::collProbeOn() || sotc_decomp::jalTarget(rdram, 0x01117394u) != kGetLayoutClass)
-            return sotc_decomp::recompiled(kWaterSurface)(rdram, ctx, runtime);
-        const G g{rdram, ctx, runtime};
-        uint32_t cls;
-        if (!layoutClass(g, GPR_U32(ctx, 7), cls))
-            return sotc_decomp::recompiled(kWaterSurface)(rdram, ctx, runtime);
-        const uint32_t work = sotc_decomp::relocated(rdram, 0x011173ACu, 0x011173B4u), cross = sotc_decomp::relocated(rdram, 0x011173A0u, 0x011173A4u);
-        const uint32_t rec = g.u32(g.u32(cls + 0x184u) + 0x20u), m = g.u32(cls + 0x164u);
-        const __m128 rowsIn[4] = {g.q(m), g.q(m + 0x10u), g.q(m + 0x20u), g.q(m + 0x30u)};
-        const vu::Rows rows = vu::clampRows(rowsIn);
-        const __m128 p0 = vu::apply(rows, g.q(GPR_U32(ctx, 5))), p1 = vu::apply(rows, g.q(GPR_U32(ctx, 6)));
-        const float p0y = _mm_cvtss_f32(vu::lane<1>(p0)), p1y = _mm_cvtss_f32(vu::lane<1>(p1));
-        // A triangle filter (IsWaterSurfaceExistAround's, the
-        // ClipCollisionVariableXZSurfaceCB's) runs as a guest call for every
-        // triangle, so a crossing (b under a, which needs the recompiled
-        // code) must be impossible: else the recompiled code from the start.
-        const uint32_t filter = GPR_U32(ctx, 9), object = GPR_U32(ctx, 7), user = GPR_U32(ctx, 11);
-        if (filter != 0u)
-        {
-            COLL_STAT(surfaceFiltered);
-            if (FPU_C_OLT_S(p1y, p0y))
-                return sotc_decomp::recompiled(kWaterSurface)(rdram, ctx, runtime);
-        }
-        COLL_STAT(surface);
-        const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29);
-        const int32_t count = static_cast<int32_t>(g.u32(rec + 0x38u));
-        const float lowLimit = bitsFloat(0xB7A7C5ACu), highLimit = bitsFloat(0x37A7C5ACu), one = bitsFloat(0x3F800000u);
-        const __m128 vf0 = ctx->vu0_vf[0];
-        float f0 = ctx->f[0];
-        const uint32_t t0 = g.u32(rec + 0x3Cu);
-        // Round S2 (SOTC_S2COLL), no triangle filter: a triangle that does not have p1y < h < p0y only writes its words
-        // into the work block (the last triangle's stay) and leaves f0 (the last triangle's stays); so the loop's body
-        // runs for those that do and for the last one (s2water::surface).
-        if (filter == 0u && count > 0 && s2water::on(runtime) && G::plain(t0, 0x20u * static_cast<uint32_t>(count)) && G::plain(work, 0x40u) &&
-            G::plain(cross, 0x10u))
-        {
-            auto tri = [&](uint32_t t, float &f0) -> bool
-            {
-                const float vx = g.f32(t + 8u), vz = g.f32(t + 0xCu), h = g.f32(t + 4u);
-                g.put32(work + 0x10u, floatBits(FPU_SUB_S(g.f32(t + 0x10u), vx)));
-                g.put32(work + 0x18u, floatBits(FPU_SUB_S(g.f32(t + 0x14u), vz)));
-                g.put32(work + 0x20u, floatBits(FPU_SUB_S(g.f32(t + 0x18u), vx)));
-                g.put32(work, floatBits(vx));
-                g.put32(work + 8u, floatBits(vz));
-                g.put32(work + 0x28u, floatBits(FPU_SUB_S(g.f32(t + 0x1Cu), vz)));
-                g.put32(work + 0x30u, floatBits(h));
-                f0 = h;
-                if (!FPU_C_OLT_S(p1y, h))
-                    return false;
-                f0 = p0y;
-                if (!FPU_C_OLT_S(h, p0y))
-                    return false;
-                const float k = ps2FpuDivide(ctx->fcr31, FPU_SUB_S(h, p0y), FPU_SUB_S(p1y, p0y));
-                const __m128 kx = vu::clamp(_mm_set1_ps(k));
-                const __m128 w = vu::subN(vf0, kx); // vsubx.w vf8, vf0, vf7 (lane w)
-                const __m128 q = vu::addN(vu::mulN(p1, kx), vu::mulN(p0, vu::lane<3>(w)));
-                g.put32(cross, floatBits(FPU_SUB_S(_mm_cvtss_f32(q), vx)));
-                g.put32(cross + 8u, floatBits(FPU_SUB_S(_mm_cvtss_f32(vu::lane<2>(q)), vz)));
-                const __m128 a = vu::clamp(g.q(work + 0x10u)), b = vu::clamp(g.q(work + 0x20u)), c = vu::clamp(g.q(cross));
-                const __m128 n = outer(a, b);
-                const __m128 nb = outer(n, b);
-                const float u = ps2FpuDivide(ctx->fcr31, dotX(nb, c), dotX(nb, a));
-                const __m128 na = outer(n, a);
-                const float v = ps2FpuDivide(ctx->fcr31, dotX(na, c), dotX(na, b));
-                f0 = u;
-                if (FPU_C_OLT_S(u, lowLimit) || FPU_C_OLT_S(v, lowLimit))
-                    return false;
-                f0 = FPU_SUB_S(FPU_ADD_S(u, v), one);
-                if (FPU_C_OLT_S(highLimit, f0))
-                    return false;
-                return true;
-            };
-            bool slow;
-            {
-                float f0n = f0;
-                // Round S6 (SOTC_S6COLL): from the mesh's host index (s6_coll.h): the last triangle with its height between
-                // the ends by the sorted heights, the candidates of the cells under the ends' xz box; then S2's loop's own
-                // tests on those (ascending), the last-between one always, and the last triangle.
-                const float p0x = _mm_cvtss_f32(p0), p0z = _mm_cvtss_f32(vu::lane<2>(p0)), p1x = _mm_cvtss_f32(p1), p1z = _mm_cvtss_f32(vu::lane<2>(p1));
-                s6coll::Index *ix = s6coll::active(runtime) ? const_cast<s6coll::Index *>(s6coll::find(g.rdram, t0, count)) : nullptr;
-                std::vector<uint16_t> &cands = s6coll::scratch();
-                const float bx0 = p0x < p1x ? p0x : p1x, bx1 = p0x > p1x ? p0x : p1x, bz0 = p0z < p1z ? p0z : p1z, bz1 = p0z > p1z ? p0z : p1z;
-                const int32_t lastB = ix ? s6coll::lastBetween(*ix, p1y, p0y) : -1;
-                bool byIndex = ix != nullptr;
-                if (byIndex)
-                {
-                    cands.clear();
-                    if (lastB >= 0)
-                        byIndex = s6coll::boxCands(*ix, bx0, bx1, bz0, bz1, cands);
-                }
-                if (byIndex)
-                {
-                    auto between = [&](uint32_t t)
-                    {
-                        const float h = g.f32(t + 4u);
-                        return FPU_C_OLT_S(p1y, h) && FPU_C_OLT_S(h, p0y);
-                    };
-                    uint32_t visited = 0;
-                    bool done = false;
-                    slow = false;
-                    auto visit = [&](int32_t i)
-                    {
-                        const uint32_t t = t0 + 0x20u * static_cast<uint32_t>(i);
-                        if (!between(t))
-                            return;
-                        if (i != lastB && s2water::outsideBox(g.rdram, t, bx0, bx1, bz0, bz1))
-                            return;
-                        ++visited;
-                        if (tri(t, f0n))
-                            slow = done = true;
-                    };
-                    // S2's loop: i < count - 1 and i <= lastB, ascending; the last-between one runs whether or not a cell
-                    // lists it (it is the highest index visited).
-                    bool lastSeen = false;
-                    for (const uint16_t i : cands)
-                    {
-                        const int32_t k = static_cast<int32_t>(i);
-                        if (k + 1 >= count || k > lastB)
-                            break;
-                        lastSeen = lastSeen || k == lastB;
-                        visit(k);
-                        if (done)
-                            break;
-                    }
-                    if (!done && !lastSeen && lastB >= 0 && lastB + 1 < count)
-                        visit(lastB);
-                    if (!done)
-                    {
-                        ++visited;
-                        slow = tri(t0 + 0x20u * static_cast<uint32_t>(count - 1), f0n);
-                    }
-                    s6coll::noteProbe(1, true, visited);
-                }
-                else
-                {
-                    if (s6coll::logOn())
-                        s6coll::noteProbe(1, false, 0);
-                    slow = s2water::surface(g.rdram, t0, count, p0x, p0y, p0z, p1x, p1y, p1z, [&](uint32_t t) { return tri(t, f0n); });
-                }
-                f0 = f0n;
-            }
-            if (slow)
-            {
-                COLL_STAT(surfaceSlow);
-                return sotc_decomp::recompiled(kWaterSurface)(rdram, ctx, runtime);
-            }
-            ctx->f[0] = f0;
-            SET_GPR_U32(ctx, 31, ra);
-            SET_GPR_U32(ctx, 29, spIn);
-            SET_GPR_U64(ctx, 2, 0u);
-            return returnTo(ctx);
-        }
-        uint32_t t = t0;
-        for (int32_t i = 0; i < count; ++i, t += 0x20u)
-        {
-            const float vx = g.f32(t + 8u), vz = g.f32(t + 0xCu), h = g.f32(t + 4u);
-            g.put32(work + 0x10u, floatBits(FPU_SUB_S(g.f32(t + 0x10u), vx)));
-            g.put32(work + 0x18u, floatBits(FPU_SUB_S(g.f32(t + 0x14u), vz)));
-            g.put32(work + 0x20u, floatBits(FPU_SUB_S(g.f32(t + 0x18u), vx)));
-            g.put32(work, floatBits(vx));
-            g.put32(work + 8u, floatBits(vz));
-            g.put32(work + 0x28u, floatBits(FPU_SUB_S(g.f32(t + 0x1Cu), vz)));
-            g.put32(work + 0x30u, floatBits(h));
-            f0 = h;
-            if (filter != 0u)
-            {
-                ctx->f[0] = f0;
-                call(g, filter, 0x01117490u, spIn - 0x110u, {object, work, user});
-                f0 = ctx->f[0];
-                if (GPR_U64(ctx, 2) == 0u)
-                    continue;
-            }
-            if (!FPU_C_OLT_S(p1y, h))
-                continue;
-            f0 = p0y;
-            if (!FPU_C_OLT_S(h, p0y))
-                continue;
-            const float k = ps2FpuDivide(ctx->fcr31, FPU_SUB_S(h, p0y), FPU_SUB_S(p1y, p0y));
-            const __m128 kx = vu::clamp(_mm_set1_ps(k));
-            const __m128 w = vu::subN(vf0, kx); // vsubx.w vf8, vf0, vf7 (lane w)
-            const __m128 q = vu::addN(vu::mulN(p1, kx), vu::mulN(p0, vu::lane<3>(w)));
-            g.put32(cross, floatBits(FPU_SUB_S(_mm_cvtss_f32(q), vx)));
-            g.put32(cross + 8u, floatBits(FPU_SUB_S(_mm_cvtss_f32(vu::lane<2>(q)), vz)));
-            const __m128 a = vu::clamp(g.q(work + 0x10u)), b = vu::clamp(g.q(work + 0x20u)), c = vu::clamp(g.q(cross));
-            const __m128 n = outer(a, b);
-            const __m128 nb = outer(n, b);
-            const float u = ps2FpuDivide(ctx->fcr31, dotX(nb, c), dotX(nb, a));
-            const __m128 na = outer(n, a);
-            const float v = ps2FpuDivide(ctx->fcr31, dotX(na, c), dotX(na, b));
-            f0 = u;
-            if (FPU_C_OLT_S(u, lowLimit) || FPU_C_OLT_S(v, lowLimit))
-                continue;
-            f0 = FPU_SUB_S(FPU_ADD_S(u, v), one);
-            if (FPU_C_OLT_S(highLimit, f0))
-                continue;
-            COLL_STAT(surfaceSlow);
-            return sotc_decomp::recompiled(kWaterSurface)(rdram, ctx, runtime);
-        }
-        ctx->f[0] = f0;
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, spIn);
-        SET_GPR_U64(ctx, 2, 0u);
-        returnTo(ctx);
-    }
-
     // ---- round 40: GetCollisionDBPlane (0x11257a0) ----------------------------
     // a0 the surface's id: the address of its plane in the part's cache,
     // made there first when the flag byte says it is not (the three
@@ -4482,9 +4068,7 @@ namespace decomp_collision
 {
     void directCallBackSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void clipCollisionDBSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void waterSurfaceSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    // Round D2 (the same switch)
-    void waterProbeSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    // Round D2 / D3 (the same switch)
     void entryModifiedSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void verticesIndepSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void collisionPlaneSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
@@ -4524,10 +4108,6 @@ SOTC_DECOMP_FUNCTION(0x013CB8E8u, gamecore_sub_013CB8E8, decomp_collision::filte
 SOTC_DECOMP_FUNCTION(0x013D5510u, AI_JudgeColAttrFunc, decomp_collision::filterEntry<12>);
 SOTC_DECOMP_FUNCTION(0x014383F0u, moveCtrlWallJudgeFunc, decomp_collision::filterEntry<13>);
 SOTC_DECOMP_FUNCTION(0x0137D1A0u, SCRGetCollisionCallBack, decomp_collision::scrCollision);
-SOTC_DECOMP_FUNCTION(0x01117EA0u, manager_sub_01117EA0, decomp_collision::waterProbeSw);
-D1_ALIAS(0x01117EA0u, manager_sub_01117EA0, decomp_collision::waterProbeSw, decomp_collision::waterProbe);
-SOTC_DECOMP_FUNCTION(0x01117340u, manager_sub_01117340, decomp_collision::waterSurfaceSw);
-D1_ALIAS(0x01117340u, manager_sub_01117340, decomp_collision::waterSurfaceSw, decomp_collision::waterSurface);
 SOTC_DECOMP_FUNCTION(0x01130490u, ClipCollisionDirectCallBackDoubleSide, decomp_collision::directDoubleSide);
 SOTC_DECOMP_FUNCTION(0x011257A0u, GetCollisionDBPlane, decomp_collision::collisionPlaneSw);
 D1_ALIAS(0x011257A0u, GetCollisionDBPlane, decomp_collision::collisionPlaneSw, decomp_collision::collisionPlane);
@@ -4537,8 +4117,8 @@ SOTC_DECOMP_FUNCTION(0x010DF8F0u, manager_sub_010DF8F0, decomp_collision::filter
 
 // ---- Round D1 (SOTC_D1NATIVE): the collision natives' D1 bodies (d1_native.h) -------------------------------------
 // New bodies behind d1native for: ClipCollisionDB (clipDBD1, also used by the D1 segment loop), clipCollisionKeep,
-// the finder leaf (0x1115798), the finder's tree walk, ClipCollisionDirectCallBack / ...ObjAry (obj125's loop) and
-// the water surface probe. The same guest RAM, f0 / v0 and calls as the old bodies in the default configuration;
+// the finder leaf (0x1115798), the finder's tree walk, ClipCollisionDirectCallBack / ...ObjAry (obj125's loop).
+// The same guest RAM, f0 / v0 and calls as the old bodies in the default configuration;
 // partial: their guest calls (filters, vertex fetchers, the recompiled fallbacks) stay calls through the context,
 // the math between them is plain NEON vec4 (d1::v*: no operand clamps, the result clamp kept) and PS2-adder scalars
 // (d1::add / sub / mul), f0 kept in a local and stored where a call or the return can see it. A non-default switch
@@ -4547,7 +4127,6 @@ namespace decomp_collision
 {
     D1_COUNTER(c_d1ClipDB, "collision.clipDB");
     D1_COUNTER(c_d1ObjAry, "collision.objAry");
-    D1_COUNTER(c_d1Water, "collision.waterSurface");
 
     // dest-field masks
     inline __m128 d1Xyz() { return d1::mask(1, 1, 1, 0); }
@@ -5401,47 +4980,14 @@ namespace decomp_collision
         return true;
     }
 
-    // ---- manager_sub_01117340 (the water surface): round D3's core (below) took waterSurfaceD1's S2 / S6 path (round NB24
-    // deleted D1's copy, never reached: the switch runs D3's) ------------------------------------------------------------
-    // dotX: 0 + m.x, + 1 x m.y, + 1 x m.z on lane 0 (1 x a NEON result is that result: the products by one left out).
-    inline float d1DotX(__m128 a, __m128 b)
-    {
-        const __m128 m = d1::vmul(a, b);
-        __m128 acc = d1::vadd(d1::zero4(), d1::bc<0>(m));
-        acc = d1::vadd(acc, d1::bc<1>(m));
-        return d1::lane<0>(d1::vadd(acc, d1::bc<2>(m)));
-    }
-    void waterSurfaceD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D3 (the full core)
-    void waterSurfaceSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            waterSurfaceD3(rdram, ctx, runtime);
-        else
-            waterSurface(rdram, ctx, runtime);
-    }
 }
 
 
-// ---- Round D2 (SOTC_D1NATIVE, the same switch and framework as D1): the water probe (manager_sub_01117EA0) as native C++
-// (round NB39: its FlushModifiedManager / FlushCollisionWorkByWorkStruct moved to coll_flush.cpp) ------------------------------------------------------------------
-// Full: each core takes C++ parameters and d1::Mem (typed guest memory), never the context; the adapters read the
-// arguments once, send the rare states (logs, switches off, guest RAM outside the plain block, an index size the
-// old body hands to the recompiled code) to the old body before any side effect, and write back what the old body leaves
-// (v0, a0, f0, ra / sp). The host epoch bumps (runsOf) stay in the adapters.
+// ---- Round D2's lane helpers (the D3 cores below use them; round NB39 moved D2's water probe to coll_water.cpp) -------
 namespace decomp_collision
 {
-    D1_COUNTER(c_d2WaterProbe, "collision.waterProbe");
-
     // G::plain's test (main RAM below 32 MB, the size included).
     PS2_FORCE_INLINE bool d2Plain(uint32_t a, uint32_t size) { return a < 0x02000000u - size; }
-    PS2_FORCE_INLINE float d2Fb(uint32_t b)
-    {
-        float f;
-        std::memcpy(&f, &b, 4);
-        return f;
-    }
-
-    // ---- manager_sub_01117EA0, the water surface under a segment (waterProbeBody's default S2 / S6 path) ----------------
     // Lane moves (vopmula / vopmsub's operand orders): a NEON permute, no arithmetic.
     template <int A, int B, int C, int D>
     PS2_FORCE_INLINE __m128 d2Perm(__m128 v)
@@ -5457,154 +5003,6 @@ namespace decomp_collision
     PS2_FORCE_INLINE __m128 d2Outer(__m128 a, __m128 b)
     {
         return d1::vsub(d1::vmul(d2Perm<1, 2, 0, 3>(a), d2Perm<2, 0, 1, 3>(b)), d1::vmul(d2Perm<1, 2, 0, 3>(b), d2Perm<2, 0, 1, 3>(a)));
-    }
-    // dotX(): 0 + m.x, + 1 x m.y, + 1 x m.z on lane 0 (1 x a NEON result is that result: the products by one left out).
-    PS2_FORCE_INLINE float d2DotX(__m128 a, __m128 b)
-    {
-        const __m128 p = d1::vmul(a, b);
-        __m128 acc = d1::vadd(d1::zero4(), d1::bc<0>(p));
-        acc = d1::vadd(acc, d1::bc<1>(p));
-        return d1::lane<0>(d1::vadd(acc, d1::bc<2>(p)));
-    }
-    // vu::apply on clamped rows: the point's operand clamp kept (a caller's w lane may be unset), the rows' too (as the
-    // old body's clampRows; the same bits for the finite matrix the game writes).
-    PS2_FORCE_INLINE __m128 d2Apply(const d1::Mem &m, uint32_t mat, uint32_t point)
-    {
-        const __m128 c = ps2VuNormalize(m.q(point));
-        __m128 t = d1::vmul(ps2VuNormalize(m.q(mat)), d1::bc<0>(c));
-        t = d1::vmadd(t, ps2VuNormalize(m.q(mat + 0x10u)), d1::bc<1>(c));
-        t = d1::vmadd(t, ps2VuNormalize(m.q(mat + 0x20u)), d1::bc<2>(c));
-        return d1::vmadd(t, ps2VuNormalize(m.q(mat + 0x30u)), d1::bc<3>(c));
-    }
-    struct D2WaterIn
-    {
-        uint32_t cls, a1, a2; // the layout class, the segment's points
-        bool s2, s6;          // s2water::on / s6coll::active (the game thread's)
-    };
-    // f0 as the loop leaves it (in: the caller's f0); true: the old body's case (the point in a triangle with a point
-    // under its height: the recompiled code from the start; guest RAM outside the plain block): nothing written.
-    bool waterProbeD2Core(const d1::Mem &m, const D2WaterIn &in, std::vector<uint16_t> &cands, float &f0, uint32_t &fcr31)
-    {
-        if (!d2Plain(in.cls + 0x164u, 0x24u))
-            return true;
-        const uint32_t recAt = m.u32(in.cls + 0x184u), mat = m.u32(in.cls + 0x164u) & ~0xFu;
-        const uint32_t a1 = in.a1 & ~0xFu, a2 = in.a2 & ~0xFu;
-        if (!d2Plain(recAt + 0x20u, 4u) || !d2Plain(mat, 0x40u) || !d2Plain(a1, 16u) || !d2Plain(a2, 16u))
-            return true;
-        const uint32_t rec = m.u32(recAt + 0x20u);
-        if (!d2Plain(rec + 0x38u, 8u))
-            return true;
-        const __m128 p0 = d2Apply(m, mat, a1), p1 = d2Apply(m, mat, a2);
-        const float p0y = d1::lane<1>(p0), p1x = d1::lane<0>(p1), p1y = d1::lane<1>(p1), p1z = d1::lane<2>(p1);
-        const int32_t count = m.s32(rec + 0x38u);
-        const uint32_t t0 = m.u32(rec + 0x3Cu);
-        if (count > 0 && (count > 0x00100000 || !d2Plain(t0, 0x20u * static_cast<uint32_t>(count))))
-            return true;
-        const float lowLimit = d2Fb(0xB7A7C5ACu), highLimit = d2Fb(0x37A7C5ACu), one = d2Fb(0x3F800000u);
-        // one triangle as the loop runs it: true when it sends the call to the old body; f0 as the loop leaves it
-        auto d2Tri = [&](uint32_t t, float &fo) -> bool
-        {
-            const float vx = m.f32(t + 8u), vz = m.f32(t + 0xCu);
-            const __m128 a = d1::make(d1::sub(m.f32(t + 0x10u), vx), 0.0f, d1::sub(m.f32(t + 0x14u), vz), 0.0f);
-            const __m128 b = d1::make(d1::sub(m.f32(t + 0x18u), vx), 0.0f, d1::sub(m.f32(t + 0x1Cu), vz), 0.0f);
-            const __m128 c = d1::make(d1::sub(p1x, vx), 0.0f, d1::sub(p1z, vz), 0.0f);
-            const __m128 n = d2Outer(a, b);
-            const __m128 nb = d2Outer(n, b);
-            const float u = ps2FpuDivide(fcr31, d2DotX(nb, c), d2DotX(nb, a)); // div.s as generated
-            const __m128 na = d2Outer(n, a);
-            const float v = ps2FpuDivide(fcr31, d2DotX(na, c), d2DotX(na, b));
-            fo = u;
-            if (d1::lt(u, lowLimit))
-                return false;
-            fo = v;
-            if (d1::lt(v, lowLimit))
-                return false;
-            fo = d1::sub(d1::add(u, v), one);
-            if (d1::lt(highLimit, fo))
-                return false;
-            const float h = m.f32(t + 4u);
-            if (d1::lt(p1y, h))
-                return true;
-            fo = p0y;
-            if (d1::lt(p0y, h))
-                return true;
-            return false;
-        };
-        bool slow = false;
-        if (count > 0 && in.s2)
-        {
-            // round S2 / S6: the triangles that can send the call on, and the last one (its f0), as the old body's path
-            float f0n = f0;
-            const s6coll::Index *ix = in.s6 ? s6coll::find(m.base, t0, count) : nullptr;
-            if (ix && s6coll::pointCands(*ix, p1x, p1z, cands))
-            {
-                uint32_t visited = 0;
-                bool done = false;
-                for (const uint16_t i : cands)
-                {
-                    if (static_cast<int32_t>(i) + 1 >= count)
-                        break;
-                    const uint32_t t = t0 + 0x20u * i;
-                    if (s2water::outside(m.base, t, p1x, p1z))
-                        continue;
-                    ++visited;
-                    if (d2Tri(t, f0n))
-                    {
-                        slow = done = true;
-                        break;
-                    }
-                }
-                if (!done)
-                {
-                    ++visited;
-                    slow = d2Tri(t0 + 0x20u * static_cast<uint32_t>(count - 1), f0n);
-                }
-                s6coll::noteProbe(0, true, visited);
-            }
-            else
-                slow = s2water::probe(m.base, t0, count, p1x, p1z, [&](uint32_t t) { return d2Tri(t, f0n); });
-            f0 = f0n;
-        }
-        else
-            for (int32_t i = 0; i < count; ++i)
-                if (d2Tri(t0 + 0x20u * static_cast<uint32_t>(i), f0))
-                {
-                    slow = true;
-                    break;
-                }
-        return slow;
-    }
-
-    void waterProbeD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        // the old body: a log mode, the stats, collprobe off, a relinked call site
-        if (s6coll::logOn() || s2water::logOn() || g_statsOn || !sotc_decomp::collProbeOn() ||
-            sotc_decomp::jalTarget(rdram, 0x01117EE8u) != kGetLayoutClass)
-            return waterProbe(rdram, ctx, runtime);
-        uint32_t cls;
-        {
-            const G g{rdram, ctx, runtime}; // (the old body's G: its epoch bump)
-            if (!G::plain(GPR_U32(ctx, 7) + 8u, 1u) || !layoutClass(g, GPR_U32(ctx, 7), cls))
-                return waterProbe(rdram, ctx, runtime);
-        }
-        const bool s2 = s2water::on(runtime);
-        const D2WaterIn in{cls, GPR_U32(ctx, 5), GPR_U32(ctx, 6), s2, s2 && s6coll::active(runtime)};
-        float f0 = ctx->f[0];
-        uint32_t fcr31 = ctx->fcr31;
-        if (waterProbeD2Core(d1::Mem{rdram}, in, s6coll::scratch(), f0, fcr31))
-            return waterProbe(rdram, ctx, runtime); // nothing written: the old body from the start
-        ++c_d2WaterProbe.n;
-        ctx->fcr31 = fcr31;
-        ctx->f[0] = f0;
-        SET_GPR_U64(ctx, 2, 0u);
-        returnTo(ctx);
-    }
-    void waterProbeSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            waterProbeD1(rdram, ctx, runtime);
-        else
-            waterProbe(rdram, ctx, runtime);
     }
 }
 
@@ -6199,158 +5597,6 @@ namespace decomp_collision
         SET_GPR_U32(ctx, 31, ra);
         SET_GPR_U32(ctx, 29, spIn);
         SET_GPR_U64(ctx, 2, static_cast<uint64_t>(v0));
-        returnTo(ctx);
-    }
-}
-
-// ---- Round D3: manager_sub_01117340 (the water surface), partial -> full --------------------------------------------
-// waterSurfaceD1's S2 / S6 search as a core on d1::Mem (the host index / S2 loop helpers take the RAM block's base, the
-// transforms d3Xf, the outer products d2Outer, fcr31 a local); the adapter keeps D1's gates, finds the S6 index, notes
-// the probe's stats and runs the recompiled body for the slow case (a triangle under the segment) as D1's does.
-namespace decomp_collision
-{
-    D1_COUNTER(c_d3Water, "collision.waterSurfaceD3");
-
-    struct D3WaterIn
-    {
-        uint32_t m164, p0, p1, work, cross, t0;
-        int32_t count;
-        s6coll::Index *ix; // S6's index for the table (nullptr: S2's loop)
-    };
-    // true: the slow case (a triangle under the segment: the recompiled body from the start, as D1's); f0n / fcr31 as the
-    // triangles' tests leave them; visited >= 0: the S6 probe's count for its stats.
-    bool d3WaterSurfaceCore(const d1::Mem &m, const D3WaterIn &in, std::vector<uint16_t> &cands, float &f0n, uint32_t &fcr31, int64_t &visitedOut)
-    {
-        const __m128 p0 = d3Xf(m, in.m164, d3Q(m, in.p0)), p1 = d3Xf(m, in.m164, d3Q(m, in.p1));
-        const float p0x = d1::lane<0>(p0), p0y = d1::lane<1>(p0), p0z = d1::lane<2>(p0);
-        const float p1x = d1::lane<0>(p1), p1y = d1::lane<1>(p1), p1z = d1::lane<2>(p1);
-        const float lowLimit = bitsFloat(0xB7A7C5ACu), highLimit = bitsFloat(0x37A7C5ACu), one = bitsFloat(0x3F800000u);
-        const uint32_t work = in.work, cross = in.cross, t0 = in.t0;
-        const int32_t count = in.count;
-        // one triangle: its words into the work block, then the crossing's barycentric (true: inside, the old body's case)
-        auto tri = [&](uint32_t t, float &f0) -> bool
-        {
-            const float vx = m.f32(t + 8u), vz = m.f32(t + 0xCu), h = m.f32(t + 4u);
-            d3Set32(m, work + 0x10u, floatBits(d1::sub(m.f32(t + 0x10u), vx)));
-            d3Set32(m, work + 0x18u, floatBits(d1::sub(m.f32(t + 0x14u), vz)));
-            d3Set32(m, work + 0x20u, floatBits(d1::sub(m.f32(t + 0x18u), vx)));
-            d3Set32(m, work, floatBits(vx));
-            d3Set32(m, work + 8u, floatBits(vz));
-            d3Set32(m, work + 0x28u, floatBits(d1::sub(m.f32(t + 0x1Cu), vz)));
-            d3Set32(m, work + 0x30u, floatBits(h));
-            f0 = h;
-            if (!d1::lt(p1y, h))
-                return false;
-            f0 = p0y;
-            if (!d1::lt(h, p0y))
-                return false;
-            const float k = ps2FpuDivide(fcr31, d1::sub(h, p0y), d1::sub(p1y, p0y));
-            const __m128 kx = d1::splat(k);
-            const __m128 w = d1::vsub(d1::vf0(), kx); // vsubx.w vf8, vf0, vf7 (lane w)
-            const __m128 q = d1::vadd(d1::vmul(p1, kx), d1::vmul(p0, d1::bc<3>(w)));
-            d3Set32(m, cross, floatBits(d1::sub(d1::lane<0>(q), vx)));
-            d3Set32(m, cross + 8u, floatBits(d1::sub(d1::lane<2>(q), vz)));
-            const __m128 a = d3Q(m, work + 0x10u), b = d3Q(m, work + 0x20u), c = d3Q(m, cross);
-            const __m128 n = d2Outer(a, b);
-            const __m128 nb = d2Outer(n, b);
-            const float u = ps2FpuDivide(fcr31, d1DotX(nb, c), d1DotX(nb, a));
-            const __m128 na = d2Outer(n, a);
-            const float v = ps2FpuDivide(fcr31, d1DotX(na, c), d1DotX(na, b));
-            f0 = u;
-            if (d1::lt(u, lowLimit) || d1::lt(v, lowLimit))
-                return false;
-            f0 = d1::sub(d1::add(u, v), one);
-            if (d1::lt(highLimit, f0))
-                return false;
-            return true;
-        };
-        bool slow;
-        const float bx0 = p0x < p1x ? p0x : p1x, bx1 = p0x > p1x ? p0x : p1x, bz0 = p0z < p1z ? p0z : p1z, bz1 = p0z > p1z ? p0z : p1z;
-        const int32_t lastB = in.ix ? s6coll::lastBetween(*in.ix, p1y, p0y) : -1;
-        bool byIndex = in.ix != nullptr;
-        if (byIndex)
-        {
-            cands.clear();
-            if (lastB >= 0)
-                byIndex = s6coll::boxCands(*in.ix, bx0, bx1, bz0, bz1, cands);
-        }
-        visitedOut = -1;
-        if (byIndex)
-        {
-            uint32_t visited = 0;
-            bool done = false;
-            slow = false;
-            auto visit = [&](int32_t i)
-            {
-                const uint32_t t = t0 + 0x20u * static_cast<uint32_t>(i);
-                const float h = m.f32(t + 4u);
-                if (!(d1::lt(p1y, h) && d1::lt(h, p0y)))
-                    return;
-                if (i != lastB && s2water::outsideBox(m.base, t, bx0, bx1, bz0, bz1))
-                    return;
-                ++visited;
-                if (tri(t, f0n))
-                    slow = done = true;
-            };
-            bool lastSeen = false;
-            for (const uint16_t i : cands)
-            {
-                const int32_t k = static_cast<int32_t>(i);
-                if (k + 1 >= count || k > lastB)
-                    break;
-                lastSeen = lastSeen || k == lastB;
-                visit(k);
-                if (done)
-                    break;
-            }
-            if (!done && !lastSeen && lastB >= 0 && lastB + 1 < count)
-                visit(lastB);
-            if (!done)
-            {
-                ++visited;
-                slow = tri(t0 + 0x20u * static_cast<uint32_t>(count - 1), f0n);
-            }
-            visitedOut = visited;
-        }
-        else
-            slow = s2water::surface(m.base, t0, count, p0x, p0y, p0z, p1x, p1y, p1z, [&](uint32_t t) { return tri(t, f0n); });
-        return slow;
-    }
-    void waterSurfaceD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        // D1's gates: a log mode, a triangle filter (guest calls per triangle), every non-S2 case -> the old body
-        if (s6coll::logOn() || s2water::logOn() || !sotc_decomp::collProbeOn() ||
-            sotc_decomp::jalTarget(rdram, 0x01117394u) != kGetLayoutClass || GPR_U32(ctx, 9) != 0u || !s2water::on(runtime))
-            return waterSurface(rdram, ctx, runtime);
-        const d1::Mem m{rdram};
-        const uint32_t obj = GPR_U32(ctx, 7), p0 = GPR_U32(ctx, 5), p1 = GPR_U32(ctx, 6);
-        uint32_t cls;
-        if (!d2Plain(obj, 0xCu) || !d3LayoutClass(m, obj, cls) || !d2Plain(cls, 0x188u) || !d2Plain(p0 & ~0xFu, 0x10u) || !d2Plain(p1 & ~0xFu, 0x10u))
-            return waterSurface(rdram, ctx, runtime);
-        const uint32_t work = sotc_decomp::relocated(rdram, 0x011173ACu, 0x011173B4u), cross = sotc_decomp::relocated(rdram, 0x011173A0u, 0x011173A4u);
-        const uint32_t rec = m.u32(m.u32(cls + 0x184u) + 0x20u);
-        const int32_t count = m.s32(rec + 0x38u);
-        const uint32_t t0 = m.u32(rec + 0x3Cu);
-        if (!(count > 0 && d2Plain(t0, 0x20u * static_cast<uint32_t>(count)) && d2Plain(work, 0x40u) && d2Plain(cross, 0x10u)))
-            return waterSurface(rdram, ctx, runtime);
-        ++c_d3Water.n;
-        ++runsOf(runtime); // (the old body's G)
-        const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29);
-        s6coll::Index *ix = s6coll::active(runtime) ? const_cast<s6coll::Index *>(s6coll::find(rdram, t0, count)) : nullptr;
-        const D3WaterIn in{m.u32(cls + 0x164u), p0, p1, work, cross, t0, count, ix};
-        float f0n = ctx->f[0];
-        uint32_t fcr31 = ctx->fcr31;
-        int64_t visited = -1;
-        const bool slow = d3WaterSurfaceCore(m, in, s6coll::scratch(), f0n, fcr31, visited);
-        if (visited >= 0)
-            s6coll::noteProbe(1, true, static_cast<uint32_t>(visited));
-        ctx->fcr31 = fcr31;
-        if (slow)
-            return sotc_decomp::recompiled(kWaterSurface)(rdram, ctx, runtime);
-        ctx->f[0] = f0n;
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, spIn);
-        SET_GPR_U64(ctx, 2, 0u);
         returnTo(ctx);
     }
 }
