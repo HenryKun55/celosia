@@ -36,6 +36,9 @@
 //     to nearest where the VFP truncates); sqrt stays ps2FpuSqrt / ps2VuSqrt. Denormals are flushed by the mode in both.
 //   Checked: tools/nb23_curvecheck.py (the generated function against this header in the game's float mode: 30 000 cases
 //   x the two paths, edge words, overlaps, every format and branch way; mutants caught).
+// Round NB43 (docs/decomp_nb43.md): re-spelt as host C++ (the memory view by name: word / flt / shalf / quad / setFlt ...; the
+// FPU / VU0 macros as the functions they expand to; the code addresses as kCode plus offsets), the same machine code as before
+// (tools/nb43_motion_same.py).
 #pragma once
 
 #include <cstdint>
@@ -54,30 +57,31 @@
 namespace curve_core
 {
 #ifdef CURVE_HOST_TEST
-    void callGuest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t target, uint32_t ra, uint32_t sp); // the check's stub
-    void jumpUnknown(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t target);
+    void callGuest(uint8_t *block, R5900Context *c, PS2Runtime *rt, uint32_t target, uint32_t ra, uint32_t sp); // the check's stub
+    void jumpUnknown(uint8_t *block, R5900Context *c, PS2Runtime *rt, uint32_t target);
     extern unsigned g_cov[64];
 #define CURVE_COV(n) (++::curve_core::g_cov[n])
 #else
     using sotc_decomp::callGuest;
     // A table word that names no case (the module's data changed): the jr to it, as the generated code's PS2_JUMP_GUEST.
-    inline void jumpUnknown(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t target)
+    inline void jumpUnknown(uint8_t *block, R5900Context *c, PS2Runtime *rt, uint32_t target)
     {
-        ctx->pc = target;
-        runtime->jumpGuest(rdram, ctx, target);
+        c->pc = target;
+        rt->jumpGuest(block, c, target);
     }
 #define CURVE_COV(n) ((void)0)
 #endif
 
     enum : int { at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31 };
-    constexpr uint32_t kTable = 0x01193230u, kSinCosSite2 = 0x010ACF70u, kSinCosSite13 = 0x010ACFE4u;
+    // curveEval's code (0x10ac6c8) and its jump table (module data): the addresses below are offsets from these.
+    constexpr uint32_t kCode = 0x010AC6C8u, kTable = 0x01193230u, kSinCosSite2 = kCode + 0x8A8u, kSinCosSite13 = kCode + 0x91Cu;
 
     // Round NB28: the jump table's words as the decoder's kinds, the one place the code addresses are named (the table is
     // still read live, as the jr reads it); every switch on a key's format is on its kind. Any other word: Unknown (the jr
     // to it). kTargets in Kind's order from Qword.
     enum class Kind : uint8_t { Unknown, Qword, Unit, AxisSin, Pack3, Pack4, Pack5, Pack6, None, Float, S16, S16Off, HalfAngle, Bits11 };
-    constexpr uint32_t kTargets[] = {0x010AD028u, 0x010AC710u, 0x010ACF58u, 0x010AC978u, 0x010ACAB0u, 0x010ACBE8u, 0x010ACD20u,
-                                     0x010AC700u, 0x010AC798u, 0x010AC800u, 0x010AC8A8u, 0x010ACFA0u, 0x010ACE58u};
+    constexpr uint32_t kTargets[] = {kCode + 0x960u, kCode + 0x48u, kCode + 0x890u, kCode + 0x2B0u, kCode + 0x3E8u, kCode + 0x520u, kCode + 0x658u,
+                                     kCode + 0x38u,  kCode + 0xD0u, kCode + 0x138u, kCode + 0x1E0u, kCode + 0x8D8u, kCode + 0x790u};
     constexpr uint32_t kTargetLo = kTargets[7], kTargetWords = ((kTargets[0] - kTargetLo) >> 2) + 1u;
     static_assert([] {
         for (uint32_t t : kTargets)
@@ -121,17 +125,17 @@ namespace curve_core
     }
 
     // ---- the operations, as the generated statements make them -----------------------------------------------------------
-    PS2_FORCE_INLINE float mulS(float a, float b) { return FPU_MUL_S(a, b); } // mul.s (the result clamp)
-    PS2_FORCE_INLINE float addS(float a, float b) { return FPU_ADD_S(a, b); } // add.s (alignment, clamp)
-    PS2_FORCE_INLINE float subS(float a, float b) { return FPU_SUB_S(a, b); }
-    PS2_FORCE_INLINE float mulF(float a, float b) { return FPU_MUL_SF(a, b); } // operands known finite (no clamp)
-    PS2_FORCE_INLINE float addF(float a, float b) { return FPU_ADD_SF(a, b); }
-    PS2_FORCE_INLINE float subF(float a, float b) { return FPU_SUB_SF(a, b); }
-    PS2_FORCE_INLINE float cvt(int32_t v) { return FPU_CVT_S_W(v); }
-    PS2_FORCE_INLINE float neg(float a) { return FPU_NEG_S(a); }
-    PS2_FORCE_INLINE bool lt(float a, float b) { return FPU_C_OLT_S(a, b); }
-    PS2_FORCE_INLINE __m128 vmul(__m128 a, __m128 b) { return PS2_VMUL(a, b); }
-    PS2_FORCE_INLINE __m128 vaddK(__m128 a, __m128 b) { return PS2_VADD_K(1, 1, a, b); }
+    PS2_FORCE_INLINE float mulS(float a, float b) { return PS2X_FPU_OUT(a * b); } // mul.s (the result clamp)
+    PS2_FORCE_INLINE float addS(float a, float b) { return ps2FpuAdd(a, b); }      // add.s (alignment, clamp)
+    PS2_FORCE_INLINE float subS(float a, float b) { return ps2FpuSub(a, b); }
+    PS2_FORCE_INLINE float mulF(float a, float b) { return a * b; } // operands known finite (no clamp)
+    PS2_FORCE_INLINE float addF(float a, float b) { return ps2FpuAddFinite(a, b); }
+    PS2_FORCE_INLINE float subF(float a, float b) { return ps2FpuSubFinite(a, b); }
+    PS2_FORCE_INLINE float cvt(int32_t v) { return static_cast<float>(v); }
+    PS2_FORCE_INLINE float neg(float a) { return -a; }
+    PS2_FORCE_INLINE bool lt(float a, float b) { return ps2FpuCompareKey(a) < ps2FpuCompareKey(b); }
+    PS2_FORCE_INLINE __m128 vmul(__m128 a, __m128 b) { return ps2VuMul(a, b); }
+    PS2_FORCE_INLINE __m128 vaddK(__m128 a, __m128 b) { return ps2VuAddK<1, 1>(a, b); }
     PS2_FORCE_INLINE __m128 sel(__m128 a, __m128 b, int x, int y, int z, int w)
     {
         return _mm_blendv_ps(a, b, _mm_castsi128_ps(_mm_set_epi32(w ? -1 : 0, z ? -1 : 0, y ? -1 : 0, x ? -1 : 0)));
@@ -163,24 +167,50 @@ namespace curve_core
             return addS(p, fl(ob));
     }
 
-    // Guest RAM by address: main RAM directly, anything else through the runtime's slow paths (the generated code's loads
-    // and stores, READ32 / WRITE32 ...).
+    // The game's memory by address: the 32 MB block directly, anything else through the runtime's slow paths (as the
+    // generated code's loads and stores do; the debug watches as theirs).
     struct Mem
     {
-        uint8_t *rdram;
-        R5900Context *ctx;
-        PS2Runtime *runtime;
-        PS2_FORCE_INLINE uint32_t u32(uint32_t a) const { return READ32(a); }
-        PS2_FORCE_INLINE float f32(uint32_t a) const { return fl(READ32(a)); }
-        PS2_FORCE_INLINE int32_t s16(uint32_t a) const { return static_cast<int16_t>(READ16(a)); }
-        PS2_FORCE_INLINE uint32_t u16(uint32_t a) const { return READ16(a); }
-        PS2_FORCE_INLINE int32_t s8(uint32_t a) const { return static_cast<int8_t>(READ8(a)); }
-        PS2_FORCE_INLINE uint64_t u64(uint32_t a) const { return READ64(a); }
-        PS2_FORCE_INLINE __m128i q(uint32_t a) const { return READ128(a); }
-        PS2_FORCE_INLINE void put(uint32_t a, float f) const { WRITE32(a, bi(f)); }
-        PS2_FORCE_INLINE void put64(uint32_t a, uint64_t v) const { WRITE64(a, v); }
-        PS2_FORCE_INLINE void putq(uint32_t a, __m128i v) const { WRITE128(a, v); }
-        PS2_FORCE_INLINE const uint8_t *host(uint32_t a) const { return rdram + a; } // (a tested in main RAM)
+        uint8_t *block;
+        R5900Context *c;
+        PS2Runtime *rt;
+        template <class T, void (*Slow)(uint8_t *, R5900Context *, PS2Runtime *, uint32_t, T)>
+        PS2_FORCE_INLINE void store(uint32_t a, T v, const char *op) const
+        {
+            if (__builtin_expect(a < PS2_RAM_SIZE, 1))
+            {
+                ps2_guest_mem::trace<T>(block, a, v, op, c);
+                ps2_guest_mem::store<T>(block, a, v);
+            }
+            else
+                Slow(block, c, rt, a, v);
+        }
+        // a load (the block directly when in it, else the slow path): one lambda an accessor, as each expansion of the
+        // generated code's load is one (the same inlining)
+#define CURVE_LOAD(T, slow, x)                                                                                           \
+    [&]() -> T {                                                                                                         \
+        const uint32_t ea = (x);                                                                                         \
+        if (__builtin_expect(ea < PS2_RAM_SIZE, 1))                                                                      \
+        {                                                                                                                \
+            ps2_guest_mem::readWatch<T>(ea);                                                                             \
+            return ps2_guest_mem::load<T>(block, ea);                                                                    \
+        }                                                                                                                \
+        return ps2_guest_mem::slow(block, c, rt, ea);                                                                    \
+    }()
+        PS2_FORCE_INLINE uint32_t word(uint32_t a) const { return CURVE_LOAD(uint32_t, read32_slow, a); }
+        PS2_FORCE_INLINE float flt(uint32_t a) const { return fl(CURVE_LOAD(uint32_t, read32_slow, a)); }
+        PS2_FORCE_INLINE uint32_t half(uint32_t a) const { return CURVE_LOAD(uint16_t, read16_slow, a); }
+        PS2_FORCE_INLINE int32_t shalf(uint32_t a) const { return static_cast<int16_t>(CURVE_LOAD(uint16_t, read16_slow, a)); }
+        PS2_FORCE_INLINE uint32_t byte(uint32_t a) const { return CURVE_LOAD(uint8_t, read8_slow, a); }
+        PS2_FORCE_INLINE int32_t sbyte(uint32_t a) const { return static_cast<int8_t>(CURVE_LOAD(uint8_t, read8_slow, a)); }
+        PS2_FORCE_INLINE uint64_t dword(uint32_t a) const { return CURVE_LOAD(uint64_t, read64_slow, a); }
+        PS2_FORCE_INLINE __m128i quad(uint32_t a) const { return CURVE_LOAD(__m128i, read128_slow, a & ~0xFu); }
+#undef CURVE_LOAD
+        PS2_FORCE_INLINE void setByte(uint32_t a, uint8_t v) const { store<uint8_t, ps2_guest_mem::write8_slow>(a, v, "WRITE8"); }
+        PS2_FORCE_INLINE void setFlt(uint32_t a, float f) const { store<uint32_t, ps2_guest_mem::write32_slow>(a, bi(f), "WRITE32"); }
+        PS2_FORCE_INLINE void setDword(uint32_t a, uint64_t v) const { store<uint64_t, ps2_guest_mem::write64_slow>(a, v, "WRITE64"); }
+        PS2_FORCE_INLINE void setQuad(uint32_t a, __m128i v) const { store<__m128i, ps2_guest_mem::write128_slow>(a & ~0xFu, v, "WRITE128"); }
+        PS2_FORCE_INLINE const uint8_t *host(uint32_t a) const { return block + a; } // (a tested in main RAM)
     };
 
     // The context as the register file (the slot's prologue, fast path and epilogue).
@@ -308,7 +338,7 @@ namespace curve_core
         // lqc2 vf7, out; vmul.xyz vf7, vf7, vf7; vaddy.x; vaddz.x; qmfc2 v0, vf7 (128 bits); mtc1 v0, f1; lui at, 1.0.
         PS2_FORCE_INLINE float squared() const
         {
-            __m128 v = _mm_castsi128_ps(m.q(out));
+            __m128 v = _mm_castsi128_ps(m.quad(out));
             v = sel(v, vmul(v, v), 1, 1, 1, 0);
             v = sel(v, vaddK(v, bc<1>(v)), 1, 0, 0, 0);
             v = sel(v, vaddK(v, bc<2>(v)), 1, 0, 0, 0);
@@ -322,12 +352,12 @@ namespace curve_core
         // lqc2 vf5, out; qmtc2 v0, vf6 (v0 = v6 here); vmulx.xyz vf5, vf5, vf6x; sqc2 vf5, out.
         PS2_FORCE_INLINE void scaleOut(__m128i v6i) const
         {
-            __m128 v5 = _mm_castsi128_ps(m.q(out));
+            __m128 v5 = _mm_castsi128_ps(m.quad(out));
             const __m128 v6 = _mm_castsi128_ps(v6i);
             v5 = sel(v5, vmul(v5, bc<0>(v6)), 1, 1, 1, 0);
             R.vf(5) = v5;
             R.vf(6) = v6;
-            m.putq(out, _mm_castps_si128(v5));
+            m.setQuad(out, _mm_castps_si128(v5));
         }
         // The w of formats 10 / 11 / 12: f0 = sqrt(1 - f1), v0 = the flag, negated by it; stored at +0xc.
         PS2_FORCE_INLINE void wSqrt(float f1, uint64_t flag) const
@@ -341,7 +371,7 @@ namespace curve_core
                 f0 = neg(f0);
             }
             R.f(0) = f0;
-            m.put(out + 0xCu, f0);
+            m.setFlt(out + 0xCu, f0);
         }
 
         // ---- formats 3-6 (0x10ac978 / 0x10acab0 / 0x10acbe8 / 0x10acd20): field shifts S0-S2 into lanes L0-L2, the
@@ -349,30 +379,30 @@ namespace curve_core
         template <bool P, int S0, int S1, int S2, int S3, int L0, int L1, int L2, int L3, int SB>
         PS2_FORCE_INLINE void packed(uint32_t index) const
         {
-            const uint32_t key = m.u32(ch + 0x20u) + (index << 2);
-            uint32_t sc = m.u32(ch + 4u);
+            const uint32_t key = m.word(ch + 0x20u) + (index << 2);
+            uint32_t sc = m.word(ch + 4u);
             const float f6 = fl(0x3B808080u);
-            uint32_t w = m.u32(key);
-            uint32_t of = m.u32(ch);
+            uint32_t w = m.word(key);
+            uint32_t of = m.word(ch);
             int32_t v = static_cast<int32_t>(w << S0) >> 23;
             float f2 = keyAdd<P>(mul<P>(mul<P>(cvt(v), fl(sc)), f6), static_cast<uint32_t>(v) ^ sc, of);
-            m.put(out + L0 * 4, f2);
+            m.setFlt(out + L0 * 4, f2);
             f2 = mulF(f2, f2);
-            w = m.u32(key);
-            sc = m.u32(ch + 0xCu);
-            of = m.u32(ch + 8u);
+            w = m.word(key);
+            sc = m.word(ch + 0xCu);
+            of = m.word(ch + 8u);
             v = static_cast<int32_t>(w << S1) >> 23;
             float f1 = keyAdd<P>(mul<P>(mul<P>(cvt(v), fl(sc)), f6), static_cast<uint32_t>(v) ^ sc, of);
-            m.put(out + L1 * 4, f1);
+            m.setFlt(out + L1 * 4, f1);
             f1 = mulF(f1, f1);
-            w = m.u32(key);
-            sc = m.u32(ch + 0x14u);
-            of = m.u32(ch + 0x10u);
+            w = m.word(key);
+            sc = m.word(ch + 0x14u);
+            of = m.word(ch + 0x10u);
             f2 = P ? f2 + f1 : addF(f2, f1); // (squares: both >= +0)
             v = static_cast<int32_t>(w << S2) >> 23;
             float f0 = keyAdd<P>(mul<P>(mul<P>(cvt(v), fl(sc)), f6), static_cast<uint32_t>(v) ^ sc, of);
             f1 = mulF(f0, f0);
-            m.put(out + L2 * 4, f0);
+            m.setFlt(out + L2 * 4, f0);
             f2 = P ? f2 + f1 : addF(f2, f1);
             const float f5 = subF(1.0f, f2);
             R.f(5) = f5;
@@ -380,9 +410,9 @@ namespace curve_core
             R.s(a2, sx(bi(f5)));                 // mfc1 a2, f5
             R.vf(1) = _mm_castsi128_ps(R.q(a2)); // qmtc2 a2, vf1
             R.vq() = ps2VuSqrt(R.st(), f5);      // vsqrt Q, vf1x
-            const uint32_t k1 = m.u32(key);
+            const uint32_t k1 = m.word(key);
             R.s(v1, sx(k1));
-            sc = m.u32(ch + 0x1Cu);
+            sc = m.word(ch + 0x1Cu);
             const float f3 = fl(sc);
             R.f(3) = f3;
             R.s(at, 0x3E124924u);
@@ -392,7 +422,7 @@ namespace curve_core
             R.s(v0, sx(static_cast<uint32_t>(v4)));
             const float f4 = 0.0f;
             R.f(4) = f4;
-            of = m.u32(ch + 0x18u);
+            of = m.word(ch + 0x18u);
             const bool c = lt(f5, f4);
             setC(c);
             f0 = mul<P>(mul<P>(cvt(v4), f3), f2);
@@ -433,7 +463,7 @@ namespace curve_core
                     f0 = P ? ps2FpuAddFinite(f0, f1) : addS(f0, f1);
             }
             R.f(0) = f0;
-            m.put(out + L3 * 4, f0);
+            m.setFlt(out + L3 * 4, f0);
         }
         // The fast path's test (formats 3, 4, 5, 6 and 12): the channel's eight words finite. The path reads them again in
         // the generated order, so an out qword over them is no matter: every value it stores is finite too (induction).
@@ -443,39 +473,39 @@ namespace curve_core
         template <bool P>
         PS2_FORCE_INLINE void s16Key(uint32_t index) const
         {
-            uint32_t rec = m.u32(ch + 0x18u);
-            uint32_t sc = m.u32(ch + 4u);
+            uint32_t rec = m.word(ch + 0x18u);
+            uint32_t sc = m.word(ch + 4u);
             const float f3 = fl(0x38000100u);
             R.f(3) = f3;
             rec += ((index << 1) + index) << 1;
             R.s(v1, sx(rec));
-            uint32_t of = m.u32(ch);
-            int32_t v = m.s16(rec);
+            uint32_t of = m.word(ch);
+            int32_t v = m.shalf(rec);
             float f0 = keyAdd<P>(mul<P>(mul<P>(cvt(v), fl(sc)), f3), static_cast<uint32_t>(v) ^ sc, of);
-            m.put(out, f0);
-            v = m.s16(rec + 2u);
-            sc = m.u32(ch + 0xCu);
-            of = m.u32(ch + 8u);
+            m.setFlt(out, f0);
+            v = m.shalf(rec + 2u);
+            sc = m.word(ch + 0xCu);
+            of = m.word(ch + 8u);
             f0 = keyAdd<P>(mul<P>(mul<P>(cvt(v), fl(sc)), f3), static_cast<uint32_t>(v) ^ sc, of);
-            m.put(out + 4u, f0);
-            v = m.s16(rec + 4u);
-            sc = m.u32(ch + 0x14u);
-            of = m.u32(ch + 0x10u);
+            m.setFlt(out + 4u, f0);
+            v = m.shalf(rec + 4u);
+            sc = m.word(ch + 0x14u);
+            of = m.word(ch + 0x10u);
             R.f(2) = fl(of);
             f0 = keyAdd<P>(mul<P>(mul<P>(cvt(v), fl(sc)), f3), static_cast<uint32_t>(v) ^ sc, of);
-            m.put(out + 8u, f0);
+            m.setFlt(out + 8u, f0);
             const float f1 = squared();
-            wSqrt(f1, m.u16(rec) & 1u);
+            wSqrt(f1, m.half(rec) & 1u);
         }
 
         // iosGetSinCosf(a0, f12) at the jal `site` (its word read live), ra the next pc; the file flushed around it.
         PS2_FORCE_INLINE void sinCos(uint32_t site) const
         {
-            const uint32_t fn = (m.u32(site) & 0x03FFFFFFu) << 2;
+            const uint32_t fn = (m.word(site) & 0x03FFFFFFu) << 2;
             R.s(ra, sx(site + 8u));
             R.setPc(fn);
             R.flush();
-            callGuest(m.rdram, m.ctx, m.runtime, fn, site + 8u, fsp);
+            callGuest(m.block, m.c, m.rt, fn, site + 8u, fsp);
             R.reload();
         }
 
@@ -484,7 +514,7 @@ namespace curve_core
         // own register file and the rest on LocalFile's exact body, so their file has no exact body of its own.
         PS2_FORCE_INLINE bool fast(uint64_t fmt, uint32_t index) const
         {
-            return fmt < 15u && fastAt(fmt, index, m.u32(kTable + (static_cast<uint32_t>(fmt) << 2)));
+            return fmt < 15u && fastAt(fmt, index, m.word(kTable + (static_cast<uint32_t>(fmt) << 2)));
         }
         // Round NB27: the same with the table word already read (fmt < 15; motion_core's keys read it once a key).
         PS2_FORCE_INLINE bool fastAt(uint64_t fmt, uint32_t index, uint32_t target) const
@@ -524,26 +554,26 @@ namespace curve_core
             if (fmt >= 15u)
             {
                 CURVE_COV(5);
-                m.putq(out, _mm_castps_si128(R.vf(0)));
+                m.setQuad(out, _mm_castps_si128(R.vf(0)));
                 R.s(v0, 1u);
                 return true;
             }
             R.s(v0, sx(static_cast<uint32_t>(fmt) << 2));
-            const uint32_t target = m.u32(kTable + (static_cast<uint32_t>(fmt) << 2));
+            const uint32_t target = m.word(kTable + (static_cast<uint32_t>(fmt) << 2));
             R.s(v1, sx(target));
             switch (kindOf(target))
             {
             case Kind::Qword: // 0: the channel's qword (v0 its 128 bits)
             {
                 CURVE_COV(6);
-                const __m128i q = m.q(ch);
+                const __m128i q = m.quad(ch);
                 R.sq(v0, q);
-                m.putq(out, q);
+                m.setQuad(out, q);
                 break;
             }
             case Kind::None: // 7-9: none
                 CURVE_COV(7);
-                m.putq(out, _mm_castps_si128(R.vf(0)));
+                m.setQuad(out, _mm_castps_si128(R.vf(0)));
                 R.s(v0, 1u);
                 return true;
             case Kind::Pack3: // 3-6: the packed keys
@@ -573,9 +603,9 @@ namespace curve_core
                 R.s(at, 0x3F800000u);
                 R.s(v0, sx(rec));
                 float f3 = 1.0f;
-                float f2 = m.f32(rec + 4u), f1 = m.f32(rec + 8u);
+                float f2 = m.flt(rec + 4u), f1 = m.flt(rec + 8u);
                 f2 = mulS(f2, f2);
-                float f0 = m.f32(rec + 0xCu);
+                float f0 = m.flt(rec + 0xCu);
                 f1 = mulS(f1, f1);
                 f0 = mulS(f0, f0);
                 f2 = addF(f2, f1);
@@ -591,16 +621,16 @@ namespace curve_core
                 f0 = subF(1.0f, f3);
                 f2 = ps2FpuSqrt(R.fcr(), f0);
                 R.f(2) = f2;
-                m.put(out + 0xCu, f2);
-                f0 = m.f32(rec + 4u);
-                m.put(out, f0);
-                f1 = m.f32(rec + 8u);
+                m.setFlt(out + 0xCu, f2);
+                f0 = m.flt(rec + 4u);
+                m.setFlt(out, f0);
+                f1 = m.flt(rec + 8u);
                 R.f(1) = f1;
-                m.put(out + 4u, f1);
-                f0 = m.f32(rec + 0xCu);
+                m.setFlt(out + 4u, f1);
+                f0 = m.flt(rec + 0xCu);
                 R.f(0) = f0;
-                m.put(out + 8u, f0);
-                const int32_t b = m.s8(rec + 1u);
+                m.setFlt(out + 8u, f0);
+                const int32_t b = m.sbyte(rec + 1u);
                 R.s(v0, 0u);
                 if (b >= 0)
                 {
@@ -609,7 +639,7 @@ namespace curve_core
                 }
                 f0 = neg(f2);
                 R.f(0) = f0;
-                m.put(out + 0xCu, f0);
+                m.setFlt(out + 0xCu, f0);
                 break;
             }
             case Kind::Float: // 10: float xyz (12-byte records), w from VU0 |xyz|^2, negative by x's low bit
@@ -617,11 +647,11 @@ namespace curve_core
                 CURVE_COV(15);
                 const uint32_t rec = ch + (((index << 1) + index) << 2);
                 R.s(v1, sx(rec));
-                m.put(out, m.f32(rec));
-                m.put(out + 4u, m.f32(rec + 4u));
-                m.put(out + 8u, m.f32(rec + 8u));
+                m.setFlt(out, m.flt(rec));
+                m.setFlt(out + 4u, m.flt(rec + 4u));
+                m.setFlt(out + 8u, m.flt(rec + 8u));
                 const float f1 = squared();
-                wSqrt(f1, m.u32(rec) & 1u);
+                wSqrt(f1, m.word(rec) & 1u);
                 break;
             }
             case Kind::S16: // 11: s16 xyz x 2^-15 (vmulx), w likewise
@@ -631,41 +661,41 @@ namespace curve_core
                 const float f2 = fl(0x38000100u);
                 R.f(2) = f2;
                 R.s(v1, sx(rec));
-                m.put(out, cvt(m.s16(rec)));
-                m.put(out + 4u, cvt(m.s16(rec + 2u)));
-                const float f0 = cvt(m.s16(rec + 4u));
+                m.setFlt(out, cvt(m.shalf(rec)));
+                m.setFlt(out + 4u, cvt(m.shalf(rec + 2u)));
+                const float f0 = cvt(m.shalf(rec + 4u));
                 const __m128i v6 = withLow(R.q(v0), sx(bi(f2))); // mfc1 v0, f2 (not written back before the qmtc2)
-                m.put(out + 8u, f0);
+                m.setFlt(out + 8u, f0);
                 scaleOut(v6);
                 const float f1 = squared();
-                wSqrt(f1, m.u16(rec) & 1u);
+                wSqrt(f1, m.half(rec) & 1u);
                 break;
             }
             case Kind::Bits11: // 14: 11 / 10 / 10-bit key (table +0x18) with offset / scale; w 0 when 1 - |xyz|^2 < 0
             {
                 CURVE_COV(17);
-                uint32_t key = m.u32(ch + 0x18u);
-                const float f3 = m.f32(ch + 4u);
+                uint32_t key = m.word(ch + 0x18u);
+                const float f3 = m.flt(ch + 4u);
                 R.f(3) = f3;
                 key += index << 2;
                 R.s(v1, sx(key));
                 float f2 = fl(0x3A802008u);
-                uint32_t w = m.u32(key);
-                float f1 = m.f32(ch);
+                uint32_t w = m.word(key);
+                float f1 = m.flt(ch);
                 const float f4 = fl(0x3B004020u);
                 R.f(4) = f4;
                 float f0 = addS(mulS(mulS(cvt(static_cast<int32_t>(w) >> 21), f3), f2), f1);
-                m.put(out, f0);
-                w = m.u32(key);
-                f1 = m.f32(ch + 0xCu);
-                f2 = m.f32(ch + 8u);
+                m.setFlt(out, f0);
+                w = m.word(key);
+                f1 = m.flt(ch + 0xCu);
+                f2 = m.flt(ch + 8u);
                 f0 = addS(mulS(mulS(cvt(static_cast<int32_t>(w << 11) >> 22), f1), f4), f2);
-                m.put(out + 4u, f0);
-                w = m.u32(key);
-                f1 = m.f32(ch + 0x14u);
-                f2 = m.f32(ch + 0x10u);
+                m.setFlt(out + 4u, f0);
+                w = m.word(key);
+                f1 = m.flt(ch + 0x14u);
+                f2 = m.flt(ch + 0x10u);
                 f0 = addS(mulS(mulS(cvt(static_cast<int32_t>(w << 21) >> 22), f1), f4), f2);
-                m.put(out + 8u, f0);
+                m.setFlt(out + 8u, f0);
                 f1 = squared();
                 f2 = 0.0f;
                 R.f(2) = f2;
@@ -676,11 +706,11 @@ namespace curve_core
                 if (c)
                 {
                     CURVE_COV(18);
-                    m.put(out + 0xCu, f2);
+                    m.setFlt(out + 0xCu, f2);
                     break;
                 }
                 f0 = ps2FpuSqrt(R.fcr(), f0);
-                const uint64_t flag = m.u32(key) & 1u;
+                const uint64_t flag = m.word(key) & 1u;
                 R.s(v0, flag);
                 if (flag != 0u)
                 {
@@ -688,47 +718,47 @@ namespace curve_core
                     f0 = neg(f0);
                 }
                 R.f(0) = f0;
-                m.put(out + 0xCu, f0);
+                m.setFlt(out + 0xCu, f0);
                 break;
             }
             case Kind::AxisSin: // 2: the channel's qword, its xyz x cos and w = sin of a float angle (table +0xc)
             {
                 CURVE_COV(20);
-                const __m128i q = m.q(ch);
+                const __m128i q = m.quad(ch);
                 R.sq(a1, q); // lq a1
                 R.s(a0, R.g(sp));
-                m.putq(out, q);
-                const uint32_t tab = m.u32(ch + 0xCu);
+                m.setQuad(out, q);
+                const uint32_t tab = m.word(ch + 0xCu);
                 R.s(v0, sx(tab));
                 const uint32_t ang = (index << 2) + tab;
                 R.s(v1, sx(ang));
-                R.f(12) = m.f32(ang);
+                R.f(12) = m.flt(ang);
                 sinCos(kSinCosSite2);
                 const uint32_t s = R.w(sp);
                 out = R.w(s1);
-                const float f0 = m.f32(s + 4u);
+                const float f0 = m.flt(s + 4u);
                 R.f(0) = f0;
                 R.s(v0, sx(bi(f0)));
                 scaleOut(R.q(v0));
-                const float f1 = m.f32(s);
+                const float f1 = m.flt(s);
                 R.f(1) = f1;
-                m.put(out + 0xCu, f1);
+                m.setFlt(out + 0xCu, f1);
                 break;
             }
             case Kind::HalfAngle: // 13: an s16 angle (table +0x14) with offset / scale, halved: sin / cos, the channel's axis x cos
             {
                 CURVE_COV(21);
-                const uint32_t tab = m.u32(ch + 0x14u);
-                const float f3 = m.f32(ch + 4u);
+                const uint32_t tab = m.word(ch + 0x14u);
+                const float f3 = m.flt(ch + 4u);
                 R.f(3) = f3;
                 R.s(a0, sx(fsp + 0x10u));
                 const uint32_t ang = (index << 1) + tab;
                 R.s(v0, sx(ang));
                 const float f2 = fl(0x38000100u);
                 R.f(2) = f2;
-                const int32_t h = m.s16(ang);
+                const int32_t h = m.shalf(ang);
                 R.s(v1, sx(static_cast<uint32_t>(h)));
-                const float f1 = m.f32(ch);
+                const float f1 = m.flt(ch);
                 R.f(1) = f1;
                 R.s(at, 0x3F000000u);
                 R.f(0) = 0.5f;
@@ -738,26 +768,26 @@ namespace curve_core
                 sinCos(kSinCosSite13);
                 const uint32_t c0 = R.w(s0), s = R.w(sp);
                 out = R.w(s1);
-                float g1 = m.f32(c0 + 8u);
-                const float g2 = m.f32(s + 0x14u);
+                float g1 = m.flt(c0 + 8u);
+                const float g2 = m.flt(s + 0x14u);
                 R.f(2) = g2;
-                m.put(out, g1);
+                m.setFlt(out, g1);
                 R.s(v0, sx(bi(g2)));
-                const float g0 = m.f32(c0 + 0xCu);
-                m.put(out + 4u, g0);
-                g1 = m.f32(c0 + 0x10u);
+                const float g0 = m.flt(c0 + 0xCu);
+                m.setFlt(out + 4u, g0);
+                g1 = m.flt(c0 + 0x10u);
                 R.f(1) = g1;
-                m.put(out + 8u, g1);
+                m.setFlt(out + 8u, g1);
                 scaleOut(R.q(v0));
-                const float h0 = m.f32(s + 0x10u);
+                const float h0 = m.flt(s + 0x10u);
                 R.f(0) = h0;
-                m.put(out + 0xCu, h0);
+                m.setFlt(out + 0xCu, h0);
                 break;
             }
             default:
                 CURVE_COV(22);
                 R.flush();
-                jumpUnknown(m.rdram, m.ctx, m.runtime, target);
+                jumpUnknown(m.block, m.c, m.rt, target);
                 return false;
             }
             R.s(v0, 0u); // 0x10ad030
@@ -784,20 +814,20 @@ namespace curve_core
     // path (P: formats 3-6 / 12 whose channel passes the test) and the epilogue on the context, every other key on
     // exactOn (round NB28: the context's own exact body, 17 KB, is gone).
     template <bool P>
-    PS2_FORCE_INLINE void eval(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    PS2_FORCE_INLINE void eval(uint8_t *block, R5900Context *c, PS2Runtime *rt)
     {
-        const Mem m{rdram, ctx, runtime};
-        const CtxFile R{ctx};
+        const Mem m{block, c, rt};
+        const CtxFile R{c};
         const uint32_t fsp = R.w(sp) - 0x40u;
         R.s(sp, sx(fsp));
         const uint64_t fmt = R.g(a1);
         R.s(v0, fmt < 15u ? 1u : 0u);
-        m.put64(fsp + 0x20u, R.g(s0));
+        m.setDword(fsp + 0x20u, R.g(s0));
         const uint64_t chan = R.g(a2), out = R.g(a0);
         R.s(s0, chan);
-        m.put64(fsp + 0x28u, R.g(s1));
+        m.setDword(fsp + 0x28u, R.g(s1));
         R.s(s1, out);
-        m.put64(fsp + 0x30u, R.g(ra));
+        m.setDword(fsp + 0x30u, R.g(ra));
         const uint32_t index = R.w(a3);
         bool done = false;
         if constexpr (P)
@@ -809,9 +839,9 @@ namespace curve_core
             return;
         // 0x10ad034: the frame's reloads, jr ra
         const uint32_t s = R.w(sp);
-        R.s(s0, m.u64(s + 0x20u));
-        R.s(s1, m.u64(s + 0x28u));
-        const uint64_t r = m.u64(s + 0x30u);
+        R.s(s0, m.dword(s + 0x20u));
+        R.s(s1, m.dword(s + 0x28u));
+        const uint64_t r = m.dword(s + 0x30u);
         R.s(ra, r);
         R.s(sp, sx(s + 0x40u));
         R.setPc(static_cast<uint32_t>(r));
