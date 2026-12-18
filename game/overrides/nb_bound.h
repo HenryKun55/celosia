@@ -260,7 +260,6 @@ uint32_t iosGetCosf(float f12, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t iosGetACosfExact(float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t iosGetASinfExact(float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t iosGetATan2fExact(float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
-uint32_t iosGetATan2fExact2(float f12, float f13, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t iosFTOI4Vector(uint32_t a0, uint32_t a1, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t iosInitRandom(float f12, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t iosGetRandom(float &r_f0, uint32_t &r_v1, uint32_t ra);
@@ -701,6 +700,7 @@ uint32_t SequenceKickSE(uint32_t a0, uint32_t a1, uint32_t t2, uint32_t t3, uint
 uint32_t manager_sub_0116A0D4(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t rand_(uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_0133D0D0(uint32_t a0, uint32_t a1, uint32_t a2, float f12, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
+uint32_t gamecore_sub_013402E0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t DebugControl(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, float f13, float f14, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_013448C0(uint32_t a0, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);
 uint32_t gamecore_sub_013455F8(uint64_t a2, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra);

@@ -3338,7 +3338,6 @@
 0133f0e0 gamecore_sub_0133F0E0 - gamecore_sub_0133F0E0_0x133f0e0 | 212 | 10 | 0 | 25 | 28 | sp | 21
 0133f800 DebugSetHorsePositionWithTargetOfs - DebugSetHorsePositionWithTargetOfs_0x133f800 | 92 | 0 | 0 | 3 | 23 | sp | 16
 0133f998 gamecore_sub_0133F998 - gamecore_sub_0133F998_0x133f998 | 948 | 0 | 0 | 21 | 465 | sp | 18
-013402e0 gamecore_sub_013402E0 - gamecore_sub_013402E0_0x13402e0 | 560 | 10 | 22 | 80 | 237 | sp | 15
 01340ee8 DebugControl lift_d1::DebugControl DebugControl_0x1340ee8 | 11 | 0 | 0 | 0 | 1 | sp | 3
 01340fc0 DebugGlobalMoveWith2ndController - DebugGlobalMoveWith2ndController_0x1340fc0 | 21 | 0 | 4 | 1 | 15 | sp | 1
 01341030 DebugDispItem - DebugDispItem_0x1341030 | 9 | 0 | 0 | 2 | 0 | sp | 2
@@ -3380,7 +3379,7 @@
 01341c18 getGpsGridWidth a6ad::getGpsGridWidth getGpsGridWidth_0x1341c18 | 1 | 0 | 0 | 1 | 0 | - | 0
 01341c28 createDebugSubThreads - createDebugSubThreads_0x1341c28 | 7 | 0 | 0 | 5 | 0 | sp | 2
 01341ca8 gamecore_sub_01341CA8 a7ad::gamecore_sub_01341CA8 gamecore_sub_01341CA8_0x1341ca8 | 15 | 0 | 0 | 0 | 1 | sp | 1
-01341d60 DebugGetCameraWithPursue2 - DebugGetCameraWithPursue2_0x1341d60 | 33 | 0 | 3 | 6 | 3 | sp | 5
+01341d60 DebugGetCameraWithPursue2 - DebugGetCameraWithPursue2_0x1341d60 | 32 | 0 | 3 | 6 | 3 | sp | 5
 01341ee8 GAMEUTIL_get_boss_interest_position lift_d1::GAMEUTIL_get_boss_interest_position GAMEUTIL_get_boss_interest_position_0x1341ee8 | 122 | 2 | 3 | 5 | 5 | sp | 14
 013420e8 GAMEUTIL_doit_look_at_vs_offset_vec lift_d1::GAMEUTIL_doit_look_at_vs_offset_vec GAMEUTIL_doit_look_at_vs_offset_vec_0x13420e8 | 189 | 3 | 42 | 0 | 60 | sp | 8
 01342528 GAMEUTIL_set_col_plane_info lift_d1::GAMEUTIL_set_col_plane_info GAMEUTIL_set_col_plane_info_0x1342528 | 68 | 0 | 20 | 6 | 5 | sp | 6

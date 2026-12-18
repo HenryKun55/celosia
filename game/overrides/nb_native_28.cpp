@@ -174,18 +174,18 @@ int32_t gamecore_sub_01341CA8(int32_t n1, uint32_t sp)
 }
 
 // DebugGetCameraWithPursue2 (0x1341d60)
-void DebugGetCameraWithPursue2(gptr<S6446> p1, int32_t n1, int32_t n2, int32_t n3, gptr<S6450> p2, uint32_t sp)
+void DebugGetCameraWithPursue2(gptr<S6446> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
 {
     const slot::Vu vu = slot::vufile();
     const uint32_t fr = sp - 64;
     uint32_t nd{};
     float xd{};
-    const int32_t n4 = slot::GetCharacterClass(n2, xd, nd, 0x1341d9cu);
+    const int32_t n5 = slot::GetCharacterClass(n2, xd, nd, 0x1341d9cu);
     uint64_t w1{};
-    if (n4 == 0)
+    if (n5 == 0)
     {
-        const uint32_t p3 = slot::GetLayoutClass(n2, fr, xd, nd, 0x1341e38u);
-        q128 q1 = at<q128>(at<int32_t>(p3 + 308));
+        const uint32_t p2 = slot::GetLayoutClass(n2, fr, xd, nd, 0x1341e38u);
+        q128 q1 = at<q128>(at<int32_t>(p2 + 308));
         at<q128>(n1) = q1;
         p1->q_0000 = q1;
         p1->f32_0008 = fin(p1->f32_0008) + 5.0f;
@@ -194,12 +194,11 @@ void DebugGetCameraWithPursue2(gptr<S6446> p1, int32_t n1, int32_t n2, int32_t n
         return;
     }
     const uint64_t w2 = slot::iosGetTCountExtension(xd, nd, 0x1341dacu);
-    tick(8);
-    gamecore_sub_013402E0(p1, n1, n2, n3, p2, fr);
+    slot::gamecore_sub_013402E0(p1, n1, n2, n3, n4, fr, xd, nd, 0x1341dccu);
     w1 = vu.hget(2);
-    const int32_t n5 = g::i32_01465608;
-    g::i32_01465608 = n5 + 1;
-    if (n5 >= 11)
+    const int32_t n6 = g::i32_01465608;
+    g::i32_01465608 = n6 + 1;
+    if (n6 >= 11)
     {
         g::i32_01465608 = 0;
         g::i32_0146560c = 0;

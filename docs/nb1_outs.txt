@@ -3339,7 +3339,6 @@
 0133f0e0 gamecore_sub_0133F0E0 | f0 | - | -
 0133f800 DebugSetHorsePositionWithTargetOfs | v0 f0 | - | -
 0133f998 gamecore_sub_0133F998 | - | - | -
-013402e0 gamecore_sub_013402E0 | - | vi1 vi2 vi3 vi4 vi15 | vi1 vi2 vi3 vi4 vi15
 01340ee8 DebugControl | v0 | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01340fc0 DebugGlobalMoveWith2ndController | v0 f0 | - | -
 01341030 DebugDispItem | v0 | - | -

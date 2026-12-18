@@ -1900,8 +1900,6 @@ struct S6442;
 struct S6444;
 struct S6445;
 struct S6446;
-struct S6447;
-struct S6450;
 struct S6451;
 struct S6452;
 struct S6453;
@@ -20276,21 +20274,6 @@ struct S6446
         q128 q_0000;
         struct { uint8_t _0[8]; float f32_0008; };
     };
-};
-struct S6447
-{
-    union
-    {
-        float f32_0000;
-        q128 q_0000;
-        struct { uint8_t _0[4]; float f32_0004; };
-        struct { uint8_t _1[8]; float f32_0008; };
-        struct { uint8_t _2[12]; float f32_000c; };
-    };
-};
-struct S6450
-{
-    float f32_0000;
 };
 struct S6451
 {
@@ -45614,12 +45597,6 @@ static_assert(offsetof(S6445, u64_0020) == 0x20);
 static_assert(offsetof(S6445, u64_0028) == 0x28);
 static_assert(offsetof(S6446, q_0000) == 0x0);
 static_assert(offsetof(S6446, f32_0008) == 0x8);
-static_assert(offsetof(S6447, f32_0000) == 0x0);
-static_assert(offsetof(S6447, q_0000) == 0x0);
-static_assert(offsetof(S6447, f32_0004) == 0x4);
-static_assert(offsetof(S6447, f32_0008) == 0x8);
-static_assert(offsetof(S6447, f32_000c) == 0xc);
-static_assert(offsetof(S6450, f32_0000) == 0x0);
 static_assert(offsetof(S6451, f32_0000) == 0x0);
 static_assert(offsetof(S6451, f32_0004) == 0x4);
 static_assert(offsetof(S6451, f32_0008) == 0x8);
