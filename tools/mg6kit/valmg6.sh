@@ -9,7 +9,7 @@
 #          (runs/save_<B>/card.ps2); stops 8 s after "[mc2] slot 1: saved" (cap 900 s)
 #   load   (b) savetest.sh load: a Load Game boot from that card (bl3.sh, its verdict stops it; 260 s)
 #   pf13   (c) the boss route with SOTC_PF13_CHECK=1 SOTC_PF13_PROBE=1 alone (run name boss_<B>_pf13), cap 900 s (no goal: the check runs at
-#          check-mode speed, MG4's kill came at 995 s, so this run ends at the cap, inside the fight)
+#          check-mode speed; MG6: goal.sh boss stops it 75 s after the shrine, as the boss run, else the cap)
 # Then heap_gate / fcheck -> heapgate-<B>-<step>.txt, fcheck-<B>-<step>.txt, val-<B>-<step>.done
 W=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/mg6-kit
 WT=@WT@
@@ -23,7 +23,7 @@ lock() { bash $SH/v3klock.sh bash $SH/slot.sh env ZL2_SLOT=1 CAP_MB=$V3K_CAP_MB 
 case $STEP in
   boss) R="boss_$B"; q $R; bash goal.sh $T3 boss $R & G=$!
         INB=in_bossn2.txt TPB=tp_bossn.txt lock bash boss2.sh $T3 $V $R 900 SOTC_FRAME_LOG_ALL=1;;
-  pf13) R="boss_${B}_pf13"; q $R; bash goal.sh $T3 none $R
+  pf13) R="boss_${B}_pf13"; q $R; bash goal.sh $T3 boss $R & G=$!   # (MG6: stopped at the boss goal too, MG5 reached the kill at ~frame 8 955)
         INB=in_bossn2.txt TPB=tp_bossn.txt lock bash boss2.sh $T3 $V $R 900 SOTC_FRAME_LOG_ALL=1 SOTC_PF13_CHECK=1 SOTC_PF13_PROBE=1;;
   save) q save_$B; bash goal.sh $T3 save save_$B & G=$!
         SAVE_S=900 bash savetest.sh $B save;;
