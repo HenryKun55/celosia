@@ -72,12 +72,50 @@ namespace layout_simple
     }
 
     // ---- the pieces -----------------------------------------------------------------------------------------------------
-    inline Mat4 load(const Block &m, uint32_t a) { return {{m.q(a), m.q(a + 0x10u), m.q(a + 0x20u), m.q(a + 0x30u)}}; }
-    inline void store(const Block &m, uint32_t a, const Mat4 &x)
+    // Round NB44: an array of bone matrices (or the frame's) at a guest address as a host array, read / written a Mat4 at
+    // a time. lq / sq align each row down, so the rows of matrix i at a are those at (a aligned down) + 0x40 i: one host
+    // array when the bytes the loop can touch lie in the block (taken once per array); else (a negative count's wrapping
+    // loop, an array over the block's end) row by row, each masked into the block as lq / sq address it.
+    // the row-by-row path (an array over the block's end, a negative count's wrapping loop): out of line
+    [[gnu::noinline, gnu::cold]] Mat4 rowsAt(uint8_t *base, uint32_t a)
     {
-        for (uint32_t i = 0; i < 4; ++i)
-            m.q(a + 0x10u * i, x.r[i]);
+        const Block m{base};
+        Mat4 x;
+        for (uint32_t r = 0; r < 4; ++r)
+            x.r[r] = m.q(a + 0x10u * r);
+        return x;
     }
+    [[gnu::noinline, gnu::cold]] void putRowsAt(uint8_t *base, uint32_t a, Mat4 x)
+    {
+        const Block m{base};
+        for (uint32_t r = 0; r < 4; ++r)
+            m.q(a + 0x10u * r, x.r[r]);
+    }
+    struct Mats
+    {
+        uint8_t *base;
+        uint32_t a;
+        uint8_t *p; // (a aligned down) in the block, or null
+        PS2_FORCE_INLINE Mats(const Block &g, uint32_t addr, uint64_t bytes)
+            : base(g.base), a(addr), p(bytes <= PS2_RAM_SIZE - (addr & host_kit::kMaskQ) ? g.p<uint8_t>(addr & host_kit::kMaskQ) : nullptr) {}
+        // the matrix at a + off
+        PS2_FORCE_INLINE Mat4 mat(uint32_t off) const
+        {
+            if (__builtin_expect(p == nullptr, 0))
+                return rowsAt(base, a + off);
+            Mat4 x;
+            std::memcpy(&x, p + off, sizeof x);
+            return x;
+        }
+        PS2_FORCE_INLINE void setMat(uint32_t off, const Mat4 &x) const
+        {
+            if (__builtin_expect(p == nullptr, 0))
+                return putRowsAt(base, a + off, x);
+            std::memcpy(p + off, &x, sizeof x);
+        }
+    };
+    // n matrices: the bytes a loop of n can touch (n as the code's 32-bit count)
+    PS2_FORCE_INLINE uint64_t span(uint32_t n) { return static_cast<uint64_t>(n) * 0x40u; }
     // The root matrix: the quaternion's rotation rows into out .. out + 0x20 and the position (w = vf0.w) at out + 0x30;
     // vf4, vf10..vf17 and ACC as the code's VU0 block leaves them.
     template <class A>
@@ -249,9 +287,9 @@ namespace layout_simple
             const uint32_t bones = m.word(o + cls::kPoseMats);
             if (flags & 0x10u)
             {
-                const uint32_t out = m.word(o + cls::kLayout164);
+                const Mats out(m, m.word(o + cls::kLayout164), span(n)), in(m, bones, span(n));
                 for (uint32_t i = 0; i != n; ++i)
-                    store(m, out + i * 0x40u, inverseRigid<A>(load(m, bones + i * 0x40u), vf0));
+                    out.setMat(i * 0x40u, inverseRigid<A>(in.mat(i * 0x40u), vf0));
             }
             flags = m.byte(o + cls::kLayoutFlags);
             if (!(flags & 0x04u))
@@ -259,6 +297,7 @@ namespace layout_simple
             // iosScaleMatrixV(out, in, +0x90) per bone: rows x, y, z times the scale's x, y, z (inline while its site names it)
             const uint32_t scaled = m.word(o + cls::kScaledMats);
             const bool scaleInline = std::is_same_v<A, Neon> || sotc_decomp::jalTarget(m.base, kSiteScale) == kScaleMatrixV;
+            const Mats scaledM(m, scaled, span(n)), bonesM(m, bones, span(n));
             for (uint32_t i = 0; i != n; ++i)
             {
                 const uint32_t out = scaled + i * 0x40u, in = bones + i * 0x40u;
@@ -270,12 +309,12 @@ namespace layout_simple
                 }
                 s.r4 = host_kit::sx(out);
                 s.r5 = host_kit::sx(in);
-                Mat4 b = load(m, in);
+                Mat4 b = bonesM.mat(i * 0x40u);
                 const V k = m.q(o + cls::kScale);
                 b.r[0] = A::template mul<0, 0>(b.r[0], host_kit::bc<0>(k));
                 b.r[1] = A::template mul<0, 0>(b.r[1], host_kit::bc<1>(k));
                 b.r[2] = A::template mul<0, 0>(b.r[2], host_kit::bc<2>(k));
-                store(m, out, b);
+                scaledM.setMat(i * 0x40u, b);
                 for (int r = 0; r < 4; ++r)
                     s.vf[14 + r] = b.r[r];
                 s.vf[8] = k;
@@ -285,12 +324,13 @@ namespace layout_simple
             {
                 const uint32_t out = m.word(o + cls::kLayout16C), local = m.word(o + 0x168u);
                 scaleMatrix<A>(m, e, kSiteScaleM1, sp, o + 0xB0u, s);
-                const Mat4 sm = load(m, sp);
+                const Mats frame(m, sp, 0x120u), outM(m, out, span(n)), localM(m, local, span(n));
+                const Mat4 sm = frame.mat(0u);
                 for (uint32_t i = 0; i != n; ++i)
                 {
-                    const Mat4 t = mul<A>(sm, load(m, local + i * 0x40u));
-                    store(m, sp + 0x40u, t);
-                    store(m, out + i * 0x40u, mul<A>(load(m, scaled + i * 0x40u), t));
+                    const Mat4 t = mul<A>(sm, localM.mat(i * 0x40u));
+                    frame.setMat(0x40u, t);
+                    outM.setMat(i * 0x40u, mul<A>(scaledM.mat(i * 0x40u), t));
                 }
                 flags = m.byte(o + cls::kLayoutFlags);
             }
@@ -307,14 +347,15 @@ namespace layout_simple
                 s.vf[6] = v6;
             }
             scaleMatrix<A>(m, e, kSiteScaleM2, sp + 0x40u, sp + 0x80u, s);
-            const Mat4 sm = load(m, sp + 0x40u);
+            const Mats frame(m, sp, 0x120u), outM(m, out, span(n)), localM(m, local, span(n)), invM(m, inverses, span(n));
+            const Mat4 sm = frame.mat(0x40u);
             for (uint32_t i = 0; i != n; ++i)
             {
-                const Mat4 t = mul<A>(sm, load(m, inverses + i * 0x40u));
-                const Mat4 inv = inverseRigid<A>(load(m, local + i * 0x40u), vf0);
-                store(m, sp + 0xA0u, t);
-                store(m, sp + 0xE0u, inv);
-                store(m, out + i * 0x40u, mul<A>(inv, t));
+                const Mat4 t = mul<A>(sm, invM.mat(i * 0x40u));
+                const Mat4 inv = inverseRigid<A>(localM.mat(i * 0x40u), vf0);
+                frame.setMat(0xA0u, t);
+                frame.setMat(0xE0u, inv);
+                outM.setMat(i * 0x40u, mul<A>(inv, t));
             }
         } while (false);
 
