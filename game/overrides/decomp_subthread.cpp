@@ -113,6 +113,30 @@ namespace decomp_subthread
 #endif
     }
 
+    // Round PERF1 (docs/perf1.md): a sleeping sub-thread's host frames (~0.6-1.6 KB, ~80 copies in and 80 out a game frame
+    // in the world) copied with NEON here: the runtime's memcpy hands anything over 512 bytes to sceClibMemcpy, a call into
+    // another module (in Vita3K an HLE trap: sceClibMemcpy from host::run was 2.6% of the game thread). The same bytes.
+    __attribute__((always_inline)) inline void copyFrames(uint8_t *d, const uint8_t *s, size_t n)
+    {
+#if defined(__ARM_NEON) || defined(__ARM_NEON__)
+        for (; n >= 64u; n -= 64u, d += 64u, s += 64u)
+        {
+            __builtin_prefetch(s + 256);
+            const uint8x16_t a = vld1q_u8(s), b = vld1q_u8(s + 16), c = vld1q_u8(s + 32), e = vld1q_u8(s + 48);
+            vst1q_u8(d, a);
+            vst1q_u8(d + 16, b);
+            vst1q_u8(d + 32, c);
+            vst1q_u8(d + 48, e);
+        }
+        for (; n >= 16u; n -= 16u, d += 16u, s += 16u)
+            vst1q_u8(d, vld1q_u8(s));
+        for (; n; --n)
+            *d++ = *s++;
+#else
+        std::memcpy(d, s, n);
+#endif
+    }
+
     // The 0x2c0 frame at f (16-byte aligned): f0-f31 at 0, the GPRs at 0x80 +
     // 16 r (v0..t9 and fp), hi / lo / sa / hi1 / lo1 from 0x280. v0 is the
     // recompiled code's scratch: its value in the frame is f31's word, it
@@ -406,7 +430,7 @@ namespace decomp_subthread
                 f = &it->second;
             if (f && f->pc == ctx->pc && f->sp == sp)
             {
-                std::memcpy(reinterpret_cast<void *>(f->hostSp), f->bytes.data(), f->bytes.size());
+                copyFrames(reinterpret_cast<uint8_t *>(f->hostSp), f->bytes.data(), f->bytes.size());
                 g_sub = f->hostSp;
             }
             else
@@ -439,7 +463,9 @@ namespace decomp_subthread
             const size_t bytes = reinterpret_cast<uintptr_t>(top) - g_sub;
             if (bytes > g_bytesMax)
                 g_bytesMax = bytes;
-            f->bytes.assign(reinterpret_cast<const uint8_t *>(g_sub), reinterpret_cast<const uint8_t *>(top));
+            if (f->bytes.size() != bytes)
+                f->bytes.resize(bytes);
+            copyFrames(f->bytes.data(), reinterpret_cast<const uint8_t *>(g_sub), bytes);
         }
     }
 

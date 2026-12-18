@@ -1075,6 +1075,43 @@ extern "C" PS2X_NO_LIBCALL void *memset(void *dst, int ch, size_t n)
         *d++ = static_cast<uint8_t>(ch);
     return dst;
 }
+// Round PERF1 (docs/perf1.md): memcmp. newlib's (the Vita's) compares a word at a time only when both pointers are
+// word-aligned, else a byte at a time, and the word loop is ~8 instructions for 4 bytes (Vita3K's sampler: 1.7% of the
+// game thread, the collision's struct and list compares). Here 64, then 16 bytes a step with NEON (one NEON -> core
+// move a step: the A9 stalls on those), then newlib's word loop when both are aligned; at the first step that differs,
+// the next loops find the first differing byte and return the same value as newlib's: that byte of a minus that byte
+// of b, both unsigned. tools/perf1_memcmp_check.py: the same results as newlib's algorithm.
+static inline bool same16(uint8x16_t e)
+{
+    const uint8x8_t m = vand_u8(vget_low_u8(e), vget_high_u8(e));
+    return vget_lane_u32(vreinterpret_u32_u8(vpmin_u8(m, m)), 0) == 0xFFFFFFFFu;
+}
+extern "C" PS2X_NO_LIBCALL int memcmp(const void *a, const void *b, size_t n)
+{
+    const uint8_t *p = static_cast<const uint8_t *>(a), *q = static_cast<const uint8_t *>(b);
+    for (; n >= 64u; n -= 64u, p += 64u, q += 64u)
+    {
+        const uint8x16_t e0 = vceqq_u8(vld1q_u8(p), vld1q_u8(q)), e1 = vceqq_u8(vld1q_u8(p + 16), vld1q_u8(q + 16));
+        const uint8x16_t e2 = vceqq_u8(vld1q_u8(p + 32), vld1q_u8(q + 32)), e3 = vceqq_u8(vld1q_u8(p + 48), vld1q_u8(q + 48));
+        if (!same16(vandq_u8(vandq_u8(e0, e1), vandq_u8(e2, e3))))
+            break; // (a difference in these 64: the loops below find it)
+    }
+    for (; n >= 16u; n -= 16u, p += 16u, q += 16u)
+        if (!same16(vceqq_u8(vld1q_u8(p), vld1q_u8(q))))
+            break;
+    if (n >= 4u && ((reinterpret_cast<uintptr_t>(p) | reinterpret_cast<uintptr_t>(q)) & 3u) == 0u)
+        for (uint32_t x, y; n >= 4u; n -= 4u, p += 4u, q += 4u)
+        {
+            __builtin_memcpy(&x, p, 4);
+            __builtin_memcpy(&y, q, 4);
+            if (x != y)
+                break;
+        }
+    for (; n; --n, ++p, ++q)
+        if (*p != *q)
+            return static_cast<int>(*p) - static_cast<int>(*q);
+    return 0;
+}
 
 // Round 50: the unwinder's table lookup. The EE scheduler switches guest
 // threads by throwing EeDispatcherTransfer up to its dispatcher (a WaitSema
