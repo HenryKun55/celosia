@@ -41,8 +41,7 @@
 
 namespace pose82
 {
-    bool motionMatrix(uint8_t *block, R5900Context *c, PS2Runtime *rt);
-    void after(uint8_t *block);
+    bool motionMatrix(uint8_t *block, R5900Context *c, PS2Runtime *rt); // (bone_pose.cpp)
 }
 namespace s3chara
 {
@@ -414,7 +413,6 @@ namespace motion_matrix
             noQuats(t, g);
         else
             pose(t, g, t.rt->memory().getVU0Data());
-        pose82::after(t.block);
     }
 
     void getMotionMatrix(uint8_t *block, R5900Context *c, PS2Runtime *rt)
