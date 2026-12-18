@@ -29,7 +29,8 @@
 // it parks the thread's coroutine) at the original's jal, then taken. Released: depth down; 0: owner -1 and SignalSema
 // as the original's tail jump (the caller's ra and sp).
 // What the callers see (nb_abi, tools/nb32kit/abi_q.py): only isysGetGroupSrhNext's v0 is read (open_letter_post's v0 is
-// kept anyway); no frame, saved registers, LO / HI or scratch registers are written. The guest callees get the
+// kept anyway); no frame, saved registers or LO / HI are written, scratch registers only by isysObjDeleteUnLock (v0 / v1 / a1 as
+// the original, round MG6). The guest callees get the
 // original's return addresses and stack pointers.
 // Proof: tools/nb41_isys_check.py (the old file's bodies, with the generated isysDeleteGroupAllObj behind its fall-back).
 #include "host_kit.h"
@@ -117,12 +118,21 @@ namespace isys_objects
     }
 
     // ---- isysObjDeleteUnLock ------------------------------------------------------------------------------------------
-    void objDeleteUnLock(uint8_t *block, R5900Context *c, PS2Runtime *)
+    // Round MG6: v0 (the new count bits), v1 (0x1ffff) and a1 (the word written) as the original leaves them, the same
+    // registers PF13's direct body (pf13_bodies.h isysObjDeleteUnLock) writes, so SOTC_PF13_CHECK compares 0 differ here.
+    // (v1 is not provably dead: at its one caller (iosDlSwap, ra 0x1bffd8) it reaches isysGroupForNextForce, whose empty-group
+    // return leaves v1 as it came, and goes on past the loop; docs/decomp_mg6.md.)
+    void objDeleteUnLock(uint8_t *block, R5900Context *c, PS2Runtime *rt)
     {
+        const Thread t{block, c, rt};
         const Block g{block};
-        const uint32_t flags = GPR_U32(c, 4) + 8u, w = g.word(flags);
-        g.word(flags, (w & 0x0001FFFFu) | (((w >> 17) - 1u) << 17));
-        c->pc = GPR_U32(c, 31);
+        const uint32_t flags = t.get32(4) + 8u, w = g.word(flags);
+        const uint32_t count = ((w >> 17) - 1u) << 17, word = (w & 0x0001FFFFu) | count;
+        g.word(flags, word);
+        t.set(2, count);
+        t.set(3, 0x0001FFFFu);
+        t.set(5, word);
+        c->pc = t.get32(31);
     }
 
     // ---- kernel_sub_001BF590: the display list's buffer reset ---------------------------------------------------------

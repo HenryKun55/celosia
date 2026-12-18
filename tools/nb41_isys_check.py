@@ -503,6 +503,7 @@ static void after(const R5900Context &c, int fn)
     L.push_back(c.pc);
     for (int r : {16, 17, 18, 19, 20, 21, 22, 23, 28, 29, 30, 31}) { uint64_t w[2]; std::memcpy(w, &c.r[r], 16); L.push_back(w[0]); L.push_back(w[1]); }
     if (fn == 3 || fn == 4) { uint64_t w[2]; std::memcpy(w, &c.r[2], 16); L.push_back(w[0]); }
+    if (fn == 1) for (int r : {2, 3, 5}) { uint64_t w[2]; std::memcpy(w, &c.r[r], 16); L.push_back(w[0]); L.push_back(w[1]); } // (round MG6: isysObjDeleteUnLock's v0 / v1 / a1, the native now writes them as the old body)
     for (int f = 0; f < 32; ++f) L.push_back(fbits(c.f[f]));
     for (int v = 0; v < 32; ++v) { uint64_t w[2]; std::memcpy(w, &c.vu0_vf[v], 16); L.push_back(w[0] ^ (w[1] << 1)); }
 }
