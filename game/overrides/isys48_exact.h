@@ -1,5 +1,5 @@
 // isys48_exact.h (round NB21): five isys lock / delete functions as their MIPS does them. They replaced round 48's natives
-// in decomp_isys48.cpp and the recompiled functions behind them (the lock another thread's: the original waits; a block
+// in decomp_isys48.cpp (now isys_objects.cpp) and the recompiled functions behind them (the lock another thread's: the original waits; a block
 // after the pre-delete callback; SOTC_ISYS=0):
 //   isysObjWaitSema (0x1c7a18) / isysObjSignalSema (0x1c7a90): the isys lock alone;
 //   isysGroupForFirstForce (0x1c7260, a0 the group): the group's first link whatever its state (v0, 0 none), its object's

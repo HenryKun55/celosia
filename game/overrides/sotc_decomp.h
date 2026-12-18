@@ -257,7 +257,7 @@ namespace sotc_decomp
 
     // GAMECORE.XFF has started (sotc_overrides.cpp's entry hook). Before it,
     // module placement depends on the boot's guest timing: natives that skip
-    // EE cycles there move the modules (decomp_reloc.cpp).
+    // EE cycles there move the modules (module_reloc.cpp).
     bool gamecoreEntered();
 
     // callGuest's rare parts, out of line: the callee left with pc on a
@@ -503,14 +503,11 @@ namespace sotc_decomp
         kColl115,     // round 115: the segment test's walk and leaves on host-format collision data (coll115.h; seg80's reuse off with it)
         kSym120,      // round 120: the module system's symbol resolution (sheetMgrResolve, the imports' retry, the hash lookups) as A9 code (exact; decomp_sym120)
         kHeap120,     // round 120: the game heap's allocator (malloc's block search and split, the free lists) as A9 code (exact; decomp_heap120)
-        kQuat122,     // round 122: the boot ELF's quaternion / arc helpers as plain float code (not bit-exact; decomp_char122)
-        kKeys122,     // round 122: the motions' per-frame keys as host code (not bit-exact; decomp_char122)
+        kQuat122,     // round 122: the boot ELF's quaternion / arc helpers as plain float code (not bit-exact; quat_core.cpp)
         kObj125,      // round 125: ClipCollisionDirectCallBack's object / part loop in host locals and plain floats (port, not exact; decomp_collision)
         kScroll127,   // round 127: the model hooks' texture scroll row addresses kept across frames per plan, checked by their chains (exact; sotc_native)
         kGeo126,      // round 126: the geometry pointers' position / quaternion getters and their quaternion helpers as host code (port; decomp_cam126)
         kPf134,       // round 134: cache lines asked for ahead (PLD) where the console waits on memory: the sub-threads' register frames, the segment tests' next objects (exact; decomp_subthread, decomp_collision)
-        kKey136,      // round 136: GetMotionIntFrame's keys decoded as host code (round 122's decodeKey), no curveEval guest calls (not bit-exact: keys122's tolerance; decomp_motionframe, decomp_char122)
-        kEuler136,    // round 136: GetEulerYXZFromQuaternion in plain floats (not bit-exact: quat122's tolerance; decomp_quat, decomp_char122)
         kPf135,       // round 135: cache lines asked for ahead in the finder leaf's boundary scan (the next surfaces' records and flags) and obj125's part loop (the next part's record and matrix) (exact; decomp_collision)
         kSub139,      // round 139: the sub-threads' register frames keep only the registers that live across the switch (the ABI's callee-saved, v0's lo1, the waker's a0-a3) (port; decomp_subthread)
         kRnd139, // round 139: iosGetRandom's VU0 R steps in a host register (exact; decomp_r139)
@@ -605,8 +602,8 @@ namespace sotc_decomp
                    // for the A9 (the pose's normalisations, the node quaternions, the root blend's bones; w2_chara.h, docs/decomp_w2.md)
         kSwitchCount
     };
-    inline const char *const kSwitchEnv[kSwitchCount] = {"SOTC_CAMCOLL", "SOTC_COLLPROBE", "SOTC_MOTION", "SOTC_LEAVES", "SOTC_HOTLIST", "SOTC_HOTLIST44", "SOTC_HOTLIST46", "SOTC_HOTLIST47", "SOTC_SCRIPTVM", "SOTC_ISYS", "SOTC_HOTLIST48", "SOTC_FASTNATIVE", "SOTC_FASTNATIVE2", "SOTC_FASTNATIVE3", "SOTC_COLL63", "SOTC_TEX64", "SOTC_WALK67", "SOTC_PREF69", "SOTC_COLL71", "SOTC_SEG80", "SOTC_POSE82", "SOTC_WALK83", "SOTC_PROBE84", "SOTC_JOIN95", "SOTC_DRAW95", "SOTC_LINKS97", "SOTC_PATH97", "SOTC_PLAN97", "SOTC_WALK101", "SOTC_SKIN101", "SOTC_LEAF101", "SOTC_OBJ101", "SOTC_SW102", "SOTC_SOLID103", "SOTC_GRP106", "SOTC_AI106", "SOTC_COLL115", "SOTC_SYM120", "SOTC_HEAP120", "SOTC_QUAT122", "SOTC_KEYS122", "SOTC_OBJ125", "SOTC_SCROLL127", "SOTC_GEO126", "SOTC_PF134", "SOTC_KEY136", "SOTC_EULER136", "SOTC_PF135", "SOTC_SUB139", "SOTC_RND139", "SOTC_GC139", "SOTC_SORT140", "SOTC_PF141", "SOTC_PFC141", "SOTC_LIFTD1", "SOTC_LIFTD2", "SOTC_LIFTD3", "SOTC_LIFTD4", "SOTC_LIFTD5", "SOTC_LIFTD6", "SOTC_LIFTD7", "SOTC_LIFTD8", "SOTC_LIFTD9", "SOTC_LIFTD10", "SOTC_LIFTD11", "SOTC_LIFTD12", "SOTC_LIFTD13", "SOTC_LIFTD14", "SOTC_LIFTD15", "SOTC_LIFTD16", "SOTC_LIFTD17", "SOTC_LIFTD18", "SOTC_LIFTD20", "SOTC_LIFTALT", "SOTC_S2COLL", "SOTC_S3CHARA", "SOTC_A9CMP", "SOTC_S4DISP", "SOTC_A9SWEEP", "SOTC_S6COLL", "SOTC_S9RT", "SOTC_S10DRAW", "SOTC_S11RT", "SOTC_N5SCHED", "SOTC_N3DIRECT", "SOTC_R1SORT", "SOTC_N6NOCHK", "SOTC_N4NATIVE", "SOTC_DC1MOT", "SOTC_A1TYPED", "SOTC_A2TYPED", "SOTC_A3TYPED", "SOTC_A4TYPED", "SOTC_A5TYPED", "SOTC_A6TYPED", "SOTC_A7TYPED", "SOTC_A8TYPED", "SOTC_A9TYPED", "SOTC_A10TYPED", "SOTC_A11TYPED", "SOTC_D1NATIVE", "SOTC_W2"};
-    inline signed char g_switch[kSwitchCount] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, -1, -1, -1, -1, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}; // -1: not read yet (kA9Sweep: 0, off, until a9sweep::init reads it; kN5Sched: 0 until sotc_native's init reads SOTC_N5SCHED)
+    inline const char *const kSwitchEnv[kSwitchCount] = {"SOTC_CAMCOLL", "SOTC_COLLPROBE", "SOTC_MOTION", "SOTC_LEAVES", "SOTC_HOTLIST", "SOTC_HOTLIST44", "SOTC_HOTLIST46", "SOTC_HOTLIST47", "SOTC_SCRIPTVM", "SOTC_ISYS", "SOTC_HOTLIST48", "SOTC_FASTNATIVE", "SOTC_FASTNATIVE2", "SOTC_FASTNATIVE3", "SOTC_COLL63", "SOTC_TEX64", "SOTC_WALK67", "SOTC_PREF69", "SOTC_COLL71", "SOTC_SEG80", "SOTC_POSE82", "SOTC_WALK83", "SOTC_PROBE84", "SOTC_JOIN95", "SOTC_DRAW95", "SOTC_LINKS97", "SOTC_PATH97", "SOTC_PLAN97", "SOTC_WALK101", "SOTC_SKIN101", "SOTC_LEAF101", "SOTC_OBJ101", "SOTC_SW102", "SOTC_SOLID103", "SOTC_GRP106", "SOTC_AI106", "SOTC_COLL115", "SOTC_SYM120", "SOTC_HEAP120", "SOTC_QUAT122", "SOTC_OBJ125", "SOTC_SCROLL127", "SOTC_GEO126", "SOTC_PF134", "SOTC_PF135", "SOTC_SUB139", "SOTC_RND139", "SOTC_GC139", "SOTC_SORT140", "SOTC_PF141", "SOTC_PFC141", "SOTC_LIFTD1", "SOTC_LIFTD2", "SOTC_LIFTD3", "SOTC_LIFTD4", "SOTC_LIFTD5", "SOTC_LIFTD6", "SOTC_LIFTD7", "SOTC_LIFTD8", "SOTC_LIFTD9", "SOTC_LIFTD10", "SOTC_LIFTD11", "SOTC_LIFTD12", "SOTC_LIFTD13", "SOTC_LIFTD14", "SOTC_LIFTD15", "SOTC_LIFTD16", "SOTC_LIFTD17", "SOTC_LIFTD18", "SOTC_LIFTD20", "SOTC_LIFTALT", "SOTC_S2COLL", "SOTC_S3CHARA", "SOTC_A9CMP", "SOTC_S4DISP", "SOTC_A9SWEEP", "SOTC_S6COLL", "SOTC_S9RT", "SOTC_S10DRAW", "SOTC_S11RT", "SOTC_N5SCHED", "SOTC_N3DIRECT", "SOTC_R1SORT", "SOTC_N6NOCHK", "SOTC_N4NATIVE", "SOTC_DC1MOT", "SOTC_A1TYPED", "SOTC_A2TYPED", "SOTC_A3TYPED", "SOTC_A4TYPED", "SOTC_A5TYPED", "SOTC_A6TYPED", "SOTC_A7TYPED", "SOTC_A8TYPED", "SOTC_A9TYPED", "SOTC_A10TYPED", "SOTC_A11TYPED", "SOTC_D1NATIVE", "SOTC_W2"};
+    inline signed char g_switch[kSwitchCount] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, -1, -1, -1, -1, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}; // -1: not read yet (kA9Sweep: 0, off, until a9sweep::init reads it; kN5Sched: 0 until sotc_native's init reads SOTC_N5SCHED)
     inline bool switchOn(int which)
     {
         signed char v = g_switch[which];
@@ -632,7 +629,7 @@ namespace sotc_decomp
             // slower with them (route 6 -0.2, riding -0.5..+0.14: the largest riding run +0.14); the console's A/B (env-console) decides.
             // Round 122: gaze122 off unless SOTC_GAZE122=1: its checks found calls (~1 in 300 riding) where the old path
             // leaves the neck / head nodes unchanged and the new one turns them by the gaze (0.2-6 deg); not traced yet.
-            // cloth122, quat122 and keys122 on (SOTC_<name>=0 off): within their checks' tolerances, a win in the A/B.
+            // cloth122, quat122 and keys122 on (SOTC_<name>=0 off; NB42: only quat122 is still a switch): within their checks' tolerances, a win in the A/B.
             // Round 128: texr128 off unless SOTC_TEXR128=1: exact (0 differ) but its per-node checks cost Vita3K, which has no
             // memory latency for the independent loads to hide (sampler 0.53 -> 1.00%); the console's A/B decides.
             // Round 126: geo126 on (SOTC_GEO126=0 off): within its checks' tolerances, a win in the sampler.
@@ -651,7 +648,7 @@ namespace sotc_decomp
             // console (r129/p1) Wander loaded under the ground and moved only by jumping; SOTC_CTL126=0 fixes both.
             // Round 136: pose136 off unless SOTC_POSE136=1: exact (checks: 0 bones differ in ~1.7 M), but its kept bones
             // (17-43% of them) do not pay for the kept arrays' stores and compares (Vita3K host sampler: the pose 1.19 -> 1.22%
-            // of the game thread); the console's A/B (env-console turns it on) decides. key136 and euler136 on (SOTC_<name>=0 off).
+            // of the game thread); the console's A/B (env-console turns it on) decides. key136 and euler136 on (removed as switches in NB42: no reader left).
             // Round S12: s12draw off unless SOTC_S12DRAW=1: exact (checks: 0 differences) but about even riding (the frame
             // time's A/B +0.30 / +0.15 ms, +0.11 / -0.08, below z 2; the sampler: the new quad path 99-101% of the old).
             // Round S14: s14hook off unless SOTC_S14HOOK=1: exact (checks: 0 differences in 306 575 palettes taken) but even in the
@@ -751,9 +748,9 @@ namespace sotc_decomp
     inline bool hotList47On() { return switchOn(kHotList47); }
     // Round 48's subsystems: the script system (the sub-threads' frame end,
     // scrRun / scrRunM, the SCR data interpreter execSCRBaseFunc and its hot
-    // opcodes, a script body; decomp_scriptvm*.cpp) and the isys object
+    // opcodes, a script body; script_frame.cpp and the scr_* files) and the isys object
     // lifetime (the group deletes, the display list swap, the letters;
-    // decomp_isys48.cpp), and the rest of round 48's list (decomp_hot48*.cpp).
+    // isys_objects.cpp), and the rest of round 48's list (decomp_hot48*.cpp).
     // SOTC_SCRIPTVM=0 / SOTC_ISYS=0 / SOTC_HOTLIST48=0 put the recompiled code
     // back (read at first use; a coroutine native checks it at its entry and
     // at each resume label too).

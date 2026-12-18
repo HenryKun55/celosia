@@ -347,7 +347,7 @@ namespace sotc_worker
             }
         }
 
-        // The isys kernel's natives (decomp_isys.cpp, decomp_isys48.cpp: the
+        // The isys kernel's natives (decomp_isys.cpp, isys_objects.cpp: the
         // object locks, the groups' links) call the EE kernel straight
         // (ps2_syscalls::GetThreadId / PollSema, the scheduler): on the worker
         // their recompiled code runs instead, whose kernel calls come here.

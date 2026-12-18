@@ -14,7 +14,7 @@
 // SOTC_READ_CENSUS=tex on the Mac: every load of the generated code from the
 // bytes the loop writes, from texReset's return to its next call, 9 000
 // frames of the attract demo): texTransRequest, texResetVRAMRequest,
-// texTransResolve (its records: decomp_hot46f), texInitialize / texDelete,
+// texTransResolve (its records: tex_records.cpp), texInitialize / texDelete,
 // and at a load the module loader (RelocateElfInfoHeader, DecodeSection,
 // isysMoveModuleObj). The first read comes 0.4-0.8 ms after texReset on the
 // Mac (median ~0.7 ms), at the display walk's first sprite: between them the
