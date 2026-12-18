@@ -102,6 +102,16 @@ LT0 = {int(l.split()[0], 16) for l in open(os.environ['ZL7_NEW']) if l.strip() a
 # fin(a) * 0.7f gave -0.7 FLT_MAX where the recompiled body clamps the host's NaN to -FLT_MAX (gamecore_sub_0133CBE8, InitCharacterObj), and
 # fin() then compare / subtract took manager_sub_010D1100's other branch. 0 (default): as before
 RAWF = (LT0 if os.environ.get('ZL7_LT0', '1') == '1' else {int(l.split()[0], 16) for l in open(os.environ['ZL7_NEW']) if l.strip() and l[0] != '#'}) & EXACT if os.environ.get('ZL9_RAWF') == '1' and os.environ.get('ZL7_NEW') else set()
+# round ZL12 (docs/decomp_zl12.md section 2): ZL12_EXACT=<file>[,<file>...] (hex addresses): these functions are written with every exactness
+# rule the generator has (ZL2_EXACT's padd / psub, ZL9_RAWF's xadd / xsub / xmul / compares on the raw words, ZL7_LT0's low-word sign tests,
+# ZL7_VUX's nb_vx.h lane arithmetic), without being ZL7_NEW candidates (their callers' text is unchanged). ZL11's real calls found natives
+# whose plain C float arithmetic (an add of opposite signs without the PS2 adder's operand alignment, fin() before a product) differs from
+# the recompiled body by one unit in the last place, and more where it feeds a compare.
+ZL12 = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL12_EXACT', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}
+EXACT |= ZL12
+LT0 |= ZL12
+RAWF |= ZL12
+VUX |= ZL12
 
 
 def ends(body):

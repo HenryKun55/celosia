@@ -330,8 +330,18 @@ static uint32_t g_sp = 0x1F00000u; // the native side's stack for callees that g
 static uint64_t g_outside = 0;
 static uint32_t g_outAddr = 0;
 uint64_t g_unaligned = 0;
+// round ZL12 (docs/decomp_zl12.md): the program's code segments (the ELF's executable PT_LOADs), kept apart. A recompiled body reads some of its
+// own instructions at run time (`_dynInsn = READ32(<its address>)`: a lui / addiu whose immediate the loader may relocate); a recorded call's
+// RAM is its window's dump plus the pages the NATIVE touched, and a dump taken before the module was loaded (the first window) holds zeros
+// there: the recompiled side then built address 0 (GetStageContext's lq of 0x1E0FD0 read 0 instead of (0, 0, 0, 1)). Reads inside a code
+// segment come from the ELF image on both sides (the game never writes its code). NBUT_CODE=0: the old reading.
+static uint32_t g_codeN = 0, g_codeLo[16], g_codeHi[16];
+static uint8_t *g_code = nullptr;
 static uint8_t *where(uint8_t *rdram, uint32_t a, uint32_t n)
 {
+    for (uint32_t i = 0; i < g_codeN; ++i)
+        if (a - g_codeLo[i] < g_codeHi[i] - g_codeLo[i] && a + n <= g_codeHi[i])
+            return g_code + a;
     if (a - 0x70000000u < 0x4000u && a - 0x70000000u + n <= 0x4000u)
         return g_outAddr = g_outside++ ? g_outAddr : a, g_spr + (a - 0x70000000u);
     if (a - 0x10000000u < 0x3000000u)
@@ -501,6 +511,13 @@ static void loadElf(const char *path, uint8_t *ram)
         uint32_t p[8];
         std::fseek(f, ph + 32 * i, SEEK_SET); std::fread(p, 4, 8, f);
         if (p[0] == 1) { std::fseek(f, p[1], SEEK_SET); std::fread(ram + p[2], 1, p[4], f); }
+        static const bool code = [] { const char *e = std::getenv("NBUT_CODE"); return !(e && e[0] == '0'); }(); // (round ZL12)
+        if (code && p[0] == 1 && (p[6] & 1) && g_codeN < 16)
+        {
+            if (!g_code) g_code = (uint8_t *)std::calloc(1, kRam);
+            std::fseek(f, p[1], SEEK_SET); std::fread(g_code + p[2], 1, p[4], f);
+            g_codeLo[g_codeN] = p[2]; g_codeHi[g_codeN] = p[2] + p[4]; ++g_codeN;
+        }
     }
     std::fclose(f);
 }
@@ -528,6 +545,7 @@ static const bool g_wide = [] { const char *e = std::getenv("NBUT_WIDE"); return
 // (and its direct native callees', and the first word at each g::a_ address it names)
 // values (0, 1, small numbers, -1, floats, pointer-like words), the same on both sides: the branches on game state get walked
 static const bool g_glob = [] { const char *e = std::getenv("NBUT_GLOB"); return e && e[0] == '1'; }();
+static bool g_alldiffBad = false; // (round ZL12: NBUT_ALLDIFF)
 static const bool g_fedge = [] { const char *e = std::getenv("NBUT_FEDGE"); return e && e[0] == '1'; }(); // (round ZL8)
 static const bool g_mag = [] { const char *e = std::getenv("NBUT_MAG"); return e && e[0] == '1'; }(); // (round ZL6)
 // round ZL6 (docs/decomp_zl6.md section 3): NBUT_STR=1: half the synthetic calls get text in two argument registers (the same bytes on both
@@ -763,8 +781,20 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
                 const uint32_t ad = i * 8 + 4 * h, p = ((const uint32_t *)A)[ad / 4], q = ((const uint32_t *)B)[ad / 4];
                 if (p == q || (ad >= lo && ad < sp) || (ad >= 0xD0000u && ad < 0xF0000u)) continue;
                 if (closeF(p, q, st.maxrel)) { ++st.fdiff; continue; }
+                static const int alldiff = [] { const char *e = std::getenv("NBUT_ALLDIFF"); return e ? std::atoi(e) : 0; }(); // (round ZL12, debug: the first N differing words of a call)
+                if (alldiff > 0 && verbose)
+                {
+                    static int shown = 0;
+                    if (shown < alldiff) { ++shown; std::printf("DIFF %08x %s call %d: memory at %08x: generated %08x native %08x (sp %08x)\n", fn.addr, fn.name, it, ad, p, q, sp); }
+                    if (!why) why = "memory", w = ad, x = p, y = q;
+                    why = nullptr; // (keep walking; the verdict is set after the loop)
+                    st.fdiff += 0;
+                    g_alldiffBad = true;
+                    continue;
+                }
                 why = "memory", w = ad, x = p, y = q;
             }
+    if (g_alldiffBad) { g_alldiffBad = false; if (!why) why = "memory"; }
     if (why)
     {
         ++st.bad;
@@ -943,6 +973,17 @@ int main(int argc, char **argv)
                         std::fseek(f, e.off, SEEK_SET);
                         std::fread(h, 4, 8, f);
                         R5900Context c; std::fread(&c, 1, sizeof c, f);
+                        // round ZL12 (docs/decomp_zl12.md): VU0's vf0 is wired to (0, 0, 0, 1). A recorded register file can hold another
+                        // vf0 (the copy pf12::ctx() gave the recorder); the generated body reads it from the context, the native knows the
+                        // constant. NBUT_VF0=0: the recorded vf0 as it is (round ZL11's replay)
+                        {
+                            static const bool fix = [] { const char *e = std::getenv("NBUT_VF0"); return !(e && e[0] == '0'); }();
+                            static int said = 0;
+                            alignas(16) float v[4]; std::memcpy(v, &c.vu0_vf[0], 16);
+                            if (!(v[0] == 0.0f && v[1] == 0.0f && v[2] == 0.0f && v[3] == 1.0f) && said++ < 3)
+                                std::printf("VF0 %08x %s real call %zu: recorded vf0 %g %g %g %g%s\n", fn.addr, fn.name, q, v[0], v[1], v[2], v[3], fix ? " (set to 0 0 0 1)" : "");
+                            if (fix) c.vu0_vf[0] = _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f);
+                        }
                         if (e.dump != curDump) { std::memcpy(cur, dm, kRam); curDump = e.dump; prev.clear(); g_fastImg = nullptr; }
                         else for (uint32_t p : prev) std::memcpy(cur + (size_t)p * pg, dm + (size_t)p * pg, pg);
                         now.clear();

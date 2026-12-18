@@ -13,6 +13,7 @@ from nb_abi import G, H, F, FCC, FACC, HI, LO, HI1, LO1, SA, bit, s16
 
 # round ZL7 (docs/decomp_zl7.md section 2): the functions of ZL7_VUX (nb_decomp.py reads the same files): their VU0 operations for nb_vx.h
 VUX = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL7_VUX', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}
+VUX |= {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL12_EXACT', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}  # (round ZL12: nb_decomp.py ZL12_EXACT)
 
 M32, M64 = 0xFFFFFFFF, 0xFFFFFFFFFFFFFFFF
 
