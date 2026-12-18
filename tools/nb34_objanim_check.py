@@ -916,4 +916,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    # NB40: obj_anim.cpp folded y3_objanim.cpp in (key_sample.h's cores): this proof's build no longer matches the tree.
+    # The module stays for its helpers (run_all, STUB_H, SOTC_DECOMP_STUB, OTHER_STUBS, DRIVER, sse: every later checker
+    # imports it); obj_anim.cpp's proof is tools/nb40_objanim_check.py.
+    sys.exit('nb34_objanim_check: superseded by tools/nb40_objanim_check.py (NB40); kept as a helper module')
