@@ -139,7 +139,7 @@ namespace decomp_collision
         std::fprintf(stderr, "[collision] r40: GetCollisionDBPlane %llu (made %llu)\n", (unsigned long long)g_stats.plane.load(), (unsigned long long)g_stats.planeMade.load());
     }
 
-    // Round 63's census (decomp_collcensus.cpp, SOTC_COLL_CENSUS=1): each
+    // Round 63's census hook (its census, decomp_collcensus.cpp, deleted in NB42: never set now): each
     // query's inputs hashed, to count repeats within a frame.
     void (*g_queryNote)(int kind, uint64_t hash) = nullptr;
     inline uint64_t mixHash(uint64_t h, uint64_t v) { return (h ^ v) * 0x100000001B3ull + (h >> 29); }

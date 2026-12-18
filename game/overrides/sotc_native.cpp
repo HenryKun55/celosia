@@ -13917,13 +13917,9 @@ namespace s4disp
 {
     void install(PS2Runtime &runtime);
 }
-namespace decomp_collcensus
+namespace decomp_collision
 {
-    void install(PS2Runtime &runtime);
-}
-namespace decomp_readcensus
-{
-    void install(PS2Runtime &runtime);
+    extern bool g_statsOn;
 }
 namespace decomp_tex64
 {
@@ -13942,8 +13938,7 @@ namespace s8cloth
 // After sotc_decomp::install (the natives at these addresses wrapped too).
 void installSotcNativeLate(PS2Runtime &runtime)
 {
-    decomp_collcensus::install(runtime); // round 63, SOTC_COLL_CENSUS=1
-    decomp_readcensus::install(runtime); // round 64, SOTC_READ_CENSUS=<subsystem> (the Mac)
+    decomp_collision::g_statsOn = ps2_diag::env("SOTC_COLLISION_STATS") != nullptr; // (after the Vita's env.txt; NB42: the round 63 / 64 censuses deleted)
     a1record::install(runtime);          // round A1, SOTC_A1_RECORD=1 (the Mac)
     decomp_tex64::install(runtime);      // round 64: texReset's loop's join sites
     sotc_worker::install(runtime);       // round 91: the guest worker's join sites (the particle / wind module, the loader, the heap's moves)
