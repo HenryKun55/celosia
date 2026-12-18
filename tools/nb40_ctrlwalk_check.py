@@ -71,7 +71,7 @@ MUTANTS = {  # (file, text, replacement)
     12: (F, '            count = tb == 0u || tb == g.word(emptyCount) ? 0 : static_cast<int32_t>(g.word(tb + 0xCu));', '            count = tb == 0u ? 0 : static_cast<int32_t>(g.word(tb + 0xCu));'),
     13: (F, '                mask = a | b;', '                mask = a;'),
     14: (F, '                if (static_cast<int32_t>(g.word(c)) != 1)', '                if (static_cast<int32_t>(g.word(c)) != 2)'),
-    15: (F, '                        const int r = condDirect ? decomp_ctrldef::d3c::condD3Core(dm, obj, s1, s4, c, hot, cb, f0) : -1;', '                        const int r = condDirect ? decomp_ctrldef::d3c::condD3Core(dm, obj, s1, s4, c, !hot, cb, f0) : -1;'),
+    15: (F, '                        const int r = condDirect ? ctrl_cond::condD3Core(dm, obj, s1, s4, c, hot, cb, f0) : -1;', '                        const int r = condDirect ? ctrl_cond::condD3Core(dm, obj, s1, s4, c, !hot, cb, f0) : -1;'),
     16: (F, '                            t.set(7, c);\n                            t.call(kCond', '                            t.set(7, c + 0x30u);\n                            t.call(kCond'),
     17: (F, '                        const bool stop = v0 == 0u || static_cast<int32_t>(g.word(c)) == 1;', '                        const bool stop = static_cast<int32_t>(v0) == 0 || static_cast<int32_t>(g.word(c)) == 1;'),
     18: (F, '                                t.set(7, last);', '                                t.set(7, c);'),
@@ -416,6 +416,12 @@ namespace decomp_ctrldef
             return k < 2 ? -1 : k < 4 ? 0 : k < 7 ? 1 : 2 + (int)r.small(5);
         }
     }
+}
+namespace ctrl_cond
+{
+    bool condD3Ready(PS2Runtime *rt) { return decomp_ctrldef::condD3Ready(rt); }
+    int condD3Core(const d1::Mem &m, uint32_t a0In, uint32_t t0, uint32_t a2, uint32_t c, bool hotList, bool &cBit, uint32_t &f0Bits)
+    { return decomp_ctrldef::d3c::condD3Core(m, a0In, t0, a2, c, hotList, cBit, f0Bits); }
 }
 static uint64_t record(uint8_t *ram, R5900Context *c, uint32_t target, uint32_t ra, uint32_t sp)
 {

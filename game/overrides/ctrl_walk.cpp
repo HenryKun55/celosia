@@ -5,7 +5,7 @@
 // a0 the object, a1 its character class, a2 its control status, a3 "test the mask bits". The class's +0x750 is a handle to
 // the current list of entries (its table's +0xc the count; 16 bytes an entry: four handles). For each entry:
 //   +0  its conditions (0x30 bytes each, up to one whose type is 1): each through manager_sub_010C7B28's host core
-//       (decomp_ctrldef.cpp d3c::condD3Core) while that slot holds its native, else the guest call; the first false one
+//       (ctrl_cond.cpp condD3Core) while that slot holds its native, else the guest call; the first false one
 //       fails the entry;
 //   +4  with a3, a mask bit record: bit *(r + 4) of the status's two masks (+0x1c0 | +0x1c8, read when the list starts);
 //       type 2 (+8): a set bit fails the entry, any other type: a set bit passes it. A pass keeps the bit number;
@@ -27,13 +27,10 @@
 #include "host_kit.h"
 #include "d1_native.h"
 
-namespace decomp_ctrldef
+namespace ctrl_cond // (ctrl_cond.cpp)
 {
     bool condD3Ready(PS2Runtime *runtime);
-    namespace d3c
-    {
-        int condD3Core(const d1::Mem &m, uint32_t a0In, uint32_t t0, uint32_t a2, uint32_t c, bool hotList, bool &cBit, uint32_t &f0Bits);
-    }
+    int condD3Core(const d1::Mem &m, uint32_t a0In, uint32_t t0, uint32_t a2, uint32_t c, bool hotList, bool &cBit, uint32_t &f0Bits);
 }
 
 namespace ctrl_walk
@@ -117,7 +114,7 @@ namespace ctrl_walk
         const uint32_t ra0 = t.get32(31);
         const uint32_t obj = t.get32(4), s1 = t.get32(5), s4 = t.get32(6);
         const bool testMask = t.get32(7) != 0u;
-        const bool condDirect = decomp_ctrldef::condD3Ready(runtime), hot = sotc_decomp::hotListOn();
+        const bool condDirect = ctrl_cond::condD3Ready(runtime), hot = sotc_decomp::hotListOn();
         const d1::Mem dm{rdram};
 
         const uint32_t emptyCount = t.linked(0x010CA2B0u, 0x010CA2B4u), emptyList = t.linked(0x010CA2F8u, 0x010CA2FCu);
@@ -182,7 +179,7 @@ namespace ctrl_walk
                     {
                         bool cb = false;
                         uint32_t f0 = 0u;
-                        const int r = condDirect ? decomp_ctrldef::d3c::condD3Core(dm, obj, s1, s4, c, hot, cb, f0) : -1;
+                        const int r = condDirect ? ctrl_cond::condD3Core(dm, obj, s1, s4, c, hot, cb, f0) : -1;
                         uint64_t v0;
                         if (r < 0)
                         {

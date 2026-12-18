@@ -10,7 +10,7 @@
 //   the bit set fails; any other kind: the bit set passes); passed: RequestCharacterClassAdditionMotionChange(class,
 //   the request's data). A handle resolves as in the motion code (the empty owner: the code's relocated lui / lw pairs).
 //
-// The conditions run through decomp_ctrldef's host core (condD3Core) while manager_sub_010C7B28's slot holds its native;
+// The conditions run through ctrl_cond.cpp's host core (condD3Core) while manager_sub_010C7B28's slot holds its native;
 // a condition that core does not do, or another slot holder, is the guest call.
 //
 // What stays guest-shaped, and why (the condition and the request are called as guest functions):
@@ -25,13 +25,10 @@
 
 #include "runtime/ps2_memory.h"
 
-namespace decomp_ctrldef
+namespace ctrl_cond // (ctrl_cond.cpp)
 {
     bool condD3Ready(PS2Runtime *runtime);
-    namespace d3c
-    {
-        int condD3Core(const d1::Mem &m, uint32_t a0In, uint32_t t0, uint32_t a2, uint32_t c, bool hotList, bool &cBit, uint32_t &f0Bits);
-    }
+    int condD3Core(const d1::Mem &m, uint32_t a0In, uint32_t t0, uint32_t a2, uint32_t c, bool hotList, bool &cBit, uint32_t &f0Bits);
 }
 
 namespace reactions
@@ -93,7 +90,7 @@ namespace reactions
             {
                 const uint32_t emptyRecord = t.linked(0x010C9C20u, 0x010C9C48u), emptyTest = t.linked(0x010C9C20u, 0x010C9CE8u),
                                emptyRequest = t.linked(0x010C9C20u, 0x010C9D78u);
-                const bool direct = decomp_ctrldef::condD3Ready(rt);
+                const bool direct = ctrl_cond::condD3Ready(rt);
                 const d1::Mem m{block};
                 for (int32_t left = count; left != 0; --left, entry += 0x10u)
                 {
@@ -111,7 +108,7 @@ namespace reactions
                             t.set(7, at);
                             bool cb = false;
                             uint32_t f0 = 0u;
-                            const int r = direct ? decomp_ctrldef::d3c::condD3Core(m, object, chara, state, at, true, cb, f0) : -1;
+                            const int r = direct ? ctrl_cond::condD3Core(m, object, chara, state, at, true, cb, f0) : -1;
                             if (r >= 0)
                             {
                                 // the callee's exit as the jal leaves it (its ra / sp: every later call and the exit set those

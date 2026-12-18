@@ -15,7 +15,7 @@
 //     isys group walk, GetScrLwsOriClass, GetLayoutClass) through the function table from the original's frame (sp - 0xb0)
 //     with its return addresses. It leaves what the original leaves where code can see it: v0 (0 / 1), f0 (0, the last value
 //     a compare loaded, or a callee's), fcr31's condition bit (the last compare's), sp / ra (nb_abi: the callers read v0 only).
-//   decomp_ctrldef::d3c::condD3Core (ctrl_walk.cpp's and reactions.cpp's direct calls while the slot holds cond:
+//   ctrl_cond::condD3Core (ctrl_walk.cpp's and reactions.cpp's direct calls while the slot holds cond:
 //     condD3Ready): the cases without a guest call, the abort word or a relocated read; -1 (nothing done) for the others, the
 //     caller then makes the guest call. Its name and signature are the ones those files declare.
 // The float compares are on the operands' bit patterns by FPU_C_OLT_S / OLE_S's key (ps2FpuCompareKey: integer, exact for
@@ -779,27 +779,24 @@ namespace ctrl_cond
     }
 } // namespace ctrl_cond
 
-// The direct entries ctrl_walk.cpp and reactions.cpp declare (their names kept).
-namespace decomp_ctrldef
+// The direct entries ctrl_walk.cpp and reactions.cpp declare.
+namespace ctrl_cond
 {
     // The slot holds cond (the core stands for it).
-    bool condD3Ready(PS2Runtime *runtime) { return sotc_decomp::guestFunction(runtime, ctrl_cond::kCond) == &ctrl_cond::cond; }
-    namespace d3c
+    bool condD3Ready(PS2Runtime *runtime) { return sotc_decomp::guestFunction(runtime, kCond) == &cond; }
+    // One condition: 0 / 1, or -1 (not done here: nothing written). cBit / f0Bits: fcr31's condition bit and f0 as the
+    // function leaves them (set when the result is 0 / 1).
+    int condD3Core(const d1::Mem &m, uint32_t a0In, uint32_t t0, uint32_t a2, uint32_t c, bool, bool &cBit, uint32_t &f0Bits)
     {
-        // One condition: 0 / 1, or -1 (not done here: nothing written). cBit / f0Bits: fcr31's condition bit and f0 as the
-        // function leaves them (set when the result is 0 / 1).
-        int condD3Core(const d1::Mem &m, uint32_t a0In, uint32_t t0, uint32_t a2, uint32_t c, bool, bool &cBit, uint32_t &f0Bits)
+        State st;
+        const int r = evaluate<false>(host_kit::Block{m.base}, st, a0In, t0, a2, c);
+        if (r >= 0)
         {
-            ctrl_cond::State st;
-            const int r = ctrl_cond::evaluate<false>(host_kit::Block{m.base}, st, a0In, t0, a2, c);
-            if (r >= 0)
-            {
-                cBit = st.cb;
-                f0Bits = st.f0;
-            }
-            return r;
+            cBit = st.cb;
+            f0Bits = st.f0;
         }
+        return r;
     }
-}
+} // namespace ctrl_cond
 
 SOTC_DECOMP_FUNCTION(ctrl_cond::kCond, manager_sub_010C7B28, ctrl_cond::cond);

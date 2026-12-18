@@ -81,7 +81,7 @@ MUTANTS = {  # (file, text, replacement)
     26: ('reactions.cpp', '                    if (fr->flag != 0u)', '                    if (flag != 0u)'),
     27: ('reactions.cpp', '                            const bool hit = (fr->mask & (1ull << (g.word(test + 4u) & 63u))) != 0u;', '                            const bool hit = (fr->mask & (1ull << (g.word(test + 4u) & 31u))) != 0u;'),
     28: ('reactions.cpp', '                                c->fcr31 = cb ? (c->fcr31 | 0x800000u) : (c->fcr31 & ~0x800000u);', '                                c->fcr31 = c->fcr31 | 0x800000u;'),
-    29: ('reactions.cpp', '                            const int r = direct ? decomp_ctrldef::d3c::condD3Core(m, object, chara, state, at, true, cb, f0) : -1;', '                            const int r = -1;'),
+    29: ('reactions.cpp', '                            const int r = direct ? ctrl_cond::condD3Core(m, object, chara, state, at, true, cb, f0) : -1;', '                            const int r = -1;'),
     30: ('reactions.cpp', '        fr->fp = t.get(30);\n', ''),
     31: ('reactions.cpp', '                        t.set(5, request);', '                        t.set(5, entry);'),
     32: ('reactions.cpp', '            int32_t count = 0;', '            int32_t count = 1;'),
@@ -455,6 +455,12 @@ namespace decomp_ctrldef
             return res;
         }
     }
+}
+namespace ctrl_cond
+{
+    bool condD3Ready(PS2Runtime *rt) { return decomp_ctrldef::condD3Ready(rt); }
+    int condD3Core(const d1::Mem &m, uint32_t a0In, uint32_t t0, uint32_t a2, uint32_t c, bool hotList, bool &cBit, uint32_t &f0Bits)
+    { return decomp_ctrldef::d3c::condD3Core(m, a0In, t0, a2, c, hotList, cBit, f0Bits); }
 }
 static void aliasFn(uint8_t *, R5900Context *, PS2Runtime *) {}
 namespace sotc_decomp

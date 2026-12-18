@@ -357,7 +357,7 @@ static int runCore(int side, uint8_t *ram, const Op &op, bool &cb, uint32_t &f0)
 {
     const d1::Mem m{ram};
     const uint32_t a0 = (uint32_t)op.r[4][0], t0 = (uint32_t)op.r[5][0], a2 = (uint32_t)op.r[6][0];
-    return side ? new_ctrldef::d3c::condD3Core(m, a0, t0, a2, op.c, op.hot, cb, f0) : oldc::d3c::condD3Core(m, a0, t0, a2, op.c, op.hot, cb, f0);
+    return side ? ctrl_cond::condD3Core(m, a0, t0, a2, op.c, op.hot, cb, f0) : oldc::d3c::condD3Core(m, a0, t0, a2, op.c, op.hot, cb, f0);
 }
 
 int main(int argc, char **argv)
@@ -436,7 +436,7 @@ int main(int argc, char **argv)
         g_dbg = std::getenv("NB41_CASE") && std::atoi(std::getenv("NB41_CASE")) == cs;
         // the direct core's gate: the slot holds cond or not
         g_slot = g_rng.chance(2) ? &ctrl_cond::cond : nullptr;
-        ready += new_ctrldef::condD3Ready(&g_rt) == (g_slot == &ctrl_cond::cond);
+        ready += ctrl_cond::condD3Ready(&g_rt) == (g_slot == &ctrl_cond::cond);
         std::vector<uint64_t> log[2];
         for (int side = 0; side < 2; ++side)
         {
