@@ -3141,6 +3141,8 @@ for (int k = 0; k < 3; ++k)
                 const float32x4_t dx = vdupq_n_f32(dir.x), dy = vdupq_n_f32(dir.y), dz = vdupq_n_f32(dir.z);
                 const float32x4_t scale4 = vdupq_n_f32(w.sphereScale), grow = vdupq_n_f32(1.001f), margin4 = vdupq_n_f32(margin),
                                   len4 = vdupq_n_f32(len);
+                static const uint32_t kBits[4] = {1u, 2u, 4u, 8u};
+                const uint32x4_t bits4 = vld1q_u32(kBits);
                 for (; blocks > 0; --blocks, ++b)
                 {
                     const float32x4_t wx = vsubq_f32(vld1q_f32(b->cx), ax), wy = vsubq_f32(vld1q_f32(b->cy), ay),
@@ -3150,12 +3152,15 @@ for (int k = 0; k < 3; ++k)
                     const float32x4_t ww = vaddq_f32(vaddq_f32(vmulq_f32(wx, wx), vmulq_f32(wy, wy)), vmulq_f32(wz, wz));
                     const uint32x4_t in = vandq_u32(vandq_u32(vcltq_f32(vnegq_f32(reach), t), vcltq_f32(t, vaddq_f32(len4, reach))),
                                                     vcltq_f32(vsubq_f32(ww, vmulq_f32(t, t)), vmulq_f32(reach, reach)));
-                    uint32_t lanes[4];
-                    vst1q_u32(lanes, in);
-                    for (int k = 0; k < 4; ++k)
+                    // Round PERF2: the lanes that pass and are not empty as four bits, one NEON -> core move a block (the A9
+                    // stalls on those); a block with none (most of them) costs no store and no lane loop. The same lanes in the
+                    // same order as before.
+                    const uint32x4_t m = vandq_u32(vbicq_u32(in, vceqq_u32(vld1q_u32(b->id), vdupq_n_u32(~0u))), bits4);
+                    const uint32x2_t m2 = vorr_u32(vget_low_u32(m), vget_high_u32(m));
+                    uint32_t lanes = vget_lane_u32(vpadd_u32(m2, m2), 0);
+                    for (; lanes != 0u; lanes &= lanes - 1u)
                     {
-                        if (b->id[k] == ~0u || lanes[k] == 0u)
-                            continue;
+                        const int k = __builtin_ctz(lanes);
                         if (w.uniform)
                         {
                             const V3 n{b->nx[k], b->ny[k], b->nz[k]};
