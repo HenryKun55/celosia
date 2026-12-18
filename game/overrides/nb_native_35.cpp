@@ -4,46 +4,6 @@
 
 namespace nb
 {
-// SCRFuncBirdSetAttainNearPosForPathData (0x136efb8)
-int32_t SCRFuncBirdSetAttainNearPosForPathData(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 80;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n4 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x136efe0u);
-    const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x136efecu);
-    const int32_t n5 = getPointDataFromEvent(n4 + 16, n2, fr + 16);
-    at<int32_t>(fr) = n5;
-    int32_t n6 = getPointDataFromEvent(n4 + 16, n3, fr + 20);
-    const uint32_t p2 = at<int32_t>(fr);
-    at<int32_t>(fr + 4) = n6;
-    if (p2 != 0)
-    {
-        if (n6 == 0)
-        {
-            n6 = setAttainmentPos(n4 + 16, p2);
-            return n6;
-        }
-        const uint32_t p3 = at<int32_t>(p1 + 308);
-        const float x1 = vusub(fin(at<float>(p2)), fin(at<float>(p3)));
-        const float x2 = vusub(fin(at<float>(p2 + 8)), fin(at<float>(p3 + 8)));
-        const float x3 = vusub(fin(at<float>(n6)), fin(at<float>(p3)));
-        const float x4 = vusub(fin(at<float>(n6 + 8)), fin(at<float>(p3 + 8)));
-        const float x5 = vumul(x4, x4);
-        const uint64_t w1 = (uint64_t)(uint32_t)asint(x5) | sx64(asint(vusub(fin(at<float>(n6 + 12)), fin(at<float>(p3 + 12))))) << 32;
-        if (fin(asfloat((uint32_t)(asint(vuadd(vumul(x1, x1), vumul(x2, x2))) | 0))) < fin(asfloat((uint32_t)(asint(vuadd(vumul(x3, x3), x5)) | 0))))
-        {
-            vu.hset(2, w1);
-            n6 = setAttainmentPos(n4 + 16, p2);
-            return n6;
-        }
-        vu.hset(2, w1);
-        n6 = setAttainmentPos(n4 + 16, n6);
-    }
-    return n6;
-}
-
 // SCRConditionBirdPassingEachOther (0x136f0c0)
 int32_t SCRConditionBirdPassingEachOther(int32_t n1, uint32_t sp, float &r_f0)
 {
@@ -8289,10 +8249,80 @@ L_137c184:;
     slot::SetLayoutClassScaleElem(p1, n3, 1, fr, xd, nd, 0x137c1a4u);
 }
 
+// nico_parentAndScaleSync (0x137c1d8)
+void nico_parentAndScaleSync(uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 80;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x137c1f8u);
+    const uint32_t p1 = slot::GetCharacterClass(n1, xd, nd, 0x137c204u);
+    const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137c210u);
+    int32_t n2 = slot::GetGeometryPointerObject(p2 + 192, xd, nd, 0x137c21cu);
+    if (n2 != 0)
+    {
+        tick(8);
+        SendCharaMotionSyncStartMsg(n1, n2, fr);
+    }
+    uint64_t w1{}, w2{};
+    if (at<int32_t>(p2 + 292) == 0)
+    {
+        q128 q1 = at<q128>(p1 + 144);
+        n2 = 0;
+        w1 = q1.lo;
+        w2 = q1.hi;
+    }
+    else
+    {
+        tick(8);
+        SCRSimpleExecCharaGeometry(n1, fr, xd);
+        tick(8);
+        SCRSimpleExecCharaGeometry(n1, fr, xd);
+        q128 q2 = at<q128>(p1 + 144);
+        w1 = q2.lo;
+        w2 = q2.hi;
+    }
+    at<q128>(fr) = q128{w1, w2};
+    if (n2 == 0)
+    {
+        for (;;)
+        {
+            tick(32);
+            vu.hset(2, w2);
+            slot::scrRun(fr, xd, nd, 0x137c2b8u);
+            const uint64_t w3 = vu.hget(2);
+            w2 = w3;
+        }
+    }
+    vu.hset(2, w2);
+    const int32_t n3 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137c26cu);
+    const int32_t n4 = slot::GetLayoutClass(n2, fr, xd, nd, 0x137c278u);
+    for (;;)
+    {
+        tick(32);
+        const uint32_t p3 = fr;
+        const float x1 = at<float>(p3 + 4);
+        const float x2 = at<float>(p3 + 8);
+        const float x3 = at<float>(p3 + 12);
+        const uint32_t p4 = n4 + 144;
+        const float x4 = at<float>(p4 + 4);
+        const float x5 = at<float>(p4 + 8);
+        const uint32_t p5 = fr + 16;
+        at<float>(p5) = vumul(fin(at<float>(p3)), fin(at<float>(p4)));
+        at<float>(p5 + 4) = vumul(fin(x1), fin(x4));
+        at<float>(p5 + 8) = vumul(fin(x2), fin(x5));
+        at<float>(p5 + 12) = x3;
+        vu.hset(2, w2);
+        slot::SetLayoutClassScaleElem(n3, fr + 16, 1, fr, xd, nd, 0x137c2a0u);
+        slot::scrRun(fr, xd, nd, 0x137c2a8u);
+        w2 = vu.hget(2);
+    }
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void SCRFuncBirdSetAttainNearPosForPathData_0x136efb8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136efb8u); e.si(2, nb::SCRFuncBirdSetAttainNearPosForPathData(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void a7ad::SCRConditionBirdPassingEachOther(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136f0c0u); float r1; e.si(2, nb::SCRConditionBirdPassingEachOther(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void SCRConditionBirdPassingEachOther_0x136f0c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRConditionBirdPassingEachOther(m, c, r); }
 void a7ad::SCRConditionBirdBeginningApproaching(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136f0f8u); float r1; e.si(2, nb::SCRConditionBirdBeginningApproaching(e.i(4), e.i(29), r1)); e.sf(0, r1); }
@@ -8506,4 +8536,6 @@ void ps2__SCRGetCollisionTwoBoneRay_0x137bb00(uint8_t *m, R5900Context *c, PS2Ru
 void lift_d1::gamecore_sub_0137BEE8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137bee8u); e.si(2, nb::gamecore_sub_0137BEE8(e.i(4), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void gamecore_sub_0137BEE8_0x137bee8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0137BEE8(m, c, r); }
 void gamecore_sub_0137C028_0x137c028(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c028u); nb::gamecore_sub_0137C028(e.i(4), e.i(5), e.i(29)); }
+void lift_d1::nico_parentAndScaleSync(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c1d8u); nb::nico_parentAndScaleSync(e.i(29)); }
+void nico_parentAndScaleSync_0x137c1d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_parentAndScaleSync(m, c, r); }
 #endif

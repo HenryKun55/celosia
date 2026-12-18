@@ -6461,11 +6461,34 @@ void gamecore_sub_01390570(gptr<S7759> p1, uint32_t sp)
     }
 }
 
+// gamecore_sub_01390690 (0x1390690)
+int32_t gamecore_sub_01390690(int32_t n1, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 80;
+    uint32_t nd{};
+    float xd{};
+    slot::GetMotionNodeQuaternionPos(fr + 32, fr, n1, at<int32_t>(at<int32_t>(linked<0x1390694u, 0x13906b0u>()) + 8), 1, fr, xd, nd, 0x13906c8u);
+    const float x1 = fin(at<float>(fr + 32));
+    const float x2 = fin(at<float>(fr + 36));
+    const float x3 = fin(at<float>(fr + 40));
+    const float x4 = fin(at<float>(fr + 44));
+    const float x5 = vumul(x1, x4);
+    const float x6 = vuadd(1.0f, 1.0f);
+    at<float>(fr + 16) = vumul(vusub(vumul(x3, x1), vumul(x4, x2)), x6);
+    at<float>(fr + 20) = vumul(vuadd(vumul(x3, x2), x5), x6);
+    at<float>(fr + 24) = vuadd(vumul(vusub(vusub(0.0f, vumul(x1, x1)), vumul(x2, x2)), x6), 1.0f);
+    at<float>(fr + 28) = vusub(1.0f, 1.0f);
+    at<float>(fr + 28) = 1.0f;
+    vu.set(31, x5);
+    tick(8);
+    const int32_t n2 = SCRSetupArrow1ByPlayer2(4, fr + 16, fr, fr);
+    return n2;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void a6ad::getPendulumGravityRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13862d0u); e.si(2, nb::getPendulumGravityRatio()); }
-void getPendulumGravityRatio_0x13862d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getPendulumGravityRatio(m, c, r); }
 void a6ad::getPendulumAirResistRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13862e0u); e.si(2, nb::getPendulumAirResistRatio()); }
 void getPendulumAirResistRatio_0x13862e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getPendulumAirResistRatio(m, c, r); }
 void a6ad::getPendulumSideFriction(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13862f0u); e.si(2, nb::getPendulumSideFriction()); }
@@ -6668,4 +6691,5 @@ void nico_guardDStart_0x1390478(uint8_t *, R5900Context *c, PS2Runtime *) { Entr
 void a6ad::SCRGuardArrowShoot(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1390550u); e.si(2, nb::SCRGuardArrowShoot(e.i(4))); }
 void SCRGuardArrowShoot_0x1390550(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRGuardArrowShoot(m, c, r); }
 void gamecore_sub_01390570_0x1390570(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1390570u); nb::gamecore_sub_01390570(e.i(4), e.i(29)); }
+void gamecore_sub_01390690_0x1390690(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1390690u); e.si(2, nb::gamecore_sub_01390690(e.i(4), e.i(29))); }
 #endif

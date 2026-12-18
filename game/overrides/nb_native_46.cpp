@@ -4,62 +4,6 @@
 
 namespace nb
 {
-// gamecore_sub_013F3220 (0x13f3220)
-void gamecore_sub_013F3220(gptr<S7469> p1, int32_t n1, int32_t n2)
-{
-    float x1{}, x2{}, xd{}, x3{};
-    uint32_t nd{};
-    x1 = p1->f32_02a0;
-    if (n1 != 19)
-    {
-        if (n1 != 20)
-            return;
-        if (n2 != 17)
-        {
-            if (n2 != 18)
-                return;
-            x2 = p1->f32_018c;
-            if (!(fin(x2) <= fin(p1->f32_0188)))
-            {
-                slot::AI_UpdateVelocity((uint32_t)p1 + 620, x1, p1->p_0064->f32_005c, xd, nd, 0x13f3368u);
-                goto L_13f3368;
-            }
-        }
-        else
-        {
-            x2 = p1->f32_018c;
-            if (!(fin(x2) <= fin(p1->f32_0188)))
-            {
-                slot::AI_UpdateVelocity((uint32_t)p1 + 620, -x1, p1->p_0064->f32_005c, xd, nd, 0x0u);
-                return;
-            }
-        }
-    }
-    else if (n2 != 17)
-    {
-        if (n2 != 18)
-            return;
-        x2 = p1->f32_018c;
-        if (!(fin(x2) <= fin(p1->f32_0188)))
-        {
-            slot::AI_UpdateVelocity((uint32_t)p1 + 620, -x1, p1->p_0064->f32_005c, xd, nd, 0x0u);
-            return;
-        }
-    }
-    else
-    {
-        x2 = p1->f32_018c;
-        if (!(fin(x2) <= fin(p1->f32_0188)))
-        {
-            slot::AI_UpdateVelocity((uint32_t)p1 + 620, x1, p1->p_0064->f32_005c, xd, nd, 0x0u);
-            return;
-        }
-    }
-    x3 = fin(x2);
-    at<float>((uint32_t)p1 + 620) = fin(p1->f32_02ac) + fin(p1->f32_02a4) * 0.16666666f * x3 * x3 * x3 + fin(p1->f32_02a8) * 0.5f * x3 * x3;
-L_13f3368:;
-}
-
 // gamecore_sub_013F3378 (0x13f3378)
 void gamecore_sub_013F3378(gptr<S7469> p1, gptr<S7610> p2, float x1, float x2)
 {
@@ -6243,8 +6187,6 @@ int32_t gamecore_sub_013FF298(gptr<S8374> p1, uint32_t sp)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::gamecore_sub_013F3220(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13f3220u); nb::gamecore_sub_013F3220(e.i(4), e.i(5), e.i(6)); }
-void gamecore_sub_013F3220_0x13f3220(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013F3220(m, c, r); }
 void lift_d1::gamecore_sub_013F3378(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13f3378u); nb::gamecore_sub_013F3378(e.i(4), e.i(5), e.f(12), e.f(13)); }
 void gamecore_sub_013F3378_0x13f3378(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013F3378(m, c, r); }
 void lift_d1::gamecore_sub_013F35C8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13f35c8u); nb::gamecore_sub_013F35C8(e.i(4), e.i(29)); }
@@ -6460,4 +6402,6 @@ void a6ad::getCollisionGlowSpeed(uint8_t *, R5900Context *c, PS2Runtime *) { Ent
 void getCollisionGlowSpeed_0x13ff368(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getCollisionGlowSpeed(m, c, r); }
 void a6ad::getCollisionGlowTime(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ff378u); e.si(2, nb::getCollisionGlowTime()); }
 void getCollisionGlowTime_0x13ff378(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getCollisionGlowTime(m, c, r); }
+void a6ad::getCollisionPosOffset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ff388u); e.si(2, nb::getCollisionPosOffset()); }
+void getCollisionPosOffset_0x13ff388(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getCollisionPosOffset(m, c, r); }
 #endif

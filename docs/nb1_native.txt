@@ -3330,7 +3330,6 @@
 0133c230 disphalfarc - disphalfarc_0x133c230 | 88 | 2 | 0 | 3 | 23 | sp | 10
 0133c508 disphalfarcpillar - disphalfarcpillar_0x133c508 | 248 | 2 | 0 | 0 | 99 | sp | 10
 0133cbe8 gamecore_sub_0133CBE8 - gamecore_sub_0133CBE8_0x133cbe8 | 170 | 12 | 24 | 10 | 25 | sp | 6
-0133d0d0 gamecore_sub_0133D0D0 - gamecore_sub_0133D0D0_0x133d0d0 | 693 | 3 | 0 | 65 | 254 | sp | 26
 0133e698 gamecore_sub_0133E698 - gamecore_sub_0133E698_0x133e698 | 79 | 0 | 1 | 2 | 24 | sp | 12
 0133e8a8 DebugSnapShot - DebugSnapShot_0x133e8a8 | 133 | 1 | 0 | 31 | 7 | sp | 9
 0133ec80 gamecore_sub_0133EC80 - gamecore_sub_0133EC80_0x133ec80 | 43 | 0 | 6 | 3 | 19 | sp | 3

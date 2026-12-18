@@ -4,21 +4,6 @@
 
 namespace nb
 {
-// setWormIKNodeLimit (0x14647f0)
-void setWormIKNodeLimit(int32_t n1, float x1)
-{
-    int32_t n2 = 31;
-    int32_t n3 = n1 + 2544;
-    for (;;)
-    {
-        at<float>(n3) = x1;
-        if (n2 - 1 < 0)
-            return;
-        n2 -= 1;
-        n3 -= 80;
-    }
-}
-
 // coliJudgeNotWater (0x1464840)
 int32_t coliJudgeNotWater(int32_t n1, uint32_t sp)
 {
@@ -485,8 +470,6 @@ uint64_t difftime(uint64_t w1, uint64_t w2)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::setWormIKNodeLimit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14647f0u); nb::setWormIKNodeLimit(e.i(4), e.f(12)); }
-void setWormIKNodeLimit_0x14647f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setWormIKNodeLimit(m, c, r); }
 void lift_d1::setWormIKBankInterpSec(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1464820u); nb::setWormIKBankInterpSec(e.i(4), e.f(12)); }
 void setWormIKBankInterpSec_0x1464820(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setWormIKBankInterpSec(m, c, r); }
 void a6ad::setWormIKAttainXVector(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1464828u); e.sl(2, nb::setWormIKAttainXVector(e.i(4), e.i(5))); }

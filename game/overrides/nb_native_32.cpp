@@ -4,12 +4,6 @@
 
 namespace nb
 {
-// gStatOmakeSave (0x1353410)
-void gStatOmakeSave(uint32_t sp)
-{
-    gameFlagCheckPointSave(0, 0, 0, 0, 0, 18759088, sp);
-}
-
 // gStatPlaceIdToSavePoint (0x1353440)
 int32_t gStatPlaceIdToSavePoint(int32_t n1)
 {
@@ -5642,11 +5636,45 @@ int32_t InitSeamlessStageLoad(gptr<S7199> p1, int32_t n1, int32_t n2, int32_t n3
     return n5;
 }
 
+// gamecore_sub_0135D280 (0x135d280)
+int32_t gamecore_sub_0135D280(gptr<S7200> p1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 176;
+    const gptr<S1120> p2 = p1->p_0000;
+    const int32_t n1 = p2->p_0020;
+    tick(8);
+    lib::memset(fr, 0, 124);
+    at<int32_t>(fr) = g::a_014680f0;
+    at<int32_t>(fr + 4) = 1;
+    at<int32_t>(fr + 60) = 6;
+    at<int32_t>(fr + 96) = g::a_010f5920;
+    at<int32_t>(fr + 104) = g::a_010f4890;
+    at<int32_t>(fr + 108) = g::a_010f4d48;
+    at<int32_t>(fr + 8) = p2;
+    tick(8);
+    const int32_t n2 = CreateLayoutObj(g::a_001e0c88, 0, fr, fr);
+    uint32_t nd{};
+    float xd{};
+    slot::isysResolveOneModuleObj(p2, fr, xd, nd, 0x135d320u);
+    slot::modelInitialize(p2->i32_0000, n1, g::a_01465f18, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x135d334u);
+    if (n2 != 0)
+    {
+        tick(8);
+        EntrySeamlessStageObject(n2, p1->i32_0008, p1->i32_0010, p1->i32_0014, p1->i32_0018, p1->i32_000c, slot::reg(10), slot::reg(11), fr);
+    }
+    tick(8);
+    iosMallocSetExecGarbageCallback(p2->p_001c, g::a_01101998, p2, fr, xd);
+    float x1{};
+    slot::iosFree(p1, 0, 0, 0, 0, 0, 0, 0, fr, x1, nd, 0x135d370u);
+    const int32_t n3 = g::i32_001e132c;
+    g::i32_001e132c = n3 - 1;
+    r_f0 = x1;
+    return n3 - 1;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void a7ad::gStatOmakeSave(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1353410u); nb::gStatOmakeSave(e.i(29)); }
-void gStatOmakeSave_0x1353410(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::gStatOmakeSave(m, c, r); }
 void lift_d1::gStatPlaceIdToSavePoint(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1353440u); e.si(2, nb::gStatPlaceIdToSavePoint(e.i(4))); }
 void gStatPlaceIdToSavePoint_0x1353440(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gStatPlaceIdToSavePoint(m, c, r); }
 void gStatMcSave_0x1353490(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1353490u); e.si(2, nb::gStatMcSave(e.l(4), e.i(29))); }
@@ -5874,4 +5902,6 @@ void lift_d1::gamecore_sub_0135CD28(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_0135CD28_0x135cd28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0135CD28(m, c, r); }
 void lift_d1::InitSeamlessStageLoad(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x135ced0u); e.si(2, nb::InitSeamlessStageLoad(e.i(4), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void InitSeamlessStageLoad_0x135ced0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitSeamlessStageLoad(m, c, r); }
+void lift_d1::gamecore_sub_0135D280(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x135d280u); float r1; e.si(2, nb::gamecore_sub_0135D280(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void gamecore_sub_0135D280_0x135d280(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0135D280(m, c, r); }
 #endif

@@ -4,59 +4,6 @@
 
 namespace nb
 {
-// unsetEventLineAttr (0x1432a38)
-int32_t unsetEventLineAttr(gptr<S9053> p1, int32_t n1, uint32_t n2)
-{
-    uint32_t p2{}, p3{}, n7{}, p4{}, n10{}, n11{};
-    int32_t n3{}, n5{}, n6{}, n8{}, n9{};
-    bool b1{};
-    p2 = getPathInfo(p1);
-    n3 = at<int32_t>(p2 + 144);
-    if (n3 <= 0)
-        return p2;
-    n5 = p2 + 8;
-    n6 = 0;
-    for (;;)
-    {
-        p3 = at<int32_t>(n5);
-        if (p3 != 0 && at<int32_t>(p3) != 0)
-        {
-            n7 = ~n2;
-            n8 = 0;
-            n9 = 0;
-            for (;;)
-            {
-                p4 = getLineData(p3, n9);
-                if (n1 == at<int16_t>(p4 + 16))
-                    n10 = at<int32_t>(p4 + 8);
-                else
-                {
-                    if (n1 != at<int16_t>(p4 + 18))
-                    {
-                        n11 = at<int32_t>(p3);
-                        goto L_1432ae0;
-                    }
-                    n10 = at<int32_t>(p4 + 8);
-                }
-                at<int32_t>(p4 + 8) = n10 & n7;
-                n11 = at<int32_t>(p3);
-L_1432ae0:;
-                if ((uint32_t)(n8 + 1) >= n11)
-                    break;
-                n9 = n8 + 1;
-                n8 += 1;
-            }
-            n3 = at<int32_t>(p2 + 144);
-        }
-        b1 = n6 + 1 < n3;
-        if (!b1)
-            break;
-        n5 += 36;
-        n6 += 1;
-    }
-    return (int32_t)(b1);
-}
-
 // resetEventLineAttr (0x1432b30)
 int32_t resetEventLineAttr(gptr<S9053> p1, int32_t n1)
 {
@@ -10098,11 +10045,31 @@ void gamecore_sub_0143D5F0(int32_t n1, gptr<S8240> p1)
     gamecore_sub_0143D660(p1);
 }
 
+// gamecore_sub_0143D690 (0x143d690)
+void gamecore_sub_0143D690(gptr<S9022> p1, gptr<S9197> p2, uint32_t p3)
+{
+    const slot::Vu vu = slot::vufile();
+    const gptr<S10082> p4 = p1->p_00cc;
+    const float x1 = fin(-p4->f32_0194);
+    const float x2 = p2->f32_0004;
+    const float x3 = p2->f32_0008;
+    const float x4 = p4->f32_0198;
+    const float x5 = p1->f32_0134;
+    const float x6 = p1->f32_0138;
+    const float x7 = p1->f32_013c;
+    at<float>(p3) = vuadd(fin(p1->f32_0130), vumul(fin(p2->f32_0000), x1));
+    at<float>(p3 + 4) = vuadd(fin(x5), vumul(fin(x2), x1) + fin(x4));
+    at<float>(p3 + 8) = vuadd(fin(x6), vumul(fin(x3), x1));
+    at<float>(p3 + 12) = x7;
+    at<float>(p3 + 12) = 1.0f;
+    q128 q1 = at<q128>(p3);
+    p4->q_0160 = q1;
+    vu.hset(2, q1.hi);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::unsetEventLineAttr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432a38u); e.si(2, nb::unsetEventLineAttr(e.i(4), e.i(5), e.i(6))); }
-void unsetEventLineAttr_0x1432a38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::unsetEventLineAttr(m, c, r); }
 void resetEventLineAttr_0x1432b30(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432b30u); e.si(2, nb::resetEventLineAttr(e.i(4), e.i(5))); }
 void lift_d1::allResetLineAttr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432c08u); e.si(2, nb::allResetLineAttr(e.i(4))); }
 void allResetLineAttr_0x1432c08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::allResetLineAttr(m, c, r); }
@@ -10319,4 +10286,6 @@ void lift_d1::gamecore_sub_0143D5F0(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_0143D5F0_0x143d5f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0143D5F0(m, c, r); }
 void lift_d1::gamecore_sub_0143D660(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x143d660u); nb::gamecore_sub_0143D660(e.i(4)); }
 void gamecore_sub_0143D660_0x143d660(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0143D660(m, c, r); }
+void a6ad::gamecore_sub_0143D690(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x143d690u); nb::gamecore_sub_0143D690(e.i(4), e.i(5), e.i(6)); }
+void gamecore_sub_0143D690_0x143d690(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_0143D690(m, c, r); }
 #endif

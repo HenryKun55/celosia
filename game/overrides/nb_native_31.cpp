@@ -4,41 +4,6 @@
 
 namespace nb
 {
-// fadeIn (0x134dc78)
-uint64_t fadeIn(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    if (fin(x1) != 0.0f)
-    {
-        g::i32_01465b64 = 7;
-        g::f32_01465b5c = x1;
-        g::i32_01465b60 = 200;
-        if (n2 != 0)
-        {
-            tick(8);
-            ReleaseGame(1);
-        }
-        tick(8);
-        const uint64_t w1 = scriptIntrSignal(at<int32_t>(linked<0x134dcf0u, 0x134dcf8u>()), n2, n3, n4, n5, n6, n7, fr);
-        if (n1 == 0)
-            return w1;
-        const int32_t n8 = at<int32_t>(g::a_01465b60);
-        if (n8 == 0)
-            return sx64(n8);
-        int32_t n9{};
-        do
-        {
-            tick(32);
-            uint32_t nd{};
-            float xd{};
-            slot::scrRun(fr, xd, nd, 0x134dd18u);
-            n9 = g::i32_01465b60;
-        } while (n9 != 0);
-        return sx64(n9);
-    }
-    return sx64(setFadeValue(0.0f));
-}
-
 // fadeOut (0x134dd40)
 uint64_t fadeOut(int32_t n1, int32_t n2, float x1, uint32_t sp)
 {
@@ -3963,11 +3928,15 @@ L_13533e4:;
     return gamecore_sub_01352C30(n1, (int32_t)(n6 != 0), x2, fr + 64);
 }
 
+// gStatOmakeSave (0x1353410)
+void gStatOmakeSave(uint32_t sp)
+{
+    gameFlagCheckPointSave(0, 0, 0, 0, 0, 18759088, sp);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::fadeIn(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134dc78u); e.sl(2, nb::fadeIn(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.i(29))); }
-void fadeIn_0x134dc78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fadeIn(m, c, r); }
 void lift_d1::fadeOut(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134dd40u); e.sl(2, nb::fadeOut(e.i(4), e.i(5), e.f(12), e.i(29))); }
 void fadeOut_0x134dd40(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fadeOut(m, c, r); }
 void fadeWhiteOut_0x134de48(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134de48u); nb::fadeWhiteOut(e.i(4), e.i(5), e.f(12), e.i(29)); }
@@ -4192,4 +4161,6 @@ void lift_d1::gStatCheckPointSave(uint8_t *, R5900Context *c, PS2Runtime *) { En
 void gStatCheckPointSave_0x13532f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gStatCheckPointSave(m, c, r); }
 void lift_d1::gStatChekcPointSaveHookPlayerHorsePos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1353340u); e.sf(0, nb::gStatChekcPointSaveHookPlayerHorsePos(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void gStatChekcPointSaveHookPlayerHorsePos_0x1353340(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gStatChekcPointSaveHookPlayerHorsePos(m, c, r); }
+void a7ad::gStatOmakeSave(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1353410u); nb::gStatOmakeSave(e.i(29)); }
+void gStatOmakeSave_0x1353410(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::gStatOmakeSave(m, c, r); }
 #endif

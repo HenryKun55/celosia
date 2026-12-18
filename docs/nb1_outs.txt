@@ -3331,7 +3331,6 @@
 0133c230 disphalfarc | - | - | -
 0133c508 disphalfarcpillar | v0 f0 | - | -
 0133cbe8 gamecore_sub_0133CBE8 | - | - | -
-0133d0d0 gamecore_sub_0133D0D0 | - | - | -
 0133e698 gamecore_sub_0133E698 | v0 | v0 | -
 0133e8a8 DebugSnapShot | v0 | - | -
 0133ec80 gamecore_sub_0133EC80 | v0 f0 | - | -

@@ -3337,7 +3337,6 @@ int32_t DebugPrintf3D(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, uint64_t
 void disphalfarc(gptr<S1105> p1, float x1, float x2, uint32_t sp);
 int32_t disphalfarcpillar(gptr<S1105> p1, gptr<S1105> p2, float x1, float x2, float x3, float x4, uint32_t sp, float &r_f0);
 void gamecore_sub_0133CBE8(gptr<S6442> p1, int32_t n1, uint32_t sp);
-void gamecore_sub_0133D0D0(int32_t n1, int32_t n2, int32_t n3, float x1, uint32_t sp);
 int32_t gamecore_sub_0133E698(int32_t n1, gptr<S6444> p1, uint64_t w1, uint32_t sp);
 int32_t DebugSnapShot(uint32_t sp);
 int32_t gamecore_sub_0133EC80(gptr<S6445> p1, uint32_t sp, float &r_f0);

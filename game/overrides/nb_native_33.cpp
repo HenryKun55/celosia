@@ -4,42 +4,6 @@
 
 namespace nb
 {
-// gamecore_sub_0135D280 (0x135d280)
-int32_t gamecore_sub_0135D280(gptr<S7200> p1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 176;
-    const gptr<S1120> p2 = p1->p_0000;
-    const int32_t n1 = p2->p_0020;
-    tick(8);
-    lib::memset(fr, 0, 124);
-    at<int32_t>(fr) = g::a_014680f0;
-    at<int32_t>(fr + 4) = 1;
-    at<int32_t>(fr + 60) = 6;
-    at<int32_t>(fr + 96) = g::a_010f5920;
-    at<int32_t>(fr + 104) = g::a_010f4890;
-    at<int32_t>(fr + 108) = g::a_010f4d48;
-    at<int32_t>(fr + 8) = p2;
-    tick(8);
-    const int32_t n2 = CreateLayoutObj(g::a_001e0c88, 0, fr, fr);
-    uint32_t nd{};
-    float xd{};
-    slot::isysResolveOneModuleObj(p2, fr, xd, nd, 0x135d320u);
-    slot::modelInitialize(p2->i32_0000, n1, g::a_01465f18, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x135d334u);
-    if (n2 != 0)
-    {
-        tick(8);
-        EntrySeamlessStageObject(n2, p1->i32_0008, p1->i32_0010, p1->i32_0014, p1->i32_0018, p1->i32_000c, slot::reg(10), slot::reg(11), fr);
-    }
-    tick(8);
-    iosMallocSetExecGarbageCallback(p2->p_001c, g::a_01101998, p2, fr, xd);
-    float x1{};
-    slot::iosFree(p1, 0, 0, 0, 0, 0, 0, 0, fr, x1, nd, 0x135d370u);
-    const int32_t n3 = g::i32_001e132c;
-    g::i32_001e132c = n3 - 1;
-    r_f0 = x1;
-    return n3 - 1;
-}
-
 // loadCdSeamlessStageFile (0x135d3a8)
 int32_t loadCdSeamlessStageFile(gptr<S1139> p1, int32_t n1, int32_t n2, uint64_t w1, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
 {
@@ -4149,11 +4113,42 @@ void FlushStageManager(int32_t n1, uint32_t sp)
     g::i32_014663bc = n1;
 }
 
+// stagemanager_unloadstageByStrptr_nowait_norefcount (0x1366c18)
+int32_t stagemanager_unloadstageByStrptr_nowait_norefcount(gptr<S7333> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    const uint32_t n6 = p1->i32_0000;
+    const int32_t n7 = n6 & 0x3ffffu;
+    const uint32_t p2 = n7 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n7));
+    int32_t n8{};
+    if (p2 != 0 && p2 != g::i32_001e0ed4)
+        n8 = at<int32_t>(p2 + 16) + (n6 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p2 + 8) + 12);
+    else
+        n8 = 0;
+    int32_t n9{}, n10{};
+    if (n8 == 0)
+    {
+        n9 = linkhi<0x1366cc4u>();
+        n10 = -1;
+    }
+    else
+    {
+        const int32_t n11 = linked<0x1366c84u, 0x1366c8cu>();
+        const uint32_t p3 = g::i32_001e0ed4 == n11 ? 0 : n11;
+        const int32_t n12 = p3 == 0 ? int32_t(0) : int32_t(at<int32_t>(p3 + 16));
+        n9 = linkhi<0x1366c84u>();
+        n10 = (n8 - n12 >> 2) * -858993459;
+    }
+    uint32_t nd{};
+    float x1{};
+    const int32_t n13 = slot::sheetMgrUnloadSegmentIndex(n9 + linklo<0x1366cccu>(), n10, 0, n1, n2, n3, n4, n5, fr + 16, x1, nd, 0x0u);
+    r_f0 = x1;
+    return n13;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::gamecore_sub_0135D280(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x135d280u); float r1; e.si(2, nb::gamecore_sub_0135D280(e.i(4), e.i(29), r1)); e.sf(0, r1); }
-void gamecore_sub_0135D280_0x135d280(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0135D280(m, c, r); }
 void lift_d1::loadCdSeamlessStageFile(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x135d3a8u); float r1; e.si(2, nb::loadCdSeamlessStageFile(e.i(4), e.i(5), e.i(6), e.l(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void loadCdSeamlessStageFile_0x135d3a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::loadCdSeamlessStageFile(m, c, r); }
 void lift_d1::getAreaSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x135d740u); e.sf(0, nb::getAreaSize()); }
@@ -4362,4 +4357,6 @@ void lift_d1::stagemanager_getSegmentVariation(uint8_t *, R5900Context *c, PS2Ru
 void stagemanager_getSegmentVariation_0x1366b60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::stagemanager_getSegmentVariation(m, c, r); }
 void lift_d1::FlushStageManager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1366b70u); nb::FlushStageManager(e.i(4), e.i(29)); }
 void FlushStageManager_0x1366b70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::FlushStageManager(m, c, r); }
+void lift_d1::stagemanager_unloadstageByStrptr_nowait_norefcount(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1366c18u); float r1; e.si(2, nb::stagemanager_unloadstageByStrptr_nowait_norefcount(e.i(4), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void stagemanager_unloadstageByStrptr_nowait_norefcount_0x1366c18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::stagemanager_unloadstageByStrptr_nowait_norefcount(m, c, r); }
 #endif

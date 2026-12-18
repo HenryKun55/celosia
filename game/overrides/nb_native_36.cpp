@@ -4,77 +4,6 @@
 
 namespace nb
 {
-// nico_parentAndScaleSync (0x137c1d8)
-void nico_parentAndScaleSync(uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 80;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x137c1f8u);
-    const uint32_t p1 = slot::GetCharacterClass(n1, xd, nd, 0x137c204u);
-    const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137c210u);
-    int32_t n2 = slot::GetGeometryPointerObject(p2 + 192, xd, nd, 0x137c21cu);
-    if (n2 != 0)
-    {
-        tick(8);
-        SendCharaMotionSyncStartMsg(n1, n2, fr);
-    }
-    uint64_t w1{}, w2{};
-    if (at<int32_t>(p2 + 292) == 0)
-    {
-        q128 q1 = at<q128>(p1 + 144);
-        n2 = 0;
-        w1 = q1.lo;
-        w2 = q1.hi;
-    }
-    else
-    {
-        tick(8);
-        SCRSimpleExecCharaGeometry(n1, fr, xd);
-        tick(8);
-        SCRSimpleExecCharaGeometry(n1, fr, xd);
-        q128 q2 = at<q128>(p1 + 144);
-        w1 = q2.lo;
-        w2 = q2.hi;
-    }
-    at<q128>(fr) = q128{w1, w2};
-    if (n2 == 0)
-    {
-        for (;;)
-        {
-            tick(32);
-            vu.hset(2, w2);
-            slot::scrRun(fr, xd, nd, 0x137c2b8u);
-            const uint64_t w3 = vu.hget(2);
-            w2 = w3;
-        }
-    }
-    vu.hset(2, w2);
-    const int32_t n3 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137c26cu);
-    const int32_t n4 = slot::GetLayoutClass(n2, fr, xd, nd, 0x137c278u);
-    for (;;)
-    {
-        tick(32);
-        const uint32_t p3 = fr;
-        const float x1 = at<float>(p3 + 4);
-        const float x2 = at<float>(p3 + 8);
-        const float x3 = at<float>(p3 + 12);
-        const uint32_t p4 = n4 + 144;
-        const float x4 = at<float>(p4 + 4);
-        const float x5 = at<float>(p4 + 8);
-        const uint32_t p5 = fr + 16;
-        at<float>(p5) = vumul(fin(at<float>(p3)), fin(at<float>(p4)));
-        at<float>(p5 + 4) = vumul(fin(x1), fin(x4));
-        at<float>(p5 + 8) = vumul(fin(x2), fin(x5));
-        at<float>(p5 + 12) = x3;
-        vu.hset(2, w2);
-        slot::SetLayoutClassScaleElem(n3, fr + 16, 1, fr, xd, nd, 0x137c2a0u);
-        slot::scrRun(fr, xd, nd, 0x137c2a8u);
-        w2 = vu.hget(2);
-    }
-}
-
 // _SCRMallocAlign (0x137c330)
 int32_t _SCRMallocAlign(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, uint32_t sp)
 {
@@ -7229,8 +7158,6 @@ int32_t nico_balltest(uint32_t sp, float &r_f0)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::nico_parentAndScaleSync(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c1d8u); nb::nico_parentAndScaleSync(e.i(29)); }
-void nico_parentAndScaleSync_0x137c1d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_parentAndScaleSync(m, c, r); }
 void a6ad::getDebugDispType(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c2c0u); e.si(2, nb::getDebugDispType()); }
 void getDebugDispType_0x137c2c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDebugDispType(m, c, r); }
 void a6ad::getDebugMotionStop(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c2c8u); e.si(2, nb::getDebugMotionStop()); }
@@ -7456,4 +7383,6 @@ void gamecore_sub_01385710_0x1385710(uint8_t *, R5900Context *c, PS2Runtime *) {
 void nico_balltest_0x13857b0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13857b0u); float r1; e.si(2, nb::nico_balltest(e.i(29), r1)); e.sf(0, r1); }
 void a6ad::getDynamicsTestType(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13862c0u); e.si(2, nb::getDynamicsTestType()); }
 void getDynamicsTestType_0x13862c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDynamicsTestType(m, c, r); }
+void a6ad::getPendulumGravityRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13862d0u); e.si(2, nb::getPendulumGravityRatio()); }
+void getPendulumGravityRatio_0x13862d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getPendulumGravityRatio(m, c, r); }
 #endif

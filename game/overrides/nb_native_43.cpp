@@ -4,12 +4,6 @@
 
 namespace nb
 {
-// gamecore_sub_013C9190 (0x13c9190)
-void gamecore_sub_013C9190(int32_t n1, float x1, float x2, float x3, float x4, uint32_t sp)
-{
-    gamecore_sub_013C7D98(n1, x1, x2, x3, x4, sp);
-}
-
 // gamecore_sub_013C91A8 (0x13c91a8)
 void gamecore_sub_013C91A8(gptr<S0552> p1, float x1, float x2, float x3, float x4, uint32_t sp)
 {
@@ -8233,10 +8227,59 @@ int32_t AI_CheckSightOn(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t 
     return n10;
 }
 
+// AI_CheckInAnimalLayout (0x13d39b8)
+int32_t AI_CheckInAnimalLayout(gptr<S8060> p1, gptr<S8061> p2, uint32_t sp, float &r_f0)
+{
+    const slot::Vu vu = slot::vufile();
+    float x1 = vu.get(31);
+    const uint32_t fr = sp - 16;
+    const float x2 = p2->f32_000c;
+    const float x3 = vusub(fin(p2->f32_0004), fin(p1->f32_0004));
+    const float x4 = vusub(fin(p2->f32_0008), fin(p1->f32_0008));
+    at<float>(fr) = vusub(fin(p2->f32_0000), fin(p1->f32_0000));
+    at<float>(fr + 4) = x3;
+    at<float>(fr + 8) = x4;
+    at<float>(fr + 12) = x2;
+    const float x5 = at<float>(fr + 4);
+    const float x6 = fin(x5);
+    const float x7 = fin(p1->f32_0014);
+    bool b1{};
+    float x8{};
+    if (x6 >= 0.0f)
+    {
+        b1 = x7 < x6;
+        x8 = 0.0f;
+    }
+    else
+    {
+        x8 = -x5;
+        b1 = x7 < fin(x8);
+    }
+    int32_t n1{};
+    if (b1)
+        n1 = 0;
+    else
+    {
+        at<int32_t>(fr + 4) = 0;
+        const uint32_t p3 = fr;
+        const float x9 = fin(at<float>(p3));
+        const float x10 = fin(at<float>(p3 + 4));
+        const float x11 = fin(at<float>(p3 + 8));
+        x1 = vuadd(vuadd(vumul(1.0f, vumul(x9, x9)), vumul(1.0f, vumul(x10, x10))), vumul(1.0f, vumul(x11, x11)));
+        x8 = p1->f32_0010;
+        n1 = fin(x8) < vusqrt(x1) ? 0 : 1;
+    }
+    vu.set(21, x3);
+    vu.set(22, x4);
+    vu.set(23, x2);
+    vu.set(31, x1);
+    r_f0 = x8;
+    return n1;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void gamecore_sub_013C9190_0x13c9190(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13c9190u); nb::gamecore_sub_013C9190(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29)); }
 void gamecore_sub_013C91A8_0x13c91a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13c91a8u); nb::gamecore_sub_013C91A8(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29)); }
 void gamecore_sub_013C9390_0x13c9390(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13c9390u); nb::gamecore_sub_013C9390(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29)); }
 void gamecore_sub_013C9578_0x13c9578(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13c9578u); nb::gamecore_sub_013C9578(e.i(4), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29)); }
@@ -8448,4 +8491,6 @@ void lift_d1::AI_InitAnimalLayout(uint8_t *, R5900Context *c, PS2Runtime *) { En
 void AI_InitAnimalLayout_0x13d3980(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::AI_InitAnimalLayout(m, c, r); }
 void lift_d1::AI_SetAnimalLayout(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13d39a0u); nb::AI_SetAnimalLayout(e.i(4), e.i(5), e.f(12), e.f(13)); }
 void AI_SetAnimalLayout_0x13d39a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::AI_SetAnimalLayout(m, c, r); }
+void lift_d1::AI_CheckInAnimalLayout(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13d39b8u); float r1; e.si(2, nb::AI_CheckInAnimalLayout(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
+void AI_CheckInAnimalLayout_0x13d39b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::AI_CheckInAnimalLayout(m, c, r); }
 #endif
