@@ -1132,23 +1132,18 @@ namespace cam126
 // ---- Round D3 (switch d1native, d1_native.h): the character node kinds' frames as direct core calls ------------------
 // GetCharacterClassNodeQuaternionPos's typed core (d3c::ccNodeQPD3Core: the class's +0x154 / +0x158 arrays, or the motion
 // matrix's +0x348 / +0x344 once made; GetMotionMatrix's first-use path is not a core) is called by manager_sub_010AC4A0's
-// D3 core (decomp_hot44d.cpp); that core replaces the node kinds' nodeFrame guest call in GetGeometryPointerPosition /
+// direct core (node_quat_pos.cpp, round NB37); that core replaces the node kinds' nodeFrame guest call in GetGeometryPointerPosition /
 // Quaternion / QuatPos (full: every geo126 kind a core) and in GetMotionNodeQuaternionPos (full). The adapters write back
 // the registers manager_sub_010AC4A0 leaves (v0 / v1 128 bits, a0-t0) and nodeFrame's t1. Any other state (a path
 // 010AC4A0's core does not take, its slot or its callees' slots held by something else, a worker lane) runs
 // the D2 body / the old body. GetCharacterClassNodeQuaternionPos itself keeps its old function in the slot (rounds A12 /
 // A13 test the slot by identity: A12_HOLDSX / A13_HOLDSX).
-namespace decomp_hot44d
+namespace node_quat_pos // node_quat_pos.cpp (round NB37)
 {
-    void nodeQuatPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nodeQuatPosSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    bool nodeQuatPosD3Ready(const PS2Runtime *runtime);
-    int nodeQuatPosD3Path(const d1::Mem &m, uint32_t q, uint32_t p, uint64_t third, uint64_t object, uint64_t node, uint64_t t1, uint32_t sp, uint32_t &cls);
-    namespace d3h
-    {
-        void nodeQuatPosD3Core(const d1::Mem &m, int path, uint32_t sp, uint32_t q, uint64_t p64, uint64_t third, uint64_t object, uint32_t cls,
-                               uint64_t node, uint64_t t1, __m128 vec[2], uint64_t gpr[5]);
-    }
+    bool coreReady(const PS2Runtime *runtime);
+    int corePath(uint8_t *block, uint32_t q, uint32_t p, uint64_t third, uint64_t object, uint64_t node, uint64_t t1, uint32_t sp, uint32_t &cls);
+    void core(uint8_t *block, int path, uint32_t sp, uint32_t q, uint64_t p64, uint64_t third, uint64_t object, uint32_t cls, uint64_t node,
+              uint64_t t1, __m128 vec[2], uint64_t gpr[5]);
 }
 
 namespace cam126
@@ -1203,18 +1198,17 @@ namespace cam126
         // Adapter side: the core can take the call (the slot holds 010AC4A0's native or dispatcher, its D3 path open).
         bool d3nodeOpen(const PS2Runtime *runtime, const d1::Mem &m, uint32_t gp, uint32_t q, uint32_t p, uint32_t callSp, D3Node &c)
         {
-            const PS2Runtime::RecompiledFunction fn = sotc_decomp::guestFunction(runtime, kNodeQuatPos);
-            if (!(fn == &decomp_hot44d::nodeQuatPosSw || fn == &decomp_hot44d::nodeQuatPos) || !decomp_hot44d::nodeQuatPosD3Ready(runtime))
+            if (!node_quat_pos::coreReady(runtime))
                 return false;
             c.object = d3sx(m.u32(gp));
             c.node = d3sx(m.u32(gp + 4u));
-            c.path = decomp_hot44d::nodeQuatPosD3Path(m, q, p, 0u, c.object, c.node, 1u, callSp - 0x60u, c.cls);
+            c.path = node_quat_pos::corePath(m.base, q, p, 0u, c.object, c.node, 1u, callSp - 0x60u, c.cls);
             return c.path != 0;
         }
         // Core side: 010AC4A0's core (its frame 0x60 below the call's sp); vec / gpr the registers it leaves (r2 / r3, r4-r8).
         PS2_FORCE_INLINE void d3nodeFrame(const d1::Mem &m, const D3Node &c, uint32_t q, uint32_t p, uint32_t callSp, __m128 vec[2], uint64_t gpr[5])
         {
-            decomp_hot44d::d3h::nodeQuatPosD3Core(m, c.path, callSp - 0x60u, q, d3sx(p), 0u, c.object, c.cls, c.node, 1u, vec, gpr);
+            node_quat_pos::core(m.base, c.path, callSp - 0x60u, q, d3sx(p), 0u, c.object, c.cls, c.node, 1u, vec, gpr);
         }
 
         // ---- GetGeometryPointerPosition / Quaternion / QuatPos -----------------------------------------------------------
@@ -1272,7 +1266,7 @@ namespace cam126
         float motionNodeQPD3Core(const d1::Mem &m, int path, uint32_t q, uint64_t p64, uint64_t object, uint32_t cls, uint64_t node, uint64_t t1, uint32_t callSp,
                                  uint32_t axis, __m128 vec[2], uint64_t gpr[5])
         {
-            decomp_hot44d::d3h::nodeQuatPosD3Core(m, path, callSp - 0x60u, q, p64, 0u, object, cls, node, t1, vec, gpr);
+            node_quat_pos::core(m.base, path, callSp - 0x60u, q, p64, 0u, object, cls, node, t1, vec, gpr);
             const float32x4_t r = axisRotateQ(m.base, 0xFFFF8000u, ldq(m.base, axis));
             stq(m.base, q, qmulVu(ldq(m.base, q), r));
             return vgetq_lane_f32(r, 3);
@@ -1468,11 +1462,10 @@ namespace cam126
         const d1::Mem m{rdram};
         const uint32_t a0 = GPR_U32(ctx, 4), callSp = GPR_U32(ctx, 29) - 0x10u;
         const uint64_t object = GPR_U64(ctx, 6), node = GPR_U64(ctx, 7), t1 = GPR_U64(ctx, 8);
-        const PS2Runtime::RecompiledFunction fn = sotc_decomp::guestFunction(runtime, kNodeQuatPos);
-        if (!(fn == &decomp_hot44d::nodeQuatPosSw || fn == &decomp_hot44d::nodeQuatPos) || !decomp_hot44d::nodeQuatPosD3Ready(runtime))
+        if (!node_quat_pos::coreReady(runtime))
             return motionNodeQP(rdram, ctx, runtime);
         uint32_t cls = 0u;
-        const int path = decomp_hot44d::nodeQuatPosD3Path(m, a0, GPR_U32(ctx, 5), 0u, object, node, t1, callSp - 0x60u, cls);
+        const int path = node_quat_pos::corePath(rdram, a0, GPR_U32(ctx, 5), 0u, object, node, t1, callSp - 0x60u, cls);
         if (path == 0)
             return motionNodeQP(rdram, ctx, runtime);
         ++d3c::c_d3MotionNodeQP.n;
