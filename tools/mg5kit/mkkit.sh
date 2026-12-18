@@ -3,7 +3,8 @@
 # build, gates, art, save test, Load Game boot; no outputs) with every mg4 name turned into mg5 (kit, Vita3K trees ../vita3k-celosia-mg5 /
 # -mg5b) and this worktree; patchup.sh from tools/nb36kit with build/agent-scratch/nb37-kit/oldlibs (the vitasdk is not touched);
 # seed_shadercache.sh from tools/nb38kit; the console card copies (Mcd001-console / Mcd001-m7) and the in_*.txt / tp_*.txt routes from
-# mg4-kit; then this folder's scripts (valmg5.sh, goal.sh, chain.sh, checks.sh). art_local from ART_FROM when the worktree has none
+# mg4-kit; then this folder's scripts (valmg5.sh, goal.sh, chain.sh, checks.sh, and vita3k.sh: MG4's, which now ends when its
+# Vita3K ends, so a run stopped at its goal frees its slot at once). art_local from ART_FROM when the worktree has none
 # (md5 of both printed; 68c1f964...).
 # Then: bash setup.sh mg5; bash setup.sh mg5b; seed_shadercache.sh on both; bash buildA.sh mg5a; bash chain.sh mg5a
 set -e
