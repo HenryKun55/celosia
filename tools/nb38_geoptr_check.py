@@ -74,7 +74,7 @@ MUTANTS = {  # (file, text, replacement)
     14: ('geo_pointer.cpp', '                d.flt(out + 0xCu, 1.0f);\n', ''),
     # the node frame
     15: ('geo_pointer.cpp', '        if (direct && nodeOpen(t.rt, g, gp, q, p, sp, n))', '        if (nodeOpen(t.rt, g, gp, q, p, sp, n))'),
-    16: ('geo_pointer.cpp', '            t.setQ(3, vec[1]);\n            return;', '            return;'),
+    16: ('geo_pointer.cpp', '            t.setQ(3, vec[1]);\n            return true;', '            return true;'),
     17: ('geo_pointer.cpp', '        t.set64(9, 1u);\n        const Saved saved(t);', '        const Saved saved(t);'),
     18: ('geo_pointer.cpp', '        t.call(kNodeQuatPos, ra, sp);\n        saved.restore(t);\n        return false;',
          '        t.call(kNodeQuatPos, ra, sp);\n        return false;'),
@@ -93,7 +93,8 @@ MUTANTS = {  # (file, text, replacement)
     28: ('geo_pointer.cpp', '            t.set(4, t.linked(0x01132628u, 0x01132630u));', '            t.set(4, t.linked(0x01132628u, 0x0113262Cu));'),
     # mat / exchange / motion node
     29: ('geo_pointer.cpp', '        t.set(2, qp + 0x10u);', '        t.set(2, qp);'),
-    30: ('geo_pointer.cpp', '        const Q r = axisRotate(g, 0xFFFF8000u, g.q(t.linked(0x011357ACu, 0x011357C4u)));', '        const Q r = axisRotate(g, 0x8000u, g.q(t.linked(0x011357ACu, 0x011357C4u)));'),
+    # (30 was the angle 0x8000 for 0xFFFF8000: equivalent, the half angle is taken from angle << 16, the same for both)
+    30: ('geo_pointer.cpp', '        const Q r = axisRotate(g, 0xFFFF8000u, g.q(t.linked(0x011357ACu, 0x011357C4u)));', '        const Q r = axisRotate(g, 0xFFFF8000u, g.q(t.linked(0x011357ACu, 0x011357C0u)));'),
     31: ('geo_pointer.cpp', '            t.set64(8, node);\n            t.set64(9, t1);', '            t.set64(8, node);\n            t.set64(9, node);'),
     32: ('geo_pointer.cpp', '            node_quat_pos::core(block, path, callSp - 0x60u, a0, t.get(5), 0u, object, cls, node, t1, vec, gpr);',
          '            node_quat_pos::core(block, path, callSp - 0x60u, a0, t.get(5), 0u, object, cls, node, 1u, vec, gpr);'),
@@ -117,7 +118,8 @@ MUTANTS = {  # (file, text, replacement)
     40: ('motion_leaves.cpp', '    inline bool inRam(uint32_t a) { return a - 0x10000u < 0x1FE0000u; }', '    inline bool inRam(uint32_t a) { return a - 0x10000u < 0x1FF0000u; }'),
     41: ('motion_leaves.cpp', '            const uint32_t rec = g.word(nodes + 0x24u) + (index << 6);', '            const uint32_t rec = g.word(nodes + 0x24u) + (index << 4);'),
     42: ('motion_leaves.cpp', '                        t.set(5, rotBase);\n', ''),
-    43: ('motion_leaves.cpp', '                    if (inRam(rotAt & ~0xFu)) //', '                    if (inRam(rotAt)) //'),
+    # (43 was inRam(cls + 0x400) dropped: equivalent, the world never puts cls within 0x400 of the top; now the node index off by one)
+    43: ('motion_leaves.cpp', '        if (inRam(cls) && inRam(cls + 0x400u))\n        {\n            const uint32_t at = node << 4, nodes = g.word(cls + 0x358u);', '        if (inRam(cls) && inRam(cls + 0x400u))\n        {\n            const uint32_t at = (node + 1u) << 4, nodes = g.word(cls + 0x358u);'),
     44: ('motion_leaves.cpp', '                        std::memcpy(reinterpret_cast<uint8_t *>(&c->r[3]) + 8, reinterpret_cast<const uint8_t *>(&rot) + 8, 8);\n', ''),
     45: ('motion_leaves.cpp', '                        t.setQ(8, pos);', '                        t.set64(8, 0u);'),
     46: ('motion_leaves.cpp', '        if (c->pc != kRootKey || (t.get32(29) & 15u) != 0u || !inRam(tr) || !inRam(tr + 0xCu))',
@@ -127,7 +129,8 @@ MUTANTS = {  # (file, text, replacement)
          '            const uint64_t upper = static_cast<uint64_t>(z);'),
     49: ('motion_leaves.cpp', '            v0 = encoding;\n', '            v0 = how;\n'),
     50: ('motion_leaves.cpp', '            const float scale = fromBits(0x38000100u);', '            const float scale = fromBits(0x38000000u);'),
-    51: ('motion_leaves.cpp', '            v0 = sx(p);\n', '            v0 = p;\n'),
+    # (51 was v0 = p for sx(p): equivalent, p is in main RAM so below 2^31)
+    51: ('motion_leaves.cpp', '            v0 = sx(p);\n', '            v0 = sx(data);\n'),
     52: ('motion_leaves.cpp', '        t.set64(7, t.get(4));\n        c->pc = t.get32(31);\n    }\n} // namespace motion_leaves', '        c->pc = t.get32(31);\n    }\n} // namespace motion_leaves'),
     53: ('motion_leaves.cpp', '            if (!inRam(data + 0x18u))\n                return g_rootKey(block, c, rt);\n            g.flt(out + 0xCu, 1.0f);',
          '            g.flt(out + 0xCu, 1.0f);\n            if (!inRam(data + 0x18u))\n                return g_rootKey(block, c, rt);'),
