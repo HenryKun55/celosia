@@ -1055,6 +1055,7 @@ manager_sub_010BC4F0_0x10bc4f0
 manager_sub_010BC718_0x10bc718
 manager_sub_010BC900_0x10bc900
 manager_sub_010C32E8_0x10c32e8
+manager_sub_010C3CC0_0x10c3cc0
 manager_sub_010C3FD8_0x10c3fd8
 manager_sub_010C4220_0x10c4220
 manager_sub_010C6238_0x10c6238
@@ -1242,6 +1243,7 @@ memoryCardSaveScript_0x13a1ab0
 meshDispInstance_0x109a4d8
 meshFlip_0x109abc8
 mktime_0x1dd190
+modelClipSkin_0x1098450
 modelGetDlLayerIndex_0x1099890
 modelInitialize_0x1099680
 modelSetEnviroment_0x10998b8
@@ -1379,6 +1381,7 @@ set_generate_particle_flag_0x113f838
 set_npe_blend_ratio_particle_emitter_0x113f878
 set_npe_file_data_to_particle_effect_lod_0x11426a8
 set_particle_texture_by_id_0x113fb50
+shadowDraw_0x109d320
 sheetFsSrhSpecialFs_0x115c1f8
 sheetMgrAdpcmIntLoad_0x115f580
 sheetMgrAllReqWait_0x115f7a0
@@ -1432,6 +1435,7 @@ sub_00100D48_0x100d48
 sub_001033B0_0x1033b0
 sub_00107C70_0x107c70
 sub_00107D90_0x107d90
+sub_00107FF8_0x107ff8
 sub_0010E400_0x10e400
 sub_0010EA10_0x10ea10
 sub_0010EC78_0x10ec78
@@ -1486,6 +1490,7 @@ vab_set_semastervol_0x1da3c8
 vramAlloc_0x10abd38
 vramFree_0x10abee0
 vramReset_0x10abf20
+waterRefractionBegin_0x109c108
 windowSetMouseStatus_0x11532d0
 windowSpriteNoTex_0x1155b98
 xz_0x10e7610
