@@ -31,6 +31,8 @@ F = 'curve_core.h'
 NEWS = ('curve_core.h', 'motion_core.h', 'decomp_curve.cpp')
 TAG = 'curve'
 FNS = ('curveEval', 'motionKeys')
+# (NB44 close: motion_core.h now includes chara_types.h, fork B's struct reads)
+EXTRA_HEADERS = {'chara_types.h': open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'game/overrides/chara_types.h')).read()}
 
 TABLE = ('static const Body kOld[] = {decomp_curve_o::curveEval, motion_core_o::motionKeys}, '
          'kNew[] = {decomp_curve::curveEval, motion_core::motionKeys};')

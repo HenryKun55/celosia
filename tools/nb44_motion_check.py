@@ -24,6 +24,7 @@ pointer arguments, v0 by target, the caller-saved registers scrambled (the kit).
 usage: nb44_motion_check.py [--cases N] [--seed S] [--jobs J] [--fn K] [--mutant K] [--cov] [--bench [--iters N]]
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -31,7 +32,7 @@ import nb42_kit as K  # noqa: E402
 
 OV = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'game/overrides')
 OLD_REV = 'a527f743'  # nb43
-OLD_FILE = 'motion_core.h'
+OLD_FILE = ('curve_core.h', 'motion_core.h')  # (NB44 close: fork A rewrote curve_core.h; the old motion body runs on its own old curve_core)
 F = 'motion_core.h'
 NEWS = (F,)
 TAG = 'motioncore'
@@ -41,7 +42,9 @@ TABLE = ('static const Body kOld[] = {' + ', '.join('motion_core_old::' + f for 
 
 
 def OLD_EDIT(old):
-    return old.replace('namespace motion_core', 'namespace motion_core_old')
+    for a, b in (('curve_core', 'curve_core_old'), ('motion_core', 'motion_core_old')):
+        old = re.sub(r'\b%s\b' % a, b, old)
+    return old
 
 
 EXTRA_HEADERS = {h: open(os.path.join(OV, h)).read() for h in ('curve_core.h', 'chara_types.h')}
