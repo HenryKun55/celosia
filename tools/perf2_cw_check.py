@@ -61,6 +61,7 @@ PRE = r'''
 #include <cmath>
 #include <vector>
 #include <chrono>
+#include "neon_fcmp.h" // (PERF3: segLeaf's compares through nfcmp; the host branch is the intrinsics)
 struct V3 { float x, y, z; };
 static inline V3 operator-(V3 a, V3 b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
 static inline float dot(V3 a, V3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
@@ -227,7 +228,7 @@ def main():
         c = os.path.join(tmp, 'k.cpp')
         open(c, 'w').write(src)
         exe = os.path.join(tmp, 'k')
-        subprocess.check_call(['nice', '-n', '20', 'clang++', '-std=c++20', '-O2', '-w', c, '-o', exe])
+        subprocess.check_call(['nice', '-n', '20', 'clang++', '-std=c++20', '-O2', '-w', '-I', os.path.join(WT, 'game/overrides'), c, '-o', exe])
         r = subprocess.run(['nice', '-n', '20', exe, str(a.iters if a.bench else a.cases), str(a.seed)] + (['bench'] if a.bench else []))
     if a.mutant:
         print('(mutant %d)' % a.mutant)
