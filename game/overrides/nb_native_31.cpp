@@ -4,25 +4,6 @@
 
 namespace nb
 {
-// fadeWait (0x134dc38)
-int32_t fadeWait(uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    int32_t n1 = g::i32_01465b60;
-    if (n1 == 0)
-        return n1;
-    for (;;)
-    {
-        tick(32);
-        uint32_t nd{};
-        float xd{};
-        slot::scrRun(fr, xd, nd, 0x134dc58u);
-        n1 = g::i32_01465b60;
-        if (n1 == 0)
-            return n1;
-    }
-}
-
 // fadeIn (0x134dc78)
 uint64_t fadeIn(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, uint32_t sp)
 {
@@ -3942,12 +3923,49 @@ L_13532c4:;
     at<int32_t>(g::a_01465dd4) = at<int32_t>(n13);
 }
 
+// gStatCheckPointSave (0x13532f0)
+float gStatCheckPointSave(uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    tick(8);
+    const int32_t n1 = stagemanager_getSegmentVariation();
+    uint32_t nd{};
+    float xd{};
+    const uint32_t n2 = slot::SCRGetFirstObj(g::a_01465904, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1353318u);
+    tick(8);
+    const float x1 = SaveLayoutObjGroupAllGeo(fr);
+    return gamecore_sub_01352C30(n1, (int32_t)(n2 != 0), x1, sp);
+}
+
+// gStatChekcPointSaveHookPlayerHorsePos (0x1353340)
+float gStatChekcPointSaveHookPlayerHorsePos(gptr<S6768> p1, gptr<S6769> p2, gptr<S6768> p3, gptr<S6769> p4, int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    uint32_t nd{}, n6{}, p5{}, p6{};
+    int32_t n5{};
+    float xd{}, x1{}, x2{}, x3{};
+    n5 = slot::SCRGetFirstObj(g::a_01465900, p3, p4, n1, n2, n3, n4, fr, xd, nd, 0x1353388u);
+    n6 = slot::SCRGetFirstObj(g::a_01465904, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1353394u);
+    tick(8);
+    SaveLayoutObjGroupAllGeo(fr);
+    p5 = slot::GetLayoutClass(n5, fr, x1, nd, 0x13533a4u);
+    tick(8);
+    x2 = backStageGobjSaveWithPos(at<int32_t>(p5 + 420), p1, p2, x1);
+    if (n6 != 0)
+    {
+        if (p3 == 0)
+            goto L_13533e4;
+        p6 = slot::GetLayoutClass(n6, fr, x3, nd, 0x13533ccu);
+        tick(8);
+        x2 = backStageGobjSaveWithPos(at<int32_t>(p6 + 420), p3, p4, x3);
+    }
+L_13533e4:;
+    return gamecore_sub_01352C30(n1, (int32_t)(n6 != 0), x2, fr + 64);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::fadeChkStat(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134dc20u); e.si(2, nb::fadeChkStat(e.i(4))); }
-void fadeChkStat_0x134dc20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fadeChkStat(m, c, r); }
-void fadeWait_0x134dc38(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134dc38u); e.si(2, nb::fadeWait(e.i(29))); }
 void lift_d1::fadeIn(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134dc78u); e.sl(2, nb::fadeIn(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.i(29))); }
 void fadeIn_0x134dc78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fadeIn(m, c, r); }
 void lift_d1::fadeOut(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x134dd40u); e.sl(2, nb::fadeOut(e.i(4), e.i(5), e.f(12), e.i(29))); }
@@ -4170,4 +4188,8 @@ void lift_d1::gStatRestartPlayerChara(uint8_t *, R5900Context *c, PS2Runtime *) 
 void gStatRestartPlayerChara_0x1353088(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gStatRestartPlayerChara(m, c, r); }
 void lift_d1::gStatReloadHorseChara(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1353188u); nb::gStatReloadHorseChara(e.i(29)); }
 void gStatReloadHorseChara_0x1353188(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gStatReloadHorseChara(m, c, r); }
+void lift_d1::gStatCheckPointSave(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13532f0u); e.sf(0, nb::gStatCheckPointSave(e.i(29))); }
+void gStatCheckPointSave_0x13532f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gStatCheckPointSave(m, c, r); }
+void lift_d1::gStatChekcPointSaveHookPlayerHorsePos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1353340u); e.sf(0, nb::gStatChekcPointSaveHookPlayerHorsePos(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
+void gStatChekcPointSaveHookPlayerHorsePos_0x1353340(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gStatChekcPointSaveHookPlayerHorsePos(m, c, r); }
 #endif

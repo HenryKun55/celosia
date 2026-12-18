@@ -4,12 +4,6 @@
 
 namespace nb
 {
-// SCRHarpoonLoopEnd (0x13b6370)
-int32_t SCRHarpoonLoopEnd(int32_t n1)
-{
-    return RequestCharacterMotionShiftFunc(n1, g::a_013b7538);
-}
-
 // SCRPlayerSendDamageStart (0x13b6390)
 int32_t SCRPlayerSendDamageStart(int32_t n1)
 {
@@ -8746,11 +8740,28 @@ L_13c90f8:;
     return 0.0f;
 }
 
+// gamecore_sub_013C9158 (0x13c9158)
+int32_t gamecore_sub_013C9158(uint32_t n1)
+{
+    if (n1 >= 24u)
+        return 0;
+    switch (n1)
+    {
+    case 0: case 1: case 4: case 6: case 8: case 10: case 12: case 15: case 17: case 19: case 21: case 23:
+    {
+        return 1;
+    }
+    case 2: case 3: case 5: case 7: case 9: case 11: case 13: case 14: case 16: case 18: case 20: case 22:
+    {
+        return 0;
+    }
+    default: __builtin_unreachable();
+    }
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void a6ad::SCRHarpoonLoopEnd(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b6370u); e.si(2, nb::SCRHarpoonLoopEnd(e.i(4))); }
-void SCRHarpoonLoopEnd_0x13b6370(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRHarpoonLoopEnd(m, c, r); }
 void a6ad::SCRPlayerSendDamageStart(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b6390u); e.si(2, nb::SCRPlayerSendDamageStart(e.i(4))); }
 void SCRPlayerSendDamageStart_0x13b6390(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRPlayerSendDamageStart(m, c, r); }
 void a6ad::SCRPlayerSendDamageEnd(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13b63b0u); e.si(2, nb::SCRPlayerSendDamageEnd(e.i(4))); }
@@ -8959,4 +8970,6 @@ void lift_d1::get_sight_on_cntrl_param_player_expression(uint8_t *, R5900Context
 void get_sight_on_cntrl_param_player_expression_0x13c8d28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_sight_on_cntrl_param_player_expression(m, c, r); }
 void lift_d1::gamecore_sub_013C9050(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13c9050u); e.sf(0, nb::gamecore_sub_013C9050(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void gamecore_sub_013C9050_0x13c9050(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013C9050(m, c, r); }
+void lift_d1::gamecore_sub_013C9158(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13c9158u); e.si(2, nb::gamecore_sub_013C9158(e.i(4))); }
+void gamecore_sub_013C9158_0x13c9158(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013C9158(m, c, r); }
 #endif

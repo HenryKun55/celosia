@@ -4,19 +4,6 @@
 
 namespace nb
 {
-// is_cut_default_pitch_interp_camera_target_approach (0x1414798)
-int32_t is_cut_default_pitch_interp_camera_target_approach(gptr<S1105> p1)
-{
-    const int32_t n1 = GAMEUTIL_get_cur_status_status_manager(p1);
-    if (n1 == 1)
-    {
-        const int32_t n2 = GAMEUTIL_is_status_change_status_manager(p1);
-        if (n2 == n1)
-            return n2;
-    }
-    return 0;
-}
-
 // reset_pitch_rot_cntrl_camera_target_approach (0x14147e8)
 void reset_pitch_rot_cntrl_camera_target_approach(int32_t n1)
 {
@@ -4879,8 +4866,6 @@ int32_t CAM_act_avoid_rot_obstacle_avoid_cntrl(gptr<S1105> p1, gptr<S2775> p2)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::is_cut_default_pitch_interp_camera_target_approach(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1414798u); e.si(2, nb::is_cut_default_pitch_interp_camera_target_approach(e.i(4))); }
-void is_cut_default_pitch_interp_camera_target_approach_0x1414798(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::is_cut_default_pitch_interp_camera_target_approach(m, c, r); }
 void lift_d1::reset_pitch_rot_cntrl_camera_target_approach(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14147e8u); nb::reset_pitch_rot_cntrl_camera_target_approach(e.i(4)); }
 void reset_pitch_rot_cntrl_camera_target_approach_0x14147e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::reset_pitch_rot_cntrl_camera_target_approach(m, c, r); }
 void lift_d1::act_pitch_rot_camera_target_approach(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1414800u); e.sf(0, nb::act_pitch_rot_camera_target_approach(e.i(4), e.f(12), e.f(13), e.f(14), e.i(29))); }
@@ -5113,4 +5098,6 @@ void lift_d1::CAM_is_need_obstacle_avoid_ofst(uint8_t *, R5900Context *c, PS2Run
 void CAM_is_need_obstacle_avoid_ofst_0x141b048(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CAM_is_need_obstacle_avoid_ofst(m, c, r); }
 void lift_d1::CAM_act_avoid_rot_obstacle_avoid_cntrl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x141b0a0u); e.si(2, nb::CAM_act_avoid_rot_obstacle_avoid_cntrl(e.i(4), e.i(5))); }
 void CAM_act_avoid_rot_obstacle_avoid_cntrl_0x141b0a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CAM_act_avoid_rot_obstacle_avoid_cntrl(m, c, r); }
+void a6ad::CAM_is_use_obstacle_target_ofst_interp_coe(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x141b0f8u); e.si(2, nb::CAM_is_use_obstacle_target_ofst_interp_coe(e.f(12), e.f(13))); }
+void CAM_is_use_obstacle_target_ofst_interp_coe_0x141b0f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::CAM_is_use_obstacle_target_ofst_interp_coe(m, c, r); }
 #endif

@@ -436,12 +436,6 @@ inline uint32_t bgmStop(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0,
     return z2::bgmStop(z2::S1105{a0}, a1, f12);
 }
 
-// GetDebugDispType (0x137c310): typed by tools/typed_lift.py (round A1) // z2: the body is z2::GetDebugDispType (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint64_t GetDebugDispType(uint8_t *, [[maybe_unused]] PS2Runtime *rt)
-{
-    return z2::GetDebugDispType();
-}
-
 // setHorseAIStopFlag (0x1395e00): typed by tools/typed_lift.py (round A1) // z2: the body is z2::setHorseAIStopFlag (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
 inline uint32_t setHorseAIStopFlag(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
 {
@@ -531,11 +525,5 @@ inline void setStabilizeYPathWork(uint8_t *, [[maybe_unused]] PS2Runtime *rt, ui
 inline void setUserPathMode(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0, uint32_t a1)
 {
     z2::setUserPathMode(z2::S1105{a0}, a1);
-}
-
-// getPathInfo (0x1432710): typed by tools/typed_lift.py (round A1) // z2: the body is z2::getPathInfo (tools/z3b_rewrite.py; round Z2's whole-call switch retired in round Z3b)
-inline uint32_t getPathInfo(uint8_t *, [[maybe_unused]] PS2Runtime *rt, uint32_t a0)
-{
-    return z2::getPathInfo(z2::S9053{a0});
 }
 

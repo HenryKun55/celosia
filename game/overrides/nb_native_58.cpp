@@ -4,6 +4,29 @@
 
 namespace nb
 {
+// SCRConditionLessHorseSpeed (0x1459150)
+int32_t SCRConditionLessHorseSpeed(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, float x1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float x2{};
+    const int32_t n7 = slot::SCRGetFirstObj(g::a_01465904, n1, n2, n3, n4, n5, n6, fr, x2, nd, 0x145916cu);
+    if (n7 == 0)
+    {
+        r_f0 = x2;
+        return n7;
+    }
+    tick(8);
+    x2 = getHorseInterpSpeed(n7, fr);
+    if (fin(x2) <= fin(x1))
+    {
+        r_f0 = x2;
+        return 1;
+    }
+    r_f0 = x2;
+    return 0;
+}
+
 // SCRConditionCheckGameObjLwsPlayMode (0x14591a0)
 int32_t SCRConditionCheckGameObjLwsPlayMode(uint32_t n1, gptr<S9388> p1)
 {
@@ -8134,24 +8157,10 @@ int32_t getWormIKWork(int32_t n1, uint32_t sp)
     return n2 + 16819 & 0xfffffff0u;
 }
 
-// setWormIKNodeLimit (0x14647f0)
-void setWormIKNodeLimit(int32_t n1, float x1)
-{
-    int32_t n2 = 31;
-    int32_t n3 = n1 + 2544;
-    for (;;)
-    {
-        at<float>(n3) = x1;
-        if (n2 - 1 < 0)
-            return;
-        n2 -= 1;
-        n3 -= 80;
-    }
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void SCRConditionLessHorseSpeed_0x1459150(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1459150u); float r1; e.si(2, nb::SCRConditionLessHorseSpeed(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::SCRConditionCheckGameObjLwsPlayMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14591a0u); e.si(2, nb::SCRConditionCheckGameObjLwsPlayMode(e.i(5), e.i(11))); }
 void SCRConditionCheckGameObjLwsPlayMode_0x14591a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionCheckGameObjLwsPlayMode(m, c, r); }
 void a7ad::SCRConditionOverLengthXZPlayerFromGp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1459230u); e.si(2, nb::SCRConditionOverLengthXZPlayerFromGp(e.i(4), e.f(12), e.i(29))); }
@@ -8384,6 +8393,4 @@ void lift_d1::getWormIKWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(
 void getWormIKWork_0x14647b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getWormIKWork(m, c, r); }
 void lift_d1::setWormIKBoundDynamics(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14647e0u); nb::setWormIKBoundDynamics(e.i(4), e.f(12), e.f(13), e.f(14)); }
 void setWormIKBoundDynamics_0x14647e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setWormIKBoundDynamics(m, c, r); }
-void lift_d1::setWormIKNodeLimit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14647f0u); nb::setWormIKNodeLimit(e.i(4), e.f(12)); }
-void setWormIKNodeLimit_0x14647f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setWormIKNodeLimit(m, c, r); }
 #endif

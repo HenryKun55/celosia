@@ -4,58 +4,6 @@
 
 namespace nb
 {
-// setEventLineAttr (0x1432950)
-int32_t setEventLineAttr(gptr<S9053> p1, int32_t n1, uint32_t n2)
-{
-    uint32_t p2{}, p3{}, p4{}, n9{}, n10{};
-    int32_t n3{}, n5{}, n6{}, n7{}, n8{};
-    bool b1{};
-    p2 = getPathInfo(p1);
-    n3 = at<int32_t>(p2 + 144);
-    if (n3 <= 0)
-        return p2;
-    n5 = p2 + 8;
-    n6 = 0;
-    for (;;)
-    {
-        p3 = at<int32_t>(n5);
-        if (p3 != 0 && at<int32_t>(p3) != 0)
-        {
-            n7 = 0;
-            n8 = 0;
-            for (;;)
-            {
-                p4 = getLineData(p3, n8);
-                if (n1 == at<int16_t>(p4 + 16))
-                    n9 = at<int32_t>(p4 + 8);
-                else
-                {
-                    if (n1 != at<int16_t>(p4 + 18))
-                    {
-                        n10 = at<int32_t>(p3);
-                        goto L_14329f0;
-                    }
-                    n9 = at<int32_t>(p4 + 8);
-                }
-                at<int32_t>(p4 + 8) = n9 | n2;
-                n10 = at<int32_t>(p3);
-L_14329f0:;
-                if ((uint32_t)(n7 + 1) >= n10)
-                    break;
-                n8 = n7 + 1;
-                n7 += 1;
-            }
-            n3 = at<int32_t>(p2 + 144);
-        }
-        b1 = n6 + 1 < n3;
-        if (!b1)
-            break;
-        n5 += 36;
-        n6 += 1;
-    }
-    return (int32_t)(b1);
-}
-
 // unsetEventLineAttr (0x1432a38)
 int32_t unsetEventLineAttr(gptr<S9053> p1, int32_t n1, uint32_t n2)
 {
@@ -10153,8 +10101,6 @@ void gamecore_sub_0143D5F0(int32_t n1, gptr<S8240> p1)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::setEventLineAttr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432950u); e.si(2, nb::setEventLineAttr(e.i(4), e.i(5), e.i(6))); }
-void setEventLineAttr_0x1432950(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setEventLineAttr(m, c, r); }
 void lift_d1::unsetEventLineAttr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432a38u); e.si(2, nb::unsetEventLineAttr(e.i(4), e.i(5), e.i(6))); }
 void unsetEventLineAttr_0x1432a38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::unsetEventLineAttr(m, c, r); }
 void resetEventLineAttr_0x1432b30(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1432b30u); e.si(2, nb::resetEventLineAttr(e.i(4), e.i(5))); }
@@ -10371,4 +10317,6 @@ void lift_d1::setHoverAttackBirdCtrlWork(uint8_t *, R5900Context *c, PS2Runtime 
 void setHoverAttackBirdCtrlWork_0x143d5e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setHoverAttackBirdCtrlWork(m, c, r); }
 void lift_d1::gamecore_sub_0143D5F0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x143d5f0u); nb::gamecore_sub_0143D5F0(e.i(4), e.i(5)); }
 void gamecore_sub_0143D5F0_0x143d5f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0143D5F0(m, c, r); }
+void lift_d1::gamecore_sub_0143D660(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x143d660u); nb::gamecore_sub_0143D660(e.i(4)); }
+void gamecore_sub_0143D660_0x143d660(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0143D660(m, c, r); }
 #endif

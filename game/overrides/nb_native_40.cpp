@@ -4,94 +4,6 @@
 
 namespace nb
 {
-// gamecore_sub_013A6D88 (0x13a6d88)
-void gamecore_sub_013A6D88(uint32_t p1, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 64;
-    uint32_t nd{}, p2{}, n2{}, p3{}, p4{}, p5{};
-    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{};
-    int32_t n1{}, n3{}, n4{};
-    n1 = slot::isysGetThisSubThread(xd, nd, 0x13a6da4u);
-    p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x13a6db0u);
-    n2 = at<int32_t>(p1 + 16);
-    if (n2 >= 5u)
-    {
-        at<int32_t>(p1 + 16) = -1;
-        n3 = at<int32_t>(p2 + 316);
-        x1 = 0.0f;
-    }
-    else
-    {
-        switch (n2)
-        {
-        case 0:
-        {
-            n3 = at<int32_t>(p2 + 316);
-            x1 = 2e+02f;
-            goto L_13a6e28;
-        }
-        case 1:
-        {
-            n3 = at<int32_t>(p2 + 316);
-            x1 = 1.4e+02f;
-            goto L_13a6e28;
-        }
-        case 2: case 3:
-        {
-            n3 = at<int32_t>(p2 + 316);
-            x1 = 1.6e+02f;
-            goto L_13a6e28;
-        }
-        case 4:
-        {
-            n3 = at<int32_t>(p2 + 316);
-            x1 = 3e+02f;
-            goto L_13a6e28;
-        }
-        default: __builtin_unreachable();
-        }
-    }
-L_13a6e28:;
-    x2 = fin(at<float>(n3));
-    x3 = fin(at<float>(n3 + 4));
-    x4 = fin(at<float>(n3 + 8));
-    x5 = fin(at<float>(n3 + 12));
-    x6 = vuadd(1.0f, 1.0f);
-    p3 = fr;
-    at<float>(p3) = vumul(vusub(vumul(x4, x2), vumul(x5, x3)), x6);
-    at<float>(p3 + 4) = vumul(vuadd(vumul(x4, x3), vumul(x2, x5)), x6);
-    at<float>(p3 + 8) = vuadd(vumul(vusub(vusub(0.0f, vumul(x2, x2)), vumul(x3, x3)), x6), 1.0f);
-    at<float>(p3 + 12) = vusub(1.0f, 1.0f);
-    x7 = fdiv(x1 * 1e+03f, 3.6e+03f);
-    p4 = fr;
-    x8 = at<float>(p4 + 4);
-    x9 = at<float>(p4 + 8);
-    x10 = at<float>(p4 + 12);
-    at<float>(p2 + 48) = vumul(fin(at<float>(p4)), x7);
-    at<float>(p2 + 52) = vumul(fin(x8), x7);
-    at<float>(p2 + 56) = vumul(fin(x9), x7);
-    at<float>(p2 + 60) = vumul(fin(x10), x7);
-    p5 = slot::GetLayoutClass(n1, fr, xd, nd, 0x13a6ea4u);
-    x11 = fin(at<float>(p5 + 48));
-    x12 = fin(at<float>(p5 + 52));
-    x13 = fin(at<float>(p5 + 56));
-    x14 = at<float>(p5 + 60);
-    x15 = vuadd(vuadd(vumul(1.0f, vumul(x11, x11)), vumul(1.0f, vumul(x12, x12))), vumul(1.0f, vumul(x13, x13)));
-    x16 = vursqrt(1.0f, x15);
-    at<float>(fr + 16) = vumul(x11, x16);
-    at<float>(fr + 20) = vumul(x12, x16);
-    at<float>(fr + 24) = vumul(x13, x16);
-    at<float>(fr + 28) = x14;
-    n4 = at<int32_t>(p5 + 316);
-    vu.set(31, x15);
-    slot::GetQuaternionByAxisDirZY(n4, fr + 16, g::a_001e0fb0, fr, xd, nd, 0x13a6ee0u);
-    slot::UpdateLayoutClassGeometry(p2, fr, xd, nd, 0x13a6ee8u);
-    slot::scrRunM(1, fr, xd, nd, 0x13a6ef0u);
-    tick(8);
-    isysJumpSubThread(g::a_013a6158, p1);
-}
-
 // SCRSetupMissile1 (0x13a6f18)
 int32_t SCRSetupMissile1(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
 {
@@ -4748,11 +4660,18 @@ int32_t gamecore_sub_013AE898(int32_t n1)
     return setSoundMode(n1);
 }
 
+// OptionMenuStart (0x13ae8c8)
+int32_t OptionMenuStart(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp, float &r_f0)
+{
+    float x1{};
+    const int32_t n5 = _SCRStartSpriteMenuAnim(at<int32_t>(linked<0x13ae8ccu, 0x13ae8d8u>()), 0, 0, n1, 0, n2, n3, n4, sp, x1);
+    r_f0 = x1;
+    return n5;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::gamecore_sub_013A6D88(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a6d88u); nb::gamecore_sub_013A6D88(e.i(4), e.i(29)); }
-void gamecore_sub_013A6D88_0x13a6d88(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013A6D88(m, c, r); }
 void lift_d1::SCRSetupMissile1(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a6f18u); e.si(2, nb::SCRSetupMissile1(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
 void SCRSetupMissile1_0x13a6f18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRSetupMissile1(m, c, r); }
 void a6ad::gamecore_sub_013A6FB0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a6fb0u); e.si(2, nb::gamecore_sub_013A6FB0(e.i(4))); }
@@ -4975,4 +4894,6 @@ void gamecore_sub_013AE848_0x13ae848(uint8_t *m, R5900Context *c, PS2Runtime *r)
 void lift_d1::gamecore_sub_013AE880(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae880u); e.si(2, nb::gamecore_sub_013AE880()); }
 void gamecore_sub_013AE880_0x13ae880(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE880(m, c, r); }
 void gamecore_sub_013AE898_0x13ae898(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae898u); e.si(2, nb::gamecore_sub_013AE898(e.i(4))); }
+void lift_d1::OptionMenuStart(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae8c8u); float r1; e.si(2, nb::OptionMenuStart(e.i(4), e.i(5), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void OptionMenuStart_0x13ae8c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::OptionMenuStart(m, c, r); }
 #endif

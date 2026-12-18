@@ -4,143 +4,6 @@
 
 namespace nb
 {
-// sub_00125080 (0x125080)
-int32_t sub_00125080(gptr<S0836> p1, gptr<S0837> p2, gptr<S0838> p3)
-{
-    const uint32_t n1 = p1->i32_0000;
-    if (n1 < 2u)
-        return p1;
-    const uint32_t n3 = p2->i32_0000;
-    if (n3 < 2u)
-        return p2;
-    if (n1 != 4)
-    {
-        if (n3 == 4)
-            return p2;
-        if (n3 != 2)
-        {
-            if (n1 == 2)
-                return p2;
-            int32_t n4 = p1->i32_0008;
-            int32_t n5 = p2->i32_0008;
-            uint64_t w1 = p1->u64_0010;
-            const int32_t n6 = n4 - n5;
-            uint64_t w2 = p2->u64_0010;
-            int32_t n7{};
-            uint64_t w3{};
-            if ((n6 < 0 ? 0 - n6 : n6) >= 64)
-            {
-                if (n5 >= n4)
-                {
-                    w1 = 0ull;
-                    n4 = n5;
-                }
-                else
-                    w2 = 0ull;
-                n7 = p1->i32_0004;
-                w3 = w1;
-            }
-            else
-            {
-                int32_t n8{};
-                if (n5 >= n4)
-                    n8 = (int32_t)(n4 < n5);
-                else
-                {
-                    int32_t n9 = n4 - n5;
-                    uint64_t w4{};
-                    for (;;)
-                    {
-                        w4 = w2 & 1ull | w2 >> 1;
-                        if (n9 - 1 == 0)
-                            break;
-                        w2 = w4;
-                        n9 -= 1;
-                    }
-                    n8 = (int32_t)(n4 < n4);
-                    n5 = n4;
-                    w2 = w4;
-                }
-                if (n8 == 0)
-                {
-                    n7 = p1->i32_0004;
-                    w3 = w1;
-                }
-                else
-                {
-                    for (;;)
-                    {
-                        w3 = w1 & 1ull | w1 >> 1;
-                        if (n4 + 1 >= n5)
-                            break;
-                        n4 += 1;
-                        w1 = w3;
-                    }
-                    n7 = p1->i32_0004;
-                    n4 += 1;
-                }
-            }
-            uint64_t w5{};
-            if (n7 == p2->i32_0004)
-            {
-                w5 = w3 + w2;
-                p3->i32_0004 = n7;
-                p3->i32_0008 = n4;
-                p3->u64_0010 = w5;
-            }
-            else
-            {
-                const uint64_t w6 = n7 == 0 ? w3 - w2 : w2 - w3;
-                if ((int64_t)w6 < 0)
-                {
-                    p3->i32_0004 = 1;
-                    p3->i32_0008 = n4;
-                    p3->u64_0010 = 0ull - w6;
-                }
-                else
-                {
-                    p3->i32_0008 = n4;
-                    p3->u64_0010 = w6;
-                    p3->i32_0004 = 0;
-                }
-                w5 = p3->u64_0010;
-                if (0xffffffffffffffeull >= w5 + 0xffffffffffffffffull)
-                {
-                    uint64_t w7{};
-                    for (;;)
-                    {
-                        w7 = w5 << 1;
-                        p3->i32_0008 = p3->i32_0008 - 1;
-                        p3->u64_0010 = w7;
-                        if (0xffffffffffffffeull < w7 + 0xffffffffffffffffull)
-                            break;
-                        w5 = w7;
-                    }
-                    w5 = w7;
-                }
-            }
-            p3->i32_0000 = 3;
-            if (0x1fffffffffffffffull < w5)
-            {
-                const int32_t n10 = p3->i32_0008;
-                p3->u64_0010 = w5 & 1ull | w5 >> 1;
-                p3->i32_0008 = n10 + 1;
-            }
-            return p3;
-        }
-        if (n1 != 2)
-            return p1;
-        p3->u64_0000 = p1->u64_0000;
-        p3->u64_0008 = p1->u64_0008;
-        p3->u64_0010 = p1->u64_0010;
-        p3->i32_0004 = p1->i32_0004 & p2->i32_0004;
-        return p3;
-    }
-    if (n3 != 4 || p1->i32_0004 == p2->i32_0004)
-        return p1;
-    return g::a_00139238;
-}
-
 // __make_dp (0x125870)
 uint64_t __make_dp(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, uint32_t sp)
 {
@@ -7831,11 +7694,34 @@ void iosCreateIdleThread(uint32_t sp)
     iosStartThread(n1, 0, sp);
 }
 
+// iosGetClockSecond (0x1ad200)
+uint64_t iosGetClockSecond(gptr<S1084> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    if (p1->u8_0000 != 0)
+        return 0ull;
+    const int32_t n1 = p1->u8_0007;
+    const int32_t n2 = p1->u8_0006;
+    const int32_t n3 = p1->u8_0002;
+    const int32_t n4 = p1->u8_0003;
+    const int32_t n5 = p1->u8_0005;
+    at<int32_t>(fr) = p1->u8_0001;
+    at<int32_t>(fr + 4) = n3;
+    at<int32_t>(fr + 8) = n4;
+    at<int32_t>(fr + 12) = n5;
+    at<int32_t>(fr + 16) = n2 - 1;
+    at<int32_t>(fr + 20) = n1 - 1900;
+    at<int32_t>(fr + 24) = 0;
+    at<int32_t>(fr + 28) = 0;
+    at<int32_t>(fr + 32) = 0;
+    uint32_t nd{};
+    float xd{};
+    return slot::mktime(fr, fr, xd, nd, 0x1ad264u);
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::sub_00125080(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x125080u); e.si(2, nb::sub_00125080(e.i(4), e.i(5), e.i(6))); }
-void sub_00125080_0x125080(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00125080(m, c, r); }
 void a8ad::ps2___make_dp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x125870u); e.sl(2, nb::__make_dp(e.i(4), e.i(5), e.l(6), e.l(7), e.i(29))); }
 void ps2___make_dp_0x125870(uint8_t *m, R5900Context *c, PS2Runtime *r) { a8ad::ps2___make_dp(m, c, r); }
 void lift_d1::sub_00125998(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x125998u); e.si(2, nb::sub_00125998(e.i(4), e.i(5))); }
@@ -8017,4 +7903,6 @@ void lift_d1::iosCreateIdleThread(uint8_t *, R5900Context *c, PS2Runtime *) { En
 void iosCreateIdleThread_0x1ad198(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosCreateIdleThread(m, c, r); }
 void lift_d1::iosGetClock(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad1f0u); nb::iosGetClock(e.i(4)); }
 void iosGetClock_0x1ad1f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosGetClock(m, c, r); }
+void lift_d1::iosGetClockSecond(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ad200u); e.sl(2, nb::iosGetClockSecond(e.i(4), e.i(29))); }
+void iosGetClockSecond_0x1ad200(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosGetClockSecond(m, c, r); }
 #endif
