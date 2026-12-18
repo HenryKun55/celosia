@@ -112,6 +112,7 @@ SOTC_DECOMP_FUNCTION(0x010B3E98u, GetMotionIntFrame, dc2::entryIntFrame); // (ro
 // the VU0 rsqrt and the FPU's nearest-rounding sqrt / divide through the old bodies' own helpers). ctx is read at the
 // adapters' entry and written at their exit only.
 // =====================================================================================================================
+#include "dc2_cloth.h" // (round NB44: the cloth's descriptors as structs, the step / velocity / flip cores)
 namespace dc2
 {
     namespace d1b
@@ -120,263 +121,6 @@ namespace dc2
         D1_COUNTER(c_d1Velocity, "dc2.clothVelocity");
         D1_COUNTER(c_d1Tension, "dc2.tensionMove");
         D1_COUNTER(c_d1FindRecord, "dc2.findRecord");
-
-        using V4 = __m128;
-        constexpr uint32_t kM16 = PS2_RAM_MASK & ~0xFu;
-        // A qword as lq / lqc2 / sq / sqc2 address it (aligned down).
-        PS2_FORCE_INLINE V4 d1q(const d1::Mem m, uint32_t a) { return m.q(a & ~0xFu); }
-        PS2_FORCE_INLINE void d1putq(const d1::Mem m, uint32_t a, V4 v) { m.putq(a & ~0xFu, v); }
-        PS2_FORCE_INLINE V4 d1ld(const uint8_t *p)
-        {
-            V4 v;
-            std::memcpy(&v, p, 16);
-            return v;
-        }
-        PS2_FORCE_INLINE void d1st(uint8_t *p, V4 v) { std::memcpy(p, &v, 16); }
-        PS2_FORCE_INLINE uint32_t d1bits(float f)
-        {
-            uint32_t b;
-            std::memcpy(&b, &f, 4);
-            return b;
-        }
-        PS2_FORCE_INLINE float d1float(uint32_t b)
-        {
-            float f;
-            std::memcpy(&f, &b, 4);
-            return f;
-        }
-        // A VRNEXT step of VU0's R.
-        PS2_FORCE_INLINE uint32_t d1rnext(uint32_t r) { return (((r << 1) ^ ((r >> 4) & 1u) ^ ((r >> 22) & 1u)) & 0x007FFFFFu) | 0x3F800000u; }
-        // n qwords from a (masked as an aligned-down qword load) without wrapping the 32 MB mask.
-        PS2_FORCE_INLINE bool d1linear(uint32_t a, int64_t n) { return n >= 0 && static_cast<int64_t>(a & kM16) + n * 16 <= static_cast<int64_t>(PS2_RAM_SIZE); }
-        // fcr31's condition bit.
-        PS2_FORCE_INLINE void d1cond(uint32_t &fcr31, bool c) { fcr31 = c ? (fcr31 | 0x800000u) : (fcr31 & ~0x800000u); }
-        // A GPR after mfc1 + qmtc2 (SET_GPR_U32: the low word, its sign in the second, the upper 64 bits `hi`'s).
-        PS2_FORCE_INLINE V4 d1gpr(V4 hi, uint32_t bits)
-        {
-            uint32x4_t v = vreinterpretq_u32_f32(hi);
-            v = vsetq_lane_u32(bits, v, 0);
-            v = vsetq_lane_u32(static_cast<uint32_t>(static_cast<int32_t>(bits) >> 31), v, 1);
-            return vreinterpretq_f32_u32(v);
-        }
-
-        // ---- manager_sub_011370E8 (the cloth step; decomp_clothstep::clothStepT<true>) ------------------------------
-        struct StepRegs
-        {
-            V4 vf2, vf10, vf11, vf12, vf13, vf18, vf20, vf21, vf22, acc;
-            float f0, f1, f2, f3, f4, f12, f2a; // f2a: the first f2 (GPR t1 / vf6)
-            uint32_t r, v0;
-            bool rTouched;
-        };
-        // vmulax / vmadday / vmaddaz / vmaddw: the bone matrix at mtx applied to v (ACC after the third).
-        PS2_FORCE_INLINE V4 d1apply(const d1::Mem m, uint32_t mtx, V4 v, V4 &acc)
-        {
-            V4 t = d1::vmul(d1q(m, mtx), d1::bc<0>(v));
-            t = d1::vmadd(t, d1q(m, mtx + 0x10u), d1::bc<1>(v));
-            t = d1::vmadd(t, d1q(m, mtx + 0x20u), d1::bc<2>(v));
-            acc = t;
-            return d1::vmadd(t, d1q(m, mtx + 0x30u), d1::bc<3>(v));
-        }
-        // A pin: the sum of bone matrix x offset over its list (count +0, entries +4: bone, offset +16, 32 bytes each).
-        PS2_FORCE_INLINE V4 d1pin(const d1::Mem m, uint32_t list, uint32_t bones, V4 &acc, V4 &vf13)
-        {
-            int32_t n = m.s32(list);
-            uint32_t e = m.u32(list + 4u);
-            vf13 = d1q(m, e + 16u);
-            V4 sum = d1apply(m, bones + m.u32(e) * 64u, vf13, acc);
-            if (n == 1)
-                return sum;
-            n -= 2;
-            e += 32u;
-            if (n == -1)
-                return sum;
-            do
-            {
-                vf13 = d1apply(m, bones + m.u32(e) * 64u, d1q(m, e + 16u), acc);
-                sum = d1::vadd(sum, vf13);
-                --n;
-                e += 32u;
-            } while (n != -1);
-            return sum;
-        }
-        void clothStepD1Core(const d1::Mem m, uint32_t a0, uint32_t owner, bool full, StepRegs &s)
-        {
-            const V4 xyz = d1::mask(1, 1, 1, 0), yOnly = d1::mask(0, 1, 0, 0);
-            const uint32_t cloth = m.u32(a0);
-            const int32_t rows = m.s32(cloth + 4u), cols = m.s32(cloth + 8u);
-            float f12 = s.f12;
-            float f0 = m.f32(cloth + 0x18u);
-            float f1 = d1::sub(1.0f, f0);
-            const float f3 = full ? d1::mul(f1, f12) : d1::mul(d1::mul(f1, 0.5f), f12);
-            const uint32_t wind = m.u32(owner + 0x19Cu);
-            float f2 = m.f32(cloth + 0x20u);
-            f0 = d1::mul(m.f32(wind + 0x84u), f2);
-            f1 = d1float(0x3E999999u);
-            const float f4 = d1::mul(f0, f1);
-            if (full)
-            {
-                f1 = m.f32(cloth + 0x14u);
-                f0 = d1::mul(d1::mul(f12, d1float(0xC16B3332u)), f1);
-            }
-            else
-                f0 = 0.0f;
-            s.f2a = f2;
-            V4 vf2 = d1q(m, wind + 0x70u);
-            vf2 = d1::vsel(vf2, d1::vmul(vf2, d1::splat(f2)), xyz);
-            uint32_t r = s.r;
-            bool rTouched = false;
-            V4 vf10 = s.vf10, vf11 = s.vf11, vf12 = s.vf12, vf20 = s.vf20;
-            uint32_t v0 = m.u32(a0 + 12u);
-            const uint32_t rows0 = v0;
-            if (rows != 0)
-            {
-                const V4 c3 = d1::splat(f0), c0w = d1::splat(1.0f), c5 = d1::splat(f4), c4 = d1::splat(f3);
-                V4 s4 = vf11, mv = vf12;
-                auto point = [&](uint8_t *pv, const uint8_t *pp, uint8_t *po)
-                {
-                    const V4 v = d1ld(pv), p = d1ld(pp);
-                    const V4 u = d1::vadd(d1::vsel(v, d1::vadd(v, c3), yOnly), vf2);
-                    const uint32_t r1 = d1rnext(r), r2 = d1rnext(r1);
-                    r = d1rnext(r2);
-                    const uint32x4_t rv = {r1, r2, r, r};
-                    const V4 s2 = d1::vsub(vreinterpretq_f32_u32(rv), c0w);
-                    s4 = d1::vmul(d1::vsub(d1::vadd(s2, s2), c0w), c5);
-                    const V4 u2 = d1::vadd(u, s4);
-                    mv = d1::vmul(u2, c4);
-                    vf10 = d1::vsel(v, u2, xyz);
-                    vf20 = d1::vsel(p, d1::vadd(p, mv), xyz);
-                    d1st(pv, vf10);
-                    d1st(po, vf20);
-                };
-                uint32_t row = rows0;
-                for (int32_t i = rows - 1; i != -1; --i, row += 24u)
-                {
-                    uint32_t vel = m.u32(row + 8u), pos = m.u32(row + 20u), out = m.u32(row + 16u);
-                    if (__builtin_expect(d1linear(vel, cols) && d1linear(pos, cols) && d1linear(out, cols), 1))
-                    {
-                        uint8_t *pv = m.base + (vel & kM16), *pp = m.base + (pos & kM16), *po = m.base + (out & kM16);
-                        for (int32_t k = cols; k != 0; --k, pv += 16, pp += 16, po += 16)
-                            point(pv, pp, po);
-                        rTouched |= cols != 0;
-                    }
-                    else
-                    {
-                        for (int32_t k = cols - 1; k != -1; --k, vel += 16u, pos += 16u, out += 16u)
-                        {
-                            point(m.base + (vel & kM16), m.base + (pos & kM16), m.base + (out & kM16));
-                            rTouched = true;
-                        }
-                    }
-                }
-                if (rTouched)
-                {
-                    vf11 = d1::vsel(vf11, s4, xyz);
-                    vf12 = d1::vsel(vf12, mv, xyz);
-                }
-                v0 = m.u32(a0 + 12u);
-            }
-
-            // The pins.
-            f0 = d1float(0x41D7FFFFu);
-            f2 = m.f32(cloth + 12u);
-            f12 = d1::mul(f12, f0);
-            f0 = m.f32(cloth + 28u);
-            if (!full)
-            {
-                f1 = 0.5f;
-                f0 = d1::mul(f0, f1);
-            }
-            f0 = d1::mul(f0, f12);
-            V4 acc = s.acc, vf13 = s.vf13, vf18 = s.vf18, vf21 = s.vf21, vf22 = s.vf22;
-            if (rows != 0)
-            {
-                const V4 c3 = d1::splat(f2), c4 = d1::splat(f0);
-                uint32_t row = v0, pins = m.u32(cloth + 40u);
-                const uint32_t bones = m.u32(owner + 348u);
-                for (int32_t i = rows - 1; i != -1; --i, pins += 36u, row += 24u)
-                {
-                    const V4 a = d1pin(m, pins + 20u, bones, acc, vf13);
-                    const uint32_t out = m.u32(row + 16u);
-                    const V4 b = d1pin(m, pins + 12u, m.u32(owner + 348u), acc, vf13);
-                    vf18 = b;
-                    d1putq(m, out, b);
-                    vf20 = a;
-                    vf21 = b;
-                    const V4 d = d1::vsub(a, b);
-                    vf22 = d1::vsel(d, d1::vmul(d, c3), xyz);
-                    v0 = m.u32(row + 16u) + 16u;
-                    const int32_t n = cols - 1;
-                    if (__builtin_expect(d1linear(v0, n), 1))
-                    {
-                        uint8_t *pq = m.base + (v0 & kM16);
-                        for (int32_t k = n; k != 0; --k, pq += 16)
-                        {
-                            vf22 = d1::vsel(vf22, d1::vmul(vf22, c4), xyz);
-                            const V4 q = d1ld(pq);
-                            vf20 = d1::vsel(q, d1::vadd(q, vf22), xyz);
-                            d1st(pq, vf20);
-                        }
-                        v0 += static_cast<uint32_t>(n) * 16u;
-                    }
-                    else
-                    {
-                        for (int32_t k = cols - 2; k != -1; --k, v0 += 16u)
-                        {
-                            vf22 = d1::vsel(vf22, d1::vmul(vf22, c4), xyz);
-                            const V4 q = d1q(m, v0);
-                            vf20 = d1::vsel(q, d1::vadd(q, vf22), xyz);
-                            d1putq(m, v0, vf20);
-                        }
-                    }
-                }
-            }
-            s.vf2 = vf2;
-            s.vf10 = vf10;
-            s.vf11 = vf11;
-            s.vf12 = vf12;
-            s.vf13 = vf13;
-            s.vf18 = vf18;
-            s.vf20 = vf20;
-            s.vf21 = vf21;
-            s.vf22 = vf22;
-            s.acc = acc;
-            s.f0 = f0;
-            s.f1 = f1;
-            s.f2 = f2;
-            s.f3 = f3;
-            s.f4 = f4;
-            s.f12 = f12;
-            s.r = r;
-            s.rTouched = rTouched;
-            s.v0 = v0;
-        }
-
-        // ---- manager_sub_01137640 (the velocities; decomp_clothdyn::velocity, a type-0 cloth) -------------------------
-        // vf5 / vf6 as the last point leaves them (true: any point).
-        bool velocityD1Core(const d1::Mem m, uint32_t t3, int32_t rows, int32_t cols, V4 scale, V4 &vf5, V4 &vf6)
-        {
-            const V4 xyz = d1::mask(1, 1, 1, 0);
-            const V4 k = d1::bc<0>(scale);
-            bool touched = false;
-            uint32_t row = m.u32(t3 + 0xCu);
-            for (int32_t r = rows - 1; r != -1; --r, row += 0x18u)
-            {
-                uint32_t pos = m.u32(row + 0x10u), before = m.u32(row + 0x14u), out = m.u32(row + 8u);
-                for (int32_t c = cols - 1; c != -1; --c, pos += 0x10u, before += 0x10u, out += 0x10u)
-                {
-                    const V4 p = d1q(m, pos);
-                    V4 v = d1::vsel(p, d1::vsub(p, d1q(m, before)), xyz);
-                    v = d1::vsel(v, d1::vmul(v, k), xyz);
-                    d1putq(m, out, v);
-                    m.set<uint32_t>(out + 0xCu, 0u);
-                    vf5 = v;
-                    touched = true;
-                }
-            }
-            if (touched)
-                vf6 = scale;
-            return touched;
-        }
 
         // ---- clothmath_doubleTensionMove (decomp_clothtension::tensionMove) -------------------------------------------
         struct TensionRegs
@@ -521,75 +265,16 @@ namespace dc2
     void entryStepD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         ++d1b::c_d1Step.n; // (NB11: fastnative's read and the recompiled code gone)
-        const uint32_t a0 = GPR_U32(ctx, 4), owner = GPR_U32(ctx, 5);
-        const bool full = GPR_U64(ctx, 6) != 0u;
-        d1b::StepRegs s;
-        s.vf10 = ctx->vu0_vf[10];
-        s.vf11 = ctx->vu0_vf[11];
-        s.vf12 = ctx->vu0_vf[12];
-        s.vf13 = ctx->vu0_vf[13];
-        s.vf18 = ctx->vu0_vf[18];
-        s.vf20 = ctx->vu0_vf[20];
-        s.vf21 = ctx->vu0_vf[21];
-        s.vf22 = ctx->vu0_vf[22];
-        s.acc = ctx->vu0_acc;
-        s.f12 = ctx->f[12];
-        std::memcpy(&s.r, &ctx->vu0_r, 4);
-        d1b::clothStepD1Core(d1::Mem{rdram}, a0, owner, full, s);
-        // The GPRs the original's mfc1 / qmtc2 pairs leave (t1 -> vf6, a3, t0 -> vf5, then v1 -> vf3 and a0 -> vf4 of the pins).
-        SET_GPR_U32(ctx, 9, d1b::d1bits(s.f2a));
-        ctx->vu0_vf[6] = _mm_castsi128_ps(GPR_VEC(ctx, 9));
-        SET_GPR_U32(ctx, 7, d1b::d1bits(s.f3));
-        SET_GPR_U32(ctx, 8, d1b::d1bits(s.f4));
-        ctx->vu0_vf[5] = _mm_castsi128_ps(GPR_VEC(ctx, 8));
-        SET_GPR_U32(ctx, 3, d1b::d1bits(s.f2));
-        ctx->vu0_vf[3] = _mm_castsi128_ps(GPR_VEC(ctx, 3));
-        SET_GPR_U32(ctx, 4, d1b::d1bits(s.f0));
-        ctx->vu0_vf[4] = _mm_castsi128_ps(GPR_VEC(ctx, 4));
-        ctx->f[0] = s.f0;
-        ctx->f[1] = s.f1;
-        ctx->f[2] = s.f2;
-        ctx->f[3] = s.f3;
-        ctx->f[4] = s.f4;
-        ctx->f[12] = s.f12;
-        ctx->vu0_vf[2] = s.vf2;
-        ctx->vu0_vf[10] = s.vf10;
-        ctx->vu0_vf[11] = s.vf11;
-        ctx->vu0_vf[12] = s.vf12;
-        ctx->vu0_vf[13] = s.vf13;
-        ctx->vu0_vf[18] = s.vf18;
-        ctx->vu0_vf[20] = s.vf20;
-        ctx->vu0_vf[21] = s.vf21;
-        ctx->vu0_vf[22] = s.vf22;
-        ctx->vu0_acc = s.acc;
-        if (s.rTouched)
-            setR(ctx, s.r);
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(s.v0));
+        d1b::clothStepEntry(rdram, ctx);
         returnTo(ctx);
     }
     void entryStepSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { entryStepD1(rdram, ctx, runtime); } // (NB11: d1native's read gone)
 
     void entryVelocityD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        const d1::Mem m{rdram};
-        const uint32_t t3 = GPR_U32(ctx, 4);
-        const uint32_t grid = m.u32(t3);
-        const int32_t rows = m.s32(grid + 4u), cols = m.s32(grid + 8u);
-        // A type-1 cloth (the string's objects: guest calls) or counts the loops cannot walk: the old native.
-        if (m.get<int16_t>(grid) == 1 || rows < 0 || rows > 4096 || cols < 0 || cols > 4096)
+        if (!d1b::clothVelocityEntry(rdram, ctx)) // (a type-1 cloth or counts the loops cannot walk: the old native)
             return entryVelocity(rdram, ctx, runtime);
         ++d1b::c_d1Velocity.n;
-        uint32_t t1;
-        std::memcpy(&t1, &ctx->f[13], 4);
-        SET_GPR_U32(ctx, 9, t1);
-        const __m128 scale = _mm_castsi128_ps(GPR_VEC(ctx, 9)); // qmtc2 t1
-        __m128 vf5, vf6;
-        if (d1b::velocityD1Core(m, t3, rows, cols, scale, vf5, vf6))
-        {
-            ctx->vu0_vf[5] = vf5;
-            ctx->vu0_vf[6] = vf6;
-        }
-        SET_GPR_U32(ctx, 2, 1u);
         returnTo(ctx);
     }
     void entryVelocitySw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -674,20 +359,6 @@ namespace dc2
     {
         D1_COUNTER(c_d1Dynamics, "dc2.clothDynamics");
 
-        // The points' current pair into the previous one (swapped on the odd frame); the flip byte toggled.
-        void clothFlipD1Core(const d1::Mem m, uint32_t cloth)
-        {
-            const uint8_t toggle = static_cast<uint8_t>((m.get<uint8_t>(cloth + 0x80u) + 1u) & 1u);
-            uint32_t points = m.u32(cloth + 0xCu);
-            uint32_t n = m.u32(m.u32(cloth) + 4u);
-            m.set<uint8_t>(cloth + 0x80u, toggle);
-            for (n -= 1u; n != 0xFFFFFFFFu; n -= 1u, points += 0x18u)
-            {
-                const uint32_t a = m.u32(points), b = m.u32(points + 4u);
-                m.set<uint32_t>(points + 0x10u, toggle != 0u ? b : a);
-                m.set<uint32_t>(points + 0x14u, toggle != 0u ? a : b);
-            }
-        }
     } // namespace d1b
 
     void entryDynamicsD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
