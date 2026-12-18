@@ -79,7 +79,7 @@ namespace decomp_collision
     // SOTC_COLLISION_STATS=1: how often each path runs (stderr, every 600 leaf calls x 100).
     struct Stats
     {
-        std::atomic<uint64_t> clip{0}, clipSlow{0}, boundary{0}, boundarySlow{0}, leaf{0}, surfaces{0}, cylinder{0}, finder{0}, finderSlow{0}, clipPlane{0}, clipCross{0}, keep{0}, keepSlow{0}, direct{0}, directObjects{0}, directTree{0}, directSkinned{0}, vertices{0}, verticesGuest{0}, surfFilter{0}, idFilter{0}, idFilterNative{0}, wall{0}, wallGuest{0}, scr{0}, plane{0}, planeMade{0};
+        std::atomic<uint64_t> clip{0}, clipSlow{0}, boundary{0}, boundarySlow{0}, leaf{0}, surfaces{0}, cylinder{0}, finder{0}, finderSlow{0}, clipPlane{0}, clipCross{0}, keep{0}, keepSlow{0}, direct{0}, directObjects{0}, directTree{0}, directSkinned{0}, vertices{0}, verticesGuest{0}, surfFilter{0}, idFilter{0}, idFilterNative{0}, wall{0}, wallGuest{0}, plane{0}, planeMade{0};
         std::atomic<uint32_t> lastSurfFilter{0}, lastIdFilter{0};
         // round 71: the finder leaf's surfaces by outcome
         std::atomic<uint64_t> fLeaves{0}, fSurf{0}, fScanRej{0}, fBndRej{0}, fBndFilter{0}, fPlaneRej{0}, fIdNative{0}, fIdGuest{0}, fHas{0}, fHasLen{0}, fHasFound{0}, fEntry{0};
@@ -135,8 +135,7 @@ namespace decomp_collision
                      (unsigned long long)g_stats.fEntry.load());
         std::fprintf(stderr, "[collision] keep %llu (recompiled %llu)\n", (unsigned long long)g_stats.keep.load(), (unsigned long long)g_stats.keepSlow.load());
         std::fprintf(stderr, "[collision] finder leaves %llu (recompiled %llu)\n", (unsigned long long)g_stats.finder.load(), (unsigned long long)g_stats.finderSlow.load());
-        std::fprintf(stderr, "[collision] r40: wall filter %llu (guest %llu) script callback %llu\n", (unsigned long long)g_stats.wall.load(), (unsigned long long)g_stats.wallGuest.load(),
-                     (unsigned long long)g_stats.scr.load());
+        std::fprintf(stderr, "[collision] r40: wall filter %llu (guest %llu)\n", (unsigned long long)g_stats.wall.load(), (unsigned long long)g_stats.wallGuest.load());
         std::fprintf(stderr, "[collision] r40: GetCollisionDBPlane %llu (made %llu)\n", (unsigned long long)g_stats.plane.load(), (unsigned long long)g_stats.planeMade.load());
     }
 
@@ -3199,8 +3198,8 @@ namespace decomp_collision
     }
 
     // ---- round 39: the camera's segment tests ----------------------------------
-    // camera_collision_check_direct (0x140ee60) and
-    // camera_invisible_collision_check_direct_by_exception_obj (0x140efc0):
+    // camera_collision_check_direct (0x140ee60; its sibling
+    // camera_invisible_collision_check_direct_by_exception_obj: coll_camera.cpp):
     // the objects to leave out on the frame (ConstructorCollisionObjectJudgeCallbackData's
     // count and five words, then the extra object and the camera's target),
     // the camera's group and filters, and ClipCollisionDirectCallBack (native)
@@ -3209,7 +3208,7 @@ namespace decomp_collision
     // loads; the filters' addresses are read from the code (relocated()).
     // Only v0 (ClipCollisionDirectCallBack's) and the result are seen after:
     // the frame below the caller's sp is dead.
-    constexpr uint32_t kCameraCheckDirect = 0x0140EE60u, kCameraInvisible = 0x0140EFC0u;
+    constexpr uint32_t kCameraCheckDirect = 0x0140EE60u;
     constexpr uint32_t kJudgeCtor = 0x01128898u, kCurTarget = 0x0141CE60u, kMoveGroup = 0x0141CE38u, kVisibleGroup = 0x0141CE40u;
 
     // The judge data at `at`: six words zeroed, then the objects (0 skipped).
@@ -3431,70 +3430,6 @@ namespace decomp_collision
             cammemo::keep(g, ra, memoNth, memoOut);
         returnTo(ctx);
     }
-
-    void cameraInvisible(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        using sotc_decomp::jalTarget;
-        using sotc_decomp::relocated;
-        if (!sotc_decomp::camCollOn() || jalTarget(rdram, 0x0140F000u) != kJudgeCtor || jalTarget(rdram, 0x0140F038u) != kCurTarget ||
-            jalTarget(rdram, 0x0140F068u) != kMoveGroup || jalTarget(rdram, 0x0140F094u) != kDirectCallBack)
-            return sotc_decomp::recompiled(kCameraInvisible)(rdram, ctx, runtime);
-        const G g{rdram, ctx, runtime};
-        const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29), sp = spIn - 0x70u;
-        const uint32_t cam = GPR_U32(ctx, 7), extra = GPR_U32(ctx, 8), withTarget = GPR_U32(ctx, 9);
-        judgeData(g, sp + 0x10u, extra, withTarget == 1u ? g.u32(cam + 0x1Cu) : 0u);
-        g.put32(sp, sp + 0x10u);
-        SET_GPR_U32(ctx, 7, g.u32(cam + 0xCu));
-        SET_GPR_U32(ctx, 8, relocated(rdram, 0x0140F070u, 0x0140F084u));
-        SET_GPR_U64(ctx, 9, 0u);
-        SET_GPR_U64(ctx, 10, 0u);
-        SET_GPR_U64(ctx, 11, 0u);
-        guestCall(rdram, ctx, runtime, kDirectCallBack, 0x0140F09Cu, sp);
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, spIn);
-        returnTo(ctx);
-    }
-
-    // ---- round 40: SCRGetCollisionCallBack (0x137d1a0) -------------------------
-    // The scripts' segment test: a1 / a2's points (lq: their qwords, w set
-    // to 1) on the frame, ClipCollisionDirectCallBack (native) with the
-    // group a3, no object / part / surface filter, t0 the id filter and t1
-    // its user word (the callee's first stack word); a hit's geometry
-    // pointer (64 bytes, CopyGeometryPointer) to a0 unless a0 is 0. v0 the
-    // callback's; f0 as the original leaves it (1.0 before the call).
-    constexpr uint32_t kScrCollision = 0x0137D1A0u, kCopyGeometry = 0x011327B0u;
-    void scrCollision(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        using sotc_decomp::jalTarget;
-        if (!sotc_decomp::collProbeOn() || jalTarget(rdram, 0x0137D1F8u) != kDirectCallBack || jalTarget(rdram, 0x0137D214u) != kCopyGeometry)
-            return sotc_decomp::recompiled(kScrCollision)(rdram, ctx, runtime);
-        const G g{rdram, ctx, runtime};
-        COLL_STAT(scr);
-        const uint32_t ra = GPR_U32(ctx, 31), spIn = GPR_U32(ctx, 29), sp = spIn - 0xA0u, out = GPR_U32(ctx, 4);
-        const uint64_t filter = GPR_U64(ctx, 8);
-        g.put(sp + 0x10u, g.q(GPR_U32(ctx, 5)));
-        g.put32(sp + 0x1Cu, 0x3F800000u);
-        g.put(sp + 0x20u, g.q(GPR_U32(ctx, 6)));
-        g.put32(sp + 0x2Cu, 0x3F800000u);
-        g.put32(sp, GPR_U32(ctx, 9));
-        ctx->f[0] = bitsFloat(0x3F800000u);
-        SET_GPR_U32(ctx, 4, sp + 0x30u);
-        SET_GPR_U32(ctx, 5, sp + 0x10u);
-        SET_GPR_U32(ctx, 6, sp + 0x20u);
-        SET_GPR_U64(ctx, 8, 0u);
-        SET_GPR_U64(ctx, 9, 0u);
-        SET_GPR_U64(ctx, 10, 0u);
-        SET_GPR_U64(ctx, 11, filter);
-        guestCall(rdram, ctx, runtime, kDirectCallBack, 0x0137D200u, sp);
-        if (GPR_U64(ctx, 2) != 0u && out != 0u)
-            for (uint32_t k = 0; k < 0x40u; k += 4u)
-                g.put32(out + k, g.u32(sp + 0x30u + k));
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, spIn);
-        returnTo(ctx);
-    }
-
-
 }
 
 
@@ -3513,10 +3448,8 @@ SOTC_DECOMP_FUNCTION(0x0112C610u, collisionHigh, decomp_collision::entry<decomp_
 SOTC_DECOMP_FUNCTION(0x01131C80u, collisionNode, decomp_collision::entry<decomp_collision::node>);
 // Round 39: the camera's segment tests (SOTC_CAMCOLL=0: all recompiled).
 SOTC_DECOMP_FUNCTION(0x0140EE60u, camera_collision_check_direct, decomp_collision::cameraCheckDirect);
-SOTC_DECOMP_FUNCTION(0x0140EFC0u, camera_invisible_collision_check_direct_by_exception_obj, decomp_collision::cameraInvisible);
 // Round 40 (SOTC_COLLPROBE=0: all of them recompiled).
 SOTC_DECOMP_FUNCTION(0x014383F0u, moveCtrlWallJudgeFunc, decomp_collision::moveCtrlWallEntry);
-SOTC_DECOMP_FUNCTION(0x0137D1A0u, SCRGetCollisionCallBack, decomp_collision::scrCollision);
 SOTC_DECOMP_FUNCTION(0x01130490u, ClipCollisionDirectCallBackDoubleSide, decomp_collision::directDoubleSide);
 
 // ---- Round D1 (SOTC_D1NATIVE): the collision natives' D1 bodies (d1_native.h) -------------------------------------
