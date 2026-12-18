@@ -15,7 +15,7 @@
 //   kMotion (4) GetMotionRootFloatFrame (0x10b4478) and the root track's key it calls twice (manager_sub_010AD048) as
 //              one host routine over named views of the motion data (s11_motion.cpp): no table calls, no wrapper, no
 //              hash lookup, no lifted code. The same 16 bytes out, v0, f0 and VU0 registers.
-//   kRootKey (8) cam126::rootKeyEntry (the table's manager_sub_010AD048 while ctl126 is off) finds the recompiled
+//   kRootKey (8) (round NB38: unused; motion_leaves.cpp keeps its fallback in a pointer) cam126::rootKeyEntry found the recompiled
 //              function through sotc_decomp::recompiled's hash table on every call: kept in a pointer instead.
 //
 // SOTC_S11RT_PARTS=<mask> (default all) limits the switch to some parts; SOTC_S11RT_LOG=<frames> prints "[s11]" counts

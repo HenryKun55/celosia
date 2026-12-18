@@ -1,6 +1,6 @@
 // Round NB37 (docs/decomp_nb37.md): manager_sub_010AC4A0 (0x10ac4a0), a layout object's node quaternion and position, as
 // host C++ on the character class's record. It replaces round 44's body in decomp_hot44d.cpp and its D1 / D3 bodies (all
-// deleted; the D3 core that decomp_cam126.cpp's node frames call directly is `core` below).
+// deleted; the D3 core that geo_pointer.cpp's node frames call directly is `core` below).
 //
 //   get: a0 the quaternion out, a1 the position out, a2 a third qword out (the class's +0x90; may be 0), a3 the layout id,
 //     t0 the node, t1 passed on. GetCharacterClass(a3); none: GetLayoutClass(a3)'s +0x13c / +0x134 (no third copy). Else
@@ -18,13 +18,14 @@
 //   - every general register as the old body leaves it at each call and at the exit (the copies' qwords in v0 / v1).
 // Not written (nb_abi: read by no callee or caller): the VU0 registers the -3 product used (vf11-vf16, ACC).
 //
-// core (decomp_cam126.cpp's GetGeometryPointer* / GetMotionNodeQuaternionPos node frames): the same function for the paths
+// core (geo_pointer.cpp's GetGeometryPointer* / GetMotionNodeQuaternionPos node frames): the same function for the paths
 // that make no guest call (-2, -1 and a node GetCharacterClassNodeQuaternionPos's core takes), with GetCharacterClass done
 // here; corePath says which (0: the guest call), coreReady whether the slots hold what it stands for.
 // Proof: tools/nb37_hot44d_check.py (the old bodies against these, docs/decomp_nb37.md).
 #include "host_kit.h"
 
 #include "d1_native.h"
+#include "geo_pointer.h"
 #include "runtime/ps2_memory.h"
 
 namespace dc2
@@ -35,15 +36,6 @@ namespace dc2
 namespace decomp_characlass
 {
     void getCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-}
-namespace cam126
-{
-    void ccNodeQP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    namespace d3c
-    {
-        bool ccNodeQPD3Plan(const d1::Mem &m, uint32_t cls, uint32_t node, uint32_t t0, uint32_t &q, uint32_t &p);
-        void ccNodeQPD3Core(const d1::Mem &m, uint32_t qOut, uint32_t pOut, uint32_t cls, uint32_t node, uint32_t t0, uint32_t &v0, uint32_t &v1);
-    }
 }
 
 namespace node_quat_pos
@@ -195,10 +187,10 @@ namespace node_quat_pos
         t.leave(fr->ra, sx(sp + 0x60u));
     }
 
-    // ---- the direct core (decomp_cam126.cpp) ---------------------------------------------------------------------------
+    // ---- the direct core (geo_pointer.cpp) ---------------------------------------------------------------------------
     inline bool inMain(uint32_t a, uint32_t bytes) { return a >= 0x1000u && a < PS2_RAM_SIZE && bytes <= PS2_RAM_SIZE - a; }
 
-    // The slots the core stands for hold what it does (this function, GetCharacterClass's host body, geo126's
+    // The slots the core stands for hold what it does (this function, GetCharacterClass's host body, geo_pointer.cpp's
     // GetCharacterClassNodeQuaternionPos), on the game thread.
     bool coreReady(const PS2Runtime *runtime)
     {
@@ -209,7 +201,7 @@ namespace node_quat_pos
         if (!(cc == &dc2::entryCharacterClassSw || cc == &dc2::entryCharacterClass || (cc != nullptr && d1::aliasOf(cc) == &dc2::entryCharacterClass) ||
               cc == &decomp_characlass::getCharacterClass))
             return false;
-        return sotc_decomp::guestFunction(runtime, kNodeQuatPos) == &cam126::ccNodeQP;
+        return sotc_decomp::guestFunction(runtime, kNodeQuatPos) == &geo_pointer::ccNode;
     }
 
     // The path the core takes for the call (1 node -2, 2 node -1, 3 a node), 0: the guest call. Every address it reads or
@@ -236,7 +228,7 @@ namespace node_quat_pos
         if (node == static_cast<uint64_t>(-3))
             return 0;
         uint32_t qp = 0u, pp = 0u;
-        if (!cam126::d3c::ccNodeQPD3Plan(d1::Mem{block}, cls, static_cast<uint32_t>(node), static_cast<uint32_t>(t1), qp, pp))
+        if (!geo_pointer::ccNodePlan(block, cls, static_cast<uint32_t>(node), static_cast<uint32_t>(t1), qp, pp))
             return 0;
         return inMain(qp & ~0xFu, 16u) && inMain(pp & ~0xFu, 16u) ? 3 : 0;
     }
@@ -271,8 +263,7 @@ namespace node_quat_pos
         }
         else
         {
-            uint32_t v0 = 0u, v1 = 0u;
-            cam126::d3c::ccNodeQPD3Core(d1::Mem{block}, sp + 0x10u, sp + 0x14u, cls, static_cast<uint32_t>(node), static_cast<uint32_t>(t1), v0, v1);
+            geo_pointer::ccNodeCore(block, sp + 0x10u, sp + 0x14u, cls, static_cast<uint32_t>(node), static_cast<uint32_t>(t1));
             const Frame *const fr = g.p<Frame>(sp);
             const uint32_t qp = fr->quat;
             vec[0] = g.q(fr->pos);
