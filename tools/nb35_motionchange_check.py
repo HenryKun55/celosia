@@ -51,8 +51,9 @@ MUTANTS = {  # (text, replacement) in motion_change.cpp
     8: ('            r = fmul(r, cl->rateA);', '            r = fmul(r, cl->rateB);'),
     9: ('                f2 = fsub(f2, offset);\n                const float f6 = fsub(f2, f3);\n                const float f1 = fsub(f4, f6);\n                f0 = 0.0f;\n                float f5;',
         '                f2 = fsub(offset, f2);\n                const float f6 = fsub(f2, f3);\n                const float f1 = fsub(f4, f6);\n                f0 = 0.0f;\n                float f5;'),
+    # (the first 10, !le(f3, f2) -> lt(f2, f3), is equivalent: the compare keys are a total order; replaced)
     10: ('                if (!le(f3, f2))\n                    return 2;\n                f0 = rate(owner);\n                if (eq(f0, 0.0f))\n                    f0 = fmul(f6, 0.0f);',
-         '                if (lt(f2, f3))\n                    return 2;\n                f0 = rate(owner);\n                if (eq(f0, 0.0f))\n                    f0 = fmul(f6, 0.0f);'),
+         '                if (!le(f3, f2))\n                    return 0;\n                f0 = rate(owner);\n                if (eq(f0, 0.0f))\n                    f0 = fmul(f6, 0.0f);'),
     11: ('            bool neg = lt(f3, 0.0f);\n            if (!neg)\n            {\n                f0 = ctl->scale;\n                f3 = fmul(f3, f0);\n                neg = lt(f3, 0.0f);\n            }\n            if (neg)\n            {\n                // a negative frame: the start by the speed\n                if (ctl->startOn == 0u)\n                    return 0;\n                f0 = rate(owner);\n                rec->kind = 1u;\n                const float inv = eq(f0, 0.0f) ? 0.0f : fdiv(kOne, f0);\n                f0 = fmul(ctl->frame, inv);\n                rec->end = bits(toFloat(n));\n                rec->start = bits(f0);\n                return fillTail(at, 0u, hi, 0x010CF460u',
          '            bool neg = le(f3, 0.0f);\n            if (!neg)\n            {\n                f0 = ctl->scale;\n                f3 = fmul(f3, f0);\n                neg = lt(f3, 0.0f);\n            }\n            if (neg)\n            {\n                // a negative frame: the start by the speed\n                if (ctl->startOn == 0u)\n                    return 0;\n                f0 = rate(owner);\n                rec->kind = 1u;\n                const float inv = eq(f0, 0.0f) ? 0.0f : fdiv(kOne, f0);\n                f0 = fmul(ctl->frame, inv);\n                rec->end = bits(toFloat(n));\n                rec->start = bits(f0);\n                return fillTail(at, 0u, hi, 0x010CF460u'),
     12: ('                return fillTail(at, 0u, hi, 0x010CF460u, 0x010CF4B8u);', '                return fillTail(at, 1u, hi, 0x010CF460u, 0x010CF4B8u);'),
@@ -65,7 +66,9 @@ MUTANTS = {  # (text, replacement) in motion_change.cpp
     18: ('        fr->f20 = bits(t.f(20));', '        fr->f20 = bits(t.f(21));'),
     19: ('            m.s.s[7] = sx(g.word(0x010CF310u) << 16);', '            m.s.s[7] = sx(g.word(0x010CF310u));'),
     20: ('                    done = kind == 0;', '                    done = kind != 1;'),
-    21: ('                        const uint32_t to = m.element(at + 4u, fr->cursor, 0x010CF860u, 0x010CF8E0u);', '                        const uint32_t to = m.element(at + 4u, at + 4u, 0x010CF860u, 0x010CF8E0u);'),
+    # (the first 21, the cursor -> at + 4 as the handle's base, is equivalent: both start 4 apart and step by 0x1c, and no
+    #  callee writes the frame; replaced)
+    21: ('                        if (to < limit && to == fr->wanted)', '                        if (to < limit && to == fr->current)'),
     22: ('                        if (to < limit && to == fr->wanted)', '                        if (to <= limit && to == fr->wanted)'),
     23: ('                                m.rec->kind = 0u;', '                                fr->kind = 0u;'),
     24: ('                                if (kind == 1 || kind == 2)', '                                if (kind == 1)'),
@@ -148,9 +151,9 @@ static uint32_t g_nullBlk;
 static void handle(Rng &r, uint8_t *ram, uint32_t cell, int k, uint32_t idx)
 {
     uint32_t holder = g_holder[k];
-    const int pick = r.small(24);
+    const int pick = r.small(12);
     if (pick == 0) { put32(ram, cell, r.chance(2) ? 0u : (idx << 18)); return; }
-    if (pick == 1) holder = g_holder[3];
+    if (pick <= 2) holder = g_holder[3];
     const uint32_t off = cell - holder;
     uint32_t w = (idx << 18) | (off & 0x3FFFFu);
     if (r.chance(6)) w |= r.small(4) << 30;
@@ -217,13 +220,14 @@ static void worldMotion(Rng &r, uint8_t *ram)
         const uint32_t w = 0x8C420000u | (target & 0xFFFFu);
         for (int s = 0; s < 2; ++s) put32(g_ram[s], site, w);
     };
-    for (uint32_t site : kLoA) lo(site, r.chance(8) ? 4u * (1 + r.small(7)) : 0u);
-    for (uint32_t site : kLoB) lo(site, r.chance(8) ? 4u * (1 + r.small(7)) : 0u);
-    for (int i = 0; i < 4; ++i) lo(kHiSep[i][1], r.chance(8) ? 4u * (1 + r.small(7)) : 0u);
+    for (uint32_t site : kLoA) lo(site, r.chance(4) ? 4u * (1 + r.small(7)) : 0u);
+    for (uint32_t site : kLoB) lo(site, r.chance(4) ? 4u * (1 + r.small(7)) : 0u);
+    for (int i = 0; i < 4; ++i) lo(kHiSep[i][1], r.chance(4) ? 4u * (1 + r.small(7)) : 0u);
     lo(kHiSep[4][1], 0x80u);
 
     // the holders (k 0 the motions' block, 1 / 2 lists, 3 the null block's)
     for (int k = 0; k < 4; ++k) g_holder[k] = alloc(r, 4u);
+    if (r.chance(3) && g_benchPath < 0) g_top += 0x20000u + 16u * r.small(0x100); // (handle offsets past bit 17)
     // the motions (0xe0 bytes: +0xd4 an own list or 0, +0xd8 its count)
     g_nMotions = 4u + r.small(4);
     g_mStride = r.chance(12) ? 0xE0u * (2u + r.small(2)) : 0xE0u;
@@ -231,6 +235,8 @@ static void worldMotion(Rng &r, uint8_t *ram)
     for (uint32_t a = g_motions; a < g_motions + g_mStride * g_nMotions; a += 4) put32(ram, a, r.chance(2) ? 0u : r.u32());
     for (uint32_t i = 0; i < g_nMotions; ++i) put32(ram, g_motions + g_mStride * i + 0xD4u, 0u);
     g_block[0] = makeBlock(r, ram, g_motions, g_mStride, (int32_t)g_nMotions);
+    // one of the other null words names the motions' block sometimes (the sites' lo words then matter for real handles)
+    if (r.chance(3)) put32(ram, kArena + 4u * (1u + r.small(7)), g_block[0]);
     put32(ram, g_holder[0], g_block[0]);
     put32(ram, g_holder[3], g_nullBlk);
 
@@ -280,6 +286,15 @@ static void worldMotion(Rng &r, uint8_t *ram)
     put32(ram, ctl + 0x1Cu, r.chance(10) ? 0u : val(r, -2, 3));
     put32(ram, ctl + 0x20u, r.chance(2) ? 0u : r.chance(2) ? 1u : r.u32());
     put32(ram, ctl + 0x28u, r.chance(8) ? 0x80000000u : val(r, -1, 3));
+    // a transition at exactly end - (end - from) (the 0x10cf5b8 compare's equal case), scale 1, the end large
+    if (r.chance(6))
+    {
+        const float from = rf(r, 0.1, 50), end = r.chance(2) ? rf(r, 1e6, 1e8) : rf(r, 50, 200);
+        put32(ram, ctl + 0xCu, fbits(from)); put32(ram, ctl + 0x18u, fbits(end)); put32(ram, ctl + 0x28u, 0x3F800000u);
+        const uint32_t at = fbits(ps2FpuSub(end, ps2FpuSub(end, from)));
+        for (uint32_t arr : {arrA, arrB})
+            for (uint32_t i = 0; i < 8; ++i) put32(ram, arr + 0x1Cu * i + 0xCu, at);
+    }
     const uint32_t rec = alloc(r, 0x30u);
     for (uint32_t a = rec; a < rec + 0x30u; a += 4) put32(ram, a, r.u32());
 
@@ -312,6 +327,8 @@ static void worldMotion(Rng &r, uint8_t *ram)
         put32(ram, cls + 0x10E8u, cellA); put32(ram, cls + 0x10F0u, cellB);
     }
 
+    // the limit word exactly the wanted motion sometimes (the match's "to < limit" equal case)
+    if (g_benchPath < 0 && r.chance(8)) put32(ram, kArena + 0x80u, wanted);
     g_entry.r[4][0] = withUpper(r, rec);
     g_entry.r[5][0] = withUpper(r, cls);
     g_entry.r[6][0] = withUpper(r, ctl);
