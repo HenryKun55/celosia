@@ -472,7 +472,6 @@
 00123208 sub_00123208 - sub_00123208_0x123208 | 16 | 0 | 0 | 2 | 0 | sp | 3
 00123260 sce_call_rpc - sce_call_rpc_0x123260 | 15 | 0 | 0 | 2 | 1 | sp | 3
 001232f0 sce_sync - sce_sync_0x1232f0 | 31 | 0 | 0 | 3 | 0 | sp | 3
-00123a18 __moddi3 - ps2___moddi3_0x123a18 | 312 | 10 | 0 | 0 | 9 | sp | 0
 001240a8 __udivdi3 lift_d1::ps2___udivdi3 ps2___udivdi3_0x1240a8 | 334 | 6 | 0 | 0 | 3 | - | 0
 00124628 __umoddi3 lift_d1::ps2___umoddi3 ps2___umoddi3_0x124628 | 285 | 6 | 0 | 0 | 10 | sp | 0
 00124c78 __fixunsdfdi - ps2___fixunsdfdi_0x124c78 | 27 | 0 | 0 | 0 | 0 | sp | 6
@@ -1127,7 +1126,6 @@
 0107b8d0 DEBUG_get_cur_using_anb_file_name a7ad::DEBUG_get_cur_using_anb_file_name DEBUG_get_cur_using_anb_file_name_0x107b8d0 | 30 | 0 | 0 | 2 | 10 | - | 2
 0107b9e8 DEBUG_disp_object_info - DEBUG_disp_object_info_0x107b9e8 | 115 | 1 | 0 | 15 | 14 | sp | 9
 0107bd38 DEBUG_disp_ray - DEBUG_disp_ray_0x107bd38 | 57 | 0 | 6 | 3 | 27 | sp | 1
-0107bef8 DEBUG_disp_cylinder_object - DEBUG_disp_cylinder_object_0x107bef8 | 307 | 0 | 7 | 4 | 161 | sp | 4
 0107c260 DEBUG_disp_collision_attribute_info - DEBUG_disp_collision_attribute_info_0x107c260 | 48 | 0 | 0 | 11 | 7 | sp | 2
 0107c558 DEBUG_disp_center_collision_attribute_info - DEBUG_disp_center_collision_attribute_info_0x107c558 | 9 | 0 | 0 | 3 | 7 | sp | 1
 0107c6c0 doit_debug_utility a6ad::doit_debug_utility doit_debug_utility_0x107c6c0 | 10 | 0 | 0 | 7 | 0 | - | 0
@@ -1143,8 +1141,6 @@
 0107c9a0 DEBUG_get_base_name_extention_cut - DEBUG_get_base_name_extention_cut_0x107c9a0 | 18 | 0 | 0 | 0 | 2 | - | 2
 0107ca20 DEBUG_get_parent_layout_name a7ad::DEBUG_get_parent_layout_name DEBUG_get_parent_layout_name_0x107ca20 | 9 | 0 | 0 | 0 | 1 | sp | 2
 0107ca68 DEBUG_disp_region_object - DEBUG_disp_region_object_0x107ca68 | 24 | 0 | 0 | 0 | 0 | sp | 3
-0107cb28 DEBUG_disp_sphere_object - DEBUG_disp_sphere_object_0x107cb28 | 177 | 0 | 7 | 4 | 64 | sp | 1
-0107ccf8 DEBUG_disp_box_object - DEBUG_disp_box_object_0x107ccf8 | 91 | 0 | 7 | 0 | 16 | sp | 0
 0107cd98 DEBUG_disp_collision_attribute_info_extend - DEBUG_disp_collision_attribute_info_extend_0x107cd98 | 26 | 0 | 0 | 2 | 3 | sp | 6
 0107ce88 DEBUG_disp_collision_name - DEBUG_disp_collision_name_0x107ce88 | 25 | 0 | 0 | 2 | 2 | sp | 5
 0107cf60 GAMEUTIL_increase_yaw_limit_extend lift_d1::GAMEUTIL_increase_yaw_limit_extend GAMEUTIL_increase_yaw_limit_extend_0x107cf60 | 80 | 3 | 1 | 0 | 5 | sp | 4
@@ -2834,7 +2830,6 @@
 01147d78 manager_sub_01147D78 - manager_sub_01147D78_0x1147d78 | 40 | 0 | 3 | 5 | 8 | - | 0
 01147e88 kbInit lift_d1::kbInit kbInit_0x1147e88 | 38 | 0 | 0 | 4 | 6 | sp | 1
 01147f80 manager_sub_01147F80 lift_d1::manager_sub_01147F80 manager_sub_01147F80_0x1147f80 | 290 | 10 | 2 | 11 | 89 | sp | 6
-01148548 manager_sub_01148548 - manager_sub_01148548_0x1148548 | 378 | 12 | 38 | 30 | 94 | sp | 18
 01148d38 manager_sub_01148D38 lift_d1::manager_sub_01148D38 manager_sub_01148D38_0x1148d38 | 59 | 0 | 6 | 12 | 6 | sp | 2
 01148ec8 manager_sub_01148EC8 - manager_sub_01148EC8_0x1148ec8 | 30 | 0 | 8 | 2 | 4 | sp | 4
 01149028 manager_sub_01149028 - manager_sub_01149028_0x1149028 | 21 | 0 | 12 | 0 | 3 | sp | 6
@@ -3158,6 +3153,7 @@
 01162f78 manager_sub_01162F78 - manager_sub_01162F78_0x1162f78 | 10 | 0 | 0 | 0 | 0 | sp | 4
 01162fd0 get_view_matrix lift_d1::get_view_matrix get_view_matrix_0x1162fd0 | 1 | 0 | 0 | 0 | 0 | - | 0
 01162fd8 manager_sub_01162FD8 a11ad::manager_sub_01162FD8 manager_sub_01162FD8_0x1162fd8 | 111 | 4 | 18 | 0 | 25 | sp | 2
+01163170 disp_camera_region - disp_camera_region_0x1163170 | 272 | 3 | 10 | 0 | 58 | sp | 3
 01163448 constructor_camera_region a6ad::constructor_camera_region constructor_camera_region_0x1163448 | 10 | 0 | 9 | 0 | 0 | - | 0
 01163470 create_and_init_camera_region lift_d1::create_and_init_camera_region create_and_init_camera_region_0x1163470 | 7 | 0 | 0 | 0 | 0 | sp | 2
 01163500 check_free_camera_region lift_d1::check_free_camera_region check_free_camera_region_0x1163500 | 8 | 0 | 2 | 0 | 0 | sp | 1
@@ -3333,6 +3329,7 @@
 0133c170 DebugPrintf3D - DebugPrintf3D_0x133c170 | 29 | 0 | 0 | 0 | 14 | sp | 3
 0133c230 disphalfarc - disphalfarc_0x133c230 | 88 | 2 | 0 | 3 | 23 | sp | 10
 0133c508 disphalfarcpillar - disphalfarcpillar_0x133c508 | 248 | 2 | 0 | 0 | 99 | sp | 10
+0133cbe8 gamecore_sub_0133CBE8 - gamecore_sub_0133CBE8_0x133cbe8 | 170 | 12 | 24 | 10 | 25 | sp | 6
 0133e698 gamecore_sub_0133E698 - gamecore_sub_0133E698_0x133e698 | 79 | 0 | 1 | 2 | 24 | sp | 12
 0133e8a8 DebugSnapShot - DebugSnapShot_0x133e8a8 | 133 | 1 | 0 | 31 | 7 | sp | 9
 0133ec80 gamecore_sub_0133EC80 - gamecore_sub_0133EC80_0x133ec80 | 43 | 0 | 6 | 3 | 19 | sp | 3
@@ -4571,6 +4568,7 @@
 01390a90 gamecore_sub_01390A90 - gamecore_sub_01390A90_0x1390a90 | 212 | 14 | 20 | 4 | 41 | sp | 19
 01390f48 nico_horseRStart lift_d1::nico_horseRStart nico_horseRStart_0x1390f48 | 73 | 0 | 0 | 9 | 31 | sp | 15
 01391138 SCRFuncHorseBossCircumferenceMain lift_d1::SCRFuncHorseBossCircumferenceMain SCRFuncHorseBossCircumferenceMain_0x1391138 | 259 | 0 | 0 | 1 | 115 | sp | 10
+01391498 SCRFuncHorseEscapeFromBossMain lift_d1::SCRFuncHorseEscapeFromBossMain SCRFuncHorseEscapeFromBossMain_0x1391498 | 203 | 3 | 0 | 3 | 99 | sp | 10
 013917d8 nico_horseBodyExpression lift_d1::nico_horseBodyExpression nico_horseBodyExpression_0x13917d8 | 52 | 0 | 0 | 0 | 38 | sp | 7
 01394150 gamecore_sub_01394150 lift_d1::gamecore_sub_01394150 gamecore_sub_01394150_0x1394150 | 213 | 19 | 19 | 4 | 68 | sp | 3
 01394580 gamecore_sub_01394580 lift_d1::gamecore_sub_01394580 gamecore_sub_01394580_0x1394580 | 295 | 10 | 7 | 2 | 129 | sp | 6
@@ -6820,6 +6818,8 @@
 014518b8 SCRFuncParentRelateMain lift_d1::SCRFuncParentRelateMain SCRFuncParentRelateMain_0x14518b8 | 72 | 0 | 1 | 3 | 16 | sp | 4
 01451a58 SCRFuncSetGeoAndSendKey - SCRFuncSetGeoAndSendKey_0x1451a58 | 55 | 0 | 0 | 6 | 19 | sp | 3
 01451bb0 SCRFuncCheckColAndSendKey - SCRFuncCheckColAndSendKey_0x1451bb0 | 56 | 0 | 0 | 3 | 21 | sp | 6
+01451d88 SCRFuncSetAttainForPreParallelTrans - SCRFuncSetAttainForPreParallelTrans_0x1451d88 | 104 | 0 | 0 | 2 | 65 | sp | 10
+01451f70 SCRFuncSetAttainForParallelTrans - SCRFuncSetAttainForParallelTrans_0x1451f70 | 102 | 0 | 0 | 2 | 67 | sp | 10
 01452138 SCRFuncSetAttainHitPosByWayCollision - SCRFuncSetAttainHitPosByWayCollision_0x1452138 | 9 | 0 | 0 | 0 | 2 | sp | 3
 01452198 SCRFuncSetAttainPointPosForEventID - SCRFuncSetAttainPointPosForEventID_0x1452198 | 8 | 0 | 0 | 0 | 0 | sp | 3
 014521f0 SCRFuncSetAngryValue lift_d1::SCRFuncSetAngryValue SCRFuncSetAngryValue_0x14521f0 | 6 | 0 | 0 | 0 | 1 | sp | 1

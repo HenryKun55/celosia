@@ -473,7 +473,6 @@
 00123208 sub_00123208 | f0 | - | -
 00123260 sce_call_rpc | v0 f0 | v0 | -
 001232f0 sce_sync | v0 | v0 | -
-00123a18 __moddi3 | v0 | v0 | -
 001240a8 __udivdi3 | v0 | v0 | -
 00124628 __umoddi3 | v0 | v0 | -
 00124c78 __fixunsdfdi | v0 | v0 | -
@@ -1128,7 +1127,6 @@
 0107b8d0 DEBUG_get_cur_using_anb_file_name | v0 | v0 | -
 0107b9e8 DEBUG_disp_object_info | - | - | -
 0107bd38 DEBUG_disp_ray | v0 | - | -
-0107bef8 DEBUG_disp_cylinder_object | f0 | - | -
 0107c260 DEBUG_disp_collision_attribute_info | f0 | f0 | -
 0107c558 DEBUG_disp_center_collision_attribute_info | v0 | - | -
 0107c6c0 doit_debug_utility | - | - | -
@@ -1144,8 +1142,6 @@
 0107c9a0 DEBUG_get_base_name_extention_cut | v0 | - | -
 0107ca20 DEBUG_get_parent_layout_name | v0 | - | -
 0107ca68 DEBUG_disp_region_object | f0 | - | -
-0107cb28 DEBUG_disp_sphere_object | f0 | vi1 vi2 vi3 vi4 vi15 | vi1 vi2 vi3 vi4 vi15
-0107ccf8 DEBUG_disp_box_object | f0 | vi1 vi2 vi3 vi4 vi15 | vi1 vi2 vi3 vi4 vi15
 0107cd98 DEBUG_disp_collision_attribute_info_extend | - | - | -
 0107ce88 DEBUG_disp_collision_name | f0 | f0 | -
 0107cf60 GAMEUTIL_increase_yaw_limit_extend | v0 f0 | f0 | -
@@ -2835,7 +2831,6 @@
 01147d78 manager_sub_01147D78 | v0 | - | -
 01147e88 kbInit | - | - | -
 01147f80 manager_sub_01147F80 | - | - | -
-01148548 manager_sub_01148548 | v0 | - | -
 01148d38 manager_sub_01148D38 | - | - | -
 01148ec8 manager_sub_01148EC8 | - | - | -
 01149028 manager_sub_01149028 | - | - | -
@@ -3159,6 +3154,7 @@
 01162f78 manager_sub_01162F78 | v0 | - | -
 01162fd0 get_view_matrix | v0 | v0 | -
 01162fd8 manager_sub_01162FD8 | v0 | v0 vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x | vf1.w vf5.y vf5.z vf5.w vf10.y vf10.z vf10.w vf24.w vf26.x
+01163170 disp_camera_region | f0 | - | -
 01163448 constructor_camera_region | v0 | - | -
 01163470 create_and_init_camera_region | v0 | v0 vi1 vi2 vi3 vi4 vi15 vr | vi1 vi2 vi3 vi4 vi15 vr
 01163500 check_free_camera_region | f0 | - | -
@@ -3334,6 +3330,7 @@
 0133c170 DebugPrintf3D | v0 f0 | - | -
 0133c230 disphalfarc | - | - | -
 0133c508 disphalfarcpillar | v0 f0 | - | -
+0133cbe8 gamecore_sub_0133CBE8 | - | - | -
 0133e698 gamecore_sub_0133E698 | v0 | v0 | -
 0133e8a8 DebugSnapShot | v0 | - | -
 0133ec80 gamecore_sub_0133EC80 | v0 f0 | - | -
@@ -4572,6 +4569,7 @@
 01390a90 gamecore_sub_01390A90 | - | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x | vi1 vi2 vi3 vi4 vi15 vr vf1.w vf10.y vf10.z vf10.w vf24.w vf26.x
 01390f48 nico_horseRStart | - | - | -
 01391138 SCRFuncHorseBossCircumferenceMain | v0 | - | -
+01391498 SCRFuncHorseEscapeFromBossMain | v0 f0 | - | -
 013917d8 nico_horseBodyExpression | v0 f0 | - | -
 01394150 gamecore_sub_01394150 | v0 f0 | v0 | -
 01394580 gamecore_sub_01394580 | v0 f0 | v0 | -
@@ -6821,6 +6819,8 @@
 014518b8 SCRFuncParentRelateMain | v0 | - | -
 01451a58 SCRFuncSetGeoAndSendKey | v0 f0 | - | -
 01451bb0 SCRFuncCheckColAndSendKey | v0 | - | -
+01451d88 SCRFuncSetAttainForPreParallelTrans | v0 | - | -
+01451f70 SCRFuncSetAttainForParallelTrans | v0 | - | -
 01452138 SCRFuncSetAttainHitPosByWayCollision | v0 | - | -
 01452198 SCRFuncSetAttainPointPosForEventID | v0 | - | -
 014521f0 SCRFuncSetAngryValue | v0 | - | -

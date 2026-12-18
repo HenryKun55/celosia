@@ -4,221 +4,6 @@
 
 namespace nb
 {
-// SpriteMenuSetPartsDefValueByHashStrWithoutErrorCheck (0x1112858)
-void SpriteMenuSetPartsDefValueByHashStrWithoutErrorCheck(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t p2{}, nd{}, p3{}, n11{}, p4{}, p5{};
-    float xd{};
-    int32_t n8{}, n9{}, n10{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{};
-    p2 = p1->u8_0008 == 33 ? (uint32_t)p1 + 144 : (uint32_t)0;
-    n8 = slot::MakeStrHashValue(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x11128a0u);
-    n9 = slot::MakeStrHashValue(n2, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x11128acu);
-    n10 = at<int32_t>(p2 + 8);
-    if (n10 <= 0)
-        p3 = 0;
-    else
-    {
-        p3 = at<int32_t>(p2 + 4);
-        if (at<int32_t>(at<int32_t>(p3) + 4) == n8)
-        {
-            n11 = at<int32_t>(p3 + 8);
-            goto L_1112910;
-        }
-        n12 = 0;
-        n13 = p3;
-        n14 = p3;
-        for (;;)
-        {
-            if (n12 + 1 >= n10)
-            {
-                p3 = n14;
-                break;
-            }
-            if (at<int32_t>(at<int32_t>(p3 + 68) + 4) == n8)
-            {
-                p3 = n13 + 68;
-                break;
-            }
-            n12 += 1;
-            p3 += 68;
-            n14 = n13 + 68;
-            n13 += 68;
-        }
-    }
-    n11 = at<int32_t>(p3 + 8);
-L_1112910:;
-    n15 = n11 >> 4 & 0x3ffu;
-    if (n15 == 0)
-        n16 = 0;
-    else
-    {
-        p4 = at<int32_t>(p3 + 4);
-        if (at<int32_t>(at<int32_t>(p4) + 4) == n9)
-            n16 = p4;
-        else
-        {
-            n17 = 0;
-            n18 = p4;
-            n16 = p4;
-            while (n17 + 1 < n15)
-            {
-                if (at<int32_t>(at<int32_t>(p4 + 28) + 4) == n9)
-                {
-                    n16 = n18 + 28;
-                    break;
-                }
-                n17 += 1;
-                p4 += 28;
-                n16 = n18 + 28;
-                n18 += 28;
-            }
-        }
-    }
-    p5 = n16 != 0 ? uint32_t(at<int32_t>(n16)) : uint32_t(0);
-    if (p5 != 0)
-    {
-        at<int32_t>(p5 + 12) = n3;
-        return;
-    }
-}
-
-// SpriteMenuSetSpriteMenuSoundSwitchByHash (0x1112998)
-int32_t SpriteMenuSetSpriteMenuSoundSwitchByHash(gptr<S4934> p1, int32_t n1, int32_t n2, int32_t n3)
-{
-    uint32_t p2{}, p3{}, n5{}, p4{};
-    int32_t n4{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{};
-    p2 = p1->u8_0008 != 33 ? uint32_t(0) : uint32_t((uint32_t)p1 + 144);
-    n4 = at<int32_t>(p2 + 8);
-    if (n4 <= 0)
-        p3 = 0;
-    else
-    {
-        p3 = at<int32_t>(p2 + 4);
-        if (at<int32_t>(at<int32_t>(p3) + 4) == n1)
-        {
-            n5 = at<int32_t>(p3 + 8);
-            goto L_1112a10;
-        }
-        n6 = 0;
-        n7 = p3;
-        n8 = p3;
-        for (;;)
-        {
-            if (n6 + 1 >= n4)
-            {
-                p3 = n8;
-                break;
-            }
-            if (at<int32_t>(at<int32_t>(p3 + 68) + 4) == n1)
-            {
-                p3 = n7 + 68;
-                break;
-            }
-            n6 += 1;
-            p3 += 68;
-            n8 = n7 + 68;
-            n7 += 68;
-        }
-    }
-    n5 = at<int32_t>(p3 + 8);
-L_1112a10:;
-    n9 = n5 >> 4 & 0x3ffu;
-    if (n9 != 0)
-    {
-        n10 = at<int32_t>(p3 + 4);
-        n11 = 0;
-        n12 = n10;
-        while (at<int32_t>(at<int32_t>(n10) + 4) != n2)
-        {
-            if (n11 + 1 >= n9)
-                goto L_1112a54;
-            n10 += 28;
-            n11 += 1;
-            n12 += 28;
-        }
-        p4 = n12;
-        goto L_1112a58;
-    }
-L_1112a54:;
-    p4 = 0;
-L_1112a58:;
-    n13 = at<int32_t>(p4 + 24) & 0x3fffffffu | n3 << 30;
-    at<int32_t>(p4 + 24) = n13;
-    return n13;
-}
-
-// SpriteMenuSetSpriteMenuSoundSwitchByHashStr (0x1112a78)
-int32_t SpriteMenuSetSpriteMenuSoundSwitchByHashStr(gptr<S4935> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t nd{}, p2{}, p3{}, n11{}, p4{};
-    float xd{};
-    int32_t n8{}, n9{}, n10{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{};
-    n8 = slot::MakeStrHashValue(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x1112aa4u);
-    n9 = slot::MakeStrHashValue(n2, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1112ab0u);
-    p2 = p1->u8_0008 != 33 ? uint32_t(0) : uint32_t((uint32_t)p1 + 144);
-    n10 = at<int32_t>(p2 + 8);
-    if (n10 <= 0)
-        p3 = 0;
-    else
-    {
-        p3 = at<int32_t>(p2 + 4);
-        if (at<int32_t>(at<int32_t>(p3) + 4) == n8)
-        {
-            n11 = at<int32_t>(p3 + 8);
-            goto L_1112b20;
-        }
-        n12 = 0;
-        n13 = p3;
-        n14 = p3;
-        for (;;)
-        {
-            if (n12 + 1 >= n10)
-            {
-                p3 = n14;
-                break;
-            }
-            if (at<int32_t>(at<int32_t>(p3 + 68) + 4) == n8)
-            {
-                p3 = n13 + 68;
-                break;
-            }
-            n12 += 1;
-            p3 += 68;
-            n14 = n13 + 68;
-            n13 += 68;
-        }
-    }
-    n11 = at<int32_t>(p3 + 8);
-L_1112b20:;
-    n15 = n11 >> 4 & 0x3ffu;
-    if (n15 != 0)
-    {
-        n16 = at<int32_t>(p3 + 4);
-        n17 = 0;
-        n18 = n16;
-        for (;;)
-        {
-            if (at<int32_t>(at<int32_t>(n16) + 4) == n9)
-            {
-                p4 = n18;
-                goto L_1112b68;
-            }
-            if (n17 + 1 >= n15)
-                break;
-            n16 += 28;
-            n17 += 1;
-            n18 += 28;
-        }
-    }
-    p4 = 0;
-L_1112b68:;
-    n19 = at<int32_t>(p4 + 24) & 0x3fffffffu | n3 << 30;
-    at<int32_t>(p4 + 24) = n19;
-    return n19;
-}
-
 // SpriteMenuGetProgressiveOffset (0x1112bd0)
 int32_t SpriteMenuGetProgressiveOffset(gptr<S1946> p1)
 {
@@ -7563,16 +7348,141 @@ int32_t GetCollisionDBQuaternion(gptr<S1105> p1, gptr<S1105> p2, uint32_t sp, fl
     return p4;
 }
 
+// GetCollisionDBOriginQuatPos (0x11255a8)
+int32_t GetCollisionDBOriginQuatPos(gptr<S1105> p1, gptr<S5218> p2, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 48;
+    const uint32_t n1 = p2->i32_0004;
+    const int32_t n2 = n1 >> 24 & 0x7fu;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p3 = slot::GetLayoutClass(p2->i32_0000, fr, xd, nd, 0x11255e8u);
+    int32_t n3{};
+    uint64_t w1{}, w2{};
+    if (p2->i32_0004 >= 0)
+    {
+        n3 = manager_sub_01119568(p1, p3, at<int32_t>(((n1 & 0xffffffu) << 2) + at<int32_t>(n2 * 144 + at<int32_t>(at<int32_t>(at<int32_t>(p3 + 388) + 32) + 8) + 84)), fr, xd);
+        q128 q1 = at<q128>(n3);
+        w1 = q1.lo;
+        w2 = q1.hi;
+    }
+    else
+    {
+        p1->q_0000 = at<q128>((n2 << 4) + at<int32_t>(p3 + 340));
+        const uint32_t p4 = (n2 << 6) + at<int32_t>(p3 + 348);
+        q128 q2 = at<q128>(p4 + 48);
+        w1 = q2.lo;
+        w2 = q2.hi;
+        n3 = p4;
+    }
+    p1->q_0010 = q128{w1, w2};
+    vu.hset(3, w2);
+    return n3;
+}
+
+// GetCollisionDBVectorPlane (0x1125680)
+int32_t GetCollisionDBVectorPlane(gptr<S5219> p1, gptr<S5220> p2, gptr<S5221> p3, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    const uint32_t n1 = p3->i32_0004;
+    const int32_t n2 = n1 & 0xffffffu;
+    const int32_t n3 = n1 >> 24 & 0x7fu;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p4 = slot::GetLayoutClass(p3->i32_0000, fr, xd, nd, 0x11256c8u);
+    int32_t n5{};
+    if (p3->i32_0004 >= 0)
+    {
+        const uint32_t p5 = at<int32_t>(p4 + 372);
+        const uint32_t p6 = at<int32_t>(at<int32_t>(p4 + 388) + 32);
+        const uint32_t n4 = at<int32_t>(p6 + 8);
+        slot::manager_sub_01116108(p6, fr, 0, p5 + 40, at<int32_t>(p5 + 36), at<int32_t>(p4 + 348), n4, at<int32_t>(p6 + 20), at<int32_t>(p6 + 24) + (at<int32_t>((n2 << 2) + at<int32_t>(n3 * 144 + n4 + 84)) << 6), fr, xd, nd, 0x1125750u);
+        n5 = at<int32_t>(fr + 4);
+    }
+    else
+    {
+        slot::manager_sub_01114C70(fr, 0, p4, n3, n2, fr, xd, nd, 0x1125704u);
+        n5 = at<int32_t>(fr + 4);
+    }
+    const float x1 = at<float>(n5 + 4);
+    const float x2 = at<float>(n5 + 8);
+    const float x3 = at<float>(n5 + 12);
+    const uint32_t p7 = at<int32_t>(fr);
+    const float x4 = fin(at<float>(p7));
+    const float x5 = fin(at<float>(p7 + 4));
+    const float x6 = fin(at<float>(p7 + 8));
+    const float x7 = fin(at<float>(p7 + 12));
+    p1->f32_0000 = vusub(fin(at<float>(n5)), x4);
+    p1->f32_0004 = vusub(fin(x1), x5);
+    p1->f32_0008 = vusub(fin(x2), x6);
+    p1->f32_000c = vusub(fin(x3), x7);
+    const uint32_t p8 = at<int32_t>(fr + 8);
+    const float x8 = at<float>(p8 + 4);
+    const float x9 = at<float>(p8 + 8);
+    const float x10 = at<float>(p8 + 12);
+    p2->f32_0000 = vusub(fin(at<float>(p8)), x4);
+    p2->f32_0004 = vusub(fin(x8), x5);
+    p2->f32_0008 = vusub(fin(x9), x6);
+    p2->f32_000c = vusub(fin(x10), x7);
+    return at<int32_t>(fr);
+}
+
+// GetCollisionDBAttribute (0x1125a08)
+uint32_t GetCollisionDBAttribute(gptr<S5222> p1, gptr<S5223> p2, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 48;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p3 = slot::GetLayoutClass(p2->i32_0000, fr, xd, nd, 0x1125a34u);
+    const uint32_t n1 = p2->i32_0004;
+    const int32_t n2 = n1 & 0xffffffu;
+    const uint32_t p4 = at<int32_t>(at<int32_t>(p3 + 388) + 32);
+    const uint32_t p5 = slot::GetLayoutClass(p2->i32_0000, fr, xd, nd, 0x1125a5cu);
+    const uint32_t n3 = (n1 >> 24 & 0x7fu) * 144;
+    const uint32_t p6 = at<int32_t>(at<int32_t>(p5 + 388) + 32);
+    int32_t n4{};
+    if (p2->i32_0004 >= 0)
+        n4 = at<int32_t>((at<int32_t>((n2 << 2) + at<int32_t>(n3 + at<int32_t>(p6 + 8) + 84)) << 6) + at<int32_t>(p6 + 24) + 60);
+    else
+    {
+        const uint32_t p7 = at<int32_t>(p6 + 8) + n3;
+        if (at<uint8_t>(p7 + 8) == 0)
+            n4 = at<int32_t>(n2 * 52 + at<int32_t>(p7 + 20) + 48);
+        else
+            n4 = at<uint16_t>(n2 * 20 + at<int32_t>(p7 + 20));
+    }
+    const uint32_t p8 = at<int32_t>(p4 + 52) + (n4 << 4);
+    q128 q1 = at<q128>(p8);
+    p1->q_0000 = q1;
+    vu.hset(3, q1.hi);
+    return p8;
+}
+
+// ClipCollisionDBDoubleSide (0x1125c40)
+int32_t ClipCollisionDBDoubleSide(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 48;
+    uint32_t nd{};
+    float x1{};
+    const int32_t n5 = slot::ClipCollisionDB(n1, n2, n3, n4, fr, x1, nd, 0x1125c74u);
+    if (n5 == 0)
+    {
+        const int32_t n6 = slot::ClipCollisionDB(n1, n3, n2, n4, fr, x1, nd, 0x1125c90u);
+        if (n6 == 0)
+        {
+            r_f0 = x1;
+            return 0;
+        }
+    }
+    r_f0 = x1;
+    return 1;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::SpriteMenuSetPartsDefValueByHashStrWithoutErrorCheck(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1112858u); nb::SpriteMenuSetPartsDefValueByHashStrWithoutErrorCheck(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
-void SpriteMenuSetPartsDefValueByHashStrWithoutErrorCheck_0x1112858(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SpriteMenuSetPartsDefValueByHashStrWithoutErrorCheck(m, c, r); }
-void SpriteMenuSetSpriteMenuSoundSwitchByHash_0x1112998(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1112998u); e.si(2, nb::SpriteMenuSetSpriteMenuSoundSwitchByHash(e.i(4), e.i(5), e.i(6), e.i(7))); }
-void a7ad::SpriteMenuSetSpriteMenuSoundSwitchByHashStr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1112a78u); e.si(2, nb::SpriteMenuSetSpriteMenuSoundSwitchByHashStr(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
-void SpriteMenuSetSpriteMenuSoundSwitchByHashStr_0x1112a78(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SpriteMenuSetSpriteMenuSoundSwitchByHashStr(m, c, r); }
-void lift_d1::SpriteMenuGetSelectLayer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1112ba0u); e.si(2, nb::SpriteMenuGetSelectLayer(e.i(4))); }
-void SpriteMenuGetSelectLayer_0x1112ba0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SpriteMenuGetSelectLayer(m, c, r); }
 void lift_d1::SpriteMenuGetPadEvent(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1112bb8u); e.si(2, nb::SpriteMenuGetPadEvent(e.i(4))); }
 void SpriteMenuGetPadEvent_0x1112bb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SpriteMenuGetPadEvent(m, c, r); }
 void lift_d1::SpriteMenuGetProgressiveOffset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1112bd0u); e.si(2, nb::SpriteMenuGetProgressiveOffset(e.i(4))); }
@@ -7784,4 +7694,11 @@ void lift_d1::GetCollisionDBPositionWithNodeLocalPos(uint8_t *, R5900Context *c,
 void GetCollisionDBPositionWithNodeLocalPos_0x1125460(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCollisionDBPositionWithNodeLocalPos(m, c, r); }
 void lift_d1::GetCollisionDBQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11254d8u); float r1; e.si(2, nb::GetCollisionDBQuaternion(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
 void GetCollisionDBQuaternion_0x11254d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCollisionDBQuaternion(m, c, r); }
+void a9ad::GetCollisionDBOriginQuatPos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11255a8u); e.si(2, nb::GetCollisionDBOriginQuatPos(e.i(4), e.i(5), e.i(29))); }
+void GetCollisionDBOriginQuatPos_0x11255a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a9ad::GetCollisionDBOriginQuatPos(m, c, r); }
+void a8ad::GetCollisionDBVectorPlane(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1125680u); e.si(2, nb::GetCollisionDBVectorPlane(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void GetCollisionDBVectorPlane_0x1125680(uint8_t *m, R5900Context *c, PS2Runtime *r) { a8ad::GetCollisionDBVectorPlane(m, c, r); }
+void lift_d1::GetCollisionDBAttribute(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1125a08u); e.si(2, nb::GetCollisionDBAttribute(e.i(4), e.i(5), e.i(29))); }
+void GetCollisionDBAttribute_0x1125a08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCollisionDBAttribute(m, c, r); }
+void ClipCollisionDBDoubleSide_0x1125c40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1125c40u); float r1; e.si(2, nb::ClipCollisionDBDoubleSide(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
 #endif

@@ -4,231 +4,6 @@
 
 namespace nb
 {
-// SendDamageCylinderLetter (0x1166570)
-void SendDamageCylinderLetter(int32_t n1, int32_t n2, int32_t n3, gptr<S1105> p1, gptr<S2073> p2, gptr<S2073> p3, uint32_t sp)
-{
-    const uint32_t fr = sp - 256;
-    const int32_t n4 = g::i32_0118fe74;
-    at<int32_t>(fr + 192) = 0;
-    at<int32_t>(fr + 196) = 0;
-    tick(8);
-    const int32_t n5 = create_letter(fr + 192, fr + 196, n4, 0, n2, fr);
-    const float x1 = p3->f32_0004;
-    const float x2 = p1->f32_0000;
-    const float x3 = p1->f32_0004;
-    const float x4 = p1->f32_0008;
-    const float x5 = p2->f32_0000;
-    const float x6 = p2->f32_0004;
-    const float x7 = p2->f32_0008;
-    const float x8 = p2->f32_000c;
-    const float x9 = p3->f32_0000;
-    at<int32_t>(fr + 48) = n1;
-    at<int32_t>(fr + 88) = n3;
-    at<int32_t>(fr + 200) = n5;
-    at<float>(fr + 52) = x2;
-    at<float>(fr + 56) = x3;
-    at<float>(fr + 60) = x4;
-    at<float>(fr + 64) = x5;
-    at<float>(fr + 68) = x6;
-    at<float>(fr + 72) = x7;
-    at<float>(fr + 76) = x8;
-    at<float>(fr + 80) = x9;
-    at<float>(fr + 84) = x1;
-    const uint64_t w1 = at<un64>(fr + 56);
-    const uint64_t w2 = at<un64>(fr + 64);
-    const uint64_t w3 = at<un64>(fr + 72);
-    at<un64>(fr) = at<un64>(fr + 48);
-    at<un64>(fr + 8) = w1;
-    at<un64>(fr + 16) = w2;
-    at<un64>(fr + 24) = w3;
-    const int32_t n6 = at<int32_t>(fr + 88);
-    at<un64>(fr + 32) = at<un64>(fr + 80);
-    at<int32_t>(fr + 40) = n6;
-    at<int32_t>(fr + 96) = 0;
-    tick(8);
-    lib::memset(fr + 112, 0, 80);
-    at<int32_t>(fr + 112) = n1;
-    at<int32_t>(fr + 116) = n3;
-    uint32_t nd{};
-    float xd{};
-    slot::SetGeometryPointerGlobalState(fr + 128, p2, p1, xd, nd, 0x11666a4u);
-    const uint32_t p4 = at<int32_t>(fr + 192);
-    at<int32_t>(p4) = g::a_01165820;
-    tick(8);
-    lib::memcpy(p4 + 16, fr, 44);
-    tick(8);
-    lib::memcpy(at<int32_t>(fr + 196), fr + 96, 96);
-    tick(8);
-    init_letter(at<int32_t>(fr + 200), fr + 192, fr + 196);
-    tick(8);
-    send_letter(fr + 200, 0, 0, 0, 0, 0, fr);
-}
-
-// SendDamageBoxLetter (0x1166710)
-void SendDamageBoxLetter(int32_t n1, int32_t n2, int32_t n3, gptr<S1105> p1, gptr<S2073> p2, gptr<S2073> p3, uint32_t sp)
-{
-    const uint32_t fr = sp - 256;
-    const int32_t n4 = g::i32_0118fe74;
-    at<int32_t>(fr + 192) = 0;
-    at<int32_t>(fr + 196) = 0;
-    tick(8);
-    const int32_t n5 = create_letter(fr + 192, fr + 196, n4, 0, n2, fr);
-    const float x1 = p3->f32_0008;
-    const float x2 = p1->f32_0000;
-    const float x3 = p1->f32_0004;
-    const float x4 = p1->f32_0008;
-    const float x5 = p2->f32_0000;
-    const float x6 = p2->f32_0004;
-    const float x7 = p2->f32_0008;
-    const float x8 = p2->f32_000c;
-    const float x9 = p3->f32_0000;
-    const float x10 = p3->f32_0004;
-    at<int32_t>(fr + 48) = n1;
-    at<int32_t>(fr + 92) = n3;
-    at<int32_t>(fr + 200) = n5;
-    at<float>(fr + 52) = x2;
-    at<float>(fr + 56) = x3;
-    at<float>(fr + 60) = x4;
-    at<float>(fr + 64) = x5;
-    at<float>(fr + 68) = x6;
-    at<float>(fr + 72) = x7;
-    at<float>(fr + 76) = x8;
-    at<float>(fr + 80) = x9;
-    at<float>(fr + 84) = x10;
-    at<float>(fr + 88) = x1;
-    const uint64_t w1 = at<un64>(fr + 56);
-    const uint64_t w2 = at<un64>(fr + 64);
-    const uint64_t w3 = at<un64>(fr + 72);
-    at<un64>(fr) = at<un64>(fr + 48);
-    at<un64>(fr + 8) = w1;
-    at<un64>(fr + 16) = w2;
-    at<un64>(fr + 24) = w3;
-    const uint64_t w4 = at<un64>(fr + 88);
-    at<un64>(fr + 32) = at<un64>(fr + 80);
-    at<un64>(fr + 40) = w4;
-    at<int32_t>(fr + 96) = 0;
-    tick(8);
-    lib::memset(fr + 112, 0, 80);
-    at<int32_t>(fr + 112) = n1;
-    at<int32_t>(fr + 116) = n3;
-    uint32_t nd{};
-    float xd{};
-    slot::SetGeometryPointerGlobalState(fr + 128, p2, p1, xd, nd, 0x1166854u);
-    const uint32_t p4 = at<int32_t>(fr + 192);
-    at<int32_t>(p4) = g::a_01166168;
-    tick(8);
-    lib::memcpy(p4 + 16, fr, 48);
-    tick(8);
-    lib::memcpy(at<int32_t>(fr + 196), fr + 96, 96);
-    tick(8);
-    init_letter(at<int32_t>(fr + 200), fr + 192, fr + 196);
-    tick(8);
-    send_letter(fr + 200, 0, 0, 0, 0, 0, fr);
-}
-
-// SendDirectDamageLetter (0x11668c0)
-void SendDirectDamageLetter(int32_t n1, int32_t n2, int32_t n3, int32_t n4, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 160;
-    const int32_t n5 = g::i32_0118fe70;
-    at<int32_t>(fr + 96) = 0;
-    at<int32_t>(fr + 100) = 0;
-    tick(8);
-    const int32_t n6 = create_letter(fr + 96, fr + 100, n5, n2, 0, fr);
-    at<int32_t>(fr + 104) = n6;
-    at<int32_t>(fr) = 1;
-    tick(8);
-    lib::memset(fr + 16, 0, 80);
-    at<int32_t>(fr + 16) = n1;
-    at<float>(fr + 20) = x1;
-    at<float>(fr + 24) = (float)n4;
-    uint32_t nd{};
-    float xd{};
-    slot::CopyGeometryPointer(fr + 32, n3, xd, nd, 0x1166948u);
-    const uint32_t p1 = at<int32_t>(fr + 96);
-    at<int32_t>(p1) = g::a_01167108;
-    tick(8);
-    lib::memcpy(p1 + 16, 0, 0);
-    tick(8);
-    lib::memcpy(at<int32_t>(fr + 100), fr, 96);
-    tick(8);
-    init_letter(at<int32_t>(fr + 104), fr + 96, fr + 100);
-    tick(8);
-    send_letter(fr + 104, 0, 0, 0, 0, 0, fr);
-}
-
-// SendVolumeShapeDamageLetter (0x11669b0)
-int32_t SendVolumeShapeDamageLetter(int32_t n1, int32_t n2, int32_t n3, int32_t n4, gptr<S1105> p1, gptr<S2073> p2, gptr<S2074> p3, gptr<S2075> p4, uint32_t sp)
-{
-    const uint32_t fr = sp - 304;
-    const int32_t n5 = g::i32_0118fe74;
-    at<int32_t>(fr + 224) = 0;
-    at<int32_t>(fr + 228) = 0;
-    tick(8);
-    const int32_t n6 = create_letter(fr + 224, fr + 228, n5, 0, n2, fr);
-    const float x1 = p3->f32_0008;
-    const float x2 = p1->f32_0000;
-    const float x3 = p1->f32_0004;
-    const float x4 = p1->f32_0008;
-    const float x5 = p2->f32_0004;
-    const float x6 = p2->f32_0008;
-    const float x7 = p2->f32_000c;
-    const float x8 = p3->f32_0000;
-    const float x9 = p3->f32_0004;
-    const float x10 = p4->f32_0004;
-    const float x11 = p4->f32_0000;
-    const float x12 = p2->f32_0000;
-    at<int32_t>(fr + 64) = n1;
-    at<int32_t>(fr + 120) = n4;
-    at<int32_t>(fr + 116) = n3;
-    at<int32_t>(fr + 232) = n6;
-    at<float>(fr + 68) = x2;
-    at<float>(fr + 72) = x3;
-    at<float>(fr + 76) = x4;
-    at<float>(fr + 80) = x12;
-    at<float>(fr + 84) = x5;
-    at<float>(fr + 88) = x6;
-    at<float>(fr + 92) = x7;
-    at<float>(fr + 96) = x8;
-    at<float>(fr + 100) = x9;
-    at<float>(fr + 104) = x1;
-    at<float>(fr + 108) = x10;
-    at<float>(fr + 112) = x11;
-    const uint64_t w1 = at<un64>(fr + 72);
-    const uint64_t w2 = at<un64>(fr + 80);
-    const uint64_t w3 = at<un64>(fr + 88);
-    at<un64>(fr) = at<un64>(fr + 64);
-    at<un64>(fr + 8) = w1;
-    at<un64>(fr + 16) = w2;
-    at<un64>(fr + 24) = w3;
-    const uint64_t w4 = at<un64>(fr + 104);
-    const uint64_t w5 = at<un64>(fr + 112);
-    const int32_t n7 = at<int32_t>(fr + 120);
-    at<un64>(fr + 32) = at<un64>(fr + 96);
-    at<un64>(fr + 40) = w4;
-    at<un64>(fr + 48) = w5;
-    at<int32_t>(fr + 56) = n7;
-    at<int32_t>(fr + 128) = 0;
-    tick(8);
-    lib::memset(fr + 144, 0, 80);
-    at<int32_t>(fr + 144) = n1;
-    at<int32_t>(fr + 148) = n3;
-    uint32_t nd{};
-    float xd{};
-    slot::SetGeometryPointerGlobalState(fr + 160, p2, p1, xd, nd, 0x1166b30u);
-    const uint32_t p5 = at<int32_t>(fr + 224);
-    at<int32_t>(p5) = g::a_01165c88;
-    tick(8);
-    lib::memcpy(p5 + 16, fr, 60);
-    tick(8);
-    lib::memcpy(at<int32_t>(fr + 228), fr + 128, 96);
-    tick(8);
-    init_letter(at<int32_t>(fr + 232), fr + 224, fr + 228);
-    tick(8);
-    const int32_t n8 = send_letter(fr + 232, 0, 0, 0, 0, 0, fr);
-    return n8;
-}
-
 // CheckDamageLetter (0x1166c98)
 int32_t CheckDamageLetter(gptr<S6359> p1, gptr<S6360> p2, float x1, uint32_t sp)
 {
@@ -4420,6 +4195,181 @@ L_133ca04:;
     return n1;
 }
 
+// gamecore_sub_0133CBE8 (0x133cbe8)
+void gamecore_sub_0133CBE8(gptr<S6442> p1, int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 192;
+    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{}, x22{}, x23{}, x24{}, x25{}, x26{}, x27{}, x28{}, x29{}, x30{}, x31{};
+    int32_t n2{};
+    gptr<S9898> p2{};
+    gptr<S9897> p3{};
+    uint32_t nd{};
+    gptr<S9899> p4{};
+    uint64_t w1{}, w2{}, w3{}, w4{};
+    n2 = slot::dyn(linkjal<0x133cc10u>(), p1, n1, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x133cc18u);
+    if (at<int32_t>(n2) != 0)
+    {
+        p2 = p1->p_013c;
+        p3 = p1->p_0134;
+        x1 = vx::add(0.0f, 1.0f);
+        x2 = vx::add(0.0f, 1.0f);
+        x3 = vx::add(0.0f, 1.0f);
+        x4 = p2->f32_000c;
+        x5 = vx::mul(p2->f32_0004, x3);
+        x6 = vx::mul(p2->f32_0008, x1);
+        x7 = vx::mul(p2->f32_0000, x2);
+        x8 = vx::add(x5, vx::mul(0.0f, 0.0f));
+        x9 = vx::add(x6, vx::mul(0.0f, 0.0f));
+        x10 = vx::add(x7, vx::mul(0.0f, 0.0f));
+        x11 = vx::add(x5, vx::mul(x8, x1));
+        x12 = vx::add(x6, vx::mul(x9, x2));
+        x13 = vx::add(x7, vx::mul(x10, x3));
+        x14 = vx::mul(x8, x11);
+        x15 = vx::mul(x9, x12);
+        x16 = vx::mul(x10, x13);
+        x17 = vx::mul(x9, x13);
+        x18 = vx::mul(x10, x11);
+        x19 = vx::mul(x8, x12);
+        at<float>(fr) = vx::sub(x1, vx::add(vx::mul(x15, x3), vx::mul(x14, x1)));
+        at<float>(fr + 4) = vx::sub(x18, vx::mul(x12, x4));
+        at<float>(fr + 8) = vx::add(vx::mul(vx::add(x17, vx::mul(x11, x4)), x2), vx::mul(0.0f, 0.0f));
+        at<float>(fr + 12) = 0.0f;
+        at<float>(fr + 16) = vx::add(vx::mul(vx::add(x18, vx::mul(x12, x4)), x3), vx::mul(0.0f, 0.0f));
+        at<float>(fr + 20) = vx::sub(x2, vx::add(vx::mul(x16, x1), vx::mul(x15, x2)));
+        at<float>(fr + 24) = vx::sub(x19, vx::mul(x13, x4));
+        at<float>(fr + 28) = 0.0f;
+        at<float>(fr + 32) = vx::sub(x17, vx::mul(x11, x4));
+        at<float>(fr + 36) = vx::add(vx::mul(vx::add(x19, vx::mul(x13, x4)), x1), vx::mul(0.0f, 0.0f));
+        at<float>(fr + 40) = vx::sub(x3, vx::add(vx::mul(x14, x2), vx::mul(x16, x3)));
+        at<float>(fr + 44) = 0.0f;
+        x20 = p3->f32_0004;
+        x21 = p3->f32_0008;
+        at<float>(fr + 48) = p3->f32_0000;
+        at<float>(fr + 52) = x20;
+        at<float>(fr + 56) = x21;
+        at<float>(fr + 60) = 1.0f;
+        slot::glLoadMatrixf(fr, fr, xd, nd, 0x133ccacu);
+        slot::glEnable(3, xd, nd, 0x133ccb4u);
+        slot::glEnable(7, xd, nd, 0x133ccbcu);
+        slot::glDisable(8, xd, nd, 0x133ccc4u);
+        p4 = p1->p_01c0;
+        if (p4 == 0)
+            return;
+        x22 = (float)asint(p4->f32_0074);
+        x23 = xlt(x22, 0.0f) ? 3.1415925f : xmul(x22, 0.017453292f);
+        if (!xlt(x23, 0.0f))
+        {
+            if (!xle(3.1415925f, x23))
+                goto L_133cd84;
+        }
+        else if (!xle(x23, -3.1415925f))
+            goto L_133cd84;
+        if (xlt(x23, 0.0f))
+        {
+            x23 = -3.1415925f;
+            goto L_133cd88;
+        }
+        x23 = 3.1415925f;
+L_133cd84:;
+L_133cd88:;
+        x24 = p1->f32_0e34;
+        w1 = g::u64_01467540;
+        at<uint64_t>(fr + 72) = g::u64_01467548;
+        at<uint64_t>(fr + 64) = w1;
+        tick(8);
+        disphalfarc(fr + 64, x23, x24, fr);
+        tick(8);
+        disphalfarc(fr + 64, -x23, p1->f32_0e34, fr);
+        x25 = xlt(x22, 0.0f) ? 3.1415925f : fdiv(xmul(x22, 0.017453292f), 3e+01f);
+        if (!xlt(x25, 0.0f))
+        {
+            if (!xle(3.1415925f, x25))
+                goto L_133ce7c;
+        }
+        else if (!xle(x25, -3.1415925f))
+            goto L_133ce7c;
+        if (xlt(x25, 0.0f))
+        {
+            x25 = -3.1415925f;
+            goto L_133ce80;
+        }
+        x25 = 3.1415925f;
+L_133ce7c:;
+L_133ce80:;
+        x26 = p1->f32_0e34;
+        w2 = g::u64_01467550;
+        at<uint64_t>(fr + 88) = g::u64_01467558;
+        at<uint64_t>(fr + 80) = w2;
+        tick(8);
+        disphalfarc(fr + 80, x25, x26, fr);
+        tick(8);
+        disphalfarc(fr + 80, -x25, p1->f32_0e34, fr);
+        x27 = -xmul(p1->f32_072c, 0.017453292f);
+        if (!xlt(x27, 0.0f))
+        {
+            if (!xle(6.283185f, x27))
+            {
+                x28 = p1->f32_0e34;
+                goto L_133cf4c;
+            }
+        }
+        else if (!xle(x27, -6.283185f))
+        {
+            x28 = p1->f32_0e34;
+            goto L_133cf4c;
+        }
+        x28 = p1->f32_0e34;
+        if (xlt(x27, 0.0f))
+        {
+            x27 = -6.283185f;
+            goto L_133cf50;
+        }
+        x27 = 6.283185f;
+L_133cf4c:;
+L_133cf50:;
+        w3 = g::u64_01467560;
+        at<uint64_t>(fr + 104) = g::u64_01467568;
+        at<uint64_t>(fr + 96) = w3;
+        tick(8);
+        disphalfarc(fr + 96, x27, xmul(x28, 0.7f), fr);
+        x29 = fdiv(-xmul(p1->f32_072c, 0.017453292f), 3e+01f);
+        if (!xlt(x29, 0.0f))
+        {
+            if (!xle(6.283185f, x29))
+            {
+                x30 = p1->f32_0e34;
+                goto L_133d024;
+            }
+        }
+        else if (!xle(x29, -6.283185f))
+        {
+            x30 = p1->f32_0e34;
+            goto L_133d024;
+        }
+        x30 = p1->f32_0e34;
+        if (xlt(x29, 0.0f))
+        {
+            x29 = -6.283185f;
+            goto L_133d028;
+        }
+        x29 = 6.283185f;
+L_133d024:;
+L_133d028:;
+        w4 = g::u64_01467570;
+        at<uint64_t>(fr + 120) = g::u64_01467578;
+        at<uint64_t>(fr + 112) = w4;
+        tick(8);
+        disphalfarc(fr + 112, x29, xmul(x30, 0.7f), fr);
+        if (xlt(x22, 0.0f))
+        {
+            slot::kprintfContextCentering(n1, g::a_01467580, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), x22, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x133d074u);
+            return;
+        }
+        x31 = p1->f32_072c;
+        slot::kprintfContextCentering(n1, g::a_01467598, asbits((double)x22), asbits((double)x31), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x133d0acu);
+    }
+}
+
 // gamecore_sub_0133E698 (0x133e698)
 int32_t gamecore_sub_0133E698(int32_t n1, gptr<S6444> p1, uint64_t w1, uint32_t sp)
 {
@@ -6971,14 +6921,6 @@ void ResetObject(gptr<S1105> p1, uint32_t sp)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::SendDamageCylinderLetter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166570u); nb::SendDamageCylinderLetter(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(29)); }
-void SendDamageCylinderLetter_0x1166570(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SendDamageCylinderLetter(m, c, r); }
-void lift_d1::SendDamageBoxLetter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166710u); nb::SendDamageBoxLetter(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(29)); }
-void SendDamageBoxLetter_0x1166710(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SendDamageBoxLetter(m, c, r); }
-void lift_d1::SendDirectDamageLetter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11668c0u); nb::SendDirectDamageLetter(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.i(29)); }
-void SendDirectDamageLetter_0x11668c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SendDirectDamageLetter(m, c, r); }
-void lift_d1::SendVolumeShapeDamageLetter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11669b0u); e.si(2, nb::SendVolumeShapeDamageLetter(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
-void SendVolumeShapeDamageLetter_0x11669b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SendVolumeShapeDamageLetter(m, c, r); }
 void lift_d1::CheckDamageLetter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166c98u); e.si(2, nb::CheckDamageLetter(e.i(4), e.i(5), e.f(0), e.i(29))); }
 void CheckDamageLetter_0x1166c98(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CheckDamageLetter(m, c, r); }
 void lift_d1::InitDamageClass(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166da0u); nb::InitDamageClass(e.i(4)); }
@@ -7139,6 +7081,7 @@ void DebugPrintf3D_Context_0x133c100(uint8_t *, R5900Context *c, PS2Runtime *) {
 void DebugPrintf3D_0x133c170(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133c170u); float r1; e.si(2, nb::DebugPrintf3D(e.i(4), e.i(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29), r1)); e.sf(0, r1); }
 void disphalfarc_0x133c230(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133c230u); nb::disphalfarc(e.i(4), e.f(12), e.f(13), e.i(29)); }
 void disphalfarcpillar_0x133c508(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133c508u); float r1; e.si(2, nb::disphalfarcpillar(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), e.f(15), e.i(29), r1)); e.sf(0, r1); }
+void gamecore_sub_0133CBE8_0x133cbe8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133cbe8u); nb::gamecore_sub_0133CBE8(e.i(4), e.i(5), e.i(29)); }
 void gamecore_sub_0133E698_0x133e698(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133e698u); e.si(2, nb::gamecore_sub_0133E698(e.i(2), e.i(4), e.l(5), e.i(29))); }
 void DebugSnapShot_0x133e8a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133e8a8u); e.si(2, nb::DebugSnapShot(e.i(29))); }
 void gamecore_sub_0133EC80_0x133ec80(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133ec80u); float r1; e.si(2, nb::gamecore_sub_0133EC80(e.i(4), e.i(29), r1)); e.sf(0, r1); }
@@ -7180,4 +7123,10 @@ void lift_d1::ResetObject(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c,
 void ResetObject_0x1341728(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ResetObject(m, c, r); }
 void a6ad::is_disp_debug_object_info(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341758u); e.si(2, nb::is_disp_debug_object_info()); }
 void is_disp_debug_object_info_0x1341758(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::is_disp_debug_object_info(m, c, r); }
+void a6ad::getCollisionDispMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341768u); e.si(2, nb::getCollisionDispMode()); }
+void getCollisionDispMode_0x1341768(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getCollisionDispMode(m, c, r); }
+void a6ad::getGetMutekiMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341778u); e.si(2, nb::getGetMutekiMode()); }
+void getGetMutekiMode_0x1341778(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getGetMutekiMode(m, c, r); }
+void a6ad::getPlayerPowerDisp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341788u); e.si(2, nb::getPlayerPowerDisp()); }
+void getPlayerPowerDisp_0x1341788(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getPlayerPowerDisp(m, c, r); }
 #endif

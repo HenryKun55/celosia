@@ -167,6 +167,10 @@ def main():
             open(os.path.join(OV, f), 'w').write(t)
         cmd = [sys.executable, '-u', os.path.join(S, 'tools/nb_unittest.py'), '--nb', a.nb, '--cache', a.cache, '--out', a.out, '--only',
                ','.join('%x' % x for x in b), '--iters', str(a.iters), '--jobs', str(a.jobs), '--secs', str(a.secs), '--read']
+        # round ZL8 (docs/decomp_zl8.md section 3): NBUT_ALLOUTS=1: every result compared, not only those a generated caller reads (with
+        # --read a native whose callers are all natives has its v0 / f0 left out: its result mutants were missed)
+        if os.environ.get('NBUT_ALLOUTS') == '1':
+            cmd.remove('--read')
         for r in a.rec:
             cmd += ['--rec', r]
         r = subprocess.run(['nice', '-n', '20'] + cmd, capture_output=True, text=True, env=env)

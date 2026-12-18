@@ -1,0 +1,17 @@
+010bdbf8 InitCharacterObj
+010d62f8 charrootdyn_HslidecollisionCB
+010e4590 manager_sub_010E4590
+010e9a50 manager_sub_010E9A50
+01104368 updateParticleGeo
+011084c0 DebugDispVolumeShapeColor
+0110beb0 manager_sub_0110BEB0
+011214d0 manager_sub_011214D0
+01124660 ClipCollisionVariableXZSurfaceCB
+011310f0 ClipCollisionDirectCallBackOneObjDoubleSide
+0133cbe8 gamecore_sub_0133CBE8
+013568c8 st_opflow
+01386770 gamecore_sub_01386770
+013a1ab0 memoryCardSaveScript
+013d71f8 gamecore_sub_013D71F8
+013fc450 gamecore_sub_013FC450
+01451d88 SCRFuncSetAttainForPreParallelTrans
