@@ -49,20 +49,20 @@ MUTANTS = {
     6: ('coll_leaves.cpp', '            if (g.word(list + 4u + static_cast<uint32_t>(i) * 4u) == object)', '            if (g.word(list + 8u + static_cast<uint32_t>(i) * 4u) == object)'),
     7: ('coll_leaves.cpp', '        t.set(2, b);\n        c->pc = ra;', '        t.set64(2, b);\n        c->pc = ra;'),
     8: ('coll_leaves.cpp', '                b = static_cast<uint32_t>(original(t, kBoundary, kSurfBoundary + 0x70u, sp - 0x40u));', '                b = static_cast<uint32_t>(original(t, kBoundary, kSurfBoundary + 0x70u, sp - 0x30u));'),
-    9: ('coll_leaves.cpp', '            const float square = made ? fmul(radius, radius) : radius * radius;', '            const float square = fmul(radius, radius);'),
-    10: ('coll_leaves.cpp', '            const float square = made ? fmul(radius, radius) : radius * radius;', '            const float square = radius * radius;'),
+    9: ('coll_leaves.cpp', '            const float square = made || b == 0u ? fmul(radius, radius) : radius * radius;', '            const float square = fmul(radius, radius);'),
+    10: ('coll_leaves.cpp', '            const float square = made || b == 0u ? fmul(radius, radius) : radius * radius;', '            const float square = radius * radius;'),
     11: ('coll_leaves.cpp', '            t.setF(0, square);\n', ''),
     12: ('coll_leaves.cpp', '            v0 = sx(b);', '            v0 = b;'),
     13: ('coll_leaves.cpp', '            const uint32_t cache = g.word(cls + 0x174u) + 0x70u;', '            const uint32_t cache = g.word(cls + 0x174u) + 0x58u;'),
     14: ('coll_leaves.cpp', '            const uint32_t entry = g.word(g.word(part * 0x90u + parts + 0x54u) + surface * 4u);', '            const uint32_t entry = g.word(g.word(part * 0x90u + parts + 0x54u) + surface * 2u);'),
     15: ('coll_leaves.cpp', '        t.set(2, attributeOf(Block{block}, t.get32(4)));\n        c->pc = t.get32(31);', '        t.set(2, attributeOf(Block{block}, t.get32(4)));\n        c->pc = t.get32(31) + 4u;'),
     16: ('coll_leaves.cpp', '                std::memcpy(&v0, &record, 8); // lq v0', '                std::memcpy(&v0, &record, 4); // lq v0'),
-    17: ('coll_leaves.cpp', '        t.set64(2, v0);\n        t.set(31, ra);\n        t.set(29, sp);\n        c->pc = ra;\n    }\n\n    // the attribute record', '        t.set64(2, v0);\n        t.set(31, ra);\n        c->pc = ra;\n    }\n\n    // the attribute record'),
-    18: ('coll_leaves.cpp', '            index = g.byte(record + 8u) != 0u ? g.half(surface * 0x14u + list) : g.word(surface * 0x34u + list + 0x30u);',
+    17: ('coll_leaves.cpp', '        t.set64(2, v0);\n        t.set(31, ra);\n        t.set(29, sp);\n        c->pc = ra;\n    }\n\n    using coll_filters::attributeOf', '        t.set64(2, v0);\n        t.set(31, ra);\n        c->pc = ra;\n    }\n\n    using coll_filters::attributeOf'),
+    18: ('coll_filters.h', '            index = g.byte(record + 8u) != 0u ? g.half(surface * 0x14u + list) : g.word(surface * 0x34u + list + 0x30u);',
          '            index = g.byte(record + 9u) != 0u ? g.half(surface * 0x14u + list) : g.word(surface * 0x34u + list + 0x30u);'),
-    19: ('coll_leaves.cpp', '            index = g.word(g.word(surface * 4u + g.word(record + 0x54u)) * 0x40u + g.word(tables + 0x18u) + 0x3Cu);',
+    19: ('coll_filters.h', '            index = g.word(g.word(surface * 4u + g.word(record + 0x54u)) * 0x40u + g.word(tables + 0x18u) + 0x3Cu);',
          '            index = g.word(g.word(surface * 4u + g.word(record + 0x54u)) * 0x40u + g.word(tables + 0x18u) + 0x38u);'),
-    20: ('coll_leaves.cpp', '        return g.word(tables + 0x34u) + index * 16u;', '        return g.word(tables + 0x30u) + index * 16u;'),
+    20: ('coll_filters.h', '        return g.word(tables + 0x34u) + index * 16u;', '        return g.word(tables + 0x30u) + index * 16u;'),
     21: ('coll_leaves.cpp', '        if (count)\n            ++decomp_collision::g_guestRuns;', '        ++decomp_collision::g_guestRuns;'),
     22: ('coll_leaves.cpp', '        for (int32_t i = 0; i < n; ++i)\n            if (g.word(list + 4u', '        for (int32_t i = 1; i < n; ++i)\n            if (g.word(list + 4u'),
     23: ('coll_leaves.cpp', '        uint64_t v0 = 1u;\n        for', '        uint64_t v0 = 2u;\n        for'),
@@ -70,6 +70,7 @@ MUTANTS = {
     25: ('coll_leaves.cpp', '            if (made)\n', '            if (b == 1u)\n'),
     26: ('coll_leaves.cpp', '        t.set(2, attributeOf(Block{block}, t.get32(4)));', '        t.set(2, attributeOf(Block{block}, t.get32(5)));'),
     27: ('coll_leaves.cpp', '        const int32_t n = static_cast<int32_t>(g.word(list));', '        const uint32_t n = g.word(list);'),
+    30: ('coll_leaves.cpp', '            const float square = made || b == 0u ? fmul(radius, radius) : radius * radius;', '            const float square = made ? fmul(radius, radius) : radius * radius;'),  # (NB39 A3: the cached record at 0)
     28: ('coll_leaves.cpp', '            g.flt(out + 0xCu, square);', '            g.flt(out + 0x8u, square);'),
 }
 
@@ -242,7 +243,7 @@ static void makeCache(Rng &r, uint32_t &top, uint32_t at, uint32_t n)
 {
     const uint32_t flags = alloc(r, top, n + 4u, 4u), entries = alloc(r, top, n * 16u);
     put32(at + 8u, flags);
-    put32(at + 0x14u, r.chance(40) && !g_bench ? 0u : entries); // (now and then 0: a made record at address 0)
+    put32(at + 0x14u, r.chance(3) && !g_bench ? 0u : entries); // (now and then 0: a made record at address 0; NB39 A3: 1 in 3)
     for (uint32_t i = 0; i < n; ++i) g_ram[0][flags + i] = g_bench ? 1u : (r.chance(3) ? 0u : (r.chance(8) ? (uint8_t)r.u32() : 1u));
     for (uint32_t i = 0; i < n; i += 4) g_hazard.push_back(flags + i);
     fillAny(r, entries, n * 16u);
@@ -318,7 +319,7 @@ static void makeCase(Rng &r, int fn, R5900Context &c)
     const uint32_t id = alloc(r, top, 8u, 8u);
     put32(id, r.chance(16) ? makeObject(r, top) : obj);
     const bool skinned = g_bench ? fn == 1 : r.chance(2);
-    put32(id + 4u, (skinned ? 0x80000000u : 0u) | (r.small(kN) << 24) | r.small(kN) | (r.chance(16) ? (r.u32() & 0x7F000000u) : 0u));
+    put32(id + 4u, (skinned ? 0x80000000u : 0u) | (r.small(kN) << 24) | (r.chance(2) ? 0u : r.small(kN)) | (r.chance(16) ? (r.u32() & 0x7F000000u) : 0u));
     if (fn == 0)
     {
         uint32_t cls = obj + (r.chance(2) ? 0x20u : 0x90u);
@@ -480,7 +481,8 @@ int main(int argc, char **argv)
 C.TAG = 'col2'
 C.NAMES = NAMES
 C.NF = len(NAMES)
-C.NEWS = ('coll_leaves.cpp',)
+C.NEWS = ('coll_filters.h', 'coll_leaves.cpp')  # (NB39 A3: attributeOf moved to coll_filters.h)
+C.EXTRA_FILES = {'coll_plane.h': open(os.path.join(C.WT, 'game/overrides/coll_plane.h')).read()}
 C.MUTANTS = MUTANTS
 C.SOTC_DECOMP = SOTC_DECOMP
 C.old_body = old_body

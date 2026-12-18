@@ -61,6 +61,7 @@
 #include "a9sweep.h"
 #include "cw1_coll.h" // round CW1: told of every flush
 #include "coll_types.h" // round CT1: the hit record
+#include "coll_filters.h" // round NB39: the id / object filters
 
 namespace decomp_collision
 {
@@ -73,9 +74,7 @@ namespace decomp_collision
     constexpr uint32_t kLow = 0x0112C498u;
     constexpr uint32_t kHigh = 0x0112C610u;
     constexpr uint32_t kNode = 0x01131C80u;
-    constexpr uint32_t kAttributeAdr = 0x01125B30u;
     constexpr uint32_t kGetLayoutClass = 0x010F1A20u;
-    constexpr uint32_t kCameraVisibility = 0x01123A58u;
 
     // SOTC_COLLISION_STATS=1: how often each path runs (stderr, every 600 leaf calls x 100).
     struct Stats
@@ -1111,7 +1110,6 @@ namespace decomp_collision
         return GPR_U32(ctx, 2);
     }
 
-    bool cameraVisibility(const G g, uint32_t id, uint64_t &out);
     bool idFilter(const G g, uint32_t filter, uint32_t id, uint32_t user, uint64_t &out, uint32_t sp);
 
     // ---- the leaf (0x112be58) -----------------------------------------------
@@ -1147,10 +1145,9 @@ namespace decomp_collision
         case 0x01434C00u: // gamecoreSurfaceFilter
         case 0x011292B0u: // collisionNotKind28Filter
         case 0x014336A0u: // pathJudgeFunc
-            return true;
         case 0x01444800u: // gamecore_sub_01444800
         case 0x0110C790u: // manager_sub_0110C790
-            return sotc_decomp::camCollOn();
+            return true;
         default:
             return false;
         }
@@ -2171,313 +2168,6 @@ namespace decomp_collision
         return true;
     }
 
-    // CollisionPlaneJudgeCallbackCameraVisibility (0x1123a58), the camera's
-    // id filter: 0 for the surfaces whose attribute bits say the camera sees
-    // through them.
-    bool cameraVisibility(const G g, uint32_t id, uint64_t &out)
-    {
-        uint32_t record;
-        if (!attributeAddress(g, id, record))
-            return false;
-        uint64_t bits;
-        {
-            uint8_t *rdram = g.rdram;
-            R5900Context *ctx = g.ctx;
-            PS2Runtime *runtime = g.runtime;
-            bits = READ64(record);
-        }
-        const uint64_t t0 = bits & 0x3C0000000000ull, a2 = bits & 0x7C000000ull, v1 = bits & 0xF80000000ull;
-        out = 0u;
-        if (t0 == 0x40000000000ull || t0 == 0x200000000000ull)
-            return true;
-        if (a2 == 0x30000000u || a2 == 0x34000000u || a2 == 0x64000000u || a2 == 0x68000000u || a2 == 0x6C000000u || a2 == 0x24000000u)
-            return true;
-        if (v1 == 0x300000000ull || v1 == 0x500000000ull || v1 == 0x200000000ull || v1 == 0xB80000000ull || v1 == 0x80000000ull || v1 == 0x280000000ull)
-            return true;
-        out = t0 != 0x80000000000ull ? 1u : 0u;
-        return true;
-    }
-
-    uint64_t attributeBits(const G g, uint32_t record)
-    {
-        uint8_t *rdram = g.rdram;
-        R5900Context *ctx = g.ctx;
-        PS2Runtime *runtime = g.runtime;
-        return READ64(record);
-    }
-
-    // CollisionPlaneJudgeCallbackCameraLeave (0x1123c60): 1 for the surfaces of one kind.
-    bool cameraLeave(const G g, uint32_t id, uint64_t &out)
-    {
-        uint32_t record;
-        if (!attributeAddress(g, id, record))
-            return false;
-        out = ((attributeBits(g, record) & 0x3C0000000000ull) ^ 0x80000000000ull) == 0u ? 1u : 0u;
-        return true;
-    }
-
-    // manager_sub_010D41E0, the character's id filter: a1 the probe's
-    // switches (+0x00.. +0x20 which kinds pass). The two kinds that ask for
-    // the surface's plane (0x64 / 0x68) go to the recompiled code.
-    bool charaSurface(const G g, uint32_t id, uint32_t p, uint64_t &out)
-    {
-        uint32_t record;
-        if (!attributeAddress(g, id, record))
-            return false;
-        const uint64_t bits = attributeBits(g, record);
-        const uint64_t a0 = bits & 0xF80000000ull, s1 = bits & 0x7C000000ull;
-        out = 0u;
-        if (a0 == 0x300000000ull || a0 == 0x500000000ull || a0 == 0x280000000ull)
-            return true;
-        if (g.u32(p) == 0u && s1 == 0x30000000u)
-            return true;
-        if (g.u32(p + 4u) == 0u && s1 == 0x34000000u)
-            return true;
-        if (s1 == 0x6C000000u)
-            return true;
-        if (g.u32(p + 8u) == 0u && s1 == 0x24000000u)
-            return true;
-        if (g.u32(p + 0xCu) == 0u && (a0 == 0x200000000ull || a0 == 0xB80000000ull))
-            return true;
-        if (g.u32(p + 0x18u) == 0u && s1 == 0x04000000u)
-            return true;
-        if (g.u32(p + 0x1Cu) == 0u && s1 == 0x48000000u)
-            return true;
-        if (s1 == 0x64000000u)
-        {
-            if (g.u32(p + 0x10u) == 0u)
-                return true;
-            return false; // GetCollisionDBPlane
-        }
-        if (s1 == 0x68000000u)
-        {
-            if (g.u32(p + 0x14u) == 0u)
-                return true;
-            return false;
-        }
-        if (s1 == 0x3C000000u && g.u32(p + 0x20u) == 0u)
-            return true;
-        out = ((bits & 0x3C0000000000ull) ^ 0x80000000000ull) != 0u ? 1u : 0u;
-        return true;
-    }
-
-    // gamecore_sub_01434C00: another id filter by the attribute bits.
-    bool gamecoreSurface(const G g, uint32_t id, uint64_t &out)
-    {
-        uint32_t record;
-        if (!attributeAddress(g, id, record))
-            return false;
-        const uint64_t bits = attributeBits(g, record);
-        const uint64_t a2 = bits & 0xF80000000ull, a1 = bits & 0x3C0000000000ull, v1 = bits & 0x7C000000ull;
-        out = 0u;
-        if (bits & 0x2000000000000000ull)
-            return true;
-        out = 1u;
-        if (a2 == 0xB80000000ull || v1 == 0x7C000000u)
-            return true;
-        out = 0u;
-        if (v1 == 0x64000000u || v1 == 0x68000000u || v1 == 0x6C000000u || v1 == 0x24000000u)
-            return true;
-        if (a2 == 0x300000000ull || a2 == 0x500000000ull || a2 == 0x200000000ull || a2 == 0x280000000ull || a2 == 0x380000000ull)
-            return true;
-        out = a1 != 0x80000000000ull ? 1u : 0u;
-        return true;
-    }
-
-    // manager_sub_011292B0: every surface but one kind (0x280000000).
-    bool notKind28(const G g, uint32_t id, uint64_t &out)
-    {
-        uint32_t record;
-        if (!attributeAddress(g, id, record))
-            return false;
-        out = ((attributeBits(g, record) & 0xF80000000ull) ^ 0x280000000ull) != 0u ? 1u : 0u;
-        return true;
-    }
-
-    // pathJudgeFunc (0x14336a0): the surfaces a path may cross.
-    bool pathJudge(const G g, uint32_t id, uint64_t &out)
-    {
-        uint32_t record;
-        if (!attributeAddress(g, id, record))
-            return false;
-        const uint64_t bits = attributeBits(g, record);
-        const uint64_t a2 = bits & 0xF80000000ull, a1 = bits & 0x3C0000000000ull, v1 = bits & 0x7C000000ull;
-        out = 0u;
-        if (bits & 0x2000000000000000ull)
-            return true;
-        out = 1u;
-        if (a2 == 0x200000000ull || a2 == 0xB80000000ull || v1 == 0x7C000000u)
-            return true;
-        out = 0u;
-        if (v1 == 0x64000000u || v1 == 0x68000000u || v1 == 0x6C000000u || v1 == 0x24000000u)
-            return true;
-        if (a2 == 0x300000000ull || a2 == 0x500000000ull || a2 == 0x280000000ull || a2 == 0x380000000ull)
-            return true;
-        out = a1 != 0x80000000000ull ? 1u : 0u;
-        return true;
-    }
-
-    // CollisionPlaneJudgeCallbackCameraMove (0x1123850, round 39), the moving
-    // camera's id filter: 1 for the kind 0x280000000, 0 for the surfaces it
-    // passes through, else 1 unless the 0x80000000000 kind.
-    bool cameraMove(const G g, uint32_t id, uint64_t &out)
-    {
-        uint32_t record;
-        if (!attributeAddress(g, id, record))
-            return false;
-        const uint64_t bits = attributeBits(g, record);
-        const uint64_t a1 = bits & 0xF80000000ull, a3 = bits & 0x3C0000000000ull, a0 = bits & 0x7C000000ull;
-        out = 1u;
-        if (a1 == 0x280000000ull)
-            return true;
-        out = 0u;
-        if (a3 == 0x200000000000ull)
-            return true;
-        if (a0 == 0x30000000u || a0 == 0x34000000u || a0 == 0x64000000u || a0 == 0x68000000u || a0 == 0x6C000000u || a0 == 0x24000000u)
-            return true;
-        if (a1 == 0x300000000ull || a1 == 0x500000000ull || a1 == 0x200000000ull || a1 == 0xB80000000ull || a1 == 0x80000000ull)
-            return true;
-        out = a3 != 0x80000000000ull ? 1u : 0u;
-        return true;
-    }
-
-    // playerPlaneJudgeFuncCameraFilter (0x13b54c8, round 39): 1 for the kind
-    // 0x24000000, 0 for the kinds the camera passes through, else 1 unless
-    // the 0x80000000000 kind (GetCollisionDBAttributeAdr twice: the same record).
-    bool playerCameraFilter(const G g, uint32_t id, uint64_t &out)
-    {
-        uint32_t record;
-        if (!attributeAddress(g, id, record))
-            return false;
-        const uint64_t bits = attributeBits(g, record);
-        const uint64_t a2 = bits & 0x7C000000ull, a3 = bits & 0x3C0000000000ull, v1 = bits & 0xF80000000ull;
-        out = 1u;
-        if (a2 == 0x24000000u)
-            return true;
-        out = 0u;
-        if (a2 == 0x34000000u || a2 == 0x64000000u || a2 == 0x68000000u || a2 == 0x6C000000u || a2 == 0x48000000u || a2 == 0x30000000u ||
-            a2 == 0x04000000u)
-            return true;
-        if (v1 == 0x200000000ull || v1 == 0xB80000000ull || v1 == 0x80000000ull || v1 == 0x300000000ull || v1 == 0x500000000ull ||
-            v1 == 0x280000000ull)
-            return true;
-        out = a3 != 0x80000000000ull ? 1u : 0u;
-        return true;
-    }
-
-    // gamecore_sub_01395830 (round 39): 0 for the kind 0x280000000 and the
-    // surface kinds 0x64 / 0x68 / 0x6c / 0x24, else 1 unless the 0x80000000000 kind.
-    bool gamecore1395830(const G g, uint32_t id, uint64_t &out)
-    {
-        uint32_t record;
-        if (!attributeAddress(g, id, record))
-            return false;
-        const uint64_t bits = attributeBits(g, record);
-        const uint64_t v0 = bits & 0xF80000000ull, a0 = bits & 0x3C0000000000ull, v1 = bits & 0x7C000000ull;
-        out = 0u;
-        if (v0 == 0x280000000ull || v1 == 0x64000000u || v1 == 0x68000000u || v1 == 0x6C000000u || v1 == 0x24000000u)
-            return true;
-        out = a0 != 0x80000000000ull ? 1u : 0u;
-        return true;
-    }
-
-    // gamecore_sub_013958B8 (round 39): 0 for the kinds 0x280000000 /
-    // 0x300000000 / 0x500000000, the surface kinds 0x64 / 0x68 / 0x6c / 0x24
-    // and the 0x80000000000 kind, else 1.
-    bool gamecore13958b8(const G g, uint32_t id, uint64_t &out)
-    {
-        uint32_t record;
-        if (!attributeAddress(g, id, record))
-            return false;
-        const uint64_t bits = attributeBits(g, record);
-        const uint64_t a3 = bits & 0xF80000000ull, a0 = bits & 0x3C0000000000ull, v1 = bits & 0x7C000000ull;
-        out = 0u;
-        if (a3 == 0x280000000ull || v1 == 0x64000000u || v1 == 0x68000000u || v1 == 0x6C000000u || v1 == 0x24000000u || a0 == 0x80000000000ull ||
-            a3 == 0x300000000ull || a3 == 0x500000000ull)
-            return true;
-        out = 1u;
-        return true;
-    }
-
-    // ---- round 40: the id filters still run as guest code ---------------------
-    // gamecore_sub_013CB8E8: 0 for the kinds 0x300000000 / 0x500000000 /
-    // 0x280000000 and the surface kinds 0x30 / 0x34 / 0x6c / 0x24 / 0x04 /
-    // 0x64 / 0x68, else 1 unless the 0x80000000000 kind.
-    bool gamecore13cb8e8(const G g, uint32_t id, uint64_t &out)
-    {
-        uint32_t record;
-        if (!attributeAddress(g, id, record))
-            return false;
-        const uint64_t bits = attributeBits(g, record);
-        const uint64_t v1 = bits & 0xF80000000ull, a1 = bits & 0x7C000000ull;
-        out = 0u;
-        if (v1 == 0x300000000ull || v1 == 0x500000000ull || v1 == 0x280000000ull)
-            return true;
-        if (a1 == 0x30000000u || a1 == 0x34000000u || a1 == 0x6C000000u || a1 == 0x24000000u || a1 == 0x04000000u || a1 == 0x64000000u ||
-            a1 == 0x68000000u)
-            return true;
-        out = (bits & 0x3C0000000000ull) != 0x80000000000ull ? 1u : 0u;
-        return true;
-    }
-
-    // AI_JudgeColAttrFunc (0x13d5510): 0 for the kinds 0x200000000 /
-    // 0x300000000 / 0x500000000 / 0xb80000000 / 0x380000000 and the
-    // attribute's 0x7c00 field 0x3c00..0x7400 (some) and 0x7c00, else 1
-    // unless the 0x80000000000 kind.
-    bool aiJudgeColAttr(const G g, uint32_t id, uint64_t &out)
-    {
-        uint32_t record;
-        if (!attributeAddress(g, id, record))
-            return false;
-        const uint64_t bits = attributeBits(g, record);
-        const uint64_t a1 = bits & 0xF80000000ull, v1 = bits & 0x7C00u;
-        out = 0u;
-        if (a1 == 0x200000000ull || a1 == 0x300000000ull || a1 == 0x500000000ull || a1 == 0xB80000000ull || a1 == 0x380000000ull)
-            return true;
-        switch (v1)
-        {
-        case 0x3C00u: case 0x4000u: case 0x4400u: case 0x4C00u: case 0x5400u: case 0x5C00u: case 0x6400u: case 0x6C00u: case 0x7400u: case 0x7C00u:
-            return true;
-        default:
-            break;
-        }
-        out = (bits & 0x3C0000000000ull) != 0x80000000000ull ? 1u : 0u;
-        return true;
-    }
-
-    // character_ikcolattrfilter (0x1374f08, round 42; the IK feet's probes):
-    // 0 for the surface kinds 0x30 / 0x04 / 0x64 / 0x68 / 0x6c / 0x24 and the
-    // kinds 0x800000000 / 0x200000000 / 0xb80000000 / 0x300000000 /
-    // 0x500000000 / 0x380000000 / 0x280000000, else 1 unless the
-    // 0x80000000000 kind.
-    bool ikColAttr(const G g, uint32_t id, uint64_t &out)
-    {
-        static const bool siteOk = sotc_decomp::jalTarget(g.rdram, 0x01374F10u) == kAttributeAdr; // a relocated jal
-        uint32_t record;
-        if (!siteOk || !attributeAddress(g, id, record))
-            return false;
-        const uint64_t bits = attributeBits(g, record);
-        const uint64_t surface = bits & 0x7C000000u, kind = bits & 0xF80000000ull;
-        out = 0u;
-        switch (surface)
-        {
-        case 0x30000000u: case 0x04000000u: case 0x64000000u: case 0x68000000u: case 0x6C000000u: case 0x24000000u:
-            return true;
-        default:
-            break;
-        }
-        switch (kind)
-        {
-        case 0x800000000ull: case 0x200000000ull: case 0xB80000000ull: case 0x300000000ull: case 0x500000000ull: case 0x380000000ull:
-        case 0x280000000ull:
-            return true;
-        default:
-            break;
-        }
-        out = (bits & 0x3C0000000000ull) != 0x80000000000ull ? 1u : 0u;
-        return true;
-    }
-
     // GetCollisionDBPlane (0x11257a0) when the surface's plane is in its
     // part's cache already (the flag byte set): its address, nothing
     // written. false: not cached (the guest code computes and enters it).
@@ -2568,127 +2258,28 @@ namespace decomp_collision
         return true;
     }
 
-    constexpr uint32_t kCameraLeave = 0x01123C60u, kCharaSurface = 0x010D41E0u, kGamecoreSurface = 0x01434C00u, kNotKind28 = 0x011292B0u,
-                       kPathJudge = 0x014336A0u, kCameraMove = 0x01123850u, kPlayerCameraFilter = 0x013B54C8u, kAnySurface = 0x01444800u,
-                       kGamecore1395830 = 0x01395830u, kGamecore13958b8 = 0x013958B8u, kNotKind80 = 0x0110C790u,
-                       kGamecore13cb8e8 = 0x013CB8E8u, kAiJudgeColAttr = 0x013D5510u, kMoveCtrlWall = 0x014383F0u,
-                       kIkColAttr = 0x01374F08u;
+    constexpr uint32_t kMoveCtrlWall = 0x014383F0u;
 
-    // ---- round 71: the root dynamics' two id filters natively (SOTC_COLL71) ----
-    // charrootdyn_slideExceptionJudgeCB (0x10dc808; root_dyn.cpp has its
-    // table entry, which asked GetCollisionDBAttributeAdr through the table):
-    // the landing's and the slide's filter. manager_sub_010DF8F0 (recompiled
-    // until now): the slide callback's ClipCollisionFinderCallBack filter, 1
-    // unless the attribute's bits 26..30 are 0x30000000. Both read only the
-    // attribute word (and the user record's two words), so the native answer
-    // is the guest's; the guest's own frame (s0 / ra below sp) and its dead
-    // temporaries are not written, as for the other id filters here.
-    constexpr uint32_t kSlideJudge = 0x010DC808u, kNot30 = 0x010DF8F0u;
-    bool slideJudge(const G g, uint32_t id, uint32_t user, uint64_t &out)
-    {
-        uint32_t record;
-        if (!attributeAddress(g, id, record))
-            return false;
-        const uint64_t attr = attributeBits(g, record);
-        const uint64_t kind = attr & (0xF800ull << 20), bits = attr & 0x7C000000ull;
-        constexpr uint64_t kNoSlide = 0x9000ull << 19, kBits = 0x14000000ull;
-        if (user == 0u)
-            out = kind == kNoSlide ? 0u : (bits != kBits ? 1u : 0u);
-        else if (g.u32(user + 4u) == 0u && kind == kNoSlide)
-            out = 0u;
-        else if (g.u32(user) != 0u)
-            out = 1u;
-        else
-            out = bits != kBits ? 1u : 0u;
-        return true;
-    }
-    bool not30(const G g, uint32_t id, uint64_t &out)
-    {
-        uint32_t record;
-        if (!attributeAddress(g, id, record))
-            return false;
-        out = ((attributeBits(g, record) & 0x7C000000ull) ^ 0x30000000ull) != 0u ? 1u : 0u;
-        return true;
-    }
-
-    // An id filter run natively when it is one of the above (false: run it as
-    // guest code). sp: the stack pointer the guest filter would be called
-    // with (0: unknown, the filters that call out go to the guest code).
+    // An id filter answered natively (coll_filters.h; moveCtrlWallJudgeFunc above) or false: run it as guest code. sp: the
+    // stack pointer the guest filter would be called with (0: unknown, moveCtrlWall then goes to the guest code).
     bool idFilter(const G g, uint32_t filter, uint32_t id, uint32_t user, uint64_t &out, uint32_t sp)
     {
-        switch (filter)
-        {
-        case kSlideJudge:
-            return sotc_decomp::coll71On() && slideJudge(g, id, user, out);
-        case kNot30:
-            return sotc_decomp::coll71On() && not30(g, id, out);
-        case kGamecore13cb8e8:
-            return sotc_decomp::collProbeOn() && gamecore13cb8e8(g, id, out);
-        case kAiJudgeColAttr:
-            return sotc_decomp::collProbeOn() && aiJudgeColAttr(g, id, out);
-        case kIkColAttr:
-            return sotc_decomp::leavesOn() && ikColAttr(g, id, out);
-        case kMoveCtrlWall:
+        if (filter == kMoveCtrlWall)
             return moveCtrlWall(g, id, user, sp, out);
-        case kCameraVisibility:
-            return cameraVisibility(g, id, out);
-        case kCameraLeave:
-            return cameraLeave(g, id, out);
-        case kCharaSurface:
-            return charaSurface(g, id, user, out);
-        case kGamecoreSurface:
-            return gamecoreSurface(g, id, out);
-        case kNotKind28:
-            return notKind28(g, id, out);
-        case kPathJudge:
-            return pathJudge(g, id, out);
-        case kCameraMove:
-            return sotc_decomp::camCollOn() && cameraMove(g, id, out);
-        case kPlayerCameraFilter:
-            return sotc_decomp::camCollOn() && playerCameraFilter(g, id, out);
-        case kAnySurface: // gamecore_sub_01444800: GetCollisionDBAttributeAdr, then 1
-        {
-            uint32_t record;
-            if (!sotc_decomp::camCollOn() || !attributeAddress(g, id, record))
-                return false;
-            out = 1u;
-            return true;
-        }
-        case kGamecore1395830:
-            return sotc_decomp::camCollOn() && gamecore1395830(g, id, out);
-        case kGamecore13958b8:
-            return sotc_decomp::camCollOn() && gamecore13958b8(g, id, out);
-        case kNotKind80: // manager_sub_0110C790: every surface but the kind 0x800000000
-        {
-            uint32_t record;
-            if (!sotc_decomp::camCollOn() || !attributeAddress(g, id, record))
-                return false;
-            out = (attributeBits(g, record) & 0xF80000000ull) != 0x800000000ull ? 1u : 0u;
-            return true;
-        }
-        default:
+        if (!coll_filters::known(filter))
             return false;
-        }
+        uint32_t record;
+        attributeAddress(g, id, record);
+        const host_kit::Block b{g.rdram};
+        return coll_filters::judge(b, filter, coll_filters::attributeBits(b, record), user, out);
     }
 
-    template <int Which>
-    void filterEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    void moveCtrlWallEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const G g{rdram, ctx, runtime};
         uint64_t v0;
-        constexpr uint32_t address = Which == 0 ? kCameraLeave : Which == 1 ? kCharaSurface : Which == 2 ? kGamecoreSurface : Which == 3 ? kNotKind28 : Which == 4 ? kPathJudge : Which == 5 ? kCameraMove : Which == 6 ? kPlayerCameraFilter : Which == 7 ? kAnySurface : Which == 8 ? kGamecore1395830 : Which == 9 ? kGamecore13958b8 : Which == 10 ? kNotKind80 : Which == 11 ? kGamecore13cb8e8 : Which == 12 ? kAiJudgeColAttr : Which == 14 ? kIkColAttr : Which == 15 ? kNot30 : kMoveCtrlWall;
-        if (!idFilter(g, address, GPR_U32(ctx, 4), GPR_U32(ctx, 5), v0, GPR_U32(ctx, 29)))
-            return sotc_decomp::recompiled(address)(rdram, ctx, runtime);
-        SET_GPR_U64(ctx, 2, v0);
-        returnTo(ctx);
-    }
-
-    void cameraVisibilityEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const G g{rdram, ctx, runtime};
-        uint64_t v0;
-        if (!cameraVisibility(g, GPR_U32(ctx, 4), v0))
-            return sotc_decomp::recompiled(kCameraVisibility)(rdram, ctx, runtime);
+        if (!moveCtrlWall(g, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 29), v0))
+            return sotc_decomp::recompiled(kMoveCtrlWall)(rdram, ctx, runtime);
         SET_GPR_U64(ctx, 2, v0);
         returnTo(ctx);
     }
@@ -2800,94 +2391,14 @@ namespace decomp_collision
             g.put(out + i * 0x10u, r[i]);
     }
 
-    // ---- round 39: the object filters ClipCollisionDirectCallBack's callers
-    // hand it (t0: object, user) -----------------------------------------------
-    constexpr uint32_t kExceptPlural = 0x011288D0u, kExceptDescend = 0x01128918u, kNotCharacter = 0x0140FAB8u, kNotPlayer = 0x01434FC0u,
-                       kNotCharacter2 = 0x013D54F0u;
-
-    // CollisionObjectJudgeCallbackExceptPluralObj: 0 for an object in the
-    // list (+0 the count, +4 the objects), else 1.
-    uint64_t exceptPlural(const G g, uint32_t object, uint32_t list)
+    // ---- the object filters ClipCollisionDirectCallBack's callers hand it (t0: object, user): coll_filters.h ----------
+    using coll_filters::kExceptPlural;
+    using coll_filters::kNotCharacter;
+    using coll_filters::kNotCharacter2;
+    using coll_filters::kNotPlayer;
+    inline bool objectFilter(const G g, uint32_t filter, uint32_t object, uint32_t user, uint64_t &out)
     {
-        const int32_t n = static_cast<int32_t>(g.u32(list));
-        for (int32_t i = 0; i < n; ++i)
-            if (g.u32(list + 4u + static_cast<uint32_t>(i) * 4u) == object)
-                return 0u;
-        return 1u;
-    }
-
-    // CollisionObjectJudgeCallbackExceptDescendPluralObj: 0 for an object
-    // that is one of the listed or below one of them (its layout class's
-    // parent at +0x194, up to the top); false: a parent only
-    // GetLayoutParentObj finds (GetGeometryPointerObject), or a class
-    // GetLayoutClass computes by a call: the guest filter (nothing written).
-    bool exceptDescend(const G g, uint32_t object, uint32_t list, uint64_t &out)
-    {
-        for (int32_t i = 0; i < static_cast<int32_t>(g.u32(list)); ++i)
-        {
-            const uint32_t listed = g.u32(list + 4u + static_cast<uint32_t>(i) * 4u);
-            if (listed == 0u)
-                continue;
-            for (uint32_t v = object; v != 0u;)
-            {
-                if (v == listed)
-                {
-                    out = 0u;
-                    return true;
-                }
-                uint32_t cls;
-                if (!layoutClass(g, v, cls))
-                    return false;
-                if (cls == 0u)
-                    break;
-                v = g.u32(cls + 0x194u);
-                if (v == 0u && g.u32(cls + 0x124u) != 0u)
-                    return false;
-            }
-        }
-        out = 1u;
-        return true;
-    }
-
-    bool objectFilter(const G g, uint32_t filter, uint32_t object, uint32_t user, uint64_t &out)
-    {
-        if (!sotc_decomp::camCollOn())
-            return false;
-        if (filter == kExceptPlural)
-        {
-            out = exceptPlural(g, object, user);
-            return true;
-        }
-        if (filter == kExceptDescend)
-            return exceptDescend(g, object, user, out);
-        if ((filter == kNotCharacter && sotc_decomp::jalTarget(g.rdram, 0x0140FAC0u) == 0x010C0A70u) ||
-            (filter == kNotCharacter2 && sotc_decomp::jalTarget(g.rdram, 0x013D54F8u) == 0x010C0A70u))
-        {
-            // gamecore_sub_0140FAB8: GetCharacterClass (types 9 / 0x16) == 0.
-            const uint8_t type = g.u8(object + 8u);
-            out = type == 9u || type == 0x16u ? 0u : 1u;
-            return true;
-        }
-        if (filter == kNotPlayer)
-        {
-            // gamecore_sub_01434FC0: the object is not the one at *(*0x120132c + 0x5b0).
-            const uint32_t base = sotc_decomp::relocated(g.rdram, 0x01434FC0u, 0x01434FC4u);
-            out = g.u32(g.u32(base) + 0x5B0u) != object ? 1u : 0u;
-            return true;
-        }
-        return false;
-    }
-
-    template <int Which>
-    void objectFilterEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const G g{rdram, ctx, runtime};
-        constexpr uint32_t address = Which == 0 ? kExceptPlural : Which == 1 ? kExceptDescend : Which == 2 ? kNotCharacter : Which == 3 ? kNotPlayer : kNotCharacter2;
-        uint64_t v0;
-        if (!objectFilter(g, address, GPR_U32(ctx, 4), GPR_U32(ctx, 5), v0))
-            return sotc_decomp::recompiled(address)(rdram, ctx, runtime);
-        SET_GPR_U64(ctx, 2, v0);
-        returnTo(ctx);
+        return coll_filters::objectJudge(host_kit::Block{g.rdram}, filter, object, user, out);
     }
 
     bool directFilter(const G g, uint32_t filter, uint32_t id, uint32_t user, uint32_t ra, uint32_t sp)
@@ -4000,34 +3511,13 @@ SOTC_DECOMP_FUNCTION(0x0112BE58u, collisionLeaf, decomp_collision::entry<decomp_
 SOTC_DECOMP_FUNCTION(0x0112C498u, collisionLow, decomp_collision::entry<decomp_collision::low>);
 SOTC_DECOMP_FUNCTION(0x0112C610u, collisionHigh, decomp_collision::entry<decomp_collision::high>);
 SOTC_DECOMP_FUNCTION(0x01131C80u, collisionNode, decomp_collision::entry<decomp_collision::node>);
-SOTC_DECOMP_FUNCTION(0x01123C60u, CollisionPlaneJudgeCallbackCameraLeave, decomp_collision::filterEntry<0>);
-SOTC_DECOMP_FUNCTION(0x010D41E0u, charaSurfaceFilter, decomp_collision::filterEntry<1>);
-SOTC_DECOMP_FUNCTION(0x01434C00u, gamecoreSurfaceFilter, decomp_collision::filterEntry<2>);
-SOTC_DECOMP_FUNCTION(0x011292B0u, collisionNotKind28Filter, decomp_collision::filterEntry<3>);
-SOTC_DECOMP_FUNCTION(0x014336A0u, pathJudgeFunc, decomp_collision::filterEntry<4>);
-SOTC_DECOMP_FUNCTION(0x01123A58u, CollisionPlaneJudgeCallbackCameraVisibility, decomp_collision::cameraVisibilityEntry);
 // Round 39: the camera's segment tests (SOTC_CAMCOLL=0: all recompiled).
 SOTC_DECOMP_FUNCTION(0x0140EE60u, camera_collision_check_direct, decomp_collision::cameraCheckDirect);
 SOTC_DECOMP_FUNCTION(0x0140EFC0u, camera_invisible_collision_check_direct_by_exception_obj, decomp_collision::cameraInvisible);
-SOTC_DECOMP_FUNCTION(0x01123850u, CollisionPlaneJudgeCallbackCameraMove, decomp_collision::filterEntry<5>);
-SOTC_DECOMP_FUNCTION(0x013B54C8u, playerPlaneJudgeFuncCameraFilter, decomp_collision::filterEntry<6>);
-SOTC_DECOMP_FUNCTION(0x01128918u, CollisionObjectJudgeCallbackExceptDescendPluralObj, decomp_collision::objectFilterEntry<1>);
-SOTC_DECOMP_FUNCTION(0x0140FAB8u, gamecore_sub_0140FAB8, decomp_collision::objectFilterEntry<2>);
-SOTC_DECOMP_FUNCTION(0x01434FC0u, gamecore_sub_01434FC0, decomp_collision::objectFilterEntry<3>);
-SOTC_DECOMP_FUNCTION(0x01444800u, gamecore_sub_01444800, decomp_collision::filterEntry<7>);
-SOTC_DECOMP_FUNCTION(0x01395830u, gamecore_sub_01395830, decomp_collision::filterEntry<8>);
-SOTC_DECOMP_FUNCTION(0x013958B8u, gamecore_sub_013958B8, decomp_collision::filterEntry<9>);
-SOTC_DECOMP_FUNCTION(0x0110C790u, manager_sub_0110C790, decomp_collision::filterEntry<10>);
-SOTC_DECOMP_FUNCTION(0x013D54F0u, gamecore_sub_013D54F0, decomp_collision::objectFilterEntry<4>);
 // Round 40 (SOTC_COLLPROBE=0: all of them recompiled).
-SOTC_DECOMP_FUNCTION(0x013CB8E8u, gamecore_sub_013CB8E8, decomp_collision::filterEntry<11>);
-SOTC_DECOMP_FUNCTION(0x013D5510u, AI_JudgeColAttrFunc, decomp_collision::filterEntry<12>);
-SOTC_DECOMP_FUNCTION(0x014383F0u, moveCtrlWallJudgeFunc, decomp_collision::filterEntry<13>);
+SOTC_DECOMP_FUNCTION(0x014383F0u, moveCtrlWallJudgeFunc, decomp_collision::moveCtrlWallEntry);
 SOTC_DECOMP_FUNCTION(0x0137D1A0u, SCRGetCollisionCallBack, decomp_collision::scrCollision);
 SOTC_DECOMP_FUNCTION(0x01130490u, ClipCollisionDirectCallBackDoubleSide, decomp_collision::directDoubleSide);
-// Round 42 (SOTC_LEAVES=0: recompiled).
-SOTC_DECOMP_FUNCTION(0x01374F08u, character_ikcolattrfilter, decomp_collision::filterEntry<14>);
-SOTC_DECOMP_FUNCTION(0x010DF8F0u, manager_sub_010DF8F0, decomp_collision::filterEntry<15>);
 
 // ---- Round D1 (SOTC_D1NATIVE): the collision natives' D1 bodies (d1_native.h) -------------------------------------
 // New bodies behind d1native for: ClipCollisionDB (clipDBD1, also used by the D1 segment loop), clipCollisionKeep,
@@ -4742,7 +4232,7 @@ namespace decomp_collision
         // (objectFilter's judges that it always answers itself, reading memory only)
         bool judgePure(const G g, uint32_t f)
         {
-            if (f == 0u || !sotc_decomp::camCollOn())
+            if (f == 0u)
                 return false;
             return f == kExceptPlural || f == kNotPlayer || (f == kNotCharacter && sotc_decomp::jalTarget(g.rdram, 0x0140FAC0u) == 0x010C0A70u) ||
                    (f == kNotCharacter2 && sotc_decomp::jalTarget(g.rdram, 0x013D54F8u) == 0x010C0A70u);

@@ -22,7 +22,7 @@
 //
 // Host state: the collision caches' epoch (decomp_collision's runs count) moves at each entry. The records and ids are in main RAM (the 32 MB block's addressing).
 // Proof: tools/nb39_col2_check.py (the old bodies against this, docs/decomp_nb39.md).
-#include "host_kit.h"
+#include "coll_filters.h"
 
 namespace decomp_collision
 {
@@ -98,7 +98,9 @@ namespace coll_leaves
             }
             g.q(out, g.q(b));
             const float radius = g.flt(out + 0xCu);
-            const float square = made ? fmul(radius, radius) : radius * radius;
+            // (the FPU's square when the original's code made the record, or for a cached record at address 0: round D3's
+            // adapter left that one to the G body, which squares with the FPU too)
+            const float square = made || b == 0u ? fmul(radius, radius) : radius * radius;
             t.setF(0, square);
             g.flt(out + 0xCu, square);
             v0 = sx(b);
@@ -123,23 +125,7 @@ namespace coll_leaves
         c->pc = ra;
     }
 
-    // the attribute record of surface id
-    inline uint32_t attributeOf(const Block &g, uint32_t id)
-    {
-        const uint32_t w1 = g.word(id + 4u), cls = layoutClass(g, g.word(id));
-        const uint32_t part = (w1 >> 24) & 0x7Fu, surface = w1 & 0x00FFFFFFu;
-        const uint32_t tables = g.word(g.word(cls + 0x184u) + 0x20u);
-        const uint32_t record = g.word(tables + 8u) + part * 0x90u;
-        uint32_t index;
-        if (static_cast<int32_t>(w1) < 0)
-        {
-            const uint32_t list = g.word(record + 0x14u);
-            index = g.byte(record + 8u) != 0u ? g.half(surface * 0x14u + list) : g.word(surface * 0x34u + list + 0x30u);
-        }
-        else
-            index = g.word(g.word(surface * 4u + g.word(record + 0x54u)) * 0x40u + g.word(tables + 0x18u) + 0x3Cu);
-        return g.word(tables + 0x34u) + index * 16u;
-    }
+    using coll_filters::attributeOf; // (coll_filters.h)
     void attributeAdr(uint8_t *block, R5900Context *c, PS2Runtime *rt)
     {
         const Thread t{block, c, rt};
