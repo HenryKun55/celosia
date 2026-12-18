@@ -3,6 +3,7 @@
 // return address) and passed on. Every 10 s a "[diag130] frame <F> <function> <n>" line per function and the
 // busiest call sites ("[diag130c] <function> 0x<caller> <n>", cumulative; build/agent-scratch/r130/diagcount.py
 // names the callers from the ELF and turns two dumps into calls per game frame). Never in a shipped VPK.
+// Round PERF3: the copies' and clears' bytes per caller too (the fifth number of a [diag130c] line; tools/perf3kit/diagcount.py).
 #include <atomic>
 #include <cstdarg>
 #include <cstdint>
@@ -27,7 +28,7 @@ namespace
         kFprintf,
         kSignalSema,
         kGettimeofday,
-        kMemcpyMid, // round S9: memcpy of 32..512 bytes (newlib's NEON loop; > 512 goes to sceClibMemcpy)
+        kMemcpyMid, // round S9: memcpy of 32..4096 bytes (the runtime's NEON loop since PERF2; more goes to sceClibMemcpy)
         kMemcpyLong,
         kMemmove,
         kMemset,
@@ -38,12 +39,13 @@ namespace
     };
     const char *const kNames[kFns] = {"sceKernelGetProcessTimeWide", "sceKernelGetProcessTimeLow", "getenv", "sceKernelGetThreadInfo",
                                       "vsnprintf", "snprintf", "fprintf", "sceKernelSignalSema", "gettimeofday",
-                                      "memcpy32-512", "memcpy>512", "memmove", "memset", "__aeabi_uidivmod", "malloc", "free"};
+                                      "memcpy32-4096", "memcpy>4096", "memmove", "memset", "__aeabi_uidivmod", "malloc", "free"};
     constexpr uint32_t kSlots = 4096u;
     struct Slot
     {
         std::atomic<uint32_t> key{0}; // (caller | fn) + 1
         std::atomic<uint64_t> n{0};
+        std::atomic<uint64_t> bytes{0}; // round PERF3: the bytes of the copies / clears (0 for the other functions)
     };
     Slot g_slots[kSlots];
     std::atomic<uint64_t> g_total[kFns];
@@ -62,12 +64,13 @@ namespace
                 const uint32_t key = g_slots[i].key.load(std::memory_order_relaxed);
                 const uint64_t n = g_slots[i].n.load(std::memory_order_relaxed);
                 if (key && n >= 64u)
-                    std::fprintf(stderr, "[diag130c] frame %llu %s 0x%08x %llu\n", frame, kNames[(key - 1u) & 15u], (key - 1u) & ~15u, (unsigned long long)n);
+                    std::fprintf(stderr, "[diag130c] frame %llu %s 0x%08x %llu %llu\n", frame, kNames[(key - 1u) & 15u], (key - 1u) & ~15u, (unsigned long long)n,
+                                 (unsigned long long)g_slots[i].bytes.load(std::memory_order_relaxed));
             }
         }
     }
 
-    inline void count(Fn fn, void *ra)
+    inline void count(Fn fn, void *ra, size_t bytes = 0u)
     {
         // (the dumper once the game draws: static initialisers call getenv before threads can start)
         if (!g_started.load(std::memory_order_relaxed) && ps2_stats::vif1Chains.load(std::memory_order_relaxed) > 0u &&
@@ -90,6 +93,8 @@ namespace
             if (k == key)
             {
                 g_slots[at].n.fetch_add(1, std::memory_order_relaxed);
+                if (bytes != 0u)
+                    g_slots[at].bytes.fetch_add(bytes, std::memory_order_relaxed);
                 return;
             }
         }
@@ -169,17 +174,17 @@ extern "C"
     void *__wrap_memcpy(void *to, const void *from, size_t n)
     {
         if (n >= 32u)
-            count(n > 512u ? kMemcpyLong : kMemcpyMid, __builtin_return_address(0));
+            count(n > 4096u ? kMemcpyLong : kMemcpyMid, __builtin_return_address(0), n); // (PERF2: the runtime's NEON copy up to 4 KB)
         return __real_memcpy(to, from, n);
     }
     void *__wrap_memmove(void *to, const void *from, size_t n)
     {
-        count(kMemmove, __builtin_return_address(0));
+        count(kMemmove, __builtin_return_address(0), n);
         return __real_memmove(to, from, n);
     }
     void *__wrap_memset(void *to, int c, size_t n)
     {
-        count(kMemset, __builtin_return_address(0));
+        count(kMemset, __builtin_return_address(0), n);
         return __real_memset(to, c, n);
     }
     void *__wrap_malloc(size_t n)
