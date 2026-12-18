@@ -97,8 +97,8 @@ def respell(t, names, bases):
     B, C, R = names
     # the identifiers first (the macros' own arguments name them)
     for old, new in (('rdram', B), ('ctx', C), ('runtime', R)):
-        if old != new:
-            t = re.sub(r'\b%s\b' % old, new, t)
+        if old != new:  # (not in #include lines: runtime/ps2_memory.h)
+            t = '\n'.join(l if l.startswith('#include') else re.sub(r'\b%s\b' % old, new, l) for l in t.split('\n'))
     T = make(B, C, R)
     rx = re.compile(r'\b(%s)\(' % '|'.join(sorted(T, key=len, reverse=True)))
     out, i = [], 0
@@ -123,7 +123,8 @@ def respell(t, names, bases):
         def sub(m):
             v = int(m.group(1), 16)
             return '%s + 0x%Xu' % (name, v - base) if base <= v < base + 0x100000 else m.group(0)
-        t = re.sub(r'\b0x(01[0-9A-Fa-f]{6})u\b', sub, t)
+        # (the registrations keep their literal addresses: the tree checks read them)
+        t = '\n'.join(l if re.match(r'\s*(SOTC_\w+|D1_ALIAS)\(', l) else re.sub(r'\b0x(01[0-9A-Fa-f]{6})u\b', sub, l) for l in t.split('\n'))
     return t
 
 
