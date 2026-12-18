@@ -1812,6 +1812,9 @@ void PlayAudioStream(AudioStream)
 // Round PF3: every glDrawArrays of the program (-Wl,--wrap=glDrawArrays) passes here. SOTC_PF3_FFPLOG=1: the draws made with no
 // program bound (vitaGL's fixed-function path, which copies the client arrays) counted by their caller, printed every 2 000.
 extern "C" void __real_glDrawArrays(GLenum mode, GLint first, GLsizei count);
+#if defined(SOTC_RENDER1_DIAG)
+extern "C" void r1diag_draw(void);
+#endif
 extern "C" void __wrap_glDrawArrays(GLenum mode, GLint first, GLsizei count)
 {
     static const bool log = [] { const char *e = ps2_diag::env("SOTC_PF3_FFPLOG"); return e && e[0] == '1'; }();
@@ -1847,5 +1850,8 @@ extern "C" void __wrap_glDrawArrays(GLenum mode, GLint first, GLsizei count)
             }
         }
     }
+#if defined(SOTC_RENDER1_DIAG)
+    r1diag_draw(); // round RENDER1's measuring build: the draw counted in the render thread's segment
+#endif
     __real_glDrawArrays(mode, first, count);
 }

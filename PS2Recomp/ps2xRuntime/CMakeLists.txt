@@ -1258,6 +1258,24 @@ if(PS2X_IS_VITA)
         target_link_options(ps2EntryRunner PRIVATE
             "-Wl,--wrap=sceKernelGetProcessTimeWide,--wrap=sceKernelGetProcessTimeLow,--wrap=getenv,--wrap=sceKernelGetThreadInfo,--wrap=vsnprintf,--wrap=snprintf,--wrap=fprintf,--wrap=sceKernelSignalSema,--wrap=sceKernelLibcGettimeofday,--wrap=memcpy,--wrap=memmove,--wrap=memset,--wrap=malloc,--wrap=free")
     endif()
+    # Round RENDER1 (measuring only): PS2X_VITA_RENDER1DIAG=ON times the render thread by pass and counts its GL calls
+    # (src/lib/native/render1_diag.cpp, "[r1]" lines every 600 frames). Never for a shipped VPK.
+    option(PS2X_VITA_RENDER1DIAG "Vita: the render thread's time and GL calls by pass (measuring build)" OFF)
+    if(PS2X_VITA_RENDER1DIAG)
+        target_sources(ps2EntryRunner PRIVATE src/lib/native/render1_diag.cpp)
+        set_source_files_properties(src/lib/native/render1_diag.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION TRUE COMPILE_OPTIONS "-fno-lto")
+        set_property(SOURCE src/lib/native/native_renderer_gl.cpp APPEND PROPERTY COMPILE_OPTIONS "-g") # (line numbers for the sampler)
+        foreach(PS2X_VITA_TARGET IN ITEMS ps2_runtime ps2x_vita_raylib)
+            if(TARGET ${PS2X_VITA_TARGET})
+                target_compile_definitions(${PS2X_VITA_TARGET} PRIVATE SOTC_RENDER1_DIAG=1)
+            endif()
+        endforeach()
+        target_link_options(ps2EntryRunner PRIVATE
+            "-Wl,--wrap=glDrawElements,--wrap=glBindTexture,--wrap=glUseProgram,--wrap=glUniform4fv,--wrap=glUniform1f,--wrap=glUniform1i,--wrap=glEnable,--wrap=glDisable"
+            "-Wl,--wrap=glBlendFunc,--wrap=glBlendFuncSeparate,--wrap=glBlendEquation,--wrap=glBlendEquationSeparate,--wrap=glDepthFunc,--wrap=glDepthMask,--wrap=glStencilFunc,--wrap=glStencilOp"
+            "-Wl,--wrap=glStencilFuncSeparate,--wrap=glStencilOpSeparate,--wrap=glStencilMask,--wrap=glColorMask,--wrap=glViewport,--wrap=glScissor,--wrap=glActiveTexture"
+            "-Wl,--wrap=glBindFramebuffer,--wrap=glBindBuffer,--wrap=glVertexAttribPointer,--wrap=glEnableVertexAttribArray,--wrap=glDisableVertexAttribArray,--wrap=glClear")
+    endif()
     # Round HW1: the hang watchdog (runtime/ps2_hang.h): the storage and GPU calls that can wait, the threads and the light mutexes
     # made by any code linked in (newlib, SDL, vitaGL too) go past it.
     target_link_options(ps2EntryRunner PRIVATE

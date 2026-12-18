@@ -57,6 +57,28 @@ extern "C" void ps2x_vita_render_wait(int on);                  // raylib_vita.c
 extern "C" void ps2x_vita_pace_tag(uint32_t seq);        // raylib_vita.cpp (round 110): the next swap's frame release
 #endif
 
+// Round RENDER1 (PS2X_VITA_RENDER1DIAG, measuring builds only): the render thread's segments (render1_diag.cpp).
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+extern "C" void r1diag_enter(int seg);
+extern "C" int r1diag_cur(void);
+extern "C" void r1diag_frame(void);
+extern "C" void r1diag_name(int seg, const char *name);
+namespace
+{
+    struct R1Scope
+    {
+        int prev;
+        explicit R1Scope(int seg) : prev(r1diag_cur()) { r1diag_enter(seg); }
+        ~R1Scope() { r1diag_enter(prev); }
+    };
+}
+#define R1_SCOPE(seg) R1Scope r1Scope_(seg)
+#define R1_ENTER(seg) r1diag_enter(seg)
+#else
+#define R1_SCOPE(seg) ((void)0)
+#define R1_ENTER(seg) ((void)0)
+#endif
+
 #include "ThreadNaming.h"
 
 #include <algorithm>
@@ -2906,7 +2928,33 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             m.lastCount[slot] = count;
             glUniform4fv(location, count, v);
         }
-#define G1U4(slot, v, count) (g1Fast ? uniform4g1((slot), (v), (count)) : uniform4((slot), (v), (count)))
+        // Round RENDER1: the draw loop's sends through uniform4r1 (the count a constant at every site): the compare and the
+        // copy of the last value at a fixed size, inlined (uniform4's variable-size memcpy was a library call: uniform4 +
+        // memcpy were ~10% of the render thread in the Vita3K sampler at the shrine). The same bits compared, the same
+        // glUniform4fv calls with the same values. (SOTC_GL_G1's uniform4g1 kept for its A/B mode.)
+        template <int kCount>
+        __attribute__((always_inline)) inline void uniform4r1(MainUniform slot, const float *v)
+        {
+            MainSlot &m = mains[mainSlot];
+            const GLint location = m.location[slot];
+            if (location < 0) // not read by this program
+                return;
+            float *last = m.last[slot];
+            if (m.lastCount[slot] == kCount)
+            {
+                typedef uint32_t __attribute__((may_alias, aligned(4))) word;
+                const word *a = reinterpret_cast<const word *>(last), *b = reinterpret_cast<const word *>(v);
+                uint32_t diff = 0;
+                for (int i = 0; i < kCount * 4; ++i)
+                    diff |= a[i] ^ b[i];
+                if (!diff)
+                    return;
+            }
+            std::memcpy(last, v, kCount * 4u * sizeof(float));
+            m.lastCount[slot] = kCount;
+            glUniform4fv(location, kCount, v);
+        }
+#define G1U4(slot, v, count) (g1Fast ? uniform4g1((slot), (v), (count)) : uniform4r1<(count)>((slot), (v)))
         // This frame's dynamic vertices (and the indices of the indexed ones).
         // Grown without clearing what is added (frameMesh hands out room
         // that is written once, in place).
@@ -3205,12 +3253,32 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             useProgram(quadProgram);
         }
 
+        // Round RENDER1: each program name's main slot (the first slot holding it; -1: none), made once the programs
+        // are made (slotTableMake), so that a program switch (~390 a frame at the shrine) does not search the 73 slots.
+        static constexpr GLuint kSlotTable = 2048u;
+        std::array<int8_t, kSlotTable> slotOfProgram{};
+        bool slotTableReady = false;
+        void slotTableMake()
+        {
+            slotOfProgram.fill(-1);
+            for (int i = kMainSlots - 1; i >= 0; --i) // (the first slot wins, as the search)
+                if (mains[i].program && mains[i].program < kSlotTable)
+                    slotOfProgram[mains[i].program] = static_cast<int8_t>(i);
+            slotTableReady = true;
+        }
         void useProgram(GLuint p)
         {
             if (p == boundProgram)
                 return;
             glUseProgram(p);
             boundProgram = p;
+            if (__builtin_expect(slotTableReady && p < kSlotTable, 1))
+            {
+                const int s = slotOfProgram[p];
+                if (s >= 0)
+                    mainSlot = s;
+                return;
+            }
             for (int i = 0; i < kMainSlots; ++i)
                 if (mains[i].program == p && p)
                 {
@@ -3549,6 +3617,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                               kUntexSlot + 4, kUntexSlot + 5, kUntexSlot + 6, kUntexSlot + 7, kUntexSoftSlot + 1, kUntexNoScreenSlot + 1, kPlainSoftSlot + 1})
                     mains[i].program = 0;
             }
+            slotTableMake(); // round RENDER1
             glUseProgram(quadProgram);
             glUniform1i(uniform(false, "uSrc"), 0);
             glUniform1i(uniform(false, "uSrc2"), 1);
@@ -6241,6 +6310,28 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 
     void Renderer::render(uint32_t w, uint32_t h)
     {
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+        {
+            static bool named = false;
+            if (!named)
+            {
+                named = true;
+                static const char *names[] = {"outside", "setup", "pass:bg", "pass:mirror", "pass:apart", "pass:ptcl", "pass:colour", "pass:other",
+                                              "ev:bloomMask", "ev:fog", "ev:dof", "ev:refraction", "ev:shadow", "ev:glow", "ev:ptclHalf", "ev:bloom",
+                                              "tail", "ev:blur"};
+                for (int i = 0; i < 18; ++i)
+                    r1diag_name(i, names[i]);
+                static char layer[32][8];
+                for (int i = 0; i < 32; ++i)
+                {
+                    std::snprintf(layer[i], sizeof layer[i], "L%d", i);
+                    r1diag_name(32 + i, layer[i]);
+                }
+            }
+            r1diag_frame();
+        }
+#endif
+        R1_SCOPE(1);
         static const bool phaseLog = ps2_diag::env("SOTC_GL_PHASE_LOG") && std::atoi(ps2_diag::env("SOTC_GL_PHASE_LOG")) != 0;
         phases.on = phaseLog;
         phases.start = phaseLog ? native_renderer::nowUs() : 0u;
@@ -6522,6 +6613,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     }
                 }
             } passTime{this, phases.on ? native_renderer::nowUs() : 0u};
+            R1_SCOPE(backgroundOnly ? 2 : mirror ? 3 : apart ? 4 : &target == &ptclHalf ? 5 : &target == &color ? 6 : 7);
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+            const bool r1Layers = !backgroundOnly && !mirror && !apart && &target == &color;
+            uint32_t r1Order = ~0u;
+#endif
             gpu86::label(backgroundOnly ? "bg %d-%d" : mirror ? "mirror %d-%d" : apart ? "apart %d-%d" : &target == &ptclHalf ? "ptcl %d-%d" : "pass %d-%d", static_cast<int>(fromOrder),
                          toOrder == ~0u ? 99 : static_cast<int>(toOrder));
             const char *passKind = backgroundOnly ? "bg" : mirror ? "mirror" : apart ? "apart" : "pass"; // round 98 (px98)
@@ -6697,6 +6793,16 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             }
             uint32_t gx1SplitLast = ~0u; // round GX1 (SOTC_GPU_SPLIT): the class of the last draw drawn
             (void)gx1SplitLast;
+            // Round RENDER1: the loop's debugging switches read here, once a pass (as function statics in the loop, each draw paid
+            // their guards' acquire loads and barriers: 8 a draw).
+            static const bool rectDraws = ps2_diag::env("SOTC_BLOOM_RECT_DRAWS") != nullptr;
+            static const int skipKind = ps2_diag::env("SOTC_GL_DRAW_SKIP") ? std::atoi(ps2_diag::env("SOTC_GL_DRAW_SKIP")) : 0; // debugging (round 65e)
+            static const uint32_t skipMask = ps2_diag::env("SOTC_GL_DRAW_SKIP_MASK") ? static_cast<uint32_t>(std::strtoul(ps2_diag::env("SOTC_GL_DRAW_SKIP_MASK"), nullptr, 16)) : 0u;
+            static const bool checkArena = ps2_diag::env("SOTC_GL_ARENA_LOG") != nullptr;
+            static const bool dynTint = ps2_diag::env("SOTC_GL_DYN_TINT") && std::atoi(ps2_diag::env("SOTC_GL_DYN_TINT")) != 0;
+            static const int dynTintMode = ps2_diag::env("SOTC_GL_DYN_TINT") ? std::atoi(ps2_diag::env("SOTC_GL_DYN_TINT")) : 0;
+            static const int logLayer = ps2_diag::env("SOTC_GL_LAYER_LOG") ? std::atoi(ps2_diag::env("SOTC_GL_LAYER_LOG")) : -1;
+            static const long seqFrame = ps2_diag::env("SOTC_GL_DRAWSEQ") ? std::atol(ps2_diag::env("SOTC_GL_DRAWSEQ")) : -1;
             for (size_t li = firstAt; li < endAt; ++li)
             {
                 const size_t k = byLeaders ? leaders[li] : li;
@@ -6707,7 +6813,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     continue;
                 const Draw &d = drawAt(k);
                 const uint64_t dMesh = meshAt(k); // round 116: its member's mesh (the logs)
-                static const bool rectDraws = ps2_diag::env("SOTC_BLOOM_RECT_DRAWS") != nullptr;
                 if (rectLog && rectDraws && backgroundOnly && d.state.background && d.state.order >= fromOrder && d.state.order < toOrder)
                 {
                     char what[160];
@@ -6733,6 +6838,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     continue;
                 if (d.state.order < fromOrder || d.state.order >= toOrder)
                     continue;
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+                if (r1Layers && d.state.order != r1Order)
+                {
+                    r1Order = d.state.order;
+                    R1_ENTER(32 + static_cast<int>(std::min(r1Order, 31u)));
+                }
+#endif
                 {
                     // Round GP2: a layer of particles drawn into ptclHalf (only there;
                     // its small particles, particleFine, in the picture after it).
@@ -6780,8 +6892,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     resolveShadows();
                 if (!planned.mesh)
                     continue;
-                static const int skipKind = ps2_diag::env("SOTC_GL_DRAW_SKIP") ? std::atoi(ps2_diag::env("SOTC_GL_DRAW_SKIP")) : 0; // debugging (round 65e)
-                static const uint32_t skipMask = ps2_diag::env("SOTC_GL_DRAW_SKIP_MASK") ? static_cast<uint32_t>(std::strtoul(ps2_diag::env("SOTC_GL_DRAW_SKIP_MASK"), nullptr, 16)) : 0u;
                 if (skipMask && planned.mesh->dynamic && !planned.mesh->indexed && ((skipMask >> (d.state.order & 31u)) & 1u))
                     continue;
                 if ((skipKind == 1 && d.state.overlay) || (skipKind == 2 && planned.mesh->skinned) || (skipKind == 3 && d.state.blend == native_renderer::Blend::Additive) ||
@@ -6832,7 +6942,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 const bool skinned = mesh.skinned;
                 if (skinned && (!skinProgram || !d.state.skinPalette))
                     continue;
-                static const bool checkArena = ps2_diag::env("SOTC_GL_ARENA_LOG") != nullptr;
                 if (checkArena && mesh.dynamic && mesh.frame != arenaFrame)
                 {
                     static int n = 0;
@@ -6973,8 +7082,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // SOTC_GL_DYN_TINT=1 (debugging, round 65e): each non-indexed per-frame
                 // draw's colour replaced by one of 12 (in draw order within the frame;
                 // [gl:dyn] lines every 120 frames name them), its alpha kept.
-                static const bool dynTint = ps2_diag::env("SOTC_GL_DYN_TINT") && std::atoi(ps2_diag::env("SOTC_GL_DYN_TINT")) != 0;
-                static const int dynTintMode = ps2_diag::env("SOTC_GL_DYN_TINT") ? std::atoi(ps2_diag::env("SOTC_GL_DYN_TINT")) : 0;
                 const bool tintThis = dynTint && !d.state.shadowVolume && textured <= 1 &&
                                       (dynTintMode == 2 ? true : dynTintMode == 3 ? (mesh.dynamic || mesh.skinned) : dynTintMode == 4 ? (!mesh.dynamic && !mesh.skinned && d.state.order >= 5u) : (mesh.dynamic && !mesh.indexed));
                 // Round 75: the draw blends by the source alpha (a pixel of alpha 0
@@ -7503,7 +7610,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 {
                     // SOTC_GL_LAYER_LOG=<layer> (debugging, round 55): every 120
                     // frames, the first draws of that layer as the GPU gets them.
-                    static const int logLayer = ps2_diag::env("SOTC_GL_LAYER_LOG") ? std::atoi(ps2_diag::env("SOTC_GL_LAYER_LOG")) : -1;
                     static uint64_t logFrame = ~0ull;
                     static int logged = 0;
                     if (logLayer >= 0 && static_cast<int>(d.state.order) == logLayer && arenaFrame % 120u == 0u)
@@ -7532,7 +7638,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     }
                 }
                 {
-                    static const long seqFrame = ps2_diag::env("SOTC_GL_DRAWSEQ") ? std::atol(ps2_diag::env("SOTC_GL_DRAWSEQ")) : -1;
                     static FILE *seq = nullptr;
                     if (seqFrame >= 0 && arenaFrame == static_cast<uint64_t>(seqFrame))
                     {
@@ -9581,6 +9686,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             loaded = true;
             from = ev.order;
             spike.event = ev.blur;
+            R1_SCOPE(ev.blur == -8 ? 8 : ev.blur == -6 ? 9 : ev.blur == -5 ? 10 : ev.blur == -4 ? 11 : ev.blur == -3 ? 12 : ev.blur == -2 ? 13 : ev.blur == -9 ? 14 : ev.blur < 0 ? 15 : 17);
             if (ev.blur == -8)
                 bloomMask();
             else if (ev.blur == -6)
@@ -9617,6 +9723,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             else
                 doBlur(blurs[static_cast<size_t>(ev.blur)], ev.prefix >= 0 ? &prefix[ev.prefix] : nullptr);
         }
+        R1_ENTER(16);
         // The last one: nothing reads its depth after it (the next frame clears).
         // Round GX1 (Tuning gx1Depth): nor before, when every draw left for it is a screen-space or background
         // draw without the depth test (the full-screen overlays after the bloom: the depth test off, no stencil):
