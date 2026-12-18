@@ -363,5 +363,8 @@ namespace lifebar_ring
     }
 } // namespace lifebar_ring
 
-SOTC_DECOMP_FUNCTION(0x013F8958u, gamecore_sub_013F8958, lifebar_ring::fade);
+// Round MG5: SOTC_REMADE, not SOTC_DECOMP_FUNCTION. GB11 also remade 0x13f8958 (gb11s::shake) and left its generated body out
+// (docs/gb11_removed.txt, game/runner_dead.txt): NB42's fade holds the slot (it runs the ring above in place, no table round
+// trip), so it must also answer the dead stub, and SOTC_DECOMP=0 / SOTC_DECOMP_SKIP must not hand the slot back to it.
+SOTC_REMADE(0x013F8958u, gamecore_sub_013F8958, lifebar_ring::fade);
 SOTC_DECOMP_FUNCTION(0x013F8668u, gamecore_sub_013F8668, lifebar_ring::ring);
