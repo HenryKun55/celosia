@@ -34,7 +34,7 @@ import nb_abi as A  # noqa: E402
 # Hand files that name a registered address other than by its registration, checked by hand: the file reads no f0 / v0 the call leaves
 # (or hands the call's return on unread). Keyed by (address, file).
 REVIEWED = {
-    (0x01108960, 'decomp_hot46j.cpp'): 'the kick itself (its registration and its own constant)',
+    (0x01108960, 'geo_kick.cpp'): 'the kick itself (its registration; round NB37, was decomp_hot46j.cpp)',
     (0x01108960, 'obj_anim.cpp'): 'ExecObjectAnimation\'s host body calls the kick at 0x110a2f4 as its MIPS does (the ELF graph covers it)',
     (0x01108960, 'y3_objanim.cpp'): 'the object animation sampler (y3): calls the kick at 0x110a2f4 as ExecObjectAnimation\'s MIPS; never reads '
                                     'ctx->f[0] or v0 after it (next: the channel loop, ExecChildGroupManagerObj, the cloth calls)',
