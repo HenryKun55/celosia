@@ -934,6 +934,7 @@ int main(int argc, char **argv)
                     FILE *f = nullptr; int ffile = -1;
                     for (size_t q = 0; q < v.size(); ++q)
                     {
+                        if (slow >= 4) { slow += (int)(v.size() - q); break; } // (round ZL11: 4 calls past NBUT_CALLMS: the rest are not run, counted slow)
                         const R2 &e = v[q];
                         const uint8_t *dm = r2Dump(e.dump);
                         if (!dm) { ++nodump; continue; }

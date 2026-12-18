@@ -38,7 +38,7 @@ def main():
     zl10 = {}
     for l in open(suma):
         p = l.split()
-        if len(p) > 2 and p[1] in ('bad', 'short', 'proven'):
+        if len(p) > 2 and l[0] != '#' and p[1] in ('bad', 'short', 'proven'):
             zl10[int(p[0], 16)] = (p[1], p[2])
     cls = {}
     for l in open(fb):
