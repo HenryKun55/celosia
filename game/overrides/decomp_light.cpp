@@ -5,16 +5,10 @@
 // the frame), which the recompiled code reaches through the runtime's slow
 // path on every access; the light objects are in main RAM.
 //
-//  - SetWorkFromGlobalLight (0x10f9168): the three global lights' work
-//    records (GetNextWorkLightClass inline): their direction (a quaternion
-//    turned into the matrix's z axis), colour x intensity, |range|.
-//  - GetInverseMatrixFromQuaternionPos (0x1bbe60, boot ELF): the matrix of a
-//    quaternion and a position, inverted as iosInverseMatrix does (the
-//    rotation transposed, the translation brought back through it).
-//  - GetRateInOutCubeVolumeWithInverseMatrix (0x1136f30): a point through
-//    that matrix, |p| (iosAbsVector) against an inner and an outer box: -1
-//    outside, 1 inside the inner one, else the smallest (outer - |p|) /
-//    (outer - inner) over the axes past the inner box.
+//  - (Round NB39: SetWorkFromGlobalLight, GetInverseMatrixFromQuaternionPos
+//    and GetRateInOutCubeVolumeWithInverseMatrix are host C++ in
+//    light_leaves.cpp; invQuatPos / rateCube below stay for
+//    ExecGlobalLightMan's inline copies.)
 //
 // The recompiled code's operations in its order (FPU_* / PS2_V* macros);
 // the callee's own frame on the stack below sp is dead after the return and
@@ -38,8 +32,6 @@
 namespace decomp_light
 {
     using sotc_decomp::returnTo;
-
-    constexpr uint32_t kIosAbsVector = 0x001BE898u;
 
     // Main RAM or the scratchpad, as the guest address says.
     struct Mem
@@ -134,152 +126,6 @@ namespace decomp_light
     }
     void cond(R5900Context *ctx, bool c) { ctx->fcr31 = c ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u); }
 
-    // ---- SetWorkFromGlobalLight (a0 the work area) -------------------------
-    // Round 49: one guest region (main RAM or the scratchpad) as a host base:
-    // the same bytes as Mem::p for every address of a range Mem::ok accepted
-    // (the alignment masks only go down, by less than 16, and stay in it),
-    // without the per-access scratchpad test.
-    struct FlatMem
-    {
-        uint8_t *base;
-        uint32_t lo;
-        FlatMem(const Mem &m, uint32_t a) : base(a - PS2_SCRATCHPAD_BASE < PS2_SCRATCHPAD_SIZE ? m.spr : m.rdram), lo(a - PS2_SCRATCHPAD_BASE < PS2_SCRATCHPAD_SIZE ? PS2_SCRATCHPAD_BASE : 0u) {}
-        uint8_t *p(uint32_t a) const { return base + (a - lo); }
-        uint32_t u32(uint32_t a) const
-        {
-            uint32_t v;
-            std::memcpy(&v, p(a & ~3u), 4);
-            return v;
-        }
-        float f32(uint32_t a) const
-        {
-            float v;
-            std::memcpy(&v, p(a & ~3u), 4);
-            return v;
-        }
-        __m128 q(uint32_t a) const
-        {
-            __m128 v;
-            std::memcpy(&v, p(a & ~0xFu), 16);
-            return v;
-        }
-        void put32(uint32_t a, uint32_t v) const { std::memcpy(p(a & ~3u), &v, 4); }
-        void putf(uint32_t a, float v) const { std::memcpy(p(a & ~3u), &v, 4); }
-        void putq(uint32_t a, __m128 v) const { std::memcpy(p(a & ~0xFu), &v, 16); }
-    };
-
-    // Fast (round 49): the work area through FlatMem (every access of the
-    // loop is inside the 0x5c0 bytes Mem::ok checked), and each VU0
-    // operand normalised once: vf4 and vf0 (lane-wise, so their shuffles are
-    // the shuffles of the normalised value) and the ops' results are what
-    // PS2X_VU_IN makes of them already (ps2VuOperand is idempotent), so the
-    // _K forms skip it: the same bits on every host. A blend's lanes outside
-    // the dest mask come from the raw register as before.
-    template <bool Fast, class M>
-    __attribute__((noinline)) void setWorkImpl(const M &m, uint8_t *rdram, R5900Context *ctx, uint32_t work)
-    {
-        const __m128 vf0 = ctx->vu0_vf[0];
-        const __m128 n0 = Fast ? ps2VuOperand(vf0) : vf0;
-        __m128 vf4 = ctx->vu0_vf[4], vf5 = ctx->vu0_vf[5], vf6 = ctx->vu0_vf[6], vf7 = ctx->vu0_vf[7], vf8 = ctx->vu0_vf[8];
-        float f0 = ctx->f[0];
-        uint32_t v0 = GPR_U32(ctx, 2), a1 = GPR_U32(ctx, 5);
-        bool c = (ctx->fcr31 & 0x800000u) != 0u, touched = false;
-        uint32_t s0 = work + 0x240u;
-        for (int i = 0; i < 3; ++i, s0 += 0x40u)
-        {
-            // GetNextWorkLightClass (0x10f9270).
-            const int32_t count = static_cast<int32_t>(m.u32(work + 0x530u));
-            uint32_t light = 0u;
-            if (count < 3)
-            {
-                light = work + static_cast<uint32_t>(count) * 0x40u + 0x450u;
-                m.put32(work + static_cast<uint32_t>(count) * 4u + 0x534u, light);
-                m.put32(work + 0x530u, m.u32(work + 0x530u) + 1u);
-            }
-            v0 = light;
-            if (light == 0u)
-                continue;
-            touched = true;
-            m.put32(light + 0x30u, 2u);
-            v0 = m.u32(s0 + 0x2Cu) & 0x1000u;
-            if (v0 != 0u)
-                m.put32(light + 0x30u, 0x102u);
-            vf4 = m.q(s0);
-            if constexpr (Fast)
-            {
-                const __m128 n4 = ps2VuOperand(vf4);
-                vf5 = PS2_VMUL_K(1, 1, n4, n4);
-                const __m128 n6 = mr32(n4);
-                vf6 = mr32(vf4);
-                vf7 = PS2_VMUL_K(1, 1, n6, n4);
-                vf6 = mr32(vf6);
-                vf8 = PS2_VMUL_K(1, 1, mr32(n6), n4);
-                // From here on every lane an op reads is an op's result or n0.
-                vf6 = sel(vf6, PS2_VSUB_K(1, 1, n0, lane<0>(vf5)), kZ);
-                vf6 = sel(vf6, PS2_VSUB_K(1, 1, vf6, lane<1>(vf5)), kZ);
-                vf6 = sel(vf6, PS2_VADD_K(1, 1, vf7, lane<3>(vf7)), kY);
-                vf6 = sel(vf6, PS2_VSUB_K(1, 1, vf8, lane<1>(vf8)), kX);
-                vf6 = sel(vf6, PS2_VSUB_K(1, 1, n0, n0), kW);
-                vf5 = sel(vf5, PS2_VADD_K(1, 1, n0, n0), kW);
-                vf6 = sel(vf6, PS2_VMUL_K(1, 1, vf6, lane<3>(vf5)), kXyz);
-                vf6 = sel(vf6, PS2_VADD_K(1, 1, vf6, lane<3>(n0)), kZ);
-            }
-            else
-            {
-                vf5 = PS2_VMUL(vf4, vf4);
-                vf6 = mr32(vf4);
-                vf7 = PS2_VMUL(vf6, vf4);
-                vf6 = mr32(vf6);
-                vf8 = PS2_VMUL(vf6, vf4);
-                vf6 = sel(vf6, PS2_VSUB(vf0, lane<0>(vf5)), kZ);
-                vf6 = sel(vf6, PS2_VSUB(vf6, lane<1>(vf5)), kZ);
-                vf6 = sel(vf6, PS2_VADD(vf7, lane<3>(vf7)), kY);
-                vf6 = sel(vf6, PS2_VSUB(vf8, lane<1>(vf8)), kX);
-                vf6 = sel(vf6, PS2_VSUB(vf0, vf0), kW);
-                vf5 = sel(vf5, PS2_VADD(vf0, vf0), kW);
-                vf6 = sel(vf6, PS2_VMUL(vf6, lane<3>(vf5)), kXyz);
-                vf6 = sel(vf6, PS2_VADD(vf6, lane<3>(vf0)), kZ);
-            }
-            m.putq(light + 0x10u, vf6);
-            m.put32(light + 0x34u, 0u);
-            v0 = s0 + 0x10u;
-            f0 = m.f32(s0 + 0x24u);
-            a1 = fbits(f0);
-            SET_GPR_U32(ctx, 5, a1);
-            vf5 = m.q(s0 + 0x10u);
-            vf6 = _mm_castsi128_ps(GPR_VEC(ctx, 5));
-            vf5 = sel(vf5, PS2_VMUL(vf5, lane<0>(vf6)), kXyz);
-            m.putq(light + 0x20u, vf5);
-            f0 = m.f32(s0 + 0x28u);
-            c = FPU_C_OLT_S(f0, 0.0f);
-            if (c)
-                f0 = FPU_NEG_S(f0);
-            m.putf(light + 0x38u, f0);
-        }
-        if (touched)
-        {
-            ctx->vu0_vf[4] = vf4;
-            ctx->vu0_vf[5] = vf5;
-            ctx->vu0_vf[6] = vf6;
-            ctx->vu0_vf[7] = vf7;
-            ctx->vu0_vf[8] = vf8;
-            cond(ctx, c);
-        }
-        ctx->f[0] = f0;
-        SET_GPR_U32(ctx, 2, v0);
-        returnTo(ctx);
-    }
-    void setWorkFromGlobalLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        static sotc_decomp::NativeCount count("SetWorkFromGlobalLight");
-        count.hit();
-        const Mem m(rdram, runtime);
-        const uint32_t work = GPR_U32(ctx, 4);
-        if (Mem::ok(work, 0x5C0u))
-            return setWorkImpl<true>(FlatMem(m, work), rdram, ctx, work);
-        setWorkImpl<false>(m, rdram, ctx, work);
-    }
-
     // ---- GetInverseMatrixFromQuaternionPos (a0 out, a1 quaternion, a2 position)
     // iosInverseMatrix (0x1b9238) of m (rows m[0..3]) into out: the 3x3
     // transposed (pextlw / pextuw / pcpyld, the 128-bit GPRs t0-t7), the
@@ -367,14 +213,6 @@ namespace decomp_light
         inverseMatrix(mem, ctx, out, rows);
         SET_GPR_U32(ctx, 2, frame);
         SET_GPR_U32(ctx, 5, frame);
-    }
-
-    void getInverseMatrixFromQuaternionPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const Mem mem(rdram, runtime);
-        const uint32_t out = GPR_U32(ctx, 4), quat = GPR_U32(ctx, 5), pos = GPR_U32(ctx, 6);
-        invQuatPos(mem, ctx, out, quat, pos, GPR_U32(ctx, 29));
-        returnTo(ctx);
     }
 
     // ---- GetRateInOutCubeVolumeWithInverseMatrix ---------------------------
@@ -511,15 +349,6 @@ namespace decomp_light
         if (c)
             f20 = f1;
         return finish(f20);
-    }
-
-    void getRateInOutCube(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const Mem mem(rdram, runtime);
-        const uint32_t matrix = GPR_U32(ctx, 4), point = GPR_U32(ctx, 5), inner = GPR_U32(ctx, 6), outer = GPR_U32(ctx, 7);
-        // (the jal at 0x1136f80 calls iosAbsVector: the ELF's word, verified once in round NB12)
-        ctx->f[0] = rateCube(mem, ctx, matrix, point, inner, outer, GPR_U32(ctx, 29));
-        returnTo(ctx);
     }
 
     // ---- manager_sub_010F8360 (a0 the work area, a1 the lights that reach the object)
@@ -1923,20 +1752,11 @@ SOTC_DECOMP_FUNCTION(0x010F8728u, ExecGlobalLightMan, decomp_light::execGlobalLi
 D1_ALIAS(0x010F8728u, ExecGlobalLightMan, decomp_light::execGlobalLightManSw, decomp_light::execGlobalLightMan);
 namespace decomp_light
 {
-    void setWorkFromGlobalLightSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     // round D3 (d1native): the dispatchers (end of file)
     void blendLightsSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getInverseMatrixFromQuaternionPosSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getRateInOutCubeSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 SOTC_DECOMP_FUNCTION(0x010F8360u, blendLights_010F8360, decomp_light::blendLightsSw);
 D1_ALIAS(0x010F8360u, blendLights_010F8360, decomp_light::blendLightsSw, decomp_light::blendLights);
-SOTC_DECOMP_FUNCTION(0x010F9168u, SetWorkFromGlobalLight, decomp_light::setWorkFromGlobalLightSw);
-D1_ALIAS(0x010F9168u, SetWorkFromGlobalLight, decomp_light::setWorkFromGlobalLightSw, decomp_light::setWorkFromGlobalLight);
-SOTC_DECOMP_FUNCTION(0x001BBE60u, GetInverseMatrixFromQuaternionPos, decomp_light::getInverseMatrixFromQuaternionPosSw);
-D1_ALIAS(0x001BBE60u, GetInverseMatrixFromQuaternionPos, decomp_light::getInverseMatrixFromQuaternionPosSw, decomp_light::getInverseMatrixFromQuaternionPos);
-SOTC_DECOMP_FUNCTION(0x01136F30u, GetRateInOutCube, decomp_light::getRateInOutCubeSw);
-D1_ALIAS(0x01136F30u, GetRateInOutCube, decomp_light::getRateInOutCubeSw, decomp_light::getRateInOutCube);
 
 // ---- Round D1 (d1native, SOTC_D1NATIVE=1): the light natives' D1 bodies ------------------------------------------------
 // The work area lives in the scratchpad, the objects in main RAM: the cores reach both through D1Spr (the same mapping
@@ -2605,134 +2425,8 @@ namespace decomp_light
     }
 }
 
-// ---- Round D2 (d1native, SOTC_D1NATIVE=1): SetWorkFromGlobalLight's default path (round 49's setWorkImpl<true>) ------------
-// The work area through D1Spr (main RAM or the scratchpad: the same bytes as FlatMem for every address of the 0x5c0-byte
-// range Mem::ok checked; the work light count is checked non-negative at the entry so every light record stays inside
-// it), the three global lights' VU0 block on d1 vec4: PS2_VMUL_K / VADD_K / VSUB_K -> d1::vmul / vadd / vsub, the dest
-// fields d1::vsel, vmr32 a NEON lane rotation. The operand clamps the fast path keeps are kept (ps2VuOperand on vf4 and
-// vf0, and on both operands of the colour scale, a PS2_VMUL there): the same bits. The colour's scale operand is the
-// 128-bit GPR a1 after SET_GPR_U32 (d1GprVec: its upper doubleword the register's). FPU_C_OLT_S -> d1::lt, FPU_NEG_S ->
-// a negation. vf4-vf8, the condition bit and a1 only when a light was set (as the old body), f0 / v0 always.
-// fastnative off, or a negative light count: the old body (nothing written).
-namespace decomp_light
-{
-    D1_COUNTER(c_d2SetWork, "SetWorkFromGlobalLight");
-
-    struct D2SetWorkState
-    {
-        __m128 vf4, vf5, vf6, vf7, vf8;
-        __m128 r5; // the GPR a1 (128 bits)
-        float f0;
-        uint32_t v0, a1;
-        bool c, touched;
-    };
-
-    // vmr32: x <- y, y <- z, z <- w, w <- x.
-    inline __m128 d2LightMr32(__m128 v) { return vextq_f32(v, v, 1); }
-
-    void setWorkCore(const D1Spr &m, uint32_t work, __m128 vf0, D2SetWorkState &s)
-    {
-        const __m128 mx = d1::mask(1, 0, 0, 0), my = d1::mask(0, 1, 0, 0), mz = d1::mask(0, 0, 1, 0), mw = d1::mask(0, 0, 0, 1),
-                     mxyz = d1::mask(1, 1, 1, 0);
-        const __m128 n0 = ps2VuOperand(vf0);
-        uint32_t s0 = work + 0x240u;
-        for (int i = 0; i < 3; ++i, s0 += 0x40u)
-        {
-            // GetNextWorkLightClass (0x10f9270).
-            const int32_t count = static_cast<int32_t>(m.d1u32(work + 0x530u));
-            uint32_t light = 0u;
-            if (count < 3)
-            {
-                light = work + static_cast<uint32_t>(count) * 0x40u + 0x450u;
-                m.d1put32(work + static_cast<uint32_t>(count) * 4u + 0x534u, light);
-                m.d1put32(work + 0x530u, m.d1u32(work + 0x530u) + 1u);
-            }
-            s.v0 = light;
-            if (light == 0u)
-                continue;
-            s.touched = true;
-            m.d1put32(light + 0x30u, 2u);
-            s.v0 = m.d1u32(s0 + 0x2Cu) & 0x1000u;
-            if (s.v0 != 0u)
-                m.d1put32(light + 0x30u, 0x102u);
-            s.vf4 = m.d1q(s0);
-            const __m128 n4 = ps2VuOperand(s.vf4);
-            s.vf5 = d1::vmul(n4, n4);
-            const __m128 n6 = d2LightMr32(n4);
-            s.vf6 = d2LightMr32(s.vf4);
-            s.vf7 = d1::vmul(n6, n4);
-            s.vf6 = d2LightMr32(s.vf6);
-            s.vf8 = d1::vmul(d2LightMr32(n6), n4);
-            s.vf6 = d1::vsel(s.vf6, d1::vsub(n0, d1::bc<0>(s.vf5)), mz);
-            s.vf6 = d1::vsel(s.vf6, d1::vsub(s.vf6, d1::bc<1>(s.vf5)), mz);
-            s.vf6 = d1::vsel(s.vf6, d1::vadd(s.vf7, d1::bc<3>(s.vf7)), my);
-            s.vf6 = d1::vsel(s.vf6, d1::vsub(s.vf8, d1::bc<1>(s.vf8)), mx);
-            s.vf6 = d1::vsel(s.vf6, d1::vsub(n0, n0), mw);
-            s.vf5 = d1::vsel(s.vf5, d1::vadd(n0, n0), mw);
-            s.vf6 = d1::vsel(s.vf6, d1::vmul(s.vf6, d1::bc<3>(s.vf5)), mxyz);
-            s.vf6 = d1::vsel(s.vf6, d1::vadd(s.vf6, d1::bc<3>(n0)), mz);
-            m.d1putq(light + 0x10u, s.vf6);
-            m.d1put32(light + 0x34u, 0u);
-            s.v0 = s0 + 0x10u;
-            s.f0 = m.d1f32(s0 + 0x24u);
-            s.a1 = d1LightFBits(s.f0);
-            s.r5 = d1GprVec(s.a1, s.r5);
-            s.vf5 = m.d1q(s0 + 0x10u);
-            s.vf6 = s.r5;
-            s.vf5 = d1::vsel(s.vf5, d1::vmul(ps2VuOperand(s.vf5), ps2VuOperand(d1::bc<0>(s.vf6))), mxyz);
-            m.d1putq(light + 0x20u, s.vf5);
-            s.f0 = m.d1f32(s0 + 0x28u);
-            s.c = d1::lt(s.f0, 0.0f);
-            if (s.c)
-                s.f0 = -s.f0;
-            m.d1putf(light + 0x38u, s.f0);
-        }
-    }
-
-    void setWorkFromGlobalLightD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ++c_d2SetWork.n;
-        const uint32_t work = GPR_U32(ctx, 4);
-        if (!Mem::ok(work, 0x5C0u) || !sotc_decomp::fastNativeOn())
-            return setWorkFromGlobalLight(rdram, ctx, runtime);
-        const D1Spr m = d1Spr(rdram, runtime);
-        if (static_cast<int32_t>(m.d1u32(work + 0x530u)) < 0)
-            return setWorkFromGlobalLight(rdram, ctx, runtime);
-        D2SetWorkState s;
-        s.vf4 = ctx->vu0_vf[4], s.vf5 = ctx->vu0_vf[5], s.vf6 = ctx->vu0_vf[6], s.vf7 = ctx->vu0_vf[7], s.vf8 = ctx->vu0_vf[8];
-        s.r5 = _mm_castsi128_ps(ctx->r[5]);
-        s.f0 = ctx->f[0];
-        s.v0 = GPR_U32(ctx, 2);
-        s.a1 = GPR_U32(ctx, 5);
-        s.c = (ctx->fcr31 & 0x800000u) != 0u;
-        s.touched = false;
-        setWorkCore(m, work, ctx->vu0_vf[0], s);
-        if (s.touched)
-        {
-            SET_GPR_U32(ctx, 5, s.a1);
-            ctx->vu0_vf[4] = s.vf4;
-            ctx->vu0_vf[5] = s.vf5;
-            ctx->vu0_vf[6] = s.vf6;
-            ctx->vu0_vf[7] = s.vf7;
-            ctx->vu0_vf[8] = s.vf8;
-            cond(ctx, s.c);
-        }
-        ctx->f[0] = s.f0;
-        SET_GPR_U32(ctx, 2, s.v0);
-        returnTo(ctx);
-    }
-
-    void setWorkFromGlobalLightSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            setWorkFromGlobalLightD1(rdram, ctx, runtime);
-        else
-            setWorkFromGlobalLight(rdram, ctx, runtime);
-    }
-}
-
-// ---- Round D3 (d1native): GetInverseMatrixFromQuaternionPos, GetRateInOutCubeVolumeWithInverseMatrix, blendLights
-// (manager_sub_010F8360) as typed cores, and objectLight (manager_sub_010F4A18) partial -> full -------------------------
+// ---- Round D3 (d1native): blendLights
+// (manager_sub_010F8360) as a typed core, and objectLight (manager_sub_010F4A18) partial -> full -------------------------
 // The VU0 lane math as d1 vec4 ops, the FPU's as d1 scalar ops (the EE divide kept: ps2FpuDivide with a local fcr31 and
 // its flags), registers in state structs the adapters load at the entry and store at the exit. Operand clamps
 // (ps2VuOperand) kept where a lane can be stale: the query point's lanes in the cube rate, the full-width products of
@@ -2752,294 +2446,10 @@ namespace decomp_leaves
 }
 namespace decomp_light
 {
-    D1_COUNTER(c_d3InvQuatPos, "GetInverseMatrixFromQuaternionPos");
-    D1_COUNTER(c_d3RateCube, "GetRateInOutCube");
     D1_COUNTER(c_d3Blend, "blendLights_010F8360");
 
-    // fs.yzx / ft.zxy (vopmula / vopmsub operands) as NEON lane moves.
-    PS2_FORCE_INLINE __m128 d3LYzx(__m128 v)
-    {
-        const float32x4_t e = vextq_f32(v, v, 1); // y z w x
-        return vcombine_f32(vget_low_f32(e), vrev64_f32(vget_high_f32(e)));
-    }
-    PS2_FORCE_INLINE __m128 d3LZxy(__m128 v) { return d3LYzx(d3LYzx(v)); }
     // A VU0 operand that can hold a stale lane: the macros' operand clamp.
     PS2_FORCE_INLINE __m128 d3LOp(__m128 v) { return ps2VuOperand(v); }
-
-    // ---- GetInverseMatrixFromQuaternionPos (out, quat, pos) --------------------------------------------------------------
-    struct D3InvQuatPosRegs
-    {
-        __m128 vf0, vf1, vf2, vf3, vf4, vf8, vf9, vf10, vf11, vf12, vf13, vf14, vf15, vf16, vf17, acc;
-        __m128 t[8]; // r8..r15
-    };
-    // The quaternion's rotation (the w lanes of vf14 / vf15 / vf16 vf0.x) and the position (w vf0.w), inverted as
-    // iosInverseMatrix into out.
-    void d3InvQuatPosCore(const D1Spr m, uint32_t out, uint32_t quat, uint32_t pos, D3InvQuatPosRegs &s)
-    {
-        const __m128 vf0 = s.vf0, xyz = d1::mask(1, 1, 1, 0), lw = d1::mask(0, 0, 0, 1), ly = d1::mask(0, 1, 0, 0), lz = d1::mask(0, 0, 1, 0);
-        __m128 vf12 = d1::vsel(s.vf12, d1::vadd(vf0, d1::bc<3>(vf0)), xyz);
-        __m128 vf11 = m.d1q(quat);
-        __m128 vf14 = d1::vsel(s.vf14, d1::bc<0>(vf0), lw), vf15 = d1::vsel(s.vf15, d1::bc<0>(vf0), lw), vf16 = d1::vsel(s.vf16, d1::bc<0>(vf0), lw);
-        __m128 acc = d1::vsel(s.acc, d1::vmul(d3LYzx(vf11), d3LZxy(vf12)), xyz);
-        vf11 = d1::vsel(vf11, d1::vadd(acc, d1::vmul(vf0, vf0)), xyz);
-        const __m128 vf10 = d1::vsel(s.vf10, d1::vadd(acc, d1::vmul(vf11, vf12)), xyz);
-        const __m128 vf13 = d1::vsel(s.vf13, d1::vmul(vf11, vf10), xyz);
-        acc = d1::vsel(acc, d1::vmul(d3LYzx(vf11), d3LZxy(vf10)), xyz);
-        vf15 = d1::vsel(vf15, d1::vadd(acc, d1::vmul(vf10, d1::bc<3>(vf11))), xyz);
-        vf16 = d1::vsel(vf16, d1::vsub(acc, d1::vmul(vf10, d1::bc<3>(vf11))), xyz);
-        acc = d1::vsel(acc, d1::vmul(d3LYzx(vf13), d3LZxy(vf12)), xyz);
-        __m128 vf17 = d1::vsel(s.vf17, d1::vadd(acc, d1::vmul(vf13, vf12)), xyz);
-        acc = d1::vsel(acc, d1::vmul(d3LYzx(vf15), d3LZxy(vf12)), xyz);
-        vf15 = d1::vsel(vf15, d1::vadd(acc, d1::vmul(vf0, vf0)), xyz);
-        vf14 = d1::vsel(vf14, d1::vsub(vf12, vf17), xyz);
-        vf17 = d1::vsel(vf17, vf14, d1::mask(0, 1, 1, 0));
-        vf14 = d1::vsel(vf14, vf16, ly);
-        vf16 = d1::vsel(vf16, vf15, ly);
-        vf15 = d1::vsel(vf15, vf17, ly);
-        vf14 = d1::vsel(vf14, vf15, lz);
-        vf15 = d1::vsel(vf15, vf16, lz);
-        vf16 = d1::vsel(vf16, vf17, lz);
-        __m128 vf4 = m.d1q(pos);
-        vf4 = d1::vsel(vf4, vf0, lw);
-        const __m128 rows[4] = {vf14, vf15, vf16, vf4};
-        D1Inverse inv;
-        d1InverseMatrix(rows, acc, inv);
-        m.d1putq(out, inv.vf3);
-        m.d1putq(out + 0x10u, inv.vf4);
-        m.d1putq(out + 0x20u, inv.vf8);
-        m.d1putq(out + 0x30u, inv.vf1);
-        s.vf1 = inv.vf1;
-        s.vf2 = inv.vf2;
-        s.vf3 = inv.vf3;
-        s.vf4 = inv.vf4;
-        s.vf8 = inv.vf8;
-        s.vf9 = inv.vf9;
-        s.vf10 = vf10;
-        s.vf11 = vf11;
-        s.vf12 = vf12;
-        s.vf13 = vf13;
-        s.vf14 = vf14;
-        s.vf15 = vf15;
-        s.vf16 = vf16;
-        s.vf17 = vf17;
-        s.acc = inv.acc;
-        for (int k = 0; k < 8; ++k)
-            s.t[k] = inv.t[k];
-    }
-
-    void getInverseMatrixFromQuaternionPosD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t out = GPR_U32(ctx, 4), quat = GPR_U32(ctx, 5), pos = GPR_U32(ctx, 6), frame = GPR_U32(ctx, 29) - 0x50u;
-        if (!Mem::ok(out, 0x40u) || !Mem::ok(quat, 0x10u) || !Mem::ok(pos, 0x10u))
-            return getInverseMatrixFromQuaternionPos(rdram, ctx, runtime);
-        ++c_d3InvQuatPos.n;
-        D3InvQuatPosRegs s;
-        s.vf0 = ctx->vu0_vf[0];
-        s.vf10 = ctx->vu0_vf[10];
-        s.vf12 = ctx->vu0_vf[12];
-        s.vf13 = ctx->vu0_vf[13];
-        s.vf14 = ctx->vu0_vf[14];
-        s.vf15 = ctx->vu0_vf[15];
-        s.vf16 = ctx->vu0_vf[16];
-        s.vf17 = ctx->vu0_vf[17];
-        s.acc = ctx->vu0_acc;
-        d3InvQuatPosCore(d1Spr(rdram, runtime), out, quat, pos, s);
-        ctx->vu0_vf[1] = s.vf1;
-        ctx->vu0_vf[2] = s.vf2;
-        ctx->vu0_vf[3] = s.vf3;
-        ctx->vu0_vf[4] = s.vf4;
-        ctx->vu0_vf[8] = s.vf8;
-        ctx->vu0_vf[9] = s.vf9;
-        ctx->vu0_vf[10] = s.vf10;
-        ctx->vu0_vf[11] = s.vf11;
-        ctx->vu0_vf[12] = s.vf12;
-        ctx->vu0_vf[13] = s.vf13;
-        ctx->vu0_vf[14] = s.vf14;
-        ctx->vu0_vf[15] = s.vf15;
-        ctx->vu0_vf[16] = s.vf16;
-        ctx->vu0_vf[17] = s.vf17;
-        ctx->vu0_acc = s.acc;
-        for (int k = 0; k < 8; ++k)
-            ctx->r[8 + k] = _mm_castps_si128(s.t[k]);
-        SET_GPR_U32(ctx, 2, frame);
-        SET_GPR_U32(ctx, 5, frame);
-        returnTo(ctx);
-    }
-    void getInverseMatrixFromQuaternionPosSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            getInverseMatrixFromQuaternionPosD3(rdram, ctx, runtime);
-        else
-            getInverseMatrixFromQuaternionPos(rdram, ctx, runtime);
-    }
-
-    // ---- GetRateInOutCubeVolumeWithInverseMatrix (matrix, point, inner, outer) -> f0 -------------------------------------
-    struct D3RateCubeRegs
-    {
-        __m128 vf5, vf6, vf8, vf10, vf14, vf15, vf16, vf17, acc;
-        float f0, f1, f2, f3;
-        uint32_t fcr31;
-        bool c, setF2, setF3, setV; // f2 / f3 / v0 + v1 written on this path
-    };
-    // The point through the matrix, |p| (iosAbsVector: denormal lanes +0) against the boxes: -1 outside the outer one, 1
-    // inside the inner one, else the smallest (outer - |p|) / (outer - inner) over the axes past the inner box.
-    void d3RateCubeCore(const D1Spr m, uint32_t matrix, uint32_t point, uint32_t inner, uint32_t outer, D3RateCubeRegs &s)
-    {
-        const __m128 xyz = d1::mask(1, 1, 1, 0);
-        const __m128 vf8 = m.d1q(point);
-        const __m128 vf14 = m.d1q(matrix), vf15 = m.d1q(matrix + 0x10u), vf16 = m.d1q(matrix + 0x20u), vf17 = m.d1q(matrix + 0x30u);
-        const __m128 p = d3LOp(vf8);
-        __m128 acc = d1::vmul(d3LOp(vf14), d1::bc<0>(p));
-        acc = d1::vadd(acc, d1::vmul(d3LOp(vf15), d1::bc<1>(p)));
-        acc = d1::vadd(acc, d1::vmul(d3LOp(vf16), d1::bc<2>(p)));
-        const __m128 vf10 = d1::vadd(acc, d1::vmul(d3LOp(vf17), d1::bc<3>(p)));
-        // iosAbsVector: |v| with denormals as +0.
-        const uint32x4_t bits = vreinterpretq_u32_f32(vf10);
-        const uint32x4_t normal = vtstq_u32(bits, vdupq_n_u32(0x7F800000u));
-        const __m128 absP = vreinterpretq_f32_u32(vandq_u32(vandq_u32(bits, vdupq_n_u32(0x7FFFFFFFu)), normal));
-        __m128 vf5 = vf10, vf6 = absP;
-        s.vf8 = vf8;
-        s.vf10 = vf10;
-        s.vf14 = vf14;
-        s.vf15 = vf15;
-        s.vf16 = vf16;
-        s.vf17 = vf17;
-        s.acc = acc;
-        s.setF2 = s.setF3 = s.setV = false;
-        const float a0 = d1Lane<0>(absP), a1 = d1Lane<1>(absP), a2 = d1Lane<2>(absP);
-        const float in0 = m.d1f32(inner), in1 = m.d1f32(inner + 4u), in2 = m.d1f32(inner + 8u);
-        const float out0 = m.d1f32(outer), out1 = m.d1f32(outer + 4u), out2 = m.d1f32(outer + 8u);
-        float f20 = d1LightBitsF(0xBF800000u), f0, f1 = a0, f2, f3;
-        bool c;
-        do
-        {
-            // Outside the outer box: -1.
-            c = d1::le(a0, out0);
-            if (!c)
-                break;
-            f2 = a1;
-            c = d1::le(f2, out1);
-            s.f2 = f2;
-            s.setF2 = true;
-            if (!c)
-                break;
-            f3 = a2;
-            c = d1::le(f3, out2);
-            s.f3 = f3;
-            s.setF3 = true;
-            if (!c)
-                break;
-            // Inside the inner box: 1.
-            bool inside = d1::le(f1, in0);
-            c = inside;
-            if (inside)
-            {
-                inside = d1::le(f2, in1);
-                c = inside;
-                if (inside)
-                {
-                    f20 = 1.0f;
-                    inside = d1::le(f3, in2);
-                    c = inside;
-                    if (inside)
-                        break;
-                }
-            }
-            f20 = 1.0f;
-            const __m128 span = d1::vsel(m.d1q(outer), d1::vsub(d3LOp(m.d1q(outer)), d3LOp(m.d1q(inner))), xyz);
-            const __m128 past = d1::vsel(absP, d1::vsub(absP, d3LOp(m.d1q(inner))), xyz);
-            vf5 = d1::vsel(span, d1::vsub(span, past), xyz);
-            vf6 = past;
-            const float s0 = d1Lane<0>(span), s1 = d1Lane<1>(span), s2 = d1Lane<2>(span);
-            const float d0 = d1Lane<0>(vf5), d1v = d1Lane<1>(vf5), d2 = d1Lane<2>(vf5);
-            s.setV = true;
-            f1 = a0;
-            f0 = in0;
-            c = d1::lt(f0, f1);
-            f1 = a1;
-            if (c)
-            {
-                f1 = d0;
-                f0 = s0;
-                f20 = ps2FpuDivide(s.fcr31, f1, f0);
-                f1 = a1;
-            }
-            f0 = in1;
-            c = d1::lt(f0, f1);
-            if (!c)
-                f1 = in2;
-            else
-            {
-                f1 = d1v;
-                f0 = s1;
-                f1 = ps2FpuDivide(s.fcr31, f1, f0);
-                c = d1::le(f1, f20);
-                if (c)
-                    f20 = f1;
-                f1 = in2;
-            }
-            f0 = a2;
-            c = d1::lt(f1, f0);
-            if (!c)
-                break;
-            f1 = d2;
-            f0 = s2;
-            f1 = ps2FpuDivide(s.fcr31, f1, f0);
-            c = d1::le(f1, f20);
-            if (c)
-                f20 = f1;
-        } while (false);
-        s.vf5 = vf5;
-        s.vf6 = vf6;
-        s.f1 = f1;
-        s.c = c;
-        s.f0 = f20;
-    }
-
-    void getRateInOutCubeD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t matrix = GPR_U32(ctx, 4), point = GPR_U32(ctx, 5), inner = GPR_U32(ctx, 6), outer = GPR_U32(ctx, 7);
-        const uint32_t frame = GPR_U32(ctx, 29) - 0x50u;
-        if (!Mem::ok(matrix, 0x40u) || !Mem::ok(point, 0x10u) || !Mem::ok(inner, 0x10u) || !Mem::ok(outer, 0x10u) ||
-            sotc_decomp::jalTarget(rdram, 0x01136F80u) != kIosAbsVector)
-            return getRateInOutCube(rdram, ctx, runtime);
-        ++c_d3RateCube.n;
-        D3RateCubeRegs s;
-        s.fcr31 = ctx->fcr31;
-        d3RateCubeCore(d1Spr(rdram, runtime), matrix, point, inner, outer, s);
-        ctx->vu0_vf[5] = s.vf5;
-        ctx->vu0_vf[6] = s.vf6;
-        ctx->vu0_vf[8] = s.vf8;
-        ctx->vu0_vf[10] = s.vf10;
-        ctx->vu0_vf[14] = s.vf14;
-        ctx->vu0_vf[15] = s.vf15;
-        ctx->vu0_vf[16] = s.vf16;
-        ctx->vu0_vf[17] = s.vf17;
-        ctx->vu0_acc = s.acc;
-        SET_GPR_U32(ctx, 4, frame);
-        SET_GPR_U32(ctx, 5, frame);
-        if (s.setV)
-        {
-            SET_GPR_U32(ctx, 3, frame + 0x10u);
-            SET_GPR_U32(ctx, 2, frame + 0x20u);
-        }
-        if (s.setF2)
-            ctx->f[2] = s.f2;
-        if (s.setF3)
-            ctx->f[3] = s.f3;
-        ctx->f[1] = s.f1;
-        ctx->f[0] = s.f0;
-        ctx->fcr31 = s.fcr31;
-        cond(ctx, s.c);
-        returnTo(ctx);
-    }
-    void getRateInOutCubeSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            getRateInOutCubeD3(rdram, ctx, runtime);
-        else
-            getRateInOutCube(rdram, ctx, runtime);
-    }
 
     // ---- manager_sub_010F8360 (blendLights: a0 the work area, a1 the lights that reach the object) ----------------------
     struct D3BlendRegs
