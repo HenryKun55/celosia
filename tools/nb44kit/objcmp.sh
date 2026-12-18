@@ -7,7 +7,7 @@ INC="-I $R/build/cmake/_deps/sse2neon-src -I $W/PS2Recomp/ps2xRuntime/include -I
 for f in "$@"; do
   clang++ -std=gnu++20 -O2 -c -w -fno-asynchronous-unwind-tables -DUSE_SSE2NEON -DNDEBUG -DPS2X_HAVE_METAL=1 -DPS2_RUNTIME_LOGS=1 $INC $N/$f.cpp -o $N/$f.o 2> $N/$f.err
   if [ -s $N/$f.o ]; then
-    t=$(size -m $N/$f.o | awk '/Section __text/{print $3}')
+    t=$(size -m $N/$f.o | awk '/__text/{print $NF; exit}')
     s=$(nm -U $N/$f.o | grep -c ' [Tt] ')
     m=$(otool -t $N/$f.o | tail -n +3 | md5 | cut -c1-8)
     echo "$f text=$t syms=$s md5=$m"
