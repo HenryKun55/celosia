@@ -101,6 +101,7 @@ namespace light_global
         float scale;                // 0x13c
         float colourBrightness;     // 0x140
         uint32_t on;                // 0x144
+        uint32_t pad148[2];         // to 0x150: written out (the Vita's NEON vectors align to 8, the host's to 16)
     };
     static_assert(offsetof(LightRecord, kind) == 0x110 && offsetof(LightRecord, range) == 0x118 && offsetof(LightRecord, dist) == 0x128 &&
                       offsetof(LightRecord, key) == 0x134 && offsetof(LightRecord, scale) == 0x13C && offsetof(LightRecord, on) == 0x144 &&

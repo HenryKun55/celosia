@@ -105,7 +105,8 @@ namespace light_blend
         float brightness;          // 0x12c
         uint32_t pad130[2];
         float share;               // 0x138
-        uint32_t pad13c[3];        // to 0x148 (the record's end; 0x150 with the alignment)
+        uint32_t pad13c[3];        // to 0x148 (the record's end)
+        uint32_t pad148[2];        // to 0x150: written out (the Vita's NEON vectors align to 8, the host's to 16)
     };
     static_assert(offsetof(LightRecord, colour) == 0x100 && offsetof(LightRecord, flags) == 0x110 && offsetof(LightRecord, weight) == 0x11C &&
                       offsetof(LightRecord, brightness) == 0x12C && offsetof(LightRecord, share) == 0x138,
