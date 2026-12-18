@@ -23,7 +23,7 @@ namespace layout_math
     {
         V r[4];
     };
-    static_assert(sizeof(Mat4) == 64 && alignof(Mat4) == 16, "Mat4: a bone matrix, as the game keeps it");
+    static_assert(sizeof(Mat4) == 64 && alignof(Mat4) == alignof(V), "Mat4: a bone matrix, as the game keeps it (V is 8-aligned on the Vita's AAPCS, 16 on the host)");
 
     // lanes of M (bit 0 x .. bit 3 w) from b, the others from a (a VU0 op's dest field)
     template <int M>
