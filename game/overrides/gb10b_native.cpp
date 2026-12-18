@@ -4,6 +4,8 @@
 // slot (kClipSkin), so it reaches the native.
 #include "gb10_clipskin.h"
 #include "gb10_c3cc0.h"
+#include "gb10_sfvw.h"
 
 SOTC_REMADE(0x01098450u, modelClipSkin, gb10cs::modelClipSkin);
 SOTC_REMADE(0x010C3CC0u, manager_sub_010C3CC0, gb10k::jointPoints);
+SOTC_REMADE(0x0012E018u, ps2___sfvwrite, gb10v::sfvwrite);
