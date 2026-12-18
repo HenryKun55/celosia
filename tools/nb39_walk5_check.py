@@ -319,6 +319,7 @@ namespace decomp_walk
     void strips(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { nativeStub(rdram, ctx, runtime); }
 }
 namespace solid_disp { void run(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { nativeStub(rdram, ctx, runtime); } }
+namespace haze_strips { void run(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { nativeStub(rdram, ctx, runtime); } } // (round NB39 B3: haze_strips.cpp)
 static PS2Runtime::RecompiledFunction lookup(uint32_t target)
 {
     const int i = target == 0x010F3A08u ? 0 : target == 0x010F3EB8u ? 1 : -1;
@@ -327,7 +328,7 @@ static PS2Runtime::RecompiledFunction lookup(uint32_t target)
     {
     case 0: return nullptr;
     case 1: return otherFn;
-    default: return i == 1 ? decomp_walk::strips : g_side ? solid_disp::run : decomp_walk::solidDisp;
+    default: return i == 1 ? (g_side ? haze_strips::run : decomp_walk::strips) : g_side ? solid_disp::run : decomp_walk::solidDisp;
     }
 }
 '''

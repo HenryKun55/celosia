@@ -27,9 +27,9 @@ namespace solid_disp
 {
     void run(uint8_t *block, R5900Context *c, PS2Runtime *rt); // (solid_disp.cpp: 010F3A08)
 }
-namespace decomp_walk
+namespace haze_strips
 {
-    void strips(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // (decomp_walk.cpp: 010F3EB8, the heat haze)
+    void run(uint8_t *block, R5900Context *c, PS2Runtime *rt); // (haze_strips.cpp: 010F3EB8, the heat haze)
 }
 
 namespace layout_disp
@@ -128,7 +128,7 @@ namespace layout_disp
                 t.set(5, chara);
                 t.set(4, cameraClass);
                 t.set(6, cls);
-                native(t, decomp_walk::strips, kStrips, 0x010F59ACu, sp);
+                native(t, haze_strips::run, kStrips, 0x010F59ACu, sp);
             }
         }
         if (g.word(kClothOn) == 0u)
