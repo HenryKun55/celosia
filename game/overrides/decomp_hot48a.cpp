@@ -1,5 +1,4 @@
-// manager_sub_0109E2A0 (0x109e2a0, round 48; round NB43: host C++, bloom_display.cpp, decomp_hot48a.cpp before it): the
-// bloom chain's display pass
+// manager_sub_0109E2A0 (0x109e2a0, round 48): the bloom chain's display pass
 // (layer 0x14), once a frame from solarFlare (0x10a16c8) under
 // graphFrameFinish. No FPU: its own code is ~1 500 instructions of GS
 // register values, sprite arguments and frame records around 107 calls.
@@ -52,27 +51,25 @@
 //
 // SOTC_HOTLIST48=0 or SOTC_DECOMP_SKIP=manager_sub_0109E2A0: the recompiled code.
 #include "sotc_decomp.h"
-#include "host_kit.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
 
 #include <cstring>
 
-namespace bloom_display
+namespace decomp_hot48a
 {
-    // The code's jal sites (kSelf + offset) and the bloom's data (kData + offset).
-    constexpr uint32_t kSelf = 0x0109E2A0u, kData = kSelf + 0xED4B0u; // (0x118b750)
-    constexpr uint32_t S(uint32_t off) { return kSelf + off; }
-    constexpr uint32_t D(uint32_t off) { return kData + off; }
-    constexpr uint32_t kPositions = D(0x0u);  // the passes' sprite positions (x, y pairs)
-    constexpr uint32_t kMaskZ = D(0x944u);      // the mask's GS Z (sprite Z + 1)
-    constexpr uint32_t kClearColour = D(0x970u); // the clears' colour
-    constexpr uint32_t kMaskColour = D(0x980u);
-    constexpr uint32_t kCopyColour = D(0x990u);
-    constexpr uint32_t kBlur[3] = {D(0x9A0u), D(0x9B0u), D(0x9C0u)}; // the shifted copies' colours
-    constexpr uint32_t kTemporal = D(0x9D0u);   // +0xc the temporal blend's alpha
-    constexpr uint32_t kAddColour = D(0x9F0u);
+    using sotc_decomp::jalTarget;
+
+    constexpr uint32_t kSelf = 0x0109E2A0u;
+    constexpr uint32_t kPositions = 0x0118B750u;  // the passes' sprite positions (x, y pairs)
+    constexpr uint32_t kMaskZ = 0x0118C094u;      // the mask's GS Z (sprite Z + 1)
+    constexpr uint32_t kClearColour = 0x0118C0C0u; // the clears' colour
+    constexpr uint32_t kMaskColour = 0x0118C0D0u;
+    constexpr uint32_t kCopyColour = 0x0118C0E0u;
+    constexpr uint32_t kBlur[3] = {0x0118C0F0u, 0x0118C100u, 0x0118C110u}; // the shifted copies' colours
+    constexpr uint32_t kTemporal = 0x0118C120u;   // +0xc the temporal blend's alpha
+    constexpr uint32_t kAddColour = 0x0118C140u;
     constexpr uint64_t kTex0Tcc = static_cast<uint64_t>(0x8000u) << 19;
     constexpr uint64_t kTex0Psm1 = 0x100000u; // lui 0x10: psm 1 << 20
     constexpr uint64_t kWhite = 0x00FFFFFFu;  // t0 of every sprite (lui 0xff / ori 0xffff)
@@ -87,27 +84,25 @@ namespace bloom_display
 
     struct G
     {
-        uint8_t *block;
-        R5900Context *c;
-        PS2Runtime *rt;
+        uint8_t *rdram;
+        R5900Context *ctx;
+        PS2Runtime *runtime;
         uint32_t sp; // the frame (entry sp - 0x200)
-
-        host_kit::Thread th() const { return {block, c, rt}; }
 
         uint32_t u32(uint32_t a) const
         {
             uint32_t v;
-            std::memcpy(&v, block + (a & PS2_RAM_MASK), 4);
+            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
             return v;
         }
         uint64_t u64(uint32_t a) const
         {
             uint64_t v;
-            std::memcpy(&v, block + (a & PS2_RAM_MASK), 8);
+            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 8);
             return v;
         }
-        void put32(uint32_t a, uint32_t v) const { std::memcpy(block + (a & PS2_RAM_MASK), &v, 4); }
-        void put64(uint32_t a, uint64_t v) const { std::memcpy(block + (a & PS2_RAM_MASK), &v, 8); }
+        void put32(uint32_t a, uint32_t v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 4); }
+        void put64(uint32_t a, uint64_t v) const { std::memcpy(rdram + (a & PS2_RAM_MASK), &v, 8); }
         // The frame's words: lw (sign-extended, as a GPR holds it) and raw.
         uint64_t lw(uint32_t off) const { return sx(u32(sp + off)); }
         uint32_t fw(uint32_t off) const { return u32(sp + off); }
@@ -115,42 +110,42 @@ namespace bloom_display
         // ld / sd between two frame slots.
         void copy64(uint32_t to, uint32_t from) const { put64(sp + to, u64(sp + from)); }
 
-        void s(int reg, uint64_t v) const { th().set64(reg, v); }
+        void s(int reg, uint64_t v) const { SET_GPR_U64(ctx, reg, v); }
 
         // The jal at `site`: the target its live word names, ra = site + 8. v0 after it.
         uint32_t call(uint32_t site) const
         {
-            th().call(th().jal(site), site + 8u, sp);
-            return th().get32(2);
+            sotc_decomp::callGuest(rdram, ctx, runtime, jalTarget(rdram, site), site + 8u, sp);
+            return GPR_U32(ctx, 2);
         }
         uint64_t call64(uint32_t site) const
         {
             call(site);
-            return th().get(2);
+            return GPR_U64(ctx, 2);
         }
         // gsReg(reg, value) at `site`.
         void gs(uint32_t site, uint32_t reg, uint64_t value) const
         {
-            s(4, sx(reg));
-            s(5, value);
+            SET_GPR_U64(ctx, 4, sx(reg));
+            SET_GPR_U64(ctx, 5, value);
             call(site);
         }
         // spriteNoTexFast(x, y, w, h, colour t0, table t1, t2 0) / spriteTexFast(x, y, w, h,
         // t0 0xffffff, uv t1, colour t2, t3 mode) at `site`.
         void sprite(uint32_t site, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t0, uint64_t t1, uint64_t t2) const
         {
-            s(4, a0);
-            s(5, a1);
-            s(6, a2);
-            s(7, a3);
-            s(8, t0);
-            s(9, t1);
-            s(10, t2);
+            SET_GPR_U64(ctx, 4, a0);
+            SET_GPR_U64(ctx, 5, a1);
+            SET_GPR_U64(ctx, 6, a2);
+            SET_GPR_U64(ctx, 7, a3);
+            SET_GPR_U64(ctx, 8, t0);
+            SET_GPR_U64(ctx, 9, t1);
+            SET_GPR_U64(ctx, 10, t2);
             call(site);
         }
         void spriteTex(uint32_t site, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t t1, uint64_t t2, uint64_t t3) const
         {
-            s(11, t3);
+            SET_GPR_U64(ctx, 11, t3);
             sprite(site, a0, a1, a2, a3, kWhite, t1, t2);
         }
 
@@ -201,8 +196,8 @@ namespace bloom_display
         {
             const int32_t d = static_cast<int32_t>(target - value);
             const int32_t q = d / 12;
-            g.c->lo = static_cast<uint64_t>(static_cast<int64_t>(q));
-            g.c->hi = static_cast<uint64_t>(static_cast<int64_t>(d % 12));
+            g.ctx->lo = static_cast<uint64_t>(static_cast<int64_t>(q));
+            g.ctx->hi = static_cast<uint64_t>(static_cast<int64_t>(d % 12));
             const uint32_t sign = d < 0 ? 0xFFFFFFFFu : (d > 0 ? 1u : 0u);
             out = q != 0 ? value + static_cast<uint32_t>(q) : value + sign;
         }
@@ -210,11 +205,11 @@ namespace bloom_display
     }
 
     // mult rd, rs, rt (three-operand): LO / HI and rd the low word.
-    uint32_t mult(R5900Context *c, uint32_t a, uint32_t b)
+    uint32_t mult(R5900Context *ctx, uint32_t a, uint32_t b)
     {
         const int64_t r = static_cast<int64_t>(static_cast<int32_t>(a)) * static_cast<int64_t>(static_cast<int32_t>(b));
-        c->lo = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(r)));
-        c->hi = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(r >> 32)));
+        ctx->lo = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(r)));
+        ctx->hi = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(r >> 32)));
         return static_cast<uint32_t>(r);
     }
 
@@ -284,51 +279,51 @@ namespace bloom_display
         }
     }
 
-    void bloomDisplay(uint8_t *block, R5900Context *c, PS2Runtime *rt)
+    void bloomDisplay(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        const host_kit::Thread t{block, c, rt};
-        const uint32_t sp = t.get32(29) - 0x200u;
-        const G g{block, c, rt, sp};
+
+        const uint32_t sp = GPR_U32(ctx, 29) - 0x200u;
+        const G g{rdram, ctx, runtime, sp};
         // The prologue: s0..s7, fp, ra to the frame.
         for (int i = 0; i < 8; ++i)
-            g.put64(sp + 0x1B0u + 8u * i, t.get(16 + i));
-        g.put64(sp + 0x1F0u, t.get(30));
-        g.put64(sp + 0x1F8u, t.get(31));
-        t.set(29, sp);
+            g.put64(sp + 0x1B0u + 8u * i, GPR_U64(ctx, 16 + i));
+        g.put64(sp + 0x1F0u, GPR_U64(ctx, 30));
+        g.put64(sp + 0x1F8u, GPR_U64(ctx, 31));
+        SET_GPR_U32(ctx, 29, sp);
         g.s(16, 9u); // s0 = 9 (the records' log2 sizes)
 
         // ---- the records at sp + 0xb0 ----------------------------------------
         // R0: the draw buffer, 9 x 9, the screen's size.
         g.fput(0xB0u, 0u);
-        g.fput(0xB4u, g.call(S(0x30u))); // getDrawBufferAddressFBP
-        const uint32_t tbp = g.call(S(0x38u)); // getDrawBufferAddressTBP
+        g.fput(0xB4u, g.call(0x0109E2D0u)); // getDrawBufferAddressFBP
+        const uint32_t tbp = g.call(0x0109E2D8u); // getDrawBufferAddressTBP
         g.fput(0xBCu, 9u);
         g.fput(0xC0u, 9u);
         g.fput(0xB8u, tbp);
-        g.fput(0xC4u, g.call(S(0x48u))); // getDrawScreenWidth
-        g.fput(0xC8u, g.call(S(0x50u))); // getDrawScreenHeight
+        g.fput(0xC4u, g.call(0x0109E2E8u)); // getDrawScreenWidth
+        g.fput(0xC8u, g.call(0x0109E2F0u)); // getDrawScreenHeight
         // R1: the frame buffer's end, 9 x 9, the screen's size.
         g.fput(0xCCu, 0u);
-        g.fput(0xD0u, sra(g.call(S(0x5Cu)), 11)); // getFrameBufferSize >> 11
+        g.fput(0xD0u, sra(g.call(0x0109E2FCu), 11)); // getFrameBufferSize >> 11
         {
-            const uint32_t v = sra(g.call(S(0x68u)), 6);
+            const uint32_t v = sra(g.call(0x0109E308u), 6);
             g.fput(0xDCu, 9u);
             g.fput(0xD8u, 9u);
             g.fput(0xD4u, v);
         }
-        g.fput(0xE0u, g.call(S(0x7Cu)));
-        g.fput(0xE4u, g.call(S(0x84u)));
+        g.fput(0xE0u, g.call(0x0109E31Cu));
+        g.fput(0xE4u, g.call(0x0109E324u));
         // R2 .. R4: after it by the screen's size (w x h, mult).
         g.fput(0xE8u, 0u);
         uint64_t s0, s1;
         {
             // R2's fbp: (fbs >> 11) + (w x h >> 11).
-            s1 = g.call64(S(0x90u)); // getFrameBufferSize (s1 = v0)
+            s1 = g.call64(0x0109E330u); // getFrameBufferSize (s1 = v0)
             g.s(17, s1);
-            s0 = g.call64(S(0x98u)); // getDrawScreenWidth (s0 = v0)
+            s0 = g.call64(0x0109E338u); // getDrawScreenWidth (s0 = v0)
             g.s(16, s0);
-            const uint32_t h = g.call(S(0xA0u)); // getDrawScreenHeight
-            s0 = sx(mult(c, static_cast<uint32_t>(s0), h));
+            const uint32_t h = g.call(0x0109E340u); // getDrawScreenHeight
+            s0 = sx(mult(ctx, static_cast<uint32_t>(s0), h));
             s1 = sx(sra(static_cast<uint32_t>(s1), 11));
             s0 = sx(sra(static_cast<uint32_t>(s0), 11));
             s1 = sx(static_cast<uint32_t>(s1) + static_cast<uint32_t>(s0));
@@ -338,12 +333,12 @@ namespace bloom_display
         }
         {
             // R2's tbp: (fbs >> 6) + (w x h >> 6); 8 x 8, 0x100 square.
-            s1 = g.call64(S(0xB8u));
+            s1 = g.call64(0x0109E358u);
             g.s(17, s1);
-            s0 = g.call64(S(0xC0u));
+            s0 = g.call64(0x0109E360u);
             g.s(16, s0);
-            const uint32_t h = g.call(S(0xC8u));
-            s0 = sx(mult(c, static_cast<uint32_t>(s0), h));
+            const uint32_t h = g.call(0x0109E368u);
+            s0 = sx(mult(ctx, static_cast<uint32_t>(s0), h));
             s1 = sx(sra(static_cast<uint32_t>(s1), 6));
             g.fput(0x100u, 0x100u);
             g.fput(0xFCu, 0x100u);
@@ -357,27 +352,27 @@ namespace bloom_display
             g.fput(0x104u, 0u);
         }
         // R3 / R4 and R5: four blocks of the same shape (s0 = fbs, s1 = w x h).
-        struct Size
+        struct Block
         {
             uint32_t sites[3];
             int shift;
             uint32_t add;
         };
-        const Size blocks[4] = {
-            {{S(0xFCu), S(0x104u), S(0x10Cu)}, 11, 0x20u},  // R3 fbp
-            {{S(0x128u), S(0x130u), S(0x138u)}, 6, 0x400u},  // R3 tbp
-            {{S(0x170u), S(0x178u), S(0x180u)}, 11, 0x28u},  // R4 fbp
-            {{S(0x19Cu), S(0x1A4u), S(0x1ACu)}, 6, 0x500u},  // R4 tbp
+        const Block blocks[4] = {
+            {{0x0109E39Cu, 0x0109E3A4u, 0x0109E3ACu}, 11, 0x20u},  // R3 fbp
+            {{0x0109E3C8u, 0x0109E3D0u, 0x0109E3D8u}, 6, 0x400u},  // R3 tbp
+            {{0x0109E410u, 0x0109E418u, 0x0109E420u}, 11, 0x28u},  // R4 fbp
+            {{0x0109E43Cu, 0x0109E444u, 0x0109E44Cu}, 6, 0x500u},  // R4 tbp
         };
         for (int i = 0; i < 4; ++i)
         {
-            const Size &k = blocks[i];
+            const Block &k = blocks[i];
             s0 = g.call64(k.sites[0]); // getFrameBufferSize (s0 = v0)
             g.s(16, s0);
             s1 = g.call64(k.sites[1]); // getDrawScreenWidth (s1 = v0)
             g.s(17, s1);
             const uint32_t h = g.call(k.sites[2]); // getDrawScreenHeight
-            s1 = sx(mult(c, static_cast<uint32_t>(s1), h));
+            s1 = sx(mult(ctx, static_cast<uint32_t>(s1), h));
             s0 = sx(sra(static_cast<uint32_t>(s0), k.shift));
             s1 = sx(sra(static_cast<uint32_t>(s1), k.shift));
             s0 = sx(static_cast<uint32_t>(s0) + static_cast<uint32_t>(s1));
@@ -417,60 +412,60 @@ namespace bloom_display
             }
         }
         // The block copy to sp + 0 (5 x 0x20 bytes, then 8 by ldl / ldr).
-        std::memcpy(block + (sp & PS2_RAM_MASK), block + ((sp + 0xB0u) & PS2_RAM_MASK), 0xA8u);
+        std::memcpy(rdram + (sp & PS2_RAM_MASK), rdram + ((sp + 0xB0u) & PS2_RAM_MASK), 0xA8u);
 
         // ---- the eased values ------------------------------------------------
-        ease(g, D(0x958u), D(0x9F0u));
-        ease(g, D(0x95Cu), D(0x9F4u));
-        ease(g, D(0x960u), D(0x9F8u));
-        ease(g, D(0x954u), D(0x9FCu));
-        ease(g, D(0x950u), D(0x9ECu));
-        ease(g, D(0x94Cu), D(0x9DCu));
+        ease(g, 0x0118C0A8u, 0x0118C140u);
+        ease(g, 0x0118C0ACu, 0x0118C144u);
+        ease(g, 0x0118C0B0u, 0x0118C148u);
+        ease(g, 0x0118C0A4u, 0x0118C14Cu);
+        ease(g, 0x0118C0A0u, 0x0118C13Cu);
+        ease(g, 0x0118C09Cu, 0x0118C12Cu);
 
         // ---- layer 0x14 ------------------------------------------------------
         g.s(22, kTemporal); // s6
         g.s(18, 0x800u);    // s2
-        g.s(4, 0x14u);
-        g.call(S(0x460u)); // iosDlPushLayer(0x14)
-        g.call(S(0x468u)); // gsRegBegin
-        g.gs(S(0x474u), 0x42u, 0x44u);
-        g.gs(S(0x480u), 0x4Au, 0u);
+        SET_GPR_U64(ctx, 4, 0x14u);
+        g.call(0x0109E700u); // iosDlPushLayer(0x14)
+        g.call(0x0109E708u); // gsRegBegin
+        g.gs(0x0109E714u, 0x42u, 0x44u);
+        g.gs(0x0109E720u, 0x4Au, 0u);
         g.s(20, kClearColour); // s4
-        g.gs(S(0x49Cu), 0x3Bu, (static_cast<uint64_t>(0x80u) << 32) | 0x80u);
-        g.gs(S(0x4A8u), 0x14u, 0x60u);
-        g.gs(S(0x4B4u), 0x49u, 0u);
-        g.gs(S(0x4C4u), 0x47u, 0x31001u);
+        g.gs(0x0109E73Cu, 0x3Bu, (static_cast<uint64_t>(0x80u) << 32) | 0x80u);
+        g.gs(0x0109E748u, 0x14u, 0x60u);
+        g.gs(0x0109E754u, 0x49u, 0u);
+        g.gs(0x0109E764u, 0x47u, 0x31001u);
         // The mask on R1: cleared, then the far-Z sprite in the mask colour.
-        g.gs(S(0x4F4u), 0x4Cu, g.frame(R1));
-        g.gs(S(0x534u), 0x18u, g.xyOffset(R1));
-        g.gs(S(0x558u), 0x40u, g.scissor(R1));
+        g.gs(0x0109E794u, 0x4Cu, g.frame(R1));
+        g.gs(0x0109E7D4u, 0x18u, g.xyOffset(R1));
+        g.gs(0x0109E7F8u, 0x40u, g.scissor(R1));
         if (kClearColour != 0u)
-            g.clear(S(0x590u), R1, kWhite, kClearColour);
-        g.gs(S(0x5A0u), 0x47u, 0x51001u);
+            g.clear(0x0109E830u, R1, kWhite, kClearColour);
+        g.gs(0x0109E840u, 0x47u, 0x51001u);
         {
             const uint64_t frame = g.frame(R1);
             g.s(17, kMaskColour);           // s1
             const uint64_t z = sx(g.u32(kMaskZ) + 1u); // s0
             g.s(16, z);
-            g.gs(S(0x5E4u), 0x4Cu, frame);
-            g.gs(S(0x624u), 0x18u, g.xyOffset(R1));
-            g.gs(S(0x648u), 0x40u, g.scissor(R1));
+            g.gs(0x0109E884u, 0x4Cu, frame);
+            g.gs(0x0109E8C4u, 0x18u, g.xyOffset(R1));
+            g.gs(0x0109E8E8u, 0x40u, g.scissor(R1));
             if (kMaskColour != 0u)
-                g.clear(S(0x67Cu), R1, z, kMaskColour);
+                g.clear(0x0109E91Cu, R1, z, kMaskColour);
         }
-        g.s(23, D(0x48B0u)); // s7
-        g.gs(S(0x690u), 0x47u, 0x31001u);
+        g.s(23, 0x01190000u); // s7
+        g.gs(0x0109E930u, 0x47u, 0x31001u);
 
         // The three shrink passes R1 -> R2 -> R3 -> R4 (position 0).
         g.s(16, kPositions);  // s0
         g.s(21, kCopyColour); // s5
         auto none = [] {};
-        pass(g, {0u, R1, R2, 0xC0u, {S(0x740u), S(0x780u), S(0x7A4u), S(0x7DCu), S(0x828u), S(0x850u)}, kClearColour},
+        pass(g, {0u, R1, R2, 0xC0u, {0x0109E9E0u, 0x0109EA20u, 0x0109EA44u, 0x0109EA7Cu, 0x0109EAC8u, 0x0109EAF0u}, kClearColour},
              [&] { g.s(17, kTex0Tcc); }, none); // s1 = 0x8000 << 19
-        pass(g, {0u, R2, R3, 0xF0u, {S(0x8F4u), S(0x934u), S(0x958u), S(0x990u), S(0x9D4u), S(0x9FCu)}, kClearColour}, none, none);
-        pass(g, {0u, R3, R4, 0x120u, {S(0xAA0u), S(0xAE0u), S(0xB04u), S(0xB3Cu), S(0xB80u), S(0xBA8u)}, kClearColour}, none, none);
+        pass(g, {0u, R2, R3, 0xF0u, {0x0109EB94u, 0x0109EBD4u, 0x0109EBF8u, 0x0109EC30u, 0x0109EC74u, 0x0109EC9Cu}, kClearColour}, none, none);
+        pass(g, {0u, R3, R4, 0x120u, {0x0109ED40u, 0x0109ED80u, 0x0109EDA4u, 0x0109EDDCu, 0x0109EE20u, 0x0109EE48u}, kClearColour}, none, none);
 
-        // The temporal blend (D(0x9DCu), eased above): last frame's R5 into R4.
+        // The temporal blend (0x118c12c, eased above): last frame's R5 into R4.
         if (g.u32(kTemporal + 0xCu) != 0u)
         {
             const uint32_t w5 = g.fw(R5 + kW), h5 = g.fw(R5 + kH);
@@ -488,26 +483,26 @@ namespace bloom_display
             g.copy64(0x160u, 0x170u);
             g.copy64(0x168u, 0x178u);
             // FRAME_1 on R4 (no psm term).
-            g.gs(S(0xC3Cu), 0x4Cu, g.lw(R4 + kFbp) | ((sx(sra(w4, 6)) & 0x3Fu) << 16));
-            g.gs(S(0xC7Cu), 0x18u, g.xyOffset(R4));
-            g.gs(S(0xCA0u), 0x40u, g.scissor(R4));
-            g.gs(S(0xCE0u), 6u, g.tex0(R5, true));
+            g.gs(0x0109EEDCu, 0x4Cu, g.lw(R4 + kFbp) | ((sx(sra(w4, 6)) & 0x3Fu) << 16));
+            g.gs(0x0109EF1Cu, 0x18u, g.xyOffset(R4));
+            g.gs(0x0109EF40u, 0x40u, g.scissor(R4));
+            g.gs(0x0109EF80u, 6u, g.tex0(R5, true));
             const uint64_t s3 = sx(sp + 0x140u);
             g.s(19, s3);
-            g.spriteTex(S(0xD0Cu), g.lw(0x160u), g.lw(0x164u), g.lw(0x168u), g.lw(0x16Cu), s3, kTemporal, 1u);
+            g.spriteTex(0x0109EFACu, g.lw(0x160u), g.lw(0x164u), g.lw(0x168u), g.lw(0x16Cu), s3, kTemporal, 1u);
             // R4 shrunk into R5.
-            pass(g, {0u, R4, R5, 0x190u, {S(0xDB0u), S(0xDF0u), S(0xE14u), S(0xE4Cu), S(0xE9Cu), S(0xEC8u)}, kClearColour},
+            pass(g, {0u, R4, R5, 0x190u, {0x0109F050u, 0x0109F090u, 0x0109F0B4u, 0x0109F0ECu, 0x0109F13Cu, 0x0109F168u}, kClearColour},
                  [&] {
-                     g.s(30, D(0x48B0u)); // fp
+                     g.s(30, 0x01190000u); // fp
                      g.s(16, kBlur[0]);    // s0
                  },
                  [&] { g.s(18, kBlur[2]); }); // s2
             // 12 shifted copies of R5 into R4.
             const uint64_t colours[3] = {kBlur[0], kBlur[1], kBlur[2]};
-            blur(g, S(0xEFCu), 0x160u, s3, colours, [&] { g.s(17, kBlur[1]); }); // s1
+            blur(g, 0x0109F19Cu, 0x160u, s3, colours, [&] { g.s(17, kBlur[1]); }); // s1
         }
         else
-            g.s(30, D(0x48B0u)); // fp
+            g.s(30, 0x01190000u); // fp
 
         // R4 -> R3 at position 8.
         {
@@ -529,7 +524,7 @@ namespace bloom_display
             g.copy64(0x178u, 0x188u);
             g.copy64(0x170u, 0x180u);
         }
-        pass(g, {8u, R4, R3, 0x190u, {S(0x1210u), S(0x1250u), S(0x1274u), S(0x12ACu), S(0x1304u), S(0x1338u)}, kClearColour},
+        pass(g, {8u, R4, R3, 0x190u, {0x0109F4B0u, 0x0109F4F0u, 0x0109F514u, 0x0109F54Cu, 0x0109F5A4u, 0x0109F5D8u}, kClearColour},
              [&] {
                  g.s(23, kTex0Tcc); // s7
                  g.s(17, kBlur[0]); // s1
@@ -540,13 +535,13 @@ namespace bloom_display
         {
             const uint64_t uv = sx(sp + 0x160u);
             const uint64_t colours[3] = {kBlur[0], kBlur[1], kBlur[2]};
-            blur(g, S(0x1368u), 0x170u, uv, colours, [&] { g.s(16, uv); }); // s0
+            blur(g, 0x0109F608u, 0x170u, uv, colours, [&] { g.s(16, uv); }); // s0
         }
         // R3 -> R2 at position 8.
-        pass(g, {8u, R3, R2, 0x180u, {S(0x15F0u), S(0x1630u), S(0x1654u), S(0x168Cu), S(0x16D0u), S(0x16FCu)}, kClearColour}, none, none);
-        g.call(S(0x1704u)); // gsRegEnd
-        g.call(S(0x170Cu)); // iosSetRootDC
-        g.call(S(0x1714u)); // gsRegBegin
+        pass(g, {8u, R3, R2, 0x180u, {0x0109F890u, 0x0109F8D0u, 0x0109F8F4u, 0x0109F92Cu, 0x0109F970u, 0x0109F99Cu}, kClearColour}, none, none);
+        g.call(0x0109F9A4u); // gsRegEnd
+        g.call(0x0109F9ACu); // iosSetRootDC
+        g.call(0x0109F9B4u); // gsRegBegin
 
         // The add of R2 over the screen (R0's size).
         {
@@ -565,22 +560,22 @@ namespace bloom_display
             g.copy64(0x188u, 0x198u);
             g.copy64(0x180u, 0x190u);
         }
-        g.gs(S(0x1794u), 0x47u, 0x31001u);
-        g.gs(S(0x17A0u), 0x42u, 0x48u);
-        g.gs(S(0x17E0u), 6u, g.tex0(R2, true));
-        g.spriteTex(S(0x180Cu), g.lw(0x180u), g.lw(0x184u), g.lw(0x188u), g.lw(0x18Cu), sx(sp + 0x170u), kAddColour, 1u);
-        g.gs(S(0x181Cu), 0x47u, 0x5100Du);
-        g.call(S(0x1824u)); // gsRegEnd
-        g.call(S(0x182Cu)); // iosDlPopLayer
+        g.gs(0x0109FA34u, 0x47u, 0x31001u);
+        g.gs(0x0109FA40u, 0x42u, 0x48u);
+        g.gs(0x0109FA80u, 6u, g.tex0(R2, true));
+        g.spriteTex(0x0109FAACu, g.lw(0x180u), g.lw(0x184u), g.lw(0x188u), g.lw(0x18Cu), sx(sp + 0x170u), kAddColour, 1u);
+        g.gs(0x0109FABCu, 0x47u, 0x5100Du);
+        g.call(0x0109FAC4u); // gsRegEnd
+        g.call(0x0109FACCu); // iosDlPopLayer
 
         // The epilogue: the saved registers back; v0 / v1 as iosDlPopLayer left them.
         for (int i = 0; i < 8; ++i)
-            g.s(16 + i, g.u64(sp + 0x1B0u + 8u * i));
-        g.s(30, g.u64(sp + 0x1F0u));
-        g.s(31, g.u64(sp + 0x1F8u));
-        t.set(29, sp + 0x200u);
-        c->pc = t.get32(31);
+            SET_GPR_U64(ctx, 16 + i, g.u64(sp + 0x1B0u + 8u * i));
+        SET_GPR_U64(ctx, 30, g.u64(sp + 0x1F0u));
+        SET_GPR_U64(ctx, 31, g.u64(sp + 0x1F8u));
+        SET_GPR_U32(ctx, 29, sp + 0x200u);
+        sotc_decomp::returnTo(ctx);
     }
 }
 
-SOTC_DECOMP_FUNCTION(0x0109E2A0u, manager_sub_0109E2A0, bloom_display::bloomDisplay);
+SOTC_DECOMP_FUNCTION(0x0109E2A0u, manager_sub_0109E2A0, decomp_hot48a::bloomDisplay);
