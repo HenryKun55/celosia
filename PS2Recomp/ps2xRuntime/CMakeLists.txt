@@ -653,9 +653,10 @@ foreach(PS2X_SOURCE IN LISTS RUNNER_SRC_FILES)
         set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
     endif()
     # Round NB1 (nb_*.cpp, tools/nb_decomp.py): translation units of their own; the game's data is one memory block read through many
-    # types, and its integers wrap.
+    # types, and its integers wrap. Round ZL12 (docs/decomp_zl12.md): -frounding-math, no compile-time folding of an inexact float operation
+    # in round to nearest (the recompiled body computes it at run time in the thread's rounding mode).
     if(PS2X_SOURCE MATCHES "/overrides/nb_[^/]*\\.cpp$")
-        set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON COMPILE_OPTIONS "-fno-strict-aliasing;-fwrapv;-ffp-contract=off")
+        set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON COMPILE_OPTIONS "-fno-strict-aliasing;-fwrapv;-ffp-contract=off;-frounding-math")
     endif()
     # Round A1's recorder (a1_record.cpp, a tool): a translation unit of its own, so the unity batches stay main's.
     if(PS2X_SOURCE MATCHES "/overrides/a1_record\\.cpp$")
@@ -1176,7 +1177,8 @@ if(PS2X_IS_VITA)
             set_source_files_properties(${PS2X_SOURCE} PROPERTIES COMPILE_OPTIONS "${PS2X_LIFTED_SOURCE_OPTS}")
         elseif(PS2X_SOURCE MATCHES "/overrides/nb_[^/]*\\.cpp$")
             # round NB3: the natives keep NB1's flags (the game's memory is one block read through many types, its integers wrap)
-            set_source_files_properties(${PS2X_SOURCE} PROPERTIES COMPILE_OPTIONS "${PS2X_VITA_OVERRIDE_OPTS};-fno-strict-aliasing;-fwrapv;-ffp-contract=off")
+            # (round ZL12: and -frounding-math)
+            set_source_files_properties(${PS2X_SOURCE} PROPERTIES COMPILE_OPTIONS "${PS2X_VITA_OVERRIDE_OPTS};-fno-strict-aliasing;-fwrapv;-ffp-contract=off;-frounding-math")
         elseif(PS2X_SOURCE MATCHES "/overrides/[^/]*\\.cpp$")
             set_source_files_properties(${PS2X_SOURCE} PROPERTIES COMPILE_OPTIONS "${PS2X_VITA_OVERRIDE_OPTS}")
         elseif(PS2X_SOURCE MATCHES "vu1rec_[^/]*\\.cpp$")

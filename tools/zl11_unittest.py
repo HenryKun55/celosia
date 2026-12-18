@@ -296,6 +296,12 @@ def main():
         # round ZL6 (docs/decomp_zl6.md section 3): NBUT_COV=1 builds the natives' units with clang's source coverage (their branches
         # walked: tools/zl6_cov.py reads the run's default.profraw with llvm-profdata / llvm-cov)
         cov = ['-fprofile-instr-generate', '-fcoverage-mapping'] if COV and re.search(r'nb_native_\d+\.cpp$', src) else []
+        # round ZL12 (docs/decomp_zl12.md section 2): the natives' units with -frounding-math, as the release's nb_*.cpp are since ZL12
+        # (PS2Recomp/ps2xRuntime/CMakeLists.txt): no compile-time folding of an inexact float operation in round to nearest (the thread
+        # rounds toward zero; set_parameter_camera_target_visible_angle_manager(p, 15, 180.0f, 2.0f) folded 180 * 0.017453292 to
+        # 0x40490FDB, the recompiled body computes 0x40490FDA). NBUT_RMATH=0: without it, as before ZL12
+        if os.environ.get('NBUT_RMATH', '1') != '0' and re.search(r'(nb_native_\d+|ut_main)\.cpp$', src):
+            cov = cov + ['-frounding-math']
         r = subprocess.run(['nice', 'clang++'] + FLAGS + cov + [o, '-c', src, '-o', obj] + (['-Druntime=((UtRt*)runtime_)'] if False else []), capture_output=True, text=True)
         return '%s\n%s' % (src, '\n'.join([l for l in r.stderr.split('\n') if 'error' in l][:8])) if r.returncode else None
     with ThreadPoolExecutor(a.jobs) as ex:
@@ -511,7 +517,8 @@ static void loadElf(const char *path, uint8_t *ram)
         uint32_t p[8];
         std::fseek(f, ph + 32 * i, SEEK_SET); std::fread(p, 4, 8, f);
         if (p[0] == 1) { std::fseek(f, p[1], SEEK_SET); std::fread(ram + p[2], 1, p[4], f); }
-        static const bool code = [] { const char *e = std::getenv("NBUT_CODE"); return !(e && e[0] == '0'); }(); // (round ZL12)
+        // (round ZL12) only for recorded calls (NBUT_REC2): the overlay is one buffer, outside the synthetic cases' saved / restored image
+        static const bool code = [] { const char *e = std::getenv("NBUT_CODE"), *r = std::getenv("NBUT_REC2"); return r && r[0] && !(e && e[0] == '0'); }();
         if (code && p[0] == 1 && (p[6] & 1) && g_codeN < 16)
         {
             if (!g_code) g_code = (uint8_t *)std::calloc(1, kRam);
