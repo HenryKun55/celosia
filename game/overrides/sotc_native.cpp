@@ -1449,7 +1449,7 @@ namespace sotc_native
     // Round SG1 (docs/decomp_sg1.md): a texture drawn with the palette the GS is given, not the file's. Each texture's state
     // block B (header +0xc, made by manager_sub_010A8E38 at texInitialize) holds a working copy of the CLUT (B +0x40, copied
     // from the file's) and the palette in use (B +0xc: the working copy, unless texAnim animates the palette), which
-    // texTransResolve uploads with the texture (decomp_hot46f.cpp: D +4, the CLUT's pixels). texScaleClutAlpha / texScaleClut
+    // texTransResolve uploads with the texture (tex_records.cpp: D +4, the CLUT's pixels). texScaleClutAlpha / texScaleClut
     // and their ByName forms write the working copy: the colossi's vital-point sigils (SCRCharaInitBossWork sets their
     // alpha to 0; SCRExecBossPreProcess scales it every frame by getWeakPointEffectIntensity, which the sword's light on
     // the point and Wander's nearness raise, and flashes it when the point breaks), the colossi's eye colour
@@ -3647,17 +3647,16 @@ namespace sotc_native
         constexpr size_t kTuningCount = sizeof(kTuningFlags) / sizeof(kTuningFlags[0]);
         static int tuningAt[kTuningCount];
         // The decomp rounds' subsystem switches (sotc_decomp.h's table).
-        static const char *const switchNames[sotc_decomp::kSwitchCount] = {"camcoll", "collprobe", "motion", "leaves", "hotlist", "hotlist44", "hotlist46", "hotlist47", "scriptvm", "isys", "hotlist48", "fastnative", "fastnative2", "fastnative3", "coll63", "tex64", "walk67", "pref69", "coll71", "seg80", "pose82", "walk83", "probe84", "join95", "draw95", "links97", "path97", "plan97", "walk101", "skin101", "leaf101", "obj101", "sw102", "solid103", "grp106", "ai106", "coll115", "glv117", "sym120", "heap120", "cloth122", "quat122", "keys122", "obj125", "scroll127", "geo126", "imm128", "pf134", "clip134", "key136", "euler136", "pf135", "sub139", "rnd139", "gc139", "sort140", "quad140", "pf141", "pfc141", "liftd1", "liftd2", "liftd3", "liftd4", "liftd5", "liftd6", "liftd7", "liftd8", "liftd9", "liftd10", "liftd11", "liftd12", "liftd13", "liftd14", "liftd15", "liftd16", "liftd17", "liftd18", "liftd20", "liftalt", "s2coll", "s3chara", "a9cmp", "s4disp", "a9sweep", "s6coll", "s9rt", "s10draw", "s11rt", "s21light", "n5sched", "n3direct", "r1sort", "n6nochk", "n4native", "dc1mot", "a1typed", "a2typed", "a3typed", "a4typed", "a5typed", "a6typed", "a7typed", "a8typed", "a9typed", "a10typed", "a11typed", "d1native", "w2"};
+        static const char *const switchNames[sotc_decomp::kSwitchCount] = {"camcoll", "collprobe", "motion", "leaves", "hotlist", "hotlist44", "hotlist46", "hotlist47", "scriptvm", "isys", "hotlist48", "fastnative", "fastnative2", "fastnative3", "coll63", "tex64", "walk67", "pref69", "coll71", "seg80", "pose82", "walk83", "probe84", "join95", "draw95", "links97", "path97", "plan97", "walk101", "skin101", "leaf101", "obj101", "sw102", "solid103", "grp106", "ai106", "coll115", "sym120", "heap120", "quat122", "obj125", "scroll127", "geo126", "pf134", "pf135", "sub139", "rnd139", "gc139", "sort140", "pf141", "pfc141", "liftd1", "liftd2", "liftd3", "liftd4", "liftd5", "liftd6", "liftd7", "liftd8", "liftd9", "liftd10", "liftd11", "liftd12", "liftd13", "liftd14", "liftd15", "liftd16", "liftd17", "liftd18", "liftd20", "liftalt", "s2coll", "s3chara", "a9cmp", "s4disp", "a9sweep", "s6coll", "s9rt", "s10draw", "s11rt", "n5sched", "n3direct", "r1sort", "n6nochk", "n4native", "dc1mot", "a1typed", "a2typed", "a3typed", "a4typed", "a5typed", "a6typed", "a7typed", "a8typed", "a9typed", "a10typed", "a11typed", "d1native", "w2"};
         static int switchAt[sotc_decomp::kSwitchCount];
         static bool switchStart[sotc_decomp::kSwitchCount];
         static int layerAt[32];
-        static int sblurLazyAt = -1, dmaAsyncAt = -1, mdsLaneAt = -1, lazySnapAt = -1, sacAllAt = -1, laneHelpAt = -1, r74AllAt = -1, log76At = -1, r80AllAt = -1, r82AllAt = -1, r83AllAt = -1, r84AllAt = -1, r86AllAt = -1, r87AllAt = -1, newDirAt = -1, aud90vAt = -1, aud90cAt = -1, r90AllAt = -1, chunk90At = -1, flush90At = -1, r91AllAt = -1, r92AllAt = -1, r93AllAt = -1, r94AllAt = -1, r94OnAt = -1, r95AllAt = -1, r98AllAt = -1, keep99At = -1, r97AllAt = -1, sblur100At = -1, r100AllAt = -1, r101AllAt = -1, fmt102At = -1, r102AllAt = -1, r103AllAt = -1, char104At = -1, r104AllAt = -1, r106AllAt = -1, r120AllAt = -1, r117AllAt = -1;
+        static int sblurLazyAt = -1, dmaAsyncAt = -1, mdsLaneAt = -1, lazySnapAt = -1, sacAllAt = -1, laneHelpAt = -1, r74AllAt = -1, log76At = -1, r80AllAt = -1, r82AllAt = -1, r83AllAt = -1, r84AllAt = -1, r86AllAt = -1, r87AllAt = -1, newDirAt = -1, aud90vAt = -1, aud90cAt = -1, r90AllAt = -1, chunk90At = -1, flush90At = -1, r91AllAt = -1, r92AllAt = -1, r93AllAt = -1, r94AllAt = -1, r94OnAt = -1, r95AllAt = -1, r98AllAt = -1, keep99At = -1, r97AllAt = -1, sblur100At = -1, r100AllAt = -1, r101AllAt = -1, fmt102At = -1, r102AllAt = -1, r103AllAt = -1, char104At = -1, r104AllAt = -1, r106AllAt = -1, r120AllAt = -1;
         static int r119AllAt = -1; // round 119
         static int r122AllAt = -1; // round 122
         static int r125AllAt = -1; // round 125
         static int r127AllAt = -1; // round 127
         static int r126AllAt = -1; // round 126
-        static int r128AllAt = -1; // round 128
         static int sg2q139At = -1; // round 139: the sound driver's status request without the mixer's lock wait
         static int rpc139At = -1, sem139At = -1; // round 139: the runtime's switches (ps2_stats.h stat139)
         static int r139AllAt = -1;                // round 139: the round's six switches off together
@@ -3717,12 +3716,10 @@ namespace sotc_native
             r101AllAt = indexOf("r101all"); // round 101: the collision rewrites off together
             r103AllAt = indexOf("r103all"); // round 103: the display path's PS2-only layers back on together
             r106AllAt = indexOf("r106all"); // round 106: the scripts' subsystems' A9 rewrites off together
-            r117AllAt = indexOf("r117all"); // round 117: the particle frame's rewrites off together
             r120AllAt = indexOf("r120all"); // round 120: the symbol resolution and the heap allocator natives off together
             r119AllAt = indexOf("r119all"); // round 119: the collision slices 2-3 off together
             r125AllAt = indexOf("r125all"); // round 125: the native collision object system's switches off together
             r127AllAt = indexOf("r127all"); // round 127: the display path's switches off together
-            r128AllAt = indexOf("r128all"); // round 128: the immediate quads / texreset switches off together
             r122AllAt = indexOf("r122all"); // round 122: the characters' host rewrites off together
             r126AllAt = indexOf("r126all"); // round 126: the camera / control rewrites off together
             r98AllAt = indexOf("r98all"); // round 98: the round's GPU switches (at98, ...) off together
@@ -3791,9 +3788,9 @@ namespace sotc_native
             for (int i : {static_cast<int>(sotc_decomp::kSolid103)})
                 if (isOffAt(r103AllAt) || switchAt[i] < 0)
                     sotc_decomp::setSwitch(i, isOffAt(r103AllAt) ? false : switchStart[i]);
-        // Round 122: `r122all` the round's switches (gaze122, cloth122, quat122, keys122) off in its windows.
+        // Round 122: `r122all` the round's switches (gaze122, quat122; cloth122 / keys122 removed in NB42) off in its windows.
         if (r122AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kCloth122), static_cast<int>(sotc_decomp::kQuat122), static_cast<int>(sotc_decomp::kKeys122)})
+            for (int i : {static_cast<int>(sotc_decomp::kQuat122)})
                 if (isOffAt(r122AllAt) || switchAt[i] < 0)
                     sotc_decomp::setSwitch(i, isOffAt(r122AllAt) ? false : switchStart[i]);
         // Round 125: `r125all` the round's switches (obj125) off in its windows.
@@ -3811,21 +3808,11 @@ namespace sotc_native
             for (int i : {static_cast<int>(sotc_decomp::kGeo126)})
                 if (isOffAt(r126AllAt) || switchAt[i] < 0)
                     sotc_decomp::setSwitch(i, isOffAt(r126AllAt) ? false : switchStart[i]);
-        // Round 128: `r128all` the round's switches (imm128, texr128) off in its windows.
-        if (r128AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kImm128)})
-                if (isOffAt(r128AllAt) || switchAt[i] < 0)
-                    sotc_decomp::setSwitch(i, isOffAt(r128AllAt) ? false : switchStart[i]);
         // Round 106: `r106all` the round's switches (grp106, oan106, ai106) off in its windows.
         if (r106AllAt >= 0)
             for (int i : {static_cast<int>(sotc_decomp::kGrp106), static_cast<int>(sotc_decomp::kAi106)})
                 if (isOffAt(r106AllAt) || switchAt[i] < 0)
                     sotc_decomp::setSwitch(i, isOffAt(r106AllAt) ? false : switchStart[i]);
-        // Round 117: `r117all` the round's switches (pkt117, glv117, draw117, leaf117) off in its windows.
-        if (r117AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kGlv117)})
-                if (isOffAt(r117AllAt) || switchAt[i] < 0)
-                    sotc_decomp::setSwitch(i, isOffAt(r117AllAt) ? false : switchStart[i]);
         // Round 120: `r120all` the round's switches (sym120, heap120) off in its windows.
         if (r120AllAt >= 0)
             for (int i : {static_cast<int>(sotc_decomp::kSym120), static_cast<int>(sotc_decomp::kHeap120)})
@@ -7348,7 +7335,7 @@ namespace sotc_native
         g_glEnd(rdram, ctx, runtime);
     }
 
-    // ---- Round 128 (SOTC_IMM128, default on; A/B `imm128`, `r128all`): an
+    // ---- Round 128 (always on since NB39: haze_strips.cpp): an
     // immediate-mode primitive (glBegin .. glEnd) whose GS pairs were made in
     // host memory, fed to the 2D assembler as glEndHook feeds the packet's:
     // the same frame sync and join, the layer glBegin would have pushed (its
@@ -13680,7 +13667,7 @@ namespace sotc_native
         }
     }
     bool s10LaneSkipsCache() { return s10draw::laneSkipsCache(); }
-    // Part `texture` (bit 1): texTransRequest (decomp_isys48.cpp) without its GS upload request (the packets, the
+    // Part `texture` (bit 1): texTransRequest (isys_objects.cpp) without its GS upload request (the packets, the
     // owner count, the layer's request list: texTransResolve's input, GS VRAM only); its hook's note and the lock stay.
     bool s10TexRequestLean()
     {
@@ -13692,7 +13679,7 @@ namespace sotc_native
         ++s10draw::g_stats.texLean;
         return true;
     }
-    // Part `lockonce` (bit 2): texTransRequest's lock once per texture per buffer build (decomp_isys48.cpp), on the
+    // Part `lockonce` (bit 2): texTransRequest's lock once per texture per buffer build (isys_objects.cpp), on the
     // game thread only (its table is the game thread's: the caller tests sotc_decomp::onWorkerLane).
     bool s10LockOnce() { return (s10draw::g_cfg.parts & 4u) != 0u; }
     void s10LockSkipped() { ++s10draw::g_stats.lockSkipped; }
@@ -13930,13 +13917,9 @@ namespace s4disp
 {
     void install(PS2Runtime &runtime);
 }
-namespace decomp_collcensus
+namespace decomp_collision
 {
-    void install(PS2Runtime &runtime);
-}
-namespace decomp_readcensus
-{
-    void install(PS2Runtime &runtime);
+    extern bool g_statsOn;
 }
 namespace decomp_tex64
 {
@@ -13955,8 +13938,7 @@ namespace s8cloth
 // After sotc_decomp::install (the natives at these addresses wrapped too).
 void installSotcNativeLate(PS2Runtime &runtime)
 {
-    decomp_collcensus::install(runtime); // round 63, SOTC_COLL_CENSUS=1
-    decomp_readcensus::install(runtime); // round 64, SOTC_READ_CENSUS=<subsystem> (the Mac)
+    decomp_collision::g_statsOn = ps2_diag::env("SOTC_COLLISION_STATS") != nullptr; // (after the Vita's env.txt; NB42: the round 63 / 64 censuses deleted)
     a1record::install(runtime);          // round A1, SOTC_A1_RECORD=1 (the Mac)
     decomp_tex64::install(runtime);      // round 64: texReset's loop's join sites
     sotc_worker::install(runtime);       // round 91: the guest worker's join sites (the particle / wind module, the loader, the heap's moves)

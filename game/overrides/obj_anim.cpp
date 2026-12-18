@@ -30,11 +30,12 @@
 //     vf9 / vf10 / vf18 where it left them (nb_abi: the callers read vf5.yzw / vf6.w / vf7.w / vf8.w / vf9.w / vf10.yzw /
 //     vf18.yzw after these functions). Not written (read by nothing: nb_abi's IN sets of every callee and the callers'
 //     reads; tools/nb32kit/cfc1scan.py: no code reads the FPU / VU0 flags): the FPU temporaries f0-f2, fcr31, vf4 /
-//     vf11-vf17, ACC, Q, the VU0 status.
-// Proof: tools/nb34_objanim_check.py (the old bodies against these, docs/decomp_nb34.md).
+//     vf11-vf17, ACC, Q, the VU0 status. (NB40: ExecObjectAnimation's channel shortcuts, below, write f0 / fcr31 and the
+//     VU0 registers / ACC as round Y3's y3_objanim.cpp did: the release ran them.)
+// Proof: tools/nb34_objanim_check.py (the old bodies against these, docs/decomp_nb34.md); NB40's fold of y3_objanim.cpp:
+// tools/nb40_objanim_check.py.
 #include "host_kit.h"
-#include "sotc_p2.h"
-#include "y3_objanim.h"
+#include "key_sample.h"
 #include "t4b_hooks.h"
 #include "partclock_exact.h" // round NB20: the part callees 01107220 / 01103AE8 exact
 
@@ -42,12 +43,21 @@
 
 #include <cstddef>
 
+namespace gb8d
+{
+    extern const PS2Runtime::RecompiledFunction kDamageGeoNative; // game/overrides/gb8_native.cpp: &damageGeo
+}
+
 namespace key_sample
 {
     void keyVec3(uint8_t *block, R5900Context *c, PS2Runtime *rt);
     void posKeyLerp(uint8_t *block, R5900Context *c, PS2Runtime *rt);
     void optionNodeSample(uint8_t *block, R5900Context *c, PS2Runtime *rt);
     void objectAnimSample(uint8_t *block, R5900Context *c, PS2Runtime *rt);
+}
+namespace geo_kick
+{
+    void kick(uint8_t *block, R5900Context *c, PS2Runtime *rt);
 }
 
 namespace obj_anim
@@ -144,15 +154,541 @@ namespace obj_anim
     // A channel record's type 15-28 or 32-35: animated even without a target.
     inline bool animatedWithoutTarget(int32_t type) { return (type >= 15 && type < 29) || (type >= 32 && type < 36); }
 
+    // ---- ExecObjectAnimation's channel shortcuts (round Y3's y3_objanim.cpp, folded in here at NB40) ------------------
+    // Per channel the walk's general path is two guest calls through the tables: the sampler (GetObjectAnimationFloatFrame:
+    // its 0xd0-byte frame, the table walk) and the kick (manager_sub_01108960: its 0x480-byte frame, nine callee-saved
+    // registers stored around its guest calls). On the ride almost every channel is the world's global light animation
+    // (kick cases 23-26) or a plain sampler case; for those the walk does the work here:
+    //   - the sample: a plain case's evaluator called with the registers the sampler's prologue and case leave for it; the
+    //     option-node cases (flags / alpha) with their tails; the vec3 blend (sampler case 0x10b16c8) on host vectors with
+    //     key_sample.h's cores (when its pointers are in main RAM, else the sampler);
+    //   - the kick: the four global light cases (GetLayoutClass's plain cases and the light type tests as host reads, the
+    //     out-of-range case's placing in the parent's frame, then the light's update as the one guest call, with s0-s7 / fp
+    //     as the kick holds them), the object cases (updateObjectGeo as the kick calls it), the damage case below its size
+    //     test (the record's +0x24 / +0x34 against 0.001: nothing runs; above it the kick is called);
+    //   - every other case: the sampler / the kick as guest calls.
+    // Kept: every byte the old chain writes outside the dead stack below the frame, the VU0 registers (the lerps' partial
+    // lane writes keep stale lanes; vf5-vf8 / ACC carry from channel to channel), fcr31 (the cycle's divide's sticky flags,
+    // the condition bit), f12-f31, s0-s7 / fp / sp. Not kept (dead at every later read): the scratch GPRs' low halves, f0-f11,
+    // LO / HI, ra, and the dead frames below sp (the skipped callees' saves).
+    // The shortcuts hold while the tables' slots hold the functions they stand in for (else, e.g. a profiler wrapper: the
+    // general path), on the game thread's lane (the guest worker: the general path) and with the frame in main RAM.
+    namespace fast
+    {
+        constexpr uint32_t kDamageGeo = 0x01107420u;                                   // updateDamageGeo (GB8 native)
+        constexpr uint32_t kSamplerTable = 0x01193270u, kKickTable = 0x01195030u;       // 48 words each, read live
+        constexpr uint32_t kTypes = 48u;
+        constexpr uint32_t kCaseBlend3 = 0x010B16C8u, kCaseVecFlags = 0x010B14D8u, kCaseVecAlpha = 0x010B1550u; // the sampler's
+        constexpr uint32_t kCaseDamage = 0x01108A08u, kCaseObject = 0x011089E0u, kCaseObjectAttach = 0x01108AF0u; // the kick's
+        constexpr uint32_t kUpdateObjectGeo = 0x01103FC8u;
+        constexpr uint32_t kLayoutClassTable = 0x01194070u; // GetLayoutClass's jump table (object type - 9), read live
+        constexpr uint32_t kDamageMin = 0x3A83126Eu;        // 0.001 (lui 0x3a83 / ori 0x126e)
+        constexpr uint32_t kCondBit = 0x800000u;
+
+        struct Res // the sampled animation (the part's +0x334)
+        {
+            int16_t version, pad2;
+            int16_t frames, pad6; // +4
+            uint32_t ids, padc;
+            uint32_t channels; // +0x10 12-byte ResChannel records
+        };
+        static_assert(offsetof(Res, frames) == 4 && offsetof(Res, channels) == 0x10, "Res");
+        struct ResChannel
+        {
+            uint32_t type, pad4, data;
+        };
+        struct Blend3 // the vec3 blend's data
+        {
+            uint8_t keyFormat, posFormat, pad2[2];
+            uint32_t posTable; // +4
+            uint32_t keys;     // +8 the vec3 key table (0: none)
+        };
+        static_assert(sizeof(Blend3) == 12, "Blend3");
+
+        inline uint32_t setCond(uint32_t fcr, bool c) { return c ? (fcr | kCondBit) : (fcr & ~kCondBit); }
+        inline bool inRam(uint32_t a, uint32_t n) { return a <= PS2_RAM_SIZE - n; }
+        inline V loadU(const Block &g, uint32_t a) { return _mm_loadu_ps(g.p<float>(a)); }
+
+        // The walk's state the shortcuts read.
+        struct Walk
+        {
+            uint32_t sp, part, res;
+            uint64_t object64, owner64;
+            float keyFrame, keyStep, frameStep, timeStep;
+        };
+        struct Channel
+        {
+            uint32_t sp, out, res, index, type, data, samplerWord;
+            float keyFrame, keyStep;
+        };
+
+        // The vec3 blend (0x10b16c8), its values decided first: false = the sampler's case (nothing written).
+        bool blend3(const Thread &t, const Block &g, const Channel &c, uint32_t &fcr)
+        {
+            const Blend3 *d = g.p<Blend3>(c.data);
+            const int32_t n = g.p<Res>(c.res)->frames;
+            const float frame = c.keyFrame;
+            // the frame wrapped into the cycle (c.lt.s; the divide's sticky flags)
+            uint32_t f = fcr;
+            const bool past = lt(toFloat(n), frame);
+            f = setCond(f, past);
+            float wrapped = frame;
+            if (past)
+            {
+                int32_t whole;
+                if (n == 1)
+                    whole = toWord(frame);
+                else
+                {
+                    whole = n - 1;
+                    const int32_t q = toWord(ps2FpuDivide(f, frame, toFloat(whole)));
+                    whole = static_cast<int32_t>(static_cast<int64_t>(whole) * static_cast<int64_t>(q));
+                }
+                wrapped = fsub(frame, toFloat(whole));
+            }
+            const int32_t k = toWord(wrapped);
+            const float frac = fsub(wrapped, toFloat(k));
+            const uint32_t posTable = d->posTable, keys = d->keys;
+            const bool hasTable = posTable != 0u, onKey = eq(frac, 0.0f);
+            const uint32_t spg = c.sp - 0xD0u; // the sampler's frame
+            // pointers in main RAM (the blend of the frame's stale contents left to the sampler)
+            if (!inRam(c.out + 0x10u, 16u) || spg < 0x20u || spg > PS2_RAM_SIZE || (hasTable && !inRam(posTable, 0x20u)) || (!hasTable && frac != 0.0f))
+                return false;
+            if (keys != 0u ? !inRam(keys, 0x20u) : !onKey)
+                return false;
+            if (!inRam(c.out + 0x20u, 16u) || !inRam(spg, 0x20u))
+                return false;
+
+            g.word(c.out, c.type);
+            key_sample::LerpRegs vu{t.vf(5), t.vf(6), t.vf(7), t.vf(8), t.c->vu0_acc, t.vec(8)};
+            const uint32_t k0 = static_cast<uint32_t>(k);
+            key_sample::posKeyLerpDirect(t.block, c.out + 0x10u, d->posFormat, posTable, hasTable, k0, k0 + 1u, frac, spg - 0x20u, vu, f);
+            f = setCond(f, onKey);
+            if (onKey)
+            {
+                if (keys != 0u)
+                    key_sample::keyVec3Direct(t.block, c.out + 0x20u, d->keyFormat, keys, k0);
+            }
+            else
+            {
+                key_sample::keyVec3Direct(t.block, spg, d->keyFormat, keys, k0);
+                key_sample::keyVec3Direct(t.block, spg + 0x10u, d->keyFormat, keys, k0 + 1u);
+                // B (spg + 0x10) x frac + A (spg) x (1 - frac), xyz; vf7 = t0 (its low 64 bits frac's bits sign-extended,
+                // its high half as it was)
+                uint64_t t0[2];
+                std::memcpy(t0, &vu.t0, 16);
+                t0[0] = sx(bits(frac));
+                std::memcpy(&vu.t0, t0, 16);
+                vu.vf7 = vu.t0;
+                vu.vf5 = loadU(g, spg + 0x10u);
+                vu.vf6 = loadU(g, spg);
+                vu.vf8 = sel<8>(vu.vf8, vsubK<1, 0>(t.vf(0), bc<0>(vu.vf7)));
+                vu.acc = sel<7>(vu.acc, vmul(vu.vf5, bc<0>(vu.vf7)));
+                vu.vf5 = sel<7>(vu.vf5, vaddK<1, 1>(vu.acc, vmulK<0, 1>(vu.vf6, bc<3>(vu.vf8))));
+                _mm_storeu_ps(g.p<float>(c.out + 0x20u), vu.vf5);
+            }
+            t.vf(5) = vu.vf5;
+            t.vf(6) = vu.vf6;
+            t.vf(7) = vu.vf7;
+            t.vf(8) = vu.vf8;
+            t.c->vu0_acc = vu.acc;
+            fcr = f; // (f12, frac as the sampler leaves it, is not written: the kick's arguments set it before any read)
+            return true;
+        }
+
+        // The sampler's head as its prologue and case leave the registers for an evaluator (t1 the index, a3 the
+        // animation, t0 the type index (an option case: then the frame count), v0 its word offset, v1 the case's word,
+        // f20 / f21 the frame and step), the record's type at out.
+        inline void samplerHead(const Thread &t, const Block &g, const Channel &c)
+        {
+            t.setF(21, c.keyStep);
+            t.setF(20, c.keyFrame);
+            const uint32_t typeIndex = c.type - 1u;
+            t.set(9, c.index);
+            t.set(7, c.res);
+            t.set(8, typeIndex);
+            t.set64(2, sx(typeIndex << 2));
+            t.set(3, c.samplerWord);
+            g.word(c.out, c.type);
+        }
+
+        // The sampler's plain cases: the jump target, the evaluator, the return address of its jal.
+        struct PlainCase
+        {
+            uint32_t target, callee, ra;
+        };
+        constexpr PlainCase kPlainCases[] = {
+            {0x010B16A8u, 0x010AF7C0u, 0x010B16BCu}, {0x010B1810u, 0x010B1168u, 0x010B1824u}, {0x010B1830u, 0x010B00A8u, 0x010B1848u},
+            {0x010B1A00u, 0x010B0CB0u, 0x010B1A18u}, {0x010B1A20u, 0x010AF2A0u, 0x010B1A34u}, {0x010B1A40u, 0x010AF4D8u, 0x010B1A54u},
+            {0x010B1A60u, 0x010B06A8u, 0x010B1A74u}, {0x010B1A80u, 0x010B03B0u, 0x010B1A94u}, {0x010B1AA0u, 0x010B09A0u, 0x010B1AB4u},
+            {0x010B1AC0u, 0x010AEE18u, 0x010B1AD8u}, {0x010B1C88u, 0x010AF070u, 0x010B1C9Cu}, {0x010B1D10u, 0x010AFDC0u, 0x010B1D28u},
+        };
+        inline const PlainCase *plainCase(uint32_t word)
+        {
+            for (const PlainCase &p : kPlainCases)
+                if (p.target == word)
+                    return &p;
+            return nullptr;
+        }
+
+        // A plain case: a0 the value, a1 the data, a2 the frame count, f12 / f13 the frame and step; then f20 / f21 and
+        // v0 as the sampler's epilogue leaves them.
+        void plainSample(const Thread &t, const Block &g, const Channel &c, const PlainCase &p)
+        {
+            const float f20 = t.f(20), f21 = t.f(21);
+            samplerHead(t, g, c);
+            t.set(5, c.data);
+            t.set(4, c.out + 0x10u);
+            t.set(6, static_cast<uint32_t>(static_cast<int32_t>(g.p<Res>(c.res)->frames)));
+            t.setF(12, c.keyFrame);
+            t.setF(13, c.keyStep);
+            t.call(p.callee, p.ra, c.sp - 0xD0u);
+            t.set64(2, 0u);
+            t.setF(21, f21);
+            t.setF(20, f20);
+            t.set(29, c.sp);
+        }
+
+        // The option-node cases (0x10b14d8: flags; 0x10b1550: alpha): optionNodeSample (a0 the value's +0x10, a1 the
+        // value, a2 its +0x20, a3 the data, t0 the frame count, f12 the frame), then the case's tail: the value's +0x30 (0,
+        // or the alpha byte of frame k (the data's +0x10 table) / 255), +0x34 the data's flags byte bit 0, +0x38 its bits
+        // 1-2 / 2.
+        void optionSample(const Thread &t, const Block &g, const Channel &c, bool alpha)
+        {
+            const float f20 = t.f(20), f21 = t.f(21);
+            samplerHead(t, g, c);
+            const uint32_t value = c.out + 0x10u;
+            t.set(8, static_cast<uint32_t>(static_cast<int32_t>(g.p<Res>(c.res)->frames)));
+            t.set(6, c.out + 0x30u);
+            t.set(5, value);
+            t.setF(12, c.keyFrame);
+            t.set(4, c.out + 0x20u);
+            t.set(7, c.data);
+            t.setF(13, c.keyStep); // (the walk's: the sampler leaves f13 as it came)
+            t.call(kEvalVec, alpha ? 0x010B1574u : 0x010B14FCu, c.sp - 0xD0u);
+            if (!alpha)
+                g.word(value + 0x30u, 0u);
+            else
+            {
+                const int32_t k = toWord(c.keyFrame);
+                const float scale = fromBits(0x3B808080u); // 1 / 255
+                t.setF(1, scale);
+                const float a = fmul(toFloat(g.byte(g.word(c.data + 0x10u) + static_cast<uint32_t>(k))), scale);
+                t.setF(0, a);
+                g.word(value + 0x30u, bits(a));
+            }
+            const uint32_t flags = static_cast<uint32_t>(g.sbyte(c.data + 3u));
+            g.word(value + 0x34u, flags & 1u);
+            g.word(value + 0x38u, (flags & 6u) >> 1);
+            t.set64(2, 0u);
+            t.setF(21, f21);
+            t.setF(20, f20);
+            t.set(29, c.sp);
+        }
+
+        // ---- the kick's cases ----
+        struct EnvCase
+        {
+            uint32_t word, siteUpdate, update;
+            bool distant; // IsEnvelopeDistantLightType(s5, s2), else IsEnvelopeGlobalLightType(s5)
+            bool placed;  // the pointer placed in the parent's frame before the update
+        };
+        constexpr EnvCase kEnvCases[] = {
+            {0x01109C48u, 0x01109C74u, 0x010F8D30u, false, false}, // UpdateGlobalLightInRange
+            {0x01109C88u, 0x01109D20u, 0x010F8D60u, false, true},  // UpdateGlobalLightOutRange
+            {0x01109D30u, 0x01109D5Cu, 0x010F8E40u, false, false}, // UpdateGlobalLightAmbient
+            {0x01109D70u, 0x01109DA0u, 0x010F8EA8u, true, false},  // UpdateGlobalLightDistant
+        };
+        inline const EnvCase *envCase(uint32_t word)
+        {
+            for (const EnvCase &e : kEnvCases)
+                if (e.word == word)
+                    return &e;
+            return nullptr;
+        }
+
+        // GetLayoutClass's plain cases: obj + 0x20, obj + 0x90, 0; false for the others (a guest call).
+        inline bool layoutClassHost(const Block &g, uint32_t obj, uint32_t &cls)
+        {
+            const uint32_t index = static_cast<uint32_t>(g.byte(obj + 8u)) - 9u;
+            if (index >= 0xEu)
+            {
+                cls = 0u;
+                return true;
+            }
+            const uint32_t target = g.word(kLayoutClassTable + index * 4u);
+            if (target == 0x010F1A58u)
+                cls = obj + 0x20u;
+            else if (target == 0x010F1A98u)
+                cls = obj + 0x90u;
+            else if (target == 0x010F1AA0u)
+                cls = 0u;
+            else
+                return false;
+            return true;
+        }
+
+        // The kick's callee-saved registers as its prologue sets them.
+        struct KickRegs
+        {
+            uint64_t s0, s1, s2, s3, s4, s5, s6, s7, fp;
+        };
+        inline KickRegs heldRegs(const Thread &t)
+        {
+            return {t.get(16), t.get(17), t.get(18), t.get(19), t.get(20), t.get(21), t.get(22), t.get(23), t.get(30)};
+        }
+        inline void syncKick(const Thread &t, const KickRegs &k)
+        {
+            t.set64(16, k.s0);
+            t.set64(17, k.s1);
+            t.set64(18, k.s2);
+            t.set64(19, k.s3);
+            t.set64(20, k.s4);
+            t.set64(21, k.s5);
+            t.set64(22, k.s6);
+            t.set64(23, k.s7);
+            t.set64(30, k.fp);
+        }
+
+        // The out-of-range case's placing (the kick's inline VU0 blocks, their registers as they leave them): the
+        // record's quaternion times the parent's (vf11 / vf12 -> vf13, vf14-vf16 and ACC its terms) ...
+        void placeQuat(const Thread &t, const Block &g, uint32_t a, uint32_t b, uint32_t dst)
+        {
+            const V v11 = g.q(a), v12 = g.q(b);
+            V v13 = vmul(v11, v12);
+            v13 = sel<1>(v13, vadd(v13, bc<1>(v13)));
+            v13 = sel<1>(v13, vadd(v13, bc<2>(v13)));
+            v13 = sel<8>(v13, vsub(v13, bc<0>(v13)));
+            const V v14 = sel<7>(t.vf(14), vmul(v12, bc<3>(v11)));
+            const V v15 = sel<7>(t.vf(15), vmul(v11, bc<3>(v12)));
+            const V acc = sel<7>(t.c->vu0_acc, vmul(yzx(v12), zxy(v11)));
+            const V v16 = sel<7>(t.vf(16), vsub(acc, vmul(yzx(v11), zxy(v12))));
+            v13 = sel<7>(v13, vadd(v14, v15));
+            v13 = sel<7>(v13, vadd(v13, v16));
+            g.q(dst, v13);
+            t.vf(11) = v11;
+            t.vf(12) = v12;
+            t.vf(13) = v13;
+            t.vf(14) = v14;
+            t.vf(15) = v15;
+            t.vf(16) = v16;
+            t.c->vu0_acc = acc;
+        }
+        // ... and the record's position through the parent's matrix (vf8 the position, vf14-vf17 the rows, vf10 the result).
+        void placePos(const Thread &t, const Block &g, uint32_t vec, uint32_t mat, uint32_t dst)
+        {
+            const V v8 = g.q(vec), r0 = g.q(mat), r1 = g.q(mat + 16u), r2 = g.q(mat + 32u), r3 = g.q(mat + 48u);
+            V acc = vmul(r0, bc<0>(v8));
+            acc = vadd(acc, vmul(r1, bc<1>(v8)));
+            acc = vadd(acc, vmul(r2, bc<2>(v8)));
+            const V v10 = vadd(acc, vmul(r3, bc<3>(v8)));
+            g.q(dst, v10);
+            t.vf(8) = v8;
+            t.vf(14) = r0;
+            t.vf(15) = r1;
+            t.vf(16) = r2;
+            t.vf(17) = r3;
+            t.c->vu0_acc = acc;
+            t.vf(10) = v10;
+        }
+
+        // One global light case. k: the kick's registers (its prologue's); spk its frame. Returns after the kick's epilogue
+        // (s0-s7 / fp back to `saved`, sp to the walk's frame).
+        void envKick(const Thread &t, const Block &g, const EnvCase &e, KickRegs k, uint32_t spk, const KickRegs &saved, uint32_t sp)
+        {
+            const uint32_t obj = static_cast<uint32_t>(k.s4);
+            uint32_t cls;
+            if (!layoutClassHost(g, obj, cls))
+            {
+                syncKick(t, k);
+                t.set64(4, k.s4);
+                t.call(kGetLayoutClass, e.word + 8u, spk); // the jal at the case's first word
+                cls = t.get32(2);
+            }
+            k.s0 = sx(cls);
+            if (k.s5 != 0u)
+            {
+                const uint32_t light = static_cast<uint32_t>(k.s5), rec = static_cast<uint32_t>(k.s2);
+                bool yes;
+                if (e.distant)
+                {
+                    // IsEnvelopeDistantLightType(s5, s2): the light whose +0x30 byte is the record's +0x24 word (of three,
+                    // 64 bytes apart; none: the word at 0x2c), its +0x2c word's bit 17.
+                    const int32_t want = static_cast<int32_t>(g.word(rec + 0x24u));
+                    uint32_t at = 0u;
+                    for (uint32_t i = 0; i < 3u; ++i)
+                        if (g.sbyte(light + i * 64u + 0x30u) == want)
+                        {
+                            at = light + i * 64u;
+                            break;
+                        }
+                    yes = (g.word(at + 0x2Cu) & 0x20000u) != 0u;
+                }
+                else
+                    yes = (g.word(light + 0x110u) & 0x20000u) != 0u; // IsEnvelopeGlobalLightType
+                // not this light type and no envelope: nothing to update
+                if (yes || g.word(cls + 0x124u) != 0u)
+                {
+                    if (e.placed)
+                    {
+                        placeQuat(t, g, g.word(cls + 0x13Cu), rec + 0x20u, rec + 0x20u);
+                        placePos(t, g, rec + 0x10u, g.word(cls + 0x158u), rec + 0x10u);
+                    }
+                    syncKick(t, k);
+                    t.set64(4, k.s5);
+                    t.set64(5, k.s2);
+                    t.call(e.update, e.siteUpdate + 8u, spk);
+                }
+            }
+            syncKick(t, saved); // the kick's epilogue
+            t.set(29, sp);
+        }
+
+        // 0x11089e0 (caseObject) and 0x1108af0 (caseObjectAttach, when the record's id +4 is not negative: then nothing
+        // follows the call): updateObjectGeo(s6, s4, s1, s2, fp, the walk record's +4, 0) with the kick's registers, its
+        // frame and ra; then the kick's epilogue.
+        void objectKick(const Thread &t, const Block &g, bool attach, const KickRegs &k, uint32_t spk, const KickRegs &saved, uint32_t sp)
+        {
+            t.set64(9, sx(g.word(static_cast<uint32_t>(k.s0) + 4u)));
+            t.set64(4, k.s6);
+            t.set64(5, k.s4);
+            t.set64(6, k.s1);
+            t.set64(7, k.s2);
+            t.set64(8, k.fp);
+            t.set64(10, 0u);
+            syncKick(t, k);
+            t.call(kUpdateObjectGeo, attach ? 0x01108B10u : 0x01108A00u, spk);
+            syncKick(t, saved);
+            t.set(29, sp);
+        }
+
+        // Whether the shortcuts hold for this call (the slots, the lane, the frame).
+        inline bool holds(PS2Runtime *rt, uint32_t sp0, uint32_t sp)
+        {
+            using sotc_decomp::guestFunction;
+            if (sotc_decomp::lane(rt) != 0)
+                return false;
+            if (guestFunction(rt, kSampler) != &getObjectAnimationFloatFrame || guestFunction(rt, kApplyChannel) != &geo_kick::kick ||
+                guestFunction(rt, kEvalKeyTime) != &key_sample::posKeyLerp || guestFunction(rt, kKey3) != &key_sample::keyVec3 ||
+                guestFunction(rt, kObjectSample) != &key_sample::objectAnimSample)
+                return false;
+            // updateDamageGeo: round GB8's native (gb8d::damageGeo, proven equal to the generated body it retired) holds the
+            // slot; the size test below is that native's (and the old body's) first way out (MG5: GB8's y3_objanim test, kept)
+            if (guestFunction(rt, kDamageGeo) != gb8d::kDamageGeoNative)
+                return false;
+            return sp0 <= PS2_RAM_SIZE && sp >= 0x200u;
+        }
+
+        // One channel of the walk (the to / type test passed): its sample and its kick.
+        void channel(const Thread &t, const Block &g, const Walk &w, int32_t i, uint32_t target, uint32_t record, uint32_t to)
+        {
+            const uint32_t extra = g.word(target + 4u);
+            const uint32_t out = w.sp + 0x10u;
+            Channel c;
+            c.sp = w.sp;
+            c.out = out;
+            c.res = w.res;
+            c.index = static_cast<uint32_t>(i);
+            const ResChannel *rc = g.p<ResChannel>(g.p<Res>(w.res)->channels + static_cast<uint32_t>(i) * 12u);
+            c.type = rc->type;
+            c.data = rc->data;
+            c.keyFrame = w.keyFrame;
+            c.keyStep = w.keyStep;
+            // the channel's sampler case and kick case (both tables read live, as the code reads them)
+            const uint32_t ti = c.type - 1u;
+            const bool typed = ti < kTypes;
+            c.samplerWord = typed ? g.word(kSamplerTable + ti * 4u) : 0u;
+            const uint32_t kickWord = typed ? g.word(kKickTable + ti * 4u) : 0u;
+            const PlainCase *plain = plainCase(c.samplerWord);
+            const bool blend = typed && c.samplerWord == kCaseBlend3;
+            const bool option = typed && (c.samplerWord == kCaseVecFlags || c.samplerWord == kCaseVecAlpha);
+            const EnvCase *env = envCase(kickWord);
+            const bool damage = typed && kickWord == kCaseDamage;
+            const bool objectCase = typed && (kickWord == kCaseObject || (kickWord == kCaseObjectAttach && static_cast<int32_t>(g.word(record + 4u)) >= 0));
+
+            auto sample = [&]()
+            {
+                t.set(6, static_cast<uint32_t>(i));
+                t.set(4, out);
+                t.set(5, w.res);
+                t.setF(12, w.keyFrame);
+                t.setF(13, w.keyStep);
+                t.call(kSampler, getObjectAnimationFloatFrame, 0x0110A2C0u, w.sp);
+            };
+            // the kick's arguments, the tenth on the stack
+            auto kickArgs = [&]()
+            {
+                t.set(3, extra);
+                t.set(5, to);
+                t.set(11, record);
+                t.set(4, w.part);
+                t.set64(6, w.object64);
+                t.set64(7, w.object64);
+                t.set64(8, 0u);
+                t.set(9, out);
+                t.set64(10, w.owner64);
+                t.setF(12, w.frameStep);
+                t.setF(13, w.timeStep);
+                g.word(w.sp, extra);
+            };
+
+            // ---- the sample ----
+            if (blend)
+            {
+                uint32_t fcr = t.c->fcr31;
+                if (blend3(t, g, c, fcr))
+                    t.c->fcr31 = fcr;
+                else
+                    sample();
+            }
+            else if (option)
+                optionSample(t, g, c, c.samplerWord == kCaseVecAlpha);
+            else if (plain)
+                plainSample(t, g, c, *plain);
+            else
+                sample();
+
+            // ---- the kick ----
+            if (damage)
+            {
+                // updateDamageGeo's test of the record's size word (+0x24 for type 3, +0x34 else)
+                if (lt(fromBits(kDamageMin), g.flt(out + (c.type == 3u ? 0x24u : 0x34u))))
+                {
+                    kickArgs();
+                    t.call(kApplyChannel, 0x0110A2F4u, w.sp);
+                    return;
+                }
+                g.word(w.sp, extra); // the tenth argument (stored before the kick)
+                t.c->fcr31 = setCond(t.c->fcr31, false);
+                t.setF(12, w.timeStep); // (the kick's prologue: f12 = f13 = the time step)
+                t.setF(13, w.timeStep);
+                return;
+            }
+            if (env || objectCase)
+            {
+                const KickRegs saved = heldRegs(t);
+                // the kick's prologue: s0 t3, s1 t0, s2 t1, s3 a0, s4 a3, s5 the stack word, s6 a1, s7 the record's type,
+                // fp t2; f12 = f13
+                const KickRegs k{sx(record), 0u, sx(out), sx(w.part), w.object64, sx(extra), sx(to), sx(g.word(out)), w.owner64};
+                kickArgs();
+                t.setF(12, t.f(13));
+                if (env)
+                    envKick(t, g, *env, k, w.sp - 0x480u, saved, w.sp);
+                else
+                    objectKick(t, g, kickWord == kCaseObjectAttach, k, w.sp - 0x480u, saved, w.sp);
+                return;
+            }
+            kickArgs();
+            t.call(kApplyChannel, 0x0110A2F4u, w.sp);
+        }
+    } // namespace fast
+
     void execObjectAnimation(uint8_t *block, R5900Context *c, PS2Runtime *rt)
     {
-        // Round Y3 (SOTC_Y3=1, y3_objanim.cpp): the native body; SOTC_Y3_BRACKET=1: the bracket in both halves.
-        const sotc_p2::Scope y3Bracket(y3::execBracket());
-        if (y3::on() && y3::execObjectAnimation(block, c, rt))
-            return;
         const Thread t{block, c, rt};
         const Block g{block};
         const uint32_t sp0 = t.get32(29), sp = sp0 - 0xF0u;
+        const bool quick = fast::holds(rt, sp0, sp); // the channel shortcuts
         const uint64_t object64 = t.get(4), owner64 = t.get(5); // s4, fp
         const uint32_t object = static_cast<uint32_t>(object64);
         ExecFrame *const fr = g.p<ExecFrame>(sp);
@@ -200,6 +736,11 @@ namespace obj_anim
         t.call(kCheckLetter, 0x0110A1BCu, sp);
 
         const bool still = eq(frameStep, 0.0f);
+        if (quick)
+        {
+            t.setF(0, 0.0f);
+            c->fcr31 = fast::setCond(c->fcr31, still); // (c.eq.s f12, f0)
+        }
         t.set(2, 1u);
         if (!still)
         {
@@ -247,6 +788,7 @@ namespace obj_anim
                     t.set64(18, sx(record));
                     t.set64(23, sx(channelAnim));
                     t.set64(17, sx(target));
+                    const fast::Walk w{sp, part, channelAnim, object64, owner64, keyFrame, keyStep, frameStep, timeStep};
                     for (int32_t i = 0; i < channels; ++i, target += 8u, record += 12u)
                     {
                         const uint32_t to = g.word(target); // s3
@@ -256,6 +798,11 @@ namespace obj_anim
                         t.set64(18, sx(record));
                         if (to == 0u && !animatedWithoutTarget(static_cast<int32_t>(g.word(record))))
                             continue;
+                        if (quick)
+                        {
+                            fast::channel(t, g, w, i, target, record, to);
+                            continue;
+                        }
                         t.set(6, static_cast<uint32_t>(i));
                         t.set(4, sp + 0x10u);
                         t.set(5, channelAnim);

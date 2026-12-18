@@ -6,8 +6,8 @@
 //
 //   - the entries DC2 registered in the function table (the older natives' registrations moved here), each now a thin
 //     forwarder to what it called with dc2chara off: the recompiled cloth functions (dc2old), decomp_characlass /
-//     decomp_classes / decomp_chara's natives, GetMotionIntFrame's native loop (motion_core.h, round NB24). The entries keep their symbols and their
-//     registrations: other code tests the table's slots against them (decomp_chara.cpp's charaLinksD3,
+//     chara_links.cpp's natives, GetMotionIntFrame's native loop (motion_core.h, round NB24). The entries keep their symbols and their
+//     registrations: other code tests the table's slots against them (chara_links.cpp's entry,
 //     decomp_hot44d.cpp, t1_core.cpp, typed_a6_rt.h);
 //   - round D1's bodies of those entries (the default with d1native on) and their dispatchers (`<entry>Sw`);
 //   - round T2b / T2c's native cloth boundary and getClothDynamics' entry (t2b_cloth.inc, y2_dynamics.inc).
@@ -45,8 +45,11 @@ namespace dc2old
     constexpr auto dynamics = &original<0x011399E0u>;  // getClothDynamics
 }
 namespace decomp_characlass { void getCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_classes { void animationClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_chara { void findRecord(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
+namespace chara_links // chara_links.cpp
+{
+    void animationClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void findRecord(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+}
 
 namespace dc2
 {
@@ -69,8 +72,8 @@ namespace dc2
     void entryTension(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { dc2old::tension(rdram, ctx, runtime); }
     void entryDynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { dc2old::dynamics(rdram, ctx, runtime); }
     void entryCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { decomp_characlass::getCharacterClass(rdram, ctx, runtime); }
-    void entryAnimationClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { decomp_classes::animationClass(rdram, ctx, runtime); }
-    void entryFindRecord(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { decomp_chara::findRecord(rdram, ctx, runtime); }
+    void entryAnimationClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { chara_links::animationClass(rdram, ctx, runtime); }
+    void entryFindRecord(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { chara_links::findRecord(rdram, ctx, runtime); }
     void entryIntFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { motion_core::intFrame(rdram, ctx, runtime); }
 }
 
@@ -466,7 +469,7 @@ namespace dc2
             s.fcr31 = fcr31;
         }
 
-        // ---- manager_sub_010CDD10 (decomp_chara::findRecord) --------------------------------------------------------
+        // ---- manager_sub_010CDD10 (chara_links::findRecord) --------------------------------------------------------
         // lui at hi + the signed immediate at lo (the module's relocated pairs, read from the code).
         PS2_FORCE_INLINE uint32_t d1reloc(const d1::Mem m, uint32_t hi, uint32_t lo)
         {
@@ -644,7 +647,7 @@ namespace dc2
     }
 
     // Round NB22: both ways the proven core (leaves_core.h: v0 / v1 / a0 / a1 as the MIPS leaves them; the v0-only D1
-    // core is gone). The slot keeps this dispatcher (decomp_chara's charaLinksD3 tests the slot against it).
+    // core is gone). The slot keeps this dispatcher (chara_links.cpp's entry tests the slot against it).
     void entryCharacterClassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { leaves_core::characterClass(rdram, ctx, runtime); }
 
     void entryFindRecordD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)

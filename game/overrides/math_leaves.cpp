@@ -26,6 +26,9 @@
 //   acosF (0x1ddd78 / 0x1dd9c8): x in [-1, 1]: acos (round 122's acosCore, plain float); else (|x| > 1, the EE's Inf / NaN
 //     patterns) the code's (x - x) / (x - x) with v0 0x3eff0000.
 //   acosExact (iosGetACosfExact, 0x1be388): acosCore (1 and over: 0, -1 and under: pi's float).
+//   asinF (__ieee754_asinf, 0x1de1a0; round NB40, from decomp_hot43b.cpp's asinFOld and round 122's quat asin): x in [-1, 1]:
+//     asin in plain floats (round 122's); else (|x| > 1, the EE's Inf / NaN patterns) the code's (x - x) / (x - x) and its
+//     divide flags in fcr31 (v0 not set: no caller of asinf reads it).
 //
 // Memory outside main RAM (the scratchpad, the runtime's other ranges) goes through the runtime's guest accessors, as the
 // old bodies' macros did. Proof: tools/nb39_math_check.py (the old bodies at git 70097c30 against these).
@@ -561,6 +564,19 @@ namespace math_leaves
         }
         t.c->pc = t.get32(31);
     }
+    void asinF(uint8_t *block, R5900Context *c, PS2Runtime *rt)
+    {
+        const Thread t{block, c, rt};
+        const float x = t.f(12);
+        if (x >= -1.0f && x <= 1.0f)
+            t.setF(0, std::asin(x));
+        else
+        {
+            const float d = fsub(x, x);
+            t.setF(0, ps2FpuDivide(t.c->fcr31, d, d));
+        }
+        t.c->pc = t.get32(31);
+    }
     void acosExact(uint8_t *block, R5900Context *c, PS2Runtime *rt)
     {
         const Thread t{block, c, rt};
@@ -581,3 +597,4 @@ SOTC_DECOMP_FLOAT_FUNCTION(0x001DDA40u, sqrtf, math_leaves::sqrtF<0x001DDA40u>);
 SOTC_DECOMP_FLOAT_FUNCTION(0x001DDD78u, __ieee754_acosf, math_leaves::acosF<0x001DDD78u>);
 SOTC_DECOMP_FLOAT_FUNCTION(0x001DD9C8u, acosf, math_leaves::acosF<0x001DD9C8u>);
 SOTC_DECOMP_FLOAT_FUNCTION(0x001BE388u, iosGetACosfExact, math_leaves::acosExact);
+SOTC_DECOMP_FLOAT_FUNCTION(0x001DE1A0u, __ieee754_asinf, math_leaves::asinF);

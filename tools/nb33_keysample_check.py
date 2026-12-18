@@ -482,12 +482,12 @@ static void runY3(R5900Context &c, const R5900Context &old)
     setup(c);
     uint8_t *ram = g_ram[1];
     if (g_fn == 0)
-        key_sample::y3KeyVec3(ram, (uint32_t)g_entry.r[4][0], g_entry.r[5][0], (uint32_t)g_entry.r[6][0], (uint32_t)g_entry.r[7][0]);
+        key_sample::keyVec3Direct(ram, (uint32_t)g_entry.r[4][0], g_entry.r[5][0], (uint32_t)g_entry.r[6][0], (uint32_t)g_entry.r[7][0]);
     else
     {
-        y3::Vu vu{c.vu0_vf[5], c.vu0_vf[6], c.vu0_vf[7], c.vu0_vf[8], c.vu0_acc, _mm_castsi128_ps(c.r[8])};
+        key_sample::LerpRegs vu{c.vu0_vf[5], c.vu0_vf[6], c.vu0_vf[7], c.vu0_vf[8], c.vu0_acc, _mm_castsi128_ps(c.r[8])};
         uint32_t fcr = c.fcr31;
-        key_sample::y3PosKeyLerp(ram, (uint32_t)g_entry.r[4][0], g_entry.r[5][0], (uint32_t)g_entry.r[6][0], g_entry.r[6][0] != 0, (uint32_t)g_entry.r[7][0],
+        key_sample::posKeyLerpDirect(ram, (uint32_t)g_entry.r[4][0], g_entry.r[5][0], (uint32_t)g_entry.r[6][0], g_entry.r[6][0] != 0, (uint32_t)g_entry.r[7][0],
                                  (uint32_t)g_entry.r[8][0], c.f[12], g_entry.sp - 0x20u, vu, fcr);
         c.vu0_vf[5] = vu.vf5; c.vu0_vf[6] = vu.vf6; c.vu0_vf[7] = vu.vf7; c.vu0_vf[8] = vu.vf8; c.vu0_acc = vu.acc; c.r[8] = _mm_castps_si128(vu.t0);
         c.fcr31 = fcr;
@@ -649,7 +649,7 @@ def build(tmp, mutant, opt, covflags=False):
     for h in ('ps2_recompiled_stubs.h', 'ps2_syscalls.h', 'ps2_stubs.h', 'runtime/ps2_memory.h'):
         open(os.path.join(inc, h), 'w').write('#pragma once\n')
     open(os.path.join(inc, 'sotc_decomp.h'), 'w').write(SOTC_DECOMP_STUB)
-    open(os.path.join(inc, 'y3_objanim.h'), 'w').write(open(os.path.join(WT, 'game/overrides/y3_objanim.h')).read())
+    open(os.path.join(inc, 'key_sample.h'), 'w').write(open(os.path.join(WT, 'game/overrides/key_sample.h')).read())
     src = open(os.path.join(WT, 'game/overrides/key_sample.cpp')).read()
     if mutant:
         x, y = MUTANTS[mutant]

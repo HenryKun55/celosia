@@ -6,7 +6,6 @@
 // sines ...) a guest call through the function table with its context traffic. Y1 rewrites them whole:
 //   - gamecore_sub_013DD228 (steer): an animal's steering;
 //   - gamecore_sub_013E30D0 (animalMove): its movement step;
-//   - gamecore_sub_013E1E48 (animalStep): its per-frame AI step (five AI_GetSmallAnimalAIParam calls);
 // as host functions over the animal's work: arguments read once, floats and VU0 registers as locals, the leaf helpers as
 // inline C++ (their MIPS read from the recompiled code: the same FPU_* / PS2_V* operations in the same order, the same
 // clamps, the condition bit and the FPU flags in a local fcr31), the getters as host reads where their jal site still
@@ -21,7 +20,7 @@
 // except f0).
 //
 // SOTC_Y1_LOG=<frames>: "[y1]" counts. SOTC_Y1_PARTS=<mask> (testing): 1 steer, 2 animalMove,
-// 4 animalStep (default 7). Direct brackets (SOTC_P2BRACKET>=1): ai:y1Steer, ai:y1Move, ai:y1Step.
+// (default 3; gamecore_sub_013E1E48, animalStep, is host C++ since NB40: animal_step.cpp). Direct brackets (SOTC_P2BRACKET>=1): ai:y1Steer, ai:y1Move.
 #include "y1_ai.h"
 
 #include "sotc_decomp.h"
@@ -44,16 +43,16 @@ namespace y1ai
     signed char g_on = -1;
     namespace
     {
-        constexpr unsigned g_parts = 7u; // round F1: a constant (SOTC_*_PARTS is gone)
+        constexpr unsigned g_parts = 3u; // round F1: a constant (SOTC_*_PARTS is gone)
         uint64_t g_logEvery = 0, g_lastLog = 0;
-        int g_bracket[kFnCount] = {-1, -1, -1};
+        int g_bracket[kFnCount] = {-1, -1};
 
         struct Stat
         {
             const char *name;
             uint64_t calls, fallback, guestCalls;
         };
-        Stat g_st[kFnCount] = {{"steer", 0, 0, 0}, {"animalMove", 0, 0, 0}, {"animalStep", 0, 0, 0}};
+        Stat g_st[kFnCount] = {{"steer", 0, 0, 0}, {"animalMove", 0, 0, 0}};
 
         __attribute__((cold, noinline)) void logLine()
         {
@@ -83,10 +82,10 @@ namespace y1ai
             g_logEvery = std::strtoull(l, nullptr, 10);
         if (g_on)
         {
-            static const char *const kNames[kFnCount] = {"ai:y1Steer", "ai:y1Move", "ai:y1Step"};
+            static const char *const kNames[kFnCount] = {"ai:y1Steer", "ai:y1Move"};
             for (int i = 0; i < kFnCount; ++i)
                 g_bracket[i] = sotc_p2::named(kNames[i], 1);
-            std::fprintf(stderr, "[y1] on: the animals' AI (steer, animalMove, animalStep) as typed native C++ (parts %u, log %llu)\n",
+            std::fprintf(stderr, "[y1] on: the animals' AI (steer, animalMove) as typed native C++ (parts %u, log %llu)\n",
                          g_parts, static_cast<unsigned long long>(g_logEvery));
         }
     }

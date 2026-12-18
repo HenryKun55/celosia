@@ -1940,7 +1940,7 @@ namespace char104
         return true;
     }
 
-    // decomp_scriptvm's frame end: the Postprocess of `obj` was done by its job.
+    // script_frame.cpp's frame end: the Postprocess of `obj` was done by its job.
     bool postDone(uint32_t obj)
     {
         if (g_postSkip != obj || obj == 0u)

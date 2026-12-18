@@ -43,7 +43,7 @@ REVIEWED = {
     (0x0110A130, 'y3_objanim.h'): 'comments',
     (0x0110A130, 'sotc_p2.cpp'): 'the P2 bracket table: a measuring wrapper that calls the slot and returns its registers unread',
     (0x0110A130, 'sotc_prof.cpp'): 'the profiler bracket table: a measuring wrapper (as sotc_p2)',
-    (0x01391E30, 'decomp_hot46b.cpp'): 'its own registration',
+    (0x01391E30, 'horse_step.cpp'): 'its own registration and its code sites (kSelf; round NB40, was decomp_hot46b.cpp)',
     (0x01391E30, 'sotc_p2.cpp'): 'the P2 bracket table (a measuring wrapper)',
     (0x01391E30, 'sotc_prof.cpp'): 'the profiler bracket table (a measuring wrapper)',
     (0x01391E30, 'sotc_replay.cpp'): 'horseHook (the teleport / record aids): runs its aids, then calls the original last; nothing after it',

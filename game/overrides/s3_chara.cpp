@@ -59,11 +59,6 @@
 #endif
 #include "a9sweep.h" // (round A1: on every platform, the Mac build uses A9S_HOIST too)
 
-namespace pose82
-{
-    int pose(uint8_t *ram, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ, bool write, Out *o);
-}
-
 namespace s3chara
 {
     using pose82::M4;

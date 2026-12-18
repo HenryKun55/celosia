@@ -2307,7 +2307,7 @@ namespace decomp_walk
                              });
                     if (wp) ++wprof::g_cnt[3];
                 }
-                // The guest bit: still read by PS2 code (decomp_group's / decomp_hot43b's whole-word updates, the
+                // The guest bit: still read by PS2 code (decomp_group's / light_layout's whole-word updates, the
                 // recompiled readers; docs/decomp_t4.md section 2). The geometry read again, as the old code did (the
                 // character class's callback or the add may have changed it).
                 t4bRetake(ob, s3, cur); // (round T4b: after the told callback)

@@ -1,6 +1,6 @@
 // Round NB35 (docs/decomp_nb35.md): GetCharaRootDynamics (0x10d9fc0) as host C++ on the game's records. It replaces
-// decomp_hot47d.cpp (round 47: the generator's statements on the thread's context; deleted). decomp_rest81.cpp's probe
-// wrapper stays the registered function and calls run().
+// decomp_hot47d.cpp (round 47: the generator's statements on the thread's context; deleted). run() is the registered
+// function (NB42: decomp_rest81.cpp's off-by-default probe wrapper deleted).
 //
 //   run (GetCharaRootDynamics): a character's root dynamics step. a0 the object, a1 the dynamics kind (a handle word: its
 //     handler table, and compared with the kind words, each a relocated lui / lw pair), a2 / a3 / t1 passed on to the kind's
@@ -831,3 +831,5 @@ namespace root_dyn_step
         t.leave(fr->ra, entrySp);
     }
 } // namespace root_dyn_step
+
+SOTC_DECOMP_FUNCTION(0x010D9FC0u, GetCharaRootDynamics, root_dyn_step::run);

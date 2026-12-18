@@ -36,7 +36,7 @@
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
 
-#include "y3_objanim.h"
+#include "key_sample.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -759,9 +759,9 @@ namespace key_sample
         t.leave(fr->ra, sx(sp + 0x90u));
     }
 
-    // ==== Y3's direct entries (y3_objanim.h: ExecObjectAnimation's native body calls these) ============================
-    void y3PosKeyLerp(uint8_t *block, uint32_t out, uint64_t format, uint32_t table, bool hasTable, uint32_t i0, uint32_t i1, float frac, uint32_t frame,
-                      y3::Vu &vu, uint32_t &fcr31)
+    // ==== the direct entries (key_sample.h: ExecObjectAnimation's channel shortcuts in obj_anim.cpp call these) =========
+    void posKeyLerpDirect(uint8_t *block, uint32_t out, uint64_t format, uint32_t table, bool hasTable, uint32_t i0, uint32_t i1, float frac,
+                          uint32_t frame, LerpRegs &vu, uint32_t &fcr31)
     {
         Scratch s{};
         Lerp v{vu.t0, vu.vf5, vu.vf6, vu.vf7, vu.vf8, _mm_setzero_ps(), vu.acc};
@@ -774,7 +774,7 @@ namespace key_sample
         vu.acc = v.acc;
         fcr31 = eq(frac, 0.0f) ? (fcr31 | 0x800000u) : (fcr31 & ~0x800000u); // (c.eq.s f12, 0)
     }
-    void y3KeyVec3(uint8_t *block, uint32_t out, uint64_t format, uint32_t table, uint32_t index)
+    void keyVec3Direct(uint8_t *block, uint32_t out, uint64_t format, uint32_t table, uint32_t index)
     {
         KeyScratch s{};
         keyVec3Core(Block{block}, out, static_cast<int64_t>(format), table, index, s);
