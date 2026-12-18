@@ -76,7 +76,10 @@ The close's own work (D, B3):
   read: the next t.call or the exit's ra0): replaced by v0 = last + 1, caught; 56 (the screen copy's `256 <= x` -> `<`)
   needed x exactly 256: the checker's world now puts the camera's screen matrix on the right / bottom edge 1 case in 8,
   chk-walk6b re-ran both seeds and the coverage run with it (0 differ) and caught 56. Every branch walked (254's False side
-  in chk-walk6's coverage run; 281 a closing brace).
+  in chk-walk6's coverage run; 281 a closing brace). The B3 fork's own full re-run with the final checker (chk-walk6, tag
+  w6b, stopped at mutant 48 by the close: redundant) left mutants 1 and 22 alive at 2 000 cases (the edge world shifts the
+  random stream; both were caught in chk-walk6); at 24 000 cases both are caught (21 / 28 differ, chk-walk6b/c-mut1-24k.txt,
+  c-mut22-24k.txt).
 
 ## 3. Build, gates, tree checks
 
