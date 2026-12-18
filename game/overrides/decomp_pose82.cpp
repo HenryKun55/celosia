@@ -285,7 +285,7 @@ namespace pose82
         return ldq(ram, sotc_decomp::relocated(ram, 0x010B1D64u, 0x010B1D78u));
     }
 
-    // Called by decomp_skeleton's GetMotionMatrix first. True: done here.
+    // Called by GetMotionMatrix (motion_matrix.cpp) after the rig and s3chara. True: done here.
     bool motionMatrix(uint8_t *ram, R5900Context *ctx, PS2Runtime *)
     {
         const bool on = sotc_decomp::switchOn(sotc_decomp::kPose82);

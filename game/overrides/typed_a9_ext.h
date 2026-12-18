@@ -49,7 +49,7 @@ namespace a9x
         stq(ram, q0, q);
         return c;
     }
-    // iosGetSinCosf (decomp_math::getSinCos -> char122::quat::sinCos)
+    // iosGetSinCosf (math_leaves::sinCos: char122::quat::sinCosCore)
     inline void sinCos(uint8_t *ram, PS2Runtime *, uint32_t out, float x)
     {
         float r[4];
@@ -57,17 +57,17 @@ namespace a9x
             return a9::outside(3);
         std::memcpy(ram + ((out & ~0xFu) & PS2_RAM_MASK), r, 16);
     }
-    // iosGetACosfExact (decomp_libm::acosExact -> char122::quat::acos, exact)
+    // iosGetACosfExact (math_leaves::acosExact: char122::quat::acosCore)
     inline float acosExact(uint8_t *, PS2Runtime *, float x) { return char122::quat::acosCore(x); }
     // iosGetATan2fExact (decomp_quat::atan2Exact -> char122::quat::atan2Exact)
     inline float atan2Exact(uint8_t *, PS2Runtime *, float y, float x) { return char122::quat::atan2ExactCore(y, x); }
-    // GetMatrixFromQuatPos (cam126::matFromQuatPos): v0 = qp + 0x10
+    // GetMatrixFromQuatPos (geo_pointer::matFromQuatPos): v0 = qp + 0x10
     inline uint32_t matFromQuatPos(uint8_t *ram, PS2Runtime *, uint32_t out, uint32_t qp)
     {
         if (!okAddr(qp) || !okAddr(out))
             return a9::outside(6), 0u;
         float m[16];
-        cam126::frameCore(ldq(ram, qp), ldq(ram, qp + 0x10u), m);
+        geo_pointer::frameRows(ldq(ram, qp), ldq(ram, qp + 0x10u), m);
         for (uint32_t r = 0; r < 4u; ++r)
             stq(ram, out + r * 16u, vld1q_f32(m + 4u * r));
         return qp + 0x10u;

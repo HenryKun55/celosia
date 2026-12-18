@@ -146,7 +146,7 @@ namespace lib
         if (!okAddr(qp) || !okAddr(out))
             return z2f::outside(6), 0u;
         float m[16];
-        cam126::frameCore(ldqf(qp), ldqf(qp + 0x10u), m);
+        geo_pointer::frameRows(ldqf(qp), ldqf(qp + 0x10u), m);
         for (uint32_t r = 0; r < 4u; ++r)
             stqf(out + r * 16u, vld1q_f32(m + 4u * r));
         return qp + 0x10u;

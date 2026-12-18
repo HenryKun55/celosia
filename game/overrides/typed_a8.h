@@ -18,7 +18,7 @@ namespace a6ad { void setv3f(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runt
 namespace a8ad { void LinkSecureParentInfoByDBPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace a8ad { void get_particle_lod_base_size(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace a8ad { void manager_sub_010B2318(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_collision { void verticesIndepEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
+namespace coll_plane { void verticesEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); } // coll_plane.cpp (round NB39)
 namespace decomp_copymatrix { void copyMulti(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_leaves { void curCameraContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_leaves { void gluCameraContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }

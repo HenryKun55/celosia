@@ -1,6 +1,6 @@
 // Round Y1 (SOTC_Y1=1, off by default; docs/decomp_y1.md): the small animals' AI library as typed native C++ (y1_ai.cpp:
 // the switch, the counts; y1_steer.cpp, y1_move.cpp, y1_step.cpp: the functions). The old natives
-// (decomp_hot43i::steer, decomp_hot44c::animalMove, decomp_hot43d::animalStep) hand over at their entry.
+// (animal_steer::steer (NB35), animal_move::move (NB36), decomp_hot43d::animalStep) hand over at their entry.
 #pragma once
 
 #include "ps2_runtime.h"

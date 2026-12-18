@@ -120,6 +120,10 @@ def addr_of(tok, text, gconst):
     local = dict(re.findall(r'\b(k\w+)\s*=\s*(0x[0-9A-Fa-f]{5,8})u?\b', text))
     if k in local:
         return int(local[k], 16)
+    # (round NB37: a template parameter of this file, e.g. dc2_chara.cpp's `template <uint32_t kFn> original`, is no constant:
+    # its values are the instantiations' arguments, which the original<...> pattern checks)
+    if re.search(r'\btemplate\s*<[^<>]*\b%s\b[^<>]*>' % re.escape(k), text):
+        return None
     inc = header_consts(text)
     if k in inc:
         return int(inc[k], 16)

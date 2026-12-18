@@ -411,7 +411,7 @@ namespace sotc_worker
             0x010F26D0u, // UpdateLayoutClassGeometry
             0x01100BD8u, // GetSkeletonFocusNode
             0x0110CB28u, // GetScriptCharacterClass
-            0x01114C70u, // manager_sub_01114C70 (verticesIndepEntry)
+            0x01114C70u, // manager_sub_01114C70 (coll_plane::verticesEntry)
             0x01117EA0u, // manager_sub_01117EA0 (waterProbe)
             0x01118B88u, // manager_sub_01118B88 (movedPoint)
             0x01119248u, // getLayoutClassCollisionIndepSurfBoundary

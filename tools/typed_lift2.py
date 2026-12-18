@@ -3405,7 +3405,7 @@ def a8_ext_sigs():
 
 
 # A9: the quat122 / geo126 hand natives as typed calls to the natives' own host-float cores (game/overrides/typed_a9_ext.h,
-# namespace a9x; the cores in decomp_char122.cpp / decomp_cam126.cpp, shared with the natives: the same compiled code on the
+# namespace a9x; the cores in decomp_char122.cpp / geo_pointer.cpp, shared with the natives: the same compiled code on the
 # same values). Each native's default path (quat122 / geo126 on, their checks off: A9_GO) writes only its memory results and
 # f0 / v0 as listed; every other register is left as it was (the cores' sigs drop nothing). A6_EXT's fields.
 _U = 'uint32_t'
@@ -3420,14 +3420,14 @@ A9_EXT = [
     (0x1BC308, 'GetQuaternionByAxisDirZY', 'a9x::axisDirZY', [('g', 4, _U), ('g', 5, _U), ('g', 6, _U)], 'float', 32,
      set(), set(), set(), '::decomp_quat::axisDirZY'),
     # iosGetSinCosf(out, x): (sin, cos, 0, 0) at out (masked to 16)
-    (0x1BDDB0, 'iosGetSinCosf', 'a9x::sinCos', [('g', 4, _U), ('f', 12)], 'void', 32, set(), set(), set(), '::decomp_math::getSinCos'),
+    (0x1BDDB0, 'iosGetSinCosf', 'a9x::sinCos', [('g', 4, _U), ('f', 12)], 'void', 32, set(), set(), set(), '::math_leaves::sinCos'),
     # iosGetACosfExact(x): f0
-    (0x1BE388, 'iosGetACosfExact', 'a9x::acosExact', [('f', 12)], 'float', 32, set(), set(), set(), '::decomp_libm::acosExact'),
+    (0x1BE388, 'iosGetACosfExact', 'a9x::acosExact', [('f', 12)], 'float', 32, set(), set(), set(), '::math_leaves::acosExact'),
     # iosGetATan2fExact(y, x): f0
     (0x1BE458, 'iosGetATan2fExact', 'a9x::atan2Exact', [('f', 12), ('f', 13)], 'float', 32, set(), set(), set(), '::decomp_quat::atan2Exact'),
     # GetMatrixFromQuatPos(out, qp): the 4x4 matrix at out, v0 = qp + 0x10 (sign-extended, the upper half kept)
     (0x1135720, 'GetMatrixFromQuatPos', 'a9x::matFromQuatPos', [('g', 4, _U), ('g', 5, _U)], 'uint32_t', 32, set(), set(), set(),
-     '::cam126::matFromQuatPos'),
+     '::geo_pointer::matFromQuatPos'),
 ]
 
 

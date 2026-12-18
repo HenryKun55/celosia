@@ -1,5 +1,6 @@
-// Round S2 (SOTC_S2COLL), part 2: the water probes (included by decomp_collision.cpp inside its namespace, before the
-// round-40 water natives waterProbe / waterSurface; the write-up in docs/collision_s2.md).
+// Round S2 (SOTC_S2COLL), part 2: the water probes (included by coll_water.cpp, the water probes as host C++ since round
+// NB39; the write-up in docs/collision_s2.md).
+#pragma once
 //
 // The PS2's way: a water mesh (the collision DB's +0x38 count / +0x3C table of 0x20-byte triangles: +4 the height, +8..
 // +0x1C three xz vertices) is a flat list, and both probes run every triangle through the full barycentric test (three

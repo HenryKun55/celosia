@@ -23,6 +23,8 @@
 // the code's own 32-bit loops; no switch, no site check).
 #include "sotc_decomp.h"
 #include "d1_native.h"
+#include "host_kit.h"
+#include "math_leaves.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -425,22 +427,11 @@ namespace decomp_layoutsimple
 }
 
 // ---- Round D3 (d1native): UpdateLayoutClassSimpleGeometry partial -> full ----------------------------------------------
-// The three helper calls as cores: iosGetScaleMatrixV twice through decomp_math.cpp's scaleMatrixVD3Core (the slot
-// holding round 42's native or its D3 dispatcher), iosGetScaleInverseVector (0x1be980, four 1 / x through the EE divide,
+// The three helper calls as cores: iosGetScaleMatrixV twice through math_leaves.cpp's scaleCore (the slot
+// holding math_leaves::scaleMatrix), iosGetScaleInverseVector (0x1be980, four 1 / x through the EE divide,
 // ps2FpuDivide with its fcr31 flags; at / f0 / f1 / f2 as its MIPS leaves them) inline. Every register the old chain
 // leaves (the callees' a0 / a1 / a2..t1 / v0 / at / f0-f2 / fcr31 included) in a state struct the adapter loads at the
 // entry and stores at the exit; the frame's matrices stay where the old body puts them (sp .. sp + 0x120).
-namespace decomp_copymatrix
-{
-    struct D3ScaleMatrixOut // decomp_math.cpp's (the same declaration)
-    {
-        __m128 rows[4];
-        uint32_t f0, f1;
-    };
-    void scaleMatrixVD3Core(d1::Mem m, uint32_t to, uint32_t scale, D3ScaleMatrixOut &r);
-    void scaleMatrixV(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void scaleMatrixVSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-}
 namespace decomp_layoutsimple
 {
     struct D3SimpleRegs
@@ -472,8 +463,8 @@ namespace decomp_layoutsimple
     {
         s.r4 = d3SimpleSx(to);
         s.r5 = d3SimpleSx(scale);
-        decomp_copymatrix::D3ScaleMatrixOut o;
-        decomp_copymatrix::scaleMatrixVD3Core(m, to, scale, o);
+        math_leaves::ScaleOut o;
+        math_leaves::scaleCore(host_kit::Block{m.base}, to, scale, o);
         d3SimpleLo(s.r2, 0x001E0F00u);
         s.r6 = o.rows[0];
         s.r7 = o.rows[1];
@@ -668,7 +659,7 @@ namespace decomp_layoutsimple
         const PS2Runtime::RecompiledFunction scaleSlot = sotc_decomp::guestFunction(runtime, kGetScaleMatrix);
         if (!sotc_decomp::motionOn() || !sotc_decomp::leavesOn() || count16 < 0 || !sitesOk(rdram) ||
             sotc_decomp::jalTarget(rdram, 0x010EEF48u) != kScaleMatrix || o >= PS2_RAM_SIZE - 0x1C0u || sp0 > PS2_RAM_SIZE || sp0 < 0x180u ||
-            (scaleSlot != &decomp_copymatrix::scaleMatrixV && scaleSlot != &decomp_copymatrix::scaleMatrixVSw) || sotc_decomp::onWorkerLane(runtime))
+            scaleSlot != &math_leaves::scaleMatrix || sotc_decomp::onWorkerLane(runtime))
             return updateSimple(rdram, ctx, runtime);
         ++c_d1Simple.n;
         D3SimpleRegs s;

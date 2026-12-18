@@ -498,10 +498,10 @@ namespace sotc_decomp
         kObj101,      // round 101: ClipCollisionDirectCallBack's objects, parts and surfaces: the segment's matrix clamped once while no guest code runs (exact; decomp_collision)
         kSw102,       // round 102: the sub-threads' register frames saved / loaded by inline 16-byte copies, the frame checks inlined (exact; decomp_subthread)
         kSolid103,    // round 103: the solid models' draw without the PS2's VU1 matrix blocks no native code reads (decomp_walk)
-        kGrp106,      // round 106: the frame start's group fix-up (013448C0) with its pure leaf calls inline (exact; decomp_hot44c)
+        kGrp106,      // round 106: the frame start's group fix-up (013448C0) with its pure leaf calls inline (exact; group_fix.cpp)
         kAi106,       // round 106: the small animals' leader search (013E1520) and helpers as A9 code (exact; decomp_ai106)
         kColl115,     // round 115: the segment test's walk and leaves on host-format collision data (coll115.h; seg80's reuse off with it)
-        kGlv117,      // round 117: the immediate-mode quads' four vertices a glBegin in one pass (the heat haze strips, 01142350's particle quads; exact; decomp_walk)
+        kGlv117,      // round 117: the immediate-mode quads' four vertices a glBegin in one pass (the heat haze strips, 01142350's particle quads; exact; since NB39 always on: haze_strips.cpp, the switch reads nothing)
         kSym120,      // round 120: the module system's symbol resolution (sheetMgrResolve, the imports' retry, the hash lookups) as A9 code (exact; decomp_sym120)
         kHeap120,     // round 120: the game heap's allocator (malloc's block search and split, the free lists) as A9 code (exact; decomp_heap120)
         kCloth122,    // round 122: the cloths' step / constraint / velocity passes as one host loop, the reins' walks in plain NEON (not bit-exact; decomp_char122, decomp_bridle)
@@ -510,9 +510,9 @@ namespace sotc_decomp
         kObj125,      // round 125: ClipCollisionDirectCallBack's object / part loop in host locals and plain floats (port, not exact; decomp_collision)
         kScroll127,   // round 127: the model hooks' texture scroll row addresses kept across frames per plan, checked by their chains (exact; sotc_native)
         kGeo126,      // round 126: the geometry pointers' position / quaternion getters and their quaternion helpers as host code (port; decomp_cam126)
-        kImm128,      // round 128: the immediate-mode quads' GS pairs straight to the native 2D assembler, no guest GIF packet / glBegin / glEnd (same draws; decomp_walk, sotc_native)
+        kImm128,      // round 128: the immediate-mode quads' GS pairs straight to the native 2D assembler, no guest GIF packet / glBegin / glEnd (same draws; since NB39 always on: haze_strips.cpp, the switch reads nothing)
         kPf134,       // round 134: cache lines asked for ahead (PLD) where the console waits on memory: the sub-threads' register frames, the segment tests' next objects (exact; decomp_subthread, decomp_collision)
-        kClip134,     // round 134: the immediate quads' vertex kicks (quad117) record their CLIP judgements (clipShift) instead of joining the model lane: they decide on their own judgements only (exact; decomp_walk)
+        kClip134,     // round 134: the immediate quads' vertex kicks (quad117) record their CLIP judgements (clipShift) instead of joining the model lane: they decide on their own judgements only (exact; since NB39 always on: haze_strips.cpp, the switch reads nothing)
         kKey136,      // round 136: GetMotionIntFrame's keys decoded as host code (round 122's decodeKey), no curveEval guest calls (not bit-exact: keys122's tolerance; decomp_motionframe, decomp_char122)
         kEuler136,    // round 136: GetEulerYXZFromQuaternion in plain floats (not bit-exact: quat122's tolerance; decomp_quat, decomp_char122)
         kPf135,       // round 135: cache lines asked for ahead in the finder leaf's boundary scan (the next surfaces' records and flags) and obj125's part loop (the next part's record and matrix) (exact; decomp_collision)
@@ -520,7 +520,7 @@ namespace sotc_decomp
         kRnd139, // round 139: iosGetRandom's VU0 R steps in a host register (exact; decomp_r139)
         kGc139, // round 139: the garbage pass's blocks with nothing to move walked in host locals (exact; decomp_gctick)
         kSort140,  // round 140: the display walk's sort lists cleared / scanned as host words (exact; decomp_walk)
-        kQuad140,  // round 140: the strips' quads (quad117) with their per-vertex helpers inlined (exact; decomp_walk)
+        kQuad140,  // round 140: the strips' quads (quad117) with their per-vertex helpers inlined (exact; since NB39 always on: haze_strips.cpp, the switch reads nothing)
         kPf141,    // round 141: the characters' noted memory asked for (PLD) one script-pass segment ahead on a helper thread (prefetch only; decomp_pf141)
         kPfc141,   // round 141: pf141's notes from the collision natives too (the objects / parts / kept surfaces each segment's tests read; prefetch only)
         kLiftD1,   // decomp D1: the functions tools/lift_d1.py lifted to host locals (exact: the recompiler's semantics; decomp_liftd1_*.cpp)
@@ -567,7 +567,8 @@ namespace sotc_decomp
                    // scheduler's state, the IOP in larger batches (fewer slow checkpoints); SOTC_S11RT_PARTS picks parts
         kS21Light, // round S21 (SOTC_S21LIGHT=0 off): the global light query's lights as host records: each light slot's inverse
                    // matrix and registers kept while its quaternion / position bytes stay, the range test through one host
-                   // pointer (decomp_light.cpp; exact)
+                   // pointer (decomp_light.cpp; exact). Since NB39 a no-op: nothing reads it (the query is light_global.cpp's
+                   // host code, always on); the slot and its SOTC_S21LIGHT name stay so the later indices and kSwitchEnv keep their places
         kN5Sched,  // round N5 (N5b: on unless SOTC_N5SCHED=0, from GAMECORE's entry): the EE kernel's own rule for equal priorities: no time slice, only a
                    // strictly higher-priority ready thread preempts at a checkpoint; threads switch at blocking / yielding /
                    // waking points only (EeScheduler.cpp g_ps2xN5Sched; docs/native_n5.md)
@@ -668,7 +669,7 @@ namespace sotc_decomp
             // Round S19: s19amb off unless SOTC_S19AMB=1: exact (checks: 0 differences in 373 514 calls) but ~15 calls a frame
             // riding, below what the frame time's A/B resolves (docs/lights_s19.md).
             // Round S21: s21light on (SOTC_S21LIGHT=0 off): exact (checks: 0 differences in 355 850 calls), its A/Bs pooled
-            // +0.13 +- 0.05 ms (z about 2.4; docs/lights_s21.md).
+            // +0.13 +- 0.05 ms (z about 2.4; docs/lights_s21.md). Since NB39 nothing reads it (light_global.cpp, always on).
             // Round S22: s22ptcl off unless SOTC_S22PTCL=1 (docs/ptcl_s22.md).
             // Round N6: n6nochk on (SOTC_N6NOCHK=0 off): the pooled A/B +0.030 +- 0.073 ms, the rides / boot normal (docs/native_n6.md).
             // Round N4b: n4native on (SOTC_N4NATIVE=0 off): exact (check build: 0 differences), the pooled A/B +0.071 +- 0.071 ms (docs/native_n4b.md).
@@ -726,7 +727,7 @@ namespace sotc_decomp
     // for all of them (read at first use).
     inline bool collProbeOn() { return switchOn(kCollProbe); }
     // Round 41's natives (the motion accessors and the pose's root,
-    // decomp_motion.cpp / decomp_skeleton.cpp; the character's geometry
+    // decomp_motion.cpp / motion_matrix.cpp; the character's geometry
     // subsystem, decomp_charageo.cpp). SOTC_MOTION=0 puts the recompiled
     // code back for all of them (read at first use).
     inline bool motionOn() { return switchOn(kMotion); }
@@ -799,16 +800,12 @@ namespace sotc_decomp
     inline bool solid103On() { return switchOn(kSolid103); }
     inline bool grp106On() { return switchOn(kGrp106); }
     inline bool ai106On() { return switchOn(kAi106); }
-    inline bool glv117On() { return switchOn(kGlv117); }
-    inline bool imm128On() { return switchOn(kImm128); }
     // Round S10 (SOTC_S10DRAW, A/B `s10draw`): the model draw path without the GS layer cache (sotc_native.cpp s10draw).
     inline bool s10DrawOn() { return switchOn(kS10Draw); }
     inline bool pf134On() { return switchOn(kPf134); }
-    inline bool clip134On() { return switchOn(kClip134); }
     inline bool pf135On() { return switchOn(kPf135); }
     inline bool gc139On() { return switchOn(kGc139); } // round 139
     inline bool sort140On() { return switchOn(kSort140); } // round 140
-    inline bool quad140On() { return switchOn(kQuad140); } // round 140
     inline bool pf141On() { return switchOn(kPf141); } // round 141
     inline bool pfc141On() { return switchOn(kPfc141); } // round 141
     inline bool rnd139On() { return switchOn(kRnd139); } // round 139

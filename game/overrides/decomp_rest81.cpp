@@ -27,9 +27,9 @@
 #include <string>
 #include <vector>
 
-namespace decomp_hot47d
+namespace root_dyn_step
 {
-    void rootDynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void run(uint8_t *block, R5900Context *c, PS2Runtime *rt); // GetCharaRootDynamics as host C++ (round NB35, root_dyn_step.cpp)
 }
 
 namespace rest81
@@ -144,7 +144,7 @@ namespace rest81
                                  GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U32(ctx, 7), GPR_U32(ctx, 8), GPR_U32(ctx, 9), ctx->f[12], ctx->f[13], ctx->f[14], ctx->f[15], posAt,
                                  rdf(rdram, posAt), rdf(rdram, posAt + 4u), rdf(rdram, posAt + 8u));
                     std::memcpy(probe::g_snap, rdram, PS2_RAM_SIZE);
-                    decomp_hot47d::rootDynamics(rdram, ctx, runtime);
+                    root_dyn_step::run(rdram, ctx, runtime);
                     probe::print("step", frame, probe::diff(rdram, probe::g_snap), rdram, probe::g_snap, obj, sp);
                     std::memcpy(probe::g_snap, rdram, PS2_RAM_SIZE);
                     probe::print("none", frame, probe::diff(rdram, probe::g_snap), rdram, probe::g_snap, obj, sp);
@@ -152,7 +152,7 @@ namespace rest81
                 }
             }
         }
-        decomp_hot47d::rootDynamics(rdram, ctx, runtime);
+        root_dyn_step::run(rdram, ctx, runtime);
     }
 
     // ---- the characters' names ------------------------------------------

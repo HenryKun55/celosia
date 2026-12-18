@@ -27,22 +27,15 @@ namespace t2b
 {
     const float *hostScaled(uint32_t cls, uint32_t at, int bones);
 }
-namespace cam126
+namespace geo_pointer // geo_pointer.cpp (round NB38)
 {
-    void geoPosSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    namespace d3c
-    {
-        int geoPosD3Plan(const PS2Runtime *runtime, const d1::Mem &m, uint32_t out, uint32_t gp, uint32_t sp0, int64_t plan[6]);
-        void geoPosD3Run(const d1::Mem &m, const int64_t plan[6], uint32_t out, uint32_t gp, uint32_t sp0, __m128 vec[2], uint64_t gpr[5]);
-    }
+    void pos(uint8_t *block, R5900Context *c, PS2Runtime *rt);
+    int posPlan(const PS2Runtime *rt, uint8_t *block, uint32_t out, uint32_t gp, uint32_t sp0, int64_t plan[6]);
+    void posRun(uint8_t *block, const int64_t plan[6], uint32_t out, uint32_t gp, uint32_t sp0);
 }
 namespace decomp_group
 {
     void groupForNextSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-}
-namespace decomp_quat
-{
-    void axisDirZYSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 namespace char122::quat
 {
@@ -699,7 +692,7 @@ namespace dc2
             return true;
         }
         // The strip is the cloth (its +0x30 geometry pointer, its +0x71 held count); the block the word. The attachment
-        // (GetGeometryPointerPosition: not moved by the cloth) by round D3's core into the old pass's dead frame: the only
+        // (GetGeometryPointerPosition: not moved by the cloth) by geo_pointer.cpp's host plan into the old pass's dead frame: the only
         // write before the decision is final (nothing reads that frame).
         bool gatherPass(uint8_t *ram, PS2Runtime *runtime, const DynCall &k, const Entry &e, DynPlan &p)
         {
@@ -707,17 +700,13 @@ namespace dc2
             const int held = ram[(k.cloth + 0x71u) & PS2_RAM_MASK];
             const int n = e.c.cols;
             if (n < 2 || held > n - 2 || !inQ(blk, 0x8Cu) || (cbSp & 0xFu) != 0u || cbSp < 0x1000u || cbSp > PS2_RAM_SIZE ||
-                sotc_decomp::guestFunction(runtime, kGeoPosFn) != &cam126::geoPosSw)
+                sotc_decomp::guestFunction(runtime, kGeoPosFn) != &geo_pointer::pos)
                 return false;
             const uint32_t passSp = cbSp - 0xB0u, out = passSp + 0x40u, geo = k.cloth + 0x30u;
-            const d1::Mem m{ram};
             int64_t pl[6];
-            if (cam126::d3c::geoPosD3Plan(runtime, m, out, geo, passSp, pl) != 1)
+            if (geo_pointer::posPlan(runtime, ram, out, geo, passSp, pl) != 1)
                 return false;
-            static __m128 geoVec[2];
-            static uint64_t geoGpr[5];
-            geoVec[0] = geoVec[1] = _mm_setzero_ps();
-            cam126::d3c::geoPosD3Run(m, pl, out, geo, passSp, geoVec, geoGpr);
+            geo_pointer::posRun(ram, pl, out, geo, passSp);
             t2::ClothPass &ps = g_pass;
             std::memcpy(ps.toWorld, ram + blk, 64);
             std::memcpy(ps.toLocal, ram + blk + 0x40u, 64);

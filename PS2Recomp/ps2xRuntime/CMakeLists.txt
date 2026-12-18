@@ -626,7 +626,7 @@ endif()
 # EulerRegs, D3ScaleMatrixOut; round X1 deleted the a*_typed_check.cpp files): those files are translation units of their own
 # there by default (-DPS2X_RUNNER_UNITY_SKIP=... overrides the list). The Vita's batches are unchanged.
 if(NOT DEFINED PS2X_RUNNER_UNITY_SKIP AND NOT PS2X_IS_VITA)
-    set(PS2X_RUNNER_UNITY_SKIP "decomp_gaze.cpp;decomp_hot44d.cpp;decomp_math.cpp;decomp_hot46h.cpp")
+    set(PS2X_RUNNER_UNITY_SKIP "decomp_gaze.cpp;decomp_math.cpp;decomp_hot46h.cpp")
 endif()
 
 # Runner sources built as translation units of their own (names without .cpp; empty: none): a few generated bodies put back

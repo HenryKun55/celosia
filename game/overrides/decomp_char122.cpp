@@ -647,21 +647,6 @@ namespace char122
             returnTo(ctx);
             return true;
         }
-        bool atanf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old)
-        {
-            return floatFn(ctx, [](float y, float) { return std::atan(y); });
-        }
-        bool atan2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old)
-        {
-            const float y = ctx->f[12], x = ctx->f[13];
-            if (!std::isfinite(y) || !std::isfinite(x))
-                return false;
-            return floatFn(ctx, [](float yy, float xx) { return std::atan2(yy, xx); });
-        }
-        bool atan2Exact(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old)
-        {
-            return floatFn(ctx, [](float y, float x) { return atan2ExactCore(y, x); });
-        }
         bool acos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old, bool exact)
         {
             const float x = ctx->f[12];
@@ -686,39 +671,6 @@ namespace char122
             if (!inRam(out, 16u) || !sinCosCore(rdram, ctx->f[12], r))
                 return false;
             std::memcpy(at(rdram, out & ~0xFu), r, 16);
-            returnTo(ctx);
-            return true;
-        }
-        bool axisRotate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old)
-        {
-            const uint32_t out = GPR_U32(ctx, 4), axis = GPR_U32(ctx, 6);
-            if (!inRam(out, 16u) || !inRam(axis, 16u))
-                return false;
-            const float32x4_t q = axisRotateCore(rdram, GPR_U32(ctx, 5), ldq(rdram, axis));
-            stq(rdram, out, q);
-            ctx->f[0] = vgetq_lane_f32(q, 3);
-            returnTo(ctx);
-            return true;
-        }
-        bool diffQuat(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old)
-        {
-            const uint32_t out = GPR_U32(ctx, 4), from = GPR_U32(ctx, 5), to = GPR_U32(ctx, 6), axis = GPR_U32(ctx, 7);
-            if (!inRam(out, 16u) || !inRam(from, 16u) || !inRam(to, 16u) || !inRam(axis, 16u))
-                return false;
-            const float32x4_t q = diffCore(ldq(rdram, from), ldq(rdram, to), ldq(rdram, axis));
-            stq(rdram, out, q);
-            returnTo(ctx);
-            return true;
-        }
-        bool axisDirZY(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Fn old)
-        {
-            const uint32_t q0 = GPR_U32(ctx, 4), dir = GPR_U32(ctx, 5), v = GPR_U32(ctx, 6);
-            if (!inRam(q0, 16u) || !inRam(dir, 16u) || !inRam(v, 16u))
-                return false;
-            float c;
-            const float32x4_t q = axisDirZYCore(rdram, ldq(rdram, dir), ldq(rdram, v), c);
-            stq(rdram, q0, q);
-            ctx->f[0] = c;
             returnTo(ctx);
             return true;
         }

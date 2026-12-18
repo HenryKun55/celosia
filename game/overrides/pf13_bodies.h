@@ -23,21 +23,21 @@ namespace dc2
 {
     lift_d1::LiftFn entryCharacterClassSw; // dc2_chara.cpp
 }
-namespace decomp_math
+namespace math_leaves
 {
     template <bool Cos>
-    void sinOrCosSw(uint8_t *, R5900Context *, PS2Runtime *); // decomp_math.cpp
+    void sinOrCos(uint8_t *, R5900Context *, PS2Runtime *); // math_leaves.cpp
     template <bool Cos>
-    void sinOrCosDirect(uint8_t *, R5900Context *); // decomp_math.cpp: sinOrCosD1
+    void sinOrCosDirect(uint8_t *, R5900Context *); // math_leaves.cpp: the same body
 }
-namespace decomp_scriptvm3
+namespace script_class
 {
-    lift_d1::LiftFn thisSubThreadSw; // decomp_scriptvm3.cpp
+    lift_d1::LiftFn thisSubThread; // script_class.cpp (NB37)
 }
-namespace decomp_collision
+namespace coll_leaves
 {
-    lift_d1::LiftFn attributeAdrSw;                                        // decomp_collision.cpp
-    bool attributeAdrDirect(uint8_t *, uint32_t id, uint32_t &v0, bool count); // decomp_collision.cpp: attributeAdrD3's step
+    lift_d1::LiftFn attributeAdr;                                   // coll_leaves.cpp (NB39)
+    uint32_t attributeDirect(uint8_t *, uint32_t id, bool count); // coll_leaves.cpp: its lookup
 }
 namespace decomp_leaves
 {
@@ -223,7 +223,7 @@ namespace pf13::d
         return true;
     }
 
-    // ---- iosGetSinf (0x1bdf00) / iosGetCosf (0x1be020); slot: decomp_math::sinOrCosSw<Cos> -> sinOrCosD1<Cos> -------------
+    // ---- iosGetSinf (0x1bdf00) / iosGetCosf (0x1be020); slot: math_leaves::sinOrCos<Cos> ----------------------------------------
     // The D-body itself (it reads the registers the original reads: f1-f5, f12, at, t0's upper words, vf18 / vf19, and writes
     // what it leaves: f0-f5, f12, vf15 / 16 / 18 / 19, fcr31's C, v0, at, a3, t0); its returnTo reads ra, which on the leaf
     // fast side still holds the caller's, so pc is set to the return address after it.
@@ -233,17 +233,15 @@ namespace pf13::d
         constexpr uint32_t kT = Cos ? 0x001BE020u : 0x001BDF00u;
         constexpr Sw kS = Cos ? kCos : kSin;
         Call k;
-        if (!begin(k, kS, kT, &decomp_math::sinOrCosSw<Cos>, ra))
+        if (!begin(k, kS, kT, &math_leaves::sinOrCos<Cos>, ra))
             return false;
         R5900Context *const c = k.c;
         c->f[12] = f12;
         run<true>(
-            k, kS, &decomp_math::sinOrCosSw<Cos>, static_cast<uint32_t>(k.sp0),
+            k, kS, &math_leaves::sinOrCos<Cos>, static_cast<uint32_t>(k.sp0),
             [&]() -> bool
             {
-                if (!d1::on())
-                    return false;
-                decomp_math::sinOrCosDirect<Cos>(g_ps2gmRdram, c);
+                math_leaves::sinOrCosDirect<Cos>(g_ps2gmRdram, c);
                 c->pc = k.back;
                 return true;
             },
@@ -256,17 +254,17 @@ namespace pf13::d
     __attribute__((always_inline)) inline bool iosGetSinf(float f12, float &r_f0, uint32_t &r_v1, uint32_t ra, uint32_t &ret) { return sinOrCos<false>(f12, r_f0, r_v1, ra, ret); }
     __attribute__((always_inline)) inline bool iosGetCosf(float f12, float &r_f0, uint32_t &r_v1, uint32_t ra, uint32_t &ret) { return sinOrCos<true>(f12, r_f0, r_v1, ra, ret); }
 
-    // ---- isysGetThisSubThread (0x1ca1b0; slot: decomp_scriptvm3::thisSubThreadSw -> thisSubThreadD3) --------------------
-    // d3ThisSubThreadCore: the word at 0x1e1550; v1 = 0x1e0000, v0 that word (scriptvm on, as the D-body tests).
+    // ---- isysGetThisSubThread (0x1ca1b0; slot: script_class::thisSubThread) --------------------
+    // the word at 0x1e1550; v1 = 0x1e0000, v0 that word (scriptvm on, as the D-body tests).
     __attribute__((always_inline)) inline bool isysGetThisSubThread(float &r_f0, uint32_t &r_v1, uint32_t ra, uint32_t &ret)
     {
         constexpr uint32_t kT = 0x001CA1B0u;
         Call k;
-        if (!begin(k, kThisSub, kT, &decomp_scriptvm3::thisSubThreadSw, ra))
+        if (!begin(k, kThisSub, kT, &script_class::thisSubThread, ra))
             return false;
         R5900Context *const c = k.c;
         run<true>(
-            k, kThisSub, &decomp_scriptvm3::thisSubThreadSw, static_cast<uint32_t>(k.sp0),
+            k, kThisSub, &script_class::thisSubThread, static_cast<uint32_t>(k.sp0),
             [&]() -> bool
             {
                 if (!d1::on() || !sotc_decomp::scriptVmOn())
@@ -283,26 +281,22 @@ namespace pf13::d
         return true;
     }
 
-    // ---- GetCollisionDBAttributeAdr (0x1125b30; slot: decomp_collision::attributeAdrSw -> attributeAdrD3) ----------------
-    // d3AttrAddr (the attribute record's address by the id's words); the D-body's count of guest runs goes up as there (the
-    // collision caches' epoch); v0 written (SET_GPR_U32). (Round NB31: no d1native test: the slot's attributeAdrSw has not read it
-    // since NB11, so a declined call ran the same D3 step.)
+    // ---- GetCollisionDBAttributeAdr (0x1125b30; slot: coll_leaves::attributeAdr) ------------------------------------------
+    // coll_leaves::attributeDirect (the attribute record's address by the id's words); the count of guest runs goes up as the
+    // call's (the collision caches' epoch); v0 written (SET_GPR_U32).
     __attribute__((always_inline)) inline bool GetCollisionDBAttributeAdr(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra, uint32_t &ret)
     {
         constexpr uint32_t kT = 0x01125B30u;
         Call k;
-        if (!begin(k, kAttrAdr, kT, &decomp_collision::attributeAdrSw, ra))
+        if (!begin(k, kAttrAdr, kT, &coll_leaves::attributeAdr, ra))
             return false;
         R5900Context *const c = k.c;
         Ps2SetGpr64(c, 4, nb::sx64(a0));
         run<true>(
-            k, kAttrAdr, &decomp_collision::attributeAdrSw, sp,
+            k, kAttrAdr, &coll_leaves::attributeAdr, sp,
             [&]() -> bool
             {
-                uint32_t v0;
-                if (!decomp_collision::attributeAdrDirect(g_ps2gmRdram, a0, v0, !(g.extra != 0 && g.check > 0)))
-                    return false;
-                SET_GPR_U32(c, 2, v0);
+                SET_GPR_U32(c, 2, coll_leaves::attributeDirect(g_ps2gmRdram, a0, !(g.extra != 0 && g.check > 0)));
                 c->pc = k.back;
                 return true;
             },

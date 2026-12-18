@@ -26,6 +26,7 @@
 #include "d1_native.h"
 #include "dl_exact.h" // round NB21
 #include "dl_core.h"  // round NB22: the proven fast cores
+#include "dl_chain.h" // round NB38: chainTailCore's declaration and ChainOut
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -201,8 +202,8 @@ SOTC_DECOMP_FUNCTION(0x001BFE88u, iosDlChainTailCurrent, decomp_dl::chainTailSw)
 
 // ---- Round NB22: the slots run dl_core.h's proven cores (tools/nb22_dlcheck.py: the slot against the generated function,
 // bit for bit at 128 bits / all 32 MB, 20 000 cases, nothing declined). addSortObjSw / chainTailSw keep their names: other
-// files ask the table whether it holds them (decomp_hot48b, D3's transMicroCode below).
-// Round D2's chainTailCore stays for its direct callers (D3's transMicroCode, decomp_hot48b): on d1::Mem in the old order; a
+// files ask the table whether it holds them (gsreg_end.cpp, D3's transMicroCode below).
+// Round D2's chainTailCore stays for its direct callers (D3's transMicroCode, gsreg_end.cpp; dl_chain.h): on d1::Mem in the old order; a
 // layout where a store before a re-read could reach the word re-read (or an address outside main RAM) is declined before
 // anything is written.
 namespace decomp_dl
@@ -211,12 +212,6 @@ namespace decomp_dl
     inline bool d2Overlap(uint32_t a, uint32_t an, uint32_t b, uint32_t bn) { return a < b + bn && b < a + an; }
 
     void addSortObjSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { dl_core::addSortObj(rdram, ctx, runtime); }
-
-    struct ChainOut
-    {
-        uint64_t v0, addr;
-        uint32_t tail, packet, record;
-    };
 
     // tagHi: a0's low word (the DMA tag's upper word). False: outside main RAM, misaligned, or a store that could reach
     // a word read after it (nothing written).

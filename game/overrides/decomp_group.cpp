@@ -21,7 +21,7 @@
 // isysGroupForExit are table calls, isysGroupForNext inline while its slot
 // is groupForNextSw. Round 6's walk native (with C2's look-ahead) and D2's
 // ForNextForce core are gone (not provable). Round D1's groupNextCore stays
-// for nextAt's callers without a context (decomp_hot44c, decomp_w3).
+// for nextAt's callers without a context (group_fix.cpp, decomp_w3).
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "decomp_group.h"
@@ -83,7 +83,7 @@ namespace decomp_group
         }
     }
 
-    // Round 106 (decomp_hot44c's groupFix, decomp_w3): the core for a caller without a context.
+    // Round 106 (group_fix.cpp's fix, decomp_w3): the core for a caller without a context.
     bool nextAt(uint8_t *rdram, uint32_t entry, NextRegs &r) { return groupNextCore(d1::Mem{rdram}, entry, r); }
     // Round PF13: the core of pf13_bodies.h's isysGroupForNext direct call (round MG2: PF13's ForNextForce core is not kept: NB22
     // put the proven exact core in that slot, and D2's core it used was the one NB22 found not provable).

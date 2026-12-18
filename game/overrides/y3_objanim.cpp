@@ -54,11 +54,11 @@ namespace gb8d
 #include <cstdlib>
 #include <cstring>
 
-namespace decomp_hot46i
+namespace obj_anim
 {
     void getObjectAnimationFloatFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
-namespace decomp_hot46j
+namespace geo_kick
 {
     void kick(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
@@ -451,7 +451,7 @@ namespace y3
     }
 
     // ---- the kick's light cases, natively ------------------------------------------------------------------------------
-    // manager_sub_01108960's fog / light cases (decomp_hot46j's caseEnv): the four global light ones the ride runs every
+    // manager_sub_01108960's fog / light cases (geo_kick.cpp's caseEnv): the four global light ones the ride runs every
     // frame (types 22-26: in range, out of range, ambient, distant). The kick's prologue (its callee-saved registers
     // from the arguments), GetLayoutClass of the parent object and the light's type test as host reads, the out-of-range
     // case's VU0 placing (the pointer's rotation by the parent's, its position through the parent's matrix: the
@@ -517,7 +517,7 @@ namespace y3
         SET_GPR_U64(ctx, 30, k.fp);
     }
 
-    // decomp_hot46j's vuQuatMul / vuTransform (the generator's statements, one instance each).
+    // the kick's quaternion product / transform (round 46's decomp_hot46j.cpp: the generator's statements, one instance each).
     inline void vuQuatMul(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t a, uint32_t b, uint32_t dst)
     {
         ctx->vu0_vf[11] = _mm_castsi128_ps(READ128(ADD32(a, 0)));
@@ -631,9 +631,9 @@ namespace y3
     inline int slotsBad(PS2Runtime *runtime)
     {
         using sotc_decomp::guestFunction;
-        if (guestFunction(runtime, kSampler) != &decomp_hot46i::getObjectAnimationFloatFrame)
+        if (guestFunction(runtime, kSampler) != &obj_anim::getObjectAnimationFloatFrame)
             return 1;
-        if (guestFunction(runtime, kKick) != &decomp_hot46j::kick)
+        if (guestFunction(runtime, kKick) != &geo_kick::kick)
             return 2;
         if (guestFunction(runtime, kPosKeyLerp) != &key_sample::posKeyLerp)
             return 3;
@@ -821,7 +821,7 @@ namespace y3
                             SET_GPR_U32(ctx, 5, res);
                             ctx->f[12] = keyFrame;
                             ctx->f[13] = keyStep;
-                            sotc_decomp::callNative(rdram, ctx, runtime, kSampler, decomp_hot46i::getObjectAnimationFloatFrame, 0x0110A2C0u, sp);
+                            sotc_decomp::callNative(rdram, ctx, runtime, kSampler, obj_anim::getObjectAnimationFloatFrame, 0x0110A2C0u, sp);
                         };
                         // The kick's arguments (the old walk's), the tenth on the stack.
                         auto kickArgs = [&]()

@@ -24,8 +24,8 @@ namespace char122::quat
     float atan2ExactCore(float y, float x);
 }
 
-namespace cam126
+namespace geo_pointer // geo_pointer.cpp (round NB38)
 {
     // GetMatrixFromQuatPos: the four rows (16 floats) of the matrix of quaternion q and position pos
-    void frameCore(float32x4_t q, float32x4_t pos, float out[16]);
+    void frameRows(float32x4_t q, float32x4_t pos, float out[16]);
 }

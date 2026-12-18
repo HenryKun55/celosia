@@ -1,5 +1,5 @@
 // bossdeath_exact.h (round NB16): bossDeathEffectEnd (0x1085e40, 0x1085e40..0x1087108), the whole function, both paths
-// (docs/decomp_nb16.md). decomp_hot48b.cpp registers it; it replaced the recompiled function and its lifted copy.
+// (docs/decomp_nb16.md). boss_death.cpp registers it (round NB38); it replaced the recompiled function and its lifted copy.
 //
 // What the function does, every frame:
 //   1. Six buffer records on the stack (sp + 0x1c * i, i = 0..5; each { psm, fbp, tbp, tw, th, w, h }): the draw buffer

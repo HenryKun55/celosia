@@ -562,9 +562,9 @@ namespace decomp_layoutclass
 {
     void getLayoutClassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
-namespace decomp_collision
+namespace coll_plane // coll_plane.cpp (round NB39)
 {
-    void entryModifiedSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void modifiedEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 namespace decomp_hot44a
 {
@@ -759,7 +759,7 @@ namespace decomp_hot44a
             return movedPointD1(rdram, ctx, runtime);
         const uint32_t sp0 = GPR_U32(ctx, 29);
         D3MvIn in{GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U32(ctx, 7), sp0 - 0xC0u,
-                  sotc_decomp::camCollOn() && sotc_decomp::guestFunction(runtime, kEntryModified) == &decomp_collision::entryModifiedSw, {}};
+                  sotc_decomp::camCollOn() && sotc_decomp::guestFunction(runtime, kEntryModified) == &coll_plane::modifiedEntry, {}};
         if (!d3MvPlain(in.out & ~0xFu, 0x10u) || !d3MvPlain(in.id, 8u) || !d3MvPlain(in.point & ~0xFu, 0x10u) || !d3MvPlain(sp0 - 0x130u, 0x130u))
             return movedPointD1(rdram, ctx, runtime);
         static constexpr int kSavedMv[9] = {16, 17, 18, 19, 20, 21, 22, 23, 30};
@@ -852,7 +852,7 @@ namespace decomp_hot44a
             sotc_decomp::guestFunction(runtime, kVertices) != &decomp_skinfinder::cornersSw)
             return false;
         D3MvIn in{out, id, point, which, sp0 - 0xC0u,
-                  sotc_decomp::camCollOn() && sotc_decomp::guestFunction(runtime, kEntryModified) == &decomp_collision::entryModifiedSw, {}};
+                  sotc_decomp::camCollOn() && sotc_decomp::guestFunction(runtime, kEntryModified) == &coll_plane::modifiedEntry, {}};
         if (!d3MvPlain(in.out & ~0xFu, 0x10u) || !d3MvPlain(in.id, 8u) || !d3MvPlain(in.point & ~0xFu, 0x10u) || !d3MvPlain(sp0 - 0x130u, 0x130u))
             return false;
         static constexpr int kSavedMv[9] = {16, 17, 18, 19, 20, 21, 22, 23, 30};
