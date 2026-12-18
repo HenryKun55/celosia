@@ -255,7 +255,20 @@ namespace geo_pointer
     // The node's frame into q / p (the pointer's two words: the object and the node; a2 0, t1 1). direct: the caller's out and
     // pointer are in main RAM (the core may take it).
     // true: the core did it.
-    bool nodeFrame(const Thread &t, bool direct, uint32_t gp, uint32_t q, uint32_t p, uint32_t ra, uint32_t sp)
+    // the guest call 010AC4A0(q, p, 0, *gp, *(gp + 4), 1) returning to ra (out of line: the cold side)
+    __attribute__((noinline)) void nodeFrameCall(const Thread &t, uint32_t gp, uint32_t q, uint32_t p, uint32_t ra, uint32_t sp)
+    {
+        const Mem m{t.block, t.c, t.rt};
+        setArgs(t, q, p);
+        t.set64(6, 0u);
+        t.set(7, m.word(gp));
+        t.set(8, m.word(gp + 4u));
+        t.set64(9, 1u);
+        const Saved saved(t);
+        t.call(kNodeQuatPos, ra, sp);
+        saved.restore(t);
+    }
+    PS2_FORCE_INLINE bool nodeFrame(const Thread &t, bool direct, uint32_t gp, uint32_t q, uint32_t p, uint32_t ra, uint32_t sp)
     {
         const Block g{t.block};
         NodeCore n;
@@ -267,15 +280,7 @@ namespace geo_pointer
             t.setQ(3, vec[1]);
             return true;
         }
-        const Mem m{t.block, t.c, t.rt};
-        setArgs(t, q, p);
-        t.set64(6, 0u);
-        t.set(7, m.word(gp));
-        t.set(8, m.word(gp + 4u));
-        t.set64(9, 1u);
-        const Saved saved(t);
-        t.call(kNodeQuatPos, ra, sp);
-        saved.restore(t);
+        nodeFrameCall(t, gp, q, p, ra, sp);
         return false;
     }
 
@@ -305,7 +310,7 @@ namespace geo_pointer
 
     // The host kinds' writes (k from posKind; k 3: the node's frame first when t is given, posRun has put it there already).
     template <class M>
-    void posHost(const M &m, int k, uint32_t out, uint32_t gp, uint32_t sp, const Thread *t, bool direct)
+    PS2_FORCE_INLINE void posHost(const M &m, int k, uint32_t out, uint32_t gp, uint32_t sp, const Thread *t, bool direct)
     {
         switch (k)
         {
@@ -326,31 +331,14 @@ namespace geo_pointer
         }
     }
 
-    void pos(uint8_t *block, R5900Context *c, PS2Runtime *rt)
+    // pos's other calls: a pointer or the out outside main RAM, or a callee's kind (out of line: the cold side)
+    __attribute__((noinline)) void posSlow(const Thread &t, uint32_t out, uint32_t gp, uint32_t sp)
     {
-        const Thread t{block, c, rt};
-        const Mem m{block, c, rt};
-        const uint32_t out = t.get32(4), gp = t.get32(5), sp = t.get32(29) - 0x170u;
-        const bool direct = okAddr(gp) && okAddr(out);
-        const uint32_t label = posLabel(Block{block}, m.word(gp + 0x30u));
+        const Mem m{t.block, t.c, t.rt};
+        const uint32_t label = posLabel(Block{t.block}, m.word(gp + 0x30u));
         const int k = posKind(label);
         if (k != 9)
-        {
-            if (direct)
-            {
-                const Direct d{block};
-                posHost(d, k, out, gp, sp, &t, true);
-                d.flt(out + 0xCu, 1.0f);
-            }
-            else
-            {
-                posHost(m, k, out, gp, sp, &t, false);
-                m.flt(out + 0xCu, 1.0f);
-            }
-            t.setF(0, 1.0f);
-            c->pc = t.get32(31);
-            return;
-        }
+            posHost(m, k, out, gp, sp, &t, false);
         else
             switch (label)
             {
@@ -396,7 +384,26 @@ namespace geo_pointer
             }
         m.flt(out + 0xCu, 1.0f);
         t.setF(0, 1.0f);
-        c->pc = t.get32(31);
+        t.c->pc = t.get32(31);
+    }
+    void pos(uint8_t *block, R5900Context *c, PS2Runtime *rt)
+    {
+        const Thread t{block, c, rt};
+        const uint32_t out = t.get32(4), gp = t.get32(5), sp = t.get32(29) - 0x170u;
+        if (PS2_EXPECT(okAddr(gp) && okAddr(out), 1))
+        {
+            const Direct d{block};
+            const int k = posKind(posLabel(Block{block}, d.word(gp + 0x30u)));
+            if (k != 9)
+            {
+                posHost(d, k, out, gp, sp, &t, true);
+                d.flt(out + 0xCu, 1.0f);
+                t.setF(0, 1.0f);
+                c->pc = t.get32(31);
+                return;
+            }
+        }
+        posSlow(t, out, gp, sp);
     }
 
     // The node-free plan of GetGeometryPointerPosition for other natives (t2b_cloth.inc): 1 when the call is host code only
@@ -646,7 +653,8 @@ namespace geo_pointer
     }
 
     // ---- ExchangeLWQuaternion: out = (*q) then a half turn about the relocated axis; f0 the turn's w ----------------------
-    inline float exchangeLW(const Thread &t, const Mem &m, uint32_t out, uint32_t q)
+    template <class M>
+    PS2_FORCE_INLINE float exchangeLW(const Thread &t, const M &m, uint32_t out, uint32_t q)
     {
         const Block g{m.base};
         const Q r = axisRotate(g, 0xFFFF8000u, g.q(t.linked(0x011357ACu, 0x011357C4u)));
@@ -656,7 +664,8 @@ namespace geo_pointer
     void exchangeLWEntry(uint8_t *block, R5900Context *c, PS2Runtime *rt)
     {
         const Thread t{block, c, rt};
-        t.setF(0, exchangeLW(t, Mem{block, c, rt}, t.get32(4), t.get32(5)));
+        const uint32_t out = t.get32(4), q = t.get32(5);
+        t.setF(0, okAddr(q) && okAddr(out) ? exchangeLW(t, Direct{block}, out, q) : exchangeLW(t, Mem{block, c, rt}, out, q));
         c->pc = t.get32(31);
     }
 

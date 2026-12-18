@@ -76,8 +76,8 @@ MUTANTS = {  # (file, text, replacement)
     15: ('geo_pointer.cpp', '        if (direct && nodeOpen(t.rt, g, gp, q, p, sp, n))', '        if (nodeOpen(t.rt, g, gp, q, p, sp, n))'),
     16: ('geo_pointer.cpp', '            t.setQ(3, vec[1]);\n            return true;', '            return true;'),
     17: ('geo_pointer.cpp', '        t.set64(9, 1u);\n        const Saved saved(t);', '        const Saved saved(t);'),
-    18: ('geo_pointer.cpp', '        t.call(kNodeQuatPos, ra, sp);\n        saved.restore(t);\n        return false;',
-         '        t.call(kNodeQuatPos, ra, sp);\n        return false;'),
+    18: ('geo_pointer.cpp', '        t.call(kNodeQuatPos, ra, sp);\n        saved.restore(t);\n    }',
+         '        t.call(kNodeQuatPos, ra, sp);\n    }'),
     # quat
     19: ('geo_pointer.cpp', '        if (kind < 11u) // (11 or more: nothing written)', '        if (kind < 12u) // (11 or more: nothing written)'),
     20: ('geo_pointer.cpp', '            case kQuatCopy20: a.copy(out, gp + 0x20u); break;', '            case kQuatCopy20: a.copy(out, gp + 0x10u); break;'),
@@ -107,13 +107,16 @@ MUTANTS = {  # (file, text, replacement)
     # plan
     38: ('geo_pointer.cpp', '        if (k == 3 && !nodeOpen(rt, g, gp, sp + 0x80u, sp + 0x90u, sp, n))\n            return -1;', '        if (k == 3 && !nodeOpen(rt, g, gp, sp + 0x80u, sp + 0x90u, sp, n))\n            return 0;'),
     39: ('geo_pointer.cpp', '        if (k == 9)\n            return 0;', '        if (k == 9)\n            return 1;'),
-    55: ('geo_pointer.cpp', '            if (direct)\n            {\n                const Direct d{block};\n                posHost(d,', '            if (false)\n            {\n                const Direct d{block};\n                posHost(d,'),
+    55: ('geo_pointer.cpp', '        if (PS2_EXPECT(okAddr(gp) && okAddr(out), 1))\n        {\n            const Direct d{block};', '        if (false)\n        {\n            const Direct d{block};'),
     56: ('geo_pointer.cpp', '                if (direct)\n                    host(Direct{block}, label);', '                if (false)\n                    host(Direct{block}, label);'),
     57: ('geo_pointer.cpp', '            if (direct)\n                frame(Direct{block}, at20);', '            if (false)\n                frame(Direct{block}, at20);'),
     # (the node's core path reading through Mem instead of Direct: equivalent, every address it reads, sp + 0x80 / 0x90, gp + 0x10 /
     # 0x20 and out, is in main RAM by the direct test, where the two read the same bytes; replaced by its return address)
     58: ('geo_pointer.cpp', '            if (nodeFrame(t, direct, gp, sp + 0x80u, sp + 0x90u, 0x011324ECu, sp))', '            if (nodeFrame(t, direct, gp, sp + 0x80u, sp + 0x90u, 0x011324E8u, sp))'),
     59: ('geo_pointer.cpp', '                nodeKind(Direct{block});\n            else\n                nodeKind(m);', '                nodeKind(Direct{block});\n            else\n                nodeKind(Direct{block});'),
+    # (NB39 G0: exchangeLWEntry's direct test, posSlow's host kinds)
+    60: ('geo_pointer.cpp', 'okAddr(q) && okAddr(out) ? exchangeLW(t, Direct{block}', 'okAddr(q) || okAddr(out) ? exchangeLW(t, Direct{block}'),
+    61: ('geo_pointer.cpp', '            posHost(m, k, out, gp, sp, &t, false);', '            posHost(m, k, out, gp, sp, &t, true);'),
     # motion_leaves
     40: ('motion_leaves.cpp', '    inline bool inRam(uint32_t a) { return a - 0x10000u < 0x1FE0000u; }', '    inline bool inRam(uint32_t a) { return a - 0x10000u < 0x1FF0000u; }'),
     41: ('motion_leaves.cpp', '            const uint32_t rec = g.word(nodes + 0x24u) + (index << 6);', '            const uint32_t rec = g.word(nodes + 0x24u) + (index << 4);'),
