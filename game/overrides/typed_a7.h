@@ -51,9 +51,6 @@ namespace decomp_heap120 { void allocFn(uint8_t *rdram, R5900Context *ctx, PS2Ru
 namespace decomp_heap120 { void insertFn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_scriptvm2 { void getSCRCharaAIWorkPtr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_scriptvm2 { void getSCRDataCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_scriptvm3 { void getScriptCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_scriptvm3 { void getScriptClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_scriptvm3 { void setScriptCtrlStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_sym120 { void makeHash(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 void iosJumpRecoverPoint_0x1b3410(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 void memcmp_0x128188(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);

@@ -3,7 +3,7 @@
 // geometry ran this frame).
 //
 // Every character's ExecCharaGeometry runs at its own sub-thread's frame end
-// (decomp_scriptvm3 charaGeometry), between the scripts of the objects woken
+// (script_tail.cpp charaGeometry), between the scripts of the objects woken
 // before and after it. To run one on another core, nothing the game thread
 // does between that point and the join may read what the geometry writes or
 // write what it reads. This file measures, on the game thread:
@@ -1759,7 +1759,7 @@ namespace char104
         }
     }
 
-    // decomp_scriptvm3's charaGeometry, in place of ExecCharaGeometry and the
+    // script_tail.cpp's charaGeometry, in place of ExecCharaGeometry and the
     // area test: true when the worker took them (and the Postprocess).
     bool tryKick(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t obj, uint32_t cls)
     {

@@ -77,6 +77,6 @@ namespace pf141
 
     // The script pass's start (decomp_hot44d scriptPass, game thread): a new frame's set.
     void passBegin();
-    // A character's ExecCharaGeometry ended (decomp_scriptvm3 charaGeometry, game thread): the segment closes.
+    // A character's ExecCharaGeometry ended (script_tail.cpp charaGeometry, game thread): the segment closes.
     void segmentEnd(uint32_t obj);
 }

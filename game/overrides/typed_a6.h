@@ -40,8 +40,7 @@ namespace a6ad { void windowCloseRequest(uint8_t *rdram, R5900Context *ctx, PS2R
 namespace decomp_characlass { void getCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_copymatrix { void copyMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_leaves { void strCmp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_scriptvm3 { void getScriptLayoutClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_scriptvm3 { void getThisSubThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
+namespace script_class { void layoutClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); } // script_class.cpp (NB37)
 namespace decomp_sema { void getThreadIdNative(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 void memcmp_0x128188(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 void memcpy_0x12821c(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);

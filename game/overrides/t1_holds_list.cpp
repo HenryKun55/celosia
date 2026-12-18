@@ -9,7 +9,7 @@ namespace a6ad { void GetLightClass(uint8_t *, R5900Context *, PS2Runtime *); vo
 namespace decomp_characlass { void getCharacterClass(uint8_t *, R5900Context *, PS2Runtime *); }
 namespace decomp_collision { void entryModifiedEntry(uint8_t *, R5900Context *, PS2Runtime *); void verticesIndepEntry(uint8_t *, R5900Context *, PS2Runtime *); }
 namespace decomp_libm { void acosExact(uint8_t *, R5900Context *, PS2Runtime *); }
-namespace decomp_scriptvm3 { void getScriptLayoutClass(uint8_t *, R5900Context *, PS2Runtime *); }
+namespace script_class { void layoutClass(uint8_t *, R5900Context *, PS2Runtime *); }
 namespace decomp_skinfinder { void corners(uint8_t *, R5900Context *, PS2Runtime *); }
 namespace lift_d1 { void AddTwoWayLinkNext(uint8_t *, R5900Context *, PS2Runtime *); void ChangeCharacterObjControlTarget(uint8_t *, R5900Context *, PS2Runtime *); void ChangeCharacterObjControlledTarget(uint8_t *, R5900Context *, PS2Runtime *); void CopyGeometryPointer(uint8_t *, R5900Context *, PS2Runtime *); void DeleteTwoWayLink(uint8_t *, R5900Context *, PS2Runtime *); void ForceParentLayoutObj(uint8_t *, R5900Context *, PS2Runtime *); void GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(uint8_t *, R5900Context *, PS2Runtime *); void GAMEUTIL_increase_yaw(uint8_t *, R5900Context *, PS2Runtime *); void GetCollisionDBAttribute(uint8_t *, R5900Context *, PS2Runtime *); void GetGeometryPointerCharColAttr(uint8_t *, R5900Context *, PS2Runtime *); void GetGeometryPointerObject(uint8_t *, R5900Context *, PS2Runtime *); void GetGeometryPointerSurfaceAttribute(uint8_t *, R5900Context *, PS2Runtime *); void GetGeometryPointerWithCollisionDBDataGlobalPoint(uint8_t *, R5900Context *, PS2Runtime *); void GetLayoutClass(uint8_t *, R5900Context *, PS2Runtime *); void GetPlaneSlopeDegree(uint8_t *, R5900Context *, PS2Runtime *); void GetScrLwsOriClass(uint8_t *, R5900Context *, PS2Runtime *); void GetScriptAnimationClass(uint8_t *, R5900Context *, PS2Runtime *); void GetSubLinkClass(uint8_t *, R5900Context *, PS2Runtime *); void SetCharacterClassMotionNormalSyncMode(uint8_t *, R5900Context *, PS2Runtime *); void SetGeometryPointerGlobalState(uint8_t *, R5900Context *, PS2Runtime *); void dynamic_cast_to_camera_obj(uint8_t *, R5900Context *, PS2Runtime *); void getLayoutClassCollisionIndepSurfBoundary(uint8_t *, R5900Context *, PS2Runtime *); void get_camera_obj_layout_class(uint8_t *, R5900Context *, PS2Runtime *); void iosApplyRotMatrix(uint8_t *, R5900Context *, PS2Runtime *); void iosSprToMemDmaAdrCopy(uint8_t *, R5900Context *, PS2Runtime *); void manager_sub_01082BD8(uint8_t *, R5900Context *, PS2Runtime *); }
 
@@ -35,7 +35,7 @@ const HoldPair kHoldPairs[] = {
     {0x010F20C0u, &::lift_d1::ForceParentLayoutObj, 6u},
     {0x010F93F0u, &::a6ad::GetLightClass, 6u},
     {0x0110A838u, &::lift_d1::GetScriptAnimationClass, 6u},
-    {0x0110D058u, &::decomp_scriptvm3::getScriptLayoutClass, 6u},
+    {0x0110D058u, &::script_class::layoutClass, 6u},
     {0x0110D868u, &::lift_d1::GetScrLwsOriClass, 0u},
     {0x01114490u, &::lift_d1::GetSubLinkClass, 0u},
     {0x01114C70u, &::decomp_collision::verticesIndepEntry, 6u},

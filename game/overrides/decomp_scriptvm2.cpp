@@ -64,6 +64,7 @@
 // Not as the original: the record loop's EE checkpoint (as every native loop).
 #include "sotc_decomp.h"
 #include "d1_native.h"
+#include "script_class.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -1290,18 +1291,12 @@ SOTC_DECOMP_FUNCTION(0x0137C798u, SCRCharaTurnDirectInput, decomp_scriptvm2::scr
 SOTC_DECOMP_FUNCTION(0x0137D640u, SCRGetGetGeometryPointerLegalParentObj, decomp_scriptvm2::scrGetGetGeometryPointerLegalParentObj);
 
 // ---- Round D3 (d1native, SOTC_D1NATIVE=1): GetSCRCharaAIWorkPtr / CheckSCRCharaAIWorkPtr / getSCRDataCtrlWork ------------
-// Full: GetScriptCharacterClass (the jal at 0x13cfaf0 / 0x13cfb18) is decomp_scriptvm3's D3 core called directly (calls
+// Full: GetScriptCharacterClass (the jal at 0x13cfaf0 / 0x13cfb18) is script_class::charaOf called directly (calls
 // direct 1; getSCRDataCtrlWork: GetSCRCharaAIWorkPtr's core, calls direct 1), the frames' ra saves and the +0x1200 load
 // on d1::Mem; integer only, 0 math. The adapters write what the old chain leaves: v0 (its upper 64 bits as
 // GetScriptCharacterClass leaves them), v1, a0 = 9 after the class call, ra / sp from the frame. scriptvm off, a jal that
-// does not reach GetScriptCharacterClass, its slot (or GetSCRCharaAIWorkPtr's, for getSCRDataCtrlWork) not holding the
-// D3 dispatcher, the object or the frame outside main RAM: the old body.
-namespace decomp_scriptvm3
-{
-    uint32_t d3ScriptCharaCore(const d1::Mem m, uint32_t obj, uint32_t &type); // decomp_scriptvm3.cpp (round D3)
-    void d3ScriptCharaRegs(R5900Context *ctx, uint32_t type, uint32_t cls);
-    void scriptCharaSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-}
+// does not reach GetScriptCharacterClass, its slot not holding script_class::charaClass (or GetSCRCharaAIWorkPtr's
+// its D3 dispatcher, for getSCRDataCtrlWork), the object or the frame outside main RAM: the old body.
 
 namespace decomp_scriptvm2
 {
@@ -1317,7 +1312,8 @@ namespace decomp_scriptvm2
     uint32_t d3AiWorkCore(const d1::Mem m, uint32_t obj, uint32_t sp, uint64_t ra, uint32_t &type)
     {
         m.set<uint64_t>(sp, ra);
-        const uint32_t cls = decomp_scriptvm3::d3ScriptCharaCore(m, obj, type);
+        type = m.get<uint8_t>(obj + 8u);
+        const uint32_t cls = script_class::charaOf(obj, type);
         return m.u32(cls + 0x1200u);
     }
 
@@ -1331,11 +1327,11 @@ namespace decomp_scriptvm2
         return v0 & 0xFFFFFFFFFFFFFFF0ull;
     }
 
-    // The class call's entry state the old bodies need: the jal reaching GetScriptCharacterClass, its slot holding D3's
-    // dispatcher, the object's type byte in main RAM.
+    // The class call's entry state the old bodies need: the jal reaching GetScriptCharacterClass, its slot holding
+    // script_class::charaClass, the object's type byte in main RAM.
     inline bool d3CharaCallOk(uint8_t *rdram, PS2Runtime *runtime, uint32_t site, uint32_t obj)
     {
-        return jalTarget(rdram, site) == kD3ScriptChara && sotc_decomp::guestFunction(runtime, kD3ScriptChara) == &decomp_scriptvm3::scriptCharaSw &&
+        return jalTarget(rdram, site) == kD3ScriptChara && sotc_decomp::guestFunction(runtime, kD3ScriptChara) == &script_class::charaClass &&
                d3Svm2InRam(obj, 9u);
     }
 

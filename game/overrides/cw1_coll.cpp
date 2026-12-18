@@ -1066,7 +1066,7 @@ namespace cw1
     // posedPart (PF2 / PF3) poses a colossus' skinned parts once a generation, lazily, when the first segment of the frame
     // reaches each part: ~5% of the fight's game thread in Vita3K. The inputs are the parts' world matrices (class +0x15C,
     // written by the character's geometry) and the static model. So when a character whose parts were posed in the last frames
-    // ends its geometry (decomp_scriptvm3's charaGeometry: pf7Kick), the game thread copies its parts' matrices and hands the
+    // ends its geometry (script_tail.cpp's charaGeometry: pf7Kick), the game thread copies its parts' matrices and hands the
     // worker (sotc_worker::kickHost: only when the worker is idle, else nothing: the lazy path as before) a job that poses each
     // of those parts into a side buffer of its own with poseDense (the same code), makes every group's triangle spheres
     // (groupSpheres: ensureGroup's) and every triangle's geometry (skinnedCorners + finishTriangle: make()'s). When a query then
@@ -3854,7 +3854,7 @@ for (int k = 0; k < 3; ++k)
     namespace
     {
     }
-    // Round PF7: a character's geometry ended (decomp_scriptvm3's charaGeometry): its posed parts to the worker when it has any.
+    // Round PF7: a character's geometry ended (script_tail.cpp's charaGeometry): its posed parts to the worker when it has any.
     void pf7Kick(uint8_t *rdram, PS2Runtime *runtime, uint32_t object) { pf7::kick(rdram, runtime, object); }
 
 }

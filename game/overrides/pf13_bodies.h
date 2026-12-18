@@ -30,9 +30,9 @@ namespace decomp_math
     template <bool Cos>
     void sinOrCosDirect(uint8_t *, R5900Context *); // decomp_math.cpp: sinOrCosD1
 }
-namespace decomp_scriptvm3
+namespace script_class
 {
-    lift_d1::LiftFn thisSubThreadSw; // decomp_scriptvm3.cpp
+    lift_d1::LiftFn thisSubThread; // script_class.cpp (NB37)
 }
 namespace decomp_collision
 {
@@ -256,17 +256,17 @@ namespace pf13::d
     __attribute__((always_inline)) inline bool iosGetSinf(float f12, float &r_f0, uint32_t &r_v1, uint32_t ra, uint32_t &ret) { return sinOrCos<false>(f12, r_f0, r_v1, ra, ret); }
     __attribute__((always_inline)) inline bool iosGetCosf(float f12, float &r_f0, uint32_t &r_v1, uint32_t ra, uint32_t &ret) { return sinOrCos<true>(f12, r_f0, r_v1, ra, ret); }
 
-    // ---- isysGetThisSubThread (0x1ca1b0; slot: decomp_scriptvm3::thisSubThreadSw -> thisSubThreadD3) --------------------
-    // d3ThisSubThreadCore: the word at 0x1e1550; v1 = 0x1e0000, v0 that word (scriptvm on, as the D-body tests).
+    // ---- isysGetThisSubThread (0x1ca1b0; slot: script_class::thisSubThread) --------------------
+    // the word at 0x1e1550; v1 = 0x1e0000, v0 that word (scriptvm on, as the D-body tests).
     __attribute__((always_inline)) inline bool isysGetThisSubThread(float &r_f0, uint32_t &r_v1, uint32_t ra, uint32_t &ret)
     {
         constexpr uint32_t kT = 0x001CA1B0u;
         Call k;
-        if (!begin(k, kThisSub, kT, &decomp_scriptvm3::thisSubThreadSw, ra))
+        if (!begin(k, kThisSub, kT, &script_class::thisSubThread, ra))
             return false;
         R5900Context *const c = k.c;
         run<true>(
-            k, kThisSub, &decomp_scriptvm3::thisSubThreadSw, static_cast<uint32_t>(k.sp0),
+            k, kThisSub, &script_class::thisSubThread, static_cast<uint32_t>(k.sp0),
             [&]() -> bool
             {
                 if (!d1::on() || !sotc_decomp::scriptVmOn())

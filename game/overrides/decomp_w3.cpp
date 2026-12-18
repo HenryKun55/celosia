@@ -47,9 +47,9 @@ namespace char104 // round 104 (decomp_char104.cpp)
     void groupEnd();
 }
 
-namespace decomp_scriptvm3
+namespace script_class
 {
-    void getScriptClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void scriptClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // script_class.cpp (NB37)
 }
 namespace decomp_group
 {
@@ -222,12 +222,12 @@ namespace w3
         }
 
         // GetScriptClass(a0) from the pass (ra 0x1102678, sp the pass's frame). The plain cases as the native
-        // (decomp_scriptvm3::getScriptClass) leaves them: its frame word (ra at sp - 0x10), v0 the class, v1 the jump
+        // (script_class::scriptClass) leaves them: its frame word (ra at sp - 0x10), v0 the class, v1 the jump
         // table entry (or the "in table" flag), sp / ra back, pc on ra. false: the table's call is needed (a call-out
         // case, an unknown entry, another function in the slot, the script VM switch off); nothing written then.
         inline bool scriptClassInline(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t obj, uint32_t sp)
         {
-            if (__builtin_expect(sotc_decomp::guestFunction(runtime, kGetScriptClass) != &decomp_scriptvm3::getScriptClass || !sotc_decomp::scriptVmOn(), 0))
+            if (__builtin_expect(sotc_decomp::guestFunction(runtime, kGetScriptClass) != &script_class::scriptClass || !sotc_decomp::scriptVmOn(), 0))
                 return false;
             if (__builtin_expect(!inRam(obj + 8u, 1u) || !inRam(sp - 0x10u, 8u), 0))
                 return false; // READ8 / WRITE64's special addresses: the native through the table
