@@ -5,6 +5,7 @@
 #pragma once
 #include "typed_a7.h"
 #include "typed_a8_rt.h"
+#include "zl11_return.h" // round ZL11: the returned natives the forwards call through the table
 
 namespace typed
 {

@@ -857,10 +857,10 @@ L_111954c:;
     __builtin_unreachable();
 }
 
-// GetGeometryPointerWithCollisionDBDataGlobalPoint (0x111b410): typed signature of nb::GetGeometryPointerWithCollisionDBDataGlobalPoint (round NB1)
+// GetGeometryPointerWithCollisionDBDataGlobalPoint (0x111b410): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::GetGeometryPointerWithCollisionDBDataGlobalPoint, the function table's call (round NB1 signature)
 inline a1::RetVF GetGeometryPointerWithCollisionDBDataGlobalPoint(uint8_t *ram, [[maybe_unused]] PS2Runtime *rt, uint64_t a0, uint64_t a1, uint64_t a2, uint32_t sp, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19, float f20, const a4::vec4 &io_vf0, a4::vec4 &io_vf5, a4::vec4 &io_vf6, a4::vec4 &io_vf7, a4::vec4 &io_vf8, a4::vec4 &io_vf9, a4::vec4 &io_vf10, a4::vec4 &io_vf11, a4::vec4 &io_vf14, a4::vec4 &io_vf15, a4::vec4 &io_vf16, a4::vec4 &io_vf17, a4::vec4 &io_vf29, a4::vec4 &io_vf30, a4::vec4 &io_vf31, a4::vec4 &io_vacc, uint64_t &io_h2, uint64_t &io_h5, uint64_t &io_h9, uint64_t &io_h11, uint64_t io_h29, uint64_t *xo = nullptr)
 {
-    const float r0 = nb::GetGeometryPointerWithCollisionDBDataGlobalPoint((uint32_t)a0, (uint32_t)a1, (uint32_t)a2, (uint32_t)sp); /* xo: 0=f20 1=a2 2=a3 3=t0 4=t1 5=t2 6=t3 */ if (xo) { xo[0] = z2f::bits(f20); xo[1] = a2; xo[2] = 0u; xo[3] = 0u; xo[4] = 0u; xo[5] = 0u; xo[6] = 0u; } return a1::RetVF{0, r0};
+    const float r0 = nb::zl11r::GetGeometryPointerWithCollisionDBDataGlobalPoint((uint32_t)a0, (uint32_t)a1, (uint32_t)a2, (uint32_t)sp); /* xo: 0=f20 1=a2 2=a3 3=t0 4=t1 5=t2 6=t3 */ if (xo) { xo[0] = z2f::bits(f20); xo[1] = a2; xo[2] = 0u; xo[3] = 0u; xo[4] = 0u; xo[5] = 0u; xo[6] = 0u; } return a1::RetVF{0, r0};
 }
 
 // GetCollisionDBPlane (0x11257a0): typed by tools/typed_lift2.py (round A6; guest frame calls, extra outputs xo[0]=f0 xo[1]=f20 xo[2]=a0 xo[3]=a1 xo[4]=a2 xo[5]=a3 xo[6]=t0 xo[7]=t1 xo[8]=t2 xo[9]=t3; VU0 in vf0 vf6 vf7 vf10 vf18 vf29 vf31 vacc vstat h9 h11 h29, out vf4 vf5 vf6 vf7 vf8 vf10 vf14 vf15 vf16 vf17 vf18 vf29 vf30 vf31 vacc vq vstat h2 h5 h9 h11)
