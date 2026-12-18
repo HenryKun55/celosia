@@ -35,10 +35,7 @@
 //    the skin palette (010F3CF0, decomp_skinpal.cpp) and the heat haze
 //    strips (010F3EB8) for a skinned one as guest calls, DispCloth inline
 //    (clothMesh, decomp_cloth.cpp, a guest call per cloth).
-//  - 010F3A08: the parts' matrices (the camera's +0x1a0 x the object's,
-//    then scaled by the lens factor when the model asks, iosGetScaleMatrix
-//    a guest call), or a parent's matrix block taken (+0x194); modelDisp
-//    (sotc_native.cpp's hook) and shadowDisp (hooked too) as guest calls.
+//  - 010F3A08: solid_disp.cpp (round NB39).
 //  - 010F3EB8 / 010F3FB0 (the heat haze behind the bird, DispLayoutObjModel's
 //    skinned path): see strips() below; with it 0108D730 (glVertex's kick,
 //    the gl* immediate API's vertex into the GIF packet) and glVertex3fv,
@@ -546,6 +543,10 @@ namespace layout_clip
 {
     void clip(uint8_t *block, R5900Context *c, PS2Runtime *rt); // (layout_clip.cpp: ClipLayoutObjModel)
 }
+namespace solid_disp
+{
+    void run(uint8_t *block, R5900Context *c, PS2Runtime *rt); // (solid_disp.cpp: 010F3A08)
+}
 
 namespace decomp_prefetch
 {
@@ -575,8 +576,7 @@ namespace decomp_walk
     constexpr uint32_t kWalk = 0x010F52C8u, kClip = 0x010F4890u, kDisp = 0x010F5920u, kSolidDisp = 0x010F3A08u;
     constexpr uint32_t kGetLayoutClass = 0x010F1A20u, kUpdateSimple = 0x010EED58u, kAddSortObj = 0x0110DC20u;
     constexpr uint32_t kGraphFsEffectReset = 0x0108FCC8u, kSetEnviroment = 0x010998B8u, kLightPass = 0x010F4FB8u;
-    constexpr uint32_t kGetCameraContext = 0x0108F518u;
-    constexpr uint32_t kSkinPalette = 0x010F3CF0u, kStrips = 0x010F3EB8u, kClothMesh = 0x01137F78u, kModelDisp = 0x01097118u, kShadowDisp = 0x0109E0E8u;
+    constexpr uint32_t kSkinPalette = 0x010F3CF0u, kStrips = 0x010F3EB8u, kClothMesh = 0x01137F78u;
     constexpr uint32_t kClassTable = 0x01194070u;
     // The display's globals (lui 0x119 - ...).
     constexpr uint32_t kGroupBase = 0x0118CB20u, kWalkOn = 0x0118CB00u, kSortList = 0x0118CB08u, kSortList2 = 0x0118CB0Cu;
@@ -1099,7 +1099,6 @@ namespace decomp_walk
     }
 
     void dispLayoutObjModel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void solidDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void strips(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void glVertexKick(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     inline float bitsf(uint32_t b)
@@ -1428,235 +1427,6 @@ namespace decomp_walk
             g_st.walks = walks;
         }
     }
-
-    // ---- 010F3A08 (a0 the camera object, a1 the layout class, a2 its character class)
-    A9S_HOIST(bool, a9s_decomp_walk_poison_2066, ps2_diag::env("SOTC_SOLID103_POISON") && std::atoi(ps2_diag::env("SOTC_SOLID103_POISON")) != 0); // round A9 sweep (a9sweep.h)
-    void solidDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const lines67::Scope l67(lines67::kDisp, false, GPR_U32(ctx, 29));
-        G g(rdram, ctx, runtime);
-        const Ram m = g.m;
-        const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x60u;
-        const uint32_t s1 = GPR_U32(ctx, 5);
-        if (!Ram::ok(sp, 0x60u) || !Ram::ok(s1, 0x1B8u) || !Ram::ok(m.u32(s1 + 0x144u), 0x290u))
-            return fallback(rdram, ctx, runtime, kSolidDisp);
-        const uint64_t in16 = GPR_U64(ctx, 16), in17 = GPR_U64(ctx, 17), in18 = GPR_U64(ctx, 18);
-        m.put64(sp + 0x48u, in17);
-        m.put64(sp + 0x40u, in16);
-        m.put64(sp + 0x50u, in18);
-        m.put64(sp + 0x58u, GPR_U64(ctx, 31));
-        SET_GPR_U64(ctx, 17, GPR_U64(ctx, 5));
-        const uint32_t s0 = m.u32(s1 + 0x194u);
-        SET_GPR_S32(ctx, 16, static_cast<int32_t>(s0));
-        __m128 acc = ctx->vu0_acc;
-        bool vuTouched = false;
-        __m128 lastC[4], lastOut[4];
-        // A part's matrix block: word(word(geo + 0xc) + 0x104) + ((i * 4 + (i + 1) / 64) << 4).
-        auto block = [&](int32_t i) -> uint32_t
-        {
-            const uint32_t geo = m.u32(s1 + 0x144u);
-            const uint32_t base = m.u32(m.u32(geo + 0xCu) + 0x104u);
-            const int32_t index = (i << 2) + ((i + 1) >> 6);
-            return static_cast<uint32_t>(index << 4) + base;
-        };
-        // Round 103 (SOTC_SOLID103, A/B `solid103`, `r103all`): with the
-        // native renderer drawing, the parts' matrix blocks (the camera's
-        // +0x1a0 x each part's matrix, into the instance packet's +0x104
-        // block) are the PS2's VU1 input only: the model hook draws from the
-        // parts' own matrices (a1) and the camera's +0x5a0, and nothing
-        // native reads the blocks. Left out (with their camera lookup) for a
-        // model without a shadow (shadowDisp's rigid matrix comes from its
-        // packets) whose LOD record asks for no lens scale (which rescales
-        // the blocks). Everything else as before.
-        const auto lensScaled = [&]
-        {
-            const uint32_t lodRecord = m.u32(m.u32(m.u32(m.u32(s1 + 0x144u)) + 0x20u) + 8u);
-            return lodRecord != 0u && m.u32(lodRecord + 0x3Cu) != 0u;
-        };
-        if (s0 == 0u && sotc_decomp::solid103On() && sotc_native::nativeDraws() && m.u32(m.u32(s1 + 0x144u) + 0x280u) == 0u && !lensScaled())
-        {
-            const int32_t s2 = m.s16(s1 + 0x1B4u);
-            SET_GPR_S32(ctx, 18, s2);
-            ctx->f[0] = 1.0f;
-            // SOTC_SOLID103_POISON=1 (checking): the skipped blocks filled with
-            // NaNs, so any reader left would show (a model gone or broken).
-            const bool poison = A9S_VAL(::a9sweep::on(), a9s_decomp_walk_poison_2066, bool, ps2_diag::env("SOTC_SOLID103_POISON") && std::atoi(ps2_diag::env("SOTC_SOLID103_POISON")) != 0);
-            if (poison)
-            {
-                const __m128 nan = _mm_set1_ps(std::numeric_limits<float>::quiet_NaN());
-                for (int32_t i = 0; i < s2 && i < 256; ++i)
-                    for (uint32_t k = 0; k < 4u; ++k)
-                        m.putq(block(i) + k * 0x10u, nan);
-            }
-        }
-        else if (s0 == 0u)
-        {
-            const int32_t s2 = m.s16(s1 + 0x1B4u);
-            SET_GPR_S32(ctx, 18, s2);
-            g.call(kGetCameraContext, 0x010F3A2Cu, sp);
-            const uint32_t t0 = g.v0() + 0x1A0u;
-            uint32_t a3 = m.u32(s1 + 0x15Cu);
-            if (0 < s2)
-            {
-                // Round 67 (SOTC_WALK67): the parts' source matrices (64
-                // bytes each, in a row) and their blocks asked for four parts
-                // ahead of the products.
-                const bool w67 = sotc_decomp::walk67On();
-                auto askPart = [&](int32_t i, uint32_t src)
-                {
-                    ask(m, src);
-                    ask(m, src + 0x20u);
-                    const uint32_t d = block(i);
-                    ask(m, d);
-                    ask(m, d + 0x20u);
-                };
-                if (w67)
-                    for (int32_t i = 0; i < 4 && i < s2; ++i)
-                        askPart(i, a3 + static_cast<uint32_t>(i) * 0x40u);
-                for (int32_t i = 0; i < s2; ++i, a3 += 0x40u)
-                {
-                    if (w67 && i + 4 < s2)
-                        askPart(i + 4, a3 + 0x100u);
-                    const uint32_t dst = block(i);
-                    // (the camera matrix read again each part, as the original does)
-                    const __m128 cc[4] = {m.q(t0), m.q(t0 + 0x10u), m.q(t0 + 0x20u), m.q(t0 + 0x30u)};
-                    const __m128 src[4] = {m.q(a3), m.q(a3 + 0x10u), m.q(a3 + 0x20u), m.q(a3 + 0x30u)};
-                    for (int k = 0; k < 4; ++k)
-                        lastOut[k] = apply(cc, src[k], acc);
-                    for (int k = 0; k < 4; ++k)
-                    {
-                        m.putq(dst + static_cast<uint32_t>(k) * 0x10u, lastOut[k]);
-                        lastC[k] = cc[k];
-                    }
-                    vuTouched = true;
-                }
-            }
-            // The lens factor: the camera's +0xc / 500, when the LOD record asks (+0x3c).
-            const uint32_t header = m.u32(m.u32(m.u32(s1 + 0x144u)) + 0x20u);
-            float f12 = 1.0f;
-            const uint32_t lodRecord = m.u32(header + 8u);
-            if (lodRecord != 0u && m.u32(lodRecord + 0x3Cu) != 0u)
-            {
-                if (vuTouched)
-                {
-                    for (int k = 0; k < 4; ++k)
-                    {
-                        ctx->vu0_vf[14 + k] = lastC[k];
-                        ctx->vu0_vf[24 + k] = lastOut[k];
-                    }
-                    ctx->vu0_acc = acc;
-                    vuTouched = false;
-                }
-                g.call(kGetCameraContext, 0x010F3B10u, sp);
-                const uint32_t camera = g.v0();
-                if (camera != 0u)
-                {
-                    float f0 = m.f32(camera + 0xCu);
-                    f0 = ps2FpuDivide(ctx->fcr31, f0, 500.0f);
-                    ctx->f[0] = f0;
-                    f12 = ps2FpuDivide(ctx->fcr31, 1.0f, f0);
-                }
-            }
-            ctx->f[0] = 1.0f;
-            if (!FPU_C_EQ_S(f12, 1.0f))
-            {
-                if (vuTouched)
-                {
-                    for (int k = 0; k < 4; ++k)
-                    {
-                        ctx->vu0_vf[14 + k] = lastC[k];
-                        ctx->vu0_vf[24 + k] = lastOut[k];
-                    }
-                    ctx->vu0_acc = acc;
-                    vuTouched = false;
-                }
-                // iosGetScaleMatrix(sp, f12, f12, f12), then each part's block x that.
-                const int32_t count = m.s16(s1 + 0x1B4u);
-                SET_GPR_S32(ctx, 16, count);
-                g.a(4, sp);
-                ctx->f[12] = f12;
-                ctx->f[13] = f12;
-                ctx->f[14] = f12;
-                g.callRel(0x010F3B7Cu, sp);
-                acc = ctx->vu0_acc;
-                for (int32_t i = 0; i < count; ++i)
-                {
-                    const uint32_t dst = block(i);
-                    const __m128 c[4] = {m.q(dst), m.q(dst + 0x10u), m.q(dst + 0x20u), m.q(dst + 0x30u)};
-                    const __m128 sc[4] = {m.q(sp), m.q(sp + 0x10u), m.q(sp + 0x20u), m.q(sp + 0x30u)};
-                    for (int k = 0; k < 4; ++k)
-                        lastOut[k] = apply(c, sc[k], acc);
-                    for (int k = 0; k < 4; ++k)
-                    {
-                        m.putq(dst + static_cast<uint32_t>(k) * 0x10u, lastOut[k]);
-                        lastC[k] = c[k];
-                    }
-                    vuTouched = true;
-                }
-            }
-        }
-        else
-        {
-            // A parent's matrix block (+0x194: its object) taken as this one's.
-            const uint32_t parent = layoutClass(g, s0, 0x010F3C38u, sp);
-            m.put32(m.u32(s1 + 0x144u) + 0xCu, m.u32(m.u32(parent + 0x144u) + 0xCu));
-        }
-        if (vuTouched)
-        {
-            for (int k = 0; k < 4; ++k)
-            {
-                ctx->vu0_vf[14 + k] = lastC[k];
-                ctx->vu0_vf[24 + k] = lastOut[k];
-            }
-            ctx->vu0_acc = acc;
-        }
-        auto finish = [&](uint64_t v0)
-        {
-            SET_GPR_U64(ctx, 2, v0);
-            SET_GPR_U64(ctx, 16, in16);
-            SET_GPR_U64(ctx, 17, in17);
-            SET_GPR_U64(ctx, 18, in18);
-            SET_GPR_U32(ctx, 29, sp0);
-            SET_GPR_U32(ctx, 31, ra0);
-            returnTo(ctx);
-        };
-        uint32_t geo = m.u32(s1 + 0x144u);
-        uint64_t v0 = m.u64(geo + 0x260u) & 0x20u;
-        if (v0 == 0u)
-        {
-            g.a(4, geo);
-            g.a(5, m.u32(s1 + 0x15Cu));
-            g.call(kModelDisp, 0x010F3C64u, sp);
-        }
-        v0 = static_cast<uint64_t>(static_cast<int64_t>(m.s32(s1 + 0x194u)));
-        if (v0 != 0u)
-            return finish(v0);
-        geo = m.u32(s1 + 0x144u);
-        v0 = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(geo)));
-        const uint32_t shadow = m.u32(geo + 0x280u);
-        if (shadow == 0u)
-            return finish(v0);
-        g.a(4, shadow);
-        g.callRel(0x010F3C88u, sp);
-        geo = m.u32(s1 + 0x144u);
-        v0 = m.u64(geo + 0x260u) & 0x40u;
-        if (v0 != 0u)
-            return finish(v0);
-        // shadowDisp(geo's +0xc, shadow +0x20, +0x134, the matrix, the part count, 0, 0, 0.0)
-        const uint32_t record = m.u32(geo + 0x280u);
-        const uint32_t a1 = m.u32(record + 0x20u);
-        g.a(6, m.u32(s1 + 0x134u));
-        g.a(5, a1);
-        g.a(4, m.u32(geo + 0xCu));
-        g.a(7, a1 == 0u ? m.u32(s1 + 0x15Cu) : m.u32(s1 + 0x160u));
-        SET_GPR_S32(ctx, 8, m.s16(s1 + 0x1B4u));
-        SET_GPR_U64(ctx, 9, 0u);
-        ctx->f[12] = 0.0f;
-        SET_GPR_U64(ctx, 10, 0u);
-        g.call(kShadowDisp, 0x010F3CD0u, sp);
-        finish(GPR_U64(ctx, 2));
-    }
-
 
     // ---- The heat haze strips (010F3EB8, falling into 010F3FB0; a0 the
     // camera's layout class, a1 the character class, a2 the layout class):
@@ -3033,7 +2803,7 @@ namespace decomp_walk
             g.a(6, s1);
             const x3::Scope brSolid(x3::bSolid); // round X3 (SOTC_X3_BRACKET)
             pf9::step(pf9::kSolid);
-            g.callNative(solidDisp, kSolidDisp, 0x010F59C4u, sp);
+            g.callNative(solid_disp::run, kSolidDisp, 0x010F59C4u, sp);
         }
         else
         {
@@ -4632,13 +4402,10 @@ namespace w1
 namespace decomp_walk
 {
     // Round D1 (d1native): the dispatchers (end of file).
-    void solidDispSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void glVertexKickSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 SOTC_DECOMP_AB_FUNCTION(0x010F52C8u, DispDispObjGroupModel, decomp_walk::dispDispObjGroupModel);
 SOTC_DECOMP_AB_FUNCTION(0x010F5920u, DispLayoutObjModel, decomp_walk::dispLayoutObjModel);
-SOTC_DECOMP_AB_FUNCTION(0x010F3A08u, solidDisp_010F3A08, decomp_walk::solidDispSw);
-D1_ALIAS(0x010F3A08u, solidDisp_010F3A08, decomp_walk::solidDispSw, decomp_walk::solidDisp);
 SOTC_DECOMP_AB_FUNCTION(0x010F3EB8u, hazeStrips_010F3EB8, decomp_walk::strips);
 SOTC_DECOMP_AB_FUNCTION(0x0108D730u, glVertexKick_0108D730, decomp_walk::glVertexKickSw);
 D1_ALIAS(0x0108D730u, glVertexKick_0108D730, decomp_walk::glVertexKickSw, decomp_walk::glVertexKick);
@@ -4662,14 +4429,11 @@ namespace c2scene
 //    word; the frame's scratch words are locals: they are below the final sp). The untransformed path, UV texturing
 //    (a guest call), an unknown primitive entry, the ring's wrap (glEnd / glBegin guest calls), a missing camera and
 //    the SOTC_GLV116_LOG diagnostic: the old function from the entry.
-//  - 010F3A08 (partial): the parts' matrix products (apply) as d1 vec4 chains, the lens test as d1::eq; the rest
-//    (its guest calls) as before.
 namespace decomp_walk
 {
     namespace
     {
         D1_COUNTER(c_d1Kick, "glVertexKick_0108D730");
-        D1_COUNTER(c_d1Solid, "solidDisp_010F3A08");
 
         // Typed guest memory for the D1 cores (the 32 MB block as d1::Mem; no Ram, no lines67 study touch).
         PS2_FORCE_INLINE uint32_t d1wU32(d1::Mem m, uint32_t a)
@@ -5012,299 +4776,5 @@ namespace decomp_walk
             glVertexKick(rdram, ctx, runtime);
     }
 
-    // ---- 010F3A08 (partial D1): solidDisp with the matrix products as d1 vec4 chains ----
-    // Round X3 (kSolidPart): sotc_native::shadowCapture reads the instance packet (the chain shadowDisp is given) only
-    // when its first DMA tag is a reference (id 2) to a block of exactly 5 qwords (a rigid model's one matrix).
-    inline bool x3ShadowReadsNoBlock(const Ram m, uint32_t packet)
-    {
-        if (!Ram::ok(packet, 8u))
-            return false;
-        if (((m.u32(packet) >> 28) & 7u) != 2u)
-            return true;
-        const uint32_t ret = m.u32(packet + 4u);
-        return Ram::ok(ret, 4u) && (m.u32(ret) & 0xFFFFu) != 5u;
-    }
-    inline bool x3SolidOn() { return x3::part(x3::kSolidPart) && sotc_decomp::solid103On() && sotc_native::nativeDraws(); }
-
-    void solidDispD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const lines67::Scope l67(lines67::kDisp, false, GPR_U32(ctx, 29));
-        ++c_d1Solid.n;
-        G g(rdram, ctx, runtime);
-        const Ram m = g.m;
-        const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x60u;
-        const uint32_t s1 = GPR_U32(ctx, 5);
-        if (!Ram::ok(sp, 0x60u) || !Ram::ok(s1, 0x1B8u) || !Ram::ok(m.u32(s1 + 0x144u), 0x290u))
-            return fallback(rdram, ctx, runtime, kSolidDisp);
-        const uint64_t in16 = GPR_U64(ctx, 16), in17 = GPR_U64(ctx, 17), in18 = GPR_U64(ctx, 18);
-        m.put64(sp + 0x48u, in17);
-        m.put64(sp + 0x40u, in16);
-        m.put64(sp + 0x50u, in18);
-        m.put64(sp + 0x58u, GPR_U64(ctx, 31));
-        SET_GPR_U64(ctx, 17, GPR_U64(ctx, 5));
-        const uint32_t s0 = m.u32(s1 + 0x194u);
-        SET_GPR_S32(ctx, 16, static_cast<int32_t>(s0));
-        __m128 acc = ctx->vu0_acc;
-        bool vuTouched = false;
-        __m128 lastC[4], lastOut[4];
-        // A part's matrix block: word(word(geo + 0xc) + 0x104) + ((i * 4 + (i + 1) / 64) << 4).
-        auto block = [&](int32_t i) -> uint32_t
-        {
-            const uint32_t geo = m.u32(s1 + 0x144u);
-            const uint32_t base = m.u32(m.u32(geo + 0xCu) + 0x104u);
-            const int32_t index = (i << 2) + ((i + 1) >> 6);
-            return static_cast<uint32_t>(index << 4) + base;
-        };
-        // Round 103 (SOTC_SOLID103, A/B `solid103`, `r103all`): with the
-        // native renderer drawing, the parts' matrix blocks (the camera's
-        // +0x1a0 x each part's matrix, into the instance packet's +0x104
-        // block) are the PS2's VU1 input only: the model hook draws from the
-        // parts' own matrices (a1) and the camera's +0x5a0, and nothing
-        // native reads the blocks. Left out (with their camera lookup) for a
-        // model without a shadow (shadowDisp's rigid matrix comes from its
-        // packets) whose LOD record asks for no lens scale (which rescales
-        // the blocks). Everything else as before.
-        const auto lensScaled = [&]
-        {
-            const uint32_t lodRecord = m.u32(m.u32(m.u32(m.u32(s1 + 0x144u)) + 0x20u) + 8u);
-            return lodRecord != 0u && m.u32(lodRecord + 0x3Cu) != 0u;
-        };
-        if (s0 == 0u && sotc_decomp::solid103On() && sotc_native::nativeDraws() && m.u32(m.u32(s1 + 0x144u) + 0x280u) == 0u && !lensScaled())
-        {
-            const int32_t s2 = m.s16(s1 + 0x1B4u);
-            SET_GPR_S32(ctx, 18, s2);
-            ctx->f[0] = 1.0f;
-            ++x3::g_st.solid103;
-            // SOTC_SOLID103_POISON=1 (checking): the skipped blocks filled with
-            // NaNs, so any reader left would show (a model gone or broken).
-            const bool poison = A9S_VAL(::a9sweep::on(), a9s_decomp_walk_poison_2066, bool, ps2_diag::env("SOTC_SOLID103_POISON") && std::atoi(ps2_diag::env("SOTC_SOLID103_POISON")) != 0);
-            if (poison)
-            {
-                const __m128 nan = _mm_set1_ps(std::numeric_limits<float>::quiet_NaN());
-                for (int32_t i = 0; i < s2 && i < 256; ++i)
-                    for (uint32_t k = 0; k < 4u; ++k)
-                        m.putq(block(i) + k * 0x10u, nan);
-            }
-        }
-        else if (s0 == 0u && x3SolidOn() && !lensScaled() && x3ShadowReadsNoBlock(m, m.u32(m.u32(s1 + 0x144u) + 0xCu)) && m.s16(s1 + 0x1B4u) > 1)
-        {
-            // Round X3 (x3_draw.h kSolidPart): a model with a shadow record whose rigid-shadow capture reads nothing of
-            // the instance packet (sotc_native::shadowCapture takes the chain's one matrix only when its first
-            // reference carries exactly 5 qwords; a model of more than one part does not): the parts' blocks are the
-            // PS2's VU1 input only, as round 103's models without a shadow. The camera lookup stays (a guest call:
-            // v0 and the hook's state as before) and the last part's product is made, so VU0's vf14-vf17 / vf24-vf27
-            // and ACC are left as the loop leaves them (ACC depends on the last product only). The blocks are not
-            // written.
-            const int32_t s2 = m.s16(s1 + 0x1B4u);
-            SET_GPR_S32(ctx, 18, s2);
-            ++x3::g_st.solidX3;
-            x3::g_st.solidX3Parts += static_cast<uint32_t>(s2);
-            g.call(kGetCameraContext, 0x010F3A2Cu, sp);
-            const uint32_t t0 = g.v0() + 0x1A0u;
-            const uint32_t last = m.u32(s1 + 0x15Cu) + static_cast<uint32_t>(s2 - 1) * 0x40u;
-            const __m128 cc[4] = {m.q(t0), m.q(t0 + 0x10u), m.q(t0 + 0x20u), m.q(t0 + 0x30u)};
-            const __m128 src[4] = {m.q(last), m.q(last + 0x10u), m.q(last + 0x20u), m.q(last + 0x30u)};
-            __m128 accX3 = acc;
-            __m128 outX3[4];
-            for (int k = 0; k < 4; ++k)
-                outX3[k] = d1wApply(cc, src[k], accX3);
-            if (A9S_VAL(::a9sweep::on(), a9s_decomp_walk_poison_2066, bool, ps2_diag::env("SOTC_SOLID103_POISON") && std::atoi(ps2_diag::env("SOTC_SOLID103_POISON")) != 0))
-            {
-                // SOTC_SOLID103_POISON=1 (checking, as round 103): the blocks left out filled with NaNs.
-                const __m128 nan = _mm_set1_ps(std::numeric_limits<float>::quiet_NaN());
-                for (int32_t i = 0; i < s2 && i < 256; ++i)
-                    for (uint32_t k = 0; k < 4u; ++k)
-                        m.putq(block(i) + k * 0x10u, nan);
-            }
-            for (int k = 0; k < 4; ++k)
-            {
-                lastC[k] = cc[k];
-                lastOut[k] = outX3[k];
-            }
-            acc = accX3;
-            vuTouched = true;
-            ctx->f[0] = 1.0f;
-        }
-        else if (s0 == 0u)
-        {
-            const int32_t s2 = m.s16(s1 + 0x1B4u);
-            SET_GPR_S32(ctx, 18, s2);
-            ++x3::g_st.solidBlocks;
-            x3::g_st.solidParts += s2 > 0 ? static_cast<uint32_t>(s2) : 0u;
-            x3::g_st.solidShadow += m.u32(m.u32(s1 + 0x144u) + 0x280u) != 0u;
-            x3::g_st.solidLens += lensScaled();
-            g.call(kGetCameraContext, 0x010F3A2Cu, sp);
-            const uint32_t t0 = g.v0() + 0x1A0u;
-            uint32_t a3 = m.u32(s1 + 0x15Cu);
-            if (0 < s2)
-            {
-                // Round 67 (SOTC_WALK67): the parts' source matrices (64
-                // bytes each, in a row) and their blocks asked for four parts
-                // ahead of the products.
-                const bool w67 = sotc_decomp::walk67On();
-                auto askPart = [&](int32_t i, uint32_t src)
-                {
-                    ask(m, src);
-                    ask(m, src + 0x20u);
-                    const uint32_t d = block(i);
-                    ask(m, d);
-                    ask(m, d + 0x20u);
-                };
-                if (w67)
-                    for (int32_t i = 0; i < 4 && i < s2; ++i)
-                        askPart(i, a3 + static_cast<uint32_t>(i) * 0x40u);
-                for (int32_t i = 0; i < s2; ++i, a3 += 0x40u)
-                {
-                    if (w67 && i + 4 < s2)
-                        askPart(i + 4, a3 + 0x100u);
-                    const uint32_t dst = block(i);
-                    // (the camera matrix read again each part, as the original does)
-                    const __m128 cc[4] = {m.q(t0), m.q(t0 + 0x10u), m.q(t0 + 0x20u), m.q(t0 + 0x30u)};
-                    const __m128 src[4] = {m.q(a3), m.q(a3 + 0x10u), m.q(a3 + 0x20u), m.q(a3 + 0x30u)};
-                    for (int k = 0; k < 4; ++k)
-                        lastOut[k] = d1wApply(cc, src[k], acc);
-                    for (int k = 0; k < 4; ++k)
-                    {
-                        m.putq(dst + static_cast<uint32_t>(k) * 0x10u, lastOut[k]);
-                        lastC[k] = cc[k];
-                    }
-                    vuTouched = true;
-                }
-            }
-            // The lens factor: the camera's +0xc / 500, when the LOD record asks (+0x3c).
-            const uint32_t header = m.u32(m.u32(m.u32(s1 + 0x144u)) + 0x20u);
-            float f12 = 1.0f;
-            const uint32_t lodRecord = m.u32(header + 8u);
-            if (lodRecord != 0u && m.u32(lodRecord + 0x3Cu) != 0u)
-            {
-                if (vuTouched)
-                {
-                    for (int k = 0; k < 4; ++k)
-                    {
-                        ctx->vu0_vf[14 + k] = lastC[k];
-                        ctx->vu0_vf[24 + k] = lastOut[k];
-                    }
-                    ctx->vu0_acc = acc;
-                    vuTouched = false;
-                }
-                g.call(kGetCameraContext, 0x010F3B10u, sp);
-                const uint32_t camera = g.v0();
-                if (camera != 0u)
-                {
-                    float f0 = m.f32(camera + 0xCu);
-                    f0 = ps2FpuDivide(ctx->fcr31, f0, 500.0f);
-                    ctx->f[0] = f0;
-                    f12 = ps2FpuDivide(ctx->fcr31, 1.0f, f0);
-                }
-            }
-            ctx->f[0] = 1.0f;
-            if (!d1::eq(f12, 1.0f))
-            {
-                if (vuTouched)
-                {
-                    for (int k = 0; k < 4; ++k)
-                    {
-                        ctx->vu0_vf[14 + k] = lastC[k];
-                        ctx->vu0_vf[24 + k] = lastOut[k];
-                    }
-                    ctx->vu0_acc = acc;
-                    vuTouched = false;
-                }
-                // iosGetScaleMatrix(sp, f12, f12, f12), then each part's block x that.
-                const int32_t count = m.s16(s1 + 0x1B4u);
-                SET_GPR_S32(ctx, 16, count);
-                g.a(4, sp);
-                ctx->f[12] = f12;
-                ctx->f[13] = f12;
-                ctx->f[14] = f12;
-                g.callRel(0x010F3B7Cu, sp);
-                acc = ctx->vu0_acc;
-                for (int32_t i = 0; i < count; ++i)
-                {
-                    const uint32_t dst = block(i);
-                    const __m128 c[4] = {m.q(dst), m.q(dst + 0x10u), m.q(dst + 0x20u), m.q(dst + 0x30u)};
-                    const __m128 sc[4] = {m.q(sp), m.q(sp + 0x10u), m.q(sp + 0x20u), m.q(sp + 0x30u)};
-                    for (int k = 0; k < 4; ++k)
-                        lastOut[k] = d1wApply(c, sc[k], acc);
-                    for (int k = 0; k < 4; ++k)
-                    {
-                        m.putq(dst + static_cast<uint32_t>(k) * 0x10u, lastOut[k]);
-                        lastC[k] = c[k];
-                    }
-                    vuTouched = true;
-                }
-            }
-        }
-        else
-        {
-            // A parent's matrix block (+0x194: its object) taken as this one's.
-            ++x3::g_st.solidParent;
-            const uint32_t parent = layoutClass(g, s0, 0x010F3C38u, sp);
-            m.put32(m.u32(s1 + 0x144u) + 0xCu, m.u32(m.u32(parent + 0x144u) + 0xCu));
-        }
-        if (vuTouched)
-        {
-            for (int k = 0; k < 4; ++k)
-            {
-                ctx->vu0_vf[14 + k] = lastC[k];
-                ctx->vu0_vf[24 + k] = lastOut[k];
-            }
-            ctx->vu0_acc = acc;
-        }
-        auto finish = [&](uint64_t v0)
-        {
-            SET_GPR_U64(ctx, 2, v0);
-            SET_GPR_U64(ctx, 16, in16);
-            SET_GPR_U64(ctx, 17, in17);
-            SET_GPR_U64(ctx, 18, in18);
-            SET_GPR_U32(ctx, 29, sp0);
-            SET_GPR_U32(ctx, 31, ra0);
-            returnTo(ctx);
-        };
-        uint32_t geo = m.u32(s1 + 0x144u);
-        uint64_t v0 = m.u64(geo + 0x260u) & 0x20u;
-        if (v0 == 0u)
-        {
-            g.a(4, geo);
-            g.a(5, m.u32(s1 + 0x15Cu));
-            g.call(kModelDisp, 0x010F3C64u, sp);
-        }
-        v0 = static_cast<uint64_t>(static_cast<int64_t>(m.s32(s1 + 0x194u)));
-        if (v0 != 0u)
-            return finish(v0);
-        geo = m.u32(s1 + 0x144u);
-        v0 = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(geo)));
-        const uint32_t shadow = m.u32(geo + 0x280u);
-        if (shadow == 0u)
-            return finish(v0);
-        const x3::Scope brShadow(x3::bShadowPart); // round X3 (SOTC_X3_BRACKET)
-        g.a(4, shadow);
-        g.callRel(0x010F3C88u, sp);
-        geo = m.u32(s1 + 0x144u);
-        v0 = m.u64(geo + 0x260u) & 0x40u;
-        if (v0 != 0u)
-            return finish(v0);
-        // shadowDisp(geo's +0xc, shadow +0x20, +0x134, the matrix, the part count, 0, 0, 0.0)
-        const uint32_t record = m.u32(geo + 0x280u);
-        const uint32_t a1 = m.u32(record + 0x20u);
-        g.a(6, m.u32(s1 + 0x134u));
-        g.a(5, a1);
-        g.a(4, m.u32(geo + 0xCu));
-        g.a(7, a1 == 0u ? m.u32(s1 + 0x15Cu) : m.u32(s1 + 0x160u));
-        SET_GPR_S32(ctx, 8, m.s16(s1 + 0x1B4u));
-        SET_GPR_U64(ctx, 9, 0u);
-        ctx->f[12] = 0.0f;
-        SET_GPR_U64(ctx, 10, 0u);
-        g.call(kShadowDisp, 0x010F3CD0u, sp);
-        finish(GPR_U64(ctx, 2));
-    }
-
-    void solidDispSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            solidDispD1(rdram, ctx, runtime);
-        else
-            solidDisp(rdram, ctx, runtime);
-    }
 
 }
