@@ -103,10 +103,11 @@ MMI5 = os.environ.get('ZL5_MMI', '1') == '1'
 # writes (nb_abi.py MAYS) keeps the caller's value over the call. ZL13_PASS=0: the rule before (the slot read back what the register
 # file held; any call left every scratch register undefined)
 PASS = os.environ.get('ZL13_PASS', '1') == '1'
-# (ZL13_KEEPALL=1: the keep rule for every callee, not only slot / dyn calls (a native, a z2 / host copy): far more natives change, their
-# results' pass-through paths become inputs program-wide. ZL13_PIN=0: a value this function only had at its entry (not an input) is never
-# handed to the slot, no new inputs)
-KEEPALL = os.environ.get('ZL13_KEEPALL', '0') == '1'
+# (ZL13_KEEPALL=1, the default: the keep rule for every callee, not only slot / dyn calls (a native, a z2 / host copy): without it a value that lives through native calls that
+# never touch it (f0 through spriteSetColor ... in manager_sub_01113D18) became undefined (0) and the real f0 / v0 differed (ZL12's
+# real-BAD). ZL13_KEEPALL=0: only slot / dyn calls. ZL13_PIN=0: a value this function only had at its entry (not an input) is never handed
+# to the slot, no new inputs)
+KEEPALL = os.environ.get('ZL13_KEEPALL', '1') == '1'
 # (ZL13_KEEP=1: a slot callee that never writes the register (MAYS): the caller's value instead of the slot's read-back. Off by default: the
 # read-back stays (the register file holds the caller's value, put there before the call), so no result of a native changes shape)
 KEEP = KEEPALL or os.environ.get('ZL13_KEEP', '0') == '1'
