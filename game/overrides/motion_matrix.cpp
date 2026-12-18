@@ -92,8 +92,10 @@ namespace motion_matrix
     thread_local std::vector<Frame> t_deep; // the frame stack past the local array (deep or long sibling chains)
 
     // The pose with quaternions (a1 != 0).
-    void pose(const Thread &t, const Block &g, uint8_t *vu0)
+    void pose(const Thread &tIn, const Block &gIn, uint8_t *vu0)
     {
+        const Thread t = tIn; // (local copies, as in noQuats)
+        const Block g = gIn;
         const uint32_t sp0 = t.get32(29), ra0 = t.get32(31);
         const uint32_t matrices = t.get32(4), quats = t.get32(5), skel = t.get32(6), locals = t.get32(7), pos = t.get32(8), scale = t.get32(9);
         const V vf0 = unitW(), vf0sq = mul(vf0, vf0), vf12 = add(vf0, bc<3>(vf0)), z12 = zxy(vf12), one = splat(1.0f);
@@ -285,8 +287,11 @@ namespace motion_matrix
     };
     static_assert(offsetof(NqFrame, sibling) == 0xA8 && offsetof(NqFrame, s) == 0xB0 && offsetof(NqFrame, ra) == 0xF8, "frame");
 
-    void noQuats(const Thread t, const Block g)
+    void noQuats(const Thread &tIn, const Block &gIn)
     {
+        // (local copies: the compiler keeps them in registers; through the references every store into the block reloads them)
+        const Thread t = tIn;
+        const Block g = gIn;
         // a jal site of GetMotionMatrix called, returning to the next site (offsets from the function's start)
         auto call = [&](uint32_t site, uint32_t ret, uint32_t sp) { t.call(t.jal(kFn + site), kFn + ret, sp); };
         const uint32_t sp = t.get32(29) - 0x100u;
