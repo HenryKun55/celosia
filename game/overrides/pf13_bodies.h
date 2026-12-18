@@ -43,9 +43,9 @@ namespace decomp_leaves
 {
     lift_d1::LiftFn ftoi4; // decomp_leaves.cpp
 }
-namespace decomp_isys48
+namespace isys_objects
 {
-    lift_d1::LiftFn objDeleteUnLockSw; // decomp_isys48.cpp
+    lift_d1::LiftFn objDeleteUnLock; // isys_objects.cpp (NB41)
 }
 namespace nb
 {
@@ -341,19 +341,19 @@ namespace pf13::d
         return true;
     }
 
-    // ---- isysObjDeleteUnLock (0x1c76a8; slot: decomp_isys48::objDeleteUnLockSw -> objDeleteUnLockD3) ------------------
-    // d3DeleteUnLockCore (decomp_isys48.cpp, read there): the object's +8 word's count (bits 17..) down by one; v0 the new
+    // ---- isysObjDeleteUnLock (0x1c76a8; slot: isys_objects::objDeleteUnLock) -------------------------------------------
+    // isys_objects::objDeleteUnLock's body: the object's +8 word's count (bits 17..) down by one; v0 the new
     // count bits, v1 = 0x1ffff, a1 the word written. isysOn and the object in main RAM, as the D-body tests.
     __attribute__((always_inline)) inline bool isysObjDeleteUnLock(uint32_t a0, float &r_f0, uint32_t &r_v1, uint32_t ra, uint32_t &ret)
     {
         constexpr uint32_t kT = 0x001C76A8u;
         Call k;
-        if (!begin(k, kDelUnlock, kT, &decomp_isys48::objDeleteUnLockSw, ra))
+        if (!begin(k, kDelUnlock, kT, &isys_objects::objDeleteUnLock, ra))
             return false;
         R5900Context *const c = k.c;
         Ps2SetGpr64(c, 4, nb::sx64(a0));
         run<true>(
-            k, kDelUnlock, &decomp_isys48::objDeleteUnLockSw, static_cast<uint32_t>(k.sp0),
+            k, kDelUnlock, &isys_objects::objDeleteUnLock, static_cast<uint32_t>(k.sp0),
             [&]() -> bool
             {
                 if (!d1::on() || !sotc_decomp::isysOn() || !(a0 < PS2_RAM_SIZE && 0xCu <= PS2_RAM_SIZE - a0))
