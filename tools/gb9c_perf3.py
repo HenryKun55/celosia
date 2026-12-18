@@ -62,17 +62,18 @@ def mk(maxn, planes):
 
 
 MP = {
-    1: ('m.putq(dst + 0x180u, m.q(src + 0x180u));', ''),
-    2: ('m.putq(dst + 0x480u, m.q(src + 0x480u));', 'm.putq(dst + 0x480u, m.q(src + 0x180u));'),
-    3: ('m.putq(dst + 0x600u, q1);', 'm.putq(dst + 0x610u, q1);'),
-    4: ('m.put32(out + 0x780u, n + 1u);', 'm.put32(out + 0x780u, n);'),
-    5: ('std::memcpy(reinterpret_cast<uint8_t *>(&ctx->r[8]) + 8, reinterpret_cast<const uint8_t *>(&q1) + 8, 8);', ''),
-    6: ('std::memcpy(reinterpret_cast<uint8_t *>(&ctx->r[8]) + 8, reinterpret_cast<const uint8_t *>(&q1) + 8, 8);',
-        'std::memcpy(reinterpret_cast<uint8_t *>(&ctx->r[8]) + 8, reinterpret_cast<const uint8_t *>(&q1), 8);'),
-    7: ('return ((out | in) & 0xFu) == 0u && out < 0x01FFF000u', 'return ((out | in) & 0x3u) == 0u && out < 0x01FFF000u'),
-    8: ('const uint32_t src = (i << 4) + in, dst = (n << 4) + out;\n        m.putq', 'const uint32_t src = (i << 4) + in, dst = ((n + 1u) << 4) + out;\n        m.putq'),
-    9: ('if (!inl || !appendHere(m, ctx, m.u32(sp + 4u), t0, static_cast<uint32_t>(s1)))\n                                call',
-        'if (!inl || !appendHere(m, ctx, m.u32(sp + 4u), t0, static_cast<uint32_t>(s2)))\n                                call'),
+    1: ('std::memcpy(dst + 0x180u, src + 0x180u, 16);', ''),
+    2: ('std::memcpy(dst + 0x480u, src + 0x480u, 16);', 'std::memcpy(dst + 0x480u, src + 0x180u, 16);'),
+    3: ('std::memcpy(dst + 0x600u, src + 0x600u, 16);', 'std::memcpy(dst + 0x610u, src + 0x600u, 16);'),
+    4: ('n += 1u;', ''),
+    5: ('std::memcpy(t0hi, src + 0x608u, 8);', ''),
+    6: ('std::memcpy(t0hi, src + 0x608u, 8);', 'std::memcpy(t0hi, src + 0x600u, 8);'),
+    # (7 was the alignment test loosened to 4 bytes: equivalent since the plain byte copies, which copy the same unaligned bytes
+    # as the native; the test only keeps the inline path conservative)
+    7: ('*const t0hi = reinterpret_cast<uint8_t *>(&ctx->r[8]) + 8;', '*const t0hi = reinterpret_cast<uint8_t *>(&ctx->r[8]) + 4;'),
+    8: ('uint8_t *dst = host + (n << 4) + out;', 'uint8_t *dst = host + ((n + 1u) << 4) + out;'),
+    9: ('if (!inl || !appendHere(host, t0hi, o, t0, static_cast<uint32_t>(s1)))\n                            call(0x0108C3ACu',
+        'if (!inl || !appendHere(host, t0hi, o, t0, static_cast<uint32_t>(s2)))\n                            call(0x0108C3ACu'),
 }
 
 FUNCS = {

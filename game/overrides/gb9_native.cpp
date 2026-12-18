@@ -7,13 +7,13 @@
 #include "gb9_mgr.h"
 #include "lift_decls.h"
 
-void manager_sub_0108F858_0x108f858(uint8_t *, R5900Context *, PS2Runtime *); // (nb_native_11.cpp)
+lift_d1::LiftFn manager_sub_0108F858_0x108f858; // (the generated body's name; the slot may hold either)
 // Round PERF3: clipPolygon's appends inline while 0x108f858's slot holds the native (gb9_mgr.h); on a worker shell the call as before.
 bool gb9m::appendNative(PS2Runtime *runtime)
 {
     if (ps2_worker::isShell(runtime))
         return false;
-    const PS2Runtime::RecompiledFunction fn = sotc_decomp::guestFunction(runtime, 0x0108F858u);
+    const PS2Runtime::RecompiledFunction fn = sotc_decomp::guestFunction(runtime, gb9m::kAppendFn);
     return fn == &lift_d1::manager_sub_0108F858 || fn == &manager_sub_0108F858_0x108f858;
 }
 
