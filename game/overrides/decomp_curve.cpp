@@ -21,7 +21,7 @@ namespace decomp_curve
 {
     using curve_core::kTable;
 
-    void curveEval(uint8_t *block, R5900Context *c, PS2Runtime *rt) { curve_core::eval<true>(block, c, rt); }
+    void curveEval(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { curve_core::eval<true>(rdram, ctx, runtime); }
 } // namespace decomp_curve
 
 SOTC_DECOMP_FUNCTION(0x010AC6C8u, curveEval, decomp_curve::curveEval);

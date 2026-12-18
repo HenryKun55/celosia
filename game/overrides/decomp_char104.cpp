@@ -16,15 +16,12 @@
 //    object)) naming a character whose geometry ran earlier this frame, by a
 //    reader that is not that character's own sub-thread: the first such read's
 //    delay after the geometry ended, and the readers by count.
-// Round NB43 (docs/decomp_nb43.md): re-spelt as host C++ by tools/nb43_respell.py (block_access.h, Ps2Gpr*, the addresses as kG plus
-// offsets, the block pointer by name): the same machine code on the real headers (tools/nb43_char104_same.py).
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
 #include "sotc_worker.h"
 
 #include "ps2_runtime.h"
 #include "ps2_runtime_macros.h"
-#include "block_access.h"
 #include "runtime/native_renderer.h"
 #include "runtime/ps2_memory.h"
 
@@ -55,28 +52,26 @@ namespace ps2_worker
 
 namespace char104
 {
-    constexpr uint32_t kG = 0x01000000u; // the game image (code and data): the addresses below are offsets from it
-    constexpr uint32_t kVu0Bytes = PS2_VU0_DATA_SIZE; // the VU0 data memory
     namespace
     {
         uint8_t *g_ram = nullptr;
         inline uint32_t u32(uint32_t a)
         {
             uint32_t v;
-            std::memcpy(&v, g_ram + (a & block_access::kBlockMask), 4);
+            std::memcpy(&v, g_ram + (a & PS2_RAM_MASK), 4);
             return v;
         }
         inline float f32(uint32_t a)
         {
             float v;
-            std::memcpy(&v, g_ram + (a & block_access::kBlockMask), 4);
+            std::memcpy(&v, g_ram + (a & PS2_RAM_MASK), 4);
             return v;
         }
-        inline bool plain(uint32_t a) { return a != 0u && a < PS2_RAM_SIZE - 0x10u; }
+        inline bool plain(uint32_t a) { return a != 0u && a < 0x01FFFFF0u; }
         inline uint64_t nowUs() { return native_renderer::nowUs(); }
         uint32_t playerObj()
         {
-            const uint32_t index = u32(kG + 0x465900u) & 0xFFFFu;
+            const uint32_t index = u32(0x01465900u) & 0xFFFFu;
             const uint32_t player = index ? u32(0x0021B900u + index * 24u) : 0u;
             return plain(player) ? player : 0u;
         }
@@ -165,41 +160,41 @@ namespace char104
         }
 
         // The accessors wrapped.
-        constexpr uint32_t kAcc[] = {kG + 0xC0A70u /*GetCharacterClass*/, kG + 0xF1A20u /*GetLayoutClass*/, kG + 0xBA7A8u /*GetAnimationClass*/,
-                                     kG + 0x102438u /*GetScriptClass*/, kG + 0x1329C0u /*GetGeometryPointerObject (v0)*/,
-                                     kG + 0x131D80u /*GetGeometryPointerPosition (a1)*/, kG + 0x132098u /*GetGeometryPointerQuaternion (a1)*/};
+        constexpr uint32_t kAcc[] = {0x010C0A70u /*GetCharacterClass*/, 0x010F1A20u /*GetLayoutClass*/, 0x010BA7A8u /*GetAnimationClass*/,
+                                     0x01102438u /*GetScriptClass*/, 0x011329C0u /*GetGeometryPointerObject (v0)*/,
+                                     0x01131D80u /*GetGeometryPointerPosition (a1)*/, 0x01132098u /*GetGeometryPointerQuaternion (a1)*/};
         constexpr int kAccCount = sizeof(kAcc) / sizeof(kAcc[0]);
         PS2Runtime::RecompiledFunction g_orig[kAccCount] = {};
         template <int I>
-        void wrap(uint8_t *block, R5900Context *cx, PS2Runtime *rt)
+        void wrap(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            if (ps2_worker::isShell(rt) || (g_geoAt.empty() && !sotc_worker::busy()))
-                return g_orig[I](block, cx, rt);
-            const uint32_t ra = Ps2GprU32(cx, 31);
+            if (ps2_worker::isShell(runtime) || (g_geoAt.empty() && !sotc_worker::busy()))
+                return g_orig[I](rdram, ctx, runtime);
+            const uint32_t ra = GPR_U32(ctx, 31);
             if constexpr (I == 4)
             {
-                g_orig[I](block, cx, rt);
-                noteRead(Ps2GprU32(cx, 2), kAcc[I], ra);
+                g_orig[I](rdram, ctx, runtime);
+                noteRead(GPR_U32(ctx, 2), kAcc[I], ra);
             }
             else if constexpr (I == 5 || I == 6)
             {
                 // The pointer (a1): its object through GetGeometryPointerObject's own rule is
                 // not known here; its +0 word is the object for the node kinds.
-                const uint32_t p = Ps2GprU32(cx, 5);
+                const uint32_t p = GPR_U32(ctx, 5);
                 if (plain(p))
                     noteRead(u32(p), kAcc[I], ra);
-                g_orig[I](block, cx, rt);
+                g_orig[I](rdram, ctx, runtime);
             }
             else
             {
-                noteRead(Ps2GprU32(cx, 4), kAcc[I], ra);
-                g_orig[I](block, cx, rt);
+                noteRead(GPR_U32(ctx, 4), kAcc[I], ra);
+                g_orig[I](rdram, ctx, runtime);
             }
         }
         template <int... I>
-        void installAll(PS2Runtime &rt, std::integer_sequence<int, I...>)
+        void installAll(PS2Runtime &runtime, std::integer_sequence<int, I...>)
         {
-            ((rt.hasFunction(kAcc[I]) ? (g_orig[I] = rt.lookupFunction(kAcc[I]), rt.registerFunction(kAcc[I], wrap<I>), 0) : 0), ...);
+            ((runtime.hasFunction(kAcc[I]) ? (g_orig[I] = runtime.lookupFunction(kAcc[I]), runtime.registerFunction(kAcc[I], wrap<I>), 0) : 0), ...);
         }
     }
 
@@ -212,11 +207,11 @@ namespace char104
         g_frameT0 = nowUs();
     }
 
-    void geoBegin(uint8_t *block, uint32_t obj)
+    void geoBegin(uint8_t *rdram, uint32_t obj)
     {
         if (logV() <= 0)
             return;
-        g_ram = block;
+        g_ram = rdram;
         if (g_frameT0 == 0u)
             g_frameT0 = nowUs();
         g_inGeo = obj;
@@ -253,21 +248,21 @@ namespace char104
         // original order, so the game thread waits for its end):
         constexpr uint32_t kGate[] = {
             // another character's geometry and post-process
-            kG + 0xBF8F0u, kG + 0xC0BE0u,
+            0x010BF8F0u, 0x010C0BE0u,
             // the random numbers (VU0's R: the cloth step, iosGetRandom*; the C library's rand)
-            kG + 0x1370E8u, 0x001BE7C8u, 0x001BE7E8u, 0x001BE838u, 0x001BE858u, 0x001BE880u, kG + 0x16AD18u, kG + 0x16AD00u,
+            0x011370E8u, 0x001BE7C8u, 0x001BE7E8u, 0x001BE838u, 0x001BE858u, 0x001BE880u, 0x0116AD18u, 0x0116AD00u,
             // the heap
             0x001AFFD8u, 0x001B00F0u, 0x001B0328u, 0x001B0370u, 0x001B0170u, 0x001B03E0u, 0x001B0450u, 0x00127768u, 0x001277C0u,
-            kG + 0x82DB0u, kG + 0x82E20u, kG + 0x82E48u,
+            0x01082DB0u, 0x01082E20u, 0x01082E48u,
             // objects, groups, links between objects (the parent a character stands on, sub-links, geodisps)
-            0x001C7488u, 0x001C7548u, 0x001C6550u, 0x001C67B0u, 0x001C7668u, 0x001C6BD0u, kG + 0x147A78u, kG + 0x147A88u, kG + 0x147AB0u,
-            kG + 0xC2C20u, kG + 0xC2C88u, kG + 0xC2BE8u, kG + 0xED6A8u, kG + 0x114618u, kG + 0xF1EE0u, kG + 0xF1FC0u, kG + 0xF2178u, kG + 0xF22B8u, kG + 0xDF218u,
+            0x001C7488u, 0x001C7548u, 0x001C6550u, 0x001C67B0u, 0x001C7668u, 0x001C6BD0u, 0x01147A78u, 0x01147A88u, 0x01147AB0u,
+            0x010C2C20u, 0x010C2C88u, 0x010C2BE8u, 0x010ED6A8u, 0x01114618u, 0x010F1EE0u, 0x010F1FC0u, 0x010F2178u, 0x010F22B8u, 0x010DF218u,
             // collision finders and work areas, the skinned surfaces' caches
-            kG + 0x12A250u, kG + 0x12A2F0u, kG + 0x129FA8u, kG + 0x12A350u, kG + 0xF1D60u, kG + 0x124410u, kG + 0x124500u, kG + 0x1478B8u, kG + 0x147798u,
+            0x0112A250u, 0x0112A2F0u, 0x01129FA8u, 0x0112A350u, 0x010F1D60u, 0x01124410u, 0x01124500u, 0x011478B8u, 0x01147798u,
             // sound
-            kG + 0x1583E8u, kG + 0x1586F8u, kG + 0x1585C0u, kG + 0x158750u, 0x001CAA10u, 0x001CAC80u, 0x001CAC98u, 0x001CACD8u,
+            0x011583E8u, 0x011586F8u, 0x011585C0u, 0x01158750u, 0x001CAA10u, 0x001CAC80u, 0x001CAC98u, 0x001CACD8u,
             // the anime tables (their events: sounds, particles); round 109: ExecEff (its events read the tables' globals)
-            kG + 0x169020u, kG + 0x169800u, kG + 0x1696A8u, kG + 0x169388u,
+            0x01169020u, 0x01169800u, 0x011696A8u, 0x01169388u,
         };
         constexpr int kGateCount = sizeof(kGate) / sizeof(kGate[0]);
         PS2Runtime::RecompiledFunction g_gateOrig[kGateCount] = {};
@@ -275,12 +270,12 @@ namespace char104
         bool g_gatesOn = false;
         void gateJoin(int i);
         void gateArg(uint32_t gate, uint32_t a0); // round 108: is the gate's a0 a character of the batch (below)
-        bool gateSkip(uint32_t gate, const R5900Context *cx); // round 109: the gate needs no join (below)
+        bool gateSkip(uint32_t gate, const R5900Context *ctx); // round 109: the gate needs no join (below)
         void animeAfter();                                     // round 109: the game thread's quiet anime table call made (below)
         void joinHook109();                                    // round 109's hooks (below)
         void resume109();
-        bool admitCtx109(uint32_t target, const R5900Context *cx);
-        void spy109(uint32_t target, const R5900Context *cx);
+        bool admitCtx109(uint32_t target, const R5900Context *ctx);
+        void spy109(uint32_t target, const R5900Context *ctx);
         void animeRecord(uint32_t info, uint32_t obj, float t); // round 109's predictor (below)
         uint64_t g_gateSkips[kGateCount] = {};
         int g_letGo = 0; // round 109: inside a gate's call let go (game thread)
@@ -288,60 +283,60 @@ namespace char104
         std::map<uint32_t, std::pair<uint64_t, float>> g_nearObjs; // round 109: objects kept near: count, the least distance
         std::unordered_map<uint64_t, uint64_t> g_gateSites; // round 108: (gate << 32 | ra) of each join
         template <int I>
-        void gate(uint8_t *block, R5900Context *cx, PS2Runtime *rt)
+        void gate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            if constexpr (kGate[I] == kG + 0x169020u)
-                if (!ps2_worker::isShell(rt))
-                    animeRecord(Ps2GprU32(cx, 4), Ps2GprU32(cx, 5), cx->f[12]); // round 109: the predictor's history
-            if (!ps2_worker::isShell(rt) && sotc_worker::busy())
+            if constexpr (kGate[I] == 0x01169020u)
+                if (!ps2_worker::isShell(runtime))
+                    animeRecord(GPR_U32(ctx, 4), GPR_U32(ctx, 5), ctx->f[12]); // round 109: the predictor's history
+            if (!ps2_worker::isShell(runtime) && sotc_worker::busy())
             {
                 // Round 109: inside a FlushCollisionWork let go, its own work struct's flush (the object's
                 // collision work, which the job cannot meet either) goes on too.
-                if constexpr (kGate[I] == kG + 0x124410u || kGate[I] == kG + 0x147798u)
+                if constexpr (kGate[I] == 0x01124410u || kGate[I] == 0x01147798u)
                     if (g_letGo > 0)
                     {
                         ++g_gateSkips[I];
-                        return g_gateOrig[I](block, cx, rt);
+                        return g_gateOrig[I](rdram, ctx, runtime);
                     }
-                if (gateSkip(kGate[I], cx))
+                if (gateSkip(kGate[I], ctx))
                 {
                     // Round 109 (obj109 / anime109): the job cannot meet this call's object, or the anime
                     // tables' call fires no event: the game thread goes on without the join.
                     ++g_gateSkips[I];
                     ++g_letGo;
-                    g_gateOrig[I](block, cx, rt);
+                    g_gateOrig[I](rdram, ctx, runtime);
                     --g_letGo;
-                    if constexpr (kGate[I] == kG + 0x169020u)
+                    if constexpr (kGate[I] == 0x01169020u)
                         animeAfter();
                     return;
                 }
-                ++g_gateSites[(static_cast<uint64_t>(kGate[I]) << 32) | Ps2GprU32(cx, 31)];
-                gateArg(kGate[I], Ps2GprU32(cx, 4));
+                ++g_gateSites[(static_cast<uint64_t>(kGate[I]) << 32) | GPR_U32(ctx, 31)];
+                gateArg(kGate[I], GPR_U32(ctx, 4));
                 gateJoin(I);
             }
-            g_gateOrig[I](block, cx, rt);
+            g_gateOrig[I](rdram, ctx, runtime);
         }
         template <int... I>
-        void installGates(PS2Runtime &rt, std::integer_sequence<int, I...>)
+        void installGates(PS2Runtime &runtime, std::integer_sequence<int, I...>)
         {
-            ((rt.hasFunction(kGate[I]) ? (g_gateOrig[I] = rt.lookupFunction(kGate[I]), rt.registerFunction(kGate[I], gate<I>), 0) : 0), ...);
+            ((runtime.hasFunction(kGate[I]) ? (g_gateOrig[I] = runtime.lookupFunction(kGate[I]), runtime.registerFunction(kGate[I], gate<I>), 0) : 0), ...);
         }
     }
-    void install(PS2Runtime &rt)
+    void install(PS2Runtime &runtime)
     {
         const bool par = envInt("SOTC_CHAR104", kChar104Default) == 1;
         if (logV() <= 0 && !par)
             return;
-        installAll(rt, std::make_integer_sequence<int, kAccCount>{});
+        installAll(runtime, std::make_integer_sequence<int, kAccCount>{});
         if (par)
         {
-            installGates(rt, std::make_integer_sequence<int, kGateCount>{});
+            installGates(runtime, std::make_integer_sequence<int, kGateCount>{});
             g_gatesOn = true;
             // Round 109: the open queue's end, the moment's sub-thread object, the anime tables' test, the collision spy.
             sotc_worker::setJoinHook(joinHook109);
             sotc_worker::setResumeHook(resume109);
             sotc_worker::setAdmitCtx(admitCtx109);
-            sotc_worker::setCallSpy(kG + 0xF1A20u, kG + 0x12A250u, kG + 0x169020u, spy109);
+            sotc_worker::setCallSpy(0x010F1A20u, 0x0112A250u, 0x01169020u, spy109);
         }
     }
 
@@ -364,7 +359,7 @@ namespace char104
                 p.us += g.t1 - g.t0;
                 p.startUs += g.t0;
                 p.pd = g.pd;
-                p.type = g_ram ? g_ram[(g.obj + 8u) & block_access::kBlockMask] : 0u;
+                p.type = g_ram ? g_ram[(g.obj + 8u) & PS2_RAM_MASK] : 0u;
                 g_geoUsSum += g.t1 - g.t0;
                 if (g.firstRead != ~0ull)
                 {
@@ -405,7 +400,7 @@ namespace char104
             std::sort(top.begin(), top.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
             for (size_t i = 0; i < top.size() && i < 40u; ++i)
                 std::fprintf(stderr, "[char104r] %08x read by %08x (type %u) acc %08x ra %08x: %llu\n", top[i].second.obj, top[i].second.by,
-                             g_ram ? g_ram[(top[i].second.by + 8u) & block_access::kBlockMask] : 0u, top[i].second.acc, top[i].second.ra, (unsigned long long)top[i].first);
+                             g_ram ? g_ram[(top[i].second.by + 8u) & PS2_RAM_MASK] : 0u, top[i].second.acc, top[i].second.ra, (unsigned long long)top[i].first);
             g_per.clear();
             g_reads.clear();
             g_frames = g_geoUsSum = g_lastGeoEndSum = g_frameLenSum = 0;
@@ -454,11 +449,11 @@ namespace char104
 {
     namespace
     {
-        constexpr uint32_t kWorkStack = kG + 0x1F7140u;
+        constexpr uint32_t kWorkStack = 0x011F7140u;
         constexpr uint32_t kStackCopy = 0x3000u; // the work stack's bytes below its top given to the worker
         constexpr uint32_t kPostCopy = 0x800u;   // the sub-thread stack's bytes below the frame end's sp (Postprocess)
-        constexpr uint32_t kAreaExist = kG + 0x365450u;
-        constexpr uint32_t kPoint = kG + 0x4659C0u;
+        constexpr uint32_t kAreaExist = 0x01365450u;
+        constexpr uint32_t kPoint = 0x014659C0u;
         constexpr int kQueue = 24;
 
         int g_mode = -1, g_joinAt = 0, g_calls = 0, g_recomp = 0;
@@ -594,7 +589,7 @@ namespace char104
             alignas(16) uint8_t post[kPostCopy];           // the game's sub-thread stack below frameSp at this hand-over
             alignas(16) uint8_t postOut[kPostCopy];        // the worker's result there
             alignas(16) uint8_t spr[PS2_SCRATCHPAD_SIZE];  // the game's scratchpad at this hand-over
-            alignas(16) uint8_t vu0[kVu0Bytes];    // the game's VU0 data at this hand-over
+            alignas(16) uint8_t vu0[PS2_VU0_DATA_SIZE];    // the game's VU0 data at this hand-over
             uint64_t runT0 = 0, runT1 = 0;                 // round 111: the worker's time on it (read after the join)
             bool idleAt = false;                           // round 114: appended while the worker waited for it (open queue)
             bool full = true;                              // round 111: stack / spr / vu0 above hold the hand-over's areas (else: the delta below)
@@ -616,12 +611,12 @@ namespace char104
         // result to the game's area, the copy and the worker's area alike. The same bytes as round 104's copies (the
         // game changes ~25 of the stack's 772 chunks between hand-overs, the scratchpad and VU0 data none).
         constexpr int kDiffCap = 512;
-        constexpr uint32_t kAreaN[3] = {kStackCopy + 0x40u, PS2_SCRATCHPAD_SIZE, kVu0Bytes};
+        constexpr uint32_t kAreaN[3] = {kStackCopy + 0x40u, PS2_SCRATCHPAD_SIZE, PS2_VU0_DATA_SIZE};
         int g_delta111 = 1;
         bool g_abDelta111 = true, g_deltaNow = false;
         alignas(16) uint8_t g_rollStack[kStackCopy + 0x40u];
         alignas(16) uint8_t g_rollSpr[PS2_SCRATCHPAD_SIZE];
-        alignas(16) uint8_t g_rollVu0[kVu0Bytes];
+        alignas(16) uint8_t g_rollVu0[PS2_VU0_DATA_SIZE];
         uint8_t *const g_roll[3] = {g_rollStack, g_rollSpr, g_rollVu0};
         bool g_rollValid = false;
         uint64_t g_rollSerial = 0;
@@ -709,11 +704,11 @@ namespace char104
 
         // Which characters go to the worker: not the player, not the active
         // colossus, farther than SOTC_CHAR104_NEAR (12) from the player.
-        bool eligible(uint8_t *block, uint32_t obj)
+        bool eligible(uint8_t *rdram, uint32_t obj)
         {
-            g_ram = block;
+            g_ram = rdram;
             const uint32_t player = playerObj();
-            if (obj == player || obj == u32(kG + 0x465AD4u))
+            if (obj == player || obj == u32(0x01465AD4u))
                 return false;
             if (g_mode == 2)
                 return true;
@@ -741,13 +736,13 @@ namespace char104
                 return false;
             if (target >= 0x001BF000u && target < 0x001CB800u) // the isys kernel, the sound driver's requests
                 return false;
-            if (target >= kG + 0x82D80u && target < kG + 0x82E80u) // the partitions' malloc
+            if (target >= 0x01082D80u && target < 0x01082E80u) // the partitions' malloc
                 return false;
-            if (target >= kG + 0x158000u && target < kG + 0x159200u) // the sound module (sePlay*)
+            if (target >= 0x01158000u && target < 0x01159200u) // the sound module (sePlay*)
                 return false;
-            if (target >= kG + 0x167000u && target < kG + 0x169B70u) // the letters' kinds, the anime tables, their sequences (sound, particles, wind)
+            if (target >= 0x01167000u && target < 0x01169B70u) // the letters' kinds, the anime tables, their sequences (sound, particles, wind)
                 return false;
-            if (target >= kG + 0x16AD00u && target < kG + 0x16AD80u) // srand, rand (round 108: the path data's getters, the segment / triangle
+            if (target >= 0x0116AD00u && target < 0x0116AD80u) // srand, rand (round 108: the path data's getters, the segment / triangle
                 return false;                                  // test at 0x0116A0D4, qsort and rintf between them run beside)
             return true;
         }
@@ -765,47 +760,47 @@ namespace char104
         // the globals are read only by the events' code (under ExecAnimeTableInfo / ExecEff, which write
         // them first), so they are dead between calls: their last values are put back at the join in
         // the original order (the game thread's quiet calls come after the job's).
-        constexpr uint32_t kAnimeTable = kG + 0x169020u;
-        inline uint32_t ru32(const uint8_t *block, uint32_t a)
+        constexpr uint32_t kAnimeTable = 0x01169020u;
+        inline uint32_t ru32(const uint8_t *ram, uint32_t a)
         {
             uint32_t v;
-            std::memcpy(&v, block + (a & block_access::kBlockMask), 4);
+            std::memcpy(&v, ram + (a & PS2_RAM_MASK), 4);
             return v;
         }
-        bool animePartQuiet(const uint8_t *block, uint32_t info, uint32_t on, uint32_t cur, float t)
+        bool animePartQuiet(const uint8_t *ram, uint32_t info, uint32_t on, uint32_t cur, float t)
         {
-            if (ru32(block, info + on) == 0u)
+            if (ru32(ram, info + on) == 0u)
                 return true;
-            const uint32_t s0 = ru32(block, info + cur);
+            const uint32_t s0 = ru32(ram, info + cur);
             if (s0 == 0u)
                 return true;
-            const uint32_t a3 = ru32(block, s0 + 4u), back = a3 & 0x3FFFFu;
+            const uint32_t a3 = ru32(ram, s0 + 4u), back = a3 & 0x3FFFFu;
             if (back == 0u)
                 return true;
-            const uint32_t owner = ru32(block, s0 + 4u - back);
-            if (owner == 0u || owner == ru32(block, 0x001E0ED4u))
+            const uint32_t owner = ru32(ram, s0 + 4u - back);
+            if (owner == 0u || owner == ru32(ram, 0x001E0ED4u))
                 return true;
-            const uint32_t at = ru32(block, owner + 0x10u) + ((a3 >> 18) & 0xFFFu) * ru32(block, ru32(block, owner + 8u) + 0xCu);
+            const uint32_t at = ru32(ram, owner + 0x10u) + ((a3 >> 18) & 0xFFFu) * ru32(ram, ru32(ram, owner + 8u) + 0xCu);
             if (at == 0u)
                 return true;
             float f0;
-            std::memcpy(&f0, block + (s0 & block_access::kBlockMask), 4);
+            std::memcpy(&f0, ram + (s0 & PS2_RAM_MASK), 4);
             return t < f0; // (c.lt.s: a NaN fires)
         }
-        bool animeQuiet(const uint8_t *block, const R5900Context *cx)
+        bool animeQuiet(const uint8_t *ram, const R5900Context *ctx)
         {
-            const uint32_t info = Ps2GprU32(cx, 4);
+            const uint32_t info = GPR_U32(ctx, 4);
             if (!plain(info))
                 return false;
-            const float t = cx->f[12];
-            return animePartQuiet(block, info, 0u, 4u, t) && animePartQuiet(block, info, 8u, 0xCu, t);
+            const float t = ctx->f[12];
+            return animePartQuiet(ram, info, 0u, 4u, t) && animePartQuiet(ram, info, 8u, 0xCu, t);
         }
         std::atomic<uint64_t> g_animeWorkerQuiet{0}, g_animeLoud{0}; // the worker's quiet calls run beside the game thread; its events beside
-        bool admitCtx109(uint32_t target, const R5900Context *cx)
+        bool admitCtx109(uint32_t target, const R5900Context *ctx)
         {
             if (target != kAnimeTable || !g_animeNow)
                 return false;
-            if (!animeQuiet(g_rdram, cx))
+            if (!animeQuiet(g_rdram, ctx))
             {
                 g_animeLoud.fetch_add(1, std::memory_order_relaxed); // an event on the worker beside the game thread: the predictor missed it
                 return false;
@@ -856,7 +851,7 @@ namespace char104
                 g_objTables.clear();
             }
         }
-        bool animeDue(const uint8_t *block, uint32_t obj)
+        bool animeDue(const uint8_t *ram, uint32_t obj)
         {
             const auto it = g_objTables.find(obj);
             if (it == g_objTables.end())
@@ -869,7 +864,7 @@ namespace char104
                     continue; // (not called lately: out of the tables' reach)
                 const float step = std::fabs(r->second.step);
                 const float t = r->second.last + 2.0f * step;
-                if (!(animePartQuiet(block, info, 0u, 4u, t) && animePartQuiet(block, info, 8u, 0xCu, t)))
+                if (!(animePartQuiet(ram, info, 0u, 4u, t) && animePartQuiet(ram, info, 8u, 0xCu, t)))
                     return true;
             }
             return false;
@@ -890,17 +885,17 @@ namespace char104
             bool enter;
         };
         std::vector<Touch> g_touch; // the worker's
-        void spy109(uint32_t target, const R5900Context *cx)
+        void spy109(uint32_t target, const R5900Context *ctx)
         {
             if (target == kAnimeTable)
             {
                 if (g_animeRecW.size() < 1024u)
-                    g_animeRecW.push_back({Ps2GprU32(cx, 4), Ps2GprU32(cx, 5), cx->f[12]});
+                    g_animeRecW.push_back({GPR_U32(ctx, 4), GPR_U32(ctx, 5), ctx->f[12]});
                 return;
             }
             if (g_touch.size() < 4096u)
-                g_touch.push_back({target == kG + 0x12A250u ? Ps2GprU32(cx, 5) : Ps2GprU32(cx, 4), g_ungateSeq.load(std::memory_order_acquire),
-                                   target == kG + 0x12A250u});
+                g_touch.push_back({target == 0x0112A250u ? GPR_U32(ctx, 5) : GPR_U32(ctx, 4), g_ungateSeq.load(std::memory_order_acquire),
+                                   target == 0x0112A250u});
         }
         struct Ungated
         {
@@ -951,13 +946,13 @@ namespace char104
         }
         // Words in [lo, lo + n) of guest RAM whose value points into the worker's copy [from, from + n): moved by `delta`
         // (n a multiple of 16, `at` 16-aligned).
-        void relocate(uint8_t *block, uint32_t at, uint32_t n, uint32_t from, uint32_t span, uint32_t delta)
+        void relocate(uint8_t *ram, uint32_t at, uint32_t n, uint32_t from, uint32_t span, uint32_t delta)
         {
 #if defined(__ARM_NEON)
             const uint32x4_t f = vdupq_n_u32(from), sp = vdupq_n_u32(span), d = vdupq_n_u32(delta);
             for (uint32_t a = at; a < at + n; a += 16u)
             {
-                uint32_t *p = reinterpret_cast<uint32_t *>(block + a);
+                uint32_t *p = reinterpret_cast<uint32_t *>(ram + a);
                 const uint32x4_t w = vld1q_u32(p);
                 vst1q_u32(p, vaddq_u32(w, vandq_u32(vcltq_u32(vsubq_u32(w, f), sp), d)));
             }
@@ -965,22 +960,22 @@ namespace char104
             for (uint32_t a = at; a < at + n; a += 4u)
             {
                 uint32_t w;
-                std::memcpy(&w, block + a, 4);
+                std::memcpy(&w, ram + a, 4);
                 if (w - from < span)
                 {
                     w += delta;
-                    std::memcpy(block + a, &w, 4);
+                    std::memcpy(ram + a, &w, 4);
                 }
             }
 #endif
         }
 
         // One character on the worker (the worker's areas already brought to its view).
-        void itemTail(uint8_t *block, R5900Context *cx, PS2Runtime *shell, Item &it);
+        void itemTail(uint8_t *rdram, R5900Context *ctx, PS2Runtime *shell, Item &it);
         struct Tail
         {
-            uint8_t *block;
-            R5900Context *cx;
+            uint8_t *rdram;
+            R5900Context *ctx;
             PS2Runtime *shell;
             Item *it;
         };
@@ -990,34 +985,34 @@ namespace char104
             // Round 108: the area test and the Postprocess after the character's anime tables, at the batch's end
             // (the original's order within the character: its anime tables, then these).
             Tail &t = *static_cast<Tail *>(arg);
-            std::memcpy(t.block + g_postTop - kPostCopy, t.it->post, kPostCopy);
-            itemTail(t.block, t.cx, t.shell, *t.it);
-            std::memcpy(t.it->postOut, t.block + g_postTop - kPostCopy, kPostCopy);
+            std::memcpy(t.rdram + g_postTop - kPostCopy, t.it->post, kPostCopy);
+            itemTail(t.rdram, t.ctx, t.shell, *t.it);
+            std::memcpy(t.it->postOut, t.rdram + g_postTop - kPostCopy, kPostCopy);
         }
-        bool runItem(uint8_t *block, R5900Context *cx, PS2Runtime *shell, Item &it, int index)
+        bool runItem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *shell, Item &it, int index)
         {
-            Ps2SetGpr64(cx, 4, block_access::sext32(it.obj));
-            Ps2SetGpr64(cx, 5, block_access::sext32(kPoint));
-            sotc_decomp::callGuest(block, cx, shell, sotc_decomp::jalTarget(block, kG + 0x3CFC50u), kG + 0x3CFC58u, g_workTop); // ExecCharaGeometry
+            SET_GPR_U32(ctx, 4, it.obj);
+            SET_GPR_U32(ctx, 5, kPoint);
+            sotc_decomp::callGuest(rdram, ctx, shell, sotc_decomp::jalTarget(rdram, 0x013CFC50u), 0x013CFC58u, g_workTop); // ExecCharaGeometry
             if (index >= 0)
             {
-                g_tails[index] = {block, cx, shell, &it};
+                g_tails[index] = {rdram, ctx, shell, &it};
                 if (sotc_worker::deferHost(tailKept, &g_tails[index]))
                     return true;
             }
-            itemTail(block, cx, shell, it);
+            itemTail(rdram, ctx, shell, it);
             return false;
         }
-        void itemTail(uint8_t *block, R5900Context *cx, PS2Runtime *shell, Item &it)
+        void itemTail(uint8_t *rdram, R5900Context *ctx, PS2Runtime *shell, Item &it)
         {
-            PS2Runtime *const rt = shell; // (the memory macros' name)
-            Ps2SetGpr64(cx, 4, block_access::sext32(it.obj));
-            sotc_decomp::callGuest(block, cx, shell, sotc_decomp::jalTarget(block, kG + 0x3CFC58u), kG + 0x3CFC60u, g_workTop); // GetLayoutClass
-            Ps2SetGpr64(cx, 4, block_access::sext32(static_cast<int32_t>(BLOCK_LOAD(uint32_t, read32, Ps2GprU32(cx, 2) + 0x134u, block, cx, rt))));
-            sotc_decomp::callGuest(block, cx, shell, kAreaExist, kG + 0x3CFC68u, g_workTop);
-            BLOCK_STORE(uint8_t, write8, "WRITE8", it.cls + 0x539u, static_cast<uint8_t>(Ps2GprU32(cx, 2)), block, cx, rt);
-            Ps2SetGpr64(cx, 4, block_access::sext32(it.obj));
-            sotc_decomp::callGuest(block, cx, shell, sotc_decomp::jalTarget(block, kG + 0x3CF3C4u), kG + 0x3CF3CCu, g_postTop); // ExecCharaGeometryPostprocess
+            PS2Runtime *const runtime = shell; // (the memory macros' name)
+            SET_GPR_U32(ctx, 4, it.obj);
+            sotc_decomp::callGuest(rdram, ctx, shell, sotc_decomp::jalTarget(rdram, 0x013CFC58u), 0x013CFC60u, g_workTop); // GetLayoutClass
+            SET_GPR_S32(ctx, 4, static_cast<int32_t>(READ32(GPR_U32(ctx, 2) + 0x134u)));
+            sotc_decomp::callGuest(rdram, ctx, shell, kAreaExist, 0x013CFC68u, g_workTop);
+            WRITE8(it.cls + 0x539u, static_cast<uint8_t>(GPR_U32(ctx, 2)));
+            SET_GPR_U32(ctx, 4, it.obj);
+            sotc_decomp::callGuest(rdram, ctx, shell, sotc_decomp::jalTarget(rdram, 0x013CF3C4u), 0x013CF3CCu, g_postTop); // ExecCharaGeometryPostprocess
         }
 
         void putCur(uint32_t v) { std::memcpy(g_rdram + 0x001E1550u, &v, 4); }
@@ -1042,7 +1037,7 @@ namespace char104
             g_qCv.notify_one();
         }
         void applyDelta(const Item &it); // round 111 (below)
-        void batchWork(uint8_t *block, R5900Context *cx, PS2Runtime *shell, void *)
+        void batchWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *shell, void *)
         {
             uint64_t t0 = nowUs(), waited = 0;
             g_inBatch = true;
@@ -1089,7 +1084,7 @@ namespace char104
                     {
                         // Round 111 (SOTC_DELTA111_VERIFY): round 104's bring on a copy of the worker's areas (from the
                         // full copies this mode also takes) against the delta: a byte that differs is counted.
-                        uint8_t *area[3] = {block + g_workTop - kStackCopy, sotc_worker::ownScratchpad(), sotc_worker::ownVu0Data()};
+                        uint8_t *area[3] = {rdram + g_workTop - kStackCopy, sotc_worker::ownScratchpad(), sotc_worker::ownVu0Data()};
                         const uint8_t *pv[3] = {prev ? prev->stack : nullptr, prev ? prev->spr : nullptr, prev ? prev->vu0 : nullptr};
                         const uint8_t *nw[3] = {it.stack, it.spr, it.vu0};
                         static uint8_t ref[3][PS2_SCRATCHPAD_SIZE];
@@ -1109,15 +1104,15 @@ namespace char104
                 }
                 else
                 {
-                    bring(block + g_workTop - kStackCopy, prev ? prev->stack : nullptr, it.stack, sizeof(it.stack));
+                    bring(rdram + g_workTop - kStackCopy, prev ? prev->stack : nullptr, it.stack, sizeof(it.stack));
                     bring(sotc_worker::ownScratchpad(), prev ? prev->spr : nullptr, it.spr, PS2_SCRATCHPAD_SIZE);
-                    bring(sotc_worker::ownVu0Data(), prev ? prev->vu0 : nullptr, it.vu0, kVu0Bytes);
+                    bring(sotc_worker::ownVu0Data(), prev ? prev->vu0 : nullptr, it.vu0, PS2_VU0_DATA_SIZE);
                 }
-                std::memcpy(block + g_postTop - kPostCopy, it.post, kPostCopy);
+                std::memcpy(rdram + g_postTop - kPostCopy, it.post, kPostCopy);
                 const uint64_t b1 = nowUs();
                 it.runT0 = b0;
-                if (!runItem(block, cx, shell, it, i))
-                    std::memcpy(it.postOut, block + g_postTop - kPostCopy, kPostCopy);
+                if (!runItem(rdram, ctx, shell, it, i))
+                    std::memcpy(it.postOut, rdram + g_postTop - kPostCopy, kPostCopy);
                 g_bringUs += b1 - b0;
                 it.runT1 = nowUs();
                 g_runUs += it.runT1 - b1;
@@ -1143,7 +1138,7 @@ namespace char104
             } timer;
             it.cur = ru32(g_rdram, 0x001E1550u);
             for (int k = 0; k < 3; ++k)
-                std::memcpy(&it.pos[k], g_rdram + ((it.obj + 0x170u + 4u * k) & block_access::kBlockMask), 4);
+                std::memcpy(&it.pos[k], g_rdram + ((it.obj + 0x170u + 4u * k) & PS2_RAM_MASK), 4);
             std::memcpy(it.post, g_rdram + it.frameSp - kPostCopy, kPostCopy);
             it.full = areas;
             it.nDiff = 0;
@@ -1151,7 +1146,7 @@ namespace char104
                 return;
             std::memcpy(it.stack, g_rdram + kWorkStack - kStackCopy, sizeof(it.stack));
             std::memcpy(it.spr, g_rt->memory().getScratchpad(), PS2_SCRATCHPAD_SIZE);
-            std::memcpy(it.vu0, g_rt->memory().getVU0Data(), kVu0Bytes);
+            std::memcpy(it.vu0, g_rt->memory().getVU0Data(), PS2_VU0_DATA_SIZE);
         }
         // Round 111 (delta111): the game's areas now (k: 0 the work stack's copy, 1 the scratchpad, 2 VU0 data).
         uint8_t *liveArea(int k)
@@ -1371,7 +1366,7 @@ namespace char104
             relocate(g_rdram, g_workTop - kStackCopy, kStackCopy + 0x40u, g_workTop - kStackCopy, kStackCopy + 0x40u, wsDelta);
             {
                 // Only below the game thread's sp when it is on the work stack now (above it: live frames).
-                const uint32_t gsp = Ps2GprU32(g_gameCtx, 29);
+                const uint32_t gsp = GPR_U32(g_gameCtx, 29);
                 uint32_t len = kStackCopy + 0x40u;
                 if (gsp > kWorkStack - kStackCopy && gsp <= kWorkStack + 0x40u)
                     len = (gsp - (kWorkStack - kStackCopy)) & ~0xFu;
@@ -1390,7 +1385,7 @@ namespace char104
             if (g_deltaNow)
             {
                 const bool sprChanged = mergeSync(1, PS2_SCRATCHPAD_SIZE);
-                mergeSync(2, kVu0Bytes);
+                mergeSync(2, PS2_VU0_DATA_SIZE);
                 if (g_sprLazyNow && g_qN > 1)
                 {
                     // Round 111 (spr111): the appended characters' view of the scratchpad was the batch's first one's.
@@ -1408,7 +1403,7 @@ namespace char104
             else
             {
                 merge(g_rt->memory().getScratchpad(), last.spr, sotc_worker::ownScratchpad(), PS2_SCRATCHPAD_SIZE);
-                merge(g_rt->memory().getVU0Data(), last.vu0, sotc_worker::ownVu0Data(), kVu0Bytes);
+                merge(g_rt->memory().getVU0Data(), last.vu0, sotc_worker::ownVu0Data(), PS2_VU0_DATA_SIZE);
                 g_rollValid = false; // (round 111: a batch of full copies: the copy is not kept)
             }
             // The characters' sub-thread stacks below their frame end's sp (their
@@ -1429,8 +1424,8 @@ namespace char104
             // Round 109: the anime tables' globals as the game thread's last quiet call left them (it comes after the job's).
             if (g_animeFix)
             {
-                std::memcpy(g_rdram + kG + 0x18FE88u, g_animeGlobals, 0x14u);
-                std::memcpy(g_rdram + kG + 0x22B860u, g_animeGlobals + 0x14u, 0x30u);
+                std::memcpy(g_rdram + 0x0118FE88u, g_animeGlobals, 0x14u);
+                std::memcpy(g_rdram + 0x0122B860u, g_animeGlobals + 0x14u, 0x30u);
                 g_animeFix = false;
                 ++g_animeFixes;
             }
@@ -1584,7 +1579,7 @@ namespace char104
         {
             // FlushCollisionWork (a0 the object), UpdateLayoutClassParentGeometry (a0 a layout class):
             // the object / its class one of the batch's characters, or another one.
-            if (gate != kG + 0xF1D60u && gate != kG + 0xF22B8u)
+            if (gate != 0x010F1D60u && gate != 0x010F22B8u)
                 return;
             ++g_argGates;
             for (int i = 0; i < g_qN; ++i)
@@ -1601,18 +1596,18 @@ namespace char104
         {
             if (!plain(obj))
                 return false;
-            const uint32_t index = static_cast<uint32_t>(g_rdram[(obj + 8u) & block_access::kBlockMask]) - 9u;
+            const uint32_t index = static_cast<uint32_t>(g_rdram[(obj + 8u) & PS2_RAM_MASK]) - 9u;
             if (index >= 0xEu)
                 return false;
-            switch (u32(kG + 0x194130u + index * 4u))
+            switch (u32(0x01194130u + index * 4u))
             {
-            case kG + 0xF1D98u:
-            case kG + 0xF1DB0u:
-            case kG + 0xF1DC8u:
+            case 0x010F1D98u:
+            case 0x010F1DB0u:
+            case 0x010F1DC8u:
                 layout = obj + 0x20u;
                 break;
-            case kG + 0xF1DA0u:
-            case kG + 0xF1DD8u:
+            case 0x010F1DA0u:
+            case 0x010F1DD8u:
                 layout = obj + 0x90u;
                 break;
             default:
@@ -1623,24 +1618,24 @@ namespace char104
             return std::isfinite(out[0]) && std::isfinite(out[1]) && std::isfinite(out[2]);
         }
         uint64_t g_objNear = 0, g_objNoPos = 0, g_objBatch = 0;
-        bool gateSkip(uint32_t gate, const R5900Context *cx)
+        bool gateSkip(uint32_t gate, const R5900Context *ctx)
         {
             if (!g_batch)
                 return false;
             if (gate == kAnimeTable)
             {
-                if (!g_animeNow || !animeQuiet(g_rdram, cx))
+                if (!g_animeNow || !animeQuiet(g_rdram, ctx))
                     return false;
                 ++g_animeGameQuiet;
                 return true;
             }
-            if ((gate != kG + 0xF1D60u && gate != kG + 0xF22B8u) || !g_objNow)
+            if ((gate != 0x010F1D60u && gate != 0x010F22B8u) || !g_objNow)
                 return false;
             g_ram = g_rdram;
-            const uint32_t a0 = Ps2GprU32(cx, 4);
+            const uint32_t a0 = GPR_U32(ctx, 4);
             float p[3];
             uint32_t obj = a0, layout = 0, alt = 0;
-            if (gate == kG + 0xF1D60u)
+            if (gate == 0x010F1D60u)
             {
                 if (!objPos(a0, p, layout))
                 {
@@ -1690,8 +1685,8 @@ namespace char104
         {
             if (!g_batch)
                 return; // (the call joined the batch itself: it came after the job's work in any case)
-            std::memcpy(g_animeGlobals, g_rdram + kG + 0x18FE88u, 0x14u);
-            std::memcpy(g_animeGlobals + 0x14u, g_rdram + kG + 0x22B860u, 0x30u);
+            std::memcpy(g_animeGlobals, g_rdram + 0x0118FE88u, 0x14u);
+            std::memcpy(g_animeGlobals + 0x14u, g_rdram + 0x0122B860u, 0x30u);
             g_animeFix = true;
         }
         void gateJoin(int i)
@@ -1766,10 +1761,10 @@ namespace char104
 
     // script_tail.cpp's charaGeometry, in place of ExecCharaGeometry and the
     // area test: true when the worker took them (and the Postprocess).
-    bool tryKick(uint8_t *block, R5900Context *cx, PS2Runtime *rt, uint32_t obj, uint32_t cls)
+    bool tryKick(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t obj, uint32_t cls)
     {
         const int m = mode();
-        if (m <= 0 || sotc_worker::onWorker() || ps2_worker::isShell(rt) || (m == 1 && !g_gatesOn) || !eligible(block, obj))
+        if (m <= 0 || sotc_worker::onWorker() || ps2_worker::isShell(runtime) || (m == 1 && !g_gatesOn) || !eligible(rdram, obj))
             return false;
         struct KickTimer // round 111: the hand-over path's own time (its join's wait taken out)
         {
@@ -1804,7 +1799,7 @@ namespace char104
         if (m == 1 && g_anime109 && g_abAnime109)
         {
             AddTimer timer(g_tAnime);
-            due = animeDue(block, obj);
+            due = animeDue(rdram, obj);
         }
         if (due)
         {
@@ -1829,7 +1824,7 @@ namespace char104
         const uint32_t frameSp = u32(kWorkStack) + 0x20u; // the frame end's sp (charaGeometry's frame + 0x20, saved at the work stack's top)
         // Queued behind the batch running.
         if (g_batch && !g_noAppend && g_qN < kQueue && sotc_worker::busy() && !sotc_worker::parked() &&
-            !(g_snap108 && g_abSnap && !sotc_worker::snapValid(block) && (++g_appendRefused, true)))
+            !(g_snap108 && g_abSnap && !sotc_worker::snapValid(rdram) && (++g_appendRefused, true)))
         {
             Item &it = g_items[g_qN];
             it.idleAt = false;
@@ -1856,7 +1851,7 @@ namespace char104
                 g_diffN[0] += chunks(pv.stack, it.stack, sizeof(it.stack));
                 g_diffN[1] += pv.frameSp == it.frameSp ? chunks(pv.post, it.post, kPostCopy) : kPostCopy / 16u;
                 g_diffN[2] += chunks(pv.spr, it.spr, PS2_SCRATCHPAD_SIZE);
-                g_diffN[3] += chunks(pv.vu0, it.vu0, kVu0Bytes);
+                g_diffN[3] += chunks(pv.vu0, it.vu0, PS2_VU0_DATA_SIZE);
                 ++g_diffN[4];
             }
             bool taken;
@@ -1883,10 +1878,10 @@ namespace char104
         joinNow(2, sotc_worker::kSiteKick); // the previous batch first (its merge reads its items)
         if (g_verify111)
             sotc_worker::join(sotc_worker::kSiteKick); // round 114: any other job too (kickAs joins it), before the verify's copies
-        g_rdram = block;
-        g_rt = rt;
-        g_gameCtx = cx;
-        g_kickR = cx->vu0_r;
+        g_rdram = rdram;
+        g_rt = runtime;
+        g_gameCtx = ctx;
+        g_kickR = ctx->vu0_r;
         Item &it = g_items[0];
         it.idleAt = false;
         it.obj = obj;
@@ -1918,7 +1913,7 @@ namespace char104
         if (g_snap108 && g_abSnap && m == 1)
         {
             AddTimer timer(g_tSnapG);
-            sotc_worker::snapGroups(block, g_snapWanted, g_snapWantedN);
+            sotc_worker::snapGroups(rdram, g_snapWanted, g_snapWantedN);
         }
         // Round 108 (SOTC_ANIME108=1, default 0): the anime tables (ExecAnimeTableInfo: ExecCharaGeometry's last
         // step, their sounds, particles, wind and rand) kept with their context and made at the batch's end after
@@ -1926,12 +1921,12 @@ namespace char104
         // in 165 checks, 0 without it): the tables' events read the game's state of the moment they run (the
         // running sub-thread's object at 0x1e1550, which the game thread has moved on by the batch's end), so
         // their sound / effect records come out different.
-        sotc_worker::deferNext(g_anime108 && g_abAnime && m == 1 ? kG + 0x169020u : 0u);
+        sotc_worker::deferNext(g_anime108 && g_abAnime && m == 1 ? 0x01169020u : 0u);
         snapshot(it, !g_deltaNow || g_verify111);
         bool kicked;
         {
             AddTimer timer(g_tKick);
-            kicked = sotc_worker::kickAs(block, rt, *cx, batchWork, nullptr, m == 2 ? admitAll : admitGeo, batchSetup, batchJoined);
+            kicked = sotc_worker::kickAs(rdram, runtime, *ctx, batchWork, nullptr, m == 2 ? admitAll : admitGeo, batchSetup, batchJoined);
         }
         if (!kicked)
         {
@@ -2051,12 +2046,12 @@ namespace char104
             int shown = 0;
             for (const auto &[o, c] : g_ungatedObjs)
                 if (shown++ < 8)
-                    std::fprintf(stderr, " %08x(type %u) x%llu", o, g_rdram ? g_rdram[(o + 8u) & block_access::kBlockMask] : 0u, (unsigned long long)c);
+                    std::fprintf(stderr, " %08x(type %u) x%llu", o, g_rdram ? g_rdram[(o + 8u) & PS2_RAM_MASK] : 0u, (unsigned long long)c);
             shown = 0;
             std::fprintf(stderr, "; kept near:");
             for (const auto &[o, n] : g_nearObjs)
                 if (shown++ < 8)
-                    std::fprintf(stderr, " %08x(type %u) x%llu at %.1f", o, g_rdram ? g_rdram[(o + 8u) & block_access::kBlockMask] : 0u, (unsigned long long)n.first, n.second);
+                    std::fprintf(stderr, " %08x(type %u) x%llu at %.1f", o, g_rdram ? g_rdram[(o + 8u) & PS2_RAM_MASK] : 0u, (unsigned long long)n.first, n.second);
             g_nearObjs.clear();
             {
                 std::vector<std::pair<uint64_t, uint64_t>> v;
@@ -2086,7 +2081,7 @@ namespace char104
                 const double n = static_cast<double>(g_diffN[4]);
                 std::fprintf(stderr, "[char111d] appends %llu: chunks changed since the previous hand-over: stack %.1f of %u, post %.1f of %u, scratchpad %.1f of %u, VU0 data %.1f of %u\n",
                              (unsigned long long)g_diffN[4], g_diffN[0] / n, static_cast<unsigned>((kStackCopy + 0x40u) / 16u), g_diffN[1] / n, static_cast<unsigned>(kPostCopy / 16u),
-                             g_diffN[2] / n, static_cast<unsigned>(PS2_SCRATCHPAD_SIZE / 16u), g_diffN[3] / n, static_cast<unsigned>(kVu0Bytes / 16u));
+                             g_diffN[2] / n, static_cast<unsigned>(PS2_SCRATCHPAD_SIZE / 16u), g_diffN[3] / n, static_cast<unsigned>(PS2_VU0_DATA_SIZE / 16u));
                 for (uint64_t &x : g_diffN)
                     x = 0;
             }

@@ -36,10 +36,10 @@
 
 namespace decomp_nodeinterp
 {
-    void calcNodeInterp(uint8_t *block, R5900Context *c, PS2Runtime *rt)
+    void calcNodeInterp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        nodeinterp_core::run(block, c, rt);
-        sotc_decomp::returnTo(c);
+        nodeinterp_core::run(rdram, ctx, runtime);
+        sotc_decomp::returnTo(ctx);
     }
 } // namespace decomp_nodeinterp
 

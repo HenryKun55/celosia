@@ -63,40 +63,36 @@
 // not), the s-registers in the context during the calls (the callees save
 // and restore them; they come back from the frame at the return), and the
 // loops' EE checkpoints (left out).
-// Round NB43 (docs/decomp_nb43.md): re-spelt as host C++ by tools/nb43_respell.py (block_access.h, Ps2Gpr*, the FPU / VU0 macros as
-// their expansions, the code addresses as kH plus offsets): the same machine code (tools/nb43_hot46g_same.py).
 #include "sotc_decomp.h"
 #include "d1_native.h"
 
 #include "ps2_runtime_macros.h"
-#include "block_access.h"
 #include "runtime/ps2_memory.h"
 
 #include <cstring>
 
 namespace decomp_collision
 {
-    bool objAry125(uint8_t *block, R5900Context *cx, PS2Runtime *rt, void (*self)(uint8_t *, R5900Context *, PS2Runtime *));
+    bool objAry125(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, void (*self)(uint8_t *, R5900Context *, PS2Runtime *));
 }
 namespace decomp_hot46g
 {
-    constexpr uint32_t kH = 0x010F0000u; // the collision code: the addresses below are offsets from it
     using sotc_decomp::callGuest;
     using sotc_decomp::returnTo;
 
 
 
     // The callees (constant jal targets of the generated code).
-    constexpr uint32_t kInverseMatrix = kH + 0x43548u; // GetArbitraryDirectionInverseMatrix
-    constexpr uint32_t kGetLayoutClass = kH + 0x1A20u;
-    constexpr uint32_t kSiteAbsVector = kH + 0x3E54Cu; // jal iosAbsVector, read from the code word
-    constexpr uint32_t kTreeOld16 = kH + 0x3ACD0u;     // the tree walk for a tree with +0x10 set
-    constexpr uint32_t kTreeOld8 = kH + 0x3B890u;      // the tree walk for a DB of kind < 3
-    constexpr uint32_t kHigh = kH + 0x3C610u, kLow = kH + 0x3C498u; // the root's two sides
-    constexpr uint32_t kBoundary = kH + 0x29248u;      // getLayoutClassCollisionIndepSurfBoundary
-    constexpr uint32_t kClipDB = kH + 0x2B9F0u;        // ClipCollisionDB
-    constexpr uint32_t kSkinBoundary = kH + 0x34368u;  // ps2__CalcCollisionMultiDepSurfBoundary
-    constexpr uint32_t kEntryModified = kH + 0x578B8u; // EntryModifiedManager
+    constexpr uint32_t kInverseMatrix = 0x01133548u; // GetArbitraryDirectionInverseMatrix
+    constexpr uint32_t kGetLayoutClass = 0x010F1A20u;
+    constexpr uint32_t kSiteAbsVector = 0x0112E54Cu; // jal iosAbsVector, read from the code word
+    constexpr uint32_t kTreeOld16 = 0x0112ACD0u;     // the tree walk for a tree with +0x10 set
+    constexpr uint32_t kTreeOld8 = 0x0112B890u;      // the tree walk for a DB of kind < 3
+    constexpr uint32_t kHigh = 0x0112C610u, kLow = 0x0112C498u; // the root's two sides
+    constexpr uint32_t kBoundary = 0x01119248u;      // getLayoutClassCollisionIndepSurfBoundary
+    constexpr uint32_t kClipDB = 0x0111B9F0u;        // ClipCollisionDB
+    constexpr uint32_t kSkinBoundary = 0x01124368u;  // ps2__CalcCollisionMultiDepSurfBoundary
+    constexpr uint32_t kEntryModified = 0x011478B8u; // EntryModifiedManager
 
     constexpr uint32_t kOneBits = 0x3F800000u; // lui at, 0x3f80; mtc1 at
 
@@ -117,30 +113,30 @@ namespace decomp_hot46g
     // and the context's registers.
     struct Guest
     {
-        uint8_t *block;
-        R5900Context *cx;
-        PS2Runtime *rt;
+        uint8_t *rdram;
+        R5900Context *ctx;
+        PS2Runtime *runtime;
         uint32_t sp;
 
-        uint32_t w(uint32_t a) const { return BLOCK_LOAD(uint32_t, read32, a, block, cx, rt); }
-        float fl(uint32_t a) const { return fb(BLOCK_LOAD(uint32_t, read32, a, block, cx, rt)); }
-        uint8_t b(uint32_t a) const { return BLOCK_LOAD(uint8_t, read8, a, block, cx, rt); }
-        __m128i q(uint32_t a) const { return BLOCK_LOAD(__m128i, read128, (uint32_t)(a) & ~0xFu, block, cx, rt); }
-        void put(uint32_t a, uint32_t v) const { BLOCK_STORE(uint32_t, write32, "WRITE32", a, v, block, cx, rt); }
-        void putf(uint32_t a, float v) const { BLOCK_STORE(uint32_t, write32, "WRITE32", a, bf(v), block, cx, rt); }
-        void putq(uint32_t a, __m128i v) const { BLOCK_STORE(__m128i, write128, "WRITE128", (uint32_t)(a) & ~0xFu, v, block, cx, rt); }
+        uint32_t w(uint32_t a) const { return READ32(a); }
+        float fl(uint32_t a) const { return fb(READ32(a)); }
+        uint8_t b(uint32_t a) const { return READ8(a); }
+        __m128i q(uint32_t a) const { return READ128(a); }
+        void put(uint32_t a, uint32_t v) const { WRITE32(a, v); }
+        void putf(uint32_t a, float v) const { WRITE32(a, bf(v)); }
+        void putq(uint32_t a, __m128i v) const { WRITE128(a, v); }
         // An argument as lw / addiu / addu leave it (sign-extended).
-        void arg(int r, uint32_t v) const { Ps2SetGpr64(cx, r, block_access::sext32(static_cast<int32_t>(v))); }
-        void arg64(int r, uint64_t v) const { Ps2SetGpr64(cx, r, static_cast<uint64_t>(v)); }
-        uint64_t v0() const { return Ps2GprU64(cx, 2); }
-        void call(uint32_t target, uint32_t ra) const { callGuest(block, cx, rt, target, ra, sp); }
-        void setC(bool c) const { cx->fcr31 = c ? (cx->fcr31 | 0x800000u) : (cx->fcr31 & ~0x800000u); }
+        void arg(int r, uint32_t v) const { SET_GPR_S32(ctx, r, static_cast<int32_t>(v)); }
+        void arg64(int r, uint64_t v) const { SET_GPR_U64(ctx, r, v); }
+        uint64_t v0() const { return GPR_U64(ctx, 2); }
+        void call(uint32_t target, uint32_t ra) const { callGuest(rdram, ctx, runtime, target, ra, sp); }
+        void setC(bool c) const { ctx->fcr31 = c ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u); }
 
         // sd / ld of the saved registers, swc1 / lwc1 of the saved floats.
-        void save64(uint32_t at, int r) const { BLOCK_STORE(uint64_t, write64, "WRITE64", sp + at, ((r == 0) ? 0ULL : Ps2GprU64(cx, r)), block, cx, rt); }
-        void restore64(uint32_t at, int r) const { Ps2SetGpr64(cx, r, static_cast<uint64_t>(BLOCK_LOAD(uint64_t, read64, sp + at, block, cx, rt))); }
-        void saveF(uint32_t at, int r) const { BLOCK_STORE(uint32_t, write32, "WRITE32", sp + at, bf(cx->f[r]), block, cx, rt); }
-        void restoreF(uint32_t at, int r) const { cx->f[r] = fb(BLOCK_LOAD(uint32_t, read32, sp + at, block, cx, rt)); }
+        void save64(uint32_t at, int r) const { WRITE64(sp + at, GPR_U64(ctx, r)); }
+        void restore64(uint32_t at, int r) const { SET_GPR_U64(ctx, r, READ64(sp + at)); }
+        void saveF(uint32_t at, int r) const { WRITE32(sp + at, bf(ctx->f[r])); }
+        void restoreF(uint32_t at, int r) const { ctx->f[r] = fb(READ32(sp + at)); }
     };
 
     // ---- ClipCollisionDirectCallBackObjAry (0x112e180) -------------------------
@@ -173,57 +169,57 @@ namespace decomp_hot46g
         // vmaddw vf10; sqc2 vf10, (out): the point v through the matrix m.
         void xform(uint32_t v, uint32_t m, uint32_t out) const
         {
-            __m128 *const vf = cx->vu0_vf;
-            vf[8] = _mm_castsi128_ps(BLOCK_LOAD(__m128i, read128, (uint32_t)(v) & ~0xFu, block, cx, rt));
-            vf[14] = _mm_castsi128_ps(BLOCK_LOAD(__m128i, read128, (uint32_t)(m) & ~0xFu, block, cx, rt));
-            vf[15] = _mm_castsi128_ps(BLOCK_LOAD(__m128i, read128, (uint32_t)(m + 0x10u) & ~0xFu, block, cx, rt));
-            vf[16] = _mm_castsi128_ps(BLOCK_LOAD(__m128i, read128, (uint32_t)(m + 0x20u) & ~0xFu, block, cx, rt));
-            vf[17] = _mm_castsi128_ps(BLOCK_LOAD(__m128i, read128, (uint32_t)(m + 0x30u) & ~0xFu, block, cx, rt));
-            cx->vu0_acc = ps2VuMul(vf[14], _mm_shuffle_ps(vf[8], vf[8], _MM_SHUFFLE(0, 0, 0, 0)));
+            __m128 *const vf = ctx->vu0_vf;
+            vf[8] = _mm_castsi128_ps(READ128(v));
+            vf[14] = _mm_castsi128_ps(READ128(m));
+            vf[15] = _mm_castsi128_ps(READ128(m + 0x10u));
+            vf[16] = _mm_castsi128_ps(READ128(m + 0x20u));
+            vf[17] = _mm_castsi128_ps(READ128(m + 0x30u));
+            ctx->vu0_acc = PS2_VMUL(vf[14], _mm_shuffle_ps(vf[8], vf[8], _MM_SHUFFLE(0, 0, 0, 0)));
             {
-                __m128 mul_res = ps2VuMul(vf[15], _mm_shuffle_ps(vf[8], vf[8], _MM_SHUFFLE(1, 1, 1, 1)));
-                cx->vu0_acc = ps2VuAdd(cx->vu0_acc, mul_res);
+                __m128 mul_res = PS2_VMUL(vf[15], _mm_shuffle_ps(vf[8], vf[8], _MM_SHUFFLE(1, 1, 1, 1)));
+                ctx->vu0_acc = PS2_VADD(ctx->vu0_acc, mul_res);
             }
             {
-                __m128 mul_res = ps2VuMul(vf[16], _mm_shuffle_ps(vf[8], vf[8], _MM_SHUFFLE(2, 2, 2, 2)));
-                cx->vu0_acc = ps2VuAdd(cx->vu0_acc, mul_res);
+                __m128 mul_res = PS2_VMUL(vf[16], _mm_shuffle_ps(vf[8], vf[8], _MM_SHUFFLE(2, 2, 2, 2)));
+                ctx->vu0_acc = PS2_VADD(ctx->vu0_acc, mul_res);
             }
             {
-                __m128 mul_res = ps2VuMul(vf[17], _mm_shuffle_ps(vf[8], vf[8], _MM_SHUFFLE(3, 3, 3, 3)));
-                vf[10] = ps2VuAdd(cx->vu0_acc, mul_res);
+                __m128 mul_res = PS2_VMUL(vf[17], _mm_shuffle_ps(vf[8], vf[8], _MM_SHUFFLE(3, 3, 3, 3)));
+                vf[10] = PS2_VADD(ctx->vu0_acc, mul_res);
             }
-            BLOCK_STORE(__m128i, write128, "WRITE128", (uint32_t)(out) & ~0xFu, _mm_castps_si128(vf[10]), block, cx, rt);
+            WRITE128(out, _mm_castps_si128(vf[10]));
         }
 
         // 0x112e924-0x112e99c: vf14-vf17 the inverse matrix (sp + 0x40), vf24-vf27
         // the part's matrix at m, each of m's rows through the inverse, into out.
         void matrixProduct(uint32_t m, uint32_t inv, uint32_t out) const
         {
-            __m128 *const vf = cx->vu0_vf;
-            vf[14] = _mm_castsi128_ps(BLOCK_LOAD(__m128i, read128, (uint32_t)(inv) & ~0xFu, block, cx, rt));
-            vf[15] = _mm_castsi128_ps(BLOCK_LOAD(__m128i, read128, (uint32_t)(inv + 0x10u) & ~0xFu, block, cx, rt));
-            vf[16] = _mm_castsi128_ps(BLOCK_LOAD(__m128i, read128, (uint32_t)(inv + 0x20u) & ~0xFu, block, cx, rt));
-            vf[17] = _mm_castsi128_ps(BLOCK_LOAD(__m128i, read128, (uint32_t)(inv + 0x30u) & ~0xFu, block, cx, rt));
+            __m128 *const vf = ctx->vu0_vf;
+            vf[14] = _mm_castsi128_ps(READ128(inv));
+            vf[15] = _mm_castsi128_ps(READ128(inv + 0x10u));
+            vf[16] = _mm_castsi128_ps(READ128(inv + 0x20u));
+            vf[17] = _mm_castsi128_ps(READ128(inv + 0x30u));
             for (int i = 0; i < 4; ++i)
-                vf[24 + i] = _mm_castsi128_ps(BLOCK_LOAD(__m128i, read128, (uint32_t)(m + static_cast<uint32_t>(i) * 0x10u) & ~0xFu, block, cx, rt));
+                vf[24 + i] = _mm_castsi128_ps(READ128(m + static_cast<uint32_t>(i) * 0x10u));
             for (int i = 24; i < 28; ++i)
             {
-                cx->vu0_acc = ps2VuMul(vf[14], _mm_shuffle_ps(vf[i], vf[i], _MM_SHUFFLE(0, 0, 0, 0)));
+                ctx->vu0_acc = PS2_VMUL(vf[14], _mm_shuffle_ps(vf[i], vf[i], _MM_SHUFFLE(0, 0, 0, 0)));
                 {
-                    __m128 mul_res = ps2VuMul(vf[15], _mm_shuffle_ps(vf[i], vf[i], _MM_SHUFFLE(1, 1, 1, 1)));
-                    cx->vu0_acc = ps2VuAdd(cx->vu0_acc, mul_res);
+                    __m128 mul_res = PS2_VMUL(vf[15], _mm_shuffle_ps(vf[i], vf[i], _MM_SHUFFLE(1, 1, 1, 1)));
+                    ctx->vu0_acc = PS2_VADD(ctx->vu0_acc, mul_res);
                 }
                 {
-                    __m128 mul_res = ps2VuMul(vf[16], _mm_shuffle_ps(vf[i], vf[i], _MM_SHUFFLE(2, 2, 2, 2)));
-                    cx->vu0_acc = ps2VuAdd(cx->vu0_acc, mul_res);
+                    __m128 mul_res = PS2_VMUL(vf[16], _mm_shuffle_ps(vf[i], vf[i], _MM_SHUFFLE(2, 2, 2, 2)));
+                    ctx->vu0_acc = PS2_VADD(ctx->vu0_acc, mul_res);
                 }
                 {
-                    __m128 mul_res = ps2VuMul(vf[17], _mm_shuffle_ps(vf[i], vf[i], _MM_SHUFFLE(3, 3, 3, 3)));
-                    vf[i] = ps2VuAdd(cx->vu0_acc, mul_res);
+                    __m128 mul_res = PS2_VMUL(vf[17], _mm_shuffle_ps(vf[i], vf[i], _MM_SHUFFLE(3, 3, 3, 3)));
+                    vf[i] = PS2_VADD(ctx->vu0_acc, mul_res);
                 }
             }
             for (int i = 0; i < 4; ++i)
-                BLOCK_STORE(__m128i, write128, "WRITE128", (uint32_t)(out + static_cast<uint32_t>(i) * 0x10u) & ~0xFu, _mm_castps_si128(vf[24 + i]), block, cx, rt);
+                WRITE128(out + static_cast<uint32_t>(i) * 0x10u, _mm_castps_si128(vf[24 + i]));
         }
 
         // The boundary cylinder of radius f[r] around the segment (in its
@@ -232,39 +228,39 @@ namespace decomp_hot46g
         // skinned group's form (0x112e8b4: the sum in f0, y^2 in f1).
         bool cylinder(int r, uint32_t at, bool sumInF0) const
         {
-            float *const f = cx->f;
+            float *const f = ctx->f;
             bool c;
             if (!sumInF0)
             {
                 f[1] = fl(at);
-                f[2] = PS2X_FPU_OUT(static_cast<float>(f[r]) * static_cast<float>(f[r]));
+                f[2] = FPU_MUL_S(f[r], f[r]);
                 f[0] = fl(at + 4u);
-                f[1] = PS2X_FPU_OUT(static_cast<float>(f[1]) * static_cast<float>(f[1]));
-                f[0] = PS2X_FPU_OUT(static_cast<float>(f[0]) * static_cast<float>(f[0]));
-                f[1] = ps2FpuAdd(f[1], f[0]);
-                c = (ps2FpuCompareKey(static_cast<float>(f[1])) < ps2FpuCompareKey(static_cast<float>(f[2])));
+                f[1] = FPU_MUL_S(f[1], f[1]);
+                f[0] = FPU_MUL_S(f[0], f[0]);
+                f[1] = FPU_ADD_S(f[1], f[0]);
+                c = FPU_C_OLT_S(f[1], f[2]);
             }
             else
             {
                 f[0] = fl(at);
-                f[2] = PS2X_FPU_OUT(static_cast<float>(f[r]) * static_cast<float>(f[r]));
+                f[2] = FPU_MUL_S(f[r], f[r]);
                 f[1] = fl(at + 4u);
-                f[0] = PS2X_FPU_OUT(static_cast<float>(f[0]) * static_cast<float>(f[0]));
-                f[1] = PS2X_FPU_OUT(static_cast<float>(f[1]) * static_cast<float>(f[1]));
-                f[0] = ps2FpuAdd(f[0], f[1]);
-                c = (ps2FpuCompareKey(static_cast<float>(f[0])) < ps2FpuCompareKey(static_cast<float>(f[2])));
+                f[0] = FPU_MUL_S(f[0], f[0]);
+                f[1] = FPU_MUL_S(f[1], f[1]);
+                f[0] = FPU_ADD_S(f[0], f[1]);
+                c = FPU_C_OLT_S(f[0], f[2]);
             }
             setC(c);
             if (!c)
                 return false;
-            f[0] = (-static_cast<float>(f[r]));
+            f[0] = FPU_NEG_S(f[r]);
             f[1] = fl(at + 8u);
-            c = (ps2FpuCompareKey(static_cast<float>(f[0])) < ps2FpuCompareKey(static_cast<float>(f[1])));
+            c = FPU_C_OLT_S(f[0], f[1]);
             setC(c);
             if (!c)
                 return false;
-            f[0] = ps2FpuAdd(f[20], f[r]);
-            c = (ps2FpuCompareKey(static_cast<float>(f[1])) < ps2FpuCompareKey(static_cast<float>(f[0])));
+            f[0] = FPU_ADD_S(f[20], f[r]);
+            c = FPU_C_OLT_S(f[1], f[0]);
             setC(c);
             return c;
         }
@@ -285,8 +281,8 @@ namespace decomp_hot46g
         void tree()
         {
             arg(4, w(sp + 0x1F4u));
-            call(kGetLayoutClass, kH + 0x3E480u);
-            const uint32_t s1 = Ps2GprU32(cx, 2);
+            call(kGetLayoutClass, 0x0112E480u);
+            const uint32_t s1 = GPR_U32(ctx, 2);
             // The test record (sp + 0xd0): the object, its class, the length,
             // the part's matrix, the inverse, the scale, the filters, the user.
             put(sp + 0xDCu, w(sp + 0x1CCu));
@@ -296,8 +292,8 @@ namespace decomp_hot46g
             put(sp + 0xF0u, idFilter());
             put(sp + 0xF4u, user());
             put(sp + 0xD4u, s1);
-            putf(sp + 0xD8u, cx->f[20]);
-            putf(sp + 0xE4u, cx->f[21]);
+            putf(sp + 0xD8u, ctx->f[20]);
+            putf(sp + 0xE4u, ctx->f[21]);
             put(sp + 0xE8u, 0u);
             const uint32_t tree = w(w(sp + 0x1C0u) + 0x1Cu);
             const uint32_t m = w(sp + 0x1D4u);
@@ -306,15 +302,15 @@ namespace decomp_hot46g
             xform(sp + 0xA0u, m, s2);
             putq(sp + 0x100u, q(sp + 0x130u));
             {
-                __m128 *const vf = cx->vu0_vf;
-                vf[5] = _mm_castsi128_ps(BLOCK_LOAD(__m128i, read128, (uint32_t)(s2) & ~0xFu, block, cx, rt));
-                vf[6] = _mm_castsi128_ps(BLOCK_LOAD(__m128i, read128, (uint32_t)(s3) & ~0xFu, block, cx, rt));
-                vf[7] = ps2VuSub(vf[5], vf[6]);
-                BLOCK_STORE(__m128i, write128, "WRITE128", (uint32_t)(sp + 0x120u) & ~0xFu, _mm_castps_si128(vf[7]), block, cx, rt);
+                __m128 *const vf = ctx->vu0_vf;
+                vf[5] = _mm_castsi128_ps(READ128(s2));
+                vf[6] = _mm_castsi128_ps(READ128(s3));
+                vf[7] = PS2_VSUB(vf[5], vf[6]);
+                WRITE128(sp + 0x120u, _mm_castps_si128(vf[7]));
             }
             arg(5, sp + 0x120u);
             arg(4, sp + 0x110u);
-            call(sotc_decomp::jalTarget(block, kSiteAbsVector), kH + 0x3E554u); // iosAbsVector
+            call(sotc_decomp::jalTarget(rdram, kSiteAbsVector), 0x0112E554u); // iosAbsVector
             uint64_t hit;
             if (w(tree + 0x10u) != 0u)
             {
@@ -324,7 +320,7 @@ namespace decomp_hot46g
                 arg(7, tree);
                 arg(4, s5);
                 arg(9, sp + 0xD0u);
-                call(kTreeOld16, kH + 0x3E584u);
+                call(kTreeOld16, 0x0112E584u);
                 hit = v0();
             }
             else if (static_cast<int32_t>(w(w(w(s1 + 0x184u) + 0x20u))) < 3)
@@ -336,7 +332,7 @@ namespace decomp_hot46g
                 arg(7, tree);
                 arg(4, s5);
                 arg(9, sp + 0xD0u);
-                call(kTreeOld8, kH + 0x3E6ACu);
+                call(kTreeOld8, 0x0112E6ACu);
                 hit = v0();
             }
             else
@@ -344,9 +340,9 @@ namespace decomp_hot46g
                 // The root's two sides, the one the segment starts on first.
                 const uint32_t root = (w(tree + 0xCu) << 3) + w(tree + 8u);
                 const uint32_t axis = (w(root + 4u) & 3u) << 2;
-                cx->f[1] = fl(s3 + axis);
-                cx->f[0] = fl(s2 + axis);
-                const bool highFirst = (ps2FpuCompareKey(static_cast<float>(cx->f[0])) <= ps2FpuCompareKey(static_cast<float>(cx->f[1])));
+                ctx->f[1] = fl(s3 + axis);
+                ctx->f[0] = fl(s2 + axis);
+                const bool highFirst = FPU_C_OLE_S(ctx->f[0], ctx->f[1]);
                 setC(highFirst);
                 auto side = [&](uint32_t target, uint32_t ra)
                 {
@@ -360,9 +356,9 @@ namespace decomp_hot46g
                     return v0() != 0u;
                 };
                 if (highFirst)
-                    hit = (side(kHigh, kH + 0x3E600u) || side(kLow, kH + 0x3E624u)) ? 1u : 0u;
+                    hit = (side(kHigh, 0x0112E600u) || side(kLow, 0x0112E624u)) ? 1u : 0u;
                 else
-                    hit = (side(kLow, kH + 0x3E650u) || side(kHigh, kH + 0x3E674u)) ? 1u : 0u;
+                    hit = (side(kLow, 0x0112E650u) || side(kHigh, 0x0112E674u)) ? 1u : 0u;
             }
             if (hit != 0u)
                 put(sp + 0x1E0u, 1u);
@@ -373,8 +369,8 @@ namespace decomp_hot46g
         {
             uint32_t s0 = 0u, s3 = 0u;
             arg(4, w(sp + 0x1F4u));
-            call(kGetLayoutClass, kH + 0x3E6CCu);
-            const uint32_t s4 = Ps2GprU32(cx, 2);
+            call(kGetLayoutClass, 0x0112E6CCu);
+            const uint32_t s4 = GPR_U32(ctx, 2);
             putq(sp + 0xD0u, q(sp + 0xA0u));
             if (static_cast<int32_t>(w(s7 + 0x10u)) > 0)
             {
@@ -385,12 +381,12 @@ namespace decomp_hot46g
                     arg(5, a1);
                     arg(4, s4);
                     arg(6, s0);
-                    call(kBoundary, kH + 0x3E6FCu);
-                    const uint32_t boundary = Ps2GprU32(cx, 2);
-                    cx->f[0] = fb(kOneBits);
+                    call(kBoundary, 0x0112E6FCu);
+                    const uint32_t boundary = GPR_U32(ctx, 2);
+                    ctx->f[0] = fb(kOneBits);
                     putq(sp + 0xE0u, q(boundary));
-                    putf(sp + 0xECu, cx->f[0]);
-                    cx->f[3] = fl(boundary + 0xCu);
+                    putf(sp + 0xECu, ctx->f[0]);
+                    ctx->f[3] = fl(boundary + 0xCu);
                     xform(s2, sp + 0x40u, s1);
                     if (cylinder(3, sp + 0xF0u, false))
                     {
@@ -400,7 +396,7 @@ namespace decomp_hot46g
                             arg(6, user());
                             arg(4, sp + 0xE0u);
                             arg(5, sp + 0x40u);
-                            call(w(sp + 0x1ACu), kH + 0x3E7A8u);
+                            call(w(sp + 0x1ACu), 0x0112E7A8u);
                             pass = v0() != 0u;
                         }
                         if (pass)
@@ -413,7 +409,7 @@ namespace decomp_hot46g
                             {
                                 arg(5, user());
                                 arg(4, sp + 0x100u);
-                                call(idFilter(), kH + 0x3E7E8u);
+                                call(idFilter(), 0x0112E7E8u);
                                 pass = v0() != 0u;
                             }
                         }
@@ -423,7 +419,7 @@ namespace decomp_hot46g
                             arg(4, s5);
                             arg(6, sp + 0xD0u);
                             arg(7, sp + 0x100u);
-                            call(kClipDB, kH + 0x3E804u);
+                            call(kClipDB, 0x0112E804u);
                             if (v0() != 0u)
                             {
                                 s3 = 1u;
@@ -457,7 +453,7 @@ namespace decomp_hot46g
             put(sp + 0x1ECu, w(db + 0x14u));
             if (static_cast<int32_t>(w(sp + 0x1F0u)) > 0)
             {
-                float *const f = cx->f;
+                float *const f = ctx->f;
                 f[22] = fb(kOneBits);
                 const uint32_t s6 = sp + 0x170u;
                 uint32_t fp = 0u;
@@ -474,7 +470,7 @@ namespace decomp_hot46g
                         putq(sp + 0x160u, q(s2));
                         putf(sp + 0x16Cu, f[22]);
                         f[0] = fl(s2 + 0xCu);
-                        f[3] = PS2X_FPU_OUT(static_cast<float>(f[0]) * static_cast<float>(f[21]));
+                        f[3] = FPU_MUL_S(f[0], f[21]);
                         xform(sp + 0x160u, sp + 0xE0u, s6);
                         if (!cylinder(3, sp + 0x170u, false))
                             next = true;
@@ -488,10 +484,10 @@ namespace decomp_hot46g
                             arg(9, w(sp + 0x1E8u));
                             arg(10, w(sp + 0x1ECu));
                             arg(11, t3);
-                            call(kSkinBoundary, kH + 0x3EAE0u);
+                            call(kSkinBoundary, 0x0112EAE0u);
                             arg(4, s3);
                             arg(5, s0);
-                            call(kEntryModified, kH + 0x3EAECu);
+                            call(kEntryModified, 0x0112EAECu);
                         }
                     }
                     if (!next)
@@ -503,37 +499,37 @@ namespace decomp_hot46g
                         xform(s6, sp + 0x40u, sp + 0x180u);
                         f[1] = fl(sp + 0x180u);
                         f[0] = fl(sp + 0x184u);
-                        f[1] = PS2X_FPU_OUT(static_cast<float>(f[1]) * static_cast<float>(f[1]));
-                        f[0] = PS2X_FPU_OUT(static_cast<float>(f[0]) * static_cast<float>(f[0]));
-                        f[1] = ps2FpuAdd(f[1], f[0]);
-                        bool c = (ps2FpuCompareKey(static_cast<float>(f[1])) < ps2FpuCompareKey(static_cast<float>(f[2])));
+                        f[1] = FPU_MUL_S(f[1], f[1]);
+                        f[0] = FPU_MUL_S(f[0], f[0]);
+                        f[1] = FPU_ADD_S(f[1], f[0]);
+                        bool c = FPU_C_OLT_S(f[1], f[2]);
                         setC(c);
                         bool near = false;
                         if (c)
                         {
                             f[1] = fl(sp + 0x188u);
                             f[0] = fb(0u);
-                            c = (ps2FpuCompareKey(static_cast<float>(f[0])) <= ps2FpuCompareKey(static_cast<float>(f[1])));
+                            c = FPU_C_OLE_S(f[0], f[1]);
                             setC(c);
                             bool inZ = true;
                             if (!c)
                             {
-                                f[0] = PS2X_FPU_OUT(static_cast<float>(f[1]) * static_cast<float>(f[1]));
-                                c = (ps2FpuCompareKey(static_cast<float>(f[0])) < ps2FpuCompareKey(static_cast<float>(f[2])));
+                                f[0] = FPU_MUL_S(f[1], f[1]);
+                                c = FPU_C_OLT_S(f[0], f[2]);
                                 setC(c);
                                 inZ = c;
                             }
                             if (inZ)
                             {
-                                c = (ps2FpuCompareKey(static_cast<float>(f[1])) <= ps2FpuCompareKey(static_cast<float>(f[20])));
+                                c = FPU_C_OLE_S(f[1], f[20]);
                                 setC(c);
                                 if (c)
                                     near = true;
                                 else
                                 {
-                                    f[0] = ps2FpuSub(f[1], f[20]);
-                                    f[0] = PS2X_FPU_OUT(static_cast<float>(f[0]) * static_cast<float>(f[0]));
-                                    c = (ps2FpuCompareKey(static_cast<float>(f[0])) < ps2FpuCompareKey(static_cast<float>(f[2])));
+                                    f[0] = FPU_SUB_S(f[1], f[20]);
+                                    f[0] = FPU_MUL_S(f[0], f[0]);
+                                    c = FPU_C_OLT_S(f[0], f[2]);
                                     setC(c);
                                     near = c;
                                 }
@@ -547,7 +543,7 @@ namespace decomp_hot46g
                                 arg(6, user());
                                 arg(4, s1);
                                 arg64(5, 0u);
-                                call(filter, kH + 0x3EBACu);
+                                call(filter, 0x0112EBACu);
                                 pass = v0() != 0u;
                             }
                             if (pass)
@@ -561,7 +557,7 @@ namespace decomp_hot46g
                                 {
                                     arg(5, user());
                                     arg(4, sp + 0x190u);
-                                    call(idFilter(), kH + 0x3EBE4u);
+                                    call(idFilter(), 0x0112EBE4u);
                                     pass = v0() != 0u;
                                 }
                             }
@@ -571,7 +567,7 @@ namespace decomp_hot46g
                                 arg(4, s5);
                                 arg(6, sp + 0x150u);
                                 arg(7, sp + 0x190u);
-                                call(kClipDB, kH + 0x3EC00u);
+                                call(kClipDB, 0x0112EC00u);
                                 if (v0() != 0u)
                                 {
                                     const uint32_t lo = w(sp + 0x190u);
@@ -600,13 +596,13 @@ namespace decomp_hot46g
         // 0x112e370-0x112ec80: one part with surfaces (s7 + 4 not 0).
         void part(uint32_t s7)
         {
-            float *const f = cx->f;
+            float *const f = ctx->f;
             bool skinnedToo = true; // false: the part filter said no to the skinned group
             put(sp + 0x1E0u, 0u);
             if (w(s7 + 0x10u) != 0u)
             {
                 f[0] = fl(s7 + 0x1Cu);
-                f[12] = PS2X_FPU_OUT(static_cast<float>(f[0]) * static_cast<float>(f[21]));
+                f[12] = FPU_MUL_S(f[0], f[21]);
                 xform(s7 + 0x20u, w(sp + 0x1D0u), sp + 0xB0u);
                 xform(sp + 0xB0u, sp + 0x40u, sp + 0xC0u);
                 if (cylinder(12, sp + 0xC0u, false))
@@ -618,7 +614,7 @@ namespace decomp_hot46g
                         arg(4, sp + 0xB0u);
                         arg(5, sp);
                         arg(6, sp + 0x40u);
-                        call(filter, kH + 0x3E460u);
+                        call(filter, 0x0112E460u);
                         pass = v0() != 0u;
                     }
                     if (pass)
@@ -634,7 +630,7 @@ namespace decomp_hot46g
             if (w(s7 + 0x50u) != 0u)
             {
                 f[0] = fl(s7 + 0x5Cu);
-                f[12] = PS2X_FPU_OUT(static_cast<float>(f[0]) * static_cast<float>(f[21]));
+                f[12] = FPU_MUL_S(f[0], f[21]);
                 xform(s7 + 0x60u, w(sp + 0x1D0u), sp + 0xC0u);
                 xform(sp + 0xC0u, sp + 0x40u, sp + 0xD0u);
                 if (cylinder(12, sp + 0xD0u, true))
@@ -645,7 +641,7 @@ namespace decomp_hot46g
                         arg(4, sp + 0xC0u);
                         arg(5, sp);
                         arg(6, sp + 0x40u);
-                        call(filter, kH + 0x3E91Cu);
+                        call(filter, 0x0112E91Cu);
                         skinnedToo = v0() != 0u;
                     }
                     if (skinnedToo)
@@ -664,22 +660,22 @@ namespace decomp_hot46g
         // 0x112e218-0x112ecf8: one object of the array.
         void object()
         {
-            float *const f = cx->f;
+            float *const f = ctx->f;
             if (const uint32_t filter = w(sp + 0x1A4u); filter != 0u)
             {
                 const uint32_t at = w(sp + 0x1B0u);
                 arg(5, user());
                 arg(4, w(at));
-                call(filter, kH + 0x3E22Cu);
+                call(filter, 0x0112E22Cu);
                 if (v0() == 0u)
                     return;
             }
             const uint32_t object = w(w(sp + 0x1B0u));
             arg(4, object);
             put(sp + 0x1F4u, object);
-            call(kGetLayoutClass, kH + 0x3E248u);
-            put(sp + 0x1BCu, Ps2GprU32(cx, 2));
-            if (static_cast<int8_t>(b(Ps2GprU32(cx, 2) + 0x1B8u)) == 0)
+            call(kGetLayoutClass, 0x0112E248u);
+            put(sp + 0x1BCu, GPR_U32(ctx, 2));
+            if (static_cast<int8_t>(b(GPR_U32(ctx, 2) + 0x1B8u)) == 0)
                 return;
             const uint32_t cls = w(sp + 0x1BCu);
             if (static_cast<int8_t>(b(cls + 0x1BBu)) == 0)
@@ -688,12 +684,12 @@ namespace decomp_hot46g
             f[0] = fb(0u);
             put(sp + 0x1C0u, db);
             f[2] = fl(db + 0x2Cu);
-            const bool noRadius = (ps2FpuCompareKey(static_cast<float>(f[2])) == ps2FpuCompareKey(static_cast<float>(f[0])));
+            const bool noRadius = FPU_C_EQ_S(f[2], f[0]);
             setC(noRadius);
             f[21] = fl(cls + 0x90u);
             if (!noRadius)
             {
-                f[3] = PS2X_FPU_OUT(static_cast<float>(f[2]) * static_cast<float>(f[21]));
+                f[3] = FPU_MUL_S(f[2], f[21]);
                 xform(w(cls + 0x134u), sp + 0x40u, sp + 0x90u);
                 if (!cylinder(3, sp + 0x90u, false))
                     return;
@@ -748,16 +744,16 @@ namespace decomp_hot46g
         }
     };
 
-    void objAry(uint8_t *block, R5900Context *cx, PS2Runtime *rt)
+    void objAry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         // Round 125 (SOTC_OBJ125): the object / part loop in host locals (decomp_collision's obj125Run).
-        if (decomp_collision::objAry125(block, cx, rt, &objAry))
+        if (decomp_collision::objAry125(rdram, ctx, runtime, &objAry))
             return;
-        const uint32_t spIn = Ps2GprU32(cx, 29), sp = spIn - 0x270u;
-        ObjAry o{{block, cx, rt, sp}, Ps2GprU32(cx, 4)};
-        float *const f = cx->f;
-        const uint64_t end = Ps2GprU64(cx, 6), array = Ps2GprU64(cx, 7);
-        o.put(sp + 0x1A0u, Ps2GprU32(cx, 5)); // the start
+        const uint32_t spIn = GPR_U32(ctx, 29), sp = spIn - 0x270u;
+        ObjAry o{{rdram, ctx, runtime, sp}, GPR_U32(ctx, 4)};
+        float *const f = ctx->f;
+        const uint64_t end = GPR_U64(ctx, 6), array = GPR_U64(ctx, 7);
+        o.put(sp + 0x1A0u, GPR_U32(ctx, 5)); // the start
         o.save64(0x200u, 16);
         o.save64(0x228u, 21);
         o.put(sp + 0x1B0u, static_cast<uint32_t>(array));
@@ -772,23 +768,23 @@ namespace decomp_hot46g
         o.save64(0x248u, 31);
         o.saveF(0x260u, 22);
         o.saveF(0x258u, 21);
-        o.put(sp + 0x1A4u, Ps2GprU32(cx, 9));
-        o.put(sp + 0x1A8u, Ps2GprU32(cx, 10));
-        o.put(sp + 0x1ACu, Ps2GprU32(cx, 11));
-        o.put(sp + 0x1B4u, Ps2GprU32(cx, 8));
+        o.put(sp + 0x1A4u, GPR_U32(ctx, 9));
+        o.put(sp + 0x1A8u, GPR_U32(ctx, 10));
+        o.put(sp + 0x1ACu, GPR_U32(ctx, 11));
+        o.put(sp + 0x1B4u, GPR_U32(ctx, 8));
         // GetArbitraryDirectionInverseMatrix(sp + 0x40, sp, start, end).
         o.arg(4, sp + 0x40u);
         o.arg(5, sp);
         o.arg(6, o.w(sp + 0x1A0u));
         o.arg64(7, end);
-        o.call(kInverseMatrix, kH + 0x3E1ECu);
-        f[20] = static_cast<float>(f[0]); // the length
+        o.call(kInverseMatrix, 0x0112E1ECu);
+        f[20] = FPU_MOV_S(f[0]); // the length
         f[0] = fb(0u);
-        const bool negative = (ps2FpuCompareKey(static_cast<float>(f[20])) < ps2FpuCompareKey(static_cast<float>(f[0])));
+        const bool negative = FPU_C_OLT_S(f[20], f[0]);
         o.setC(negative);
         o.put(sp + 0x1B8u, 0u);
         if (negative)
-            Ps2SetGpr64(cx, 2, static_cast<uint64_t>(0u));
+            SET_GPR_U64(ctx, 2, 0u);
         else
         {
             o.putq(sp + 0x80u, o.q(static_cast<uint32_t>(end)));
@@ -801,7 +797,7 @@ namespace decomp_hot46g
                 o.object();
                 o.put(sp + 0x1B0u, o.w(sp + 0x1B0u) + 4u);
             }
-            Ps2SetGpr64(cx, 2, block_access::sext32(static_cast<int32_t>(o.w(sp + 0x1B8u))));
+            SET_GPR_S32(ctx, 2, static_cast<int32_t>(o.w(sp + 0x1B8u)));
         }
         // 0x112ed1c: the saved registers back from the frame.
         o.restore64(0x200u, 16);
@@ -817,15 +813,15 @@ namespace decomp_hot46g
         o.restoreF(0x260u, 22);
         o.restoreF(0x258u, 21);
         o.restoreF(0x250u, 20);
-        Ps2SetGpr64(cx, 29, block_access::sext32(static_cast<int32_t>(spIn)));
-        returnTo(cx);
+        SET_GPR_S32(ctx, 29, static_cast<int32_t>(spIn));
+        returnTo(ctx);
     }
 
 }
 
 namespace decomp_hot46g
 {
-    void objArySw(uint8_t *block, R5900Context *cx, PS2Runtime *rt); // round D1's dispatcher (end of the file)
+    void objArySw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round D1's dispatcher (end of the file)
 }
 SOTC_DECOMP_FUNCTION(0x0112E180u, ClipCollisionDirectCallBackObjAry, decomp_hot46g::objArySw);
 D1_ALIAS(0x0112E180u, ClipCollisionDirectCallBackObjAry, decomp_hot46g::objArySw, decomp_hot46g::objAry);
@@ -836,21 +832,21 @@ D1_ALIAS(0x0112E180u, ClipCollisionDirectCallBackObjAry, decomp_hot46g::objArySw
 // fastnative off, the worker lane, obj125's check mode) the old body.
 namespace decomp_collision
 {
-    bool objAry125D1(uint8_t *block, R5900Context *cx, PS2Runtime *rt);
+    bool objAry125D1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 namespace decomp_hot46g
 {
-    void objAryD1(uint8_t *block, R5900Context *cx, PS2Runtime *rt)
+    void objAryD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (decomp_collision::objAry125D1(block, cx, rt))
+        if (decomp_collision::objAry125D1(rdram, ctx, runtime))
             return;
-        objAry(block, cx, rt);
+        objAry(rdram, ctx, runtime);
     }
-    void objArySw(uint8_t *block, R5900Context *cx, PS2Runtime *rt)
+    void objArySw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (d1::on())
-            objAryD1(block, cx, rt);
+            objAryD1(rdram, ctx, runtime);
         else
-            objAry(block, cx, rt);
+            objAry(rdram, ctx, runtime);
     }
 }
