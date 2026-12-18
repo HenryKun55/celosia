@@ -195,15 +195,6 @@ void callGuest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *, uint32_t target,
     ctx->pc = ra;
 }
 }
-namespace curve_core
-{
-void callGuest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *, uint32_t target, uint32_t ra, uint32_t sp)
-{
-    stubCall(rdram, ctx, target, ra, sp);
-    ctx->pc = ra;
-}
-void jumpUnknown(uint8_t *, R5900Context *, PS2Runtime *, uint32_t) { std::abort(); }
-}
 @OLDGLUE@
 static uint32_t pick32()
 {
@@ -535,7 +526,7 @@ void callGuest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *rt, uint32_t targe
 {
     SET_GPR_U32(ctx, 29, sp);
     SET_GPR_U32(ctx, 31, ra);
-    if (target == 0x10AC6C8u) { ctx->pc = target; curve_core::eval<true>(rdram, ctx, rt); return; }
+    if (target == 0x10AC6C8u) { std::abort(); } // (NB44: the slot's body is decomp_curve.cpp's; the bench's worlds send no format 2 / 13)
     if (target == 0x10B81F8u) { ctx->pc = target; motion_old::motionKeys(rdram, ctx, rt); return; }
     stubCall(rdram, ctx, target, ra, sp);
     ctx->pc = ra;

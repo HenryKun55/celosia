@@ -161,9 +161,6 @@ namespace motion_core
     };
     PS2_FORCE_INLINE Guest guest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { return Guest{{rdram, ctx, runtime}}; }
 
-    // curve_core's register file on locals (nothing escapes: the compiler keeps what a later read needs in registers; round
-    // NB28 moved it to curve_core.h, whose slot runs its exact body on it too).
-    using curve_core::LocalFile;
 
     constexpr uint32_t kCurve = 0x010AC6C8u, kKeys = 0x010B81F8u, kObjFrame = 0x010B1458u, kObjTrs = 0x010B59C0u,
                        kRootKey = 0x010AD048u, kBlendBase = 0x010B2790u, kRootFloat = 0x010B4478u, kRecover = 0x01193330u,
@@ -178,36 +175,23 @@ namespace motion_core
         return v;
     }
 
-    // One channel's key: curveEval(out, format, channel, index) with ra `ret` and the caller's frame sp.
-    // R: the caller's local register file, made once a loop (the decoder writes every register before it reads it; zeroing
-    // ~0.5 KB a key cost more than the decode). Round NB27: the table word read once (the table is in main RAM), the fast
-    // formats first (fastAt reads nothing past the channel's test and writes nothing when it does not take the key).
-    PS2_FORCE_INLINE void curveKey(const Guest &m, const LocalFile &R, uint32_t out, uint32_t fmt, uint32_t ch, uint64_t index, uint32_t ret,
-                                   uint32_t frame)
+    // One channel's key: curveEval(out, format, channel, index) with ra `ret` and the caller's frame sp. Round NB44: curve_core's
+    // host decode (nothing in the register file); formats 2 / 13 (iosGetSinCosf) and an unknown table word go to the slot.
+    PS2_FORCE_INLINE void curveKey(const Guest &m, uint32_t out, uint32_t fmt, uint32_t ch, uint64_t index, uint32_t ret, uint32_t frame)
     {
-        curve_core::Eval<LocalFile> e{m, R, frame - 0x40u, out, ch};
-        if (fmt < 15u)
+        using curve_core::Kind;
+        const Kind k = fmt < 15u ? curve_core::kindOf(ld(m.host(kCurveTable + (fmt << 2)))) : Kind::None;
+        if (__builtin_expect(curve_core::decode(m.rdram, out, ch, fmt, static_cast<uint32_t>(index), k) >= 0, 1))
         {
-            const uint32_t target = ld(m.host(kCurveTable + (fmt << 2)));
-            if (__builtin_expect(e.fastAt(fmt, static_cast<uint32_t>(index), target), 1))
-            {
-                MOTION_COV(2);
-                return;
-            }
-            using curve_core::Kind;
-            const Kind k = curve_core::kindOf(target);
-            if (k == Kind::AxisSin || k == Kind::HalfAngle || k == Kind::Unknown)
-            {
-                MOTION_COV(1); // formats 2 / 13 (iosGetSinCosf) or an unknown table word: the slot, as the jal makes it
-                m.arg(a0, out);
-                m.arg64(a1, fmt);
-                m.arg(a2, ch);
-                m.arg64(a3, index);
-                return m.call(kCurve, ret, frame);
-            }
+            MOTION_COV(2);
+            return;
         }
-        MOTION_COV(2);
-        e.exactBody(fmt, static_cast<uint32_t>(index));
+        MOTION_COV(1); // formats 2 / 13 (iosGetSinCosf) or an unknown table word: the slot, as the jal makes it
+        m.arg(a0, out);
+        m.arg64(a1, fmt);
+        m.arg(a2, ch);
+        m.arg64(a3, index);
+        m.call(kCurve, ret, frame);
     }
 
     // ---- the motion's header and its two arrays (round NB27's view; round NB44: the header a struct) ------------------
@@ -262,13 +246,12 @@ namespace motion_core
             v.arrays(v.formats(), v.channels());
             MOTION_COV(v.H ? 40 : 41);
             MOTION_COV(v.f && v.c ? 42 : 43);
-            const LocalFile R;
             for (uint32_t i = 0;;)
             {
                 const uint32_t fmt = v.fmt(i), ch = v.chan(i);
                 const uint32_t o = out + (i << 4);
                 ++i;
-                curveKey(m, R, o, fmt, ch, frm, Big ? 0x010B8290u : 0x010B3FF8u, frame);
+                curveKey(m, o, fmt, ch, frm, Big ? 0x010B8290u : 0x010B3FF8u, frame);
                 if (!(static_cast<int64_t>(sx(i)) < static_cast<int64_t>(cnt)))
                     return;
                 const uint32_t fm = v.formats(), chs = v.channels();
