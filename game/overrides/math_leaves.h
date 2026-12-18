@@ -1,4 +1,4 @@
-// Round NB39 (docs/decomp_nb39.md): math_leaves.cpp's entries other files call (decomp_layoutsimple.cpp's inline
+// Round NB39 (docs/decomp_nb39.md): math_leaves.cpp's entries other files call (layout_simple.cpp's inline
 // iosGetScaleMatrixV, pf13_bodies.h's direct iosGetSinf / iosGetCosf).
 #pragma once
 
