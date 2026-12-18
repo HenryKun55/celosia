@@ -4008,6 +4008,12 @@ inline float AI_GetAccelC3(float f12, float f13, float f14, float f15, float f16
     const float r0 = nb::AI_GetAccelC3(f12, f13, f14, f15, f16, f17); return r0;
 }
 
+// AI_GetTimeFromAccelC3 (0x13d4540): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::AI_GetTimeFromAccelC3, the function table's call, with the typed text's signature
+inline float AI_GetTimeFromAccelC3(float f12, float f13, float f14, float f15)
+{
+    const float r0 = nb::zl11r::AI_GetTimeFromAccelC3(f12, f13, f14, f15); return r0;
+}
+
 // AI_GetVelocity3 (0x13d45f0): nb1: the native nb::AI_GetVelocity3 with the typed text's signature
 inline float AI_GetVelocity3(float f12, float f13, float f14, float f15, float f16)
 {

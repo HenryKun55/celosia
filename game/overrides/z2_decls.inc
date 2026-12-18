@@ -599,6 +599,7 @@
     float AI_GetAccelA3(float f12, float f13, float f14, float f15, float f16, float f17);
     float AI_GetAccelB3(float f12, float f13, float f14, float f15, float f16, float f17);
     float AI_GetAccelC3(float f12, float f13, float f14, float f15, float f16, float f17);
+    float AI_GetTimeFromAccelC3(float f12, float f13, float f14, float f15);
     float AI_GetVelocity3(float f12, float f13, float f14, float f15, float f16);
     float AI_GetAreaDistScale(float f12, float f13);
     float AI_GetAreaDistScale2(float f12, float f13);
