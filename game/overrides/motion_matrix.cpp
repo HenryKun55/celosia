@@ -41,23 +41,23 @@
 
 namespace pose82
 {
-    bool motionMatrix(uint8_t *ram, R5900Context *c, PS2Runtime *rt);
-    void after(uint8_t *ram);
+    bool motionMatrix(uint8_t *block, R5900Context *c, PS2Runtime *rt);
+    void after(uint8_t *block);
 }
 namespace s3chara
 {
-    bool motionMatrix(uint8_t *ram, R5900Context *c, PS2Runtime *rt);
+    bool motionMatrix(uint8_t *block, R5900Context *c, PS2Runtime *rt);
     bool on();
     bool timing();
     bool jobsOn();
     uint64_t nowUs();
     void offTime(uint64_t us);
-    int pose(uint8_t *ram, int lane, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ);
-    int poseW2(uint8_t *ram, int lane, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ);
+    int pose(uint8_t *block, int lane, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ);
+    int poseW2(uint8_t *block, int lane, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ);
 }
 namespace t2b
 {
-    int pose(uint8_t *ram, int lane, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ);
+    int pose(uint8_t *block, int lane, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ);
 }
 
 namespace motion_matrix
