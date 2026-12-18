@@ -115,8 +115,9 @@ the build. One more boot on a quieter Mac is needed to see the world, and it nee
 
 ## 5. grand_total
 
-**291 312 (nb36) -> 285 636: -5 676.** Measured with tools/grand_total.py --rev HEAD (runner build/runner).
-By file: section 1.
+**291 312 (nb36) -> 285 592: -5 720.** Measured with tools/grand_total.py --rev HEAD at 7caae496 (runner build/runner).
+By file: section 1. The override files account for -5 676 (filemarks, 6311fbd1 -> 90b644f4). The other -44 is
+vita_hot_order.ld: grand_total counts its R5900Context mangled names, and the rename dropped 44 such entries.
 
 ## 6. What is left
 
