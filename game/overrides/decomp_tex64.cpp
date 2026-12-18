@@ -2,7 +2,7 @@
 // A/B `tex64`).
 //
 // What moves. graphFrameInit (the frame's first graphics task) calls texReset
-// (decomp_texframe.cpp), whose loop walks the texture list (*0x118c184, ~260
+// (tex_reset.cpp), whose loop walks the texture list (*0x118c184, ~260
 // nodes in the title screen's world) and, per node, clears the texture state
 // record's transfer words (s + 0x10..0x1c) and runs texAnim on the texture
 // (the scroll offsets s + 0..0xb, the palette in use s + 0xc, the time and
@@ -94,9 +94,9 @@ namespace decomp_texanim
     void texAnimExact(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void texAnim(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
-namespace decomp_texframe
+namespace tex_reset
 {
-    void texReset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void entry(uint8_t *block, R5900Context *c, PS2Runtime *rt);
 }
 
 namespace decomp_tex64
@@ -623,7 +623,7 @@ namespace decomp_tex64
         }
         if (!sitesOk || !nativeSin || !nativeCos || sotc_decomp::guestFunction(runtime, kTexAnim) != &decomp_texanim::texAnim ||
             sotc_decomp::guestFunction(runtime, kSinf) != nativeSin || sotc_decomp::guestFunction(runtime, kCosf) != nativeCos ||
-            sotc_decomp::guestFunction(runtime, kTexReset) != &decomp_texframe::texReset)
+            sotc_decomp::guestFunction(runtime, kTexReset) != &tex_reset::entry)
         {
             ++g_refused;
             return false;
