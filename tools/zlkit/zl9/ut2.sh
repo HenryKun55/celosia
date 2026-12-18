@@ -8,6 +8,6 @@ tag=$1; T=/Users/flaviohenrique/Documents/workspace/games/sotc/.claude/worktrees
 it=$4; secs=$5; export NBUT_SEED=$6
 cp -p $WT/tools/nb_unittest.py $WT/tools/zl6_cov.py $WT/tools/zl2_mutants.py $T/tools/
 cd $T
-NBUT_COV=${NBUT_COV:-1} nice -n 20 bash $S/slot.sh env CAP_MB=2560 bash $S/memcap.sh perl -e 'alarm shift; exec @ARGV' 10800 python3 tools/nb_unittest.py --nb build/nb1.pkl --cache build/nb1_abi.pkl --out $W/ut-$tag --only $ONLY --read --build-only > $W/ut-$tag.build.log 2>&1
+NBUT_COV=${NBUT_COV:-1} nice -n 20 bash $S/slot.sh env CAP_MB=2560 bash $S/memcap.sh perl -e 'alarm shift; exec @ARGV' 10800 python3 tools/nb_unittest.py --nb build/nb1.pkl --cache build/nb1_abi.pkl --out $W/ut-$tag --only $ONLY ${UTREAD---read} --build-only > $W/ut-$tag.build.log 2>&1
 bash $W/utrun.sh $tag $it $secs
 cp $W/utrun-$tag.done $W/ut2-$tag.done

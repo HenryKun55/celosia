@@ -78,10 +78,10 @@ bool utDynStop(uint32_t target); // (round ZL9: NBUT_DYNSTOP)
 bool utTail(PS2Runtime::RecompiledFunction f, uint32_t target, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // (round ZL9: NBUT_CALLEE_RET)
 #define PS2_JUMP_GUEST(target) (void)utCall(utFind(target), target, rdram, ctx, runtime, 0)
 #define PS2_CHECKPOINT_DUE_AT(pc) false
-extern uint64_t g_unaligned;
+extern uint64_t g_unaligned; extern uint32_t g_unalAddr, g_unalSize; void utUnalTrap();
 uint8_t *utWhere(uint8_t *rdram, uint32_t a, uint32_t n);
-template <class T> static inline T utRead(uint8_t *rdram, uint32_t a) { if (a & (sizeof(T) - 1u)) ++g_unaligned; if (sizeof(T) == 16) a &= ~15u; T v; std::memcpy(&v, utWhere(rdram, a, sizeof v), sizeof v); return v; }
-template <class T> static inline void utWrite(uint8_t *rdram, uint32_t a, T v) { if (a & (sizeof(T) - 1u)) ++g_unaligned; if (sizeof(T) == 16) a &= ~15u; std::memcpy(utWhere(rdram, a, sizeof v), &v, sizeof v); }
+template <class T> static inline T utRead(uint8_t *rdram, uint32_t a) { if (a & (sizeof(T) - 1u)) { if (!g_unaligned++) g_unalAddr = a, g_unalSize = sizeof(T), utUnalTrap(); } if (sizeof(T) == 16) a &= ~15u; T v; std::memcpy(&v, utWhere(rdram, a, sizeof v), sizeof v); return v; }
+template <class T> static inline void utWrite(uint8_t *rdram, uint32_t a, T v) { if (a & (sizeof(T) - 1u)) { if (!g_unaligned++) g_unalAddr = a, g_unalSize = 100 + sizeof(T); } if (sizeof(T) == 16) a &= ~15u; std::memcpy(utWhere(rdram, a, sizeof v), &v, sizeof v); }
 #undef PS2_GUEST_READ
 #undef PS2_GUEST_WRITE
 #undef PS2_GUEST_READ_B
@@ -317,7 +317,7 @@ def main():
         if re.match(r'(gen|nb_native)_\d+\.(cpp|o)$', n) and not any(os.path.basename(x)[:-4] == n.rsplit('.', 1)[0] for x, o in tus) and n.startswith('gen'):
             os.remove(os.path.join(a.out, n))
     # wrappers
-    h = [PRE, '#include "nb_native.h"', '#include "nb_entry.h"', '#include <csetjmp>', '#include <cstdio>', '#include <cstdlib>', '#include <cmath>', '#include <unistd.h>',
+    h = [PRE, '#include "nb_native.h"', '#include "nb_entry.h"', '#include <csetjmp>', '#include <execinfo.h>', '#include <cstdio>', '#include <cstdlib>', '#include <cmath>', '#include <unistd.h>',
          '#include <sys/wait.h>', '#include <sys/mman.h>', '#include <sys/time.h>', '#include <ctime>', '#include <csignal>', '#include <vector>', '#include <string>', '#include <fstream>', '#include <map>', HARNESS]
     h.append('// runtime stubs: the same stand-in for both sides')
     utf = [(x, gen[x]) for x in sorted(set(bodies) | set(stubs))]
@@ -548,7 +548,9 @@ static uint8_t *g_bufA, *g_bufB, *g_spr;
 static uint32_t g_sp = 0x1F00000u; // the native side's stack for callees that get none (inside the part not compared)
 static uint64_t g_outside = 0;
 static uint32_t g_outAddr = 0;
-uint64_t g_unaligned = 0;
+uint64_t g_unaligned = 0; uint32_t g_unalAddr = 0, g_unalSize = 0;
+// (round ZL9: NBUT_UNALTRAP=1: SIGTRAP at a call's first unaligned read, for a debugger's backtrace)
+__attribute__((noinline)) void utUnalTrap() { static const bool t = [] { const char *e = std::getenv("NBUT_UNALTRAP"); return e && e[0] == '1'; }(); static int n = 0; if (t && n++ < 6) { void *f[14]; const int k = backtrace(f, 14); std::printf("UNALBT %08x size %u\\n", g_unalAddr, g_unalSize); std::fflush(stdout); backtrace_symbols_fd(f, k, 1); } }
 static uint8_t *where(uint8_t *rdram, uint32_t a, uint32_t n)
 {
     if (a - 0x70000000u < 0x4000u && a - 0x70000000u + n <= 0x4000u)
@@ -919,7 +921,7 @@ static const bool g_nullw = [] { const char *e = std::getenv("NBUT_NULLW"); retu
 static const bool g_deepMem = [] { const char *e = std::getenv("NBUT_DEEPMEM"); return e && e[0] == '1'; }(); // (round ZL9)
 static const bool g_argMem = [] { const char *e = std::getenv("NBUT_ARGMEM"); return e && e[0] == '1'; }(); // (round ZL9)
 static const int g_injMode = [] { const char *e = std::getenv("NBUT_CALLEE_RET"); return e && *e ? std::atoi(e) : 0; }();
-struct InjRec { uint32_t target; uint64_t seed; uint64_t g[32]; uint32_t f[32]; uint32_t vf[33][4]; uint32_t q; };
+struct InjRec { uint32_t target; uint64_t seed; uint64_t g[32]; uint32_t f[32]; uint32_t vf[33][4]; uint32_t q; uint32_t ph[4]; };
 static std::vector<InjRec> g_injRec;
 static size_t g_injPos = 0;
 static const char *g_injWhy = nullptr; static uint32_t g_injW = 0, g_injX = 0, g_injY = 0, g_injL = 0;
@@ -1019,6 +1021,17 @@ static void utInjSnap(InjRec &r, const R5900Context *c)
     for (int i = 0; i < 32; ++i) { r.g[i] = GPR_U64(c, i); std::memcpy(&r.f[i], &c->f[i], 4); std::memcpy(r.vf[i], &c->vu0_vf[i], 16); }
     std::memcpy(r.vf[32], &c->vu0_acc, 16); std::memcpy(&r.q, &c->vu0_q, 4);
 }
+// round ZL9: NBUT_INJPTR=1: an injected callee's pointer arguments a0..a3 (RAM, aligned) also compare the 16 bytes behind them at the
+// call (a vector the caller built on its stack and hands to ClipCollisionDirect / a draw call: with the callee injected nothing else
+// reads it, so a wrong lane there was invisible: ZL9's vx mutants)
+static const bool g_injPtr = [] { const char *e = std::getenv("NBUT_INJPTR"); return e && e[0] == '1'; }();
+static uint32_t utPtrHash(uint32_t p)
+{
+    if (!g_injMem || p < 0x100000u || p > 0x2000000u - 16u || (p & 3u)) return 0;
+    uint32_t h = 0x811C9DC5u, w;
+    for (int i = 0; i < 4; ++i) { std::memcpy(&w, g_injMem + p + 4u * (uint32_t)i, 4); h = (h ^ w) * 0x01000193u; }
+    return h;
+}
 static void utInjMemAll(uint32_t target, const InjRec &r)
 {
     if (!g_injMemOn) return;
@@ -1030,7 +1043,7 @@ void utInjGen(uint32_t target, R5900Context *ctx)
 {
     // (a loop over injected results may not end: past 20 000 calls the synthetic call is abandoned as a slow one, not compared)
     if (g_injRec.size() >= 20000) utInjAbandon();
-    InjRec r; r.target = target; r.seed = mix64(((uint64_t)rnd() << 32) ^ rnd() ^ (uint64_t)g_injRec.size() << 20); utInjSnap(r, ctx);
+    InjRec r; r.target = target; r.seed = mix64(((uint64_t)rnd() << 32) ^ rnd() ^ (uint64_t)g_injRec.size() << 20); utInjSnap(r, ctx); for (int l = 4; l < 8; ++l) r.ph[l - 4] = g_injPtr ? utPtrHash((uint32_t)r.g[l]) : 0;
     g_injRec.push_back(r);
     if (g_vb) std::printf("  gen call %zu: %08x a0 %08x a1 %08x a2 %08x a3 %08x f12 %08x -> v0 %08x f0 %08x\n", g_injRec.size() - 1, target, (uint32_t)r.g[4], (uint32_t)r.g[5], (uint32_t)r.g[6], (uint32_t)r.g[7], r.f[12], utPlaus(r.seed, 2), utPlaus(r.seed, 64));
     utInjWrite(ctx, target, r.seed, nullptr);
@@ -1083,6 +1096,7 @@ static R5900Context *utInjCheck(uint32_t target, const int16_t *L, const uint64_
                     if (l > 5 && l < 12 && utFmtArgs(target, r) < l - 5) continue; // (a printf-like callee: a register past the format's conversions)
                     if (wide && (uint32_t)r.g[l] == (uint32_t)V[i] && (V[i] >> 32) == 0 && r.g[l] == (uint64_t)(int64_t)(int32_t)(uint32_t)V[i]) continue;
                     if (wide ? r.g[l] != V[i] : (uint32_t)r.g[l] != (uint32_t)V[i]) injBad("callee argument", target, (uint32_t)r.g[l], (uint32_t)V[i], (uint32_t)l);
+                    else if (g_injPtr && l >= 4 && l < 8 && r.ph[l - 4] != utPtrHash((uint32_t)V[i])) injBad("callee pointed-to memory (16 bytes)", target, r.ph[l - 4], utPtrHash((uint32_t)V[i]), (uint32_t)l);
                 }
                 else if (l >= 64 && l < 96)
                 {
@@ -1214,6 +1228,8 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
     g_inj = false;
     if (injected) ++st.inj;
     if (g_outsideGen) { g_outAddr = hwAddr; return 4; }
+    { static const bool hl = [] { const char *e = std::getenv("NBUT_HWLOG"); return e && e[0] == '1'; }(); static int nh = 0; // (round ZL9: NBUT_HWLOG=1: the first 40 left-out calls' first address)
+      if (hl && (hw || g_outsideGen) && nh++ < 40) std::printf("HWADDR %08x %s: first outside address %08x (generated side), unaligned %d (first %08x, size %u, +100: a store)\n", fn.addr, fn.name, hwAddr, (int)g_unaligned, g_unalAddr, g_unalSize); }
     if (hw) return 2; // scratchpad / hardware registers, unaligned addresses (stale or random memory): not this test's
     // round ZL9: NBUT_NULLW=1: a synthetic call that stores below 0x80000 (through a null pointer plus an offset: the PS2 kernel's memory, which
     // the game never writes) on either side is not compared (5): two null structures overlap there, and a value one side keeps in a register
