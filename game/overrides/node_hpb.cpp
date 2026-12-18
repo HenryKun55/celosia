@@ -157,24 +157,17 @@ namespace node_hpb
         t.setQ(2, prod);
         // the three turns: SetQuaternionByAxisRotateVWithNoRegularize(out, angle, axis), multiplied into the node
         const float k = fromBits(0x43360B60u); // 0x10000 / 360
-        struct Turn
-        {
-            float deg;
-            uint32_t hi, lo, site;
-        };
-        const Turn turns[3] = {{bank, 0x0137D868u, 0x0137D870u, 0x0137D890u},
-                               {-heading, 0x0137D8D4u, 0x0137D8D8u, 0x0137D8F4u},
-                               {pitch, 0x0137D938u, 0x0137D93Cu, 0x0137D954u}};
-        for (int i = 0; i < 3; ++i)
-        {
-            const uint32_t out = sp + 0x30u + 0x10u * static_cast<uint32_t>(i);
-            t.set(6, t.linked(turns[i].hi, turns[i].lo));
+        auto turn = [&](float deg, uint32_t hi, uint32_t lo, uint32_t site, uint32_t out) {
+            t.set(6, t.linked(hi, lo));
             t.set(4, out);
-            t.set(5, negAngle(toWord(fmul(turns[i].deg, k))));
-            t.call(t.jal(turns[i].site), turns[i].site + 8u, sp);
+            t.set(5, negAngle(toWord(fmul(deg, k))));
+            t.call(t.jal(site), site + 8u, sp);
             t.set(2, out);
             quatMulAt(g, s1, out, s1);
-        }
+        };
+        turn(bank, 0x0137D868u, 0x0137D870u, 0x0137D890u, sp + 0x30u);
+        turn(-heading, 0x0137D8D4u, 0x0137D8D8u, 0x0137D8F4u, sp + 0x40u);
+        turn(pitch, 0x0137D938u, 0x0137D93Cu, 0x0137D954u, sp + 0x50u);
         quatMulAt(g, s1, s0, s1);
         t.set64(16, fr->s0);
         t.set64(17, fr->s1);

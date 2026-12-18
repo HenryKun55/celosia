@@ -56,7 +56,7 @@ MUTANTS = {  # (file, text, replacement)
         '        const float x = fadd(ang[0], f3), y = fadd(ang[2], f0), z = fadd(ang[1], f5);'),
     # node_hpb: hpbIllegal
     10: ('node_hpb.cpp', '        quatMulAt(g, ref, node + 0x20u, sp);', '        quatMulAt(g, node + 0x20u, ref, sp);'),
-    11: ('node_hpb.cpp', '                               {-heading, 0x0137D8D4u, 0x0137D8D8u, 0x0137D8F4u},', '                               {heading, 0x0137D8D4u, 0x0137D8D8u, 0x0137D8F4u},'),
+    11: ('node_hpb.cpp', '        turn(-heading, 0x0137D8D4u,', '        turn(heading, 0x0137D8D4u,'),
     12: ('node_hpb.cpp', '    inline uint32_t negAngle(int32_t w) { return static_cast<uint32_t>(static_cast<int32_t>(0u - (static_cast<uint32_t>(w) << 16)) >> 16); }',
          '    inline uint32_t negAngle(int32_t w) { return static_cast<uint32_t>(static_cast<int32_t>(0u - (static_cast<uint32_t>(w) << 16)) >> 15); }'),
     13: ('node_hpb.cpp', '        quatMulAt(g, s1, s0, s1);\n', ''),
@@ -646,7 +646,9 @@ int main(int argc, char **argv)
         std::vector<uint64_t> log;
         R5900Context c;
         struct B { int fn, path; const char *name; };
-        const B bs[] = {{0, 0, "setNodeHPB"}, {1, 0, "setNodeHPBIllegal"}, {2, 0, "nodeQuatPos node"}, {2, 1, "nodeQuatPos -2"}, {2, 2, "nodeQuatPos layout"}, {3, 0, "scriptPass 6 objects"}};
+        const B bs[] = {{0, 0, "setNodeHPB"}, {1, 0, "setNodeHPBIllegal"}, {2, 0, "nodeQuatPos node"}, {2, 1, "nodeQuatPos -2"}, {2, 2, "nodeQuatPos layout"}, {3, 0, "scriptPass 6 objects"},
+                        {4, 0, "core (ready test, path, core) -2"}, {4, 1, "core (ready test, path, core) node"}};
+        sotc_decomp::g_sw[0] = sotc_decomp::g_sw[1] = true;
         for (const B &b : bs)
         {
             g_fn = b.fn;
@@ -654,15 +656,22 @@ int main(int argc, char **argv)
             Rng r{0x5EEDULL + (uint64_t)b.path * 1001 + (uint64_t)b.fn * 77};
             makeWorld(r);
             if (b.fn == 2) { g_entry.r[8][0] = b.path == 1 ? (uint64_t)-2 : 2u; g_entry.r[6][0] = sxd(g_third); g_entry.r[4][0] = sxd(g_qOut); g_entry.r[5][0] = sxd(g_pOut); }
+            if (b.fn == 4)
+            {
+                g_entry.r[8][0] = b.path == 0 ? (uint64_t)-2 : 2u; g_entry.r[6][0] = sxd(g_third); g_entry.r[4][0] = sxd(g_qOut); g_entry.r[5][0] = sxd(g_pOut);
+                g_entry.r[7][0] = sxd(g_obj); g_entry.r[9][0] = 1u; g_entry.sp = 0x01F00000u; g_entry.r[29][0] = sxd(g_entry.sp);
+                g_ram[0][g_obj + 8u] = 9u;
+                for (uint32_t off : {0x134u, 0x13Cu, 0x154u, 0x158u}) put32(g_ram[0], g_cls + off, kArena + 0x400u);
+            }
             std::memcpy(g_ram[1], g_ram[0], PS2_RAM_SIZE);
-            double ns[2];
-            for (int rep = 0; rep < 2; ++rep)
+            double ns[2] = {1e30, 1e30}; // the best of 7 alternating rounds a side (the host is shared: the minimum is the least noisy)
+            for (int rep = 0; rep < 7; ++rep)
                 for (int side = 0; side < 2; ++side)
                 {
                     Body f = side ? newB[b.fn] : oldB[b.fn];
                     const auto t0 = std::chrono::steady_clock::now();
-                    for (int i = 0; i < iters; ++i) { log.clear(); runSide(side, f, c, log); }
-                    ns[side] = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count() / iters;
+                    for (int i = 0; i < iters / 4; ++i) { log.clear(); runSide(side, f, c, log); }
+                    ns[side] = std::min(ns[side], std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count() / (iters / 4));
                 }
             std::printf("BENCH %s old %.1f new %.1f ns a call (instant callees; the same world every call)\n", b.name, ns[0], ns[1]);
         }

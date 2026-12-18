@@ -202,8 +202,8 @@ namespace node_quat_pos
     // GetCharacterClassNodeQuaternionPos), on the game thread.
     bool coreReady(const PS2Runtime *runtime)
     {
-        if (sotc_decomp::guestFunction(runtime, kSelf) != &get || !sotc_decomp::hotList44On() || !sotc_decomp::switchOn(sotc_decomp::kGeo126) ||
-            sotc_decomp::onWorkerLane(runtime))
+        if (!sotc_decomp::hotList44On() || !sotc_decomp::switchOn(sotc_decomp::kGeo126) || sotc_decomp::onWorkerLane(runtime) ||
+            sotc_decomp::guestFunction(runtime, kSelf) != &get)
             return false;
         const PS2Runtime::RecompiledFunction cc = sotc_decomp::guestFunction(runtime, kCharaClass);
         if (!(cc == &dc2::entryCharacterClassSw || cc == &dc2::entryCharacterClass || (cc != nullptr && d1::aliasOf(cc) == &dc2::entryCharacterClass) ||
