@@ -2,39 +2,43 @@
 // on the registers and memory, in order (docs/decomp_nb15.md). decomp_nodeinterp.cpp runs it where T2d's native core declines (or
 // T2b is off); it replaced the recompiled function.
 //
-// Exact by construction: every operation is the runtime's own (PS2_VMUL / PS2_VADD / PS2_VSUB on the VU0 lanes, FPU_MUL_S /
+// Exact by construction: every operation is the rt's own (PS2_VMUL / PS2_VADD / PS2_VSUB on the VU0 lanes, FPU_MUL_S /
 // FPU_ADD_S / FPU_SUB_S / ps2FpuDivide / FPU_CVT_W_S / FPU_C_OLE_S / ps2VuRsqrt, the guest memory macros), the ones the generated
 // code used (the generator's K forms are the plain forms: ps2VuOperand is idempotent), applied to the context's registers as the
-// instruction does: 64-bit writes keep a GPR's high half, lq / sq / qmfc2 / qmtc2 / movz move all 128 bits (the runtime's movz),
+// instruction does: 64-bit writes keep a GPR's high half, lq / sq / qmfc2 / qmtc2 / movz move all 128 bits (the rt's movz),
 // mult writes hi / lo, the condition bit of fcr31, the VU0 status and Q. The relocation sites (the lui / imm pairs at 0x10bb380 /
 // 384, the axes' 3f0 / 3fc, 4c8 / 4f0, 550 / 558, 5a8 / 5b0, 648 / 650: constant in the ELF; the motion objects' 3b4 / 3b8,
 // 3c0 / 530, 538 / 53c: written by the game's loader, docs/nb1_linked.txt) and the nine jal words are read from the live code
 // words, as the recompiled code read them. The two callees (0x1283d0, memset; 0x1bbda8,
 // SetQuaternionByAxisRotateVWithNoRegularize: in the ELF, none linker-written) are called with their jal's return address and the
 // frame's sp; everything after a call is read back from the context. Not kept: the recompiled loop's dispatch checkpoint
-// (0x10bb798), a preemption point (natives run whole), and ctx->pc inside (the caller's returnTo sets it).
+// (0x10bb798), a preemption point (natives run whole), and c->pc inside (the caller's returnTo sets it).
 //
 // tools/nb15_nodecheck.py interprets the function's own instructions from the ELF and runs this header compiled for the host
 // (-DNODEINTERP_HOST_TEST, the real ps2_runtime_macros.h, the game thread's floating-point mode) on the same inputs: every call's
 // registers and memory, the registers and memory at the end, compared bit for bit.
+// Round NB43 (docs/decomp_nb43.md): re-spelt as host C++ by tools/nb43_respell.py (block_access.h's loads / stores, Ps2Gpr*, the FPU /
+// VU0 macros as their expansions, the code addresses as kNi plus offsets): the same machine code (tools/nb43_nodeinterp_same.py).
 #pragma once
 
 #include <cstdint>
 #include <cstring>
 #include <initializer_list>
 #include "ps2_runtime_macros.h"
+#include "block_access.h"
 #ifndef NODEINTERP_HOST_TEST
 #include "sotc_decomp.h"
 #endif
 
 namespace nodeinterp_exact
 {
+    constexpr uint32_t kNi = 0x010BB258u; // CalcNodeInterp: the code addresses below are offsets from it
 #ifdef NODEINTERP_HOST_TEST
-    void callGuest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t target, uint32_t ra, uint32_t sp); // the check's stubs
-    inline uint32_t codeWord(const uint8_t *rdram, uint32_t at)
+    void callGuest(uint8_t *block, R5900Context *c, PS2Runtime *rt, uint32_t target, uint32_t ra, uint32_t sp); // the check's stubs
+    inline uint32_t codeWord(const uint8_t *block, uint32_t at)
     {
         uint32_t v;
-        std::memcpy(&v, rdram + (at & 0x01FFFFFFu), 4);
+        std::memcpy(&v, block + (at & 0x01FFFFFFu), 4);
         return v;
     }
 #else
@@ -54,53 +58,53 @@ namespace nodeinterp_exact
     // vadd.xyz d, d, t3.
     inline void qmul(V *f, V &acc, int d, int a, int b, int t1, int t2, int t3)
     {
-        f[d] = PS2_VMUL(f[a], f[b]);
-        f[d] = put<1, 0, 0, 0>(f[d], PS2_VADD(f[d], bc<1>(f[d])));
-        f[d] = put<1, 0, 0, 0>(f[d], PS2_VADD(f[d], bc<2>(f[d])));
-        f[d] = put<0, 0, 0, 1>(f[d], PS2_VSUB(f[d], bc<0>(f[d])));
-        f[t1] = put<1, 1, 1, 0>(f[t1], PS2_VMUL(f[b], bc<3>(f[a])));
-        f[t2] = put<1, 1, 1, 0>(f[t2], PS2_VMUL(f[a], bc<3>(f[b])));
-        acc = put<1, 1, 1, 0>(acc, PS2_VMUL(yzx(f[b]), zxy(f[a])));
-        f[t3] = put<1, 1, 1, 0>(f[t3], PS2_VSUB(acc, PS2_VMUL(yzx(f[a]), zxy(f[b]))));
-        f[d] = put<1, 1, 1, 0>(f[d], PS2_VADD(f[t1], f[t2]));
-        f[d] = put<1, 1, 1, 0>(f[d], PS2_VADD(f[d], f[t3]));
+        f[d] = ps2VuMul(f[a], f[b]);
+        f[d] = put<1, 0, 0, 0>(f[d], ps2VuAdd(f[d], bc<1>(f[d])));
+        f[d] = put<1, 0, 0, 0>(f[d], ps2VuAdd(f[d], bc<2>(f[d])));
+        f[d] = put<0, 0, 0, 1>(f[d], ps2VuSub(f[d], bc<0>(f[d])));
+        f[t1] = put<1, 1, 1, 0>(f[t1], ps2VuMul(f[b], bc<3>(f[a])));
+        f[t2] = put<1, 1, 1, 0>(f[t2], ps2VuMul(f[a], bc<3>(f[b])));
+        acc = put<1, 1, 1, 0>(acc, ps2VuMul(yzx(f[b]), zxy(f[a])));
+        f[t3] = put<1, 1, 1, 0>(f[t3], ps2VuSub(acc, ps2VuMul(yzx(f[a]), zxy(f[b]))));
+        f[d] = put<1, 1, 1, 0>(f[d], ps2VuAdd(f[t1], f[t2]));
+        f[d] = put<1, 1, 1, 0>(f[d], ps2VuAdd(f[d], f[t3]));
     }
     // vf15.x = the 4-lane dot of vf14 and vf15 (vmul.xyzw vf15, vf14, vf15|vf14; vaddy.x / vaddz.x / vaddw.x vf15).
     inline void dot15(V *f, V with)
     {
-        f[15] = PS2_VMUL(f[14], with);
-        f[15] = put<1, 0, 0, 0>(f[15], PS2_VADD(f[15], bc<1>(f[15])));
-        f[15] = put<1, 0, 0, 0>(f[15], PS2_VADD(f[15], bc<2>(f[15])));
-        f[15] = put<1, 0, 0, 0>(f[15], PS2_VADD(f[15], bc<3>(f[15])));
+        f[15] = ps2VuMul(f[14], with);
+        f[15] = put<1, 0, 0, 0>(f[15], ps2VuAdd(f[15], bc<1>(f[15])));
+        f[15] = put<1, 0, 0, 0>(f[15], ps2VuAdd(f[15], bc<2>(f[15])));
+        f[15] = put<1, 0, 0, 0>(f[15], ps2VuAdd(f[15], bc<3>(f[15])));
     }
 
-    inline void run(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    inline void run(uint8_t *block, R5900Context *c, PS2Runtime *rt)
     {
-#define NI_U(n) GPR_U32(ctx, n)
-#define NI_S(n, v) SET_GPR_S32(ctx, n, (v))
-#define NI_D(n, v) SET_GPR_U64(ctx, n, (v))
-#define NI_Q(n) GPR_U64(ctx, n)
-        V *vf = ctx->vu0_vf;
-        V &acc = ctx->vu0_acc;
-        __m128i *gr = ctx->r;
-        float *f = ctx->f;
-        uint32_t &fcr = ctx->fcr31;
+#define NI_U(n) ((n == 0) ? 0U : Ps2GprU32(c, n))
+#define NI_S(n, v) Ps2SetGpr64(c, n, block_access::sext32((v)))
+#define NI_D(n, v) Ps2SetGpr64(c, n, static_cast<uint64_t>((v)))
+#define NI_Q(n) ((n == 0) ? 0ULL : Ps2GprU64(c, n))
+        V *vf = c->vu0_vf;
+        V &acc = c->vu0_acc;
+        __m128i *gr = c->r;
+        float *f = c->f;
+        uint32_t &fcr = c->fcr31;
         auto fbits = [&](int n) { uint32_t b; std::memcpy(&b, &f[n], 4); return b; };
         auto setf = [&](int n, uint32_t b) { std::memcpy(&f[n], &b, 4); };
-        auto lw = [&](uint32_t a) { return READ32(a); };
-        auto ld = [&](uint32_t a) { return READ64(a); };
-        auto sd = [&](uint32_t a, uint64_t v) { WRITE64(a, v); };
+        auto lw = [&](uint32_t a) { return BLOCK_LOAD(uint32_t, read32, a, block, c, rt); };
+        auto ld = [&](uint32_t a) { return BLOCK_LOAD(uint64_t, read64, a, block, c, rt); };
+        auto sd = [&](uint32_t a, uint64_t v) { BLOCK_STORE(uint64_t, write64, "WRITE64", a, v, block, c, rt); };
         auto lwc1 = [&](int n, uint32_t a) { setf(n, lw(a)); };
-        auto swc1 = [&](int n, uint32_t a) { WRITE32(a, fbits(n)); };
-        auto lq = [&](int n, uint32_t a) { gr[n] = READ128(a); };
-        auto sq = [&](int n, uint32_t a) { WRITE128(a, gr[n]); };
-        auto lqc2 = [&](int n, uint32_t a) { vf[n] = _mm_castsi128_ps(READ128(a)); };
-        auto sqc2 = [&](int n, uint32_t a) { WRITE128(a, _mm_castps_si128(vf[n])); };
-        auto lui = [&](int n, uint32_t site) { NI_S(n, (codeWord(rdram, site) & 0xFFFFu) << 16); };
-        auto imm = [&](uint32_t site) { return static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(codeWord(rdram, site) & 0xFFFFu))); };
-        auto cvtw = [&](int d, int s) { const int32_t t = FPU_CVT_W_S(f[s]); std::memcpy(&f[d], &t, 4); };
+        auto swc1 = [&](int n, uint32_t a) { BLOCK_STORE(uint32_t, write32, "WRITE32", a, fbits(n), block, c, rt); };
+        auto lq = [&](int n, uint32_t a) { gr[n] = BLOCK_LOAD(__m128i, read128, (uint32_t)(a) & ~0xFu, block, c, rt); };
+        auto sq = [&](int n, uint32_t a) { BLOCK_STORE(__m128i, write128, "WRITE128", (uint32_t)(a) & ~0xFu, gr[n], block, c, rt); };
+        auto lqc2 = [&](int n, uint32_t a) { vf[n] = _mm_castsi128_ps(BLOCK_LOAD(__m128i, read128, (uint32_t)(a) & ~0xFu, block, c, rt)); };
+        auto sqc2 = [&](int n, uint32_t a) { BLOCK_STORE(__m128i, write128, "WRITE128", (uint32_t)(a) & ~0xFu, _mm_castps_si128(vf[n]), block, c, rt); };
+        auto lui = [&](int n, uint32_t site) { NI_S(n, (codeWord(block, site) & 0xFFFFu) << 16); };
+        auto imm = [&](uint32_t site) { return static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(codeWord(block, site) & 0xFFFFu))); };
+        auto cvtw = [&](int d, int s) { const int32_t t = ps2FpuConvertToWord(static_cast<float>(f[s])); std::memcpy(&f[d], &t, 4); };
         auto sra16 = [&](int d, int s) { NI_S(d, static_cast<uint32_t>(static_cast<int32_t>(NI_U(s)) >> 16)); };
-        auto jal = [&](uint32_t site) { callGuest(rdram, ctx, runtime, (codeWord(rdram, site) & 0x03FFFFFFu) << 2, site + 8u, NI_U(29)); };
+        auto jal = [&](uint32_t site) { callGuest(block, c, rt, (codeWord(block, site) & 0x03FFFFFFu) << 2, site + 8u, NI_U(29)); };
         auto clt = [&](bool c) { fcr = c ? (fcr | 0x800000u) : (fcr & ~0x800000u); };
         auto fconst = [&](int n, uint32_t bits) { NI_S(1, bits); setf(n, bits); }; // lui at (ori); mtc1 at, f[n]
         auto shl16 = [&](int d, uint32_t v) { NI_S(d, v << 16); };
@@ -117,8 +121,8 @@ namespace nodeinterp_exact
         for (int r : {17, 18, 20, 22, 23, 30, 31})
             sd(sp + (r == 30 ? 0xB0u : r == 31 ? 0xB8u : 0x78u + 8u * static_cast<uint32_t>(r - 17)), NI_Q(r));
         swc1(21, sp + 0xC8u), swc1(20, sp + 0xC0u);
-        NI_S(6, READ8(NI_U(4) + 8u));
-        f[22] = FPU_MOV_S(f[12]);
+        NI_S(6, BLOCK_LOAD(uint8_t, read8, NI_U(4) + 8u, block, c, rt));
+        f[22] = static_cast<float>(f[12]);
         if (NI_Q(6) != NI_Q(2))
         {
             NI_S(2, 0x16u);
@@ -126,7 +130,7 @@ namespace nodeinterp_exact
             NI_D(2, NI_Q(6) ^ NI_Q(2));
             NI_D(19, 0u);
             if (NI_Q(2) == 0u)
-                gr[19] = gr[3]; // movz: the runtime moves the whole register
+                gr[19] = gr[3]; // movz: the rt moves the whole register
         }
         uint32_t s3 = NI_U(19);
         setf(3, 0x47000000u);
@@ -135,9 +139,9 @@ namespace nodeinterp_exact
         NI_D(5, 0u);
         fconst(2, 0x40490FDAu);
         NI_S(6, 0x10u);
-        f[1] = FPU_MUL_S(f[1], f[3]);
+        f[1] = PS2X_FPU_OUT(static_cast<float>(f[1]) * static_cast<float>(f[3]));
         lwc1(0, s3 + 0x440u);
-        f[0] = FPU_MUL_S(f[0], f[3]);
+        f[0] = PS2X_FPU_OUT(static_cast<float>(f[0]) * static_cast<float>(f[3]));
         f[1] = ps2FpuDivide(fcr, f[1], f[2]);
         f[0] = ps2FpuDivide(fcr, f[0], f[2]);
         cvtw(2, 1);
@@ -146,7 +150,7 @@ namespace nodeinterp_exact
         cvtw(1, 0);
         shl16(3, fbits(1));
         sra16(17, 3);
-        jal(0x010BB324u); // memset(sp, 0, 16)
+        jal(kNi + 0xCCu); // memset(sp, 0, 16)
         // 0x10bb32c: the identity at sp, the root's position / rotation, the class's motion object
         fconst(0, 0x3F800000u);
         NI_S(5, NI_U(16) + 8u);
@@ -168,10 +172,10 @@ namespace nodeinterp_exact
         else
             NI_S(4, lw(NI_U(2)));
         bool none = NI_Q(4) == 0u;
-        lui(2, 0x010BB380u);
+        lui(2, kNi + 0x128u);
         if (!none)
         {
-            NI_S(3, lw(NI_U(2) + imm(0x010BB384u)));
+            NI_S(3, lw(NI_U(2) + imm(kNi + 0x12Cu)));
             none = NI_Q(4) == NI_Q(3);
             NI_S(2, NI_U(7) >> 18);
             if (!none)
@@ -181,21 +185,21 @@ namespace nodeinterp_exact
                 NI_S(4, lw(NI_U(4) + 0x10u));
                 NI_S(3, lw(NI_U(5) + 0xCu));
                 const int64_t p = static_cast<int64_t>(static_cast<int32_t>(NI_U(2))) * static_cast<int32_t>(NI_U(3));
-                ctx->lo = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(p)));
-                ctx->hi = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(p >> 32)));
+                c->lo = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(p)));
+                c->hi = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(p >> 32)));
                 NI_S(2, static_cast<uint32_t>(p));
                 NI_S(4, NI_U(4) + NI_U(2));
             }
         }
         if (none)
             NI_D(4, 0u);
-        lui(2, 0x010BB3B4u);
-        NI_S(3, lw(NI_U(2) + imm(0x010BB3B8u)));
+        lui(2, kNi + 0x15Cu);
+        NI_S(3, lw(NI_U(2) + imm(kNi + 0x160u)));
         if (NI_Q(4) == NI_Q(3))
         {
             // kind A: the y offset turned into the position, the rotation turned
             NI_S(18, NI_U(29) + 0x30u), NI_D(5, 0u), NI_D(4, NI_Q(18)), NI_S(6, 0x10u);
-            jal(0x010BB3D0u); // memset(sp + 0x30, 0, 16)
+            jal(kNi + 0x178u); // memset(sp + 0x30, 0, 16)
             s3 = NI_U(19);
             uint32_t fsp = NI_U(29);
             lwc1(0, s3 + 0x6D4u);
@@ -204,37 +208,37 @@ namespace nodeinterp_exact
             swc1(0, fsp + 0x34u);
             shl16(5, NI_U(5));
             sd(fsp + 0x28u, NI_Q(2));
-            lui(6, 0x010BB3F0u);
+            lui(6, kNi + 0x198u);
             NI_D(2, ld(fsp + 0x30u));
             sra16(5, 5);
-            NI_S(6, NI_U(6) + imm(0x010BB3FCu));
+            NI_S(6, NI_U(6) + imm(kNi + 0x1A4u));
             NI_D(4, NI_Q(18));
             sd(fsp + 0x20u, NI_Q(2));
             NI_S(16, s3 + 0x80u);
             NI_S(17, lw(s3 + 0x13Cu));
-            jal(0x010BB40Cu); // the frame quaternion at sp + 0x30
+            jal(kNi + 0x1B4u); // the frame quaternion at sp + 0x30
             s3 = NI_U(19);
             qstep(17, 18, 16);
             fsp = NI_U(29);
             NI_S(3, fsp + 0x10u);
             NI_S(2, fsp + 0x20u);
             lqc2(8, NI_U(2));
-            vf[12] = put<1, 1, 1, 0>(vf[12], PS2_VADD(vf[0], bc<3>(vf[0])));
+            vf[12] = put<1, 1, 1, 0>(vf[12], ps2VuAdd(vf[0], bc<3>(vf[0])));
             lqc2(11, NI_U(16));
             for (int r : {14, 15, 16})
                 vf[r] = put<0, 0, 0, 1>(vf[r], _mm_shuffle_ps(vf[0], vf[0], _MM_SHUFFLE(0, 3, 2, 1)));
-            acc = put<1, 1, 1, 0>(acc, PS2_VMUL(yzx(vf[11]), zxy(vf[12])));
-            vf[11] = put<1, 1, 1, 0>(vf[11], PS2_VADD(acc, PS2_VMUL(vf[0], vf[0])));
-            vf[10] = put<1, 1, 1, 0>(vf[10], PS2_VADD(acc, PS2_VMUL(vf[11], vf[12])));
-            vf[13] = put<1, 1, 1, 0>(vf[13], PS2_VMUL(vf[11], vf[10]));
-            acc = put<1, 1, 1, 0>(acc, PS2_VMUL(yzx(vf[11]), zxy(vf[10])));
-            vf[15] = put<1, 1, 1, 0>(vf[15], PS2_VADD(acc, PS2_VMUL(vf[10], bc<3>(vf[11]))));
-            vf[16] = put<1, 1, 1, 0>(vf[16], PS2_VSUB(acc, PS2_VMUL(vf[10], bc<3>(vf[11]))));
-            acc = put<1, 1, 1, 0>(acc, PS2_VMUL(yzx(vf[13]), zxy(vf[12])));
-            vf[17] = put<1, 1, 1, 0>(vf[17], PS2_VADD(acc, PS2_VMUL(vf[13], vf[12])));
-            acc = put<1, 1, 1, 0>(acc, PS2_VMUL(yzx(vf[15]), zxy(vf[12])));
-            vf[15] = put<1, 1, 1, 0>(vf[15], PS2_VADD(acc, PS2_VMUL(vf[0], vf[0])));
-            vf[14] = put<1, 1, 1, 0>(vf[14], PS2_VSUB(vf[12], vf[17]));
+            acc = put<1, 1, 1, 0>(acc, ps2VuMul(yzx(vf[11]), zxy(vf[12])));
+            vf[11] = put<1, 1, 1, 0>(vf[11], ps2VuAdd(acc, ps2VuMul(vf[0], vf[0])));
+            vf[10] = put<1, 1, 1, 0>(vf[10], ps2VuAdd(acc, ps2VuMul(vf[11], vf[12])));
+            vf[13] = put<1, 1, 1, 0>(vf[13], ps2VuMul(vf[11], vf[10]));
+            acc = put<1, 1, 1, 0>(acc, ps2VuMul(yzx(vf[11]), zxy(vf[10])));
+            vf[15] = put<1, 1, 1, 0>(vf[15], ps2VuAdd(acc, ps2VuMul(vf[10], bc<3>(vf[11]))));
+            vf[16] = put<1, 1, 1, 0>(vf[16], ps2VuSub(acc, ps2VuMul(vf[10], bc<3>(vf[11]))));
+            acc = put<1, 1, 1, 0>(acc, ps2VuMul(yzx(vf[13]), zxy(vf[12])));
+            vf[17] = put<1, 1, 1, 0>(vf[17], ps2VuAdd(acc, ps2VuMul(vf[13], vf[12])));
+            acc = put<1, 1, 1, 0>(acc, ps2VuMul(yzx(vf[15]), zxy(vf[12])));
+            vf[15] = put<1, 1, 1, 0>(vf[15], ps2VuAdd(acc, ps2VuMul(vf[0], vf[0])));
+            vf[14] = put<1, 1, 1, 0>(vf[14], ps2VuSub(vf[12], vf[17]));
             vf[17] = put<0, 1, 1, 0>(vf[17], vf[14]);
             vf[14] = put<0, 1, 0, 0>(vf[14], vf[16]);
             vf[16] = put<0, 1, 0, 0>(vf[16], vf[15]);
@@ -242,67 +246,67 @@ namespace nodeinterp_exact
             vf[14] = put<0, 0, 1, 0>(vf[14], vf[15]);
             vf[15] = put<0, 0, 1, 0>(vf[15], vf[16]);
             vf[16] = put<0, 0, 1, 0>(vf[16], vf[17]);
-            acc = PS2_VMUL(vf[14], bc<0>(vf[8]));
-            acc = PS2_VADD(acc, PS2_VMUL(vf[15], bc<1>(vf[8])));
-            acc = PS2_VADD(acc, PS2_VMUL(vf[16], bc<2>(vf[8])));
-            vf[10] = PS2_VADD(acc, PS2_VMUL(vf[0], bc<3>(vf[8])));
+            acc = ps2VuMul(vf[14], bc<0>(vf[8]));
+            acc = ps2VuAdd(acc, ps2VuMul(vf[15], bc<1>(vf[8])));
+            acc = ps2VuAdd(acc, ps2VuMul(vf[16], bc<2>(vf[8])));
+            vf[10] = ps2VuAdd(acc, ps2VuMul(vf[0], bc<3>(vf[8])));
             sqc2(10, NI_U(3));
             // the offset added to the position (+0x40 / +0x48; +0x44 less the turned y offset's), the q(-angle) at sp
-            lui(6, 0x010BB4C8u);
+            lui(6, kNi + 0x270u);
             lwc1(0, fsp + 0x10u);
             NI_S(5, 0u - NI_U(20));
             lwc1(1, s3 + 0x40u);
             shl16(5, NI_U(5));
             lwc1(2, s3 + 0x48u);
             sra16(5, 5);
-            f[1] = FPU_ADD_S(f[1], f[0]);
+            f[1] = ps2FpuAdd(f[1], f[0]);
             lwc1(3, s3 + 0x6D4u);
             lwc1(4, s3 + 0x44u);
-            NI_S(6, NI_U(6) + imm(0x010BB4F0u));
+            NI_S(6, NI_U(6) + imm(kNi + 0x298u));
             NI_S(4, fsp + 0x40u);
             NI_D(17, NI_Q(29)), NI_D(16, NI_Q(29));
             swc1(1, s3 + 0x40u);
             lwc1(0, fsp + 0x18u);
-            f[2] = FPU_ADD_S(f[2], f[0]);
+            f[2] = ps2FpuAdd(f[2], f[0]);
             swc1(2, s3 + 0x48u);
             lwc1(0, fsp + 0x14u);
-            f[3] = FPU_SUB_S(f[3], f[0]);
-            f[4] = FPU_SUB_S(f[4], f[3]);
+            f[3] = ps2FpuSub(f[3], f[0]);
+            f[4] = ps2FpuSub(f[4], f[3]);
             swc1(4, s3 + 0x44u);
-            jal(0x010BB51Cu);
+            jal(kNi + 0x2C4u);
             NI_S(2, NI_U(29) + 0x40u);
             qstep(16, 2, 17);
             NI_S(6, lw(NI_U(19) + 0x13Cu));
         }
         else
         {
-            lui(2, 0x010BB3C0u); // (bnel's delay slot)
-            NI_S(3, lw(NI_U(2) + imm(0x010BB530u)));
+            lui(2, kNi + 0x168u); // (bnel's delay slot)
+            NI_S(3, lw(NI_U(2) + imm(kNi + 0x2D8u)));
             const bool kindB = NI_Q(4) == NI_Q(3);
-            lui(2, 0x010BB538u);
+            lui(2, kNi + 0x2E0u);
             if (!kindB)
             {
-                NI_S(3, lw(NI_U(2) + imm(0x010BB53Cu)));
+                NI_S(3, lw(NI_U(2) + imm(kNi + 0x2E4u)));
                 const bool kindC = NI_Q(4) == NI_Q(3);
                 NI_S(5, 0u - NI_U(20));
-                uint32_t ax = 0x010BB648u, site = 0x010BB660u;
+                uint32_t ax = kNi + 0x3F0u, site = kNi + 0x408u;
                 if (kindC)
                 {
                     // C: q(-angle(+0x440), the first axis) at sp + 0x10, into sp; then the D step; then +0x80 = root x sp
                     NI_S(5, 0u - NI_U(17));
                     NI_D(17, NI_Q(29));
-                    lui(6, 0x010BB550u);
+                    lui(6, kNi + 0x2F8u);
                     shl16(5, NI_U(5));
-                    NI_S(6, NI_U(6) + imm(0x010BB558u));
+                    NI_S(6, NI_U(6) + imm(kNi + 0x300u));
                     sra16(5, 5);
                     NI_S(4, NI_U(29) + 0x10u);
                     NI_D(16, NI_Q(29));
-                    jal(0x010BB564u);
+                    jal(kNi + 0x30Cu);
                     NI_S(2, NI_U(29) + 0x10u);
                     qstep(16, 2, 17);
                     NI_S(5, 0u - NI_U(20));
-                    ax = 0x010BB5A8u;
-                    site = 0x010BB5C0u;
+                    ax = kNi + 0x350u;
+                    site = kNi + 0x368u;
                 }
                 lui(6, ax);
                 shl16(5, NI_U(5));
@@ -329,7 +333,7 @@ namespace nodeinterp_exact
         NI_D(23, NI_Q(6));
         fconst(0, 0x3F800000u);
         NI_S(2, lw(s3 + 0x358u));
-        clt(FPU_C_OLE_S(f[0], f[21]));
+        clt((ps2FpuCompareKey(static_cast<float>(f[0])) <= ps2FpuCompareKey(static_cast<float>(f[21]))));
         NI_S(18, lw(s3 + 0x2D0u));
         NI_S(30, lw(NI_U(2) + 4u));
         NI_S(16, lw(s3 + 0x2DCu));
@@ -346,7 +350,7 @@ namespace nodeinterp_exact
         if (fcr & 0x800000u)
         {
             // weight >= 1: out = the motion's rotation (a root's turned); v0 0
-            WRITE32(s3 + 0x340u, NI_U(16));
+            BLOCK_STORE(uint32_t, write32, "WRITE32", s3 + 0x340u, NI_U(16), block, c, rt);
             NI_D(7, 0u);
             for (bool more = static_cast<int32_t>(NI_U(30)) > 0; more;)
             {
@@ -371,8 +375,8 @@ namespace nodeinterp_exact
             // (1 - w)), the shorter way; v0 1
             NI_S(2, lw(s3 + 0x2E0u));
             NI_D(7, 0u);
-            WRITE8(s3 + 0x533u, 0u);
-            WRITE32(s3 + 0x340u, NI_U(2));
+            BLOCK_STORE(uint8_t, write8, "WRITE8", s3 + 0x533u, 0u, block, c, rt);
+            BLOCK_STORE(uint32_t, write32, "WRITE32", s3 + 0x340u, NI_U(2), block, c, rt);
             NI_D(17, NI_Q(2));
             for (;;)
             {
@@ -392,7 +396,7 @@ namespace nodeinterp_exact
                 {
                     rootTimesQ(17);
                     s3 = NI_U(19);
-                    NI_S(2, static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(READ8(s3 + 0xA29u)))));
+                    NI_S(2, static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(BLOCK_LOAD(uint8_t, read8, s3 + 0xA29u, block, c, rt)))));
                     NI_S(20, fsp + 0x10u);
                     if (NI_Q(2) != 0u)
                     {
@@ -400,34 +404,34 @@ namespace nodeinterp_exact
                         lwc1(20, s3 + 0xA60u);
                         fconst(2, 0x47000000u);
                         NI_S(21, s3 + 0xA50u);
-                        f[0] = FPU_MUL_S(f[20], f[22]);
+                        f[0] = PS2X_FPU_OUT(static_cast<float>(f[20]) * static_cast<float>(f[22]));
                         fconst(1, 0x40490FDAu);
                         NI_D(4, NI_Q(20)), NI_D(6, NI_Q(21));
                         sq(7, fsp + 0x60u);
-                        f[0] = FPU_MUL_SF(f[0], f[2]);
+                        f[0] = (static_cast<float>(f[0]) * static_cast<float>(f[2]));
                         f[0] = ps2FpuDivide(fcr, f[0], f[1]);
                         cvtw(1, 0);
                         shl16(5, fbits(1));
                         sra16(5, 5);
-                        jal(0x010BB858u);
+                        jal(kNi + 0x600u);
                         qstep(20, 16, 16);
                         fconst(0, 0x3F800000u);
                         setf(1, 0u);
-                        f[0] = FPU_SUB_S(f[0], f[21]);
+                        f[0] = ps2FpuSub(f[0], f[21]);
                         fconst(2, 0x47400000u);
-                        clt(FPU_C_OLT_S(f[20], f[1]));
+                        clt((ps2FpuCompareKey(static_cast<float>(f[20])) < ps2FpuCompareKey(static_cast<float>(f[1]))));
                         lq(7, NI_U(29) + 0x60u);
-                        f[0] = FPU_NEG_S(f[0]);
+                        f[0] = (-static_cast<float>(f[0]));
                         const bool neg = (fcr & 0x800000u) != 0u;
-                        f[0] = FPU_MUL_S(f[0], f[2]);
+                        f[0] = PS2X_FPU_OUT(static_cast<float>(f[0]) * static_cast<float>(f[2]));
                         if (neg)
-                            f[0] = FPU_NEG_S(f[0]);
+                            f[0] = (-static_cast<float>(f[0]));
                         cvtw(1, 0);
                         shl16(2, fbits(1));
                         sra16(5, 2);
                         NI_D(6, NI_Q(21)), NI_D(4, NI_Q(20));
                         sq(7, NI_U(29) + 0x60u);
-                        jal(0x010BB8DCu);
+                        jal(kNi + 0x684u);
                         qstep(20, 17, 17);
                         lq(7, NI_U(29) + 0x60u);
                     }
@@ -450,21 +454,21 @@ namespace nodeinterp_exact
                     NI_S(3, fbits(0));
                     lqc2(5, NI_U(4));
                     vf[6] = _mm_castsi128_ps(gr[3]); // qmtc2
-                    vf[5] = PS2_VMUL(vf[5], bc<0>(vf[6]));
+                    vf[5] = ps2VuMul(vf[5], bc<0>(vf[6]));
                     sqc2(5, NI_U(4));
                 }
                 NI_S(8, fbits(21));
                 vf[7] = _mm_castsi128_ps(gr[8]);
                 lqc2(5, NI_U(17));
                 lqc2(6, NI_U(4));
-                vf[8] = put<0, 0, 0, 1>(vf[8], PS2_VSUB(vf[0], bc<0>(vf[7])));
-                acc = PS2_VMUL(vf[5], bc<0>(vf[7]));
-                vf[9] = PS2_VADD(acc, PS2_VMUL(vf[6], bc<3>(vf[8])));
+                vf[8] = put<0, 0, 0, 1>(vf[8], ps2VuSub(vf[0], bc<0>(vf[7])));
+                acc = ps2VuMul(vf[5], bc<0>(vf[7]));
+                vf[9] = ps2VuAdd(acc, ps2VuMul(vf[6], bc<3>(vf[8])));
                 sqc2(9, NI_U(16));
                 lqc2(14, NI_U(16));
                 dot15(vf, vf[14]);
-                ctx->vu0_q = ps2VuRsqrt(ctx->vu0_status, _mm_cvtss_f32(bc<3>(vf[0])), _mm_cvtss_f32(vf[15]));
-                vf[15] = PS2_VMUL(vf[14], _mm_set1_ps(ctx->vu0_q));
+                c->vu0_q = ps2VuRsqrt(c->vu0_status, _mm_cvtss_f32(bc<3>(vf[0])), _mm_cvtss_f32(vf[15]));
+                vf[15] = ps2VuMul(vf[14], _mm_set1_ps(c->vu0_q));
                 sqc2(15, NI_U(16));
                 NI_S(7, NI_U(7) + 1u), NI_S(17, NI_U(17) + 0x10u), NI_S(18, NI_U(18) + 0x10u);
                 NI_S(16, NI_U(16) + 0x10u), NI_S(22, NI_U(22) + 0x40u);

@@ -43,7 +43,7 @@ def setup(M, inc, files):
             '    inline bool switchOn(int) { return true; }\n}\n')
     open(os.path.join(inc, 'sotc_decomp.h'), 'w').write(OA.SOTC_DECOMP_STUB + base + getattr(M, 'DECOMP_EXTRA', ''))
     open(os.path.join(inc, 'd1_native.h'), 'w').write(H.d1_native())
-    for h in ('host_kit.h', 'struct_copy.h'):
+    for h in ('host_kit.h', 'struct_copy.h', 'block_access.h'):
         open(os.path.join(inc, h), 'w').write(open(os.path.join(WT, 'game/overrides', h)).read())
     for h, text in getattr(M, 'EXTRA_HEADERS', {}).items():
         open(os.path.join(inc, h), 'w').write(text)
