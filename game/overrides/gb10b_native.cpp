@@ -3,5 +3,7 @@
 // docs/gb10_removed.txt lists the bodies, game/runner_dead.txt their stubs). layout_clip.cpp calls modelClipSkin through its guest
 // slot (kClipSkin), so it reaches the native.
 #include "gb10_clipskin.h"
+#include "gb10_c3cc0.h"
 
 SOTC_REMADE(0x01098450u, modelClipSkin, gb10cs::modelClipSkin);
+SOTC_REMADE(0x010C3CC0u, manager_sub_010C3CC0, gb10k::jointPoints);
