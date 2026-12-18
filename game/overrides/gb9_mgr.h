@@ -142,6 +142,38 @@ namespace gb9m
             u.mt[i] = ps2VuOperand(ctx->vu0_vf[11 + i]);
     }
 
+    // Round PERF3 (docs/perf3.md): the edge loop's appends (0x108f858 at 0x108c3ac / 0x108c3d4) without the guest call, when the
+    // slot holds the native it would run (nb::manager_sub_0108F858, nb_native_11.cpp; appendNative: gb9_native.cpp, not on a worker
+    // shell) and both jal words name it (appendSites). The native's effect, written here: vertex i of buffer `in` (its +0x180,
+    // +0x480 and +0x600 vectors) copied after the last of buffer `out`, out's count + 1, and t0's upper half = the +0x600 vector's
+    // (its lq t0 / sq t0). Its byte accesses are the same as these lq / sq only for 16-aligned addresses inside main RAM (it
+    // masks, it does not drop the low bits): appendFits, else the call as before. Nothing else of the context is read by it or
+    // changed (its Entry checks pc and sets pc = ra): the registers the call wrote for it are written again before the next
+    // call and at the return, and nothing between reads them. A guest call per vertex saved: the context stores, the table
+    // lookup, and VU0's eight matrix rows and CLIP reloaded after it.
+    bool appendNative(PS2Runtime *runtime);
+    PS2_FORCE_INLINE bool appendSites(const Mem &m) { return m.jal(0x0108C3ACu) == 0x0108F858u && m.jal(0x0108C3D4u) == 0x0108F858u; }
+    PS2_FORCE_INLINE bool appendFits(uint32_t out, uint32_t in, uint32_t i, uint32_t n)
+    {
+        const uint32_t src = (i << 4) + in, dst = (n << 4) + out;
+        return ((out | in) & 0xFu) == 0u && out < 0x01FFF000u && in < 0x01FFF000u && src >= in && src < 0x01FFF000u && dst >= out &&
+               dst < 0x01FFF000u;
+    }
+    PS2_FORCE_INLINE bool appendHere(const Mem &m, R5900Context *ctx, uint32_t out, uint32_t in, uint32_t i)
+    {
+        const uint32_t n = m.u32(out + 0x780u);
+        if (!appendFits(out, in, i, n))
+            return false;
+        const uint32_t src = (i << 4) + in, dst = (n << 4) + out;
+        m.putq(dst + 0x180u, m.q(src + 0x180u));
+        m.putq(dst + 0x480u, m.q(src + 0x480u));
+        const __m128 q1 = m.q(src + 0x600u);
+        m.putq(dst + 0x600u, q1);
+        m.put32(out + 0x780u, n + 1u);
+        std::memcpy(reinterpret_cast<uint8_t *>(&ctx->r[8]) + 8, reinterpret_cast<const uint8_t *>(&q1) + 8, 8);
+        return true;
+    }
+
     inline void clipPolygon(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const Mem m{rdram, ctx, runtime};
@@ -162,6 +194,7 @@ namespace gb9m
         uint32_t fcr = ctx->fcr31;
         float f20, f21 = ctx->f[21];
         const float f22 = fl(0u);
+        const bool inl = appendSites(m) && appendNative(runtime); // (PERF3)
         auto call = [&](uint32_t site, uint64_t a0, uint64_t a1, uint64_t a2) __attribute__((always_inline))
         {
             SET_GPR_U64(ctx, 4, a0);
@@ -237,7 +270,8 @@ namespace gb9m
                     const uint32_t out = cl & mask;
                     if (out == 0u)
                     {
-                        call(0x0108C3ACu, sx(m.u32(sp + 4u)), sx(t0), s1);
+                        if (!inl || !appendHere(m, ctx, m.u32(sp + 4u), t0, static_cast<uint32_t>(s1)))
+                            call(0x0108C3ACu, sx(m.u32(sp + 4u)), sx(t0), s1);
                         t1 = m.u32(sp);
                     }
                     else
@@ -245,7 +279,8 @@ namespace gb9m
                         const uint32_t nb = 1u << (m.u32(static_cast<uint32_t>(s4)) & 31u);
                         if (out == nb)
                         {
-                            call(0x0108C3D4u, sx(m.u32(sp + 4u)), sx(t0), s1);
+                            if (!inl || !appendHere(m, ctx, m.u32(sp + 4u), t0, static_cast<uint32_t>(s1)))
+                                call(0x0108C3D4u, sx(m.u32(sp + 4u)), sx(t0), s1);
                             const uint32_t t3 = m.u32(sp + 4u);
                             float f0 = FPU_ADD_S(f21, f20);
                             const uint32_t b = m.u32(sp);
