@@ -20,7 +20,9 @@ check, hot order, builds, gates, docs) was done after the forks finished. Proof 
 | 8d496689 D2 | decomp_layout 326 | layout_geometry 105 |
 | c294486d C2 | nodeinterp_core.h 198 + nodeinterp_exact.h 136 + decomp_nodeinterp 7 | node_interp 23 |
 | fc42979c | tools/nb15_nodecheck.py, nb22_nodecheck.py (read the deleted node headers, could no longer run) | - |
-| HOTORDER | vita_hot_order.ld | renamed by tools/nb43kit/ldmap43.py |
+| d097a0d6 | layout_math.h's Mat4 assert (alignof 16) failed on the Vita (V is 8-aligned there) | asserts alignof(V); no code change |
+| 9e10d595 | - | close tools: ldmap43.py, gacount.py, objcmp.sh, postcall.py |
+| c199a5b9 | vita_hot_order.ld | 1 732 -> 1 708 lines (ldmap43.py: 37 stale, 13 renamed, 24 dropped; second pass 0 stale) |
 
 ### Reverted (not progress)
 
@@ -110,11 +112,27 @@ C1 and C2 compare with the loosened macros (section 2). The fork runs were on di
 
 ## 4. Build, gates, tree checks
 
-BUILDGATES
+buildA.sh, -j6, the PGO profile, oldlibs patchup (vitasdk unchanged):
+- nb43a: first try at fc42979c failed (2 errors: the Mat4 alignment assert above, in layout_simple / layout_geometry; the host
+  proofs never compile for the Vita); after d097a0d6: 0 errors, its nm gave the hot-order rename.
+- **nb43b**: synced at ee800901, 0 dirty. The round's build.
+
+Gates (nb43b): **0 errors, 0 overlap, 0 sp-based :128/:256 NEON accesses (of 1 845)**, room 0x1e000, **PS2X_VITA_RELA OFF**;
+art **13 of 13 byte-equal** to install-gp1.
+
+md5 (nb43-kit/md5s.txt):
+- nb43b.vpk 435aa5f510f57688f778e037251cf450
+- nb43b.elf b307a016cd2d476d6051c0f2ed891bd2
+- nb43b.eboot aaf35fdb313c6cf73e64b1aabc305903
+
+Tree checks (checks-b.out, ee800901, clean): nb_check 0 faults; co1_reach 0 wrong; nb11_retire --check 0 paths; gb1_reach --check
+0 of 238 reached. **No Vita3K boot** (lane-round rule). The kit's vita/ and src/ build dirs deleted after the md5s.
 
 ## 5. grand_total
 
-GRANDTOTAL
+**263 464 (nb42) -> 261 547: -1 917.** tools/grand_total.py --rev HEAD --runner build/runner at ee800901 (ram 62 160, ctx
+158 361, acc 26 383, mac 10 752, call 3 891). The marker drop is real code going (the seven files above, all with lower guest
+accesses and new object code); the reverted re-spellings (A2-A7, B2) are not in it.
 
 ## 6. Left
 
