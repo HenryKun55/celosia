@@ -47,8 +47,6 @@ namespace a7ad { void player_SetGripDamage(uint8_t *rdram, R5900Context *ctx, PS
 namespace a7ad { void setAttainmentObjAndOffset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace a7ad { void setGameFlagForGameObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace coll_plane { void modifiedEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); } // coll_plane.cpp (round NB39)
-namespace decomp_heap120 { void allocFn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_heap120 { void insertFn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_scriptvm2 { void getSCRCharaAIWorkPtr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_scriptvm2 { void getSCRDataCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_sym120 { void makeHash(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
