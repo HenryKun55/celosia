@@ -1390,26 +1390,6 @@ inline void GAMEUTIL_convert_from_lw_to_game_coord(gptr<S2746> p1)
     p1->f32_0008 = -x1;
 }
 
-// GAMEUTIL_get_difference_yaw_and_yaw (0x1080968)
-inline float GAMEUTIL_get_difference_yaw_and_yaw(float x1, float x2)
-{
-    float x3 = fin(x2) - fin(x1);
-    if (x3 < 0.0f)
-        x3 = -x3;
-    if (3.1415925f >= x3)
-        return x3;
-    return 6.283185f - x3;
-}
-
-// GAMEUTIL_get_difference_pitch_and_pitch (0x1080b08)
-inline float GAMEUTIL_get_difference_pitch_and_pitch(float x1, float x2)
-{
-    const float x3 = fin(x2) - fin(x1);
-    if (x3 < 0.0f)
-        return -x3;
-    return x3;
-}
-
 // GAMEUTIL_get_move_radi_from_pitch1_to_pitch2 (0x1080b90)
 inline float GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(float x1, float x2)
 {
@@ -1495,19 +1475,6 @@ inline float GAMEUTIL_get_dist_ratio_by_dist_squ(float x1, float x2, float x3)
     if (x4 * x4 <= x5)
         return 1.0f;
     return fdiv(fsqrt(x1) - x6, x4 - x6);
-}
-
-// GAMEUTIL_get_interp_value (0x1083828)
-inline float GAMEUTIL_get_interp_value(float x1, float x2, float x3)
-{
-    const float x4 = fin(x2);
-    const float x5 = fin(x1);
-    const float x6 = fin(x3);
-    if (x6 <= 0.0f)
-        return x2;
-    if (1.0f <= x6 || x5 == x4)
-        return x1;
-    return x6 * x5 + (1.0f - x6) * x4;
 }
 
 // GAMEUTIL_forward_timer_still_one_ratio_time_interp_ratio_cntrl (0x10842d0)
@@ -1815,16 +1782,6 @@ inline float getFogFactor0()
     const float x1 = fin(g::f32_012147e0);
     const float x2 = fin(g::f32_012147dc);
     return fdiv(x1 * x2 * (fin(g::f32_012147e4) - fin(g::f32_012147e8)), x1 - x2);
-}
-
-// getFogFactor1 (0x1089bb0)
-inline float getFogFactor1()
-{
-    const float x1 = fin(g::f32_012147e4);
-    const float x2 = fin(g::f32_012147e8);
-    const float x3 = fin(g::f32_012147e0);
-    const float x4 = fin(g::f32_012147dc);
-    return (fdiv((x2 - x1) * (x3 + x4), x3 - x4) + (x2 + x1)) * fin(g::f32_012147ec);
 }
 
 // GetBlurRadius (0x108b108)
@@ -6998,17 +6955,6 @@ inline int32_t getChipNo(int32_t n1, int32_t n2)
     return -1;
 }
 
-// getStageIDWithOffset (0x135e280)
-inline void getStageIDWithOffset(gptr<S7242> p1, gptr<S7243> p2, gptr<S7244> p3, gptr<S7245> p4, gptr<S7246> p5)
-{
-    const float x1 = fdiv(fin(-p1->f32_0000) - fin(g::f32_01465ed0), fin(g::f32_01465ec0) * (float)asint(g::f32_01465eb8));
-    const float x2 = fdiv(fin(p1->f32_0008) - fin(g::f32_01465ed4), fin(g::f32_01465ec4) * (float)asint(g::f32_01465ebc));
-    p2->f32_0000 = asfloat((uint32_t)toint(x1));
-    p3->f32_0000 = asfloat((uint32_t)toint(x2));
-    p4->f32_0000 = x1 - (float)asint(p2->f32_0000);
-    p5->f32_0000 = x2 - (float)asint(p3->f32_0000);
-}
-
 // getStageStatByChipNo (0x135e310)
 inline int32_t getStageStatByChipNo(int32_t n1, int32_t n2)
 {
@@ -8937,18 +8883,6 @@ inline void gamecore_sub_01413708(gptr<S8528> p1)
 inline float CAM_get_interp_slope_pitch_ofst(gptr<S8575> p1)
 {
     return -p1->f32_001c;
-}
-
-// gamecore_sub_014144D0 (0x14144d0)
-inline float gamecore_sub_014144D0(float x1, float x2, float x3)
-{
-    float x4 = fin(x1) - fin(x2);
-    if (x4 < 0.0f)
-    {
-        x4 = 0.0f;
-        return fin(x3) * x4;
-    }
-    return fin(x3) * x4;
 }
 
 // gamecore_sub_014144F0 (0x14144f0)
