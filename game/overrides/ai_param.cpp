@@ -101,8 +101,8 @@ namespace ai_param
         return add(acc, mul(k, in(bc<3>(v))));
     }
 
-    // One call: the record filled; vf5 / vf7 as the original leaves them.
-    inline void run(const Block &g, uint32_t rec, uint32_t pos, uint32_t target, uint32_t quat, uint32_t facing0, uint32_t facing1, V &vf5, V &vf7)
+    // One call: the record filled; vf5 / vf7 as the original leaves them (also animal_step.cpp's five calls).
+    void run(const Block &g, uint32_t rec, uint32_t pos, uint32_t target, uint32_t quat, uint32_t facing0, uint32_t facing1, V &vf5, V &vf7)
     {
         using namespace AiParam;
         uint16_t status = 0u; // (VU0's flags: no code reads them)
@@ -135,17 +135,6 @@ namespace ai_param
         const Thread t{block, c, rt};
         run(Block{block}, t.get32(4), t.get32(5), t.get32(6), t.get32(7), t.get32(8), t.get32(9), t.vf(5), t.vf(7));
         c->pc = t.get32(31);
-    }
-}
-
-// animalStep's five calls (round Y1's batch, animal_step.cpp): n calls one after another, the registers as the last one leaves them.
-namespace decomp_aiparam
-{
-    void aiParamBatchY1(uint8_t *block, R5900Context *c, const uint32_t (*args)[6], int n)
-    {
-        const host_kit::Block g{block};
-        for (int i = 0; i < n; ++i)
-            ai_param::run(g, args[i][0], args[i][1], args[i][2], args[i][3], args[i][4], args[i][5], c->vu0_vf[5], c->vu0_vf[7]);
     }
 }
 

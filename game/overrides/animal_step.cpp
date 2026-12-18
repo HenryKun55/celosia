@@ -27,14 +27,15 @@
 // register saves are not (nothing reads them: the saved registers are never changed). Every guest call's arguments, ra and
 // sp are the original's (nb_abi's IN sets, tools/nb32kit/abi_q.py); the exit leaves v0, f0, vf5 and vf7 as the original
 // (OUT: what a caller can read), ra / sp the entry's.
-// Proof: tools/nb40_step_check.py (decomp_hot43d.cpp at 46a3c8fe against this).
+// Proof: tools/nb40_step_check.py (decomp_hot43d.cpp at 46a3c8fe against this); round NB41: tools/nb41_step_check.py (the five AI
+// parameter calls straight to ai_param::run, against this file and ai_param.cpp at 4a6223c1).
 #include "host_kit.h"
 #include "d1_native.h"
 #include "y1_leaves.h"
 
-namespace decomp_aiparam
+namespace ai_param // ai_param.cpp: AI_GetSmallAnimalAIParam's record (vf5 / vf7 as the original leaves them)
 {
-    void aiParamBatchY1(uint8_t *rdram, R5900Context *ctx, const uint32_t (*args)[6], int n);
+    void run(const host_kit::Block &g, uint32_t rec, uint32_t pos, uint32_t target, uint32_t quat, uint32_t facing0, uint32_t facing1, host_kit::V &vf5, host_kit::V &vf7);
 }
 
 namespace animal_step
@@ -442,14 +443,15 @@ namespace animal_step
         }
         g.q(sp + 0x20u, g.q(g.word(o + 0x764u) == 0u ? o + 0x590u : o + 0x770u));
         {
-            // AI_GetSmallAnimalAIParam into +0x50, +0x1d0, +0xb0, +0x110, +0x170 (decomp_aiparam's typed core)
+            // AI_GetSmallAnimalAIParam into +0x50, +0x1d0, +0xb0, +0x110, +0x170 (ai_param.cpp)
             const uint32_t here = g.word(thread + 0x134u), inv = g.word(sp + 0xE8u), axis = g.word(sp + 0xE4u);
             const uint32_t args[5][6] = {{o + 0x50u, g.word(g.word(sp + 0xE0u) + 0x134u), here, inv, axis, o + 0x240u},
                                          {o + 0x1D0u, sp + 0x30u, here, inv, axis, o + 0x240u},
                                          {o + 0xB0u, sp + 0x20u, here, inv, axis, o + 0x240u},
                                          {o + 0x110u, sp + 0x10u, here, inv, axis, o + 0x240u},
                                          {o + 0x170u, sp + 0x40u, here, inv, axis, o + 0x240u}};
-            decomp_aiparam::aiParamBatchY1(rdram, ctx, args, 5);
+            for (const auto &a : args)
+                ai_param::run(g, a[0], a[1], a[2], a[3], a[4], a[5], t.vf(5), t.vf(7));
         }
         {
             const uint32_t a = o + 0x590u, b = o + 0x5A0u;

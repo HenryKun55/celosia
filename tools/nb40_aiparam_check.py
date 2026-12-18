@@ -243,6 +243,13 @@ static bool cmpRegion(uint32_t lo, uint32_t hi, const char *what, uint32_t cs)
     return false;
 }
 
+// (round NB41: the new batch is animal_step.cpp's loop over ai_param::run, docs/decomp_nb41.md; this is that loop)
+static void newBatch(uint8_t *block, R5900Context *c, const uint32_t (*args)[6], int n)
+{
+    const host_kit::Block g{block};
+    for (int i = 0; i < n; ++i)
+        ai_param::run(g, args[i][0], args[i][1], args[i][2], args[i][3], args[i][4], args[i][5], c->vu0_vf[5], c->vu0_vf[7]);
+}
 int main(int argc, char **argv)
 {
     const int cases = std::atoi(argv[1]);
@@ -259,7 +266,7 @@ int main(int argc, char **argv)
     if (mode) ps2SetEeFloatingPointMode();
     sotc_decomp::g_sw[sotc_decomp::kD1Native] = sotc_decomp::g_sw[sotc_decomp::kMotion] = true; // the release: d1native and motion on
     const Body oldB = decomp_aiparam::aiParamSw, newB = ai_param::entry;
-    const Batch oldN = decomp_aiparam::aiParamBatchY1Old, newN = decomp_aiparam::aiParamBatchY1;
+    const Batch oldN = decomp_aiparam::aiParamBatchY1Old, newN = newBatch;
     if (iters > 0)
     {
         const char *names[2] = {"aiParam (one call, apart)", "batch (animalStep's five, apart)"};
