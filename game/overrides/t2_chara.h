@@ -132,6 +132,7 @@ namespace t2
     struct LayoutOut
     {
         float *inv, *scaled, *out40, *out80;
+        float *scaled2 = nullptr; // round PERF3: when set, `scaled` stored here too, in the same pass (the guest buffer: no copy after)
     };
     void layout(const LayoutIn &in, const LayoutOut &out);
 

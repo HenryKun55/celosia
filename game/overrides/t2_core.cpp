@@ -182,15 +182,32 @@ namespace t2
         {
             const float32x4_t s = vld1q_f32(in.scale);
             float *po = out.scaled;
-            for (int i = 0; i < count; ++i)
-            {
-                const float *mm = pb + 16 * i;
-                float *d = po + 16 * i;
-                vst1q_f32(d, vmulq_lane_f32(vld1q_f32(mm), vget_low_f32(s), 0));
-                vst1q_f32(d + 4, vmulq_lane_f32(vld1q_f32(mm + 4), vget_low_f32(s), 1));
-                vst1q_f32(d + 8, vmulq_lane_f32(vld1q_f32(mm + 8), vget_high_f32(s), 0));
-                vst1q_f32(d + 12, vld1q_f32(mm + 12));
-            }
+            if (float *p2 = out.scaled2)
+                for (int i = 0; i < count; ++i)
+                {
+                    const float *mm = pb + 16 * i;
+                    const float32x4_t r0 = vmulq_lane_f32(vld1q_f32(mm), vget_low_f32(s), 0), r1 = vmulq_lane_f32(vld1q_f32(mm + 4), vget_low_f32(s), 1),
+                                      r2 = vmulq_lane_f32(vld1q_f32(mm + 8), vget_high_f32(s), 0), r3 = vld1q_f32(mm + 12);
+                    float *d = po + 16 * i, *e = p2 + 16 * i;
+                    vst1q_f32(d, r0);
+                    vst1q_f32(d + 4, r1);
+                    vst1q_f32(d + 8, r2);
+                    vst1q_f32(d + 12, r3);
+                    vst1q_f32(e, r0);
+                    vst1q_f32(e + 4, r1);
+                    vst1q_f32(e + 8, r2);
+                    vst1q_f32(e + 12, r3);
+                }
+            else
+                for (int i = 0; i < count; ++i)
+                {
+                    const float *mm = pb + 16 * i;
+                    float *d = po + 16 * i;
+                    vst1q_f32(d, vmulq_lane_f32(vld1q_f32(mm), vget_low_f32(s), 0));
+                    vst1q_f32(d + 4, vmulq_lane_f32(vld1q_f32(mm + 4), vget_low_f32(s), 1));
+                    vst1q_f32(d + 8, vmulq_lane_f32(vld1q_f32(mm + 8), vget_high_f32(s), 0));
+                    vst1q_f32(d + 12, vld1q_f32(mm + 12));
+                }
         }
         if (m40)
         {

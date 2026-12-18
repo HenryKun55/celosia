@@ -503,37 +503,29 @@ namespace t2b
         CharEntry *ce = charFor(o, count);
         Character &c = ce->c;
         ce->matsAt = bones;
-        // inputs
+        // Round PERF3 (docs/perf3.md): no copies in or out. The inputs are read where they are (the pose's matrices, the locals,
+        // the old inverses: guest RAM) and the outputs written where they go (the guest's inverse, scaled, 0x40 and 0x80
+        // buffers); only `scaled` is also kept on the host (skin and the cloth pins read it), stored in the same pass. Every
+        // range was checked apart from every other above, so no output can change an input while the layout runs: the same
+        // bytes in the same buffers as the old copy in, layout, copy out. (The host mats / bind / inv / out40 / out80 arrays
+        // were read by nothing else.)
+        const auto gf = [ram](uint32_t a) { return reinterpret_cast<float *>(at(ram, a)); };
         LayoutIn in;
         in.count = count;
         in.flags = f;
-        std::memcpy(c.mats, at(ram, bones), bytes);
-        in.bones = c.mats;
-        if (m40 || m80)
-            std::memcpy(c.bind, at(ram, local), bytes);
-        in.bind = c.bind;
-        if (m80 && !i10)
-            std::memcpy(c.inv, at(ram, inv), bytes);
-        in.invIn = c.inv;
+        in.bones = gf(bones);
+        in.bind = m40 || m80 ? gf(local) : c.bind;
+        in.invIn = m80 && !i10 ? gf(inv) : c.inv;
         gatherQ(ram, o + 0x90u, in.scale);
         gatherQ(ram, o + 0xB0u, in.b);
         gatherQ(ram, o + 0xA0u, in.a);
-        LayoutOut out{c.inv, c.scaled, c.out40, c.out80};
+        LayoutOut out{i10 ? gf(inv) : c.inv, c.scaled, m40 ? gf(out40) : c.out40, m80 ? gf(out80) : c.out80};
+        if (s04)
+            out.scaled2 = gf(scaled);
         t2::layout(in, out);
         ++st.calls;
         st.items += static_cast<uint64_t>(count);
         v0 = m80 ? static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(sp1 + 0xE0u))) : 0u;
-        // publish
-        if (i10)
-            std::memcpy(at(ram, inv), c.inv, bytes);
-        if (s04)
-        {
-            std::memcpy(at(ram, scaled), c.scaled, bytes);
-            if (m40)
-                std::memcpy(at(ram, out40), c.out40, bytes);
-            if (m80)
-                std::memcpy(at(ram, out80), c.out80, bytes);
-        }
         c.scaledFresh = s04;
         c.scaledValid = s04;
         ce->scaledAt = s04 ? scaled : 0u;
@@ -593,10 +585,10 @@ namespace t2b
             ce->bindCount = count;
             ++g_bindMade;
         }
-        t2::skin(c.scaled, c.invBind, c.skin, count);
+        // (PERF3: the products written straight into the guest's buffer, apart from a and b: no host copy and copy out)
+        t2::skin(c.scaled, c.invBind, reinterpret_cast<float *>(at(ram, out)), count);
         ++st.calls;
         st.items += static_cast<uint64_t>(count);
-        std::memcpy(at(ram, out), c.skin, bytes);
         return true;
     }
 
