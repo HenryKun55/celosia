@@ -25,3 +25,10 @@ chmod +x $W/*.sh
 grep -l 'worktrees/agent-' $W/*.sh $W/*.py $W/*.inc 2>/dev/null | while read f; do grep -o 'worktrees/agent-[0-9a-f]*' $f | grep -v "$(basename $WT)" | sed "s#^#$f: other worktree #"; done
 grep -ln 'nb40' $W/*.sh $W/*.inc 2>/dev/null | sed 's#^#still names nb40: #'
 echo "kit in $W: $(ls $W | wc -l | tr -d ' ') files"
+# GB10: the save test (GB9's savetest.sh, the printf core can be called on the save path) from MG4's kit: savetest.sh, boss2.sh, the
+# route inputs and the Mcd001-m7 card copy (copies only; memcards/ is never touched).
+M4=$S/mg4-kit
+for f in savetest.sh boss2.sh; do sed -E "s#agent-scratch/mg4-kit#agent-scratch/gb10-kit#g; s#T3:-mg4#T3:-gb10#g" $M4/$f > $W/$f; done
+cp -p $M4/in_bossn2.txt $M4/in_bosssave.txt $M4/tp_bossn.txt $M4/Mcd001-m7.ps2 $W/
+for f in mkbossn.py; do [ -f $W/$f ] || cp -p $M4/$f $W/; done
+chmod +x $W/*.sh
