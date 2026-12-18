@@ -13,6 +13,8 @@ import grand_total  # noqa: E402
 
 R = sys.argv[1] if len(sys.argv) > 1 else '/Users/flaviohenrique/Documents/workspace/games/sotc/build/runner'
 dead = set(l.strip() for l in open(os.path.join(WT, 'game/runner_dead.txt')) if l.strip() and not l.startswith('#'))
+# (GB10: and the names game/runner_native.txt lists: an NB native defines those symbols, the generated body is not compiled)
+dead |= set(l.strip() for l in open(os.path.join(WT, 'game/runner_native.txt')) if l.strip() and not l.startswith('#'))
 ov = ''
 for p in glob.glob(os.path.join(WT, 'game/overrides/*')):
     if os.path.isfile(p):
