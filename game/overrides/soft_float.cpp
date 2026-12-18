@@ -1,3 +1,4 @@
+// (Round NB42: soft_float.cpp, host C++ adapters; decomp_softfloat.cpp before it.)
 // The EE has no double-precision FPU: the game's C doubles go through the
 // SDK's software routines (an old gcc fp-bit). Decompiled here bit for bit:
 //
@@ -15,14 +16,15 @@
 // Doubles travel as 64-bit integers in a0 / a1 and v0; floats in f12 and
 // f0; the "long" of litodp / dptoli is 32 bits.
 #include "sotc_decomp.h"
+#include "host_kit.h"
 
 #include "ps2_runtime_macros.h"
 
 #include <cstring>
 
-namespace
+namespace soft_float
 {
-    using sotc_decomp::returnTo;
+    using host_kit::Thread;
 
     enum : uint32_t
     {
@@ -393,43 +395,50 @@ namespace
         return packF(p);
     }
 
-    void setFloat(R5900Context *ctx, uint32_t bits) { std::memcpy(&ctx->f[0], &bits, 4); }
+    void setFloat(const Thread &t, uint32_t bits) { std::memcpy(&t.c->f[0], &bits, 4); }
 
-    void dpadd(uint8_t *, R5900Context *ctx, PS2Runtime *)
+    void dpadd(uint8_t *, R5900Context *c, PS2Runtime *)
     {
-        SET_GPR_U64(ctx, 2, packD(addParts(unpackD(GPR_U64(ctx, 4)), unpackD(GPR_U64(ctx, 5)))));
-        returnTo(ctx);
+        const Thread t{nullptr, c, nullptr};
+        t.set64(2, packD(addParts(unpackD(t.get(4)), unpackD(t.get(5)))));
+        c->pc = t.get32(31);
     }
-    void dpsub(uint8_t *, R5900Context *ctx, PS2Runtime *)
+    void dpsub(uint8_t *, R5900Context *c, PS2Runtime *)
     {
-        Parts b = unpackD(GPR_U64(ctx, 5));
+        const Thread t{nullptr, c, nullptr};
+        Parts b = unpackD(t.get(5));
         b.sign ^= 1u;
-        SET_GPR_U64(ctx, 2, packD(addParts(unpackD(GPR_U64(ctx, 4)), b)));
-        returnTo(ctx);
+        t.set64(2, packD(addParts(unpackD(t.get(4)), b)));
+        c->pc = t.get32(31);
     }
-    void dpmul(uint8_t *, R5900Context *ctx, PS2Runtime *)
+    void dpmul(uint8_t *, R5900Context *c, PS2Runtime *)
     {
-        SET_GPR_U64(ctx, 2, packD(mulParts(unpackD(GPR_U64(ctx, 4)), unpackD(GPR_U64(ctx, 5)))));
-        returnTo(ctx);
+        const Thread t{nullptr, c, nullptr};
+        t.set64(2, packD(mulParts(unpackD(t.get(4)), unpackD(t.get(5)))));
+        c->pc = t.get32(31);
     }
-    void dpdiv(uint8_t *, R5900Context *ctx, PS2Runtime *)
+    void dpdiv(uint8_t *, R5900Context *c, PS2Runtime *)
     {
-        SET_GPR_U64(ctx, 2, packD(divParts(unpackD(GPR_U64(ctx, 4)), unpackD(GPR_U64(ctx, 5)))));
-        returnTo(ctx);
+        const Thread t{nullptr, c, nullptr};
+        t.set64(2, packD(divParts(unpackD(t.get(4)), unpackD(t.get(5)))));
+        c->pc = t.get32(31);
     }
-    void dpcmp(uint8_t *, R5900Context *ctx, PS2Runtime *)
+    void dpcmp(uint8_t *, R5900Context *c, PS2Runtime *)
     {
-        SET_GPR_S64(ctx, 2, static_cast<int64_t>(cmpParts(unpackD(GPR_U64(ctx, 4)), unpackD(GPR_U64(ctx, 5)))));
-        returnTo(ctx);
+        const Thread t{nullptr, c, nullptr};
+        t.set64(2, static_cast<uint64_t>(static_cast<int64_t>(cmpParts(unpackD(t.get(4)), unpackD(t.get(5))))));
+        c->pc = t.get32(31);
     }
-    void litodp(uint8_t *, R5900Context *ctx, PS2Runtime *)
+    void litodp(uint8_t *, R5900Context *c, PS2Runtime *)
     {
-        SET_GPR_U64(ctx, 2, litodpBits(static_cast<int32_t>(GPR_U32(ctx, 4))));
-        returnTo(ctx);
+        const Thread t{nullptr, c, nullptr};
+        t.set64(2, litodpBits(static_cast<int32_t>(t.get32(4))));
+        c->pc = t.get32(31);
     }
-    void dptoli(uint8_t *, R5900Context *ctx, PS2Runtime *) // 0x131b10
+    void dptoli(uint8_t *, R5900Context *c, PS2Runtime *) // 0x131b10
     {
-        const Parts p = unpackD(GPR_U64(ctx, 4));
+        const Thread t{nullptr, c, nullptr};
+        const Parts p = unpackD(t.get(4));
         int32_t r;
         if (p.cls == kZero || p.cls < 2u || (p.cls != kInfinity && p.exp < 0))
             r = 0;
@@ -441,33 +450,36 @@ namespace
         }
         else
             r = p.sign ? INT32_MIN : INT32_MAX;
-        SET_GPR_S64(ctx, 2, static_cast<int64_t>(r));
-        returnTo(ctx);
+        t.set64(2, static_cast<uint64_t>(static_cast<int64_t>(r)));
+        c->pc = t.get32(31);
     }
-    void fptodp(uint8_t *, R5900Context *ctx, PS2Runtime *) // 0x125040
+    void fptodp(uint8_t *, R5900Context *c, PS2Runtime *) // 0x125040
     {
+        const Thread t{nullptr, c, nullptr};
         uint32_t f;
-        std::memcpy(&f, &ctx->f[12], 4);
+        std::memcpy(&f, &c->f[12], 4);
         Parts p = unpackF(f);
         p.fraction <<= 30;
-        SET_GPR_U64(ctx, 2, packD(p));
-        returnTo(ctx);
+        t.set64(2, packD(p));
+        c->pc = t.get32(31);
     }
-    void dptofp(uint8_t *, R5900Context *ctx, PS2Runtime *)
+    void dptofp(uint8_t *, R5900Context *c, PS2Runtime *)
     {
-        setFloat(ctx, dptofpBits(GPR_U64(ctx, 4)));
-        returnTo(ctx);
+        const Thread t{nullptr, c, nullptr};
+        setFloat(t, dptofpBits(t.get(4)));
+        c->pc = t.get32(31);
     }
-    void floatdisf(uint8_t *, R5900Context *ctx, PS2Runtime *) // __floatdisf (0x124b90): int64 -> float, through doubles
+    void floatdisf(uint8_t *, R5900Context *c, PS2Runtime *) // __floatdisf (0x124b90): int64 -> float, through doubles
     {
-        uint64_t x = GPR_U64(ctx, 4);
+        const Thread t{nullptr, c, nullptr};
+        uint64_t x = t.get(4);
         // Within +-2^24 the value is a float exactly and every step on the
         // way is exact (no cut): the result is the plain conversion.
         if (x + 0x1000000ull <= 0x2000000ull)
         {
             const float f = static_cast<float>(static_cast<int64_t>(x));
-            std::memcpy(&ctx->f[0], &f, 4);
-            returnTo(ctx);
+            std::memcpy(&c->f[0], &f, 4);
+            c->pc = t.get32(31);
             return;
         }
         if (x + 0x1FFFFFFFFFFFFFull > 0x3FFFFFFFFFFFFEull && (x & 0x7FFu) != 0u)
@@ -479,18 +491,18 @@ namespace
         if (static_cast<int32_t>(x) < 0)
             low = packD(addParts(unpackD(low), unpackD(0x41F0000000000000ull)));
         d = packD(addParts(unpackD(d), unpackD(low)));
-        setFloat(ctx, dptofpBits(d));
-        returnTo(ctx);
+        setFloat(t, dptofpBits(d));
+        c->pc = t.get32(31);
     }
 }
 
-SOTC_DECOMP_FUNCTION(0x001252E0u, dpadd, dpadd);
-SOTC_DECOMP_FUNCTION(0x00125338u, dpsub, dpsub);
-SOTC_DECOMP_FUNCTION(0x001253A0u, dpmul, dpmul);
-SOTC_DECOMP_FUNCTION(0x00125628u, dpdiv, dpdiv);
-SOTC_DECOMP_FUNCTION(0x00125768u, dpcmp, dpcmp);
-SOTC_DECOMP_FUNCTION(0x001257B8u, litodp, litodp);
-SOTC_DECOMP_FUNCTION(0x00131B10u, dptoli, dptoli);
-SOTC_DECOMP_FUNCTION(0x00125040u, fptodp, fptodp);
-SOTC_DECOMP_FLOAT_FUNCTION(0x001258A0u, dptofp, dptofp);
-SOTC_DECOMP_FLOAT_FUNCTION(0x00124B90u, floatdisf, floatdisf);
+SOTC_DECOMP_FUNCTION(0x001252E0u, dpadd, soft_float::dpadd);
+SOTC_DECOMP_FUNCTION(0x00125338u, dpsub, soft_float::dpsub);
+SOTC_DECOMP_FUNCTION(0x001253A0u, dpmul, soft_float::dpmul);
+SOTC_DECOMP_FUNCTION(0x00125628u, dpdiv, soft_float::dpdiv);
+SOTC_DECOMP_FUNCTION(0x00125768u, dpcmp, soft_float::dpcmp);
+SOTC_DECOMP_FUNCTION(0x001257B8u, litodp, soft_float::litodp);
+SOTC_DECOMP_FUNCTION(0x00131B10u, dptoli, soft_float::dptoli);
+SOTC_DECOMP_FUNCTION(0x00125040u, fptodp, soft_float::fptodp);
+SOTC_DECOMP_FLOAT_FUNCTION(0x001258A0u, dptofp, soft_float::dptofp);
+SOTC_DECOMP_FLOAT_FUNCTION(0x00124B90u, floatdisf, soft_float::floatdisf);
