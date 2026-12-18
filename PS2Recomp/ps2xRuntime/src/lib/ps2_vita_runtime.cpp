@@ -1024,23 +1024,27 @@ extern "C" void *sceClibMemcpy(void *dst, const void *src, size_t len);
 extern "C" void *sceClibMemset(void *dst, int ch, size_t len);
 #include <arm_neon.h>
 #define PS2X_NO_LIBCALL __attribute__((optimize("no-tree-loop-distribute-patterns")))
+// Round PERF2 (docs/perf2.md): copies up to 4 KB here too (were up to 512 bytes): t2b::skin's bone blocks and the palettes
+// (0.5-4 KB) each cost an HLE trap in Vita3K through sceClibMemcpy (2.4-2.6% of the game thread in PERF1's profiles); on the
+// console the saving is a cross-module call per copy. 64 bytes a step with the source prefetched 256 bytes ahead (pld does
+// not fault past the end), then 16, 8 and bytes. tools/perf2_memcpy_check.py: the same bytes as a plain copy.
 extern "C" PS2X_NO_LIBCALL void *memcpy(void *__restrict dst, const void *__restrict src, size_t n)
 {
-    if (n > 512u)
+    if (n > 4096u)
         return sceClibMemcpy(dst, src, n);
     uint8_t *d = static_cast<uint8_t *>(dst);
     const uint8_t *s = static_cast<const uint8_t *>(src);
-    for (; n >= 32u; n -= 32u, d += 32u, s += 32u)
+    for (; n >= 64u; n -= 64u, d += 64u, s += 64u)
     {
-        const uint8x16_t a = vld1q_u8(s), b = vld1q_u8(s + 16);
+        __builtin_prefetch(s + 256);
+        const uint8x16_t a = vld1q_u8(s), b = vld1q_u8(s + 16), c = vld1q_u8(s + 32), e = vld1q_u8(s + 48);
         vst1q_u8(d, a);
         vst1q_u8(d + 16, b);
+        vst1q_u8(d + 32, c);
+        vst1q_u8(d + 48, e);
     }
-    if (n >= 16u)
-    {
+    for (; n >= 16u; n -= 16u, d += 16u, s += 16u)
         vst1q_u8(d, vld1q_u8(s));
-        n -= 16u, d += 16u, s += 16u;
-    }
     if (n >= 8u)
     {
         vst1_u8(d, vld1_u8(s));
