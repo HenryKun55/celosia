@@ -26,7 +26,6 @@
   *(.text._ZN16decomp_subthread4wakeEPhP12R5900ContextP10PS2Runtime .text.hot._ZN16decomp_subthread4wakeEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN7lift_d120manager_sub_010A21F8EPhP12R5900ContextP10PS2Runtime .text.hot._ZN7lift_d120manager_sub_010A21F8EPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN15decomp_prefetch4noteERNS_8SequenceEjPKh .text.hot._ZN15decomp_prefetch4noteERNS_8SequenceEjPKh)
-  *(.text._ZN12_GLOBAL__N_18Renderer8uniform4ENS0_11MainUniformEPKfi .text.hot._ZN12_GLOBAL__N_18Renderer8uniform4ENS0_11MainUniformEPKfi)
   *(.text._ZN7s3chara4poseEPhijjjjjj19__simd128_float32_t .text.hot._ZN7s3chara4poseEPhijjjjjj19__simd128_float32_t)
   *(.text._ZN11sotc_native7mdslane4loopEv .text.hot._ZN11sotc_native7mdslane4loopEv)
   *(.text._ZN11sotc_native8vertex2DEybj .text.hot._ZN11sotc_native8vertex2DEybj)
