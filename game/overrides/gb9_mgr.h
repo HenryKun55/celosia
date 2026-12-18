@@ -152,30 +152,25 @@ namespace gb9m
     // call and at the return, and nothing between reads them. A guest call per vertex saved: the context stores, the table
     // lookup, and VU0's eight matrix rows and CLIP reloaded after it.
     bool appendNative(PS2Runtime *runtime);
-    constexpr uint32_t kAppendSite = 0x0108C3ACu, kAppendFn = 0x0108F858u; // (the second site: kAppendSite + 0x28)
-    constexpr uint32_t kAppendTop = (32u << 20) - 0x1000u;                  // (main RAM's end, less a page)
-    PS2_FORCE_INLINE bool appendSites(const Mem &m) { return m.jal(kAppendSite) == kAppendFn && m.jal(kAppendSite + 0x28u) == kAppendFn; }
+    PS2_FORCE_INLINE bool appendSites(const Mem &m) { return m.jal(0x0108C3ACu) == 0x0108F858u && m.jal(0x0108C3D4u) == 0x0108F858u; }
     PS2_FORCE_INLINE bool appendFits(uint32_t out, uint32_t in, uint32_t i, uint32_t n)
     {
         const uint32_t src = (i << 4) + in, dst = (n << 4) + out;
-        return ((out | in) & 0xFu) == 0u && out < kAppendTop && in < kAppendTop && src >= in && src < kAppendTop && dst >= out &&
-               dst < kAppendTop;
+        return ((out | in) & 0xFu) == 0u && out < 0x01FFF000u && in < 0x01FFF000u && src >= in && src < 0x01FFF000u && dst >= out &&
+               dst < 0x01FFF000u;
     }
-    // host: main RAM's bytes; t0hi: t0's upper 8 bytes. Every address checked by appendFits first (inside main RAM, 16-aligned).
-    PS2_FORCE_INLINE bool appendHere(uint8_t *host, uint8_t *t0hi, uint32_t out, uint32_t in, uint32_t i)
+    PS2_FORCE_INLINE bool appendHere(const Mem &m, R5900Context *ctx, uint32_t out, uint32_t in, uint32_t i)
     {
-        uint32_t n;
-        std::memcpy(&n, host + out + 0x780u, 4);
+        const uint32_t n = m.u32(out + 0x780u);
         if (!appendFits(out, in, i, n))
             return false;
-        const uint8_t *src = host + (i << 4) + in;
-        uint8_t *dst = host + (n << 4) + out;
-        std::memcpy(dst + 0x180u, src + 0x180u, 16);
-        std::memcpy(dst + 0x480u, src + 0x480u, 16);
-        std::memcpy(dst + 0x600u, src + 0x600u, 16);
-        n += 1u;
-        std::memcpy(host + out + 0x780u, &n, 4);
-        std::memcpy(t0hi, src + 0x608u, 8);
+        const uint32_t src = (i << 4) + in, dst = (n << 4) + out;
+        m.putq(dst + 0x180u, m.q(src + 0x180u));
+        m.putq(dst + 0x480u, m.q(src + 0x480u));
+        const __m128 q1 = m.q(src + 0x600u);
+        m.putq(dst + 0x600u, q1);
+        m.put32(out + 0x780u, n + 1u);
+        std::memcpy(reinterpret_cast<uint8_t *>(&ctx->r[8]) + 8, reinterpret_cast<const uint8_t *>(&q1) + 8, 8);
         return true;
     }
 
@@ -200,7 +195,6 @@ namespace gb9m
         float f20, f21 = ctx->f[21];
         const float f22 = fl(0u);
         const bool inl = appendSites(m) && appendNative(runtime); // (PERF3)
-        uint8_t *const host = m.rdram, *const t0hi = reinterpret_cast<uint8_t *>(&ctx->r[8]) + 8;
         auto call = [&](uint32_t site, uint64_t a0, uint64_t a1, uint64_t a2) __attribute__((always_inline))
         {
             SET_GPR_U64(ctx, 4, a0);
@@ -276,9 +270,8 @@ namespace gb9m
                     const uint32_t out = cl & mask;
                     if (out == 0u)
                     {
-                        const uint32_t o = m.u32(sp + 4u);
-                        if (!inl || !appendHere(host, t0hi, o, t0, static_cast<uint32_t>(s1)))
-                            call(0x0108C3ACu, sx(o), sx(t0), s1);
+                        if (!inl || !appendHere(m, ctx, m.u32(sp + 4u), t0, static_cast<uint32_t>(s1)))
+                            call(0x0108C3ACu, sx(m.u32(sp + 4u)), sx(t0), s1);
                         t1 = m.u32(sp);
                     }
                     else
@@ -286,9 +279,8 @@ namespace gb9m
                         const uint32_t nb = 1u << (m.u32(static_cast<uint32_t>(s4)) & 31u);
                         if (out == nb)
                         {
-                            const uint32_t o = m.u32(sp + 4u);
-                            if (!inl || !appendHere(host, t0hi, o, t0, static_cast<uint32_t>(s1)))
-                                call(0x0108C3D4u, sx(o), sx(t0), s1);
+                            if (!inl || !appendHere(m, ctx, m.u32(sp + 4u), t0, static_cast<uint32_t>(s1)))
+                                call(0x0108C3D4u, sx(m.u32(sp + 4u)), sx(t0), s1);
                             const uint32_t t3 = m.u32(sp + 4u);
                             float f0 = FPU_ADD_S(f21, f20);
                             const uint32_t b = m.u32(sp);
