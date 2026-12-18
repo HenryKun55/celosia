@@ -19,7 +19,7 @@ randomRegs, g_log, g_hazardOn / g_quiet / g_bench, g_calls.
 
 A guest call (sotc_decomp::callGuest) records: target, ra, sp, a0..a3 (64 bits), s0..s7, gp, fp (64 bits), f12..f15 and the
 hashes of every region; then calleeResult, a hazard write one time in three (g_hazardOn), the caller-saved registers scrambled
-(half the cases "quiet": none). Compared at the return: every GPR (128 bits) and FPR but the skip masks, vf0..vf31, ACC, hi / lo, pc, the call records,
+(half the cases "quiet": none). Compared at the return: every GPR (128 bits) and FPR but the skip masks, vf0..vf31, ACC, fcr31, hi / lo, pc, the call records,
 the regions (every 16th case all 32 MB).
 """
 import argparse
@@ -63,6 +63,7 @@ void stubCall(uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t ra, u
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "struct_copy.h"
+#include "host_kit.h" // (the old bodies' includes are dropped: NB37+ old files use it)
 static void calleeStub(uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t ra, uint32_t sp);
 namespace sotc_decomp
 {
@@ -231,6 +232,7 @@ static bool cmpRegs(const R5900Context &a, const R5900Context &b, int cs)
     for (int i = 0; i < 32; ++i)
         if (std::memcmp(&a.vu0_vf[i], &b.vu0_vf[i], 16)) { std::printf("DIFF case %d: vf%d\n", cs, i); return false; }
     if (std::memcmp(&a.vu0_acc, &b.vu0_acc, 16)) { std::printf("DIFF case %d: ACC\n", cs); return false; }
+    if (a.fcr31 != b.fcr31) { std::printf("DIFF case %d: fcr31 old %08x new %08x\n", cs, a.fcr31, b.fcr31); return false; }
     return true;
 }
 static void copyWorld()
@@ -324,7 +326,8 @@ def build(M, tmp, mutant, opt, covflags=False):
     open(os.path.join(inc, 'ps2_runtime_macros.h'), 'w').write(open(os.path.join(WT, 'PS2Recomp/ps2xRuntime/include/ps2_runtime_macros.h')).read())
     open(os.path.join(inc, 'ps2_runtime.h'), 'w').write(OA.STUB_H.replace('    void jumpGuest(uint8_t *, R5900Context *, uint32_t) { std::abort(); }',
                                                                            '    void jumpGuest(uint8_t *, R5900Context *, uint32_t) { std::abort(); }\n'
-                                                                           '    void jumpGuestFn(RecompiledFunction, uint8_t *, R5900Context *, uint32_t) { std::abort(); }'))
+                                                                           '    void jumpGuestFn(RecompiledFunction, uint8_t *, R5900Context *, uint32_t) { std::abort(); }\n'
+                                                                           '    RecompiledFunction guestFunctionAt(uint32_t a); // (a world that needs it defines it)'))
     open(os.path.join(inc, 'ps2_recompiled_functions.h'), 'w').write('#pragma once\n#define PS2X_RECOMP_TABLE_BASE 0u\n#define PS2X_RECOMP_TABLE_SLOTS 1u\n')
     for h in ('ps2_recompiled_stubs.h', 'ps2_syscalls.h', 'ps2_stubs.h', 'runtime/ps2_memory.h', 'runtime/ps2_diag.h'):
         open(os.path.join(inc, h), 'w').write('#pragma once\n')
@@ -343,7 +346,9 @@ def build(M, tmp, mutant, opt, covflags=False):
         srcs[f] = srcs[f].replace(x, y, 1)
     for n in M.NEWS:
         open(os.path.join(inc, n), 'w').write(srcs[n])
-    old = subprocess.run(['git', '-C', WT, 'show', '%s:game/overrides/%s' % (getattr(M, 'OLD_REV', OLD_REV), M.OLD_FILE)], capture_output=True, text=True, check=True).stdout
+    files = M.OLD_FILE if isinstance(M.OLD_FILE, tuple) else (M.OLD_FILE,)  # (several: concatenated in order)
+    old = ''.join(subprocess.run(['git', '-C', WT, 'show', '%s:game/overrides/%s' % (getattr(M, 'OLD_REV', OLD_REV), f)], capture_output=True, text=True,
+                                 check=True).stdout for f in files)
     old = '\n'.join(l for l in old.split('\n') if not l.startswith('#include'))
     if hasattr(M, 'OLD_EDIT'):
         old = M.OLD_EDIT(old)

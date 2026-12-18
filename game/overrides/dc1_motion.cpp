@@ -1,6 +1,6 @@
 // Round DC1 (SOTC_DC1MOT, A/B dc1mot): the motion resources' accessors and the option nodes as real C++.
 //
-// Round 41's natives (decomp_motion.cpp) ran on the guest context: arguments from the R5900 registers, every field
+// Round 41's natives (decomp_motion.cpp, motion_access.cpp since NB42) ran on the guest context: arguments from the R5900 registers, every field
 // read through an address helper, the relocated type words decoded from GAMECORE's instructions at each call, the
 // VU0 arithmetic on the context's register file (written back as the original leaves it), and every call between
 // them through the function table (callGuest). Here the same functions are C++ functions on typed views of the
@@ -49,9 +49,9 @@
 #include <cstdlib>
 #include <cstring>
 
-namespace decomp_motion
+namespace motion_access // motion_access.cpp
 {
-    // Round 41's guest-context natives (the old path: SOTC_DC1MOT=0).
+    // Round 41's natives as host C++ (the old path: SOTC_DC1MOT=0, the fall-backs).
     void getBlendLastMotion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void getMotionOptionNodePhysicalId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void getMotionVersion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
@@ -454,12 +454,12 @@ namespace dc1mot
     }
 #define DC1_ENTRY_PRELUDE(OLD)                                                                                            \
     if (__builtin_expect(!on(), 0))                                                                                       \
-        return decomp_motion::OLD(rdram, ctx, runtime);                                                                   \
+        return motion_access::OLD(rdram, ctx, runtime);                                                                   \
     const Links &k = links(rdram, runtime);                                                                               \
     if (__builtin_expect(!k.ok || !sotc_decomp::motionOn(), 0))                                                           \
     {                                                                                                                     \
         ++g_st.fallback;                                                                                                  \
-        return decomp_motion::OLD(rdram, ctx, runtime);                                                                   \
+        return motion_access::OLD(rdram, ctx, runtime);                                                                   \
     }                                                                                                                     \
     const Ram r{rdram};
 
@@ -476,7 +476,7 @@ namespace dc1mot
     void entryBlendLast(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         DC1_ENTRY_PRELUDE(getBlendLastMotion)
-        intEntry(kFBlend, rdram, ctx, runtime, decomp_motion::getBlendLastMotion, [&](int64_t &v) {
+        intEntry(kFBlend, rdram, ctx, runtime, motion_access::getBlendLastMotion, [&](int64_t &v) {
             v = static_cast<int32_t>(blendLast(r, k, GPR_U32(ctx, 4)));
             return true;
         });
@@ -484,7 +484,7 @@ namespace dc1mot
     void entryVersion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         DC1_ENTRY_PRELUDE(getMotionVersion)
-        intEntry(kFVersion, rdram, ctx, runtime, decomp_motion::getMotionVersion, [&](int64_t &v) {
+        intEntry(kFVersion, rdram, ctx, runtime, motion_access::getMotionVersion, [&](int64_t &v) {
             bool missing;
             v = motionVersion(r, k, GPR_U32(ctx, 4), missing);
             return !missing;
@@ -493,7 +493,7 @@ namespace dc1mot
     void entryNbOptionNodes(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         DC1_ENTRY_PRELUDE(getMotionNbOptionNodes)
-        intEntry(kFNb, rdram, ctx, runtime, decomp_motion::getMotionNbOptionNodes, [&](int64_t &v) {
+        intEntry(kFNb, rdram, ctx, runtime, motion_access::getMotionNbOptionNodes, [&](int64_t &v) {
             bool missing;
             v = nbOptionNodes(r, k, GPR_U32(ctx, 4), missing);
             return !missing;
@@ -502,7 +502,7 @@ namespace dc1mot
     void entryPhysicalId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         DC1_ENTRY_PRELUDE(getMotionOptionNodePhysicalId)
-        intEntry(kFPhys, rdram, ctx, runtime, decomp_motion::getMotionOptionNodePhysicalId, [&](int64_t &v) {
+        intEntry(kFPhys, rdram, ctx, runtime, motion_access::getMotionOptionNodePhysicalId, [&](int64_t &v) {
             bool missing;
             v = physicalId(r, k, GPR_U32(ctx, 4), GPR_U64(ctx, 5), missing);
             return !missing;
@@ -511,7 +511,7 @@ namespace dc1mot
     void entryOptionNodeId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         DC1_ENTRY_PRELUDE(getOptionNodePhysicalNodeId)
-        intEntry(kFOptId, rdram, ctx, runtime, decomp_motion::getOptionNodePhysicalNodeId, [&](int64_t &v) {
+        intEntry(kFOptId, rdram, ctx, runtime, motion_access::getOptionNodePhysicalNodeId, [&](int64_t &v) {
             v = -1;
             return optionNodeId(r, k, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U64(ctx, 6), v);
         });
@@ -591,7 +591,7 @@ SOTC_DECOMP_FUNCTION(0x010B36C8u, GetMotionNbOptionNodes, dc1mot::entryNbOptionN
 SOTC_DECOMP_FUNCTION(0x010C6710u, GetOptionNodePhysicalNodeId, dc1mot::entryOptionNodeId);
 SOTC_DECOMP_FUNCTION(0x010C6798u, AddCharacterClassOptionNodeSubGeometries, dc1mot::entrySubGeometriesSw);
 D1_ALIAS(0x010C6798u, AddCharacterClassOptionNodeSubGeometries, dc1mot::entrySubGeometriesSw, dc1mot::entrySubGeometries);
-SOTC_DECOMP_FUNCTION(0x010BC4F0u, manager_sub_010BC4F0, decomp_motion::optionNodes); // the native loop (motion_core.h, round NB24)
+SOTC_DECOMP_FUNCTION(0x010BC4F0u, manager_sub_010BC4F0, motion_access::optionNodes); // the native loop (motion_core.h, round NB24)
 
 // ---- Round D1 (d1native, d1_native.h): GetMotionNodeBasePos as native C++ ------------------------------------------------
 // GetMotionNodeBasePos: the adapter reads the four arguments and the decoded starting qword, the core basePosD1 is plain
