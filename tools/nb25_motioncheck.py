@@ -186,15 +186,6 @@ void callGuest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *, uint32_t target,
     ctx->pc = ra;
 }
 }
-namespace curve_core
-{
-void callGuest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *, uint32_t target, uint32_t ra, uint32_t sp)
-{
-    stubCall(rdram, ctx, target, ra, sp);
-    ctx->pc = ra;
-}
-void jumpUnknown(uint8_t *, R5900Context *, PS2Runtime *, uint32_t) { std::abort(); }
-}
 @OLDGLUE@
 static uint32_t pick32()
 {

@@ -105,8 +105,7 @@ D = patch(D, '        if (only >= 0 && fn != only) continue;\n        unsigned b
           '        if ((only >= 0 && fn != only) || fn > 2) continue;\n        unsigned bad = 0, calls = 0, curves = 0;')
 D = patch(D, '    std::printf("SKIP %u\\n", g_skipped);\n',
           '    std::printf("SKIP %%u\\n", g_skipped);\n    std::printf("HZ"); for (int i = 0; i < %d; ++i) std::printf(" %%u", g_hz[i]); std::printf(" %%u\\n", g_jumps);\n' % NHZ)
-D = patch(D, 'void jumpUnknown(uint8_t *, R5900Context *, PS2Runtime *, uint32_t) { std::abort(); }',
-          'void jumpUnknown(uint8_t *, R5900Context *, PS2Runtime *, uint32_t t) { ::stubJump(nullptr, t); }')
+# (NB44: curve_core's jumpUnknown is gone: the inline decode sends an unknown word to the slot, a stub call here.)
 B.DRIVER = D
 # Hazard 3 makes the curve table's words keys (floats): the jr to a word that names no case. Both sides take it in the
 # generated curveEval (motion_core sends such a key to the slot); the stub records the target and ends the case there (the
