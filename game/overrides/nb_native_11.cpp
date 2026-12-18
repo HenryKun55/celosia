@@ -3502,11 +3502,27 @@ void setLight(int32_t n1, int32_t n2, uint32_t sp)
     vu.set(31, x15);
 }
 
+// getAmbientColor (0x1092490)
+int32_t getAmbientColor(gptr<S3146> p1, int32_t n1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n2 = slot::getAmbientColorC(p1, n1, fr, xd, nd, 0x10924a4u);
+    const float x1 = p1->f32_0004;
+    const float x2 = p1->f32_0008;
+    const float x3 = p1->f32_000c;
+    p1->f32_0000 = vumul(fin(p1->f32_0000), 0.0039215684f);
+    p1->f32_0004 = vumul(fin(x1), 0.0039215684f);
+    p1->f32_0008 = vumul(fin(x2), 0.0039215684f);
+    p1->f32_000c = vumul(fin(x3), 0.0039215684f);
+    r_f0 = 0.0039215684f;
+    return n2;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void lift_d1::getFogColorB(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089998u); e.si(2, nb::getFogColorB()); }
-void getFogColorB_0x1089998(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFogColorB(m, c, r); }
 void lift_d1::changeFogParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10899a8u); float r1; e.sl(2, nb::changeFogParam(r1)); e.sf(0, r1); }
 void changeFogParam_0x10899a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::changeFogParam(m, c, r); }
 void a6ad::SetAndLockBgColor(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10899c0u); e.sl(2, nb::SetAndLockBgColor(e.i(4), e.i(5), e.i(6))); }
@@ -3733,4 +3749,5 @@ void lift_d1::getSpecularity(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e
 void getSpecularity_0x1092470(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getSpecularity(m, c, r); }
 void a6ad::setSpecularity(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1092480u); e.si(2, nb::setSpecularity(e.f(12))); }
 void setSpecularity_0x1092480(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::setSpecularity(m, c, r); }
+void getAmbientColor_0x1092490(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1092490u); float r1; e.si(2, nb::getAmbientColor(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
 #endif

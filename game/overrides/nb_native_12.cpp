@@ -4,24 +4,6 @@
 
 namespace nb
 {
-// getAmbientColor (0x1092490)
-int32_t getAmbientColor(gptr<S3146> p1, int32_t n1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::getAmbientColorC(p1, n1, fr, xd, nd, 0x10924a4u);
-    const float x1 = p1->f32_0004;
-    const float x2 = p1->f32_0008;
-    const float x3 = p1->f32_000c;
-    p1->f32_0000 = vumul(fin(p1->f32_0000), 0.0039215684f);
-    p1->f32_0004 = vumul(fin(x1), 0.0039215684f);
-    p1->f32_0008 = vumul(fin(x2), 0.0039215684f);
-    p1->f32_000c = vumul(fin(x3), 0.0039215684f);
-    r_f0 = 0.0039215684f;
-    return n2;
-}
-
 // setLightParamDefault (0x1092668)
 void setLightParamDefault(uint32_t sp)
 {
@@ -4063,10 +4045,29 @@ int32_t solarFlareReset(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, floa
     return n6;
 }
 
+// solarFlare (0x10a16c8)
+int32_t solarFlare(uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    const int32_t n1 = g::i32_0118c090;
+    const bool b1 = n1 < 2;
+    uint32_t nd{};
+    float xd{};
+    if (n1 == 1)
+        return slot::manager_sub_0109E2A0(sp, xd, nd, 0x0u);
+    if (b1)
+        return (int32_t)(b1);
+    if (n1 == 2)
+    {
+        const int32_t n2 = slot::manager_sub_0109FB08(fr, xd, nd, 0x10a1718u);
+        return n2;
+    }
+    return 2;
+}
+
 }
 
 #ifndef NB_UNITTEST // the function table's entries
-void getAmbientColor_0x1092490(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1092490u); float r1; e.si(2, nb::getAmbientColor(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
 void a6ad::lightsw0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10924d8u); e.si(2, nb::lightsw0()); }
 void lightsw0_0x10924d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::lightsw0(m, c, r); }
 void a6ad::getlc0_r(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10924e8u); e.si(2, nb::getlc0_r()); }
@@ -4288,4 +4289,6 @@ void lift_d1::manager_sub_0109FB08(uint8_t *, R5900Context *c, PS2Runtime *) { E
 void manager_sub_0109FB08_0x109fb08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_0109FB08(m, c, r); }
 void lift_d1::solarFlareReset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a1518u); float r1; e.si(2, nb::solarFlareReset(e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29), r1)); e.sf(0, r1); }
 void solarFlareReset_0x10a1518(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::solarFlareReset(m, c, r); }
+void lift_d1::solarFlare(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a16c8u); e.si(2, nb::solarFlare(e.i(29))); }
+void solarFlare_0x10a16c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::solarFlare(m, c, r); }
 #endif

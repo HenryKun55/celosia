@@ -10,16 +10,22 @@ Per function: synthetic compared / bad / stopped, real compared / bad / stopped 
   syn-BAD    a synthetic call differs (real calls agree)
   not-compared  recorded real calls, none compared (slow, hardware, crashed, stopped)
   unreached  no real call recorded on the routes (synthetic only): left returned (the proof asks for the real calls)
+  syn-short  real calls agree, but the synthetic run made fewer than SYNMIN (env, default 20 000) calls (compared plus slow; its child stopped, or no
+             synthetic run), or fewer than SYNCMP (default 10 000) of them compared: not proven. (Calls on hardware / unaligned addresses are made but not compared: the synthetic compared column)
 Also prints the first difference of each BAD function (the first BAD line).
 """
+import os
 import re
 import sys
 from collections import defaultdict
 
+SYNMIN = int(os.environ.get('SYNMIN', '20000'))
+SYNCMP = int(os.environ.get('SYNCMP', '10000'))  # (at least this many of them compared: not on hardware / unaligned addresses, not slow)
+
 
 def main():
     lst = [l.split()[:2] for l in open(sys.argv[1]) if l.strip() and l[0] != '#']
-    S = defaultdict(lambda: {'sc': 0, 'sb': 0, 'ss': 0, 'sl': 0, 'rc': 0, 'rb': 0, 'rs': 0, 'rl': 0, 'rh': 0, 'rn': 0, 'first': '', 'sfirst': ''})
+    S = defaultdict(lambda: {'sc': 0, 'sb': 0, 'ss': 0, 'sl': 0, 'rc': 0, 'rb': 0, 'rs': 0, 'rl': 0, 'rh': 0, 'rn': 0, 'first': '', 'sfirst': '', 'st': 0})
     zl11 = {}
     for arg in sys.argv[2:]:
         kind, p = arg.split(':', 1)
@@ -52,7 +58,7 @@ def main():
                     continue
                 s = S[m.group(1)]
                 c, h, sl, b = (int(m.group(i)) for i in (2, 3, 4, 5))
-                s['sc'] += c - h; s['sl'] += sl; s['sb'] += b
+                s['sc'] += c - h; s['st'] += c + sl; s['sl'] += sl; s['sb'] += b
             elif q[0] == 'STOPPED':
                 S[q[1]]['rs' if real else 'ss'] += 1
             elif q[0] == 'BAD':
@@ -75,6 +81,8 @@ def main():
             v = 'not-compared'
         elif s['rc'] == 0:
             v = 'unreached'
+        elif s['st'] < SYNMIN or s['sc'] < SYNCMP:
+            v = 'syn-short'
         else:
             v = 'native'
         tally[(zl11.get(a, '?'), v)] += 1

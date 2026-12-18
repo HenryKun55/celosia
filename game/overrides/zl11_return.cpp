@@ -36,6 +36,7 @@ void isysJumpSubThread_0x1ca3c8(uint8_t *, R5900Context *, PS2Runtime *);
 void sndBDOpen_0x1cb010(uint8_t *, R5900Context *, PS2Runtime *);
 void iosLoadIopModule_0x1cb518(uint8_t *, R5900Context *, PS2Runtime *);
 void initmanager_0x1082d30(uint8_t *, R5900Context *, PS2Runtime *);
+void initmanagerPartitionConf_0x1082ed8(uint8_t *, R5900Context *, PS2Runtime *);
 void fsEffectCreateSetScriptWithPlayMode_0x1088cb0(uint8_t *, R5900Context *, PS2Runtime *);
 void feedbackBlur2_0x1089e50(uint8_t *, R5900Context *, PS2Runtime *);
 void glVertex2f_0x108ea20(uint8_t *, R5900Context *, PS2Runtime *);
@@ -44,11 +45,15 @@ void kInit_0x1091410(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_01094B90_0x1094b90(uint8_t *, R5900Context *, PS2Runtime *);
 void lineObjectInit_0x1096540(uint8_t *, R5900Context *, PS2Runtime *);
 void spriteDrawSprite_0x10a32b8(uint8_t *, R5900Context *, PS2Runtime *);
+void texInit_0x10aa748(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_010AD418_0x10ad418(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_010ADBD0_0x10adbd0(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_010AFAE0_0x10afae0(uint8_t *, R5900Context *, PS2Runtime *);
 void GetInitialInverseMatrix_0x10b20e8(uint8_t *, R5900Context *, PS2Runtime *);
+void manager_sub_010B4AE8_0x10b4ae8(uint8_t *, R5900Context *, PS2Runtime *);
+void manager_sub_010B84B0_0x10b84b0(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_010B8AB8_0x10b8ab8(uint8_t *, R5900Context *, PS2Runtime *);
+void CharacterClassMalloc_0x10bcec8(uint8_t *, R5900Context *, PS2Runtime *);
 void FlushCharacterObjImmediate_0x10bf618(uint8_t *, R5900Context *, PS2Runtime *);
 void getClothGeometry_0x10c0858(uint8_t *, R5900Context *, PS2Runtime *);
 void ExecCharaGeometryPreprocess_0x10c0b30(uint8_t *, R5900Context *, PS2Runtime *);
@@ -56,13 +61,19 @@ void manager_sub_010CCCF0_0x10cccf0(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_010CD518_0x10cd518(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_010D7FA8_0x10d7fa8(uint8_t *, R5900Context *, PS2Runtime *);
 void charrootdyn_checkUnderWater_0x10dc8c8(uint8_t *, R5900Context *, PS2Runtime *);
+void motrootdyn_startfreefall_0x10dfb40(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_010E0558_0x10e0558(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_010E1808_0x10e1808(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_010E8560_0x10e8560(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_010E9260_0x10e9260(uint8_t *, R5900Context *, PS2Runtime *);
 void motrootdyn_startxzfit_from_parentpointxzfit_0x10eb768(uint8_t *, R5900Context *, PS2Runtime *);
+void manager_sub_010EBDB0_0x10ebdb0(uint8_t *, R5900Context *, PS2Runtime *);
+void manager_sub_010EF660_0x10ef660(uint8_t *, R5900Context *, PS2Runtime *);
+void InitAliasLayoutObj_0x10f0b28(uint8_t *, R5900Context *, PS2Runtime *);
+void InitLayoutObj_0x10f1b50(uint8_t *, R5900Context *, PS2Runtime *);
 void UpdateLayoutClassPastGeometry_0x10f2b50(uint8_t *, R5900Context *, PS2Runtime *);
 void CallLayoutObjDebugResetFunc_0x10f2f80(uint8_t *, R5900Context *, PS2Runtime *);
+void manager_sub_010F3670_0x10f3670(uint8_t *, R5900Context *, PS2Runtime *);
 void ExecScriptLwsOrientClass_0x10fc2a8(uint8_t *, R5900Context *, PS2Runtime *);
 void loadCdNmoFile_0x10fc7c0(uint8_t *, R5900Context *, PS2Runtime *);
 void loadCdNsoFile_0x10fc9d0(uint8_t *, R5900Context *, PS2Runtime *);
@@ -79,6 +90,7 @@ void manager_sub_01102BB0_0x1102bb0(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_01107090_0x1107090(uint8_t *, R5900Context *, PS2Runtime *);
 void CreateScriptCharObj_0x110c9c0(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_0110CC98_0x110cc98(uint8_t *, R5900Context *, PS2Runtime *);
+void CreateSortList_0x110de70(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_0110E508_0x110e508(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_0110F9D0_0x110f9d0(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_01110E98_0x1110e98(uint8_t *, R5900Context *, PS2Runtime *);
@@ -97,12 +109,14 @@ void load_npe_file_main_0x1140690(uint8_t *, R5900Context *, PS2Runtime *);
 void load_npe_file_sub_0x11406e0(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_01142648_0x1142648(uint8_t *, R5900Context *, PS2Runtime *);
 void DeleteAllTwoWayLink_0x1147ae8(uint8_t *, R5900Context *, PS2Runtime *);
+void initMcManager_0x114a368(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_0114A4B0_0x114a4b0(uint8_t *, R5900Context *, PS2Runtime *);
 void shockRequestCalcVol_0x114b400(uint8_t *, R5900Context *, PS2Runtime *);
 void svdLoadFile_0x114b620(uint8_t *, R5900Context *, PS2Runtime *);
 void adpcmLoadStsFile_0x1157c48(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_01158180_0x1158180(uint8_t *, R5900Context *, PS2Runtime *);
 void seLoadHDFile_0x1158858(uint8_t *, R5900Context *, PS2Runtime *);
+void manager_sub_01158950_0x1158950(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_0115B140_0x115b140(uint8_t *, R5900Context *, PS2Runtime *);
 void sheetFsInit_0x115ba38(uint8_t *, R5900Context *, PS2Runtime *);
 void sheetFsDataRead_0x115bbc8(uint8_t *, R5900Context *, PS2Runtime *);
@@ -126,15 +140,27 @@ void sheetfileInit_0x115d110(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_0115D128_0x115d128(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_0115D140_0x115d140(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_0115D158_0x115d158(uint8_t *, R5900Context *, PS2Runtime *);
+void manager_sub_0115D460_0x115d460(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_0115D7F8_0x115d7f8(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_0115D968_0x115d968(uint8_t *, R5900Context *, PS2Runtime *);
+void manager_sub_0115DA98_0x115da98(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_0115E268_0x115e268(uint8_t *, R5900Context *, PS2Runtime *);
 void sheetMgrInit_0x115eb28(uint8_t *, R5900Context *, PS2Runtime *);
+void sheetMgrCreateStageIndexSkipInfo_0x115edc0(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_0115FA30_0x115fa30(uint8_t *, R5900Context *, PS2Runtime *);
+void manager_sub_0115FA50_0x115fa50(uint8_t *, R5900Context *, PS2Runtime *);
+void manager_sub_0115FA90_0x115fa90(uint8_t *, R5900Context *, PS2Runtime *);
+void manager_sub_0115FB30_0x115fb30(uint8_t *, R5900Context *, PS2Runtime *);
+void manager_sub_0115FC20_0x115fc20(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_0115FD20_0x115fd20(uint8_t *, R5900Context *, PS2Runtime *);
 void manager_sub_0115FE40_0x115fe40(uint8_t *, R5900Context *, PS2Runtime *);
+void manager_sub_011601C8_0x11601c8(uint8_t *, R5900Context *, PS2Runtime *);
+void SetVSMatrix_0x1160c20(uint8_t *, R5900Context *, PS2Runtime *);
+void push_camera_context_0x1160ec0(uint8_t *, R5900Context *, PS2Runtime *);
 void end_camera_lws_animation_0x1162268(uint8_t *, R5900Context *, PS2Runtime *);
 void doit_camera_lws_animation_manager_0x1162498(uint8_t *, R5900Context *, PS2Runtime *);
+void create_camera_obj_0x1162a70(uint8_t *, R5900Context *, PS2Runtime *);
+void init_col_attr_table_segment_0x1163970(uint8_t *, R5900Context *, PS2Runtime *);
 void SendDamageLetter_0x1166418(uint8_t *, R5900Context *, PS2Runtime *);
 void SendDamageCylinderLetter_0x1166570(uint8_t *, R5900Context *, PS2Runtime *);
 void SendDamageBoxLetter_0x1166710(uint8_t *, R5900Context *, PS2Runtime *);
@@ -163,9 +189,11 @@ void st_WaitGPFinish_0x1353f18(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_01354248_0x1354248(uint8_t *, R5900Context *, PS2Runtime *);
 void st_jumphokoraflow_0x13544c0(uint8_t *, R5900Context *, PS2Runtime *);
 void st_reloadtask_0x13561f0(uint8_t *, R5900Context *, PS2Runtime *);
+void addPlayerGrip_0x1358578(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_01359390_0x1359390(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_0135A680_0x135a680(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_0135B710_0x135b710(uint8_t *, R5900Context *, PS2Runtime *);
+void gamecore_sub_0135CD28_0x135cd28(uint8_t *, R5900Context *, PS2Runtime *);
 void InitSeamlessStageLoad_0x135ced0(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_0135D280_0x135d280(uint8_t *, R5900Context *, PS2Runtime *);
 void initStageAlignParam_0x135e960(uint8_t *, R5900Context *, PS2Runtime *);
@@ -182,15 +210,19 @@ void SetupStageManagerWithVariationId_0x1365ea0(uint8_t *, R5900Context *, PS2Ru
 void GetStageAreaNumberByPos_0x1366060(uint8_t *, R5900Context *, PS2Runtime *);
 void stagemanager_loadstagecore_0x1366478(uint8_t *, R5900Context *, PS2Runtime *);
 void stagemanager_restartstagecore_0x1366798(uint8_t *, R5900Context *, PS2Runtime *);
+void initGameObject_0x1366d20(uint8_t *, R5900Context *, PS2Runtime *);
 void deleteGameObject_0x1366de0(uint8_t *, R5900Context *, PS2Runtime *);
 void bgmScriptTickProc_0x136a138(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_0136F2A0_0x136f2a0(uint8_t *, R5900Context *, PS2Runtime *);
 void bootscelogoscript_0x136ff50(uint8_t *, R5900Context *, PS2Runtime *);
 void nico_IK_recomputeAll_0x13757c8(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_01377480_0x1377480(uint8_t *, R5900Context *, PS2Runtime *);
+void SCRExecBossPreProcess_0x1377700(uint8_t *, R5900Context *, PS2Runtime *);
 void ps2__SCRPlayLWSWithTargetAttackedPoint_0x137b998(uint8_t *, R5900Context *, PS2Runtime *);
 void ps2__SCRStartLWS_0x137ce10(uint8_t *, R5900Context *, PS2Runtime *);
 void ps2__SCRStartLWSIgnorePause_0x137cea8(uint8_t *, R5900Context *, PS2Runtime *);
+void SCRDeleteAllActiveScriptAnimationObj_0x137d768(uint8_t *, R5900Context *, PS2Runtime *);
+void _setRootXYZHPB_0x137db88(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_01383BD0_0x1383bd0(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_013848C8_0x13848c8(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_01384EC0_0x1384ec0(uint8_t *, R5900Context *, PS2Runtime *);
@@ -198,6 +230,8 @@ void gamecore_sub_01386C60_0x1386c60(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_01394A08_0x1394a08(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_01395960_0x1395960(uint8_t *, R5900Context *, PS2Runtime *);
 void SCRFuncHorseInterestMain_0x1396178(uint8_t *, R5900Context *, PS2Runtime *);
+void nico_resetHorseBridleTerminalParentPoint_0x1397528(uint8_t *, R5900Context *, PS2Runtime *);
+void nico_initHorseBriddle_0x1399020(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_0139EF20_0x139ef20(uint8_t *, R5900Context *, PS2Runtime *);
 void bootMemoryCardSaveScript_0x13a3fc8(uint8_t *, R5900Context *, PS2Runtime *);
 void nico_BossMinotaurAStart_0x13a4ad0(uint8_t *, R5900Context *, PS2Runtime *);
@@ -214,7 +248,16 @@ void gamecore_sub_013CFF98_0x13cff98(uint8_t *, R5900Context *, PS2Runtime *);
 void simpleExecCharaGeometry_0x13d0018(uint8_t *, R5900Context *, PS2Runtime *);
 void initstage_0x13d02d8(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_013D0440_0x13d0440(uint8_t *, R5900Context *, PS2Runtime *);
+void AI_GetTimeFromAccelC3_0x13d4540(uint8_t *, R5900Context *, PS2Runtime *);
+void gamecore_sub_013DE1A0_0x13de1a0(uint8_t *, R5900Context *, PS2Runtime *);
+void gamecore_sub_013DE688_0x13de688(uint8_t *, R5900Context *, PS2Runtime *);
+void gamecore_sub_013DF090_0x13df090(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_013E2A78_0x13e2a78(uint8_t *, R5900Context *, PS2Runtime *);
+void gamecore_sub_013E55F8_0x13e55f8(uint8_t *, R5900Context *, PS2Runtime *);
+void gamecore_sub_013E5A70_0x13e5a70(uint8_t *, R5900Context *, PS2Runtime *);
+void gamecore_sub_013E6C20_0x13e6c20(uint8_t *, R5900Context *, PS2Runtime *);
+void KiteSpecial_SetNewPathPoint_0x13e7020(uint8_t *, R5900Context *, PS2Runtime *);
+void gamecore_sub_013EAF58_0x13eaf58(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_013EF148_0x13ef148(uint8_t *, R5900Context *, PS2Runtime *);
 void ScrSpriteParamEnd_0x13f6738(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_013F6B20_0x13f6b20(uint8_t *, R5900Context *, PS2Runtime *);
@@ -222,10 +265,20 @@ void gamecore_sub_013F8380_0x13f8380(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_013F9BA8_0x13f9ba8(uint8_t *, R5900Context *, PS2Runtime *);
 void spriteselweapon_0x13fa800(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_01409DD0_0x1409dd0(uint8_t *, R5900Context *, PS2Runtime *);
+void get_camera_collision_data_0x140e788(uint8_t *, R5900Context *, PS2Runtime *);
+void doit_camera_default_angle_0x140ff98(uint8_t *, R5900Context *, PS2Runtime *);
+void create_cameraman_0x141cbb0(uint8_t *, R5900Context *, PS2Runtime *);
+void constructor_game_camera_0x141e9a8(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_0141EA78_0x141ea78(uint8_t *, R5900Context *, PS2Runtime *);
+void gamecore_sub_0141FF70_0x141ff70(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_0142E8F0_0x142e8f0(uint8_t *, R5900Context *, PS2Runtime *);
+void calcTurnTime2_0x1437df8(uint8_t *, R5900Context *, PS2Runtime *);
 void gamecore_sub_01443250_0x1443250(uint8_t *, R5900Context *, PS2Runtime *);
+void calcMoveAngle_0x1445c90(uint8_t *, R5900Context *, PS2Runtime *);
+void calcAngleTime_0x1445dd0(uint8_t *, R5900Context *, PS2Runtime *);
+void calcProgRotRatio_0x1445ec8(uint8_t *, R5900Context *, PS2Runtime *);
 void analyzeMotionProperty_0x1446150(uint8_t *, R5900Context *, PS2Runtime *);
+void gamecore_sub_014499A0_0x14499a0(uint8_t *, R5900Context *, PS2Runtime *);
 void initScriptDataSystem_0x14531f0(uint8_t *, R5900Context *, PS2Runtime *);
 void SCRConditionUnderWaterByBoneForHorse_0x14594e0(uint8_t *, R5900Context *, PS2Runtime *);
 
@@ -260,6 +313,7 @@ void isysJumpSubThread(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::isysJumpS
 void sndBDOpen(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::sndBDOpen_0x1cb010(m, c, r); } // 0x001cb010
 void iosLoadIopModule(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::iosLoadIopModule_0x1cb518(m, c, r); } // 0x001cb518
 void initmanager(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::initmanager_0x1082d30(m, c, r); } // 0x01082d30
+void initmanagerPartitionConf(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::initmanagerPartitionConf_0x1082ed8(m, c, r); } // 0x01082ed8
 void fsEffectCreateSetScriptWithPlayMode(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::fsEffectCreateSetScriptWithPlayMode_0x1088cb0(m, c, r); } // 0x01088cb0
 void feedbackBlur2(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::feedbackBlur2_0x1089e50(m, c, r); } // 0x01089e50
 void glVertex2f(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::glVertex2f_0x108ea20(m, c, r); } // 0x0108ea20
@@ -268,11 +322,15 @@ void kInit(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::kInit_0x1091410(m, c,
 void manager_sub_01094B90(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_01094B90_0x1094b90(m, c, r); } // 0x01094b90
 void lineObjectInit(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::lineObjectInit_0x1096540(m, c, r); } // 0x01096540
 void spriteDrawSprite(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::spriteDrawSprite_0x10a32b8(m, c, r); } // 0x010a32b8
+void texInit(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::texInit_0x10aa748(m, c, r); } // 0x010aa748
 void manager_sub_010AD418(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_010AD418_0x10ad418(m, c, r); } // 0x010ad418
 void manager_sub_010ADBD0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_010ADBD0_0x10adbd0(m, c, r); } // 0x010adbd0
 void manager_sub_010AFAE0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_010AFAE0_0x10afae0(m, c, r); } // 0x010afae0
 void GetInitialInverseMatrix(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::GetInitialInverseMatrix_0x10b20e8(m, c, r); } // 0x010b20e8
+void manager_sub_010B4AE8(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_010B4AE8_0x10b4ae8(m, c, r); } // 0x010b4ae8
+void manager_sub_010B84B0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_010B84B0_0x10b84b0(m, c, r); } // 0x010b84b0
 void manager_sub_010B8AB8(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_010B8AB8_0x10b8ab8(m, c, r); } // 0x010b8ab8
+void CharacterClassMalloc(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::CharacterClassMalloc_0x10bcec8(m, c, r); } // 0x010bcec8
 void FlushCharacterObjImmediate(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::FlushCharacterObjImmediate_0x10bf618(m, c, r); } // 0x010bf618
 void getClothGeometry(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::getClothGeometry_0x10c0858(m, c, r); } // 0x010c0858
 void ExecCharaGeometryPreprocess(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::ExecCharaGeometryPreprocess_0x10c0b30(m, c, r); } // 0x010c0b30
@@ -280,13 +338,19 @@ void manager_sub_010CCCF0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manage
 void manager_sub_010CD518(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_010CD518_0x10cd518(m, c, r); } // 0x010cd518
 void manager_sub_010D7FA8(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_010D7FA8_0x10d7fa8(m, c, r); } // 0x010d7fa8
 void charrootdyn_checkUnderWater(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::charrootdyn_checkUnderWater_0x10dc8c8(m, c, r); } // 0x010dc8c8
+void motrootdyn_startfreefall(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::motrootdyn_startfreefall_0x10dfb40(m, c, r); } // 0x010dfb40
 void manager_sub_010E0558(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_010E0558_0x10e0558(m, c, r); } // 0x010e0558
 void manager_sub_010E1808(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_010E1808_0x10e1808(m, c, r); } // 0x010e1808
 void manager_sub_010E8560(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_010E8560_0x10e8560(m, c, r); } // 0x010e8560
 void manager_sub_010E9260(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_010E9260_0x10e9260(m, c, r); } // 0x010e9260
 void motrootdyn_startxzfit_from_parentpointxzfit(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::motrootdyn_startxzfit_from_parentpointxzfit_0x10eb768(m, c, r); } // 0x010eb768
+void manager_sub_010EBDB0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_010EBDB0_0x10ebdb0(m, c, r); } // 0x010ebdb0
+void manager_sub_010EF660(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_010EF660_0x10ef660(m, c, r); } // 0x010ef660
+void InitAliasLayoutObj(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::InitAliasLayoutObj_0x10f0b28(m, c, r); } // 0x010f0b28
+void InitLayoutObj(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::InitLayoutObj_0x10f1b50(m, c, r); } // 0x010f1b50
 void UpdateLayoutClassPastGeometry(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::UpdateLayoutClassPastGeometry_0x10f2b50(m, c, r); } // 0x010f2b50
 void CallLayoutObjDebugResetFunc(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::CallLayoutObjDebugResetFunc_0x10f2f80(m, c, r); } // 0x010f2f80
+void manager_sub_010F3670(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_010F3670_0x10f3670(m, c, r); } // 0x010f3670
 void ExecScriptLwsOrientClass(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::ExecScriptLwsOrientClass_0x10fc2a8(m, c, r); } // 0x010fc2a8
 void loadCdNmoFile(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::loadCdNmoFile_0x10fc7c0(m, c, r); } // 0x010fc7c0
 void loadCdNsoFile(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::loadCdNsoFile_0x10fc9d0(m, c, r); } // 0x010fc9d0
@@ -303,6 +367,7 @@ void manager_sub_01102BB0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manage
 void manager_sub_01107090(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_01107090_0x1107090(m, c, r); } // 0x01107090
 void CreateScriptCharObj(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::CreateScriptCharObj_0x110c9c0(m, c, r); } // 0x0110c9c0
 void manager_sub_0110CC98(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0110CC98_0x110cc98(m, c, r); } // 0x0110cc98
+void CreateSortList(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::CreateSortList_0x110de70(m, c, r); } // 0x0110de70
 void manager_sub_0110E508(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0110E508_0x110e508(m, c, r); } // 0x0110e508
 void manager_sub_0110F9D0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0110F9D0_0x110f9d0(m, c, r); } // 0x0110f9d0
 void manager_sub_01110E98(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_01110E98_0x1110e98(m, c, r); } // 0x01110e98
@@ -321,12 +386,14 @@ void load_npe_file_main(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::load_npe
 void load_npe_file_sub(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::load_npe_file_sub_0x11406e0(m, c, r); } // 0x011406e0
 void manager_sub_01142648(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_01142648_0x1142648(m, c, r); } // 0x01142648
 void DeleteAllTwoWayLink(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::DeleteAllTwoWayLink_0x1147ae8(m, c, r); } // 0x01147ae8
+void initMcManager(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::initMcManager_0x114a368(m, c, r); } // 0x0114a368
 void manager_sub_0114A4B0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0114A4B0_0x114a4b0(m, c, r); } // 0x0114a4b0
 void shockRequestCalcVol(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::shockRequestCalcVol_0x114b400(m, c, r); } // 0x0114b400
 void svdLoadFile(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::svdLoadFile_0x114b620(m, c, r); } // 0x0114b620
 void adpcmLoadStsFile(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::adpcmLoadStsFile_0x1157c48(m, c, r); } // 0x01157c48
 void manager_sub_01158180(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_01158180_0x1158180(m, c, r); } // 0x01158180
 void seLoadHDFile(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::seLoadHDFile_0x1158858(m, c, r); } // 0x01158858
+void manager_sub_01158950(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_01158950_0x1158950(m, c, r); } // 0x01158950
 void manager_sub_0115B140(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115B140_0x115b140(m, c, r); } // 0x0115b140
 void sheetFsInit(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::sheetFsInit_0x115ba38(m, c, r); } // 0x0115ba38
 void sheetFsDataRead(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::sheetFsDataRead_0x115bbc8(m, c, r); } // 0x0115bbc8
@@ -350,15 +417,27 @@ void sheetfileInit(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::sheetfileInit
 void manager_sub_0115D128(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115D128_0x115d128(m, c, r); } // 0x0115d128
 void manager_sub_0115D140(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115D140_0x115d140(m, c, r); } // 0x0115d140
 void manager_sub_0115D158(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115D158_0x115d158(m, c, r); } // 0x0115d158
+void manager_sub_0115D460(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115D460_0x115d460(m, c, r); } // 0x0115d460
 void manager_sub_0115D7F8(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115D7F8_0x115d7f8(m, c, r); } // 0x0115d7f8
 void manager_sub_0115D968(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115D968_0x115d968(m, c, r); } // 0x0115d968
+void manager_sub_0115DA98(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115DA98_0x115da98(m, c, r); } // 0x0115da98
 void manager_sub_0115E268(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115E268_0x115e268(m, c, r); } // 0x0115e268
 void sheetMgrInit(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::sheetMgrInit_0x115eb28(m, c, r); } // 0x0115eb28
+void sheetMgrCreateStageIndexSkipInfo(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::sheetMgrCreateStageIndexSkipInfo_0x115edc0(m, c, r); } // 0x0115edc0
 void manager_sub_0115FA30(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115FA30_0x115fa30(m, c, r); } // 0x0115fa30
+void manager_sub_0115FA50(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115FA50_0x115fa50(m, c, r); } // 0x0115fa50
+void manager_sub_0115FA90(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115FA90_0x115fa90(m, c, r); } // 0x0115fa90
+void manager_sub_0115FB30(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115FB30_0x115fb30(m, c, r); } // 0x0115fb30
+void manager_sub_0115FC20(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115FC20_0x115fc20(m, c, r); } // 0x0115fc20
 void manager_sub_0115FD20(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115FD20_0x115fd20(m, c, r); } // 0x0115fd20
 void manager_sub_0115FE40(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_0115FE40_0x115fe40(m, c, r); } // 0x0115fe40
+void manager_sub_011601C8(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::manager_sub_011601C8_0x11601c8(m, c, r); } // 0x011601c8
+void SetVSMatrix(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::SetVSMatrix_0x1160c20(m, c, r); } // 0x01160c20
+void push_camera_context(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::push_camera_context_0x1160ec0(m, c, r); } // 0x01160ec0
 void end_camera_lws_animation(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::end_camera_lws_animation_0x1162268(m, c, r); } // 0x01162268
 void doit_camera_lws_animation_manager(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::doit_camera_lws_animation_manager_0x1162498(m, c, r); } // 0x01162498
+void create_camera_obj(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::create_camera_obj_0x1162a70(m, c, r); } // 0x01162a70
+void init_col_attr_table_segment(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::init_col_attr_table_segment_0x1163970(m, c, r); } // 0x01163970
 void SendDamageLetter(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::SendDamageLetter_0x1166418(m, c, r); } // 0x01166418
 void SendDamageCylinderLetter(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::SendDamageCylinderLetter_0x1166570(m, c, r); } // 0x01166570
 void SendDamageBoxLetter(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::SendDamageBoxLetter_0x1166710(m, c, r); } // 0x01166710
@@ -387,9 +466,11 @@ void st_WaitGPFinish(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::st_WaitGPFi
 void gamecore_sub_01354248(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_01354248_0x1354248(m, c, r); } // 0x01354248
 void st_jumphokoraflow(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::st_jumphokoraflow_0x13544c0(m, c, r); } // 0x013544c0
 void st_reloadtask(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::st_reloadtask_0x13561f0(m, c, r); } // 0x013561f0
+void addPlayerGrip(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::addPlayerGrip_0x1358578(m, c, r); } // 0x01358578
 void gamecore_sub_01359390(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_01359390_0x1359390(m, c, r); } // 0x01359390
 void gamecore_sub_0135A680(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_0135A680_0x135a680(m, c, r); } // 0x0135a680
 void gamecore_sub_0135B710(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_0135B710_0x135b710(m, c, r); } // 0x0135b710
+void gamecore_sub_0135CD28(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_0135CD28_0x135cd28(m, c, r); } // 0x0135cd28
 void InitSeamlessStageLoad(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::InitSeamlessStageLoad_0x135ced0(m, c, r); } // 0x0135ced0
 void gamecore_sub_0135D280(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_0135D280_0x135d280(m, c, r); } // 0x0135d280
 void initStageAlignParam(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::initStageAlignParam_0x135e960(m, c, r); } // 0x0135e960
@@ -406,15 +487,19 @@ void SetupStageManagerWithVariationId(uint8_t *m, R5900Context *c, PS2Runtime *r
 void GetStageAreaNumberByPos(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::GetStageAreaNumberByPos_0x1366060(m, c, r); } // 0x01366060
 void stagemanager_loadstagecore(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::stagemanager_loadstagecore_0x1366478(m, c, r); } // 0x01366478
 void stagemanager_restartstagecore(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::stagemanager_restartstagecore_0x1366798(m, c, r); } // 0x01366798
+void initGameObject(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::initGameObject_0x1366d20(m, c, r); } // 0x01366d20
 void deleteGameObject(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::deleteGameObject_0x1366de0(m, c, r); } // 0x01366de0
 void bgmScriptTickProc(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::bgmScriptTickProc_0x136a138(m, c, r); } // 0x0136a138
 void gamecore_sub_0136F2A0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_0136F2A0_0x136f2a0(m, c, r); } // 0x0136f2a0
 void bootscelogoscript(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::bootscelogoscript_0x136ff50(m, c, r); } // 0x0136ff50
 void nico_IK_recomputeAll(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::nico_IK_recomputeAll_0x13757c8(m, c, r); } // 0x013757c8
 void gamecore_sub_01377480(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_01377480_0x1377480(m, c, r); } // 0x01377480
+void SCRExecBossPreProcess(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::SCRExecBossPreProcess_0x1377700(m, c, r); } // 0x01377700
 void ps2__SCRPlayLWSWithTargetAttackedPoint(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::ps2__SCRPlayLWSWithTargetAttackedPoint_0x137b998(m, c, r); } // 0x0137b998
 void ps2__SCRStartLWS(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::ps2__SCRStartLWS_0x137ce10(m, c, r); } // 0x0137ce10
 void ps2__SCRStartLWSIgnorePause(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::ps2__SCRStartLWSIgnorePause_0x137cea8(m, c, r); } // 0x0137cea8
+void SCRDeleteAllActiveScriptAnimationObj(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::SCRDeleteAllActiveScriptAnimationObj_0x137d768(m, c, r); } // 0x0137d768
+void _setRootXYZHPB(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::_setRootXYZHPB_0x137db88(m, c, r); } // 0x0137db88
 void gamecore_sub_01383BD0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_01383BD0_0x1383bd0(m, c, r); } // 0x01383bd0
 void gamecore_sub_013848C8(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_013848C8_0x13848c8(m, c, r); } // 0x013848c8
 void gamecore_sub_01384EC0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_01384EC0_0x1384ec0(m, c, r); } // 0x01384ec0
@@ -422,6 +507,8 @@ void gamecore_sub_01386C60(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamec
 void gamecore_sub_01394A08(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_01394A08_0x1394a08(m, c, r); } // 0x01394a08
 void gamecore_sub_01395960(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_01395960_0x1395960(m, c, r); } // 0x01395960
 void SCRFuncHorseInterestMain(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::SCRFuncHorseInterestMain_0x1396178(m, c, r); } // 0x01396178
+void nico_resetHorseBridleTerminalParentPoint(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::nico_resetHorseBridleTerminalParentPoint_0x1397528(m, c, r); } // 0x01397528
+void nico_initHorseBriddle(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::nico_initHorseBriddle_0x1399020(m, c, r); } // 0x01399020
 void gamecore_sub_0139EF20(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_0139EF20_0x139ef20(m, c, r); } // 0x0139ef20
 void bootMemoryCardSaveScript(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::bootMemoryCardSaveScript_0x13a3fc8(m, c, r); } // 0x013a3fc8
 void nico_BossMinotaurAStart(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::nico_BossMinotaurAStart_0x13a4ad0(m, c, r); } // 0x013a4ad0
@@ -438,7 +525,16 @@ void gamecore_sub_013CFF98(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamec
 void simpleExecCharaGeometry(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::simpleExecCharaGeometry_0x13d0018(m, c, r); } // 0x013d0018
 void initstage(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::initstage_0x13d02d8(m, c, r); } // 0x013d02d8
 void gamecore_sub_013D0440(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_013D0440_0x13d0440(m, c, r); } // 0x013d0440
+void AI_GetTimeFromAccelC3(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::AI_GetTimeFromAccelC3_0x13d4540(m, c, r); } // 0x013d4540
+void gamecore_sub_013DE1A0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_013DE1A0_0x13de1a0(m, c, r); } // 0x013de1a0
+void gamecore_sub_013DE688(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_013DE688_0x13de688(m, c, r); } // 0x013de688
+void gamecore_sub_013DF090(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_013DF090_0x13df090(m, c, r); } // 0x013df090
 void gamecore_sub_013E2A78(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_013E2A78_0x13e2a78(m, c, r); } // 0x013e2a78
+void gamecore_sub_013E55F8(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_013E55F8_0x13e55f8(m, c, r); } // 0x013e55f8
+void gamecore_sub_013E5A70(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_013E5A70_0x13e5a70(m, c, r); } // 0x013e5a70
+void gamecore_sub_013E6C20(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_013E6C20_0x13e6c20(m, c, r); } // 0x013e6c20
+void KiteSpecial_SetNewPathPoint(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::KiteSpecial_SetNewPathPoint_0x13e7020(m, c, r); } // 0x013e7020
+void gamecore_sub_013EAF58(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_013EAF58_0x13eaf58(m, c, r); } // 0x013eaf58
 void gamecore_sub_013EF148(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_013EF148_0x13ef148(m, c, r); } // 0x013ef148
 void ScrSpriteParamEnd(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::ScrSpriteParamEnd_0x13f6738(m, c, r); } // 0x013f6738
 void gamecore_sub_013F6B20(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_013F6B20_0x13f6b20(m, c, r); } // 0x013f6b20
@@ -446,10 +542,20 @@ void gamecore_sub_013F8380(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamec
 void gamecore_sub_013F9BA8(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_013F9BA8_0x13f9ba8(m, c, r); } // 0x013f9ba8
 void spriteselweapon(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::spriteselweapon_0x13fa800(m, c, r); } // 0x013fa800
 void gamecore_sub_01409DD0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_01409DD0_0x1409dd0(m, c, r); } // 0x01409dd0
+void get_camera_collision_data(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::get_camera_collision_data_0x140e788(m, c, r); } // 0x0140e788
+void doit_camera_default_angle(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::doit_camera_default_angle_0x140ff98(m, c, r); } // 0x0140ff98
+void create_cameraman(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::create_cameraman_0x141cbb0(m, c, r); } // 0x0141cbb0
+void constructor_game_camera(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::constructor_game_camera_0x141e9a8(m, c, r); } // 0x0141e9a8
 void gamecore_sub_0141EA78(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_0141EA78_0x141ea78(m, c, r); } // 0x0141ea78
+void gamecore_sub_0141FF70(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_0141FF70_0x141ff70(m, c, r); } // 0x0141ff70
 void gamecore_sub_0142E8F0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_0142E8F0_0x142e8f0(m, c, r); } // 0x0142e8f0
+void calcTurnTime2(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::calcTurnTime2_0x1437df8(m, c, r); } // 0x01437df8
 void gamecore_sub_01443250(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_01443250_0x1443250(m, c, r); } // 0x01443250
+void calcMoveAngle(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::calcMoveAngle_0x1445c90(m, c, r); } // 0x01445c90
+void calcAngleTime(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::calcAngleTime_0x1445dd0(m, c, r); } // 0x01445dd0
+void calcProgRotRatio(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::calcProgRotRatio_0x1445ec8(m, c, r); } // 0x01445ec8
 void analyzeMotionProperty(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::analyzeMotionProperty_0x1446150(m, c, r); } // 0x01446150
+void gamecore_sub_014499A0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamecore_sub_014499A0_0x14499a0(m, c, r); } // 0x014499a0
 void initScriptDataSystem(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::initScriptDataSystem_0x14531f0(m, c, r); } // 0x014531f0
 void SCRConditionUnderWaterByBoneForHorse(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::SCRConditionUnderWaterByBoneForHorse_0x14594e0(m, c, r); } // 0x014594e0
 }
@@ -461,6 +567,7 @@ namespace nb
 {
 namespace zl11r
 {
+float AI_GetTimeFromAccelC3(float f12, float f13, float f14, float f15) { Slot c; c.f(12, f12); c.f(13, f13); c.f(14, f14); c.f(15, f15); c.run(0x13d4540u, ((uint32_t)c.sp0 - 0x800u) & ~15u, 0); return c.f(0); }
 float GetGeometryPointerWithCollisionDBDataGlobalPoint(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp) { Slot c; c.i(4, a0); c.i(5, a1); c.i(6, a2); c.run(0x111b410u, sp, 0); return c.f(0); }
 }
 }

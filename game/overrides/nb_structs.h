@@ -619,7 +619,6 @@ struct S2851;
 struct S2852;
 struct S2853;
 struct S2854;
-struct S2866;
 struct S2867;
 struct S2874;
 struct S2875;
@@ -787,8 +786,6 @@ struct S3487;
 struct S3488;
 struct S3495;
 struct S3496;
-struct S3502;
-struct S3503;
 struct S3504;
 struct S3506;
 struct S3507;
@@ -889,7 +886,6 @@ struct S3703;
 struct S3708;
 struct S3712;
 struct S3713;
-struct S3720;
 struct S3727;
 struct S3729;
 struct S3730;
@@ -1125,7 +1121,6 @@ struct S4291;
 struct S4294;
 struct S4301;
 struct S4309;
-struct S4310;
 struct S4311;
 struct S4312;
 struct S4313;
@@ -1165,7 +1160,6 @@ struct S4393;
 struct S4394;
 struct S4395;
 struct S4396;
-struct S4399;
 struct S4426;
 struct S4442;
 struct S4444;
@@ -1317,7 +1311,6 @@ struct S4870;
 struct S4872;
 struct S4873;
 struct S4874;
-struct S4881;
 struct S4882;
 struct S4889;
 struct S4893;
@@ -1415,8 +1408,6 @@ struct S5163;
 struct S5164;
 struct S5165;
 struct S5166;
-struct S5167;
-struct S5168;
 struct S5174;
 struct S5175;
 struct S5176;
@@ -1661,7 +1652,6 @@ struct S5805;
 struct S5806;
 struct S5829;
 struct S5830;
-struct S5831;
 struct S5837;
 struct S5838;
 struct S5847;
@@ -1737,11 +1727,9 @@ struct S6104;
 struct S6105;
 struct S6106;
 struct S6143;
-struct S6147;
 struct S6148;
 struct S6155;
 struct S6156;
-struct S6157;
 struct S6158;
 struct S6159;
 struct S6161;
@@ -1772,7 +1760,6 @@ struct S6294;
 struct S6299;
 struct S6320;
 struct S6321;
-struct S6322;
 struct S6324;
 struct S6330;
 struct S6331;
@@ -2009,7 +1996,6 @@ struct S7094;
 struct S7095;
 struct S7096;
 struct S7097;
-struct S7098;
 struct S7104;
 struct S7115;
 struct S7116;
@@ -2032,7 +2018,6 @@ struct S7190;
 struct S7191;
 struct S7196;
 struct S7197;
-struct S7198;
 struct S7201;
 struct S7209;
 struct S7210;
@@ -2086,7 +2071,6 @@ struct S7329;
 struct S7330;
 struct S7332;
 struct S7333;
-struct S7341;
 struct S7343;
 struct S7344;
 struct S7345;
@@ -2159,9 +2143,6 @@ struct S7541;
 struct S7543;
 struct S7547;
 struct S7548;
-struct S7551;
-struct S7552;
-struct S7553;
 struct S7570;
 struct S7577;
 struct S7578;
@@ -2479,10 +2460,7 @@ struct S8227;
 struct S8228;
 struct S8229;
 struct S8230;
-struct S8238;
-struct S8239;
 struct S8240;
-struct S8241;
 struct S8247;
 struct S8250;
 struct S8251;
@@ -2746,7 +2724,6 @@ struct S8814;
 struct S8815;
 struct S8816;
 struct S8817;
-struct S8818;
 struct S8819;
 struct S8820;
 struct S8832;
@@ -2935,7 +2912,6 @@ struct S9153;
 struct S9154;
 struct S9155;
 struct S9156;
-struct S9157;
 struct S9158;
 struct S9159;
 struct S9160;
@@ -3219,7 +3195,6 @@ struct S9534;
 struct S9535;
 struct S9537;
 struct S9542;
-struct S9559;
 struct S9560;
 struct S9561;
 struct S9562;
@@ -3253,10 +3228,6 @@ struct S9610;
 struct S9611;
 struct S9612;
 struct S9613;
-struct S9614;
-struct S9615;
-struct S9616;
-struct S9617;
 struct S9618;
 struct S9620;
 struct S9621;
@@ -3315,7 +3286,6 @@ struct S9686;
 struct S9687;
 struct S9688;
 struct S9689;
-struct S9690;
 struct S9691;
 struct S9693;
 struct S9700;
@@ -3555,7 +3525,6 @@ struct S10066;
 struct S10067;
 struct S10068;
 struct S10069;
-struct S10070;
 struct S10071;
 struct S10072;
 struct S10073;
@@ -5155,28 +5124,29 @@ struct S1105
         struct { uint8_t _108[8]; int32_t i32_0158; };
         struct { uint8_t _109[12]; float f32_015c; };
     };
+    float f32_0160;
     union
     {
-        float f32_0160;
-        q128 q_0160;
-        struct { uint8_t _110[4]; float f32_0164; };
-        struct { uint8_t _111[4]; int32_t i32_0164; };
-        struct { uint8_t _112[8]; float f32_0168; };
-        struct { uint8_t _113[8]; int32_t i32_0168; };
-        struct { uint8_t _114[12]; float f32_016c; };
-        struct { uint8_t _115[12]; int32_t i32_016c; };
+        float f32_0164;
+        int32_t i32_0164;
+    };
+    union
+    {
+        float f32_0168;
+        int32_t i32_0168;
+    };
+    union
+    {
+        float f32_016c;
+        int32_t i32_016c;
     };
     union
     {
         float f32_0170;
-        q128 q_0170;
         int32_t i32_0170;
-        struct { uint8_t _116[4]; float f32_0174; };
-        struct { uint8_t _117[4]; int32_t i32_0174; };
-        struct { uint8_t _118[8]; uint64_t u64_0178; };
-        struct { uint8_t _119[8]; float f32_0178; };
-        struct { uint8_t _120[12]; float f32_017c; };
     };
+    uint8_t _110[4];
+    uint64_t u64_0178;
     union
     {
         float f32_0180;
@@ -5213,11 +5183,11 @@ struct S1105
     {
         float f32_01b0;
         q128 q_01b0;
-        struct { uint8_t _121[4]; float f32_01b4; };
-        struct { uint8_t _122[4]; int16_t i16_01b4; };
-        struct { uint8_t _123[8]; float f32_01b8; };
-        struct { uint8_t _124[12]; float f32_01bc; };
-        struct { uint8_t _125[12]; int32_t i32_01bc; };
+        struct { uint8_t _111[4]; float f32_01b4; };
+        struct { uint8_t _112[4]; int16_t i16_01b4; };
+        struct { uint8_t _113[8]; float f32_01b8; };
+        struct { uint8_t _114[12]; float f32_01bc; };
+        struct { uint8_t _115[12]; int32_t i32_01bc; };
     };
     float f32_01c0;
     union
@@ -5239,26 +5209,26 @@ struct S1105
     {
         float f32_01d0;
         q128 q_01d0;
-        struct { uint8_t _126[4]; float f32_01d4; };
-        struct { uint8_t _127[4]; int32_t i32_01d4; };
-        struct { uint8_t _128[8]; float f32_01d8; };
-        struct { uint8_t _129[8]; int32_t i32_01d8; };
-        struct { uint8_t _130[12]; float f32_01dc; };
+        struct { uint8_t _116[4]; float f32_01d4; };
+        struct { uint8_t _117[4]; int32_t i32_01d4; };
+        struct { uint8_t _118[8]; float f32_01d8; };
+        struct { uint8_t _119[8]; int32_t i32_01d8; };
+        struct { uint8_t _120[12]; float f32_01dc; };
     };
     union
     {
         q128 q_01e0;
         int32_t i32_01e0;
-        struct { uint8_t _131[8]; float f32_01e8; };
-        struct { uint8_t _132[8]; int32_t i32_01e8; };
+        struct { uint8_t _121[8]; float f32_01e8; };
+        struct { uint8_t _122[8]; int32_t i32_01e8; };
     };
     union
     {
         float f32_01f0;
         q128 q_01f0;
-        struct { uint8_t _133[4]; float f32_01f4; };
-        struct { uint8_t _134[8]; float f32_01f8; };
-        struct { uint8_t _135[12]; float f32_01fc; };
+        struct { uint8_t _123[4]; float f32_01f4; };
+        struct { uint8_t _124[8]; float f32_01f8; };
+        struct { uint8_t _125[12]; float f32_01fc; };
     };
     float f32_0200;
     union
@@ -5276,9 +5246,9 @@ struct S1105
         float f32_020c;
         int32_t i32_020c;
     };
-    uint8_t _136[8];
+    uint8_t _126[8];
     float f32_0218;
-    uint8_t _137[4];
+    uint8_t _127[4];
     float f32_0220;
     float f32_0224;
     float f32_0228;
@@ -5287,15 +5257,15 @@ struct S1105
     {
         float f32_0230;
         q128 q_0230;
-        struct { uint8_t _138[12]; fptr<S1105> p_023c; };
+        struct { uint8_t _128[12]; fptr<S1105> p_023c; };
     };
     union
     {
         float f32_0240;
         q128 q_0240;
-        struct { uint8_t _139[4]; float f32_0244; };
-        struct { uint8_t _140[8]; float f32_0248; };
-        struct { uint8_t _141[12]; float f32_024c; };
+        struct { uint8_t _129[4]; float f32_0244; };
+        struct { uint8_t _130[8]; float f32_0248; };
+        struct { uint8_t _131[12]; float f32_024c; };
     };
     union
     {
@@ -5310,15 +5280,15 @@ struct S1105
     float f32_0258;
     float f32_025c;
     int32_t i32_0260;
-    uint8_t _142[4];
+    uint8_t _132[4];
     int32_t i32_0268;
     int32_t i32_026c;
     int32_t i32_0270;
     int32_t i32_0274;
-    uint8_t _143[4];
+    uint8_t _133[4];
     int32_t i32_027c;
     float f32_0280;
-    uint8_t _144[4];
+    uint8_t _134[4];
     int32_t i32_0288;
     union
     {
@@ -5371,15 +5341,15 @@ struct S1105
     float f32_02cc;
     float f32_02d0;
     float f32_02d4;
-    uint8_t _145[8];
+    uint8_t _135[8];
     union
     {
         float f32_02e0;
         q128 q_02e0;
         int32_t i32_02e0;
-        struct { uint8_t _146[4]; float f32_02e4; };
-        struct { uint8_t _147[8]; float f32_02e8; };
-        struct { uint8_t _148[12]; float f32_02ec; };
+        struct { uint8_t _136[4]; float f32_02e4; };
+        struct { uint8_t _137[8]; float f32_02e8; };
+        struct { uint8_t _138[12]; float f32_02ec; };
     };
     float f32_02f0;
     union
@@ -5403,7 +5373,7 @@ struct S1105
         float f32_0304;
         int32_t i32_0304;
     };
-    uint8_t _149[4];
+    uint8_t _139[4];
     float f32_030c;
     float f32_0310;
     float f32_0314;
@@ -5415,13 +5385,13 @@ struct S1105
     float f32_031c;
     int32_t i32_0320;
     float f32_0324;
-    uint8_t _150[24];
+    uint8_t _140[24];
     union
     {
         float f32_0340;
         q128 q_0340;
-        struct { uint8_t _151[4]; float f32_0344; };
-        struct { uint8_t _152[8]; float f32_0348; };
+        struct { uint8_t _141[4]; float f32_0344; };
+        struct { uint8_t _142[8]; float f32_0348; };
     };
     float f32_0350;
     float f32_0354;
@@ -5429,14 +5399,14 @@ struct S1105
     float f32_035c;
     fptr<S1105> p_0360;
     float f32_0364;
-    uint8_t _153[12];
+    uint8_t _143[12];
     union
     {
         float f32_0374;
         int32_t i32_0374;
     };
     int32_t i32_0378;
-    uint8_t _154[4];
+    uint8_t _144[4];
     fptr<S1105> p_0380;
     int32_t i32_0384;
     fptr<S10052> p_0388;
@@ -5462,26 +5432,26 @@ struct S1105
     float f32_03c8;
     float f32_03cc;
     float f32_03d0;
-    uint8_t _155[12];
+    uint8_t _145[12];
     union
     {
         uint64_t u64_03e0;
         float f32_03e0;
         q128 q_03e0;
-        struct { uint8_t _156[8]; uint64_t u64_03e8; };
-        struct { uint8_t _157[8]; float f32_03e8; };
+        struct { uint8_t _146[8]; uint64_t u64_03e8; };
+        struct { uint8_t _147[8]; float f32_03e8; };
     };
     union
     {
         uint64_t u64_03f0;
         float f32_03f0;
-        struct { uint8_t _158[4]; float f32_03f4; };
+        struct { uint8_t _148[4]; float f32_03f4; };
     };
     union
     {
         uint64_t u64_03f8;
         float f32_03f8;
-        struct { uint8_t _159[4]; float f32_03fc; };
+        struct { uint8_t _149[4]; float f32_03fc; };
     };
     int32_t i32_0400;
     int32_t i32_0404;
@@ -5497,23 +5467,23 @@ struct S1105
     int32_t i32_042c;
     int32_t i32_0430;
     int32_t i32_0434;
-    uint8_t _160[36];
+    uint8_t _150[36];
     int32_t i32_045c;
-    uint8_t _161[44];
+    uint8_t _151[44];
     float f32_048c;
     q128 q_0490;
     union
     {
         float f32_04a0;
         q128 q_04a0;
-        struct { uint8_t _162[4]; float f32_04a4; };
-        struct { uint8_t _163[8]; float f32_04a8; };
-        struct { uint8_t _164[12]; float f32_04ac; };
+        struct { uint8_t _152[4]; float f32_04a4; };
+        struct { uint8_t _153[8]; float f32_04a8; };
+        struct { uint8_t _154[12]; float f32_04ac; };
     };
     int32_t i32_04b0;
-    uint8_t _165[80];
+    uint8_t _155[80];
     fptr<S1105> p_0504;
-    uint8_t _166[24];
+    uint8_t _156[24];
     float f32_0520;
     float f32_0524;
     float f32_0528;
@@ -5521,7 +5491,7 @@ struct S1105
     float f32_0530;
     float f32_0534;
     float f32_0538;
-    uint8_t _167[36];
+    uint8_t _157[36];
     float f32_0560;
     union
     {
@@ -5530,60 +5500,60 @@ struct S1105
     };
     float f32_0568;
     float f32_056c;
-    uint8_t _168[16];
+    uint8_t _158[16];
     int32_t i32_0580;
     int32_t i32_0584;
-    uint8_t _169[8];
+    uint8_t _159[8];
     union
     {
         float f32_0590;
         q128 q_0590;
-        struct { uint8_t _170[4]; float f32_0594; };
-        struct { uint8_t _171[8]; float f32_0598; };
-        struct { uint8_t _172[12]; float f32_059c; };
+        struct { uint8_t _160[4]; float f32_0594; };
+        struct { uint8_t _161[8]; float f32_0598; };
+        struct { uint8_t _162[12]; float f32_059c; };
     };
     union
     {
         float f32_05a0;
         q128 q_05a0;
-        struct { uint8_t _173[4]; float f32_05a4; };
-        struct { uint8_t _174[8]; float f32_05a8; };
-        struct { uint8_t _175[12]; float f32_05ac; };
+        struct { uint8_t _163[4]; float f32_05a4; };
+        struct { uint8_t _164[8]; float f32_05a8; };
+        struct { uint8_t _165[12]; float f32_05ac; };
     };
     float f32_05b0;
     float f32_05b4;
     float f32_05b8;
     float f32_05bc;
-    uint8_t _176[16];
+    uint8_t _166[16];
     union
     {
         float f32_05d0;
         q128 q_05d0;
         int32_t i32_05d0;
-        struct { uint8_t _177[4]; float f32_05d4; };
-        struct { uint8_t _178[8]; float f32_05d8; };
+        struct { uint8_t _167[4]; float f32_05d4; };
+        struct { uint8_t _168[8]; float f32_05d8; };
     };
-    uint8_t _179[32];
+    uint8_t _169[32];
     union
     {
         float f32_0600;
         q128 q_0600;
-        struct { uint8_t _180[4]; float f32_0604; };
-        struct { uint8_t _181[8]; float f32_0608; };
-        struct { uint8_t _182[12]; float f32_060c; };
+        struct { uint8_t _170[4]; float f32_0604; };
+        struct { uint8_t _171[8]; float f32_0608; };
+        struct { uint8_t _172[12]; float f32_060c; };
     };
     int32_t i32_0610;
     int32_t i32_0614;
-    uint8_t _183[8];
+    uint8_t _173[8];
     uint64_t u64_0620;
     uint64_t u64_0628;
     union
     {
         uint64_t u64_0630;
-        struct { uint8_t _184[4]; int32_t i32_0634; };
+        struct { uint8_t _174[4]; int32_t i32_0634; };
     };
     uint64_t u64_0638;
-    uint8_t _185[32];
+    uint8_t _175[32];
     uint64_t u64_0660;
     uint64_t u64_0668;
     uint64_t u64_0670;
@@ -5592,35 +5562,35 @@ struct S1105
     {
         float f32_0680;
         q128 q_0680;
-        struct { uint8_t _186[4]; float f32_0684; };
-        struct { uint8_t _187[8]; float f32_0688; };
-        struct { uint8_t _188[12]; float f32_068c; };
+        struct { uint8_t _176[4]; float f32_0684; };
+        struct { uint8_t _177[8]; float f32_0688; };
+        struct { uint8_t _178[12]; float f32_068c; };
     };
-    uint8_t _189[160];
+    uint8_t _179[160];
     union
     {
         float f32_0730;
         q128 q_0730;
-        struct { uint8_t _190[4]; float f32_0734; };
-        struct { uint8_t _191[8]; float f32_0738; };
-        struct { uint8_t _192[12]; float f32_073c; };
+        struct { uint8_t _180[4]; float f32_0734; };
+        struct { uint8_t _181[8]; float f32_0738; };
+        struct { uint8_t _182[12]; float f32_073c; };
     };
     float f32_0740;
-    uint8_t _193[4];
+    uint8_t _183[4];
     float f32_0748;
     float f32_074c;
     float f32_0750;
-    uint8_t _194[12];
+    uint8_t _184[12];
     float f32_0760;
     int32_t i32_0764;
-    uint8_t _195[8];
+    uint8_t _185[8];
     union
     {
         float f32_0770;
         q128 q_0770;
-        struct { uint8_t _196[4]; float f32_0774; };
-        struct { uint8_t _197[8]; float f32_0778; };
-        struct { uint8_t _198[12]; float f32_077c; };
+        struct { uint8_t _186[4]; float f32_0774; };
+        struct { uint8_t _187[8]; float f32_0778; };
+        struct { uint8_t _188[12]; float f32_077c; };
     };
     union
     {
@@ -5631,16 +5601,16 @@ struct S1105
     {
         float f32_0790;
         q128 q_0790;
-        struct { uint8_t _199[4]; int32_t i32_0794; };
-        struct { uint8_t _200[8]; int32_t i32_0798; };
-        struct { uint8_t _201[12]; float f32_079c; };
+        struct { uint8_t _189[4]; int32_t i32_0794; };
+        struct { uint8_t _190[8]; int32_t i32_0798; };
+        struct { uint8_t _191[12]; float f32_079c; };
     };
     union
     {
         float f32_07a0;
         q128 q_07a0;
-        struct { uint8_t _202[8]; int32_t i32_07a8; };
-        struct { uint8_t _203[12]; float f32_07ac; };
+        struct { uint8_t _192[8]; int32_t i32_07a8; };
+        struct { uint8_t _193[12]; float f32_07ac; };
     };
     int32_t i32_07b0;
     union
@@ -5649,24 +5619,24 @@ struct S1105
         int32_t i32_07b4;
     };
     int32_t i32_07b8;
-    uint8_t _204[4];
+    uint8_t _194[4];
     q128 q_07c0;
     union
     {
         q128 q_07d0;
         int32_t i32_07d0;
-        struct { uint8_t _205[4]; int32_t i32_07d4; };
-        struct { uint8_t _206[8]; int32_t i32_07d8; };
-        struct { uint8_t _207[12]; int32_t i32_07dc; };
+        struct { uint8_t _195[4]; int32_t i32_07d4; };
+        struct { uint8_t _196[8]; int32_t i32_07d8; };
+        struct { uint8_t _197[12]; int32_t i32_07dc; };
     };
     union
     {
         q128 q_07e0;
         int32_t i32_07e0;
-        struct { uint8_t _208[8]; float f32_07e8; };
-        struct { uint8_t _209[12]; float f32_07ec; };
+        struct { uint8_t _198[8]; float f32_07e8; };
+        struct { uint8_t _199[12]; float f32_07ec; };
     };
-    uint8_t _210[48];
+    uint8_t _200[48];
     float f32_0820;
     float f32_0824;
     float f32_0828;
@@ -5678,10 +5648,10 @@ struct S1105
     q128 q_0840;
     q128 q_0850;
     q128 q_0860;
-    uint8_t _211[32];
+    uint8_t _201[32];
     float f32_0890;
     float f32_0894;
-    uint8_t _212[24];
+    uint8_t _202[24];
     union
     {
         float f32_08b0;
@@ -5715,88 +5685,88 @@ struct S1105
     int32_t i32_08c8;
     int32_t i32_08cc;
     float f32_08d0;
-    uint8_t _213[12];
+    uint8_t _203[12];
     float f32_08e0;
     float f32_08e4;
     float f32_08e8;
-    uint8_t _214[4];
+    uint8_t _204[4];
     float f32_08f0;
     float f32_08f4;
     float f32_08f8;
     float f32_08fc;
     float f32_0900;
     float f32_0904;
-    uint8_t _215[396];
+    uint8_t _205[396];
     float f32_0a94;
-    uint8_t _216[756];
+    uint8_t _206[756];
     int32_t i32_0d8c;
     int32_t i32_0d90;
     int32_t i32_0d94;
-    uint8_t _217[4];
+    uint8_t _207[4];
     int8_t i8_0d9c;
     int8_t i8_0d9d;
-    uint8_t _218[66];
+    uint8_t _208[66];
     int32_t i32_0de0;
-    uint8_t _219[316];
+    uint8_t _209[316];
     q128 q_0f20;
     float f32_0f30;
     float f32_0f34;
     int32_t i32_0f38;
     int32_t i32_0f3c;
-    uint8_t _220[48];
+    uint8_t _210[48];
     float f32_0f70;
     float f32_0f74;
     float f32_0f78;
-    uint8_t _221[52];
+    uint8_t _211[52];
     float f32_0fb0;
     float f32_0fb4;
     float f32_0fb8;
-    uint8_t _222[20];
+    uint8_t _212[20];
     q128 q_0fd0;
-    uint8_t _223[32];
+    uint8_t _213[32];
     float f32_1000;
-    uint8_t _224[12];
+    uint8_t _214[12];
     union
     {
         float f32_1010;
         q128 q_1010;
-        struct { uint8_t _225[4]; float f32_1014; };
-        struct { uint8_t _226[8]; float f32_1018; };
+        struct { uint8_t _215[4]; float f32_1014; };
+        struct { uint8_t _216[8]; float f32_1018; };
     };
     float f32_1020;
-    uint8_t _227[140];
+    uint8_t _217[140];
     float f32_10b0;
     float f32_10b4;
     float f32_10b8;
-    uint8_t _228[676];
+    uint8_t _218[676];
     fptr<S1105> p_1360;
     int32_t i32_1364;
-    uint8_t _229[8];
+    uint8_t _219[8];
     fptr<S1105> p_1370;
     int32_t i32_1374;
-    uint8_t _230[72];
+    uint8_t _220[72];
     float f32_13c0;
-    uint8_t _231[68];
+    uint8_t _221[68];
     float f32_1408;
-    uint8_t _232[396];
+    uint8_t _222[396];
     float f32_1598;
-    uint8_t _233[444];
+    uint8_t _223[444];
     int32_t i32_1758;
     float f32_175c;
-    uint8_t _234[80];
+    uint8_t _224[80];
     int32_t i32_17b0;
-    uint8_t _235[4];
+    uint8_t _225[4];
     int32_t i32_17b8;
     int32_t i32_17bc;
     q128 q_17c0;
-    uint8_t _236[96];
+    uint8_t _226[96];
     int32_t i32_1830;
     int32_t i32_1834;
     int32_t i32_1838;
-    uint8_t _237[68];
+    uint8_t _227[68];
     q128 q_1880;
     q128 q_1890;
-    uint8_t _238[16];
+    uint8_t _228[16];
     q128 q_18b0;
     int32_t i32_18c0;
     union
@@ -5805,39 +5775,39 @@ struct S1105
         int32_t i32_18c4;
     };
     int32_t i32_18c8;
-    uint8_t _239[940];
+    uint8_t _229[940];
     int32_t i32_1c78;
-    uint8_t _240[4];
+    uint8_t _230[4];
     uint64_t u64_1c80;
-    uint8_t _241[944];
+    uint8_t _231[944];
     int32_t i32_2038;
-    uint8_t _242[1192];
+    uint8_t _232[1192];
     int32_t i32_24e4;
-    uint8_t _243[1504];
+    uint8_t _233[1504];
     int32_t i32_2ac8;
-    uint8_t _244[372];
+    uint8_t _234[372];
     int32_t i32_2c40;
     fptr<S8730> p_2c44;
-    uint8_t _245[216];
+    uint8_t _235[216];
     fptr<S10045> p_2d20;
-    uint8_t _246[144];
+    uint8_t _236[144];
     int32_t i32_2db4;
     int32_t i32_2db8;
-    uint8_t _247[36];
+    uint8_t _237[36];
     fptr<S10046> p_2de0;
-    uint8_t _248[236];
+    uint8_t _238[236];
     fptr<S10023> p_2ed0;
-    uint8_t _249[284];
+    uint8_t _239[284];
     fptr<S10047> p_2ff0;
-    uint8_t _250[284];
+    uint8_t _240[284];
     int32_t i32_3110;
     int32_t i32_3114;
     int32_t i32_3118;
-    uint8_t _251[4];
+    uint8_t _241[4];
     fptr<S10026> p_3120;
-    uint8_t _252[1532];
+    uint8_t _242[1532];
     q128 q_3720;
-    uint8_t _253[1292];
+    uint8_t _243[1292];
     float f32_3c3c;
     fptr<S1105> p_3c40;
     int32_t i32_3c44;
@@ -5845,20 +5815,20 @@ struct S1105
     int32_t i32_3c4c;
     fptr<S1105> p_3c50;
     int32_t i32_3c54;
-    uint8_t _254[8];
+    uint8_t _244[8];
     fptr<S1105> p_3c60;
     int32_t i32_3c64;
     union
     {
         uint64_t u64_3c68;
         int32_t i32_3c68;
-        struct { uint8_t _255[4]; int32_t i32_3c6c; };
+        struct { uint8_t _245[4]; int32_t i32_3c6c; };
     };
     union
     {
         uint64_t u64_3c70;
         int32_t i32_3c70;
-        struct { uint8_t _256[4]; int32_t i32_3c74; };
+        struct { uint8_t _246[4]; int32_t i32_3c74; };
     };
     int32_t i32_3c78;
     int32_t i32_3c7c;
@@ -5958,9 +5928,7 @@ struct S1120
     int32_t i32_0034;
     fptr<S9876> p_0038;
     fptr<S9877> p_003c;
-    int32_t i32_0040;
-    int32_t i32_0044;
-    uint8_t _1[12];
+    uint8_t _1[20];
     int32_t i32_0054;
     fptr<S9878> p_0058;
     fptr<S9879> p_005c;
@@ -6632,32 +6600,26 @@ struct S1446
 };
 struct S1447
 {
+    float f32_0000;
+    float f32_0004;
     union
     {
-        float f32_0000;
-        q128 q_0000;
-        struct { uint8_t _0[4]; float f32_0004; };
-        struct { uint8_t _1[8]; float f32_0008; };
-        struct { uint8_t _2[8]; int32_t i32_0008; };
-        struct { uint8_t _3[12]; float f32_000c; };
+        float f32_0008;
+        int32_t i32_0008;
     };
-    union
-    {
-        float f32_0010;
-        q128 q_0010;
-        struct { uint8_t _4[4]; float f32_0014; };
-        struct { uint8_t _5[8]; float f32_0018; };
-        struct { uint8_t _6[12]; float f32_001c; };
-    };
+    float f32_000c;
+    float f32_0010;
+    float f32_0014;
+    float f32_0018;
+    float f32_001c;
     union
     {
         float f32_0020;
-        q128 q_0020;
         fptr<S9579> p_0020;
-        struct { uint8_t _7[4]; float f32_0024; };
-        struct { uint8_t _8[8]; float f32_0028; };
-        struct { uint8_t _9[12]; float f32_002c; };
     };
+    float f32_0024;
+    float f32_0028;
+    float f32_002c;
     float f32_0030;
     float f32_0034;
     float f32_0038;
@@ -7861,22 +7823,20 @@ struct S1738
 {
     uint8_t _0[92];
     float f32_005c;
-    uint8_t _1[24];
-    float f32_0078;
-    uint8_t _2[740];
+    uint8_t _1[768];
     int8_t i8_0360;
-    uint8_t _3[387];
+    uint8_t _2[387];
     float f32_04e4;
-    uint8_t _4[40];
+    uint8_t _3[40];
     int32_t i32_0510;
-    uint8_t _5[1228];
+    uint8_t _4[1228];
     union
     {
         float f32_09e0;
         q128 q_09e0;
-        struct { uint8_t _6[4]; float f32_09e4; };
-        struct { uint8_t _7[8]; float f32_09e8; };
-        struct { uint8_t _8[12]; float f32_09ec; };
+        struct { uint8_t _5[4]; float f32_09e4; };
+        struct { uint8_t _6[8]; float f32_09e8; };
+        struct { uint8_t _7[12]; float f32_09ec; };
     };
 };
 struct S1741
@@ -9612,12 +9572,6 @@ struct S2854
 {
     int32_t i32_0000;
 };
-struct S2866
-{
-    uint8_t _0[12];
-    int32_t i32_000c;
-    fptr<S9559> p_0010;
-};
 struct S2867
 {
     int32_t i32_0000;
@@ -11181,15 +11135,6 @@ struct S3495
 struct S3496
 {
 };
-struct S3502
-{
-};
-struct S3503
-{
-    uint8_t _0[4];
-    int32_t i32_0004;
-    int32_t i32_0008;
-};
 struct S3504
 {
     uint8_t _0[40];
@@ -12013,39 +11958,6 @@ struct S3713
 {
     uint8_t _0[8];
     uint8_t u8_0008;
-};
-struct S3720
-{
-    uint8_t _0[720];
-    fptr<S9614> p_02d0;
-    int32_t i32_02d4;
-    int32_t i32_02d8;
-    int32_t i32_02dc;
-    int32_t i32_02e0;
-    int32_t i32_02e4;
-    int32_t i32_02e8;
-    fptr<S9615> p_02ec;
-    fptr<S9616> p_02f0;
-    int32_t i32_02f4;
-    int32_t i32_02f8;
-    int32_t i32_02fc;
-    uint8_t _1[16];
-    int32_t i32_0310;
-    int32_t i32_0314;
-    int32_t i32_0318;
-    int32_t i32_031c;
-    int32_t i32_0320;
-    int32_t i32_0324;
-    int32_t i32_0328;
-    int32_t i32_032c;
-    int32_t i32_0330;
-    uint8_t _2[8];
-    int32_t i32_033c;
-    int32_t i32_0340;
-    int32_t i32_0344;
-    int32_t i32_0348;
-    uint8_t _3[3572];
-    fptr<S9617> p_1140;
 };
 struct S3727
 {
@@ -14072,13 +13984,6 @@ struct S4309
     int32_t i32_0010;
     fptr<S9689> p_0014;
 };
-struct S4310
-{
-    uint8_t _0[116];
-    float f32_0074;
-    uint8_t _1[44];
-    fptr<S9690> p_00a4;
-};
 struct S4311
 {
     uint8_t _0[144];
@@ -14405,20 +14310,6 @@ struct S4396
     float f32_0000;
     float f32_0004;
     float f32_0008;
-};
-struct S4399
-{
-    uint8_t _0[340];
-    int32_t i32_0154;
-    int32_t i32_0158;
-    int32_t i32_015c;
-    int32_t i32_0160;
-    int32_t i32_0164;
-    int32_t i32_0168;
-    int32_t i32_016c;
-    int32_t i32_0170;
-    uint8_t _1[72];
-    int8_t i8_01bc;
 };
 struct S4426
 {
@@ -15485,12 +15376,6 @@ struct S4874
     float f32_0014;
     float f32_0018;
 };
-struct S4881
-{
-    uint8_t _0[4];
-    int32_t i32_0004;
-    int32_t i32_0008;
-};
 struct S4882
 {
     uint8_t _0[4];
@@ -16104,14 +15989,6 @@ struct S5166
     uint64_t u64_0018;
     uint64_t u64_0020;
     uint64_t u64_0028;
-};
-struct S5167
-{
-    q128 q_0000;
-};
-struct S5168
-{
-    q128 q_0000;
 };
 struct S5174
 {
@@ -17799,10 +17676,6 @@ struct S5830
 {
     int32_t i32_0000;
 };
-struct S5831
-{
-    int32_t i32_0000;
-};
 struct S5837
 {
     int32_t i32_0000;
@@ -18479,72 +18352,6 @@ struct S6143
 {
     int32_t i32_0000;
 };
-struct S6147
-{
-    uint8_t _0[16];
-    float f32_0010;
-    float f32_0014;
-    float f32_0018;
-    float f32_001c;
-    float f32_0020;
-    float f32_0024;
-    float f32_0028;
-    float f32_002c;
-    float f32_0030;
-    uint8_t _1[12];
-    float f32_0040;
-    uint8_t _2[16];
-    float f32_0054;
-    uint8_t _3[16];
-    float f32_0068;
-    float f32_006c;
-    uint8_t _4[8];
-    float f32_0078;
-    int32_t i32_007c;
-    float f32_0080;
-    uint8_t _5[16];
-    float f32_0094;
-    uint8_t _6[16];
-    float f32_00a8;
-    uint8_t _7[4];
-    float f32_00b0;
-    float f32_00b4;
-    float f32_00b8;
-    float f32_00bc;
-    float f32_00c0;
-    float f32_00c4;
-    float f32_00c8;
-    float f32_00cc;
-    float f32_00d0;
-    float f32_00d4;
-    float f32_00d8;
-    float f32_00dc;
-    float f32_00e0;
-    float f32_00e4;
-    union
-    {
-        float f32_00e8;
-        int32_t i32_00e8;
-    };
-    float f32_00ec;
-    float f32_00f0;
-    float f32_00f4;
-    float f32_00f8;
-    union
-    {
-        float f32_00fc;
-        int32_t i32_00fc;
-    };
-    float f32_0100;
-    uint8_t _8[16];
-    float f32_0114;
-    uint8_t _9[16];
-    float f32_0128;
-    float f32_012c;
-    uint8_t _10[8];
-    float f32_0138;
-    int32_t i32_013c;
-};
 struct S6148
 {
     int32_t i32_0000;
@@ -18801,15 +18608,6 @@ struct S6156
     float f32_0004;
     float f32_0008;
     float f32_000c;
-};
-struct S6157
-{
-    uint8_t _0[8];
-    float f32_0008;
-    float f32_000c;
-    float f32_0010;
-    float f32_0014;
-    float f32_0018;
 };
 struct S6158
 {
@@ -19076,12 +18874,6 @@ struct S6321
     uint64_t u64_0008;
     int32_t i32_0010;
     int32_t i32_0014;
-};
-struct S6322
-{
-    uint8_t _0[12];
-    int32_t i32_000c;
-    int32_t i32_0010;
 };
 struct S6324
 {
@@ -20883,9 +20675,6 @@ struct S7097
     uint8_t _0[12];
     int32_t i32_000c;
 };
-struct S7098
-{
-};
 struct S7104
 {
     uint8_t _0[12];
@@ -21015,12 +20804,6 @@ struct S7197
     int32_t i32_0008;
     int32_t i32_000c;
     int32_t i32_0010;
-};
-struct S7198
-{
-    uint8_t _0[68];
-    int32_t i32_0044;
-    int32_t i32_0048;
 };
 struct S7201
 {
@@ -21275,12 +21058,6 @@ struct S7332
 struct S7333
 {
     int32_t i32_0000;
-};
-struct S7341
-{
-    uint8_t _0[12];
-    int32_t i32_000c;
-    fptr<S7098> p_0010;
 };
 struct S7343
 {
@@ -21704,12 +21481,10 @@ struct S7469
     {
         float f32_0050;
         q128 q_0050;
-        fptr<S7653> p_0050;
         struct { uint8_t _1[4]; float f32_0054; };
-        struct { uint8_t _2[4]; int32_t i32_0054; };
-        struct { uint8_t _3[8]; float f32_0058; };
-        struct { uint8_t _4[12]; float f32_005c; };
-        struct { uint8_t _5[12]; int32_t i32_005c; };
+        struct { uint8_t _2[8]; float f32_0058; };
+        struct { uint8_t _3[12]; float f32_005c; };
+        struct { uint8_t _4[12]; int32_t i32_005c; };
     };
     float f32_0060;
     union
@@ -21721,7 +21496,7 @@ struct S7469
     float f32_006c;
     fptr<S7620> p_0070;
     fptr<S9934> p_0074;
-    uint8_t _6[4];
+    uint8_t _5[4];
     float f32_007c;
     int32_t i32_0080;
     int32_t i32_0084;
@@ -21751,57 +21526,49 @@ struct S7469
     {
         float f32_00b0;
         q128 q_00b0;
-        struct { uint8_t _7[4]; float f32_00b4; };
-        struct { uint8_t _8[8]; float f32_00b8; };
-        struct { uint8_t _9[12]; float f32_00bc; };
+        struct { uint8_t _6[4]; float f32_00b4; };
+        struct { uint8_t _7[8]; float f32_00b8; };
+        struct { uint8_t _8[12]; float f32_00bc; };
     };
     union
     {
         float f32_00c0;
         q128 q_00c0;
-        struct { uint8_t _10[4]; float f32_00c4; };
-        struct { uint8_t _11[8]; float f32_00c8; };
-        struct { uint8_t _12[12]; float f32_00cc; };
+        struct { uint8_t _9[4]; float f32_00c4; };
+        struct { uint8_t _10[8]; float f32_00c8; };
+        struct { uint8_t _11[12]; float f32_00cc; };
     };
     q128 q_00d0;
     float f32_00e0;
     float f32_00e4;
-    union
-    {
-        float f32_00e8;
-        int32_t i32_00e8;
-    };
-    union
-    {
-        float f32_00ec;
-        int32_t i32_00ec;
-    };
+    float f32_00e8;
+    float f32_00ec;
     float f32_00f0;
     float f32_00f4;
     float f32_00f8;
     float f32_00fc;
-    uint8_t _13[20];
+    uint8_t _12[20];
     float f32_0114;
     float f32_0118;
-    uint8_t _14[4];
+    uint8_t _13[4];
     float f32_0120;
-    uint8_t _15[12];
+    uint8_t _14[12];
     union
     {
         float f32_0130;
         q128 q_0130;
-        struct { uint8_t _16[4]; float f32_0134; };
-        struct { uint8_t _17[8]; float f32_0138; };
-        struct { uint8_t _18[12]; float f32_013c; };
+        struct { uint8_t _15[4]; float f32_0134; };
+        struct { uint8_t _16[8]; float f32_0138; };
+        struct { uint8_t _17[12]; float f32_013c; };
     };
     union
     {
         float f32_0140;
         q128 q_0140;
-        struct { uint8_t _19[4]; float f32_0144; };
-        struct { uint8_t _20[4]; int32_t i32_0144; };
-        struct { uint8_t _21[8]; float f32_0148; };
-        struct { uint8_t _22[12]; float f32_014c; };
+        struct { uint8_t _18[4]; float f32_0144; };
+        struct { uint8_t _19[4]; int32_t i32_0144; };
+        struct { uint8_t _20[8]; float f32_0148; };
+        struct { uint8_t _21[12]; float f32_014c; };
     };
     union
     {
@@ -21828,11 +21595,11 @@ struct S7469
         float f32_0160;
         q128 q_0160;
         int32_t i32_0160;
-        struct { uint8_t _23[4]; float f32_0164; };
-        struct { uint8_t _24[4]; int32_t i32_0164; };
-        struct { uint8_t _25[8]; float f32_0168; };
-        struct { uint8_t _26[8]; int32_t i32_0168; };
-        struct { uint8_t _27[12]; int32_t i32_016c; };
+        struct { uint8_t _22[4]; float f32_0164; };
+        struct { uint8_t _23[4]; int32_t i32_0164; };
+        struct { uint8_t _24[8]; float f32_0168; };
+        struct { uint8_t _25[8]; int32_t i32_0168; };
+        struct { uint8_t _26[12]; int32_t i32_016c; };
     };
     union
     {
@@ -21858,28 +21625,28 @@ struct S7469
     {
         float f32_0180;
         q128 q_0180;
-        struct { uint8_t _28[4]; float f32_0184; };
-        struct { uint8_t _29[4]; int32_t i32_0184; };
-        struct { uint8_t _30[8]; float f32_0188; };
-        struct { uint8_t _31[8]; int32_t i32_0188; };
-        struct { uint8_t _32[12]; float f32_018c; };
-        struct { uint8_t _33[12]; int32_t i32_018c; };
+        struct { uint8_t _27[4]; float f32_0184; };
+        struct { uint8_t _28[4]; int32_t i32_0184; };
+        struct { uint8_t _29[8]; float f32_0188; };
+        struct { uint8_t _30[8]; int32_t i32_0188; };
+        struct { uint8_t _31[12]; float f32_018c; };
+        struct { uint8_t _32[12]; int32_t i32_018c; };
     };
     union
     {
         float f32_0190;
         q128 q_0190;
         int32_t i32_0190;
-        struct { uint8_t _34[4]; float f32_0194; };
-        struct { uint8_t _35[4]; int32_t i32_0194; };
-        struct { uint8_t _36[8]; float f32_0198; };
-        struct { uint8_t _37[8]; int32_t i32_0198; };
-        struct { uint8_t _38[12]; float f32_019c; };
-        struct { uint8_t _39[12]; int32_t i32_019c; };
+        struct { uint8_t _33[4]; float f32_0194; };
+        struct { uint8_t _34[4]; int32_t i32_0194; };
+        struct { uint8_t _35[8]; float f32_0198; };
+        struct { uint8_t _36[8]; int32_t i32_0198; };
+        struct { uint8_t _37[12]; float f32_019c; };
+        struct { uint8_t _38[12]; int32_t i32_019c; };
     };
     float f32_01a0;
     float f32_01a4;
-    uint8_t _40[8];
+    uint8_t _39[8];
     float f32_01b0;
     float f32_01b4;
     float f32_01b8;
@@ -21904,9 +21671,9 @@ struct S7469
     {
         float f32_0200;
         q128 q_0200;
-        struct { uint8_t _41[4]; float f32_0204; };
-        struct { uint8_t _42[8]; float f32_0208; };
-        struct { uint8_t _43[12]; float f32_020c; };
+        struct { uint8_t _40[4]; float f32_0204; };
+        struct { uint8_t _41[8]; float f32_0208; };
+        struct { uint8_t _42[12]; float f32_020c; };
     };
     float f32_0210;
     union
@@ -21920,9 +21687,9 @@ struct S7469
     {
         float f32_0220;
         q128 q_0220;
-        struct { uint8_t _44[4]; float f32_0224; };
-        struct { uint8_t _45[8]; float f32_0228; };
-        struct { uint8_t _46[12]; float f32_022c; };
+        struct { uint8_t _43[4]; float f32_0224; };
+        struct { uint8_t _44[8]; float f32_0228; };
+        struct { uint8_t _45[12]; float f32_022c; };
     };
     union
     {
@@ -21966,13 +21733,13 @@ struct S7469
         int32_t i32_0250;
     };
     float f32_0254;
-    uint8_t _47[8];
+    uint8_t _46[8];
     float f32_0260;
     float f32_0264;
     int32_t i32_0268;
     float f32_026c;
     q128 q_0270;
-    uint8_t _48[16];
+    uint8_t _47[16];
     float f32_0290;
     float f32_0294;
     float f32_0298;
@@ -21989,7 +21756,7 @@ struct S7469
     float f32_02c4;
     float f32_02c8;
     float f32_02cc;
-    uint8_t _49[24];
+    uint8_t _48[24];
     float f32_02e8;
     union
     {
@@ -22010,26 +21777,26 @@ struct S7469
         float f32_0304;
         int32_t i32_0304;
     };
-    uint8_t _50[8];
+    uint8_t _49[8];
     q128 q_0310;
     union
     {
         float f32_0320;
         q128 q_0320;
-        struct { uint8_t _51[4]; float f32_0324; };
-        struct { uint8_t _52[8]; float f32_0328; };
-        struct { uint8_t _53[12]; float f32_032c; };
+        struct { uint8_t _50[4]; float f32_0324; };
+        struct { uint8_t _51[8]; float f32_0328; };
+        struct { uint8_t _52[12]; float f32_032c; };
     };
     union
     {
         float f32_0330;
         q128 q_0330;
-        struct { uint8_t _54[4]; float f32_0334; };
-        struct { uint8_t _55[8]; float f32_0338; };
+        struct { uint8_t _53[4]; float f32_0334; };
+        struct { uint8_t _54[8]; float f32_0338; };
     };
     int32_t i32_0340;
     float f32_0344;
-    uint8_t _56[8];
+    uint8_t _55[8];
     float f32_0350;
     float f32_0354;
     union
@@ -22047,13 +21814,13 @@ struct S7469
         float f32_0360;
         int32_t i32_0360;
     };
-    uint8_t _57[12];
+    uint8_t _56[12];
     union
     {
         q128 q_0370;
-        struct { uint8_t _58[4]; float f32_0374; };
+        struct { uint8_t _57[4]; float f32_0374; };
     };
-    uint8_t _59[4];
+    uint8_t _58[4];
     int32_t i32_0384;
 };
 struct S7492
@@ -22207,29 +21974,6 @@ struct S7548
 {
     uint8_t _0[4];
     int32_t i32_0004;
-};
-struct S7551
-{
-    uint8_t _0[8];
-    int32_t i32_0008;
-};
-struct S7552
-{
-    union
-    {
-        float f32_0000;
-        q128 q_0000;
-        struct { uint8_t _0[4]; float f32_0004; };
-        struct { uint8_t _1[8]; float f32_0008; };
-        struct { uint8_t _2[12]; float f32_000c; };
-    };
-};
-struct S7553
-{
-    float f32_0000;
-    float f32_0004;
-    float f32_0008;
-    float f32_000c;
 };
 struct S7570
 {
@@ -22605,49 +22349,41 @@ struct S7610
     float f32_0020;
     float f32_0024;
     float f32_0028;
-    uint8_t _2[20];
-    float f32_0040;
-    uint8_t _3[12];
+    uint8_t _2[36];
     float f32_0050;
-    uint8_t _4[12];
-    float f32_0060;
-    uint8_t _5[12];
-    float f32_0070;
-    uint8_t _6[12];
+    uint8_t _3[44];
     float f32_0080;
     float f32_0084;
     float f32_0088;
     float f32_008c;
     float f32_0090;
     float f32_0094;
-    uint8_t _7[8];
+    uint8_t _4[8];
     float f32_00a0;
-    uint8_t _8[8];
+    uint8_t _5[8];
     float f32_00ac;
     float f32_00b0;
-    float f32_00b4;
-    uint8_t _9[8];
+    uint8_t _6[12];
     union
     {
         float f32_00c0;
         q128 q_00c0;
-        struct { uint8_t _10[4]; float f32_00c4; };
-        struct { uint8_t _11[8]; float f32_00c8; };
+        struct { uint8_t _7[4]; float f32_00c4; };
+        struct { uint8_t _8[8]; float f32_00c8; };
     };
     float f32_00d0;
-    uint8_t _12[12];
-    float f32_00e0;
+    uint8_t _9[16];
     float f32_00e4;
     float f32_00e8;
     float f32_00ec;
     float f32_00f0;
     float f32_00f4;
     float f32_00f8;
-    uint8_t _13[4];
+    uint8_t _10[4];
     float f32_0100;
-    uint8_t _14[4];
+    uint8_t _11[4];
     int32_t i32_0108;
-    uint8_t _15[8];
+    uint8_t _12[8];
     float f32_0114;
     float f32_0118;
     float f32_011c;
@@ -24678,10 +24414,7 @@ struct S8139
         q128 q_0020;
         struct { uint8_t _1[8]; float f32_0028; };
     };
-    float f32_0030;
-    float f32_0034;
-    float f32_0038;
-    uint8_t _2[4];
+    uint8_t _2[16];
     float f32_0040;
     float f32_0044;
     float f32_0048;
@@ -25781,7 +25514,7 @@ struct S8228
         float f32_0270;
         int32_t i32_0270;
     };
-    float f32_0274;
+    uint8_t _14[4];
     int32_t i32_0278;
     int32_t i32_027c;
     union
@@ -25801,14 +25534,14 @@ struct S8228
         int32_t i32_028c;
     };
     float f32_0290;
-    uint8_t _14[12];
+    uint8_t _15[12];
     union
     {
         float f32_02a0;
         q128 q_02a0;
-        struct { uint8_t _15[4]; float f32_02a4; };
-        struct { uint8_t _16[8]; float f32_02a8; };
-        struct { uint8_t _17[12]; float f32_02ac; };
+        struct { uint8_t _16[4]; float f32_02a4; };
+        struct { uint8_t _17[8]; float f32_02a8; };
+        struct { uint8_t _18[12]; float f32_02ac; };
     };
     float f32_02b0;
     float f32_02b4;
@@ -25816,59 +25549,34 @@ struct S8228
     float f32_02bc;
     float f32_02c0;
     float f32_02c4;
-    float f32_02c8;
+    uint8_t _19[4];
     float f32_02cc;
-    float f32_02d0;
+    uint8_t _20[4];
     float f32_02d4;
     float f32_02d8;
-    union
-    {
-        float f32_02dc;
-        int32_t i32_02dc;
-    };
-    union
-    {
-        float f32_02e0;
-        int32_t i32_02e0;
-    };
-    uint8_t _18[12];
-    union
-    {
-        float f32_02f0;
-        q128 q_02f0;
-        int32_t i32_02f0;
-        struct { uint8_t _19[8]; float f32_02f8; };
-    };
+    int32_t i32_02dc;
+    int32_t i32_02e0;
+    uint8_t _21[12];
+    q128 q_02f0;
     union
     {
         float f32_0300;
         q128 q_0300;
-        struct { uint8_t _20[4]; float f32_0304; };
-        struct { uint8_t _21[8]; float f32_0308; };
-        struct { uint8_t _22[12]; float f32_030c; };
+        struct { uint8_t _22[4]; float f32_0304; };
+        struct { uint8_t _23[8]; float f32_0308; };
+        struct { uint8_t _24[12]; float f32_030c; };
     };
     float f32_0310;
     float f32_0314;
     float f32_0318;
-    union
-    {
-        float f32_031c;
-        int32_t i32_031c;
-    };
+    int32_t i32_031c;
     int32_t i32_0320;
-    uint8_t _23[12];
-    q128 q_0330;
-    float f32_0340;
 };
 struct S8229
 {
-    uint8_t _0[16];
-    float f32_0010;
-    uint8_t _1[48];
+    uint8_t _0[68];
     float f32_0044;
     float f32_0048;
-    uint8_t _2[4];
-    float f32_0050;
 };
 struct S8230
 {
@@ -25967,28 +25675,6 @@ struct S8230
     uint8_t _11[40];
     int32_t i32_01e4;
     int32_t i32_01e8;
-};
-struct S8238
-{
-    union
-    {
-        float f32_0000;
-        q128 q_0000;
-        struct { uint8_t _0[4]; float f32_0004; };
-        struct { uint8_t _1[8]; float f32_0008; };
-        struct { uint8_t _2[12]; float f32_000c; };
-    };
-    int32_t i32_0010;
-    int32_t i32_0014;
-};
-struct S8239
-{
-    float f32_0000;
-    float f32_0004;
-    float f32_0008;
-    float f32_000c;
-    float f32_0010;
-    float f32_0014;
 };
 struct S8240
 {
@@ -26201,7 +25887,6 @@ struct S8240
         float f32_0100;
         q128 q_0100;
         struct { uint8_t _23[4]; float f32_0104; };
-        struct { uint8_t _24[8]; float f32_0108; };
     };
     float f32_0110;
     union
@@ -26215,13 +25900,13 @@ struct S8240
     {
         uint64_t u64_0120;
         float f32_0120;
-        struct { uint8_t _25[4]; float f32_0124; };
+        struct { uint8_t _24[4]; float f32_0124; };
     };
     union
     {
         uint64_t u64_0128;
         float f32_0128;
-        struct { uint8_t _26[4]; float f32_012c; };
+        struct { uint8_t _25[4]; float f32_012c; };
     };
     union
     {
@@ -26239,56 +25924,56 @@ struct S8240
     {
         uint64_t u64_0150;
         int32_t i32_0150;
-        struct { uint8_t _27[4]; int32_t i32_0154; };
+        struct { uint8_t _26[4]; int32_t i32_0154; };
     };
     uint64_t u64_0158;
     union
     {
         uint64_t u64_0160;
         float f32_0160;
-        struct { uint8_t _28[4]; float f32_0164; };
+        struct { uint8_t _27[4]; float f32_0164; };
     };
     union
     {
         uint64_t u64_0168;
         float f32_0168;
-        struct { uint8_t _29[4]; float f32_016c; };
+        struct { uint8_t _28[4]; float f32_016c; };
     };
     union
     {
         uint64_t u64_0170;
         float f32_0170;
-        struct { uint8_t _30[4]; float f32_0174; };
+        struct { uint8_t _29[4]; float f32_0174; };
     };
     union
     {
         uint64_t u64_0178;
         float f32_0178;
-        struct { uint8_t _31[4]; float f32_017c; };
+        struct { uint8_t _30[4]; float f32_017c; };
     };
     union
     {
         uint64_t u64_0180;
         float f32_0180;
-        struct { uint8_t _32[4]; float f32_0184; };
+        struct { uint8_t _31[4]; float f32_0184; };
     };
     union
     {
         uint64_t u64_0188;
         float f32_0188;
-        struct { uint8_t _33[4]; float f32_018c; };
+        struct { uint8_t _32[4]; float f32_018c; };
     };
     union
     {
         uint64_t u64_0190;
         int32_t i32_0190;
-        struct { uint8_t _34[4]; float f32_0194; };
+        struct { uint8_t _33[4]; float f32_0194; };
     };
     union
     {
         uint64_t u64_0198;
         float f32_0198;
-        struct { uint8_t _35[4]; float f32_019c; };
+        struct { uint8_t _34[4]; float f32_019c; };
     };
     float f32_01a0;
     float f32_01a4;
@@ -26303,17 +25988,13 @@ struct S8240
     };
     float f32_01bc;
     fptr<S1738> p_01c0;
-    uint8_t _36[12];
+    uint8_t _35[12];
     float f32_01d0;
     float f32_01d4;
     float f32_01d8;
     float f32_01dc;
     float f32_01e0;
-    union
-    {
-        float f32_01e4;
-        int32_t i32_01e4;
-    };
+    float f32_01e4;
     float f32_01e8;
     float f32_01ec;
     float f32_01f0;
@@ -26321,7 +26002,7 @@ struct S8240
     float f32_01f8;
     float f32_01fc;
     int32_t i32_0200;
-    uint8_t _37[32];
+    uint8_t _36[32];
     union
     {
         float f32_0224;
@@ -26343,7 +26024,7 @@ struct S8240
         int32_t i32_0230;
     };
     int32_t i32_0234;
-    uint8_t _38[8];
+    uint8_t _37[8];
     float f32_0240;
     float f32_0244;
     float f32_0248;
@@ -26353,13 +26034,6 @@ struct S8240
     float f32_0264;
     float f32_0268;
     float f32_026c;
-};
-struct S8241
-{
-    float f32_0000;
-    float f32_0004;
-    float f32_0008;
-    float f32_000c;
 };
 struct S8247
 {
@@ -28455,14 +28129,6 @@ struct S8817
 {
     q128 q_0000;
 };
-struct S8818
-{
-    int32_t i32_0000;
-    int32_t i32_0004;
-    uint8_t _0[4952];
-    int32_t i32_1360;
-    int32_t i32_1364;
-};
 struct S8819
 {
     int32_t i32_0000;
@@ -28470,79 +28136,10 @@ struct S8819
 };
 struct S8820
 {
-    int32_t i32_0000;
-    int32_t i32_0004;
-    int32_t i32_0008;
-    float f32_000c;
-    float f32_0010;
-    uint8_t _0[76];
-    q128 q_0060;
-    q128 q_0070;
-    q128 q_0080;
-    float f32_0090;
-    float f32_0094;
-    float f32_0098;
-    uint8_t _1[4];
-    q128 q_00a0;
-    q128 q_00b0;
-    q128 q_00c0;
-    float f32_00d0;
-    float f32_00d4;
-    float f32_00d8;
-    uint8_t _2[4];
-    q128 q_00e0;
-    q128 q_00f0;
-    q128 q_0100;
-    float f32_0110;
-    float f32_0114;
-    float f32_0118;
-    uint8_t _3[4];
-    q128 q_0120;
-    q128 q_0130;
-    q128 q_0140;
-    float f32_0150;
-    float f32_0154;
-    float f32_0158;
-    uint8_t _4[4];
-    q128 q_0160;
-    q128 q_0170;
-    q128 q_0180;
-    float f32_0190;
-    float f32_0194;
-    float f32_0198;
-    uint8_t _5[4];
-    float f32_01a0;
-    uint8_t _6[32];
-    float f32_01c4;
-    uint8_t _7[96];
-    float f32_0228;
-    float f32_022c;
-    float f32_0230;
-    float f32_0234;
-    float f32_0238;
-    uint8_t _8[3300];
-    q128 q_0f20;
-    float f32_0f30;
-    float f32_0f34;
-    int32_t i32_0f38;
-    int32_t i32_0f3c;
-    uint8_t _9[208];
-    q128 q_1010;
-    float f32_1020;
-    uint8_t _10[2052];
-    float f32_1828;
-    int32_t i32_182c;
+    uint8_t _0[6192];
     int32_t i32_1830;
     int32_t i32_1834;
     int32_t i32_1838;
-    uint8_t _11[68];
-    q128 q_1880;
-    q128 q_1890;
-    q128 q_18a0;
-    q128 q_18b0;
-    int32_t i32_18c0;
-    float f32_18c4;
-    int32_t i32_18c8;
 };
 struct S8832
 {
@@ -30651,14 +30248,6 @@ struct S9156
         struct { uint8_t _2[12]; float f32_000c; };
     };
 };
-struct S9157
-{
-    uint8_t _0[28];
-    fptr<S10070> p_001c;
-    uint8_t _1[132];
-    float f32_00a4;
-    float f32_00a8;
-};
 struct S9158
 {
     uint8_t _0[28];
@@ -31953,8 +31542,7 @@ struct S9293
     fptr<S9257> p_001c;
     uint8_t _3[132];
     float f32_00a4;
-    float f32_00a8;
-    uint8_t _4[4];
+    uint8_t _4[8];
     float f32_00b0;
     float f32_00b4;
     uint8_t _5[20];
@@ -33183,11 +32771,6 @@ struct S9542
     uint8_t _0[4];
     int32_t i32_0004;
 };
-struct S9559
-{
-    uint8_t _0[8];
-    int32_t i32_0008;
-};
 struct S9560
 {
     uint8_t _0[4];
@@ -33420,20 +33003,6 @@ struct S9613
 {
     uint8_t _0[4];
     int32_t i32_0004;
-};
-struct S9614
-{
-};
-struct S9615
-{
-};
-struct S9616
-{
-};
-struct S9617
-{
-    uint8_t _0[56];
-    int32_t i32_0038;
 };
 struct S9618
 {
@@ -33759,12 +33328,6 @@ struct S9688
 struct S9689
 {
     int32_t i32_0000;
-};
-struct S9690
-{
-    uint8_t _0[112];
-    float f32_0070;
-    float f32_0074;
 };
 struct S9691
 {
@@ -34301,9 +33864,7 @@ struct S9876
 };
 struct S9877
 {
-    uint8_t _0[56];
-    int32_t i32_0038;
-    uint8_t _1[4];
+    uint8_t _0[64];
     int32_t i32_0040;
 };
 struct S9878
@@ -34318,15 +33879,8 @@ struct S9879
 };
 struct S9881
 {
-    int32_t i32_0000;
-    uint8_t _0[4];
-    int32_t i32_0008;
+    uint8_t _0[12];
     int32_t i32_000c;
-    int32_t i32_0010;
-    int32_t i32_0014;
-    uint8_t _1[8];
-    int32_t i32_0020;
-    int32_t i32_0024;
 };
 struct S9882
 {
@@ -34859,29 +34413,21 @@ struct S9992
     float f32_0000;
     float f32_0004;
     float f32_0008;
-    float f32_000c;
-    float f32_0010;
-    float f32_0014;
     uint8_t _0[4];
+    float f32_0010;
+    uint8_t _1[8];
     float f32_001c;
     float f32_0020;
     float f32_0024;
     float f32_0028;
     float f32_002c;
-    uint8_t _1[4];
-    float f32_0034;
+    uint8_t _2[8];
     float f32_0038;
     float f32_003c;
     float f32_0040;
     float f32_0044;
     float f32_0048;
-    float f32_004c;
-    float f32_0050;
-    float f32_0054;
-    uint8_t _2[8];
-    float f32_0060;
-    float f32_0064;
-    uint8_t _3[24];
+    uint8_t _3[52];
     q128 q_0080;
     q128 q_0090;
     q128 q_00a0;
@@ -35461,10 +35007,6 @@ struct S10069
 {
     uint8_t _0[148];
     int32_t i32_0094;
-};
-struct S10070
-{
-    int32_t i32_0000;
 };
 struct S10071
 {
@@ -37026,7 +36568,6 @@ static_assert(offsetof(S1105, f32_0158) == 0x158);
 static_assert(offsetof(S1105, i32_0158) == 0x158);
 static_assert(offsetof(S1105, f32_015c) == 0x15c);
 static_assert(offsetof(S1105, f32_0160) == 0x160);
-static_assert(offsetof(S1105, q_0160) == 0x160);
 static_assert(offsetof(S1105, f32_0164) == 0x164);
 static_assert(offsetof(S1105, i32_0164) == 0x164);
 static_assert(offsetof(S1105, f32_0168) == 0x168);
@@ -37034,13 +36575,8 @@ static_assert(offsetof(S1105, i32_0168) == 0x168);
 static_assert(offsetof(S1105, f32_016c) == 0x16c);
 static_assert(offsetof(S1105, i32_016c) == 0x16c);
 static_assert(offsetof(S1105, f32_0170) == 0x170);
-static_assert(offsetof(S1105, q_0170) == 0x170);
 static_assert(offsetof(S1105, i32_0170) == 0x170);
-static_assert(offsetof(S1105, f32_0174) == 0x174);
-static_assert(offsetof(S1105, i32_0174) == 0x174);
 static_assert(offsetof(S1105, u64_0178) == 0x178);
-static_assert(offsetof(S1105, f32_0178) == 0x178);
-static_assert(offsetof(S1105, f32_017c) == 0x17c);
 static_assert(offsetof(S1105, f32_0180) == 0x180);
 static_assert(offsetof(S1105, i32_0180) == 0x180);
 static_assert(offsetof(S1105, f32_0184) == 0x184);
@@ -37521,8 +37057,6 @@ static_assert(offsetof(S1120, i32_0030) == 0x30);
 static_assert(offsetof(S1120, i32_0034) == 0x34);
 static_assert(offsetof(S1120, p_0038) == 0x38);
 static_assert(offsetof(S1120, p_003c) == 0x3c);
-static_assert(offsetof(S1120, i32_0040) == 0x40);
-static_assert(offsetof(S1120, i32_0044) == 0x44);
 static_assert(offsetof(S1120, i32_0054) == 0x54);
 static_assert(offsetof(S1120, p_0058) == 0x58);
 static_assert(offsetof(S1120, p_005c) == 0x5c);
@@ -37924,18 +37458,15 @@ static_assert(offsetof(S1446, f32_0274) == 0x274);
 static_assert(offsetof(S1446, f32_0278) == 0x278);
 static_assert(offsetof(S1446, f32_027c) == 0x27c);
 static_assert(offsetof(S1447, f32_0000) == 0x0);
-static_assert(offsetof(S1447, q_0000) == 0x0);
 static_assert(offsetof(S1447, f32_0004) == 0x4);
 static_assert(offsetof(S1447, f32_0008) == 0x8);
 static_assert(offsetof(S1447, i32_0008) == 0x8);
 static_assert(offsetof(S1447, f32_000c) == 0xc);
 static_assert(offsetof(S1447, f32_0010) == 0x10);
-static_assert(offsetof(S1447, q_0010) == 0x10);
 static_assert(offsetof(S1447, f32_0014) == 0x14);
 static_assert(offsetof(S1447, f32_0018) == 0x18);
 static_assert(offsetof(S1447, f32_001c) == 0x1c);
 static_assert(offsetof(S1447, f32_0020) == 0x20);
-static_assert(offsetof(S1447, q_0020) == 0x20);
 static_assert(offsetof(S1447, p_0020) == 0x20);
 static_assert(offsetof(S1447, f32_0024) == 0x24);
 static_assert(offsetof(S1447, f32_0028) == 0x28);
@@ -38615,7 +38146,6 @@ static_assert(offsetof(S1737, f32_0004) == 0x4);
 static_assert(offsetof(S1737, f32_0008) == 0x8);
 static_assert(offsetof(S1737, f32_000c) == 0xc);
 static_assert(offsetof(S1738, f32_005c) == 0x5c);
-static_assert(offsetof(S1738, f32_0078) == 0x78);
 static_assert(offsetof(S1738, i8_0360) == 0x360);
 static_assert(offsetof(S1738, f32_04e4) == 0x4e4);
 static_assert(offsetof(S1738, i32_0510) == 0x510);
@@ -39458,8 +38988,6 @@ static_assert(offsetof(S2852, i32_0000) == 0x0);
 static_assert(offsetof(S2852, q_0010) == 0x10);
 static_assert(offsetof(S2853, q_0000) == 0x0);
 static_assert(offsetof(S2854, i32_0000) == 0x0);
-static_assert(offsetof(S2866, i32_000c) == 0xc);
-static_assert(offsetof(S2866, p_0010) == 0x10);
 static_assert(offsetof(S2867, i32_0000) == 0x0);
 static_assert(offsetof(S2867, i32_0004) == 0x4);
 static_assert(offsetof(S2867, i32_0008) == 0x8);
@@ -40229,8 +39757,6 @@ static_assert(offsetof(S3488, f32_0000) == 0x0);
 static_assert(offsetof(S3488, f32_0004) == 0x4);
 static_assert(offsetof(S3488, f32_0008) == 0x8);
 static_assert(offsetof(S3488, f32_000c) == 0xc);
-static_assert(offsetof(S3503, i32_0004) == 0x4);
-static_assert(offsetof(S3503, i32_0008) == 0x8);
 static_assert(offsetof(S3504, i32_0028) == 0x28);
 static_assert(offsetof(S3504, i32_0034) == 0x34);
 static_assert(offsetof(S3506, f32_0000) == 0x0);
@@ -40627,32 +40153,6 @@ static_assert(offsetof(S3712, q_0d70) == 0xd70);
 static_assert(offsetof(S3712, i8_0d90) == 0xd90);
 static_assert(offsetof(S3712, i8_0d91) == 0xd91);
 static_assert(offsetof(S3713, u8_0008) == 0x8);
-static_assert(offsetof(S3720, p_02d0) == 0x2d0);
-static_assert(offsetof(S3720, i32_02d4) == 0x2d4);
-static_assert(offsetof(S3720, i32_02d8) == 0x2d8);
-static_assert(offsetof(S3720, i32_02dc) == 0x2dc);
-static_assert(offsetof(S3720, i32_02e0) == 0x2e0);
-static_assert(offsetof(S3720, i32_02e4) == 0x2e4);
-static_assert(offsetof(S3720, i32_02e8) == 0x2e8);
-static_assert(offsetof(S3720, p_02ec) == 0x2ec);
-static_assert(offsetof(S3720, p_02f0) == 0x2f0);
-static_assert(offsetof(S3720, i32_02f4) == 0x2f4);
-static_assert(offsetof(S3720, i32_02f8) == 0x2f8);
-static_assert(offsetof(S3720, i32_02fc) == 0x2fc);
-static_assert(offsetof(S3720, i32_0310) == 0x310);
-static_assert(offsetof(S3720, i32_0314) == 0x314);
-static_assert(offsetof(S3720, i32_0318) == 0x318);
-static_assert(offsetof(S3720, i32_031c) == 0x31c);
-static_assert(offsetof(S3720, i32_0320) == 0x320);
-static_assert(offsetof(S3720, i32_0324) == 0x324);
-static_assert(offsetof(S3720, i32_0328) == 0x328);
-static_assert(offsetof(S3720, i32_032c) == 0x32c);
-static_assert(offsetof(S3720, i32_0330) == 0x330);
-static_assert(offsetof(S3720, i32_033c) == 0x33c);
-static_assert(offsetof(S3720, i32_0340) == 0x340);
-static_assert(offsetof(S3720, i32_0344) == 0x344);
-static_assert(offsetof(S3720, i32_0348) == 0x348);
-static_assert(offsetof(S3720, p_1140) == 0x1140);
 static_assert(offsetof(S3727, i32_0000) == 0x0);
 static_assert(offsetof(S3729, p_0000) == 0x0);
 static_assert(offsetof(S3729, p_0004) == 0x4);
@@ -41562,8 +41062,6 @@ static_assert(offsetof(S4301, i32_0014) == 0x14);
 static_assert(offsetof(S4309, q_0000) == 0x0);
 static_assert(offsetof(S4309, i32_0010) == 0x10);
 static_assert(offsetof(S4309, p_0014) == 0x14);
-static_assert(offsetof(S4310, f32_0074) == 0x74);
-static_assert(offsetof(S4310, p_00a4) == 0xa4);
 static_assert(offsetof(S4311, i32_0090) == 0x90);
 static_assert(offsetof(S4312, q_0000) == 0x0);
 static_assert(offsetof(S4312, q_0010) == 0x10);
@@ -41723,15 +41221,6 @@ static_assert(offsetof(S4395, f32_04fc) == 0x4fc);
 static_assert(offsetof(S4396, f32_0000) == 0x0);
 static_assert(offsetof(S4396, f32_0004) == 0x4);
 static_assert(offsetof(S4396, f32_0008) == 0x8);
-static_assert(offsetof(S4399, i32_0154) == 0x154);
-static_assert(offsetof(S4399, i32_0158) == 0x158);
-static_assert(offsetof(S4399, i32_015c) == 0x15c);
-static_assert(offsetof(S4399, i32_0160) == 0x160);
-static_assert(offsetof(S4399, i32_0164) == 0x164);
-static_assert(offsetof(S4399, i32_0168) == 0x168);
-static_assert(offsetof(S4399, i32_016c) == 0x16c);
-static_assert(offsetof(S4399, i32_0170) == 0x170);
-static_assert(offsetof(S4399, i8_01bc) == 0x1bc);
 static_assert(offsetof(S4426, u8_0008) == 0x8);
 static_assert(offsetof(S4442, u8_0008) == 0x8);
 static_assert(offsetof(S4444, u8_0008) == 0x8);
@@ -42162,8 +41651,6 @@ static_assert(offsetof(S4874, f32_000c) == 0xc);
 static_assert(offsetof(S4874, f32_0010) == 0x10);
 static_assert(offsetof(S4874, f32_0014) == 0x14);
 static_assert(offsetof(S4874, f32_0018) == 0x18);
-static_assert(offsetof(S4881, i32_0004) == 0x4);
-static_assert(offsetof(S4881, i32_0008) == 0x8);
 static_assert(offsetof(S4882, p_0004) == 0x4);
 static_assert(offsetof(S4882, i32_0008) == 0x8);
 static_assert(offsetof(S4882, i32_0038) == 0x38);
@@ -42394,8 +41881,6 @@ static_assert(offsetof(S5166, u64_0010) == 0x10);
 static_assert(offsetof(S5166, u64_0018) == 0x18);
 static_assert(offsetof(S5166, u64_0020) == 0x20);
 static_assert(offsetof(S5166, u64_0028) == 0x28);
-static_assert(offsetof(S5167, q_0000) == 0x0);
-static_assert(offsetof(S5168, q_0000) == 0x0);
 static_assert(offsetof(S5174, q_0040) == 0x40);
 static_assert(offsetof(S5175, q_0000) == 0x0);
 static_assert(offsetof(S5175, q_0010) == 0x10);
@@ -43227,7 +42712,6 @@ static_assert(offsetof(S5806, i32_002c) == 0x2c);
 static_assert(offsetof(S5829, i32_004c) == 0x4c);
 static_assert(offsetof(S5829, i32_0050) == 0x50);
 static_assert(offsetof(S5830, i32_0000) == 0x0);
-static_assert(offsetof(S5831, i32_0000) == 0x0);
 static_assert(offsetof(S5837, i32_0000) == 0x0);
 static_assert(offsetof(S5838, i32_0008) == 0x8);
 static_assert(offsetof(S5838, f32_000c) == 0xc);
@@ -43560,52 +43044,6 @@ static_assert(offsetof(S6104, p_0040) == 0x40);
 static_assert(offsetof(S6105, i32_004c) == 0x4c);
 static_assert(offsetof(S6106, i32_0050) == 0x50);
 static_assert(offsetof(S6143, i32_0000) == 0x0);
-static_assert(offsetof(S6147, f32_0010) == 0x10);
-static_assert(offsetof(S6147, f32_0014) == 0x14);
-static_assert(offsetof(S6147, f32_0018) == 0x18);
-static_assert(offsetof(S6147, f32_001c) == 0x1c);
-static_assert(offsetof(S6147, f32_0020) == 0x20);
-static_assert(offsetof(S6147, f32_0024) == 0x24);
-static_assert(offsetof(S6147, f32_0028) == 0x28);
-static_assert(offsetof(S6147, f32_002c) == 0x2c);
-static_assert(offsetof(S6147, f32_0030) == 0x30);
-static_assert(offsetof(S6147, f32_0040) == 0x40);
-static_assert(offsetof(S6147, f32_0054) == 0x54);
-static_assert(offsetof(S6147, f32_0068) == 0x68);
-static_assert(offsetof(S6147, f32_006c) == 0x6c);
-static_assert(offsetof(S6147, f32_0078) == 0x78);
-static_assert(offsetof(S6147, i32_007c) == 0x7c);
-static_assert(offsetof(S6147, f32_0080) == 0x80);
-static_assert(offsetof(S6147, f32_0094) == 0x94);
-static_assert(offsetof(S6147, f32_00a8) == 0xa8);
-static_assert(offsetof(S6147, f32_00b0) == 0xb0);
-static_assert(offsetof(S6147, f32_00b4) == 0xb4);
-static_assert(offsetof(S6147, f32_00b8) == 0xb8);
-static_assert(offsetof(S6147, f32_00bc) == 0xbc);
-static_assert(offsetof(S6147, f32_00c0) == 0xc0);
-static_assert(offsetof(S6147, f32_00c4) == 0xc4);
-static_assert(offsetof(S6147, f32_00c8) == 0xc8);
-static_assert(offsetof(S6147, f32_00cc) == 0xcc);
-static_assert(offsetof(S6147, f32_00d0) == 0xd0);
-static_assert(offsetof(S6147, f32_00d4) == 0xd4);
-static_assert(offsetof(S6147, f32_00d8) == 0xd8);
-static_assert(offsetof(S6147, f32_00dc) == 0xdc);
-static_assert(offsetof(S6147, f32_00e0) == 0xe0);
-static_assert(offsetof(S6147, f32_00e4) == 0xe4);
-static_assert(offsetof(S6147, f32_00e8) == 0xe8);
-static_assert(offsetof(S6147, i32_00e8) == 0xe8);
-static_assert(offsetof(S6147, f32_00ec) == 0xec);
-static_assert(offsetof(S6147, f32_00f0) == 0xf0);
-static_assert(offsetof(S6147, f32_00f4) == 0xf4);
-static_assert(offsetof(S6147, f32_00f8) == 0xf8);
-static_assert(offsetof(S6147, f32_00fc) == 0xfc);
-static_assert(offsetof(S6147, i32_00fc) == 0xfc);
-static_assert(offsetof(S6147, f32_0100) == 0x100);
-static_assert(offsetof(S6147, f32_0114) == 0x114);
-static_assert(offsetof(S6147, f32_0128) == 0x128);
-static_assert(offsetof(S6147, f32_012c) == 0x12c);
-static_assert(offsetof(S6147, f32_0138) == 0x138);
-static_assert(offsetof(S6147, i32_013c) == 0x13c);
 static_assert(offsetof(S6148, i32_0000) == 0x0);
 static_assert(offsetof(S6148, i32_0004) == 0x4);
 static_assert(offsetof(S6148, f32_0008) == 0x8);
@@ -43848,11 +43286,6 @@ static_assert(offsetof(S6156, f32_0000) == 0x0);
 static_assert(offsetof(S6156, f32_0004) == 0x4);
 static_assert(offsetof(S6156, f32_0008) == 0x8);
 static_assert(offsetof(S6156, f32_000c) == 0xc);
-static_assert(offsetof(S6157, f32_0008) == 0x8);
-static_assert(offsetof(S6157, f32_000c) == 0xc);
-static_assert(offsetof(S6157, f32_0010) == 0x10);
-static_assert(offsetof(S6157, f32_0014) == 0x14);
-static_assert(offsetof(S6157, f32_0018) == 0x18);
 static_assert(offsetof(S6158, i32_0000) == 0x0);
 static_assert(offsetof(S6158, i32_0004) == 0x4);
 static_assert(offsetof(S6158, f32_0008) == 0x8);
@@ -43986,8 +43419,6 @@ static_assert(offsetof(S6321, i32_0004) == 0x4);
 static_assert(offsetof(S6321, u64_0008) == 0x8);
 static_assert(offsetof(S6321, i32_0010) == 0x10);
 static_assert(offsetof(S6321, i32_0014) == 0x14);
-static_assert(offsetof(S6322, i32_000c) == 0xc);
-static_assert(offsetof(S6322, i32_0010) == 0x10);
 static_assert(offsetof(S6324, i32_0000) == 0x0);
 static_assert(offsetof(S6330, i32_0014) == 0x14);
 static_assert(offsetof(S6331, i32_0000) == 0x0);
@@ -44881,8 +44312,6 @@ static_assert(offsetof(S7197, i32_0004) == 0x4);
 static_assert(offsetof(S7197, i32_0008) == 0x8);
 static_assert(offsetof(S7197, i32_000c) == 0xc);
 static_assert(offsetof(S7197, i32_0010) == 0x10);
-static_assert(offsetof(S7198, i32_0044) == 0x44);
-static_assert(offsetof(S7198, i32_0048) == 0x48);
 static_assert(offsetof(S7201, f32_0000) == 0x0);
 static_assert(offsetof(S7201, f32_0004) == 0x4);
 static_assert(offsetof(S7201, f32_0008) == 0x8);
@@ -44964,8 +44393,6 @@ static_assert(offsetof(S7329, f32_000c) == 0xc);
 static_assert(offsetof(S7330, i32_0000) == 0x0);
 static_assert(offsetof(S7332, i32_0000) == 0x0);
 static_assert(offsetof(S7333, i32_0000) == 0x0);
-static_assert(offsetof(S7341, i32_000c) == 0xc);
-static_assert(offsetof(S7341, p_0010) == 0x10);
 static_assert(offsetof(S7343, p_0000) == 0x0);
 static_assert(offsetof(S7344, p_0000) == 0x0);
 static_assert(offsetof(S7345, i32_0000) == 0x0);
@@ -45158,9 +44585,7 @@ static_assert(offsetof(S7469, i32_0048) == 0x48);
 static_assert(offsetof(S7469, i32_004c) == 0x4c);
 static_assert(offsetof(S7469, f32_0050) == 0x50);
 static_assert(offsetof(S7469, q_0050) == 0x50);
-static_assert(offsetof(S7469, p_0050) == 0x50);
 static_assert(offsetof(S7469, f32_0054) == 0x54);
-static_assert(offsetof(S7469, i32_0054) == 0x54);
 static_assert(offsetof(S7469, f32_0058) == 0x58);
 static_assert(offsetof(S7469, f32_005c) == 0x5c);
 static_assert(offsetof(S7469, i32_005c) == 0x5c);
@@ -45201,9 +44626,7 @@ static_assert(offsetof(S7469, q_00d0) == 0xd0);
 static_assert(offsetof(S7469, f32_00e0) == 0xe0);
 static_assert(offsetof(S7469, f32_00e4) == 0xe4);
 static_assert(offsetof(S7469, f32_00e8) == 0xe8);
-static_assert(offsetof(S7469, i32_00e8) == 0xe8);
 static_assert(offsetof(S7469, f32_00ec) == 0xec);
-static_assert(offsetof(S7469, i32_00ec) == 0xec);
 static_assert(offsetof(S7469, f32_00f0) == 0xf0);
 static_assert(offsetof(S7469, f32_00f4) == 0xf4);
 static_assert(offsetof(S7469, f32_00f8) == 0xf8);
@@ -45431,16 +44854,6 @@ static_assert(offsetof(S7547, f32_0004) == 0x4);
 static_assert(offsetof(S7547, f32_0008) == 0x8);
 static_assert(offsetof(S7547, f32_000c) == 0xc);
 static_assert(offsetof(S7548, i32_0004) == 0x4);
-static_assert(offsetof(S7551, i32_0008) == 0x8);
-static_assert(offsetof(S7552, f32_0000) == 0x0);
-static_assert(offsetof(S7552, q_0000) == 0x0);
-static_assert(offsetof(S7552, f32_0004) == 0x4);
-static_assert(offsetof(S7552, f32_0008) == 0x8);
-static_assert(offsetof(S7552, f32_000c) == 0xc);
-static_assert(offsetof(S7553, f32_0000) == 0x0);
-static_assert(offsetof(S7553, f32_0004) == 0x4);
-static_assert(offsetof(S7553, f32_0008) == 0x8);
-static_assert(offsetof(S7553, f32_000c) == 0xc);
 static_assert(offsetof(S7570, i32_0010) == 0x10);
 static_assert(offsetof(S7570, f32_0014) == 0x14);
 static_assert(offsetof(S7577, u8_0008) == 0x8);
@@ -45718,10 +45131,7 @@ static_assert(offsetof(S7610, f32_001c) == 0x1c);
 static_assert(offsetof(S7610, f32_0020) == 0x20);
 static_assert(offsetof(S7610, f32_0024) == 0x24);
 static_assert(offsetof(S7610, f32_0028) == 0x28);
-static_assert(offsetof(S7610, f32_0040) == 0x40);
 static_assert(offsetof(S7610, f32_0050) == 0x50);
-static_assert(offsetof(S7610, f32_0060) == 0x60);
-static_assert(offsetof(S7610, f32_0070) == 0x70);
 static_assert(offsetof(S7610, f32_0080) == 0x80);
 static_assert(offsetof(S7610, f32_0084) == 0x84);
 static_assert(offsetof(S7610, f32_0088) == 0x88);
@@ -45731,13 +45141,11 @@ static_assert(offsetof(S7610, f32_0094) == 0x94);
 static_assert(offsetof(S7610, f32_00a0) == 0xa0);
 static_assert(offsetof(S7610, f32_00ac) == 0xac);
 static_assert(offsetof(S7610, f32_00b0) == 0xb0);
-static_assert(offsetof(S7610, f32_00b4) == 0xb4);
 static_assert(offsetof(S7610, f32_00c0) == 0xc0);
 static_assert(offsetof(S7610, q_00c0) == 0xc0);
 static_assert(offsetof(S7610, f32_00c4) == 0xc4);
 static_assert(offsetof(S7610, f32_00c8) == 0xc8);
 static_assert(offsetof(S7610, f32_00d0) == 0xd0);
-static_assert(offsetof(S7610, f32_00e0) == 0xe0);
 static_assert(offsetof(S7610, f32_00e4) == 0xe4);
 static_assert(offsetof(S7610, f32_00e8) == 0xe8);
 static_assert(offsetof(S7610, f32_00ec) == 0xec);
@@ -46716,9 +46124,6 @@ static_assert(offsetof(S8138, f32_000c) == 0xc);
 static_assert(offsetof(S8139, f32_0020) == 0x20);
 static_assert(offsetof(S8139, q_0020) == 0x20);
 static_assert(offsetof(S8139, f32_0028) == 0x28);
-static_assert(offsetof(S8139, f32_0030) == 0x30);
-static_assert(offsetof(S8139, f32_0034) == 0x34);
-static_assert(offsetof(S8139, f32_0038) == 0x38);
 static_assert(offsetof(S8139, f32_0040) == 0x40);
 static_assert(offsetof(S8139, f32_0044) == 0x44);
 static_assert(offsetof(S8139, f32_0048) == 0x48);
@@ -47374,7 +46779,6 @@ static_assert(offsetof(S8228, i32_0268) == 0x268);
 static_assert(offsetof(S8228, i32_026c) == 0x26c);
 static_assert(offsetof(S8228, f32_0270) == 0x270);
 static_assert(offsetof(S8228, i32_0270) == 0x270);
-static_assert(offsetof(S8228, f32_0274) == 0x274);
 static_assert(offsetof(S8228, i32_0278) == 0x278);
 static_assert(offsetof(S8228, i32_027c) == 0x27c);
 static_assert(offsetof(S8228, f32_0280) == 0x280);
@@ -47396,19 +46800,12 @@ static_assert(offsetof(S8228, f32_02b8) == 0x2b8);
 static_assert(offsetof(S8228, f32_02bc) == 0x2bc);
 static_assert(offsetof(S8228, f32_02c0) == 0x2c0);
 static_assert(offsetof(S8228, f32_02c4) == 0x2c4);
-static_assert(offsetof(S8228, f32_02c8) == 0x2c8);
 static_assert(offsetof(S8228, f32_02cc) == 0x2cc);
-static_assert(offsetof(S8228, f32_02d0) == 0x2d0);
 static_assert(offsetof(S8228, f32_02d4) == 0x2d4);
 static_assert(offsetof(S8228, f32_02d8) == 0x2d8);
-static_assert(offsetof(S8228, f32_02dc) == 0x2dc);
 static_assert(offsetof(S8228, i32_02dc) == 0x2dc);
-static_assert(offsetof(S8228, f32_02e0) == 0x2e0);
 static_assert(offsetof(S8228, i32_02e0) == 0x2e0);
-static_assert(offsetof(S8228, f32_02f0) == 0x2f0);
 static_assert(offsetof(S8228, q_02f0) == 0x2f0);
-static_assert(offsetof(S8228, i32_02f0) == 0x2f0);
-static_assert(offsetof(S8228, f32_02f8) == 0x2f8);
 static_assert(offsetof(S8228, f32_0300) == 0x300);
 static_assert(offsetof(S8228, q_0300) == 0x300);
 static_assert(offsetof(S8228, f32_0304) == 0x304);
@@ -47417,15 +46814,10 @@ static_assert(offsetof(S8228, f32_030c) == 0x30c);
 static_assert(offsetof(S8228, f32_0310) == 0x310);
 static_assert(offsetof(S8228, f32_0314) == 0x314);
 static_assert(offsetof(S8228, f32_0318) == 0x318);
-static_assert(offsetof(S8228, f32_031c) == 0x31c);
 static_assert(offsetof(S8228, i32_031c) == 0x31c);
 static_assert(offsetof(S8228, i32_0320) == 0x320);
-static_assert(offsetof(S8228, q_0330) == 0x330);
-static_assert(offsetof(S8228, f32_0340) == 0x340);
-static_assert(offsetof(S8229, f32_0010) == 0x10);
 static_assert(offsetof(S8229, f32_0044) == 0x44);
 static_assert(offsetof(S8229, f32_0048) == 0x48);
-static_assert(offsetof(S8229, f32_0050) == 0x50);
 static_assert(offsetof(S8230, i32_0000) == 0x0);
 static_assert(offsetof(S8230, i32_0004) == 0x4);
 static_assert(offsetof(S8230, f32_0030) == 0x30);
@@ -47509,19 +46901,6 @@ static_assert(offsetof(S8230, f32_01b4) == 0x1b4);
 static_assert(offsetof(S8230, i32_01b8) == 0x1b8);
 static_assert(offsetof(S8230, i32_01e4) == 0x1e4);
 static_assert(offsetof(S8230, i32_01e8) == 0x1e8);
-static_assert(offsetof(S8238, f32_0000) == 0x0);
-static_assert(offsetof(S8238, q_0000) == 0x0);
-static_assert(offsetof(S8238, f32_0004) == 0x4);
-static_assert(offsetof(S8238, f32_0008) == 0x8);
-static_assert(offsetof(S8238, f32_000c) == 0xc);
-static_assert(offsetof(S8238, i32_0010) == 0x10);
-static_assert(offsetof(S8238, i32_0014) == 0x14);
-static_assert(offsetof(S8239, f32_0000) == 0x0);
-static_assert(offsetof(S8239, f32_0004) == 0x4);
-static_assert(offsetof(S8239, f32_0008) == 0x8);
-static_assert(offsetof(S8239, f32_000c) == 0xc);
-static_assert(offsetof(S8239, f32_0010) == 0x10);
-static_assert(offsetof(S8239, f32_0014) == 0x14);
 static_assert(offsetof(S8240, i32_0000) == 0x0);
 static_assert(offsetof(S8240, i32_0004) == 0x4);
 static_assert(offsetof(S8240, q_0010) == 0x10);
@@ -47628,7 +47007,6 @@ static_assert(offsetof(S8240, f32_00fc) == 0xfc);
 static_assert(offsetof(S8240, f32_0100) == 0x100);
 static_assert(offsetof(S8240, q_0100) == 0x100);
 static_assert(offsetof(S8240, f32_0104) == 0x104);
-static_assert(offsetof(S8240, f32_0108) == 0x108);
 static_assert(offsetof(S8240, f32_0110) == 0x110);
 static_assert(offsetof(S8240, f32_0114) == 0x114);
 static_assert(offsetof(S8240, i32_0114) == 0x114);
@@ -47690,7 +47068,6 @@ static_assert(offsetof(S8240, f32_01d8) == 0x1d8);
 static_assert(offsetof(S8240, f32_01dc) == 0x1dc);
 static_assert(offsetof(S8240, f32_01e0) == 0x1e0);
 static_assert(offsetof(S8240, f32_01e4) == 0x1e4);
-static_assert(offsetof(S8240, i32_01e4) == 0x1e4);
 static_assert(offsetof(S8240, f32_01e8) == 0x1e8);
 static_assert(offsetof(S8240, f32_01ec) == 0x1ec);
 static_assert(offsetof(S8240, f32_01f0) == 0x1f0);
@@ -47716,10 +47093,6 @@ static_assert(offsetof(S8240, f32_0260) == 0x260);
 static_assert(offsetof(S8240, f32_0264) == 0x264);
 static_assert(offsetof(S8240, f32_0268) == 0x268);
 static_assert(offsetof(S8240, f32_026c) == 0x26c);
-static_assert(offsetof(S8241, f32_0000) == 0x0);
-static_assert(offsetof(S8241, f32_0004) == 0x4);
-static_assert(offsetof(S8241, f32_0008) == 0x8);
-static_assert(offsetof(S8241, f32_000c) == 0xc);
 static_assert(offsetof(S8247, i32_0010) == 0x10);
 static_assert(offsetof(S8247, i32_0018) == 0x18);
 static_assert(offsetof(S8247, i32_01ac) == 0x1ac);
@@ -48654,73 +48027,11 @@ static_assert(offsetof(S8814, f32_0000) == 0x0);
 static_assert(offsetof(S8815, f32_0000) == 0x0);
 static_assert(offsetof(S8816, q_0000) == 0x0);
 static_assert(offsetof(S8817, q_0000) == 0x0);
-static_assert(offsetof(S8818, i32_0000) == 0x0);
-static_assert(offsetof(S8818, i32_0004) == 0x4);
-static_assert(offsetof(S8818, i32_1360) == 0x1360);
-static_assert(offsetof(S8818, i32_1364) == 0x1364);
 static_assert(offsetof(S8819, i32_0000) == 0x0);
 static_assert(offsetof(S8819, i32_0004) == 0x4);
-static_assert(offsetof(S8820, i32_0000) == 0x0);
-static_assert(offsetof(S8820, i32_0004) == 0x4);
-static_assert(offsetof(S8820, i32_0008) == 0x8);
-static_assert(offsetof(S8820, f32_000c) == 0xc);
-static_assert(offsetof(S8820, f32_0010) == 0x10);
-static_assert(offsetof(S8820, q_0060) == 0x60);
-static_assert(offsetof(S8820, q_0070) == 0x70);
-static_assert(offsetof(S8820, q_0080) == 0x80);
-static_assert(offsetof(S8820, f32_0090) == 0x90);
-static_assert(offsetof(S8820, f32_0094) == 0x94);
-static_assert(offsetof(S8820, f32_0098) == 0x98);
-static_assert(offsetof(S8820, q_00a0) == 0xa0);
-static_assert(offsetof(S8820, q_00b0) == 0xb0);
-static_assert(offsetof(S8820, q_00c0) == 0xc0);
-static_assert(offsetof(S8820, f32_00d0) == 0xd0);
-static_assert(offsetof(S8820, f32_00d4) == 0xd4);
-static_assert(offsetof(S8820, f32_00d8) == 0xd8);
-static_assert(offsetof(S8820, q_00e0) == 0xe0);
-static_assert(offsetof(S8820, q_00f0) == 0xf0);
-static_assert(offsetof(S8820, q_0100) == 0x100);
-static_assert(offsetof(S8820, f32_0110) == 0x110);
-static_assert(offsetof(S8820, f32_0114) == 0x114);
-static_assert(offsetof(S8820, f32_0118) == 0x118);
-static_assert(offsetof(S8820, q_0120) == 0x120);
-static_assert(offsetof(S8820, q_0130) == 0x130);
-static_assert(offsetof(S8820, q_0140) == 0x140);
-static_assert(offsetof(S8820, f32_0150) == 0x150);
-static_assert(offsetof(S8820, f32_0154) == 0x154);
-static_assert(offsetof(S8820, f32_0158) == 0x158);
-static_assert(offsetof(S8820, q_0160) == 0x160);
-static_assert(offsetof(S8820, q_0170) == 0x170);
-static_assert(offsetof(S8820, q_0180) == 0x180);
-static_assert(offsetof(S8820, f32_0190) == 0x190);
-static_assert(offsetof(S8820, f32_0194) == 0x194);
-static_assert(offsetof(S8820, f32_0198) == 0x198);
-static_assert(offsetof(S8820, f32_01a0) == 0x1a0);
-static_assert(offsetof(S8820, f32_01c4) == 0x1c4);
-static_assert(offsetof(S8820, f32_0228) == 0x228);
-static_assert(offsetof(S8820, f32_022c) == 0x22c);
-static_assert(offsetof(S8820, f32_0230) == 0x230);
-static_assert(offsetof(S8820, f32_0234) == 0x234);
-static_assert(offsetof(S8820, f32_0238) == 0x238);
-static_assert(offsetof(S8820, q_0f20) == 0xf20);
-static_assert(offsetof(S8820, f32_0f30) == 0xf30);
-static_assert(offsetof(S8820, f32_0f34) == 0xf34);
-static_assert(offsetof(S8820, i32_0f38) == 0xf38);
-static_assert(offsetof(S8820, i32_0f3c) == 0xf3c);
-static_assert(offsetof(S8820, q_1010) == 0x1010);
-static_assert(offsetof(S8820, f32_1020) == 0x1020);
-static_assert(offsetof(S8820, f32_1828) == 0x1828);
-static_assert(offsetof(S8820, i32_182c) == 0x182c);
 static_assert(offsetof(S8820, i32_1830) == 0x1830);
 static_assert(offsetof(S8820, i32_1834) == 0x1834);
 static_assert(offsetof(S8820, i32_1838) == 0x1838);
-static_assert(offsetof(S8820, q_1880) == 0x1880);
-static_assert(offsetof(S8820, q_1890) == 0x1890);
-static_assert(offsetof(S8820, q_18a0) == 0x18a0);
-static_assert(offsetof(S8820, q_18b0) == 0x18b0);
-static_assert(offsetof(S8820, i32_18c0) == 0x18c0);
-static_assert(offsetof(S8820, f32_18c4) == 0x18c4);
-static_assert(offsetof(S8820, i32_18c8) == 0x18c8);
 static_assert(offsetof(S8832, p_0000) == 0x0);
 static_assert(offsetof(S8832, i32_0004) == 0x4);
 static_assert(offsetof(S8832, i32_0008) == 0x8);
@@ -49957,9 +49268,6 @@ static_assert(offsetof(S9156, q_0000) == 0x0);
 static_assert(offsetof(S9156, f32_0004) == 0x4);
 static_assert(offsetof(S9156, f32_0008) == 0x8);
 static_assert(offsetof(S9156, f32_000c) == 0xc);
-static_assert(offsetof(S9157, p_001c) == 0x1c);
-static_assert(offsetof(S9157, f32_00a4) == 0xa4);
-static_assert(offsetof(S9157, f32_00a8) == 0xa8);
 static_assert(offsetof(S9158, p_001c) == 0x1c);
 static_assert(offsetof(S9158, f32_00a8) == 0xa8);
 static_assert(offsetof(S9159, p_0004) == 0x4);
@@ -50661,7 +49969,6 @@ static_assert(offsetof(S9293, p_0008) == 0x8);
 static_assert(offsetof(S9293, p_0014) == 0x14);
 static_assert(offsetof(S9293, p_001c) == 0x1c);
 static_assert(offsetof(S9293, f32_00a4) == 0xa4);
-static_assert(offsetof(S9293, f32_00a8) == 0xa8);
 static_assert(offsetof(S9293, f32_00b0) == 0xb0);
 static_assert(offsetof(S9293, f32_00b4) == 0xb4);
 static_assert(offsetof(S9293, p_00cc) == 0xcc);
@@ -51231,7 +50538,6 @@ static_assert(offsetof(S9537, i32_0038) == 0x38);
 static_assert(offsetof(S9537, i32_003c) == 0x3c);
 static_assert(offsetof(S9537, i32_0040) == 0x40);
 static_assert(offsetof(S9542, i32_0004) == 0x4);
-static_assert(offsetof(S9559, i32_0008) == 0x8);
 static_assert(offsetof(S9560, i32_0004) == 0x4);
 static_assert(offsetof(S9561, i32_0000) == 0x0);
 static_assert(offsetof(S9561, f32_0004) == 0x4);
@@ -51330,7 +50636,6 @@ static_assert(offsetof(S9610, u16_0020) == 0x20);
 static_assert(offsetof(S9610, i32_0024) == 0x24);
 static_assert(offsetof(S9611, i32_0020) == 0x20);
 static_assert(offsetof(S9613, i32_0004) == 0x4);
-static_assert(offsetof(S9617, i32_0038) == 0x38);
 static_assert(offsetof(S9618, i32_0020) == 0x20);
 static_assert(offsetof(S9620, i32_0020) == 0x20);
 static_assert(offsetof(S9621, i32_0020) == 0x20);
@@ -51460,8 +50765,6 @@ static_assert(offsetof(S9687, f32_0008) == 0x8);
 static_assert(offsetof(S9687, f32_000c) == 0xc);
 static_assert(offsetof(S9688, i32_0000) == 0x0);
 static_assert(offsetof(S9689, i32_0000) == 0x0);
-static_assert(offsetof(S9690, f32_0070) == 0x70);
-static_assert(offsetof(S9690, f32_0074) == 0x74);
 static_assert(offsetof(S9691, f32_0000) == 0x0);
 static_assert(offsetof(S9691, f32_0004) == 0x4);
 static_assert(offsetof(S9691, f32_0008) == 0x8);
@@ -51632,17 +50935,10 @@ static_assert(offsetof(S9869, i32_000c) == 0xc);
 static_assert(offsetof(S9874, i32_0008) == 0x8);
 static_assert(offsetof(S9874, i32_0010) == 0x10);
 static_assert(offsetof(S9876, i32_0004) == 0x4);
-static_assert(offsetof(S9877, i32_0038) == 0x38);
 static_assert(offsetof(S9877, i32_0040) == 0x40);
 static_assert(offsetof(S9878, i32_005c) == 0x5c);
 static_assert(offsetof(S9879, i32_0058) == 0x58);
-static_assert(offsetof(S9881, i32_0000) == 0x0);
-static_assert(offsetof(S9881, i32_0008) == 0x8);
 static_assert(offsetof(S9881, i32_000c) == 0xc);
-static_assert(offsetof(S9881, i32_0010) == 0x10);
-static_assert(offsetof(S9881, i32_0014) == 0x14);
-static_assert(offsetof(S9881, i32_0020) == 0x20);
-static_assert(offsetof(S9881, i32_0024) == 0x24);
 static_assert(offsetof(S9882, i32_000c) == 0xc);
 static_assert(offsetof(S9882, i32_0010) == 0x10);
 static_assert(offsetof(S9882, i32_0014) == 0x14);
@@ -51845,25 +51141,17 @@ static_assert(offsetof(S9991, f32_00dc) == 0xdc);
 static_assert(offsetof(S9992, f32_0000) == 0x0);
 static_assert(offsetof(S9992, f32_0004) == 0x4);
 static_assert(offsetof(S9992, f32_0008) == 0x8);
-static_assert(offsetof(S9992, f32_000c) == 0xc);
 static_assert(offsetof(S9992, f32_0010) == 0x10);
-static_assert(offsetof(S9992, f32_0014) == 0x14);
 static_assert(offsetof(S9992, f32_001c) == 0x1c);
 static_assert(offsetof(S9992, f32_0020) == 0x20);
 static_assert(offsetof(S9992, f32_0024) == 0x24);
 static_assert(offsetof(S9992, f32_0028) == 0x28);
 static_assert(offsetof(S9992, f32_002c) == 0x2c);
-static_assert(offsetof(S9992, f32_0034) == 0x34);
 static_assert(offsetof(S9992, f32_0038) == 0x38);
 static_assert(offsetof(S9992, f32_003c) == 0x3c);
 static_assert(offsetof(S9992, f32_0040) == 0x40);
 static_assert(offsetof(S9992, f32_0044) == 0x44);
 static_assert(offsetof(S9992, f32_0048) == 0x48);
-static_assert(offsetof(S9992, f32_004c) == 0x4c);
-static_assert(offsetof(S9992, f32_0050) == 0x50);
-static_assert(offsetof(S9992, f32_0054) == 0x54);
-static_assert(offsetof(S9992, f32_0060) == 0x60);
-static_assert(offsetof(S9992, f32_0064) == 0x64);
 static_assert(offsetof(S9992, q_0080) == 0x80);
 static_assert(offsetof(S9992, q_0090) == 0x90);
 static_assert(offsetof(S9992, q_00a0) == 0xa0);
@@ -52221,7 +51509,6 @@ static_assert(offsetof(S10068, f32_0570) == 0x570);
 static_assert(offsetof(S10068, f32_0574) == 0x574);
 static_assert(offsetof(S10068, f32_072c) == 0x72c);
 static_assert(offsetof(S10069, i32_0094) == 0x94);
-static_assert(offsetof(S10070, i32_0000) == 0x0);
 static_assert(offsetof(S10071, i32_0000) == 0x0);
 static_assert(offsetof(S10072, i32_0000) == 0x0);
 static_assert(offsetof(S10073, f32_0000) == 0x0);
@@ -53566,8 +52853,6 @@ inline constexpr gvar<int32_t> i32_0118c098{0x118c098u};
 inline constexpr gvar<int32_t> i32_0118c12c{0x118c12cu};
 inline constexpr gvar<int32_t> i32_0118c144{0x118c144u};
 inline constexpr gvar<int32_t> i32_0118c148{0x118c148u};
-inline constexpr gvar<int32_t> i32_0118c178{0x118c178u};
-inline constexpr gvar<float> f32_0118c180{0x118c180u};
 inline constexpr gvar<int32_t> i32_0118c184{0x118c184u};
 inline constexpr gvar<int32_t> i32_0118c450{0x118c450u};
 inline constexpr gvar<int32_t> i32_0118c458{0x118c458u};
@@ -53737,7 +53022,6 @@ inline constexpr gvar<int32_t> i32_0118fe10{0x118fe10u};
 inline constexpr gvar<int32_t> i32_0118fe14{0x118fe14u};
 inline constexpr gvar<int32_t> i32_0118fe1c{0x118fe1cu};
 inline constexpr gvar<int32_t> i32_0118fe20{0x118fe20u};
-inline constexpr gvar<int32_t> i32_0118fe24{0x118fe24u};
 inline constexpr gvar<int32_t> i32_0118fe28{0x118fe28u};
 inline constexpr gvar<int32_t> i32_0118fe2c{0x118fe2cu};
 inline constexpr gvar<int32_t> i32_0118fe30{0x118fe30u};
@@ -53776,7 +53060,6 @@ inline constexpr gvar<uint64_t> u64_011921b0{0x11921b0u};
 inline constexpr gvar<uint64_t> u64_011921b8{0x11921b8u};
 inline constexpr gvar<int32_t> i32_011921d8{0x11921d8u};
 inline constexpr gvar<float> f32_0119397c{0x119397cu};
-inline constexpr gvar<uint64_t> u64_01193988{0x1193988u};
 inline constexpr gvar<uint64_t> u64_01193990{0x1193990u};
 inline constexpr gvar<uint64_t> u64_01193998{0x1193998u};
 inline constexpr gvar<int32_t> i32_01194bac{0x1194bacu};
@@ -53837,8 +53120,6 @@ inline constexpr gvar<int8_t> i8_01196a69{0x1196a69u};
 inline constexpr gvar<int8_t> i8_01196a78{0x1196a78u};
 inline constexpr gvar<int8_t> i8_01196a79{0x1196a79u};
 inline constexpr gvar<int8_t> i8_01196a7a{0x1196a7au};
-inline constexpr gvar<uint64_t> u64_01196a80{0x1196a80u};
-inline constexpr gvar<uint64_t> u64_01196a88{0x1196a88u};
 inline constexpr gvar<uint64_t> u64_01196a90{0x1196a90u};
 inline constexpr gvar<uint64_t> u64_01196a98{0x1196a98u};
 inline constexpr gvar<uint64_t> u64_01196aa0{0x1196aa0u};
@@ -54202,8 +53483,6 @@ inline constexpr gvar<int32_t> i32_01215b6c{0x1215b6cu};
 inline constexpr gvar<int32_t> i32_01215be8{0x1215be8u};
 inline constexpr gvar<int32_t> i32_01215bec{0x1215becu};
 inline constexpr gvar<int32_t> i32_01215e44{0x1215e44u};
-inline constexpr gvar<int32_t> i32_01215e48{0x1215e48u};
-inline constexpr gvar<int32_t> i32_01215e4c{0x1215e4cu};
 inline constexpr gvar<int8_t> i8_01215ece{0x1215eceu};
 inline constexpr gvar<uint8_t> u8_01215ece{0x1215eceu};
 inline constexpr gvar<int8_t> i8_01215ecf{0x1215ecfu};
@@ -54251,11 +53530,8 @@ inline constexpr gvar<int32_t> i32_01219f34{0x1219f34u};
 inline constexpr gvar<int32_t> i32_01219f38{0x1219f38u};
 inline constexpr gvar<int32_t> i32_01219f3c{0x1219f3cu};
 inline constexpr gvar<int32_t> i32_01219f40{0x1219f40u};
-inline constexpr gvar<int32_t> i32_01219f44{0x1219f44u};
-inline constexpr gvar<int32_t> i32_0121af78{0x121af78u};
 inline constexpr gvar<int32_t> i32_0121af7c{0x121af7cu};
 inline constexpr gvar<int32_t> i32_0121af80{0x121af80u};
-inline constexpr gvar<int32_t> i32_0121af84{0x121af84u};
 inline constexpr gvar<uint64_t> u64_0121af88{0x121af88u};
 inline constexpr gvar<int32_t> i32_0121af90{0x121af90u};
 inline constexpr gvar<float> f32_0121aff0{0x121aff0u};
@@ -54295,7 +53571,6 @@ inline constexpr gvar<int32_t> i32_0121d708{0x121d708u};
 inline constexpr gvar<int32_t> i32_0121d70c{0x121d70cu};
 inline constexpr gvar<int32_t> i32_0121d710{0x121d710u};
 inline constexpr gvar<int32_t> i32_0121d714{0x121d714u};
-inline constexpr gvar<int32_t> i32_0121d718{0x121d718u};
 inline constexpr gvar<int32_t> i32_0121d71c{0x121d71cu};
 inline constexpr gvar<int32_t> i32_0121d72c{0x121d72cu};
 inline constexpr gvar<int32_t> i32_0121d730{0x121d730u};
@@ -54307,7 +53582,6 @@ inline constexpr gvar<int32_t> i32_0121ebf8{0x121ebf8u};
 inline constexpr gvar<int32_t> i32_0121ebfc{0x121ebfcu};
 inline constexpr gvar<int32_t> i32_0121ec00{0x121ec00u};
 inline constexpr gvar<int32_t> i32_0121ec3c{0x121ec3cu};
-inline constexpr gvar<int32_t> i32_0121ec80{0x121ec80u};
 inline constexpr gvar<int32_t> i32_0121ec88{0x121ec88u};
 inline constexpr gvar<int32_t> i32_0121ec8c{0x121ec8cu};
 inline constexpr gvar<int32_t> i32_0121ec90{0x121ec90u};
@@ -54977,9 +54251,6 @@ inline constexpr gvar<float> f32_014688bc{0x14688bcu};
 inline constexpr gvar<float> f32_014688c0{0x14688c0u};
 inline constexpr gvar<float> f32_014688c4{0x14688c4u};
 inline constexpr gvar<float> f32_01468908{0x1468908u};
-inline constexpr gvar<uint8_t> u8_0146891c{0x146891cu};
-inline constexpr gvar<float> f32_01468930{0x1468930u};
-inline constexpr gvar<q128> q_01468930{0x1468930u};
 inline constexpr gvar<uint64_t> u64_01468940{0x1468940u};
 inline constexpr gvar<uint64_t> u64_01468948{0x1468948u};
 inline constexpr gvar<uint64_t> u64_01468950{0x1468950u};
@@ -55573,7 +54844,6 @@ inline constexpr gvar<float> f32_0146aba4{0x146aba4u};
 inline constexpr gvar<uint64_t> u64_0146ad20{0x146ad20u};
 inline constexpr gvar<uint64_t> u64_0146ad28{0x146ad28u};
 inline constexpr gvar<float> f32_0146b108{0x146b108u};
-inline constexpr gvar<uint64_t> u64_0146b2e0{0x146b2e0u};
 inline constexpr gvar<float> f32_0146b4b4{0x146b4b4u};
 inline constexpr gvar<uint64_t> u64_0146b4b8{0x146b4b8u};
 inline constexpr gvar<float> f32_0146b4c0{0x146b4c0u};
@@ -55654,7 +54924,6 @@ inline constexpr gvar<float> f32_0146c9b8{0x146c9b8u};
 inline constexpr gvar<float> f32_0146c9bc{0x146c9bcu};
 inline constexpr gvar<float> f32_0146c9c0{0x146c9c0u};
 inline constexpr gvar<float> f32_0146c9d8{0x146c9d8u};
-inline constexpr gvar<float> f32_0146c9e0{0x146c9e0u};
 inline constexpr gvar<float> f32_0146ca54{0x146ca54u};
 inline constexpr gvar<float> f32_0146ca58{0x146ca58u};
 inline constexpr gvar<float> f32_0146ca5c{0x146ca5cu};
@@ -56110,7 +55379,6 @@ inline constexpr uint32_t a_01129ac8 = 0x1129ac8u;
 inline constexpr uint32_t a_01129af0 = 0x1129af0u;
 inline constexpr uint32_t a_01131d70 = 0x1131d70u;
 inline constexpr uint32_t a_01147d78 = 0x1147d78u;
-inline constexpr uint32_t a_011490f8 = 0x11490f8u;
 inline constexpr uint32_t a_0114a4b0 = 0x114a4b0u;
 inline constexpr uint32_t a_0114a7a0 = 0x114a7a0u;
 inline constexpr uint32_t a_0114b8b8 = 0x114b8b8u;
@@ -56154,7 +55422,6 @@ inline constexpr uint32_t a_0115fa90 = 0x115fa90u;
 inline constexpr uint32_t a_0115fb30 = 0x115fb30u;
 inline constexpr uint32_t a_0115fc20 = 0x115fc20u;
 inline constexpr uint32_t a_0115fd20 = 0x115fd20u;
-inline constexpr uint32_t a_01162f78 = 0x1162f78u;
 inline constexpr uint32_t a_01165c88 = 0x1165c88u;
 inline constexpr uint32_t a_01166c98 = 0x1166c98u;
 inline constexpr uint32_t a_01166f08 = 0x1166f08u;
@@ -56332,7 +55599,6 @@ inline constexpr uint32_t a_0118cf80 = 0x118cf80u;
 inline constexpr uint32_t a_0118cf90 = 0x118cf90u;
 inline constexpr uint32_t a_0118d618 = 0x118d618u;
 inline constexpr uint32_t a_0118d61c = 0x118d61cu;
-inline constexpr uint32_t a_0118d630 = 0x118d630u;
 inline constexpr uint32_t a_0118d63c = 0x118d63cu;
 inline constexpr uint32_t a_0118d680 = 0x118d680u;
 inline constexpr uint32_t a_0118d6f0 = 0x118d6f0u;
@@ -56355,7 +55621,6 @@ inline constexpr uint32_t a_0118fd80 = 0x118fd80u;
 inline constexpr uint32_t a_0118fd8c = 0x118fd8cu;
 inline constexpr uint32_t a_0118fe10 = 0x118fe10u;
 inline constexpr uint32_t a_0118fe1c = 0x118fe1cu;
-inline constexpr uint32_t a_0118fe24 = 0x118fe24u;
 inline constexpr uint32_t a_0118fe28 = 0x118fe28u;
 inline constexpr uint32_t a_0118fe40 = 0x118fe40u;
 inline constexpr uint32_t a_0118fe44 = 0x118fe44u;
@@ -56413,7 +55678,6 @@ inline constexpr uint32_t a_01192280 = 0x1192280u;
 inline constexpr uint32_t a_01193330 = 0x1193330u;
 inline constexpr uint32_t a_01193950 = 0x1193950u;
 inline constexpr uint32_t a_01193958 = 0x1193958u;
-inline constexpr uint32_t a_01193980 = 0x1193980u;
 inline constexpr uint32_t a_01193a10 = 0x1193a10u;
 inline constexpr uint32_t a_01193a20 = 0x1193a20u;
 inline constexpr uint32_t a_011949a0 = 0x11949a0u;
@@ -56496,8 +55760,6 @@ inline constexpr uint32_t a_01196670 = 0x1196670u;
 inline constexpr uint32_t a_01196678 = 0x1196678u;
 inline constexpr uint32_t a_01196860 = 0x1196860u;
 inline constexpr uint32_t a_01196888 = 0x1196888u;
-inline constexpr uint32_t a_011968c0 = 0x11968c0u;
-inline constexpr uint32_t a_01196998 = 0x1196998u;
 inline constexpr uint32_t a_011969d0 = 0x11969d0u;
 inline constexpr uint32_t a_011969f0 = 0x11969f0u;
 inline constexpr uint32_t a_01196a48 = 0x1196a48u;
@@ -56506,7 +55768,6 @@ inline constexpr uint32_t a_01196a60 = 0x1196a60u;
 inline constexpr uint32_t a_01196a70 = 0x1196a70u;
 inline constexpr uint32_t a_01196ab0 = 0x1196ab0u;
 inline constexpr uint32_t a_01196ac0 = 0x1196ac0u;
-inline constexpr uint32_t a_01196ae0 = 0x1196ae0u;
 inline constexpr uint32_t a_01196b00 = 0x1196b00u;
 inline constexpr uint32_t a_01196b18 = 0x1196b18u;
 inline constexpr uint32_t a_01196b30 = 0x1196b30u;
@@ -57262,7 +56523,6 @@ inline constexpr uint32_t a_01468838 = 0x1468838u;
 inline constexpr uint32_t a_01468850 = 0x1468850u;
 inline constexpr uint32_t a_01468860 = 0x1468860u;
 inline constexpr uint32_t a_01468910 = 0x1468910u;
-inline constexpr uint32_t a_0146891c = 0x146891cu;
 inline constexpr uint32_t a_01468920 = 0x1468920u;
 inline constexpr uint32_t a_01468970 = 0x1468970u;
 inline constexpr uint32_t a_01468978 = 0x1468978u;
@@ -57358,8 +56618,7 @@ inline constexpr uint32_t a_0146aaa8 = 0x146aaa8u;
 inline constexpr uint32_t a_0146ac08 = 0x146ac08u;
 inline constexpr uint32_t a_0146ac10 = 0x146ac10u;
 inline constexpr uint32_t a_0146ac80 = 0x146ac80u;
-inline constexpr uint32_t a_0146b228 = 0x146b228u;
-inline constexpr uint32_t a_0146b2c8 = 0x146b2c8u;
+inline constexpr uint32_t a_0146b1f0 = 0x146b1f0u;
 inline constexpr uint32_t a_0146ba20 = 0x146ba20u;
 inline constexpr uint32_t a_0146bae0 = 0x146bae0u;
 inline constexpr uint32_t a_0146bb40 = 0x146bb40u;

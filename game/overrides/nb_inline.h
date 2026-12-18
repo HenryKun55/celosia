@@ -1543,7 +1543,7 @@ inline float GAMEUTIL_get_interp_value(float x1, float x2, float x3)
 // GAMEUTIL_forward_timer_still_one_ratio_time_interp_ratio_cntrl (0x10842d0)
 inline float GAMEUTIL_forward_timer_still_one_ratio_time_interp_ratio_cntrl(gptr<S2893> p1)
 {
-    const float x1 = xadd(p1->f32_0014, p1->f32_0018);
+    const float x1 = fin(p1->f32_0014) + fin(p1->f32_0018);
     p1->f32_000c = x1;
     return x1;
 }
@@ -5864,7 +5864,7 @@ inline void GAMEUTIL_reset_status_continue_time_status_manager(gptr<S6590> p1)
 // GAMEUTIL_is_status_change_status_manager (0x1344628)
 inline int32_t GAMEUTIL_is_status_change_status_manager(gptr<S1105> p1)
 {
-    if (xle(p1->f32_000c, 0.0f))
+    if (fin(p1->f32_000c) <= 0.0f)
         return 1;
     return 0;
 }
@@ -6720,7 +6720,7 @@ inline float gStatGetPlayerAccessoriesDamgeRaitoToBoss()
     const uint32_t p2 = g::i32_01465dd0;
     if (p2 == 0)
         return x1;
-    return xmul(x1, at<float>(p2 + 12));
+    return fin(x1) * fin(at<float>(p2 + 12));
 }
 
 // gstatBootMcChkExistNicoData (0x1353dd8)
@@ -8156,12 +8156,11 @@ inline float AI_GetPosition3(float x1, float x2, float x3, float x4, float x5, f
 // AI_GetAreaDistScale2 (0x13d4d08)
 inline float AI_GetAreaDistScale2(float x1, float x2)
 {
-    if (xlt(x1, x2))
-    {
-        x2 = x1;
-        return fdiv(fin(x2), fin(x1));
-    }
-    return fdiv(fin(x2), fin(x1));
+    const float x3 = fin(x1);
+    if (x3 < fin(x2))
+        return fdiv(fin(x1), x3);
+    x1 = x2;
+    return fdiv(fin(x1), x3);
 }
 
 // AI_GetNegaVector (0x13d5300)
@@ -9668,7 +9667,7 @@ inline int32_t get_interp_game_camera_param_game_camera_param_manager(int32_t n1
 inline float get_interp_time_game_camera_param_manager(gptr<S8945> p1)
 {
     const float x1 = p1->f32_0020;
-    if (xlt(x1, 0.0f))
+    if (fin(x1) < 0.0f)
         return p1->f32_0670;
     return x1;
 }
