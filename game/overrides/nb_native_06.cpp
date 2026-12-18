@@ -1027,47 +1027,31 @@ void iosRotCurrentMatrixX(float x1, uint32_t sp)
     float x16 = vu.get(18);
     float x17 = vu.get(19);
     const uint32_t fr = sp - 32;
-    const float x18 = fin(x17);
-    const float x19 = fin(x16);
-    const float x20 = fin(x15);
-    const float x21 = fin(x14);
-    const float x22 = fin(x13);
-    const float x23 = fin(x12);
-    const float x24 = fin(x11);
-    const float x25 = fin(x10);
-    const float x26 = fin(x9);
-    const float x27 = fin(x8);
-    const float x28 = fin(x7);
-    const float x29 = fin(x6);
-    const float x30 = fin(x5);
-    const float x31 = fin(x4);
-    const float x32 = fin(x3);
-    const float x33 = fin(x2);
     uint32_t nd{};
     float xd{};
     slot::iosGetSinCosf(fr, x1, xd, nd, 0x1b8a18u);
-    const float x34 = fin(at<float>(fr));
-    const float x35 = fin(at<float>(fr + 4));
-    const float x36 = vuadd(0.0f, x34);
-    const float x37 = vusub(0.0f, x35);
-    const float x38 = vuadd(0.0f, x35);
-    const float x39 = vuadd(0.0f, x34);
-    vu.set(4, vuadd(vuadd(vuadd(vumul(x33, 1.0f), vumul(x29, 0.0f)), vumul(x25, 0.0f)), vumul(x21, 0.0f)));
-    vu.set(5, vuadd(vuadd(vuadd(vumul(x32, 1.0f), vumul(x28, 0.0f)), vumul(x24, 0.0f)), vumul(x20, 0.0f)));
-    vu.set(6, vuadd(vuadd(vuadd(vumul(x31, 1.0f), vumul(x27, 0.0f)), vumul(x23, 0.0f)), vumul(x19, 0.0f)));
-    vu.set(7, vuadd(vuadd(vuadd(vumul(x30, 1.0f), vumul(x26, 0.0f)), vumul(x22, 0.0f)), vumul(x18, 0.0f)));
-    vu.set(8, vuadd(vuadd(vuadd(vumul(x33, 0.0f), vumul(x29, x36)), vumul(x25, x38)), vumul(x21, 0.0f)));
-    vu.set(9, vuadd(vuadd(vuadd(vumul(x32, 0.0f), vumul(x28, x36)), vumul(x24, x38)), vumul(x20, 0.0f)));
-    vu.set(10, vuadd(vuadd(vuadd(vumul(x31, 0.0f), vumul(x27, x36)), vumul(x23, x38)), vumul(x19, 0.0f)));
-    vu.set(11, vuadd(vuadd(vuadd(vumul(x30, 0.0f), vumul(x26, x36)), vumul(x22, x38)), vumul(x18, 0.0f)));
-    vu.set(12, vuadd(vuadd(vuadd(vumul(x33, 0.0f), vumul(x29, x37)), vumul(x25, x39)), vumul(x21, 0.0f)));
-    vu.set(13, vuadd(vuadd(vuadd(vumul(x32, 0.0f), vumul(x28, x37)), vumul(x24, x39)), vumul(x20, 0.0f)));
-    vu.set(14, vuadd(vuadd(vuadd(vumul(x31, 0.0f), vumul(x27, x37)), vumul(x23, x39)), vumul(x19, 0.0f)));
-    vu.set(15, vuadd(vuadd(vuadd(vumul(x30, 0.0f), vumul(x26, x37)), vumul(x22, x39)), vumul(x18, 0.0f)));
-    vu.set(16, vuadd(vuadd(vuadd(vumul(x33, 0.0f), vumul(x29, 0.0f)), vumul(x25, 0.0f)), vumul(x21, 1.0f)));
-    vu.set(17, vuadd(vuadd(vuadd(vumul(x32, 0.0f), vumul(x28, 0.0f)), vumul(x24, 0.0f)), vumul(x20, 1.0f)));
-    vu.set(18, vuadd(vuadd(vuadd(vumul(x31, 0.0f), vumul(x27, 0.0f)), vumul(x23, 0.0f)), vumul(x19, 1.0f)));
-    vu.set(19, vuadd(vuadd(vuadd(vumul(x30, 0.0f), vumul(x26, 0.0f)), vumul(x22, 0.0f)), vumul(x18, 1.0f)));
+    const float x18 = at<float>(fr);
+    const float x19 = at<float>(fr + 4);
+    const float x20 = vx::add(0.0f, x18);
+    const float x21 = vx::sub(0.0f, x19);
+    const float x22 = vx::add(0.0f, x19);
+    const float x23 = vx::add(0.0f, x18);
+    vu.set(4, vx::add(vx::add(vx::add(vx::mul(x2, 1.0f), vx::mul(x6, 0.0f)), vx::mul(x10, 0.0f)), vx::mul(x14, 0.0f)));
+    vu.set(5, vx::add(vx::add(vx::add(vx::mul(x3, 1.0f), vx::mul(x7, 0.0f)), vx::mul(x11, 0.0f)), vx::mul(x15, 0.0f)));
+    vu.set(6, vx::add(vx::add(vx::add(vx::mul(x4, 1.0f), vx::mul(x8, 0.0f)), vx::mul(x12, 0.0f)), vx::mul(x16, 0.0f)));
+    vu.set(7, vx::add(vx::add(vx::add(vx::mul(x5, 1.0f), vx::mul(x9, 0.0f)), vx::mul(x13, 0.0f)), vx::mul(x17, 0.0f)));
+    vu.set(8, vx::add(vx::add(vx::add(vx::mul(x2, 0.0f), vx::mul(x6, x20)), vx::mul(x10, x22)), vx::mul(x14, 0.0f)));
+    vu.set(9, vx::add(vx::add(vx::add(vx::mul(x3, 0.0f), vx::mul(x7, x20)), vx::mul(x11, x22)), vx::mul(x15, 0.0f)));
+    vu.set(10, vx::add(vx::add(vx::add(vx::mul(x4, 0.0f), vx::mul(x8, x20)), vx::mul(x12, x22)), vx::mul(x16, 0.0f)));
+    vu.set(11, vx::add(vx::add(vx::add(vx::mul(x5, 0.0f), vx::mul(x9, x20)), vx::mul(x13, x22)), vx::mul(x17, 0.0f)));
+    vu.set(12, vx::add(vx::add(vx::add(vx::mul(x2, 0.0f), vx::mul(x6, x21)), vx::mul(x10, x23)), vx::mul(x14, 0.0f)));
+    vu.set(13, vx::add(vx::add(vx::add(vx::mul(x3, 0.0f), vx::mul(x7, x21)), vx::mul(x11, x23)), vx::mul(x15, 0.0f)));
+    vu.set(14, vx::add(vx::add(vx::add(vx::mul(x4, 0.0f), vx::mul(x8, x21)), vx::mul(x12, x23)), vx::mul(x16, 0.0f)));
+    vu.set(15, vx::add(vx::add(vx::add(vx::mul(x5, 0.0f), vx::mul(x9, x21)), vx::mul(x13, x23)), vx::mul(x17, 0.0f)));
+    vu.set(16, vx::add(vx::add(vx::add(vx::mul(x2, 0.0f), vx::mul(x6, 0.0f)), vx::mul(x10, 0.0f)), vx::mul(x14, 1.0f)));
+    vu.set(17, vx::add(vx::add(vx::add(vx::mul(x3, 0.0f), vx::mul(x7, 0.0f)), vx::mul(x11, 0.0f)), vx::mul(x15, 1.0f)));
+    vu.set(18, vx::add(vx::add(vx::add(vx::mul(x4, 0.0f), vx::mul(x8, 0.0f)), vx::mul(x12, 0.0f)), vx::mul(x16, 1.0f)));
+    vu.set(19, vx::add(vx::add(vx::add(vx::mul(x5, 0.0f), vx::mul(x9, 0.0f)), vx::mul(x13, 0.0f)), vx::mul(x17, 1.0f)));
 }
 
 // iosRotCurrentMatrixY (0x1b8ab0)
@@ -1091,47 +1075,31 @@ void iosRotCurrentMatrixY(float x1, uint32_t sp)
     float x16 = vu.get(18);
     float x17 = vu.get(19);
     const uint32_t fr = sp - 32;
-    const float x18 = fin(x17);
-    const float x19 = fin(x16);
-    const float x20 = fin(x15);
-    const float x21 = fin(x14);
-    const float x22 = fin(x13);
-    const float x23 = fin(x12);
-    const float x24 = fin(x11);
-    const float x25 = fin(x10);
-    const float x26 = fin(x9);
-    const float x27 = fin(x8);
-    const float x28 = fin(x7);
-    const float x29 = fin(x6);
-    const float x30 = fin(x5);
-    const float x31 = fin(x4);
-    const float x32 = fin(x3);
-    const float x33 = fin(x2);
     uint32_t nd{};
     float xd{};
     slot::iosGetSinCosf(fr, x1, xd, nd, 0x1b8ac0u);
-    const float x34 = fin(at<float>(fr));
-    const float x35 = fin(at<float>(fr + 4));
-    const float x36 = vuadd(0.0f, x34);
-    const float x37 = vuadd(0.0f, x35);
-    const float x38 = vusub(0.0f, x35);
-    const float x39 = vuadd(0.0f, x34);
-    vu.set(4, vuadd(vuadd(vuadd(vumul(x33, x36), vumul(x29, 0.0f)), vumul(x25, x38)), vumul(x21, 0.0f)));
-    vu.set(5, vuadd(vuadd(vuadd(vumul(x32, x36), vumul(x28, 0.0f)), vumul(x24, x38)), vumul(x20, 0.0f)));
-    vu.set(6, vuadd(vuadd(vuadd(vumul(x31, x36), vumul(x27, 0.0f)), vumul(x23, x38)), vumul(x19, 0.0f)));
-    vu.set(7, vuadd(vuadd(vuadd(vumul(x30, x36), vumul(x26, 0.0f)), vumul(x22, x38)), vumul(x18, 0.0f)));
-    vu.set(8, vuadd(vuadd(vuadd(vumul(x33, 0.0f), vumul(x29, 1.0f)), vumul(x25, 0.0f)), vumul(x21, 0.0f)));
-    vu.set(9, vuadd(vuadd(vuadd(vumul(x32, 0.0f), vumul(x28, 1.0f)), vumul(x24, 0.0f)), vumul(x20, 0.0f)));
-    vu.set(10, vuadd(vuadd(vuadd(vumul(x31, 0.0f), vumul(x27, 1.0f)), vumul(x23, 0.0f)), vumul(x19, 0.0f)));
-    vu.set(11, vuadd(vuadd(vuadd(vumul(x30, 0.0f), vumul(x26, 1.0f)), vumul(x22, 0.0f)), vumul(x18, 0.0f)));
-    vu.set(12, vuadd(vuadd(vuadd(vumul(x33, x37), vumul(x29, 0.0f)), vumul(x25, x39)), vumul(x21, 0.0f)));
-    vu.set(13, vuadd(vuadd(vuadd(vumul(x32, x37), vumul(x28, 0.0f)), vumul(x24, x39)), vumul(x20, 0.0f)));
-    vu.set(14, vuadd(vuadd(vuadd(vumul(x31, x37), vumul(x27, 0.0f)), vumul(x23, x39)), vumul(x19, 0.0f)));
-    vu.set(15, vuadd(vuadd(vuadd(vumul(x30, x37), vumul(x26, 0.0f)), vumul(x22, x39)), vumul(x18, 0.0f)));
-    vu.set(16, vuadd(vuadd(vuadd(vumul(x33, 0.0f), vumul(x29, 0.0f)), vumul(x25, 0.0f)), vumul(x21, 1.0f)));
-    vu.set(17, vuadd(vuadd(vuadd(vumul(x32, 0.0f), vumul(x28, 0.0f)), vumul(x24, 0.0f)), vumul(x20, 1.0f)));
-    vu.set(18, vuadd(vuadd(vuadd(vumul(x31, 0.0f), vumul(x27, 0.0f)), vumul(x23, 0.0f)), vumul(x19, 1.0f)));
-    vu.set(19, vuadd(vuadd(vuadd(vumul(x30, 0.0f), vumul(x26, 0.0f)), vumul(x22, 0.0f)), vumul(x18, 1.0f)));
+    const float x18 = at<float>(fr);
+    const float x19 = at<float>(fr + 4);
+    const float x20 = vx::add(0.0f, x18);
+    const float x21 = vx::add(0.0f, x19);
+    const float x22 = vx::sub(0.0f, x19);
+    const float x23 = vx::add(0.0f, x18);
+    vu.set(4, vx::add(vx::add(vx::add(vx::mul(x2, x20), vx::mul(x6, 0.0f)), vx::mul(x10, x22)), vx::mul(x14, 0.0f)));
+    vu.set(5, vx::add(vx::add(vx::add(vx::mul(x3, x20), vx::mul(x7, 0.0f)), vx::mul(x11, x22)), vx::mul(x15, 0.0f)));
+    vu.set(6, vx::add(vx::add(vx::add(vx::mul(x4, x20), vx::mul(x8, 0.0f)), vx::mul(x12, x22)), vx::mul(x16, 0.0f)));
+    vu.set(7, vx::add(vx::add(vx::add(vx::mul(x5, x20), vx::mul(x9, 0.0f)), vx::mul(x13, x22)), vx::mul(x17, 0.0f)));
+    vu.set(8, vx::add(vx::add(vx::add(vx::mul(x2, 0.0f), vx::mul(x6, 1.0f)), vx::mul(x10, 0.0f)), vx::mul(x14, 0.0f)));
+    vu.set(9, vx::add(vx::add(vx::add(vx::mul(x3, 0.0f), vx::mul(x7, 1.0f)), vx::mul(x11, 0.0f)), vx::mul(x15, 0.0f)));
+    vu.set(10, vx::add(vx::add(vx::add(vx::mul(x4, 0.0f), vx::mul(x8, 1.0f)), vx::mul(x12, 0.0f)), vx::mul(x16, 0.0f)));
+    vu.set(11, vx::add(vx::add(vx::add(vx::mul(x5, 0.0f), vx::mul(x9, 1.0f)), vx::mul(x13, 0.0f)), vx::mul(x17, 0.0f)));
+    vu.set(12, vx::add(vx::add(vx::add(vx::mul(x2, x21), vx::mul(x6, 0.0f)), vx::mul(x10, x23)), vx::mul(x14, 0.0f)));
+    vu.set(13, vx::add(vx::add(vx::add(vx::mul(x3, x21), vx::mul(x7, 0.0f)), vx::mul(x11, x23)), vx::mul(x15, 0.0f)));
+    vu.set(14, vx::add(vx::add(vx::add(vx::mul(x4, x21), vx::mul(x8, 0.0f)), vx::mul(x12, x23)), vx::mul(x16, 0.0f)));
+    vu.set(15, vx::add(vx::add(vx::add(vx::mul(x5, x21), vx::mul(x9, 0.0f)), vx::mul(x13, x23)), vx::mul(x17, 0.0f)));
+    vu.set(16, vx::add(vx::add(vx::add(vx::mul(x2, 0.0f), vx::mul(x6, 0.0f)), vx::mul(x10, 0.0f)), vx::mul(x14, 1.0f)));
+    vu.set(17, vx::add(vx::add(vx::add(vx::mul(x3, 0.0f), vx::mul(x7, 0.0f)), vx::mul(x11, 0.0f)), vx::mul(x15, 1.0f)));
+    vu.set(18, vx::add(vx::add(vx::add(vx::mul(x4, 0.0f), vx::mul(x8, 0.0f)), vx::mul(x12, 0.0f)), vx::mul(x16, 1.0f)));
+    vu.set(19, vx::add(vx::add(vx::add(vx::mul(x5, 0.0f), vx::mul(x9, 0.0f)), vx::mul(x13, 0.0f)), vx::mul(x17, 1.0f)));
 }
 
 // iosRotCurrentMatrixZ (0x1b8b58)
@@ -1155,47 +1123,31 @@ void iosRotCurrentMatrixZ(float x1, uint32_t sp)
     float x16 = vu.get(18);
     float x17 = vu.get(19);
     const uint32_t fr = sp - 32;
-    const float x18 = fin(x17);
-    const float x19 = fin(x16);
-    const float x20 = fin(x15);
-    const float x21 = fin(x14);
-    const float x22 = fin(x13);
-    const float x23 = fin(x12);
-    const float x24 = fin(x11);
-    const float x25 = fin(x10);
-    const float x26 = fin(x9);
-    const float x27 = fin(x8);
-    const float x28 = fin(x7);
-    const float x29 = fin(x6);
-    const float x30 = fin(x5);
-    const float x31 = fin(x4);
-    const float x32 = fin(x3);
-    const float x33 = fin(x2);
     uint32_t nd{};
     float xd{};
     slot::iosGetSinCosf(fr, x1, xd, nd, 0x1b8b68u);
-    const float x34 = fin(at<float>(fr));
-    const float x35 = fin(at<float>(fr + 4));
-    const float x36 = vuadd(0.0f, x34);
-    const float x37 = vusub(0.0f, x35);
-    const float x38 = vuadd(0.0f, x35);
-    const float x39 = vuadd(0.0f, x34);
-    vu.set(4, vuadd(vuadd(vuadd(vumul(x33, x36), vumul(x29, x38)), vumul(x25, 0.0f)), vumul(x21, 0.0f)));
-    vu.set(5, vuadd(vuadd(vuadd(vumul(x32, x36), vumul(x28, x38)), vumul(x24, 0.0f)), vumul(x20, 0.0f)));
-    vu.set(6, vuadd(vuadd(vuadd(vumul(x31, x36), vumul(x27, x38)), vumul(x23, 0.0f)), vumul(x19, 0.0f)));
-    vu.set(7, vuadd(vuadd(vuadd(vumul(x30, x36), vumul(x26, x38)), vumul(x22, 0.0f)), vumul(x18, 0.0f)));
-    vu.set(8, vuadd(vuadd(vuadd(vumul(x33, x37), vumul(x29, x39)), vumul(x25, 0.0f)), vumul(x21, 0.0f)));
-    vu.set(9, vuadd(vuadd(vuadd(vumul(x32, x37), vumul(x28, x39)), vumul(x24, 0.0f)), vumul(x20, 0.0f)));
-    vu.set(10, vuadd(vuadd(vuadd(vumul(x31, x37), vumul(x27, x39)), vumul(x23, 0.0f)), vumul(x19, 0.0f)));
-    vu.set(11, vuadd(vuadd(vuadd(vumul(x30, x37), vumul(x26, x39)), vumul(x22, 0.0f)), vumul(x18, 0.0f)));
-    vu.set(12, vuadd(vuadd(vuadd(vumul(x33, 0.0f), vumul(x29, 0.0f)), vumul(x25, 1.0f)), vumul(x21, 0.0f)));
-    vu.set(13, vuadd(vuadd(vuadd(vumul(x32, 0.0f), vumul(x28, 0.0f)), vumul(x24, 1.0f)), vumul(x20, 0.0f)));
-    vu.set(14, vuadd(vuadd(vuadd(vumul(x31, 0.0f), vumul(x27, 0.0f)), vumul(x23, 1.0f)), vumul(x19, 0.0f)));
-    vu.set(15, vuadd(vuadd(vuadd(vumul(x30, 0.0f), vumul(x26, 0.0f)), vumul(x22, 1.0f)), vumul(x18, 0.0f)));
-    vu.set(16, vuadd(vuadd(vuadd(vumul(x33, 0.0f), vumul(x29, 0.0f)), vumul(x25, 0.0f)), vumul(x21, 1.0f)));
-    vu.set(17, vuadd(vuadd(vuadd(vumul(x32, 0.0f), vumul(x28, 0.0f)), vumul(x24, 0.0f)), vumul(x20, 1.0f)));
-    vu.set(18, vuadd(vuadd(vuadd(vumul(x31, 0.0f), vumul(x27, 0.0f)), vumul(x23, 0.0f)), vumul(x19, 1.0f)));
-    vu.set(19, vuadd(vuadd(vuadd(vumul(x30, 0.0f), vumul(x26, 0.0f)), vumul(x22, 0.0f)), vumul(x18, 1.0f)));
+    const float x18 = at<float>(fr);
+    const float x19 = at<float>(fr + 4);
+    const float x20 = vx::add(0.0f, x18);
+    const float x21 = vx::sub(0.0f, x19);
+    const float x22 = vx::add(0.0f, x19);
+    const float x23 = vx::add(0.0f, x18);
+    vu.set(4, vx::add(vx::add(vx::add(vx::mul(x2, x20), vx::mul(x6, x22)), vx::mul(x10, 0.0f)), vx::mul(x14, 0.0f)));
+    vu.set(5, vx::add(vx::add(vx::add(vx::mul(x3, x20), vx::mul(x7, x22)), vx::mul(x11, 0.0f)), vx::mul(x15, 0.0f)));
+    vu.set(6, vx::add(vx::add(vx::add(vx::mul(x4, x20), vx::mul(x8, x22)), vx::mul(x12, 0.0f)), vx::mul(x16, 0.0f)));
+    vu.set(7, vx::add(vx::add(vx::add(vx::mul(x5, x20), vx::mul(x9, x22)), vx::mul(x13, 0.0f)), vx::mul(x17, 0.0f)));
+    vu.set(8, vx::add(vx::add(vx::add(vx::mul(x2, x21), vx::mul(x6, x23)), vx::mul(x10, 0.0f)), vx::mul(x14, 0.0f)));
+    vu.set(9, vx::add(vx::add(vx::add(vx::mul(x3, x21), vx::mul(x7, x23)), vx::mul(x11, 0.0f)), vx::mul(x15, 0.0f)));
+    vu.set(10, vx::add(vx::add(vx::add(vx::mul(x4, x21), vx::mul(x8, x23)), vx::mul(x12, 0.0f)), vx::mul(x16, 0.0f)));
+    vu.set(11, vx::add(vx::add(vx::add(vx::mul(x5, x21), vx::mul(x9, x23)), vx::mul(x13, 0.0f)), vx::mul(x17, 0.0f)));
+    vu.set(12, vx::add(vx::add(vx::add(vx::mul(x2, 0.0f), vx::mul(x6, 0.0f)), vx::mul(x10, 1.0f)), vx::mul(x14, 0.0f)));
+    vu.set(13, vx::add(vx::add(vx::add(vx::mul(x3, 0.0f), vx::mul(x7, 0.0f)), vx::mul(x11, 1.0f)), vx::mul(x15, 0.0f)));
+    vu.set(14, vx::add(vx::add(vx::add(vx::mul(x4, 0.0f), vx::mul(x8, 0.0f)), vx::mul(x12, 1.0f)), vx::mul(x16, 0.0f)));
+    vu.set(15, vx::add(vx::add(vx::add(vx::mul(x5, 0.0f), vx::mul(x9, 0.0f)), vx::mul(x13, 1.0f)), vx::mul(x17, 0.0f)));
+    vu.set(16, vx::add(vx::add(vx::add(vx::mul(x2, 0.0f), vx::mul(x6, 0.0f)), vx::mul(x10, 0.0f)), vx::mul(x14, 1.0f)));
+    vu.set(17, vx::add(vx::add(vx::add(vx::mul(x3, 0.0f), vx::mul(x7, 0.0f)), vx::mul(x11, 0.0f)), vx::mul(x15, 1.0f)));
+    vu.set(18, vx::add(vx::add(vx::add(vx::mul(x4, 0.0f), vx::mul(x8, 0.0f)), vx::mul(x12, 0.0f)), vx::mul(x16, 1.0f)));
+    vu.set(19, vx::add(vx::add(vx::add(vx::mul(x5, 0.0f), vx::mul(x9, 0.0f)), vx::mul(x13, 0.0f)), vx::mul(x17, 1.0f)));
 }
 
 // iosGetCurrentMatrix (0x1b8c90)
@@ -1385,22 +1337,21 @@ void iosApplyCurrentMatrix(gptr<S1440> p1, gptr<S1441> p2)
     float x14 = vu.get(17);
     float x15 = vu.get(18);
     float x16 = vu.get(19);
-    const float x17 = fin(p2->f32_0000);
-    const float x18 = fin(p2->f32_0004);
-    const float x19 = fin(p2->f32_0008);
+    const float x17 = p2->f32_0000;
+    const float x18 = p2->f32_0004;
+    const float x19 = p2->f32_0008;
     const float x20 = p2->f32_000c;
-    const float x21 = fin(x20);
-    const float x22 = vuadd(vuadd(vuadd(vumul(fin(x2), x17), vumul(fin(x6), x18)), vumul(fin(x10), x19)), vumul(fin(x14), x21));
-    const float x23 = vuadd(vuadd(vuadd(vumul(fin(x3), x17), vumul(fin(x7), x18)), vumul(fin(x11), x19)), vumul(fin(x15), x21));
-    const float x24 = vuadd(vuadd(vuadd(vumul(fin(x4), x17), vumul(fin(x8), x18)), vumul(fin(x12), x19)), vumul(fin(x16), x21));
-    p1->f32_0000 = vuadd(vuadd(vuadd(vumul(fin(x1), x17), vumul(fin(x5), x18)), vumul(fin(x9), x19)), vumul(fin(x13), x21));
-    p1->f32_0004 = x22;
-    p1->f32_0008 = x23;
-    p1->f32_000c = x24;
+    const float x21 = vx::add(vx::add(vx::add(vx::mul(x2, x17), vx::mul(x6, x18)), vx::mul(x10, x19)), vx::mul(x14, x20));
+    const float x22 = vx::add(vx::add(vx::add(vx::mul(x3, x17), vx::mul(x7, x18)), vx::mul(x11, x19)), vx::mul(x15, x20));
+    const float x23 = vx::add(vx::add(vx::add(vx::mul(x4, x17), vx::mul(x8, x18)), vx::mul(x12, x19)), vx::mul(x16, x20));
+    p1->f32_0000 = vx::add(vx::add(vx::add(vx::mul(x1, x17), vx::mul(x5, x18)), vx::mul(x9, x19)), vx::mul(x13, x20));
+    p1->f32_0004 = x21;
+    p1->f32_0008 = x22;
+    p1->f32_000c = x23;
     vu.set(35, x20);
-    vu.set(41, x22);
-    vu.set(42, x23);
-    vu.set(43, x24);
+    vu.set(41, x21);
+    vu.set(42, x22);
+    vu.set(43, x23);
 }
 
 // iosApplyRotCurrentMatrix (0x1b8db0)
@@ -2150,7 +2101,6 @@ void iosSetCameraMatrix(gptr<S1484> p1, int32_t n1, gptr<S1485> p2, gptr<S1486> 
     const slot::Vu vu = slot::vufile();
     float x1 = vu.get(31);
     const uint32_t fr = sp - 80;
-    const float x2 = fin(x1);
     at<float>(fr) = 1.0f;
     at<float>(fr + 4) = 0.0f;
     at<float>(fr + 8) = 0.0f;
@@ -2167,55 +2117,55 @@ void iosSetCameraMatrix(gptr<S1484> p1, int32_t n1, gptr<S1485> p2, gptr<S1486> 
     at<float>(fr + 52) = 0.0f;
     at<float>(fr + 56) = 0.0f;
     at<float>(fr + 60) = 1.0f;
-    const float x3 = fin(p3->f32_0000);
-    const float x4 = fin(p3->f32_0004);
-    const float x5 = fin(p3->f32_0008);
-    const float x6 = fin(p2->f32_0000);
-    const float x7 = fin(p2->f32_0004);
-    const float x8 = fin(p2->f32_0008);
-    const float x9 = vusub(vumul(x4, x8), vumul(x7, x5));
-    const float x10 = vusub(vumul(x5, x6), vumul(x8, x3));
-    const float x11 = vusub(vumul(x3, x7), vumul(x6, x4));
-    const float x12 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x9, x9)), vumul(1.0f, vumul(x10, x10))), vumul(1.0f, vumul(x11, x11))));
-    at<float>(fr) = vumul(x9, x12);
-    at<float>(fr + 4) = vumul(x10, x12);
-    at<float>(fr + 8) = vumul(x11, x12);
-    at<float>(fr + 12) = vusub(x2, x2);
-    const float x13 = fin(p2->f32_0000);
-    const float x14 = fin(p2->f32_0004);
-    const float x15 = fin(p2->f32_0008);
-    const float x16 = p2->f32_000c;
-    const float x17 = vuadd(vuadd(vumul(1.0f, vumul(x13, x13)), vumul(1.0f, vumul(x14, x14))), vumul(1.0f, vumul(x15, x15)));
-    const float x18 = vursqrt(1.0f, x17);
-    at<float>(fr + 32) = vumul(x13, x18);
-    at<float>(fr + 36) = vumul(x14, x18);
-    at<float>(fr + 40) = vumul(x15, x18);
-    at<float>(fr + 44) = x16;
-    const float x19 = fin(at<float>(fr + 32));
-    const float x20 = fin(at<float>(fr + 36));
-    const float x21 = fin(at<float>(fr + 40));
-    const float x22 = fin(at<float>(fr));
-    const float x23 = fin(at<float>(fr + 4));
-    const float x24 = fin(at<float>(fr + 8));
-    const float x25 = vusub(x17, x17);
-    at<float>(fr + 16) = vusub(vumul(x20, x24), vumul(x23, x21));
-    at<float>(fr + 20) = vusub(vumul(x21, x22), vumul(x24, x19));
-    at<float>(fr + 24) = vusub(vumul(x19, x23), vumul(x22, x20));
-    at<float>(fr + 28) = x25;
+    const float x2 = p3->f32_0000;
+    const float x3 = p3->f32_0004;
+    const float x4 = p3->f32_0008;
+    const float x5 = p2->f32_0000;
+    const float x6 = p2->f32_0004;
+    const float x7 = p2->f32_0008;
+    const float x8 = vx::sub(vx::mul(x3, x7), vx::mul(x6, x4));
+    const float x9 = vx::sub(vx::mul(x4, x5), vx::mul(x7, x2));
+    const float x10 = vx::sub(vx::mul(x2, x6), vx::mul(x5, x3));
+    const float x11 = vx::rsqrt(1.0f, vx::add(vx::add(vx::mul(1.0f, vx::mul(x8, x8)), vx::mul(1.0f, vx::mul(x9, x9))), vx::mul(1.0f, vx::mul(x10, x10))));
+    at<float>(fr) = vx::mul(x8, x11);
+    at<float>(fr + 4) = vx::mul(x9, x11);
+    at<float>(fr + 8) = vx::mul(x10, x11);
+    at<float>(fr + 12) = vx::sub(x1, x1);
+    const float x12 = p2->f32_0000;
+    const float x13 = p2->f32_0004;
+    const float x14 = p2->f32_0008;
+    const float x15 = p2->f32_000c;
+    const float x16 = vx::add(vx::add(vx::mul(1.0f, vx::mul(x12, x12)), vx::mul(1.0f, vx::mul(x13, x13))), vx::mul(1.0f, vx::mul(x14, x14)));
+    const float x17 = vx::rsqrt(1.0f, x16);
+    at<float>(fr + 32) = vx::mul(x12, x17);
+    at<float>(fr + 36) = vx::mul(x13, x17);
+    at<float>(fr + 40) = vx::mul(x14, x17);
+    at<float>(fr + 44) = x15;
+    const float x18 = at<float>(fr + 32);
+    const float x19 = at<float>(fr + 36);
+    const float x20 = at<float>(fr + 40);
+    const float x21 = at<float>(fr);
+    const float x22 = at<float>(fr + 4);
+    const float x23 = at<float>(fr + 8);
+    const float x24 = vx::sub(x16, x16);
+    at<float>(fr + 16) = vx::sub(vx::mul(x19, x23), vx::mul(x22, x20));
+    at<float>(fr + 20) = vx::sub(vx::mul(x20, x21), vx::mul(x23, x18));
+    at<float>(fr + 24) = vx::sub(vx::mul(x18, x22), vx::mul(x21, x19));
+    at<float>(fr + 28) = x24;
     q128 q1 = at<q128>(n1);
     at<q128>(fr + 48) = q1;
     q128 q2 = at<q128>(fr);
     q128 q3 = at<q128>(fr + 16);
     q128 q4 = at<q128>(fr + 32);
-    const float x26 = fin(at<float>(fr + 48));
-    const float x27 = fin(at<float>(fr + 52));
-    const float x28 = fin(at<float>(fr + 56));
-    const float x29 = at<float>(fr + 60);
-    const float x30 = vusub(x26, x26);
-    const float x31 = vusub(x27, x27);
-    const float x32 = vusub(x28, x28);
-    const uint64_t w1 = (uint64_t)(uint32_t)asint(x30) | sx64(asint(x31)) << 32;
-    const uint64_t w2 = (uint64_t)(uint32_t)asint(x32) | sx64(asint(x29)) << 32;
+    const float x25 = at<float>(fr + 48);
+    const float x26 = at<float>(fr + 52);
+    const float x27 = at<float>(fr + 56);
+    const float x28 = at<float>(fr + 60);
+    const float x29 = vx::sub(x25, x25);
+    const float x30 = vx::sub(x26, x26);
+    const float x31 = vx::sub(x27, x27);
+    const uint64_t w1 = (uint64_t)(uint32_t)asint(x29) | sx64(asint(x30)) << 32;
+    const uint64_t w2 = (uint64_t)(uint32_t)asint(x31) | sx64(asint(x28)) << 32;
     const uint64_t w3 = (uint64_t)(uint32_t)q2.lo | q3.lo << 32;
     const uint64_t w4 = q2.lo >> 32 | q3.lo >> 32 << 32;
     const uint64_t w5 = (uint64_t)(uint32_t)q2.hi | q3.hi << 32;
@@ -2225,14 +2175,14 @@ void iosSetCameraMatrix(gptr<S1484> p1, int32_t n1, gptr<S1485> p2, gptr<S1486> 
     p1->q_0000 = q128{w3, w6};
     p1->q_0010 = q128{w4, w7};
     p1->q_0020 = q128{w5, w8};
-    p1->f32_0030 = vusub(x30, vuadd(vuadd(vumul(fin(asfloat((uint32_t)w3)), x26), vumul(fin(asfloat((uint32_t)w4)), x27)), vumul(fin(asfloat((uint32_t)w5)), x28)));
-    p1->f32_0034 = vusub(x31, vuadd(vuadd(vumul(fin(asfloat((uint32_t)(w3 >> 32))), x26), vumul(fin(asfloat((uint32_t)(w4 >> 32))), x27)), vumul(fin(asfloat((uint32_t)(w5 >> 32))), x28)));
-    p1->f32_0038 = vusub(x32, vuadd(vuadd(vumul(fin(asfloat((uint32_t)w6)), x26), vumul(fin(asfloat((uint32_t)w7)), x27)), vumul(fin(asfloat((uint32_t)w8)), x28)));
-    p1->f32_003c = x29;
-    vu.set(7, x29);
-    vu.set(31, x25);
+    p1->f32_0030 = vx::sub(x29, vx::add(vx::add(vx::mul(asfloat((uint32_t)w3), x25), vx::mul(asfloat((uint32_t)w4), x26)), vx::mul(asfloat((uint32_t)w5), x27)));
+    p1->f32_0034 = vx::sub(x30, vx::add(vx::add(vx::mul(asfloat((uint32_t)(w3 >> 32)), x25), vx::mul(asfloat((uint32_t)(w4 >> 32)), x26)), vx::mul(asfloat((uint32_t)(w5 >> 32)), x27)));
+    p1->f32_0038 = vx::sub(x31, vx::add(vx::add(vx::mul(asfloat((uint32_t)w6), x25), vx::mul(asfloat((uint32_t)w7), x26)), vx::mul(asfloat((uint32_t)w8), x27)));
+    p1->f32_003c = x28;
+    vu.set(7, x28);
+    vu.set(31, x24);
     vu.set(35, asfloat((uint32_t)(w8 >> 32)));
-    vu.set(39, x29);
+    vu.set(39, x28);
     vu.hset(2, q1.hi);
     vu.hset(8, w6);
     vu.hset(9, w7);
@@ -3132,6 +3082,14 @@ int32_t iosPowf(float x1, float x2, uint32_t sp, float &r_f0)
     return n1;
 }
 
+// iosFastPowf (0x1ba4b8)
+float iosFastPowf(float x1, float x2, uint32_t sp)
+{
+    float x3{};
+    powf_(x1, x2, sp, x3);
+    return x3;
+}
+
 // GetEulerZXYFromQuaternion (0x1bab90)
 void GetEulerZXYFromQuaternion(gptr<S1629> p1, gptr<S1630> p2, uint32_t sp)
 {
@@ -3946,20 +3904,17 @@ float SetQuaternionByAxisRotate(int32_t n1, int32_t n2, float x1, float x2, floa
 {
     const slot::Vu vu = slot::vufile();
     const uint32_t fr = sp - 48;
-    const float x4 = fin(x3);
-    const float x5 = fin(x2);
-    const float x6 = fin(x1);
-    const float x7 = vuadd(vuadd(vumul(1.0f, vumul(x6, x6)), vumul(1.0f, vumul(x5, x5))), vumul(1.0f, vumul(x4, x4)));
-    const float x8 = vursqrt(1.0f, x7);
-    at<float>(fr + 16) = vumul(x6, x8);
-    at<float>(fr + 20) = vumul(x5, x8);
-    at<float>(fr + 24) = vumul(x4, x8);
+    const float x4 = vx::add(vx::add(vx::mul(1.0f, vx::mul(x1, x1)), vx::mul(1.0f, vx::mul(x2, x2))), vx::mul(1.0f, vx::mul(x3, x3)));
+    const float x5 = vx::rsqrt(1.0f, x4);
+    at<float>(fr + 16) = vx::mul(x1, x5);
+    at<float>(fr + 20) = vx::mul(x2, x5);
+    at<float>(fr + 24) = vx::mul(x3, x5);
     at<float>(fr + 28) = asfloat((uint32_t)0);
     uint32_t nd{};
-    float x9{};
-    slot::SetQuaternionByAxisRotateVWithNoRegularize(n1, (int16_t)n2, fr + 16, fr, x9, nd, 0x1bbc98u);
-    vu.set(31, x7);
-    return x9;
+    float x6{};
+    slot::SetQuaternionByAxisRotateVWithNoRegularize(n1, (int16_t)n2, fr + 16, fr, x6, nd, 0x1bbc98u);
+    vu.set(31, x4);
+    return x6;
 }
 
 // SetQuaternionByAxisRotateWithNoRegularize (0x1bbca8)
@@ -4296,27 +4251,6 @@ int32_t SetQuaternionByCosineAxisRotateVWithNoRegularize(gptr<S1712> p1, gptr<S1
     return asint(x3);
 }
 
-// SetQuaternionByAxisRotateVWithNoRegularizeRadian (0x1bc898)
-int32_t SetQuaternionByAxisRotateVWithNoRegularizeRadian(gptr<S1676> p1, int32_t n1, float x1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t nd{};
-    float xd{};
-    slot::iosGetSinCosf(fr, fin(x1) * 0.5f, xd, nd, 0x1bc8c4u);
-    const float x2 = at<float>(fr + 4);
-    const float x3 = fin(x2);
-    const float x4 = at<float>(n1 + 4);
-    const float x5 = at<float>(n1 + 8);
-    const float x6 = at<float>(n1 + 12);
-    p1->f32_0000 = vumul(fin(at<float>(n1)), x3);
-    p1->f32_0004 = vumul(fin(x4), x3);
-    p1->f32_0008 = vumul(fin(x5), x3);
-    p1->f32_000c = vumul(fin(x6), x3);
-    p1->f32_000c = at<float>(fr);
-    r_f0 = x2;
-    return asint(x2);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
@@ -4488,6 +4422,8 @@ void iosIColToMvecSl_0x1ba428(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift
 void lift_d1::iosIColToFvec(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ba458u); nb::iosIColToFvec(e.i(4), e.i(5), e.i(29)); }
 void iosIColToFvec_0x1ba458(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosIColToFvec(m, c, r); }
 void iosPowf_0x1ba4a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ba4a0u); float r1; e.si(2, nb::iosPowf(e.f(12), e.f(13), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::iosFastPowf(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ba4b8u); e.sf(0, nb::iosFastPowf(e.f(12), e.f(13), e.i(29))); }
+void iosFastPowf_0x1ba4b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosFastPowf(m, c, r); }
 void lift_d1::GetEulerZXYFromQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bab90u); nb::GetEulerZXYFromQuaternion(e.i(4), e.i(5), e.i(29)); }
 void GetEulerZXYFromQuaternion_0x1bab90(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetEulerZXYFromQuaternion(m, c, r); }
 void lift_d1::GetEulerXYZFromQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1baea0u); nb::GetEulerXYZFromQuaternion(e.i(4), e.i(5), e.i(29)); }
@@ -4538,6 +4474,4 @@ void lift_d1::GetQuaternionByAxisDirZX(uint8_t *, R5900Context *c, PS2Runtime *)
 void GetQuaternionByAxisDirZX_0x1bc6a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetQuaternionByAxisDirZX(m, c, r); }
 void lift_d1::SetQuaternionByCosineAxisRotateVWithNoRegularize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bc850u); float r1; e.si(2, nb::SetQuaternionByCosineAxisRotateVWithNoRegularize(e.i(4), e.i(5), e.f(12), r1)); e.sf(0, r1); }
 void SetQuaternionByCosineAxisRotateVWithNoRegularize_0x1bc850(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetQuaternionByCosineAxisRotateVWithNoRegularize(m, c, r); }
-void lift_d1::SetQuaternionByAxisRotateVWithNoRegularizeRadian(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bc898u); float r1; e.si(2, nb::SetQuaternionByAxisRotateVWithNoRegularizeRadian(e.i(4), e.i(5), e.f(12), e.i(29), r1)); e.sf(0, r1); }
-void SetQuaternionByAxisRotateVWithNoRegularizeRadian_0x1bc898(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetQuaternionByAxisRotateVWithNoRegularizeRadian(m, c, r); }
 #endif

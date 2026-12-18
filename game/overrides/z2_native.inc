@@ -1231,10 +1231,10 @@ inline RetVF GAMEUTIL_is_nearly_equal_zero(float f12, float f13)
     return RetVF{(uint64_t)v0, f0};
 }
 
-// GAMEUTIL_get_answer_of_2jihouteishiki (0x107ee48): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::GAMEUTIL_get_answer_of_2jihouteishiki, the function table's call, with the typed text's signature
+// GAMEUTIL_get_answer_of_2jihouteishiki (0x107ee48): nb1: the native nb::GAMEUTIL_get_answer_of_2jihouteishiki with the typed text's signature
 inline RetVF GAMEUTIL_get_answer_of_2jihouteishiki(S2635 a0, S2636 a1, float f12, float f13, float f14)
 {
-    nb::zl11r::GAMEUTIL_get_answer_of_2jihouteishiki(a0.a, a1.a, f12, f13, f14); return RetVF{0, 0.0f};
+    nb::GAMEUTIL_get_answer_of_2jihouteishiki(a0.a, a1.a, f12, f13, f14); return RetVF{0, 0.0f};
 }
 
 // GAMEUTIL_get_new_velocity_by_brake_abs (0x107fb30): nb1: the native nb::GAMEUTIL_get_new_velocity_by_brake_abs with the typed text's signature
@@ -1261,10 +1261,10 @@ inline float GAMEUTIL_convert_from_lw_to_game_coord(S2746 a0)
     nb::GAMEUTIL_convert_from_lw_to_game_coord(a0.a); return 0.0f;
 }
 
-// GAMEUTIL_get_difference_pitch_and_pitch (0x1080b08): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::GAMEUTIL_get_difference_pitch_and_pitch, the function table's call, with the typed text's signature
+// GAMEUTIL_get_difference_pitch_and_pitch (0x1080b08): nb1: the native nb::GAMEUTIL_get_difference_pitch_and_pitch with the typed text's signature
 inline float GAMEUTIL_get_difference_pitch_and_pitch(float f12, float f13)
 {
-    const float r0 = nb::zl11r::GAMEUTIL_get_difference_pitch_and_pitch(f12, f13); return r0;
+    const float r0 = nb::GAMEUTIL_get_difference_pitch_and_pitch(f12, f13); return r0;
 }
 
 // GAMEUTIL_get_move_radi_from_yaw1_to_yaw2 (0x1080b28): nb1: the native nb::GAMEUTIL_get_move_radi_from_yaw1_to_yaw2 with the typed text's signature
@@ -1303,10 +1303,10 @@ inline float GAMEUTIL_get_dist_ratio(float f12, float f13, float f14)
     const float r0 = nb::GAMEUTIL_get_dist_ratio(f12, f13, f14); return r0;
 }
 
-// GAMEUTIL_get_interp_value (0x1083828): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::GAMEUTIL_get_interp_value, the function table's call, with the typed text's signature
+// GAMEUTIL_get_interp_value (0x1083828): nb1: the native nb::GAMEUTIL_get_interp_value with the typed text's signature
 inline float GAMEUTIL_get_interp_value(float f12, float f13, float f14)
 {
-    const float r0 = nb::zl11r::GAMEUTIL_get_interp_value(f12, f13, f14); return r0;
+    const float r0 = nb::GAMEUTIL_get_interp_value(f12, f13, f14); return r0;
 }
 
 // GAMEUTIL_forward_timer_still_one_ratio_time_interp_ratio_cntrl (0x10842d0): nb1: the native nb::GAMEUTIL_forward_timer_still_one_ratio_time_interp_ratio_cntrl with the typed text's signature
@@ -1568,10 +1568,10 @@ inline uint32_t fogSetFogColorMulRatio(float f12)
     nb::fogSetFogColorMulRatio(f12); return (uint32_t)0;
 }
 
-// getFogFactor1 (0x1089bb0): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::getFogFactor1, the function table's call, with the typed text's signature
+// getFogFactor1 (0x1089bb0): nb1: the native nb::getFogFactor1 with the typed text's signature
 inline RetVF getFogFactor1()
 {
-    const float r0 = nb::zl11r::getFogFactor1(); return RetVF{0, r0};
+    const float r0 = nb::getFogFactor1(); return RetVF{0, r0};
 }
 
 // setFadeColor (0x108b970): nb1: the native nb::setFadeColor with the typed text's signature
@@ -3595,10 +3595,10 @@ inline uint32_t PauseSeamlessStageManager(uint64_t a0)
     nb::PauseSeamlessStageManager((uint32_t)a0); return (uint32_t)0;
 }
 
-// getStageIDWithOffset (0x135e280): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::getStageIDWithOffset, the function table's call, with the typed text's signature
+// getStageIDWithOffset (0x135e280): nb1: the native nb::getStageIDWithOffset with the typed text's signature
 inline RetVF getStageIDWithOffset(S7242 a0, S7243 a1, S7244 a2, S7245 a3, S7246 t0)
 {
-    nb::zl11r::getStageIDWithOffset(a0.a, a1.a, a2.a, a3.a, t0.a); return RetVF{0, 0.0f};
+    nb::getStageIDWithOffset(a0.a, a1.a, a2.a, a3.a, t0.a); return RetVF{0, 0.0f};
 }
 
 // isSeamlessStage (0x135e608): nb1: the native nb::isSeamlessStage with the typed text's signature
@@ -4008,10 +4008,10 @@ inline float AI_GetAccelC3(float f12, float f13, float f14, float f15, float f16
     const float r0 = nb::AI_GetAccelC3(f12, f13, f14, f15, f16, f17); return r0;
 }
 
-// AI_GetTimeFromAccelC3 (0x13d4540): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::AI_GetTimeFromAccelC3, the function table's call, with the typed text's signature
+// AI_GetTimeFromAccelC3 (0x13d4540): nb1: the native nb::AI_GetTimeFromAccelC3 with the typed text's signature
 inline float AI_GetTimeFromAccelC3(float f12, float f13, float f14, float f15)
 {
-    const float r0 = nb::zl11r::AI_GetTimeFromAccelC3(f12, f13, f14, f15); return r0;
+    const float r0 = nb::AI_GetTimeFromAccelC3(f12, f13, f14, f15); return r0;
 }
 
 // AI_GetVelocity3 (0x13d45f0): nb1: the native nb::AI_GetVelocity3 with the typed text's signature
@@ -4309,10 +4309,10 @@ inline float CAM_get_interp_slope_pitch_ofst(S8575 a0)
     const float r0 = nb::CAM_get_interp_slope_pitch_ofst(a0.a); return r0;
 }
 
-// gamecore_sub_014144D0 (0x14144d0): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::gamecore_sub_014144D0, the function table's call, with the typed text's signature
+// gamecore_sub_014144D0 (0x14144d0): nb1: the native nb::gamecore_sub_014144D0 with the typed text's signature
 inline float gamecore_sub_014144D0(float f12, float f13, float f14)
 {
-    const float r0 = nb::zl11r::gamecore_sub_014144D0(f12, f13, f14); return r0;
+    const float r0 = nb::gamecore_sub_014144D0(f12, f13, f14); return r0;
 }
 
 // get_attr_camera_target_lost_angle (0x1414e60): nb1: the native nb::get_attr_camera_target_lost_angle with the typed text's signature
@@ -19446,10 +19446,10 @@ inline uint64_t iosGsResetCRTC(uint64_t *xo)
     __builtin_unreachable();
 }
 
-// GAMEUTIL_increase_yaw (0x1080310): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::GAMEUTIL_increase_yaw, the function table's call, with the typed text's signature
+// GAMEUTIL_increase_yaw (0x1080310): nb1: the native nb::GAMEUTIL_increase_yaw with the typed text's signature
 inline RetVF GAMEUTIL_increase_yaw(uint64_t a0, float f3, float f12, float f13, uint64_t *xo)
 {
-    const float r0 = nb::zl11r::GAMEUTIL_increase_yaw((uint32_t)a0, f12, f13); /* xo: 0=f1 1=f2 2=f3 */ if (xo) { xo[0] = 0u; xo[1] = 0u; xo[2] = z2f::bits(f3); } return RetVF{0, r0};
+    const float r0 = nb::GAMEUTIL_increase_yaw((uint32_t)a0, f12, f13); /* xo: 0=f1 1=f2 2=f3 */ if (xo) { xo[0] = 0u; xo[1] = 0u; xo[2] = z2f::bits(f3); } return RetVF{0, r0};
 }
 
 // effectReset (0x1088b20): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)

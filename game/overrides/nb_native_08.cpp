@@ -2720,54 +2720,11 @@ int32_t kernel_sub_001CBC98(uint32_t sp, float &r_f0)
     return n1;
 }
 
-// InitStrHash (0x1cbcd0)
-void InitStrHash(gptr<S2245> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    int32_t n8{};
-    if (n2 == 0)
-        n8 = -2;
-    else
-    {
-        int32_t n9 = -2;
-        for (;;)
-        {
-            tick(32);
-            const int32_t n10 = n2 >> 1;
-            if (n10 == 0)
-            {
-                n8 = n9 + 1;
-                break;
-            }
-            n2 = n10;
-            n9 += 1;
-        }
-    }
-    const int32_t n11 = 1 << ((n8 < 0 ? 0 : n8) & 0x1fu);
-    p1->i32_0000 = n11;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n12 = slot::iosMallocAlign(n1, n11 << 2, 16, n3, n4, n5, n6, n7, fr, xd, nd, 0x1cbd2cu);
-    const int32_t n13 = p1->i32_0000;
-    p1->i32_0004 = n12;
-    if (n13 <= 0)
-        return;
-    int32_t n14 = 0;
-    uint32_t n15 = p1->i32_0004;
-    for (;;)
-    {
-        tick(32);
-        at<int32_t>((n14 << 2) + n15) = 0;
-        if (!(n14 + 1 < p1->i32_0000))
-            return;
-        n14 += 1;
-        n15 = p1->i32_0004;
-    }
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::iosSetGpFinishFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3730u); nb::iosSetGpFinishFunc(e.i(4)); }
+void iosSetGpFinishFunc_0x1c3730(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosSetGpFinishFunc(m, c, r); }
 void lift_d1::iosSetIFinishFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3740u); nb::iosSetIFinishFunc(e.i(4)); }
 void iosSetIFinishFunc_0x1c3740(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosSetIFinishFunc(m, c, r); }
 void lift_d1::getIntrGpCount(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3750u); nb::getIntrGpCount(); }
@@ -2986,6 +2943,4 @@ void iosMouseSetCallBackFunc_0x1cbc70(uint8_t *m, R5900Context *c, PS2Runtime *r
 void kernel_sub_001CBC98_0x1cbc98(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cbc98u); float r1; e.si(2, nb::kernel_sub_001CBC98(e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::GetStrHashWorkBuffer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cbcb8u); e.si(2, nb::GetStrHashWorkBuffer(e.i(4), e.i(5))); }
 void GetStrHashWorkBuffer_0x1cbcb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetStrHashWorkBuffer(m, c, r); }
-void lift_d1::InitStrHash(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cbcd0u); nb::InitStrHash(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
-void InitStrHash_0x1cbcd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitStrHash(m, c, r); }
 #endif

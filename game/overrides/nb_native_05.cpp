@@ -1621,159 +1621,153 @@ L_1b2234:;
 // iosPadGetXZInputLwithThreshold (0x1b2250)
 void iosPadGetXZInputLwithThreshold(gptr<S1242> p1, gptr<S1243> p2, float x1)
 {
-    float x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{}, x22{}, x23{}, x24{};
     int32_t n1{}, n2{};
+    float x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{};
     bool b1{}, b2{}, b3{}, b4{};
-    x2 = fin(x1);
     n1 = p2->u8_0054;
     p1->i32_0004 = 0;
-    x3 = (float)n1 * 0.007843137f - 1.0f;
-    p1->f32_0000 = x3;
+    x2 = xsub(xmul((float)n1, 0.007843137f), 1.0f);
+    p1->f32_0000 = x2;
     n2 = p2->u8_0055;
     p1->i32_000c = 0;
-    x4 = (float)n2 * 0.007843137f - 1.0f;
-    x5 = x3 * x3 + x4 * x4;
-    p1->f32_0008 = x4;
-    if (x5 >= x2 * x2)
+    x3 = xsub(xmul((float)n2, 0.007843137f), 1.0f);
+    x4 = xadd(xmul(x2, x2), xmul(x3, x3));
+    p1->f32_0008 = x3;
+    if (!xlt(x4, xmul(x1, x1)))
     {
-        x6 = fsqrt(x5);
-        x7 = fdiv(1.0f, x6);
-        x8 = x4 * x7;
-        x9 = x3 * x7;
-        if (1.0f >= x6)
+        x5 = fsqrt(x4);
+        x6 = fdiv(1.0f, x5);
+        x7 = xmul(x3, x6);
+        x8 = xmul(x2, x6);
+        if (!xlt(1.0f, x5))
         {
-            x10 = fin(p1->f32_0004);
-            if (x9 < x10)
-                x9 = -x9;
-            if (x8 < x10)
+            x9 = p1->f32_0004;
+            if (xlt(x8, x9))
                 x8 = -x8;
-            x11 = x2 * x8;
-            x12 = x2 * x9;
-            b1 = x3 >= x10 ? x3 < x12 : -x3 < x12;
+            if (xlt(x7, x9))
+                x7 = -x7;
+            x10 = xmul(x1, x7);
+            x11 = xmul(x1, x8);
+            b1 = !xlt(x2, x9) ? xlt(x2, x11) : xlt(-x2, x11);
             if (b1)
-                x13 = 0.0f;
+                x12 = 0.0f;
             else
             {
-                x14 = p1->f32_0000;
-                x15 = fin(x14);
-                b2 = x15 < 0.0f;
+                x13 = p1->f32_0000;
+                b2 = xlt(x13, 0.0f);
                 if (b2)
                 {
-                    x16 = -x14;
-                    x17 = -1.0f;
+                    x14 = -x13;
+                    x15 = -1.0f;
                 }
                 else
                 {
                     if (!b2)
                     {
-                        x18 = x15 - x12;
-                        x17 = 1.0f;
+                        x16 = xsub(x13, x11);
+                        x15 = 1.0f;
                         goto L_1b2394;
                     }
-                    x16 = -x14;
-                    x17 = 1.0f;
+                    x14 = -x13;
+                    x15 = 1.0f;
                 }
-                x18 = fin(x16) - x12;
+                x16 = xsub(x14, x11);
 L_1b2394:;
-                x13 = x17 * (x18 * fdiv(x9, x9 - x12));
+                x12 = xmul(x15, xmul(x16, fdiv(x8, xsub(x8, x11))));
             }
-            x19 = p1->f32_0008;
-            x20 = fin(x19);
-            p1->f32_0000 = x13;
-            b3 = x20 >= 0.0f ? x20 < x11 : fin(-x19) < x11;
+            x17 = p1->f32_0008;
+            p1->f32_0000 = x12;
+            b3 = !xlt(x17, 0.0f) ? xlt(x17, x10) : xlt(-x17, x10);
             if (b3)
             {
-                x21 = 0.0f;
-                p1->f32_0008 = x21;
+                x18 = 0.0f;
+                p1->f32_0008 = x18;
                 return;
             }
-            b4 = x20 < 0.0f;
+            b4 = xlt(x17, 0.0f);
             if (b4)
             {
-                x22 = -x19;
-                x23 = -1.0f;
+                x19 = -x17;
+                x20 = -1.0f;
             }
             else
             {
                 if (!b4)
                 {
-                    x24 = x20 - x11;
-                    x23 = 1.0f;
+                    x21 = xsub(x17, x10);
+                    x20 = 1.0f;
                     goto L_1b241c;
                 }
-                x22 = -x19;
-                x23 = 1.0f;
+                x19 = -x17;
+                x20 = 1.0f;
             }
-            x24 = fin(x22) - x11;
+            x21 = xsub(x19, x10);
 L_1b241c:;
-            x21 = x23 * (x24 * fdiv(x8, x8 - x11));
-            p1->f32_0008 = x21;
+            x18 = xmul(x20, xmul(x21, fdiv(x7, xsub(x7, x10))));
+            p1->f32_0008 = x18;
             return;
         }
-        p1->f32_0008 = x8;
-        p1->f32_0000 = x9;
+        p1->f32_0008 = x7;
+        p1->f32_0000 = x8;
         return;
     }
-    x21 = p1->f32_0004;
-    p1->f32_0000 = x21;
-    p1->f32_0008 = x21;
+    x18 = p1->f32_0004;
+    p1->f32_0000 = x18;
+    p1->f32_0008 = x18;
 }
 
 // iosPadGetXZInputLwithThresholdIndepAxis (0x1b2438)
 void iosPadGetXZInputLwithThresholdIndepAxis(gptr<S1250> p1, gptr<S1251> p2, float x1)
 {
-    const float x2 = fin(x1);
     const int32_t n1 = p2->u8_0054;
     p1->i32_0004 = 0;
-    const float x3 = p1->f32_0004;
-    const float x4 = (float)n1 * 0.007843137f - 1.0f;
-    p1->f32_0000 = x4;
+    const float x2 = p1->f32_0004;
+    const float x3 = xsub(xmul((float)n1, 0.007843137f), 1.0f);
+    p1->f32_0000 = x3;
     const int32_t n2 = p2->u8_0055;
-    p1->f32_000c = x3;
-    p1->f32_0008 = (float)n2 * 0.007843137f - 1.0f;
-    const bool b1 = x4 >= fin(x3) ? x4 < x2 : -x4 < x2;
-    float x5{};
+    p1->f32_000c = x2;
+    p1->f32_0008 = xsub(xmul((float)n2, 0.007843137f), 1.0f);
+    const bool b1 = !xlt(x3, x2) ? xlt(x3, x1) : xlt(-x3, x1);
+    float x4{};
     if (b1)
-        x5 = 0.0f;
+        x4 = 0.0f;
     else
     {
-        const float x6 = p1->f32_0000;
-        const float x7 = fin(x6);
-        bool b2 = x7 < 0.0f;
-        float x8{};
+        const float x5 = p1->f32_0000;
+        bool b2 = xlt(x5, 0.0f);
+        float x6{};
         if (!b2)
-            x8 = 1.0f;
+            x6 = 1.0f;
         else
         {
-            b2 = x7 < 0.0f;
-            x8 = -1.0f;
+            b2 = xlt(x5, 0.0f);
+            x6 = -1.0f;
         }
-        const float x9 = b2 ? fin(-x6) - x2 : x7 - x2;
-        x5 = x8 * (x9 * fdiv(1.0f, 1.0f - x2));
+        const float x7 = b2 ? xsub(-x5, x1) : xsub(x5, x1);
+        x4 = xmul(x6, xmul(x7, fdiv(1.0f, xsub(1.0f, x1))));
     }
-    const float x10 = p1->f32_0008;
-    const float x11 = fin(x10);
-    p1->f32_0000 = x5;
-    const bool b3 = x11 >= 0.0f ? x11 < x2 : fin(-x10) < x2;
-    float x12{};
+    const float x8 = p1->f32_0008;
+    p1->f32_0000 = x4;
+    const bool b3 = !xlt(x8, 0.0f) ? xlt(x8, x1) : xlt(-x8, x1);
+    float x9{};
     if (b3)
     {
-        x12 = 0.0f;
-        p1->f32_0008 = x12;
+        x9 = 0.0f;
+        p1->f32_0008 = x9;
         return;
     }
-    bool b4 = x11 < 0.0f;
-    float x13{};
+    bool b4 = xlt(x8, 0.0f);
+    float x10{};
     if (!b4)
-        x13 = 1.0f;
+        x10 = 1.0f;
     else
     {
-        b4 = x11 < 0.0f;
-        x13 = -1.0f;
+        b4 = xlt(x8, 0.0f);
+        x10 = -1.0f;
     }
-    const float x14 = b4 ? fin(-x10) - x2 : x11 - x2;
-    x12 = x13 * (x14 * fdiv(1.0f, 1.0f - x2));
-    p1->f32_0008 = x12;
+    const float x11 = b4 ? xsub(-x8, x1) : xsub(x8, x1);
+    x9 = xmul(x10, xmul(x11, fdiv(1.0f, xsub(1.0f, x1))));
+    p1->f32_0008 = x9;
 }
 
 // iosPadGetXZInputR (0x1b25a8)

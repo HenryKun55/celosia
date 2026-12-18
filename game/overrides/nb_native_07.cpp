@@ -4,6 +4,27 @@
 
 namespace nb
 {
+// SetQuaternionByAxisRotateVWithNoRegularizeRadian (0x1bc898)
+int32_t SetQuaternionByAxisRotateVWithNoRegularizeRadian(gptr<S1676> p1, int32_t n1, float x1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 48;
+    uint32_t nd{};
+    float xd{};
+    slot::iosGetSinCosf(fr, fin(x1) * 0.5f, xd, nd, 0x1bc8c4u);
+    const float x2 = at<float>(fr + 4);
+    const float x3 = fin(x2);
+    const float x4 = at<float>(n1 + 4);
+    const float x5 = at<float>(n1 + 8);
+    const float x6 = at<float>(n1 + 12);
+    p1->f32_0000 = vumul(fin(at<float>(n1)), x3);
+    p1->f32_0004 = vumul(fin(x4), x3);
+    p1->f32_0008 = vumul(fin(x5), x3);
+    p1->f32_000c = vumul(fin(x6), x3);
+    p1->f32_000c = at<float>(fr);
+    r_f0 = x2;
+    return asint(x2);
+}
+
 // GetYRotQuaternionFromDir (0x1bc8f8)
 int32_t GetYRotQuaternionFromDir(gptr<S1719> p1, gptr<S1720> p2, float &r_f0)
 {
@@ -976,20 +997,19 @@ int32_t iosGetExceptAxisVector(gptr<S1838> p1, gptr<S1839> p2, gptr<S1840> p3, f
 {
     const slot::Vu vu = slot::vufile();
     const float x1 = p3->f32_000c;
-    const float x2 = vuadd(0.0f, 1.0f);
-    const float x3 = vumul(fin(p2->f32_0004), fin(p3->f32_0004));
-    const float x4 = vumul(fin(p2->f32_0008), fin(p3->f32_0008));
-    const float x5 = asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(0.0f, vumul(fin(p2->f32_0000), fin(p3->f32_0000))), vumul(x2, x3)), vumul(x2, x4))) | 0));
-    const float x6 = fin(x5);
-    const float x7 = p3->f32_0004;
-    const float x8 = p3->f32_0008;
-    const float x9 = p2->f32_0004;
-    const float x10 = p2->f32_0008;
-    const float x11 = p2->f32_000c;
-    p1->f32_0000 = vusub(fin(p2->f32_0000), vumul(fin(p3->f32_0000), x6));
-    p1->f32_0004 = vusub(fin(x9), vumul(fin(x7), x6));
-    p1->f32_0008 = vusub(fin(x10), vumul(fin(x8), x6));
-    p1->f32_000c = x11;
+    const float x2 = vx::add(0.0f, 1.0f);
+    const float x3 = vx::mul(p2->f32_0004, p3->f32_0004);
+    const float x4 = vx::mul(p2->f32_0008, p3->f32_0008);
+    const float x5 = asfloat((uint32_t)(asint(vx::add(vx::add(vx::add(0.0f, vx::mul(p2->f32_0000, p3->f32_0000)), vx::mul(x2, x3)), vx::mul(x2, x4))) | 0));
+    const float x6 = p3->f32_0004;
+    const float x7 = p3->f32_0008;
+    const float x8 = p2->f32_0004;
+    const float x9 = p2->f32_0008;
+    const float x10 = p2->f32_000c;
+    p1->f32_0000 = vx::sub(p2->f32_0000, vx::mul(p3->f32_0000, x5));
+    p1->f32_0004 = vx::sub(x8, vx::mul(x6, x5));
+    p1->f32_0008 = vx::sub(x9, vx::mul(x7, x5));
+    p1->f32_000c = x10;
     vu.hset(2, (uint64_t)(uint32_t)asint(x4) | sx64(asint(x1)) << 32);
     r_f0 = x5;
     return asint(x5);
@@ -1931,6 +1951,8 @@ int32_t iosTransGP(uint32_t sp, float &r_f0)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::SetQuaternionByAxisRotateVWithNoRegularizeRadian(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bc898u); float r1; e.si(2, nb::SetQuaternionByAxisRotateVWithNoRegularizeRadian(e.i(4), e.i(5), e.f(12), e.i(29), r1)); e.sf(0, r1); }
+void SetQuaternionByAxisRotateVWithNoRegularizeRadian_0x1bc898(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetQuaternionByAxisRotateVWithNoRegularizeRadian(m, c, r); }
 void lift_d1::GetYRotQuaternionFromDir(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bc8f8u); float r1; e.si(2, nb::GetYRotQuaternionFromDir(e.i(4), e.i(5), r1)); e.sf(0, r1); }
 void GetYRotQuaternionFromDir_0x1bc8f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetYRotQuaternionFromDir(m, c, r); }
 void lift_d1::GetStabYRotQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bc968u); nb::GetStabYRotQuaternion(e.i(4), e.i(5), e.i(29)); }
@@ -2154,6 +2176,4 @@ void set_nowloadingflag_0x1c30d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { l
 void iosTransGP_0x1c3588(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3588u); float r1; e.si(2, nb::iosTransGP(e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::iosSetIStartFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3720u); nb::iosSetIStartFunc(e.i(4)); }
 void iosSetIStartFunc_0x1c3720(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosSetIStartFunc(m, c, r); }
-void lift_d1::iosSetGpFinishFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3730u); nb::iosSetGpFinishFunc(e.i(4)); }
-void iosSetGpFinishFunc_0x1c3730(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosSetGpFinishFunc(m, c, r); }
 #endif

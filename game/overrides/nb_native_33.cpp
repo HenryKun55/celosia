@@ -4,6 +4,4741 @@
 
 namespace nb
 {
+// deleteAdpcmOrient (0x136a428)
+int32_t deleteAdpcmOrient(gptr<S5985> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    int32_t n1 = p1->i32_000c;
+    const gptr<S9918> p2 = p1->p_0010;
+    if (n1 <= 0)
+        return n1;
+    uint32_t p3 = p2;
+    for (;;)
+    {
+        tick(32);
+        const uint32_t p4 = at<int32_t>(p3 + 64);
+        int32_t n2{};
+        if (p4 == 0)
+            n2 = p4;
+        else
+        {
+            float xd{};
+            uint32_t nd{};
+            slot::adpcmDeleteAdpcmSeq(at<int32_t>(at<int32_t>(p4 + 24)), xd, nd, 0x136a478u);
+            const uint32_t p5 = at<int32_t>(p3 + 64);
+            if ((uint32_t)(at<int32_t>(p5) - 5) >= 2u)
+            {
+                const uint32_t p6 = at<int32_t>(p5 + 28);
+                at<int32_t>(p6 + 68) = at<int32_t>(p6 + 68) & 0xfffffffdu & 0xfffffffeu;
+                at<int32_t>(p5) = 5;
+                at<int32_t>(at<int32_t>(p5 + 28) + 64) = 0;
+            }
+            n2 = at<int32_t>(p5 + 48);
+            if (n2 != 0)
+                n2 = slot::dyn(n2, p5, p5, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, 0x136a4c4u);
+        }
+        if (n1 - 1 == 0)
+            return n2;
+        p3 += 80;
+        n1 -= 1;
+    }
+}
+
+// gamecore_sub_0136A4F0 (0x136a4f0)
+int32_t gamecore_sub_0136A4F0(uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t nd{}, p1{}, n10{}, n14{}, n17{}, p2{};
+    float xd{};
+    int32_t n1{}, n2{}, n3{}, n11{}, n12{}, n9{}, n13{}, n15{}, n16{}, n6{}, n7{}, n5{}, n8{}, n4{}, n18{}, n19{};
+    bool b1{};
+    tick(8);
+    initBgmScript();
+    slot::bgmScriptTickProc(0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x136a518u);
+    n1 = 0;
+    n2 = 0;
+    for (;;)
+    {
+        tick(32);
+        p1 = ((n1 + n2 << 2) + n2 << 2) + 18760136;
+        n3 = at<int32_t>(p1 + 8);
+        if (n3 != 0)
+        {
+            if (n3 == 1)
+                n10 = n3 - 1;
+            else if (((uint32_t)at<int32_t>(p1 + 36) >> 1 & 1) == 0)
+                n10 = n3 - 1;
+            else
+            {
+                slot::adpcmSetVol(at<int32_t>(p1), at<float>(p1 + 16), at<float>(p1 + 20), xd, nd, 0x136a570u);
+                n11 = at<int32_t>(p1 + 8);
+                at<int32_t>(p1 + 36) = at<int32_t>(p1 + 36) & 0xfffffffdu;
+                n10 = n11 - 1;
+            }
+            if (n10 >= 9u)
+                goto L_136a734;
+            switch (n10)
+            {
+            case 0:
+            {
+                n12 = slot::_adpcmOpenReq(at<int32_t>(p1 + 40), sx64(at<uint8_t>(p1 + 4)), at<int32_t>(p1 + 44), at<int32_t>(p1 + 48), n9, fr, xd, nd, 0x136a5c4u);
+                at<int32_t>(p1 + 8) = 2;
+                at<int32_t>(p1) = n12;
+                goto L_136a730;
+            }
+            case 1:
+            {
+                n13 = slot::adpcmOpenChkComplete(at<int32_t>(p1), xd, nd, 0x136a5e0u);
+                if (n13 == 0)
+                    goto L_136a730;
+                at<int32_t>(p1 + 8) = (at<int32_t>(p1 + 4) & 1) == 0 ? 3 : 4;
+                goto L_136a730;
+            }
+            case 2:
+            {
+                n14 = at<int32_t>(p1 + 36);
+                if ((n14 & 1) != 0)
+                    at<int32_t>(p1 + 8) = 4;
+                if ((n14 >> 2 & 1) != 0)
+                {
+                    n15 = 7;
+                    goto L_136a660;
+                }
+                if ((at<int32_t>(p1 + 4) & 0x100u) == 0)
+                    goto L_136a734;
+                n16 = slot::SCRGetFirstObj(g::a_01465908, n4, n5, n6, n7, n8, n9, fr, xd, nd, 0x136a640u);
+                if (n16 != 0)
+                    goto L_136a734;
+                n15 = 7;
+                goto L_136a660;
+            }
+            case 3:
+            {
+                slot::adpcmPlay(at<int32_t>(p1), at<float>(p1 + 12), fr, xd, nd, 0x136a65cu);
+                n15 = 5;
+                goto L_136a660;
+            }
+            case 4:
+            {
+                if ((at<int32_t>(p1 + 4) & 0x100u) == 0)
+                    n17 = at<int32_t>(p1 + 36);
+                else
+                {
+                    n18 = slot::SCRGetFirstObj(g::a_01465908, n4, n5, n6, n7, n8, n9, fr, xd, nd, 0x136a684u);
+                    n17 = at<int32_t>(p1 + 36);
+                    if (n18 == 0)
+                    {
+                        at<float>(p1 + 24) = 0.19999999f;
+                        at<int32_t>(p1 + 36) = n17 | 4;
+                        n17 = at<int32_t>(p1 + 36);
+                    }
+                }
+                if ((n17 >> 2 & 1) == 0)
+                    goto L_136a734;
+                if (fin(at<float>(p1 + 24)) != 0.0f)
+                {
+                    n15 = 6;
+                    goto L_136a660;
+                }
+                n15 = 7;
+                goto L_136a660;
+            }
+            case 5:
+            {
+                slot::adpcmCloseFadeReq(at<int32_t>(p1), p1 + 28, at<float>(p1 + 24), xd, nd, 0x136a6e8u);
+                n15 = 8;
+                goto L_136a660;
+            }
+            case 6:
+            {
+                slot::adpcmCloseReq(at<int32_t>(p1), p1 + 28, xd, nd, 0x136a6fcu);
+                n15 = 8;
+                goto L_136a660;
+            }
+            case 7:
+            {
+                n19 = slot::adpcmCloseChkComplete(at<int32_t>(p1 + 28), xd, nd, 0x136a710u);
+                if (n19 == 0)
+                    goto L_136a730;
+                at<int32_t>(p1 + 8) = 9;
+                goto L_136a71c;
+            }
+            case 8:
+            {
+                goto L_136a71c;
+            }
+            default: __builtin_unreachable();
+            }
+L_136a71c:;
+            p2 = at<int32_t>(p1 + 32);
+            if (p2 != 0)
+                at<int32_t>(p2) = 1;
+            at<int32_t>(p1 + 8) = 0;
+            goto L_136a730;
+L_136a660:;
+            at<int32_t>(p1 + 8) = n15;
+        }
+L_136a730:;
+L_136a734:;
+        b1 = n2 + 1 < 3;
+        if (!b1)
+            return (int32_t)(b1);
+        n1 = n2 + 1 << 1;
+        n2 += 1;
+    }
+}
+
+// bgmAutoStart (0x136a758)
+int32_t bgmAutoStart(int32_t n1, uint32_t n2, int32_t n3, int32_t n4)
+{
+    int32_t n5 = 18760144;
+    int32_t n6 = 0;
+    int32_t n7 = 0;
+    uint32_t p1{};
+    for (;;)
+    {
+        if (at<int32_t>(n5) == 0)
+        {
+            lib::memset(n6 + 18760136, 0, 52);
+            at<int32_t>(n6 + 18760136 + 40) = n1;
+            at<int32_t>(n6 + 18760136 + 4) = n2 | 1;
+            at<int32_t>(n6 + 18760136 + 44) = n3;
+            at<int32_t>(n6 + 18760136 + 48) = n4;
+            p1 = n6 + 18760136;
+            break;
+        }
+        if (n7 + 1 >= 3)
+        {
+            p1 = 0;
+            break;
+        }
+        n5 += 52;
+        n6 += 52;
+        n7 += 1;
+    }
+    if (p1 == 0)
+        return 0;
+    at<int32_t>(p1 + 8) = 1;
+    at<float>(p1 + 12) = 1e+02f;
+    return p1;
+}
+
+// bgmStandbyWithPri (0x136a830)
+int32_t bgmStandbyWithPri(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, float x1, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    int32_t n6 = 18760144;
+    int32_t n7 = 0;
+    int32_t n8 = 0;
+    uint32_t p1{};
+    for (;;)
+    {
+        tick(32);
+        if (at<int32_t>(n6) == 0)
+        {
+            tick(8);
+            lib::memset(n7 + 18760136, 0, 52);
+            at<int32_t>(n7 + 18760136 + 40) = n1;
+            at<int32_t>(n7 + 18760136 + 4) = n2;
+            at<int32_t>(n7 + 18760136 + 44) = n3;
+            at<int32_t>(n7 + 18760136 + 48) = n4;
+            p1 = n7 + 18760136;
+            break;
+        }
+        if (n8 + 1 >= 3)
+        {
+            p1 = 0;
+            break;
+        }
+        n6 += 52;
+        n7 += 52;
+        n8 += 1;
+    }
+    if (p1 != 0)
+    {
+        at<int32_t>(p1 + 8) = 1;
+        return p1;
+    }
+    tick(8);
+    bgmMinPriorityForceClose(n5, x1, fr);
+    return 0;
+}
+
+// bgmStandby (0x136a918)
+int32_t bgmStandby(int32_t n1, int32_t n2, int32_t n3, int32_t n4, float x1, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    int32_t n5 = 18760144;
+    int32_t n6 = 0;
+    int32_t n7 = 0;
+    uint32_t p1{};
+    for (;;)
+    {
+        tick(32);
+        if (at<int32_t>(n5) == 0)
+        {
+            tick(8);
+            lib::memset(n6 + 18760136, 0, 52);
+            at<int32_t>(n6 + 18760136 + 40) = n1;
+            at<int32_t>(n6 + 18760136 + 4) = n2;
+            at<int32_t>(n6 + 18760136 + 44) = n3;
+            at<int32_t>(n6 + 18760136 + 48) = n4;
+            p1 = n6 + 18760136;
+            break;
+        }
+        if (n7 + 1 >= 3)
+        {
+            p1 = 0;
+            break;
+        }
+        n5 += 52;
+        n6 += 52;
+        n7 += 1;
+    }
+    if (p1 != 0)
+    {
+        at<int32_t>(p1 + 8) = 1;
+        return p1;
+    }
+    tick(8);
+    bgmMinPriorityForceClose(100, x1, fr);
+    return 0;
+}
+
+// bgmChkStandbyComplete (0x136a9f8)
+int32_t bgmChkStandbyComplete(gptr<S7355> p1)
+{
+    if (p1->i32_0008 == 1)
+        return 0;
+    const int32_t n1 = p1->i32_0000;
+    uint32_t nd{};
+    float xd{};
+    return slot::adpcmOpenChkComplete(n1, xd, nd, 0x0u);
+}
+
+// bgmStopAllAttr (0x136aa78)
+int32_t bgmStopAllAttr(uint32_t n1, int32_t n2)
+{
+    uint32_t p1 = 18760136;
+    int32_t n3 = 2;
+    for (;;)
+    {
+        int32_t n4 = at<int32_t>(p1 + 8);
+        if (n4 != 0)
+        {
+            n4 = at<int32_t>(p1 + 4) & n1;
+            if (n4 != 0)
+            {
+                const uint32_t n5 = at<int32_t>(p1 + 36);
+                at<int32_t>(p1 + 32) = 0;
+                n4 = n5 | 4;
+                at<int32_t>(p1 + 36) = n4;
+                at<float>(p1 + 24) = (float)n2;
+            }
+        }
+        if (n3 - 1 < 0)
+            return n4;
+        p1 += 52;
+        n3 -= 1;
+    }
+}
+
+// CreateBgmThread (0x136ab00)
+void CreateBgmThread()
+{
+    g::i32_0118fafc = g::a_0136a4f0;
+    lib::memset(18760136, 0, 156);
+}
+
+// CreateWindThread (0x136ab40)
+int32_t CreateWindThread(int32_t n1, int32_t n2, uint32_t sp, float &r_f0)
+{
+    float x1{};
+    const int32_t n3 = createScriptObj(g::a_0136ab80, n1, n2, 4096, 0, 1, 0, 0, sp, x1);
+    r_f0 = x1;
+    return n3;
+}
+
+// st_activedemo (0x136ab88)
+int32_t st_activedemo(uint32_t p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x136abbcu);
+    tick(8);
+    const uint32_t p2 = getActivedemoStage();
+    const uint32_t n2 = at<int32_t>(p2 + 4);
+    const int32_t n3 = n2 & 0x3ffffu;
+    const uint32_t p3 = n3 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p2 + 4 - n3));
+    int32_t n4{};
+    if (p3 != 0 && p3 != g::i32_001e0ed4)
+        n4 = at<int32_t>(p3 + 16) + (n2 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p3 + 8) + 12);
+    else
+        n4 = 0;
+    const int32_t n5 = at<int32_t>(n4) & 0x3ffffu;
+    const uint32_t p4 = n5 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(n4 - n5));
+    uint32_t p5{};
+    if (p4 == 0)
+        p5 = 0;
+    else if (p4 == g::i32_001e0ed4)
+        p5 = 0;
+    else
+        p5 = at<int32_t>(p4 + 16) + ((uint32_t)at<int32_t>(n4) >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p4 + 8) + 12);
+    const uint32_t n6 = at<int32_t>(p5 + 4);
+    const int32_t n7 = n6 & 0x3ffffu;
+    const uint32_t p6 = n7 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p5 + 4 - n7));
+    uint32_t p7{};
+    if (p6 != 0 && p6 != g::i32_001e0ed4)
+        p7 = at<int32_t>(p6 + 16) + (n6 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p6 + 8) + 12);
+    else
+        p7 = 0;
+    g::i32_011e4264 = at<int32_t>(p7 + 8);
+    const int32_t n8 = at<int32_t>(p7) & 0x3ffffu;
+    const uint32_t p8 = n8 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p7 - n8));
+    uint32_t p9{};
+    if (p8 == 0)
+        p9 = 0;
+    else if (p8 == g::i32_001e0ed4)
+        p9 = 0;
+    else
+        p9 = at<int32_t>(p8 + 16) + ((uint32_t)at<int32_t>(p7) >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p8 + 8) + 12);
+    const uint32_t n9 = at<int32_t>(p9 + 48);
+    const int32_t n10 = n9 & 0x3ffffu;
+    const uint32_t p10 = n10 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p9 + 48 - n10));
+    uint32_t p11{};
+    if (p10 != 0 && p10 != g::i32_001e0ed4)
+        p11 = at<int32_t>(p10 + 16) + (n9 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p10 + 8) + 12);
+    else
+        p11 = 0;
+    const uint32_t n11 = at<int32_t>(p11 + 4);
+    const int32_t n12 = n11 & 0x3ffffu;
+    const uint32_t p12 = n12 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p11 + 4 - n12));
+    int32_t n13{};
+    if (p12 != 0 && p12 != g::i32_001e0ed4)
+        n13 = at<int32_t>(p12 + 16) + (n11 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p12 + 8) + 12);
+    else
+        n13 = 0;
+    const int32_t n14 = at<int32_t>(p11 + 4) & 0x3ffffu;
+    const uint32_t p13 = n14 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p11 + 4 - n14));
+    int32_t n15{};
+    if (p13 == 0)
+        n15 = 0;
+    else
+        n15 = p13 == g::i32_001e0ed4 ? int32_t(0) : int32_t(at<int32_t>(p13 + 12));
+    const float x1 = at<float>(p11 + 16);
+    const int32_t n16 = g::i32_011e4264;
+    g::i32_011e426c = n13 + n15 * 12 - 12;
+    g::f32_011e4278 = x1;
+    g::i32_011e4274 = n15 < 2 ? 0 : n15 - 2;
+    g::i32_011e4270 = n13 + 12;
+    g::i32_011e4268 = n13;
+    tick(8);
+    demoManBootRequest(n16, fr);
+    for (;;)
+    {
+        tick(32);
+        tick(8);
+        const int32_t n17 = demoManBootChk(g::i32_011e4264, fr);
+        if (n17 == 1)
+            break;
+        slot::scrRun(fr, xd, nd, 0x136aed0u);
+    }
+    for (;;)
+    {
+        tick(32);
+        tick(8);
+        const int32_t n18 = chkActiveDemoStart();
+        if (n18 != 0)
+            break;
+        slot::scrRun(fr, xd, nd, 0x136aef0u);
+    }
+    tick(8);
+    const int32_t n19 = get_main_cameraman_camera_obj();
+    const uint32_t p14 = slot::GetLayoutClass(n1, fr, xd, nd, 0x136af14u);
+    tick(8);
+    const int32_t n20 = PlayDemoCameraOrient(n19, g::i32_011e4268 + 4, at<int32_t>(p14 + 308), n1, g::i32_011e4264, g::f32_011e4278, fr);
+    at<int32_t>(p1) = n20;
+    tick(8);
+    const int32_t n21 = get_main_cameraman();
+    const int32_t n22 = slot::get_game_camera(n21, xd, nd, 0x136af44u);
+    tick(8);
+    begin_stream_lws_movie_playing_game_camera(n22);
+    if (g::i32_011e4274 > 0)
+    {
+        uint32_t n23 = 0;
+        int32_t n24 = 0;
+        for (;;)
+        {
+            tick(32);
+            const uint32_t p15 = g::i32_011e4270 + n23;
+            const uint32_t n25 = at<int32_t>(p15 + 8);
+            const int32_t n26 = n25 & 0x3ffffu;
+            const uint32_t p16 = n26 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p15 + 8 - n26));
+            uint32_t p17{};
+            if (p16 != 0 && p16 != g::i32_001e0ed4)
+                p17 = at<int32_t>(p16 + 16) + (n25 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p16 + 8) + 12);
+            else
+                p17 = 0;
+            int32_t n32{};
+            if (p17 == 0)
+            {
+                int32_t n30{}, n27{}, n29{}, n31{}, n28{};
+                n32 = slot::SCRGetFirstObj(g::a_01465904, n27, 21364736, n28, n29, n30, n31, fr, xd, nd, 0x136afe8u);
+            }
+            else
+                n32 = at<int32_t>(p17 + 8);
+            const uint32_t p18 = slot::GetScriptCharacterClass(n32, xd, nd, 0x136aff8u);
+            at<int32_t>(p18 + 4612) = 1;
+            const uint32_t p19 = slot::GetLayoutClass(n1, fr, xd, nd, 0x136b00cu);
+            tick(8);
+            SetCharacterObjDemoMotionMode(n32, p15 + 4, at<int32_t>(p19 + 308), 0.0f, fr);
+            slot::isysAddGroupWithLinkParam(n32, at<int32_t>(p1), 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x136b034u);
+            if (n24 + 1 >= g::i32_011e4274)
+                break;
+            n23 += 12;
+            n24 += 1;
+        }
+    }
+    const uint32_t p20 = slot::GetLayoutClass(n1, fr, xd, nd, 0x136b04cu);
+    tick(8);
+    const int32_t n33 = _SCRStartLwsDemoOrient(at<int32_t>(p1), g::i32_011e426c + 4, at<int32_t>(p20 + 308), n1, fr);
+    const int32_t n34 = at<int32_t>(p1);
+    at<int32_t>(p1 + 4) = n33;
+    tick(8);
+    demoManStart(g::i32_011e4264, n34, fr);
+    tick(8);
+    SetScriptObjDeleteCallBackFunc(n1, g::a_0136b248, p1, fr);
+    int32_t n36{};
+    for (;;)
+    {
+        tick(32);
+        tick(8);
+        const int32_t n35 = CheckDemoCameraOrientFinished(at<int32_t>(p1));
+        n36 = g::i32_011e4274;
+        if (n35 != 0)
+            break;
+        tick(8);
+        const int32_t n37 = demoscrCheckDemoCutSkip();
+        if (n37 != 0)
+        {
+            tick(8);
+            const int32_t n38 = demoManChkLoadFinish(g::i32_011e4264, fr);
+            if (n38 != 0)
+            {
+                tick(8);
+                demoManSkip(g::i32_011e4264, at<int32_t>(p1), fr);
+            }
+        }
+        slot::scrRun(fr, xd, nd, 0x136b0ccu);
+    }
+    if (n36 > 0)
+    {
+        uint32_t n39 = 0;
+        int32_t n40 = 0;
+        for (;;)
+        {
+            tick(32);
+            const uint32_t p21 = g::i32_011e4270 + n39;
+            const uint32_t n41 = at<int32_t>(p21 + 8);
+            const int32_t n42 = n41 & 0x3ffffu;
+            const uint32_t p22 = n42 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p21 + 8 - n42));
+            const int32_t n43 = g::i32_001e0ed4;
+            uint32_t p23{};
+            if (p22 != 0 && p22 != n43)
+                p23 = at<int32_t>(p22 + 16) + (n41 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p22 + 8) + 12);
+            else
+                p23 = 0;
+            int32_t n50{};
+            if (p23 == 0)
+            {
+                int32_t n46{}, n45{}, n47{}, n44{}, n48{}, n49{};
+                n50 = slot::SCRGetFirstObj(g::a_01465904, n44, n45, n46, n47, n48, n49, fr, xd, nd, 0x136b170u);
+            }
+            else
+                n50 = at<int32_t>(p23 + 8);
+            tick(8);
+            SetCharacterObjDemoMotionMode(n50, 0, 0, 0.0f, fr);
+            const uint32_t p24 = slot::GetScriptCharacterClass(n50, xd, nd, 0x136b190u);
+            at<int32_t>(p24 + 4612) = 0;
+            if (n40 + 1 >= g::i32_011e4274)
+                break;
+            n39 += 12;
+            n40 += 1;
+        }
+    }
+    int32_t n57{}, n52{}, n54{}, n56{}, n51{}, n55{}, n53{};
+    float x4{}, x3{}, x9{}, x7{}, x2{}, x5{}, x8{}, x6{};
+    slot::isysRequestDeleteObj(at<int32_t>(p1 + 4), n51, n52, n53, n54, n55, n56, n57, x2, x3, x4, x5, x6, x7, x8, x9, fr, xd, nd, 0x136b1b0u);
+    tick(8);
+    FinishDemoCameraOrient(at<int32_t>(p1), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
+    tick(8);
+    const int32_t n58 = get_main_cameraman();
+    const int32_t n59 = slot::get_game_camera(n58, xd, nd, 0x136b1c8u);
+    tick(8);
+    end_stream_lws_movie_playing_game_camera(n59);
+    tick(8);
+    activedemoflowDemoEnd();
+    const int32_t n60 = at<int32_t>(p1 + 8);
+    if (n60 != 0)
+        slot::dyn(n60, n60, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x136b1ecu);
+    return SetScriptObjDeleteCallBackFunc(n1, 0, 0, fr + 80);
+}
+
+// active_demo_end (0x136b228)
+void active_demo_end(uint32_t sp)
+{
+    demoManEnd(g::i32_011e4264, sp);
+}
+
+// gamecore_sub_0136B248 (0x136b248)
+int32_t gamecore_sub_0136B248(gptr<S7382> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    int32_t n7{};
+    uint32_t nd{};
+    float xd{};
+    if (g::i32_011e4274 <= 0)
+        n7 = p1;
+    else
+    {
+        uint32_t n8 = 0;
+        int32_t n9 = 0;
+        for (;;)
+        {
+            tick(32);
+            const uint32_t p2 = g::i32_011e4270 + n8;
+            const uint32_t n10 = at<int32_t>(p2 + 8);
+            const int32_t n11 = n10 & 0x3ffffu;
+            const uint32_t p3 = n11 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p2 + 8 - n11));
+            const int32_t n12 = g::i32_001e0ed4;
+            uint32_t p4{};
+            if (p3 != 0 && p3 != n12)
+                p4 = at<int32_t>(p3 + 16) + (n10 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p3 + 8) + 12);
+            else
+                p4 = 0;
+            int32_t n13{};
+            if (p4 == 0)
+                n13 = slot::SCRGetFirstObj(g::a_01465904, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x136b318u);
+            else
+                n13 = at<int32_t>(p4 + 8);
+            tick(8);
+            SetCharacterObjDemoMotionMode(n13, 0, 0, 0.0f, fr);
+            const uint32_t p5 = slot::GetScriptCharacterClass(n13, xd, nd, 0x136b338u);
+            at<int32_t>(p5 + 4612) = 0;
+            if (n9 + 1 >= g::i32_011e4274)
+                break;
+            n8 += 12;
+            n9 += 1;
+        }
+    }
+    slot::isysRequestDeleteObj(p1->i32_0004, n7, n1, n2, n3, n4, n5, n6, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x136b358u);
+    tick(8);
+    FinishDemoCameraOrient(p1->i32_0000, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
+    tick(8);
+    const int32_t n14 = get_main_cameraman();
+    const int32_t n15 = slot::get_game_camera(n14, xd, nd, 0x136b370u);
+    tick(8);
+    end_stream_lws_movie_playing_game_camera(n15);
+    tick(8);
+    int32_t n16 = activedemoflowDemoEnd();
+    const int32_t n17 = p1->i32_0008;
+    if (n17 == 0)
+        return n16;
+    n16 = slot::dyn(n17, n17, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x136b394u);
+    return n16;
+}
+
+// st_unload_horse_char (0x136b3c8)
+int32_t st_unload_horse_char(uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x136b3dcu);
+    tick(8);
+    gStatUnloadHorseChara(slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
+    float x1{};
+    const int32_t n2 = slot::isysRequestDeleteObj(n1, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, sp, x1, nd, 0x0u);
+    r_f0 = x1;
+    return n2;
+}
+
+// demo_last_battle1 (0x136b3f8)
+void demo_last_battle1(uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x136b410u);
+    const int32_t n2 = slot::iosCreatePartition(g::a_001e0c88, 67, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x136b424u);
+    const uint32_t p1 = slot::GetScriptLayoutClass(n1, fr, xd, nd, 0x136b430u);
+    at<int32_t>(p1 + 724) = n2;
+    tick(8);
+    SetScriptLayoutObjLetterProcMode(n1, 1);
+    const uint32_t p2 = slot::GetScriptLayoutClass(n1, fr, xd, nd, 0x136b448u);
+    tick(8);
+    const uint32_t p3 = _SCRMallocAlign(n2, 16, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
+    at<int32_t>(p2 + 728) = p3;
+    at<int32_t>(p3 + 12) = g::a_0136b5a8;
+    at<int32_t>(p3 + 8) = g::a_0136b558;
+    slot::isysJumpSubThread(g::a_0136ab88, p3, sp, xd, nd, 0x0u);
+}
+
+// demo_brige_resetHorseParent (0x136b498)
+int32_t demo_brige_resetHorseParent(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n7 = slot::SCRGetFirstObj(g::a_01465904, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x136b4acu);
+    float x1{};
+    const int32_t n8 = nico_ResetPlayerHorseRidingControl(n7, sp, x1);
+    r_f0 = x1;
+    return n8;
+}
+
+// demo_brige_resetHorseBridle (0x136b4c0)
+int32_t demo_brige_resetHorseBridle(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n7 = slot::SCRGetFirstObj(g::a_01465904, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x136b4d4u);
+    float x1{};
+    const int32_t n8 = nico_resetHorseRidingStatusForHorse(n7, sp, x1);
+    r_f0 = x1;
+    return n8;
+}
+
+// demo_bridge_setHorseBridle (0x136b4e8)
+int32_t demo_bridge_setHorseBridle(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n7 = slot::SCRGetFirstObj(g::a_01465904, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x136b508u);
+    const int32_t n8 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x136b514u);
+    float x1{};
+    const int32_t n9 = nico_setHorseRidingStatusForHorseIndep(n7, n8, at<int32_t>(at<int32_t>(linked<0x136b514u, 0x136b51cu>()) + 8), g::a_01468310, at<int32_t>(at<int32_t>(linked<0x136b518u, 0x136b524u>()) + 8), g::a_01468320, sp, x1);
+    r_f0 = x1;
+    return n9;
+}
+
+// gamecore_sub_0136B558 (0x136b558)
+int32_t gamecore_sub_0136B558(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n7 = slot::SCRGetFirstObj(g::a_01465904, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x136b56cu);
+    tick(8);
+    nico_ResetPlayerHorseRidingControl(n7, fr, xd);
+    float x1{};
+    const int32_t n8 = createScriptObj(g::a_0136b3c8, 0, g::a_001e0c88, 4096, 0, 1, 0, 1, sp, x1);
+    r_f0 = x1;
+    return n8;
+}
+
+// gamecore_sub_0136B5A8 (0x136b5a8)
+int32_t gamecore_sub_0136B5A8(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n7 = slot::SCRGetFirstObj(g::a_01465900, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x136b5bcu);
+    float x1{};
+    const int32_t n8 = slot::gameflowSetPos(n7, 348.0f, -59.0f, -2047.0f, 0.0f, 0.0f, 0.0f, sp, x1, nd, 0x0u);
+    r_f0 = x1;
+    return n8;
+}
+
+// gamecore_sub_0136B5F8 (0x136b5f8)
+float gamecore_sub_0136B5F8(gptr<S7383> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    int32_t n8{}, n9{}, n10{}, n11{}, n12{}, n13{};
+    float xd{}, x9{};
+    uint32_t nd{}, p2{}, p3{}, p4{};
+    n8 = p1->p_0090;
+    if (n8 == 0)
+        n9 = p1->i16_00a8;
+    else if (p1->i32_009c != 0)
+        n9 = p1->i16_00a8;
+    else
+    {
+        slot::isysRequestDeleteObj(n8, n1, n2, n3, n4, n5, n6, n7, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x136b628u);
+        n9 = p1->i16_00a8;
+    }
+    p1->p_0090 = 0;
+    p1->i32_009c = 0;
+    if (n9 != 0)
+    {
+        tick(8);
+        EndArrowWater(p1->p_0094);
+    }
+    slot::isysRequestDeleteObj(p1->p_0094, n1, n2, n3, n4, n5, n6, n7, x1, x2, x3, x4, x5, x6, x7, x8, fr, x9, nd, 0x136b648u);
+    if (p1 == 0)
+        return x9;
+    n10 = g::i32_011e56d4;
+    if (n10 == 0)
+        n11 = 0;
+    else
+    {
+        p2 = n10;
+        p3 = 0;
+        while (p2 != (uint32_t)p1)
+        {
+            tick(32);
+            n12 = at<int32_t>(p2 + 192);
+            if (n12 == 0)
+            {
+                n11 = 0;
+                goto L_136b6c8;
+            }
+            p3 = p2;
+            p2 = n12;
+        }
+        if (p3 != 0)
+        {
+            at<int32_t>(p3 + 192) = p1->i32_00c0;
+            n10 = g::i32_011e56d4;
+        }
+        if (n10 != (uint32_t)p1)
+            n13 = g::i32_011e56d8;
+        else
+        {
+            g::i32_011e56d4 = p1->i32_00c0;
+            n13 = g::i32_011e56d8;
+        }
+        if (n13 == (uint32_t)p1)
+            g::i32_011e56d8 = p3;
+        at<int32_t>(18765520) = at<int32_t>(18765520) - 1;
+        n11 = 1;
+    }
+L_136b6c8:;
+    if (n11 == 0)
+        return x9;
+    if (p1 != 0)
+    {
+        p4 = g::i32_011e56e4;
+        if (p4 == 0)
+            g::i32_011e56e0 = p1;
+        else
+            at<int32_t>(p4 + 192) = p1;
+        p1->i32_00c0 = 0;
+        g::i32_011e56e4 = p1;
+        at<int32_t>(18765532) = at<int32_t>(18765532) + 1;
+    }
+    p1->p_0094 = 0;
+    return x9;
+}
+
+// gamecore_sub_0136B710 (0x136b710)
+void gamecore_sub_0136B710(uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
+    uint64_t w2 = static_cast<uint64_t>(vu.hget(3));
+    float x1 = vu.get(31);
+    float x2 = vu.get(35);
+    float x3 = vu.get(39);
+    float x4 = vu.get(41);
+    float x5 = vu.get(42);
+    const uint32_t fr = sp - 256;
+    uint32_t nd{}, p1{}, p2{}, n4{}, p3{}, p4{}, p5{}, p6{}, p7{}, p8{}, n40{}, p9{}, n46{}, n49{}, p10{}, p11{}, p12{}, p13{}, p14{}, p15{}, p16{}, p17{}, p18{}, p19{}, p20{}, p21{}, p22{}, p23{}, p24{}, p25{}, p26{}, p27{}, p28{}, p29{}, p30{}, p31{}, p32{}, p33{}, p34{}, p35{}, p36{}, p37{}, p38{}, p39{}, p40{}, p41{}, p42{}, p43{}, p44{}, p45{}, p46{}, p47{}, p48{}, p49{}, p50{}, p51{}, p52{}, p53{}, p54{}, p55{}, p56{}, p57{}, p58{}, p59{}, p60{}, p61{}, p62{}, p63{}, p64{}, p65{}, p66{}, p67{};
+    float xd{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{}, x22{}, x23{}, x24{}, x25{}, x26{}, x27{}, x28{}, x29{}, x30{}, x31{}, x32{}, x33{}, x34{}, x35{}, x36{}, x37{}, x38{}, x39{}, x40{}, x41{}, x42{}, x43{}, x44{}, x45{}, x46{}, x47{}, x48{}, x49{}, x50{}, x51{}, x52{}, x53{}, x54{}, x55{}, x56{}, x57{}, x58{}, x59{}, x60{}, x61{}, x62{}, x63{}, x64{}, x65{}, x66{}, x67{}, x68{}, x69{}, x70{}, x71{}, x72{}, x73{}, x74{}, x75{}, x76{}, x77{}, x78{}, x79{}, x80{}, x81{}, x82{}, x83{}, x84{}, x85{}, x86{}, x87{}, x88{}, x89{}, x90{}, x91{}, x92{}, x93{}, x94{}, x95{}, x96{}, x97{}, x98{}, x106{}, x105{}, x100{}, x102{}, x103{}, x99{}, x101{}, x104{}, x107{}, x108{}, x109{}, x110{}, x111{}, x112{}, x113{}, x114{}, x115{}, x116{}, x117{}, x118{}, x119{}, x120{}, x121{}, x122{}, x123{}, x124{}, x125{}, x126{}, x127{}, x128{}, x129{}, x130{}, x131{}, x132{}, x133{}, x134{}, x135{}, x136{}, x137{}, x138{}, x139{}, x140{}, x141{}, x142{}, x143{}, x144{}, x145{}, x146{}, x147{}, x148{}, x149{}, x150{}, x151{}, x152{}, x153{}, x154{}, x155{}, x156{}, x157{}, x158{}, x159{}, x160{}, x161{}, x162{}, x163{}, x164{}, x165{}, x166{}, x167{}, x168{}, x169{}, x170{}, x171{}, x172{}, x173{}, x174{}, x175{}, x176{}, x177{}, x178{}, x179{}, x180{}, x181{}, x182{}, x183{}, x184{}, x185{}, x186{}, x187{}, x188{}, x189{}, x190{}, x191{}, x192{}, x193{}, x194{}, x195{}, x196{}, x197{}, x198{}, x199{}, x200{}, x201{}, x202{}, x203{}, x204{}, x205{}, x206{}, x207{}, x208{}, x209{}, x210{}, x211{}, x212{}, x213{}, x214{}, x215{}, x216{}, x217{}, x218{}, x219{}, x220{}, x221{}, x222{}, x223{}, x224{}, x225{}, x226{}, x227{}, x228{}, x229{}, x230{}, x231{}, x232{}, x233{}, x234{}, x235{}, x236{}, x237{}, x238{}, x239{}, x240{}, x241{}, x242{}, x243{}, x244{}, x245{}, x246{}, x247{}, x248{}, x249{}, x250{}, x251{}, x252{}, x253{}, x254{}, x255{};
+    int32_t n1{}, n2{}, n3{}, n5{}, n6{}, n11{}, n12{}, n10{}, n7{}, n9{}, n8{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n24{}, n25{}, n26{}, n27{}, n28{}, n37{}, n34{}, n35{}, n36{}, n38{}, n39{}, n41{}, n42{}, n43{}, n44{}, n45{}, n47{}, n48{}, n30{}, n29{}, n31{}, n32{}, n33{}, n50{}, n51{}, n52{}, n53{}, n54{}, n55{}, n56{}, n22{}, n57{}, n19{}, n20{}, n23{}, n21{}, n58{}, n59{}, n60{}, n61{}, n62{}, n63{}, n67{}, n66{}, n64{}, n68{}, n65{}, n69{}, n70{}, n71{};
+    uint64_t w3{}, w4{}, w5{}, w6{}, w7{}, w8{}, w9{}, w10{}, w11{}, w12{}, w13{}, w14{}, w15{}, w16{};
+    q128 q1{}, q2{}, q3{}, q4{}, q5{}, q6{};
+    n1 = slot::isysGetThisSubThread(xd, nd, 0x136b74cu);
+    at<int32_t>(fr + 128) = n1;
+    for (;;)
+    {
+        tick(32);
+        n2 = g::i32_011e56d4;
+        if (n2 == 0)
+        {
+            w3 = w1;
+            w4 = w2;
+            x6 = x1;
+            x7 = x2;
+            x8 = x3;
+            x9 = x4;
+            x10 = x5;
+        }
+        else
+        {
+            p1 = n2;
+            for (;;)
+            {
+                tick(32);
+                n3 = at<int32_t>(p1 + 148);
+                vu.hset(2, w1);
+                vu.hset(3, w2);
+                p2 = slot::GetLayoutClass(n3, fr, xd, nd, 0x136b778u);
+                at<int32_t>(fr + 132) = at<int32_t>(p1 + 192);
+                at<float>(p1 + 64) = fin(at<float>(p1 + 64)) + fin(g::f32_014657e0);
+                if (fin(g::f32_014657e0) != 0.0f)
+                {
+                    n4 = at<int16_t>(p1 + 160);
+L_136b7b8:;
+                    for (;;)
+                    {
+                        tick(32);
+                        if (n4 >= 10u)
+                        {
+                            n5 = at<int32_t>(fr + 132);
+                            goto L_136cb7c;
+                        }
+                        switch (n4)
+                        {
+                        case 0:
+                        {
+                            vu.hset(2, w1);
+                            vu.hset(3, w2);
+                            tick(8);
+                            gamecore_sub_0136E5F8(p1, fr);
+                            if (at<int16_t>(p1 + 166) != 0)
+                            {
+                                x11 = at<float>(p1 + 52);
+                                x12 = at<float>(p1 + 56);
+                                x13 = at<float>(p1 + 60);
+                                at<float>(p1 + 48) = vumul(fin(at<float>(p1 + 48)), 0.29999998f);
+                                at<float>(p1 + 52) = vumul(fin(x11), 0.29999998f);
+                                at<float>(p1 + 56) = vumul(fin(x12), 0.29999998f);
+                                at<float>(p1 + 60) = x13;
+                                p3 = at<int32_t>(p2 + 308);
+                                x14 = g::f32_014657d0;
+                                x15 = fin(x14);
+                                p4 = at<int32_t>(p2 + 312);
+                                x16 = at<float>(p4 + 4);
+                                x17 = at<float>(p4 + 8);
+                                x18 = at<float>(p1 + 52);
+                                x19 = at<float>(p1 + 56);
+                                at<float>(p3) = vuadd(vumul(fin(at<float>(p1 + 48)), x15), fin(at<float>(p4)));
+                                at<float>(p3 + 4) = vuadd(vumul(fin(x18), x15), fin(x16));
+                                at<float>(p3 + 8) = vuadd(vumul(fin(x19), x15), fin(x17));
+                                at<float>(p3 + 12) = 1.0f;
+                                n6 = asint(x14);
+                            }
+                            else
+                            {
+                                p5 = at<int32_t>(p2 + 308);
+                                x20 = fin(g::f32_014657d0);
+                                p6 = at<int32_t>(p2 + 312);
+                                x21 = at<float>(p6 + 4);
+                                x22 = at<float>(p6 + 8);
+                                x23 = at<float>(p1 + 52);
+                                x24 = at<float>(p1 + 56);
+                                at<float>(p5) = vuadd(vumul(fin(at<float>(p1 + 48)), x20), fin(at<float>(p6)));
+                                at<float>(p5 + 4) = vuadd(vumul(fin(x23), x20), fin(x21));
+                                at<float>(p5 + 8) = vuadd(vumul(fin(x24), x20), fin(x22));
+                                at<float>(p5 + 12) = 1.0f;
+                                if (fin(at<float>(p1 + 68)) * fin(at<float>(p1 + 176)) < fin(at<float>(p1 + 64)))
+                                {
+                                    x25 = at<float>(p1 + 52);
+                                    at<int16_t>(p1 + 164) = 1;
+                                    at<float>(p1 + 52) = fin(x25) + x20 * -14.699999f;
+                                }
+                                p7 = p1 + 48;
+                                x26 = fin(at<float>(p7));
+                                x27 = fin(at<float>(p7 + 4));
+                                x28 = fin(at<float>(p7 + 8));
+                                x29 = at<float>(p7 + 12);
+                                x30 = vuadd(vuadd(vumul(1.0f, vumul(x26, x26)), vumul(1.0f, vumul(x27, x27))), vumul(1.0f, vumul(x28, x28)));
+                                x31 = vursqrt(1.0f, x30);
+                                p8 = fr;
+                                at<float>(p8) = vumul(x26, x31);
+                                at<float>(p8 + 4) = vumul(x27, x31);
+                                at<float>(p8 + 8) = vumul(x28, x31);
+                                at<float>(p8 + 12) = x29;
+                                vu.set(31, x30);
+                                slot::GetQuaternionByAxisDirZY(p1, fr, g::a_001e0fb0, fr, xd, nd, 0x136b898u);
+                            }
+                            vu.hset(3, w2);
+                            n12 = slot::SCRGetFirstObj(g::a_01465900, n7, n8, n6, n9, n10, n11, fr, xd, nd, 0x136b904u);
+                            tick(8);
+                            getArrowPos(n12, at<int32_t>(p2 + 308), fr);
+                            n13 = slot::SCRGetFirstObj(g::a_01465900, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x136b918u);
+                            tick(8);
+                            getArrowInfo(n13, 1, fr);
+                            n14 = at<int32_t>(p2 + 312);
+                            n15 = at<int32_t>(p2 + 308);
+                            vu.set(39, x3);
+                            n16 = slot::SCRGetCollisionCallBack(p1 + 80, n14, n15, g::a_014658b0, g::a_0136dfe0, 0, fr, x32, nd, 0x136b944u);
+                            x3 = vu.get(39);
+                            w2 = vu.hget(3);
+                            if (at<int16_t>(p1 + 166) == 0)
+                            {
+                                if (n16 == 0)
+                                {
+                                    q1 = at<q128>(at<int32_t>(p2 + 308));
+                                    at<q128>(fr + 80) = q1;
+                                    w5 = q1.hi;
+                                }
+                                else
+                                {
+                                    slot::GetGeometryPointerPosition(fr + 80, p1 + 80, fr, xd, nd, 0x136b968u);
+                                    w5 = vu.hget(2);
+                                }
+                                n17 = at<int32_t>(p2 + 312);
+                                vu.hset(2, w5);
+                                tick(8);
+                                n18 = gamecore_sub_0136E6B0(fr + 16, n17, fr + 80, g::a_014658b0, 21364736, slot::reg(9), slot::reg(10), slot::reg(11), fr);
+                                x3 = vu.get(39);
+                                w2 = vu.hget(3);
+                                if (n18 != 0)
+                                {
+                                    if (at<int32_t>(p1 + 72) != 5)
+                                        slot::ExecEff(at<int32_t>(linked<0x136b9a8u, 0x136b9d4u>()), 0, at<int32_t>(fr + 128), 0, fr + 16, fr, xd, nd, 0x136b9e8u);
+                                    else
+                                        slot::ExecEff(at<int32_t>(linked<0x136b9acu, 0x136b9b4u>()), 0, at<int32_t>(fr + 128), 0, fr + 16, fr, xd, nd, 0x136b9c8u);
+                                    tick(8);
+                                    gamecore_sub_0136D940(p1, fr + 16, fr);
+                                    w2 = vu.hget(3);
+                                    x3 = vu.get(39);
+                                }
+                            }
+                            if (n16 == 0)
+                                x33 = at<float>(p1 + 64);
+                            else
+                            {
+                                tick(8);
+                                ConvertGeometryPointerZNormalMode(p1 + 80, p1 + 80, x32, fr);
+                                if (at<int32_t>(p1 + 72) != 5)
+                                {
+                                    slot::ExecEff(at<int32_t>(linked<0x136ba14u, 0x136ba44u>()), 0, at<int32_t>(fr + 128), 0, p1 + 80, fr, xd, nd, 0x136ba58u);
+                                    at<int32_t>(p1 + 76) = 0;
+                                }
+                                else
+                                {
+                                    slot::ExecEff(at<int32_t>(linked<0x136ba18u, 0x136ba20u>()), 0, at<int32_t>(fr + 128), 0, p1 + 80, fr, xd, nd, 0x136ba34u);
+                                    at<int32_t>(p1 + 76) = 0;
+                                }
+                                slot::GetGeometryPointerQuaternion(fr + 16, p1 + 80, fr, xd, nd, 0x136ba6cu);
+                                slot::GetGeometryPointerPosition(fr + 32, p1 + 80, fr, xd, nd, 0x136ba78u);
+                                x3 = vu.get(39);
+                                slot::DivQuaternion(p1 + 16, p1, fr + 16, fr, xd, nd, 0x136ba88u);
+                                x34 = fin(at<float>(p1 + 16));
+                                x35 = fin(at<float>(p1 + 20));
+                                x36 = fin(at<float>(p1 + 24));
+                                x37 = fin(at<float>(p1 + 28));
+                                x38 = vursqrt(1.0f, vuadd(vuadd(vuadd(vumul(x34, x34), vumul(x35, x35)), vumul(x36, x36)), vumul(x37, x37)));
+                                at<float>(p1 + 16) = vumul(x34, x38);
+                                at<float>(p1 + 20) = vumul(x35, x38);
+                                at<float>(p1 + 24) = vumul(x36, x38);
+                                at<float>(p1 + 28) = vumul(x37, x38);
+                                n24 = at<int32_t>(p1 + 144);
+                                if (n24 == 0)
+                                    at<int32_t>(p1 + 144) = 0;
+                                else if (at<int32_t>(p1 + 156) != 0)
+                                    at<int32_t>(p1 + 144) = 0;
+                                else
+                                {
+                                    slot::isysRequestDeleteObj(n24, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x136baccu);
+                                    x3 = vu.get(39);
+                                    at<int32_t>(p1 + 144) = 0;
+                                }
+                                at<int32_t>(p1 + 156) = 0;
+                                w6 = slot::nico_GetGeometryPointerAttr(p1 + 80, fr, xd, nd, 0x136badcu);
+                                if ((w6 & 1ull) != 1ull)
+                                {
+                                    w7 = slot::nico_GetGeometryPointerAttr(p1 + 80, fr, xd, nd, 0x136bc30u);
+                                    if ((w7 & 8ull) == 8ull)
+                                    {
+                                        n25 = at<int32_t>(p1 + 72);
+                                        if (n25 != 4)
+                                        {
+                                            if (n25 != 6)
+                                            {
+                                                if (n25 != 7)
+                                                {
+                                                    if (n25 != 5)
+                                                        goto L_136bd08;
+                                                    n26 = slot::GetGeometryPointerObject(p1 + 80, xd, nd, 0x136bce0u);
+                                                    n27 = at<int32_t>(p1 + 148);
+                                                    n28 = 2;
+                                                }
+                                                else
+                                                {
+                                                    n26 = slot::GetGeometryPointerObject(p1 + 80, xd, nd, 0x136bcb0u);
+                                                    n27 = at<int32_t>(p1 + 148);
+                                                    n28 = 4;
+                                                }
+                                            }
+                                            else
+                                            {
+                                                n26 = slot::GetGeometryPointerObject(p1 + 80, xd, nd, 0x136bc80u);
+                                                n27 = at<int32_t>(p1 + 148);
+                                                n28 = 3;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            n26 = slot::GetGeometryPointerObject(p1 + 80, xd, nd, 0x136bc54u);
+                                            n27 = at<int32_t>(p1 + 148);
+                                            n28 = 1;
+                                        }
+                                        tick(8);
+                                        SendCharaAttackMsg(n27, n26, p1 + 80, n28, -1.0f, fr, xd);
+                                        x3 = vu.get(39);
+                                        n25 = at<int32_t>(p1 + 72);
+L_136bd08:;
+                                        at<int32_t>(p1 + 76) = 1;
+                                        goto L_136bda4;
+                                    }
+                                    w8 = slot::nico_GetGeometryPointerAttr(p1 + 80, fr, xd, nd, 0x136bd18u);
+                                    w9 = w8 & 0x7c00ull;
+                                    if (w9 != 0x2000ull)
+                                    {
+                                        if (w9 >= 0x2001ull)
+                                        {
+                                            if (w9 != 0x3800ull)
+                                            {
+                                                if (w9 < 0x3801ull)
+                                                {
+                                                    if (w9 == 0x2800ull)
+                                                        goto L_136bd9c;
+                                                    n25 = at<int32_t>(p1 + 72);
+                                                    goto L_136bda4;
+                                                }
+                                                if (w9 != 0x4000ull)
+                                                {
+                                                    n25 = at<int32_t>(p1 + 72);
+                                                    goto L_136bda4;
+                                                }
+                                            }
+                                        }
+                                        else if (w9 != 0x1800ull)
+                                        {
+                                            if (w9 >= 0x1801ull)
+                                            {
+                                                if (w9 == 0x1c00ull)
+                                                    goto L_136bd9c;
+                                                n25 = at<int32_t>(p1 + 72);
+                                                goto L_136bda4;
+                                            }
+                                            if (w9 == 0x800ull)
+                                                goto L_136bd9c;
+                                            n25 = at<int32_t>(p1 + 72);
+                                            goto L_136bda4;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    n25 = at<int32_t>(p1 + 72);
+                                    if (at<int16_t>(p1 + 166) != 0)
+                                        goto L_136bda4;
+                                    if (n25 == 4 || n25 == 6)
+                                    {
+                                        w10 = slot::nico_GetGeometryPointerAttr(p1 + 80, fr, xd, nd, 0x136bb14u);
+                                        if ((w10 & 0xf80000000ull) == 0x580000000ull)
+                                        {
+                                            n25 = at<int32_t>(p1 + 72);
+                                            goto L_136bda4;
+                                        }
+                                        if (at<int32_t>(p1 + 72) == 4)
+                                        {
+                                            n37 = slot::GetGeometryPointerObject(p1 + 80, xd, nd, 0x136bb44u);
+                                            tick(8);
+                                            SendCharaAttackMsg(at<int32_t>(p1 + 148), n37, p1 + 80, 1, (float)at<int16_t>(p1 + 164), fr, xd);
+                                            x3 = vu.get(39);
+                                            goto L_136bc08;
+                                        }
+                                        n34 = slot::GetGeometryPointerObject(p1 + 80, xd, nd, 0x136bb78u);
+                                        n35 = at<int32_t>(p1 + 148);
+                                        n36 = 3;
+                                        x39 = (float)at<int16_t>(p1 + 164);
+                                    }
+                                    else
+                                    {
+                                        if (n25 == 5)
+                                        {
+                                            n38 = slot::GetGeometryPointerObject(p1 + 80, xd, nd, 0x136bbb8u);
+                                            tick(8);
+                                            SendCharaAttackMsg(at<int32_t>(p1 + 148), n38, p1 + 80, 2, -1.0f, fr, xd);
+                                            x3 = vu.get(39);
+                                            goto L_136bc08;
+                                        }
+                                        if (n25 != 7)
+                                            goto L_136bda8;
+                                        n34 = slot::GetGeometryPointerObject(p1 + 80, xd, nd, 0x136bbe8u);
+                                        n35 = at<int32_t>(p1 + 148);
+                                        n36 = 4;
+                                        x39 = -1.0f;
+                                    }
+                                    tick(8);
+                                    SendCharaAttackMsg(n35, n34, p1 + 80, n36, x39, fr, xd);
+                                    x3 = vu.get(39);
+L_136bc08:;
+                                    w11 = slot::nico_GetGeometryPointerAttr(p1 + 80, fr, xd, nd, 0x136bc10u);
+                                    if ((w11 & 8ull) != 8ull)
+                                    {
+                                        n25 = at<int32_t>(p1 + 72);
+                                        goto L_136bda4;
+                                    }
+                                }
+L_136bd9c:;
+                                n25 = at<int32_t>(p1 + 72);
+                                at<int32_t>(p1 + 76) = 1;
+L_136bda4:;
+L_136bda8:;
+                                if (n25 != 4)
+                                {
+                                    if (n25 != 5)
+                                    {
+                                        if (n25 != 7)
+                                        {
+                                            n39 = at<int32_t>(p1 + 76);
+                                            if (n25 != 6)
+                                            {
+                                                n40 = n39;
+                                                goto L_136bf40;
+                                            }
+                                            if (n39 >= 2)
+                                            {
+                                                n41 = (int32_t)((uint32_t)n39 < 2u);
+                                                goto L_136bf44;
+                                            }
+                                            if (n39 < 0)
+                                            {
+                                                n40 = n39;
+                                                goto L_136bf40;
+                                            }
+                                            tick(8);
+                                            n42 = _SCRSetupLWS(at<int32_t>(linked<0x136bf0cu, 0x136bf10u>()), 0, fr + 32, p1, 0, fr, xd);
+                                            n43 = 3;
+                                            n44 = 0;
+                                            goto L_136bf34;
+                                        }
+                                        n45 = at<int32_t>(p1 + 76);
+                                        if (n45 >= 2)
+                                        {
+                                            n41 = (int32_t)((uint32_t)n45 < 2u);
+                                            goto L_136bf44;
+                                        }
+                                        if (n45 < 0)
+                                        {
+                                            n40 = n45;
+                                            goto L_136bf40;
+                                        }
+                                        tick(8);
+                                        p9 = GetScriptAnimationClass(uint32_t(g::i32_011e56e8));
+                                        if (at<int8_t>(p9 + 868) != 1)
+                                            slot::_SCRStartLWS(g::i32_011e56e8, -1, 1, 0, fr, xd, nd, 0x136beccu);
+                                        tick(8);
+                                        SCRSetLWSGeometry(g::i32_011e56e8, 0, fr + 32, p1, fr, xd);
+                                        n42 = g::i32_011e56e8;
+                                        n43 = 6;
+                                        goto L_136bdf8;
+                                    }
+                                    n46 = at<int32_t>(p1 + 76);
+                                    if (n46 == 0)
+                                    {
+                                        n47 = at<int32_t>(linked<0x136be60u, 0x136be6cu>());
+                                        goto L_136bddc;
+                                    }
+                                    if (n46 != 1)
+                                    {
+                                        n41 = (int32_t)(n46 < 2u);
+                                        goto L_136bf44;
+                                    }
+                                    n48 = at<int32_t>(linked<0x136be70u, 0x136be7cu>());
+                                }
+                                else
+                                {
+                                    n49 = at<int32_t>(p1 + 76);
+                                    if (n49 == 0)
+                                    {
+                                        n47 = at<int32_t>(linked<0x136bdd0u, 0x136bdd8u>());
+                                        goto L_136bddc;
+                                    }
+                                    if (n49 != 1)
+                                    {
+                                        n41 = (int32_t)(n49 < 2u);
+                                        goto L_136bf44;
+                                    }
+                                    n48 = at<int32_t>(linked<0x136be00u, 0x136be08u>());
+                                }
+                                tick(8);
+                                n42 = _SCRSetupLWS(n48, p1 + 80, g::a_001e0fd0, p1 + 16, 0, fr, xd);
+                                at<int32_t>(p1 + 144) = n42;
+                                n43 = 3;
+                                n44 = p1 + 156;
+                                goto L_136bf34;
+L_136bddc:;
+                                tick(8);
+                                n42 = _SCRSetupLWS(n47, 0, fr + 32, p1, 0, fr, xd);
+                                n43 = 3;
+L_136bdf8:;
+                                n44 = 0;
+L_136bf34:;
+                                slot::_SCRStartLWS(n42, -1, n43, n44, fr, xd, nd, 0x136bf3cu);
+                                x3 = vu.get(39);
+                                n40 = at<int32_t>(p1 + 76);
+L_136bf40:;
+                                n41 = (int32_t)(n40 < 2u);
+L_136bf44:;
+                                if (n41 != 0)
+                                {
+                                    slot::SetLayoutObjAccessSwitchThisObjOnly(at<int32_t>(p1 + 148), 0, n29, 21364736, n30, n31, n32, n33, fr, xd, nd, 0x136bf58u);
+                                    p10 = slot::GetLayoutClass(at<int32_t>(p1 + 148), fr, xd, nd, 0x136bf60u);
+                                    q2 = at<q128>(fr + 32);
+                                    at<q128>(at<int32_t>(p10 + 308)) = q2;
+                                    vu.hset(2, q2.hi);
+                                    tick(8);
+                                    gamecore_sub_0136E6F0(p1, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
+                                    w2 = vu.hget(3);
+                                    tick(8);
+                                    gamecore_sub_0136E508(at<int32_t>(p1 + 148), p1, fr);
+                                    x4 = vu.get(41);
+                                    x5 = vu.get(42);
+                                    tick(8);
+                                    gamecore_sub_0136E618(p1, fr);
+                                    x1 = vu.get(31);
+                                    x2 = vu.get(35);
+                                    w1 = vu.hget(2);
+                                    n4 = at<int16_t>(p1 + 160);
+                                    goto L_136b7b8;
+                                }
+                                n50 = slot::SCRGetFirstObj(g::a_01465900, n29, 21364736, n30, n31, n32, n33, fr, xd, nd, 0x136bf98u);
+                                w2 = vu.hget(3);
+                                tick(8);
+                                getArrowInfo(n50, 0, fr);
+                                x33 = at<float>(p1 + 64);
+                            }
+                            if (2e+01f >= fin(x33))
+                            {
+                                n51 = at<int16_t>(p1 + 166);
+                                if (n51 == 0)
+                                {
+                                    n52 = at<int32_t>(p1 + 148);
+                                    goto L_136c0ec;
+                                }
+                                p11 = p1 + 48;
+                                x40 = fin(at<float>(p11));
+                                x41 = fin(at<float>(p11 + 4));
+                                x42 = fin(at<float>(p11 + 8));
+                                if (vusqrt(vuadd(vuadd(vumul(1.0f, vumul(x40, x40)), vumul(1.0f, vumul(x41, x41))), vumul(1.0f, vumul(x42, x42)))) >= 0.099999994f)
+                                {
+                                    n52 = at<int32_t>(p1 + 148);
+                                    goto L_136c0ec;
+                                }
+                                at<int32_t>(p1 + 152) = 0;
+                                at<int16_t>(p1 + 160) = 6;
+                                at<float>(p1 + 184) = at<float>(at<int32_t>(p2 + 308) + 4);
+                                slot::iosGetRandom(x43, nd, 0x136c040u);
+                                x44 = fin(x43) * 7.5f;
+                                at<float>(p1 + 188) = x44 + x44 - 7.5f;
+                                q3 = at<q128>(at<int32_t>(p2 + 308));
+                                at<q128>(fr + 80) = q3;
+                                at<float>(fr + 84) = fin(at<float>(fr + 84)) + 5e+01f;
+                                n53 = at<int32_t>(p1 + 144);
+                                if (n53 == 0)
+                                {
+                                    at<int32_t>(p1 + 144) = 0;
+                                    w12 = q3.hi;
+                                }
+                                else if (at<int32_t>(p1 + 156) != 0)
+                                {
+                                    at<int32_t>(p1 + 144) = 0;
+                                    w12 = q3.hi;
+                                }
+                                else
+                                {
+                                    vu.hset(2, q3.hi);
+                                    slot::isysRequestDeleteObj(n53, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x136c098u);
+                                    w12 = vu.hget(2);
+                                    at<int32_t>(p1 + 144) = 0;
+                                }
+                                at<int32_t>(p1 + 156) = 0;
+                                n54 = at<int32_t>(p2 + 308);
+                                vu.hset(2, w12);
+                                tick(8);
+                                n55 = gamecore_sub_0136E6B0(fr + 16, fr + 80, n54, g::a_014658b0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
+                                x3 = vu.get(39);
+                                w2 = vu.hget(3);
+                                if (n55 != 0)
+                                {
+                                    slot::GetGeometryPointerPosition(fr + 96, fr + 16, fr, xd, nd, 0x136c0d0u);
+                                    x3 = vu.get(39);
+                                    w2 = vu.hget(3);
+                                    at<float>(p1 + 180) = at<float>(fr + 100);
+                                    goto L_136c0e8;
+                                }
+                                n56 = 8;
+                            }
+                            else
+                            {
+                                n57 = slot::SCRGetFirstObj(g::a_01465900, n19, n20, 21364736, n21, n22, n23, fr, xd, nd, 0x136bfc8u);
+                                w2 = vu.hget(3);
+                                tick(8);
+                                getArrowInfo(n57, 0, fr);
+                                n56 = 9;
+                            }
+                            at<int16_t>(p1 + 160) = n56;
+L_136c0e8:;
+                            n52 = at<int32_t>(p1 + 148);
+L_136c0ec:;
+                            tick(8);
+                            gamecore_sub_0136E508(n52, p1, fr);
+                            x4 = vu.get(41);
+                            x5 = vu.get(42);
+                            tick(8);
+                            gamecore_sub_0136E618(p1, fr);
+                            x1 = vu.get(31);
+                            x2 = vu.get(35);
+                            w1 = vu.hget(2);
+                            n58 = at<int16_t>(p1 + 166);
+                            goto L_136c100;
+                        }
+                        case 1:
+                        {
+                            x45 = at<float>(p1 + 152);
+                            x46 = g::f32_014657d0;
+                            x47 = 3.0f;
+                            goto L_136c12c;
+                        }
+                        case 2: case 5:
+                        {
+                            at<float>(p1 + 152) = fin(at<float>(p1 + 152)) + fin(g::f32_014657d0);
+                            vu.hset(2, w1);
+                            vu.hset(3, w2);
+                            vu.set(31, x1);
+                            vu.set(35, x2);
+                            vu.set(39, x3);
+                            vu.set(41, x4);
+                            vu.set(42, x5);
+                            tick(8);
+                            gamecore_sub_0136DA78(p1, fr);
+                            x1 = vu.get(31);
+                            x2 = vu.get(35);
+                            x3 = vu.get(39);
+                            x4 = vu.get(41);
+                            x5 = vu.get(42);
+                            w1 = vu.hget(2);
+                            w2 = vu.hget(3);
+                            p12 = slot::GetLayoutClass(at<int32_t>(p1 + 148), fr, xd, nd, 0x136caecu);
+                            if (at<int32_t>(p12 + 292) != 0)
+                                x48 = at<float>(p1 + 152);
+                            else
+                            {
+                                n59 = at<int32_t>(p1 + 144);
+                                if (n59 == 0)
+                                    goto L_136cb68;
+                                p13 = slot::GetLayoutClass(n59, fr, xd, nd, 0x136cb0cu);
+                                if (at<int32_t>(p13 + 292) == 0)
+                                    goto L_136cb68;
+                                x48 = at<float>(p1 + 152);
+                            }
+                            if (1.8e+02f > fin(x48))
+                            {
+                                n5 = at<int32_t>(fr + 132);
+                                goto L_136cb7c;
+                            }
+                            n60 = at<int32_t>(p1 + 144);
+                            at<int16_t>(p1 + 160) = 8;
+                            at<int32_t>(p1 + 152) = 0;
+                            if (n60 != 0)
+                            {
+                                if (at<int32_t>(p1 + 156) != 0)
+                                {
+                                    at<int32_t>(p1 + 156) = 0;
+                                    goto L_136cb5c;
+                                }
+                                slot::isysRequestDeleteObj(n60, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x136cb58u);
+                                w1 = vu.hget(2);
+                                w2 = vu.hget(3);
+                                x1 = vu.get(31);
+                                x2 = vu.get(35);
+                                x3 = vu.get(39);
+                                x4 = vu.get(41);
+                                x5 = vu.get(42);
+                            }
+                            at<int32_t>(p1 + 156) = 0;
+L_136cb5c:;
+                            at<int32_t>(p1 + 144) = 0;
+                            goto L_136cb78;
+                        }
+                        case 3: case 7:
+                        {
+                            goto L_136cb78;
+                        }
+                        case 4:
+                        {
+                            x45 = at<float>(p1 + 152);
+                            x46 = g::f32_014657d0;
+                            x47 = 3e+01f;
+                            goto L_136c12c;
+                        }
+                        case 6:
+                        {
+                            x49 = at<float>(p1 + 180);
+                            at<float>(p1 + 152) = fin(at<float>(p1 + 152)) + fin(g::f32_014657d0);
+                            if (fin(at<float>(at<int32_t>(p2 + 308) + 4)) >= fin(x49))
+                            {
+                                n61 = at<int16_t>(p1 + 168);
+                                if (n61 != 0)
+                                    x50 = at<float>(p1 + 152);
+                                else
+                                {
+                                    n62 = at<int32_t>(p1 + 148);
+                                    vu.hset(2, w1);
+                                    vu.hset(3, w2);
+                                    tick(8);
+                                    EnableArrowWater(n62);
+                                    at<int16_t>(p1 + 168) = 1;
+                                    x50 = at<float>(p1 + 152);
+                                }
+                            }
+                            else
+                            {
+                                vu.hset(2, w1);
+                                vu.hset(3, w2);
+                                tick(8);
+                                gamecore_sub_0136E5F8(p1, fr);
+                                w13 = vu.hget(8);
+                                p14 = at<int32_t>(p2 + 308);
+                                at<float>(p14 + 4) = fin(at<float>(p14 + 4)) + fin(g::f32_014657d0) * 0.5f;
+                                p15 = at<int32_t>(p2 + 308);
+                                x51 = at<float>(p1 + 180);
+                                if (!(fin(x51) < fin(at<float>(p15 + 4))))
+                                    x52 = g::f32_014657d0;
+                                else
+                                {
+                                    at<float>(p15 + 4) = x51;
+                                    x52 = g::f32_014657d0;
+                                    p15 = at<int32_t>(p2 + 308);
+                                    x51 = at<float>(p1 + 180);
+                                }
+                                x53 = fin(x51);
+                                p16 = at<int32_t>(p2 + 316);
+                                x54 = fdiv(x53 - fin(at<float>(p15 + 4)), x53 - fin(at<float>(p1 + 184)));
+                                slot::SetQuaternionByAxisRotateVWithNoRegularize(fr + 16, 0 - (toint(fdiv(fin(at<float>(p1 + 188)) * fin(x52) * 32768.0f, 1.8e+02f)) << 16) >> 16, g::a_001e0fb0, fr, xd, nd, 0x136c230u);
+                                x55 = fin(at<float>(p16));
+                                x56 = fin(at<float>(p16 + 4));
+                                x57 = fin(at<float>(p16 + 8));
+                                x58 = fin(at<float>(p16 + 12));
+                                p17 = fr + 16;
+                                x59 = fin(at<float>(p17));
+                                x60 = fin(at<float>(p17 + 4));
+                                x61 = fin(at<float>(p17 + 8));
+                                x62 = fin(at<float>(p17 + 12));
+                                at<float>(p16) = vuadd(vuadd(vumul(x59, x58), vumul(x55, x62)), vusub(vumul(x60, x57), vumul(x56, x61)));
+                                at<float>(p16 + 4) = vuadd(vuadd(vumul(x60, x58), vumul(x56, x62)), vusub(vumul(x61, x55), vumul(x57, x59)));
+                                at<float>(p16 + 8) = vuadd(vuadd(vumul(x61, x58), vumul(x57, x62)), vusub(vumul(x59, x56), vumul(x55, x60)));
+                                at<float>(p16 + 12) = vusub(vumul(x58, x62), vuadd(vuadd(vumul(x55, x59), vumul(x56, x60)), vumul(x57, x61)));
+                                tick(8);
+                                GetStabYRotQuaternion(fr + 96, at<int32_t>(p2 + 316), fr);
+                                p18 = at<int32_t>(p2 + 316);
+                                q4 = at<q128>(fr + 96);
+                                at<q128>(fr + 32) = q4;
+                                p19 = fr + 32;
+                                x63 = vumul(fin(at<float>(p18 + 4)), fin(at<float>(p19 + 4)));
+                                x64 = vumul(fin(at<float>(p18 + 8)), fin(at<float>(p19 + 8)));
+                                x65 = vumul(fin(at<float>(p18 + 12)), fin(at<float>(p19 + 12)));
+                                at<float>(fr + 136) = asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(vumul(fin(at<float>(p18)), fin(at<float>(p19))), x63), x64), x65)) | 0));
+                                if (at<int32_t>(fr + 136) < 0)
+                                {
+                                    p20 = fr + 32;
+                                    x66 = at<float>(p20 + 4);
+                                    x67 = at<float>(p20 + 8);
+                                    x68 = at<float>(p20 + 12);
+                                    p21 = fr + 32;
+                                    at<float>(p21) = vumul(fin(at<float>(p20)), -1.0f);
+                                    at<float>(p21 + 4) = vumul(fin(x66), -1.0f);
+                                    at<float>(p21 + 8) = vumul(fin(x67), -1.0f);
+                                    at<float>(p21 + 12) = vumul(fin(x68), -1.0f);
+                                }
+                                x69 = at<float>(p18 + 4);
+                                x70 = at<float>(p18 + 8);
+                                p22 = fr + 32;
+                                x71 = at<float>(p22 + 4);
+                                x72 = at<float>(p22 + 8);
+                                x73 = vusub(1.0f, x54);
+                                x3 = vuadd(vumul(fin(at<float>(p18 + 12)), x54), vumul(fin(at<float>(p22 + 12)), x73));
+                                at<float>(p18) = vuadd(vumul(fin(at<float>(p18)), x54), vumul(fin(at<float>(p22)), x73));
+                                at<float>(p18 + 4) = vuadd(vumul(fin(x69), x54), vumul(fin(x71), x73));
+                                at<float>(p18 + 8) = vuadd(vumul(fin(x70), x54), vumul(fin(x72), x73));
+                                at<float>(p18 + 12) = x3;
+                                x74 = fin(at<float>(p18));
+                                x75 = fin(at<float>(p18 + 4));
+                                x76 = fin(at<float>(p18 + 8));
+                                x77 = fin(at<float>(p18 + 12));
+                                x78 = vursqrt(1.0f, vuadd(vuadd(vuadd(vumul(x74, x74), vumul(x75, x75)), vumul(x76, x76)), vumul(x77, x77)));
+                                at<float>(p18) = vumul(x74, x78);
+                                at<float>(p18 + 4) = vumul(x75, x78);
+                                at<float>(p18 + 8) = vumul(x76, x78);
+                                at<float>(p18 + 12) = vumul(x77, x78);
+                                p23 = at<int32_t>(p2 + 308);
+                                p24 = at<int32_t>(p2 + 344);
+                                p25 = at<int32_t>(p2 + 316);
+                                x79 = vuadd(0.0f, 1.0f);
+                                x80 = vuadd(0.0f, 1.0f);
+                                x81 = vuadd(0.0f, 1.0f);
+                                x82 = fin(at<float>(p25 + 12));
+                                x83 = vumul(fin(at<float>(p25 + 4)), x81);
+                                x84 = vumul(fin(at<float>(p25 + 8)), x79);
+                                x85 = vumul(fin(at<float>(p25)), x80);
+                                x86 = vuadd(x83, vumul(0.0f, 0.0f));
+                                x87 = vuadd(x84, vumul(0.0f, 0.0f));
+                                x88 = vuadd(x85, vumul(0.0f, 0.0f));
+                                x89 = vuadd(x83, vumul(x86, x79));
+                                x4 = vuadd(x84, vumul(x87, x80));
+                                x5 = vuadd(x85, vumul(x88, x81));
+                                x90 = vumul(x86, x89);
+                                x91 = vumul(x87, x4);
+                                x92 = vumul(x88, x5);
+                                x93 = vumul(x87, x5);
+                                x94 = vumul(x88, x89);
+                                x95 = vumul(x86, x4);
+                                at<float>(p24) = vusub(x79, vuadd(vumul(x91, x81), vumul(x90, x79)));
+                                at<float>(p24 + 4) = vusub(x94, vumul(x4, x82));
+                                at<float>(p24 + 8) = vuadd(vumul(vuadd(x93, vumul(x89, x82)), x80), vumul(0.0f, 0.0f));
+                                at<float>(p24 + 12) = 0.0f;
+                                at<float>(p24 + 16) = vuadd(vumul(vuadd(x94, vumul(x4, x82)), x81), vumul(0.0f, 0.0f));
+                                at<float>(p24 + 20) = vusub(x80, vuadd(vumul(x92, x79), vumul(x91, x80)));
+                                at<float>(p24 + 24) = vusub(x95, vumul(x5, x82));
+                                at<float>(p24 + 28) = 0.0f;
+                                at<float>(p24 + 32) = vusub(x93, vumul(x89, x82));
+                                at<float>(p24 + 36) = vuadd(vumul(vuadd(x95, vumul(x5, x82)), x79), vumul(0.0f, 0.0f));
+                                at<float>(p24 + 40) = vusub(x81, vuadd(vumul(x90, x80), vumul(x92, x81)));
+                                at<float>(p24 + 44) = 0.0f;
+                                x96 = at<float>(p23 + 4);
+                                x97 = at<float>(p23 + 8);
+                                at<float>(p24 + 48) = at<float>(p23);
+                                at<float>(p24 + 52) = x96;
+                                at<float>(p24 + 56) = x97;
+                                at<float>(p24 + 60) = 1.0f;
+                                vu.hset(2, (uint64_t)(uint32_t)asint(x64) | sx64(asint(x65)) << 32);
+                                vu.hset(3, q4.hi);
+                                vu.set(31, asfloat((uint32_t)(w13 >> 32)));
+                                vu.set(35, x73);
+                                tick(8);
+                                gamecore_sub_0136E618(p1, fr);
+                                x1 = vu.get(31);
+                                x2 = vu.get(35);
+                                w1 = vu.hget(2);
+                                x50 = at<float>(p1 + 152);
+                                w2 = q4.hi;
+                            }
+                            x98 = 1.8e+02f;
+                            goto L_136c3d4;
+                        }
+                        case 8:
+                        {
+                            goto L_136c3e8;
+                        }
+                        case 9:
+                        {
+                            vu.hset(2, w1);
+                            vu.hset(3, w2);
+                            vu.set(31, x1);
+                            vu.set(35, x2);
+                            vu.set(39, x3);
+                            vu.set(41, x4);
+                            vu.set(42, x5);
+                            tick(8);
+                            gamecore_sub_0136B5F8(p1, n63, n64, 21430272, n65, n66, n67, n68, x99, x100, x101, x102, x103, x104, x105, x106, fr);
+                            w1 = vu.hget(2);
+                            w2 = vu.hget(3);
+                            x1 = vu.get(31);
+                            x2 = vu.get(35);
+                            x3 = vu.get(39);
+                            x4 = vu.get(41);
+                            x5 = vu.get(42);
+                            goto L_136cb78;
+                        }
+                        default: __builtin_unreachable();
+                        }
+L_136c3d4:;
+                        if (x98 > fin(x50))
+                        {
+                            n5 = at<int32_t>(fr + 132);
+                            goto L_136cb7c;
+                        }
+                        goto L_136cb68;
+L_136c12c:;
+                        x107 = fin(x45) + fin(x46);
+                        at<float>(p1 + 152) = x107;
+                        if (x47 > x107)
+                            goto L_136cb78;
+L_136cb68:;
+                        at<int16_t>(p1 + 160) = 9;
+L_136cb78:;
+                        n5 = at<int32_t>(fr + 132);
+                        goto L_136cb7c;
+                    }
+L_136c3e8:;
+                    n69 = at<int32_t>(p1 + 148);
+                    vu.hset(2, w1);
+                    vu.hset(3, w2);
+                    p26 = slot::GetLayoutClass(n69, fr, xd, nd, 0x136c3f0u);
+                    x108 = at<float>(p1 + 152);
+                    if (fin(x108) == 0.0f)
+                    {
+                        at<int32_t>(p1 + 172) = 0;
+                        p27 = slot::GetLayoutClass(at<int32_t>(p1 + 148), fr, xd, nd, 0x136c410u);
+                        if (at<int32_t>(p27 + 292) == 0)
+                        {
+                            at<float>(p1 + 32) = 0.0f;
+                            at<float>(p1 + 36) = 0.0f;
+                            at<float>(p1 + 40) = 0.0f;
+                            at<float>(p1 + 44) = 1.0f;
+                        }
+                        else
+                        {
+                            slot::GetGeometryPointerQuaternion(fr + 96, p1 + 80, fr, xd, nd, 0x136c42cu);
+                            tick(8);
+                            n70 = lib::memcmp(p1 + 32, fr + 96, 16);
+                            w1 = vu.hget(2);
+                            w2 = vu.hget(3);
+                            if (n70 == 0)
+                            {
+                                at<float>(p1 + 32) = 0.0f;
+                                at<float>(p1 + 36) = 0.0f;
+                                at<float>(p1 + 40) = 0.0f;
+                                at<float>(p1 + 44) = 1.0f;
+                            }
+                            else
+                            {
+                                at<int32_t>(p1 + 172) = 1;
+                                slot::DivQuaternion(p1 + 32, fr + 96, p1 + 32, fr, xd, nd, 0x136c460u);
+                                x109 = fin(at<float>(p1 + 32));
+                                x110 = fin(at<float>(p1 + 36));
+                                x111 = fin(at<float>(p1 + 40));
+                                x112 = fin(at<float>(p1 + 44));
+                                x113 = vursqrt(1.0f, vuadd(vuadd(vuadd(vumul(x109, x109), vumul(x110, x110)), vumul(x111, x111)), vumul(x112, x112)));
+                                at<float>(p1 + 32) = vumul(x109, x113);
+                                at<float>(p1 + 36) = vumul(x110, x113);
+                                at<float>(p1 + 40) = vumul(x111, x113);
+                                at<float>(p1 + 44) = vumul(x112, x113);
+                                tick(8);
+                                GetScaleQuaternion(p1 + 32, p1 + 32, g::f32_014657d4, fr);
+                                x114 = fin(at<float>(p1 + 32));
+                                x115 = fin(at<float>(p1 + 36));
+                                x116 = fin(at<float>(p1 + 40));
+                                x117 = fin(at<float>(p1 + 44));
+                                x118 = vursqrt(1.0f, vuadd(vuadd(vuadd(vumul(x114, x114), vumul(x115, x115)), vumul(x116, x116)), vumul(x117, x117)));
+                                at<float>(p1 + 32) = vumul(x114, x118);
+                                at<float>(p1 + 36) = vumul(x115, x118);
+                                at<float>(p1 + 40) = vumul(x116, x118);
+                                at<float>(p1 + 44) = vumul(x117, x118);
+                                tick(8);
+                                GetLimitationQuaternion(p1 + 32, p1 + 32, 0.52359873f, fr, xd);
+                                w2 = vu.hget(3);
+                                slot::iosGetACosfExact(at<float>(p1 + 44), fr, x119, nd, 0x136c4dcu);
+                                x120 = fin(x119);
+                                if (fabs_(x120 + x120) < 0.26179937f)
+                                {
+                                    tick(8);
+                                    GetAdjustQuaternion(p1 + 32, p1 + 32, 0.26179937f, fr);
+                                }
+                            }
+                        }
+                        p28 = p26 + 48;
+                        x121 = fin(at<float>(p28));
+                        x122 = fin(at<float>(p28 + 4));
+                        x123 = fin(at<float>(p28 + 8));
+                        if (2e+01f >= vusqrt(vuadd(vuadd(vumul(1.0f, vumul(x121, x121)), vumul(1.0f, vumul(x122, x122))), vumul(1.0f, vumul(x123, x123)))))
+                        {
+                            p29 = p26 + 48;
+                            x124 = fin(at<float>(p29));
+                            x125 = fin(at<float>(p29 + 4));
+                            x126 = fin(at<float>(p29 + 8));
+                            if (vusqrt(vuadd(vuadd(vumul(1.0f, vumul(x124, x124)), vumul(1.0f, vumul(x125, x125))), vumul(1.0f, vumul(x126, x126)))) >= 2.0f)
+                                x108 = at<float>(p1 + 152);
+                            else
+                            {
+                                p30 = p26 + 48;
+                                x127 = fin(at<float>(p30));
+                                x128 = fin(at<float>(p30 + 4));
+                                x129 = fin(at<float>(p30 + 8));
+                                x130 = at<float>(p30 + 12);
+                                x131 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x127, x127)), vumul(1.0f, vumul(x128, x128))), vumul(1.0f, vumul(x129, x129))));
+                                p31 = p26 + 48;
+                                at<float>(p31) = vumul(x127, x131);
+                                at<float>(p31 + 4) = vumul(x128, x131);
+                                at<float>(p31 + 8) = vumul(x129, x131);
+                                at<float>(p31 + 12) = x130;
+                                p32 = p26 + 48;
+                                x132 = at<float>(p32 + 4);
+                                x133 = at<float>(p32 + 8);
+                                x134 = at<float>(p32 + 12);
+                                p33 = p26 + 48;
+                                at<float>(p33) = vumul(fin(at<float>(p32)), 2.0f);
+                                at<float>(p33 + 4) = vumul(fin(x132), 2.0f);
+                                at<float>(p33 + 8) = vumul(fin(x133), 2.0f);
+                                at<float>(p33 + 12) = x134;
+                                x108 = at<float>(p1 + 152);
+                            }
+                        }
+                        else
+                        {
+                            p34 = p26 + 48;
+                            x135 = fin(at<float>(p34));
+                            x136 = fin(at<float>(p34 + 4));
+                            x137 = fin(at<float>(p34 + 8));
+                            x138 = at<float>(p34 + 12);
+                            x139 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x135, x135)), vumul(1.0f, vumul(x136, x136))), vumul(1.0f, vumul(x137, x137))));
+                            p35 = p26 + 48;
+                            at<float>(p35) = vumul(x135, x139);
+                            at<float>(p35 + 4) = vumul(x136, x139);
+                            at<float>(p35 + 8) = vumul(x137, x139);
+                            at<float>(p35 + 12) = x138;
+                            p36 = p26 + 48;
+                            x140 = at<float>(p36 + 4);
+                            x141 = at<float>(p36 + 8);
+                            x142 = at<float>(p36 + 12);
+                            p37 = p26 + 48;
+                            at<float>(p37) = vumul(fin(at<float>(p36)), 2e+01f);
+                            at<float>(p37 + 4) = vumul(fin(x140), 2e+01f);
+                            at<float>(p37 + 8) = vumul(fin(x141), 2e+01f);
+                            at<float>(p37 + 12) = x142;
+                            x108 = at<float>(p1 + 152);
+                        }
+                    }
+                    at<float>(p1 + 152) = fin(x108) + fin(g::f32_014657d0);
+                    vu.hset(2, w1);
+                    vu.hset(3, w2);
+                    tick(8);
+                    gamecore_sub_0136E5F8(p1, fr);
+                    w14 = vu.hget(8);
+                    slot::getValueInterp(at<float>(p26 + 48), 0.0f, 1e+01f, g::f32_014657d0, fr, x143, nd, 0x136c65cu);
+                    x144 = at<float>(p26 + 52);
+                    at<float>(p26 + 48) = x143;
+                    slot::getValueInterp(x144, -15.0f, 2.0f, g::f32_014657d0, fr, x145, nd, 0x136c67cu);
+                    x146 = at<float>(p26 + 56);
+                    at<float>(p26 + 52) = x145;
+                    slot::getValueInterp(x146, 0.0f, 1e+01f, g::f32_014657d0, fr, x147, nd, 0x136c694u);
+                    at<float>(p26 + 56) = x147;
+                    x148 = fin(g::f32_014657d0);
+                    p38 = p26 + 48;
+                    x149 = at<float>(p38 + 4);
+                    x150 = at<float>(p38 + 8);
+                    x151 = at<float>(p38 + 12);
+                    at<float>(fr + 96) = vumul(fin(at<float>(p38)), x148);
+                    at<float>(fr + 100) = vumul(fin(x149), x148);
+                    at<float>(fr + 104) = vumul(fin(x150), x148);
+                    at<float>(fr + 108) = x151;
+                    p39 = at<int32_t>(p26 + 308);
+                    x152 = at<float>(p39 + 4);
+                    x153 = at<float>(p39 + 8);
+                    x154 = at<float>(p39 + 12);
+                    x155 = at<float>(fr + 100);
+                    x156 = at<float>(fr + 104);
+                    at<float>(p39) = vuadd(fin(at<float>(p39)), fin(at<float>(fr + 96)));
+                    at<float>(p39 + 4) = vuadd(fin(x152), fin(x155));
+                    at<float>(p39 + 8) = vuadd(fin(x153), fin(x156));
+                    at<float>(p39 + 12) = x154;
+                    if (at<int32_t>(p1 + 172) == 0)
+                    {
+                        w15 = g::u64_01468388;
+                        at<uint64_t>(fr + 64) = g::u64_01468380;
+                        at<uint64_t>(fr + 72) = w15;
+                        p40 = at<int32_t>(p26 + 316);
+                        x157 = fin(at<float>(p40));
+                        x158 = fin(at<float>(p40 + 4));
+                        x159 = fin(at<float>(p40 + 8));
+                        x160 = fin(at<float>(p40 + 12));
+                        x161 = vumul(x157, x160);
+                        x162 = vuadd(1.0f, 1.0f);
+                        at<float>(fr + 48) = vumul(vusub(vumul(x159, x157), vumul(x160, x158)), x162);
+                        at<float>(fr + 52) = vumul(vuadd(vumul(x159, x158), x161), x162);
+                        at<float>(fr + 56) = vuadd(vumul(vusub(vusub(0.0f, vumul(x157, x157)), vumul(x158, x158)), x162), 1.0f);
+                        at<float>(fr + 60) = vusub(1.0f, 1.0f);
+                        vu.set(31, x161);
+                        slot::GetDifferencialQuaternionWithNoRegularize(fr + 32, fr + 64, fr + 48, g::a_001e0fa0, fr, xd, nd, 0x136c8f8u);
+                        p41 = at<int32_t>(p26 + 316);
+                        p42 = fr + 32;
+                        x163 = fin(at<float>(p42));
+                        x164 = fin(at<float>(p42 + 4));
+                        x165 = fin(at<float>(p42 + 8));
+                        x166 = fin(at<float>(p42 + 12));
+                        x167 = fin(at<float>(p41));
+                        x168 = fin(at<float>(p41 + 4));
+                        x169 = fin(at<float>(p41 + 8));
+                        x170 = fin(at<float>(p41 + 12));
+                        p43 = fr + 32;
+                        at<float>(p43) = vuadd(vuadd(vumul(x167, x166), vumul(x163, x170)), vusub(vumul(x168, x165), vumul(x164, x169)));
+                        at<float>(p43 + 4) = vuadd(vuadd(vumul(x168, x166), vumul(x164, x170)), vusub(vumul(x169, x163), vumul(x165, x167)));
+                        at<float>(p43 + 8) = vuadd(vuadd(vumul(x169, x166), vumul(x165, x170)), vusub(vumul(x167, x164), vumul(x163, x168)));
+                        at<float>(p43 + 12) = vusub(vumul(x166, x170), vuadd(vuadd(vumul(x163, x167), vumul(x164, x168)), vumul(x165, x169)));
+                        p44 = fr + 32;
+                        x171 = fin(at<float>(p44));
+                        x172 = fin(at<float>(p44 + 4));
+                        x173 = fin(at<float>(p44 + 8));
+                        x174 = fin(at<float>(p44 + 12));
+                        x175 = vursqrt(1.0f, vuadd(vuadd(vuadd(vumul(x171, x171), vumul(x172, x172)), vumul(x173, x173)), vumul(x174, x174)));
+                        p45 = fr + 32;
+                        at<float>(p45) = vumul(x171, x175);
+                        at<float>(p45 + 4) = vumul(x172, x175);
+                        at<float>(p45 + 8) = vumul(x173, x175);
+                        at<float>(p45 + 12) = vumul(x174, x175);
+                        x176 = g::f32_014657d0;
+                        x177 = fin(getRatioFromInterp(1.0f, x176));
+                        p46 = at<int32_t>(p26 + 316);
+                        q5 = at<q128>(p46);
+                        at<q128>(fr + 112) = q5;
+                        p47 = fr + 32;
+                        x178 = vumul(fin(at<float>(p47 + 4)), fin(at<float>(fr + 116)));
+                        x179 = vumul(fin(at<float>(p47 + 8)), fin(at<float>(fr + 120)));
+                        x180 = vumul(fin(at<float>(p47 + 12)), fin(at<float>(fr + 124)));
+                        at<float>(fr + 148) = asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(vumul(fin(at<float>(p47)), fin(at<float>(fr + 112))), x178), x179), x180)) | 0));
+                        if (at<int32_t>(fr + 148) < 0)
+                        {
+                            x181 = at<float>(fr + 116);
+                            x182 = at<float>(fr + 120);
+                            x183 = at<float>(fr + 124);
+                            at<float>(fr + 112) = vumul(fin(at<float>(fr + 112)), -1.0f);
+                            at<float>(fr + 116) = vumul(fin(x181), -1.0f);
+                            at<float>(fr + 120) = vumul(fin(x182), -1.0f);
+                            at<float>(fr + 124) = vumul(fin(x183), -1.0f);
+                        }
+                        p48 = fr + 32;
+                        x184 = at<float>(p48 + 4);
+                        x185 = at<float>(p48 + 8);
+                        p49 = fr + 112;
+                        x186 = at<float>(p49 + 4);
+                        x187 = at<float>(p49 + 8);
+                        x188 = vusub(1.0f, x177);
+                        x3 = vuadd(vumul(fin(at<float>(p48 + 12)), x177), vumul(fin(at<float>(p49 + 12)), x188));
+                        at<float>(p46) = vuadd(vumul(fin(at<float>(p48)), x177), vumul(fin(at<float>(p49)), x188));
+                        at<float>(p46 + 4) = vuadd(vumul(fin(x184), x177), vumul(fin(x186), x188));
+                        at<float>(p46 + 8) = vuadd(vumul(fin(x185), x177), vumul(fin(x187), x188));
+                        at<float>(p46 + 12) = x3;
+                        x189 = fin(at<float>(p46));
+                        x190 = fin(at<float>(p46 + 4));
+                        x191 = fin(at<float>(p46 + 8));
+                        x192 = fin(at<float>(p46 + 12));
+                        x193 = vursqrt(1.0f, vuadd(vuadd(vuadd(vumul(x189, x189), vumul(x190, x190)), vumul(x191, x191)), vumul(x192, x192)));
+                        at<float>(p46) = vumul(x189, x193);
+                        at<float>(p46 + 4) = vumul(x190, x193);
+                        at<float>(p46 + 8) = vumul(x191, x193);
+                        at<float>(p46 + 12) = vumul(x192, x193);
+                        n71 = at<int32_t>(p26 + 308);
+                        w16 = (uint64_t)(uint32_t)asint(x179) | sx64(asint(x180)) << 32;
+                        w2 = q5.hi;
+                        x194 = asfloat((uint32_t)(w14 >> 32));
+                    }
+                    else
+                    {
+                        x195 = g::f32_014657d0;
+                        x196 = fin(getRatioFromInterp(5.0f, x195));
+                        q6 = at<q128>(p1 + 32);
+                        at<q128>(fr + 32) = q6;
+                        p50 = fr + 32;
+                        x197 = vumul(fin(g::f32_001e0f44), fin(at<float>(p50 + 4)));
+                        at<float>(fr + 140) = asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(vumul(fin(g::f32_001e0f40), fin(at<float>(p50))), x197), vumul(fin(g::f32_001e0f48), fin(at<float>(p50 + 8)))), vumul(fin(g::f32_001e0f4c), fin(at<float>(p50 + 12))))) | 0));
+                        if (at<int32_t>(fr + 140) < 0)
+                        {
+                            p51 = fr + 32;
+                            x198 = at<float>(p51 + 4);
+                            x199 = at<float>(p51 + 8);
+                            x200 = at<float>(p51 + 12);
+                            p52 = fr + 32;
+                            at<float>(p52) = vumul(fin(at<float>(p51)), -1.0f);
+                            at<float>(p52 + 4) = vumul(fin(x198), -1.0f);
+                            at<float>(p52 + 8) = vumul(fin(x199), -1.0f);
+                            at<float>(p52 + 12) = vumul(fin(x200), -1.0f);
+                        }
+                        p53 = g::a_001e0f40;
+                        x201 = at<float>(p53 + 4);
+                        x202 = at<float>(p53 + 8);
+                        x203 = at<float>(p53 + 12);
+                        p54 = fr + 32;
+                        x204 = at<float>(p54 + 4);
+                        x205 = at<float>(p54 + 8);
+                        x206 = at<float>(p54 + 12);
+                        x207 = vusub(1.0f, x196);
+                        p55 = p1 + 32;
+                        at<float>(p55) = vuadd(vumul(fin(at<float>(p53)), x196), vumul(fin(at<float>(p54)), x207));
+                        at<float>(p55 + 4) = vuadd(vumul(fin(x201), x196), vumul(fin(x204), x207));
+                        at<float>(p55 + 8) = vuadd(vumul(fin(x202), x196), vumul(fin(x205), x207));
+                        at<float>(p55 + 12) = vuadd(vumul(fin(x203), x196), vumul(fin(x206), x207));
+                        p56 = p1 + 32;
+                        x208 = fin(at<float>(p56));
+                        x209 = fin(at<float>(p56 + 4));
+                        x210 = fin(at<float>(p56 + 8));
+                        x211 = fin(at<float>(p56 + 12));
+                        x212 = vursqrt(1.0f, vuadd(vuadd(vuadd(vumul(x208, x208), vumul(x209, x209)), vumul(x210, x210)), vumul(x211, x211)));
+                        p57 = p1 + 32;
+                        at<float>(p57) = vumul(x208, x212);
+                        at<float>(p57 + 4) = vumul(x209, x212);
+                        at<float>(p57 + 8) = vumul(x210, x212);
+                        at<float>(p57 + 12) = vumul(x211, x212);
+                        x213 = fin(g::f32_014657d0);
+                        at<q128>(fr + 48) = at<q128>(g::a_001e0f40);
+                        p58 = p1 + 32;
+                        x214 = vumul(fin(at<float>(p58 + 4)), fin(at<float>(fr + 52)));
+                        x215 = vumul(fin(at<float>(p58 + 8)), fin(at<float>(fr + 56)));
+                        x216 = vumul(fin(at<float>(p58 + 12)), fin(at<float>(fr + 60)));
+                        at<float>(fr + 144) = asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(vumul(fin(at<float>(p58)), fin(at<float>(fr + 48))), x214), x215), x216)) | 0));
+                        if (at<int32_t>(fr + 144) < 0)
+                        {
+                            x217 = at<float>(fr + 52);
+                            x218 = at<float>(fr + 56);
+                            x219 = at<float>(fr + 60);
+                            at<float>(fr + 48) = vumul(fin(at<float>(fr + 48)), -1.0f);
+                            at<float>(fr + 52) = vumul(fin(x217), -1.0f);
+                            at<float>(fr + 56) = vumul(fin(x218), -1.0f);
+                            at<float>(fr + 60) = vumul(fin(x219), -1.0f);
+                        }
+                        p59 = p1 + 32;
+                        x220 = at<float>(p59 + 4);
+                        x221 = at<float>(p59 + 8);
+                        p60 = fr + 48;
+                        x222 = at<float>(p60 + 4);
+                        x223 = at<float>(p60 + 8);
+                        x188 = vusub(1.0f, x213);
+                        x3 = vuadd(vumul(fin(at<float>(p59 + 12)), x213), vumul(fin(at<float>(p60 + 12)), x188));
+                        p61 = fr + 16;
+                        at<float>(p61) = vuadd(vumul(fin(at<float>(p59)), x213), vumul(fin(at<float>(p60)), x188));
+                        at<float>(p61 + 4) = vuadd(vumul(fin(x220), x213), vumul(fin(x222), x188));
+                        at<float>(p61 + 8) = vuadd(vumul(fin(x221), x213), vumul(fin(x223), x188));
+                        at<float>(p61 + 12) = x3;
+                        p62 = fr + 16;
+                        x224 = fin(at<float>(p62));
+                        x225 = fin(at<float>(p62 + 4));
+                        x226 = fin(at<float>(p62 + 8));
+                        x227 = fin(at<float>(p62 + 12));
+                        x228 = vursqrt(1.0f, vuadd(vuadd(vuadd(vumul(x224, x224), vumul(x225, x225)), vumul(x226, x226)), vumul(x227, x227)));
+                        p63 = fr + 16;
+                        at<float>(p63) = vumul(x224, x228);
+                        at<float>(p63 + 4) = vumul(x225, x228);
+                        at<float>(p63 + 8) = vumul(x226, x228);
+                        at<float>(p63 + 12) = vumul(x227, x228);
+                        p64 = at<int32_t>(p26 + 316);
+                        x229 = fin(at<float>(p64));
+                        x230 = fin(at<float>(p64 + 4));
+                        x231 = fin(at<float>(p64 + 8));
+                        x232 = fin(at<float>(p64 + 12));
+                        p65 = p1 + 32;
+                        x233 = fin(at<float>(p65));
+                        x234 = fin(at<float>(p65 + 4));
+                        x235 = fin(at<float>(p65 + 8));
+                        x236 = fin(at<float>(p65 + 12));
+                        at<float>(p64) = vuadd(vuadd(vumul(x233, x232), vumul(x229, x236)), vusub(vumul(x234, x231), vumul(x230, x235)));
+                        at<float>(p64 + 4) = vuadd(vuadd(vumul(x234, x232), vumul(x230, x236)), vusub(vumul(x235, x229), vumul(x231, x233)));
+                        at<float>(p64 + 8) = vuadd(vuadd(vumul(x235, x232), vumul(x231, x236)), vusub(vumul(x233, x230), vumul(x229, x234)));
+                        at<float>(p64 + 12) = vusub(vumul(x232, x236), vuadd(vuadd(vumul(x229, x233), vumul(x230, x234)), vumul(x231, x235)));
+                        n71 = at<int32_t>(p26 + 308);
+                        w16 = (uint64_t)(uint32_t)asint(x215) | sx64(asint(x216)) << 32;
+                        w2 = q6.hi;
+                        x194 = asfloat((uint32_t)(w14 >> 32));
+                    }
+                    p66 = at<int32_t>(p26 + 344);
+                    p67 = at<int32_t>(p26 + 316);
+                    x237 = vuadd(0.0f, 1.0f);
+                    x238 = vuadd(0.0f, 1.0f);
+                    x239 = vuadd(0.0f, 1.0f);
+                    x240 = fin(at<float>(p67 + 12));
+                    x241 = vumul(fin(at<float>(p67 + 4)), x239);
+                    x242 = vumul(fin(at<float>(p67 + 8)), x237);
+                    x243 = vumul(fin(at<float>(p67)), x238);
+                    x244 = vuadd(x241, vumul(0.0f, 0.0f));
+                    x245 = vuadd(x242, vumul(0.0f, 0.0f));
+                    x246 = vuadd(x243, vumul(0.0f, 0.0f));
+                    x247 = vuadd(x241, vumul(x244, x237));
+                    x4 = vuadd(x242, vumul(x245, x238));
+                    x5 = vuadd(x243, vumul(x246, x239));
+                    x248 = vumul(x244, x247);
+                    x249 = vumul(x245, x4);
+                    x250 = vumul(x246, x5);
+                    x251 = vumul(x245, x5);
+                    x252 = vumul(x246, x247);
+                    x253 = vumul(x244, x4);
+                    at<float>(p66) = vusub(x237, vuadd(vumul(x249, x239), vumul(x248, x237)));
+                    at<float>(p66 + 4) = vusub(x252, vumul(x4, x240));
+                    at<float>(p66 + 8) = vuadd(vumul(vuadd(x251, vumul(x247, x240)), x238), vumul(0.0f, 0.0f));
+                    at<float>(p66 + 12) = 0.0f;
+                    at<float>(p66 + 16) = vuadd(vumul(vuadd(x252, vumul(x4, x240)), x239), vumul(0.0f, 0.0f));
+                    at<float>(p66 + 20) = vusub(x238, vuadd(vumul(x250, x237), vumul(x249, x238)));
+                    at<float>(p66 + 24) = vusub(x253, vumul(x5, x240));
+                    at<float>(p66 + 28) = 0.0f;
+                    at<float>(p66 + 32) = vusub(x251, vumul(x247, x240));
+                    at<float>(p66 + 36) = vuadd(vumul(vuadd(x253, vumul(x5, x240)), x237), vumul(0.0f, 0.0f));
+                    at<float>(p66 + 40) = vusub(x239, vuadd(vumul(x248, x238), vumul(x250, x239)));
+                    at<float>(p66 + 44) = 0.0f;
+                    x254 = at<float>(n71 + 4);
+                    x255 = at<float>(n71 + 8);
+                    at<float>(p66 + 48) = at<float>(n71);
+                    at<float>(p66 + 52) = x254;
+                    at<float>(p66 + 56) = x255;
+                    at<float>(p66 + 60) = 1.0f;
+                    vu.hset(2, w16);
+                    vu.hset(3, w2);
+                    vu.set(31, x194);
+                    vu.set(35, x188);
+                    tick(8);
+                    gamecore_sub_0136E618(p1, fr);
+                    x1 = vu.get(31);
+                    x2 = vu.get(35);
+                    w1 = vu.hget(2);
+                    x98 = 5.0f;
+                    x50 = at<float>(p1 + 152);
+                    goto L_136c3d4;
+                }
+                n58 = at<int16_t>(p1 + 160);
+L_136c100:;
+                if (n58 != 0)
+                    n5 = at<int32_t>(fr + 132);
+                else
+                {
+                    vu.hset(2, w1);
+                    vu.hset(3, w2);
+                    tick(8);
+                    gamecore_sub_0136E4F8(p1);
+                    n5 = at<int32_t>(fr + 132);
+                }
+L_136cb7c:;
+                if (n5 == 0)
+                {
+                    w3 = w1;
+                    w4 = w2;
+                    x6 = x1;
+                    x7 = x2;
+                    x8 = x3;
+                    x9 = x4;
+                    x10 = x5;
+                    break;
+                }
+                p1 = n5;
+            }
+        }
+        vu.hset(2, w3);
+        vu.hset(3, w4);
+        vu.set(31, x6);
+        vu.set(35, x7);
+        vu.set(39, x8);
+        vu.set(41, x9);
+        vu.set(42, x10);
+        slot::scrRunM(1, fr, xd, nd, 0x136cb8cu);
+        x1 = vu.get(31);
+        x2 = vu.get(35);
+        x3 = vu.get(39);
+        x4 = vu.get(41);
+        x5 = vu.get(42);
+        w1 = vu.hget(2);
+        w2 = vu.hget(3);
+    }
+}
+
+// arrowManagerInit (0x136cb98)
+void arrowManagerInit(uint32_t sp)
+{
+    const uint32_t fr = sp - 272;
+    uint32_t nd{}, p1{}, p2{}, n3{}, n4{}, n5{};
+    float xd{};
+    int32_t n1{}, n2{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{};
+    slot::isysGetThisSubThread(xd, nd, 0x136cbccu);
+    slot::scrInit(xd, nd, 0x136cbd4u);
+    g::i32_011e56d0 = 0;
+    g::i32_011e56d4 = 0;
+    g::i32_011e56d8 = 0;
+    g::i32_011e56dc = 0;
+    g::i32_011e56e0 = 0;
+    g::i32_011e56e4 = 0;
+    p1 = 18760320;
+    n1 = 24;
+    for (;;)
+    {
+        tick(32);
+        if (p1 != 0)
+        {
+            p2 = g::i32_011e56e4;
+            if (p2 == 0)
+                g::i32_011e56e0 = p1;
+            else
+                at<int32_t>(p2 + 192) = p1;
+            at<int32_t>(p1 + 192) = 0;
+            g::i32_011e56e4 = p1;
+            at<int32_t>(18765532) = at<int32_t>(18765532) + 1;
+        }
+        if (n1 - 1 < 0)
+            break;
+        p1 += 208;
+        n1 -= 1;
+    }
+    n2 = at<int32_t>(linked<0x136cc40u, 0x136cc48u>());
+    at<int32_t>(fr + 132) = g::a_001e0fd0;
+    at<int32_t>(fr + 136) = g::a_001e0f40;
+    n3 = linkhi<0x136cc84u>();
+    at<int32_t>(fr + 172) = 1;
+    at<int32_t>(fr + 128) = 0;
+    n4 = linkhi<0x136cc94u>();
+    at<int32_t>(fr + 140) = 0;
+    n5 = linkhi<0x136cc9cu>();
+    at<int32_t>(fr + 160) = 0;
+    at<int32_t>(fr + 144) = 0;
+    at<int32_t>(fr + 148) = 0;
+    at<int32_t>(fr + 152) = 0;
+    at<int32_t>(fr + 156) = 1;
+    at<int32_t>(fr + 164) = 0;
+    at<int32_t>(fr + 168) = 0;
+    at<int32_t>(fr + 176) = 0;
+    at<int32_t>(fr + 180) = 0;
+    at<int32_t>(fr + 184) = 0;
+    tick(8);
+    setLayoutClassInitParam(fr, g::a_014683b8, n2, fr + 128, fr);
+    tick(8);
+    n6 = GetLayoutObjWorkSize(fr);
+    n7 = 0;
+    n8 = n6 + 633;
+    for (;;)
+    {
+        tick(32);
+        if (n7 == 0)
+            n9 = at<int32_t>(n3 + linklo<0x136ccdcu>());
+        else
+        {
+            n10 = at<int32_t>(n5 + linklo<0x136cce4u>());
+            if (n7 != 1)
+            {
+                tick(8);
+                setLayoutClassInitParam(fr, g::a_014683b8, n10, fr + 128, fr);
+                goto L_136cd20;
+            }
+            n9 = at<int32_t>(n4 + linklo<0x136cce8u>());
+        }
+        tick(8);
+        setLayoutClassInitParam(fr, g::a_014683b8, n9, fr + 128, fr);
+L_136cd20:;
+        tick(8);
+        n11 = GetLayoutObjWorkSize(fr);
+        n8 = n8 < n11 + 633 ? n11 + 633 : n8;
+        if (n7 + 1 >= 3)
+            break;
+        n7 += 1;
+    }
+    n12 = slot::iosCreatePartition(g::a_001e0c88, n8 * 27, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x136cd54u);
+    n13 = at<int32_t>(linked<0x136cd58u, 0x136cd60u>());
+    g::i32_014664b8 = n12;
+    tick(8);
+    n14 = _SCRSetupLWS(n13, 0, g::a_001e0f90, g::a_001e0f40, 0, fr, xd);
+    g::i32_011e56e8 = n14;
+    slot::_SCRStartLWS(n14, -1, 1, 0, fr, xd, nd, 0x136cd9cu);
+    slot::isysJumpSubThread(g::a_0136b710, 0, fr, xd, nd, 0x136cdacu);
+}
+
+// SCRSetupArrow1ByPlayer2 (0x136cde0)
+int32_t SCRSetupArrow1ByPlayer2(int32_t n1, gptr<S7385> p1, gptr<S1708> p2, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 256;
+    q128 q1{}, q2{};
+    uint32_t nd{}, p3{}, p4{}, p5{}, p6{}, p7{}, p8{}, p9{}, p10{}, p11{}, p12{}, p13{}, p14{}, p15{}, n23{}, p16{}, p17{}, p18{}, p19{};
+    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{};
+    int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n21{}, n17{}, n19{}, n20{}, n18{}, n22{}, n24{}, n25{}, n26{}, n27{}, n28{}, n29{}, n30{}, n31{}, n32{}, n33{};
+    uint64_t w1{};
+    q1 = p1->q_0000;
+    at<q128>(fr + 32) = q1;
+    vu.hset(2, q1.hi);
+    slot::GetQuaternionByAxisDirZY(fr, fr + 32, g::a_001e0fb0, fr, xd, nd, 0x136ce24u);
+    q2 = p2->q_0000;
+    at<q128>(fr + 16) = q2;
+    p3 = g::i32_011e56e0;
+    if (p3 != 0)
+    {
+        n2 = g::i32_011e56e0;
+        if (n2 == 0)
+            n3 = 0;
+        else
+        {
+            p4 = n2;
+            p5 = 0;
+            while (p4 != p3)
+            {
+                tick(32);
+                n4 = at<int32_t>(p4 + 192);
+                if (n4 == 0)
+                {
+                    n3 = 0;
+                    n5 = p4;
+                    goto L_136ceb8;
+                }
+                p5 = p4;
+                p4 = n4;
+            }
+            if (p5 != 0)
+            {
+                at<int32_t>(p5 + 192) = at<int32_t>(p3 + 192);
+                n2 = g::i32_011e56e0;
+            }
+            if (n2 != p3)
+                n6 = g::i32_011e56e4;
+            else
+            {
+                g::i32_011e56e0 = at<int32_t>(p3 + 192);
+                n6 = g::i32_011e56e4;
+            }
+            if (n6 == p3)
+                g::i32_011e56e4 = p5;
+            at<int32_t>(18765532) = at<int32_t>(18765532) - 1;
+            n3 = 1;
+            n5 = p5;
+        }
+L_136ceb8:;
+        if (n3 != 0)
+        {
+            if (p3 != 0)
+            {
+                p6 = g::i32_011e56d8;
+                if (p6 == 0)
+                    g::i32_011e56d4 = p3;
+                else
+                    at<int32_t>(p6 + 192) = p3;
+                at<int32_t>(p3 + 192) = 0;
+                g::i32_011e56d8 = p3;
+                at<int32_t>(18765520) = at<int32_t>(18765520) + 1;
+            }
+            n7 = p3;
+            goto L_136cefc;
+        }
+    }
+    n7 = 0;
+L_136cefc:;
+    if (n7 != 0)
+    {
+        p7 = n7;
+        w1 = q2.hi;
+    }
+    else
+    {
+        n8 = g::i32_011e56d4;
+        vu.hset(2, q2.hi);
+        tick(8);
+        gamecore_sub_0136B5F8(n8, n5, p3, 18743296, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
+        w1 = vu.hget(2);
+        p8 = g::i32_011e56e0;
+        if (p8 != 0)
+        {
+            n9 = g::i32_011e56e0;
+            if (n9 != 0)
+            {
+                p9 = n9;
+                p10 = 0;
+                while (p9 != p8)
+                {
+                    tick(32);
+                    n10 = at<int32_t>(p9 + 192);
+                    if (n10 == 0)
+                        goto L_136cf8c;
+                    p10 = p9;
+                    p9 = n10;
+                }
+                if (p10 != 0)
+                {
+                    at<int32_t>(p10 + 192) = at<int32_t>(p8 + 192);
+                    n9 = g::i32_011e56e0;
+                }
+                if (n9 != p8)
+                    n11 = g::i32_011e56e4;
+                else
+                {
+                    g::i32_011e56e0 = at<int32_t>(p8 + 192);
+                    n11 = g::i32_011e56e4;
+                }
+                if (n11 == p8)
+                    g::i32_011e56e4 = p10;
+                at<int32_t>(18765532) = at<int32_t>(18765532) - 1;
+                n12 = 1;
+                goto L_136cf90;
+            }
+L_136cf8c:;
+            n12 = 0;
+L_136cf90:;
+            if (n12 != 0)
+            {
+                if (p8 != 0)
+                {
+                    p11 = g::i32_011e56d8;
+                    if (p11 == 0)
+                        g::i32_011e56d4 = p8;
+                    else
+                        at<int32_t>(p11 + 192) = p8;
+                    at<int32_t>(p8 + 192) = 0;
+                    g::i32_011e56d8 = p8;
+                    at<int32_t>(18765520) = at<int32_t>(18765520) + 1;
+                }
+                n13 = p8;
+                goto L_136cfd4;
+            }
+        }
+        n13 = 0;
+L_136cfd4:;
+        p7 = n13;
+    }
+    at<int32_t>(fr + 52) = fr + 16;
+    at<int32_t>(fr + 92) = 1;
+    at<int32_t>(fr + 48) = 0;
+    at<int32_t>(fr + 56) = fr;
+    at<int32_t>(fr + 60) = 0;
+    at<int32_t>(fr + 80) = 0;
+    at<int32_t>(fr + 64) = 0;
+    at<int32_t>(fr + 68) = 0;
+    at<int32_t>(fr + 72) = 0;
+    at<int32_t>(fr + 76) = 1;
+    at<int32_t>(fr + 84) = 0;
+    at<int32_t>(fr + 88) = 0;
+    at<int32_t>(fr + 96) = 0;
+    at<int32_t>(fr + 100) = 0;
+    at<int32_t>(fr + 104) = 0;
+    if (n1 == 5)
+    {
+        n14 = g::i32_014664b8;
+        n15 = at<int32_t>(linked<0x136d0a4u, 0x136d0b0u>());
+    }
+    else if (n1 >= 6)
+    {
+        if (n1 == 6)
+        {
+            n14 = g::i32_014664b8;
+            n15 = at<int32_t>(linked<0x136d08cu, 0x136d09cu>());
+        }
+        else
+        {
+            if (n1 != 7)
+            {
+                n16 = at<int32_t>(p7 + 148);
+                goto L_136d0c8;
+            }
+            n14 = g::i32_014664b8;
+            n15 = at<int32_t>(linked<0x136d070u, 0x136d080u>());
+        }
+    }
+    else
+    {
+        if (n1 != 4)
+        {
+            n16 = at<int32_t>(p7 + 148);
+            goto L_136d0c8;
+        }
+        n14 = g::i32_014664b8;
+        n15 = at<int32_t>(linked<0x136d058u, 0x136d068u>());
+    }
+    vu.hset(2, w1);
+    tick(8);
+    n21 = initLayoutObj(g::a_014683b8, n14, n15, fr + 48, fr);
+    w1 = vu.hget(2);
+    at<int32_t>(p7 + 148) = n21;
+    n16 = at<int32_t>(p7 + 148);
+L_136d0c8:;
+    if (n16 != 0)
+    {
+        vu.hset(2, w1);
+        slot::isysAddGroupWithLinkParam(n16, g::a_014658d0, 0, 0, n17, n18, n19, n20, fr, xd, nd, 0x136d1a0u);
+        tick(8);
+        SetLayoutObjSubDispFunc(at<int32_t>(p7 + 148), g::a_0136d4b0, p7, fr);
+        p12 = slot::GetLayoutClass(at<int32_t>(p7 + 148), fr, xd, nd, 0x136d1bcu);
+        at<int32_t>(p7 + 72) = n1;
+        at<int16_t>(p7 + 170) = 1;
+        at<int32_t>(p7 + 76) = -1;
+        at<int32_t>(p7 + 64) = 0;
+        at<int16_t>(p7 + 160) = 0;
+        at<int16_t>(p7 + 162) = 1;
+        at<int32_t>(p7 + 156) = 0;
+        at<int16_t>(p7 + 164) = 0;
+        at<int16_t>(p7 + 166) = 0;
+        at<int32_t>(p7 + 180) = 0;
+        at<int32_t>(p7 + 184) = 0;
+        at<int32_t>(p7 + 188) = 0;
+        at<int16_t>(p7 + 168) = 0;
+        at<int32_t>(p7 + 152) = 0;
+        tick(8);
+        x1 = getNowPowerRatio();
+        if (1.0f >= fin(x1))
+        {
+            tick(8);
+            x2 = getNowPowerRatio();
+            tick(8);
+            x3 = getNowPowerRatio();
+            tick(8);
+            x4 = getNowPowerRatio();
+            at<float>(p7 + 176) = fin(x2) * fin(x3) * fin(x4);
+        }
+        else
+        {
+            tick(8);
+            x5 = getNowPowerRatio();
+            at<float>(p7 + 176) = x5;
+        }
+        tick(8);
+        resetAttackPower();
+        at<float>(p7 + 68) = 0.0f;
+        p13 = at<int32_t>(p12 + 316);
+        x6 = fin(at<float>(p13));
+        x7 = fin(at<float>(p13 + 4));
+        x8 = fin(at<float>(p13 + 8));
+        x9 = fin(at<float>(p13 + 12));
+        x10 = vumul(x6, x9);
+        x11 = vuadd(1.0f, 1.0f);
+        at<float>(fr + 112) = vumul(vusub(vumul(x8, x6), vumul(x9, x7)), x11);
+        at<float>(fr + 116) = vumul(vuadd(vumul(x8, x7), x10), x11);
+        at<float>(fr + 120) = vuadd(vumul(vusub(vusub(0.0f, vumul(x6, x6)), vumul(x7, x7)), x11), 1.0f);
+        at<float>(fr + 124) = vusub(1.0f, 1.0f);
+        n22 = at<int32_t>(p7 + 72);
+        if (n22 == 5)
+        {
+            p14 = at<int32_t>(linked<0x136d310u, 0x136d318u>());
+            p15 = at<int32_t>(linked<0x136d314u, 0x136d31cu>());
+        }
+        else
+        {
+            if (n22 >= 6)
+            {
+                if (n22 != 6)
+                {
+                    if (n22 == 7)
+                    {
+                        p14 = at<int32_t>(linked<0x136d2dcu, 0x136d304u>());
+                        p15 = at<int32_t>(linked<0x136d300u, 0x136d30cu>());
+                        goto L_136d320;
+                    }
+                    x12 = 0.0f;
+                    x13 = 0.0f;
+                    goto L_136d328;
+                }
+                n23 = linkhi<0x136d2e8u>();
+            }
+            else
+            {
+                if (n22 != 4)
+                {
+                    x12 = 0.0f;
+                    x13 = 0.0f;
+                    goto L_136d328;
+                }
+                n23 = linkhi<0x136d2c4u>();
+            }
+            p14 = at<int32_t>(n23 + linklo<0x136d2f0u>());
+            p15 = at<int32_t>(linked<0x136d2ecu, 0x136d2f8u>());
+        }
+L_136d320:;
+        x12 = at<float>(p14 + 4);
+        x13 = at<float>(p15 + 4);
+L_136d328:;
+        x14 = fin(x12);
+        if (x14 != 0.0f)
+            at<float>(p7 + 68) = fdiv(fin(x13), fdiv(x14, 3.6f));
+        x15 = fdiv(x14 * 1e+03f, 3.6e+03f);
+        p16 = fr + 112;
+        x16 = at<float>(p16 + 4);
+        x17 = at<float>(p16 + 8);
+        x18 = at<float>(p16 + 12);
+        at<float>(p7 + 48) = vumul(fin(at<float>(p16)), x15);
+        at<float>(p7 + 52) = vumul(fin(x16), x15);
+        at<float>(p7 + 56) = vumul(fin(x17), x15);
+        at<float>(p7 + 60) = x18;
+        tick(8);
+        SetGeometryPointerNodePosState(fr + 128, at<int32_t>(p7 + 148), 0, g::a_001e0f40, g::a_001e0fd0);
+        w1 = vu.hget(2);
+        at<int32_t>(p7 + 144) = 0;
+        n24 = at<int32_t>(p7 + 72);
+        if (n24 == 5)
+            n25 = at<int32_t>(linked<0x136d440u, 0x136d448u>());
+        else if (n24 >= 6)
+        {
+            if (n24 == 6)
+                n25 = at<int32_t>(linked<0x136d430u, 0x136d43cu>());
+            else
+            {
+                if (n24 != 7)
+                {
+                    n26 = at<int32_t>(p7 + 144);
+                    n27 = linkhi<0x136d404u>();
+                    goto L_136d464;
+                }
+                n25 = at<int32_t>(linked<0x136d404u, 0x136d428u>());
+            }
+        }
+        else
+        {
+            if (n24 != 4)
+            {
+                n26 = at<int32_t>(p7 + 144);
+                n27 = linkhi<0x136d3e8u>();
+                goto L_136d464;
+            }
+            n25 = at<int32_t>(linked<0x136d3e8u, 0x136d418u>());
+        }
+        vu.set(31, x10);
+        tick(8);
+        n27 = _SCRSetupLWS(n25, fr + 128, g::a_001e0fd0, g::a_001e0f40, 0, fr, xd);
+        x10 = vu.get(31);
+        w1 = vu.hget(2);
+        at<int32_t>(p7 + 144) = n27;
+        n26 = at<int32_t>(p7 + 144);
+L_136d464:;
+        if (n26 == 0)
+        {
+            vu.hset(2, w1);
+            return n27;
+        }
+        vu.set(31, x10);
+        slot::_SCRStartLWS(n26, -1, 5, p7 + 156, fr, xd, nd, 0x136d478u);
+        w1 = vu.hget(2);
+        n28 = at<int32_t>(p7 + 144);
+        n27 = SetScriptObjDeleteCallBackFunc(n28, g::a_0136e7a0, p7, fr);
+        vu.hset(2, w1);
+        return n27;
+    }
+    if (p7 == 0)
+    {
+        n27 = 18743296;
+        vu.hset(2, w1);
+        return n27;
+    }
+    n29 = g::i32_011e56d4;
+    if (n29 == 0)
+        n30 = 0;
+    else
+    {
+        p17 = n29;
+        p18 = 0;
+        while (p17 != p7)
+        {
+            tick(32);
+            n31 = at<int32_t>(p17 + 192);
+            if (n31 == 0)
+            {
+                n30 = 0;
+                goto L_136d150;
+            }
+            p18 = p17;
+            p17 = n31;
+        }
+        if (p18 != 0)
+        {
+            at<int32_t>(p18 + 192) = at<int32_t>(p7 + 192);
+            n29 = g::i32_011e56d4;
+        }
+        if (n29 != p7)
+            n32 = g::i32_011e56d8;
+        else
+        {
+            g::i32_011e56d4 = at<int32_t>(p7 + 192);
+            n32 = g::i32_011e56d8;
+        }
+        if (n32 == p7)
+            g::i32_011e56d8 = p18;
+        at<int32_t>(18765520) = at<int32_t>(18765520) - 1;
+        n30 = 1;
+    }
+L_136d150:;
+    if (n30 == 0)
+    {
+        n27 = 18743296;
+        vu.hset(2, w1);
+        return n27;
+    }
+    if (p7 == 0)
+        n27 = 18743296;
+    else
+    {
+        p19 = g::i32_011e56e4;
+        if (p19 == 0)
+            g::i32_011e56e0 = p7;
+        else
+            at<int32_t>(p19 + 192) = p7;
+        at<int32_t>(p7 + 192) = 0;
+        g::i32_011e56e4 = p7;
+        n33 = at<int32_t>(18765532);
+        at<int32_t>(18765532) = n33 + 1;
+        n27 = n33 + 1;
+    }
+    at<int32_t>(p7 + 148) = 0;
+    vu.hset(2, w1);
+    return n27;
+}
+
+// gamecore_sub_0136D4B0 (0x136d4b0)
+int32_t gamecore_sub_0136D4B0(gptr<S7386> p1, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    float x1 = vu.get(115);
+    const uint32_t fr = sp - 384;
+    const float x2 = fin(x1);
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p2 = slot::GetLayoutClass(p1->i32_0094, fr, xd, nd, 0x136d4e4u);
+    int32_t n1 = p1->i16_00aa;
+    if (n1 == 0)
+        return n1;
+    slot::iosDlPushLayer(0x12ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x136d4fcu);
+    uint64_t w1 = vu.hget(2);
+    slot::modelResetSurface(18, xd, nd, 0x136d504u);
+    if (p1->i32_0048 == 5)
+    {
+        const uint32_t p3 = at<int32_t>(p2 + 316);
+        const float x3 = fin(at<float>(p3));
+        const float x4 = fin(at<float>(p3 + 4));
+        const float x5 = fin(at<float>(p3 + 8));
+        const float x6 = fin(at<float>(p3 + 12));
+        const float x7 = vuadd(1.0f, 1.0f);
+        at<float>(fr + 96) = vumul(vusub(vumul(x5, x3), vumul(x6, x4)), x7);
+        at<float>(fr + 100) = vumul(vuadd(vumul(x5, x4), vumul(x3, x6)), x7);
+        at<float>(fr + 104) = vuadd(vumul(vusub(vusub(0.0f, vumul(x3, x3)), vumul(x4, x4)), x7), 1.0f);
+        at<float>(fr + 108) = vusub(1.0f, 1.0f);
+        const float x8 = at<float>(fr + 100);
+        const float x9 = at<float>(fr + 104);
+        const float x10 = at<float>(fr + 108);
+        at<float>(fr + 96) = vumul(fin(at<float>(fr + 96)), -0.65f);
+        at<float>(fr + 100) = vumul(fin(x8), -0.65f);
+        at<float>(fr + 104) = vumul(fin(x9), -0.65f);
+        at<float>(fr + 108) = x10;
+        const uint32_t p4 = at<int32_t>(p2 + 308);
+        const float x11 = at<float>(p4 + 4);
+        const float x12 = at<float>(p4 + 8);
+        const float x13 = at<float>(p4 + 12);
+        const float x14 = at<float>(fr + 100);
+        const float x15 = at<float>(fr + 104);
+        at<float>(fr + 64) = vuadd(fin(at<float>(p4)), fin(at<float>(fr + 96)));
+        at<float>(fr + 68) = vuadd(fin(x11), fin(x14));
+        at<float>(fr + 72) = vuadd(fin(x12), fin(x15));
+        at<float>(fr + 76) = x13;
+        const uint32_t p5 = at<int32_t>(p2 + 312);
+        const float x16 = at<float>(p5 + 4);
+        const float x17 = at<float>(p5 + 8);
+        const float x18 = at<float>(p5 + 12);
+        const float x19 = at<float>(fr + 100);
+        const float x20 = at<float>(fr + 104);
+        at<float>(fr + 80) = vuadd(fin(at<float>(p5)), fin(at<float>(fr + 96)));
+        at<float>(fr + 84) = vuadd(fin(x16), fin(x19));
+        at<float>(fr + 88) = vuadd(fin(x17), fin(x20));
+        at<float>(fr + 92) = x18;
+    }
+    else
+    {
+        at<q128>(fr + 64) = at<q128>(at<int32_t>(p2 + 308));
+        q128 q1 = at<q128>(at<int32_t>(p2 + 312));
+        at<q128>(fr + 80) = q1;
+        w1 = q1.hi;
+    }
+    vu.hset(2, w1);
+    const uint32_t p6 = slot::iosgluGetCameraContext(fr, xd, nd, 0x136d5d4u);
+    const float x21 = vusub(0.0f, 1.0f);
+    const float x22 = vumul(fin(at<float>(p6 + 464)), x21);
+    const float x23 = vumul(fin(at<float>(p6 + 468)), x21);
+    const float x24 = vumul(fin(at<float>(p6 + 472)), x21);
+    const float x25 = vusub(x2, x2);
+    q128 q2 = at<q128>(p6 + 416);
+    q128 q3 = at<q128>(p6 + 432);
+    q128 q4 = at<q128>(p6 + 448);
+    const uint64_t w2 = (uint64_t)(uint32_t)asint(0.0f) | sx64(asint(0.0f)) << 32;
+    const uint64_t w3 = (uint64_t)(uint32_t)asint(0.0f) | sx64(asint(1.0f)) << 32;
+    const uint64_t w4 = (uint64_t)(uint32_t)q2.lo | q3.lo << 32;
+    const uint64_t w5 = q2.lo >> 32 | q3.lo >> 32 << 32;
+    const uint64_t w6 = (uint64_t)(uint32_t)q2.hi | q3.hi << 32;
+    const uint64_t w7 = (uint64_t)(uint32_t)q4.lo | w2 << 32;
+    const uint64_t w8 = q4.lo >> 32 | w2 >> 32 << 32;
+    const uint64_t w9 = (uint64_t)(uint32_t)q4.hi | w3 << 32;
+    const uint64_t w10 = q4.hi >> 32 | w3 >> 32 << 32;
+    const float x26 = asfloat((uint32_t)w4);
+    const float x27 = asfloat((uint32_t)(w4 >> 32));
+    const float x28 = asfloat((uint32_t)w7);
+    const float x29 = asfloat((uint32_t)(w7 >> 32));
+    const float x30 = asfloat((uint32_t)w5);
+    const float x31 = asfloat((uint32_t)(w5 >> 32));
+    const float x32 = asfloat((uint32_t)w8);
+    const float x33 = asfloat((uint32_t)(w8 >> 32));
+    const float x34 = asfloat((uint32_t)w6);
+    const float x35 = asfloat((uint32_t)(w6 >> 32));
+    const float x36 = asfloat((uint32_t)w9);
+    const float x37 = asfloat((uint32_t)(w9 >> 32));
+    const float x38 = vuadd(vuadd(vuadd(vumul(fin(x29), x22), vumul(fin(x33), x23)), vumul(fin(x37), x24)), vumul(1.0f, x25));
+    at<float>(fr + 144) = x26;
+    at<float>(fr + 148) = x27;
+    at<float>(fr + 152) = x28;
+    at<float>(fr + 156) = x29;
+    at<float>(fr + 160) = x30;
+    at<float>(fr + 164) = x31;
+    at<float>(fr + 168) = x32;
+    at<float>(fr + 172) = x33;
+    at<float>(fr + 176) = x34;
+    at<float>(fr + 180) = x35;
+    at<float>(fr + 184) = x36;
+    at<float>(fr + 188) = x37;
+    at<float>(fr + 192) = vuadd(vuadd(vuadd(vumul(fin(x26), x22), vumul(fin(x30), x23)), vumul(fin(x34), x24)), vumul(0.0f, x25));
+    at<float>(fr + 196) = vuadd(vuadd(vuadd(vumul(fin(x27), x22), vumul(fin(x31), x23)), vumul(fin(x35), x24)), vumul(0.0f, x25));
+    at<float>(fr + 200) = vuadd(vuadd(vuadd(vumul(fin(x28), x22), vumul(fin(x32), x23)), vumul(fin(x36), x24)), vumul(0.0f, x25));
+    at<float>(fr + 204) = vuadd(vusub(x38, x38), 1.0f);
+    const float x39 = at<float>(fr + 196);
+    const float x40 = at<float>(fr + 200);
+    const float x41 = at<float>(fr + 204);
+    const uint32_t p7 = fr + 64;
+    const float x42 = at<float>(p7 + 4);
+    const float x43 = at<float>(p7 + 8);
+    at<float>(fr + 208) = vusub(fin(at<float>(fr + 192)), fin(at<float>(p7)));
+    at<float>(fr + 212) = vusub(fin(x39), fin(x42));
+    at<float>(fr + 216) = vusub(fin(x40), fin(x43));
+    at<float>(fr + 220) = x41;
+    const float x44 = fin(at<float>(fr + 208));
+    const float x45 = fin(at<float>(fr + 212));
+    const float x46 = fin(at<float>(fr + 216));
+    const float x47 = at<float>(fr + 220);
+    const float x48 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x44, x44)), vumul(1.0f, vumul(x45, x45))), vumul(1.0f, vumul(x46, x46))));
+    at<float>(fr + 208) = vumul(x44, x48);
+    at<float>(fr + 212) = vumul(x45, x48);
+    at<float>(fr + 216) = vumul(x46, x48);
+    at<float>(fr + 220) = x47;
+    const uint32_t p8 = fr + 64;
+    const float x49 = at<float>(p8 + 4);
+    const float x50 = at<float>(p8 + 8);
+    const float x51 = at<float>(p8 + 12);
+    const uint32_t p9 = fr + 80;
+    const float x52 = at<float>(p9 + 4);
+    const float x53 = at<float>(p9 + 8);
+    const float x54 = at<float>(p9 + 12);
+    at<float>(fr + 112) = vusub(fin(at<float>(p8)), fin(at<float>(p9)));
+    at<float>(fr + 116) = vusub(fin(x49), fin(x52));
+    at<float>(fr + 120) = vusub(fin(x50), fin(x53));
+    at<float>(fr + 124) = vusub(fin(x51), fin(x54));
+    const float x55 = fin(at<float>(fr + 112));
+    const float x56 = fin(at<float>(fr + 116));
+    const float x57 = fin(at<float>(fr + 120));
+    const float x58 = vuadd(vuadd(vumul(1.0f, vumul(x55, x55)), vumul(1.0f, vumul(x56, x56))), vumul(1.0f, vumul(x57, x57)));
+    const float x59 = fdiv(1.0f, vusqrt(x58));
+    const float x60 = at<float>(fr + 116);
+    const float x61 = at<float>(fr + 120);
+    const float x62 = at<float>(fr + 124);
+    at<float>(fr + 112) = vumul(fin(at<float>(fr + 112)), x59);
+    at<float>(fr + 116) = vumul(fin(x60), x59);
+    at<float>(fr + 120) = vumul(fin(x61), x59);
+    at<float>(fr + 124) = vumul(fin(x62), x59);
+    vu.hset(8, w7);
+    vu.hset(9, w8);
+    vu.hset(10, w9);
+    vu.hset(11, w10);
+    vu.hset(12, w5);
+    vu.hset(13, q2.hi >> 32 | q3.hi >> 32 << 32);
+    vu.hset(14, w8);
+    vu.hset(15, w10);
+    vu.set(31, x58);
+    slot::GetQuaternionByAxisDirZY(fr + 128, fr + 112, fr + 208, fr, xd, nd, 0x136d6f8u);
+    const float x63 = vuadd(0.0f, 1.0f);
+    const float x64 = vuadd(0.0f, 1.0f);
+    const float x65 = vuadd(0.0f, 1.0f);
+    const float x66 = fin(at<float>(fr + 140));
+    const float x67 = vumul(fin(at<float>(fr + 132)), x65);
+    const float x68 = vumul(fin(at<float>(fr + 136)), x63);
+    const float x69 = vumul(fin(at<float>(fr + 128)), x64);
+    const float x70 = vuadd(x67, vumul(0.0f, 0.0f));
+    const float x71 = vuadd(x68, vumul(0.0f, 0.0f));
+    const float x72 = vuadd(x69, vumul(0.0f, 0.0f));
+    const float x73 = vuadd(x67, vumul(x70, x63));
+    const float x74 = vuadd(x68, vumul(x71, x64));
+    const float x75 = vuadd(x69, vumul(x72, x65));
+    const float x76 = vumul(x70, x73);
+    const float x77 = vumul(x71, x74);
+    const float x78 = vumul(x72, x75);
+    const float x79 = vumul(x71, x75);
+    const float x80 = vumul(x72, x73);
+    const float x81 = vumul(x70, x74);
+    const uint32_t p10 = fr;
+    at<float>(p10) = vusub(x63, vuadd(vumul(x77, x65), vumul(x76, x63)));
+    at<float>(p10 + 4) = vusub(x80, vumul(x74, x66));
+    at<float>(p10 + 8) = vuadd(vumul(vuadd(x79, vumul(x73, x66)), x64), vumul(0.0f, 0.0f));
+    at<float>(p10 + 12) = 0.0f;
+    at<float>(fr + 16) = vuadd(vumul(vuadd(x80, vumul(x74, x66)), x65), vumul(0.0f, 0.0f));
+    at<float>(fr + 20) = vusub(x64, vuadd(vumul(x78, x63), vumul(x77, x64)));
+    at<float>(fr + 24) = vusub(x81, vumul(x75, x66));
+    at<float>(fr + 28) = 0.0f;
+    at<float>(fr + 32) = vusub(x79, vumul(x73, x66));
+    at<float>(fr + 36) = vuadd(vumul(vuadd(x81, vumul(x75, x66)), x63), vumul(0.0f, 0.0f));
+    at<float>(fr + 40) = vusub(x65, vuadd(vumul(x76, x64), vumul(x78, x65)));
+    at<float>(fr + 44) = 0.0f;
+    const uint32_t p11 = fr + 80;
+    const float x82 = at<float>(p11 + 4);
+    const float x83 = at<float>(p11 + 8);
+    at<float>(fr + 48) = at<float>(p11);
+    at<float>(fr + 52) = x82;
+    at<float>(fr + 56) = x83;
+    at<float>(fr + 60) = 1.0f;
+    slot::glLoadMatrixf(fr, fr, xd, nd, 0x136d780u);
+    slot::glEnable(3, xd, nd, 0x136d788u);
+    slot::glEnable(7, xd, nd, 0x136d790u);
+    slot::glEnable(8, xd, nd, 0x136d798u);
+    slot::glDisable(0, xd, nd, 0x136d7a0u);
+    glBegin(8, fr, xd);
+    glBlendFunc(5, 6);
+    vu.set(115, x25);
+    slot::glEnd(fr, xd, nd, 0x136d7bcu);
+    const float x84 = fin(vu.get(115));
+    glBegin(5, fr, xd);
+    const float x85 = vusub(0.0f, 1.0f);
+    const float x86 = vumul(fin(at<float>(fr + 48)), x85);
+    const float x87 = vumul(fin(at<float>(fr + 52)), x85);
+    const float x88 = vumul(fin(at<float>(fr + 56)), x85);
+    const float x89 = vusub(x84, x84);
+    q128 q5 = at<q128>(fr);
+    q128 q6 = at<q128>(fr + 16);
+    q128 q7 = at<q128>(fr + 32);
+    const uint64_t w11 = (uint64_t)(uint32_t)asint(0.0f) | sx64(asint(0.0f)) << 32;
+    const uint64_t w12 = (uint64_t)(uint32_t)asint(0.0f) | sx64(asint(1.0f)) << 32;
+    const uint64_t w13 = (uint64_t)(uint32_t)q5.lo | q6.lo << 32;
+    const uint64_t w14 = q5.lo >> 32 | q6.lo >> 32 << 32;
+    const uint64_t w15 = (uint64_t)(uint32_t)q5.hi | q6.hi << 32;
+    const uint64_t w16 = (uint64_t)(uint32_t)q7.lo | w11 << 32;
+    const uint64_t w17 = q7.lo >> 32 | w11 >> 32 << 32;
+    const uint64_t w18 = (uint64_t)(uint32_t)q7.hi | w12 << 32;
+    const uint64_t w19 = q7.hi >> 32 | w12 >> 32 << 32;
+    const float x90 = asfloat((uint32_t)w13);
+    const float x91 = asfloat((uint32_t)(w13 >> 32));
+    const float x92 = asfloat((uint32_t)w16);
+    const float x93 = asfloat((uint32_t)(w16 >> 32));
+    const float x94 = asfloat((uint32_t)w14);
+    const float x95 = asfloat((uint32_t)(w14 >> 32));
+    const float x96 = asfloat((uint32_t)w17);
+    const float x97 = asfloat((uint32_t)(w17 >> 32));
+    const float x98 = asfloat((uint32_t)w15);
+    const float x99 = asfloat((uint32_t)(w15 >> 32));
+    const float x100 = asfloat((uint32_t)w18);
+    const float x101 = asfloat((uint32_t)(w18 >> 32));
+    const float x102 = vuadd(vuadd(vuadd(vumul(fin(x93), x86), vumul(fin(x97), x87)), vumul(fin(x101), x88)), vumul(1.0f, x89));
+    at<float>(fr + 224) = x90;
+    at<float>(fr + 228) = x91;
+    at<float>(fr + 232) = x92;
+    at<float>(fr + 236) = x93;
+    at<float>(fr + 240) = x94;
+    at<float>(fr + 244) = x95;
+    at<float>(fr + 248) = x96;
+    at<float>(fr + 252) = x97;
+    at<float>(fr + 256) = x98;
+    at<float>(fr + 260) = x99;
+    at<float>(fr + 264) = x100;
+    at<float>(fr + 268) = x101;
+    at<float>(fr + 272) = vuadd(vuadd(vuadd(vumul(fin(x90), x86), vumul(fin(x94), x87)), vumul(fin(x98), x88)), vumul(0.0f, x89));
+    at<float>(fr + 276) = vuadd(vuadd(vuadd(vumul(fin(x91), x86), vumul(fin(x95), x87)), vumul(fin(x99), x88)), vumul(0.0f, x89));
+    at<float>(fr + 280) = vuadd(vuadd(vuadd(vumul(fin(x92), x86), vumul(fin(x96), x87)), vumul(fin(x100), x88)), vumul(0.0f, x89));
+    at<float>(fr + 284) = vuadd(vusub(x102, x102), 1.0f);
+    const float x103 = fin(at<float>(fr + 64));
+    const float x104 = fin(at<float>(fr + 68));
+    const float x105 = fin(at<float>(fr + 72));
+    const float x106 = fin(at<float>(fr + 76));
+    const float x107 = at<float>(fr + 228);
+    const float x108 = at<float>(fr + 232);
+    const float x109 = at<float>(fr + 236);
+    const float x110 = at<float>(fr + 244);
+    const float x111 = at<float>(fr + 248);
+    const float x112 = at<float>(fr + 252);
+    const float x113 = at<float>(fr + 260);
+    const float x114 = at<float>(fr + 264);
+    const float x115 = at<float>(fr + 268);
+    const float x116 = at<float>(fr + 276);
+    const float x117 = at<float>(fr + 280);
+    const float x118 = at<float>(fr + 284);
+    at<float>(fr + 288) = vuadd(vuadd(vuadd(vumul(fin(at<float>(fr + 224)), x103), vumul(fin(at<float>(fr + 240)), x104)), vumul(fin(at<float>(fr + 256)), x105)), vumul(fin(at<float>(fr + 272)), x106));
+    at<float>(fr + 292) = vuadd(vuadd(vuadd(vumul(fin(x107), x103), vumul(fin(x110), x104)), vumul(fin(x113), x105)), vumul(fin(x116), x106));
+    at<float>(fr + 296) = vuadd(vuadd(vuadd(vumul(fin(x108), x103), vumul(fin(x111), x104)), vumul(fin(x114), x105)), vumul(fin(x117), x106));
+    at<float>(fr + 300) = vuadd(vuadd(vuadd(vumul(fin(x109), x103), vumul(fin(x112), x104)), vumul(fin(x115), x105)), vumul(fin(x118), x106));
+    vu.hset(8, w16);
+    vu.hset(9, w17);
+    vu.hset(10, w18);
+    vu.hset(11, w19);
+    vu.hset(12, w14);
+    vu.hset(13, q5.hi >> 32 | q6.hi >> 32 << 32);
+    vu.hset(14, w17);
+    vu.hset(15, w19);
+    float x119{};
+    glColor4f(0.7f, 0.7f, 0.7f, 0.0f, x119);
+    const float x120 = glVertex3f(x119, -0.01f, 0.0f, 0.0f, fr);
+    glVertex3f(x120, 0.01f, 0.0f, 0.0f, fr);
+    float x121{};
+    glColor4f(0.7f, 0.7f, 0.7f, 1.0f, x121);
+    const float x122 = glVertex3f(x121, -0.01f, 0.0f, at<float>(fr + 296), fr);
+    glVertex3f(x122, 0.01f, 0.0f, at<float>(fr + 296), fr);
+    slot::glEnd(fr, xd, nd, 0x136d908u);
+    n1 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x136d910u);
+    p1->i16_00aa = 0;
+    return n1;
+}
+
+// gamecore_sub_0136D940 (0x136d940)
+void gamecore_sub_0136D940(gptr<S1722> p1, int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 160;
+    uint32_t nd{};
+    float xd{};
+    int32_t n2{}, n3{}, n4{}, n5{};
+    slot::GetGeometryPointerPosition(fr + 80, n1, fr, xd, nd, 0x136d978u);
+    n2 = p1->p_0094;
+    p1->f32_00b4 = at<float>(fr + 84);
+    slot::SetLayoutObjAccessSwitchThisObjOnly(n2, 1, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x136d990u);
+    tick(8);
+    SetGeometryPointerNodePosState(fr + 16, p1->p_0094, 0, g::a_001e0f40, g::a_001e0fd0);
+    tick(8);
+    GetStabYRotQuaternion(fr, p1, fr);
+    tick(8);
+    n3 = _SCRSetupLWS(at<int32_t>(linked<0x136d9b8u, 0x136d9bcu>()), 0, fr + 80, g::a_001e0f40, 0, fr, xd);
+    slot::_SCRStartLWS(n3, -1, 3, 0, fr, xd, nd, 0x136d9e8u);
+    n4 = p1->p_0090;
+    p1->i16_00a6 = 1;
+    p1->i32_004c = -1;
+    if (n4 != 0)
+    {
+        if (p1->i32_009c != 0)
+        {
+            p1->p_0090 = 0;
+            goto L_136da18;
+        }
+        slot::isysRequestDeleteObj(n4, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x136da14u);
+    }
+    p1->p_0090 = 0;
+L_136da18:;
+    p1->i32_009c = 0;
+    tick(8);
+    n5 = _SCRSetupLWS(at<int32_t>(linked<0x136da18u, 0x136da2cu>()), fr + 16, g::a_001e0fd0, g::a_001e0f40, 0, fr, xd);
+    p1->p_0090 = n5;
+    slot::_SCRStartLWS(n5, -1, 5, 0, fr, xd, nd, 0x136da50u);
+}
+
+// gamecore_sub_0136DA78 (0x136da78)
+void gamecore_sub_0136DA78(gptr<S7387> p1, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(3));
+    float x1 = vu.get(31);
+    float x2 = vu.get(41);
+    float x3 = vu.get(42);
+    const uint32_t fr = sp - 64;
+    uint32_t nd{}, p2{}, p3{}, p4{}, p5{}, p6{}, p7{}, p8{}, p9{}, p10{}, p11{}, p12{}, p13{}, p14{}, p15{}, p16{}, p17{}, p18{}, p19{}, p20{}, p21{}, p22{}, p23{}, p24{}, p25{}, p26{}, p27{}, p28{};
+    float xd{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{}, x22{}, x23{}, x24{}, x25{}, x26{}, x27{}, x28{}, x29{}, x30{}, x31{}, x32{}, x33{}, x34{}, x35{}, x36{}, x37{}, x38{}, x39{}, x40{}, x41{}, x42{}, x43{}, x44{}, x45{}, x46{}, x47{}, x48{}, x49{}, x50{}, x51{}, x52{}, x53{}, x54{}, x55{}, x56{}, x57{}, x58{}, x59{}, x60{}, x61{}, x62{}, x63{}, x64{}, x65{}, x66{}, x67{}, x68{}, x69{}, x70{}, x71{}, x72{}, x73{}, x74{}, x75{}, x76{}, x77{}, x78{}, x79{}, x80{}, x81{}, x82{}, x83{}, x84{}, x85{}, x86{}, x87{}, x88{}, x89{}, x90{}, x91{}, x92{}, x93{}, x94{}, x95{}, x96{}, x97{}, x98{}, x99{}, x100{}, x101{}, x102{}, x103{}, x104{}, x105{}, x106{}, x107{}, x108{}, x109{}, x110{}, x111{}, x112{}, x113{}, x114{}, x115{}, x116{}, x117{}, x118{}, x119{}, x120{}, x121{}, x122{}, x123{}, x124{};
+    int32_t n1{}, n2{}, n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{};
+    q128 q1{}, q2{}, q3{}, q4{};
+    p2 = slot::GetLayoutClass(p1->p_0094, fr, xd, nd, 0x136daa0u);
+    n1 = p1->p_0090;
+    if (n1 == 0)
+    {
+        p3 = slot::GetLayoutClass(p1->p_0094, fr, xd, nd, 0x136dcd0u);
+        if (at<int32_t>(p3 + 292) == 0)
+        {
+            n2 = 0;
+            goto L_136df2c;
+        }
+        n3 = slot::GetLayoutClass(p1->p_0094, fr, xd, nd, 0x136dce8u);
+        slot::UpdateLayoutClassPastGeometry(n3, fr, xd, nd, 0x136dcf0u);
+        p4 = slot::GetLayoutClass(p1->p_0094, fr, xd, nd, 0x136dcf8u);
+        slot::GetGeometryPointerQuaternion(at<int32_t>(p4 + 316), (uint32_t)p1 + 80, fr, xd, nd, 0x136dd08u);
+        q1 = at<q128>(at<int32_t>(p4 + 316));
+        p1->q_0020 = q1;
+        n4 = at<int32_t>(p4 + 308);
+        vu.hset(2, q1.hi);
+        slot::GetGeometryPointerPosition(n4, (uint32_t)p1 + 80, fr, xd, nd, 0x136dd20u);
+        w1 = vu.hget(3);
+        p5 = at<int32_t>(p4 + 316);
+        x4 = fin(at<float>(p5));
+        x5 = fin(at<float>(p5 + 4));
+        x6 = fin(at<float>(p5 + 8));
+        x7 = fin(at<float>(p5 + 12));
+        x8 = fin(p1->f32_0010);
+        x9 = fin(p1->f32_0014);
+        x10 = fin(p1->f32_0018);
+        x11 = fin(p1->f32_001c);
+        at<float>(p5) = vuadd(vuadd(vumul(x8, x7), vumul(x4, x11)), vusub(vumul(x9, x6), vumul(x5, x10)));
+        at<float>(p5 + 4) = vuadd(vuadd(vumul(x9, x7), vumul(x5, x11)), vusub(vumul(x10, x4), vumul(x6, x8)));
+        at<float>(p5 + 8) = vuadd(vuadd(vumul(x10, x7), vumul(x6, x11)), vusub(vumul(x8, x5), vumul(x4, x9)));
+        at<float>(p5 + 12) = vusub(vumul(x7, x11), vuadd(vuadd(vumul(x4, x8), vumul(x5, x9)), vumul(x6, x10)));
+        p6 = at<int32_t>(p4 + 316);
+        x12 = fin(at<float>(p6));
+        x13 = fin(at<float>(p6 + 4));
+        x14 = fin(at<float>(p6 + 8));
+        x15 = fin(at<float>(p6 + 12));
+        x16 = vursqrt(1.0f, vuadd(vuadd(vuadd(vumul(x12, x12), vumul(x13, x13)), vumul(x14, x14)), vumul(x15, x15)));
+        at<float>(p6) = vumul(x12, x16);
+        at<float>(p6 + 4) = vumul(x13, x16);
+        at<float>(p6 + 8) = vumul(x14, x16);
+        at<float>(p6 + 12) = vumul(x15, x16);
+        p7 = at<int32_t>(p4 + 316);
+        x17 = fin(at<float>(p7));
+        x18 = fin(at<float>(p7 + 4));
+        x19 = fin(at<float>(p7 + 8));
+        x20 = fin(at<float>(p7 + 12));
+        x1 = vumul(x17, x20);
+        x21 = vuadd(1.0f, 1.0f);
+        at<float>(fr) = vumul(vusub(vumul(x19, x17), vumul(x20, x18)), x21);
+        at<float>(fr + 4) = vumul(vuadd(vumul(x19, x18), x1), x21);
+        at<float>(fr + 8) = vuadd(vumul(vusub(vusub(0.0f, vumul(x17, x17)), vumul(x18, x18)), x21), 1.0f);
+        at<float>(fr + 12) = vusub(1.0f, 1.0f);
+        if (p1->i32_0048 == 5)
+        {
+            x22 = at<float>(fr + 4);
+            x23 = at<float>(fr + 8);
+            x24 = at<float>(fr + 12);
+            at<float>(fr) = vumul(fin(at<float>(fr)), -0.5f);
+            at<float>(fr + 4) = vumul(fin(x22), -0.5f);
+            at<float>(fr + 8) = vumul(fin(x23), -0.5f);
+            at<float>(fr + 12) = x24;
+            n5 = at<int32_t>(p4 + 308);
+        }
+        else
+        {
+            x25 = at<float>(fr + 4);
+            x26 = at<float>(fr + 8);
+            x27 = at<float>(fr + 12);
+            at<float>(fr) = vumul(fin(at<float>(fr)), -0.5f);
+            at<float>(fr + 4) = vumul(fin(x25), -0.5f);
+            at<float>(fr + 8) = vumul(fin(x26), -0.5f);
+            at<float>(fr + 12) = x27;
+            n5 = at<int32_t>(p4 + 308);
+        }
+        x28 = at<float>(n5 + 4);
+        x29 = at<float>(n5 + 8);
+        x30 = at<float>(n5 + 12);
+        p8 = fr;
+        x31 = at<float>(p8 + 4);
+        x32 = at<float>(p8 + 8);
+        at<float>(n5) = vuadd(fin(at<float>(n5)), fin(at<float>(p8)));
+        at<float>(n5 + 4) = vuadd(fin(x28), fin(x31));
+        at<float>(n5 + 8) = vuadd(fin(x29), fin(x32));
+        at<float>(n5 + 12) = x30;
+        p9 = at<int32_t>(p2 + 316);
+        x33 = vuadd(0.0f, 1.0f);
+        x34 = vuadd(0.0f, 1.0f);
+        x35 = vuadd(0.0f, 1.0f);
+        x36 = fin(at<float>(p9 + 12));
+        x37 = vumul(fin(at<float>(p9 + 4)), x35);
+        x38 = vumul(fin(at<float>(p9 + 8)), x33);
+        x39 = vumul(fin(at<float>(p9)), x34);
+        x40 = vuadd(x37, vumul(0.0f, 0.0f));
+        x41 = vuadd(x38, vumul(0.0f, 0.0f));
+        x42 = vuadd(x39, vumul(0.0f, 0.0f));
+        x43 = vuadd(x37, vumul(x40, x33));
+        x2 = vuadd(x38, vumul(x41, x34));
+        x3 = vuadd(x39, vumul(x42, x35));
+        x44 = vumul(x40, x43);
+        x45 = vumul(x41, x2);
+        x46 = vumul(x42, x3);
+        x47 = vumul(x41, x3);
+        x48 = vumul(x42, x43);
+        x49 = vumul(x40, x2);
+        p10 = at<int32_t>(p2 + 344);
+        x50 = vusub(x33, vuadd(vumul(x45, x35), vumul(x44, x33)));
+        x51 = vusub(x48, vumul(x2, x36));
+        x52 = vuadd(vumul(vuadd(x47, vumul(x43, x36)), x34), vumul(0.0f, 0.0f));
+        x53 = vuadd(vumul(vuadd(x48, vumul(x2, x36)), x35), vumul(0.0f, 0.0f));
+        x54 = vusub(x34, vuadd(vumul(x46, x33), vumul(x45, x34)));
+        x55 = vusub(x49, vumul(x3, x36));
+        x56 = vusub(x47, vumul(x43, x36));
+        x57 = vuadd(vumul(vuadd(x49, vumul(x3, x36)), x33), vumul(0.0f, 0.0f));
+        x58 = vusub(x35, vuadd(vumul(x44, x34), vumul(x46, x35)));
+        n6 = at<int32_t>(p2 + 308);
+        x59 = vumul(x18, x20);
+    }
+    else
+    {
+        p11 = slot::GetLayoutClass(n1, fr, xd, nd, 0x136dab4u);
+        if (at<int32_t>(p11 + 292) == 0)
+        {
+            n2 = 0;
+            goto L_136df2c;
+        }
+        n7 = p1->p_0094;
+        if (p1->i32_009c != 0)
+        {
+            slot::SetLayoutObjAccessSwitchThisObjOnly(n7, 1, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x136dad4u);
+            n8 = p1->p_0090;
+            if (n8 == 0)
+                p1->p_0090 = 0;
+            else if (p1->i32_009c != 0)
+                p1->p_0090 = 0;
+            else
+            {
+                slot::isysRequestDeleteObj(n8, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x136daf4u);
+                p1->p_0090 = 0;
+            }
+            p1->i32_009c = 0;
+            n7 = p1->p_0094;
+        }
+        n9 = slot::GetLayoutClass(n7, fr, xd, nd, 0x136db08u);
+        slot::UpdateLayoutClassPastGeometry(n9, fr, xd, nd, 0x136db10u);
+        p12 = slot::GetLayoutClass(p1->p_0094, fr, xd, nd, 0x136db18u);
+        slot::GetGeometryPointerQuaternion(at<int32_t>(p12 + 316), (uint32_t)p1 + 80, fr, xd, nd, 0x136db28u);
+        q2 = at<q128>(at<int32_t>(p12 + 316));
+        p1->q_0020 = q2;
+        n10 = at<int32_t>(p12 + 308);
+        vu.hset(2, q2.hi);
+        slot::GetGeometryPointerPosition(n10, (uint32_t)p1 + 80, fr, xd, nd, 0x136db40u);
+        p13 = at<int32_t>(p12 + 316);
+        x60 = fin(at<float>(p13));
+        x61 = fin(at<float>(p13 + 4));
+        x62 = fin(at<float>(p13 + 8));
+        x63 = fin(at<float>(p13 + 12));
+        x64 = fin(p1->f32_0010);
+        x65 = fin(p1->f32_0014);
+        x66 = fin(p1->f32_0018);
+        x67 = fin(p1->f32_001c);
+        at<float>(p13) = vuadd(vuadd(vumul(x64, x63), vumul(x60, x67)), vusub(vumul(x65, x62), vumul(x61, x66)));
+        at<float>(p13 + 4) = vuadd(vuadd(vumul(x65, x63), vumul(x61, x67)), vusub(vumul(x66, x60), vumul(x62, x64)));
+        at<float>(p13 + 8) = vuadd(vuadd(vumul(x66, x63), vumul(x62, x67)), vusub(vumul(x64, x61), vumul(x60, x65)));
+        at<float>(p13 + 12) = vusub(vumul(x63, x67), vuadd(vuadd(vumul(x60, x64), vumul(x61, x65)), vumul(x62, x66)));
+        p14 = at<int32_t>(p12 + 316);
+        x68 = fin(at<float>(p14));
+        x69 = fin(at<float>(p14 + 4));
+        x70 = fin(at<float>(p14 + 8));
+        x71 = fin(at<float>(p14 + 12));
+        x72 = vursqrt(1.0f, vuadd(vuadd(vuadd(vumul(x68, x68), vumul(x69, x69)), vumul(x70, x70)), vumul(x71, x71)));
+        at<float>(p14) = vumul(x68, x72);
+        at<float>(p14 + 4) = vumul(x69, x72);
+        at<float>(p14 + 8) = vumul(x70, x72);
+        at<float>(p14 + 12) = vumul(x71, x72);
+        p15 = at<int32_t>(p12 + 316);
+        x73 = fin(at<float>(p15));
+        x74 = fin(at<float>(p15 + 4));
+        x75 = fin(at<float>(p15 + 8));
+        x76 = fin(at<float>(p15 + 12));
+        x77 = vumul(x73, x76);
+        x78 = vuadd(1.0f, 1.0f);
+        p16 = fr;
+        at<float>(p16) = vumul(vusub(vumul(x75, x73), vumul(x76, x74)), x78);
+        at<float>(p16 + 4) = vumul(vuadd(vumul(x75, x74), x77), x78);
+        at<float>(p16 + 8) = vuadd(vumul(vusub(vusub(0.0f, vumul(x73, x73)), vumul(x74, x74)), x78), 1.0f);
+        at<float>(p16 + 12) = vusub(1.0f, 1.0f);
+        if (p1->i32_0048 == 5)
+        {
+            p17 = fr;
+            x79 = at<float>(p17 + 4);
+            x80 = at<float>(p17 + 8);
+            x81 = at<float>(p17 + 12);
+            p18 = fr;
+            at<float>(p18) = vumul(fin(at<float>(p17)), -0.5f);
+            at<float>(p18 + 4) = vumul(fin(x79), -0.5f);
+            at<float>(p18 + 8) = vumul(fin(x80), -0.5f);
+            at<float>(p18 + 12) = x81;
+            n11 = at<int32_t>(p12 + 308);
+        }
+        else
+        {
+            p19 = fr;
+            x82 = at<float>(p19 + 4);
+            x83 = at<float>(p19 + 8);
+            x84 = at<float>(p19 + 12);
+            p20 = fr;
+            at<float>(p20) = vumul(fin(at<float>(p19)), -0.5f);
+            at<float>(p20 + 4) = vumul(fin(x82), -0.5f);
+            at<float>(p20 + 8) = vumul(fin(x83), -0.5f);
+            at<float>(p20 + 12) = x84;
+            n11 = at<int32_t>(p12 + 308);
+        }
+        x85 = at<float>(n11 + 4);
+        x86 = at<float>(n11 + 8);
+        x87 = at<float>(n11 + 12);
+        p21 = fr;
+        x88 = at<float>(p21 + 4);
+        x89 = at<float>(p21 + 8);
+        at<float>(n11) = vuadd(fin(at<float>(n11)), fin(at<float>(p21)));
+        at<float>(n11 + 4) = vuadd(fin(x85), fin(x88));
+        at<float>(n11 + 8) = vuadd(fin(x86), fin(x89));
+        at<float>(n11 + 12) = x87;
+        n12 = p1->p_0094;
+        vu.set(31, x77);
+        vu.set(35, vumul(x74, x76));
+        slot::ParentLayoutObj(n12, (uint32_t)p1 + 80, fr, xd, nd, 0x136dc54u);
+        x1 = vu.get(31);
+        x59 = vu.get(35);
+        w1 = vu.hget(3);
+        p22 = at<int32_t>(p2 + 316);
+        x90 = vuadd(0.0f, 1.0f);
+        x91 = vuadd(0.0f, 1.0f);
+        x92 = vuadd(0.0f, 1.0f);
+        x93 = fin(at<float>(p22 + 12));
+        x94 = vumul(fin(at<float>(p22 + 4)), x92);
+        x95 = vumul(fin(at<float>(p22 + 8)), x90);
+        x96 = vumul(fin(at<float>(p22)), x91);
+        x97 = vuadd(x94, vumul(0.0f, 0.0f));
+        x98 = vuadd(x95, vumul(0.0f, 0.0f));
+        x99 = vuadd(x96, vumul(0.0f, 0.0f));
+        x100 = vuadd(x94, vumul(x97, x90));
+        x2 = vuadd(x95, vumul(x98, x91));
+        x3 = vuadd(x96, vumul(x99, x92));
+        x101 = vumul(x97, x100);
+        x102 = vumul(x98, x2);
+        x103 = vumul(x99, x3);
+        x104 = vumul(x98, x3);
+        x105 = vumul(x99, x100);
+        x106 = vumul(x97, x2);
+        p10 = at<int32_t>(p2 + 344);
+        x50 = vusub(x90, vuadd(vumul(x102, x92), vumul(x101, x90)));
+        x51 = vusub(x105, vumul(x2, x93));
+        x52 = vuadd(vumul(vuadd(x104, vumul(x100, x93)), x91), vumul(0.0f, 0.0f));
+        x53 = vuadd(vumul(vuadd(x105, vumul(x2, x93)), x92), vumul(0.0f, 0.0f));
+        x54 = vusub(x91, vuadd(vumul(x103, x90), vumul(x102, x91)));
+        x55 = vusub(x106, vumul(x3, x93));
+        x56 = vusub(x104, vumul(x100, x93));
+        x57 = vuadd(vumul(vuadd(x106, vumul(x3, x93)), x90), vumul(0.0f, 0.0f));
+        x58 = vusub(x92, vuadd(vumul(x101, x91), vumul(x103, x92)));
+        n6 = at<int32_t>(p2 + 308);
+    }
+    at<float>(p10) = x50;
+    at<float>(p10 + 4) = x51;
+    at<float>(p10 + 8) = x52;
+    at<float>(p10 + 12) = 0.0f;
+    at<float>(p10 + 16) = x53;
+    at<float>(p10 + 20) = x54;
+    at<float>(p10 + 24) = x55;
+    at<float>(p10 + 28) = 0.0f;
+    at<float>(p10 + 32) = x56;
+    at<float>(p10 + 36) = x57;
+    at<float>(p10 + 40) = x58;
+    at<float>(p10 + 44) = 0.0f;
+    x107 = at<float>(n6 + 4);
+    x108 = at<float>(n6 + 8);
+    at<float>(p10 + 48) = at<float>(n6);
+    at<float>(p10 + 52) = x107;
+    at<float>(p10 + 56) = x108;
+    at<float>(p10 + 60) = 1.0f;
+    p23 = slot::GetLayoutClass(p1->p_0094, fr, xd, nd, 0x136deb4u);
+    vu.set(35, x59);
+    slot::UpdateLayoutClassGeometry(p23, fr, xd, nd, 0x136dec0u);
+    if (fin(g::f32_014657d0) == 0.0f)
+    {
+        q3 = g::q_001e0f90;
+        at<q128>(p23 + 48) = q3;
+        n2 = 1;
+        w1 = q3.hi;
+    }
+    else
+    {
+        p24 = at<int32_t>(p23 + 312);
+        p25 = at<int32_t>(p23 + 308);
+        x109 = at<float>(p25 + 4);
+        x110 = at<float>(p25 + 8);
+        x111 = at<float>(p24 + 4);
+        x112 = at<float>(p24 + 8);
+        x1 = vusub(fin(at<float>(p25 + 12)), fin(at<float>(p24 + 12)));
+        at<float>(p23 + 48) = vusub(fin(at<float>(p25)), fin(at<float>(p24)));
+        at<float>(p23 + 52) = vusub(fin(x109), fin(x111));
+        at<float>(p23 + 56) = vusub(fin(x110), fin(x112));
+        at<float>(p23 + 60) = x1;
+        x113 = fin(g::f32_014657d4);
+        x114 = at<float>(p23 + 52);
+        x115 = at<float>(p23 + 56);
+        x116 = at<float>(p23 + 60);
+        at<float>(p23 + 48) = vumul(fin(at<float>(p23 + 48)), x113);
+        at<float>(p23 + 52) = vumul(fin(x114), x113);
+        at<float>(p23 + 56) = vumul(fin(x115), x113);
+        at<float>(p23 + 60) = x116;
+        n2 = 1;
+    }
+L_136df2c:;
+    if (n2 == 0)
+    {
+        n13 = p1->p_0094;
+        vu.hset(3, w1);
+        n14 = slot::GetLayoutClass(n13, fr, xd, nd, 0x136df3cu);
+        slot::UpdateLayoutClassPastGeometry(n14, fr, xd, nd, 0x136df44u);
+        p26 = slot::GetLayoutClass(p1->p_0094, fr, xd, nd, 0x136df4cu);
+        slot::UpdateLayoutClassGeometry(p26, fr, xd, nd, 0x136df58u);
+        if (fin(g::f32_014657d0) == 0.0f)
+        {
+            q4 = g::q_001e0f90;
+            at<q128>(p26 + 48) = q4;
+            w1 = q4.hi;
+        }
+        else
+        {
+            p27 = at<int32_t>(p26 + 312);
+            p28 = at<int32_t>(p26 + 308);
+            x117 = at<float>(p28 + 4);
+            x118 = at<float>(p28 + 8);
+            x119 = at<float>(p27 + 4);
+            x120 = at<float>(p27 + 8);
+            x1 = vusub(fin(at<float>(p28 + 12)), fin(at<float>(p27 + 12)));
+            at<float>(p26 + 48) = vusub(fin(at<float>(p28)), fin(at<float>(p27)));
+            at<float>(p26 + 52) = vusub(fin(x117), fin(x119));
+            at<float>(p26 + 56) = vusub(fin(x118), fin(x120));
+            at<float>(p26 + 60) = x1;
+            x121 = fin(g::f32_014657d4);
+            x122 = at<float>(p26 + 52);
+            x123 = at<float>(p26 + 56);
+            x124 = at<float>(p26 + 60);
+            at<float>(p26 + 48) = vumul(fin(at<float>(p26 + 48)), x121);
+            at<float>(p26 + 52) = vumul(fin(x122), x121);
+            at<float>(p26 + 56) = vumul(fin(x123), x121);
+            at<float>(p26 + 60) = x124;
+        }
+    }
+    vu.set(31, x1);
+    vu.set(41, x2);
+    vu.set(42, x3);
+    vu.hset(3, w1);
+}
+
+// arrowFilter (0x136dfe0)
+int32_t arrowFilter(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n2 = slot::GetCollisionDBAttributeAdr(n1, fr, xd, nd, 0x136dff0u);
+    const uint64_t w1 = at<uint64_t>(n2);
+    const uint64_t w2 = w1 & 0x7c000000ull;
+    const uint64_t w3 = w1 & 0xf80000000ull;
+    if (w2 != 0x4000000ull && w2 != 0x64000000ull && w2 != 0x68000000ull && w2 != 0x6c000000ull)
+    {
+        if (w2 == 0x24000000ull || w3 == 0x200000000ull || w3 == 0xb80000000ull || w3 == 0x300000000ull || w3 == 0x500000000ull || w3 == 0x380000000ull || w3 == 0x280000000ull)
+            return 0;
+        if ((w1 & 0x3c0000000000ull) != 0x80000000000ull)
+            return 1;
+    }
+    return 0;
+}
+
+// getSoundBowPos (0x136e0c0)
+int32_t getSoundBowPos(gptr<S7396> p1, gptr<S7397> p2, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
+    float x1 = vu.get(21);
+    float x2 = vu.get(22);
+    float x3 = vu.get(23);
+    float x4 = vu.get(31);
+    const uint32_t fr = sp - 64;
+    uint32_t nd{}, p3{}, p4{}, p5{};
+    float xd{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{};
+    int32_t n1{}, n2{}, n3{}, n4{};
+    q128 q1{};
+    slot::isysGetThisSubThread(xd, nd, 0x136e0f0u);
+    n1 = g::i32_011e56d4;
+    x5 = g::f32_014683c4;
+    if (n1 != 0)
+    {
+        p3 = n1;
+        for (;;)
+        {
+            n2 = at<int32_t>(p3 + 148);
+            vu.hset(2, w1);
+            p4 = slot::GetLayoutClass(n2, fr, xd, nd, 0x136e110u);
+            n3 = at<int32_t>(p3 + 192);
+            if (at<int32_t>(p3 + 72) == 6)
+            {
+                if (at<int16_t>(p3 + 160) != 0)
+                    goto L_136e16c;
+                p5 = at<int32_t>(p4 + 308);
+                x1 = at<float>(p5 + 4);
+                x2 = at<float>(p5 + 8);
+                x3 = at<float>(p5 + 12);
+                x6 = vusub(fin(at<float>(p5)), fin(p2->f32_0000));
+                x7 = vusub(fin(x1), fin(p2->f32_0004));
+                x8 = vusub(fin(x2), fin(p2->f32_0008));
+                x4 = vusub(fin(x3), fin(p2->f32_000c));
+                x9 = vumul(x7, x7);
+                x10 = vumul(x8, x8);
+                x11 = asfloat((uint32_t)(asint(vuadd(vuadd(vumul(x6, x6), x9), x10)) | 0));
+                if (fin(x11) >= fin(x5))
+                {
+                    w1 = (uint64_t)(uint32_t)asint(x10) | sx64(asint(x4)) << 32;
+                    goto L_136e16c;
+                }
+                q1 = at<q128>(p5);
+                p1->q_0000 = q1;
+                w1 = q1.hi;
+                x5 = x11;
+            }
+L_136e16c:;
+            if (n3 == 0)
+                break;
+            p3 = n3;
+        }
+    }
+    n4 = fin(x5) == fin(g::f32_014683c4) ? 0 : 1;
+    vu.set(21, x1);
+    vu.set(22, x2);
+    vu.set(23, x3);
+    vu.set(31, x4);
+    vu.hset(2, w1);
+    return n4;
+}
+
+// existSoundBow (0x136e1b0)
+int32_t existSoundBow()
+{
+    uint32_t nd{};
+    float xd{};
+    slot::isysGetThisSubThread(xd, nd, 0x136e1c0u);
+    uint32_t p1 = g::i32_011e56d4;
+    if (p1 == 0)
+        return 0;
+    int32_t n2 = at<int32_t>(p1 + 72);
+    for (;;)
+    {
+        const uint32_t p2 = at<int32_t>(p1 + 192);
+        if (n2 == 6 && at<int16_t>(p1 + 160) == 0)
+            return 1;
+        if (p2 == 0)
+            break;
+        n2 = at<int32_t>(p2 + 72);
+        p1 = p2;
+    }
+    return 0;
+}
+
+// chkNearStickArrow (0x136e218)
+int32_t chkNearStickArrow(gptr<S7398> p1, gptr<S7399> p2, float x1, uint32_t sp, float &r_f0)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
+    uint64_t w2 = static_cast<uint64_t>(vu.hget(3));
+    float x2 = vu.get(21);
+    float x3 = vu.get(22);
+    float x4 = vu.get(23);
+    float x5 = vu.get(31);
+    const uint32_t fr = sp - 80;
+    float x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{};
+    uint32_t nd{}, p3{}, p4{};
+    int32_t n1{}, n2{}, n3{}, n4{}, n5{}, n6{}, n7{};
+    q128 q1{};
+    x6 = fin(x1);
+    x7 = x6 * x6;
+    slot::isysGetThisSubThread(x8, nd, 0x136e254u);
+    n1 = g::i32_011e56d4;
+    if (n1 != 0)
+    {
+        p3 = n1;
+        for (;;)
+        {
+            n2 = at<int32_t>(p3 + 148);
+            vu.hset(2, w1);
+            vu.hset(3, w2);
+            p4 = slot::GetLayoutClass(n2, fr, x8, nd, 0x136e280u);
+            n3 = at<int32_t>(p3 + 192);
+            n4 = at<uint16_t>(p3 + 160);
+            n5 = (int16_t)n4;
+            if ((uint32_t)(n4 - 1) >= 2u)
+            {
+                if (n5 == 4)
+                {
+                    n6 = at<int32_t>(p4 + 308);
+                    goto L_136e2bc;
+                }
+                if (n5 == 5)
+                {
+                    n6 = at<int32_t>(p4 + 308);
+                    goto L_136e2bc;
+                }
+                if (n5 != 6)
+                    goto L_136e308;
+            }
+            n6 = at<int32_t>(p4 + 308);
+L_136e2bc:;
+            x2 = at<float>(n6 + 4);
+            x3 = at<float>(n6 + 8);
+            x4 = at<float>(n6 + 12);
+            x9 = vusub(fin(at<float>(n6)), fin(p2->f32_0000));
+            x10 = vusub(fin(x2), fin(p2->f32_0004));
+            x11 = vusub(fin(x3), fin(p2->f32_0008));
+            x5 = vusub(fin(x4), fin(p2->f32_000c));
+            x12 = vumul(x10, x10);
+            x13 = vumul(x11, x11);
+            w1 = (uint64_t)(uint32_t)asint(x13) | sx64(asint(x5)) << 32;
+            x8 = asfloat((uint32_t)(asint(vuadd(vuadd(vumul(x9, x9), x12), x13)) | 0));
+            if (fin(x8) < x7)
+            {
+                x8 = at<float>(p3 + 152);
+                if (fin(x8) <= 0.5f)
+                    break;
+            }
+L_136e308:;
+            if (n3 == 0)
+                goto L_136e310;
+            p3 = n3;
+        }
+        q1 = at<q128>(n6);
+        p1->q_0000 = q1;
+        w2 = q1.hi;
+        n7 = 1;
+        goto L_136e314;
+    }
+L_136e310:;
+    n7 = 0;
+L_136e314:;
+    vu.set(21, x2);
+    vu.set(22, x3);
+    vu.set(23, x4);
+    vu.set(31, x5);
+    vu.hset(2, w1);
+    vu.hset(3, w2);
+    r_f0 = x8;
+    return n7;
+}
+
+// allArrowRelease (0x136e340)
+void allArrowRelease(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    const int32_t n8 = g::i32_011e56d4;
+    if (n8 == 0)
+        return;
+    uint32_t p1 = n8;
+    for (;;)
+    {
+        tick(32);
+        const int32_t n9 = at<int32_t>(p1 + 192);
+        tick(8);
+        gamecore_sub_0136B5F8(p1, n1, n2, n3, n4, n5, n6, n7, x1, x2, x3, x4, x5, x6, x7, x8, fr);
+        if (n9 == 0)
+            return;
+        p1 = n9;
+    }
+}
+
+// arrowObjThrustParent (0x136e380)
+void arrowObjThrustParent(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    uint32_t p1{}, p2{}, p3{}, nd{};
+    int32_t n2{}, n3{}, n4{};
+    float xd{};
+    p1 = g::i32_011e56d4;
+    if (p1 != 0)
+    {
+        n2 = at<int32_t>(p1 + 148);
+        for (;;)
+        {
+            p2 = at<int32_t>(p1 + 192);
+            p3 = slot::GetLayoutClass(n2, fr, xd, nd, 0x136e3d0u);
+            if (at<int32_t>(p3 + 292) != 0)
+            {
+                n3 = slot::GetGeometryPointerObject(p3 + 192, xd, nd, 0x136e3e4u);
+                if (n1 == n3)
+                {
+                    n4 = at<int16_t>(p1 + 160);
+                    if (n4 == 2)
+                        break;
+                    if (n4 != 5)
+                        goto L_136e414;
+                    at<float>(p1 + 152) = 1.8e+02f;
+L_136e404:;
+                    return;
+                }
+            }
+L_136e414:;
+            if (p2 == 0)
+                goto L_136e41c;
+            p1 = p2;
+            n2 = at<int32_t>(p2 + 148);
+        }
+        at<float>(p1 + 152) = 1.8e+02f;
+        goto L_136e404;
+    }
+L_136e41c:;
+}
+
+// getArrowObjParent (0x136e448)
+int32_t getArrowObjParent(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    uint32_t p1{}, p2{}, p3{}, nd{};
+    int32_t n3{}, n2{}, n4{}, n5{};
+    float xd{};
+    p1 = g::i32_011e56d4;
+    if (p1 == 0)
+        return 0;
+    n3 = at<int32_t>(p1 + 148);
+    n2 = 0;
+    for (;;)
+    {
+        p2 = at<int32_t>(p1 + 192);
+        p3 = slot::GetLayoutClass(n3, fr, xd, nd, 0x136e490u);
+        if (at<int32_t>(p3 + 292) != 0)
+        {
+            n4 = slot::GetGeometryPointerObject(p3 + 192, xd, nd, 0x136e4a4u);
+            if (n1 != n4)
+                goto L_136e4c8;
+            n5 = at<int16_t>(p1 + 160);
+            if (n5 == 2)
+                n2 += 1;
+            else
+            {
+                if (n5 != 5)
+                    goto L_136e4c8;
+                n2 += 1;
+            }
+        }
+L_136e4c8:;
+        if (p2 == 0)
+            return n2;
+        p1 = p2;
+        n3 = at<int32_t>(p2 + 148);
+    }
+}
+
+// gamecore_sub_0136E508 (0x136e508)
+void gamecore_sub_0136E508(int32_t n1, gptr<S7410> p1, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 48;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x136e524u);
+    const float x1 = fin(p1->f32_0030);
+    const float x2 = fin(p1->f32_0034);
+    const float x3 = fin(p1->f32_0038);
+    const float x4 = p1->f32_003c;
+    const float x5 = vuadd(vuadd(vumul(1.0f, vumul(x1, x1)), vumul(1.0f, vumul(x2, x2))), vumul(1.0f, vumul(x3, x3)));
+    const float x6 = vursqrt(1.0f, x5);
+    at<float>(fr) = vumul(x1, x6);
+    at<float>(fr + 4) = vumul(x2, x6);
+    at<float>(fr + 8) = vumul(x3, x6);
+    at<float>(fr + 12) = x4;
+    const int32_t n2 = at<int32_t>(p2 + 316);
+    vu.set(31, x5);
+    slot::GetQuaternionByAxisDirZY(n2, fr, g::a_001e0fb0, fr, xd, nd, 0x136e560u);
+    const uint32_t p3 = at<int32_t>(p2 + 344);
+    const uint32_t p4 = at<int32_t>(p2 + 308);
+    const uint32_t p5 = at<int32_t>(p2 + 316);
+    const float x7 = vuadd(0.0f, 1.0f);
+    const float x8 = vuadd(0.0f, 1.0f);
+    const float x9 = vuadd(0.0f, 1.0f);
+    const float x10 = fin(at<float>(p5 + 12));
+    const float x11 = vumul(fin(at<float>(p5 + 4)), x9);
+    const float x12 = vumul(fin(at<float>(p5 + 8)), x7);
+    const float x13 = vumul(fin(at<float>(p5)), x8);
+    const float x14 = vuadd(x11, vumul(0.0f, 0.0f));
+    const float x15 = vuadd(x12, vumul(0.0f, 0.0f));
+    const float x16 = vuadd(x13, vumul(0.0f, 0.0f));
+    const float x17 = vuadd(x11, vumul(x14, x7));
+    const float x18 = vuadd(x12, vumul(x15, x8));
+    const float x19 = vuadd(x13, vumul(x16, x9));
+    const float x20 = vumul(x14, x17);
+    const float x21 = vumul(x15, x18);
+    const float x22 = vumul(x16, x19);
+    const float x23 = vumul(x15, x19);
+    const float x24 = vumul(x16, x17);
+    const float x25 = vumul(x14, x18);
+    at<float>(p3) = vusub(x7, vuadd(vumul(x21, x9), vumul(x20, x7)));
+    at<float>(p3 + 4) = vusub(x24, vumul(x18, x10));
+    at<float>(p3 + 8) = vuadd(vumul(vuadd(x23, vumul(x17, x10)), x8), vumul(0.0f, 0.0f));
+    at<float>(p3 + 12) = 0.0f;
+    at<float>(p3 + 16) = vuadd(vumul(vuadd(x24, vumul(x18, x10)), x9), vumul(0.0f, 0.0f));
+    at<float>(p3 + 20) = vusub(x8, vuadd(vumul(x22, x7), vumul(x21, x8)));
+    at<float>(p3 + 24) = vusub(x25, vumul(x19, x10));
+    at<float>(p3 + 28) = 0.0f;
+    at<float>(p3 + 32) = vusub(x23, vumul(x17, x10));
+    at<float>(p3 + 36) = vuadd(vumul(vuadd(x25, vumul(x19, x10)), x7), vumul(0.0f, 0.0f));
+    at<float>(p3 + 40) = vusub(x9, vuadd(vumul(x20, x8), vumul(x22, x9)));
+    at<float>(p3 + 44) = 0.0f;
+    const float x26 = at<float>(p4 + 4);
+    const float x27 = at<float>(p4 + 8);
+    at<float>(p3 + 48) = at<float>(p4);
+    at<float>(p3 + 52) = x26;
+    at<float>(p3 + 56) = x27;
+    at<float>(p3 + 60) = 1.0f;
+    vu.set(41, x18);
+    vu.set(42, x19);
+}
+
+// gamecore_sub_0136E5F8 (0x136e5f8)
+void gamecore_sub_0136E5F8(uint32_t p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n1 = slot::GetLayoutClass(at<int32_t>(p1 + 148), fr, xd, nd, 0x136e608u);
+    slot::UpdateLayoutClassPastGeometry(n1, sp, xd, nd, 0x0u);
+}
+
+// gamecore_sub_0136E618 (0x136e618)
+void gamecore_sub_0136E618(uint32_t p1, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
+    float x1 = vu.get(31);
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p2 = slot::GetLayoutClass(at<int32_t>(p1 + 148), fr, xd, nd, 0x136e62cu);
+    slot::UpdateLayoutClassGeometry(p2, fr, xd, nd, 0x136e638u);
+    if (fin(g::f32_014657d0) == 0.0f)
+    {
+        q128 q1 = g::q_001e0f90;
+        at<q128>(p2 + 48) = q1;
+        w1 = q1.hi;
+    }
+    else
+    {
+        const uint32_t p3 = at<int32_t>(p2 + 312);
+        const uint32_t p4 = at<int32_t>(p2 + 308);
+        const float x2 = at<float>(p4 + 4);
+        const float x3 = at<float>(p4 + 8);
+        const float x4 = at<float>(p3 + 4);
+        const float x5 = at<float>(p3 + 8);
+        x1 = vusub(fin(at<float>(p4 + 12)), fin(at<float>(p3 + 12)));
+        at<float>(p2 + 48) = vusub(fin(at<float>(p4)), fin(at<float>(p3)));
+        at<float>(p2 + 52) = vusub(fin(x2), fin(x4));
+        at<float>(p2 + 56) = vusub(fin(x3), fin(x5));
+        at<float>(p2 + 60) = x1;
+        const float x6 = fin(g::f32_014657d4);
+        const float x7 = at<float>(p2 + 52);
+        const float x8 = at<float>(p2 + 56);
+        const float x9 = at<float>(p2 + 60);
+        at<float>(p2 + 48) = vumul(fin(at<float>(p2 + 48)), x6);
+        at<float>(p2 + 52) = vumul(fin(x7), x6);
+        at<float>(p2 + 56) = vumul(fin(x8), x6);
+        at<float>(p2 + 60) = x9;
+    }
+    vu.set(31, x1);
+    vu.hset(2, w1);
+}
+
+// gamecore_sub_0136E6B0 (0x136e6b0)
+int32_t gamecore_sub_0136E6B0(int32_t n1, gptr<S4782> p1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp)
+{
+    const uint32_t fr = sp - 96;
+    tick(8);
+    const int32_t n8 = ClipCollisionVariableXZSurface(fr, p1, n2, n3, n4, n5, n6, n7, fr);
+    if (n8 == 0)
+        return n8;
+    uint32_t nd{};
+    float xd{};
+    slot::CopyGeometryPointer(n1, fr, xd, nd, 0x136e6dcu);
+    return 1;
+}
+
+// gamecore_sub_0136E6F0 (0x136e6f0)
+void gamecore_sub_0136E6F0(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    p1->p_0098 = 0;
+    uint32_t nd{};
+    float xd{};
+    slot::SetLayoutObjAccessSwitchThisObjOnly(p1->p_0094, 0, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x136e710u);
+    const int32_t n7 = p1->i32_004c;
+    if (n7 == 1)
+    {
+        const int32_t n8 = p1->i32_0048;
+        if (n8 == 4 || n8 == 6)
+            p1->i16_00a0 = 2;
+        else if (n8 != 7)
+        {
+            if (n8 == 5)
+                p1->i16_00a0 = n8;
+        }
+        else
+            p1->i16_00a0 = 4;
+    }
+    else
+    {
+        if (n7 >= 2)
+        {
+            if (n7 != 2)
+                return;
+        }
+        else if (n7 != 0)
+            return;
+        p1->i16_00a0 = 1;
+    }
+}
+
+// nico_birdBossStart (0x136e7b0)
+void nico_birdBossStart(uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x136e7d0u);
+    tick(8);
+    const int32_t n2 = SCRGetSizeOfBossWork(n1);
+    const int32_t n3 = slot::iosCreatePartition(g::a_001e0c88, n2 + 16915, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x136e7ecu);
+    const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x136e7f8u);
+    at<int32_t>(p1 + 4604) = n3;
+    tick(8);
+    CharaCtrlResetCtrlStatus(n1, fr);
+    slot::CharaCtrlResetAllScriptCtrlStatus(n1, fr, xd, nd, 0x136e80cu);
+    const uint32_t p2 = slot::GetScriptCharacterClass(n1, xd, nd, 0x136e814u);
+    tick(8);
+    const uint32_t p3 = _SCRMallocAlign(n3, 16864, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
+    at<int32_t>(p2 + 4608) = p3;
+    tick(8);
+    const int32_t n4 = SCRCharaInitBossWork(n3, n1, fr, xd);
+    at<int32_t>(p3) = n4;
+    tick(8);
+    SetScriptCharacterObjReleaseCallBackFunc(n1, g::a_01378778, n4);
+    tick(8);
+    CharaCtrlResetCtrlStatus(n1, fr);
+    const uint32_t p4 = slot::GetScriptClass(n1, fr, xd, nd, 0x136e864u);
+    slot::initScriptDataSystem(n1, at<int32_t>(p4 + 72), fr, xd, nd, 0x136e870u);
+    tick(8);
+    setReductionCosUserPathWork(p3 + 16, 2.094395f);
+    at<int32_t>(p3 + 16820) = 0;
+    at<int32_t>(p3 + 16824) = 0;
+    at<float>(p3 + 16832) = 0.0f;
+    at<float>(p3 + 16836) = 0.0f;
+    at<float>(p3 + 16840) = 0.0f;
+    at<float>(p3 + 16844) = 1.0f;
+    at<int32_t>(p3 + 16852) = 0;
+    at<int32_t>(p3 + 16856) = 0;
+    slot::isysJumpSubThread(g::a_0136eac8, p3, sp, xd, nd, 0x0u);
+}
+
+// SCRFuncBirdSetAttainPosForPathData (0x136e8c8)
+int32_t SCRFuncBirdSetAttainPosForPathData(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
+    const uint32_t fr = sp - 160;
+    uint32_t nd{}, p1{}, p2{}, p3{}, p4{}, p5{}, p6{}, p7{}, p8{}, p9{}, p10{}, p11{}, p12{}, p13{}, p14{}, p15{}, p16{};
+    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{}, x22{}, x23{}, x24{}, x25{};
+    int32_t n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{};
+    uint64_t w2{};
+    n4 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x136e904u);
+    p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x136e910u);
+    p2 = getPathInfo(n4 + 16);
+    n5 = getPointDataFromEvent(n4 + 16, n2, fr + 16);
+    at<int32_t>(fr) = n5;
+    n6 = getPointDataFromEvent(n4 + 16, n3, fr + 20);
+    n7 = at<int32_t>(fr);
+    at<int32_t>(fr + 4) = n6;
+    if (n7 != 0)
+    {
+        if (n6 != 0)
+        {
+            n8 = 0;
+            p3 = fr;
+            for (;;)
+            {
+                n9 = at<int32_t>(p2 + 4);
+                p4 = fr + 16 + (n8 << 2);
+                n10 = at<int32_t>(p4);
+                vu.hset(2, w1);
+                n11 = getConnectLineArray(n9, n10);
+                p5 = getLineData(at<int32_t>(p2 + 8), at<int16_t>(n11));
+                if (p5 == 0)
+                {
+                    n6 = p5;
+                    vu.hset(2, w1);
+                    return n6;
+                }
+                n12 = at<int16_t>(p5);
+                if (at<int32_t>(p4) == n12)
+                    n12 = at<int16_t>(p5 + 2);
+                n13 = getPointData(at<int32_t>(p2 + 4), n12);
+                p6 = at<int32_t>(p3);
+                p7 = at<int32_t>(p1 + 308);
+                x1 = at<float>(p6 + 4);
+                x2 = at<float>(p6 + 8);
+                x3 = at<float>(p6 + 12);
+                x4 = at<float>(p7 + 4);
+                x5 = at<float>(p7 + 8);
+                x6 = at<float>(p7 + 12);
+                p8 = fr + 48;
+                at<float>(p8) = vusub(fin(at<float>(p6)), fin(at<float>(p7)));
+                at<float>(p8 + 4) = vusub(fin(x1), fin(x4));
+                at<float>(p8 + 8) = vusub(fin(x2), fin(x5));
+                at<float>(p8 + 12) = vusub(fin(x3), fin(x6));
+                p9 = at<int32_t>(p3);
+                x7 = at<float>(n13 + 4);
+                x8 = at<float>(n13 + 8);
+                x9 = at<float>(n13 + 12);
+                x10 = at<float>(p9 + 4);
+                x11 = at<float>(p9 + 8);
+                x12 = at<float>(p9 + 12);
+                p10 = fr + 64;
+                at<float>(p10) = vusub(fin(at<float>(n13)), fin(at<float>(p9)));
+                at<float>(p10 + 4) = vusub(fin(x7), fin(x10));
+                at<float>(p10 + 8) = vusub(fin(x8), fin(x11));
+                at<float>(p10 + 12) = vusub(fin(x9), fin(x12));
+                p11 = fr + 48;
+                x13 = fin(at<float>(p11));
+                x14 = fin(at<float>(p11 + 4));
+                x15 = fin(at<float>(p11 + 8));
+                x16 = at<float>(p11 + 12);
+                x17 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x13, x13)), vumul(1.0f, vumul(x14, x14))), vumul(1.0f, vumul(x15, x15))));
+                p12 = fr + 48;
+                at<float>(p12) = vumul(x13, x17);
+                at<float>(p12 + 4) = vumul(x14, x17);
+                at<float>(p12 + 8) = vumul(x15, x17);
+                at<float>(p12 + 12) = x16;
+                p13 = fr + 64;
+                x18 = fin(at<float>(p13));
+                x19 = fin(at<float>(p13 + 4));
+                x20 = fin(at<float>(p13 + 8));
+                x21 = at<float>(p13 + 12);
+                x22 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x18, x18)), vumul(1.0f, vumul(x19, x19))), vumul(1.0f, vumul(x20, x20))));
+                p14 = fr + 64;
+                at<float>(p14) = vumul(x18, x22);
+                at<float>(p14 + 4) = vumul(x19, x22);
+                at<float>(p14 + 8) = vumul(x20, x22);
+                at<float>(p14 + 12) = x21;
+                p15 = fr + 48;
+                p16 = fr + 64;
+                x23 = vuadd(0.0f, 1.0f);
+                x24 = vumul(fin(at<float>(p15 + 4)), fin(at<float>(p16 + 4)));
+                x25 = vumul(fin(at<float>(p15 + 8)), fin(at<float>(p16 + 8)));
+                w1 = (uint64_t)(uint32_t)asint(x25) | sx64(asint(at<float>(p16 + 12))) << 32;
+                at<float>(p3 + 32) = asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(0.0f, vumul(fin(at<float>(p15)), fin(at<float>(p16)))), vumul(x23, x24)), vumul(x23, x25))) | 0));
+                if (n8 + 1 >= 2)
+                    break;
+                n8 += 1;
+                p3 += 4;
+            }
+            n14 = at<int32_t>(fr + 4);
+            if (!(fin(at<float>(fr + 36)) < fin(at<float>(fr + 32))))
+            {
+                vu.hset(2, w1);
+                n6 = setAttainmentPos(n4 + 16, n14);
+                w1 = vu.hget(2);
+                goto L_136ea98;
+            }
+            n7 = at<int32_t>(fr);
+        }
+        vu.hset(2, w1);
+        n6 = setAttainmentPos(n4 + 16, n7);
+        w2 = vu.hget(2);
+        w1 = w2;
+        vu.hset(2, w1);
+        return n6;
+    }
+L_136ea98:;
+    vu.hset(2, w1);
+    return n6;
+}
+
+// gamecore_sub_0136EAC8 (0x136eac8)
+void gamecore_sub_0136EAC8(uint32_t p1, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    float x1 = vu.get(31);
+    const uint32_t fr = sp - 32;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x136eae4u);
+    for (;;)
+    {
+        tick(32);
+        const int32_t n2 = slot::isysGetThisSubThread(xd, nd, 0x136eaf0u);
+        const int32_t n3 = at<int32_t>(p1);
+        vu.set(31, x1);
+        tick(8);
+        SCRExecBossPreProcess(n3, fr);
+        slot::CharaCtrlResetAllScriptCtrlStatus(n2, fr, xd, nd, 0x136eb04u);
+        tick(8);
+        updateScriptDataSystem(n2, fr);
+        at<float>(p1 + 16856) = at<float>(p1 + 16852);
+        const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x136eb1cu);
+        const uint32_t p3 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x136eb28u);
+        const uint32_t p4 = at<int32_t>(p2 + 308);
+        const uint32_t p5 = at<int32_t>(at<int32_t>(p3 + 16508) + 308);
+        const float x2 = at<float>(p4 + 12);
+        const float x3 = at<float>(p5 + 12);
+        const float x4 = vusub(fin(at<float>(p4)), fin(at<float>(p5)));
+        const float x5 = vusub(fin(at<float>(p4 + 8)), fin(at<float>(p5 + 8)));
+        at<float>(p1 + 16852) = vusqrt(vuadd(vumul(x4, x4), vumul(x5, x5)));
+        slot::isysGetThisSubThread(xd, nd, 0x136eb60u);
+        slot::SCRExecBossPostProcess(xd, nd, 0x136eb68u);
+        vu.set(31, vusub(fin(x2), fin(x3)));
+        slot::scrRunM(1, fr, xd, nd, 0x136eb70u);
+        x1 = vu.get(31);
+    }
+}
+
+// SCRFuncBirdSetLandingPos (0x136eb78)
+uint64_t SCRFuncBirdSetLandingPos(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n4 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x136eb98u);
+    const int32_t n5 = getPointPosFromEvent(n4 + 16, n2, fr);
+    if (n5 == 0)
+        return sx64(n5);
+    const int32_t n6 = getPointPosFromEvent(n4 + 16, n3, fr + 16);
+    if (n6 == 0)
+        return sx64(n6);
+    const float x1 = at<float>(fr + 4);
+    const float x2 = at<float>(fr + 8);
+    const float x3 = at<float>(fr + 12);
+    const float x4 = at<float>(fr + 20);
+    const float x5 = at<float>(fr + 24);
+    const float x6 = at<float>(fr + 28);
+    at<float>(fr + 32) = vusub(fin(at<float>(fr)), fin(at<float>(fr + 16)));
+    at<float>(fr + 36) = vusub(fin(x1), fin(x4));
+    at<float>(fr + 40) = vusub(fin(x2), fin(x5));
+    at<float>(fr + 44) = vusub(fin(x3), fin(x6));
+    at<int32_t>(fr + 36) = 0;
+    const float x7 = fin(at<float>(fr + 32));
+    const float x8 = fin(at<float>(fr + 36));
+    const float x9 = fin(at<float>(fr + 40));
+    const float x10 = at<float>(fr + 44);
+    const float x11 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x7, x7)), vumul(1.0f, vumul(x8, x8))), vumul(1.0f, vumul(x9, x9))));
+    at<float>(fr + 32) = vumul(x7, x11);
+    at<float>(fr + 36) = vumul(x8, x11);
+    at<float>(fr + 40) = vumul(x9, x11);
+    at<float>(fr + 44) = x10;
+    at<float>(fr + 44) = 1.0f;
+    return setAttainmentPosAndDir(n4 + 16, fr, fr + 32);
+}
+
+// SCRFuncBirdInitRotMode (0x136ec38)
+uint32_t SCRFuncBirdInitRotMode(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x136ec48u);
+    at<int32_t>(p1 + 16848) = 1;
+    return p1;
+}
+
+// SCRFuncBirdInputRotateMotionKey (0x136ec60)
+uint64_t SCRFuncBirdInputRotateMotionKey(int32_t n1, float x1, uint32_t sp, float &r_f0)
+{
+    const slot::Vu vu = slot::vufile();
+    float x2 = vu.get(115);
+    const uint32_t fr = sp - 160;
+    float x3{}, x4{}, xd{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{}, x22{}, x23{}, x24{}, x25{}, x26{}, x27{}, x28{}, x29{}, x30{}, x31{}, x32{}, x33{}, x34{}, x35{}, x36{}, x37{}, x38{}, x39{}, x40{}, x41{}, x42{}, x43{}, x44{}, x45{}, x46{}, x47{}, x48{}, x49{}, x50{}, x51{}, x52{}, x53{}, x54{}, x55{}, x56{}, x57{}, x58{}, x59{}, x60{}, x61{}, x62{}, x63{}, x64{}, x65{}, x66{}, x67{}, x68{}, x69{}, x70{};
+    uint32_t nd{}, p1{}, p2{}, p3{}, p4{}, p5{}, p6{}, p7{}, p8{};
+    int32_t n2{}, n3{}, n4{}, n5{};
+    q128 q1{}, q2{}, q3{};
+    uint64_t w1{}, w2{}, w3{}, w4{}, w5{}, w6{}, w7{}, w8{}, w9{}, w10{}, w11{};
+    x3 = fin(x1);
+    x4 = fin(x2);
+    p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x136ec90u);
+    p2 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x136ec9cu);
+    p3 = slot::GetLayoutClass(n1, fr, xd, nd, 0x136eca8u);
+    p4 = slot::GetCharacterClass(n1, xd, nd, 0x136ecb4u);
+    if (at<int8_t>(p4 + 864) != 0)
+    {
+        at<float>(fr + 80) = 0.0f;
+        n2 = slot::GetAnimationClass(n1, fr, xd, nd, 0x136ecd0u);
+        slot::analyzeMotionProperty(n1, at<int32_t>(n2), 0, 0, fr + 80, 1.0f, 0.0f, fr, xd, nd, 0x136ecf4u);
+        x5 = fin(at<float>(fr + 80));
+        if (0.0f >= x5)
+        {
+            n3 = at<int32_t>(p1 + 16848);
+            if (x5 >= 0.0f)
+                goto L_136ed28;
+            n4 = n3 + 1;
+        }
+        else
+            n4 = at<int32_t>(p1 + 16848) - 1;
+        at<int32_t>(p1 + 16848) = n4;
+        n3 = at<int32_t>(p1 + 16848);
+L_136ed28:;
+        if (n3 >= 0)
+        {
+            if (n3 < 3)
+                goto L_136ed4c;
+            at<int32_t>(p1 + 16848) = 2;
+        }
+        else
+            at<int32_t>(p1 + 16848) = 0;
+    }
+L_136ed4c:;
+    at<int32_t>(p1 + 16848) = 1;
+    p5 = at<int32_t>(p3 + 308);
+    x6 = vuadd(0.0f, 1.0f);
+    x7 = vuadd(0.0f, 1.0f);
+    x8 = vuadd(0.0f, 1.0f);
+    x9 = fin(at<float>(p4 + 1148));
+    x10 = vumul(fin(at<float>(p4 + 1140)), x8);
+    x11 = vumul(fin(at<float>(p4 + 1144)), x6);
+    x12 = vumul(fin(at<float>(p4 + 1136)), x7);
+    x13 = vuadd(x10, vumul(0.0f, 0.0f));
+    x14 = vuadd(x11, vumul(0.0f, 0.0f));
+    x15 = vuadd(x12, vumul(0.0f, 0.0f));
+    x16 = vuadd(x10, vumul(x13, x6));
+    x17 = vuadd(x11, vumul(x14, x7));
+    x18 = vuadd(x12, vumul(x15, x8));
+    x19 = vumul(x13, x16);
+    x20 = vumul(x14, x17);
+    x21 = vumul(x15, x18);
+    x22 = vumul(x14, x18);
+    x23 = vumul(x15, x16);
+    x24 = vumul(x13, x17);
+    p6 = fr;
+    at<float>(p6) = vusub(x6, vuadd(vumul(x20, x8), vumul(x19, x6)));
+    at<float>(p6 + 4) = vusub(x23, vumul(x17, x9));
+    at<float>(p6 + 8) = vuadd(vumul(vuadd(x22, vumul(x16, x9)), x7), vumul(0.0f, 0.0f));
+    at<float>(p6 + 12) = 0.0f;
+    at<float>(fr + 16) = vuadd(vumul(vuadd(x23, vumul(x17, x9)), x8), vumul(0.0f, 0.0f));
+    at<float>(fr + 20) = vusub(x7, vuadd(vumul(x21, x6), vumul(x20, x7)));
+    at<float>(fr + 24) = vusub(x24, vumul(x18, x9));
+    at<float>(fr + 28) = 0.0f;
+    at<float>(fr + 32) = vusub(x22, vumul(x16, x9));
+    at<float>(fr + 36) = vuadd(vumul(vuadd(x24, vumul(x18, x9)), x6), vumul(0.0f, 0.0f));
+    at<float>(fr + 40) = vusub(x8, vuadd(vumul(x19, x7), vumul(x21, x8)));
+    at<float>(fr + 44) = 0.0f;
+    x25 = at<float>(p5 + 4);
+    x26 = at<float>(p5 + 8);
+    at<float>(fr + 48) = at<float>(p5);
+    at<float>(fr + 52) = x25;
+    at<float>(fr + 56) = x26;
+    at<float>(fr + 60) = 1.0f;
+    x27 = vusub(0.0f, 1.0f);
+    x28 = vumul(fin(at<float>(fr + 48)), x27);
+    x29 = vumul(fin(at<float>(fr + 52)), x27);
+    x30 = vumul(fin(at<float>(fr + 56)), x27);
+    x31 = vusub(x4, x4);
+    q1 = at<q128>(fr);
+    q2 = at<q128>(fr + 16);
+    q3 = at<q128>(fr + 32);
+    w1 = (uint64_t)(uint32_t)asint(0.0f) | sx64(asint(0.0f)) << 32;
+    w2 = (uint64_t)(uint32_t)asint(0.0f) | sx64(asint(1.0f)) << 32;
+    w3 = (uint64_t)(uint32_t)q1.lo | q2.lo << 32;
+    w4 = q1.lo >> 32 | q2.lo >> 32 << 32;
+    w5 = (uint64_t)(uint32_t)q1.hi | q2.hi << 32;
+    w6 = q1.hi >> 32 | q2.hi >> 32 << 32;
+    w7 = (uint64_t)(uint32_t)q3.lo | w1 << 32;
+    w8 = q3.lo >> 32 | w1 >> 32 << 32;
+    w9 = (uint64_t)(uint32_t)q3.hi | w2 << 32;
+    w10 = q3.hi >> 32 | w2 >> 32 << 32;
+    x32 = asfloat((uint32_t)w3);
+    x33 = asfloat((uint32_t)(w3 >> 32));
+    x34 = asfloat((uint32_t)w7);
+    x35 = asfloat((uint32_t)(w7 >> 32));
+    x36 = asfloat((uint32_t)w4);
+    x37 = asfloat((uint32_t)(w4 >> 32));
+    x38 = asfloat((uint32_t)w8);
+    x39 = asfloat((uint32_t)(w8 >> 32));
+    x40 = asfloat((uint32_t)w5);
+    x41 = asfloat((uint32_t)(w5 >> 32));
+    x42 = asfloat((uint32_t)w9);
+    x43 = asfloat((uint32_t)(w9 >> 32));
+    x44 = vuadd(vuadd(vuadd(vumul(fin(x35), x28), vumul(fin(x39), x29)), vumul(fin(x43), x30)), vumul(1.0f, x31));
+    p7 = fr;
+    at<float>(p7) = x32;
+    at<float>(p7 + 4) = x33;
+    at<float>(p7 + 8) = x34;
+    at<float>(p7 + 12) = x35;
+    at<float>(fr + 16) = x36;
+    at<float>(fr + 20) = x37;
+    at<float>(fr + 24) = x38;
+    at<float>(fr + 28) = x39;
+    at<float>(fr + 32) = x40;
+    at<float>(fr + 36) = x41;
+    at<float>(fr + 40) = x42;
+    at<float>(fr + 44) = x43;
+    at<float>(fr + 48) = vuadd(vuadd(vuadd(vumul(fin(x32), x28), vumul(fin(x36), x29)), vumul(fin(x40), x30)), vumul(0.0f, x31));
+    at<float>(fr + 52) = vuadd(vuadd(vuadd(vumul(fin(x33), x28), vumul(fin(x37), x29)), vumul(fin(x41), x30)), vumul(0.0f, x31));
+    at<float>(fr + 56) = vuadd(vuadd(vuadd(vumul(fin(x34), x28), vumul(fin(x38), x29)), vumul(fin(x42), x30)), vumul(0.0f, x31));
+    at<float>(fr + 60) = vuadd(vusub(x44, x44), 1.0f);
+    x45 = fin(at<float>(p2 + 16432));
+    x46 = fin(at<float>(p2 + 16436));
+    x47 = fin(at<float>(p2 + 16440));
+    x48 = fin(at<float>(p2 + 16444));
+    p8 = fr;
+    x49 = at<float>(p8 + 4);
+    x50 = at<float>(p8 + 8);
+    x51 = at<float>(p8 + 12);
+    x52 = at<float>(fr + 20);
+    x53 = at<float>(fr + 24);
+    x54 = at<float>(fr + 28);
+    x55 = at<float>(fr + 36);
+    x56 = at<float>(fr + 40);
+    x57 = at<float>(fr + 44);
+    x58 = at<float>(fr + 52);
+    x59 = at<float>(fr + 56);
+    x60 = at<float>(fr + 60);
+    at<float>(fr + 64) = vuadd(vuadd(vuadd(vumul(fin(at<float>(p8)), x45), vumul(fin(at<float>(fr + 16)), x46)), vumul(fin(at<float>(fr + 32)), x47)), vumul(fin(at<float>(fr + 48)), x48));
+    at<float>(fr + 68) = vuadd(vuadd(vuadd(vumul(fin(x49), x45), vumul(fin(x52), x46)), vumul(fin(x55), x47)), vumul(fin(x58), x48));
+    at<float>(fr + 72) = vuadd(vuadd(vuadd(vumul(fin(x50), x45), vumul(fin(x53), x46)), vumul(fin(x56), x47)), vumul(fin(x59), x48));
+    at<float>(fr + 76) = vuadd(vuadd(vuadd(vumul(fin(x51), x45), vumul(fin(x54), x46)), vumul(fin(x57), x47)), vumul(fin(x60), x48));
+    at<int32_t>(fr + 68) = 0;
+    x61 = fin(at<float>(fr + 64));
+    x62 = fin(at<float>(fr + 68));
+    x63 = fin(at<float>(fr + 72));
+    x64 = at<float>(fr + 76);
+    x65 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x61, x61)), vumul(1.0f, vumul(x62, x62))), vumul(1.0f, vumul(x63, x63))));
+    at<float>(fr + 64) = vumul(x61, x65);
+    at<float>(fr + 68) = vumul(x62, x65);
+    at<float>(fr + 72) = vumul(x63, x65);
+    at<float>(fr + 76) = x64;
+    x66 = at<float>(fr + 64);
+    x67 = at<float>(fr + 72);
+    vu.hset(8, w7);
+    vu.hset(9, w8);
+    vu.hset(10, w9);
+    vu.hset(11, w10);
+    vu.hset(12, w4);
+    vu.hset(13, w6);
+    vu.hset(14, w8);
+    vu.hset(15, w10);
+    n5 = slot::iosGetATan2fExact(x66, x67, fr, x68, nd, 0x136eeacu);
+    x69 = fin(x68);
+    if (x3 * 0.017453292f < x69)
+    {
+        n5 = at<int32_t>(p1 + 16848);
+        if (n5 != 0)
+        {
+            w11 = slot::CharaCtrlSetScriptCtrlStatus(n1, at<int32_t>(at<int32_t>(linked<0x136eed4u, 0x136eedcu>()) + 4), fr, x70, nd, 0x136eee8u);
+            goto L_136ef34;
+        }
+    }
+    x70 = -(x3 * 0.017453292f);
+    if (x69 >= x70)
+        w11 = sx64(n5);
+    else if (at<int32_t>(p1 + 16848) == 2)
+        w11 = 2ull;
+    else
+        w11 = slot::CharaCtrlSetScriptCtrlStatus(n1, at<int32_t>(at<int32_t>(linked<0x136ef1cu, 0x136ef24u>()) + 4), fr, x70, nd, 0x136ef30u);
+L_136ef34:;
+    vu.hset(8, w7);
+    vu.hset(9, w8);
+    vu.hset(10, w9);
+    vu.hset(11, w10);
+    vu.hset(12, w4);
+    vu.hset(13, w6);
+    vu.hset(14, w8);
+    vu.hset(15, w10);
+    r_f0 = x70;
+    return w11;
+}
+
+// SCRBirdStartBreath (0x136ef58)
+int32_t SCRBirdStartBreath(int32_t n1)
+{
+    return RequestCharacterMotionShiftFunc(n1, g::a_0136f238);
+}
+
+// SCRBirdStopBreath (0x136ef78)
+int32_t SCRBirdStopBreath(int32_t n1)
+{
+    return RequestCharacterMotionShiftFunc(n1, g::a_0136f268);
+}
+
+// SCRBirdStartFlap (0x136ef98)
+int32_t SCRBirdStartFlap(int32_t n1)
+{
+    return RequestCharacterMotionShiftFunc(n1, g::a_0136f298);
+}
+
+// SCRFuncBirdSetAttainNearPosForPathData (0x136efb8)
+int32_t SCRFuncBirdSetAttainNearPosForPathData(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 80;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n4 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x136efe0u);
+    const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x136efecu);
+    const int32_t n5 = getPointDataFromEvent(n4 + 16, n2, fr + 16);
+    at<int32_t>(fr) = n5;
+    int32_t n6 = getPointDataFromEvent(n4 + 16, n3, fr + 20);
+    const uint32_t p2 = at<int32_t>(fr);
+    at<int32_t>(fr + 4) = n6;
+    if (p2 != 0)
+    {
+        if (n6 == 0)
+        {
+            n6 = setAttainmentPos(n4 + 16, p2);
+            return n6;
+        }
+        const uint32_t p3 = at<int32_t>(p1 + 308);
+        const float x1 = vusub(fin(at<float>(p2)), fin(at<float>(p3)));
+        const float x2 = vusub(fin(at<float>(p2 + 8)), fin(at<float>(p3 + 8)));
+        const float x3 = vusub(fin(at<float>(n6)), fin(at<float>(p3)));
+        const float x4 = vusub(fin(at<float>(n6 + 8)), fin(at<float>(p3 + 8)));
+        const float x5 = vumul(x4, x4);
+        const uint64_t w1 = (uint64_t)(uint32_t)asint(x5) | sx64(asint(vusub(fin(at<float>(n6 + 12)), fin(at<float>(p3 + 12))))) << 32;
+        if (fin(asfloat((uint32_t)(asint(vuadd(vumul(x1, x1), vumul(x2, x2))) | 0))) < fin(asfloat((uint32_t)(asint(vuadd(vumul(x3, x3), x5)) | 0))))
+        {
+            vu.hset(2, w1);
+            n6 = setAttainmentPos(n4 + 16, p2);
+            return n6;
+        }
+        vu.hset(2, w1);
+        n6 = setAttainmentPos(n4 + 16, n6);
+    }
+    return n6;
+}
+
+// SCRConditionBirdPassingEachOther (0x136f0c0)
+int32_t SCRConditionBirdPassingEachOther(int32_t n1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x136f0d0u);
+    const float x1 = at<float>(p1 + 16856);
+    int32_t n2{};
+    if (fin(x1) < fin(at<float>(p1 + 16852)))
+    {
+        n2 = 1;
+        r_f0 = x1;
+        return n2;
+    }
+    n2 = 0;
+    r_f0 = x1;
+    return n2;
+}
+
+// SCRConditionBirdBeginningApproaching (0x136f0f8)
+int32_t SCRConditionBirdBeginningApproaching(int32_t n1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x136f108u);
+    const float x1 = at<float>(p1 + 16856);
+    int32_t n2{};
+    if (fin(at<float>(p1 + 16852)) < fin(x1))
+    {
+        n2 = 1;
+        r_f0 = x1;
+        return n2;
+    }
+    n2 = 0;
+    r_f0 = x1;
+    return n2;
+}
+
+// SCRFuncBirdSetAttainFarPosForPathData (0x136f130)
+int32_t SCRFuncBirdSetAttainFarPosForPathData(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 80;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n4 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x136f158u);
+    const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x136f164u);
+    const int32_t n5 = getPointDataFromEvent(n4 + 16, n2, fr + 16);
+    at<int32_t>(fr) = n5;
+    int32_t n6 = getPointDataFromEvent(n4 + 16, n3, fr + 20);
+    const uint32_t p2 = at<int32_t>(fr);
+    at<int32_t>(fr + 4) = n6;
+    if (p2 != 0)
+    {
+        if (n6 == 0)
+        {
+            n6 = setAttainmentPos(n4 + 16, p2);
+            return n6;
+        }
+        const uint32_t p3 = at<int32_t>(p1 + 308);
+        const float x1 = vusub(fin(at<float>(p2)), fin(at<float>(p3)));
+        const float x2 = vusub(fin(at<float>(p2 + 8)), fin(at<float>(p3 + 8)));
+        const float x3 = vusub(fin(at<float>(n6)), fin(at<float>(p3)));
+        const float x4 = vusub(fin(at<float>(n6 + 8)), fin(at<float>(p3 + 8)));
+        const float x5 = vumul(x4, x4);
+        const uint64_t w1 = (uint64_t)(uint32_t)asint(x5) | sx64(asint(vusub(fin(at<float>(n6 + 12)), fin(at<float>(p3 + 12))))) << 32;
+        if (fin(asfloat((uint32_t)(asint(vuadd(vumul(x3, x3), x5)) | 0))) < fin(asfloat((uint32_t)(asint(vuadd(vumul(x1, x1), vumul(x2, x2))) | 0))))
+        {
+            vu.hset(2, w1);
+            n6 = setAttainmentPos(n4 + 16, p2);
+            return n6;
+        }
+        vu.hset(2, w1);
+        n6 = setAttainmentPos(n4 + 16, n6);
+    }
+    return n6;
+}
+
+// gamecore_sub_0136F238 (0x136f238)
+int32_t gamecore_sub_0136F238(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x136f248u);
+    const int32_t n2 = at<int32_t>(p1 + 16816);
+    return slot::_SCRStartLWS(n2, -1, 4, 0, sp, xd, nd, 0x0u);
+}
+
+// gamecore_sub_0136F268 (0x136f268)
+int32_t gamecore_sub_0136F268(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x136f278u);
+    const int32_t n2 = at<int32_t>(p1 + 16816);
+    return slot::_SCRStartLWS(n2, -1, 1, 0, sp, xd, nd, 0x0u);
+}
+
+// bootmccheck (0x136f800)
+int32_t bootmccheck(int32_t n1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 96;
+    uint32_t nd{}, p1{}, n10{}, p2{}, p3{}, n15{}, p4{}, p5{}, p6{}, n25{}, p7{}, p8{}, p9{}, n34{};
+    float xd{}, x4{}, x6{}, x1{}, x3{}, x7{}, x2{}, x5{}, x8{};
+    int32_t n2{}, n3{}, n4{}, n5{}, n9{}, n6{}, n7{}, n8{}, n11{}, n12{}, n13{}, n14{}, n16{}, n17{}, n18{}, n19{}, n20{}, n21{}, n22{}, n23{}, n24{}, n26{}, n27{}, n28{}, n29{}, n30{}, n31{}, n32{}, n33{};
+    n2 = slot::isysGetThisSubThread(xd, nd, 0x136f848u);
+    tick(8);
+    p1 = GetSpriteMenuClass(n2);
+    tick(8);
+    ScrSpriteParamSetup(fr, n1, 0, 0, 0, 0, 0, 0, fr);
+    n3 = g::i32_0118d630;
+    g::i32_014664d4 = p1;
+    g::i32_014664cc = -1;
+    g::i32_014664d0 = n2;
+    g::i32_014664c4 = 1;
+    tick(8);
+    SpriteMenuSetPartsDefValueByHashStr(n2, g::a_01468480, g::a_01468490, n3, 21364736, 0, 0, 0, fr, xd);
+    tick(8);
+    SpriteMenuSetNumPartsFormatByHashStr(n2, g::a_01468480, g::a_01468490, 3, 0, 0, 0, 0, fr);
+    tick(8);
+    SpriteMenuSetPartsDefValueByHashStr(n2, g::a_01468450, g::a_01468490, g::i32_0118d630, 0, 0, 0, 0, fr, xd);
+    tick(8);
+    SpriteMenuSetNumPartsFormatByHashStr(n2, g::a_01468450, g::a_01468490, 3, 0, 0, 0, 0, fr);
+    n4 = 1;
+    do
+    {
+        tick(32);
+        n5 = g::i32_014664c0;
+        if (n5 != -1)
+        {
+            tick(8);
+            SpriteMenuSetPartsDefValueByHashStrWithoutErrorCheck(n2, g::a_01468450, g::a_01468468, n5, n6, n7, n8, n9, fr);
+            tick(8);
+            SpriteMenuSetPartsDefValueByHashStrWithoutErrorCheck(n2, g::a_01468480, g::a_01468468, n5, 0, 0, 0, 0, fr);
+        }
+        n10 = g::i32_014664bc;
+        if (n10 < 5u)
+        {
+            switch (n10)
+            {
+            case 0:
+            {
+                tick(8);
+                p2 = GetSpriteMenuClass(n2);
+                if (at<int32_t>(p2 + 8) <= 0)
+                    goto L_136fc9c;
+                n11 = 0;
+                n12 = -1;
+                n13 = 0;
+                for (;;)
+                {
+                    tick(32);
+                    tick(8);
+                    SpriteMenuSetDispFlag(n2, n13, (int32_t)(n12 == 0));
+                    if (!(n11 + 1 < at<int32_t>(p2 + 8)))
+                        break;
+                    n12 -= 1;
+                    n13 = n11 + 1;
+                    n11 += 1;
+                }
+                goto L_136fc9c;
+            }
+            case 1:
+            {
+                tick(8);
+                n14 = SpriteMenuIsFadeCheckLayer(n2, 0, xd);
+                if (n14 == 0)
+                {
+                    n4 = 0;
+                    goto L_136fc98;
+                }
+                goto L_136fc9c;
+            }
+            case 2:
+            {
+                tick(8);
+                p3 = GetSpriteMenuClass(n2);
+                if (at<int32_t>(p3 + 8) > 0)
+                {
+                    n15 = 0;
+                    n16 = 0;
+                    for (;;)
+                    {
+                        tick(32);
+                        tick(8);
+                        SpriteMenuSetDispFlag(n2, n16, (int32_t)(n15 == 0));
+                        if (!((int32_t)(n15 + 1) < at<int32_t>(p3 + 8)))
+                            break;
+                        n16 = n15 + 1;
+                        n15 += 1;
+                    }
+                }
+                tick(8);
+                SpriteMenuSetLayer(n2, 0);
+                if ((at<int32_t>(p1 + 16) & 1) == 0)
+                {
+                    at<int32_t>(p1 + 16) = 0;
+                    goto L_136fc98;
+                }
+                tick(8);
+                n17 = SpriteMenuGetSelectMenuIdBySpriteMenuClass(p1);
+                if (n17 == 0)
+                {
+                    tick(8);
+                    p4 = GetSpriteMenuClass(n2);
+                    if (at<int32_t>(p4 + 8) <= 0)
+                    {
+                        g::i32_014664bc = 0;
+                        goto L_136fc20;
+                    }
+                    n18 = 0;
+                    n19 = -1;
+                    n20 = 0;
+                    for (;;)
+                    {
+                        tick(32);
+                        tick(8);
+                        SpriteMenuSetDispFlag(n2, n20, (int32_t)(n19 == 0));
+                        if (!(n18 + 1 < at<int32_t>(p4 + 8)))
+                            break;
+                        n19 -= 1;
+                        n20 = n18 + 1;
+                        n18 += 1;
+                    }
+                    g::i32_014664bc = 0;
+                    goto L_136fc20;
+                }
+                if (n17 == 1)
+                {
+                    tick(8);
+                    p5 = GetSpriteMenuClass(n2);
+                    if (at<int32_t>(p5 + 8) <= 0)
+                    {
+                        n4 = 0;
+                        goto L_136fc20;
+                    }
+                    n21 = 0;
+                    n22 = -1;
+                    n23 = 0;
+                    for (;;)
+                    {
+                        tick(32);
+                        tick(8);
+                        SpriteMenuSetDispFlag(n2, n23, (int32_t)(n22 == 0));
+                        if (!(n21 + 1 < at<int32_t>(p5 + 8)))
+                            break;
+                        n22 -= 1;
+                        n23 = n21 + 1;
+                        n21 += 1;
+                    }
+                    n4 = 0;
+                    goto L_136fc20;
+                }
+                at<int32_t>(p1 + 16) = 0;
+                goto L_136fc98;
+            }
+            case 3:
+            {
+                tick(8);
+                p6 = GetSpriteMenuClass(n2);
+                if (at<int32_t>(p6 + 8) > 0)
+                {
+                    n24 = 0;
+                    n25 = 1;
+                    for (;;)
+                    {
+                        tick(32);
+                        tick(8);
+                        SpriteMenuSetDispFlag(n2, n24, (int32_t)(n25 == 0));
+                        if (!(n24 + 1 < at<int32_t>(p6 + 8)))
+                            break;
+                        n25 = n24 + 1 ^ 1;
+                        n24 += 1;
+                    }
+                }
+                tick(8);
+                SpriteMenuSetLayer(n2, 1);
+                if ((at<int32_t>(p1 + 16) & 1) == 0)
+                {
+                    at<int32_t>(p1 + 16) = 0;
+                    goto L_136fc98;
+                }
+                tick(8);
+                n26 = SpriteMenuGetSelectMenuIdBySpriteMenuClass(p1);
+                if (n26 == 0)
+                {
+                    tick(8);
+                    p7 = GetSpriteMenuClass(n2);
+                    if (at<int32_t>(p7 + 8) <= 0)
+                    {
+                        g::i32_014664bc = 0;
+                        goto L_136fc20;
+                    }
+                    n27 = 0;
+                    n28 = -1;
+                    n29 = 0;
+                    for (;;)
+                    {
+                        tick(32);
+                        tick(8);
+                        SpriteMenuSetDispFlag(n2, n29, (int32_t)(n28 == 0));
+                        if (!(n27 + 1 < at<int32_t>(p7 + 8)))
+                            break;
+                        n28 -= 1;
+                        n29 = n27 + 1;
+                        n27 += 1;
+                    }
+                    g::i32_014664bc = 0;
+                    goto L_136fc20;
+                }
+                if (n26 == 1)
+                {
+                    tick(8);
+                    p8 = GetSpriteMenuClass(n2);
+                    if (at<int32_t>(p8 + 8) <= 0)
+                    {
+                        n4 = 0;
+                        goto L_136fc20;
+                    }
+                    n30 = 0;
+                    n31 = -1;
+                    n32 = 0;
+                    for (;;)
+                    {
+                        tick(32);
+                        tick(8);
+                        SpriteMenuSetDispFlag(n2, n32, (int32_t)(n31 == 0));
+                        if (!(n30 + 1 < at<int32_t>(p8 + 8)))
+                            break;
+                        n31 -= 1;
+                        n32 = n30 + 1;
+                        n30 += 1;
+                    }
+                    n4 = 0;
+                    goto L_136fc20;
+                }
+                at<int32_t>(p1 + 16) = 0;
+                goto L_136fc98;
+            }
+            case 4:
+            {
+                tick(8);
+                p9 = GetSpriteMenuClass(n2);
+                if (at<int32_t>(p9 + 8) > 0)
+                {
+                    n33 = 0;
+                    n34 = 2;
+                    for (;;)
+                    {
+                        tick(32);
+                        tick(8);
+                        SpriteMenuSetDispFlag(n2, n33, (int32_t)(n34 == 0));
+                        if (!(n33 + 1 < at<int32_t>(p9 + 8)))
+                            break;
+                        n34 = n33 + 1 ^ 2;
+                        n33 += 1;
+                    }
+                }
+                tick(8);
+                SpriteMenuSetLayer(n2, 2);
+                tick(8);
+                SpriteMenuSetPartsDefValueByHashStrWithoutErrorCheck(n2, g::a_014684a0, g::a_01468468, g::i32_011e5dbc, 0, 0, 0, 0, fr);
+                goto L_136fc98;
+            }
+            default: __builtin_unreachable();
+            }
+L_136fc20:;
+            at<int32_t>(p1 + 16) = 0;
+L_136fc98:;
+        }
+L_136fc9c:;
+        slot::dyn(at<int32_t>(p1 + 40), n2, 1, 0, 0, n6, n7, n8, n9, g::f32_014657c0, x1, x2, x3, x4, x5, x6, x7, fr, xd, 0x136fcbcu);
+        slot::dyn(at<int32_t>(p1 + 44), n2, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, 0x136fcc8u);
+        slot::scrRun(fr, xd, nd, 0x136fcd0u);
+    } while (n4 != 0);
+    at<int32_t>(at<int32_t>(fr + 8)) = g::i32_014664cc;
+    slot::ScrSpriteParamEnd(fr, 1, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x8, nd, 0x136fcf4u);
+    g::i32_011e5db8 = 0;
+    g::i32_014664c4 = 0;
+    r_f0 = x8;
+    return 18743296;
+}
+
+// bootmccheckscript (0x136fd38)
+void bootmccheckscript(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
+{
+    float xd{};
+    _SCRStartSpriteMenuAnim(at<int32_t>(linked<0x136fd3cu, 0x136fd48u>()), 0, 0, n1, 0, n2, n3, n4, sp, xd);
+}
+
 // bootscelogo (0x136fd78)
 int32_t bootscelogo(int32_t n1, uint32_t sp, float &r_f0)
 {
@@ -3701,7 +8436,7 @@ void gamecore_sub_01376F08(gptr<S7469> p1, uint32_t sp)
     uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
     const uint32_t fr = sp - 208;
     uint32_t nd{}, p2{}, p3{}, n5{}, n6{}, p4{}, n11{}, p5{}, p6{}, p7{}, n14{}, p8{}, n24{}, p9{}, n29{}, p10{};
-    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x18{}, x19{}, x12{}, x11{}, x15{}, x13{}, x10{}, x16{}, x14{}, x17{}, x20{}, x21{}, x22{};
+    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x18{}, x12{}, x11{}, x15{}, x13{}, x10{}, x16{}, x14{}, x17{}, x19{};
     int32_t n1{}, n2{}, n3{}, n4{}, n7{}, n8{}, n9{}, n10{}, n12{}, n13{}, n15{}, n23{}, n21{}, n17{}, n16{}, n19{}, n20{}, n18{}, n22{}, n25{}, n26{}, n27{}, n28{}, n30{}, n31{};
     uint64_t w2{};
     q128 q1{}, q2{};
@@ -3758,18 +8493,18 @@ void gamecore_sub_01376F08(gptr<S7469> p1, uint32_t sp)
             x5 = at<float>(p6 + 4);
             x6 = at<float>(p6 + 8);
             p7 = fr;
-            at<float>(p7) = vuadd(fin(at<float>(p5)), fin(at<float>(p6)));
-            at<float>(p7 + 4) = vuadd(fin(x2), fin(x5));
-            at<float>(p7 + 8) = vuadd(fin(x3), fin(x6));
+            at<float>(p7) = vx::add(at<float>(p5), at<float>(p6));
+            at<float>(p7 + 4) = vx::add(x2, x5);
+            at<float>(p7 + 8) = vx::add(x3, x6);
             at<float>(p7 + 12) = x4;
             x7 = p1->f32_001c;
-            x8 = fin(at<float>(p3 + 24));
-            if (fin(x7) > x8)
+            x8 = at<float>(p3 + 24);
+            if (!xle(x7, x8))
             {
                 x9 = at<float>(p3 + 28);
                 w1 = q1.hi;
             }
-            else if (!(x8 < fin(p1->f32_0018)))
+            else if (!xlt(x8, p1->f32_0018))
             {
                 x9 = at<float>(p3 + 28);
                 w1 = q1.hi;
@@ -3798,16 +8533,15 @@ L_13770bc:;
                 x7 = p1->f32_001c;
                 x9 = at<float>(p3 + 28);
             }
-            x18 = fin(x9);
-            if (fin(x7) > x18)
-                x19 = at<float>(p3 + 36);
-            else if (!(x18 < fin(p1->f32_0018)))
-                x19 = at<float>(p3 + 36);
+            if (!xle(x7, x9))
+                x18 = at<float>(p3 + 36);
+            else if (!xlt(x9, p1->f32_0018))
+                x18 = at<float>(p3 + 36);
             else
             {
                 n23 = at<int32_t>(n5 + p1->i32_005c);
                 if (n23 == 0)
-                    x19 = at<float>(p3 + 36);
+                    x18 = at<float>(p3 + 36);
                 else
                 {
                     vu.hset(2, w1);
@@ -3815,14 +8549,13 @@ L_13770bc:;
                     w1 = vu.hget(2);
                     at<int32_t>(n5 + p1->i32_005c) = 0;
                     x7 = p1->f32_001c;
-                    x19 = at<float>(p3 + 36);
+                    x18 = at<float>(p3 + 36);
                 }
             }
-            x20 = fin(x19);
-            if (fin(x7) > x20)
-                x21 = at<float>(p3 + 44);
-            else if (!(x20 < fin(p1->f32_0018)))
-                x21 = at<float>(p3 + 44);
+            if (!xle(x7, x18))
+                x19 = at<float>(p3 + 44);
+            else if (!xlt(x18, p1->f32_0018))
+                x19 = at<float>(p3 + 44);
             else
             {
                 n24 = at<int32_t>(p3 + 40);
@@ -3840,12 +8573,11 @@ L_13770bc:;
                 _SCRPlayLWS(n26, fr + 32, g::a_001e0f40, n27, fr);
                 w1 = vu.hget(2);
                 x7 = p1->f32_001c;
-                x21 = at<float>(p3 + 44);
+                x19 = at<float>(p3 + 44);
             }
-            x22 = fin(x21);
-            if (fin(x7) > x22)
+            if (!xle(x7, x19))
                 n3 = p1->i32_0008;
-            else if (!(x22 < fin(p1->f32_0018)))
+            else if (!xlt(x19, p1->f32_0018))
                 n3 = p1->i32_0008;
             else
             {
@@ -3902,27 +8634,27 @@ float gamecore_sub_013772B8(int32_t n1, gptr<S6971> p1, int32_t n2, gptr<S6973> 
         {
             x3 = p1->f32_0004;
             x4 = getNowPowerRatio();
-            x2 = fin(x3) * fin(x4);
+            x2 = xmul(x3, x4);
             p3 = slot::GetDamageClass(n1, fr, xd, nd, 0x137737cu);
-            if (fin(at<float>(p3 + 92)) != 2.0f)
+            if (!xeq(at<float>(p3 + 92), 2.0f))
             {
                 p4 = slot::GetDamageClass(n1, fr, xd, nd, 0x13773b0u);
-                if (fin(at<float>(p4 + 92)) == 3.0f)
+                if (xeq(at<float>(p4 + 92), 3.0f))
                 {
-                    x2 *= 3.0f;
+                    x2 = xmul(x2, 3.0f);
                     goto L_1377454;
                 }
                 goto L_1377454;
             }
-            x2 *= 0.5f;
+            x2 = xmul(x2, 0.5f);
             goto L_1377454;
         }
         case 2:
         {
             x2 = p1->f32_0008;
             p5 = slot::GetDamageClass(n1, fr, xd, nd, 0x137741cu);
-            if (0.0f < fin(at<float>(p5 + 92)))
-                x2 = fin(x2) * 0.5f;
+            if (xlt(0.0f, at<float>(p5 + 92)))
+                x2 = xmul(x2, 0.5f);
             x1 = 0.19999999f;
             goto L_137745c;
         }
@@ -3948,19 +8680,19 @@ float gamecore_sub_013772B8(int32_t n1, gptr<S6971> p1, int32_t n2, gptr<S6973> 
         {
             x5 = p1->f32_0004;
             x6 = getPlayerMaxGripRatio();
-            x2 = fin(x5) * fin(x6);
+            x2 = xmul(x5, x6);
             p6 = slot::GetDamageClass(n1, fr, xd, nd, 0x1377314u);
-            if (fin(at<float>(p6 + 92)) != 2.0f)
+            if (!xeq(at<float>(p6 + 92), 2.0f))
             {
                 p7 = slot::GetDamageClass(n1, fr, xd, nd, 0x1377348u);
-                if (fin(at<float>(p7 + 92)) == 3.0f)
+                if (xeq(at<float>(p7 + 92), 3.0f))
                 {
-                    x2 *= 3.0f;
+                    x2 = xmul(x2, 3.0f);
                     goto L_1377454;
                 }
                 goto L_1377454;
             }
-            x2 *= 0.5f;
+            x2 = xmul(x2, 0.5f);
             goto L_1377454;
         }
         default: __builtin_unreachable();
@@ -3971,7 +8703,425 @@ L_1377454:;
 L_137745c:;
     p2->f32_0000 = x1;
     x7 = gStatGetPlayerAccessoriesDamgeRaitoToBoss();
-    return fin(x2) * fin(x7);
+    return xmul(x2, x7);
+}
+
+// SCRExecBossPreProcess (0x1377700)
+int32_t SCRExecBossPreProcess(gptr<S7469> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 208;
+    uint32_t nd{}, n7{}, p2{}, p3{}, p4{}, n15{}, n16{}, n17{}, n18{}, p5{}, p6{}, n19{}, n22{}, p7{}, n23{}, p8{}, p9{}, p10{}, n26{}, p11{}, p12{}, p13{}, n34{}, p14{}, n37{}, p15{}, p16{}, n42{}, p17{}, p18{};
+    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{};
+    int32_t n1{}, n2{}, n3{}, n4{}, n5{}, n6{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n20{}, n21{}, n24{}, n25{}, n27{}, n28{}, n29{}, n30{}, n31{}, n32{}, n33{}, n35{}, n36{}, n38{}, n39{}, n40{}, n41{}, n43{}, n44{}, n45{}, n46{}, n47{};
+    uint64_t w1{}, w2{};
+    n1 = slot::isysGetThisSubThread(xd, nd, 0x137773cu);
+    n2 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x137774cu);
+    n3 = slot::GetAnimationClass(n1, fr, xd, nd, 0x1377758u);
+    if (at<int32_t>(n3) == 0)
+        n4 = 0;
+    else
+    {
+        n5 = slot::GetAnimationClass(n1, fr, xd, nd, 0x137776cu);
+        n4 = at<int32_t>(n5) + 188;
+    }
+    tick(8);
+    MotSpdCtrl_SetParam(18767680, n4);
+    tick(8);
+    MotSpdCtrl_Update(18767680, n1);
+    n6 = p1->i32_0054;
+    if (n6 > 0)
+    {
+        n7 = 32;
+        for (;;)
+        {
+            tick(32);
+            at<int32_t>(p1->i32_00e8 + n7 + 8) = 0;
+            if (n6 - 1 == 0)
+                break;
+            n6 -= 1;
+            n7 += 8;
+        }
+    }
+    p2 = slot::GetCharacterClass(n1, xd, nd, 0x13777ccu);
+    p1->p_0014 = at<int32_t>(p2 + 448);
+    p1->f32_0018 = at<float>(p2 + 456);
+    p1->f32_001c = at<float>(p2 + 460);
+    if (n2 == 0)
+        n8 = p2 + 448;
+    else
+    {
+        tick(8);
+        SCRGetRoot(fr, n1, fr);
+        tick(8);
+        SCRGetRoot(fr + 16, n2, fr);
+        tick(8);
+        gamecore_sub_01376F08(p1, fr);
+        p1->f32_0020 = xadd(p1->f32_0020, g::f32_014657d0);
+        if (g::i32_014657fc == 0)
+        {
+            p3 = slot::GetLayoutClass(n1, fr, xd, nd, 0x1377844u);
+            tick(8);
+            effect_blood_frame(p1->p_0050, at<int32_t>(at<int32_t>(at<int32_t>(p3 + 324)) + 28));
+        }
+        n9 = slot::GetDamageClass(n1, fr, xd, nd, 0x1377860u);
+        if (at<int32_t>(n9) != 3)
+            x1 = p1->f32_0044;
+        else
+        {
+            n10 = slot::GetDamageClass(n1, fr, xd, nd, 0x1377878u);
+            slot::GetGeometryPointerSurfaceAttribute(fr + 64, n10 + 16, fr, xd, nd, 0x1377884u);
+            if ((at<uint64_t>(fr + 64) & 8ull) == 0ull)
+                x1 = p1->f32_0044;
+            else
+            {
+                n11 = slot::GetDamageClass(n1, fr, xd, nd, 0x13778a0u);
+                slot::GetGeometryPointerSurfaceAttribute(fr + 80, n11 + 16, fr, xd, nd, 0x13778acu);
+                n12 = p1->i32_0054;
+                w1 = at<uint64_t>(fr + 80) & 0x3f0ull;
+                p4 = slot::GetDamageClass(n1, fr, xd, nd, 0x13778c0u);
+                n13 = at<int32_t>(p4 + 96);
+                if (n12 > 0)
+                {
+                    n14 = 0;
+                    n15 = p1->i32_00e8;
+                    n16 = 0;
+                    for (;;)
+                    {
+                        tick(32);
+                        n17 = n14 << 3;
+                        n18 = p1->i32_0010;
+                        at<int32_t>(n17 + n15 + 40) = 0;
+                        p5 = n18 + n16;
+                        if (!(w1 != sx64(at<int32_t>(p5))))
+                            break;
+                        if (n14 + 1 >= n12)
+                            goto L_1377948;
+                        n14 += 1;
+                        n15 = p1->i32_00e8;
+                        n16 += 88;
+                    }
+                    x2 = p1->f32_0044;
+                    slot::gamecore_sub_01377480(n1, p1, p5, n15 + n17 + 36, fr, xd, nd, 0x1377910u);
+                    if (!xlt(p1->f32_0044, x2) || n13 == 1)
+                        goto L_137794c;
+                    tick(8);
+                    MotSpdCtrl_Start(18767680, n1);
+                    goto L_137794c;
+                }
+L_1377948:;
+                n14 = -1;
+L_137794c:;
+                if (n14 >= 0)
+                {
+                    x3 = at<float>((n14 << 3) + p1->i32_00e8 + 40);
+                    p6 = slot::GetDamageClass(n1, fr, xd, nd, 0x1377968u);
+                    if (at<int32_t>(p6 + 96) != 3)
+                    {
+                        if (!xlt(0.0f, x3))
+                            slot::_SCRPlayLWSWithTargetAttackedPoint(at<int32_t>(linked<0x1377984u, 0x1377c40u>()), n1, fr, xd, nd, 0x1377c44u);
+                        else
+                        {
+                            n19 = n14 * 88;
+                            x4 = at<float>(n19 + p1->i32_0010 + 28);
+                            tick(8);
+                            effectSetDamageWork(n1, x3, fr);
+                            tick(8);
+                            effect_blood_set(n1, p1->p_0050, fdiv(fin(x3), fin(x4)), fr);
+                            n20 = slot::GetDamageClass(n1, fr, xd, nd, 0x13779e0u);
+                            slot::GetGeometryPointerPosition(fr + 48, n20 + 16, fr, xd, nd, 0x13779f0u);
+                            tick(8);
+                            n21 = bossStatGetActiveBoss();
+                            if (at<int32_t>(linked<0x13779a4u, 0x13779acu>()) != n21)
+                            {
+                                n22 = p1->i32_0010;
+                                p7 = n19 + n22;
+                                n23 = at<int32_t>(p7 + 32);
+                                n24 = n23 & 0x3ffffu;
+                                p8 = n24 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p7 + 32 - n24));
+                                if (p8 != 0 && p8 != g::i32_001e0ed4)
+                                    n25 = at<int32_t>(p8 + 16) + (n23 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p8 + 8) + 12);
+                                else
+                                    n25 = 0;
+                                if (n25 == 0)
+                                {
+                                    p9 = slot::GetDamageClass(n1, fr, xd, nd, 0x1377b88u);
+                                    if (at<int32_t>(p9 + 96) != 1)
+                                    {
+                                        if (!xle(x3, at<float>(at<int32_t>(linked<0x1377b94u, 0x1377bb0u>()) + 4)))
+                                        {
+                                            if (!xle(x3, at<float>(at<int32_t>(linked<0x1377bc0u, 0x1377be0u>()) + 4)))
+                                                slot::_SCRPlayLWSWithTargetAttackedPoint(at<int32_t>(linked<0x1377bf0u, 0x1377c18u>()), n1, fr, xd, nd, 0x1377c1cu);
+                                            else
+                                                slot::_SCRPlayLWSWithTargetAttackedPoint(at<int32_t>(linked<0x1377bf4u, 0x1377c00u>()), n1, fr, xd, nd, 0x1377c04u);
+                                        }
+                                        else
+                                            slot::_SCRPlayLWSWithTargetAttackedPoint(at<int32_t>(linked<0x1377bc4u, 0x1377bd0u>()), n1, fr, xd, nd, 0x1377bd4u);
+                                    }
+                                    else
+                                        slot::_SCRPlayLWSWithTargetAttackedPoint(at<int32_t>(linked<0x1377b98u, 0x1377ba4u>()), n1, fr, xd, nd, 0x1377ba8u);
+                                }
+                                else
+                                {
+                                    p10 = (((n14 << 1) + n14 << 2) - n14 << 3) + n22;
+                                    n26 = at<int32_t>(p10 + 32);
+                                    n27 = n26 & 0x3ffffu;
+                                    p11 = n27 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p10 + 32 - n27));
+                                    if (p11 != 0 && p11 != g::i32_001e0ed4)
+                                        n28 = at<int32_t>(p11 + 16) + (n26 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p11 + 8) + 12);
+                                    else
+                                        n28 = 0;
+                                    slot::_SCRPlayLWSWithTargetAttackedPoint(n28, n1, fr, xd, nd, 0x1377b74u);
+                                }
+                            }
+                            else
+                            {
+                                if (!xle(x3, at<float>(at<int32_t>(linked<0x1377a04u, 0x1377a08u>()) + 4)))
+                                {
+                                    if (xle(x3, at<float>(at<int32_t>(linked<0x1377a18u, 0x1377a38u>()) + 4)))
+                                    {
+                                        n29 = slot::_SCRPlayLWSWithTargetAttackedPoint(at<int32_t>(linked<0x1377a48u, 0x1377a70u>()), n1, fr, xd, nd, 0x1377a74u);
+                                        n30 = at<int32_t>(linked<0x1377a74u, 0x1377a78u>());
+                                    }
+                                    else
+                                    {
+                                        n29 = slot::_SCRPlayLWSWithTargetAttackedPoint(at<int32_t>(linked<0x1377a4cu, 0x1377a58u>()), n1, fr, xd, nd, 0x1377a5cu);
+                                        n30 = at<int32_t>(linked<0x1377a5cu, 0x1377a64u>());
+                                    }
+                                }
+                                else
+                                {
+                                    n29 = slot::_SCRPlayLWSWithTargetAttackedPoint(at<int32_t>(linked<0x1377a1cu, 0x1377a28u>()), n1, fr, xd, nd, 0x1377a2cu);
+                                    n30 = at<int32_t>(linked<0x1377a2cu, 0x1377a34u>());
+                                }
+                                tick(8);
+                                gamecore_sub_013790A8(n29, n30, fr);
+                            }
+                            tick(8);
+                            seDelayPlay3DTest();
+                        }
+                    }
+                    p12 = slot::GetDamageClass(n1, fr, xd, nd, 0x1377c4cu);
+                    if (at<int32_t>(p12 + 96) == 0)
+                        n31 = n14 << 1;
+                    else
+                    {
+                        p13 = slot::GetDamageClass(n1, fr, xd, nd, 0x1377c60u);
+                        if (at<int32_t>(p13 + 96) != 5)
+                        {
+                            x1 = p1->f32_0044;
+                            goto L_1377cc8;
+                        }
+                        n31 = n14 << 1;
+                    }
+                    if ((at<uint64_t>(((n31 + n14 << 2) - n14 << 3) + p1->i32_0010 + 40) & 0xc0000000000000ull) == 0ull)
+                    {
+                        x1 = p1->f32_0044;
+                        goto L_1377cc8;
+                    }
+                    if (!xlt(0.0f, x3))
+                    {
+                        x1 = p1->f32_0044;
+                        goto L_1377cc8;
+                    }
+                    slot::_SCRPlayLWSWithTargetAttackedPoint(at<int32_t>(linked<0x1377cb4u, 0x1377cc0u>()), n1, fr, xd, nd, 0x1377cc4u);
+                }
+                x1 = p1->f32_0044;
+            }
+        }
+L_1377cc8:;
+        tick(8);
+        bosslifebar_sethp(fdiv(fin(x1), fin(p1->f32_0040)), fr);
+        n32 = p1->i32_0054;
+        if (n32 <= 0)
+            x5 = p1->f32_0044;
+        else
+        {
+            at<int32_t>(fr + 96) = 0;
+            n33 = 0;
+            for (;;)
+            {
+                tick(32);
+                n34 = p1->i32_00e8;
+                p14 = p1->i32_0010 + at<int32_t>(fr + 96);
+                w2 = at<uint64_t>(p14 + 40);
+                if ((w2 & 0xc0000000000000ull) == 0ull)
+                {
+                    if (w2 != 0xd80000000ull && w2 != 0xe00000000ull)
+                    {
+                        if (w2 == 0xe80000000ull)
+                            goto L_1377fb8;
+                        if (w2 == 0xf00000000ull)
+                            goto L_1377f48;
+                        if (w2 != 0xf80000000ull)
+                        {
+                            n35 = at<int32_t>(fr + 96);
+                            goto L_1378048;
+                        }
+                    }
+L_1377f48:;
+                    if (w2 != 0xe80000000ull)
+                    {
+                        if ((int64_t)0xe80000000ull < (int64_t)w2)
+                        {
+                            if (w2 == 0xf00000000ull)
+                            {
+                                n36 = 3;
+                                goto L_1377fc4;
+                            }
+                            if (w2 == 0xf80000000ull)
+                            {
+                                n36 = 4;
+                                goto L_1377fc4;
+                            }
+                            n36 = 0;
+                            goto L_1377fc8;
+                        }
+                        if (w2 == 0xd80000000ull)
+                        {
+                            n36 = 0;
+                            goto L_1377fc8;
+                        }
+                        if (w2 == 0xe00000000ull)
+                        {
+                            n36 = 1;
+                            goto L_1377fc4;
+                        }
+                        n36 = 0;
+                        goto L_1377fc8;
+                    }
+L_1377fb8:;
+                    n36 = 2;
+L_1377fc4:;
+L_1377fc8:;
+                    tick(8);
+                    x6 = getTriggerPointEffectIntensity(n36);
+                    n37 = at<int32_t>(p14 + 68);
+                    n38 = p14 + 68;
+                    n39 = 3;
+                    for (;;)
+                    {
+                        tick(32);
+                        n40 = n37 & 0x3ffffu;
+                        p15 = n40 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(n38 - n40));
+                        n41 = g::i32_001e0ed4;
+                        if (p15 == 0)
+                            p16 = 0;
+                        else
+                            p16 = p15 == n41 ? uint32_t(0) : uint32_t(at<int32_t>(p15 + 16));
+                        if (p16 != 0)
+                        {
+                            tick(8);
+                            texScaleClutAlpha(at<int32_t>(p16 + 12), x6);
+                        }
+                        if (n39 - 1 < 0)
+                            break;
+                        n37 = at<int32_t>(n38 + 4);
+                        n38 += 4;
+                        n39 -= 1;
+                    }
+                    n35 = at<int32_t>(fr + 96);
+                }
+                else
+                {
+                    tick(8);
+                    x7 = getWeakPointEffectIntensity((uint32_t)((uint64_t)((int64_t)w2 >> 54)) - 1);
+                    if (!xlt(0.0f, xsub(at<float>(p14 + 28), at<float>(n34 + (n33 << 3) + 36))))
+                    {
+                        x8 = at<float>(p14 + 64);
+                        if (xlt(x8, 0.0f))
+                        {
+                            at<float>(p14 + 64) = 0.0f;
+                            tick(8);
+                            gamecore_sub_013761E8(n1, fr);
+                            x8 = at<float>(p14 + 64);
+                        }
+                        if (!xlt(x8, 1.0f))
+                        {
+                            if (xlt(x8, 2.0f))
+                            {
+                                at<float>(p14 + 60) = 2.0f;
+                                goto L_1377e58;
+                            }
+                            if (!xlt(x8, 3.0f))
+                            {
+                                at<float>(p14 + 60) = 0.0f;
+                                goto L_1377e58;
+                            }
+                            x9 = at<float>(p14 + 60);
+                            x10 = xadd(x9, xmul(fdiv(xsub(0.0f, x9), xsub(3.0f, x8)), g::f32_014657d0));
+                            at<float>(p14 + 60) = x10;
+                            if (xle(x10, 0.0f))
+                                x10 = 0.0f;
+                        }
+                        else
+                        {
+                            x11 = at<float>(p14 + 60);
+                            x10 = xadd(x11, xmul(fdiv(xsub(2.0f, x11), xsub(1.0f, x8)), g::f32_014657d0));
+                            at<float>(p14 + 60) = x10;
+                            if (xle(2.0f, x10))
+                                x10 = 2.0f;
+                        }
+                        at<float>(p14 + 60) = x10;
+L_1377e58:;
+                        at<float>(p14 + 64) = xadd(x8, g::f32_014657d0);
+                    }
+                    else
+                        at<float>(p14 + 60) = x7;
+                    n42 = at<int32_t>(p14 + 68);
+                    n43 = p14 + 68;
+                    n44 = 0;
+                    for (;;)
+                    {
+                        tick(32);
+                        n45 = n42 & 0x3ffffu;
+                        p17 = n45 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(n43 - n45));
+                        n46 = g::i32_001e0ed4;
+                        if (p17 == 0)
+                            p18 = 0;
+                        else
+                            p18 = p17 == n46 ? uint32_t(0) : uint32_t(at<int32_t>(p17 + 16));
+                        if (p18 != 0)
+                        {
+                            tick(8);
+                            texScaleClutAlpha(at<int32_t>(p18 + 12), at<float>(p14 + 60));
+                        }
+                        if (n44 + 1 >= 4)
+                            break;
+                        n42 = at<int32_t>(n43 + 4);
+                        n43 += 4;
+                        n44 += 1;
+                    }
+                    n35 = at<int32_t>(fr + 96);
+                }
+L_1378048:;
+                at<int32_t>(fr + 96) = n35 + 88;
+                if (n33 + 1 >= n32)
+                    break;
+                n33 += 1;
+            }
+            x5 = p1->f32_0044;
+        }
+        if (xle(x5, 0.0f))
+            n47 = p1->i32_00ec;
+        else
+        {
+            tick(8);
+            n8 = bosslifebar_display(xd);
+            if (n8 != 0)
+                return n8;
+            n47 = p1->i32_00ec;
+        }
+        if (n47 == 0)
+        {
+            tick(8);
+            checkDeadMotionLoadByScriptDataSystem(n1, fr);
+            p1->i32_00ec = 1;
+        }
+        tick(8);
+        SCRCharaDead(n1);
+        n8 = end_weakpoint_effect(fr);
+    }
+    return n8;
 }
 
 // SCRJumpNearestDeadGeometry (0x13780e8)
@@ -4565,2637 +9715,125 @@ L_1378ad4:;
     return n8;
 }
 
-// SCRGetBossWork (0x1378af0)
-int32_t SCRGetBossWork(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x1378b00u);
-    return at<int32_t>(n2);
-}
-
-// SCRGetBossTypeDef (0x1378b10)
-int32_t SCRGetBossTypeDef(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x1378b20u);
-    const uint32_t p1 = at<int32_t>(n2);
-    if (p1 == 0)
-        return 0;
-    return at<int32_t>(p1);
-}
-
-// setBossAbsoluteDeath (0x1378b40)
-int32_t setBossAbsoluteDeath(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x1378b50u);
-    at<int32_t>(at<int32_t>(n2) + 72) = 1;
-    return n2;
-}
-
-// SCRGetBossPartsDamageNum (0x1378b68)
-int32_t SCRGetBossPartsDamageNum(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x1378b78u);
-    return at<int32_t>(at<int32_t>(n2) + 84);
-}
-
-// SCRGetBossPartsDamageFromIndex (0x1378b90)
-int32_t SCRGetBossPartsDamageFromIndex(int32_t n1, int32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n3 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x1378ba4u);
-    return at<int32_t>(at<int32_t>(n3) + 16) + n2 * 88;
-}
-
-// SCRGetBossPartsDamageFromColAttr (0x1378bd8)
-int32_t SCRGetBossPartsDamageFromColAttr(uint32_t n1, int32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n3 = slot::GetSCRCharaAIWorkPtr(n2, fr, xd, nd, 0x1378bf0u);
-    const uint32_t p1 = at<int32_t>(n3);
-    const int32_t n4 = n1 & 0x3f0u;
-    const int32_t n5 = at<int32_t>(p1 + 84);
-    if (n5 <= 0)
-        return 0;
-    const uint32_t p2 = at<int32_t>(p1 + 16);
-    if (n4 != at<int32_t>(p2))
-    {
-        int32_t n7 = 1;
-        uint32_t p3{};
-        for (;;)
-        {
-            if (n7 >= n5)
-                return 0;
-            p3 = n7 * 88 + p2;
-            if (!(n4 != at<int32_t>(p3)))
-                break;
-            n7 += 1;
-        }
-        return p3;
-    }
-    return p2;
-}
-
-// SCRGetBackStageBossPartsDamageFromColAttr (0x1378c68)
-int32_t SCRGetBackStageBossPartsDamageFromColAttr(uint32_t n1, int32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n3 = slot::GetSCRCharaAIWorkPtr(n2, fr, xd, nd, 0x1378c80u);
-    const uint32_t p1 = at<int32_t>(n3);
-    const int32_t n4 = n1 & 0x3f0u;
-    const int32_t n5 = at<int32_t>(p1 + 84);
-    if (n5 <= 0)
-        return 0;
-    const uint32_t p2 = at<int32_t>(p1 + 16);
-    int32_t n8{};
-    if (n4 != at<int32_t>(p2))
-    {
-        int32_t n7 = 1;
-        for (;;)
-        {
-            if (n7 >= n5)
-                return 0;
-            if (!(n4 != at<int32_t>(n7 * 88 + p2)))
-                break;
-            n7 += 1;
-        }
-        n8 = at<int32_t>(p1 + 232) + (n7 << 3);
-    }
-    else
-        n8 = at<int32_t>(p1 + 232);
-    return n8 + 36;
-}
-
-// SCRGetBossWeakPointIndexFromColAttr (0x1378d00)
-int32_t SCRGetBossWeakPointIndexFromColAttr(uint64_t w1, int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x1378d18u);
-    const uint32_t p1 = at<int32_t>(n2);
-    const int32_t n3 = at<int32_t>(p1 + 84);
-    if (n3 <= 0)
-        return -1;
-    const uint32_t p2 = at<int32_t>(p1 + 16);
-    if (w1 != at<uint64_t>(p2 + 40))
-    {
-        int32_t n4 = 1;
-        for (;;)
-        {
-            if (n4 >= n3)
-                return -1;
-            if (!(w1 != at<uint64_t>(n4 * 88 + p2 + 40)))
-                break;
-            n4 += 1;
-        }
-        return n4;
-    }
-    return 0;
-}
-
-// SCRGetBossWeakPointAngleFromIndex (0x1378d90)
-float SCRGetBossWeakPointAngleFromIndex(int32_t n1, int32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n3 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x1378da4u);
-    return at<float>(n2 * 88 + at<int32_t>(at<int32_t>(n3) + 16) + 48);
-}
-
-// getBossPartsCurDamage (0x1378dd8)
-float getBossPartsCurDamage(int32_t n1, uint32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{}, p1{}, p2{}, p3{};
-    float xd{};
-    int32_t n3{}, n4{}, n5{}, n6{}, n7{};
-    n3 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x1378decu);
-    p1 = at<int32_t>(n3);
-    n4 = n2 & 0x3f0u;
-    n5 = at<int32_t>(p1 + 84);
-    if (n5 <= 0)
-        p2 = 0;
-    else
-    {
-        p3 = at<int32_t>(p1 + 16);
-        if (n4 != at<int32_t>(p3))
-        {
-            n6 = 1;
-            for (;;)
-            {
-                if (n6 >= n5)
-                {
-                    p2 = 0;
-                    goto L_1378e5c;
-                }
-                if (!(n4 != at<int32_t>(n6 * 88 + p3)))
-                    break;
-                n6 += 1;
-            }
-            n7 = at<int32_t>(p1 + 232) + (n6 << 3);
-        }
-        else
-            n7 = at<int32_t>(p1 + 232);
-        p2 = n7 + 36;
-    }
-L_1378e5c:;
-    if (p2 != 0)
-        return at<float>(p2 + 4);
-    return 0.0f;
-}
-
-// getBossWeakCurDamage (0x1378e78)
-float getBossWeakCurDamage(int32_t n1, uint64_t w1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{}, p1{}, p2{}, p3{};
-    float xd{};
-    int32_t n2{}, n3{}, n4{}, n5{};
-    n2 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x1378e8cu);
-    p1 = at<int32_t>(n2);
-    n3 = at<int32_t>(p1 + 84);
-    if (n3 <= 0)
-        p2 = 0;
-    else
-    {
-        p3 = at<int32_t>(p1 + 16);
-        if (w1 != at<uint64_t>(p3 + 40))
-        {
-            n4 = 1;
-            for (;;)
-            {
-                if (n4 >= n3)
-                {
-                    p2 = 0;
-                    goto L_1378ef4;
-                }
-                if (!(w1 != at<uint64_t>(n4 * 88 + p3 + 40)))
-                    break;
-                n4 += 1;
-            }
-            n5 = at<int32_t>(p1 + 232) + (n4 << 3);
-        }
-        else
-            n5 = at<int32_t>(p1 + 232);
-        p2 = n5 + 36;
-    }
-L_1378ef4:;
-    if (p2 != 0)
-        return at<float>(p2 + 4);
-    return 0.0f;
-}
-
-// IsBossDeathNextAttack (0x1378f10)
-int32_t IsBossDeathNextAttack(int32_t n1, gptr<S6975> p1, gptr<S6971> p2, gptr<S7507> p3, int32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 80;
-    float x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{};
-    x1 = fin(p1->f32_0044);
-    if (x1 <= 0.0f || (p2->u64_0028 & 0xc0000000000000ull) == 0ull)
-        return 0;
-    x2 = fin(p1->f32_0040);
-    x3 = fin(p2->f32_001c) - fin(p3->f32_0000);
-    x4 = gamecore_sub_013772B8(n1, p2, n2, fr, fr);
-    x5 = fin(at<float>(fr));
-    x6 = fdiv(x1, x2);
-    x7 = fin(p2->f32_001c);
-    x8 = x7 * (1.0f - x5);
-    x9 = x7 * fin(x4);
-    if (x8 >= x3)
-        x10 = 0.0f;
-    else
-    {
-        if ((p2->u64_0028 & 0xc0000000000000ull) != 0ull)
-            x10 = x3 - x8;
-        else
-        {
-            if (0.39999998f >= x6)
-            {
-                x10 = 0.0f;
-                goto L_1378ffc;
-            }
-            x10 = x3 - x8;
-        }
-        if (x9 < x10)
-            goto L_1379000;
-    }
-L_1378ffc:;
-    x9 = x10;
-L_1379000:;
-    if (n2 == 2 || n2 == 4 || n2 == 1)
-    {
-        x11 = 1.0f - x5;
-        if (x6 > x11)
-        {
-            x12 = x1 - x9;
-            if (fdiv(x12, x2) <= x11)
-                x12 = x1 - (x1 - x2 * x11);
-        }
-        else
-            x12 = x1 - 0.0f;
-    }
-    else
-        x12 = x1 - x9;
-    if (x12 <= 0.0f)
-        return 1;
-    return 0;
-}
-
-// gamecore_sub_013790A8 (0x13790a8)
-void gamecore_sub_013790A8(int32_t n1, int32_t n2, uint32_t sp)
-{
-    if (n1 == 0)
-        return;
-    float xd{};
-    createScriptObj(g::a_013792b8, n2, g::a_001e0c88, 6144, 0, 4, n1, 0, sp, xd);
-}
-
-// SCRGetBossPartsDamageFromWeak (0x13790f8)
-int32_t SCRGetBossPartsDamageFromWeak(uint64_t w1, int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x1379110u);
-    const uint32_t p1 = at<int32_t>(n2);
-    const int32_t n3 = at<int32_t>(p1 + 84);
-    if (n3 <= 0)
-        return 0;
-    const uint32_t p2 = at<int32_t>(p1 + 16);
-    if (w1 != at<uint64_t>(p2 + 40))
-    {
-        int32_t n5 = 1;
-        uint32_t p3{};
-        for (;;)
-        {
-            if (n5 >= n3)
-                return 0;
-            p3 = n5 * 88 + p2;
-            if (!(w1 != at<uint64_t>(p3 + 40)))
-                break;
-            n5 += 1;
-        }
-        return p3;
-    }
-    return p2;
-}
-
-// SCRGetBackStageBossPartsDamageFromWeak (0x1379188)
-int32_t SCRGetBackStageBossPartsDamageFromWeak(uint64_t w1, int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13791a0u);
-    const uint32_t p1 = at<int32_t>(n2);
-    const int32_t n3 = at<int32_t>(p1 + 84);
-    if (n3 <= 0)
-        return 0;
-    const uint32_t p2 = at<int32_t>(p1 + 16);
-    int32_t n6{};
-    if (w1 != at<uint64_t>(p2 + 40))
-    {
-        int32_t n5 = 1;
-        for (;;)
-        {
-            if (n5 >= n3)
-                return 0;
-            if (!(w1 != at<uint64_t>(n5 * 88 + p2 + 40)))
-                break;
-            n5 += 1;
-        }
-        n6 = at<int32_t>(p1 + 232) + (n5 << 3);
-    }
-    else
-        n6 = at<int32_t>(p1 + 232);
-    return n6 + 36;
-}
-
-// gamecore_sub_013792B8 (0x13792b8)
-void gamecore_sub_013792B8(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 160;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::isysGetThisSubThread(xd, nd, 0x13792f0u);
-    slot::scrRun(fr, xd, nd, 0x13792f8u);
-    int32_t n3 = 0;
-    for (;;)
-    {
-        tick(32);
-        const uint32_t p1 = slot::GetScriptClass(n2, fr, xd, nd, 0x1379318u);
-        const int32_t n4 = at<int32_t>(p1 + 44);
-        const uint32_t p2 = slot::GetLayoutClass(n4, fr, xd, nd, 0x1379324u);
-        const uint32_t p3 = at<int32_t>(p2 + 308);
-        const float x1 = at<float>(p3 + 4);
-        tick(8);
-        const int32_t n5 = GetWaterSurfacePositionY(fr + 64, p3, g::a_01465880, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fin(x1) + 1e+02f, x1, fr, xd);
-        if (n5 == 0)
-        {
-            if (n3 == 0)
-            {
-                tick(8);
-                SetGeometryPointerNodePosState(fr, n4, 0, g::a_001e0f40, g::a_001e0fd0);
-                tick(8);
-                n3 = _SCRSetupLWS(n1, fr, g::a_001e0fd0, g::a_001e0f40, n2, fr, xd);
-                if (n3 != 0)
-                    slot::_SCRStartLWS(n3, -1, 5, 0, fr, xd, nd, 0x13793b4u);
-            }
-        }
-        else if (n3 != 0)
-        {
-            slot::isysRequestDeleteObj(n3, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x1379354u);
-            n3 = 0;
-        }
-        slot::scrRun(fr, xd, nd, 0x13793bcu);
-    }
-}
-
-// nico_boxtest (0x13793c8)
-void nico_boxtest(uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    for (;;)
-    {
-        tick(32);
-        uint32_t nd{};
-        float xd{};
-        slot::scrRun(fr, xd, nd, 0x13793d8u);
-    }
-}
-
-// nico_buddhaStart (0x13793e0)
-void nico_buddhaStart(uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x1379400u);
-    tick(8);
-    const int32_t n2 = SCRGetSizeOfBossWork(n1);
-    const int32_t n3 = slot::iosCreatePartition(g::a_001e0c88, n2 + 16899, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x137941cu);
-    const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x1379428u);
-    at<int32_t>(p1 + 4604) = n3;
-    tick(8);
-    CharaCtrlResetCtrlStatus(n1, fr);
-    slot::CharaCtrlResetAllScriptCtrlStatus(n1, fr, xd, nd, 0x137943cu);
-    const uint32_t p2 = slot::GetScriptCharacterClass(n1, xd, nd, 0x1379444u);
-    tick(8);
-    const uint32_t p3 = _SCRMallocAlign(n3, 16848, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
-    at<int32_t>(p2 + 4608) = p3;
-    tick(8);
-    const int32_t n4 = SCRCharaInitBossWork(n3, n1, fr, xd);
-    at<int32_t>(p3) = n4;
-    tick(8);
-    SetScriptCharacterObjReleaseCallBackFunc(n1, g::a_01378778, n4);
-    const uint32_t p4 = slot::GetScriptClass(n1, fr, xd, nd, 0x137948cu);
-    tick(8);
-    const int32_t n5 = getEditWorkInitData(at<int32_t>(p4 + 64));
-    at<int32_t>(p3 + 16816) = n5;
-    tick(8);
-    CharaCtrlResetCtrlStatus(n1, fr);
-    const uint32_t p5 = slot::GetScriptClass(n1, fr, xd, nd, 0x13794a8u);
-    slot::initScriptDataSystem(n1, at<int32_t>(p5 + 72), fr, xd, nd, 0x13794b4u);
-    at<int32_t>(p3 + 16820) = 0;
-    at<int32_t>(p3 + 16824) = 0;
-    at<int32_t>(p3 + 16836) = 2;
-    at<int32_t>(p3 + 16828) = 0;
-    at<int32_t>(p3 + 16832) = 0;
-    at<int32_t>(p3 + 16840) = 0;
-    slot::isysJumpSubThread(g::a_013794f8, p3, sp, xd, nd, 0x0u);
-}
-
-// gamecore_sub_013794F8 (0x13794f8)
-void gamecore_sub_013794F8(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::isysGetThisSubThread(xd, nd, 0x1379514u);
-    for (;;)
-    {
-        tick(32);
-        const int32_t n3 = slot::isysGetThisSubThread(xd, nd, 0x1379520u);
-        slot::SCRExecBossPreProcess(at<int32_t>(n1), fr, xd, nd, 0x137952cu);
-        slot::CharaCtrlResetAllScriptCtrlStatus(n3, fr, xd, nd, 0x1379534u);
-        tick(8);
-        updateScriptDataSystem(n3, fr);
-        const uint32_t p1 = slot::getSCRDataCtrlWork(n2, fr, xd, nd, 0x1379544u);
-        tick(8);
-        updateAimIKWork(n2, at<int32_t>(at<int32_t>(p1 + 16508) + 308));
-        slot::isysGetThisSubThread(xd, nd, 0x137955cu);
-        slot::SCRExecBossPostProcess(xd, nd, 0x1379564u);
-        slot::scrRunM(1, fr, xd, nd, 0x137956cu);
-    }
-}
-
-// SCRBuddhaShoot (0x1379578)
-int32_t SCRBuddhaShoot(int32_t n1)
-{
-    return RequestCharacterMotionShiftFunc(n1, g::a_01379900);
-}
-
-// SCRFuncBuddhaMissileInit (0x1379598)
-uint32_t SCRFuncBuddhaMissileInit(int32_t n1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13795a8u);
-    const float x1 = g::f32_0146854c;
-    at<float>(p1 + 16820) = x1;
-    r_f0 = x1;
-    return p1;
-}
-
-// SCRFuncBuddhaMissileMain (0x13795c0)
-int32_t SCRFuncBuddhaMissileMain(int32_t n1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t p1{}, nd{}, p2{}, p3{}, p4{}, p5{}, p6{}, p7{}, n2{}, p8{}, p9{};
-    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{};
-    int32_t n3{};
-    p1 = at<int32_t>(sp);
-    p2 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13795e4u);
-    p3 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x13795f0u);
-    p4 = slot::GetLayoutClass(n1, fr, xd, nd, 0x13795fcu);
-    p5 = at<int32_t>(p4 + 308);
-    p6 = at<int32_t>(at<int32_t>(p3 + 16508) + 308);
-    x1 = vusub(fin(at<float>(p5)), fin(at<float>(p6)));
-    x2 = vusub(fin(at<float>(p5 + 8)), fin(at<float>(p6 + 8)));
-    x3 = vusqrt(vuadd(vumul(x1, x1), vumul(x2, x2)));
-    p7 = at<int32_t>(p2 + 16816);
-    x4 = fin(at<float>(p7));
-    x5 = at<float>(p2 + 16820);
-    if (x4 <= x3)
-    {
-        x6 = fin(at<float>(p7 + 4));
-        if (x3 <= x6)
-        {
-            x7 = fin(at<float>(p7 + 8));
-            if (x7 + (fin(at<float>(p7 + 12)) - x7) * fdiv(x3 - x4, x6 - x4) > fin(x5))
-                goto L_137970c;
-            n2 = at<int32_t>(p1);
-            n3 = n2 & 0x3ffffu;
-            p8 = n3 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p1 - n3));
-            if (p8 != 0 && p8 != g::i32_001e0ed4)
-                p9 = at<int32_t>(p8 + 16) + (n2 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p8 + 8) + 12);
-            else
-                p9 = 0;
-            if (p9 == 0)
-                at<int32_t>(p2 + 16820) = 0;
-            else
-            {
-                slot::CharaCtrlSetScriptCtrlStatus(n1, at<int32_t>(p9 + 4), fr, xd, nd, 0x13796f8u);
-                at<int32_t>(p2 + 16820) = 0;
-            }
-            at<int32_t>(p2 + 16836) = 2;
-            x5 = at<float>(p2 + 16820);
-        }
-    }
-L_137970c:;
-    x8 = fin(x5) + fin(g::f32_014657d0);
-    at<float>(p2 + 16820) = x8;
-    r_f0 = x8;
-    return 21364736;
-}
-
-// SCRFuncBuddhaMissileInit2 (0x1379738)
-uint32_t SCRFuncBuddhaMissileInit2(int32_t n1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x1379748u);
-    const float x1 = g::f32_01468550;
-    at<int32_t>(p1 + 16828) = 1;
-    at<int32_t>(p1 + 16832) = 0;
-    at<float>(p1 + 16820) = x1;
-    at<int32_t>(p1 + 16824) = 0;
-    r_f0 = x1;
-    return p1;
-}
-
-// SCRFuncBuddhaMissileMain2 (0x1379770)
-int32_t SCRFuncBuddhaMissileMain2(int32_t n1, int32_t n2, int32_t n3, float x1, float x2, float x3, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 80;
-    const uint32_t p1 = at<int32_t>(sp);
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p2 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13797b8u);
-    float x5{};
-    if (at<int32_t>(p2 + 16828) == 0)
-    {
-        const float x4 = fin(at<float>(p2 + 16820));
-        if (fin(x3) <= x4)
-            at<int32_t>(p2 + 16828) = 1;
-        x5 = x4 + fin(g::f32_014657d0);
-        at<float>(p2 + 16820) = x5;
-        r_f0 = x5;
-        return 21364736;
-    }
-    float x6 = at<float>(p2 + 16824);
-    if (fin(x6) <= 0.0f)
-    {
-        const uint32_t n4 = at<int32_t>(p1);
-        const int32_t n5 = n4 & 0x3ffffu;
-        const uint32_t p3 = n5 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p1 - n5));
-        uint32_t p4{};
-        if (p3 != 0 && p3 != g::i32_001e0ed4)
-            p4 = at<int32_t>(p3 + 16) + (n4 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p3 + 8) + 12);
-        else
-            p4 = 0;
-        if (p4 != 0)
-            slot::CharaCtrlSetScriptCtrlStatus(n1, at<int32_t>(p4 + 4), fr, xd, nd, 0x1379850u);
-        int32_t n6{};
-        if (n2 != 0)
-        {
-            at<float>(p2 + 16840) = x2;
-            n6 = 3;
-        }
-        else
-            n6 = 2;
-        at<int32_t>(p2 + 16836) = n6;
-        const int32_t n7 = at<int32_t>(p2 + 16832);
-        at<float>(p2 + 16824) = x1;
-        at<int32_t>(p2 + 16832) = n7 + 1;
-        if (n7 + 1 >= n3)
-        {
-            at<int32_t>(p2 + 16820) = 0;
-            at<int32_t>(p2 + 16828) = 0;
-            at<int32_t>(p2 + 16824) = 0;
-            at<int32_t>(p2 + 16832) = 0;
-            x1 = at<float>(p2 + 16820);
-        }
-        x6 = x1;
-    }
-    x5 = fin(x6) - fin(g::f32_014657d0);
-    at<float>(p2 + 16824) = x5;
-    r_f0 = x5;
-    return 21364736;
-}
-
-// gamecore_sub_01379900 (0x1379900)
-int32_t gamecore_sub_01379900(int32_t n1, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 96;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x137991cu);
-    tick(8);
-    SCRGetCharNodePos(fr + 16, n1, at<int32_t>(linked<0x1379920u, 0x1379924u>()), fr, xd);
-    uint64_t w1 = vu.hget(2);
-    float x5{};
-    if (at<int32_t>(p1 + 16836) != 2)
-    {
-        q128 q1 = at<q128>(at<int32_t>(at<int32_t>(p1 + 16524) + 308));
-        at<q128>(fr + 48) = q1;
-        at<float>(fr + 52) = fin(at<float>(fr + 52)) + fin(at<float>(p1 + 16840));
-        const float x1 = vusub(fin(at<float>(fr + 48)), fin(at<float>(fr + 16)));
-        const float x2 = vusub(fin(at<float>(fr + 52)), fin(at<float>(fr + 20)));
-        const float x3 = vusub(fin(at<float>(fr + 56)), fin(at<float>(fr + 24)));
-        const float x4 = vudiv(1.0f, vuadd(0.0f, vusqrt(vuadd(vuadd(vumul(x1, x1), vumul(x2, x2)), vumul(x3, x3)))));
-        x5 = vusub(1.0f, 1.0f);
-        at<float>(fr + 32) = vumul(x1, x4);
-        at<float>(fr + 36) = vumul(x2, x4);
-        at<float>(fr + 40) = vumul(x3, x4);
-        at<float>(fr + 44) = x5;
-        w1 = q1.hi;
-    }
-    else
-    {
-        const uint32_t p2 = at<int32_t>(at<int32_t>(p1 + 16524) + 308);
-        const float x6 = vusub(fin(at<float>(p2)), fin(at<float>(fr + 16)));
-        const float x7 = vusub(fin(at<float>(p2 + 4)), fin(at<float>(fr + 20)));
-        const float x8 = vusub(fin(at<float>(p2 + 8)), fin(at<float>(fr + 24)));
-        const float x9 = vudiv(1.0f, vuadd(0.0f, vusqrt(vuadd(vuadd(vumul(x6, x6), vumul(x7, x7)), vumul(x8, x8)))));
-        x5 = vusub(1.0f, 1.0f);
-        at<float>(fr + 32) = vumul(x6, x9);
-        at<float>(fr + 36) = vumul(x7, x9);
-        at<float>(fr + 40) = vumul(x8, x9);
-        at<float>(fr + 44) = x5;
-    }
-    vu.hset(2, w1);
-    vu.set(31, x5);
-    slot::GetQuaternionByAxisDirZY(fr, fr + 32, fr + 32, fr, xd, nd, 0x13799f8u);
-    tick(8);
-    const int32_t n2 = SCRSetupMissile1(n1, fr + 16, fr, at<int32_t>(p1 + 16836), fr);
-    return n2;
-}
-
-// nico_cerberusEye (0x1379a28)
-void nico_cerberusEye(uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    float x1 = vu.get(31);
-    float x2 = vu.get(35);
-    float x3 = vu.get(41);
-    float x4 = vu.get(42);
-    float x5 = vu.get(43);
-    const uint32_t fr = sp - 400;
-    uint32_t nd{}, p1{}, p2{}, p3{}, p4{}, p5{}, p6{}, p7{}, p8{}, p9{}, p10{}, p11{}, p12{}, p13{}, p14{};
-    float xd{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{}, x22{}, x23{}, x24{}, x25{}, x26{}, x27{}, x28{}, x29{}, x30{}, x31{}, x32{}, x33{}, x34{}, x35{}, x36{}, x37{}, x38{}, x39{}, x40{}, x41{}, x42{}, x43{}, x44{}, x45{}, x46{}, x47{}, x48{}, x49{}, x50{}, x51{}, x52{}, x53{}, x54{}, x55{}, x56{}, x57{}, x58{}, x59{}, x60{}, x61{}, x62{}, x63{}, x64{}, x65{}, x66{}, x67{}, x68{}, x69{}, x70{}, x71{}, x72{}, x73{}, x74{}, x75{}, x76{}, x77{}, x78{}, x79{};
-    int32_t n1{}, n2{}, n3{}, n4{}, n5{};
-    n1 = slot::isysGetThisSubThread(xd, nd, 0x1379a88u);
-    n2 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1379aa0u);
-    n3 = slot::GetLayoutClass(n1, fr, xd, nd, 0x1379aacu);
-    n4 = slot::GetLayoutClass(n2, fr, xd, nd, 0x1379abcu);
-    at<int32_t>(fr + 208) = n4;
-    do
-    {
-        tick(32);
-        n5 = slot::GetGeometryPointerObject(n3 + 192, xd, nd, 0x1379ad8u);
-        vu.set(31, x1);
-        vu.set(35, x2);
-        vu.set(41, x3);
-        vu.set(42, x4);
-        vu.set(43, x5);
-        slot::scrRun(fr, xd, nd, 0x1379ae0u);
-        x1 = vu.get(31);
-        x2 = vu.get(35);
-        x3 = vu.get(41);
-        x4 = vu.get(42);
-        x5 = vu.get(43);
-    } while (n5 == 0);
-    x6 = -6e+01f;
-    p1 = slot::GetLayoutClass(n5, fr, xd, nd, 0x1379af4u);
-    x7 = 0.0f;
-    x8 = 0.0f;
-    for (;;)
-    {
-        tick(32);
-        p2 = at<int32_t>(p1 + 316);
-        p3 = at<int32_t>(p1 + 308);
-        x9 = vuadd(0.0f, 1.0f);
-        x10 = vuadd(0.0f, 1.0f);
-        x11 = vuadd(0.0f, 1.0f);
-        x12 = fin(at<float>(p2 + 12));
-        x13 = vumul(fin(at<float>(p2 + 4)), x11);
-        x14 = vumul(fin(at<float>(p2 + 8)), x9);
-        x15 = vumul(fin(at<float>(p2)), x10);
-        x16 = vuadd(x13, vumul(0.0f, 0.0f));
-        x17 = vuadd(x14, vumul(0.0f, 0.0f));
-        x18 = vuadd(x15, vumul(0.0f, 0.0f));
-        x19 = vuadd(x13, vumul(x16, x9));
-        x20 = vuadd(x14, vumul(x17, x10));
-        x21 = vuadd(x15, vumul(x18, x11));
-        x22 = vumul(x16, x19);
-        x23 = vumul(x17, x20);
-        x24 = vumul(x18, x21);
-        x25 = vumul(x17, x21);
-        x26 = vumul(x18, x19);
-        x27 = vumul(x16, x20);
-        p4 = fr + 48;
-        at<float>(p4) = vusub(x9, vuadd(vumul(x23, x11), vumul(x22, x9)));
-        at<float>(p4 + 4) = vusub(x26, vumul(x20, x12));
-        at<float>(p4 + 8) = vuadd(vumul(vuadd(x25, vumul(x19, x12)), x10), vumul(0.0f, 0.0f));
-        at<float>(p4 + 12) = 0.0f;
-        at<float>(fr + 48 + 16) = vuadd(vumul(vuadd(x26, vumul(x20, x12)), x11), vumul(0.0f, 0.0f));
-        at<float>(fr + 48 + 20) = vusub(x10, vuadd(vumul(x24, x9), vumul(x23, x10)));
-        at<float>(fr + 48 + 24) = vusub(x27, vumul(x21, x12));
-        at<float>(fr + 48 + 28) = 0.0f;
-        at<float>(fr + 48 + 32) = vusub(x25, vumul(x19, x12));
-        at<float>(fr + 48 + 36) = vuadd(vumul(vuadd(x27, vumul(x21, x12)), x9), vumul(0.0f, 0.0f));
-        at<float>(fr + 48 + 40) = vusub(x11, vuadd(vumul(x22, x10), vumul(x24, x11)));
-        at<float>(fr + 48 + 44) = 0.0f;
-        x28 = at<float>(p3 + 4);
-        x29 = at<float>(p3 + 8);
-        at<float>(fr + 48 + 48) = at<float>(p3);
-        at<float>(fr + 48 + 52) = x28;
-        at<float>(fr + 48 + 56) = x29;
-        at<float>(fr + 48 + 60) = 1.0f;
-        slot::iosInverseMatrix(fr + 112, fr + 48, xd, nd, 0x1379bccu);
-        p5 = at<int32_t>(at<int32_t>(fr + 208) + 308);
-        p6 = at<int32_t>(p1 + 308);
-        x30 = at<float>(p5 + 4);
-        x31 = at<float>(p5 + 8);
-        x32 = at<float>(p5 + 12);
-        x33 = at<float>(p6 + 4);
-        x34 = at<float>(p6 + 8);
-        x35 = at<float>(p6 + 12);
-        p7 = fr;
-        at<float>(p7) = vusub(fin(at<float>(p5)), fin(at<float>(p6)));
-        at<float>(p7 + 4) = vusub(fin(x30), fin(x33));
-        at<float>(p7 + 8) = vusub(fin(x31), fin(x34));
-        at<float>(p7 + 12) = vusub(fin(x32), fin(x35));
-        p8 = fr;
-        x36 = fin(at<float>(p8));
-        x37 = fin(at<float>(p8 + 4));
-        x38 = fin(at<float>(p8 + 8));
-        x39 = fin(at<float>(p8 + 12));
-        p9 = fr + 112;
-        x40 = at<float>(p9 + 4);
-        x41 = at<float>(p9 + 8);
-        x42 = at<float>(p9 + 12);
-        x43 = at<float>(fr + 112 + 20);
-        x44 = at<float>(fr + 112 + 24);
-        x45 = at<float>(fr + 112 + 28);
-        x46 = at<float>(fr + 112 + 36);
-        x47 = at<float>(fr + 112 + 40);
-        x48 = at<float>(fr + 112 + 44);
-        x49 = at<float>(fr + 112 + 52);
-        x50 = at<float>(fr + 112 + 56);
-        x51 = at<float>(fr + 112 + 60);
-        p10 = fr + 16;
-        at<float>(p10) = vuadd(vuadd(vuadd(vumul(fin(at<float>(p9)), x36), vumul(fin(at<float>(fr + 112 + 16)), x37)), vumul(fin(at<float>(fr + 112 + 32)), x38)), vumul(fin(at<float>(fr + 112 + 48)), x39));
-        at<float>(p10 + 4) = vuadd(vuadd(vuadd(vumul(fin(x40), x36), vumul(fin(x43), x37)), vumul(fin(x46), x38)), vumul(fin(x49), x39));
-        at<float>(p10 + 8) = vuadd(vuadd(vuadd(vumul(fin(x41), x36), vumul(fin(x44), x37)), vumul(fin(x47), x38)), vumul(fin(x50), x39));
-        at<float>(p10 + 12) = vuadd(vuadd(vuadd(vumul(fin(x42), x36), vumul(fin(x45), x37)), vumul(fin(x48), x38)), vumul(fin(x51), x39));
-        tick(8);
-        x52 = SCRGetXZAngle(fr + 16, fr);
-        x53 = fdiv(fin(x52) * 1.8e+02f, 3.1415925f);
-        tick(8);
-        x54 = SCRGetYZAngle(fr + 16, fr);
-        x55 = fdiv(fin(x54) * 1.8e+02f, 3.1415925f);
-        if (x53 >= 0.0f)
-        {
-            if (6e+01f >= x53)
-                goto L_1379c8c;
-        }
-        else if (6e+01f >= -x53)
-            goto L_1379c8c;
-        x53 = x53 < 0.0f ? x6 : 6e+01f;
-L_1379c8c:;
-        if (x55 >= 0.0f)
-        {
-            if (6e+01f >= x55)
-            {
-                x56 = x53 - x7;
-                goto L_1379cd8;
-            }
-        }
-        else if (6e+01f >= -x55)
-        {
-            x56 = x53 - x7;
-            goto L_1379cd8;
-        }
-        x55 = x55 < 0.0f ? x6 : 6e+01f;
-        x56 = x53 - x7;
-L_1379cd8:;
-        x57 = 6e+01f * fin(g::f32_014657d0);
-        if (x56 >= 0.0f)
-        {
-            if (x56 < x57)
-            {
-                x7 = x53;
-                goto L_1379d3c;
-            }
-        }
-        else if (-x56 < x57)
-        {
-            x7 = x53;
-            goto L_1379d3c;
-        }
-        x58 = fin(g::f32_014657d0);
-        x59 = x56 >= 0.0f ? 6e+01f * x58 : x6 * x58;
-        x7 += x59;
-L_1379d3c:;
-        x60 = x55 - x8;
-        x61 = 6e+01f * fin(g::f32_014657d0);
-        if (x60 >= 0.0f)
-        {
-            if (x60 < x61)
-            {
-                x8 = x55;
-                goto L_1379da4;
-            }
-        }
-        else if (-x60 < x61)
-        {
-            x8 = x55;
-            goto L_1379da4;
-        }
-        x62 = fin(g::f32_014657d0);
-        x63 = x60 >= 0.0f ? 6e+01f * x62 : x6 * x62;
-        x8 += x63;
-L_1379da4:;
-        slot::SetQuaternionByAxisRotateVWithNoRegularize(fr + 176, 0 - (toint(fdiv(x7 * 32768.0f, 1.8e+02f)) << 16) >> 16, g::a_001e0fb0, fr, xd, nd, 0x1379dd8u);
-        x64 = fin(g::f32_001e0f40);
-        x65 = fin(g::f32_001e0f44);
-        x66 = fin(g::f32_001e0f48);
-        x67 = fin(g::f32_001e0f4c);
-        x68 = fin(at<float>(fr + 176));
-        x69 = fin(at<float>(fr + 180));
-        x70 = fin(at<float>(fr + 184));
-        x71 = fin(at<float>(fr + 188));
-        p11 = fr + 32;
-        at<float>(p11) = vuadd(vuadd(vumul(x68, x67), vumul(x64, x71)), vusub(vumul(x69, x66), vumul(x65, x70)));
-        at<float>(p11 + 4) = vuadd(vuadd(vumul(x69, x67), vumul(x65, x71)), vusub(vumul(x70, x64), vumul(x66, x68)));
-        at<float>(p11 + 8) = vuadd(vuadd(vumul(x70, x67), vumul(x66, x71)), vusub(vumul(x68, x65), vumul(x64, x69)));
-        at<float>(p11 + 12) = vusub(vumul(x67, x71), vuadd(vuadd(vumul(x64, x68), vumul(x65, x69)), vumul(x66, x70)));
-        slot::SetQuaternionByAxisRotateVWithNoRegularize(fr + 192, 0 - (toint(fdiv(-x8 * 32768.0f, 1.8e+02f)) << 16) >> 16, g::a_001e0fa0, fr, xd, nd, 0x1379e50u);
-        p12 = fr + 32;
-        x72 = fin(at<float>(p12));
-        x73 = fin(at<float>(p12 + 4));
-        x74 = fin(at<float>(p12 + 8));
-        x75 = fin(at<float>(p12 + 12));
-        p13 = fr + 192;
-        x76 = fin(at<float>(p13));
-        x77 = fin(at<float>(p13 + 4));
-        x78 = fin(at<float>(p13 + 8));
-        x79 = fin(at<float>(p13 + 12));
-        p14 = fr + 32;
-        at<float>(p14) = vuadd(vuadd(vumul(x76, x75), vumul(x72, x79)), vusub(vumul(x77, x74), vumul(x73, x78)));
-        at<float>(p14 + 4) = vuadd(vuadd(vumul(x77, x75), vumul(x73, x79)), vusub(vumul(x78, x72), vumul(x74, x76)));
-        at<float>(p14 + 8) = vuadd(vuadd(vumul(x78, x75), vumul(x74, x79)), vusub(vumul(x76, x73), vumul(x72, x77)));
-        at<float>(p14 + 12) = vusub(vumul(x75, x79), vuadd(vuadd(vumul(x72, x76), vumul(x73, x77)), vumul(x74, x78)));
-        tick(8);
-        SCRSetLWSGeometryWithNoParentChange(n1, g::a_001e0fd0, fr + 32, fr, xd);
-        slot::scrRun(fr, xd, nd, 0x1379ea0u);
-    }
-}
-
-// nico_cerberusRStart (0x1379ea8)
-void nico_cerberusRStart(uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x1379ec8u);
-    tick(8);
-    const int32_t n2 = SCRGetSizeOfBossWork(n1);
-    const int32_t n3 = slot::iosCreatePartition(g::a_001e0c88, n2 + 16899, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1379ee4u);
-    const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x1379ef0u);
-    at<int32_t>(p1 + 4604) = n3;
-    tick(8);
-    CharaCtrlResetCtrlStatus(n1, fr);
-    slot::CharaCtrlResetAllScriptCtrlStatus(n1, fr, xd, nd, 0x1379f04u);
-    const uint32_t p2 = slot::GetScriptCharacterClass(n1, xd, nd, 0x1379f0cu);
-    tick(8);
-    const uint32_t p3 = _SCRMallocAlign(n3, 16848, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
-    at<int32_t>(p2 + 4608) = p3;
-    tick(8);
-    const int32_t n4 = SCRCharaInitBossWork(n3, n1, fr, xd);
-    at<int32_t>(p3) = n4;
-    tick(8);
-    SetScriptCharacterObjReleaseCallBackFunc(n1, g::a_01378778, n4);
-    tick(8);
-    CharaCtrlResetCtrlStatus(n1, fr);
-    const uint32_t p4 = slot::GetScriptClass(n1, fr, xd, nd, 0x1379f5cu);
-    slot::initScriptDataSystem(n1, at<int32_t>(p4 + 72), fr, xd, nd, 0x1379f68u);
-    at<int32_t>(p3 + 16840) = 0;
-    tick(8);
-    const int32_t n5 = _SCRSetupLWSWithTargetNodeParent(at<int32_t>(linked<0x1379f70u, 0x1379f80u>()), n1, at<int32_t>(linked<0x1379f6cu, 0x1379f74u>()), fr, xd);
-    at<int32_t>(p3 + 16816) = n5;
-    slot::_SCRStartLWS(n5, -1, 2, 0, fr, xd, nd, 0x1379f9cu);
-    tick(8);
-    const int32_t n6 = _SCRSetupLWSWithTargetNodeParent(at<int32_t>(linked<0x1379f9cu, 0x1379fa4u>()), n1, at<int32_t>(linked<0x1379fa0u, 0x1379fa8u>()), fr, xd);
-    at<int32_t>(p3 + 16820) = n6;
-    slot::_SCRStartLWS(n6, -1, 2, 0, fr, xd, nd, 0x1379fccu);
-    tick(8);
-    const int32_t n7 = _SCRSetupLWSWithTargetNodeParent(at<int32_t>(linked<0x1379fccu, 0x1379fd4u>()), n1, at<int32_t>(linked<0x1379fd0u, 0x1379fd8u>()), fr, xd);
-    at<int32_t>(p3 + 16824) = n7;
-    slot::_SCRStartLWS(n7, -1, 2, 0, fr, xd, nd, 0x1379ffcu);
-    tick(8);
-    const int32_t n8 = _SCRSetupLWSWithTargetNodeParent(at<int32_t>(linked<0x1379ffcu, 0x137a004u>()), n1, at<int32_t>(linked<0x137a000u, 0x137a008u>()), fr, xd);
-    at<int32_t>(p3 + 16828) = n8;
-    slot::_SCRStartLWS(n8, -1, 2, 0, fr, xd, nd, 0x137a02cu);
-    tick(8);
-    const int32_t n9 = _SCRSetupLWSWithTargetNodeParent(at<int32_t>(linked<0x137a02cu, 0x137a034u>()), n1, at<int32_t>(linked<0x137a030u, 0x137a038u>()), fr, xd);
-    at<int32_t>(p3 + 16832) = n9;
-    slot::_SCRStartLWS(n9, -1, 2, 0, fr, xd, nd, 0x137a05cu);
-    tick(8);
-    const int32_t n10 = _SCRSetupLWSWithTargetNodeParent(at<int32_t>(linked<0x137a05cu, 0x137a064u>()), n1, at<int32_t>(linked<0x137a060u, 0x137a068u>()), fr, xd);
-    at<int32_t>(p3 + 16836) = n10;
-    slot::_SCRStartLWS(n10, -1, 2, 0, fr, xd, nd, 0x137a08cu);
-    slot::_SCRStartLWS(at<int32_t>(p3 + 16816), -1, 2, 0, fr, xd, nd, 0x137a0a0u);
-    slot::_SCRStartLWS(at<int32_t>(p3 + 16820), -1, 2, 0, fr, xd, nd, 0x137a0b4u);
-    slot::_SCRStartLWS(at<int32_t>(p3 + 16824), -1, 2, 0, fr, xd, nd, 0x137a0c8u);
-    slot::_SCRStartLWS(at<int32_t>(p3 + 16828), -1, 2, 0, fr, xd, nd, 0x137a0dcu);
-    slot::_SCRStartLWS(at<int32_t>(p3 + 16832), -1, 2, 0, fr, xd, nd, 0x137a0f0u);
-    slot::_SCRStartLWS(at<int32_t>(p3 + 16836), -1, 2, 0, fr, xd, nd, 0x137a104u);
-    tick(8);
-    SetCharacterObjParentPlaneDiscontinuousJudgeFunc(n1, g::a_0137b400);
-    slot::isysJumpSubThread(g::a_0137b428, p3, sp, xd, nd, 0x0u);
-}
-
-// SCRConditionSendDamageToCollisionObject2 (0x137a140)
-int32_t SCRConditionSendDamageToCollisionObject2(int32_t n1, uint64_t w1, uint64_t w2, float x1, float x2, float x3, uint32_t sp, float &r_f0)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 560;
-    const float x4 = fin(x1);
-    at<int32_t>(fr + 96) = 0;
-    at<int32_t>(fr + 100) = 0;
-    at<float>(fr + 104) = x3;
-    at<float>(fr + 108) = 1.0f;
-    at<float>(fr + 112) = x2;
-    at<int32_t>(fr + 116) = 0;
-    at<float>(fr + 120) = x3;
-    at<float>(fr + 124) = 1.0f;
-    at<float>(fr + 128) = -x2;
-    at<float>(fr + 136) = x3;
-    at<float>(fr + 140) = 1.0f;
-    at<int32_t>(fr + 132) = 0;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137a1d0u);
-    const uint32_t p2 = at<int32_t>(p1 + 308);
-    const uint32_t p3 = at<int32_t>(p1 + 316);
-    const float x5 = vuadd(0.0f, 1.0f);
-    const float x6 = vuadd(0.0f, 1.0f);
-    const float x7 = vuadd(0.0f, 1.0f);
-    const float x8 = fin(at<float>(p3 + 12));
-    const float x9 = vumul(fin(at<float>(p3 + 4)), x7);
-    const float x10 = vumul(fin(at<float>(p3 + 8)), x5);
-    const float x11 = vumul(fin(at<float>(p3)), x6);
-    const float x12 = vuadd(x9, vumul(0.0f, 0.0f));
-    const float x13 = vuadd(x10, vumul(0.0f, 0.0f));
-    const float x14 = vuadd(x11, vumul(0.0f, 0.0f));
-    const float x15 = vuadd(x9, vumul(x12, x5));
-    const float x16 = vuadd(x10, vumul(x13, x6));
-    const float x17 = vuadd(x11, vumul(x14, x7));
-    const float x18 = vumul(x12, x15);
-    const float x19 = vumul(x13, x16);
-    const float x20 = vumul(x14, x17);
-    const float x21 = vumul(x13, x17);
-    const float x22 = vumul(x14, x15);
-    const float x23 = vumul(x12, x16);
-    at<float>(fr + 144) = vusub(x5, vuadd(vumul(x19, x7), vumul(x18, x5)));
-    at<float>(fr + 148) = vusub(x22, vumul(x16, x8));
-    at<float>(fr + 152) = vuadd(vumul(vuadd(x21, vumul(x15, x8)), x6), vumul(0.0f, 0.0f));
-    at<float>(fr + 156) = 0.0f;
-    at<float>(fr + 160) = vuadd(vumul(vuadd(x22, vumul(x16, x8)), x7), vumul(0.0f, 0.0f));
-    at<float>(fr + 164) = vusub(x6, vuadd(vumul(x20, x5), vumul(x19, x6)));
-    at<float>(fr + 168) = vusub(x23, vumul(x17, x8));
-    at<float>(fr + 172) = 0.0f;
-    at<float>(fr + 176) = vusub(x21, vumul(x15, x8));
-    at<float>(fr + 180) = vuadd(vumul(vuadd(x23, vumul(x17, x8)), x5), vumul(0.0f, 0.0f));
-    at<float>(fr + 184) = vusub(x7, vuadd(vumul(x18, x6), vumul(x20, x7)));
-    at<float>(fr + 188) = 0.0f;
-    const float x24 = at<float>(p2 + 4);
-    const float x25 = at<float>(p2 + 8);
-    at<float>(fr + 192) = at<float>(p2);
-    at<float>(fr + 196) = x24;
-    at<float>(fr + 200) = x25;
-    at<float>(fr + 204) = 1.0f;
-    const float x26 = fin(g::f32_001e0fd0);
-    const float x27 = fin(g::f32_001e0fd4);
-    const float x28 = fin(g::f32_001e0fd8);
-    const float x29 = fin(g::f32_001e0fdc);
-    const float x30 = at<float>(fr + 148);
-    const float x31 = at<float>(fr + 152);
-    const float x32 = at<float>(fr + 156);
-    const float x33 = at<float>(fr + 164);
-    const float x34 = at<float>(fr + 168);
-    const float x35 = at<float>(fr + 172);
-    const float x36 = at<float>(fr + 180);
-    const float x37 = at<float>(fr + 184);
-    const float x38 = at<float>(fr + 188);
-    const float x39 = at<float>(fr + 196);
-    const float x40 = at<float>(fr + 200);
-    const float x41 = at<float>(fr + 204);
-    at<float>(fr + 208) = vuadd(vuadd(vuadd(vumul(fin(at<float>(fr + 144)), x26), vumul(fin(at<float>(fr + 160)), x27)), vumul(fin(at<float>(fr + 176)), x28)), vumul(fin(at<float>(fr + 192)), x29));
-    at<float>(fr + 212) = vuadd(vuadd(vuadd(vumul(fin(x30), x26), vumul(fin(x33), x27)), vumul(fin(x36), x28)), vumul(fin(x39), x29));
-    at<float>(fr + 216) = vuadd(vuadd(vuadd(vumul(fin(x31), x26), vumul(fin(x34), x27)), vumul(fin(x37), x28)), vumul(fin(x40), x29));
-    at<float>(fr + 220) = vuadd(vuadd(vuadd(vumul(fin(x32), x26), vumul(fin(x35), x27)), vumul(fin(x38), x28)), vumul(fin(x41), x29));
-    const float x42 = fin(at<float>(fr + 96));
-    const float x43 = fin(at<float>(fr + 100));
-    const float x44 = fin(at<float>(fr + 104));
-    const float x45 = fin(at<float>(fr + 108));
-    const float x46 = at<float>(fr + 148);
-    const float x47 = at<float>(fr + 152);
-    const float x48 = at<float>(fr + 156);
-    const float x49 = at<float>(fr + 164);
-    const float x50 = at<float>(fr + 168);
-    const float x51 = at<float>(fr + 172);
-    const float x52 = at<float>(fr + 180);
-    const float x53 = at<float>(fr + 184);
-    const float x54 = at<float>(fr + 188);
-    const float x55 = at<float>(fr + 196);
-    const float x56 = at<float>(fr + 200);
-    const float x57 = at<float>(fr + 204);
-    at<float>(fr + 224) = vuadd(vuadd(vuadd(vumul(fin(at<float>(fr + 144)), x42), vumul(fin(at<float>(fr + 160)), x43)), vumul(fin(at<float>(fr + 176)), x44)), vumul(fin(at<float>(fr + 192)), x45));
-    at<float>(fr + 228) = vuadd(vuadd(vuadd(vumul(fin(x46), x42), vumul(fin(x49), x43)), vumul(fin(x52), x44)), vumul(fin(x55), x45));
-    at<float>(fr + 232) = vuadd(vuadd(vuadd(vumul(fin(x47), x42), vumul(fin(x50), x43)), vumul(fin(x53), x44)), vumul(fin(x56), x45));
-    at<float>(fr + 236) = vuadd(vuadd(vuadd(vumul(fin(x48), x42), vumul(fin(x51), x43)), vumul(fin(x54), x44)), vumul(fin(x57), x45));
-    const uint32_t p4 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x137a2bcu);
-    at<int32_t>(fr) = at<int32_t>(p4 + 16504);
-    const int32_t n2 = slot::ClipCollisionDirectCallBack(fr + 16, fr + 208, fr + 224, g::a_01465888, g::a_0137b738, 0, 0, 0, fr, xd, nd, 0x137a2ecu);
-    uint64_t w3 = vu.hget(2);
-    float x58{};
-    int32_t n7{};
-    if (n2 != 0)
-    {
-        const uint64_t w4 = slot::nico_GetGeometryPointerAttr(fr + 16, fr, x58, nd, 0x137a2fcu);
-        w3 = vu.hget(2);
-        int32_t n3{};
-        if (w1 == 0xffffffffffffffffull)
-            n3 = 1;
-        else
-        {
-            const uint64_t w5 = w4 & w1;
-            const int32_t n4 = w2 == 0xffffffffffffffffull ? int32_t((int32_t)(0ull < w5)) : int32_t((int32_t)((w2 ^ w5) < 1ull));
-            n3 = n4;
-        }
-        int32_t n5{};
-        if (n3 == 0)
-            n5 = 0;
-        else
-        {
-            const uint32_t p5 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137a33cu);
-            const uint32_t p6 = at<int32_t>(p5 + 316);
-            const float x59 = fin(at<float>(p6));
-            const float x60 = fin(at<float>(p6 + 4));
-            const float x61 = fin(at<float>(p6 + 8));
-            const float x62 = fin(at<float>(p6 + 12));
-            const float x63 = vuadd(1.0f, 1.0f);
-            at<float>(fr + 240) = vumul(vusub(vumul(x61, x59), vumul(x62, x60)), x63);
-            at<float>(fr + 244) = vumul(vuadd(vumul(x61, x60), vumul(x59, x62)), x63);
-            at<float>(fr + 248) = vuadd(vumul(vusub(vusub(0.0f, vumul(x59, x59)), vumul(x60, x60)), x63), 1.0f);
-            at<float>(fr + 252) = vusub(1.0f, 1.0f);
-            const uint32_t p7 = at<int32_t>(p5 + 308);
-            const float x64 = at<float>(fr + 84);
-            const float x65 = at<float>(fr + 88);
-            const float x66 = at<float>(fr + 92);
-            const float x67 = at<float>(p7 + 4);
-            const float x68 = at<float>(p7 + 8);
-            const float x69 = at<float>(p7 + 12);
-            at<float>(fr + 256) = vusub(fin(at<float>(fr + 80)), fin(at<float>(p7)));
-            at<float>(fr + 260) = vusub(fin(x64), fin(x67));
-            at<float>(fr + 264) = vusub(fin(x65), fin(x68));
-            at<float>(fr + 268) = vusub(fin(x66), fin(x69));
-            const float x70 = fin(at<float>(fr + 256));
-            const float x71 = fin(at<float>(fr + 260));
-            const float x72 = fin(at<float>(fr + 264));
-            const float x73 = at<float>(fr + 268);
-            const float x74 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x70, x70)), vumul(1.0f, vumul(x71, x71))), vumul(1.0f, vumul(x72, x72))));
-            at<float>(fr + 256) = vumul(x70, x74);
-            at<float>(fr + 260) = vumul(x71, x74);
-            at<float>(fr + 264) = vumul(x72, x74);
-            at<float>(fr + 268) = x73;
-            slot::iosGetCosf(x4 * 0.017453292f, x58, nd, 0x137a3d4u);
-            const float x75 = vuadd(0.0f, 1.0f);
-            const float x76 = vumul(fin(at<float>(fr + 244)), fin(at<float>(fr + 260)));
-            const float x77 = vumul(fin(at<float>(fr + 248)), fin(at<float>(fr + 264)));
-            w3 = (uint64_t)(uint32_t)asint(x77) | sx64(asint(at<float>(fr + 268))) << 32;
-            if (!(fin(x58) < fin(asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(0.0f, vumul(fin(at<float>(fr + 240)), fin(at<float>(fr + 256)))), vumul(x75, x76)), vumul(x75, x77))) | 0)))))
-                n5 = 0;
-            else
-            {
-                vu.hset(2, w3);
-                const int32_t n6 = slot::GetGeometryPointerObject(fr + 16, xd, nd, 0x137a40cu);
-                tick(8);
-                SendCharaAttackMsg(n1, n6, fr + 16, -1, 0.0f, fr, x58);
-                w3 = vu.hget(2);
-                n5 = 1;
-            }
-        }
-        if (n5 != 0)
-        {
-            n7 = 1;
-            vu.hset(2, w3);
-            r_f0 = x58;
-            return n7;
-        }
-    }
-    vu.hset(2, w3);
-    const uint32_t p8 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137a43cu);
-    const uint32_t p9 = at<int32_t>(p8 + 308);
-    const uint32_t p10 = at<int32_t>(p8 + 316);
-    const float x78 = vuadd(0.0f, 1.0f);
-    const float x79 = vuadd(0.0f, 1.0f);
-    const float x80 = vuadd(0.0f, 1.0f);
-    const float x81 = fin(at<float>(p10 + 12));
-    const float x82 = vumul(fin(at<float>(p10 + 4)), x80);
-    const float x83 = vumul(fin(at<float>(p10 + 8)), x78);
-    const float x84 = vumul(fin(at<float>(p10)), x79);
-    const float x85 = vuadd(x82, vumul(0.0f, 0.0f));
-    const float x86 = vuadd(x83, vumul(0.0f, 0.0f));
-    const float x87 = vuadd(x84, vumul(0.0f, 0.0f));
-    const float x88 = vuadd(x82, vumul(x85, x78));
-    const float x89 = vuadd(x83, vumul(x86, x79));
-    const float x90 = vuadd(x84, vumul(x87, x80));
-    const float x91 = vumul(x85, x88);
-    const float x92 = vumul(x86, x89);
-    const float x93 = vumul(x87, x90);
-    const float x94 = vumul(x86, x90);
-    const float x95 = vumul(x87, x88);
-    const float x96 = vumul(x85, x89);
-    at<float>(fr + 272) = vusub(x78, vuadd(vumul(x92, x80), vumul(x91, x78)));
-    at<float>(fr + 276) = vusub(x95, vumul(x89, x81));
-    at<float>(fr + 280) = vuadd(vumul(vuadd(x94, vumul(x88, x81)), x79), vumul(0.0f, 0.0f));
-    at<float>(fr + 284) = 0.0f;
-    at<float>(fr + 288) = vuadd(vumul(vuadd(x95, vumul(x89, x81)), x80), vumul(0.0f, 0.0f));
-    at<float>(fr + 292) = vusub(x79, vuadd(vumul(x93, x78), vumul(x92, x79)));
-    at<float>(fr + 296) = vusub(x96, vumul(x90, x81));
-    at<float>(fr + 300) = 0.0f;
-    at<float>(fr + 304) = vusub(x94, vumul(x88, x81));
-    at<float>(fr + 308) = vuadd(vumul(vuadd(x96, vumul(x90, x81)), x78), vumul(0.0f, 0.0f));
-    at<float>(fr + 312) = vusub(x80, vuadd(vumul(x91, x79), vumul(x93, x80)));
-    at<float>(fr + 316) = 0.0f;
-    const float x97 = at<float>(p9 + 4);
-    const float x98 = at<float>(p9 + 8);
-    at<float>(fr + 320) = at<float>(p9);
-    at<float>(fr + 324) = x97;
-    at<float>(fr + 328) = x98;
-    at<float>(fr + 332) = 1.0f;
-    const float x99 = fin(g::f32_001e0fd0);
-    const float x100 = fin(g::f32_001e0fd4);
-    const float x101 = fin(g::f32_001e0fd8);
-    const float x102 = fin(g::f32_001e0fdc);
-    const float x103 = at<float>(fr + 276);
-    const float x104 = at<float>(fr + 280);
-    const float x105 = at<float>(fr + 284);
-    const float x106 = at<float>(fr + 292);
-    const float x107 = at<float>(fr + 296);
-    const float x108 = at<float>(fr + 300);
-    const float x109 = at<float>(fr + 308);
-    const float x110 = at<float>(fr + 312);
-    const float x111 = at<float>(fr + 316);
-    const float x112 = at<float>(fr + 324);
-    const float x113 = at<float>(fr + 328);
-    const float x114 = at<float>(fr + 332);
-    at<float>(fr + 336) = vuadd(vuadd(vuadd(vumul(fin(at<float>(fr + 272)), x99), vumul(fin(at<float>(fr + 288)), x100)), vumul(fin(at<float>(fr + 304)), x101)), vumul(fin(at<float>(fr + 320)), x102));
-    at<float>(fr + 340) = vuadd(vuadd(vuadd(vumul(fin(x103), x99), vumul(fin(x106), x100)), vumul(fin(x109), x101)), vumul(fin(x112), x102));
-    at<float>(fr + 344) = vuadd(vuadd(vuadd(vumul(fin(x104), x99), vumul(fin(x107), x100)), vumul(fin(x110), x101)), vumul(fin(x113), x102));
-    at<float>(fr + 348) = vuadd(vuadd(vuadd(vumul(fin(x105), x99), vumul(fin(x108), x100)), vumul(fin(x111), x101)), vumul(fin(x114), x102));
-    const float x115 = fin(at<float>(fr + 112));
-    const float x116 = fin(at<float>(fr + 116));
-    const float x117 = fin(at<float>(fr + 120));
-    const float x118 = fin(at<float>(fr + 124));
-    const float x119 = at<float>(fr + 276);
-    const float x120 = at<float>(fr + 280);
-    const float x121 = at<float>(fr + 284);
-    const float x122 = at<float>(fr + 292);
-    const float x123 = at<float>(fr + 296);
-    const float x124 = at<float>(fr + 300);
-    const float x125 = at<float>(fr + 308);
-    const float x126 = at<float>(fr + 312);
-    const float x127 = at<float>(fr + 316);
-    const float x128 = at<float>(fr + 324);
-    const float x129 = at<float>(fr + 328);
-    const float x130 = at<float>(fr + 332);
-    at<float>(fr + 352) = vuadd(vuadd(vuadd(vumul(fin(at<float>(fr + 272)), x115), vumul(fin(at<float>(fr + 288)), x116)), vumul(fin(at<float>(fr + 304)), x117)), vumul(fin(at<float>(fr + 320)), x118));
-    at<float>(fr + 356) = vuadd(vuadd(vuadd(vumul(fin(x119), x115), vumul(fin(x122), x116)), vumul(fin(x125), x117)), vumul(fin(x128), x118));
-    at<float>(fr + 360) = vuadd(vuadd(vuadd(vumul(fin(x120), x115), vumul(fin(x123), x116)), vumul(fin(x126), x117)), vumul(fin(x129), x118));
-    at<float>(fr + 364) = vuadd(vuadd(vuadd(vumul(fin(x121), x115), vumul(fin(x124), x116)), vumul(fin(x127), x117)), vumul(fin(x130), x118));
-    const uint32_t p11 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x137a530u);
-    at<int32_t>(fr) = at<int32_t>(p11 + 16504);
-    const int32_t n8 = slot::ClipCollisionDirectCallBack(fr + 16, fr + 336, fr + 352, g::a_01465888, g::a_0137b738, 0, 0, 0, fr, xd, nd, 0x137a560u);
-    w3 = vu.hget(2);
-    if (n8 != 0)
-    {
-        const uint64_t w6 = slot::nico_GetGeometryPointerAttr(fr + 16, fr, x58, nd, 0x137a570u);
-        w3 = vu.hget(2);
-        int32_t n9{};
-        if (w1 == 0xffffffffffffffffull)
-            n9 = 1;
-        else
-        {
-            const uint64_t w7 = w6 & w1;
-            const int32_t n10 = w2 == 0xffffffffffffffffull ? int32_t((int32_t)(0ull < w7)) : int32_t((int32_t)((w2 ^ w7) < 1ull));
-            n9 = n10;
-        }
-        int32_t n11{};
-        if (n9 == 0)
-            n11 = 0;
-        else
-        {
-            const uint32_t p12 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137a5b4u);
-            const uint32_t p13 = at<int32_t>(p12 + 316);
-            const float x131 = fin(at<float>(p13));
-            const float x132 = fin(at<float>(p13 + 4));
-            const float x133 = fin(at<float>(p13 + 8));
-            const float x134 = fin(at<float>(p13 + 12));
-            const float x135 = vuadd(1.0f, 1.0f);
-            at<float>(fr + 240) = vumul(vusub(vumul(x133, x131), vumul(x134, x132)), x135);
-            at<float>(fr + 244) = vumul(vuadd(vumul(x133, x132), vumul(x131, x134)), x135);
-            at<float>(fr + 248) = vuadd(vumul(vusub(vusub(0.0f, vumul(x131, x131)), vumul(x132, x132)), x135), 1.0f);
-            at<float>(fr + 252) = vusub(1.0f, 1.0f);
-            const uint32_t p14 = at<int32_t>(p12 + 308);
-            const float x136 = at<float>(fr + 84);
-            const float x137 = at<float>(fr + 88);
-            const float x138 = at<float>(fr + 92);
-            const float x139 = at<float>(p14 + 4);
-            const float x140 = at<float>(p14 + 8);
-            const float x141 = at<float>(p14 + 12);
-            at<float>(fr + 256) = vusub(fin(at<float>(fr + 80)), fin(at<float>(p14)));
-            at<float>(fr + 260) = vusub(fin(x136), fin(x139));
-            at<float>(fr + 264) = vusub(fin(x137), fin(x140));
-            at<float>(fr + 268) = vusub(fin(x138), fin(x141));
-            const float x142 = fin(at<float>(fr + 256));
-            const float x143 = fin(at<float>(fr + 260));
-            const float x144 = fin(at<float>(fr + 264));
-            const float x145 = at<float>(fr + 268);
-            const float x146 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x142, x142)), vumul(1.0f, vumul(x143, x143))), vumul(1.0f, vumul(x144, x144))));
-            at<float>(fr + 256) = vumul(x142, x146);
-            at<float>(fr + 260) = vumul(x143, x146);
-            at<float>(fr + 264) = vumul(x144, x146);
-            at<float>(fr + 268) = x145;
-            slot::iosGetCosf(x4 * 0.017453292f, x58, nd, 0x137a64cu);
-            const float x147 = vuadd(0.0f, 1.0f);
-            const float x148 = vumul(fin(at<float>(fr + 244)), fin(at<float>(fr + 260)));
-            const float x149 = vumul(fin(at<float>(fr + 248)), fin(at<float>(fr + 264)));
-            w3 = (uint64_t)(uint32_t)asint(x149) | sx64(asint(at<float>(fr + 268))) << 32;
-            if (!(fin(x58) < fin(asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(0.0f, vumul(fin(at<float>(fr + 240)), fin(at<float>(fr + 256)))), vumul(x147, x148)), vumul(x147, x149))) | 0)))))
-                n11 = 0;
-            else
-            {
-                vu.hset(2, w3);
-                const int32_t n12 = slot::GetGeometryPointerObject(fr + 16, xd, nd, 0x137a684u);
-                tick(8);
-                SendCharaAttackMsg(n1, n12, fr + 16, -1, 0.0f, fr, x58);
-                w3 = vu.hget(2);
-                n11 = 1;
-            }
-        }
-        if (n11 != 0)
-        {
-            n7 = 1;
-            vu.hset(2, w3);
-            r_f0 = x58;
-            return n7;
-        }
-    }
-    vu.hset(2, w3);
-    const uint32_t p15 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137a6b4u);
-    const uint32_t p16 = at<int32_t>(p15 + 316);
-    const uint32_t p17 = at<int32_t>(p15 + 308);
-    const float x150 = vuadd(0.0f, 1.0f);
-    const float x151 = vuadd(0.0f, 1.0f);
-    const float x152 = vuadd(0.0f, 1.0f);
-    const float x153 = fin(at<float>(p16 + 12));
-    const float x154 = vumul(fin(at<float>(p16 + 4)), x152);
-    const float x155 = vumul(fin(at<float>(p16 + 8)), x150);
-    const float x156 = vumul(fin(at<float>(p16)), x151);
-    const float x157 = vuadd(x154, vumul(0.0f, 0.0f));
-    const float x158 = vuadd(x155, vumul(0.0f, 0.0f));
-    const float x159 = vuadd(x156, vumul(0.0f, 0.0f));
-    const float x160 = vuadd(x154, vumul(x157, x150));
-    const float x161 = vuadd(x155, vumul(x158, x151));
-    const float x162 = vuadd(x156, vumul(x159, x152));
-    const float x163 = vumul(x157, x160);
-    const float x164 = vumul(x158, x161);
-    const float x165 = vumul(x159, x162);
-    const float x166 = vumul(x158, x162);
-    const float x167 = vumul(x159, x160);
-    const float x168 = vumul(x157, x161);
-    at<float>(fr + 368) = vusub(x150, vuadd(vumul(x164, x152), vumul(x163, x150)));
-    at<float>(fr + 372) = vusub(x167, vumul(x161, x153));
-    at<float>(fr + 376) = vuadd(vumul(vuadd(x166, vumul(x160, x153)), x151), vumul(0.0f, 0.0f));
-    at<float>(fr + 380) = 0.0f;
-    at<float>(fr + 384) = vuadd(vumul(vuadd(x167, vumul(x161, x153)), x152), vumul(0.0f, 0.0f));
-    at<float>(fr + 388) = vusub(x151, vuadd(vumul(x165, x150), vumul(x164, x151)));
-    at<float>(fr + 392) = vusub(x168, vumul(x162, x153));
-    at<float>(fr + 396) = 0.0f;
-    at<float>(fr + 400) = vusub(x166, vumul(x160, x153));
-    at<float>(fr + 404) = vuadd(vumul(vuadd(x168, vumul(x162, x153)), x150), vumul(0.0f, 0.0f));
-    at<float>(fr + 408) = vusub(x152, vuadd(vumul(x163, x151), vumul(x165, x152)));
-    at<float>(fr + 412) = 0.0f;
-    const float x169 = at<float>(p17 + 4);
-    const float x170 = at<float>(p17 + 8);
-    at<float>(fr + 416) = at<float>(p17);
-    at<float>(fr + 420) = x169;
-    at<float>(fr + 424) = x170;
-    at<float>(fr + 428) = 1.0f;
-    const float x171 = fin(g::f32_001e0fd0);
-    const float x172 = fin(g::f32_001e0fd4);
-    const float x173 = fin(g::f32_001e0fd8);
-    const float x174 = fin(g::f32_001e0fdc);
-    const float x175 = at<float>(fr + 372);
-    const float x176 = at<float>(fr + 376);
-    const float x177 = at<float>(fr + 380);
-    const float x178 = at<float>(fr + 388);
-    const float x179 = at<float>(fr + 392);
-    const float x180 = at<float>(fr + 396);
-    const float x181 = at<float>(fr + 404);
-    const float x182 = at<float>(fr + 408);
-    const float x183 = at<float>(fr + 412);
-    const float x184 = at<float>(fr + 420);
-    const float x185 = at<float>(fr + 424);
-    const float x186 = at<float>(fr + 428);
-    at<float>(fr + 432) = vuadd(vuadd(vuadd(vumul(fin(at<float>(fr + 368)), x171), vumul(fin(at<float>(fr + 384)), x172)), vumul(fin(at<float>(fr + 400)), x173)), vumul(fin(at<float>(fr + 416)), x174));
-    at<float>(fr + 436) = vuadd(vuadd(vuadd(vumul(fin(x175), x171), vumul(fin(x178), x172)), vumul(fin(x181), x173)), vumul(fin(x184), x174));
-    at<float>(fr + 440) = vuadd(vuadd(vuadd(vumul(fin(x176), x171), vumul(fin(x179), x172)), vumul(fin(x182), x173)), vumul(fin(x185), x174));
-    at<float>(fr + 444) = vuadd(vuadd(vuadd(vumul(fin(x177), x171), vumul(fin(x180), x172)), vumul(fin(x183), x173)), vumul(fin(x186), x174));
-    const float x187 = fin(at<float>(fr + 128));
-    const float x188 = fin(at<float>(fr + 132));
-    const float x189 = fin(at<float>(fr + 136));
-    const float x190 = fin(at<float>(fr + 140));
-    const float x191 = at<float>(fr + 372);
-    const float x192 = at<float>(fr + 376);
-    const float x193 = at<float>(fr + 380);
-    const float x194 = at<float>(fr + 388);
-    const float x195 = at<float>(fr + 392);
-    const float x196 = at<float>(fr + 396);
-    const float x197 = at<float>(fr + 404);
-    const float x198 = at<float>(fr + 408);
-    const float x199 = at<float>(fr + 412);
-    const float x200 = at<float>(fr + 420);
-    const float x201 = at<float>(fr + 424);
-    const float x202 = at<float>(fr + 428);
-    at<float>(fr + 448) = vuadd(vuadd(vuadd(vumul(fin(at<float>(fr + 368)), x187), vumul(fin(at<float>(fr + 384)), x188)), vumul(fin(at<float>(fr + 400)), x189)), vumul(fin(at<float>(fr + 416)), x190));
-    at<float>(fr + 452) = vuadd(vuadd(vuadd(vumul(fin(x191), x187), vumul(fin(x194), x188)), vumul(fin(x197), x189)), vumul(fin(x200), x190));
-    at<float>(fr + 456) = vuadd(vuadd(vuadd(vumul(fin(x192), x187), vumul(fin(x195), x188)), vumul(fin(x198), x189)), vumul(fin(x201), x190));
-    at<float>(fr + 460) = vuadd(vuadd(vuadd(vumul(fin(x193), x187), vumul(fin(x196), x188)), vumul(fin(x199), x189)), vumul(fin(x202), x190));
-    const uint32_t p18 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x137a7a8u);
-    at<int32_t>(fr) = at<int32_t>(p18 + 16504);
-    const int32_t n13 = slot::ClipCollisionDirectCallBack(fr + 16, fr + 432, fr + 448, g::a_01465888, g::a_0137b738, 0, 0, 0, fr, x58, nd, 0x137a7d8u);
-    w3 = vu.hget(2);
-    if (n13 == 0)
-    {
-        n7 = 0;
-        vu.hset(2, w3);
-        r_f0 = x58;
-        return n7;
-    }
-    const uint64_t w8 = slot::nico_GetGeometryPointerAttr(fr + 16, fr, x58, nd, 0x137a7e8u);
-    w3 = vu.hget(2);
-    int32_t n14{};
-    if (w1 == 0xffffffffffffffffull)
-        n14 = 1;
-    else
-    {
-        const uint64_t w9 = w8 & w1;
-        const int32_t n15 = w2 == 0xffffffffffffffffull ? int32_t((int32_t)(0ull < w9)) : int32_t((int32_t)((w2 ^ w9) < 1ull));
-        n14 = n15;
-    }
-    int32_t n16{};
-    if (n14 == 0)
-        n16 = 0;
-    else
-    {
-        const uint32_t p19 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137a82cu);
-        const uint32_t p20 = at<int32_t>(p19 + 316);
-        const float x203 = fin(at<float>(p20));
-        const float x204 = fin(at<float>(p20 + 4));
-        const float x205 = fin(at<float>(p20 + 8));
-        const float x206 = fin(at<float>(p20 + 12));
-        const float x207 = vuadd(1.0f, 1.0f);
-        at<float>(fr + 240) = vumul(vusub(vumul(x205, x203), vumul(x206, x204)), x207);
-        at<float>(fr + 244) = vumul(vuadd(vumul(x205, x204), vumul(x203, x206)), x207);
-        at<float>(fr + 248) = vuadd(vumul(vusub(vusub(0.0f, vumul(x203, x203)), vumul(x204, x204)), x207), 1.0f);
-        at<float>(fr + 252) = vusub(1.0f, 1.0f);
-        const uint32_t p21 = at<int32_t>(p19 + 308);
-        const float x208 = at<float>(fr + 84);
-        const float x209 = at<float>(fr + 88);
-        const float x210 = at<float>(fr + 92);
-        const float x211 = at<float>(p21 + 4);
-        const float x212 = at<float>(p21 + 8);
-        const float x213 = at<float>(p21 + 12);
-        at<float>(fr + 256) = vusub(fin(at<float>(fr + 80)), fin(at<float>(p21)));
-        at<float>(fr + 260) = vusub(fin(x208), fin(x211));
-        at<float>(fr + 264) = vusub(fin(x209), fin(x212));
-        at<float>(fr + 268) = vusub(fin(x210), fin(x213));
-        const float x214 = fin(at<float>(fr + 256));
-        const float x215 = fin(at<float>(fr + 260));
-        const float x216 = fin(at<float>(fr + 264));
-        const float x217 = at<float>(fr + 268);
-        const float x218 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x214, x214)), vumul(1.0f, vumul(x215, x215))), vumul(1.0f, vumul(x216, x216))));
-        at<float>(fr + 256) = vumul(x214, x218);
-        at<float>(fr + 260) = vumul(x215, x218);
-        at<float>(fr + 264) = vumul(x216, x218);
-        at<float>(fr + 268) = x217;
-        slot::iosGetCosf(x4 * 0.017453292f, x58, nd, 0x137a8c4u);
-        const float x219 = vuadd(0.0f, 1.0f);
-        const float x220 = vumul(fin(at<float>(fr + 244)), fin(at<float>(fr + 260)));
-        const float x221 = vumul(fin(at<float>(fr + 248)), fin(at<float>(fr + 264)));
-        w3 = (uint64_t)(uint32_t)asint(x221) | sx64(asint(at<float>(fr + 268))) << 32;
-        if (!(fin(x58) < fin(asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(0.0f, vumul(fin(at<float>(fr + 240)), fin(at<float>(fr + 256)))), vumul(x219, x220)), vumul(x219, x221))) | 0)))))
-            n16 = 0;
-        else
-        {
-            vu.hset(2, w3);
-            const int32_t n17 = slot::GetGeometryPointerObject(fr + 16, xd, nd, 0x137a8fcu);
-            tick(8);
-            SendCharaAttackMsg(n1, n17, fr + 16, -1, 0.0f, fr, x58);
-            w3 = vu.hget(2);
-            n16 = 1;
-        }
-    }
-    if (n16 != 0)
-    {
-        n7 = 1;
-        vu.hset(2, w3);
-        r_f0 = x58;
-        return n7;
-    }
-    n7 = 0;
-    vu.hset(2, w3);
-    r_f0 = x58;
-    return n7;
-}
-
-// gamecore_sub_0137A958 (0x137a958)
-int32_t gamecore_sub_0137A958(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, gptr<S7514> p1, float x1, uint32_t sp, float &r_f0)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 144;
-    uint32_t nd{}, p2{}, p3{}, p4{}, p5{}, p6{}, n9{}, p7{}, p8{}, p9{}, n15{}, p10{}, n19{}, p11{}, p12{}, p13{};
-    float xd{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{};
-    uint64_t w3{}, w4{}, w5{}, w6{};
-    int32_t n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n10{}, n11{}, n12{}, n13{}, n14{}, n16{}, n17{}, n18{}, n20{}, n21{}, n22{}, n23{}, n24{}, n25{};
-    q128 q1{};
-    at<int32_t>(fr + 32) = n1;
-    at<int32_t>(fr + 36) = n2;
-    p2 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x137a9a4u);
-    w3 = slot::nico_GetGeometryPointerAttr(at<int32_t>(fr + 36), fr, x2, nd, 0x137a9b0u);
-    w4 = vu.hget(2);
-    w5 = vu.hget(3);
-    if (w1 == 0xffffffffffffffffull)
-        n3 = 1;
-    else
-    {
-        w6 = w3 & w1;
-        n4 = w2 == 0xffffffffffffffffull ? int32_t((int32_t)(0ull < w6)) : int32_t((int32_t)((w2 ^ w6) < 1ull));
-        n3 = n4;
-    }
-    if (n3 == 0)
-        n5 = 0;
-    else
-    {
-        p3 = slot::GetLayoutClass(at<int32_t>(fr + 32), fr, xd, nd, 0x137a9f4u);
-        tick(8);
-        n6 = GetGeometryPointerSurfacePlane(at<int32_t>(fr + 36), fr);
-        q1 = at<q128>(n6);
-        at<q128>(fr + 16) = q1;
-        at<int32_t>(fr + 20) = 0;
-        x3 = fin(at<float>(fr + 16));
-        x4 = fin(at<float>(fr + 20));
-        x5 = fin(at<float>(fr + 24));
-        x6 = at<float>(fr + 28);
-        x7 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x3, x3)), vumul(1.0f, vumul(x4, x4))), vumul(1.0f, vumul(x5, x5))));
-        at<float>(fr + 16) = vumul(x3, x7);
-        at<float>(fr + 20) = vumul(x4, x7);
-        at<float>(fr + 24) = vumul(x5, x7);
-        at<float>(fr + 28) = x6;
-        x8 = at<float>(fr + 20);
-        x9 = at<float>(fr + 24);
-        x10 = at<float>(fr + 28);
-        at<float>(fr + 16) = vumul(fin(at<float>(fr + 16)), -1.0f);
-        at<float>(fr + 20) = vumul(fin(x8), -1.0f);
-        at<float>(fr + 24) = vumul(fin(x9), -1.0f);
-        at<float>(fr + 28) = x10;
-        at<float>(fr + 28) = -1.0f;
-        p4 = at<int32_t>(p3 + 316);
-        x11 = fin(at<float>(p4));
-        x12 = fin(at<float>(p4 + 4));
-        x13 = fin(at<float>(p4 + 8));
-        x14 = fin(at<float>(p4 + 12));
-        x15 = vuadd(1.0f, 1.0f);
-        p5 = fr;
-        at<float>(p5) = vumul(vusub(vumul(x13, x11), vumul(x14, x12)), x15);
-        at<float>(p5 + 4) = vumul(vuadd(vumul(x13, x12), vumul(x11, x14)), x15);
-        at<float>(p5 + 8) = vuadd(vumul(vusub(vusub(0.0f, vumul(x11, x11)), vumul(x12, x12)), x15), 1.0f);
-        at<float>(p5 + 12) = vusub(1.0f, 1.0f);
-        vu.hset(3, q1.hi);
-        slot::iosGetCosf(fin(x1) * 0.017453292f, x2, nd, 0x137aaa8u);
-        p6 = fr;
-        x16 = vuadd(0.0f, 1.0f);
-        x17 = vumul(fin(at<float>(p6 + 4)), fin(at<float>(fr + 20)));
-        x18 = vumul(fin(at<float>(p6 + 8)), fin(at<float>(fr + 24)));
-        w4 = (uint64_t)(uint32_t)asint(x18) | sx64(asint(at<float>(fr + 28))) << 32;
-        if (!(fin(x2) < fin(asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(0.0f, vumul(fin(at<float>(p6)), fin(at<float>(fr + 16)))), vumul(x16, x17)), vumul(x16, x18))) | 0)))))
-        {
-            w5 = q1.hi;
-            n5 = 0;
-        }
-        else
-        {
-            n7 = at<int32_t>(fr + 36);
-            vu.hset(2, w4);
-            n8 = slot::GetGeometryPointerObject(n7, x2, nd, 0x137aae0u);
-            n9 = p1->p_0000;
-            n10 = n9 & 0x3ffffu;
-            p7 = n10 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n10));
-            if (p7 == 0)
-                n11 = 0;
-            else
-                n11 = p7 == g::i32_001e0ed4 ? int32_t(0) : int32_t(at<int32_t>(p7 + 16));
-            if (n11 == 0)
-                w5 = q1.hi;
-            else
-            {
-                n12 = n9 & 0x3ffffu;
-                p8 = n12 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n12));
-                if (p8 == 0)
-                    n13 = 0;
-                else
-                    n13 = p8 == g::i32_001e0ed4 ? int32_t(0) : int32_t(at<int32_t>(p8 + 12));
-                if (n13 > 0)
-                {
-                    p9 = n11;
-                    w5 = q1.hi;
-                    n14 = 0;
-                    for (;;)
-                    {
-                        tick(32);
-                        n15 = at<int32_t>(p9);
-                        n16 = n15 & 0x3ffffu;
-                        p10 = n16 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p9 - n16));
-                        n17 = g::i32_001e0ed4;
-                        if (p10 != 0 && p10 != n17)
-                            n18 = at<int32_t>(p10 + 16) + (n15 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p10 + 8) + 12);
-                        else
-                            n18 = 0;
-                        n19 = at<int32_t>(p9 + 4);
-                        n20 = n19 & 0x3ffffu;
-                        p11 = n20 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p9 + 4 - n20));
-                        n21 = g::i32_001e0ed4;
-                        if (p11 != 0 && p11 != n21)
-                            n22 = at<int32_t>(p11 + 16) + (n19 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p11 + 8) + 12);
-                        else
-                            n22 = 0;
-                        if (n18 != 0 && n22 != 0)
-                        {
-                            vu.hset(2, w4);
-                            vu.hset(3, w5);
-                            n23 = slot::GetLayoutClass(n8, fr, x2, nd, 0x137ac5cu);
-                            if (n23 != 0)
-                            {
-                                p12 = slot::GetLayoutClass(n8, fr, x2, nd, 0x137ac6cu);
-                                if (at<int32_t>(p12 + 420) == n22)
-                                {
-                                    n24 = slot::GetLayoutClass(at<int32_t>(p2 + 16840), fr, x2, nd, 0x137ac80u);
-                                    if (n24 != 0)
-                                    {
-                                        p13 = slot::GetLayoutClass(at<int32_t>(p2 + 16840), fr, x2, nd, 0x137ac90u);
-                                        if (at<int32_t>(p13 + 420) == n18)
-                                        {
-                                            n25 = slot::execCondition(at<int32_t>(fr + 32), p9 + 8, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x2, nd, 0x137aca8u);
-                                            w4 = vu.hget(2);
-                                            w5 = vu.hget(3);
-                                            if (n25 != 0)
-                                                break;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        if (n14 + 1 >= n13)
-                            goto L_137acc0;
-                        p9 += 12;
-                        n14 += 1;
-                    }
-                    tick(8);
-                    SendCharaAttackMsg(at<int32_t>(fr + 32), n8, at<int32_t>(fr + 36), -1, 0.0f, fr, x2);
-                    w4 = vu.hget(2);
-                    w5 = vu.hget(3);
-                    n5 = 1;
-                    goto L_137acc4;
-                }
-                w5 = q1.hi;
-            }
-L_137acc0:;
-            n5 = 0;
-        }
-    }
-L_137acc4:;
-    vu.hset(2, w4);
-    vu.hset(3, w5);
-    r_f0 = x2;
-    return n5;
-}
-
-// SCRConditionSendDamageToCollisionObject3 (0x137acf8)
-int32_t SCRConditionSendDamageToCollisionObject3(int32_t n1, uint64_t w1, uint64_t w2, gptr<S7514> p1, float x1, float x2, float x3, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 528;
-    at<int32_t>(fr + 96) = 0;
-    at<int32_t>(fr + 100) = 0;
-    at<float>(fr + 104) = x3;
-    at<float>(fr + 108) = 1.0f;
-    at<float>(fr + 112) = x2;
-    at<int32_t>(fr + 116) = 0;
-    at<float>(fr + 120) = x3;
-    at<float>(fr + 124) = 1.0f;
-    at<float>(fr + 128) = -x2;
-    at<float>(fr + 136) = x3;
-    at<float>(fr + 140) = 1.0f;
-    at<int32_t>(fr + 132) = 0;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137ad88u);
-    const uint32_t p3 = at<int32_t>(p2 + 308);
-    const uint32_t p4 = at<int32_t>(p2 + 316);
-    const float x4 = vuadd(0.0f, 1.0f);
-    const float x5 = vuadd(0.0f, 1.0f);
-    const float x6 = vuadd(0.0f, 1.0f);
-    const float x7 = fin(at<float>(p4 + 12));
-    const float x8 = vumul(fin(at<float>(p4 + 4)), x6);
-    const float x9 = vumul(fin(at<float>(p4 + 8)), x4);
-    const float x10 = vumul(fin(at<float>(p4)), x5);
-    const float x11 = vuadd(x8, vumul(0.0f, 0.0f));
-    const float x12 = vuadd(x9, vumul(0.0f, 0.0f));
-    const float x13 = vuadd(x10, vumul(0.0f, 0.0f));
-    const float x14 = vuadd(x8, vumul(x11, x4));
-    const float x15 = vuadd(x9, vumul(x12, x5));
-    const float x16 = vuadd(x10, vumul(x13, x6));
-    const float x17 = vumul(x11, x14);
-    const float x18 = vumul(x12, x15);
-    const float x19 = vumul(x13, x16);
-    const float x20 = vumul(x12, x16);
-    const float x21 = vumul(x13, x14);
-    const float x22 = vumul(x11, x15);
-    at<float>(fr + 144) = vusub(x4, vuadd(vumul(x18, x6), vumul(x17, x4)));
-    at<float>(fr + 148) = vusub(x21, vumul(x15, x7));
-    at<float>(fr + 152) = vuadd(vumul(vuadd(x20, vumul(x14, x7)), x5), vumul(0.0f, 0.0f));
-    at<float>(fr + 156) = 0.0f;
-    at<float>(fr + 160) = vuadd(vumul(vuadd(x21, vumul(x15, x7)), x6), vumul(0.0f, 0.0f));
-    at<float>(fr + 164) = vusub(x5, vuadd(vumul(x19, x4), vumul(x18, x5)));
-    at<float>(fr + 168) = vusub(x22, vumul(x16, x7));
-    at<float>(fr + 172) = 0.0f;
-    at<float>(fr + 176) = vusub(x20, vumul(x14, x7));
-    at<float>(fr + 180) = vuadd(vumul(vuadd(x22, vumul(x16, x7)), x4), vumul(0.0f, 0.0f));
-    at<float>(fr + 184) = vusub(x6, vuadd(vumul(x17, x5), vumul(x19, x6)));
-    at<float>(fr + 188) = 0.0f;
-    const float x23 = at<float>(p3 + 4);
-    const float x24 = at<float>(p3 + 8);
-    at<float>(fr + 192) = at<float>(p3);
-    at<float>(fr + 196) = x23;
-    at<float>(fr + 200) = x24;
-    at<float>(fr + 204) = 1.0f;
-    const float x25 = fin(g::f32_001e0fd0);
-    const float x26 = fin(g::f32_001e0fd4);
-    const float x27 = fin(g::f32_001e0fd8);
-    const float x28 = fin(g::f32_001e0fdc);
-    const float x29 = at<float>(fr + 148);
-    const float x30 = at<float>(fr + 152);
-    const float x31 = at<float>(fr + 156);
-    const float x32 = at<float>(fr + 164);
-    const float x33 = at<float>(fr + 168);
-    const float x34 = at<float>(fr + 172);
-    const float x35 = at<float>(fr + 180);
-    const float x36 = at<float>(fr + 184);
-    const float x37 = at<float>(fr + 188);
-    const float x38 = at<float>(fr + 196);
-    const float x39 = at<float>(fr + 200);
-    const float x40 = at<float>(fr + 204);
-    at<float>(fr + 208) = vuadd(vuadd(vuadd(vumul(fin(at<float>(fr + 144)), x25), vumul(fin(at<float>(fr + 160)), x26)), vumul(fin(at<float>(fr + 176)), x27)), vumul(fin(at<float>(fr + 192)), x28));
-    at<float>(fr + 212) = vuadd(vuadd(vuadd(vumul(fin(x29), x25), vumul(fin(x32), x26)), vumul(fin(x35), x27)), vumul(fin(x38), x28));
-    at<float>(fr + 216) = vuadd(vuadd(vuadd(vumul(fin(x30), x25), vumul(fin(x33), x26)), vumul(fin(x36), x27)), vumul(fin(x39), x28));
-    at<float>(fr + 220) = vuadd(vuadd(vuadd(vumul(fin(x31), x25), vumul(fin(x34), x26)), vumul(fin(x37), x27)), vumul(fin(x40), x28));
-    const float x41 = fin(at<float>(fr + 96));
-    const float x42 = fin(at<float>(fr + 100));
-    const float x43 = fin(at<float>(fr + 104));
-    const float x44 = fin(at<float>(fr + 108));
-    const float x45 = at<float>(fr + 148);
-    const float x46 = at<float>(fr + 152);
-    const float x47 = at<float>(fr + 156);
-    const float x48 = at<float>(fr + 164);
-    const float x49 = at<float>(fr + 168);
-    const float x50 = at<float>(fr + 172);
-    const float x51 = at<float>(fr + 180);
-    const float x52 = at<float>(fr + 184);
-    const float x53 = at<float>(fr + 188);
-    const float x54 = at<float>(fr + 196);
-    const float x55 = at<float>(fr + 200);
-    const float x56 = at<float>(fr + 204);
-    at<float>(fr + 224) = vuadd(vuadd(vuadd(vumul(fin(at<float>(fr + 144)), x41), vumul(fin(at<float>(fr + 160)), x42)), vumul(fin(at<float>(fr + 176)), x43)), vumul(fin(at<float>(fr + 192)), x44));
-    at<float>(fr + 228) = vuadd(vuadd(vuadd(vumul(fin(x45), x41), vumul(fin(x48), x42)), vumul(fin(x51), x43)), vumul(fin(x54), x44));
-    at<float>(fr + 232) = vuadd(vuadd(vuadd(vumul(fin(x46), x41), vumul(fin(x49), x42)), vumul(fin(x52), x43)), vumul(fin(x55), x44));
-    at<float>(fr + 236) = vuadd(vuadd(vuadd(vumul(fin(x47), x41), vumul(fin(x50), x42)), vumul(fin(x53), x43)), vumul(fin(x56), x44));
-    const uint32_t p5 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x137ae74u);
-    at<int32_t>(fr) = at<int32_t>(p5 + 16504);
-    const int32_t n2 = slot::ClipCollisionDirectCallBack(fr + 16, fr + 208, fr + 224, g::a_01465888, g::a_0137b738, 0, 0, 0, fr, xd, nd, 0x137aea8u);
-    float x57{};
-    if (n2 != 0)
-    {
-        tick(8);
-        const int32_t n3 = gamecore_sub_0137A958(n1, fr + 16, w1, w2, p1, x1, fr, x57);
-        if (n3 != 0)
-        {
-            r_f0 = x57;
-            return 1;
-        }
-    }
-    const uint32_t p6 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137aedcu);
-    const uint32_t p7 = at<int32_t>(p6 + 308);
-    const uint32_t p8 = at<int32_t>(p6 + 316);
-    const float x58 = vuadd(0.0f, 1.0f);
-    const float x59 = vuadd(0.0f, 1.0f);
-    const float x60 = vuadd(0.0f, 1.0f);
-    const float x61 = fin(at<float>(p8 + 12));
-    const float x62 = vumul(fin(at<float>(p8 + 4)), x60);
-    const float x63 = vumul(fin(at<float>(p8 + 8)), x58);
-    const float x64 = vumul(fin(at<float>(p8)), x59);
-    const float x65 = vuadd(x62, vumul(0.0f, 0.0f));
-    const float x66 = vuadd(x63, vumul(0.0f, 0.0f));
-    const float x67 = vuadd(x64, vumul(0.0f, 0.0f));
-    const float x68 = vuadd(x62, vumul(x65, x58));
-    const float x69 = vuadd(x63, vumul(x66, x59));
-    const float x70 = vuadd(x64, vumul(x67, x60));
-    const float x71 = vumul(x65, x68);
-    const float x72 = vumul(x66, x69);
-    const float x73 = vumul(x67, x70);
-    const float x74 = vumul(x66, x70);
-    const float x75 = vumul(x67, x68);
-    const float x76 = vumul(x65, x69);
-    at<float>(fr + 240) = vusub(x58, vuadd(vumul(x72, x60), vumul(x71, x58)));
-    at<float>(fr + 244) = vusub(x75, vumul(x69, x61));
-    at<float>(fr + 248) = vuadd(vumul(vuadd(x74, vumul(x68, x61)), x59), vumul(0.0f, 0.0f));
-    at<float>(fr + 252) = 0.0f;
-    at<float>(fr + 256) = vuadd(vumul(vuadd(x75, vumul(x69, x61)), x60), vumul(0.0f, 0.0f));
-    at<float>(fr + 260) = vusub(x59, vuadd(vumul(x73, x58), vumul(x72, x59)));
-    at<float>(fr + 264) = vusub(x76, vumul(x70, x61));
-    at<float>(fr + 268) = 0.0f;
-    at<float>(fr + 272) = vusub(x74, vumul(x68, x61));
-    at<float>(fr + 276) = vuadd(vumul(vuadd(x76, vumul(x70, x61)), x58), vumul(0.0f, 0.0f));
-    at<float>(fr + 280) = vusub(x60, vuadd(vumul(x71, x59), vumul(x73, x60)));
-    at<float>(fr + 284) = 0.0f;
-    const float x77 = at<float>(p7 + 4);
-    const float x78 = at<float>(p7 + 8);
-    at<float>(fr + 288) = at<float>(p7);
-    at<float>(fr + 292) = x77;
-    at<float>(fr + 296) = x78;
-    at<float>(fr + 300) = 1.0f;
-    const float x79 = fin(g::f32_001e0fd0);
-    const float x80 = fin(g::f32_001e0fd4);
-    const float x81 = fin(g::f32_001e0fd8);
-    const float x82 = fin(g::f32_001e0fdc);
-    const float x83 = at<float>(fr + 244);
-    const float x84 = at<float>(fr + 248);
-    const float x85 = at<float>(fr + 252);
-    const float x86 = at<float>(fr + 260);
-    const float x87 = at<float>(fr + 264);
-    const float x88 = at<float>(fr + 268);
-    const float x89 = at<float>(fr + 276);
-    const float x90 = at<float>(fr + 280);
-    const float x91 = at<float>(fr + 284);
-    const float x92 = at<float>(fr + 292);
-    const float x93 = at<float>(fr + 296);
-    const float x94 = at<float>(fr + 300);
-    at<float>(fr + 304) = vuadd(vuadd(vuadd(vumul(fin(at<float>(fr + 240)), x79), vumul(fin(at<float>(fr + 256)), x80)), vumul(fin(at<float>(fr + 272)), x81)), vumul(fin(at<float>(fr + 288)), x82));
-    at<float>(fr + 308) = vuadd(vuadd(vuadd(vumul(fin(x83), x79), vumul(fin(x86), x80)), vumul(fin(x89), x81)), vumul(fin(x92), x82));
-    at<float>(fr + 312) = vuadd(vuadd(vuadd(vumul(fin(x84), x79), vumul(fin(x87), x80)), vumul(fin(x90), x81)), vumul(fin(x93), x82));
-    at<float>(fr + 316) = vuadd(vuadd(vuadd(vumul(fin(x85), x79), vumul(fin(x88), x80)), vumul(fin(x91), x81)), vumul(fin(x94), x82));
-    const float x95 = fin(at<float>(fr + 112));
-    const float x96 = fin(at<float>(fr + 116));
-    const float x97 = fin(at<float>(fr + 120));
-    const float x98 = fin(at<float>(fr + 124));
-    const float x99 = at<float>(fr + 244);
-    const float x100 = at<float>(fr + 248);
-    const float x101 = at<float>(fr + 252);
-    const float x102 = at<float>(fr + 260);
-    const float x103 = at<float>(fr + 264);
-    const float x104 = at<float>(fr + 268);
-    const float x105 = at<float>(fr + 276);
-    const float x106 = at<float>(fr + 280);
-    const float x107 = at<float>(fr + 284);
-    const float x108 = at<float>(fr + 292);
-    const float x109 = at<float>(fr + 296);
-    const float x110 = at<float>(fr + 300);
-    at<float>(fr + 320) = vuadd(vuadd(vuadd(vumul(fin(at<float>(fr + 240)), x95), vumul(fin(at<float>(fr + 256)), x96)), vumul(fin(at<float>(fr + 272)), x97)), vumul(fin(at<float>(fr + 288)), x98));
-    at<float>(fr + 324) = vuadd(vuadd(vuadd(vumul(fin(x99), x95), vumul(fin(x102), x96)), vumul(fin(x105), x97)), vumul(fin(x108), x98));
-    at<float>(fr + 328) = vuadd(vuadd(vuadd(vumul(fin(x100), x95), vumul(fin(x103), x96)), vumul(fin(x106), x97)), vumul(fin(x109), x98));
-    at<float>(fr + 332) = vuadd(vuadd(vuadd(vumul(fin(x101), x95), vumul(fin(x104), x96)), vumul(fin(x107), x97)), vumul(fin(x110), x98));
-    const uint32_t p9 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x137afd4u);
-    at<int32_t>(fr) = at<int32_t>(p9 + 16504);
-    const int32_t n5 = slot::ClipCollisionDirectCallBack(fr + 16, fr + 304, fr + 320, g::a_01465888, g::a_0137b738, 0, 0, 0, fr, xd, nd, 0x137b004u);
-    if (n5 != 0)
-    {
-        tick(8);
-        const int32_t n6 = gamecore_sub_0137A958(n1, fr + 16, w1, w2, p1, x1, fr, x57);
-        if (n6 != 0)
-        {
-            r_f0 = x57;
-            return 1;
-        }
-    }
-    const uint32_t p10 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137b038u);
-    const uint32_t p11 = at<int32_t>(p10 + 308);
-    const uint32_t p12 = at<int32_t>(p10 + 316);
-    const float x111 = vuadd(0.0f, 1.0f);
-    const float x112 = vuadd(0.0f, 1.0f);
-    const float x113 = vuadd(0.0f, 1.0f);
-    const float x114 = fin(at<float>(p12 + 12));
-    const float x115 = vumul(fin(at<float>(p12 + 4)), x113);
-    const float x116 = vumul(fin(at<float>(p12 + 8)), x111);
-    const float x117 = vumul(fin(at<float>(p12)), x112);
-    const float x118 = vuadd(x115, vumul(0.0f, 0.0f));
-    const float x119 = vuadd(x116, vumul(0.0f, 0.0f));
-    const float x120 = vuadd(x117, vumul(0.0f, 0.0f));
-    const float x121 = vuadd(x115, vumul(x118, x111));
-    const float x122 = vuadd(x116, vumul(x119, x112));
-    const float x123 = vuadd(x117, vumul(x120, x113));
-    const float x124 = vumul(x118, x121);
-    const float x125 = vumul(x119, x122);
-    const float x126 = vumul(x120, x123);
-    const float x127 = vumul(x119, x123);
-    const float x128 = vumul(x120, x121);
-    const float x129 = vumul(x118, x122);
-    at<float>(fr + 336) = vusub(x111, vuadd(vumul(x125, x113), vumul(x124, x111)));
-    at<float>(fr + 340) = vusub(x128, vumul(x122, x114));
-    at<float>(fr + 344) = vuadd(vumul(vuadd(x127, vumul(x121, x114)), x112), vumul(0.0f, 0.0f));
-    at<float>(fr + 348) = 0.0f;
-    at<float>(fr + 352) = vuadd(vumul(vuadd(x128, vumul(x122, x114)), x113), vumul(0.0f, 0.0f));
-    at<float>(fr + 356) = vusub(x112, vuadd(vumul(x126, x111), vumul(x125, x112)));
-    at<float>(fr + 360) = vusub(x129, vumul(x123, x114));
-    at<float>(fr + 364) = 0.0f;
-    at<float>(fr + 368) = vusub(x127, vumul(x121, x114));
-    at<float>(fr + 372) = vuadd(vumul(vuadd(x129, vumul(x123, x114)), x111), vumul(0.0f, 0.0f));
-    at<float>(fr + 376) = vusub(x113, vuadd(vumul(x124, x112), vumul(x126, x113)));
-    at<float>(fr + 380) = 0.0f;
-    const float x130 = at<float>(p11 + 4);
-    const float x131 = at<float>(p11 + 8);
-    at<float>(fr + 384) = at<float>(p11);
-    at<float>(fr + 388) = x130;
-    at<float>(fr + 392) = x131;
-    at<float>(fr + 396) = 1.0f;
-    const float x132 = fin(g::f32_001e0fd0);
-    const float x133 = fin(g::f32_001e0fd4);
-    const float x134 = fin(g::f32_001e0fd8);
-    const float x135 = fin(g::f32_001e0fdc);
-    const float x136 = at<float>(fr + 340);
-    const float x137 = at<float>(fr + 344);
-    const float x138 = at<float>(fr + 348);
-    const float x139 = at<float>(fr + 356);
-    const float x140 = at<float>(fr + 360);
-    const float x141 = at<float>(fr + 364);
-    const float x142 = at<float>(fr + 372);
-    const float x143 = at<float>(fr + 376);
-    const float x144 = at<float>(fr + 380);
-    const float x145 = at<float>(fr + 388);
-    const float x146 = at<float>(fr + 392);
-    const float x147 = at<float>(fr + 396);
-    at<float>(fr + 400) = vuadd(vuadd(vuadd(vumul(fin(at<float>(fr + 336)), x132), vumul(fin(at<float>(fr + 352)), x133)), vumul(fin(at<float>(fr + 368)), x134)), vumul(fin(at<float>(fr + 384)), x135));
-    at<float>(fr + 404) = vuadd(vuadd(vuadd(vumul(fin(x136), x132), vumul(fin(x139), x133)), vumul(fin(x142), x134)), vumul(fin(x145), x135));
-    at<float>(fr + 408) = vuadd(vuadd(vuadd(vumul(fin(x137), x132), vumul(fin(x140), x133)), vumul(fin(x143), x134)), vumul(fin(x146), x135));
-    at<float>(fr + 412) = vuadd(vuadd(vuadd(vumul(fin(x138), x132), vumul(fin(x141), x133)), vumul(fin(x144), x134)), vumul(fin(x147), x135));
-    const float x148 = fin(at<float>(fr + 128));
-    const float x149 = fin(at<float>(fr + 132));
-    const float x150 = fin(at<float>(fr + 136));
-    const float x151 = fin(at<float>(fr + 140));
-    const float x152 = at<float>(fr + 340);
-    const float x153 = at<float>(fr + 344);
-    const float x154 = at<float>(fr + 348);
-    const float x155 = at<float>(fr + 356);
-    const float x156 = at<float>(fr + 360);
-    const float x157 = at<float>(fr + 364);
-    const float x158 = at<float>(fr + 372);
-    const float x159 = at<float>(fr + 376);
-    const float x160 = at<float>(fr + 380);
-    const float x161 = at<float>(fr + 388);
-    const float x162 = at<float>(fr + 392);
-    const float x163 = at<float>(fr + 396);
-    at<float>(fr + 416) = vuadd(vuadd(vuadd(vumul(fin(at<float>(fr + 336)), x148), vumul(fin(at<float>(fr + 352)), x149)), vumul(fin(at<float>(fr + 368)), x150)), vumul(fin(at<float>(fr + 384)), x151));
-    at<float>(fr + 420) = vuadd(vuadd(vuadd(vumul(fin(x152), x148), vumul(fin(x155), x149)), vumul(fin(x158), x150)), vumul(fin(x161), x151));
-    at<float>(fr + 424) = vuadd(vuadd(vuadd(vumul(fin(x153), x148), vumul(fin(x156), x149)), vumul(fin(x159), x150)), vumul(fin(x162), x151));
-    at<float>(fr + 428) = vuadd(vuadd(vuadd(vumul(fin(x154), x148), vumul(fin(x157), x149)), vumul(fin(x160), x150)), vumul(fin(x163), x151));
-    const uint32_t p13 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x137b130u);
-    at<int32_t>(fr) = at<int32_t>(p13 + 16504);
-    const int32_t n7 = slot::ClipCollisionDirectCallBack(fr + 16, fr + 400, fr + 416, g::a_01465888, g::a_0137b738, 0, 0, 0, fr, x57, nd, 0x137b160u);
-    if (n7 != 0)
-    {
-        tick(8);
-        const int32_t n8 = gamecore_sub_0137A958(n1, fr + 16, w1, w2, p1, x1, fr, x57);
-        if (n8 != 0)
-        {
-            r_f0 = x57;
-            return 1;
-        }
-    }
-    r_f0 = x57;
-    return 0;
-}
-
-// nico_leoBodyExpression (0x137b1c0)
-int32_t nico_leoBodyExpression(int32_t n1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 112;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::GetCharacterClass(n1, xd, nd, 0x137b1fcu);
-    const int32_t n2 = at<int32_t>(p1 + 824);
-    const uint32_t n3 = at<int32_t>(at<int32_t>(linked<0x137b200u, 0x137b204u>()) + 4);
-    const int32_t n4 = at<int32_t>(p1 + 856);
-    const int32_t n5 = at<int32_t>(p1 + 744);
-    const float x1 = fin(getexpressiondatapoint(n2, n3 >> 18 & 0xfffu));
-    const uint32_t n6 = at<int32_t>(at<int32_t>(linked<0x137b234u, 0x137b238u>()) + 4);
-    const float x2 = fin(getexpressiondatapoint(n2, n6 >> 18 & 0xfffu));
-    const uint32_t n7 = at<int32_t>(at<int32_t>(linked<0x137b258u, 0x137b25cu>()) + 4);
-    const float x3 = x1 + x2;
-    const float x4 = fin(getexpressiondatapoint(n2, n7 >> 18 & 0xfffu));
-    const float x5 = x3 * 12.0f;
-    const uint32_t n8 = at<int32_t>(at<int32_t>(linked<0x137b27cu, 0x137b280u>()) + 4);
-    const float x6 = fin(getexpressiondatapoint(n2, n8 >> 18 & 0xfffu));
-    const float x7 = x2 + x6;
-    const float x8 = x3 - x4 - x6;
-    const float x9 = x7 - x1 - x4;
-    z2c::_setRootXYZHPB(n4, n5, p1 + 1136, p1 + 64, p1 + 144, fr, x9 * -0.099999994f, (x7 + x1 + x4) * 0.19999999f, x8 * 0.39999998f, 0.0f, x8 * 12.0f, x9 * -3.0f, xd);
-    slot::_setNodeHPBIllegal(at<int32_t>(at<int32_t>(linked<0x137b318u, 0x137b31cu>()) + 8), n4, n5, p1 + 1136, 0.0f, x5, 0.0f, fr, xd, nd, 0x137b340u);
-    slot::_setNodeHPBIllegal(at<int32_t>(at<int32_t>(linked<0x137b340u, 0x137b344u>()) + 8), n4, n5, p1 + 1136, 0.0f, x5, 0.0f, fr, xd, nd, 0x137b368u);
-    const float x10 = x3 * 5.0f;
-    slot::_setNodeHPBIllegal(at<int32_t>(at<int32_t>(linked<0x137b368u, 0x137b378u>()) + 8), n4, n5, p1 + 1136, 0.0f, x10, 0.0f, fr, xd, nd, 0x137b39cu);
-    float x11{};
-    const int32_t n9 = slot::_setNodeHPBIllegal(at<int32_t>(at<int32_t>(linked<0x137b39cu, 0x137b3a0u>()) + 8), n4, n5, p1 + 1136, 0.0f, x10, 0.0f, sp, x11, nd, 0x0u);
-    r_f0 = x11;
-    return n9;
-}
-
-// gamecore_sub_0137B400 (0x137b400)
-int32_t gamecore_sub_0137B400(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    const uint64_t w1 = charrootdyn_getCollisionAttribute(n1, fr);
-    return (int32_t)((w1 & 2ull) < 1ull);
-}
-
-// gamecore_sub_0137B428 (0x137b428)
-void gamecore_sub_0137B428(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    float xd{};
-    slot::isysGetThisSubThread(xd, nd, 0x137b440u);
-    for (;;)
-    {
-        tick(32);
-        const int32_t n2 = slot::isysGetThisSubThread(xd, nd, 0x137b448u);
-        slot::SCRExecBossPreProcess(at<int32_t>(n1), fr, xd, nd, 0x137b454u);
-        slot::CharaCtrlResetAllScriptCtrlStatus(n2, fr, xd, nd, 0x137b45cu);
-        tick(8);
-        updateScriptDataSystem(n2, fr);
-        slot::isysGetThisSubThread(xd, nd, 0x137b46cu);
-        slot::SCRExecBossPostProcess(xd, nd, 0x137b474u);
-        slot::scrRunM(1, fr, xd, nd, 0x137b47cu);
-    }
-}
-
-// SCRCerberusEventLineCut (0x137b488)
-int32_t SCRCerberusEventLineCut(int32_t n1, int32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n3 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x137b49cu);
-    return setEventLineAttr(n3 + 16, n2, 4);
-}
-
-// SCRCerberusArmorBroken (0x137b4b8)
-int32_t SCRCerberusArmorBroken(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x137b4ccu);
-    slot::_SCRStartLWS(at<int32_t>(p1 + 16816), -1, 4, 0, fr, xd, nd, 0x137b4e4u);
-    slot::_SCRStartLWS(at<int32_t>(p1 + 16832), -1, 4, 0, fr, xd, nd, 0x137b4f8u);
-    slot::_SCRStartLWS(at<int32_t>(p1 + 16836), -1, 4, 0, fr, xd, nd, 0x137b50cu);
-    slot::_SCRStartLWS(at<int32_t>(p1 + 16820), -1, 3, 0, fr, xd, nd, 0x137b520u);
-    slot::_SCRStartLWS(at<int32_t>(p1 + 16824), -1, 3, 0, fr, xd, nd, 0x137b534u);
-    const int32_t n2 = at<int32_t>(p1 + 16828);
-    return slot::_SCRStartLWS(n2, -1, 3, 0, sp, xd, nd, 0x0u);
-}
-
-// SCRCerberusPollFalldown (0x137b558)
-int32_t SCRCerberusPollFalldown(int32_t n1)
-{
-    return RequestCharacterMotionShiftFunc(n1, g::a_0137b790);
-}
-
-// SCRConditionSendDamageToCollisionObject (0x137b578)
-int32_t SCRConditionSendDamageToCollisionObject(int32_t n1, uint64_t w1, uint64_t w2, float x1, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w3 = static_cast<uint64_t>(vu.hget(2));
-    const uint32_t fr = sp - 160;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::GetCharacterClass(n1, xd, nd, 0x137b5acu);
-    int32_t n5{};
-    if (at<int32_t>(p1 + 4080) != 0)
-    {
-        const int32_t n2 = slot::GetCollisionDBAttributeAdr(p1 + 4088, fr, xd, nd, 0x137b5c8u);
-        const uint64_t w4 = at<uint64_t>(n2);
-        int32_t n3{};
-        if (w1 == 0xffffffffffffffffull)
-            n3 = 1;
-        else
-        {
-            const uint64_t w5 = w4 & w1;
-            const int32_t n4 = w2 == 0xffffffffffffffffull ? int32_t((int32_t)(0ull < w5)) : int32_t((int32_t)((w2 ^ w5) < 1ull));
-            n3 = n4;
-        }
-        if (n3 == 0)
-        {
-            n5 = 0;
-            vu.hset(2, w3);
-            return n5;
-        }
-        const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137b60cu);
-        const uint32_t p3 = at<int32_t>(p2 + 316);
-        const float x2 = fin(at<float>(p3));
-        const float x3 = fin(at<float>(p3 + 4));
-        const float x4 = fin(at<float>(p3 + 8));
-        const float x5 = fin(at<float>(p3 + 12));
-        const float x6 = vuadd(1.0f, 1.0f);
-        const uint32_t p4 = fr;
-        at<float>(p4) = vumul(vusub(vumul(x4, x2), vumul(x5, x3)), x6);
-        at<float>(p4 + 4) = vumul(vuadd(vumul(x4, x3), vumul(x2, x5)), x6);
-        at<float>(p4 + 8) = vuadd(vumul(vusub(vusub(0.0f, vumul(x2, x2)), vumul(x3, x3)), x6), 1.0f);
-        at<float>(p4 + 12) = vusub(1.0f, 1.0f);
-        const uint32_t p5 = at<int32_t>(p2 + 308);
-        const float x7 = at<float>(p1 + 4100);
-        const float x8 = at<float>(p1 + 4104);
-        const float x9 = at<float>(p1 + 4108);
-        const float x10 = at<float>(p5 + 4);
-        const float x11 = at<float>(p5 + 8);
-        const float x12 = at<float>(p5 + 12);
-        at<float>(fr + 16) = vusub(fin(at<float>(p1 + 4096)), fin(at<float>(p5)));
-        at<float>(fr + 20) = vusub(fin(x7), fin(x10));
-        at<float>(fr + 24) = vusub(fin(x8), fin(x11));
-        at<float>(fr + 28) = vusub(fin(x9), fin(x12));
-        const float x13 = fin(at<float>(fr + 16));
-        const float x14 = fin(at<float>(fr + 20));
-        const float x15 = fin(at<float>(fr + 24));
-        const float x16 = at<float>(fr + 28);
-        const float x17 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x13, x13)), vumul(1.0f, vumul(x14, x14))), vumul(1.0f, vumul(x15, x15))));
-        at<float>(fr + 16) = vumul(x13, x17);
-        at<float>(fr + 20) = vumul(x14, x17);
-        at<float>(fr + 24) = vumul(x15, x17);
-        at<float>(fr + 28) = x16;
-        float x18{};
-        slot::iosGetCosf(fin(x1) * 0.017453292f, x18, nd, 0x137b6a0u);
-        const uint32_t p6 = fr;
-        const float x19 = vuadd(0.0f, 1.0f);
-        const float x20 = vumul(fin(at<float>(p6 + 4)), fin(at<float>(fr + 20)));
-        const float x21 = vumul(fin(at<float>(p6 + 8)), fin(at<float>(fr + 24)));
-        w3 = (uint64_t)(uint32_t)asint(x21) | sx64(asint(at<float>(fr + 28))) << 32;
-        if (fin(x18) < fin(asfloat((uint32_t)(asint(vuadd(vuadd(vuadd(0.0f, vumul(fin(at<float>(p6)), fin(at<float>(fr + 16)))), vumul(x19, x20)), vumul(x19, x21))) | 0))))
-        {
-            vu.hset(2, w3);
-            tick(8);
-            MakeGeometryPointerCollisionInfo(fr + 32, p1 + 4096, p1 + 4088, 0.0f, 0.0f, fr);
-            tick(8);
-            SendCharaAttackMsg(n1, at<int32_t>(p1 + 4088), fr + 32, -1, 0.0f, fr, xd);
-            w3 = vu.hget(2);
-            n5 = 1;
-            vu.hset(2, w3);
-            return n5;
-        }
-    }
-    n5 = 0;
-    vu.hset(2, w3);
-    return n5;
-}
-
-// SCRFuncCerberusSetPlayerParentObj (0x137b748)
-uint32_t SCRFuncCerberusSetPlayerParentObj(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x137b760u);
-    const uint32_t p2 = slot::getSCRDataCtrlWork(n1, fr, xd, nd, 0x137b76cu);
-    const uint32_t p3 = slot::getPlayerColCont2(at<int32_t>(p2 + 16504), fr, xd, nd, 0x137b774u);
-    at<int32_t>(p1 + 16840) = at<int32_t>(p3 + 16);
-    return p3;
-}
-
-// chooseLangScript (0x137b798)
-int32_t chooseLangScript(int32_t n1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::isysGetThisSubThread(xd, nd, 0x137b7b0u);
-    tick(8);
-    GetSpriteMenuClass(n2);
-    tick(8);
-    ScrSpriteParamSetup(fr, n1, 0, 0, 0, 0, 0, 0, fr);
-    float x1{};
-    slot::SpriteMenuSetDispFlagAll(n2, 0, fr, x1, nd, 0x137b7d8u);
-    g::i32_0118fe10 = 1;
-    g::i32_014664dc = 1;
-    r_f0 = x1;
-    return 18415616;
-}
-
-// bootChooseLangScript (0x137b810)
-void bootChooseLangScript(int32_t n1, int32_t n2, uint32_t sp)
-{
-    float xd{};
-    _SCRStartSpriteMenuAnim(at<int32_t>(linked<0x137b814u, 0x137b820u>()), 0, 0, 0, 0, 0, n1, n2, sp, xd);
-}
-
-// nico_commonBossAI_home (0x137b840)
-int32_t nico_commonBossAI_home(uint32_t sp)
-{
-    uint32_t nd{};
-    float xd{};
-    slot::isysGetThisSubThread(xd, nd, 0x137b850u);
-    return slot::scrRunM(1, sp, xd, nd, 0x0u);
-}
-
-// nico_bossAIWalk (0x137b860)
-void nico_bossAIWalk(uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x137b87cu);
-    for (;;)
-    {
-        tick(32);
-        tick(8);
-        SCRCharaTurn(n1, 1.0f, xd);
-        tick(8);
-        SCRCharaAccel(n1, 10, g::f32_014657d0, xd);
-        slot::SCRExecBossPostProcess(xd, nd, 0x137b8b8u);
-        slot::isysGetThisSubThread(xd, nd, 0x137b8c0u);
-        slot::scrRunM(1, fr, xd, nd, 0x137b8c8u);
-    }
-}
-
-// nico_CommonBossStart (0x137b8d0)
-int32_t nico_CommonBossStart(uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x137b8f0u);
-    tick(8);
-    const int32_t n2 = SCRGetSizeOfBossWork(n1);
-    const int32_t n3 = slot::iosCreatePartition(g::a_001e0c88, n2 + 55, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x137b90cu);
-    const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x137b918u);
-    at<int32_t>(p1 + 4604) = n3;
-    tick(8);
-    CharaCtrlResetCtrlStatus(n1, fr);
-    slot::CharaCtrlResetAllScriptCtrlStatus(n1, fr, xd, nd, 0x137b92cu);
-    const uint32_t p2 = slot::GetScriptCharacterClass(n1, xd, nd, 0x137b934u);
-    tick(8);
-    const int32_t n4 = _SCRMallocAlign(n3, 4, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
-    at<int32_t>(p2 + 4608) = n4;
-    tick(8);
-    const int32_t n5 = SCRCharaInitBossWork(n3, n1, fr, xd);
-    at<int32_t>(n4) = n5;
-    tick(8);
-    SetScriptCharacterObjReleaseCallBackFunc(n1, g::a_01378778, n5);
-    return CharaCtrlResetCtrlStatus(n1, sp);
-}
-
-// _SCRGetCollisionTwoBoneRay (0x137bb00)
-int32_t _SCRGetCollisionTwoBoneRay(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 624;
-    uint32_t nd{}, n22{};
-    float xd{};
-    int32_t n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{}, n20{}, n21{};
-    q128 q1{}, q2{}, q3{}, q4{}, q5{}, q6{}, q7{}, q8{}, q9{};
-    uint64_t w1{}, w2{};
-    n8 = slot::GetCharacterClass(n5, xd, nd, 0x137bb4cu);
-    tick(8);
-    n9 = GetCharacterClassMotionInterpNodePosition(fr + 32, n8, n3);
-    if (n9 == 0)
-        return n9;
-    at<int32_t>(fr + 528) = 0;
-    tick(8);
-    GetCharacterClassMotionInterpNodePosition(fr + 16, n8, n2);
-    tick(8);
-    GetCharacterClassMotionInterpNodeLastPosition(fr + 48, n8, n2, fr);
-    tick(8);
-    GetCharacterClassMotionInterpNodeLastPosition(fr + 64, n8, n3, fr);
-    if (n4 == 0)
-    {
-        if (n6 == 0)
-        {
-            n10 = slot::ClipCollisionFinder(fr + 80, fr + 48, fr + 16, n8 + 3616, fr, xd, nd, 0x137be30u);
-            if (n10 == 0)
-            {
-                n11 = slot::ClipCollisionFinder(fr + 80, fr + 64, fr + 32, n8 + 3616, fr, xd, nd, 0x137be50u);
-                if (n11 == 0)
-                {
-                    n12 = slot::ClipCollisionFinder(fr + 80, fr + 48, fr + 32, n8 + 3616, fr, xd, nd, 0x137be70u);
-                    if (n12 == 0)
-                    {
-                        n13 = slot::ClipCollisionFinder(fr + 80, fr + 64, fr + 16, n8 + 3616, fr, xd, nd, 0x137be8cu);
-                        if (n13 == 0)
-                            goto L_137be98;
-                    }
-                }
-            }
-            at<int32_t>(fr + 528) = 1;
-        }
-        else
-        {
-            n14 = slot::ClipCollisionFinderCallBack(fr + 80, fr + 48, fr + 16, n8 + 3616, n6, n7, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x137bd90u);
-            if (n14 == 0)
-            {
-                n15 = slot::ClipCollisionFinderCallBack(fr + 80, fr + 64, fr + 32, n8 + 3616, n6, n7, slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x137bdb8u);
-                if (n15 == 0)
-                {
-                    n16 = slot::ClipCollisionFinderCallBack(fr + 80, fr + 48, fr + 32, n8 + 3616, n6, n7, slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x137bde0u);
-                    if (n16 == 0)
-                    {
-                        n17 = slot::ClipCollisionFinderCallBack(fr + 80, fr + 64, fr + 16, n8 + 3616, n6, n7, slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x137be04u);
-                        if (n17 == 0)
-                            goto L_137be98;
-                    }
-                }
-            }
-            at<int32_t>(fr + 528) = 1;
-        }
-L_137be98:;
-        if (at<int32_t>(fr + 528) != 0)
-            slot::CopyGeometryPointer(n1, fr + 80, xd, nd, 0x137beacu);
-    }
-    else
-    {
-        q1 = at<q128>(fr + 16);
-        q2 = at<q128>(fr + 48);
-        at<q128>(fr + 80) = q2;
-        at<q128>(fr + 96) = q1;
-        at<float>(fr + 92) = 1.0f;
-        at<float>(fr + 108) = 1.0f;
-        at<int32_t>(fr) = n7;
-        vu.hset(2, q2.hi);
-        vu.hset(3, q1.hi);
-        n18 = slot::ClipCollisionDirectCallBack(fr + 112, fr + 80, fr + 96, n4, 0, 0, 0, n6, fr, xd, nd, 0x137bbf4u);
-        if (n18 != 0)
-        {
-            if (n1 != 0)
-                slot::CopyGeometryPointer(n1, fr + 112, xd, nd, 0x137bc10u);
-            if (n18 != 0)
-                goto L_137bd5c;
-        }
-        q3 = at<q128>(fr + 64);
-        q4 = at<q128>(fr + 32);
-        at<q128>(fr + 192) = q3;
-        at<q128>(fr + 208) = q4;
-        at<float>(fr + 204) = 1.0f;
-        at<float>(fr + 220) = 1.0f;
-        at<int32_t>(fr) = n7;
-        vu.hset(2, q3.hi);
-        vu.hset(3, q4.hi);
-        n19 = slot::ClipCollisionDirectCallBack(fr + 224, fr + 192, fr + 208, n4, 0, 0, 0, n6, fr, xd, nd, 0x137bc60u);
-        if (n19 != 0)
-        {
-            if (n1 != 0)
-                slot::CopyGeometryPointer(n1, fr + 224, xd, nd, 0x137bc7cu);
-            if (n19 != 0)
-                goto L_137bd5c;
-        }
-        q5 = at<q128>(fr + 48);
-        q6 = at<q128>(fr + 32);
-        at<q128>(fr + 304) = q5;
-        at<q128>(fr + 320) = q6;
-        at<float>(fr + 316) = 1.0f;
-        at<float>(fr + 332) = 1.0f;
-        at<int32_t>(fr) = n7;
-        vu.hset(2, q5.hi);
-        vu.hset(3, q6.hi);
-        n20 = slot::ClipCollisionDirectCallBack(fr + 336, fr + 304, fr + 320, n4, 0, 0, 0, n6, fr, xd, nd, 0x137bcccu);
-        if (n20 == 0)
-        {
-            q7 = at<q128>(fr + 16);
-            w1 = q7.lo;
-            w2 = q7.hi;
-        }
-        else
-        {
-            if (n1 != 0)
-                slot::CopyGeometryPointer(n1, fr + 336, xd, nd, 0x137bce8u);
-            if (n20 != 0)
-                goto L_137bd5c;
-            q8 = at<q128>(fr + 16);
-            w1 = q8.lo;
-            w2 = q8.hi;
-        }
-        q9 = at<q128>(fr + 64);
-        at<q128>(fr + 416) = q9;
-        at<q128>(fr + 432) = q128{w1, w2};
-        at<int32_t>(fr) = n7;
-        at<float>(fr + 444) = 1.0f;
-        at<float>(fr + 428) = 1.0f;
-        vu.hset(2, w2);
-        vu.hset(3, q9.hi);
-        n21 = slot::ClipCollisionDirectCallBack(fr + 448, fr + 416, fr + 432, n4, 0, 0, 0, n6, fr, xd, nd, 0x137bd38u);
-        if (n21 == 0)
-        {
-            n22 = at<int32_t>(fr + 528);
-            goto L_137beb0;
-        }
-        if (n1 != 0)
-            slot::CopyGeometryPointer(n1, fr + 448, xd, nd, 0x137bd54u);
-        if (n21 == 0)
-            goto L_137beac;
-L_137bd5c:;
-        at<int32_t>(fr + 528) = 1;
-    }
-L_137beac:;
-    n22 = at<int32_t>(fr + 528);
-L_137beb0:;
-    return (int32_t)(n22 != 0);
-}
-
-// gamecore_sub_0137BEE8 (0x137bee8)
-int32_t gamecore_sub_0137BEE8(gptr<S3333> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    int32_t n5{}, n6{};
-    float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{};
-    n5 = slot::texSearchMopByName(p1->i32_0010, n1, n2, n3, n4, fr, xd, nd, 0x137bf04u);
-    x1 = fin(p1->f32_000c);
-    if (0.0f >= x1)
-    {
-        if (x1 >= 0.0f)
-        {
-            x2 = p1->f32_0008;
-            p1->f32_0004 = x2;
-            tick(8);
-            n6 = texScaleClutAlpha(n5, x2);
-            p1->i32_0000 = 0;
-            return n6;
-        }
-        x3 = p1->f32_0004;
-        x4 = fin(x3);
-        x5 = p1->f32_0008;
-        if (fin(x5) >= x4)
-            goto L_137bfec;
-        x6 = x4 + x1;
-        for (;;)
-        {
-            tick(32);
-            p1->f32_0004 = x6;
-            if (x6 < fin(x5))
-                break;
-            tick(8);
-            texScaleClutAlpha(n5, p1->f32_0004);
-            slot::scrRun(fr, xd, nd, 0x137bfbcu);
-            x3 = p1->f32_0004;
-            x7 = fin(x3);
-            x5 = p1->f32_0008;
-            if (fin(x5) >= x7)
-                goto L_137bfec;
-            x6 = x7 + fin(p1->f32_000c);
-        }
-        p1->f32_0004 = x5;
-    }
-    else
-    {
-        x3 = p1->f32_0004;
-        x8 = fin(x3);
-        x5 = p1->f32_0008;
-        if (x8 >= fin(x5))
-            goto L_137bfec;
-        x9 = x8 + x1;
-        for (;;)
-        {
-            tick(32);
-            p1->f32_0004 = x9;
-            if (fin(x5) < x9)
-                break;
-            tick(8);
-            texScaleClutAlpha(n5, p1->f32_0004);
-            slot::scrRun(fr, xd, nd, 0x137bf4cu);
-            x3 = p1->f32_0004;
-            x10 = fin(x3);
-            x5 = p1->f32_0008;
-            if (x10 >= fin(x5))
-                goto L_137bfec;
-            x9 = x10 + fin(p1->f32_000c);
-        }
-        p1->f32_0004 = x5;
-    }
-    x3 = x5;
-L_137bfec:;
-    tick(8);
-    n6 = texScaleClutAlpha(n5, x3);
-    p1->i32_0000 = 0;
-    return n6;
-}
-
-// gamecore_sub_0137C028 (0x137c028)
-void gamecore_sub_0137C028(gptr<S4395> p1, int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 224;
-    int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{};
-    uint32_t p2{}, p3{}, nd{}, p4{}, p5{};
-    float x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, xd{}, x16{}, x17{}, x18{}, x19{}, x20{};
-    at<int32_t>(fr + 128) = n1;
-    n2 = GetTwoWayLinkNext((uint32_t)p1 + 268);
-    p2 = at<int32_t>(fr + 128);
-    x1 = at<float>(p2 + 4);
-    x2 = at<float>(p2 + 8);
-    x3 = at<float>(p2 + 12);
-    x4 = p1->f32_00a4;
-    x5 = p1->f32_00a8;
-    at<float>(fr) = vumul(fin(at<float>(p2)), fin(p1->f32_00a0));
-    at<float>(fr + 4) = vumul(fin(x1), fin(x4));
-    at<float>(fr + 8) = vumul(fin(x2), fin(x5));
-    at<float>(fr + 12) = x3;
-    x6 = p1->f32_04e4;
-    x7 = p1->f32_04e8;
-    x8 = p1->f32_04ec;
-    x9 = at<float>(fr + 4);
-    x10 = at<float>(fr + 8);
-    p1->f32_04e0 = vumul(fin(p1->f32_04e0), fin(at<float>(fr)));
-    p1->f32_04e4 = vumul(fin(x6), fin(x9));
-    p1->f32_04e8 = vumul(fin(x7), fin(x10));
-    p1->f32_04ec = x8;
-    x11 = p1->f32_04f4;
-    x12 = p1->f32_04f8;
-    x13 = p1->f32_04fc;
-    x14 = at<float>(fr + 4);
-    x15 = at<float>(fr + 8);
-    p1->f32_04f0 = vumul(fin(p1->f32_04f0), fin(at<float>(fr)));
-    p1->f32_04f4 = vumul(fin(x11), fin(x14));
-    p1->f32_04f8 = vumul(fin(x12), fin(x15));
-    p1->f32_04fc = x13;
-    if (n2 == 0)
-        n3 = at<int32_t>(fr + 128);
-    else
-    {
-        for (;;)
-        {
-            n4 = GetTwoWayLinkData(n2);
-            p3 = GetScriptAnimationClass(n4);
-            if (p3 != 0)
-            {
-                n5 = at<int32_t>(p3 + 824);
-                n6 = at<int32_t>(at<int32_t>(p3 + 808));
-                if (n6 - 1 != -1)
-                {
-                    n7 = 0;
-                    n8 = n6 - 1;
-                    for (;;)
-                    {
-                        n9 = at<int32_t>(n5);
-                        if (n9 != 0)
-                        {
-                            p4 = slot::GetLayoutClass(n9, fr, xd, nd, 0x137c110u);
-                            n10 = lib::strcmp(at<int32_t>(p4 + 304), g::a_01468570);
-                            if (n10 == 0)
-                                break;
-                        }
-                        if (n8 - 1 == -1)
-                            goto L_137c184;
-                        n5 += 8;
-                        n7 += 1;
-                        n8 -= 1;
-                    }
-                    slot::GetObjectAnimationFloatFrame(fr + 16, at<int32_t>(p3 + 820), n7, at<float>((uint32_t)p1 + 448 + 8), at<float>((uint32_t)p1 + 448 + 12), fr, xd, nd, 0x137c13cu);
-                    p5 = at<int32_t>(fr + 128);
-                    x16 = at<float>(p5 + 4);
-                    x17 = at<float>(p5 + 8);
-                    x18 = at<float>(p5 + 12);
-                    x19 = at<float>(fr + 68);
-                    x20 = at<float>(fr + 72);
-                    at<float>(fr + 112) = vumul(fin(at<float>(p5)), fin(at<float>(fr + 64)));
-                    at<float>(fr + 116) = vumul(fin(x16), fin(x19));
-                    at<float>(fr + 120) = vumul(fin(x17), fin(x20));
-                    at<float>(fr + 124) = x18;
-                    slot::SetLayoutClassScaleElem(p1, fr + 112, 1, fr, xd, nd, 0x137c16cu);
-                    return;
-                }
-            }
-L_137c184:;
-            n11 = GetTwoWayLinkNext(n2);
-            if (n11 == 0)
-            {
-                n3 = at<int32_t>(fr + 128);
-                break;
-            }
-            n2 = n11;
-        }
-    }
-    slot::SetLayoutClassScaleElem(p1, n3, 1, fr, xd, nd, 0x137c1a4u);
-}
-
-// nico_parentAndScaleSync (0x137c1d8)
-void nico_parentAndScaleSync(uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 80;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x137c1f8u);
-    const uint32_t p1 = slot::GetCharacterClass(n1, xd, nd, 0x137c204u);
-    const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137c210u);
-    int32_t n2 = slot::GetGeometryPointerObject(p2 + 192, xd, nd, 0x137c21cu);
-    if (n2 != 0)
-    {
-        tick(8);
-        SendCharaMotionSyncStartMsg(n1, n2, fr);
-    }
-    uint64_t w1{}, w2{};
-    if (at<int32_t>(p2 + 292) == 0)
-    {
-        q128 q1 = at<q128>(p1 + 144);
-        n2 = 0;
-        w1 = q1.lo;
-        w2 = q1.hi;
-    }
-    else
-    {
-        slot::SCRSimpleExecCharaGeometry(n1, fr, xd, nd, 0x137c244u);
-        slot::SCRSimpleExecCharaGeometry(n1, fr, xd, nd, 0x137c24cu);
-        q128 q2 = at<q128>(p1 + 144);
-        w1 = q2.lo;
-        w2 = q2.hi;
-    }
-    at<q128>(fr) = q128{w1, w2};
-    if (n2 == 0)
-    {
-        for (;;)
-        {
-            tick(32);
-            vu.hset(2, w2);
-            slot::scrRun(fr, xd, nd, 0x137c2b8u);
-            const uint64_t w3 = vu.hget(2);
-            w2 = w3;
-        }
-    }
-    vu.hset(2, w2);
-    const int32_t n3 = slot::GetLayoutClass(n1, fr, xd, nd, 0x137c26cu);
-    const int32_t n4 = slot::GetLayoutClass(n2, fr, xd, nd, 0x137c278u);
-    for (;;)
-    {
-        tick(32);
-        const uint32_t p3 = fr;
-        const float x1 = at<float>(p3 + 4);
-        const float x2 = at<float>(p3 + 8);
-        const float x3 = at<float>(p3 + 12);
-        const uint32_t p4 = n4 + 144;
-        const float x4 = at<float>(p4 + 4);
-        const float x5 = at<float>(p4 + 8);
-        const uint32_t p5 = fr + 16;
-        at<float>(p5) = vumul(fin(at<float>(p3)), fin(at<float>(p4)));
-        at<float>(p5 + 4) = vumul(fin(x1), fin(x4));
-        at<float>(p5 + 8) = vumul(fin(x2), fin(x5));
-        at<float>(p5 + 12) = x3;
-        vu.hset(2, w2);
-        slot::SetLayoutClassScaleElem(n3, fr + 16, 1, fr, xd, nd, 0x137c2a0u);
-        slot::scrRun(fr, xd, nd, 0x137c2a8u);
-        w2 = vu.hget(2);
-    }
-}
-
-// _SCRMallocAlign (0x137c330)
-int32_t _SCRMallocAlign(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, uint32_t sp)
-{
-    uint32_t nd{};
-    float xd{};
-    return slot::iosMallocAlign(n1, n2, n3, n4, n5, n6, n7, n8, sp, xd, nd, 0x0u);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::deleteAdpcmOrient(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136a428u); e.si(2, nb::deleteAdpcmOrient(e.i(4), e.i(29))); }
+void deleteAdpcmOrient_0x136a428(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::deleteAdpcmOrient(m, c, r); }
+void gamecore_sub_0136A4F0_0x136a4f0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136a4f0u); e.si(2, nb::gamecore_sub_0136A4F0(e.i(29))); }
+void a6ad::bgmAutoStart(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136a758u); e.si(2, nb::bgmAutoStart(e.i(4), e.i(5), e.i(6), e.i(7))); }
+void bgmAutoStart_0x136a758(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::bgmAutoStart(m, c, r); }
+void lift_d1::bgmStandbyWithPri(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136a830u); e.si(2, nb::bgmStandbyWithPri(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.f(0), e.i(29))); }
+void bgmStandbyWithPri_0x136a830(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bgmStandbyWithPri(m, c, r); }
+void lift_d1::bgmStandby(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136a918u); e.si(2, nb::bgmStandby(e.i(4), e.i(5), e.i(6), e.i(7), e.f(0), e.i(29))); }
+void bgmStandby_0x136a918(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bgmStandby(m, c, r); }
+void bgmChkStandbyComplete_0x136a9f8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136a9f8u); e.si(2, nb::bgmChkStandbyComplete(e.i(4))); }
+void lift_d1::bgmPlay(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136aa38u); nb::bgmPlay(e.i(4), e.f(12)); }
+void bgmPlay_0x136aa38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bgmPlay(m, c, r); }
+void lift_d1::bgmStop(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136aa50u); e.si(2, nb::bgmStop(e.i(4), e.i(5), e.f(12))); }
+void bgmStop_0x136aa50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bgmStop(m, c, r); }
+void lift_d1::bgmStopChk(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136aa70u); e.si(2, nb::bgmStopChk(e.i(4))); }
+void bgmStopChk_0x136aa70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bgmStopChk(m, c, r); }
+void a6ad::bgmStopAllAttr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136aa78u); e.si(2, nb::bgmStopAllAttr(e.i(4), e.i(5))); }
+void bgmStopAllAttr_0x136aa78(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::bgmStopAllAttr(m, c, r); }
+void lift_d1::bgmChangeVol(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136aad0u); nb::bgmChangeVol(e.i(4), e.f(12), e.f(13)); }
+void bgmChangeVol_0x136aad0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bgmChangeVol(m, c, r); }
+void lift_d1::bgmStartGameOver(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136aae8u); nb::bgmStartGameOver(); }
+void bgmStartGameOver_0x136aae8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bgmStartGameOver(m, c, r); }
+void a6ad::bgmEndGameOver(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136aaf0u); nb::bgmEndGameOver(); }
+void bgmEndGameOver_0x136aaf0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::bgmEndGameOver(m, c, r); }
+void lift_d1::bgmStageInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136aaf8u); nb::bgmStageInit(); }
+void bgmStageInit_0x136aaf8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bgmStageInit(m, c, r); }
+void lift_d1::CreateBgmThread(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ab00u); nb::CreateBgmThread(); }
+void CreateBgmThread_0x136ab00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CreateBgmThread(m, c, r); }
+void CreateWindThread_0x136ab40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ab40u); float r1; e.si(2, nb::CreateWindThread(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
+void a6ad::gamecore_sub_0136AB80(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ab80u); nb::gamecore_sub_0136AB80(); }
+void gamecore_sub_0136AB80_0x136ab80(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_0136AB80(m, c, r); }
+void st_activedemo_0x136ab88(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ab88u); e.si(2, nb::st_activedemo(e.i(4), e.i(29))); }
+void active_demo_end_0x136b228(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136b228u); nb::active_demo_end(e.i(29)); }
+void gamecore_sub_0136B248_0x136b248(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136b248u); e.si(2, nb::gamecore_sub_0136B248(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void st_unload_horse_char_0x136b3c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136b3c8u); float r1; e.si(2, nb::st_unload_horse_char(e.i(29), r1)); e.sf(0, r1); }
+void demo_last_battle1_0x136b3f8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136b3f8u); nb::demo_last_battle1(e.i(29)); }
+void demo_brige_resetHorseParent_0x136b498(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136b498u); float r1; e.si(2, nb::demo_brige_resetHorseParent(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void demo_brige_resetHorseBridle_0x136b4c0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136b4c0u); float r1; e.si(2, nb::demo_brige_resetHorseBridle(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void demo_bridge_setHorseBridle_0x136b4e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136b4e8u); float r1; e.si(2, nb::demo_bridge_setHorseBridle(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void gamecore_sub_0136B558_0x136b558(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136b558u); float r1; e.si(2, nb::gamecore_sub_0136B558(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void gamecore_sub_0136B5A8_0x136b5a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136b5a8u); float r1; e.si(2, nb::gamecore_sub_0136B5A8(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::gamecore_sub_0136B5F8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136b5f8u); e.sf(0, nb::gamecore_sub_0136B5F8(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void gamecore_sub_0136B5F8_0x136b5f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0136B5F8(m, c, r); }
+void lift_d1::gamecore_sub_0136B710(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136b710u); nb::gamecore_sub_0136B710(e.i(29)); }
+void gamecore_sub_0136B710_0x136b710(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0136B710(m, c, r); }
+void lift_d1::arrowManagerInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136cb98u); nb::arrowManagerInit(e.i(29)); }
+void arrowManagerInit_0x136cb98(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::arrowManagerInit(m, c, r); }
+void lift_d1::SCRSetupArrow1ByPlayer2(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136cde0u); e.si(2, nb::SCRSetupArrow1ByPlayer2(e.i(5), e.i(6), e.i(7), e.i(29))); }
+void SCRSetupArrow1ByPlayer2_0x136cde0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRSetupArrow1ByPlayer2(m, c, r); }
+void lift_d1::gamecore_sub_0136D4B0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136d4b0u); e.si(2, nb::gamecore_sub_0136D4B0(e.i(6), e.i(29))); }
+void gamecore_sub_0136D4B0_0x136d4b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0136D4B0(m, c, r); }
+void lift_d1::gamecore_sub_0136D940(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136d940u); nb::gamecore_sub_0136D940(e.i(4), e.i(5), e.i(29)); }
+void gamecore_sub_0136D940_0x136d940(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0136D940(m, c, r); }
+void lift_d1::gamecore_sub_0136DA78(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136da78u); nb::gamecore_sub_0136DA78(e.i(4), e.i(29)); }
+void gamecore_sub_0136DA78_0x136da78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0136DA78(m, c, r); }
+void lift_d1::arrowFilter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136dfe0u); e.si(2, nb::arrowFilter(e.i(4), e.i(29))); }
+void arrowFilter_0x136dfe0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::arrowFilter(m, c, r); }
+void lift_d1::getSoundBowPos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e0c0u); e.si(2, nb::getSoundBowPos(e.i(4), e.i(5), e.i(29))); }
+void getSoundBowPos_0x136e0c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getSoundBowPos(m, c, r); }
+void lift_d1::existSoundBow(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e1b0u); e.si(2, nb::existSoundBow()); }
+void existSoundBow_0x136e1b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::existSoundBow(m, c, r); }
+void lift_d1::chkNearStickArrow(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e218u); float r1; e.si(2, nb::chkNearStickArrow(e.i(4), e.i(5), e.f(12), e.i(29), r1)); e.sf(0, r1); }
+void chkNearStickArrow_0x136e218(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::chkNearStickArrow(m, c, r); }
+void lift_d1::allArrowRelease(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e340u); nb::allArrowRelease(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
+void allArrowRelease_0x136e340(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::allArrowRelease(m, c, r); }
+void lift_d1::arrowObjThrustParent(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e380u); nb::arrowObjThrustParent(e.i(4), e.i(29)); }
+void arrowObjThrustParent_0x136e380(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::arrowObjThrustParent(m, c, r); }
+void lift_d1::getArrowObjParent(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e448u); e.si(2, nb::getArrowObjParent(e.i(4), e.i(29))); }
+void getArrowObjParent_0x136e448(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getArrowObjParent(m, c, r); }
+void lift_d1::gamecore_sub_0136E4F8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e4f8u); nb::gamecore_sub_0136E4F8(e.i(4)); }
+void gamecore_sub_0136E4F8_0x136e4f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0136E4F8(m, c, r); }
+void lift_d1::gamecore_sub_0136E508(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e508u); nb::gamecore_sub_0136E508(e.i(4), e.i(5), e.i(29)); }
+void gamecore_sub_0136E508_0x136e508(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0136E508(m, c, r); }
+void lift_d1::gamecore_sub_0136E5F8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e5f8u); nb::gamecore_sub_0136E5F8(e.i(4), e.i(29)); }
+void gamecore_sub_0136E5F8_0x136e5f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0136E5F8(m, c, r); }
+void lift_d1::gamecore_sub_0136E618(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e618u); nb::gamecore_sub_0136E618(e.i(4), e.i(29)); }
+void gamecore_sub_0136E618_0x136e618(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0136E618(m, c, r); }
+void lift_d1::gamecore_sub_0136E6B0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e6b0u); e.si(2, nb::gamecore_sub_0136E6B0(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
+void gamecore_sub_0136E6B0_0x136e6b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0136E6B0(m, c, r); }
+void lift_d1::gamecore_sub_0136E6F0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e6f0u); nb::gamecore_sub_0136E6F0(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
+void gamecore_sub_0136E6F0_0x136e6f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0136E6F0(m, c, r); }
+void lift_d1::gamecore_sub_0136E7A0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e7a0u); nb::gamecore_sub_0136E7A0(e.i(5)); }
+void gamecore_sub_0136E7A0_0x136e7a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0136E7A0(m, c, r); }
+void lift_d1::nico_birdBossStart(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e7b0u); nb::nico_birdBossStart(e.i(29)); }
+void nico_birdBossStart_0x136e7b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_birdBossStart(m, c, r); }
+void SCRFuncBirdSetAttainPosForPathData_0x136e8c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136e8c8u); e.si(2, nb::SCRFuncBirdSetAttainPosForPathData(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void lift_d1::gamecore_sub_0136EAC8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136eac8u); nb::gamecore_sub_0136EAC8(e.i(4), e.i(29)); }
+void gamecore_sub_0136EAC8_0x136eac8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0136EAC8(m, c, r); }
+void lift_d1::SCRFuncBirdSetLandingPos(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136eb78u); e.sl(2, nb::SCRFuncBirdSetLandingPos(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void SCRFuncBirdSetLandingPos_0x136eb78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncBirdSetLandingPos(m, c, r); }
+void lift_d1::SCRFuncBirdInitRotMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ec38u); e.si(2, nb::SCRFuncBirdInitRotMode(e.i(4), e.i(29))); }
+void SCRFuncBirdInitRotMode_0x136ec38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncBirdInitRotMode(m, c, r); }
+void lift_d1::SCRFuncBirdInputRotateMotionKey(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ec60u); float r1; e.sl(2, nb::SCRFuncBirdInputRotateMotionKey(e.i(4), e.f(12), e.i(29), r1)); e.sf(0, r1); }
+void SCRFuncBirdInputRotateMotionKey_0x136ec60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncBirdInputRotateMotionKey(m, c, r); }
+void a6ad::SCRBirdStartBreath(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ef58u); e.si(2, nb::SCRBirdStartBreath(e.i(4))); }
+void SCRBirdStartBreath_0x136ef58(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRBirdStartBreath(m, c, r); }
+void a6ad::SCRBirdStopBreath(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ef78u); e.si(2, nb::SCRBirdStopBreath(e.i(4))); }
+void SCRBirdStopBreath_0x136ef78(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRBirdStopBreath(m, c, r); }
+void a6ad::SCRBirdStartFlap(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ef98u); e.si(2, nb::SCRBirdStartFlap(e.i(4))); }
+void SCRBirdStartFlap_0x136ef98(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRBirdStartFlap(m, c, r); }
+void SCRFuncBirdSetAttainNearPosForPathData_0x136efb8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136efb8u); e.si(2, nb::SCRFuncBirdSetAttainNearPosForPathData(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void a7ad::SCRConditionBirdPassingEachOther(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136f0c0u); float r1; e.si(2, nb::SCRConditionBirdPassingEachOther(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void SCRConditionBirdPassingEachOther_0x136f0c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRConditionBirdPassingEachOther(m, c, r); }
+void a7ad::SCRConditionBirdBeginningApproaching(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136f0f8u); float r1; e.si(2, nb::SCRConditionBirdBeginningApproaching(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void SCRConditionBirdBeginningApproaching_0x136f0f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRConditionBirdBeginningApproaching(m, c, r); }
+void SCRFuncBirdSetAttainFarPosForPathData_0x136f130(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136f130u); e.si(2, nb::SCRFuncBirdSetAttainFarPosForPathData(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void gamecore_sub_0136F238_0x136f238(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136f238u); e.si(2, nb::gamecore_sub_0136F238(e.i(4), e.i(29))); }
+void gamecore_sub_0136F268_0x136f268(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136f268u); e.si(2, nb::gamecore_sub_0136F268(e.i(4), e.i(29))); }
+void a6ad::gamecore_sub_0136F298(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136f298u); nb::gamecore_sub_0136F298(); }
+void gamecore_sub_0136F298_0x136f298(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_0136F298(m, c, r); }
+void lift_d1::bootmccheck(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136f800u); float r1; e.si(2, nb::bootmccheck(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void bootmccheck_0x136f800(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bootmccheck(m, c, r); }
+void lift_d1::bootmccheckscript(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136fd38u); nb::bootmccheckscript(e.i(4), e.i(5), e.i(10), e.i(11), e.i(29)); }
+void bootmccheckscript_0x136fd38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bootmccheckscript(m, c, r); }
+void a6ad::bootmccheckscriptNoBoot(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136fd68u); nb::bootmccheckscriptNoBoot(); }
+void bootmccheckscriptNoBoot_0x136fd68(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::bootmccheckscriptNoBoot(m, c, r); }
 void lift_d1::bootscelogo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136fd78u); float r1; e.si(2, nb::bootscelogo(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void bootscelogo_0x136fd78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bootscelogo(m, c, r); }
 void a6ad::SCRBossDebugDeath(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x136ff80u); e.si(2, nb::SCRBossDebugDeath(e.i(4))); }
@@ -7269,6 +9907,8 @@ void lift_d1::gamecore_sub_01376F08(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_01376F08_0x1376f08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01376F08(m, c, r); }
 void lift_d1::gamecore_sub_013772B8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13772b8u); e.sf(0, nb::gamecore_sub_013772B8(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
 void gamecore_sub_013772B8_0x13772b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013772B8(m, c, r); }
+void lift_d1::SCRExecBossPreProcess(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1377700u); e.si(2, nb::SCRExecBossPreProcess(e.i(4), e.i(29))); }
+void SCRExecBossPreProcess_0x1377700(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRExecBossPreProcess(m, c, r); }
 void lift_d1::SCRJumpNearestDeadGeometry(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13780e8u); e.si(2, nb::SCRJumpNearestDeadGeometry(e.i(4), e.i(29))); }
 void SCRJumpNearestDeadGeometry_0x13780e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRJumpNearestDeadGeometry(m, c, r); }
 void SCRJumpNearestPointUsingDeadGeometry_0x13782d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13782d0u); e.si(2, nb::SCRJumpNearestPointUsingDeadGeometry(e.i(4), e.i(29))); }
@@ -7290,128 +9930,4 @@ void lift_d1::chkBossTrigTexExist(uint8_t *, R5900Context *c, PS2Runtime *) { En
 void chkBossTrigTexExist_0x1378990(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::chkBossTrigTexExist(m, c, r); }
 void lift_d1::chkBossTrigTurnOff(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1378a58u); float r1; e.si(2, nb::chkBossTrigTurnOff(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void chkBossTrigTurnOff_0x1378a58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::chkBossTrigTurnOff(m, c, r); }
-void lift_d1::SCRGetBossWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1378af0u); e.si(2, nb::SCRGetBossWork(e.i(4), e.i(29))); }
-void SCRGetBossWork_0x1378af0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRGetBossWork(m, c, r); }
-void lift_d1::SCRGetBossTypeDef(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1378b10u); e.si(2, nb::SCRGetBossTypeDef(e.i(4), e.i(29))); }
-void SCRGetBossTypeDef_0x1378b10(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRGetBossTypeDef(m, c, r); }
-void lift_d1::setBossAbsoluteDeath(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1378b40u); e.si(2, nb::setBossAbsoluteDeath(e.i(4), e.i(29))); }
-void setBossAbsoluteDeath_0x1378b40(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setBossAbsoluteDeath(m, c, r); }
-void a7ad::SCRGetBossPartsDamageNum(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1378b68u); e.si(2, nb::SCRGetBossPartsDamageNum(e.i(4), e.i(29))); }
-void SCRGetBossPartsDamageNum_0x1378b68(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRGetBossPartsDamageNum(m, c, r); }
-void lift_d1::SCRGetBossPartsDamageFromIndex(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1378b90u); e.si(2, nb::SCRGetBossPartsDamageFromIndex(e.i(4), e.i(5), e.i(29))); }
-void SCRGetBossPartsDamageFromIndex_0x1378b90(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRGetBossPartsDamageFromIndex(m, c, r); }
-void lift_d1::SCRGetBossPartsDamageFromColAttr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1378bd8u); e.si(2, nb::SCRGetBossPartsDamageFromColAttr(e.i(4), e.i(5), e.i(29))); }
-void SCRGetBossPartsDamageFromColAttr_0x1378bd8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRGetBossPartsDamageFromColAttr(m, c, r); }
-void lift_d1::SCRGetBackStageBossPartsDamageFromColAttr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1378c68u); e.si(2, nb::SCRGetBackStageBossPartsDamageFromColAttr(e.i(4), e.i(5), e.i(29))); }
-void SCRGetBackStageBossPartsDamageFromColAttr_0x1378c68(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRGetBackStageBossPartsDamageFromColAttr(m, c, r); }
-void lift_d1::SCRGetBossWeakPointIndexFromColAttr(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1378d00u); e.si(2, nb::SCRGetBossWeakPointIndexFromColAttr(e.l(4), e.i(5), e.i(29))); }
-void SCRGetBossWeakPointIndexFromColAttr_0x1378d00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRGetBossWeakPointIndexFromColAttr(m, c, r); }
-void a7ad::SCRGetBossWeakPointAngleFromIndex(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1378d90u); e.sf(0, nb::SCRGetBossWeakPointAngleFromIndex(e.i(4), e.i(5), e.i(29))); }
-void SCRGetBossWeakPointAngleFromIndex_0x1378d90(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRGetBossWeakPointAngleFromIndex(m, c, r); }
-void a7ad::getBossPartsCurDamage(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1378dd8u); e.sf(0, nb::getBossPartsCurDamage(e.i(4), e.i(5), e.i(29))); }
-void getBossPartsCurDamage_0x1378dd8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::getBossPartsCurDamage(m, c, r); }
-void lift_d1::getBossWeakCurDamage(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1378e78u); e.sf(0, nb::getBossWeakCurDamage(e.i(4), e.l(5), e.i(29))); }
-void getBossWeakCurDamage_0x1378e78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getBossWeakCurDamage(m, c, r); }
-void lift_d1::IsBossDeathNextAttack(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1378f10u); e.si(2, nb::IsBossDeathNextAttack(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29))); }
-void IsBossDeathNextAttack_0x1378f10(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::IsBossDeathNextAttack(m, c, r); }
-void lift_d1::SCRExecBossPostProcess(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13790a0u); nb::SCRExecBossPostProcess(); }
-void SCRExecBossPostProcess_0x13790a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRExecBossPostProcess(m, c, r); }
-void gamecore_sub_013790A8_0x13790a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13790a8u); nb::gamecore_sub_013790A8(e.i(4), e.i(5), e.i(29)); }
-void a7ad::SCRGetBossPartsDamageFromWeak(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13790f8u); e.si(2, nb::SCRGetBossPartsDamageFromWeak(e.l(4), e.i(5), e.i(29))); }
-void SCRGetBossPartsDamageFromWeak_0x13790f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRGetBossPartsDamageFromWeak(m, c, r); }
-void a7ad::SCRGetBackStageBossPartsDamageFromWeak(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1379188u); e.si(2, nb::SCRGetBackStageBossPartsDamageFromWeak(e.l(4), e.i(5), e.i(29))); }
-void SCRGetBackStageBossPartsDamageFromWeak_0x1379188(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRGetBackStageBossPartsDamageFromWeak(m, c, r); }
-void a6ad::GetBossPartsDamage(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1379220u); float r1; e.si(2, nb::GetBossPartsDamage(e.i(4), e.i(5), r1)); e.sf(0, r1); }
-void GetBossPartsDamage_0x1379220(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetBossPartsDamage(m, c, r); }
-void lift_d1::GetBossPartsDamagePerParts(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1379270u); e.sf(0, nb::GetBossPartsDamagePerParts(e.i(4), e.i(5))); }
-void GetBossPartsDamagePerParts_0x1379270(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetBossPartsDamagePerParts(m, c, r); }
-void gamecore_sub_013792B8_0x13792b8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13792b8u); nb::gamecore_sub_013792B8(e.i(4), e.i(29)); }
-void lift_d1::nico_boxtest(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13793c8u); nb::nico_boxtest(e.i(29)); }
-void nico_boxtest_0x13793c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_boxtest(m, c, r); }
-void lift_d1::nico_buddhaStart(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13793e0u); nb::nico_buddhaStart(e.i(29)); }
-void nico_buddhaStart_0x13793e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_buddhaStart(m, c, r); }
-void lift_d1::gamecore_sub_013794F8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13794f8u); nb::gamecore_sub_013794F8(e.i(4), e.i(29)); }
-void gamecore_sub_013794F8_0x13794f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013794F8(m, c, r); }
-void a6ad::SCRBuddhaShoot(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1379578u); e.si(2, nb::SCRBuddhaShoot(e.i(4))); }
-void SCRBuddhaShoot_0x1379578(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRBuddhaShoot(m, c, r); }
-void lift_d1::SCRFuncBuddhaMissileInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1379598u); float r1; e.si(2, nb::SCRFuncBuddhaMissileInit(e.i(4), e.i(29), r1)); e.sf(0, r1); }
-void SCRFuncBuddhaMissileInit_0x1379598(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRFuncBuddhaMissileInit(m, c, r); }
-void a7ad::SCRFuncBuddhaMissileMain(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13795c0u); float r1; e.si(2, nb::SCRFuncBuddhaMissileMain(e.i(4), e.i(29), r1)); e.sf(0, r1); }
-void SCRFuncBuddhaMissileMain_0x13795c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncBuddhaMissileMain(m, c, r); }
-void a7ad::SCRFuncBuddhaMissileInit2(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1379738u); float r1; e.si(2, nb::SCRFuncBuddhaMissileInit2(e.i(4), e.i(29), r1)); e.sf(0, r1); }
-void SCRFuncBuddhaMissileInit2_0x1379738(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncBuddhaMissileInit2(m, c, r); }
-void a7ad::SCRFuncBuddhaMissileMain2(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1379770u); float r1; e.si(2, nb::SCRFuncBuddhaMissileMain2(e.i(4), e.i(5), e.i(6), e.f(12), e.f(13), e.f(14), e.i(29), r1)); e.sf(0, r1); }
-void SCRFuncBuddhaMissileMain2_0x1379770(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncBuddhaMissileMain2(m, c, r); }
-void gamecore_sub_01379900_0x1379900(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1379900u); e.si(2, nb::gamecore_sub_01379900(e.i(4), e.i(29))); }
-void nico_cerberusEye_0x1379a28(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1379a28u); nb::nico_cerberusEye(e.i(29)); }
-void lift_d1::nico_cerberusRStart(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1379ea8u); nb::nico_cerberusRStart(e.i(29)); }
-void nico_cerberusRStart_0x1379ea8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_cerberusRStart(m, c, r); }
-void SCRConditionSendDamageToCollisionObject2_0x137a140(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137a140u); float r1; e.si(2, nb::SCRConditionSendDamageToCollisionObject2(e.i(4), e.l(8), e.l(9), e.f(12), e.f(13), e.f(14), e.i(29), r1)); e.sf(0, r1); }
-void lift_d1::gamecore_sub_0137A958(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137a958u); float r1; e.si(2, nb::gamecore_sub_0137A958(e.i(4), e.i(5), e.l(6), e.l(7), e.i(8), e.f(12), e.i(29), r1)); e.sf(0, r1); }
-void gamecore_sub_0137A958_0x137a958(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0137A958(m, c, r); }
-void lift_d1::SCRConditionSendDamageToCollisionObject3(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137acf8u); float r1; e.si(2, nb::SCRConditionSendDamageToCollisionObject3(e.i(4), e.l(8), e.l(9), e.i(11), e.f(12), e.f(13), e.f(14), e.i(29), r1)); e.sf(0, r1); }
-void SCRConditionSendDamageToCollisionObject3_0x137acf8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionSendDamageToCollisionObject3(m, c, r); }
-void lift_d1::nico_leoBodyExpression(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b1c0u); float r1; e.si(2, nb::nico_leoBodyExpression(e.i(4), e.i(29), r1)); e.sf(0, r1); }
-void nico_leoBodyExpression_0x137b1c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_leoBodyExpression(m, c, r); }
-void a11ad::gamecore_sub_0137B400(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b400u); e.si(2, nb::gamecore_sub_0137B400(e.i(4), e.i(29))); }
-void gamecore_sub_0137B400_0x137b400(uint8_t *m, R5900Context *c, PS2Runtime *r) { a11ad::gamecore_sub_0137B400(m, c, r); }
-void lift_d1::gamecore_sub_0137B428(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b428u); nb::gamecore_sub_0137B428(e.i(4), e.i(29)); }
-void gamecore_sub_0137B428_0x137b428(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0137B428(m, c, r); }
-void SCRCerberusEventLineCut_0x137b488(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b488u); e.si(2, nb::SCRCerberusEventLineCut(e.i(4), e.i(5), e.i(29))); }
-void SCRCerberusArmorBroken_0x137b4b8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b4b8u); e.si(2, nb::SCRCerberusArmorBroken(e.i(4), e.i(29))); }
-void a6ad::SCRCerberusPollFalldown(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b558u); e.si(2, nb::SCRCerberusPollFalldown(e.i(4))); }
-void SCRCerberusPollFalldown_0x137b558(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRCerberusPollFalldown(m, c, r); }
-void SCRConditionSendDamageToCollisionObject_0x137b578(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b578u); e.si(2, nb::SCRConditionSendDamageToCollisionObject(e.i(4), e.l(8), e.l(9), e.f(12), e.i(29))); }
-void lift_d1::gamecore_sub_0137B738(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b738u); e.si(2, nb::gamecore_sub_0137B738(e.i(4), e.i(5))); }
-void gamecore_sub_0137B738_0x137b738(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0137B738(m, c, r); }
-void a7ad::SCRFuncCerberusSetPlayerParentObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b748u); e.si(2, nb::SCRFuncCerberusSetPlayerParentObj(e.i(4), e.i(29))); }
-void SCRFuncCerberusSetPlayerParentObj_0x137b748(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncCerberusSetPlayerParentObj(m, c, r); }
-void a6ad::gamecore_sub_0137B790(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b790u); nb::gamecore_sub_0137B790(); }
-void gamecore_sub_0137B790_0x137b790(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_0137B790(m, c, r); }
-void lift_d1::chooseLangScript(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b798u); float r1; e.si(2, nb::chooseLangScript(e.i(4), e.i(29), r1)); e.sf(0, r1); }
-void chooseLangScript_0x137b798(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::chooseLangScript(m, c, r); }
-void lift_d1::menuSelected(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b800u); e.si(2, nb::menuSelected()); }
-void menuSelected_0x137b800(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::menuSelected(m, c, r); }
-void lift_d1::bootChooseLangScript(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b810u); nb::bootChooseLangScript(e.i(10), e.i(11), e.i(29)); }
-void bootChooseLangScript_0x137b810(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::bootChooseLangScript(m, c, r); }
-void nico_commonBossAI_home_0x137b840(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b840u); e.si(2, nb::nico_commonBossAI_home(e.i(29))); }
-void nico_bossAIWalk_0x137b860(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b860u); nb::nico_bossAIWalk(e.i(29)); }
-void nico_CommonBossStart_0x137b8d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137b8d0u); e.si(2, nb::nico_CommonBossStart(e.i(29))); }
-void lift_d1::ps2__SCRGetCollisionTwoBoneRay(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137bb00u); e.si(2, nb::_SCRGetCollisionTwoBoneRay(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(29))); }
-void ps2__SCRGetCollisionTwoBoneRay_0x137bb00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2__SCRGetCollisionTwoBoneRay(m, c, r); }
-void lift_d1::gamecore_sub_0137BEE8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137bee8u); e.si(2, nb::gamecore_sub_0137BEE8(e.i(4), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
-void gamecore_sub_0137BEE8_0x137bee8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0137BEE8(m, c, r); }
-void gamecore_sub_0137C028_0x137c028(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c028u); nb::gamecore_sub_0137C028(e.i(4), e.i(5), e.i(29)); }
-void lift_d1::nico_parentAndScaleSync(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c1d8u); nb::nico_parentAndScaleSync(e.i(29)); }
-void nico_parentAndScaleSync_0x137c1d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_parentAndScaleSync(m, c, r); }
-void a6ad::getDebugDispType(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c2c0u); e.si(2, nb::getDebugDispType()); }
-void getDebugDispType_0x137c2c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDebugDispType(m, c, r); }
-void a6ad::getDebugMotionStop(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c2c8u); e.si(2, nb::getDebugMotionStop()); }
-void getDebugMotionStop_0x137c2c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDebugMotionStop(m, c, r); }
-void a6ad::getDebugScrDataPrintf(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c2d0u); e.si(2, nb::getDebugScrDataPrintf()); }
-void getDebugScrDataPrintf_0x137c2d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDebugScrDataPrintf(m, c, r); }
-void a6ad::getDebugHorseRoute(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c2d8u); e.si(2, nb::getDebugHorseRoute()); }
-void getDebugHorseRoute_0x137c2d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDebugHorseRoute(m, c, r); }
-void a6ad::getDebugHorseBikko(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c2e0u); e.si(2, nb::getDebugHorseBikko()); }
-void getDebugHorseBikko_0x137c2e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDebugHorseBikko(m, c, r); }
-void a6ad::getDebugParentAttrReset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c2e8u); e.si(2, nb::getDebugParentAttrReset()); }
-void getDebugParentAttrReset_0x137c2e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDebugParentAttrReset(m, c, r); }
-void a6ad::getDebugTrigerPrintf(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c2f0u); e.si(2, nb::getDebugTrigerPrintf()); }
-void getDebugTrigerPrintf_0x137c2f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDebugTrigerPrintf(m, c, r); }
-void a6ad::getDebugHorseInsurance(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c2f8u); e.si(2, nb::getDebugHorseInsurance()); }
-void getDebugHorseInsurance_0x137c2f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDebugHorseInsurance(m, c, r); }
-void a6ad::getDebugHorsePathVirtual(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c300u); e.si(2, nb::getDebugHorsePathVirtual()); }
-void getDebugHorsePathVirtual_0x137c300(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDebugHorsePathVirtual(m, c, r); }
-void a6ad::getDebugViewDisp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c308u); e.si(2, nb::getDebugViewDisp()); }
-void getDebugViewDisp_0x137c308(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDebugViewDisp(m, c, r); }
-void lift_d1::GetDebugDispType(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c310u); e.si(2, nb::GetDebugDispType()); }
-void GetDebugDispType_0x137c310(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetDebugDispType(m, c, r); }
-void a6ad::GetDebugMotionStop(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c318u); e.si(2, nb::GetDebugMotionStop()); }
-void GetDebugMotionStop_0x137c318(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetDebugMotionStop(m, c, r); }
-void a6ad::GetDebugScrDataPrintf(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c320u); e.si(2, nb::GetDebugScrDataPrintf()); }
-void GetDebugScrDataPrintf_0x137c320(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetDebugScrDataPrintf(m, c, r); }
-void a6ad::GetDebugViewDisp(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c328u); e.si(2, nb::GetDebugViewDisp()); }
-void GetDebugViewDisp_0x137c328(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GetDebugViewDisp(m, c, r); }
-void lift_d1::ps2__SCRMallocAlign(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x137c330u); e.si(2, nb::_SCRMallocAlign(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
-void ps2__SCRMallocAlign_0x137c330(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2__SCRMallocAlign(m, c, r); }
 #endif
