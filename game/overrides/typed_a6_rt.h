@@ -90,6 +90,9 @@ namespace motion_leaves // motion_leaves.cpp (round NB38)
 namespace decomp_collision
 {
     void collisionPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+}
+namespace coll_leaves // coll_leaves.cpp (round NB39)
+{
     void attributeAdr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 namespace lift_d1

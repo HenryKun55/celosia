@@ -34,10 +34,10 @@ namespace script_class
 {
     lift_d1::LiftFn thisSubThread; // script_class.cpp (NB37)
 }
-namespace decomp_collision
+namespace coll_leaves
 {
-    lift_d1::LiftFn attributeAdrSw;                                        // decomp_collision.cpp
-    bool attributeAdrDirect(uint8_t *, uint32_t id, uint32_t &v0, bool count); // decomp_collision.cpp: attributeAdrD3's step
+    lift_d1::LiftFn attributeAdr;                                   // coll_leaves.cpp (NB39)
+    uint32_t attributeDirect(uint8_t *, uint32_t id, bool count); // coll_leaves.cpp: its lookup
 }
 namespace decomp_leaves
 {
@@ -283,26 +283,22 @@ namespace pf13::d
         return true;
     }
 
-    // ---- GetCollisionDBAttributeAdr (0x1125b30; slot: decomp_collision::attributeAdrSw -> attributeAdrD3) ----------------
-    // d3AttrAddr (the attribute record's address by the id's words); the D-body's count of guest runs goes up as there (the
-    // collision caches' epoch); v0 written (SET_GPR_U32). (Round NB31: no d1native test: the slot's attributeAdrSw has not read it
-    // since NB11, so a declined call ran the same D3 step.)
+    // ---- GetCollisionDBAttributeAdr (0x1125b30; slot: coll_leaves::attributeAdr) ------------------------------------------
+    // coll_leaves::attributeDirect (the attribute record's address by the id's words); the count of guest runs goes up as the
+    // call's (the collision caches' epoch); v0 written (SET_GPR_U32).
     __attribute__((always_inline)) inline bool GetCollisionDBAttributeAdr(uint32_t a0, uint32_t sp, float &r_f0, uint32_t &r_v1, uint32_t ra, uint32_t &ret)
     {
         constexpr uint32_t kT = 0x01125B30u;
         Call k;
-        if (!begin(k, kAttrAdr, kT, &decomp_collision::attributeAdrSw, ra))
+        if (!begin(k, kAttrAdr, kT, &coll_leaves::attributeAdr, ra))
             return false;
         R5900Context *const c = k.c;
         Ps2SetGpr64(c, 4, nb::sx64(a0));
         run<true>(
-            k, kAttrAdr, &decomp_collision::attributeAdrSw, sp,
+            k, kAttrAdr, &coll_leaves::attributeAdr, sp,
             [&]() -> bool
             {
-                uint32_t v0;
-                if (!decomp_collision::attributeAdrDirect(g_ps2gmRdram, a0, v0, !(g.extra != 0 && g.check > 0)))
-                    return false;
-                SET_GPR_U32(c, 2, v0);
+                SET_GPR_U32(c, 2, coll_leaves::attributeDirect(g_ps2gmRdram, a0, !(g.extra != 0 && g.check > 0)));
                 c->pc = k.back;
                 return true;
             },

@@ -31,11 +31,6 @@
 
 #include <cstddef>
 
-namespace decomp_collision
-{
-    bool attributeAdrDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t id);
-}
-
 namespace root_dyn
 {
     using namespace host_kit;
@@ -75,9 +70,8 @@ namespace root_dyn
         // s0 = a1 (the user record); a0 the surface, as the caller left it
         const uint64_t user = t.get(5);
         t.set64(16, user);
-        // round 71: the native lookup straight, no table round trip
-        if (!decomp_collision::attributeAdrDirect(block, c, rt, t.get32(4)))
-            t.call(kGetAttr, 0x010DC81Cu, sp);
+        // (round NB39: round 71's direct lookup is gone: it ran only with round 39's body in the slot, never since D3's)
+        t.call(kGetAttr, 0x010DC81Cu, sp);
         const uint64_t attr = dword(g, t.get32(2));
         const uint64_t kind = attr & (0xF800ull << 20), bits26 = attr & 0x7C000000ull;
         constexpr uint64_t kNoSlide = 0x9000ull << 19, kBits = 0x14000000ull;

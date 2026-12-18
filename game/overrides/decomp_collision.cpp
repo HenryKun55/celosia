@@ -810,17 +810,6 @@ namespace decomp_collision
         return low; // lq v0
     }
 
-    void surfBoundaryEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const G g{rdram, ctx, runtime};
-        const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
-        const uint64_t v0 = surfBoundary(g, GPR_U32(ctx, 4), GPR_U32(ctx, 5), ra, sp);
-        SET_GPR_U64(ctx, 2, v0);
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, sp);
-        returnTo(ctx);
-    }
-
     // ---- ClipCollisionDB (0x111b9f0) ---------------------------------------
     // a0 the result (+0 the id, +8 / +0xc the hit's barycentric u / v, +0x10
     // the hit in the object's space for a skinned surface, +0x30 the kind,
@@ -1131,17 +1120,6 @@ namespace decomp_collision
         SET_GPR_U32(ctx, 6, surface);
         recompiledCall(g.rdram, ctx, g.runtime, kBoundary, ra, sp);
         return GPR_U32(ctx, 2);
-    }
-
-    void indepSurfBoundary(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const G g{rdram, ctx, runtime};
-        const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
-        const uint32_t v0 = boundary(g, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), ra, sp);
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, sp);
-        SET_GPR_U32(ctx, 2, v0);
-        returnTo(ctx);
     }
 
     bool cameraVisibility(const G g, uint32_t id, uint64_t &out);
@@ -2201,30 +2179,6 @@ namespace decomp_collision
         else
             index = g.u32(g.u32(s2 * 4u + chain.records) * 0x40u + chain.faces + 0x3Cu);
         out = chain.attributes + index * 16u;
-        return true;
-    }
-
-    void attributeAdr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const G g{rdram, ctx, runtime};
-        uint32_t v0;
-        attributeAddress(g, GPR_U32(ctx, 4), v0); // (always true since NB11: layoutClass has every kind)
-        SET_GPR_U32(ctx, 2, v0);
-        returnTo(ctx);
-    }
-
-    // Round 71 (SOTC_COLL71): GetCollisionDBAttributeAdr for a native caller
-    // without the table's round trip, while the table holds the native above
-    // (what that call would do: v0 the record; false: make the guest call).
-    bool attributeAdrDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t id)
-    {
-        if (!sotc_decomp::coll71On() || sotc_decomp::guestFunction(runtime, kAttributeAdr) != attributeAdr)
-            return false;
-        const G g{rdram, ctx, runtime};
-        uint32_t v0;
-        if (!attributeAddress(g, id, v0))
-            return false;
-        SET_GPR_U32(ctx, 2, v0);
         return true;
     }
 
@@ -4532,18 +4486,12 @@ namespace decomp_collision
     // Round D2 (the same switch)
     void waterProbeSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void entryModifiedSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void attributeAdrSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void verticesIndepSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void collisionPlaneSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void surfBoundarySw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void indepBoundarySw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void exceptPluralSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 SOTC_DECOMP_FUNCTION(0x0112D590u, ClipCollisionDirectCallBack, decomp_collision::directCallBackSw);
 SOTC_DECOMP_FUNCTION(0x0111B9F0u, ClipCollisionDB, decomp_collision::clipCollisionDBSw);
 D1_ALIAS(0x0111B9F0u, ClipCollisionDB, decomp_collision::clipCollisionDBSw, decomp_collision::clipCollisionDB);
-SOTC_DECOMP_FUNCTION(0x01119248u, getLayoutClassCollisionIndepSurfBoundary, decomp_collision::indepBoundarySw);
-D1_ALIAS(0x01119248u, getLayoutClassCollisionIndepSurfBoundary, decomp_collision::indepBoundarySw, decomp_collision::indepSurfBoundary);
 SOTC_DECOMP_FUNCTION(0x0112BE58u, collisionLeaf, decomp_collision::entry<decomp_collision::leaf>);
 SOTC_DECOMP_FUNCTION(0x0112C498u, collisionLow, decomp_collision::entry<decomp_collision::low>);
 SOTC_DECOMP_FUNCTION(0x0112C610u, collisionHigh, decomp_collision::entry<decomp_collision::high>);
@@ -4553,11 +4501,7 @@ SOTC_DECOMP_FUNCTION(0x010D41E0u, charaSurfaceFilter, decomp_collision::filterEn
 SOTC_DECOMP_FUNCTION(0x01434C00u, gamecoreSurfaceFilter, decomp_collision::filterEntry<2>);
 SOTC_DECOMP_FUNCTION(0x011292B0u, collisionNotKind28Filter, decomp_collision::filterEntry<3>);
 SOTC_DECOMP_FUNCTION(0x014336A0u, pathJudgeFunc, decomp_collision::filterEntry<4>);
-SOTC_DECOMP_FUNCTION(0x011193C8u, GetCollisionDBSurfBoundary, decomp_collision::surfBoundarySw);
-D1_ALIAS(0x011193C8u, GetCollisionDBSurfBoundary, decomp_collision::surfBoundarySw, decomp_collision::surfBoundaryEntry);
 SOTC_DECOMP_FUNCTION(0x01123A58u, CollisionPlaneJudgeCallbackCameraVisibility, decomp_collision::cameraVisibilityEntry);
-SOTC_DECOMP_FUNCTION(0x01125B30u, GetCollisionDBAttributeAdr, decomp_collision::attributeAdrSw);
-D1_ALIAS(0x01125B30u, GetCollisionDBAttributeAdr, decomp_collision::attributeAdrSw, decomp_collision::attributeAdr);
 // Round 39: the camera's segment tests (SOTC_CAMCOLL=0: all recompiled).
 SOTC_DECOMP_FUNCTION(0x0140EE60u, camera_collision_check_direct, decomp_collision::cameraCheckDirect);
 SOTC_DECOMP_FUNCTION(0x011478B8u, EntryModifiedManager, decomp_collision::entryModifiedSw);
@@ -4567,9 +4511,6 @@ D1_ALIAS(0x01114C70u, collisionVerticesIndep, decomp_collision::verticesIndepSw,
 SOTC_DECOMP_FUNCTION(0x0140EFC0u, camera_invisible_collision_check_direct_by_exception_obj, decomp_collision::cameraInvisible);
 SOTC_DECOMP_FUNCTION(0x01123850u, CollisionPlaneJudgeCallbackCameraMove, decomp_collision::filterEntry<5>);
 SOTC_DECOMP_FUNCTION(0x013B54C8u, playerPlaneJudgeFuncCameraFilter, decomp_collision::filterEntry<6>);
-SOTC_DECOMP_FUNCTION(0x011288D0u, CollisionObjectJudgeCallbackExceptPluralObj, decomp_collision::exceptPluralSw);
-namespace decomp_collision { void exceptPluralD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-D1_ALIAS(0x011288D0u, CollisionObjectJudgeCallbackExceptPluralObj, decomp_collision::exceptPluralSw, decomp_collision::exceptPluralD3); // (NB11: the old entry could reach the recompiled code with camcoll off)
 SOTC_DECOMP_FUNCTION(0x01128918u, CollisionObjectJudgeCallbackExceptDescendPluralObj, decomp_collision::objectFilterEntry<1>);
 SOTC_DECOMP_FUNCTION(0x0140FAB8u, gamecore_sub_0140FAB8, decomp_collision::objectFilterEntry<2>);
 SOTC_DECOMP_FUNCTION(0x01434FC0u, gamecore_sub_01434FC0, decomp_collision::objectFilterEntry<3>);
@@ -5681,12 +5622,8 @@ namespace decomp_collision
 namespace decomp_collision
 {
     D1_COUNTER(c_d3Modified, "collision.entryModified");
-    D1_COUNTER(c_d3Attr, "collision.attributeAdr");
     D1_COUNTER(c_d3Vtx, "collision.verticesIndep");
     D1_COUNTER(c_d3Plane, "collision.plane");
-    D1_COUNTER(c_d3SurfB, "collision.surfBoundary");
-    D1_COUNTER(c_d3IndepB, "collision.indepBoundary");
-    D1_COUNTER(c_d3Plural, "collision.exceptPlural");
 
     // What the old helpers leave in the context: f0 / f1, VU0 Q and status (the plane's rsqrt), v0, the runsOf bumps
     // their guest calls / G constructors would make (host epoch only).
@@ -5869,35 +5806,6 @@ namespace decomp_collision
         d3Put(m, slot, d1::vsel(n2, d1::vsub(minus, d1::bc<0>(d)), d1W()));
     }
 
-    // GetCollisionDBAttributeAdr (attributeAddress, computed: its chain cache holds these words).
-    inline bool d3AttrAddr(const d1::Mem &m, uint32_t id, uint32_t &out)
-    {
-        const uint32_t w0 = m.u32(id), w1 = m.u32(id + 4u);
-        uint32_t cls;
-        if (!d3LayoutClass(m, w0, cls))
-            return false;
-        const uint32_t s0 = (w1 >> 24) & 0x7Fu, s2 = w1 & 0x00FFFFFFu;
-        const uint32_t s3 = m.u32(m.u32(cls + 0x184u) + 0x20u);
-        const uint32_t record = m.u32(s3 + 8u) + s0 * 0x90u;
-        uint32_t index;
-        if (static_cast<int32_t>(w1) < 0)
-        {
-            const uint32_t list = m.u32(record + 0x14u);
-            if (d3U8(m, record + 8u) != 0u)
-                index = d3U16(m, s2 * 0x14u + list);
-            else
-                index = m.u32(s2 * 0x34u + list + 0x30u);
-        }
-        else
-            index = m.u32(m.u32(s2 * 4u + m.u32(record + 0x54u)) * 0x40u + m.u32(s3 + 0x18u) + 0x3Cu);
-        out = m.u32(s3 + 0x34u) + index * 16u;
-        return true;
-    }
-
-
-
-
-
     // The leftovers into the context (adapters only).
     void d3PutRegs(R5900Context *ctx, PS2Runtime *runtime, const D3Regs &r)
     {
@@ -5929,34 +5837,6 @@ namespace decomp_collision
         returnTo(ctx);
     }
     void entryModifiedSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { entryModifiedD3(rdram, ctx, runtime); } // (NB11: d1native's read gone)
-
-    // ---- GetCollisionDBAttributeAdr (0x1125b30) -------------------------------------------------------------------------
-    void attributeAdrD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t id = GPR_U32(ctx, 4);
-        uint32_t v0;
-        if (!d2Plain(id, 8u) || !d3AttrAddr(d1::Mem{rdram}, id, v0))
-            return attributeAdr(rdram, ctx, runtime);
-        ++c_d3Attr.n;
-        ++runsOf(runtime); // (the old body's G)
-        SET_GPR_U32(ctx, 2, v0);
-        returnTo(ctx);
-    }
-    void attributeAdrSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { attributeAdrD3(rdram, ctx, runtime); } // (NB11: d1native's read gone)
-    // Round PF13 (pf13_bodies.h, docs/pf13_direct.md): attributeAdrD3's step on a typed argument for the direct calls (the
-    // game thread's: its lane's count; `count` false in PF13's check, whose call as before counts it); false, nothing counted,
-    // where attributeAdrD3 takes the old body.
-    bool attributeAdrDirect(uint8_t *rdram, uint32_t id, uint32_t &v0, bool count)
-    {
-        if (!d2Plain(id, 8u) || !d3AttrAddr(d1::Mem{rdram}, id, v0))
-            return false;
-        if (count)
-        {
-            ++c_d3Attr.n;
-            ++g_guestRuns; // (runsOf(the game thread's runtime))
-        }
-        return true;
-    }
 
     // ---- manager_sub_01114C70 (the vertex fetcher) -----------------------------------------------------------------------
     // v0 as verticesIndepEntry leaves it: 0 for packed / short ids, else out + 8.
@@ -6079,77 +5959,7 @@ namespace decomp_collision
         r.d3SetV0(m.get<uint64_t>(rec & ~0xFu)); // lq v0
         return true;
     }
-    void surfBoundaryD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29), out = GPR_U32(ctx, 4), id = GPR_U32(ctx, 5);
-        if (!d2Plain(out & ~0xFu, 0x10u) || !d2Plain(id, 8u))
-            return surfBoundaryEntry(rdram, ctx, runtime);
-        D3Regs r;
-        if (!d3SurfBoundaryCore(d1::Mem{rdram}, out, id, r))
-            return surfBoundaryEntry(rdram, ctx, runtime); // nothing written
-        ++c_d3SurfB.n;
-        ++runsOf(runtime); // (the old body's G)
-        d3PutRegs(ctx, runtime, r);
-        SET_GPR_U64(ctx, 2, r.v0);
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, sp);
-        returnTo(ctx);
-    }
-    void surfBoundarySw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            surfBoundaryD3(rdram, ctx, runtime);
-        else
-            surfBoundaryEntry(rdram, ctx, runtime);
-    }
-    void indepBoundaryD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29), cls = GPR_U32(ctx, 4);
-        if (!d2Plain(cls, 0x178u))
-            return indepSurfBoundary(rdram, ctx, runtime);
-        const uint32_t b = d3Boundary(d1::Mem{rdram}, cls, GPR_U32(ctx, 5), GPR_U32(ctx, 6));
-        if (b == 0u)
-            return indepSurfBoundary(rdram, ctx, runtime); // nothing written
-        ++c_d3IndepB.n;
-        ++runsOf(runtime); // (the old body's G)
-        SET_GPR_U32(ctx, 31, ra);
-        SET_GPR_U32(ctx, 29, sp);
-        SET_GPR_U32(ctx, 2, b);
-        returnTo(ctx);
-    }
-    void indepBoundarySw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            indepBoundaryD3(rdram, ctx, runtime);
-        else
-            indepSurfBoundary(rdram, ctx, runtime);
-    }
 
-    // ---- CollisionObjectJudgeCallbackExceptPluralObj (0x11288d0) ---------------------------------------------------------
-    uint64_t d3ExceptPlural(const d1::Mem &m, uint32_t object, uint32_t list)
-    {
-        const int32_t n = m.s32(list);
-        for (int32_t i = 0; i < n; ++i)
-            if (m.u32(list + 4u + static_cast<uint32_t>(i) * 4u) == object)
-                return 0u;
-        return 1u;
-    }
-    void exceptPluralD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t list = GPR_U32(ctx, 5);
-        if (!d2Plain(list, 4u))
-        {
-            // (NB11: outside main RAM the same loop on G's slow paths; camcoll's read and the recompiled code gone)
-            const G g{rdram, ctx, runtime};
-            SET_GPR_U64(ctx, 2, exceptPlural(g, GPR_U32(ctx, 4), list));
-            return returnTo(ctx);
-        }
-        ++c_d3Plural.n;
-        ++runsOf(runtime); // (the old body's G)
-        SET_GPR_U64(ctx, 2, d3ExceptPlural(d1::Mem{rdram}, GPR_U32(ctx, 4), list));
-        returnTo(ctx);
-    }
-    void exceptPluralSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { exceptPluralD3(rdram, ctx, runtime); } // (NB11: d1native's read gone)
 }
 
 // ---- Round D3: clipCollisionKeep (0x111c078) and ClipCollisionDB (0x111b9f0), partial -> full ---------------------------

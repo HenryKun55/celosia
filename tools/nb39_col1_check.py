@@ -51,6 +51,9 @@ OLD_REV = '70097c30'  # nb38
 NEWS = ('coll_flush.cpp',)
 NAMES = ('FlushModifiedManager', 'FlushCollisionWorkByWorkStruct', 'FlushCollisionWork')
 NF = len(NAMES)
+# (round NB39's other collision checkers reuse this one's build and main with their own pieces set here)
+TAG = 'col1'
+EXTRA = '%d guest calls (%d error reports), %d cases on the worker lane, %d with a wrapper in the slots'
 
 MUTANTS = {  # (file, text, replacement)
     1: ('coll_flush.cpp', '        if (count == 0)\n        {\n            v0 = 2u;', '        if (count <= 0)\n        {\n            v0 = 2u;'),
@@ -146,6 +149,9 @@ OTHER_STUBS = {
     'lines67.h': '#pragma once\n#include <cstdint>\nnamespace lines67 { enum { kColl = 0 }; inline void touchAs(int, uint32_t, uint32_t) {} inline void prefAs(int, uint32_t) {} }\n',
     'coll115.h': '#pragma once\nnamespace coll115 { struct Params { bool log = false; }; inline const Params &params() { static const Params p; return p; } }\n',
 }
+
+
+EXTRA_FILES = {}
 
 
 def cut(t, a, b, with_b=False):
@@ -578,6 +584,8 @@ def build(tmp, mutant, opt, covflags=False):
     for h in ('ps2_recompiled_stubs.h', 'ps2_syscalls.h', 'ps2_stubs.h', 'runtime/ps2_memory.h', 'runtime/ps2_diag.h'):
         open(os.path.join(inc, h), 'w').write('#pragma once\n')
     open(os.path.join(inc, 'sotc_decomp.h'), 'w').write(SOTC_DECOMP)
+    for h, txt in EXTRA_FILES.items():
+        open(os.path.join(inc, h), 'w').write(txt)
     for h, txt in OTHER_STUBS.items():
         open(os.path.join(inc, h), 'w').write(txt)
     open(os.path.join(inc, 'd1_native.h'), 'w').write(H43.d1_native())
@@ -633,7 +641,7 @@ def main():
                 path = os.path.join(inc, f)
                 show = subprocess.run(['xcrun', 'llvm-cov', 'show', exe, '-instr-profile=' + prof, '-show-branches=count', '-show-expansions', path], capture_output=True, text=True).stdout
                 if os.environ.get('NB34_COVDIR'):
-                    open(os.path.join(os.environ['NB34_COVDIR'], 'col1-' + f + '.cov.txt'), 'w').write(show)
+                    open(os.path.join(os.environ['NB34_COVDIR'], TAG + '-' + f + '.cov.txt'), 'w').write(show)
                 zero, unrun = [], []
                 for l in show.split('\n'):
                     if re.match(r'\s*\|  Branch \(', l) and re.search(r'(True|False): 0\b', l):
@@ -657,9 +665,9 @@ def main():
                 ended += 1
     for k, n in enumerate(NAMES):
         print('  %-34s %6d cases, %d differ' % (n, tot[2 * k], tot[2 * k + 1]))
-    print('%d guest calls (%d error reports), %d cases on the worker lane, %d with a wrapper in the slots' % tuple(tot[2 * NF:2 * NF + 4]))
+    print(EXTRA % tuple(tot[2 * NF:2 * NF + 4]))
     nd = sum(tot[2 * k + 1] for k in range(NF))
-    print('nb39_col1_check%s: %d cases, %d differ' % (' (mutant %d)' % a.mutant if a.mutant else '', sum(tot[2 * k] for k in range(NF)), nd))
+    print('nb39_%s_check%s: %d cases, %d differ' % (TAG, ' (mutant %d)' % a.mutant if a.mutant else '', sum(tot[2 * k] for k in range(NF)), nd))
     if ended < len(outs):
         print('%d of %d jobs died before their RESULT line' % (len(outs) - ended, len(outs)))
         sys.exit(1)
