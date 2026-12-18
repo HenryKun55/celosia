@@ -27,3 +27,34 @@
 013fbbb0 gamecore_sub_013FBBB0    ZL9 VU0: another lane's native owns the runtime slot on mg3 (SOTC_REMADE gb9f::weakPointHit): a ZL native would be dead text
 0140b8b0 gamecore_sub_0140B8B0    ZL9 VU0: another lane's native owns the runtime slot on mg3 (SOTC_REMADE gb8y::attackPoint): a ZL native would be dead text
 014307e8 gamecore_sub_014307E8    ZL9 VU0: another lane's native owns the runtime slot on mg3 (SOTC_REMADE gb6p::passPoint): a ZL native would be dead text
+010bdbf8 InitCharacterObj                             ZL9: differs (run g3: 1 of 1917 compared calls, first: memory differs, synthetic)
+010d1100 manager_sub_010D1100                         ZL9: 0 bad in 10928 compared calls (run g3) but 48 of 60 branch conditions walked
+010d62f8 charrootdyn_HslidecollisionCB                ZL9: differs (run g3: 31 of 7341 compared calls, first: memory differs, synthetic)
+010e4020 charrootdyn_parentpointxzfitstab             ZL9: differs (run g3: 2 of 789 compared calls, first: memory differs, synthetic, injected)
+010e8e90 motrootdyn_startxzfit_from_xz                ZL9: 0 bad in 825 compared calls (run g3) but 9 of 18 branch conditions walked
+010e9a50 manager_sub_010E9A50                         ZL9: 0 bad in 19671 compared calls (run g3) but 35 of 45 branch conditions walked
+010ea718 manager_sub_010EA718                         ZL9: 0 bad in 19763 compared calls (run g3) but 32 of 45 branch conditions walked
+01104368 updateParticleGeo                            ZL9: differs (run g3: 11 of 12201 compared calls, first: vu0 lane differs, synthetic)
+01105938 manager_sub_01105938                         ZL9: differs (run g3: 4 of 5234 compared calls, first: callee order differs, synthetic, injected)
+01108658 updateVolumeShapePQSGeo                      ZL9: differs (run g3: 9 of 13105 compared calls, first: memory differs, synthetic)
+0110beb0 manager_sub_0110BEB0                         ZL9: 0 bad in 9902 compared calls (run g3) but its branch counters were not reported (coverage unknown)
+011214d0 manager_sub_011214D0                         ZL9: 0 bad in 13684 compared calls (run g3) but 6 of 10 branch conditions walked
+01124660 ClipCollisionVariableXZSurfaceCB             ZL9: 0 bad in 18294 compared calls (run g3) but 6 of 11 branch conditions walked
+0112f850 ClipCollisionDirectCallBackObjAryDoubleSide  ZL9: 0 bad in 1391 compared calls (run g3) but 67 of 75 branch conditions walked
+011310f0 ClipCollisionDirectCallBackOneObjDoubleSide  ZL9: 0 bad in 25147 compared calls (run g3) but 3 of 65 branch conditions walked
+013568c8 st_opflow                                    ZL9: cannot be run: run g3 compared 0 calls (550 slow after 3 000 ms)
+01385ba8 nico_pendulumtest                            ZL9: cannot be run: run g3 compared 0 calls (489 slow after 3 000 ms)
+01386770 gamecore_sub_01386770                        ZL9: 0 bad in 6945 compared calls (run g3) but 7 of 13 branch conditions walked
+013a1ab0 memoryCardSaveScript                         ZL9: differs (run g3: 1 of 7334 compared calls, first: callee order differs, synthetic, injected)
+013b9ee8 gamecore_sub_013B9EE8                        ZL9: 0 bad in 5077 compared calls (run g3) but 1 of 4 branch conditions walked
+013d71f8 gamecore_sub_013D71F8                        ZL9: differs (run g3: 202 of 22581 compared calls, first: callee not called by the native differs, synthetic, injected)
+013e73f0 Kite_GetPassageWork                          ZL9: differs (run g3: 24 of 12046 compared calls, first: memory differs, synthetic)
+013fc450 gamecore_sub_013FC450                        ZL9: 0 bad in 23864 compared calls (run g3) but 16 of 26 branch conditions walked
+01406ba8 spriteweaponsight                            ZL9: 0 bad in 6764 compared calls (run g3) but 11 of 14 branch conditions walked
+0107bef8 DEBUG_disp_cylinder_object               ZL9: back to lifted (ZL7 native): with every result compared (run p1, no --read) its f0 differs in 15 510 of 28 391 calls: the native returns the linked draw function's f0 (slot::dyn r_f0) where the generated body returns the f0 it held; its native callers (manager_sub_01161390) pass it on
+0107cb28 DEBUG_disp_sphere_object                 ZL9: back to lifted (ZL7 native): run p1 (every result compared): f0 differs in 28 349 of 28 357 calls (as DEBUG_disp_cylinder_object)
+0107ccf8 DEBUG_disp_box_object                    ZL9: back to lifted (ZL7 native): run p1 (every result compared): f0 differs in 28 339 of 28 345 calls (as DEBUG_disp_cylinder_object)
+011084c0 DebugDispVolumeShapeColor                ZL9: run p1 (every result compared): f0 differs in 13 258 of 21 605 calls (the linked draw call's f0, as DEBUG_disp_*); 0 bad with --read (runs g1 / g3)
+01121f60 DebugDispCollisionFinder                 ZL9: run p1 (every result compared): f0 differs in 1 163 of 22 732 calls (generated 128.0, native 0.5: its last callee's f0)
+010e4590 manager_sub_010E4590                     ZL9: run p1 (every result compared): f0 differs in 12 389 of 16 486 calls (generated 0, native 1.0); 11 of 11 branch conditions walked, 1 vu0-lane difference in run g3
+01120cb8 manager_sub_01120CB8                     ZL9: run p1 (every result compared): 1 of 12 717 calls differs (injected call 24791: iosDlPushLayer's t1, generated 2 native 0; not diagnosed); 12 of 12 branch conditions walked

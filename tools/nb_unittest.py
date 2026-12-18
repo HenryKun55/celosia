@@ -1046,10 +1046,13 @@ static int utFmtArgs(uint32_t target, const InjRec &r)
 {
     if (target != 0x1090ff8u && target != 0x10910b0u && target != 0x1b2920u) return 99;
     const uint32_t f = (uint32_t)r.g[5];
-    if (f < 0x100000u || f >= 0x1F00000u || !g_injMem) return 99;
+    if (f < 0x100000u || f >= 0x1F00000u || !g_injImg) return 99;
+    // (round ZL9: the format as the image holds it: the game's formats are constant text, and NBUT_ARGMEM / CALLEE_MEM / DEEPMEM's plausible
+    // words may land on .data (gamecore_sub_0133D0D0 501: a clobbered format counted a conversion the real text does not have))
+    const uint8_t *M = g_injImg;
     int n = 0;
-    for (uint32_t i = 0; i < 512 && g_injMem[f + i]; ++i)
-        if (g_injMem[f + i] == '%') { if (g_injMem[f + i + 1] == '%') ++i; else ++n; }
+    for (uint32_t i = 0; i < 512 && M[f + i]; ++i)
+        if (M[f + i] == '%') { if (M[f + i + 1] == '%') ++i; else ++n; }
     return n;
 }
 static R5900Context *utInjCheck(uint32_t target, const int16_t *L, const uint64_t *V, int n, R5900Context *c, bool vu, const int16_t *outs)
