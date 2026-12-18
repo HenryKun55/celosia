@@ -3420,9 +3420,9 @@ A9_EXT = [
     (0x1BC308, 'GetQuaternionByAxisDirZY', 'a9x::axisDirZY', [('g', 4, _U), ('g', 5, _U), ('g', 6, _U)], 'float', 32,
      set(), set(), set(), '::decomp_quat::axisDirZY'),
     # iosGetSinCosf(out, x): (sin, cos, 0, 0) at out (masked to 16)
-    (0x1BDDB0, 'iosGetSinCosf', 'a9x::sinCos', [('g', 4, _U), ('f', 12)], 'void', 32, set(), set(), set(), '::decomp_math::getSinCos'),
+    (0x1BDDB0, 'iosGetSinCosf', 'a9x::sinCos', [('g', 4, _U), ('f', 12)], 'void', 32, set(), set(), set(), '::math_leaves::sinCos'),
     # iosGetACosfExact(x): f0
-    (0x1BE388, 'iosGetACosfExact', 'a9x::acosExact', [('f', 12)], 'float', 32, set(), set(), set(), '::decomp_libm::acosExact'),
+    (0x1BE388, 'iosGetACosfExact', 'a9x::acosExact', [('f', 12)], 'float', 32, set(), set(), set(), '::math_leaves::acosExact'),
     # iosGetATan2fExact(y, x): f0
     (0x1BE458, 'iosGetATan2fExact', 'a9x::atan2Exact', [('f', 12), ('f', 13)], 'float', 32, set(), set(), set(), '::decomp_quat::atan2Exact'),
     # GetMatrixFromQuatPos(out, qp): the 4x4 matrix at out, v0 = qp + 0x10 (sign-extended, the upper half kept)

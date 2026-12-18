@@ -49,7 +49,7 @@ namespace a9x
         stq(ram, q0, q);
         return c;
     }
-    // iosGetSinCosf (decomp_math::getSinCos -> char122::quat::sinCos)
+    // iosGetSinCosf (math_leaves::sinCos: char122::quat::sinCosCore)
     inline void sinCos(uint8_t *ram, PS2Runtime *, uint32_t out, float x)
     {
         float r[4];
@@ -57,7 +57,7 @@ namespace a9x
             return a9::outside(3);
         std::memcpy(ram + ((out & ~0xFu) & PS2_RAM_MASK), r, 16);
     }
-    // iosGetACosfExact (decomp_libm::acosExact -> char122::quat::acos, exact)
+    // iosGetACosfExact (math_leaves::acosExact: char122::quat::acosCore)
     inline float acosExact(uint8_t *, PS2Runtime *, float x) { return char122::quat::acosCore(x); }
     // iosGetATan2fExact (decomp_quat::atan2Exact -> char122::quat::atan2Exact)
     inline float atan2Exact(uint8_t *, PS2Runtime *, float y, float x) { return char122::quat::atan2ExactCore(y, x); }

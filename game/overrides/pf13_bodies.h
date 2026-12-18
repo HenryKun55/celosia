@@ -23,12 +23,12 @@ namespace dc2
 {
     lift_d1::LiftFn entryCharacterClassSw; // dc2_chara.cpp
 }
-namespace decomp_math
+namespace math_leaves
 {
     template <bool Cos>
-    void sinOrCosSw(uint8_t *, R5900Context *, PS2Runtime *); // decomp_math.cpp
+    void sinOrCos(uint8_t *, R5900Context *, PS2Runtime *); // math_leaves.cpp
     template <bool Cos>
-    void sinOrCosDirect(uint8_t *, R5900Context *); // decomp_math.cpp: sinOrCosD1
+    void sinOrCosDirect(uint8_t *, R5900Context *); // math_leaves.cpp: the same body
 }
 namespace script_class
 {
@@ -223,7 +223,7 @@ namespace pf13::d
         return true;
     }
 
-    // ---- iosGetSinf (0x1bdf00) / iosGetCosf (0x1be020); slot: decomp_math::sinOrCosSw<Cos> -> sinOrCosD1<Cos> -------------
+    // ---- iosGetSinf (0x1bdf00) / iosGetCosf (0x1be020); slot: math_leaves::sinOrCos<Cos> ----------------------------------------
     // The D-body itself (it reads the registers the original reads: f1-f5, f12, at, t0's upper words, vf18 / vf19, and writes
     // what it leaves: f0-f5, f12, vf15 / 16 / 18 / 19, fcr31's C, v0, at, a3, t0); its returnTo reads ra, which on the leaf
     // fast side still holds the caller's, so pc is set to the return address after it.
@@ -233,17 +233,15 @@ namespace pf13::d
         constexpr uint32_t kT = Cos ? 0x001BE020u : 0x001BDF00u;
         constexpr Sw kS = Cos ? kCos : kSin;
         Call k;
-        if (!begin(k, kS, kT, &decomp_math::sinOrCosSw<Cos>, ra))
+        if (!begin(k, kS, kT, &math_leaves::sinOrCos<Cos>, ra))
             return false;
         R5900Context *const c = k.c;
         c->f[12] = f12;
         run<true>(
-            k, kS, &decomp_math::sinOrCosSw<Cos>, static_cast<uint32_t>(k.sp0),
+            k, kS, &math_leaves::sinOrCos<Cos>, static_cast<uint32_t>(k.sp0),
             [&]() -> bool
             {
-                if (!d1::on())
-                    return false;
-                decomp_math::sinOrCosDirect<Cos>(g_ps2gmRdram, c);
+                math_leaves::sinOrCosDirect<Cos>(g_ps2gmRdram, c);
                 c->pc = k.back;
                 return true;
             },
