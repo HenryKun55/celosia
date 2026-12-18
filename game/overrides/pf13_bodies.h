@@ -417,11 +417,8 @@ namespace pf13::d
     {
         Sw s;
         Fn known;
-        if (target == 0x01166FF0u)
-        {
-            s = kLetterSend;
-            known = &lift_d1::manager_sub_01166FF0;
-        }
+        if (target == 0x01166FF0u) // (round ZL11: its native is returned, docs/zl11_returned.txt: the table's call, as before PF13)
+            return false;
         else if (target == 0x01165820u)
         {
             s = kLetterRecv;
@@ -438,13 +435,6 @@ namespace pf13::d
         Ps2SetGpr64(c, 8, nb::sx64(t0)); Ps2SetGpr64(c, 9, nb::sx64(t1)); Ps2SetGpr64(c, 10, nb::sx64(t2)); Ps2SetGpr64(c, 11, nb::sx64(t3));
         c->f[12] = f12; c->f[13] = f13; c->f[14] = f14; c->f[15] = f15; c->f[16] = f16; c->f[17] = f17; c->f[18] = f18; c->f[19] = f19;
         Ps2SetGpr64(c, 25, nb::sx64(target));
-        if (s == kLetterSend)
-        {
-            // lift_d1::manager_sub_01166FF0: e.si(2, nb::manager_sub_01166FF0(e.i(5), e.i(29)))
-            const uint8_t regs[1] = {5};
-            const uint32_t args[1] = {a1};
-            return dynEntry<false>(k, s, known, sp, r_f0, ret, regs, args, 1, [&](float &) { return nb::manager_sub_01166FF0(a1, sp); });
-        }
         // lift_d1::manager_sub_01165820: e.si(2, nb::manager_sub_01165820(e.i(4), e.i(5), e.i(29)))
         const uint8_t regs[2] = {4, 5};
         const uint32_t args[2] = {a0, a1};

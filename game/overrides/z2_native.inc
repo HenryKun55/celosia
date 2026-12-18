@@ -1231,49 +1231,10 @@ inline RetVF GAMEUTIL_is_nearly_equal_zero(float f12, float f13)
     return RetVF{(uint64_t)v0, f0};
 }
 
-// GAMEUTIL_get_answer_of_2jihouteishiki (0x107ee48): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S2635, a1: S2636
+// GAMEUTIL_get_answer_of_2jihouteishiki (0x107ee48): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::GAMEUTIL_get_answer_of_2jihouteishiki, the function table's call, with the typed text's signature
 inline RetVF GAMEUTIL_get_answer_of_2jihouteishiki(S2635 a0, S2636 a1, float f12, float f13, float f14)
 {
-    uint32_t at = 0;
-    uint32_t v0 = 0;
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    bool fcc = false;
-    at = 0x40800000u;
-    f0 = z2f::flt(at);
-    f1 = pf::mul(f13, f13);
-    f2 = z2f::flt(0u);
-    f0 = pf::mul(f12, f0);
-    f0 = pf::mul(f0, f14);
-    f3 = pf::subFinite(f1, f0);
-    fcc = pf::lt(f3, f2);
-    {
-        const bool c = !fcc;
-        v0 = 1u;
-        if (!c)
-        {
-            v0 = 0u;
-        }
-    }
-    f3 = pf::sqrtq(f3);
-    f0 = (-(float)(f13));
-    f2 = pf::add(f12, f12);
-    f1 = pf::sub(f3, f13);
-    f0 = pf::sub(f0, f3);
-    f1 = pf::divq(f1, f2);
-    f0 = pf::divq(f0, f2);
-    a0.f32_0000(f1);
-    a1.f32_0000(f0);
-    f1 = a0.f32_0000();
-    fcc = pf::lt(f1, f0);
-    if (fcc)
-    {
-        a0.f32_0000(f0);
-        a1.f32_0000(f1);
-    }
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    nb::zl11r::GAMEUTIL_get_answer_of_2jihouteishiki(a0.a, a1.a, f12, f13, f14); return RetVF{0, 0.0f};
 }
 
 // GAMEUTIL_get_new_velocity_by_brake_abs (0x107fb30): nb1: the native nb::GAMEUTIL_get_new_velocity_by_brake_abs with the typed text's signature
@@ -1300,20 +1261,10 @@ inline float GAMEUTIL_convert_from_lw_to_game_coord(S2746 a0)
     nb::GAMEUTIL_convert_from_lw_to_game_coord(a0.a); return 0.0f;
 }
 
-// GAMEUTIL_get_difference_pitch_and_pitch (0x1080b08): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_get_difference_pitch_and_pitch (0x1080b08): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::GAMEUTIL_get_difference_pitch_and_pitch, the function table's call, with the typed text's signature
 inline float GAMEUTIL_get_difference_pitch_and_pitch(float f12, float f13)
 {
-    float f0 = 0.0f;
-    bool fcc = false;
-    f13 = pf::sub(f13, f12);
-    f0 = z2f::flt(0u);
-    fcc = pf::lt(f13, f0);
-    if (fcc)
-    {
-        f13 = (-(float)(f13));
-    }
-    f0 = ((float)(f13));
-    return f0;
+    const float r0 = nb::zl11r::GAMEUTIL_get_difference_pitch_and_pitch(f12, f13); return r0;
 }
 
 // GAMEUTIL_get_move_radi_from_yaw1_to_yaw2 (0x1080b28): nb1: the native nb::GAMEUTIL_get_move_radi_from_yaw1_to_yaw2 with the typed text's signature
@@ -1352,43 +1303,10 @@ inline float GAMEUTIL_get_dist_ratio(float f12, float f13, float f14)
     const float r0 = nb::GAMEUTIL_get_dist_ratio(f12, f13, f14); return r0;
 }
 
-// GAMEUTIL_get_interp_value (0x1083828): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// GAMEUTIL_get_interp_value (0x1083828): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::GAMEUTIL_get_interp_value, the function table's call, with the typed text's signature
 inline float GAMEUTIL_get_interp_value(float f12, float f13, float f14)
 {
-    uint32_t at = 0;
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    bool fcc = false;
-    bool df_at = false;
-    f0 = z2f::flt(0u);
-    fcc = pf::le(f14, f0);
-    {
-        const bool c = fcc;
-        f0 = ((float)(f13));
-        if (!c)
-        {
-            at = 0x3F800000u;
-            df_at = true;
-            f1 = z2f::flt(at);
-            fcc = pf::le(f1, f14);
-            {
-                const bool c = fcc;
-                f0 = ((float)(f12));
-                if (!c)
-                {
-                    fcc = pf::eq(f12, f13);
-                    if (!fcc)
-                    {
-                        f0 = pf::sub(f1, f14);
-                        f1 = pf::mul(f14, f12);
-                        f0 = pf::mul(f0, f13);
-                        f0 = pf::addFinite(f1, f0);
-                    }
-                }
-            }
-        }
-    }
-    return f0;
+    const float r0 = nb::zl11r::GAMEUTIL_get_interp_value(f12, f13, f14); return r0;
 }
 
 // GAMEUTIL_forward_timer_still_one_ratio_time_interp_ratio_cntrl (0x10842d0): nb1: the native nb::GAMEUTIL_forward_timer_still_one_ratio_time_interp_ratio_cntrl with the typed text's signature
@@ -1650,33 +1568,10 @@ inline uint32_t fogSetFogColorMulRatio(float f12)
     nb::fogSetFogColorMulRatio(f12); return (uint32_t)0;
 }
 
-// getFogFactor1 (0x1089bb0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// getFogFactor1 (0x1089bb0): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::getFogFactor1, the function table's call, with the typed text's signature
 inline RetVF getFogFactor1()
 {
-    uint32_t v0 = 0;
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    float f5 = 0.0f;
-    bool fcc = false;
-    v0 = g::a_01210000;
-    v0 = v0 + 0x47D8u;
-    f2 = g::f32_012147e4();
-    f3 = g::f32_012147e8();
-    f1 = g::f32_012147e0();
-    f4 = g::f32_012147dc();
-    f0 = pf::sub(f3, f2);
-    f3 = pf::add(f3, f2);
-    f5 = g::f32_012147ec();
-    f2 = pf::add(f1, f4);
-    f1 = pf::sub(f1, f4);
-    f0 = ((float)(f0) * (float)(f2));
-    f0 = pf::divq(f0, f1);
-    f0 = pf::addFinite(f0, f3);
-    f0 = pf::mul(f0, f5);
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    const float r0 = nb::zl11r::getFogFactor1(); return RetVF{0, r0};
 }
 
 // setFadeColor (0x108b970): nb1: the native nb::setFadeColor with the typed text's signature
@@ -3700,73 +3595,10 @@ inline uint32_t PauseSeamlessStageManager(uint64_t a0)
     nb::PauseSeamlessStageManager((uint32_t)a0); return (uint32_t)0;
 }
 
-// getStageIDWithOffset (0x135e280): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set); views a0: S7242, a1: S7243, a2: S7244, a3: S7245, t0: S7246
+// getStageIDWithOffset (0x135e280): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::getStageIDWithOffset, the function table's call, with the typed text's signature
 inline RetVF getStageIDWithOffset(S7242 a0, S7243 a1, S7244 a2, S7245 a3, S7246 t0)
 {
-    uint32_t v0 = 0;
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    float f5 = 0.0f;
-    float f6 = 0.0f;
-    float f7 = 0.0f;
-    bool fcc = false;
-    f1 = a0.f32_0000();
-    v0 = g::a_01460000;
-    v0 = v0 + 0x5E80u;
-    f2 = a0.f32_0008();
-    f7 = g::f32_01465eb8();
-    {
-        int32_t tmp;
-        std::memcpy(&tmp, &f7, sizeof(tmp));
-        f7 = ((float)(int32_t)(tmp));
-    }
-    f3 = g::f32_01465ec4();
-    f6 = g::f32_01465ebc();
-    {
-        int32_t tmp;
-        std::memcpy(&tmp, &f6, sizeof(tmp));
-        f6 = ((float)(int32_t)(tmp));
-    }
-    f5 = g::f32_01465ed0();
-    f1 = (-(float)(f1));
-    f0 = g::f32_01465ec0();
-    f4 = g::f32_01465ed4();
-    f0 = pf::mul(f0, f7);
-    f2 = pf::sub(f2, f4);
-    f1 = pf::sub(f1, f5);
-    f3 = pf::mul(f3, f6);
-    f1 = pf::divq(f1, f0);
-    f2 = pf::divq(f2, f3);
-    {
-        int32_t tmp = pf::cvtw(f1);
-        std::memcpy(&f0, &tmp, sizeof(tmp));
-    }
-    a1.f32_0000(f0);
-    {
-        int32_t tmp = pf::cvtw(f2);
-        std::memcpy(&f0, &tmp, sizeof(tmp));
-    }
-    a2.f32_0000(f0);
-    f0 = a1.f32_0000();
-    {
-        int32_t tmp;
-        std::memcpy(&tmp, &f0, sizeof(tmp));
-        f0 = ((float)(int32_t)(tmp));
-    }
-    f1 = pf::sub(f1, f0);
-    a3.f32_0000(f1);
-    f0 = a2.f32_0000();
-    {
-        int32_t tmp;
-        std::memcpy(&tmp, &f0, sizeof(tmp));
-        f0 = ((float)(int32_t)(tmp));
-    }
-    f2 = pf::sub(f2, f0);
-    t0.f32_0000(f2);
-    return RetVF{(uint64_t)z2f::sx64(v0), f0};
+    nb::zl11r::getStageIDWithOffset(a0.a, a1.a, a2.a, a3.a, t0.a); return RetVF{0, 0.0f};
 }
 
 // isSeamlessStage (0x135e608): nb1: the native nb::isSeamlessStage with the typed text's signature
@@ -4176,56 +4008,10 @@ inline float AI_GetAccelC3(float f12, float f13, float f14, float f15, float f16
     const float r0 = nb::AI_GetAccelC3(f12, f13, f14, f15, f16, f17); return r0;
 }
 
-// AI_GetTimeFromAccelC3 (0x13d4540): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// AI_GetTimeFromAccelC3 (0x13d4540): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::AI_GetTimeFromAccelC3, the function table's call, with the typed text's signature
 inline float AI_GetTimeFromAccelC3(float f12, float f13, float f14, float f15)
 {
-    uint32_t at = 0;
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    bool fcc = false;
-    at = 0x3DCC0000u;
-    at = at | 0xCCCCu;
-    f0 = z2f::flt(at);
-    fcc = pf::lt(f15, f0);
-    {
-        const bool c = !fcc;
-        f13 = pf::add(f13, f12);
-        if (!c)
-        {
-            f15 = ((float)(f0));
-        }
-    }
-    f1 = z2f::flt(0u);
-    fcc = pf::lt(f14, f1);
-    {
-        const bool c = !fcc;
-        f0 = ((float)(f1));
-        if (!c)
-        {
-            f14 = (-(float)(f14));
-        }
-    }
-    at = 0x41100000u;
-    f2 = z2f::flt(at);
-    at = 0x41400000u;
-    f1 = z2f::flt(at);
-    f2 = pf::mul(f13, f2);
-    f1 = pf::mul(f15, f1);
-    f2 = pf::mul(f2, f13);
-    f1 = pf::mul(f1, f14);
-    f2 = pf::addFinite(f2, f1);
-    fcc = pf::lt(f2, f0);
-    if (!fcc)
-    {
-        f1 = pf::sqrtq(f2);
-        at = 0xC0400000u;
-        f0 = z2f::flt(at);
-        f0 = pf::mul(f13, f0);
-        f0 = pf::addFinite(f0, f1);
-        f0 = pf::divq(f0, f15);
-    }
-    return f0;
+    const float r0 = nb::zl11r::AI_GetTimeFromAccelC3(f12, f13, f14, f15); return r0;
 }
 
 // AI_GetVelocity3 (0x13d45f0): nb1: the native nb::AI_GetVelocity3 with the typed text's signature
@@ -4523,21 +4309,10 @@ inline float CAM_get_interp_slope_pitch_ofst(S8575 a0)
     const float r0 = nb::CAM_get_interp_slope_pitch_ofst(a0.a); return r0;
 }
 
-// gamecore_sub_014144D0 (0x14144d0): native of the A1 typed body (tools/z3b_rewrite.py, round Z2's set)
+// gamecore_sub_014144D0 (0x14144d0): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::gamecore_sub_014144D0, the function table's call, with the typed text's signature
 inline float gamecore_sub_014144D0(float f12, float f13, float f14)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    bool fcc = false;
-    f12 = pf::sub(f12, f13);
-    f1 = z2f::flt(0u);
-    fcc = pf::lt(f12, f1);
-    if (fcc)
-    {
-        f12 = ((float)(f1));
-    }
-    f0 = pf::mul(f14, f12);
-    return f0;
+    const float r0 = nb::zl11r::gamecore_sub_014144D0(f12, f13, f14); return r0;
 }
 
 // get_attr_camera_target_lost_angle (0x1414e60): nb1: the native nb::get_attr_camera_target_lost_angle with the typed text's signature
@@ -19671,86 +19446,10 @@ inline uint64_t iosGsResetCRTC(uint64_t *xo)
     __builtin_unreachable();
 }
 
-// GAMEUTIL_increase_yaw (0x1080310): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)
+// GAMEUTIL_increase_yaw (0x1080310): ZL11: its native is returned (docs/zl11_returned.txt): nb::zl11r::GAMEUTIL_increase_yaw, the function table's call, with the typed text's signature
 inline RetVF GAMEUTIL_increase_yaw(uint64_t a0, float f3, float f12, float f13, uint64_t *xo)
 {
-    float f0 = 0.0f;
-    float f1 = 0.0f;
-    float f2 = 0.0f;
-    uint32_t at = 0;
-    uint64_t v0 = 0;
-    uint64_t v1 = 0;
-    uint64_t s0 = 0;
-    bool fcc = false;
-    bool a3xw2 = false;
-    f0 = 0.0f;
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    fcc = pf::lt(f13, f0);
-    (v1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    at = 0x38D10000u;
-    at = at | 0xB717u;
-    {
-        uint32_t bits = z2f::opq(at);
-        std::memcpy(&f1, &bits, sizeof(bits));
-    }
-    {
-        const bool c = !fcc;
-        f2 = ((float)(f12));
-        if (!c)
-        {
-            f0 = (-(float)(f13));
-            fcc = pf::le(f0, f1);
-            if (fcc)
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-                goto L_1080368;
-            }
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-        else
-        {
-            fcc = pf::le(f13, f1);
-            if (!fcc)
-            {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            }
-            else
-            {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-            }
-        }
-    }
-L_1080368:;
-    if (!((int64_t)v0 != 0))
-    {
-        {
-            f12 = pf::add(f12, f13);
-            uint64_t a7c[3] = {0u, (uint64_t)z2f::bits(f3), v0};
-            f0 = manager_sub_01082BD8_x7(f12, a7c);
-            f1 = z2f::flt((uint32_t)a7c[0]);
-            f3 = z2f::flt((uint32_t)a7c[1]);
-            v0 = a7c[2];
-            a3xw2 = true;
-        }
-        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)Z2_ADD32(0u, 1))));
-        f2 = ((float)(f0));
-    }
-    if ((int64_t)s0 != 0)
-    {
-        S2583{(uint32_t)s0}.u32_0000((uint32_t)v1);
-    }
-    f0 = ((float)(f2));
-    if (xo)
-    {
-        xo[0] = z2f::bits(f1);
-        xo[1] = z2f::bits(f2);
-        if (a3xw2)
-        {
-            xo[2] = z2f::bits(f3);
-        }
-    }
-    return RetVF{(uint64_t)v0, f0};
-    __builtin_unreachable();
+    const float r0 = nb::zl11r::GAMEUTIL_increase_yaw((uint32_t)a0, f12, f13); /* xo: 0=f1 1=f2 2=f3 */ if (xo) { xo[0] = 0u; xo[1] = 0u; xo[2] = z2f::bits(f3); } return RetVF{0, r0};
 }
 
 // effectReset (0x1088b20): native of the A7 typed body (tools/z3b_rewrite.py, round Z3b)

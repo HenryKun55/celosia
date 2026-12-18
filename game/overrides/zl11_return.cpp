@@ -703,3 +703,22 @@ void gamecore_sub_014499A0(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::gamec
 void initScriptDataSystem(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::initScriptDataSystem_0x14531f0(m, c, r); } // 0x014531f0
 void SCRConditionUnderWaterByBoneForHorse(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::SCRConditionUnderWaterByBoneForHorse_0x14594e0(m, c, r); } // 0x014594e0
 }
+
+#include "nb_host.h"
+#include "zl11_return.h"
+
+namespace nb
+{
+namespace zl11r
+{
+void GAMEUTIL_get_answer_of_2jihouteishiki(uint32_t a0, uint32_t a1, float f12, float f13, float f14) { Slot c; c.i(4, a0); c.i(5, a1); c.f(12, f12); c.f(13, f13); c.f(14, f14); c.run(0x107ee48u, ((uint32_t)c.sp0 - 0x800u) & ~15u, 0); }
+float GAMEUTIL_get_difference_pitch_and_pitch(float f12, float f13) { Slot c; c.f(12, f12); c.f(13, f13); c.run(0x1080b08u, ((uint32_t)c.sp0 - 0x800u) & ~15u, 0); return c.f(0); }
+float GAMEUTIL_get_interp_value(float f12, float f13, float f14) { Slot c; c.f(12, f12); c.f(13, f13); c.f(14, f14); c.run(0x1083828u, ((uint32_t)c.sp0 - 0x800u) & ~15u, 0); return c.f(0); }
+float getFogFactor1() { Slot c;  c.run(0x1089bb0u, ((uint32_t)c.sp0 - 0x800u) & ~15u, 0); return c.f(0); }
+void getStageIDWithOffset(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0) { Slot c; c.i(4, a0); c.i(5, a1); c.i(6, a2); c.i(7, a3); c.i(8, t0); c.run(0x135e280u, ((uint32_t)c.sp0 - 0x800u) & ~15u, 0); }
+float AI_GetTimeFromAccelC3(float f12, float f13, float f14, float f15) { Slot c; c.f(12, f12); c.f(13, f13); c.f(14, f14); c.f(15, f15); c.run(0x13d4540u, ((uint32_t)c.sp0 - 0x800u) & ~15u, 0); return c.f(0); }
+float gamecore_sub_014144D0(float f12, float f13, float f14) { Slot c; c.f(12, f12); c.f(13, f13); c.f(14, f14); c.run(0x14144d0u, ((uint32_t)c.sp0 - 0x800u) & ~15u, 0); return c.f(0); }
+float GAMEUTIL_increase_yaw(uint32_t a0, float f12, float f13) { Slot c; c.i(4, a0); c.f(12, f12); c.f(13, f13); c.run(0x1080310u, ((uint32_t)c.sp0 - 0x800u) & ~15u, 0); return c.f(0); }
+float GetGeometryPointerWithCollisionDBDataGlobalPoint(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp) { Slot c; c.i(4, a0); c.i(5, a1); c.i(6, a2); c.run(0x111b410u, sp, 0); return c.f(0); }
+}
+}

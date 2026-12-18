@@ -41,6 +41,31 @@ o += ['', 'namespace lift_d1', '{']
 for a, n, h, g in fw:
     o.append('void %s(uint8_t *m, R5900Context *c, PS2Runtime *r) { ::%s(m, c, r); } // 0x%s' % (h.split('::')[1], g, a))
 o.append('}')
+# The Z2 / A8 typed texts' forwards to returned natives (zl11_return.h): the guest function through the table. No sp of the caller's:
+# below its native frame (which lives under the thread's sp), as tools/zl11/z2cslot.py's.
+SL = [('void', 'GAMEUTIL_get_answer_of_2jihouteishiki', 'uint32_t a0, uint32_t a1, float f12, float f13, float f14', 0x107ee48),
+      ('float', 'GAMEUTIL_get_difference_pitch_and_pitch', 'float f12, float f13', 0x1080b08),
+      ('float', 'GAMEUTIL_get_interp_value', 'float f12, float f13, float f14', 0x1083828),
+      ('float', 'getFogFactor1', '', 0x1089bb0),
+      ('void', 'getStageIDWithOffset', 'uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0', 0x135e280),
+      ('float', 'AI_GetTimeFromAccelC3', 'float f12, float f13, float f14, float f15', 0x13d4540),
+      ('float', 'gamecore_sub_014144D0', 'float f12, float f13, float f14', 0x14144d0),
+      ('float', 'GAMEUTIL_increase_yaw', 'uint32_t a0, float f12, float f13', 0x1080310),
+      ('float', 'GetGeometryPointerWithCollisionDBDataGlobalPoint', 'uint32_t a0, uint32_t a1, uint32_t a2, uint32_t sp', 0x111b410)]
+REG = {'a0': 4, 'a1': 5, 'a2': 6, 'a3': 7, 't0': 8}
+o += ['', '#include "nb_host.h"', '#include "zl11_return.h"', '', 'namespace nb', '{', 'namespace zl11r', '{']
+for rt, n, ps, a in SL:
+    st, sp = [], '((uint32_t)c.sp0 - 0x800u) & ~15u'
+    for q in [x.strip() for x in ps.split(',') if x.strip()]:
+        v = q.split()[-1]
+        if v == 'sp':
+            sp = 'sp'
+        elif v in REG:
+            st.append('c.i(%d, %s);' % (REG[v], v))
+        else:
+            st.append('c.f(%s, %s);' % (v[1:], v))
+    o.append('%s %s(%s) { Slot c; %s c.run(0x%xu, %s, 0);%s }' % (rt, n, ps, ' '.join(st), a, sp, ' return c.f(0);' if rt == 'float' else ''))
+o += ['}', '}']
 open('game/overrides/zl11_return.cpp', 'w').write('\n'.join(o) + '\n')
 for a in gone:
     print('%s %-44s %s' % (a, old[a][0], verd.get(a, 'cascade') if verd.get(a) in ('real-BAD', 'not-compared') else 'cascade (%s)' % verd.get(a, 'not a target')))
