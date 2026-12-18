@@ -59,8 +59,8 @@ NF = len(FILES)
 MUTANTS = {  # (file, text, replacement)
     1: (0, '        uint32_t s0 = g.byte(static_cast<uint32_t>(recR) + 7u);', '        uint32_t s0 = g.byte(static_cast<uint32_t>(recR) + 6u);'),
     2: (0, '        if (g.byte(g.word(w.db(cls) + 8u) + s0 * 0x90u + 8u) != 0u)', '        if (g.byte(g.word(w.db(cls) + 8u) + s0 * 0x90u + 9u) != 0u)'),
-    3: (0, '                    const bool linked = (h & 0x8000u) == 0u;', '                    const bool linked = (h & 0x4000u) == 0u;'),
-    4: (0, '                        fr->linked.id = g.half(s3 + 2u) | 0x80000000u;', '                        fr->linked.id = g.half(s3 + 2u);'),
+    3: (0, '                else if ((h & 0x8000u) == 0u)', '                else if ((h & 0x4000u) == 0u)'),
+    4: (0, '                    fr->linked.id = g.half(s3 + 2u) | 0x80000000u;', '                    fr->linked.id = g.half(s3 + 2u);'),
     # (the first 5, the s1 register left unset after a zero link naming no surface, was equivalent: s1 is set again before any
     #  call and reloaded at the exit; the old body's read was dropped as dead and the mutant replaced)
     5: (0, '                            o->id = lid;\n                            o->link = g.half(v1) & 0x7FFFu;', '                            o->id = lid & 0x7FFFFFFFu;\n                            o->link = g.half(v1) & 0x7FFFu;'),
