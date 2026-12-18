@@ -4519,163 +4519,7 @@ namespace decomp_collision
         returnTo(ctx);
     }
 
-    // (Round CW1: the work FlushCollisionWorkByWorkStruct is flushing on the game thread; 0: a list flushed alone.)
-    uint32_t g_flushingWork = 0;
-    // ---- FlushModifiedManager (0x1147798), round 11 ---------------------------
-    // a0: a cache's modified list (+0 the count, +8 the flags base, +0xc the
-    // index size 1 / 2 / 4, +0x10 the indices): each listed flag byte
-    // cleared, the count zeroed. Another size (an error report): as the
-    // original, iosJumpRecoverPoint(0x1195960) as a guest call, then the
-    // count zeroed (round NB11; the recompiled code is gone). v0 as the
-    // original leaves it (the last index, or the size test's value when the
-    // list is empty).
-    void flushModified(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const G g{rdram, ctx, runtime};
-        const uint32_t m = GPR_U32(ctx, 4);
-        if (g_flushingWork == 0u)
-            cw1::flushedAll(); // (not from an object's flush: InitCollisionWork's, another model in this work)
-        const int32_t count = static_cast<int32_t>(g.u32(m));
-        if (count == 0)
-        {
-            SET_GPR_U64(ctx, 2, 2u);
-            return returnTo(ctx);
-        }
-        const uint32_t size = g.u32(m + 0xCu);
-        if (size != 1u && size != 2u && size != 4u)
-        {
-            const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
-            call(g, 0x001B3410u, 0x011478A0u, sp - 0x10u, {0x01195960u}); // iosJumpRecoverPoint (v0 as it leaves it)
-            g.put32(m, 0u);
-            SET_GPR_U32(ctx, 31, ra);
-            SET_GPR_U32(ctx, 29, sp);
-            return returnTo(ctx);
-        }
-        uint64_t v0 = size == 4u ? 4u : 1u;
-        uint32_t at = g.u32(m + 0x10u);
-        for (int32_t i = 0; i < count; ++i, at += size)
-        {
-            const uint32_t index = size == 1u ? g.u8(at) : (size == 2u ? g.u16(at) : g.u32(at));
-            v0 = size == 4u ? static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(index))) : index;
-            const uint32_t flag = g.u32(m + 8u) + index;
-            if (G::plain(flag, 1u))
-                rdram[flag] = 0u;
-            else
-                WRITE8(flag, 0u);
-        }
-        g.put32(m, 0u);
-        SET_GPR_U64(ctx, 2, v0);
-        returnTo(ctx);
-    }
 
-    // ---- FlushCollisionWorkByWorkStruct (0x1124410), round 42 -----------------
-    // a0 a collision work, a1 its part count, a2 / a3 two flags: each part's
-    // four modified lists (+0, +0x30, +0x48, +0x18 of the 0x60-byte parts from
-    // *(a0 + 0x24)), with a3 the work's +0x28 / +0x40, with a2 its +0x58 /
-    // +0x70, flushed (FlushModifiedManager: its native called directly while
-    // the table holds it); +0x1c cleared; v0 1.
-    constexpr uint32_t kFlushWork = 0x01124410u, kFlushModified = 0x01147798u;
-    void flushModified(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void flushWorkBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void flushWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        flushWorkBody(rdram, ctx, runtime);
-    }
-    void flushWorkBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const G g{rdram, ctx, runtime}; // (NB11: leaves' read and the recompiled code gone)
-        const uint32_t work = GPR_U32(ctx, 4), withB = GPR_U32(ctx, 6), withA = GPR_U32(ctx, 7);
-        const int32_t parts = GPR_S32(ctx, 5);
-        const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x30u;
-        // (Round F1: round 119's skip of the empty lists, flush119 / SOTC_FLUSH119, deleted: every list goes to the native.)
-        auto flush = [&](uint32_t list, uint32_t site)
-        {
-            SET_GPR_U32(ctx, 4, list);
-            sotc_decomp::callNative(rdram, ctx, runtime, kFlushModified, &flushModified, site + 8u, sp);
-        };
-        cw1::flushed(work);
-        uint32_t part = g.u32(work + 0x24u);
-        g_flushingWork = sotc_decomp::onWorkerLane(runtime) ? 0u : work;
-        // Round 67 (SOTC_WALK67): the 0x60-byte parts' four list heads asked
-        // for two parts ahead (a PLD each 32 bytes; nothing else changes).
-        const bool w67 = sotc_decomp::walk67On();
-        if (w67)
-            for (uint32_t off = 0; off < 0xC0u && off < static_cast<uint32_t>(parts > 0 ? parts : 0) * 0x60u; off += 0x20u)
-                g.prefetch(part + off);
-        for (int32_t left = parts; left > 0; --left, part += 0x60u)
-        {
-            if (w67)
-            {
-                if (left > 2)
-                    for (uint32_t off = 0xC0u; off < 0x120u; off += 0x20u)
-                        g.prefetch(part + off);
-                // The next part's lists' id arrays (their heads asked for a
-                // part ago), when they have ids.
-                if (left > 1 && G::plain(part + 0x60u, 0xC0u))
-                    for (const uint32_t list : {0x60u, 0x90u, 0xA8u, 0x78u})
-                        if (g.u32(part + list) != 0u)
-                            g.prefetch(g.u32(part + list + 0x10u));
-            }
-            flush(part, 0x0112444Cu);
-            flush(part + 0x30u, 0x01124454u);
-            flush(part + 0x48u, 0x0112445Cu);
-            flush(part + 0x18u, 0x01124464u);
-        }
-        if (withA != 0u)
-        {
-            flush(work + 0x28u, 0x0112447Cu);
-            flush(work + 0x40u, 0x01124484u);
-        }
-        if (withB != 0u)
-        {
-            flush(work + 0x58u, 0x01124494u);
-            flush(work + 0x70u, 0x0112449Cu);
-        }
-        g.put32(work + 0x1Cu, 0u);
-        g_flushingWork = 0u;
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra0);
-        SET_GPR_U64(ctx, 2, 1u);
-        returnTo(ctx);
-    }
-
-    // FlushCollisionWork (0x10f1d60, round 42): the object's layout class by
-    // its type (the jump table at 0x1194130, as GetLayoutClass's: +0x20,
-    // +0x90, the script / camera / light objects' class calls, or none),
-    // then, with a collision (+0x184) and a part (+0x174) not negative, a
-    // tail jump to FlushCollisionWorkByWorkStruct (the generated code calls
-    // that one directly, not through the table: only this native reaches the
-    // native above) with the collision record's +0x20 counts. v0 0 otherwise.
-    constexpr uint32_t kFlushCollisionWork = 0x010F1D60u;
-    void flushCollisionWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        // (NB11: the jump table 0x1194130 has GetLayoutClass's cases: layoutClassOf; the switch's read, the code-site checks
-        // and the recompiled code are gone)
-        const G g{rdram, ctx, runtime};
-        const uint32_t obj = GPR_U32(ctx, 4);
-        const uint32_t kind = g.u8(obj + 8u);
-        const uint32_t layout = layoutClassOf(obj, kind);
-        if (kind == 11u)
-            SET_GPR_U64(ctx, 5, 0xBu); // GetScriptLayoutClass's a1
-        const uint32_t collision = g.u32(layout + 0x184u);
-        SET_GPR_S32(ctx, 3, static_cast<int32_t>(collision));
-        SET_GPR_U64(ctx, 2, 0u);
-        if (collision == 0u)
-        {
-            SET_GPR_S32(ctx, 4, static_cast<int32_t>(layout));
-            return returnTo(ctx);
-        }
-        const int32_t part = static_cast<int32_t>(g.u32(layout + 0x174u));
-        SET_GPR_S32(ctx, 4, part);
-        if (part < 0)
-            return returnTo(ctx);
-        const uint32_t counts = g.u32(collision + 0x20u);
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(counts));
-        SET_GPR_S32(ctx, 7, static_cast<int32_t>(g.u32(counts + 0xCu)));
-        SET_GPR_S32(ctx, 5, static_cast<int32_t>(g.u32(counts + 4u)));
-        SET_GPR_S32(ctx, 6, static_cast<int32_t>(g.u32(counts + 0x10u)));
-        sotc_decomp::callNative(rdram, ctx, runtime, kFlushWork, &flushWork, GPR_U32(ctx, 31), GPR_U32(ctx, 29));
-    }
 }
 
 
@@ -4686,8 +4530,6 @@ namespace decomp_collision
     void clipCollisionDBSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void waterSurfaceSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     // Round D2 (the same switch)
-    void flushModifiedSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void flushWorkSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void waterProbeSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void entryModifiedSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void attributeAdrSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
@@ -4696,7 +4538,6 @@ namespace decomp_collision
     void surfBoundarySw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void indepBoundarySw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void exceptPluralSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void flushCollisionWorkSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 SOTC_DECOMP_FUNCTION(0x0112D590u, ClipCollisionDirectCallBack, decomp_collision::directCallBackSw);
 SOTC_DECOMP_FUNCTION(0x0111B9F0u, ClipCollisionDB, decomp_collision::clipCollisionDBSw);
@@ -4717,8 +4558,6 @@ D1_ALIAS(0x011193C8u, GetCollisionDBSurfBoundary, decomp_collision::surfBoundary
 SOTC_DECOMP_FUNCTION(0x01123A58u, CollisionPlaneJudgeCallbackCameraVisibility, decomp_collision::cameraVisibilityEntry);
 SOTC_DECOMP_FUNCTION(0x01125B30u, GetCollisionDBAttributeAdr, decomp_collision::attributeAdrSw);
 D1_ALIAS(0x01125B30u, GetCollisionDBAttributeAdr, decomp_collision::attributeAdrSw, decomp_collision::attributeAdr);
-SOTC_DECOMP_FUNCTION(0x01147798u, FlushModifiedManager, decomp_collision::flushModifiedSw);
-D1_ALIAS(0x01147798u, FlushModifiedManager, decomp_collision::flushModifiedSw, decomp_collision::flushModified);
 // Round 39: the camera's segment tests (SOTC_CAMCOLL=0: all recompiled).
 SOTC_DECOMP_FUNCTION(0x0140EE60u, camera_collision_check_direct, decomp_collision::cameraCheckDirect);
 SOTC_DECOMP_FUNCTION(0x011478B8u, EntryModifiedManager, decomp_collision::entryModifiedSw);
@@ -4754,10 +4593,6 @@ D1_ALIAS(0x011257A0u, GetCollisionDBPlane, decomp_collision::collisionPlaneSw, d
 // Round 42 (SOTC_LEAVES=0: recompiled).
 SOTC_DECOMP_FUNCTION(0x01374F08u, character_ikcolattrfilter, decomp_collision::filterEntry<14>);
 SOTC_DECOMP_FUNCTION(0x010DF8F0u, manager_sub_010DF8F0, decomp_collision::filterEntry<15>);
-SOTC_DECOMP_FUNCTION(0x01124410u, FlushCollisionWorkByWorkStruct, decomp_collision::flushWorkSw);
-D1_ALIAS(0x01124410u, FlushCollisionWorkByWorkStruct, decomp_collision::flushWorkSw, decomp_collision::flushWork);
-SOTC_DECOMP_FUNCTION(0x010F1D60u, FlushCollisionWork, decomp_collision::flushCollisionWorkSw);
-D1_ALIAS(0x010F1D60u, FlushCollisionWork, decomp_collision::flushCollisionWorkSw, decomp_collision::flushCollisionWork);
 
 // ---- Round D1 (SOTC_D1NATIVE): the collision natives' D1 bodies (d1_native.h) -------------------------------------
 // New bodies behind d1native for: ClipCollisionDB (clipDBD1, also used by the D1 segment loop), clipCollisionKeep,
@@ -5646,16 +5481,14 @@ namespace decomp_collision
 }
 
 
-// ---- Round D2 (SOTC_D1NATIVE, the same switch and framework as D1): FlushModifiedManager, FlushCollisionWorkByWorkStruct,
-// the water probe (manager_sub_01117EA0) as native C++ ------------------------------------------------------------------
+// ---- Round D2 (SOTC_D1NATIVE, the same switch and framework as D1): the water probe (manager_sub_01117EA0) as native C++
+// (round NB39: its FlushModifiedManager / FlushCollisionWorkByWorkStruct moved to coll_flush.cpp) ------------------------------------------------------------------
 // Full: each core takes C++ parameters and d1::Mem (typed guest memory), never the context; the adapters read the
 // arguments once, send the rare states (logs, switches off, guest RAM outside the plain block, an index size the
 // old body hands to the recompiled code) to the old body before any side effect, and write back what the old body leaves
 // (v0, a0, f0, ra / sp). The host epoch bumps (runsOf) stay in the adapters.
 namespace decomp_collision
 {
-    D1_COUNTER(c_d2Flush, "collision.flushModified");
-    D1_COUNTER(c_d2FlushWork, "collision.flushWork");
     D1_COUNTER(c_d2WaterProbe, "collision.waterProbe");
 
     // G::plain's test (main RAM below 32 MB, the size included).
@@ -5666,220 +5499,6 @@ namespace decomp_collision
         std::memcpy(&f, &b, 4);
         return f;
     }
-
-    // FlushModifiedManager's list (+0 the count, +8 the flags base, +0xc the index size, +0x10 the indices): 0 empty
-    // (nothing written; v0 2 for the caller), 1 flushed (the listed flag bytes cleared in order, the count zeroed, v0 the
-    // last index as the old body leaves it), -1 refused (nothing written: an index size the old body hands to the
-    // recompiled code, a list or flag byte outside the plain block, or a flag byte on the list's own header / indices,
-    // whose later reads it would change).
-    int d2FlushList(const d1::Mem &m, uint32_t list, uint64_t &v0)
-    {
-        if (!d2Plain(list, 0x14u))
-            return -1;
-        const int32_t count = m.s32(list);
-        if (count == 0)
-            return 0;
-        const uint32_t size = m.u32(list + 0xCu);
-        if (size != 1u && size != 2u && size != 4u)
-            return -1;
-        const uint32_t base = m.u32(list + 8u), at0 = m.u32(list + 0x10u);
-        if (count > 0)
-        {
-            if (count > 0x00100000)
-                return -1;
-            const uint32_t bytes = static_cast<uint32_t>(count) * size;
-            if (!d2Plain(at0, bytes))
-                return -1;
-            // [lo, hi) clear of the header and of the indices
-            auto d2Clear = [&](uint32_t lo, uint32_t hi) { return (hi <= list || lo >= list + 0x14u) && (hi <= at0 || lo >= at0 + bytes); };
-            const uint32_t span = size == 1u ? 0x100u : (size == 2u ? 0x10000u : 0u);
-            if (span == 0u || !d2Plain(base, span) || !d2Clear(base, base + span))
-            {
-                uint32_t at = at0;
-                for (int32_t i = 0; i < count; ++i, at += size)
-                {
-                    const uint32_t index = size == 1u ? m.get<uint8_t>(at) : (size == 2u ? m.get<uint16_t>(at) : m.u32(at));
-                    const uint32_t flag = base + index;
-                    if (!d2Plain(flag, 1u) || !d2Clear(flag, flag + 1u))
-                        return -1;
-                }
-            }
-        }
-        // the old body's loop (no flag byte touches the words it reads: the base and the indices stay as they were)
-        uint64_t r = size == 4u ? 4u : 1u;
-        uint32_t at = at0;
-        for (int32_t i = 0; i < count; ++i, at += size)
-        {
-            const uint32_t index = size == 1u ? m.get<uint8_t>(at) : (size == 2u ? m.get<uint16_t>(at) : m.u32(at));
-            r = size == 4u ? static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(index))) : index;
-            m.set<uint8_t>(base + index, 0u);
-        }
-        m.set<uint32_t>(list, 0u);
-        v0 = r;
-        return 1;
-    }
-    // FlushModifiedManager's core: v0 as the old body leaves it; false: refused (nothing written).
-    bool flushModifiedD2Core(const d1::Mem &m, uint32_t list, uint64_t &v0)
-    {
-        const int r = d2FlushList(m, list, v0);
-        if (r == 0)
-            v0 = 2u;
-        return r >= 0;
-    }
-
-    void flushModifiedD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t list = GPR_U32(ctx, 4);
-        const d1::Mem m{rdram};
-        if (!d2Plain(list, 0x14u))
-            return flushModified(rdram, ctx, runtime);
-        ++c_d2Flush.n;
-        ++runsOf(runtime); // (the old body's G)
-        // the old body's epoch bump for a non-empty list (before its flags change; the worker lane's end bump after)
-        if (g_flushingWork == 0u)
-            cw1::flushedAll();
-        uint64_t v0 = 0u;
-        if (!flushModifiedD2Core(m, list, v0))
-            return flushModified(rdram, ctx, runtime); // refused before any write (one more epoch bump: host only)
-        SET_GPR_U64(ctx, 2, v0);
-        returnTo(ctx);
-    }
-    void flushModifiedSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { flushModifiedD1(rdram, ctx, runtime); } // (NB11: d1native's read gone)
-
-    // FlushCollisionWorkByWorkStruct's lists in the old body's order: each part's +0 / +0x30 / +0x48 / +0x18 (0x60-byte
-    // parts from the work's +0x24), then with a3 the work's +0x28 / +0x40, with a2 its +0x58 / +0x70.
-    struct D2WorkLists
-    {
-        uint32_t work, part0, parts;
-        bool withA, withB;
-        uint32_t d2Total() const { return parts * 4u + (withA ? 2u : 0u) + (withB ? 2u : 0u); }
-        uint32_t d2List(uint32_t k) const
-        {
-            if (k < parts * 4u)
-            {
-                const uint32_t j = k & 3u;
-                return part0 + (k >> 2) * 0x60u + (j == 0u ? 0u : j == 1u ? 0x30u : j == 2u ? 0x48u : 0x18u);
-            }
-            k -= parts * 4u;
-            if (withA)
-            {
-                if (k < 2u)
-                    return work + (k == 0u ? 0x28u : 0x40u);
-                k -= 2u;
-            }
-            return work + (k == 0u ? 0x58u : 0x70u);
-        }
-        // the jal site of list k (the old body's call return address less 8)
-        uint32_t d2Site(uint32_t k) const
-        {
-            if (k < parts * 4u)
-            {
-                const uint32_t j = k & 3u;
-                return j == 0u ? 0x0112444Cu : j == 1u ? 0x01124454u : j == 2u ? 0x0112445Cu : 0x01124464u;
-            }
-            k -= parts * 4u;
-            if (withA)
-            {
-                if (k < 2u)
-                    return k == 0u ? 0x0112447Cu : 0x01124484u;
-                k -= 2u;
-            }
-            return k == 0u ? 0x01124494u : 0x0112449Cu;
-        }
-    };
-    struct D2WorkOut
-    {
-        uint32_t next = 0u;    // the first list not flushed here (d2Total(): all of them)
-        uint32_t flushed = 0u; // non-empty lists flushed
-    };
-    // FlushCollisionWorkByWorkStruct's core: the lists flushed in order (FlushModifiedManager's core called directly), the
-    // round 67 prefetches as the old body asks for them; stops before a list FlushModifiedManager's core refuses (the
-    // adapter goes on from there as the old body does). The work's +0x1c is cleared when every list was flushed here.
-    D2WorkOut flushWorkD2Core(const d1::Mem &m, const D2WorkLists &w, bool w67)
-    {
-        D2WorkOut out;
-        const uint32_t total = w.d2Total();
-        if (w67)
-            for (uint32_t off = 0; off < 0xC0u && off < w.parts * 0x60u; off += 0x20u)
-                __builtin_prefetch(m.at<uint8_t>(w.part0 + off));
-        for (uint32_t k = 0; k < total; ++k)
-        {
-            if (w67 && k < w.parts * 4u && (k & 3u) == 0u)
-            {
-                // (no fault, no effect on guest state: the old body's asks two parts ahead and the next part's id arrays)
-                const uint32_t part = w.part0 + (k >> 2) * 0x60u, left = w.parts - (k >> 2);
-                if (left > 2u)
-                    for (uint32_t off = 0xC0u; off < 0x120u; off += 0x20u)
-                        __builtin_prefetch(m.at<uint8_t>(part + off));
-                if (left > 1u && d2Plain(part + 0x60u, 0xC0u))
-                    for (const uint32_t head : {0x60u, 0x90u, 0xA8u, 0x78u})
-                        if (m.u32(part + head) != 0u)
-                            __builtin_prefetch(m.at<uint8_t>(m.u32(part + head + 0x10u)));
-            }
-            uint64_t v0 = 0u;
-            const int r = d2FlushList(m, w.d2List(k), v0);
-            if (r < 0)
-            {
-                out.next = k;
-                return out;
-            }
-            out.flushed += r > 0 ? 1u : 0u;
-        }
-        out.next = total;
-        m.set<uint32_t>(w.work + 0x1Cu, 0u);
-        return out;
-    }
-
-    void flushWorkD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        // the old body: the timing log, leaves off, the worker lane (its calls go through the worker's admit), the
-        // FlushModifiedManager slot held by something else (a checker, a profiler wrapper), odd works
-        const PS2Runtime::RecompiledFunction slot = sotc_decomp::guestFunction(runtime, kFlushModified);
-        const uint32_t work = GPR_U32(ctx, 4), withB = GPR_U32(ctx, 6), withA = GPR_U32(ctx, 7);
-        const int32_t parts = GPR_S32(ctx, 5);
-        const d1::Mem m{rdram};
-        if (__builtin_expect(coll115::params().log, 0) || sotc_decomp::onWorkerLane(runtime) ||
-            (slot != &flushModified && slot != &flushModifiedSw) || !d2Plain(work, 0x88u) || parts > 0x10000)
-            return flushWork(rdram, ctx, runtime);
-        const uint32_t part0 = m.u32(work + 0x24u);
-        const uint32_t nParts = parts > 0 ? static_cast<uint32_t>(parts) : 0u;
-        if (nParts != 0u && !d2Plain(part0, nParts * 0x60u))
-            return flushWork(rdram, ctx, runtime);
-        ++c_d2FlushWork.n;
-        ++runsOf(runtime); // (the old body's G)
-        const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x30u;
-        const D2WorkLists w{work, part0, nParts, withA != 0u, withB != 0u};
-        const uint32_t total = w.d2Total();
-        cw1::flushed(work);
-        g_flushingWork = work;
-        const D2WorkOut out = flushWorkD2Core(m, w, sotc_decomp::walk67On());
-        for (uint32_t i = 0; i < out.flushed; ++i)
-        {
-            ++runsOf(runtime); // (each FlushModifiedManager call's G)
-        }
-        if (out.next == total)
-        {
-            if (total != 0u)
-                SET_GPR_U32(ctx, 4, w.d2List(total - 1u)); // a0: the last list handed over
-        }
-        else
-        {
-            // a list the core refused (nothing of it written): from there as the old body runs it
-            for (uint32_t k = out.next; k < total; ++k)
-            {
-                const uint32_t list = w.d2List(k);
-                SET_GPR_U32(ctx, 4, list);
-                sotc_decomp::callNative(rdram, ctx, runtime, kFlushModified, slot, w.d2Site(k) + 8u, sp);
-            }
-            m.set<uint32_t>(work + 0x1Cu, 0u);
-        }
-        g_flushingWork = 0u;
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra0);
-        SET_GPR_U64(ctx, 2, 1u);
-        returnTo(ctx);
-    }
-    void flushWorkSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { flushWorkD1(rdram, ctx, runtime); } // (NB11: d1native's read gone)
 
     // ---- manager_sub_01117EA0, the water surface under a segment (waterProbeBody's default S2 / S6 path) ----------------
     // Lane moves (vopmula / vopmsub's operand orders): a NEON permute, no arithmetic.
@@ -6924,84 +6543,6 @@ namespace decomp_collision
         SET_GPR_U64(ctx, 2, 0u);
         returnTo(ctx);
     }
-}
-
-// ---- Round D3: FlushCollisionWork (0x10f1d60) ----------------------------------------------------------------------
-// The layout class by the type's jump table (0x1194130, flushCollisionWork's cases) and the collision record's counts as a
-// core; the tail jump to FlushCollisionWorkByWorkStruct a direct C++ call of its D2 body (flushWorkD1: its own gates and
-// FlushModifiedManager's core) while the table holds its dispatcher, else the old body's callNative.
-namespace decomp_collision
-{
-    D1_COUNTER(c_d3FlushCW, "collision.flushCollisionWork");
-
-    struct D3FcwOut
-    {
-        uint32_t layout = 0u, collision = 0u, counts = 0u;
-        int32_t part = 0;
-        bool scriptA1 = false; // a1 = 0xb (GetScriptLayoutClass's case)
-        uint32_t a1 = 0u, a2 = 0u, a3 = 0u;
-    };
-    // 0 no collision record (a0 the layout), 1 a negative part (a0 it), 2 the lists (a0 the work); -1 the old body.
-    int d3FlushCollWorkCore(const d1::Mem &m, uint32_t obj, D3FcwOut &o)
-    {
-        // (NB11: the jump table 0x1194130 has GetLayoutClass's cases: layoutClassOf; kind 11's GetScriptLayoutClass leaves a1 = 0xb)
-        const uint32_t kind = d3U8(m, obj + 8u);
-        o.layout = layoutClassOf(obj, kind);
-        o.scriptA1 = kind == 11u;
-        o.collision = m.u32(o.layout + 0x184u);
-        if (o.collision == 0u)
-            return 0;
-        o.part = m.s32(o.layout + 0x174u);
-        if (o.part < 0)
-            return 1;
-        o.counts = m.u32(o.collision + 0x20u);
-        o.a3 = m.u32(o.counts + 0xCu);
-        o.a1 = m.u32(o.counts + 4u);
-        o.a2 = m.u32(o.counts + 0x10u);
-        return 2;
-    }
-    void flushCollisionWorkD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t obj = GPR_U32(ctx, 4);
-        if (!d2Plain(obj, 0xCu))
-            return flushCollisionWork(rdram, ctx, runtime);
-        D3FcwOut o;
-        const int k = d3FlushCollWorkCore(d1::Mem{rdram}, obj, o);
-        if (k < 0)
-            return flushCollisionWork(rdram, ctx, runtime); // (never: the core has no refusal left since NB11)
-        ++c_d3FlushCW.n;
-        ++runsOf(runtime); // (the old body's G)
-        if (o.scriptA1)
-            SET_GPR_U64(ctx, 5, 0xBu);
-        SET_GPR_S32(ctx, 3, static_cast<int32_t>(o.collision));
-        SET_GPR_U64(ctx, 2, 0u);
-        if (k == 0)
-        {
-            SET_GPR_S32(ctx, 4, static_cast<int32_t>(o.layout));
-            return returnTo(ctx);
-        }
-        SET_GPR_S32(ctx, 4, o.part);
-        if (k == 1)
-            return returnTo(ctx);
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(o.counts));
-        SET_GPR_S32(ctx, 7, static_cast<int32_t>(o.a3));
-        SET_GPR_S32(ctx, 5, static_cast<int32_t>(o.a1));
-        SET_GPR_S32(ctx, 6, static_cast<int32_t>(o.a2));
-        const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
-        if (!sotc_decomp::onWorkerLane(runtime) && sotc_decomp::guestFunction(runtime, kFlushWork) == &flushWorkSw)
-        {
-            // callNative's direct case with the D2 body straight (calls direct 1)
-            SET_GPR_U32(ctx, 31, ra);
-            SET_GPR_U32(ctx, 29, sp);
-            ctx->pc = kFlushWork;
-            flushWorkD1(rdram, ctx, runtime);
-            if (__builtin_expect(ctx->pc != ra || GPR_U32(ctx, 29) != sp, 0))
-                sotc_decomp::finishGuestCall(rdram, ctx, runtime, ra, sp);
-            return;
-        }
-        sotc_decomp::callNative(rdram, ctx, runtime, kFlushWork, &flushWork, ra, sp);
-    }
-    void flushCollisionWorkSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { flushCollisionWorkD3(rdram, ctx, runtime); } // (NB11: d1native's read gone)
 }
 
 // Round Z1 (SOTC_Z1=1; docs/decomp_z1.md): ClipCollisionDirectCallBackOneObj and CalcCollisionMultiDepSurfBoundary on the helpers above.
