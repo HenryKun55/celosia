@@ -114,8 +114,9 @@ namespace decomp_subthread
     }
 
     // Round PERF1 (docs/perf1.md): a sleeping sub-thread's host frames (~0.6-1.6 KB, ~80 copies in and 80 out a game frame
-    // in the world) copied with NEON here: the runtime's memcpy hands anything over 512 bytes to sceClibMemcpy, a call into
-    // another module (in Vita3K an HLE trap: sceClibMemcpy from host::run was 2.6% of the game thread). The same bytes.
+    // in the world) copied with NEON here: the runtime's memcpy hands anything over 512 bytes to sceClibMemcpy and
+    // vector::assign called sceClibMemmove (0.7% of the game thread in Vita3K), each a call into another module (an HLE trap
+    // in Vita3K). The same bytes.
     __attribute__((always_inline)) inline void copyFrames(uint8_t *d, const uint8_t *s, size_t n)
     {
 #if defined(__ARM_NEON) || defined(__ARM_NEON__)
