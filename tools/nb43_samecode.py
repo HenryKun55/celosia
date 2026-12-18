@@ -72,7 +72,32 @@ uint32_t g_ps2TrustHits[2];
 '''
 
 
+REAL_ROOT = os.path.abspath(os.path.join(WT, '..', '..', '..'))  # the main checkout (its build/ holds sse2neon / the runner header)
+
+
+def real_listing(M, tmp, tag, files):
+    # REAL = True: the file itself on the tree's real headers (each version written to the same path in turn, so its
+    # strings / line numbers compare), with the desktop build's defines
+    d = os.path.join(tmp, 'real')
+    os.makedirs(d, exist_ok=True)
+    srcs = []
+    for n, text in files.items():
+        open(os.path.join(d, n), 'w').write(text)
+        srcs.append(n)
+    out = os.path.join(tmp, 'real-%s.s' % tag)
+    inc = []
+    for x in ('%s/build/cmake/_deps/sse2neon-src' % REAL_ROOT, 'PS2Recomp/ps2xRuntime/include', 'PS2Recomp/ps2xRuntime/src/lib/Kernel',
+              'PS2Recomp/ps2xIOP/include', 'game/overrides', '%s/build/runner' % REAL_ROOT):
+        inc += ['-I', x if x.startswith('/') else os.path.join(WT, x)]
+    cmd = ['nice', '-n', '20', 'clang++', '-std=gnu++20', '-O2', '-S', '-w', '-fno-asynchronous-unwind-tables', '-DUSE_SSE2NEON', '-DNDEBUG',
+           '-DPS2X_HAVE_METAL=1', '-DPS2_RUNTIME_LOGS=1'] + inc + [os.path.join(d, M.REAL_MAIN), '-o', out]
+    subprocess.check_call(cmd)
+    return out
+
+
 def listing(M, tmp, tag, files):
+    if getattr(M, 'REAL', False):
+        return parse(real_listing(M, tmp, tag, files))
     inc = os.path.join(tmp, 'inc-' + tag)
     setup(M, inc, files)
     src = os.path.join(tmp, 'drv-%s.cpp' % tag)
@@ -81,6 +106,10 @@ def listing(M, tmp, tag, files):
     cmd = ['nice', '-n', '20', 'clang++', '-std=c++20', '-O2', '-S', '-w', '-fno-strict-aliasing', '-fwrapv', '-ffp-contract=off', '-frounding-math',
            '-fno-asynchronous-unwind-tables', '-DUSE_SSE2NEON', '-I', inc, '-I', OA.sse2neon_dir(), src, '-o', out]
     subprocess.check_call(cmd)
+    return parse(out)
+
+
+def parse(out):
     names = {}
 
     def num(m):

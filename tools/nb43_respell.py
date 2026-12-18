@@ -45,17 +45,18 @@ def lit(r):
 
 def make(B, C, R):
     def gpr32(a):
-        return 'Ps2GprU32(%s, %s)' % (C, a[1]) if lit(a[1]) else '((%s == 0) ? 0U : Ps2GprU32(%s, %s))' % (a[1], C, a[1])
+        return 'Ps2GprU32(%s, %s)' % (a[0], a[1]) if lit(a[1]) else '((%s == 0) ? 0U : Ps2GprU32(%s, %s))' % (a[1], a[0], a[1])
 
     def gpr64(a):
-        return 'Ps2GprU64(%s, %s)' % (C, a[1]) if lit(a[1]) else '((%s == 0) ? 0ULL : Ps2GprU64(%s, %s))' % (a[1], C, a[1])
+        return 'Ps2GprU64(%s, %s)' % (a[0], a[1]) if lit(a[1]) else '((%s == 0) ? 0ULL : Ps2GprU64(%s, %s))' % (a[1], a[0], a[1])
 
     def gprs32(a):
-        return ('static_cast<int32_t>(Ps2GprU32(%s, %s))' % (C, a[1]) if lit(a[1])
-                else '((%s == 0) ? 0 : static_cast<int32_t>(Ps2GprU32(%s, %s)))' % (a[1], C, a[1]))
+        return ('static_cast<int32_t>(Ps2GprU32(%s, %s))' % (a[0], a[1]) if lit(a[1])
+                else '((%s == 0) ? 0 : static_cast<int32_t>(Ps2GprU32(%s, %s)))' % (a[1], a[0], a[1]))
 
     def gprvec(a):
-        return '%s->r[%s]' % (C, a[1]) if lit(a[1]) else '((%s == 0) ? _mm_setzero_si128() : %s->r[%s])' % (a[1], C, a[1])
+        p = a[0] if re.fullmatch(r'\w+', a[0]) else '(%s)' % a[0]
+        return '%s->r[%s]' % (p, a[1]) if lit(a[1]) else '((%s == 0) ? _mm_setzero_si128() : %s->r[%s])' % (a[1], p, a[1])
 
     def ld(T, fn, mask=False):
         return lambda a: 'BLOCK_LOAD(%s, %s, %s, %s, %s, %s)' % (T, fn, ('(uint32_t)(%s) & ~0xFu' % a[0]) if mask else a[0], B, C, R)
@@ -75,9 +76,9 @@ def make(B, C, R):
         'WRITE32': st('uint32_t', 'write32', 'WRITE32'), 'WRITE64': st('uint64_t', 'write64', 'WRITE64'),
         'WRITE128': st('__m128i', 'write128', 'WRITE128', True),
         'GPR_U32': gpr32, 'GPR_U64': gpr64, 'GPR_S32': gprs32, 'GPR_VEC': gprvec,
-        'SET_GPR_U32': lambda a: 'Ps2SetGpr64(%s, %s, block_access::sext32(%s))' % (C, a[1], a[2]),
-        'SET_GPR_S32': lambda a: 'Ps2SetGpr64(%s, %s, block_access::sext32(%s))' % (C, a[1], a[2]),
-        'SET_GPR_U64': lambda a: 'Ps2SetGpr64(%s, %s, static_cast<uint64_t>(%s))' % (C, a[1], a[2]),
+        'SET_GPR_U32': lambda a: 'Ps2SetGpr64(%s, %s, block_access::sext32(%s))' % (a[0], a[1], a[2]),
+        'SET_GPR_S32': lambda a: 'Ps2SetGpr64(%s, %s, block_access::sext32(%s))' % (a[0], a[1], a[2]),
+        'SET_GPR_U64': lambda a: 'Ps2SetGpr64(%s, %s, static_cast<uint64_t>(%s))' % (a[0], a[1], a[2]),
         'FPU_ADD_S': lambda a: 'ps2FpuAdd(%s, %s)' % (a[0], a[1]), 'FPU_SUB_S': lambda a: 'ps2FpuSub(%s, %s)' % (a[0], a[1]),
         'FPU_ADD_SF': lambda a: 'ps2FpuAddFinite(%s, %s)' % (a[0], a[1]), 'FPU_SUB_SF': lambda a: 'ps2FpuSubFinite(%s, %s)' % (a[0], a[1]),
         'FPU_MUL_S': lambda a: 'PS2X_FPU_OUT(static_cast<float>(%s) * static_cast<float>(%s))' % (a[0], a[1]),
@@ -93,7 +94,7 @@ def make(B, C, R):
     }
 
 
-def respell(t, names, bases):
+def respell(t, names, bases, span=0x100000):
     B, C, R = names
     # the identifiers first (the macros' own arguments name them)
     for old, new in (('rdram', B), ('ctx', C), ('runtime', R)):
@@ -122,7 +123,7 @@ def respell(t, names, bases):
     for name, base in bases:
         def sub(m):
             v = int(m.group(1), 16)
-            return '%s + 0x%Xu' % (name, v - base) if base <= v < base + 0x100000 else m.group(0)
+            return '%s + 0x%Xu' % (name, v - base) if base <= v < base + span else m.group(0)
         # (the registrations keep their literal addresses: the tree checks read them)
         t = '\n'.join(l if re.match(r'\s*(SOTC_\w+|D1_ALIAS)\(', l) else re.sub(r'\b0x(01[0-9A-Fa-f]{6})u\b', sub, l) for l in t.split('\n'))
     return t
@@ -146,6 +147,7 @@ def main():
     ap.add_argument('file')
     ap.add_argument('--names', default='block,c,rt')
     ap.add_argument('--base', action='append', default=[])
+    ap.add_argument('--span', default='0x100000', help='how far past a base its offsets reach')
     ap.add_argument('--dry', action='store_true')
     a = ap.parse_args()
     t = open(a.file).read()
@@ -154,7 +156,7 @@ def main():
         if re.search(r'\b%s\b' % n, t):
             print('warning: %s already names something in %s' % (n, a.file))
     bases = [(b.split('=')[0], int(b.split('=')[1], 16)) for b in a.base]
-    new = respell(t, names, bases)
+    new = respell(t, names, bases, int(a.span, 16))
     if a.dry:
         sys.stdout.write(new)
     else:
