@@ -15,7 +15,7 @@
 // after that sleep; the frame end finishes and returns into the script,
 // which runs its next frame's steps. The data-driven AI (SCR* "functions"
 // and conditions in 0x40-byte records walked by execSCRBaseFunc) runs inside
-// those script bodies; see decomp_scriptvm2.cpp.
+// those script bodies; see scr_exec.cpp / scr_cond.cpp (round NB38).
 //
 // Round CO1: the sleep is a call that returns a frame later (decomp_subthread.cpp): no entry at a label.
 //
