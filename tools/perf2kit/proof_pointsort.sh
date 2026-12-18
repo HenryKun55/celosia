@@ -9,7 +9,7 @@ OLD=$K/proof/pointsort_core_fba9ad8d.h
 mkdir -p $K/proof; cd $WT
 {
   bash $MC python3 tools/nb22_sortcheck.py --cases 20000 2>&1 | grep -v "host build"
-  for k in 10 11 12 13 14 15 16; do echo "mutant $k: $(bash $MC python3 tools/nb22_sortcheck.py --cases 3000 --mutant $k 2>&1 | grep 'nb22_sortcheck:')"; done
+  for k in 10 11 12 13 14 15 16 17; do echo "mutant $k: $(bash $MC python3 tools/nb22_sortcheck.py --cases 3000 --mutant $k 2>&1 | grep 'nb22_sortcheck:')"; done
   for i in 1 2 3; do
     echo "old: $(bash $MC python3 tools/nb22_sortcheck.py --bench --header $OLD 2>&1 | grep 'bench core')"
     echo "new: $(bash $MC python3 tools/nb22_sortcheck.py --bench 2>&1 | grep 'bench core')"

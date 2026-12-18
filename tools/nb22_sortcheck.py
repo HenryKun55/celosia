@@ -390,9 +390,10 @@ MUTANTS = {  # K: (text in pointsort_core.h, wrong text)
     11: ('idw = (id[k] & 0xFFFFu) << 16;', 'idw = (id[k] & 0xFFFFu) << 15;'),                                                    # the entry's area id
     12: ('        if (l0 < fEnd && f0 < l1)\n            return 0;\n', ''),                                                       # the list over the frame not declined
     13: ('            uint32_t f = 0u;\n            while (id[f] != id[k])\n                ++f;\n', '            uint32_t f = k;\n'),  # the search not run (a duplicate id)
-    14: ('            std::memcpy(rdram + in.sp - 0x10u, &ra, 8);\n', ''),                                                    # the callee's ra save
+    14: ('            std::memcpy(mem + in.sp - 0x10u, &ra, 8);\n', ''),                                                    # the callee's ra save
     15: ('cc = ps2FpuCompareKeyFast(ffrom(b1)) < ps2FpuCompareKeyFast(ffrom(b0));', 'cc = ps2FpuCompareKeyFast(ffrom(b1)) <= ps2FpuCompareKeyFast(ffrom(b0));'),  # the sort's compare
-    16: ('static_cast<uint64_t>(last) < sx(n[fnd[k]])', 'static_cast<uint64_t>(last) <= sx(n[fnd[k]])'),                   # getPointData's v1 of the last point
+    16: ("static_cast<uint64_t>(last) < sx(n[fnd[k]])", "static_cast<uint64_t>(last) <= sx(n[fnd[k]])"),                   # getPointData's v1 of the last point
+    17: ("o.acc = _mm_move_ss(o.acc, s1);", "o.acc = _mm_move_ss(o.acc, dd);"),                                    # ACC.x the full sum
 }
 
 BRANCH = re.compile(r'(const bool (branch_taken_0x([0-9a-f]+)) = \((?!RC_U64\(0\) == RC_U64\(0\)).*?\);)')
@@ -440,9 +441,9 @@ def main():
         pl = '            plain = pr != 0;\n'
         assert hdr.count(pl) == 1 or a.header
         hdr = hdr.replace(pl, '            plain = pr != 0;\n            g_plain += plain;\n', 1)
-        ps = '        if (plain && s4 != 0u)\n        {\n'
+        ps = '        uint8_t *const base = mem + first;\n'
         assert hdr.count(ps) == 1 or a.header
-        hdr = hdr.replace(ps, ps + '            ++g_plainSort;\n', 1)
+        hdr = hdr.replace(ps, ps + '        ++g_plainSort;\n', 1)
         open(os.path.join(inc, 'pointsort_core.h'), 'w').write(hdr)
         names = []
         for i, g in enumerate(GENS):
