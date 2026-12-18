@@ -237,7 +237,22 @@ namespace ps2x::iop::detail
         void renderMix(int16_t *destination, uint32_t frames);
         // Round AU1: the frames mixed since each key on; a held key off applied at its frame.
         void advanceVoiceTime(uint32_t frames);
-        void skipSample(Voice &voice) const; // nextSample's walk over the blocks' flags, nothing decoded
+        // nextSample's walk over the blocks' flags, nothing decoded; reads: each block header read (word, flags byte).
+        void skipSample(Voice &voice, std::vector<uint32_t> *reads = nullptr) const;
+        // Round PERF2: envelopeAt's projection kept per voice. base: the voice as it was when the projection started
+        // (the fields the projection reads); proj: the copy played on up to frame `at`; reads: the block headers it
+        // read ((word << 8) | flags). Taken again when the voice still has those fields, every header still has those
+        // flags and the new end is not before `at`: the projection is a function of these alone, so playing on from
+        // `at` gives what playing from `rendered` gives. Anything else starts over.
+        struct EnvProjection
+        {
+            bool valid = false;
+            Voice base, proj;
+            uint32_t at = 0;
+            std::vector<uint32_t> reads;
+        };
+        [[nodiscard]] static bool sameProjectionInput(const Voice &a, const Voice &b);
+        [[gnu::noinline]] uint16_t projectEnvelope(int index, uint32_t end);
         uint32_t m_tick = 0;
         uint32_t m_offPending = 0; // voices with a held key off
         // Round 90 (audio_stats::mix90Voice / mix90Core): the same results.
@@ -302,5 +317,6 @@ namespace ps2x::iop::detail
         std::atomic<size_t> m_ringWrite{0};
         std::atomic<size_t> m_ringRead{0};
         bool m_outputStarted = false; // consumer side only
+        std::array<EnvProjection, 48> m_envProj{}; // (round PERF2: last, the other members' offsets as they were)
     };
 }

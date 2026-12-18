@@ -201,12 +201,14 @@ namespace ps2x::iop::detail
                 voice.rendered = std::min(kCap, voice.rendered + frames);
     }
 
-    void SoundMixer::skipSample(Voice &voice) const
+    void SoundMixer::skipSample(Voice &voice, std::vector<uint32_t> *reads) const
     {
         if (voice.blockIndex >= 28u)
         {
             const uint32_t address = voice.next & (kRamWords - 8u);
             voice.blockFlags = static_cast<uint8_t>(m_ram[address] >> 8u);
+            if (reads)
+                reads->push_back((address << 8u) | voice.blockFlags);
             voice.blockAddress = address;
             if (voice.blockFlags & 4u)
                 voice.loop = address;
@@ -229,6 +231,15 @@ namespace ps2x::iop::detail
         }
     }
 
+    bool SoundMixer::sameProjectionInput(const Voice &a, const Voice &b)
+    {
+        return a.rendered == b.rendered && a.phase == b.phase && a.level == b.level && a.envCounter == b.envCounter &&
+               a.envCycles == b.envCycles && a.counter == b.counter && a.pitch == b.pitch && a.adsr1 == b.adsr1 &&
+               a.adsr2 == b.adsr2 && a.next == b.next && a.loop == b.loop && a.blockIndex == b.blockIndex &&
+               a.blockFlags == b.blockFlags && a.blockAddress == b.blockAddress && a.offPending == b.offPending &&
+               a.offAt == b.offAt;
+    }
+
     uint16_t SoundMixer::envelopeAt(int index, bool &lagging)
     {
         const Voice &voice = m_voices[index];
@@ -238,8 +249,34 @@ namespace ps2x::iop::detail
             return static_cast<uint16_t>(voice.level);
         // The voice played on, on a copy, to the tick's sound time: the pitch counter over the blocks' flags (the
         // sample's end), the held key off at its frame, the envelope a frame at a time (mixVoiceScalar's order).
-        Voice v = voice;
-        for (uint32_t at = v.rendered, end = ticks * kTickFrames; at < end && v.phase != Phase::Off; ++at)
+        // Round PERF2: from the last reply's copy when it still holds (EnvProjection), else from the voice (out of line:
+        // the voices that do not lag, nearly all of them, take only the test above).
+        return projectEnvelope(index, ticks * kTickFrames);
+    }
+
+    uint16_t SoundMixer::projectEnvelope(int index, uint32_t end)
+    {
+        const Voice &voice = m_voices[index];
+        EnvProjection &p = m_envProj[index];
+        bool keep = p.valid && p.at <= end && sameProjectionInput(p.base, voice);
+        if (keep)
+            for (const uint32_t r : p.reads)
+                if (static_cast<uint8_t>(m_ram[r >> 8u] >> 8u) != static_cast<uint8_t>(r))
+                {
+                    keep = false;
+                    break;
+                }
+        if (!keep)
+        {
+            p.valid = true;
+            p.base = voice;
+            p.proj = voice;
+            p.at = voice.rendered;
+            p.reads.clear();
+        }
+        Voice &v = p.proj;
+        uint32_t at = p.at;
+        for (; at < end && v.phase != Phase::Off; ++at)
         {
             if (v.offPending && at >= v.offAt)
             {
@@ -252,10 +289,11 @@ namespace ps2x::iop::detail
             while (v.counter >= 0x1000u && v.phase != Phase::Off)
             {
                 v.counter -= 0x1000u;
-                skipSample(v);
+                skipSample(v, &p.reads);
             }
             tickEnvelope(v);
         }
+        p.at = at;
         return static_cast<uint16_t>(v.level);
     }
 
