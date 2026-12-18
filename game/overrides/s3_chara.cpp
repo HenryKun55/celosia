@@ -810,7 +810,7 @@ namespace s3chara
         g_logStart = fr;
     }
 
-    // GetMotionMatrix (0x10B1D60), called first by decomp_skeleton's motionMatrix. True: done here. The preconditions
+    // GetMotionMatrix (0x10B1D60), called first by motion_matrix.cpp's getMotionMatrix. True: done here. The preconditions
     // and the registers / words left are pose82::motionMatrix's.
     bool motionMatrix(uint8_t *ram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -819,7 +819,7 @@ namespace s3chara
         {
             if (timing)
             {
-                ++g_st.offCalls; // (the off state's time: decomp_skeleton's wrapper adds it)
+                ++g_st.offCalls; // (the off state's time: motion_matrix.cpp adds it)
                 if (g_st.lastOff != sotc_decomp::g_gameFrame)
                     g_st.lastOff = sotc_decomp::g_gameFrame, ++g_st.offFrames, g_time.frames[0] += 1.0;
                 logMaybe();
@@ -867,7 +867,7 @@ namespace s3chara
         return true;
     }
 
-    // decomp_skeleton's wrapper, the off state's time (pose82 or the older paths).
+    // motion_matrix.cpp's getMotionMatrix, the off state's time (pose82 or the older paths).
     void offTime(uint64_t us)
     {
         g_st.offUs += us;

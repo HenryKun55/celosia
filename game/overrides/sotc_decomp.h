@@ -726,7 +726,7 @@ namespace sotc_decomp
     // for all of them (read at first use).
     inline bool collProbeOn() { return switchOn(kCollProbe); }
     // Round 41's natives (the motion accessors and the pose's root,
-    // decomp_motion.cpp / decomp_skeleton.cpp; the character's geometry
+    // decomp_motion.cpp / motion_matrix.cpp; the character's geometry
     // subsystem, decomp_charageo.cpp). SOTC_MOTION=0 puts the recompiled
     // code back for all of them (read at first use).
     inline bool motionOn() { return switchOn(kMotion); }
