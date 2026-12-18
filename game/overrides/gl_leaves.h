@@ -59,7 +59,11 @@ namespace gl_leaves
     // glTexCoord2f: (s, t, 1, 0).
     inline void texCoord(const Thread &t, float s, float tc)
     {
-        Block{t.block}.q(kGl + 0xA0u, _mm_set_ps(0.0f, 1.0f, tc, s)); // (one quadword store: st[0..3])
+        Gl *gl = Block{t.block}.p<Gl>(kGl);
+        gl->st[0] = s;
+        gl->st[1] = tc;
+        gl->st[2] = 1.0f;
+        gl->st[3] = 0.0f;
         t.setF(0, 1.0f);
     }
 

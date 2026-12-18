@@ -58,7 +58,7 @@ MUTANTS = {  # (file, text, replacement); round NB39's first 2 (le at 255), 4 (r
     3: ('gl_leaves.h', '            else if (lt(f0, 0.0f))', '            else if (le(f0, 0.0f))'),
     4: ('gl_leaves.h', '        gl->colour[3] = fmul(a, 128.0f);', '        gl->colour[3] = a * 128.0f;'),
     5: ('gl_leaves.h', '        t.setF(0, f0);', '        t.setF(0, gl->colour[3]);'),
-    6: ('gl_leaves.h', '_mm_set_ps(0.0f, 1.0f, tc, s)', '_mm_set_ps(0.0f, 0.0f, tc, s)'),
+    6: ('gl_leaves.h', '        gl->st[2] = 1.0f;', '        gl->st[2] = 0.0f;'),
     7: ('gl_leaves.h', '        t.setF(0, 1.0f);', '        t.setF(0, tc);'),
     8: ('gl_leaves.h', '        const uint32_t view = kViewStack + (g.word(kViewIndex) << 6), cam', '        const uint32_t view = kViewStack + (g.word(kViewIndex) << 4), cam'),
     9: ('gl_leaves.h', 'cam = g.word(kGl) + 0x660u;', 'cam = g.word(kGl) + 0x5E0u;'),
@@ -270,9 +270,10 @@ static void setup(R5900Context &c)
 static void callSide(int side, uint8_t *ram, R5900Context *c)
 {
     const Args &a = g_args;
+    const decomp_walk::Ram m{ram};          // (both sides' handles built here, outside the timed side's branch: the
+    const host_kit::Thread t{ram, c, &g_rt}; //  game's callers hold them already)
     if (side == 0)
     {
-        const decomp_walk::Ram m{ram};
         switch (g_fn)
         {
         case 0: decomp_walk::glColor4f(c, m, a.f[0], a.f[1], a.f[2], a.f[3]); break;
@@ -283,7 +284,6 @@ static void callSide(int side, uint8_t *ram, R5900Context *c)
     }
     else
     {
-        const host_kit::Thread t{ram, c, &g_rt};
         switch (g_fn)
         {
         case 0: gl_leaves::colour(t, a.f[0], a.f[1], a.f[2], a.f[3]); break;
