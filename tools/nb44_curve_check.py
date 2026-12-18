@@ -55,7 +55,18 @@ MUTANTS = {
     6: (F, '            case Kind::Pack5:\n                packed<true, 0, 9, 23, 19, 0, 1, 3, 2, 13>(index);',
         '            case Kind::Pack5:\n                packed<true, 0, 9, 23, 19, 0, 1, 3, 2, 12>(index);'),
     7: (F, '                const Word *key = ram.p<const Word>(chan->off3 + (index << 2));', '                const Word *key = ram.p<const Word>(chan->off3 + (index << 1));'),
+    # (NB44 close: evalCall, decomp_curve.cpp)
+    8: ('decomp_curve.cpp', '            slot = fsp + 0x10u;', '            slot = fsp;'),
+    9: ('decomp_curve.cpp', '        SET_GPR_U32(ctx, sp, sp0);', '        SET_GPR_U32(ctx, sp, fsp);'),
+    10: ('decomp_curve.cpp', '            ctx->f[12] = m.f32(m.u32(ch + 0xCu) + (index << 2));', '            ctx->f[12] = m.f32(m.u32(ch + 0xCu) + (index << 1));'),
 }
+
+PRE = r'''
+// (NB44 close: evalCall's iosGetSinCosf call no longer sets a1 / s0 / s1 nor writes the frame's saves; the callee, the leaf
+// iosGetSinCosf_0x1bddb0, reads none of them: its registers are f12 / a0 / at / v0 / a3 / t0 / f0-f5 / VU0, no $sp, no $s*)
+#define NB_CALL_SKIP_GPR ((1u << 5) | (1u << 16) | (1u << 17))
+#define NB_CALL_DEAD_FRAME 0x40u
+'''
 
 WORLD = r'''
 #define NB_SCRATCH_VU 1

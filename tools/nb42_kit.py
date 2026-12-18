@@ -168,9 +168,21 @@ static void calleeStub(uint8_t *ram, R5900Context *c, uint32_t target, uint32_t 
     const size_t start = L.size();
     L.push_back(0xCA11000000000000ULL | target);
     L.push_back(ra); L.push_back(sp);
-    for (int i : {4, 5, 6, 7, 16, 17, 18, 19, 20, 21, 22, 23, 28, 30}) L.push_back(GPR_U64(c, i));
+#ifndef NB_CALL_SKIP_GPR // (NB44: registers a world's callee provably does not read, left out of the call records)
+#define NB_CALL_SKIP_GPR 0u
+#endif
+#ifndef NB_CALL_DEAD_FRAME // (NB44: the bytes [entry sp - n, entry sp) left out of the call records' hashes: a dead frame the callee does not read)
+#define NB_CALL_DEAD_FRAME 0u
+#endif
+    for (int i : {4, 5, 6, 7, 16, 17, 18, 19, 20, 21, 22, 23, 28, 30}) L.push_back((NB_CALL_SKIP_GPR >> i & 1u) ? 0u : GPR_U64(c, i));
     for (int i = 12; i < 16; ++i) L.push_back(fbits(c->f[i]));
-    if (!g_bench) for (const auto &p : g_regions) L.push_back(hashMem(ram, p.first, p.second));
+    if (!g_bench)
+        for (const auto &p : g_regions)
+        {
+            const uint32_t d = g_entrySp - NB_CALL_DEAD_FRAME;
+            if (NB_CALL_DEAD_FRAME && p.first <= d && g_entrySp <= p.second) L.push_back(mix(hashMem(ram, p.first, d), hashMem(ram, g_entrySp, p.second)));
+            else L.push_back(hashMem(ram, p.first, p.second));
+        }
     uint64_t seed = mix(0xABCDEF, start);
     for (size_t i = start; i < L.size(); ++i) seed = mix(seed, L[i]);
     Rng r{seed | 1};
@@ -365,7 +377,8 @@ def build(M, tmp, mutant, opt, covflags=False):
     open(os.path.join(inc, 'old_body.inc'), 'w').write(old)
     dsrc = os.path.join(tmp, 'drv.cpp')
     tail = TAIL.replace('%(TABLE)s', M.TABLE).replace('%(NAMES)s', ', '.join('"%s"' % n for n in M.FNS))
-    open(dsrc, 'w').write(HEAD + M.WORLD + '#include "old_body.inc"\n' + ''.join('#include "%s"\n' % n for n in M.NEWS) + tail)
+    open(dsrc, 'w').write(getattr(M, 'PRE', '') + HEAD + M.WORLD  # (NB44: PRE, macros the kit's HEAD reads: NB_CALL_SKIP_GPR / NB_CALL_DEAD_FRAME)
+                           + '#include "old_body.inc"\n' + ''.join('#include "%s"\n' % n for n in M.NEWS) + tail)
     exe = os.path.join(tmp, 'drv')
     cmd = ['nice', '-n', '20', 'clang++', '-std=c++20', opt, '-w', '-fno-strict-aliasing', '-fwrapv', '-ffp-contract=off', '-frounding-math',
            '-DUSE_SSE2NEON', '-I', inc, '-I', OA.sse2neon_dir(), dsrc, '-o', exe]

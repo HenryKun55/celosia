@@ -20,7 +20,12 @@ def base(d):
 
 KEEP = {'decomp_light::lightPassSw'}
 MAP = {  # NB44: no override function of the hot order was renamed or deleted (curve_core / motion_core / layout_simple keep their entries'
-    # names: decomp_curve::curveEval, layout_simple::update); filled in if a lane's rewrite renames one
+    # names: decomp_curve::curveEval, layout_simple::update). B4: dc2_cloth.h's cores take new signatures (or inline): same names
+    'dc2::d1b::velocityD1Core': 'dc2::d1b::velocityD1Core',
+    'dc2::d1b::clothStepD1Core': 'dc2::d1b::clothStepD1Core',
+    'dc2::d1b::clothFlipD1Core': 'dc2::d1b::clothFlipD1Core',
+    'dc2::d1b::clothStepEntry': 'dc2::d1b::clothStepEntry',
+    'dc2::d1b::clothVelocityEntry': 'dc2::d1b::clothVelocityEntry',
 }
 
 
