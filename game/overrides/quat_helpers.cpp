@@ -354,9 +354,6 @@ namespace decomp_quat
         float axisRotateD1Core(const d1::Mem m, uint32_t out, uint32_t angle, uint32_t axis) { return axisRotateAt(Block{m.base}, out, angle, axis); }
         void eulerYXZD1Core(const d1::Mem m, uint32_t qa, float res[4]) { eulerAngles(Block{m.base}, qa, res); }
     }
-    // (decomp_hot44d.cpp / decomp_hot44b.cpp test the 0x1bbda8 / 0x1ba880 slots against these names too)
-    void axisRotateSw(uint8_t *block, R5900Context *c, PS2Runtime *rt) { axisRotate(block, c, rt); }
-    void eulerYXZSw(uint8_t *block, R5900Context *c, PS2Runtime *rt) { eulerYXZ(block, c, rt); }
 
     // ---- the camera's segment matrix: GetArbitraryDirectionInverseMatrix and GetQuaternionByAxisDirZYExact ------------
     // Round D1's VU0 operations, in the code's order: the NEON op of the lanes, its result clamped (an Inf / NaN to
