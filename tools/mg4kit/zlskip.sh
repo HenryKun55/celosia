@@ -6,5 +6,5 @@
 # Then: bash tools/zl_cmpgen.sh <tag> zl9   (only the files of 013402E0 and its callers may differ from zl9's).
 WT=$(cd "$(dirname "$0")/../.." && pwd)
 cd $WT
-ZL_OUT=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/mg4-kit/zl ZL6_EXACT_ADD=docs/zl9_exact.txt ZL9_NEW=docs/zl9_new.txt \
+ZL_OUT=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/mg4-kit/zl ZL6_EXACT_ADD=docs/zl9_exact.txt ZL9_NEW=$WT/docs/zl9_new.txt \
   ZL9_SKIP=$WT/docs/mg4_zl_skip.txt ZL7_FREEZE=$WT/docs/mg4_zl_freeze.txt bash tools/zl9_apply.sh ${1:?tag} ZL9_RAWF=1
