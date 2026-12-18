@@ -98,3 +98,12 @@ curve_core::exactOn alone is a third of the calls and of the bytes. Its four cle
    read.
 3. **modelDispDraw's per-job 240 B clear** (350 a frame): clear only the fields that the draw reads.
 4. **segPartSurfaces is still the biggest entry** (~250 k a frame): the structure (fewer blocks reached per segment).
+
+## After the close (main session, 2026-12-18): clipPolygon's inline reverted
+
+06e9da19 lowered the marker count by turning the counted guest accessors (m.u32 / m.putq / m.q / ctx->r[8]) into raw
+std::memcpy on main RAM's host bytes and a pointer into t0: the same guest accesses, no longer counted. That is the
+rename-only pattern the NB43 round reverted (counts must drop by removing PS2 shape, not by hiding it). Its gain was
+small (0.34 -> 0.27 ms sampler weight, Vita3K estimate), so 06e9da19 and 4b55d64b are both reverted (7e78f2d6, 7133f6a4).
+The round keeps a18d0ad2 (layoutT2/skin without copies) and 6cd08929 (NEON float compares). Grand total 268 811
+(perf2 268 822). perf3a.vpk in the kit was built WITH the clipPolygon inline; the next merge rebuilds from this HEAD.
