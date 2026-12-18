@@ -5,7 +5,21 @@ Branch mg4 from mg3 (5cf5783f, which holds nb33 + gb9 + zl7). Kit build/agent-sc
 
 ## 0. Problems first
 
-@PROBLEMS@
+- **Two lanes had nativized the same function**: GB5 (on mg3) and NB39 both replaced the heat haze strips 0x10f3eb8. NB39's body was
+  kept and registered with SOTC_REMADE (section 2). This is the one place where the merge changed code text by hand (a macro name).
+- **ZL7's DEBUG_disp_* natives were wrong** (ZL9's finding). MG3 had kept them over GB1's "gone". In mg4 they are neither native nor lifted:
+  nothing reaches them (gb1_reach), so they are left out (section 2).
+- **gamecore_sub_013402E0** (a zl6 native in mg3) differs once globals vary (ZL8). It goes back to its generated body through the ZL lists
+  and an apply, with no hand-written native text (section 3). ZL10's re-proof of the other older ZL natives is not in mg4.
+- **The host was loaded.** Other agents' work ran on the machine (load 25-35 most of the time). A spike to load 100 at 08:25-08:27 hit the boss
+  run and the PF13 run together, and one to 75 at 09:09-09:11 hit the save run. Each spike gave HANG reports: no game frame for 6-12 s, and
+  ~90-110 s with only a handful of frames (boss: frames 40 743 -> 40 744 between 1 696 s and 1 785 s). Each report shows a different guest pc,
+  log writes took 1.4-2.2 s and the runs went on to the end, so the Vita3K process was starved by the host, not stuck. Frame times from these runs
+  are not performance data.
+- The vitasdk's zlib / libpng upgrade (2026-12-17) still holds. The kit links updater.bin against nb39-kit's oldlibs (patchup.sh after sync); the
+  vitasdk is untouched.
+- An auto-mode rule refused hand copies into game/runner_native.txt, as it should. The file was written by tools/nb_apply.py from the apply's
+  docs/nb1_native.txt (section 3).
 
 ## 1. Merges (in order)
 
@@ -106,14 +120,26 @@ lane after NB39 renamed a listed function; haze_strips::run, the strips' entry, 
 
 ## 7. Vita3K (240 MHz, muted; trees ../vita3k-celosia-mg4 and -mg4b, shader caches seeded from shared/v3k-shadercache; V3K_CAP_MB 5 120)
 
-@VITA3K@
+Every run: unh 0, x1dead 0, floor 0, nb 0, v3k-crash 0, `[y3] the old body` 0. heap_gate OK on all four runs, alloc fails 0. (a) and (c) ran at
+the same time in the two trees; (b) ran in tree mg4 after (a).
+
+| test | result |
+|---|---|
+| (a) boss route (boss_mg4a, tree mg4) | Valus killed (boss dead state 2 at frame 8 208). "Continue game without saving?" answered. Shrine reached ("Thy next foe is...", then Wander walking and climbing in the shrine). 2 400 s, 58 111 frames, arena peak 94.5 MB. 3 HANG reports, all in the load-100 spike (section 0). Sheet: sheets/boss_mg4a.png (the ground at the Load Game spot, Valus's fur, the tendrils, the white-out, the prompt, Wander waking, the altar, the shrine). |
+| (b) save test (save_mg4a, in_bosssave.txt, tree mg4) | Kill at frame 8 704. "Would you like to save?" Yes, slot 1. The overwrite prompt starts on "No" (known): the UP wraps to the tenth file and the game is saved there as a new file. **"Save complete."** with "Shrine of Worship, 5 Defeated, 1:53:54". Then the shrine: Mono on the altar, the next foe's lines. The card copy changed in 2 700 bytes (logs/save_mg4a/card-after-save.ps2). 2 400 s, 58 264 frames. 4 HANG reports, all in the load-75 spike. Sheets: sheets/save_mg4a_prompt.png (the prompt, the card list, the overwrite prompt, Save complete, the shrine), sheets/save_mg4a_kill_to_shrine.png. |
+| (b) Load Game from that card (bl3_savemg4a_1_1, tree mg4) | **OK** (1 278 -> 3 394 -> 3 693; 299 frames in the last 15 s). hang 0, 1-second stalls 0, load max 23.4, arena peak 87.2 MB. Sheet: sheets/load_mg4a.png (the shrine light, then Wander and Agro standing in the shrine). |
+| (c) PF13 check alone (boss_mg4a_pf13, SOTC_PF13_CHECK=1 SOTC_PF13_PROBE=1, tree mg4b) | Kill at frame 9 576. Shrine reached. 2 400 s, 30 439 frames (check-mode speed). **46 408 401 compared in all, 0 differ** (101 [pf13chk] windows). Over the run: sin 2 741 665, cos 2 821 229, ftoi4 2 737 431, letterrecv 1 096 160, strandcb 27 280, each 0 differ (NB39 moved sin / cos / ftoi4 into math_leaves; the checks still saw them). The last window (frame 30 302): layoutclass 137 135, groupnext 53 987, charclass 92 411, thissub 40 761, attradr 32 354, delunlock 41 918, letter 12 560, each 0 differ. [pf13p]: "all direct 20.5 fallback 0.0 old 0.0 a frame", so the direct path ran. 3 HANG reports in the load-100 spike. Sheet: sheets/boss_mg4a_pf13.png. |
+
+Not run (user order: merges get exactly these): title, areas12, extra Load Game boots, the all-PF-checks run, A/B.
+
+The shared shader cache (build/agent-scratch/shared/v3k-shadercache) was refreshed from both trees (95 -> 96 files) before they were deleted.
 
 ## 8. Kit
 
 build/agent-scratch/mg4-kit holds:
-- mg4a.vpk / .elf / .eboot / .map and md5.txt (mg4w's build outputs deleted at the close);
-- sheets/;
-- logs/ for each run;
+- mg4a.vpk / .elf / .eboot / .map and md5.txt (mg4w's build outputs, the build dir, src/, runs/ and both Vita3K trees deleted at the close);
+- sheets/: boss_mg4a, save_mg4a_prompt, save_mg4a_kill_to_shrine, load_mg4a, boss_mg4a_pf13;
+- logs/ for each run (err, env, load, flight, vita3k-stdout, hang; save_mg4a/card-after-save.ps2);
 - build / gates / art logs, val.log, heapgate / fcheck per test, checks-c1.out, ldmap39-mg4a.out, zl_fncmp-zl9-vs-mg4.txt,
   grand_total-merges.txt, zl/apply-mg4z1.log.
 
