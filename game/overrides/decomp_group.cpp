@@ -21,7 +21,7 @@
 // isysGroupForExit are table calls, isysGroupForNext inline while its slot
 // is groupForNextSw. Round 6's walk native (with C2's look-ahead) and D2's
 // ForNextForce core are gone (not provable). Round D1's groupNextCore stays
-// for nextAt's callers without a context (group_fix.cpp, decomp_w3).
+// for nextAt's callers without a context (group_fix.cpp, script_pass.cpp).
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "decomp_group.h"
@@ -83,14 +83,14 @@ namespace decomp_group
         }
     }
 
-    // Round 106 (group_fix.cpp's fix, decomp_w3): the core for a caller without a context.
+    // Round 106 (group_fix.cpp's fix, script_pass.cpp): the core for a caller without a context.
     bool nextAt(uint8_t *rdram, uint32_t entry, NextRegs &r) { return groupNextCore(d1::Mem{rdram}, entry, r); }
     // Round PF13: the core of pf13_bodies.h's isysGroupForNext direct call (round MG2: PF13's ForNextForce core is not kept: NB22
     // put the proven exact core in that slot, and D2's core it used was the one NB22 found not provable).
     bool groupNextAt(uint8_t *rdram, uint32_t entry, NextRegs &r) { return groupNextCore(d1::Mem{rdram}, entry, r); }
 
     // The slot (round NB22): isys_core.h's proven core. The name stays: other files ask the table whether it holds it
-    // (decomp_w3, t2b_cloth) and isys_core::initLayout inlines ForNext while it does.
+    // (script_pass.cpp, t2b_cloth) and isys_core::initLayout inlines ForNext while it does.
     void groupForNextSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { isys_core::forNext(rdram, ctx, runtime); }
 }
 
