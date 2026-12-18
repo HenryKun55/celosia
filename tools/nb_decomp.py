@@ -1583,6 +1583,13 @@ class Func:
                 continue
             elif v.op == 'break':
                 out.append(s.stmt('s', 'trap(0x%xu);' % v.k))
+            elif v.op == 'vfset' and v.k < 32:  # (round ZL13: a result register a slot call may leave as it is: this function's value first)
+                e = s.ex(v.a[0])
+                out.append(s.stmt('s', 'slot::sregl(%d, %s);' % (v.k, e[0]) if e[2] == 'l' else 'slot::sreg(%d, %s);' % (v.k, s.low(v.a[0])[0])))
+                s.D.sregused = True
+            elif v.op == 'vfset' and A.F <= v.k < A.F + 32:
+                out.append(s.stmt('s', 'slot::sfreg(%d, %s);' % (v.k - A.F, s.ex(v.a[0])[0])))
+                s.D.sregused = True
             elif v.op == 'vfset' and A.H < v.k < A.H + 32:  # (round NB8: a GPR's upper 64 bits into the running thread's register file)
                 out.append(s.stmt('s', 'vu.hset(%d, %s);' % (v.k - A.H, s.asl(v.a[0])[0])))
             elif v.op == 'vfset':  # (round NB6: a VU0 lane into the running thread's register file)
@@ -2387,6 +2394,7 @@ class Decomp:
         D.co = getattr(a, 'co', False)  # round NB3: the rules after round CO1 (module docstring)
         D.slotsig, D.slotused, D.state, D.slotnames = {}, set(), {}, set()
         D.dynsig, D.dynused, D.regused = (DynSig() if D.co else None), False, False
+        D.sregused = False  # (round ZL13: slot::sreg / sregl / sfreg written)
         D.vuused = False
         D.stubargs = read_stubargs()
         D.VU0 = A.bit(*range(A.VQ, A.VR + 1), *range(A.VFL, A.NLOC))
@@ -3209,7 +3217,7 @@ def bound_h(D):
            '//   z2c::   the natives of rounds Z2 / Z3b (z2_native.h) and the typed functions of rounds A1-A11 no round has converted\n'
            '//   host::  host code behind a guest interface (a runtime stub, a hand native) that calls no guest code\n#pragma once\n#include <cstdint>\n\nnamespace nb\n{']
     for ns, used in (('z2c', D.z2used), ('host', D.hostused), ('slot', D.slotused)):
-        if ns == 'slot' and not used and not D.dynused and not D.regused:
+        if ns == 'slot' and not used and not D.dynused and not D.regused and not D.sregused:
             continue
         out.append('namespace %s\n{' % ns)
         for a in sorted(used):
@@ -3221,6 +3229,10 @@ def bound_h(D):
         if ns == 'slot' and D.regused:
             out.append('uint32_t reg(int r); // (nb_rt.cpp: a register of the running thread\'s register file, as the last call through a slot left it)')
             out.append('float freg(int r);')
+        if ns == 'slot' and D.sregused:
+            out.append('void sreg(int r, uint32_t v); // (nb_rt.cpp, round ZL13: a register of the running thread\'s register file set before a slot call that may leave it)')
+            out.append('void sregl(int r, uint64_t v);')
+            out.append('void sfreg(int r, float v);')
         if ns == 'slot' and D.dynused:
             out.append('uint32_t dyn(uint32_t target, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, '
                        'float f13, float f14, float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t ra); // (nb_rt.cpp)')

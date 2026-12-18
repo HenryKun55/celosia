@@ -289,6 +289,9 @@ namespace nb::slot
 {
 uint32_t reg(int r) { return Ps2GprU32(g_utCtx, r); }
 float freg(int r) { return g_utCtx->f[r]; }
+void sreg(int r, uint32_t v) { Ps2SetGpr64(g_utCtx, r, (uint64_t)(int64_t)(int32_t)v); }
+void sregl(int r, uint64_t v) { Ps2SetGpr64(g_utCtx, r, v); }
+void sfreg(int r, float v) { g_utCtx->f[r] = v; }
 Vu vufile() { return {reinterpret_cast<float *>(&g_utCtx->vu0_vf[0]), reinterpret_cast<float *>(&g_utCtx->vu0_acc), &g_utCtx->vu0_q, reinterpret_cast<char *>(&g_utCtx->r[0])}; }
 uint32_t dyn(uint32_t target, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, float f14,
              float f15, float f16, float f17, float f18, float f19, uint32_t sp, float &r_f0, uint32_t ra)
