@@ -40,10 +40,6 @@ namespace decomp_group
 {
     void groupForNextSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
-namespace decomp_quat
-{
-    void axisDirZYSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-}
 namespace char122::quat
 {
     bool on();
