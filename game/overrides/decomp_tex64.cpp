@@ -27,7 +27,7 @@
 // loop to the offload thread (threads::kOffload, cores 1-2 on the Vita) with
 // a copy of the context, and returns with a0 / v1 / v0 the last node's as the
 // loop leaves them. The thread runs the same loop: the clears, then
-// texAnimFast / texAnimExact on its own context, iosGetSinf / iosGetCosf
+// texAnim (tex_anim.cpp) on its own context, iosGetSinf / iosGetCosf
 // called straight (their natives are pure). A node whose texAnim would go to
 // the recompiled code (pointers outside plain RAM: never seen) stops it; the
 // game thread runs the rest at the join through the table, as before, on a
@@ -86,13 +86,11 @@ extern "C"
 }
 #endif
 
-namespace decomp_texanim
+namespace tex_anim // tex_anim.cpp
 {
     extern thread_local PS2Runtime::RecompiledFunction t_trig[2];
     extern thread_local bool t_offThread, t_bail;
-    void texAnimFast(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void texAnimExact(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void texAnim(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void entry(uint8_t *block, R5900Context *c, PS2Runtime *rt);
 }
 namespace tex_reset
 {
@@ -130,7 +128,6 @@ namespace decomp_tex64
         float f12 = 0.0f;
         uint32_t frame = 0;                       // texReset's frame (sp - 0x20): the calls' sp
         PS2Runtime::RecompiledFunction trig[2] = {};
-        bool fast = true;
         uint32_t bailNode = 0; // the node the thread stopped at (its record cleared, texAnim not run)
         uint32_t nodes = 0;
         uint64_t us = 0;
@@ -244,9 +241,9 @@ namespace decomp_tex64
         const auto t0 = std::chrono::steady_clock::now();
         uint8_t *const rdram = j.rdram;
         R5900Context *const ctx = &j.ctx;
-        decomp_texanim::t_offThread = true;
-        decomp_texanim::t_trig[0] = j.trig[0];
-        decomp_texanim::t_trig[1] = j.trig[1];
+        tex_anim::t_offThread = true;
+        tex_anim::t_trig[0] = j.trig[0];
+        tex_anim::t_trig[1] = j.trig[1];
         j.bailNode = 0;
         j.nodes = 0;
         for (uint32_t node = u32(rdram, kHead); node; node = u32(rdram, node + 0xCu))
@@ -260,19 +257,16 @@ namespace decomp_tex64
             SET_GPR_U32(ctx, 31, kAnimRa);
             SET_GPR_U32(ctx, 29, j.frame);
             ctx->pc = kTexAnim;
-            decomp_texanim::t_bail = false;
-            if (j.fast)
-                decomp_texanim::texAnimFast(rdram, ctx, j.runtime);
-            else
-                decomp_texanim::texAnimExact(rdram, ctx, j.runtime);
-            if (decomp_texanim::t_bail)
+            tex_anim::t_bail = false;
+            tex_anim::entry(rdram, ctx, j.runtime);
+            if (tex_anim::t_bail)
             {
                 j.bailNode = node;
                 break;
             }
             ++j.nodes;
         }
-        decomp_texanim::t_offThread = false;
+        tex_anim::t_offThread = false;
         j.us = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count());
     }
 
@@ -621,7 +615,7 @@ namespace decomp_tex64
             for (int i = 0; i < 6; ++i)
                 sitesOk = sitesOk && sotc_decomp::jalTarget(rdram, kTrigSites[i]) == (i < 3 ? kCosf : kSinf);
         }
-        if (!sitesOk || !nativeSin || !nativeCos || sotc_decomp::guestFunction(runtime, kTexAnim) != &decomp_texanim::texAnim ||
+        if (!sitesOk || !nativeSin || !nativeCos || sotc_decomp::guestFunction(runtime, kTexAnim) != &tex_anim::entry ||
             sotc_decomp::guestFunction(runtime, kSinf) != nativeSin || sotc_decomp::guestFunction(runtime, kCosf) != nativeCos ||
             sotc_decomp::guestFunction(runtime, kTexReset) != &tex_reset::entry)
         {
@@ -680,7 +674,6 @@ namespace decomp_tex64
         j.frame = frame;
         j.trig[0] = nativeSin;
         j.trig[1] = nativeCos;
-        j.fast = sotc_decomp::fastNativeOn();
         j.rdram = rdram;
         ++g_jobs;
         if (verifyOn())

@@ -154,8 +154,11 @@ static bool cmpRegs(const R5900Context &a, const R5900Context &b, int cs)
 {
     for (int i = 0; i < 32; ++i)
         if (std::memcmp(&a.r[i], &b.r[i], 16)) { std::printf("DIFF case %d fn %d: register %d\n", cs, g_fn, i); return false; }
+#ifndef FMASK
+#define FMASK 0xFFFFFFFFu
+#endif
     for (int i = 0; i < 32; ++i)
-        if (fbits(a.f[i]) != fbits(b.f[i])) { std::printf("DIFF case %d fn %d: f%d old %08x new %08x\n", cs, g_fn, i, fbits(a.f[i]), fbits(b.f[i])); return false; }
+        if (((FMASK >> i) & 1u) && fbits(a.f[i]) != fbits(b.f[i])) { std::printf("DIFF case %d fn %d: f%d old %08x new %08x\n", cs, g_fn, i, fbits(a.f[i]), fbits(b.f[i])); return false; }
     for (int i = 0; i < 32; ++i)
         if (std::memcmp(&a.vu0_vf[i], &b.vu0_vf[i], 16)) { std::printf("DIFF case %d fn %d: vf%d\n", cs, g_fn, i); return false; }
     if (a.pc != b.pc || a.hi != b.hi || a.lo != b.lo) { std::printf("DIFF case %d fn %d: pc / hi / lo\n", cs, g_fn); return false; }
@@ -211,18 +214,21 @@ int main(int argc, char **argv)
     unsigned bad[NFN] = {0}, done[NFN] = {0}, calls = 0, hazardN = 0;
     for (int cs = 0; cs < cases; ++cs)
     {
+        if (getenv("NB42_TRACE")) { std::fprintf(stderr, "case %d\n", cs); std::fflush(stderr); } // (debug)
         g_fn = only >= 0 ? only : (int)g_rng.small(NFN);
         g_hazardOn = g_rng.chance(2);
         g_quiet = g_rng.chance(2);
         for (int k = 0; k < 8; ++k) sotc_decomp::g_sw[k] = g_rng.chance(2);
+        if (const char *e = getenv("NB42_SW")) for (int k = 0; k < 8; ++k) sotc_decomp::g_sw[k] = (std::atoi(e) >> k) & 1; // (debug: the switches fixed)
         hazardN += g_hazardOn;
         makeWorld(g_rng);
         syncSides();
         std::vector<uint64_t> log[2];
         R5900Context c[2];
+        if (getenv("NB42_NEWFIRST")) runSide(1, (Body)NEW_FN(g_fn), c[1], log[1]); // (debug: the new side first)
         runSide(0, (Body)OLD_FN(g_fn), c[0], log[0]);
         calls += g_calls;
-        runSide(1, (Body)NEW_FN(g_fn), c[1], log[1]);
+        if (!getenv("NB42_NEWFIRST")) runSide(1, (Body)NEW_FN(g_fn), c[1], log[1]);
         ++done[g_fn];
         bool ok = true;
         if (log[0] != log[1])
@@ -279,6 +285,10 @@ def run(S):
             return
         exe, cmd, inc = H.build(tmp, a.mutant, '-O1', a.cov)
         print('host build: %s' % cmd)
+        if os.environ.get('NB42_EXE'):  # (debug: keep the driver)
+            import shutil
+            shutil.copy(exe, os.environ['NB42_EXE'])
+            return
         sys.stdout.flush()
         env = (lambda i: {'LLVM_PROFILE_FILE': os.path.join(tmp, 'p%d.profraw' % i)}) if a.cov else None
         outs = OA.run_all(exe, a.cases, a.seed, a.jobs, a.fn, env)

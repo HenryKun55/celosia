@@ -79,7 +79,7 @@ MUTANTS = {  # (file, text, replacement)
     26: (F, 't.call(kVramReset, kSelf + 0xA4u, frame);', 't.call(kVramReset, kSelf + 0xA4u, frame + 0x10u);'),
     27: (F, 'bool inlineAnim = anim && eq(f12, 0.0f) &&', 'bool inlineAnim = eq(f12, 0.0f) &&'),
     28: (F, 'bool inlineAnim = anim && eq(f12, 0.0f) &&', 'bool inlineAnim = anim && f12 == 0.0f &&'),
-    29: (F, '== &decomp_texanim::texAnim;', '!= nullptr;'),
+    29: (F, '== &tex_anim::entry;', '!= nullptr;'),
     30: (F, '                clearRecord(g, recordOf(g, node));\n        else', '                (void)node;\n        else'),
     31: (F, 'else if (!(anim && last != 0u && decomp_tex64::post', 'else if (!(last != 0u && decomp_tex64::post'),
     32: (F, 'else if (!(anim && last != 0u && decomp_tex64::post', 'else if (!(anim && decomp_tex64::post'),
@@ -297,7 +297,8 @@ static void fallbackFn(uint8_t *ram, R5900Context *c, PS2Runtime *)
     c->pc = GPR_U32(c, 31);
 }
 static void otherAnim(uint8_t *, R5900Context *, PS2Runtime *) { std::abort(); }
-namespace decomp_texanim { void texAnim(uint8_t *, R5900Context *, PS2Runtime *) { std::abort(); } }
+namespace tex_anim { void entry(uint8_t *, R5900Context *, PS2Runtime *) { std::abort(); } }
+namespace decomp_texanim { void texAnim(uint8_t *, R5900Context *, PS2Runtime *) { std::abort(); } } // (the old body's name, NB42)
 namespace decomp_tex64
 {
     bool post(uint8_t *ram, R5900Context *c, PS2Runtime *, float f12, uint32_t frame)
@@ -315,7 +316,7 @@ namespace sotc_decomp
 {
     PS2Runtime::RecompiledFunction guestFunction(const PS2Runtime *, uint32_t a)
     {
-        if (a == 0x010A9EA8u) return g_animNative ? &decomp_texanim::texAnim : &otherAnim;
+        if (a == 0x010A9EA8u) return g_animNative ? (g_side ? &tex_anim::entry : &decomp_texanim::texAnim) : &otherAnim;
         std::abort();
     }
     PS2Runtime::RecompiledFunction recompiled(uint32_t a)

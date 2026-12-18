@@ -21,9 +21,9 @@
 // Proof: tools/nb41_texreset_check.py (the old body against this).
 #include "host_kit.h"
 
-namespace decomp_texanim
+namespace tex_anim
 {
-    void texAnim(uint8_t *block, R5900Context *c, PS2Runtime *rt); // decomp_texanim.cpp
+    void entry(uint8_t *block, R5900Context *c, PS2Runtime *rt); // tex_anim.cpp
 }
 
 namespace decomp_tex64
@@ -93,7 +93,7 @@ namespace tex_reset
         }
         t.call(kVramReset, kSelf + 0xA4u, frame);
 
-        bool inlineAnim = anim && eq(f12, 0.0f) && sotc_decomp::guestFunction(rt, kTexAnim) == &decomp_texanim::texAnim;
+        bool inlineAnim = anim && eq(f12, 0.0f) && sotc_decomp::guestFunction(rt, kTexAnim) == &tex_anim::entry;
 #if !defined(__vita__)
         inlineAnim = inlineAnim && !sotc_decomp::g_callGuestStats;
 #endif
