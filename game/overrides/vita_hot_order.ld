@@ -34,7 +34,6 @@
   *(.text._ZN12_GLOBAL__N_18Renderer7uniformEbPKc.constprop.0 .text.hot._ZN12_GLOBAL__N_18Renderer7uniformEbPKc.constprop.0)
   *(.text._ZN11sotc_native12meshDispDrawERKNS_11MeshDispJobE .text.hot._ZN11sotc_native12meshDispDrawERKNS_11MeshDispJobE)
   *(.text._ZN16decomp_subthread5sleepEPhP12R5900ContextP10PS2Runtime .text.hot._ZN16decomp_subthread5sleepEPhP12R5900ContextP10PS2Runtime)
-  *(.text._ZN12_GLOBAL__N_18Renderer6quad_tERKNS_6TargetEiNS0_9QuadBlendEPKfS6_S6_b.constprop.1 .text.hot._ZN12_GLOBAL__N_18Renderer6quad_tERKNS_6TargetEiNS0_9QuadBlendEPKfS6_S6_b.constprop.1)
   *(.text._ZN7lift_d121gamecore_sub_0140A428EPhP12R5900ContextP10PS2Runtime .text.hot._ZN7lift_d121gamecore_sub_0140A428EPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN16decomp_collision7coll1154leafERNS0_3CtxERKNS0_4EndsEj .text.hot._ZN16decomp_collision7coll1154leafERNS0_3CtxERKNS0_4EndsEj)
   *(.text._ZN11sotc_native11ptclVtxDrawERKNS_10PtclVtxJobERKNS_11ParticleEnvE .text.hot._ZN11sotc_native11ptclVtxDrawERKNS_10PtclVtxJobERKNS_11ParticleEnvE)
