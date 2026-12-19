@@ -2,8 +2,10 @@
 # AS1). UTF-8; one paragraph a line (wrapped on screen); [en] and [pt] sections; lines starting with # are skipped.
 # Rewrite it for every release (PS2X_PORT_VERSION in CMakeLists.txt).
 [en]
-An animated opening: the poster and the logo fade in, then out.
-These notes now have a screen of their own, shown only when there is something new.
+First test build for the PS Vita. The whole game runs natively: no emulator.
+Expect about 20-30 fps; some places still drop lower. Please report crashes, freezes and broken graphics with where they happened.
+Saves go to ux0:data/celosia/memcards. Press Select twice for the options menu.
 [pt]
-Abertura animada: o pôster e o logo aparecem e somem suavemente.
-Estas notas agora têm uma tela própria, mostrada só quando há novidade.
+Primeira versão de teste para o PS Vita. O jogo inteiro roda nativo: nenhum emulador.
+Espere uns 20-30 fps; alguns lugares ainda caem mais. Por favor, conte travamentos, congelamentos e gráficos quebrados, e onde aconteceram.
+Os saves ficam em ux0:data/celosia/memcards. Aperte Select duas vezes para o menu de opções.
