@@ -85,6 +85,45 @@ template <class T> static inline void utWrite(uint8_t *rdram, uint32_t a, T v) {
 '''
 
 
+def jumpTables(txt):
+    """round ZL13 (docs/decomp_zl13.md): the switch tables a body jumps through (`lui $r, HI` ... `lw $r, LO($r)` then `jr $r` and the
+    recompiler's `switch (jumpTarget)`): (base, the case targets). A recorded call's RAM is its window's dump plus the pages the native
+    touched; a native's C switch touches no table, so in a dump taken before the module was loaded the generated side read 0 and jumped
+    to address 0 (manager_sub_0110EF60's table at 0x11952e0). The harness reads these words from the ELF on both sides (utJumpTables)."""
+    out = []
+    lines = txt.split('\n')
+    for i, l in enumerate(lines):
+        m = re.search(r'// 0x[0-9a-f]+: 0x[0-9a-f]+\s+jr\s+\$(\w+)\s*$', l)
+        if not m or m.group(1) == 'ra':
+            continue
+        r = m.group(1)
+        cases = []
+        for k in range(i + 1, min(i + 40, len(lines))):
+            if 'default:' in lines[k]:
+                break
+            c = re.search(r'case 0x([0-9A-Fa-f]+)u:', lines[k])
+            if c:
+                cases.append(int(c.group(1), 16))
+        if not cases:
+            continue
+        lo = hi = None
+        for k in range(i - 1, max(i - 60, -1), -1):
+            q = lines[k]
+            if lo is None:
+                c = re.search(r'// 0x[0-9a-f]+: 0x[0-9a-f]+\s+lw\s+\$' + r + r',\s*(-?0x[0-9A-Fa-f]+|-?\d+)\(\$' + r + r'\)', q)
+                if c:
+                    lo = int(c.group(1), 0)
+            elif hi is None:
+                c = re.search(r'// 0x[0-9a-f]+: 0x[0-9a-f]+\s+lui\s+\$' + r + r',\s*(0x[0-9A-Fa-f]+|\d+)\s*$', q)
+                if c:
+                    hi = int(c.group(1), 0)
+                    break
+        if lo is None or hi is None:
+            continue
+        out.append((((hi << 16) + lo) & 0xFFFFFFFF, tuple(sorted(set(cases)))))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--nb', required=True, help='the pickle of nb_decomp.py --write')
@@ -121,6 +160,11 @@ def main():
             gen[int(m.group(2), 16)] = n[:-4]
     # the closure of generated bodies: the functions their text names
     need, stubs, work = set(), set(), list(nb) + [x[0] for x in z2 + host + slots]
+    # round ZL13 (docs/decomp_zl13.md): NBUT_EXTRA=<file>[,<file>] (hex addresses, first column): more generated bodies in the harness (and
+    # what they call), e.g. the targets of slot::dyn calls the recorded calls make (no body: the call stopped on both sides, not compared)
+    jtabs = []
+    for q in filter(None, os.environ.get('NBUT_EXTRA', '').split(',')):
+        work += [int(l.split()[0], 16) for l in open(q) if l.strip() and l[0] != '#']
     while work:
         x = work.pop()
         if x in need or x in stubs or x not in gen:
@@ -130,6 +174,7 @@ def main():
             stubs.add(x)
             continue
         need.add(x)
+        jtabs.extend(jumpTables(txt))
         work.extend(int(m, 16) for m in set(re.findall(r'\b[A-Za-z_]\w*_0x([0-9a-f]+)\b', txt.split('// Address: 0x', 1)[-1])))
         # (round ZL4: a jump or fall-through into another function by address: PS2_JUMP_GUEST(0x..) / ctx->pc = 0x..u; then jumpGuest)
         body = txt.split('// Address: 0x', 1)[-1]
@@ -198,6 +243,8 @@ def main():
             s.append('return u.c->f[%d];' % (outs[0] - A.F) if outs[0] >= A.F else 'return GPR_U64(u.c, %d);' % outs[0])
         h.append('%s %s(%s) { %s }' % (r, n, ', '.join(ps + ['uint32_t ra']), ' '.join(s)))
     h.append('uint32_t reg(int r) { return GPR_U32(g_utCtx, r); } float freg(int r) { return g_utCtx->f[r]; }')
+    h.append('void sreg(int r, uint32_t v) { SET_GPR_U64(g_utCtx, r, (uint64_t)(int64_t)(int32_t)v); } void sregl(int r, uint64_t v) { SET_GPR_U64(g_utCtx, r, v); } '
+             'void sfreg(int r, float v) { g_utCtx->f[r] = v; }  // (round ZL13: as nb_rt.cpp)')
     h.append('Vu vufile() { return {reinterpret_cast<float *>(&g_utCtx->vu0_vf[0]), reinterpret_cast<float *>(&g_utCtx->vu0_acc), &g_utCtx->vu0_q, reinterpret_cast<char *>(&g_utCtx->r[0])}; }  // (round NB6; NB8: the GPRs)')
     if DYN:
         # (rounds ZL7 / ZL10: slot::dyn as nb_rt.cpp's: the arguments in a0-a3 / t0-t3 / f12-f19, t9 the target, through the target's body as
@@ -226,6 +273,11 @@ def main():
              'if (kUtFind[m].a <= t) lo = m + 1; else hi = m; } return lo > 0 && t == kUtFind[lo - 1].a ? kUtFind[lo - 1].f : nullptr; }')
     h.append('PS2Runtime::RecompiledFunction utFind(uint32_t t) { const size_t N = sizeof kUtFind / sizeof kUtFind[0]; size_t lo = 0, hi = N; while (lo < hi) { const size_t m = (lo + hi) / 2; '
              'if (kUtFind[m].a <= t) lo = m + 1; else hi = m; } return lo > 0 && t < kUtFind[lo - 1].e ? kUtFind[lo - 1].f : nullptr; }')
+    # round ZL13: the bodies' switch tables (base, number of targets, the targets): utJumpTables() keeps the ELF's words there
+    jt = []
+    for base, cases in sorted(set(jtabs)):
+        jt += [base, len(cases)] + list(cases)
+    h.append('extern const uint32_t kUtJt[] = {%s};' % ', '.join('0x%xu' % v for v in jt + [0, 0]))
     h.append('static const UtFn kFns[] = {')
     nat = []
     # round ZL8 (docs/decomp_zl8.md): each native's own text (// <name> (0x...) sections of nb_native_*.cpp / nb_inline.h), for the globals it reads
@@ -329,6 +381,19 @@ extern "C" uint8_t *g_ps2gmRdram;
 extern "C" PS2Runtime *g_ps2gmRuntime;
 uint8_t *g_ps2gmRdram = nullptr;
 PS2Runtime *g_ps2gmRuntime = nullptr;
+// round ZL13 (docs/decomp_zl13.md): the runtime the bodies get, a zeroed shell as the game's worker thread's (game/overrides/sotc_worker.cpp,
+// PS2Memory::bindWorkerShell): its VU0 data (the matrix stack's vsqi / vlqi) one per side, zeroed at each call's start, compared at its end.
+// Before, the bodies got no runtime: the first VU0 data access crashed (both sides, never compared). NBUT_VU0MEM=0: no shell, as before.
+static const bool g_vu0mem = [] { const char *e = std::getenv("NBUT_VU0MEM"); return !e || e[0] != '0'; }();
+alignas(64) static unsigned char g_rtA[sizeof(PS2Runtime)], g_rtB[sizeof(PS2Runtime)];
+alignas(64) static uint8_t g_vu0A[4096], g_vu0B[4096];
+static PS2Runtime *utShell(int side)
+{
+    if (!g_vu0mem) return nullptr;
+    PS2Runtime *r = reinterpret_cast<PS2Runtime *>(side == 1 ? g_rtA : g_rtB);
+    r->memory().bindWorkerShell(nullptr, nullptr, side == 1 ? g_vu0A : g_vu0B);
+    return r;
+}
 bool g_ps2FpuSetcsrNearest = false, g_ps2xFpuZeroFast = false;
 static const uint32_t kRam = 0x2000000u, kGuard = 0x10000u;
 static uint8_t *g_bufA, *g_bufB, *g_spr;
@@ -343,8 +408,12 @@ uint64_t g_unaligned = 0;
 // segment come from the ELF image on both sides (the game never writes its code). NBUT_CODE=0: the old reading.
 static uint32_t g_codeN = 0, g_codeLo[16], g_codeHi[16];
 static uint8_t *g_code = nullptr;
+static uint8_t *g_jtBits = nullptr; // (round ZL13: a bit per word of the switch tables read from the ELF, utJumpTables)
+extern const uint32_t kUtJt[];
 static uint8_t *where(uint8_t *rdram, uint32_t a, uint32_t n)
 {
+    if (g_jtBits && a < kRam && n <= 4 && (g_jtBits[a >> 5] >> (a >> 2 & 7u) & 1u))
+        return g_code + a;
     for (uint32_t i = 0; i < g_codeN; ++i)
         if (a - g_codeLo[i] < g_codeHi[i] - g_codeLo[i] && a + n <= g_codeHi[i])
             return g_code + a;
@@ -369,12 +438,22 @@ namespace ps2_guest_mem
     void write128(uint8_t *rdram, R5900Context *, PS2Runtime *, uint32_t a, __m128i v) { std::memcpy(where(rdram, a & ~15u, 16), &v, 16); }
 }
 [[noreturn]] void utNoBody();
+// round ZL13 (docs/decomp_zl13.md): the generated calls open now (a stack of targets), for NBUT_SLOWWHY=1: where a slow call was when it was cut
+uint32_t g_utStack[64]; int g_utDepth = 0;
 bool utCall(PS2Runtime::RecompiledFunction f, uint32_t target, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t ret)
 {
     if (!f)
-    { std::fprintf(stderr, "UTSTOP call of %08x (no body in the harness), ra %08x\n", (unsigned)target, (unsigned)ret); utNoBody(); }  // (round ZL4: why a run stops)
+    {
+        std::fprintf(stderr, "UTSTOP call of %08x (no body in the harness), ra %08x\n", (unsigned)target, (unsigned)ret);  // (round ZL4: why a run stops)
+        static const bool why = [] { const char *e = std::getenv("NBUT_SLOWWHY"); return e && e[0] == '1'; }();
+        if (why) { std::fprintf(stderr, "STOPAT pc %08x depth %d:", (unsigned)ctx->pc, g_utDepth); for (int i = 0; i < g_utDepth && i < 64; ++i) std::fprintf(stderr, " %08x", (unsigned)g_utStack[i]); std::fprintf(stderr, "\n"); }
+        utNoBody();
+    }
     ctx->pc = target;
+    if (g_utDepth < 64) g_utStack[g_utDepth] = target;
+    ++g_utDepth;
     f(rdram, ctx, runtime);
+    --g_utDepth;
     ctx->pc = ret;
     return true;
 }
@@ -414,7 +493,7 @@ struct UtCall
         const uint32_t old = g_sp;
         g_sp -= 0x1000u;
         c.pc = a;
-        fn(g_ps2gmRdram, &c, nullptr);
+        fn(g_ps2gmRdram, &c, g_ps2gmRuntime);
         g_sp = old;
     }
 };
@@ -433,11 +512,12 @@ struct UtSlot
         SET_GPR_S32(c, 29, (int32_t)sp);
         SET_GPR_S32(c, 31, (int32_t)(ra ? ra : (uint32_t)ra0));
         c->pc = a;
-        fn(g_ps2gmRdram, c, nullptr);
+        fn(g_ps2gmRdram, c, g_ps2gmRuntime);
         SET_GPR_U64(c, 29, sp0);
         SET_GPR_U64(c, 31, ra0);
     }
 };
+static const bool g_waits = [] { const char *e = std::getenv("NBUT_WAITS"); return e && e[0] == '1'; }();
 static void utStub(const char *name, uint32_t addr, uint8_t *rdram, R5900Context *ctx, int args)
 {
     const uint32_t a0 = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5), a2 = GPR_U32(ctx, 6);
@@ -477,6 +557,13 @@ static void utStub(const char *name, uint32_t addr, uint8_t *rdram, R5900Context
         g_ps2gmRdram = save;
         return;
     }
+    // round ZL13 (docs/decomp_zl13.md): NBUT_WAITS=1: the answers that end the SDK's wait loops, the same on both sides (the hash below never
+    // ends a "while (sceSifDmaStat(id) >= 0)" or a "while (sceCdDiskReady(1) != 2) DelayThread(...)": those calls were cut as slow)
+    else if (g_waits && (n == "sceSifDmaStat")) v = (uint32_t)-1;                                          // the transfer is over
+    else if (g_waits && (n == "sceCdSync" || n == "sceCdSyncS" || n == "sceCdGetError" || n == "sceDmaSync" || n == "sceGsSyncPath"
+                         || n == "sceSifCheckStatRpc")) v = 0;                                              // done, no error, not busy
+    else if (g_waits && (n == "sceCdDiskReady")) v = 2;                                                    // SCECdComplete
+    else if (g_waits && (n == "sceCdRead" || n == "sceCdReadIOPm" || n == "sceCdSearchFile")) v = 1;       // the command was taken
     else
     {
         // a stand-in whose answer depends on every argument the stub reads: a native that passes a wrong one gets another answer
@@ -527,6 +614,30 @@ static void loadElf(const char *path, uint8_t *ram)
         }
     }
     std::fclose(f);
+    // round ZL13 (docs/decomp_zl13.md): the switch tables of the bodies (kUtJt), as the ELF holds them, beside the code: each table's words
+    // from its base while they are targets of that switch (the recompiler's cases); recorded calls only (NBUT_REC2), NBUT_JT=0: not
+    static const bool jt = [] { const char *e = std::getenv("NBUT_JT"), *r = std::getenv("NBUT_REC2"); return r && r[0] && !(e && e[0] == '0'); }();
+    if (jt && !g_jtBits)
+    {
+        if (!g_code) g_code = (uint8_t *)std::calloc(1, kRam);
+        g_jtBits = (uint8_t *)std::calloc(1, kRam / 32u);
+        uint32_t words = 0, tabs = 0;
+        for (const uint32_t *q = kUtJt; q[0]; q += 2 + q[1])
+        {
+            uint32_t k = 0;
+            for (; k < 1024u; ++k)
+            {
+                const uint32_t a = q[0] + 4u * k;
+                if (a >= kRam - 4u) break;
+                uint32_t w; std::memcpy(&w, ram + a, 4);
+                if (!std::count(q + 2, q + 2 + q[1], w)) break;
+                std::memcpy(g_code + a, &w, 4);
+                g_jtBits[a >> 5] |= (uint8_t)(1u << (a >> 2 & 7u));
+            }
+            words += k; tabs += k != 0;
+        }
+        std::printf("JT %u switch tables, %u words from the ELF\n", tabs, words);
+    }
 }
 static void fpmode()
 {
@@ -541,12 +652,25 @@ struct Stat { uint64_t calls, bad, fdiff; double maxrel; int side; };
 static sigjmp_buf g_jb; // (round ZL6: NBUT_CALLMS)
 static volatile sig_atomic_t g_inCall = 0;
 static const int g_callms = [] { const char *e = std::getenv("NBUT_CALLMS"); return e && *e ? std::atoi(e) : 0; }();
-static void onSlow(int) { if (g_inCall) siglongjmp(g_jb, 1); }
+static const bool g_slowWhy = [] { const char *e = std::getenv("NBUT_SLOWWHY"); return e && e[0] == '1'; }();
+extern uint32_t g_utStack[64]; extern int g_utDepth;
+static void onSlow(int)
+{
+    if (!g_inCall) return;
+    if (g_slowWhy) // (round ZL13: the open generated calls, innermost last; not async-signal-safe, a debug aid only)
+    {
+        char b[600]; int n = std::snprintf(b, sizeof b, "SLOWAT depth %d:", g_utDepth);
+        for (int i = 0; i < g_utDepth && i < 64 && n < 560; ++i) n += std::snprintf(b + n, sizeof b - n, " %08x", (unsigned)g_utStack[i]);
+        b[n++] = '\n'; write(1, b, n);
+    }
+    g_utDepth = 0;
+    siglongjmp(g_jb, 1);
+}
 // rounds ZL7 / ZL10: a call to an address with no body in the harness (a synthetic pointer) abandons only that synthetic call (needs
 // NBUT_CALLMS, which sets the jump point): reached by the generated side, it is counted apart (NOBODY, not compared); reached by the native
 // after the generated side finished without it, the two took different paths: a BAD call (round ZL10)
 static Stat *g_curStat = nullptr;
-[[noreturn]] void utNoBody() { if (g_inCall) siglongjmp(g_jb, g_curStat && g_curStat->side == 2 ? 3 : 2); _Exit(9); }
+[[noreturn]] void utNoBody() { if (g_slowWhy) std::fprintf(stderr, "STOPSIDE %d\n", g_curStat ? g_curStat->side : -1); if (g_inCall) siglongjmp(g_jb, g_curStat && g_curStat->side == 2 ? 3 : 2); _Exit(9); }
 static const bool g_wide = [] { const char *e = std::getenv("NBUT_WIDE"); return e && e[0] == '1'; }(); // (round ZL6)
 // round ZL8 (docs/decomp_zl8.md): NBUT_GLOB=1: half the synthetic calls start with the globals the native's own text reads set to other
 // (and its direct native callees', and the first word at each g::a_ address it names)
@@ -660,7 +784,16 @@ static void fastFault(int sig, siginfo_t *si, void *)
         mprotect(base + (size_t)p * g_pg, g_pg, PROT_READ | PROT_WRITE);
         return;
     }
-    if (g_r2fault && g_inCall && g_curStat) { g_inCall = 0; siglongjmp(g_jb, g_curStat->side == 2 ? 5 : 3); } // (round ZL11, NBUT_REC2: a real call that crashes is counted, the next runs)
+    if (g_r2fault && g_inCall && g_curStat)
+    {
+        if (g_slowWhy) // (round ZL13: NBUT_SLOWWHY=1: where it crashed: the address, the open generated calls)
+        {
+            char b[640]; int n = std::snprintf(b, sizeof b, "FAULTAT side %d addr %p (A %p) depth %d:", g_curStat->side, (void *)x, (void *)A, g_utDepth);
+            for (int i = 0; i < g_utDepth && i < 64 && n < 600; ++i) n += std::snprintf(b + n, sizeof b - n, " %08x", (unsigned)g_utStack[i]);
+            b[n++] = '\n'; write(1, b, n);
+        }
+        g_inCall = 0; siglongjmp(g_jb, g_curStat->side == 2 ? 5 : 3);
+    } // (round ZL11, NBUT_REC2: a real call that crashes is counted, the next runs)
     { char m[160]; const int n = std::snprintf(m, sizeof m, "UTFAULT sig %d at %p (A %p B %p)\n", sig, (void *)x, (void *)A, (void *)B); write(2, m, (size_t)n); }
     signal(sig, SIG_DFL);
 }
@@ -749,8 +882,11 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
     fpmode();
     g_outside = 0;
     g_unaligned = 0;
+    if (g_vu0mem) { std::memset(g_vu0A, 0, sizeof g_vu0A); std::memset(g_vu0B, 0, sizeof g_vu0B); }
     st.side = 1;
-    fn.gen(A, &a, nullptr);
+    g_ps2gmRuntime = utShell(1);
+    fn.gen(A, &a, g_ps2gmRuntime);
+    g_ps2gmRuntime = utShell(2);
     st.side = 2;
     const bool hw = g_outside != 0 || g_unaligned != 0;
     const bool g_outsideGen = g_outside != 0;
@@ -802,6 +938,14 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
                 why = "memory", w = ad, x = p, y = q;
             }
     if (g_alldiffBad) { g_alldiffBad = false; if (!why) why = "memory"; }
+    if (!why && g_vu0mem && std::memcmp(g_vu0A, g_vu0B, sizeof g_vu0A))
+        for (uint32_t k = 0; k < sizeof g_vu0A; k += 4)
+        {
+            uint32_t p, q; std::memcpy(&p, g_vu0A + k, 4); std::memcpy(&q, g_vu0B + k, 4);
+            if (p == q) continue;
+            if (closeF(p, q, st.maxrel)) { ++st.fdiff; continue; }
+            why = "vu0 data", w = k, x = p, y = q; break;
+        }
     if (why)
     {
         ++st.bad;
@@ -1020,7 +1164,7 @@ int main(int argc, char **argv)
                         prev = now;
                         if (const int jv = sigsetjmp(g_jb, 1))
                         {
-                            g_inCall = 0; itimerval z{}; setitimer(ITIMER_VIRTUAL, &z, nullptr);
+                            g_inCall = 0; g_utDepth = 0; itimerval z{}; setitimer(ITIMER_VIRTUAL, &z, nullptr);
                             if (jv == 3) { ++genf; if (genf <= 3) std::printf("GENFAULT %08x %s real call %zu frame %u: the generated body crashed in the harness\n", fn.addr, fn.name, q, e.frame); }
                             else if (jv == 5) { ++natf; if (natf <= 3) std::printf("NATFAULT %08x %s real call %zu frame %u: the native crashed in the harness\n", fn.addr, fn.name, q, e.frame); }
                             else if (jv == 2) ++nob; else ++slow;
@@ -1127,7 +1271,7 @@ int main(int argc, char **argv)
                         {
                             if (const int jv = sigsetjmp(g_jb, 1))
                             {
-                                g_inCall = 0; itimerval z{}; setitimer(ITIMER_VIRTUAL, &z, nullptr);
+                                g_inCall = 0; g_utDepth = 0; itimerval z{}; setitimer(ITIMER_VIRTUAL, &z, nullptr);
                                 if (jv == 3) { ++r.synth; ++r.st.calls; if (++r.st.bad <= 2) std::printf("BAD %08x %s call %d (synthetic): the native called an address with no body, the generated side did not\n", fn.addr, fn.name, j); std::fflush(stdout); }
                                 else if (jv == 2) ++r.nobody; else ++r.slow;
                                 continue;

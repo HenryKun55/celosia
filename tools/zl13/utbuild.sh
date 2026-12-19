@@ -6,7 +6,7 @@ WT=$(cd "$(dirname "$0")/../.." && pwd)
 R=/Users/flaviohenrique/Documents/workspace/games/sotc
 K=$R/build/agent-scratch/zl13-kit; S=$R/build/agent-scratch/shared
 T=$R/.claude/worktrees/zlt-$1
-cp -p $WT/tools/zl11_unittest.py $T/tools/
+cp -p ${UTSRC:-$WT/tools/zl11_unittest.py} $T/tools/zl11_unittest.py
 cd $T
 ONLY=$(grep -v '^#' $3 | awk '{print $1}' | paste -sd, -)
 NBUT_COV=0 NBUT_DYN=${NBUT_DYN:-1} NBUT_RMATH=${NBUT_RMATH:-1} nice -n 20 bash $S/slot.sh env CAP_MB=2560 bash $S/memcap.sh python3 tools/zl11_unittest.py --nb build/nb1.pkl --cache build/nb1_abi.pkl --out $K/$2 --only $ONLY --jobs 6 --build-only > $K/$2.build.log 2>&1
