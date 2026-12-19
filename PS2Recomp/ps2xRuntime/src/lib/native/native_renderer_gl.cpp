@@ -7193,10 +7193,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                                          const R2Rec &x = r2Pending[a], &y = r2Pending[b];
                                          if (x.program != y.program)
                                              return x.program < y.program;
-                                         const uintptr_t tx = reinterpret_cast<uintptr_t>(x.tex), ty = reinterpret_cast<uintptr_t>(y.tex);
-                                         if (tx != ty)
-                                             return tx < ty;
-                                         return x.vbuf < y.vbuf;
+                                         // (then the buffer: a buffer change is ~11 calls; the trace gave program, buffer,
+                                         // texture the fewest changes of the three orders)
+                                         if (x.vbuf != y.vbuf)
+                                             return x.vbuf < y.vbuf;
+                                         return reinterpret_cast<uintptr_t>(x.tex) < reinterpret_cast<uintptr_t>(y.tex);
                                      });
 #if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
                 bool moved = false;
