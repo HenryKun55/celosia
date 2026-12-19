@@ -1435,7 +1435,7 @@ class Builder:
         for loc in sg.outs:
             if not (loc < 32 or A.F <= loc < A.F + 32) or loc in (0, 29, 31):
                 continue
-            if self.keeps(c, loc, sg):
+            if self.keeps(c, loc, sg) and not self.curundef(loc):
                 continue  # (never written: the caller's value stays, call() below)
             if c is not None and getattr(c, 'MUSTS', 0) >> loc & 1:
                 continue  # (written on every path: nb_abi.py MUSTS, a runtime stub writing nothing)
@@ -1452,6 +1452,15 @@ class Builder:
                 continue  # (read back from the register file after the last call, and no call since)
             pend[loc] = self.new('vfset', [v], loc, None)
         return pend
+
+    def curundef(self, loc):
+        """round ZL13: this function has no value in loc now (a native callee's leftover): over a slot / dyn call the register file's
+        value stays what it was before the fix (read back), not this function's undefined one"""
+        self.weak = 'pass' if PINON else True
+        try:
+            return self.read(self.cur, loc).op == 'undef'
+        finally:
+            self.weak = False
 
     def keeps(self, c, loc, sg):
         """round ZL13: a callee that never writes loc (nb_abi.py MAYS: its MIPS, a runtime stub writing no FPU register unless it is one of
@@ -1563,10 +1572,11 @@ class Builder:
             self.escapes.setdefault(self.g(29).k if self.g(29).op == 'frame' else 0, []).append(sg.stackargs)
         cf = self.P.fns.get(self.P.owner(t) or 0) if t else None
         pend = self.passpre(cf, sg)
+        undef0 = {loc: self.curundef(loc) for loc in range(A.NLOC) if A.SCRATCH >> loc & 1 and loc < A.VQ and getattr(sg, 'kind', '') in ('slot', 'dyn') and self.keeps(cf, loc, sg)}
         c = self.new('call', args, (t, sg), None)
         for loc in range(A.NLOC):
             if A.SCRATCH >> loc & 1 and loc < A.VQ and not H <= loc < H + 32:
-                if self.keeps(cf, loc, sg) and (getattr(sg, 'kind', '') in ('slot', 'dyn') or KEEPALL and loc not in sg.outs):
+                if self.keeps(cf, loc, sg) and (getattr(sg, 'kind', '') in ('slot', 'dyn') and not undef0.get(loc) or KEEPALL and loc not in sg.outs and getattr(sg, 'kind', '') not in ('slot', 'dyn')):
                     continue  # (round ZL13: the callee never writes it: this function's value stays)
                 if loc in sg.outs:
                     v = self.new('out', [c], sg.outs.index(loc), loc_ty(loc))
