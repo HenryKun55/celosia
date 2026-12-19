@@ -17,6 +17,9 @@ SH=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/shar
 M=$SH/memcap.sh
 cd $W; B=$1; STEP=$2; V=$W/$B.vpk
 rm -f val-$B-$STEP.done
+# (MG8: MG7 lost two PF13 tries and maybe its save run's teleport to a starved host: each run starts only when the 1-min and 5-min
+# loads are both under 25)
+until sysctl -n vm.loadavg | awk '{exit !(int($2) < 25 && int($3) < 25)}'; do sleep 20; done
 . $W/sum.inc; export MHZ=240 V3K_CAP_MB=5120 T3=${T3:-mg8} NOSND=
 q() { echo "$(date +%H:%M) $1 queued (tree $T3, sound on), load $(uptime | sed 's/.*averages: //')" >> val.log; }
 lock() { bash $SH/v3klock.sh bash $SH/slot.sh env ZL2_SLOT=1 CAP_MB=$V3K_CAP_MB bash $M "$@"; }
