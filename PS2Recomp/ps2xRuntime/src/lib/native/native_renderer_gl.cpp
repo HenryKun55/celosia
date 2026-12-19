@@ -57,6 +57,31 @@ extern "C" void ps2x_vita_render_wait(int on);                  // raylib_vita.c
 extern "C" void ps2x_vita_pace_tag(uint32_t seq);        // raylib_vita.cpp (round 110): the next swap's frame release
 #endif
 
+// Round RENDER1 (PS2X_VITA_RENDER1DIAG, measuring builds only): the render thread's segments (render1_diag.cpp).
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+extern "C" void r1diag_enter(int seg);
+extern "C" int r1diag_cur(void);
+extern "C" void r1diag_frame(void);
+extern "C" void r1diag_name(int seg, const char *name);
+namespace
+{
+    struct R1Scope
+    {
+        int prev;
+        explicit R1Scope(int seg) : prev(r1diag_cur()) { r1diag_enter(seg); }
+        ~R1Scope() { r1diag_enter(prev); }
+    };
+}
+#define R1_SCOPE(seg) R1Scope r1Scope_(seg)
+#define R1_ENTER(seg) r1diag_enter(seg)
+extern "C" void r2diag_trace(unsigned prog, unsigned tex, int blend, int dt, int dm, unsigned buf, unsigned flags, unsigned verts);
+#define R2_TRACE(...) r2diag_trace(__VA_ARGS__)
+#else
+#define R2_TRACE(...) ((void)0)
+#define R1_SCOPE(seg) ((void)0)
+#define R1_ENTER(seg) ((void)0)
+#endif
+
 #include "ThreadNaming.h"
 
 #include <algorithm>
@@ -79,6 +104,158 @@ extern "C" void ps2x_vita_pace_tag(uint32_t seq);        // raylib_vita.cpp (rou
 #include <vector>
 #include <array>
 #include <atomic>
+
+#if defined(PS2X_NATIVE_VITA)
+// Round RENDER2: a GL state set made only when it changes vitaGL's own state. vitaGL redoes every set (a depth enable
+// or mask is two to four sceGxmSet calls, a stencil enable four, a blend set rebuilds the blend info) and keeps no
+// check of its own; the RENDER2 measuring build found most of the frame's sets redundant. The test reads vitaGL's
+// state variables themselves (shared.h's globals), so nothing here can drift from it: a set is left out only when it
+// would write the values already there (GXM's context keeps its state across scenes: vitaGL sets it once and only
+// sets it again on a change, the viewport excepted). Every GL call below this point in the file goes through these.
+extern "C"
+{
+    extern GLboolean depth_test_state, depth_mask_state, stencil_test_state, blend_state, cull_face_state, scissor_test_state;
+    extern SceGxmDepthFunc depth_func;
+    extern SceGxmBlendFactor blend_sfactor_rgb, blend_dfactor_rgb, blend_sfactor_a, blend_dfactor_a;
+    extern SceGxmBlendFunc blend_func_rgb, blend_func_a;
+    extern SceGxmColorMask blend_color_mask;
+    extern uint8_t stencil_mask_front_write, stencil_mask_back_write;
+    extern int8_t server_texture_unit;
+}
+namespace r2gl
+{
+    inline GLboolean *capState(GLenum c)
+    {
+        switch (c)
+        {
+        case GL_DEPTH_TEST: return &depth_test_state;
+        case GL_STENCIL_TEST: return &stencil_test_state;
+        case GL_BLEND: return &blend_state;
+        case GL_CULL_FACE: return &cull_face_state;
+        case GL_SCISSOR_TEST: return &scissor_test_state;
+        default: return nullptr;
+        }
+    }
+    inline int factor(GLenum f)
+    {
+        switch (f)
+        {
+        case GL_ZERO: return SCE_GXM_BLEND_FACTOR_ZERO;
+        case GL_ONE: return SCE_GXM_BLEND_FACTOR_ONE;
+        case GL_SRC_ALPHA: return SCE_GXM_BLEND_FACTOR_SRC_ALPHA;
+        case GL_ONE_MINUS_SRC_ALPHA: return SCE_GXM_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+        case GL_DST_ALPHA: return SCE_GXM_BLEND_FACTOR_DST_ALPHA;
+        case GL_ONE_MINUS_DST_ALPHA: return SCE_GXM_BLEND_FACTOR_ONE_MINUS_DST_ALPHA;
+        case GL_SRC_COLOR: return SCE_GXM_BLEND_FACTOR_SRC_COLOR;
+        case GL_DST_COLOR: return SCE_GXM_BLEND_FACTOR_DST_COLOR;
+        case GL_ONE_MINUS_SRC_COLOR: return SCE_GXM_BLEND_FACTOR_ONE_MINUS_SRC_COLOR;
+        case GL_ONE_MINUS_DST_COLOR: return SCE_GXM_BLEND_FACTOR_ONE_MINUS_DST_COLOR;
+        default: return -1; // (any other: always set)
+        }
+    }
+    inline int equation(GLenum m)
+    {
+        switch (m)
+        {
+        case GL_FUNC_ADD: return SCE_GXM_BLEND_FUNC_ADD;
+        case GL_FUNC_SUBTRACT: return SCE_GXM_BLEND_FUNC_SUBTRACT;
+        case GL_FUNC_REVERSE_SUBTRACT: return SCE_GXM_BLEND_FUNC_REVERSE_SUBTRACT;
+        default: return -1;
+        }
+    }
+    inline int depthFunc(GLenum f)
+    {
+        switch (f)
+        {
+        case GL_LEQUAL: return SCE_GXM_DEPTH_FUNC_LESS_EQUAL;
+        case GL_LESS: return SCE_GXM_DEPTH_FUNC_LESS;
+        case GL_ALWAYS: return SCE_GXM_DEPTH_FUNC_ALWAYS;
+        case GL_EQUAL: return SCE_GXM_DEPTH_FUNC_EQUAL;
+        case GL_GEQUAL: return SCE_GXM_DEPTH_FUNC_GREATER_EQUAL;
+        case GL_GREATER: return SCE_GXM_DEPTH_FUNC_GREATER;
+        case GL_NOTEQUAL: return SCE_GXM_DEPTH_FUNC_NOT_EQUAL;
+        case GL_NEVER: return SCE_GXM_DEPTH_FUNC_NEVER;
+        default: return -1;
+        }
+    }
+    inline void enable(GLenum c)
+    {
+        const GLboolean *s = capState(c);
+        if (!s || !*s)
+            glEnable(c);
+    }
+    inline void disable(GLenum c)
+    {
+        const GLboolean *s = capState(c);
+        if (!s || *s)
+            glDisable(c);
+    }
+    inline void depthMask(GLboolean f)
+    {
+        if ((f ? 1 : 0) != (depth_mask_state ? 1 : 0))
+            glDepthMask(f);
+    }
+    inline void depthFuncSet(GLenum f)
+    {
+        const int g = depthFunc(f);
+        if (g < 0 || g != static_cast<int>(depth_func))
+            glDepthFunc(f);
+    }
+    inline void blendFuncSeparate(GLenum a, GLenum b, GLenum c, GLenum d)
+    {
+        const int fa = factor(a), fb = factor(b), fc = factor(c), fd = factor(d);
+        if (fa < 0 || fb < 0 || fc < 0 || fd < 0 || fa != static_cast<int>(blend_sfactor_rgb) || fb != static_cast<int>(blend_dfactor_rgb) ||
+            fc != static_cast<int>(blend_sfactor_a) || fd != static_cast<int>(blend_dfactor_a))
+            glBlendFuncSeparate(a, b, c, d);
+    }
+    inline void blendFunc(GLenum a, GLenum b)
+    {
+        const int fa = factor(a), fb = factor(b);
+        if (fa < 0 || fb < 0 || fa != static_cast<int>(blend_sfactor_rgb) || fa != static_cast<int>(blend_sfactor_a) ||
+            fb != static_cast<int>(blend_dfactor_rgb) || fb != static_cast<int>(blend_dfactor_a))
+            glBlendFunc(a, b);
+    }
+    inline void blendEquationSeparate(GLenum a, GLenum b)
+    {
+        const int ea = equation(a), eb = equation(b);
+        if (ea < 0 || eb < 0 || ea != static_cast<int>(blend_func_rgb) || eb != static_cast<int>(blend_func_a))
+            glBlendEquationSeparate(a, b);
+    }
+    inline void blendEquation(GLenum m)
+    {
+        const int e = equation(m);
+        if (e < 0 || e != static_cast<int>(blend_func_rgb) || e != static_cast<int>(blend_func_a))
+            glBlendEquation(m);
+    }
+    inline void colorMask(GLboolean r, GLboolean g, GLboolean b, GLboolean a)
+    {
+        const int m = (r ? SCE_GXM_COLOR_MASK_R : 0) | (g ? SCE_GXM_COLOR_MASK_G : 0) | (b ? SCE_GXM_COLOR_MASK_B : 0) | (a ? SCE_GXM_COLOR_MASK_A : 0);
+        if (m != static_cast<int>(blend_color_mask))
+            glColorMask(r, g, b, a);
+    }
+    inline void stencilMask(GLuint m)
+    {
+        if ((m & 0xFFu) != stencil_mask_front_write || (m & 0xFFu) != stencil_mask_back_write || m > 0xFFu)
+            glStencilMask(m);
+    }
+    inline void activeTexture(GLenum t)
+    {
+        if (static_cast<int>(t) - static_cast<int>(GL_TEXTURE0) != static_cast<int>(server_texture_unit))
+            glActiveTexture(t);
+    }
+}
+#define glEnable(c) r2gl::enable(c)
+#define glDisable(c) r2gl::disable(c)
+#define glDepthMask(f) r2gl::depthMask(f)
+#define glDepthFunc(f) r2gl::depthFuncSet(f)
+#define glBlendFuncSeparate(a, b, c, d) r2gl::blendFuncSeparate(a, b, c, d)
+#define glBlendFunc(a, b) r2gl::blendFunc(a, b)
+#define glBlendEquationSeparate(a, b) r2gl::blendEquationSeparate(a, b)
+#define glBlendEquation(m) r2gl::blendEquation(m)
+#define glColorMask(r, g, b, a) r2gl::colorMask(r, g, b, a)
+#define glStencilMask(m) r2gl::stencilMask(m)
+#define glActiveTexture(t) r2gl::activeTexture(t)
+#endif
 
 namespace native_renderer
 {
@@ -2611,6 +2788,27 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             float opacity = 1.0f;      // round GX3 (gx3Fur): the draw's opacity scaled by this (the fur shell after one left out)
         };
         std::vector<Planned> plan;
+        // Round RENDER2: an order-free draw of the draw loop held back (see pass()'s r2Flush): blending off, depth tested
+        // (LEQUAL) and written, no alpha test's second pass. A run of them, between two draws that are not, is made sorted
+        // by program, texture and vertex buffer. Only what the made draw needs that the loop worked out.
+        struct R2Rec
+        {
+            uint32_t k;          // drawOrder's position (drawAt / plan)
+            GLuint program;
+            GLuint vbuf;
+            Texture *tex;
+            uint8_t textured;    // 0 or 1
+            bool skinned, lod0Draw, vertexFog, cutUsed, softUsed, atAllUnder, alphaHi;
+            float aref;
+            float fogA[4], guard[4];
+        };
+        std::vector<R2Rec> r2Pending;
+        std::vector<uint32_t> r2Sequence;
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+        bool r2CheckFrame = false; // round RENDER2's check (measuring build): this frame's sorted runs drawn both ways and compared
+        uint64_t r2CheckRuns = 0, r2CheckMoved = 0, r2CheckDraws = 0, r2CheckPixels = 0, r2CheckBadRuns = 0, r2CheckFrames = 0;
+        std::vector<uint8_t> r2PixA, r2PixB;
+#endif
         // Round GX3 (gx3Fur, a player option): the frame's records in order as fur shells are told apart (planFrame).
         struct FurRec
         {
@@ -2906,7 +3104,33 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             m.lastCount[slot] = count;
             glUniform4fv(location, count, v);
         }
-#define G1U4(slot, v, count) (g1Fast ? uniform4g1((slot), (v), (count)) : uniform4((slot), (v), (count)))
+        // Round RENDER1: the draw loop's sends through uniform4r1 (the count a constant at every site): the compare and the
+        // copy of the last value at a fixed size, inlined (uniform4's variable-size memcpy was a library call: uniform4 +
+        // memcpy were ~10% of the render thread in the Vita3K sampler at the shrine). The same bits compared, the same
+        // glUniform4fv calls with the same values. (SOTC_GL_G1's uniform4g1 kept for its A/B mode.)
+        template <int kCount>
+        __attribute__((always_inline)) inline void uniform4r1(MainUniform slot, const float *v)
+        {
+            MainSlot &m = mains[mainSlot];
+            const GLint location = m.location[slot];
+            if (location < 0) // not read by this program
+                return;
+            float *last = m.last[slot];
+            if (m.lastCount[slot] == kCount)
+            {
+                typedef uint32_t __attribute__((may_alias, aligned(4))) word;
+                const word *a = reinterpret_cast<const word *>(last), *b = reinterpret_cast<const word *>(v);
+                uint32_t diff = 0;
+                for (int i = 0; i < kCount * 4; ++i)
+                    diff |= a[i] ^ b[i];
+                if (!diff)
+                    return;
+            }
+            std::memcpy(last, v, kCount * 4u * sizeof(float));
+            m.lastCount[slot] = kCount;
+            glUniform4fv(location, kCount, v);
+        }
+#define G1U4(slot, v, count) (g1Fast ? uniform4g1((slot), (v), (count)) : uniform4r1<(count)>((slot), (v)))
         // This frame's dynamic vertices (and the indices of the indexed ones).
         // Grown without clearing what is added (frameMesh hands out room
         // that is written once, in place).
@@ -3205,12 +3429,32 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             useProgram(quadProgram);
         }
 
+        // Round RENDER1: each program name's main slot (the first slot holding it; -1: none), made once the programs
+        // are made (slotTableMake), so that a program switch (~390 a frame at the shrine) does not search the 73 slots.
+        static constexpr GLuint kSlotTable = 2048u;
+        std::array<int8_t, kSlotTable> slotOfProgram{};
+        bool slotTableReady = false;
+        void slotTableMake()
+        {
+            slotOfProgram.fill(-1);
+            for (int i = kMainSlots - 1; i >= 0; --i) // (the first slot wins, as the search)
+                if (mains[i].program && mains[i].program < kSlotTable)
+                    slotOfProgram[mains[i].program] = static_cast<int8_t>(i);
+            slotTableReady = true;
+        }
         void useProgram(GLuint p)
         {
             if (p == boundProgram)
                 return;
             glUseProgram(p);
             boundProgram = p;
+            if (__builtin_expect(slotTableReady && p < kSlotTable, 1))
+            {
+                const int s = slotOfProgram[p];
+                if (s >= 0)
+                    mainSlot = s;
+                return;
+            }
             for (int i = 0; i < kMainSlots; ++i)
                 if (mains[i].program == p && p)
                 {
@@ -3549,6 +3793,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                               kUntexSlot + 4, kUntexSlot + 5, kUntexSlot + 6, kUntexSlot + 7, kUntexSoftSlot + 1, kUntexNoScreenSlot + 1, kPlainSoftSlot + 1})
                     mains[i].program = 0;
             }
+            slotTableMake(); // round RENDER1
             glUseProgram(quadProgram);
             glUniform1i(uniform(false, "uSrc"), 0);
             glUniform1i(uniform(false, "uSrc2"), 1);
@@ -5274,6 +5519,17 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     }
 
     static bool sameState(const Draw &a, const Draw &b);
+    // Round RENDER2: the draw loop's order-free draws held back and made sorted (pass()'s r2Flush). The measuring build
+    // can turn it off (SOTC_R2_SORT=0) to compare; the shipped build has no switch.
+    static bool r2On()
+    {
+#if defined(SOTC_RENDER1_DIAG)
+        static const bool on = !(ps2_diag::env("SOTC_R2_SORT") && std::atoi(ps2_diag::env("SOTC_R2_SORT")) == 0);
+        return on;
+#else
+        return true;
+#endif
+    }
     static bool sameDraw(const Draw &a, const Draw &b)
     {
         return sameState(a, b) && sameBits<sizeof(a.clip)>(a.clip, b.clip);
@@ -6241,6 +6497,35 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 
     void Renderer::render(uint32_t w, uint32_t h)
     {
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+        {
+            static bool named = false;
+            if (!named)
+            {
+                named = true;
+                static const char *names[] = {"outside", "setup", "pass:bg", "pass:mirror", "pass:apart", "pass:ptcl", "pass:colour", "pass:other",
+                                              "ev:bloomMask", "ev:fog", "ev:dof", "ev:refraction", "ev:shadow", "ev:glow", "ev:ptclHalf", "ev:bloom",
+                                              "tail", "ev:blur"};
+                for (int i = 0; i < 18; ++i)
+                    r1diag_name(i, names[i]);
+                static char layer[32][8];
+                for (int i = 0; i < 32; ++i)
+                {
+                    std::snprintf(layer[i], sizeof layer[i], "L%d", i);
+                    r1diag_name(32 + i, layer[i]);
+                }
+            }
+            r1diag_frame();
+            // Round RENDER2: one frame in 600 (from 1 500) draws every sorted run both ways and compares (r2Flush).
+            r2CheckFrame = arenaFrame >= 1500u && arenaFrame % 600u == 450u && r2On();
+            r2CheckFrames += r2CheckFrame ? 1u : 0u;
+            if (arenaFrame % 600u == 451u && r2CheckFrames)
+                std::fprintf(stderr, "[r2c] %llu check frames: runs %llu (moved %llu), draws %llu; runs with differing pixels %llu, pixels %llu\n",
+                             (unsigned long long)r2CheckFrames, (unsigned long long)r2CheckRuns, (unsigned long long)r2CheckMoved,
+                             (unsigned long long)r2CheckDraws, (unsigned long long)r2CheckBadRuns, (unsigned long long)r2CheckPixels);
+        }
+#endif
+        R1_SCOPE(1);
         static const bool phaseLog = ps2_diag::env("SOTC_GL_PHASE_LOG") && std::atoi(ps2_diag::env("SOTC_GL_PHASE_LOG")) != 0;
         phases.on = phaseLog;
         phases.start = phaseLog ? native_renderer::nowUs() : 0u;
@@ -6374,6 +6659,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 return;
             if (gpu86::split() && &t == &color) // round GX1 (SOTC_GPU_SPLIT, measuring): every scene of the picture may be broken
                 keep = 3;
+#if defined(SOTC_RENDER1_DIAG)
+            if (r2CheckFrame && (&t == &color || &t == &background)) // round RENDER2's check reads the picture back mid-scene
+                keep = 3;
+#endif
             vglCeloDepthKeep(t.fbo, depthKeep ? keep : -1);
             gpu86::noteKeep(t.fbo, depthKeep ? keep : -1);
         };
@@ -6522,6 +6811,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     }
                 }
             } passTime{this, phases.on ? native_renderer::nowUs() : 0u};
+            R1_SCOPE(backgroundOnly ? 2 : mirror ? 3 : apart ? 4 : &target == &ptclHalf ? 5 : &target == &color ? 6 : 7);
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+            const bool r1Layers = !backgroundOnly && !mirror && !apart && &target == &color;
+            uint32_t r1Order = ~0u;
+#endif
             gpu86::label(backgroundOnly ? "bg %d-%d" : mirror ? "mirror %d-%d" : apart ? "apart %d-%d" : &target == &ptclHalf ? "ptcl %d-%d" : "pass %d-%d", static_cast<int>(fromOrder),
                          toOrder == ~0u ? 99 : static_cast<int>(toOrder));
             const char *passKind = backgroundOnly ? "bg" : mirror ? "mirror" : apart ? "apart" : "pass"; // round 98 (px98)
@@ -6697,6 +6991,257 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             }
             uint32_t gx1SplitLast = ~0u; // round GX1 (SOTC_GPU_SPLIT): the class of the last draw drawn
             (void)gx1SplitLast;
+            // Round RENDER1: the loop's debugging switches read here, once a pass (as function statics in the loop, each draw paid
+            // their guards' acquire loads and barriers: 8 a draw).
+            static const bool rectDraws = ps2_diag::env("SOTC_BLOOM_RECT_DRAWS") != nullptr;
+            static const int skipKind = ps2_diag::env("SOTC_GL_DRAW_SKIP") ? std::atoi(ps2_diag::env("SOTC_GL_DRAW_SKIP")) : 0; // debugging (round 65e)
+            static const uint32_t skipMask = ps2_diag::env("SOTC_GL_DRAW_SKIP_MASK") ? static_cast<uint32_t>(std::strtoul(ps2_diag::env("SOTC_GL_DRAW_SKIP_MASK"), nullptr, 16)) : 0u;
+            static const bool checkArena = ps2_diag::env("SOTC_GL_ARENA_LOG") != nullptr;
+            static const bool dynTint = ps2_diag::env("SOTC_GL_DYN_TINT") && std::atoi(ps2_diag::env("SOTC_GL_DYN_TINT")) != 0;
+            static const int dynTintMode = ps2_diag::env("SOTC_GL_DYN_TINT") ? std::atoi(ps2_diag::env("SOTC_GL_DYN_TINT")) : 0;
+            static const int logLayer = ps2_diag::env("SOTC_GL_LAYER_LOG") ? std::atoi(ps2_diag::env("SOTC_GL_LAYER_LOG")) : -1;
+            static const long seqFrame = ps2_diag::env("SOTC_GL_DRAWSEQ") ? std::atol(ps2_diag::env("SOTC_GL_DRAWSEQ")) : -1;
+            // The draw's vertex buffer and attributes (round RENDER2: made just before its program, so that a draw held
+            // back binds nothing until it is made).
+            auto bindVertices = [&](GLuint vertexBuffer, bool skinned)
+            {
+                if (vertexBuffer != cache.buffer) // the frame's dynamic meshes share one buffer, the kept ones a few: set once
+                {
+                    const GLsizei stride = skinned ? sizeof(native_renderer::SkinVertex) : sizeof(native_renderer::Vertex);
+                    const size_t base = 0u;
+                    cache.buffer = vertexBuffer;
+                    ++drawStats.bufferSwitches;
+                    glBindBuffer(GL_ARRAY_BUFFER, vertexBuffer);
+                    glEnableVertexAttribArray(0);
+                    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, x)));
+                    glEnableVertexAttribArray(1);
+                    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, nx)));
+                    glEnableVertexAttribArray(2);
+                    glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, r)));
+                    glEnableVertexAttribArray(3);
+                    glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, u)));
+                    for (GLuint i = 4; i < 6; ++i)
+                    {
+                        if (!skinned)
+                        {
+                            glDisableVertexAttribArray(i);
+                            continue;
+                        }
+                        glEnableVertexAttribArray(i);
+                        glVertexAttribPointer(i, 3, GL_FLOAT, GL_FALSE, stride,
+                                              reinterpret_cast<const void *>(i == 4 ? offsetof(native_renderer::SkinVertex, bone) : offsetof(native_renderer::SkinVertex, weight)));
+                    }
+                }
+            };
+            // Round RENDER2: the draws held back (order-free: blending off, depth tested LEQUAL and written, one pass; see
+            // R2Rec). Such a draw's pixels are the nearest fragment's whatever the order, except where two of them lie at
+            // exactly the same depth on the same pixel (the later wins); the measuring build's check (r2CheckFrame) draws
+            // each moved run both ways and compares the picture. Held back only in the picture's and the background's
+            // passes, with no debugging switch or per-draw log on.
+            const bool r2Defer = r2On() && (&target == &color || &target == &background) && !mirror && !apart && !rectLog && logLayer < 0 &&
+                                 seqFrame < 0 && diag98Class <= 1 && !px98.frame && !spike.on && !phases.on &&
+                                 !native_renderer::tuning().glDiag92Tex
+#if defined(PS2X_NATIVE_VITA)
+                                 && !h112.log && !gpu86::split()
+#endif
+                ;
+            uint32_t r2Order = ~0u;
+            r2Pending.clear();
+            auto r2Issue = [&](const R2Rec &r)
+            {
+                const Draw &d = drawAt(r.k);
+                const Planned &planned = plan[r.k];
+                Mesh &mesh = *planned.mesh;
+                const bool skinned = r.skinned;
+                const GLint firstVertex = mesh.dynamic ? static_cast<GLint>(mesh.first) : 0;
+                bindVertices(r.vbuf, skinned);
+                useProgram(r.program);
+                if (skinned)
+                {
+                    MainSlot &m = mains[mainSlot];
+                    const uint64_t key = (arenaFrame << 32) | (static_cast<uint64_t>(d.state.skinPalette) << 8) | std::min(d.state.skinPaletteCount, 255u);
+                    const size_t from = static_cast<size_t>(d.state.skinPalette - 1u) * 4u;
+                    const uint32_t count = std::min(d.state.skinPaletteCount, native_renderer::kSkinPaletteQwords);
+                    if (key != m.paletteSent && from + count * 4u <= palettes.size() && m.palette >= 0)
+                    {
+                        glUniform4fv(m.palette, static_cast<GLsizei>(count), palettes.data() + from);
+                        m.paletteSent = key;
+                    }
+                }
+                G1U4(uClip, d.clip, 4);
+                if (d.state.lit || d.state.fresnel)
+                {
+                    G1U4(uDirections, d.state.light, 4);
+                    G1U4(uColours, d.state.light + 16, 4);
+                }
+                if (cache.blend != static_cast<int>(native_renderer::Blend::Opaque))
+                {
+                    setBlend(native_renderer::Blend::Opaque, keepAlpha);
+                    cache.blend = static_cast<int>(native_renderer::Blend::Opaque);
+                }
+                if (cache.depthTest != 1)
+                {
+                    glEnable(GL_DEPTH_TEST);
+                    glDepthFunc(GL_LEQUAL);
+                    cache.depthTest = 1;
+                }
+                if (cache.depthMask != 1)
+                {
+                    glDepthMask(GL_TRUE);
+                    cache.depthMask = 1;
+                }
+                Texture *tex = r.tex;
+                if (d.state.texture && !tex)
+                    ++texStats.missing;
+                if (r.textured == 1)
+                {
+                    tex->used = arenaFrame;
+                    const GLuint texName = drawName(*tex);
+                    if (cache.texture != texName)
+                    {
+                        bindTexture(0, texName);
+                        cache.texture = texName;
+                    }
+                    if (tex->clamp != (d.state.clamp & 3u))
+                    {
+                        tex->clamp = d.state.clamp & 3u;
+                        for (const GLuint n : {tex->swz, tex->name})
+                            if (n)
+                            {
+                                bindTexture(0, n);
+                                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, (d.state.clamp & 1u) ? GL_CLAMP_TO_EDGE : GL_REPEAT);
+                                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, (d.state.clamp & 2u) ? GL_CLAMP_TO_EDGE : GL_REPEAT);
+                            }
+                        bindTexture(0, texName);
+                    }
+                    uint32_t filter = d.state.screen ? 2u : static_cast<uint32_t>(std::clamp(native_renderer::tuning().textureFilter + 0.5f, 0.0f, 2.0f));
+                    if (r.lod0Draw && tex->mipped)
+                    {
+                        filter = filter == 0u ? 3u : 4u;
+                        ++r98Stats.lod0;
+                    }
+                    if (tex->filter != filter)
+                    {
+                        tex->filter = filter;
+                        const bool mipped = tex->mipped;
+                        for (const GLuint n : {tex->swz, tex->name})
+                            if (n)
+                            {
+                                bindTexture(0, n);
+                                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+                                                filter == 3 ? GL_NEAREST : filter == 4 ? GL_LINEAR
+                                                : filter == 0 ? (mipped ? GL_NEAREST_MIPMAP_NEAREST : GL_NEAREST)
+                                                            : (filter == 1 ? (mipped ? GL_LINEAR_MIPMAP_NEAREST : GL_LINEAR) : (mipped ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR)));
+                                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, (filter == 0 || filter == 3) ? GL_NEAREST : GL_LINEAR);
+                            }
+                        bindTexture(0, texName);
+                    }
+                }
+                const float misc[4] = {d.state.fresnel ? -1.0f : (d.state.lit ? 1.0f : 0.0f), d.state.opacity * planned.opacity, d.state.uvOffset[0], d.state.uvOffset[1]};
+                const float fogB[4] = {static_cast<float>(w), fog.behind, r.vertexFog ? 1.0f : 0.0f, fog.base};
+                const float fogC[4] = {fog.scale, d.state.reflectionSample ? d.state.mirrorRipple[0] : d.state.lodK,
+                                       d.state.reflectionSample ? d.state.mirrorRipple[1] : d.state.lodScale, d.state.reflectionSample ? 0.0f : d.state.maxLod};
+                const float fogColour[4] = {fog.colour[0], fog.colour[1], fog.colour[2], static_cast<float>(r.textured)};
+                float debug[4] = {static_cast<float>(d.state.debugColour & 0xFFu) / 255.0f, static_cast<float>((d.state.debugColour >> 8) & 0xFFu) / 255.0f,
+                                  static_cast<float>((d.state.debugColour >> 16) & 0xFFu) / 255.0f, d.state.debugColour ? 1.0f : 0.0f};
+                if (d.state.reflectionSample || d.state.refractionSample)
+                {
+                    for (int c = 0; c < 3; ++c)
+                        debug[c] = d.state.reflectionTint[c];
+                    debug[3] = -d.state.reflectionTint[3];
+                }
+                G1U4(uMisc, misc, 1);
+                G1U4(uFogA, r.fogA, 1);
+                G1U4(uFogB, fogB, 1);
+                G1U4(uFogC, fogC, 1);
+                G1U4(uFogColour, fogColour, 1);
+                G1U4(uDebug, debug, 1);
+                G1U4(uGuard, r.guard, 1);
+                float alphaCut[4] = {0.0f, r.atAllUnder ? r.aref : 0.0f, 0.0f, 0.0f};
+                if (r.alphaHi)
+                    alphaCut[0] = std::max(0.02f, alphaCut[0]);
+                G1U4(uAlphaTest, alphaCut, 1);
+                ++drawStats.calls;
+                drawStats.cut += r.cutUsed ? 1u : 0u;
+                drawStats.cutDepth += r.cutUsed ? 1u : 0u;
+                drawStats.soft += r.softUsed ? 1u : 0u;
+                R2_TRACE(boundProgram, r.textured == 1 ? tex->name : 0u, static_cast<int>(native_renderer::Blend::Opaque), cache.depthTest, cache.depthMask, r.vbuf,
+                         (skinned ? 2u : 0u) | (r.cutUsed ? 8u : 0u) | (r.softUsed ? 16u : 0u) | (planned.run > 1 ? 32u : 0u) | 64u |
+                             (static_cast<unsigned>(r.textured) << 8) | (d.state.order << 16),
+                         planned.run > 1 ? planned.mergedCount : mesh.count);
+                if (planned.run > 1)
+                {
+                    drawStats.merged += planned.run - 1u;
+                    ++(planned.shapeRun == 2 ? drawStats.indexed : drawStats.ranges);
+                    drawRun(planned, mesh, firstVertex);
+                }
+                else
+                    drawMesh(mesh, firstVertex);
+                stats.vertices += planned.run > 1 ? planned.mergedCount : mesh.count;
+            };
+            auto r2Flush = [&]
+            {
+                const size_t n = r2Pending.size();
+                if (!n)
+                    return;
+                r2Sequence.resize(n);
+                for (size_t i = 0; i < n; ++i)
+                    r2Sequence[i] = static_cast<uint32_t>(i);
+                if (n > 1)
+                    std::stable_sort(r2Sequence.begin(), r2Sequence.end(), [&](uint32_t a, uint32_t b)
+                                     {
+                                         const R2Rec &x = r2Pending[a], &y = r2Pending[b];
+                                         if (x.program != y.program)
+                                             return x.program < y.program;
+                                         // (then the buffer: a buffer change is ~11 calls; the trace gave program, buffer,
+                                         // texture the fewest changes of the three orders)
+                                         if (x.vbuf != y.vbuf)
+                                             return x.vbuf < y.vbuf;
+                                         return reinterpret_cast<uintptr_t>(x.tex) < reinterpret_cast<uintptr_t>(y.tex);
+                                     });
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+                bool moved = false;
+                for (size_t i = 0; i < n && !moved; ++i)
+                    moved = r2Sequence[i] != i;
+                if (r2CheckFrame)
+                {
+                    ++r2CheckRuns;
+                    r2CheckDraws += n;
+                }
+                if (r2CheckFrame && moved)
+                {
+                    // Drawn in the frame's order, read back (A); drawn again sorted over it, read back (B). The second
+                    // drawing's fragments pass only at the depth the first left (LEQUAL), so B differs from A exactly
+                    // where the sorted order would leave another of two fragments at the same depth: the pixels the
+                    // sort changes.
+                    ++r2CheckMoved;
+                    const size_t bytes = static_cast<size_t>(target.width) * target.height * 4u;
+                    r2PixA.resize(bytes);
+                    r2PixB.resize(bytes);
+                    for (size_t i = 0; i < n; ++i)
+                        r2Issue(r2Pending[i]);
+                    glReadPixels(0, 0, static_cast<GLsizei>(target.width), static_cast<GLsizei>(target.height), GL_RGBA, GL_UNSIGNED_BYTE, r2PixA.data());
+                    for (const uint32_t i : r2Sequence)
+                        r2Issue(r2Pending[i]);
+                    glReadPixels(0, 0, static_cast<GLsizei>(target.width), static_cast<GLsizei>(target.height), GL_RGBA, GL_UNSIGNED_BYTE, r2PixB.data());
+                    uint64_t differ = 0;
+                    for (size_t i = 0; i < bytes; i += 4)
+                        differ += std::memcmp(&r2PixA[i], &r2PixB[i], 4) != 0 ? 1u : 0u;
+                    r2CheckPixels += differ;
+                    if (differ)
+                    {
+                        ++r2CheckBadRuns;
+                        std::fprintf(stderr, "[r2c] frame %llu %s layer %u: %zu draws sorted, %llu pixels differ\n", (unsigned long long)arenaFrame,
+                                     &target == &background ? "bg" : "picture", r2Order, n, (unsigned long long)differ);
+                    }
+                    r2Pending.clear();
+                    return;
+                }
+#endif
+                for (const uint32_t i : r2Sequence)
+                    r2Issue(r2Pending[i]);
+                r2Pending.clear();
+            };
             for (size_t li = firstAt; li < endAt; ++li)
             {
                 const size_t k = byLeaders ? leaders[li] : li;
@@ -6707,7 +7252,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     continue;
                 const Draw &d = drawAt(k);
                 const uint64_t dMesh = meshAt(k); // round 116: its member's mesh (the logs)
-                static const bool rectDraws = ps2_diag::env("SOTC_BLOOM_RECT_DRAWS") != nullptr;
                 if (rectLog && rectDraws && backgroundOnly && d.state.background && d.state.order >= fromOrder && d.state.order < toOrder)
                 {
                     char what[160];
@@ -6733,6 +7277,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     continue;
                 if (d.state.order < fromOrder || d.state.order >= toOrder)
                     continue;
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+                if (r1Layers && d.state.order != r1Order)
+                {
+                    r1Order = d.state.order;
+                    R1_ENTER(32 + static_cast<int>(std::min(r1Order, 31u)));
+                }
+#endif
                 {
                     // Round GP2: a layer of particles drawn into ptclHalf (only there;
                     // its small particles, particleFine, in the picture after it).
@@ -6758,6 +7309,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // threshold + 1) covers them on the GS. The depth cleared here
                 // as there (SOTC_BG_DEPTH_RESET=0: kept, as before: the bridge's
                 // far scenery out of the mask, its glow missing).
+                if (!r2Pending.empty() && d.state.order != r2Order) // round RENDER2: a layer's held-back draws made before the next layer
+                    r2Flush();
                 if (!backgroundOnly && !mirror && bgDepthPending && d.state.order > 1u)
                 {
                     bgDepthPending = false;
@@ -6780,8 +7333,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     resolveShadows();
                 if (!planned.mesh)
                     continue;
-                static const int skipKind = ps2_diag::env("SOTC_GL_DRAW_SKIP") ? std::atoi(ps2_diag::env("SOTC_GL_DRAW_SKIP")) : 0; // debugging (round 65e)
-                static const uint32_t skipMask = ps2_diag::env("SOTC_GL_DRAW_SKIP_MASK") ? static_cast<uint32_t>(std::strtoul(ps2_diag::env("SOTC_GL_DRAW_SKIP_MASK"), nullptr, 16)) : 0u;
                 if (skipMask && planned.mesh->dynamic && !planned.mesh->indexed && ((skipMask >> (d.state.order & 31u)) & 1u))
                     continue;
                 if ((skipKind == 1 && d.state.overlay) || (skipKind == 2 && planned.mesh->skinned) || (skipKind == 3 && d.state.blend == native_renderer::Blend::Additive) ||
@@ -6832,7 +7383,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 const bool skinned = mesh.skinned;
                 if (skinned && (!skinProgram || !d.state.skinPalette))
                     continue;
-                static const bool checkArena = ps2_diag::env("SOTC_GL_ARENA_LOG") != nullptr;
                 if (checkArena && mesh.dynamic && mesh.frame != arenaFrame)
                 {
                     static int n = 0;
@@ -6840,39 +7390,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         std::fprintf(stderr, "[arena] mesh %016llx drawn in arena %llu, uploaded in %llu (order %u)\n", (unsigned long long)dMesh,
                                      (unsigned long long)arenaFrame, (unsigned long long)mesh.frame, d.state.order);
                 }
-                const GLsizei stride = skinned ? sizeof(native_renderer::SkinVertex) : sizeof(native_renderer::Vertex);
                 // A dynamic mesh is a range of the frame's buffer: its start goes
                 // to glDrawArrays (vitaGL keeps a pointer offset in GXM's 16-bit
                 // attribute offset: past 64 KB it read garbage).
-                const size_t base = 0u;
                 const GLint firstVertex = mesh.dynamic ? static_cast<GLint>(mesh.first) : 0;
                 const GLuint vertexBuffer = mesh.shapePool >= 0 ? shapeBlocks[static_cast<size_t>(mesh.shapePool)].vertexBuffer
                                                                 : (mesh.dynamic ? arenaBuffers[arenaIndex] : mesh.buffer);
-                if (vertexBuffer != cache.buffer) // the frame's dynamic meshes share one buffer, the kept ones a few: set once
-                {
-                    cache.buffer = vertexBuffer;
-                    ++drawStats.bufferSwitches;
-                    glBindBuffer(GL_ARRAY_BUFFER, vertexBuffer);
-                    glEnableVertexAttribArray(0);
-                    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, x)));
-                    glEnableVertexAttribArray(1);
-                    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, nx)));
-                    glEnableVertexAttribArray(2);
-                    glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, r)));
-                    glEnableVertexAttribArray(3);
-                    glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, u)));
-                    for (GLuint i = 4; i < 6; ++i)
-                    {
-                        if (!skinned)
-                        {
-                            glDisableVertexAttribArray(i);
-                            continue;
-                        }
-                        glEnableVertexAttribArray(i);
-                        glVertexAttribPointer(i, 3, GL_FLOAT, GL_FALSE, stride,
-                                              reinterpret_cast<const void *>(i == 4 ? offsetof(native_renderer::SkinVertex, bone) : offsetof(native_renderer::SkinVertex, weight)));
-                    }
-                }
                 Texture *tex = planned.tex;
                 const int textured = (skipKind == 4 && mesh.skinned) ? 0 : d.state.previousFrame ? 5 : d.state.reflectionSample ? 2 : (d.state.refractionSample ? 3 : (d.state.screenCopy ? 4 : (tex ? 1 : 0)));
                 // Round GX1 (Tuning gx1Empty): a draw whose every pixel is under the cut-out (alpha < 0.02: the greatest
@@ -6973,8 +7496,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // SOTC_GL_DYN_TINT=1 (debugging, round 65e): each non-indexed per-frame
                 // draw's colour replaced by one of 12 (in draw order within the frame;
                 // [gl:dyn] lines every 120 frames name them), its alpha kept.
-                static const bool dynTint = ps2_diag::env("SOTC_GL_DYN_TINT") && std::atoi(ps2_diag::env("SOTC_GL_DYN_TINT")) != 0;
-                static const int dynTintMode = ps2_diag::env("SOTC_GL_DYN_TINT") ? std::atoi(ps2_diag::env("SOTC_GL_DYN_TINT")) : 0;
                 const bool tintThis = dynTint && !d.state.shadowVolume && textured <= 1 &&
                                       (dynTintMode == 2 ? true : dynTintMode == 3 ? (mesh.dynamic || mesh.skinned) : dynTintMode == 4 ? (!mesh.dynamic && !mesh.skinned && d.state.order >= 5u) : (mesh.dynamic && !mesh.indexed));
                 // Round 75: the draw blends by the source alpha (a pixel of alpha 0
@@ -7164,7 +7685,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #else
                 const bool gx2GuardFirst = false;
 #endif
-                useProgram(program);
                 auto sendPalette = [&]
                 {
                     if (!skinned)
@@ -7180,17 +7700,26 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         m.paletteSent = key;
                     }
                 };
-                sendPalette();
-                G1U4(uClip, d.clip, 4);
-                if (d.state.lit || d.state.fresnel) // read by the vertex program only then
+                // Round RENDER2: the vertices, the program and its per-draw uniforms set (here, after the draw's choices,
+                // only for a draw made now: see r2Flush).
+                auto bindProgram = [&]
                 {
-                    G1U4(uDirections, d.state.light, 4);
-                    G1U4(uColours, d.state.light + 16, 4);
-                }
+                    bindVertices(vertexBuffer, skinned);
+                    useProgram(program);
+                    sendPalette();
+                    G1U4(uClip, d.clip, 4);
+                    if (d.state.lit || d.state.fresnel) // read by the vertex program only then
+                    {
+                        G1U4(uDirections, d.state.light, 4);
+                        G1U4(uColours, d.state.light + 16, 4);
+                    }
+                };
                 if (d.state.shadowVolume)
                 {
                     if (backgroundOnly)
                         continue;
+                    r2Flush();
+                    bindProgram();
                     // The count where the faces pass the depth test: front +1, back -1.
                     const float misc[4] = {0, 1, 0, 0}, none[4] = {0, 0, 0, 0};
                     G1U4(uMisc, misc, 1);
@@ -7235,6 +7764,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #if !defined(PS2X_NATIVE_VITA)
                     glEnable(GL_DEPTH_CLAMP); // the GS does not cut at the near plane
 #endif
+                    R2_TRACE(boundProgram, 0u, -1, 1, 0, vertexBuffer, 4u | (skinned ? 2u : 0u) | (d.state.order << 16), mesh.count);
                     drawMesh(mesh, firstVertex);
 #if defined(PS2X_NATIVE_VITA)
                     if (volIsp)
@@ -7309,6 +7839,44 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 }
                 else if (atFirstCut && d.state.blend == native_renderer::Blend::Normal)
                     ++r93Stats.atBlended, r93Stats.atBlendedVerts += planned.run > 1 ? planned.mergedCount : mesh.count;
+                // Round RENDER2: an order-free draw (blending off, depth tested and written, one pass) held back, made
+                // sorted with the run it is in (r2Flush). The depth state as the code below sets it, worked out first.
+                if (r2Defer && drawBlend == native_renderer::Blend::Opaque && !gp2Here && !atSecond && textured <= 1 && !tintThis &&
+                    !d.state.screenDepthTest && !atAllUnder)
+                {
+                    const bool r2Backdrop = d.state.screen || d.state.background;
+                    const bool r2BgDepth = backgroundOnly && d.state.background && !d.state.screen && native_renderer::tuning().backgroundDepth;
+                    const bool r2Test = !(r2Backdrop && !r2BgDepth);
+                    const bool r2Write = r2BgDepth || (!r2Backdrop && !(d.state.overlay || (d.state.blend == native_renderer::Blend::Additive && !d.state.writeDepth) ||
+                                                                        d.state.noDepthWrite));
+                    if (r2Test && r2Write)
+                    {
+                        if (!r2Pending.empty() && d.state.order != r2Order)
+                            r2Flush();
+                        r2Order = d.state.order;
+                        R2Rec &r = r2Pending.emplace_back();
+                        r.k = static_cast<uint32_t>(k);
+                        r.program = program;
+                        r.vbuf = vertexBuffer;
+                        r.tex = textured == 1 ? tex : nullptr;
+                        r.textured = static_cast<uint8_t>(textured);
+                        r.skinned = skinned;
+                        r.lod0Draw = lod0Draw;
+                        r.vertexFog = vertexFog;
+                        r.cutUsed = cutUsed;
+                        r.softUsed = softUsed;
+                        r.atAllUnder = atAllUnder;
+                        r.alphaHi = gx1AtFirst || gx2GuardFirst;
+                        r.aref = aref;
+                        std::memcpy(r.fogA, fogA, sizeof fogA);
+                        std::memcpy(r.guard, guard, sizeof guard);
+                        if (atAllUnder)
+                            ++alphaStats.merged;
+                        continue;
+                    }
+                }
+                r2Flush();
+                bindProgram();
                 if (gp2Here)
                 {
                     // Round GP2: the half-size picture holds the particles'
@@ -7503,7 +8071,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 {
                     // SOTC_GL_LAYER_LOG=<layer> (debugging, round 55): every 120
                     // frames, the first draws of that layer as the GPU gets them.
-                    static const int logLayer = ps2_diag::env("SOTC_GL_LAYER_LOG") ? std::atoi(ps2_diag::env("SOTC_GL_LAYER_LOG")) : -1;
                     static uint64_t logFrame = ~0ull;
                     static int logged = 0;
                     if (logLayer >= 0 && static_cast<int>(d.state.order) == logLayer && arenaFrame % 120u == 0u)
@@ -7532,7 +8099,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     }
                 }
                 {
-                    static const long seqFrame = ps2_diag::env("SOTC_GL_DRAWSEQ") ? std::atol(ps2_diag::env("SOTC_GL_DRAWSEQ")) : -1;
                     static FILE *seq = nullptr;
                     if (seqFrame >= 0 && arenaFrame == static_cast<uint64_t>(seqFrame))
                     {
@@ -7617,6 +8183,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     }
                 }
 #endif
+                R2_TRACE(boundProgram, textured == 1 ? tex->name : 0u, static_cast<int>(drawBlend), cache.depthTest, cache.depthMask, vertexBuffer,
+                         (atSecond ? 1u : 0u) | (skinned ? 2u : 0u) | (cutUsed ? 8u : 0u) | (softUsed ? 16u : 0u) | (planned.run > 1 ? 32u : 0u) |
+                             (static_cast<unsigned>(textured) << 8) | (d.state.order << 16),
+                         planned.run > 1 ? planned.mergedCount : mesh.count);
                 if (planned.run > 1)
                 {
                     drawStats.merged += planned.run - 1u;
@@ -7715,6 +8285,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     ++shadowStats.alphaSecond;
                 }
             }
+            r2Flush();
             resolveShadows();
             if (rectLog)
             {
@@ -9581,6 +10152,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             loaded = true;
             from = ev.order;
             spike.event = ev.blur;
+            R1_SCOPE(ev.blur == -8 ? 8 : ev.blur == -6 ? 9 : ev.blur == -5 ? 10 : ev.blur == -4 ? 11 : ev.blur == -3 ? 12 : ev.blur == -2 ? 13 : ev.blur == -9 ? 14 : ev.blur < 0 ? 15 : 17);
             if (ev.blur == -8)
                 bloomMask();
             else if (ev.blur == -6)
@@ -9617,6 +10189,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             else
                 doBlur(blurs[static_cast<size_t>(ev.blur)], ev.prefix >= 0 ? &prefix[ev.prefix] : nullptr);
         }
+        R1_ENTER(16);
         // The last one: nothing reads its depth after it (the next frame clears).
         // Round GX1 (Tuning gx1Depth): nor before, when every draw left for it is a screen-space or background
         // draw without the depth test (the full-screen overlays after the bloom: the depth test off, no stencil):
