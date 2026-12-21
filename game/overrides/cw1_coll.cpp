@@ -7,6 +7,7 @@
 #include "pf1_ab.h"
 #include "pf15_camera.h"
 #include "sotc_worker.h"
+#include "perf5_leaf.h"
 
 #include <atomic>
 
@@ -1949,6 +1950,11 @@ for (int k = 0; k < 3; ++k)
         uint32_t first = 0;
         uint16_t blocks = 0;
         bool made = false;
+        // Round PERF5: the box around the leaf's surfaces' sphere centres (the lanes with an id) and their largest radius, made
+        // with the blocks (perf5leaf::bound). bound 0: none (a NaN or an infinity, or a radius below 0); 1: the box; 2: no lane has
+        // an id (nothing in the leaf is ever tried).
+        uint8_t bound = 0;
+        float lo[3] = {0.0f, 0.0f, 0.0f}, hi[3] = {0.0f, 0.0f, 0.0f}, rmax = 0.0f;
     };
     struct Mesh
     {
@@ -1967,7 +1973,7 @@ for (int k = 0; k < 3; ++k)
         half, // 8-byte nodes, 16-bit counts (kind < 3)
         byte, // 8-byte nodes, a count byte and a 24-bit start
     };
-    const Block *leafBlocks(Mesh &m, const coll::Tree &tree, Format f, const coll::Part &p, uint32_t index, int &count)
+    const Block *leafBlocks(Mesh &m, const coll::Tree &tree, Format f, const coll::Part &p, uint32_t index, int &count, const Leaf **leafOut = nullptr)
     {
         if (index >= m.leaves.size())
             m.leaves.resize(index + 1u + index / 2u);
@@ -2016,8 +2022,11 @@ for (int k = 0; k < 3; ++k)
                 b.cx[k] = c.x, b.cy[k] = c.y, b.cz[k] = c.z, b.r[k] = r;
                 b.nx[k] = normal.x, b.ny[k] = normal.y, b.nz[k] = normal.z, b.d[k] = d;
             }
+            l.bound = perf5leaf::make(m.blocks.data() + l.first, l.blocks, l.lo, l.hi, l.rmax); // (round PERF5)
         }
         count = l.blocks;
+        if (leafOut != nullptr)
+            *leafOut = &l;
         return m.blocks.data() + l.first;
     }
     Mesh &meshOf(uint32_t tree, const coll::Part &p)
@@ -2270,7 +2279,12 @@ for (int k = 0; k < 3; ++k)
             if (node & 0x80000000u)
             {
                 int blocks;
-                const Block *b = leafBlocks(mesh, tree, f, p, node & 0x7FFFFFFFu, blocks);
+                const Leaf *lf;
+                const Block *b = leafBlocks(mesh, tree, f, p, node & 0x7FFFFFFFu, blocks, &lf);
+                // Round PERF5: no lane of this leaf can pass leaf()'s sphere test (perf5_leaf.h): none is tried.
+                const float l3[3] = {n.local.x, n.local.y, n.local.z};
+                if (perf5leaf::fillFar(lf->bound, lf->lo, lf->hi, lf->rmax, l3, n.localRadius, n.sphereScale))
+                    continue;
                 leaf(n, b, blocks);
                 continue;
             }
@@ -3113,7 +3127,9 @@ for (int k = 0; k < 3; ++k)
         {
             ++g_stats.segLeaves;
             int blocks;
-            const Block *b = leafBlocks(w.mesh, w.tree, w.format, w.p0, index, blocks);
+            const Leaf *lf;
+            const Block *b = leafBlocks(w.mesh, w.tree, w.format, w.p0, index, blocks, &lf);
+            const Leaf box = *lf; // (round PERF5: the leaf's box, read before any call below can parse another leaf)
             pf8probe::count(pf8probe::kSegBlocks, static_cast<uint64_t>(blocks));
             pf14::probe::count(pf14::probe::kSegBlocks, static_cast<uint64_t>(blocks));
             V3 la, lb, dir;
@@ -3134,6 +3150,12 @@ for (int k = 0; k < 3; ++k)
                 const float inv = len > 0.0f ? 1.0f / len : 0.0f;
                 dir = d * inv;
                 margin = 1e-3f + len * 1e-4f;
+            }
+            {
+                // Round PERF5: no lane of this leaf can pass the sphere test below (perf5_leaf.h): none is tried.
+                const float a3[3] = {la.x, la.y, la.z}, d3[3] = {dir.x, dir.y, dir.z};
+                if (perf5leaf::segFar(box.bound, box.lo, box.hi, box.rmax, a3, d3, len, margin, w.sphereScale))
+                    return;
             }
 #if defined(__ARM_NEON)
             if (leafSimd())
