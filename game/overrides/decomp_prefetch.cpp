@@ -293,7 +293,8 @@ namespace decomp_prefetch
         seq.asked = std::max(seq.asked, end);
     }
 
-    void note(Sequence &seq, uint32_t object, const uint8_t *rdram)
+    // (Round PERF4: kept out of line, as mg8 built it: vita_hot_order.ld places it, and the changed objectLines made GCC inline it.)
+    [[gnu::noinline]] void note(Sequence &seq, uint32_t object, const uint8_t *rdram)
     {
         if (!enabled())
             return;
