@@ -551,6 +551,16 @@ namespace decomp_prefetch
     void aheadClip(const uint8_t *rdram, uint32_t object);
     void aheadWalkClip(const uint8_t *rdram, uint32_t object);
     void aheadWalkDisp(const uint8_t *rdram, uint32_t object);
+    // Round PAR1 (docs/par1.md): the records' lines made on a worker while the walk runs, joined at its end.
+    void walkBegin();
+    void walkEnd();
+    struct WalkScope
+    {
+        WalkScope() { walkBegin(); }
+        ~WalkScope() { walkEnd(); }
+        WalkScope(const WalkScope &) = delete;
+        WalkScope &operator=(const WalkScope &) = delete;
+    };
 }
 
 namespace sotc_native
@@ -1838,6 +1848,7 @@ namespace decomp_walk
         pf9::g_oddFrame = pf9::ab() == 2 ? ((sotc_decomp::g_gameFrame / 60u) & 1u) != 0u : (sotc_decomp::g_gameFrame & 1u) != 0u;
         pf9::g_m4Old = sotc_decomp::m4Old(); // round M4 (SOTC_M4_AB)
         const pf9::StepScope pf9Walk(pf9::kUpdate);              // round PF9: the sampler's step labels
+        const decomp_prefetch::WalkScope par1Walk; // round PAR1: the prefetch records' lines beside the walk, joined at its end
         s8cloth::displayJoin(); // round S8: the cloths and the strings' layout objects drawn below are the jobs'
         const lines67::Scope l67(lines67::kGroup, false, GPR_U32(ctx, 29));
         G g(rdram, ctx, runtime);
