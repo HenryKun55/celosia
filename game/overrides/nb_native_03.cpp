@@ -4,6 +4,34 @@
 
 namespace nb
 {
+// sceMc2Unformat (0x11b7e8)
+int32_t sceMc2Unformat(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    tick(8);
+    const int32_t n3 = sceMc2UnformatAsync(n1, n2, fr);
+    at<int32_t>(fr) = n3;
+    if (n3 != 0)
+        return n3;
+    tick(8);
+    sub_0011B670(0, 0, fr, fr);
+    return at<int32_t>(fr);
+}
+
+// sceMc2ReadFile (0x11b828)
+int32_t sceMc2ReadFile(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    tick(8);
+    const int32_t n6 = sceMc2ReadFileAsync(n1, n2, n3, n4, n5, fr);
+    at<int32_t>(fr) = n6;
+    if (n6 != 0)
+        return n6;
+    tick(8);
+    sub_0011B670(0, 0, fr, fr);
+    return at<int32_t>(fr);
+}
+
 // sceMc2WriteFile (0x11b868)
 int32_t sceMc2WriteFile(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
 {
@@ -5459,43 +5487,12 @@ int32_t __register_frame(int32_t n1, uint32_t sp, float &r_f0)
     return n3;
 }
 
-// __register_frame_info_table (0x126140)
-int32_t __register_frame_info_table(int32_t n1, gptr<S0866> p1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 32;
-    p1->i32_000c = n1;
-    p1->i32_0008 = n1;
-    p1->i32_0004 = 0;
-    p1->i32_0000 = 0;
-    p1->i32_0010 = 0;
-    uint32_t nd{};
-    float xd{};
-    slot::WaitSema(g::i32_001329a4, fr, xd, nd, 0x126178u);
-    const int32_t n2 = g::i32_001329a4;
-    p1->i32_0014 = g::i32_00169f90;
-    g::i32_00169f90 = p1;
-    float x1{};
-    const int32_t n3 = slot::SignalSema(n2, fr, x1, nd, 0x126194u);
-    r_f0 = x1;
-    return n3;
-}
-
-// __register_frame_table (0x1261a8)
-int32_t __register_frame_table(int32_t n1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::malloc_(24, fr, xd, nd, 0x1261c0u);
-    float x1{};
-    const int32_t n3 = __register_frame_info_table(n1, n2, sp, x1);
-    r_f0 = x1;
-    return n3;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void sceMc2Unformat_0x11b7e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b7e8u); e.si(2, nb::sceMc2Unformat(e.i(4), e.i(5), e.i(29))); }
+void lift_d1::sceMc2ReadFile(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b828u); e.si(2, nb::sceMc2ReadFile(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29))); }
+void sceMc2ReadFile_0x11b828(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sceMc2ReadFile(m, c, r); }
 void sceMc2WriteFile_0x11b868(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b868u); e.si(2, nb::sceMc2WriteFile(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29))); }
 void sceMc2CreateFile_0x11b8a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b8a8u); e.si(2, nb::sceMc2CreateFile(e.i(4), e.i(5), e.i(29))); }
 void sceMc2Delete_0x11b8e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b8e8u); e.si(2, nb::sceMc2Delete(e.i(4), e.i(5), e.i(29))); }
@@ -5664,6 +5661,4 @@ void sub_00125A38_0x125a38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1
 void lift_d1::ps2___register_frame_info(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1260a8u); float r1; e.si(2, nb::__register_frame_info(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
 void ps2___register_frame_info_0x1260a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___register_frame_info(m, c, r); }
 void ps2___register_frame_0x126110(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x126110u); float r1; e.si(2, nb::__register_frame(e.i(4), e.i(29), r1)); e.sf(0, r1); }
-void ps2___register_frame_info_table_0x126140(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x126140u); float r1; e.si(2, nb::__register_frame_info_table(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
-void ps2___register_frame_table_0x1261a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1261a8u); float r1; e.si(2, nb::__register_frame_table(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 #endif

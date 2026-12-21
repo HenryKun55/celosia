@@ -13,6 +13,229 @@ int32_t sub_001000C0(uint32_t sp, float &r_f0)
     return n1;
 }
 
+// OutputLinkerScriptFile (0x100590)
+int32_t OutputLinkerScriptFile(int32_t n1, gptr<S0003> p1, int32_t n2, int32_t n3, uint32_t sp)
+{
+    const uint32_t fr = sp - 1104;
+    float xd{};
+    int32_t n4{}, n5{}, n6{}, n8{}, n9{}, n13{}, n14{}, n11{}, n12{}, n15{}, n16{}, n20{}, n21{}, n18{}, n19{}, n22{}, n23{}, n26{}, n27{}, n28{}, n29{}, n30{}, n31{}, n35{}, n36{}, n33{}, n34{}, n37{}, n38{}, n39{}, n41{}, n42{}, n43{}, n44{}, n45{};
+    uint32_t n7{}, p2{}, nd{}, n10{}, n17{}, n24{}, n25{}, p3{}, n32{}, n40{};
+    bool b1{}, b2{}, b3{}, b4{};
+    if (n3 != 0)
+    {
+        slot::sreg(2, n1);
+        n1 = slot::dyn(n3, g::a_001362c0, n2, n3, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x1005d4u);
+    }
+    tick(8);
+    n4 = LoaderSysFOpen(n1, n2, 1538, fr);
+    n5 = p1->i32_001c;
+    g::i32_0013a180 = n4;
+    if (n5 > 0)
+    {
+        n6 = 0;
+        n7 = p1->p_0020;
+        for (;;)
+        {
+            tick(32);
+            p2 = (at<int32_t>((n6 << 2) + n7) << 4) + (uint32_t)p1->p_0028;
+            slot::sprintf__n4(fr, g::a_001362e8, p1->i32_002c + at<int32_t>(p2), at<int32_t>(p2 + 4), fr, xd, nd, 0x100648u);
+            if (g::i32_0013a180 == n4)
+            {
+                tick(8);
+                n8 = lib::strlen(fr);
+                n9 = g::i32_00139e40;
+                b1 = (uint32_t)(n9 + n8) < 4096u;
+                if (!b1 && n9 != 0)
+                {
+                    tick(8);
+                    LoaderSysFWrite((int32_t)(b1), g::i32_0013a180, 1286984, n9, fr);
+                    g::i32_00139e40 = 0;
+                }
+                tick(8);
+                n10 = lib::strlen(fr);
+                if (n10 >= 4096u)
+                {
+                    tick(8);
+                    n13 = lib::strlen(fr);
+                    tick(8);
+                    LoaderSysFWrite(n13, g::i32_0013a180, fr, n13, fr);
+                    n14 = p1->i32_001c;
+                    goto L_1006f4;
+                }
+                tick(8);
+                n11 = lib::strlen(fr);
+                tick(8);
+                lib::strncpy(g::i32_00139e40 + 1286984, fr, n11);
+                tick(8);
+                n12 = lib::strlen(fr);
+                g::i32_00139e40 = g::i32_00139e40 + n12;
+            }
+            n14 = p1->i32_001c;
+L_1006f4:;
+            if (n6 + 1 >= n14)
+                break;
+            n6 += 1;
+            n7 = p1->p_0020;
+        }
+    }
+    if (g::i32_0013a180 == n4)
+    {
+        tick(8);
+        n15 = lib::strlen(g::a_001362f8);
+        n16 = g::i32_00139e40;
+        b2 = (uint32_t)(n16 + n15) < 4096u;
+        if (!b2 && n16 != 0)
+        {
+            tick(8);
+            LoaderSysFWrite((int32_t)(b2), g::i32_0013a180, 1286984, n16, fr);
+            g::i32_00139e40 = 0;
+        }
+        tick(8);
+        n17 = lib::strlen(g::a_001362f8);
+        if (n17 >= 4096u)
+        {
+            tick(8);
+            n20 = lib::strlen(g::a_001362f8);
+            tick(8);
+            LoaderSysFWrite(n20, g::i32_0013a180, g::a_001362f8, n20, fr);
+            n21 = p1->i32_0040;
+            goto L_1007bc;
+        }
+        tick(8);
+        n18 = lib::strlen(g::a_001362f8);
+        tick(8);
+        lib::strncpy(g::i32_00139e40 + 1286984, g::a_001362f8, n18);
+        tick(8);
+        n19 = lib::strlen(g::a_001362f8);
+        g::i32_00139e40 = g::i32_00139e40 + n19;
+    }
+    n21 = p1->i32_0040;
+L_1007bc:;
+    if (1 >= n21)
+        n22 = g::i32_0013a180;
+    else
+    {
+        n23 = 1;
+        n24 = p1->p_0044;
+        for (;;)
+        {
+            tick(32);
+            n25 = n23 << 2;
+            n26 = p1->i32_0048 + at<int32_t>(n25 + n24);
+            if (g::i32_00131cd0 != 0)
+            {
+                p3 = 0;
+                for (;;)
+                {
+                    tick(32);
+                    tick(8);
+                    n27 = lib::strcmp(at<int32_t>(p3 + 1252560), n26);
+                    if (n27 == 0)
+                    {
+                        n28 = 1;
+                        goto L_100848;
+                    }
+                    if (at<int32_t>(p3 + 1252564) == 0)
+                        break;
+                    p3 += 4;
+                }
+            }
+            n28 = 0;
+L_100848:;
+            if (n28 != 0)
+            {
+                n29 = p1->i32_0048 + at<int32_t>(n25 + (uint32_t)p1->p_0044);
+                slot::sprintf__n5(fr, g::a_00136308, n29, at<int32_t>((n23 << 5) + p1->i32_0030), n29, fr, xd, nd, 0x100880u);
+                if (g::i32_0013a180 == n4)
+                {
+                    tick(8);
+                    n30 = lib::strlen(fr);
+                    n31 = g::i32_00139e40;
+                    b3 = (uint32_t)(n31 + n30) < 4096u;
+                    if (!b3 && n31 != 0)
+                    {
+                        tick(8);
+                        LoaderSysFWrite((int32_t)(b3), g::i32_0013a180, 1286984, n31, fr);
+                        g::i32_00139e40 = 0;
+                    }
+                    tick(8);
+                    n32 = lib::strlen(fr);
+                    if (n32 >= 4096u)
+                    {
+                        tick(8);
+                        n35 = lib::strlen(fr);
+                        tick(8);
+                        LoaderSysFWrite(n35, g::i32_0013a180, fr, n35, fr);
+                        n36 = p1->i32_0040;
+                        goto L_10092c;
+                    }
+                    tick(8);
+                    n33 = lib::strlen(fr);
+                    tick(8);
+                    lib::strncpy(g::i32_00139e40 + 1286984, fr, n33);
+                    tick(8);
+                    n34 = lib::strlen(fr);
+                    g::i32_00139e40 = g::i32_00139e40 + n34;
+                }
+            }
+            n36 = p1->i32_0040;
+L_10092c:;
+            if (n23 + 1 >= n36)
+                break;
+            n23 += 1;
+            n24 = p1->p_0044;
+        }
+        n22 = g::i32_0013a180;
+    }
+    if (n22 != n4)
+        n37 = 1310720;
+    else
+    {
+        tick(8);
+        n38 = lib::strlen(g::a_00139e48);
+        n39 = g::i32_00139e40;
+        b4 = (uint32_t)(n39 + n38) < 4096u;
+        if (!b4 && n39 != 0)
+        {
+            tick(8);
+            LoaderSysFWrite((int32_t)(b4), g::i32_0013a180, 1286984, n39, fr);
+            g::i32_00139e40 = 0;
+        }
+        tick(8);
+        n40 = lib::strlen(g::a_00139e48);
+        if (n40 < 4096u)
+        {
+            tick(8);
+            n41 = lib::strlen(g::a_00139e48);
+            tick(8);
+            lib::strncpy(g::i32_00139e40 + 1286984, g::a_00139e48, n41);
+            tick(8);
+            n42 = lib::strlen(g::a_00139e48);
+            g::i32_00139e40 = g::i32_00139e40 + n42;
+            n37 = g::i32_0013a180;
+        }
+        else
+        {
+            tick(8);
+            n43 = lib::strlen(g::a_00139e48);
+            tick(8);
+            LoaderSysFWrite(n43, g::i32_0013a180, g::a_00139e48, n43, fr);
+            n37 = g::i32_0013a180;
+        }
+        n44 = g::i32_00139e40;
+        if (n37 == n4 && n44 != 0)
+        {
+            tick(8);
+            n45 = LoaderSysFWrite(n37, n4, 1286984, n44, fr);
+            g::i32_00139e40 = 0;
+            n37 = n45;
+        }
+    }
+    tick(8);
+    LoaderSysFClose(n37, n4, fr);
+    return 1;
+}
+
 // MoveElf (0x101190)
 uint32_t MoveElf(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
@@ -146,38 +369,38 @@ int32_t sub_001013C8(int32_t n1, uint32_t sp)
     const uint32_t fr = sp - 112;
     g::i32_00131c40 = 16384;
     tick(8);
-    float xd{};
-    const int32_t n2 = LoaderSysGetstat(n1, fr, fr, xd);
+    const int32_t n2 = LoaderSysGetstat(16384, n1, fr, fr);
     if (n2 == 0)
     {
         tick(8);
-        const int32_t n3 = LoaderSysFOpen(n1, 1, fr, xd);
+        const int32_t n3 = LoaderSysFOpen(n2, n1, 1, fr);
         const uint64_t w1 = (uint64_t)at<uint32_t>(fr + 36);
         if (n3 >= 0)
         {
-            const uint64_t w2 = w1 << 32 | (uint64_t)at<uint32_t>(fr + 8);
-            const uint32_t p1 = (int32_t)w2;
+            const uint64_t w2 = w1 << 32;
+            const uint64_t w3 = w2 | (uint64_t)at<uint32_t>(fr + 8);
+            const uint32_t p1 = (int32_t)w3;
             tick(8);
-            LoaderSysFRead(n3, g::a_00131c00, p1, fr, xd);
+            const int32_t n4 = LoaderSysFRead((uint32_t)w2, n3, g::a_00131c00, p1, fr);
             tick(8);
-            LoaderSysFClose(n3, fr, xd);
+            LoaderSysFClose(n4, n3, fr);
             at<int8_t>(p1 + 1252352) = 0;
             g::i8_00131c3f = 0;
-            uint32_t n4 = 0;
+            uint32_t n5 = 0;
             uint32_t p2{};
             for (;;)
             {
                 tick(32);
-                if (sx64(n4) >= w2)
+                if (sx64(n5) >= w3)
                     return g::a_00131c00;
-                p2 = g::a_00131c00 + n4;
+                p2 = g::a_00131c00 + n5;
                 if (at<int8_t>(p2) == 32)
                     break;
-                n4 += 1;
+                n5 += 1;
             }
             at<int8_t>(p2) = 0;
             tick(8);
-            sscanf_(p2 + 1, g::a_00139e60, 0x131c40ull, 0x20ull, sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+            sscanf_(p2 + 1, g::a_00139e60, 0x131c40ull, 0x20ull, sx64(0), sx64(0), sx64(0), sx64(0), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
             return g::a_00131c00;
         }
         g::i8_00131c00 = 0;
@@ -461,7 +684,7 @@ int32_t _execProgWithThread(int32_t n1, uint32_t sp, float &r_f0)
         lib::SyncDCache();
         tick(8);
         LoaderSysPrintf(g::a_001363d0, sx64(n4), 0x131bacull, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
-        slot::dyn(n4, 1, g::a_00131bac, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x101d5cu);
+        slot::dyn(n4, 1, g::a_00131bac, 0, 0, 0, 0, 0, 0, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, 0x101d5cu);
     }
     tick(8);
     LoaderSysDeleteExternalThreadList(n2);
@@ -1307,6 +1530,112 @@ int32_t LoaderSysPrintf(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint6
     return n2;
 }
 
+// LoaderSysLoadIopModuleFromEEBuffer (0x102d70)
+int32_t LoaderSysLoadIopModuleFromEEBuffer(uint64_t w1, int32_t n1, int32_t n2, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, uint64_t w6, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    const uint32_t fr = sp - 96;
+    int32_t n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{}, n20{}, n21{}, n22{}, n23{}, n24{}, n25{};
+    uint32_t nd{};
+    float xd{};
+    uint64_t w7{}, w8{};
+    if (w1 == 0ull)
+    {
+        n3 = n2 + 3 & 0xfffffffcu;
+        slot::sceSifInitRpc(fr, xd, nd, 0x102f20u);
+        slot::sceSifInitIopHeap(fr, xd, nd, 0x102f28u);
+        n4 = slot::sceSifAllocSysMemory(1, n3, fr, xd, nd, 0x102f38u);
+        LoaderSysPrintf(g::a_00136900, sx64(n4), sx64(n3), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x1, x2, x3, x4, x5, x6, x7, x8, fr);
+        n5 = lib::SyncDCache();
+        at<int32_t>(fr + 24) = n3;
+        at<int32_t>(fr + 16) = n1;
+        at<int32_t>(fr + 20) = n4;
+        at<int32_t>(fr + 28) = 0;
+        slot::sreg(2, n5);
+        n6 = slot::sceSifSetDma(fr + 16, 1, fr, xd, nd, 0x102f74u);
+        n7 = n6;
+        for (;;)
+        {
+            slot::sreg(2, n7);
+            n8 = slot::sceSifDmaStat(n6, fr, xd, nd, 0x102f80u);
+            if (n8 < 0)
+                break;
+            n7 = n8;
+        }
+        n9 = LoaderSysPrintf(g::a_00136948, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x1, x2, x3, x4, x5, x6, x7, x8, fr);
+        slot::sreg(2, n9);
+        n10 = slot::sceSifLoadModuleBuffer(n4, (uint32_t)w2, (uint32_t)w3, fr, xd, nd, 0x102fa4u);
+        slot::sceSifFreeSysMemory(n4, fr, xd, nd, 0x102fb0u);
+    }
+    else
+    {
+        if (g::i32_0013a008 > 0)
+        {
+            n11 = 1297296;
+            n12 = 1297296;
+            n13 = 0;
+            for (;;)
+            {
+                n14 = lib::strcmp(n12, (uint32_t)w1);
+                n15 = g::i32_0013a008;
+                if (n14 == 0)
+                    break;
+                if (n13 + 1 >= n15)
+                    goto L_102dec;
+                n12 = n11 + 16;
+                n11 += 16;
+                n13 += 1;
+            }
+            goto L_102df0;
+        }
+        w7 = w2;
+        w8 = w3;
+L_102dec:;
+        n13 = -1;
+L_102df0:;
+        if (n13 >= 0)
+        {
+            LoaderSysPrintf(g::a_001369c0, w1, sx64(n13), w7, w8, w4, w5, w6, x1, x2, x3, x4, x5, x6, x7, x8, fr);
+            return 0;
+        }
+        n16 = n2 + 3 & 0xfffffffcu;
+        slot::sceSifInitRpc(fr, xd, nd, 0x102e0cu);
+        slot::sceSifInitIopHeap(fr, xd, nd, 0x102e14u);
+        n17 = slot::sceSifAllocSysMemory(1, n16, fr, xd, nd, 0x102e24u);
+        LoaderSysPrintf(g::a_00136900, sx64(n17), sx64(n16), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x1, x2, x3, x4, x5, x6, x7, x8, fr);
+        n18 = lib::SyncDCache();
+        at<int32_t>(fr + 8) = n16;
+        at<int32_t>(fr) = n1;
+        at<int32_t>(fr + 4) = n17;
+        at<int32_t>(fr + 12) = 0;
+        slot::sreg(2, n18);
+        n19 = slot::sceSifSetDma(fr, 1, fr, xd, nd, 0x102e60u);
+        n20 = n19;
+        for (;;)
+        {
+            slot::sreg(2, n20);
+            n21 = slot::sceSifDmaStat(n19, fr, xd, nd, 0x102e70u);
+            if (n21 < 0)
+                break;
+            n20 = n21;
+        }
+        n22 = LoaderSysPrintf(g::a_00136948, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x1, x2, x3, x4, x5, x6, x7, x8, fr);
+        slot::sreg(2, n22);
+        n10 = slot::sceSifLoadModuleBuffer(n17, (uint32_t)w2, (uint32_t)w3, fr, xd, nd, 0x102e94u);
+        slot::sceSifFreeSysMemory(n17, fr, xd, nd, 0x102ea0u);
+        n23 = g::i32_0013a008;
+        if (n10 >= 0)
+        {
+            LoaderSysPrintf(g::a_00136980, w1, sx64(n23), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x1, x2, x3, x4, x5, x6, x7, x8, fr);
+            n24 = lib::strlen((uint32_t)w1);
+            n25 = g::i32_0013a008;
+            g::i32_0013a008 = n25 + 1;
+            lib::strncpy((n25 << 4) + 1297296, (uint32_t)w1, n24);
+            return n10;
+        }
+    }
+    return n10;
+}
+
 // LoaderSysPutString (0x102fe8)
 int32_t LoaderSysPutString(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp, float &r_f0)
 {
@@ -1318,23 +1647,21 @@ int32_t LoaderSysPutString(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32
 }
 
 // LoaderSysFOpen (0x103008)
-int32_t LoaderSysFOpen(int32_t n1, int32_t n2, uint32_t sp, float &r_f0)
+int32_t LoaderSysFOpen(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
 {
+    slot::sreg(2, n1);
     uint32_t nd{};
-    float x1{};
-    const int32_t n3 = slot::sceOpen(n1, n2, sp, x1, nd, 0x0u);
-    r_f0 = x1;
-    return n3;
+    float xd{};
+    return slot::sceOpen(n2, n3, sp, xd, nd, 0x0u);
 }
 
 // LoaderSysFClose (0x103020)
-int32_t LoaderSysFClose(int32_t n1, uint32_t sp, float &r_f0)
+int32_t LoaderSysFClose(int32_t n1, int32_t n2, uint32_t sp)
 {
+    slot::sreg(2, n1);
     uint32_t nd{};
-    float x1{};
-    const int32_t n2 = slot::sceClose(n1, sp, x1, nd, 0x0u);
-    r_f0 = x1;
-    return n2;
+    float xd{};
+    return slot::sceClose(n2, sp, xd, nd, 0x0u);
 }
 
 // LoaderSysFSeek (0x103038)
@@ -1354,21 +1681,21 @@ void LoaderSysFSeek64(int32_t n1, uint64_t w1, int32_t n2, int32_t n3, int32_t n
 }
 
 // LoaderSysFRead (0x103068)
-int32_t LoaderSysFRead(int32_t n1, int32_t n2, int32_t n3, uint32_t sp, float &r_f0)
+int32_t LoaderSysFRead(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
 {
+    slot::sreg(2, n1);
     uint32_t nd{};
-    float x1{};
-    const int32_t n4 = slot::sceRead(n1, n2, n3, sp, x1, nd, 0x0u);
-    r_f0 = x1;
-    return n4;
+    float xd{};
+    return slot::sceRead(n2, n3, n4, sp, xd, nd, 0x0u);
 }
 
 // LoaderSysFWrite (0x103080)
-int32_t LoaderSysFWrite(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
+int32_t LoaderSysFWrite(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
 {
+    slot::sreg(2, n1);
     uint32_t nd{};
     float xd{};
-    return slot::sceWrite(n1, n2, n3, sp, xd, nd, 0x0u);
+    return slot::sceWrite(n2, n3, n4, sp, xd, nd, 0x0u);
 }
 
 // LoaderSysRemove (0x103098)
@@ -1402,13 +1729,12 @@ int32_t LoaderSysMkdir(int32_t n1, int32_t n2, uint32_t sp, float &r_f0)
 }
 
 // LoaderSysGetstat (0x1030e0)
-int32_t LoaderSysGetstat(int32_t n1, int32_t n2, uint32_t sp, float &r_f0)
+int32_t LoaderSysGetstat(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
 {
+    slot::sreg(2, n1);
     uint32_t nd{};
-    float x1{};
-    const int32_t n3 = slot::sceGetstat(n1, n2, sp, x1, nd, 0x0u);
-    r_f0 = x1;
-    return n3;
+    float xd{};
+    return slot::sceGetstat(n2, n3, sp, xd, nd, 0x0u);
 }
 
 // LoaderSysChstat (0x1030f8)
@@ -1483,7 +1809,7 @@ int32_t LoaderSysDumpIopModuleIdentifiers(uint64_t w1, uint64_t w2, uint64_t w3,
 {
     const uint32_t fr = sp - 48;
     LoaderSysPrintf(g::a_00136a20, w1, w2, w3, w4, w5, w6, w7, x1, x2, x3, x4, x5, x6, x7, x8, fr);
-    LoaderSysPrintf(g::a_00136a68, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+    LoaderSysPrintf(g::a_00136a68, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), x1, x2, x3, x4, x5, x6, x7, x8, fr);
     int32_t n4{};
     if (g::i32_0013a008 > 0)
     {
@@ -1492,7 +1818,7 @@ int32_t LoaderSysDumpIopModuleIdentifiers(uint64_t w1, uint64_t w2, uint64_t w3,
         int32_t n3 = 0;
         for (;;)
         {
-            LoaderSysPrintf(g::a_00136ab0, sx64(n3), sx64(n2), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+            LoaderSysPrintf(g::a_00136ab0, sx64(n3), sx64(n2), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), x1, x2, x3, x4, x5, x6, x7, x8, fr);
             if (n1 + 1 >= g::i32_0013a008)
                 break;
             n2 += 16;
@@ -1501,7 +1827,7 @@ int32_t LoaderSysDumpIopModuleIdentifiers(uint64_t w1, uint64_t w2, uint64_t w3,
         }
         n4 = n1 + 1;
     }
-    return LoaderSysPrintf(g::a_00136a68, sx64(n4), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr + 48);
+    return LoaderSysPrintf(g::a_00136a68, sx64(n4), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), x1, x2, x3, x4, x5, x6, x7, x8, fr + 48);
 }
 
 // checkHookDesc (0x103300)
@@ -3129,73 +3455,12 @@ int32_t sub_001096D0(gptr<S0384> p1, gptr<S0369> p2, uint32_t sp)
     return iSetTimerAlarm(0x800ull, g::a_00109690, p3, fr + 64);
 }
 
-// sub_001098F0 (0x1098f0)
-int32_t sub_001098F0(gptr<S0386> p1, uint32_t sp)
-{
-    const gptr<S9483> p2 = p1->p_0034;
-    const uint32_t p3 = p2->i32_0040;
-    if (at<int32_t>(p3 + 12) != 0)
-    {
-        const uint32_t p4 = at<int32_t>(p3 + 16);
-        at<int32_t>(p4 + 60) = p2;
-    }
-    else
-        at<int32_t>(p3 + 12) = p2;
-    at<int32_t>(p3 + 16) = p2;
-    const int32_t n1 = p1->i32_001c;
-    p2->i32_0020 = p1->i32_0014;
-    p2->i32_001c = n1;
-    p2->i32_0024 = p1->i32_0020;
-    p2->i32_000c = p1->i32_0024;
-    p2->i32_0028 = p1->i32_0028;
-    p2->i32_002c = p1->i32_002c;
-    int32_t n2 = p1->i32_0030;
-    p2->i32_0030 = n2;
-    p2->i32_0034 = p1->i32_0010;
-    const int32_t n3 = at<int32_t>(p3);
-    if (n3 < 0)
-        return n2;
-    n2 = at<int32_t>(p3 + 4);
-    if (n2 != 0)
-        return n2;
-    uint32_t nd{};
-    float xd{};
-    return slot::iWakeupThread(n3, sp, xd, nd, 0x0u);
-}
-
-// sub_0010A120 (0x10a120)
-int32_t sub_0010A120(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    uint32_t nd{};
-    float xd{};
-    slot::sub_0010A0B0(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x10a13cu);
-    slot::WaitSema(g::i32_00132320, fr, xd, nd, 0x10a144u);
-    int32_t n8{};
-    if (1 == 0)
-        n8 = 0;
-    else
-    {
-        uint32_t p1 = 1339072;
-        int32_t n9 = 0;
-        for (;;)
-        {
-            tick(32);
-            n8 = at<int32_t>(p1 + 4) != 0 ? n9 + 1 : n9;
-            if (p1 + 16 >= 1339584u)
-                break;
-            p1 += 16;
-            n9 = n8;
-        }
-    }
-    slot::SignalSema(g::i32_00132320, fr, xd, nd, 0x10a184u);
-    return n8;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
 void sub_001000C0_0x1000c0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1000c0u); float r1; e.si(2, nb::sub_001000C0(e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::OutputLinkerScriptFile(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x100590u); e.si(2, nb::OutputLinkerScriptFile(e.i(2), e.i(4), e.i(5), e.i(6), e.i(29))); }
+void OutputLinkerScriptFile_0x100590(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::OutputLinkerScriptFile(m, c, r); }
 void MoveElf_0x101190(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x101190u); e.si(2, nb::MoveElf(e.l(4), e.l(5), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void lift_d1::sub_001013C8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1013c8u); e.si(2, nb::sub_001013C8(e.i(4), e.i(29))); }
 void sub_001013C8_0x1013c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_001013C8(m, c, r); }
@@ -3260,24 +3525,26 @@ void LoaderSysInitExternalIopMemoryList_0x102c58(uint8_t *m, R5900Context *c, PS
 void LoaderSysDeleteAllExternalIopMemory_0x102c90(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x102c90u); nb::LoaderSysDeleteAllExternalIopMemory(e.i(29)); }
 void lift_d1::LoaderSysPrintf(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x102cf8u); e.si(2, nb::LoaderSysPrintf(e.i(4), e.l(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void LoaderSysPrintf_0x102cf8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::LoaderSysPrintf(m, c, r); }
+void lift_d1::LoaderSysLoadIopModuleFromEEBuffer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x102d70u); e.si(2, nb::LoaderSysLoadIopModuleFromEEBuffer(e.l(4), e.i(5), e.i(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void LoaderSysLoadIopModuleFromEEBuffer_0x102d70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::LoaderSysLoadIopModuleFromEEBuffer(m, c, r); }
 void lift_d1::LoaderSysCheckCDBootMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x102fe0u); e.si(2, nb::LoaderSysCheckCDBootMode()); }
 void LoaderSysCheckCDBootMode_0x102fe0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::LoaderSysCheckCDBootMode(m, c, r); }
 void a7ad::LoaderSysPutString(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x102fe8u); float r1; e.si(2, nb::LoaderSysPutString(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void LoaderSysPutString_0x102fe8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::LoaderSysPutString(m, c, r); }
-void lift_d1::LoaderSysFOpen(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x103008u); float r1; e.si(2, nb::LoaderSysFOpen(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::LoaderSysFOpen(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x103008u); e.si(2, nb::LoaderSysFOpen(e.i(2), e.i(4), e.i(5), e.i(29))); }
 void LoaderSysFOpen_0x103008(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::LoaderSysFOpen(m, c, r); }
-void lift_d1::LoaderSysFClose(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x103020u); float r1; e.si(2, nb::LoaderSysFClose(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::LoaderSysFClose(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x103020u); e.si(2, nb::LoaderSysFClose(e.i(2), e.i(4), e.i(29))); }
 void LoaderSysFClose_0x103020(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::LoaderSysFClose(m, c, r); }
 void LoaderSysFSeek_0x103038(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x103038u); float r1; e.si(2, nb::LoaderSysFSeek(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
 void LoaderSysFSeek64_0x103050(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x103050u); nb::LoaderSysFSeek64(e.i(4), e.l(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
-void lift_d1::LoaderSysFRead(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x103068u); float r1; e.si(2, nb::LoaderSysFRead(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::LoaderSysFRead(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x103068u); e.si(2, nb::LoaderSysFRead(e.i(2), e.i(4), e.i(5), e.i(6), e.i(29))); }
 void LoaderSysFRead_0x103068(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::LoaderSysFRead(m, c, r); }
-void lift_d1::LoaderSysFWrite(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x103080u); e.si(2, nb::LoaderSysFWrite(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void lift_d1::LoaderSysFWrite(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x103080u); e.si(2, nb::LoaderSysFWrite(e.i(2), e.i(4), e.i(5), e.i(6), e.i(29))); }
 void LoaderSysFWrite_0x103080(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::LoaderSysFWrite(m, c, r); }
 void LoaderSysRemove_0x103098(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x103098u); float r1; e.si(2, nb::LoaderSysRemove(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void LoaderSysRmdir_0x1030b0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1030b0u); float r1; e.si(2, nb::LoaderSysRmdir(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void LoaderSysMkdir_0x1030c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1030c8u); float r1; e.si(2, nb::LoaderSysMkdir(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
-void lift_d1::LoaderSysGetstat(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1030e0u); float r1; e.si(2, nb::LoaderSysGetstat(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::LoaderSysGetstat(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1030e0u); e.si(2, nb::LoaderSysGetstat(e.i(2), e.i(4), e.i(5), e.i(29))); }
 void LoaderSysGetstat_0x1030e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::LoaderSysGetstat(m, c, r); }
 void LoaderSysChstat_0x1030f8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1030f8u); float r1; e.si(2, nb::LoaderSysChstat(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::LoaderSysGetMemoryInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x103110u); nb::LoaderSysGetMemoryInfo(e.i(4)); }
@@ -3371,6 +3638,4 @@ void lift_d1::sub_00109640(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void sub_00109640_0x109640(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00109640(m, c, r); }
 void sub_00109690_0x109690(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109690u); float r1; e.si(2, nb::sub_00109690(e.i(7), e.i(29), r1)); e.sf(0, r1); }
 void sub_001096D0_0x1096d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1096d0u); e.si(2, nb::sub_001096D0(e.i(4), e.i(5), e.i(29))); }
-void sub_001098F0_0x1098f0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1098f0u); e.si(2, nb::sub_001098F0(e.i(4), e.i(29))); }
-void sub_0010A120_0x10a120(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a120u); e.si(2, nb::sub_0010A120(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 #endif

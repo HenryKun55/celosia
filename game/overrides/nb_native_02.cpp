@@ -4,6 +4,60 @@
 
 namespace nb
 {
+// scePad2GetButtonInfo (0x1154f8)
+int32_t scePad2GetButtonInfo(int32_t n1, uint32_t n2, int32_t n3, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    const uint32_t p1 = (n3 << 4) + n1 * 820;
+    const uint64_t w1 = at<un64>(p1 + 1357236);
+    at<un64>(fr) = at<un64>(p1 + 1357228);
+    at<un64>(fr + 8) = w1;
+    const int32_t n4 = at<int32_t>(fr + 4);
+    if (at<int32_t>(fr) == 0)
+        return -1;
+    const uint32_t n6 = at<int32_t>(fr + 8);
+    if (n4 == 1)
+        return (at<uint8_t>(n2 + n6) >> (at<int32_t>(fr + 12) & 0x1fu) & 1) != 0 ? 0 : n4;
+    if (n4 == 8)
+    {
+        const uint32_t n7 = at<int32_t>(fr + 8);
+        const uint32_t n8 = at<int32_t>(fr + 12);
+        const uint32_t n9 = (uint8_t)(at<uint8_t>(n2 + n7) >> (n8 & 0x1fu));
+        int32_t n5{};
+        if (n8 == 0)
+            n5 = n9;
+        else
+        {
+            at<int32_t>(fr + 8) = n7 + 1;
+            n5 = (uint8_t)(n9 | at<uint8_t>(n2 + (n7 + 1)) << (n4 - n8 & 0x1fu));
+        }
+        return n5;
+    }
+    return -1;
+}
+
+// sub_001155D8 (0x1155d8)
+int32_t sub_001155D8(int32_t n1)
+{
+    uint32_t p1 = at<int32_t>(n1 * 820 + 1357224);
+    at<int8_t>(p1) = 0;
+    int32_t n2 = 1;
+    for (;;)
+    {
+        at<int32_t>(p1 + 124) = 0;
+        at<int8_t>(p1 + 1) = 0;
+        at<int8_t>(p1 + 3) = 0;
+        at<int8_t>(p1 + 2) = 0;
+        at<int32_t>(p1 + 4) = 0;
+        const int32_t n3 = lib::memset(p1 + 28, 255, 32);
+        if (n2 - 1 < 0)
+            return n3;
+        at<int8_t>(p1 + 128) = 0;
+        p1 += 128;
+        n2 -= 1;
+    }
+}
+
 // sub_00115650 (0x115650)
 int32_t sub_00115650(int32_t n1, uint32_t sp)
 {
@@ -3071,37 +3125,13 @@ int32_t sceMc2Format(int32_t n1, int32_t n2, uint32_t sp)
     return at<int32_t>(fr);
 }
 
-// sceMc2Unformat (0x11b7e8)
-int32_t sceMc2Unformat(int32_t n1, int32_t n2, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    tick(8);
-    const int32_t n3 = sceMc2UnformatAsync(n1, n2, fr);
-    at<int32_t>(fr) = n3;
-    if (n3 != 0)
-        return n3;
-    tick(8);
-    sub_0011B670(0, 0, fr, fr);
-    return at<int32_t>(fr);
-}
-
-// sceMc2ReadFile (0x11b828)
-int32_t sceMc2ReadFile(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    tick(8);
-    const int32_t n6 = sceMc2ReadFileAsync(n1, n2, n3, n4, n5, fr);
-    at<int32_t>(fr) = n6;
-    if (n6 != 0)
-        return n6;
-    tick(8);
-    sub_0011B670(0, 0, fr, fr);
-    return at<int32_t>(fr);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::scePad2GetButtonInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1154f8u); e.si(2, nb::scePad2GetButtonInfo(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void scePad2GetButtonInfo_0x1154f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::scePad2GetButtonInfo(m, c, r); }
+void a7ad::sub_001155D8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1155d8u); e.si(2, nb::sub_001155D8(e.i(4))); }
+void sub_001155D8_0x1155d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::sub_001155D8(m, c, r); }
 void sub_00115650_0x115650(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115650u); e.si(2, nb::sub_00115650(e.i(4), e.i(29))); }
 void sub_001156A8_0x1156a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1156a8u); e.si(2, nb::sub_001156A8(e.i(4), e.i(29))); }
 void sub_00115710_0x115710(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115710u); e.si(2, nb::sub_00115710(e.i(4), e.i(29))); }
@@ -3244,7 +3274,4 @@ void sceMc2Sync_0x11b740(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::
 void lift_d1::sceMc2GetInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b768u); e.si(2, nb::sceMc2GetInfo(e.i(4), e.i(5), e.i(29))); }
 void sceMc2GetInfo_0x11b768(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sceMc2GetInfo(m, c, r); }
 void sceMc2Format_0x11b7a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b7a8u); e.si(2, nb::sceMc2Format(e.i(4), e.i(5), e.i(29))); }
-void sceMc2Unformat_0x11b7e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b7e8u); e.si(2, nb::sceMc2Unformat(e.i(4), e.i(5), e.i(29))); }
-void lift_d1::sceMc2ReadFile(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11b828u); e.si(2, nb::sceMc2ReadFile(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29))); }
-void sceMc2ReadFile_0x11b828(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sceMc2ReadFile(m, c, r); }
 #endif
