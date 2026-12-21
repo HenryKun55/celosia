@@ -112,6 +112,7 @@ KEEPALL = os.environ.get('ZL13_KEEPALL', '1') == '1'
 # read-back stays (the register file holds the caller's value, put there before the call), so no result of a native changes shape)
 KEEP = KEEPALL or os.environ.get('ZL13_KEEP', '0') == '1'
 PINON = os.environ.get('ZL13_PIN', '1') == '1'
+EDGE = os.environ.get('ZL13_EDGE', 'in,out').split(',')  # (round ZL13b: the scope edge rules on, nb_ssa.Builder.edge)
 # (round ZL13b: ZL13_SCOPE: the functions written with the rules above. Unset or 'exact': the ZL12_EXACT list (the proven natives and their
 # native callees: the rules change a native's text, and only those are proven again this round); 'all': every function; else
 # <file>[,<file>...] of hex addresses. A function outside the scope is written as before ZL13 (the slot read back what the register file
@@ -1472,14 +1473,14 @@ class Builder:
     def edge(self, t, loc, way):
         """round ZL13b: this function lies outside ZL13_SCOPE and calls t, a native inside it: 'in': loc is one of t's pass-through inputs
         (nb_abi.py PIN, not IN); 'out': t never writes loc (MAYS)"""
-        if SCOPE is None or not PASS or self.passon() or not t:
+        if SCOPE is None or not PASS or self.passon() or not t or way not in EDGE:
             return False
         c = self.P.fns.get(self.P.owner(t) or 0)
         if c is None or c.addr not in SCOPE or not (loc < 32 or A.F <= loc < A.F + 32) or loc in (0, 28, 29, 31):
             return False
         if way == 'in':
             return bool(getattr(c, 'PIN', 0) >> loc & 1) and not c.IN >> loc & 1
-        return KEEP and not (getattr(c, 'MAYS', c.MAY) >> loc & 1)
+        return KEEP and loc in (2, 3, A.F) and not (getattr(c, 'MAYS', c.MAY) >> loc & 1)  # (results only: v0, v1, f0)
 
     def passon(self):
         """round ZL13b: the pass-through rules hold for this function (ZL13_PASS, ZL13_SCOPE)"""
@@ -1618,15 +1619,10 @@ class Builder:
                         pend[loc].x = v
                     self.write(self.cur, loc, v)
                 elif getattr(sg, 'kind', '') not in ('slot', 'dyn') and self.edge(t, loc, 'out'):
-                    # (round ZL13b: a callee inside ZL13_SCOPE that never writes loc no longer hands it back (its interface lost it): this
-                    # function outside the scope keeps its own value, or, with none, reads what the register file holds, as before)
-                    self.weak = True
-                    try:
-                        none = self.read(self.cur, loc).op == 'undef'
-                    finally:
-                        self.weak = False
-                    if none:
-                        self.write(self.cur, loc, self.undef(loc_ty(loc), True, loc))
+                    # (round ZL13b: a callee inside ZL13_SCOPE that never writes this result register (v0, v1, f0) no longer hands it back
+                    # (its interface lost it): this function outside the scope keeps its own value, as the PS2 does; one it never had is
+                    # its entry value, as a later read makes it)
+                    continue
                 else:
                     self.write(self.cur, loc, self.undef(loc_ty(loc), getattr(sg, 'kind', '') in ('slot', 'dyn'), loc))
         self.vuclobber(t)
