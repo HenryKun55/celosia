@@ -375,7 +375,7 @@ namespace cw1
                                                           "segGroupNear", "segTris", "fillCalls", "fillRepeat", "fillObjects", "fillNear", "fillParts", "fillSkinParts",
                                                           "fillIter", "fillFar", "fillKnownAsk", "fillCand", "fillSphere", "usSeg", "usSegSkin", "usSegWalk", "usFill",
                                                           "usFillSkin", "usFillWalk", "segTry", "segCross", "fillTry", "fillHasScan", "fillByCall", "usSegPose", "segNodes",
-                                                          "segBlocks", "fillBlocks"};
+                                                          "segBlocks", "fillBlocks", "segBlocksLeft", "fillBlocksLeft"};
                     for (int side = 1; side >= 0; --side)
                     {
                         if (g_frames[side] == 0u)
@@ -1950,11 +1950,11 @@ for (int k = 0; k < 3; ++k)
         uint32_t first = 0;
         uint16_t blocks = 0;
         bool made = false;
-        // Round PERF5: the box around the leaf's surfaces' sphere centres (the lanes with an id) and their largest radius, made
+        // Round PERF5: the box around the leaf's surfaces' sphere centres (the lanes with an id: centre c, half extents e) and their largest radius, made
         // with the blocks (perf5leaf::bound). bound 0: none (a NaN or an infinity, or a radius below 0); 1: the box; 2: no lane has
         // an id (nothing in the leaf is ever tried).
         uint8_t bound = 0;
-        float lo[3] = {0.0f, 0.0f, 0.0f}, hi[3] = {0.0f, 0.0f, 0.0f}, rmax = 0.0f;
+        float c[3] = {0.0f, 0.0f, 0.0f}, e[3] = {0.0f, 0.0f, 0.0f}, rmax = 0.0f;
     };
     struct Mesh
     {
@@ -2022,7 +2022,7 @@ for (int k = 0; k < 3; ++k)
                 b.cx[k] = c.x, b.cy[k] = c.y, b.cz[k] = c.z, b.r[k] = r;
                 b.nx[k] = normal.x, b.ny[k] = normal.y, b.nz[k] = normal.z, b.d[k] = d;
             }
-            l.bound = perf5leaf::make(m.blocks.data() + l.first, l.blocks, l.lo, l.hi, l.rmax); // (round PERF5)
+            l.bound = perf5leaf::make(m.blocks.data() + l.first, l.blocks, l.c, l.e, l.rmax); // (round PERF5)
         }
         count = l.blocks;
         if (leafOut != nullptr)
@@ -2281,10 +2281,14 @@ for (int k = 0; k < 3; ++k)
                 int blocks;
                 const Leaf *lf;
                 const Block *b = leafBlocks(mesh, tree, f, p, node & 0x7FFFFFFFu, blocks, &lf);
-                // Round PERF5: no lane of this leaf can pass leaf()'s sphere test (perf5_leaf.h): none is tried.
+                // Round PERF5: no lane of this leaf can pass leaf()'s sphere test (perf5_leaf.h): none is tried (SOTC_PF14_CHECK=1: the
+                // check's old run tries every leaf, and the two finder lists are compared).
                 const float l3[3] = {n.local.x, n.local.y, n.local.z};
-                if (perf5leaf::fillFar(lf->bound, lf->lo, lf->hi, lf->rmax, l3, n.localRadius, n.sphereScale))
+                if (!pf14::g_old && perf5leaf::fillFar(lf->bound, lf->c, lf->e, lf->rmax, l3, n.localRadius, n.sphereScale))
+                {
+                    pf14::probe::count(pf14::probe::kFillBlocksLeft, static_cast<uint64_t>(blocks));
                     continue;
+                }
                 leaf(n, b, blocks);
                 continue;
             }
@@ -3152,10 +3156,14 @@ for (int k = 0; k < 3; ++k)
                 margin = 1e-3f + len * 1e-4f;
             }
             {
-                // Round PERF5: no lane of this leaf can pass the sphere test below (perf5_leaf.h): none is tried.
+                // Round PERF5: no lane of this leaf can pass the sphere test below (perf5_leaf.h): none is tried (SOTC_PF14_CHECK=1: the
+                // check's old run tries every leaf, and the two hits are compared).
                 const float a3[3] = {la.x, la.y, la.z}, d3[3] = {dir.x, dir.y, dir.z};
-                if (perf5leaf::segFar(box.bound, box.lo, box.hi, box.rmax, a3, d3, len, margin, w.sphereScale))
+                if (!pf14::g_old && perf5leaf::segFar(box.bound, box.c, box.e, box.rmax, a3, d3, len, margin, w.sphereScale))
+                {
+                    pf14::probe::count(pf14::probe::kSegBlocksLeft, static_cast<uint64_t>(blocks));
                     return;
+                }
             }
 #if defined(__ARM_NEON)
             if (leafSimd())

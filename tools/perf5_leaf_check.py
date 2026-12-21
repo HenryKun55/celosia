@@ -24,15 +24,16 @@ WT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 H = 'game/overrides/perf5_leaf.h'
 
 MUTANTS = {
-    1: ('const double E = reach + 1e-5 * W + std::sqrt(reach * reach + 1e-5 * W * W)', 'const double E = reach + 1e-5 * W + std::sqrt(reach * reach)'),
-    2: ('const double E = reach + 1e-5 * W + std::sqrt', 'const double E = 1e-5 * W + std::sqrt'),
-    3: ('            if (tb < s1)\n                s1 = tb;', '            if (tb < s1)\n                s1 = ta;'),
-    4: ('return d2 > reach * reach;', 'return d2 > reach * reach * 0.5;'),
-    5: ('(std::fabs(static_cast<double>(localRadius))', '(static_cast<double>(localRadius)'),
+    1: ('+ std::sqrt(reach * reach + 1e-5f * W * W) + 1e-5f * A', '+ std::sqrt(reach * reach) + 1e-5f * A'),
+    2: ('const float E = (reach + 1e-5f * W + std::sqrt', 'const float E = (1e-5f * W + std::sqrt'),
+    3: ('if (std::fabs(d[2] * v[0] - d[0] * v[2]) > g[0] * av[2] + g[2] * av[0] + slack)', 'if (std::fabs(d[2] * v[0] - d[0] * v[2]) > g[0] * av[2] + slack)'),
+    4: ('return std::isfinite(A) && d2 > reach * reach * 1.0001f;', 'return std::isfinite(A) && d2 > reach * reach * 0.5f;'),
+    5: ('const float reach = (std::fabs(localRadius) + rmax', 'const float reach = (localRadius + rmax'),
     6: ('            for (int k = 0; k < 4; ++k)\n            {\n                if (b[i].id[k] == ~0u)', '            for (int k = 1; k < 4; ++k)\n            {\n                if (b[i].id[k] == ~0u)'),
-    # (was: the 1.001 dropped from the segment's reach: E's second reach term covers 0.1%; not a fault)
-    7: ('const double reach = (static_cast<double>(rmax) * sphereScale * 1.001 + margin)', 'const double reach = (static_cast<double>(rmax) * sphereScale * 1.001)'),
-    8: ('        double s0 = 0.0, s1 = len;', '        double s0 = 0.0, s1 = len * 0.9;'),
+    # (the 1.001 dropped from the segment's reach alone is not a fault the cases see: E's second reach term covers 0.1%)
+    7: ('const float reach = (rmax * sphereScale * 1.001f + margin) * 1.0001f + 1e-6f;', 'const float reach = (rmax * sphereScale * 1.001f) * 1.0001f + 1e-6f;'),
+    8: ('if (ad[0] > g[0] + av[0] || ad[1] > g[1] + av[1]', 'if (ad[0] > g[0] || ad[1] > g[1] + av[1]'),
+    9: ('e[a] = static_cast<float>(h * (1.0 + 1e-6)) + 1e-30f;', 'e[a] = static_cast<float>(h * 0.9);'),
 }
 
 DRIVER = r'''
@@ -134,8 +135,13 @@ static void fillLanes(const Block *b, int blocks, V3 local, float localRadius, f
             }
     }
 }
+#include <chrono>
+static double g_benchOld = 0.0, g_benchNew = 0.0;
+static long g_benchQ = 0;
+template <class F> static double timed(F f) { const auto t0 = std::chrono::steady_clock::now(); f(); return std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count(); }
 int main(int argc, char **argv)
 {
+    const bool bench = argc > 3 && atoi(argv[3]) != 0;
     uint64_t fpcr; __asm__ volatile("mrs %0, fpcr" : "=r"(fpcr)); fpcr |= 1ull << 24; __asm__ volatile("msr fpcr, %0" :: "r"(fpcr)); // flush-to-zero
     const int cases = atoi(argv[1]);
     Rng r{0x9E3779B97F4A7C15ull ^ (uint64_t)atoll(argv[2]) * 0x2545F4914F6CDD1Dull};
@@ -213,6 +219,15 @@ int main(int argc, char **argv)
                 const float margin = 1e-3f + len * 1e-4f;
                 segLanesNeon(blocks.data(), nb, la, lb, dir, len, margin, sphereScale, uniform, oldA);
                 segLanesScalar(blocks.data(), nb, la, lb, dir, len, margin, sphereScale, uniform, oldB);
+                if (bench)
+                {
+                    Tried x, y;
+                    x.reserve(64), y.reserve(64);
+                    const float a3[3] = {la.x, la.y, la.z}, d3[3] = {dir.x, dir.y, dir.z};
+                    g_benchOld += timed([&] { for (int z = 0; z < 200; ++z) { x.clear(); segLanesNeon(blocks.data(), nb, la, lb, dir, len, margin, sphereScale, uniform, x); } });
+                    g_benchNew += timed([&] { for (int z = 0; z < 200; ++z) { y.clear(); if (!perf5leaf::segFar(bound, lo, hi, rmax, a3, d3, len, margin, sphereScale)) segLanesNeon(blocks.data(), nb, la, lb, dir, len, margin, sphereScale, uniform, y); } });
+                    g_benchQ += 200;
+                }
                 const float a3[3] = {la.x, la.y, la.z}, d3[3] = {dir.x, dir.y, dir.z};
                 if (perf5leaf::segFar(bound, lo, hi, rmax, a3, d3, len, margin, sphereScale))
                     ++segLeft;
@@ -243,6 +258,8 @@ int main(int argc, char **argv)
     }
     std::printf("RESULT %d cases, %ld queries: %ld differ, %ld NEON/scalar differ; left out: %ld segments, %ld fills; %ld lanes tried by the old side; bound 0 in %ld cases, 2 in %ld\n",
                 cases, queries, differ, neonScalar, segLeft, fillLeft, lanes, bound0, bound2);
+    if (bench)
+        std::printf("BENCH segment queries: old %.1f ns, new %.1f ns a query (%ld timed)\n", g_benchOld / g_benchQ, g_benchNew / g_benchQ, g_benchQ);
     return differ != 0 || neonScalar != 0;
 }
 '''
@@ -253,6 +270,7 @@ def main():
     ap.add_argument('--cases', type=int, default=20000)
     ap.add_argument('--seed', type=int, default=5)
     ap.add_argument('--mutant', type=int, default=0)
+    ap.add_argument('--bench', action='store_true', help='also time the lane tests with and without the box (host, ns a segment query)')
     a = ap.parse_args()
     h = open(os.path.join(WT, H)).read()
     if a.mutant:
@@ -264,7 +282,7 @@ def main():
         open(os.path.join(tmp, 'drv.cpp'), 'w').write(DRIVER)
         exe = os.path.join(tmp, 'drv')
         subprocess.check_call(['nice', '-n', '20', 'clang++', '-std=c++20', '-O2', '-ffp-contract=off', '-w', '-I', tmp, os.path.join(tmp, 'drv.cpp'), '-o', exe])
-        p = subprocess.run([exe, str(a.cases), str(a.seed)], capture_output=True, text=True)
+        p = subprocess.run([exe, str(a.cases), str(a.seed), '1' if a.bench else '0'], capture_output=True, text=True)
         print(p.stdout.strip())
         print('perf5_leaf_check%s: %s' % (' (mutant %d)' % a.mutant if a.mutant else '', 'differ' if p.returncode else '0 differ'))
         sys.exit(p.returncode)
