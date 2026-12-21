@@ -267,7 +267,7 @@ namespace cw1
             {
                 kSegCalls, kSegRepeat, kSegObjects, kSegBound, kSegParts, kSegSurf, kSegSkinNear, kSegBox, kSegGroups, kSegGroupNear, kSegTris,
                 kFillCalls, kFillRepeat, kFillObjects, kFillNear, kFillParts, kFillSkinParts, kFillIter, kFillFar, kFillKnownAsk, kFillCand, kFillAdded,
-                kUsSeg, kUsSegSkin, kUsSegWalk, kUsFill, kUsFillSkin, kUsFillWalk, kSegTry, kSegCross, kFillTry, kFillHasScan, kFillByCall, kUsSegPose, kSegNodes, kSegBlocks, kFillBlocks, kSegBlocksLeft, kFillBlocksLeft, kN
+                kUsSeg, kUsSegSkin, kUsSegWalk, kUsFill, kUsFillSkin, kUsFillWalk, kSegTry, kSegCross, kFillTry, kFillHasScan, kFillByCall, kUsSegPose, kSegNodes, kSegBlocks, kFillBlocks, kN
             };
             extern int g_on;
             bool envOn();

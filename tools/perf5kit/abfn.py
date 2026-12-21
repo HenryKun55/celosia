@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """abfn.py <run>... (PERF5, PERF4): the A/B's sampler weight a game frame (k, Vita3K estimate) of the functions the round changed and of the
 whole game thread, one column a run (current directory: perf5-kit/prof/keep; profcmp.sh's <run>.rank.txt and the 75 s / 115 s err
-copies). The changed functions: chara_links::scan, decomp_prefetch (note, objectLines67, aheadClip / aheadDisp), wind::at."""
+copies). The changed functions (PERF5): cw1 segPartSurfaces (segLeaf), the fill walk, the nb slot wrappers."""
 import re
 import sys
 
 GROUPS = [
-    ('chara_links::scan', lambda k: k.startswith('chara_links::scan')),
-    ('decomp_prefetch (note, objectLines*, ahead*)', lambda k: k.startswith('decomp_prefetch::')),
-    ('wind::at', lambda k: k.startswith('wind::at(')),
+    ('cw1 segPartSurfaces (segLeaf inlined)', lambda k: k.startswith('cw1::(anonymous namespace)::segPartSurfaces')),
+    ('cw1 fill (walk, leaf, leafBlocks)', lambda k: k.startswith(('cw1::walk(', 'cw1::leaf(', 'cw1::leafBlocks('))),
+    ('nb slot (slot::*, slotcall::where, tick)', lambda k: k.startswith(('nb::slot::', 'nb::slotcall::where', 'nb::tick('))),
+    ('  nb::slotcall::where', lambda k: k.startswith('nb::slotcall::where')),
+    ('  nb::tick', lambda k: k.startswith('nb::tick(')),
+    ('  nb::slot::GetLayoutClass', lambda k: k.startswith('nb::slot::GetLayoutClass(')),
+    ('  nb::slot::GetCharacterClass', lambda k: k.startswith('nb::slot::GetCharacterClass(')),
 ]
 
 
