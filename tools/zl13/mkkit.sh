@@ -11,7 +11,7 @@ S=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch
 W=$S/zl13-kit/vk; F=$S/zl12-kit/vk
 mkdir -p $W
 cd $F
-for f in $(ls *.sh *.py *.inc *.txt *.cfg 2>/dev/null | grep -v -E '^(md5\.txt|vq\.out)$|^(art|gates|load_|build|bzl|setup-)|\.orig$|\.nohup$|\.done$|\.log$|\.out$'); do
+for f in $(ls *.sh *.py *.inc *.txt *.cfg 2>/dev/null | grep -v -E '^(md5\.txt|vq\.out)$|^(art-|gates-|load_|build-|bzl|setup-|vita-)|\.orig$|\.nohup$|\.done$|\.log$|\.out$'); do
   sed -E "s#agent-a4b73979e0a4b0d5e#$(basename $WT)#g; s#zl12#zl13#g" $f > $W/$f
 done
 sed -E "s#agent-scratch/nb36-kit#agent-scratch/zl13-kit/vk#g" $WT/tools/nb36kit/patchup.sh > $W/patchup.sh
