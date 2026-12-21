@@ -63,15 +63,15 @@ namespace nb::slotcall
     // (it makes the same test again and goes on to whereRest: the same answer).
     __attribute__((always_inline)) inline Where whereFast()
     {
-        R5900Context *const c = pf12rt::g_ctx[0];
+        const Where w{pf12rt::g_ctx[0], g_ps2gmRuntime};
 #if defined(__arm__)
         uintptr_t sp;
         __asm__("mov %0, sp" : "=r"(sp));
 #else
         const uintptr_t sp = reinterpret_cast<uintptr_t>(__builtin_frame_address(0));
 #endif
-        if (__builtin_expect(c != nullptr, 1) && __builtin_expect(sp - sotc_worker::g_stackLo >= sotc_worker::g_stackSize, 1))
-            return {c, g_ps2gmRuntime};
+        if (__builtin_expect(w.c != nullptr, 1) && __builtin_expect(sp - sotc_worker::g_stackLo >= sotc_worker::g_stackSize, 1))
+            return w;
         return where();
     }
     [[noreturn]] void lost(uint32_t target, const R5900Context *c); // nb_rt.cpp: the call did not come back to its return address

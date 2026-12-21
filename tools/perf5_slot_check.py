@@ -31,9 +31,9 @@ MUTANTS = {
     # (equivalent, not counted: the fast test's bound moved by one or four bytes, or whereRest in place of where() on its failing
     # side: every failing case goes on to where() / whereRest, which answer the same; only a frame at the very top of a stack
     # could tell, and there is none)
-    1: ('            return {c, g_ps2gmRuntime};\n        return where();', '            return {c, nullptr};\n        return where();'),
-    2: ('__builtin_expect(c != nullptr, 1) && __builtin_expect(sp', '__builtin_expect(sp'),
-    3: ('        R5900Context *const c = pf12rt::g_ctx[0];\n#if', '        R5900Context *const c = pf12rt::g_ctx[1] ? pf12rt::g_ctx[1] : pf12rt::g_ctx[0];\n#if'),
+    1: ('            return w;\n        return where();', '            return {w.c, nullptr};\n        return where();'),
+    2: ('__builtin_expect(w.c != nullptr, 1) && __builtin_expect(sp', '__builtin_expect(sp'),
+    3: ('        const Where w{pf12rt::g_ctx[0], g_ps2gmRuntime};', '        const Where w{pf12rt::g_ctx[1] ? pf12rt::g_ctx[1] : pf12rt::g_ctx[0], g_ps2gmRuntime};'),
     4: ('if (__builtin_expect(!pf12::onWorker(), 1))', 'if (__builtin_expect(pf12::onWorker(), 0))'),
     5: ('            g_ps2gmRuntime->eeCheckpointDue(cycles);\n    }', '            g_ps2gmRuntime->eeCheckpointDue(cycles + 1u);\n    }'),
     6: ('sp - sotc_worker::g_stackLo >= sotc_worker::g_stackSize', 'sp - sotc_worker::g_stackLo + 64u >= sotc_worker::g_stackSize'),
