@@ -10,11 +10,18 @@ namespace wind
     using particles::dot;
 
     static Zone s_zones[kZones];
+    // Round PERF4: the slots that may be alive, one bit a slot. A slot's bit is set where it comes alive (boot: the only place)
+    // and cleared where it dies (retire, init), so every alive zone has its bit; at() walks the set bits in slot order instead
+    // of reading all 80 zones (~20 KB, 248 bytes apart: three quarters of at()'s time was that walk). The zones are tested
+    // for alive / active as before (end_wind_emitter clears active through zone()).
+    static uint32_t s_live[(kZones + 31) / 32];
 
     void init()
     {
         for (Zone &z : s_zones)
             z = Zone();
+        for (uint32_t &w : s_live)
+            w = 0u;
     }
     Zone *zone(int slot) { return slot >= 0 && slot < kZones && s_zones[slot].alive ? &s_zones[slot] : nullptr; }
     int freeSlot()
@@ -65,6 +72,7 @@ namespace wind
         z.row = row, z.data = data, z.form = form, z.attached = attached, z.volume = volume;
         z.onEnd = onEnd, z.onEndArg = onEndArg, z.place = initial;
         z.alive = z.active = true;
+        s_live[slot >> 5] |= 1u << (slot & 31);
         step(e, slot, z, 0.0f, true);
         return slot;
     }
@@ -73,7 +81,9 @@ namespace wind
     {
         if (z.callback && z.onEnd)
             e.ended(z.onEnd, z.onEndArg);
+        const int slot = static_cast<int>(&z - s_zones);
         z = Zone();
+        s_live[slot >> 5] &= ~(1u << (slot & 31));
     }
     void update(Engine &e, float dt)
     {
@@ -163,28 +173,35 @@ namespace wind
             Vec4 from;
         } found[kZones];
         int n = 0;
-        for (const Zone &z : s_zones)
-        {
-            if (!z.alive || !z.active)
-                continue;
-            Found f{&z, 0, 0, {}};
-            f.w = weight(e, z, point, f.from, f.far2);
-            if (!(0.0f < f.w))
-                continue;
-            if (z.data.priority == kOnly)
+        bool only = false;
+        for (int word = 0; word < (kZones + 31) / 32 && !only; ++word)
+            // (the word read again after each zone, above it: a slot a guest call in weight() brings alive is seen, as
+            // the walk over all slots saw it)
+            for (uint32_t bits = s_live[word], bit; bits != 0u; bits = s_live[word] & ((~0u << bit) << 1))
             {
-                found[0] = f;
-                n = 1;
-                break;
+                bit = static_cast<uint32_t>(__builtin_ctz(bits));
+                const Zone &z = s_zones[word * 32 + static_cast<int>(bit)];
+                if (!z.alive || !z.active)
+                    continue;
+                Found f{&z, 0, 0, {}};
+                f.w = weight(e, z, point, f.from, f.far2);
+                if (!(0.0f < f.w))
+                    continue;
+                if (z.data.priority == kOnly)
+                {
+                    found[0] = f;
+                    n = 1;
+                    only = true;
+                    break;
+                }
+                int k = 0; // before the first of a lower priority
+                while (k < n && found[k].z->data.priority >= z.data.priority)
+                    ++k;
+                for (int i = n; i > k; --i)
+                    found[i] = found[i - 1];
+                found[k] = f;
+                ++n;
             }
-            int k = 0; // before the first of a lower priority
-            while (k < n && found[k].z->data.priority >= z.data.priority)
-                ++k;
-            for (int i = n; i > k; --i)
-                found[i] = found[i - 1];
-            found[k] = f;
-            ++n;
-        }
         // A priority leaves the next what its weakest zone here does not take (the first group, when it is priority -1,
         // everything: the original starts from there).
         Vec4 sum;

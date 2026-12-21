@@ -81,14 +81,15 @@ namespace decomp_prefetch
 
     // The common part: the object, its layout class, the instance, the
     // model header and its LOD record (+8), the matrix (+0x15c).
-    void objectLines(const Ram m, uint32_t object, Record &r)
+    // (Round PERF4: the layout class is returned, so objectLines67 does not look it up a second time.)
+    uint32_t objectLines(const Ram m, uint32_t object, Record &r)
     {
         r.object = object;
         r.count = 0;
         r.add(object);
         const uint32_t lc = layoutClass(m, object);
         if (!lc)
-            return;
+            return 0u;
         r.add(lc + 0x9Cu);
         r.add(lc + 0x140u);
         r.add(lc + 0x160u);
@@ -98,7 +99,7 @@ namespace decomp_prefetch
         r.add(geo + 0xC0u);
         r.add(geo + 0xE0u);
         if (!instance)
-            return;
+            return lc;
         r.add(matrix);
         r.add(matrix + 0x20u);
         r.add(instance);
@@ -109,7 +110,7 @@ namespace decomp_prefetch
         r.add(model + 0x20u);
         const uint32_t header = m.u32(model + 0x20u);
         if (!header)
-            return;
+            return lc;
         r.add(header);
         r.add(header + 0x20u);
         r.add(header + 0x40u);
@@ -122,6 +123,7 @@ namespace decomp_prefetch
         const uint32_t table = m.u32(header + 0x30u + (lod & 3u) * 4u);
         r.add(table);
         r.add(table + 0x20u);
+        return lc;
     }
 
     // This frame's calls and the last frame's, in order.
@@ -222,7 +224,7 @@ namespace decomp_prefetch
 
     void objectLines67(const Ram m, uint32_t object, Record &r)
     {
-        objectLines(m, object, r);
+        const uint32_t lc = objectLines(m, object, r);
         if (r.count == 0u)
             return;
         r.add(object + 0x1B6u);
@@ -230,7 +232,6 @@ namespace decomp_prefetch
         // proxy found most often missed in the draw pass.)
         r.add(object + 0x280u);
         r.add(object + 0x3C0u);
-        const uint32_t lc = layoutClass(m, object);
         if (lc)
             r.add(m.u32(lc + 0x140u));
         uint32_t n = 0;
@@ -242,14 +243,16 @@ namespace decomp_prefetch
             // every one kept before it (~330 compares a record, ~2 300
             // records a frame at the shrine's altar: 3.2% of the game thread
             // in Vita3K, more than the walk's own code).
-            uint64_t used = 0;
+            // (Round PERF4: the taken mask as two 32-bit words: a 64-bit shift by a variable count is ~6 instructions on the
+            // Vita's 32-bit core, and the probe ran three of them a line. The same slots, so the same lines kept.)
+            uint32_t used[2] = {0u, 0u};
             uint32_t keys[64];
             for (uint32_t i = 0; i < r.count; ++i)
             {
                 const uint32_t line = r.lines[i];
                 uint32_t slot = ((line >> 5) * 2654435761u) >> 26;
                 bool dup = false;
-                while ((used >> slot) & 1u)
+                while ((used[slot >> 5] >> (slot & 31u)) & 1u)
                 {
                     if (keys[slot] == line)
                     {
@@ -260,7 +263,7 @@ namespace decomp_prefetch
                 }
                 if (dup)
                     continue;
-                used |= 1ull << slot;
+                used[slot >> 5] |= 1u << (slot & 31u);
                 keys[slot] = line;
                 r.lines[n++] = line;
             }
