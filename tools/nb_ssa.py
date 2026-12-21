@@ -112,6 +112,13 @@ KEEPALL = os.environ.get('ZL13_KEEPALL', '1') == '1'
 # read-back stays (the register file holds the caller's value, put there before the call), so no result of a native changes shape)
 KEEP = KEEPALL or os.environ.get('ZL13_KEEP', '0') == '1'
 PINON = os.environ.get('ZL13_PIN', '1') == '1'
+# (round ZL13b: ZL13_SCOPE: the functions written with the rules above. Unset or 'exact': the ZL12_EXACT list (the proven natives and their
+# native callees: the rules change a native's text, and only those are proven again this round); 'all': every function; else
+# <file>[,<file>...] of hex addresses. A function outside the scope is written as before ZL13 (the slot read back what the register file
+# held); a call into one inside the scope still follows its interface)
+_sc = os.environ.get('ZL13_SCOPE', 'exact')
+SCOPE = None if _sc == 'all' else ({int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL12_EXACT', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}
+                                   if _sc == 'exact' else {int(l.split()[0], 16) for p in _sc.split(',') for l in open(p) if l.strip() and l[0] != '#'})
 MMI_LANE = {(0x08, 0x00): 'paddw', (0x08, 0x01): 'psubw', (0x08, 0x10): 'paddsw', (0x08, 0x11): 'psubsw', (0x28, 0x02): 'pceqw',
             (0x28, 0x10): 'padduw', (0x28, 0x18): 'paddub', (0x09, 0x13): 'pxor'}
 MMI_LOW = {(0x08, 0x16): 'ilvh', (0x08, 0x1A): 'ilvb'}
@@ -1430,7 +1437,7 @@ class Builder:
         result a native callee returned. Skipped: a value the register file holds already (the last slot call's result of that register,
         an undefined register a slot call left), or none (a register this function never had)."""
         pend = {}
-        if not PASS or getattr(sg, 'kind', '') not in ('slot', 'dyn'):
+        if not self.passon() or getattr(sg, 'kind', '') not in ('slot', 'dyn'):
             return pend
         for loc in sg.outs:
             if not (loc < 32 or A.F <= loc < A.F + 32) or loc in (0, 29, 31):
@@ -1462,10 +1469,14 @@ class Builder:
         finally:
             self.weak = False
 
+    def passon(self):
+        """round ZL13b: the pass-through rules hold for this function (ZL13_PASS, ZL13_SCOPE)"""
+        return PASS and (SCOPE is None or self.f.addr in SCOPE)
+
     def keeps(self, c, loc, sg):
         """round ZL13: a callee that never writes loc (nb_abi.py MAYS: its MIPS, a runtime stub writing no FPU register unless it is one of
         LibC.cpp's math stubs) leaves the caller's value in it"""
-        if not PASS or not KEEP or c is None or not (loc < 32 or A.F <= loc < A.F + 32) or loc in (0, 28, 29, 31):
+        if not self.passon() or not KEEP or c is None or not (loc < 32 or A.F <= loc < A.F + 32) or loc in (0, 28, 29, 31):
             return False
         return not (getattr(c, 'MAYS', c.MAY) >> loc & 1)
 
