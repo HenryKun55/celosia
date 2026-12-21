@@ -1469,6 +1469,18 @@ class Builder:
         finally:
             self.weak = False
 
+    def edge(self, t, loc, way):
+        """round ZL13b: this function lies outside ZL13_SCOPE and calls t, a native inside it: 'in': loc is one of t's pass-through inputs
+        (nb_abi.py PIN, not IN); 'out': t never writes loc (MAYS)"""
+        if SCOPE is None or not PASS or self.passon() or not t:
+            return False
+        c = self.P.fns.get(self.P.owner(t) or 0)
+        if c is None or c.addr not in SCOPE or not (loc < 32 or A.F <= loc < A.F + 32) or loc in (0, 28, 29, 31):
+            return False
+        if way == 'in':
+            return bool(getattr(c, 'PIN', 0) >> loc & 1) and not c.IN >> loc & 1
+        return KEEP and not (getattr(c, 'MAYS', c.MAY) >> loc & 1)
+
     def passon(self):
         """round ZL13b: the pass-through rules hold for this function (ZL13_PASS, ZL13_SCOPE)"""
         return PASS and (SCOPE is None or self.f.addr in SCOPE)
@@ -1571,6 +1583,16 @@ class Builder:
                     v = self.g(29)
                 elif loc >= A.VFL:
                     v = self.const(0)
+                elif getattr(sg, 'kind', '') not in ('slot', 'dyn') and self.edge(t, loc, 'in'):
+                    # (round ZL13b: a pass-through input of a callee inside ZL13_SCOPE, from this function outside it: its own value, or,
+                    # with none, what the register file holds, as before the scope's rule; never a new input of this function)
+                    w0, self.weak = self.weak, True
+                    try:
+                        v = self.read(self.cur, loc)
+                    finally:
+                        self.weak = w0
+                    if v.op == 'undef' and v.k != 'call':
+                        v = self.undef(loc_ty(loc), True, loc)
                 else:
                     v = self.read(self.cur, loc)
                 args.append(v)
@@ -1595,6 +1617,16 @@ class Builder:
                     if loc in pend:
                         pend[loc].x = v
                     self.write(self.cur, loc, v)
+                elif getattr(sg, 'kind', '') not in ('slot', 'dyn') and self.edge(t, loc, 'out'):
+                    # (round ZL13b: a callee inside ZL13_SCOPE that never writes loc no longer hands it back (its interface lost it): this
+                    # function outside the scope keeps its own value, or, with none, reads what the register file holds, as before)
+                    self.weak = True
+                    try:
+                        none = self.read(self.cur, loc).op == 'undef'
+                    finally:
+                        self.weak = False
+                    if none:
+                        self.write(self.cur, loc, self.undef(loc_ty(loc), True, loc))
                 else:
                     self.write(self.cur, loc, self.undef(loc_ty(loc), getattr(sg, 'kind', '') in ('slot', 'dyn'), loc))
         self.vuclobber(t)
