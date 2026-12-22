@@ -16,7 +16,6 @@ namespace pf10
     // ---- switches ----
     enum Sw : int
     {
-        kClothPlan, // the cloth driver's plan: a converted cloth kept while the bytes its conversion read are the same
         kMoved,     // the walkers' stop: a skinned contact's moved start by a direct call of movedPoint's core
         kMovedRegs, // (the check only: MOVED's registers, compared where the direct call made no cache entry)
         kSwN

@@ -25,7 +25,7 @@ namespace pose82
 }
 namespace t2cloth
 {
-    bool mesh(uint8_t *ram, R5900Context *ctx, uint32_t o, uint32_t grid, uint32_t rows0, int32_t rows); // t2b_cloth.inc
+    bool mesh(uint8_t *ram, R5900Context *ctx, uint32_t o, uint32_t grid, int32_t rows); // t2b_cloth.inc
 }
 
 namespace cloth_mesh
@@ -79,7 +79,7 @@ namespace cloth_mesh
         const ClothInstance &in = *g.p<const ClothInstance>(o);
         const uint32_t model = in.model, rows0 = in.rows;
         const int32_t rows = g.p<const ClothGrid>(grid)->rows;
-        if (!(sotc_decomp::lane(rt) == 0 && t2cloth::mesh(block, c, o, grid, rows0, rows)) &&
+        if (!(sotc_decomp::lane(rt) == 0 && t2cloth::mesh(block, c, o, grid, rows)) &&
             !(sotc_decomp::pose82On() && pose82::clothMesh(block, c, o, grid, rows0, rows)))
             return sotc_decomp::recompiled(kSelf)(block, c, rt);
 

@@ -165,7 +165,7 @@ namespace dc2
         const char *const kItemName[kItems] = {"step", "velocity", "constrain", "keep", "strands", "mesh", "nodes",
                                                "dyn-constrain", "dyn-strands", "dyn-keep", "dyn-three", "dyn-head", "dyn-pass", "dyn-type1", "root", "gaze", "string", "interp"};
         uint64_t g_calls[kItems] = {}, g_declined[kItems] = {}, g_callsTot[kItems] = {};
-        uint64_t g_made = 0, g_validated = 0, g_stale = 0, g_bonesHost = 0, g_bonesGuest = 0, g_bonesStale = 0, g_rBad = 0, g_sinStale = 0;
+        uint64_t g_made = 0, g_validated = 0, g_stale = 0, g_bonesHost = 0, g_bonesGuest = 0, g_sinStale = 0;
         uint64_t g_frame = ~0ull, g_lastLog = 0;
 
         __attribute__((cold, noinline)) void logLine(uint64_t fr)
@@ -532,7 +532,7 @@ namespace dc2
             return g_sin;
         }
         // ---- manager_sub_01137F78's two loops (the mesh) -----------------------------------------------------------
-        bool mesh(uint8_t *ram, R5900Context *ctx, uint32_t o, uint32_t grid, uint32_t rows0, int32_t rows)
+        bool mesh(uint8_t *ram, R5900Context *ctx, uint32_t o, uint32_t grid, int32_t rows)
         {
             const Mem m{ram};
             Entry *e = entryNow(m, o);
@@ -817,10 +817,9 @@ namespace dc2
             pf10::probe::count(pf10::probe::kCloth, false, why);
             return false;
         }
-        // Round PF10 (SOTC_PF10_CLOTHPLAN): a type-1 cloth without a callback is declined (the old driver runs it) before its
-        // entry is looked up, validated and its rows viewed: the type from the grid's half word, the word the conversion takes
-        // it from (in the fight ~30 of the ~55 plans a frame are these). Declined either way when the cloth does not convert.
-        // The check: the entry looked up as before and its decision compared.
+        // Round PF10: a type-1 cloth without a callback is declined (the old driver runs it) before its entry is looked up,
+        // validated and its rows viewed: the type from the grid's half word, the word the conversion takes it from (in the
+        // fight ~30 of the ~55 plans a frame are these). Declined either way when the cloth does not convert.
         inline bool typeOneBare(const Mem m, const DynCall &k)
         {
             if (k.callback != 0u || !inB(k.cloth, 0x90u))
@@ -921,9 +920,9 @@ namespace t2cloth
         dc2::t2c::tick();
         ++(declined ? dc2::t2c::g_declined : dc2::t2c::g_calls)[dc2::t2c::kNodes];
     }
-    bool mesh(uint8_t *ram, R5900Context *ctx, uint32_t o, uint32_t grid, uint32_t rows0, int32_t rows)
+    bool mesh(uint8_t *ram, R5900Context *ctx, uint32_t o, uint32_t grid, int32_t rows)
     {
-        return dc2::t2c::mesh(ram, ctx, o, grid, rows0, rows);
+        return dc2::t2c::mesh(ram, ctx, o, grid, rows);
     }
     // Round T2c: ExecCharaGeometry's root quaternions (item 0) and gaze (item 1), T2d's CalcNodeInterp (item 2): counts.
     void stepCounted(int item, bool declined)
