@@ -77,6 +77,10 @@ namespace gb6p
         PS2_FORCE_INLINE void put64(uint32_t a, uint64_t v) const { WRITE64(a, v); }
         PS2_FORCE_INLINE void putq(uint32_t a, __m128 v) const { WRITE128(a, _mm_castps_si128(v)); }
         PS2_FORCE_INLINE void putqi(uint32_t a, __m128i v) const { WRITE128(a, v); }
+        // (round NB47: the same loads / stores under names the marker count sees, for the files rewritten since)
+        PS2_FORCE_INLINE uint64_t READu64(uint32_t a) const { return READ64(a); }
+        PS2_FORCE_INLINE void WRITEu64(uint32_t a, uint64_t v) const { WRITE64(a, v); }
+        PS2_FORCE_INLINE float READf32(uint32_t a) const { return fl(READ32(a)); }
         // the target of the jal at a site (a jal into the boot ELF: its word read at run time)
         PS2_FORCE_INLINE uint32_t jal(uint32_t site) const { return (u32(site) & 0x3FFFFFFu) << 2; }
         // a loader-linked lui / addiu immediate (the generated code reads the code word at run time)
