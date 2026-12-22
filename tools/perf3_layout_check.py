@@ -48,7 +48,8 @@ def between(text, start, end, what):
 def bridge(text):
     a = between(text, '    // ---- guest memory', '    // ---- counts', 'guest memory')
     b = between(text, '    // ---- characters: one arena each', '    CharEntry *charByMats', 'characters')
-    c = between(text, '    uint32_t g_expect = 0;', '    // ---- motion clips', 'layout and skin')
+    # (round NB48 deleted the motion clips that followed skin: the namespace's end then)
+    c = between(text, '    uint32_t g_expect = 0;', '    // ---- motion clips' if '    // ---- motion clips' in text else '} // namespace t2b', 'layout and skin')
     return a, b, c
 
 

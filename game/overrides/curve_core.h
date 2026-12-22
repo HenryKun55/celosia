@@ -103,7 +103,6 @@ namespace curve_core
         PS2_FORCE_INLINE void putq(uint32_t a, __m128i v) const { WRITE128(a, v); }
         PS2_FORCE_INLINE void put(uint32_t a, float f) const { WRITE32(a, bi(f)); }
         PS2_FORCE_INLINE void put64(uint32_t a, uint64_t v) const { WRITE64(a, v); }
-        PS2_FORCE_INLINE const uint8_t *host(uint32_t a) const { return rdram + a; } // (a tested in main RAM)
     };
 
     // ---- the game's data as host types ----------------------------------------------------------------------------------

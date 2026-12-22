@@ -526,7 +526,8 @@ void callGuest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *rt, uint32_t targe
 {
     SET_GPR_U32(ctx, 29, sp);
     SET_GPR_U32(ctx, 31, ra);
-    if (target == 0x10AC6C8u) { std::abort(); } // (NB44: the slot's body is decomp_curve.cpp's; the bench's worlds send no format 2 / 13)
+    // (round NB48: 0x10AC6C8, curveEval, goes to stubCall's generated curveEval as for the generated side: the bench's worlds do
+    // reach it from the NB23 body, which NB44's std::abort() here stopped)
     if (target == 0x10B81F8u) { ctx->pc = target; motion_old::motionKeys(rdram, ctx, rt); return; }
     stubCall(rdram, ctx, target, ra, sp);
     ctx->pc = ra;
@@ -538,19 +539,19 @@ MUTANTS = {  # K: (text in motion_core.h, wrong text)
     1: ('                if (!(static_cast<int64_t>(sx(i)) < static_cast<int64_t>(cnt)))\n                    return;\n                const uint32_t fm',
         '                if (!(static_cast<int32_t>(i) < static_cast<int32_t>(cnt)))\n                    return;\n                const uint32_t fm'),  # the key loop's test on 32 bits
     2: ('                cnt = lim; // (movn)\n', ''),                                                         # no clamp to the channel count
-    3: ('            if (k == Kind::AxisSin || k == Kind::HalfAngle || k == Kind::Unknown)', '            if (k == Kind::HalfAngle || k == Kind::Unknown)'),  # format 2 inline (round NB28: the kind test)
+    3: ('kindOf(m.u32(kCurveTable + (fmt << 2)))', 'kindOf(m.u32(kCurveTable + (fmt << 2) + 4u))'),  # curveKey: the table word (round NB48: the counted read; NB28's kind test is curve_core's now)
     4: ('        if (!FPU_C_OLT_S(frac, 0.5f))', '        if (!FPU_C_OLE_S(frac, 0.5f))'),                  # floatFrame: the half's side
-    5: ('        m.put(out + 0xCu, 1.0f);\n', ''),                                                         # rootFloatFrame: w not 1
+    5: ('            *m.at<chara::f32>(out + 0xCu) = 1.0f;\n        }\n        else\n', '        }\n        else\n'),  # rootFloatFrame: w not 1 (the whole frame)
     6: ('            if (static_cast<int64_t>(m.reg64(2)) < 5)', '            if (static_cast<int64_t>(m.reg64(2)) < 4)'),  # option nodes' version test
     7: ('            m.farg(13, f);\n', ''),                                                               # object animation: f13
-    8: ('        return base + ((w.word >> 18) & 0xFFFu) * stride;', '        return base + ((w.word >> 18) & 0x3FFFu) * stride;'),  # the element's index
+    8: ('chara::handleIndex(w.word) * m.at<const TableType>', '((w.word >> 18) & 0x3FFFu) * m.at<const TableType>'),  # the element's index
     9: ('            m.arg(t0, w.word);\n', ''),                                                           # intFrame: t0 not the word
     10: ('            const float t = FPU_SUB_S(1.0f, frac);', '            const float t = frac;'),       # floatFrame < 0.5: the weight
-    11: ('        return Walk{word, raw, raw != 0u && raw != m.u32(m.pair(emptyHi, emptyLo)) ? raw : 0u};', '        return Walk{word, raw, raw};'),  # the empty table
-    12: ('                m.arg64(a3, index);\n', '                m.arg(a3, static_cast<uint32_t>(index));\n'),  # curveEval's a3 (64 bits)
+    11: ('const uint32_t table = raw != 0u && raw != *m.at<const chara::u32>(m.pair(emptyHi, emptyLo)) ? raw : 0u;', 'const uint32_t table = raw;'),  # the empty table
+    12: ('        m.arg64(a3, index);\n        m.call(kCurve', '        m.arg(a3, static_cast<uint32_t>(index));\n        m.call(kCurve'),  # curveEval's a3 (64 bits)
     13: ('        if (static_cast<int32_t>(dot) < 0)', '        if (curve_core::fl(dot) < 0.0f)'),       # the dot's sign bit (-0)
     14: ('            m.putq(pos, m.q(rec + 0x10u));\n', '            m.putq(pos, m.q(rec + 0x20u));\n'),  # the rest pose's position
-    15: ('                    if (!hit)\n                        hit = FPU_C_OLT_S(m.fq(ch + 0x734u, 0), 1.0f);', '                    if (!hit)\n                        hit = FPU_C_OLE_S(m.fq(ch + 0x734u, 0), 1.0f);'),  # the hit node's test
+    15: ('FPU_C_OLT_S(C->hitScale, 1.0f)', 'FPU_C_OLE_S(C->hitScale, 1.0f)'),  # the hit node's test
 }
 
 
