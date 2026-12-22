@@ -320,20 +320,16 @@ namespace decomp_walk
             return 0u;
         return layoutClassCall(g, object, site, sp);
     }
-    // Round R1 (r1sort, SOTC_R1SORT; docs/native_r1.md): AddSortObj from the display walk as host code
-    // (decomp_dl::addSortHost: the typed sort list / nodes, no context, no table call). `guest` is the old call
-    // (the arguments into a0 / a1 and callGuest at the site), used when the switch is off and when the host version
-    // declines an address.
+    // Round R1 (r1sort; docs/native_r1.md): AddSortObj from the display walk as host code (decomp_dl::addSortHost: the
+    // typed sort list / nodes, no context, no table call). `guest` is the old call (the arguments into a0 / a1 and
+    // callGuest at the site), used when the host version declines an address. Round NB49: SOTC_R1SORT=0 gone (class A).
     namespace r1sort
     {
         template <class Guest>
         inline void add(uint8_t *rdram, uint32_t list, uint32_t obj, Guest &&guest)
         {
-            if (sotc_decomp::switchOn(sotc_decomp::kR1Sort))
-            {
-                if (__builtin_expect(decomp_dl::addSortHost(rdram, list, obj), 1))
-                    return;
-            }
+            if (__builtin_expect(decomp_dl::addSortHost(rdram, list, obj), 1))
+                return;
             guest();
         }
     }
@@ -347,7 +343,7 @@ namespace decomp_walk
     inline uint32_t geoDispClass(const Ram m, uint32_t object) { return m.u8(object + 8u) == 0x24u ? object + 0x20u : 0u; }
 
     // The sort lists (decomp_sortlist.cpp's GetNextSortObj / ClearSortList, GetFirstSortObj).
-    // Round 140 (sort140, SOTC_SORT140, default on; A/B `sort140`): the sort lists' bucket arrays (~1000 buckets,
+    // Round 140 (sort140; round NB49: SOTC_SORT140=0 gone, class A): the sort lists' bucket arrays (~1000 buckets,
     // a few dozen used) as host words. The clears, the order copies and the scans for the next non-empty
     // bucket did ~8-15 host instructions a bucket with the list's count and array read again each one (two
     // clears, two order copies and two scans a walk: Vita3K's sampler 1.2% of the game thread in sortOrder
@@ -358,7 +354,7 @@ namespace decomp_walk
         typedef uint32_t __attribute__((may_alias)) AliasU32;
         inline AliasU32 *words(const Ram m, uint32_t list, uint32_t buckets, int32_t count)
         {
-            if (count <= 0 || count > 0x10000 || (buckets & 3u) || !sotc_decomp::sort140On())
+            if (count <= 0 || count > 0x10000 || (buckets & 3u))
                 return nullptr;
             const uint32_t bytes = static_cast<uint32_t>(count) * 4u;
             if (!Ram::ok(buckets, bytes) || !Ram::ok(list, 0x14u) || (list < buckets + bytes && buckets < list + 0x14u))
@@ -880,7 +876,7 @@ namespace decomp_walk
     namespace late95
     {
         std::vector<uint32_t> g_deferred;
-        uint64_t g_walks = 0, g_inLight = 0, g_objects = 0, g_waitUs = 0, g_early = 0, g_forced = 0, g_atEnd = 0, g_inDraw = 0, g_earlyWalks = 0;
+        uint64_t g_walks = 0, g_inLight = 0, g_objects = 0, g_waitUs = 0, g_early = 0, g_atEnd = 0, g_inDraw = 0;
         void run(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp, std::vector<uint32_t> &nodes)
         {
             const Ram m{rdram};
@@ -934,13 +930,12 @@ namespace decomp_walk
         {
             if (++g_walks % 600u != 0u)
                 return;
-            std::fprintf(stderr, "[early95] %llu walks: after an early hand-over %.0f%%\n", (unsigned long long)g_walks, 100.0 * g_earlyWalks / 600.0);
-            g_earlyWalks = 0;
-            std::fprintf(stderr, "[join95] %llu walks: joined in the light pass %.0f%%, in the draw loop %.0f%% (at its turn, not done: %.0f%%; at the loop's end %.0f%%), "
+            // (round NB49: the [early95] line and the "at its turn" share gone: early95 deleted in F1, nothing counted them)
+            std::fprintf(stderr, "[join95] %llu walks: joined in the light pass %.0f%%, in the draw loop %.0f%% (at the loop's end %.0f%%), "
                                  "%.1f particle geodisps a walk, %.2f drawn out of turn, join wait %.3f ms a walk\n",
-                         (unsigned long long)g_walks, 100.0 * g_inLight / 600.0, 100.0 * g_inDraw / 600.0, 100.0 * g_forced / 600.0, 100.0 * g_atEnd / 600.0,
+                         (unsigned long long)g_walks, 100.0 * g_inLight / 600.0, 100.0 * g_inDraw / 600.0, 100.0 * g_atEnd / 600.0,
                          g_objects / 600.0, g_early / 600.0, g_waitUs / 600.0 / 1000.0);
-            g_inLight = g_objects = g_waitUs = g_early = g_forced = g_atEnd = g_inDraw = 0;
+            g_inLight = g_objects = g_waitUs = g_early = g_atEnd = g_inDraw = 0;
         }
     }
 
@@ -1046,21 +1041,11 @@ namespace decomp_walk
             const t4b::Obj *ob;
         };
         std::vector<Entry> g_plan;
-        uint64_t g_walks = 0, g_planned = 0, g_declined = 0, g_entries = 0, g_replans = 0;
-        inline bool on()
-        {
-            static const bool v = [] { const char *e = ps2_diag::env("SOTC_PF6_SPLIT"); return !(e && e[0] == '0'); }();
-            return v;
-        }
+        uint64_t g_walks = 0, g_planned = 0, g_declined = 0, g_entries = 0;
         // While split, draw95's join (the particle geodisps put in the list inside the draw loop when the particle job ends)
-        // is made in the light pass (join95), so the whole list is planned at once (default). SOTC_PF6_JOIN95=0: draw95 as
-        // before, the plan's rest made again from the loop's node at its join (not met on the boss, ride7 and shrine routes:
-        // draw95's join never came inside the loop there; untested).
-        inline bool noDraw95()
-        {
-            static const bool v = [] { const char *e = ps2_diag::env("SOTC_PF6_JOIN95"); return !(e && e[0] == '0'); }();
-            return v;
-        }
+        // is made in the light pass (join95), so the whole list is planned at once. (Round NB49: SOTC_PF6_SPLIT=0 and
+        // SOTC_PF6_JOIN95=0 gone: read through ps2_diag::env, never set in a release build; with them the replan at
+        // draw95's join inside a split loop.)
         // The journal on for the draw half.
         void begin()
         {
@@ -1081,8 +1066,8 @@ namespace decomp_walk
         {
             if (++g_walks % 600u)
                 return;
-            std::fprintf(stderr, "[pf6] walks %llu: planned %llu (replanned at draw95's join %llu) declined %llu entries %.1f/walk | locks journalled %llu applied %llu v0 differ %llu\n",
-                         (unsigned long long)g_walks, (unsigned long long)g_planned, (unsigned long long)g_replans, (unsigned long long)g_declined,
+            std::fprintf(stderr, "[pf6] walks %llu: planned %llu declined %llu entries %.1f/walk | locks journalled %llu applied %llu v0 differ %llu\n",
+                         (unsigned long long)g_walks, (unsigned long long)g_planned, (unsigned long long)g_declined,
                          g_planned ? static_cast<double>(g_entries) / static_cast<double>(g_planned) : 0.0, (unsigned long long)pf6j::g_recorded,
                          (unsigned long long)pf6j::g_applied, (unsigned long long)pf6j::g_v0Differ);
         }
@@ -1227,8 +1212,7 @@ namespace decomp_walk
         g.callRel(0x010F5310u, sp); // isysObjWaitSema
         set(19, 0u);
         g.call(kGraphFsEffectReset, 0x010F5318u, sp);
-        const bool w67 = sotc_decomp::walk67On();
-        if (w67 && !t3w.hostOnly)
+        if (!t3w.hostOnly)
         {
             // Round 67: the bucket array the clear writes, asked for ahead of
             // its stores (~4 KB, one miss a line otherwise).
@@ -1263,11 +1247,10 @@ namespace decomp_walk
             c2::begin(m.u32(sp + 0x20u));
         c2scene::Ahead c2ahead;
         const bool c2pf = c2on && c2::pfLevel() >= 1;
-        const bool walk83 = sotc_decomp::walk83On();
         bool s6Known = false;
         uint32_t s6Class = 0u;
         GroupRunner runner;
-        if (w67 && Ram::ok(s4, 0x18u))
+        if (Ram::ok(s4, 0x18u))
         {
             runner.entry = s4;
             for (int i = 0; i < 4; ++i)
@@ -1343,24 +1326,19 @@ namespace decomp_walk
                 return resume(0x010F5348u);
             }
             s3 = m.u32(s4);
-            if (w67)
+            // Round C2: the scene's next objects asked for (independent addresses) in place of the chain runner's
+            // entries while the scene follows the walk; the runner when it does not.
+            if (c2pf && c2::groupAhead(rdram, c2ahead, s3))
+                runner.entry = 0u; // (re-seeded below if the scene stops following)
+            else if (runner.entry != 0u || !c2pf)
+                runner.step(m);
+            else if (Ram::ok(s4, 0x18u))
             {
-                // Round C2: the scene's next objects asked for (independent addresses) in place of the chain runner's
-                // entries while the scene follows the walk; the runner when it does not.
-                if (c2pf && c2::groupAhead(rdram, c2ahead, s3))
-                    runner.entry = 0u; // (re-seeded below if the scene stops following)
-                else if (runner.entry != 0u || !c2pf)
+                runner.entry = s4;
+                for (int i = 0; i < 4; ++i)
                     runner.step(m);
-                else if (Ram::ok(s4, 0x18u))
-                {
-                    runner.entry = s4;
-                    for (int i = 0; i < 4; ++i)
-                        runner.step(m);
-                }
-                decomp_prefetch::aheadWalkClip(rdram, s3);
             }
-            else if (c2pf)
-                c2::groupAhead(rdram, c2ahead, s3);
+            decomp_prefetch::aheadWalkClip(rdram, s3);
             set(19, s3);
             // Round T4b: the object's host record (its class, record, geometry and flag bytes from their writers). Round
             // T4c: an object without one is a geodisp (its class by the type table: 0) or the walk goes on in the
@@ -1383,20 +1361,14 @@ namespace decomp_walk
             if (s0 != 0u)
             {
                 set(21, 1u);
-                // Round 83 (SOTC_WALK83): the walk's own object's layout class
-                // (GetLayoutClass(a0), a lookup) once a walk, not once an object.
-                uint32_t s1;
-                if (walk83)
+                // Round 83: the walk's own object's layout class (GetLayoutClass(a0), a lookup) once a walk, not once an
+                // object (round NB49: SOTC_WALK83=0 no longer changes the walk).
+                if (!s6Known)
                 {
-                    if (!s6Known)
-                    {
-                        s6Class = layoutClass(g, s6, 0x010F5360u, sp);
-                        s6Known = true;
-                    }
-                    s1 = s6Class;
+                    s6Class = layoutClass(g, s6, 0x010F5360u, sp);
+                    s6Known = true;
                 }
-                else
-                    s1 = layoutClass(g, s6, 0x010F5360u, sp);
+                const uint32_t s1 = s6Class;
                 set(17, s1);
                 // Round T4b: the record handle from the host record (its writer tested the bounds the old code tested on
                 // the class, the record and the geometry).
@@ -1595,13 +1567,8 @@ namespace decomp_walk
             g.callRel(0x010F5640u, sp); // isysGroupForExit
         }
         // Round 91: the particle step's join, the particle geodisps; round 95
-        // (join95): held until the light pass (late95 above).
-        // Not after an early hand-over (early95): the job started a camera before and is
-        // mostly done or waiting for its kept calls here; holding the geodisps longer only
-        // costs (p5: riding, join95 + draw95 on top of early95 1.4 ms slower than without).
-        constexpr bool early95 = false; // (round F1: early95 deleted)
-        const bool late95 = defer91 && !deferred91.empty() && sotc_decomp::join95On() && !early95;
-        late95::g_earlyWalks += early95 ? 1u : 0u;
+        // (join95): held until the light pass (late95 above). (Round NB49: SOTC_JOIN95=0 gone, class A.)
+        const bool late95 = defer91 && !deferred91.empty();
         sotc_worker::noteWalk(); // round 95: a camera manager call after this in the frame makes no early hand-over
         if (late95)
         {
@@ -1677,17 +1644,14 @@ namespace decomp_walk
             }
             L.list1.end();
         }
-        if (w67 && !t3copied)
+        if (!t3copied)
             sortOrder(m, m.u32(kSortList), order);
         uint32_t s0 = t3copied ? 0u : firstSortObj(m, m.u32(kSortList));
         while (s0 != 0u)
         {
-            if (w67)
-            {
-                if (turn < order.size() && order[turn] == s0)
-                    sortAhead(m, order, turn, false);
-                ++turn;
-            }
+            if (turn < order.size() && order[turn] == s0)
+                sortAhead(m, order, turn, false);
+            ++turn;
             set(16, s0);
             const uint32_t s1 = nextSortObj(m, m.u32(kSortList), s0);
             set(17, s1);
@@ -1728,9 +1692,10 @@ namespace decomp_walk
             // Round 95 (draw95): the held particle geodisps wait for the draw
             // loop (below); otherwise (join95) the light pass joins them.
             // Round PF6: split (the plan needs the whole list before the draw half): the join in the light pass (join95).
-            const bool split = pf6s::on() && !sotc_decomp::m4Old() && t4bt != nullptr && !sotc_decomp::onWorkerLane(runtime) &&
-                               decomp_isys::pf6JournalReady(runtime);
-            bool pending95 = !late95::g_deferred.empty() && sotc_decomp::draw95On() && !(split && pf6s::noDraw95());
+            // (Round NB49: SOTC_DRAW95=0 gone, class A; SOTC_M4_AB no longer turns the split off.) Split, draw95's join never
+            // comes inside the draw loop: pending95 and usePlan below are never both true.
+            const bool split = t4bt != nullptr && !sotc_decomp::onWorkerLane(runtime) && decomp_isys::pf6JournalReady(runtime);
+            bool pending95 = !late95::g_deferred.empty() && !split;
             if (!late95::g_deferred.empty() && !pending95)
                 sotc_decomp::g_lightMid95 = late95::inLight;
             {
@@ -1797,7 +1762,7 @@ namespace decomp_walk
                 w1::g_st.lockGuest += w1Lock;
                 g.callRel(site, sp); // iosDlLockObj
             };
-            if (w67 && !t3view::list2Host(list))
+            if (!t3view::list2Host(list))
                 sortOrder(m, list, order);
             else
                 order.clear();
@@ -1927,28 +1892,11 @@ namespace decomp_walk
                 if (!Ram::ok(s2, 0x10u))
                     return drawResume();
                 if (pending95 && sotc_worker::done())
-                {
-                    insert95(s2);
-                    if (usePlan)
-                    {
-                        // Round PF6: draw95's join came (the particle geodisps put in the list): the plan's rest made again
-                        // from this node (those whose turn passed were drawn by insert95, their locks journalled).
-                        plan.resize(planAt);
-                        if (!planFrom(s2))
-                        {
-                            usePlan = false; // (the rest the old way; the journal stays on)
-                            ++pf6s::g_declined;
-                        }
-                        ++pf6s::g_replans;
-                    }
-                }
-                if (w67)
-                {
-                    if (turn < order.size() && order[turn] == s2)
-                        sortAhead(m, order, turn, true);
-                    ++turn;
-                    decomp_prefetch::aheadWalkDisp(rdram, m.u32(s2));
-                }
+                    insert95(s2); // (not split: no plan)
+                if (turn < order.size() && order[turn] == s2)
+                    sortAhead(m, order, turn, true);
+                ++turn;
+                decomp_prefetch::aheadWalkDisp(rdram, m.u32(s2));
                 // Round T4b / T4c: a layout record's object, class and record from its host record; a geodisp node's
                 // object from the walk's registration (its class is the node); a node that is neither: the recompiled
                 // draw loop from it.
@@ -2062,8 +2010,7 @@ namespace decomp_walk
             ++w1::g_st.walks;
             w1::report();
         }
-        if (pf6s::on())
-            pf6s::report();
+        pf6s::report();
         x3::report(); // round X3
         if (t3on)
         {
