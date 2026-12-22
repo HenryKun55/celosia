@@ -352,7 +352,13 @@ namespace decomp_prefetch
         uint64_t g_nPushed = 0, g_nHelped = 0, g_nWaits = 0, g_waitUs = 0, g_walks = 0;
 #if PAR1_CHECK
         Record g_shadow[kQueue]; // each record as the game thread made it at its note (the serial path)
+        Record g_shadowPlain[kQueue]; // and objectLines' plain record (no dedupe: a line's index names the word it came from)
+        Record g_makerPlain[kQueue];  // the plain record as the maker (worker or join) saw the words
+        uint64_t g_chkMaker[30] = {}; // a differing record: the first plain line the maker saw otherwise (29: only the count)
         uint64_t g_chkSame = 0, g_chkDiffer = 0, g_chkPending = 0;
+        uint64_t g_chkFirst[29] = {}; // a differing record: the first plain line that moved between the note and the join
+        uint64_t g_chkCount = 0;      // ... or the plain count
+        uint64_t g_chkAgain = 0;      // ... or the plain record the same again at the join (the word moved and came back)
 #endif
 
         void make(Record &r)
@@ -372,6 +378,10 @@ namespace decomp_prefetch
             if (!g_claim.compare_exchange_strong(c, c + 1u, std::memory_order_acq_rel))
                 return 2;
             make(*g_queue[c % kQueue]);
+#if PAR1_CHECK
+            // (the plain record as the maker saw the words, for the join's check)
+            objectLines(Ram{g_rdram.load(std::memory_order_relaxed)}, g_queue[c % kQueue]->object, g_makerPlain[c % kQueue], g_queue[c % kQueue]->lod);
+#endif
             g_made.fetch_add(1u, std::memory_order_release);
             return 1;
         }
@@ -434,6 +444,7 @@ namespace decomp_prefetch
 #if PAR1_CHECK
             {
                 Record &s = g_shadow[g_pushed.load(std::memory_order_relaxed) % kQueue];
+                objectLines(m, object, g_shadowPlain[g_pushed.load(std::memory_order_relaxed) % kQueue]);
                 if (w67)
                     objectLines67(m, object, s);
                 else
@@ -452,8 +463,11 @@ namespace decomp_prefetch
     {
         using namespace par1;
         const uint32_t pushed = g_pushed.load(std::memory_order_relaxed);
+#if !PAR1_CHECK
         if (g_made.load(std::memory_order_acquire) == pushed)
             return;
+#endif
+        // (check builds: no early return, so every record is compared before its list slot is used again)
         while (g_claim.load(std::memory_order_acquire) < pushed)
             if (takeOne() == 1)
                 ++g_nHelped;
@@ -478,6 +492,33 @@ namespace decomp_prefetch
             const Record &w = *g_queue[s_checked % kQueue], &s = g_shadow[s_checked % kQueue];
             const bool same = w.object == s.object && w.count == s.count && std::memcmp(w.lines, s.lines, 4u * s.count) == 0;
             ++(same ? g_chkSame : g_chkDiffer);
+            if (!same)
+            {
+                // which word moved: the plain record again now (the LOD as captured) against the note's
+                const Record &sp = g_shadowPlain[s_checked % kQueue];
+                {
+                    const Record &mp = g_makerPlain[s_checked % kQueue];
+                    uint32_t j = 0;
+                    while (j < sp.count && j < mp.count && sp.lines[j] == mp.lines[j])
+                        ++j;
+                    ++g_chkMaker[j < sp.count && j < mp.count ? j : sp.count != mp.count ? 29u : 28u];
+                    if (g_chkDiffer <= 12u)
+                        std::fprintf(stderr, "[par1chk]   plain at the note %u lines, at the make %u: line %u %08x / %08x; 67 counts %u / %u\n",
+                                     (unsigned)sp.count, (unsigned)mp.count, (unsigned)j, j < sp.count ? (unsigned)sp.lines[j] : 0u,
+                                     j < mp.count ? (unsigned)mp.lines[j] : 0u, (unsigned)s.count, (unsigned)w.count);
+                }
+                Record now;
+                objectLines(Ram{g_rdram.load(std::memory_order_relaxed)}, sp.object, now, w.lod);
+                uint32_t k = 0;
+                while (k < sp.count && k < now.count && sp.lines[k] == now.lines[k])
+                    ++k;
+                if (k < sp.count && k < now.count)
+                    ++g_chkFirst[k];
+                else if (sp.count != now.count)
+                    ++g_chkCount;
+                else
+                    ++g_chkAgain;
+            }
             if (!same && g_chkDiffer <= 20u)
                 std::fprintf(stderr, "[par1chk] record %u (object %08x): the worker's %u lines differ from the note's %u\n", s_checked,
                              (unsigned)s.object, (unsigned)w.count, (unsigned)s.count);
@@ -527,6 +568,17 @@ namespace decomp_prefetch
 #if PAR1_CHECK
             std::fprintf(stderr, "[par1chk] walks %llu: %llu records the same as the note's, %llu differ\n", (unsigned long long)g_walks,
                          (unsigned long long)g_chkSame, (unsigned long long)g_chkDiffer);
+            char b[400];
+            int at = std::snprintf(b, sizeof b, "[par1chk] the first plain line moved (index: count):");
+            for (int k = 0; k < 29 && at < 380; ++k)
+                if (g_chkFirst[k])
+                    at += std::snprintf(b + at, sizeof b - at, " %d: %llu", k, (unsigned long long)g_chkFirst[k]);
+            std::fprintf(stderr, "%s; the plain count only %llu, the same again now %llu\n", b, (unsigned long long)g_chkCount, (unsigned long long)g_chkAgain);
+            at = std::snprintf(b, sizeof b, "[par1chk] at the make, the first plain line otherwise (index: count; 28 none, 29 the count):");
+            for (int k = 0; k < 30 && at < 380; ++k)
+                if (g_chkMaker[k])
+                    at += std::snprintf(b + at, sizeof b - at, " %d: %llu", k, (unsigned long long)g_chkMaker[k]);
+            std::fprintf(stderr, "%s\n", b);
 #endif
         }
     }
