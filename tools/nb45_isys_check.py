@@ -1,27 +1,14 @@
 #!/usr/bin/env python3
-"""nb22_isyscheck.py (round NB22): the check of game/overrides/isys_core.h, the fast cores of isysAddGroupWithLinkParam
-(0x1c6550), isysGroupForFirst (0x1c7110), isysGroupForExit (0x1c77b8), isysGroupForNext (0x1c76d0), isysGroupForNextForce
-(0x1c7758) and InitLayoutObjMatrix (0x10f5820), AS RELEASE RUNS THE SLOTS (decomp_isys.cpp / decomp_group.cpp must hold
-them: slots_ok), against the recompiled functions (build/agent-scratch/x1/runner). The cores decline nothing.
+"""nb45_isys_check.py (round NB45, docs/decomp_nb45.md): game/overrides/isys_core.h as rewritten in round NB45 (the records in
+host locals, only the registers the original leaves set; NB22's Regs mirror gone) against the generated functions
+(build/agent-scratch/x1/runner: isysAddGroupWithLinkParam 0x1c6550, isysGroupForFirst 0x1c7110, isysGroupForExit 0x1c77b8,
+isysGroupForNext 0x1c76d0, isysGroupForNextForce 0x1c7758, InitLayoutObjMatrix 0x10f5820), AS RELEASE RUNS THE SLOTS
+(slots_ok). tools/nb22_isyscheck.py's states, driver (tools/nb22_dlcheck.py: every call's record, all GPRs at 128 bits,
+hi / lo, FPRs, fcr31, VU0, the frame, pc and all 32 MB compared; the generated function's branches counted both ways) and
+inline-or-call draws; nothing loosened. The bench's "exact" column is the OLD core (isys_core.h at 3cdcc936, its namespace
+renamed isys_core_old): old -> new ns per call.
 
-Driver: tools/nb22_dlcheck.py's build_and_run (the generated function and the slot compiled for the host with the tree's
-ps2_runtime_macros.h, every callee through one recording stub, compared bit for bit: every call's record (target, ra, all
-GPRs at 128 bits, hi / lo, FPRs, fcr31, VU0, the frame's 0x60 bytes), the end state, pc, all 32 MB; the generated function's
-branches counted both ways). A callee a core inlines runs for real: kernel_sub_001C6180 in the add (the generated callee on
-the generated side; on the core side the inline copy, or isys_link_exact::insert, the release slot, when the case takes the
-call), isysGroupForNext in InitLayoutObjMatrix (the generated callee / the inline copy or isys_core::forNext). Whether a core
-inlines (slotHolds: the table's slot is the inlined function) is drawn per case, so both ways run.
-States:
-  - add: tools/nb19_addcheck.py's (the lock: owner the thread or not, depth 0 / 1 / 2 / any; the free list's head 0 or a
-    link, its +0xe 0 or an index; the group's last index, the object's first / last indices; a0 / a1 0 or with high halves);
-  - first / exit: tools/nb20_forcheck.py's (the lock; 40 links, +0xe chains without cycles, +0xc removed or not, objects'
-    +0xa bit 0 set or not, the group's first index or 0; a0 0 / with a high half);
-  - next / force: tools/nb21_groupcheck.py's links;
-  - init: the link table (real chains for the real ForNext), objects, layout classes (+0x144 a geometry, 0, misaligned or
-    the class's own word), the jal / j words at 0x10f5840 / 0x10f58d0 / 0x10f5900 (the ELF's or relinked); the stub answers
-    GetLayoutDispObjGroup any, ForFirst a link or 0, GetLayoutClass a class or 0, a relinked ForNext a link or 0.
-
-usage: nb22_isyscheck.py [--func add|first|exit|next|force|init|all] [--cases N] [--seed S] [--mutant K] [--bench]
+usage: nb45_isys_check.py [--func add|first|exit|next|force|init|all] [--cases N] [--seed S] [--mutant K] [--bench]
 """
 import argparse
 import os
@@ -34,15 +21,17 @@ import nb22_dlcheck as dl  # noqa: E402
 import nb21_groupcheck as grp  # noqa: E402
 
 WT = dl.WT
-HEADERS = ['isys_link_exact.h', 'isys_add_exact.h', 'isys_for_exact.h', 'group_exact.h', 'isys_core.h']
-DEFINES = ['ISYS_CORE_HOST_TEST', 'ISYS_LINK_HOST_TEST', 'ISYS_ADD_HOST_TEST', 'ISYS_FOR_HOST_TEST', 'GROUP_HOST_TEST']
-NS = ['isys_core', 'isys_link_exact', 'isys_add_exact', 'isys_for_exact', 'group_exact']
+HEADERS = ['isys_link_exact.h', 'isys_core_old.h', 'isys_core.h']
+OLD_REV = '3cdcc936'
+DEFINES = ['ISYS_CORE_HOST_TEST', 'ISYS_LINK_HOST_TEST']
+NS = ['isys_core', 'isys_core_old', 'isys_link_exact']
 
 EXTRA = r'''
 static uint64_t g_thread; // the case's GetThreadId value
 static bool g_inline;     // the case's slotHolds answer
 unsigned g_core[3]; // the core side: inlined, called (slotHolds false), the slot run for real (not counted by the driver's paths)
 namespace isys_core { bool slotHolds(PS2Runtime *, uint32_t, uint32_t) { if (g_bench) return true; ++g_core[g_inline ? 0 : 1]; return g_inline; } } // the bench: as release (the slot holds it)
+namespace isys_core_old { bool slotHolds(PS2Runtime *, uint32_t, uint32_t) { if (g_bench) return true; return g_inline; } } // the old core (bench only)
 struct CoreReport { ~CoreReport() { std::printf("core side: inlined %u, called %u, the callee's slot run %u\n", g_core[0], g_core[1], g_core[2]); } } g_coreReport;
 static uint64_t hi32(uint32_t lo) { return (nx() % 3u == 0u) ? ((uint64_t)lo | (nx() << 32)) : (uint64_t)(int64_t)(int32_t)lo; }
 constexpr uint32_t kTable = 0x0021B900u, kOwner = 0x001E130Cu, kDepth = 0x001E1310u, kFree = 0x0026D980u, kSema = 0x0026D98Cu;
@@ -159,44 +148,43 @@ REAL_NEXT = r'''
 COMMON = dict(extra=EXTRA, ns=NS, defines=DEFINES)
 FUNCS = {
     'add': dict(COMMON, gen='isysAddGroupWithLinkParam_0x1c6550', entry=0x1C6550, natcall='isys_core::addGroup(rdram, ctx, runtime)',
-                excall='isys_add_exact::addGroup(rdram, ctx, runtime)', setup=ADD_SETUP, answer=ANSWER_LOCK, real=REAL_INSERT,
+                excall='isys_core_old::addGroup(rdram, ctx, runtime)', setup=ADD_SETUP, answer=ANSWER_LOCK, real=REAL_INSERT,
                 callees=['kernel_sub_001C6180_0x1c6180'], paths=['free_link', 'free_empty'],
                 regions=[(0x1E1300, 0x20), (0x21B900, 0x18 * 42), (0x26D980, 0x10), (0x600000, 0x400), (0x610000, 0x100)], bk=8, bstates=64),
     'first': dict(COMMON, gen='isysGroupForFirst_0x1c7110', entry=0x1C7110, natcall='isys_core::forFirst(rdram, ctx, runtime)',
-                  excall='isys_for_exact::forFirst(rdram, ctx, runtime)', setup=FOR_SETUP.replace('@FIRST@', 'true'), answer=ANSWER_LOCK,
+                  excall='isys_core_old::forFirst(rdram, ctx, runtime)', setup=FOR_SETUP.replace('@FIRST@', 'true'), answer=ANSWER_LOCK,
                   paths=['owner', 'not_owner'], regions=[(0x1E1300, 0x20)], bk=64, bstates=64),
     'exit': dict(COMMON, gen='isysGroupForExit_0x1c77b8', entry=0x1C77B8, natcall='isys_core::forExit(rdram, ctx, runtime)',
-                 excall='isys_for_exact::forExit(rdram, ctx, runtime)', setup=FOR_SETUP.replace('@FIRST@', 'false'), answer=ANSWER_LOCK,
+                 excall='isys_core_old::forExit(rdram, ctx, runtime)', setup=FOR_SETUP.replace('@FIRST@', 'false'), answer=ANSWER_LOCK,
                  paths=['owner', 'not_owner'], regions=[(0x1E1300, 0x20)], bk=64, bstates=64),
     'next': dict(COMMON, gen='isysGroupForNext_0x1c76d0', entry=0x1C76D0, natcall='isys_core::forNext(rdram, ctx, runtime)',
-                 excall='group_exact::forNext(rdram, ctx, runtime)', setup=grp.LINKS, paths=['has_next', 'no_next'], bk=64, bstates=64),
+                 excall='isys_core_old::forNext(rdram, ctx, runtime)', setup=grp.LINKS, paths=['has_next', 'no_next'], bk=64, bstates=64),
     'force': dict(COMMON, gen='isysGroupForNextForce_0x1c7758', entry=0x1C7758, natcall='isys_core::forNextForce(rdram, ctx, runtime)',
-                  excall='group_exact::forNextForce(rdram, ctx, runtime)', setup=grp.LINKS, paths=['has_next', 'no_next'], bk=64, bstates=64),
+                  excall='isys_core_old::forNextForce(rdram, ctx, runtime)', setup=grp.LINKS, paths=['has_next', 'no_next'], bk=64, bstates=64),
     'init': dict(COMMON, gen='InitLayoutObjMatrix_0x10f5820', entry=0x10F5820, natcall='isys_core::initLayout(rdram, ctx, runtime)',
-                 excall='group_exact::initLayoutObjMatrix(rdram, ctx, runtime)', setup=INIT_SETUP, answer=INIT_ANSWER, real=REAL_NEXT,
+                 excall='isys_core_old::initLayout(rdram, ctx, runtime)', setup=INIT_SETUP, answer=INIT_ANSWER, real=REAL_NEXT,
                  callees=['isysGroupForNext_0x1c76d0'],
                  paths=['next_gen', 'tail'], bk=16, bstates=64),
 }
 
 MUTANTS = {  # K: (function, text in isys_core.h, replacement)
-    1: ('add', '        const bool other = R.g(s0) != R.g(v0);', '        const bool other = R.w(s0) != R.w(v0);'),             # owner test on 32 bits
-    2: ('add', '                    R.sx(v0, R.mult(R.w(a1), R.w(a3), R.w(a2)));\n                    WRITE16(R.w(v1) + 2u',
-        '                    R.sx(v0, R.mult(R.w(a1), R.w(a3), R.w(a2)) + 1u);\n                    WRITE16(R.w(v1) + 2u'),         # the group's last index
-    3: ('add', '        R.set(ra, READ64(R.w(sp)));\n        R.sx(sp, R.w(sp) + 0x10u);', '        R.sx(sp, R.w(sp) + 0x10u);'),    # insert's ra not read back
-    4: ('add', '        if (R.g(s2) == 0u || R.g(s1) == 0u)', '        if (R.w(s2) == 0u || R.w(s1) == 0u)'),                 # the zero tests on 32 bits
-    5: ('add', '            WRITE32(R.w(s6) + 0x130Cu, R.w(v1));\n', ''),                                                          # the owner not cleared
-    6: ('add', '            dirty &= ~((1u << ra) | (1u << sp)); // callGuest', '            dirty &= ~((1u << ra) | (1u << sp) | (1u << a0)); // callGuest'),  # a0 not written before a call
-    7: ('first', '                    R.sx(v1, R.w(a0) + 0x1310u);\n                    break;', '                    break;'),            # v1 after the find
-    8: ('first', '        R.set(s3, READ64(f + 0x18u));\n        R.set(ra', '        R.set(ra'),                                       # s3 not restored
-    9: ('exit', '        R.sx(v0, R.w(v0) + 0xFFu);', '        R.sx(v0, R.w(v0) - 1u);'),                                             # v0 the byte - 1
-    10: ('next', '            R.set(v0, x32(READ16(R.w(v1) + 0xAu)) & 1u);', '            R.set(v0, x32(READ16(R.w(v1) + 0xAu)) & 2u);'),
-    11: ('next', '        R.set(v0, R.g(a0));\n    }', '        R.set(v0, R.g(a3));\n    }'),                                              # v0 the object
-    12: ('force', '            R.set(v1, x32(R.g(v0)));\n', ''),                                                                    # v1 not set
-    13: ('force', '            R.sx(v0, READ8(R.w(a2) + 9u) + 0xFFu);', '            R.sx(v0, READ8(R.w(a2) + 9u) - 2u);'),
-    14: ('init', '                        R.sx(a2, READ32(R.w(a3) + 0x144u));\n                        f = READ64', '                        f = READ64'),  # the pointer not re-read
-    15: ('init', '                    R.sx(ra, 0x010F58D8u);\n', ''),                                                                    # ra before the inline ForNext
-    16: ('init', '        R.set(s1, READ64(f + 8u));\n        R.set(s0', '        R.set(s1, READ64(f + 0u));\n        R.set(s0'),   # the wrong save
-    17: ('init', '                R.set(a1, 0u);\n                if (R.g(a3) != 0u)', '                if (R.g(a3) != 0u)'),          # a1 not cleared
+    1: ('add', '        if (thread == sx(m.u32(kOwner)))', '        if (static_cast<uint32_t>(thread) == m.u32(kOwner))'),             # owner test on 32 bits
+    2: ('add', '        m.put16(object + 0xEu, index());', '        m.put16(object + 0xEu, index() + 1u);'),                            # the object's last index
+    3: ('add', '            m.set(a3, sx(kTable));\n', ''),                                                                                # a3 not left by the inline insert
+    4: ('add', '        if (group == 0u || object == 0u)', '        if (static_cast<uint32_t>(group) == 0u || object == 0u)'),      # the zero test on 32 bits
+    5: ('add', '            m.set(t0, sx(0x00220000u));\n', ''),                                                                     # t0 not left
+    6: ('first', '            stepped |= next != 0u;', '            stepped = next != 0u;'),                                           # at after the walk
+    7: ('first', '            m.set(a0, sx(0x001E0000u));\n        }\n        m.set(v0, sx(link));', '        }\n        m.set(v0, sx(link));'),  # a0 not left
+    8: ('first', '        m.set(s3, m.u64(frame + 0x18u));\n        m.ret(m.u64(frame + 0x20u)', '        m.ret(m.u64(frame + 0x20u)'),  # s3 not restored
+    9: ('exit', '        const uint32_t count = m.u8(static_cast<uint32_t>(object) + 9u) + 0xFFu;', '        const uint32_t count = m.u8(static_cast<uint32_t>(object) + 9u) - 1u;'),
+    10: ('next', '            if (m.u8(link + 0xCu) == 0u && (m.u16(m.u32(link) + 0xAu) & 1u) == 0u)', '            if (m.u8(link + 0xCu) == 0u && (m.u16(m.u32(link) + 0xAu) & 2u) == 0u)'),
+    11: ('next', '        m.set(v0, sx(link));\n    }\n\n    inline void forNext(', '        m.set(v0, sx(current));\n    }\n\n    inline void forNext('),  # v0 the object
+    12: ('force', '            m.set(v1, sx(object));\n', ''),                                                                          # v1 not set
+    13: ('force', '            m.put8(current + 9u, m.u8(current + 9u) + 0xFFu);\n            const uint32_t object = m.u32(link);\n            m.put8(object + 9u, m.u8(object + 9u) + 1u);\n            m.set(v1', '            m.put8(current + 9u, m.u8(current + 9u) - 2u);\n            const uint32_t object = m.u32(link);\n            m.put8(object + 9u, m.u8(object + 9u) + 1u);\n            m.set(v1'),
+    14: ('init', '                    const uint32_t geo2 = m.u32(static_cast<uint32_t>(cls) + 0x144u);', '                    const uint32_t geo2 = geo;'),  # the pointer not re-read
+    15: ('init', '                    m.set(v1, bit);', '                    m.set(v1, bit ^ 1u);'),                                                                # v1 the other bit
+    16: ('init', '        m.set(s1, m.u64(frame + 8u));\n        m.set(s2, m.u64(frame + 0x10u));\n        if (object == 0u)', '        m.set(s1, m.u64(frame + 0u));\n        m.set(s2, m.u64(frame + 0x10u));\n        if (object == 0u)'),  # the wrong save
+    17: ('init', '            m.set(a1, 0u);\n            if (cls != 0u)', '            if (cls != 0u)'),                         # a1 not cleared
 }
 
 
@@ -221,7 +209,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--func', choices=tuple(FUNCS) + ('all',), default='all')
     ap.add_argument('--cases', type=int, default=20000)
-    ap.add_argument('--seed', type=int, default=22)
+    ap.add_argument('--seed', type=int, default=45)
     ap.add_argument('--mutant', type=int, default=0)
     ap.add_argument('--bench', action='store_true')
     ap.add_argument('--noslots', action='store_true', help='skip the slot test (while installing)')
@@ -231,9 +219,20 @@ def main():
     funcs = tuple(FUNCS) if a.func == 'all' else (a.func,)
     if a.mutant and a.func == 'all':
         funcs = (MUTANTS[a.mutant][0],)
+    import subprocess, tempfile
+    tmp = tempfile.mkdtemp(prefix='nb45isys')
+    ov = os.path.join(tmp, 'game/overrides')
+    os.makedirs(ov)
+    os.makedirs(os.path.join(tmp, 'PS2Recomp/ps2xRuntime/include'))
+    os.symlink(os.path.join(WT, 'PS2Recomp/ps2xRuntime/include/ps2_runtime_macros.h'), os.path.join(tmp, 'PS2Recomp/ps2xRuntime/include/ps2_runtime_macros.h'))
+    for h in ('isys_link_exact.h', 'isys_core.h'):
+        open(os.path.join(ov, h), 'w').write(open(os.path.join(WT, 'game/overrides', h)).read())
+    old = subprocess.run(['git', '-C', WT, 'show', OLD_REV + ':game/overrides/isys_core.h'], capture_output=True, text=True, check=True).stdout
+    open(os.path.join(ov, 'isys_core_old.h'), 'w').write(old.replace('namespace isys_core\n', 'namespace isys_core_old\n'))
+    dl.WT = tmp
     rc = 0
     for which in funcs:
-        rc |= dl.build_and_run('nb22_isyscheck', HEADERS, 'isys_core.h', 'ISYS_CORE_HOST_TEST', FUNCS[which], a.mutant, MUTANTS, a.cases, a.seed, a.bench)
+        rc |= dl.build_and_run('nb45_isys_check', HEADERS, 'isys_core.h', 'ISYS_CORE_HOST_TEST', FUNCS[which], a.mutant, MUTANTS, a.cases, a.seed, a.bench)
     if a.mutant:
         print('(mutant %d)' % a.mutant)
     sys.exit(rc)

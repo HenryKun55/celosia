@@ -22,16 +22,16 @@
 // isys_core.h's proven cores hold the slots (the exact bodies with the
 // registers in locals; GetThreadId, WaitSema, SignalSema still through the
 // table; kernel_sub_001C6180 inline in the add while its slot is the exact
-// insert; tools/nb22_isyscheck.py). iosDlLockObj's fallback sets the
-// registers and frame its recompiled code has at that call.
+// insert; tools/nb22_isyscheck.py). Round NB45: those cores rewritten on
+// the records in host locals (tools/nb45_isys_check.py); the exact bodies
+// (isys_add_exact.h, isys_for_exact.h) deleted. iosDlLockObj's fallback sets
+// the registers and frame its recompiled code has at that call.
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "s11rt.h"
 #include "w1_disp.h" // round W1
 #include "pf6_split.h" // round PF6: the draw half's lock journal
 #include "isys_link_exact.h" // round NB20: kernel_sub_001C6180 / 001C6408 exact
-#include "isys_add_exact.h"  // round NB19: isysAddGroupWithLinkParam exact
-#include "isys_for_exact.h"  // round NB20: isysGroupForFirst / isysGroupForExit exact
 #include "isys_core.h"       // round NB22: their proven fast cores (the slots)
 
 #include "ps2_runtime_macros.h"
@@ -158,7 +158,7 @@ namespace decomp_isys
 // ---- Round D2's add cores, kept for round W1's host lock (w1LockHost below) ---------------------------------------------
 // The add's plan (the checks, reads only) and its writes (the free list's head taken, the link filled and put last in the
 // group's list and the object's) as typed cores on d1::Mem, in the original's order. Since round NB21 only W1 runs them
-// (the slot is the exact body, isys_add_exact.h).
+// (the slot is isys_core::addGroup).
 namespace decomp_isys
 {
     inline bool d1IsysOk(uint32_t a, uint32_t n) { return a < PS2_RAM_SIZE - n; }
