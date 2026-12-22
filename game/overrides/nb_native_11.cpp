@@ -109,8 +109,59 @@ int32_t feedbackBlur(uint64_t w1, uint32_t sp)
     return n6 - 1;
 }
 
+// feedbackBlur2 (0x1089e50)
+float feedbackBlur2(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, float x9, uint32_t sp)
+{
+    const uint32_t fr = sp - 160;
+    const int32_t n1 = getDispScreenWidth();
+    const int32_t n2 = getDispScreenHeight();
+    const int32_t n3 = getDrawScreenWidth();
+    const int32_t n4 = getDrawScreenHeight();
+    const int32_t n5 = n3 >> 1;
+    const int32_t n6 = g::i32_01186330;
+    const int32_t n7 = n4 >> 1;
+    if (n6 <= 0)
+    {
+        if (w1 == 0ull)
+            return x1;
+        uint32_t nd{};
+        float xd{};
+        slot::iosDlPushLayer(0x1dull, w2, w3, w4, w5, x2, x3, x4, x5, x6, x7, x8, x9, fr, xd, nd, 0x1089ed8u);
+        x1 = (float)n3;
+        at<float>(fr + 56) = x1;
+        at<float>(fr + 60) = (float)n4;
+        spriteSetTextureCoordinateST(fr, 0.0f, 0.0f, 1.0f, xmul((float)n2, 0.001953125f));
+        gsRegBegin();
+        slot::gsReg(0x49ull, 0ull, xd, nd, 0x1089f30u);
+        slot::gsReg(0x3bull, 0x8000000080ull, xd, nd, 0x1089f44u);
+        slot::gsReg(0x14ull, 0x60ull, xd, nd, 0x1089f50u);
+        const uint32_t n8 = getDispBufferAddressTBP();
+        const int32_t n9 = getTWH(n2);
+        const int32_t n10 = getTWH(n1);
+        slot::gsReg(6ull, sx64(n8) | sx64(n9) << 30 | (sx64(n10) << 26 | sx64((n1 < 0 ? n1 + 63 : n1) >> 6) << 14), xd, nd, 0x1089fa4u);
+        slot::gsRegEnd(fr, xd, nd, 0x1089facu);
+        gsRegBegin();
+        slot::gsReg(0ull, 0x156ull, xd, nd, 0x1089fc0u);
+        slot::gsReg(1ull, w1 << 24 | 0x3f80000000808080ull, xd, nd, 0x1089fe8u);
+        slot::gsReg(3ull, 0ull, xd, nd, 0x1089ff4u);
+        slot::gsReg(4ull, sx64((2048 - n5 << 4) - 8) | sx64((2048 - n7 << 4) - 24) << 16 | 0xffffffff00000000ull, xd, nd, 0x108a024u);
+        slot::gsReg(3ull, sx64(n1 << 4) | sx64(n2 << 4) << 16, xd, nd, 0x108a03cu);
+        slot::gsReg(4ull, sx64((n5 << 4) + 32760) | sx64((n7 << 4) + 32744) << 16 | 0xffffffff00000000ull, xd, nd, 0x108a060u);
+        slot::gsRegEnd(fr, xd, nd, 0x108a068u);
+        gsRegBegin();
+        slot::gsReg(0x42ull, 0x8000000044ull, xd, nd, 0x108a084u);
+        slot::gsReg(0x47ull, 0x5178dull, xd, nd, 0x108a094u);
+        slot::gsReg(0x49ull, 1ull, xd, nd, 0x108a0a0u);
+        slot::gsRegEnd(fr, xd, nd, 0x108a0a8u);
+        slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), 0.0f, 0.0f, slot::freg(14), slot::freg(15), x6, x7, x8, x9, fr, xd, nd, 0x108a0b0u);
+    }
+    else
+        g::i32_01186330 = n6 - 1;
+    return x1;
+}
+
 // screenBrightness (0x108a0e0)
-float screenBrightness(int32_t n1, uint32_t sp)
+float screenBrightness(int32_t n1, float x1, uint32_t sp)
 {
     const uint32_t fr = sp - 48;
     const int32_t n2 = getDrawScreenWidth();
@@ -118,7 +169,7 @@ float screenBrightness(int32_t n1, uint32_t sp)
     const int32_t n4 = n2 >> 1;
     const int32_t n5 = n3 >> 1;
     if (n1 - 8 == 0)
-        return 0.0f;
+        return x1;
     uint32_t nd{};
     float xd{};
     slot::iosDlPushLayer(0x1eull, sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x108a124u);
@@ -137,9 +188,9 @@ float screenBrightness(int32_t n1, uint32_t sp)
     slot::gsReg(0x47ull, 0x5178dull, xd, nd, 0x108a238u);
     slot::gsReg(0x49ull, 1ull, xd, nd, 0x108a244u);
     slot::gsRegEnd(fr, xd, nd, 0x108a24cu);
-    float x1{};
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr + 48, x1, nd, 0x0u);
-    return x1;
+    float x2{};
+    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr + 48, x2, nd, 0x0u);
+    return x2;
 }
 
 // fadeScreen (0x108a408)
@@ -203,26 +254,26 @@ void drawDemoBar(uint64_t w1, int32_t n1, float x1, uint32_t sp)
 }
 
 // cameraBlur (0x108b188)
-float cameraBlur(int32_t n1, float x1, uint32_t sp)
+float cameraBlur(int32_t n1, float x1, float x2, uint32_t sp)
 {
     const slot::Vu vu = slot::vufile();
     uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
     uint64_t w2 = static_cast<uint64_t>(vu.hget(3));
-    float x2 = vu.get(31);
-    float x3 = vu.get(35);
-    float x4 = vu.get(41);
-    float x5 = vu.get(42);
-    float x6 = vu.get(43);
+    float x3 = vu.get(31);
+    float x4 = vu.get(35);
+    float x5 = vu.get(41);
+    float x6 = vu.get(42);
+    float x7 = vu.get(43);
     const uint32_t fr = sp - 176;
     uint32_t n2{}, n3{}, nd{}, p1{}, p2{}, p3{}, p4{}, p5{}, p6{};
-    int32_t n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{}, n20{}, n21{};
-    float xd{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{}, x22{}, x23{}, x24{}, x25{}, x26{}, x27{}, x28{}, x29{}, x30{}, x31{}, x32{}, x33{}, x34{}, x35{}, x36{}, x37{}, x38{}, x39{}, x40{}, x41{}, x42{}, x43{}, x44{}, x45{}, x46{}, x47{}, x48{}, x49{}, x50{}, x51{}, x52{}, x53{}, x54{}, x55{}, x56{}, x57{}, x58{}, x59{}, x60{}, x61{}, x62{}, x63{}, x64{}, x65{}, x66{}, x67{}, x68{}, x69{}, x70{}, x71{}, x72{}, x73{}, x74{}, x75{}, x76{}, x77{}, x78{}, x79{}, x80{}, x81{}, x82{}, x83{}, x84{}, x85{}, x86{}, x87{}, x88{};
+    int32_t n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{}, n20{}, n21{}, n22{};
+    float xd{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{}, x22{}, x23{}, x24{}, x25{}, x26{}, x27{}, x28{}, x29{}, x30{}, x31{}, x32{}, x33{}, x34{}, x35{}, x36{}, x37{}, x38{}, x39{}, x40{}, x41{}, x42{}, x43{}, x44{}, x45{}, x46{}, x47{}, x48{}, x49{}, x50{}, x51{}, x52{}, x53{}, x54{}, x55{}, x56{}, x57{}, x58{}, x59{}, x60{}, x61{}, x62{}, x63{}, x64{}, x65{}, x66{}, x67{}, x68{}, x69{}, x70{}, x71{}, x72{}, x73{}, x74{}, x75{}, x76{}, x77{}, x78{}, x79{}, x80{}, x81{}, x82{}, x83{}, x84{}, x85{}, x86{}, x87{};
     uint64_t w3{}, w4{}, w5{};
     q128 q1{}, q2{};
     n2 = getDrawScreenWidth();
     n3 = getDrawScreenHeight();
     n4 = (g::i32_0118635c << 8) + 256;
-    if (n1 != 0 || !xeq(x1, 0.0f))
+    if (n1 != 0 || !xeq(x2, 0.0f))
     {
         n5 = slot::iosgluGetCameraContext(fr, xd, nd, 0x108b20cu);
         p1 = n5;
@@ -244,9 +295,9 @@ float cameraBlur(int32_t n1, float x1, uint32_t sp)
     }
     if (g::i32_01186354 != 0)
     {
-        x7 = g::f32_0118636c;
+        x1 = g::f32_0118636c;
         x8 = g::f32_01186368;
-        if (xeq(x8, x7))
+        if (xeq(x8, x1))
         {
             gluGetLookAtPosition(fr, x8);
             x9 = vx::sub(g::f32_01214950, g::f32_01214980);
@@ -257,8 +308,9 @@ float cameraBlur(int32_t n1, float x1, uint32_t sp)
                 x12 = vx::sub(g::f32_01214950, g::f32_01214980);
                 x13 = vx::sub(g::f32_01214954, g::f32_01214984);
                 x14 = vx::sub(g::f32_01214958, g::f32_01214988);
-                x2 = vx::add(vx::add(vx::mul(1.0f, vx::mul(x12, x12)), vx::mul(1.0f, vx::mul(x13, x13))), vx::mul(1.0f, vx::mul(x14, x14)));
-                if (!xlt(g::f32_01186380, vx::sqrt(x2)))
+                x3 = vx::add(vx::add(vx::mul(1.0f, vx::mul(x12, x12)), vx::mul(1.0f, vx::mul(x13, x13))), vx::mul(1.0f, vx::mul(x14, x14)));
+                x1 = vx::sqrt(x3);
+                if (!xlt(g::f32_01186380, x1))
                     goto L_108b420;
             }
             else
@@ -266,8 +318,9 @@ float cameraBlur(int32_t n1, float x1, uint32_t sp)
                 x15 = vx::sub(g::f32_01214950, g::f32_01214980);
                 x16 = vx::sub(g::f32_01214954, g::f32_01214984);
                 x17 = vx::sub(g::f32_01214958, g::f32_01214988);
-                x2 = vx::add(vx::add(vx::mul(1.0f, vx::mul(x15, x15)), vx::mul(1.0f, vx::mul(x16, x16))), vx::mul(1.0f, vx::mul(x17, x17)));
-                if (!xlt(g::f32_01186380, -vx::sqrt(x2)))
+                x3 = vx::add(vx::add(vx::mul(1.0f, vx::mul(x15, x15)), vx::mul(1.0f, vx::mul(x16, x16))), vx::mul(1.0f, vx::mul(x17, x17)));
+                x1 = -vx::sqrt(x3);
+                if (!xlt(g::f32_01186380, x1))
                     goto L_108b420;
             }
             n6 = 7;
@@ -332,8 +385,8 @@ L_108b420:;
                 x44 = vx::sub(g::f32_01214950, at<float>(p4));
                 x45 = vx::sub(g::f32_01214954, at<float>(p4 + 4));
                 x46 = vx::sub(g::f32_01214958, at<float>(p4 + 8));
-                x2 = vx::add(vx::add(vx::mul(1.0f, vx::mul(x44, x44)), vx::mul(1.0f, vx::mul(x45, x45))), vx::mul(1.0f, vx::mul(x46, x46)));
-                x47 = vx::sqrt(x2);
+                x3 = vx::add(vx::add(vx::mul(1.0f, vx::mul(x44, x44)), vx::mul(1.0f, vx::mul(x45, x45))), vx::mul(1.0f, vx::mul(x46, x46)));
+                x47 = vx::sqrt(x3);
             }
             else
             {
@@ -341,8 +394,8 @@ L_108b420:;
                 x48 = vx::sub(g::f32_01214950, at<float>(p5));
                 x49 = vx::sub(g::f32_01214954, at<float>(p5 + 4));
                 x50 = vx::sub(g::f32_01214958, at<float>(p5 + 8));
-                x2 = vx::add(vx::add(vx::mul(1.0f, vx::mul(x48, x48)), vx::mul(1.0f, vx::mul(x49, x49))), vx::mul(1.0f, vx::mul(x50, x50)));
-                x47 = -vx::sqrt(x2);
+                x3 = vx::add(vx::add(vx::mul(1.0f, vx::mul(x48, x48)), vx::mul(1.0f, vx::mul(x49, x49))), vx::mul(1.0f, vx::mul(x50, x50)));
+                x47 = -vx::sqrt(x3);
             }
             vu.set(35, x33);
             vu.set(41, x34);
@@ -383,14 +436,14 @@ L_108b420:;
             x72 = g::f32_012149a0;
             x73 = g::f32_012149a4;
             x74 = g::f32_012149a8;
-            x3 = g::f32_012149ac;
-            x4 = vx::add(vx::add(vx::add(vx::mul(g::f32_012149b4, x72), vx::mul(g::f32_012149c4, x73)), vx::mul(g::f32_012149d4, x74)), vx::mul(g::f32_012149e4, x3));
-            x5 = vx::add(vx::add(vx::add(vx::mul(g::f32_012149b8, x72), vx::mul(g::f32_012149c8, x73)), vx::mul(g::f32_012149d8, x74)), vx::mul(g::f32_012149e8, x3));
-            x6 = vx::add(vx::add(vx::add(vx::mul(g::f32_012149bc, x72), vx::mul(g::f32_012149cc, x73)), vx::mul(g::f32_012149dc, x74)), vx::mul(g::f32_012149ec, x3));
-            at<float>(fr + 32) = vx::add(vx::add(vx::add(vx::mul(g::f32_012149b0, x72), vx::mul(g::f32_012149c0, x73)), vx::mul(g::f32_012149d0, x74)), vx::mul(g::f32_012149e0, x3));
-            at<float>(fr + 36) = x4;
-            at<float>(fr + 40) = x5;
-            at<float>(fr + 44) = x6;
+            x4 = g::f32_012149ac;
+            x5 = vx::add(vx::add(vx::add(vx::mul(g::f32_012149b4, x72), vx::mul(g::f32_012149c4, x73)), vx::mul(g::f32_012149d4, x74)), vx::mul(g::f32_012149e4, x4));
+            x6 = vx::add(vx::add(vx::add(vx::mul(g::f32_012149b8, x72), vx::mul(g::f32_012149c8, x73)), vx::mul(g::f32_012149d8, x74)), vx::mul(g::f32_012149e8, x4));
+            x7 = vx::add(vx::add(vx::add(vx::mul(g::f32_012149bc, x72), vx::mul(g::f32_012149cc, x73)), vx::mul(g::f32_012149dc, x74)), vx::mul(g::f32_012149ec, x4));
+            at<float>(fr + 32) = vx::add(vx::add(vx::add(vx::mul(g::f32_012149b0, x72), vx::mul(g::f32_012149c0, x73)), vx::mul(g::f32_012149d0, x74)), vx::mul(g::f32_012149e0, x4));
+            at<float>(fr + 36) = x5;
+            at<float>(fr + 40) = x6;
+            at<float>(fr + 44) = x7;
             slot::iosGetATan2fExact(at<float>(fr + 36), at<float>(fr + 32), fr, x75, nd, 0x108b70cu);
             x76 = g::f32_01186370;
             x77 = g::f32_01186374;
@@ -428,7 +481,7 @@ L_108b788:;
 L_108b7d4:;
             x82 = 0.0f;
 L_108b810:;
-            n13 = xlt(0.0f, x1) || n1 != 0 ? 1 : 0;
+            n13 = xlt(0.0f, x2) || n1 != 0 ? 1 : 0;
             p6 = 18960064;
             n14 = 6;
             x83 = 0.0f;
@@ -454,55 +507,57 @@ L_108b810:;
             }
             x85 = g::f32_01186378;
             x86 = xmul(x83, 0.125f);
-            x87 = xmul(x85, 0.005f);
-            if (xle(x86, x87))
+            x1 = xmul(x85, 0.005f);
+            if (xle(x86, x1))
             {
                 w1 = q1.hi;
                 goto L_108b91c;
             }
-            x88 = xmul(x86, x85);
+            x87 = xmul(x86, x85);
             n15 = g::i32_01186358;
             n16 = g::i32_01186360;
             n17 = g::i32_01186364;
+            n18 = toint(xmul((float)n9, x87));
             vu.hset(2, q1.hi);
-            vu.set(35, x3);
-            vu.set(41, x4);
-            vu.set(42, x5);
-            vu.set(43, x6);
-            slot::screenBlur(sx64(n15 == 0 ? 4 : 23), n4, n4, n16, toint(xmul((float)n9, x88)), toint(xmul((float)n8, x88)), n17, xmul(xsub(xsub(x71, 1.5707963f), xsub(x75, 1.5707963f)), x88), xadd(xmul(xsub(x52, 1.0f), x88), 1.0f), fr, x87, nd, 0x108b918u);
-            x3 = vu.get(35);
-            x4 = vu.get(41);
-            x5 = vu.get(42);
-            x6 = vu.get(43);
+            vu.set(35, x4);
+            vu.set(41, x5);
+            vu.set(42, x6);
+            vu.set(43, x7);
+            slot::sfreg(0, asfloat((uint32_t)n18));
+            slot::screenBlur(sx64(n15 == 0 ? 4 : 23), n4, n4, n16, n18, toint(xmul((float)n8, x87)), n17, xmul(xsub(xsub(x71, 1.5707963f), xsub(x75, 1.5707963f)), x87), xadd(xmul(xsub(x52, 1.0f), x87), 1.0f), fr, x1, nd, 0x108b918u);
+            x4 = vu.get(35);
+            x5 = vu.get(41);
+            x6 = vu.get(42);
+            x7 = vu.get(43);
             w1 = vu.hget(2);
             w2 = vu.hget(3);
             goto L_108b918;
         }
-        g::f32_01186368 = x7;
-        n18 = 7;
-        n19 = 18960092;
+        g::f32_01186368 = x1;
+        n19 = 7;
+        n20 = 18960092;
         for (;;)
         {
-            at<int32_t>(n19) = 0;
-            if (n18 - 1 < 0)
+            at<int32_t>(n20) = 0;
+            if (n19 - 1 < 0)
                 break;
-            n18 -= 1;
-            n19 -= 4;
+            n19 -= 1;
+            n20 -= 4;
         }
         x18 = g::f32_01186368;
 L_108b400:;
     }
     else
     {
-        n20 = 7;
-        n21 = 18960092;
+        n21 = 7;
+        n22 = 18960092;
         for (;;)
         {
-            at<int32_t>(n21) = 0;
-            if (n20 - 1 < 0)
+            at<int32_t>(n22) = 0;
+            if (n21 - 1 < 0)
                 break;
-            n20 -= 1;
-            n21 -= 4;
+            n21 -= 1;
+            n22 -= 4;
         }
         x18 = g::f32_01186368;
     }
@@ -512,14 +567,14 @@ L_108b400:;
     w2 = q2.hi;
 L_108b918:;
 L_108b91c:;
-    vu.set(31, x2);
-    vu.set(35, x3);
-    vu.set(41, x4);
-    vu.set(42, x5);
-    vu.set(43, x6);
+    vu.set(31, x3);
+    vu.set(35, x4);
+    vu.set(41, x5);
+    vu.set(42, x6);
+    vu.set(43, x7);
     vu.hset(2, w1);
     vu.hset(3, w2);
-    return x87;
+    return x1;
 }
 
 // setFadeColor (0x108b970)
@@ -1716,15 +1771,12 @@ int32_t glRotatef(int32_t n1, float x1, float x2, float x3, uint32_t sp)
 }
 
 // glBegin (0x108e530)
-int32_t glBegin(int32_t n1, uint32_t sp, float &r_f0)
+int32_t glBegin(int32_t n1, uint32_t sp)
 {
     uint32_t nd{};
     float xd{};
     const int32_t n2 = slot::iosDlGetLayer(xd, nd, 0x108e544u);
-    float x1{};
-    const int32_t n3 = slot::glBeginWithDlLayerNo(n1, sx64(n2), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, x1, nd, 0x0u);
-    r_f0 = x1;
-    return n3;
+    return slot::glBeginWithDlLayerNo(n1, sx64(n2), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, xd, nd, 0x0u);
 }
 
 // glNormal3f (0x108e560)
@@ -2596,18 +2648,29 @@ int32_t graphFrameFinish(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, flo
         slot::shadowDraw(fr, xd, nd, 0x108f938u);
         slot::bgEnd(fr, xd, nd, 0x108f940u);
         const int32_t n1 = getFogMode();
+        float x9{};
         if (at<int32_t>(n1) != 0)
-            slot::zFog(fr, xd, nd, 0x108f95cu);
+            slot::zFog(fr, x9, nd, 0x108f95cu);
         const int32_t n2 = g::i32_0118b740;
+        float x10{};
         if (n2 <= 0)
         {
-            if (n2 < 0)
+            if (n2 >= 0)
+                x10 = x9;
+            else
+            {
                 g::i32_0118b740 = 0 - n2;
+                x10 = x9;
+            }
         }
         else
-            slot::feedbackBlur2(sx64(n2), fr, xd, nd, 0x108f988u);
-        cameraBlur(1, g::f32_0118b8c0, fr);
-        screenBrightness(g::i32_0118b744, fr);
+        {
+            float x12{}, x11{}, x16{}, x14{}, x15{}, x13{};
+            int32_t n6{}, n5{}, n3{}, n4{};
+            x10 = feedbackBlur2(sx64(n2), sx64(n3), sx64(n4), sx64(n5), sx64(n6), x9, 1.0f, 0.5f, x11, x12, x13, x14, x15, x16, fr);
+        }
+        const float x17 = cameraBlur(1, x10, g::f32_0118b8c0, fr);
+        screenBrightness(g::i32_0118b744, x17, fr);
         slot::drawFrontFog(fr, xd, nd, 0x108f9c4u);
     }
     slot::iosDlPushLayer(0x17ull, w1, w2, w3, w4, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x108f9ccu);
@@ -3502,27 +3565,11 @@ void setLight(int32_t n1, int32_t n2, uint32_t sp)
     vu.set(31, x15);
 }
 
-// getAmbientColor (0x1092490)
-int32_t getAmbientColor(gptr<S3146> p1, int32_t n1, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::getAmbientColorC(p1, n1, fr, xd, nd, 0x10924a4u);
-    const float x1 = p1->f32_0004;
-    const float x2 = p1->f32_0008;
-    const float x3 = p1->f32_000c;
-    p1->f32_0000 = vumul(fin(p1->f32_0000), 0.0039215684f);
-    p1->f32_0004 = vumul(fin(x1), 0.0039215684f);
-    p1->f32_0008 = vumul(fin(x2), 0.0039215684f);
-    p1->f32_000c = vumul(fin(x3), 0.0039215684f);
-    r_f0 = 0.0039215684f;
-    return n2;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::getFogColorB(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089998u); e.si(2, nb::getFogColorB()); }
+void getFogColorB_0x1089998(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFogColorB(m, c, r); }
 void lift_d1::changeFogParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10899a8u); float r1; e.sl(2, nb::changeFogParam(r1)); e.sf(0, r1); }
 void changeFogParam_0x10899a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::changeFogParam(m, c, r); }
 void a6ad::SetAndLockBgColor(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10899c0u); e.sl(2, nb::SetAndLockBgColor(e.i(4), e.i(5), e.i(6))); }
@@ -3540,7 +3587,9 @@ void getFogFactor0_0x1089b70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_
 void lift_d1::getFogFactor1(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089bb0u); e.sf(0, nb::getFogFactor1()); }
 void getFogFactor1_0x1089bb0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFogFactor1(m, c, r); }
 void feedbackBlur_0x1089bf8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089bf8u); e.si(2, nb::feedbackBlur(e.l(4), e.i(29))); }
-void lift_d1::screenBrightness(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108a0e0u); e.sf(0, nb::screenBrightness(e.i(4), e.i(29))); }
+void lift_d1::feedbackBlur2(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089e50u); e.sf(0, nb::feedbackBlur2(e.l(4), e.l(8), e.l(9), e.l(10), e.l(11), e.f(0), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void feedbackBlur2_0x1089e50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::feedbackBlur2(m, c, r); }
+void lift_d1::screenBrightness(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108a0e0u); e.sf(0, nb::screenBrightness(e.i(4), e.f(0), e.i(29))); }
 void screenBrightness_0x108a0e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::screenBrightness(m, c, r); }
 void lift_d1::fadeScreen(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108a408u); nb::fadeScreen(e.f(12), e.i(29)); }
 void fadeScreen_0x108a408(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fadeScreen(m, c, r); }
@@ -3548,7 +3597,7 @@ void lift_d1::drawDemoBar(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c,
 void drawDemoBar_0x108a588(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::drawDemoBar(m, c, r); }
 void lift_d1::GetBlurRadius(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108b108u); e.sf(0, nb::GetBlurRadius(e.i(4), e.f(12), e.f(13))); }
 void GetBlurRadius_0x108b108(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetBlurRadius(m, c, r); }
-void lift_d1::cameraBlur(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108b188u); e.sf(0, nb::cameraBlur(e.i(4), e.f(12), e.i(29))); }
+void lift_d1::cameraBlur(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108b188u); e.sf(0, nb::cameraBlur(e.i(4), e.f(0), e.f(12), e.i(29))); }
 void cameraBlur_0x108b188(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::cameraBlur(m, c, r); }
 void a6ad::skipBlur(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108b960u); nb::skipBlur(e.i(4)); }
 void skipBlur_0x108b960(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::skipBlur(m, c, r); }
@@ -3599,7 +3648,7 @@ void a9ad::glRotatef(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10
 void glRotatef_0x108de88(uint8_t *m, R5900Context *c, PS2Runtime *r) { a9ad::glRotatef(m, c, r); }
 void a6ad::glMatrixMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108e528u); nb::glMatrixMode(); }
 void glMatrixMode_0x108e528(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::glMatrixMode(m, c, r); }
-void lift_d1::glBegin(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108e530u); float r1; e.si(2, nb::glBegin(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::glBegin(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108e530u); e.si(2, nb::glBegin(e.i(4), e.i(29))); }
 void glBegin_0x108e530(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::glBegin(m, c, r); }
 void a6ad::glNormal3f(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x108e560u); nb::glNormal3f(e.f(12), e.f(13), e.f(14), e.i(29)); }
 void glNormal3f_0x108e560(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::glNormal3f(m, c, r); }
@@ -3747,7 +3796,4 @@ void lift_d1::setLight(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x
 void setLight_0x1091ca8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setLight(m, c, r); }
 void lift_d1::getSpecularity(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1092470u); e.si(2, nb::getSpecularity()); }
 void getSpecularity_0x1092470(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getSpecularity(m, c, r); }
-void a6ad::setSpecularity(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1092480u); e.si(2, nb::setSpecularity(e.f(12))); }
-void setSpecularity_0x1092480(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::setSpecularity(m, c, r); }
-void getAmbientColor_0x1092490(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1092490u); float r1; e.si(2, nb::getAmbientColor(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
 #endif

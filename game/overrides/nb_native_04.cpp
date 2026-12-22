@@ -1142,13 +1142,13 @@ uint64_t strtol_(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, uint32_t sp)
 }
 
 // sub_00129830 (0x129830)
-int32_t sub_00129830(gptr<S0953> p1, gptr<S0954> p2, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, float x9, uint32_t sp)
+int32_t sub_00129830(gptr<S0953> p1, gptr<S0954> p2, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
     const uint32_t fr = sp - 16;
     if (p2->i32_0008 != 0)
     {
         tick(8);
-        const int32_t n8 = __sfvwrite(p1, p2, n1, n2, n3, n4, n5, n6, n7, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+        const int32_t n8 = __sfvwrite(p1, p2, n1, n2, n3, n4, n5, n6, n7, x1, x2, x3, x4, x5, x6, x7, x8, fr);
         p2->i32_0004 = 0;
         p2->i32_0008 = 0;
         return n8;
@@ -1202,7 +1202,7 @@ int32_t _vfprintf_r(int32_t n1, int32_t n2, int32_t n3, gptr<S0963> p1, uint32_t
     const uint32_t fr = sp - 656;
     int32_t n4{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n24{}, n25{}, n26{}, n28{}, n30{}, n31{}, n32{}, n33{}, n34{}, n35{}, n36{}, n37{}, n38{}, n39{}, n40{}, n41{}, n42{}, n43{}, n44{}, n18{}, n45{}, n46{}, n47{}, n48{}, n49{}, n50{}, n51{}, n52{}, n53{}, n22{}, n54{}, n55{}, n56{}, n57{}, n58{}, n19{}, n20{}, n21{}, n59{}, n60{}, n61{}, n62{}, n63{}, n64{}, n65{}, n66{}, n67{}, n68{}, n69{}, n70{}, n71{}, n72{}, n73{}, n74{}, n75{}, n76{}, n77{}, n78{}, n79{}, n80{}, n81{}, n82{}, n83{}, n84{}, n85{}, n86{}, n87{}, n88{}, n89{}, n90{}, n91{}, n120{}, n121{}, n122{}, n123{}, n124{}, n125{}, n126{}, n127{}, n128{}, n129{}, n130{}, n131{}, n132{}, n133{}, n134{}, n135{}, n136{}, n137{}, n138{}, n139{}, n140{}, n141{}, n142{}, n143{}, n144{}, n145{}, n146{}, n147{}, n148{}, n149{}, n150{}, n151{}, n152{}, n153{}, n119{}, n154{}, n155{}, n156{}, n157{}, n158{}, n159{}, n160{}, n161{}, n162{}, n163{}, n164{}, n165{}, n166{}, n167{}, n168{}, n169{}, n170{}, n171{}, n172{}, n173{}, n174{}, n175{}, n176{}, n177{}, n178{}, n179{}, n180{}, n181{}, n182{}, n183{}, n184{}, n185{}, n186{}, n187{}, n188{}, n189{}, n190{}, n191{}, n192{}, n92{}, n93{}, n94{}, n95{}, n96{}, n97{}, n98{}, n99{}, n100{}, n101{}, n102{}, n103{}, n104{}, n105{}, n106{}, n107{}, n108{}, n109{}, n110{}, n111{}, n112{}, n113{}, n114{}, n115{}, n116{}, n117{}, n118{}, n193{}, n194{}, n195{}, n196{}, n197{}, n198{}, n199{}, n200{}, n201{}, n202{}, n203{}, n204{}, n205{}, n206{}, n207{}, n208{}, n209{}, n210{}, n211{}, n212{}, n213{}, n214{}, n215{}, n23{}, n216{}, n217{};
     uint32_t p2{}, n5{}, p3{}, p4{}, nd{}, p5{}, n27{}, n29{}, p6{}, p7{}, p8{}, p9{}, p10{}, p11{}, p14{}, p15{}, p16{}, p17{}, p18{}, p19{}, p20{}, p21{}, p12{}, p13{}, p22{};
-    float xd{}, x1{}, x4{}, x3{}, x9{}, x7{}, x2{}, x5{}, x8{}, x6{};
+    float xd{}, x4{}, x3{}, x7{}, x2{}, x5{}, x1{}, x6{}, x8{};
     uint64_t w3{}, w4{}, w5{}, w6{}, w7{}, w8{}, w9{}, w10{}, w11{}, w12{}, w13{}, w14{}, w17{}, w18{}, w19{}, w20{}, w15{}, w16{}, w21{}, w22{}, w23{};
     q128 q1{}, q2{}, q3{}, q4{}, q5{}, q6{}, q8{}, q9{}, q10{}, q7{}, q11{};
     at<int32_t>(fr + 484) = n1;
@@ -1216,7 +1216,7 @@ int32_t _vfprintf_r(int32_t n1, int32_t n2, int32_t n3, gptr<S0963> p1, uint32_t
     if ((n5 & 8) == 0 || at<int32_t>(p2 + 16) == 0)
     {
         tick(8);
-        n6 = __swsetup(at<int32_t>(fr + 488), 0.0f, fr);
+        n6 = __swsetup(at<int32_t>(fr + 488), fr);
         w1 = vu.hget(6);
         w2 = vu.hget(7);
         if (n6 != 0)
@@ -1258,7 +1258,7 @@ L_129a78:;
             n12 = g::i32_001360c8;
             vu.hset(6, w1);
             vu.hset(7, w2);
-            n13 = slot::_mbtowc_r(n11, fr + 468, n10, n12, fr, x1, nd, 0x129aa0u);
+            n13 = slot::_mbtowc_r(n11, fr + 468, n10, n12, fr, xd, nd, 0x129aa0u);
             w3 = vu.hget(6);
             w4 = vu.hget(7);
             if (n13 <= 0)
@@ -1290,7 +1290,7 @@ L_129ac0:;
                 else
                 {
                     tick(8);
-                    n17 = sub_00129830(at<int32_t>(fr + 488), fr + 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), p4 + 8, n3, x1, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
+                    n17 = sub_00129830(at<int32_t>(fr + 488), fr + 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), p4 + 8, n3, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
                     w3 = vu.hget(6);
                     w4 = vu.hget(7);
                     if (n17 != 0)
@@ -1759,7 +1759,7 @@ L_12a234:;
                                                 vu.hset(6, w1);
                                                 vu.hset(7, w2);
                                                 tick(8);
-                                                n58 = sub_00129830(n57, fr + 16, (uint32_t)w10, n19, n20, n21, n18, n55 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                n58 = sub_00129830(n57, fr + 16, (uint32_t)w10, n19, n20, n21, n18, n55 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                                 q1 = at<q128>(fr + 544);
                                                 q2 = at<q128>(fr + 560);
                                                 if (n58 != 0)
@@ -1797,7 +1797,7 @@ L_12a234:;
                                         vu.hset(6, w1);
                                         vu.hset(7, w2);
                                         tick(8);
-                                        n62 = sub_00129830(n61, fr + 16, n22, n19, n20, n21, n18, n54 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        n62 = sub_00129830(n61, fr + 16, n22, n19, n20, n21, n18, n54 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                         w1 = vu.hget(6);
                                         w2 = vu.hget(7);
                                         if (n62 != 0)
@@ -1832,7 +1832,7 @@ L_12a234:;
                                         vu.hset(6, w1);
                                         vu.hset(7, w2);
                                         tick(8);
-                                        n65 = sub_00129830(n64, fr + 16, n22, n19, n20, n21, n18, p4 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        n65 = sub_00129830(n64, fr + 16, n22, n19, n20, n21, n18, p4 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                         w1 = vu.hget(6);
                                         w2 = vu.hget(7);
                                         if (n65 != 0)
@@ -1861,7 +1861,7 @@ L_12a234:;
                                     vu.hset(6, w1);
                                     vu.hset(7, w2);
                                     tick(8);
-                                    n68 = sub_00129830(n67, fr + 16, n22, n19, n20, n21, n18, p4 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                    n68 = sub_00129830(n67, fr + 16, n22, n19, n20, n21, n18, p4 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                     w1 = vu.hget(6);
                                     w2 = vu.hget(7);
                                     if (n68 != 0)
@@ -1912,7 +1912,7 @@ L_12a234:;
                                                 vu.hset(6, w1);
                                                 vu.hset(7, w2);
                                                 tick(8);
-                                                n75 = sub_00129830(n74, fr + 16, (uint32_t)w12, n19, n20, n21, n18, n72 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                n75 = sub_00129830(n74, fr + 16, (uint32_t)w12, n19, n20, n21, n18, n72 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                                 q3 = at<q128>(fr + 544);
                                                 q4 = at<q128>(fr + 560);
                                                 if (n75 != 0)
@@ -1950,7 +1950,7 @@ L_12a234:;
                                         vu.hset(6, w1);
                                         vu.hset(7, w2);
                                         tick(8);
-                                        n79 = sub_00129830(n78, fr + 16, n22, n19, n20, n21, n18, n71 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        n79 = sub_00129830(n78, fr + 16, n22, n19, n20, n21, n18, n71 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                         w1 = vu.hget(6);
                                         w2 = vu.hget(7);
                                         if (n79 != 0)
@@ -2000,7 +2000,7 @@ L_12a234:;
                                             vu.hset(6, w1);
                                             vu.hset(7, w2);
                                             tick(8);
-                                            n86 = sub_00129830(n85, fr + 16, (uint32_t)w14, n19, n20, n21, n18, n83 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                            n86 = sub_00129830(n85, fr + 16, (uint32_t)w14, n19, n20, n21, n18, n83 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                             q5 = at<q128>(fr + 544);
                                             q6 = at<q128>(fr + 560);
                                             if (n86 != 0)
@@ -2038,7 +2038,7 @@ L_12a234:;
                                     vu.hset(6, w1);
                                     vu.hset(7, w2);
                                     tick(8);
-                                    n90 = sub_00129830(n89, fr + 16, n22, n19, n20, n21, n18, n82 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                    n90 = sub_00129830(n89, fr + 16, n22, n19, n20, n21, n18, n82 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                     w1 = vu.hget(6);
                                     w2 = vu.hget(7);
                                     if (n90 != 0)
@@ -2082,7 +2082,7 @@ L_12a234:;
                                                     vu.hset(6, w1);
                                                     vu.hset(7, w2);
                                                     tick(8);
-                                                    n125 = sub_00129830(n124, fr + 16, n22, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                                    n125 = sub_00129830(n124, fr + 16, n22, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
                                                     w1 = vu.hget(6);
                                                     w2 = vu.hget(7);
                                                     if (n125 != 0)
@@ -2109,7 +2109,7 @@ L_12a234:;
                                                     vu.hset(6, w1);
                                                     vu.hset(7, w2);
                                                     tick(8);
-                                                    n128 = sub_00129830(n127, fr + 16, n22, 0, 0, 0, 0, p14 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                                    n128 = sub_00129830(n127, fr + 16, n22, 0, 0, 0, 0, p14 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
                                                     w1 = vu.hget(6);
                                                     w2 = vu.hget(7);
                                                     if (n128 != 0)
@@ -2138,7 +2138,7 @@ L_12a234:;
                                                 vu.hset(6, w1);
                                                 vu.hset(7, w2);
                                                 tick(8);
-                                                n135 = sub_00129830(n134, fr + 16, n22, 0, 0, 0, 0, p15 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                                n135 = sub_00129830(n134, fr + 16, n22, 0, 0, 0, 0, p15 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
                                                 w1 = vu.hget(6);
                                                 w2 = vu.hget(7);
                                                 if (n135 != 0)
@@ -2165,7 +2165,7 @@ L_12a234:;
                                                 vu.hset(6, w1);
                                                 vu.hset(7, w2);
                                                 tick(8);
-                                                n140 = sub_00129830(n139, fr + 16, 0, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                                n140 = sub_00129830(n139, fr + 16, 0, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
                                                 w1 = vu.hget(6);
                                                 w2 = vu.hget(7);
                                                 if (n140 != 0)
@@ -2210,7 +2210,7 @@ L_12a234:;
                                                             vu.hset(6, w1);
                                                             vu.hset(7, w2);
                                                             tick(8);
-                                                            n147 = sub_00129830(n146, fr + 16, (uint32_t)w18, n19, n20, n21, n18, n144 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                            n147 = sub_00129830(n146, fr + 16, (uint32_t)w18, n19, n20, n21, n18, n144 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                                             w1 = vu.hget(6);
                                                             q8 = at<q128>(fr + 560);
                                                             if (n147 != 0)
@@ -2245,7 +2245,7 @@ L_12a234:;
                                                     vu.hset(6, w1);
                                                     vu.hset(7, w2);
                                                     tick(8);
-                                                    n151 = sub_00129830(n150, fr + 16, n22, n19, n20, n21, n18, n143 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                    n151 = sub_00129830(n150, fr + 16, n22, n19, n20, n21, n18, n143 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                                     w1 = vu.hget(6);
                                                     w2 = vu.hget(7);
                                                     if (n151 != 0)
@@ -2287,7 +2287,7 @@ L_12a234:;
                                             vu.hset(6, w1);
                                             vu.hset(7, w2);
                                             tick(8);
-                                            n156 = sub_00129830(n155, fr + 16, 0, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                            n156 = sub_00129830(n155, fr + 16, 0, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
                                             w1 = vu.hget(6);
                                             w2 = vu.hget(7);
                                             if (n156 != 0)
@@ -2323,7 +2323,7 @@ L_12a234:;
                                             vu.hset(6, w1);
                                             vu.hset(7, w2);
                                             tick(8);
-                                            n161 = sub_00129830(n160, fr + 16, 0, 0, 0, 0, 0, p18 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                            n161 = sub_00129830(n160, fr + 16, 0, 0, 0, 0, 0, p18 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
                                             w1 = vu.hget(6);
                                             w2 = vu.hget(7);
                                             if (n161 != 0)
@@ -2367,7 +2367,7 @@ L_12a234:;
                                                         vu.hset(6, w1);
                                                         vu.hset(7, w2);
                                                         tick(8);
-                                                        n167 = sub_00129830(n166, fr + 16, (uint32_t)w19, n19, n20, n21, n18, n164 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                        n167 = sub_00129830(n166, fr + 16, (uint32_t)w19, n19, n20, n21, n18, n164 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                                         w1 = vu.hget(6);
                                                         q9 = at<q128>(fr + 560);
                                                         if (n167 != 0)
@@ -2402,7 +2402,7 @@ L_12a234:;
                                                 vu.hset(6, w1);
                                                 vu.hset(7, w2);
                                                 tick(8);
-                                                n171 = sub_00129830(n170, fr + 16, n22, n19, n20, n21, n18, n163 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                n171 = sub_00129830(n170, fr + 16, n22, n19, n20, n21, n18, n163 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                                 w1 = vu.hget(6);
                                                 w2 = vu.hget(7);
                                                 if (n171 != 0)
@@ -2432,7 +2432,7 @@ L_12a234:;
                                         vu.hset(6, w1);
                                         vu.hset(7, w2);
                                         tick(8);
-                                        n176 = sub_00129830(n175, fr + 16, n22, n19, n20, n21, n18, p19 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        n176 = sub_00129830(n175, fr + 16, n22, n19, n20, n21, n18, p19 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                         w1 = vu.hget(6);
                                         w2 = vu.hget(7);
                                         if (n176 != 0)
@@ -2458,7 +2458,7 @@ L_12a234:;
                                         vu.hset(6, w1);
                                         vu.hset(7, w2);
                                         tick(8);
-                                        n179 = sub_00129830(n178, fr + 16, 0, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                        n179 = sub_00129830(n178, fr + 16, 0, 0, 0, 0, 0, p4 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
                                         w1 = vu.hget(6);
                                         w2 = vu.hget(7);
                                         if (n179 != 0)
@@ -2494,7 +2494,7 @@ L_12a234:;
                                         vu.hset(6, w1);
                                         vu.hset(7, w2);
                                         tick(8);
-                                        n183 = sub_00129830(n182, fr + 16, 0, 0, 0, 0, 0, p18 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                        n183 = sub_00129830(n182, fr + 16, 0, 0, 0, 0, 0, p18 + 8, n39, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
                                         w1 = vu.hget(6);
                                         w2 = vu.hget(7);
                                         if (n183 != 0)
@@ -2541,7 +2541,7 @@ L_12a234:;
                                                 vu.hset(6, w1);
                                                 vu.hset(7, w2);
                                                 tick(8);
-                                                n191 = sub_00129830(n190, fr + 16, (uint32_t)w20, n19, n20, n21, n18, n187 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                n191 = sub_00129830(n190, fr + 16, (uint32_t)w20, n19, n20, n21, n18, n187 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                                 w1 = vu.hget(6);
                                                 q10 = at<q128>(fr + 560);
                                                 if (n191 != 0)
@@ -2592,7 +2592,7 @@ L_12a234:;
                                         vu.hset(6, w1);
                                         vu.hset(7, w2);
                                         tick(8);
-                                        n96 = sub_00129830(n95, fr + 16, n22, n19, n20, n21, n18, p4 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        n96 = sub_00129830(n95, fr + 16, n22, n19, n20, n21, n18, p4 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                         w1 = vu.hget(6);
                                         w2 = vu.hget(7);
                                         if (n96 != 0)
@@ -2622,7 +2622,7 @@ L_12a234:;
                                     vu.hset(6, w1);
                                     vu.hset(7, w2);
                                     tick(8);
-                                    n99 = sub_00129830(n98, fr + 16, n22, n19, n20, n21, n18, p4 + 8, n39 + 1, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                    n99 = sub_00129830(n98, fr + 16, n22, n19, n20, n21, n18, p4 + 8, n39 + 1, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                     w1 = vu.hget(6);
                                     w2 = vu.hget(7);
                                     if (n99 != 0)
@@ -2673,7 +2673,7 @@ L_12a234:;
                                                 vu.hset(6, w1);
                                                 vu.hset(7, w2);
                                                 tick(8);
-                                                n108 = sub_00129830(n107, fr + 16, (uint32_t)w16, n19, n20, n21, n18, n104 + 8, n39 + 1, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                                n108 = sub_00129830(n107, fr + 16, (uint32_t)w16, n19, n20, n21, n18, n104 + 8, n39 + 1, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                                 w1 = vu.hget(6);
                                                 q7 = at<q128>(fr + 560);
                                                 if (n108 != 0)
@@ -2711,7 +2711,7 @@ L_12a234:;
                                         vu.hset(6, w1);
                                         vu.hset(7, w2);
                                         tick(8);
-                                        n111 = sub_00129830(n110, fr + 16, n22, n19, n20, n21, n18, n102 + 8, n39 + 1, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                        n111 = sub_00129830(n110, fr + 16, n22, n19, n20, n21, n18, n102 + 8, n39 + 1, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                         w1 = vu.hget(6);
                                         w2 = vu.hget(7);
                                         if (n111 != 0)
@@ -2745,7 +2745,7 @@ L_12a234:;
                                         vu.hset(6, w1);
                                         vu.hset(7, w2);
                                         tick(8);
-                                        n116 = sub_00129830(n115, fr + 16, 0, 0, 0, 0, 0, p12 + 8, n39 + 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
+                                        n116 = sub_00129830(n115, fr + 16, 0, 0, 0, 0, 0, p12 + 8, n39 + 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
                                         w1 = vu.hget(6);
                                         w2 = vu.hget(7);
                                         if (n116 != 0)
@@ -2791,7 +2791,7 @@ L_12ae64:;
                             vu.hset(6, w1);
                             vu.hset(7, w2);
                             tick(8);
-                            n194 = sub_00129830(n193, fr + 16, n22, n19, n20, n21, n18, n119, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                            n194 = sub_00129830(n193, fr + 16, n22, n19, n20, n21, n18, n119, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                             w1 = vu.hget(6);
                             w2 = vu.hget(7);
                             if (n194 != 0)
@@ -2845,7 +2845,7 @@ L_12ae8c:;
                                             vu.hset(6, w1);
                                             vu.hset(7, w2);
                                             tick(8);
-                                            n202 = sub_00129830(n201, fr + 16, (uint32_t)w21, n19, n20, n21, n18, n199 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                            n202 = sub_00129830(n201, fr + 16, (uint32_t)w21, n19, n20, n21, n18, n199 + 8, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                             w1 = vu.hget(6);
                                             q11 = at<q128>(fr + 560);
                                             if (n202 != 0)
@@ -2878,7 +2878,7 @@ L_12ae8c:;
                                     vu.hset(6, w1);
                                     vu.hset(7, w2);
                                     tick(8);
-                                    n205 = sub_00129830(n204, fr + 16, n22, n19, n20, n21, n18, n196, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                    n205 = sub_00129830(n204, fr + 16, n22, n19, n20, n21, n18, n196, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                     w1 = vu.hget(6);
                                     w2 = vu.hget(7);
                                     if (n205 != 0)
@@ -2901,7 +2901,7 @@ L_12af68:;
                                 vu.hset(6, w1);
                                 vu.hset(7, w2);
                                 tick(8);
-                                n208 = sub_00129830(n207, fr + 16, n22, n19, n20, n21, n18, n196, n39, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                                n208 = sub_00129830(n207, fr + 16, n22, n19, n20, n21, n18, n196, n39, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                                 w1 = vu.hget(6);
                                 w2 = vu.hget(7);
                                 if (n208 != 0)
@@ -2939,7 +2939,7 @@ L_129d6c:;
                             if (n210 == 0)
                             {
                                 n27 = n27 | 0x100u;
-                                n39 = slot::sub_0012B018(at<int32_t>(fr + 484), at<uint64_t>(fr + 504), n24, n27, fr + 464, fr + 476, n28, fr + 480, fr, x1, nd, 0x129e08u);
+                                n39 = slot::sub_0012B018(at<int32_t>(fr + 484), at<uint64_t>(fr + 504), n24, n27, fr + 464, fr + 476, n28, fr + 480, fr, xd, nd, 0x129e08u);
                                 w1 = vu.hget(6);
                                 w2 = vu.hget(7);
                                 if (n28 == 103 || n28 == 71)
@@ -3054,7 +3054,7 @@ L_129fe8:;
                     }
                     vu.hset(6, w1);
                     vu.hset(7, w2);
-                    n215 = slot::memchr_(n39, 0, n24, fr, x1, nd, 0x12a014u);
+                    n215 = slot::memchr_(n39, 0, n24, fr, xd, nd, 0x12a014u);
                     w1 = vu.hget(6);
                     w2 = vu.hget(7);
                     if (n215 == 0)
@@ -3095,7 +3095,7 @@ L_12afb4:;
             if (n23 != 0)
             {
                 tick(8);
-                n217 = sub_00129830(n216, fr + 16, n22, n19, n20, n21, n18, p4, n3, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr);
+                n217 = sub_00129830(n216, fr + 16, n22, n19, n20, n21, n18, p4, n3, x1, x2, x3, x4, x5, x6, x7, x8, fr);
                 w1 = vu.hget(6);
                 w2 = vu.hget(7);
                 if (n217 != 0)
@@ -3287,7 +3287,7 @@ int32_t vsprintf_r(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp, 
 }
 
 // __swsetup (0x12c0f8)
-int32_t __swsetup(gptr<S0953> p1, float x1, uint32_t sp)
+int32_t __swsetup(gptr<S0953> p1, uint32_t sp)
 {
     const uint32_t fr = sp - 16;
     const gptr<S0594> p2 = p1->p_0054;
@@ -3331,7 +3331,8 @@ int32_t __swsetup(gptr<S0953> p1, float x1, uint32_t sp)
                 else
                 {
                     uint32_t nd{};
-                    slot::_free_r(p1->p_0054, n6, fr, x1, nd, 0x12c17cu);
+                    float xd{};
+                    slot::_free_r(p1->p_0054, n6, fr, xd, nd, 0x12c17cu);
                     const int32_t n7 = p1->u16_000c;
                     p1->i32_0030 = 0;
                     n3 = n7;
@@ -3351,7 +3352,7 @@ int32_t __swsetup(gptr<S0953> p1, float x1, uint32_t sp)
         n9 = p1->u16_000c;
     else
     {
-        __smakebuf(p1, x1, fr);
+        __smakebuf(p1, fr);
         n9 = p1->u16_000c;
     }
     if ((n9 & 1) == 0)
@@ -4514,7 +4515,7 @@ void __sinit(gptr<S0995> p1)
 }
 
 // __sfvwrite (0x12e018)
-int32_t __sfvwrite(gptr<S0953> p1, gptr<S0954> p2, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, float x9, uint32_t sp)
+int32_t __sfvwrite(gptr<S0953> p1, gptr<S0954> p2, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
     const uint32_t fr = sp - 80;
     uint32_t n9{}, n15{}, p4{}, n17{}, n18{}, nd{}, n25{}, n33{}, p5{}, n35{}, n36{}, n37{}, n45{}, p6{}, n49{};
@@ -4527,7 +4528,7 @@ int32_t __sfvwrite(gptr<S0953> p1, gptr<S0954> p2, int32_t n1, int32_t n2, int32
     if ((n9 & 8) == 0 || p1->i32_0010 == 0)
     {
         tick(8);
-        n10 = __swsetup(p1, x1, fr);
+        n10 = __swsetup(p1, fr);
         if (n10 != 0)
             return -1;
         n9 = p1->u16_000c;
@@ -4608,7 +4609,7 @@ int32_t __sfvwrite(gptr<S0953> p1, gptr<S0954> p2, int32_t n1, int32_t n2, int32
                 }
                 else
                 {
-                    n23 = slot::dyn(p1->i32_0024, p1->i32_001c, n6, n22, n22, n18, n3, n4, n5, x2, x3, x4, x5, x6, x7, x8, x9, fr, xd, 0x12e344u);
+                    n23 = slot::dyn(p1->i32_0024, p1->i32_001c, n6, n22, n22, n18, n3, n4, n5, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, 0x12e344u);
                     if (n23 <= 0)
                     {
                         n25 = p1->u16_000c;
@@ -4692,7 +4693,7 @@ L_12e384:;
                 }
                 if (n33 >= n37)
                 {
-                    n39 = slot::dyn(p1->i32_0024, p1->i32_001c, n6, n37, n1, n2, n3, n4, n5, x2, x3, x4, x5, x6, x7, x8, x9, fr, xd, 0x12e1f8u);
+                    n39 = slot::dyn(p1->i32_0024, p1->i32_001c, n6, n37, n1, n2, n3, n4, n5, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, 0x12e1f8u);
                     if (n39 > 0)
                     {
                         n40 = p2->i32_0008;
@@ -4755,7 +4756,7 @@ L_12e238:;
             n48 = n49;
             n46 = p6 + 8;
         }
-        n50 = slot::dyn(p1->i32_0024, p1->i32_001c, n6, n47 != 0 ? n48 : 1024, n1, n2, n3, n4, n5, x2, x3, x4, x5, x6, x7, x8, x9, fr, xd, 0x12e0d8u);
+        n50 = slot::dyn(p1->i32_0024, p1->i32_001c, n6, n47 != 0 ? n48 : 1024, n1, n2, n3, n4, n5, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, 0x12e0d8u);
         if (n50 <= 0)
             break;
         n51 = p2->i32_0008 - n50;
@@ -4793,13 +4794,15 @@ int32_t _fwalk(gptr<S0594> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, i
             for (;;)
             {
                 tick(32);
-                if (at<int16_t>(p3 + 12) == 0)
+                const int32_t n14 = at<int16_t>(p3 + 12);
+                if (n14 == 0)
                     n8 = n12;
                 else
                 {
+                    slot::sreg(2, n14);
                     float xd{};
-                    const uint32_t n14 = slot::dyn(n1, p3, n10, n2, n3, n4, n5, n6, n7, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, 0x12e44cu);
-                    n8 = n12 | n14;
+                    const uint32_t n15 = slot::dyn(n1, p3, n10, n2, n3, n4, n5, n6, n7, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, 0x12e44cu);
+                    n8 = n12 | n15;
                 }
                 if (n13 - 1 < 0)
                     break;
@@ -4847,11 +4850,12 @@ int32_t localeconv()
 }
 
 // __smakebuf (0x12e578)
-float __smakebuf(gptr<S0953> p1, float x1, uint32_t sp)
+void __smakebuf(gptr<S0953> p1, uint32_t sp)
 {
     const uint32_t fr = sp - 144;
     uint32_t n1{}, n5{}, n6{}, n7{}, nd{}, n11{};
     int32_t n2{}, n3{}, n4{}, n8{}, n9{}, n10{}, n12{};
+    float xd{};
     gptr<S0594> p2{};
     n1 = p1->u16_000c;
     if ((n1 & 2) == 0)
@@ -4874,22 +4878,24 @@ float __smakebuf(gptr<S0953> p1, float x1, uint32_t sp)
                     if (p1->i32_0028 == g::a_0012fb28)
                     {
                         p1->i32_004c = 1024;
-                        n8 = n7 | 0x400u;
+                        n3 = n7 | 0x400u;
                         goto L_12e630;
                     }
                 }
-                n8 = n7 | 0x800u;
+                n3 = n7 | 0x800u;
 L_12e630:;
-                p1->i16_000c = n8;
-                n9 = (int32_t)((n6 ^ 0x2000u) == 0);
+                p1->i16_000c = n3;
+                n8 = (int32_t)((n6 ^ 0x2000u) == 0);
                 goto L_12e634;
             }
             n3 = p1->u16_000c | 0x800u;
         }
         p1->i16_000c = n3;
-        n9 = 0;
+        n8 = 0;
 L_12e634:;
-        n10 = slot::_malloc_r(p1->p_0054, 1024, fr, x1, nd, 0x12e640u);
+        n9 = p1->p_0054;
+        slot::sreg(2, n3);
+        n10 = slot::_malloc_r(n9, 1024, fr, xd, nd, 0x12e640u);
         n11 = p1->u16_000c;
         if (n10 != 0)
         {
@@ -4899,11 +4905,11 @@ L_12e634:;
             p1->i16_000c = n11 | 0x80u;
             p1->i32_0014 = 1024;
             p1->p_0000 = n10;
-            if (n9 != 0)
+            if (n8 != 0)
             {
                 n12 = isatty();
                 if (n12 == 0)
-                    return 0.0f;
+                    return;
                 p1->i16_000c = p1->u16_000c | 1;
             }
         }
@@ -4921,7 +4927,6 @@ L_12e634:;
         p1->i32_0010 = (uint32_t)p1 + 67;
         p1->p_0000 = (uint32_t)p1 + 67;
     }
-    return x1;
 }
 
 // _Balloc (0x12e7e8)
@@ -5802,33 +5807,37 @@ int32_t __submore(gptr<S0953> p1, uint32_t sp)
     if (n1 != (uint32_t)p1 + 64)
     {
         const int32_t n2 = p1->i32_0034;
-        const int32_t n3 = n2 << 1;
-        const int32_t n4 = slot::_realloc_r(p1->p_0054, n1, n3, fr, xd, nd, 0x130e10u);
-        if (n4 == 0)
+        const int32_t n3 = p1->p_0054;
+        const int32_t n4 = n2 << 1;
+        slot::sreg(2, (uint32_t)p1 + 64);
+        const int32_t n5 = slot::_realloc_r(n3, n1, n4, fr, xd, nd, 0x130e10u);
+        if (n5 == 0)
             return -1;
-        const int32_t n6 = n4 + n2;
-        lib::memcpy(n6, n4, n2);
-        p1->p_0000 = n6;
-        p1->i32_0034 = n3;
-        p1->i32_0030 = n4;
+        const int32_t n7 = n5 + n2;
+        lib::memcpy(n7, n5, n2);
+        p1->p_0000 = n7;
+        p1->i32_0034 = n4;
+        p1->i32_0030 = n5;
         return 0;
     }
-    const int32_t n7 = slot::_malloc_r(p1->p_0054, 1024, fr, xd, nd, 0x130db4u);
-    if (n7 == 0)
+    const int32_t n8 = p1->p_0054;
+    slot::sreg(2, (uint32_t)p1 + 64);
+    const int32_t n9 = slot::_malloc_r(n8, 1024, fr, xd, nd, 0x130db4u);
+    if (n9 == 0)
         return -1;
-    p1->i32_0030 = n7;
+    p1->i32_0030 = n9;
     p1->i32_0034 = 1024;
-    int32_t n8 = (uint32_t)p1 + 66;
-    uint32_t n9 = 2;
+    int32_t n10 = (uint32_t)p1 + 66;
+    uint32_t n11 = 2;
     for (;;)
     {
-        at<int8_t>(n7 + 1021 + n9) = at<uint8_t>(n8);
-        if ((int32_t)(n9 - 1) < 0)
+        at<int8_t>(n9 + 1021 + n11) = at<uint8_t>(n10);
+        if ((int32_t)(n11 - 1) < 0)
             break;
-        n8 -= 1;
-        n9 -= 1;
+        n10 -= 1;
+        n11 -= 1;
     }
-    p1->p_0000 = n7 + 1021;
+    p1->p_0000 = n9 + 1021;
     return 0;
 }
 
@@ -5837,8 +5846,8 @@ void ungetc(int32_t n1, gptr<S0953> p1, uint32_t sp)
 {
     const uint32_t fr = sp - 32;
     gptr<S0594> p2{};
-    int32_t n2{}, n3{}, n7{}, n9{}, n11{}, n12{};
-    uint32_t p3{}, n4{}, n5{}, n6{}, nd{}, n8{}, n10{};
+    int32_t n2{}, n3{}, n6{}, n8{}, n10{}, n12{}, n13{};
+    uint32_t p3{}, n4{}, n5{}, n7{}, nd{}, n9{}, n11{};
     float xd{};
     gptr<S0939> p4{}, p5{};
     if (n1 == -1)
@@ -5869,43 +5878,45 @@ void ungetc(int32_t n1, gptr<S0953> p1, uint32_t sp)
     {
         if ((n5 & 0x10u) == 0)
             return;
-        if ((n5 & 8) == 0)
-            n6 = p1->u16_000c;
+        n6 = n5 & 8;
+        if (n6 == 0)
+            n7 = p1->u16_000c;
         else
         {
-            n7 = slot::fflush(p1, fr, xd, nd, 0x130ee4u);
-            if (n7 != 0)
+            slot::sreg(2, n6);
+            n8 = slot::fflush(p1, fr, xd, nd, 0x130ee4u);
+            if (n8 != 0)
                 return;
-            n8 = p1->u16_000c;
+            n9 = p1->u16_000c;
             p1->i32_0008 = 0;
             p1->i32_0018 = 0;
-            p1->i16_000c = n8 & 0xfff7u;
-            n6 = p1->u16_000c;
+            p1->i16_000c = n9 & 0xfff7u;
+            n7 = p1->u16_000c;
         }
-        p1->i16_000c = n6 | 4;
+        p1->i16_000c = n7 | 4;
     }
-    n9 = (uint8_t)n1;
+    n10 = (uint8_t)n1;
     if (p1->i32_0030 == 0)
     {
-        n10 = p1->i32_0010;
+        n11 = p1->i32_0010;
         p4 = p1->p_0000;
-        if (n10 == 0)
-            n11 = p1->i32_0004;
+        if (n11 == 0)
+            n12 = p1->i32_0004;
         else
         {
-            n11 = p1->i32_0004;
-            if (n10 < (uint32_t)p4 && at<uint8_t>((uint32_t)p4 - 1) == n9)
+            n12 = p1->i32_0004;
+            if (n11 < (uint32_t)p4 && at<uint8_t>((uint32_t)p4 - 1) == n10)
             {
                 p1->p_0000 = (uint32_t)p4 - 1;
                 goto L_130f90;
             }
         }
-        p1->i32_003c = n11;
+        p1->i32_003c = n12;
         p1->i32_0038 = p4;
         p1->i32_0030 = (uint32_t)p1 + 64;
         p1->i32_0034 = 3;
         p1->p_0000 = (uint32_t)p1 + 66;
-        p1->i8_0042 = n9;
+        p1->i8_0042 = n10;
         p1->i32_0004 = 1;
         return;
     }
@@ -5913,16 +5924,16 @@ void ungetc(int32_t n1, gptr<S0953> p1, uint32_t sp)
         p5 = p1->p_0000;
     else
     {
-        n12 = __submore(p1, fr);
-        if (n12 != 0)
+        n13 = __submore(p1, fr);
+        if (n13 != 0)
             return;
         p5 = p1->p_0000;
     }
     p1->p_0000 = (uint32_t)p5 - 1;
-    at<int8_t>((uint32_t)p5 - 1) = n9;
-    n11 = p1->i32_0004;
+    at<int8_t>((uint32_t)p5 - 1) = n10;
+    n12 = p1->i32_0004;
 L_130f90:;
-    p1->i32_0004 = n11 + 1;
+    p1->i32_0004 = n12 + 1;
 }
 
 // _write_r (0x130fe8)
@@ -5974,6 +5985,7 @@ int32_t _fstat_r(gptr<S0594> p1, int32_t n1, int32_t n2, uint32_t sp)
 {
     const uint32_t fr = sp - 32;
     g::i32_0013a18c = 0;
+    slot::sreg(2, 1310720);
     uint32_t nd{};
     float xd{};
     const int32_t n3 = slot::fstat(n1, n2, fr, xd, nd, 0x131184u);
@@ -6107,7 +6119,7 @@ void iosCreateIdleThread(uint32_t sp)
     tick(8);
     const int32_t n1 = iosCreateThread(g::a_001ad270, 2082960, 4096, 125, fr);
     g::i32_001fd890 = n1;
-    iosStartThread(n1, 0, sp);
+    iosStartThread(n1, n1, 0, sp);
 }
 
 // iosGetClockSecond (0x1ad200)
@@ -6243,22 +6255,22 @@ float iosGetSecondFromTCount(uint64_t w1, uint64_t w2)
     const uint64_t w6 = w5 + (w5 << 2);
     const uint64_t w7 = w1 - ((w6 << 4) - w6 << 7);
     float x2{};
-    if ((int64_t)w3 < 0)
+    if ((int32_t)(uint32_t)w3 < 0)
     {
-        const float x1 = fin((float)(int64_t)(w3 & 1ull | w3 >> 1));
-        x2 = x1 + x1;
+        const float x1 = (float)(int64_t)(w3 & 1ull | w3 >> 1);
+        x2 = xadd(x1, x1);
     }
     else
         x2 = (float)(int64_t)w3;
     float x4{};
-    if ((int64_t)w7 < 0)
+    if ((int32_t)(uint32_t)w7 < 0)
     {
-        const float x3 = fin((float)(int64_t)(w7 & 1ull | w7 >> 1));
-        x4 = x3 + x3;
-        return fin(x2) + fin(x4) * 6.6666663e-09f;
+        const float x3 = (float)(int64_t)(w7 & 1ull | w7 >> 1);
+        x4 = xadd(x3, x3);
+        return xadd(x2, xmul(x4, 6.6666663e-09f));
     }
     x4 = (float)(int64_t)w7;
-    return fin(x2) + fin(x4) * 6.6666663e-09f;
+    return xadd(x2, xmul(x4, 6.6666663e-09f));
 }
 
 // iosDI (0x1ad6d0)
@@ -6427,14 +6439,14 @@ void lift_d1::sscanf_lift(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c,
 void sscanf_0x128b08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sscanf_lift(m, c, r); }
 void _strtol_r_0x1295c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1295c8u); e.sl(2, nb::_strtol_r(e.i(4), e.i(5), e.i(6), e.l(7), e.l(11), e.i(29))); }
 void strtol_0x129800(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x129800u); e.sl(2, nb::strtol_(e.i(4), e.i(5), e.l(6), e.l(11), e.i(29))); }
-void sub_00129830_0x129830(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x129830u); e.si(2, nb::sub_00129830(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(19), e.i(21), e.f(0), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void sub_00129830_0x129830(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x129830u); e.si(2, nb::sub_00129830(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(19), e.i(21), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void sub_00129878_0x129878(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x129878u); float r1; e.si(2, nb::sub_00129878(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
 void _vfprintf_r_0x1299a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1299a8u); e.si(2, nb::_vfprintf_r(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
 void sub_0012B1D8_0x12b1d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12b1d8u); e.si(2, nb::sub_0012B1D8(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void a6ad::ps2___sccl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12bf48u); e.si(2, nb::__sccl(e.i(4), e.i(5))); }
 void ps2___sccl_0x12bf48(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::ps2___sccl(m, c, r); }
 void vsprintf_r_0x12c0a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12c0a0u); float r1; e.si(2, nb::vsprintf_r(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
-void ps2___swsetup_0x12c0f8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12c0f8u); e.si(2, nb::__swsetup(e.i(4), e.f(0), e.i(29))); }
+void ps2___swsetup_0x12c0f8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12c0f8u); e.si(2, nb::__swsetup(e.i(4), e.i(29))); }
 void lift_d1::atof_lift(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12c208u); e.sl(2, nb::atof_(e.i(4), e.i(29))); }
 void atof_0x12c208(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::atof_lift(m, c, r); }
 void atol_0x12c220(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12c220u); e.sl(2, nb::atol_(e.i(4), e.l(11), e.i(29))); }
@@ -6448,7 +6460,7 @@ void _cleanup_r_0x12d9c0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 
 void _cleanup_0x12d9e0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12d9e0u); e.si(2, nb::_cleanup(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void lift_d1::ps2___sinit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12da00u); nb::__sinit(e.i(4)); }
 void ps2___sinit_0x12da00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___sinit(m, c, r); }
-void ps2___sfvwrite_0x12e018(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12e018u); e.si(2, nb::__sfvwrite(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(19), e.i(21), e.f(0), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void ps2___sfvwrite_0x12e018(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12e018u); e.si(2, nb::__sfvwrite(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(19), e.i(21), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void _fwalk_0x12e3f8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12e3f8u); e.si(2, nb::_fwalk(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void a6ad::_setlocale_r(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12e490u); e.si(2, nb::_setlocale_r(e.i(4), e.i(5), e.i(6))); }
 void _setlocale_r_0x12e490(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::_setlocale_r(m, c, r); }
@@ -6458,7 +6470,7 @@ void a6ad::setlocale(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12
 void setlocale_0x12e530(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::setlocale(m, c, r); }
 void a6ad::localeconv(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12e558u); e.si(2, nb::localeconv()); }
 void localeconv_0x12e558(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::localeconv(m, c, r); }
-void ps2___smakebuf_0x12e578(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12e578u); e.sf(0, nb::__smakebuf(e.i(4), e.f(0), e.i(29))); }
+void ps2___smakebuf_0x12e578(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12e578u); nb::__smakebuf(e.i(4), e.i(29)); }
 void lift_d1::ps2__Balloc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12e7e8u); e.si(2, nb::_Balloc(e.i(4), e.i(5), e.i(29))); }
 void ps2__Balloc_0x12e7e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2__Balloc(m, c, r); }
 void lift_d1::ps2__Bfree(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12e890u); nb::_Bfree(e.i(4), e.i(5)); }

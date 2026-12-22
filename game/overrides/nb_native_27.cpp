@@ -4,6 +4,179 @@
 
 namespace nb
 {
+// GAMEUTIL_get_sight_on_angle_vel_ratio_float (0x1342ba0)
+float GAMEUTIL_get_sight_on_angle_vel_ratio_float()
+{
+    const int32_t n1 = g::i32_01465618;
+    float x1{};
+    if (n1 == 8)
+        x1 = 1.0f;
+    else
+    {
+        if (n1 < 8)
+        {
+            const float x3 = GAMEUTIL_get_dist_ratio((float)n1, 0.0f, 8.0f);
+            x1 = GAMEUTIL_get_interp_value(1.0f, 0.5f, x3);
+            return x1;
+        }
+        const float x2 = GAMEUTIL_get_dist_ratio((float)n1, 8.0f, 15.0f);
+        x1 = GAMEUTIL_get_interp_value(2.0f, 1.0f, x2);
+    }
+    return x1;
+}
+
+// GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float (0x1342cd0)
+float GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float()
+{
+    const int32_t n1 = g::i32_01465624;
+    float x1{};
+    if (n1 == 8)
+        x1 = 1.0f;
+    else
+    {
+        if (n1 < 8)
+        {
+            const float x3 = GAMEUTIL_get_dist_ratio((float)n1, 0.0f, 8.0f);
+            x1 = GAMEUTIL_get_interp_value(1.0f, 0.5f, x3);
+            return x1;
+        }
+        const float x2 = GAMEUTIL_get_dist_ratio((float)n1, 8.0f, 15.0f);
+        x1 = GAMEUTIL_get_interp_value(2.0f, 1.0f, x2);
+    }
+    return x1;
+}
+
+// GAMEUTIL_get_first_obj (0x1342d80)
+int32_t GAMEUTIL_get_first_obj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float x1{};
+    const int32_t n8 = slot::isysGroupForFirst(n1, 0, n2, n3, n4, n5, n6, n7, fr, x1, nd, 0x1342d98u);
+    int32_t n9{}, n10{};
+    if (n8 == 0)
+    {
+        n9 = 0;
+        n10 = 0;
+    }
+    else
+    {
+        n9 = at<int32_t>(n8);
+        n10 = n9;
+    }
+    if (n9 == 0)
+    {
+        r_f0 = x1;
+        return n10;
+    }
+    slot::isysGroupForExit(n9, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1342db8u);
+    r_f0 = x1;
+    return n10;
+}
+
+// GAMEUTIL_get_camera_target_look_at_position (0x1342dd0)
+void GAMEUTIL_get_camera_target_look_at_position(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 32;
+    uint32_t nd{};
+    float x1{};
+    const uint32_t p1 = slot::GetScriptCharacterClass(n2, x1, nd, 0x1342df0u);
+    if (p1 == 0)
+    {
+        float xd{};
+        const uint32_t p2 = slot::GetLayoutClass(n2, fr, xd, nd, 0x1342e20u);
+        q128 q1 = at<q128>(at<int32_t>(p2 + 308));
+        at<q128>(n1) = q1;
+        vu.hset(2, q1.hi);
+        return;
+    }
+    GAMEUTIL_get_node_posi_by_id(n1, n2, at<int32_t>(p1 + 4592), x1, sp);
+}
+
+// GAMEUTIL_get_obj_from_stagelayout_sheet (0x1342e40)
+int32_t GAMEUTIL_get_obj_from_stagelayout_sheet(gptr<S6477> p1)
+{
+    const uint32_t n1 = p1->i32_0000;
+    const int32_t n2 = n1 & 0x3ffffu;
+    const uint32_t p2 = n2 == 0 ? uint32_t(0) : uint32_t(at<int32_t>((uint32_t)p1 - n2));
+    uint32_t p3{};
+    if (p2 == 0)
+    {
+        p3 = 0;
+        return at<int32_t>(p3 + 72);
+    }
+    if (p2 == g::i32_001e0ed4)
+    {
+        p3 = 0;
+        return at<int32_t>(p3 + 72);
+    }
+    p3 = at<int32_t>(p2 + 16) + (n1 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p2 + 8) + 12);
+    return at<int32_t>(p3 + 72);
+}
+
+// GAMEUTIL_get_object_scale (0x1342ea0)
+void GAMEUTIL_get_object_scale(gptr<S6478> p1, int32_t n1, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
+    uint64_t w2 = static_cast<uint64_t>(vu.hget(3));
+    const uint32_t fr = sp - 16;
+    uint32_t nd{}, p2{};
+    float xd{};
+    q128 q1{}, q2{};
+    if (n1 != 0)
+    {
+        p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x1342ec0u);
+        if (p2 != 0)
+        {
+            q1 = at<q128>(p2 + 144);
+            p1->q_0000 = q1;
+            w1 = q1.hi;
+            goto L_1342ee8;
+        }
+    }
+    q2 = g::q_001e0fe0;
+    p1->q_0000 = q2;
+    w2 = q2.hi;
+L_1342ee8:;
+    vu.hset(2, w1);
+    vu.hset(3, w2);
+}
+
+// GAMEUTIL_is_push_or_down_1p_button (0x1342ef8)
+int32_t GAMEUTIL_is_push_or_down_1p_button(int32_t n1, uint32_t n2)
+{
+    uint32_t n3{}, n4{};
+    if (n1 != 1)
+    {
+        if (n1 != 2)
+        {
+            if (n1 != 3)
+            {
+                if ((g::i32_0118d680 & 1 << (n2 & 0x1fu)) == 0)
+                    return 0;
+                return 1;
+            }
+            n3 = g::i32_0118d690;
+            n4 = 1 << (n2 & 0x1fu);
+        }
+        else
+        {
+            n3 = g::i32_0118d68c;
+            n4 = 1 << (n2 & 0x1fu);
+        }
+    }
+    else
+    {
+        n3 = g::i32_0118d688;
+        n4 = 1 << (n2 & 0x1fu);
+    }
+    if ((n3 & n4) != 0)
+        return 1;
+    return 0;
+}
+
 // GAMEUTIL_get_1p_left_analog_input (0x1342f80)
 float GAMEUTIL_get_1p_left_analog_input(int32_t n1, int32_t n2, uint32_t sp)
 {
@@ -250,7 +423,7 @@ void GAMEUTIL_get_add_cur_stage_ofst_position(gptr<S1105> p1, gptr<S1446> p2, ui
     uint32_t nd{};
     float xd{};
     const int32_t n2 = slot::get_camera_position(n1, xd, nd, 0x13433dcu);
-    GetStageCenter(fr, n2, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr);
+    GetStageCenter(fr, n2, fr);
     const float x1 = p2->f32_0004;
     const float x2 = p2->f32_0008;
     const float x3 = p2->f32_000c;
@@ -339,13 +512,13 @@ int32_t GAMEUTIL_get_weapon_release_position_of_player_obj(gptr<S3362> p1, int32
     const slot::Vu vu = slot::vufile();
     const uint32_t fr = sp - 32;
     uint32_t nd{}, p2{}, p3{};
-    float xd{};
+    float x1{}, xd{};
     int32_t n2{}, n3{};
     q128 q1{};
     uint64_t w1{};
     if (n1 != 0)
     {
-        p2 = slot::GetCharacterClass(n1, xd, nd, 0x13435a0u);
+        p2 = slot::GetCharacterClass(n1, x1, nd, 0x13435a0u);
         if (p2 != 0)
         {
             n2 = at<int16_t>(p2 + 880);
@@ -364,7 +537,7 @@ L_13435b8:;
         vu.hset(3, w1);
         return n3;
     }
-    GetMotionNodePos(p1, n1, 65536, 0, fr);
+    GetMotionNodePos(p1, n1, 65536, 0, x1, fr);
     w1 = vu.hget(3);
     n3 = 1;
     vu.hset(3, w1);
@@ -588,12 +761,12 @@ L_1343900:;
 }
 
 // GAMEUTIL_get_boss_obj (0x13439b0)
-int32_t GAMEUTIL_get_boss_obj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
+int32_t GAMEUTIL_get_boss_obj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp)
 {
     const uint32_t fr = sp - 16;
     uint32_t nd{};
-    float x1{};
-    const int32_t n7 = slot::isysGroupForFirst(g::a_01465908, 0, n1, n2, n3, n4, n5, n6, fr, x1, nd, 0x13439d0u);
+    float xd{};
+    const int32_t n7 = slot::isysGroupForFirst(g::a_01465908, 0, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x13439d0u);
     int32_t n8{}, n9{};
     if (n7 == 0)
     {
@@ -606,12 +779,8 @@ int32_t GAMEUTIL_get_boss_obj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, in
         n9 = n8;
     }
     if (n8 == 0)
-    {
-        r_f0 = x1;
         return n9;
-    }
-    slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x13439f0u);
-    r_f0 = x1;
+    slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13439f0u);
     return n9;
 }
 
@@ -1121,7 +1290,7 @@ float GAMEUTIL_doit_status_manager(gptr<S1105> p1, int32_t n1, int32_t n2, float
 }
 
 // gamecore_sub_013446C8 (0x13446c8)
-int32_t gamecore_sub_013446C8(gptr<S2687> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp)
+int32_t gamecore_sub_013446C8(gptr<S2687> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, float x1, uint32_t sp)
 {
     const slot::Vu vu = slot::vufile();
     const uint32_t fr = sp - 32;
@@ -1152,7 +1321,7 @@ int32_t gamecore_sub_013446C8(gptr<S2687> p1, int32_t n1, int32_t n2, int32_t n3
             const uint32_t p2 = slot::GetCharacterClass(n9, xd, nd, 0x1344734u);
             const int32_t n11 = slot::GetSkeletonFocusNode(at<int32_t>(p2 + 1872) + 20, fr, xd, nd, 0x1344740u);
             tick(8);
-            n12 = GAMEUTIL_get_node_posi_by_id(p1, n9, n11, fr);
+            n12 = GAMEUTIL_get_node_posi_by_id(p1, n9, n11, x1, fr);
             w1 = vu.hget(3);
             if (n12 == (int32_t)(0 < n10))
             {
@@ -1178,10 +1347,11 @@ void gamecore_sub_013447C0(int32_t n1, uint32_t sp)
     tick(8);
     const int32_t n3 = getDrawScreenHeight();
     uint32_t nd{};
-    float xd{};
-    const int32_t n4 = slot::create_cameraman(g::a_001e0c88, g::a_014658c4, g::a_0146587c, g::a_01465880, g::a_01465880, n2, n3, 0, 45.0f, fr, xd, nd, 0x1344818u);
+    float x1{};
+    const int32_t n4 = slot::create_cameraman(g::a_001e0c88, g::a_014658c4, g::a_0146587c, g::a_01465880, g::a_01465880, n2, n3, 0, 45.0f, fr, x1, nd, 0x1344818u);
     tick(8);
-    gcCreateScriptObj(g::a_013451c0, 0, g::a_001e0c88, 12288, 0, n1, fr, xd);
+    float xd{};
+    gcCreateScriptObj(g::a_013451c0, 0, g::a_001e0c88, 12288, 0, n1, x1, fr, xd);
     tick(8);
     init_cameraman_manager(0, 0, fr);
     tick(8);
@@ -1224,37 +1394,43 @@ int32_t gamecore_sub_01344B28(uint32_t sp, float &r_f0)
     tick(8);
     initSortDisplayObj(slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
     tick(8);
-    gcCreateScriptObj(g::a_01344f60, 0, g::a_001e0c88, 4096, 0, 9, fr, xd);
+    float x1{};
+    gcCreateScriptObj(g::a_01344f60, 0, g::a_001e0c88, 4096, 0, 9, slot::freg(0), fr, x1);
     tick(8);
-    gcCreateScriptObj(g::a_01350880, 0, g::a_001e0c88, 8192, 0, 1, fr, xd);
+    float x2{};
+    gcCreateScriptObj(g::a_01350880, 0, g::a_001e0c88, 8192, 0, 1, x1, fr, x2);
     tick(8);
-    gcCreateScriptObj(g::a_013679b8, 0, g::a_001e0c88, 16384, 0, 2, fr, xd);
+    gcCreateScriptObj(g::a_013679b8, 0, g::a_001e0c88, 16384, 0, 2, x2, fr, xd);
     tick(8);
     gamecore_sub_013447C0(7, fr);
     tick(8);
-    gcCreateScriptObj(g::a_01345390, 0, g::a_001e0c88, 8192, 0, 8, fr, xd);
+    gcCreateScriptObj(g::a_01345390, 0, g::a_001e0c88, 8192, 0, 8, slot::freg(0), fr, xd);
     tick(8);
     initdefaultaitask(fr);
     tick(8);
-    gcCreateScriptObj(g::a_0134a7f0, 0, g::a_001e0c88, 4096, 0, 7, fr, xd);
+    float x3{};
+    gcCreateScriptObj(g::a_0134a7f0, 0, g::a_001e0c88, 4096, 0, 7, slot::freg(0), fr, x3);
     tick(8);
-    gcCreateScriptObj(g::a_013450c8, 0, g::a_001e0c88, 4096, 0, 2, fr, xd);
+    float x4{};
+    gcCreateScriptObj(g::a_013450c8, 0, g::a_001e0c88, 4096, 0, 2, x3, fr, x4);
     tick(8);
-    gcCreateScriptObj(g::a_01345110, 0, g::a_001e0c88, 10240, 0, 8, fr, xd);
+    gcCreateScriptObj(g::a_01345110, 0, g::a_001e0c88, 10240, 0, 8, x4, fr, xd);
     tick(8);
     CreateStageManager(2, fr);
     tick(8);
     CreateStageBoundaryManager(8, fr);
     tick(8);
-    gcCreateScriptObj(g::a_01345310, 0, g::a_001e0c88, 4096, 0, 3, fr, xd);
+    float x5{};
+    gcCreateScriptObj(g::a_01345310, 0, g::a_001e0c88, 4096, 0, 3, slot::freg(0), fr, x5);
     tick(8);
-    gcCreateScriptObj(g::a_01345360, 0, g::a_001e0c88, 4096, 0, 5, fr, xd);
+    float x6{};
+    gcCreateScriptObj(g::a_01345360, 0, g::a_001e0c88, 4096, 0, 5, x5, fr, x6);
     tick(8);
-    gcCreateScriptObj(g::a_013f6250, 0, g::a_001e0c88, 8192, 0, 4, fr, xd);
+    gcCreateScriptObj(g::a_013f6250, 0, g::a_001e0c88, 8192, 0, 4, x6, fr, xd);
     tick(8);
     CreateBgmThread();
     tick(8);
-    gcCreateScriptObj(g::a_01345268, 0, g::a_001e0c88, 4096, 0, 1, fr, xd);
+    gcCreateScriptObj(g::a_01345268, 0, g::a_001e0c88, 4096, 0, 1, slot::freg(0), fr, xd);
     tick(8);
     scrDemoInit();
     tick(8);
@@ -1262,9 +1438,9 @@ int32_t gamecore_sub_01344B28(uint32_t sp, float &r_f0)
     tick(8);
     setHorsePathColiGroup(g::a_014658ac);
     tick(8);
-    float x1{};
-    const int32_t n2 = gcCreateScriptObj(g::a_013561f0, 0, g::a_001e0c88, 8192, 0, 1, fr, x1);
-    r_f0 = x1;
+    float x7{};
+    const int32_t n2 = gcCreateScriptObj(g::a_013561f0, 0, g::a_001e0c88, 8192, 0, 1, slot::freg(0), fr, x7);
+    r_f0 = x7;
     return n2;
 }
 
@@ -1403,14 +1579,12 @@ void nico_clothdrive(uint32_t sp)
 }
 
 // nico_individualClothOverSurfDetectFunc (0x1345098)
-int32_t nico_individualClothOverSurfDetectFunc(gptr<S6605> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp, float &r_f0)
+int32_t nico_individualClothOverSurfDetectFunc(gptr<S6605> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, uint32_t sp)
 {
     const uint32_t fr = sp - 96;
     const int32_t n6 = p1->p_000c->i32_0010;
     tick(8);
-    float x1{};
-    const uint32_t n7 = CheckUnderVariableXZSurface(fr, n6, n6, n1, n2, n3, n4, n5, fr, x1);
-    r_f0 = x1;
+    const uint32_t n7 = CheckUnderVariableXZSurface(fr, n6, n6, n1, n2, n3, n4, n5, fr);
     return (int32_t)(n7 == 0);
 }
 
@@ -1467,14 +1641,14 @@ void gamecore_sub_01345268(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32
     {
         tick(32);
         tick(8);
-        float xd{};
-        const int32_t n7 = GAMEUTIL_get_boss_obj(n1, n2, n3, n4, n5, n6, fr, xd);
+        const int32_t n7 = GAMEUTIL_get_boss_obj(n1, n2, n3, n4, n5, n6, fr);
         if (n7 == 0)
         {
             tick(8);
             GAMEUTIL_set_auto_get_flag_boss_interest_position(1);
         }
         uint32_t nd{};
+        float xd{};
         slot::scrRun(fr, xd, nd, 0x1345290u);
     }
 }
@@ -1586,7 +1760,7 @@ void gamecore_sub_01345390(uint32_t sp)
 float initgcchartest(uint32_t sp)
 {
     float x1{};
-    gcCreateScriptObj(g::a_01344b28, 0, g::i32_01465958, 65536, 0, 1, sp, x1);
+    gcCreateScriptObj(g::a_01344b28, 0, g::i32_01465958, 65536, 0, 1, slot::freg(0), sp, x1);
     return x1;
 }
 
@@ -1859,60 +2033,39 @@ uint64_t PauseGame(uint32_t n1, uint64_t w1)
     return gamecore_sub_01345980(w1);
 }
 
-// ChangeGameTimeScale (0x1345d00)
-uint64_t ChangeGameTimeScale(int32_t n1, uint64_t w1)
-{
-    g::i32_014657e8 = n1;
-    return gamecore_sub_01345980(w1);
-}
-
-// ChangeGameTimeScaleRatio (0x1345d20)
-void ChangeGameTimeScaleRatio(uint64_t w1, float x1)
-{
-    g::f32_014657ec = x1;
-    gamecore_sub_01345980(w1);
-}
-
-// gcCreateScriptObj (0x1345d78)
-int32_t gcCreateScriptObj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
-{
-    float x1{};
-    const int32_t n7 = createScriptObj(n1, n2, n3, n4, n5, n6, 0, 0, sp, x1);
-    r_f0 = x1;
-    return n7;
-}
-
-// _gcCreateChildScriptObj (0x1345d98)
-int32_t _gcCreateChildScriptObj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp, float &r_f0)
-{
-    float x1{};
-    const int32_t n8 = createScriptObj(n1, n2, n3, n4, n5, n6, n7, 0, sp, x1);
-    r_f0 = x1;
-    return n8;
-}
-
-// ChangeGameAnimeTimeScaleRatio (0x1345db8)
-uint64_t ChangeGameAnimeTimeScaleRatio(uint64_t w1, float x1, float x2)
-{
-    g::f32_014657f8 = x1;
-    g::f32_014657f4 = x2;
-    if (fin(x2) != 0.0f)
-        return 0x1460000ull;
-    const uint64_t w3 = g::u64_014657b0;
-    const uint64_t w4 = g::u64_01465798;
-    const uint64_t w5 = g::u64_01465650;
-    g::f32_014657f0 = x1;
-    g::u64_014657b0 = w4 + w3;
-    const uint64_t w6 = __muldi3(w5 << 8 >> 8, sx64(toint(fin(x1) * 256.0f)), w1);
-    g::u64_01465798 = 0ull;
-    const uint64_t w2 = w6 >> 8;
-    g::u64_014657a8 = w2;
-    return w2;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::GAMEUTIL_get_sight_on_angle_vel_ratio_float(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342ba0u); e.sf(0, nb::GAMEUTIL_get_sight_on_angle_vel_ratio_float()); }
+void GAMEUTIL_get_sight_on_angle_vel_ratio_float_0x1342ba0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_sight_on_angle_vel_ratio_float(m, c, r); }
+void a6ad::GAMEUTIL_set_game_camera_free_mode_reverse_cntrlLR(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342c50u); e.si(2, nb::GAMEUTIL_set_game_camera_free_mode_reverse_cntrlLR(e.i(4))); }
+void GAMEUTIL_set_game_camera_free_mode_reverse_cntrlLR_0x1342c50(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_set_game_camera_free_mode_reverse_cntrlLR(m, c, r); }
+void a6ad::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_int(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342c60u); e.si(2, nb::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_int()); }
+void GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_int_0x1342c60(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_int(m, c, r); }
+void lift_d1::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_bool(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342c70u); e.si(2, nb::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_bool()); }
+void GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_bool_0x1342c70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlLR_bool(m, c, r); }
+void a6ad::GAMEUTIL_set_game_camera_free_mode_reverse_cntrlUD(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342c80u); e.si(2, nb::GAMEUTIL_set_game_camera_free_mode_reverse_cntrlUD(e.i(4))); }
+void GAMEUTIL_set_game_camera_free_mode_reverse_cntrlUD_0x1342c80(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_set_game_camera_free_mode_reverse_cntrlUD(m, c, r); }
+void a6ad::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_int(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342c90u); e.si(2, nb::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_int()); }
+void GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_int_0x1342c90(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_int(m, c, r); }
+void lift_d1::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342ca0u); e.si(2, nb::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool()); }
+void GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool_0x1342ca0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_game_camera_free_mode_reverse_cntrlUD_bool(m, c, r); }
+void a6ad::GAMEUTIL_set_game_camera_free_mode_angle_vel_ratio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342cb0u); e.si(2, nb::GAMEUTIL_set_game_camera_free_mode_angle_vel_ratio(e.i(4))); }
+void GAMEUTIL_set_game_camera_free_mode_angle_vel_ratio_0x1342cb0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_set_game_camera_free_mode_angle_vel_ratio(m, c, r); }
+void a6ad::GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342cc0u); e.si(2, nb::GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int()); }
+void GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int_0x1342cc0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_int(m, c, r); }
+void lift_d1::GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342cd0u); e.sf(0, nb::GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float()); }
+void GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float_0x1342cd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_game_camera_free_mode_angle_vel_ratio_float(m, c, r); }
+void lift_d1::GAMEUTIL_get_first_obj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342d80u); float r1; e.si(2, nb::GAMEUTIL_get_first_obj(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void GAMEUTIL_get_first_obj_0x1342d80(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_first_obj(m, c, r); }
+void lift_d1::GAMEUTIL_get_camera_target_look_at_position(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342dd0u); nb::GAMEUTIL_get_camera_target_look_at_position(e.i(4), e.i(5), e.i(29)); }
+void GAMEUTIL_get_camera_target_look_at_position_0x1342dd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_camera_target_look_at_position(m, c, r); }
+void a6ad::GAMEUTIL_get_obj_from_stagelayout_sheet(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342e40u); e.si(2, nb::GAMEUTIL_get_obj_from_stagelayout_sheet(e.i(4))); }
+void GAMEUTIL_get_obj_from_stagelayout_sheet_0x1342e40(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_get_obj_from_stagelayout_sheet(m, c, r); }
+void lift_d1::GAMEUTIL_get_object_scale(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342ea0u); nb::GAMEUTIL_get_object_scale(e.i(4), e.i(5), e.i(29)); }
+void GAMEUTIL_get_object_scale_0x1342ea0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_object_scale(m, c, r); }
+void lift_d1::GAMEUTIL_is_push_or_down_1p_button(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342ef8u); e.si(2, nb::GAMEUTIL_is_push_or_down_1p_button(e.i(4), e.i(5))); }
+void GAMEUTIL_is_push_or_down_1p_button_0x1342ef8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_is_push_or_down_1p_button(m, c, r); }
 void lift_d1::GAMEUTIL_get_1p_left_analog_input(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342f80u); e.sf(0, nb::GAMEUTIL_get_1p_left_analog_input(e.i(4), e.i(5), e.i(29))); }
 void GAMEUTIL_get_1p_left_analog_input_0x1342f80(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_1p_left_analog_input(m, c, r); }
 void lift_d1::GAMEUTIL_get_1p_left_analog_input_extend(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1342fa8u); e.sf(0, nb::GAMEUTIL_get_1p_left_analog_input_extend(e.i(4), e.i(5), e.i(6), e.f(12), e.i(29))); }
@@ -1955,7 +2108,7 @@ void lift_d1::GAMEUTIL_is_horse_obj_contact_ground(uint8_t *, R5900Context *c, P
 void GAMEUTIL_is_horse_obj_contact_ground_0x13437f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_is_horse_obj_contact_ground(m, c, r); }
 void lift_d1::GAMEUTIL_get_horse_move_status(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13438b0u); e.si(2, nb::GAMEUTIL_get_horse_move_status(e.i(4), e.i(5))); }
 void GAMEUTIL_get_horse_move_status_0x13438b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_horse_move_status(m, c, r); }
-void lift_d1::GAMEUTIL_get_boss_obj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13439b0u); float r1; e.si(2, nb::GAMEUTIL_get_boss_obj(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::GAMEUTIL_get_boss_obj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13439b0u); e.si(2, nb::GAMEUTIL_get_boss_obj(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void GAMEUTIL_get_boss_obj_0x13439b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_boss_obj(m, c, r); }
 void lift_d1::GAMEUTIL_is_boss_obj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1343a08u); e.si(2, nb::GAMEUTIL_is_boss_obj(e.i(4), e.i(5), e.i(29))); }
 void GAMEUTIL_is_boss_obj_0x1343a08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_is_boss_obj(m, c, r); }
@@ -2053,7 +2206,7 @@ void lift_d1::getFreeModeRevControlUD(uint8_t *, R5900Context *c, PS2Runtime *) 
 void getFreeModeRevControlUD_0x13446a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFreeModeRevControlUD(m, c, r); }
 void lift_d1::getFreeModeRevAngleVelRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13446b8u); e.si(2, nb::getFreeModeRevAngleVelRatio()); }
 void getFreeModeRevAngleVelRatio_0x13446b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFreeModeRevAngleVelRatio(m, c, r); }
-void gamecore_sub_013446C8_0x13446c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13446c8u); e.si(2, nb::gamecore_sub_013446C8(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
+void gamecore_sub_013446C8_0x13446c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13446c8u); e.si(2, nb::gamecore_sub_013446C8(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.i(29))); }
 void lift_d1::gamecore_sub_013447C0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13447c0u); nb::gamecore_sub_013447C0(e.i(4), e.i(29)); }
 void gamecore_sub_013447C0_0x13447c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013447C0(m, c, r); }
 void lift_d1::gamecore_sub_01344B28(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344b28u); float r1; e.si(2, nb::gamecore_sub_01344B28(e.i(29), r1)); e.sf(0, r1); }
@@ -2066,7 +2219,7 @@ void nico_kimurateststart_0x1344ee8(uint8_t *m, R5900Context *c, PS2Runtime *r) 
 void lift_d1::gamecore_sub_01344F60(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344f60u); nb::gamecore_sub_01344F60(e.i(29)); }
 void gamecore_sub_01344F60_0x1344f60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01344F60(m, c, r); }
 void nico_clothdrive_0x1344ff8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1344ff8u); nb::nico_clothdrive(e.i(29)); }
-void lift_d1::nico_individualClothOverSurfDetectFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345098u); float r1; e.si(2, nb::nico_individualClothOverSurfDetectFunc(e.i(4), e.i(5), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::nico_individualClothOverSurfDetectFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345098u); e.si(2, nb::nico_individualClothOverSurfDetectFunc(e.i(4), e.i(5), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void nico_individualClothOverSurfDetectFunc_0x1345098(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::nico_individualClothOverSurfDetectFunc(m, c, r); }
 void lift_d1::gamecore_sub_013450C8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13450c8u); nb::gamecore_sub_013450C8(e.i(29)); }
 void gamecore_sub_013450C8_0x13450c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013450C8(m, c, r); }
@@ -2112,33 +2265,4 @@ void lift_d1::PauseGame(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0
 void PauseGame_0x1345cb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::PauseGame(m, c, r); }
 void lift_d1::ReleaseGame(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345ce0u); e.si(2, nb::ReleaseGame(e.i(4))); }
 void ReleaseGame_0x1345ce0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ReleaseGame(m, c, r); }
-void ChangeGameTimeScale_0x1345d00(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345d00u); e.sl(2, nb::ChangeGameTimeScale(e.i(4), e.l(9))); }
-void lift_d1::ChangeGameTimeScaleRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345d20u); nb::ChangeGameTimeScaleRatio(e.l(9), e.f(12)); }
-void ChangeGameTimeScaleRatio_0x1345d20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ChangeGameTimeScaleRatio(m, c, r); }
-void lift_d1::GetGameTimeScaleRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345d40u); e.sf(0, nb::GetGameTimeScaleRatio()); }
-void GetGameTimeScaleRatio_0x1345d40(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetGameTimeScaleRatio(m, c, r); }
-void a6ad::PauseAI(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345d50u); e.si(2, nb::PauseAI()); }
-void PauseAI_0x1345d50(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::PauseAI(m, c, r); }
-void a6ad::ReleaseAI(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345d60u); e.si(2, nb::ReleaseAI()); }
-void ReleaseAI_0x1345d60(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::ReleaseAI(m, c, r); }
-void a6ad::SwitchPadAct(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345d70u); nb::SwitchPadAct(); }
-void SwitchPadAct_0x1345d70(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SwitchPadAct(m, c, r); }
-void lift_d1::gcCreateScriptObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345d78u); float r1; e.si(2, nb::gcCreateScriptObj(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(29), r1)); e.sf(0, r1); }
-void gcCreateScriptObj_0x1345d78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gcCreateScriptObj(m, c, r); }
-void lift_d1::_gcCreateChildScriptObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345d98u); float r1; e.si(2, nb::_gcCreateChildScriptObj(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(11), e.i(29), r1)); e.sf(0, r1); }
-void _gcCreateChildScriptObj_0x1345d98(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::_gcCreateChildScriptObj(m, c, r); }
-void lift_d1::ChangeGameAnimeTimeScaleRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345db8u); e.sl(2, nb::ChangeGameAnimeTimeScaleRatio(e.l(9), e.f(12), e.f(13))); }
-void ChangeGameAnimeTimeScaleRatio_0x1345db8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ChangeGameAnimeTimeScaleRatio(m, c, r); }
-void lift_d1::GetCurrentGameAnimeTimeScaleRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345e38u); e.sf(0, nb::GetCurrentGameAnimeTimeScaleRatio()); }
-void GetCurrentGameAnimeTimeScaleRatio_0x1345e38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetCurrentGameAnimeTimeScaleRatio(m, c, r); }
-void lift_d1::GetGameAnimeTimeScaleRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345e48u); e.sf(0, nb::GetGameAnimeTimeScaleRatio()); }
-void GetGameAnimeTimeScaleRatio_0x1345e48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetGameAnimeTimeScaleRatio(m, c, r); }
-void lift_d1::GetPlayerControlButtonContext(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345e58u); e.si(2, nb::GetPlayerControlButtonContext()); }
-void GetPlayerControlButtonContext_0x1345e58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetPlayerControlButtonContext(m, c, r); }
-void a6ad::getGameAnimeTimeScaleRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345e68u); e.si(2, nb::getGameAnimeTimeScaleRatio()); }
-void getGameAnimeTimeScaleRatio_0x1345e68(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getGameAnimeTimeScaleRatio(m, c, r); }
-void lift_d1::RestoreDefaultGameAnimeTimeScaleRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345e78u); nb::RestoreDefaultGameAnimeTimeScaleRatio(); }
-void RestoreDefaultGameAnimeTimeScaleRatio_0x1345e78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::RestoreDefaultGameAnimeTimeScaleRatio(m, c, r); }
-void lift_d1::SetDefaultGameAnimeTimeScaleRatio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1345e90u); nb::SetDefaultGameAnimeTimeScaleRatio(e.f(12)); }
-void SetDefaultGameAnimeTimeScaleRatio_0x1345e90(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetDefaultGameAnimeTimeScaleRatio(m, c, r); }
 #endif

@@ -1029,7 +1029,7 @@ int32_t GAMEUTIL_is_inside(gptr<S2854> p1, gptr<S1839> p2, gptr<S1839> p3, float
 }
 
 // manager_sub_01082B58 (0x1082b58)
-int32_t manager_sub_01082B58(int32_t n1, int32_t n2, uint32_t sp)
+uint64_t manager_sub_01082B58(int32_t n1, int32_t n2, uint32_t sp)
 {
     const uint32_t fr = sp - 32;
     uint32_t nd{};
@@ -1039,10 +1039,10 @@ int32_t manager_sub_01082B58(int32_t n1, int32_t n2, uint32_t sp)
     {
         const int32_t n4 = slot::GetLayoutClass(n1, fr, xd, nd, 0x1082ba0u);
         if (n4 == 0)
-            return n4;
+            return sx64(n4);
         return SetLayoutClassRootQuaternion(n4, n2, sp);
     }
-    return SetCharacterClassRootQuaternionWithInterpolationGeometry(n3, n2, sp);
+    return sx64(SetCharacterClassRootQuaternionWithInterpolationGeometry(n3, n2, sp));
 }
 
 // manager_sub_01082BD8 (0x1082bd8)
@@ -2469,10 +2469,11 @@ int32_t bossDeathEffectBegin(float x1, uint32_t sp)
     int32_t n33 = g::i32_01186290;
     if (n33 == 0)
         return n33;
-    slot::iosDlPushLayer(8ull, w3, sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x1085910u);
+    slot::iosDlPushLayer(8ull, w3, slot::reg(9), slot::reg(10), slot::reg(11), x1, slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1085910u);
     const int32_t n34 = getDrawScreenWidth();
     const int32_t n35 = getDrawScreenHeight();
     texResetVRAMRequest(n34 * n35 + 86016 >> 6);
+    float x14{};
     if ((g::i32_01186290 & 1) != 0)
     {
         if (xlt(0.0f, x1))
@@ -2495,7 +2496,7 @@ int32_t bossDeathEffectBegin(float x1, uint32_t sp)
         slot::spriteNoTexFast(at<int32_t>(fr + 176), at<int32_t>(fr + 180), at<int32_t>(fr + 184), at<int32_t>(fr + 188), 0xffffffull, fr + 192, 1, fr, xd, nd, 0x1085a90u);
         slot::gsRegEnd(fr, xd, nd, 0x1085a98u);
         slot::glDisable(2, xd, nd, 0x1085aa0u);
-        glBegin(6, fr, xd);
+        glBegin(6, fr);
         lib::memset(fr + 176, 0, 16);
         at<float>(fr + 188) = 1.0f;
         lib::memset(fr + 192, 0, 16);
@@ -2527,7 +2528,9 @@ int32_t bossDeathEffectBegin(float x1, uint32_t sp)
         const float x12 = g::f32_01186298;
         float x13{};
         slot::iosGetSinf(0.0f, x13, nd, 0x1085b98u);
-        slot::glVertex2f(xadd(x5, xmul(xmul(x11, 256.0f), x12)), xadd(x4, xmul(xmul(x13, 256.0f), g::f32_01186298)), fr, xd, nd, 0x1085bb4u);
+        x1 = xadd(x5, xmul(xmul(x11, 256.0f), x12));
+        x14 = xadd(x4, xmul(xmul(x13, 256.0f), g::f32_01186298));
+        slot::glVertex2f(x1, x14, fr, xd, nd, 0x1085bb4u);
         slot::glEnd(fr, xd, nd, 0x1085bbcu);
         slot::glEnable(2, xd, nd, 0x1085bc4u);
     }
@@ -2563,7 +2566,7 @@ int32_t bossDeathEffectBegin(float x1, uint32_t sp)
         slot::spriteNoTexFast(0 - n54 << 3, 0 - n55 << 3, n54 << 4, n55 << 4, 0xffffffull, g::a_01186280, 0, fr, xd, nd, 0x1085df0u);
     }
     slot::gsRegEnd(fr, xd, nd, 0x1085df8u);
-    n33 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1085e00u);
+    n33 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x1, x14, slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1085e00u);
     return n33;
 }
 
@@ -3149,7 +3152,7 @@ void fsEffectCreateSetScript(int32_t n1, int32_t n2, uint32_t sp)
     const uint32_t fr = sp - 32;
     tick(8);
     float xd{};
-    const int32_t n3 = createScriptObj(g::a_010892e8, n2, g::a_001e0c88, 6144, 0, 8, n1, 0, fr, xd);
+    const int32_t n3 = createScriptObj(g::a_010892e8, n2, g::a_001e0c88, 6144, 0, 8, n1, 0, slot::freg(0), fr, xd);
     if (n3 == 0)
         return;
     tick(8);
@@ -3175,12 +3178,30 @@ void fsEffectCreateSetScriptSheetSeg(int32_t n1, gptr<S2997> p1, uint32_t sp)
         return;
     }
     tick(8);
-    const int32_t n5 = createScriptObj(g::a_010892e8, n4, g::a_001e0c88, 6144, 0, 8, n1, 0, fr, xd);
+    const int32_t n5 = createScriptObj(g::a_010892e8, n4, g::a_001e0c88, 6144, 0, 8, n1, 0, 0.0f, fr, xd);
     if (n5 != 0)
     {
         tick(8);
         SetScriptObjDeleteCallBackFunc(n5, g::a_01089288, n4, fr);
     }
+}
+
+// fsEffectCreateSetScriptWithPlayMode (0x1088cb0)
+void fsEffectCreateSetScriptWithPlayMode(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp)
+{
+    const uint32_t fr = sp - 48;
+    uint32_t nd{};
+    float x1{};
+    const uint32_t p1 = slot::iosMallocAlign(g::a_001e0c88, 8, 16, n3, n4, n5, n6, n7, fr, x1, nd, 0x1088cecu);
+    at<int32_t>(p1 + 4) = n3;
+    at<int32_t>(p1) = n2;
+    tick(8);
+    float xd{};
+    const int32_t n8 = createScriptObj(g::a_01089340, p1, g::a_001e0c88, 6144, 0, 8, n1, 0, x1, fr, xd);
+    if (n8 == 0)
+        return;
+    tick(8);
+    SetScriptObjDeleteCallBackFunc(n8, g::a_01089288, n2, fr);
 }
 
 // fsEffectManagerSetDemoParam (0x1088d60)
@@ -3706,7 +3727,7 @@ void a6ad::GAMEUTIL_set_inside_check_method(uint8_t *, R5900Context *c, PS2Runti
 void GAMEUTIL_set_inside_check_method_0x1082a80(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_set_inside_check_method(m, c, r); }
 void a6ad::GAMEUTIL_is_inside(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1082a90u); float r1; e.si(2, nb::GAMEUTIL_is_inside(e.i(4), e.i(5), e.i(6), e.f(12), e.f(13), e.i(29), r1)); e.sf(0, r1); }
 void GAMEUTIL_is_inside_0x1082a90(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::GAMEUTIL_is_inside(m, c, r); }
-void lift_d1::manager_sub_01082B58(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1082b58u); e.si(2, nb::manager_sub_01082B58(e.i(4), e.i(5), e.i(29))); }
+void lift_d1::manager_sub_01082B58(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1082b58u); e.sl(2, nb::manager_sub_01082B58(e.i(4), e.i(5), e.i(29))); }
 void manager_sub_01082B58_0x1082b58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01082B58(m, c, r); }
 void lift_d1::manager_sub_01082BD8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1082bd8u); e.sf(0, nb::manager_sub_01082BD8(e.f(12))); }
 void manager_sub_01082BD8_0x1082bd8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01082BD8(m, c, r); }
@@ -3851,6 +3872,8 @@ void lift_d1::fsEffectCreateSetScript(uint8_t *, R5900Context *c, PS2Runtime *) 
 void fsEffectCreateSetScript_0x1088b48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fsEffectCreateSetScript(m, c, r); }
 void lift_d1::fsEffectCreateSetScriptSheetSeg(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1088bc0u); nb::fsEffectCreateSetScriptSheetSeg(e.i(5), e.i(6), e.i(29)); }
 void fsEffectCreateSetScriptSheetSeg_0x1088bc0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fsEffectCreateSetScriptSheetSeg(m, c, r); }
+void lift_d1::fsEffectCreateSetScriptWithPlayMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1088cb0u); nb::fsEffectCreateSetScriptWithPlayMode(e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
+void fsEffectCreateSetScriptWithPlayMode_0x1088cb0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fsEffectCreateSetScriptWithPlayMode(m, c, r); }
 void lift_d1::fsEffectManagerSetDemoParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1088d60u); nb::fsEffectManagerSetDemoParam(e.i(4)); }
 void fsEffectManagerSetDemoParam_0x1088d60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::fsEffectManagerSetDemoParam(m, c, r); }
 void fsEffectReset_0x1088e38(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1088e38u); float r1; e.si(2, nb::fsEffectReset(e.i(29), r1)); e.sf(0, r1); }
@@ -3904,6 +3927,4 @@ void lift_d1::getFogColorR(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void getFogColorR_0x1089978(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFogColorR(m, c, r); }
 void lift_d1::getFogColorG(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089988u); e.si(2, nb::getFogColorG()); }
 void getFogColorG_0x1089988(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFogColorG(m, c, r); }
-void lift_d1::getFogColorB(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089998u); e.si(2, nb::getFogColorB()); }
-void getFogColorB_0x1089998(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFogColorB(m, c, r); }
 #endif
