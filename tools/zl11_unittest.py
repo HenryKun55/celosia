@@ -416,7 +416,20 @@ static uint8_t *where(uint8_t *rdram, uint32_t a, uint32_t n)
         return g_code + a;
     for (uint32_t i = 0; i < g_codeN; ++i)
         if (a - g_codeLo[i] < g_codeHi[i] - g_codeLo[i] && a + n <= g_codeHi[i])
+        {
+            // round ZL13c (docs/decomp_zl13.md): the dump's bytes when it holds any there (the code as the game's loader relocated it: the
+            // native's linked<> / linkjal<> read rdram directly, so the recompiled side must read the same words), the ELF's only where the
+            // dump holds zeros (ZL12's case: a window dumped before the module was loaded). CAM_doit_slope_cntrl / gamecore_sub_01412CB0 on
+            // the ride routes: the native compared GetCharacterClass(...)->+0x750 with the relocated words, the recompiled side with the
+            // ELF's placeholder 0x1b7b60, and GAMEUTIL_get_object_move_noise gave 0.3 against 1.0. NBUT_CODEDUMP=0: ZL12's reading.
+            static const bool dump = [] { const char *e = std::getenv("NBUT_CODEDUMP"); return !(e && e[0] == '0'); }();
+            uint8_t *r = rdram + (a & (kRam - 1u));
+            if (dump)
+                for (uint32_t k = 0; k < n; ++k)
+                    if (r[k])
+                        return r;
             return g_code + a;
+        }
     if (a - 0x70000000u < 0x4000u && a - 0x70000000u + n <= 0x4000u)
         return g_outAddr = g_outside++ ? g_outAddr : a, g_spr + (a - 0x70000000u);
     if (a - 0x10000000u < 0x3000000u)
