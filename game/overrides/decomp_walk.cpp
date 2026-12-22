@@ -65,7 +65,6 @@
 #include "runtime/ps2_diag.h"
 #include "sotc_worker.h"
 #include "lines67.h"
-#include "sotc_prof.h"
 #include "r1sort.h"
 #include "c2scene.h"
 #include "w1_disp.h"
@@ -76,7 +75,6 @@
 #include "t4_objects.h"
 #include "t4b_objects.h"
 #include "t4b_hooks.h" // (the writers' slot test)
-#include "t4c_check.h" // round T4c: the checks (SOTC_T4_CHECK / SOTC_T4B_CHECK)
 #include "pf6_split.h" // round PF6: the split walk, the draw half's lock journal
 #include "pf9_draw.h" // round PF9: the draw half's steps (the sampler), the round's switches
 
@@ -111,431 +109,6 @@ namespace decomp_isys
 #include <vector>
 #include <algorithm>
 
-// Round PF5 (SOTC_PF5_DRAWWRITES=<every n frames>): what the walk's draw half (the second list, the light pass, the draw loop) writes
-// in guest RAM. A sampled frame hashes every 4 KB page before and after the draw half and prints the changed pages as ranges; the
-// next sampled frame keeps a copy of those pages (up to 1 024) and prints the changed words as ranges.
-namespace pf5dw
-{
-    constexpr uint32_t kPage = 4096u, kPages = PS2_RAM_SIZE / kPage;
-    inline int every()
-    {
-        static const int n = [] { const char *e = ps2_diag::env("SOTC_PF5_DRAWWRITES"); return e ? std::atoi(e) : 0; }();
-        return n;
-    }
-    inline uint64_t pageHash(const uint8_t *p)
-    {
-        uint64_t h = 1469598103934665603ull;
-        const uint64_t *w = reinterpret_cast<const uint64_t *>(p);
-        for (uint32_t i = 0; i < kPage / 8u; ++i)
-            h = (h ^ w[i]) * 1099511628211ull;
-        return h;
-    }
-    std::vector<uint64_t> g_before;
-    std::vector<uint32_t> g_changed;          // the pages the last hashed sample saw change
-    std::vector<uint8_t> g_copy;              // their bytes before this sample's draw half
-    std::vector<uint32_t> g_copied;
-    bool g_active = false, g_bytes = false;
-    void begin(const uint8_t *rdram, uint64_t frame)
-    {
-        const int n = every();
-        g_active = n > 0 && frame % static_cast<uint64_t>(n) == 0u;
-        if (!g_active)
-            return;
-        g_bytes = !g_changed.empty();
-        if (g_bytes)
-        {
-            g_copied.assign(g_changed.begin(), g_changed.begin() + std::min<size_t>(g_changed.size(), 1024u));
-            g_copy.resize(g_copied.size() * kPage);
-            for (size_t i = 0; i < g_copied.size(); ++i)
-                std::memcpy(&g_copy[i * kPage], rdram + g_copied[i] * kPage, kPage);
-            return;
-        }
-        g_before.resize(kPages);
-        for (uint32_t i = 0; i < kPages; ++i)
-            g_before[i] = pageHash(rdram + i * kPage);
-    }
-    void end(const uint8_t *rdram, uint64_t frame)
-    {
-        if (!g_active)
-            return;
-        g_active = false;
-        if (g_bytes)
-        {
-            // word ranges (gaps under 16 bytes joined)
-            std::fprintf(stderr, "[pf5dw] frame %llu: words the draw half wrote (in %u pages):", (unsigned long long)frame, static_cast<unsigned>(g_copied.size()));
-            int shown = 0;
-            uint64_t total = 0;
-            for (size_t i = 0; i < g_copied.size(); ++i)
-            {
-                const uint32_t *a = reinterpret_cast<const uint32_t *>(&g_copy[i * kPage]);
-                const uint32_t *b = reinterpret_cast<const uint32_t *>(rdram + g_copied[i] * kPage);
-                int64_t from = -1, last = -1;
-                for (uint32_t w = 0; w <= kPage / 4u; ++w)
-                {
-                    const bool diff = w < kPage / 4u && a[w] != b[w];
-                    if (diff)
-                    {
-                        if (from >= 0 && static_cast<int64_t>(w) - last > 4)
-                        {
-                            total += static_cast<uint64_t>(last - from + 1) * 4u;
-                            if (shown++ < 80)
-                                std::fprintf(stderr, " %08x+%llx", g_copied[i] * kPage + static_cast<uint32_t>(from) * 4u, (unsigned long long)((last - from + 1) * 4));
-                            from = -1;
-                        }
-                        if (from < 0)
-                            from = w;
-                        last = w;
-                    }
-                    else if (w == kPage / 4u && from >= 0)
-                    {
-                        total += static_cast<uint64_t>(last - from + 1) * 4u;
-                        if (shown++ < 80)
-                            std::fprintf(stderr, " %08x+%llx", g_copied[i] * kPage + static_cast<uint32_t>(from) * 4u, (unsigned long long)((last - from + 1) * 4));
-                    }
-                }
-            }
-            std::fprintf(stderr, " | %d ranges, %llu bytes\n", shown, (unsigned long long)total);
-            g_changed.clear();
-            return;
-        }
-        g_changed.clear();
-        for (uint32_t i = 0; i < kPages; ++i)
-            if (pageHash(rdram + i * kPage) != g_before[i])
-                g_changed.push_back(i);
-        std::fprintf(stderr, "[pf5dw] frame %llu: %u pages changed by the draw half:", (unsigned long long)frame, static_cast<unsigned>(g_changed.size()));
-        for (size_t i = 0; i < g_changed.size();)
-        {
-            size_t j = i;
-            while (j + 1 < g_changed.size() && g_changed[j + 1] == g_changed[j] + 1u)
-                ++j;
-            std::fprintf(stderr, " %08x-%08x", g_changed[i] * kPage, (g_changed[j] + 1u) * kPage);
-            i = j + 1;
-        }
-        std::fprintf(stderr, "\n");
-    }
-}
-#include <string>
-#include <unordered_map>
-#include <map>
-#include "a9sweep.h"
-
-// Round PF6 (SOTC_PF6_ATTR=<every n frames>): every word the walk's draw half writes, named by who wrote it. Sampled frames
-// alternate: a hash frame (every 4 KB page hashed before and after the draw half: the pages it writes, kept as a union) and an
-// attribution frame (those pages copied at the draw half's start; at every label change, which is every guest call the walk and
-// its natives make (G::call / callNative) and every step of the draw half (the list copy, the light pass, each object's lock,
-// lights and draw callbacks), the pages compared with the copy and each changed word given to the label running then). A label
-// is (kind, call site, target) with the drawn object's record, layout record and geometry, so a word is printed as a field:
-// o+NNN (the object), r+NNN (its layout record), g+NNN (its geometry), p+NNNN (the instance packet, geometry +0xc), stk (the
-// walk's guest stack) or its address. `[pf6w] frame F <kind> site S target T words N: field xC ...` per label and frame.
-namespace pf6a
-{
-    constexpr uint32_t kPage = 4096u, kPages = PS2_RAM_SIZE / kPage;
-    inline int every()
-    {
-        static const int n = [] { const char *e = ps2_diag::env("SOTC_PF6_ATTR"); return e ? std::atoi(e) : 0; }();
-        return n;
-    }
-    struct Label
-    {
-        char kind;
-        uint32_t site, target, obj, rec, geo, pkt;
-    };
-    bool g_on = false;                 // an attribution frame's draw half is running, or SOTC_PF6_TIMES's timing
-    bool g_attr = false;               // ... the attribution's (the words compared at each label change)
-    // SOTC_PF6_TIMES=1: each label's own time (its callees' labels left out) in the draw half, summed by (kind, site, target),
-    // `[pf6x]` lines every 300 walks (us a walk).
-    bool g_timing = false;
-    uint64_t g_tLast = 0, g_timeWalks = 0;
-    std::map<std::tuple<char, uint32_t, uint32_t>, std::pair<uint64_t, uint64_t>> g_time;
-    inline bool timesOn()
-    {
-        static const bool v = [] { const char *e = ps2_diag::env("SOTC_PF6_TIMES"); return e && e[0] == '1'; }();
-        return v;
-    }
-    inline uint64_t nowUs()
-    {
-        return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
-    }
-    bool g_hashing = false;
-    uint64_t g_samples = 0, g_frame = 0;
-    uint32_t g_sp = 0;
-    const uint8_t *g_ram = nullptr;
-    std::vector<uint64_t> g_before;
-    std::vector<uint8_t> g_watch;      // the pages ever seen written by a draw half (1 = watched)
-    std::vector<uint32_t> g_list;      // the watched pages
-    std::vector<uint8_t> g_shadow;     // their bytes as last compared
-    std::vector<Label> g_stack;
-    struct Agg
-    {
-        uint64_t words = 0;
-        uint32_t cls[7] = {};
-        std::map<std::string, uint32_t> fields;
-    };
-    // A word's class: 0 the walk's guest stack, 1 the lock memory (the isys link pool and free list, the display list's
-    // groups and counters, an object's +8 / +0xc), 2 the display list's other words (its layer, the layer stack), 3 the isys
-    // lock words, 4 module data (below the heap), 5 the heap (objects' draw data), 6 other.
-    const char *const kClassNames[7] = {"stk", "lock", "dl", "isys", "module", "heap", "other"};
-    int classOf(const Label &l, uint32_t a)
-    {
-        if (a + 0x4000u >= g_sp && a < g_sp + 0x200u)
-            return 0;
-        if ((a >= 0x0021B900u && a < 0x0026D990u) || (a >= 0x002132F8u && a < 0x00213340u) ||
-            (l.obj && (a == l.obj + 8u || a == l.obj + 0xCu)))
-            return 1;
-        if ((a >= 0x002132D8u && a < 0x002132F8u) || (a >= 0x001E1000u && a < 0x001E1300u) || (a >= 0x0021B8E0u && a < 0x0021B900u))
-            return 2;
-        if (a >= 0x001E1300u && a < 0x001E1320u)
-            return 3;
-        if (a >= 0x01000000u && a < 0x01600000u)
-            return 4;
-        if (a >= 0x01600000u)
-            return 5;
-        return 6;
-    }
-    std::map<std::tuple<char, uint32_t, uint32_t>, Agg> g_agg;
-    inline uint64_t pageHash(const uint8_t *p)
-    {
-        uint64_t h = 1469598103934665603ull;
-        const uint64_t *w = reinterpret_cast<const uint64_t *>(p);
-        for (uint32_t i = 0; i < kPage / 8u; ++i)
-            h = (h ^ w[i]) * 1099511628211ull;
-        return h;
-    }
-    inline uint32_t rd32(uint32_t a)
-    {
-        uint32_t v = 0;
-        if (a && a < PS2_RAM_SIZE - 4u)
-            std::memcpy(&v, g_ram + a, 4);
-        return v;
-    }
-    std::string field(const Label &l, uint32_t a)
-    {
-        char b[32];
-        if (a + 0x4000u >= g_sp && a < g_sp + 0x200u)
-            return "stk";
-        if (l.obj && a >= l.obj && a < l.obj + 0x400u)
-            std::snprintf(b, sizeof b, "o+%03x", a - l.obj);
-        else if (l.rec && a >= l.rec && a < l.rec + 0x200u)
-            std::snprintf(b, sizeof b, "r+%03x", a - l.rec);
-        else if (l.geo && a >= l.geo && a < l.geo + 0x300u)
-            std::snprintf(b, sizeof b, "g+%03x", a - l.geo);
-        else if (l.pkt && a >= l.pkt && a < l.pkt + 0x4000u)
-            std::snprintf(b, sizeof b, "p+%04x", a - l.pkt);
-        else
-            std::snprintf(b, sizeof b, "%07x", a & ~0xFu);
-        return b;
-    }
-    // The pages compared with the copy: every changed word to the label on top.
-    void diff()
-    {
-        const Label &l = g_stack.empty() ? Label{'W', 0u, 0u, 0u, 0u, 0u, 0u} : g_stack.back();
-        Agg *agg = nullptr;
-        for (size_t i = 0; i < g_list.size(); ++i)
-        {
-            const uint8_t *now = g_ram + g_list[i] * kPage;
-            uint8_t *old = &g_shadow[i * kPage];
-            for (uint32_t c = 0; c < kPage; c += 64u)
-            {
-                if (std::memcmp(now + c, old + c, 64u) == 0)
-                    continue;
-                for (uint32_t w = c; w < c + 64u; w += 4u)
-                    if (std::memcmp(now + w, old + w, 4u) != 0)
-                    {
-                        if (!agg)
-                            agg = &g_agg[std::make_tuple(l.kind, l.site, l.target)];
-                        ++agg->words;
-                        ++agg->cls[classOf(l, g_list[i] * kPage + w)];
-                        ++agg->fields[field(l, g_list[i] * kPage + w)];
-                    }
-                std::memcpy(old + c, now + c, 64u);
-            }
-        }
-    }
-    // The time since the last label change to the label on top.
-    inline void tick(bool counted)
-    {
-        const uint64_t t = nowUs();
-        const Label &l = g_stack.empty() ? Label{'W', 0u, 0u, 0u, 0u, 0u, 0u} : g_stack.back();
-        auto &e = g_time[std::make_tuple(l.kind, l.site, l.target)];
-        e.first += t - g_tLast;
-        e.second += counted ? 1u : 0u;
-        g_tLast = t;
-    }
-    inline void push(char kind, uint32_t site, uint32_t target, uint32_t obj = 0u, uint32_t rec = 0u)
-    {
-        if (g_attr)
-            diff();
-        if (g_timing)
-            tick(false);
-        Label l{kind, site, target, obj, rec, 0u, 0u};
-        if (!obj && !g_stack.empty())
-        {
-            l.obj = g_stack.back().obj;
-            l.rec = g_stack.back().rec;
-        }
-        if (l.rec)
-        {
-            l.geo = rd32(l.rec + 0x144u);
-            l.pkt = rd32(l.geo + 0xCu);
-        }
-        g_stack.push_back(l);
-    }
-    inline void pop()
-    {
-        if (g_attr)
-            diff();
-        if (g_timing)
-            tick(true);
-        if (!g_stack.empty())
-            g_stack.pop_back();
-    }
-    struct Scope
-    {
-        bool on;
-        Scope(char kind, uint32_t site, uint32_t target, uint32_t obj = 0u, uint32_t rec = 0u) : on(g_on)
-        {
-            if (__builtin_expect(on, 0))
-                push(kind, site, target, obj, rec);
-        }
-        void close()
-        {
-            if (__builtin_expect(on, 0))
-            {
-                pop();
-                on = false;
-            }
-        }
-        ~Scope() { close(); }
-    };
-    void begin(const uint8_t *rdram, uint64_t frame, uint32_t sp)
-    {
-        const int n = every();
-        if (n <= 0 || frame % static_cast<uint64_t>(n) != 0u)
-        {
-            if (timesOn())
-            {
-                g_stack.clear();
-                g_timing = g_on = true;
-                g_tLast = nowUs();
-            }
-            return;
-        }
-        g_ram = rdram;
-        g_frame = frame;
-        g_sp = sp;
-        if (g_watch.empty())
-            g_watch.assign(kPages, 0u);
-        g_hashing = (g_samples++ % 2u) == 0u || g_list.empty();
-        if (g_hashing)
-        {
-            g_before.resize(kPages);
-            for (uint32_t i = 0; i < kPages; ++i)
-                g_before[i] = pageHash(rdram + i * kPage);
-            return;
-        }
-        g_shadow.resize(g_list.size() * kPage);
-        for (size_t i = 0; i < g_list.size(); ++i)
-            std::memcpy(&g_shadow[i * kPage], rdram + g_list[i] * kPage, kPage);
-        g_stack.clear();
-        g_agg.clear();
-        g_on = g_attr = true;
-    }
-    void end(const uint8_t *rdram)
-    {
-        if (g_timing)
-        {
-            tick(false);
-            g_timing = g_on = false;
-            g_stack.clear();
-            if (++g_timeWalks % 300u == 0u)
-            {
-                std::vector<std::pair<uint64_t, std::tuple<char, uint32_t, uint32_t>>> v;
-                uint64_t all = 0;
-                for (const auto &kv : g_time)
-                {
-                    v.emplace_back(kv.second.first, kv.first);
-                    all += kv.second.first;
-                }
-                std::sort(v.begin(), v.end(), [](const auto &x, const auto &y) { return x.first > y.first; });
-                std::string line;
-                char b[80];
-                for (size_t i = 0; i < v.size() && i < 24u; ++i)
-                {
-                    std::snprintf(b, sizeof b, " %c%08x/%08x %.0f x%.1f", std::get<0>(v[i].second), std::get<1>(v[i].second), std::get<2>(v[i].second),
-                                  v[i].first / 300.0, g_time[v[i].second].second / 300.0);
-                    line += b;
-                }
-                std::fprintf(stderr, "[pf6x] frame %llu: draw half %.0f us a walk (self time by label, us, calls):%s\n",
-                             (unsigned long long)sotc_decomp::g_gameFrame, all / 300.0, line.c_str());
-                g_time.clear();
-            }
-            return;
-        }
-        if (g_hashing)
-        {
-            g_hashing = false;
-            uint32_t added = 0u, changed = 0u;
-            for (uint32_t i = 0; i < kPages; ++i)
-                if (pageHash(rdram + i * kPage) != g_before[i])
-                {
-                    ++changed;
-                    if (!g_watch[i] && g_list.size() < 2048u)
-                    {
-                        g_watch[i] = 1u;
-                        g_list.push_back(i);
-                        ++added;
-                    }
-                }
-            std::fprintf(stderr, "[pf6w] frame %llu: hash: %u pages changed, %u new, %u watched\n", (unsigned long long)g_frame, changed, added,
-                         static_cast<unsigned>(g_list.size()));
-            return;
-        }
-        if (!g_on)
-            return;
-        g_stack.clear();
-        diff();
-        g_on = g_attr = false;
-        uint64_t total = 0;
-        for (const auto &kv : g_agg)
-            total += kv.second.words;
-        std::fprintf(stderr, "[pf6w] frame %llu: attribution: %llu words in %u watched pages, %u labels\n", (unsigned long long)g_frame,
-                     (unsigned long long)total, static_cast<unsigned>(g_list.size()), static_cast<unsigned>(g_agg.size()));
-        for (const auto &kv : g_agg)
-        {
-            std::vector<std::pair<uint32_t, std::string>> f;
-            for (const auto &x : kv.second.fields)
-                f.emplace_back(x.second, x.first);
-            std::sort(f.begin(), f.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
-            std::string line = " |";
-            char b[64];
-            uint32_t rest = 0u;
-            for (int c = 0; c < 7; ++c)
-                if (kv.second.cls[c])
-                {
-                    std::snprintf(b, sizeof b, " %s=%u", kClassNames[c], kv.second.cls[c]);
-                    line += b;
-                }
-            line += " |";
-            for (size_t i = 0; i < f.size(); ++i)
-            {
-                if (i < 24u)
-                {
-                    std::snprintf(b, sizeof b, " %s x%u", f[i].second.c_str(), f[i].first);
-                    line += b;
-                }
-                else
-                    rest += f[i].first;
-            }
-            if (rest)
-            {
-                std::snprintf(b, sizeof b, " (+%u more)", rest);
-                line += b;
-            }
-            std::fprintf(stderr, "[pf6w] frame %llu %c site %08x target %08x words %llu:%s\n", (unsigned long long)g_frame, std::get<0>(kv.first),
-                         std::get<1>(kv.first), std::get<2>(kv.first), (unsigned long long)kv.second.words, line.c_str());
-        }
-    }
-}
 
 namespace layout_clip
 {
@@ -601,62 +174,67 @@ namespace decomp_walk
             return v;
         }
         int32_t s32(uint32_t a) const { return static_cast<int32_t>(u32(a)); }
-        int8_t s8(uint32_t a) const { return static_cast<int8_t>(*p(a)); }
         uint8_t u8(uint32_t a) const { return *p(a); }
-        int16_t s16(uint32_t a) const
-        {
-            int16_t v;
-            std::memcpy(&v, p(a), 2);
-            return v;
-        }
-        uint64_t u64(uint32_t a) const
-        {
-            uint64_t v;
-            std::memcpy(&v, p(a), 8);
-            return v;
-        }
         float f32(uint32_t a) const
         {
             float v;
             std::memcpy(&v, p(a), 4);
             return v;
         }
-        __m128 q(uint32_t a) const
+        // Round NB46: a whole record (its fields read together; word by word, each address masked as the field reads
+        // were, when it would run past the end of main RAM).
+        template <class T>
+        T at(uint32_t a) const
         {
-            __m128 v;
-            std::memcpy(&v, p(a & ~0xFu), 16);
+            static_assert(sizeof(T) % 4u == 0u, "records are whole words");
+            T v;
+            if (__builtin_expect(a <= PS2_RAM_SIZE - sizeof(T), 1))
+            {
+                std::memcpy(&v, p(a), sizeof(T));
+                return v;
+            }
+            uint8_t b[sizeof(T)];
+            for (uint32_t i = 0; i < sizeof(T); i += 4u)
+                std::memcpy(b + i, p(a + i), 4);
+            std::memcpy(&v, b, sizeof(T));
             return v;
         }
-        __m128i qi(uint32_t a) const
+        uint64_t READu64(uint32_t a) const
         {
-            __m128i v;
-            std::memcpy(&v, p(a & ~0xFu), 16);
+            uint64_t v;
+            std::memcpy(&v, p(a), 8);
             return v;
         }
         void put32(uint32_t a, uint32_t v) const { std::memcpy(p(a), &v, 4); }
-        void put8(uint32_t a, uint8_t v) const { *p(a) = v; }
-        void put64(uint32_t a, uint64_t v) const { std::memcpy(p(a), &v, 8); }
-        void putf(uint32_t a, float v) const { std::memcpy(p(a), &v, 4); }
-        void putq(uint32_t a, __m128 v) const { std::memcpy(p(a & ~0xFu), &v, 16); }
-        void putqi(uint32_t a, __m128i v) const { std::memcpy(p(a & ~0xFu), &v, 16); }
+        void WRITEu8(uint32_t a, uint8_t v) const { *p(a) = v; }
+        void WRITEu64(uint32_t a, uint64_t v) const { std::memcpy(p(a), &v, 8); }
+        void WRITEf32(uint32_t a, float v) const { std::memcpy(p(a), &v, 4); }
     };
 
-    // VU0 helpers, as the generated code spells the macro instructions.
-    const __m128 kAll = _mm_castsi128_ps(_mm_set1_epi32(-1)), kXyz = _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1)),
-                 kX = _mm_castsi128_ps(_mm_set_epi32(0, 0, 0, -1)), kY = _mm_castsi128_ps(_mm_set_epi32(0, 0, -1, 0)),
-                 kZ = _mm_castsi128_ps(_mm_set_epi32(0, -1, 0, 0)), kW = _mm_castsi128_ps(_mm_set_epi32(-1, 0, 0, 0));
-    template <int L>
-    inline __m128 lane(__m128 v) { return _mm_shuffle_ps(v, v, _MM_SHUFFLE(L, L, L, L)); }
-    inline __m128 sel(__m128 old, __m128 v, __m128 mask) { return _mm_blendv_ps(old, v, mask); }
-
-    // vmulax / vmadday / vmaddaz / vmaddw.xyzw: c0..c3 weighted by v's x, y, z, w (acc: the third sum).
-    inline __m128 apply(const __m128 c[4], __m128 v, __m128 &acc)
+    // Round NB46: the records the walk's helpers read whole.
+    // The display's sort list (decomp_sortlist.cpp): +0 the bucket array, +4 its count, +8 the key scale, +0xc the order
+    // (1: reversed), +0x10 the scan's bucket index.
+    struct SortList
     {
-        acc = PS2_VMUL(c[0], lane<0>(v));
-        acc = PS2_VADD(acc, PS2_VMUL(c[1], lane<1>(v)));
-        acc = PS2_VADD(acc, PS2_VMUL(c[2], lane<2>(v)));
-        return PS2_VADD(acc, PS2_VMUL(c[3], lane<3>(v)));
-    }
+        uint32_t buckets;
+        int32_t count;
+        float scale;
+        int32_t order;
+        int32_t index;
+    };
+    // An isys group entry (24 bytes at kEntries + index * 24; its first 16 here): +0 the object, +0xc nonzero while
+    // the entry is being deleted, +0xe the next entry's index (0: the chain's end).
+    struct GroupEntry
+    {
+        uint32_t object, w4, w8;
+        uint8_t deleting, bD;
+        uint16_t next;
+    };
+    // A layout object's +8 word: its type, the group iterations holding it, its flags (bit 0: hidden).
+    struct ObjectTag
+    {
+        uint8_t type, iterations, flags, bB;
+    };
 
     // Runs recompiled code until it returns to ra with sp (a fallback, or a
     // guest call): what sotc_decomp::callGuest does, from any pc.
@@ -672,16 +250,6 @@ namespace decomp_walk
         }
     }
 
-    // A function's recompiled code from its entry, run to its return (the
-    // registers as at the entry): the rare cases of a native called straight
-    // from another native.
-    void fallback(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t address)
-    {
-        const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
-        ctx->pc = address;
-        runToReturn(rdram, ctx, runtime, sotc_decomp::recompiled(address), ra, sp);
-    }
-
     struct G
     {
         uint8_t *rdram;
@@ -695,7 +263,6 @@ namespace decomp_walk
         // A jal / jalr at `site`: the callee from the frame at sp, run to its return.
         void call(uint32_t target, uint32_t site, uint32_t sp) const
         {
-            const pf6a::Scope pf6('c', site, target); // round PF6 (SOTC_PF6_ATTR)
             sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, sp);
         }
         // A jal into the boot ELF (relocated: its target read from the code).
@@ -707,7 +274,6 @@ namespace decomp_walk
         {
             if (runtime->guestFunctionAt(target) != fn)
                 return call(target, site, sp);
-            const pf6a::Scope pf6('n', site, target); // round PF6 (SOTC_PF6_ATTR)
             SET_GPR_U32(ctx, 31, site + 8u);
             SET_GPR_U32(ctx, 29, sp);
             ctx->pc = target;
@@ -815,50 +381,50 @@ namespace decomp_walk
     }
     void clearSortList(const Ram m, uint32_t list)
     {
-        if (sort140::AliasU32 *w = sort140::words(m, list, m.u32(list), m.s32(list + 4u)))
+        const SortList h = m.at<SortList>(list);
+        if (sort140::AliasU32 *w = sort140::words(m, list, h.buckets, h.count))
         {
             // (stores in the loop, not memset: Vita3K's sceClibMemset is an HLE call)
-            const int32_t count = m.s32(list + 4u);
             int32_t i = 0;
             uint8_t *b = reinterpret_cast<uint8_t *>(const_cast<uint32_t *>(w));
             const __m128i zero = _mm_setzero_si128();
-            for (; i + 8 <= count; i += 8)
+            for (; i + 8 <= h.count; i += 8)
             {
                 _mm_storeu_si128(reinterpret_cast<__m128i *>(b + i * 4), zero);
                 _mm_storeu_si128(reinterpret_cast<__m128i *>(b + i * 4 + 16), zero);
             }
-            for (; i < count; ++i)
+            for (; i < h.count; ++i)
                 w[i] = 0u;
             m.put32(list + 0x10u, 0u);
             return;
         }
-        if (0 < m.s32(list + 4u))
+        // (the array may hold the list's own words: the count and the array read again after each store, as the original)
+        if (0 < h.count)
             for (int32_t i = 0; i < m.s32(list + 4u); ++i)
                 m.put32(m.u32(list) + static_cast<uint32_t>(i) * 4u, 0u);
         m.put32(list + 0x10u, 0u);
     }
     uint32_t firstSortObj(const Ram m, uint32_t list)
     {
-        const int32_t count = m.s32(list + 4u);
-        if (count <= 0)
+        const SortList h = m.at<SortList>(list);
+        if (h.count <= 0)
             return 0u;
         m.put32(list + 0x10u, 0u);
-        const uint32_t buckets = m.u32(list);
-        if (const sort140::AliasU32 *w = sort140::words(m, list, buckets, count))
+        if (const sort140::AliasU32 *w = sort140::words(m, list, h.buckets, h.count))
         {
             // The original stores each index it moves to: the bucket found, or count - 1 (none past 0).
-            const int32_t i = sort140::scan(w, 0, count);
+            const int32_t i = sort140::scan(w, 0, h.count);
             if (i != 0)
-                m.put32(list + 0x10u, static_cast<uint32_t>(i < count ? i : count - 1));
-            return i < count ? w[i] : 0u;
+                m.put32(list + 0x10u, static_cast<uint32_t>(i < h.count ? i : h.count - 1));
+            return i < h.count ? w[i] : 0u;
         }
-        uint32_t result = m.u32(buckets);
+        uint32_t result = m.u32(h.buckets);
         for (int32_t index = 1; result == 0u; ++index)
         {
-            if (!(index < count))
+            if (!(index < h.count))
                 return 0u;
             m.put32(list + 0x10u, static_cast<uint32_t>(index));
-            result = m.u32(buckets + static_cast<uint32_t>(index) * 4u);
+            result = m.u32(h.buckets + static_cast<uint32_t>(index) * 4u);
         }
         return result;
     }
@@ -869,23 +435,22 @@ namespace decomp_walk
         uint32_t result = m.u32(current + 8u);
         if (result != 0u)
             return result;
-        const int32_t count = m.s32(list + 4u);
-        const uint32_t buckets = m.u32(list);
-        int32_t index = m.s32(list + 0x10u);
-        if (index >= -1 && index < count)
-            if (const sort140::AliasU32 *w = sort140::words(m, list, buckets, count))
+        const SortList h = m.at<SortList>(list);
+        int32_t index = h.index;
+        if (index >= -1 && index < h.count)
+            if (const sort140::AliasU32 *w = sort140::words(m, list, h.buckets, h.count))
             {
-                index = sort140::scan(w, index + 1, count);
-                result = index < count ? w[index] : 0u;
+                index = sort140::scan(w, index + 1, h.count);
+                result = index < h.count ? w[index] : 0u;
                 m.put32(list + 0x10u, static_cast<uint32_t>(index));
                 return result;
             }
         for (;;)
         {
             ++index;
-            if (index == count)
+            if (index == h.count)
                 break;
-            result = m.u32(buckets + static_cast<uint32_t>(index) * 4u);
+            result = m.u32(h.buckets + static_cast<uint32_t>(index) * 4u);
             if (result != 0u)
                 break;
         }
@@ -901,8 +466,8 @@ namespace decomp_walk
     {
         if (!Ram::ok(entry, 0x10u))
             return false;
-        const uint32_t current = m.u32(entry);
-        uint32_t index = static_cast<uint16_t>(m.u32(entry + 0xCu) >> 16);
+        const GroupEntry cur = m.at<GroupEntry>(entry);
+        uint32_t index = cur.next;
         for (uint32_t steps = 0;; ++steps)
         {
             if (index == 0u)
@@ -913,21 +478,17 @@ namespace decomp_walk
             const uint32_t e = kEntries + index * 24u;
             if (!Ram::ok(e, 0x10u) || steps > 0x10000u)
                 return false;
-            if (m.u8(e + 0xCu) != 0u)
-            {
-                index = static_cast<uint16_t>(m.u32(e + 0xCu) >> 16);
+            const GroupEntry g = m.at<GroupEntry>(e);
+            index = g.next;
+            if (g.deleting != 0u)
                 continue;
-            }
-            const uint32_t object = m.u32(e);
-            if (!Ram::ok(object, 0xCu) || !Ram::ok(current, 0xAu))
+            if (!Ram::ok(g.object, 0xCu) || !Ram::ok(cur.object, 0xAu))
                 return false;
-            if ((m.u8(object + 0xAu) & 1u) != 0u)
-            {
-                index = static_cast<uint16_t>(m.u32(e + 0xCu) >> 16);
+            if ((m.at<ObjectTag>(g.object + 8u).flags & 1u) != 0u)
                 continue;
-            }
-            m.put8(current + 9u, static_cast<uint8_t>(m.u8(current + 9u) - 1u));
-            m.put8(object + 9u, static_cast<uint8_t>(m.u8(object + 9u) + 1u));
+            // (one object can be both: the second count read after the first store)
+            m.WRITEu8(cur.object + 9u, static_cast<uint8_t>(m.u8(cur.object + 9u) - 1u));
+            m.WRITEu8(g.object + 9u, static_cast<uint8_t>(m.u8(g.object + 9u) + 1u));
             result = e;
             return true;
         }
@@ -1042,65 +603,6 @@ namespace decomp_walk
     };
 
 
-    // ---- Round 79's measurement (SOTC_WALK79_LOG=1): the walk's time by step and callee ----
-    namespace wprof
-    {
-        A9S_HOIST(bool, a9s_decomp_walk_v_599, ps2_diag::env("SOTC_WALK79_LOG") && std::atoi(ps2_diag::env("SOTC_WALK79_LOG")) != 0); // round A9 sweep (a9sweep.h)
-        inline bool on()
-        {
-            return A9S_VAL(::a9sweep::on(), a9s_decomp_walk_v_599, bool, ps2_diag::env("SOTC_WALK79_LOG") && std::atoi(ps2_diag::env("SOTC_WALK79_LOG")) != 0);
-        }
-        struct Slot
-        {
-            char kind;
-            uint32_t target;
-            uint64_t t, n;
-        };
-        static Slot g_slots[256];
-        static int g_used = 0;
-        static uint64_t g_phase[8], g_cnt[8], g_frames = 0;
-        inline void add(char kind, uint32_t target, uint64_t dt)
-        {
-            for (int i = 0; i < g_used; ++i)
-                if (g_slots[i].kind == kind && g_slots[i].target == target)
-                {
-                    g_slots[i].t += dt;
-                    ++g_slots[i].n;
-                    return;
-                }
-            if (g_used < 256)
-                g_slots[g_used++] = {kind, target, dt, 1u};
-        }
-        inline uint64_t now() { return on() ? sotc_prof::ticks() : 0u; }
-        void report()
-        {
-            if (++g_frames % 120u)
-                return;
-#ifdef PLATFORM_VITA
-            const double k = 1.0 / 1000.0 / 120.0;
-#else
-            const double k = 1.0 / 1e6 / 120.0;
-#endif
-            std::fprintf(stderr, "[walk79] frames %llu: all %.2f grp %.2f copy %.2f light %.2f draw %.2f ms | objs %.1f layout %.1f geo %.1f shown %.1f drawn %.1f\n",
-                         (unsigned long long)g_frames, g_phase[0] * k, g_phase[1] * k, g_phase[2] * k, g_phase[3] * k, g_phase[4] * k,
-                         g_cnt[0] / 120.0, g_cnt[1] / 120.0, g_cnt[2] / 120.0, g_cnt[3] / 120.0, g_cnt[4] / 120.0);
-            std::sort(g_slots, g_slots + g_used, [](const Slot &a, const Slot &b) { return a.t > b.t; });
-            std::string line = "[walk79] sites:";
-            for (int i = 0; i < g_used && i < 40; ++i)
-            {
-                char b[64];
-                std::snprintf(b, sizeof b, " %c%08x %.2f/x%.1f", g_slots[i].kind, g_slots[i].target, g_slots[i].t * k, g_slots[i].n / 120.0);
-                line += b;
-            }
-            std::fprintf(stderr, "%s\n", line.c_str());
-            g_used = 0;
-            for (auto &v : g_phase)
-                v = 0;
-            for (auto &v : g_cnt)
-                v = 0;
-        }
-    }
-
     // ---- Round C2 (c2scene; c2scene.h; on with W1 since round F1 deleted SOTC_C2SCENE): the display group as a host scene list ----
     // The group pass records what it read anyway (entry, object, layout class, geometry record, geometry, whether
     // round 140's helper may clip it) in the walk's order; at the pass's end the record becomes `last` (a walk that
@@ -1113,24 +615,6 @@ namespace decomp_walk
         bool g_walkOn = false;   // this walk runs with the switch on (latched at its start)
         bool g_fromScene = false; // round 140's list of this walk came from the scene
         int g_log = -1;
-        struct Stats
-        {
-            uint64_t walks = 0, complete = 0, scenePosts = 0, chainPosts = 0, listed = 0, objects = 0, layout = 0, linesAvoided = 0;
-            uint64_t grpSync = 0, grpMiss = 0, initSync = 0, initMiss = 0, lightSync = 0, lightMiss = 0, asks = 0, stale = 0;
-            uint64_t takeDc = 0;
-        };
-        Stats g_st;
-        int logEvery()
-        {
-            if (__builtin_expect(g_log < 0, 0))
-            {
-                const char *e = ps2_diag::env("SOTC_C2SCENE_LOG");
-                g_log = e ? std::atoi(e) : 0;
-                if (g_log < 0)
-                    g_log = 0;
-            }
-            return g_log;
-        }
         inline void askLine(const uint8_t *rdram, uint32_t a)
         {
             lines67::pref(a);
@@ -1155,7 +639,6 @@ namespace decomp_walk
             g_fromScene = false;
             g_build.clear();
             (void)group; // (round NB25: the group was kept only for lastGroup(), which nothing called)
-            ++g_st.walks;
         }
         inline void note(uint32_t entry, uint32_t object, uint32_t lc, uint32_t rec, uint32_t geo, uint32_t flags)
         {
@@ -1206,19 +689,11 @@ namespace decomp_walk
             return -1;
         }
         bool g_hashOk = false; // the hash indexes this walk's scene (the light pass runs inside the walk)
-        void report();
         // The group pass ended normally: this walk's record is the scene.
         void complete()
         {
             g_last.swap(g_build);
             g_build.clear();
-            ++g_st.complete;
-            if (logEvery() > 0)
-            {
-                g_st.objects += g_last.size();
-                for (const Obj &o : g_last)
-                    g_st.layout += (o.flags & c2scene::kLayout) ? 1u : 0u;
-            }
             if (pfLevel() >= 2)
             {
                 hashBuild();
@@ -1229,11 +704,7 @@ namespace decomp_walk
         {
             g_walkOn = false;
             g_hashOk = false;
-            report();
         }
-        // The lines the old helper list's chain walk read for one object (the entry, the object; a layout object's
-        // class lines and its record's callbacks), counted for the [c2scene] line's traffic estimate.
-        inline uint32_t chainLines(const Obj &o) { return (o.flags & c2scene::kLayout) ? 5u : 2u; }
 
         // A walk over the group (the pass, InitLayoutObjMatrix): its turn at `object` moves the cursor into the
         // scene (searched up to 8 records on), and the records 1..4 on are asked for (the first turn or after a
@@ -1272,7 +743,7 @@ namespace decomp_walk
         // geometry record's keys (+0x20) and callbacks (+0xd8), the geometry's flags (+0x260).
         bool groupAhead(const uint8_t *rdram, c2scene::Ahead &a, uint32_t object)
         {
-            const bool ok = ahead(a, object, [&](const Obj &o)
+            return ahead(a, object, [&](const Obj &o)
                                   {
                                       askLine(rdram, o.entry);
                                       askLine(rdram, o.object + 8u);
@@ -1284,15 +755,12 @@ namespace decomp_walk
                                           askLine(rdram, o.geo + 0x260u);
                                       }
                                   });
-            if (logEvery() > 0)
-                ++(ok ? g_st.grpSync : g_st.grpMiss);
-            return ok;
         }
         // InitLayoutObjMatrix: the entry, the object's type line, the class's +0x144 line, the geometry's +0xc and
         // +0x260 words.
         void initAhead(const uint8_t *rdram, c2scene::Ahead &a, uint32_t object)
         {
-            const bool ok = ahead(a, object, [&](const Obj &o)
+            ahead(a, object, [&](const Obj &o)
                                   {
                                       askLine(rdram, o.entry);
                                       askLine(rdram, o.object + 8u);
@@ -1302,8 +770,6 @@ namespace decomp_walk
                                           askLine(rdram, o.geo + 0x260u);
                                       }
                                   });
-            if (logEvery() > 0)
-                ++(ok ? g_st.initSync : g_st.initMiss);
         }
         // The light pass: the sort list's nodes in order (read without the list's index writes) with their scene
         // records; each walk's turn asks for the nodes 4 on (node, object type, class +0x140 and +0x198 lines,
@@ -1379,11 +845,9 @@ namespace decomp_walk
                 if (at == ~size_t(0))
                 {
                     g_lSynced[walk & 3] = false;
-                    g_st.lightMiss += logEvery() > 0;
                     return;
                 }
             }
-            g_st.lightSync += logEvery() > 0;
             cur = at + 1u;
             size_t &asked = g_lAsked[walk & 3];
             const size_t from = g_lSynced[walk & 3] ? std::max(asked, at + 1u) : at + 1u;
@@ -1397,29 +861,6 @@ namespace decomp_walk
     }
 
     // (Round F1: round 140's clip helper, clip140 / SOTC_CLIP140, deleted: it declined whenever D1NATIVE was on, the default.)
-
-    namespace c2
-    {
-        // SOTC_C2SCENE_LOG=<walks>: a [c2scene] line every that many walks.
-        void report()
-        {
-            const int every = logEvery();
-            if (every <= 0 || g_st.walks % static_cast<uint64_t>(every) != 0u)
-                return;
-            const double w = static_cast<double>(every);
-            const Stats &t = g_st;
-            std::fprintf(stderr,
-                         "[c2scene] walks %llu: complete %.2f, scene %.1f objects (%.1f layout), helper list from the scene %.2f (%.1f objects) / chain %.2f, "
-                         "chain lines not read %.0f (%.0f bytes), group pass synced %.1f missed %.1f, init synced %.1f missed %.1f, light synced %.1f missed %.1f, "
-                         "prefetch level %d\n",
-                         (unsigned long long)t.walks, t.complete / w, t.objects / w, t.layout / w, t.scenePosts / w, t.listed / w, t.chainPosts / w,
-                         t.linesAvoided / w, t.linesAvoided * 32.0 / w, t.grpSync / w, t.grpMiss / w, t.initSync / w, t.initMiss / w, t.lightSync / w,
-                         t.lightMiss / w, pfLevel());
-            const uint64_t walks = t.walks;
-            g_st = Stats{};
-            g_st.walks = walks;
-        }
-    }
 
     // ---- The heat haze strips (010F3EB8) with rounds 117 / 128's quads: haze_strips.cpp (round NB39).
 
@@ -1440,28 +881,6 @@ namespace decomp_walk
     {
         std::vector<uint32_t> g_deferred;
         uint64_t g_walks = 0, g_inLight = 0, g_objects = 0, g_waitUs = 0, g_early = 0, g_forced = 0, g_atEnd = 0, g_inDraw = 0, g_earlyWalks = 0;
-        // draw95: each drawn particle geodisp's sort key in the walk before
-        // (the turn its draw is predicted to take in this one: the join is
-        // made no later than that bucket).
-        std::unordered_map<uint32_t, float> g_lastKey;
-        // The bucket AddSortObj (decomp_dl) puts a key in.
-        int32_t bucketOf(const Ram m, uint32_t list, float key)
-        {
-            const int32_t count = m.s32(list + 4u);
-            const int32_t word = FPU_CVT_W_S(FPU_MUL_S(key, m.f32(list + 8u)));
-            int32_t index = word < count ? (word < 0 ? 0 : word) : count - 1;
-            if (m.s32(list + 0xCu) == 1)
-                index = count - index - 1;
-            return index;
-        }
-        int32_t predictedFirst(const Ram m, uint32_t list)
-        {
-            int32_t first = 0x7FFFFFFF;
-            for (const uint32_t obj : g_deferred)
-                if (const auto it = g_lastKey.find(obj); it != g_lastKey.end())
-                    first = std::min(first, bucketOf(m, list, it->second));
-            return first;
-        }
         void run(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp, std::vector<uint32_t> &nodes)
         {
             const Ram m{rdram};
@@ -1486,7 +905,7 @@ namespace decomp_walk
                 ctx->f[0] = f0;
                 if (!FPU_C_OLE_S(0.0f, f0))
                     continue;
-                m.putf(gdc + 4u, f1);
+                m.WRITEf32(gdc + 4u, f1);
                 // Straight into the second list: the first one's chains were
                 // relinked into the second by its copy loop (adding to it now
                 // would walk the second list's links and could link the node
@@ -1503,9 +922,6 @@ namespace decomp_walk
                 }
                 nodes.push_back(gdc);
                 t4b::nodes().add(gdc, obj); // round T4c: a geodisp node of this walk (its object)
-                if (g_lastKey.size() > 4096u)
-                    g_lastKey.clear();
-                g_lastKey[obj] = f1;
             }
             g_deferred.clear();
         }
@@ -1621,8 +1037,7 @@ namespace decomp_walk
     // the second list in its order with its object and host record, read before any draw callback runs. The draw half
     // runs the plan (each object's lock, lights and draw callbacks) with the lock journal on: it writes no lock and no
     // object's delete lock; the journal is applied after it. SOTC_PF6_SPLIT=0: the loop as before (draw95's join, the
-    // locks at once). SOTC_PF6_DRAWCHECK=1: the plan compared with the live loop's reads at each step, the journal with the
-    // locks made at once (pf6_split.h).
+    // locks at once). (Round NB46: the measuring switches SOTC_PF6_LOG / SOTC_PF6_AB / SOTC_PF6_DRAWCHECK deleted.)
     namespace pf6s
     {
         struct Entry
@@ -1631,119 +1046,10 @@ namespace decomp_walk
             const t4b::Obj *ob;
         };
         std::vector<Entry> g_plan;
-        // SOTC_PF6_LOG=1: the walk's halves timed (us, steady clock), means over 300 walks: the update half (the walk's start
-        // to the plan), the draw half (the plan's loop), the journal's application, and the gap from a walk's end to the
-        // next walk's start (the rest of the frame: what a draw half on the worker could run beside).
-        uint64_t g_tStart = 0, g_tPlan = 0, g_tDraw = 0, g_tEnd = 0, g_tLastEnd = 0;
-        uint64_t g_sum[4] = {}, g_n = 0, g_nDraw = 0;
-        inline bool timeLog()
-        {
-            static const bool v = [] { const char *e = ps2_diag::env("SOTC_PF6_LOG"); return e && e[0] == '1'; }();
-            return v;
-        }
-        inline uint64_t us()
-        {
-            return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
-        }
-        void timeReport()
-        {
-            if (!timeLog())
-                return;
-            if (g_tLastEnd && g_tStart > g_tLastEnd)
-                g_sum[3] += g_tStart - g_tLastEnd;
-            g_tLastEnd = g_tEnd;
-            // Round PF9: under SOTC_PF9_AB the halves also by the frame's parity (even: the round's changes, odd: the old code).
-            static uint64_t sumP[2][3] = {}, nP[2] = {};
-            if (g_tPlan && g_tDraw >= g_tPlan)
-            {
-                g_sum[0] += g_tPlan - g_tStart;
-                g_sum[1] += g_tDraw - g_tPlan;
-                g_sum[2] += g_tEnd - g_tDraw;
-                ++g_nDraw;
-                const int par = pf9::g_oddFrame ? 1 : 0;
-                sumP[par][0] += g_tPlan - g_tStart;
-                sumP[par][1] += g_tDraw - g_tPlan;
-                sumP[par][2] += g_tEnd - g_tDraw;
-                ++nP[par];
-            }
-            if (++g_n % 300u == 0u)
-            {
-                const double d = g_nDraw ? 1000.0 * g_nDraw : 1.0;
-                std::fprintf(stderr, "[pf6t] frame %llu: walks 300 (%llu split): update half %.2f ms, draw half %.2f, journal %.2f; walk end to next walk %.2f ms\n",
-                             (unsigned long long)sotc_decomp::g_gameFrame, (unsigned long long)g_nDraw, g_sum[0] / d, g_sum[1] / d, g_sum[2] / d, g_sum[3] / 300000.0);
-                if (pf9::ab())
-                {
-                    const double de = nP[0] ? 1000.0 * nP[0] : 1.0, dd = nP[1] ? 1000.0 * nP[1] : 1.0;
-                    std::fprintf(stderr, "[pf9t] frame %llu: even (new) %llu walks: update %.3f draw %.3f journal %.3f ms | odd (old) %llu walks: update %.3f draw %.3f journal %.3f ms\n",
-                                 (unsigned long long)sotc_decomp::g_gameFrame, (unsigned long long)nP[0], sumP[0][0] / de, sumP[0][1] / de, sumP[0][2] / de,
-                                 (unsigned long long)nP[1], sumP[1][0] / dd, sumP[1][1] / dd, sumP[1][2] / dd);
-                }
-                {
-                    // Round PF9: the kicks (joined / recorded), the hook lane's joins by site (clip cache shadow hook sync
-                    // frame), the DT1 drains and the records the game thread made, by frame parity; the check's counts.
-                    auto side = [](int o)
-                    {
-                        static char b[320];
-                        std::snprintf(b, sizeof(b), "kicks %llu joined %llu recorded, clipper %llu lazy | joins clip %llu cache %llu shadow %llu hook %llu sync %llu frame %llu | drains %llu, records made here %llu",
-                                      (unsigned long long)pf9::g_kicks[o][0], (unsigned long long)pf9::g_kicks[o][1], (unsigned long long)pf9::g_clipperLazy[o],
-                                      (unsigned long long)pf9::g_joins[o][0],
-                                      (unsigned long long)pf9::g_joins[o][1], (unsigned long long)pf9::g_joins[o][2], (unsigned long long)pf9::g_joins[o][3],
-                                      (unsigned long long)pf9::g_joins[o][4], (unsigned long long)pf9::g_joins[o][5], (unsigned long long)pf9::g_drains[o],
-                                      (unsigned long long)pf9::g_gameMade[o]);
-                        return std::string(b);
-                    };
-                    std::fprintf(stderr, "[pf9j] frame %llu: even: %s\n[pf9j] frame %llu: odd: %s\n", (unsigned long long)sotc_decomp::g_gameFrame, side(0).c_str(),
-                                 (unsigned long long)sotc_decomp::g_gameFrame, side(1).c_str());
-                    {
-                        std::string at = "[pf9j] joins at (pc/site: even odd):";
-                        for (pf9::JoinAt &j : pf9::g_joinAt)
-                            if (j.n[0] || j.n[1])
-                            {
-                                char b[64];
-                                std::snprintf(b, sizeof(b), " %08x/%u: %llu %llu", j.pc, j.site, (unsigned long long)j.n[0], (unsigned long long)j.n[1]);
-                                at += b;
-                                j = pf9::JoinAt();
-                            }
-                        std::fprintf(stderr, "%s\n", at.c_str());
-                        std::fprintf(stderr, "[pf9j] particles' beside job: even: made here %llu, waited %llu (%.2f ms) | odd: made here %llu, waited %llu (%.2f ms)\n",
-                                     (unsigned long long)pf9::g_besideSelf[0], (unsigned long long)pf9::g_besideWaits[0], pf9::g_besideWaitUs[0] / 1000.0,
-                                     (unsigned long long)pf9::g_besideSelf[1], (unsigned long long)pf9::g_besideWaits[1], pf9::g_besideWaitUs[1] / 1000.0);
-                        std::memset(pf9::g_besideSelf, 0, sizeof(pf9::g_besideSelf));
-                        std::memset(pf9::g_besideWaits, 0, sizeof(pf9::g_besideWaits));
-                        std::memset(pf9::g_besideWaitUs, 0, sizeof(pf9::g_besideWaitUs));
-                    }
-                    std::memset(pf9::g_kicks, 0, sizeof(pf9::g_kicks));
-                    std::memset(pf9::g_joins, 0, sizeof(pf9::g_joins));
-                    std::memset(pf9::g_gameMade, 0, sizeof(pf9::g_gameMade));
-                    std::memset(pf9::g_drains, 0, sizeof(pf9::g_drains));
-                    std::memset(pf9::g_clipperLazy, 0, sizeof(pf9::g_clipperLazy));
-                    if (pf9::check())
-                    {
-                        std::string line = "[pf9chk] frame " + std::to_string(sotc_decomp::g_gameFrame) + ":";
-                        for (int i = 0; i < pf9::kChks; ++i)
-                            line += std::string(" ") + pf9::kChkNames[i] + " same " + std::to_string(pf9::g_chkSame[i]) + " differ " + std::to_string(pf9::g_chkDiffer[i]);
-                        std::fprintf(stderr, "%s\n", line.c_str());
-                    }
-                }
-                for (auto &v : g_sum)
-                    v = 0;
-                for (auto &r : sumP)
-                    for (auto &v : r)
-                        v = 0;
-                nP[0] = nP[1] = 0;
-                g_nDraw = 0;
-            }
-            g_tPlan = g_tDraw = 0;
-        }
-        uint64_t g_walks = 0, g_planned = 0, g_declined = 0, g_entries = 0, g_checked = 0, g_differ = 0, g_replans = 0;
+        uint64_t g_walks = 0, g_planned = 0, g_declined = 0, g_entries = 0, g_replans = 0;
         inline bool on()
         {
             static const bool v = [] { const char *e = ps2_diag::env("SOTC_PF6_SPLIT"); return !(e && e[0] == '0'); }();
-            return v;
-        }
-        inline bool check()
-        {
-            static const bool v = [] { const char *e = ps2_diag::env("SOTC_PF6_DRAWCHECK"); return e && e[0] == '1'; }();
             return v;
         }
         // While split, draw95's join (the particle geodisps put in the list inside the draw loop when the particle job ends)
@@ -1755,94 +1061,39 @@ namespace decomp_walk
             static const bool v = [] { const char *e = ps2_diag::env("SOTC_PF6_JOIN95"); return !(e && e[0] == '0'); }();
             return v;
         }
-        inline int ab()
-        {
-            static const int v = [] { const char *e = ps2_diag::env("SOTC_PF6_AB"); return e ? std::atoi(e) : 0; }();
-            return v;
-        }
-        // The journal on for the draw half (check: the immediate locks recorded too, with the words they may write).
-        void begin(uint8_t *)
+        // The journal on for the draw half.
+        void begin()
         {
             pf6j::g_ops.clear();
             pf6j::g_counts.clear();
             pf6j::g_firstLock.clear();
-            pf6j::g_touched.clear();
-            pf6j::g_touchOrder.clear();
-            pf6j::g_applyWords.clear();
-            pf6j::g_check = check();
             pf6j::g_on = true;
         }
-        // The journal applied. Check: the words the immediate locks named, as they left them, kept; those words put back
-        // as they were before the first lock that named them; the journal applied; the words it named must be the same set
-        // and every one of them hold what the immediate locks left (and each v0 the same).
+        // The journal applied.
         void end(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp)
         {
             if (!pf6j::g_on)
                 return;
             pf6j::g_on = false;
-            if (!pf6j::g_check)
-            {
-                decomp_isys::pf6Apply(rdram, ctx, runtime, sp);
-                return;
-            }
-            const Ram m{rdram};
-            std::vector<uint32_t> &U = pf6j::g_touchOrder;
-            std::vector<uint32_t> imm(U.size());
-            for (size_t i = 0; i < U.size(); ++i)
-                imm[i] = m.u32(U[i]);
-            for (const uint32_t w : U)
-                m.put32(w, pf6j::g_touched[w]);
-            const uint32_t v0Differ = decomp_isys::pf6Apply(rdram, ctx, runtime, sp);
-            std::vector<uint32_t> V = pf6j::g_applyWords, Us = U;
-            std::sort(V.begin(), V.end());
-            V.erase(std::unique(V.begin(), V.end()), V.end());
-            std::sort(Us.begin(), Us.end());
-            bool same = V == Us && v0Differ == 0u;
-            size_t bad = 0;
-            for (size_t i = 0; i < U.size(); ++i)
-                if (m.u32(U[i]) != imm[i])
-                {
-                    same = false;
-                    ++bad;
-                }
-            ++pf6j::g_checks;
-            if (same)
-                ++pf6j::g_checkSame;
-            else
-            {
-                if (++pf6j::g_checkDiffer <= 8u)
-                    std::fprintf(stderr, "[pf6dc] frame %llu: journal differs (ops %u, words %u / applied %u, values differ %u, v0 differ %u)\n",
-                                 (unsigned long long)sotc_decomp::g_gameFrame, static_cast<unsigned>(pf6j::g_ops.size()), static_cast<unsigned>(Us.size()),
-                                 static_cast<unsigned>(V.size()), static_cast<unsigned>(bad), v0Differ);
-                for (size_t i = 0; i < U.size(); ++i) // the old way's result kept
-                    m.put32(U[i], imm[i]);
-            }
+            decomp_isys::pf6Apply(rdram, ctx, runtime, sp);
         }
         void report()
         {
             if (++g_walks % 600u)
                 return;
-            std::fprintf(stderr, "[pf6] walks %llu: planned %llu (replanned at draw95's join %llu) declined %llu entries %.1f/walk | locks journalled %llu applied %llu v0 differ %llu",
+            std::fprintf(stderr, "[pf6] walks %llu: planned %llu (replanned at draw95's join %llu) declined %llu entries %.1f/walk | locks journalled %llu applied %llu v0 differ %llu\n",
                          (unsigned long long)g_walks, (unsigned long long)g_planned, (unsigned long long)g_replans, (unsigned long long)g_declined,
                          g_planned ? static_cast<double>(g_entries) / static_cast<double>(g_planned) : 0.0, (unsigned long long)pf6j::g_recorded,
                          (unsigned long long)pf6j::g_applied, (unsigned long long)pf6j::g_v0Differ);
-            if (check())
-                std::fprintf(stderr, " | [pf6dc] plan steps %llu differ %llu; journal checks %llu same %llu differ %llu",
-                             (unsigned long long)g_checked, (unsigned long long)g_differ, (unsigned long long)pf6j::g_checks,
-                             (unsigned long long)pf6j::g_checkSame, (unsigned long long)pf6j::g_checkDiffer);
-            std::fprintf(stderr, "\n");
         }
     }
 
     // ---- DispDispObjGroupModel (0x10f52c8; a0 the camera object) -------------
-    A9S_HOIST(bool, a9s_decomp_walk_order95_4698, std::getenv("SOTC_DRAW95_ORDER") && std::atoi(std::getenv("SOTC_DRAW95_ORDER")) != 0); // round A9 sweep (a9sweep.h)
-    // Round A9 sweep (a9sweep.h): dispDispObjGroupModel's scratch vectors (cleared before use each call) at namespace scope
-    // under SOTC_A9SWEEP: a function-local static with a destructor is guarded (load + dmb ish) on every call.
-    std::vector<uint32_t> g_a9sDeferred91, g_a9sOrder, g_a9sReach, g_a9sAll;
+    // dispDispObjGroupModel's scratch vectors (cleared before use each call) at namespace scope: a function-local static
+    // with a destructor is guarded (load + dmb ish) on every call (round A9's sweep; round NB46: always).
+    std::vector<uint32_t> g_deferred91, g_order, g_reach, g_all;
     void dispDispObjGroupModel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (pf6s::timeLog())
-            pf6s::g_tStart = pf6s::us(); // round PF6 (SOTC_PF6_LOG)
         // Round PF9 (SOTC_PF9_AB): the old side's frames: odd frames (1), or every other block of 60 frames (2: deferred work
         // crosses fewer frame boundaries between the sides)
         pf9::g_oddFrame = pf9::ab() == 2 ? ((sotc_decomp::g_gameFrame / 60u) & 1u) != 0u : (sotc_decomp::g_gameFrame & 1u) != 0u;
@@ -1866,7 +1117,6 @@ namespace decomp_walk
                 std::fprintf(stderr, "[t4c] fallback walk %llu (the recompiled walk for the whole call)\n", (unsigned long long)t4b::stats().fbWalk);
             return sotc_decomp::recompiled(kWalk)(rdram, ctx, runtime);
         }
-        const bool t4bchk = t4b::checkOn();
         // Round T4c: the walk's geodisp nodes registered for the light pass and the draw loop (t4b::Nodes), valid until
         // the walk ends or goes on in the recompiled code.
         t4b::Nodes &t4cNodes = t4b::nodes();
@@ -1880,16 +1130,14 @@ namespace decomp_walk
         uint64_t in[32];
         for (int r : {16, 17, 18, 19, 20, 21, 22, 23, 30, 31})
             in[r] = GPR_U64(ctx, r);
-        m.put64(sp + 0x60u, in[22]);
-        m.put64(sp + 0x30u, in[16]);
-        m.put64(sp + 0x38u, in[17]);
-        m.put64(sp + 0x40u, in[18]);
-        m.put64(sp + 0x48u, in[19]);
-        m.put64(sp + 0x50u, in[20]);
-        m.put64(sp + 0x58u, in[21]);
-        m.put64(sp + 0x68u, in[23]);
-        m.put64(sp + 0x70u, in[30]);
-        m.put64(sp + 0x78u, in[31]);
+        // (the frame's layout: s0..s5 at +0x30..+0x58, s6 +0x60, s7 +0x68, fp +0x70, ra +0x78; s6 stored first, as the
+        // original's prologue does)
+        static constexpr struct
+        {
+            uint8_t reg, off;
+        } kSaves[] = {{22, 0x60u}, {16, 0x30u}, {17, 0x38u}, {18, 0x40u}, {19, 0x48u}, {20, 0x50u}, {21, 0x58u}, {23, 0x68u}, {30, 0x70u}, {31, 0x78u}};
+        for (const auto &s : kSaves)
+            m.WRITEu64(sp + s.off, in[s.reg]);
         SET_GPR_U32(ctx, 29, sp);
         SET_GPR_U64(ctx, 22, GPR_U64(ctx, 4));
         const uint32_t s6 = GPR_U32(ctx, 4);
@@ -1945,14 +1193,11 @@ namespace decomp_walk
         m.put32(sp + 0x20u, group);
         if (m.u32(kWalkOn) == 0u)
             return finish();
-        const bool wp = wprof::on(); uint64_t wt0 = wp ? sotc_prof::ticks() : 0u;
-        const uint64_t wstart = wt0;
         // Round T3: on for this walk (the game thread only; the clip's native core with D1's clip as the old path).
         t3view::announce();
         const bool t3on = t3view::on() && !sotc_decomp::onWorkerLane(runtime) && d1::on();
         const bool t3clip = t3on && t3ClipOldIsD1(runtime);
         // Round T4 (t4_objects.h): the clip's result handed to the cull test in host memory (t4bt above: on).
-        const bool t4chk = t4::checkOn();
         ++t4::stats().walks;
         if (t3on)
         {
@@ -2038,9 +1283,7 @@ namespace decomp_walk
             {
                 g.a(4, s3);
                 {
-                    const uint64_t t0_ = wprof::now();
                     g.call(update, 0x010F55E0u, sp);
-                    if (wp) wprof::add('u', update, sotc_prof::ticks() - t0_);
                 }
             }
             const float f1 = m.f32(gdc + 0x20u);
@@ -2049,7 +1292,7 @@ namespace decomp_walk
                 const float f0 = m.f32(gdc + 0x30u);
                 if (t3::fle(0.0f, f0))
                 {
-                    m.putf(gdc + 4u, f1);
+                    m.WRITEf32(gdc + 4u, f1);
                     t4cNodes.add(gdc, s3); // round T4c: a geodisp node of this walk (its object)
                     addList1(gdc, f1, [&]()
                              {
@@ -2060,7 +1303,6 @@ namespace decomp_walk
                                                  g.call(kAddSortObj, 0x010F5614u, sp);
                                              });
                              });
-                    if (wp) ++wprof::g_cnt[3];
                 }
             }
         };
@@ -2072,8 +1314,7 @@ namespace decomp_walk
         // freed it before the walk). Their sort keys put them where they would
         // have gone (AddSortObj sorts by key; only equal keys can differ).
         const bool defer91 = sotc_worker::busy();
-        const bool a9s = ::a9sweep::on();
-        std::vector<uint32_t> &deferred91 = a9s ? g_a9sDeferred91 : []() -> std::vector<uint32_t> & { static std::vector<uint32_t> v; return v; }();
+        std::vector<uint32_t> &deferred91 = g_deferred91;
         deferred91.clear();
         auto flush91 = [&]()
         {
@@ -2131,8 +1372,6 @@ namespace decomp_walk
             {
                 cur = *ob;
                 s0 = cur.lc;
-                if (t4bchk)
-                    t4c_check::object(rdram, s3, cur);
             }
             else if (layoutClass(g, s3, 0x010F5348u, sp) != 0u)
             {
@@ -2141,7 +1380,6 @@ namespace decomp_walk
                 return resume(0x010F5348u);
             }
             set(16, s0);
-            if (wp) { ++wprof::g_cnt[0]; ++wprof::g_cnt[s0 ? 1 : 2]; }
             if (s0 != 0u)
             {
                 set(21, 1u);
@@ -2219,9 +1457,7 @@ namespace decomp_walk
                     ctx->f[12] = 0.0f;
                     g.a(4, s0);
                     {
-                        const uint64_t t0_ = wprof::now();
                         g.call(kUpdateSimple, 0x010F54E4u, sp);
-                        if (wp) wprof::add('S', kUpdateSimple, sotc_prof::ticks() - t0_);
                     }
                 }
                 uint32_t c2flags = c2scene::kLayout;
@@ -2234,14 +1470,12 @@ namespace decomp_walk
                     {
                         g.a(4, s3);
                         {
-                            const uint64_t t0_ = wprof::now();
                             // Round T3: the layout classes keep ClipLayoutObjModel in this slot (+0xd8), not in the
                             // clip slot (+0xdc, 0 for them): the native cull / LOD core here.
                             if (update == kClip && t3clip)
                                 t3Clip(g, s3, sp, t4res);
                             else
                                 g.call(update, 0x010F5504u, sp);
-                            if (wp) wprof::add('U', update, sotc_prof::ticks() - t0_);
                         }
                     }
                     const uint32_t clip = m.u32(s2 + 0xDCu);
@@ -2251,12 +1485,10 @@ namespace decomp_walk
                     {
                         t4res.valid = false; // (a callback after the clip may write the record)
                         g.a(4, s3);
-                        const uint64_t t0_ = wprof::now();
                         if (clip == kClip)
                             g.callNative(layout_clip::clip, kClip, 0x010F5518u, sp);
                         else
                             g.call(clip, 0x010F5518u, sp);
-                        if (wp) wprof::add('C', clip, sotc_prof::ticks() - t0_);
                         s7 = GPR_U64(ctx, 2);
                         SET_GPR_U64(ctx, 23, s7);
                     }
@@ -2266,8 +1498,6 @@ namespace decomp_walk
                     if (t4res.valid)
                     {
                         ++t4::stats().hostClips;
-                        if (t4chk)
-                            t4c_check::clip(rdram, s2, t4res);
                     }
                     else
                     {
@@ -2286,7 +1516,7 @@ namespace decomp_walk
                 }
                 // Round T4b: the geometry handle from the host record (after the update / clip callbacks).
                 t4bRetake(ob, s3, cur);
-                const uint64_t shown = (m.u64(cur.geo + 0x260u) >> 8) & 1u; // (round T4c: T4's host shown table deleted)
+                const uint64_t shown = (m.READu64(cur.geo + 0x260u) >> 8) & 1u; // (round T4c: T4's host shown table deleted)
                 if (s5 != shown)
                 {
                     t4res.valid = false; // (the character class's callback may write the record)
@@ -2297,16 +1527,14 @@ namespace decomp_walk
                             g.a(4, s3);
                             SET_GPR_U64(ctx, 5, s5);
                             {
-                                const uint64_t t0_ = wprof::now();
                                 g.call(told, 0x010F5580u, sp);
-                                if (wp) wprof::add('T', told, sotc_prof::ticks() - t0_);
                             }
                         }
                 }
                 if (s5 == 0u)
                 {
                     const float key = t4res.valid ? t4res.key : m.f32(s2 + 0x20u);
-                    m.putf(s2 + 4u, key);
+                    m.WRITEf32(s2 + 4u, key);
                     addList1(s2, key, [&]()
                              {
                                  r1sort::add(rdram, m.u32(kSortList), s2, [&]()
@@ -2316,16 +1544,13 @@ namespace decomp_walk
                                                  g.call(kAddSortObj, 0x010F559Cu, sp);
                                              });
                              });
-                    if (wp) ++wprof::g_cnt[3];
                 }
                 // The guest bit: still read by PS2 code (decomp_group's / light_layout's whole-word updates, the
                 // recompiled readers; docs/decomp_t4.md section 2). The geometry read again, as the old code did (the
                 // character class's callback or the add may have changed it).
                 t4bRetake(ob, s3, cur); // (round T4b: after the told callback)
-                if (t4bchk)
-                    t4c_check::object(rdram, s3, cur);
                 const uint32_t geoNow = cur.geo;
-                m.put64(geoNow + 0x260u, (m.u64(geoNow + 0x260u) & ~0x100ull) | (s5 << 8));
+                m.WRITEu64(geoNow + 0x260u, (m.READu64(geoNow + 0x260u) & ~0x100ull) | (s5 << 8));
                 if (c2on)
                     c2::note(s4, s3, s0, s2, geoNow, c2flags);
             }
@@ -2387,20 +1612,10 @@ namespace decomp_walk
             flush91();
         if (defer91)
             late95::report();
-        if (wp) { const uint64_t t = sotc_prof::ticks(); wprof::g_phase[1] += t - wt0; wt0 = t; }
-        pf5dw::begin(rdram, sotc_decomp::g_gameFrame); // round PF5: the draw half's writes (SOTC_PF5_DRAWWRITES)
-        // Round PF6 (SOTC_PF6_ATTR): the draw half's writes by label; ended on every way out of the walk.
-        pf6a::begin(rdram, sotc_decomp::g_gameFrame, sp);
-        struct Pf6End
-        {
-            const uint8_t *r;
-            ~Pf6End() { pf6a::end(r); }
-        } pf6End{rdram};
-        pf6a::Scope pf6Copy('Y', 0u, 0u);
         // The second list: the first one without the objects with bit 4 of +0x260.
         sotc_p2::DirectScope bracketCopy(sotc_p2::kW1CopyList); // round W1
         clearSortList(m, m.u32(kSortList2));
-        std::vector<uint32_t> &order = a9s ? g_a9sOrder : []() -> std::vector<uint32_t> & { static std::vector<uint32_t> v; return v; }();
+        std::vector<uint32_t> &order = g_order;
         size_t turn = 0;
         // Round T3: the copy from the host list's order (no guest call: every entry's layout class must be one of
         // GetLayoutClass's plain cases, else the PS2 list is written and the old loop runs).
@@ -2427,8 +1642,6 @@ namespace decomp_walk
                     L.buf[i] = 0u;
                 else
                     plain = false;
-                if (t4bchk && plain)
-                    t4c_check::node(rdram, node, o, object);
             }
             if (plain)
             {
@@ -2439,14 +1652,12 @@ namespace decomp_walk
                     set(16, s0);
                     set(17, i + 1 < n ? L.order1[i + 1] : 0u);
                     const uint32_t lc = L.buf[i];
-                    if (lc != 0u && (m.u64(L.geo1[i] + 0x260u) & 0x10u) != 0u)
+                    if (lc != 0u && (m.READu64(L.geo1[i] + 0x260u) & 0x10u) != 0u)
                         continue;
                     // Round T4: the key from the host list. The node's +4 read deleted: the walk writes +4 and adds
                     // the entry with the same float in one statement (geodispObject / the layout branch), so the two
                     // are one value by construction (not under SOTC_T4; SOTC_T4_CHECK still compares).
                     const float key = L.key1[i];
-                    if (t4chk)
-                        t4c_check::key(rdram, s0, key);
                     if (t3view::list2Host(list2) && t3view::list2Add(rdram, s0, key))
                         continue;
                     if (!decomp_dl::addSortHost(rdram, list2, s0))
@@ -2490,7 +1701,7 @@ namespace decomp_walk
                                 g.call(kAddSortObj, 0x010F56B0u, sp);
                             });
             }
-            else if ((m.u64(m.u32(lc + 0x144u) + 0x260u) & 0x10u) == 0u)
+            else if ((m.READu64(m.u32(lc + 0x144u) + 0x260u) & 0x10u) == 0u)
             {
                 r1sort::add(rdram, m.u32(kSortList2), s0, [&]()
                             {
@@ -2502,14 +1713,12 @@ namespace decomp_walk
             s0 = s1;
         }
         bracketCopy.close();
-        pf6Copy.close();
         // Round 95: no light pass ahead (nothing in the second list): the held
         // particle geodisps now, so the light pass below sees them as before.
         std::vector<uint32_t> nodes95;
         if (late95 && t3First(m, m.u32(kSortList2)) == 0u)
             late95::run(rdram, ctx, runtime, sp, nodes95);
         set(16, kSortList2);
-        if (wp) { const uint64_t t = sotc_prof::ticks(); wprof::g_phase[2] += t - wt0; wt0 = t; }
         if (t3First(m, m.u32(kSortList2)) != 0u)
         {
             g.call(kSetEnviroment, 0x010F56D8u, sp);
@@ -2519,17 +1728,12 @@ namespace decomp_walk
             // Round 95 (draw95): the held particle geodisps wait for the draw
             // loop (below); otherwise (join95) the light pass joins them.
             // Round PF6: split (the plan needs the whole list before the draw half): the join in the light pass (join95).
-            // SOTC_PF6_AB (measuring): 1 = the split on even game frames, the old loop on odd ones; 2 = on even frames the old
-            // loop with draw95's join made in the light pass (the split's join, without its plan and journal).
-            const int pf6ab = pf6s::ab();
-            const bool even = (sotc_decomp::g_gameFrame & 1u) == 0u;
-            const bool split = pf6s::on() && (pf6ab != 1 || even) && pf6ab != 2 && !sotc_decomp::m4Old() && t4bt != nullptr && !sotc_decomp::onWorkerLane(runtime) &&
+            const bool split = pf6s::on() && !sotc_decomp::m4Old() && t4bt != nullptr && !sotc_decomp::onWorkerLane(runtime) &&
                                decomp_isys::pf6JournalReady(runtime);
-            bool pending95 = !late95::g_deferred.empty() && sotc_decomp::draw95On() && !(pf6ab == 2 && even) && !(split && pf6s::noDraw95());
+            bool pending95 = !late95::g_deferred.empty() && sotc_decomp::draw95On() && !(split && pf6s::noDraw95());
             if (!late95::g_deferred.empty() && !pending95)
                 sotc_decomp::g_lightMid95 = late95::inLight;
             {
-                const pf6a::Scope pf6Light('P', 0x010F56E8u, kLightPass);
                 const sotc_p2::DirectScope bracketLight(sotc_p2::kW1LightPass); // round W1
                 // Round T3: the light pass reads the host list (decomp_light's SortList) only as its native body; any
                 // other body in the slot gets the PS2 list.
@@ -2558,7 +1762,6 @@ namespace decomp_walk
                 for (const uint32_t node : nodes95)
                     light95(node);
             }
-            if (wp) { const uint64_t t = sotc_prof::ticks(); wprof::g_phase[3] += t - wt0; wt0 = t; }
             const uint32_t list = m.u32(kSortList2);
             set(19, list);
             sotc_p2::DirectScope bracketDraw(sotc_p2::kW1DrawLoop); // round W1
@@ -2580,7 +1783,6 @@ namespace decomp_walk
             const bool w1Lock = w1::part(w1::kLock) && !sotc_decomp::onWorkerLane(runtime);
             auto lockObj = [&](uint32_t obj, uint32_t site)
             {
-                const pf6a::Scope pf6Lock('K', site, 0x001C00C8u, obj);
                 if (pf6j::g_on)
                 {
                     // Round PF6: through the table's iosDlLockObj, which records it (pf6_split.h)
@@ -2619,13 +1821,8 @@ namespace decomp_walk
             // ones into both lists (late95::run) and their light callbacks; those
             // the loop will not reach from `next` any more (their bucket passed)
             // drawn now, in the list's order; the rest in their turn.
-            // SOTC_DRAW95_ORDER=1: also join (waiting) when the loop reaches the
-            // first bucket the held geodisps' keys of the walk before predict, so
-            // they keep their turn; default 0: no wait in the loop (p3 measured
-            // the turn coming early: most of the wait stayed), those whose turn
-            // has passed are drawn when the job is done or at the loop's end.
-            const bool order95 = A9S_VAL(::a9sweep::on(), a9s_decomp_walk_order95_4698, bool, std::getenv("SOTC_DRAW95_ORDER") && std::atoi(std::getenv("SOTC_DRAW95_ORDER")) != 0);
-            const int32_t first95 = pending95 && order95 ? late95::predictedFirst(m, list) : 0x7FFFFFFF;
+            // No wait in the loop (p3 measured the turn coming early: most of the wait stayed): those whose turn has
+            // passed are drawn when the job is done or at the loop's end (round NB46: SOTC_DRAW95_ORDER's wait deleted).
             auto insert95 = [&](uint32_t next)
             {
                 pending95 = false;
@@ -2638,8 +1835,8 @@ namespace decomp_walk
                     return;
                 const bool host95 = t3view::list2Host(list);
                 const uint32_t index = host95 ? static_cast<uint32_t>(t3view::list2Index()) : m.u32(list + 16u);
-                std::vector<uint32_t> &reach = a9s ? g_a9sReach : []() -> std::vector<uint32_t> & { static std::vector<uint32_t> v; return v; }();
-                std::vector<uint32_t> &all = a9s ? g_a9sAll : []() -> std::vector<uint32_t> & { static std::vector<uint32_t> v; return v; }();
+                std::vector<uint32_t> &reach = g_reach;
+                std::vector<uint32_t> &all = g_all;
                 reach.clear();
                 all.clear();
                 for (uint32_t x = next; x != 0u && reach.size() < 4096u; x = t3Next(m, list, x))
@@ -2713,9 +1910,7 @@ namespace decomp_walk
                 if (ok)
                 {
                     pf6s::g_entries += plan.size();
-                    pf6s::begin(rdram);
-                    if (pf6s::timeLog())
-                        pf6s::g_tPlan = pf6s::us();
+                    pf6s::begin();
                     pf9Walk.set(pf9::kLoop);
                 }
             }
@@ -2727,14 +1922,12 @@ namespace decomp_walk
                 uint32_t sp;
                 ~Pf6Journal() { pf6s::end(rdram, ctx, runtime, sp); }
             } pf6Journal{rdram, ctx, runtime, sp};
-            const bool pf6chk = usePlan && pf6s::check();
             while (s2 != 0u)
             {
                 if (!Ram::ok(s2, 0x10u))
                     return drawResume();
-                if (pending95 && ((t3view::list2Host(list) ? t3view::list2Index() : static_cast<int32_t>(m.u32(list + 16u))) >= first95 || sotc_worker::done()))
+                if (pending95 && sotc_worker::done())
                 {
-                    late95::g_forced += sotc_worker::done() ? 0u : 1u;
                     insert95(s2);
                     if (usePlan)
                     {
@@ -2763,25 +1956,11 @@ namespace decomp_walk
                 uint32_t obj = 0u;
                 if (usePlan)
                 {
-                    // Round PF6: the plan's entry (check: the live reads compared with it)
+                    // Round PF6: the plan's entry
                     const pf6s::Entry e = planAt < plan.size() ? plan[planAt] : pf6s::Entry{0u, 0u, nullptr};
                     ++planAt;
                     ob = e.ob;
                     obj = e.obj;
-                    if (pf6chk)
-                    {
-                        const t4b::Obj *liveOb = t4bt->byRec(s2);
-                        uint32_t liveObj = 0u;
-                        if (liveOb)
-                            liveObj = liveOb->object;
-                        else
-                            t4cNodes.find(s2, liveObj);
-                        ++pf6s::g_checked;
-                        if (e.node != s2 || liveOb != e.ob || liveObj != e.obj || (liveOb && (liveOb->rec != e.ob->rec)))
-                            if (++pf6s::g_differ <= 8u)
-                                std::fprintf(stderr, "[pf6dc] frame %llu step %u: plan node %08x obj %08x / live %08x obj %08x\n",
-                                             (unsigned long long)sotc_decomp::g_gameFrame, static_cast<unsigned>(planAt - 1u), e.node, e.obj, s2, liveObj);
-                    }
                     ++(ob ? t4b::stats().hostDraw : t4b::stats().geoDraw);
                 }
                 else
@@ -2800,9 +1979,6 @@ namespace decomp_walk
                         return drawResume();
                     }
                 }
-                if (t4bchk)
-                    t4c_check::node(rdram, s2, ob, obj);
-                const pf6a::Scope pf6Obj('O', s2, 0u, obj, ob ? ob->rec : 0u); // round PF6: the object's draw
                 x3::Scope brLock(x3::bLockLayout); // round X3 (SOTC_X3_BRACKET)
                 set(16, obj);
                 uint32_t cls;
@@ -2813,10 +1989,8 @@ namespace decomp_walk
                     if (obj != 0u)
                     {
                         g.a(4, obj);
-                        const uint64_t t0_ = wprof::now();
                         pf9::step(pf9::kLock);
                         lockObj(obj, 0x010F5728u); // iosDlLockObj (round W1: host while the walk holds the lock)
-                        if (wp) wprof::add('K', 0u, sotc_prof::ticks() - t0_);
                     }
                     brLock.close();
                     if (const uint32_t lights = m.u32(cls + 0xD4u))
@@ -2827,16 +2001,13 @@ namespace decomp_walk
                         {
                             const x3::Scope brLights(x3::bLights);
                             ++x3::g_st.lights;
-                            const uint64_t t0_ = wprof::now();
                             pf9::step(pf9::kLights);
                             g.call(lights, 0x010F5744u, sp);
-                            if (wp) wprof::add('L', lights, sotc_prof::ticks() - t0_);
                         }
                     }
                     const uint32_t draw = m.u32(cls + 0xD0u);
                     g.a(5, obj);
                     g.a(4, s6);
-                    const uint64_t t0_ = wprof::now();
                     if (draw == kDisp)
                     {
                         const x3::Scope brDisp(x3::bDispLayout);
@@ -2851,7 +2022,6 @@ namespace decomp_walk
                         g.call(draw, 0x010F5754u, sp);
                     }
                     pf9::step(pf9::kLoop);
-                    if (wp) { wprof::add('D', draw, sotc_prof::ticks() - t0_); ++wprof::g_cnt[4]; }
                 }
                 else
                 {
@@ -2870,21 +2040,14 @@ namespace decomp_walk
                     {
                         const x3::Scope brGeo(x3::bGeoDraw);
                         ++x3::g_st.geoDraw;
-                        const uint64_t t0_ = wprof::now();
                         pf9::step(pf9::kGeoDraw);
-                        g.call(draw, 0x010F578Cu, sp); ++wprof::g_cnt[4];
+                        g.call(draw, 0x010F578Cu, sp);
                         pf9::step(pf9::kLoop);
-                        if (wp) wprof::add('d', draw, sotc_prof::ticks() - t0_);
                     }
                 }
                 s2 = t3Next(m, list, s2);
                 set(18, s2);
             }
-            if (pf6chk && usePlan && planAt != plan.size() && ++pf6s::g_differ <= 8u)
-                std::fprintf(stderr, "[pf6dc] frame %llu: plan of %u, loop of %u\n", (unsigned long long)sotc_decomp::g_gameFrame, static_cast<unsigned>(plan.size()),
-                             static_cast<unsigned>(planAt));
-            if (pf6s::timeLog() && pf6s::g_tPlan)
-                pf6s::g_tDraw = pf6s::us();
             pf9Walk.set(pf9::kJournal);
             pf6s::end(rdram, ctx, runtime, sp); // round PF6: the journal applied (the update side's writes of the draw half)
             pf9Walk.set(pf9::kWalkOther);
@@ -2894,20 +2057,13 @@ namespace decomp_walk
                 insert95(0u);
             }
         }
-        if (wp) { const uint64_t t = sotc_prof::ticks(); wprof::g_phase[4] += t - wt0; wprof::g_phase[0] += t - wstart; wprof::report(); }
         if (w1::on())
         {
             ++w1::g_st.walks;
             w1::report();
         }
-        pf5dw::end(rdram, sotc_decomp::g_gameFrame);
         if (pf6s::on())
             pf6s::report();
-        if (pf6s::timeLog())
-        {
-            pf6s::g_tEnd = pf6s::us();
-            pf6s::timeReport();
-        }
         x3::report(); // round X3
         if (t3on)
         {
