@@ -14,8 +14,8 @@ for a in $(awk '{print $1}' $2); do
   grep "^$a" $2 > $K/mut/one.txt
   bash $WT/tools/zl13/utrun.sh mut syn-$a 2000 $K/mut/one.txt
   bash $WT/tools/zl13/utrun.sh mut boss-$a 0 $K/mut/one.txt $K/runs/boss/rec
-  bash $WT/tools/zl13/utrun.sh mut gboss-$a 0 $K/mut/one.txt $K/runs/gboss/rec
-  n=$(cat $K/mut/syn-$a.log $K/mut/boss-$a.log $K/mut/gboss-$a.log | grep -c "^BAD $a")
+  [ -d $K/runs/gboss/rec ] && bash $WT/tools/zl13/utrun.sh mut gboss-$a 0 $K/mut/one.txt $K/runs/gboss/rec  # (ZL13c: gboss dropped for disk)
+  n=$(cat $K/mut/syn-$a.log $K/mut/boss-$a.log $K/mut/gboss-$a.log 2>/dev/null | grep -c "^BAD $a")
   echo "$(grep "^$a" $K/mutate.txt) bad calls $n $([ $n -gt 0 ] && echo caught || echo MISSED)"
 done > $K/mut/mutants.log
 rm -rf $M
