@@ -84,34 +84,34 @@ namespace isys_core
         PS2_FORCE_INLINE uint32_t u8(uint32_t a) const { return READ8(a); }
         PS2_FORCE_INLINE uint32_t u16(uint32_t a) const { return READ16(a); }
         PS2_FORCE_INLINE uint32_t u32(uint32_t a) const { return READ32(a); }
-        PS2_FORCE_INLINE uint64_t u64(uint32_t a) const { return READ64(a); }
-        PS2_FORCE_INLINE void put8(uint32_t a, uint32_t v) const { WRITE8(a, static_cast<uint8_t>(v)); }
-        PS2_FORCE_INLINE void put16(uint32_t a, uint32_t v) const { WRITE16(a, static_cast<uint16_t>(v)); }
+        PS2_FORCE_INLINE uint64_t READu64(uint32_t a) const { return READ64(a); }
+        PS2_FORCE_INLINE void WRITEu8(uint32_t a, uint32_t v) const { WRITE8(a, static_cast<uint8_t>(v)); }
+        PS2_FORCE_INLINE void WRITEu16(uint32_t a, uint32_t v) const { WRITE16(a, static_cast<uint16_t>(v)); }
         PS2_FORCE_INLINE void put32(uint32_t a, uint32_t v) const { WRITE32(a, v); }
-        PS2_FORCE_INLINE void put64(uint32_t a, uint64_t v) const { WRITE64(a, v); }
+        PS2_FORCE_INLINE void WRITEu64(uint32_t a, uint64_t v) const { WRITE64(a, v); }
         PS2_FORCE_INLINE uint64_t get(int r) const { return Ps2GprU64(ctx, r); }
-        PS2_FORCE_INLINE void set(int r, uint64_t v) const { Ps2SetGpr64(ctx, r, v); }
+        PS2_FORCE_INLINE void WRITEgpr(int r, uint64_t v) const { Ps2SetGpr64(ctx, r, v); }
         // a jal: the call through the table (ra / sp set by callGuest); v0 its result
-        PS2_FORCE_INLINE uint64_t call(uint32_t target, uint32_t ret, uint32_t frame) const
+        PS2_FORCE_INLINE uint64_t callGuestAt(uint32_t target, uint32_t ret, uint32_t frame) const
         {
-            callGuest(rdram, ctx, runtime, target, ret, frame);
+            isys_core::callGuest(rdram, ctx, runtime, target, ret, frame);
             return get(v0);
         }
         // ((link - base) >> 3) x m (signed; lo / hi set as mult leaves them): a link's index when m is the magic
-        PS2_FORCE_INLINE uint32_t mult(uint32_t link, uint32_t base, uint32_t m) const
+        PS2_FORCE_INLINE uint32_t WRITEhiLoMult(uint32_t link, uint32_t base, uint32_t m) const
         {
             const int64_t p = static_cast<int64_t>(static_cast<int32_t>(link - base) >> 3) * static_cast<int64_t>(static_cast<int32_t>(m));
             ctx->lo = sx(static_cast<uint32_t>(p));
             ctx->hi = sx(static_cast<uint32_t>(p >> 32));
             return static_cast<uint32_t>(p);
         }
-        PS2_FORCE_INLINE uint32_t indexOf(uint32_t link) const { return mult(link, kTable, static_cast<uint32_t>(kMagic)); }
+        PS2_FORCE_INLINE uint32_t WRITEhiLoIndex(uint32_t link) const { return WRITEhiLoMult(link, kTable, static_cast<uint32_t>(kMagic)); }
         // the jal / j word at `site`, read live (relocated)
-        PS2_FORCE_INLINE uint32_t jal(uint32_t site) const { return (u32(site) & 0x3FFFFFFu) << 2; }
-        PS2_FORCE_INLINE void ret(uint64_t r, uint32_t frameTop) const
+        PS2_FORCE_INLINE uint32_t READjal(uint32_t site) const { return (u32(site) & 0x3FFFFFFu) << 2; }
+        PS2_FORCE_INLINE void WRITEret(uint64_t r, uint32_t frameTop) const
         {
-            set(ra, r);
-            set(sp, sx(frameTop));
+            WRITEgpr(ra, r);
+            WRITEgpr(sp, sx(frameTop));
             ctx->pc = static_cast<uint32_t>(r);
         }
     };
@@ -123,19 +123,19 @@ namespace isys_core
     // true: waited.
     PS2_FORCE_INLINE bool takeLock(const Mem &m, uint32_t frame, uint32_t ret, uint32_t wait, int extra = 0, uint32_t value = 0u)
     {
-        const uint64_t thread = m.call(kGetThreadId, ret, frame);
+        const uint64_t thread = m.callGuestAt(kGetThreadId, ret, frame);
         if (thread == sx(m.u32(kOwner)))
         {
             const uint32_t depth = m.u32(kDepth) + 1u;
             m.put32(kDepth, depth);
             return false;
         }
-        m.set(s0, thread);
-        m.set(v0, sx(0x00270000u));
+        m.WRITEgpr(s0, thread);
+        m.WRITEgpr(v0, sx(0x00270000u));
         if (extra)
-            m.set(extra, sx(value));
-        m.set(a0, sx(m.u32(kSema)));
-        m.call(kWaitSema, wait, frame);
+            m.WRITEgpr(extra, sx(value));
+        m.WRITEgpr(a0, sx(m.u32(kSema)));
+        m.callGuestAt(kWaitSema, wait, frame);
         m.put32(kOwner, static_cast<uint32_t>(thread));
         m.put32(kDepth, 1u);
         return true;
@@ -147,9 +147,9 @@ namespace isys_core
         m.put32(kDepth, depth);
         if (depth != 0u)
             return false;
-        m.set(v0, sx(0x00270000u));
-        m.set(v1, sx(0xFFFFFFFFu));
-        m.set(a0, sx(m.u32(kSema)));
+        m.WRITEgpr(v0, sx(0x00270000u));
+        m.WRITEgpr(v1, sx(0xFFFFFFFFu));
+        m.WRITEgpr(a0, sx(m.u32(kSema)));
         m.put32(kOwner, 0xFFFFFFFFu);
         return true;
     }
@@ -159,7 +159,7 @@ namespace isys_core
     PS2_FORCE_INLINE void insertLast(const Mem &m, uint32_t prev, uint64_t link, uint32_t frame)
     {
         const uint32_t l = static_cast<uint32_t>(link), f = frame - 0x10u;
-        m.put64(f, 0x001C6688u);
+        m.WRITEu64(f, 0x001C6688u);
         uint64_t rv0 = 0u, rv1 = 0u;
         bool vset = false;
         auto index = [&]() -> uint32_t
@@ -167,7 +167,7 @@ namespace isys_core
             if (link == 0u)
                 return 0u;
             rv1 = kMagic;
-            rv0 = sx(m.indexOf(l));
+            rv0 = sx(m.WRITEhiLoIndex(l));
             vset = true;
             return static_cast<uint32_t>(rv0);
         };
@@ -177,29 +177,29 @@ namespace isys_core
             for (uint32_t off : {0u, 2u})
             {
                 group = m.u32(l + 4u);
-                m.put16(group + off, index());
+                m.WRITEu16(group + off, index());
             }
-            m.put16(l + 0x10u, 0u);
-            m.put16(l + 0xEu, 0u);
-            m.set(a0, sx(group));
+            m.WRITEu16(l + 0x10u, 0u);
+            m.WRITEu16(l + 0xEu, 0u);
+            m.WRITEgpr(a0, sx(group));
             if (vset)
             {
-                m.set(v0, rv0);
-                m.set(v1, rv1);
+                m.WRITEgpr(v0, rv0);
+                m.WRITEgpr(v1, rv1);
             }
         }
         else
         {
-            m.put16(l + 0x10u, m.indexOf(prev));
+            m.WRITEu16(l + 0x10u, m.WRITEhiLoIndex(prev));
             const uint32_t next = m.u16(prev + 0xEu);
-            m.put16(l + 0xEu, next);
+            m.WRITEu16(l + 0xEu, next);
             uint64_t ra2 = kMagic;
             if (next == 0u)
             {
                 const uint32_t group = m.u32(prev + 4u);
                 rv1 = sx(group);
                 rv0 = 0u;
-                m.put16(group + 2u, link != 0u ? static_cast<uint32_t>(rv0 = sx(m.indexOf(l))) : 0u);
+                m.WRITEu16(group + 2u, link != 0u ? static_cast<uint32_t>(rv0 = sx(m.WRITEhiLoIndex(l))) : 0u);
             }
             else
             {
@@ -213,31 +213,31 @@ namespace isys_core
                 if (link != 0u)
                 {
                     rv1 = kMagic;
-                    rv0 = sx(m.indexOf(l));
-                    m.put16(after + 0x10u, static_cast<uint32_t>(rv0));
+                    rv0 = sx(m.WRITEhiLoIndex(l));
+                    m.WRITEu16(after + 0x10u, static_cast<uint32_t>(rv0));
                 }
                 else
                 {
                     rv0 = sx(kTable);
-                    m.put16(after + 0x10u, 0u);
+                    m.WRITEu16(after + 0x10u, 0u);
                 }
             }
             if (link != 0u)
             {
                 rv1 = kMagic;
-                rv0 = sx(m.indexOf(l));
-                m.put16(prev + 0xEu, static_cast<uint32_t>(rv0));
+                rv0 = sx(m.WRITEhiLoIndex(l));
+                m.WRITEu16(prev + 0xEu, static_cast<uint32_t>(rv0));
             }
             else
             {
                 rv0 = sx(kTable);
-                m.put16(prev + 0xEu, 0u);
+                m.WRITEu16(prev + 0xEu, 0u);
             }
-            m.set(v0, rv0);
-            m.set(v1, rv1);
-            m.set(a2, ra2);
-            m.set(a3, sx(kTable));
-            m.set(t0, sx(0x00220000u));
+            m.WRITEgpr(v0, rv0);
+            m.WRITEgpr(v1, rv1);
+            m.WRITEgpr(a2, ra2);
+            m.WRITEgpr(a3, sx(kTable));
+            m.WRITEgpr(t0, sx(0x00220000u));
         }
         // (its epilogue's ra reload is dead here: the add's next call sets ra, its return reloads it from its own frame)
     }
@@ -248,125 +248,125 @@ namespace isys_core
         const uint64_t object = m.get(a0), group = m.get(a1), param = m.get(a3);
         const uint32_t frame = static_cast<uint32_t>(m.get(sp)) - 0x40u;
         // 0x1c6550: the frame and its saves
-        m.put64(frame + 0x30u, m.get(s6));
-        m.put64(frame + 0u, m.get(s0));
-        m.put64(frame + 8u, m.get(s1));
-        m.put64(frame + 0x10u, m.get(s2));
-        m.put64(frame + 0x18u, m.get(s3));
-        m.put64(frame + 0x20u, m.get(s4));
-        m.put64(frame + 0x28u, m.get(s5));
-        m.put64(frame + 0x38u, m.get(ra));
-        m.set(s6, sx(0x001E0000u));
-        m.set(s1, object);
-        m.set(s2, group);
-        m.set(s3, sx(kOwner));
-        m.set(s4, param);
-        m.set(sp, sx(frame));
+        m.WRITEu64(frame + 0x30u, m.get(s6));
+        m.WRITEu64(frame + 0u, m.get(s0));
+        m.WRITEu64(frame + 8u, m.get(s1));
+        m.WRITEu64(frame + 0x10u, m.get(s2));
+        m.WRITEu64(frame + 0x18u, m.get(s3));
+        m.WRITEu64(frame + 0x20u, m.get(s4));
+        m.WRITEu64(frame + 0x28u, m.get(s5));
+        m.WRITEu64(frame + 0x38u, m.get(ra));
+        m.WRITEgpr(s6, sx(0x001E0000u));
+        m.WRITEgpr(s1, object);
+        m.WRITEgpr(s2, group);
+        m.WRITEgpr(s3, sx(kOwner));
+        m.WRITEgpr(s4, param);
+        m.WRITEgpr(sp, sx(frame));
         if (!takeLock(m, frame, 0x001C658Cu, 0x001C65C4u, s5, 0x001E0000u))
-            m.set(v1, sx(kDepth));
-        m.set(s5, sx(0x001E0000u));
+            m.WRITEgpr(v1, sx(kDepth));
+        m.WRITEgpr(s5, sx(0x001E0000u));
 
         // 0x1c65d0: the free list's head
         const uint32_t link = m.u32(kFree);
-        m.set(s0, sx(link));
-        m.set(a0, sx(kFree));
+        m.WRITEgpr(s0, sx(link));
+        m.WRITEgpr(a0, sx(kFree));
         uint64_t rv0 = sx(0x00270000u);
         if (link != 0u)
         {
             const uint32_t n = m.u16(link + 0xEu);
             rv0 = n;
-            m.set(v1, n);
+            m.WRITEgpr(v1, n);
             if (n != 0u)
             {
-                m.set(at, sx(kTable));
+                m.WRITEgpr(at, sx(kTable));
                 rv0 = sx(linkAt(n));
             }
             m.put32(kFree, static_cast<uint32_t>(rv0));
         }
         m.put32(link + 8u, static_cast<uint32_t>(param));
-        m.set(v0, rv0);
+        m.WRITEgpr(v0, rv0);
         // 0x1c661c
         m.put32(link, static_cast<uint32_t>(object));
         m.put32(link + 4u, static_cast<uint32_t>(group));
         if (group == 0u || object == 0u)
         {
-            m.set(a0, sx(0x001E3FA8u));
-            m.set(a1, group);
-            m.set(a2, object);
-            m.call(0x001B3410u, 0x001C6644u, frame); // iosJumpRecoverPoint
+            m.WRITEgpr(a0, sx(0x001E3FA8u));
+            m.WRITEgpr(a1, group);
+            m.WRITEgpr(a2, object);
+            m.callGuestAt(0x001B3410u, 0x001C6644u, frame); // iosJumpRecoverPoint
         }
 
         // 0x1c6648: kernel_sub_001C6180(the group's last link or 0, the link, 1)
         const uint32_t last = m.u16(m.u32(link + 4u) + 2u);
         const uint32_t prev = linkAt(last);
-        m.set(v0, last == 0u ? 0u : sx(last * 0x18u));
-        m.set(v1, last);
-        m.set(a0, sx(prev));
-        m.set(a1, sx(link));
-        m.set(a2, 1u);
+        m.WRITEgpr(v0, last == 0u ? 0u : sx(last * 0x18u));
+        m.WRITEgpr(v1, last);
+        m.WRITEgpr(a0, sx(prev));
+        m.WRITEgpr(a1, sx(link));
+        m.WRITEgpr(a2, 1u);
         if (slotHolds(runtime, kInsert, kInsert))
             insertLast(m, prev, sx(link), frame);
         else
-            m.call(kInsert, 0x001C6688u, frame);
+            m.callGuestAt(kInsert, 0x001C6688u, frame);
 
         // 0x1c6688: the link last in the object's list (v0 / v1 set again below on every way: only a0 and lo / hi stay)
-        auto index = [&]() -> uint32_t { return link == 0u ? 0u : m.indexOf(link); };
+        auto index = [&]() -> uint32_t { return link == 0u ? 0u : m.WRITEhiLoIndex(link); };
         if (m.u16(object + 0xCu) != 0u)
         {
-            m.put16(link + 0x14u, m.u16(object + 0xEu));
+            m.WRITEu16(link + 0x14u, m.u16(object + 0xEu));
             const uint32_t lastLink = linkAt(m.u16(object + 0xEu));
-            m.set(a0, sx(lastLink));
-            m.put16(lastLink + 0x12u, index());
+            m.WRITEgpr(a0, sx(lastLink));
+            m.WRITEu16(lastLink + 0x12u, index());
         }
         else
         {
-            m.put16(link + 0x14u, 0u);
-            m.put16(object + 0xCu, index());
+            m.WRITEu16(link + 0x14u, 0u);
+            m.WRITEu16(object + 0xCu, index());
         }
         // 0x1c672c
-        m.put16(link + 0x12u, 0u);
-        m.put16(object + 0xEu, index());
+        m.WRITEu16(link + 0x12u, 0u);
+        m.WRITEu16(object + 0xEu, index());
 
         // 0x1c675c: the depth down; 0: the owner -1, SignalSema
         if (dropLock(m))
-            m.call(kSignalSema, 0x001C6784u, frame);
+            m.callGuestAt(kSignalSema, 0x001C6784u, frame);
         else
-            m.set(v1, sx(kDepth));
+            m.WRITEgpr(v1, sx(kDepth));
 
         // 0x1c6784: v0, the saves back, the return
-        m.set(v0, link != 0u ? 1u : 0u);
-        m.set(s0, m.u64(frame + 0u));
-        m.set(s1, m.u64(frame + 8u));
-        m.set(s2, m.u64(frame + 0x10u));
-        m.set(s3, m.u64(frame + 0x18u));
-        m.set(s4, m.u64(frame + 0x20u));
-        m.set(s5, m.u64(frame + 0x28u));
-        m.set(s6, m.u64(frame + 0x30u));
-        m.ret(m.u64(frame + 0x38u), frame + 0x40u);
+        m.WRITEgpr(v0, link != 0u ? 1u : 0u);
+        m.WRITEgpr(s0, m.READu64(frame + 0u));
+        m.WRITEgpr(s1, m.READu64(frame + 8u));
+        m.WRITEgpr(s2, m.READu64(frame + 0x10u));
+        m.WRITEgpr(s3, m.READu64(frame + 0x18u));
+        m.WRITEgpr(s4, m.READu64(frame + 0x20u));
+        m.WRITEgpr(s5, m.READu64(frame + 0x28u));
+        m.WRITEgpr(s6, m.READu64(frame + 0x30u));
+        m.WRITEret(m.READu64(frame + 0x38u), frame + 0x40u);
     }
 
     // ForFirst / ForExit's frame (sp - 0x30: s0..s3 at 0..0x18, ra at 0x20) and the registers the lock code sets.
     PS2_FORCE_INLINE uint32_t enter(const Mem &m, uint64_t arg)
     {
         const uint32_t frame = static_cast<uint32_t>(m.get(sp)) - 0x30u;
-        m.put64(frame + 0x18u, m.get(s3));
-        m.put64(frame + 0u, m.get(s0));
-        m.put64(frame + 8u, m.get(s1));
-        m.put64(frame + 0x10u, m.get(s2));
-        m.put64(frame + 0x20u, m.get(ra));
-        m.set(s3, sx(0x001E0000u));
-        m.set(s1, sx(kOwner));
-        m.set(s2, arg);
-        m.set(sp, sx(frame));
+        m.WRITEu64(frame + 0x18u, m.get(s3));
+        m.WRITEu64(frame + 0u, m.get(s0));
+        m.WRITEu64(frame + 8u, m.get(s1));
+        m.WRITEu64(frame + 0x10u, m.get(s2));
+        m.WRITEu64(frame + 0x20u, m.get(ra));
+        m.WRITEgpr(s3, sx(0x001E0000u));
+        m.WRITEgpr(s1, sx(kOwner));
+        m.WRITEgpr(s2, arg);
+        m.WRITEgpr(sp, sx(frame));
         return frame;
     }
     PS2_FORCE_INLINE void leave(const Mem &m, uint32_t frame)
     {
-        m.set(s0, m.u64(frame + 0u));
-        m.set(s1, m.u64(frame + 8u));
-        m.set(s2, m.u64(frame + 0x10u));
-        m.set(s3, m.u64(frame + 0x18u));
-        m.ret(m.u64(frame + 0x20u), frame + 0x30u);
+        m.WRITEgpr(s0, m.READu64(frame + 0u));
+        m.WRITEgpr(s1, m.READu64(frame + 8u));
+        m.WRITEgpr(s2, m.READu64(frame + 0x10u));
+        m.WRITEgpr(s3, m.READu64(frame + 0x18u));
+        m.WRITEret(m.READu64(frame + 0x20u), frame + 0x30u);
     }
 
     // isysGroupForFirst(group): the group's first link not being removed whose object is not hidden; its object's walk count up.
@@ -386,7 +386,7 @@ namespace isys_core
                 const uint32_t object = m.u32(link);
                 if ((m.u16(object + 0xAu) & 1u) == 0u)
                 {
-                    m.put8(object + 9u, m.u8(object + 9u) + 1u);
+                    m.WRITEu8(object + 9u, m.u8(object + 9u) + 1u);
                     break;
                 }
             }
@@ -395,19 +395,19 @@ namespace isys_core
             link = linkAt(next);
         }
         if (stepped)
-            m.set(at, sx(kTable));
+            m.WRITEgpr(at, sx(kTable));
         // 0x1c7218: the depth down; 0: the owner -1, SignalSema
         if (dropLock(m))
         {
-            m.set(s0, sx(link));
-            m.call(kSignalSema, 0x001C723Cu, frame);
+            m.WRITEgpr(s0, sx(link));
+            m.callGuestAt(kSignalSema, 0x001C723Cu, frame);
         }
         else
         {
-            m.set(v1, sx(kDepth));
-            m.set(a0, sx(0x001E0000u));
+            m.WRITEgpr(v1, sx(kDepth));
+            m.WRITEgpr(a0, sx(0x001E0000u));
         }
-        m.set(v0, sx(link));
+        m.WRITEgpr(v0, sx(link));
         leave(m, frame);
     }
 
@@ -420,22 +420,22 @@ namespace isys_core
         takeLock(m, frame, 0x001C77E0u, 0x001C7814u, v1, kDepth);
         // 0x1c7824
         const uint32_t count = m.u8(static_cast<uint32_t>(object) + 9u) + 0xFFu;
-        m.put8(static_cast<uint32_t>(object) + 9u, count);
-        m.set(v0, count);
+        m.WRITEu8(static_cast<uint32_t>(object) + 9u, count);
+        m.WRITEgpr(v0, count);
         const uint32_t depth = m.u32(kDepth) - 1u;
         m.put32(kDepth, depth);
         if (depth != 0u)
         {
-            m.set(v1, sx(depth));
-            m.set(a0, sx(kDepth));
+            m.WRITEgpr(v1, sx(depth));
+            m.WRITEgpr(a0, sx(kDepth));
             leave(m, frame);
             return;
         }
         // 0: the owner -1, the saves back, j SignalSema (it returns to ForExit's caller)
-        m.set(v0, sx(0x00270000u));
-        m.set(v1, sx(0xFFFFFFFFu));
+        m.WRITEgpr(v0, sx(0x00270000u));
+        m.WRITEgpr(v1, sx(0xFFFFFFFFu));
         m.put32(kOwner, 0xFFFFFFFFu);
-        m.set(a0, sx(m.u32(kSema)));
+        m.WRITEgpr(a0, sx(m.u32(kSema)));
         leave(m, frame);
         ctx->pc = kSignalSema;
         PS2_JUMP_GUEST(kSignalSema);
@@ -453,20 +453,20 @@ namespace isys_core
         {
             if (m.u8(link + 0xCu) == 0u && (m.u16(m.u32(link) + 0xAu) & 1u) == 0u)
             {
-                m.put8(current + 9u, m.u8(current + 9u) + 0xFFu);
+                m.WRITEu8(current + 9u, m.u8(current + 9u) + 0xFFu);
                 const uint32_t object = m.u32(link);
-                m.put8(object + 9u, m.u8(object + 9u) + 1u);
+                m.WRITEu8(object + 9u, m.u8(object + 9u) + 1u);
                 rv1 = sx(object);
                 break;
             }
             next = m.u16(link + 0xEu);
         }
-        m.set(v1, rv1);
-        m.set(a0, sx(link));
-        m.set(a1, sx(link));
-        m.set(a2, sx(kTable));
-        m.set(a3, sx(current));
-        m.set(v0, sx(link));
+        m.WRITEgpr(v1, rv1);
+        m.WRITEgpr(a0, sx(link));
+        m.WRITEgpr(a1, sx(link));
+        m.WRITEgpr(a2, sx(kTable));
+        m.WRITEgpr(a3, sx(current));
+        m.WRITEgpr(v0, sx(link));
     }
 
     inline void forNext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -485,14 +485,14 @@ namespace isys_core
         const uint32_t link = linkAt(m.u16(from + 0xEu));
         if (link != 0u)
         {
-            m.put8(current + 9u, m.u8(current + 9u) + 0xFFu);
+            m.WRITEu8(current + 9u, m.u8(current + 9u) + 0xFFu);
             const uint32_t object = m.u32(link);
-            m.put8(object + 9u, m.u8(object + 9u) + 1u);
-            m.set(v1, sx(object));
+            m.WRITEu8(object + 9u, m.u8(object + 9u) + 1u);
+            m.WRITEgpr(v1, sx(object));
         }
-        m.set(a2, sx(current));
-        m.set(a1, sx(link));
-        m.set(v0, sx(link));
+        m.WRITEgpr(a2, sx(current));
+        m.WRITEgpr(a1, sx(link));
+        m.WRITEgpr(v0, sx(link));
         ctx->pc = static_cast<uint32_t>(m.get(ra));
     }
 
@@ -504,47 +504,47 @@ namespace isys_core
         constexpr uint64_t kBit9Off = 0xFFFFFFFFFFFFFDFFull;
         // 0x10f5820: the frame (s0 s1 s2 ra), GetLayoutDispObjGroup, isysGroupForFirst(group, 0)
         const uint32_t frame = static_cast<uint32_t>(m.get(sp)) - 0x20u;
-        m.put64(frame + 0u, m.get(s0));
-        m.put64(frame + 8u, m.get(s1));
-        m.put64(frame + 0x10u, m.get(s2));
-        m.put64(frame + 0x18u, m.get(ra));
-        m.set(sp, sx(frame));
-        m.set(s1, 0u);
-        m.set(a0, m.call(0x011008B0u, 0x010F583Cu, frame));
-        m.set(a1, 0u);
-        uint64_t link = m.call(m.jal(0x010F5840u), 0x010F5848u, frame), object = 0u;
-        m.set(s2, kBit9Off);
+        m.WRITEu64(frame + 0u, m.get(s0));
+        m.WRITEu64(frame + 8u, m.get(s1));
+        m.WRITEu64(frame + 0x10u, m.get(s2));
+        m.WRITEu64(frame + 0x18u, m.get(ra));
+        m.WRITEgpr(sp, sx(frame));
+        m.WRITEgpr(s1, 0u);
+        m.WRITEgpr(a0, m.callGuestAt(0x011008B0u, 0x010F583Cu, frame));
+        m.WRITEgpr(a1, 0u);
+        uint64_t link = m.callGuestAt(m.READjal(0x010F5840u), 0x010F5848u, frame), object = 0u;
+        m.WRITEgpr(s2, kBit9Off);
         while (link != 0u)
         {
             object = sx(m.u32(static_cast<uint32_t>(link)));
             // 0x10f5858: GetLayoutClass(the object)
-            m.set(s0, link);
-            m.set(s1, object);
-            m.set(a0, object);
-            const uint64_t cls = m.call(0x010F1A20u, 0x010F5860u, frame);
-            m.set(a0, link);
-            m.set(a3, cls);
-            m.set(a1, 0u);
+            m.WRITEgpr(s0, link);
+            m.WRITEgpr(s1, object);
+            m.WRITEgpr(a0, object);
+            const uint64_t cls = m.callGuestAt(0x010F1A20u, 0x010F5860u, frame);
+            m.WRITEgpr(a0, link);
+            m.WRITEgpr(a3, cls);
+            m.WRITEgpr(a1, 0u);
             if (cls != 0u)
             {
                 const uint32_t geo = m.u32(static_cast<uint32_t>(cls) + 0x144u);
-                m.set(a2, sx(geo));
+                m.WRITEgpr(a2, sx(geo));
                 if (geo != 0u)
                 {
                     // 0x10f587c: the geometry's bit 9 flipped, its matrix block +0x10 / +0x120 by it
-                    const uint64_t f = m.u64(geo + 0x260u);
-                    m.put64(geo + 0x260u, (f & kBit9Off) | ((~(f >> 9) & 1u) << 9));
+                    const uint64_t f = m.READu64(geo + 0x260u);
+                    m.WRITEu64(geo + 0x260u, (f & kBit9Off) | ((~(f >> 9) & 1u) << 9));
                     const uint32_t geo2 = m.u32(static_cast<uint32_t>(cls) + 0x144u);
-                    const uint32_t bit = static_cast<uint32_t>(m.u64(geo2 + 0x260u) >> 9) & 1u;
+                    const uint32_t bit = static_cast<uint32_t>(m.READu64(geo2 + 0x260u) >> 9) & 1u;
                     const uint32_t block = geo2 + bit * 0x110u + 0x10u;
-                    m.set(a2, sx(geo2));
-                    m.set(v1, bit);
-                    m.set(v0, sx(block));
+                    m.WRITEgpr(a2, sx(geo2));
+                    m.WRITEgpr(v1, bit);
+                    m.WRITEgpr(v0, sx(block));
                     m.put32(geo2 + 0xCu, block);
                 }
             }
             // 0x10f58d0: isysGroupForNext(the link)
-            const uint32_t target = m.jal(0x010F58D0u);
+            const uint32_t target = m.READjal(0x010F58D0u);
             if (target == kForNext && slotHolds(runtime, kForNext, kForNext))
             {
                 // (the jal's ra is dead: GetLayoutClass's call sets it again, the return reloads it)
@@ -552,24 +552,24 @@ namespace isys_core
                 link = m.get(v0);
             }
             else
-                link = m.call(target, 0x010F58D8u, frame);
-            m.set(s0, link);
+                link = m.callGuestAt(target, 0x010F58D8u, frame);
+            m.WRITEgpr(s0, link);
         }
         // 0x10f58e4: no object: the saves back and return; else the tail jump to isysGroupForExit(the last object, 0)
-        m.set(a0, object);
-        m.set(s0, m.u64(frame + 0u));
-        m.set(s1, m.u64(frame + 8u));
-        m.set(s2, m.u64(frame + 0x10u));
+        m.WRITEgpr(a0, object);
+        m.WRITEgpr(s0, m.READu64(frame + 0u));
+        m.WRITEgpr(s1, m.READu64(frame + 8u));
+        m.WRITEgpr(s2, m.READu64(frame + 0x10u));
         if (object == 0u)
         {
-            m.ret(m.u64(frame + 0x18u), frame + 0x20u);
+            m.WRITEret(m.READu64(frame + 0x18u), frame + 0x20u);
             return;
         }
-        m.set(a1, 0u);
-        const uint64_t r = m.u64(frame + 0x18u);
-        const uint32_t target = m.jal(0x010F5900u);
-        m.set(ra, r);
-        m.set(sp, sx(frame + 0x20u));
+        m.WRITEgpr(a1, 0u);
+        const uint64_t r = m.READu64(frame + 0x18u);
+        const uint32_t target = m.READjal(0x010F5900u);
+        m.WRITEgpr(ra, r);
+        m.WRITEgpr(sp, sx(frame + 0x20u));
         ctx->pc = target;
         PS2_JUMP_GUEST(target);
     }

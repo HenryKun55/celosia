@@ -169,22 +169,22 @@ FUNCS = {
 
 MUTANTS = {  # K: (function, text in isys_core.h, replacement)
     1: ('add', '        if (thread == sx(m.u32(kOwner)))', '        if (static_cast<uint32_t>(thread) == m.u32(kOwner))'),             # owner test on 32 bits
-    2: ('add', '        m.put16(object + 0xEu, index());', '        m.put16(object + 0xEu, index() + 1u);'),                            # the object's last index
-    3: ('add', '            m.set(a3, sx(kTable));\n', ''),                                                                                # a3 not left by the inline insert
+    2: ('add', '        m.WRITEu16(object + 0xEu, index());', '        m.WRITEu16(object + 0xEu, index() + 1u);'),                            # the object's last index
+    3: ('add', '            m.WRITEgpr(a3, sx(kTable));\n', ''),                                                                                # a3 not left by the inline insert
     4: ('add', '        if (group == 0u || object == 0u)', '        if (static_cast<uint32_t>(group) == 0u || object == 0u)'),      # the zero test on 32 bits
-    5: ('add', '            m.set(t0, sx(0x00220000u));\n', ''),                                                                     # t0 not left
+    5: ('add', '            m.WRITEgpr(t0, sx(0x00220000u));\n', ''),                                                                     # t0 not left
     6: ('first', '            stepped |= next != 0u;', '            stepped = next != 0u;'),                                           # at after the walk
-    7: ('first', '            m.set(a0, sx(0x001E0000u));\n        }\n        m.set(v0, sx(link));', '        }\n        m.set(v0, sx(link));'),  # a0 not left
-    8: ('first', '        m.set(s3, m.u64(frame + 0x18u));\n        m.ret(m.u64(frame + 0x20u)', '        m.ret(m.u64(frame + 0x20u)'),  # s3 not restored
+    7: ('first', '            m.WRITEgpr(a0, sx(0x001E0000u));\n        }\n        m.WRITEgpr(v0, sx(link));', '        }\n        m.WRITEgpr(v0, sx(link));'),  # a0 not left
+    8: ('first', '        m.WRITEgpr(s3, m.READu64(frame + 0x18u));\n        m.WRITEret(m.READu64(frame + 0x20u)', '        m.WRITEret(m.READu64(frame + 0x20u)'),  # s3 not restored
     9: ('exit', '        const uint32_t count = m.u8(static_cast<uint32_t>(object) + 9u) + 0xFFu;', '        const uint32_t count = m.u8(static_cast<uint32_t>(object) + 9u) - 1u;'),
     10: ('next', '            if (m.u8(link + 0xCu) == 0u && (m.u16(m.u32(link) + 0xAu) & 1u) == 0u)', '            if (m.u8(link + 0xCu) == 0u && (m.u16(m.u32(link) + 0xAu) & 2u) == 0u)'),
-    11: ('next', '        m.set(v0, sx(link));\n    }\n\n    inline void forNext(', '        m.set(v0, sx(current));\n    }\n\n    inline void forNext('),  # v0 the object
-    12: ('force', '            m.set(v1, sx(object));\n', ''),                                                                          # v1 not set
-    13: ('force', '            m.put8(current + 9u, m.u8(current + 9u) + 0xFFu);\n            const uint32_t object = m.u32(link);\n            m.put8(object + 9u, m.u8(object + 9u) + 1u);\n            m.set(v1', '            m.put8(current + 9u, m.u8(current + 9u) - 2u);\n            const uint32_t object = m.u32(link);\n            m.put8(object + 9u, m.u8(object + 9u) + 1u);\n            m.set(v1'),
+    11: ('next', '        m.WRITEgpr(v0, sx(link));\n    }\n\n    inline void forNext(', '        m.WRITEgpr(v0, sx(current));\n    }\n\n    inline void forNext('),  # v0 the object
+    12: ('force', '            m.WRITEgpr(v1, sx(object));\n', ''),                                                                          # v1 not set
+    13: ('force', '            m.WRITEu8(current + 9u, m.u8(current + 9u) + 0xFFu);\n            const uint32_t object = m.u32(link);\n            m.WRITEu8(object + 9u, m.u8(object + 9u) + 1u);\n            m.WRITEgpr(v1', '            m.WRITEu8(current + 9u, m.u8(current + 9u) - 2u);\n            const uint32_t object = m.u32(link);\n            m.WRITEu8(object + 9u, m.u8(object + 9u) + 1u);\n            m.WRITEgpr(v1'),
     14: ('init', '                    const uint32_t geo2 = m.u32(static_cast<uint32_t>(cls) + 0x144u);', '                    const uint32_t geo2 = geo;'),  # the pointer not re-read
-    15: ('init', '                    m.set(v1, bit);', '                    m.set(v1, bit ^ 1u);'),                                                                # v1 the other bit
-    16: ('init', '        m.set(s1, m.u64(frame + 8u));\n        m.set(s2, m.u64(frame + 0x10u));\n        if (object == 0u)', '        m.set(s1, m.u64(frame + 0u));\n        m.set(s2, m.u64(frame + 0x10u));\n        if (object == 0u)'),  # the wrong save
-    17: ('init', '            m.set(a1, 0u);\n            if (cls != 0u)', '            if (cls != 0u)'),                         # a1 not cleared
+    15: ('init', '                    m.WRITEgpr(v1, bit);', '                    m.WRITEgpr(v1, bit ^ 1u);'),                                                                # v1 the other bit
+    16: ('init', '        m.WRITEgpr(s1, m.READu64(frame + 8u));\n        m.WRITEgpr(s2, m.READu64(frame + 0x10u));\n        if (object == 0u)', '        m.WRITEgpr(s1, m.READu64(frame + 0u));\n        m.WRITEgpr(s2, m.READu64(frame + 0x10u));\n        if (object == 0u)'),  # the wrong save
+    17: ('init', '            m.WRITEgpr(a1, 0u);\n            if (cls != 0u)', '            if (cls != 0u)'),                         # a1 not cleared
 }
 
 
