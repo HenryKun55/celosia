@@ -34,7 +34,8 @@ MUTANTS = {
     8: (F, 'set + static_cast<uint32_t>(i) * 0x24u;', 'set + static_cast<uint32_t>(i) * 0x28u;'),
 }
 
-EXTRA_HEADERS = {'pointsort_core.h': '#pragma once\nnamespace pointsort_core { void sort(uint8_t *, R5900Context *, PS2Runtime *); }\n'}
+EXTRA_HEADERS = {'pointsort_core.h': '#pragma once\nnamespace pointsort_core { void sort(uint8_t *, R5900Context *, PS2Runtime *); }\n',
+                 'point_sort.h': '#pragma once\nnamespace point_sort { void sort(uint8_t *, R5900Context *, PS2Runtime *); }\n'}  # (NB46: the slot's body)
 
 WORLD = r'''
 static const uint32_t kSkipGpr = 0u, kSkipFpr = 0u;
