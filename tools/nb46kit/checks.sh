@@ -5,7 +5,7 @@
 WT=@WT@ # (mkkit.sh writes this worktree here)
 K=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/nb46-kit
 M=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/shared/memcap.sh
-R=/Users/flaviohenrique/Documents/workspace/games/sotc/build/runner
+R=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/x1/runner
 O=$K/checks-$1.out
 cd $WT; rm -f $K/checks-$1.done
 {

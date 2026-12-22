@@ -5,7 +5,7 @@
 #  - the runner stays x1/runner (build/runner is an older, different generator run: never a substitute; RUN1 regenerates x1/runner);
 #  - Vita3K.app from vita3k-bin (x1/vita3k-x1 gone);
 #  - s13/v3kslot.sh gone: the boot runs inside shared/v3klock.sh (bl3 is called through it), the slot lines are dropped;
-#  - art: the 13 non-code files of build/release/v0.1.0/celosia.vpk (console/install-gp1 gone).
+#  - art: the 13 non-code files of build/release/builds/nb45b.vpk (console/install-gp1 gone).
 # oldlibs from zl13-kit/vk; art_local from ART_FROM when the worktree has none (md5 printed; 68c1f964...).
 set -e
 WT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -24,7 +24,7 @@ cp -n $F/Mcd001-console.ps2 $W/ 2>/dev/null || true
 [ -f $R/build/agent-scratch/x1/runner/register_functions.cpp ] || echo "WARNING: x1/runner missing (RUN1 regenerates it); do not build against build/runner"
 perl -pi -e 's#\$S/x1/vita3k-x1/Vita3K.app#\$S/vita3k-bin/Vita3K.app#' $W/setup.sh
 perl -ni -e 'print unless m#s13/v3kslot.sh#' $W/bl3.sh
-perl -pi -e 's#\$C/install-gp1/celosia-gp1.vpk#'$R'/build/release/v0.1.0/celosia.vpk#' $W/art.sh
+perl -pi -e 's#\$C/install-gp1/celosia-gp1.vpk#'$R'/build/release/builds/nb45b.vpk#' $W/art.sh
 for f in $WT/tools/nb46kit/*; do b=$(basename $f); [ $b = mkkit.sh ] || sed "s#@WT@#$WT#g" $f > $W/$b; done
 if [ ! -d $WT/PS2Recomp/ps2xRuntime/vita/art_local ]; then
   cp -R ${ART_FROM:?} $WT/PS2Recomp/ps2xRuntime/vita/art_local
