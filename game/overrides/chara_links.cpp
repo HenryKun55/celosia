@@ -105,24 +105,29 @@ namespace chara_links
         }
         const uint32_t e1a = g.word(t.linked(kSelf + 0xF4u, kSelf + 0x120u)), e1b = g.word(t.linked(kSelf + 0xF4u, kSelf + 0x178u));
         const uint32_t e2a = g.word(t.linked(kSelf + 0x248u, kSelf + 0x270u)), e2b = g.word(t.linked(kSelf + 0x248u, kSelf + 0x2C8u));
-        Cache c1;
-        uint32_t e = l.base;
+        // Round PERF4: the original's two loops (the slot links, then the links from the character itself) in one pass. Both
+        // only read, and either one's hit returns false, so the order of the hits does not matter; when the two loops' empty
+        // words are the same (the usual case), an entry's first handle is resolved once for both. One cache a handle column.
+        Cache ca, cb;
+        const bool sameA = e2a == e1a, sameB = e2b == e1b;
+        uint32_t e = l.base, r = 0u;
         a3 = 0u;
         for (int32_t i = 0; i < l.count; ++i, e += 0x1Cu)
         {
-            a3 = resolve(g, e, e1a, c1);
-            if (a3 != l.self && resolve(g, e + 4u, e1b, c1) == target && slotOf(g, chara, a3) >= 0)
-                return false;
-        }
-        Cache c2;
-        uint32_t r = 0u;
-        e = l.base;
-        for (int32_t i = l.count; i != 0; --i, e += 0x1Cu)
-        {
-            r = resolve(g, e, e2a, c2);
+            a3 = resolve(g, e, e1a, ca);
+            uint32_t second = 0u;
+            bool haveSecond = false;
+            if (a3 != l.self)
+            {
+                second = resolve(g, e + 4u, e1b, cb);
+                haveSecond = true;
+                if (second == target && slotOf(g, chara, a3) >= 0)
+                    return false;
+            }
+            r = sameA ? a3 : resolve(g, e, e2a, ca);
             if (r != l.self)
                 continue;
-            r = resolve(g, e + 4u, e2b, c2);
+            r = sameB && haveSecond ? second : resolve(g, e + 4u, e2b, cb);
             if (r == target)
                 return false;
         }

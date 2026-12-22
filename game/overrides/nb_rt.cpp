@@ -19,7 +19,9 @@ namespace nb
 {
     void tick(uint32_t cycles)
     {
-        if (__builtin_expect(!sotc_worker::onWorkerByStack(), 1)) // (the worker's shell charges nothing)
+        // (the worker's shell charges nothing; round PERF5: the worker's stack told by the stack pointer, pf12::onWorker, not by the
+        // frame address: the same stack, so the same answer, and tick needs no frame)
+        if (__builtin_expect(!pf12::onWorker(), 1))
             g_ps2gmRuntime->eeCheckpointDue(cycles);
     }
     void trapped(uint32_t site)

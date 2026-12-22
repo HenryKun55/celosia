@@ -5,6 +5,8 @@
 #include "nb_rt.h"
 #include "ps2_runtime.h"
 #include "ps2_runtime_macros.h"
+#include "runtime/pf12_ctxcache.h"
+#include "sotc_worker.h"
 
 extern "C" PS2Runtime *g_ps2gmRuntime;
 namespace a4
@@ -56,6 +58,22 @@ namespace nb::slotcall
         PS2Runtime *rt;
     };
     Where where(); // nb_rt.cpp
+    // Round PERF5: where()'s first test in the caller (pf12_slots.cpp where(): the remembered register file, off the worker's
+    // stack by the stack pointer), so the ~10 000 slot calls a frame make no call for it; anything else asks where() as before
+    // (it makes the same test again and goes on to whereRest: the same answer).
+    __attribute__((always_inline)) inline Where whereFast()
+    {
+        const Where w{pf12rt::g_ctx[0], g_ps2gmRuntime};
+#if defined(__arm__)
+        uintptr_t sp;
+        __asm__("mov %0, sp" : "=r"(sp));
+#else
+        const uintptr_t sp = reinterpret_cast<uintptr_t>(__builtin_frame_address(0));
+#endif
+        if (__builtin_expect(w.c != nullptr, 1) && __builtin_expect(sp - sotc_worker::g_stackLo >= sotc_worker::g_stackSize, 1))
+            return w;
+        return where();
+    }
     [[noreturn]] void lost(uint32_t target, const R5900Context *c); // nb_rt.cpp: the call did not come back to its return address
     struct Slot
     {
@@ -64,7 +82,7 @@ namespace nb::slotcall
         uint64_t sp0, ra0;
         __attribute__((always_inline)) Slot()
         {
-            const Where w = where();
+            const Where w = whereFast();
             c = w.c;
             rt = w.rt;
             sp0 = Ps2GprU64(c, 29);
