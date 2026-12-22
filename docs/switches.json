@@ -4576,7 +4576,8 @@
   "console": "implicit",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "nb49": "deleted in round NB49 (docs/nb49.md): decomp_walk.cpp (its only reader) always joins them in the draw loop when not split; draw95On() gone"
  },
  "SOTC_DRAW95_CHECK": {
   "class": "D",
@@ -8373,7 +8374,8 @@
   "console": "implicit",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "nb49": "deleted in round NB49 (docs/nb49.md): decomp_walk.cpp (its only reader) always holds the particle geodisps for the light pass; join95On() gone"
  },
  "SOTC_K1": {
   "class": "F",
@@ -13070,7 +13072,8 @@
    "docs/decomp.md",
    "docs/native_r1.md",
    "docs/rounds.json"
-  ]
+  ],
+  "nb49": "deleted in round NB49 (docs/nb49.md): decomp_walk.cpp (its only reader) always tries decomp_dl::addSortHost first"
  },
  "SOTC_R1SORT_CHECK": {
   "class": "D",
@@ -16261,7 +16264,8 @@
   "docs": [
    "docs/decomp.md",
    "docs/display_map.md"
-  ]
+  ],
+  "nb49": "deleted in round NB49 (docs/nb49.md): decomp_walk.cpp (its only reader) clears / scans the plain bucket arrays eight words at a time always; sort140On() gone"
  },
  "SOTC_SORT140_CHECK": {
   "class": "D",
@@ -17819,7 +17823,8 @@
    "docs/decomp.md",
    "docs/display_map.md",
    "docs/rounds.json"
-  ]
+  ],
+  "nb49": "round NB49 (docs/nb49.md): decomp_walk.cpp no longer reads it (its prefetches always); decomp_prefetch, decomp_collision, coll_flush, sotc_native still do"
  },
  "SOTC_WALK67_AHEAD": {
   "class": "A",
@@ -17869,7 +17874,8 @@
    "docs/decomp.md",
    "docs/display_map.md",
    "docs/rounds.json"
-  ]
+  ],
+  "nb49": "round NB49 (docs/nb49.md): decomp_walk.cpp no longer reads it (the walk object's class once a walk always); light_layout.cpp still does"
  },
  "SOTC_WALK83_CHECK": {
   "class": "D",
