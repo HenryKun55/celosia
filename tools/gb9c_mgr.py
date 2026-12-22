@@ -105,6 +105,7 @@ def mk(maxn, planes):
     return s.replace('static const int kResultsG[]', SETUP + 'static const int kResultsG[]', 1)
 
 
+# NB49: 11 / 12 / 13 / 18 / 19 / 25-27 and c9c0's 1 / 16 / 18 / 19 follow the frame and calls on gb9_call.h (SaveFrame, Saved, Caller).
 # NB47: gb9_mgr.h on its records (the shared steps once: Frame, ClipVu::vertex / crossing, distance, callAt); the shared steps'
 # mutants are in M188 (both clippers run them)
 M188 = {
@@ -118,23 +119,26 @@ M188 = {
     8: ('u.crossing(m, fcr, f20, f21, f20, pt, here, output());', 'u.crossing(m, fcr, f20, f21, f20, here, pt, output());'),
     9: ('else if (out == (nb << 6))', 'else if (out == (nb << 5))'),
     10: ('} while (s[6] < 6u);', '} while (s[6] < 5u);'),
-    11: ('call(0x0108C590u, sx(input()),', 'call(0x0108C590u, sx(output()),'),
-    12: ('GPR_U64(ctx, 21), 0u, 0u, 1u};', 'GPR_U64(ctx, 21), 0u, 0u, 0u};'),
-    13: ('            ctx->hi = hi;\n', ''),
+    11: ('{static_cast<uint64_t>(sx(input()))}', '{static_cast<uint64_t>(sx(output()))}'),
+    12: ('s[8] = 1u;', 's[8] = 0u;'),
+    13: ('s[0] = sx(static_cast<uint32_t>(hi) << 4);', 's[0] = sx(static_cast<uint32_t>(hi) << 3);'),  # (NB49: hi / lo no longer stored)
     14: ('return FPU_C_OLT_S(d, 0.0f) ? FPU_NEG_S(d) : d;', 'return d;'),
     15: ('v31 = _mm_castsi128_ps(Ps2GprVecWithLow(c->r[8],', 'v31 = _mm_castsi128_ps(Ps2GprVecWithLow(c->r[9],'),
     16: ('            c->vu0_vf[29] = v29;\n', ''),
     17: ('m.put32(out + VertexBuffer::kCount, n + 1u);', 'm.put32(out + VertexBuffer::kCount, n);'),
-    18: ('SET_GPR_U64(ctx, i < 8u ? 16 + static_cast<int>(i) : 30, s[i]);', 'SET_GPR_U64(ctx, i < 8u ? 16 + static_cast<int>(i) : 28, s[i]);'),
-    19: ('for (int i = NF - 1; i >= 0; --i)\n                m.put32(', 'for (int i = NF - 1; i >= 1; --i)\n                m.put32('),
+    18: ('float fr[3] = {0.0f, ctx->f[21], fl(0u)};', 'float fr[3] = {0.0f, ctx->f[21], ctx->f[22]};'),  # (NB49: on gb9_call.h)
+    19: ('m.put32(sp + 4u, GPR_U32(m.ctx, 5));', ''),
     20: ('c->vu0_clip_flags = clip;', ''),
     21: ('m.q((i < 4u ? table : view) + 0x10u * (i & 3u))', 'm.q((i < 4u ? table : view) + 0x10u * (i & 1u))'),
     22: ('v30 = PS2_VADD_K(0, 1, v29, PS2_VMUL_K(1, 0, PS2_VSUB(v30, v29), bc<0>(v31)));', 'v30 = PS2_VADD_K(0, 1, v30, PS2_VMUL_K(1, 0, PS2_VSUB(v30, v29), bc<0>(v31)));'),
     23: ('const uint32_t n = m.u32(out + VertexBuffer::kCount), at = out + (n << 4);', 'const uint32_t n = m.u32(out + VertexBuffer::kCount), at = out + (n << 3);'),
     24: ('            c->vu0_vf[31] = v31;\n', ''),  # (NB47's first 24th, t1 not re-read after the old-out crossing, is equivalent: nothing stores to the frame's input word between)
+    25: ('        u.load();\n', ''),
+    26: ('        c.m.ctx->fcr31 = fcr;\n', ''),
+    27: ('s[1] = s[3] = s[6] = s[7] = 0u;', 's[1] = s[3] = s[7] = 0u;'),  # (s6 the first plane)
 }
 M9C0 = {
-    1: ('{plane, s1, s2}', '{plane, s1, 0u}'),
+    1: ('SET_GPR_U64(ctx, 18, sx(kSigns));', ''),
     2: ('            f0 = ctx->f[0];\n        };', '        };'),
     3: ('bitOld = bit << 6;', 'bitOld = bit << 5;'),
     4: ('u.vertex(m, v0buf + B::kStride);', 'u.vertex(m, v0buf);'),
@@ -149,7 +153,9 @@ M9C0 = {
     13: ('call(0x0108CD24u, sx(m.u32(sp + 4u)), sx(m.u32(sp)), 1u);', 'call(0x0108CD24u, sx(m.u32(sp + 4u)), sx(m.u32(sp)), 0u);'),
     14: ('m.put32(next + B::kCount, 0u);', ''),
     15: ('} while (plane < 6u);', '} while (plane < 4u);'),
-    16: ('call(0x0108CD58u, sx(v0buf),', 'call(0x0108CD58u, sx(m.u32(sp + 4u)),'),
+    16: ('{static_cast<uint64_t>(sx(v0buf))}', '{static_cast<uint64_t>(sx(m.u32(sp + 4u)))}'),
+    18: ('            SET_GPR_U64(ctx, 16, plane);\n            callVu', '            callVu'),
+    19: ('SET_GPR_U64(ctx, 17, sx(0x01190000u));', ''),
     17: ('f0 = u.crossing(m, fcr, f21, f21, f20, v0buf, v0buf + B::kStride, m.u32(sp + 4u));', 'f0 = u.crossing(m, fcr, f21, f21, f20, v0buf + B::kStride, v0buf, m.u32(sp + 4u));'),
 }
 

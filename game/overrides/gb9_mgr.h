@@ -43,16 +43,18 @@
 // loaded with the other VU0 registers at the entry and after every guest call, and stores it back before every call and at the
 // return, so a call (or sotc_native's mdsjoin / mdstrace wrapper around the slot) sees the value the MIPS would leave there.
 //
-// gb2_core.h's contract (GB6 / GB7 / GB8): values in locals, the guest context written at the calls and the return (callAt): the
-// argument registers the callees read (a0 - a2), s0-s7 / fp and f20-f22 with the code's values at every call; all of VU0 as the
+// gb2_core.h's contract (GB6 / GB7 / GB8): values in locals, the guest context written at the calls (gb9_call.h's Caller, round
+// NB49) and the return (gb9::SaveFrame): the argument registers the callees read (tools/nb_abi.py's IN: a0 - a2 of 0x108f858, a0
+// of 0x108bda0 / 0x108c5d8), s0-s7 / fp (gb9::Saved: the changed ones) and f20-f22 with the code's values at every call; all of VU0 as the
 // MIPS leaves it (vf11-vf18, vf27, vf29-vf31, ACC, CLIP: reloaded after every call, as the callee may change them); vf31's upper
-// half is t0's upper half in the context; fcr31 kept in a local through ps2FpuDivide; hi / lo of the edge loop's `div` stored
-// before every call; at the return s0-s7 / fp / ra / f20+ read back from the frame. The jal words are read at run time.
+// half is t0's upper half in the context; fcr31 kept in a local through ps2FpuDivide; hi / lo of the edge loop's `div` never
+// stored (round NB49: nothing reads them, tools/nb_abi.py); at the return s0-s7 / fp / ra / f20+ read back from the frame. The jal words are read at run time.
 //
-// Proven by tools/gb9_check.py (`c188`, `c9c0`; tools/gb9c_mgr.py) and tools/nb47_gb9_check.py (round NB47's proof run).
+// Proven by tools/gb9_check.py (`c188`, `c9c0`; tools/gb9c_mgr.py), tools/nb47_gb9_check.py (round NB47) and tools/nb49_gb9mgr_check.py
+// (round NB49: the frame and the calls on gb9_call.h).
 #pragma once
 
-#include "gb7_more.h"
+#include "gb9_call.h"
 
 namespace gb9m
 {
@@ -70,34 +72,12 @@ namespace gb9m
     constexpr uint32_t kPlanes = 0x0118B5C0u, kSigns = 0x0118B5D8u;
     constexpr uint32_t kMatrixTable = 0x01214EE0u, kMatrixPick = 0x012156E0u, kViewHolder = 0x01186390u, kViewMatrix = 0x5E0u;
 
-    // The frame: the saved GPRs R... from sp + Gpr (8 bytes apart), f20 .. f20 + NF - 1 from sp + Fpr (8 bytes apart), the two
-    // buffer words at sp + 0 / sp + 4.
-    template <uint32_t Gpr, uint32_t Fpr, int NF, int... R> struct Frame
+    // the frame: gb9::SaveFrame's saves, and the two buffer words at sp + 0 (the input, a0) / sp + 4 (the output, a1)
+    PS2_FORCE_INLINE void buffers(const Mem &m, uint32_t sp)
     {
-        static PS2_FORCE_INLINE void enter(const Mem &m, R5900Context *ctx, uint32_t sp)
-        {
-            uint32_t o = sp + Gpr;
-            ((m.WRITEu64(o, GPR_U64(ctx, R)), o += 8u), ...);
-            #pragma GCC unroll 8
-            for (int i = NF - 1; i >= 0; --i)
-                m.put32(sp + Fpr + 8u * static_cast<uint32_t>(i), bits(ctx->f[20 + i]));
-            m.put32(sp, GPR_U32(ctx, 4));
-            m.put32(sp + 4u, GPR_U32(ctx, 5));
-        }
-        static PS2_FORCE_INLINE void leave(const Mem &m, R5900Context *ctx, uint32_t sp0, uint32_t sp)
-        {
-            // (sp through an empty asm: the compiler recomputes the epilogue's frame addresses rather than keeping the prologue's
-            // across the whole function, which spilled them)
-            asm volatile("" : "+r"(sp));
-            uint32_t o = sp + Gpr;
-            ((SET_GPR_U64(ctx, R, m.READu64(o)), o += 8u), ...);
-            #pragma GCC unroll 8
-            for (int i = NF - 1; i >= 0; --i)
-                ctx->f[20 + i] = m.READf32(sp + Fpr + 8u * static_cast<uint32_t>(i));
-            SET_GPR_U32(ctx, 29, sp0);
-            ctx->pc = GPR_U32(ctx, 31);
-        }
-    };
+        m.put32(sp, GPR_U32(m.ctx, 4));
+        m.put32(sp + 4u, GPR_U32(m.ctx, 5));
+    }
 
     // the VU0 registers the clippers use: the matrices vf11-vf18 are read from the context where the MIPS reads them; vf27 / ACC
     // and vf29-vf31 are stored into the context as each block writes them (no vector stays live across a guest call); CLIP is
@@ -190,51 +170,41 @@ namespace gb9m
         return FPU_C_OLT_S(d, 0.0f) ? FPU_NEG_S(d) : d;
     }
 
-    // the guest call at site (the jal word read at run time; ra = site + 8, the frame's sp): a0 - a2, the saved registers as the
-    // code holds them (s0, s1, ..; a ninth is fp), f20.., fcr31, CLIP; VU0 and fcr31 reloaded after it
-    template <size_t NS, size_t NF>
-    PS2_FORCE_INLINE void callAt(const Mem &m, ClipVu &u, uint32_t &fcr, uint32_t sp, uint32_t site, const uint64_t (&a)[3],
-                                 const uint64_t (&s)[NS], const float (&f)[NF])
+    // a guest call through gb9::Caller (a0 .., the saved registers, f20 - f22, the jal word read at run time; ra = site + 8, the
+    // frame's sp) with the clippers' own state around it: fcr31 and CLIP stored before, VU0 and fcr31 read back after
+    template <int N> PS2_FORCE_INLINE void callVu(const gb9::Caller &c, ClipVu &u, uint32_t &fcr, uint32_t site, const uint64_t (&a)[N])
     {
-        R5900Context *const ctx = m.ctx;
-        #pragma GCC unroll 8
-        for (int i = 0; i < 3; ++i)
-            SET_GPR_U64(ctx, 4 + i, a[i]);
-        #pragma GCC unroll 8
-        for (size_t i = 0; i < NS; ++i)
-            SET_GPR_U64(ctx, i < 8u ? 16 + static_cast<int>(i) : 30, s[i]);
-        #pragma GCC unroll 8
-        for (size_t i = 0; i < NF; ++i)
-            ctx->f[20 + i] = f[i];
-        ctx->fcr31 = fcr;
+        c.m.ctx->fcr31 = fcr;
         u.flush();
-        gb2::callGuest(m.rdram, ctx, m.runtime, (m.u32(site) & 0x3FFFFFFu) << 2, site + 8u, sp);
+        c(site, a);
         u.load();
-        fcr = ctx->fcr31;
+        fcr = c.m.ctx->fcr31;
     }
 
     inline void clipPolygon(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         using B = VertexBuffer;
-        using F = Frame<0x10u, 0x60u, 3, 16, 17, 18, 19, 20, 21, 22, 23, 30, 31>;
+        using F = gb9::SaveFrame<0x10u, 0x60u, 3, 16, 17, 18, 19, 20, 21, 22, 23, 30, 31>;
         const Mem m{rdram, ctx, runtime};
         const uint32_t sp0 = GPR_U32(ctx, 29), sp = sp0 - 0x80u;
         F::enter(m, ctx, sp);
+        buffers(m, sp);
         ClipVu u;
         u.enter(m, ctx);
         // the saved registers as the code holds them: s0 the next vertex's offset, s1 this vertex, s2 the next, s3 the plane's
-        // component, s4 / s5 its table word / sign address, s6 the plane, s7 its mask; fp 1
-        uint64_t s[9] = {GPR_U64(ctx, 16), 0u, GPR_U64(ctx, 18), 0u, GPR_U64(ctx, 20), GPR_U64(ctx, 21), 0u, 0u, 1u};
-        uint64_t hi = ctx->hi, lo = ctx->lo;
+        // component, s4 / s5 its table word / sign address, s6 the plane, s7 its mask; fp 1 (s0 / s2 / s4 / s5 keep the entry's)
+        gb9::Saved sv(ctx);
+        uint64_t (&s)[9] = sv.s;
+        s[1] = s[3] = s[6] = s[7] = 0u;
+        s[8] = 1u;
         uint32_t fcr = ctx->fcr31;
-        float f20, f21 = ctx->f[21], f0;
-        const float f22 = fl(0u);
+        float fr[3] = {0.0f, ctx->f[21], fl(0u)}; // f20, f21, f22 (0)
+        float &f20 = fr[0], &f21 = fr[1], f0;
+        const gb9::Caller caller{m, &sv, sp, fr};
+        // (hi / lo of the edge loop's `div` are not stored: tools/nb_abi.py, no callee reads them and no caller of this function
+        // reads them after it (its OUT: f0 and VU0 lanes))
         auto call = [&](uint32_t site, uint64_t a0, uint64_t a1, uint64_t a2) __attribute__((always_inline))
-        {
-            ctx->hi = hi;
-            ctx->lo = lo;
-            callAt(m, u, fcr, sp, site, {a0, a1, a2}, s, {f20, f21, f22});
-        };
+        { callVu(caller, u, fcr, site, {a0, a1, a2}); };
         auto input = [&]() { return m.u32(sp); };
         auto output = [&]() { return m.u32(sp + 4u); };
         do
@@ -260,8 +230,7 @@ namespace gb9m
                     const int32_t n = static_cast<int32_t>(m.u32(t0 + B::kCount)); // > 0: checked just before, nothing stored since
                     s[2] = sx(static_cast<uint32_t>(s[1]) + 1u);
                     const int32_t dd = static_cast<int32_t>(s[2]);
-                    lo = static_cast<uint64_t>(static_cast<int64_t>(dd / n));
-                    hi = static_cast<uint64_t>(static_cast<int64_t>(dd % n));
+                    const uint64_t hi = static_cast<uint64_t>(static_cast<int64_t>(dd % n)); // (mfhi)
                     s[0] = sx(static_cast<uint32_t>(hi) << 4);
                     const uint32_t pt = static_cast<uint32_t>(s[0]) + t0, here = (static_cast<uint32_t>(s[1]) << 4) + t0;
                     u.vertex(m, pt);
@@ -302,27 +271,33 @@ namespace gb9m
             m.put32(sp, o);
             m.put32(t1 + B::kCount, 0u);
         } while (s[6] < 6u);
-        call(0x0108C590u, sx(input()), GPR_U64(ctx, 5), GPR_U64(ctx, 6));
+        callVu(caller, u, fcr, 0x0108C590u, {static_cast<uint64_t>(sx(input()))}); // (0x108bda0 reads a0 only)
         F::leave(m, ctx, sp0, sp);
     }
 
     inline void clipSegment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         using B = VertexBuffer;
-        using F = Frame<0x10u, 0x30u, 2, 16, 17, 18, 31>;
+        using F = gb9::SaveFrame<0x10u, 0x30u, 2, 16, 17, 18, 31>;
         const Mem m{rdram, ctx, runtime};
         const uint32_t sp0 = GPR_U32(ctx, 29), sp = sp0 - 0x40u;
         F::enter(m, ctx, sp);
+        buffers(m, sp);
         ClipVu u;
         u.enter(m, ctx);
         uint32_t fcr = ctx->fcr31;
-        float f0 = ctx->f[0], f20 = ctx->f[20], f21 = ctx->f[21];
+        float fr[3] = {ctx->f[20], ctx->f[21], ctx->f[22]}; // f20, f21 (f22 untouched: the entry's)
+        float f0 = ctx->f[0], &f20 = fr[0], &f21 = fr[1];
         uint32_t v0buf = m.u32(sp); // the input: vertex 0 at +0, vertex 1 at +0x10
-        uint32_t plane = 0u;        // s0 (s1 / s2 hold 0x1190000 / the signs' address at the calls)
-        const uint64_t s1 = static_cast<uint64_t>(sx(0x01190000u)), s2 = static_cast<uint64_t>(sx(kSigns));
+        uint32_t plane = 0u;        // s0; s1 / s2 hold 0x1190000 / the signs' address from here on (the callees keep them)
+        SET_GPR_U64(ctx, 17, sx(0x01190000u));
+        SET_GPR_U64(ctx, 18, sx(kSigns));
+        // (the saved registers in the context itself: only s0 changes between the calls)
+        const gb9::Caller caller{m, nullptr, sp, fr};
         auto call = [&](uint32_t site, uint64_t a0, uint64_t a1, uint64_t a2) __attribute__((always_inline))
         {
-            callAt(m, u, fcr, sp, site, {a0, a1, a2}, {plane, s1, s2}, {f20, f21});
+            SET_GPR_U64(ctx, 16, plane);
+            callVu(caller, u, fcr, site, {a0, a1, a2});
             f0 = ctx->f[0];
         };
         do
@@ -378,7 +353,8 @@ namespace gb9m
             }
             ++plane;
         } while (plane < 6u);
-        call(0x0108CD58u, sx(v0buf), GPR_U64(ctx, 5), GPR_U64(ctx, 6));
+        SET_GPR_U64(ctx, 16, plane);
+        callVu(caller, u, fcr, 0x0108CD58u, {static_cast<uint64_t>(sx(v0buf))}); // (0x108c5d8 reads a0 only)
         F::leave(m, ctx, sp0, sp);
     }
 }
