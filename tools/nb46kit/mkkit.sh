@@ -2,7 +2,7 @@
 # mkkit.sh (round NB46, docs/nb46.md): the round's kit in <main repo>/build/agent-scratch/nb46-kit. par1-kit / nb45-kit / x1 are gone, so
 # the scripts come from ZL13's kit (zl13-kit/vk: build, gates, art, Load Game boot; no outputs), every zl13 name turned into nb46 (kit,
 # Vita3K tree ../vita3k-celosia-nb46) and ZL13's worktree into this one. Fixes for what was deleted from agent-scratch:
-#  - the runner: build/runner (x1/runner gone);
+#  - the runner stays x1/runner (build/runner is an older, different generator run: never a substitute; RUN1 regenerates x1/runner);
 #  - Vita3K.app from vita3k-bin (x1/vita3k-x1 gone);
 #  - s13/v3kslot.sh gone: the boot runs inside shared/v3klock.sh (bl3 is called through it), the slot lines are dropped;
 #  - art: the 13 non-code files of build/release/v0.1.0/celosia.vpk (console/install-gp1 gone).
@@ -21,7 +21,7 @@ done
 [ -d $W/oldlibs ] || cp -R $F/oldlibs $W/oldlibs
 cp -n $F/Mcd001-console.ps2 $W/ 2>/dev/null || true
 # the runner, Vita3K.app, the slot lines, the art reference
-perl -pi -e 's#\$R/build/agent-scratch/x1/runner#\$R/build/runner#' $W/build.sh
+[ -f $R/build/agent-scratch/x1/runner/register_functions.cpp ] || echo "WARNING: x1/runner missing (RUN1 regenerates it); do not build against build/runner"
 perl -pi -e 's#\$S/x1/vita3k-x1/Vita3K.app#\$S/vita3k-bin/Vita3K.app#' $W/setup.sh
 perl -ni -e 'print unless m#s13/v3kslot.sh#' $W/bl3.sh
 perl -pi -e 's#\$C/install-gp1/celosia-gp1.vpk#'$R'/build/release/v0.1.0/celosia.vpk#' $W/art.sh
