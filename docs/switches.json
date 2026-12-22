@@ -2516,9 +2516,7 @@
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
-  "files": [
-   "game/overrides/decomp_walk.cpp"
-  ],
+  "files": [],
   "round": "C2 (console)",
   "evidence": "name marks a log / check / profiler / test knob",
   "parent": "SOTC_C2SCENE",
@@ -2527,7 +2525,8 @@
    "docs/console_c2.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "nb46": "deleted in round NB46 (docs/nb46.md): decomp_walk.cpp no longer reads it"
  },
  "SOTC_C2SCENE_PF": {
   "class": "E",
@@ -4601,16 +4600,15 @@
   "class": "A",
   "default_now": "built-in value at the read site",
   "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "game/overrides/decomp_walk.cpp"
-  ],
+  "files": [],
   "round": "r95",
   "evidence": "tuning knob of SOTC_DRAW95 (class follows the parent)",
   "parent": "SOTC_DRAW95",
   "role": "sub-knob",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "nb46": "deleted in round NB46 (docs/nb46.md): decomp_walk.cpp no longer reads it"
  },
  "SOTC_DRAW_DUMP_DIR": {
   "class": "D",
@@ -17843,8 +17841,7 @@
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
   "files": [
-   "game/overrides/decomp_hot47e.cpp",
-   "game/overrides/decomp_walk.cpp"
+   "game/overrides/decomp_hot47e.cpp"
   ],
   "round": "r79",
   "evidence": "name marks a log / check / profiler / test knob",
@@ -17854,7 +17851,8 @@
    "docs/perf_p2.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "nb46": "deleted in round NB46 (docs/nb46.md): decomp_walk.cpp no longer reads it"
  },
  "SOTC_WALK83": {
   "class": "A",
