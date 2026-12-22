@@ -1,6 +1,6 @@
 // Round NB41 (docs/decomp_nb41.md): the isys object / letter functions of decomp_isys48.cpp as host C++ on the game's
 // structs. It replaces decomp_isys48.cpp (round 48's bodies with their recompiled fall-backs, round D2 / D3's cores, the Sw
-// dispatchers); the seven exact bodies of isys48_exact.h are registered here now.
+// dispatchers); the seven bodies of isys_delete.h (round NB49; isys48_exact.h before) are registered here too.
 //
 // The isys tables (boot ELF data):
 //   Link: 0x18-byte records at 0x21b900 named by u16 indices (0 none; the index of a link is ((link - base) >> 3) x
@@ -34,7 +34,7 @@
 // original's return addresses and stack pointers.
 // Proof: tools/nb41_isys_check.py (the old file's bodies, with the generated isysDeleteGroupAllObj behind its fall-back).
 #include "host_kit.h"
-#include "isys48_exact.h"
+#include "isys_delete.h"
 
 namespace sotc_native
 {
@@ -293,16 +293,16 @@ namespace isys_objects
 }
 
 SOTC_DECOMP_FUNCTION(0x001C6DB8u, isysDeleteGroupAllObj, isys_objects::deleteGroupAllObj);
-SOTC_DECOMP_FUNCTION(0x001C7260u, isysGroupForFirstForce, isys48_exact::groupForFirstForce);
+SOTC_DECOMP_FUNCTION(0x001C7260u, isysGroupForFirstForce, isys_delete::groupForFirstForce);
 SOTC_DECOMP_FUNCTION(0x001C76A8u, isysObjDeleteUnLock, isys_objects::objDeleteUnLock);
-SOTC_DECOMP_UNCHECKED(0x001C7A18u, isysObjWaitSema, isys48_exact::objWaitSema); // (the kernel's count: no difftest legs)
-SOTC_DECOMP_UNCHECKED(0x001C7A90u, isysObjSignalSema, isys48_exact::objSignalSema);
+SOTC_DECOMP_UNCHECKED(0x001C7A18u, isysObjWaitSema, isys_delete::objWaitSema); // (the kernel's count: no difftest legs)
+SOTC_DECOMP_UNCHECKED(0x001C7A90u, isysObjSignalSema, isys_delete::objSignalSema);
 SOTC_DECOMP_FUNCTION(0x001BF590u, kernel_sub_001BF590, isys_objects::dlReset);
-SOTC_DECOMP_FUNCTION(0x001C5E60u, isysDeleteObjManager, isys48_exact::deleteObjManager);
-SOTC_DECOMP_FUNCTION(0x001C7548u, isysRequestDeleteObj, isys48_exact::requestDeleteObj);
+SOTC_DECOMP_FUNCTION(0x001C5E60u, isysDeleteObjManager, isys_delete::deleteObjManager);
+SOTC_DECOMP_FUNCTION(0x001C7548u, isysRequestDeleteObj, isys_delete::requestDeleteObj);
 SOTC_DECOMP_FUNCTION(0x001C79E0u, isysGetGroupSrhNext, isys_objects::groupSrhNext);
 SOTC_DECOMP_FUNCTION(0x001C8900u, open_letter_post, isys_objects::openLetterPost);
-SOTC_DECOMP_FUNCTION(0x001C8888u, discard_all_letter_in_post, isys48_exact::discardAllLetterInPost);
+SOTC_DECOMP_FUNCTION(0x001C8888u, discard_all_letter_in_post, isys_delete::discardAllLetterInPost);
 SOTC_DECOMP_FUNCTION(0x001C8938u, close_letter_post, isys_objects::closeLetterPost);
-SOTC_DECOMP_FUNCTION(0x001C82D8u, isysLetterObjDiscardLetterAll, isys48_exact::discardLetterAll);
+SOTC_DECOMP_FUNCTION(0x001C82D8u, isysLetterObjDiscardLetterAll, isys_delete::discardLetterAll);
 SOTC_DECOMP_FUNCTION(0x010AAD48u, texTransRequest, isys_objects::texTransRequest);
