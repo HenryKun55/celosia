@@ -186,7 +186,7 @@ int main(int argc, char **argv)
         t2cx::DynPlan p;
         g_side = 1; g_calls = 0; g_cur = g_ramB;
         const unsigned outB0 = g_outsideB;
-        const bool took = t2cx::gatherStrands(g_ramB, &g_rt, k, e, p);
+        const bool took = t2cx::gatherStrands(t2cx::Mem{g_ramB}, &g_rt, k, e, p);
         const char *what = nullptr;
         uint32_t at = 0;
         if (took != want) what = "decision";
@@ -335,14 +335,14 @@ MUTANTS = {
     1: ('t2_cloth.cpp', 'case ClothCb::kStrands: in.strands(in.strandsArg); break;', 'case ClothCb::kStrands: break;'),          # no solver
     2: ('t2_cloth.cpp', 'case ClothCb::kStrands: in.strands(in.strandsArg); break;\n',
         'case ClothCb::kStrands: break;\n'),                                                                                     # (2: solver after the velocities, below)
-    3: ('gather', 'StrandsCall{ram, k.cloth, owner, params, k.cbSp}', 'StrandsCall{ram, k.cloth, params, owner, k.cbSp}'),    # owner / params swapped
+    3: ('gather', 'StrandsCall{m.rdram, k.cloth, owner, params, k.cbSp}', 'StrandsCall{m.rdram, k.cloth, params, owner, k.cbSp}'),    # owner / params swapped
     4: ('gather', 'if ((cbA != 0u && scale > 0)', 'if ((cbA != 0u && scale >= 0)'),                                             # the callback's sign
-    5: ('gather', 'cbB = g32(ram, y2::strand::kCallbacks + 8u)', 'cbB = g32(ram, y2::strand::kCallbacks + 4u)'),               # callback b's word
+    5: ('gather', 'cbB = m.u32(y2::strand::kCallbacks + 8u)', 'cbB = m.u32(y2::strand::kCallbacks + 4u)'),               # callback b's word
     6: ('gather', '            if (!inB(relA, 16u) || !inB(relB, 16u))\n                return false;\n', ''),               # no relocated-vector test
     7: ('gather', 'if (!e.strandsOk || ', 'if ('),                                                                              # no limit-record test
     8: ('gather', 'if (!inQ(bone0, 0x2C0u))', 'if (!inB(bone0, 0x2C0u))'),                                                     # bone 0 not aligned
     9: ('gather', ' || !y2::strandsDomain(runtime))', ')'),                                                                     # no table-entry test
-    10: ('gather', 'StrandsCall{ram, k.cloth, owner, params, k.cbSp}', 'StrandsCall{ram, g32(ram, k.cloth), owner, params, k.cbSp}'),  # the grid for the set
+    10: ('gather', 'StrandsCall{m.rdram, k.cloth, owner, params, k.cbSp}', 'StrandsCall{m.rdram, m.u32(k.cloth), owner, params, k.cbSp}'),  # the grid for the set
     11: ('t2_cloth.cpp', '        const size_t rowBytes = static_cast<size_t>(c.cols) * 16u;\n        for (int i = 0; i < c.rows; ++i)\n            std::memcpy(s.before[i], s.pos[i], rowBytes);\n', ''),  # no before copy
     12: ('gather', 'relB = r.linked(y2::strand::kRelBHi, y2::strand::kRelBLo)', 'relB = r.linked(y2::strand::kRelAHi, y2::strand::kRelALo)'),  # relB's test on relA
 }
@@ -371,7 +371,7 @@ def build(tmp, mutant, opt, covflags=False):
     cloth = open(os.path.join(ov, 't2_cloth.cpp')).read()
     t2b = open(os.path.join(ov, 't2b_cloth.inc')).read()
     gather = extract(t2b, '        struct StrandsCall', '        bool gatherKeep(')
-    helpers = extract(t2b, '        inline uint8_t *gp(', '        // ---- counts, deviation, log')
+    helpers = extract(t2b, '        struct Mem\n', "        // ---- the cloth's records")  # (round NB48: t2c::Mem's counted reads)
     if mutant:
         f, x, y = MUTANTS[mutant]
         if f == 't2_cloth.cpp':
