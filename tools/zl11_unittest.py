@@ -928,6 +928,14 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
         if (p != q) { if (closeF(p, q, st.maxrel)) ++st.fdiff; else why = "vu0 lane", w = (uint32_t)i, x = p, y = q; }
     }
     const uint32_t lo = sp > 0x40000u ? sp - 0x8000u : 0u;
+    // round ZL14 (docs/zl14.md): the game's one alternate stack. initstage, SCRSimpleExecCharaGeometry, gamecore_sub_013CFEF0 / 013CFF98 /
+    // 013D0440 save sp at 0x11F7140, move sp there and run their callees on it (lui 0x11F; addiu 0x7140; daddu sp), then load sp back:
+    // the callees' frames below 0x11F7140 are dead once the call returns, as the frames below the entry sp are. A native keeps its
+    // frames on the caller's stack, so the two sides left different garbage there. When the call starts outside that stack, its 32 KB
+    // below the top are not compared (NBUT_ALTSTACK=0: ZL13's reading); a call already on it keeps the rule above.
+    static const bool altOn = [] { const char *e = std::getenv("NBUT_ALTSTACK"); return !e || std::atoi(e) != 0; }();
+    const uint32_t altTop = 0x11F7140u, altLo = altTop - 0x8000u;
+    const bool alt = altOn && !(sp > altLo && sp <= altTop);
     const uint64_t *pa = (const uint64_t *)A, *pb = (const uint64_t *)B;
     for (uint32_t i = 0; i < kRam / 8 && !why; ++i)
         if (g_fast && !g_dirty[i * 8u / g_pg]) i = (i * 8u / g_pg + 1u) * (g_pg / 8u) - 1u; // (round ZL10, NBUT_FAST: a page neither side wrote is the image on both)
@@ -935,7 +943,7 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
             for (int h = 0; h < 2 && !why; ++h)
             {
                 const uint32_t ad = i * 8 + 4 * h, p = ((const uint32_t *)A)[ad / 4], q = ((const uint32_t *)B)[ad / 4];
-                if (p == q || (ad >= lo && ad < sp) || (ad >= 0xD0000u && ad < 0xF0000u)) continue;
+                if (p == q || (ad >= lo && ad < sp) || (alt && ad >= altLo && ad < altTop) || (ad >= 0xD0000u && ad < 0xF0000u)) continue;
                 if (closeF(p, q, st.maxrel)) { ++st.fdiff; continue; }
                 static const int alldiff = [] { const char *e = std::getenv("NBUT_ALLDIFF"); return e ? std::atoi(e) : 0; }(); // (round ZL12, debug: the first N differing words of a call)
                 if (alldiff > 0 && verbose)
