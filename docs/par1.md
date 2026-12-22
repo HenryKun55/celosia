@@ -159,7 +159,7 @@ no rebuild. Nothing was reverted in this round.
 
 - Kit: build/agent-scratch/par1-kit:
   - builds: par1a.{vpk,elf,eboot,map} (release) and perf5b.* (the A side);
-  - check builds: par1f.vpk (the final check build) and par1e / par1c / par1d (earlier check builds);
+  - check builds: par1f.vpk (the final check build; the earlier check builds were deleted);
   - md5.txt; screenshots in runs/chk_*_par1f/ and runs/chk_*_par1e/.
   - Scripts in tools/par1kit:
     - framemap.py: the frame map;
