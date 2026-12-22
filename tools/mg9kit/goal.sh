@@ -16,7 +16,7 @@ rm -f $E $K/$N.goal
 t0=$(date +%s)
 while :; do
   sleep 2
-  [ $(( $(date +%s) - t0 )) -gt 3600 ] && exit 0   # (the run's cap and the watchdog end it long before)
+  [ $(( $(date +%s) - t0 )) -gt 9999 ] && exit 0   # (the run's cap and the watchdog end it long before)
   [ -f $E ] || continue
   case $MODE in
     save) l=$(grep -a -m1 '\[mc2\] slot 1: saved' $E) || continue; wait_s=8;;
