@@ -473,8 +473,4 @@ namespace curve_core
     {
         return *Ram{rdram}.p<const Word>(kTable + (static_cast<uint32_t>(fmt) << 2));
     }
-    PS2_FORCE_INLINE int decode(uint8_t *rdram, uint32_t out, uint32_t ch, uint64_t fmt, uint32_t index)
-    {
-        return decode(rdram, out, ch, fmt, index, fmt < 15u ? kindOf(tableWord(rdram, fmt)) : Kind::None);
-    }
 } // namespace curve_core
