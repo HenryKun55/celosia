@@ -88,7 +88,7 @@
   *(.text._ZN7gl_kick3runEPhP12R5900ContextP10PS2Runtime .text.hot._ZN7gl_kick3runEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN16decomp_collision8clipDBD1ENS_1GEjjjjjj .text.hot._ZN16decomp_collision8clipDBD1ENS_1GEjjjjjj)
   *(.text._ZN9ctrl_cond10condD3CoreERKN2d13MemEjjjjbRbRj .text.hot._ZN9ctrl_cond10condD3CoreERKN2d13MemEjjjjbRbRj)
-  *(.text._ZN15decomp_prefetch11objectLinesENS_3RamEjRNS_6RecordE .text.hot._ZN15decomp_prefetch11objectLinesENS_3RamEjRNS_6RecordE)
+  *(.text._ZN15decomp_prefetch11objectLinesENS_3RamEjRNS_6RecordEj .text.hot._ZN15decomp_prefetch11objectLinesENS_3RamEjRNS_6RecordEj)
   *(.text._ZN7lift_d114arrowWaterMainEPhP12R5900ContextP10PS2Runtime .text.hot._ZN7lift_d114arrowWaterMainEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN12decomp_group14groupForNextSwEPhP12R5900ContextP10PS2Runtime .text.hot._ZN12decomp_group14groupForNextSwEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN10coll_flush4workEPhP12R5900ContextP10PS2Runtime .text.hot._ZN10coll_flush4workEPhP12R5900ContextP10PS2Runtime)

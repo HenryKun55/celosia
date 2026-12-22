@@ -344,7 +344,8 @@ namespace decomp_prefetch
         std::atomic<int> g_walk{0}; // 1 while a walk is open (the worker looks for records)
         std::mutex g_lock;
         std::condition_variable g_wake;
-        std::atomic<const uint8_t *> g_rdram{nullptr}; // (the guest RAM the notes read: set by push before its record is published)
+        Ram g_ram{nullptr}; // (the guest RAM the notes read: one allocation for the run, set by the first push before its record is published)
+        bool g_ramSet = false;
         bool g_open = false; // (the game thread's: a walk is open and the worker runs)
         int g_depth = 0;
         int g_on = -1;
@@ -363,7 +364,7 @@ namespace decomp_prefetch
 
         void make(Record &r)
         {
-            const Ram m{g_rdram.load(std::memory_order_acquire)};
+            const Ram m = g_ram;
             if (r.pending == kPending67)
                 objectLines67(m, r.object, r, r.lod, r.pref69);
             else
@@ -380,7 +381,7 @@ namespace decomp_prefetch
             make(*g_queue[c % kQueue]);
 #if PAR1_CHECK
             // (the plain record as the maker saw the words, for the join's check)
-            objectLines(Ram{g_rdram.load(std::memory_order_relaxed)}, g_queue[c % kQueue]->object, g_makerPlain[c % kQueue], g_queue[c % kQueue]->lod);
+            objectLines(g_ram, g_queue[c % kQueue]->object, g_makerPlain[c % kQueue], g_queue[c % kQueue]->lod);
 #endif
             g_made.fetch_add(1u, std::memory_order_release);
             return 1;
@@ -451,7 +452,11 @@ namespace decomp_prefetch
                     objectLines(m, object, s);
             }
 #endif
-            g_rdram.store(m.rdram, std::memory_order_relaxed);
+            if (!g_ramSet) // (written once, before the first release of g_pushed: every maker reads it after)
+            {
+                g_ram = m;
+                g_ramSet = true;
+            }
             const uint32_t p = g_pushed.load(std::memory_order_relaxed);
             g_queue[p % kQueue] = &r;
             g_pushed.store(p + 1u, std::memory_order_release);
@@ -508,7 +513,7 @@ namespace decomp_prefetch
                                      j < mp.count ? (unsigned)mp.lines[j] : 0u, (unsigned)s.count, (unsigned)w.count);
                 }
                 Record now;
-                objectLines(Ram{g_rdram.load(std::memory_order_relaxed)}, sp.object, now, w.lod);
+                objectLines(g_ram, sp.object, now, w.lod);
                 uint32_t k = 0;
                 while (k < sp.count && k < now.count && sp.lines[k] == now.lines[k])
                     ++k;
