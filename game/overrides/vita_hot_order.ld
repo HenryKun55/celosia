@@ -142,7 +142,6 @@
   *(.text._ZN10sheet_core12sheetResolveEPhP12R5900ContextP10PS2Runtime .text.hot._ZN10sheet_core12sheetResolveEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN8sym_core8makeHashEPhP12R5900ContextP10PS2Runtime .text.hot._ZN8sym_core8makeHashEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN7dl_core16chainTailCurrentEPhP12R5900ContextP10PS2Runtime .text.hot._ZN7dl_core16chainTailCurrentEPhP12R5900ContextP10PS2Runtime)
-  *(.text._ZN9isys_core7forNextEPhP12R5900ContextP10PS2Runtime .text.hot._ZN9isys_core7forNextEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN11animal_move4moveEPhP12R5900ContextP10PS2Runtime .text.hot._ZN11animal_move4moveEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN9isys_core8addGroupEPhP12R5900ContextP10PS2Runtime .text.hot._ZN9isys_core8addGroupEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN13ambient_color5entryEPhP12R5900ContextP10PS2Runtime .text.hot._ZN13ambient_color5entryEPhP12R5900ContextP10PS2Runtime)
