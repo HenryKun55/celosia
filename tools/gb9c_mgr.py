@@ -128,10 +128,10 @@ M188 = {
     18: ('SET_GPR_U64(ctx, i < 8u ? 16 + static_cast<int>(i) : 30, s[i]);', 'SET_GPR_U64(ctx, i < 8u ? 16 + static_cast<int>(i) : 28, s[i]);'),
     19: ('for (int i = NF - 1; i >= 0; --i)\n                m.put32(', 'for (int i = NF - 1; i >= 1; --i)\n                m.put32('),
     20: ('c->vu0_clip_flags = clip;', ''),
-    21: ('m.q(at[i >> 2] + 0x10u * (i & 3u))', 'm.q(at[i >> 2] + 0x10u * (i & 1u))'),
+    21: ('m.q((i < 4u ? table : view) + 0x10u * (i & 3u))', 'm.q((i < 4u ? table : view) + 0x10u * (i & 1u))'),
     22: ('v30 = PS2_VADD_K(0, 1, v29, PS2_VMUL_K(1, 0, PS2_VSUB(v30, v29), bc<0>(v31)));', 'v30 = PS2_VADD_K(0, 1, v30, PS2_VMUL_K(1, 0, PS2_VSUB(v30, v29), bc<0>(v31)));'),
     23: ('const uint32_t n = m.u32(out + VertexBuffer::kCount), at = out + (n << 4);', 'const uint32_t n = m.u32(out + VertexBuffer::kCount), at = out + (n << 3);'),
-    24: ('                            t1 = input();\n                        }\n                        // (both out', '                        }\n                        // (both out'),
+    24: ('            c->vu0_vf[31] = v31;\n', ''),  # (NB47's first 24th, t1 not re-read after the old-out crossing, is equivalent: nothing stores to the frame's input word between)
 }
 M9C0 = {
     1: ('{plane, s1, s2}', '{plane, s1, 0u}'),

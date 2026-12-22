@@ -65,6 +65,7 @@ namespace gb9m
     struct VertexBuffer
     {
         static constexpr uint32_t kClip = 0x000u, kPos = 0x180u, kColour = 0x480u, kTex = 0x600u, kCount = 0x780u, kStride = 0x10u;
+        static constexpr uint32_t kVectors[3] = {kPos, kColour, kTex}; // (the three a crossing point moves)
     };
     constexpr uint32_t kPlanes = 0x0118B5C0u, kSigns = 0x0118B5D8u;
     constexpr uint32_t kMatrixTable = 0x01214EE0u, kMatrixPick = 0x012156E0u, kViewHolder = 0x01186390u, kViewMatrix = 0x5E0u;
@@ -77,6 +78,7 @@ namespace gb9m
         {
             uint32_t o = sp + Gpr;
             ((m.WRITEu64(o, GPR_U64(ctx, R)), o += 8u), ...);
+            #pragma GCC unroll 8
             for (int i = NF - 1; i >= 0; --i)
                 m.put32(sp + Fpr + 8u * static_cast<uint32_t>(i), bits(ctx->f[20 + i]));
             m.put32(sp, GPR_U32(ctx, 4));
@@ -89,6 +91,7 @@ namespace gb9m
             asm volatile("" : "+r"(sp));
             uint32_t o = sp + Gpr;
             ((SET_GPR_U64(ctx, R, m.READu64(o)), o += 8u), ...);
+            #pragma GCC unroll 8
             for (int i = NF - 1; i >= 0; --i)
                 ctx->f[20 + i] = m.READf32(sp + Fpr + 8u * static_cast<uint32_t>(i));
             SET_GPR_U32(ctx, 29, sp0);
@@ -118,11 +121,14 @@ namespace gb9m
         {
             c = ctx;
             clip = ctx->vu0_clip_flags;
-            const uint32_t at[2] = {kMatrixTable + (m.u32(kMatrixPick) << 6), m.u32(kViewHolder) + kViewMatrix};
+            const uint32_t table = kMatrixTable + (m.u32(kMatrixPick) << 6), view = m.u32(kViewHolder) + kViewMatrix;
+            #pragma GCC unroll 8
             for (uint32_t i = 0; i < 8u; ++i)
-                ctx->vu0_vf[11 + i] = m.q(at[i >> 2] + 0x10u * (i & 3u));
-            for (int i = 0; i < 8; ++i)
-                mt[i] = ps2VuOperand(ctx->vu0_vf[11 + i]);
+            {
+                const __m128 row = m.q((i < 4u ? table : view) + 0x10u * (i & 3u));
+                ctx->vu0_vf[11 + i] = row;
+                mt[i] = ps2VuOperand(row);
+            }
         }
         // the two matrices (vmulax / vmadday / vmaddaz / vmaddw twice) and vclipw.xyz vf27, vf27w (St false: ACC / vf27 are written
         // again before any call or the return, so this block's values never reach the context)
@@ -159,7 +165,8 @@ namespace gb9m
             v31 = _mm_castsi128_ps(Ps2GprVecWithLow(c->r[8], static_cast<uint64_t>(sx(bits(r)))));
             c->vu0_vf[31] = v31;
             __m128 v29, v30;
-            for (uint32_t o : {VertexBuffer::kPos, VertexBuffer::kColour, VertexBuffer::kTex})
+            #pragma GCC unroll 8
+            for (uint32_t o : VertexBuffer::kVectors)
             {
                 // vf29 = *b, vf30 = *e; vf30 = vf29 + (vf30 - vf29) * vf31.x; *at = vf30
                 v29 = m.q(b + o);
@@ -190,10 +197,13 @@ namespace gb9m
                                  const uint64_t (&s)[NS], const float (&f)[NF])
     {
         R5900Context *const ctx = m.ctx;
+        #pragma GCC unroll 8
         for (int i = 0; i < 3; ++i)
             SET_GPR_U64(ctx, 4 + i, a[i]);
+        #pragma GCC unroll 8
         for (size_t i = 0; i < NS; ++i)
             SET_GPR_U64(ctx, i < 8u ? 16 + static_cast<int>(i) : 30, s[i]);
+        #pragma GCC unroll 8
         for (size_t i = 0; i < NF; ++i)
             ctx->f[20 + i] = f[i];
         ctx->fcr31 = fcr;
