@@ -657,7 +657,7 @@ int main(int argc, char **argv)
                 const uint32_t grid = one(10) ? rnd() : [&] { uint32_t g; std::memcpy(&g, A + g_w.cloth[ci], 4); return g; }();
                 bool ra = false, rb = false;
                 const uint64_t ha = side(A, [&] { ra = t2cloth_old::mesh(A, &cA, g_w.cloth[ci], grid, 0, rows); mix(ra); if (ra) { mixb(&cA.vu0_vf[7], 16); mixb(&cA.vu0_q, 4); } counters_dc2_old(); });
-                const uint64_t hb = side(B, [&] { rb = t2cloth_new::mesh(B, &cB, g_w.cloth[ci], grid, 0, rows); mix(rb); if (rb) { mixb(&cB.vu0_vf[7], 16); mixb(&cB.vu0_q, 4); } counters_dc2_new(); });
+                const uint64_t hb = side(B, [&] { rb = t2cloth_new::mesh(B, &cB, g_w.cloth[ci], grid, rows); mix(rb); if (rb) { mixb(&cB.vu0_vf[7], 16); mixb(&cB.vu0_q, 4); } counters_dc2_new(); });
                 meshes += ra;
                 cmp(ha, hb, c, op, "mesh");
             }
