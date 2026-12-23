@@ -23,6 +23,9 @@ for f in b.sh build.sh buildA.sh sync.sh gates.sh art.sh setup.sh run.sh v3k.sh 
          settings-console.cfg settings-old38.cfg boss2.sh one.sh savetest.sh fcheck.py; do fix $f > $W/$f; done
 sed -i '' 's#(MG10: no memcap, -j10; PGO profile#(MG10: no memcap; MG11: -j6; PGO profile#' $W/buildA.sh
 sed -i "" "s#build/release/builds/nb48c.vpk#build/release/builds/celosia-0.2.0.vpk#" $W/art.sh   # (MG11: the art against the 0.2.0 release)
+# (MG11: the release art (git-ignored PS2Recomp/ps2xRuntime/vita/art_local, wbfix's, as MG10's 0.2.0) into this worktree; sync.sh
+# copies PS2Recomp with --delete, so without it the package has the text-only LiveArea and no animated splash)
+[ -d $WT/PS2Recomp/ps2xRuntime/vita/art_local ] || cp -R $WT/../wbfix/PS2Recomp/ps2xRuntime/vita/art_local $WT/PS2Recomp/ps2xRuntime/vita/art_local
 [ -d $W/oldlibs ] || cp -R $S/nb53-kit/oldlibs $W/oldlibs
 cp -n $S/shared/cards/Mcd001-console.ps2 $S/shared/cards/Mcd001-m7.ps2 $W/ 2>/dev/null || true
 for f in $WT/tools/mg11kit/*.sh; do b=$(basename $f); [ $b = mkkit.sh ] || sed "s#@WT@#$WT#g" $f | fix /dev/stdin > $W/$b; done
