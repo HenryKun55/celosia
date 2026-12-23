@@ -4190,11 +4190,15 @@ namespace decomp_collision
             r.id.word = t.word;
             r.u = hit.touch.u;
             r.v = hit.touch.v;
-            r.point = {hit.touch.point.x, hit.touch.point.y, hit.touch.point.z, g.f32(start + 12u)};
+            const float w = g.f32(start + 12u);
+            r.point = {hit.touch.point.x, hit.touch.point.y, hit.touch.point.z, w};
             if (coll::independent(t.word))
             {
-                const cw1::V3 l = cw1::localPoint(t, hit.touch.point);
-                r.local = {l.x, l.y, l.z, r.local.w};
+                // Round GRAB1: the local point as ClipCollisionDB makes it, w included (inverse x (point, w)). The record's old w
+                // was kept here (0 in the stack records): a hold on the R1 wall then lost the wall's translation (Wander ~424 off).
+                float lw;
+                const cw1::V3 l = cw1::localPoint4(t, hit.touch.point, w, lw);
+                r.local = {l.x, l.y, l.z, lw};
                 r.kind = 2;
             }
             else

@@ -1647,6 +1647,16 @@ namespace cw1
         return {l.x * s.x, l.y * s.y, l.z * s.z};
     }
 
+    V3 localPoint4(const Triangle &t, V3 p, float w, float &outW)
+    {
+        const uint32_t cls = classOf(t.object);
+        const Matrix &m = matrixAt(word(cls + coll::layout::kPartInverse) + coll::partOf(t.word) * 0x40u);
+        const V3 l = m.point(p, w);
+        outW = m.m[3] * p.x + m.m[7] * p.y + m.m[11] * p.z + m.m[15] * w;
+        const coll::Vec4 &s = *in<const coll::Vec4>(cls + coll::layout::kScaleVec);
+        return {l.x * s.x, l.y * s.y, l.z * s.z};
+    }
+
     // The three edges' neighbours (GetCollisionDBEdgeInfo's records): made once a triangle's edges are first swept.
     void makeEdges(Triangle &t)
     {
