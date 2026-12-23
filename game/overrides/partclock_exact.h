@@ -1,29 +1,33 @@
-// partclock_exact.h (round NB20): ExecObjectAnimation's two part callees (decomp_hot46i / y3_objanim call them through the
-// slot table) as their MIPS does them (docs/decomp_nb20.md):
+// partclock_exact.h (round NB20; round NB53 fork B: C++ on the part's records): ExecObjectAnimation's two part callees
+// (obj_anim.cpp calls them through the slot table).
 //
-// - manager_sub_01103AE8 (0x1103ae8), the part's clock: a0 the animation part, f12 the time step. With a layout class (+0x70:
-//   +0x124 set): when the part's +0x367 is set, the part's geometry (+0x130) or else its layout class's (GetGeometryPointerObject,
-//   GetLayoutClass: +0xc0, when that class has +0x124) if it is a legal collision geometry (CheckLegalCollisionGP); found: the
-//   surface plane's rotation (GetGeometryPointerSurfacePlane, GetDifferencialQuaternionWithNoRegularize between two relocated
-//   vectors into the frame) multiplied into the class's quaternion (+0x13c) and normalised (VU0), its position (+0x134) from
-//   the geometry (GetGeometryPointerPosition); none: UpdateLayoutClassParentGeometry with the relocated default vector. Then
+// - partClock, manager_sub_01103AE8 (0x1103ae8), the part's clock: a0 the animation part, f12 the time step. With a layout
+//   class (the part's own, +0x70, when its +0x124 is set): when the part's +0x367 is set, the geometry is looked for. The
+//   part's geometry (+0x130, the class's +0xc0) answering 0 to CheckLegalCollisionGP sends the code to the geometry's
+//   object's layout class (GetGeometryPointerObject, GetLayoutClass): its geometry (+0xc0, when that class has +0x124) is the
+//   one if CheckLegalCollisionGP answers it. Found: the surface plane's rotation (GetGeometryPointerSurfacePlane,
+//   GetDifferencialQuaternionWithNoRegularize between two relocated vectors, into the frame) multiplied into the class's
+//   quaternion (+0x13c) and normalised (the VU0 code's operations), its position (+0x134) from the geometry
+//   (GetGeometryPointerPosition); none: UpdateLayoutClassParentGeometry with the relocated default vector. Then
 //   UpdateLayoutClassSimpleGeometry with the time step.
-// - manager_sub_01107220 (0x1107220), the animation time step: a0 the object (its part at +0x20 when the kind byte +8 is 0xd,
-//   else 0), f12 the frame step. The step (30, or the character's frame rate x speed x scale when the layout class has a
-//   geometry object and the part's animation +0x32c has bit 8 of +0x14 and GetCharacterClass answers) is handed to 01107090 by
-//   the part's state byte +0x364 (2..7, the jump table at 0x1194fd0, read live); state 3 / 4 / 6 after a step that ends the
-//   animation (+0x2e0 +0x20): the frame put on the last one, then the end callback (+0x328 +0x14 +0x68; v0 1), state 2, or
-//   01107220's 011034E8. +0x348 (when set) gets the end flag. v0: 1 when the end callback was reached, else 0.
+// - animTimeStep, manager_sub_01107220 (0x1107220), the animation time step: a0 the object (its part at +0x20 when the kind
+//   byte +8 is 0xd, else 0), f12 the frame step. The step (30, or the character's frame rate x speed x scale when the layout
+//   class has a geometry object, the part's animation +0x32c has bit 8 of +0x14 and the object is a character) is handed to
+//   01107090 by the part's state byte +0x364 (2..7, the jump table at 0x1194fd0, read live); state 3 / 4 / 6 after a step
+//   that ends the animation (the clock +0x2e0's +0x20): the frame put on the last one, then the end callback (+0x328 +0x14
+//   +0x68; v0 1), state 2, or 011034E8. +0x348 (when set) gets the end flag. v0: 1 when the end callback was reached.
 //
-// Each instruction's effect on the context and memory in order, as the generated code writes it (tools/nb20_partcheck.py runs
-// both, compiled for the host with the tree's ps2_runtime_macros.h, against the same callee stubs): compares at the generator's
-// widths, 64-bit copies, the movz / movn 128-bit copies, the frame's saves and loads, the FPU through FPU_*, the VU0 block as the
-// generator's own statements. The loader-relocated words (01103AE8's jal to the boot ELF, its lui / addiu pairs) and the jump
-// table's entries are read live; a jump-table entry that is none of the three cases jumps there (PS2_JUMP_GUEST), as the
-// generated code. Callees (the end callback's jalr too) through callGuest with the jal's return address and the frame's sp.
-// Neither function has a loop (no checkpoint) or a thread switch of its own.
+// Round NB53 fork B: the records are structs (AnimPart, LayoutClass, Geometry, AnimClock, AnimHeader, Character), the values
+// host locals. GetGeometryPointerObject (0x11329c0: the geometry's +0x30 kind through its jump table 0x1195700, read live;
+// an unknown entry calls the guest function) and GetCharacterClass (0x10c0a70: kind 9 / 0x16 -> +0x90) are plain reads and
+// C++ here. Only what a callee or a caller reads is written (tools/nb_abi.py): each callee's IN registers, sp / pc at the
+// exit, v0 / f0 where the callers read them. Gone (read by nothing): the frames' saves of s0-s4 / ra / f20 / f21 and the
+// s-registers as holders, f1 / f2 / f12 / at / v1 temporaries, vf11-vf16 / ACC / Q / the VU0 status of the quaternion
+// product. The step's jump-table entry that is none of the three cases still jumps there (PS2_JUMP_GUEST) with the
+// registers and the frame the MIPS has at that point (enterUnknown below).
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include "ps2_runtime_macros.h"
@@ -39,350 +43,404 @@ namespace partclock_exact
     using sotc_decomp::callGuest;
 #endif
 
-    enum : int { at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31 };
+    using f32 = float __attribute__((may_alias));
+    using u32 = uint32_t __attribute__((may_alias));
+    using s32 = int32_t __attribute__((may_alias));
+    using s16 = int16_t __attribute__((may_alias));
+    using u8 = uint8_t __attribute__((may_alias));
+    using u64 = uint64_t __attribute__((may_alias));
+    using s8 = int8_t __attribute__((may_alias));
 
-    inline float fbits(uint32_t b)
+    // ---- the records -------------------------------------------------------------------------------------------------
+    struct Geometry // a collision geometry (embedded in a layout class at +0xc0)
     {
-        float f;
-        std::memcpy(&f, &b, 4);
-        return f;
-    }
-    inline uint32_t bitsf(float f)
+        u32 object; // +0 the geometry's object (GetGeometryPointerObject's answer for the object kinds)
+        u32 w04[11];
+        s32 kind;   // +0x30 (1..10: the jump table at 0x1195700)
+    };
+    struct LayoutClass
     {
-        uint32_t b;
-        std::memcpy(&b, &f, 4);
-        return b;
-    }
+        uint8_t pad000[0xC0];
+        Geometry geometry; // +0xc0
+        uint8_t pad0f4[0x124 - 0xF4];
+        u32 hasGeometry;   // +0x124
+        u32 w128, w12c, w130;
+        u32 position;      // +0x134 -> the position GetGeometryPointerPosition fills
+        u32 w138;
+        u32 quaternion;    // +0x13c -> the rotation (16 bytes)
+    };
+    static_assert(offsetof(LayoutClass, geometry) == 0xC0 && offsetof(LayoutClass, hasGeometry) == 0x124 &&
+                      offsetof(LayoutClass, position) == 0x134 && offsetof(LayoutClass, quaternion) == 0x13C,
+                  "LayoutClass");
+    struct AnimClock // the part's animation clock (+0x2e0)
+    {
+        u32 w00, w04;
+        u32 frame;     // +8 (float bits)
+        u32 prevFrame; // +0xc
+        u32 w10[4];
+        u32 ended;     // +0x20
+    };
+    static_assert(offsetof(AnimClock, frame) == 8 && offsetof(AnimClock, ended) == 0x20, "AnimClock");
+    struct AnimHeader // the part's animation records (+0x328 / +0x32c / +0x334)
+    {
+        u32 w00;
+        s16 frames;   // +4 (+0x334's: the frame count)
+        uint8_t pad06[0x0E];
+        u32 info;     // +0x14 (+0x32c's: flags, bit 8 the character's rate; +0x328's: -> the callbacks, +0x68 the end one)
+    };
+    static_assert(offsetof(AnimHeader, frames) == 4 && offsetof(AnimHeader, info) == 0x14, "AnimHeader");
+    struct AnimPart // an animated object's part (object + 0x20)
+    {
+        uint8_t pad000[0x70];
+        LayoutClass layout;  // +0x70 (its geometry at +0x130)
+        uint8_t pad1b0[0x2E0 - 0x1B0];
+        AnimClock clock;     // +0x2e0
+        uint8_t pad304[0x328 - 0x304];
+        u32 anim;            // +0x328 -> AnimHeader
+        u32 rateAnim;        // +0x32c -> AnimHeader
+        u32 w330;
+        u32 frameAnim;       // +0x334 -> AnimHeader
+        uint8_t pad338[0x10];
+        u32 endFlag;         // +0x348 -> a word (0: none)
+        uint8_t pad34c[0x364 - 0x34C];
+        s8 state;            // +0x364
+        u8 b365, b366;
+        s8 useGeometry;      // +0x367
+    };
+    static_assert(offsetof(AnimPart, layout) == 0x70 && offsetof(AnimPart, clock) == 0x2E0 && offsetof(AnimPart, anim) == 0x328 &&
+                      offsetof(AnimPart, frameAnim) == 0x334 && offsetof(AnimPart, endFlag) == 0x348 &&
+                      offsetof(AnimPart, state) == 0x364 && offsetof(AnimPart, useGeometry) == 0x367,
+                  "AnimPart");
+    struct Character // a character's class (its object + 0x90)
+    {
+        uint8_t pad000[0x1C0];
+        u32 rate;        // +0x1c0 -> its frame-rate record (+0x5c the rate), 0: none
+        uint8_t pad1c4[0x18];
+        f32 scale;       // +0x1dc
+        uint8_t pad1e0[0x374 - 0x1E0];
+        f32 rateDefault; // +0x374
+        uint8_t pad378[0x524 - 0x378];
+        f32 speed;       // +0x524
+    };
+    static_assert(offsetof(Character, rate) == 0x1C0 && offsetof(Character, scale) == 0x1DC && offsetof(Character, rateDefault) == 0x374 &&
+                      offsetof(Character, speed) == 0x524,
+                  "Character");
 
-#define PARTCLOCK_REGS                                                                                                          \
-    auto g = [&](int r) -> uint64_t { return GPR_U64(ctx, r); };                                                                \
-    auto w = [&](int r) -> uint32_t { return GPR_U32(ctx, r); };                                                                \
-    auto set = [&](int r, uint64_t v) { SET_GPR_U64(ctx, r, v); };                                                              \
-    auto sx = [&](int r, uint32_t v) { SET_GPR_S32(ctx, r, static_cast<int32_t>(v)); };                                         \
-    auto x = [](uint64_t v) -> uint64_t { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(static_cast<uint32_t>(v)))); }; \
-    auto lw = [&](int d, int b, uint32_t off) { sx(d, READ32(w(b) + off)); };                                                   \
-    auto ld = [&](int d, uint32_t off) { set(d, READ64(w(sp) + off)); };                                                        \
-    auto jal = [&](uint32_t site, uint32_t target) { sx(ra, site + 8u); callGuest(rdram, ctx, runtime, target, site + 8u, w(sp)); }
+    // ---- the guest functions and words -------------------------------------------------------------------------------
+    enum : uint32_t
+    {
+        kCheckLegalGP = 0x01132D58u, kGeometryObject = 0x011329C0u, kGetLayoutClass = 0x010F1A20u,
+        kSurfacePlane = 0x01132850u, kGeometryPosition = 0x01131D80u, kParentGeometry = 0x010F22B8u,
+        kSimpleGeometry = 0x010EED58u, kStepFrames = 0x01107090u, kEndAnimation = 0x011034E8u,
+        kDiffQuatJal = 0x01103B84u,                             // jal GetDifferencialQuaternionWithNoRegularize (boot ELF, relocated)
+        kA1Hi = 0x01103B60u, kA1Lo = 0x01103BFCu, kA2Hi = 0x01103B6Cu, kA2Lo = 0x01103B78u, kA3Hi = 0x01103B70u,
+        kA3Lo = 0x01103B7Cu,                                    // the relocated lui / addiu pairs of 01103AE8
+        kGeometryTable = 0x01195700u, kGeometryWord = 0x011329F0u, kGeometryNone = 0x011329F8u,
+        kStateTable = 0x01194FD0u, kStateStep = 0x01107340u, kStateStepEnd = 0x01107358u, kStateFlag = 0x011073E0u,
+        kThirty = 0x41F00000u, // 30.0f
+    };
+
+    struct G
+    {
+        uint8_t *rdram;
+        R5900Context *ctx;
+        PS2Runtime *runtime;
+        uint32_t sp; // the frame (sp - 0x40: the callees' sp)
+
+        template <class T> T &ram(uint32_t a) const { return *reinterpret_cast<T *>(rdram + (a & PS2_RAM_MASK)); }
+        uint32_t word(uint32_t a) const { return ram<u32>(a); }
+        static uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+
+        // a jal: a0 (64 bits) set, the callee run; v0 its answer (64 bits)
+        uint64_t call(uint32_t target, uint32_t ra) const
+        {
+            callGuest(rdram, ctx, runtime, target, ra, sp);
+            return GPR_U64(ctx, 2);
+        }
+        uint64_t call(uint32_t target, uint32_t ra, uint64_t a0) const
+        {
+            SET_GPR_U64(ctx, 4, a0);
+            return call(target, ra);
+        }
+
+        // GetGeometryPointerObject (0x11329c0) as its MIPS: the kind (+0x30) 1..10 through the jump table (read live: the
+        // object word, or 0); an entry that is neither runs the guest function (it jumps there with nothing else done).
+        uint64_t geometryObject(uint32_t geometry, uint32_t ra, bool *guest = nullptr) const // (guest: the step's call; at as it set it)
+        {
+            const uint32_t k = static_cast<uint32_t>(ram<Geometry>(geometry).kind) - 1u;
+            if (k >= 10u)
+                return 0u;
+            const uint32_t to = word(kGeometryTable + 4u * k);
+            if (to == kGeometryWord)
+                return sx(ram<Geometry>(geometry).object);
+            if (to == kGeometryNone)
+                return 0u;
+            if (guest)
+            {
+                *guest = true;
+                SET_GPR_U64(ctx, 1, sx(kThirty));
+            }
+            return call(kGeometryObject, ra, sx(geometry));
+        }
+        // GetCharacterClass (0x10c0a70): object kinds 9 and 0x16 are characters (their class at +0x90), else 0.
+        uint32_t characterClass(uint32_t object) const
+        {
+            const uint8_t kind = ram<u8>(object + 8u);
+            return kind == 9u || kind == 0x16u ? object + 0x90u : 0u;
+        }
+    };
+
+    // The class's quaternion q (at its +0x13c) x the frame's r, normalised, as the VU0 code (vmul / vaddy / vaddz / vsubx,
+    // vmulw, vopmula / vopmsub, vadd; then the store, the sum of squares and vrsqrt with vf0.w = 1) with its clamps.
+    inline void rotateQuaternion(G &g, uint32_t quat)
+    {
+        __m128i rRaw, qRaw;
+        std::memcpy(&rRaw, g.rdram + (g.sp & PS2_RAM_MASK & ~0xFu), 16);
+        std::memcpy(&qRaw, g.rdram + (quat & PS2_RAM_MASK & ~0xFu), 16);
+        const __m128 r = _mm_castsi128_ps(rRaw), q = _mm_castsi128_ps(qRaw);
+        const __m128 wMask = _mm_castsi128_ps(_mm_set_epi32(-1, 0, 0, 0)), xMask = _mm_castsi128_ps(_mm_set_epi32(0, 0, 0, -1));
+        const __m128 xyzMask = _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1));
+        // w: rw qw - (rx qx + ry qy + rz qz)
+        __m128 d = PS2_VMUL(r, q);
+        __m128 x = _mm_blendv_ps(d, PS2_VADD_K(1, 1, d, _mm_shuffle_ps(d, d, _MM_SHUFFLE(1, 1, 1, 1))), xMask);
+        x = _mm_blendv_ps(x, PS2_VADD_K(1, 1, x, _mm_shuffle_ps(x, x, _MM_SHUFFLE(2, 2, 2, 2))), xMask);
+        __m128 out = _mm_blendv_ps(x, PS2_VSUB_K(1, 1, x, _mm_shuffle_ps(x, x, _MM_SHUFFLE(0, 0, 0, 0))), wMask);
+        // xyz: q.xyz rw + r.xyz qw + (q.yzx r.zxy - r.yzx q.zxy)
+        const __m128 a = PS2_VMUL(q, _mm_shuffle_ps(r, r, _MM_SHUFFLE(3, 3, 3, 3)));
+        const __m128 b = PS2_VMUL(r, _mm_shuffle_ps(q, q, _MM_SHUFFLE(3, 3, 3, 3)));
+        const __m128 acc = PS2_VMUL(_mm_shuffle_ps(q, q, _MM_SHUFFLE(3, 0, 2, 1)), _mm_shuffle_ps(r, r, _MM_SHUFFLE(3, 1, 0, 2)));
+        const __m128 c = PS2_VSUB_K(1, 1, acc, PS2_VMUL(_mm_shuffle_ps(r, r, _MM_SHUFFLE(3, 0, 2, 1)), _mm_shuffle_ps(q, q, _MM_SHUFFLE(3, 1, 0, 2))));
+        out = _mm_blendv_ps(out, PS2_VADD_K(1, 1, a, b), xyzMask);
+        out = _mm_blendv_ps(out, PS2_VADD_K(1, 1, out, c), xyzMask);
+        // normalised: the four lanes x 1 / sqrt(x^2 + y^2 + z^2 + w^2)
+        __m128 s = PS2_VMUL(out, out);
+        s = _mm_blendv_ps(s, PS2_VADD_K(1, 1, s, _mm_shuffle_ps(s, s, _MM_SHUFFLE(1, 1, 1, 1))), xMask);
+        s = _mm_blendv_ps(s, PS2_VADD_K(1, 1, s, _mm_shuffle_ps(s, s, _MM_SHUFFLE(2, 2, 2, 2))), xMask);
+        s = _mm_blendv_ps(s, PS2_VADD_K(1, 1, s, _mm_shuffle_ps(s, s, _MM_SHUFFLE(3, 3, 3, 3))), xMask);
+        uint16_t status = 0;
+        const float inv = ps2VuRsqrt(status, 1.0f, _mm_cvtss_f32(s));
+        const __m128 n = PS2_VMUL(out, _mm_set1_ps(inv));
+        std::memcpy(g.rdram + (quat & PS2_RAM_MASK & ~0xFu), &n, 16);
+    }
 
     // manager_sub_01103AE8 (0x1103ae8): the part's clock.
     inline void partClock(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        PARTCLOCK_REGS;
-        // a relocated lui / addiu immediate, read from its code word
-        auto imm = [&](uint32_t site) -> uint32_t { return READ32(site) & 0xFFFFu; };
-        auto simm = [&](uint32_t site) -> uint32_t { return static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(READ32(site) & 0xFFFFu))); };
-
-        // 0x1103ae8: the frame and its saves; s1 the layout class
-        sx(sp, w(sp) - 0x40u);
-        WRITE64(w(sp) + 0x18u, g(s1));
-        sx(s1, w(a0) + 0x70u);
-        WRITE32(w(sp) + 0x30u, bitsf(ctx->f[20]));
-        WRITE64(w(sp) + 0x10u, g(s0));
-        WRITE64(w(sp) + 0x20u, g(s2));
-        WRITE64(w(sp) + 0x28u, g(ra));
-        lw(v0, s1, 0x124u);
-        const bool noClass = x(g(v0)) == 0u;
-        ctx->f[20] = FPU_MOV_S(ctx->f[12]);
-        if (!noClass)
+        const uint32_t ra = GPR_U32(ctx, 31), sp0 = GPR_U32(ctx, 29);
+        const uint32_t part = GPR_U32(ctx, 4);
+        G g{rdram, ctx, runtime, sp0 - 0x40u};
+        AnimPart &p = g.ram<AnimPart>(part);
+        if (p.layout.hasGeometry != 0u)
         {
-            // 0x1103b10: the geometry (s2) when +0x367 is set
-            sx(v0, static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(READ8(w(a0) + 0x367u)))));
-            const bool plain = x(g(v0)) == 0u;
-            set(s2, 0u);
-            if (!plain)
+            const float step = ctx->f[12];
+            const uint32_t layout = part + 0x70u;
+            // the geometry: the part's own answering 0 -> its object's layout class's, when that one answers
+            uint32_t found = 0u;
+            if (p.useGeometry != 0)
             {
-                sx(s0, w(a0) + 0x130u);
-                set(a0, g(s0));
-                jal(0x01103B20u, 0x01132D58u); // CheckLegalCollisionGP
-                const bool legal = g(v0) != 0u;
-                set(a0, g(s0));
-                if (!legal)
+                const uint32_t own = part + 0x130u;
+                if (g.call(kCheckLegalGP, 0x01103B28u, G::sx(own)) == 0u)
                 {
-                    jal(0x01103B30u, 0x011329C0u); // GetGeometryPointerObject
-                    set(a0, g(v0));
-                    jal(0x01103B38u, 0x010F1A20u); // GetLayoutClass
-                    lw(v1, v0, 0x124u);
-                    sx(s0, w(v0) + 0xC0u);
-                    const bool none = x(g(v1)) == 0u;
-                    set(a0, g(s0));
-                    if (!none)
-                    {
-                        jal(0x01103B50u, 0x01132D58u); // CheckLegalCollisionGP
-                        if (g(v0) != 0u)
-                            SET_GPR_VEC(ctx, s2, GPR_VEC(ctx, s0)); // movn
-                    }
+                    const uint64_t object = g.geometryObject(own, 0x01103B38u);
+                    const uint32_t cls = static_cast<uint32_t>(g.call(kGetLayoutClass, 0x01103B40u, object));
+                    const bool has = g.ram<LayoutClass>(cls).hasGeometry != 0u;
+                    const uint32_t other = cls + 0xC0u;
+                    if (has && g.call(kCheckLegalGP, 0x01103B58u, G::sx(other)) != 0u)
+                        found = other;
                 }
             }
-        }
-        if (!noClass)
-        {
-            // 0x1103b5c
-            const bool found = g(s2) != 0u;
-            sx(a1, imm(0x01103B60u) << 16);
-            if (found)
+            const uint32_t vecHi = (g.word(kA1Hi) & 0xFFFFu) << 16;
+            auto lo = [&](uint32_t site) { return static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(g.word(site) & 0xFFFFu))); };
+            if (found != 0u)
             {
-                set(a0, g(s2));
-                jal(0x01103B64u, 0x01132850u); // GetGeometryPointerSurfacePlane
-                set(a1, g(v0));
-                sx(a2, (imm(0x01103B6Cu) << 16) + simm(0x01103B78u));
-                sx(a3, (imm(0x01103B70u) << 16) + simm(0x01103B7Cu));
-                set(a0, g(sp));
-                {
-                    const uint32_t t = (READ32(0x01103B84u) & 0x3FFFFFFu) << 2; // GetDifferencialQuaternionWithNoRegularize (boot ELF)
-                    sx(ra, 0x01103B8Cu);
-                    lw(s0, s1, 0x13Cu);
-                    callGuest(rdram, ctx, runtime, t, 0x01103B8Cu, w(sp));
-                }
-                // 0x1103b8c: the class's quaternion (s0) x the frame's, normalised
-                ctx->vu0_vf[11] = _mm_castsi128_ps(READ128(w(sp)));
-                ctx->vu0_vf[12] = _mm_castsi128_ps(READ128(w(s0)));
-                { __m128 res = PS2_VMUL(ctx->vu0_vf[11], ctx->vu0_vf[12]); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[13] = PS2_VBLEND(ctx->vu0_vf[13], res, _mm_castsi128_ps(mask)); }
-                { __m128 res = PS2_VADD_K(1, 1, ctx->vu0_vf[13], _mm_shuffle_ps(ctx->vu0_vf[13], ctx->vu0_vf[13], _MM_SHUFFLE(1,1,1,1))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); ctx->vu0_vf[13] = _mm_blendv_ps(ctx->vu0_vf[13], res, _mm_castsi128_ps(mask)); }
-                { __m128 res = PS2_VADD_K(1, 1, ctx->vu0_vf[13], _mm_shuffle_ps(ctx->vu0_vf[13], ctx->vu0_vf[13], _MM_SHUFFLE(2,2,2,2))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); ctx->vu0_vf[13] = _mm_blendv_ps(ctx->vu0_vf[13], res, _mm_castsi128_ps(mask)); }
-                { __m128 res = PS2_VSUB_K(1, 1, ctx->vu0_vf[13], _mm_shuffle_ps(ctx->vu0_vf[13], ctx->vu0_vf[13], _MM_SHUFFLE(0,0,0,0))); __m128i mask = _mm_set_epi32(-1, 0, 0, 0); ctx->vu0_vf[13] = _mm_blendv_ps(ctx->vu0_vf[13], res, _mm_castsi128_ps(mask)); }
-                { __m128 res = PS2_VMUL(ctx->vu0_vf[12], _mm_shuffle_ps(ctx->vu0_vf[11], ctx->vu0_vf[11], _MM_SHUFFLE(3,3,3,3))); __m128i mask = _mm_set_epi32(0, -1, -1, -1); ctx->vu0_vf[14] = _mm_blendv_ps(ctx->vu0_vf[14], res, _mm_castsi128_ps(mask)); }
-                { __m128 res = PS2_VMUL(ctx->vu0_vf[11], _mm_shuffle_ps(ctx->vu0_vf[12], ctx->vu0_vf[12], _MM_SHUFFLE(3,3,3,3))); __m128i mask = _mm_set_epi32(0, -1, -1, -1); ctx->vu0_vf[15] = _mm_blendv_ps(ctx->vu0_vf[15], res, _mm_castsi128_ps(mask)); }
-                { __m128 fs_yzx = _mm_shuffle_ps(ctx->vu0_vf[12], ctx->vu0_vf[12], _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(ctx->vu0_vf[11], ctx->vu0_vf[11], _MM_SHUFFLE(3,1,0,2)); __m128 res = PS2_VMUL(fs_yzx, ft_zxy); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1))); }
-                { __m128 fs_yzx = _mm_shuffle_ps(ctx->vu0_vf[11], ctx->vu0_vf[11], _MM_SHUFFLE(3,0,2,1)); __m128 ft_zxy = _mm_shuffle_ps(ctx->vu0_vf[12], ctx->vu0_vf[12], _MM_SHUFFLE(3,1,0,2)); __m128 mul_res = PS2_VMUL(fs_yzx, ft_zxy); __m128 res = PS2_VSUB_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(0, -1, -1, -1); ctx->vu0_vf[16] = _mm_blendv_ps(ctx->vu0_vf[16], res, _mm_castsi128_ps(mask)); }
-                { __m128 res = PS2_VADD_K(1, 1, ctx->vu0_vf[14], ctx->vu0_vf[15]); __m128i mask = _mm_set_epi32(0, -1, -1, -1); ctx->vu0_vf[13] = PS2_VBLEND(ctx->vu0_vf[13], res, _mm_castsi128_ps(mask)); }
-                { __m128 res = PS2_VADD_K(1, 1, ctx->vu0_vf[13], ctx->vu0_vf[16]); __m128i mask = _mm_set_epi32(0, -1, -1, -1); ctx->vu0_vf[13] = PS2_VBLEND(ctx->vu0_vf[13], res, _mm_castsi128_ps(mask)); }
-                WRITE128(w(s0), _mm_castps_si128(ctx->vu0_vf[13]));
-                ctx->vu0_vf[14] = _mm_castsi128_ps(READ128(w(s0)));
-                { __m128 res = PS2_VMUL(ctx->vu0_vf[14], ctx->vu0_vf[14]); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[15] = PS2_VBLEND(ctx->vu0_vf[15], res, _mm_castsi128_ps(mask)); }
-                { __m128 res = PS2_VADD_K(1, 1, ctx->vu0_vf[15], _mm_shuffle_ps(ctx->vu0_vf[15], ctx->vu0_vf[15], _MM_SHUFFLE(1,1,1,1))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); ctx->vu0_vf[15] = _mm_blendv_ps(ctx->vu0_vf[15], res, _mm_castsi128_ps(mask)); }
-                { __m128 res = PS2_VADD_K(1, 1, ctx->vu0_vf[15], _mm_shuffle_ps(ctx->vu0_vf[15], ctx->vu0_vf[15], _MM_SHUFFLE(2,2,2,2))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); ctx->vu0_vf[15] = _mm_blendv_ps(ctx->vu0_vf[15], res, _mm_castsi128_ps(mask)); }
-                { __m128 res = PS2_VADD_K(1, 1, ctx->vu0_vf[15], _mm_shuffle_ps(ctx->vu0_vf[15], ctx->vu0_vf[15], _MM_SHUFFLE(3,3,3,3))); __m128i mask = _mm_set_epi32(0, 0, 0, -1); ctx->vu0_vf[15] = _mm_blendv_ps(ctx->vu0_vf[15], res, _mm_castsi128_ps(mask)); }
-                { float fs = _mm_cvtss_f32(_mm_shuffle_ps(ctx->vu0_vf[0], ctx->vu0_vf[0], _MM_SHUFFLE(0,0,0,3))); float ft = _mm_cvtss_f32(_mm_shuffle_ps(ctx->vu0_vf[15], ctx->vu0_vf[15], _MM_SHUFFLE(0,0,0,0))); ctx->vu0_q = ps2VuRsqrt(ctx->vu0_status, fs, ft); }
-                { __m128 res = PS2_VMUL(ctx->vu0_vf[14], _mm_set1_ps(ctx->vu0_q)); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[15] = _mm_blendv_ps(ctx->vu0_vf[15], res, _mm_castsi128_ps(mask)); }
-                WRITE128(w(s0), _mm_castps_si128(ctx->vu0_vf[15]));
-                lw(a0, s1, 0x134u);
-                set(a1, g(s2));
-                jal(0x01103BE8u, 0x01131D80u); // GetGeometryPointerPosition
-                set(a0, g(s1));
+                // the surface plane's rotation into the frame (sp), multiplied into the class's quaternion
+                const uint64_t plane = g.call(kSurfacePlane, 0x01103B6Cu, G::sx(found));
+                SET_GPR_U64(ctx, 5, plane);
+                SET_GPR_S32(ctx, 6, static_cast<int32_t>(((g.word(kA2Hi) & 0xFFFFu) << 16) + lo(kA2Lo)));
+                SET_GPR_S32(ctx, 7, static_cast<int32_t>(((g.word(kA3Hi) & 0xFFFFu) << 16) + lo(kA3Lo)));
+                const uint32_t quat = p.layout.quaternion;
+                g.call((g.word(kDiffQuatJal) & 0x3FFFFFFu) << 2, 0x01103B8Cu, G::sx(g.sp));
+                rotateQuaternion(g, quat);
+                SET_GPR_U64(ctx, 5, G::sx(found));
+                g.call(kGeometryPosition, 0x01103BF0u, G::sx(p.layout.position));
             }
             else
             {
-                // 0x1103bf8: no geometry: the parent geometry from the relocated default
-                set(a0, g(s1));
-                sx(a1, w(a1) + simm(0x01103BFCu));
-                set(a2, x(g(a1)));
-                jal(0x01103C00u, 0x010F22B8u); // UpdateLayoutClassParentGeometry
-                set(a0, g(s1));
+                const uint64_t vec = G::sx(vecHi + lo(kA1Lo));
+                SET_GPR_U64(ctx, 5, vec);
+                SET_GPR_U64(ctx, 6, vec);
+                g.call(kParentGeometry, 0x01103C08u, G::sx(layout));
             }
-            // 0x1103c0c
-            ctx->f[12] = FPU_MOV_S(ctx->f[20]);
-            jal(0x01103C0Cu, 0x010EED58u); // UpdateLayoutClassSimpleGeometry
+            ctx->f[12] = step;
+            g.call(kSimpleGeometry, 0x01103C14u, G::sx(layout));
+            SET_GPR_S32(ctx, 29, static_cast<int32_t>(sp0));
         }
-        // 0x1103c14: the saves back, the return
-        ld(s0, 0x10u);
-        ld(s1, 0x18u);
-        ld(s2, 0x20u);
-        ld(ra, 0x28u);
-        ctx->f[20] = fbits(READ32(w(sp) + 0x30u));
-        const uint32_t back = w(ra);
-        sx(sp, w(sp) + 0x40u);
-        ctx->pc = back;
+        ctx->pc = ra;
+    }
+
+    // The MIPS's state at the step's jump-table jump to an unknown entry (0x1107334): the frame's saves, s0-s4, f20 / f21,
+    // the temporaries as the code leaves them; then the jump. Never on the shipped tables (the three cases above).
+    struct StepFrame // 0x40 below the caller's sp
+    {
+        u64 s[5];          // s0-s4
+        u64 ra;            // +0x28
+        u32 f20, pad34;    // +0x30
+        u32 f21, pad3c;    // +0x38
+    };
+    static_assert(sizeof(StepFrame) == 0x40 && offsetof(StepFrame, ra) == 0x28 && offsetof(StepFrame, f21) == 0x38, "StepFrame");
+    struct StepState
+    {
+        uint32_t part, anim, lastRa, a1, frame;
+        uint64_t object, ra;
+        __m128i s0In;
+        float step, frameStep, f1, f2, f12;
+        bool character, charRegs, kind16, at30;
+    };
+    [[gnu::cold, gnu::noinline]] inline void enterUnknown(G &g, const StepState &st, uint32_t index, uint32_t to)
+    {
+        R5900Context *const ctx = g.ctx;
+        uint8_t *const rdram = g.rdram;
+        PS2Runtime *const runtime = g.runtime;
+        const uint32_t sp = g.sp;
+        StepFrame &fr = g.ram<StepFrame>(sp);
+        for (int r = 0; r < 5; ++r)
+            fr.s[r] = GPR_U64(ctx, 16 + r);
+        fr.ra = st.ra;
+        std::memcpy(&fr.f20, &ctx->f[20], 4);
+        std::memcpy(&fr.f21, &ctx->f[21], 4);
+        ctx->r[16] = st.s0In;
+        SET_GPR_U64(ctx, 16, G::sx(st.part));
+        SET_GPR_U64(ctx, 17, st.object);
+        SET_GPR_U64(ctx, 18, G::sx(st.part + 0x2E0u));
+        SET_GPR_U64(ctx, 19, G::sx(st.anim));
+        SET_GPR_U64(ctx, 20, 0u);
+        if (st.at30)
+            SET_GPR_U64(ctx, 1, G::sx(kThirty));
+        if (st.kind16)
+            ctx->r[2] = ctx->r[5]; // (GetCharacterClass's movz v0, a1: all 128 bits; the low half set below)
+        SET_GPR_U64(ctx, 2, G::sx(index << 2));
+        SET_GPR_U64(ctx, 3, G::sx(to));
+        SET_GPR_U64(ctx, 4, st.object);
+        SET_GPR_U64(ctx, 29, G::sx(sp));
+        if (st.lastRa != 0u)
+            SET_GPR_U64(ctx, 31, G::sx(st.lastRa));
+        if (st.character)
+            SET_GPR_U64(ctx, 5, G::sx(st.a1));
+        if (st.charRegs)
+        {
+            ctx->f[1] = st.f1;
+            ctx->f[2] = st.f2;
+            ctx->f[12] = st.f12;
+        }
+        std::memcpy(&ctx->f[0], &st.frame, 4);
+        ctx->f[20] = st.step;
+        ctx->f[21] = st.frameStep;
+        ctx->pc = to;
+        PS2_JUMP_GUEST(to);
     }
 
     // manager_sub_01107220 (0x1107220): the animation time step.
     inline void animTimeStep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        PARTCLOCK_REGS;
-        constexpr uint32_t k30 = 0x41F00000u; // 30.0f
+        const uint64_t ra64 = GPR_U64(ctx, 31), object = GPR_U64(ctx, 4);
+        const uint32_t ra = static_cast<uint32_t>(ra64), sp0 = GPR_U32(ctx, 29);
+        const uint32_t obj = static_cast<uint32_t>(object);
+        G g{rdram, ctx, runtime, sp0 - 0x40u};
+        const bool isPart = g.ram<u8>(obj + 8u) == 0xDu;
+        const uint32_t part = isPart ? obj + 0x20u : 0u;
+        const __m128i s0In = isPart ? ctx->r[3] : ctx->r[16]; // (only for enterUnknown: movz s0, v1 copies all 128 bits)
+        AnimPart &p = g.ram<AnimPart>(part);
+        const uint32_t anim = p.anim;
+        const float frameStep = ctx->f[12];
 
-        // 0x1107220: the frame and its saves; s1 the object, s0 its part, f21 the frame step, f20 30
-        sx(sp, w(sp) - 0x40u);
-        WRITE64(w(sp) + 0u, g(s0));
-        set(s0, 0u);
-        WRITE64(w(sp) + 8u, g(s1));
-        set(s1, g(a0));
-        WRITE64(w(sp) + 0x10u, g(s2));
-        sx(v1, w(s1) + 0x20u);
-        WRITE64(w(sp) + 0x20u, g(s4));
-        set(s4, 0u);
-        WRITE32(w(sp) + 0x38u, bitsf(ctx->f[21]));
-        ctx->f[21] = FPU_MOV_S(ctx->f[12]);
-        WRITE32(w(sp) + 0x30u, bitsf(ctx->f[20]));
-        WRITE64(w(sp) + 0x18u, g(s3));
-        WRITE64(w(sp) + 0x28u, g(ra));
-        sx(at, k30);
-        ctx->f[20] = fbits(k30);
-        set(v0, static_cast<uint64_t>(READ8(w(s1) + 8u)) ^ 0xDu);
-        if (g(v0) == 0u)
-            SET_GPR_VEC(ctx, s0, GPR_VEC(ctx, v1)); // movz
-        sx(ra, 0x01107274u);
-        lw(s3, s0, 0x328u);
-        callGuest(rdram, ctx, runtime, 0x010F1A20u, 0x01107274u, w(sp)); // GetLayoutClass
-        set(a0, g(v0));
-        lw(v0, a0, 0x124u);
-        const bool noGeometry = x(g(v0)) == 0u;
-        sx(s2, w(s0) + 0x2E0u);
-        if (!noGeometry)
+        // the step: 30, or the character's rate x speed x scale
+        const uint32_t cls = static_cast<uint32_t>(g.call(kGetLayoutClass, 0x01107274u));
+        uint32_t lastRa = 0u, a1 = 0u; // (enterUnknown: ra as a jal of an inlined leaf left it, 0: as ctx holds it)
+        float step = 30.0f, f1 = 0.0f, f2 = 0.0f, f12 = 0.0f;
+        bool character = false, charRegs = false, kind16 = false, at30 = true; // (at: 30.0f's lui, unless a guest call came after)
+        uint64_t geomObject = 0u;
+        if (g.ram<LayoutClass>(cls).hasGeometry != 0u)
         {
-            sx(a0, w(a0) + 0xC0u);
-            jal(0x01107284u, 0x011329C0u); // GetGeometryPointerObject
-            set(a0, g(v0));
+            bool guest = false;
+            geomObject = g.geometryObject(cls + 0xC0u, 0x0110728Cu, &guest);
+            lastRa = guest ? 0u : 0x0110728Cu;
+            at30 = !guest;
         }
-        else
-            set(a0, 0u);
-        // 0x110729c: the step from the character (into f20), unless no geometry object / bit 8 of the animation's +0x14 / no class
-        if (g(a0) != 0u)
+        if (geomObject != 0u && (g.ram<AnimHeader>(p.rateAnim).info >> 8 & 1u) != 0u)
         {
-            lw(v1, s0, 0x32Cu);
-            set(v0, x((READ32(w(v1) + 0x14u) >> 8)) & 1u);
-            if (x(g(v0)) != 0u)
+            const uint32_t chr = g.characterClass(static_cast<uint32_t>(geomObject));
+            character = true;
+            kind16 = g.ram<u8>(static_cast<uint32_t>(geomObject) + 8u) == 0x16u;
+            lastRa = 0x011072C4u;
+            a1 = static_cast<uint32_t>(geomObject) + 0x90u;
+            if (chr != 0u)
             {
-                jal(0x011072BCu, 0x010C0A70u); // GetCharacterClass
-                set(v1, g(v0));
-                const bool noChar = g(v1) == 0u;
-                sx(v0, w(v1) + 0x1C0u);
-                if (!noChar)
+                charRegs = true;
+                const Character &c = g.ram<Character>(chr);
+                f12 = c.speed;
+                f2 = c.scale;
+                float f0;
+                if (c.rate != 0u)
                 {
-                    const float f12 = fbits(READ32(w(v1) + 0x524u));
-                    ctx->f[12] = f12;
-                    lw(a0, v0, 0u);
-                    const bool noRate = x(g(a0)) == 0u;
-                    const float f2 = fbits(READ32(w(v0) + 0x1Cu));
-                    ctx->f[2] = f2;
-                    float f0, f1;
-                    if (!noRate)
-                    {
-                        f0 = FPU_CVT_S_W(static_cast<int32_t>(READ32(w(a0) + 0x5Cu)));
-                        ctx->f[0] = f0;
-                        f1 = fbits(READ32(w(v1) + 0x374u));
-                        ctx->f[1] = f1;
-                    }
-                    else
-                    {
-                        f0 = fbits(READ32(w(v1) + 0x374u));
-                        ctx->f[0] = f0;
-                        sx(at, k30);
-                        f1 = fbits(k30);
-                        ctx->f[1] = f1;
-                    }
-                    f0 = FPU_MUL_S(f0, f1);
-                    f0 = FPU_MUL_S(f0, f2);
-                    ctx->f[0] = f0;
-                    ctx->f[20] = FPU_MUL_S(f0, f12);
+                    f0 = static_cast<float>(g.ram<s32>(c.rate + 0x5Cu));
+                    f1 = c.rateDefault;
                 }
-            }
-        }
-        // 0x1107308 (or a beql's slot): the frame (+8) kept as the previous one (+0xc)
-        ctx->f[0] = fbits(READ32(w(s2) + 8u));
-        WRITE32(w(s2) + 0xCu, bitsf(ctx->f[0]));
-        // 0x1107310: the state byte through the jump table
-        sx(v0, static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(READ8(w(s0) + 0x364u)))) - 2u);
-        set(v1, x(g(v0)) < 6u ? 1u : 0u);
-        set(a0, g(s1));
-        enum { kStep, kStepA0, kStepEnd, kTail } to = kStep;
-        if (x(g(v1)) != 0u)
-        {
-            sx(v0, w(v0) << 2);
-            const uint32_t t = READ32(0x01190000u + w(v0) + 0x4FD0u);
-            sx(v1, t);
-            ctx->pc = t;
-            if (t == 0x01107340u)
-                to = kStepA0;
-            else if (t == 0x01107358u)
-                to = kStepEnd;
-            else if (t == 0x011073E0u)
-                to = kTail;
-            else
-            {
-                PS2_JUMP_GUEST(t);
-                return;
-            }
-        }
-        bool viaE0 = true; // 0x11073e0 (v1 = +0x348) or straight to 0x11073e4 with v1 loaded
-        if (to == kStep || to == kStepA0)
-        {
-            // 0x1107340 / 0x1107344: one step, no end test
-            if (to == kStepA0)
-                set(a0, g(s1));
-            ctx->f[12] = FPU_MOV_S(ctx->f[20]);
-            sx(ra, 0x01107350u);
-            ctx->f[13] = FPU_MOV_S(ctx->f[21]);
-            callGuest(rdram, ctx, runtime, 0x01107090u, 0x01107350u, w(sp));
-            lw(v1, s0, 0x348u);
-            viaE0 = false;
-        }
-        else if (to == kStepEnd)
-        {
-            // 0x1107358: one step; at the animation's end (+0x2e0 +0x20) the frame on the last one, then by the state
-            ctx->f[12] = FPU_MOV_S(ctx->f[20]);
-            ctx->f[13] = FPU_MOV_S(ctx->f[21]);
-            set(a0, g(s1));
-            jal(0x01107360u, 0x01107090u);
-            lw(v0, s2, 0x20u);
-            if (x(g(v0)) == 0u)
-            {
-                lw(v1, s0, 0x348u);
-                viaE0 = false;
-            }
-            else
-            {
-                sx(a0, 3u);
-                sx(v0, static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(READ16(READ32(w(s0) + 0x334u) + 4u)))) - 1u);
-                const float f0 = FPU_CVT_S_W(static_cast<int32_t>(w(v0)));
-                ctx->f[0] = f0;
-                WRITE32(w(s2) + 8u, bitsf(f0));
-                WRITE32(w(s2) + 0xCu, bitsf(f0));
-                sx(v1, static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(READ8(w(s0) + 0x364u)))));
-                const bool three = x(g(v1)) == x(g(a0));
-                sx(v0, 4u);
-                bool four = false;
-                if (!three)
-                {
-                    four = x(g(v1)) == x(g(v0));
-                    sx(v0, 2u);
-                }
-                if (three)
-                {
-                    // 0x11073b0: the end callback (+0x328 +0x14 +0x68), v0 1
-                    sx(v0, READ32(READ32(w(s3) + 0x14u) + 0x68u));
-                    sx(s4, 1u);
-                    if (x(g(v0)) != 0u)
-                    {
-                        const uint32_t t = w(v0);
-                        sx(ra, 0x011073C8u);
-                        set(a0, g(s1));
-                        callGuest(rdram, ctx, runtime, t, 0x011073C8u, w(sp)); // jalr
-                        lw(v1, s0, 0x348u);
-                        viaE0 = false;
-                    }
-                }
-                else if (four)
-                    WRITE8(w(s0) + 0x364u, static_cast<uint8_t>(w(v0))); // 0x11073d0: state 2
                 else
                 {
-                    // 0x11073d8
-                    set(a0, g(s1));
-                    jal(0x011073D8u, 0x011034E8u);
+                    f0 = c.rateDefault;
+                    f1 = 30.0f;
+                    at30 = true;
                 }
+                step = FPU_MUL_S(FPU_MUL_S(FPU_MUL_S(f0, f1), f2), f12);
             }
         }
-        if (viaE0)
-            lw(v1, s0, 0x348u); // 0x11073e0
-        // 0x11073e4: the end flag into +0x348's word
-        const bool noFlag = g(v1) == 0u;
-        set(v0, g(s4));
-        if (!noFlag)
+        AnimClock &clock = p.clock;
+        const uint32_t frame = clock.frame;
+        clock.prevFrame = frame;
+
+        // the state byte through the jump table (read live)
+        const uint32_t index = static_cast<uint32_t>(static_cast<int32_t>(p.state)) - 2u;
+        uint32_t to = kStateStep;
+        if (index < 6u)
         {
-            WRITE32(w(v1), READ32(w(s2) + 0x20u));
-            set(v0, g(s4));
+            to = g.word(kStateTable + 4u * index);
+            if (to != kStateStep && to != kStateStepEnd && to != kStateFlag)
+                return enterUnknown(g, {part, anim, lastRa, a1, frame, object, ra64, s0In, step, frameStep, f1, f2, f12, character, charRegs, kind16, at30}, index, to);
         }
-        // 0x11073f8: the saves back, the return
-        ld(s0, 0u);
-        ld(s1, 8u);
-        ld(s2, 0x10u);
-        ld(s3, 0x18u);
-        ld(s4, 0x20u);
-        ld(ra, 0x28u);
-        ctx->f[21] = fbits(READ32(w(sp) + 0x38u));
-        ctx->f[20] = fbits(READ32(w(sp) + 0x30u));
-        const uint32_t back = w(ra);
-        sx(sp, w(sp) + 0x40u);
-        ctx->pc = back;
+        uint32_t result = 0u;
+        if (to == kStateFlag)
+            std::memcpy(&ctx->f[0], &frame, 4);
+        else
+        {
+            ctx->f[12] = step;
+            ctx->f[13] = frameStep;
+            g.call(kStepFrames, to == kStateStep ? 0x01107350u : 0x01107368u, object);
+            if (to == kStateStepEnd && clock.ended != 0u)
+            {
+                // the animation's end: the frame on the last one, then by the state
+                const float last = static_cast<float>(static_cast<int32_t>(g.ram<AnimHeader>(p.frameAnim).frames) - 1);
+                ctx->f[0] = last;
+                std::memcpy(&clock.frame, &last, 4);
+                std::memcpy(&clock.prevFrame, &last, 4);
+                const int32_t state = p.state;
+                if (state == 3)
+                {
+                    result = 1u;
+                    const uint32_t callback = g.word(g.ram<AnimHeader>(anim).info + 0x68u);
+                    if (callback != 0u)
+                        g.call(callback, 0x011073C8u, object);
+                }
+                else if (state == 4)
+                    p.state = 2;
+                else
+                    g.call(kEndAnimation, 0x011073E0u, object);
+            }
+        }
+        const uint32_t flag = p.endFlag;
+        if (flag != 0u)
+            g.ram<u32>(flag) = clock.ended;
+        SET_GPR_U64(ctx, 2, result);
+        SET_GPR_S32(ctx, 29, static_cast<int32_t>(sp0));
+        ctx->pc = ra;
     }
-#undef PARTCLOCK_REGS
 }
