@@ -12,7 +12,6 @@
 
 #include "sotc_decomp.h"
 #include "sotc_p2.h"
-#include "d1_native.h"
 #include "pf13.h" // round NB31: pf13::d::strandCallback
 
 #include "ps2_runtime_macros.h"
@@ -35,17 +34,9 @@ namespace nb::slot
 
 namespace y2
 {
-    // ---- the switch -----------------------------------------------------------------------------------------------
+    // (round NB51, fork D: SOTC_Y2, the kill switch of getClothDynamics' native driver, deleted with its old paths)
     namespace
     {
-        int g_on = -1;
-        __attribute__((noinline, cold)) void readEnv()
-        {
-            // Round F1: on with no env; SOTC_Y2=0 the kill switch of getClothDynamics' native driver (dc2_chara.cpp).
-            const char *e = std::getenv("SOTC_Y2");
-            g_on = (e && e[0] == '0') ? 0 : 1;
-            std::fprintf(stderr, "[y2] SOTC_Y2=%d\n", g_on);
-        }
         int g_idStrands = -2;
         int bracketStrands()
         {
@@ -55,13 +46,6 @@ namespace y2
         }
         uint64_t g_outside = 0; // calls outside the solver's contract (y2_strands.h)
     }
-    bool on()
-    {
-        if (__builtin_expect(g_on < 0, 0))
-            readEnv();
-        return g_on > 0 && d1::on();
-    }
-
     // ---- T2's domain test (t2b_cloth.inc) -------------------------------------------------------------------------
     // Round NB30: T2's native driver calls y2::strands itself where getClothDynamics would call the solver through the
     // table: right while the table's entry for it is this file's (the callees are host code in y2_strands.h either way).

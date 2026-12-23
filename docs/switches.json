@@ -3625,6 +3625,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_D1NATIVE": {
+  "nb51d": "no longer read by the cloth step / velocities / doubleTensionMove / getClothDynamics since round NB51 (fork D): their D1 bodies hold the slots (dispatchers and D1_ALIAS pairs deleted); still read for GetCharacterClass / findRecord and elsewhere",
   "nb50d": "no longer read by ExecCharaGeometry since round NB50 (fork D): X1 is its only body",
   "class": "A",
   "default_now": "on (round F1: code default; kill switch SOTC_D1NATIVE=0, read in every build)",
@@ -5007,6 +5008,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_FASTNATIVE": {
+  "nb51d": "no longer read by getClothDynamics' T2c entry since round NB51 (fork D)",
   "class": "A",
   "default_now": "on (switch table)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -8168,6 +8170,7 @@
   ]
  },
  "SOTC_HOTLIST47": {
+  "nb51d": "no longer read by getClothDynamics since round NB51 (fork D): T2c's entry and D1's driver run with it off too (the =0 path, the recompiled body, gone)",
   "class": "A",
   "default_now": "on (switch table)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -10222,6 +10225,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_MOTION": {
+  "nb51d": "no longer read by clothmath_doubleTensionMove since round NB51 (fork D): its =0 path (the recompiled body) deleted",
   "nb50d": "no longer read for ExecCharaGeometry since round NB50 (fork D): its =0 path (the old body) deleted",
   "nb49e": "no longer read by layout_simple.cpp since round NB49 (fork E, docs/nb49.md): its =0 path there deleted",
   "class": "A",
@@ -18556,6 +18560,7 @@
   "f1": "knob deleted, built-in value kept"
  },
  "SOTC_Y2": {
+  "nb51d": "deleted in round NB51 (fork D): getClothDynamics' slot is T2c's entry in every build (y2::on and its =0 path, D1's driver as the slot, gone)",
   "class": "A",
   "default_now": "on (round F1: code default; kill switch SOTC_Y2=0, read in every build)",
   "proposed_default": "on",
