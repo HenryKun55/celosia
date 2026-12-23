@@ -39,7 +39,8 @@ namespace disp
     namespace dma
     {
         // A DMA tag's id (bits 28-30 of its first word).
-        enum Id : uint32_t { kRefe = 0, kCnt = 1, kNext = 2, kRef = 3, kRefs = 4, kCall = 5, kRet = 6, kEnd = 7 };
+        enum Id : uint32_t { kRefe = 0, kCnt = 1, kNext = 2, kRef = 3, kRefs = 4, kCall = 5, kRet = 6, kEnd = 7,
+                   kTagNext = kNext }; // (kTagNext: the hook files spell it so: tools/co1_reach.py reads a bare kNext as lightpass_exact.h's kNext = 0x110dd28)
         inline uint32_t id(uint32_t w0) { return (w0 >> 28) & 7u; }
         inline uint32_t qwc(uint32_t w0) { return w0 & 0xFFFFu; }
         struct Tag

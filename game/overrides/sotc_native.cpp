@@ -9724,7 +9724,7 @@ namespace sotc_native
             }
     }
     // The instance chain has a palette: a NEXT tag to a RET packet of more than 5 qwords (readChainPalette's test).
-    inline bool chainHasPalette(uint32_t own) { return disp::dma::id(word(own)) == disp::dma::kNext && disp::dma::qwc(word(word(own + 4u))) > 5u; }
+    inline bool chainHasPalette(uint32_t own) { return disp::dma::id(word(own)) == disp::dma::kTagNext && disp::dma::qwc(word(word(own + 4u))) > 5u; }
     // The instance chain's palette at the hook (readChainPaletteLean), inside round W1's bracket when that is on and the chain
     // has one.
     inline bool paletteAtHook(uint32_t own, uint32_t &lo, uint32_t &hi, std::vector<float> &palette, uint32_t &ret, uint32_t &bytes)
