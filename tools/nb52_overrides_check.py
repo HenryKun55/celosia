@@ -41,7 +41,7 @@ PATH = 'game/overrides/sotc_overrides.cpp'
 
 MUTANTS = {
     1: ('scheduler.hasReadyBetween(game->currentPriority + 1, kIdlePriority - 1)', 'scheduler.hasReadyBetween(game->currentPriority + 1, kIdlePriority)'),
-    2: ('box.buffer != 0u || box.senders == 0u || box.receiving != 0u', 'box.buffer != 0u || box.senders == 0u'),
+    2: (' ||\n        load<uint32_t>(rdram, kIdleQueue + offsetof(IosMsgBox, receiving)) != 0u)', ')'),
     3: ('                std::memcpy(spr, from + (chunks - 1u) * 0x4000u, last);\n', ''),
     4: ('return busTicks(runtime) & ~0xFFFFull;', 'return busTicks(runtime) & ~0xFFFull;'),
     5: ('size == 0x0020AEA8u', 'size == 0x0020AEA0u'),
@@ -55,7 +55,7 @@ MUTANTS = {
     13: ('(dstOff <= srcOff || dstOff >= srcOff + total)', '(dstOff <= srcOff || dstOff > srcOff + total + 16u)'),
     14: ('                (static_cast<uint64_t>(dw - 1) << 16) | (static_cast<uint64_t>(dh - 1) << 48), 0x40u,',
          '                (static_cast<uint64_t>(dw) << 16) | (static_cast<uint64_t>(dh - 1) << 48), 0x40u,'),
-    15: ('        if (load<IosMsgBox>(rdram, kFrameBox).senders == 0u)', '        if (load<IosMsgBox>(rdram, kFrameBox).receiving == 0u)'),
+    15: ('load<uint32_t>(rdram, kFrameBox + offsetof(IosMsgBox, senders)) == 0u', 'load<uint32_t>(rdram, kFrameBox + offsetof(IosMsgBox, receiving)) == 0u'),
     16: ('            runtime.memory().hostStopEeTimer(2); // T2\'s handler (0x1109d0): no alarms on T2 any more\n            return 0u;',
          '            runtime.memory().hostStopEeTimer(2); // T2\'s handler (0x1109d0): no alarms on T2 any more\n            return 1u;'),
 }
@@ -729,7 +729,7 @@ int main(int argc, char **argv)
     std::freopen("/dev/null", "w", stderr); // the [h1turn] / [idle-turn] / install lines (the same text both sides)
     if (bench)
     {
-        // ns a call of the hot hooks, alternated old / new, 3 rounds; the mocks are the same for both.
+        // ns a call of the hot hooks (the best of 6 rounds, the order alternated); the mocks are the same for both.
         struct B { const char *name; int kind; uint32_t addr; uint64_t a4, a5, a6, ra; };
         const B list[] = {
             {"iosRecvMsg idle poll", 0, 0x001B1138u, 0x001FC870u, 0, 0, 0x001AD2A0u},
@@ -754,9 +754,10 @@ int main(int argc, char **argv)
         for (const B &b : list)
         {
             double best[2] = {1e30, 1e30};
-            for (int round = 0; round < 3; ++round)
-                for (int side = 0; side < 2; ++side)
+            for (int round = 0; round < 6; ++round) // the order alternates: old first, then new first
+                for (int k = 0; k < 2; ++k)
                 {
+                    const int side = (round & 1) ? 1 - k : k;
                     Side &s = side ? g_new : g_old;
                     g_sprHost = s.spr;
                     R5900Context c{};

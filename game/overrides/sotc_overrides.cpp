@@ -195,7 +195,7 @@ namespace
     void gpReleaseFrameHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         using namespace frame_release;
-        if (load<IosMsgBox>(rdram, kFrameBox).senders == 0u)
+        if (load<uint32_t>(rdram, kFrameBox + offsetof(IosMsgBox, senders)) == 0u) // the box's senders
             return g_gpReleaseFrame(rdram, ctx, runtime); // the frame still runs: the poll finds nobody (as without the hook)
         if (h1turn::hold(runtime->eeScheduler()))
             return; // a lower-priority thread's turn first (round H1): the GP thread polls again at the next VBlank
@@ -378,18 +378,18 @@ namespace
                 bytes = std::min((qwc & 0xFFFFu) * 16u, 0x4000u - offset);
             }
         };
-        void memToSpr(PS2Runtime &runtime, uint8_t *ram, uint32_t madr, uint32_t qwc, uint32_t sadr)
+        [[gnu::always_inline]] inline void memToSpr(PS2Runtime &runtime, uint8_t *ram, uint32_t madr, uint32_t qwc, uint32_t sadr)
         {
             const SprCopy c(runtime, ram, madr, qwc, sadr);
             std::memcpy(c.spr, c.mem, c.bytes);
         }
-        void sprToMem(PS2Runtime &runtime, uint8_t *ram, uint32_t madr, uint32_t qwc, uint32_t sadr)
+        [[gnu::always_inline]] inline void sprToMem(PS2Runtime &runtime, uint8_t *ram, uint32_t madr, uint32_t qwc, uint32_t sadr)
         {
             const SprCopy c(runtime, ram, madr, qwc, sadr);
             std::memcpy(c.mem, c.spr, c.bytes);
         }
         // 0x1ad958 (dst, src, bytes): 16 KB at a time through the scratchpad.
-        void copyViaSpr(PS2Runtime &runtime, uint8_t *ram, uint32_t dst, uint32_t src, uint32_t bytes)
+        [[gnu::always_inline]] inline void copyViaSpr(PS2Runtime &runtime, uint8_t *ram, uint32_t dst, uint32_t src, uint32_t bytes)
         {
             uint32_t qwc = bytes >> 4;
             if (sotc_decomp::g_beforeGuestMove)
@@ -659,8 +659,9 @@ void sotc_decomp::idleTurn(uint8_t *rdram, PS2Runtime *runtime)
     lastPolls = polls;
     if (polled || !g_iosRecvMsg)
         return;
-    const IosMsgBox box = load<IosMsgBox>(rdram, kIdleQueue);
-    if (box.buffer != 0u || box.senders == 0u || box.receiving != 0u)
+    const uint32_t senders = load<uint32_t>(rdram, kIdleQueue + offsetof(IosMsgBox, senders));
+    if (load<uint32_t>(rdram, kIdleQueue + offsetof(IosMsgBox, buffer)) != 0u || senders == 0u ||
+        load<uint32_t>(rdram, kIdleQueue + offsetof(IosMsgBox, receiving)) != 0u)
         return; // a buffer (not the idle queue's shape), no sender, or a receive in progress
     // The kernel's message semaphore (WaitSema'd by iosSendMsg / iosRecvMsg): free.
     constexpr uint32_t kMsgSema = 0x001E0BE8u;
@@ -672,7 +673,7 @@ void sotc_decomp::idleTurn(uint8_t *rdram, PS2Runtime *runtime)
     std::memcpy(rdram + kIdleQueue + offsetof(IosMsgBox, senders), &cleared, 4);
     static uint64_t turns = 0, woken = 0;
     ++turns;
-    uint32_t sender = box.senders;
+    uint32_t sender = senders;
     for (int guard = 0; sender && sender < 0x2000000u - sizeof(IosThread) && guard < 64; ++guard)
     {
         const IosThread thread = load<IosThread>(rdram, sender);
