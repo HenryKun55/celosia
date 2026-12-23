@@ -1,0 +1,82 @@
+# round ZL14 (docs/zl14.md): 72 candidates of ZL13's 260 returned natives (tools/zl14/pick.py's 65 + the 8 that run on the alternate stack,
+# minus manager_sub_010D7FA8) plus the 3 ZL14_REGPIN natives (already native: csvMakeOpen, stagemanager_unloadstageByStrptr, manager_sub_0110C918),
+# on apply zl14r3 (harness pb: real calls of gwalk / gboss; 20 000 synthetic calls each, then 40 000 more (seed 1414) for the syn-short ones).
+# Fourth column: this round's verdict; 'native' = 0 differ on the real calls and >= 20 000 synthetic calls (>= 10 000 compared).
+# The release (apply zl14r4) makes the 36 'native' native; their re-proof on zl14r4 is in docs/zl14.md section 3.2.
+# address name zl11-verdict verdict | real: compared bad hw slow stopped | synthetic: compared bad slow stopped | first difference
+00100590 OutputLinkerScriptFile                         ?            syn-short    | 6 0 0 0 0 | 436 0 193 0 | 
+001b3a50 kernel_sub_001B3A50                            ?            native       | 923 0 0 0 0 | 48621 0 0 0 | 
+001c3878 iStart                                         ?            native       | 8 0 2780 0 0 | 40812 0 0 0 | 
+001c38a0 iFinish                                        ?            native       | 70 0 2869 0 0 | 40914 0 0 0 | 
+001c6f50 isysDeleteAllGroup                             ?            syn-BAD      | 2 0 0 0 0 | 41000 1 0 0 | memory at 000001f0: generated 00000000 native 00000080 sp 01fe0000
+001c8790 kernel_sub_001C8790                            ?            syn-BAD      | 2760 0 0 0 0 | 26119 3 1 0 | f0 at 00000000: generated 80000000 native 00000000 sp 01fe0000
+01082ed8 initmanagerPartitionConf                       ?            stopped      | 2 0 0 0 0 | 5238 0 1594 1 | 
+01096540 lineObjectInit                                 ?            native       | 2 0 0 0 0 | 40770 0 0 0 | 
+010aa748 texInit                                        ?            native       | 2 0 0 0 0 | 18799 0 0 0 | 
+010b20e8 GetInitialInverseMatrix                        ?            stopped      | 116 0 0 0 0 | 0 0 0 1 | 
+010b4ae8 manager_sub_010B4AE8                           ?            stopped      | 1062 0 0 0 0 | 127 0 0 1 | 
+010b84b0 manager_sub_010B84B0                           ?            stopped      | 1446 0 0 0 0 | 0 0 0 1 | 
+010b8ab8 manager_sub_010B8AB8                           ?            stopped      | 342 0 0 0 0 | 0 0 0 1 | 
+010bcec8 CharacterClassMalloc                           ?            stopped      | 125 0 0 0 0 | 1529 0 1273 1 | 
+010bf618 FlushCharacterObjImmediate                     ?            syn-BAD      | 65 0 1 0 0 | 19873 2 23 0 | the native called an address with no body, the generated side did not
+010c0858 getClothGeometry                               ?            native       | 2922 0 0 0 0 | 59891 0 0 0 | 
+010cccf0 manager_sub_010CCCF0                           ?            stopped      | 379 0 0 0 0 | 5560 0 1516 1 | 
+010cd518 manager_sub_010CD518                           ?            syn-BAD      | 2805 0 0 0 0 | 15859 7 0 0 | f0 at 00000000: generated ff7fffff native 74ef6f62 sp 01fe0000
+010e0558 manager_sub_010E0558                           ?            stopped      | 2799 0 0 0 0 | 0 0 0 1 | 
+010e1808 manager_sub_010E1808                           ?            stopped      | 2899 0 0 0 0 | 16 0 0 1 | 
+010ef660 manager_sub_010EF660                           ?            stopped      | 1927 0 0 0 0 | 2548 0 1515 1 | 
+010f1b50 InitLayoutObj                                  ?            stopped      | 684 0 0 0 0 | 2306 0 1508 1 | 
+010f2f80 CallLayoutObjDebugResetFunc                    ?            native       | 6 0 0 0 0 | 59605 0 0 0 | 
+010f3670 manager_sub_010F3670                           ?            native       | 259 0 84 0 0 | 59595 0 0 0 | 
+010fb010 manager_sub_010FB010                           ?            native       | 2567 0 0 0 0 | 19976 0 20 0 | 
+010fc2a8 ExecScriptLwsOrientClass                       ?            native       | 2781 0 0 0 0 | 19504 0 1 0 | 
+010fe568 initScriptCharObj                              ?            stopped      | 46 0 0 0 0 | 4681 0 1518 1 | 
+01102978 flushScriptObjImmediate                        ?            native       | 569 0 0 0 0 | 58650 0 0 0 | 
+01102bb0 manager_sub_01102BB0                           ?            native       | 313 0 0 0 0 | 58621 0 0 0 | 
+0110c9c0 CreateScriptCharObj                            ?            stopped      | 46 0 0 0 0 | 518 0 220 1 | 
+0110cc98 manager_sub_0110CC98                           ?            real-BAD     | 65 10 1 0 0 | 19450 19443 0 0 | f0 at 00000000: generated c3580000 native 00000000 sp 011f70a0
+0110e508 manager_sub_0110E508                           ?            native       | 2955 0 0 0 0 | 42179 0 0 0 | 
+0110ef60 manager_sub_0110EF60                           ?            stopped      | 2960 0 0 0 0 | 9002 0 1279 1 | 
+01114018 InitSpriteObj                                  ?            stopped      | 4 0 0 0 0 | 7031 0 1557 1 | 
+01114700 manager_sub_01114700                           ?            native       | 1066 0 1708 0 0 | 59993 0 0 0 | 
+01124a70 ClipCollisionFinderWithVariableKeep4DCB        ?            syn-BAD      | 2468 0 0 0 0 | 12990 1 10 0 | the native called an address with no body, the generated side did not
+0115c3c8 sheetFileUnloadCallBack                        ?            native       | 378 0 0 0 0 | 46417 0 526 0 | 
+0115d7f8 manager_sub_0115D7F8                           ?            native       | 390 0 0 0 0 | 46104 0 6 0 | 
+0115fa30 manager_sub_0115FA30                           ?            native       | 390 0 0 0 0 | 46151 0 654 0 | 
+0115fe40 manager_sub_0115FE40                           ?            native       | 378 0 0 0 0 | 54386 0 65 0 | 
+01162a70 create_camera_obj                              ?            syn-short    | 2 0 0 0 0 | 23 0 2 0 | 
+01340ee8 DebugControl                                   ?            native       | 2783 0 0 0 0 | 59999 0 0 0 | 
+013411d8 DebugSetObjectGeometry                         ?            native       | 6 0 0 0 0 | 59569 0 1 0 | 
+01353088 gStatRestartPlayerChara                        ?            not-compared | 0 0 4 0 0 | 14231 0 0 0 | 
+01353bb0 gStatRestartHorseChara                         ?            not-compared | 0 0 4 0 0 | 20000 0 0 0 | 
+01353d28 gStatInit                                      ?            native       | 4 0 0 0 0 | 16523 0 0 0 | 
+0135cd28 gamecore_sub_0135CD28                          ?            native       | 2 0 0 0 0 | 39745 0 929 0 | 
+0135ede8 createSpecialEffectObj                         ?            syn-BAD      | 2 0 0 0 0 | 36458 2 0 0 | f0 at 00000000: generated 80000000 native 00000000 sp 01fe0000
+0135ef18 updateSpecialEffectManager                     ?            native       | 2876 0 0 0 0 | 42062 0 0 0 | 
+01365b90 stagemanager_loadstageByStrptrWithTargetObjectAreaCenter ?            native       | 2 0 0 0 0 | 10781 0 0 0 | 
+01366798 stagemanager_restartstagecore                  ?            not-compared | 0 0 20 0 0 | 12439 0 0 0 | 
+01368a10 gamecore_sub_01368A10                          ?            native       | 751 0 0 0 0 | 48000 0 0 0 | 
+0136a138 bgmScriptTickProc                              ?            native       | 2214 0 0 0 0 | 51424 0 0 0 | 
+0136ff50 bootscelogoscript                              ?            native       | 2 0 0 0 0 | 20000 0 0 0 | 
+01394a08 gamecore_sub_01394A08                          ?            native       | 5 0 0 0 0 | 18083 0 0 0 | 
+01395960 gamecore_sub_01395960                          ?            native       | 4 0 0 0 0 | 18532 0 0 0 | 
+013b0eb8 gamecore_sub_013B0EB8                          ?            real-BAD     | 2845 2786 2 0 0 | 2508 0 18 0 | f0 at 00000000: generated 3c23d708 native 42c80000 sp 0106f850
+013cfb30 SCRSimpleExecCharaGeometry                     ?            stopped      | 40 0 0 0 0 | 12016 0 3 1 | 
+013cfef0 gamecore_sub_013CFEF0                          ?            native       | 2735 0 6 0 0 | 19638 0 0 0 | 
+013cff98 gamecore_sub_013CFF98                          ?            native       | 40 0 0 0 0 | 19984 0 0 0 | 
+013d0018 simpleExecCharaGeometry                        ?            stopped      | 40 0 0 0 0 | 13126 0 0 1 | 
+013d02d8 initstage                                      ?            native       | 14 0 74 0 0 | 12479 0 0 0 | 
+013d0440 gamecore_sub_013D0440                          ?            native       | 220 0 0 0 0 | 20000 0 0 0 | 
+013e2a78 gamecore_sub_013E2A78                          ?            native       | 1320 0 0 0 0 | 58593 0 0 0 | 
+013e55f8 gamecore_sub_013E55F8                          ?            syn-BAD      | 1600 0 0 0 0 | 16090 4 0 0 | memory at 0146acec: generated ff7fffff native 8cc16097 sp 01fe0000
+013e5a70 gamecore_sub_013E5A70                          ?            syn-BAD      | 1589 0 0 0 0 | 15987 3 0 0 | memory at 0146acec: generated ff7fffff native 80000000 sp 01fe0000
+013eaf58 gamecore_sub_013EAF58                          ?            syn-BAD      | 1320 0 0 0 0 | 19220 3 0 0 | memory at 00000508: generated 7f7fffff native 00000000 sp 01fe0000
+013f6738 ScrSpriteParamEnd                              ?            native       | 8 0 0 0 0 | 36848 0 0 0 | 
+013f9ba8 gamecore_sub_013F9BA8                          ?            syn-short    | 1568 0 0 0 0 | 1978 0 0 0 | 
+0141cbb0 create_cameraman                               ?            syn-short    | 2 0 0 0 0 | 28 0 8 0 | 
+01443250 gamecore_sub_01443250                          ?            syn-BAD      | 396 0 2 0 0 | 11636 1 0 0 | memory at 000005e4: generated 00000000 native 3f800000 sp 01fe0000
+01446150 analyzeMotionProperty                          ?            native       | 2782 0 0 0 0 | 13174 0 0 0 | 
+0115ad78 csvMakeOpen                                    ?            unreached    | 0 0 0 0 0 | 20000 0 0 0 | 
+0110c918 manager_sub_0110C918                           ?            syn-BAD      | 0 0 0 0 0 | 17809 191 0 0 | f0 at 00000000: generated 00000000 native c16a4000 sp 01fe0000
+01366a00 stagemanager_unloadstageByStrptr               ?            unreached    | 0 0 0 0 0 | 11846 0 0 0 | 
+# tally (zl11 verdict, zl12 verdict): ?/native 36, ?/not-compared 3, ?/real-BAD 2, ?/stopped 17, ?/syn-BAD 11, ?/syn-short 4, ?/unreached 2
