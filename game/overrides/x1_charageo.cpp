@@ -1,6 +1,8 @@
-// Round X1 (SOTC_X1=1, off by default; docs/decomp_x1.md, x1_chara.h): ExecCharaGeometry (0x10bf8f0) as native C++.
+// Round X1 (docs/decomp_x1.md): ExecCharaGeometry (0x10bf8f0) as native C++. Round NB50: the only body (the round-41 / 47
+// context-exact body of decomp_charageo.cpp, which ran only with a kill switch, the round-80 log or the far-character cut,
+// deleted with x1_chara.h; the far-character cut and round 141's note moved here).
 //
-// What the body is (phases as decomp_charageo.cpp numbers them): a character's frame geometry. c = the character class
+// What the body is (phases as the round-41 body numbered them): a character's frame geometry. c = the character class
 // (a0 + 0x90 for object types 9 / 0x16). The buffer pair flips (+0x1130); with a motion (+0x1c0): the collision sphere
 // (the motion resource's own sphere, GetMotionColSphereInfo through the root, or +0x3b0 turned by +0x490) blended into
 // +0xe10 by +0x73c and given to the override callback or +0xe00; the option nodes and the root dynamics; +0x460 = the
@@ -16,7 +18,7 @@
 // written to the context only where the original leaves them at a guest call or at the exit, the node quaternions four
 // dot products at a time, the bone products with the next bones' lines prefetched. The guest calls, their arguments,
 // the frame slots and the callee-saved registers at each call are the original's.
-#include "x1_chara.h"
+#include "sotc_pf141.h"
 #include "pf10.h"
 
 #include "sotc_decomp.h"
@@ -30,6 +32,7 @@
 
 #include "t2_chara.h"
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -61,7 +64,6 @@ namespace x1geo
     D1_COUNTER(c_calls, "x1.ExecCharaGeometry");
     D1_COUNTER(c_nodes, "x1.node quaternions");
     D1_COUNTER(c_bones, "x1.bone products");
-    D1_COUNTER(c_old, "x1.old body (rare state)");
 
     inline float bitsF(uint32_t b)
     {
@@ -499,6 +501,68 @@ namespace x1geo
     }
 
     // ---- the body ---------------------------------------------------------------------------------------------------
+    // ---- Round 65, "Distant characters at half rate" (Tuning::sacFarChara, the Quality menu's cut; off by default) ----
+    // A character whose position (+0x134) is farther from the camera (the camera context's +0x140) than 40 plus twice its
+    // collision sphere's radius (+0xe00's w) has GetMotionMatrix (its pose into +0x158 / +0x154) made in every other frame
+    // only (by its address's parity, so the far ones share the work out); in the frame between, the pose of the frame
+    // before stays, when it was made then into the same buffers (not with sub geometries: they change those matrices in
+    // place). Everything else of the frame runs as before. (Round NB50: moved here from decomp_charageo.cpp's old body
+    // with that body; its SOTC_SAC_STATS log and SOTC_SAC_FARCHARA_DIST knob were dev-only, compiled out of a release.)
+    namespace farchara
+    {
+        constexpr float kLimit = 40.0f;
+        constexpr uint32_t kPos = 0x134u, kSphere = 0xE00u, kCameraPos = 0x140u;
+        struct Seen
+        {
+            uint32_t cls = 0, out0 = 0, out1 = 0;
+            uint64_t frame = ~0ull;
+        };
+        Seen g_seen[64];
+        Seen &seen(uint32_t cls)
+        {
+            Seen *oldest = &g_seen[0];
+            for (Seen &s : g_seen)
+            {
+                if (s.cls == cls)
+                    return s;
+                if (s.frame == ~0ull || (oldest->frame != ~0ull && s.frame < oldest->frame))
+                    oldest = &s;
+            }
+            *oldest = Seen{};
+            oldest->cls = cls;
+            return *oldest;
+        }
+        // True: leave GetMotionMatrix out this frame.
+        bool skip(const Mem &r, uint32_t cls, uint32_t out0, uint32_t out1)
+        {
+            const uint64_t frame = sotc_decomp::g_gameFrame;
+            const uint32_t cam = sotc_decomp::g_cameraContextAddr;
+            const uint32_t posAt = r.u32(cls + kPos);
+            if (cam == 0u || cam >= 0x01FFF000u || posAt == 0u || posAt >= 0x01FFFFF0u)
+                return false;
+            float p[4], c[4], sphere[4];
+            const __m128 pv = r.q(posAt), cv = r.q(cam + kCameraPos), sv = r.q(cls + kSphere);
+            vst1q_f32(p, pv);
+            vst1q_f32(c, cv);
+            vst1q_f32(sphere, sv);
+            const float dx = p[0] - c[0], dy = p[1] - c[1], dz = p[2] - c[2];
+            const float d2 = dx * dx + dy * dy + dz * dz;
+            Seen &s = seen(cls);
+            const float radius = std::fabs(sphere[3]);
+            if (!std::isfinite(radius))
+                return false;
+            const float lim = kLimit + 2.0f * radius;
+            const bool far = d2 > lim * lim; // (NaN: not far)
+            const bool odd = ((frame ^ (cls >> 4)) & 1u) != 0u;
+            if (far && odd && s.frame + 1u == frame && s.out0 == out0 && s.out1 == out1)
+                return true;
+            s.frame = frame;
+            s.out0 = out0;
+            s.out1 = out1;
+            return false;
+        }
+    }
+
     void body(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const Mem r{rdram};
@@ -863,7 +927,8 @@ namespace x1geo
             SET_GPR_U32(ctx, 8, s1);
             SET_GPR_U32(ctx, 6, list358);
             SET_GPR_U32(ctx, 7, r.u32(c + 0x2E8u));
-            call(0x010C0284u, 0x010B1D60u); // GetMotionMatrix
+            if (!native_renderer::tuning().sacFarChara || subgeo || !farchara::skip(r, c, r.u32(c + 0x158u), r.u32(c + 0x154u)))
+                call(0x010C0284u, 0x010B1D60u); // GetMotionMatrix
             if (subgeo)
             {
                 const uint32_t sites[2][3] = {{0x010C0294u, 0x010C029Cu, 0x010C02B4u}, {0x010C02BCu, 0x010C02C0u, 0x010C02DCu}};
@@ -1133,27 +1198,60 @@ namespace x1geo
         (void)C;
     }
 
-    bool run(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    // Round 141 (sotc_pf141.h): the ranges this character's geometry reads, noted for the helper thread's prefetch.
+    __attribute__((noinline)) void note141(uint8_t *rdram, uint32_t obj)
     {
-        // the states the old body keeps: pose82 off (its clamped bone loop is X1's fallback, but the switch's other
-        // users decide), the far-character halving (a host table of seen poses)
-        if (!sotc_decomp::pose82On() || native_renderer::tuning().sacFarChara)
+        const Mem r{rdram};
+        const uint8_t type = r.u8(obj + 8u);
+        const uint32_t c = type == 9u || type == 0x16u ? obj + 0x90u : 0u;
+        if (c == 0u || obj >= 0x01FF0000u)
+            return;
+        pf141::noteGuest(rdram, obj, 0x1210u);
+        if (const uint32_t L = r.u32(c + 0x10ECu); L >= 0x1000u && L < 0x01FF0000u)
         {
-            ++c_old.n;
-            return false;
+            const int32_t k = r.s32(L + 0xCu);
+            pf141::noteGuest(rdram, L, 0x10u + static_cast<uint32_t>(k > 0 && k <= 512 ? k : 0) * 28u);
         }
+        if (const int32_t k = r.s32(c + 0x3FCu); k > 0 && k <= 64)
+            pf141::noteGuest(rdram, r.u32(c + 0x30Cu), static_cast<uint32_t>(k) * 0x80u);
+        pf141::noteGuest(rdram, r.u32(c + 0x1C0u), 0x80u);
+        const int32_t n = r.s16(c + 0x1B4u);
+        if (n <= 0 || n > 256)
+            return;
+        const uint32_t m = static_cast<uint32_t>(n);
+        for (uint32_t off : {0x158u, 0x15Cu, 0x160u, 0x2D8u, 0x310u, 0x314u})
+            pf141::noteGuest(rdram, r.u32(c + off), m * 0x40u);
+        for (uint32_t off : {0x154u, 0x2E8u})
+            pf141::noteGuest(rdram, r.u32(c + off), m * 0x10u);
+        const uint32_t skel = r.u32(c + 0x358u);
+        if (skel == 0u || skel >= 0x01FF0000u)
+            return;
+        pf141::noteGuest(rdram, skel, 0x40u);
+        pf141::noteGuest(rdram, r.u32(skel + 8u), m * 0x40u);
+        // the IK node records (0xd0 each) and the per-node weights / rates
+        const int32_t ik = r.s32(skel + 0x20u), w = r.s32(skel + 4u);
+        if (ik > 0 && ik <= 256)
+            pf141::noteGuest(rdram, r.u32(c + 0x31Cu), static_cast<uint32_t>(ik) * 0xD0u);
+        if (w > 0 && w <= 1024)
+        {
+            pf141::noteGuest(rdram, r.u32(c + 0x320u), static_cast<uint32_t>(w) * 4u);
+            pf141::noteGuest(rdram, r.u32(c + 0x324u), static_cast<uint32_t>(w) * 4u);
+        }
+    }
+
+    // ExecCharaGeometry's slot (round NB50: the only body; decomp_charageo.cpp's round-41 body, the X1 kill switch and the
+    // round-80 timing log deleted).
+    void execCharaGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        if (__builtin_expect(pf141::g_cur != nullptr, 0))
+            note141(rdram, GPR_U32(ctx, 4));
         ++c_calls.n;
         bracketIds();
         body(rdram, ctx, runtime);
-        return true;
     }
 } // namespace x1geo
 
-namespace x1
-{
-    bool execCharaGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { return x1geo::run(rdram, ctx, runtime); }
-}
-
 #include "x1_xz.inc"
 
+SOTC_DECOMP_FUNCTION(0x010BF8F0u, ExecCharaGeometry, x1geo::execCharaGeometry);
 SOTC_DECOMP_FUNCTION(0x010E7610u, xz, x1geo::xzSw);
