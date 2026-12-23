@@ -1,12 +1,15 @@
 # What's new in this version: shown once, on the first start of a new version (platform/vita/update/boot_splash.cpp, round
 # AS1). UTF-8; one paragraph a line (wrapped on screen); [en] and [pt] sections; lines starting with # are skipped.
 # Rewrite it for every release (PS2X_PORT_VERSION in CMakeLists.txt).
-# DRAFT for 0.2.0 (round MG9): to be reviewed and rewritten before the release.
 [en]
-Test build 0.2: speed work. Animation curves and character motion are cheaper, the renderer skips repeated graphics state changes, and part of the scene preparation now runs on a second CPU core.
-The picture and the gameplay should be the same as in 0.1. Please report crashes, freezes, broken graphics and places where the frame rate got worse, with where they happened.
+Test build 0.2.
+Fixed: grabbing the first climbing wall (the R1 tutorial wall) could throw Wander far away and kill him. He now holds on and climbs.
+More of the game now runs as rewritten native code, and some of its work moved to a second CPU core. The picture and the gameplay should be the same as in 0.1.
+Please report crashes, freezes, broken graphics and places where the frame rate got worse, with where they happened.
 Saves go to ux0:data/celosia/memcards. Press Select twice for the options menu.
 [pt]
-Versão de teste 0.2: trabalho de velocidade. As curvas de animação e o movimento dos personagens ficaram mais leves, o renderizador evita trocas repetidas de estado gráfico, e parte da preparação da cena agora roda num segundo núcleo da CPU.
-A imagem e a jogabilidade devem ser as mesmas da 0.1. Por favor, conte travamentos, congelamentos, gráficos quebrados e lugares onde o fps piorou, e onde aconteceram.
+Versão de teste 0.2.
+Corrigido: agarrar a primeira parede de escalada (a parede do tutorial do R1) podia jogar o Wander longe e matá-lo. Agora ele segura e escala.
+Mais partes do jogo agora rodam como código nativo reescrito, e parte do trabalho foi para um segundo núcleo da CPU. A imagem e a jogabilidade devem ser as mesmas da 0.1.
+Por favor, conte travamentos, congelamentos, gráficos quebrados e lugares onde o fps piorou, e onde aconteceram.
 Os saves ficam em ux0:data/celosia/memcards. Aperte Select duas vezes para o menu de opções.
