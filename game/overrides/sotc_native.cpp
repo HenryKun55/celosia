@@ -6460,7 +6460,11 @@ namespace sotc_native
             } siteTime{site, start};
             // Round SP2 (round P4's mechanism): a garbage move waits only for the queued jobs whose reads may meet its spans
             // (the lane, the offload thread and the DT1 records were joined above, as before).
-            if (site == k_move && g_atMove && sp2move::on() && !g_verify && p4Partial())
+            // SOTC_SP2_MOVE_CHECK=1 (dev builds): also under SOTC_HOOK_ASYNC_VERIFY, whose [hookjob] counts then say whether what
+            // the jobs read themselves (modelRunInputs: packet heads, surface fields, scroll rows, texture headers; textured 2D:
+            // the texture's bytes) changed between the hook and the run, with moves going on past queued jobs.
+            static const bool sp2check = ps2_diag::env("SOTC_SP2_MOVE_CHECK") != nullptr && std::atoi(ps2_diag::env("SOTC_SP2_MOVE_CHECK")) != 0;
+            if (site == k_move && g_atMove && sp2move::on() && (!g_verify || sp2check) && p4Partial())
                 goto done;
             for (int spin = 0; spin < 512; ++spin)
                 if (!pending())
