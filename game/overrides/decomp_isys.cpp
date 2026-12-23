@@ -1,5 +1,5 @@
 // The kernel's group links (round 11): the slots of isysAddGroupWithLinkParam (isys_core.h's addGroup), its NoWait entry,
-// kernel_sub_001C6180 / 001C6408 (isys_link_exact.h), isysGroupForFirst / ForExit (isys_core.h) and iosDlLockObj (a display
+// kernel_sub_001C6180 / 001C6408, isysGroupForFirst / ForExit (isys_core.h) and iosDlLockObj (a display
 // list's object lock: a group link per drawn object), with round W1's host lock and round PF6's draw-half lock journal.
 //
 // Round NB50: the bodies are isys_lock.h's C++ on the records (Link / Object / Group, the display list's layer, group and
@@ -9,8 +9,7 @@
 #include "sotc_decomp.h"
 #include "s11rt.h"
 #include "pf6_split.h" // round PF6: the draw half's lock journal
-#include "isys_link_exact.h" // round NB20: kernel_sub_001C6180 / 001C6408 exact
-#include "isys_core.h"       // round NB22 / NB45: the add, ForFirst, ForExit
+#include "isys_core.h"       // round NB22 / NB45 / NB50: the add, the link insert / remove, ForFirst, ForExit
 #include "isys_lock.h"       // round NB50: iosDlLockObj, NoWait, the walk's host lock
 
 #include "ps2_runtime_macros.h"
@@ -64,8 +63,8 @@ namespace decomp_isys
 
     SOTC_DECOMP_FUNCTION(kAdd, isysAddGroupWithLinkParam, isys_core::addGroup); // round NB22: the proven cores (isys_core.h)
     SOTC_DECOMP_FUNCTION(kAddNoWait, isysAddGroupWithLinkParamNoWait, isys_lock::addGroupNoWait);
-    SOTC_DECOMP_FUNCTION(kInsert, kernel_sub_001C6180, isys_link_exact::insert); // round NB20: the exact bodies
-    SOTC_DECOMP_FUNCTION(kRemove, kernel_sub_001C6408, isys_link_exact::remove);
+    SOTC_DECOMP_FUNCTION(kInsert, kernel_sub_001C6180, isys_core::insert); // round NB50: on the records (NB20's exact bodies gone)
+    SOTC_DECOMP_FUNCTION(kRemove, kernel_sub_001C6408, isys_core::remove);
     SOTC_DECOMP_FUNCTION(kForFirst, isysGroupForFirst, isys_core::forFirst);
     SOTC_DECOMP_FUNCTION(kForExit, isysGroupForExit, isys_core::forExit);
     SOTC_DECOMP_FUNCTION(kLockObj, iosDlLockObj, lockObjSw);
