@@ -1,12 +1,9 @@
-// The game thread's time by subsystem (SOTC_SUBSYS_PROF=1, Debug
-// 'Subsystem timing log'): guest functions wrapped in the function table,
-// the sub-threads' steps (isysWakeupSubThread) by task, and scopes in our
-// own hooks. Inclusive and self time, calls; one [prof] line every 120 game
-// frames, in ms per frame. With it, a one-shot [probe] of the machine at
-// start: memory latency, guest RAM reads, cold calls into the generated code.
+// The game thread's time by subsystem (round CT1: SOTC_SUBSYS_PROF=1, Debug 'Subsystem timing log'): per guest thread
+// (its turns), brackets (guest functions wrapped in the function table, the script sub-threads' wakes by task, named
+// scopes in host code) and per subsystem, one report every SOTC_SUBSYS_PROF_EVERY game frames ([sub] lines; sotc_prof.cpp).
 //
-// Off (no SOTC_SUBSYS_PROF at start): nothing is wrapped, a scope is one
-// load and a branch.
+// Off (no SOTC_SUBSYS_PROF at start): nothing is wrapped, a scope is one load and a branch; the release build compiles
+// the scopes out.
 #pragma once
 
 #include <cstdint>
@@ -47,22 +44,25 @@ namespace sotc_prof
     };
 
     uint64_t ticks();
-    // A timed region opened (its serial, 0: none) and closed.
-    uint32_t enter(int probe, uint64_t now);
-    void leave(uint32_t serial, uint64_t now);
+    // A bracket for host code ("group:name"; the same name gives the same id), -1 when there is no room.
+    int named(const char *name);
+    // A bracket opened (its token, 0: not timed: not the game thread, off) and closed.
+    uint32_t enter(int id, uint64_t now);
+    void leave(uint32_t token, uint64_t now);
 
+    // A scope on a bracket id (the Hook enum's values are the hooks' brackets; named() gives others).
     struct Scope
     {
-        uint32_t serial = 0;
-        explicit Scope(int hook)
+        uint32_t token = 0;
+        explicit Scope(int id)
         {
-            if (!ps2_diag::kRelease && g_on && !t_offGameThread) // (round 130: none in the release build)
-                serial = enter(hook, ticks());
+            if (!ps2_diag::kRelease && g_on && !t_offGameThread && id >= 0) // (round 130: none in the release build)
+                token = enter(id, ticks());
         }
         ~Scope()
         {
-            if (serial)
-                leave(serial, ticks());
+            if (token)
+                leave(token, ticks());
         }
         Scope(const Scope &) = delete;
         Scope &operator=(const Scope &) = delete;
@@ -70,7 +70,7 @@ namespace sotc_prof
 
     // Wraps the functions (last of the overrides: it wraps what is there).
     void install(PS2Runtime &runtime);
-    // A game frame ended (sotc_native syncFrame): the report every 120.
+    // A game frame ended (sotc_native syncFrame): the report every SOTC_SUBSYS_PROF_EVERY (300).
     void frameTick(uint64_t frame);
     // A wrapped function's inner call from one function to another (the
     // lean copies' A/B, lean_hot.cpp).
@@ -91,3 +91,8 @@ namespace prof129
 }
 
 #define SOTC_PROF_SCOPE(hook) const ::sotc_prof::Scope sotc_prof_scope_##hook{::sotc_prof::hook}
+// A named bracket in host code: SOTC_PROF_NAMED(walk, "display:walk"); (the id asked once, at the first pass; none in
+// the release build).
+#define SOTC_PROF_NAMED(var, name)                                                                         \
+    static const int sotc_prof_id_##var = ::ps2_diag::kRelease ? -1 : ::sotc_prof::named(name); \
+    const ::sotc_prof::Scope sotc_prof_named_##var{sotc_prof_id_##var}

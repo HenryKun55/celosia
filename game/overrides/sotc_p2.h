@@ -33,7 +33,6 @@ namespace sotc_p2
         kW1LightPass, // the light pass (manager_sub_010F4FB8) as the walk calls it
         kW1DrawLoop,  // the draw loop (lock, lights, draw callbacks)
         kW1Palette,   // the model hook's bone palette copy (readChainPaletteLean)
-        kW1CalcLight, // CalcLightLayoutObj
         kDirectCount
     };
     extern int g_direct[kDirectCount]; // the bracket ids (-1: not registered)

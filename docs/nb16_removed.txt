@@ -1,0 +1,5 @@
+# Round NB16's functions without their generated body (docs/decomp_nb16.md), as docs/nb11_removed.txt .. nb15_removed.txt: their slot's
+# hand native (game/overrides) never runs the recompiled code any more, their lifted copies are deleted. tools/co1_reach.py (remade():
+# 'gone'), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x01085e40 bossDeathEffectEnd gone
+0x011278f0 IsWaterSurfaceExistAround gone

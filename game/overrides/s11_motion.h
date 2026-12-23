@@ -163,47 +163,4 @@ namespace s11motion
         const uint32_t owner = off != 0u ? rd32(ram, ref - off) : 0u;
         return (owner != 0u && owner != exclude) ? owner : 0u;
     }
-
-    // What the host path computes (no writes): the 16 bytes out, v0, f0 and the VU0 registers the original leaves.
-    struct Result
-    {
-        bool ok = false;
-        __m128 out, vf5, vf6, vf7, vf8, acc;
-        uint64_t v0 = 0, t0 = 0;
-        bool lerp = false;
-        bool packed = false; // round S13: a packed key in the answer (computed here)
-        bool v0Full = false; // round S13: v0's upper 64 bits too (v0Upper: z and 1 of the last kind < 6 key)
-        uint64_t v0Upper = 0;
-        bool cEq = false;    // round S13: the FPU condition the original's c.eq.s leaves (the fraction is 0)
-        Key key{};
-    };
-
-    constexpr uint32_t kSelf = 0x010B4478u;
-
-    // GetMotionRootFloatFrame's host answer for the call in ctx (a0 out, a1 the MotionRef, f12 the frame): no writes.
-    Result compute(const uint8_t *ram, R5900Context *ctx);
-
-    // The registers the host path writes, as the original leaves them.
-    inline void apply(uint8_t *ram, R5900Context *ctx, const Result &r)
-    {
-        _mm_storeu_ps(reinterpret_cast<float *>(ram + GPR_U32(ctx, 4)), r.out);
-        SET_GPR_U64(ctx, 2, r.v0);
-        // Round S13: v0's upper half as the kind < 6 key's lq leaves it, and the c.eq.s condition bit (S11 left both)
-        if (r.v0Full)
-            std::memcpy(reinterpret_cast<uint8_t *>(&ctx->r[2]) + 8, &r.v0Upper, 8);
-        ctx->fcr31 = r.cEq ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u);
-        ctx->f[0] = 1.0f;
-        if (r.lerp)
-        {
-            ctx->vu0_vf[5] = r.vf5;
-            ctx->vu0_vf[6] = r.vf6;
-            ctx->vu0_vf[7] = r.vf7;
-            ctx->vu0_vf[8] = r.vf8;
-            ctx->vu0_acc = r.acc;
-            SET_GPR_U64(ctx, 8, r.t0);
-        }
-    }
-
-    // The recompiled GetMotionRootFloatFrame (the fallback).
-    PS2Runtime::RecompiledFunction rec();
 }

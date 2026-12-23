@@ -195,6 +195,32 @@ namespace native_renderer
     // `levels` mip levels, each half the last, one after the other in `rgba`.
     void uploadTexture(uint64_t id, uint32_t width, uint32_t height, const uint8_t *rgba, uint32_t levels = 1);
 
+    // The world's shapes (round WV1): a model's geometry, made once when its file arrives and owned by the model until its
+    // file leaves. Each corner once, and triangles as three 16-bit numbers into the package's corners.
+    struct ShapePiece
+    {
+        uint64_t id = 0; // what draws name
+        uint32_t firstVertex = 0, vertexCount = 0, firstIndex = 0, indexCount = 0;
+        uint8_t minAlpha = 0, maxAlpha = 0xFF;
+        float lo[3] = {}, hi[3] = {};
+    };
+    struct ShapePackage
+    {
+        std::vector<Vertex> vertices;      // at most 0xFFFF
+        std::vector<uint16_t> indices;     // from the package's first vertex
+        std::vector<ShapePiece> pieces;
+    };
+    // Handed to the renderer (any one thread at a time: the game's); drawable from then on. The renderer copies packages to
+    // the GPU a slice a frame, and first any one the frame draws.
+    void uploadShapes(ShapePackage &&package);
+    // The pieces are gone with their model (their ids are never used again).
+    void dropShapes(const std::vector<uint64_t> &ids);
+    // Textures whose key has this bit are kept until dropTextures (their files own them): no age, budget or pressure.
+    constexpr uint64_t kKeptTexture = 1ull << 60;
+    // A kept texture's pixels (every level) handed over without a copy.
+    void keepTexture(uint64_t key, uint32_t width, uint32_t height, std::vector<uint8_t> &&rgba, uint32_t levels);
+    void dropTextures(const std::vector<uint64_t> &keys);
+
     // Work off the game thread (tuning().asyncBuilds, Debug "Builds on a
     // worker"): `work` runs on a worker thread (it holds copies of what it
     // reads: no game memory, no renderer calls), `finish` on the game thread
@@ -317,6 +343,17 @@ namespace native_renderer
         // A screen-copy draw (SotC's 0x10f37c8 at layer 23): its texture is
         // the picture before its layer reduced to 256 x 256, at its own UV.
         bool screenCopy = false;
+        // Round GP1: a particle draw (sotc_native's ptclVtxDraw): drawn with
+        // the particles' own fragment program where its state allows.
+        bool particle = false;
+        // Round GP2: a particle draw of small particles (sotc_native's
+        // gp2FinePixels): kept at the picture's size when its layer's other
+        // particles are drawn at half size (after them).
+        bool particleFine = false;
+        // Round GP1's check build (SOTC_GP1_CHECK 1): 1 drawn only while
+        // Tuning::gp1Particles is on, 2 only while it is off (each particle draw
+        // made both ways, so a frozen frame shows either); 0 always.
+        uint8_t gp1Check = 0;
         // The last frame shown (SotC's feedbackBlur: the display buffer drawn
         // over the new frame at layer 29), at its own UV, times the colour.
         bool previousFrame = false;
@@ -485,10 +522,16 @@ namespace native_renderer
         // buildAsync: draws left out (their mesh or texture still on the
         // worker), jobs handed to it, and finished jobs taken up.
         uint32_t heldDraws = 0, asyncJobs = 0, asyncDone = 0;
-        // Of the held draws, those of the world's rigid surfaces (layers 1-3,
-        // 3D): a frame without some of them shows holes (round 27: held).
-        uint32_t heldTerrain = 0;
-        uint32_t heldPicture = 0; // 1: endFrame kept the last picture up (holdIncomplete)
+        // Round WV1: the world's shapes and textures. Copied to the GPU for the last frame drawn (packages, KB, textures, KB) and
+        // the render thread's time for it (a limit a frame, what the frame names first); list draws and their triangles; draws left
+        // out because their package / texture was not there yet (late: the rest of the picture is drawn), KB of lists joined.
+        // Models left out by the game's side because their shapes were not made yet; models made since the last frame.
+        uint32_t shapePackages = 0, shapeDraws = 0, shapeLate = 0, textureLate = 0, shapeJoinKB = 0, keptTextures = 0, modelsLate = 0;
+        uint64_t shapeBytes = 0, shapeUs = 0, shapeTriangles = 0, keptTextureBytes = 0;
+        uint32_t shapeBuilds = 0;
+        uint64_t shapeBuildUs = 0;
+        // Round WV1: the age of the picture when the next DIFFERENT one was shown (microseconds; the longest of the frame).
+        uint64_t pictureAgeUs = 0;
         // The model draws' jobs on a worker (round 23): its time on them, the
         // game thread's waits for it (in hookUs too), the jobs.
         uint64_t jobUs = 0, joinUs = 0;
@@ -501,7 +544,6 @@ namespace native_renderer
         // its thread): the GL lock's wait, uploads applied, the draws
         // (render(), present left out), the per-frame cache sweep.
         uint64_t renderLockUs = 0, renderUploadUs = 0, renderDrawUs = 0, renderSweepUs = 0;
-        uint32_t renderRunCopies = 0, renderRunScans = 0; // merged runs copied, scans for their room
         // Round 74 (SOTC_GL_PHASE_LOG=1): the draw part's plan (order, merges),
         // its passes (the world's draws) and the draw calls within them.
         uint64_t renderPlanUs = 0, renderPassUs = 0, renderCallUs = 0;
@@ -587,6 +629,11 @@ namespace native_renderer
         // Round 100: every thread of a kind noted so far at priority `prio`
         // (64 the highest .. 191; 0: the priority place() gave it).
         void setKindPriority(Kind kind, int prio);
+        // Round PL1 (docs/decomp_pl1.md): SOTC_PL1_CORES's helper map applied (true) or today's 0x60000 masks put back (false) on
+        // every thread place() moved, from any thread (the A/B flag `pl1cores`); a no-op off the Vita or when nothing moved.
+        void pl1Apply(bool on);
+        // Round PL1: the calling thread pinned itself after place() (the DT1 worker on core 1): that mask in both of pl1Apply's states.
+        void pl1Own(int mask);
         // " | cpu game 40.1 (3p 0m) worker ...": each kind's CPU time (ms),
         // thread preemptions (p) and moves to another core (m) since the last
         // call, averaged over `frames`; empty off the Vita or before any

@@ -89,6 +89,21 @@ namespace ps2x::iop::detail
         void keyOn(int core, uint32_t mask);
         void keyOff(int core, uint32_t mask);
         [[nodiscard]] uint16_t envelope(int voice) const { return static_cast<uint16_t>(m_voices[voice].level); }
+
+        // Round AU1 (docs/decomp_au1.md): sound time by the driver's ticks. The game's sound tick (one a VBlank) is the
+        // PS2's unit of sound time: between two ticks the SPU2 played kTickFrames frames. Here the audio thread mixes when
+        // the device asks (2048 frames a call on the Vita) while the ticks come in bursts (2-4 back to back at the end of a
+        // slow game frame), so a voice keyed on in one tick may not have been mixed at all two ticks later. setTick: the
+        // tick the commands that follow belong to. envelopeAt: the voice's ENVX at the current tick's sound time: when the
+        // mix has not reached it yet (fewer frames mixed since the key on than ticks since it x kTickFrames, within
+        // kWindowTicks), the envelope and the sample's end worked out ahead on a copy of the voice. keyOff of such a voice
+        // is held until the frames of its tick are mixed. SOTC_AU1=0: off (the reply is the mix's state, key offs at once).
+        static constexpr uint32_t kTickFrames = 800u, kWindowTicks = 8u;
+        void setTick(uint32_t tick) { m_tick = tick; }
+        [[nodiscard]] uint32_t tick() const { return m_tick; }
+        [[nodiscard]] static bool au1();
+        // lagging: the mix had not reached the tick's sound time for this voice (whatever the switch says).
+        [[nodiscard]] uint16_t envelopeAt(int voice, bool &lagging);
         [[nodiscard]] uint32_t nextAddress(int voice) const { return m_voices[voice].next << 1u; }
 
         // Cores: dry and reverb sends per voice, the routing bits (MMIX
@@ -164,6 +179,11 @@ namespace ps2x::iop::detail
             uint8_t blockFlags = 0;
             uint32_t blockAddress = 0;
             std::array<int16_t, 4> history{};
+            // Round AU1 (docs/decomp_au1.md): the voice's own sound time. onTick: the driver's sound tick (one VBlank,
+            // kTickFrames of output) of its last key on; rendered: frames mixed since that key on; offAt: a key off
+            // that came before its tick's frames were mixed, held until rendered reaches it (offPending).
+            uint32_t onTick = 0, rendered = 0, offAt = 0;
+            bool offPending = false;
         };
 
         struct Core
@@ -214,6 +234,27 @@ namespace ps2x::iop::detail
         void mixVoiceBlock(Voice &voice, int32_t *dryL, int32_t *dryR, int32_t *wetL, int32_t *wetR, uint32_t frames);
         void reverb(Core &core, int32_t inL, int32_t inR, int32_t &outL, int32_t &outR);
         void render(int16_t *destination, uint32_t frames);
+        void renderMix(int16_t *destination, uint32_t frames);
+        // Round AU1: the frames mixed since each key on; a held key off applied at its frame.
+        void advanceVoiceTime(uint32_t frames);
+        // nextSample's walk over the blocks' flags, nothing decoded; reads: each block header read (word, flags byte).
+        void skipSample(Voice &voice, std::vector<uint32_t> *reads = nullptr) const;
+        // Round PERF2: envelopeAt's projection kept per voice. base: the voice as it was when the projection started
+        // (the fields the projection reads); proj: the copy played on up to frame `at`; reads: the block headers it
+        // read ((word << 8) | flags). Taken again when the voice still has those fields, every header still has those
+        // flags and the new end is not before `at`: the projection is a function of these alone, so playing on from
+        // `at` gives what playing from `rendered` gives. Anything else starts over.
+        struct EnvProjection
+        {
+            bool valid = false;
+            Voice base, proj;
+            uint32_t at = 0;
+            std::vector<uint32_t> reads;
+        };
+        [[nodiscard]] static bool sameProjectionInput(const Voice &a, const Voice &b);
+        [[gnu::noinline]] uint16_t projectEnvelope(int index, uint32_t end);
+        uint32_t m_tick = 0;
+        uint32_t m_offPending = 0; // voices with a held key off
         // Round 90 (audio_stats::mix90Voice / mix90Core): the same results.
         uint32_t takeSamples(Voice &voice, int16_t *out, uint32_t want);
         void mixVoice90(Voice &voice, int32_t *dryL, int32_t *dryR, int32_t *wetL, int32_t *wetR, uint32_t frames);
@@ -276,5 +317,6 @@ namespace ps2x::iop::detail
         std::atomic<size_t> m_ringWrite{0};
         std::atomic<size_t> m_ringRead{0};
         bool m_outputStarted = false; // consumer side only
+        std::array<EnvProjection, 48> m_envProj{}; // (round PERF2: last, the other members' offsets as they were)
     };
 }

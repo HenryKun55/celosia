@@ -1,0 +1,52 @@
+# nb14_handcalls.txt (tools/nb14_today.py, round NB14): hand slots of docs/nb1_hostslots.txt (the apply's reading of m5's hand
+# files) that no rule holds in today's hand text (its constants checked by tools/nb_handcalls.py with NB14's flow and block
+# rules against every nb_abi program given). tools/nb_reapply.py converts them. Generated.
+01384f58       0  # held by today's text, converted by hand: registerFunction pf1_tendril.cpp: PF1's tendril body replaces the slot at install; natives only take its address (isysJumpSubThread(g::a_01384f58)), none calls it, so the native stays the slot's base entry as since M10 (the kill switch SOTC_PF1_TENDRIL=0 runs it)
+0011c3b0     154  # held by m5's text: constant (reads a0 a1 a2 f0 after a call in decomp_mcfat.cpp (the callee may change it; v0 / f0 not always set)) decomp_mcfat.cpp
+001bb988       0  # held by m5's text: table decomp_skeleton.cpp
+001c8510      46  # held by m5's text: constant (reads a0 f0 after a call in decomp_isys48.cpp (the callee may change it; v0 / f0 not always set)) decomp_isys48.cpp
+0108f478      27  # held by m5's text: constant (reads a0 a1 a2 a3 t0 t1 after a call in decomp_hot43b.cpp (the callee may change it)) decomp_hot43b.cpp
+010a1d50      11  # held by m5's text: constant (reads v0 f1 after a call in decomp_hot48b.cpp (the callee may change it; v0 / f0 not always set)) decomp_hot48b.cpp
+010afae0       0  # held by m5's text: constant (register number not a literal in cycleFrame (line 262) after a call (decomp_hot46i.cpp)) decomp_hot46i.cpp
+010b0f08       0  # held by m5's text: constant (register number not a literal in cycleFrame (line 262) after a call (decomp_hot46i.cpp)) decomp_hot46i.cpp
+010c1120      15  # held by m5's text: constant (reads a0 after a call in decomp_hot46c.cpp (the callee may change it)) decomp_hot46c.cpp
+010cc370       0  # held by m5's text: constant (reads v1 a0 a1 after a call in decomp_hot46j.cpp (the callee may change it)) decomp_hot46j.cpp
+010ebaa8     202  # held by m5's text: constant (reads v0 a0 a1 a2 f0 f12 f13 after a call in decomp_hot46i.cpp (the callee may change it; v0 / f0 not always s) decomp_hot46i.cpp
+010f64c0     149  # held by m5's text: constant (reads a3 t0 t1 t2 t3 f12 f13 f14 f15 f16 f17 f18 f19 vf8.x vf8.y vf8.z vf10.x vf10.y vf10.z vf10.w vf14.x vf14) decomp_hot43b.cpp
+010f7678       0  # held by m5's text: constant (reads v1 after a call in decomp_hot46j.cpp (the callee may change it)) decomp_hot46j.cpp
+010f8cb0       0  # held by m5's text: constant (reads v1 after a call in decomp_hot46j.cpp (the callee may change it)) decomp_hot46j.cpp
+01104368    1117  # held by m5's text: constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f0 f1 f12 f13 f14 f15 f16 f17 f18 f19 fcc vq vf4.x vf4.y vf4.) decomp_hot46j.cpp
+01104868       0  # held by m5's text: constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf) decomp_hot46j.cpp
+01104ba0    1154  # held by m5's text: constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_v1 f0 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x) decomp_hot46j.cpp
+01104ed0       0  # held by m5's text: constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf) decomp_hot46j.cpp
+01105248       0  # held by m5's text: constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf) decomp_hot46j.cpp
+01105620     686  # held by m5's text: constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f0 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w) decomp_hot46j.cpp
+01106bf8       0  # held by m5's text: constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x vf) decomp_hot46j.cpp
+01108658     618  # held by m5's text: constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf) decomp_hot46j.cpp
+0110c530     199  # held by m5's text: constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_v1 f0 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x) decomp_hot46j.cpp
+0110c660     197  # held by m5's text: constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_v1 f0 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x) decomp_hot46j.cpp
+01114c30       0  # held by m5's text: constant (reads a0 after a call in decomp_hot48b.cpp (the callee may change it)) decomp_hot48b.cpp
+01132c60       0  # held by m5's text: constant (reads h_v0 h_v1 after a call in decomp_hot46j.cpp (the callee may change it)) decomp_hot46j.cpp
+011694f8       0  # held by m5's text: constant (reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf) decomp_hot46j.cpp
+01169778       0  # held by m5's text: constant (reads v1 after a call in decomp_hot46j.cpp (the callee may change it)) decomp_hot46j.cpp
+01344628       9  # held by m5's text: constant (reads f0 after a call in decomp_hot47f.cpp (the callee may change it; v0 / f0 not always set)) decomp_hot47f.cpp
+01349a98     377  # held by m5's text: constant (reads a0 f12 f13 f14 f15 f16 f17 after a call in sotc_replay.cpp (the callee may change it)) sotc_replay.cpp
+0134efb0      16  # held by m5's text: constant (reads a0 after a call in sotc_replay.cpp (the callee may change it)) sotc_replay.cpp
+01354b78    1943  # held by m5's text: constant (reads a0 a1 a2 a3 t0 t1 t2 t3 f0 f12 f13 f14 f15 f16 f17 f18 f19 fcc after a call in decomp_hot43e.cpp (the ca) decomp_hot43e.cpp; freed in NB18 (the placement callback's targets, docs/nb18_icalls.txt; loadObj's FPR inputs, docs/nb18_deadin.txt)
+01356630      72  # held by m5's text: constant (reads a0 a1 a2 a3 t0 t1 t2 t3 f0 f12 f13 f14 f15 f16 f17 f18 f19 fcc after a call in decomp_hot43e.cpp (the ca) decomp_hot43e.cpp; freed in NB18 with loadObj (the part loop's calls as argument-setting steps)
+013586d0     187  # held by m5's text: constant (reads v0 after a call in decomp_lifebar.cpp (the callee may change it; v0 / f0 not always set)) decomp_lifebar.cpp
+013668f0      21  # held by m5's text: constant (reads a0 a1 a2 a3 after a call in decomp_hot43e.cpp (the callee may change it)) decomp_hot43e.cpp
+01378b40      24  # held by m5's text: constant (reads a0 after a call in sotc_replay.cpp (the callee may change it)) sotc_replay.cpp
+0137db88       0  # held by m5's text: constant (reads a0 a1 a2 after a call in decomp_hot47f.cpp (the callee may change it)) decomp_hot47f.cpp
+01394150     180  # held by m5's text: constant (reads a0 a1 f1 f2 f12 fcc after a call in decomp_hot46b.cpp (the callee may change it)) decomp_hot46b.cpp
+01394580    1206  # held by m5's text: constant (reads a0 a1 a2 a3 t0 t1 t2 t3 f0 f1 f2 f3 f4 f12 f13 fcc vq vf4.x vf4.y vf4.z vf4.w vf5.x vf5.y vf5.z vf5.w vf) decomp_hot46b.cpp
+01395960     568  # held by m5's text: constant (reads a0 a1 a2 a3 t0 t1 t2 t3 f0 f1 f2 f3 f4 f12 f13 f14 f15 f16 fcc vq vf4.x vf4.y vf4.z vf4.w vf5.x vf5.y vf) decomp_hot46b.cpp
+01395bc8     681  # held by m5's text: constant (reads a0 a1 a2 a3 t0 t1 t2 t3 f1 f2 f3 f4 f12 f13 fcc vq vf5.x vf5.y vf5.z vf5.w vf6.x vf6.y vf6.z vf6.w vf7.x) decomp_hot46b.cpp
+013b7730     190  # held by m5's text: constant (reads a0 f0 f12 f13 f14 f15 f16 f17 after a call in sotc_replay.cpp (the callee may change it; v0 / f0 not alw) sotc_replay.cpp
+01413350       0  # held by m5's text: constant (reads a1 a2 after a call in decomp_hot44c.cpp (the callee may change it)) decomp_hot44c.cpp
+0141d390     145  # held by m5's text: constant (reads v1 a0 after a call in decomp_scriptvm.cpp (the callee may change it)) decomp_scriptvm3.cpp
+01426100     319  # held by m5's text: constant (reads v0 a0 a1 a2 a3 f12 after a call in decomp_hot44c.cpp (the callee may change it; v0 / f0 not always set)) decomp_hot44c.cpp
+01426218       0  # held by m5's text: constant (reads a0 a1 after a call in decomp_hot44c.cpp (the callee may change it)) decomp_hot44c.cpp
+0142c288     114  # held by m5's text: constant (reads v0 a0 a1 after a call in decomp_hot44c.cpp (the callee may change it; v0 / f0 not always set)) decomp_hot44c.cpp
+0142c330     285  # held by m5's text: constant (reads v0 a0 a1 a2 a3 t0 f12 after a call in decomp_hot44c.cpp (the callee may change it; v0 / f0 not always se) decomp_hot44c.cpp
+01446f80      55  # held by m5's text: constant (reads f1 f12 fcc after a call in decomp_hot46b.cpp (the callee may change it)) decomp_hot46b.cpp

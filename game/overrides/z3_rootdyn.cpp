@@ -109,15 +109,17 @@ namespace z3rd
 {
     namespace
     {
+        // (Round NB11: Z3's bodies never decline (layoutGeo / parentGeo are true always) and every part is on: SOTC_Z3's
+        // read at these two and the generated code behind it are gone; on() is still called once for the brackets.)
         void layoutGeoEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            SOTC_Z3_HOOK(kLayoutGeo, layoutGeo)
-            UpdateLayoutClassParentGeometry_0x10f22b8(rdram, ctx, runtime);
+            (void)::z3rd::on();
+            ::z3rd::enter(::z3rd::kLayoutGeo, &::z3rd::layoutGeo, rdram, ctx, runtime);
         }
         void parentGeoEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            SOTC_Z3_HOOK(kParentGeo, parentGeo)
-            charrootdyn_updateCharacterClassParentGeometry_0x10df218(rdram, ctx, runtime);
+            (void)::z3rd::on();
+            ::z3rd::enter(::z3rd::kParentGeo, &::z3rd::parentGeo, rdram, ctx, runtime);
         }
     }
 }

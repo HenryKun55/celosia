@@ -509,11 +509,6 @@ namespace ps2_stubs
         return snapshot;
     }
 
-    void sceMcChangeThreadPriority(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
     void sceMcChdir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const int32_t port = static_cast<int32_t>(getRegU32(ctx, 4));
@@ -626,25 +621,6 @@ namespace ps2_stubs
 
             setMcCommandResultLocked(kMcCmdDelete, result);
         }
-        setReturnS32(ctx, 0);
-    }
-
-    void sceMcEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        {
-            std::lock_guard<std::mutex> lock(g_mcStateMutex);
-            closeMcFilesLocked();
-            g_mcNextFd = 1;
-            g_mcLastCmd = 0;
-            g_mcLastResult = 0;
-            g_mcCommandPending = false;
-            for (McPortState &state : g_mcPorts)
-            {
-                state.currentDir = "/";
-            }
-        }
-
-        // libmc teardown is just a local state reset in this immediate runtime model.
         setReturnS32(ctx, 0);
     }
 
@@ -847,15 +823,6 @@ namespace ps2_stubs
         setReturnS32(ctx, 0);
     }
 
-    void sceMcGetEntSpace(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        {
-            std::lock_guard<std::mutex> lock(g_mcStateMutex);
-            setMcCommandResultLocked(kMcCmdGetEntSpace, 1024);
-        }
-        setReturnS32(ctx, 0);
-    }
-
     void sceMcGetInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const int32_t port = static_cast<int32_t>(getRegU32(ctx, 4));
@@ -909,11 +876,6 @@ namespace ps2_stubs
                                          << " free=" << freeBlocks << " format=" << format
                                          << " result=" << result);
         setReturnS32(ctx, 0);
-    }
-
-    void sceMcGetSlotMax(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
     }
 
     void sceMcInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -1081,44 +1043,6 @@ namespace ps2_stubs
         setReturnS32(ctx, 0);
     }
 
-    void sceMcRename(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const int32_t port = static_cast<int32_t>(getRegU32(ctx, 4));
-        const int32_t slot = static_cast<int32_t>(getRegU32(ctx, 5));
-        const std::string oldPath = readPs2CStringBounded(rdram, getRegU32(ctx, 6), kMcMaxPathLen);
-        const std::string newPath = readPs2CStringBounded(rdram, getRegU32(ctx, 7), kMcMaxPathLen);
-
-        int32_t result = kMcResultNoEntry;
-        {
-            std::lock_guard<std::mutex> lock(g_mcStateMutex);
-            if (isValidMcPortSlot(port, slot))
-            {
-                McPortState &state = g_mcPorts[static_cast<size_t>(port)];
-                if (!state.formatted)
-                {
-                    result = kMcResultNoFormat;
-                }
-                else
-                {
-                    const std::filesystem::path oldHostPath =
-                        guestMcPathToHostPath(port, normalizeGuestMcPathLocked(port, oldPath));
-                    const std::filesystem::path newHostPath =
-                        guestMcPathToHostPath(port, normalizeGuestMcPathLocked(port, newPath));
-                    std::error_code ec;
-                    if (std::filesystem::exists(oldHostPath, ec) && !ec &&
-                        std::filesystem::exists(newHostPath.parent_path(), ec) && !ec)
-                    {
-                        std::filesystem::rename(oldHostPath, newHostPath, ec);
-                        result = ec ? kMcResultDeniedPermit : kMcResultSucceed;
-                    }
-                }
-            }
-
-            setMcCommandResultLocked(kMcCmdRename, result);
-        }
-        setReturnS32(ctx, 0);
-    }
-
     void sceMcSeek(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const int32_t fd = static_cast<int32_t>(getRegU32(ctx, 4));
@@ -1188,50 +1112,6 @@ namespace ps2_stubs
             setMcCommandResultLocked(kMcCmdSetFileInfo, result);
         }
         setReturnS32(ctx, 0);
-    }
-
-    void sceMcSync(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t cmdPtr = getRegU32(ctx, 5);
-        const uint32_t resultPtr = getRegU32(ctx, 6);
-        int32_t cmd = 0;
-        int32_t result = 0;
-        bool hadPending = false;
-        {
-            std::lock_guard<std::mutex> lock(g_mcStateMutex);
-            hadPending = g_mcCommandPending;
-            g_mcCommandPending = false;
-            cmd = g_mcLastCmd;
-            result = g_mcLastResult;
-        }
-
-        // libmc semantics: -1 means no async operation was executing; games rely
-        // on it to tell idle polling apart from command completion.
-        if (!hadPending)
-        {
-            setReturnS32(ctx, -1);
-            return;
-        }
-
-        RUNTIME_LOG("[MC] Sync cmd=" << cmd << " result=" << result);
-
-        if (cmdPtr != 0u)
-        {
-            if (uint8_t *out = getMemPtr(rdram, cmdPtr))
-            {
-                std::memcpy(out, &cmd, sizeof(cmd));
-            }
-        }
-        if (resultPtr != 0u)
-        {
-            if (uint8_t *out = getMemPtr(rdram, resultPtr))
-            {
-                std::memcpy(out, &result, sizeof(result));
-            }
-        }
-
-        // 1 = command finished in this runtime's immediate model.
-        setReturnS32(ctx, 1);
     }
 
     void sceMcUnformat(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -1306,227 +1186,4 @@ namespace ps2_stubs
         setReturnS32(ctx, 0);
     }
 
-    void mcCallMessageTypeSe(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
-    void mcCheckReadStartConfigFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcCheckReadStartSaveFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcCheckWriteStartConfigFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcCheckWriteStartSaveFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcCreateConfigInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcCreateFileSelectWindow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcCreateIconInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcCreateSaveFileInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcDispFileName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
-    void mcDispFileNumber(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
-    void mcDisplayFileSelectWindow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
-    void mcDisplaySelectFileInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
-    void mcDisplaySelectFileInfoMesCount(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
-    void mcDispWindowCurSol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
-    void mcDispWindowFoundtion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
-    void mceGetInfoApdx(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
-    void mceIntrReadFixAlign(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
-    void mceStorePwd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
-    void mcGetConfigCapacitySize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, kCvMcConfigFileBytes);
-    }
-
-    void mcGetFileSelectWindowCursol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, g_cvMcFileCursor);
-    }
-
-    void mcGetFreeCapacitySize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, kCvMcRequiredFreeKb);
-    }
-
-    void mcGetIconCapacitySize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, kCvMcIconInfoBytes);
-    }
-
-    void mcGetIconFileCapacitySize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, kCvMcIconFileBytes);
-    }
-
-    void mcGetPortSelectDirInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
-    void mcGetSaveFileCapacitySize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, kCvMcSaveFileBytes);
-    }
-
-    void mcGetStringEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t strAddr = getRegU32(ctx, 4);
-        const std::string value = readPs2CStringBounded(rdram, runtime, strAddr, 1024);
-        setReturnU32(ctx, strAddr + static_cast<uint32_t>(value.size()));
-    }
-
-    void mcMoveFileSelectWindowCursor(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const int32_t delta = static_cast<int32_t>(getRegU32(ctx, 5));
-        g_cvMcFileCursor += delta;
-        g_cvMcFileCursor = std::clamp(g_cvMcFileCursor, -1, 15);
-        setReturnS32(ctx, 0);
-    }
-
-    void mcNewCreateConfigFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcNewCreateIcon(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcNewCreateSaveFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcReadIconData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcReadStartConfigFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcReadStartSaveFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcSelectFileInfoInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        g_cvMcFileCursor = 0;
-        setReturnS32(ctx, 1);
-    }
-
-    void mcSelectSaveFileCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcSetFileSelectWindowCursol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        g_cvMcFileCursor = static_cast<int32_t>(getRegU32(ctx, 5));
-        g_cvMcFileCursor = std::clamp(g_cvMcFileCursor, -1, 15);
-        setReturnS32(ctx, 0);
-    }
-
-    void mcSetFileSelectWindowCursolInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        g_cvMcFileCursor = 0;
-        setReturnS32(ctx, 0);
-    }
-
-    void mcSetStringSaveFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
-    void mcSetTyepWriteMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
-    void mcWriteIconData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcWriteStartConfigFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
-
-    void mcWriteStartSaveFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 1);
-    }
 }

@@ -30,11 +30,6 @@ namespace decomp_r139
 
     void getRandom(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::rnd139On())
-        {
-            ctx->pc = kGetRandom;
-            return sotc_decomp::recompiled(kGetRandom)(rdram, ctx, runtime);
-        }
         uint32_t r;
         std::memcpy(&r, &ctx->vu0_r, 4);
         for (int i = 0; i < 7; ++i)

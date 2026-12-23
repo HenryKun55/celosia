@@ -903,41 +903,6 @@ namespace ps2_syscalls
         setReturnU32(ctx, resultAddr);
     }
 
-    // QueryBootMode (stub): return 0 for now
-    void QueryBootMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        uint32_t mode = getRegU32(ctx, 4);
-        ensureBootModeTable(rdram);
-        uint32_t addr = 0;
-        {
-            std::lock_guard<std::mutex> lock(g_bootmode_mutex);
-            auto it = g_bootmode_addresses.find(static_cast<uint8_t>(mode));
-            if (it != g_bootmode_addresses.end())
-                addr = it->second;
-        }
-        setReturnU32(ctx, addr);
-    }
-
-    // GetThreadTLS (stub): return 0
-    void GetThreadTLS(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        EeScheduler &ee = runtime->eeScheduler();
-        ee.bindMainContextForSyscall(*ctx, rdram);
-        GuestThread *info = ee.currentThread();
-        if (!info)
-        {
-            setReturnU32(ctx, 0);
-            return;
-        }
-
-        if (info->tlsBase == 0)
-        {
-            info->tlsBase = allocTlsAddr(rdram);
-        }
-
-        setReturnU32(ctx, info->tlsBase);
-    }
-
     void Copy(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t dest = getRegU32(ctx, 4);
@@ -970,22 +935,4 @@ namespace ps2_syscalls
         setReturnU32(ctx, handler);
     }
 
-    // 0x74 RegisterExitHandler (stub): return 0
-    void RegisterExitHandler(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        uint32_t func = getRegU32(ctx, 4);
-        uint32_t arg = getRegU32(ctx, 5);
-        if (func == 0)
-        {
-            setReturnS32(ctx, -1);
-            return;
-        }
-
-        EeScheduler &ee = runtime->eeScheduler();
-        ee.bindMainContextForSyscall(*ctx, rdram);
-        const int tid = ee.currentThreadId();
-        runtime->addEeExitHandler(tid, func, arg);
-
-        setReturnS32(ctx, 0);
-    }
 }

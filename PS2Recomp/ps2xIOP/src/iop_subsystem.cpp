@@ -21,6 +21,9 @@ namespace ps2x::iop
         // PS2X_NATIVE_IOP_BOOT=0/1 to choose.
         bool nativeIopBoot()
         {
+#if defined(__vita__)
+            return true; // round HX1: the Vita has no IOP processor (src/emulator/iop_vita.cpp)
+#endif
             if (const char *value = std::getenv("PS2X_NATIVE_IOP_BOOT"))
                 return std::atoi(value) != 0;
             const char *native = std::getenv("SOTC_NATIVE");
@@ -29,6 +32,9 @@ namespace ps2x::iop
 
         bool nativeIopAllowed()
         {
+#if defined(__vita__)
+            return true;
+#endif
             if (const char *value = std::getenv("PS2X_NATIVE_IOP"))
                 return std::atoi(value) != 0;
             const char *native = std::getenv("SOTC_NATIVE");

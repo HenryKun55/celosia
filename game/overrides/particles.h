@@ -268,7 +268,6 @@ namespace particles
     Stats stats();
     float random(); // 0 <= r < 1
     extern float (*g_randomHook)();
-    Group *firstGroup();
     const Clock &clock(int which);
     void settle(); // the frame's step is through: before anything looks at an emitter
     void releaseAll();

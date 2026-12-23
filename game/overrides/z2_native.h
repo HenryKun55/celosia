@@ -2,6 +2,9 @@
 // The NOBLOCK typed functions as host C++: struct views, no ram / rt / context. The typed text's forwarders call
 // z2::<name>.
 #pragma once
+#include "disc.h" // round LD1
+#include "nb_native.h" // round NB1: the natives these call (nb::)
+#include "zl11_return.h" // round ZL11: the returned natives the forwards call through the table
 #include "z2_arena.h"
 #include "typed_a7_rt.h" // the VU0 lane helpers the natives use (a4::vec4 / q128, a4v::, a4m::: host vec4)
 #include "typed_a6_ext.h" // the LibC stubs' cores (z2_lib.inc)

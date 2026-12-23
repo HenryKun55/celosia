@@ -1,7 +1,7 @@
 // Round T2: the native character cores (t2_chara.h). Host data in, host data out: no guest RAM, no guest addresses, no
 // R5900Context, no PS2 FPU / VU0 macros, no guest calls. The float operations are the replaced paths' operations in
-// their order (round 82's NEON helpers in pose82_math.h, W2's batched normalisation, pose82's layout and bone products,
-// keys122's key decode and blend), so the results are the same bits as those paths'.
+// their order (round 82's NEON helpers in pose82_math.h, W2's batched normalisation, pose82's layout and bone products),
+// so the results are the same bits as those paths'. (Round NB48: the unused motion-key decode deleted.)
 #include "t2_chara.h"
 #include "pose82_math.h"
 
@@ -68,7 +68,6 @@ namespace t2
             r[3] = vsetq_lane_f32(1.0f, vnegq_f32(t), 3);
         }
         inline float32x4_t w1(float32x4_t s) { return vsetq_lane_f32(1.0f, s, 3); }
-        inline float dot4(float32x4_t a, float32x4_t b) { return vgetq_lane_f32(pose82::sum4(vmulq_f32(a, b)), 0); }
     } // namespace
 
     // ---- the pose -------------------------------------------------------------------------------------------------
@@ -182,15 +181,32 @@ namespace t2
         {
             const float32x4_t s = vld1q_f32(in.scale);
             float *po = out.scaled;
-            for (int i = 0; i < count; ++i)
-            {
-                const float *mm = pb + 16 * i;
-                float *d = po + 16 * i;
-                vst1q_f32(d, vmulq_lane_f32(vld1q_f32(mm), vget_low_f32(s), 0));
-                vst1q_f32(d + 4, vmulq_lane_f32(vld1q_f32(mm + 4), vget_low_f32(s), 1));
-                vst1q_f32(d + 8, vmulq_lane_f32(vld1q_f32(mm + 8), vget_high_f32(s), 0));
-                vst1q_f32(d + 12, vld1q_f32(mm + 12));
-            }
+            if (float *p2 = out.scaled2)
+                for (int i = 0; i < count; ++i)
+                {
+                    const float *mm = pb + 16 * i;
+                    const float32x4_t r0 = vmulq_lane_f32(vld1q_f32(mm), vget_low_f32(s), 0), r1 = vmulq_lane_f32(vld1q_f32(mm + 4), vget_low_f32(s), 1),
+                                      r2 = vmulq_lane_f32(vld1q_f32(mm + 8), vget_high_f32(s), 0), r3 = vld1q_f32(mm + 12);
+                    float *d = po + 16 * i, *e = p2 + 16 * i;
+                    vst1q_f32(d, r0);
+                    vst1q_f32(d + 4, r1);
+                    vst1q_f32(d + 8, r2);
+                    vst1q_f32(d + 12, r3);
+                    vst1q_f32(e, r0);
+                    vst1q_f32(e + 4, r1);
+                    vst1q_f32(e + 8, r2);
+                    vst1q_f32(e + 12, r3);
+                }
+            else
+                for (int i = 0; i < count; ++i)
+                {
+                    const float *mm = pb + 16 * i;
+                    float *d = po + 16 * i;
+                    vst1q_f32(d, vmulq_lane_f32(vld1q_f32(mm), vget_low_f32(s), 0));
+                    vst1q_f32(d + 4, vmulq_lane_f32(vld1q_f32(mm + 4), vget_low_f32(s), 1));
+                    vst1q_f32(d + 8, vmulq_lane_f32(vld1q_f32(mm + 8), vget_high_f32(s), 0));
+                    vst1q_f32(d + 12, vld1q_f32(mm + 12));
+                }
         }
         if (m40)
         {
@@ -235,123 +251,5 @@ namespace t2
                 vst1q_f32(po + 4 * k, v);
             }
         }
-    }
-
-    // ---- the skinning palette ----------------------------------------------------------------------------------------
-    void palette(const float *skinIn, const float camera[16], int bones, float *rows, float lastAcc[4])
-    {
-        const float32x4_t r0 = vld1q_f32(camera), r1 = vld1q_f32(camera + 4), r2 = vld1q_f32(camera + 8), r3 = vld1q_f32(camera + 12);
-        float32x4_t acc = vdupq_n_f32(0.0f);
-        for (int i = 0; i < bones; ++i)
-        {
-            const float *sb = skinIn + 16 * i;
-            float *o = rows + 16 * i;
-            for (int k = 0; k < 4; ++k)
-            {
-                const float32x4_t v = vld1q_f32(sb + 4 * k);
-                float32x4_t t = vmulq_f32(r0, vdupq_lane_f32(vget_low_f32(v), 0));
-                t = vaddq_f32(t, vmulq_f32(r1, vdupq_lane_f32(vget_low_f32(v), 1)));
-                t = vaddq_f32(t, vmulq_f32(r2, vdupq_lane_f32(vget_high_f32(v), 0)));
-                acc = t;
-                vst1q_f32(o + 4 * k, vaddq_f32(t, vmulq_f32(r3, vdupq_lane_f32(vget_high_f32(v), 1))));
-            }
-        }
-        vst1q_f32(lastAcc, acc);
-    }
-
-    // ---- the motion keys -------------------------------------------------------------------------------------------
-    bool key(const Channel &c, uint32_t index, float out[4])
-    {
-        switch (c.kind)
-        {
-        case Kind::kQword:
-            std::memcpy(out, c.qword, 16);
-            return true;
-        case Kind::kUnit:
-            out[0] = out[1] = out[2] = 0.0f;
-            out[3] = 1.0f;
-            return true;
-        case Kind::kPacked:
-        {
-            if (index >= c.keys)
-                return false;
-            const uint32_t w = c.k32[index];
-            const float k = 1.0f / 255.0f;
-            const float a = static_cast<float>(static_cast<int32_t>(w << c.s0) >> 23) * c.c[1] * k + c.c[0];
-            const float b = static_cast<float>(static_cast<int32_t>(w << c.s1) >> 23) * c.c[3] * k + c.c[2];
-            const float cc = static_cast<float>(static_cast<int32_t>(w << c.s2) >> 23) * c.c[5] * k + c.c[4];
-            const float off = static_cast<float>(static_cast<int32_t>(w << c.s3) >> 28) * c.c[7] * (1.0f / 7.0f) + c.c[6];
-            const float f5 = 1.0f - (a * a + b * b + cc * cc);
-            float f0;
-            if (f5 < 0.0f)
-                f0 = off;
-            else
-            {
-                const bool minus = c.sb == 31 ? static_cast<int32_t>(w) < 0 : ((w >> c.sb) & 1u) != 0u;
-                const float q = std::sqrt(f5);
-                f0 = (minus ? -q : q) + off;
-            }
-            out[c.l0] = a;
-            out[c.l1] = b;
-            out[c.l2] = cc;
-            out[c.l3] = f0;
-            return true;
-        }
-        case Kind::kS16:
-        {
-            if (index >= c.keys)
-                return false;
-            const int16_t *r = c.k16 + 3u * index;
-            const float k = 1.0f / 32767.5f;
-            const int16_t x = r[0];
-            out[0] = static_cast<float>(x) * c.c[1] * k + c.c[0];
-            out[1] = static_cast<float>(r[1]) * c.c[3] * k + c.c[2];
-            out[2] = static_cast<float>(r[2]) * c.c[5] * k + c.c[4];
-            const float w = std::sqrt(std::fabs(1.0f - (out[0] * out[0] + out[1] * out[1] + out[2] * out[2])));
-            out[3] = (static_cast<uint16_t>(x) & 1u) ? -w : w;
-            return true;
-        }
-        case Kind::kAngle:
-        {
-            if (index >= c.keys)
-                return false;
-            const float angle = (static_cast<float>(c.k16[index]) * c.c[1] * (1.0f / 32767.5f) + c.c[0]) * 0.5f;
-            const float s = std::sin(angle), co = std::cos(angle);
-            out[0] = c.c[2] * s;
-            out[1] = c.c[3] * s;
-            out[2] = c.c[4] * s;
-            out[3] = co;
-            return true;
-        }
-        }
-        return false;
-    }
-
-    bool sampleKeys(const MotionClip &m, int n, int k, float frac, float *out)
-    {
-        if (n > m.channels)
-            return false;
-        const uint32_t uk = static_cast<uint32_t>(k);
-        if (frac == 0.0f)
-        {
-            for (int i = 0; i < n; ++i)
-                if (!key(m.ch[i], uk, out + 4 * i))
-                    return false;
-            return true;
-        }
-        const float32x4_t vf = vdupq_n_f32(frac), vf1 = vdupq_n_f32(1.0f - frac);
-        const bool below = frac < 0.5f;
-        for (int i = 0; i < n; ++i)
-        {
-            float a[4], b[4];
-            if (!key(m.ch[i], uk, a) || !key(m.ch[i], uk + 1u, b))
-                return false;
-            // the two keys blended the short way round (keys122's blend: the nearer key keeps its sign)
-            const float32x4_t va = vld1q_f32(a), vb = vld1q_f32(b);
-            const bool flip = dot4(va, vb) < 0.0f;
-            const float32x4_t r = below ? vmlaq_f32(vmulq_f32(va, vf1), flip ? vnegq_f32(vb) : vb, vf) : vmlaq_f32(vmulq_f32(vb, vf), flip ? vnegq_f32(va) : va, vf1);
-            vst1q_f32(out + 4 * i, r);
-        }
-        return true;
     }
 } // namespace t2

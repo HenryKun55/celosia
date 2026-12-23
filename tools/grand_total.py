@@ -124,6 +124,16 @@ def dead_list(rev, path):
     return [x.strip() for x in text.split('\n') if re.match(r'^[A-Za-z_]\w*_0x[0-9a-f]+$', x.strip())]
 
 
+def native_list(rev):
+    if rev:
+        r = git('show', '%s:game/runner_native.txt' % rev)
+        text = r.stdout if r.returncode == 0 else ''
+    else:
+        p = os.path.join(WT, 'game/runner_native.txt')
+        text = open(p).read() if os.path.exists(p) else ''
+    return [x.strip() for x in text.split('\n') if re.match(r'^[A-Za-z_]\w*_0x[0-9a-f]+$', x.strip())]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--runner')
@@ -164,11 +174,14 @@ def main():
             add(lay['other'], c)
             nfiles['other'] += 1
     dead = set(dead_list(a.rev, a.dead))
+    native = set(native_list(a.rev))  # round NB1: left out of the build, the symbol defined by a native (no stub)
     stubs = []
     for f in sorted(os.listdir(runner)):
         if not GEN.search(f):
             continue
         n = f[:-4]
+        if n in native:
+            continue
         if n in dead:
             stubs.append(n)
             continue

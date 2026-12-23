@@ -73,6 +73,7 @@ extern "C" unsigned int _pthread_stack_default_user; // ps2_vita_runtime.cpp
 
 namespace sotc_worker
 {
+    uintptr_t g_stackLo = 0, g_stackSize = 0;
     namespace
     {
         // Pure functions outside the module, [entry, next function): they read
@@ -230,7 +231,7 @@ namespace sotc_worker
         uint32_t g_parkTarget = 0, g_parkRa = 0;
         std::unordered_map<uint64_t, uint64_t> g_parkSites; // round 108: (target << 32 | ra) of each park
         uint64_t g_frames = 0;
-        const char *const kSiteNames[kSiteCount] = {"walk", "module", "move", "frame", "kick", "char", "access", "chan"};
+        const char *const kSiteNames[kSiteCount] = {"walk", "module", "move", "frame", "kick", "char", "access", "chan", "pf7"};
         // Round 104: the job's own admit rule, its set-up and its after-join call.
         Admit g_admitFn = nullptr;
         void (*g_joinedFn)(void *) = nullptr;
@@ -346,7 +347,7 @@ namespace sotc_worker
             }
         }
 
-        // The isys kernel's natives (decomp_isys.cpp, decomp_isys48.cpp: the
+        // The isys kernel's natives (decomp_isys.cpp, isys_objects.cpp: the
         // object locks, the groups' links) call the EE kernel straight
         // (ps2_syscalls::GetThreadId / PollSema, the scheduler): on the worker
         // their recompiled code runs instead, whose kernel calls come here.
@@ -410,7 +411,7 @@ namespace sotc_worker
             0x010F26D0u, // UpdateLayoutClassGeometry
             0x01100BD8u, // GetSkeletonFocusNode
             0x0110CB28u, // GetScriptCharacterClass
-            0x01114C70u, // manager_sub_01114C70 (verticesIndepEntry)
+            0x01114C70u, // manager_sub_01114C70 (coll_plane::verticesEntry)
             0x01117EA0u, // manager_sub_01117EA0 (waterProbe)
             0x01118B88u, // manager_sub_01118B88 (movedPoint)
             0x01119248u, // getLayoutClassCollisionIndepSurfBoundary
@@ -440,9 +441,6 @@ namespace sotc_worker
             0x0137D790u, // _setNodeHPBIllegal
         };
         bool g_nat108 = false, g_nextNat108 = false;
-        // Round S8: the job running now does not own the particle / wind module (s8_cloth.cpp's cloth jobs: its
-        // admit parks before the module), so the game thread enters the module without the join.
-        bool g_moduleFree = false, g_nextModuleFree = false;
         inline bool nat108(uint32_t target)
         {
             const uint32_t *e = std::end(kNat108);
@@ -763,6 +761,9 @@ namespace sotc_worker
             {
                 char probe = 0;
                 g_hostFloor = reinterpret_cast<uintptr_t>(&probe) - (kHostStack - kHostStackSlack);
+                // (round NB3: the whole stack, generously: from below the floor to above this frame)
+                g_stackLo = reinterpret_cast<uintptr_t>(&probe) - kHostStack;
+                g_stackSize = kHostStack + 4096u;
             }
             native_renderer::threads::place(native_renderer::threads::kGuest);
             ps2SetEeFloatingPointMode(); // the game thread's rounding (toward zero) and flush-to-zero
@@ -969,7 +970,6 @@ namespace sotc_worker
     uint32_t spMin() { return g_spMin; }
     void recompiledNext() { g_nextRecomp = true; }
     void nativesNext(bool on) { g_nextNat108 = on; }
-    void moduleFreeNext() { g_nextModuleFree = true; }
     void deferNext(uint32_t target) { g_deferNextTarget = target; }
     bool deferHost(void (*fn)(void *), void *arg)
     {
@@ -1107,8 +1107,6 @@ namespace sotc_worker
         g_nextRecomp = false;
         g_nat108 = g_nextNat108;
         g_nextNat108 = false;
-        g_moduleFree = g_nextModuleFree;
-        g_nextModuleFree = false;
         g_snapOn = g_snapNext;
         g_snapNext = false;
         g_deferTarget = g_deferNextTarget;
@@ -1151,6 +1149,58 @@ namespace sotc_worker
         g_busy.store(true, std::memory_order_relaxed);
         g_cvWork.notify_one();
         ++g_jobs;
+        return true;
+    }
+
+    // Round PF7: a host job when the worker is idle (no join of another job, no context or area copies).
+    namespace
+    {
+        void (*g_hostFn)(void *) = nullptr;
+        void hostJob(uint8_t *, R5900Context *, PS2Runtime *, void *arg) { g_hostFn(arg); }
+    }
+    bool kickHost(uint8_t *rdram, PS2Runtime *runtime, void (*fn)(void *), void *arg)
+    {
+        if (t_onWorker || !wanted() || ps2_worker::isShell(runtime) || g_busy.load(std::memory_order_relaxed) || !start(rdram, runtime))
+        {
+            ++g_refused;
+            return false;
+        }
+        g_admitFn = nullptr;
+        g_recompOnly = false;
+        g_nat108 = false;
+        g_snapOn = false; // (round MG2: g_moduleFree's reset gone: NB26 deleted the flag, dead since NB25)
+        g_deferTarget = 0;
+        g_joinedFn = nullptr;
+        g_joinedArg = nullptr;
+        g_hostFn = fn;
+        ++g_kickSerial; // (char104's deltas: another job ran on the worker)
+        g_kickUs = nowUs();
+        g_jobParked = false;
+        g_replayParked = false;
+        {
+            std::lock_guard<std::mutex> lock(g_mutex);
+            g_job = hostJob;
+            g_arg = arg;
+            g_exclusive = false;
+            g_phase = kRunning;
+        }
+        g_busy.store(true, std::memory_order_relaxed);
+        g_cvWork.notify_one();
+        ++g_jobs;
+        return true;
+    }
+
+    bool revokeHost()
+    {
+        if (t_onWorker)
+            return false;
+        std::lock_guard<std::mutex> lock(g_mutex);
+        if (g_phase != kRunning || g_job != hostJob) // (the loop takes g_job, setting it to nullptr, when it starts the job)
+            return false;
+        g_job = nullptr;
+        g_arg = nullptr;
+        g_phase = kIdle;
+        g_busy.store(false, std::memory_order_relaxed);
         return true;
     }
 

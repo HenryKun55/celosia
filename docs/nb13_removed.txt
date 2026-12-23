@@ -1,0 +1,15 @@
+# Round NB13's functions without their generated body (docs/decomp_nb13.md), as docs/nb11_removed.txt / nb12_removed.txt: their slot's
+# hand native (game/overrides) never runs the recompiled code any more, their lifted copies are deleted. tools/co1_reach.py (remade():
+# 'gone'), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x010c7b28 manager_sub_010C7B28 gone
+0x010eed58 UpdateLayoutClassSimpleGeometry gone
+0x010f26d0 UpdateLayoutClassGeometry gone
+0x010bba60 CalcNodeQuaternionWithIK gone
+0x010a9ea8 manager_sub_010A9EA8 gone
+0x01427ad8 gamecore_sub_01427AD8 gone
+0x014274a8 gamecore_sub_014274A8 gone
+0x013f8668 gamecore_sub_013F8668 gone
+0x01132ec8 CopyMultiMatrix gone
+0x001b9c88 iosGetScaleMatrixV gone
+0x010ac6c8 manager_sub_010AC6C8 gone
+0x01116108 manager_sub_01116108 gone

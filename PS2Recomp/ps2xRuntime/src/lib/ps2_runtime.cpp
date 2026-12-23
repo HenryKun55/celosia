@@ -2,12 +2,17 @@
 #include "GLFW/glfw3.h"
 #endif
 #include "runtime/ps2_diag.h"
+#if !defined(__vita__)
 #include "runtime/gs/gs_hw_backend.h"
+#endif
 #include <set>
 #include <map>
 #include "runtime/ps2_stats.h"
+#include "runtime/ps2_hx1.h"
 #include "runtime/ps2_resume.h"
+#if !defined(__vita__)
 #include "runtime/ps2_vu1_native.h"
+#endif
 #include "ps2_runtime.h"
 #include "runtime/native_renderer.h"
 #include <filesystem>
@@ -26,18 +31,27 @@
 #include "ThreadNaming.h"
 #include "runtime/ps2_thread_load.h"
 #include "runtime/ps2_hang.h"
+#include "runtime/host_co.h"
 #include "Kernel/Stubs/Audio.h"
 #include "Kernel/Stubs/GS.h"
-#include "Kernel/Stubs/MPEG.h"
 #include "ps2_host_backend.h"
+#include "ps2_sg2_direct.h"
+#if defined(__vita__)
+#include "ps2x/iop/sound_system.h" // round RT2: the sound with no IOP (no SIF, no IOP library, no IOP RAM)
+#include "ps2x/iop/ps2_path.h"
+#else
 #include "ps2_iop_host.h"
 #include "ps2_iop_transport.h"
-#include "ps2_sg2_direct.h"
 #include "ps2x/iop/iop_subsystem.h"
+#endif
 #if defined(__vita__)
 #include <psp2/kernel/sysmem.h>
 #endif
 #include "ps2x/iop/audio_stats.h"
+#if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
+#include "../../platform/vita/update/boot_splash.h" // round UP1
+static constexpr uint32_t kSplashDraws = 2u;        // a frame with this many draws is the game's own picture
+#endif
 
 #include <iostream>
 #include <stdexcept>
@@ -264,6 +278,7 @@ namespace
         return tlbRefill ? EXCEPTION_VECTOR_TLB_REFILL : EXCEPTION_VECTOR_GENERAL;
     }
 
+#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
     void seedVu0IdleSuccess(R5900Context *ctx)
     {
         if (!ctx)
@@ -345,6 +360,7 @@ namespace
         ctx->vu0_vf[0] = _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f);
         ctx->vi[0] = 0;
     }
+#endif
 
     void raiseCop0Exception(R5900Context *ctx, uint32_t exceptionCode, bool tlbRefill = false)
     {
@@ -459,6 +475,7 @@ static void waitDirectFrame(uint64_t fence)
 #endif
 }
 
+#if !(defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)) // (the Vita has no GS display, round HX1)
 static void UploadFrame(Texture2D &tex, PS2Runtime *rt, uint32_t &outWidth, uint32_t &outHeight)
 {
 
@@ -613,11 +630,16 @@ static void UploadFrame(Texture2D &tex, PS2Runtime *rt, uint32_t &outWidth, uint
     outHeight = height;
     s_hasUploadedFrame = true;
 }
+#endif
 
 PS2Runtime::PS2Runtime()
 {
+#if defined(__vita__)
+    m_sound = std::make_unique<ps2x::iop::SoundSystem>();
+#else
     m_iopHost = std::make_unique<PS2IopHostAdapter>(*this);
     m_iopSubsystem = std::make_unique<ps2x::iop::IopSubsystem>(*m_iopHost);
+#endif
 
     m_eeScheduler = std::make_unique<EeScheduler>(*this);
 
@@ -666,17 +688,15 @@ PS2Runtime::~PS2Runtime()
     try
     {
         requestStop();
+#if defined(__vita__)
+        m_sound.reset();
+#else
         m_iopSubsystem.reset();
         m_iopHost.reset();
-#if defined(PLATFORM_VITA) && !defined(PS2X_VITA_SDL2_SHIM)
-        m_audioBackend.stopAll();
-        m_audioBackend.setAudioReady(false);
-#else
+#endif
+#if !(defined(PLATFORM_VITA) && !defined(PS2X_VITA_SDL2_SHIM))
         if (IsAudioDeviceReady())
-        {
             CloseAudioDevice();
-            m_audioBackend.setAudioReady(false);
-        }
 #endif
         if (m_debugUiInitialized && m_debugUiShutdownCallback)
         {
@@ -701,6 +721,224 @@ PS2Runtime::~PS2Runtime()
     }
 }
 
+#if defined(__vita__)
+namespace
+{
+    // The sound driver's clock runs behind the EE in batches (round S11: 2048 EE cycles before S11): every call that hands
+    // the sound something first brings it up to the EE's cycle (catchUpIopNow), as the IOP's batches did.
+    uint64_t g_iopPendingEeCycles = 0;
+
+    void catchUpSound(ps2x::iop::SoundSystem *sound) noexcept
+    {
+        if (sound && g_iopPendingEeCycles != 0u)
+        {
+            const uint64_t cycles = g_iopPendingEeCycles;
+            g_iopPendingEeCycles = 0u;
+            sound->advance(cycles);
+        }
+    }
+    constexpr uint64_t kMaxModuleImage = 64u * 1024u * 1024u; // (as the IOP loader read them)
+}
+
+// Round RT2: a module the game loads is a record (no IOP code runs on the Vita, round N5): numbered as before, the IOP
+// loader's numbers (from 1) for a module whose file reads, the HLE table's (from 0x40000000, one a name, counted) for the ROM
+// and built-in names (iop_subsystem.cpp / iop_module_manager.cpp on the Mac).
+ps2x::iop::ModuleLoadResult PS2Runtime::loadIopModule(std::string_view path, const void *, uint32_t)
+{
+    catchUpIopNow();
+    const ps2x::iop::ParsedPs2Path parsed = ps2x::iop::parsePs2Path(path);
+    if (!parsed)
+        return {true, -1, -1};
+    if (parsed.device != ps2x::iop::Ps2PathDevice::Rom0)
+    {
+        const IoPaths &paths = getIoPaths();
+        const PS2VfsMounts mounts{paths.hostRoot, paths.cdRoot, paths.mcRoot};
+        std::filesystem::path hostPath;
+        const std::string file = m_vfs.resolveHostPath(path, mounts, hostPath) ? hostPath.string() : std::string(path);
+        if (std::FILE *f = std::fopen(file.c_str(), "rb"))
+        {
+            std::fseek(f, 0, SEEK_END);
+            const long size = std::ftell(f);
+            std::fclose(f);
+            if (size > 0 && static_cast<uint64_t>(size) <= kMaxModuleImage)
+            {
+                const int32_t id = m_nextFileModuleId++;
+                m_modules[id] = ModuleRecord{ps2x::iop::ps2PathLeafKey(path), 1u, true};
+                return {true, id, 0};
+            }
+        }
+        else
+            std::fprintf(stderr, "[IOP] failed to open IRX '%.*s'\n", static_cast<int>(path.size()), path.data());
+    }
+    static constexpr std::string_view kBuiltin[] = {"sysmem", "loadcore", "intrman", "sifman", "sifcmd", "sifinit", "ioman", "iomanx", "modload", "stdio",
+                                                    "sysclib", "thbase", "thevent", "thsemap", "thmsgbx", "timrman", "vblank", "secrman", "sio2man", "xsio2man",
+                                                    "sio2d", "padman", "xpadman", "mcman", "xmcman", "mcserv", "libsd", "cdvdman", "cdvdfsv", "dev9", "usbd",
+                                                    "usbhdfsd", "udnl", "fileio", "poweroff", "netman", "ps2ip", "dbcman", "dbcm",
+                                                    // (and the names of the services the IOP library had: dbcman's, mcserv's)
+                                                    "dbcmserv", "xmcserv"};
+    const std::string key = ps2x::iop::ps2PathLeafKey(path);
+    if (key.empty() || std::find(std::begin(kBuiltin), std::end(kBuiltin), key) == std::end(kBuiltin))
+        return {true, -1, -1};
+    if (const auto found = m_moduleIdsByKey.find(key); found != m_moduleIdsByKey.end())
+    {
+        ++m_modules[found->second].references;
+        return {true, found->second, 0};
+    }
+    const int32_t id = m_nextHleModuleId++;
+    m_modules[id] = ModuleRecord{key, 1u, false};
+    m_moduleIdsByKey.emplace(key, id);
+    return {true, id, 0};
+}
+
+// The image is in the game's sound blocks (sent there first) or in EE memory; only the sound driver's image does anything:
+// the native driver starts (ps2x/iop/sound_system.h). Every other one is a record, numbered with the files' modules.
+ps2x::iop::ModuleLoadResult PS2Runtime::loadIopModuleBuffer(uint32_t guestAddress, const void *, uint32_t)
+{
+    catchUpIopNow();
+    auto u16 = [](const uint8_t *p) { uint16_t v; std::memcpy(&v, p, 2); return v; };
+    auto u32 = [](const uint8_t *p) { uint32_t v; std::memcpy(&v, p, 4); return v; };
+    const uint8_t *image = nullptr;
+    size_t bytes = 0;
+    size_t available = 0;
+    if (const uint8_t *head = m_sound->span(guestAddress, available); head && available >= 0x34u && std::memcmp(head, "\x7f" "ELF", 4) == 0)
+    {
+        // Sent to a sound block first (as to the IOP's memory): the block's bytes from there (the driver's test stops at the
+        // ELF's section headers).
+        image = head;
+        bytes = available;
+    }
+    else
+    {
+        // An EE buffer: the ELF up to its sections' and segments' ends.
+        const uint8_t *rdram = m_memory.getRDRAM();
+        const uint32_t at = guestAddress & PS2_RAM_MASK;
+        if (at + 0x34u <= PS2_RAM_SIZE && std::memcmp(rdram + at, "\x7f" "ELF", 4) == 0)
+        {
+            const uint8_t *h = rdram + at;
+            uint64_t end = std::max<uint64_t>({0x34u, uint64_t{u32(h + 0x1C)} + uint64_t{u16(h + 0x2A)} * u16(h + 0x2C),
+                                               uint64_t{u32(h + 0x20)} + uint64_t{u16(h + 0x2E)} * u16(h + 0x30)});
+            if (end <= PS2_RAM_SIZE - at)
+            {
+                image = h;
+                bytes = static_cast<size_t>(end);
+            }
+        }
+    }
+    if (!image)
+        return {true, -1, -1};
+    const int32_t id = m_nextFileModuleId++;
+    if (!m_sound->driverImage(image, bytes))
+    {
+        char tag[32];
+        std::snprintf(tag, sizeof(tag), "buffer@0x%x", guestAddress);
+        m_modules[id] = ModuleRecord{tag, 1u, true};
+    }
+    return {true, id, 0};
+}
+
+bool PS2Runtime::stopIopModule(int32_t moduleId, int32_t *result)
+{
+    catchUpIopNow();
+    const auto found = m_modules.find(moduleId);
+    if (found == m_modules.end())
+        return false;
+    if (!found->second.file && --found->second.references != 0u)
+    {
+        if (result)
+            *result = 0;
+        return true;
+    }
+    if (!found->second.file)
+        m_moduleIdsByKey.erase(found->second.key);
+    m_modules.erase(found);
+    if (result)
+        *result = 0;
+    return true;
+}
+
+bool PS2Runtime::iopModuleLoaded(std::initializer_list<std::string_view> keys) const
+{
+    for (const auto &[id, record] : m_modules)
+        for (std::string_view key : keys)
+            if (record.key == key)
+                return true;
+    return false;
+}
+
+bool PS2Runtime::soundServe(const uint32_t *command, size_t words, uint8_t *reply)
+{
+    if (!m_sound)
+        return false;
+    if (!reply)
+        return m_sound->driverStarted(); // (asked whether the driver is loaded)
+    catchUpIopNow();
+    return m_sound->serve(command, words, reply);
+}
+
+// ps2_sg2_direct.h
+bool ps2xSg2Serve(PS2Runtime *runtime, uint8_t *, R5900Context *, const uint32_t *command, size_t words, uint8_t *reply)
+{
+    return runtime && runtime->soundServe(command, words, reply);
+}
+
+uint64_t g_ps2xIopBatchEeCycles = 2048u;
+
+void PS2Runtime::advanceIopEeCycles(uint64_t eeCycles) noexcept
+{
+    g_iopPendingEeCycles += eeCycles;
+    if (g_iopPendingEeCycles >= g_ps2xIopBatchEeCycles)
+    {
+        ++g_eeS11.iopRuns;
+        catchUpSound(m_sound.get());
+    }
+}
+
+uint64_t PS2Runtime::iopBatchSlack() noexcept
+{
+    return g_iopPendingEeCycles < g_ps2xIopBatchEeCycles ? g_ps2xIopBatchEeCycles - g_iopPendingEeCycles : 0u;
+}
+
+void PS2Runtime::catchUpIopNow() const noexcept
+{
+    // The cycles generated code ran since the last scheduler checkpoint.
+    if (m_eeScheduler)
+        m_eeScheduler->syncAccounting();
+    catchUpSound(m_sound.get());
+}
+
+void PS2Runtime::resetIop()
+{
+    g_iopPendingEeCycles = 0u;
+    m_sound->reset();
+    m_modules.clear();
+    m_moduleIdsByKey.clear();
+    m_nextFileModuleId = 1;
+    m_nextHleModuleId = 0x40000000;
+}
+
+uint32_t PS2Runtime::allocateIopMemory(uint32_t size, uint32_t alignment) { return m_sound ? m_sound->allocate(size, alignment) : 0u; }
+bool PS2Runtime::freeIopMemory(uint32_t address) { return m_sound && m_sound->free(address); }
+
+bool PS2Runtime::readIopMemory(uint32_t address, void *destination, size_t size) const
+{
+    catchUpIopNow();
+    return m_sound && m_sound->read(address, destination, size);
+}
+
+bool PS2Runtime::writeIopMemory(uint32_t address, const void *source, size_t size)
+{
+    catchUpIopNow();
+    return m_sound && m_sound->write(address, source, size);
+}
+
+bool PS2Runtime::zeroIopMemory(uint32_t address, size_t size)
+{
+    catchUpIopNow();
+    return m_sound && m_sound->zero(address, size);
+}
+
+bool PS2Runtime::isIopMemoryRange(uint32_t address, size_t size) const { return m_sound && m_sound->inRange(address, size); }
+#else
 namespace
 {
     // The IOP runs behind the EE in batches: the scheduler accounts EE time
@@ -854,12 +1092,17 @@ bool PS2Runtime::isIopMemoryRange(uint32_t address, size_t size) const
 {
     return m_iopSubsystem && m_iopSubsystem->isMemoryRange(address, size);
 }
+#endif
 
 bool PS2Runtime::syncCoreSubsystems()
 {
     uint8_t *const rdram = m_memory.getRDRAM();
     uint8_t *const gsVram = m_memory.getGSVRAM();
+#if defined(__vita__)
+    if (!rdram) // (round HX1: no GS local memory on the Vita)
+#else
     if (!rdram || !gsVram)
+#endif
     {
         return false;
     }
@@ -869,7 +1112,13 @@ bool PS2Runtime::syncCoreSubsystems()
         return true;
     }
 
-    m_gs.init(gsVram, static_cast<uint32_t>(PS2_GS_VRAM_SIZE), &m_memory.gs());
+#if defined(__vita__)
+    // Round RT2: no GS, GIF arbiter or DMA model on the Vita. The display list's FINISH (PS2Memory::displayJoin) sets the GS
+    // CSR's FINISH bit; its rising edge goes to the game's GS handler here.
+    m_memory.setDisplayFinished([this]
+                                { raiseGsInterrupt(m_memory.getRDRAM()); });
+#else
+    m_gs.init(gsVram, gsVram ? static_cast<uint32_t>(PS2_GS_VRAM_SIZE) : 0u, &m_memory.gs());
     m_gifArbiter.setProcessPacketFn([this](const uint8_t *data, uint32_t size)
                                     { m_gs.processGIFPacket(data, size); });
     // PS2X_GIF_THREAD=0: process GIF packets on the VU1 worker itself.
@@ -884,12 +1133,16 @@ bool PS2Runtime::syncCoreSubsystems()
                                    { m_gs.flushGifWork(); });
     m_memory.setGifArbiter(&m_gifArbiter);
     m_memory.setGsEventWriter([this](uint8_t reg, uint64_t value)
-                              { m_gs.writeRegister(reg, value); });
+                              {
+                                  if (hx1::g_on)
+                                      hx1::g_gsEvent[reg >= 0x60u && reg <= 0x62u ? reg - 0x60u : 3u].fetch_add(1, std::memory_order_relaxed);
+                                  m_gs.writeRegister(reg, value); });
     // Round 60: a display list walked on the DMA worker, once applied: its
     // completion and the GS interrupt go to their handlers as the kick's
     // drain would have sent them (sotc_overrides dmaSendPath1).
     m_memory.setVif1AsyncApplied([this]
-                                 { drainCompletedDmacHandlers(m_memory.getRDRAM()); });
+                                 { raiseGsInterrupt(m_memory.getRDRAM()); });
+#endif
     {
         extern uint32_t (*g_ps2MmioCaller)();
         static PS2Runtime *self = this;
@@ -899,12 +1152,15 @@ bool PS2Runtime::syncCoreSubsystems()
             return context ? GPR_U32(context, 31) : 0u;
         };
     }
+#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita; round RT2: no VU1 worker)
     m_memory.setVu0FbrstProvider([this]
                                  {
                                      const R5900Context *context = m_eeScheduler ? m_eeScheduler->currentContext() : nullptr;
                                      return (context ? context : &m_cpuContext)->vu0_fbrst; });
     vu1native::setBatchTarget(&m_vu1, &m_memory, &m_gs);
+#endif
     PSPadBackend::setScriptMemory(m_memory.getRDRAM());
+#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
     m_memory.setVu1MscalCallback([this](uint32_t startPC, uint32_t top, uint32_t itop)
                                  {
                                      // On the MTVU worker the EE context belongs to another
@@ -977,9 +1233,12 @@ bool PS2Runtime::syncCoreSubsystems()
                                          (cpuContext->vu0_vpu_stat & ~0x0600u) |
                                          (m_vu1.state().stoppedByD ? 0x0200u : 0u) |
                                          (m_vu1.state().stoppedByT ? 0x0400u : 0u); });
+#endif
     resetIop();
+#if !defined(__vita__)
     m_vu0.reset();
     m_vu1.reset();
+#endif
 
     m_boundRdram = rdram;
     m_boundGSVram = gsVram;
@@ -990,11 +1249,16 @@ namespace
 {
     // Host audio: the IOP's SPU2 produces 48 kHz stereo into a ring buffer
     // that raylib's audio thread drains through this callback.
+#if defined(__vita__)
+    std::atomic<ps2x::iop::SoundSystem *> g_spu2AudioSource{nullptr}; // round RT2: the sound system itself
+#else
     std::atomic<ps2x::iop::IopSubsystem *> g_spu2AudioSource{nullptr};
+#endif
 
     void spu2AudioCallback(void *buffer, unsigned int frames)
     {
         ps2_resume::testWait(); // (SOTC_TEST_SUSPEND: the audio output held as long as the suspend)
+        const hx1::Busy hx1Busy(hx1::kThSpu2);
         namespace as = ps2x::iop::audio_stats;
         // audio_stats: the gap since the last call (the device's period is
         // frames / 48 kHz), late calls, the mix's own time.
@@ -1030,8 +1294,8 @@ namespace
         ps2_hang::mark(ps2_hang::kAudio, "in the sound callback");
         auto *out = static_cast<int16_t *>(buffer);
         size_t produced = 0;
-        if (ps2x::iop::IopSubsystem *iop = g_spu2AudioSource.load(std::memory_order_acquire))
-            produced = iop->readAudio(out, frames);
+        if (auto *source = g_spu2AudioSource.load(std::memory_order_acquire))
+            produced = source->readAudio(out, frames);
         {
             const uint64_t spent = as::nowUs() - start;
             as::mixUs.fetch_add(spent, std::memory_order_relaxed);
@@ -1053,6 +1317,7 @@ bool PS2Runtime::initialize(const char *title)
     {
         // PS2X_VU1_GEN=<dump dir>:<output dir> writes recompiled VU1 microcode
         // for every image saved with PS2X_VU1_DUMP, then exits.
+#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
         if (const char *gen = std::getenv("PS2X_VU1_GEN"))
         {
             const std::string spec(gen);
@@ -1065,6 +1330,7 @@ bool PS2Runtime::initialize(const char *title)
             std::exit(VU1Interpreter::generateRecompiled(spec.substr(0, colon).c_str(),
                                                          spec.substr(colon + 1).c_str()));
         }
+#endif
         if (!m_memory.initialize())
         {
             std::cerr << "Failed to initialize PS2 memory" << std::endl;
@@ -1136,8 +1402,7 @@ bool PS2Runtime::initialize(const char *title)
 #endif
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
         // vitaGL is one GL for every thread (the shim's lock takes turns):
-        // nothing to make current, the GPU GS renderer can start.
-        GSHwBackend::setContextProvider([] {});
+        // nothing to make current. (Round HX1: no GS renderer on the Vita.)
         native_renderer::setGlContext([] {});
 #endif
         ps2_stats::bootMark("window and renderers up");
@@ -1178,12 +1443,18 @@ bool PS2Runtime::initialize(const char *title)
         }();
         SetAudioStreamBufferSizeDefault(audioFrames); // the Vita's device takes it when opened
         InitAudioDevice();
-        m_audioBackend.setAudioReady(IsAudioDeviceReady());
         // PS2X_NO_SPU2_AUDIO=1 keeps the SPU2 silent on the host.
+#if defined(__vita__)
+        if (IsAudioDeviceReady() && m_sound && !std::getenv("PS2X_NO_SPU2_AUDIO"))
+        {
+            static AudioStream spu2Stream{};
+            g_spu2AudioSource.store(m_sound.get(), std::memory_order_release);
+#else
         if (IsAudioDeviceReady() && m_iopSubsystem && !std::getenv("PS2X_NO_SPU2_AUDIO"))
         {
             static AudioStream spu2Stream{};
             g_spu2AudioSource.store(m_iopSubsystem.get(), std::memory_order_release);
+#endif
             SetAudioStreamBufferSizeDefault(audioFrames);
             std::fprintf(stderr, "[audio] device buffer %d frames\n", audioFrames);
             spu2Stream = LoadAudioStream(48000, 16, 2);
@@ -1456,7 +1727,11 @@ bool PS2Runtime::loadELF(const std::string &elfPath)
         return false;
     }
 
+#if defined(__vita__)
+    resetIop(); // round RT2: the sound system and the module records
+#else
     m_iopSubsystem->reset();
+#endif
 
     ps2_game_overrides::applyMatching(*this,
                                       elfPath,
@@ -2129,8 +2404,10 @@ void PS2Runtime::SignalException(R5900Context *ctx, PS2Exception exception)
                        exception == EXCEPTION_TLB_REFILL);
 }
 
+#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
 void PS2Runtime::executeVU0Microprogram(uint8_t *rdram, R5900Context *ctx, uint32_t address)
 {
+    const hx1::Time hx1Time(hx1::kVu0Micro);
     if (ps2_worker::isShell(this)) // round 91: the VU0 interpreter is the game thread's
         return ps2_worker::g_hooks.fault(this, rdram, ctx, "VU0 microprogram");
     (void)rdram;
@@ -2167,6 +2444,7 @@ void PS2Runtime::vu0StartMicroProgram(uint8_t *rdram, R5900Context *ctx, uint32_
     // VCALLMS and VCALLMSR both route here.
     executeVU0Microprogram(rdram, ctx, address);
 }
+#endif
 
 void PS2Runtime::handleSyscall(uint8_t *rdram, R5900Context *ctx)
 {
@@ -2197,6 +2475,9 @@ void PS2Runtime::handleSyscallBody(uint8_t *rdram, R5900Context *ctx, uint32_t e
                                    ? encodedSyscallId
                                    : getRegU32(ctx, 3); // $v1 / $3 is the EE kernel syscall number
     const ps2_load::GameZone zone(0x1000u | (syscallId & 0xFFFu)); // round 129's sampler: the game thread in a syscall
+    const hx1::Time hx1Time(hx1::kSyscall, &g_eeCo.switches);
+    if (hx1::g_on)
+        hx1::g_sys[hx1::sysIndex(syscallId)].fetch_add(1, std::memory_order_relaxed);
 
     static const bool traceSyscalls = std::getenv("PS2X_TRACE_SYSCALLS") != nullptr;
     if (traceSyscalls)
@@ -2231,12 +2512,11 @@ void PS2Runtime::handleBreakBody(uint8_t *rdram, R5900Context *ctx)
     raiseCop0Exception(ctx, EXCEPTION_BREAKPOINT);
 }
 
-void PS2Runtime::drainCompletedDmacHandlers(uint8_t *rdram)
+void PS2Runtime::raiseGsInterrupt(uint8_t *rdram)
 {
-    for (uint32_t cause : m_memory.consumeCompletedDmacCauses())
-    {
-        ps2_syscalls::dispatchDmacHandlersForCause(rdram, this, cause);
-    }
+    // Round RT1: no DMAC interrupt is dispatched any more: the game registers no DMAC handler (AddDmacHandler is never
+    // called: 34 runs of M8 and RT1's coverage runs), so the channels' completions only set D_STAT, which the game polls.
+    (void)rdram;
 
     // GS interrupt (INTC cause 0): raised when SIGNAL/FINISH events set CSR bits
     // that IMR (SIGMSK bit 8, FINISHMSK bit 9) does not mask. The guest handler
@@ -2873,7 +3153,7 @@ void PS2Runtime::Store32(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, uint
     try
     {
         m_memory.write32(vaddr, value);
-        drainCompletedDmacHandlers(rdram);
+        raiseGsInterrupt(rdram);
     }
     catch (const std::exception &)
     {
@@ -2909,6 +3189,7 @@ void PS2Runtime::Store128(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, __m
     }
 }
 
+#if !defined(__vita__) // (round RT2: no GIF on the Vita; only the recompiler's GIF-kick pattern calls it, SotC's code has none)
 void PS2Runtime::kickGifDmaChainFromMMIO(uint8_t *rdram,
                                          R5900Context *ctx,
                                          uint32_t dPcrValue,
@@ -2930,18 +3211,19 @@ void PS2Runtime::kickGifDmaChainFromMMIO(uint8_t *rdram,
     ps2TraceGuestWrite(rdram, GIF_CHCR, 4u, chcr, 0u, "WRITE32", ctx);
     if (m_memory.tryProcessNativeGifImageUploadChain(m_gs, tadr, chcr))
     {
-        drainCompletedDmacHandlers(rdram);
+        raiseGsInterrupt(rdram);
         return;
     }
     if (m_memory.tryProcessNativeGifPackedChain(m_gs, tadr, chcr))
     {
-        drainCompletedDmacHandlers(rdram);
+        raiseGsInterrupt(rdram);
         return;
     }
     m_memory.writeIORegister(GIF_CHCR, chcr);
     m_memory.processPendingTransfers();
-    drainCompletedDmacHandlers(rdram);
+    raiseGsInterrupt(rdram);
 }
+#endif
 
 void PS2Runtime::requestStop()
 {
@@ -3136,7 +3418,6 @@ void PS2Runtime::run()
     ps2_stubs::resetSifState();
     resetIop();
     ps2_stubs::resetAudioStubState();
-    ps2_stubs::resetMpegStubState();
     initializeEeKernelState(m_memory.getRDRAM());
     m_cpuContext.r[4] = _mm_setzero_si128();
     m_cpuContext.r[5] = _mm_setzero_si128();
@@ -3188,6 +3469,12 @@ void PS2Runtime::run()
                 dstWidth,
                 dstHeight};
             DrawTexturePro(shown, srcRect, dstRect, Vector2{0.0f, 0.0f}, 0.0f, WHITE);
+#if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
+            // Round UP1: the boot splash in place of the black pictures before the game draws anything. Round AS1: over the
+            // game's first pictures too, until its fade-out (and the update notes, when there are some) are over.
+            if (boot_splash::active())
+                boot_splash::draw(GetScreenWidth(), GetScreenHeight(), native_renderer::g_lastFrameDraws.load(std::memory_order_relaxed) >= kSplashDraws);
+#endif
             if (GetTime() < g_pictureLabelUntil) // F9 just flipped the picture: say which one shows
             {
                 const char *label = g_pictureLabelNative ? "NATIVE" : "GS (emulated)";
@@ -3229,24 +3516,13 @@ void PS2Runtime::run()
 #endif
     };
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
-    // The GS thread puts its frames on screen as soon as they are ready (one
-    // GL for every thread: drawing here would hold it through every vsync).
-    static std::atomic<double> lastGsPresent{-1.0};
-    GSHwBackend::setPresentHook([&](uint32_t texture, uint32_t width, uint32_t height)
-                                {
-                                    if (native_renderer::shown())
-                                        return; // the native renderer's picture is the one on screen
-                                    lastGsPresent.store(GetTime(), std::memory_order_relaxed);
-                                    drawHostFrame(Texture2D{texture | 0x80000000u, static_cast<int>(width), static_cast<int>(height), 1,
-                                                            PIXELFORMAT_UNCOMPRESSED_R8G8B8A8},
-                                                  width, height); });
-    // The native renderer's pictures go on screen the same way, from its
-    // render thread (the FPS overlay and the player menu drawn with them).
+    // The render thread puts the native renderer's pictures on screen as soon as they are ready (one GL for every thread:
+    // drawing here would hold it through every vsync). Round HX1: the Vita has no GS picture any more.
+    // From its render thread (the FPS overlay and the player menu drawn with them).
     native_renderer::setPresentHook([&](uint32_t texture, uint32_t width, uint32_t height)
                                     {
                                         if (!native_renderer::shown())
                                             return;
-                                        lastGsPresent.store(GetTime(), std::memory_order_relaxed);
                                         hostFrameFlipY = true; // a GL render target: y-up
                                         drawHostFrame(Texture2D{texture | 0x80000000u, static_cast<int>(width), static_cast<int>(height), 1,
                                                                 PIXELFORMAT_UNCOMPRESSED_R8G8B8A8},
@@ -3302,11 +3578,13 @@ void PS2Runtime::run()
 #if defined(PLATFORM_VITA)
     // std::thread takes the pthread default stack, 32 KB on the Vita. Guest
     // code runs on the guest threads' own stacks (EeScheduler's coroutines,
-    // round CO1); this one runs the dispatcher, the events and the start-up.
-    // pthread_create reads the default when called.
+    // round CO1); the top 256 KB run the dispatcher, the events and the
+    // start-up. Round CR1: the coroutine stacks are carved out of the rest
+    // (host_co.h: the console's kernel stops a thread whose sp leaves the
+    // stack it registered). pthread_create reads the default when called.
     extern unsigned int _pthread_stack_default_user;
     const unsigned int threadStackDefault = _pthread_stack_default_user;
-    _pthread_stack_default_user = 256u * 1024u;
+    _pthread_stack_default_user = static_cast<unsigned int>(host_co::kThreadStack);
 #endif
 #if defined(__vita__)
     native_renderer::logCaptureStderr(); // round 34: stderr through the log ring (SOTC_LOG_STDERR)
@@ -3323,17 +3601,21 @@ void PS2Runtime::run()
 #if defined(__vita__)
         ps2_load::gameThreadUid.store(sceKernelGetThreadId(), std::memory_order_relaxed); // round 129's sampler
         ps2_hang::iam(ps2_hang::kGame); // round HW1
+        host_co::arenaInit();             // round CR1: before any coroutine stack
 #endif
         // Guest float code runs like the EE: round toward zero, no denormals.
         ps2SetEeFloatingPointMode();
         g_ps2FpuSetcsrNearest = std::getenv("PS2X_FPU_SETCSR") != nullptr && std::atoi(std::getenv("PS2X_FPU_SETCSR")) != 0;
         // The VU0 / FPU macros against their old forms on this machine, in
-        // this float environment (ps2_macro_selftest.cpp).
+        // this float environment (ps2_macro_selftest.cpp). Round RT1: a check
+        // build's only (CMake PS2X_MACRO_SELFTEST=ON), no longer in every build.
+#if defined(PS2X_MACRO_SELFTEST)
         if (const char *selftest = std::getenv("PS2X_MACRO_SELFTEST"))
         {
             extern int ps2MacroSelfTest(const char *spec);
             ps2MacroSelfTest(selftest);
         }
+#endif
         try
         {
             m_eeScheduler->reset(m_memory.getRDRAM(), m_cpuContext);
@@ -3366,41 +3648,8 @@ void PS2Runtime::run()
 #endif
     while (!isStopRequested() && !gameThreadFinished.load(std::memory_order_acquire))
     {
-        {
-            // Renderer setting 'Cap at 30 fps': the picture shown every other
-            // vblank at most (the Vita: vsync interval 2), so a game frame
-            // that takes a little over 33 ms does not alternate 60/30 shows.
-            static int presentedFps = 60;
-            // Round 36: only in frames with a scene (the native renderer's
-            // draws: 150 or more turns it on, under 40 off). On loading
-            // screens, logos and black frames the game runs at 60 and the cap
-            // held the game thread back at each hand-over, and with it the
-            // loader, which steps once a frame (calibrated Vita3K: the title
-            // menu 27-229 s after boot with the cap against 15-18 s without;
-            // turning it off when frames took under 1.25 VBlanks did not work:
-            // capped, every frame takes 2). SOTC_CAP30_ALWAYS=1: as set.
-            static bool slowGame = false;
-            {
-                static const bool always = ps2_diag::env("SOTC_CAP30_ALWAYS") && std::atoi(ps2_diag::env("SOTC_CAP30_ALWAYS")) != 0;
-                const uint32_t draws = native_renderer::g_lastFrameDraws.load(std::memory_order_relaxed);
-                const bool was = slowGame;
-                slowGame = always || (draws >= 150u ? true : (draws < 40u ? false : slowGame));
-                if (was != slowGame && native_renderer::tuning().frameCap30)
-                    std::fprintf(stderr, "[cap30] %s at vblank %llu (%u draws)\n", slowGame ? "on" : "off",
-                                 (unsigned long long)ps2_stats::vblanks.load(std::memory_order_relaxed), draws);
-            }
-            // Round 107, Frame rate "Steady 20": the game's frame release
-            // holds a third VBlank (sotc_overrides.cpp cap20) and the display
-            // shows each picture three refreshes at least (the Vita: vsync
-            // interval 3; a late one shows at the next refresh).
-            const bool steady20 = native_renderer::g_cap20Active.load(std::memory_order_relaxed);
-            const int wantFps = steady20 ? 20 : (native_renderer::tuning().frameCap30 && slowGame) ? 30 : 60;
-            if (wantFps != presentedFps)
-            {
-                presentedFps = wantFps;
-                SetTargetFPS(wantFps);
-            }
-        }
+        // (Round IN1: the 30 fps cap and Steady 20 are gone: the display shows each picture at the first refresh after it
+        // is ready, as set once at the start, SetTargetFPS(60).)
         PS2_IF_AGRESSIVE_LOGS({
             tick++;
             if ((tick % 120) == 0)
@@ -3465,14 +3714,8 @@ void PS2Runtime::run()
         });
         uint32_t presentWidth = FB_WIDTH;
         uint32_t presentHeight = DEFAULT_DISPLAY_HEIGHT;
-#if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
-        // The Vita shows the native picture from the render thread (its
-        // present hook): the GS's display read out of local memory and
-        // uploaded here every refresh went nowhere (round 19: ~12% of the
-        // CPU during the boot, the GS thread and this one).
-        if (!native_renderer::shown())
-            UploadFrame(frameTex, this, presentWidth, presentHeight);
-#else
+#if !(defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM))
+        // (The Vita shows the native picture from the render thread, its present hook; it has no GS display to upload.)
         UploadFrame(frameTex, this, presentWidth, presentHeight);
 #endif
 #if !(defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM))
@@ -3578,21 +3821,45 @@ void PS2Runtime::run()
                 const double windowUs = std::max(1.0, static_cast<double>(std::chrono::duration_cast<std::chrono::microseconds>(now - lastLoad).count()));
                 lastLoad = now;
                 std::string line = "[load]";
-                for (int i = 0; i < ps2_load::kSlots; ++i)
+#if defined(__vita__)
+                // Round RT1: the Vita has no VU1, GIF or GS thread (HX1): only the game thread's share is printed.
+                constexpr int kLoadSlots = 1;
+#else
+                constexpr int kLoadSlots = ps2_load::kSlots;
+#endif
+                for (int i = 0; i < kLoadSlots; ++i)
                 {
                     const uint64_t wait = ps2_load::waitUs[i].load(std::memory_order_relaxed);
                     const double busy = std::clamp(100.0 * (1.0 - (wait - lastWait[i]) / windowUs), 0.0, 100.0);
                     lastWait[i] = wait;
                     line += std::string(" ") + ps2_load::kNames[i] + "=" + std::to_string(static_cast<int>(busy + 0.5)) + "%";
                 }
+#if !defined(__vita__)
                 const uint64_t glWait = ps2_load::gsGlLockWaitUs.load(std::memory_order_relaxed);
                 line += " gsWaitsHostGl=" + std::to_string(static_cast<int>(100.0 * (glWait - lastGlWait) / windowUs + 0.5)) + "%";
                 lastGlWait = glWait;
+#else
+                (void)lastGlWait;
+#endif
                 std::cerr << line << std::endl;
             }
             static uint64_t lastStatChains = 0;
             static uint64_t lastHostFrames = 0;
             const uint64_t statChains = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+#if defined(__vita__)
+            // Round RT1: the Vita's line without the emulated VU1 / VIF / GS / GIF counters (no such thread or unit
+            // since HX1: every one printed 0) and the GS presentation count (the render thread shows the pictures).
+            std::cerr << "[stats] t=" << static_cast<int>(GetTime())
+                      << " gameFps=" << (statChains - lastStatChains) / 5.0
+                      << " frames=" << statChains
+                      << " gfx=" << native_renderer::presetName(native_renderer::gfxPresetNow());
+            if (hx1::g_on)
+                hx1::report(statChains - lastStatChains, 5.0);
+            lastStatChains = statChains;
+            (void)lastHostFrames;
+            dumpDispatchProfile();
+            std::cerr << std::endl;
+#else
             std::cerr << "[stats] t=" << static_cast<int>(GetTime())
                       << " gameFps=" << (statChains - lastStatChains) / 5.0
                       << " shownFps=" << ps2_stats::presentedFrames.exchange(0) / 5.0
@@ -3669,6 +3936,8 @@ void PS2Runtime::run()
                       << " prims(pt,ln,lstrip,tri,tstrip,tfan,sprite)=";
             for (int i = 0; i < 7; ++i)
                 std::cerr << ps2_stats::gsPrims[i].exchange(0) << (i < 6 ? "," : "");
+            if (hx1::g_on)
+                hx1::report(statChains - lastStatChains, 5.0);
             lastStatChains = statChains;
             lastHostFrames = hostFrames;
             dumpDispatchProfile();
@@ -3677,8 +3946,10 @@ void PS2Runtime::run()
                 if (const uint64_t n = ps2_stats::vifOpcodes[op].exchange(0))
                     std::cerr << " " << std::hex << op << std::dec << "=" << n;
             std::cerr << std::endl;
+#endif
         }
 
+#if !defined(__vita__) // (round RT2: no GS local memory on the Vita)
         // PS2X_DUMP_GS_BUFFERS_AT=<s> PS2X_DUMP_GS_BUFFERS="psm:block:bw:w:h;...":
         // write GS local-memory buffers (read through the GS swizzle) as PPM files.
         static const double gsBufferDumpAt = []
@@ -3721,6 +3992,7 @@ void PS2Runtime::run()
             }
             std::cerr << "[dump] GS buffers written at t=" << GetTime() << std::endl;
         }
+#endif
 
         // PS2X_DUMP_RAM_AT_SECONDS=<s>[,<s>...] [PS2X_DUMP_RAM_PATH=<file>]: guest RAM
         // dumps at those times (with several times, <file>.0, <file>.1, ...).
@@ -3750,14 +4022,17 @@ void PS2Runtime::run()
                 std::fclose(dump);
                 std::cerr << "[dump] guest RAM written to " << path << " at t=" << GetTime() << std::endl;
             }
+#if !defined(__vita__)
             if (const char *vramPath = std::getenv("PS2X_DUMP_GSVRAM_PATH"))
             {
                 if (FILE *dump = std::fopen(vramPath, "wb"))
                 {
-                    std::fwrite(m_memory.getGSVRAM(), 1, PS2_GS_VRAM_SIZE, dump);
+                    if (m_memory.getGSVRAM())
+                        std::fwrite(m_memory.getGSVRAM(), 1, PS2_GS_VRAM_SIZE, dump);
                     std::fclose(dump);
                 }
             }
+#endif
         }
 
         // PS2X_THREAD_DUMP=<seconds>: periodically print EE thread states.
@@ -3952,17 +4227,24 @@ void PS2Runtime::run()
         }
 
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
-        // Draw here only before the GS thread's first frame, or when it has
-        // stopped presenting: a slow game frame must not bring the host back
-        // (it holds the one GL through every vsync and starves the GS).
-        const double gsPresent = lastGsPresent.load(std::memory_order_relaxed);
-        if (gsPresent < 0.0 || GetTime() - gsPresent > 3.0)
+        // Draw here once (black, at the start): then the render thread has the GL lock to itself (round LD2; round HX1:
+        // the Vita has no GS picture).
+        static bool drawnOnce = false;
+        // (Round AS1: not while the boot splash is up: it draws its own frames, and a black one here would show between the
+        // system's picture and the splash's first.)
+        if (!drawnOnce && !boot_splash::active())
         {
+            drawnOnce = true;
             ps2_hang::mark(ps2_hang::kMain, "draws the window itself (no picture for 3 s): waits for the GL lock / the swap");
             drawHostFrame(g_directFrame.id ? g_directFrame : frameTex, presentWidth, presentHeight);
         }
         else
         {
+            if (boot_splash::frameDue()) // round AS1: the animated boot splash, a picture every other refresh while the boot goes on
+            {
+                ps2_hang::mark(ps2_hang::kMain, "draws the boot splash: waits for the GL lock / the swap");
+                boot_splash::present();
+            }
             ps2_hang::mark(ps2_hang::kMain, "its loop (a look every 4 ms)");
             PollInputEvents();
             std::this_thread::sleep_for(std::chrono::milliseconds(4));
@@ -3981,8 +4263,7 @@ void PS2Runtime::run()
     }
 
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
-    GSHwBackend::setPresentHook(nullptr); // drawHostFrame goes out of scope
-    native_renderer::setPresentHook(nullptr);
+    native_renderer::setPresentHook(nullptr); // drawHostFrame goes out of scope
 #endif
     requestStop();
     if (gameThread.joinable())
@@ -3999,4 +4280,71 @@ void PS2Runtime::run()
     CloseWindow();
 
     RUNTIME_LOG("[run] exiting loop");
+}
+
+// Round HX1: the census line (runtime/ps2_hx1.h).
+void hx1::report(uint64_t frames, double seconds)
+{
+    const double f = frames ? static_cast<double>(frames) : 1.0;
+    char line[2048];
+    int n = std::snprintf(line, sizeof(line), "[hx1] frames %llu in %.0f s |", static_cast<unsigned long long>(frames), seconds);
+    for (int l = 0; l < kLayers && n < 1900; ++l)
+    {
+        const uint64_t c = g_n[l].exchange(0), u = g_us[l].exchange(0), b = g_bytes[l].exchange(0);
+        const uint64_t k = g_blocked[l].exchange(0);
+        if (c)
+            n += std::snprintf(line + n, sizeof(line) - n, " %s %.1f/f %.3f ms/f%s%s", kNames[l], c / f, u / 1000.0 / f,
+                               b ? (" " + std::to_string(static_cast<unsigned long long>(b / f / 1024.0)) + " KB/f").c_str() : "",
+                               k ? (" (" + std::to_string(k / f).substr(0, 5) + "/f waited, untimed)").c_str() : "");
+    }
+    {
+        static uint64_t lastN = 0, lastUs = 0, lastGameUs = 0, lastBytes = 0;
+        const uint64_t cn = ps2_stats::cdReads.load(), cu = ps2_stats::cdReadUs.load(), cg = ps2_stats::cdReadGameUs.load(), cb = ps2_stats::cdReadBytes.load();
+        if (cn != lastN)
+            n += std::snprintf(line + n, sizeof(line) - n, " cd %.2f/f %.3f ms/f (game thread %.3f) %.1f KB/f", (cn - lastN) / f, (cu - lastUs) / 1000.0 / f,
+                               (cg - lastGameUs) / 1000.0 / f, (cb - lastBytes) / 1024.0 / f);
+        lastN = cn, lastUs = cu, lastGameUs = cg, lastBytes = cb;
+    }
+    n += std::snprintf(line + n, sizeof(line) - n, " | render GL-lock wait %.3f ms/f (%.2f/f over 1 ms, max %.1f ms)", g_renderGlWaitUs.exchange(0) / 1000.0 / f,
+                       g_renderGlWaits.exchange(0) / f, g_renderGlWaitMaxUs.exchange(0) / 1000.0);
+    n += std::snprintf(line + n, sizeof(line) - n, " | threads");
+    {
+        static uint64_t lastGs = 0;
+        const uint64_t gsNow = ps2_stats::gsWorkerBusyUs.load(std::memory_order_relaxed);
+        g_threadUs[kThGsRaster].fetch_add(gsNow - lastGs, std::memory_order_relaxed);
+        lastGs = gsNow;
+    }
+    for (int t = 0; t < kThreads && n < 1950; ++t)
+        if (const uint64_t u = g_threadUs[t].exchange(0))
+            n += std::snprintf(line + n, sizeof(line) - n, " %s %.2f ms/f", kThreadNames[t], u / 1000.0 / f);
+    std::fprintf(stderr, "%s\n", line);
+    n = std::snprintf(line, sizeof(line), "[hx1] syscalls/f");
+    for (int i = 0; i < 512 && n < 1950; ++i)
+        if (const uint64_t c = g_sys[i].exchange(0))
+            n += std::snprintf(line + n, sizeof(line) - n, " %s%x=%.2f", i >= 256 ? "-" : "", i >= 256 ? i - 256 : i, c / f);
+    n += std::snprintf(line + n, sizeof(line) - n, " | intc/f");
+    for (int i = 0; i < 16 && n < 1950; ++i)
+        if (const uint64_t c = g_intc[0][i].exchange(0))
+            n += std::snprintf(line + n, sizeof(line) - n, " %d=%.2f", i, c / f);
+    n += std::snprintf(line + n, sizeof(line) - n, " dmac/f");
+    for (int i = 0; i < 16 && n < 1950; ++i)
+        if (const uint64_t c = g_intc[1][i].exchange(0))
+            n += std::snprintf(line + n, sizeof(line) - n, " %d=%.2f", i, c / f);
+    n += std::snprintf(line + n, sizeof(line) - n, " | runs/f");
+    for (int i = 0; i < 8 && n < 1950; ++i)
+        if (const uint64_t c = g_kind[i].exchange(0))
+            n += std::snprintf(line + n, sizeof(line) - n, " k%d=%.2f", i, c / f);
+    std::fprintf(stderr, "%s\n", line);
+    n = std::snprintf(line, sizeof(line), "[hx1] mmio/f");
+    for (int w = 0; w < 2; ++w)
+        for (int i = 0; i < 32 && n < 1950; ++i)
+            if (const uint64_t c = g_mmio[w][i].exchange(0))
+                n += std::snprintf(line + n, sizeof(line) - n, " %s%s%x=%.1f", w ? "W" : "R", i >= 16 ? "gs" : "", i & 15, c / f);
+    n += std::snprintf(line + n, sizeof(line) - n, " | gs events/f signal %.2f finish %.2f label %.2f other %.2f", g_gsEvent[0].exchange(0) / f,
+                       g_gsEvent[1].exchange(0) / f, g_gsEvent[2].exchange(0) / f, g_gsEvent[3].exchange(0) / f);
+    n += std::snprintf(line + n, sizeof(line) - n, " | dma kicks/f");
+    for (int i = 0; i < 64 && n < 1950; ++i)
+        if (const uint64_t c = g_dma[i].exchange(0))
+            n += std::snprintf(line + n, sizeof(line) - n, " %08x=%.2f", 0x10000000u + (static_cast<uint32_t>(i) << 10), c / f);
+    std::fprintf(stderr, "%s\n", line);
 }

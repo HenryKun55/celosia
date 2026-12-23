@@ -1,0 +1,9 @@
+# Round NB19's functions without their generated body (docs/decomp_nb19.md), as docs/nb11_removed.txt .. nb18_removed.txt: their slot's
+# hand native (game/overrides) never runs the recompiled code any more, their lifted copies are deleted. tools/co1_reach.py (remade():
+# 'gone'), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x0142da48 execPointListSort gone
+0x0115d170 sheetMgrResolve gone
+0x010f4fb8 manager_sub_010F4FB8 gone
+0x010f3cf0 manager_sub_010F3CF0 gone
+0x001c6550 isysAddGroupWithLinkParam gone
+0x001c9a40 isysWakeupSubThread gone

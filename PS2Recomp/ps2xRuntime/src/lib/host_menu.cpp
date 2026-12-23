@@ -2,6 +2,7 @@
 #include "runtime/ps2_diag.h"
 #include "runtime/native_recorder.h"
 #include "runtime/native_tuning.h"
+#include "runtime/port_version.h"
 
 #include "raylib.h"
 
@@ -9,6 +10,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -19,6 +21,10 @@
 #endif
 
 #if defined(__vita__)
+#include "../../platform/vita/update/vita_update.h" // round UP1
+#if defined(PS2X_VITA_SDL2_SHIM)
+#include "../../platform/vita/update/boot_splash.h" // round AS1: the update notes hold the controls
+#endif
 // Round A3 (ps2_vita_runtime.cpp): the CPU at 500 MHz through the K2 module.
 extern "C" int ps2x_cpu500_set(int on);
 extern "C" int ps2x_cpu500_state();
@@ -37,6 +43,7 @@ namespace
     bool g_help = false;
     bool g_quit = false;
     bool g_quitArmed = false; // "Quit game" needs a second Cross
+    bool g_install = false, g_installArmed = false; // round UP1: the downloaded update is installed as the game quits
     bool g_holdBlock = false; // a button pressed in the menu is still held
     int g_tab = 0, g_item = 0;
     double g_lastSelect = -1.0;
@@ -47,6 +54,7 @@ namespace
     const char *kSettingsPath = "celosia_settings.cfg";
 #endif
     constexpr double kDoubleTapSeconds = 0.35;
+    constexpr int kUpdateDelaySeconds = 25; // round UP1: the logos and the title menu loaded by then
 
     // An item set by its variable at start (env / env.txt) is not the
     // player's choice: save() keeps the file's own value for it (or leaves it
@@ -112,7 +120,6 @@ namespace
             {"Renderer", "Gráficos"},
             {"Quality", "Qualidade"},
             {"Graphics", "Gráficos"},
-            {"Frame rate", "Quadros"},
             {"Debug", "Depuração"},
             {"Exact transparency", "Transparências precisas"},
             {"Show FPS", "Mostrar FPS"},
@@ -150,10 +157,59 @@ namespace
             {"Language of this menu. Automatic follows the system language.",
              "Idioma deste menu. Automático segue o idioma do sistema."},
             {"Closes the game. Unsaved progress is lost.", "Fecha o jogo. O progresso não salvo é perdido."},
-            {"Shadow of the Colossus, recompiled to run natively.", "Shadow of the Colossus, recompilado para rodar nativamente."},
-            {"celosia - port by HenryKun55", "celosia - port por HenryKun55"},
-            {"Shadow of the Colossus (c) Sony Interactive Entertainment.", "Shadow of the Colossus (c) Sony Interactive Entertainment."},
-            {"Built on PS2Recomp. Thanks to the sotc-pc project.", "Feito sobre o PS2Recomp. Obrigado ao projeto sotc-pc."},
+            // Round UP1: About, and the updater's texts (VitaUpdate_Error's sentences are keys here too).
+            {"port by HenryKun55, made with love", "port por HenryKun55, feito com carinho"},
+            {"Free software (GPL v3): github.com/HenryKun55/celosia", "Software livre (GPL v3): github.com/HenryKun55/celosia"},
+            {"Not affiliated with Sony. Needs your own copy of the game.", "Sem ligação com a Sony. Precisa da sua própria cópia do jogo."},
+            {"Uses code from PS2Recomp (GPL v3). Thanks to the sotc-pc project.", "Usa código do PS2Recomp (GPL v3). Obrigado ao projeto sotc-pc."},
+            {"Update", "Atualização"},
+            {"Look for updates", "Buscar atualizações"},
+            {"Looks for a newer version of the port on GitHub, once each time the game starts. The game never waits for it.",
+             "Procura uma versão nova do port no GitHub, uma vez a cada início. O jogo nunca espera por isso."},
+            {"X: looks for a newer version of the port. A new one is downloaded, checked and installed over this one; "
+             "your saves, settings and game files stay as they are.",
+             "X: procura uma versão nova do port. A versão nova é baixada, conferida e instalada por cima desta; "
+             "seus saves, ajustes e arquivos do jogo ficam como estão."},
+            {"X: check now", "X: buscar agora"},
+            {"Checking...", "Buscando..."},
+            {"This is the latest version", "Esta é a versão mais nova"},
+            {"No release yet", "Ainda não há versão publicada"},
+            {"X: install and restart", "X: instalar e reiniciar"},
+            {"Save first! X again: install", "Salve antes! X de novo: instalar"},
+            {"Failed. X: try again", "Falhou. X: tentar de novo"},
+            {"Needs Unsafe Homebrew", "Precisa de Unsafe Homebrew"},
+            {"Updates need \"Enable Unsafe Homebrew\" in Settings > HENkaku Settings.",
+             "Atualizar precisa de \"Enable Unsafe Homebrew\" em Configurações > HENkaku Settings."},
+            {"The Vita's network could not start.", "A rede do Vita não pôde iniciar."},
+            {"The Vita is not connected to Wi-Fi.", "O Vita não está conectado ao Wi-Fi."},
+            {"Out of memory.", "Memória insuficiente."},
+            {"Could not find GitHub: check that the Wi-Fi has internet access.", "GitHub não encontrado: veja se o Wi-Fi tem internet."},
+            {"Could not connect to GitHub.", "Não foi possível conectar ao GitHub."},
+            {"GitHub did not answer in time. Try again.", "O GitHub não respondeu a tempo. Tente de novo."},
+            {"The secure connection was refused. Check that the Vita's date and time are right.",
+             "A conexão segura foi recusada. Veja se a data e a hora do Vita estão certas."},
+            {"GitHub's certificate could not be verified.", "O certificado do GitHub não pôde ser verificado."},
+            {"The game's certificate list (cacert.pem) is missing or damaged: reinstall the .vpk.",
+             "A lista de certificados do jogo (cacert.pem) falta ou está danificada: reinstale o .vpk."},
+            {"The secure connection to GitHub failed.", "A conexão segura com o GitHub falhou."},
+            {"The connection dropped while downloading. Nothing was changed.", "A conexão caiu durante o download. Nada foi alterado."},
+            {"Could not write the download to the memory card.", "Não foi possível gravar o download no cartão."},
+            {"Download cancelled.", "Download cancelado."},
+            {"The connection to GitHub failed.", "A conexão com o GitHub falhou."},
+            {"GitHub is limiting update checks from this network for a while. Try again later.",
+             "O GitHub está limitando buscas desta rede por um tempo. Tente mais tarde."},
+            {"GitHub answered with an error. Try again later.", "O GitHub respondeu com erro. Tente mais tarde."},
+            {"GitHub's answer could not be read.", "A resposta do GitHub não pôde ser lida."},
+            {"The latest release has no file for the Vita.", "A versão mais nova não tem arquivo para o Vita."},
+            {"The new version cannot be checked for damage, so it was not downloaded.",
+             "Não dá para conferir se a versão nova está inteira, então ela não foi baixada."},
+            {"There is not enough free space on the memory card.", "Não há espaço livre suficiente no cartão."},
+            {"The download arrived damaged and was thrown away. Nothing was changed.", "O download chegou danificado e foi descartado. Nada foi alterado."},
+            {"The installer could not start. Enable Unsafe Homebrew in Settings > HENkaku Settings and try again.",
+             "O instalador não pôde iniciar. Ative o Unsafe Homebrew em Configurações > HENkaku Settings e tente de novo."},
+            {"The installer found nothing to install.", "O instalador não achou nada para instalar."},
+            {"The installer could not unpack the new version.", "O instalador não conseguiu descompactar a versão nova."},
+            {"The new version could not be installed.", "A versão nova não pôde ser instalada."},
         };
         for (const auto &t : kTexts)
             if (std::strcmp(t.en, en) == 0)
@@ -172,6 +228,8 @@ namespace
         kLanguage,
         kQuit,
         kCpu500,
+        kUpdateCheck, // round UP1
+        kUpdate,
     };
 
     struct Item
@@ -205,24 +263,31 @@ namespace
         {kCpu500, "CPU at 500 MHz",
          "Runs the Vita's CPU at 500 MHz instead of 444 (the game's own kernel module; needs HENkaku / taiHEN). "
          "A few more frames per second; more battery use and heat. If the console refuses, the CPU stays at 444 MHz."},
+#if defined(__vita__)
+        {kUpdateCheck, "Look for updates",
+         "Looks for a newer version of the port on GitHub, once each time the game starts. The game never waits for it."},
+        {kUpdate, "Update",
+         "X: looks for a newer version of the port. A new one is downloaded, checked and installed over this one; "
+         "your saves, settings and game files stay as they are."},
+#endif
         {kQuit, "Quit game", "Closes the game. Unsaved progress is lost."},
     };
-    // The Graphics, Frame rate and Debug tabs list native_renderer::tuningItems()
+    // The Graphics and Debug tabs list native_renderer::tuningItems()
     // (the same list as the Mac's F10 panel), each with a last "Defaults" row:
     // Graphics (round 124; the Quality tab before) the preset, then every
     // item it sets in its group (TuningItem::group) under a heading row;
-    // Debug what to draw at all, the layers; Frame rate the rest.
-    constexpr int kQualityTab = 1, kRendererTab = 2, kDebugTab = 3;
+    // Debug what to draw at all, the layers. (Round IN1: the Frame rate tab is
+    // gone with its two items, Steady 20 and the 30 fps cap: no cap of any kind.)
+    constexpr int kQualityTab = 1, kDebugTab = 2;
     const Tab kTabs[] = {
         {"Video", kVideoItems, 3},
         {"Graphics", nullptr, -1},
-        {"Frame rate", nullptr, -1},
         {"Debug", nullptr, -1},
         {"Sound", kSoundItems, 1},
-        {"System", kSystemItems, 3},
+        {"System", kSystemItems, static_cast<int>(sizeof(kSystemItems) / sizeof(kSystemItems[0]))},
         {"About", nullptr, 0},
     };
-    constexpr int kTabCount = 7;
+    constexpr int kTabCount = 6;
     int g_tabNow = 0; // the tab the renderer helpers below list
 
     // Round 124: a heading row of the Graphics tab is -kHeading - group.
@@ -231,10 +296,10 @@ namespace
     const char *groupName(int group)
     {
         static const char *en[] = {"", "", "Resolution & filtering", "Lighting & post", "Shadows", "Fog", "Effects & particles", "Distance & detail",
-                                   "Performance cuts (not in any preset)"};
+                                   "Performance cuts (not in any preset)", "GPU cuts (change the picture a little)"};
         static const char *pt[] = {"", "", "Resolução e filtro", "Luz e pós-processamento", "Sombras", "Névoa", "Efeitos e partículas", "Distância e detalhe",
-                                   "Cortes de desempenho (fora das predefinições)"};
-        group = std::clamp(group, 0, 8);
+                                   "Cortes de desempenho (fora das predefinições)", "Cortes de GPU (mudam um pouco a imagem)"};
+        group = std::clamp(group, 0, 9);
         return portuguese() ? pt[group] : en[group];
     }
     const char *groupHelp(int group)
@@ -242,6 +307,9 @@ namespace
         if (group == 8)
             return portuguese() ? "Cortes que mudam o ritmo da câmera ou das poses distantes: nenhuma predefinição liga estes; cada um só à mão."
                                 : "Cuts that change the camera's or distant poses' timing: no preset turns these on; each only by hand.";
+        if (group == 9) // (round GX3)
+            return portuguese() ? "Cortes que poupam GPU nas lutas com colossos e mudam um pouco a imagem: nenhuma predefinição liga estes; compare cada um ligado e desligado."
+                                : "Cuts that save GPU time in the colossus fights and change the picture a little: no preset turns these on; compare each on and off.";
         return portuguese() ? "Itens que a predefinição gráfica ajusta. Todos valem na hora (nenhum precisa reiniciar)."
                             : "Items the graphics preset sets. All apply at once (none needs a restart).";
     }
@@ -257,7 +325,7 @@ namespace
                 if (!items[i].quality)
                     (items[i].debug ? dbg : normal).push_back(i);
             // The Graphics tab by group, a heading before each (the preset alone first).
-            for (int group = 1; group <= 8; ++group)
+            for (int group = 1; group <= 9; ++group)
             {
                 bool any = false;
                 for (int i = 0; i < static_cast<int>(items.size()); ++i)
@@ -270,13 +338,13 @@ namespace
                     }
             }
             for (int i = 0; i < static_cast<int>(items.size()); ++i)
-                if (items[i].quality && (items[i].group < 1 || items[i].group > 8))
+                if (items[i].quality && (items[i].group < 1 || items[i].group > 9))
                     quality.push_back(i);
         }
         return tab == kDebugTab ? dbg : (tab == kQualityTab ? quality : normal);
     }
 
-    bool isTuningTab(int tab) { return tab == kQualityTab || tab == kRendererTab || tab == kDebugTab; }
+    bool isTuningTab(int tab) { return tab == kQualityTab || tab == kDebugTab; }
 
     int itemCount(int tab)
     {
@@ -338,6 +406,47 @@ namespace
         return v;
     }
 
+    // Round UP1: the updater as the System tab shows it.
+    std::string updateText()
+    {
+#if defined(__vita__)
+        const bool pt = portuguese();
+        switch (VitaUpdate_State())
+        {
+        case VU_IDLE: return T("X: check now");
+        case VU_CHECKING: return T("Checking...");
+        case VU_UPTODATE: return T("This is the latest version");
+        case VU_NORELEASE: return T("No release yet");
+        case VU_AVAILABLE:
+            if (!VitaUpdate_CanInstall())
+                return T("Needs Unsafe Homebrew");
+            return std::string(pt ? "X: baixar a " : "X: download ") + VitaUpdate_NewVersion();
+        case VU_DOWNLOADING:
+        {
+            long long done = 0, total = 0;
+            VitaUpdate_Progress(&done, &total);
+            return std::string(pt ? "Baixando " : "Downloading ") + std::to_string(total > 0 ? static_cast<int>(done * 100 / total) : 0) +
+                   (pt ? "%  (X: cancelar)" : "%  (X: cancel)");
+        }
+        case VU_READY: return T(g_installArmed ? "Save first! X again: install" : "X: install and restart");
+        case VU_ERROR: return T("Failed. X: try again");
+        }
+#endif
+        return "";
+    }
+
+    // The update row's help: what went wrong, when something did.
+    const char *itemHelp(const Item &item)
+    {
+#if defined(__vita__)
+        if (item.id == kUpdate && VitaUpdate_State() == VU_ERROR)
+            return T(VitaUpdate_Error()); // (the technical part is in update.log)
+        if (item.id == kUpdate && VitaUpdate_State() == VU_AVAILABLE && !VitaUpdate_CanInstall())
+            return T("Updates need \"Enable Unsafe Homebrew\" in Settings > HENkaku Settings.");
+#endif
+        return T(item.help);
+    }
+
     std::string valueText(ItemId id)
     {
         switch (id)
@@ -360,6 +469,8 @@ namespace
             return T(langs[std::clamp(g_settings.language.load(), 0, 2)]);
         }
         case kQuit: return g_quitArmed ? T("Press X again to quit") : "";
+        case kUpdateCheck: return T(g_settings.updateCheck ? "On" : "Off");
+        case kUpdate: return updateText();
         case kCpu500: return T(!g_settings.cpu500 ? "Off" : ps2x_cpu500_state() > 0 ? "On" : "On (refused: 444 MHz)");
         }
         return "";
@@ -381,12 +492,21 @@ namespace
 
     void save()
     {
-        FILE *f = std::fopen(kSettingsPath, "w");
+        const native_renderer::AbUserView player; // round GP2: the player's values, never an A/B's
+        // Round M8: fopen("w") over the old file did not truncate it in
+        // Vita3K (a shorter save kept the old file's tail). The settings are
+        // written to a new file that then replaces the old one; the Vita's
+        // rename refuses an existing target, so the old one goes first there
+        // (load() takes the new file if a save stopped between the two).
+        const std::string tmpPath = std::string(kSettingsPath) + ".new";
+        std::remove(tmpPath.c_str());
+        FILE *f = std::fopen(tmpPath.c_str(), "w");
         if (!f)
             return;
         std::fprintf(f, "settings_version=39\n");
         std::fprintf(f, "exact_alpha=%d\nshow_fps=%d\nscreen=%d\nvolume=%d\nlanguage=%d\n", g_settings.exactAlpha ? 1 : 0,
                      g_settings.showFps ? 1 : 0, g_settings.screenMode.load(), g_settings.volume.load(), g_settings.language.load());
+        std::fprintf(f, "update_check=%d\n", g_settings.updateCheck ? 1 : 0); // round UP1
         if (!g_cpu500FromEnv || g_cpu500Changed) // round A3
             std::fprintf(f, "cpu500=%d\n", g_settings.cpu500 ? 1 : 0);
         else if (const KeptValue *file = findKept(g_fileValues, "cpu500"))
@@ -396,21 +516,10 @@ namespace
             if (item.action)
                 continue; // (the Debug group's "Mark": nothing to keep)
             double value = itemValue(item);
-            // Round 77: under an A/B of the cuts (SOTC_AB_FLAG with a sac*
-            // name) the sac_* values are the rotation's, not the player's:
-            // the file's own value kept (or the key left out).
-            static const bool abCuts = ps2_diag::env("SOTC_AB_FLAG") && std::strstr(ps2_diag::env("SOTC_AB_FLAG"), "sac");
-            // Round 124: the same under the presets' rotation (gfx124preset)
-            // for the preset and every item it sets.
-            static const bool abGfx = ps2_diag::env("SOTC_AB_FLAG") && std::strstr(ps2_diag::env("SOTC_AB_FLAG"), "gfx124preset");
-            if ((abCuts && !std::strncmp(item.key, "sac_", 4)) || (abGfx && (item.inPreset || item.number == &native_renderer::Tuning::preset)))
-            {
-                const KeptValue *file = findKept(g_fileValues, item.key);
-                if (!file)
-                    continue;
-                value = file->value;
-            }
-            else if (native_renderer::tuningFromEnv(item))
+            // (Rounds 77 and 124 kept the file's own sac_* / preset values
+            // under an A/B of them here; round GP2's AbUserView above shows
+            // the player's values of every switch an A/B holds instead.)
+            if (native_renderer::tuningFromEnv(item))
             {
                 // Set by its variable at start: saved only once changed here.
                 const KeptValue *start = findKept(g_startValues, item.key);
@@ -424,7 +533,13 @@ namespace
             }
             std::fprintf(f, "%s=%g\n", item.key, value);
         }
-        std::fclose(f);
+        if (std::fclose(f) != 0)
+            return;
+        if (std::rename(tmpPath.c_str(), kSettingsPath) != 0)
+        {
+            std::remove(kSettingsPath);
+            std::rename(tmpPath.c_str(), kSettingsPath);
+        }
     }
 
     // Changes an item by +1/-1 (Cross and right = +1).
@@ -437,6 +552,36 @@ namespace
         case kScreen: g_settings.screenMode = (g_settings.screenMode + 3 + dir) % 3; break;
         case kVolume: g_settings.volume = std::clamp(g_settings.volume + dir, 0, 10); break;
         case kLanguage: g_settings.language = (g_settings.language + 3 + dir) % 3; break;
+        case kUpdateCheck: g_settings.updateCheck = !g_settings.updateCheck; break;
+        case kUpdate:
+#if defined(__vita__)
+            if (dir <= 0)
+                return;
+            switch (VitaUpdate_State())
+            {
+            case VU_IDLE:
+            case VU_UPTODATE:
+            case VU_NORELEASE: VitaUpdate_Check(); break;
+            case VU_AVAILABLE:
+                if (VitaUpdate_CanInstall())
+                    VitaUpdate_Download();
+                break;
+            case VU_DOWNLOADING: VitaUpdate_Cancel(); break;
+            case VU_READY:
+                if (g_installArmed)
+                    g_install = g_quit = true; // the same way out as "Quit game"; main() starts the installer last
+                g_installArmed = true;
+                break;
+            case VU_ERROR:
+                if (VitaUpdate_NewVersion()[0])
+                    VitaUpdate_Download(); // (does nothing without a release to download)
+                if (VitaUpdate_State() == VU_ERROR)
+                    VitaUpdate_Check();
+                break;
+            case VU_CHECKING: break;
+            }
+#endif
+            return;
         case kCpu500:
             g_settings.cpu500 = !g_settings.cpu500;
             g_cpu500Changed = true;
@@ -596,6 +741,14 @@ static void loadFile()
     g_fileValues.clear();
     FILE *f = std::fopen(kSettingsPath, "r");
     if (!f)
+    {
+        // Round M8: a save that stopped after removing the old file and
+        // before the rename left only the new one (save()).
+        const std::string tmpPath = std::string(kSettingsPath) + ".new";
+        if (std::rename(tmpPath.c_str(), kSettingsPath) == 0)
+            f = std::fopen(kSettingsPath, "r");
+    }
+    if (!f)
         return;
     char key[64];
     float number = 0.0f;
@@ -651,6 +804,7 @@ static void loadFile()
         else if (!std::strcmp(key, "volume")) g_settings.volume = std::clamp(value, 0, 10);
         else if (!std::strcmp(key, "language")) g_settings.language = std::clamp(value, 0, 2);
         else if (!std::strcmp(key, "cpu500")) g_settings.cpu500 = value != 0;
+        else if (!std::strcmp(key, "update_check")) g_settings.updateCheck = value != 0;
     }
     if (old) // (written as the file of this round on its next save)
         g_fileValues.erase(std::remove_if(g_fileValues.begin(), g_fileValues.end(), [](const KeptValue &k) { return k.key == "dbg_subsys_prof"; }),
@@ -684,11 +838,107 @@ void notice(const char *text, double seconds)
 
 bool isOpen() { return g_open; }
 bool quitRequested() { return g_quit; }
-bool inputBlocked() { return g_open || g_holdBlock; }
+bool installRequested() { return g_install; }
+bool inputBlocked()
+{
+#if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
+    if (boot_splash::blocksInput())
+        return true;
+#endif
+    return g_open || g_holdBlock;
+}
+
+namespace
+{
+    // Round UP1: the installer's report and a newer version found at start, each told once, in the notice line. The
+    // check itself is on its own thread (vita_update.c); this only reads its state.
+    void watchUpdates()
+    {
+#if defined(__vita__)
+        static bool started = false, told = false;
+        if (!started)
+        {
+            started = true;
+            char version[32], error[256], detail[400];
+            const int r = VitaUpdate_TakeInstallResult(version, sizeof(version), error, sizeof(error), detail, sizeof(detail));
+            if (r > 0)
+                notice((std::string(portuguese() ? "Atualizado para a versão " : "Updated to version ") + version).c_str(), 10.0);
+            else if (r < 0)
+                notice(T(error), 12.0);
+            if (g_settings.updateCheck)
+                VitaUpdate_CheckAtStart(kUpdateDelaySeconds);
+            char v[16];
+            if (VitaUpdate_TestValue("tab", v, sizeof(v))) // (tests, dev builds)
+            {
+                g_open = true;
+                g_tab = std::clamp(std::atoi(v), 0, kTabCount - 1);
+                g_item = VitaUpdate_TestValue("item", v, sizeof(v)) ? std::clamp(std::atoi(v), 0, std::max(itemCount(g_tab) - 1, 0)) : 0;
+            }
+        }
+        {
+            static char v[16];
+            static const bool testAuto = VitaUpdate_TestValue("auto", v, sizeof(v)) && std::atoi(v) != 0;
+            if (testAuto && VitaUpdate_State() == VU_AVAILABLE)
+                VitaUpdate_Download();
+            if (testAuto && VitaUpdate_State() == VU_READY)
+                g_install = g_quit = true;
+        }
+        if (!told && VitaUpdate_State() == VU_AVAILABLE)
+        {
+            told = true;
+            notice(((portuguese() ? "Versão " : "Version ") + std::string(VitaUpdate_NewVersion()) +
+                    (portuguese() ? " disponível: Select duas vezes, aba Sistema" : " is available: Select twice, System tab"))
+                       .c_str(),
+                   12.0);
+        }
+        if (!g_open)
+            g_installArmed = false;
+#endif
+    }
+}
 
 void update()
 {
+    // Round GP2: while the menu is open it reads and changes the player's
+    // values, never those an A/B (SOTC_AB_FLAG) holds for its windows.
+    std::unique_ptr<native_renderer::AbUserView> player;
+    if (g_open)
+        player = std::make_unique<native_renderer::AbUserView>();
+    // SOTC_AB_SAVE_TEST=<n> (debugging, round GP2): from the n-th menu update
+    // (one a frame), at the first one where the particles are off (an A/B
+    // window of `ptcl`): what the A/B holds, then settings.cfg saved and its
+    // particles / preset lines read back ([abtest] lines): the file should
+    // keep the player's particles=1.
+    if (const char *e = ps2_diag::env("SOTC_AB_SAVE_TEST"))
+    {
+        static long calls = 0;
+        static bool fired = false;
+        if (++calls >= std::atol(e) && !fired && !native_renderer::tuning().particles)
+        {
+            fired = true;
+            const native_renderer::Tuning live = native_renderer::tuning(), user = native_renderer::abUserTuning();
+            std::fprintf(stderr, "[abtest] update %ld: live particles %d preset shown %s | player's particles %d preset %s\n", calls, live.particles ? 1 : 0,
+                         native_renderer::presetName(native_renderer::matchingPreset(live)), user.particles ? 1 : 0,
+                         native_renderer::presetName(native_renderer::matchingPreset(user)));
+            {
+                const native_renderer::AbUserView view;
+                std::fprintf(stderr, "[abtest] in the menu's view: particles %d, preset shown %s\n", native_renderer::tuning().particles ? 1 : 0,
+                             native_renderer::presetName(native_renderer::matchingPreset(native_renderer::tuning())));
+            }
+            save();
+            std::fprintf(stderr, "[abtest] after the save: live particles %d\n", native_renderer::tuning().particles ? 1 : 0);
+            if (FILE *f = std::fopen(kSettingsPath, "r"))
+            {
+                char line[128];
+                while (std::fgets(line, sizeof line, f))
+                    if (!std::strncmp(line, "particles=", 10) || !std::strncmp(line, "gfx_preset=", 11))
+                        std::fprintf(stderr, "[abtest] settings.cfg: %s", line);
+                std::fclose(f);
+            }
+        }
+    }
     readButtons();
+    watchUpdates();
     if (g_holdBlock && !anyDown())
         g_holdBlock = false;
 
@@ -741,6 +991,7 @@ void update()
     {
         g_item = (g_item + (pressed(kDown) ? 1 : count - 1)) % count;
         g_quitArmed = false;
+        g_installArmed = false;
         // Round 124: over the Graphics tab's headings.
         g_tabNow = g_tab;
         for (int guard = 0; isTuningTab(g_tab) && isHeading(tuningIndex(g_item)) && guard < count; ++guard)
@@ -783,7 +1034,7 @@ void update()
     const ItemId id = tab.items[g_item].id;
     if (pressed(kCross) || pressed(kRight))
         change(id, +1);
-    else if (pressed(kLeft) && id != kQuit)
+    else if (pressed(kLeft) && id != kQuit && id != kUpdate)
         change(id, -1);
     if (pressed(kTriangle))
         g_help = true;
@@ -871,6 +1122,7 @@ void draw(int screenWidth, int screenHeight)
 {
     if (!g_open)
         return;
+    const native_renderer::AbUserView player; // round GP2 (see update)
     const int size = std::max(10, screenHeight / 27 / 2 * 2); // ~20 px on the Vita
     const int small = std::max(10, size * 4 / 5);
     const int pad = size;
@@ -922,20 +1174,27 @@ void draw(int screenWidth, int screenHeight)
     if (g_help && itemCount(g_tab) > 0)
     {
         DrawText(renderer ? rendererLabel(g_item) : T(tab.items[g_item].label), boxX + pad, listY, size, accent);
-        drawWrapped(renderer ? rendererHelp(g_item) : T(tab.items[g_item].help), boxX + pad, listY + size * 2, boxW - 2 * pad, small, text, small / 2);
+        drawWrapped(renderer ? rendererHelp(g_item) : itemHelp(tab.items[g_item]), boxX + pad, listY + size * 2, boxW - 2 * pad, small, text, small / 2);
         DrawText(T("Triangle / O: back"), boxX + pad, boxY + boxH - size * 3 / 2, small, dim);
         return;
     }
     if (itemCount(g_tab) == 0)
     {
         int y = listY;
-        for (const char *l : {"Shadow of the Colossus, recompiled to run natively.", "celosia - port by HenryKun55", "",
-                              "Shadow of the Colossus (c) Sony Interactive Entertainment.",
-                              "Built on PS2Recomp. Thanks to the sotc-pc project."})
+        // Round UP1: the port's name, version and author; what it is built with, small, at the end.
+        DrawText("Shadow of the Colossus", boxX + pad, y, size * 3 / 2, text);
+        y += size * 2;
+        DrawText((std::string(portuguese() ? "versão " : "version ") + ps2xPortVersionFull()).c_str(), boxX + pad, y, size, accent);
+        y += size * 3 / 2;
+        DrawText(T("port by HenryKun55, made with love"), boxX + pad, y, size, text);
+        y += size * 5 / 2;
+        for (const char *l : {"Shadow of the Colossus (c) Sony Interactive Entertainment.", "Not affiliated with Sony. Needs your own copy of the game.",
+                              "Free software (GPL v3): github.com/HenryKun55/celosia"})
         {
-            DrawText(T(l), boxX + pad, y, small, *l ? text : dim);
+            DrawText(T(l), boxX + pad, y, small, text);
             y += small * 3 / 2;
         }
+        DrawText(T("Uses code from PS2Recomp (GPL v3). Thanks to the sotc-pc project."), boxX + pad, y + small / 2, small, dim);
     }
     else
     {
@@ -965,7 +1224,7 @@ void draw(int screenWidth, int screenHeight)
             DrawText("v", boxX + boxW - pad, listY + (rows - 1) * size * 3 / 2, small, dim);
         DrawRectangle(boxX + pad, helpY - size / 2, boxW - 2 * pad, 1, line);
         // The help in the space above the controls line, smaller when long.
-        const char *help = renderer ? rendererHelp(g_item) : T(tab.items[g_item].help);
+        const char *help = renderer ? rendererHelp(g_item) : itemHelp(tab.items[g_item]);
         const int helpRoom = boxY + boxH - size * 3 / 2 - helpY;
         int helpSize = small;
         while (helpSize > 10 && drawWrapped(help, 0, 0, boxW - 2 * pad, helpSize, dim, helpSize / 3, false) * (helpSize + helpSize / 3) > helpRoom)

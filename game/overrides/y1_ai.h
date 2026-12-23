@@ -1,6 +1,6 @@
 // Round Y1 (SOTC_Y1=1, off by default; docs/decomp_y1.md): the small animals' AI library as typed native C++ (y1_ai.cpp:
 // the switch, the counts; y1_steer.cpp, y1_move.cpp, y1_step.cpp: the functions). The old natives
-// (decomp_hot43i::steer, decomp_hot44c::animalMove, decomp_hot43d::animalStep) hand over at their entry.
+// (animal_steer::steer (NB35), animal_move::move (NB36)) hand over at their entry. animalStep is host C++ since NB40 (animal_step.cpp).
 #pragma once
 
 #include "ps2_runtime.h"
@@ -13,7 +13,6 @@ namespace y1ai
     {
         kSteer,
         kMove,
-        kStep,
         kFnCount
     };
     using Body = void (*)(uint8_t *, R5900Context *, PS2Runtime *);
@@ -35,5 +34,4 @@ namespace y1ai
     // The functions (each returns false without touching anything when its entry test fails: the old native runs).
     bool steer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     bool animalMove(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    bool animalStep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }

@@ -10,7 +10,6 @@
 //   normalised locals class +0x2E8                  the next frame's node interpolation, IK
 //   layout outputs    +0x164 / +0x15C / +0x16C / +0x170   collision, the past geometry, the display walk
 //   skinning matrices +0x160                        dispSkinned (the palette), body shadows
-//   motion keys       the call's out buffer         node interpolation, IK, root fitting
 //
 // [t2] lines (SOTC_T2_LOG=<frames>) report calls and declines.
 #include "t2_chara.h"
@@ -37,7 +36,6 @@ namespace t2
         signed char g_on = -1;
     }
     uint64_t g_logEvery = 0;
-    uint32_t g_clipBudget = 4u << 20;
 
     __attribute__((cold, noinline)) void init()
     {
@@ -45,10 +43,7 @@ namespace t2
         g_on = (e && e[0] == '0') ? 0 : 1; // on with no env; SOTC_T2=0 the kill switch (every build)
         if (const char *l = ps2_diag::env("SOTC_T2_LOG"))
             g_logEvery = std::strtoull(l, nullptr, 10);
-        if (const char *k = ps2_diag::env("SOTC_T2_CLIP_KB"))
-            g_clipBudget = static_cast<uint32_t>(std::strtoul(k, nullptr, 10)) << 10;
-        std::fprintf(stderr, "[t2] on %d log %llu clip budget %u KB\n", g_on, (unsigned long long)g_logEvery,
-                     static_cast<unsigned>(g_clipBudget >> 10));
+        std::fprintf(stderr, "[t2] on %d log %llu\n", g_on, (unsigned long long)g_logEvery);
     }
     bool on()
     {
@@ -90,17 +85,16 @@ namespace t2b
         kPose,
         kLayout,
         kSkin,
-        kKeys,
         kPalette,
         kParts
     };
-    const char *const kPartName[kParts] = {"pose", "layout", "skin", "keys", "palette"};
+    const char *const kPartName[kParts] = {"pose", "layout", "skin", "palette"};
     struct Stat
     {
         uint64_t calls = 0, declined = 0, items = 0;
     };
     Stat g_st[kParts];
-    uint64_t g_skelMade = 0, g_skelValidated = 0, g_skelStale = 0, g_clipMade = 0, g_clipValidated = 0, g_clipStale = 0, g_clipEvicted = 0;
+    uint64_t g_skelMade = 0, g_skelValidated = 0, g_skelStale = 0;
     uint64_t g_charMade = 0, g_bindMade = 0, g_bindStale = 0, g_scaledFromHost = 0, g_scaledGathered = 0;
     uint64_t g_lastLog = 0, g_frame = ~0ull;
 
@@ -115,10 +109,9 @@ namespace t2b
                                g_st[p].declined / nf);
             g_st[p] = Stat{};
         }
-        std::fprintf(stderr, "%s; skel made %llu validated %llu stale %llu; clips made %llu validated %llu stale %llu evicted %llu; chars %llu; "
+        std::fprintf(stderr, "%s; skel made %llu validated %llu stale %llu; chars %llu; "
                              "invBind made %llu stale %llu; scaled host %llu gathered %llu\n",
-                     b, (unsigned long long)g_skelMade, (unsigned long long)g_skelValidated, (unsigned long long)g_skelStale, (unsigned long long)g_clipMade,
-                     (unsigned long long)g_clipValidated, (unsigned long long)g_clipStale, (unsigned long long)g_clipEvicted, (unsigned long long)g_charMade,
+                     b, (unsigned long long)g_skelMade, (unsigned long long)g_skelValidated, (unsigned long long)g_skelStale, (unsigned long long)g_charMade,
                      (unsigned long long)g_bindMade, (unsigned long long)g_bindStale, (unsigned long long)g_scaledFromHost,
                      (unsigned long long)g_scaledGathered);
         g_lastLog = fr;
@@ -503,37 +496,29 @@ namespace t2b
         CharEntry *ce = charFor(o, count);
         Character &c = ce->c;
         ce->matsAt = bones;
-        // inputs
+        // Round PERF3 (docs/perf3.md): no copies in or out. The inputs are read where they are (the pose's matrices, the locals,
+        // the old inverses: guest RAM) and the outputs written where they go (the guest's inverse, scaled, 0x40 and 0x80
+        // buffers); only `scaled` is also kept on the host (skin and the cloth pins read it), stored in the same pass. Every
+        // range was checked apart from every other above, so no output can change an input while the layout runs: the same
+        // bytes in the same buffers as the old copy in, layout, copy out. (The host mats / bind / inv / out40 / out80 arrays
+        // were read by nothing else.)
+        const auto gf = [ram](uint32_t a) { return reinterpret_cast<float *>(at(ram, a)); };
         LayoutIn in;
         in.count = count;
         in.flags = f;
-        std::memcpy(c.mats, at(ram, bones), bytes);
-        in.bones = c.mats;
-        if (m40 || m80)
-            std::memcpy(c.bind, at(ram, local), bytes);
-        in.bind = c.bind;
-        if (m80 && !i10)
-            std::memcpy(c.inv, at(ram, inv), bytes);
-        in.invIn = c.inv;
+        in.bones = gf(bones);
+        in.bind = m40 || m80 ? gf(local) : c.bind;
+        in.invIn = m80 && !i10 ? gf(inv) : c.inv;
         gatherQ(ram, o + 0x90u, in.scale);
         gatherQ(ram, o + 0xB0u, in.b);
         gatherQ(ram, o + 0xA0u, in.a);
-        LayoutOut out{c.inv, c.scaled, c.out40, c.out80};
+        LayoutOut out{i10 ? gf(inv) : c.inv, c.scaled, m40 ? gf(out40) : c.out40, m80 ? gf(out80) : c.out80};
+        if (s04)
+            out.scaled2 = gf(scaled);
         t2::layout(in, out);
         ++st.calls;
         st.items += static_cast<uint64_t>(count);
         v0 = m80 ? static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(sp1 + 0xE0u))) : 0u;
-        // publish
-        if (i10)
-            std::memcpy(at(ram, inv), c.inv, bytes);
-        if (s04)
-        {
-            std::memcpy(at(ram, scaled), c.scaled, bytes);
-            if (m40)
-                std::memcpy(at(ram, out40), c.out40, bytes);
-            if (m80)
-                std::memcpy(at(ram, out80), c.out80, bytes);
-        }
         c.scaledFresh = s04;
         c.scaledValid = s04;
         ce->scaledAt = s04 ? scaled : 0u;
@@ -593,300 +578,10 @@ namespace t2b
             ce->bindCount = count;
             ++g_bindMade;
         }
-        t2::skin(c.scaled, c.invBind, c.skin, count);
+        // (PERF3: the products written straight into the guest's buffer, apart from a and b: no host copy and copy out)
+        t2::skin(c.scaled, c.invBind, reinterpret_cast<float *>(at(ram, out)), count);
         ++st.calls;
         st.items += static_cast<uint64_t>(count);
-        std::memcpy(at(ram, out), c.skin, bytes);
         return true;
-    }
-
-    // ---- motion clips: converted once, validated once a game frame -----------------------------------------------
-    // Curve kinds by the jump-table targets (0x1193230 + 4 x format; the targets as relocated at load).
-    constexpr uint32_t kCurveTable = 0x01193230u;
-    struct ClipEntry
-    {
-        uint32_t res = 0, formats = 0, chans = 0;
-        int n = 0;
-        int16_t frames = 0;
-        uint64_t checked = ~0ull, used = 0;
-        uint32_t bytes = 0;
-        MotionClip clip;
-        void *block = nullptr;      // the host block: channels, keys, the guest words compared each frame
-        uint8_t *fmt = nullptr;     // n format bytes as read
-        uint32_t *chanAt = nullptr; // n channel pointers as read
-        uint8_t *rec = nullptr;     // n x 0x34: the channel record's 0x24 bytes + the qword at (chan & ~0xF)
-    };
-    constexpr int kClips = 160;
-    ClipEntry g_clip[kClips];
-    uint32_t g_clipBytes = 0;
-    uint32_t g_table[15];
-    uint64_t g_tableChecked = ~0ull;
-
-    void freeClip(ClipEntry &e)
-    {
-        if (e.block)
-        {
-            std::free(e.block);
-            g_clipBytes -= e.bytes;
-        }
-        e = ClipEntry{};
-    }
-    // The curve kind of a format (decodeKey's targets). False: a target the native does not know.
-    bool kindOf(uint32_t format, Channel &c)
-    {
-        const uint32_t target = format < 15u ? g_table[format] : 0x010AC700u;
-        switch (target)
-        {
-        case 0x010AD028u:
-            c.kind = Kind::kQword;
-            return true;
-        case 0x010AC700u:
-            c.kind = Kind::kUnit;
-            return true;
-        case 0x010AC978u:
-            c.kind = Kind::kPacked, c.s0 = 5, c.s1 = 14, c.s2 = 23, c.s3 = 1, c.l0 = 1, c.l1 = 2, c.l2 = 3, c.l3 = 0, c.sb = 31;
-            return true;
-        case 0x010ACAB0u:
-            c.kind = Kind::kPacked, c.s0 = 0, c.s1 = 14, c.s2 = 23, c.s3 = 10, c.l0 = 0, c.l1 = 2, c.l2 = 3, c.l3 = 1, c.sb = 22;
-            return true;
-        case 0x010ACBE8u:
-            c.kind = Kind::kPacked, c.s0 = 0, c.s1 = 9, c.s2 = 23, c.s3 = 19, c.l0 = 0, c.l1 = 1, c.l2 = 3, c.l3 = 2, c.sb = 13;
-            return true;
-        case 0x010ACD20u:
-            c.kind = Kind::kPacked, c.s0 = 0, c.s1 = 9, c.s2 = 18, c.s3 = 28, c.l0 = 0, c.l1 = 1, c.l2 = 2, c.l3 = 3, c.sb = 4;
-            return true;
-        case 0x010AC8A8u:
-            c.kind = Kind::kS16;
-            return true;
-        case 0x010ACFA0u:
-            c.kind = Kind::kAngle;
-            return true;
-        default:
-            return false;
-        }
-    }
-    // The clip from the guest's motion: each channel's kind, scales and key words copied into one host block.
-    bool convertClip(const uint8_t *ram, ClipEntry &e)
-    {
-        const int n = e.n;
-        const int frames = e.frames;
-        // sizes first
-        uint32_t keyBytes = 0;
-        for (int i = 0; i < n; ++i)
-        {
-            Channel c;
-            const uint32_t chan = rd32(ram, e.chans + static_cast<uint32_t>(i) * 4u);
-            if (!inRamB(chan & ~0xFu, 0x34u) || !kindOf(*at(ram, e.formats + static_cast<uint32_t>(i)), c))
-                return false;
-            if (c.kind == Kind::kPacked)
-                keyBytes += static_cast<uint32_t>(frames) * 4u;
-            else if (c.kind == Kind::kS16)
-                keyBytes += (static_cast<uint32_t>(frames) * 6u + 3u) & ~3u;
-            else if (c.kind == Kind::kAngle)
-                keyBytes += (static_cast<uint32_t>(frames) * 2u + 3u) & ~3u;
-        }
-        const uint32_t chBytes = static_cast<uint32_t>(n) * sizeof(Channel);
-        const uint32_t cmpBytes = static_cast<uint32_t>(n) * (1u + 4u + 0x34u);
-        const uint32_t total = chBytes + keyBytes + cmpBytes + 16u;
-        uint8_t *blk = static_cast<uint8_t *>(std::malloc(total));
-        if (!blk)
-            return false;
-        Channel *ch = reinterpret_cast<Channel *>(blk);
-        uint8_t *kp = blk + chBytes;
-        uint8_t *cp = kp + keyBytes;
-        e.fmt = cp;
-        e.chanAt = reinterpret_cast<uint32_t *>(cp + ((static_cast<uint32_t>(n) + 3u) & ~3u));
-        e.rec = reinterpret_cast<uint8_t *>(e.chanAt + n);
-        for (int i = 0; i < n; ++i)
-        {
-            Channel &c = *new (ch + i) Channel();
-            const uint8_t format = *at(ram, e.formats + static_cast<uint32_t>(i));
-            const uint32_t chan = rd32(ram, e.chans + static_cast<uint32_t>(i) * 4u);
-            e.fmt[i] = format;
-            e.chanAt[i] = chan;
-            std::memcpy(e.rec + i * 0x34, at(ram, chan), 0x24);
-            std::memcpy(e.rec + i * 0x34 + 0x24, at(ram, chan & ~0xFu), 16);
-            kindOf(format, c);
-            std::memcpy(c.c, at(ram, chan), 32);
-            std::memcpy(c.qword, at(ram, chan & ~0xFu), 16);
-            uint32_t src = 0, len = 0;
-            if (c.kind == Kind::kPacked)
-                src = rd32(ram, chan + 0x20u), len = static_cast<uint32_t>(frames) * 4u;
-            else if (c.kind == Kind::kS16)
-                src = rd32(ram, chan + 0x18u), len = static_cast<uint32_t>(frames) * 6u;
-            else if (c.kind == Kind::kAngle)
-            {
-                src = rd32(ram, chan + 0x14u), len = static_cast<uint32_t>(frames) * 2u;
-                // kAngle's floats: offset +0, scale +4, the axis +8..+0x10 (c[0..4] as read already)
-            }
-            if (len)
-            {
-                if (!inRamB(src, len))
-                {
-                    std::free(blk);
-                    return false;
-                }
-                std::memcpy(kp, at(ram, src), len);
-                c.keys = static_cast<uint32_t>(frames);
-                if (c.kind == Kind::kPacked)
-                    c.k32 = reinterpret_cast<const uint32_t *>(kp);
-                else
-                    c.k16 = reinterpret_cast<const int16_t *>(kp);
-                kp += (len + 3u) & ~3u;
-            }
-        }
-        e.block = blk;
-        e.bytes = total;
-        e.clip.channels = n;
-        e.clip.ch = ch;
-        g_clipBytes += total;
-        return true;
-    }
-    bool sameClip(const uint8_t *ram, const ClipEntry &e)
-    {
-        if (rd16(ram, e.res + 4u) != e.frames || std::memcmp(at(ram, e.formats), e.fmt, static_cast<size_t>(e.n)) != 0 ||
-            std::memcmp(at(ram, e.chans), e.chanAt, static_cast<size_t>(e.n) * 4u) != 0)
-            return false;
-        for (int i = 0; i < e.n; ++i)
-        {
-            const uint32_t chan = e.chanAt[i];
-            if (std::memcmp(at(ram, chan), e.rec + i * 0x34, 0x24) != 0 || std::memcmp(at(ram, chan & ~0xFu), e.rec + i * 0x34 + 0x24, 16) != 0)
-                return false;
-        }
-        return true;
-    }
-    const MotionClip *clipFor(const uint8_t *ram, uint32_t res, uint32_t formats, uint32_t chans, int n, uint64_t fr)
-    {
-        if (g_tableChecked != fr)
-        {
-            // the curve table (relocated at load): a change drops every clip
-            uint32_t now[15];
-            std::memcpy(now, at(ram, kCurveTable), sizeof now);
-            if (std::memcmp(now, g_table, sizeof now) != 0)
-            {
-                std::memcpy(g_table, now, sizeof now);
-                for (int i = 0; i < kClips; ++i)
-                    if (g_clip[i].res)
-                        freeClip(g_clip[i]);
-            }
-            g_tableChecked = fr;
-        }
-        ClipEntry *lru = &g_clip[0];
-        for (int i = 0; i < kClips; ++i)
-        {
-            ClipEntry &e = g_clip[i];
-            if (e.res == res && e.formats == formats && e.chans == chans && e.n >= n)
-            {
-                if (e.checked != fr)
-                {
-                    ++g_clipValidated;
-                    if (!sameClip(ram, e))
-                    {
-                        ++g_clipStale;
-                        freeClip(e);
-                        break; // made again below
-                    }
-                    e.checked = fr;
-                }
-                e.used = ++g_useTick;
-                return &e.clip;
-            }
-            if (e.used < lru->used)
-                lru = &e;
-        }
-        const int16_t frames = rd16(ram, res + 4u);
-        if (frames <= 0)
-            return nullptr;
-        // room: the least recently used clips go while over budget or out of slots
-        while (lru->res != 0u || g_clipBytes > g_clipBudget)
-        {
-            if (lru->res != 0u)
-            {
-                if (lru->used == g_useTick)
-                    return nullptr; // (cannot evict what this call uses)
-                freeClip(*lru);
-                ++g_clipEvicted;
-            }
-            if (g_clipBytes <= g_clipBudget)
-                break;
-            lru = nullptr;
-            for (int i = 0; i < kClips; ++i)
-                if (g_clip[i].res && (!lru || g_clip[i].used < lru->used))
-                    lru = &g_clip[i];
-            if (!lru)
-                break;
-        }
-        ClipEntry *slot = nullptr;
-        for (int i = 0; i < kClips && !slot; ++i)
-            if (g_clip[i].res == 0u)
-                slot = &g_clip[i];
-        if (!slot)
-            return nullptr;
-        ClipEntry &e = *slot;
-        e.res = res;
-        e.formats = formats;
-        e.chans = chans;
-        e.n = static_cast<int>(rd32(ram, res + 0x14u));
-        if (e.n < n || e.n > kMaxChannels)
-            e.n = n;
-        e.frames = frames;
-        if (!convertClip(ram, e))
-        {
-            e = ClipEntry{};
-            return nullptr;
-        }
-        ++g_clipMade;
-        e.checked = fr;
-        e.used = ++g_useTick;
-        return &e.clip;
-    }
-
-    // GetMotionFloatFrameNoCaribration's keys (keys122's entry has checked the call's ranges): channels [0, n) at
-    // frame k + frac into tmp from the clip. False: declined (the decode runs).
-    bool keys(const uint8_t *ram, int lane, uint32_t res, uint32_t formats, uint32_t chans, int n, int k, float frac, float *tmp)
-    {
-        if (lane != 0 || !on())
-            return false;
-        const uint64_t fr = tick();
-        Stat &st = g_st[kKeys];
-        const MotionClip *m = clipFor(ram, res, formats, chans, n, fr);
-        if (!m || !t2::sampleKeys(*m, n, k, frac, tmp))
-            return ++st.declined, false;
-        ++st.calls;
-        st.items += static_cast<uint64_t>(n);
-        return true;
-    }
-
-    // ---- dispSkinned's palette (the D1 body) ---------------------------------------------------------------------
-    // The rows from the skinning matrices (+0x160, gathered into the character's arena) and the camera's raw rows.
-    const float *palette(uint8_t *ram, int lane, uint32_t object, uint32_t bonesAt, int bones, const __m128 *camera, __m128 *lastR, __m128 &acc)
-    {
-        if (lane != 0 || !on())
-            return nullptr;
-        tick();
-        Stat &st = g_st[kPalette];
-        if (bones <= 0 || bones > 1024 || !inRam(bonesAt, static_cast<uint32_t>(bones) * 0x40u))
-            return ++st.declined, nullptr;
-        CharEntry *ce = charFor(object, bones);
-        Character &c = ce->c;
-        std::memcpy(c.skin, at(ram, bonesAt), static_cast<size_t>(bones) * 64u);
-        float cam[16], la[4];
-        std::memcpy(cam, camera, 64);
-        Scratch &sc = scratch();
-        t2::palette(c.skin, cam, bones, sc.rows, la);
-        for (int k = 0; k < 4; ++k)
-            lastR[k] = vld1q_f32(sc.rows + 16 * (bones - 1) + 4 * k);
-        acc = vld1q_f32(la);
-        ++st.calls;
-        st.items += static_cast<uint64_t>(bones);
-        return sc.rows;
-    }
-    void publishPalette(uint8_t *ram, uint32_t palette, int bones, const float *rows)
-    {
-        for (int i = 0; i < bones; ++i)
-        {
-            const uint32_t out = palette + ((static_cast<uint32_t>(i) * 4u + ((static_cast<uint32_t>(i) + 1u) >> 6)) << 4);
-            std::memcpy(at(ram, out), rows + 16 * i, 64);
-        }
     }
 } // namespace t2b

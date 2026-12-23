@@ -28,13 +28,18 @@
 
 #include "ps2_log.h"
 #include "runtime/ps2_address.h"
+#if !defined(__vita__) // (round RT2: no GIF arbiter and no GS on the Vita)
 #include "runtime/gs/ps2_gif_arbiter.h"
+#endif
 #include "runtime/ps2_memory.h"
 #include "runtime/ee_clock.h"
 #include "runtime/ps2_difftrace.h"
+#if !defined(__vita__)
 #include "runtime/gs/gs_frontend.h"
+#endif
+#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
 #include "runtime/ps2_vu1.h"
-#include "runtime/ps2_audio.h"
+#endif
 #include "runtime/ps2_pad.h"
 #include "runtime/ps2_rom_device.h"
 #include "runtime/ps2_vfs.h"
@@ -43,6 +48,7 @@
 namespace ps2x::iop
 {
     class IopSubsystem;
+    class SoundSystem;
 }
 
 class PS2IopHostAdapter;
@@ -336,7 +342,11 @@ public:
     [[nodiscard]] ps2x::iop::ModuleLoadResult loadIopModule(std::string_view path, const void *arguments = nullptr, uint32_t argumentSize = 0);
     [[nodiscard]] ps2x::iop::ModuleLoadResult loadIopModuleBuffer(uint32_t guestAddress, const void *arguments = nullptr, uint32_t argumentSize = 0);
     [[nodiscard]] bool stopIopModule(int32_t moduleId, int32_t *result = nullptr);
+#if !defined(__vita__)
     [[nodiscard]] ps2x::iop::DebugSnapshot iopDebugSnapshot() const;
+#endif
+    // Round RT2, the Vita: the "IOP memory" below is the game's sound blocks (ps2x/iop/sound_system.h), the module loads
+    // a host record; there is no IOP.
     uint32_t allocateIopMemory(uint32_t size, uint32_t alignment = 16u);
     bool freeIopMemory(uint32_t address);
     bool readIopMemory(uint32_t address, void *destination, size_t size) const;
@@ -405,8 +415,10 @@ public:
 
     void SignalException(R5900Context *ctx, PS2Exception exception);
 
+#if !defined(__vita__)
     void executeVU0Microprogram(uint8_t *rdram, R5900Context *ctx, uint32_t address);
     void vu0StartMicroProgram(uint8_t *rdram, R5900Context *ctx, uint32_t address);
+#endif
 
 public:
     void handleSyscall(uint8_t *rdram, R5900Context *ctx);
@@ -433,7 +445,7 @@ public:
     uint32_t guestHeapLimit() const;
     uint32_t reserveAsyncCallbackStack(uint32_t size, uint32_t alignment = 16u);
 
-    void drainCompletedDmacHandlers(uint8_t *rdram);
+    void raiseGsInterrupt(uint8_t *rdram);
     uint32_t m_reportedGsCsrEvents = 0u;
 
     void requestStop();
@@ -544,12 +556,14 @@ public:
     void Store32(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, uint32_t value);
     void Store64(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, uint64_t value);
     void Store128(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, __m128i value);
+#if !defined(__vita__)
     void kickGifDmaChainFromMMIO(uint8_t *rdram,
                                  R5900Context *ctx,
                                  uint32_t dPcrValue,
                                  uint32_t dStatValue,
                                  uint32_t tadr,
                                  uint32_t chcr);
+#endif
 
     static PS2_FORCE_INLINE bool isSpecialAddress(uint32_t addr)
     {
@@ -563,24 +577,39 @@ public:
     inline PS2Memory &memory() { return m_memory; }
     inline const PS2Memory &memory() const { return m_memory; }
 
+#if !defined(__vita__) // (round RT2: no GS register file, no GIF arbiter on the Vita)
     inline GS &gs() { return m_gs; }
     inline const GS &gs() const { return m_gs; }
     inline GifArbiter &gifArbiter() { return m_gifArbiter; }
     inline const GifArbiter &gifArbiter() const { return m_gifArbiter; }
+#endif
+#if !defined(__vita__)
     inline VU1Interpreter &vu0() { return m_vu0; }
     inline const VU1Interpreter &vu0() const { return m_vu0; }
     inline VU1Interpreter &vu1() { return m_vu1; }
     inline const VU1Interpreter &vu1() const { return m_vu1; }
+#endif
 
-    inline PS2AudioBackend &audioBackend() { return m_audioBackend; }
-    inline const PS2AudioBackend &audioBackend() const { return m_audioBackend; }
     inline PSPadBackend &padBackend() { return m_padBackend; }
     inline const PSPadBackend &padBackend() const { return m_padBackend; }
     inline PS2RomDevice &romDevice() { return m_romDevice; }
     inline const PS2RomDevice &romDevice() const { return m_romDevice; }
     inline PS2Vfs &vfs() { return m_vfs; }
     inline const PS2Vfs &vfs() const { return m_vfs; }
+#if defined(__vita__)
+    inline ps2x::iop::SoundSystem *soundSystem() { return m_sound.get(); }
+    // Round RT2: one sound tick's commands to the sound driver (ps2_sg2_direct.h), the mixer's clock caught up first.
+    bool soundServe(const uint32_t *command, size_t words, uint8_t *reply);
+    // Round RT2: a module of one of these names was loaded (the IOP library's routes needed their service's module).
+    [[nodiscard]] bool iopModuleLoaded(std::initializer_list<std::string_view> keys) const;
+    // sceSifRebootIop: the sound system and the module records start over, as the IOP's reboot reset them.
+    void rebootSound() { resetIop(); }
+    // The sound's clock brought up to the EE's cycle, as every call that went to the IOP did (the RPC's ABI choice, its
+    // handling, a first bind's service check): the sound mixes at the same points as before.
+    void soundCatchUp() const noexcept { catchUpIopNow(); }
+#else
     inline ps2x::iop::IopSubsystem *iopSubsystem() { return m_iopSubsystem.get(); }
+#endif
 
 private:
     struct GuestHeapBlock
@@ -603,10 +632,12 @@ private:
     void coalesceGuestHeapLocked();
     void HandleIntegerOverflow(R5900Context *ctx);
 
+#if !defined(__vita__) // (round RT2: no SIF RPC on the Vita)
     [[nodiscard]] ps2x::iop::RpcAbi selectIopRpcAbi(const ps2x::iop::RpcAbiRequest &request) const;
     [[nodiscard]] bool canBindIopRpc(uint32_t sid) const noexcept;
     [[nodiscard]] ps2x::iop::RpcResult handleIopRpc(uint8_t *rdram, R5900Context *ctx, ps2x::iop::RpcRequest request);
     void notifyIopSifTransfer(uint8_t *rdram, const ps2x::iop::SifTransfer &transfer);
+#endif
     void advanceIopEeCycles(uint64_t eeCycles) noexcept;
     // EE cycles until the IOP's next batch is due (see advanceIopEeCycles).
     [[nodiscard]] static uint64_t iopBatchSlack() noexcept;
@@ -619,16 +650,34 @@ private:
 
 private:
     PS2Memory m_memory;
+#if !defined(__vita__)
     GifArbiter m_gifArbiter;
     GS m_gs;
+#endif
+#if defined(__vita__)
+    std::unique_ptr<ps2x::iop::SoundSystem> m_sound;
+    // Round RT2: the modules the game loaded (records only: no IOP code ever ran on the Vita), numbered as the IOP's
+    // loader and the HLE table numbered them (PS2Runtime::loadIopModule).
+    struct ModuleRecord
+    {
+        std::string key;
+        uint32_t references = 0;
+        bool file = false;
+    };
+    std::unordered_map<int32_t, ModuleRecord> m_modules;
+    std::unordered_map<std::string, int32_t> m_moduleIdsByKey; // (the HLE ones)
+    int32_t m_nextFileModuleId = 1, m_nextHleModuleId = 0x40000000;
+#else
     std::unique_ptr<PS2IopHostAdapter> m_iopHost;
     std::unique_ptr<ps2x::iop::IopSubsystem> m_iopSubsystem;
-    PS2AudioBackend m_audioBackend;
+#endif
     PSPadBackend m_padBackend;
     PS2RomDevice m_romDevice;
     PS2Vfs m_vfs;
+#if !defined(__vita__)
     VU1Interpreter m_vu0{VU1Interpreter::Unit::VU0};
     VU1Interpreter m_vu1{VU1Interpreter::Unit::VU1};
+#endif
     R5900Context m_cpuContext;
     std::unique_ptr<EeScheduler> m_eeScheduler;
     mutable std::mutex m_eeKernelStateMutex;

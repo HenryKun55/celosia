@@ -43,8 +43,10 @@ namespace x1geo
         auto lwc1 = [&](int fr, uint32_t a) { f[fr] = r.f(a); };
         auto swc1 = [&](int fr, uint32_t a) { r.putf(a, f[fr]); };
         auto lq = [&](uint32_t a) { return r.q(a); };
+        const pf10::probe::Scope probeWhole(pf10::probe::kWhole, pf10::probe::playerNow(), kXz);
         auto call = [&](uint32_t site, uint32_t target)
         {
+            const pf10::probe::Scope probe(pf10::probe::kXz, pf10::probe::playerNow(), target);
             SET_GPR_U32(ctx, 31, site + 8u);
             SET_GPR_U32(ctx, 29, F);
             sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, F);
@@ -817,12 +819,7 @@ namespace x1geo
     {
         xzBody(rdram, ctx, runtime);
     }
-    // The table's entry for 0x10e7610 (SOTC_DECOMP_FUNCTION below): X1's xz with SOTC_X1=1 and d1native, else the
-    // recompiled code (as before X1).
-    void xzSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (__builtin_expect(x1::on(), 0) && d1::on() && sotc_decomp::motionOn())
-            return xzRun(rdram, ctx, runtime);
-        return sotc_decomp::recompiled(kXz)(rdram, ctx, runtime);
-    }
+    // The table's entry for 0x10e7610 (SOTC_DECOMP_FUNCTION below): X1's xz (round NB11: the x1 / d1native / motion reads
+    // and the recompiled code they chose are gone).
+    void xzSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { xzRun(rdram, ctx, runtime); }
 } // namespace x1geo

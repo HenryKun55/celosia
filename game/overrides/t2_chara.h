@@ -6,18 +6,18 @@
 //   - THE NATIVE SUBSYSTEM (this header + t2_core.cpp): host structs and plain C++ / NEON over them. No guest RAM, no
 //     guest addresses, no R5900Context, no PS2 FPU / VU0 macros, no guest calls, no function table. A character is a
 //     `Character` (hot part: its skeleton, bone count, the arena's arrays; cold part: stats), its skeleton a `Skeleton`
-//     (visit order, parent indices, offsets: converted once), a motion a `MotionClip` (channel kinds resolved, scales,
-//     its key words copied into host memory: converted once), the pose / layout / skinning buffers aligned host float
-//     arrays in the character's own arena (one allocation a character).
+//     (visit order, parent indices, offsets: converted once), the pose / layout / skinning buffers aligned host float
+//     arrays in the character's own arena (one allocation a character). (Round NB48 deleted the motion clips and their
+//     key decode, MotionClip / sampleKeys: nothing called them since round NB17 removed keys122's float frame.)
 //
 //   - THE BOUNDARY (t2_bridge.cpp, still PS2 by construction): the adapters the unconverted guest code calls through
-//     (GetMotionMatrix, UpdateLayoutClassGeometry, ExecCharaGeometry's bone products, GetMotionFloatFrameNoCaribration).
+//     (GetMotionMatrix, UpdateLayoutClassGeometry, ExecCharaGeometry's bone products).
 //     They read the call's arguments, convert / validate the PS2 data once, gather the per-frame inputs the unconverted
 //     code wrote, run the native core, and publish the outputs to the PS2 buffers that unconverted code still reads
 //     (the camera, IK, collision, the display walk, the scripts).
 //
 // Exactness: the cores do the same float operations in the same order as the paths they replace (round 82 / S3 / W2's
-// NEON pose, pose82's layout and bone products, keys122's decode and blend), so the outputs are the same bits (round
+// NEON pose, pose82's layout and bone products), so the outputs are the same bits (round
 // T2's check compared them with the old path's; deleted).
 #pragma once
 
@@ -29,7 +29,6 @@ namespace t2
 {
     constexpr int kMaxBones = 512;  // the pose's limit (pose82 / S3); bigger skeletons stay on the old path
     constexpr int kMaxDepth = 96;
-    constexpr int kMaxChannels = 512;
 
     // ---- data ------------------------------------------------------------------------------------------------------
     // A skeleton, converted once: the bones in the pose's visit order (pre-order: a bone, its first child's subtree, its
@@ -45,34 +44,6 @@ namespace t2
         int16_t parent[kMaxBones];
         uint8_t kids[kMaxBones];
         float offset[kMaxBones][4];
-    };
-
-    // One motion channel's curve, converted once (the PS2 curve formats resolved to a kind, the scales copied, the key
-    // words copied into the clip's host block).
-    enum class Kind : uint8_t
-    {
-        kQword,   // a constant key (the channel's own qword)
-        kUnit,    // no curve: the unit quaternion
-        kPacked,  // 9/9/9/4-bit keys in a word, w from |xyz|^2 (four lane orders)
-        kS16,     // s16 x, y, z a key, w from |xyz|^2, its sign in x's low bit
-        kAngle,   // an s16 angle about a fixed axis
-    };
-    struct Channel
-    {
-        Kind kind = Kind::kUnit;
-        uint8_t s0 = 0, s1 = 0, s2 = 0, s3 = 0; // kPacked: the four fields' shifts
-        uint8_t l0 = 0, l1 = 0, l2 = 0, l3 = 0; // kPacked: the lanes they go to
-        uint8_t sb = 0;                          // kPacked: w's sign bit
-        float c[8];                              // offsets / scales (kAngle: c[0] offset, c[1] scale, c[2..4] the axis)
-        float qword[4];                          // kQword: the key
-        uint32_t keys = 0;                       // keys in the block (0 for kQword / kUnit)
-        const uint32_t *k32 = nullptr;           // kPacked: a word a key
-        const int16_t *k16 = nullptr;            // kS16: 3 a key; kAngle: 1 a key
-    };
-    struct MotionClip
-    {
-        int channels = 0;
-        Channel *ch = nullptr; // channels entries (the clip's block)
     };
 
     // A character: hot part first (what the per-frame chain touches), then the arena's arrays (by bone index), then
@@ -132,22 +103,12 @@ namespace t2
     struct LayoutOut
     {
         float *inv, *scaled, *out40, *out80;
+        float *scaled2 = nullptr; // round PERF3: when set, `scaled` stored here too, in the same pass (the guest buffer: no copy after)
     };
     void layout(const LayoutIn &in, const LayoutOut &out);
 
     // The skinning matrices: skin[i] = scaled[i] x invBind[i].
     void skin(const float *scaled, const float *invBind, float *skinOut, int count);
-
-    // The skinning palette (dispSkinned): rows[i] = camera x skin[i] (four columns a bone, 16 floats), the camera's
-    // four columns applied to each skin column; lastAcc: the sum after the third column of the last product (what the
-    // PS2 code leaves in ACC). Plain NEON: the VU0 result clamps are left out (finite data: the same bits).
-    void palette(const float *skin, const float camera[16], int bones, float *rows, float lastAcc[4]);
-
-    // A motion's keys at frame k (+ frac, 0 <= frac < 1) for channels [0, n) into out (4 floats a channel).
-    // False: a key outside the clip's block (the caller's old path).
-    bool sampleKeys(const MotionClip &m, int n, int k, float frac, float *out);
-    // One channel's key `index` (false: outside the block).
-    bool key(const Channel &c, uint32_t index, float out[4]);
 
     // ---- cloth and strands (round T2b; t2_cloth.cpp) ------------------------------------------------------------------
     // Picture only: plain IEEE float (round to nearest, 1 / sqrt), no VU0 emulation; the deviation from the PS2-shaped
@@ -204,20 +165,8 @@ namespace t2
     // the vertices (16 floats a vertex: the position at +12 floats... see t2_cloth.cpp; rowStride floats a row).
     void clothMesh(const Cloth &c, const ClothRows &r, float *vertices, int rowStride);
 
-    // The strand solver (Wander's mantle): the strands relaxed in pairs, the two anchor frames on bones 10 and 0, the
-    // third frame when the second anchor is in front, the walk's length keep and cylinder pushes. sinTable: the quarter
-    // wave (0x4001 floats, 1/65536 turns). Returns the anchor vector's y as the solver leaves it (the global it writes).
-    struct StrandIn
-    {
-        const float *bone10, *bone0; // 16 floats each
-        float anchor[4];             // the global anchor vector (its y replaced by the solver)
-        float relA[4], relB[4];      // the third frame's two axis vectors
-        float axisZ[4], axisY[4];    // GetQuaternionByAxisDirZY's reference axes
-        float len0, len1, y0, y1;
-        int16_t scale, angle0, angle1;
-        const float *sinTable;
-    };
-    float strands(const Cloth &c, float *const *pos, const StrandIn &in);
+    // (Round NB30: T2's copy of the strand solver is gone. The driver's kStrands case calls ClothDynIn::strands, which the
+    // boundary (t2b_cloth.inc) points at the one solver, y2::strand::solve (y2_strands.h): the PS2 function's own bits.)
 
     // ---- the rest of the cloth driver (round T2c; t2_cloth.cpp) -------------------------------------------------------
     // The reins' three cylinders (gamecore_sub_013978E8): the shapes block as the game lays it out (0x190 bytes: per
@@ -275,8 +224,9 @@ namespace t2
         const ClothShapes *three = nullptr;
         const float *headFrame = nullptr;
         const ClothPass *pass = nullptr;
-        const StrandIn *strand = nullptr;
-        float *strandY = nullptr; // the strand solver's anchor y (out)
+        // kStrands: the strand solver on the guest's records (after the step, before the velocities); arg its call.
+        void (*strands)(const void *arg) = nullptr;
+        const void *strandsArg = nullptr;
         const float *keepToLocal = nullptr, *keepToWorld = nullptr;
     };
     void clothDynamics(const Cloth &c, ClothState &s, const ClothDynIn &in, uint32_t &rng, bool &rngUsed);
@@ -324,39 +274,6 @@ namespace t2
     // The gaze (+0x710, in and out): g = dir x root; when t (+0x744) < 1 the blend of g and the old gaze as above, made
     // unit twice (the old code's two normalisations), else g.
     void gazeBlend(const float root[4], const float dir[4], float t, float q710[4]);
-
-    // ---- CalcNodeInterp (ExecCharaGeometry's step 4; round T2d; t2_cloth.cpp): game logic, plain IEEE, measured -------
-    // The root frame: pos40 = the motion's position, rot80 = the root quaternion; then by the motion object's kind
-    //   A: the frame quaternion q = rot(-a728, axA2); rot80 = root x rot(-a728, axA1); the y offset (0, y6D4, 0) turned by
-    //      rot80 moves pos40 (x + r.x, y - (y6D4 - r.y), z + r.z);
-    //   B: q = 1;  C: q = rot(-a440, axC1) x rot(-a728, axC2), rot80 = root x q;  D: q = rot(-a728, axD)
-    // (a = (short)trunc(x 32768 / pi); rot(a, axis) = (axis sin(a / 2), cos(a / 2)) from the quarter-wave table; a x b the
-    // boot ELF's product). Every node i (root[i]: its parent is none): weight >= 1: out[i] = motion[i] (a root's as
-    // (root x q) x motion[i]), returns 0. Else prev[i] = that, a root twisted (twist on) about twistAxis: out[i] by
-    // rot(trunc(rate x scale x 32768 / pi)), prev[i] by rot(+-trunc(-(1 - weight) x 49152)) (the sign of rate); out[i] =
-    // unit(prev[i] x weight + out[i] x (1 - weight)), out[i] negated first when its dot with prev[i] is negative; returns 1.
-    enum class InterpKind : uint8_t
-    {
-        kA,
-        kB,
-        kC,
-        kD
-    };
-    struct NodeInterpIn
-    {
-        InterpKind kind = InterpKind::kB;
-        float a728 = 0, a440 = 0, y6D4 = 0, weight = 0, rate = 0, scale = 0;
-        bool twist = false;
-        float axA1[4], axA2[4], axD[4], axC1[4], axC2[4], twistAxis[4];
-        const float *pos = nullptr, *root = nullptr; // the motion's position, the root quaternion
-        float *pos40 = nullptr, *rot80 = nullptr;    // out
-        int n = 0;
-        const uint8_t *isRoot = nullptr;            // n entries
-        const float *motion = nullptr;              // n quaternions
-        float *out = nullptr, *prev = nullptr;      // n quaternions each
-        const float *sinTable = nullptr;
-    };
-    int nodeInterp(const NodeInterpIn &in);
 
     // ---- the boundary (t2_bridge.cpp) ---------------------------------------------------------------------------------
     bool on(); // SOTC_T2 (default on; SOTC_T2=0 the kill switch)

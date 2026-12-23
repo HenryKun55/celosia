@@ -41,5 +41,6 @@ namespace t1
     bool on();                                              // SOTC_T1 (default kDefaultOn)
     void frame(uint64_t frame, uint8_t *rdram);             // endFrame (sotc_native.cpp), the game thread
     bool gcSkip(uint8_t *rdram);                            // decomp_gctick.cpp: this frame's pass stops at its first block
-    extern uint32_t g_allocFails;                           // decomp_heap120.cpp: allocations that returned 0
+    extern uint32_t g_allocFails;                           // heap_alloc.cpp: allocations a main heap refused (0x1e0c88, *0x1e0bf4)
+    void poolRefused(uint32_t heap, uint32_t size, uint32_t owner); // heap_alloc.cpp: one a heap inside a block refused (HP1)
 }

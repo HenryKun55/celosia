@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""ldmap44.py <hot_order.ld> <elf> [--write] (round NB44, ldmap43.py with NB44's MAP; NB43: from tools/nb39kit/ldmap.py): every vita_hot_order.ld entry whose
+mangled name is not a symbol of the ELF (arm-vita-eabi-nm) is stale. A stale entry whose demangled base name
+(namespace::function) is a key of MAP becomes the new function's section (the mangled name read from the ELF); the first old
+entry naming a new function keeps its place, the rest go; a value of None, an unmapped name or a new function with no symbol
+(inlined) drops the entry. KEEP: stale entries kept as they are (decomp_light::lightPassSw, by the coordinator's order).
+Without --write it only reports.
+"""
+import os, re, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ldmap import demangle, SDK  # noqa: E402
+from ldmap import base as _base  # noqa: E402
+
+
+def base(d):
+    """ldmap.base, with a leading '(anonymous namespace)::' taken off first (ldmap.base cuts at its '(' and returns '')"""
+    while d.startswith('(anonymous namespace)::'):
+        d = d[len('(anonymous namespace)::'):]
+    return _base(d)
+
+KEEP = {'decomp_light::lightPassSw'}
+MAP = {  # NB44: no override function of the hot order was renamed or deleted (curve_core / motion_core / layout_simple keep their entries'
+    # names: decomp_curve::curveEval, layout_simple::update). B4: dc2_cloth.h's cores take new signatures (or inline): same names
+    'dc2::d1b::velocityD1Core': 'dc2::d1b::velocityD1Core',
+    'dc2::d1b::clothStepD1Core': 'dc2::d1b::clothStepD1Core',
+    'dc2::d1b::clothFlipD1Core': 'dc2::d1b::clothFlipD1Core',
+    'dc2::d1b::clothStepEntry': 'dc2::d1b::clothStepEntry',
+    'dc2::d1b::clothVelocityEntry': 'dc2::d1b::clothVelocityEntry',
+}
+
+
+def main():
+    ld, elf = sys.argv[1], sys.argv[2]
+    write = '--write' in sys.argv
+    syms = [l.split()[-1] for l in subprocess.run([SDK, elf], capture_output=True, text=True).stdout.splitlines() if l.split()]
+    have = set(syms)
+    syms = [s for s in have if s.startswith('_Z')]
+    by = {}
+    for m, d in demangle(syms).items():
+        by.setdefault(base(d), set()).add(m)
+    lines = open(ld).read().split('\n')
+    pat = re.compile(r'\.text\.(_Z\S+)')
+    stale = [mm.group(1) for l in lines for mm in [pat.search(l)] if mm and mm.group(1) not in have]
+    dem = demangle(stale) if stale else {}
+    out, used, renamed, dropped, kept = [], set(), 0, 0, 0
+    for n, l in enumerate(lines, 1):
+        mm = pat.search(l)
+        if not mm or mm.group(1) in have:
+            out.append(l)
+            continue
+        old = base(dem[mm.group(1)])
+        if old in KEEP:
+            out.append(l)
+            kept += 1
+            print('%d KEPT %s' % (n, old))
+            continue
+        new = MAP.get(old)
+        if new is None:
+            print('%d DROPPED (unmapped or gone) %s' % (n, old))
+            dropped += 1
+            continue
+        if new in used:
+            print('%d DROPPED (%s already placed) %s' % (n, new, old))
+            dropped += 1
+            continue
+        c = sorted(by.get(new, ()))
+        if len(c) > 1 and len([x for x in c if x.startswith('_ZN')]) == 1:
+            c = [x for x in c if x.startswith('_ZN')]
+        if len(c) != 1:
+            print('%d %s %s (from %s, dropped)' % (n, 'NO SYMBOL' if not c else 'AMBIGUOUS %s' % c, new, old))
+            dropped += 1
+            continue
+        used.add(new)
+        out.append('  *(.text.%s .text.hot.%s)' % (c[0], c[0]))
+        renamed += 1
+        print('%d %s -> %s  %s' % (n, old, new, c[0]))
+    print('stale %d: renamed %d, dropped %d, kept %d; lines %d -> %d' % (len(stale), renamed, dropped, kept, len(lines), len(out)))
+    if write:
+        open(ld, 'w').write('\n'.join(out))
+
+
+if __name__ == '__main__':
+    main()

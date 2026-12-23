@@ -1,0 +1,11 @@
+# Round GB9's functions without their generated body (docs/decomp_gb9.md): reached bodies that ran as PS2-generated C with no holder
+# remade as host C++ (game/overrides/gb9_line.h: lineObjectDispImmediate, the line object's GS packet; game/overrides/gb9_fbb.h:
+# gamecore_sub_013FBBB0, the collision walk's weak-point hit test; game/overrides/gb9_mgr.h: manager_sub_0108C188 / 0108C9C0, the
+# polygon and segment frustum clippers), proven against the generated bodies by tools/gb9_check.py; their natives
+# (game/overrides/gb9_native.cpp, SOTC_REMADE) hold the slots and answer the stubs.
+# `entry`: the function is reached and answered by the native (tools/gb1_reach.py --check checks only `gone` lines).
+# tools/co1_reach.py (remade()), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x01092f50 lineObjectDispImmediate entry
+0x013fbbb0 gamecore_sub_013FBBB0 entry
+0x0108c188 manager_sub_0108C188 entry
+0x0108c9c0 manager_sub_0108C9C0 entry

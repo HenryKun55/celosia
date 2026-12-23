@@ -1,3 +1,4 @@
+#include "runtime/ps2_hx1.h"
 #include "runtime/gs/gs_direct_frame.h"
 #include "runtime/ps2_diag.h"
 #include "runtime/native_renderer.h"
@@ -10,9 +11,11 @@
 struct GSContext;
 static void bloomAdcCount(const GSContext &c, uint32_t fge, bool adc);
 #include "runtime/gs/gs_frontend.h"
+#if !defined(__vita__)
 #include "runtime/gs/gs_cpu_backend.h"
 #include "runtime/gs/gs_async_backend.h"
 #include "runtime/gs/gs_hw_backend.h"
+#endif
 #include "ps2_log.h"
 #include "runtime/ps2_memory.h"
 #include "ThreadNaming.h"
@@ -125,15 +128,16 @@ namespace
 namespace
 {
     // PS2X_GS_SYNC=1 rasterizes on the calling thread (no GS raster thread).
+    // Round HX1: the Vita has no GS rasterizer at all (no backend, no GS raster thread, no presentation): only the native
+    // renderer's pictures are ever shown there, and the GS's local memory is never read back by the game.
     std::unique_ptr<GSRasterBackend> makeDefaultBackend()
     {
+#if defined(__vita__)
+        return nullptr;
+#else
         static const bool synchronous = std::getenv("PS2X_GS_SYNC") != nullptr;
         // PS2X_GS_HW=1: hardware renderer (GPU render targets, OpenGL).
-#if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
-        static const bool hardware = true; // the Vita's CPU cannot rasterize the GS
-#else
         static const bool hardware = std::getenv("PS2X_GS_HW") && std::atoi(std::getenv("PS2X_GS_HW")) != 0;
-#endif
         if (hardware)
             return std::make_unique<GSAsyncBackend>(std::make_unique<GSHwBackend>());
         auto backend = std::make_unique<GSCpuBackend>();
@@ -141,6 +145,7 @@ namespace
         if (synchronous)
             return backend;
         return std::make_unique<GSAsyncBackend>(std::move(backend));
+#endif
     }
 }
 
@@ -157,7 +162,8 @@ void GS::init(uint8_t *vram, uint32_t vramSize, GSRegisters *privRegs)
     m_privRegs = privRegs;
     if (!m_backend)
         m_backend = makeDefaultBackend();
-    m_backend->Initialize(vram, vramSize);
+    if (m_backend)
+        m_backend->Initialize(vram, vramSize);
     reset();
 }
 
@@ -565,6 +571,8 @@ GSPresentationRequest GS::buildPresentationRequestUnlocked() const
 
 void GS::queuePresentation()
 {
+    if (hx1::g_on)
+        hx1::count(hx1::kPresent);
     GSPresentationRequest request{};
     {
         std::lock_guard<std::recursive_mutex> lock(m_stateMutex);
@@ -758,7 +766,9 @@ void GS::gifWorkerLoop()
     ps2_load::setThreadSlot(ps2_load::kGif);
     // Same float environment as the VU1 worker these packets come from.
     ps2SetEeFloatingPointMode();
+#if !defined(__vita__)
     GSAsyncBackend::SetThreadStaging(true);
+#endif
     std::unique_lock<std::mutex> lock(m_gifMutex);
     for (;;)
     {
@@ -775,6 +785,7 @@ void GS::gifWorkerLoop()
         std::deque<GifWork> batch;
         batch.swap(m_gifQueue);
         lock.unlock();
+        const hx1::Busy hx1Busy(hx1::kThGif);
         for (size_t i = 0; i < batch.size(); ++i)
         {
             GifWork &work = batch[i];
@@ -785,7 +796,9 @@ void GS::gifWorkerLoop()
             if (i + 1u < batch.size())
                 m_gifDone(); // more of the batch follows: the count stays above zero
         }
+#if !defined(__vita__)
         GSAsyncBackend::PublishThreadStaged(); // before the last done(): syncVu1 callers see it all
+#endif
         m_gifDone();
         lock.lock();
     }
@@ -861,8 +874,11 @@ void GS::processGIFPacket(const uint8_t *data, uint32_t sizeBytes)
 
 void GS::processGIFPacketNow(const uint8_t *data, uint32_t sizeBytes)
 {
+    hx1::Time hx1Time(hx1::kGifPacket);
+    hx1Time.bytes = sizeBytes;
     std::lock_guard<std::recursive_mutex> lock(m_stateMutex);
-    if (!data || sizeBytes < 16 || !m_backend)
+    // (Round HX1: no backend on the Vita; the packet's registers still reach the GS's state: SIGNAL / FINISH / LABEL.)
+    if (!data || sizeBytes < 16)
         return;
 
     if (tryProcessNativeImageUploadPacket(data, sizeBytes))
@@ -1636,6 +1652,8 @@ void GS::writeRegisterUnlocked(uint8_t regAddr, uint64_t value)
     case GS_REG_TRXDIR:
     {
         m_trxdir = static_cast<uint32_t>(value & 0x3);
+        if (hx1::g_on) // round HX1's census: host -> local (0), local -> host (1), local -> local (2)
+            hx1::count(m_trxdir == 1u ? hx1::kGsRead : hx1::kGsImage, static_cast<uint64_t>(m_trxreg.rrw) * m_trxreg.rrh);
 
         static const bool traceTrx = std::getenv("PS2X_TRACE_TEX") != nullptr;
         if (traceTrx)
@@ -1983,7 +2001,8 @@ void GS::setRasterBackend(std::unique_ptr<GSRasterBackend> backend)
     }
 
     m_backend = std::move(backend);
-    m_backend->Initialize(m_localMemoryStorage, m_localMemorySize);
+    if (m_backend)
+        m_backend->Initialize(m_localMemoryStorage, m_localMemorySize);
 }
 
 uint32_t GS::ReadVram(uint32_t psm, uint32_t base, uint32_t bw, uint32_t x, uint32_t y) const

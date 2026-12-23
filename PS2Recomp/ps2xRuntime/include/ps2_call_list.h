@@ -222,8 +222,6 @@
     /* PS2 native */                          \
     X(DmaAddr)                                \
     X(builtin_set_imask)                      \
-    X(sceCdRI)                                \
-    X(sceCdRM)                                \
     X(sceDevVif0Reset)                        \
     X(sceDevVu0Reset)                         \
     X(sceFsDbChk)                             \
@@ -232,7 +230,6 @@
     X(sceFsSemInit)                           \
     X(sceFsSigSema)                           \
     X(sceIDC)                                 \
-    X(sceMpegFlush)                           \
     X(sceRpcFreePacket)                       \
     X(sceRpcGetFPacket)                       \
     X(sceRpcGetFPacket2)                      \
@@ -285,45 +282,16 @@
     X(mceGetInfoApdx)                         \
     X(mceIntrReadFixAlign)                    \
     X(mceStorePwd)                            \
-    X(sceCdApplyNCmd)                         \
-    X(sceCdBreak)                             \
     X(sceCdCallback)                          \
-    X(sceCdChangeThreadPriority)              \
-    X(sceCdDelayThread)                       \
     X(sceCdDiskReady)                         \
-    X(sceCdGetDiskType)                       \
     X(sceCdGetError)                          \
-    X(sceCdGetReadPos)                        \
-    X(sceCdGetToc)                            \
     X(sceCdInit)                              \
     X(sceCdInitEeCB)                          \
-    X(sceCdIntToPos)                          \
     X(sceCdMmode)                             \
     X(sceCdNcmdDiskReady)                     \
-    X(sceCdPause)                             \
-    X(sceCdPosToInt)                          \
-    X(sceCdRead)                              \
-    X(sceCdReadChain)                         \
     X(sceCdReadClock)                         \
-    X(sceCdReadIOPm)                          \
     X(sceCdSearchFile)                        \
-    X(sceCdSeek)                              \
-    X(sceCdStInit)                            \
-    X(sceCdStPause)                           \
-    X(sceCdStRead)                            \
-    X(sceCdStResume)                          \
-    X(sceCdStSeek)                            \
-    X(sceCdStSeekF)                           \
-    X(sceCdStStart)                           \
-    X(sceCdStStat)                            \
-    X(sceCdStStop)                            \
-    X(sceCdStandby)                           \
     X(sceCdStatus)                            \
-    X(sceCdStop)                              \
-    X(sceCdStream)                            \
-    X(sceCdSync)                              \
-    X(sceCdSyncS)                             \
-    X(sceCdTrayReq)                           \
     X(sceClose)                               \
     X(sceDeci2Close)                          \
     X(sceDeci2ExLock)                         \
@@ -413,10 +381,6 @@
     X(sceeFontSetFont)                        \
     X(sceeFontSetScale)                       \
     X(sceIoctl)                               \
-    X(sceIpuInit)                             \
-    X(sceIpuRestartDMA)                       \
-    X(sceIpuStopDMA)                          \
-    X(sceIpuSync)                             \
     X(sceLseek)                               \
     X(sceMcChangeThreadPriority)              \
     X(sceMcChdir)                             \
@@ -460,30 +424,6 @@
     X(_sceMcCoreWritePage)                    \
     X(_sceMcCoreWriteSameData)                \
     X(_sceMcCoreBlockErase)                   \
-    X(sceMpegAddBs)                           \
-    X(sceMpegAddCallback)                     \
-    X(sceMpegAddStrCallback)                  \
-    X(sceMpegClearRefBuff)                    \
-    X(sceMpegCreate)                          \
-    X(sceMpegDelete)                          \
-    X(sceMpegDemuxPss)                        \
-    X(sceMpegDemuxPssRing)                    \
-    X(sceMpegDispCenterOffX)                  \
-    X(sceMpegDispCenterOffY)                  \
-    X(sceMpegDispHeight)                      \
-    X(sceMpegDispWidth)                       \
-    X(sceMpegGetDecodeMode)                   \
-    X(sceMpegGetPicture)                      \
-    X(sceMpegGetPictureRAW8)                  \
-    X(sceMpegGetPictureRAW8xy)                \
-    X(sceMpegInit)                            \
-    X(sceMpegIsEnd)                           \
-    X(sceMpegIsRefBuffEmpty)                  \
-    X(sceMpegReset)                           \
-    X(sceMpegResetDefaultPtsGap)              \
-    X(sceMpegSetDecodeMode)                   \
-    X(sceMpegSetDefaultPtsGap)                \
-    X(sceMpegSetImageBuff)                    \
     X(sceOpen)                                \
     X(scePadEnd)                              \
     X(scePadEnterPressMode)                   \

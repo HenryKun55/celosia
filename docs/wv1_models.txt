@@ -1,0 +1,3 @@
+# Round WV1: the model loader functions remade on host shapes (tools/ps1_remove.py reads this; docs/decomp_wv1.md).
+0x01099680 modelInitialize entry
+0x010ab0f8 texInitialize entry

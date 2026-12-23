@@ -94,6 +94,8 @@ uint32_t ps2SteerButtons(); // ps2_pad.cpp (SOTC_RIDE_LOG)
 
 extern char **environ;
 
+void memcardTestSave(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint64_t frame); // memcard_test.cpp
+
 namespace sotc_replay
 {
     namespace
@@ -107,7 +109,6 @@ namespace sotc_replay
         constexpr uint32_t kVIntrCount = 0x001E1314u; // the VBlank count (the interrupt handler's)
         // Its readers: getVIntrCnt, setVIntrBaseTime, getVIntrDiffTime, addVIntrTime.
         constexpr uint32_t kVIntrReaders[4] = {0x001C7D98u, 0x001C7DB0u, 0x001C7DC8u, 0x001C7E30u};
-        constexpr uint32_t kCdRead = 0x001E05F8u, kCdSync = 0x00117798u;
         constexpr uint32_t kPadBlocks = 0x0118D680u, kPadBlockSize = 0xF98u;
         constexpr int kPadWords = 74, kAllPadWords = 2 * kPadWords;
 
@@ -195,7 +196,6 @@ namespace sotc_replay
         // GP thread's frame releases since its frame-time call (one a frame).
         uint64_t g_releasesInTick = 0;
         uint64_t frameKey() { return running() * 1024u + std::min<uint64_t>(g_releasesInTick, 1023u); }
-        PS2Runtime::RecompiledFunction g_cdReadOriginal = nullptr, g_cdSyncOriginal = nullptr;
         // The VBlank count as each of its readers saw it this tick.
         std::vector<uint32_t> g_vintrNow;
         size_t g_vintrCalls = 0;
@@ -580,55 +580,6 @@ namespace sotc_replay
             g_gpReleaseOriginal(rdram, ctx, runtime);
         }
 
-        // sceCdRead: a replay issues a thread's read k no earlier than the recording's tick.
-        void cdReadHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-        {
-            if (ctx->pc != kCdRead)
-                return g_cdReadOriginal(rdram, ctx, runtime);
-            const int thread = currentThread();
-            ThreadReads &r = g_reads[thread];
-            while (g_mode == kReplay && !g_gateOff && r.issued < r.issueTick.size() && r.issueTick[r.issued] > frameKey() && g_tick > 1u)
-                runtime->eeWaitVSyncTicks(1u);
-            ++r.issued;
-            if (g_mode == kRecord)
-                std::fprintf(g_out, "C %llu %d %llu %llu\n", (unsigned long long)running(), thread, (unsigned long long)r.issued, (unsigned long long)g_releasesInTick);
-            g_cdReadOriginal(rdram, ctx, runtime);
-        }
-
-        // sceCdSync: a replay says a thread's read is done no earlier than the recording's tick.
-        void cdSyncHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-        {
-            if (ctx->pc != kCdSync)
-                return g_cdSyncOriginal(rdram, ctx, runtime);
-            const int thread = currentThread();
-            if (g_mode == kReplay && !g_gateOff)
-            {
-                const ThreadReads &r = g_reads[thread];
-                while (r.issued > r.observed && r.issued - 1u < r.observeTick.size() && r.observeTick[r.issued - 1u] > frameKey() && g_tick > 1u)
-                {
-                    if (GPR_U32(ctx, 4) & 1u)
-                    {
-                        SET_GPR_S32(ctx, 2, 1); // busy
-                        ctx->pc = GPR_U32(ctx, 31);
-                        return;
-                    }
-                    runtime->eeWaitVSyncTicks(1u);
-                }
-            }
-            g_cdSyncOriginal(rdram, ctx, runtime);
-        }
-
-        void cdSyncDone()
-        {
-            const int thread = currentThread();
-            ThreadReads &r = g_reads[thread];
-            if (r.issued <= r.observed)
-                return;
-            r.observed = r.issued;
-            if (g_mode == kRecord)
-                std::fprintf(g_out, "O %llu %d %llu %llu\n", (unsigned long long)running(), thread, (unsigned long long)r.observed, (unsigned long long)g_releasesInTick);
-        }
-
         template <int K>
         void vintrHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
@@ -988,6 +939,72 @@ namespace sotc_replay
             return h == player ? 0u : h;
         }
 
+        // Round LD1 (debug, SOTC_RIDE_LOG=2): the stage manager's view of a place (StageManagerCheckAreaExist 0x1365450) and of
+        // the whole grid around it, when the ridden pair has not moved for 60 / 300 / 900 steps, and a line every 30 steps.
+        void ld1StageLine(uint8_t *rdram, const char *tag, uint32_t horse, uint32_t still, uint64_t frame, bool full)
+        {
+            auto rd = [&](uint32_t a) { uint32_t v; std::memcpy(&v, rdram + (a & 0x1FFFFFCu), 4); return v; };
+            auto rf = [&](uint32_t a) { float v; std::memcpy(&v, rdram + (a & 0x1FFFFFCu), 4); return v; };
+            const uint32_t sm = rd(0x014663A8u), grid = rd(0x014663ACu), cls = horse + 0x90u;
+            const uint32_t place = rd(cls + 0x134u);
+            const float px = place ? rf(place) : 0.0f, pz = place ? rf(place + 8u) : 0.0f;
+            const float cx = rf(0x01465990u), cz = rf(0x01465998u);
+            std::fprintf(stderr, "[ld1] frame %llu %s still %u: place@%08x %.3f %.3f | +a0 %.3f %.3f | +170 %.3f %.3f | cam %.3f %.3f | +1170 %08x +4204 %08x 5e38 %u 6704 %08x b0 %08x b4 %08x b8 %08x c0 %u d0 %08x grp %08x %08x",
+                         (unsigned long long)frame, tag, still, place, px, pz, rf(horse + 0xA0u), rf(horse + 0xA8u), rf(horse + 0x170u), rf(horse + 0x178u), cx, cz, rd(cls + 0x1170u),
+                         rd(horse + 0x4204u), rd(0x01465E38u), rd(0x01466704u), rd(0x014663B0u), rd(0x014663B4u), rd(0x014663B8u), rd(0x014663C0u), rd(0x014663D0u), rd(0x011E4010u), rd(0x011E4014u));
+            for (uint32_t base : {0x011E3F48u, 0x011E3F30u, 0x011E4018u})
+                std::fprintf(stderr, " [%x %x %x %x %x]", rd(base), rd(base + 4u), rd(base + 8u), rd(base + 12u), rd(base + 16u));
+            if (sm && grid && sm < 0x2000000u && grid < 0x2000000u)
+            {
+                const int nx = (int)rd(sm + 0x34u), nz = (int)rd(sm + 0x38u), sub = (int)rd(sm + 0x3Cu), subz = (int)rd(sm + 0x40u);
+                const float cw = rf(sm + 0x14u), ch = rf(sm + 0x18u);
+                auto flagsAt = [&](int gx, int gz, uint32_t *code) -> uint32_t { // gx, gz: subcells from the grid's corner
+                    if (gx < 0 || gz < 0 || gx >= nx * sub || gz >= nz * subz)
+                        return 0xFFFFFFFFu;
+                    const uint32_t entry = grid + (uint32_t)(gz / subz * nx + gx / sub) * 156u + 8u, hw = rd(entry), off = hw & 0x3FFFFu;
+                    const uint32_t obj = off ? rd(entry - off) : 0u;
+                    if (!obj || obj >= 0x2000000u || obj == rd(sotc_decomp::relocated(rdram, 0x0135FF70u, 0x0135FF98u)))
+                        return 0xFFFFFFFEu;
+                    const uint32_t rec = rd(obj + 0x10u) + ((hw >> 18) & 0xFFFu) * rd(rd(obj + 8u) + 0xCu) + (uint32_t)(gz % subz * sub + gx % sub) * 60u;
+                    if (code)
+                        *code = rec;
+                    return rd(rec + 4u);
+                };
+                const int gx = (int)((cw * nx * 0.5f - px) / (cw / sub)), gz = (int)((pz + ch * nz * 0.5f) / (ch / subz));
+                const int kx = (int)((cw * nx * 0.5f - cx) / (cw / sub)), kz = (int)((cz + ch * nz * 0.5f) / (ch / subz));
+                std::fprintf(stderr, " | horse sub %d,%d flags %08x cam sub %d,%d flags %08x", gx, gz, flagsAt(gx, gz, nullptr), kx, kz, flagsAt(kx, kz, nullptr));
+                if (full)
+                {
+                    std::fprintf(stderr, " | grid %dx%d sub %dx%d cell %.0f", nx, nz, sub, subz, cw);
+                    for (int z = -3; z <= 3; ++z)
+                        for (int x = -3; x <= 3; ++x)
+                        {
+                            uint32_t rec = 0;
+                            const uint32_t f = flagsAt(kx + x, kz + z, &rec);
+                            if (f < 0xFFFFFF00u || x == 0 || z == 0)
+                            {
+                                std::fprintf(stderr, "\n[ld1]  cell %d,%d flags %08x rec %08x:", kx + x, kz + z, f, rec);
+                                if (rec)
+                                    for (uint32_t o = 0; o < 60u; o += 4u)
+                                        std::fprintf(stderr, " %08x", rd(rec + o));
+                            }
+                        }
+                }
+            }
+            std::fprintf(stderr, "\n");
+            if (full)
+            {
+                // group 0x11e4010's members (two-way links: the raw words), the load objects' waiters
+                std::fprintf(stderr, "[ld1]  groups 11e3f20..11e4040:");
+                for (uint32_t a = 0x011E3F20u; a < 0x011E4040u; a += 4u)
+                    std::fprintf(stderr, " %08x", rd(a));
+                std::fprintf(stderr, "\n[ld1]  horse thread: ");
+                for (uint32_t o = 0; o < 0x90u; o += 4u)
+                    std::fprintf(stderr, " %08x", rd(horse + o));
+                std::fprintf(stderr, "\n");
+            }
+        }
+
         void horseHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             g_horse = GPR_U32(ctx, 4);
@@ -1028,6 +1045,198 @@ namespace sotc_replay
                         still = std::memcmp(now, lastPos, sizeof(now)) == 0 ? still + 1u : 0u;
                         std::memcpy(lastPos, now, sizeof(now));
                     }
+                    static const bool ld1Log = ps2_diag::env("SOTC_RIDE_LOG") != nullptr && std::atoi(ps2_diag::env("SOTC_RIDE_LOG")) >= 2;
+                    if (ld1Log && pl && pl < 0x2000000u && g_horse && g_horse < 0x2000000u)
+                    {
+                        // the walker that matters: the ridden horse, else Wander on foot
+                        const uint32_t who = h ? g_horse : pl;
+                        static uint32_t ld1N = 0;
+                        const uint64_t fr = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+                        const float wx = rf(who + 0x170u);
+                        const bool full = still == 60u || still == 300u || still == 900u;
+                        const bool near = h && wx > -165.0f && wx < -115.0f && still < 60u;
+                        if (full || near || (ld1N++ % 60u) == 0u)
+                            ld1StageLine(rdram, full ? "STILL" : h ? "ride" : "foot", who, still, fr, full);
+                    }
+                    // Round LD1 (debug): SOTC_LD1_FORCE=<v>: 20 steps after the mount the stage variation is set to v as the game's
+                    // script does (stagemanager_changeSegmentVariation 0x1366AE0); 40 steps later (still outside the shrine's ring) Agro is put at x = -148, z = -318.
+                    static const int ld1Force = ps2_diag::env("SOTC_LD1_FORCE") ? std::atoi(ps2_diag::env("SOTC_LD1_FORCE")) : -1;
+                    if (ld1Force >= 0 && h && g_horse && g_horse < 0x2000000u)
+                    {
+                        static uint32_t ridden = 0;
+                        ++ridden;
+                        if (ridden == 20u)
+                        {
+                            guestCall1(rdram, ctx, runtime, 0x01366AE0u, static_cast<uint32_t>(ld1Force));
+                            std::fprintf(stderr, "[ld1] force: variation asked %d (is %u)\n", ld1Force, rd(0x014663B4u));
+                        }
+                        if (ridden == 60u)
+                        {
+                            const float q[4] = {148.0f, 0.0f, 318.0f, 0.0f};
+                            teleportCall(rdram, ctx, runtime, g_horse, q, 0.0f);
+                            std::fprintf(stderr, "[ld1] force: Agro put at -148 -318, variation %u\n", rd(0x014663B4u));
+                        }
+                    }
+                    // Every change of the stage variation, with the places (debug).
+                    if (ld1Log && pl && pl < 0x2000000u && g_horse && g_horse < 0x2000000u)
+                    {
+                        static uint32_t seenVar = 0xFFFFFFFFu;
+                        const uint32_t var = rd(0x014663B4u);
+                        if (var != seenVar)
+                        {
+                            std::fprintf(stderr, "[ld1] variation %d -> %u (asked %u) at frame %llu: Wander %.1f %.1f %.1f Agro %.1f %.1f %.1f %s\n", (int)seenVar, var, rd(0x014663BCu),
+                                         (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), rf(pl + 0x170u), rf(pl + 0x174u), rf(pl + 0x178u),
+                                         rf(g_horse + 0x170u), rf(g_horse + 0x174u), rf(g_horse + 0x178u), h ? "riding" : "on foot");
+                            seenVar = var;
+                        }
+                    }
+                    // SOTC_LD1_GOTO=<x>,<z>;<x>,<z>;... (debug): from frame SOTC_LD1_GOTO_FROM (1500) on the stick is steered through
+                    // these places (the ride steering's closed loop); SOTC_LD1_GOTO_RIDE=1: only once he rides (CROSS in beats).
+                    struct Ld1Goto
+                    {
+                        std::vector<std::pair<float, float>> at;
+                        uint64_t from = 1500;
+                        bool ride = false;
+                    };
+                    static const Ld1Goto go = []
+                    {
+                        Ld1Goto g;
+                        if (const char *e = ps2_diag::env("SOTC_LD1_GOTO"))
+                            for (const char *c = e; *c;)
+                            {
+                                char *end = nullptr;
+                                const float x = std::strtof(c, &end);
+                                if (end == c || *end != ',')
+                                    break;
+                                c = end + 1;
+                                const float z = std::strtof(c, &end);
+                                if (end == c)
+                                    break;
+                                g.at.push_back({x, z});
+                                c = *end == ';' ? end + 1 : end;
+                            }
+                        if (const char *e = ps2_diag::env("SOTC_LD1_GOTO_FROM"))
+                            g.from = std::strtoull(e, nullptr, 10);
+                        g.ride = ps2_diag::env("SOTC_LD1_GOTO_RIDE") != nullptr;
+                        return g;
+                    }();
+                    if (!go.at.empty() && pl && pl < 0x2000000u && g_horse && g_horse < 0x2000000u && (!go.ride || h))
+                    {
+                        static size_t k = 0;
+                        static float trail[8][2] = {}, theta = 0.0f, sign = 1.0f, errSum = 0.0f;
+                        static uint32_t n = 0, errN = 0, beat = 0;
+                        const uint64_t fr = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+                        const uint32_t who = h ? g_horse : pl;
+                        const float x = rf(who + 0x170u), z = rf(who + 0x178u);
+                        float *old = trail[n++ & 7u];
+                        const float hx = x - old[0], hz = z - old[1];
+                        old[0] = x;
+                        old[1] = z;
+                        if (fr >= go.from && k < go.at.size())
+                        {
+                            const float dx = go.at[k].first - x, dz = go.at[k].second - z, dist = std::sqrt(dx * dx + dz * dz);
+                            if (dist < 8.0f)
+                            {
+                                ++k;
+                                std::fprintf(stderr, "[goto] frame %llu: point %u of %u reached at %.1f %.1f, variation %u\n", (unsigned long long)fr, (unsigned)k,
+                                             (unsigned)go.at.size(), x, z, rd(0x014663B4u));
+                            }
+                            if (n > 16u && std::sqrt(hx * hx + hz * hz) > 0.08f)
+                            {
+                                float err = std::atan2(dx, dz) - std::atan2(hx, hz);
+                                while (err > 3.14159265f)
+                                    err -= 6.2831853f;
+                                while (err < -3.14159265f)
+                                    err += 6.2831853f;
+                                theta += sign * (h ? 0.08f : 0.2f) * err;
+                                errSum += std::fabs(err);
+                                if (++errN == 120u)
+                                {
+                                    if (errSum / 120.0f > 1.6f)
+                                        sign = -sign;
+                                    errN = 0;
+                                    errSum = 0.0f;
+                                }
+                            }
+                            PSPadBackend::setSteerStick(true, std::sin(theta), -std::cos(theta));
+                            PSPadBackend::setSteerButtons(h && (++beat % 24u) < 6u ? 0x4000u : 0u);
+                        }
+                        else if (k >= go.at.size() && k != 0u)
+                        {
+                            PSPadBackend::setSteerStick(false, 0, 0);
+                            PSPadBackend::setSteerButtons(0);
+                        }
+                    }
+                    // SOTC_LD1_FOOT=<v>[:<back>] (debug): the same on foot, no mount needed: at frame 2500 Wander on the plain, then the variation v, then
+                    // Wander at x = -148, z = -318; his place (layout class +0x134) not changed for 240 steps: "FROZEN" (and the
+                    // variation <back> asked for); later changes: "moves". The stick is pushed, so a free Wander walks.
+                    static const int ld1Foot = ps2_diag::env("SOTC_LD1_FOOT") ? std::atoi(ps2_diag::env("SOTC_LD1_FOOT")) : -1;
+                    static const int ld1FootBack = ps2_diag::env("SOTC_LD1_FOOT") && std::strchr(ps2_diag::env("SOTC_LD1_FOOT"), ':') ? std::atoi(std::strchr(ps2_diag::env("SOTC_LD1_FOOT"), ':') + 1) : -1;
+                    if (ld1Foot >= 0 && !h && pl && pl < 0x2000000u)
+                    {
+                        static uint32_t step = 0, same = 0, frozenAt = 0;
+                        static float lx = 0.0f, lz = 0.0f, far = 0.0f;
+                        const uint64_t fr = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+                        const uint32_t at = rd(pl + 0x90u + 0x134u);
+                        if (fr >= 2500u && at && at < 0x2000000u)
+                        {
+                            ++step;
+                            const float x = rf(at), z = rf(at + 8u);
+                            if (step == 1u || step == 30u || step == 60u) // onto the plain, as the ride route (outside the shrine's ring)
+                            {
+                                const float q[4] = {182.26f, 0.0f, 333.6f, 0.0f};
+                                teleportCall(rdram, ctx, runtime, pl, q, 0.0f);
+                            }
+                            if (step == 160u)
+                                guestCall1(rdram, ctx, runtime, 0x01366AE0u, static_cast<uint32_t>(ld1Foot));
+                            if (step == 200u)
+                            {
+                                const float q[4] = {148.0f, 0.0f, 318.0f, 0.0f};
+                                teleportCall(rdram, ctx, runtime, pl, q, 0.0f);
+                                std::fprintf(stderr, "[foot] frame %llu: Wander put at -148 -318, variation %u\n", (unsigned long long)fr, rd(0x014663B4u));
+                            }
+                            if (step > 220u)
+                            {
+                                PSPadBackend::setSteerStick(true, 0.0f, -1.0f);
+                                same = x == lx && z == lz ? same + 1u : 0u;
+                                far = std::max(far, std::sqrt((x + 148.0f) * (x + 148.0f) + (z + 318.0f) * (z + 318.0f)));
+                                if (same == 240u && !frozenAt)
+                                {
+                                    frozenAt = step;
+                                    std::fprintf(stderr, "[foot] frame %llu: FROZEN at %.2f %.2f, variation %u%s\n", (unsigned long long)fr, x, z, rd(0x014663B4u), ld1FootBack >= 0 ? ", asked back" : "");
+                                    if (ld1FootBack >= 0)
+                                        guestCall1(rdram, ctx, runtime, 0x01366AE0u, static_cast<uint32_t>(ld1FootBack));
+                                }
+                                if (frozenAt && same == 0u && frozenAt != ~0u)
+                                {
+                                    std::fprintf(stderr, "[foot] frame %llu: moves again %u steps after FROZEN, at %.2f %.2f, variation %u\n", (unsigned long long)fr, step - frozenAt, x, z, rd(0x014663B4u));
+                                    frozenAt = ~0u;
+                                }
+                                if (step == 1500u)
+                                    std::fprintf(stderr, "[foot] frame %llu: end: at %.2f %.2f %.2f, farthest %.1f, variation %u\n", (unsigned long long)fr, x, rf(at + 4u), z, far, rd(0x014663B4u));
+                            }
+                            lx = x;
+                            lz = z;
+                        }
+                    }
+                    // SOTC_LD1_UNFREEZE=<v>: a ride that has not moved for 300 steps gets the stage variation v back (once).
+                    static const int ld1Back = ps2_diag::env("SOTC_LD1_UNFREEZE") ? std::atoi(ps2_diag::env("SOTC_LD1_UNFREEZE")) : -1;
+                    if (ld1Back >= 0 && h)
+                    {
+                        static bool given = false, wasStill = false;
+                        if (still == 300u && !given)
+                        {
+                            given = wasStill = true;
+                            std::fprintf(stderr, "[ld1] unfreeze: variation was %u, asked %d\n", rd(0x014663B4u), ld1Back);
+                            guestCall1(rdram, ctx, runtime, 0x01366AE0u, static_cast<uint32_t>(ld1Back));
+                        }
+                        if (wasStill && still == 0u)
+                        {
+                            wasStill = false;
+                            std::fprintf(stderr, "[ld1] unfreeze: the ride moves again at frame %llu, variation %u\n",
+                                         (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), rd(0x014663B4u));
+                        }
+                    }
                     static uint32_t seenSigns = 0;
                     const uint32_t signs = (h ? 1u : 0u) | (aiFlag ? 2u : 0u) | (still >= 300u ? 4u : 0u);
                     if (signs != seenSigns)
@@ -1048,8 +1257,11 @@ namespace sotc_replay
                         const uint64_t fr = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
                         if (h || fr < g_steerFrom)
                         {
-                            PSPadBackend::setSteerStick(false, 0, 0);
-                            PSPadBackend::setSteerButtons(0);
+                            if (go.at.empty()) // (round LD1: the places' steering has the stick while he rides)
+                            {
+                                PSPadBackend::setSteerStick(false, 0, 0);
+                                PSPadBackend::setSteerButtons(0);
+                            }
                         }
                         else
                         {
@@ -1114,6 +1326,7 @@ namespace sotc_replay
                 const uint32_t table = sotc_decomp::relocated(rdram, 0x0134A51Cu, 0x0134A528u);
                 const uint32_t count = rd(table + 0xCu), records = rd(table + 0x10u);
                 const uint64_t now = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+                memcardTestSave(rdram, ctx, runtime, now);
                 if (g_teleportPosEvery && now >= g_teleportPosNext)
                 {
                     g_teleportPosNext = now + g_teleportPosEvery;
@@ -1238,12 +1451,21 @@ namespace sotc_replay
                         // Decomp D14: a moving colossus (the probe's object, e.g. Avion's control work): Wander dropped onto
                         // its live place, again and again, so that a grab (R1 held) can catch it. Agro is left alone.
                         // Not while Wander is parented (gripping or standing on the colossus: his +0x170 then reads (0, 0, 0)).
-                        const bool parented = player && player < 0x2000000u && !(std::fabs(rf(player + 0x170u)) >= 1.0f) && !(std::fabs(rf(player + 0x178u)) >= 1.0f); // NaN counts as parented
+                        bool parented = player && player < 0x2000000u && !(std::fabs(rf(player + 0x170u)) >= 1.0f) && !(std::fabs(rf(player + 0x178u)) >= 1.0f); // NaN counts as parented
+                        // Round NB10: a Wander gripping Valus read (0, 0, 15.5) there (x and y 0, z his place on the parent): the
+                        // drop went through, his place became NaN and the game ran on a broken state. Parented too: x and y both
+                        // exactly 0, or the grip's geometry pointer (his AI work +0xA0, as pstab) naming the active colossus.
+                        if (!parented && player && player < 0x2000000u && rf(player + 0x170u) == 0.0f && rf(player + 0x174u) == 0.0f)
+                            parented = true;
+                        if (!parented && player && player < 0x2000000u && g_probeObj && g_probeBoss)
+                            parented = guestCall1(rdram, ctx, runtime, 0x011329C0u, guestCall1(rdram, ctx, runtime, 0x013CFAE8u, player) + 0xA0u) == g_probeObj;
                         // Decomp D16: a colossus not moving yet (asleep / perched: its +0x170 still 0) is tracked at its home place
                         // (+0xA0, world coordinates, as the boss object's dump shows).
                         const uint32_t off = (g_probeBoss && g_probeObj && std::fabs(rf(g_probeObj + g_probeOff)) + std::fabs(rf(g_probeObj + g_probeOff + 8u)) <= 1.0f) ? 0xA0u : g_probeOff;
+                        // Round FX1: never during a colossus' death (st_boss_dead's flag 0x1465B98): a drop onto the falling body there
+                        // kept Wander on it and the death scene waited for ever (bossk_fx1h_1).
                         if (frame >= t.frame && frame < t.frame + t.holdUntil && frame >= t.nextHold && player && player < 0x2000000u && g_probeObj && !parented &&
-                            std::fabs(rf(g_probeObj + off)) + std::fabs(rf(g_probeObj + off + 8u)) > 1.0f) // D15: not onto a place not set yet
+                            rd(0x01465B98u) == 0u && std::fabs(rf(g_probeObj + off)) + std::fabs(rf(g_probeObj + off + 8u)) > 1.0f) // D15: not onto a place not set yet
                         {
                             t.nextHold = frame + t.trackEvery;
                             float p[4] = {-rf(g_probeObj + off) + t.d[0], rf(g_probeObj + off + 4u) + t.d[1],
@@ -2008,16 +2230,6 @@ namespace sotc_replay
         }
         g_flushOriginal = runtime.lookupFunction(kFlush);
         runtime.registerFunction(kFlush, flushHook);
-        if (runtime.hasFunction(kCdRead) && runtime.hasFunction(kCdSync))
-        {
-            g_cdReadOriginal = runtime.lookupFunction(kCdRead);
-            runtime.registerFunction(kCdRead, cdReadHook);
-            g_cdSyncOriginal = runtime.lookupFunction(kCdSync);
-            runtime.registerFunction(kCdSync, cdSyncHook);
-            ps2_stats::cdSyncDone = cdSyncDone;
-        }
-        else
-            std::fprintf(stderr, "[rec] sceCdRead / sceCdSync not in the table: disc reads not kept in step\n");
         if (runtime.hasFunction(kGpReleaseFrame))
         {
             g_gpReleaseOriginal = runtime.lookupFunction(kGpReleaseFrame);

@@ -1,7 +1,8 @@
 // Round T2b: the cloth and strand cores as native C++ (t2_chara.h). Host data in, host data out: no guest RAM, no guest
 // addresses, no R5900Context, no PS2 FPU / VU0 macros, no guest calls. Picture only, so the float math is plain IEEE
 // (round to nearest, 1 / sqrt instead of VU0's RSQRT, no result clamps); the operations keep the replaced paths' order
-// (D1's step / velocity cores, DC2's constraint, Z2's string keep, Y2's strand solver, round 82's mesh), so the step and
+// (D1's step / velocity cores, DC2's constraint, Z2's string keep, round 82's mesh; round NB30: no strand solver here,
+// the driver's kStrands case calls y2_strands.h's through ClothDynIn::strands), so the step and
 // the velocities give the same bits for finite data and the rest differs in the last bits where VU0's RSQRT / the FPU's
 // divide did. The check (t2b_cloth.inc) measures the deviation.
 #include "t2_chara.h"
@@ -220,7 +221,7 @@ namespace t2
         }
     }
 
-    // ---- the strand solver (gamecore_sub_013B8DC8) --------------------------------------------------------------------
+    // ---- frames and quaternions (the head frame, the string; round NB30: the strand solver that used them is y2_strands.h)
     namespace cl
     {
         // iosGetTableSin / Cos: the quarter wave, index in 1/65536 turns.
@@ -342,101 +343,6 @@ namespace t2
             const V r = vsetq_lane_f32(c, vmulq_n_f32(az, s), 3);
             return qmul(q1, r);
         }
-        inline V axisDirZY(const StrandIn &in, V dir, V v) { return axisDirZY(in.axisZ, in.axisY, in.sinTable, dir, v); }
-        // The push out of a frame's vertical cylinder of radius 0.2 (L the point in the frame; back to the world by back).
-        inline bool cylinder(float *pp, V L, const Mat &back)
-        {
-            const float r2 = ln<0>(L) * ln<0>(L) + ln<1>(L) * ln<1>(L);
-            if (!(r2 < fb(0x3D23D708u)))
-                return false;
-            const float k = fb(0x3E4CCCCCu) / std::sqrt(r2);
-            st(pp, apply(back, sel(L, vmulq_f32(L, vdupq_n_f32(k)), kXY)));
-            return true;
-        }
-    }
-
-    float strands(const Cloth &c, float *const *pos, const StrandIn &in)
-    {
-        const int R = c.rows, C = c.cols;
-        // 1. the strands relaxed in pairs from both ends
-        for (int i = 0; i + 1 < R; ++i)
-        {
-            const ClothRowDef &la = c.row[i], &lb = c.row[R - 2 - i];
-            float *pI = pos[i], *pI1 = pos[i + 1], *pB1 = pos[R - 1 - i], *pB0 = pos[R - 2 - i];
-            for (int k = 1; k < C; ++k)
-            {
-                keepAt(pI1 + 4 * k, pI + 4 * k, la.limLength, la.limMaxInv);
-                keepAt(pB0 + 4 * k, pB1 + 4 * k, lb.limLength, lb.limMaxInv);
-            }
-        }
-        // 2. the two anchor frames on bones 10 and 0
-        const float shoulder = static_cast<float>(in.scale) * fb(0x3E4CCCCCu);
-        Mat M1 = rotX(in.sinTable, transF(in.bone10, 0.0f, 0.0f, in.len0), in.angle0);
-        Mat M2 = rotX(in.sinTable, transF(in.bone0, 0.0f, 0.0f, in.len1), in.angle1);
-        V anchor = ld(in.anchor);
-        anchor = vsetq_lane_f32(in.y0, anchor, 1);
-        const V apos1 = apply(M1, anchor);
-        anchor = vsetq_lane_f32(in.y1, anchor, 1);
-        const V apos2 = apply(M2, anchor);
-        float dist = 0.0f;
-        Mat M3{};
-        {
-            const V local = apply(inverse(M1), apos2);
-            // 3. in front: the third frame
-            if (!(ln<2>(local) < 0.0f))
-            {
-                V U = apply(M2, ld(in.relA));
-                U = sel(U, vaddq_f32(U, apply(M1, ld(in.relB))), kXYZ);
-                const V Vd = sel(apos1, vsubq_f32(apos1, apos2), kXYZ);
-                V W1 = cross(U, Vd);
-                V W2 = cross(U, W1);
-                W2 = sel(W2, vmulq_f32(W2, vdupq_n_f32(rsq(sumSq(W2)))), kXYZ);
-                W1 = sel(W1, vmulq_f32(W1, vdupq_n_f32(rsq(sumSq(W1)))), kXYZ);
-                dist = std::sqrt(sumSq(vsubq_f32(apos2, apos1)));
-                M3 = quatMatrix(axisDirZY(in, W2, W1));
-                M3.r[3] = vsetq_lane_f32(1.0f, apos1, 3);
-                anchor = vsetq_lane_f32(-shoulder, anchor, 1);
-                M3.r[3] = apply(M3, anchor);
-            }
-        }
-        // 4. the origins at the shoulders, the inverses, the walk
-        M1.r[3] = apply(M1, V{0.0f, -(shoulder - in.y0), 0.0f, 1.0f});
-        M2.r[3] = apply(M2, V{0.0f, -(shoulder - in.y1), 0.0f, 1.0f});
-        const Mat inv1 = inverse(M1), inv2 = inverse(M2);
-        const bool third = dist != 0.0f;
-        const Mat inv3 = third ? inverse(M3) : Mat{};
-        const float length = c.length, maxInv = c.maxInv;
-        for (int r = 0; r < R; ++r)
-        {
-            float *p = pos[r];
-            for (int k = 0; k + 1 < C; ++k)
-            {
-                const float *a1 = p + 4 * k;
-                float *v1 = p + 4 * k + 4;
-                keepAt(v1, a1, length, maxInv);
-                const V L1 = apply(inv1, ld(v1));
-                if (ln<2>(L1) < 0.0f || !third)
-                {
-                    if (cylinder(v1, L1, M1))
-                        keepAt(v1, a1, length, maxInv);
-                    const V L2 = apply(inv2, ld(v1));
-                    if ((ln<2>(L2) < 0.0f || !third) && cylinder(v1, L2, M2))
-                        keepAt(v1, a1, length, maxInv);
-                }
-                else
-                {
-                    const V L2 = apply(inv2, ld(v1));
-                    if (ln<2>(L2) < 0.0f)
-                    {
-                        if (cylinder(v1, L2, M2))
-                            keepAt(v1, a1, length, maxInv);
-                    }
-                    else if (cylinder(v1, apply(inv3, ld(v1)), M3))
-                        keepAt(v1, a1, length, maxInv);
-                }
-            }
-        }
-        return ln<1>(anchor);
     }
 
     // ---- ExecCharaGeometry's node quaternions ---------------------------------------------------------------------------
@@ -662,7 +568,7 @@ namespace t2
         switch (in.kind)
         {
         case ClothCb::kConstrain: clothConstrain(c, r); break;
-        case ClothCb::kStrands: *in.strandY = strands(c, s.pos, *in.strand); break;
+        case ClothCb::kStrands: in.strands(in.strandsArg); break;
         case ClothCb::kKeep:
             if (c.cols >= 2)
                 stringKeep(s.pos[0] + 4, s.pos[0], c.length, c.maxInv, in.keepToLocal, in.keepToWorld);
@@ -756,106 +662,5 @@ namespace t2
     {
         const V g = qmul(ld(root), ld(dir)); // dir x root
         st(q710, t < 1.0f ? unit(lerpTo(g, ld(q710), t)) : g);
-    }
-
-    // ---- CalcNodeInterp (0x10bb258; round T2d) -------------------------------------------------------------------------
-    namespace cl
-    {
-        // cvt.w.s (toward zero, saturated) to a 16-bit angle.
-        inline int32_t angle16(float f)
-        {
-            int32_t w;
-            if (!(f < 2147483648.0f))
-                w = 0x7FFFFFFF;
-            else if (!(f >= -2147483648.0f))
-                w = f != f ? 0x7FFFFFFF : static_cast<int32_t>(0x80000000u);
-            else
-                w = static_cast<int32_t>(f);
-            return static_cast<int16_t>(static_cast<uint32_t>(w));
-        }
-        // SetQuaternionByAxisRotateV(WithNoRegularize): (axis sin(a / 2), cos(a / 2)), a in 1/65536 turns.
-        inline V axisRot(const float *t, int32_t a, const float *axis)
-        {
-            const uint32_t half = static_cast<uint32_t>(static_cast<int32_t>(static_cast<uint32_t>(a) << 16) >> 17);
-            const float s = wave(t, static_cast<int32_t>((half << 16) + 0xC0000000u) >> 16);
-            const float c = wave(t, static_cast<int32_t>(half << 16) >> 16);
-            return vsetq_lane_f32(c, vmulq_n_f32(ld(axis), s), 3);
-        }
-        inline int32_t turnOf(float radians) { return angle16((radians * 32768.0f) / 3.14159250f); } // (the boot ELF's pi, 0x40490fda)
-    }
-    int nodeInterp(const NodeInterpIn &in)
-    {
-        const float *t = in.sinTable;
-        const int32_t a728 = turnOf(in.a728), a440 = turnOf(in.a440);
-        const int32_t neg728 = static_cast<int16_t>(static_cast<uint32_t>(-a728)), neg440 = static_cast<int16_t>(static_cast<uint32_t>(-a440));
-        st(in.pos40, ld(in.pos));
-        st(in.rot80, ld(in.root));
-        const V one = unitW();
-        V q = one;
-        switch (in.kind)
-        {
-        case InterpKind::kA:
-        {
-            const V r80 = qmul(ld(in.root), axisRot(t, neg728, in.axA1));
-            st(in.rot80, r80);
-            const float y = in.y6D4;
-            const V r = apply(quatMatrix(r80), V{0.0f, y, 0.0f, 0.0f});
-            in.pos40[0] = in.pos40[0] + ln<0>(r);
-            in.pos40[2] = in.pos40[2] + ln<2>(r);
-            in.pos40[1] = in.pos40[1] - (y - ln<1>(r));
-            q = qmul(one, axisRot(t, neg728, in.axA2));
-            break;
-        }
-        case InterpKind::kB: break;
-        case InterpKind::kC:
-            q = qmul(one, axisRot(t, neg440, in.axC1));
-            q = qmul(q, axisRot(t, neg728, in.axC2));
-            st(in.rot80, qmul(ld(in.root), q));
-            break;
-        case InterpKind::kD: q = qmul(one, axisRot(t, neg728, in.axD)); break;
-        }
-        const V rootQ = qmul(ld(in.root), q);
-        const float w = in.weight;
-        if (1.0f <= w)
-        {
-            for (int i = 0; i < in.n; ++i)
-                st(in.out + 4 * i, in.isRoot[i] ? qmul(rootQ, ld(in.motion + 4 * i)) : ld(in.motion + 4 * i));
-            return 0;
-        }
-        const float keep = 1.0f - w;
-        int32_t twist1 = 0, twist2 = 0;
-        if (in.twist)
-        {
-            twist1 = turnOf(in.rate * in.scale);
-            float f = -keep * 49152.0f;
-            if (in.rate < 0.0f)
-                f = -f;
-            twist2 = angle16(f);
-        }
-        for (int i = 0; i < in.n; ++i)
-        {
-            float *po = in.out + 4 * i, *pp = in.prev + 4 * i;
-            V p, o;
-            if (in.isRoot[i])
-            {
-                p = qmul(rootQ, ld(in.motion + 4 * i));
-                o = ld(po);
-                if (in.twist)
-                {
-                    o = qmul(axisRot(t, twist1, in.twistAxis), o);
-                    p = qmul(axisRot(t, twist2, in.twistAxis), p);
-                }
-            }
-            else
-            {
-                p = ld(in.motion + 4 * i);
-                o = ld(po);
-            }
-            st(pp, p);
-            if (std::signbit(dot4(p, o)))
-                o = vnegq_f32(o);
-            st(po, unit(vaddq_f32(vmulq_n_f32(p, w), vmulq_n_f32(o, keep))));
-        }
-        return 1;
     }
 }

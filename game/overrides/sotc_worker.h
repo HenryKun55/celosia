@@ -25,12 +25,20 @@ namespace sotc_worker
         kSiteChar,   // round 104: a character's job joined where its results are needed (decomp_char104.cpp)
         kSiteAccess, // round 104: the game thread named the job's character (an accessor, a geometry pointer)
         kSiteChan,   // round 104: the game thread reached a shared channel (the heap, the random numbers, ...)
+        kSitePf7,    // round PF7: a host job's result first used (cw1_coll.cpp: a colossus' posed parts)
         kSiteCount
     };
 
     // The game thread hands `job` over; false when the worker cannot take it
     // (not wanted, not started): the caller runs the work itself.
     bool kick(uint8_t *rdram, PS2Runtime *runtime, const R5900Context &from, Job job, void *arg);
+    // Round PF7: a host job (plain C++ on its own data: no guest context, no guest calls) handed over only when the worker
+    // is idle; false when a job is in flight (not joined yet), the worker is not wanted or not started: the caller runs the
+    // work itself (the inline fallback). Joined as any job (join(site), the next hand-over, the heap's moves, the frame's end).
+    bool kickHost(uint8_t *rdram, PS2Runtime *runtime, void (*fn)(void *), void *arg);
+    // Round PF7: the host job handed over and not started by the worker yet is taken back (true: the worker will not run it,
+    // nothing to join; the caller runs it); false when the worker has started it (join it) or none is pending.
+    bool revokeHost();
     // The game thread waits until the job is done; a job waiting for the game
     // thread (it reached code it may not run beside it) runs to its end now.
     void join(Site site);
@@ -43,6 +51,13 @@ namespace sotc_worker
     bool done();
     // On the worker thread.
     bool onWorker();
+    // Round NB3: the worker thread's host stack, [g_stackLo, g_stackLo + g_stackSize) (0 / 0 until it runs): a frame address inside it is
+    // the worker's, without a thread_local (on the Vita every thread_local read is a call into the emulated TLS)
+    extern uintptr_t g_stackLo, g_stackSize;
+    __attribute__((always_inline)) inline bool onWorkerByStack()
+    {
+        return reinterpret_cast<uintptr_t>(__builtin_frame_address(0)) - g_stackLo < g_stackSize;
+    }
     // Round 104: a hand-over with its own rule of what the worker may run
     // beside the game thread (admit: true = may run; the rest parks until the
     // join), `setup` called on the game thread after the previous job's join
@@ -78,9 +93,6 @@ namespace sotc_worker
     // one per lane or none: sotc_decomp::lane) instead of their recompiled
     // code; anything else stays recompiled. Set before the hand-over.
     void nativesNext(bool on);
-    // Round S8 (s8_cloth.cpp): the next kickAs's job does not own the particle / wind module: the game thread enters
-    // the module's functions without joining it (the job's admit must park before the module).
-    void moduleFreeNext();
     // Round 108 (SOTC_SNAP108): the isys group walks (isysGroupForFirst / Next /
     // Exit) of the groups in `groups` answered on the worker from a copy of
     // their lists the game thread makes at the hand-over (snapGroups, before

@@ -338,7 +338,7 @@ for s in sorted(gen, key=lambda x: gen[x]['start']):
     if A in REMADE:
         kind = 'remade'
         verdict = 'DEAD-default'
-        reasons.append('remade on host data (docs/ps1_*.txt, docs/cw1_removed.txt): its old copies are deleted')
+        reasons.append('remade on host data or reached by nothing (docs/ps1_*.txt, cw1_removed.txt, wv1_models.txt, ld1_removed.txt, nb*_removed.txt, gb*_removed.txt): its old copies are deleted')
     if verdict is None and s in KEEP and kind != 'none':
         verdict = 'LIVE'
         reasons.append('co1_reach: ' + KEEP[s])

@@ -52,11 +52,13 @@ namespace a4v
 #if   defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A7_GO() (g_a7Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
 #define A7_HOLDS(addr, known) T1_FOLD(addr, a6Is(PS2_GUEST_FN(addr), &known)) // round A9: as A6_HOLDS (DC2's GetCharacterClass entry)
+#define A7_HOLDSN(addr, native, bit) T1_FOLD(addr, a10HoldsNative(PS2_GUEST_FN(addr), &native, bit)) // round NB12 (typed_a6_rt.h)
 #define A7_IN(id) ((void)0)
 #define A7_OUT() ((void)0)
 #else
 #define A7_GO() false
 #define A7_HOLDS(addr, known) false
+#define A7_HOLDSN(addr, native, bit) false
 #define A7_IN(id) ((void)0)
 #define A7_OUT() ((void)0)
 #endif

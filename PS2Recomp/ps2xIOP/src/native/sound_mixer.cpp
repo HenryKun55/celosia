@@ -84,6 +84,7 @@ namespace ps2x::iop::detail
         m_revOverlap = true;
         m_inputRefill = nullptr;
         m_cycleValid = false;
+        m_tick = 0, m_offPending = 0;
     }
 
     int32_t SoundMixer::sweepVolume(uint16_t value)
@@ -123,21 +124,177 @@ namespace ps2x::iop::detail
             voice.next = voice.start;
             voice.blockIndex = 28;
             voice.blockFlags = 0;
+            if (voice.offPending)
+                --m_offPending;
+            voice.onTick = m_tick, voice.rendered = 0, voice.offAt = 0, voice.offPending = false;
         }
     }
 
     void SoundMixer::keyOff(int core, uint32_t mask)
     {
+        const bool au1On = au1();
         for (int v = 0; v < 24; ++v)
         {
             Voice &voice = m_voices[core * 24 + v];
             if ((mask & (1u << v)) && voice.phase != Phase::Off)
             {
+                // Round AU1: a key off the tick after its key on's tick, before the mix has played the frames between them,
+                // would cut the note to its release (or to nothing): held until rendered reaches the ticks' distance.
+                const uint32_t ticks = m_tick - voice.onTick;
+                if (ticks <= kWindowTicks && voice.rendered < ticks * kTickFrames)
+                {
+                    audio_stats::au1OffEarly.fetch_add(1, std::memory_order_relaxed);
+                    if (au1On)
+                    {
+                        if (!voice.offPending)
+                            ++m_offPending;
+                        voice.offPending = true;
+                        voice.offAt = ticks * kTickFrames;
+                        continue;
+                    }
+                }
                 voice.phase = Phase::Release;
                 voice.envCounter = 0;
                 voice.envCycles = 0;
             }
         }
+    }
+
+    bool SoundMixer::au1() { return audio_stats::au1On(); }
+
+    // Round AU1: render() in the voices' sound time. A held key off falls at its frame: the piece is cut there.
+    void SoundMixer::render(int16_t *destination, uint32_t frames)
+    {
+        while (frames != 0u)
+        {
+            uint32_t n = frames;
+            if (m_offPending != 0u)
+                for (Voice &voice : m_voices)
+                    if (voice.offPending)
+                    {
+                        if (voice.rendered >= voice.offAt || voice.phase == Phase::Off)
+                        {
+                            voice.offPending = false;
+                            --m_offPending;
+                            if (voice.phase != Phase::Off)
+                            {
+                                voice.phase = Phase::Release;
+                                voice.envCounter = 0;
+                                voice.envCycles = 0;
+                            }
+                        }
+                        else
+                            n = std::min(n, voice.offAt - voice.rendered);
+                    }
+            renderMix(destination, n);
+            advanceVoiceTime(n);
+            destination += n * 2u;
+            frames -= n;
+        }
+    }
+
+    void SoundMixer::advanceVoiceTime(uint32_t frames)
+    {
+        constexpr uint32_t kCap = (kWindowTicks + 2u) * kTickFrames; // (past the window the count is not read)
+        for (Voice &voice : m_voices)
+            if (voice.rendered < kCap)
+                voice.rendered = std::min(kCap, voice.rendered + frames);
+    }
+
+    void SoundMixer::skipSample(Voice &voice, std::vector<uint32_t> *reads) const
+    {
+        if (voice.blockIndex >= 28u)
+        {
+            const uint32_t address = voice.next & (kRamWords - 8u);
+            voice.blockFlags = static_cast<uint8_t>(m_ram[address] >> 8u);
+            if (reads)
+                reads->push_back((address << 8u) | voice.blockFlags);
+            voice.blockAddress = address;
+            if (voice.blockFlags & 4u)
+                voice.loop = address;
+            voice.blockIndex = 0;
+        }
+        if (++voice.blockIndex >= 28u)
+        {
+            if (voice.blockFlags & 1u)
+            {
+                voice.next = voice.loop;
+                if (!(voice.blockFlags & 2u))
+                {
+                    voice.phase = Phase::Off;
+                    voice.level = 0;
+                    voice.envCycles = 0;
+                }
+            }
+            else
+                voice.next = (voice.blockAddress + 8u) & (kRamWords - 1u);
+        }
+    }
+
+    bool SoundMixer::sameProjectionInput(const Voice &a, const Voice &b)
+    {
+        return a.rendered == b.rendered && a.phase == b.phase && a.level == b.level && a.envCounter == b.envCounter &&
+               a.envCycles == b.envCycles && a.counter == b.counter && a.pitch == b.pitch && a.adsr1 == b.adsr1 &&
+               a.adsr2 == b.adsr2 && a.next == b.next && a.loop == b.loop && a.blockIndex == b.blockIndex &&
+               a.blockFlags == b.blockFlags && a.blockAddress == b.blockAddress && a.offPending == b.offPending &&
+               a.offAt == b.offAt;
+    }
+
+    uint16_t SoundMixer::envelopeAt(int index, bool &lagging)
+    {
+        const Voice &voice = m_voices[index];
+        const uint32_t ticks = m_tick - voice.onTick;
+        lagging = voice.phase != Phase::Off && ticks <= kWindowTicks && voice.rendered < ticks * kTickFrames;
+        if (!lagging || !au1())
+            return static_cast<uint16_t>(voice.level);
+        // The voice played on, on a copy, to the tick's sound time: the pitch counter over the blocks' flags (the
+        // sample's end), the held key off at its frame, the envelope a frame at a time (mixVoiceScalar's order).
+        // Round PERF2: from the last reply's copy when it still holds (EnvProjection), else from the voice (out of line:
+        // the voices that do not lag, nearly all of them, take only the test above).
+        return projectEnvelope(index, ticks * kTickFrames);
+    }
+
+    uint16_t SoundMixer::projectEnvelope(int index, uint32_t end)
+    {
+        const Voice &voice = m_voices[index];
+        EnvProjection &p = m_envProj[index];
+        bool keep = p.valid && p.at <= end && sameProjectionInput(p.base, voice);
+        if (keep)
+            for (const uint32_t r : p.reads)
+                if (static_cast<uint8_t>(m_ram[r >> 8u] >> 8u) != static_cast<uint8_t>(r))
+                {
+                    keep = false;
+                    break;
+                }
+        if (!keep)
+        {
+            p.valid = true;
+            p.base = voice;
+            p.proj = voice;
+            p.at = voice.rendered;
+            p.reads.clear();
+        }
+        Voice &v = p.proj;
+        uint32_t at = p.at;
+        for (; at < end && v.phase != Phase::Off; ++at)
+        {
+            if (v.offPending && at >= v.offAt)
+            {
+                v.offPending = false;
+                v.phase = Phase::Release;
+                v.envCounter = 0;
+                v.envCycles = 0;
+            }
+            v.counter += v.pitch;
+            while (v.counter >= 0x1000u && v.phase != Phase::Off)
+            {
+                v.counter -= 0x1000u;
+                skipSample(v, &p.reads);
+            }
+            tickEnvelope(v);
+        }
+        p.at = at;
+        return static_cast<uint16_t>(v.level);
     }
 
     void SoundMixer::setDry(int core, uint32_t left, uint32_t right)
@@ -1568,7 +1725,7 @@ namespace ps2x::iop::detail
     // Mixes frames in blocks: every playing voice over the block first
     // (into its core's dry / reverb sums), then the two cores sample by
     // sample (input, reverb, core 0 into core 1, master volume).
-    void SoundMixer::render(int16_t *destination, uint32_t frames)
+    void SoundMixer::renderMix(int16_t *destination, uint32_t frames)
     {
         int32_t sums[2][4][kBlock]; // per core: dry L, dry R, wet L, wet R
         uint32_t pcmUnder = 0; // audio_stats: core 0's PCM input on, nothing queued
@@ -1615,9 +1772,9 @@ namespace ps2x::iop::detail
                 const bool n2 = m_n2;
                 shadow->m_pathOverride = n2 ? 1 : 0;
                 std::vector<int16_t> a(frames * 2u), b(frames * 2u);
-                shadow->render(a.data(), frames);
+                shadow->renderMix(a.data(), frames);
                 m_pathOverride = n2 ? 2 : 1;
-                render(b.data(), frames);
+                renderMix(b.data(), frames);
                 m_pathOverride = -1;
                 std::memcpy(destination, b.data(), frames * 2u * sizeof(int16_t));
                 const int state = compareState(*shadow);

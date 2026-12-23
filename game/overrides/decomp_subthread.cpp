@@ -113,6 +113,31 @@ namespace decomp_subthread
 #endif
     }
 
+    // Round PERF1 (docs/perf1.md): a sleeping sub-thread's host frames (~0.6-1.6 KB, ~80 copies in and 80 out a game frame
+    // in the world) copied with NEON here: the runtime's memcpy hands anything over 512 bytes to sceClibMemcpy and
+    // vector::assign called sceClibMemmove (0.7% of the game thread in Vita3K), each a call into another module (an HLE trap
+    // in Vita3K). The same bytes.
+    __attribute__((always_inline)) inline void copyFrames(uint8_t *d, const uint8_t *s, size_t n)
+    {
+#if defined(__ARM_NEON) || defined(__ARM_NEON__)
+        for (; n >= 64u; n -= 64u, d += 64u, s += 64u)
+        {
+            __builtin_prefetch(s + 256);
+            const uint8x16_t a = vld1q_u8(s), b = vld1q_u8(s + 16), c = vld1q_u8(s + 32), e = vld1q_u8(s + 48);
+            vst1q_u8(d, a);
+            vst1q_u8(d + 16, b);
+            vst1q_u8(d + 32, c);
+            vst1q_u8(d + 48, e);
+        }
+        for (; n >= 16u; n -= 16u, d += 16u, s += 16u)
+            vst1q_u8(d, vld1q_u8(s));
+        for (; n; --n)
+            *d++ = *s++;
+#else
+        std::memcpy(d, s, n);
+#endif
+    }
+
     // The 0x2c0 frame at f (16-byte aligned): f0-f31 at 0, the GPRs at 0x80 +
     // 16 r (v0..t9 and fp), hi / lo / sa / hi1 / lo1 from 0x280. v0 is the
     // recompiled code's scratch: its value in the frame is f31's word, it
@@ -295,8 +320,15 @@ namespace decomp_subthread
     namespace host
     {
         constexpr size_t kStack = 256u * 1024u, kReserve = 64u * 1024u; // the stack; below the floor, the host code under the deepest guest call
-        struct Jump final // isysJumpSubThread: the sub-thread's frames come off its stack, then it starts again
+        // isysJumpSubThread: the sub-thread's frames come off its stack, then it starts again at pc (the resume address).
+        // Round NB5: the pc travels with the exception. A native on the way (nb_entry.h Entry, the table's entry of a natively
+        // converted function) sets ctx->pc to its return address when its frame is left, also when an exception leaves it: that
+        // would write ra (0x1c9e28, the end) over the jump's pc and end the sub-thread instead of starting it again. With
+        // GAMECORE's BLOCK functions native a script body can be such an entry; the report line counts the jumps it repaired
+        // ("pc kept"; 0 in the round's runs, docs/decomp_nb5.md).
+        struct Jump final
         {
+            uint32_t pc;
         };
         // A sleeping sub-thread: its host frames, and the resume address and stack its record has.
         struct Frames
@@ -313,7 +345,7 @@ namespace decomp_subthread
         uint8_t *g_rdram = nullptr;
         R5900Context *g_ctx = nullptr;
         PS2Runtime *g_runtime = nullptr;
-        uint64_t g_starts = 0, g_wakes = 0, g_jumps = 0, g_labels = 0;
+        uint64_t g_starts = 0, g_wakes = 0, g_jumps = 0, g_labels = 0, g_jumpsLost = 0;
         size_t g_bytesMax = 0;
 
         [[noreturn]] void stop(const char *what, uint32_t a, uint32_t b)
@@ -343,9 +375,13 @@ namespace decomp_subthread
                     }
                     break;
                 }
-                catch (const Jump &)
+                catch (const Jump &j)
                 {
                     ++g_jumps;
+                    if (g_ctx->pc != j.pc) // (written over while a native's frame was left; the count is on the report line)
+                        ++g_jumpsLost;
+                    g_ctx->pc = j.pc;
+                    SET_GPR_U32(g_ctx, 31, kEnd);
                 }
                 catch (const std::exception &e)
                 {
@@ -395,7 +431,7 @@ namespace decomp_subthread
                 f = &it->second;
             if (f && f->pc == ctx->pc && f->sp == sp)
             {
-                std::memcpy(reinterpret_cast<void *>(f->hostSp), f->bytes.data(), f->bytes.size());
+                copyFrames(reinterpret_cast<uint8_t *>(f->hostSp), f->bytes.data(), f->bytes.size());
                 g_sub = f->hostSp;
             }
             else
@@ -428,14 +464,17 @@ namespace decomp_subthread
             const size_t bytes = reinterpret_cast<uintptr_t>(top) - g_sub;
             if (bytes > g_bytesMax)
                 g_bytesMax = bytes;
-            f->bytes.assign(reinterpret_cast<const uint8_t *>(g_sub), reinterpret_cast<const uint8_t *>(top));
+            if (f->bytes.size() != bytes)
+                f->bytes.resize(bytes);
+            copyFrames(f->bytes.data(), reinterpret_cast<const uint8_t *>(g_sub), bytes);
         }
     }
 
     int report(char *out, size_t size)
     {
-        return std::snprintf(out, size, " | sub-threads: asleep %u (largest %u bytes) starts %llu wakes %llu jumps %llu labels %llu, stack %u/%u KB", (unsigned)host::g_sleeping.size(),
-                             (unsigned)host::g_bytesMax, (unsigned long long)host::g_starts, (unsigned long long)host::g_wakes, (unsigned long long)host::g_jumps,
+        return std::snprintf(out, size, " | sub-threads: asleep %u (largest %u bytes) starts %llu wakes %llu jumps %llu (pc kept %llu) labels %llu, stack %u/%u KB",
+                             (unsigned)host::g_sleeping.size(), (unsigned)host::g_bytesMax, (unsigned long long)host::g_starts, (unsigned long long)host::g_wakes,
+                             (unsigned long long)host::g_jumps, (unsigned long long)host::g_jumpsLost,
                              (unsigned long long)host::g_labels, host::g_stack.base ? (unsigned)((host::g_stack.deepest() + 1023u) / 1024u) : 0u,
                              (unsigned)(host::g_stack.size / 1024u));
     }
@@ -597,7 +636,7 @@ namespace decomp_subthread
         SET_GPR_S32(ctx, 2, static_cast<int32_t>(Ram{rdram}.u32(kResume)));
         ctx->pc = GPR_U32(ctx, 2);
         SET_GPR_U32(ctx, 31, kEnd);
-        throw host::Jump{};
+        throw host::Jump{ctx->pc};
     }
 }
 

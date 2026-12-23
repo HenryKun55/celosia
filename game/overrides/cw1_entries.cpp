@@ -1,6 +1,7 @@
 // Round CW1 (cw1_coll.h, docs/decomp_cw1.md): where the game's own code asks the collision world: each entry reads the
 // call's arguments once, asks cw1, and publishes the answer in the layout its unconverted callers read.
 #include "cw1_coll.h"
+#include "pf10.h"
 
 #include "coll_types.h"
 #include "sotc_decomp.h"
@@ -17,6 +18,11 @@
 #endif
 
 extern "C" uint8_t *g_ps2gmRdram;
+namespace decomp_hot44a
+{
+    bool movedPointDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t out, uint32_t id, uint32_t point, uint32_t which, uint32_t sp0,
+                          uint32_t ra, uint32_t &k, bool &made);
+}
 
 namespace cw1
 {
@@ -70,6 +76,7 @@ namespace cw1
         // The object filters of the walkers' fills (010DF590, 010DF5D0): not the walker, nor its riders / mounts.
         bool askObject(void *host, const Filter &f, uint32_t object, uint32_t)
         {
+            const pf8probe::Scope probe(pf8probe::kFillAskObj);
             auto w = [](uint32_t a) { return *in<const coll::u32>(a); };
             if (f.address == kNotRidden || f.address == kNotCompound)
             {
@@ -248,6 +255,83 @@ namespace cw1
         // The walkers' stop: the sphere against the finder's planes of earlier walls (t0), then its triangles. `moved`: the start
         // is where each triangle's part was a frame ago (the first stop of a frame), else the same for all.
         constexpr uint32_t kMovedPoint = 0x01118B88u, kWallPlane = 0x0111DDC0u;
+        // 01118B88 (where a point on the surface `id` was a frame ago) into `out`: asked as before, or with SOTC_PF10_MOVED a
+        // C++ call of the core the table's entry reaches (decomp_hot44a::movedPointDirect). The check: both, the direct call
+        // first, its point and v0 compared with the call's (the call goes last: the game goes on from it).
+        void movedAsk(const Host &h, uint32_t out, uint32_t id, uint32_t point, uint32_t which)
+        {
+            const pf10::probe::Scope probe(pf10::probe::kStop, pf10::probe::playerNow(), 1u);
+            if (pf10::active(pf10::kMoved))
+            {
+                uint32_t k = 0u;
+                bool made = true;
+                if (!pf10::check())
+                {
+                    if (decomp_hot44a::movedPointDirect(g_ps2gmRdram, h.c, h.runtime, out, id, point, which, h.sp - 0x80u, h.ra, k, made))
+                    {
+                        SET_GPR_U32(h.c, 29, h.sp); // (as the call leaves them)
+                        SET_GPR_U32(h.c, 31, h.ra);
+                        return;
+                    }
+                }
+                else
+                {
+                    const uint64_t sp = GPR_U64(h.c, 29), ra = GPR_U64(h.c, 31);
+                    if (decomp_hot44a::movedPointDirect(g_ps2gmRdram, h.c, h.runtime, out, id, point, which, h.sp - 0x80u, h.ra, k, made))
+                    {
+                        SET_GPR_U64(h.c, 29, sp);
+                        SET_GPR_U64(h.c, 31, ra);
+                        const coll::Vec4 mine = *in<const coll::Vec4>(out & ~0xFu);
+                        // the registers the direct call left (VU0, ACC, f0 / f1, fcr31, v0 - t3)
+                        struct Regs // (bytes: no 16-byte NEON access on the stack, spalign)
+                        {
+                            uint8_t vf[32][16], acc[16];
+                            float f0, f1;
+                            uint32_t fcr31;
+                            uint32_t g[10];
+                        };
+                        auto regs = [&](Regs &x)
+                        {
+                            std::memset(&x, 0, sizeof x);
+                            std::memcpy(x.vf, h.c->vu0_vf, sizeof x.vf);
+                            std::memcpy(x.acc, &h.c->vu0_acc, sizeof x.acc);
+                            x.f0 = h.c->f[0];
+                            x.f1 = h.c->f[1];
+                            x.fcr31 = h.c->fcr31;
+                            for (int j = 0; j < 10; ++j)
+                                x.g[j] = GPR_U32(h.c, 2 + j);
+                        };
+                        Regs a, b;
+                        regs(a);
+                        const uint32_t v0 = ask(h, kMovedPoint, out, id, point, which);
+                        regs(b);
+                        // the point and v0 always; the registers when the direct call made no cache entry (else the call, made
+                        // second, finds it made and leaves the registers of that path)
+                        pf10::checked(pf10::kMoved, std::memcmp(&mine, in<const coll::Vec4>(out & ~0xFu), 16) == 0 && v0 == k, "a moved point");
+                        if (!made)
+                        {
+                            size_t at = sizeof a;
+                            if (std::memcmp(&a, &b, sizeof a) != 0)
+                            {
+                                // the first byte that differs (volatile: no vector loop on the stack, spalign)
+                                const volatile uint8_t *pa = reinterpret_cast<const uint8_t *>(&a), *pb = reinterpret_cast<const uint8_t *>(&b);
+                                at = 0;
+                                while (at < sizeof a && pa[at] == pb[at])
+                                    ++at;
+                            }
+                            char what[64];
+                            std::snprintf(what, sizeof what, "the registers (byte %u of the record)", static_cast<unsigned>(at));
+                            pf10::checked(pf10::kMovedRegs, at == sizeof a, what);
+                        }
+                        return;
+                    }
+                }
+                SET_GPR_U32(h.c, 29, h.sp);
+                SET_GPR_U32(h.c, 31, h.ra);
+                pf10::probe::count(pf10::probe::kStop, pf10::probe::playerNow(), 5u); // declined: asked as before
+            }
+            ask(h, kMovedPoint, out, id, point, which);
+        }
         struct Stop
         {
             uint32_t kind = 0u; // 0 none, 1 a triangle, else the wall plane's
@@ -264,6 +348,7 @@ namespace cw1
         template <class Told>
         Stop stop(const Host &h, const World &w, V3 start, V3 end, bool moved, Told told)
         {
+            const pf10::probe::Scope probe(pf10::probe::kStop, pf10::probe::playerNow(), 4u);
             R5900Context *c = h.c;
             Stop r;
             r.point = end;
@@ -282,12 +367,16 @@ namespace cw1
                         if (w.filter.address != 0u && !passes(w.filter, *triangle(id.object, id.word)))
                             continue;
                         if (moved)
-                            ask(deeper, kMovedPoint, start2, at, from, 1u);
+                            movedAsk(deeper, start2, at, from, 1u);
                         putPoint(to, r.point);
                         c->f[12] = w.radius;
                         SET_GPR_U32(c, 8, at);
                         SET_GPR_U32(c, 9, w.walls);
-                        const uint32_t k = ask(deeper, kWallPlane, test, plane, moved ? start2 : from, to);
+                        uint32_t k;
+                        {
+                            const pf10::probe::Scope probe(pf10::probe::kStop, pf10::probe::playerNow(), 2u);
+                            k = ask(deeper, kWallPlane, test, plane, moved ? start2 : from, to);
+                        }
                         if (k == 0u)
                             continue;
                         r.point = vec(test + 0x40u);
@@ -323,7 +412,7 @@ namespace cw1
                         *in<coll::SurfaceId>(h.sp - 0x30u) = {t->object, t->word};
                         putPoint(h.sp - 0x50u, start);
                         const Host deeper{h.c, h.runtime, h.sp - 0x50u, h.ra};
-                        ask(deeper, kMovedPoint, h.sp - 0x40u, h.sp - 0x30u, h.sp - 0x50u, 1u);
+                        movedAsk(deeper, h.sp - 0x40u, h.sp - 0x30u, h.sp - 0x50u, 1u);
                         SET_GPR_U32(c, 29, h.sp);
                         from = vec(h.sp - 0x40u);
                         part = ~0u;
@@ -366,6 +455,7 @@ namespace cw1
                                     if (onTouch == 0u)
                                         return;
                                     publish(out, s); // (the caller's judge reads it)
+                                    const pf10::probe::Scope probe(pf10::probe::kStop, pf10::probe::playerNow(), 3u);
                                     ask(h, onTouch, idAt, s.kind, user);
                                 });
             if (r.kind != 0u)
@@ -379,8 +469,28 @@ namespace cw1
             V3 n;
             float d;
         };
-        inline V3 onto(const Plane &p, V3 q) { return q + p.n * -((dot(p.n, q) + p.d) / dot(p.n, p.n)); }
-        inline V3 unit(V3 v) { return v * (1.0f / std::sqrt(dot(v, v))); }
+        // Round WB: the PS2's arithmetic where the host's would make an Inf / NaN. Before WB's fix in inside() (cw1_coll.cpp) a
+        // triangle with no area at Barba's ledge reached the slide as a plane with n = 0: onto's 0 / 0 and unit's 1 / sqrt(0)
+        // made Inf, 0 x Inf made NaN, xz put Wander at -FLT_MAX and the camera followed him into the fog (the white screen).
+        // The original (GetPlaneFittingPointForUnnormalizedPlane 0x1134440: div.s; the body 0x111f688: VU0 RSQRT, vmulq) gets
+        // +-FLT_MAX for x / 0 (the sign: the xor of the operands') and 0 x FLT_MAX = 0: such a plane moves nothing. ps2Div /
+        // ps2Mul / ps2Add give those (a guard for any zero-normal plane left, e.g. a wall plane); every other case is the same
+        // host division, product and sum as before (the same bits).
+        inline float ps2Clamp(float v) { return std::isinf(v) ? std::copysign(3.40282347e+38f, v) : v; }
+        inline float ps2Div(float a, float b)
+        {
+            if (b == 0.0f)
+                return (std::signbit(a) != std::signbit(b)) ? -3.40282347e+38f : 3.40282347e+38f;
+            return ps2Clamp(a / b);
+        }
+        inline V3 ps2Mul(V3 v, float s) { return {ps2Clamp(v.x * s), ps2Clamp(v.y * s), ps2Clamp(v.z * s)}; }
+        inline V3 ps2Add(V3 a, V3 b) { return {ps2Clamp(a.x + b.x), ps2Clamp(a.y + b.y), ps2Clamp(a.z + b.z)}; }
+        inline V3 onto(const Plane &p, V3 q) { return ps2Add(q, ps2Mul(p.n, -ps2Div(dot(p.n, q) + p.d, dot(p.n, p.n)))); }
+        inline V3 unit(V3 v)
+        {
+            const float l2 = dot(v, v);
+            return ps2Mul(v, l2 == 0.0f ? 3.40282347e+38f : 1.0f / std::sqrt(l2));
+        }
         // The plane that closes the corner between two walls at `at`: upright on their common line, facing out of `a` (0x1133df8
         // with t0 0). False: the walls are as good as parallel, or a level gutter whose sides face each other.
         bool cornerPlane(const Plane &a, const Plane &b, V3 at, Plane &out)
@@ -393,7 +503,7 @@ namespace cw1
             // where the two walls meet the plane across their line at `at`
             const float dl = -dot(line, at);
             const V3 bl = cross(b.n, line), la = cross(line, a.n), ab = cross(a.n, b.n);
-            const V3 p = (bl * a.d + la * b.d + ab * dl) * (-1.0f / dot(a.n, bl));
+            const V3 p = ps2Mul(bl * a.d + la * b.d + ab * dl, ps2Div(-1.0f, dot(a.n, bl)));
             out.d = -dot(out.n, p);
             const bool level = line.y < 0.0f ? line.y > -0.01f : line.y < 0.01f;
             return !(level && a.n.y >= 0.0f && b.n.y >= 0.0f && dot(a.n, b.n) <= 0.0f);
@@ -514,6 +624,10 @@ namespace cw1
                 std::fprintf(stderr, ", all %.1f us; objects %.1f near %.1f blocks %.1f tested %.1f entered %.1f, made %.2f + %.2f skinned, lists %.2f, evicted %.2f, spilled %.2f\n", all,
                              d(&Stats::objects), d(&Stats::near), d(&Stats::blocks), d(&Stats::tested), d(&Stats::entered), d(&Stats::trianglesMade), d(&Stats::skinnedMade),
                              d(&Stats::contactsMade), d(&Stats::evicted), d(&Stats::spilled));
+                std::fprintf(stderr, "[cw1] frame %llu: seg %.1f us (%.1f calls) objects %.1f parts %.1f leaves %.1f skinned parts %.1f checked %.1f (near %.1f flagged %.1f known %.1f) tested %.1f made %.1f hits %.1f posed parts %.2f triangles %.1f topologies %.2f vertices %.1f\n",
+                             static_cast<unsigned long long>(f), d(&Stats::segUs), d(&Stats::segments), d(&Stats::segObjects), d(&Stats::segParts), d(&Stats::segLeaves),
+                             d(&Stats::segSkinPartsNear), d(&Stats::segSkinChecked), d(&Stats::segSkinNear), d(&Stats::segSkinFlag), d(&Stats::segSkinKnown), d(&Stats::segTested),
+                             d(&Stats::segMade), d(&Stats::segHits), d(&Stats::posedParts), d(&Stats::posedTris), d(&Stats::posedTopo), d(&Stats::posedVerts));
             }
             last = g_stats;
             g_logAt = f;
@@ -545,6 +659,8 @@ namespace cw1
     // the last switch on), from its climbing direction (class +0x30) against the world's up, and its class's limits.
     void groundFill(uint8_t *, R5900Context *c, PS2Runtime *runtime)
     {
+        pf8probe::tick();
+        const pf8probe::Scope probe(pf8probe::kFill);
         Host h{c, runtime, GPR_U32(c, 29), GPR_U32(c, 31)};
         const uint32_t walker = GPR_U32(c, 6), cls = walker + 0x90u, motion = GPR_U32(c, 9);
         auto w = [](uint32_t a) { return *in<const coll::u32>(a); };
@@ -687,6 +803,7 @@ namespace cw1
     {
         const char *log = ps2_diag::env("SOTC_CW1_LOG");
         g_logEvery = log ? static_cast<uint32_t>(std::atoi(log)) : 0u;
+        g_segTimed = g_logEvery != 0u;
         for (const Entry &e : g_entries)
             runtime.registerFunction(e.address, e.code);
         if (g_logEvery != 0u)

@@ -1,0 +1,340 @@
+# round ZL7 (docs/decomp_zl7.md): NB6_SKIPLIST of the final apply: ZL6's list (docs/zl6_skip.txt) without _strtod_r and the VU0 functions
+# ZL7 proved, plus the functions ZL7 made convertible that stay lifted (the reason on each line)
+013e1190 gamecore_sub_013E1190   differ (synthetic: a pointer word, a FLT_MAX word)
+0012b018 sub_0012B018            mutant not caught (776 synthetic calls, no difference)
+011490f8 mcManager               no call reached the comparison (the generated body stops on synthetic arguments; not recorded)
+013451c0 gamecore_sub_013451C0   no call reached the comparison, no mutant site
+01422a28 gamecore_sub_01422A28   differ (synthetic call 14 of the final apply's run: one ulp in a float word at 0167c878)
+01093e50 manager_sub_01093E50   differ (synthetic: one ulp in a float word, generated bf7ffffe native bf800000, ZL2_EXACT too)
+001b85d0 CompareString16        mutant not caught (+8 -> +12)
+010927e8 debugLineObjectCreateAndSetAttributreIfChange mutant not caught (if negated)
+01103c30 PlayScriptAnimationSequence  ZL6_JTAB frees it; as a native its interface ripples into 52 existing natives (kickLWS, st_gameflow, _SCRStartLWS ...: new float arguments), whose bodies stop on synthetic arguments: not provable in this round
+010fbaf0 manager_sub_010FBAF0   as PlayScriptAnimationSequence (a caller of StartAnimationSubObjInfinitePart whose native interface ripples into existing natives)
+00107ff8 sub_00107FF8           ZL6_MIDENTRY frees it (its callee __moddi3); the harness cannot run it: its output callback is an indirect call (slot::dyn) and its callers' kernel calls (DIntr / EIntr) stop the test (0 calls compared)
+00108e08 sceVsnprintf           as sub_00107FF8 (0 calls compared)
+00108e40 sceSnprintf            as sub_00107FF8 (0 calls compared)
+00108e88 sceVprintf             as sub_00107FF8 (0 calls compared)
+00108f78 kprintf                as sub_00107FF8 (0 calls compared; its caller sub_00112400 differed in the kernel's memory at 0x10b8)
+011035f8 StartAnimationSubObjInfinitePart  ZL6_JTAB frees it; synthetic run p1: call 1417 differs (the native wrote 0x10c at address 0), and two of its callees whose text changed with it (add_object_animation_camera_region: memory at 4 differs on calls 23 / 168; update_camera_region_geometry) are not proven
+0012fbb0 _strtod_r               ZL7: 0 bad in 139 658 synthetic calls (runs q3 / q5 / q6: 59 658 + 40 000 + 40 000 fully compared, NBUT_STRPOOL, exact half-way texts), 141 of 157 branch conditions walked, 5 proven one-way (7430, 7734, 7740, 7821, 7915: docs/decomp_zl7.md), 11 never walked: each needs the approximation above the true value (dsign 0) in Gay's correction loop, which the game's round-toward-zero mode makes rare (every table power of ten is at or below its true value); not proven impossible
+00123a18 __moddi3               ZL9 (coordinator, MG3): another lane's native owns the runtime slot (gb2::moddi3 wins); the ZL native was dead text
+01148548 manager_sub_01148548   ZL9 (coordinator, MG3): another lane's native owns the runtime slot (cardSave, GB8's native wins); the ZL native was dead text
+010d7500 getAverageNormal         ZL9 VU0: another lane's native owns the runtime slot on mg3 (SOTC_REMADE gb7a::averageNormal): a ZL native would be dead text
+0112a690 manager_sub_0112A690     ZL9 VU0: another lane's native owns the runtime slot on mg3 (SOTC_REMADE gb4c::leaf<false>): a ZL native would be dead text
+0112b250 manager_sub_0112B250     ZL9 VU0: another lane's native owns the runtime slot on mg3 (SOTC_REMADE gb4c::leaf<true>): a ZL native would be dead text
+01348398 updateVuColiDispWork     ZL9 VU0: another lane's native owns the runtime slot on mg3 (SOTC_REMADE gb3::updateVuColiDispWork): a ZL native would be dead text
+013d79a8 gamecore_sub_013D79A8    ZL9 VU0: another lane's native owns the runtime slot on mg3 (SOTC_REMADE gb8a::animalFrame): a ZL native would be dead text
+013fbbb0 gamecore_sub_013FBBB0    ZL9 VU0: another lane's native owns the runtime slot on mg3 (SOTC_REMADE gb9f::weakPointHit): a ZL native would be dead text
+0140b8b0 gamecore_sub_0140B8B0    ZL9 VU0: another lane's native owns the runtime slot on mg3 (SOTC_REMADE gb8y::attackPoint): a ZL native would be dead text
+014307e8 gamecore_sub_014307E8    ZL9 VU0: another lane's native owns the runtime slot on mg3 (SOTC_REMADE gb6p::passPoint): a ZL native would be dead text
+010bdbf8 InitCharacterObj                             ZL9: differs (run g3: 1 of 1917 compared calls, first: memory differs, synthetic)
+010d1100 manager_sub_010D1100                         ZL9: 0 bad in 10928 compared calls (run g3) but 48 of 60 branch conditions walked
+010d62f8 charrootdyn_HslidecollisionCB                ZL9: differs (run g3: 31 of 7341 compared calls, first: memory differs, synthetic)
+010e4020 charrootdyn_parentpointxzfitstab             ZL9: differs (run g3: 2 of 789 compared calls, first: memory differs, synthetic, injected)
+010e8e90 motrootdyn_startxzfit_from_xz                ZL9: 0 bad in 825 compared calls (run g3) but 9 of 18 branch conditions walked
+010e9a50 manager_sub_010E9A50                         ZL9: 0 bad in 19671 compared calls (run g3) but 35 of 45 branch conditions walked
+010ea718 manager_sub_010EA718                         ZL9: 0 bad in 19763 compared calls (run g3) but 32 of 45 branch conditions walked
+01104368 updateParticleGeo                            ZL9: differs (run g3: 11 of 12201 compared calls, first: vu0 lane differs, synthetic)
+01105938 manager_sub_01105938                         ZL9: differs (run g3: 4 of 5234 compared calls, first: callee order differs, synthetic, injected)
+01108658 updateVolumeShapePQSGeo                      ZL9: differs (run g3: 9 of 13105 compared calls, first: memory differs, synthetic)
+0110beb0 manager_sub_0110BEB0                         ZL9: 0 bad in 9902 compared calls (run g3) but its branch counters were not reported (coverage unknown)
+011214d0 manager_sub_011214D0                         ZL9: 0 bad in 13684 compared calls (run g3) but 6 of 10 branch conditions walked
+01124660 ClipCollisionVariableXZSurfaceCB             ZL9: 0 bad in 18294 compared calls (run g3) but 6 of 11 branch conditions walked
+0112f850 ClipCollisionDirectCallBackObjAryDoubleSide  ZL9: 0 bad in 1391 compared calls (run g3) but 67 of 75 branch conditions walked
+011310f0 ClipCollisionDirectCallBackOneObjDoubleSide  ZL9: 0 bad in 25147 compared calls (run g3) but 3 of 65 branch conditions walked
+013568c8 st_opflow                                    ZL9: cannot be run: run g3 compared 0 calls (550 slow after 3 000 ms)
+01385ba8 nico_pendulumtest                            ZL9: cannot be run: run g3 compared 0 calls (489 slow after 3 000 ms)
+01386770 gamecore_sub_01386770                        ZL9: 0 bad in 6945 compared calls (run g3) but 7 of 13 branch conditions walked
+013a1ab0 memoryCardSaveScript                         ZL9: differs (run g3: 1 of 7334 compared calls, first: callee order differs, synthetic, injected)
+013b9ee8 gamecore_sub_013B9EE8                        ZL9: 0 bad in 5077 compared calls (run g3) but 1 of 4 branch conditions walked
+013d71f8 gamecore_sub_013D71F8                        ZL9: differs (run g3: 202 of 22581 compared calls, first: callee not called by the native differs, synthetic, injected)
+013e73f0 Kite_GetPassageWork                          ZL9: differs (run g3: 24 of 12046 compared calls, first: memory differs, synthetic)
+013fc450 gamecore_sub_013FC450                        ZL9: 0 bad in 23864 compared calls (run g3) but 16 of 26 branch conditions walked
+01406ba8 spriteweaponsight                            ZL9: 0 bad in 6764 compared calls (run g3) but 11 of 14 branch conditions walked
+0107bef8 DEBUG_disp_cylinder_object               ZL9: back to lifted (ZL7 native): with every result compared (run p1, no --read) its f0 differs in 15 510 of 28 391 calls: the native returns the linked draw function's f0 (slot::dyn r_f0) where the generated body returns the f0 it held; its native callers (manager_sub_01161390) pass it on
+0107cb28 DEBUG_disp_sphere_object                 ZL9: back to lifted (ZL7 native): run p1 (every result compared): f0 differs in 28 349 of 28 357 calls (as DEBUG_disp_cylinder_object)
+0107ccf8 DEBUG_disp_box_object                    ZL9: back to lifted (ZL7 native): run p1 (every result compared): f0 differs in 28 339 of 28 345 calls (as DEBUG_disp_cylinder_object)
+011084c0 DebugDispVolumeShapeColor                ZL9: run p1 (every result compared): f0 differs in 13 258 of 21 605 calls (the linked draw call's f0, as DEBUG_disp_*); 0 bad with --read (runs g1 / g3)
+01121f60 DebugDispCollisionFinder                 ZL9: run p1 (every result compared): f0 differs in 1 163 of 22 732 calls (generated 128.0, native 0.5: its last callee's f0)
+010e4590 manager_sub_010E4590                     ZL9: run p1 (every result compared): f0 differs in 12 389 of 16 486 calls (generated 0, native 1.0); 11 of 11 branch conditions walked, 1 vu0-lane difference in run g3
+01120cb8 manager_sub_01120CB8                     ZL9: run p1 (every result compared): 1 of 12 717 calls differs (injected call 24791: iosDlPushLayer's t1, generated 2 native 0; not diagnosed); 12 of 12 branch conditions walked
+0133d0d0 gamecore_sub_0133D0D0                    ZL9: 0 bad in 39 186 calls with every result compared (runs p2 / p4), if mutants caught, but its debug-draw block (after fr+244 != 0: GetGeometryPointerPosition, the linked draw calls at 0x133dde8 / 0x133de10) is reached only by synthetic calls the harness leaves out (the generated body reads through odd pointers from synthetic words: NBUT_HWLOG / UNALTRAP), so its vx mutant (x30 mul -> add) is missed: not proven
+013402e0 gamecore_sub_013402E0   MG4: zl6's native differs once globals vary (ZL8 run g1, NBUT_GLOB=1: 1 826 of 20 000 calls; memory at 0x380 and a VU0 lane, ff7fffff vs fe8381c0, the PS2 FPU's overflow clamp; docs/decomp_zl8.md on branch zl8, section 0): the generated body until ZL10 re-proves it
+00100590 OutputLinkerScriptFile                   ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+00102d70 LoaderSysLoadIopModuleFromEEBuffer       ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+00103b40 sub_00103B40                             ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+00105ce0 ReinitDisp                               ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+00106498 InitDisp                                 ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0010fcc8 sub_0010FCC8                             ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0010fdd8 _InitSys                                 ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+00115a88 sceDbcInit                               ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0012b2b8 __svfscanf                               ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0012e9c8 _s2b                                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0012f838 __srefill                                ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001ad8d8 iosEE2IopRequest                         ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001ae270 kernel_sub_001AE270                      ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001b1e70 iosPadTickProc                           ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001b32a0 ioskernel                                ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001b3a50 kernel_sub_001B3A50                      ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001b4fd8 isysResolveAllModuleObjHasUndefSymbol    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001b5510 kernel_sub_001B5510                      ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001b57f8 isysLaunchModule                         ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001b5a00 IosCdvdManagerSimulation                 ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001b5eb0 IosLoadIrxSimulation                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001bca40 StabilizeToYRotQuaternion                ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): v0 at 00000000: generated 3f800000 native 3f800000 sp 011f6cc0
+001c3878 iStart                                   ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001c38a0 iFinish                                  ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001c6f50 isysDeleteAllGroup                       ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001c8790 kernel_sub_001C8790                      ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001ca3c8 isysJumpSubThread                        ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001cb010 sndBDOpen                                ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+001cb518 iosLoadIopModule                         ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01082d30 initmanager                              ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01082ed8 initmanagerPartitionConf                 ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01566420: generated 00000000 native 001e0c88 sp 0122a780
+01088cb0 fsEffectCreateSetScriptWithPlayMode      ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 00000000: generated 016d34f8 native 00000000 sp 0187ecc0
+01089e50 feedbackBlur2                            ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 44000000 native 3f800000 sp 017b7e80
+0108ea20 glVertex2f                               ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 7f7fffff native 43000000 sp 010697b0
+0108fd50 graphInit                                ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01091410 kInit                                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01094b90 manager_sub_01094B90                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): v0 at 00000000: generated 00000000 native 015b1f80 sp 01076810
+01096540 lineObjectInit                           ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+010a32b8 spriteDrawSprite                         ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 0000000f native 00000061 sp 01c046e0
+010aa748 texInit                                  ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 001e0bf0: generated 00269165 native 0026911d sp 01076840
+010ad418 manager_sub_010AD418                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 00000000 native 3d72c6ee sp 01bf0c00
+010adbd0 manager_sub_010ADBD0                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): vu0 lane at 00000023: generated 3eb35f3a native 3eb35f3c sp 011f6f90
+010afae0 manager_sub_010AFAE0                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 00000000 native b77f0000 sp 0106f090
+010b20e8 GetInitialInverseMatrix                  ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+010b4ae8 manager_sub_010B4AE8                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): vu0 lane at 00000023: generated 3eb35f3a native 3eb35f3c sp 011f7020
+010b84b0 manager_sub_010B84B0                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01be01a0: generated 3d32c6fe native 3d32c6fd sp 011f6f40
+010b8ab8 manager_sub_010B8AB8                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+010bcec8 CharacterClassMalloc                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01a5450c: generated 00000000 native 3f800000 sp 011f6a60
+010bf618 FlushCharacterObjImmediate               ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+010c0858 getClothGeometry                         ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+010c0b30 ExecCharaGeometryPreprocess              ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 00000000 native 00000002 sp 011f7140
+010cccf0 manager_sub_010CCCF0                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3f800000 native 00000000 sp 0106f790
+010cd518 manager_sub_010CD518                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01bdebec: generated 3a2e3b19 native 3a2e3b17 sp 0106f800
+010d7fa8 manager_sub_010D7FA8                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3e999998 native 00000000 sp 011f6f20
+010dc8c8 charrootdyn_checkUnderWater              ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 42338be5 native bc3ead69 sp 011f6b10
+010dfb40 motrootdyn_startfreefall                 ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3e999998 native 00000000 sp 011f6f20
+010e0558 manager_sub_010E0558                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+010e1808 manager_sub_010E1808                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated bf420c4e native 3f800000 sp 011f7030
+010e8560 manager_sub_010E8560                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+010e9260 manager_sub_010E9260                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+010eb768 motrootdyn_startxzfit_from_parentpointxzfit ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+010ebdb0 manager_sub_010EBDB0                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 011862f0: generated 01214750 native 016d26b8 sp 015d8490
+010ef660 manager_sub_010EF660                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01073abc: generated 00000000 native 3f800000 sp 015caf30
+010f0b28 InitAliasLayoutObj                       ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 0000000c: generated 0ee50ed2 native 00000000 sp 011f6cb0
+010f1b50 InitLayoutObj                            ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 0000000c: generated 0c8d0c80 native 00000000 sp 011f6a60
+010f2b50 UpdateLayoutClassPastGeometry            ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): v0 at 00000000: generated 3f800000 native c3950000 sp 011f6a60
+010f2f80 CallLayoutObjDebugResetFunc              ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+010f3670 manager_sub_010F3670                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01ab33fc: generated 00000000 native 3f800000 sp 011f7020
+010fb010 manager_sub_010FB010                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01bb5220: generated 444b0000 native 444affff sp 011f7100
+010fc2a8 ExecScriptLwsOrientClass                 ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3f800000 native 4129646d sp 011f7140
+010fc7c0 loadCdNmoFile                            ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+010fc9d0 loadCdNsoFile                            ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+010fcb68 loadCdNtoFile                            ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+010fccf0 loadCdColResFile                         ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+010fe568 initScriptCharObj                        ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01101238 initScriptSpriteObj                      ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 43000000 native 0000001f sp 0106bad0
+01101808 loadCdMotionFile                         ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01101998 garbageNmoCallBack                       ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01101a38 garbageNsoCallBack                       ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01101d48 loadCdXffFile                            ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01102978 flushScriptObjImmediate                  ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01102bb0 manager_sub_01102BB0                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01107090 manager_sub_01107090                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 40639b43 native 404636af sp 011f7010
+0110c9c0 CreateScriptCharObj                      ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0110cc98 manager_sub_0110CC98                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0110de70 CreateSortList                           ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0110e508 manager_sub_0110E508                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt): memory at 017be4e0: generated 3f733334 native 3f733333 sp 017be2d0
+0110ef60 manager_sub_0110EF60                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3f7ddff9 native 3f7ddff8 sp 017be2a0
+0110f9d0 manager_sub_0110F9D0                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt): memory at 017be4e0: generated 3f733334 native 3f733333 sp 017be2d0
+01110e98 manager_sub_01110E98                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 00000000 native 43000000 sp 017be2a0
+01111c70 SpriteMenuSetDispFlagAll                 ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 00000000 native 3f800000 sp 017bc200
+01113c60 manager_sub_01113C60                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 00000000: generated 0109ca2c native 00000000 sp 017be2d0
+01114018 InitSpriteObj                            ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 43000000 native 00000000 sp 0106b9d0
+011142b8 CreateScriptSpriteObj                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 43000000 native 0000001f sp 0106ba00
+01114700 manager_sub_01114700                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0111b410 GetGeometryPointerWithCollisionDBDataGlobalPoint ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3e38efb6 native 3f800000 sp 011f6ef0
+01124a70 ClipCollisionFinderWithVariableKeep4DCB  ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+011265e8 ClipCollisionFinderWithKeepSlopeLimitCB  ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01129c10 GetCollisionEdgeLinkDBVWallFinder        ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01138aa8 InitClothWork                            ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01139380 FlushClothWork                           ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 018978b4: generated 0113941c native 010f1004 sp 011f7040
+01140690 load_npe_file_main                       ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+011406e0 load_npe_file_sub                        ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01142648 manager_sub_01142648                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01147ae8 DeleteAllTwoWayLink                      ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0114a368 initMcManager                            ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0114a4b0 manager_sub_0114A4B0                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0114b400 shockRequestCalcVol                      ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 4505e0f8 native 48060880 sp 011f6890
+0114b620 svdLoadFile                              ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01157c48 adpcmLoadStsFile                         ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01158180 manager_sub_01158180                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01158858 seLoadHDFile                             ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01158950 manager_sub_01158950                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115b140 manager_sub_0115B140                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115b978 sheetFsLoadDirectFile                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115ba38 sheetFsInit                              ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115bbc8 sheetFsDataRead                          ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115bc18 sheetFsLoadBootData                      ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115bc58 sheetFsLoadRootSegment                   ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115bc98 sheetFsLoadSegmentIndex                  ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115be38 sheetFsLoadMap                           ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115c008 sheetFsLoadStageTex                      ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115c1a8 sheetFsLoadAdpcmInt                      ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115c3c8 sheetFileUnloadCallBack                  ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115c500 manager_sub_0115C500                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115cb00 manager_sub_0115CB00                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115cd60 manager_sub_0115CD60                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115cf20 sheetFileRead                            ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115cfc8 sheetFileLoadSegmentIndex                ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115d010 sheetFileLoadRootSegment                 ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115d048 sheetFileLoadBootData                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115d090 sheetFileLoadMap                         ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115d0d8 sheetFileLoadStageTex                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115d110 sheetfileInit                            ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115d128 manager_sub_0115D128                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115d140 manager_sub_0115D140                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115d158 manager_sub_0115D158                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115d460 manager_sub_0115D460                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): v0 at 00000000: generated 00000000 native 01207c30 sp 0122a7c0
+0115d7f8 manager_sub_0115D7F8                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115d968 manager_sub_0115D968                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115da98 manager_sub_0115DA98                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 001e0bf0: generated 002ab80f native 002ac14f sp 0122a7b0
+0115e268 manager_sub_0115E268                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115eb28 sheetMgrInit                             ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115edc0 sheetMgrCreateStageIndexSkipInfo         ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115fa30 manager_sub_0115FA30                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115fa50 manager_sub_0115FA50                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): v0 at 00000000: generated 00000000 native 01207c30 sp 0122a7d0
+0115fa90 manager_sub_0115FA90                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115fb30 manager_sub_0115FB30                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): v0 at 00000000: generated 00000000 native 015bf148 sp 0122a620
+0115fc20 manager_sub_0115FC20                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): v0 at 00000000: generated 00000000 native 0151b0b0 sp 0122a510
+0115fd20 manager_sub_0115FD20                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0115fe40 manager_sub_0115FE40                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+011601c8 manager_sub_011601C8                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3f80000c native 3f80000d sp 015cb150
+01160c20 SetVSMatrix                              ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3f80000c native 3f80000d sp 015cb150
+01160ec0 push_camera_context                      ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 011fb688: generated 3f80000c native 3f80000d sp 015cb150
+01162268 end_camera_lws_animation                 ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3f800000 native b9b504f3 sp 01c15900
+01162498 doit_camera_lws_animation_manager        ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): v0 at 00000000: generated 01230000 native 00000000 sp 015d6380
+01162a70 create_camera_obj                        ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01163970 init_col_attr_table_segment              ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 00000000: generated 00000001 native 00000000 sp 0122a720
+01166418 SendDamageLetter                         ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01166570 SendDamageCylinderLetter                 ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01166710 SendDamageBoxLetter                      ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+011668c0 SendDirectDamageLetter                   ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01166ff0 manager_sub_01166FF0                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+011676a0 manager_sub_011676A0                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3eaaaaa9 native 3f800000 sp 011f6f80
+01167c18 manager_sub_01167C18                     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 80000000 native 3dbeeacf sp 011f6860
+01169b70 initLoadObjEditWork                      ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01169c98 loadPathData                             ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01340ee8 DebugControl                             ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): v0 at 00000000: generated 00000000 native 01db5320 sp 0106fd10
+013411d8 DebugSetObjectGeometry                   ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01341728 ResetObject                              ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01345b70 initgc                                   ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01345f18 gamecore_sub_01345F18                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0134a8b8 gamecore_sub_0134A8B8                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0134aae0 gamecore_sub_0134AAE0                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0134b278 gamecore_sub_0134B278                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3f800000 native 00000000 sp 01bf4c90
+013529f0 gamecore_sub_013529F0                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01352e48 gStatLoadPlayerAccessories               ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated c3580000 native 00000000 sp 0106baa0
+01353088 gStatRestartPlayerChara                  ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01353340 gStatChekcPointSaveHookPlayerHorsePos    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+013537a0 gStatLoadPlayerChara                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01353bb0 gStatRestartHorseChara                   ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01353d28 gStatInit                                ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01353f18 st_WaitGPFinish                          ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01354248 gamecore_sub_01354248                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+013544c0 st_jumphokoraflow                        ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+013561f0 st_reloadtask                            ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01358578 addPlayerGrip                            ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 011e3ee0: generated 430cc937 native 430cc936 sp 0106f6e0
+01359390 gamecore_sub_01359390                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0135a680 gamecore_sub_0135A680                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3fc00000 native c3580000 sp 01872320
+0135b710 gamecore_sub_0135B710                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3fc00000 native c3580000 sp 01872320
+0135cd28 gamecore_sub_0135CD28                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0135ced0 InitSeamlessStageLoad                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0135d280 gamecore_sub_0135D280                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0135e960 initStageAlignParam                      ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0135ede8 createSpecialEffectObj                   ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0135ef18 updateSpecialEffectManager               ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01361ce8 gamecore_sub_01361CE8                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+013649e0 gamecore_sub_013649E0                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01365230 GetStageContext                          ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 0165768c: generated 00000000 native 3f800000 sp 01657640
+01365668 gamecore_sub_01365668                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+013658e8 gamecore_sub_013658E8                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01365b90 stagemanager_loadstageByStrptrWithTargetObjectAreaCenter ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated c3960000 native 3fa7ae15 sp 01c15ac0
+01365e88 SetupStageManager                        ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01365ea0 SetupStageManagerWithVariationId         ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01366060 GetStageAreaNumberByPos                  ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated c3960000 native b9b504f3 sp 002705c0
+01366478 stagemanager_loadstagecore               ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01366798 stagemanager_restartstagecore            ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01366d20 initGameObject                           ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): v0 at 00000000: generated 00000000 native 001b7b60 sp 0122a720
+01366de0 deleteGameObject                         ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01bef474: generated 01366e80 native 0115fe84 sp 0122a7d0
+01368a10 gamecore_sub_01368A10                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 4528c000 native 3fc90fda sp 00270710
+0136a138 bgmScriptTickProc                        ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 4528c000 native 00000000 sp 00270710
+0136f2a0 gamecore_sub_0136F2A0                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0136ff50 bootscelogoscript                        ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+013757c8 nico_IK_recomputeAll                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01377480 gamecore_sub_01377480                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01f7cba4: generated 433aed98 native 433aed97 sp 01c15a70
+01377700 SCRExecBossPreProcess                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 011e5f40: generated 40ad2082 native 40ad2081 sp 01c15b40
+0137b998 _SCRPlayLWSWithTargetAttackedPoint       ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0137ce10 _SCRStartLWS                             ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0137cea8 _SCRStartLWSIgnorePause                  ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0137d768 SCRDeleteAllActiveScriptAnimationObj     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0137db88 _setRootXYZHPB                           ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01db64f0: generated bf152f5d native bf15416c sp 011f6d80
+01383bd0 gamecore_sub_01383BD0                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01ca268c: generated 3fbe765f native 3fbe765e sp 01ca2520
+013848c8 gamecore_sub_013848C8                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01384ec0 gamecore_sub_01384EC0                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01386c60 gamecore_sub_01386C60                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01387090 gamecore_sub_01387090                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 0163d0fc: generated 3f7da0c7 native 3f7da0c6 sp 01c684a0
+01394a08 gamecore_sub_01394A08                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 0106f794: generated 3f2dfac8 native 3f2dfaca sp 0106f4b0
+01395960 gamecore_sub_01395960                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 0106f794: generated 3f044198 native 3f04419a sp 0106f570
+01396178 SCRFuncHorseInterestMain                 ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): v0 at 00000000: generated 01abab10 native 00000000 sp 01bf0fb0
+01397528 nico_resetHorseBridleTerminalParentPoint ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01bc962c: generated 00000000 native 3f800000 sp 011f6b90
+01399020 nico_initHorseBriddle                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01bc962c: generated 00000000 native 3f800000 sp 011f6b90
+0139ef20 gamecore_sub_0139EF20                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+013a3fc8 bootMemoryCardSaveScript                 ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+013a4ad0 nico_BossMinotaurAStart                  ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+013b0eb8 gamecore_sub_013B0EB8                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3c23d708 native 42c80000 sp 0106f850
+013cbb10 gamecore_sub_013CBB10                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3facb0ce native 3facb0cf sp 011f6da0
+013cce20 nico_player_colfit_Shoulder              ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3f8aa93d native 3f8aa93e sp 011f6dd0
+013cd018 nico_player_pendulum_FootEffector        ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated be199999 native 3f800000 sp 011f6dd0
+013cfb30 SCRSimpleExecCharaGeometry               ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+013cfef0 gamecore_sub_013CFEF0                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 011f6f40: generated 00000000 native 00420b8f sp 017b6cf0
+013cff98 gamecore_sub_013CFF98                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+013d0018 simpleExecCharaGeometry                  ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+013d02d8 initstage                                ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 011f7080: generated 00000001 native 00000000 sp 0106baa0
+013d0440 gamecore_sub_013D0440                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 011f70f0: generated 011f7140 native 99cb5b83 sp 015d96d0
+013d4540 AI_GetTimeFromAccelC3                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3fb06e89 native 3fb06e87 sp 01d0e420
+013de1a0 gamecore_sub_013DE1A0                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01c0bd04: generated 3d789bc6 native 3d789bc5 sp 01c0a830
+013de688 gamecore_sub_013DE688                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01c25554: generated be9fafc0 native be9fafbf sp 01c23e20
+013df090 gamecore_sub_013DF090                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3f689b29 native 3f689b28 sp 01fda480
+013e2a78 gamecore_sub_013E2A78                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01c0bd04: generated bdca8c88 native bdca8c87 sp 01c0a880
+013e55f8 gamecore_sub_013E55F8                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01f84924: generated bf727c98 native bf727c97 sp 01f3c220
+013e5a70 gamecore_sub_013E5A70                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01f84924: generated bf2691c2 native bf2691c1 sp 01f3c220
+013e6c20 gamecore_sub_013E6C20                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 40731fed native 40731fec sp 01fb9180
+013e7020 KiteSpecial_SetNewPathPoint              ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 446bfd25 native 446bfd24 sp 01e26710
+013eaf58 gamecore_sub_013EAF58                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01d00d28: generated c103bd3c native c103bd3b sp 01cf5ed0
+013ef148 gamecore_sub_013EF148                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01edc424: generated 013ef180 native 013f0948 sp 0165b990
+013f6738 ScrSpriteParamEnd                        ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+013f6b20 gamecore_sub_013F6B20                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 40f6433b native be11bb45 sp 01f2e820
+013f8380 gamecore_sub_013F8380                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 431b37db native be11bb45 sp 01f2e820
+013f9ba8 gamecore_sub_013F9BA8                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+013fa800 spriteselweapon                          ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+01409dd0 gamecore_sub_01409DD0                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 018d7c04: generated 4180f040 native 4180f03f sp 017b7e40
+0140e788 get_camera_collision_data                ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): vu0 lane at 00000068: generated 4447e166 native 4447e15f sp 015d6220
+0140ff98 doit_camera_default_angle                ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01071cb4: generated c02fe5e0 native c02fe5df sp 015d62a0
+0141cbb0 create_cameraman                         ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0141e9a8 constructor_game_camera                  ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0141ea78 gamecore_sub_0141EA78                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01072a00: generated 0106fe10 native 01073660 sp 015d6310
+0141ff70 gamecore_sub_0141FF70                    ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+0142df78 gamecore_sub_0142DF78                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 7fffffff native 3e706000 sp 01c159e0
+0142e8f0 gamecore_sub_0142E8F0                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated c1b93072 native c263ab70 sp 01a62490
+01437df8 calcTurnTime2                            ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3fe5932f native 3fe5932d sp 01bf0bc0
+01443250 gamecore_sub_01443250                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01bded94: generated 40796dcb native 40796dcc sp 01bf0d20
+01445c90 calcMoveAngle                            ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3df7cdbd native 3df7cdb7 sp 01bf0b50
+01445dd0 calcAngleTime                            ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3fe5932f native 3fe5932d sp 01bf0bc0
+01445ec8 calcProgRotRatio                         ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3f1c8b55 native 3f1c8b57 sp 01bf1170
+01446150 analyzeMotionProperty                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): memory at 01c159c4: generated 3ff6ada4 native 3ff6ada2 sp 01c157a0
+014499a0 gamecore_sub_014499A0                    ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3fb700bb native 3fb700ba sp 01c157d0
+014531f0 initScriptDataSystem                     ZL11: not-compared on the game's real calls (docs/zl11_real_verdicts.txt)
+014594e0 SCRConditionUnderWaterByBoneForHorse     ZL11: real-BAD on the game's real calls (docs/zl11_real_verdicts.txt): f0 at 00000000: generated 3f800000 native b9b504f3 sp 01bf0fb0
