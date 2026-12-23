@@ -1141,6 +1141,8 @@ def analyse(P, extra_results=(), hosts=(), log=None, seeds=True):
                     f.TRIM = RESULTS & ~m
                     f.OUT &= ~(RESULTS & ~m)
     passthru(P, good, steps, savedmask, users, callee)
+    if F0OUT and seeds:
+        f0reach(P, good, steps, savedmask, users, callee, log)
     if log:
         log('nb_abi: %d functions, %d not analysed, %d rounds, %d taken addresses' % (len(fns), len(fns) - len(good), rounds, len(taken)))
     return P
@@ -1161,6 +1163,48 @@ FPUREGS = bit(*range(F, F + 32))
 # round ZL15 (docs/zl15.md section 1; nb_decomp.py ZL15_F0OUT): an f0 the results rule above took out of OUT (a function unknown callers reach,
 # f0 not always set) counts as live at the returns for PIN / CALLIVE, so the native can hand back the caller's f0 on the paths that leave it
 F0OUT = os.environ.get('ZL15_F0OUT', '0') == '1'
+# (round ZL15: the f0 a call may leave, seen by the caller as on the PS2. OUT above is the liveness of the registers callers read (IN); an f0
+# a later callee only hands on (PIN: a pass-through input, round ZL13) did not count, so the earlier callee's native dropped it: allArrowRelease's
+# f0 before DeleteAllActiveScriptAnimationObj in SCRDeleteAllActiveScriptAnimationObj (the native passed 0.0f, the PS2 allArrowRelease's f0).
+# With ZL15_F0OUT, f0reach() adds f0 to the OUT of a callee after whose call f0 is live in the pass-through sense (CALLIVE) and recomputes
+# PIN / CALLIVE, to a fixed point; only between functions inside ZL13_SCOPE (ZL12_EXACT, the proven natives and their callees) and not
+# on ZL15_F0SKIP's list (nb_decomp.py), so the natives outside the scope keep their interface)
+def _addrs(v):
+    return {int(l.split()[0], 16) for p in filter(None, v.split(',')) for l in open(p) if l.strip() and l[0] != '#'}
+
+
+_sc = os.environ.get('ZL13_SCOPE', 'exact')
+F0SCOPE = (None if _sc == 'all' else _addrs(os.environ.get('ZL12_EXACT', '')) if _sc == 'exact' else _addrs(_sc)) if F0OUT else set()
+F0SKIPA = _addrs(os.environ.get('ZL15_F0SKIP', '')) if F0OUT else set()
+F0KEY = (repr(sorted(F0SCOPE)) if F0SCOPE is not None else 'all') + repr(sorted(F0SKIPA)) if F0OUT else ''
+
+
+def f0reach(P, good, steps, savedmask, users, callee, log=None):
+    def ok(a):
+        return (F0SCOPE is None or a in F0SCOPE) and a not in F0SKIPA
+    fb = bit(F)
+    added = 0
+    for it in range(40):
+        chg = 0
+        for f in good:
+            if not ok(f.addr):
+                continue
+            for b, x in getattr(f, 'CALLIVE', {}).items():
+                term = f.blocks[b][2]
+                if term[0] not in ('call', 'tail') or not x & fb:
+                    continue
+                c = callee(term[2])
+                if c is None or c.bad or not ok(c.addr) or not c.MAY & fb or c.OUT & fb:
+                    continue
+                c.OUT |= fb
+                c.DOUT |= fb
+                chg += 1
+        if not chg:
+            break
+        added += chg
+        passthru(P, good, steps, savedmask, users, callee)
+    if log:
+        log('nb_abi: ZL15_F0OUT: f0 added to the OUT of %d functions (%d rounds)' % (added, it + 1))
 
 
 def stubf(name):
@@ -1444,7 +1488,7 @@ def scratch_reach(P):
 def load(cache=None):
     """the analysed program, cached (the cache is keyed by this file's text)"""
     import hashlib
-    key = hashlib.sha1(open(__file__, 'rb').read() + open(os.path.join(REPO, 'docs/nb1_linked.txt'), 'rb').read() + str(CSMAY).encode() + str(NORET_ON).encode() + str(FPFRAME).encode() + str(F0OUT).encode()).hexdigest()
+    key = hashlib.sha1(open(__file__, 'rb').read() + open(os.path.join(REPO, 'docs/nb1_linked.txt'), 'rb').read() + str(CSMAY).encode() + str(NORET_ON).encode() + str(FPFRAME).encode() + str(F0OUT).encode() + F0KEY.encode()).hexdigest()
     if cache and os.path.exists(cache):
         k, P = pickle.load(open(cache, 'rb'))
         if k == key:
