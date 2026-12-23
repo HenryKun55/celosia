@@ -22,11 +22,14 @@
 #include "t4b_objects.h" // round T4b
 #include "t4c_check.h" // round T4c: the checks (SOTC_T4B_CHECK)
 #include "lightpass_exact.h" // round NB19: the light pass exact (the fast core's declines)
+#include "sp7_light.h" // round SP7: walk 1 with the colour managers on the helper
+#include "sotc_prof.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
 
 #include <cstring>
+#include <vector>
 
 namespace decomp_light
 {
@@ -345,7 +348,81 @@ namespace decomp_light
         if (c2)
             c2scene::lightBegin(rdram, list);
 
-        // The objects' light callbacks.
+        // The objects' light callbacks. Round SP7 (SOTC_SP7_LIGHT, sp7_light.h): the layout objects' first halves, their colour
+        // managers on the helper (pass A), then every callback in order (pass B).
+        const uint64_t walk1T0 = sotc_prof::ticks();
+        const bool sp7 = sp7light::begin(rdram, runtime);
+        if (sp7)
+        {
+            struct Item
+            {
+                uint32_t obj, id, callback, site;
+                int kind; // 0 the callback, 1 a layout object's second half, 2 nothing left
+                int job;
+                light_layout::Pending p;
+            };
+            static std::vector<Item> items;
+            items.clear();
+            const host_kit::Thread th{rdram, ctx, runtime};
+            for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
+            {
+                if (c2)
+                    c2scene::lightAhead(rdram, 1, obj);
+                const t4b::Obj *ob;
+                uint32_t id;
+                if (!t4cNode(*t4bt, obj, ob, id))
+                    continue;
+                if (t4bchk)
+                    t4c_check::node(rdram, obj, ob, id);
+                uint32_t callback = 0u, site = 0u;
+                if (ob)
+                {
+                    const uint32_t geo = ob->rec;
+                    if ((flags64(ob->geo + 608u) & 2u) != 0u && geo != 0u)
+                        callback = m.u32(geo + 224u);
+                    site = 0x010F5044u;
+                }
+                else
+                {
+                    callback = m.u32(obj + 224u);
+                    site = 0x010F5074u;
+                }
+                if (callback == 0u)
+                    continue;
+                Item it{obj, id, callback, site, 0, -1, {}};
+                if (callback == sp7light::kCalcLightLayoutObj)
+                {
+                    // CalcLightLayoutObj's first half, entered as call() enters it
+                    SET_GPR_U32(ctx, 4, id);
+                    SET_GPR_U32(ctx, 5, obj);
+                    SET_GPR_U32(ctx, 31, site + 8u);
+                    SET_GPR_U32(ctx, 29, frame);
+                    ctx->pc = callback;
+                    if (light_layout::calcLightPrefix(th, it.p))
+                    {
+                        it.kind = 1;
+                        it.job = sp7light::submit(th, it.p.frame0, it.p.sp);
+                    }
+                    else
+                        it.kind = 2;
+                }
+                items.push_back(it);
+            }
+            for (const Item &it : items)
+            {
+                if (it.kind == 2)
+                    continue;
+                if (it.kind == 1)
+                {
+                    light_layout::calcLightRest(th, it.p, it.job);
+                    continue;
+                }
+                SET_GPR_U32(ctx, 4, it.id);
+                SET_GPR_U32(ctx, 5, it.obj);
+                call(it.callback, it.site);
+            }
+        }
+        else
         for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
         {
             if (c2)
@@ -415,6 +492,7 @@ namespace decomp_light
         }
 
         sotc_decomp::walk83LightEnd();
+        sp7light::end(sotc_prof::ticks() - walk1T0, sp7);
 
 
         // The layout objects' own lights (010F4A18) and their scale.

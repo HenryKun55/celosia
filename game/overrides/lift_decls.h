@@ -1231,7 +1231,6 @@ namespace lift_d1
     LiftFn SetGameLightAvailable;
     LiftFn SetGameLightUserFunc;
     LiftFn SetGameLightUserParam;
-    LiftFn SetGeoDispClassLightColMan;
     LiftFn SetGeometryPointerChainPos;
     LiftFn SetGeometryPointerGlobalState;
     LiftFn SetGeometryPointerGlobalStatePointer;

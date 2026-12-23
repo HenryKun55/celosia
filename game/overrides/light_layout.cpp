@@ -22,6 +22,8 @@
 // Memory: the layout classes, the lights, their blocks and records are main RAM (Block's masked reads).
 // Proof: tools/nb40_light_check.py (the D1 body against this, docs/decomp_nb40.md).
 #include "host_kit.h"
+#include "light_native.h"
+#include "sp7_light.h"
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
 #include "sotc_prof.h"
@@ -41,7 +43,7 @@ namespace light_layout
     using namespace host_kit;
 
     constexpr uint32_t kGetLayoutClass = 0x010F1A20u, kGetGeometryPointerObject = 0x011329C0u, kGetCharacterClass = 0x010C0A70u;
-    constexpr uint32_t kSetGeoDispClassLightColMan = 0x010F64C0u, kGlSetLightColor = 0x0108F478u, kGlSetLightVector = 0x0108F458u;
+    constexpr uint32_t kGlSetLightColor = 0x0108F478u, kGlSetLightVector = 0x0108F458u;
     // The relocated jal sites (iosScaleNormalLightMatrix, iosCopyMatrix twice).
     constexpr uint32_t kScaleNormalSite = 0x010F4F04u, kCopyMatrixSite1 = 0x010F4F4Cu, kCopyMatrixSite2 = 0x010F4F60u;
     constexpr uint32_t kLayoutClassTable = 0x01194070u, kGeometryTable = 0x01195700u;
@@ -235,14 +237,16 @@ namespace light_layout
     // position may have moved by up to SOTC_WALK83_TOL (0.05 units: a few centimetres) from where its colours were made:
     // the light volumes, the ambient grid and the point lights change over metres, so the colours cannot change visibly
     // within it.
-    void colMan(const Thread &t, uint32_t at, uint32_t sp, uint32_t ra)
+    void colMan(const Thread &t, uint32_t at, uint32_t sp, uint32_t ra, int job = -1)
     {
         using namespace cache;
         auto guest = [&]
         {
             const bool timed = params().log > 0;
             const uint64_t t0 = timed ? sotc_prof::ticks() : 0u;
-            t.call(kSetGeoDispClassLightColMan, ra, sp);
+            // (round SP7: native, light_native.cpp; the helper's answer when it made this one, sp7_light.cpp)
+            if (job < 0 || !sp7light::take(t, job, at, sp, ra))
+                lightn::colmanHere(t, at, sp, ra);
             if (timed)
             {
                 g_tGuest += sotc_prof::ticks() - t0;
@@ -371,10 +375,11 @@ namespace light_layout
         t.call(kGetGeometryPointerObject, ret, sp);
     }
 
-    void calcLight(uint8_t *block, R5900Context *c, PS2Runtime *rt)
+    // Round SP7: the body split around the colour manager (the light pass's SOTC_SP7_LIGHT runs every object's first half,
+    // the managers on the helper, then the second halves in order; calcLight below runs them back to back as before).
+    bool calcLightPrefix(const Thread &t, Pending &p)
     {
-        const Thread t{block, c, rt};
-        const Block g{block};
+        const Block g{t.block};
         const uint64_t ra = t.get(31), entrySp = t.get(29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0x60u;
         const uint64_t obj = t.get(4);
@@ -387,7 +392,8 @@ namespace light_layout
         if ((dword(g.p<Light>(light)->flags) & 2u) == 0u)
         {
             t.set64(2, 0u);
-            return t.leave(ra, entrySp);
+            t.leave(ra, entrySp);
+            return false;
         }
         const uint32_t lightBlock = own->block;
         t.set(2, lightBlock);
@@ -445,7 +451,10 @@ namespace light_layout
         const uint32_t attached = own->attached;
         t.set(2, attached);
         if (attached != 0u)
-            return t.leave(ra, entrySp);
+        {
+            t.leave(ra, entrySp);
+            return false;
+        }
 
         // The light's position into its block (+0x10): the point through the matrix (vmulax / vmadday / vmaddaz / vmaddw).
         {
@@ -494,7 +503,15 @@ namespace light_layout
         t.set(5, a1);
         t.set(6, a2);
         t.set(7, 0xFFFFFFFEu);
-        colMan(t, frame0, sp, 0x010F4EFCu);
+        p = Pending{s3, frame0, sp, ra, entrySp};
+        return true;
+    }
+    void calcLightSuffix(const Thread &t, const Pending &p)
+    {
+        const Block g{t.block};
+        const uint32_t s3 = p.s3, frame0 = p.frame0, sp = p.sp;
+        const uint64_t ra = p.ra, entrySp = p.entrySp;
+        LightClass *const own = g.p<LightClass>(s3);
 
         // The normal light matrix (frame0 + 0x40, in place).
         const uint32_t normal = frame0 + 0x40u;
@@ -532,6 +549,21 @@ namespace light_layout
         display(0x10u);
         t.call(kGlSetLightVector, 0x010F4F88u, sp);
         t.leave(ra, entrySp);
+    }
+    void calcLight(uint8_t *block, R5900Context *c, PS2Runtime *rt)
+    {
+        const Thread t{block, c, rt};
+        Pending p;
+        if (!calcLightPrefix(t, p))
+            return;
+        colMan(t, p.frame0, p.sp, 0x010F4EFCu);
+        calcLightSuffix(t, p);
+    }
+    // the light pass's second half of an object (SOTC_SP7_LIGHT): the manager (the cache, the helper's answer, or made here), the rest
+    void calcLightRest(const Thread &t, const Pending &p, int job)
+    {
+        colMan(t, p.frame0, p.sp, 0x010F4EFCu, job);
+        calcLightSuffix(t, p);
     }
 }
 

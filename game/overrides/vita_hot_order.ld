@@ -329,7 +329,7 @@
   *(.text._ZN7lift_d119nico_IK_legGetLowerEPhP12R5900ContextP10PS2Runtime .text.hot._ZN7lift_d119nico_IK_legGetLowerEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN12_GLOBAL__N_18Renderer15applyUploadListERSt6vectorINS0_6UploadESaIS2_EE .text.hot._ZN12_GLOBAL__N_18Renderer15applyUploadListERSt6vectorINS0_6UploadESaIS2_EE)
   *(.text._ZN16decomp_collision12surfBoundaryENS_1GEjjjj .text.hot._ZN16decomp_collision12surfBoundaryENS_1GEjjjj)
-  *(.text._ZN7lift_d126SetGeoDispClassLightColManEPhP12R5900ContextP10PS2Runtime .text.hot._ZN7lift_d126SetGeoDispClassLightColManEPhP12R5900ContextP10PS2Runtime)
+  *(.text._ZN6lightn26setGeoDispClassLightColManEPhP12R5900ContextP10PS2Runtime .text.hot._ZN6lightn26setGeoDispClassLightColManEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN9reactions3runEPhP12R5900ContextP10PS2Runtime .text.hot._ZN9reactions3runEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN11cloth_strip4passEPhP12R5900ContextP10PS2Runtime .text.hot._ZN11cloth_strip4passEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN11EeScheduler13waitSemaphoreEi .text.hot._ZN11EeScheduler13waitSemaphoreEi)

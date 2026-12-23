@@ -38,7 +38,7 @@ def remade():
     # (round M4: also WV1's remade model loader and LD1's deleted disc functions, which those rounds listed in runner_dead.txt by hand;
     # round NB11: the hand natives whose recompiled fallbacks it deleted; NB12 and later: docs/nb1<n>_removed.txt; round GB1: docs/gb1_removed.txt,
     # the compiled bodies nothing reaches, tools/gb1_reach.py)
-    for p in glob.glob(os.path.join(ROOT, 'docs', 'ps1_*.txt')) + [os.path.join(ROOT, 'docs', f) for f in ('cw1_removed.txt', 'wv1_models.txt', 'ld1_removed.txt')] + sorted([p for p in glob.glob(os.path.join(ROOT, 'docs', '*_removed.txt')) if re.search(r'/(nb(1[1-9]|[2-9][0-9])|gb\d+)_removed', p)]):
+    for p in glob.glob(os.path.join(ROOT, 'docs', 'ps1_*.txt')) + [os.path.join(ROOT, 'docs', f) for f in ('cw1_removed.txt', 'wv1_models.txt', 'ld1_removed.txt')] + sorted([p for p in glob.glob(os.path.join(ROOT, 'docs', '*_removed.txt')) if re.search(r'/(nb(1[1-9]|[2-9][0-9])|gb\d+|sp\d+)_removed', p)]):
         for l in open(p):
             w = l.split()
             if len(w) >= 3 and w[0].startswith('0x') and w[2] in ('entry', 'gone'):
