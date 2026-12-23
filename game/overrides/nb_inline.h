@@ -5862,10 +5862,14 @@ inline void GAMEUTIL_reset_status_continue_time_status_manager(gptr<S6590> p1)
 }
 
 // GAMEUTIL_is_status_change_status_manager (0x1344628)
-inline int32_t GAMEUTIL_is_status_change_status_manager(gptr<S1105> p1)
+inline int32_t GAMEUTIL_is_status_change_status_manager(gptr<S1105> p1, float &r_f0)
 {
     if (xle(p1->f32_000c, 0.0f))
+    {
+        r_f0 = 0.0f;
         return 1;
+    }
+    r_f0 = 0.0f;
     return 0;
 }
 
@@ -6898,8 +6902,8 @@ inline float getAreaSize()
 // getPosOnMap (0x135d9c0)
 inline void getPosOnMap(gptr<S7215> p1, gptr<S7216> p2, gptr<S7217> p3)
 {
-    p2->f32_0000 = fdiv(fin(-p1->f32_0000) * (float)asint(g::f32_01465ea8), fin(g::f32_01465ed0));
-    p3->f32_0000 = fdiv(fin(-p1->f32_0008) * (float)asint(g::f32_01465eac), fin(g::f32_01465ed4));
+    p2->f32_0000 = fdiv(xmul(-p1->f32_0000, (float)asint(g::f32_01465ea8)), fin(g::f32_01465ed0));
+    p3->f32_0000 = fdiv(xmul(-p1->f32_0008, (float)asint(g::f32_01465eac)), fin(g::f32_01465ed4));
 }
 
 // getSeamlessStageHighModelDispDist (0x135dac8)

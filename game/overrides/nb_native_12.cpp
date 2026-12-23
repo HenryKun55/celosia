@@ -4,6 +4,91 @@
 
 namespace nb
 {
+// manager_sub_010919A0 (0x10919a0)
+float manager_sub_010919A0(uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    const uint32_t fr = sp - 80;
+    rotLightVector(0, g::a_0118ba70, fr);
+    rotLightVector(1, g::a_0118ba80, fr);
+    rotLightVector(2, g::a_0118ba90, fr);
+    q128 q1 = g::q_0118bab0;
+    q128 q2 = g::q_0118bac0;
+    q128 q3 = g::q_0118bad0;
+    q128 q4 = g::q_0118bae0;
+    g::q_01215b20 = q1;
+    g::q_01215b30 = q2;
+    g::q_01215b40 = q3;
+    g::q_01215b50 = q4;
+    int32_t n1 = 0;
+    for (;;)
+    {
+        const int32_t n2 = n1 << 2;
+        at<int32_t>(n2 + 18963296) = at<int32_t>(n2 + g::a_0118baf0);
+        if ((uint32_t)(n1 + 1) >= 4u)
+            break;
+        n1 += 1;
+    }
+    vu.hset(4, q4.hi);
+    vu.hset(6, q1.hi);
+    vu.hset(7, q2.hi);
+    vu.hset(8, q3.hi);
+    uint32_t nd{};
+    float x1{};
+    slot::InitStageLightColMan(g::a_0118ba70, 18963280, 3, 18963296, (uint32_t)q3.lo, 18963248, 18963280, 18963232, fr, x1, nd, 0x1091aa4u);
+    uint64_t w1 = vu.hget(4);
+    uint64_t w2 = vu.hget(6);
+    uint64_t w3 = vu.hget(7);
+    uint64_t w4 = vu.hget(8);
+    int32_t n3 = 0;
+    for (;;)
+    {
+        int32_t n6{}, n7{}, n5{}, n8{}, n4{};
+        if (n3 == 1)
+        {
+            vu.hset(4, w1);
+            vu.hset(6, w2);
+            vu.hset(7, w3);
+            vu.hset(8, w4);
+            slot::InitStageLightColMan(g::a_0118ba80, 18963248, 1, n4, n5, n6, n7, n8, fr, x1, nd, 0x1091b08u);
+            w1 = vu.hget(4);
+            w2 = vu.hget(6);
+            w3 = vu.hget(7);
+            w4 = vu.hget(8);
+        }
+        else if (n3 >= 2)
+        {
+            if (n3 == 2)
+            {
+                vu.hset(4, w1);
+                vu.hset(6, w2);
+                vu.hset(7, w3);
+                vu.hset(8, w4);
+                slot::InitStageLightColMan(g::a_0118ba90, 18963264, 2, n4, n5, n6, n7, n8, fr, x1, nd, 0x1091b1cu);
+                w1 = vu.hget(4);
+                w2 = vu.hget(6);
+                w3 = vu.hget(7);
+                w4 = vu.hget(8);
+            }
+        }
+        else if (n3 == 0)
+        {
+            vu.hset(4, w1);
+            vu.hset(6, w2);
+            vu.hset(7, w3);
+            vu.hset(8, w4);
+            slot::InitStageLightColMan(g::a_0118ba70, 18963232, 0, n4, n5, n6, n7, n8, fr, x1, nd, 0x1091aecu);
+            w1 = vu.hget(4);
+            w2 = vu.hget(6);
+            w3 = vu.hget(7);
+            w4 = vu.hget(8);
+        }
+        if (n3 + 1 >= 3)
+            return x1;
+        n3 += 1;
+    }
+}
+
 // setLightParam (0x1091b58)
 float setLightParam(gptr<S3145> p1, uint32_t sp)
 {
@@ -3514,17 +3599,20 @@ void refractionBegin(float x1, uint32_t sp)
 }
 
 // inWaterEffectInit (0x109cd28)
-int32_t inWaterEffectInit(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, uint32_t sp)
+int32_t inWaterEffectInit(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, float x1, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 96;
     uint32_t nd{};
     if (n1 != 0)
     {
         const int32_t n9 = g::i32_0118c058;
-        float xd{};
         if (n9 != 0)
+        {
+            float xd{};
             slot::iosFree(n9, n2, n3, n4, n5, n6, n7, n8, fr, xd, nd, 0x109cd78u);
-        const int32_t n10 = slot::iosMallocAlign(g::a_001e0c88, 4620, 16, n4, n5, n6, n7, n8, fr, xd, nd, 0x109cd8cu);
+        }
+        slot::sfreg(0, x1);
+        const int32_t n10 = slot::iosMallocAlign(g::a_001e0c88, 4620, 16, n4, n5, n6, n7, n8, fr, x1, nd, 0x109cd8cu);
         at<int32_t>(g::a_0118c058) = n10;
     }
     int32_t n11 = 0;
@@ -3535,7 +3623,10 @@ int32_t inWaterEffectInit(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_
         const int32_t n12 = getDrawScreenHeight();
         const bool b1 = n11 < ((n12 < 0 ? n12 + 31 : n12) >> 5) + 1;
         if (!b1)
+        {
+            r_f0 = x1;
             return (int32_t)(b1);
+        }
         int32_t n13 = 0;
         for (;;)
         {
@@ -3546,31 +3637,32 @@ int32_t inWaterEffectInit(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_
                 break;
             tick(8);
             const int32_t n15 = getDrawScreenWidth();
-            float x1{};
-            slot::iosGetRandom(x1, nd, 0x109cde8u);
-            const float x2 = xmul(x1, 3.1415925f);
-            at<float>((((n15 < 0 ? n15 + 63 : n15) >> 6) * n11 + n11 + n13) * 28 + at<int32_t>(g::a_0118c058) + 20) = xadd(x2, x2);
+            float x2{};
+            slot::iosGetRandom(x2, nd, 0x109cde8u);
+            const float x3 = xmul(x2, 3.1415925f);
+            at<float>((((n15 < 0 ? n15 + 63 : n15) >> 6) * n11 + n11 + n13) * 28 + at<int32_t>(g::a_0118c058) + 20) = xadd(x3, x3);
             tick(8);
             const int32_t n16 = getDrawScreenWidth();
-            float x3{};
-            slot::iosGetRandom(x3, nd, 0x109ce30u);
-            const float x4 = xmul(x3, 3.1415925f);
-            at<float>((((n16 < 0 ? n16 + 63 : n16) >> 6) * n11 + n11 + n13) * 28 + at<int32_t>(g::a_0118c058) + 24) = xadd(x4, x4);
+            float x4{};
+            slot::iosGetRandom(x4, nd, 0x109ce30u);
+            const float x5 = xmul(x4, 3.1415925f);
+            at<float>((((n16 < 0 ? n16 + 63 : n16) >> 6) * n11 + n11 + n13) * 28 + at<int32_t>(g::a_0118c058) + 24) = xadd(x5, x5);
             tick(8);
             const int32_t n17 = getDrawScreenWidth();
-            float x5{};
-            slot::iosGetRandom(x5, nd, 0x109ce78u);
-            at<float>((((n17 < 0 ? n17 + 63 : n17) >> 6) * n11 + n11 + n13) * 28 + at<int32_t>(g::a_0118c058) + 12) = xadd(xmul(xmul(xsub(xadd(x5, x5), 1.0f), at<float>(g::a_0118c03c)), 0.5f), at<float>(g::a_0118c038));
+            float x6{};
+            slot::iosGetRandom(x6, nd, 0x109ce78u);
+            at<float>((((n17 < 0 ? n17 + 63 : n17) >> 6) * n11 + n11 + n13) * 28 + at<int32_t>(g::a_0118c058) + 12) = xadd(xmul(xmul(xsub(xadd(x6, x6), 1.0f), at<float>(g::a_0118c03c)), 0.5f), at<float>(g::a_0118c038));
             tick(8);
             const int32_t n18 = getDrawScreenWidth();
-            float x6{};
-            slot::iosGetRandom(x6, nd, 0x109ced4u);
-            at<float>((((n18 < 0 ? n18 + 63 : n18) >> 6) * n11 + n11 + n13) * 28 + at<int32_t>(g::a_0118c058) + 16) = xadd(xmul(xmul(xsub(xadd(x6, x6), 1.0f), at<float>(g::a_0118c03c)), 0.5f), at<float>(g::a_0118c038));
+            float x7{};
+            slot::iosGetRandom(x7, nd, 0x109ced4u);
+            at<float>((((n18 < 0 ? n18 + 63 : n18) >> 6) * n11 + n11 + n13) * 28 + at<int32_t>(g::a_0118c058) + 16) = xadd(xmul(xmul(xsub(xadd(x7, x7), 1.0f), at<float>(g::a_0118c03c)), 0.5f), at<float>(g::a_0118c038));
             tick(8);
             const int32_t n19 = getDrawScreenWidth();
-            float x7{};
-            slot::iosGetRandom(x7, nd, 0x109cf30u);
-            at<float>((((n19 < 0 ? n19 + 63 : n19) >> 6) * n11 + n11 + n13) * 28 + at<int32_t>(g::a_0118c058) + 8) = xadd(xmul(x7, g::f32_0118c044), g::f32_0118c040);
+            float x8{};
+            slot::iosGetRandom(x8, nd, 0x109cf30u);
+            x1 = xadd(xmul(x8, g::f32_0118c044), g::f32_0118c040);
+            at<float>((((n19 < 0 ? n19 + 63 : n19) >> 6) * n11 + n11 + n13) * 28 + at<int32_t>(g::a_0118c058) + 8) = x1;
             n13 += 1;
         }
         n11 += 1;
@@ -3631,28 +3723,11 @@ int32_t shadowReset(uint32_t sp)
     return slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x109d308u);
 }
 
-// shadowModelInit (0x109deb8)
-void shadowModelInit(int32_t n1, gptr<S3244> p1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    float xd{};
-    const uint32_t p2 = slot::iosMallocAlign(n1, 32, 16, n2, n3, n4, n5, n6, fr, xd, nd, 0x109dedcu);
-    const int32_t n7 = p1->i32_0014;
-    const uint64_t w1 = (uint64_t)p1->u32_0010;
-    at<uint64_t>(p2 + 16) = 0x60000000ull;
-    at<uint64_t>(p2) = sx64(n7 >> 4 | 0x30000000u) | w1 << 32;
-    at<int32_t>(p2 + 8) = 0;
-    at<int32_t>(p2 + 12) = 0;
-    at<int32_t>(p2 + 24) = 0;
-    at<int32_t>(p2 + 28) = 0;
-    p1->f32_0018 = x1;
-    p1->i32_001c = p2;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::manager_sub_010919A0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10919a0u); e.sf(0, nb::manager_sub_010919A0(e.i(29))); }
+void manager_sub_010919A0_0x10919a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010919A0(m, c, r); }
 void lift_d1::setLightParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1091b58u); e.sf(0, nb::setLightParam(e.i(4), e.i(29))); }
 void setLightParam_0x1091b58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setLightParam(m, c, r); }
 void lift_d1::setLight(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1091ca8u); nb::setLight(e.i(4), e.i(5), e.i(29)); }
@@ -3842,7 +3917,7 @@ void a6ad::reflectionInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c,
 void reflectionInit_0x109be98(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::reflectionInit(m, c, r); }
 void lift_d1::refractionBegin(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109bea0u); nb::refractionBegin(e.f(12), e.i(29)); }
 void refractionBegin_0x109bea0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::refractionBegin(m, c, r); }
-void lift_d1::inWaterEffectInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109cd28u); e.si(2, nb::inWaterEffectInit(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
+void lift_d1::inWaterEffectInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109cd28u); float r1; e.si(2, nb::inWaterEffectInit(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.i(29), r1)); e.sf(0, r1); }
 void inWaterEffectInit_0x109cd28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::inWaterEffectInit(m, c, r); }
 void lift_d1::waterRefractionEnd(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109d078u); nb::waterRefractionEnd(e.l(8), e.l(9), e.l(10), e.l(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
 void waterRefractionEnd_0x109d078(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::waterRefractionEnd(m, c, r); }
@@ -3874,6 +3949,4 @@ void lift_d1::GetShadowLength(uint8_t *, R5900Context *c, PS2Runtime *) { Entry 
 void GetShadowLength_0x109dea8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetShadowLength(m, c, r); }
 void lift_d1::shadowGetWorkSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109deb0u); e.si(2, nb::shadowGetWorkSize()); }
 void shadowGetWorkSize_0x109deb0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::shadowGetWorkSize(m, c, r); }
-void lift_d1::shadowModelInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x109deb8u); nb::shadowModelInit(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.i(29)); }
-void shadowModelInit_0x109deb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::shadowModelInit(m, c, r); }
 #endif

@@ -4489,16 +4489,20 @@ L_12d92c:;
 }
 
 // _cleanup_r (0x12d9c0)
-int32_t _cleanup_r(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+int32_t _cleanup_r(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp, float &r_f0)
 {
-    return _fwalk(n1, g::a_0012d6d8, n2, n3, n4, n5, n6, n7, x1, x2, x3, x4, x5, x6, x7, x8, sp);
+    float x9{};
+    const int32_t n8 = _fwalk(n1, g::a_0012d6d8, n2, n3, n4, n5, n6, n7, slot::freg(0), x1, x2, x3, x4, x5, x6, x7, x8, sp, x9);
+    r_f0 = x9;
+    return n8;
 }
 
 // _cleanup (0x12d9e0)
 int32_t _cleanup(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
     const int32_t n7 = g::i32_00135c60;
-    return _cleanup_r(n7, n1, n2, n3, n4, n5, n6, x1, x2, x3, x4, x5, x6, x7, x8, sp);
+    float xd{};
+    return _cleanup_r(n7, n1, n2, n3, n4, n5, n6, x1, x2, x3, x4, x5, x6, x7, x8, sp, xd);
 }
 
 // __sinit (0x12da00)
@@ -4773,11 +4777,14 @@ L_12e3c0:;
 }
 
 // _fwalk (0x12e3f8)
-int32_t _fwalk(gptr<S0594> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+int32_t _fwalk(gptr<S0594> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, float x9, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 48;
     if ((uint32_t)p1 + 472 == 0)
+    {
+        r_f0 = x1;
         return 0;
+    }
     int32_t n9 = p1->i32_01dc;
     uint32_t p2 = (uint32_t)p1 + 472;
     const int32_t n10 = n1;
@@ -4800,8 +4807,8 @@ int32_t _fwalk(gptr<S0594> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, i
                 else
                 {
                     slot::sreg(2, n14);
-                    float xd{};
-                    const uint32_t n15 = slot::dyn(n1, p3, n10, n2, n3, n4, n5, n6, n7, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, 0x12e44cu);
+                    slot::sfreg(0, x1);
+                    const uint32_t n15 = slot::dyn(n1, p3, n10, n2, n3, n4, n5, n6, n7, x2, x3, x4, x5, x6, x7, x8, x9, fr, x1, 0x12e44cu);
                     n8 = n12 | n15;
                 }
                 if (n13 - 1 < 0)
@@ -4813,7 +4820,10 @@ int32_t _fwalk(gptr<S0594> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, i
         }
         p2 = at<int32_t>(p2);
         if (p2 == 0)
+        {
+            r_f0 = x1;
             return n8;
+        }
         n9 = at<int32_t>(p2 + 4);
     }
 }
@@ -6456,12 +6466,12 @@ void lift_d1::sub_0012D7F0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void sub_0012D7F0_0x12d7f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0012D7F0(m, c, r); }
 void ps2___sfmoreglue_0x12d850(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12d850u); e.si(2, nb::__sfmoreglue(e.i(4), e.i(5), e.i(29))); }
 void ps2___sfp_0x12d8c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12d8c8u); e.si(2, nb::__sfp(e.i(4), e.i(29))); }
-void _cleanup_r_0x12d9c0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12d9c0u); e.si(2, nb::_cleanup_r(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void _cleanup_r_0x12d9c0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12d9c0u); float r1; e.si(2, nb::_cleanup_r(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29), r1)); e.sf(0, r1); }
 void _cleanup_0x12d9e0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12d9e0u); e.si(2, nb::_cleanup(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void lift_d1::ps2___sinit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12da00u); nb::__sinit(e.i(4)); }
 void ps2___sinit_0x12da00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___sinit(m, c, r); }
 void ps2___sfvwrite_0x12e018(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12e018u); e.si(2, nb::__sfvwrite(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(19), e.i(21), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void _fwalk_0x12e3f8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12e3f8u); e.si(2, nb::_fwalk(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void _fwalk_0x12e3f8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12e3f8u); float r1; e.si(2, nb::_fwalk(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29), r1)); e.sf(0, r1); }
 void a6ad::_setlocale_r(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12e490u); e.si(2, nb::_setlocale_r(e.i(4), e.i(5), e.i(6))); }
 void _setlocale_r_0x12e490(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::_setlocale_r(m, c, r); }
 void lift_d1::_localeconv_r(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x12e520u); e.si(2, nb::_localeconv_r()); }

@@ -4,6 +4,166 @@
 
 namespace nb
 {
+// CheckDamageLetter (0x1166c98)
+int32_t CheckDamageLetter(gptr<S6359> p1, gptr<S6360> p2, float x1, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    int32_t n1{}, n2{}, n3{}, n4{}, n5{};
+    uint32_t nd{}, p3{};
+    float xd{};
+    n1 = p2->i32_0000;
+    if (n1 == 0)
+        manager_sub_011662C8(p1, (uint32_t)p2 + 16, x1, fr);
+    else
+    {
+        if (n1 != 1)
+            return 0;
+        n2 = p1->u8_0008;
+        if (n2 == 11)
+        {
+            n3 = slot::GetScriptLayoutClass(p1, fr, xd, nd, 0x1166d20u);
+            p3 = n3 + 560;
+        }
+        else if (n2 >= 12)
+        {
+            if (n2 == 13)
+            {
+                n4 = GetScriptAnimationClass(p1);
+                p3 = n4 + 560;
+            }
+            else
+                p3 = n2 == 22 ? uint32_t((uint32_t)p1 + 656) : uint32_t(0);
+        }
+        else
+        {
+            if (n2 != 9)
+            {
+                at<int32_t>(0x50u) = 0;
+                p3 = 0;
+                goto L_1166d38;
+            }
+            n5 = slot::GetCharacterClass(p1, xd, nd, 0x1166d10u);
+            p3 = n5 + 512;
+        }
+        at<int32_t>(p3 + 80) = 0;
+L_1166d38:;
+        at<float>(p3 + 92) = at<float>((uint32_t)p2 + 16 + 4);
+        at<float>(p3 + 96) = asfloat((uint32_t)toint(at<float>((uint32_t)p2 + 16 + 8)));
+        if (at<int32_t>((uint32_t)p2 + 16) != (uint32_t)p1)
+        {
+            at<int32_t>(p3) = 3;
+            slot::CopyGeometryPointer(p3 + 16, (uint32_t)p2 + 16 + 16, xd, nd, 0x1166d78u);
+            return 0;
+        }
+        at<int32_t>(p3) = 2;
+    }
+    return 0;
+}
+
+// InitDamageClass (0x1166da0)
+void InitDamageClass(gptr<S6361> p1)
+{
+    const slot::Vu vu = slot::vufile();
+    p1->i32_006c = -1;
+    p1->i32_0054 = -1;
+    p1->i32_0058 = 0;
+    p1->i32_0000 = 0;
+    p1->i32_005c = 0;
+    p1->i32_0060 = -1;
+    p1->i32_0064 = 0;
+    p1->i32_0068 = 0;
+    q128 q1 = g::q_001e0fd0;
+    p1->i32_0094 = 0;
+    p1->q_0080 = q1;
+    p1->i32_0090 = 0;
+    p1->i32_0070 = 0;
+    vu.hset(2, q1.hi);
+}
+
+// SetDamageOffsetStatus (0x1166e10)
+int32_t SetDamageOffsetStatus(gptr<S6363> p1, int32_t n1, gptr<S6364> p2, float x1)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
+    p1->i32_006c = n1;
+    if (p2 == 0)
+        p1->i32_0070 = 0;
+    else
+    {
+        q128 q1 = p2->q_0000;
+        p1->i32_0070 = 1;
+        p1->q_0080 = q1;
+        w1 = q1.hi;
+    }
+    p1->f32_0090 = x1;
+    vu.hset(2, w1);
+    return 0;
+}
+
+// DecreaseDamageLockTime (0x1166e50)
+int32_t DecreaseDamageLockTime(gptr<S6366> p1, float x1)
+{
+    const int32_t n1 = p1->i32_0054;
+    p1->i32_0064 = 0;
+    p1->i32_0000 = 0;
+    if (n1 < 0)
+        return n1;
+    const float x2 = p1->f32_0064;
+    const float x3 = fin(p1->f32_0058) - fin(x1);
+    p1->f32_0058 = x3;
+    if (x3 >= fin(x2))
+        return n1;
+    p1->f32_0068 = x2;
+    p1->f32_0058 = x2;
+    p1->f32_005c = x2;
+    p1->i32_0060 = -1;
+    p1->i32_0054 = -1;
+    return -1;
+}
+
+// InitDamageLetter (0x1166ec8)
+void InitDamageLetter()
+{
+    const int32_t n1 = entry_new_letter_type(g::a_01196b00);
+    g::i32_0118fe70 = n1;
+    const int32_t n2 = entry_new_letter_type(g::a_01196b18);
+    g::i32_0118fe74 = n2;
+}
+
+// manager_sub_01166F08 (0x1166f08)
+int32_t manager_sub_01166F08(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n2 = slot::GetCollisionDBAttributeAdr(n1, fr, xd, nd, 0x1166f18u);
+    const uint64_t w1 = at<uint64_t>(n2);
+    const uint64_t w2 = w1 & 0xf80000000ull;
+    const uint64_t w3 = w1 & 0x7c000000ull;
+    if (w2 != 0x300000000ull)
+    {
+        if (w2 == 0x500000000ull || w2 == 0x280000000ull || w2 == 0x200000000ull || w2 == 0xb80000000ull || w2 == 0x380000000ull || w2 == 0x800000000ull)
+            return 0;
+        if (w2 != 0x100000000ull && w3 != 0x30000000ull && w3 != 0x34000000ull && w3 != 0x6c000000ull && w3 != 0x24000000ull && w3 != 0x64000000ull && w3 != 0x68000000ull)
+            return 1;
+    }
+    return 0;
+}
+
+// manager_sub_01167010 (0x1167010)
+int32_t manager_sub_01167010(gptr<S6369> p1)
+{
+    p1->i32_0000 = 0;
+    return lib::memset((uint32_t)p1 + 16, 126, 64);
+}
+
+// _SetMultiCastLetterReceiverInfo (0x1167038)
+int32_t _SetMultiCastLetterReceiverInfo(gptr<S6370> p1, int32_t n1, int32_t n2, int32_t n3)
+{
+    p1->i32_0000 = n1;
+    return lib::memcpy((uint32_t)p1 + 16, n2, n3);
+}
+
 // manager_sub_01167060 (0x1167060)
 int32_t manager_sub_01167060(int32_t n1)
 {
@@ -1140,17 +1300,19 @@ L_1169314:;
 }
 
 // SequenceKickCameraVibration (0x11694f8)
-int32_t SequenceKickCameraVibration(gptr<S4773> p1, int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
+int32_t SequenceKickCameraVibration(gptr<S4773> p1, int32_t n1, int32_t n2, int32_t n3, float x1, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 80;
+    slot::sfreg(0, x1);
     uint32_t nd{};
-    float xd{};
-    const int32_t n4 = slot::CreateSubLinkObjByGeometryPointer(n1, 8, n2, n3, fr, xd, nd, 0x116952cu);
+    float x2{};
+    const int32_t n4 = slot::CreateSubLinkObjByGeometryPointer(n1, 8, n2, n3, fr, x2, nd, 0x116952cu);
     int32_t n5 = n1;
     int32_t n6 = 0;
     for (;;)
     {
         tick(32);
+        float xd{};
         const int32_t n7 = slot::GetGeometryPointerObject(n5, xd, nd, 0x1169540u);
         if (n7 != 0)
         {
@@ -1167,7 +1329,8 @@ int32_t SequenceKickCameraVibration(gptr<S4773> p1, int32_t n1, int32_t n2, int3
             }
         }
         tick(8);
-        const int32_t n8 = boot_camera_lws_animation(p1, n1, g::a_01169630, n4, n6, slot::reg(10), slot::reg(11), 0.0f, fr);
+        float x3{};
+        const int32_t n8 = boot_camera_lws_animation(p1, n1, g::a_01169630, n4, n6, slot::reg(10), slot::reg(11), x2, 0.0f, fr, x3);
         at<int32_t>(fr + 16) = n8;
         at<int32_t>(fr + 20) = p1;
         at<un64>(fr) = at<un64>(fr + 16);
@@ -1175,9 +1338,12 @@ int32_t SequenceKickCameraVibration(gptr<S4773> p1, int32_t n1, int32_t n2, int3
         {
             tick(8);
             SetSubLinkObjDeleteFuncInfo(n4, g::a_011695f8, fr, 8);
+            r_f0 = x3;
             return n4;
         }
-        slot::isysRequestDeleteObj(n4, 18284544, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x11695b8u);
+        slot::sfreg(0, x3);
+        slot::isysRequestDeleteObj(n4, 18284544, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x3, nd, 0x11695b8u);
+        r_f0 = x3;
         return 0;
     }
 }
@@ -2341,7 +2507,7 @@ float ResetCharacterObj(gptr<S1105> p1, float x1, uint32_t sp)
     tick(8);
     ResetCharacterClassFallDownInfo(p2);
     tick(8);
-    SetCharacterClassWindDynamics(p2, 0, fr);
+    const float x2 = SetCharacterClassWindDynamics(p2, 0, fr);
     tick(8);
     DebugResetCharacterObjControlTarget(p1, p1);
     tick(8);
@@ -2355,13 +2521,13 @@ float ResetCharacterObj(gptr<S1105> p1, float x1, uint32_t sp)
     tick(8);
     ResetCharacterClassWaterStatus(p2);
     tick(8);
-    ResetCharacterClassMotionInterpRootOfs(p2);
+    const float x3 = ResetCharacterClassMotionInterpRootOfs(p2, x2);
     tick(8);
-    const float x2 = ReleaseCharacterClassMotSyncAnim(p1, 0, 0, 0, 0, 0, 0, 0.0f, fr);
+    const float x4 = ReleaseCharacterClassMotSyncAnim(p1, 0, 0, 0, 0, 0, 0, x3, fr);
     at<int8_t>(p2 + 1322) = 5;
     const int32_t n7 = slot::GetDamageClass(p1, fr, xd, nd, 0x133a010u);
     ResetDamageClass(n7);
-    return x2;
+    return x4;
 }
 
 // gamecore_sub_0133A048 (0x133a048)
@@ -2449,7 +2615,7 @@ int32_t gamecore_sub_0133A048(gptr<S1105> p1, uint32_t sp, float &r_f0)
     tick(8);
     ResetCharacterClassFallDownInfo(p2);
     tick(8);
-    SetCharacterClassWindDynamics(p2, 0, fr);
+    const float x2 = SetCharacterClassWindDynamics(p2, 0, fr);
     tick(8);
     DebugResetCharacterObjControlTarget(p1, p1);
     tick(8);
@@ -2463,7 +2629,7 @@ int32_t gamecore_sub_0133A048(gptr<S1105> p1, uint32_t sp, float &r_f0)
     tick(8);
     ResetCharacterClassWaterStatus(p2);
     tick(8);
-    ResetCharacterClassMotionInterpRootOfs(p2);
+    ResetCharacterClassMotionInterpRootOfs(p2, x2);
     tick(8);
     ResetCharacterObjGeoDynamics(p1);
     tick(8);
@@ -2482,9 +2648,9 @@ int32_t gamecore_sub_0133A048(gptr<S1105> p1, uint32_t sp, float &r_f0)
         DebugDispCollisionDB(fr + 192, 0, fr);
     }
     slot::GetCharaVCollisionStatus(p2, fr, xd, nd, 0x133a364u);
-    float x2{};
-    const int32_t n6 = slot::charrootdyn_getChainStatus(p1, fr, x2, nd, 0x133a36cu);
-    r_f0 = x2;
+    float x3{};
+    const int32_t n6 = slot::charrootdyn_getChainStatus(p1, fr, x3, nd, 0x133a36cu);
+    r_f0 = x3;
     return n6;
 }
 
@@ -5878,23 +6044,35 @@ void gamecore_sub_0133F998(uint32_t sp)
 }
 
 // DebugControl (0x1340ee8)
-int32_t DebugControl(int32_t n1, int32_t n2, int32_t n3, int32_t n4, float x1, float x2, uint32_t sp)
+int32_t DebugControl(int32_t n1, int32_t n2, int32_t n3, int32_t n4, float x1, float x2, float x3, uint32_t sp, float &r_f0)
 {
     uint32_t nd{};
     float xd{};
     const uint32_t p1 = slot::GetCharacterClass(n1, xd, nd, 0x1340f24u);
     if (p1 == 0)
+    {
+        r_f0 = x1;
         return p1;
+    }
     const int32_t n5 = at<int8_t>(p1 + 336);
     if (n5 != 0)
+    {
+        r_f0 = x1;
         return n5;
+    }
     if (n4 == 0)
     {
         slot::sreg(2, n5);
-        return slot::CharaCtrlPlayableControl(n1, n2, n3, x2, sp, xd, nd, 0x0u);
+        float x4{};
+        const int32_t n6 = slot::CharaCtrlPlayableControl(n1, n2, n3, x3, sp, x4, nd, 0x0u);
+        r_f0 = x4;
+        return n6;
     }
     slot::sreg(2, n5);
-    return slot::CharaCtrlAIControl(n1, n2, x1, x2, sp, xd, nd, 0x0u);
+    float x5{};
+    const int32_t n7 = slot::CharaCtrlAIControl(n1, n2, x2, x3, sp, x5, nd, 0x0u);
+    r_f0 = x5;
+    return n7;
 }
 
 // DebugGlobalMoveWith2ndController (0x1340fc0)
@@ -5956,7 +6134,7 @@ int32_t DebugPrintf3D_InitContext(int32_t n1, int32_t n2, uint32_t sp, float &r_
 }
 
 // DebugSetObjectGeometry (0x13411d8)
-uint64_t DebugSetObjectGeometry(gptr<S1105> p1, int32_t n1, gptr<S1105> p2, float x1, uint32_t sp)
+uint64_t DebugSetObjectGeometry(gptr<S1105> p1, int32_t n1, gptr<S1105> p2, float x1, uint32_t sp, float &r_f0)
 {
     const slot::Vu vu = slot::vufile();
     const uint32_t fr = sp - 48;
@@ -5969,7 +6147,10 @@ uint64_t DebugSetObjectGeometry(gptr<S1105> p1, int32_t n1, gptr<S1105> p2, floa
     const float x3 = ResetCharacterObj(p1, x2, fr);
     const uint32_t p3 = slot::GetLayoutClass(p1, fr, xd, nd, 0x1341218u);
     if (p3 == 0)
+    {
+        r_f0 = x3;
         return 0x1e0000ull;
+    }
     at<q128>(at<int32_t>(p3 + 308)) = p2->q_0000;
     q128 q1 = p2->q_0000;
     at<q128>(p3 + 64) = q1;
@@ -5998,6 +6179,7 @@ uint64_t DebugSetObjectGeometry(gptr<S1105> p1, int32_t n1, gptr<S1105> p2, floa
         w1 = q2.hi;
     }
     vu.hset(3, w1);
+    r_f0 = 0.0f;
     return SetLayoutClassRootQuaternion(p3, n1, fr + 48);
 }
 
@@ -6205,112 +6387,31 @@ int32_t dispgpinfo(uint64_t w1, int32_t n1, float x1, float x2, float x3, uint32
     return n3;
 }
 
-// DebugDispMotionTurnRequest (0x1341970)
-int32_t DebugDispMotionTurnRequest(gptr<S6453> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    const int32_t n1 = p1->i32_0c54;
-    const int32_t n2 = n1 >= 6 || n1 <= 0 ? 0 : 1;
-    const bool b1 = (uint32_t)(g::i32_014653f8 - 1) < 2u;
-    const int32_t n3 = (int32_t)(b1);
-    if (!b1 || n2 == 0)
-        return n3;
-    at<int32_t>(n1 * 48 + 21386384) = p1->i32_0134;
-    const int32_t n4 = p1->i16_0370;
-    if (n4 == 2 || n4 == 4 || n4 == 3)
-    {
-        const int32_t n5 = p1->i32_0c54;
-        float xd{};
-        return createScriptObj(g::a_0133ec80, n5 * 48 + g::a_01465470, g::a_001e0c88, 4096, 0, 1, 0, 0, 0.0f, fr + 16, xd);
-    }
-    return 3;
-}
-
-// setFreezeBossFlag (0x1341a58)
-int32_t setFreezeBossFlag(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 32;
-    uint32_t nd{};
-    float x1{};
-    int32_t n7 = slot::isysGroupForFirst(g::a_01465908, 0, n1, n2, n3, n4, n5, n6, fr, x1, nd, 0x1341a80u);
-    int32_t n8{};
-    if (n7 == 0)
-        n8 = 0;
-    else
-    {
-        n8 = at<int32_t>(n7);
-        for (;;)
-        {
-            tick(32);
-            float xd{};
-            const uint32_t p1 = slot::GetCharacterClass(n8, xd, nd, 0x1341a98u);
-            at<int8_t>(p1 + 692) = g::u8_01465590;
-            const int32_t n9 = slot::isysGroupForNext(n7, x1, nd, 0x1341aacu);
-            if (n9 == 0)
-            {
-                n7 = n9;
-                break;
-            }
-            n8 = at<int32_t>(n9);
-            n7 = n9;
-        }
-    }
-    if (n8 == 0)
-    {
-        r_f0 = x1;
-        return n7;
-    }
-    float x2{};
-    const int32_t n10 = slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 32, x2, nd, 0x0u);
-    r_f0 = x2;
-    return n10;
-}
-
-// gamecore_sub_01341AF8 (0x1341af8)
-void gamecore_sub_01341AF8(int32_t n1, int32_t n2, float x1, float x2, float x3, uint32_t sp)
-{
-    tick(8);
-    const int32_t n3 = GAMEUTIL_get_riding_horse_object(n1);
-    DEBUG_disp_collision_attribute_info_extend(n3 != 0 ? n3 : n1, n2, x1, x2, x3, sp);
-}
-
-// camdebug_for_new_camera (0x1341b68)
-uint64_t camdebug_for_new_camera(uint32_t sp, float &r_f0)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const uint64_t w1 = slot::iosGetTCountExtension(xd, nd, 0x1341b7cu);
-    g::u64_01465720 = w1;
-    tick(8);
-    gamecore_sub_0133F0E0(fr);
-    float x1{};
-    const uint64_t w2 = slot::iosGetTCountExtension(x1, nd, 0x1341b90u);
-    g::u64_01465728 = w2;
-    r_f0 = x1;
-    return w2;
-}
-
-// camdebug_for_monitortest (0x1341ba8)
-int32_t camdebug_for_monitortest(uint32_t sp)
-{
-    tick(8);
-    const int32_t n1 = get_main_cameraman();
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::get_cur_camera_target(n1, xd, nd, 0x1341bc0u);
-    int32_t n3 = g::i32_0118e618 & 2;
-    if (n3 == 0)
-        return n3;
-    n3 = g::i32_0118e620 & 0x40u;
-    if (n3 == 0)
-        return n3;
-    return DebugSetHorsePositionWithTargetOfs(n2, g::a_01467ad0, sp, xd);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::CheckDamageLetter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166c98u); e.si(2, nb::CheckDamageLetter(e.i(4), e.i(5), e.f(0), e.i(29))); }
+void CheckDamageLetter_0x1166c98(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CheckDamageLetter(m, c, r); }
+void lift_d1::InitDamageClass(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166da0u); nb::InitDamageClass(e.i(4)); }
+void InitDamageClass_0x1166da0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitDamageClass(m, c, r); }
+void lift_d1::ResetDamageClass(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166de8u); e.si(2, nb::ResetDamageClass(e.i(4))); }
+void ResetDamageClass_0x1166de8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ResetDamageClass(m, c, r); }
+void a6ad::SetDamageOffsetStatus(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166e10u); e.si(2, nb::SetDamageOffsetStatus(e.i(4), e.i(5), e.i(6), e.f(12))); }
+void SetDamageOffsetStatus_0x1166e10(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SetDamageOffsetStatus(m, c, r); }
+void a6ad::SetDamageClassJudgeExternalFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166e40u); e.si(2, nb::SetDamageClassJudgeExternalFunc(e.i(4), e.i(5))); }
+void SetDamageClassJudgeExternalFunc_0x1166e40(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SetDamageClassJudgeExternalFunc(m, c, r); }
+void lift_d1::DecreaseDamageLockTime(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166e50u); e.si(2, nb::DecreaseDamageLockTime(e.i(4), e.f(12))); }
+void DecreaseDamageLockTime_0x1166e50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::DecreaseDamageLockTime(m, c, r); }
+void lift_d1::SetDamageClassDamageTableType(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166eb8u); nb::SetDamageClassDamageTableType(e.i(4)); }
+void SetDamageClassDamageTableType_0x1166eb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetDamageClassDamageTableType(m, c, r); }
+void lift_d1::InitDamageLetter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166ec8u); nb::InitDamageLetter(); }
+void InitDamageLetter_0x1166ec8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitDamageLetter(m, c, r); }
+void lift_d1::manager_sub_01166F08(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166f08u); e.si(2, nb::manager_sub_01166F08(e.i(4), e.i(29))); }
+void manager_sub_01166F08_0x1166f08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01166F08(m, c, r); }
+void lift_d1::manager_sub_01167010(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1167010u); e.si(2, nb::manager_sub_01167010(e.i(4))); }
+void manager_sub_01167010_0x1167010(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01167010(m, c, r); }
+void a6ad::ps2__SetMultiCastLetterReceiverInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1167038u); e.si(2, nb::_SetMultiCastLetterReceiverInfo(e.i(4), e.i(5), e.i(6), e.i(7))); }
+void ps2__SetMultiCastLetterReceiverInfo_0x1167038(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::ps2__SetMultiCastLetterReceiverInfo(m, c, r); }
 void lift_d1::manager_sub_01167060(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1167060u); e.si(2, nb::manager_sub_01167060(e.i(4))); }
 void manager_sub_01167060_0x1167060(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01167060(m, c, r); }
 void a6ad::ps2__SetLetterKindVariable(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1167080u); e.si(2, nb::_SetLetterKindVariable(e.i(4), e.i(5), e.i(6))); }
@@ -6350,7 +6451,7 @@ void a6ad::getSETriggerTestMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entr
 void getSETriggerTestMode_0x11694d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getSETriggerTestMode(m, c, r); }
 void a6ad::AnimeTableInfoDebugMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11694e8u); e.si(2, nb::AnimeTableInfoDebugMode(e.i(4))); }
 void AnimeTableInfoDebugMode_0x11694e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::AnimeTableInfoDebugMode(m, c, r); }
-void lift_d1::SequenceKickCameraVibration(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11694f8u); e.si(2, nb::SequenceKickCameraVibration(e.i(4), e.i(5), e.i(10), e.i(11), e.i(29))); }
+void lift_d1::SequenceKickCameraVibration(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11694f8u); float r1; e.si(2, nb::SequenceKickCameraVibration(e.i(4), e.i(5), e.i(10), e.i(11), e.f(0), e.i(29), r1)); e.sf(0, r1); }
 void SequenceKickCameraVibration_0x11694f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SequenceKickCameraVibration(m, c, r); }
 void lift_d1::manager_sub_011695F8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11695f8u); e.si(2, nb::manager_sub_011695F8(e.i(5), e.i(29))); }
 void manager_sub_011695F8_0x11695f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_011695F8(m, c, r); }
@@ -6452,14 +6553,14 @@ void gamecore_sub_0133EF68_0x133ef68(uint8_t *, R5900Context *c, PS2Runtime *) {
 void gamecore_sub_0133F0E0_0x133f0e0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133f0e0u); e.sf(0, nb::gamecore_sub_0133F0E0(e.i(29))); }
 void DebugSetHorsePositionWithTargetOfs_0x133f800(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133f800u); float r1; e.si(2, nb::DebugSetHorsePositionWithTargetOfs(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
 void gamecore_sub_0133F998_0x133f998(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x133f998u); nb::gamecore_sub_0133F998(e.i(29)); }
-void lift_d1::DebugControl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1340ee8u); e.si(2, nb::DebugControl(e.i(4), e.i(5), e.i(6), e.i(7), e.f(13), e.f(14), e.i(29))); }
+void lift_d1::DebugControl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1340ee8u); float r1; e.si(2, nb::DebugControl(e.i(4), e.i(5), e.i(6), e.i(7), e.f(0), e.f(13), e.f(14), e.i(29), r1)); e.sf(0, r1); }
 void DebugControl_0x1340ee8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::DebugControl(m, c, r); }
 void DebugGlobalMoveWith2ndController_0x1340fc0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1340fc0u); float r1; e.si(2, nb::DebugGlobalMoveWith2ndController(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
 void DebugDispItem_0x1341030(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341030u); e.si(2, nb::DebugDispItem(e.i(4), e.l(5), e.l(6), e.i(29))); }
 void a7ad::DebugDispTargetStatusForce(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341180u); e.si(2, nb::DebugDispTargetStatusForce(e.i(5))); }
 void DebugDispTargetStatusForce_0x1341180(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::DebugDispTargetStatusForce(m, c, r); }
 void DebugPrintf3D_InitContext_0x13411a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13411a0u); float r1; e.si(2, nb::DebugPrintf3D_InitContext(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
-void lift_d1::DebugSetObjectGeometry(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13411d8u); e.sl(2, nb::DebugSetObjectGeometry(e.i(4), e.i(5), e.i(6), e.f(0), e.i(29))); }
+void lift_d1::DebugSetObjectGeometry(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13411d8u); float r1; e.sl(2, nb::DebugSetObjectGeometry(e.i(4), e.i(5), e.i(6), e.f(0), e.i(29), r1)); e.sf(0, r1); }
 void DebugSetObjectGeometry_0x13411d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::DebugSetObjectGeometry(m, c, r); }
 void a6ad::DebugGetMutekiMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341310u); e.si(2, nb::DebugGetMutekiMode()); }
 void DebugGetMutekiMode_0x1341310(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::DebugGetMutekiMode(m, c, r); }
@@ -6497,21 +6598,4 @@ void gamecore_sub_013417B8_0x13417b8(uint8_t *m, R5900Context *c, PS2Runtime *r)
 void dispgpinfo_0x1341808(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341808u); float r1; e.si(2, nb::dispgpinfo(e.l(4), e.i(5), e.f(12), e.f(13), e.f(14), e.i(29), r1)); e.sf(0, r1); }
 void a6ad::getSnapShotSize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341910u); e.si(2, nb::getSnapShotSize()); }
 void getSnapShotSize_0x1341910(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getSnapShotSize(m, c, r); }
-void lift_d1::getSnapShotFormat(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341920u); e.si(2, nb::getSnapShotFormat()); }
-void getSnapShotFormat_0x1341920(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getSnapShotFormat(m, c, r); }
-void a6ad::getSnapShotNum(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341930u); e.si(2, nb::getSnapShotNum()); }
-void getSnapShotNum_0x1341930(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getSnapShotNum(m, c, r); }
-void a6ad::getSnapShotRotation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341940u); e.si(2, nb::getSnapShotRotation()); }
-void getSnapShotRotation_0x1341940(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getSnapShotRotation(m, c, r); }
-void a6ad::getSnapShotAspect(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341950u); e.si(2, nb::getSnapShotAspect()); }
-void getSnapShotAspect_0x1341950(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getSnapShotAspect(m, c, r); }
-void a6ad::getDebugSnapShotSizeX(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341960u); e.si(2, nb::getDebugSnapShotSizeX()); }
-void getDebugSnapShotSizeX_0x1341960(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getDebugSnapShotSizeX(m, c, r); }
-void DebugDispMotionTurnRequest_0x1341970(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341970u); e.si(2, nb::DebugDispMotionTurnRequest(e.i(4), e.i(29))); }
-void a6ad::getFreezeBossFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341a48u); e.si(2, nb::getFreezeBossFlag()); }
-void getFreezeBossFlag_0x1341a48(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getFreezeBossFlag(m, c, r); }
-void setFreezeBossFlag_0x1341a58(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341a58u); float r1; e.si(2, nb::setFreezeBossFlag(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
-void gamecore_sub_01341AF8_0x1341af8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341af8u); nb::gamecore_sub_01341AF8(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), e.i(29)); }
-void camdebug_for_new_camera_0x1341b68(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341b68u); float r1; e.sl(2, nb::camdebug_for_new_camera(e.i(29), r1)); e.sf(0, r1); }
-void camdebug_for_monitortest_0x1341ba8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1341ba8u); e.si(2, nb::camdebug_for_monitortest(e.i(29))); }
 #endif

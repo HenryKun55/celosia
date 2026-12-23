@@ -4,6 +4,16 @@
 
 namespace nb
 {
+// iosMouseInit (0x1cbc48)
+void iosMouseInit(uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    g::i32_001e1574 = 0;
+    uint32_t nd{};
+    float xd{};
+    slot::sceSifInitRpc(fr, xd, nd, 0x1cbc60u);
+}
+
 // kernel_sub_001CBC98 (0x1cbc98)
 int32_t kernel_sub_001CBC98(uint32_t sp, float &r_f0)
 {
@@ -3557,7 +3567,7 @@ void GAMEUTIL_add_local_offset_root_position(gptr<S2686> p1, int32_t n1, float x
 }
 
 // GAMEUTIL_get_node_posi_by_id (0x107f720)
-int32_t GAMEUTIL_get_node_posi_by_id(gptr<S2687> p1, int32_t n1, int32_t n2, float x1, uint32_t sp)
+int32_t GAMEUTIL_get_node_posi_by_id(gptr<S2687> p1, int32_t n1, int32_t n2, float x1, uint32_t sp, float &r_f0)
 {
     const slot::Vu vu = slot::vufile();
     uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
@@ -3567,12 +3577,14 @@ int32_t GAMEUTIL_get_node_posi_by_id(gptr<S2687> p1, int32_t n1, int32_t n2, flo
     {
         n3 = 0;
         vu.hset(2, w1);
+        r_f0 = x1;
         return n3;
     }
     if (n2 != -1)
     {
-        GetMotionNodePos(p1, n1, n2, 1, x1, fr);
+        const float x2 = GetMotionNodePos(p1, n1, n2, 1, x1, fr);
         w1 = vu.hget(2);
+        x1 = x2;
     }
     else
     {
@@ -3585,17 +3597,21 @@ int32_t GAMEUTIL_get_node_posi_by_id(gptr<S2687> p1, int32_t n1, int32_t n2, flo
     }
     n3 = 1;
     vu.hset(2, w1);
+    r_f0 = x1;
     return n3;
 }
 
 // GAMEUTIL_get_node_quaternion_posi_by_id (0x107f788)
-int32_t GAMEUTIL_get_node_quaternion_posi_by_id(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
+int32_t GAMEUTIL_get_node_quaternion_posi_by_id(int32_t n1, int32_t n2, int32_t n3, int32_t n4, float x1, uint32_t sp, float &r_f0)
 {
-    return GAMEUTIL_get_node_quaternion_posi_by_id_extend(n1, n2, n3, n4, 0, 0, sp);
+    float x2{};
+    const int32_t n5 = GAMEUTIL_get_node_quaternion_posi_by_id_extend(n1, n2, n3, n4, 0, 0, x1, sp, x2);
+    r_f0 = x2;
+    return n5;
 }
 
 // GAMEUTIL_get_node_quaternion_posi_by_id_extend (0x107f7a8)
-int32_t GAMEUTIL_get_node_quaternion_posi_by_id_extend(gptr<S2697> p1, gptr<S2687> p2, int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
+int32_t GAMEUTIL_get_node_quaternion_posi_by_id_extend(gptr<S2697> p1, gptr<S2687> p2, int32_t n1, int32_t n2, int32_t n3, int32_t n4, float x1, uint32_t sp, float &r_f0)
 {
     const slot::Vu vu = slot::vufile();
     uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
@@ -3605,10 +3621,10 @@ int32_t GAMEUTIL_get_node_quaternion_posi_by_id_extend(gptr<S2697> p1, gptr<S268
     {
         n5 = 0;
         vu.hset(2, w1);
+        r_f0 = x1;
         return n5;
     }
     uint32_t nd{};
-    float xd{};
     if (n2 != -1)
     {
         const int32_t n6 = n2 <= 0 ? int32_t(0) : int32_t((int32_t)((n2 & 0x10000u) != 0));
@@ -3616,31 +3632,37 @@ int32_t GAMEUTIL_get_node_quaternion_posi_by_id_extend(gptr<S2697> p1, gptr<S268
         {
             if (n4 != 1)
             {
-                slot::GetMotionNodeQuaternionPos(p1, p2, n1, n2, 1, fr, xd, nd, 0x107f870u);
+                slot::GetMotionNodeQuaternionPos(p1, p2, n1, n2, 1, fr, x1, nd, 0x107f870u);
                 w1 = vu.hget(2);
                 n5 = 1;
                 vu.hset(2, w1);
+                r_f0 = x1;
                 return n5;
             }
-            slot::GetMotionNodeQuaternionPosToolCoord(p1, p2, n1, n2, 1, fr, xd, nd, 0x107f860u);
+            slot::sfreg(0, x1);
+            slot::GetMotionNodeQuaternionPosToolCoord(p1, p2, n1, n2, 1, fr, x1, nd, 0x107f860u);
             w1 = vu.hget(2);
             n5 = 1;
             vu.hset(2, w1);
+            r_f0 = x1;
             return n5;
         }
         if (n3 == 1)
         {
-            slot::GetMotionNodeQuaternionPosToolCoord(p1, p2, n1, n2, n3, fr, xd, nd, 0x107f888u);
+            slot::sfreg(0, x1);
+            slot::GetMotionNodeQuaternionPosToolCoord(p1, p2, n1, n2, n3, fr, x1, nd, 0x107f888u);
             w1 = vu.hget(2);
             n5 = 1;
             vu.hset(2, w1);
+            r_f0 = x1;
             return n5;
         }
-        slot::GetMotionNodeQuaternionPos(p1, p2, n1, n2, 1, fr, xd, nd, 0x107f898u);
+        slot::GetMotionNodeQuaternionPos(p1, p2, n1, n2, 1, fr, x1, nd, 0x107f898u);
         w1 = vu.hget(2);
     }
     else
     {
+        float xd{};
         const uint32_t p3 = slot::GetCharacterClass(n1, xd, nd, 0x107f7ecu);
         uint64_t w2{}, w3{};
         if (p3 == 0)
@@ -3665,6 +3687,7 @@ int32_t GAMEUTIL_get_node_quaternion_posi_by_id_extend(gptr<S2697> p1, gptr<S268
     }
     n5 = 1;
     vu.hset(2, w1);
+    r_f0 = x1;
     return n5;
 }
 
@@ -5179,32 +5202,11 @@ int32_t GAMEUTIL_get_yaw_pitch_by_direction(gptr<S2811> p1, gptr<S2812> p2, gptr
     return n1;
 }
 
-// GAMEUTIL_is_yaw_pitch_get_direction (0x10817c8)
-int32_t GAMEUTIL_is_yaw_pitch_get_direction(gptr<S1105> p1, float &r_f0)
-{
-    const float x1 = p1->f32_0004;
-    if (!xlt(x1, 0.0f))
-    {
-        if (!xle(x1, 0.9999f))
-        {
-            r_f0 = 0.9999f;
-            return 0;
-        }
-        r_f0 = 0.9999f;
-        return 1;
-    }
-    if (xle(-0.9999f, x1))
-    {
-        r_f0 = -0.9999f;
-        return 1;
-    }
-    r_f0 = -0.9999f;
-    return 0;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::iosMouseInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cbc48u); nb::iosMouseInit(e.i(29)); }
+void iosMouseInit_0x1cbc48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosMouseInit(m, c, r); }
 void lift_d1::iosMouseSetCallBackFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cbc70u); nb::iosMouseSetCallBackFunc(e.i(4)); }
 void iosMouseSetCallBackFunc_0x1cbc70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosMouseSetCallBackFunc(m, c, r); }
 void kernel_sub_001CBC98_0x1cbc98(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cbc98u); float r1; e.si(2, nb::kernel_sub_001CBC98(e.i(29), r1)); e.sf(0, r1); }
@@ -5321,11 +5323,11 @@ void lift_d1::GAMEUTIL_get_offset_position_by_option_space(uint8_t *, R5900Conte
 void GAMEUTIL_get_offset_position_by_option_space_0x107f448(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_offset_position_by_option_space(m, c, r); }
 void lift_d1::GAMEUTIL_add_local_offset_root_position(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107f5a8u); nb::GAMEUTIL_add_local_offset_root_position(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), e.i(29)); }
 void GAMEUTIL_add_local_offset_root_position_0x107f5a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_add_local_offset_root_position(m, c, r); }
-void lift_d1::GAMEUTIL_get_node_posi_by_id(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107f720u); e.si(2, nb::GAMEUTIL_get_node_posi_by_id(e.i(4), e.i(5), e.i(6), e.f(0), e.i(29))); }
+void lift_d1::GAMEUTIL_get_node_posi_by_id(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107f720u); float r1; e.si(2, nb::GAMEUTIL_get_node_posi_by_id(e.i(4), e.i(5), e.i(6), e.f(0), e.i(29), r1)); e.sf(0, r1); }
 void GAMEUTIL_get_node_posi_by_id_0x107f720(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_node_posi_by_id(m, c, r); }
-void lift_d1::GAMEUTIL_get_node_quaternion_posi_by_id(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107f788u); e.si(2, nb::GAMEUTIL_get_node_quaternion_posi_by_id(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
+void lift_d1::GAMEUTIL_get_node_quaternion_posi_by_id(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107f788u); float r1; e.si(2, nb::GAMEUTIL_get_node_quaternion_posi_by_id(e.i(4), e.i(5), e.i(6), e.i(7), e.f(0), e.i(29), r1)); e.sf(0, r1); }
 void GAMEUTIL_get_node_quaternion_posi_by_id_0x107f788(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_node_quaternion_posi_by_id(m, c, r); }
-void lift_d1::GAMEUTIL_get_node_quaternion_posi_by_id_extend(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107f7a8u); e.si(2, nb::GAMEUTIL_get_node_quaternion_posi_by_id_extend(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(29))); }
+void lift_d1::GAMEUTIL_get_node_quaternion_posi_by_id_extend(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107f7a8u); float r1; e.si(2, nb::GAMEUTIL_get_node_quaternion_posi_by_id_extend(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.f(0), e.i(29), r1)); e.sf(0, r1); }
 void GAMEUTIL_get_node_quaternion_posi_by_id_extend_0x107f7a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_node_quaternion_posi_by_id_extend(m, c, r); }
 void lift_d1::GAMEUTIL_is_inside_of_region_ratio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107f8b8u); e.sf(0, nb::GAMEUTIL_is_inside_of_region_ratio(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.i(29))); }
 void GAMEUTIL_is_inside_of_region_ratio_0x107f8b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_is_inside_of_region_ratio(m, c, r); }
@@ -5420,6 +5422,4 @@ void lift_d1::GAMEUTIL_get_yaw_by_direction(uint8_t *, R5900Context *c, PS2Runti
 void GAMEUTIL_get_yaw_by_direction_0x1081678(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_yaw_by_direction(m, c, r); }
 void lift_d1::GAMEUTIL_get_yaw_pitch_by_direction(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10816c0u); float r1; e.si(2, nb::GAMEUTIL_get_yaw_pitch_by_direction(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
 void GAMEUTIL_get_yaw_pitch_by_direction_0x10816c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_yaw_pitch_by_direction(m, c, r); }
-void lift_d1::GAMEUTIL_is_yaw_pitch_get_direction(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10817c8u); float r1; e.si(2, nb::GAMEUTIL_is_yaw_pitch_get_direction(e.i(4), r1)); e.sf(0, r1); }
-void GAMEUTIL_is_yaw_pitch_get_direction_0x10817c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_is_yaw_pitch_get_direction(m, c, r); }
 #endif

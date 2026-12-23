@@ -4,6 +4,151 @@
 
 namespace nb
 {
+// manager_sub_01156720 (0x1156720)
+int32_t manager_sub_01156720(int32_t n1, uint32_t sp)
+{
+    return flushScriptObj(n1, sp);
+}
+
+// manager_sub_01156738 (0x1156738)
+void manager_sub_01156738(uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::isysGetThisSubThread(xd, nd, 0x1156750u);
+    const uint32_t p2 = at<uint8_t>(p1 + 8) == 12 ? p1 + 32 : (uint32_t)0;
+    int32_t n1 = at<int32_t>(p2 + 1008);
+    for (;;)
+    {
+        tick(32);
+        if (n1 != 0)
+            slot::dyn(n1, at<int32_t>(p1), p2, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, 0x115677cu);
+        slot::isysSleepSubThread(fr, xd, nd, 0x1156784u);
+        n1 = at<int32_t>(p2 + 1008);
+    }
+}
+
+// manager_sub_01156790 (0x1156790)
+int32_t manager_sub_01156790(gptr<S5954> p1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    tick(8);
+    windowDelete(p1->i32_00b4, fr);
+    float x1{};
+    const int32_t n1 = flushScriptObjImmediate(p1, slot::freg(0), sp, x1);
+    r_f0 = x1;
+    return n1;
+}
+
+// manager_sub_011589C0 (0x11589c0)
+int32_t manager_sub_011589C0(uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    const int32_t n1 = g::i32_0121d708;
+    const int32_t n2 = 65536 < n1 ? 65536 : n1;
+    if (n1 <= 0)
+        return 0;
+    tick(8);
+    sheetMgrDirectFileLoad(g::i32_0121d70c, g::i32_0121d710, g::i32_0121d71c, n2, fr, fr);
+    if ((uint32_t)(at<int32_t>(fr) - 57007) >= 2u)
+    {
+        int32_t n3 = g::i32_0121d714;
+        const int32_t n4 = 18994952;
+        for (;;)
+        {
+            tick(32);
+            int32_t n6{}, n10{}, n7{}, n5{}, n8{}, n11{}, n9{};
+            float x4{}, xd{}, x3{}, x7{}, x2{}, x5{}, x8{}, x6{}, x1{};
+            slot::dyn(n3, n5, n4, n6, n7, n8, n9, n10, n11, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, 0x1158a58u);
+            if ((uint32_t)(at<int32_t>(fr) - 57007) < 2u)
+                break;
+            n3 = g::i32_0121d714;
+        }
+    }
+    const int32_t n12 = g::i32_0121d710;
+    at<int32_t>(18994952) = at<int32_t>(18994952) - n2;
+    g::i32_0121d710 = n12 + n2;
+    return n2;
+}
+
+// seLoadBDFile (0x1158ab0)
+int32_t seLoadBDFile(gptr<S1139> p1, int32_t n1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 32;
+    tick(8);
+    const uint32_t p2 = sheetFileGetDataAdrs(p1);
+    const uint32_t n2 = at<int32_t>(p2 + 24);
+    const int32_t n3 = n2 & 0x3ffffu;
+    const uint32_t p3 = n3 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p2 + 24 - n3));
+    int32_t n4{}, n5{};
+    if (p3 != 0 && p3 != g::i32_001e0ed4)
+    {
+        const uint32_t p4 = at<int32_t>(p3 + 8);
+        n4 = at<int32_t>(p3 + 16) + (n2 >> 18 & 0xfffu) * at<int32_t>(p4 + 12);
+        n5 = p4;
+    }
+    else
+        n4 = 0;
+    uint32_t nd{};
+    float x1{};
+    const int32_t n6 = slot::manager_sub_01158180(p2, n4, n1, p1, 0, 0, n5, n2, fr + 32, x1, nd, 0x0u);
+    r_f0 = x1;
+    return n6;
+}
+
+// seUnloadBDFile (0x1158b58)
+int32_t seUnloadBDFile(int32_t n1, gptr<S2196> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    if (p1 == 0)
+        return n1;
+    at<int32_t>(p1->i32_0018) = 0;
+    tick(8);
+    sndBDClose();
+    const int32_t n2 = p1->i32_000c;
+    tick(8);
+    sndVabHDClose(p1, fr);
+    uint32_t nd{};
+    float xd{};
+    slot::iosFree(n2, 0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1158b94u);
+    return sndVabDelete(p1);
+}
+
+// dsysInit (0x11590b8)
+void dsysInit(uint32_t sp)
+{
+    dsysFileInit();
+    nicosysdInit(sx64(0), sx64(0), sx64(0), sx64(0), sp);
+}
+
+// manager_sub_011590D8 (0x11590d8)
+int32_t manager_sub_011590D8(gptr<S6027> p1, uint64_t w1, int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 80;
+    const int32_t n2 = lib::strlen((uint32_t)w1);
+    const int32_t n3 = ((uint32_t)(n2 + 22) >> 4) << 4;
+    const int32_t n4 = fr - n3;
+    const int32_t n5 = iosSPrintf(n3, n4, g::a_01196318, w1, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), n4);
+    const int32_t n6 = LoaderSysFOpen(n5, n4, n1, n4);
+    p1->i32_0000 = n6;
+    if (n6 >= 0)
+        return 0;
+    return -1;
+}
+
+// manager_sub_01159188 (0x1159188)
+int32_t manager_sub_01159188(uint64_t w1, uint32_t sp)
+{
+    const uint32_t fr = sp - 128;
+    const int32_t n1 = lib::strlen((uint32_t)w1);
+    const int32_t n2 = ((uint32_t)(n1 + 22) >> 4) << 4;
+    const int32_t n3 = fr - n2;
+    const int32_t n4 = iosSPrintf(n2, n3, g::a_01196318, w1, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), n3);
+    LoaderSysGetstat(n4, n3, fr, n3);
+    return at<int32_t>(fr + 8);
+}
+
 // dsysExistFileOpen (0x1159200)
 int32_t dsysExistFileOpen(gptr<S6032> p1, uint64_t w1, uint32_t sp)
 {
@@ -1583,11 +1728,11 @@ L_115c384:;
 }
 
 // sheetFileUnloadCallBack (0x115c3c8)
-int32_t sheetFileUnloadCallBack(gptr<S6089> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+int32_t sheetFileUnloadCallBack(gptr<S6089> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, float x9, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 96;
     gptr<S9872> p2{};
-    int32_t n7{}, n8{}, n9{}, n10{}, n13{}, n14{}, n16{}, n17{};
+    int32_t n7{}, n8{}, n9{}, n10{}, n13{}, n14{}, n16{}, n17{}, n18{};
     uint32_t p3{}, n11{}, n12{}, p4{}, n15{}, p5{}, nd{};
     float xd{};
     bool b1{};
@@ -1596,7 +1741,10 @@ int32_t sheetFileUnloadCallBack(gptr<S6089> p1, int32_t n1, int32_t n2, int32_t 
     at<int32_t>(fr) = n7;
     p3 = p2->i32_0008;
     if (n7 <= 0)
+    {
+        r_f0 = x1;
         return n7;
+    }
     n8 = at<int32_t>(p3 + 12);
     n9 = 0;
     n10 = at<int32_t>(p3 + 24);
@@ -1629,7 +1777,9 @@ int32_t sheetFileUnloadCallBack(gptr<S6089> p1, int32_t n1, int32_t n2, int32_t 
                     g::i32_0121ec50 = n9;
                     if (19000392 == 0)
                         slot::iosJumpRecoverPoint(g::a_01196798, n16, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x115c494u);
-                    slot::dyn(n14, 19000392, n16, at<int32_t>(p5 + 8), n2, n3, n4, n5, n6, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, 0x115c4a4u);
+                    n18 = at<int32_t>(p5 + 8);
+                    slot::sfreg(0, x1);
+                    slot::dyn(n14, 19000392, n16, n18, n2, n3, n4, n5, n6, x2, x3, x4, x5, x6, x7, x8, x9, fr, x1, 0x115c4a4u);
                     n10 = at<int32_t>(p3 + 24);
                 }
 L_115c4ac:;
@@ -1642,7 +1792,10 @@ L_115c4ac:;
         }
         b1 = n9 + 1 < at<int32_t>(fr);
         if (!b1)
+        {
+            r_f0 = x1;
             return (int32_t)(b1);
+        }
         n8 = at<int32_t>(p3 + 12);
         n9 += 1;
     }
@@ -2657,27 +2810,36 @@ float manager_sub_0115FA30(int32_t n1, float x1, uint32_t sp)
 }
 
 // manager_sub_0115FE40 (0x115fe40)
-int32_t manager_sub_0115FE40(gptr<S6146> p1, uint32_t sp)
+int32_t manager_sub_0115FE40(gptr<S6146> p1, float x1, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 32;
     const uint32_t n1 = p1->i32_0044;
     int32_t n2 = n1 & 0x3ff00000u;
     if (n2 != 0)
+    {
+        r_f0 = x1;
         return n2;
+    }
     const int32_t n3 = at<int32_t>(at<int32_t>(p1->i32_003c + 56) + 8);
     if (n3 == 0)
         n2 = n1 & 0x3ff00000u;
     else
     {
-        float xd{};
-        slot::dyn(n3, p1->i32_0038, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x115fe84u);
+        const int32_t n4 = p1->i32_0038;
+        slot::sfreg(0, x1);
+        slot::dyn(n3, n4, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, x1, 0x115fe84u);
         n2 = p1->i32_0044 & 0x3ff00000u;
     }
     if (n2 != 0)
+    {
+        r_f0 = x1;
         return n2;
-    int32_t n6{}, n7{}, n5{}, n8{}, n4{}, n9{};
-    float x4{}, x3{}, x7{}, x2{}, x5{}, x8{}, x6{}, x1{};
-    return sheetFileUnloadCallBack(p1, n4, n5, n6, n7, n8, n9, x1, x2, x3, x4, x5, x6, x7, x8, fr + 32);
+    }
+    int32_t n6{}, n10{}, n7{}, n5{}, n8{}, n9{};
+    float x4{}, x3{}, x9{}, x7{}, x2{}, x5{}, x10{}, x8{}, x6{};
+    const int32_t n11 = sheetFileUnloadCallBack(p1, n5, n6, n7, n8, n9, n10, x1, x2, x3, x4, x5, x6, x7, x8, x9, fr + 32, x10);
+    r_f0 = x10;
+    return n11;
 }
 
 // sheetExecMake (0x115fec0)
@@ -3786,11 +3948,14 @@ int32_t get_blend_sub_camera_lws_animation(gptr<S6174> p1, int32_t n1, int32_t n
 }
 
 // boot_camera_lws_animation (0x1161858)
-int32_t boot_camera_lws_animation(gptr<S4773> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, float x1, uint32_t sp)
+int32_t boot_camera_lws_animation(gptr<S4773> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, float x1, float x2, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 96;
     if (p1 == 0)
+    {
+        r_f0 = x1;
         return -1;
+    }
     uint32_t n8 = p1->i32_0010;
     const uint32_t n9 = n8 >> 3 & 7;
     const int32_t n10 = (int32_t)(n9 == 0);
@@ -3798,7 +3963,10 @@ int32_t boot_camera_lws_animation(gptr<S4773> p1, int32_t n1, int32_t n2, int32_
     {
         const int32_t n11 = manager_sub_011629E8(0);
         if (n11 != 0)
+        {
+            r_f0 = x1;
             return -1;
+        }
         n8 = p1->i32_0010;
     }
     uint32_t n12{};
@@ -3808,21 +3976,30 @@ int32_t boot_camera_lws_animation(gptr<S4773> p1, int32_t n1, int32_t n2, int32_
     {
         const int32_t n13 = manager_sub_011629E8(2);
         if (n13 != 0)
+        {
+            r_f0 = x1;
             return -1;
+        }
         n12 = (uint32_t)p1->i32_0010 >> 3;
     }
     if ((n12 & 7) == 3)
     {
         const int32_t n14 = manager_sub_011629E8(3);
         if (n14 != 0)
+        {
+            r_f0 = x1;
             return -1;
+        }
     }
     uint32_t p2 = 19050512;
     int32_t n7 = 0;
     while (at<int32_t>(p2) != 0)
     {
         if (n7 + 1 >= 10)
+        {
+            r_f0 = x1;
             return -1;
+        }
         p2 += 192;
         n7 += 1;
     }
@@ -3831,13 +4008,13 @@ int32_t boot_camera_lws_animation(gptr<S4773> p1, int32_t n1, int32_t n2, int32_
     if (p3 != 0)
     {
         at<int32_t>(p2) = p1;
-        InitAnimationClassWithFrame(p2 + 4, 0, n5, n6, x1, fr);
+        InitAnimationClassWithFrame(p2 + 4, 0, n5, n6, x2, fr);
         at<int32_t>(p2 + 68) = at<int32_t>(p3 + 32);
         uint32_t nd{};
         float xd{};
         slot::CopyGeometryPointer(p2 + 80, n1, xd, nd, 0x116198cu);
         at<int32_t>(p2 + 72) = 1;
-        slot::GetGeometryPointerPosition(p2 + 144, p2 + 80, fr, xd, nd, 0x116199cu);
+        slot::GetGeometryPointerPosition(p2 + 144, p2 + 80, fr, x1, nd, 0x116199cu);
         at<int32_t>(p2 + 160) = 1;
         at<int32_t>(p2 + 164) = n2;
         at<int32_t>(p2 + 168) = n3;
@@ -3845,6 +4022,7 @@ int32_t boot_camera_lws_animation(gptr<S4773> p1, int32_t n1, int32_t n2, int32_
         at<int32_t>(p2 + 180) = 0;
         at<int32_t>(p2 + 176) = 0;
     }
+    r_f0 = x1;
     return n7;
 }
 
@@ -4140,193 +4318,25 @@ int32_t get_camera_lws_animation_parameter_by_name(gptr<S6205> p1, int32_t n1)
     return 0;
 }
 
-// get_main_type_camera_lws_animation (0x1162190)
-int32_t get_main_type_camera_lws_animation()
-{
-    return manager_sub_011629E8(0);
-}
-
-// get_interest_type_camera_lws_animation (0x11621a8)
-int32_t get_interest_type_camera_lws_animation()
-{
-    return manager_sub_011629E8(2);
-}
-
-// get_fixed_point_type_camera_lws_animation (0x11621c0)
-int32_t get_fixed_point_type_camera_lws_animation()
-{
-    return manager_sub_011629E8(3);
-}
-
-// boot_camera_lws_animation_by_script (0x11621d8)
-int32_t boot_camera_lws_animation_by_script(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
-{
-    return boot_camera_lws_animation(n1, g::a_0118cf90, 0, 0, 0, n2, n3, 0.0f, sp);
-}
-
-// end_camera_lws_animation (0x1162268)
-float end_camera_lws_animation(int32_t n1, float x1, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(3));
-    const uint32_t fr = sp - 16;
-    if ((uint32_t)n1 >= 10u)
-    {
-        vu.hset(3, w1);
-        return x1;
-    }
-    const uint32_t p1 = n1 * 192;
-    const uint32_t p2 = p1 + 19050512;
-    float xd{};
-    if (at<int32_t>(p1 + 19050672) != 0)
-    {
-        const int32_t n2 = at<int32_t>(p1 + 19050676);
-        if (n2 != 0)
-            slot::dyn(n2, at<int32_t>(p1 + 19050680), 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x11622b4u);
-    }
-    at<int32_t>(p2) = 0;
-    tick(8);
-    int32_t n3{}, n4{};
-    x1 = InitAnimationClass(p1 + 19050516, 0, n3, n4, fr);
-    at<int32_t>(p2 + 68) = 0;
-    at<int32_t>(p2 + 72) = 0;
-    uint32_t nd{};
-    slot::CopyGeometryPointer(p2 + 80, g::a_0118cf90, xd, nd, 0x11622dcu);
-    at<int32_t>(p2 + 180) = 0;
-    at<int32_t>(p2 + 160) = 0;
-    q128 q1 = g::q_001e0fd0;
-    at<int32_t>(p2 + 164) = 0;
-    at<q128>(p2 + 144) = q1;
-    at<int32_t>(p2 + 168) = 0;
-    at<int32_t>(p2 + 172) = 0;
-    at<int32_t>(p2 + 176) = 0;
-    w1 = q1.hi;
-    vu.hset(3, w1);
-    return x1;
-}
-
-// end_camera_lws_animation_by_paramID (0x1162328)
-int32_t end_camera_lws_animation_by_paramID(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(3));
-    const uint32_t fr = sp - 32;
-    uint32_t p1 = 19050512;
-    int32_t n9 = 0;
-    for (;;)
-    {
-        tick(32);
-        int32_t n10{};
-        if (at<int32_t>(p1) == n1)
-        {
-            float xd{};
-            if (at<int32_t>(p1 + 160) != 0)
-            {
-                const int32_t n11 = at<int32_t>(p1 + 164);
-                if (n11 != 0)
-                {
-                    const int32_t n12 = at<int32_t>(p1 + 168);
-                    vu.hset(3, w1);
-                    slot::dyn(n11, n12, n2, n3, n4, n5, n6, n7, n8, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, 0x1162384u);
-                    w1 = vu.hget(3);
-                }
-            }
-            at<int32_t>(p1) = 0;
-            vu.hset(3, w1);
-            tick(8);
-            InitAnimationClass(p1 + 4, 0, n7, n8, fr);
-            at<int32_t>(p1 + 68) = 0;
-            at<int32_t>(p1 + 72) = 0;
-            uint32_t nd{};
-            slot::CopyGeometryPointer(p1 + 80, g::a_0118cf90, xd, nd, 0x11623a8u);
-            q128 q1 = at<q128>(g::a_001e0fd0);
-            at<int32_t>(p1 + 180) = 0;
-            at<q128>(p1 + 144) = q1;
-            at<int32_t>(p1 + 160) = 0;
-            at<int32_t>(p1 + 164) = 0;
-            at<int32_t>(p1 + 168) = 0;
-            at<int32_t>(p1 + 172) = 0;
-            at<int32_t>(p1 + 176) = 0;
-            w1 = q1.hi;
-            n10 = 1;
-            vu.hset(3, w1);
-            return n10;
-        }
-        if (n9 + 1 >= 10)
-        {
-            n10 = 0;
-            vu.hset(3, w1);
-            return n10;
-        }
-        p1 += 192;
-        n9 += 1;
-    }
-}
-
-// init_camera_lws_animation_manager (0x11623f8)
-void init_camera_lws_animation_manager(int32_t n1, int32_t n2, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
-    const uint32_t fr = sp - 48;
-    uint32_t p1 = 19050512;
-    int32_t n3 = 9;
-    for (;;)
-    {
-        at<int32_t>(p1) = 0;
-        vu.hset(2, w1);
-        InitAnimationClass(p1 + 4, 0, n1, n2, fr);
-        at<int32_t>(p1 + 68) = 0;
-        at<int32_t>(p1 + 72) = 0;
-        uint32_t nd{};
-        float xd{};
-        slot::CopyGeometryPointer(p1 + 80, g::a_0118cf90, xd, nd, 0x1162450u);
-        q128 q1 = at<q128>(g::a_001e0fd0);
-        at<int32_t>(p1 + 160) = 0;
-        at<q128>(p1 + 144) = q1;
-        at<int32_t>(p1 + 164) = 0;
-        at<int32_t>(p1 + 168) = 0;
-        at<int32_t>(p1 + 172) = 0;
-        at<int32_t>(p1 + 176) = 0;
-        at<int32_t>(p1 + 180) = 0;
-        if (n3 - 1 < 0)
-        {
-            vu.hset(2, q1.hi);
-            return;
-        }
-        p1 += 192;
-        w1 = q1.hi;
-        n3 -= 1;
-    }
-}
-
-// doit_camera_lws_animation_manager (0x1162498)
-int32_t doit_camera_lws_animation_manager(int32_t n1, int32_t n2, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 48;
-    int32_t n3 = 19050512;
-    int32_t n4 = 9;
-    int32_t n5 = 19050512;
-    int32_t n6 = 19070976;
-    for (;;)
-    {
-        tick(32);
-        slot::sreg(2, n6);
-        uint32_t nd{};
-        float xd{};
-        const int32_t n7 = slot::manager_sub_01160F88(n5, n1, n2, x1, fr, xd, nd, 0x11624e8u);
-        if (n4 - 1 < 0)
-            return n7;
-        n4 -= 1;
-        n5 = n3 + 192;
-        n3 += 192;
-        n6 = n7;
-    }
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void manager_sub_01156720_0x1156720(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1156720u); e.si(2, nb::manager_sub_01156720(e.i(4), e.i(29))); }
+void manager_sub_01156738_0x1156738(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1156738u); nb::manager_sub_01156738(e.i(29)); }
+void manager_sub_01156790_0x1156790(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1156790u); float r1; e.si(2, nb::manager_sub_01156790(e.i(4), e.i(29), r1)); e.sf(0, r1); }
+void a6ad::seSetDebugTrigFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1158848u); e.si(2, nb::seSetDebugTrigFunc(e.i(4))); }
+void seSetDebugTrigFunc_0x1158848(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::seSetDebugTrigFunc(m, c, r); }
+void manager_sub_011589C0_0x11589c0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11589c0u); e.si(2, nb::manager_sub_011589C0(e.i(29))); }
+void lift_d1::seLoadBDFile(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1158ab0u); float r1; e.si(2, nb::seLoadBDFile(e.i(4), e.i(6), e.i(29), r1)); e.sf(0, r1); }
+void seLoadBDFile_0x1158ab0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::seLoadBDFile(m, c, r); }
+void lift_d1::seUnloadBDFile(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1158b58u); e.si(2, nb::seUnloadBDFile(e.i(2), e.i(6), e.i(29))); }
+void seUnloadBDFile_0x1158b58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::seUnloadBDFile(m, c, r); }
+void lift_d1::seDelayPlay3DTest(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11590b0u); nb::seDelayPlay3DTest(); }
+void seDelayPlay3DTest_0x11590b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::seDelayPlay3DTest(m, c, r); }
+void lift_d1::dsysInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11590b8u); nb::dsysInit(e.i(29)); }
+void dsysInit_0x11590b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::dsysInit(m, c, r); }
+void manager_sub_011590D8_0x11590d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11590d8u); e.si(2, nb::manager_sub_011590D8(e.i(4), e.l(5), e.i(6), e.i(29))); }
+void manager_sub_01159188_0x1159188(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1159188u); e.si(2, nb::manager_sub_01159188(e.l(4), e.i(29))); }
 void dsysExistFileOpen_0x1159200(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1159200u); e.si(2, nb::dsysExistFileOpen(e.i(4), e.l(5), e.i(29))); }
 void InitExcelAutoModFile_0x1159318(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1159318u); e.si(2, nb::InitExcelAutoModFile(e.l(4), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.i(29))); }
 void OpenCsvModChkTempFile_0x1159490(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1159490u); e.si(2, nb::OpenCsvModChkTempFile(e.l(4), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.i(29))); }
@@ -4385,7 +4395,7 @@ void lift_d1::sheetFsSetSpecialFs(uint8_t *, R5900Context *c, PS2Runtime *) { En
 void sheetFsSetSpecialFs_0x115c298(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sheetFsSetSpecialFs(m, c, r); }
 void lift_d1::manager_sub_0115C2C0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115c2c0u); e.si(2, nb::manager_sub_0115C2C0(e.i(4), e.i(5))); }
 void manager_sub_0115C2C0_0x115c2c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_0115C2C0(m, c, r); }
-void lift_d1::sheetFileUnloadCallBack(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115c3c8u); e.si(2, nb::sheetFileUnloadCallBack(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void lift_d1::sheetFileUnloadCallBack(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115c3c8u); float r1; e.si(2, nb::sheetFileUnloadCallBack(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29), r1)); e.sf(0, r1); }
 void sheetFileUnloadCallBack_0x115c3c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sheetFileUnloadCallBack(m, c, r); }
 void lift_d1::sheetFileGetDataAdrs(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115cf90u); e.si(2, nb::sheetFileGetDataAdrs(e.i(4))); }
 void sheetFileGetDataAdrs_0x115cf90(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sheetFileGetDataAdrs(m, c, r); }
@@ -4432,7 +4442,7 @@ void lift_d1::manager_sub_0115FA30(uint8_t *, R5900Context *c, PS2Runtime *) { E
 void manager_sub_0115FA30_0x115fa30(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_0115FA30(m, c, r); }
 void a6ad::getSheetDebugNoLoadMode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115fe30u); e.si(2, nb::getSheetDebugNoLoadMode()); }
 void getSheetDebugNoLoadMode_0x115fe30(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getSheetDebugNoLoadMode(m, c, r); }
-void lift_d1::manager_sub_0115FE40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115fe40u); e.si(2, nb::manager_sub_0115FE40(e.i(4), e.i(29))); }
+void lift_d1::manager_sub_0115FE40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115fe40u); float r1; e.si(2, nb::manager_sub_0115FE40(e.i(4), e.f(0), e.i(29), r1)); e.sf(0, r1); }
 void manager_sub_0115FE40_0x115fe40(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_0115FE40(m, c, r); }
 void sheetExecMake_0x115fec0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115fec0u); float r1; e.si(2, nb::sheetExecMake(e.i(29), r1)); e.sf(0, r1); }
 void sheetExecCommit_0x115ff70(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x115ff70u); float r1; e.si(2, nb::sheetExecCommit(e.i(29), r1)); e.sf(0, r1); }
@@ -4471,7 +4481,7 @@ void manager_sub_01161130_0x1161130(uint8_t *m, R5900Context *c, PS2Runtime *r) 
 void manager_sub_01161390_0x1161390(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1161390u); e.sf(0, nb::manager_sub_01161390(e.i(4), e.f(0), e.i(29))); }
 void lift_d1::get_blend_sub_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1161558u); float r1; e.si(2, nb::get_blend_sub_camera_lws_animation(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
 void get_blend_sub_camera_lws_animation_0x1161558(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_blend_sub_camera_lws_animation(m, c, r); }
-void lift_d1::boot_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1161858u); e.si(2, nb::boot_camera_lws_animation(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(10), e.i(11), e.f(12), e.i(29))); }
+void lift_d1::boot_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1161858u); float r1; e.si(2, nb::boot_camera_lws_animation(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(10), e.i(11), e.f(0), e.f(12), e.i(29), r1)); e.sf(0, r1); }
 void boot_camera_lws_animation_0x1161858(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::boot_camera_lws_animation(m, c, r); }
 void disp_camera_lws_animation_debug_info_0x1161a08(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1161a08u); float r1; e.si(2, nb::disp_camera_lws_animation_debug_info(e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::constructor_camera_lws_anime_data(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1161c08u); nb::constructor_camera_lws_anime_data(e.i(4)); }
@@ -4507,26 +4517,4 @@ void lift_d1::get_camera_lws_animation_parameter_by_name(uint8_t *, R5900Context
 void get_camera_lws_animation_parameter_by_name_0x1162028(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_camera_lws_animation_parameter_by_name(m, c, r); }
 void lift_d1::is_same_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162150u); e.si(2, nb::is_same_camera_lws_animation(e.i(4), e.i(5))); }
 void is_same_camera_lws_animation_0x1162150(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::is_same_camera_lws_animation(m, c, r); }
-void lift_d1::get_main_type_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162190u); e.si(2, nb::get_main_type_camera_lws_animation()); }
-void get_main_type_camera_lws_animation_0x1162190(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_main_type_camera_lws_animation(m, c, r); }
-void lift_d1::get_interest_type_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11621a8u); e.si(2, nb::get_interest_type_camera_lws_animation()); }
-void get_interest_type_camera_lws_animation_0x11621a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_interest_type_camera_lws_animation(m, c, r); }
-void lift_d1::get_fixed_point_type_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11621c0u); e.si(2, nb::get_fixed_point_type_camera_lws_animation()); }
-void get_fixed_point_type_camera_lws_animation_0x11621c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_fixed_point_type_camera_lws_animation(m, c, r); }
-void lift_d1::boot_camera_lws_animation_by_script(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11621d8u); e.si(2, nb::boot_camera_lws_animation_by_script(e.i(4), e.i(10), e.i(11), e.i(29))); }
-void boot_camera_lws_animation_by_script_0x11621d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::boot_camera_lws_animation_by_script(m, c, r); }
-void lift_d1::stop_camera_lws_animation_geometry_pointer_reference(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162208u); e.si(2, nb::stop_camera_lws_animation_geometry_pointer_reference(e.i(4))); }
-void stop_camera_lws_animation_geometry_pointer_reference_0x1162208(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::stop_camera_lws_animation_geometry_pointer_reference(m, c, r); }
-void lift_d1::stop_camera_lws_animation_callback(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162238u); nb::stop_camera_lws_animation_callback(e.i(4)); }
-void stop_camera_lws_animation_callback_0x1162238(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::stop_camera_lws_animation_callback(m, c, r); }
-void lift_d1::end_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162268u); e.sf(0, nb::end_camera_lws_animation(e.i(4), e.f(0), e.i(29))); }
-void end_camera_lws_animation_0x1162268(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::end_camera_lws_animation(m, c, r); }
-void lift_d1::end_camera_lws_animation_by_paramID(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162328u); e.si(2, nb::end_camera_lws_animation_by_paramID(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
-void end_camera_lws_animation_by_paramID_0x1162328(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::end_camera_lws_animation_by_paramID(m, c, r); }
-void lift_d1::init_camera_lws_animation_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11623f8u); nb::init_camera_lws_animation_manager(e.i(10), e.i(11), e.i(29)); }
-void init_camera_lws_animation_manager_0x11623f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::init_camera_lws_animation_manager(m, c, r); }
-void lift_d1::doit_camera_lws_animation_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162498u); e.si(2, nb::doit_camera_lws_animation_manager(e.i(4), e.i(5), e.f(12), e.i(29))); }
-void doit_camera_lws_animation_manager_0x1162498(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::doit_camera_lws_animation_manager(m, c, r); }
-void lift_d1::add_camera_lws_animation_segment(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162510u); nb::add_camera_lws_animation_segment(); }
-void add_camera_lws_animation_segment_0x1162510(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::add_camera_lws_animation_segment(m, c, r); }
 #endif

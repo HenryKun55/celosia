@@ -4,6 +4,198 @@
 
 namespace nb
 {
+// get_main_type_camera_lws_animation (0x1162190)
+int32_t get_main_type_camera_lws_animation()
+{
+    return manager_sub_011629E8(0);
+}
+
+// get_interest_type_camera_lws_animation (0x11621a8)
+int32_t get_interest_type_camera_lws_animation()
+{
+    return manager_sub_011629E8(2);
+}
+
+// get_fixed_point_type_camera_lws_animation (0x11621c0)
+int32_t get_fixed_point_type_camera_lws_animation()
+{
+    return manager_sub_011629E8(3);
+}
+
+// boot_camera_lws_animation_by_script (0x11621d8)
+int32_t boot_camera_lws_animation_by_script(int32_t n1, int32_t n2, int32_t n3, uint32_t sp, float &r_f0)
+{
+    float x1{};
+    const int32_t n4 = boot_camera_lws_animation(n1, g::a_0118cf90, 0, 0, 0, n2, n3, slot::freg(0), 0.0f, sp, x1);
+    r_f0 = x1;
+    return n4;
+}
+
+// end_camera_lws_animation (0x1162268)
+float end_camera_lws_animation(int32_t n1, float x1, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(3));
+    const uint32_t fr = sp - 16;
+    if ((uint32_t)n1 >= 10u)
+    {
+        vu.hset(3, w1);
+        return x1;
+    }
+    const uint32_t p1 = n1 * 192;
+    const uint32_t p2 = p1 + 19050512;
+    float xd{};
+    if (at<int32_t>(p1 + 19050672) != 0)
+    {
+        const int32_t n2 = at<int32_t>(p1 + 19050676);
+        if (n2 != 0)
+            slot::dyn(n2, at<int32_t>(p1 + 19050680), 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x11622b4u);
+    }
+    at<int32_t>(p2) = 0;
+    tick(8);
+    int32_t n3{}, n4{};
+    x1 = InitAnimationClass(p1 + 19050516, 0, n3, n4, fr);
+    at<int32_t>(p2 + 68) = 0;
+    at<int32_t>(p2 + 72) = 0;
+    uint32_t nd{};
+    slot::CopyGeometryPointer(p2 + 80, g::a_0118cf90, xd, nd, 0x11622dcu);
+    at<int32_t>(p2 + 180) = 0;
+    at<int32_t>(p2 + 160) = 0;
+    q128 q1 = g::q_001e0fd0;
+    at<int32_t>(p2 + 164) = 0;
+    at<q128>(p2 + 144) = q1;
+    at<int32_t>(p2 + 168) = 0;
+    at<int32_t>(p2 + 172) = 0;
+    at<int32_t>(p2 + 176) = 0;
+    w1 = q1.hi;
+    vu.hset(3, w1);
+    return x1;
+}
+
+// end_camera_lws_animation_by_paramID (0x1162328)
+int32_t end_camera_lws_animation_by_paramID(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(3));
+    const uint32_t fr = sp - 32;
+    uint32_t p1 = 19050512;
+    int32_t n9 = 0;
+    for (;;)
+    {
+        tick(32);
+        int32_t n10{};
+        if (at<int32_t>(p1) == n1)
+        {
+            float xd{};
+            if (at<int32_t>(p1 + 160) != 0)
+            {
+                const int32_t n11 = at<int32_t>(p1 + 164);
+                if (n11 != 0)
+                {
+                    const int32_t n12 = at<int32_t>(p1 + 168);
+                    vu.hset(3, w1);
+                    slot::dyn(n11, n12, n2, n3, n4, n5, n6, n7, n8, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, 0x1162384u);
+                    w1 = vu.hget(3);
+                }
+            }
+            at<int32_t>(p1) = 0;
+            vu.hset(3, w1);
+            tick(8);
+            InitAnimationClass(p1 + 4, 0, n7, n8, fr);
+            at<int32_t>(p1 + 68) = 0;
+            at<int32_t>(p1 + 72) = 0;
+            uint32_t nd{};
+            slot::CopyGeometryPointer(p1 + 80, g::a_0118cf90, xd, nd, 0x11623a8u);
+            q128 q1 = at<q128>(g::a_001e0fd0);
+            at<int32_t>(p1 + 180) = 0;
+            at<q128>(p1 + 144) = q1;
+            at<int32_t>(p1 + 160) = 0;
+            at<int32_t>(p1 + 164) = 0;
+            at<int32_t>(p1 + 168) = 0;
+            at<int32_t>(p1 + 172) = 0;
+            at<int32_t>(p1 + 176) = 0;
+            w1 = q1.hi;
+            n10 = 1;
+            vu.hset(3, w1);
+            return n10;
+        }
+        if (n9 + 1 >= 10)
+        {
+            n10 = 0;
+            vu.hset(3, w1);
+            return n10;
+        }
+        p1 += 192;
+        n9 += 1;
+    }
+}
+
+// init_camera_lws_animation_manager (0x11623f8)
+void init_camera_lws_animation_manager(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
+    const uint32_t fr = sp - 48;
+    uint32_t p1 = 19050512;
+    int32_t n3 = 9;
+    for (;;)
+    {
+        at<int32_t>(p1) = 0;
+        vu.hset(2, w1);
+        InitAnimationClass(p1 + 4, 0, n1, n2, fr);
+        at<int32_t>(p1 + 68) = 0;
+        at<int32_t>(p1 + 72) = 0;
+        uint32_t nd{};
+        float xd{};
+        slot::CopyGeometryPointer(p1 + 80, g::a_0118cf90, xd, nd, 0x1162450u);
+        q128 q1 = at<q128>(g::a_001e0fd0);
+        at<int32_t>(p1 + 160) = 0;
+        at<q128>(p1 + 144) = q1;
+        at<int32_t>(p1 + 164) = 0;
+        at<int32_t>(p1 + 168) = 0;
+        at<int32_t>(p1 + 172) = 0;
+        at<int32_t>(p1 + 176) = 0;
+        at<int32_t>(p1 + 180) = 0;
+        if (n3 - 1 < 0)
+        {
+            vu.hset(2, q1.hi);
+            return;
+        }
+        p1 += 192;
+        w1 = q1.hi;
+        n3 -= 1;
+    }
+}
+
+// doit_camera_lws_animation_manager (0x1162498)
+int32_t doit_camera_lws_animation_manager(int32_t n1, int32_t n2, float x1, float x2, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 48;
+    int32_t n3 = 19050512;
+    int32_t n4 = 9;
+    int32_t n5 = 19050512;
+    int32_t n6 = 19070976;
+    for (;;)
+    {
+        tick(32);
+        slot::sreg(2, n6);
+        slot::sfreg(0, x1);
+        uint32_t nd{};
+        float x3{};
+        const int32_t n7 = slot::manager_sub_01160F88(n5, n1, n2, x2, fr, x3, nd, 0x11624e8u);
+        if (n4 - 1 < 0)
+        {
+            r_f0 = x3;
+            return n7;
+        }
+        n4 -= 1;
+        n5 = n3 + 192;
+        n3 += 192;
+        n6 = n7;
+        x1 = x3;
+    }
+}
+
 // free_camera_lws_animation_segment (0x1162518)
 int32_t free_camera_lws_animation_segment(int32_t n1, gptr<S6246> p1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, int32_t n8, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, float x9, uint32_t sp, float &r_f0)
 {
@@ -567,21 +759,21 @@ int32_t manager_sub_01162F78(gptr<S1105> p1, uint32_t sp)
 }
 
 // manager_sub_01162FD8 (0x1162fd8)
-int32_t manager_sub_01162FD8(gptr<S5525> p1, gptr<S2578> p2, gptr<S6289> p3, gptr<S6289> p4, uint32_t sp)
+int32_t manager_sub_01162FD8(gptr<S5525> p1, gptr<S2578> p2, gptr<S6289> p3, gptr<S6289> p4, float x1, uint32_t sp)
 {
     const slot::Vu vu = slot::vufile();
     uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
-    float x1 = vu.get(21);
-    float x2 = vu.get(22);
-    float x3 = vu.get(23);
+    float x2 = vu.get(21);
+    float x3 = vu.get(22);
+    float x4 = vu.get(23);
     const uint32_t fr = sp - 96;
+    float xd{}, x5{}, x6{}, x7{}, x8{};
     int32_t n1{}, n2{}, n3{}, n4{};
     gptr<S9885> p5{};
     q128 q1{}, q2{};
     uint64_t w2{}, w3{};
-    float x4{}, x5{}, x6{}, x7{};
     gptr<S5526> p6{};
-    n1 = is_have_region_camera_region(p3, fr);
+    n1 = is_have_region_camera_region(p3, x1, fr, xd);
     if (n1 != 1)
         n2 = 0;
     else
@@ -599,19 +791,19 @@ int32_t manager_sub_01162FD8(gptr<S5525> p1, gptr<S2578> p2, gptr<S6289> p3, gpt
             {
                 at<float>(fr + 32) = p5->f32_0014;
                 at<float>(fr + 36) = p5->f32_0014;
-                x4 = p5->f32_0014;
+                x5 = p5->f32_0014;
                 at<int32_t>(fr + 44) = 0;
-                at<float>(fr + 40) = x4;
+                at<float>(fr + 40) = x5;
                 w3 = at<uint64_t>(fr + 40);
                 at<uint64_t>(fr + 16) = at<uint64_t>(fr + 32);
                 at<uint64_t>(fr + 24) = w3;
-                x3 = p2->f32_009c;
-                x1 = vx::add(p2->f32_0094, at<float>(fr + 20));
-                x2 = vx::add(p2->f32_0098, at<float>(fr + 24));
+                x4 = p2->f32_009c;
+                x2 = vx::add(p2->f32_0094, at<float>(fr + 20));
+                x3 = vx::add(p2->f32_0098, at<float>(fr + 24));
                 at<float>(fr) = vx::add(p2->f32_0090, at<float>(fr + 16));
-                at<float>(fr + 4) = x1;
-                at<float>(fr + 8) = x2;
-                at<float>(fr + 12) = x3;
+                at<float>(fr + 4) = x2;
+                at<float>(fr + 8) = x3;
+                at<float>(fr + 12) = x4;
                 n3 = p3->i32_0004;
                 goto L_1163084;
             }
@@ -626,8 +818,8 @@ L_1163084:;
         {
             n4 = 3;
             p6 = p2->p_0134;
-            x5 = at<float>(fr);
-            x6 = at<float>(fr + 4);
+            x6 = at<float>(fr);
+            x7 = at<float>(fr + 4);
         }
         else if (n3 >= 41)
         {
@@ -635,9 +827,9 @@ L_1163084:;
             {
                 n4 = 2;
                 p6 = p2->p_0134;
-                x5 = 2.0f;
-                x6 = at<float>(fr);
-                x7 = at<float>(fr + 4);
+                x6 = 2.0f;
+                x7 = at<float>(fr);
+                x8 = at<float>(fr + 4);
                 goto L_1163140;
             }
             if (n3 != 42)
@@ -647,8 +839,8 @@ L_1163084:;
             }
             p6 = p2->p_0134;
             n4 = 1;
-            x5 = at<float>(fr);
-            x6 = at<float>(fr + 4);
+            x6 = at<float>(fr);
+            x7 = at<float>(fr + 4);
         }
         else
         {
@@ -659,25 +851,25 @@ L_1163084:;
             }
             p6 = p2->p_0134;
             n4 = 0;
-            x5 = at<float>(fr);
-            x6 = at<float>(fr + 4);
+            x6 = at<float>(fr);
+            x7 = at<float>(fr + 4);
         }
-        x7 = at<float>(fr + 8);
+        x8 = at<float>(fr + 8);
 L_1163140:;
         vu.hset(2, w1);
-        vu.set(21, x1);
-        vu.set(22, x2);
-        vu.set(23, x3);
-        n2 = IsInsideOfRegion(n4, p1, p6, (uint32_t)p3 + 32, x5, x6, x7, fr);
-        x1 = vu.get(21);
-        x2 = vu.get(22);
-        x3 = vu.get(23);
+        vu.set(21, x2);
+        vu.set(22, x3);
+        vu.set(23, x4);
+        n2 = IsInsideOfRegion(n4, p1, p6, (uint32_t)p3 + 32, x6, x7, x8, fr);
+        x2 = vu.get(21);
+        x3 = vu.get(22);
+        x4 = vu.get(23);
         w1 = vu.hget(2);
     }
 L_1163150:;
-    vu.set(21, x1);
-    vu.set(22, x2);
-    vu.set(23, x3);
+    vu.set(21, x2);
+    vu.set(22, x3);
+    vu.set(23, x4);
     vu.hset(2, w1);
     return n2;
 }
@@ -688,14 +880,14 @@ float disp_camera_region(gptr<S6289> p1, int32_t n1, int32_t n2, float x1, uint3
     const slot::Vu vu = slot::vufile();
     uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
     const uint32_t fr = sp - 224;
-    int32_t n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n16{}, n14{}, n11{}, n12{}, n13{}, n15{};
     float x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{}, x22{}, x23{}, x24{}, x25{}, x26{}, x27{}, x28{}, x32{}, x31{}, x29{}, x30{}, x33{}, xd{}, x34{}, x35{};
+    int32_t n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n16{}, n14{}, n11{}, n12{}, n13{}, n15{};
     uint32_t nd{}, p2{}, p4{}, p5{}, p6{};
     q128 q1{}, q2{}, q3{};
     uint64_t w2{}, w3{};
     gptr<S9885> p3{};
     tick(8);
-    n3 = is_have_region_camera_region(p1, fr);
+    n3 = is_have_region_camera_region(p1, slot::freg(0), fr, x2);
     if (n3 != 1)
     {
         vu.hset(2, w1);
@@ -1064,13 +1256,13 @@ int32_t is_clear_camera_region_condition(gptr<S5525> p1, gptr<S6289> p2, gptr<S6
     float x3 = vu.get(23);
     const uint32_t fr = sp - 80;
     uint32_t nd{}, p4{}, p5{}, p6{}, p7{};
-    float xd{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{};
     int32_t n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{};
-    n3 = slot::GetLayoutClass(p2->i32_0010, fr, xd, nd, 0x116365cu);
+    float x4{}, xd{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{};
+    n3 = slot::GetLayoutClass(p2->i32_0010, fr, x4, nd, 0x116365cu);
     n4 = is_parent_obj_boss_camera_region(p2);
     if (n4 == 0 || n2 == 1)
     {
-        n5 = manager_sub_01162FD8(p1, n3, p2, p3, fr);
+        n5 = manager_sub_01162FD8(p1, n3, p2, p3, x4, fr);
         x1 = vu.get(21);
         x2 = vu.get(22);
         x3 = vu.get(23);
@@ -1095,26 +1287,26 @@ int32_t is_clear_camera_region_condition(gptr<S5525> p1, gptr<S6289> p2, gptr<S6
                 }
                 p4 = slot::GetLayoutClass(n8, fr, xd, nd, 0x11636ccu);
                 p5 = at<int32_t>(p4 + 308);
-                x4 = at<float>(p5 + 4);
-                x5 = at<float>(p5 + 8);
-                x6 = at<float>(p5 + 12);
-                x7 = p1->f32_0004;
-                x8 = p1->f32_0008;
+                x5 = at<float>(p5 + 4);
+                x6 = at<float>(p5 + 8);
+                x7 = at<float>(p5 + 12);
+                x8 = p1->f32_0004;
+                x9 = p1->f32_0008;
                 p6 = fr;
                 at<float>(p6) = vx::sub(at<float>(p5), p1->f32_0000);
-                at<float>(p6 + 4) = vx::sub(x4, x7);
-                at<float>(p6 + 8) = vx::sub(x5, x8);
-                at<float>(p6 + 12) = x6;
+                at<float>(p6 + 4) = vx::sub(x5, x8);
+                at<float>(p6 + 8) = vx::sub(x6, x9);
+                at<float>(p6 + 12) = x7;
                 n9 = slot::get_camera_direction(n1, xd, nd, 0x11636e8u);
                 p7 = fr;
                 x1 = at<float>(p7 + 4);
                 x2 = at<float>(p7 + 8);
                 x3 = at<float>(p7 + 12);
-                x9 = vx::add(0.0f, 1.0f);
-                x10 = vx::mul(x1, at<float>(n9 + 4));
-                x11 = vx::mul(x2, at<float>(n9 + 8));
-                w1 = (uint64_t)(uint32_t)asint(x11) | sx64(asint(at<float>(n9 + 12))) << 32;
-                if (!xle(asfloat((uint32_t)(asint(vx::add(vx::add(vx::add(0.0f, vx::mul(at<float>(p7), at<float>(n9))), vx::mul(x9, x10)), vx::mul(x9, x11))) | 0)), 0.0f))
+                x10 = vx::add(0.0f, 1.0f);
+                x11 = vx::mul(x1, at<float>(n9 + 4));
+                x12 = vx::mul(x2, at<float>(n9 + 8));
+                w1 = (uint64_t)(uint32_t)asint(x12) | sx64(asint(at<float>(n9 + 12))) << 32;
+                if (!xle(asfloat((uint32_t)(asint(vx::add(vx::add(vx::add(0.0f, vx::mul(at<float>(p7), at<float>(n9))), vx::mul(x10, x11)), vx::mul(x10, x12))) | 0)), 0.0f))
                 {
                     n6 = 0;
                     goto L_1163728;
@@ -1135,7 +1327,7 @@ L_1163728:;
 }
 
 // is_have_region_camera_region (0x11638b8)
-int32_t is_have_region_camera_region(gptr<S6289> p1, uint32_t sp)
+int32_t is_have_region_camera_region(gptr<S6289> p1, float x1, uint32_t sp, float &r_f0)
 {
     const slot::Vu vu = slot::vufile();
     uint64_t w1 = static_cast<uint64_t>(vu.hget(3));
@@ -1147,6 +1339,7 @@ int32_t is_have_region_camera_region(gptr<S6289> p1, uint32_t sp)
     {
         n3 = 0;
         vu.hset(3, w1);
+        r_f0 = x1;
         return n3;
     }
     uint32_t nd{};
@@ -1161,26 +1354,29 @@ int32_t is_have_region_camera_region(gptr<S6289> p1, uint32_t sp)
     if (xlt(at<float>(fr + 8), 0.0f))
         at<float>(fr + 8) = 0.0f;
     vu.hset(3, q1.hi);
-    const int32_t n4 = GAMEUTIL_is_nearly_equal_zero3D(fr, 0.0009999999f, xd);
+    const int32_t n4 = GAMEUTIL_is_nearly_equal_zero3D(fr, 0.0009999999f, x1);
     if (n4 != 0)
     {
         w1 = q1.hi;
         n3 = 0;
         vu.hset(3, w1);
+        r_f0 = x1;
         return n3;
     }
     w1 = q1.hi;
     n3 = 1;
     vu.hset(3, w1);
+    r_f0 = x1;
     return n3;
 }
 
 // is_this_camera_region_alive (0x1163ad8)
-int32_t is_this_camera_region_alive(gptr<S6289> p1, int32_t n1, uint32_t sp)
+int32_t is_this_camera_region_alive(gptr<S6289> p1, int32_t n1, float x1, uint32_t sp)
 {
     const uint32_t fr = sp - 48;
     int32_t n2{}, n3{}, n4{}, n5{}, n6{}, n7{}, n9{}, n10{}, n11{}, n14{}, n15{}, n16{};
     uint32_t p2{}, n12{}, n13{};
+    float xd{};
     if (p1 != 0)
     {
         n2 = 19052432;
@@ -1250,7 +1446,7 @@ int32_t is_this_camera_region_alive(gptr<S6289> p1, int32_t n1, uint32_t sp)
             n3 += 1;
         }
 L_1163ba4:;
-        n16 = is_have_region_camera_region(n4, fr);
+        n16 = is_have_region_camera_region(n4, x1, fr, xd);
         if (n16 != 1)
             return 0;
         return at<int32_t>(n2);
@@ -3368,169 +3564,31 @@ int32_t SendVolumeShapeDamageLetter(int32_t n1, int32_t n2, int32_t n3, int32_t 
     return n8;
 }
 
-// CheckDamageLetter (0x1166c98)
-int32_t CheckDamageLetter(gptr<S6359> p1, gptr<S6360> p2, float x1, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    int32_t n1{}, n2{}, n3{}, n4{}, n5{};
-    uint32_t nd{}, p3{};
-    float xd{};
-    n1 = p2->i32_0000;
-    if (n1 == 0)
-        manager_sub_011662C8(p1, (uint32_t)p2 + 16, x1, fr);
-    else
-    {
-        if (n1 != 1)
-            return 0;
-        n2 = p1->u8_0008;
-        if (n2 == 11)
-        {
-            n3 = slot::GetScriptLayoutClass(p1, fr, xd, nd, 0x1166d20u);
-            p3 = n3 + 560;
-        }
-        else if (n2 >= 12)
-        {
-            if (n2 == 13)
-            {
-                n4 = GetScriptAnimationClass(p1);
-                p3 = n4 + 560;
-            }
-            else
-                p3 = n2 == 22 ? uint32_t((uint32_t)p1 + 656) : uint32_t(0);
-        }
-        else
-        {
-            if (n2 != 9)
-            {
-                at<int32_t>(0x50u) = 0;
-                p3 = 0;
-                goto L_1166d38;
-            }
-            n5 = slot::GetCharacterClass(p1, xd, nd, 0x1166d10u);
-            p3 = n5 + 512;
-        }
-        at<int32_t>(p3 + 80) = 0;
-L_1166d38:;
-        at<float>(p3 + 92) = at<float>((uint32_t)p2 + 16 + 4);
-        at<float>(p3 + 96) = asfloat((uint32_t)toint(at<float>((uint32_t)p2 + 16 + 8)));
-        if (at<int32_t>((uint32_t)p2 + 16) != (uint32_t)p1)
-        {
-            at<int32_t>(p3) = 3;
-            slot::CopyGeometryPointer(p3 + 16, (uint32_t)p2 + 16 + 16, xd, nd, 0x1166d78u);
-            return 0;
-        }
-        at<int32_t>(p3) = 2;
-    }
-    return 0;
-}
-
-// InitDamageClass (0x1166da0)
-void InitDamageClass(gptr<S6361> p1)
-{
-    const slot::Vu vu = slot::vufile();
-    p1->i32_006c = -1;
-    p1->i32_0054 = -1;
-    p1->i32_0058 = 0;
-    p1->i32_0000 = 0;
-    p1->i32_005c = 0;
-    p1->i32_0060 = -1;
-    p1->i32_0064 = 0;
-    p1->i32_0068 = 0;
-    q128 q1 = g::q_001e0fd0;
-    p1->i32_0094 = 0;
-    p1->q_0080 = q1;
-    p1->i32_0090 = 0;
-    p1->i32_0070 = 0;
-    vu.hset(2, q1.hi);
-}
-
-// SetDamageOffsetStatus (0x1166e10)
-int32_t SetDamageOffsetStatus(gptr<S6363> p1, int32_t n1, gptr<S6364> p2, float x1)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
-    p1->i32_006c = n1;
-    if (p2 == 0)
-        p1->i32_0070 = 0;
-    else
-    {
-        q128 q1 = p2->q_0000;
-        p1->i32_0070 = 1;
-        p1->q_0080 = q1;
-        w1 = q1.hi;
-    }
-    p1->f32_0090 = x1;
-    vu.hset(2, w1);
-    return 0;
-}
-
-// DecreaseDamageLockTime (0x1166e50)
-int32_t DecreaseDamageLockTime(gptr<S6366> p1, float x1)
-{
-    const int32_t n1 = p1->i32_0054;
-    p1->i32_0064 = 0;
-    p1->i32_0000 = 0;
-    if (n1 < 0)
-        return n1;
-    const float x2 = p1->f32_0064;
-    const float x3 = fin(p1->f32_0058) - fin(x1);
-    p1->f32_0058 = x3;
-    if (x3 >= fin(x2))
-        return n1;
-    p1->f32_0068 = x2;
-    p1->f32_0058 = x2;
-    p1->f32_005c = x2;
-    p1->i32_0060 = -1;
-    p1->i32_0054 = -1;
-    return -1;
-}
-
-// InitDamageLetter (0x1166ec8)
-void InitDamageLetter()
-{
-    const int32_t n1 = entry_new_letter_type(g::a_01196b00);
-    g::i32_0118fe70 = n1;
-    const int32_t n2 = entry_new_letter_type(g::a_01196b18);
-    g::i32_0118fe74 = n2;
-}
-
-// manager_sub_01166F08 (0x1166f08)
-int32_t manager_sub_01166F08(int32_t n1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    uint32_t nd{};
-    float xd{};
-    const int32_t n2 = slot::GetCollisionDBAttributeAdr(n1, fr, xd, nd, 0x1166f18u);
-    const uint64_t w1 = at<uint64_t>(n2);
-    const uint64_t w2 = w1 & 0xf80000000ull;
-    const uint64_t w3 = w1 & 0x7c000000ull;
-    if (w2 != 0x300000000ull)
-    {
-        if (w2 == 0x500000000ull || w2 == 0x280000000ull || w2 == 0x200000000ull || w2 == 0xb80000000ull || w2 == 0x380000000ull || w2 == 0x800000000ull)
-            return 0;
-        if (w2 != 0x100000000ull && w3 != 0x30000000ull && w3 != 0x34000000ull && w3 != 0x6c000000ull && w3 != 0x24000000ull && w3 != 0x64000000ull && w3 != 0x68000000ull)
-            return 1;
-    }
-    return 0;
-}
-
-// manager_sub_01167010 (0x1167010)
-int32_t manager_sub_01167010(gptr<S6369> p1)
-{
-    p1->i32_0000 = 0;
-    return lib::memset((uint32_t)p1 + 16, 126, 64);
-}
-
-// _SetMultiCastLetterReceiverInfo (0x1167038)
-int32_t _SetMultiCastLetterReceiverInfo(gptr<S6370> p1, int32_t n1, int32_t n2, int32_t n3)
-{
-    p1->i32_0000 = n1;
-    return lib::memcpy((uint32_t)p1 + 16, n2, n3);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::get_main_type_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162190u); e.si(2, nb::get_main_type_camera_lws_animation()); }
+void get_main_type_camera_lws_animation_0x1162190(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_main_type_camera_lws_animation(m, c, r); }
+void lift_d1::get_interest_type_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11621a8u); e.si(2, nb::get_interest_type_camera_lws_animation()); }
+void get_interest_type_camera_lws_animation_0x11621a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_interest_type_camera_lws_animation(m, c, r); }
+void lift_d1::get_fixed_point_type_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11621c0u); e.si(2, nb::get_fixed_point_type_camera_lws_animation()); }
+void get_fixed_point_type_camera_lws_animation_0x11621c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_fixed_point_type_camera_lws_animation(m, c, r); }
+void lift_d1::boot_camera_lws_animation_by_script(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11621d8u); float r1; e.si(2, nb::boot_camera_lws_animation_by_script(e.i(4), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void boot_camera_lws_animation_by_script_0x11621d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::boot_camera_lws_animation_by_script(m, c, r); }
+void lift_d1::stop_camera_lws_animation_geometry_pointer_reference(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162208u); e.si(2, nb::stop_camera_lws_animation_geometry_pointer_reference(e.i(4))); }
+void stop_camera_lws_animation_geometry_pointer_reference_0x1162208(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::stop_camera_lws_animation_geometry_pointer_reference(m, c, r); }
+void lift_d1::stop_camera_lws_animation_callback(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162238u); nb::stop_camera_lws_animation_callback(e.i(4)); }
+void stop_camera_lws_animation_callback_0x1162238(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::stop_camera_lws_animation_callback(m, c, r); }
+void lift_d1::end_camera_lws_animation(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162268u); e.sf(0, nb::end_camera_lws_animation(e.i(4), e.f(0), e.i(29))); }
+void end_camera_lws_animation_0x1162268(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::end_camera_lws_animation(m, c, r); }
+void lift_d1::end_camera_lws_animation_by_paramID(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162328u); e.si(2, nb::end_camera_lws_animation_by_paramID(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void end_camera_lws_animation_by_paramID_0x1162328(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::end_camera_lws_animation_by_paramID(m, c, r); }
+void lift_d1::init_camera_lws_animation_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11623f8u); nb::init_camera_lws_animation_manager(e.i(10), e.i(11), e.i(29)); }
+void init_camera_lws_animation_manager_0x11623f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::init_camera_lws_animation_manager(m, c, r); }
+void lift_d1::doit_camera_lws_animation_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162498u); float r1; e.si(2, nb::doit_camera_lws_animation_manager(e.i(4), e.i(5), e.f(0), e.f(12), e.i(29), r1)); e.sf(0, r1); }
+void doit_camera_lws_animation_manager_0x1162498(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::doit_camera_lws_animation_manager(m, c, r); }
+void lift_d1::add_camera_lws_animation_segment(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162510u); nb::add_camera_lws_animation_segment(); }
+void add_camera_lws_animation_segment_0x1162510(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::add_camera_lws_animation_segment(m, c, r); }
 void lift_d1::free_camera_lws_animation_segment(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162518u); float r1; e.si(2, nb::free_camera_lws_animation_segment(e.i(2), e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29), r1)); e.sf(0, r1); }
 void free_camera_lws_animation_segment_0x1162518(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::free_camera_lws_animation_segment(m, c, r); }
 void lift_d1::manager_sub_01162570(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162570u); e.sf(0, nb::manager_sub_01162570(e.i(4), e.i(5), e.i(6))); }
@@ -3582,7 +3640,7 @@ void manager_sub_01162F38_0x1162f38(uint8_t *m, R5900Context *c, PS2Runtime *r) 
 void manager_sub_01162F78_0x1162f78(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162f78u); e.si(2, nb::manager_sub_01162F78(e.i(4), e.i(29))); }
 void lift_d1::get_view_matrix(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162fd0u); e.si(2, nb::get_view_matrix(e.i(4))); }
 void get_view_matrix_0x1162fd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_view_matrix(m, c, r); }
-void a11ad::manager_sub_01162FD8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162fd8u); e.si(2, nb::manager_sub_01162FD8(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
+void a11ad::manager_sub_01162FD8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1162fd8u); e.si(2, nb::manager_sub_01162FD8(e.i(4), e.i(5), e.i(6), e.i(7), e.f(0), e.i(29))); }
 void manager_sub_01162FD8_0x1162fd8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a11ad::manager_sub_01162FD8(m, c, r); }
 void disp_camera_region_0x1163170(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1163170u); e.sf(0, nb::disp_camera_region(e.i(4), e.i(5), e.i(6), e.f(12), e.i(29))); }
 void a6ad::constructor_camera_region(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1163448u); e.si(2, nb::constructor_camera_region(e.i(4))); }
@@ -3607,11 +3665,11 @@ void lift_d1::get_hit_region_ofst_camera_region(uint8_t *, R5900Context *c, PS2R
 void get_hit_region_ofst_camera_region_0x1163848(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_hit_region_ofst_camera_region(m, c, r); }
 void lift_d1::get_region_type_camera_region(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1163888u); e.si(2, nb::get_region_type_camera_region(e.i(4))); }
 void get_region_type_camera_region_0x1163888(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_region_type_camera_region(m, c, r); }
-void lift_d1::is_have_region_camera_region(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11638b8u); e.si(2, nb::is_have_region_camera_region(e.i(4), e.i(29))); }
+void lift_d1::is_have_region_camera_region(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11638b8u); float r1; e.si(2, nb::is_have_region_camera_region(e.i(4), e.f(0), e.i(29), r1)); e.sf(0, r1); }
 void is_have_region_camera_region_0x11638b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::is_have_region_camera_region(m, c, r); }
 void lift_d1::manager_sub_01163958(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1163958u); nb::manager_sub_01163958(e.i(4), e.i(5), e.i(6), e.l(7), e.i(8), e.i(9)); }
 void manager_sub_01163958_0x1163958(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01163958(m, c, r); }
-void lift_d1::is_this_camera_region_alive(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1163ad8u); e.si(2, nb::is_this_camera_region_alive(e.i(4), e.i(5), e.i(29))); }
+void lift_d1::is_this_camera_region_alive(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1163ad8u); e.si(2, nb::is_this_camera_region_alive(e.i(4), e.i(5), e.f(0), e.i(29))); }
 void is_this_camera_region_alive_0x1163ad8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::is_this_camera_region_alive(m, c, r); }
 void lift_d1::init_camera_region_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1163c48u); nb::init_camera_region_manager(); }
 void init_camera_region_manager_0x1163c48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::init_camera_region_manager(m, c, r); }
@@ -3742,26 +3800,4 @@ void lift_d1::manager_sub_011662C8(uint8_t *, R5900Context *c, PS2Runtime *) { E
 void manager_sub_011662C8_0x11662c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_011662C8(m, c, r); }
 void lift_d1::SendVolumeShapeDamageLetter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x11669b0u); float r1; e.si(2, nb::SendVolumeShapeDamageLetter(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void SendVolumeShapeDamageLetter_0x11669b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SendVolumeShapeDamageLetter(m, c, r); }
-void lift_d1::CheckDamageLetter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166c98u); e.si(2, nb::CheckDamageLetter(e.i(4), e.i(5), e.f(0), e.i(29))); }
-void CheckDamageLetter_0x1166c98(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::CheckDamageLetter(m, c, r); }
-void lift_d1::InitDamageClass(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166da0u); nb::InitDamageClass(e.i(4)); }
-void InitDamageClass_0x1166da0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitDamageClass(m, c, r); }
-void lift_d1::ResetDamageClass(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166de8u); e.si(2, nb::ResetDamageClass(e.i(4))); }
-void ResetDamageClass_0x1166de8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ResetDamageClass(m, c, r); }
-void a6ad::SetDamageOffsetStatus(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166e10u); e.si(2, nb::SetDamageOffsetStatus(e.i(4), e.i(5), e.i(6), e.f(12))); }
-void SetDamageOffsetStatus_0x1166e10(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SetDamageOffsetStatus(m, c, r); }
-void a6ad::SetDamageClassJudgeExternalFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166e40u); e.si(2, nb::SetDamageClassJudgeExternalFunc(e.i(4), e.i(5))); }
-void SetDamageClassJudgeExternalFunc_0x1166e40(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SetDamageClassJudgeExternalFunc(m, c, r); }
-void lift_d1::DecreaseDamageLockTime(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166e50u); e.si(2, nb::DecreaseDamageLockTime(e.i(4), e.f(12))); }
-void DecreaseDamageLockTime_0x1166e50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::DecreaseDamageLockTime(m, c, r); }
-void lift_d1::SetDamageClassDamageTableType(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166eb8u); nb::SetDamageClassDamageTableType(e.i(4)); }
-void SetDamageClassDamageTableType_0x1166eb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetDamageClassDamageTableType(m, c, r); }
-void lift_d1::InitDamageLetter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166ec8u); nb::InitDamageLetter(); }
-void InitDamageLetter_0x1166ec8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitDamageLetter(m, c, r); }
-void lift_d1::manager_sub_01166F08(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1166f08u); e.si(2, nb::manager_sub_01166F08(e.i(4), e.i(29))); }
-void manager_sub_01166F08_0x1166f08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01166F08(m, c, r); }
-void lift_d1::manager_sub_01167010(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1167010u); e.si(2, nb::manager_sub_01167010(e.i(4))); }
-void manager_sub_01167010_0x1167010(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_01167010(m, c, r); }
-void a6ad::ps2__SetMultiCastLetterReceiverInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1167038u); e.si(2, nb::_SetMultiCastLetterReceiverInfo(e.i(4), e.i(5), e.i(6), e.i(7))); }
-void ps2__SetMultiCastLetterReceiverInfo_0x1167038(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::ps2__SetMultiCastLetterReceiverInfo(m, c, r); }
 #endif

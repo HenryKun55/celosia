@@ -2541,26 +2541,38 @@ L_1b398c:;
 }
 
 // kernel_sub_001B3A50 (0x1b3a50)
-int32_t kernel_sub_001B3A50(gptr<S1302> p1, gptr<S1303> p2, int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
+int32_t kernel_sub_001B3A50(gptr<S1302> p1, gptr<S1303> p2, int32_t n1, int32_t n2, int32_t n3, float x1, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 64;
     at<int32_t>(fr) = n1;
     const uint32_t p3 = g::i32_001e0ea8;
     if (p3 == 0)
+    {
+        r_f0 = x1;
         return 0;
+    }
     const int32_t n5 = at<uint8_t>(fr);
     if (p1 == 0)
+    {
+        r_f0 = x1;
         return 0;
+    }
     const uint32_t p4 = at<int32_t>((n5 << 2) + at<int32_t>(p3 + 4));
     if (p4 == 0)
+    {
+        r_f0 = x1;
         return 0;
+    }
     const int32_t n6 = p1->i32_0004;
     const int32_t n7 = p1->i32_000c;
     slot::sreg(2, n6);
-    float xd{};
-    const uint32_t p5 = slot::dyn(n6, n7, n3, p3, n2, n3, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x1b3abcu);
+    slot::sfreg(0, x1);
+    const uint32_t p5 = slot::dyn(n6, n7, n3, p3, n2, n3, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, x1, 0x1b3abcu);
     if (p5 == 0)
+    {
+        r_f0 = x1;
         return p5;
+    }
     const int32_t n8 = at<uint8_t>(fr);
     at<int32_t>(p5 + 44) = n3;
     at<int8_t>(p5 + 56) = n8;
@@ -2616,6 +2628,7 @@ int32_t kernel_sub_001B3A50(gptr<S1302> p1, gptr<S1303> p2, int32_t n1, int32_t 
     if (p6 != 0)
         p6->i32_0030 = p5;
     p1->p_0000 = p5;
+    r_f0 = x1;
     return p5;
 }
 
@@ -2672,7 +2685,8 @@ int32_t Shock_Request(gptr<S1302> p1, uint32_t n1, int32_t n2, int32_t n3, int32
     if (n6 == 0)
         return 0;
     tick(8);
-    const uint32_t p4 = kernel_sub_001B3A50(p1, n6, at<int32_t>(fr) & 0xffffffffu, n3, n4, fr);
+    float xd{};
+    const uint32_t p4 = kernel_sub_001B3A50(p1, n6, at<int32_t>(fr) & 0xffffffffu, n3, n4, 0.0f, fr, xd);
     if (p4 != 0)
     {
         at<int32_t>(p4 + 60) = n6;
@@ -4444,7 +4458,7 @@ void lift_d1::endSCEDemo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 
 void endSCEDemo_0x1b34f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::endSCEDemo(m, c, r); }
 void lift_d1::kernel_sub_001B3788(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b3788u); e.si(2, nb::kernel_sub_001B3788(e.i(4), e.i(5), e.i(8), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void kernel_sub_001B3788_0x1b3788(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001B3788(m, c, r); }
-void lift_d1::kernel_sub_001B3A50(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b3a50u); e.si(2, nb::kernel_sub_001B3A50(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29))); }
+void lift_d1::kernel_sub_001B3A50(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b3a50u); float r1; e.si(2, nb::kernel_sub_001B3A50(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.f(0), e.i(29), r1)); e.sf(0, r1); }
 void kernel_sub_001B3A50_0x1b3a50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001B3A50(m, c, r); }
 void lift_d1::Init_ShockVoiceSet(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b3c18u); nb::Init_ShockVoiceSet(e.i(4), e.i(5)); }
 void Init_ShockVoiceSet_0x1b3c18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::Init_ShockVoiceSet(m, c, r); }
