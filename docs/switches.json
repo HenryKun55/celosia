@@ -125,7 +125,7 @@
    "game/overrides/wind.cpp"
   ],
   "round": "SP5",
-  "evidence": "Round SP5 (docs/sp5.md): wind::at() (cloth, hair, manes, particles ask it) keeps the zones found where they were found with a byte order index, no zeroed 80-entry array and no memmove a call (the sampler: wind::at 0.36 % + its memmove 0.35 % of the game thread, Vita3K R1 forest); exact by construction; tools/sp5_wind_check.py 2 x 20 000 cases 0 differ, 6 mutants killed; in-run A/B and check: docs/sp5.md.",
+  "evidence": "Round SP5 (docs/sp5.md): wind::at() (cloth, hair, manes, particles; ~30 calls a frame on the R1 forest) keeps the zones found in place with a byte order index: no zeroed 80-entry array and no memmove a call (sampler: wind::at 0.36 % + its memmove 0.35 % of the game thread); exact by construction; tools/sp5_wind_check.py 2 x 20 000 cases 0 differ, 6 mutants killed; Vita3K check 495 951 calls 0 differ; in-run A/B (SOTC_SP5_WIND_AB) 66.1 vs 112.1 us a frame (-46 us). Console ESTIMATE -0.04 to -0.10 ms a frame (small).",
   "role": "switch",
   "console": "A/B pending",
   "docs": [
