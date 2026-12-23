@@ -4,6 +4,116 @@
 
 namespace nb
 {
+// GAMEUTIL_get_interp_yaw (0x1081828)
+float GAMEUTIL_get_interp_yaw(float x1, float x2, float x3)
+{
+    if (xle(x3, 0.0f))
+        return x1;
+    if (xle(1.0f, x3))
+        return x2;
+    float x4 = xsub(x2, x1);
+    if (xlt(x4, 0.0f))
+        x4 = -x4;
+    const uint32_t n1 = !xlt(x2, x1) ? 1 : 0;
+    int32_t n2{};
+    if (!xlt(3.1415925f, x4))
+        n2 = n1;
+    else
+    {
+        n2 = (int32_t)(n1 == 0);
+        x4 = xsub(6.283185f, x4);
+    }
+    if (n2 == 0)
+        x4 = -x4;
+    const float x5 = xmul(x3, x4);
+    int32_t n3{};
+    if (!xlt(x5, 0.0f))
+        n3 = !xle(x5, 0.0001f) ? 0 : 1;
+    else
+        n3 = xle(-x5, 0.0001f) ? 1 : 0;
+    if (n3 != 0)
+        return x1;
+    const float x6 = manager_sub_01082BD8(xadd(x1, x5));
+    return x6;
+}
+
+// GAMEUTIL_get_pitch_radi (0x1081920)
+float GAMEUTIL_get_pitch_radi(gptr<S2823> p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    float x1{};
+    uint32_t nd{};
+    slot::iosGetACosfExact(p1->f32_0008, fr, x1, nd, 0x1081938u);
+    if (xlt(p1->f32_0004, 0.0f))
+        x1 = -x1;
+    if (!xlt(1.4835298f, x1))
+    {
+        if (xlt(x1, -1.4835298f))
+            return -1.4835298f;
+        return x1;
+    }
+    return 1.4835298f;
+}
+
+// GAMEUTIL_get_pitch_dir (0x10819a0)
+int32_t GAMEUTIL_get_pitch_dir(gptr<S2824> p1, float x1, uint32_t sp, float &r_f0)
+{
+    const slot::Vu vu = slot::vufile();
+    uint64_t w1 = static_cast<uint64_t>(vu.hget(3));
+    const uint32_t fr = sp - 80;
+    float x2{}, x3{}, x4{}, x5{}, xd{};
+    int32_t n1{}, n2{};
+    uint32_t nd{};
+    q128 q1{};
+    x2 = fin(x1);
+    if (x2 >= 0.0f)
+    {
+        if (x2 > 0.0001f)
+        {
+            n1 = 0;
+            x3 = 0.0f;
+        }
+        else
+        {
+            n1 = 1;
+            x3 = 0.0f;
+        }
+    }
+    else
+    {
+        x3 = -x1;
+        n1 = fin(x3) <= 0.0001f ? 1 : 0;
+    }
+    if (n1 != 1)
+    {
+        if (1.4835298f < x2)
+            x4 = 1.4835298f;
+        else
+        {
+            if (x2 >= -1.4835298f)
+            {
+                x5 = -x1;
+                goto L_1081a48;
+            }
+            x4 = -1.4835298f;
+        }
+        x5 = -x4;
+L_1081a48:;
+        iosRotMatrixX(fr, x5, fr, xd);
+        n2 = slot::iosApplyRotMatrix(p1, fr, g::a_001e0fc0, x3, nd, 0x1081a64u);
+        vu.hset(3, w1);
+        r_f0 = x3;
+        return n2;
+    }
+    q1 = g::q_001e0fc0;
+    p1->q_0000 = q1;
+    w1 = q1.hi;
+    n2 = g::a_001e0fc0;
+    vu.hset(3, w1);
+    r_f0 = x3;
+    return n2;
+}
+
 // GAMEUTIL_divide_yaw_pitch_dir (0x1081a78)
 void GAMEUTIL_divide_yaw_pitch_dir(gptr<S2825> p1, uint32_t p2, gptr<S2826> p3, uint32_t sp)
 {
@@ -3690,6 +3800,12 @@ uint64_t setFogImmediate(float &r_f0)
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::GAMEUTIL_get_interp_yaw(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1081828u); e.sf(0, nb::GAMEUTIL_get_interp_yaw(e.f(12), e.f(13), e.f(14))); }
+void GAMEUTIL_get_interp_yaw_0x1081828(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_interp_yaw(m, c, r); }
+void a9ad::GAMEUTIL_get_pitch_radi(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1081920u); e.sf(0, nb::GAMEUTIL_get_pitch_radi(e.i(4), e.i(29))); }
+void GAMEUTIL_get_pitch_radi_0x1081920(uint8_t *m, R5900Context *c, PS2Runtime *r) { a9ad::GAMEUTIL_get_pitch_radi(m, c, r); }
+void a9ad::GAMEUTIL_get_pitch_dir(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10819a0u); float r1; e.si(2, nb::GAMEUTIL_get_pitch_dir(e.i(4), e.f(12), e.i(29), r1)); e.sf(0, r1); }
+void GAMEUTIL_get_pitch_dir_0x10819a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a9ad::GAMEUTIL_get_pitch_dir(m, c, r); }
 void lift_d1::GAMEUTIL_divide_yaw_pitch_dir(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1081a78u); nb::GAMEUTIL_divide_yaw_pitch_dir(e.i(4), e.i(5), e.i(6), e.i(29)); }
 void GAMEUTIL_divide_yaw_pitch_dir_0x1081a78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_divide_yaw_pitch_dir(m, c, r); }
 void a9ad::GAMEUTIL_get_yaw_pitch_merge_dir(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1081b98u); float r1; e.si(2, nb::GAMEUTIL_get_yaw_pitch_merge_dir(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
@@ -3921,10 +4037,4 @@ void a6ad::getFogRate(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1
 void getFogRate_0x1089948(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getFogRate(m, c, r); }
 void lift_d1::getFogOffset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089958u); e.si(2, nb::getFogOffset()); }
 void getFogOffset_0x1089958(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFogOffset(m, c, r); }
-void lift_d1::getFogUnderWater(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089968u); e.si(2, nb::getFogUnderWater()); }
-void getFogUnderWater_0x1089968(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFogUnderWater(m, c, r); }
-void lift_d1::getFogColorR(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089978u); e.si(2, nb::getFogColorR()); }
-void getFogColorR_0x1089978(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFogColorR(m, c, r); }
-void lift_d1::getFogColorG(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089988u); e.si(2, nb::getFogColorG()); }
-void getFogColorG_0x1089988(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFogColorG(m, c, r); }
 #endif

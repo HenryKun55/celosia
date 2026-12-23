@@ -4,6 +4,16 @@
 
 namespace nb
 {
+// kernel_sub_001CBC98 (0x1cbc98)
+int32_t kernel_sub_001CBC98(uint32_t sp, float &r_f0)
+{
+    uint32_t nd{};
+    float x1{};
+    const int32_t n1 = slot::iSignalSema(g::i32_00272d20, sp, x1, nd, 0x0u);
+    r_f0 = x1;
+    return n1;
+}
+
 // InitStrHash (0x1cbcd0)
 void InitStrHash(gptr<S2245> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp)
 {
@@ -5192,119 +5202,14 @@ int32_t GAMEUTIL_is_yaw_pitch_get_direction(gptr<S1105> p1, float &r_f0)
     return 0;
 }
 
-// GAMEUTIL_get_interp_yaw (0x1081828)
-float GAMEUTIL_get_interp_yaw(float x1, float x2, float x3)
-{
-    if (xle(x3, 0.0f))
-        return x1;
-    if (xle(1.0f, x3))
-        return x2;
-    float x4 = xsub(x2, x1);
-    if (xlt(x4, 0.0f))
-        x4 = -x4;
-    const uint32_t n1 = !xlt(x2, x1) ? 1 : 0;
-    int32_t n2{};
-    if (!xlt(3.1415925f, x4))
-        n2 = n1;
-    else
-    {
-        n2 = (int32_t)(n1 == 0);
-        x4 = xsub(6.283185f, x4);
-    }
-    if (n2 == 0)
-        x4 = -x4;
-    const float x5 = xmul(x3, x4);
-    int32_t n3{};
-    if (!xlt(x5, 0.0f))
-        n3 = !xle(x5, 0.0001f) ? 0 : 1;
-    else
-        n3 = xle(-x5, 0.0001f) ? 1 : 0;
-    if (n3 != 0)
-        return x1;
-    const float x6 = manager_sub_01082BD8(xadd(x1, x5));
-    return x6;
-}
-
-// GAMEUTIL_get_pitch_radi (0x1081920)
-float GAMEUTIL_get_pitch_radi(gptr<S2823> p1, uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    float x1{};
-    uint32_t nd{};
-    slot::iosGetACosfExact(p1->f32_0008, fr, x1, nd, 0x1081938u);
-    if (xlt(p1->f32_0004, 0.0f))
-        x1 = -x1;
-    if (!xlt(1.4835298f, x1))
-    {
-        if (xlt(x1, -1.4835298f))
-            return -1.4835298f;
-        return x1;
-    }
-    return 1.4835298f;
-}
-
-// GAMEUTIL_get_pitch_dir (0x10819a0)
-int32_t GAMEUTIL_get_pitch_dir(gptr<S2824> p1, float x1, uint32_t sp, float &r_f0)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(3));
-    const uint32_t fr = sp - 80;
-    float x2{}, x3{}, x4{}, x5{}, xd{};
-    int32_t n1{}, n2{};
-    uint32_t nd{};
-    q128 q1{};
-    x2 = fin(x1);
-    if (x2 >= 0.0f)
-    {
-        if (x2 > 0.0001f)
-        {
-            n1 = 0;
-            x3 = 0.0f;
-        }
-        else
-        {
-            n1 = 1;
-            x3 = 0.0f;
-        }
-    }
-    else
-    {
-        x3 = -x1;
-        n1 = fin(x3) <= 0.0001f ? 1 : 0;
-    }
-    if (n1 != 1)
-    {
-        if (1.4835298f < x2)
-            x4 = 1.4835298f;
-        else
-        {
-            if (x2 >= -1.4835298f)
-            {
-                x5 = -x1;
-                goto L_1081a48;
-            }
-            x4 = -1.4835298f;
-        }
-        x5 = -x4;
-L_1081a48:;
-        iosRotMatrixX(fr, x5, fr, xd);
-        n2 = slot::iosApplyRotMatrix(p1, fr, g::a_001e0fc0, x3, nd, 0x1081a64u);
-        vu.hset(3, w1);
-        r_f0 = x3;
-        return n2;
-    }
-    q1 = g::q_001e0fc0;
-    p1->q_0000 = q1;
-    w1 = q1.hi;
-    n2 = g::a_001e0fc0;
-    vu.hset(3, w1);
-    r_f0 = x3;
-    return n2;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::iosMouseSetCallBackFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cbc70u); nb::iosMouseSetCallBackFunc(e.i(4)); }
+void iosMouseSetCallBackFunc_0x1cbc70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosMouseSetCallBackFunc(m, c, r); }
+void kernel_sub_001CBC98_0x1cbc98(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cbc98u); float r1; e.si(2, nb::kernel_sub_001CBC98(e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::GetStrHashWorkBuffer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cbcb8u); e.si(2, nb::GetStrHashWorkBuffer(e.i(4), e.i(5))); }
+void GetStrHashWorkBuffer_0x1cbcb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetStrHashWorkBuffer(m, c, r); }
 void lift_d1::InitStrHash(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cbcd0u); nb::InitStrHash(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
 void InitStrHash_0x1cbcd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitStrHash(m, c, r); }
 void lift_d1::AddStrHashKey(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cbd70u); nb::AddStrHashKey(e.i(4), e.i(5)); }
@@ -5517,10 +5422,4 @@ void lift_d1::GAMEUTIL_get_yaw_pitch_by_direction(uint8_t *, R5900Context *c, PS
 void GAMEUTIL_get_yaw_pitch_by_direction_0x10816c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_yaw_pitch_by_direction(m, c, r); }
 void lift_d1::GAMEUTIL_is_yaw_pitch_get_direction(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10817c8u); float r1; e.si(2, nb::GAMEUTIL_is_yaw_pitch_get_direction(e.i(4), r1)); e.sf(0, r1); }
 void GAMEUTIL_is_yaw_pitch_get_direction_0x10817c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_is_yaw_pitch_get_direction(m, c, r); }
-void lift_d1::GAMEUTIL_get_interp_yaw(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1081828u); e.sf(0, nb::GAMEUTIL_get_interp_yaw(e.f(12), e.f(13), e.f(14))); }
-void GAMEUTIL_get_interp_yaw_0x1081828(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_interp_yaw(m, c, r); }
-void a9ad::GAMEUTIL_get_pitch_radi(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1081920u); e.sf(0, nb::GAMEUTIL_get_pitch_radi(e.i(4), e.i(29))); }
-void GAMEUTIL_get_pitch_radi_0x1081920(uint8_t *m, R5900Context *c, PS2Runtime *r) { a9ad::GAMEUTIL_get_pitch_radi(m, c, r); }
-void a9ad::GAMEUTIL_get_pitch_dir(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10819a0u); float r1; e.si(2, nb::GAMEUTIL_get_pitch_dir(e.i(4), e.f(12), e.i(29), r1)); e.sf(0, r1); }
-void GAMEUTIL_get_pitch_dir_0x10819a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a9ad::GAMEUTIL_get_pitch_dir(m, c, r); }
 #endif

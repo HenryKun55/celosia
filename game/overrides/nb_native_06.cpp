@@ -4,6 +4,15 @@
 
 namespace nb
 {
+// kernel_sub_001B6B08 (0x1b6b08)
+void kernel_sub_001B6B08(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
+{
+    const uint32_t fr = sp - 32;
+    const int32_t n4 = iosLoaderFOpen(slot::reg(2), n2, 1, fr);
+    iosLoaderFRead(n4, n4, n1, n3, fr);
+    iosLoaderFClose(slot::reg(2), n4, sp);
+}
+
 // kernel_sub_001B6B68 (0x1b6b68)
 int32_t kernel_sub_001B6B68(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, uint32_t sp, float &r_f0)
 {
@@ -4203,30 +4212,11 @@ int32_t GetQuaternionByAxisDirZX(int32_t n1, int32_t n2, gptr<S1711> p1, uint32_
     return fr + 96;
 }
 
-// SetQuaternionByCosineAxisRotateVWithNoRegularize (0x1bc850)
-int32_t SetQuaternionByCosineAxisRotateVWithNoRegularize(gptr<S1712> p1, gptr<S1713> p2, float x1, float &r_f0)
-{
-    const slot::Vu vu = slot::vufile();
-    const float x2 = fin(x1);
-    const float x3 = fsqrt((1.0f - x2) * 0.5f);
-    const float x4 = vumul(fin(p2->f32_0004), x3);
-    const float x5 = vumul(fin(p2->f32_0008), x3);
-    const float x6 = vumul(fin(p2->f32_000c), x3);
-    p1->f32_0000 = vumul(fin(p2->f32_0000), x3);
-    p1->f32_0004 = x4;
-    p1->f32_0008 = x5;
-    p1->f32_000c = x6;
-    p1->f32_000c = fsqrt((x2 + 1.0f) * 0.5f);
-    vu.set(21, x4);
-    vu.set(22, x5);
-    vu.set(23, x6);
-    r_f0 = x3;
-    return asint(x3);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::kernel_sub_001B6B08(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b6b08u); nb::kernel_sub_001B6B08(e.i(4), e.i(5), e.i(6), e.i(29)); }
+void kernel_sub_001B6B08_0x1b6b08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001B6B08(m, c, r); }
 void kernel_sub_001B6B68_0x1b6b68(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b6b68u); float r1; e.si(2, nb::kernel_sub_001B6B68(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::kernel_sub_001B6BB0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b6bb0u); float r1; e.si(2, nb::kernel_sub_001B6BB0(e.i(4), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void kernel_sub_001B6BB0_0x1b6bb0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001B6BB0(m, c, r); }
@@ -4445,6 +4435,4 @@ void lift_d1::GetQuaternionFromMatrix(uint8_t *, R5900Context *c, PS2Runtime *) 
 void GetQuaternionFromMatrix_0x1bc298(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetQuaternionFromMatrix(m, c, r); }
 void lift_d1::GetQuaternionByAxisDirZX(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bc6a0u); float r1; e.si(2, nb::GetQuaternionByAxisDirZX(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
 void GetQuaternionByAxisDirZX_0x1bc6a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetQuaternionByAxisDirZX(m, c, r); }
-void lift_d1::SetQuaternionByCosineAxisRotateVWithNoRegularize(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1bc850u); float r1; e.si(2, nb::SetQuaternionByCosineAxisRotateVWithNoRegularize(e.i(4), e.i(5), e.f(12), r1)); e.sf(0, r1); }
-void SetQuaternionByCosineAxisRotateVWithNoRegularize_0x1bc850(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetQuaternionByCosineAxisRotateVWithNoRegularize(m, c, r); }
 #endif

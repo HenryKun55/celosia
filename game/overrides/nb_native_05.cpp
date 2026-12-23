@@ -2540,6 +2540,85 @@ L_1b398c:;
     return 0;
 }
 
+// kernel_sub_001B3A50 (0x1b3a50)
+int32_t kernel_sub_001B3A50(gptr<S1302> p1, gptr<S1303> p2, int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
+{
+    const uint32_t fr = sp - 64;
+    at<int32_t>(fr) = n1;
+    const uint32_t p3 = g::i32_001e0ea8;
+    if (p3 == 0)
+        return 0;
+    const int32_t n5 = at<uint8_t>(fr);
+    if (p1 == 0)
+        return 0;
+    const uint32_t p4 = at<int32_t>((n5 << 2) + at<int32_t>(p3 + 4));
+    if (p4 == 0)
+        return 0;
+    const int32_t n6 = p1->i32_0004;
+    const int32_t n7 = p1->i32_000c;
+    slot::sreg(2, n6);
+    float xd{};
+    const uint32_t p5 = slot::dyn(n6, n7, n3, p3, n2, n3, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x1b3abcu);
+    if (p5 == 0)
+        return p5;
+    const int32_t n8 = at<uint8_t>(fr);
+    at<int32_t>(p5 + 44) = n3;
+    at<int8_t>(p5 + 56) = n8;
+    at<int32_t>(p5 + 40) = n2;
+    const int32_t n9 = p2->u8_0000;
+    int32_t n10{};
+    if (n9 == 255)
+        n10 = 0;
+    else
+    {
+        const uint32_t n11 = at<int32_t>(p4 + 4);
+        n10 = n11 + at<int32_t>((n9 << 2) + n11);
+    }
+    const int32_t n12 = p2->u8_0001;
+    int32_t n13{};
+    if (n12 == 255)
+        n13 = 0;
+    else
+    {
+        const uint32_t n14 = at<int32_t>(p4 + 8);
+        n13 = n14 + at<int32_t>((n12 << 2) + n14);
+    }
+    at<int32_t>(p5 + 4) = n10;
+    at<int32_t>(p5 + 20) = n13;
+    at<int8_t>(p5 + 3) = 64;
+    at<int8_t>(p5) = 17;
+    at<int8_t>(p5 + 36) = 0;
+    at<int16_t>(p5 + 8) = 0;
+    at<int16_t>(p5 + 18) = 0;
+    at<int16_t>(p5 + 16) = 0;
+    at<int16_t>(p5 + 12) = 0;
+    at<int16_t>(p5 + 10) = 0;
+    at<int8_t>(p5 + 38) = 0;
+    at<int16_t>(p5 + 24) = 0;
+    at<int16_t>(p5 + 34) = 0;
+    at<int16_t>(p5 + 32) = 0;
+    at<int16_t>(p5 + 28) = 0;
+    at<int16_t>(p5 + 26) = 0;
+    at<int8_t>(p5 + 39) = 0;
+    at<int8_t>(p5 + 2) = 255;
+    at<int8_t>(p5 + 1) = at<uint8_t>(fr + 1);
+    if (255 == 0)
+        trap(0x1b3b94u);
+    const int32_t n15 = p2->u8_0002 * at<uint8_t>(fr + 2) / 255;
+    at<int8_t>(p5 + 2) = n15 < 256 ? n15 : 255;
+    const int32_t n16 = at<uint8_t>(fr + 3);
+    const int32_t n17 = p2->u8_0003;
+    at<int32_t>(p5 + 48) = 0;
+    const int32_t n18 = n17 * n16 >> 6;
+    at<int8_t>(p5 + 3) = n18 >= 256 ? 255 : n18;
+    at<int32_t>(p5 + 52) = p1->p_0000;
+    const gptr<S9527> p6 = p1->p_0000;
+    if (p6 != 0)
+        p6->i32_0030 = p5;
+    p1->p_0000 = p5;
+    return p5;
+}
+
 // Init_Shock (0x1b3c50)
 void Init_Shock()
 {
@@ -2578,29 +2657,28 @@ void Init_Shock()
 }
 
 // Shock_Request (0x1b3d98)
-int32_t Shock_Request(int32_t n1, uint32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, int32_t n7, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
+int32_t Shock_Request(gptr<S1302> p1, uint32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
 {
     const uint32_t fr = sp - 32;
-    at<int32_t>(fr) = n3;
-    const uint32_t p1 = g::i32_001e0ea8;
-    const uint32_t n8 = at<uint8_t>(fr);
-    const uint32_t p2 = !(n8 < (uint32_t)at<int32_t>(p1)) ? uint32_t(0) : uint32_t(at<int32_t>((n8 << 2) + at<int32_t>(p1 + 4)));
-    int32_t n9{};
-    if (p2 == 0)
-        n9 = 0;
+    at<int32_t>(fr) = n2;
+    const uint32_t p2 = g::i32_001e0ea8;
+    const uint32_t n5 = at<uint8_t>(fr);
+    const uint32_t p3 = !(n5 < (uint32_t)at<int32_t>(p2)) ? uint32_t(0) : uint32_t(at<int32_t>((n5 << 2) + at<int32_t>(p2 + 4)));
+    int32_t n6{};
+    if (p3 == 0)
+        n6 = 0;
     else
-        n9 = !(n2 < (uint32_t)at<uint16_t>(at<int32_t>(p2) + 8)) ? int32_t(0) : int32_t(at<int32_t>(p2 + 12) + (n2 << 2));
-    if (n9 == 0)
+        n6 = !(n1 < (uint32_t)at<uint16_t>(at<int32_t>(p3) + 8)) ? int32_t(0) : int32_t(at<int32_t>(p3 + 12) + (n1 << 2));
+    if (n6 == 0)
         return 0;
-    float xd{};
-    uint32_t nd{};
-    const uint32_t p3 = slot::kernel_sub_001B3A50(n1, n9, at<int32_t>(fr) & 0xffffffffu, n4, n5, n8, n6, n7, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x1b3e18u);
-    if (p3 != 0)
+    tick(8);
+    const uint32_t p4 = kernel_sub_001B3A50(p1, n6, at<int32_t>(fr) & 0xffffffffu, n3, n4, fr);
+    if (p4 != 0)
     {
-        at<int32_t>(p3 + 60) = n9;
-        return p3;
+        at<int32_t>(p4 + 60) = n6;
+        return p4;
     }
-    return p3;
+    return p4;
 }
 
 // Shock_Decode (0x1b3e38)
@@ -3877,17 +3955,17 @@ int32_t isysRemoveModuleObjGroup(gptr<S1105> p1, uint32_t sp)
 {
     const uint32_t fr = sp - 16;
     gptr<S2080> p2 = p1->p_001c;
-    float xd{};
-    if (p2->i32_0024 != 0)
+    const int32_t n1 = p2->i32_0024;
+    if (n1 != 0)
     {
         tick(8);
-        _isysDeleteGroup(p1, g::a_001e0ed0, 0, fr, xd);
+        _isysDeleteGroup(n1, p1, g::a_001e0ed0, 0, fr);
         p2 = p1->p_001c;
     }
-    const int32_t n1 = p2->i32_001c;
-    if (n1 == 0)
-        return n1;
-    return _isysDeleteGroup(p1, g::a_001e0ec8, 0, fr + 16, xd);
+    const int32_t n2 = p2->i32_001c;
+    if (n2 == 0)
+        return n2;
+    return _isysDeleteGroup(n2, p1, g::a_001e0ec8, 0, fr + 16);
 }
 
 // isysResolveAllProgramModule (0x1b63a8)
@@ -4238,15 +4316,6 @@ int32_t isysGetSymdefModuleObjNum(int32_t n1, int32_t n2, int32_t n3, int32_t n4
     return n9;
 }
 
-// kernel_sub_001B6B08 (0x1b6b08)
-void kernel_sub_001B6B08(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
-{
-    const uint32_t fr = sp - 32;
-    const int32_t n4 = iosLoaderFOpen(slot::reg(2), n2, 1, fr);
-    iosLoaderFRead(n4, n4, n1, n3, fr);
-    iosLoaderFClose(slot::reg(2), n4, sp);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
@@ -4375,6 +4444,8 @@ void lift_d1::endSCEDemo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 
 void endSCEDemo_0x1b34f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::endSCEDemo(m, c, r); }
 void lift_d1::kernel_sub_001B3788(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b3788u); e.si(2, nb::kernel_sub_001B3788(e.i(4), e.i(5), e.i(8), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void kernel_sub_001B3788_0x1b3788(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001B3788(m, c, r); }
+void lift_d1::kernel_sub_001B3A50(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b3a50u); e.si(2, nb::kernel_sub_001B3A50(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29))); }
+void kernel_sub_001B3A50_0x1b3a50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001B3A50(m, c, r); }
 void lift_d1::Init_ShockVoiceSet(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b3c18u); nb::Init_ShockVoiceSet(e.i(4), e.i(5)); }
 void Init_ShockVoiceSet_0x1b3c18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::Init_ShockVoiceSet(m, c, r); }
 void lift_d1::Init_Shock(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b3c50u); nb::Init_Shock(); }
@@ -4385,7 +4456,7 @@ void lift_d1::Init_Player(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c,
 void Init_Player_0x1b3d48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::Init_Player(m, c, r); }
 void lift_d1::Init_Controler(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b3d88u); nb::Init_Controler(e.i(4)); }
 void Init_Controler_0x1b3d88(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::Init_Controler(m, c, r); }
-void lift_d1::Shock_Request(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b3d98u); e.si(2, nb::Shock_Request(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
+void lift_d1::Shock_Request(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b3d98u); e.si(2, nb::Shock_Request(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29))); }
 void Shock_Request_0x1b3d98(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::Shock_Request(m, c, r); }
 void lift_d1::Shock_Decode(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b3e38u); nb::Shock_Decode(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
 void Shock_Decode_0x1b3e38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::Shock_Decode(m, c, r); }
@@ -4451,6 +4522,4 @@ void lift_d1::kernel_sub_001B6A00(uint8_t *, R5900Context *c, PS2Runtime *) { En
 void kernel_sub_001B6A00_0x1b6a00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001B6A00(m, c, r); }
 void isysGetUndefModuleObjNum_0x1b6a28(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b6a28u); float r1; e.si(2, nb::isysGetUndefModuleObjNum(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void isysGetSymdefModuleObjNum_0x1b6a98(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b6a98u); float r1; e.si(2, nb::isysGetSymdefModuleObjNum(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
-void lift_d1::kernel_sub_001B6B08(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1b6b08u); nb::kernel_sub_001B6B08(e.i(4), e.i(5), e.i(6), e.i(29)); }
-void kernel_sub_001B6B08_0x1b6b08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001B6B08(m, c, r); }
 #endif

@@ -8147,20 +8147,20 @@ inline void AI_GetVelocity3() {}
 // AI_GetPosition3 (0x13d46d8)
 inline float AI_GetPosition3(float x1, float x2, float x3, float x4, float x5, float x6)
 {
-    const float x7 = fin(x6);
-    const float x8 = x7 * x7;
-    const float x9 = x8 * x7;
-    return fin(x4) + fdiv(fin(x1) * (x9 * x7), 12.0f) + fdiv(fin(x2) * x9, 6.0f) + fin(x3) * 0.5f * x8 + fin(x5) * x7;
+    const float x7 = xmul(x6, x6);
+    const float x8 = xmul(x7, x6);
+    return xadd(xadd(xadd(xadd(x4, fdiv(xmul(x1, xmul(x8, x6)), 12.0f)), fdiv(xmul(x2, x8), 6.0f)), xmul(xmul(x3, 0.5f), x7)), xmul(x5, x6));
 }
 
 // AI_GetAreaDistScale2 (0x13d4d08)
 inline float AI_GetAreaDistScale2(float x1, float x2)
 {
-    const float x3 = fin(x1);
-    if (x3 < fin(x2))
-        return fdiv(fin(x1), x3);
-    x1 = x2;
-    return fdiv(fin(x1), x3);
+    if (xlt(x1, x2))
+    {
+        x2 = x1;
+        return fdiv(fin(x2), fin(x1));
+    }
+    return fdiv(fin(x2), fin(x1));
 }
 
 // AI_GetNegaVector (0x13d5300)
