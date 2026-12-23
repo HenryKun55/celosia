@@ -7805,6 +7805,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_HIDE_HEADER": {
+  "nb52d": "deleted in round NB52 (fork D): modelDispHook's debugging skip of one header gone (also out of hookjobs' debugging list)",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -7946,6 +7947,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_HOOK_LEAN": {
+  "nb52d": "deleted in round NB52 (fork D): round 32's lean hook is the only path (the =0 round-31 path gone: the per-word matrix / camera / projection / lights reads, readPalette through the VU picture, the hook's second part walk; g_hookLean gone)",
   "class": "A",
   "default_now": "on (from comment)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -7979,6 +7981,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_HOOK_LEAN_STATS": {
+  "nb52d": "deleted in round NB52 (fork D): the [hook-lean] counters and line gone (LeanStats, leanStatsOn, the prefetch queue's counts)",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -10039,6 +10042,7 @@
   "role": "sub-knob"
  },
  "SOTC_MDS_LANE_VERIFY": {
+  "nb52d": "deleted in round NB52 (fork D): round 61's lane verify gone (the old code run at the hook beside the lane, Snap / snap / unsnap, the CLIP record checks, the [mdslane] verify line)",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -10687,6 +10691,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_NATIVE_LOG": {
+  "nb52d": "round NB52 (fork D): its [native-hidden] line in modelDispHook gone (the other readers stay)",
   "nb51a": "no longer read by glEndHook / screenBlurHook / zFogHook / endFrame since round NB51 (fork A) ([gl] / [sblur] / [native-fog] / [native-vfog] / [bossfx] / [dof] / [bloomcol] / [native-frame] / [layerfog] lines gone); still read elsewhere",
   "class": "D",
   "default_now": "off",
@@ -10968,6 +10973,7 @@
   "console": "n/a"
  },
  "SOTC_NATIVE_SKIP": {
+  "nb52d": "deleted in round NB52 (fork D): modelDispHook's debugging skip gone (and dt1's g_skipEnv); a model with no header (0) still returns at that point, as the unset switch's value did",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
