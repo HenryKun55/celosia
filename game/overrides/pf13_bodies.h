@@ -125,7 +125,7 @@ namespace pf13::d
 
     // ---- isysGroupForNext (0x1c76d0; slot: decomp_group::groupForNextSw -> groupForNextD1) -------------------------------
     // groupNextCore (the chain's next entry not being deleted whose object is not flagged; the current object's walk count
-    // down, the next one's up); the registers groupForNextD1 writes: v1, a0, a1, a2 = the entries' base, a3, v0.
+    // down, the next one's up); v0 the register written (round MG11: as isys_core::forNext, the slot's body since NB50).
     // The check's windows: the two walk counts (the walk made read-only first, as the core makes it).
     inline void groupNextWindows(Windows &w, uint32_t entry)
     {
@@ -172,11 +172,9 @@ namespace pf13::d
                 decomp_group::NextRegs r;
                 if (!d1::on() || !decomp_group::groupNextAt(g_ps2gmRdram, a0, r))
                     return false;
-                SET_GPR_S32(c, 3, static_cast<int32_t>(r.v1));
-                SET_GPR_S32(c, 4, static_cast<int32_t>(r.a0));
-                SET_GPR_S32(c, 5, static_cast<int32_t>(r.a1));
-                SET_GPR_S32(c, 6, static_cast<int32_t>(0x0021B900u));
-                SET_GPR_S32(c, 7, static_cast<int32_t>(r.a3));
+                // (round MG11: v0 only, as the slot's body isys_core::forNext writes since NB50: tools/nb_abi.py OUT is v0 for
+                // isysGroupForNext, no caller reads v1 / a0-a3. The old v1 / a0-a3 / a2 writes made the PF13 check report every
+                // compare as differing (gpr 3) after NB50.)
                 SET_GPR_S32(c, 2, static_cast<int32_t>(r.v0));
                 c->pc = k.back;
                 return true;
