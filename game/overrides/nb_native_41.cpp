@@ -2568,7 +2568,7 @@ int32_t nico_player_avoid_ControlRootY(gptr<S7998> p1, uint32_t sp, float &r_f0)
     at<float>(fr + 4) = at<float>(p2 + 68);
     at<float>(fr + 20) = xadd(at<float>(p3 + 52), 0.14999999f);
     vu.hset(2, q1.hi);
-    const int32_t n1 = slot::ClipCollisionFinderCallBack(fr + 32, fr, fr + 16, p2 + 3616, g::a_01374f08, 0, slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x13cd3bcu);
+    const int32_t n1 = slot::ClipCollisionFinderCallBack__pff00000000c00(fr + 32, fr, fr + 16, p2 + 3616, g::a_01374f08, 0, fr, xd, nd, 0x13cd3bcu);
     float x1 = at<float>(fr + 20);
     if (n1 == 0)
     {
@@ -2644,7 +2644,7 @@ void player_updateSlipEffect(int32_t n1, gptr<S7999> p1, uint32_t sp)
                 }
                 else
                 {
-                    slot::isysRequestDeleteObj(p1->p_0000, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x13cd528u);
+                    slot::isysRequestDeleteObj__pff00000000fe0(p1->p_0000, fr, xd, nd, 0x13cd528u);
                     w1 = vu.hget(2);
                     p1->p_0000 = 0;
                     n8 = 1;
@@ -4280,7 +4280,7 @@ L_13cf884:;
             if (n3 != 0)
             {
                 p7 = slot::GetCharacterClass(p1, xd, nd, 0x13cf894u);
-                slot::ExecCharaGeometry(p1, g::a_014659c0, slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x13cf8a8u);
+                slot::ExecCharaGeometry__pfe00000000e00(p1, g::a_014659c0, fr, xd, nd, 0x13cf8a8u);
                 p8 = slot::GetLayoutClass(p1, fr, xd, nd, 0x13cf8b0u);
                 n7 = slot::StageManagerCheckAreaExist(at<int32_t>(p8 + 308), xd, nd, 0x13cf8b8u);
                 at<int8_t>(p7 + 1337) = n7;
@@ -4486,7 +4486,7 @@ void gamecore_sub_013D04B8(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32
     }
     if (n8 == 0)
         return;
-    slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 32, xd, nd, 0x0u);
+    slot::isysGroupForExit__pfc0(n8, 0, fr + 32, xd, nd, 0x0u);
 }
 
 // st_boss_dead (0x13d0548)
@@ -4542,7 +4542,7 @@ void st_boss_dead(int32_t n1, uint32_t sp)
         if (n8 != 0)
         {
             slot::stagemanager_loadstagecore(g::a_001e0c88, n8, at<uint8_t>(p1 + 81), 0, n9, n10, fr, xd, nd, 0x13d06acu);
-            n11 = slot::SCRGetFirstObj(g::a_01465908, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13d06b4u);
+            n11 = slot::SCRGetFirstObj__pfc0(g::a_01465908, fr, xd, nd, 0x13d06b4u);
             n12 = slot::GetAnimationClass(n11, fr, xd, nd, 0x13d06c0u);
             n13 = at<int32_t>(p1 + 52);
             n14 = n13 & 0x3ffffu;
@@ -5267,7 +5267,7 @@ void nico_shamanStart(uint32_t sp)
     uint32_t nd{};
     float xd{};
     const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x13d13c8u);
-    const int32_t n2 = slot::iosCreatePartition(g::a_001e0c88, 15603, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13d13dcu);
+    const int32_t n2 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 15603, fr, xd, nd, 0x13d13dcu);
     const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x13d13e8u);
     at<int32_t>(p1 + 4604) = n2;
     tick(8);

@@ -1063,13 +1063,13 @@ int32_t gamecore_sub_0133A048(gptr<S1105> p1, uint32_t sp, float &r_f0)
     vu.hset(2, w1);
     slot::glEnable(3, xd, nd, 0x133a1f0u);
     slot::glLoadMatrixf(g::a_001e0f00, fr, xd, nd, 0x133a1fcu);
-    slot::iosDlPushLayer(0x17ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x133a204u);
+    slot::iosDlPushLayer__pff00000000f00(0x17ull, fr, xd, nd, 0x133a204u);
     tick(8);
     glBegin(1, fr, xd);
     slot::glVertex3fv(at<int32_t>(p2 + 308), fr, xd, nd, 0x133a214u);
     slot::glVertex3fv(fr + 80, fr, xd, nd, 0x133a21cu);
     slot::glEnd(fr, xd, nd, 0x133a224u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x133a22cu);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x133a22cu);
     slot::ForceUnparentLayoutObj(p1, fr, xd, nd, 0x133a234u);
     slot::StabilizeToYRotQuaternion(at<int32_t>(p2 + 316), fr, xd, nd, 0x133a23cu);
     tick(8);
@@ -1309,7 +1309,7 @@ L_133a7c0:;
     at<float>(fr + 28) = x33;
     n7 = at<int32_t>(p2 + 316);
     slot::ForceUnparentLayoutObj(p1, fr, xd, nd, 0x133a83cu);
-    slot::CallLayoutObjDebugResetFunc(p1, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x133a844u);
+    slot::CallLayoutObjDebugResetFunc__pff00000000fe0(p1, fr, xd, nd, 0x133a844u);
     tick(8);
     ResetCharacterObj(p1, fr);
     p5 = slot::GetLayoutClass(p1, fr, xd, nd, 0x133a854u);
@@ -1566,7 +1566,7 @@ int32_t gamecore_sub_0133AD68(int32_t n1, uint32_t sp)
     const float x9 = at<float>(fr + 68);
     const float x10 = at<float>(fr + 72);
     slot::kprintfContext(fr, g::a_01467480, asbits((double)(fin(x8) * 57.295776f)), asbits((double)-(fin(x9) * 57.295776f)), asbits((double)(fin(x10) * 57.295776f)), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x133af64u);
-    const int32_t n2 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x133af6cu);
+    const int32_t n2 = slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x133af6cu);
     return n2;
 }
 
@@ -1592,13 +1592,13 @@ int32_t gamecore_sub_0133AFA0(int32_t n1, uint32_t sp)
         }
         if (fin(g::f32_014657b8) - fin(g::f32_01465420) < 3.0f)
         {
-            slot::iosDlPushLayer(0x1eull, 0x1460000ull, slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x133b064u);
+            slot::iosDlPushLayer__pff00000000e00(0x1eull, 0x1460000ull, fr, xd, nd, 0x133b064u);
             tick(8);
             n4 = getDrawScreenHeight();
             tick(8);
             iosInitKPrintfContext(fr + 16, 0, 1, 0.0f, (float)(0 - n4) * 0.5f + 8.0f, 1.0f, 1.0f, 1.0f, 1.0f);
             slot::kprintfContext(fr + 16, g::a_01467500, sx64(at<int32_t>((g::i32_0146540c << 2) + 21386280)), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x133b0dcu);
-            slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x133b0e4u);
+            slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x133b0e4u);
         }
         n2 = at<int32_t>(g::a_0146540c);
         if (n2 == 0)
@@ -1686,7 +1686,7 @@ L_133b3ac:;
             n20 = at<int32_t>(p2 + 312);
             at<int32_t>(fr) = 0;
             slot::GetCollisionDBCallBack(fr + 80, n18 + (n17 << 2), n19, n20, 0, 0, 0, g::a_013417b8, x9, fr, xd, nd, 0x133b40cu);
-            slot::DebugDispCollisionFinder(fr + 80, 0, 0, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x133b41cu);
+            slot::DebugDispCollisionFinder__pff00000000f80(fr + 80, 0, 0, fr, xd, nd, 0x133b41cu);
             n2 = slot::FlushCollisionFinder(fr + 80, fr, xd, nd, 0x133b424u);
         }
         else
@@ -2111,7 +2111,7 @@ int32_t gamecore_sub_0133BB48(gptr<S6435> p1, uint32_t sp, float &r_f0)
             slot::iosDlPushLayer(0x18ull, sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x133bc44u);
             slot::glEnable(3, xd, nd, 0x133bc4cu);
             slot::kprintfContextCentering(fr, g::a_01467518, asbits((double)x1), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x133bc64u);
-            n3 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x133bc6cu);
+            n3 = slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x133bc6cu);
         }
         x10 = g::f32_014657d0;
         if (fin(x10) != 0.0f)
@@ -2267,7 +2267,7 @@ int32_t DebugPrintf3D_Context(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, 
     uint32_t nd{};
     slot::vsprintf(fr, n2, fr + 304, fr, xd, nd, 0x133c154u);
     float x9{};
-    const int32_t n3 = slot::kprintfContextCentering(n1, fr, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x9, nd, 0x133c160u);
+    const int32_t n3 = slot::kprintfContextCentering__pff00000000fc0(n1, fr, fr, x9, nd, 0x133c160u);
     r_f0 = x9;
     return n3;
 }
@@ -2301,7 +2301,7 @@ int32_t DebugPrintf3D(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, uint64_t
     float xd{};
     uint32_t nd{};
     slot::vsprintf(fr + 64, n2, fr + 384, fr, xd, nd, 0x133c20cu);
-    n3 = slot::kprintfContextCentering(fr, fr + 64, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x9, nd, 0x133c218u);
+    n3 = slot::kprintfContextCentering__pff00000000fc0(fr, fr + 64, fr, x9, nd, 0x133c218u);
     r_f0 = x9;
     return n3;
 }
@@ -2321,7 +2321,7 @@ void disphalfarc(gptr<S1105> p1, float x1, float x2, uint32_t sp)
     lib::memset(fr, 0, 16);
     at<float>(fr + 12) = 1.0f;
     slot::iosGetSinCosf(fr + 16, x1, xd, nd, 0x133c2b8u);
-    slot::iosDlPushLayer(0x17ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x133c2c0u);
+    slot::iosDlPushLayer__pff00000000f00(0x17ull, fr, xd, nd, 0x133c2c0u);
     glBegin(8, fr, xd);
     glBlendFunc(5, 6);
     slot::glEnd(fr, xd, nd, 0x133c2dcu);
@@ -2396,7 +2396,7 @@ L_133c37c:;
     at<float>(fr + 8) = fin(x18) * x3;
     slot::glVertex3fv(fr, fr, xd, nd, 0x133c4ccu);
     slot::glEnd(fr, xd, nd, 0x133c4d4u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x133c4dcu);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x133c4dcu);
 }
 
 // disphalfarcpillar (0x133c508)
@@ -2418,7 +2418,7 @@ int32_t disphalfarcpillar(gptr<S1105> p1, gptr<S1105> p2, float x1, float x2, fl
     lib::memset(fr + 16, 0, 16);
     at<float>(fr + 28) = 1.0f;
     slot::iosGetSinCosf(fr + 32, x1, xd, nd, 0x133c5d0u);
-    slot::iosDlPushLayer(0x17ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x133c5d8u);
+    slot::iosDlPushLayer__pff00000000f00(0x17ull, fr, xd, nd, 0x133c5d8u);
     glBegin(8, fr, xd);
     glBlendFunc(5, 6);
     slot::glEnd(fr, xd, nd, 0x133c5f4u);
@@ -2647,7 +2647,7 @@ L_133ca04:;
         glVertex3f(x71, at<float>(fr), x19, at<float>(fr + 8), fr);
         slot::glEnd(fr, xd, nd, 0x133cb98u);
     }
-    n1 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x72, nd, 0x133cba0u);
+    n1 = slot::iosDlPopLayer__pff00000000fe0(fr, x72, nd, 0x133cba0u);
     r_f0 = x72;
     return n1;
 }
@@ -3110,7 +3110,7 @@ int32_t gamecore_sub_0133EDA8(uint32_t sp, float &r_f0)
         iosInitKPrintfContext(fr, 0, 0, 1e+02f, -1.2e+02f, 1.0f, 0.5f, 0.0f, 1.0f);
         slot::kprintfContext(fr, g::a_01467a68, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x133ee2cu);
     }
-    int32_t n2 = slot::isysGroupForFirst(g::a_01465908, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x133ee40u);
+    int32_t n2 = slot::isysGroupForFirst__pfc0(g::a_01465908, 0, fr, xd, nd, 0x133ee40u);
     int32_t n3{}, n4{};
     if (n2 == 0)
     {
@@ -3135,11 +3135,11 @@ int32_t gamecore_sub_0133EDA8(uint32_t sp, float &r_f0)
         }
     }
     if (n3 != 0)
-        slot::isysGroupForExit(n3, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x133ee70u);
+        slot::isysGroupForExit__pfc0(n3, 0, fr, xd, nd, 0x133ee70u);
     if (g::i32_01465594 >= n4)
         g::i32_01465594 = 0;
     float x1{};
-    int32_t n7 = slot::isysGroupForFirst(g::a_01465908, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x133ee94u);
+    int32_t n7 = slot::isysGroupForFirst__pfc0(g::a_01465908, 0, fr, x1, nd, 0x133ee94u);
     int32_t n8{}, n9{};
     if (n7 == 0)
     {
@@ -3176,7 +3176,7 @@ int32_t gamecore_sub_0133EDA8(uint32_t sp, float &r_f0)
         r_f0 = x1;
         return n9;
     }
-    slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x133ef38u);
+    slot::isysGroupForExit__pfc0(n8, 0, fr, x1, nd, 0x133ef38u);
     r_f0 = x1;
     return n9;
 }
@@ -3198,7 +3198,7 @@ float gamecore_sub_0133EF68(gptr<S1105> p1, int32_t n1, uint32_t sp)
     vu.hset(2, q1.hi);
     float xd{};
     slot::ForceUnparentLayoutObj(p1, fr, xd, nd, 0x133efc0u);
-    slot::CallLayoutObjDebugResetFunc(p1, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x133efc8u);
+    slot::CallLayoutObjDebugResetFunc__pff00000000fe0(p1, fr, xd, nd, 0x133efc8u);
     tick(8);
     ResetCharacterObj(p1, fr);
     const uint32_t p3 = slot::GetLayoutClass(p1, fr, xd, nd, 0x133efd8u);
@@ -3254,7 +3254,7 @@ float gamecore_sub_0133F0E0(uint32_t sp)
     tick(8);
     n1 = get_main_cameraman();
     n2 = slot::get_cur_camera_target(n1, xd, nd, 0x133f118u);
-    slot::iosDlPushLayer(0x1dull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x133f124u);
+    slot::iosDlPushLayer__pff00000000f00(0x1dull, fr, xd, nd, 0x133f124u);
     tick(8);
     iosInitKPrintfContext(fr, 0, 0, -2.5e+02f, -2e+02f, 1.0f, 1.0f, 1.0f, 1.0f);
     if ((uint32_t)(g::i32_014653f8 - 1) < 2u)
@@ -3421,7 +3421,7 @@ L_133f64c:;
             if (3 == 0)
                 trap(0x133f710u);
             at<int32_t>(g::a_01465590) = (at<int32_t>(g::a_01465590) + 1) % 3;
-            n13 = slot::isysGroupForFirst(g::a_01465908, 0, 3, g::a_01465590, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x133f73cu);
+            n13 = slot::isysGroupForFirst__pf00(g::a_01465908, 0, 3, g::a_01465590, fr, xd, nd, 0x133f73cu);
             if (n13 == 0)
                 n14 = 0;
             else
@@ -3441,7 +3441,7 @@ L_133f64c:;
             }
             if (n14 != 0)
             {
-                slot::isysGroupForExit(n14, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x133f788u);
+                slot::isysGroupForExit__pfc0(n14, 0, fr, xd, nd, 0x133f788u);
                 goto L_133f794;
             }
         }
@@ -3480,7 +3480,7 @@ int32_t DebugSetHorsePositionWithTargetOfs(int32_t n1, int32_t n2, uint32_t sp, 
     at<float>(fr + 8) = vuadd(fin(x2), fin(x5));
     at<float>(fr + 12) = x3;
     float x6{};
-    int32_t n3 = slot::isysGroupForFirst(g::a_01465904, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x6, nd, 0x133f850u);
+    int32_t n3 = slot::isysGroupForFirst__pfc0(g::a_01465904, 0, fr, x6, nd, 0x133f850u);
     uint64_t w1 = vu.hget(2);
     uint64_t w2 = vu.hget(3);
     int32_t n4{}, n5{};
@@ -3498,7 +3498,7 @@ int32_t DebugSetHorsePositionWithTargetOfs(int32_t n1, int32_t n2, uint32_t sp, 
             vu.hset(2, w1);
             vu.hset(3, w2);
             slot::ForceUnparentLayoutObj(n4, fr, xd, nd, 0x133f878u);
-            slot::CallLayoutObjDebugResetFunc(n4, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x133f880u);
+            slot::CallLayoutObjDebugResetFunc__pff00000000fe0(n4, fr, xd, nd, 0x133f880u);
             tick(8);
             ResetCharacterObj(n4, fr);
             w1 = vu.hget(2);
@@ -3551,7 +3551,7 @@ int32_t DebugSetHorsePositionWithTargetOfs(int32_t n1, int32_t n2, uint32_t sp, 
         r_f0 = x6;
         return n5;
     }
-    n5 = slot::isysGroupForExit(n4, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x6, nd, 0x133f970u);
+    n5 = slot::isysGroupForExit__pfc0(n4, 0, fr, x6, nd, 0x133f970u);
     r_f0 = x6;
     return n5;
 }
@@ -4085,7 +4085,7 @@ void gamecore_sub_0133F998(uint32_t sp)
                 tick(8);
                 glZOffset(1.0f);
                 slot::glLoadMatrixf(g::a_001e0f00, fr, xd, nd, 0x133ffc0u);
-                slot::iosDlPushLayer(0x17ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x133ffc8u);
+                slot::iosDlPushLayer__pff00000000f00(0x17ull, fr, xd, nd, 0x133ffc8u);
                 tick(8);
                 glBegin(8, fr, xd);
                 tick(8);
@@ -4456,7 +4456,7 @@ void gamecore_sub_0133F998(uint32_t sp)
                         break;
                     n10 += 1;
                 }
-                slot::iosDlPopLayer(slot::reg(5), slot::reg(6), 0x1460000ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x13402ccu);
+                slot::iosDlPopLayer__pff00000000f60(0x1460000ull, fr, xd, nd, 0x13402ccu);
                 w10 = vu.hget(2);
                 w11 = vu.hget(8);
                 w12 = vu.hget(9);
@@ -4821,7 +4821,7 @@ int32_t setFreezeBossFlag(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_
         return n7;
     }
     float x2{};
-    const int32_t n10 = slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 32, x2, nd, 0x0u);
+    const int32_t n10 = slot::isysGroupForExit__pfc0(n8, 0, fr + 32, x2, nd, 0x0u);
     r_f0 = x2;
     return n10;
 }
@@ -4959,8 +4959,8 @@ int32_t GAMEUTIL_get_boss_interest_position(gptr<S2687> p1, int32_t n1, int32_t 
         n10 = n9;
     }
     if (n9 != 0)
-        slot::isysGroupForExit(n9, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1341f48u);
-    n11 = slot::isysGroupForFirst(g::a_01465900, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1341f58u);
+        slot::isysGroupForExit__pfc0(n9, 0, fr, xd, nd, 0x1341f48u);
+    n11 = slot::isysGroupForFirst__pfc0(g::a_01465900, 0, fr, xd, nd, 0x1341f58u);
     w1 = vu.hget(3);
     if (n11 == 0)
     {
@@ -4974,7 +4974,7 @@ int32_t GAMEUTIL_get_boss_interest_position(gptr<S2687> p1, int32_t n1, int32_t 
     }
     if (n12 != 0)
     {
-        slot::isysGroupForExit(n12, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1341f78u);
+        slot::isysGroupForExit__pfc0(n12, 0, fr, xd, nd, 0x1341f78u);
         w1 = vu.hget(3);
     }
     tick(8);
@@ -5579,7 +5579,7 @@ int32_t GAMEUTIL_get_first_obj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, i
         r_f0 = x1;
         return n10;
     }
-    slot::isysGroupForExit(n9, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1342db8u);
+    slot::isysGroupForExit__pfc0(n9, 0, fr, x1, nd, 0x1342db8u);
     r_f0 = x1;
     return n10;
 }

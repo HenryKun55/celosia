@@ -243,14 +243,14 @@ void gamecore_sub_013650E0(uint32_t sp)
                         }
                     }
                     if (n10 != 0)
-                        slot::isysGroupForExit(n10, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13651b0u);
+                        slot::isysGroupForExit__pfc0(n10, 0, fr, xd, nd, 0x13651b0u);
                     if (n11 <= 0)
                         break;
                     slot::gamecore_sub_01362208(fr, 18759496, fr, xd, nd, 0x13651c0u);
                     slot::scrRun(fr, xd, nd, 0x13651c8u);
                 }
                 slot::gamecore_sub_01362208(fr, 18759496, fr, xd, nd, 0x13651d8u);
-                slot::gamecore_sub_013649E0(18759496, fr, g::a_013672b0, g::a_01367328, 1, slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x13651f8u);
+                slot::gamecore_sub_013649E0__pff00000000e00(18759496, fr, g::a_013672b0, g::a_01367328, 1, fr, xd, nd, 0x13651f8u);
                 tick(8);
                 gamecore_sub_01364CD8(fr + 32, 18759472, fr);
                 slot::gamecore_sub_013649E0(18759472, fr + 32, g::a_013613b8, g::a_013615a8, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x1365220u);
@@ -772,7 +772,7 @@ int32_t gamecore_sub_01366EC0(int32_t n1, int32_t n2, int32_t n3, int32_t n4, in
     uint32_t nd{};
     float xd{};
     slot::sheetMgrLoadSegmentIndex(linkhi<0x1366ec4u>() + linklo<0x1366f34u>(), n1, fr, n2, n3, n4, n5, n6, fr, xd, nd, 0x1366f44u);
-    slot::sheetMgrNopSegmentIndex(0, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1366f4cu);
+    slot::sheetMgrNopSegmentIndex__pfe0(0, fr, xd, nd, 0x1366f4cu);
     int32_t n10 = at<int32_t>(fr);
     if ((uint32_t)(n10 - 57007) >= 2u)
     {
@@ -840,7 +840,7 @@ int32_t gamecore_sub_01367090(int32_t n1, int32_t n2, int32_t n3, int32_t n4, ui
     uint32_t nd{};
     float xd{};
     slot::sheetMgrLoadSegmentIndex(n5 + linklo<0x136711cu>(), n7, fr, 1966080, n5, n2, n3, n4, fr, xd, nd, 0x136712cu);
-    slot::sheetMgrNopSegmentIndex(0, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1367134u);
+    slot::sheetMgrNopSegmentIndex__pfe0(0, fr, xd, nd, 0x1367134u);
     int32_t n10 = at<int32_t>(fr);
     if ((uint32_t)(n10 - 57007) >= 2u)
     {
@@ -949,7 +949,7 @@ int32_t gamecore_sub_013673A0(int32_t n1, int32_t n2, int32_t n3, int32_t n4, in
     uint32_t nd{};
     float xd{};
     slot::sheetMgrLoadSegmentIndex(linkhi<0x13673a4u>() + linklo<0x136741cu>(), n8, fr, n2, n3, n4, n5, n6, fr, xd, nd, 0x136742cu);
-    slot::sheetMgrNopSegmentIndex(0, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1367434u);
+    slot::sheetMgrNopSegmentIndex__pfe0(0, fr, xd, nd, 0x1367434u);
     int32_t n11 = at<int32_t>(fr);
     if ((uint32_t)(n11 - 57007) >= 2u)
     {
@@ -1289,7 +1289,7 @@ L_1367b44:;
                 }
             }
             if (n4 != 0)
-                slot::isysGroupForExit(n4, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1367b68u);
+                slot::isysGroupForExit__pfc0(n4, 0, fr, xd, nd, 0x1367b68u);
         }
         slot::scrRun(fr, xd, nd, 0x1367b70u);
     }
@@ -3524,7 +3524,7 @@ void demo_last_battle1(uint32_t sp)
     uint32_t nd{};
     float xd{};
     const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x136b410u);
-    const int32_t n2 = slot::iosCreatePartition(g::a_001e0c88, 67, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x136b424u);
+    const int32_t n2 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 67, fr, xd, nd, 0x136b424u);
     const uint32_t p1 = slot::GetScriptLayoutClass(n1, fr, xd, nd, 0x136b430u);
     at<int32_t>(p1 + 724) = n2;
     tick(8);
@@ -3571,7 +3571,7 @@ int32_t demo_bridge_setHorseBridle(int32_t n1, int32_t n2, int32_t n3, int32_t n
     uint32_t nd{};
     float xd{};
     const int32_t n7 = slot::SCRGetFirstObj(g::a_01465904, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x136b508u);
-    const int32_t n8 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x136b514u);
+    const int32_t n8 = slot::SCRGetFirstObj__pfc0(g::a_01465900, fr, xd, nd, 0x136b514u);
     float x1{};
     const int32_t n9 = nico_setHorseRidingStatusForHorseIndep(n7, n8, at<int32_t>(at<int32_t>(linked<0x136b514u, 0x136b51cu>()) + 8), g::a_01468310, at<int32_t>(at<int32_t>(linked<0x136b518u, 0x136b524u>()) + 8), g::a_01468320, sp, x1);
     r_f0 = x1;
@@ -3889,7 +3889,7 @@ L_136b7b8:;
                                     at<int32_t>(p1 + 144) = 0;
                                 else
                                 {
-                                    slot::isysRequestDeleteObj(n24, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x136baccu);
+                                    slot::isysRequestDeleteObj__pff00000000fe0(n24, fr, xd, nd, 0x136baccu);
                                     x3 = vu.get(39);
                                     at<int32_t>(p1 + 144) = 0;
                                 }
@@ -4202,7 +4202,7 @@ L_136bf44:;
                                 else
                                 {
                                     vu.hset(2, q3.hi);
-                                    slot::isysRequestDeleteObj(n53, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x136c098u);
+                                    slot::isysRequestDeleteObj__pff00000000fe0(n53, fr, xd, nd, 0x136c098u);
                                     w12 = vu.hget(2);
                                     at<int32_t>(p1 + 144) = 0;
                                 }
@@ -4301,7 +4301,7 @@ L_136c0ec:;
                                     at<int32_t>(p1 + 156) = 0;
                                     goto L_136cb5c;
                                 }
-                                slot::isysRequestDeleteObj(n60, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x136cb58u);
+                                slot::isysRequestDeleteObj__pff00000000fe0(n60, fr, xd, nd, 0x136cb58u);
                                 w1 = vu.hget(2);
                                 w2 = vu.hget(3);
                                 x1 = vu.get(31);

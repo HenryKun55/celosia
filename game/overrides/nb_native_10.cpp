@@ -2262,7 +2262,7 @@ float bgEnd(uint32_t sp)
     slot::gsReg(0x47ull, 0x5100dull, xd, nd, 0x1085228u);
     slot::gsRegEnd(fr, xd, nd, 0x1085230u);
     float x1{};
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x1, nd, 0x1085238u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, x1, nd, 0x1085238u);
     return x1;
 }
 
@@ -2563,7 +2563,7 @@ int32_t bossDeathEffectBegin(float x1, uint32_t sp)
         slot::spriteNoTexFast(0 - n54 << 3, 0 - n55 << 3, n54 << 4, n55 << 4, 0xffffffull, g::a_01186280, 0, fr, xd, nd, 0x1085df0u);
     }
     slot::gsRegEnd(fr, xd, nd, 0x1085df8u);
-    n33 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1085e00u);
+    n33 = slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1085e00u);
     return n33;
 }
 

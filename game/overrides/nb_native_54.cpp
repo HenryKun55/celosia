@@ -491,7 +491,7 @@ uint64_t SCRFuncCheckBoneColAndSendDamage(int32_t n1, gptr<S4808> p1, gptr<S4809
         n8 = 0;
     else
         n8 = p4 == g::i32_001e0ed4 ? int32_t(0) : int32_t(at<int32_t>(p4 + 12));
-    n9 = slot::SCRGetFirstObj(g::a_01465904, n4, slot::reg(7), slot::reg(8), p4, slot::reg(10), slot::reg(11), fr, x4, nd, 0x144f178u);
+    n9 = slot::SCRGetFirstObj__pd80(g::a_01465904, n4, p4, fr, x4, nd, 0x144f178u);
     w1 = vu.hget(2);
     w2 = vu.hget(3);
     p5 = at<int32_t>(fr + 180);
@@ -2928,7 +2928,7 @@ int32_t SCRFuncSetSpeedByHorseForWormCtrl(int32_t n1, int32_t n2, int32_t n3, in
         n9 = 3;
     else
     {
-        const int32_t n10 = slot::execCondition(n1, n6, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1452694u);
+        const int32_t n10 = slot::execCondition__pf800000000000(n1, n6, fr, xd, nd, 0x1452694u);
         if (n10 != 0 && fin(x1) <= x4)
         {
             tick(8);
@@ -3023,7 +3023,7 @@ int32_t SCRFuncSetDistByHorseForWormCtrl(int32_t n1, int32_t n2, int32_t n3, int
         n9 = 3;
     else
     {
-        const int32_t n10 = slot::execCondition(n1, n6, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x14528d4u);
+        const int32_t n10 = slot::execCondition__pf800000000000(n1, n6, fr, xd, nd, 0x14528d4u);
         if (n10 != 0 && fin(x1) <= x5)
         {
             const uint32_t p2 = slot::GetLayoutClass(n1, fr, xd, nd, 0x14528f0u);
@@ -3077,7 +3077,7 @@ int32_t SCRFuncSetAttainPosForEscapeToPlayer(int32_t n1, float x1, float x2, uin
     if (n2 != 0)
     {
         at<int32_t>(fr + 64) = 1;
-        n3 = slot::SCRGetFirstObj(g::a_01465908, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1452a7cu);
+        n3 = slot::SCRGetFirstObj__pfc0(g::a_01465908, fr, xd, nd, 0x1452a7cu);
         w1 = vu.hget(2);
         p4 = slot::GetLayoutClass(n3, fr, xd, nd, 0x1452a84u);
         p5 = at<int32_t>(p4 + 308);
@@ -3435,7 +3435,7 @@ void updateScriptDataSystem(gptr<S1105> p1, uint32_t sp)
     p2 = n1 + 19 & 0xfffffff0u;
     at<int32_t>(p2 + 16532) = 0;
     at<int32_t>(fr + 16) = 0;
-    n2 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1453e60u);
+    n2 = slot::SCRGetFirstObj__pfc0(g::a_01465900, fr, xd, nd, 0x1453e60u);
     at<int32_t>(p2 + 16504) = n2;
     if (n2 != 0)
     {
@@ -4340,7 +4340,7 @@ L_1455414:;
                 n124 = 0;
             if (n124 != 0)
             {
-                n125 = slot::execCondition(p1, p77 + 20, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x14554f4u);
+                n125 = slot::execCondition__pf800000000000(p1, p77 + 20, fr, xd, nd, 0x14554f4u);
                 if (n125 == 0)
                     goto L_1455508;
                 tick(8);

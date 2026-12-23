@@ -2952,7 +2952,7 @@ int32_t manager_sub_01167F88(gptr<S6380> p1, uint32_t sp)
                     n32 = at<int32_t>(p12 + 16) + (n30 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p12 + 8) + 12);
                 else
                     n32 = 0;
-                n23 = slot::SequenceKickSE(n32, fr, slot::reg(10), slot::reg(11), fr, xd, nd, 0x11681acu);
+                n23 = slot::SequenceKickSE__pc00(n32, fr, fr, xd, nd, 0x11681acu);
                 return n23;
             }
             const uint32_t n14 = at<int32_t>((uint32_t)p1 + 4);
@@ -2987,7 +2987,7 @@ int32_t manager_sub_01167F88(gptr<S6380> p1, uint32_t sp)
                     n22 = at<int32_t>(p9 + 16) + (n20 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p9 + 8) + 12);
                 else
                     n22 = 0;
-                n23 = slot::SequenceKickParticle(n22, fr, slot::reg(10), slot::reg(11), fr, xd, nd, 0x11683c4u);
+                n23 = slot::SequenceKickParticle__pc00(n22, fr, fr, xd, nd, 0x11683c4u);
                 return n23;
             }
             slot::GetGeometryPointerPosition(fr + 96, fr, fr, xd, nd, 0x11682f0u);
@@ -2999,7 +2999,7 @@ int32_t manager_sub_01167F88(gptr<S6380> p1, uint32_t sp)
                 n26 = at<int32_t>(p10 + 16) + (n24 >> 18 & 0xfffu) * at<int32_t>(at<int32_t>(p10 + 8) + 12);
             else
                 n26 = 0;
-            slot::shockRequestCalcVol(n26, fr + 96, slot::reg(8), slot::reg(10), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1168354u);
+            slot::shockRequestCalcVol__pff00000000500(n26, fr + 96, fr, xd, nd, 0x1168354u);
         }
     }
     return 0;
@@ -3187,7 +3187,7 @@ int32_t manager_sub_01168650(gptr<S6387> p1, uint32_t sp, float &r_f0)
             r_f0 = x5;
             return p5;
         }
-        slot::iosJumpRecoverPoint(g::a_01196b30, n15, 1966080, 18415616, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x5, nd, 0x116886cu);
+        slot::iosJumpRecoverPoint__pf00(g::a_01196b30, n15, 1966080, 18415616, fr, x5, nd, 0x116886cu);
         r_f0 = x5;
         return p5;
     }
@@ -3593,7 +3593,7 @@ int32_t SequenceKickWind(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_
     uint32_t nd{};
     float xd{};
     const int32_t n5 = slot::CreateSubLinkObjByGeometryPointer(n2 + 16, 8, n3, n4, fr, xd, nd, 0x1169930u);
-    const int32_t n6 = slot::boot_wind_emitter(n1, n2, g::a_01169b58, n5, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x116994cu);
+    const int32_t n6 = slot::boot_wind_emitter__pf00(n1, n2, g::a_01169b58, n5, fr, xd, nd, 0x116994cu);
     at<int32_t>(fr + 16) = n6;
     at<int32_t>(fr + 20) = n1;
     at<un64>(fr) = at<un64>(fr + 16);
@@ -3603,7 +3603,7 @@ int32_t SequenceKickWind(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_
         SetSubLinkObjDeleteFuncInfo(n5, g::a_01169b20, fr, 8);
         return n5;
     }
-    slot::isysRequestDeleteObj(n5, g::a_01169b20, fr, 8, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1169988u);
+    slot::isysRequestDeleteObj__pff00000000f00(n5, g::a_01169b20, fr, 8, fr, xd, nd, 0x1169988u);
     return 0;
 }
 
@@ -3614,7 +3614,7 @@ int32_t SequenceKickWindBox(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint
     uint32_t nd{};
     float xd{};
     const int32_t n5 = slot::CreateSubLinkObjByGeometryPointer(n2 + 16, 8, n3, n4, fr, xd, nd, 0x11699e0u);
-    const int32_t n6 = slot::boot_wind_emitter_by_box(n1, n2, g::a_01169b58, n5, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x11699fcu);
+    const int32_t n6 = slot::boot_wind_emitter_by_box__pf00(n1, n2, g::a_01169b58, n5, fr, xd, nd, 0x11699fcu);
     at<int32_t>(fr + 16) = n6;
     at<int32_t>(fr + 20) = n1;
     at<un64>(fr) = at<un64>(fr + 16);
@@ -3624,7 +3624,7 @@ int32_t SequenceKickWindBox(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint
         SetSubLinkObjDeleteFuncInfo(n5, g::a_01169b20, fr, 8);
         return n5;
     }
-    slot::isysRequestDeleteObj(n5, g::a_01169b20, fr, 8, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1169a38u);
+    slot::isysRequestDeleteObj__pff00000000f00(n5, g::a_01169b20, fr, 8, fr, xd, nd, 0x1169a38u);
     return 0;
 }
 
@@ -3636,7 +3636,7 @@ int32_t SequenceKickWindVolumeShape(int32_t n1, int32_t n2, int32_t n3, int32_t 
     float xd{};
     const int32_t n5 = slot::CreateSubLinkObjByGeometryPointer(n2 + 16, 8, n3, n4, fr, xd, nd, 0x1169a90u);
     const int32_t n6 = slot::GetGeometryPointerObject(n2 + 16, xd, nd, 0x1169a9cu);
-    const int32_t n7 = slot::boot_wind_emitter_by_judge_volume(n1, n6, g::a_01169b58, n5, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1169ab4u);
+    const int32_t n7 = slot::boot_wind_emitter_by_judge_volume__pf00(n1, n6, g::a_01169b58, n5, fr, xd, nd, 0x1169ab4u);
     at<int32_t>(fr + 16) = n7;
     at<int32_t>(fr + 20) = n1;
     at<un64>(fr) = at<un64>(fr + 16);
@@ -3646,7 +3646,7 @@ int32_t SequenceKickWindVolumeShape(int32_t n1, int32_t n2, int32_t n3, int32_t 
         SetSubLinkObjDeleteFuncInfo(n5, g::a_01169b20, fr, 8);
         return n5;
     }
-    slot::isysRequestDeleteObj(n5, g::a_01169b20, fr, 8, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1169af0u);
+    slot::isysRequestDeleteObj__pff00000000f00(n5, g::a_01169b20, fr, 8, fr, xd, nd, 0x1169af0u);
     return 0;
 }
 

@@ -136,9 +136,9 @@ float FinishDemoCameraOrient(uint32_t p1, int32_t n1, int32_t n2, int32_t n3, in
         }
     }
     if (n8 != 0)
-        slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x134b234u);
+        slot::isysGroupForExit__pfc0(n8, 0, fr, xd, nd, 0x134b234u);
     float x1{};
-    slot::isysRequestDeleteObj(at<int32_t>(p1 + 40), slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr + 32, x1, nd, 0x0u);
+    slot::isysRequestDeleteObj__pff00000000fe0(at<int32_t>(p1 + 40), fr + 32, x1, nd, 0x0u);
     return x1;
 }
 
@@ -663,7 +663,7 @@ void gamecore_sub_0134C710(int32_t n1, uint32_t sp)
     uint32_t nd{};
     float xd{};
     const int32_t n5 = slot::stagemanager_getStageNumberWithStageDataStrptr(n4 + (n1 << 2), xd, nd, 0x134c794u);
-    slot::stagemanager_loadstagecore(g::a_001e0c88, n5, 45, 1, slot::reg(10), slot::reg(11), fr, xd, nd, 0x134c7b0u);
+    slot::stagemanager_loadstagecore__pc00(g::a_001e0c88, n5, 45, 1, fr, xd, nd, 0x134c7b0u);
     tick(8);
     stagemanager_unloadstagecore(at<int32_t>(p1 + 4), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
     at<int32_t>(p1 + 4) = n5;
@@ -858,7 +858,7 @@ void st_endingflow(uint32_t sp)
     tick(8);
     n2 = gStatGetHorseDemoStageIndex();
     slot::stagemanager_loadstagecore(g::a_001e0c88, n2, 45, 0, 0, 0, fr, xd, nd, 0x134cc6cu);
-    slot::stagemanager_loadstagecore(g::a_001e0c88, 7, 0, 0, slot::reg(10), slot::reg(11), fr, xd, nd, 0x134cc80u);
+    slot::stagemanager_loadstagecore__pc00(g::a_001e0c88, 7, 0, 0, fr, xd, nd, 0x134cc80u);
     tick(8);
     gameflowSheetMgrAllReqWait(fr);
     tick(8);
@@ -1054,7 +1054,7 @@ void st_endingflow(uint32_t sp)
     tick(8);
     n10 = gStatGetHorseDemoStageIndex();
     slot::stagemanager_loadstagecore(g::a_001e0c88, n10, 45, 0, 0, 0, fr, xd, nd, 0x134cfc4u);
-    slot::stagemanager_loadstagecore(g::a_001e0c88, 8, 0, 0, slot::reg(10), slot::reg(11), fr, xd, nd, 0x134cfd8u);
+    slot::stagemanager_loadstagecore__pc00(g::a_001e0c88, 8, 0, 0, fr, xd, nd, 0x134cfd8u);
     x10 = vu.get(31);
     w8 = vu.hget(2);
     for (;;)
@@ -1336,7 +1336,7 @@ L_134d2c0:;
     tick(8);
     n28 = gStatGetHorseDemoStageIndex();
     slot::stagemanager_loadstagecore(g::a_001e0c88, n28, 45, 0, 0, 0, fr, xd, nd, 0x134d51cu);
-    slot::stagemanager_loadstagecore(g::a_001e0c88, 9, 0, 0, slot::reg(10), slot::reg(11), fr, xd, nd, 0x134d530u);
+    slot::stagemanager_loadstagecore__pc00(g::a_001e0c88, 9, 0, 0, fr, xd, nd, 0x134d530u);
     x33 = vu.get(31);
     w17 = vu.hget(2);
     n29 = g::i32_01465b54 | 1;
@@ -1548,7 +1548,7 @@ void gamecore_sub_0134D9D8(uint32_t sp)
     for (;;)
     {
         tick(32);
-        const int32_t n2 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x134da08u);
+        const int32_t n2 = slot::SCRGetFirstObj__pfc0(g::a_01465900, fr, xd, nd, 0x134da08u);
         if (n2 != 0)
         {
             tick(8);

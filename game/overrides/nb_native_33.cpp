@@ -448,7 +448,7 @@ int32_t gamecore_sub_0136D4B0(gptr<S7386> p1, uint32_t sp)
     int32_t n1 = p1->i16_00aa;
     if (n1 == 0)
         return n1;
-    slot::iosDlPushLayer(0x12ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x136d4fcu);
+    slot::iosDlPushLayer__pff00000000f00(0x12ull, fr, xd, nd, 0x136d4fcu);
     uint64_t w1 = vu.hget(2);
     slot::modelResetSurface(18, xd, nd, 0x136d504u);
     if (p1->i32_0048 == 5)
@@ -732,7 +732,7 @@ int32_t gamecore_sub_0136D4B0(gptr<S7386> p1, uint32_t sp)
     const float x122 = glVertex3f(x121, -0.01f, 0.0f, at<float>(fr + 296), fr);
     glVertex3f(x122, 0.01f, 0.0f, at<float>(fr + 296), fr);
     slot::glEnd(fr, xd, nd, 0x136d908u);
-    n1 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x136d910u);
+    n1 = slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x136d910u);
     p1->i16_00aa = 0;
     return n1;
 }
@@ -747,7 +747,7 @@ void gamecore_sub_0136D940(gptr<S1722> p1, int32_t n1, uint32_t sp)
     slot::GetGeometryPointerPosition(fr + 80, n1, fr, xd, nd, 0x136d978u);
     n2 = p1->p_0094;
     p1->f32_00b4 = at<float>(fr + 84);
-    slot::SetLayoutObjAccessSwitchThisObjOnly(n2, 1, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x136d990u);
+    slot::SetLayoutObjAccessSwitchThisObjOnly__pfc0(n2, 1, fr, xd, nd, 0x136d990u);
     tick(8);
     SetGeometryPointerNodePosState(fr + 16, p1->p_0094, 0, g::a_001e0f40, g::a_001e0fd0);
     tick(8);
@@ -765,7 +765,7 @@ void gamecore_sub_0136D940(gptr<S1722> p1, int32_t n1, uint32_t sp)
             p1->p_0090 = 0;
             goto L_136da18;
         }
-        slot::isysRequestDeleteObj(n4, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x136da14u);
+        slot::isysRequestDeleteObj__pff00000000fe0(n4, fr, xd, nd, 0x136da14u);
     }
     p1->p_0090 = 0;
 L_136da18:;
@@ -919,7 +919,7 @@ void gamecore_sub_0136DA78(gptr<S7387> p1, uint32_t sp)
         n7 = p1->p_0094;
         if (p1->i32_009c != 0)
         {
-            slot::SetLayoutObjAccessSwitchThisObjOnly(n7, 1, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x136dad4u);
+            slot::SetLayoutObjAccessSwitchThisObjOnly__pfc0(n7, 1, fr, xd, nd, 0x136dad4u);
             n8 = p1->p_0090;
             if (n8 == 0)
                 p1->p_0090 = 0;
@@ -927,7 +927,7 @@ void gamecore_sub_0136DA78(gptr<S7387> p1, uint32_t sp)
                 p1->p_0090 = 0;
             else
             {
-                slot::isysRequestDeleteObj(n8, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x136daf4u);
+                slot::isysRequestDeleteObj__pff00000000fe0(n8, fr, xd, nd, 0x136daf4u);
                 p1->p_0090 = 0;
             }
             p1->i32_009c = 0;
@@ -2505,7 +2505,7 @@ L_136fc9c:;
         slot::scrRun(fr, xd, nd, 0x136fcd0u);
     } while (n4 != 0);
     at<int32_t>(at<int32_t>(fr + 8)) = g::i32_014664cc;
-    slot::ScrSpriteParamEnd(fr, 1, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x8, nd, 0x136fcf4u);
+    slot::ScrSpriteParamEnd__pff00000000f80(fr, 1, fr, x8, nd, 0x136fcf4u);
     g::i32_011e5db8 = 0;
     g::i32_014664c4 = 0;
     r_f0 = x8;
@@ -2607,7 +2607,7 @@ L_136fee8:;
             break;
         n5 = g::i32_014664d8;
     }
-    n14 = slot::ScrSpriteParamEnd(fr, 1, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x9, nd, 0x136ff28u);
+    n14 = slot::ScrSpriteParamEnd__pff00000000f80(fr, 1, fr, x9, nd, 0x136ff28u);
     r_f0 = x9;
     return n14;
 }
@@ -3181,7 +3181,7 @@ uint64_t gamecore_sub_01371868(gptr<S7426> p1, int32_t n1, int32_t n2, gptr<S742
                 break;
             if (at<int32_t>(fr + 196) == 0)
             {
-                n10 = slot::ClipCollisionFinderCallBack(fr + 64, fr + 176, fr + 144, n4, g::a_01374f08, 0, 0, g::a_01374f08, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1371a48u);
+                n10 = slot::ClipCollisionFinderCallBack__pff00000000000(fr + 64, fr + 176, fr + 144, n4, g::a_01374f08, 0, 0, g::a_01374f08, fr, xd, nd, 0x1371a48u);
                 w1 = vu.hget(2);
                 if (n10 != 0)
                 {
@@ -5948,7 +5948,7 @@ uint32_t SCRCharaInitBossWork(int32_t n1, int32_t n2, uint32_t sp, float &r_f0)
     float xd{};
     const int32_t n3 = slot::getGameHardMode(xd, nd, 0x1376878u);
     at<int32_t>(fr) = n3;
-    const uint32_t p1 = slot::iosMallocAlign(n1, 240, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x137688cu);
+    const uint32_t p1 = slot::iosMallocAlign__pf80(n1, 240, 16, fr, xd, nd, 0x137688cu);
     uint32_t p2 = 18767440;
     uint32_t p3 = p1;
     for (;;)
@@ -7069,7 +7069,7 @@ int32_t chkBossTrigTurnOff(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32
                 p2 += 88;
                 n11 += 1;
             }
-            n12 = slot::execCondition(n8, p2 + 84, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x1, nd, 0x1378ac0u);
+            n12 = slot::execCondition__pf800000000000(n8, p2 + 84, fr, x1, nd, 0x1378ac0u);
             r_f0 = x1;
             return n12;
         }
@@ -7772,7 +7772,7 @@ void nico_cerberusEye(uint32_t sp)
     float xd{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{}, x22{}, x23{}, x24{}, x25{}, x26{}, x27{}, x28{}, x29{}, x30{}, x31{}, x32{}, x33{}, x34{}, x35{}, x36{}, x37{}, x38{}, x39{}, x40{}, x41{}, x42{}, x43{}, x44{}, x45{}, x46{}, x47{}, x48{}, x49{}, x50{}, x51{}, x52{}, x53{}, x54{}, x55{}, x56{}, x57{}, x58{}, x59{}, x60{}, x61{}, x62{}, x63{}, x64{}, x65{}, x66{}, x67{}, x68{}, x69{}, x70{}, x71{}, x72{}, x73{}, x74{}, x75{}, x76{}, x77{}, x78{}, x79{};
     int32_t n1{}, n2{}, n3{}, n4{}, n5{};
     n1 = slot::isysGetThisSubThread(xd, nd, 0x1379a88u);
-    n2 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1379aa0u);
+    n2 = slot::SCRGetFirstObj__pfc0(g::a_01465900, fr, xd, nd, 0x1379aa0u);
     n3 = slot::GetLayoutClass(n1, fr, xd, nd, 0x1379aacu);
     n4 = slot::GetLayoutClass(n2, fr, xd, nd, 0x1379abcu);
     at<int32_t>(fr + 208) = n4;

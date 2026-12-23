@@ -266,7 +266,7 @@ void updateEyeWork(int32_t n1, uint32_t sp)
                     vu.set(22, x2);
                     vu.set(23, x3);
                     vu.set(31, x4);
-                    n13 = slot::execCondition(n1, p5, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x145b33cu);
+                    n13 = slot::execCondition__pf800000000000(n1, p5, fr, xd, nd, 0x145b33cu);
                     x1 = vu.get(21);
                     x2 = vu.get(22);
                     x3 = vu.get(23);
@@ -542,7 +542,7 @@ void updateHintWork(int32_t n1, uint32_t sp)
         at<float>(p1 + 16608 + 12) = x6;
         if ((n10 != 0 || fin(at<float>(p4 + 8)) > x6) && (n10 <= 0 || fin(at<float>(p4 + 12)) > x6))
             return;
-        const int32_t n11 = slot::execCondition(n1, p4 + 4, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x145b9b8u);
+        const int32_t n11 = slot::execCondition__pf800000000000(n1, p4 + 4, fr, xd, nd, 0x145b9b8u);
         if (n11 != 0)
         {
             const int32_t n12 = at<int32_t>(p1 + 16608 + 8);
@@ -553,7 +553,7 @@ void updateHintWork(int32_t n1, uint32_t sp)
     }
     else
     {
-        slot::execSCRBaseFunc(n1, p4 + 20, slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x145b948u);
+        slot::execSCRBaseFunc__pf000000000000(n1, p4 + 20, fr, xd, nd, 0x145b948u);
         tick(8);
         const int32_t n13 = _gameIWorkChk(14);
         tick(8);
@@ -1501,7 +1501,7 @@ void createPerceptionWork(int32_t n1, int32_t n2, uint32_t sp)
     for (;;)
     {
         tick(32);
-        n4 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x145c950u);
+        n4 = slot::SCRGetFirstObj__pfc0(g::a_01465900, fr, xd, nd, 0x145c950u);
         at<int32_t>(n3 + 16432 + 72) = n4;
         if (n4 != 0)
             break;
@@ -2250,7 +2250,7 @@ int32_t nico_attackIK_waist(gptr<S9403> p1, uint32_t sp, float &r_f0)
     p7 = at<int32_t>(p5 + 4368);
     if (at<int32_t>((p1->i32_0014 << 6) + (uint32_t)p1->p_0010->i32_0008 + 56) != -1)
     {
-        slot::iosJumpRecoverPoint(g::a_0146cb38, n5, p6, -1, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x145d7b8u);
+        slot::iosJumpRecoverPoint__pf00(g::a_0146cb38, n5, p6, -1, fr, xd, nd, 0x145d7b8u);
         w1 = vu.hget(2);
         w2 = vu.hget(3);
     }
@@ -6545,7 +6545,7 @@ L_1464100:;
             x44 = at<float>(p2 + 16);
         else
         {
-            n13 = slot::SlideCollisionFinder4DCB(sp + 224, sp + 32, sp + 16, p4 + 3616, 0, g::a_01464840, 0, 0.02f, 0.01f, slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, xd, nd, 0x146415cu);
+            n13 = slot::SlideCollisionFinder4DCB__pfc00000000000(sp + 224, sp + 32, sp + 16, p4 + 3616, 0, g::a_01464840, 0, 0.02f, 0.01f, sp, xd, nd, 0x146415cu);
             w3 = vu.hget(5);
             if (n13 == 0)
                 at<int8_t>(g::i32_01467408 + p3 + 3776) = 0;

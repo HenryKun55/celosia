@@ -1128,7 +1128,7 @@ void DEBUG_disp_object_info(int32_t n1, int32_t n2, float x1, float x2, float x3
                 p4 = slot::GetCharacterClass(n1, xd, nd, 0x107baf0u);
                 n3 = p4 == 0 ? int32_t(g::a_0118feb0) : int32_t(at<int32_t>(at<int32_t>(p4 + 1872) + 8));
                 x10 = x6 + x4;
-                slot::kprintfContext(n2, g::a_0118ff40, sx64(n3), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x107bb14u);
+                slot::kprintfContext__pff00000000f80(n2, g::a_0118ff40, sx64(n3), fr, xd, nd, 0x107bb14u);
                 tick(8);
                 iosSetKPrintfLocateContext(n2, x1, x10);
                 p5 = slot::GetCharacterClass(n1, xd, nd, 0x107bb30u);
@@ -1147,7 +1147,7 @@ void DEBUG_disp_object_info(int32_t n1, int32_t n2, float x1, float x2, float x3
                 }
                 x11 = x10 + x4;
 L_107bb4c:;
-                slot::kprintfContext(n2, g::a_0118ff50, sx64(n4), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x107bb5cu);
+                slot::kprintfContext__pff00000000f80(n2, g::a_0118ff50, sx64(n4), fr, xd, nd, 0x107bb5cu);
                 x12 = x11 + x4;
                 tick(8);
                 iosSetKPrintfLocateContext(n2, x1, x11);

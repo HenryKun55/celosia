@@ -882,7 +882,7 @@ int32_t _sceMcFatGetInfo(int32_t n1, gptr<S0793> p1, uint32_t sp)
                                 {
                                     sub_0011CAC0(p2, fr);
                                     slot::_sceMcCoreSetWriteBackHole(fr, xd, nd, 0x11ccd4u);
-                                    slot::_sceMcCoreWriteBack(n1, slot::reg(5), fr, xd, nd, 0x11ccdcu);
+                                    slot::_sceMcCoreWriteBack__p20(n1, fr, xd, nd, 0x11ccdcu);
                                     n10 = at<int32_t>(p2 + 48);
                                     if (1000 == 0)
                                         trap(0x11cce8u);
@@ -4198,7 +4198,7 @@ int32_t sub_00122F90(uint32_t sp, float &r_f0)
     float xd{};
     slot::sceSifInitRpc(fr, xd, nd, 0x122fa4u);
     const int32_t n1 = slot::GetThreadId(fr, xd, nd, 0x122fb0u);
-    slot::sceSifSetRpcQueue(1482584, n1, slot::reg(6), slot::reg(7), fr, xd, nd, 0x122fbcu);
+    slot::sceSifSetRpcQueue__pc0(1482584, n1, fr, xd, nd, 0x122fbcu);
     slot::sceSifRegisterRpc(1482512, -2147479295, g::a_00122ea8, 1478400, fr, xd, nd, 0x122fecu);
     float x1{};
     const int32_t n2 = slot::sceSifRpcLoop(sp, x1, nd, 0x0u);
@@ -4245,7 +4245,7 @@ float sce_delete_callback_thread(int32_t n1, int32_t n2, int32_t n3, uint32_t sp
     uint32_t nd{};
     float xd{};
     slot::sceSifRemoveRpc(1482512, 1482584, n2, n3, fr, xd, nd, 0x1230dcu);
-    slot::sceSifRemoveRpcQueue(1482584, slot::reg(5), slot::reg(6), slot::reg(7), fr, xd, nd, 0x1230e4u);
+    slot::sceSifRemoveRpcQueue__pe0(1482584, fr, xd, nd, 0x1230e4u);
     slot::TerminateThread(n1, fr, xd, nd, 0x1230ecu);
     float x1{};
     slot::DeleteThread(n1, sp, x1, nd, 0x0u);

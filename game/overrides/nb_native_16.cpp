@@ -5815,7 +5815,7 @@ int32_t swim(int32_t n1, int32_t n2, gptr<S4270> p1, int32_t n3, int32_t n4, flo
     vu.hset(3, q1.hi);
     slot::charrootdyn_getRegularColFinderPosition(p2 + 1216, p2, p4, p3, fr, xd, nd, 0x10e6c64u);
     slot::charrootdyn_getCollisionDB(p2 + 3616, at<int32_t>(p2 + 3640) + (at<int16_t>(p2 + 880) << 2), at<int32_t>(fr + 256), p2 + 1216, p2 + 1232, n6, x4, fr, xd, nd, 0x10e6c94u);
-    n9 = slot::charrootdyn_getWaterStatus(p2, fr + 32, p2 + 3616, p3, slot::reg(9), slot::reg(10), slot::reg(11), -at<float>(p2 + 988), fr, xd, nd, 0x10e6cc0u);
+    n9 = slot::charrootdyn_getWaterStatus__pe00(p2, fr + 32, p2 + 3616, p3, -at<float>(p2 + 988), fr, xd, nd, 0x10e6cc0u);
     if (n9 == 0)
     {
         x37 = -14.699999f;
@@ -5947,7 +5947,7 @@ L_10e6e6c:;
     vu.set(41, x73);
     vu.set(42, x74);
     vu.set(43, x75);
-    n10 = slot::charrootdyn_HslidecollisionCB(fr + 112, fr + 64, fr + 80, g::a_001e0f90, p2 + 3616, g::a_010e70c0, 0, 0, x86, 0.01f, slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x10e6f6cu);
+    n10 = slot::charrootdyn_HslidecollisionCB__pfc00000000000(fr + 112, fr + 64, fr + 80, g::a_001e0f90, p2 + 3616, g::a_010e70c0, 0, 0, x86, 0.01f, fr, xd, nd, 0x10e6f6cu);
     if (n10 != 0)
     {
         slot::charrootdyn_setkeepcolhitstatus(p2, fr + 144, fr + 112, fr + 160, fr + 176, at<float>(p2 + 996), fr, xd, nd, 0x10e6f8cu);
@@ -5972,7 +5972,7 @@ L_10e6e6c:;
         at<int32_t>(fr + 272) = 1;
     }
     slot::charrootdyn_restoreposition(p3, at<int32_t>(fr + 256), p4, p3, at<int32_t>(fr + 260), at<int32_t>(fr + 272) == 0 ? (at<int32_t>(fr + 268) != 0 ? 0 : at<int32_t>(fr + 276)) : 0, fr, xd, nd, 0x10e6fecu);
-    n11 = slot::charrootdyn_getLandingSurface(fr + 112, p2 + 3616, n5, p3, slot::reg(10), slot::reg(11), -at<float>(p2 + 988), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x10e7008u);
+    n11 = slot::charrootdyn_getLandingSurface__pfe00000000c00(fr + 112, p2 + 3616, n5, p3, -at<float>(p2 + 988), fr, xd, nd, 0x10e7008u);
     if (n11 != 0)
     {
         tick(8);

@@ -1017,15 +1017,15 @@ void gamecore_sub_014098A0(gptr<S1105> p1, uint32_t sp)
     int32_t n6{}, n5{}, n3{}, n4{};
     const int32_t n7 = slot::texSearchMopByName(g::a_0146c038, n3, n4, n5, n6, fr, xd, nd, 0x14099ecu);
     at<int32_t>(fr + 96) = n7;
-    const int32_t n8 = slot::texSearchMopByName(g::a_0146c040, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14099fcu);
+    const int32_t n8 = slot::texSearchMopByName__pf00(g::a_0146c040, fr, xd, nd, 0x14099fcu);
     at<int32_t>(fr + 100) = n8;
-    const int32_t n9 = slot::texSearchMopByName(g::a_0146c050, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1409a0cu);
+    const int32_t n9 = slot::texSearchMopByName__pf00(g::a_0146c050, fr, xd, nd, 0x1409a0cu);
     at<int32_t>(fr + 104) = n9;
-    const int32_t n10 = slot::texSearchMopByName(g::a_0146c060, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1409a1cu);
+    const int32_t n10 = slot::texSearchMopByName__pf00(g::a_0146c060, fr, xd, nd, 0x1409a1cu);
     at<int32_t>(fr + 108) = n10;
-    const int32_t n11 = slot::texSearchMopByName(g::a_0146c078, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1409a2cu);
+    const int32_t n11 = slot::texSearchMopByName__pf00(g::a_0146c078, fr, xd, nd, 0x1409a2cu);
     at<int32_t>(fr + 112) = n11;
-    const int32_t n12 = slot::texSearchMopByName(g::a_0146c088, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1409a3cu);
+    const int32_t n12 = slot::texSearchMopByName__pf00(g::a_0146c088, fr, xd, nd, 0x1409a3cu);
     const float x5 = g::f32_014657b8;
     at<float>(fr + 80) = 0.0f;
     at<float>(fr + 92) = x5;
@@ -1225,8 +1225,8 @@ float gamecore_sub_0140A6A8(gptr<S1105> p1, uint64_t w1, uint64_t w2, int32_t n1
     if (0.0f >= x1)
         w3 = w2;
     else
-        slot::gamecore_sub_01409DD0(p1, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x1, fr, xd, nd, 0x140a764u);
-    slot::iosDlPopLayer(w1, w3, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x1, slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x140a76cu);
+        slot::gamecore_sub_01409DD0__pf00(p1, x1, fr, xd, nd, 0x140a764u);
+    slot::iosDlPopLayer__pfe00000000f80(w1, w3, x1, fr, xd, nd, 0x140a76cu);
     const float x2 = fin(at<float>(g::a_01466ee8));
     at<float>(g::a_01466ee8) = x2 + x2 * fin(at<float>((uint32_t)w2 + 32)) * 3e+01f * fin(g::f32_014657c0);
     at<float>((uint32_t)w2 + 32) = fin(at<float>((uint32_t)w2 + 32)) * fin(at<float>((uint32_t)w2 + 36));
@@ -1235,7 +1235,7 @@ float gamecore_sub_0140A6A8(gptr<S1105> p1, uint64_t w1, uint64_t w2, int32_t n1
     if (n1 != 0)
     {
         const int32_t n6 = toint(fin(at<float>(g::a_01466ee8)) * 5.0f);
-        const int32_t n7 = slot::MakeStrHashValue(g::a_0146c000, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x140a7ecu);
+        const int32_t n7 = slot::MakeStrHashValue__pfc0(g::a_0146c000, fr, xd, nd, 0x140a7ecu);
         tick(8);
         const int32_t n8 = SpriteMenuGetLayerNoByHash(p1, n7);
         tick(8);
@@ -1343,9 +1343,9 @@ void gamecore_sub_0140AAF0(gptr<S1105> p1, gptr<S4912> p2, uint32_t sp)
     float xd{};
     const int32_t n1 = slot::texSearchMopByName(g::a_0146c038, 0, 0, 0, 0, fr, xd, nd, 0x140ab88u);
     at<int32_t>(fr + 96) = n1;
-    const int32_t n2 = slot::texSearchMopByName(g::a_0146c040, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x140ab98u);
+    const int32_t n2 = slot::texSearchMopByName__pf00(g::a_0146c040, fr, xd, nd, 0x140ab98u);
     at<int32_t>(fr + 100) = n2;
-    const int32_t n3 = slot::texSearchMopByName(g::a_0146c078, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x140aba8u);
+    const int32_t n3 = slot::texSearchMopByName__pf00(g::a_0146c078, fr, xd, nd, 0x140aba8u);
     const float x1 = g::f32_014657b8;
     g::f32_01466ee8 = 1.0f;
     at<int32_t>(fr + 112) = n3;
@@ -3589,7 +3589,7 @@ int32_t demo_common(uint32_t sp, float &r_f0)
     float xd{}, x1{}, x2{}, x3{}, x4{}, x5{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{};
     int32_t n1{}, n2{}, n3{}, n4{}, n10{}, n12{}, n7{}, n14{}, n15{}, n16{}, n17{}, n18{}, n6{}, n5{}, n9{}, n8{}, n19{}, n21{}, n22{}, n23{};
     n1 = slot::isysGetThisSubThread(xd, nd, 0x140ded0u);
-    n2 = slot::iosCreatePartition(g::a_001e0c88, 135, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x140dee4u);
+    n2 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 135, fr, xd, nd, 0x140dee4u);
     p1 = slot::GetScriptLayoutClass(n1, fr, xd, nd, 0x140def0u);
     at<int32_t>(p1 + 724) = n2;
     tick(8);

@@ -579,7 +579,7 @@ uint64_t updateUserPathWork(int32_t n1, gptr<S1105> p1, uint32_t sp)
     p1->f32_002c = vusub(1.0f, 1.0f);
     p1->i32_03ac = p1->i32_03a8;
     vu.hset(2, q2.hi);
-    n2 = slot::GetStageAreaNumberByPos(p1, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x142cf4cu);
+    n2 = slot::GetStageAreaNumberByPos__pff00000000000(p1, fr, xd, nd, 0x142cf4cu);
     p1->i32_03a8 = n2;
     slot::setDataHeaderFromAreaIdx(xd, nd, 0x142cf58u);
     tick(8);
@@ -1234,7 +1234,7 @@ L_142d5b8:;
                 vu.set(23, x12);
                 vu.set(31, x13);
                 vu.set(35, x23);
-                n46 = slot::gamecore_sub_014307E8(p1, p2, p2, slot::reg(8), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x142d5f4u);
+                n46 = slot::gamecore_sub_014307E8__pff00000000d00(p1, p2, p2, fr, xd, nd, 0x142d5f4u);
                 x36 = vu.get(21);
                 x37 = vu.get(22);
                 x38 = vu.get(23);
@@ -2870,7 +2870,7 @@ void updatePathInfo(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, 
         if (n13 == 0)
             n11 = n12;
         else
-            slot::isysGroupForExit(n13, 0, n12, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x142fb2cu);
+            slot::isysGroupForExit__pf80(n13, 0, n12, fr, xd, nd, 0x142fb2cu);
         if (n10 + 1 >= 4)
             return;
         n9 += 152;
@@ -4625,7 +4625,7 @@ void resetUserPathWork(int32_t n1, gptr<S1105> p1, uint32_t sp)
     p1->f32_002c = vusub(1.0f, 1.0f);
     const int32_t n3 = at<int32_t>(p2 + 308);
     vu.hset(2, q1.hi);
-    const int32_t n4 = slot::GetStageAreaNumberByPos(n3, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1431ea8u);
+    const int32_t n4 = slot::GetStageAreaNumberByPos__pff00000000000(n3, fr, xd, nd, 0x1431ea8u);
     p1->i32_03ac = n4;
     p1->i32_03a8 = n4;
     vu.set(31, x5);

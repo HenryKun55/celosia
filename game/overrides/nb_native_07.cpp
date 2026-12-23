@@ -1148,7 +1148,7 @@ uint32_t iosCreateDC(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp
     at<uint64_t>(p3 + 368) = at<uint64_t>(p3 + 368) & 0xfffffffffffffffeull;
     const uint32_t p4 = at<int32_t>(p1 + 28);
     at<uint64_t>(p4 + 368) = at<uint64_t>(p4 + 368) & 0xfffffffffffffffdull;
-    slot::isysAddGroupWithLinkParam(p1, 2175688, 0, 0, p3, -3, slot::reg(10), slot::reg(11), fr, xd, nd, 0x1befe0u);
+    slot::isysAddGroupWithLinkParam__pc00(p1, 2175688, 0, 0, p3, -3, fr, xd, nd, 0x1befe0u);
     return p1;
 }
 
@@ -1298,7 +1298,7 @@ void iosResetDC(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5,
     }
 L_1bf3e8:;
     g::i32_001e1090 = (uint32_t)w1;
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr + 32, xd, nd, 0x0u);
+    slot::iosDlPopLayer__pff00000000fe0(fr + 32, xd, nd, 0x0u);
 }
 
 // iosInitDC (0x1bf400)
@@ -1387,7 +1387,7 @@ void kernel_sub_001BF9B0(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t
     for (;;)
     {
         tick(32);
-        const int32_t n13 = slot::iosMallocAlign(g::a_001e0c88, g::i32_002132ec * 48 + 48, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1bfa4cu);
+        const int32_t n13 = slot::iosMallocAlign__pf80(g::a_001e0c88, g::i32_002132ec * 48 + 48, 16, fr, xd, nd, 0x1bfa4cu);
         at<int32_t>(n12) = n13;
         if (n11 - 1 < 0)
             break;
@@ -1505,8 +1505,8 @@ int32_t iosDlSwap(uint32_t sp, float &r_f0)
     g::i32_002132f0 = g::i32_002132f0 ^ 1;
     const int32_t n1 = g::i32_002132f0 << 2;
     const int32_t n2 = n1 + 2175736;
-    slot::isysObjWaitSema(2175736, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1bffb0u);
-    int32_t n3 = slot::isysGroupForFirstForce(n2, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1bffbcu);
+    slot::isysObjWaitSema__pfe0(2175736, fr, xd, nd, 0x1bffb0u);
+    int32_t n3 = slot::isysGroupForFirstForce__pfc0(n2, 0, fr, xd, nd, 0x1bffbcu);
     int32_t n4{};
     if (n3 == 0)
         n4 = 0;
@@ -1527,9 +1527,9 @@ int32_t iosDlSwap(uint32_t sp, float &r_f0)
         }
     }
     if (n4 != 0)
-        slot::isysGroupForExit(n4, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1c0014u);
-    slot::isysDeleteGroupAllObj(n2, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1c001cu);
-    slot::isysObjSignalSema(slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1c0024u);
+        slot::isysGroupForExit__pfc0(n4, 0, fr, xd, nd, 0x1c0014u);
+    slot::isysDeleteGroupAllObj__pfe0(n2, fr, xd, nd, 0x1c001cu);
+    slot::isysObjSignalSema__pfc0(fr, xd, nd, 0x1c0024u);
     slot::kernel_sub_001BF590(xd, nd, 0x1c002cu);
     float x1{};
     const int32_t n7 = slot::SignalSema(g::i32_002132d0, fr + 64, x1, nd, 0x0u);
@@ -1603,7 +1603,7 @@ int32_t iosDlTransNow(uint32_t sp, float &r_f0)
     uint32_t nd{};
     float xd{};
     slot::WaitSema(g::i32_002132d0, fr, xd, nd, 0x1c04c8u);
-    slot::iosDmaSendSChainPath1(at<int32_t>((g::i32_002132f0 != 0 ? 0 : 4) + 2175712), slot::reg(11), fr, xd, nd, 0x1c04f0u);
+    slot::iosDmaSendSChainPath1__p800(at<int32_t>((g::i32_002132f0 != 0 ? 0 : 4) + 2175712), fr, xd, nd, 0x1c04f0u);
     float x1{};
     const int32_t n1 = slot::SignalSema(g::i32_002132d0, sp, x1, nd, 0x0u);
     r_f0 = x1;
@@ -1830,7 +1830,7 @@ int32_t ClearVRAM(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, ui
         n9 -= 1;
     }
     float x1{};
-    const int32_t n10 = slot::iosFree(n6, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1c2cacu);
+    const int32_t n10 = slot::iosFree__pfe0(n6, fr, x1, nd, 0x1c2cacu);
     r_f0 = x1;
     return n10;
 }
@@ -1939,7 +1939,7 @@ int32_t iosTransGP(uint32_t sp, float &r_f0)
     g::i32_001e1160 = 1;
     uint32_t nd{};
     const uint32_t n2 = slot::sceGsGetIMR(0, 0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1c35c4u);
-    slot::sceGsPutIMR(n2 & 0xfffffdffu, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1c35d0u);
+    slot::sceGsPutIMR__pfe0(n2 & 0xfffffdffu, fr, xd, nd, 0x1c35d0u);
     tick(8);
     iosDlSwap(fr, xd);
     float x1{};

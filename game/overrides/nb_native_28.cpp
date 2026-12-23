@@ -1973,7 +1973,7 @@ int32_t bossStatGetFromIconGObj(int32_t n1, gptr<S6787> p1, gptr<S6788> p2, int3
     n8 = at<int32_t>(p3 + 16);
     n9 = slot::SCRGetFirstObj(g::a_01465900, p2, n6, n2, n3, n4, n5, fr, xd, nd, 0x1349728u);
     p4 = slot::GetLayoutClass(n9, fr, xd, nd, 0x1349730u);
-    n10 = slot::GetStageAreaNumberByPos(at<int32_t>(p4 + 308), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1349738u);
+    n10 = slot::GetStageAreaNumberByPos__pff00000000000(at<int32_t>(p4 + 308), fr, xd, nd, 0x1349738u);
     n11 = at<int32_t>(p3 + 12);
     p2->i32_0000 = 0;
     p1->i32_0000 = 0;

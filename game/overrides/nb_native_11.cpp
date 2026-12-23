@@ -103,7 +103,7 @@ int32_t feedbackBlur(uint64_t w1, uint32_t sp)
         slot::gsReg(0x47ull, 0x5178dull, xd, nd, 0x1089decu);
         slot::gsReg(0x49ull, 1ull, xd, nd, 0x1089df8u);
         slot::gsRegEnd(fr, xd, nd, 0x1089e00u);
-        return slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, xd, nd, 0x0u);
+        return slot::iosDlPopLayer__pff00000000fe0(sp, xd, nd, 0x0u);
     }
     g::i32_01186330 = n6 - 1;
     return n6 - 1;
@@ -138,7 +138,7 @@ float screenBrightness(int32_t n1, uint32_t sp)
     slot::gsReg(0x49ull, 1ull, xd, nd, 0x108a244u);
     slot::gsRegEnd(fr, xd, nd, 0x108a24cu);
     float x1{};
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr + 48, x1, nd, 0x0u);
+    slot::iosDlPopLayer__pff00000000fe0(fr + 48, x1, nd, 0x0u);
     return x1;
 }
 
@@ -165,7 +165,7 @@ void fadeScreen(float x1, uint32_t sp)
     slot::gsReg(0x47ull, 0x5178dull, xd, nd, 0x108a554u);
     slot::gsReg(0x49ull, 1ull, xd, nd, 0x108a560u);
     slot::gsRegEnd(fr, xd, nd, 0x108a568u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, xd, nd, 0x0u);
+    slot::iosDlPopLayer__pff00000000fe0(sp, xd, nd, 0x0u);
 }
 
 // drawDemoBar (0x108a588)
@@ -199,7 +199,7 @@ void drawDemoBar(uint64_t w1, int32_t n1, float x1, uint32_t sp)
     slot::gsReg(0x49ull, 1ull, xd, nd, 0x108a70cu);
     slot::gsReg(1ull, 0x3f80000080ffffffull, xd, nd, 0x108a728u);
     slot::gsRegEnd(fr, xd, nd, 0x108a730u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, xd, nd, 0x0u);
+    slot::iosDlPopLayer__pff00000000fe0(sp, xd, nd, 0x0u);
 }
 
 // cameraBlur (0x108b188)
@@ -592,7 +592,7 @@ int32_t manager_sub_0108BDA0(gptr<S1105> p1, uint32_t sp)
     if (b1)
         return (int32_t)(b1);
     n2 = slot::iosDlGetLayer(xd, nd, 0x108bde8u);
-    slot::glBeginWithDlLayerNo(6, sx64(n2), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x108bdf4u);
+    slot::glBeginWithDlLayerNo__pff00000000f00(6, sx64(n2), fr, xd, nd, 0x108bdf4u);
     w1 = vu.hget(8);
     p2 = g::i32_01186390;
     p3 = g::i32_012156e0 << 6;
@@ -794,7 +794,7 @@ int32_t manager_sub_0108C5D8(gptr<S1105> p1, uint32_t sp, float &r_f0)
     uint64_t w1{}, w2{}, w3{}, w4{}, w5{}, w6{}, w7{}, w8{};
     q128 q1{}, q2{}, q3{};
     n1 = slot::iosDlGetLayer(xd, nd, 0x108c60cu);
-    slot::glBeginWithDlLayerNo(1, sx64(n1), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x108c618u);
+    slot::glBeginWithDlLayerNo__pff00000000f00(1, sx64(n1), fr, xd, nd, 0x108c618u);
     w1 = vu.hget(8);
     w2 = vu.hget(9);
     w3 = vu.hget(10);
@@ -1722,7 +1722,7 @@ int32_t glBegin(int32_t n1, uint32_t sp, float &r_f0)
     float xd{};
     const int32_t n2 = slot::iosDlGetLayer(xd, nd, 0x108e544u);
     float x1{};
-    const int32_t n3 = slot::glBeginWithDlLayerNo(n1, sx64(n2), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, x1, nd, 0x0u);
+    const int32_t n3 = slot::glBeginWithDlLayerNo__pff00000000f00(n1, sx64(n2), sp, x1, nd, 0x0u);
     r_f0 = x1;
     return n3;
 }
@@ -2423,7 +2423,7 @@ float gluSetWrapMode(uint32_t n1, int32_t n2, uint32_t sp)
     uint32_t nd{};
     float xd{};
     const int32_t n3 = slot::iosDlGetLayer(xd, nd, 0x108f4b4u);
-    slot::glBeginWithDlLayerNo(8, sx64(n3), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x108f4c0u);
+    slot::glBeginWithDlLayerNo__pff00000000f00(8, sx64(n3), fr, xd, nd, 0x108f4c0u);
     uint64_t w1 = (uint64_t)(uint32_t)(int32_t)(n1 == 0);
     if (n2 == 0)
         w1 = w1 | 4ull;
@@ -2575,7 +2575,7 @@ int32_t glResetWithLayerNo(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, u
     uint32_t nd{};
     slot::iosDlPushLayer(w1, w2, w3, w4, w5, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x108f8c0u);
     slot::iosDlChainTailCurrent(0x118b5e0ull, xd, nd, 0x108f8ccu);
-    return slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, xd, nd, 0x0u);
+    return slot::iosDlPopLayer__pff00000000fe0(sp, xd, nd, 0x0u);
 }
 
 // graphFrameFinish (0x108f8d8)
@@ -2613,7 +2613,7 @@ int32_t graphFrameFinish(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, flo
     slot::iosDlPushLayer(0x17ull, w1, w2, w3, w4, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x108f9ccu);
     iosSetRootDC();
     slot::iosDlPopLayer(sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x108f9dcu);
-    slot::iosDlPushLayer(0x14ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x108f9e4u);
+    slot::iosDlPushLayer__pff00000000f00(0x14ull, fr, xd, nd, 0x108f9e4u);
     iosSetRootDC();
     return slot::iosDlPopLayer(sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr + 16, xd, nd, 0x0u);
 }
@@ -2684,7 +2684,7 @@ int32_t graphInitLayer(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint6
     slot::iosDlPushLayer(w1, w2, w3, w4, w5, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x108fea0u);
     const int32_t n1 = slot::iosDlGetWorkBufId(xd, nd, 0x108fea8u);
     slot::iosDlChainTailCurrent(sx64(n1 * 176 + g::a_0118b760), xd, nd, 0x108fed0u);
-    return slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, xd, nd, 0x0u);
+    return slot::iosDlPopLayer__pff00000000fe0(sp, xd, nd, 0x0u);
 }
 
 // graphInitAllLayer (0x108fee0)
@@ -2703,7 +2703,7 @@ int32_t graphInitAllLayer(uint32_t sp)
         slot::iosDlPushLayer(sx64(n1), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x108ff08u);
         const int32_t n3 = slot::iosDlGetWorkBufId(xd, nd, 0x108ff10u);
         slot::iosDlChainTailCurrent(sx64(n3 * 176 + g::a_0118b760), xd, nd, 0x108ff2cu);
-        slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x108ff34u);
+        slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x108ff34u);
         n1 += 1;
     }
 }

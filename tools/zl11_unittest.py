@@ -180,23 +180,34 @@ def main():
     # round NB3: slot::<name>(arguments, sp, ra): what the slot holds (the generated body or the stub's stand-in) on the native's own entry
     # context (g_utCtx, as the game's Slot takes the running thread's), sp and ra put back after it
     h.append('namespace nb::slot\n{')
+    # round SP3 (tools/sp3_passthru.py, docs/sp3.md): the pass-through variants the natives call (slot::<name>__p<mask>): the wrapper's
+    # stand-in without the parameters of the masked registers (bit k GPR k, bit 32 + k f k) and without their writes
+    pvar = {}
+    for q in sorted(glob.glob(os.path.join(REPO, 'game/overrides/nb_native_*.cpp'))) + [os.path.join(REPO, 'game/overrides/nb_inline.h')]:
+        if os.path.exists(q):
+            for m in re.finditer(r'slot::(\w+?)__p([0-9a-f]+)\(', open(q, errors='replace').read()):
+                pvar.setdefault(m.group(1), set()).add(int(m.group(2), 16))
     for x, n, r, ps, ins, outs in slots:
-        if x not in gen:  # (round NB9: the sub-thread switch's second entries, host code with no generated body: a sleep or a jump ends the run on both sides)
-            h.append('%s %s(%s) { std::fprintf(stderr, "UTSTOP slot %s\\n"); ::_Exit(9); }' % (r, n, ', '.join(ps + ['uint32_t ra']), n))
-            continue
-        s = ['UtSlot u;']
-        for p, loc in zip(ps, ins):
-            v = p.rsplit(' ', 1)[1]
-            if loc == 29:
+        for mask in [0] + sorted(pvar.get(n, ())):
+            vn = n if not mask else '%s__p%x' % (n, mask)
+            cut = {i for i, loc in enumerate(ins) if loc != 29 and mask >> ((32 + loc - A.F) if loc >= A.F else loc) & 1}
+            vps = [p for i, p in enumerate(ps) if i not in cut]
+            if x not in gen:  # (round NB9: the sub-thread switch's second entries, host code with no generated body: a sleep or a jump ends the run on both sides)
+                h.append('%s %s(%s) { std::fprintf(stderr, "UTSTOP slot %s\\n"); ::_Exit(9); }' % (r, vn, ', '.join(vps + ['uint32_t ra']), vn))
                 continue
-            s.append(('u.f(%d, %s);' % (loc - A.F, v)) if loc >= A.F else ('u.l(%d, %s);' % (loc, v)) if p.startswith('uint64') else 'u.i(%d, %s);' % (loc, v))
-        s.append('u.run(&::%s, 0x%x, %s, ra);' % (gen[x], x, 'sp' if 29 in ins else '(uint32_t)u.sp0'))
-        for i in range(1, len(outs)):
-            v = ps[len(ins) + i - 1].split('&')[1]
-            s.append('%s = %s;' % (v, 'u.c->f[%d]' % (outs[i] - A.F) if outs[i] >= A.F else 'GPR_U64(u.c, %d)' % outs[i]))
-        if outs:
-            s.append('return u.c->f[%d];' % (outs[0] - A.F) if outs[0] >= A.F else 'return GPR_U64(u.c, %d);' % outs[0])
-        h.append('%s %s(%s) { %s }' % (r, n, ', '.join(ps + ['uint32_t ra']), ' '.join(s)))
+            s = ['UtSlot u;']
+            for i, (p, loc) in enumerate(zip(ps, ins)):
+                v = p.rsplit(' ', 1)[1]
+                if loc == 29 or i in cut:
+                    continue
+                s.append(('u.f(%d, %s);' % (loc - A.F, v)) if loc >= A.F else ('u.l(%d, %s);' % (loc, v)) if p.startswith('uint64') else 'u.i(%d, %s);' % (loc, v))
+            s.append('u.run(&::%s, 0x%x, %s, ra);' % (gen[x], x, 'sp' if 29 in ins else '(uint32_t)u.sp0'))
+            for i in range(1, len(outs)):
+                v = ps[len(ins) + i - 1].split('&')[1]
+                s.append('%s = %s;' % (v, 'u.c->f[%d]' % (outs[i] - A.F) if outs[i] >= A.F else 'GPR_U64(u.c, %d)' % outs[i]))
+            if outs:
+                s.append('return u.c->f[%d];' % (outs[0] - A.F) if outs[0] >= A.F else 'return GPR_U64(u.c, %d);' % outs[0])
+            h.append('%s %s(%s) { %s }' % (r, vn, ', '.join(vps + ['uint32_t ra']), ' '.join(s)))
     h.append('uint32_t reg(int r) { return GPR_U32(g_utCtx, r); } float freg(int r) { return g_utCtx->f[r]; }')
     h.append('Vu vufile() { return {reinterpret_cast<float *>(&g_utCtx->vu0_vf[0]), reinterpret_cast<float *>(&g_utCtx->vu0_acc), &g_utCtx->vu0_q, reinterpret_cast<char *>(&g_utCtx->r[0])}; }  // (round NB6; NB8: the GPRs)')
     if DYN:

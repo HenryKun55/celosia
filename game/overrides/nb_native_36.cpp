@@ -362,7 +362,7 @@ void nico_guardAStart(uint32_t sp)
     uint32_t nd{};
     float xd{};
     const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x138ff60u);
-    const int32_t n2 = slot::iosCreatePartition(g::a_001e0c88, 15587, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x138ff74u);
+    const int32_t n2 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 15587, fr, xd, nd, 0x138ff74u);
     const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x138ff80u);
     at<int32_t>(p1 + 4604) = n2;
     tick(8);
@@ -497,7 +497,7 @@ void nico_guardBStart(uint32_t sp)
     uint32_t nd{};
     float xd{};
     const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x13903bcu);
-    const int32_t n2 = slot::iosCreatePartition(g::a_001e0c88, 15603, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13903d0u);
+    const int32_t n2 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 15603, fr, xd, nd, 0x13903d0u);
     const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x13903dcu);
     at<int32_t>(p1 + 4604) = n2;
     tick(8);
@@ -525,7 +525,7 @@ void nico_guardDStart(uint32_t sp)
     uint32_t nd{};
     float xd{};
     const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x1390494u);
-    const int32_t n2 = slot::iosCreatePartition(g::a_001e0c88, 15603, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13904a8u);
+    const int32_t n2 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 15603, fr, xd, nd, 0x13904a8u);
     const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x13904b4u);
     at<int32_t>(p1 + 4604) = n2;
     tick(8);
@@ -758,7 +758,7 @@ int32_t home_sound(uint32_t sp)
     slot::scrInit(xd, nd, 0x1390a60u);
     slot::sePlayStageEnv(at<int32_t>(linked<0x1390a60u, 0x1390a64u>()), 0, slot::reg(11), fr, xd, nd, 0x1390a74u);
     const int32_t n1 = at<int32_t>(linked<0x1390a74u, 0x1390a78u>());
-    return slot::sePlayStageEnv(n1, 0, slot::reg(11), sp, xd, nd, 0x0u);
+    return slot::sePlayStageEnv__p800(n1, 0, sp, xd, nd, 0x0u);
 }
 
 // gamecore_sub_01390A90 (0x1390a90)
@@ -880,7 +880,7 @@ L_1390bec:;
                 p1->i32_4228 = 0;
                 goto L_1390d94;
             }
-            n16 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1390d04u);
+            n16 = slot::SCRGetFirstObj__pfc0(g::a_01465900, fr, xd, nd, 0x1390d04u);
             w1 = vu.hget(2);
             x8 = fin(p1->f32_4228) + fin(g::f32_014657d0);
             p1->f32_4228 = x8;
@@ -957,7 +957,7 @@ L_1390ea8:;
             if (at<int32_t>(p17 + 16) == 0)
             {
                 n24 = slot::getPassageWork((uint32_t)p1 + 16, 0, xd, nd, 0x1390ed4u);
-                n25 = slot::GetStageAreaNumberByPos(n24, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1390edcu);
+                n25 = slot::GetStageAreaNumberByPos__pff00000000000(n24, fr, xd, nd, 0x1390edcu);
                 tick(8);
                 n26 = getPathDataAddr((uint32_t)p1 + 16, n25);
                 if (n26 == 0)
@@ -983,7 +983,7 @@ void nico_horseRStart(uint32_t sp)
     uint32_t nd{};
     float xd{};
     const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x1390f64u);
-    const int32_t n2 = slot::iosCreatePartition(g::a_001e0c88, 17027, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1390f78u);
+    const int32_t n2 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 17027, fr, xd, nd, 0x1390f78u);
     const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x1390f84u);
     at<int32_t>(p1 + 4604) = n2;
     tick(8);
@@ -2113,7 +2113,7 @@ uint64_t SCRFuncHorseStandRundmSendkey(int32_t n1, int32_t n2, float x1, float x
     x7 = fin(x4);
     x8 = fin(x3);
     p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x1395460u);
-    n3 = slot::execCondition(n1, n2, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1395470u);
+    n3 = slot::execCondition__pf800000000000(n1, n2, fr, xd, nd, 0x1395470u);
     if (n3 == 0)
     {
         at<int32_t>(p1 + 16964) = 0;
@@ -2542,7 +2542,7 @@ void nico_blankHorseStart(uint32_t sp)
     uint32_t nd{};
     float xd{};
     const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x1396064u);
-    const int32_t n2 = slot::iosCreatePartition(g::a_001e0c88, 17027, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1396078u);
+    const int32_t n2 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 17027, fr, xd, nd, 0x1396078u);
     const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x1396084u);
     at<int32_t>(p1 + 4604) = n2;
     tick(8);
@@ -2789,7 +2789,7 @@ int32_t SRCFuncHorseAngleFromPlayerToHorse(int32_t n1, uint32_t sp, float &r_f0)
     uint32_t nd{};
     float xd{};
     const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13964d8u);
-    int32_t n2 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13964e8u);
+    int32_t n2 = slot::SCRGetFirstObj__pfc0(g::a_01465900, fr, xd, nd, 0x13964e8u);
     uint64_t w1 = vu.hget(8);
     uint64_t w2 = vu.hget(9);
     uint64_t w3 = vu.hget(10);
@@ -3114,7 +3114,7 @@ uint64_t SCRFuncFromHorceToPlayerSendKey(int32_t n1, uint32_t sp)
     uint32_t nd{};
     float xd{};
     const uint32_t p2 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x1396984u);
-    const int32_t n2 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1396994u);
+    const int32_t n2 = slot::SCRGetFirstObj__pfc0(g::a_01465900, fr, xd, nd, 0x1396994u);
     const uint32_t n3 = at<int32_t>(p1);
     const int32_t n4 = n3 & 0x3ffffu;
     const uint32_t p3 = n4 == 0 ? uint32_t(0) : uint32_t(at<int32_t>(p1 - n4));
@@ -3270,13 +3270,13 @@ int32_t SCRFuncConditionStillnessTimerSet(int32_t n1, int32_t n2, int32_t n3, fl
     uint32_t nd{};
     float xd{};
     const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x1396d60u);
-    const int32_t n4 = slot::execCondition(n1, n2, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1396d70u);
+    const int32_t n4 = slot::execCondition__pf800000000000(n1, n2, fr, xd, nd, 0x1396d70u);
     if (n4 == 0)
     {
         at<float>(p1 + 16960) = x1;
         return n4;
     }
-    return slot::execSCRBaseFunc(n1, n3, slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, xd, nd, 0x0u);
+    return slot::execSCRBaseFunc__pf000000000000(n1, n3, sp, xd, nd, 0x0u);
 }
 
 // SCRConditionHorseForceStandby (0x1396dc8)
@@ -5155,7 +5155,7 @@ int32_t drawbar(gptr<S7784> p1, float x1, uint32_t sp, float &r_f0)
     const float x47 = fin(x45);
     const float x48 = 1.0f >= x47 ? 1.0f : x47 * 0.97999996f;
     p1->f32_0054 = x48;
-    const int32_t n2 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1399790u);
+    const int32_t n2 = slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1399790u);
     const float x49 = fin(p1->f32_004c);
     float x50{};
     if (x49 == 0.0f)
@@ -5783,7 +5783,7 @@ int32_t SearchNearestObjByGroup(int32_t n1, gptr<S7801> p1, gptr<S7802> p2, gptr
     if (n7 != 0)
     {
         vu.hset(2, w1);
-        slot::isysGroupForExit(n7, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x139a7d4u);
+        slot::isysGroupForExit__pfc0(n7, 0, fr, xd, nd, 0x139a7d4u);
         w1 = vu.hget(2);
     }
     p3->f32_0000 = x1;
@@ -6092,7 +6092,7 @@ int32_t demo_battle(uint32_t sp)
     float xd{}, x1{};
     int32_t n1{}, n2{}, n5{}, n6{}, n7{}, n9{}, n10{}, n12{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{}, n20{}, n21{}, n22{}, n23{}, n24{}, n26{}, n28{}, n30{}, n34{}, n29{}, n31{}, n32{}, n33{}, n35{}, n36{}, n37{}, n38{}, n39{}, n40{}, n41{}, n42{}, n43{};
     n1 = slot::isysGetThisSubThread(xd, nd, 0x139af6cu);
-    n2 = slot::iosCreatePartition(g::a_001e0c88, 59, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x139af80u);
+    n2 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 59, fr, xd, nd, 0x139af80u);
     p1 = slot::GetScriptLayoutClass(n1, fr, xd, nd, 0x139af8cu);
     at<int32_t>(p1 + 724) = n2;
     tick(8);

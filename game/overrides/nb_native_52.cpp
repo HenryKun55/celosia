@@ -7938,7 +7938,7 @@ void gamecore_sub_0143B988(gptr<S9022> p1, uint32_t sp)
                 n15 = p3->i32_003c;
                 if (n15 == 1)
                 {
-                    n16 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x143bcc4u);
+                    n16 = slot::SCRGetFirstObj__pfc0(g::a_01465900, fr, xd, nd, 0x143bcc4u);
                     p60 = slot::GetLayoutClass(n16, fr, xd, nd, 0x143bcccu);
                     p61 = at<int32_t>(p60 + 308);
                     p62 = p1->p_0018->p_0134;

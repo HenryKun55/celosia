@@ -2415,7 +2415,7 @@ float ReleaseCharacterClassMotSyncAnim(gptr<S1105> p1, int32_t n1, int32_t n2, i
         for (;;)
         {
             tick(32);
-            slot::isysRequestDeleteObj(n10, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x10bf550u);
+            slot::isysRequestDeleteObj__pff00000000fe0(n10, fr, xd, nd, 0x10bf550u);
             const int32_t n11 = slot::isysGroupForNext(n9, xd, nd, 0x10bf55cu);
             if (n11 == 0)
                 break;
@@ -2424,15 +2424,15 @@ float ReleaseCharacterClassMotSyncAnim(gptr<S1105> p1, int32_t n1, int32_t n2, i
         }
     }
     if (n10 != 0)
-        slot::isysGroupForExit(n10, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10bf57cu);
-    slot::isysDeleteGroupAllObj(n8 + 3474, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10bf584u);
+        slot::isysGroupForExit__pfc0(n10, 0, fr, xd, nd, 0x10bf57cu);
+    slot::isysDeleteGroupAllObj__pfe0(n8 + 3474, fr, xd, nd, 0x10bf584u);
     const int32_t n12 = p1->u8_0008;
     int32_t n13{};
     if (n12 == 9)
         n13 = (uint32_t)p1 + 144;
     else
         n13 = n12 != 22 ? (uint32_t)0 : (uint32_t)p1 + 144;
-    int32_t n14 = slot::isysGroupForFirst(n13 + 3478, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10bf5b4u);
+    int32_t n14 = slot::isysGroupForFirst__pfc0(n13 + 3478, 0, fr, xd, nd, 0x10bf5b4u);
     int32_t n15{};
     if (n14 == 0)
         n15 = 0;
@@ -2442,7 +2442,7 @@ float ReleaseCharacterClassMotSyncAnim(gptr<S1105> p1, int32_t n1, int32_t n2, i
         for (;;)
         {
             tick(32);
-            slot::isysRequestDeleteObj(n15, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x10bf5d0u);
+            slot::isysRequestDeleteObj__pff00000000fe0(n15, fr, xd, nd, 0x10bf5d0u);
             const int32_t n16 = slot::isysGroupForNext(n14, xd, nd, 0x10bf5dcu);
             if (n16 == 0)
                 break;
@@ -2451,9 +2451,9 @@ float ReleaseCharacterClassMotSyncAnim(gptr<S1105> p1, int32_t n1, int32_t n2, i
         }
     }
     if (n15 != 0)
-        slot::isysGroupForExit(n15, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10bf5f8u);
+        slot::isysGroupForExit__pfc0(n15, 0, fr, xd, nd, 0x10bf5f8u);
     float x1{};
-    slot::isysDeleteGroupAllObj(n13 + 3478, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 48, x1, nd, 0x0u);
+    slot::isysDeleteGroupAllObj__pfe0(n13 + 3478, fr + 48, x1, nd, 0x0u);
     return x1;
 }
 
@@ -2702,7 +2702,7 @@ float ReleaseCharacterClassAddMotSyncAnim(int32_t n1, int32_t n2, int32_t n3, in
         for (;;)
         {
             tick(32);
-            slot::isysRequestDeleteObj(n9, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x10c12b8u);
+            slot::isysRequestDeleteObj__pff00000000fe0(n9, fr, xd, nd, 0x10c12b8u);
             const int32_t n10 = slot::isysGroupForNext(n8, xd, nd, 0x10c12c4u);
             if (n10 == 0)
                 break;
@@ -2711,9 +2711,9 @@ float ReleaseCharacterClassAddMotSyncAnim(int32_t n1, int32_t n2, int32_t n3, in
         }
     }
     if (n9 != 0)
-        slot::isysGroupForExit(n9, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10c12e0u);
+        slot::isysGroupForExit__pfc0(n9, 0, fr, xd, nd, 0x10c12e0u);
     float x1{};
-    slot::isysDeleteGroupAllObj(n1, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 32, x1, nd, 0x0u);
+    slot::isysDeleteGroupAllObj__pfe0(n1, fr + 32, x1, nd, 0x0u);
     return x1;
 }
 

@@ -41,7 +41,7 @@ int32_t manager_sub_010A17F8(gptr<S3256> p1, uint64_t w1, uint64_t w2, uint64_t 
     slot::gsReg(4ull, sx64((n9 << 4) + toint((fin(x17) - (float)n9) * 16.0f) + 32768) | sx64((n10 << 4) + toint((fin(x18) - (float)n10) * 16.0f) + 32768) << 16 | 0xffffffff00000000ull, xd, nd, 0x10a1aa4u);
     slot::gsRegEnd(fr, xd, nd, 0x10a1aacu);
     float x19{};
-    const int32_t n11 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, x19, nd, 0x0u);
+    const int32_t n11 = slot::iosDlPopLayer__pff00000000fe0(sp, x19, nd, 0x0u);
     r_f0 = x19;
     return n11;
 }
@@ -635,7 +635,7 @@ L_10a4c18:;
         slot::gsReg(0x47ull, 0x5900dull, xd, nd, 0x10a4e8cu);
         slot::gsReg(8ull, 5ull, xd, nd, 0x10a4e98u);
         slot::gsRegEnd(fr, xd, nd, 0x10a4ea0u);
-        n6 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x10a4ea8u);
+        n6 = slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x10a4ea8u);
     }
     return n6;
 }
@@ -724,7 +724,7 @@ L_10a4fdc:;
     slot::gsReg(0x47ull, 0x5900dull, xd, nd, 0x10a5230u);
     slot::gsReg(8ull, 5ull, xd, nd, 0x10a523cu);
     slot::gsRegEnd(fr, xd, nd, 0x10a5244u);
-    n9 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x10a524cu);
+    n9 = slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x10a524cu);
     return n9;
 }
 
@@ -859,7 +859,7 @@ L_10a8efc:;
         {
         case 0: case 8:
         {
-            n9 = slot::iosMallocAlign(p1->i32_0000, 1024, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10a8fa4u);
+            n9 = slot::iosMallocAlign__pf80(p1->i32_0000, 1024, 16, fr, xd, nd, 0x10a8fa4u);
             at<int32_t>(p4 + 64) = n9;
             tick(8);
             lib::memcpy(n9, (uint32_t)p2 + p2->i32_0018, 1024);
@@ -884,7 +884,7 @@ L_10a8efc:;
         }
         case 1: case 17: case 25:
         {
-            n15 = slot::iosMallocAlign(p1->i32_0000, 64, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10a901cu);
+            n15 = slot::iosMallocAlign__pf80(p1->i32_0000, 64, 16, fr, xd, nd, 0x10a901cu);
             at<int32_t>(p4 + 64) = n15;
             tick(8);
             lib::memcpy(n15, (uint32_t)p2 + p2->i32_0018, 64);

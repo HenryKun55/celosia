@@ -3692,7 +3692,7 @@ float manager_sub_01137D28(gptr<S5558> p1, int32_t n1, int32_t n2, int32_t n3, i
     slot::glEnable(3, xd, nd, 0x1137d78u);
     slot::glEnable(7, xd, nd, 0x1137d80u);
     slot::glLoadMatrixf(g::a_001e0f00, fr, xd, nd, 0x1137d8cu);
-    slot::iosDlPushLayer(0x17ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1137d94u);
+    slot::iosDlPushLayer__pff00000000f00(0x17ull, fr, xd, nd, 0x1137d94u);
     tick(8);
     glBegin(8, fr, xd);
     tick(8);
@@ -4594,7 +4594,7 @@ float SetClothAccessSwitch(gptr<S5578> p1, int32_t n1, int32_t n2, int32_t n3, i
             {
                 tick(32);
                 float xd{};
-                slot::SetLayoutObjAccessSwitch(n13, n11, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x113954cu);
+                slot::SetLayoutObjAccessSwitch__pfc0(n13, n11, fr, xd, nd, 0x113954cu);
                 const int32_t n14 = slot::isysGroupForNext(n12, x1, nd, 0x1139558u);
                 if (n14 == 0)
                     break;
@@ -4603,7 +4603,7 @@ float SetClothAccessSwitch(gptr<S5578> p1, int32_t n1, int32_t n2, int32_t n3, i
             }
         }
         if (n13 != 0)
-            slot::isysGroupForExit(n13, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1139574u);
+            slot::isysGroupForExit__pfc0(n13, 0, fr, x1, nd, 0x1139574u);
         if (n10 - 1 == -1)
             return x1;
         p3 += 144;
@@ -4645,7 +4645,7 @@ float SetClothAccessSwitch_SystemSetting(gptr<S5579> p1, int32_t n1, int32_t n2,
             {
                 tick(32);
                 float xd{};
-                slot::SetLayoutObjAccessSwitch(n14, n12, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1139644u);
+                slot::SetLayoutObjAccessSwitch__pfc0(n14, n12, fr, xd, nd, 0x1139644u);
                 const int32_t n15 = slot::isysGroupForNext(n13, x1, nd, 0x1139650u);
                 if (n15 == 0)
                     break;
@@ -4654,7 +4654,7 @@ float SetClothAccessSwitch_SystemSetting(gptr<S5579> p1, int32_t n1, int32_t n2,
             }
         }
         if (n14 != 0)
-            slot::isysGroupForExit(n14, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x113966cu);
+            slot::isysGroupForExit__pfc0(n14, 0, fr, x1, nd, 0x113966cu);
         if (n11 - 1 == -1)
             return x1;
         p3 += 144;
@@ -4682,7 +4682,7 @@ float SetClothWorkDispFlag(gptr<S5580> p1, int32_t n1, uint32_t n2, int32_t n3, 
         {
             tick(32);
             float xd{};
-            slot::SetLayoutObjAccessSwitch(n9, n7, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1139714u);
+            slot::SetLayoutObjAccessSwitch__pfc0(n9, n7, fr, xd, nd, 0x1139714u);
             const int32_t n10 = slot::isysGroupForNext(n8, x1, nd, 0x1139720u);
             if (n10 == 0)
                 break;
@@ -4693,7 +4693,7 @@ float SetClothWorkDispFlag(gptr<S5580> p1, int32_t n1, uint32_t n2, int32_t n3, 
     if (n9 == 0)
         return x1;
     float x2{};
-    slot::isysGroupForExit(n9, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 32, x2, nd, 0x0u);
+    slot::isysGroupForExit__pfc0(n9, 0, fr + 32, x2, nd, 0x0u);
     return x2;
 }
 

@@ -282,7 +282,7 @@ int32_t GAMEUTIL_get_player_obj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, 
     }
     if (n8 == 0)
         return n9;
-    slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1343450u);
+    slot::isysGroupForExit__pfc0(n8, 0, fr, xd, nd, 0x1343450u);
     return n9;
 }
 
@@ -448,7 +448,7 @@ int32_t GAMEUTIL_get_horse_obj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, i
         r_f0 = x1;
         return n9;
     }
-    slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1343758u);
+    slot::isysGroupForExit__pfc0(n8, 0, fr, x1, nd, 0x1343758u);
     r_f0 = x1;
     return n9;
 }
@@ -610,7 +610,7 @@ int32_t GAMEUTIL_get_boss_obj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, in
         r_f0 = x1;
         return n9;
     }
-    slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x13439f0u);
+    slot::isysGroupForExit__pfc0(n8, 0, fr, x1, nd, 0x13439f0u);
     r_f0 = x1;
     return n9;
 }
@@ -1140,7 +1140,7 @@ int32_t gamecore_sub_013446C8(gptr<S2687> p1, int32_t n1, int32_t n2, int32_t n3
         n9 = n8;
     }
     if (n8 != 0)
-        slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1344714u);
+        slot::isysGroupForExit__pfc0(n8, 0, fr, xd, nd, 0x1344714u);
     int32_t n12{};
     uint64_t w1{};
     if (n9 != 0)
@@ -1454,7 +1454,7 @@ void gamecore_sub_01345110(uint32_t sp)
         slot::disp_particle_manager(fr, xd, nd, 0x134516cu);
         const uint64_t w2 = slot::iosGetTCountExtension(xd, nd, 0x1345174u);
         g::u64_014656a8 = w2;
-        slot::updateSpecialEffectManager(slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x134517cu);
+        slot::updateSpecialEffectManager__pfc0(fr, xd, nd, 0x134517cu);
         slot::scrRun(fr, xd, nd, 0x1345184u);
     }
 }
