@@ -22,6 +22,16 @@ namespace pf13cen
         constexpr uint32_t kSlots = 16384;
         Site g_site[kSlots];
         uint64_t g_from = 0, g_total = 0;
+        // round SP3 (docs/sp3.md): nb::tick's calls by host call site, and slot::reg / freg's calls
+        struct TickSite
+        {
+            uintptr_t host;
+            uint32_t n;
+        };
+        constexpr uint32_t kTickSlots = 16384;
+        TickSite g_tick[kTickSlots];
+        uint64_t g_tickTotal = 0, g_regTotal = 0;
+        uint32_t g_tickLost = 0;
         uint32_t g_lostSites = 0;
 
         void flush(uint64_t f)
@@ -39,12 +49,54 @@ namespace pf13cen
             for (uint32_t i = 0; i < m && i < 160u; ++i)
                 std::fprintf(stderr, "[pf13cen] %08x %08x %.2f %+ld\n", (unsigned)list[i]->target, (unsigned)list[i]->ra, list[i]->n / frames,
                              (long)(static_cast<intptr_t>(list[i]->fn - base)));
+            static TickSite *tl[kTickSlots];
+            uint32_t tm = 0;
+            for (TickSite &s : g_tick)
+                if (s.host != 0u)
+                    tl[tm++] = &s;
+            std::sort(tl, tl + tm, [](const TickSite *a, const TickSite *b) { return a->n > b->n; });
+            std::fprintf(stderr, "[sp3tick] frame %llu ticks %.1f/f sites %u lost %u regs %.1f/f\n", (unsigned long long)f, g_tickTotal / frames,
+                         (unsigned)tm, (unsigned)g_tickLost, g_regTotal / frames);
+            for (uint32_t i = 0; i < tm && i < 200u; ++i)
+                std::fprintf(stderr, "[sp3tick] %08x %.2f\n", (unsigned)tl[i]->host, tl[i]->n / frames);
+            std::memset(g_tick, 0, sizeof g_tick);
+            g_tickTotal = g_regTotal = 0;
+            g_tickLost = 0;
             std::memset(g_site, 0, sizeof g_site);
             g_total = 0;
             g_lostSites = 0;
         }
     }
 
+    void noteReg()
+    {
+        if (!pf12::onWorker())
+            ++g_regTotal;
+    }
+    void noteTick(const void *host)
+    {
+        if (pf12::onWorker())
+            return;
+        ++g_tickTotal;
+        const uintptr_t a = reinterpret_cast<uintptr_t>(host);
+        uint32_t h = (static_cast<uint32_t>(a) * 0x9E3779B1u) >> 18;
+        for (uint32_t i = 0; i < 64u; ++i, h = (h + 1u) & (kTickSlots - 1u))
+        {
+            TickSite &s = g_tick[h];
+            if (s.host == a)
+            {
+                ++s.n;
+                return;
+            }
+            if (s.host == 0u)
+            {
+                s.host = a;
+                s.n = 1u;
+                return;
+            }
+        }
+        ++g_tickLost;
+    }
     void note(uint32_t target, uint32_t ra, PS2Runtime::RecompiledFunction fn)
     {
         if (pf12::onWorker())

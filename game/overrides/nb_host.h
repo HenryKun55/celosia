@@ -43,6 +43,8 @@ namespace nb::host
 namespace pf13cen
 {
     void note(uint32_t target, uint32_t ra, PS2Runtime::RecompiledFunction fn);
+    void noteTick(const void *host); // round SP3 (docs/sp3.md): nb::tick's calls by host call site
+    void noteReg();                  // round SP3: nb::slot::reg / freg / vufile calls
 }
 #endif
 namespace nb::slotcall

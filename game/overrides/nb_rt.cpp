@@ -19,6 +19,9 @@ namespace nb
 {
     void tick(uint32_t cycles)
     {
+#if PF13_CENSUS
+        pf13cen::noteTick(__builtin_return_address(0));
+#endif
         // (the worker's shell charges nothing; round PERF5: the worker's stack told by the stack pointer, pf12::onWorker, not by the
         // frame address: the same stack, so the same answer, and tick needs no frame)
         if (__builtin_expect(!pf12::onWorker(), 1))
@@ -142,8 +145,20 @@ namespace nb
     }
     namespace slot
     {
-        uint32_t reg(int r) { return Ps2GprU32(pf12::ctx(), r); } // (PF12: the remembered register file)
-        float freg(int r) { return pf12::ctx()->f[r]; }
+        uint32_t reg(int r) // (PF12: the remembered register file)
+        {
+#if PF13_CENSUS
+            pf13cen::noteReg();
+#endif
+            return Ps2GprU32(pf12::ctx(), r);
+        }
+        float freg(int r)
+        {
+#if PF13_CENSUS
+            pf13cen::noteReg();
+#endif
+            return pf12::ctx()->f[r];
+        }
         // round NB6: the running thread's VU0 registers as floats (nb_rt.h Vu): vf0-vf31 (32 x 4 lanes in a row), ACC, Q
         Vu vufile()
         {
