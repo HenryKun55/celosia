@@ -192,17 +192,23 @@ namespace sotc_replay
         // A recording's pad words: per block k = 0..73: held, cur, pressed, released, extra, analog, hold[32], best[32],
         // analogRun[4]; word index block * 74 + k.
         constexpr int kPadWords = 74, kAllPadWords = 2 * kPadWords;
-        uint32_t &padWord(PadBlock &b, int k)
+        // Each recorded word of the two blocks with its index (the counters' 68 words lie in a row from hold[0]).
+        static_assert(offsetof(PadBlock, best) == offsetof(PadBlock, hold) + 0x80 && offsetof(PadBlock, analogRun) == offsetof(PadBlock, best) + 0x80,
+                      "PadBlock counters");
+        template <class F>
+        void forPadWords(PadBlock *pads, F &&f)
         {
             static constexpr uint32_t PadState::*kHead[6] = {&PadState::held, &PadState::cur,   &PadState::pressed,
                                                              &PadState::released, &PadState::extra, &PadState::analog};
-            if (k < 6)
-                return b.now.*kHead[k];
-            if (k < 38)
-                return b.hold[k - 6];
-            if (k < 70)
-                return b.best[k - 38];
-            return b.analogRun[k - 70];
+            for (int b = 0; b < 2; ++b)
+            {
+                const int w0 = b * kPadWords;
+                for (int k = 0; k < 6; ++k)
+                    f(w0 + k, pads[b].now.*kHead[k]);
+                uint32_t *counters = pads[b].hold;
+                for (int k = 6; k < kPadWords; ++k)
+                    f(w0 + k, counters[k - 6]);
+            }
         }
 
         // A game object (as GetCharacterClass / the player's lookup see it; chara_types.h's object offsets).
@@ -786,13 +792,12 @@ namespace sotc_replay
             if (g_mode == kRecord)
             {
                 std::fprintf(g_out, "P %llu %llu", (unsigned long long)g_flush, (unsigned long long)running());
-                for (int w = 0; w < kAllPadWords; ++w)
-                {
-                    const uint32_t v = padWord(pads[w / kPadWords], w % kPadWords);
+                forPadWords(pads, [](int w, uint32_t &word) {
+                    const uint32_t v = word;
                     if (v != g_pad[w] || g_flush == 0u)
                         std::fprintf(g_out, " %d=%x", w, v);
                     g_pad[w] = v;
-                }
+                });
                 std::fputc('\n', g_out);
             }
             else if (g_flush < g_flushes.size())
@@ -800,8 +805,7 @@ namespace sotc_replay
                 const Flush &f = g_flushes[g_flush];
                 for (const auto &[w, v] : f.words)
                     g_pad[w] = v;
-                for (int w = 0; w < kAllPadWords; ++w)
-                    padWord(pads[w / kPadWords], w % kPadWords) = g_pad[w];
+                forPadWords(pads, [](int w, uint32_t &word) { word = g_pad[w]; });
                 if (f.tick != running() && !g_flushDesync)
                 {
                     g_flushDesync = true;

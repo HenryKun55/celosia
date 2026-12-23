@@ -45,7 +45,7 @@ WT = os.path.dirname(TOOLS)
 F = 'game/overrides/sotc_replay.cpp'
 
 MUTANTS = {
-    1: ('                return b.best[k - 38];', '                return b.best[k - 37];'),
+    1: ('f(w0 + k, pads[b].now.*kHead[k]);', 'f(w0 + k, pads[b].now.*kHead[k ^ 1]);'),
     2: ('            vblanks = live;\n', '\n'),
     3: ('eye[j] = -(m[3][0] * m[j][0] + m[3][1] * m[j][1] + m[3][2] * m[j][2]);', 'eye[j] = -(m[3][0] * m[j][0] + m[3][1] * m[1][j] + m[3][2] * m[j][2]);'),
     4: ('g_garbage[running()] ? frameStart : frameStart + 0x10000000ull', 'g_garbage[running()] ? frameStart : frameStart + 0x1000000ull'),
@@ -866,7 +866,7 @@ static int benchMain(const SideApi &OLD, const SideApi &NEW, int reps, const std
 {
     for (int which : {0, 2})
     {
-        for (int round = 0; round < 3; ++round)
+        for (int round = 0; round < 5; ++round)
             for (int side = 0; side < 2; ++side)
             {
                 int fd[2]; if (pipe(fd) != 0) return 2;

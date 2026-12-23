@@ -11,7 +11,7 @@ exec(open(__file__.replace('nb52kit/replay_sites.py', 'nb44kit/gacount.py')).rea
 
 # helpers that read or write guest memory, call guest code or read guest registers (both texts)
 HELPERS = r'(?<![\w.:>])(?:u32|f32|u64|put32|rd|rf|hilo|padAddress|guestCall1|teleportCall|rideCall|activeBossCall|ridingHorse|ld1StageLine|probeSee|' \
-          r'object|core|kernelClock|handleObject|playerObject|probeAt|probePlaceOffset|partDamage|padWord|stateLine)\s*\(' \
+          r'object|core|kernelClock|handleObject|playerObject|probeAt|probePlaceOffset|partDamage|padWord|forPadWords|stateLine)\s*\(' \
           r'|\.(?:setPos|bossWork)\s*\('
 DEFN = re.compile(r'^\s*(?:static\s+)?(?:inline\s+)?(?:const\s+)?[\w:<>&*\s]+?\b(\w+)\s*\([^;]*\)\s*(?:const\s*)?(?:\{.*)?$')
 
