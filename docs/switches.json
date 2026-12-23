@@ -72,6 +72,51 @@
    "docs/sp2.md"
   ]
  },
+ "SOTC_SP4_CLIP": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_SP4_CLIP=0, std::getenv in every build)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/t3_ps2view.cpp",
+   "game/overrides/t3_ps2view.h",
+   "game/overrides/decomp_walk.cpp"
+  ],
+  "round": "SP4",
+  "evidence": "Round SP4 (docs/sp4.md): the display walk's group-pass clips (t3::clip) made ahead on a helper thread (offload cores 1 / 3), taken only when camera, frame switches, model entry (table write count) and ClipIn are the same; Vita3K R1 forest check mode 1 114 491 + 901 290 taken, 0 differ (75-82 % taken); tools/sp4_clip_check.py 2 x 20 000 cases 0 differ, 6 mutants killed. Console ESTIMATE -0.15 to -0.3 ms a frame.",
+  "role": "switch",
+  "console": "A/B pending",
+  "docs": [
+   "docs/sp4.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_SP4_CLIP_CHECK": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": [
+   "game/overrides/t3_ps2view.cpp"
+  ],
+  "round": "SP4",
+  "evidence": "every clip taken from the helper also made on the game thread and compared ([sp4clip] ... check differ)",
+  "role": "check",
+  "docs": [
+   "docs/sp4.md"
+  ]
+ },
+ "SOTC_SP4_STATS": {
+  "class": "D",
+  "default_now": "off: a compile-time #define (game/overrides/sp4_stats.h, 0 in every package; tools/sp4kit/statsbuild.sh sets it in a kit copy)",
+  "files": [
+   "game/overrides/sp4_stats.h",
+   "game/overrides/script_pass.cpp"
+  ],
+  "round": "SP4",
+  "evidence": "the script bodies' census: every wake timed by its body, [sp4s] lines every 600 frames",
+  "role": "measure",
+  "docs": [
+   "docs/sp4.md"
+  ]
+ },
  "SOTC_2D_TEX_ASYNC": {
   "class": "A",
   "default_now": "on (from comment)",
