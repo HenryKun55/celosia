@@ -58,7 +58,12 @@ MUTANTS = {
     12: ('uint32_t result = m.u32(current + offsetof(SortNode, toward));', 'uint32_t result = m.u32(current + offsetof(SortNode, back));'),
     13: ('            args(group);\n', ''),
     14: ('// (mutant self-test)', '// (mutant self-test: no change)'),  # the harness's self-test: must NOT differ
-    15: ('            if (!late95::g_deferred.empty())\n                sotc_decomp::g_lightMid95 = late95::inLight;\n', ''),
+    15: ('            if (!late95::g_deferred.empty() && !pending95)\n                sotc_decomp::g_lightMid95 = late95::inLight;\n', ''),
+    # round 95's draw95 (a walk not split: W.pf6 false)
+    16: ('                if (pending95 && sotc_worker::done())\n                    insert95(s2);', '                if (false)\n                    insert95(s2);'),
+    17: ('                ++late95::g_atEnd;\n                insert95(0u);', '                ++late95::g_atEnd;'),
+    18: ('                        drawGeo95(x);\n', ''),
+    19: ('bool pending95 = !late95::g_deferred.empty() && !split;', 'bool pending95 = false;'),
 }
 
 STUB_EXTRA = r'''
@@ -576,7 +581,7 @@ static void buildWorld(uint8_t *A, uint64_t seed, R5900Context &ctx)
     randBytes(kAr, kArEnd - kAr);
     // the switches and run-time conditions
     W.t3 = rnd() % 16u != 0; W.d1 = rnd() % 16u != 0; W.c2 = rnd() % 4u != 0; W.w1lock = rnd() % 4u != 0; W.w1host = rnd() % 2u;
-    W.x3wake = rnd() % 2u; W.busy = rnd() % 3u == 0; W.pf6 = true; /* (a release: iosDlLockObj's slot holds lockObjSw, the walk splits) */ W.worker = rnd() % 64u == 0; W.missing = rnd() % 64u == 0 ? 2u : 0u;
+    W.x3wake = rnd() % 2u; W.busy = rnd() % 3u == 0; W.pf6 = rnd() % 3u != 0; /* (false: not split, round 95's draw95) */ W.worker = rnd() % 64u == 0; W.missing = rnd() % 64u == 0 ? 2u : 0u;
     W.clipNative = rnd() % 4u != 0; W.dispNative = rnd() % 4u != 0; W.lightNative = rnd() % 4u != 0;
     W.l1accept = rnd() % 6u != 0; W.l2accept = rnd() % 6u != 0; W.l1cap = rnd() % 8u == 0 ? rnd() % 6u : 4096u; W.l2cap = rnd() % 8u == 0 ? rnd() % 6u : 4096u;
     t3::g_cap = W.l1cap;
@@ -693,7 +698,7 @@ int main(int argc, char **argv)
     PS2Runtime rt;
     static t4b::Table *empty = new t4b::Table(*new t4b::Table());
     static t4b::Table *snap = new t4b::Table();
-    long differ = 0, words = 0, ends[4] = {0}; double tOld = 0, tNew = 0; int benched = 0;
+    long differ = 0, words = 0, ends[4] = {0}, j95[3] = {0}; double tOld = 0, tNew = 0; int benched = 0;
     for (int cs = 0; cs < cases; ++cs)
     {
         const uint64_t cseed = 0x9E3779B97F4A7C15ull ^ (seed * 0x100000001B3ull) ^ ((uint64_t)(cs + 1) * 0xD1B54A32D192ED03ull);
@@ -731,7 +736,12 @@ int main(int argc, char **argv)
         resetHost(); W = keep; t4b::table() = *snap;
         g_side = &sa; oldside::decomp_walk::dispDispObjGroupModel(A, &ca, &rt); hostState();
         resetHost(); W = keep; t4b::table() = *snap;
+        namespace L95 = newside::decomp_walk::late95;
+        const uint64_t inDraw0 = L95::g_inDraw, atEnd0 = L95::g_atEnd, light0 = L95::g_inLight;
         g_side = &sb; newside::decomp_walk::dispDispObjGroupModel(B, &cb, &rt); hostState();
+        // (draw95 / join95 reached: the counters' deltas, report() zeroes them every 600 walks)
+        auto dl = [](uint64_t now, uint64_t was) { return now >= was ? now - was : now; };
+        j95[0] += dl(L95::g_inDraw, inDraw0) - dl(L95::g_atEnd, atEnd0) > 0; j95[1] += dl(L95::g_atEnd, atEnd0) > 0; j95[2] += dl(L95::g_inLight, light0) > 0;
         W = keep;
         words += (long)sa.log.size();
         int end = 0;
@@ -761,6 +771,7 @@ int main(int argc, char **argv)
         std::memcpy(B, A, PS2_RAM_SIZE);
     }
     printf("nb52_walk_check: %d cases run, %ld logged words; ended in the walk %ld, recompiled whole %ld, resumed %ld, empty scene %ld\n", cases, words, ends[3], ends[1], ends[2], ends[0]);
+    printf("nb52_walk_check: round 95's join: in the draw loop %ld cases, at its end %ld, in the light pass %ld\n", j95[0], j95[1], j95[2]);
     if (bench) printf("bench ns a walk (best of %d): old %.1f new %.1f (%d scenes)\n", bench, tOld / benched, tNew / benched, benched);
     printf("nb52_walk_check: %ld differ\n", differ);
     return differ ? 1 : 0;

@@ -1,7 +1,7 @@
 #!/bin/bash
 # walk_proof.sh (round NB52 fork C): the proof of decomp_walk.cpp's rewrite -> nb52-kit/chk-c-walk:
 #   check.txt     tools/nb52_walk_check.py: the whole namespace decomp_walk (new) against 5f2945fc's, 20 000 cases (seed 52)
-#   mutants.txt   its mutants 1-15 (2 000 cases each; 14 is the harness's self-test, a comment: must NOT differ)
+#   mutants.txt   its mutants 1-19 (2 000 cases each; 14 is the harness's self-test, a comment: must NOT differ)
 #   bench.txt     the whole walk, old and new, the order alternated scene by scene, three seeds (best of 50 runs a scene)
 #   isyscore.txt  isys_core.h's refactor (firstLink / exitCount taken out of forFirst / forExit) against the generated
 #                 isysGroupForFirst / ForExit: tools/nb50_isyscore_check.py, 20 000 cases each
@@ -13,7 +13,7 @@ cd $WT
 if [ "$1" != isyscore ]; then
 nice -n 20 python3 tools/nb52_walk_check.py --cases 20000 --seed 52 > $O/check.txt 2> $O/check.err; echo "rc $?" >> $O/check.txt
 : > $O/mutants.txt
-for k in $(seq 1 15); do
+for k in $(seq 1 19); do
   nice -n 20 python3 tools/nb52_walk_check.py --cases 2000 --seed 52 --mutant $k > $O/mutant-$k.txt 2>&1
   d=$(sed -n 's/^nb52_walk_check: \([0-9]*\) differ$/\1/p' $O/mutant-$k.txt | head -1)
   if [ -n "$d" ] && [ "$d" -gt 0 ]; then echo "mutant $k caught ($d differ)" >> $O/mutants.txt; else echo "mutant $k NOT caught ($d differ)" >> $O/mutants.txt; fi

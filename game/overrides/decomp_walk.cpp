@@ -59,8 +59,7 @@
 // recompiled code reads is written only when it goes on there; the records the
 // walk reads by name (LayoutClass, SortRecord, Geometry, CharaClass, isys_core's
 // Link / Object, r1sort.h's SortNode); round 67's sort-list prefetch (only on
-// the PS2-list fallbacks) and round 95's draw95 (only for a walk not split: a
-// debug hook in iosDlLockObj's slot) deleted. Proof: tools/nb52_walk_check.py
+// the PS2-list fallbacks) deleted. Proof: tools/nb52_walk_check.py
 // (the whole namespace against the old text). GetLayoutClass's plain
 // cases, GetCharacterClass, GetGeoDispClass, GetLayoutDispObjGroup and the
 // sort lists' ClearSortList / GetFirstSortObj / GetNextSortObj inline.
@@ -852,7 +851,7 @@ namespace decomp_walk
     namespace late95
     {
         std::vector<uint32_t> g_deferred;
-        uint64_t g_walks = 0, g_inLight = 0, g_objects = 0, g_waitUs = 0;
+        uint64_t g_walks = 0, g_inLight = 0, g_objects = 0, g_waitUs = 0, g_early = 0, g_atEnd = 0, g_inDraw = 0;
         void run(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp, std::vector<uint32_t> &nodes)
         {
             const G g(rdram, ctx, runtime);
@@ -899,10 +898,12 @@ namespace decomp_walk
         {
             if (++g_walks % 600u != 0u)
                 return;
-            // (round NB49: the [early95] line gone; round NB52: the draw loop's shares gone with draw95)
-            std::fprintf(stderr, "[join95] %llu walks: joined in the light pass %.0f%%, %.1f particle geodisps a walk, join wait %.3f ms a walk\n",
-                         (unsigned long long)g_walks, 100.0 * g_inLight / 600.0, g_objects / 600.0, g_waitUs / 600.0 / 1000.0);
-            g_inLight = g_objects = g_waitUs = 0;
+            // (round NB49: the [early95] line and the "at its turn" share gone: early95 deleted in F1, nothing counted them)
+            std::fprintf(stderr, "[join95] %llu walks: joined in the light pass %.0f%%, in the draw loop %.0f%% (at the loop's end %.0f%%), "
+                                 "%.1f particle geodisps a walk, %.2f drawn out of turn, join wait %.3f ms a walk\n",
+                         (unsigned long long)g_walks, 100.0 * g_inLight / 600.0, 100.0 * g_inDraw / 600.0, 100.0 * g_atEnd / 600.0,
+                         g_objects / 600.0, g_early / 600.0, g_waitUs / 600.0 / 1000.0);
+            g_inLight = g_objects = g_waitUs = g_early = g_atEnd = g_inDraw = 0;
         }
     }
 
@@ -1133,7 +1134,7 @@ namespace decomp_walk
     // ---- DispDispObjGroupModel (0x10f52c8; a0 the camera object) -------------
     // dispDispObjGroupModel's scratch vectors (cleared before use each call) at namespace scope: a function-local static
     // with a destructor is guarded (load + dmb ish) on every call (round A9's sweep; round NB46: always).
-    std::vector<uint32_t> g_deferred91;
+    std::vector<uint32_t> g_deferred91, g_reach, g_all;
     void dispDispObjGroupModel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         // Round PF9 (SOTC_PF9_AB): the old side's frames: odd frames (1), or every other block of 60 frames (2: deferred work
@@ -1657,13 +1658,14 @@ namespace decomp_walk
             SET_GPR_U32(ctx, 4, m.u32(kSortList2));
             SET_GPR_U32(ctx, 6, group);
             SET_GPR_U32(ctx, 5, s6);
-            // Round 95 (join95): the held particle geodisps join in the light pass (decomp_light calls late95::inLight between
-            // its layout objects' and its geodisps' callbacks), or right after it (below) when the light pass did not.
-            // Round PF6: split (the plan needs the whole list before the draw half). Round NB52: draw95 (the join inside the
-            // draw loop for a walk not split: only with a debug hook in iosDlLockObj's slot, a release always splits) deleted:
-            // such a walk joins in the light pass too.
+            // Round 95 (draw95): the held particle geodisps wait for the draw
+            // loop (below); otherwise (join95) the light pass joins them.
+            // Round PF6: split (the plan needs the whole list before the draw half): the join in the light pass (join95).
+            // (Round NB49: SOTC_DRAW95=0 gone, class A; SOTC_M4_AB no longer turns the split off.) Split, draw95's join never
+            // comes inside the draw loop: pending95 and usePlan below are never both true.
             const bool split = t4bt != nullptr && !sotc_decomp::onWorkerLane(runtime) && decomp_isys::pf6JournalReady(runtime);
-            if (!late95::g_deferred.empty())
+            bool pending95 = !late95::g_deferred.empty() && !split;
+            if (!late95::g_deferred.empty() && !pending95)
                 sotc_decomp::g_lightMid95 = late95::inLight;
             {
                 const sotc_p2::DirectScope bracketLight(sotc_p2::kW1LightPass); // round W1
@@ -1684,7 +1686,7 @@ namespace decomp_walk
                     g.call(light, 0x010F5074u, sp);
                 }
             };
-            if (sotc_decomp::g_lightMid95 != nullptr || !late95::g_deferred.empty())
+            if (!pending95 && (sotc_decomp::g_lightMid95 != nullptr || !late95::g_deferred.empty()))
             {
                 // The light pass went to the recompiled code: the held ones
                 // after it, their light callbacks then.
@@ -1735,10 +1737,67 @@ namespace decomp_walk
                 SET_GPR_U32(ctx, 5, obj);
                 SET_GPR_U32(ctx, 4, s6);
             };
+            // Round 95 (draw95): a held particle geodisp's draw (the draw loop's geodisp branch).
+            auto drawGeo95 = [&](uint32_t node)
+            {
+                const uint32_t obj = m.u32(node + offsetof(SortNode, word0)), cls = geoDispClass(m, obj);
+                if (obj != 0u)
+                    lockObj(obj, 0x010F577Cu); // iosDlLockObj (round W1: host while the walk holds the lock)
+                drawArgs(obj);
+                g.call(m.u32(cls + offsetof(SortRecord, draw)), 0x010F578Cu, sp);
+            };
+            // The join, before the draw of `next` (0: the loop's end): the held
+            // ones into both lists (late95::run) and their light callbacks; those
+            // the loop will not reach from `next` any more (their bucket passed)
+            // drawn now, in the list's order; the rest in their turn.
+            // No wait in the loop (p3 measured the turn coming early: most of the wait stayed): those whose turn has
+            // passed are drawn when the job is done or at the loop's end (round NB46: SOTC_DRAW95_ORDER's wait deleted).
+            auto insert95 = [&](uint32_t next)
+            {
+                pending95 = false;
+                ++late95::g_inDraw;
+                nodes95.clear();
+                late95::run(rdram, ctx, runtime, sp, nodes95);
+                for (const uint32_t node : nodes95)
+                    light95(node);
+                if (nodes95.empty())
+                    return;
+                const bool host95 = t3view::list2Host(list);
+                const uint32_t index = host95 ? static_cast<uint32_t>(t3view::list2Index()) : m.u32(list + offsetof(SortList, index));
+                std::vector<uint32_t> &reach = g_reach;
+                std::vector<uint32_t> &all = g_all;
+                reach.clear();
+                all.clear();
+                for (uint32_t x = next; x != 0u && reach.size() < 4096u; x = t3Next(m, list, x))
+                    reach.push_back(x);
+                for (uint32_t x = t3First(m, list); x != 0u && all.size() < 4096u; x = t3Next(m, list, x))
+                    all.push_back(x);
+                if (t3view::list2Host(list))
+                    t3view::list2SetIndex(index); // (the host cursor)
+                if (!host95)
+                    m.put32(list + offsetof(SortList, index), index);
+                for (const uint32_t x : all)
+                    if (std::find(nodes95.begin(), nodes95.end(), x) != nodes95.end() && std::find(reach.begin(), reach.end(), x) == reach.end())
+                    {
+                        drawGeo95(x);
+                        ++late95::g_early;
+                    }
+            };
             uint32_t s2 = t3First(m, list);
-            // The recompiled draw loop from node s2: s0 its object (the original's lw s0, 0(s2) before the loop head), s2, s3
-            // the list.
-            auto drawResume = [&]() { resume(0x010F5710u, Ram::ok(s2, 4u) ? m.u32(s2 + offsetof(SortNode, word0)) : 0u, s2, list); };
+            // The recompiled draw loop from node s2 (the held particle geodisps joined first): s0 its object (the
+            // original's lw s0, 0(s2) before the loop head), s2, s3 the list.
+            auto drawResume = [&]()
+            {
+                if (pending95)
+                {
+                    pending95 = false;
+                    nodes95.clear();
+                    late95::run(rdram, ctx, runtime, sp, nodes95);
+                    for (const uint32_t node : nodes95)
+                        light95(node);
+                }
+                resume(0x010F5710u, Ram::ok(s2, 4u) ? m.u32(s2 + offsetof(SortNode, word0)) : 0u, s2, list);
+            };
             // Round PF6: the draw half's plan (the list's nodes, their objects and host records), the cursor left as the
             // first read left it; then the journal on.
             std::vector<pf6s::Entry> &plan = pf6s::g_plan;
@@ -1794,6 +1853,8 @@ namespace decomp_walk
             {
                 if (!Ram::ok(s2, 0x10u))
                     return drawResume();
+                if (pending95 && sotc_worker::done())
+                    insert95(s2); // (not split: no plan)
                 decomp_prefetch::aheadWalkDisp(rdram, m.u32(s2 + offsetof(SortNode, word0)));
                 // Round T4b / T4c: a layout record's object, class and record from its host record; a geodisp node's
                 // object from the walk's registration (its class is the node); a node that is neither: the recompiled
@@ -1888,6 +1949,11 @@ namespace decomp_walk
             pf9Walk.set(pf9::kJournal);
             pf6s::end(rdram, ctx, runtime, sp); // round PF6: the journal applied (the update side's writes of the draw half)
             pf9Walk.set(pf9::kWalkOther);
+            if (pending95)
+            {
+                ++late95::g_atEnd;
+                insert95(0u);
+            }
         }
         if (w1::on())
         {
