@@ -45,11 +45,13 @@
 // hooks are never replaced; glEnd's tells the haze by its return address).
 //
 // Every other callee is a guest call through the function table from the
-// original's frame (ra its jal site + 8, the frame at sp), with the
-// callee-saved registers and the prologue's saves in the context as the
-// recompiled code has them there: a guest callee that blocks (a semaphore)
-// unwinds to the scheduler, and the thread goes on in the recompiled code
-// at that call's return. The relocated jals into the boot ELF read their
+// original's frame (ra its jal site + 8, the frame at sp, the prologue's
+// saves in it), with its argument registers. Round NB50: the callee-saved
+// registers are not kept in the context during the walk (no callee reads
+// them; a guest wait is a coroutine switch since round CO1, nothing unwinds
+// into the recompiled code at a call's return); they are written only when
+// the walk goes on in the recompiled code from a loop head, those it reads
+// there (tools/nb50kit/walk_live.py). The relocated jals into the boot ELF read their
 // targets from the code (sotc_decomp::jalTarget). GetLayoutClass's plain
 // cases, GetCharacterClass, GetGeoDispClass, GetLayoutDispObjGroup and the
 // sort lists' ClearSortList / GetFirstSortObj / GetNextSortObj inline.
@@ -77,6 +79,7 @@
 #include "t4b_hooks.h" // (the writers' slot test)
 #include "pf6_split.h" // round PF6: the split walk, the draw half's lock journal
 #include "pf9_draw.h" // round PF9: the draw half's steps (the sampler), the round's switches
+#include "typed_a9_core.h" // round NB50: GetQuaternionByAxisDirZY's host core (quat_core.cpp)
 
 
 namespace decomp_light
@@ -209,6 +212,10 @@ namespace decomp_walk
         void WRITEu8(uint32_t a, uint8_t v) const { *p(a) = v; }
         void WRITEu64(uint32_t a, uint64_t v) const { std::memcpy(p(a), &v, 8); }
         void WRITEf32(uint32_t a, float v) const { std::memcpy(p(a), &v, 4); }
+        // Round NB50 (were t3q / t3putq, uncounted names): a quadword as the VU0 loads / stores take it (its address
+        // aligned down to 16), the record read whole.
+        t3::Vec4 q(uint32_t a) const { return at<t3::Vec4>(a & ~0xFu); }
+        void putq(uint32_t a, const t3::Vec4 &v) const { std::memcpy(p(a & ~0xFu), &v, 16); }
     };
 
     // Round NB46: the records the walk's helpers read whole.
@@ -236,20 +243,6 @@ namespace decomp_walk
         uint8_t type, iterations, flags, bB;
     };
 
-    // Runs recompiled code until it returns to ra with sp (a fallback, or a
-    // guest call): what sotc_decomp::callGuest does, from any pc.
-    void runToReturn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, PS2Runtime::RecompiledFunction fn, uint32_t ra, uint32_t sp)
-    {
-        fn(rdram, ctx, runtime);
-        while (!(ctx->pc == ra && GPR_U32(ctx, 29) == sp))
-        {
-            PS2Runtime::RecompiledFunction next = runtime->guestFunctionAt(ctx->pc);
-            if (!next)
-                break;
-            next(rdram, ctx, runtime);
-        }
-    }
-
     struct G
     {
         uint8_t *rdram;
@@ -258,7 +251,6 @@ namespace decomp_walk
         Ram m;
         G(uint8_t *r, R5900Context *c, PS2Runtime *rt) : rdram(r), ctx(c), runtime(rt), m{r} {}
 
-        void a(int reg, uint32_t v) const { SET_GPR_S32(ctx, reg, static_cast<int32_t>(v)); }
         uint32_t v0() const { return GPR_U32(ctx, 2); }
         // A jal / jalr at `site`: the callee from the frame at sp, run to its return.
         void call(uint32_t target, uint32_t site, uint32_t sp) const
@@ -281,14 +273,20 @@ namespace decomp_walk
         }
     };
 
-    // Round T3fix: the walk's orientation (plain float, t3::billboardAxes / quatMul / transform) on its quadwords.
-    inline t3::Vec4 t3q(const Ram m, uint32_t a)
+    // A geodisp's update callback (a0 the object) from the jal at 0x10f55e0 (the walk's geodisp branch and round 95's held ones).
+    inline void geoUpdate(const G &g, uint32_t object, uint32_t update, uint32_t sp)
     {
-        t3::Vec4 v;
-        std::memcpy(&v, m.p(a & ~0xFu), 16);
-        return v;
+        SET_GPR_U32(g.ctx, 4, object);
+        g.call(update, 0x010F55E0u, sp);
     }
-    inline void t3putq(const Ram m, uint32_t a, const t3::Vec4 &v) { std::memcpy(m.p(a & ~0xFu), &v, 16); }
+    // AddSortObj(list, node) through the table at its jal site (an address decomp_dl::addSortHost declines).
+    inline void addSortGuest(const G &g, uint32_t list, uint32_t node, uint32_t site, uint32_t sp)
+    {
+        SET_GPR_U32(g.ctx, 5, node);
+        SET_GPR_U32(g.ctx, 4, list);
+        g.call(kAddSortObj, site, sp);
+    }
+
 
     // GetLayoutClass (decomp_layout.cpp) for its plain cases; a guest call for the others.
     // Round 49: the plain cases inline at the callers (it was a call with G
@@ -302,7 +300,7 @@ namespace decomp_walk
             return cls;
         static sotc_decomp::NativeCount count("layoutClassCall");
         count.hit();
-        g.a(4, object);
+        SET_GPR_U32(g.ctx, 4, object);
         g.call(kGetLayoutClass, site, sp);
         return g.v0();
     }
@@ -879,7 +877,8 @@ namespace decomp_walk
         uint64_t g_walks = 0, g_inLight = 0, g_objects = 0, g_waitUs = 0, g_early = 0, g_atEnd = 0, g_inDraw = 0;
         void run(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp, std::vector<uint32_t> &nodes)
         {
-            const Ram m{rdram};
+            const G g(rdram, ctx, runtime);
+            const Ram m = g.m;
             const auto t0 = std::chrono::steady_clock::now();
             sotc_worker::join(sotc_worker::kSiteWalk);
             g_waitUs += static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count());
@@ -890,16 +889,13 @@ namespace decomp_walk
                 if (gdc == 0u)
                     continue;
                 if (const uint32_t update = m.u32(gdc + 0xD8u))
-                    {
-                        SET_GPR_S32(ctx, 4, static_cast<int32_t>(obj));
-                        sotc_decomp::callGuest(rdram, ctx, runtime, update, 0x010F55E0u, sp);
-                    }
+                    geoUpdate(g, obj, update, sp);
+                // (round NB50: the game's float order as the walk's geodisp branch has it, t3::flt / fle; f0 left in no
+                // register: no reader, the walk's outputs are v0 and VU0 lanes)
                 const float f1 = m.f32(gdc + 0x20u);
-                if (!FPU_C_OLT_S(0.0f, f1))
+                if (!t3::flt(0.0f, f1))
                     continue;
-                const float f0 = m.f32(gdc + 0x30u);
-                ctx->f[0] = f0;
-                if (!FPU_C_OLE_S(0.0f, f0))
+                if (!t3::fle(0.0f, m.f32(gdc + 0x30u)))
                     continue;
                 m.WRITEf32(gdc + 4u, f1);
                 // Straight into the second list: the first one's chains were
@@ -909,12 +905,7 @@ namespace decomp_walk
                 // Round T3: the host second list when it is the only one (the PS2 list otherwise).
                 if (!(t3view::list2Host(m.u32(kSortList2)) && t3view::list2Add(rdram, gdc, f1)))
                 {
-                    r1sort::add(rdram, m.u32(kSortList2), gdc, [&]()
-                                {
-                                    SET_GPR_S32(ctx, 5, static_cast<int32_t>(gdc));
-                                    SET_GPR_S32(ctx, 4, static_cast<int32_t>(m.u32(kSortList2)));
-                                    sotc_decomp::callGuest(rdram, ctx, runtime, kAddSortObj, 0x010F56B0u, sp);
-                                });
+                    r1sort::add(rdram, m.u32(kSortList2), gdc, [&]() { addSortGuest(g, m.u32(kSortList2), gdc, 0x010F56B0u, sp); });
                 }
                 nodes.push_back(gdc);
                 t4b::nodes().add(gdc, obj); // round T4c: a geodisp node of this walk (its object)
@@ -1086,10 +1077,15 @@ namespace decomp_walk
         const pf9::StepScope pf9Walk(pf9::kUpdate);              // round PF9: the sampler's step labels
         const decomp_prefetch::WalkScope par1Walk; // round PAR1: the prefetch records' lines beside the walk, joined at its end
         s8cloth::displayJoin(); // round S8: the cloths and the strings' layout objects drawn below are the jobs'
-        const lines67::Scope l67(lines67::kGroup, false, GPR_U32(ctx, 29));
+        // The entry's registers read once: a0 (the camera object, s6), sp, ra and the callee-saved ones (the prologue's
+        // saves below: the recompiled code's epilogue reads them when it goes on from a label).
+        uint64_t in[32];
+        for (int r : {4, 16, 17, 18, 19, 20, 21, 22, 23, 29, 30, 31})
+            in[r] = GPR_U64(ctx, r);
+        const uint32_t sp0 = static_cast<uint32_t>(in[29]), ra0 = static_cast<uint32_t>(in[31]), sp = sp0 - 0x80u;
+        const lines67::Scope l67(lines67::kGroup, false, sp0);
         G g(rdram, ctx, runtime);
         const Ram m = g.m;
-        const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x80u;
         if (!Ram::ok(sp, 0x80u))
             return sotc_decomp::recompiled(kWalk)(rdram, ctx, runtime);
         // Round T4b / T4c: the layout objects' class, record, geometry and flag bytes from their host records (written
@@ -1111,22 +1107,19 @@ namespace decomp_walk
             t4b::Nodes &n;
             ~EndNodes() { n.end(); }
         } endNodes{t4cNodes};
-        // The prologue's saves (the recompiled code's epilogue reads them when it goes on from a label).
-        uint64_t in[32];
-        for (int r : {16, 17, 18, 19, 20, 21, 22, 23, 30, 31})
-            in[r] = GPR_U64(ctx, r);
-        // (the frame's layout: s0..s5 at +0x30..+0x58, s6 +0x60, s7 +0x68, fp +0x70, ra +0x78; s6 stored first, as the
-        // original's prologue does)
+        // The prologue's saves (the frame's layout: s0..s5 at +0x30..+0x58, s6 +0x60, s7 +0x68, fp +0x70, ra +0x78; s6 stored
+        // first, as the original's prologue does)
         static constexpr struct
         {
             uint8_t reg, off;
         } kSaves[] = {{22, 0x60u}, {16, 0x30u}, {17, 0x38u}, {18, 0x40u}, {19, 0x48u}, {20, 0x50u}, {21, 0x58u}, {23, 0x68u}, {30, 0x70u}, {31, 0x78u}};
         for (const auto &s : kSaves)
             m.WRITEu64(sp + s.off, in[s.reg]);
-        SET_GPR_U32(ctx, 29, sp);
-        SET_GPR_U64(ctx, 22, GPR_U64(ctx, 4));
-        const uint32_t s6 = GPR_U32(ctx, 4);
-        auto set = [&](int r, uint32_t v) { SET_GPR_S32(ctx, r, static_cast<int32_t>(v)); };
+        // Round NB50: the callee-saved registers are written only where the recompiled walk goes on (resume below): no guest
+        // callee reads them (the ABI: a callee saves and restores them, its frame dead after its return; since round CO1 a
+        // guest wait is a coroutine switch, no unwinding into the recompiled code at a call's return). a0's 64 bits for s6.
+        const uint64_t a0in = in[4];
+        const uint32_t s6 = static_cast<uint32_t>(a0in);
         auto finish = [&]()
         {
             SET_GPR_U64(ctx, 2, 0x01190000u);
@@ -1163,16 +1156,24 @@ namespace decomp_walk
                     t3view::list2Publish(rdram); // (nothing when the host list is not the only one or is done)
             }
         } t3w;
-        // The recompiled code from one of its loop heads with the registers it has there.
-        auto resume = [&](uint32_t label)
+        // The recompiled code from one of its loop heads with the registers it reads there (tools/nb50kit/walk_live.py on the
+        // MIPS code: 0x10f5348 s3 s4 s6 fp, 0x10f5710 s0 s2 s3 s6; a1-a3 as the last guest call left them). `sa` / `sb` / `sc`:
+        // s3 / s4 / fp at the group loop's head, s0 / s2 / s3 at the draw loop's.
+        auto resume = [&](uint32_t label, uint32_t sa, uint32_t sb, uint32_t sc)
         {
             t4cNodes.end(); // (round T4c: the recompiled walk registers no node: its light pass runs in the recompiled code)
             t3w.publish();
             if (t3w.rdram)
                 t3view::list2Publish(rdram);
+            SET_GPR_U64(ctx, 22, a0in);
+            const bool group = label == 0x010F5348u;
+            const uint32_t live[3][2] = {{group ? 19u : 16u, sa}, {group ? 20u : 18u, sb}, {group ? 30u : 19u, sc}};
+            for (const auto &r : live)
+                SET_GPR_U32(ctx, r[0], r[1]);
             SET_GPR_U32(ctx, 29, sp);
             ctx->pc = label;
-            runToReturn(rdram, ctx, runtime, sotc_decomp::recompiled(kWalk), ra0, sp0);
+            sotc_decomp::recompiled(kWalk)(rdram, ctx, runtime);
+            sotc_decomp::finishGuestCall(rdram, ctx, runtime, ra0, sp0); // (run on to the walk's return: sotc_decomp.cpp's loop)
         };
         const uint32_t group = m.u32(kGroupBase) + 0x10u; // GetLayoutDispObjGroup
         m.put32(sp + 0x20u, group);
@@ -1208,9 +1209,8 @@ namespace decomp_walk
             }
             guest();
         };
-        set(30, 0x01190000u);
+        constexpr uint32_t kFp = 0x01190000u; // (the original's fp from here: lui 0x119)
         g.callRel(0x010F5310u, sp); // isysObjWaitSema
-        set(19, 0u);
         g.call(kGraphFsEffectReset, 0x010F5318u, sp);
         if (!t3w.hostOnly)
         {
@@ -1225,11 +1225,15 @@ namespace decomp_walk
         }
         if (!t3w.hostOnly)
             clearSortList(m, m.u32(kSortList));
-        g.a(4, m.u32(sp + 0x20u));
-        SET_GPR_U64(ctx, 5, 0u);
-        g.callRel(0x010F532Cu, sp); // isysGroupForFirst
-        uint32_t s4 = g.v0(), s3 = 0u;
-        set(20, s4);
+        // isysGroupForFirst / ForNext / ForExit (a0 the group or entry, a1 0) at their jal sites; v0 their result.
+        auto groupCall = [&](uint32_t a0, uint32_t site)
+        {
+            SET_GPR_U32(ctx, 4, a0);
+            SET_GPR_U64(ctx, 5, 0u);
+            g.callRel(site, sp);
+            return g.v0();
+        };
+        uint32_t s4 = groupCall(m.u32(sp + 0x20u), 0x010F532Cu), s3 = 0u; // isysGroupForFirst
         sotc_p2::DirectScope bracketGroup(sotc_p2::kW1GroupPass); // round W1: the group pass's counters (both halves)
         // Round C2 (c2scene): the switch latched for this walk (its scene record, the helper list, the prefetches);
         // the walk's every way out ends it (the record kept only when the group pass ends normally).
@@ -1261,14 +1265,8 @@ namespace decomp_walk
         auto geodispObject = [&](const uint32_t s3)
         {
             const uint32_t gdc = geoDispClass(m, s3);
-            set(16, gdc);
             if (const uint32_t update = m.u32(gdc + 0xD8u); update != 0u)
-            {
-                g.a(4, s3);
-                {
-                    g.call(update, 0x010F55E0u, sp);
-                }
-            }
+                geoUpdate(g, s3, update, sp);
             const float f1 = m.f32(gdc + 0x20u);
             if (t3::flt(0.0f, f1)) // (round T3fix: the game's float order on the host; f0 left in no register)
             {
@@ -1278,14 +1276,7 @@ namespace decomp_walk
                     m.WRITEf32(gdc + 4u, f1);
                     t4cNodes.add(gdc, s3); // round T4c: a geodisp node of this walk (its object)
                     addList1(gdc, f1, [&]()
-                             {
-                                 r1sort::add(rdram, m.u32(kSortList), gdc, [&]()
-                                             {
-                                                 g.a(5, gdc);
-                                                 g.a(4, m.u32(kSortList));
-                                                 g.call(kAddSortObj, 0x010F5614u, sp);
-                                             });
-                             });
+                             { r1sort::add(rdram, m.u32(kSortList), gdc, [&]() { addSortGuest(g, m.u32(kSortList), gdc, 0x010F5614u, sp); }); });
                 }
             }
         };
@@ -1304,26 +1295,16 @@ namespace decomp_walk
             if (!defer91)
                 return;
             sotc_worker::join(sotc_worker::kSiteWalk);
-            uint64_t saved[8];
-            for (int r = 0; r < 8; ++r)
-                saved[r] = GPR_U64(ctx, 16 + r);
             for (const uint32_t obj : deferred91)
-            {
-                set(19, obj);
                 geodispObject(obj);
-            }
             deferred91.clear();
-            for (int r = 0; r < 8; ++r)
-                SET_GPR_U64(ctx, 16 + r, saved[r]);
         };
         while (s4 != 0u)
         {
             if (!Ram::ok(s4, 0x10u) || !Ram::ok(m.u32(s4), 0x10u))
             {
                 flush91();
-                set(19, Ram::ok(s4, 4u) ? m.u32(s4) : s3);
-                set(20, s4);
-                return resume(0x010F5348u);
+                return resume(0x010F5348u, Ram::ok(s4, 4u) ? m.u32(s4) : s3, s4, kFp);
             }
             s3 = m.u32(s4);
             // Round C2: the scene's next objects asked for (independent addresses) in place of the chain runner's
@@ -1339,7 +1320,6 @@ namespace decomp_walk
                     runner.step(m);
             }
             decomp_prefetch::aheadWalkClip(rdram, s3);
-            set(19, s3);
             // Round T4b: the object's host record (its class, record, geometry and flag bytes from their writers). Round
             // T4c: an object without one is a geodisp (its class by the type table: 0) or the walk goes on in the
             // recompiled code from this object (a layout object whose set-up the records did not see).
@@ -1355,12 +1335,10 @@ namespace decomp_walk
             {
                 ++t4b::stats().fbObject;
                 flush91();
-                return resume(0x010F5348u);
+                return resume(0x010F5348u, s3, s4, kFp);
             }
-            set(16, s0);
             if (s0 != 0u)
             {
-                set(21, 1u);
                 // Round 83: the walk's own object's layout class (GetLayoutClass(a0), a lookup) once a walk, not once an
                 // object (round NB49: SOTC_WALK83=0 no longer changes the walk).
                 if (!s6Known)
@@ -1369,7 +1347,6 @@ namespace decomp_walk
                     s6Known = true;
                 }
                 const uint32_t s1 = s6Class;
-                set(17, s1);
                 // Round T4b: the record handle from the host record (its writer tested the bounds the old code tested on
                 // the class, the record and the geometry).
                 ++t4b::stats().hostWalk;
@@ -1377,11 +1354,9 @@ namespace decomp_walk
                 if (!Ram::ok(s1, 0x160u))
                 {
                     flush91();
-                    return resume(0x010F5348u);
+                    return resume(0x010F5348u, s3, s4, kFp);
                 }
-                set(18, s2);
                 uint64_t s5 = 1u, s7 = 1u;
-                set(23, 1u);
                 bool simple = false;
                 // Round T4b: the three flag bytes from the host record (written by manager_sub_010EFD08,
                 // updateObjectGeo and the access switch setters); re-taken after each guest call that may store one.
@@ -1390,20 +1365,22 @@ namespace decomp_walk
                     // The billboard: the camera's quaternion as its z and y axes
                     // (into the frame at +0x10 and +0), the turn between them,
                     // times the object's own quaternion (+0x80) into its +0x13c.
-                    // Round T3fix: plain float (t3::billboardAxes / quatMul), no VU0 register written.
-                    const t3::Vec4 cq = t3q(m, m.u32(s1 + 0x13Cu));
+                    // Round T3fix: plain float (t3::billboardAxes / quatMul), no VU0 register written. Round NB50:
+                    // GetQuaternionByAxisDirZY (0x1bc308, the jal at 0x10f540c) as its host core on the two axes
+                    // (quat_core.cpp, the core the table's native decomp_quat::axisDirZY runs; its f0 read by no one
+                    // here), not a guest call with the axes through the frame at sp / sp + 0x10.
+                    const t3::Vec4 cq = m.q(m.u32(s1 + 0x13Cu));
                     t3::Vec4 ax[2];
                     t3::billboardAxes(cq, ax[0], ax[1]);
-                    t3putq(m, sp + 0x10u, ax[0]);
-                    t3putq(m, sp, ax[1]);
-                    g.a(4, m.u32(s0 + 0x13Cu));
-                    g.a(5, sp + 0x10u);
-                    g.a(6, sp);
-                    g.callRel(0x010F540Cu, sp); // GetQuaternionByAxisDirZY
-                    const uint32_t q = m.u32(s0 + 0x13Cu);
-                    const t3::Vec4 qin[2] = {t3q(m, q), t3q(m, s0 + 0x80u)};
+                    float turnCos;
+                    const float32x4_t turn = char122::quat::axisDirZYCore(rdram, vld1q_f32(&ax[0].x), vld1q_f32(&ax[1].x), turnCos);
+                    t3::Vec4 tq;
+                    vst1q_f32(&tq.x, turn);
+                    m.putq(m.u32(s0 + 0x13Cu), tq); // (its a0: the quaternion's record)
+                    const uint32_t q = m.u32(s0 + 0x13Cu); // (read again after the store, as the original does)
+                    const t3::Vec4 qin[2] = {m.q(q), m.q(s0 + 0x80u)};
                     const t3::Vec4 qo = t3::quatMul(qin[0], qin[1]);
-                    t3putq(m, q, qo);
+                    m.putq(q, qo);
                     simple = true;
                 }
                 if (simple)
@@ -1414,23 +1391,20 @@ namespace decomp_walk
                     // into +0x134, its quaternion x ours (+0x80) into +0x13c.
                     // Round T3fix: plain float (t3::transform / quatMul), no VU0 register written.
                     const uint32_t out = m.u32(s0 + 0x134u), mat = m.u32(s1 + 0x158u);
-                    const t3::Vec4 in[5] = {t3q(m, mat), t3q(m, mat + 0x10u), t3q(m, mat + 0x20u), t3q(m, mat + 0x30u), t3q(m, s0 + 0x40u)};
-                    const t3::Mat4 c{{in[0], in[1], in[2], in[3]}};
-                    const t3::Vec4 p = t3::transform(c, in[4]);
-                    t3putq(m, out, p);
+                    const t3::Mat4 c = m.at<t3::Mat4>(mat & ~0xFu); // (its four rows: the quadwords at mat, + 0x10, + 0x20, + 0x30)
+                    const t3::Vec4 p = t3::transform(c, m.q(s0 + 0x40u));
+                    m.putq(out, p);
                     const uint32_t q = m.u32(s0 + 0x13Cu);
-                    const t3::Vec4 qin[2] = {t3q(m, m.u32(s1 + 0x13Cu)), t3q(m, s0 + 0x80u)};
+                    const t3::Vec4 qin[2] = {m.q(m.u32(s1 + 0x13Cu)), m.q(s0 + 0x80u)};
                     const t3::Vec4 qo = t3::quatMul(qin[0], qin[1]);
-                    t3putq(m, q, qo);
+                    m.putq(q, qo);
                     simple = true;
                 }
                 if (simple)
                 {
                     ctx->f[12] = 0.0f;
-                    g.a(4, s0);
-                    {
-                        g.call(kUpdateSimple, 0x010F54E4u, sp);
-                    }
+                    SET_GPR_U32(ctx, 4, s0);
+                    g.call(kUpdateSimple, 0x010F54E4u, sp);
                 }
                 uint32_t c2flags = c2scene::kLayout;
                 t4::ClipResult t4res; // round T4: the native clip's result (valid only when nothing ran after it)
@@ -1440,7 +1414,7 @@ namespace decomp_walk
                 {
                     if (const uint32_t update = m.u32(s2 + 0xD8u))
                     {
-                        g.a(4, s3);
+                        SET_GPR_U32(ctx, 4, s3);
                         {
                             // Round T3: the layout classes keep ClipLayoutObjModel in this slot (+0xd8), not in the
                             // clip slot (+0xdc, 0 for them): the native cull / LOD core here.
@@ -1456,13 +1430,12 @@ namespace decomp_walk
                     if (clip)
                     {
                         t4res.valid = false; // (a callback after the clip may write the record)
-                        g.a(4, s3);
+                        SET_GPR_U32(ctx, 4, s3);
                         if (clip == kClip)
                             g.callNative(layout_clip::clip, kClip, 0x010F5518u, sp);
                         else
                             g.call(clip, 0x010F5518u, sp);
                         s7 = GPR_U64(ctx, 2);
-                        SET_GPR_U64(ctx, 23, s7);
                     }
                     // (round T3fix: the game's float order on the host; f0 left in no register)
                     // Round T4: the native clip's result from host memory; the record (+0x20 / +0x30) when the old
@@ -1480,10 +1453,7 @@ namespace decomp_walk
                     if (t3::flt(0.0f, t4res.key))
                     {
                         if (t3::fle(0.0f, t4res.level))
-                        {
                             s5 = s7 < 1u ? 1u : 0u;
-                            SET_GPR_U64(ctx, 21, s5);
-                        }
                     }
                 }
                 // Round T4b: the geometry handle from the host record (after the update / clip callbacks).
@@ -1496,11 +1466,9 @@ namespace decomp_walk
                     if (cc != 0u)
                         if (const uint32_t told = m.u32(cc + 0xCC0u))
                         {
-                            g.a(4, s3);
+                            SET_GPR_U32(ctx, 4, s3);
                             SET_GPR_U64(ctx, 5, s5);
-                            {
-                                g.call(told, 0x010F5580u, sp);
-                            }
+                            g.call(told, 0x010F5580u, sp);
                         }
                 }
                 if (s5 == 0u)
@@ -1508,14 +1476,7 @@ namespace decomp_walk
                     const float key = t4res.valid ? t4res.key : m.f32(s2 + 0x20u);
                     m.WRITEf32(s2 + 4u, key);
                     addList1(s2, key, [&]()
-                             {
-                                 r1sort::add(rdram, m.u32(kSortList), s2, [&]()
-                                             {
-                                                 g.a(5, s2);
-                                                 g.a(4, m.u32(kSortList));
-                                                 g.call(kAddSortObj, 0x010F559Cu, sp);
-                                             });
-                             });
+                             { r1sort::add(rdram, m.u32(kSortList), s2, [&]() { addSortGuest(g, m.u32(kSortList), s2, 0x010F559Cu, sp); }); });
                 }
                 // The guest bit: still read by PS2 code (decomp_group's / light_layout's whole-word updates, the
                 // recompiled readers; docs/decomp_t4.md section 2). The geometry read again, as the old code did (the
@@ -1534,38 +1495,20 @@ namespace decomp_walk
                     c2::note(s4, s3, 0u, gdc91, 0u, 0u);
                 const uint32_t update91 = m.u32(gdc91 + 0xD8u);
                 if (defer91 && update91 >= 0x01139CA0u && update91 < 0x01147530u)
-                {
-                    set(16, gdc91);
                     deferred91.push_back(s3);
-                }
                 else
                     geodispObject(s3);
             }
             uint32_t next;
-            if (groupNext(m, s4, next))
-            {
-                SET_GPR_S32(ctx, 2, static_cast<int32_t>(next));
-            }
-            else
-            {
-                g.a(4, s4);
-                SET_GPR_U64(ctx, 5, 0u);
-                g.callRel(0x010F5620u, sp); // isysGroupForNext
-                next = g.v0();
-            }
+            if (!groupNext(m, s4, next))
+                next = groupCall(s4, 0x010F5620u); // isysGroupForNext
             s4 = next;
-            set(20, s4);
         }
         if (c2on)
             c2::complete();
         bracketGroup.close();
-        set(18, 0x01190000u);
         if (s3 != 0u)
-        {
-            g.a(4, s3);
-            SET_GPR_U64(ctx, 5, 0u);
-            g.callRel(0x010F5640u, sp); // isysGroupForExit
-        }
+            groupCall(s3, 0x010F5640u); // isysGroupForExit
         // Round 91: the particle step's join, the particle geodisps; round 95
         // (join95): held until the light pass (late95 above). (Round NB49: SOTC_JOIN95=0 gone, class A.)
         const bool late95 = defer91 && !deferred91.empty();
@@ -1616,8 +1559,6 @@ namespace decomp_walk
                 for (int i = 0; i < n; ++i)
                 {
                     const uint32_t s0 = L.order1[i];
-                    set(16, s0);
-                    set(17, i + 1 < n ? L.order1[i + 1] : 0u);
                     const uint32_t lc = L.buf[i];
                     if (lc != 0u && (m.READu64(L.geo1[i] + 0x260u) & 0x10u) != 0u)
                         continue;
@@ -1628,11 +1569,7 @@ namespace decomp_walk
                     if (t3view::list2Host(list2) && t3view::list2Add(rdram, s0, key))
                         continue;
                     if (!decomp_dl::addSortHost(rdram, list2, s0))
-                    {
-                        g.a(4, list2);
-                        g.a(5, s0);
-                        g.call(kAddSortObj, lc == 0u ? 0x010F56B0u : 0x010F56A0u, sp);
-                    }
+                        addSortGuest(g, list2, s0, lc == 0u ? 0x010F56B0u : 0x010F56A0u, sp);
                 }
                 t3copied = true;
             }
@@ -1652,27 +1589,12 @@ namespace decomp_walk
             if (turn < order.size() && order[turn] == s0)
                 sortAhead(m, order, turn, false);
             ++turn;
-            set(16, s0);
             const uint32_t s1 = nextSortObj(m, m.u32(kSortList), s0);
-            set(17, s1);
             const uint32_t lc = layoutClass(g, m.u32(s0), 0x010F567Cu, sp);
-            if (lc == 0u)
+            if (lc == 0u || (m.READu64(m.u32(lc + 0x144u) + 0x260u) & 0x10u) == 0u)
             {
-                r1sort::add(rdram, m.u32(kSortList2), s0, [&]()
-                            {
-                                g.a(4, m.u32(kSortList2));
-                                g.a(5, s0);
-                                g.call(kAddSortObj, 0x010F56B0u, sp);
-                            });
-            }
-            else if ((m.READu64(m.u32(lc + 0x144u) + 0x260u) & 0x10u) == 0u)
-            {
-                r1sort::add(rdram, m.u32(kSortList2), s0, [&]()
-                            {
-                                g.a(4, m.u32(kSortList2));
-                                g.a(5, s0);
-                                g.call(kAddSortObj, 0x010F56A0u, sp);
-                            });
+                const uint32_t site = lc == 0u ? 0x010F56B0u : 0x010F56A0u;
+                r1sort::add(rdram, m.u32(kSortList2), s0, [&]() { addSortGuest(g, m.u32(kSortList2), s0, site, sp); });
             }
             s0 = s1;
         }
@@ -1682,13 +1604,12 @@ namespace decomp_walk
         std::vector<uint32_t> nodes95;
         if (late95 && t3First(m, m.u32(kSortList2)) == 0u)
             late95::run(rdram, ctx, runtime, sp, nodes95);
-        set(16, kSortList2);
         if (t3First(m, m.u32(kSortList2)) != 0u)
         {
             g.call(kSetEnviroment, 0x010F56D8u, sp);
-            g.a(4, m.u32(kSortList2));
-            g.a(6, m.u32(sp + 0x20u));
-            g.a(5, s6);
+            SET_GPR_U32(ctx, 4, m.u32(kSortList2));
+            SET_GPR_U32(ctx, 6, m.u32(sp + 0x20u));
+            SET_GPR_U32(ctx, 5, s6);
             // Round 95 (draw95): the held particle geodisps wait for the draw
             // loop (below); otherwise (join95) the light pass joins them.
             // Round PF6: split (the plan needs the whole list before the draw half): the join in the light pass (join95).
@@ -1712,8 +1633,8 @@ namespace decomp_walk
                 const uint32_t id = m.u32(node), cls = geoDispClass(m, id);
                 if (const uint32_t light = cls ? m.u32(cls + 0xE0u) : 0u)
                 {
-                    g.a(4, id);
-                    g.a(5, node);
+                    SET_GPR_U32(ctx, 4, id);
+                    SET_GPR_U32(ctx, 5, node);
                     g.call(light, 0x010F5074u, sp);
                 }
             };
@@ -1728,7 +1649,6 @@ namespace decomp_walk
                     light95(node);
             }
             const uint32_t list = m.u32(kSortList2);
-            set(19, list);
             sotc_p2::DirectScope bracketDraw(sotc_p2::kW1DrawLoop); // round W1
             // Round X3 (kWakePart): the hand-overs' wake-ups batched while the loop runs (not on the guest worker's lane).
             struct X3Wakes
@@ -1748,6 +1668,7 @@ namespace decomp_walk
             const bool w1Lock = w1::part(w1::kLock) && !sotc_decomp::onWorkerLane(runtime);
             auto lockObj = [&](uint32_t obj, uint32_t site)
             {
+                SET_GPR_U32(ctx, 4, obj);
                 if (pf6j::g_on)
                 {
                     // Round PF6: through the table's iosDlLockObj, which records it (pf6_split.h)
@@ -1767,19 +1688,19 @@ namespace decomp_walk
             else
                 order.clear();
             turn = 0;
+            // A draw (or lights) callback's arguments: a0 the walk's object (s6), a1 the drawn object.
+            auto drawArgs = [&](uint32_t obj)
+            {
+                SET_GPR_U32(ctx, 5, obj);
+                SET_GPR_U32(ctx, 4, s6);
+            };
             // Round 95 (draw95): a held particle geodisp's draw (the draw loop's geodisp branch).
             auto drawGeo95 = [&](uint32_t node)
             {
                 const uint32_t obj = m.u32(node), cls = geoDispClass(m, obj);
-                set(16, obj);
-                set(17, cls);
                 if (obj != 0u)
-                {
-                    g.a(4, obj);
                     lockObj(obj, 0x010F577Cu); // iosDlLockObj (round W1: host while the walk holds the lock)
-                }
-                g.a(5, obj);
-                g.a(4, s6);
+                drawArgs(obj);
                 g.call(m.u32(cls + 0xD0u), 0x010F578Cu, sp);
             };
             // The join, before the draw of `next` (0: the loop's end): the held
@@ -1818,11 +1739,10 @@ namespace decomp_walk
                         drawGeo95(x);
                         ++late95::g_early;
                     }
-                set(18, next);
             };
             uint32_t s2 = t3First(m, list);
-            set(18, s2);
-            // The recompiled draw loop from node s2 (the held particle geodisps joined first).
+            // The recompiled draw loop from node s2 (the held particle geodisps joined first): s0 its object (the
+            // original's lw s0, 0(s2) before the loop head), s2, s3 the list.
             auto drawResume = [&]()
             {
                 if (pending95)
@@ -1832,9 +1752,8 @@ namespace decomp_walk
                     late95::run(rdram, ctx, runtime, sp, nodes95);
                     for (const uint32_t node : nodes95)
                         light95(node);
-                    set(18, s2);
                 }
-                resume(0x010F5710u);
+                resume(0x010F5710u, Ram::ok(s2, 4u) ? m.u32(s2) : 0u, s2, list);
             };
             // Round PF6: the draw half's plan (the list's nodes, their objects and host records), the cursor left as the
             // first read left it; then the journal on.
@@ -1928,24 +1847,20 @@ namespace decomp_walk
                     }
                 }
                 x3::Scope brLock(x3::bLockLayout); // round X3 (SOTC_X3_BRACKET)
-                set(16, obj);
                 uint32_t cls;
                 if (ob)
                 {
                     cls = ob->rec;
-                    set(17, cls);
                     if (obj != 0u)
                     {
-                        g.a(4, obj);
                         pf9::step(pf9::kLock);
                         lockObj(obj, 0x010F5728u); // iosDlLockObj (round W1: host while the walk holds the lock)
                     }
                     brLock.close();
                     if (const uint32_t lights = m.u32(cls + 0xD4u))
                     {
-                        g.a(6, m.u32(cls + 0xE4u));
-                        g.a(4, s6);
-                        g.a(5, obj);
+                        SET_GPR_U32(ctx, 6, m.u32(cls + 0xE4u));
+                        drawArgs(obj);
                         {
                             const x3::Scope brLights(x3::bLights);
                             ++x3::g_st.lights;
@@ -1954,8 +1869,7 @@ namespace decomp_walk
                         }
                     }
                     const uint32_t draw = m.u32(cls + 0xD0u);
-                    g.a(5, obj);
-                    g.a(4, s6);
+                    drawArgs(obj);
                     if (draw == kDisp)
                     {
                         const x3::Scope brDisp(x3::bDispLayout);
@@ -1974,17 +1888,14 @@ namespace decomp_walk
                 else
                 {
                     cls = s2; // (GetGeoDispClass of the node's object: the node, as the walk registered it)
-                    set(17, cls);
                     if (obj != 0u)
                     {
-                        g.a(4, obj);
                         pf9::step(pf9::kLock);
                         lockObj(obj, 0x010F577Cu); // iosDlLockObj (round W1: host while the walk holds the lock)
                     }
                     brLock.close();
                     const uint32_t draw = m.u32(cls + 0xD0u);
-                    g.a(5, obj);
-                    g.a(4, s6);
+                    drawArgs(obj);
                     {
                         const x3::Scope brGeo(x3::bGeoDraw);
                         ++x3::g_st.geoDraw;
@@ -1994,7 +1905,6 @@ namespace decomp_walk
                     }
                 }
                 s2 = t3Next(m, list, s2);
-                set(18, s2);
             }
             pf9Walk.set(pf9::kJournal);
             pf6s::end(rdram, ctx, runtime, sp); // round PF6: the journal applied (the update side's writes of the draw half)
