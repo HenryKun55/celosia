@@ -117,6 +117,48 @@
    "docs/sp4.md"
   ]
  },
+ "SOTC_SP5_WIND": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_SP5_WIND=0, std::getenv in every build)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/wind.cpp"
+  ],
+  "round": "SP5",
+  "evidence": "Round SP5 (docs/sp5.md): wind::at() (cloth, hair, manes, particles ask it) keeps the zones found where they were found with a byte order index, no zeroed 80-entry array and no memmove a call (the sampler: wind::at 0.36 % + its memmove 0.35 % of the game thread, Vita3K R1 forest); exact by construction; tools/sp5_wind_check.py 2 x 20 000 cases 0 differ, 6 mutants killed; in-run A/B and check: docs/sp5.md.",
+  "role": "switch",
+  "console": "A/B pending",
+  "docs": [
+   "docs/sp5.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_SP5_WIND_CHECK": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": [
+   "game/overrides/wind.cpp"
+  ],
+  "round": "SP5",
+  "evidence": "every wind::at() also orders its zones as the old body does and compares the sums' bits ([sp5wind] ... check differ)",
+  "role": "check",
+  "docs": [
+   "docs/sp5.md"
+  ]
+ },
+ "SOTC_SP5_WIND_AB": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": [
+   "game/overrides/wind.cpp"
+  ],
+  "round": "SP5",
+  "evidence": "the frames (doit_wind_manager) alternate the new and the old wind::at(), each arm's calls timed in one run ([sp5wind] A/B lines)",
+  "role": "measure",
+  "docs": [
+   "docs/sp5.md"
+  ]
+ },
  "SOTC_SP4_STATS": {
   "class": "D",
   "default_now": "off: a compile-time #define (game/overrides/sp4_stats.h, 0 in every package; tools/sp4kit/statsbuild.sh sets it in a kit copy)",
