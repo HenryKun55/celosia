@@ -13717,6 +13717,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_RIDE_LOG": {
+  "nb52a": "deleted in round NB52 (fork A): round CO1's [mt] mount-try lines (=1) and round LD1's [ld1] stage-manager / variation lines (=2) gone with the LD1 ride-freeze aids (SOTC_LD1_FORCE / GOTO / FOOT / UNFREEZE); the [ride] lines of SOTC_RIDE_FLAG stay",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -13727,6 +13728,7 @@
   "evidence": "The ride route's mount tries, step by step ([mt] lines: what the route asks of the pad, what the game's pad block has, places, yaws, control modes; docs/decomp_co1.md section 8)."
  },
  "SOTC_RIDE_PROBE": {
+  "nb52a": "deleted in round NB52 (fork A): round B4's [rideprobe] hooks on the ride-off / mount calls gone",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
