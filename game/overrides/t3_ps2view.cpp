@@ -181,7 +181,7 @@ namespace t3view
     // SOTC_SP4_CLIP_CHECK=1 (dev): every taken entry is also clipped on the game thread and compared ([sp4clip] ... check).
     namespace ahead
     {
-        constexpr uint32_t kMax = 2048u;
+        constexpr uint32_t kMax = 1024u; // entries a pass (the R1 forest: ~85 objects a pass; past it the helper stops)
         constexpr uint32_t kLinks = 0x0021B900u; // isys_core::kTable: the links, 0x18 bytes each
         struct Entry
         {
