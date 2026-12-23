@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""nb47_gb9_check.py (round NB47, fork B): the proof run of game/overrides/gb9_mgr.h (clipPolygon 0x108c188 / clipSegment 0x108c9c0
+on their records, the shared steps once) on tools/gb9_check.py (gb2_check's driver with gb4 / gb7's records: every guest call's
+registers, VU0, the s-regs / f20+ and the frame hashed; the end state, all VU0, CLIP and all 32 MB compared) against the generated
+functions of build/agent-scratch/x1/runner:
+  - `c188` and `c9c0`, CASES cases each (seed SEED);
+  - every mutant of tools/gb9c_mgr.py (2 000 cases each; each must differ);
+  - the bench of the tree as it is and of OLD_REV's gb9_mgr.h (a copy of the tree's tools and headers in a temporary directory with
+    OLD_REV's gb9_mgr.h and gb9c_mgr.py; build/ linked to the main checkout's, read only).
+
+usage: nb47_gb9_check.py OUTDIR [--cases N] [--seed S] [--jobs J] [--old REV] [--skip-mutants]   (OUTDIR/<step>.txt, OUTDIR/proof.done)
+"""
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+WT = os.path.dirname(TOOLS)
+MAIN = os.path.dirname(os.path.dirname(os.path.dirname(WT))) if '/.claude/worktrees/' in WT else WT
+
+
+def run(out, cmd, cwd=WT, limit=7200):
+    with open(out, 'w') as f:
+        r = subprocess.run(['nice', '-n', '20', 'perl', '-e', 'alarm shift; exec @ARGV', str(limit)] + cmd, cwd=cwd, stdout=f,
+                           stderr=subprocess.STDOUT)
+        f.write('rc %d\n' % r.returncode)
+    return r.returncode
+
+
+def old_tree(tmp, rev):
+    o = os.path.join(tmp, 'old')
+    shutil.copytree(os.path.join(WT, 'tools'), os.path.join(o, 'tools'))
+    os.makedirs(os.path.join(o, 'game/overrides'))
+    os.makedirs(os.path.join(o, 'PS2Recomp/ps2xRuntime/include'))
+    os.makedirs(os.path.join(o, 'docs'))
+    os.makedirs(os.path.join(o, 'build/agent-scratch'))
+    show = lambda p: subprocess.run(['git', '-C', WT, 'show', '%s:%s' % (rev, p)], capture_output=True, check=True).stdout
+    for p in ('game/overrides/gb9_mgr.h', 'tools/gb9c_mgr.py'):
+        open(os.path.join(o, p), 'wb').write(show(p))
+    for h in os.listdir(os.path.join(WT, 'game/overrides')):
+        if h.startswith('gb') and h.endswith('.h') and h != 'gb9_mgr.h':
+            shutil.copy(os.path.join(WT, 'game/overrides', h), os.path.join(o, 'game/overrides'))
+    shutil.copy(os.path.join(WT, 'PS2Recomp/ps2xRuntime/include/ps2_runtime_macros.h'), os.path.join(o, 'PS2Recomp/ps2xRuntime/include'))
+    shutil.copy(os.path.join(WT, 'docs/nb1_linked.txt'), os.path.join(o, 'docs'))
+    for d in ('build/agent-scratch/x1', 'build/recomp', 'build/vita'):
+        os.symlink(os.path.join(MAIN, d), os.path.join(o, d))
+    # the same callee ABI table as the tree's run (tools/nb_abi.py's cache; it would otherwise scan only the copied headers)
+    pkl = os.path.join(WT, 'build/agent-scratch/gb9/nbabi.pkl')
+    if os.path.exists(pkl):
+        os.makedirs(os.path.join(o, 'build/agent-scratch/gb9'))
+        shutil.copy(pkl, os.path.join(o, 'build/agent-scratch/gb9'))
+    return o
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('out')
+    ap.add_argument('--cases', type=int, default=20000)
+    ap.add_argument('--seed', type=int, default=47)
+    ap.add_argument('--jobs', type=int, default=2)
+    ap.add_argument('--old', default='b05e75da')
+    ap.add_argument('--skip-mutants', action='store_true')
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    done = os.path.join(a.out, 'proof.done')
+    if os.path.exists(done):
+        os.remove(done)
+    head = subprocess.run(['git', '-C', WT, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(['git', '-C', WT, 'status', '--porcelain'], capture_output=True, text=True).stdout.count('\n')
+    open(os.path.join(a.out, 'proof.head'), 'w').write('HEAD %s %d dirty\n' % (head, dirty))
+    py = sys.executable
+    for fn in ('c188', 'c9c0'):
+        run(os.path.join(a.out, '%s-%d.txt' % (fn, a.cases)), [py, 'tools/gb9_check.py', fn, '--cases', str(a.cases), '--seed', str(a.seed),
+                                                            '--jobs', str(a.jobs)])
+        if not a.skip_mutants:
+            run(os.path.join(a.out, '%s-mutants.txt' % fn), [py, 'tools/gb9_check.py', fn, '--mutants', '--jobs', str(a.jobs)], limit=14400)
+        run(os.path.join(a.out, '%s-bench-new.txt' % fn), [py, 'tools/gb9_check.py', fn, '--bench'])
+    with tempfile.TemporaryDirectory() as tmp:
+        o = old_tree(tmp, a.old)
+        for fn in ('c188', 'c9c0'):
+            run(os.path.join(a.out, '%s-bench-old.txt' % fn), [py, 'tools/gb9_check.py', fn, '--bench'], cwd=o)
+        for fn in ('c188', 'c9c0'):
+            run(os.path.join(a.out, '%s-bench-new2.txt' % fn), [py, 'tools/gb9_check.py', fn, '--bench'])
+    open(done, 'w').write('done\n')
+
+
+if __name__ == '__main__':
+    main()

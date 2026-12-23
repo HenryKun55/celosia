@@ -214,7 +214,7 @@ class Program:
         import bisect
         starts = [a for a, s in self.ranges]
         from elfmini import Elf
-        m = re.match(r'(.*)/build/agent-scratch/x1/runner/?$', self.run) or re.match(r'(.*)/\.claude/worktrees/[^/]+$', ROOT)
+        m = re.match(r'(.*)/build/(?:agent-scratch/x1/)?runner/?$', self.run) or re.match(r'(.*)/\.claude/worktrees/[^/]+$', ROOT)
         e = Elf(os.path.join(m.group(1) if m else ROOT, 'build/recomp/game/SOTC.elf'))
         for w, how in pointers(e).items():
             i = bisect.bisect_right(starts, w) - 1
@@ -430,7 +430,7 @@ def main():
     run = a.runner or co1_reach.runner_dir(sys.argv)
     if a.scan:
         from elfmini import Elf
-        m = re.match(r'(.*)/build/agent-scratch/x1/runner/?$', run) or re.match(r'(.*)/\.claude/worktrees/[^/]+$', ROOT)
+        m = re.match(r'(.*)/build/(?:agent-scratch/x1/)?runner/?$', run) or re.match(r'(.*)/\.claude/worktrees/[^/]+$', ROOT)
         scan(Elf(os.path.join(m.group(1) if m else ROOT, 'build/recomp/game/SOTC.elf')))
     P = Program(run)
     P.build()

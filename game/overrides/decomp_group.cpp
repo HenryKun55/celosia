@@ -15,8 +15,8 @@
 // current matrix block (+0xc) set to +0x10 or +0x120 by that bit (the double
 // buffered matrices).
 //
-// Round NB22: the three slots are isys_core.h's proven cores (group_exact.h's
-// bodies with the registers in locals, tools/nb22_isyscheck.py); the walk's
+// Round NB22: the three slots are isys_core.h's proven cores (round NB45:
+// host C++ on the records, tools/nb45_isys_check.py; group_exact.h deleted); the walk's
 // GetLayoutDispObjGroup, isysGroupForFirst, GetLayoutClass and
 // isysGroupForExit are table calls, isysGroupForNext inline while its slot
 // is groupForNextSw. Round 6's walk native (with C2's look-ahead) and D2's
@@ -25,7 +25,6 @@
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "decomp_group.h"
-#include "group_exact.h" // round NB21
 #include "isys_core.h"  // round NB22: the proven fast cores (the slots)
 
 #include "ps2_runtime_macros.h"

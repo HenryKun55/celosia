@@ -1,22 +1,20 @@
 #!/usr/bin/env python3
-"""nb22_sortcheck.py (round NB22): the check of game/overrides/pointsort_core.h, execPointListSort's fast core (0x142da48), as
-release runs the slot (decomp_pointsort.cpp registers pointsort_core::sort: the core, its declines to pointsort_exact::sort),
-against the recompiled function (build/agent-scratch/x1/runner). NB19's driver (tools/nb19_sortcheck.py): both compiled for the
-host with the tree's ps2_runtime_macros.h, run from the same random state, compared bit for bit: every recorded call, the end
-state (all GPRs at 128 bits, hi / lo, f0-f31, fcr31, vf0-vf31, ACC, Q, the VU status), pc, all 32 MB.
-The core runs getPointDataByAreaIdx (0x1433450) and the getPointData (0x1169d48) it jumps to inline, so they are not stubs
-here: the generated side's jal runs the generated getPointDataByAreaIdx (its j the generated getPointData), the exact body's
-callGuest (a decline) the same; unrecorded. No other callee.
-Data: realistic (most cases: a walker, its area set, areas with distinct ids and point lists of 0..40 points of floats around
-the position, ~1/3 within the radius; sometimes a duplicate id, a short or null list behind it, NaN / Inf / denormal
-coordinates, an unaligned list, high halves on the arguments) and hostile (NB19's random layout; the output list over the
-frame, the area records or the walker's set word (not the area set's count: a
-float over it is a billion-round loop on both sides), so the callee's search misses / sees no areas); a few frames
-outside main RAM (the core's decline). The three generated functions' branches are counted both ways.
+"""nb46_pointsort_check.py (round NB46, docs/nb46.md): the check of game/overrides/point_sort.h, execPointListSort (0x142da48) as
+host C++ on the path's records, against the generated function (<main repo>/build/runner: execPointListSort_0x142da48 with the
+generated getPointDataByAreaIdx / getPointData it calls, run for real on that side). NB22's driver (tools/nb22_sortcheck.py, its
+worlds: realistic, realistic with odd floats / duplicate ids / null lists, hostile with the output list over the area records or
+the walker's set word), both compiled for the host with the tree's ps2_runtime_macros.h, run from the same state and compared
+bit for bit: the end state (all GPRs at 128 bits, hi / lo, f0-f31, fcr31, vf0-vf31, ACC, Q, the VU status), pc, all 32 MB.
 
-usage: nb22_sortcheck.py [--cases N] [--seed S] [--mutant K] [--bench]   (exit 1 on any difference)
-  --mutant K: a deliberately wrong copy of pointsort_core.h; expects differences.
-  --bench: ns per call of the core, the exact body and the generated function (-O2, realistic data, ~300 points).
+Loosened, as point_sort.h says why (the callers' reads, tools/nb44kit/postcall.py):
+  - the scratch registers the MIPS leaves (at, v0, v1, a0-a3, t0-t2 at 128 bits, f0, f1, fcr31, vf5-vf7, ACC): the generated
+    side's copied over the new side's before the compare;
+  - the stack below the entry sp (the MIPS's frame and its callee's ra save): dead at the return, side A's copied over side B's.
+Worlds dropped from NB22's (never in the game; point_sort.h): an output list inside the stack frame, a frame outside main RAM, a
+stack pointer with garbage above bit 31, a vf0 other than (0, 0, 0, 1) (the VU0's hardwired register).
+
+usage: nb46_pointsort_check.py [--cases N] [--seed S] [--mutant K] [--bench]   (exit 1 on any difference)
+  --bench: ns per call of the new body, the NB45 core (pointsort_core.h at 771848a3) and the generated function (-O2, ~300 points).
 """
 import argparse
 import os
@@ -28,12 +26,62 @@ import tempfile
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 WT = os.path.dirname(TOOLS)
 MAIN = os.path.dirname(os.path.dirname(os.path.dirname(WT)))
-GEN = os.path.join(MAIN, 'build/agent-scratch/x1/runner')
+GEN = os.path.join(MAIN, 'build/runner')
+OLD_REV = '771848a3'  # nb45: pointsort_core.h / pointsort_exact.h (the bench's old core)
 GENS = ['execPointListSort_0x142da48', 'getPointDataByAreaIdx_0x1433450', 'getPointData_0x1169d48']
 # a1 is the point index (s2: 0 counting up to a 32-bit count): never negative
 NEVER = {'1169d50:taken'}
 
-STUB_H = open(os.path.join(TOOLS, 'nb19_sortcheck.py')).read().split("STUB_H = r'''", 1)[1].split("'''", 1)[0].replace(
+STUB_H = r'''
+#pragma once
+#include <cstdint>
+#include <cstring>
+#include <cstdlib>
+#include "sse2neon.h"
+struct alignas(16) R5900Context {
+    __m128i r[32]; uint32_t pc; uint64_t hi, lo;
+    __m128 vu0_vf[32]; float vu0_q; __m128 vu0_acc; uint16_t vu0_status;
+    float f[32]; uint32_t fcr31;
+    bool in_delay_slot; uint32_t branch_pc;
+};
+constexpr uint32_t PS2_RAM_SIZE = 32u * 1024u * 1024u;
+constexpr uint32_t PS2_RAM_MASK = PS2_RAM_SIZE - 1u;
+inline bool g_ps2WatchWriteEnabled = false;
+inline const uint8_t *volatile g_ps2ReadWatchMap = nullptr;
+inline void (*g_ps2ReadWatchHook)(uint32_t addr, uint32_t size, const void *hostPc) = nullptr;
+inline void ps2TraceGuestWriteSlow(uint8_t *, uint32_t, uint32_t, uint64_t, uint64_t, const char *, const R5900Context *) {}
+void stubCall(uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t ra, uint32_t sp);
+class PS2Runtime
+{
+public:
+    using RecompiledFunction = void (*)(uint8_t *, R5900Context *, PS2Runtime *);
+    enum class GuestBranchKind { DirectJump, DirectCall, IndirectJump, IndirectCall, Return };
+    template <uint32_t B, uint32_t S> static RecompiledFunction guestFunctionIn(uint32_t) { return nullptr; }
+    bool callGuestKnown(RecompiledFunction, RecompiledFunction, uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t ret, uint32_t, GuestBranchKind, const char *)
+    {
+        stubCall(rdram, ctx, target, ret, (uint32_t)_mm_cvtsi128_si32(ctx->r[29]));
+        ctx->pc = ret;
+        return true;
+    }
+    bool callGuestKnownNoCheck(RecompiledFunction a, RecompiledFunction b, uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t ret, uint32_t s, GuestBranchKind k, const char *n)
+    { return callGuestKnown(a, b, rdram, ctx, target, ret, s, k, n); }
+    static void tailGuestKnown(RecompiledFunction, RecompiledFunction, uint8_t *rdram, R5900Context *ctx, PS2Runtime *, uint32_t target)
+    {
+        const uint32_t ra = (uint32_t)_mm_cvtsi128_si32(ctx->r[31]);
+        stubCall(rdram, ctx, target, ra, (uint32_t)_mm_cvtsi128_si32(ctx->r[29]));
+        ctx->pc = ra;
+    }
+    bool dispatchGuestBranch(uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t, uint32_t ret, GuestBranchKind, const char *)
+    {
+        stubCall(rdram, ctx, target, ret, (uint32_t)_mm_cvtsi128_si32(ctx->r[29]));
+        ctx->pc = ret;
+        return true;
+    }
+    bool eeCheckpointDueAt(R5900Context *, uint32_t) { return false; }
+    bool eeCheckpointDue() { return false; }
+    void jumpGuest(uint8_t *, R5900Context *, uint32_t) { std::abort(); }
+};
+'''.replace(  # (NB19's stub, tools/nb19_sortcheck.py, deleted in NB46)
     '    void jumpGuest(uint8_t *, R5900Context *, uint32_t) { std::abort(); }',
     '    void jumpGuest(uint8_t *, R5900Context *, uint32_t) { std::abort(); }\n'
     '    void jumpGuestFn(RecompiledFunction, uint8_t *rdram, R5900Context *ctx, uint32_t target);')
@@ -47,7 +95,8 @@ DRIVER = r'''
 #include <chrono>
 static unsigned g_br[@NBR@][2]; // the generated functions' branches: [not taken, taken]
 static inline bool cov(int i, bool t) { ++g_br[i][t ? 1 : 0]; return t; }
-static unsigned g_declines, g_plain, g_plainSort;
+static unsigned g_declines, g_plain, g_plainSort, g_exact;
+#include "point_sort.h"
 #include "pointsort_core.h"
 @FWD@
 #include "gen_0.cpp"
@@ -154,7 +203,6 @@ static void regs(R5900Context &c)
     c.fcr31 = (uint32_t)nx();
     for (int i = 1; i < 32; ++i) { uint32_t q[4] = {fnum(), fnum(), fnum(), fnum()}; std::memcpy(&c.vu0_vf[i], q, 16); }
     { float one[4] = {0.0f, 0.0f, 0.0f, 1.0f}; std::memcpy(&c.vu0_vf[0], one, 16); }
-    if (nx() % 32u == 0u) { uint32_t q[4] = {coord(), coord(), coord(), coord()}; std::memcpy(&c.vu0_vf[0], q, 16); }
     { uint32_t q[4] = {fnum(), fnum(), fnum(), fnum()}; std::memcpy(&c.vu0_acc, q, 16); }
     { const uint32_t b = fnum(); std::memcpy(&c.vu0_q, &b, 4); }
     c.vu0_status = (uint16_t)nx();
@@ -203,7 +251,7 @@ static void hostile(uint8_t *ram, R5900Context &c, uint32_t sp)
     for (uint32_t i = 0; i < 0x2000u; i += 4) w32(ram, i, (uint32_t)nx());
     const uint32_t walker = 0x00600000u + 0x4000u * small(4u);
     for (uint32_t i = 0x3B0u; i < 0x3C0u; i += 4) w32(ram, walker + i, (uint32_t)nx());
-    const uint32_t set = nx() % 16u == 0u ? (uint32_t)nx() : small(4u);
+    const uint32_t set = nx() % 16u == 0u ? (nx() % 2u ? (uint32_t)nx() : 0x0C000000u + small(4u)) : small(4u); // (NB46: 0xc000000 + s: set s through the 0x20000000 mirror)
     w32(ram, walker + 0x3C50u, set);
     uint32_t rad;
     switch (nx() % 8u)
@@ -221,29 +269,55 @@ static void hostile(uint8_t *ram, R5900Context &c, uint32_t sp)
         for (uint32_t k = 0; k < 6u; ++k)
         {
             const uint32_t area = 0x00700000u + 0x100u * small(16u);
-            w32(ram, base + k * 0x24u, area);
+            // (NB46: sometimes a record / table through the 0x20000000 mirror: outside the fast path's main-RAM ranges)
+            w32(ram, base + k * 0x24u, nx() % 24u == 0u ? area | 0x20000000u : area);
             w32(ram, area + 0x1Cu, nx() % 4u == 0u ? (uint32_t)nx() : small(64u));
-            w32(ram, base + k * 0x24u + 4u, nx() % 6u == 0u ? 0u : 0x00720000u + 0x40u * small(64u));
+            const uint32_t table = 0x00720000u + 0x40u * small(64u);
+            w32(ram, base + k * 0x24u + 4u, nx() % 6u == 0u ? 0u : nx() % 24u == 0u ? table | 0x20000000u : table);
         }
         uint32_t n;
-        switch (nx() % 8u) { case 0: n = (uint32_t)-(int32_t)small(3u); break; case 1: n = 0x80000000u | (uint32_t)nx(); break; case 2: n = small(5u); break; default: n = 1u + small(5u); }
+        switch (nx() % 8u) { case 0: n = (uint32_t)-(int32_t)small(3u); break; case 1: n = 0x80000000u | (uint32_t)nx(); break; case 2: n = small(5u); break; case 3: n = 9u + small(4u); break; default: n = 1u + small(5u); }
         w32(ram, base + 0x90u, n);
     }
     for (uint32_t k = 0; k < 64u; ++k) w32(ram, 0x00720000u + 0x40u * k, nx() % 5u == 0u ? 0u : small(10u));
+    if (nx() % 64u == 0u) w32(ram, 0x00720000u + 0x40u * small(64u), 0x10001u + small(64u)); // (NB46: a count over the fast path's 0x10000)
+#ifdef VS_OLD
+    if (false) // (--vs-old: NB45's plain path takes the slot at address 0 as found, the MIPS as "not found"; this world is the generated reference's only)
+#else
+    if (set > 3u && nx() % 2u == 0u)
+#endif
+    {
+        // (NB46: the set whose slots start at address 0: 0x12010c8 + 0x98 x 0xa190d5d wraps to 0; a slot address of 0 is "not found")
+        w32(ram, walker + 0x3C50u, 0x0A190D5Du);
+        for (uint32_t k = 0; k < 4u; ++k)
+        {
+            w32(ram, k * 0x24u, 0x00700000u + 0x100u * small(16u));
+            w32(ram, k * 0x24u + 4u, nx() % 6u == 0u ? 0u : 0x00720000u + 0x40u * small(64u));
+        }
+        w32(ram, 0x90u, 1u + small(4u));
+    }
     for (uint32_t k = 0; k < 64u * 0x30u + 0x20u; k += 4) w32(ram, 0x00680000u + k, coord());
     const uint32_t pos = 0x00740000u + 4u * small(8u);
     for (uint32_t k = 0; k < 0x20u; k += 4) w32(ram, pos + k, coord());
     uint32_t list = 0x00760000u + 4u * small(4u);
     switch (nx() % 16u)
     {
-    case 0: list = sp - 0xB0u - 0x40u - 4u * small(16u); break;                      // the entries reach the frame
     case 1: list = 0x00700000u + 0x100u * small(16u) + 4u * small(8u); break;       // over area records (their ids)
     case 3: list = walker + 0x3C50u - 4u - 8u * small(4u); break;                     // over the walker's set word
     default: break;
     }
-    SET_GPR_U64(&c, 4, nx() % 5u == 0u ? ((uint64_t)walker | (nx() << 32)) : (uint64_t)walker);
+    switch (nx() % 32u) // (NB46)
+    {
+    case 0: list |= 0x20000000u; break;                                                          // the list through the mirror
+    case 1: list = 0x00720000u + 0x40u * small(64u); break;                                      // the list's count over a point table's (0: one point; entries over the count run ~2^30 points on both sides)
+    case 2: list = 0x012010C8u + set * 0x98u + 0x90u; break;                                     // the list's count over the set's (0 after the first walked area)
+    case 3: list = 8u * small(2u); break;                                                        // over the qword at 0 (a missing point)
+    default: break;
+    }
+    const uint32_t wr = nx() % 32u == 0u ? walker | 0x20000000u : walker, pr = nx() % 32u == 0u ? pos | 0x20000000u : pos; // (NB46: through the mirror)
+    SET_GPR_U64(&c, 4, nx() % 5u == 0u ? ((uint64_t)wr | (nx() << 32)) : (uint64_t)wr);
     SET_GPR_U64(&c, 5, nx() % 5u == 0u ? ((uint64_t)list | (nx() << 32)) : (uint64_t)list);
-    SET_GPR_U64(&c, 6, nx() % 5u == 0u ? ((uint64_t)pos | (nx() << 32)) : (uint64_t)pos);
+    SET_GPR_U64(&c, 6, nx() % 5u == 0u ? ((uint64_t)pr | (nx() << 32)) : (uint64_t)pr);
 }
 static int setup(uint8_t *ram, R5900Context &c, uint64_t seed)
 {
@@ -253,9 +327,8 @@ static int setup(uint8_t *ram, R5900Context &c, uint64_t seed)
     const unsigned k = (unsigned)(nx() % 100u);
     int kind = k < 60 ? 0 : k < 75 ? 1 : k < 97 ? 2 : 3; // realistic, realistic odd, hostile, frame outside RAM
     if (kind == 2 && nx() % 8u == 0u) sp += 4u * small(4u);
-    if (kind == 3) sp = nx() % 2u ? 0x10u * small(12u) : 0x70004000u;
+    if (kind == 3) kind = 0; // (NB46: no frame outside main RAM)
     SET_GPR_U32(&c, 29, sp);
-    if (nx() % 8u == 0u) SET_GPR_U64(&c, 29, (uint64_t)sp | (nx() << 32));
     for (uint32_t i = 0; i < 0x300u; i += 4) w32(ram, sp - 0x200u + i, (uint32_t)nx());
     if (kind == 0 || kind == 3) realistic(ram, c, sp, 40u, 100.0f, false);
     else if (kind == 1) realistic(ram, c, sp, 12u, (float)(1u + small(200u)), true);
@@ -272,8 +345,8 @@ static int bench(uint8_t *ram, unsigned iters)
     SET_GPR_U32(&c0, 29, 0x01F00000u);
     // ~300 points: 4 areas of ~75, radius 100 with points up to 180 away (about a fifth kept)
     realistic(ram, c0, 0x01F00000u, 75u, 100.0f, false, 75u);
-    const char *names[3] = {"core", "exact", "generated"};
-    const Fn fns[3] = {pointsort_core::sort, pointsort_exact::sort, execPointListSort_0x142da48};
+    const char *names[3] = {"new", "nb45 core", "generated"};
+    const Fn fns[3] = {point_sort::sort, pointsort_core::sort, execPointListSort_0x142da48};
     double ns[3];
     for (int f = 0; f < 3; ++f)
     {
@@ -299,7 +372,7 @@ static int bench(uint8_t *ram, unsigned iters)
         std::printf("bench %-9s %9.0f ns/call (kept %u entries; generated getPointDataByAreaIdx runs a call: %u)\n", names[f], best, kept, g_inl / (iters * 5u));
         g_inl = 0;
     }
-    std::printf("bench: exact / core %.2fx, generated / core %.2fx\n", ns[1] / ns[0], ns[2] / ns[0]);
+    std::printf("bench: nb45 core / new %.2fx, generated / new %.2fx\n", ns[1] / ns[0], ns[2] / ns[0]);
     return 0;
 }
 int main(int argc, char **argv)
@@ -322,17 +395,27 @@ int main(int argc, char **argv)
         std::memcpy(ramB, ramA, PS2_RAM_SIZE);
         alignas(16) R5900Context b = a;
         const uint32_t ra = GPR_U32(&a, 31);
+        const uint64_t e4 = GPR_U64(&a, 4), e5 = GPR_U64(&a, 5), e6 = GPR_U64(&a, 6), esp = GPR_U64(&a, 29);
         g_rec.clear(); g_calls = 0; g_inl = 0;
         a.pc = 0x142da48u;
+#ifdef VS_OLD
+        pointsort_core::sort(ramA, &a, &rt); // (--vs-old: side A is NB45's body as release ran it, 771848a3)
+#else
         execPointListSort_0x142da48(ramA, &a, &rt);
+#endif
         std::vector<uint8_t> recA = g_rec; const unsigned callsA = g_calls, inlA = g_inl;
         inl += inlA;
         ++g_hist[inlA == 0 ? 0 : inlA < 10 ? 1 : inlA < 50 ? 2 : inlA < 150 ? 3 : 4];
         g_rec.clear(); g_calls = 0;
-        const unsigned d0 = g_declines;
+        const unsigned d0 = g_exact;
         b.pc = 0x142da48u;
-        pointsort_core::sort(ramB, &b, &rt);
-        decl += g_declines != d0;
+        point_sort::sort(ramB, &b, &rt);
+        decl += g_exact != d0;
+        // the scratch registers (side A's over side B's) and the dead stack below the entry sp
+        for (int r = 1; r <= 10; ++r) b.r[r] = a.r[r];
+        b.f[0] = a.f[0]; b.f[1] = a.f[1]; b.fcr31 = a.fcr31;
+        b.vu0_vf[5] = a.vu0_vf[5]; b.vu0_vf[6] = a.vu0_vf[6]; b.vu0_vf[7] = a.vu0_vf[7]; b.vu0_acc = a.vu0_acc;
+        { const uint32_t sp0 = GPR_U32(&b, 29); std::memcpy(ramB + sp0 - 0x200u, ramA + sp0 - 0x200u, 0x200u); }
         std::vector<uint8_t> recB = g_rec;
         const char *what = nullptr;
         size_t at = 0;
@@ -346,12 +429,11 @@ int main(int argc, char **argv)
             else if (std::memcmp(ramA, ramB, PS2_RAM_SIZE)) { what = "memory"; while (ramA[at] == ramB[at]) ++at; }
         }
         if (what && ++bad <= 6)
-            std::printf("DIFF seed %llu kind %d: %s (byte %zu, getPointDataByAreaIdx %u)\n", (unsigned long long)seed, kind, what, at, inlA);
+            std::printf("DIFF seed %llu kind %d: %s (byte %zu, getPointDataByAreaIdx %u; a0 %llx a1 %llx a2 %llx sp %llx)\n", (unsigned long long)seed, kind, what, at, inlA, (unsigned long long)e4, (unsigned long long)e5, (unsigned long long)e6, (unsigned long long)esp);
     }
     std::printf("execPointListSort: %u cases, %u differ; %u getPointDataByAreaIdx runs (generated side), other calls none\n", cases, bad, inl);
-    std::printf("  cases: realistic %u, realistic odd %u, hostile %u, frame outside RAM %u; core handled %u (%.1f%%), declined %u\n",
-                kinds[0], kinds[1], kinds[2], kinds[3], cases - decl, 100.0 * (cases - decl) / (cases ? cases : 1), decl);
-    std::printf("  PERF2 plain path: the areas %u cases (%.1f%%), the sort %u; the rest the exact walk\n", g_plain, 100.0 * g_plain / (cases ? cases : 1), g_plainSort);
+    std::printf("  cases: realistic %u, realistic odd %u, hostile %u; the walk's re-reading (exact) path %u (%.1f%%), the once-an-area path %u\n",
+                kinds[0], kinds[1], kinds[2], decl, 100.0 * decl / (cases ? cases : 1), cases - decl);
     std::printf("  cases by points: 0:%u 1-9:%u 10-49:%u 50-149:%u 150+:%u\n", g_hist[0], g_hist[1], g_hist[2], g_hist[3], g_hist[4]);
     unsigned missed = 0;
     std::printf("  branches (not taken / taken):");
@@ -369,31 +451,24 @@ int main(int argc, char **argv)
         }
     }
     std::printf("\n  branch directions never taken: %u\n", missed);
-    std::printf("nb22_sortcheck: %u differ\n", bad);
-    return bad || (missed && !@MUTANT@) ? 1 : 0;
+    std::printf("nb46_pointsort_check: %u differ\n", bad);
+    return bad || (missed && !@MUTANT@ && !@VSOLD@) ? 1 : 0;
 }
 '''
 
-MUTANTS = {  # K: (text in pointsort_core.h, wrong text)
-    1: ('cc = FPU_C_OLE_S(d, f20);', 'cc = FPU_C_OLT_S(d, f20);'),                                 # the radius test as <
-    2: ('cc = FPU_C_OLT_S(f1, f0);', 'cc = FPU_C_OLE_S(f1, f0);'),                                 # the sort's compare as <=
-    3: ('        SET_GPR_U64(ctx, 10, t2);\n', ''),                                                  # the callee's t2 not left
-    4: ('                            WRITE64(sp - 0x10u, sx(0x0142DB28u));\n', ''),                 # the callee's ra save
-    5: ('            ctx->r[2] = _mm_castps_si128(vf6);\n', ''),                                    # qmfc2's high half of v0
-    # (equivalent, not kept: the id compare on 32 bits (a2 and v0 are both lw results), the scan's sltu on 32 bits (small counts))
-    6: ('                                    v1 = a1 < sx(READ32(static_cast<uint32_t>(a0))) ? 1u : 0u;\n', '                                    const uint64_t v1 = a1 < sx(READ32(static_cast<uint32_t>(a0))) ? 1u : 0u;\n'),  # getPointData's v1 not left
-    7: ('        SET_GPR_U64(ctx, 1, at);\n', ''),                                                  # at not left
-    8: ('                            WRITE16(e + 2u, static_cast<uint16_t>(s3));\n', '                            WRITE16(e + 2u, static_cast<uint16_t>(s2));\n'),  # the entry's area id
-    9: ('                        vf6 = vf5;\n', '                        vf6 = _mm_castsi128_ps(READ128(static_cast<uint32_t>(v0)));\n'),  # vf6 not from the frame
-    # PERF2: the plain path (plainAreas and the plain sort)
-    10: ('                    if (kb <= keyR)\n', '                    if (kb < keyR)\n'),                                       # the radius test as <
-    11: ('idw = (id[k] & 0xFFFFu) << 16;', 'idw = (id[k] & 0xFFFFu) << 15;'),                                                    # the entry's area id
-    12: ('        if (l0 < fEnd && f0 < l1)\n            return 0;\n', ''),                                                       # the list over the frame not declined
-    13: ('            uint32_t f = 0u;\n            while (id[f] != id[k])\n                ++f;\n', '            uint32_t f = k;\n'),  # the search not run (a duplicate id)
-    14: ('            std::memcpy(mem + in.sp - 0x10u, &ra, 8);\n', ''),                                                    # the callee's ra save
-    15: ('cc = ps2FpuCompareKeyFast(ffrom(b1)) < ps2FpuCompareKeyFast(ffrom(b0));', 'cc = ps2FpuCompareKeyFast(ffrom(b1)) <= ps2FpuCompareKeyFast(ffrom(b0));'),  # the sort's compare
-    16: ("static_cast<uint64_t>(last) < sx(n[fnd[k]])", "static_cast<uint64_t>(last) <= sx(n[fnd[k]])"),                   # getPointData's v1 of the last point
-    17: ("o.acc = _mm_move_ss(o.acc, s1);", "o.acc = _mm_move_ss(o.acc, dd);"),                                    # ACC.x the full sum
+MUTANTS = {  # K: (text in point_sort.h, wrong text)
+    1: ('if (FPU_C_OLE_S(d, radius2))', 'if (FPU_C_OLT_S(d, radius2))'),                                   # the radius test as <
+    2: ('if (FPU_C_OLT_S(d, nearest))', 'if (FPU_C_OLE_S(d, nearest))'),                                   # the sort's compare as <=
+    3: ('WRITE16(out + 2u, static_cast<uint16_t>(id));', 'WRITE16(out + 2u, static_cast<uint16_t>(i));'),  # the entry's area id
+    4: ('                    n = READ32(table);\n', ''),                                                 # the count not re-read on the exact path
+    5: ('            exact = !plain || !inRam', '            exact = !inRam'),                              # the main-RAM test ignored
+    6: ('                    if (slot == 0u) // (the MIPS takes a slot address of 0 for "not found")\n                        break;\n', ''),
+    7: ('            if (zero)\n                r.add(0u, 16u);\n', ''),                                    # the qword at 0 not in the reads
+    8: ('        if (kept != 0u)\n            WRITE32(list, kept);\n', ''),                                 # the count
+    9: ('            areas = static_cast<int32_t>(READ32(set + kSetCount));\n        }', '        }'),          # the area count not re-read
+    10: ('return f.ok && static_cast<int32_t>(i) >= 0 && sx(i) < sx(f.count)', 'return f.ok && static_cast<int32_t>(i) >= 0 && i < f.count'),  # getPointData's unsigned compare on 32 bits
+    11: ('d = PS2_VADD_K(1, 1, d, PS2_VMUL_K(1, 1, oneX, PS2_VMUL(dz, dz)));', 'd = PS2_VADD_K(1, 1, d, PS2_VMUL_K(1, 1, oneX, PS2_VMUL(dy, dy)));'),  # four at a time: z as y
+    12: ('__m128 acc = PS2_VADD_K(1, 1, vf0, sq);', '__m128 acc = sq;'),                                   # no clamp of the first add (exact path)
 }
 
 BRANCH = re.compile(r'(const bool (branch_taken_0x([0-9a-f]+)) = \((?!RC_U64\(0\) == RC_U64\(0\)).*?\);)')
@@ -413,14 +488,15 @@ def main():
     ap.add_argument('--seed', type=int, default=22)
     ap.add_argument('--mutant', type=int, default=0)
     ap.add_argument('--bench', action='store_true')
+    ap.add_argument('--cov', action='store_true')
+    ap.add_argument('--vs-old', action='store_true', help='side A: NB45 pointsort_core::sort (771848a3) instead of the generated function')
     ap.add_argument('--iters', type=int, default=2000)
-    ap.add_argument('--header', help='another pointsort_core.h (PERF2: the bench of the previous one, e.g. git show fba9ad8d:...)')
     a = ap.parse_args()
-    src = open(os.path.join(WT, 'game/overrides/decomp_pointsort.cpp')).read()
+    src = open(os.path.join(WT, 'game/overrides/point_data.cpp')).read()
     regs = re.findall(r'SOTC_DECOMP_FUNCTION\(0x0142DA48u, execPointListSort, ([\w:]+)\)', src)
-    if regs != ['pointsort_core::sort']:
-        sys.exit('decomp_pointsort.cpp: the slot is %s, not pointsort_core::sort' % regs)
-    print('slot: SOTC_DECOMP_FUNCTION(0x0142DA48u, execPointListSort, pointsort_core::sort)')
+    if regs != ['point_sort::sort']:
+        sys.exit('point_data.cpp: the slot is %s, not point_sort::sort' % regs)
+    print('slot: SOTC_DECOMP_FUNCTION(0x0142DA48u, execPointListSort, point_sort::sort)')
     with tempfile.TemporaryDirectory() as tmp:
         inc = os.path.join(tmp, 'inc')
         os.makedirs(inc)
@@ -429,22 +505,18 @@ def main():
         open(os.path.join(inc, 'ps2_recompiled_functions.h'), 'w').write('#pragma once\n#define PS2X_RECOMP_TABLE_BASE 0u\n#define PS2X_RECOMP_TABLE_SLOTS 1u\n')
         for h in ('ps2_recompiled_stubs.h', 'ps2_syscalls.h', 'ps2_stubs.h'):
             open(os.path.join(inc, h), 'w').write('#pragma once\n')
-        open(os.path.join(inc, 'pointsort_exact.h'), 'w').write(open(os.path.join(WT, 'game/overrides/pointsort_exact.h')).read())
-        hdr = open(a.header or os.path.join(WT, 'game/overrides/pointsort_core.h')).read()
+        old = lambda f: subprocess.run(['git', '-C', WT, 'show', '%s:game/overrides/%s' % (OLD_REV, f)], capture_output=True, text=True, check=True).stdout
+        open(os.path.join(inc, 'pointsort_exact.h'), 'w').write(old('pointsort_exact.h'))
+        open(os.path.join(inc, 'pointsort_core.h'), 'w').write(old('pointsort_core.h'))
+        hdr = open(os.path.join(WT, 'game/overrides/point_sort.h')).read()
         if a.mutant:
             x, y = MUTANTS[a.mutant]
             assert hdr.count(x) == 1, 'mutant %d: text not found once' % a.mutant
             hdr = hdr.replace(x, y, 1)
-        dec = '        if (PS2_EXPECT(sp0 < 0xC0u || sp0 > PS2_RAM_SIZE, 0))\n            return'
-        assert hdr.count(dec) == 1
-        hdr = hdr.replace(dec, '        if (PS2_EXPECT(sp0 < 0xC0u || sp0 > PS2_RAM_SIZE, 0))\n            return ++g_declines,', 1)
-        pl = '            plain = pr != 0;\n'
-        assert hdr.count(pl) == 1 or a.header
-        hdr = hdr.replace(pl, '            plain = pr != 0;\n            g_plain += plain;\n', 1)
-        ps = '        uint8_t *const base = mem + first;\n'
-        assert hdr.count(ps) == 1 or a.header
-        hdr = hdr.replace(ps, ps + '        ++g_plainSort;\n', 1)
-        open(os.path.join(inc, 'pointsort_core.h'), 'w').write(hdr)
+        w = '        // The walk.\n'
+        assert hdr.count(w) == 1
+        hdr = hdr.replace(w, w + '        g_exact += exact;\n', 1)
+        open(os.path.join(inc, 'point_sort.h'), 'w').write(hdr)
         names = []
         for i, g in enumerate(GENS):
             s = open(os.path.join(GEN, g + '.cpp')).read()
@@ -459,17 +531,32 @@ def main():
         nbr = max(1, len(names))
         drv = DRIVER.replace('@FWD@', fwd).replace('@NBR@', str(nbr))
         drv = drv.replace('@BRNAMES@', ', '.join('"%s"' % n for n in names) or '""').replace('@NEVER@', ''.join('"%s", ' % n for n in sorted(NEVER)))
-        drv = drv.replace('@MUTANT@', '1' if a.mutant else '0')
+        drv = drv.replace('@MUTANT@', '1' if a.mutant else '0').replace('@VSOLD@', '1' if a.vs_old else '0')
         dsrc = os.path.join(tmp, 'drv.cpp')
         open(dsrc, 'w').write(drv)
         exe = os.path.join(tmp, 'drv')
-        cmd = ['nice', '-n', '20', 'clang++', '-std=c++20', '-O2' if a.bench else '-O1', '-w', '-DUSE_SSE2NEON', '-DPOINTSORT_HOST_TEST',
+        cmd = ['nice', '-n', '20', 'clang++', '-std=c++20', '-O2' if a.bench else '-O1', '-w', '-DUSE_SSE2NEON', '-DPOINTSORT_HOST_TEST'] + (['-DVS_OLD'] if a.vs_old else []) + [
                '-I', inc, '-I', sse2neon_dir(), dsrc, '-o', exe]
+        if a.cov:
+            cmd[5:5] = ['-fprofile-instr-generate', '-fcoverage-mapping']
         subprocess.check_call(cmd)
         print('host build: %s' % ' '.join(cmd))
         sys.stdout.flush()
         args = [exe, str(a.iters if a.bench else a.cases), str(a.seed)] + (['bench'] if a.bench else [])
-        r = subprocess.run(['nice', '-n', '20'] + args)
+        r = subprocess.run(['nice', '-n', '20'] + args, env=dict(os.environ, LLVM_PROFILE_FILE=os.path.join(tmp, 'p.profraw')) if a.cov else None)
+        if a.cov:  # point_sort.h's lines never run and branch sides never taken
+            prof = os.path.join(tmp, 'p.profdata')
+            subprocess.check_call(['xcrun', 'llvm-profdata', 'merge', '-o', prof, os.path.join(tmp, 'p.profraw')])
+            show = subprocess.run(['xcrun', 'llvm-cov', 'show', exe, '-instr-profile=' + prof, '-show-branches=count', os.path.join(inc, 'point_sort.h')],
+                                  capture_output=True, text=True).stdout
+            zero = [l.strip() for l in show.split('\n') if re.match(r'\s*\|  Branch \(', l) and re.search(r'(True|False): 0\b', l)]
+            unrun = [l.rstrip() for l in show.split('\n') if re.match(r'\s*\d+\|\s*0\|', l)]
+            print('point_sort.h: branch sides never taken (%d):' % len(zero))
+            for l in zero:
+                print('  ' + l)
+            print('point_sort.h: lines never run (%d):' % len(unrun))
+            for l in unrun:
+                print('  ' + l)
     if a.mutant:
         print('(mutant %d)' % a.mutant)
     sys.exit(r.returncode)

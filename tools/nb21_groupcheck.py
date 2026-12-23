@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# NOTE (round NB45): group_exact.h was deleted, so this checker's own main check no longer runs; the file stays for the text other tools reuse.
 """nb21_groupcheck.py (round NB21): the check of game/overrides/group_exact.h, isysGroupForNext (0x1c76d0),
 isysGroupForNextForce (0x1c7758) and InitLayoutObjMatrix (0x10f5820, from its entry and from the natives' two resume points
 0x10f5858 / 0x10f5860) exact, against the recompiled functions they replaced (the generated code the runner compiled). The

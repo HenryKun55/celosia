@@ -167,20 +167,12 @@ namespace motion_core
                        kCurveTable = curve_core::kTable, kFloatFrame = 0x010AD1B0u, kBlendFrame = 0x010B4AE8u, kRootInt = 0x010B4098u,
                        kFrames = 0x010B63D8u;
 
-    // A word at a host pointer (main RAM: the guest's bytes as they are).
-    PS2_FORCE_INLINE uint32_t ld(const uint8_t *p)
-    {
-        uint32_t v;
-        std::memcpy(&v, p, 4);
-        return v;
-    }
-
     // One channel's key: curveEval(out, format, channel, index) with ra `ret` and the caller's frame sp. Round NB44: curve_core's
     // host decode (nothing in the register file); formats 2 / 13 (iosGetSinCosf) and an unknown table word go to the slot.
     PS2_FORCE_INLINE void curveKey(const Guest &m, uint32_t out, uint32_t fmt, uint32_t ch, uint64_t index, uint32_t ret, uint32_t frame)
     {
         using curve_core::Kind;
-        const Kind k = fmt < 15u ? curve_core::kindOf(ld(m.host(kCurveTable + (fmt << 2)))) : Kind::None;
+        const Kind k = fmt < 15u ? curve_core::kindOf(m.u32(kCurveTable + (fmt << 2))) : Kind::None;
         if (__builtin_expect(curve_core::decode(m.rdram, out, ch, fmt, static_cast<uint32_t>(index), k) >= 0, 1))
         {
             MOTION_COV(2);

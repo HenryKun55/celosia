@@ -154,7 +154,7 @@ def taken_addresses(run=None):
         import struct
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from elfmini import Elf
-        m = re.match(r'(.*)/build/agent-scratch/x1/runner/?$', run or '') or re.match(r'(.*)/\.claude/worktrees/[^/]+$', ROOT)
+        m = re.match(r'(.*)/build/(?:agent-scratch/x1/)?runner/?$', run or '') or re.match(r'(.*)/\.claude/worktrees/[^/]+$', ROOT)
         e = Elf(os.path.join(m.group(1) if m else ROOT, 'build/recomp/game/SOTC.elf'))  # (the main checkout's: from the runner's path at configure time)
         linked = {}
         p = os.path.join(ROOT, 'docs', 'nb1_linked.txt')

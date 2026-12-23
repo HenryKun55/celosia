@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# NOTE (round NB45): isys_add_exact.h was deleted, so this checker's own main check no longer runs; the file stays for the text other tools reuse.
 """nb19_addcheck.py (round NB19): the check of game/overrides/isys_add_exact.h, isysAddGroupWithLinkParam (0x1c6550) exact,
 against the recompiled function it replaced (the generated code the runner compiled, build/agent-scratch/x1/runner). Both are
 compiled for the host into one driver with the tree's own ps2_runtime_macros.h (the generated code's guest calls through a stub

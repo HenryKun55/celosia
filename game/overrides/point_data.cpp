@@ -1,7 +1,7 @@
 // The path's point look-ups, as host C++ (round NB42; decomp_pointsort.cpp before it).
 //
-// execPointListSort (0x142da48): the path points within a radius of a position, nearest first: pointsort_core.h's proven
-// core holds the slot (round NB22, tools/nb22_sortcheck.py).
+// execPointListSort (0x142da48): the path points within a radius of a position, nearest first: point_sort.h (round NB46,
+// tools/nb46_pointsort_check.py; NB19's pointsort_exact.h and NB22 / PERF2's pointsort_core.h before it).
 //
 // getPointDataByAreaIdx (0x1433450, round 11): the path's point table of an area (a2: its id, searched in the current area
 // set's list at 0x12010c8 + 0x98 x *(a0 + 0x3c50), 0x24 bytes an entry, the id at *(entry + 0) + 0x1c) and getPointData
@@ -14,9 +14,9 @@
 #include "runtime/ps2_memory.h"
 
 #include <cstring>
-#include "pointsort_core.h"
+#include "point_sort.h"
 
-SOTC_DECOMP_FUNCTION(0x0142DA48u, execPointListSort, pointsort_core::sort);
+SOTC_DECOMP_FUNCTION(0x0142DA48u, execPointListSort, point_sort::sort);
 
 namespace point_data
 {
