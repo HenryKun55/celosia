@@ -5862,10 +5862,14 @@ inline void GAMEUTIL_reset_status_continue_time_status_manager(gptr<S6590> p1)
 }
 
 // GAMEUTIL_is_status_change_status_manager (0x1344628)
-inline int32_t GAMEUTIL_is_status_change_status_manager(gptr<S1105> p1)
+inline int32_t GAMEUTIL_is_status_change_status_manager(gptr<S1105> p1, float &r_f0)
 {
     if (xle(p1->f32_000c, 0.0f))
+    {
+        r_f0 = 0.0f;
         return 1;
+    }
+    r_f0 = 0.0f;
     return 0;
 }
 
@@ -6898,8 +6902,8 @@ inline float getAreaSize()
 // getPosOnMap (0x135d9c0)
 inline void getPosOnMap(gptr<S7215> p1, gptr<S7216> p2, gptr<S7217> p3)
 {
-    p2->f32_0000 = fdiv(fin(-p1->f32_0000) * (float)asint(g::f32_01465ea8), fin(g::f32_01465ed0));
-    p3->f32_0000 = fdiv(fin(-p1->f32_0008) * (float)asint(g::f32_01465eac), fin(g::f32_01465ed4));
+    p2->f32_0000 = fdiv(xmul(-p1->f32_0000, (float)asint(g::f32_01465ea8)), fin(g::f32_01465ed0));
+    p3->f32_0000 = fdiv(xmul(-p1->f32_0008, (float)asint(g::f32_01465eac)), fin(g::f32_01465ed4));
 }
 
 // getSeamlessStageHighModelDispDist (0x135dac8)
@@ -8147,20 +8151,20 @@ inline void AI_GetVelocity3() {}
 // AI_GetPosition3 (0x13d46d8)
 inline float AI_GetPosition3(float x1, float x2, float x3, float x4, float x5, float x6)
 {
-    const float x7 = fin(x6);
-    const float x8 = x7 * x7;
-    const float x9 = x8 * x7;
-    return fin(x4) + fdiv(fin(x1) * (x9 * x7), 12.0f) + fdiv(fin(x2) * x9, 6.0f) + fin(x3) * 0.5f * x8 + fin(x5) * x7;
+    const float x7 = xmul(x6, x6);
+    const float x8 = xmul(x7, x6);
+    return xadd(xadd(xadd(xadd(x4, fdiv(xmul(x1, xmul(x8, x6)), 12.0f)), fdiv(xmul(x2, x8), 6.0f)), xmul(xmul(x3, 0.5f), x7)), xmul(x5, x6));
 }
 
 // AI_GetAreaDistScale2 (0x13d4d08)
 inline float AI_GetAreaDistScale2(float x1, float x2)
 {
-    const float x3 = fin(x1);
-    if (x3 < fin(x2))
-        return fdiv(fin(x1), x3);
-    x1 = x2;
-    return fdiv(fin(x1), x3);
+    if (xlt(x1, x2))
+    {
+        x2 = x1;
+        return fdiv(fin(x2), fin(x1));
+    }
+    return fdiv(fin(x2), fin(x1));
 }
 
 // AI_GetNegaVector (0x13d5300)

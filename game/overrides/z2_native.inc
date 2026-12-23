@@ -2990,7 +2990,7 @@ inline void GAMEUTIL_reset_status_manager(S1105 a0, uint32_t a1)
 // GAMEUTIL_is_status_change_status_manager (0x1344628): nb1: the native nb::GAMEUTIL_is_status_change_status_manager with the typed text's signature
 inline RetVF GAMEUTIL_is_status_change_status_manager(S1105 a0)
 {
-    const uint32_t r0 = nb::GAMEUTIL_is_status_change_status_manager(a0.a); return RetVF{z2f::sx64(r0), 0.0f};
+    float r1; const uint32_t r0 = nb::GAMEUTIL_is_status_change_status_manager(a0.a, r1); return RetVF{z2f::sx64(r0), r1};
 }
 
 // GAMEUTIL_get_status_continue_time_status_manager (0x1344648): nb1: the native nb::GAMEUTIL_get_status_continue_time_status_manager with the typed text's signature

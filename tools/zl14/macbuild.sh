@@ -1,0 +1,7 @@
+#!/bin/bash
+# macbuild.sh: (round ZL13 (from ZL12), from tools/zl11/macbuild.sh) the Mac recorder runner from rsrc/ (tools/zl11/mkrec.py's snapshot), build dir mac/, -j4
+# (round ZL13: MB_SRC=<snapshot dir in the kit> MB_OUT=<build dir name> for a second recorder, e.g. MB_SRC=rsrc2 MB_OUT=mac2: logs <out>-*.log, <out>build.done)
+K=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/zl14-kit; R=/Users/flaviohenrique/Documents/workspace/games/sotc
+S=${MB_SRC:-rsrc}; O=${MB_OUT:-mac}
+cmake -S $K/$S/PS2Recomp -B $K/$O -G Ninja -DCMAKE_BUILD_TYPE=Release -DPS2X_BUILD_RECOMP=OFF -DPS2X_BUILD_STUDIO=OFF -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_ANALYZER=OFF -DPS2X_ENABLE_DEBUG_UI=ON -DPS2X_ENABLE_FFMPEG=ON -DPS2X_ENABLE_RUNNER_PCH=OFF -DFETCHCONTENT_SOURCE_DIR_RAYLIB=/Users/flaviohenrique/Documents/workspace/games/sotc-deps/raylib -DFETCHCONTENT_SOURCE_DIR_IMGUI=$R/build/cmake/_deps/imgui-src -DFETCHCONTENT_SOURCE_DIR_RLIMGUI=$R/build/cmake/_deps/rlimgui-src -DFETCHCONTENT_SOURCE_DIR_SSE2NEON=$R/build/cmake/_deps/sse2neon-src "-DPS2X_RUNNER_UNITY_SKIP=decomp_gaze.cpp;decomp_math.cpp;decomp_hot46h.cpp;t2_core.cpp;sotc_native.cpp;zl11_rec.cpp" "-DPS2X_RUNNER_DIRS=$R/build/agent-scratch/x1/runner;$R/build/vu1rec;$K/$S/game/overrides" > $K/$O-configure.log 2>&1 || exit 3
+nice -n 20 bash $R/build/agent-scratch/shared/slot.sh cmake --build $K/$O --target ps2EntryRunner -j 4 -- -k 0 > $K/$O-build.log 2>&1; r=$?; echo "exit $r" >> $K/$O-build.log; echo $r > $K/${O}build.done

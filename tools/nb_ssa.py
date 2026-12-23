@@ -112,6 +112,7 @@ KEEPALL = os.environ.get('ZL13_KEEPALL', '1') == '1'
 # read-back stays (the register file holds the caller's value, put there before the call), so no result of a native changes shape)
 KEEP = KEEPALL or os.environ.get('ZL13_KEEP', '0') == '1'
 PINON = os.environ.get('ZL13_PIN', '1') == '1'
+REGPIN = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL14_REGPIN', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}  # (round ZL14)
 EDGE = os.environ.get('ZL13_EDGE', 'in,out').split(',')  # (round ZL13b: the scope edge rules on, nb_ssa.Builder.edge)
 # (round ZL13b: ZL13_SCOPE: the functions written with the rules above. Unset or 'exact': the ZL12_EXACT list (the proven natives and their
 # native callees: the rules change a native's text, and only those are proven again this round); 'all': every function; else
@@ -1596,6 +1597,14 @@ class Builder:
                         v = self.undef(loc_ty(loc), True, loc)
                 else:
                     v = self.read(self.cur, loc)
+                if REGPIN and self.f.addr in REGPIN and noval(v) and (loc < 32 or A.F <= loc < A.F + 32) \
+                        and loc not in (0, 28, 29, 31) and getattr(sg, 'kind', '') not in ('slot', 'dyn') and t:
+                    # (round ZL14: ZL14_REGPIN: a pass-through input (nb_abi.py PIN) of a native callee that this function, outside
+                    # ZL13_SCOPE, holds no value in: the register file's (what it held at this function's entry when no slot call ran
+                    # since), not the undefined 0 (csvMakeOpen handed nicosysdSendDataStart 0.0f, its entry f0 on the PS2))
+                    c_ = self.P.fns.get(self.P.owner(t) or 0)
+                    if c_ is not None and getattr(c_, 'PIN', 0) >> loc & 1 and not c_.IN >> loc & 1:
+                        v = self.undef(loc_ty(loc), True, loc)
                 args.append(v)
         finally:
             self.weak = False
@@ -1628,6 +1637,20 @@ class Builder:
         self.vuclobber(t)
         self.hclobber(t)
         return c
+
+
+def noval(v, seen=None):
+    """round ZL14 (ZL14_REGPIN): v holds no value of this function on any path: an undefined register (not a slot call's leftover), or a
+    phi of such only (stagemanager_unloadstageByStrptr's f0 over its two arms)"""
+    if v.op == 'undef':
+        return v.k != 'call'
+    if v.op != 'phi':
+        return False
+    seen = set() if seen is None else seen
+    if id(v) in seen:
+        return True
+    seen.add(id(v))
+    return all(x is v or noval(x, seen) for x in v.a)
 
 
 def hcross(P):

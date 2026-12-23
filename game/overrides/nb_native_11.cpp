@@ -2716,9 +2716,9 @@ int32_t graphFrameBufferReInitialize(int32_t n1, int32_t n2, uint32_t sp)
     tick(8);
     shadowReInit();
     tick(8);
-    windowReInit(fr);
+    const float x1 = windowReInit(fr);
     tick(8);
-    const int32_t n3 = inWaterEffectInit(0, 0, 0, 0, 0, 0, 0, 0, fr);
+    const int32_t n3 = inWaterEffectInit(0, 0, 0, 0, 0, 0, 0, 0, x1, fr, xd);
     g::i32_0118b8c4 = 0;
     return n3;
 }
@@ -3334,240 +3334,17 @@ void iosSetKPrintfLocateContextRelativePosition(gptr<S3133> p1, float x1, float 
     p1->f32_000c = fin(x7) - x3;
 }
 
-// manager_sub_010919A0 (0x10919a0)
-float manager_sub_010919A0(uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    const uint32_t fr = sp - 80;
-    rotLightVector(0, g::a_0118ba70, fr);
-    rotLightVector(1, g::a_0118ba80, fr);
-    rotLightVector(2, g::a_0118ba90, fr);
-    q128 q1 = g::q_0118bab0;
-    q128 q2 = g::q_0118bac0;
-    q128 q3 = g::q_0118bad0;
-    q128 q4 = g::q_0118bae0;
-    g::q_01215b20 = q1;
-    g::q_01215b30 = q2;
-    g::q_01215b40 = q3;
-    g::q_01215b50 = q4;
-    int32_t n1 = 0;
-    for (;;)
-    {
-        const int32_t n2 = n1 << 2;
-        at<int32_t>(n2 + 18963296) = at<int32_t>(n2 + g::a_0118baf0);
-        if ((uint32_t)(n1 + 1) >= 4u)
-            break;
-        n1 += 1;
-    }
-    vu.hset(4, q4.hi);
-    vu.hset(6, q1.hi);
-    vu.hset(7, q2.hi);
-    vu.hset(8, q3.hi);
-    uint32_t nd{};
-    float x1{};
-    slot::InitStageLightColMan(g::a_0118ba70, 18963280, 3, 18963296, (uint32_t)q3.lo, 18963248, 18963280, 18963232, fr, x1, nd, 0x1091aa4u);
-    uint64_t w1 = vu.hget(4);
-    uint64_t w2 = vu.hget(6);
-    uint64_t w3 = vu.hget(7);
-    uint64_t w4 = vu.hget(8);
-    int32_t n3 = 0;
-    for (;;)
-    {
-        int32_t n6{}, n7{}, n5{}, n8{}, n4{};
-        if (n3 == 1)
-        {
-            vu.hset(4, w1);
-            vu.hset(6, w2);
-            vu.hset(7, w3);
-            vu.hset(8, w4);
-            slot::InitStageLightColMan(g::a_0118ba80, 18963248, 1, n4, n5, n6, n7, n8, fr, x1, nd, 0x1091b08u);
-            w1 = vu.hget(4);
-            w2 = vu.hget(6);
-            w3 = vu.hget(7);
-            w4 = vu.hget(8);
-        }
-        else if (n3 >= 2)
-        {
-            if (n3 == 2)
-            {
-                vu.hset(4, w1);
-                vu.hset(6, w2);
-                vu.hset(7, w3);
-                vu.hset(8, w4);
-                slot::InitStageLightColMan(g::a_0118ba90, 18963264, 2, n4, n5, n6, n7, n8, fr, x1, nd, 0x1091b1cu);
-                w1 = vu.hget(4);
-                w2 = vu.hget(6);
-                w3 = vu.hget(7);
-                w4 = vu.hget(8);
-            }
-        }
-        else if (n3 == 0)
-        {
-            vu.hset(4, w1);
-            vu.hset(6, w2);
-            vu.hset(7, w3);
-            vu.hset(8, w4);
-            slot::InitStageLightColMan(g::a_0118ba70, 18963232, 0, n4, n5, n6, n7, n8, fr, x1, nd, 0x1091aecu);
-            w1 = vu.hget(4);
-            w2 = vu.hget(6);
-            w3 = vu.hget(7);
-            w4 = vu.hget(8);
-        }
-        if (n3 + 1 >= 3)
-            return x1;
-        n3 += 1;
-    }
-}
-
-// setLightParam (0x1091b58)
-float setLightParam(gptr<S3145> p1, uint32_t sp)
-{
-    g::i32_0118baf0 = p1->i32_0038;
-    g::f32_0118bab0 = p1->f32_003c;
-    g::f32_0118bab4 = p1->f32_0040;
-    const float x1 = p1->f32_0044;
-    g::f32_0118babc = 1.0f;
-    g::f32_0118bab8 = x1;
-    g::f32_0118ba70 = p1->f32_0048;
-    g::f32_0118ba74 = p1->f32_004c;
-    const float x2 = p1->f32_0050;
-    g::f32_0118ba7c = 1.0f;
-    g::f32_0118ba78 = x2;
-    g::i32_0118baf4 = p1->i32_0054;
-    g::f32_0118bac0 = p1->f32_0058;
-    g::f32_0118bac4 = p1->f32_005c;
-    const float x3 = p1->f32_0060;
-    g::f32_0118bacc = 1.0f;
-    g::f32_0118bac8 = x3;
-    g::f32_0118ba80 = p1->f32_0064;
-    g::f32_0118ba84 = p1->f32_0068;
-    const float x4 = p1->f32_006c;
-    g::f32_0118ba8c = 1.0f;
-    g::f32_0118ba88 = x4;
-    g::i32_0118baf8 = p1->i32_0070;
-    g::f32_0118bad0 = p1->f32_0074;
-    g::f32_0118bad4 = p1->f32_0078;
-    const float x5 = p1->f32_007c;
-    g::f32_0118badc = 1.0f;
-    g::f32_0118bad8 = x5;
-    g::f32_0118ba90 = p1->f32_0080;
-    g::f32_0118ba94 = p1->f32_0084;
-    const float x6 = p1->f32_0088;
-    g::f32_0118ba9c = 1.0f;
-    g::f32_0118ba98 = x6;
-    g::i32_0118bafc = p1->i32_008c;
-    g::f32_0118bae0 = p1->f32_0090;
-    g::f32_0118bae4 = p1->f32_0094;
-    const float x7 = p1->f32_0098;
-    g::f32_0118baec = 1.0f;
-    g::f32_0118bae8 = x7;
-    g::f32_0118ba60 = p1->f32_0034;
-    return manager_sub_010919A0(sp);
-}
-
-// setLight (0x1091ca8)
-void setLight(int32_t n1, int32_t n2, uint32_t sp)
-{
-    const slot::Vu vu = slot::vufile();
-    uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
-    const uint32_t fr = sp - 128;
-    if (g::i32_01215b60 == 0)
-    {
-        at<float>(fr + 48) = 0.0f;
-        at<float>(fr + 52) = 0.0f;
-        at<float>(fr + 56) = 0.0f;
-        at<float>(fr + 60) = 1.0f;
-    }
-    else
-    {
-        q128 q1 = g::q_01215b20;
-        at<q128>(fr + 48) = q1;
-        w1 = q1.hi;
-    }
-    if (g::i32_01215b64 == 0)
-    {
-        at<float>(fr + 64) = 0.0f;
-        at<float>(fr + 68) = 0.0f;
-        at<float>(fr + 72) = 0.0f;
-        at<float>(fr + 76) = 1.0f;
-    }
-    else
-    {
-        q128 q2 = g::q_01215b30;
-        at<q128>(fr + 64) = q2;
-        w1 = q2.hi;
-    }
-    if (g::i32_01215b68 == 0)
-    {
-        at<float>(fr + 80) = 0.0f;
-        at<float>(fr + 84) = 0.0f;
-        at<float>(fr + 88) = 0.0f;
-        at<float>(fr + 92) = 1.0f;
-    }
-    else
-    {
-        q128 q3 = g::q_01215b40;
-        at<q128>(fr + 80) = q3;
-        w1 = q3.hi;
-    }
-    if (g::i32_01215b6c == 0)
-    {
-        at<float>(fr + 96) = 0.0f;
-        at<float>(fr + 100) = 0.0f;
-        at<float>(fr + 104) = 0.0f;
-        at<float>(fr + 108) = 1.0f;
-    }
-    else
-    {
-        q128 q4 = g::q_01215b50;
-        at<q128>(fr + 96) = q4;
-        w1 = q4.hi;
-    }
-    vu.hset(2, w1);
-    uint32_t nd{};
-    float xd{};
-    slot::iosMakeLightColorMatrix(n1, fr + 48, fr + 64, fr + 80, fr + 96, xd, nd, 0x1091d80u);
-    const float x1 = fin(g::f32_01215af0);
-    const float x2 = fin(g::f32_01215af4);
-    const float x3 = fin(g::f32_01215af8);
-    const float x4 = g::f32_01215afc;
-    const float x5 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x1, x1)), vumul(1.0f, vumul(x2, x2))), vumul(1.0f, vumul(x3, x3))));
-    const uint32_t p1 = fr;
-    at<float>(p1) = vumul(x1, x5);
-    at<float>(p1 + 4) = vumul(x2, x5);
-    at<float>(p1 + 8) = vumul(x3, x5);
-    at<float>(p1 + 12) = x4;
-    const float x6 = fin(g::f32_01215b00);
-    const float x7 = fin(g::f32_01215b04);
-    const float x8 = fin(g::f32_01215b08);
-    const float x9 = g::f32_01215b0c;
-    const float x10 = vursqrt(1.0f, vuadd(vuadd(vumul(1.0f, vumul(x6, x6)), vumul(1.0f, vumul(x7, x7))), vumul(1.0f, vumul(x8, x8))));
-    at<float>(fr + 16) = vumul(x6, x10);
-    at<float>(fr + 20) = vumul(x7, x10);
-    at<float>(fr + 24) = vumul(x8, x10);
-    at<float>(fr + 28) = x9;
-    const float x11 = fin(g::f32_01215b10);
-    const float x12 = fin(g::f32_01215b14);
-    const float x13 = fin(g::f32_01215b18);
-    const float x14 = g::f32_01215b1c;
-    const float x15 = vuadd(vuadd(vumul(1.0f, vumul(x11, x11)), vumul(1.0f, vumul(x12, x12))), vumul(1.0f, vumul(x13, x13)));
-    const float x16 = vursqrt(1.0f, x15);
-    const float x17 = vumul(x12, x16);
-    const float x18 = vumul(x13, x16);
-    at<float>(fr + 32) = vumul(x11, x16);
-    at<float>(fr + 36) = x17;
-    at<float>(fr + 40) = x18;
-    at<float>(fr + 44) = x14;
-    vu.set(21, x17);
-    vu.set(22, x18);
-    vu.set(23, x14);
-    slot::iosMakeNormalLightMatrix(n2, fr, fr + 16, fr + 32, fr, xd, nd, 0x1091e1cu);
-    vu.set(31, x15);
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::getFogOffset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089958u); e.si(2, nb::getFogOffset()); }
+void getFogOffset_0x1089958(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFogOffset(m, c, r); }
+void lift_d1::getFogUnderWater(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089968u); e.si(2, nb::getFogUnderWater()); }
+void getFogUnderWater_0x1089968(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFogUnderWater(m, c, r); }
+void lift_d1::getFogColorR(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089978u); e.si(2, nb::getFogColorR()); }
+void getFogColorR_0x1089978(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFogColorR(m, c, r); }
+void lift_d1::getFogColorG(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089988u); e.si(2, nb::getFogColorG()); }
+void getFogColorG_0x1089988(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFogColorG(m, c, r); }
 void lift_d1::getFogColorB(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1089998u); e.si(2, nb::getFogColorB()); }
 void getFogColorB_0x1089998(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getFogColorB(m, c, r); }
 void lift_d1::changeFogParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10899a8u); float r1; e.sl(2, nb::changeFogParam(r1)); e.sf(0, r1); }
@@ -3788,12 +3565,4 @@ void a6ad::iosSetKPrintfScaleContext(uint8_t *, R5900Context *c, PS2Runtime *) {
 void iosSetKPrintfScaleContext_0x1091988(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::iosSetKPrintfScaleContext(m, c, r); }
 void a6ad::getFontBoard(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1091990u); e.si(2, nb::getFontBoard()); }
 void getFontBoard_0x1091990(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::getFontBoard(m, c, r); }
-void lift_d1::manager_sub_010919A0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10919a0u); e.sf(0, nb::manager_sub_010919A0(e.i(29))); }
-void manager_sub_010919A0_0x10919a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::manager_sub_010919A0(m, c, r); }
-void lift_d1::setLightParam(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1091b58u); e.sf(0, nb::setLightParam(e.i(4), e.i(29))); }
-void setLightParam_0x1091b58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setLightParam(m, c, r); }
-void lift_d1::setLight(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1091ca8u); nb::setLight(e.i(4), e.i(5), e.i(29)); }
-void setLight_0x1091ca8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setLight(m, c, r); }
-void lift_d1::getSpecularity(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1092470u); e.si(2, nb::getSpecularity()); }
-void getSpecularity_0x1092470(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getSpecularity(m, c, r); }
 #endif

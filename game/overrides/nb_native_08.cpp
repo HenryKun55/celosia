@@ -24,6 +24,32 @@ int32_t iosWaitGPFinish(int32_t n1, uint32_t sp)
     return (int32_t)(b2);
 }
 
+// iStart (0x1c3878)
+void iStart(uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    const int32_t n1 = g::i32_001e1164;
+    if (n1 == 0)
+        return;
+    float xd{};
+    slot::dyn(n1, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x1c3894u);
+}
+
+// iFinish (0x1c38a0)
+void iFinish(uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    const int32_t n1 = g::i32_001e1168;
+    if (n1 == 0)
+    {
+        g::i32_001e1150 = 1;
+        return;
+    }
+    float xd{};
+    slot::dyn(n1, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, 0x1c38bcu);
+    g::i32_001e1150 = 1;
+}
+
 // gsRegBegin (0x1c39e8)
 int32_t gsRegBegin()
 {
@@ -824,66 +850,64 @@ int32_t getTWH(int32_t n1)
 }
 
 // _isysDeleteGroup (0x1c69f8)
-int32_t _isysDeleteGroup(gptr<S1105> p1, int32_t n1, int32_t n2, uint32_t sp, float &r_f0)
+int32_t _isysDeleteGroup(int32_t n1, gptr<S1105> p1, int32_t n2, int32_t n3, uint32_t sp)
 {
     const uint32_t fr = sp - 64;
     uint32_t nd{}, p2{};
-    float x1{}, x2{};
-    int32_t n3{}, n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{};
-    n3 = slot::GetThreadId(fr, x1, nd, 0x1c6a34u);
-    if (n3 != g::i32_001e130c)
+    float xd{};
+    int32_t n4{}, n5{}, n6{}, n7{}, n8{}, n9{}, n10{}, n11{};
+    slot::sreg(2, n1);
+    n4 = slot::GetThreadId(fr, xd, nd, 0x1c6a34u);
+    if (n4 != g::i32_001e130c)
     {
-        slot::WaitSema(g::i32_0026d98c, fr, x1, nd, 0x1c6a6cu);
-        g::i32_001e130c = n3;
+        slot::WaitSema(g::i32_0026d98c, fr, xd, nd, 0x1c6a6cu);
+        g::i32_001e130c = n4;
         g::i32_001e1310 = 1;
     }
     else
         g::i32_001e1310 = g::i32_001e1310 + 1;
-    n4 = p1->u16_000c;
-    p2 = n4 == 0 ? uint32_t(0) : uint32_t(n4 * 24 + 2210048);
+    n5 = p1->u16_000c;
+    p2 = n5 == 0 ? uint32_t(0) : uint32_t(n5 * 24 + 2210048);
     if (p2 != 0)
     {
-        n5 = at<int32_t>(p2 + 4);
-        while (n5 != n1)
+        n6 = at<int32_t>(p2 + 4);
+        while (n6 != n2)
         {
             tick(32);
-            n6 = at<uint16_t>(p2 + 18);
-            p2 = n6 == 0 ? uint32_t(0) : uint32_t(n6 * 24 + 2210048);
+            n7 = at<uint16_t>(p2 + 18);
+            p2 = n7 == 0 ? uint32_t(0) : uint32_t(n7 * 24 + 2210048);
             if (p2 == 0)
                 goto L_1c6af8;
-            n5 = at<int32_t>(p2 + 4);
+            n6 = at<int32_t>(p2 + 4);
         }
-        n7 = at<uint8_t>(p2 + 12);
+        n8 = at<uint8_t>(p2 + 12);
         goto L_1c6b10;
     }
 L_1c6af8:;
-    if (n2 != 0)
+    if (n3 != 0)
         goto L_1c6b60;
-    slot::iosJumpRecoverPoint(g::a_001e3fd8, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1c6b0cu);
-    n7 = at<uint8_t>(p2 + 12);
+    slot::iosJumpRecoverPoint(g::a_001e3fd8, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1c6b0cu);
+    n8 = at<uint8_t>(p2 + 12);
 L_1c6b10:;
-    if (n7 != 1)
+    if (n8 != 1)
     {
         at<int8_t>(p2 + 12) = 1;
-        n8 = g::i32_0026d984;
-        if (n8 == 0)
+        n9 = g::i32_0026d984;
+        if (n9 == 0)
             at<int16_t>(p2 + 22) = 0;
         else
-            at<int16_t>(p2 + 22) = (n8 - 2210048 >> 3) * -1431655765;
+            at<int16_t>(p2 + 22) = (n9 - 2210048 >> 3) * -1431655765;
         g::i32_0026d984 = p2;
     }
 L_1c6b60:;
-    n9 = at<int32_t>(g::a_001e1310);
-    at<int32_t>(g::a_001e1310) = n9 - 1;
-    if (n9 - 1 != 0)
-    {
-        r_f0 = x1;
-        return n9 - 1;
-    }
+    n10 = at<int32_t>(g::a_001e1310);
+    at<int32_t>(g::a_001e1310) = n10 - 1;
+    if (n10 - 1 != 0)
+        return n10 - 1;
     g::i32_001e130c = -1;
-    n10 = slot::SignalSema(g::i32_0026d98c, fr + 64, x2, nd, 0x0u);
-    r_f0 = x2;
-    return n10;
+    n11 = g::i32_0026d98c;
+    slot::sreg(2, 2555904);
+    return slot::SignalSema(n11, fr + 64, xd, nd, 0x0u);
 }
 
 // isysGroupGetObjNumForce (0x1c7360)
@@ -1223,36 +1247,43 @@ int32_t doit_letter_manager(uint32_t sp)
                 tick(32);
                 n5 = at<int32_t>(n4);
                 tick(8);
-                const int32_t n6 = isysGetLetterObj(n5);
-                if (n6 == 0)
+                const gptr<S2061> p1 = isysGetLetterObj(n5);
+                if (p1 == 0)
                     trap(0x1c8668u);
                 else
                 {
-                    const int32_t n7 = slot::kernel_sub_001C8790(n6, n1, n2, 0, 0, 0, 0, 0, fr, xd, nd, 0x1c86a8u);
-                    if (n7 == 1 && at<int32_t>(n2) == n7)
+                    tick(8);
+                    const int32_t n6 = kernel_sub_001C8790(p1, n1, n2, slot::freg(0), fr, xd);
+                    if (n6 == 1 && at<int32_t>(n2) == n6)
                         break;
                 }
-                const int32_t n8 = slot::isysGroupForNext(n4, xd, nd, 0x1c8678u);
-                n4 = n8;
+                const int32_t n7 = slot::isysGroupForNext(n4, xd, nd, 0x1c8678u);
+                n4 = n7;
             }
             if (n5 != 0)
-                slot::isysGroupForExit(n5, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1c86d4u);
+            {
+                int32_t n11{}, n12{}, n10{}, n13{}, n9{}, n8{};
+                slot::isysGroupForExit(n5, 0, n8, n9, n10, n11, n12, n13, fr, xd, nd, 0x1c86d4u);
+            }
         }
         else
         {
             tick(8);
-            const int32_t n9 = get_letter_receiver_obj_group(n1);
+            const int32_t n14 = get_letter_receiver_obj_group(n1);
             tick(8);
-            const int32_t n10 = isysGetLetterObj(n9);
-            if (n10 == 0)
+            const gptr<S2061> p2 = isysGetLetterObj(n14);
+            if (p2 == 0)
                 trap(0x1c8638u);
             else
-                slot::kernel_sub_001C8790(n10, n1, n2, 0, 0, 0, 0, 0, fr, xd, nd, 0x1c8630u);
+            {
+                tick(8);
+                kernel_sub_001C8790(p2, n1, n2, slot::freg(0), fr, xd);
+            }
         }
     }
     slot::discard_all_letter_in_post(g::i32_00270a10, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1c86f0u);
-    const int32_t n11 = g::i32_00270a10;
-    return slot::close_letter_post(n11, xd, nd, 0x0u);
+    const int32_t n15 = g::i32_00270a10;
+    return slot::close_letter_post(n15, xd, nd, 0x0u);
 }
 
 // init_letter_manager (0x1c8718)
@@ -1279,6 +1310,31 @@ int32_t send_letter(gptr<S2084> p1, int32_t n1, int32_t n2, int32_t n3, int32_t 
     p1->p_0000 = 0;
     r_f0 = x2;
     return n6;
+}
+
+// kernel_sub_001C8790 (0x1c8790)
+int32_t kernel_sub_001C8790(gptr<S2117> p1, gptr<S2083> p2, gptr<S2096> p3, float x1, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 32;
+    if (p3->i32_000c != 0)
+    {
+        tick(8);
+        const int32_t n1 = get_letter_receiver_data(p2);
+        const int32_t n2 = p3->i32_000c;
+        slot::sreg(2, n1);
+        slot::sfreg(0, x1);
+        const int32_t n3 = slot::dyn(n2, p1, n1, n2, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, x1, 0x1c87d4u);
+        if (n3 != 1)
+        {
+            r_f0 = x1;
+            return 0;
+        }
+    }
+    tick(8);
+    int32_t n6{}, n7{}, n5{}, n9{}, n8{};
+    const float x2 = push_back_letter_in_post(p1->p_001c, p2, n5, n6, n7, n8, n9, x1, fr);
+    r_f0 = x2;
+    return 1;
 }
 
 // create_letter_post (0x1c8808)
@@ -2091,12 +2147,12 @@ L_1c99dc:;
 }
 
 // isysInitSubThreadObj (0x1ca1c0)
-void isysInitSubThreadObj(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp)
+float isysInitSubThreadObj(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, float x1, uint32_t sp)
 {
     const uint32_t fr = sp - 48;
-    int32_t n7{}, n8{};
+    int32_t n7{}, n8{}, n9{};
     uint32_t p2{}, nd{};
-    float xd{};
+    float x2{}, xd{};
     n7 = p1->u8_0008;
     if ((uint32_t)(n7 - 6) < 28u)
     {
@@ -2117,16 +2173,19 @@ void isysInitSubThreadObj(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, in
 L_1ca218:;
     p2 = 0;
 L_1ca21c:;
-    n8 = slot::iosMallocAlign(p1->p_0000, n2, 16, n2, n3, n4, n5, n6, fr, xd, nd, 0x1ca22cu);
-    at<int32_t>(p2 + 12) = n8;
-    if (n8 == 0)
-        return;
-    at<int32_t>(p2 + 16) = n8 + n2;
+    n8 = p1->p_0000;
+    slot::sfreg(0, x1);
+    n9 = slot::iosMallocAlign(n8, n2, 16, n2, n3, n4, n5, n6, fr, x2, nd, 0x1ca22cu);
+    at<int32_t>(p2 + 12) = n9;
+    if (n9 == 0)
+        return x2;
+    at<int32_t>(p2 + 16) = n9 + n2;
     at<int32_t>(p2 + 24) = 1;
     at<int32_t>(p2 + 4) = n1;
     at<int32_t>(p2 + 20) = n2;
     at<int32_t>(p2) = n1;
     slot::isysAddGroupWithLinkParam(p1, g::a_001e1558, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1ca270u);
+    return x2;
 }
 
 // isysCreateSubThreadS (0x1ca290)
@@ -2709,29 +2768,11 @@ L_1cbc24:;
     }
 }
 
-// iosMouseInit (0x1cbc48)
-void iosMouseInit(uint32_t sp)
-{
-    const uint32_t fr = sp - 16;
-    g::i32_001e1574 = 0;
-    uint32_t nd{};
-    float xd{};
-    slot::sceSifInitRpc(fr, xd, nd, 0x1cbc60u);
-}
-
-// kernel_sub_001CBC98 (0x1cbc98)
-int32_t kernel_sub_001CBC98(uint32_t sp, float &r_f0)
-{
-    uint32_t nd{};
-    float x1{};
-    const int32_t n1 = slot::iSignalSema(g::i32_00272d20, sp, x1, nd, 0x0u);
-    r_f0 = x1;
-    return n1;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void lift_d1::iosSetIStartFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3720u); nb::iosSetIStartFunc(e.i(4)); }
+void iosSetIStartFunc_0x1c3720(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosSetIStartFunc(m, c, r); }
 void lift_d1::iosSetGpFinishFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3730u); nb::iosSetGpFinishFunc(e.i(4)); }
 void iosSetGpFinishFunc_0x1c3730(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosSetGpFinishFunc(m, c, r); }
 void lift_d1::iosSetIFinishFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3740u); nb::iosSetIFinishFunc(e.i(4)); }
@@ -2743,6 +2784,9 @@ void iosSetDlTransFunc_0x1c3768(uint8_t *m, R5900Context *c, PS2Runtime *r) { li
 void lift_d1::iosSetVSchedulerFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3778u); e.si(2, nb::iosSetVSchedulerFunc(e.i(4))); }
 void iosSetVSchedulerFunc_0x1c3778(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosSetVSchedulerFunc(m, c, r); }
 void iosWaitGPFinish_0x1c3788(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3788u); e.si(2, nb::iosWaitGPFinish(e.i(5), e.i(29))); }
+void lift_d1::iStart(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3878u); nb::iStart(e.i(29)); }
+void iStart_0x1c3878(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iStart(m, c, r); }
+void iFinish_0x1c38a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c38a0u); nb::iFinish(e.i(29)); }
 void a7ad::gsRegBegin(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c39e8u); e.si(2, nb::gsRegBegin()); }
 void gsRegBegin_0x1c39e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::gsRegBegin(m, c, r); }
 void gsRegEndWithPtr_0x1c3cc0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c3cc0u); e.si(2, nb::gsRegEndWithPtr()); }
@@ -2757,7 +2801,7 @@ void lift_d1::gsReglist(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0
 void gsReglist_0x1c5b58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gsReglist(m, c, r); }
 void lift_d1::getTWH(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c5e00u); e.si(2, nb::getTWH(e.i(4))); }
 void getTWH_0x1c5e00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getTWH(m, c, r); }
-void lift_d1::_isysDeleteGroup(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c69f8u); float r1; e.si(2, nb::_isysDeleteGroup(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
+void lift_d1::_isysDeleteGroup(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c69f8u); e.si(2, nb::_isysDeleteGroup(e.i(2), e.i(4), e.i(5), e.i(6), e.i(29))); }
 void _isysDeleteGroup_0x1c69f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::_isysDeleteGroup(m, c, r); }
 void isysGroupGetObjNumForce_0x1c7360(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c7360u); float r1; e.si(2, nb::isysGroupGetObjNumForce(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::isysSetObjImmediateDeleteFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c7540u); nb::isysSetObjImmediateDeleteFunc(e.i(4), e.i(5)); }
@@ -2830,6 +2874,8 @@ void lift_d1::init_letter_manager(uint8_t *, R5900Context *c, PS2Runtime *) { En
 void init_letter_manager_0x1c8718(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::init_letter_manager(m, c, r); }
 void lift_d1::send_letter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c8750u); float r1; e.si(2, nb::send_letter(e.i(4), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.i(29), r1)); e.sf(0, r1); }
 void send_letter_0x1c8750(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::send_letter(m, c, r); }
+void lift_d1::kernel_sub_001C8790(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c8790u); float r1; e.si(2, nb::kernel_sub_001C8790(e.i(4), e.i(5), e.i(6), e.f(0), e.i(29), r1)); e.sf(0, r1); }
+void kernel_sub_001C8790_0x1c8790(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::kernel_sub_001C8790(m, c, r); }
 void lift_d1::create_letter_post(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c8808u); float r1; e.si(2, nb::create_letter_post(e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.i(29), r1)); e.sf(0, r1); }
 void create_letter_post_0x1c8808(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::create_letter_post(m, c, r); }
 void lift_d1::check_free_letter_post(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c8848u); e.si(2, nb::check_free_letter_post(e.i(4), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
@@ -2893,7 +2939,7 @@ void isysInitSubThreadExecEnv_0x1c9848(uint8_t *m, R5900Context *c, PS2Runtime *
 void lift_d1::isysDeleteSubThread(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c9928u); e.si(2, nb::isysDeleteSubThread(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void isysDeleteSubThread_0x1c9928(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysDeleteSubThread(m, c, r); }
 void isysDumpSubThreadStatus_0x1c9990(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1c9990u); float r1; e.si(2, nb::isysDumpSubThreadStatus(e.i(4), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
-void lift_d1::isysInitSubThreadObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ca1c0u); nb::isysInitSubThreadObj(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
+void lift_d1::isysInitSubThreadObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ca1c0u); e.sf(0, nb::isysInitSubThreadObj(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(0), e.i(29))); }
 void isysInitSubThreadObj_0x1ca1c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isysInitSubThreadObj(m, c, r); }
 void isysCreateSubThreadS_0x1ca290(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ca290u); float r1; e.si(2, nb::isysCreateSubThreadS(e.i(4), e.i(5), e.i(6), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void isysSleepSubThreadM_0x1ca390(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1ca390u); float r1; e.si(2, nb::isysSleepSubThreadM(e.i(2), e.i(4), e.f(0), e.i(29), r1)); e.sf(0, r1); }
@@ -2945,11 +2991,4 @@ void iosKeybdSetCallBackFunc_0x1cb920(uint8_t *m, R5900Context *c, PS2Runtime *r
 void kernel_sub_001CB948_0x1cb948(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cb948u); float r1; e.si(2, nb::kernel_sub_001CB948(e.i(29), r1)); e.sf(0, r1); }
 void iosKeybdGetInfo_0x1cb968(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cb968u); float r1; e.si(2, nb::iosKeybdGetInfo(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void kernel_sub_001CB9D0_0x1cb9d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cb9d0u); nb::kernel_sub_001CB9D0(e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
-void lift_d1::iosMouseInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cbc48u); nb::iosMouseInit(e.i(29)); }
-void iosMouseInit_0x1cbc48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosMouseInit(m, c, r); }
-void lift_d1::iosMouseSetCallBackFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cbc70u); nb::iosMouseSetCallBackFunc(e.i(4)); }
-void iosMouseSetCallBackFunc_0x1cbc70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iosMouseSetCallBackFunc(m, c, r); }
-void kernel_sub_001CBC98_0x1cbc98(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cbc98u); float r1; e.si(2, nb::kernel_sub_001CBC98(e.i(29), r1)); e.sf(0, r1); }
-void lift_d1::GetStrHashWorkBuffer(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1cbcb8u); e.si(2, nb::GetStrHashWorkBuffer(e.i(4), e.i(5))); }
-void GetStrHashWorkBuffer_0x1cbcb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GetStrHashWorkBuffer(m, c, r); }
 #endif

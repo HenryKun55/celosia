@@ -829,6 +829,15 @@ static void fastInit()
     struct sigaction sa{};
     sa.sa_sigaction = fastFault;
     sa.sa_flags = SA_SIGINFO;
+    // (round ZL15: with NBUT_SYNREC the handler runs on its own stack: a changed argument can send a body into endless recursion, and a
+    // host stack overflow then reached no handler (the child died, STOPPED); now it is a fault of that side, counted, and the run goes on)
+    if (const char *e = std::getenv("NBUT_SYNREC"); e && *e)
+    {
+        static std::vector<uint8_t> alt(1u << 20);
+        stack_t ss{}; ss.ss_sp = alt.data(); ss.ss_size = alt.size(); ss.ss_flags = 0;
+        sigaltstack(&ss, nullptr);
+        sa.sa_flags |= SA_ONSTACK;
+    }
     sigemptyset(&sa.sa_mask);
     sigaddset(&sa.sa_mask, SIGVTALRM); // (NBUT_CALLMS's jump never leaves a page marked open but still shut)
     sigaction(SIGSEGV, &sa, nullptr);
@@ -928,6 +937,14 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
         if (p != q) { if (closeF(p, q, st.maxrel)) ++st.fdiff; else why = "vu0 lane", w = (uint32_t)i, x = p, y = q; }
     }
     const uint32_t lo = sp > 0x40000u ? sp - 0x8000u : 0u;
+    // round ZL14 (docs/zl14.md): the game's one alternate stack. initstage, SCRSimpleExecCharaGeometry, gamecore_sub_013CFEF0 / 013CFF98 /
+    // 013D0440 save sp at 0x11F7140, move sp there and run their callees on it (lui 0x11F; addiu 0x7140; daddu sp), then load sp back:
+    // the callees' frames below 0x11F7140 are dead once the call returns, as the frames below the entry sp are. A native keeps its
+    // frames on the caller's stack, so the two sides left different garbage there. When the call starts outside that stack, its 32 KB
+    // below the top are not compared (NBUT_ALTSTACK=0: ZL13's reading); a call already on it keeps the rule above.
+    static const bool altOn = [] { const char *e = std::getenv("NBUT_ALTSTACK"); return !e || std::atoi(e) != 0; }();
+    const uint32_t altTop = 0x11F7140u, altLo = altTop - 0x8000u;
+    const bool alt = altOn && !(sp > altLo && sp <= altTop);
     const uint64_t *pa = (const uint64_t *)A, *pb = (const uint64_t *)B;
     for (uint32_t i = 0; i < kRam / 8 && !why; ++i)
         if (g_fast && !g_dirty[i * 8u / g_pg]) i = (i * 8u / g_pg + 1u) * (g_pg / 8u) - 1u; // (round ZL10, NBUT_FAST: a page neither side wrote is the image on both)
@@ -935,7 +952,7 @@ static int test(const UtFn &fn, const R5900Context &c0, const uint8_t *img, Stat
             for (int h = 0; h < 2 && !why; ++h)
             {
                 const uint32_t ad = i * 8 + 4 * h, p = ((const uint32_t *)A)[ad / 4], q = ((const uint32_t *)B)[ad / 4];
-                if (p == q || (ad >= lo && ad < sp) || (ad >= 0xD0000u && ad < 0xF0000u)) continue;
+                if (p == q || (ad >= lo && ad < sp) || (alt && ad >= altLo && ad < altTop) || (ad >= 0xD0000u && ad < 0xF0000u)) continue;
                 if (closeF(p, q, st.maxrel)) { ++st.fdiff; continue; }
                 static const int alldiff = [] { const char *e = std::getenv("NBUT_ALLDIFF"); return e ? std::atoi(e) : 0; }(); // (round ZL12, debug: the first N differing words of a call)
                 if (alldiff > 0 && verbose)
@@ -1021,6 +1038,43 @@ static const uint8_t *r2Dump(uint32_t k) // (the dump file mapped, the current o
     if (m == MAP_FAILED) { m = nullptr; return nullptr; }
     cur = k;
     return m;
+}
+// round ZL15 (docs/zl15.md section 4): NBUT_SYNREC=<n> (with NBUT_REC2): about n synthetic calls a function built from its recorded real calls:
+// each one runs on a real call's memory (the window's dump and the call's pages) with that call's registers, half the argument registers
+// (a0..t3, f12..f19) and v0 / f0 changed: a pointer only to another real call's word of that register; a count / index / flag to another
+// real call's, a small step, 0 or a small number; a float scaled / shifted / zeroed / random or another real call's. At most 64 slow ones. The loaders that spin on random memory (ZL14's class f) see real tables this way.
+// Counted apart: a SYNREC line a function, BAD lines marked (synrec).
+static const long g_synrec = [] { const char *e = std::getenv("NBUT_SYNREC"); return e && *e ? std::atol(e) : 0L; }();
+static void synMutate(R5900Context &c, const std::vector<R5900Context> &pool)
+{
+    const R5900Context &o = pool[rnd() % pool.size()];
+    for (int g = 2; g < 12; ++g)
+        if (g != 3 && rnd() % 2)
+        {
+            const uint32_t w = GPR_U32(&c, g);
+            if (w >= 0x100000u && w < 0x2000000u) // (a pointer: another real call's word of that register, or as it is)
+            {
+                if (rnd() % 2) SET_GPR_U64(&c, g, GPR_U64(&o, g));
+                continue;
+            }
+            switch (rnd() % 4) // (a count, an index, a flag: a small step, 0, a small number, another real call's)
+            {
+            case 0: SET_GPR_U64(&c, g, GPR_U64(&o, g)); break;
+            case 1: SET_GPR_S32(&c, g, (int32_t)w + (int32_t)(rnd() % 9) - 4); break;
+            case 2: SET_GPR_S32(&c, g, (int32_t)(rnd() % 8)); break;
+            default: SET_GPR_S32(&c, g, 0); break;
+            }
+        }
+    for (int g = 0; g < 20; ++g)
+        if ((g == 0 || g >= 12) && rnd() % 2)
+            switch (rnd() % 5)
+            {
+            case 0: c.f[g] = o.f[g]; break;
+            case 1: c.f[g] = c.f[g] * ((float)((int)(rnd() % 4000) - 2000) / 1000.0f); break;
+            case 2: c.f[g] = c.f[g] + (float)((int)(rnd() % 200) - 100) / 16.0f; break;
+            case 3: c.f[g] = 0.0f; break;
+            default: c.f[g] = (float)((int)(rnd() % 4000) - 2000) / 64.0f; break;
+            }
 }
 int main(int argc, char **argv)
 {
@@ -1124,6 +1178,7 @@ int main(int argc, char **argv)
                     std::vector<uint32_t> prev, now;
                     std::vector<uint8_t> zb, xb(pg);
                     int left = 0, slow = 0, nob = 0, genf = 0, natf = 0, nodump = 0, nfirst = 0;
+                    Stat sst{}; std::vector<R5900Context> pool; long srun = 0, shw = 0, sslow = 0, snob = 0, sgf = 0, snf = 0; // (round ZL15: NBUT_SYNREC)
                     g_r2fault = true; g_curStat = &r.st; if (!g_callms) std::signal(SIGVTALRM, onSlow);
                     FILE *f = nullptr; int ffile = -1;
                     for (size_t q = 0; q < v.size(); ++q)
@@ -1195,7 +1250,38 @@ int main(int argc, char **argv)
                         if (t == 2 || t == 4) { ++r.hw; ++left; }
                         if (r.st.bad > bad0 && ++nfirst <= 3) std::printf("REALBAD %08x %s call %zu frame %u dump %u pages %u\n", fn.addr, fn.name, q, e.frame, e.dump, e.np);
                         std::fflush(stdout);
+                        if (g_synrec > 0 && t != 2 && t != 4) // (round ZL15: NBUT_SYNREC, the synthetic calls on this real call's memory)
+                        {
+                            if (pool.size() < 256) pool.push_back(c);
+                            const int per = std::max(1, std::min(2000, (int)((g_synrec + (long)v.size() - 1) / (long)v.size())));
+                            g_curStat = &sst;
+                            for (int u = 0; u < per && sslow < 64; ++u)
+                            {
+                                R5900Context cv = c;
+                                synMutate(cv, pool);
+                                if (const int jv = sigsetjmp(g_jb, 1))
+                                {
+                                    g_inCall = 0; g_utDepth = 0; itimerval z{}; setitimer(ITIMER_VIRTUAL, &z, nullptr);
+                                    if (jv == 3) ++sgf; else if (jv == 5) { ++snf; if (snf <= 2) std::printf("BAD %08x %s call %d (synrec): the native crashed in the harness\n", fn.addr, fn.name, u); }
+                                    else if (jv == 2) ++snob; else ++sslow;
+                                    if (g_fast) g_fastImg = nullptr;
+                                    std::fflush(stdout);
+                                    continue;
+                                }
+                                itimerval it2{}; const int ms2 = g_callms ? g_callms : 2000; sst.side = 0; it2.it_value.tv_sec = ms2 / 1000; it2.it_value.tv_usec = (ms2 % 1000) * 1000;
+                                setitimer(ITIMER_VIRTUAL, &it2, nullptr);
+                                g_inCall = 1;
+                                const int t2 = test(fn, cv, cur, sst, u, "synrec", true);
+                                g_inCall = 0; { itimerval z{}; setitimer(ITIMER_VIRTUAL, &z, nullptr); }
+                                ++srun; if (t2 == 2 || t2 == 4) ++shw;
+                                std::fflush(stdout);
+                            }
+                            g_curStat = &r.st;
+                        }
                     }
+                    if (g_synrec > 0)
+                        std::printf("SYNREC %08x %s run %ld compared %ld bad %llu hw %ld slow %ld nobody %ld genfault %ld natfault %ld\n", fn.addr, fn.name, srun, srun - shw,
+                                    (unsigned long long)sst.bad + (unsigned long long)snf, shw, sslow, snob, sgf, snf);
                     if (f) std::fclose(f);
                     r.slow = slow; r.nobody = nob;
                     std::printf("REAL %08x %s recorded %zu compared %llu bad %llu hw %d slow %d nobody %d genfault %d natfault %d nodump %d\n", fn.addr, fn.name, v.size(),
