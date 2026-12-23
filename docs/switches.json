@@ -2651,6 +2651,7 @@
   ]
  },
  "SOTC_CENSUS": {
+  "nb52b": "deleted in round NB52 (fork B): the draw functions' census wrappers (kCensus, censusCall, installCensus) gone; docs/native_renderer_map.md keeps its old table",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -4844,6 +4845,7 @@
   "f1": "knob deleted, built-in value kept"
  },
  "SOTC_DUMP_SPRITE_PACKETS": {
+  "nb52b": "deleted in round NB52 (fork B): spriteDrawSprite's packet dump hook gone",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -7711,6 +7713,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_H1TURN": {
+  "nb52b": "deleted in round NB52 (fork B): round H1's frame-release hold is always on (it was already constant-on in a release build: ps2_diag::env)",
   "class": "R",
   "default_now": "on (round H1: ps2_diag::env, release too)",
   "proposed_default": "on",
@@ -8218,6 +8221,7 @@
   "f1": "deleted: the code path and its switch"
  },
  "SOTC_IDLE_TURN": {
+  "nb52b": "deleted in round NB52 (fork B): round 25's idle turn (sotc_decomp::idleTurn) is always on (the =0 path gone)",
   "class": "A",
   "default_now": "on (from comment)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -9848,6 +9852,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_LOG_MALLOC": {
+  "nb52b": "deleted in round NB52 (fork B): the boot heap log gone; iosMallocAlign's wrapper (the boot's heap order) stays, the ...NoCheck / iosFree wrappers (log only) are not registered any more",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -10209,6 +10214,7 @@
   "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
  },
  "SOTC_MODEL_DUMP": {
+  "nb52b": "deleted in round NB52 (fork B): the modelDisp / getCameraContext / meshDisp dump hooks gone with tools/model_view.py, the dump's one reader",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -16365,6 +16371,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_SPR_COPY_CHUNKED": {
+  "nb52b": "deleted in round NB52 (fork B): copyViaSpr takes the chunks only when it must (an overlap from below, past the RAM's end)",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -16721,6 +16728,7 @@
   "f1": "deleted: the code path and its switch"
  },
  "SOTC_SYSTEM_SKIP": {
+  "nb52b": "deleted in round NB52 (fork B): every system hook is registered with SOTC_NATIVE (SOTC_NATIVE=0 still leaves them all to the game)",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -17357,6 +17365,7 @@
   ]
  },
  "SOTC_TRACE_CALLS": {
+  "nb52b": "deleted in round NB52 (fork B): the call tracer (tracedCall, installCallTracing) gone with tools/gameplay_fps.sh, its one user; sotc_worker.cpp no longer reads it either",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -17371,6 +17380,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_TRACE_EVERY": {
+  "nb52b": "deleted in round NB52 (fork B): went with SOTC_TRACE_CALLS",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
