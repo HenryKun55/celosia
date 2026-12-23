@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""nb21_isys48check.py (round NB21): the check of game/overrides/isys48_exact.h, five isys lock / delete functions exact
+"""(Round NB49: isys48_exact.h is deleted, replaced by isys_delete.h: tools/nb49_isys48_check.py checks it; this tool runs only at a
+revision up to eec9c0c3.)
+nb21_isys48check.py (round NB21): the check of game/overrides/isys48_exact.h, five isys lock / delete functions exact
 (isysObjWaitSema 0x1c7a18, isysObjSignalSema 0x1c7a90, isysGroupForFirstForce 0x1c7260, isysRequestDeleteObj 0x1c7548,
 isysDeleteObjManager 0x1c5e60) and the two letter functions (discard_all_letter_in_post 0x1c8888, isysLetterObjDiscardLetterAll
 0x1c82d8: a post's letters by +4, distinct, no cycle; the object's type 6..22 or any, the two jump tables' words: the known

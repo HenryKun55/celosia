@@ -11,6 +11,11 @@
 //     decomp_hot44d.cpp, t1_core.cpp, typed_a6_rt.h);
 //   - round D1's bodies of those entries (the default with d1native on) and their dispatchers (`<entry>Sw`);
 //   - round T2b / T2c's native cloth boundary and getClothDynamics' entry (t2b_cloth.inc, y2_dynamics.inc).
+// Round NB51 (fork D): the cloth's slots hold their bodies in every build (the step, the velocities and the tension move
+// round D1's, getClothDynamics T2c's entry); their dispatchers, D1_ALIAS pairs and kill-switch paths are gone (the
+// forwarders that stay are the bodies' fallbacks for the cases they decline). doubleTensionMove's body and D1's cloth
+// driver no longer write the registers and frame words no caller reads (tools/nb_abi.py; tools/nb51_dc2_check.py).
+// GetMotionIntFrame's slot is motion_core::intFrame itself.
 #include "sotc_decomp.h"
 #include "sotc_pf141.h"
 #include "d1_native.h"
@@ -18,7 +23,6 @@
 #include "sotc_worker.h"
 #include "motion_core.h"
 #include "leaves_core.h" // GetCharacterClass's core (round NB22)
-#include "pf12.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -40,9 +44,8 @@ namespace dc2old
         sotc_decomp::recompiled(kFn)(rdram, ctx, runtime);
     }
     constexpr auto constrain = &original<0x01137858u>; // manager_sub_01137858
-    constexpr auto velocity = &original<0x01137640u>;  // manager_sub_01137640
-    constexpr auto tension = &original<0x01139B30u>;   // clothmath_doubleTensionMove
-    constexpr auto dynamics = &original<0x011399E0u>;  // getClothDynamics
+    constexpr auto velocity = &original<0x01137640u>;  // manager_sub_01137640 (a type-1 cloth: D1's body declines it)
+    constexpr auto dynamics = &original<0x011399E0u>;  // getClothDynamics (a frame or a cloth outside RAM: D1's driver declines it)
 }
 namespace decomp_characlass { void getCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace chara_links // chara_links.cpp
@@ -63,47 +66,43 @@ namespace dc2
     inline void setR(R5900Context *ctx, uint32_t v) { ctx->vu0_r = _mm_castsi128_ps(_mm_set1_epi32(static_cast<int32_t>(v))); }
 
     // =================================================================================================================
-    // The guest entries (the slots' holders with d1native off; the D1 bodies' fallbacks): forwarders to the old paths
+    // The guest entries that forward: the D1 bodies' fallbacks (the cases they decline) and the slots of the entries
+    // other files test the table against (GetCharacterClass, GetAnimationClass, findRecord)
     // =================================================================================================================
     using sotc_decomp::returnTo;
 
     void entryConstrain(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { dc2old::constrain(rdram, ctx, runtime); }
     void entryVelocity(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { dc2old::velocity(rdram, ctx, runtime); }
-    void entryTension(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { dc2old::tension(rdram, ctx, runtime); }
     void entryDynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { dc2old::dynamics(rdram, ctx, runtime); }
     void entryCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { decomp_characlass::getCharacterClass(rdram, ctx, runtime); }
     void entryAnimationClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { chara_links::animationClass(rdram, ctx, runtime); }
     void entryFindRecord(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { chara_links::findRecord(rdram, ctx, runtime); }
-    void entryIntFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { motion_core::intFrame(rdram, ctx, runtime); }
 }
 
-// Round D1 (switch d1native): the dispatchers (defined at the end of the file).
+// The slots' bodies (defined below). Round NB51 (fork D): the cloth entries hold their D1 bodies in every build (the
+// dispatchers `<entry>Sw` and their D1_ALIAS pairs deleted: SOTC_D1NATIVE / SOTC_Y2 / SOTC_MOTION / SOTC_HOTLIST47 /
+// SOTC_FASTNATIVE no longer select the cloth's old paths). GetCharacterClass and findRecord keep their dispatchers (other
+// files test the slots against them; chara_links.cpp holds findRecord's old body).
 namespace dc2
 {
-    void entryStepSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void entryVelocitySw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void entryTensionSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void entryStepD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void entryVelocityD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void entryTensionD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void entryDynamicsT2c(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round T2c (y2_dynamics.inc)
     void entryCharacterClassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void entryFindRecordSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void entryDynamicsSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
-// The function table's entries (the old natives' registrations moved here: they call the old natives).
-SOTC_DECOMP_FUNCTION(0x011370E8u, clothStep, dc2::entryStepSw);
-namespace dc2 { void entryStepD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-D1_ALIAS(0x011370E8u, clothStep, dc2::entryStepSw, dc2::entryStepD1); // (NB11: the old path, the recompiled code, is gone)
+SOTC_DECOMP_FUNCTION(0x011370E8u, clothStep, dc2::entryStepD1);
 SOTC_DECOMP_FUNCTION(0x01137858u, clothConstrain, dc2::entryConstrain);
-SOTC_DECOMP_FUNCTION(0x01137640u, clothVelocity, dc2::entryVelocitySw);
-D1_ALIAS(0x01137640u, clothVelocity, dc2::entryVelocitySw, dc2::entryVelocity);
-SOTC_DECOMP_FUNCTION(0x01139B30u, clothmath_doubleTensionMove, dc2::entryTensionSw);
-D1_ALIAS(0x01139B30u, clothmath_doubleTensionMove, dc2::entryTensionSw, dc2::entryTension);
-SOTC_DECOMP_FUNCTION(0x011399E0u, getClothDynamics, dc2::entryDynamicsSw);
-D1_ALIAS(0x011399E0u, getClothDynamics, dc2::entryDynamicsSw, dc2::entryDynamics);
+SOTC_DECOMP_FUNCTION(0x01137640u, clothVelocity, dc2::entryVelocityD1);
+SOTC_DECOMP_FUNCTION(0x01139B30u, clothmath_doubleTensionMove, dc2::entryTensionD1);
+SOTC_DECOMP_FUNCTION(0x011399E0u, getClothDynamics, dc2::entryDynamicsT2c);
 SOTC_DECOMP_FUNCTION(0x010C0A70u, GetCharacterClass, dc2::entryCharacterClassSw);
 D1_ALIAS(0x010C0A70u, GetCharacterClass, dc2::entryCharacterClassSw, dc2::entryCharacterClass);
 SOTC_DECOMP_FUNCTION(0x010BA7A8u, GetAnimationClass, dc2::entryAnimationClass);
 SOTC_DECOMP_FUNCTION(0x010CDD10u, findRecord, dc2::entryFindRecordSw);
 D1_ALIAS(0x010CDD10u, findRecord, dc2::entryFindRecordSw, dc2::entryFindRecord);
-SOTC_DECOMP_FUNCTION(0x010B3E98u, GetMotionIntFrame, dc2::entryIntFrame); // (round NB21: round D1's core gone, not bit-exact)
+SOTC_DECOMP_FUNCTION(0x010B3E98u, GetMotionIntFrame, motion_core::intFrame); // (round NB21: round D1's core gone, not bit-exact)
 
 // =====================================================================================================================
 // Round D1 (switch d1native, docs/decomp_d1.md): new bodies of the entries above for the default configuration (each
@@ -122,95 +121,66 @@ namespace dc2
         D1_COUNTER(c_d1Tension, "dc2.tensionMove");
         D1_COUNTER(c_d1FindRecord, "dc2.findRecord");
 
-        // ---- clothmath_doubleTensionMove (decomp_clothtension::tensionMove) -------------------------------------------
-        struct TensionRegs
+        // ---- clothmath_doubleTensionMove (0x1139b30) -----------------------------------------------------------------
+        // The point at a0 kept within the sphere of 1 / f14 around a2 (pulled onto its f13 sphere when 1 / |p - a2| < f14),
+        // then pulled towards a1 by 1 - (1 - (|e| - f13) / |e|)^2 of e = a1 - p when |e|^2 > f12, and kept within a2's
+        // sphere again. What leaves it: the point (stored back, and v0), and the VU0 / FPU registers its callers read
+        // after the call (tools/nb_abi.py: f0, vf5.yzw, vf7.w, vf8.w; the four registers are kept whole, as the MIPS
+        // leaves them). Round NB51 (fork D): the rest (f1 / f2, a1 / t0, vf6, Q, the VU0 status, the FPU condition and
+        // flags) is read by no caller and no longer written.
+        struct Tension
         {
-            V4 v5, v6, v7, v8, p;
-            V4 hi8, hi5; // GPR t0 / a1 at the entry (the upper words of the qmtc2 sources)
-            float f0, f1, f2, q;
-            uint32_t fcr31, g8, g5;
-            uint16_t status;
-            bool set8, set5;
+            V4 p, v5, v7, v8;
+            float f0;
         };
-        void tensionD1Core(const d1::Mem m, uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, float f14, TensionRegs &s)
+        Tension tensionMove(const d1::Mem m, uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, float f14)
         {
             const V4 xyz = d1::mask(1, 1, 1, 0), xOnly = d1::mask(1, 0, 0, 0);
-            V4 v5 = s.v5, v6 = s.v6, v7 = s.v7, v8 = s.v8;
-            float f0 = s.f0, f1 = s.f1, f2 = s.f2;
-            uint32_t fcr31 = s.fcr31;
-            // Step 1 against a2: d = p - a2, Q = 1 / |d|; true when Q < f14.
-            auto clampTo = [&](V4 p, V4 &d) -> bool
+            Tension t;
+            V4 v7 = d1::splat(0.0f); // (its w at the entry reaches no output: step 2 sets the whole register)
+            float f0;
+            uint16_t status = 0;
+            uint32_t fcr31 = 0;
+            // |d|^2 in v7.x (d = p - a2 in v8), Q = 1 / |d|; Q < f14: p = a2 + d.xyz x (f13 x Q) (w: a2's).
+            auto keepNear = [&](V4 &p)
             {
-                v5 = p;
-                v6 = d1q(m, a2);
-                v8 = d1::vsub(v5, v6);
-                v7 = d1::vsel(v7, d1::vmul(v8, v8), xyz);
+                t.v5 = p;
+                t.v8 = d1::vsub(p, d1q(m, a2));
+                v7 = d1::vsel(v7, d1::vmul(t.v8, t.v8), xyz);
                 v7 = d1::vsel(v7, d1::vadd(v7, d1::bc<1>(v7)), xOnly);
                 v7 = d1::vsel(v7, d1::vadd(v7, d1::bc<2>(v7)), xOnly);
-                s.q = ps2VuRsqrt(s.status, 1.0f, d1::lane<0>(v7)); // vrsqrt Q, vf0w, vf7x
-                d = v8;
-                f0 = s.q;
-                const bool c = d1::lt(f0, f14);
-                d1cond(fcr31, c);
-                return c;
-            };
-            // p = a2 + d.xyz x (f13 x Q) (w: a2's).
-            auto onSphere = [&](V4 d) -> V4
-            {
+                f0 = ps2VuRsqrt(status, 1.0f, d1::lane<0>(v7)); // vrsqrt Q, vf0w, vf7x
+                if (!d1::lt(f0, f14))
+                    return;
                 f0 = d1::mul(f13, f0);
-                v7 = d1q(m, a2);
-                v5 = d;
-                s.g8 = d1bits(f0);
-                s.set8 = true;
-                v6 = d1gpr(s.hi8, s.g8);
-                v5 = d1::vsel(v5, d1::vmul(v5, d1::splat(f0)), xyz);
-                v7 = d1::vsel(v7, d1::vadd(v7, v5), xyz);
-                return v7;
+                const V4 c = d1q(m, a2);
+                t.v5 = d1::vsel(t.v8, d1::vmul(t.v8, d1::splat(f0)), xyz);
+                v7 = d1::vsel(c, d1::vadd(c, t.v5), xyz);
+                p = v7;
             };
-            V4 d;
             V4 p = d1q(m, a0);
-            if (clampTo(p, d))
-                p = onSphere(d);
-            // Step 2: e = a1 - p (xyz; w a1's).
-            v5 = d1q(m, a1);
-            v6 = p;
-            v5 = d1::vsel(v5, d1::vsub(v5, v6), xyz);
-            const V4 e = v5;
+            keepNear(p);
+            // e = a1 - p (xyz; w a1's).
+            const V4 b = d1q(m, a1);
+            const V4 e = d1::vsel(b, d1::vsub(b, p), xyz);
+            t.v5 = e;
             v7 = d1::vsel(e, d1::vmul(e, e), xyz);
             v7 = d1::vsel(v7, d1::vadd(v7, d1::bc<1>(v7)), xOnly);
             v7 = d1::vsel(v7, d1::vadd(v7, d1::bc<2>(v7)), xOnly);
             f0 = d1::lane<0>(v7);
-            const bool c = d1::lt(f12, f0);
-            d1cond(fcr31, c);
-            if (c)
+            if (d1::lt(f12, f0))
             {
-                f2 = ps2FpuSqrt(fcr31, f0);
-                f1 = 1.0f;
-                f0 = d1::sub(f2, f13);
-                f0 = ps2FpuDivide(fcr31, f0, f2);
-                f0 = d1::sub(f1, f0);
-                f0 = d1::mul(f0, f0);
-                f1 = d1::sub(f1, f0);
-                s.g5 = d1bits(f1);
-                s.set5 = true;
-                v6 = d1gpr(s.hi5, s.g5);
-                v5 = d1::vmul(e, d1::splat(f1));
-                v6 = v5;
-                v5 = d1::vsel(p, d1::vadd(p, v6), xyz);
-                p = v5;
-                if (clampTo(p, d))
-                    p = onSphere(d);
+                const float len = ps2FpuSqrt(fcr31, f0);
+                const float r = d1::sub(1.0f, ps2FpuDivide(fcr31, d1::sub(len, f13), len));
+                const float k = d1::sub(1.0f, d1::mul(r, r));
+                p = d1::vsel(p, d1::vadd(p, d1::vmul(e, d1::splat(k))), xyz);
+                keepNear(p);
             }
             d1putq(m, a0, p);
-            s.p = p;
-            s.v5 = v5;
-            s.v6 = v6;
-            s.v7 = v7;
-            s.v8 = v8;
-            s.f0 = f0;
-            s.f1 = f1;
-            s.f2 = f2;
-            s.fcr31 = fcr31;
+            t.p = p;
+            t.v7 = v7;
+            t.f0 = f0;
+            return t;
         }
 
         // ---- manager_sub_010CDD10 (chara_links::findRecord) --------------------------------------------------------
@@ -261,14 +231,13 @@ namespace dc2
         }
     } // namespace d1b
 
-    // ---- the adapters (ctx at the entry and the exit) and the dispatchers ---------------------------------------------
+    // ---- the adapters (ctx at the entry and the exit) ------------------------------------------------------------------
     void entryStepD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         ++d1b::c_d1Step.n; // (NB11: fastnative's read and the recompiled code gone)
         d1b::clothStepEntry(rdram, ctx);
         returnTo(ctx);
     }
-    void entryStepSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { entryStepD1(rdram, ctx, runtime); } // (NB11: d1native's read gone)
 
     void entryVelocityD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -277,58 +246,17 @@ namespace dc2
         ++d1b::c_d1Velocity.n;
         returnTo(ctx);
     }
-    void entryVelocitySw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            entryVelocityD1(rdram, ctx, runtime);
-        else
-            entryVelocity(rdram, ctx, runtime);
-    }
 
     void entryTensionD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::motionOn())
-            return entryTension(rdram, ctx, runtime);
         ++d1b::c_d1Tension.n;
-        d1b::TensionRegs s;
-        s.v5 = ctx->vu0_vf[5];
-        s.v6 = ctx->vu0_vf[6];
-        s.v7 = ctx->vu0_vf[7];
-        s.v8 = ctx->vu0_vf[8];
-        s.hi8 = _mm_castsi128_ps(GPR_VEC(ctx, 8));
-        s.hi5 = _mm_castsi128_ps(GPR_VEC(ctx, 5));
-        s.f0 = ctx->f[0];
-        s.f1 = ctx->f[1];
-        s.f2 = ctx->f[2];
-        s.q = ctx->vu0_q;
-        s.status = ctx->vu0_status;
-        s.fcr31 = ctx->fcr31;
-        s.set8 = s.set5 = false;
-        s.g8 = s.g5 = 0u;
-        d1b::tensionD1Core(d1::Mem{rdram}, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), ctx->f[12], ctx->f[13], ctx->f[14], s);
-        if (s.set8)
-            SET_GPR_U32(ctx, 8, s.g8);
-        if (s.set5)
-            SET_GPR_U32(ctx, 5, s.g5);
-        SET_GPR_VEC(ctx, 2, _mm_castps_si128(s.p));
-        ctx->f[0] = s.f0;
-        ctx->f[1] = s.f1;
-        ctx->f[2] = s.f2;
-        ctx->fcr31 = s.fcr31;
-        ctx->vu0_q = s.q;
-        ctx->vu0_status = s.status;
-        ctx->vu0_vf[5] = s.v5;
-        ctx->vu0_vf[6] = s.v6;
-        ctx->vu0_vf[7] = s.v7;
-        ctx->vu0_vf[8] = s.v8;
+        const d1b::Tension t = d1b::tensionMove(d1::Mem{rdram}, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), ctx->f[12], ctx->f[13], ctx->f[14]);
+        SET_GPR_VEC(ctx, 2, _mm_castps_si128(t.p));
+        ctx->f[0] = t.f0;
+        ctx->vu0_vf[5] = t.v5;
+        ctx->vu0_vf[7] = t.v7;
+        ctx->vu0_vf[8] = t.v8;
         returnTo(ctx);
-    }
-    void entryTensionSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            entryTensionD1(rdram, ctx, runtime);
-        else
-            entryTension(rdram, ctx, runtime);
     }
 
     // Round NB22: both ways the proven core (leaves_core.h: v0 / v1 / a0 / a1 as the MIPS leaves them; the v0-only D1
@@ -350,119 +278,52 @@ namespace dc2
     }
 } // namespace dc2
 
-// Round D1: getClothDynamics (0x11399e0; the default path of the old decomp_hot47j copy), partial: the arguments read once,
-// the frame's saves and the buffers' flip through typed guest memory (no READ / WRITE macros), the zero test as a host
-// compare; the step / constraint (or the guest callback) / velocity stay guest calls with the old body's registers.
+// Round D1: getClothDynamics (0x11399e0), the driver for what the native driver (y2_dynamics.inc) declines: the buffers'
+// flip, then the step, the constraint (or the guest callback) and the velocities as guest calls with the MIPS's arguments.
+// Round NB51 (fork D): the frame (s0-s3, ra, f20 / f21 saved and reloaded) and the s-registers / f20 / f21 the MIPS holds
+// across the calls are gone (the callees read none of them: tools/nb_abi.py's IN sets; the indirect callback its
+// arguments), as are the FPU condition (read by no caller), SOTC_HOTLIST47's old path and round PF12's probe.
 namespace dc2
 {
     namespace d1b
     {
         D1_COUNTER(c_d1Dynamics, "dc2.clothDynamics");
-
     } // namespace d1b
 
     void entryDynamicsD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint64_t ra = GPR_U64(ctx, 31), entrySp = GPR_U64(ctx, 29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0x40u, cloth = GPR_U32(ctx, 4);
-        if (!sotc_decomp::hotList47On() || sp >= PS2_RAM_SIZE - 0x40u || cloth >= PS2_RAM_SIZE - 0x100u)
+        if (sp >= PS2_RAM_SIZE - 0x40u || cloth >= PS2_RAM_SIZE - 0x100u)
             return entryDynamics(rdram, ctx, runtime);
         ++d1b::c_d1Dynamics.n;
-        const d1::Mem m{rdram};
-        float *f = ctx->f;
-        const float dt = f[12], invDt = f[13];
+        uint64_t steps; // f12 / f13 (dt, 1 / dt), set again before the velocities
+        std::memcpy(&steps, &ctx->f[12], 8);
+        const float dt = ctx->f[12];
         const uint64_t cloth64 = GPR_U64(ctx, 4), user = GPR_U64(ctx, 5), callback = GPR_U64(ctx, 7), word = GPR_U64(ctx, 8);
-        // The prologue: s0-s3, ra, f20 / f21 into the frame; f20 / f21 = dt / 1/dt; s0-s3 the cloth, user, callback, word.
-        m.set<uint32_t>(sp + 0x28u, d1b::d1bits(f[20]));
-        m.set<uint32_t>(sp + 0x30u, d1b::d1bits(f[21]));
-        m.set<uint64_t>(sp + 0u, GPR_U64(ctx, 16));
-        m.set<uint64_t>(sp + 8u, GPR_U64(ctx, 17));
-        m.set<uint64_t>(sp + 0x10u, GPR_U64(ctx, 18));
-        m.set<uint64_t>(sp + 0x18u, GPR_U64(ctx, 19));
-        m.set<uint64_t>(sp + 0x20u, ra);
-        f[0] = 0.0f;
-        f[20] = dt;
-        f[21] = invDt;
-        const bool zero = d1::eq(dt, 0.0f);
-        ctx->fcr31 = zero ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u);
-        SET_GPR_U64(ctx, 16, cloth64);
-        SET_GPR_U64(ctx, 17, user);
-        SET_GPR_U64(ctx, 18, callback);
-        SET_GPR_U64(ctx, 19, word);
-        if (!zero)
+        ctx->f[0] = 0.0f;
+        if (!d1::eq(dt, 0.0f))
         {
             if (!ps2_worker::isShell(runtime)) // (round S8: not from the guest worker: the notes are the game thread's)
                 pf141::noteCloth(rdram, cloth); // round 141 (prefetch only)
-            // (round PF12's probe: the old driver's three calls timed, a type-1 cloth without a callback apart: keys 0x1x)
-            const bool prb = pf12::probe::on();
-            uint32_t pk = 0u;
-            if (prb)
-            {
-                const uint32_t grid = m.u32(cloth);
-                int16_t type = 0;
-                if (grid >= 0x1000u && grid + 2u <= PS2_RAM_SIZE)
-                    std::memcpy(&type, rdram + grid, 2);
-                pk = type == 1 && callback == 0u ? 0x10u : type == 1 ? 0x20u : 0u;
-            }
-            uint64_t t0 = prb ? pf12::probe::now() : 0u;
-            d1b::clothFlipD1Core(m, cloth);
-            SET_GPR_U64(ctx, 4, cloth64);
-            SET_GPR_U64(ctx, 5, user);
-            f[12] = f[20];
-            f[13] = f[21];
+            d1b::clothFlipD1Core(d1::Mem{rdram}, cloth); // (a0 / a1 / f12 / f13 still the entry's: the step's arguments)
             sotc_decomp::callGuest(rdram, ctx, runtime, 0x011370E8u, 0x01139AC0u, sp);
-            if (prb)
-            {
-                const uint64_t t1 = pf12::probe::now();
-                pf12::probe::addUs(2u, pk | 1u, t1 - t0);
-                t0 = t1;
-            }
-            SET_GPR_U64(ctx, 6, word);
             SET_GPR_U64(ctx, 4, cloth64);
             SET_GPR_U64(ctx, 5, user);
+            SET_GPR_U64(ctx, 6, callback != 0u ? word : 0u);
             if (callback != 0u)
                 sotc_decomp::callGuest(rdram, ctx, runtime, static_cast<uint32_t>(callback), 0x01139AD4u, sp); // jalr s2 (cloth, user, word)
             else
-            {
-                SET_GPR_U64(ctx, 6, 0u);
-                sotc_decomp::callGuest(rdram, ctx, runtime, 0x01137858u, 0x01139AF0u, sp);
-            }
-            if (prb)
-            {
-                const uint64_t t1 = pf12::probe::now();
-                pf12::probe::addUs(2u, pk | 2u, t1 - t0);
-                t0 = t1;
-            }
+                sotc_decomp::callGuest(rdram, ctx, runtime, 0x01137858u, 0x01139AF0u, sp); // (cloth, user, 0)
             SET_GPR_U64(ctx, 4, cloth64);
             SET_GPR_U64(ctx, 5, user);
-            f[12] = f[20];
-            f[13] = f[21];
+            std::memcpy(&ctx->f[12], &steps, 8);
             sotc_decomp::callGuest(rdram, ctx, runtime, 0x01137640u, 0x01139B04u, sp);
-            if (prb)
-                pf12::probe::addUs(2u, pk | 3u, pf12::probe::now() - t0);
         }
-        // The epilogue: s0-s3, ra, f20 / f21 from the frame, v0 1.
-        SET_GPR_U64(ctx, 16, m.get<uint64_t>(sp + 0u));
         SET_GPR_U64(ctx, 2, 1u);
-        SET_GPR_U64(ctx, 17, m.get<uint64_t>(sp + 8u));
-        SET_GPR_U64(ctx, 18, m.get<uint64_t>(sp + 0x10u));
-        SET_GPR_U64(ctx, 19, m.get<uint64_t>(sp + 0x18u));
-        const uint64_t back = m.get<uint64_t>(sp + 0x20u);
-        f[21] = d1b::d1float(m.u32(sp + 0x30u));
-        f[20] = d1b::d1float(m.u32(sp + 0x28u));
-        SET_GPR_U64(ctx, 31, back);
+        SET_GPR_U64(ctx, 31, ra);
         SET_GPR_U64(ctx, 29, entrySp);
-        ctx->pc = static_cast<uint32_t>(back);
-    }
-    void entryDynamicsT2c(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round T2c (y2_dynamics.inc)
-    void entryDynamicsSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (y2::on())
-            entryDynamicsT2c(rdram, ctx, runtime);
-        else if (d1::on())
-            entryDynamicsD1(rdram, ctx, runtime);
-        else
-            entryDynamics(rdram, ctx, runtime);
+        ctx->pc = static_cast<uint32_t>(ra);
     }
 } // namespace dc2
 

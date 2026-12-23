@@ -487,8 +487,8 @@ namespace sotc_decomp
         kPose82,      // round 82: the characters' pose (GetMotionMatrix) and bone passes for the A9, not as VU0 code (decomp_pose82)
         kWalk83,      // round 83: the display walk's light colours kept while their inputs stay, the layout objects' clip as plain A9 code (decomp_walk83)
         kProbe84,     // round 84: the world probes that need no per-frame answer (the AI path's segment tests at path scale, the camera's water search) (decomp_collision, decomp_probe84)
-        kJoin95,      // round 95: with ptcl91, the particle geodisps' clip in the job and the walk's join inside the light pass (decomp_walk, decomp_light, decomp_hot47e)
-        kDraw95,      // round 95: with join95, the walk's join moved into its draw loop (the particle geodisps put in the drawn list when the job is done or their turn comes; decomp_walk)
+        kJoin95,      // round 95: with ptcl91, the particle geodisps' clip in the job and the walk's join inside the light pass (decomp_walk, decomp_light, decomp_hot47e); since NB49 always (no reader)
+        kDraw95,      // round 95: with join95, the walk's join moved into its draw loop (the particle geodisps put in the drawn list when the job is done or their turn comes; decomp_walk); since NB49 always (no reader)
         kLinks97,     // round 97: charaLinks' second scan from the first entry it acts on, noted by the first scan (exact; decomp_chara)
         kPath97,      // round 97: execPointListSort's area search once an area, not once a point (exact; decomp_pointsort)
         kPlan97,      // round 97: the model plans' map lookup through a direct-mapped table of its nodes (exact; sotc_native)
@@ -496,7 +496,7 @@ namespace sotc_decomp
         kSkin101,     // round 101: ClipCollisionDirectCallBack's skinned surfaces: the segment's matrix clamped once, the plain rejection in NEON (exact; decomp_collision)
         kLeaf101,     // round 101: the leaf's two matrices clamped once and kept between leaves while no guest code runs (exact; decomp_collision)
         kObj101,      // round 101: ClipCollisionDirectCallBack's objects, parts and surfaces: the segment's matrix clamped once while no guest code runs (exact; decomp_collision)
-        kSw102,       // round 102: the sub-threads' register frames saved / loaded by inline 16-byte copies, the frame checks inlined (exact; decomp_subthread)
+        kSw102,       // round 102: the sub-threads' register frames saved / loaded by inline 16-byte copies, the frame checks inlined (exact; decomp_subthread); since NB53 always (no reader)
         kSolid103,    // round 103: the solid models' draw without the PS2's VU1 matrix blocks no native code reads (decomp_walk)
         kGrp106,      // round 106: the frame start's group fix-up (013448C0) with its pure leaf calls inline (exact; group_fix.cpp)
         kAi106,       // round 106: the small animals' leader search (013E1520) and helpers as A9 code (exact; decomp_ai106)
@@ -507,12 +507,12 @@ namespace sotc_decomp
         kObj125,      // round 125: ClipCollisionDirectCallBack's object / part loop in host locals and plain floats (port, not exact; decomp_collision)
         kScroll127,   // round 127: the model hooks' texture scroll row addresses kept across frames per plan, checked by their chains (exact; sotc_native)
         kGeo126,      // round 126: the geometry pointers' position / quaternion getters and their quaternion helpers as host code (port; decomp_cam126)
-        kPf134,       // round 134: cache lines asked for ahead (PLD) where the console waits on memory: the sub-threads' register frames, the segment tests' next objects (exact; decomp_subthread, decomp_collision)
+        kPf134,       // round 134: cache lines asked for ahead (PLD) where the console waits on memory: the segment tests' next objects (exact; decomp_collision; the sub-threads' frames since NB53 always)
         kPf135,       // round 135: cache lines asked for ahead in the finder leaf's boundary scan (the next surfaces' records and flags) and obj125's part loop (the next part's record and matrix) (exact; decomp_collision)
-        kSub139,      // round 139: the sub-threads' register frames keep only the registers that live across the switch (the ABI's callee-saved, v0's lo1, the waker's a0-a3) (port; decomp_subthread)
+        kSub139,      // round 139: the sub-threads' register frames keep only the registers that live across the switch (the ABI's callee-saved, v0's lo1, the waker's a0-a3) (port; decomp_subthread); since NB53 always (no reader)
         kRnd139, // round 139: iosGetRandom's VU0 R steps in a host register (exact; decomp_r139)
         kGc139, // round 139: the garbage pass's blocks with nothing to move walked in host locals (exact; decomp_gctick)
-        kSort140,  // round 140: the display walk's sort lists cleared / scanned as host words (exact; decomp_walk)
+        kSort140,  // round 140: the display walk's sort lists cleared / scanned as host words (exact; decomp_walk); since NB49 always (no reader)
         kPf141,    // round 141: the characters' noted memory asked for (PLD) one script-pass segment ahead on a helper thread (prefetch only; decomp_pf141)
         kPfc141,   // round 141: pf141's notes from the collision natives too (the objects / parts / kept surfaces each segment's tests read; prefetch only)
         kLiftD1,   // decomp D1: the functions tools/lift_d1.py lifted to host locals (exact: the recompiler's semantics; decomp_liftd1_*.cpp)
@@ -564,7 +564,7 @@ namespace sotc_decomp
                    // direct target's slot holds its lifted function (ps2_runtime_macros.h PS2_CALL_GUEST_DIRECT, tools/n3_direct.py;
                    // docs/native_n3.md)
         kR1Sort,   // round R1 (SOTC_R1SORT=0 off): the display walk's AddSortObj calls as host code (typed sort list / nodes,
-                   // no context, no table call; decomp_dl.cpp addSortHost, r1sort.h; exact; docs/native_r1.md)
+                   // no context, no table call; decomp_dl.cpp addSortHost, r1sort.h; exact; docs/native_r1.md); since NB49 always (no reader)
         kN6NoChk,  // round N6 (SOTC_N6NOCHK=0 off; only while n5sched is in effect): generated calls into functions with no loop and no
                    // thread switch below them (docs/n5_noloop.txt) charge the dispatch checkpoint without testing it
                    // (ps2_runtime_macros.h PS2_CALL_GUEST_NOCHK, tools/n6_nochk.py; SOTC_N6_LOG; docs/native_n6.md)
@@ -784,7 +784,6 @@ namespace sotc_decomp
     inline bool skin101On() { return switchOn(kSkin101); }
     inline bool obj101On() { return switchOn(kObj101); }
     inline bool leaf101On() { return switchOn(kLeaf101); }
-    inline bool sw102On() { return switchOn(kSw102); }
     inline bool solid103On() { return switchOn(kSolid103); }
     inline bool grp106On() { return switchOn(kGrp106); }
     inline bool ai106On() { return switchOn(kAi106); }
@@ -793,23 +792,23 @@ namespace sotc_decomp
     inline bool pf134On() { return switchOn(kPf134); }
     inline bool pf135On() { return switchOn(kPf135); }
     inline bool gc139On() { return switchOn(kGc139); } // round 139
-    inline bool sort140On() { return switchOn(kSort140); } // round 140
     inline bool pf141On() { return switchOn(kPf141); } // round 141
     inline bool pfc141On() { return switchOn(kPfc141); } // round 141
     inline bool rnd139On() { return switchOn(kRnd139); } // round 139
-    inline bool sub139On() { return switchOn(kSub139); } // round 139 (decomp_subthread)
+    // (Round NB53: sw102On() / sub139On() gone, decomp_subthread.cpp their only reader: always on; SOTC_SW102=0 / SOTC_SUB139=0 change nothing.)
     // (Round F1: round 91's particle step on the worker, ptcl91 / SOTC_PTCL91, deleted: the console measured it slower.)
     // Round 95 (SOTC_JOIN95, default on; only with ptcl91): the job also runs
     // the particle geodisps' clip (their class's update, clip_particle_geodisp)
     // after the layers, and the display walk joins it inside the light pass,
     // after the layout objects' light callbacks (decomp_walk, decomp_light).
-    inline bool join95On() { return switchOn(kJoin95); }
+    // (Round NB49: join95On() gone, the walk always joins them; SOTC_JOIN95=0 changes nothing.)
     // Round 95 (SOTC_DRAW95, default on; only with join95): the walk joins
     // inside its draw loop instead, the held particle geodisps put in the
     // second list then (those whose turn has passed drawn at once), their
     // light callbacks after the light pass (its result copied to RAM by
     // LoopExecAfterLightColMan, read through the same pointer).
-    inline bool draw95On() { return switchOn(kDraw95); }
+    // (Round NB49: draw95On() gone, always on; SOTC_DRAW95=0 changes nothing. Round NB49 also: sort140On() and the
+    // R1SORT read gone, decomp_walk.cpp their only reader.)
     // Round 95: the light pass's hook after its light callbacks (decomp_light calls it when set, then the
     // light callbacks of the sort nodes it returns; the display walk sets it around its light pass call).
     using LightMid95 = void (*)(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp, std::vector<uint32_t> &nodes);

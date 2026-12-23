@@ -39,7 +39,8 @@ namespace disp
     namespace dma
     {
         // A DMA tag's id (bits 28-30 of its first word).
-        enum Id : uint32_t { kRefe = 0, kCnt = 1, kNext = 2, kRef = 3, kRefs = 4, kCall = 5, kRet = 6, kEnd = 7 };
+        enum Id : uint32_t { kRefe = 0, kCnt = 1, kNext = 2, kRef = 3, kRefs = 4, kCall = 5, kRet = 6, kEnd = 7,
+                   kTagNext = kNext }; // (kTagNext: the hook files spell it so: tools/co1_reach.py reads a bare kNext as lightpass_exact.h's kNext = 0x110dd28)
         inline uint32_t id(uint32_t w0) { return (w0 >> 28) & 7u; }
         inline uint32_t qwc(uint32_t w0) { return w0 & 0xFFFFu; }
         struct Tag
@@ -89,7 +90,7 @@ namespace disp
     // A part-table node (0x30 bytes): the clip's camera test result at +0x2C (0 / 2: drawn), children at +0x20 / +0x24.
     struct PartNode
     {
-        u32 w00[8];
+        f32 box[8];   // +0x00 the bounds' min (x, y, z, w), +0x10 the max
         u32 child;    // +0x20 (0xFFFFFFFF: none)
         u32 sibling;  // +0x24
         u32 w28;
@@ -152,6 +153,15 @@ namespace disp
     static_assert(offsetof(Instance, chain) == 0x0C && offsetof(Instance, depth) == 0x230 && offsetof(Instance, fade) == 0x244 &&
                       offsetof(Instance, fade2) == 0x248 && offsetof(Instance, lod) == 0x250 && offsetof(Instance, drawFlags) == 0x260,
                   "Instance layout");
+    // The instance chain's packet (Instance::chain): modelDisp's opacity for the microcode, +0xD0 the instance's +0x24C.
+    struct InstancePacket
+    {
+        u8 w00[0xD0];
+        u32 w0D0;    // +0xD0 the instance's +0x24C (copied when it differs as a float)
+        u32 w0D4[2];
+        f32 opacity; // +0xDC
+    };
+    static_assert(offsetof(InstancePacket, w0D0) == 0xD0 && offsetof(InstancePacket, opacity) == 0xDC, "InstancePacket layout");
     inline int32_t lodLevel(uint64_t lodWord) { return static_cast<int32_t>(static_cast<int64_t>(lodWord << 21) >> 61); }
 
     // A skinned model's display object: object +0x144 -> disp, disp +0xC -> model, model +0x104 -> the palette block in the

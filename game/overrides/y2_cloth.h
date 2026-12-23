@@ -1,6 +1,5 @@
 // Round Y2 (docs/decomp_y2.md), round NB29 (docs/decomp_nb29.md): the strand solver gamecore_sub_013B8DC8 (Wander's
-// mantle) as C++ (y2_strands.h the function, y2_cloth.cpp its table entry and hooks); SOTC_Y2 (on by default, with
-// SOTC_D1NATIVE) the kill switch of getClothDynamics' native driver (dc2_chara.cpp).
+// mantle) as C++ (y2_strands.h the function, y2_cloth.cpp its table entry and hooks).
 #pragma once
 
 #include <cstdint>
@@ -10,8 +9,6 @@ struct R5900Context;
 
 namespace y2
 {
-    // SOTC_Y2 (read once; on unless 0) and d1native on.
-    bool on();
     constexpr uint32_t kStrands = 0x013B8DC8u;
 
     // The strand solver: set (a0), owner (a1), params (a2), sp the caller's stack pointer (the per-point callback's frame

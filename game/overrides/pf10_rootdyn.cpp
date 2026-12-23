@@ -22,9 +22,9 @@ namespace pf10
         // On by default: the check over the boss route through the kill to the shrine (chk_pf10j) and ride7 (g_pf10j_ride7) showed
         // 0 differ (docs/pf10_rootdyn.md section 3); SOTC_PF10_<NAME>=0 / SOTC_PF10=0 turn them off.
         constexpr bool kDefaultOn = true;
-        const char *const kSwEnv[kSwN] = {"SOTC_PF10_CLOTHPLAN", "SOTC_PF10_MOVED", "SOTC_PF10_MOVED"};
-        const char *const kSwName[kSwN] = {"clothplan", "moved", "movedregs"};
-        int g_sw[kSwN] = {-1, -1, -1};
+        const char *const kSwEnv[kSwN] = {"SOTC_PF10_MOVED", "SOTC_PF10_MOVED"};
+        const char *const kSwName[kSwN] = {"moved", "movedregs"};
+        int g_sw[kSwN] = {-1, -1};
         int g_all = -1, g_ab = -1, g_check = -1;
         inline int read(int &v, const char *name, bool def)
         {

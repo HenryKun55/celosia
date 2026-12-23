@@ -115,16 +115,19 @@ B.DRIVER = D
 B.STUB_H = patch(B.STUB_H, '    void jumpGuestFn(RecompiledFunction, uint8_t *, R5900Context *, uint32_t) { std::abort(); }',
                  '    void jumpGuestFn(RecompiledFunction, uint8_t *, R5900Context *c, uint32_t t) { void stubJump(R5900Context *, uint32_t); stubJump(c, t); }')
 
-B.MUTANTS = {  # K: (text in motion_core.h, wrong text)
+B.MUTANTS = {  # K: (text in motion_core.h, wrong text); round NB49: 2, 3, 5, 6, 7 quote the current text (NB44's View on
+               # MotionHeader / curve_core::inRam, NB48's counted curve-table read; NB28's kind test is curve_core.h's now, so 6
+               # mutates the format bytes' guest-view read instead)
     1: ('                if (__builtin_expect(fm != v.fmts || chs != v.chans, 0))\n',
         '                if (__builtin_expect(false, 0))\n'),                                     # the arrays not tested again
-    2: ('h(span(g, a, 0x18u))', 'h(span(g, a, 0x10u))'),                                           # the header's range short
-    3: ('? span(m, chs, n << 2)', '? span(m, chs, n)'),                                           # the channel words' range in bytes
+    2: ('curve_core::inRam(a, sizeof(MotionHeader))', 'curve_core::inRam(a, 0x10u)'),                # the header's range short
+    3: ('curve_core::inRam(chs, n << 2)', 'curve_core::inRam(chs, n)'),                            # the channel words' range in bytes
     4: ('static_cast<uint32_t>(cnt) : 1u;', 'static_cast<uint32_t>(cnt) - 1u : 1u;'),               # the arrays' range one short
-    5: ('const uint32_t fm = v.word(8u), chs = v.word(0x10u);', 'const uint32_t fm = v.fmts, chs = v.chans;'),  # the header not read again
-    6: ('            if (k == Kind::AxisSin || k == Kind::HalfAngle || k == Kind::Unknown)', '            if (k == Kind::AxisSin || k == Kind::Unknown)'),  # format 13 (iosGetSinCosf) inline (round NB28: the kind test)
-    7: ('            const uint32_t target = ld(m.host(kCurveTable + (fmt << 2)));\n',
-        '            static uint32_t tc[15]; static bool tv[15];\n            if (!tv[fmt]) { tv[fmt] = true; tc[fmt] = ld(m.host(kCurveTable + (fmt << 2))); }\n            const uint32_t target = tc[fmt];\n'),  # the table word kept from an earlier key
+    5: ('const uint32_t fm = v.formats(), chs = v.channels();', 'const uint32_t fm = v.fmts, chs = v.chans;'),  # the header not read again
+    6: ('guest8(m, fmts + i)', 'guest8(m, fmts + i + 1u)'),                                       # the format bytes through the guest view one off
+    7: ('        const Kind k = fmt < 15u ? curve_core::kindOf(m.u32(kCurveTable + (fmt << 2))) : Kind::None;\n',
+        '        static uint32_t tc[15]; static bool tv[15];\n        if (fmt < 15u && !tv[fmt]) { tv[fmt] = true; tc[fmt] = m.u32(kCurveTable + (fmt << 2)); }\n'
+        '        const Kind k = fmt < 15u ? curve_core::kindOf(tc[fmt]) : Kind::None;\n'),  # the table word kept from an earlier key
 }
 HZ_NAMES = ['out over the header', 'out over the format bytes', 'out over the channel words', 'out over the curve table',
             'header at the top of RAM', 'arrays at the top of RAM / past 32 MB', 'iosGetSinCosf writes the header', 'random header']

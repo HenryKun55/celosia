@@ -38,9 +38,6 @@
 
 namespace char104 // decomp_char104.cpp (round 104)
 {
-    bool logging();
-    void geoBegin(uint8_t *rdram, uint32_t obj);
-    void geoEnd(uint32_t obj);
     bool tryKick(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t obj, uint32_t cls);
 }
 
@@ -201,14 +198,7 @@ namespace script_tail
         // Round 104: the geometry, the area test and the Postprocess on the guest worker when it takes them
         if (!char104::tryKick(block, c, rt, o, k))
         {
-            if (__builtin_expect(char104::logging(), 0))
-            {
-                char104::geoBegin(block, o);
-                h.at(0x013CFC50u); // ExecCharaGeometry
-                char104::geoEnd(o);
-            }
-            else
-                h.at(0x013CFC50u); // ExecCharaGeometry
+            h.at(0x013CFC50u); // ExecCharaGeometry
             cw1::pf7Kick(block, rt, o); // round PF7: a colossus' posed parts to the worker
             t.set64(4, obj);
             h.at(0x013CFC58u); // GetLayoutClass

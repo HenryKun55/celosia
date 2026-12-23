@@ -29,9 +29,6 @@ namespace sotc_worker
         kSiteCount
     };
 
-    // The game thread hands `job` over; false when the worker cannot take it
-    // (not wanted, not started): the caller runs the work itself.
-    bool kick(uint8_t *rdram, PS2Runtime *runtime, const R5900Context &from, Job job, void *arg);
     // Round PF7: a host job (plain C++ on its own data: no guest context, no guest calls) handed over only when the worker
     // is idle; false when a job is in flight (not joined yet), the worker is not wanted or not started: the caller runs the
     // work itself (the inline fallback). Joined as any job (join(site), the next hand-over, the heap's moves, the frame's end).
@@ -64,6 +61,7 @@ namespace sotc_worker
     // and before the worker starts (the worker's context, scratchpad and VU0
     // data are set by then and may be changed), `joined` on the game thread
     // after this job's join (any site). Both get `arg`.
+    // `admit` is never null for a guest job (a null rule parks every call).
     using Admit = bool (*)(uint32_t target);
     bool kickAs(uint8_t *rdram, PS2Runtime *runtime, const R5900Context &from, Job job, void *arg, Admit admit, void (*setup)(void *),
                 void (*joined)(void *));
@@ -79,15 +77,11 @@ namespace sotc_worker
     uint64_t kickSerial();
     // Round 108: the last joined job's time on the worker and when it parked (0: never), µs.
     void lastJobTimes(uint64_t &jobUs, uint64_t &parkAtUs);
-    // Round 104: the worker's call targets counted (SOTC_CHAR104_CALLS): printed and cleared (game thread, idle worker).
-    void setCallCensus(bool on);
-    void setCallCensusTime(bool on); // round 111: the census's self / inclusive time per target
     // Round 111: the least sp of the worker's calls within (lo, hi] since spWindow (the work stack's depth); ~0u: none.
     void spWindow(uint32_t lo, uint32_t hi);
     uint32_t spMin();
     // Round 104: the next kickAs's job runs the recompiled code (not the natives) while beside the game thread.
     void recompiledNext();
-    void callCensusReport(const char *tag);
     // Round 108 (SOTC_NAT108, decomp_char104's jobs): beside the game thread a
     // recompiledNext job runs the natives of an audited list (their host state
     // one per lane or none: sotc_decomp::lane) instead of their recompiled
@@ -108,17 +102,6 @@ namespace sotc_worker
     bool snapValid(const uint8_t *rdram);
     // Snapshot answers / misses since the last call (statistics).
     void snapStats(uint64_t &answered, uint64_t &missed, uint64_t &links, uint64_t &residual);
-    // Round 108 (SOTC_ANIME108): the next kickAs's job keeps its calls of `target`
-    // made beside the game thread (their context and 0x400 bytes of guest stack
-    // below sp as at the call; the caller goes on as if it had returned, its
-    // registers as they were) and makes them at the job's end, once the game
-    // thread has joined, in their order, each from its own context. 0: none.
-    void deferNext(uint32_t target);
-    // On the worker, deferNext active, beside the game thread: a host step kept in
-    // the same list (made in order with the kept calls). False: make it now.
-    bool deferHost(void (*fn)(void *), void *arg);
-    // Calls kept and made / those whose context's VU0 R changed in them (statistics, cleared).
-    void deferStats(uint64_t &made, uint64_t &rDrawn);
     // The top of the worker's guest stack (a job's first frame goes below it).
     uint32_t stackTop();
     // On the worker: a call whose result nobody reads and which may run after

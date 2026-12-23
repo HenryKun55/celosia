@@ -46,8 +46,7 @@ MUTANTS = {
     11: (F, '        const V vf0 = s.vf[0];\n        fromThread(e.c, s);\n        s.vf[0] = vf0;', '        fromThread(e.c, s);'),
     12: (F, ' && o < PS2_RAM_SIZE - 0x1C0u && sp0', ' && sp0'),
     13: (F, '        s.r1 = 0x3F800000u;', '        s.r1 = 0x3F000000u;'),
-    14: (F, '        return d1::on() && sotc_decomp::motionOn() && sotc_decomp::leavesOn() && n >= 0 &&',
-         '        return d1::on() && sotc_decomp::motionOn() && sotc_decomp::leavesOn() &&'),
+    14: (F, '        return d1::on() && n >= 0 &&', '        return d1::on() &&'), # (NB49: motion / leaves no longer read there)
     15: (H, '        const Mat4 r = A::rows(a);\n        return {{', '        const Mat4 r = a;\n        return {{'),
 }
 
