@@ -3336,23 +3336,6 @@ namespace sotc_native
         b.color[3] = static_cast<float>(word(0x118C14Cu) & 0xFFu) / 128.0f * scale;
         const uint32_t temporal = word(0x118C12Cu) & 0xFFu;
         b.temporal = temporal ? static_cast<float>(temporal) / 128.0f : 1.0f;
-        if (ps2_stats::bloomLogNow() && g_cameraContext) // SOTC_BLOOM_LOG: the camera context's matrices (round 65e: layer 1's clip)
-            for (uint32_t off : {0x40u, 0x1A0u, 0x220u, 0x260u, 0x4A0u, 0x520u})
-            {
-                std::fprintf(stderr, "[bloom:game] f=%llu camera +0x%x:", (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), off);
-                for (uint32_t i = 0; i < 16u; ++i)
-                    std::fprintf(stderr, " %g", real(g_cameraContext + off + i * 4u));
-                std::fprintf(stderr, "\n");
-            }
-        if (ps2_stats::bloomLogNow()) // SOTC_BLOOM_LOG: what the game set for the chain this frame, raw and as handed on
-            std::fprintf(stderr,
-                         "[bloom:game] f=%llu on=%d threshold=%u zA=%.2f zB=%.1f mask=(%u,%u,%u) blurA=(%u,%u,%u) temporal=%u add=(%u,%u,%u) addA=%u "
-                         "-> mask=(%.3f,%.3f,%.3f) color=(%.3f,%.3f,%.3f) strength=%.3f temporal=%.4f\n",
-                         (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), b.enabled ? 1 : 0, word(0x118C094u), b.zA, b.zB,
-                         word(0x118C0D0u) & 0xFFu, word(0x118C0D4u) & 0xFFu, word(0x118C0D8u) & 0xFFu, word(0x118C0FCu) & 0xFFu, word(0x118C10Cu) & 0xFFu,
-                         word(0x118C11Cu) & 0xFFu, temporal, word(0x118C140u) & 0xFFu, word(0x118C144u) & 0xFFu, word(0x118C148u) & 0xFFu,
-                         word(0x118C14Cu) & 0xFFu, b.maskColor[0], b.maskColor[1], b.maskColor[2], b.color[0], b.color[1], b.color[2], b.color[3],
-                         b.temporal);
         return b;
     }
 
@@ -3371,14 +3354,6 @@ namespace sotc_native
         g_ram = rdram;
         const int32_t slices = static_cast<int32_t>(word(0x118C46Cu));
         const float width = real(0x118C470u), margin = real(0x118C474u), farDistance = real(0x118C480u);
-        static const bool log = ps2_diag::env("SOTC_NATIVE_LOG") != nullptr;
-        static uint64_t logged = 0;
-        if (log && g_frame >= logged + 300u)
-        {
-            logged = g_frame;
-            std::fprintf(stderr, "[native-fog] frame %llu slices %d width %g margin %g far %g c478 %g c47c %g near %g\n", (unsigned long long)g_frame, slices, width, margin,
-                         farDistance, real(0x118C478u), real(0x118C47Cu), real(0x118C484u));
-        }
         // The native renderer redoes it as one pass over the picture by depth
         // (native_renderer::Fog); SOTC_NATIVE_ZFOG=0 leaves it out.
         const bool zFogOn = native_renderer::tuning().zFog;
@@ -4554,44 +4529,6 @@ namespace sotc_native
                 for (int i = 0; i < 3; ++i)
                     g_fog.colour[i] = static_cast<float>(word(0x118B8DCu + i * 4u) & 0xFFu) / 255.0f;
             }
-            static const bool log = ps2_diag::env("SOTC_NATIVE_LOG") != nullptr;
-            static uint64_t logged = 0;
-            if (log && g_frame >= logged + 300u)
-            {
-                logged = g_frame;
-                std::fprintf(stderr, "[native-vfog] frame %llu near %g far %g rates %g %g k %g -> base %g scale %g colour %u %u %u\n", (unsigned long long)g_frame,
-                             nearD, farD, nearR, farR, k, g_fog.base, g_fog.scale, word(0x118B8DCu), word(0x118B8E0u), word(0x118B8E4u));
-            }
-        }
-        if (z4sync::nativeLog() && g_frame % 60u == 0u)
-            std::fprintf(stderr, "[bossfx] frame %llu flags %08x a0 %d b0 %d b4 %d b8 %d bc %d c0 %d c4 %d 298 %g\n", (unsigned long long)g_frame, word(0x1186290u),
-                         static_cast<int32_t>(word(0x11862A0u)), static_cast<int32_t>(word(0x11862B0u)), static_cast<int32_t>(word(0x11862B4u)), static_cast<int32_t>(word(0x11862B8u)),
-                         static_cast<int32_t>(word(0x11862BCu)), static_cast<int32_t>(word(0x11862C0u)), static_cast<int32_t>(word(0x11862C4u)), real(0x1186298u));
-        if (z4sync::nativeLog() && g_frame % 120u == 0u)
-            std::fprintf(stderr, "[dof] frame %llu on %u rounds %d slices %d focus %g colour %08x %08x %08x %08x\n", (unsigned long long)g_frame, word(0x11862D0u),
-                         static_cast<int32_t>(word(0x11862D4u)), static_cast<int32_t>(word(0x11862D8u)), static_cast<float>(static_cast<int32_t>(word(0x11862DCu))),
-                         word(0x11862E0u), word(0x11862E4u), word(0x11862E8u), word(0x11862ECu));
-        if (z4sync::nativeLog() && g_frame % 60u == 0u)
-        {
-            std::fprintf(stderr, "[bloomcol] %llu:", (unsigned long long)g_frame);
-            for (uint32_t a = 0x118C0C0u; a < 0x118C150u; a += 4u)
-                std::fprintf(stderr, " %x", word(a));
-            std::fprintf(stderr, "\n");
-        }
-        if (z4sync::nativeLog() && g_frame % 60u == 0u)
-            std::fprintf(stderr, "[native-frame] %llu bloomZ %u ran %d zfog %d start %g width %g vfog %d base %g scale %g col %g %g %g models %u\n", (unsigned long long)g_frame, word(0x118C094u), g_bloomRan ? 1 : 0, g_fog.enabled ? 1 : 0,
-                         g_fog.start, g_fog.width, g_fog.vertexFog ? 1 : 0, g_fog.base, g_fog.scale, g_fog.colour[0], g_fog.colour[1], g_fog.colour[2], g_modelDraws);
-        if (z4sync::nativeLog() && g_frame % 120u == 0u)
-        {
-            const uint32_t table = word(0x118BFCCu);
-            for (uint32_t layer : {1u, 2u, 3u})
-            {
-                const uint32_t pk = table ? word(table + layer * 4u) : 0u;
-                if (pk)
-                    std::fprintf(stderr, "[layerfog] frame %llu layer %u q22 %g %g q23 %g %g q24 %g %g q25 %g %g\n", (unsigned long long)g_frame, layer,
-                                 real(pk + 0x110u), real(pk + 0x114u), real(pk + 0x118u), real(pk + 0x11Cu), real(pk + 0x120u), real(pk + 0x124u),
-                                 real(pk + 0x128u), real(pk + 0x12Cu));
-            }
         }
         z4ScFog.close();
         z4sync::Part z4ScPost(z4sync::id(z4sync::bScPost));
@@ -4634,9 +4571,6 @@ namespace sotc_native
             // max(getZFogNear (0x118c480 - 0x118c474 - 0x118c470) - *0x118c478, 10).
             const float zFogNear = real(0x118C480u) - real(0x118C474u) - real(0x118C470u);
             g_fog.skyNear = std::max(zFogNear - real(0x118C478u), 10.0f);
-            if (ps2_stats::bloomLogNow())
-                std::fprintf(stderr, "[bloom:game] f=%llu layer 1 near %.3f (zFog near %.3f, margin %.3f)\n", (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed),
-                             g_fog.skyNear, zFogNear, real(0x118C478u));
         }
         native_renderer::setFog(g_fog);
         g_fog = native_renderer::Fog{};
@@ -6726,7 +6660,7 @@ namespace sotc_native
         uint32_t batchHeader = 0, batchLayer = 0;
     } g_2d;
 
-    // glEnd's pairs being fed (round 28; SOTC_GLEND_ASYNC=0: off, glEnd waits for the jobs first as before).
+    // glEnd's pairs and the 2D functions' gsReg writes being fed (round 28): a batch flushed then goes behind the model jobs.
     bool g_2dDefer = false;
     // Round 32: textured 2D batches go to the worker too (flush2D);
     // SOTC_2D_TEX_ASYNC=0: they wait for the jobs, as before (read at the
@@ -6986,32 +6920,6 @@ namespace sotc_native
         }
     }
 
-    // SOTC_GSREG_CENSUS=1: gsReg calls by return address, every 120 frames
-    // (resolve with recomp/game/symbols.txt): who draws 2D through gsReg.
-    void gsRegCensus(uint32_t ra)
-    {
-        static const bool on = ps2_diag::env("SOTC_GSREG_CENSUS") != nullptr;
-        if (!on)
-            return;
-        static std::unordered_map<uint32_t, uint32_t> calls;
-        static uint64_t since = 0;
-        ++calls[ra];
-        if (g_frame < since + 120u)
-            return;
-        std::vector<std::pair<uint32_t, uint32_t>> top(calls.begin(), calls.end());
-        std::sort(top.begin(), top.end(), [](const auto &a, const auto &b) { return a.second > b.second; });
-        std::string line = "[gsreg] frame=" + std::to_string(g_frame);
-        char item[32];
-        for (size_t i = 0; i < top.size() && i < 200u; ++i)
-        {
-            std::snprintf(item, sizeof(item), " %08x:%u", top[i].first, top[i].second);
-            line += item;
-        }
-        std::fprintf(stderr, "%s\n", line.c_str());
-        calls.clear();
-        since = g_frame;
-    }
-
     // One GS register write of a 2D draw, as gsReg or an A+D packet gives it.
     void feed2D(uint32_t reg, uint64_t value)
     {
@@ -7243,28 +7151,6 @@ namespace sotc_native
             const uint64_t id = kBossMaskId | m.slot;
             native_renderer::uploadTexture(id, 256u, 256u, m.rgba.data(), 1u);
             m.id.store(id, std::memory_order_relaxed);
-            static const bool log = ps2_diag::env("SOTC_BOSSMASK_LOG") != nullptr;
-            if (log)
-            {
-                uint32_t covered = 0;
-                for (size_t i = 3; i < m.rgba.size(); i += 4u)
-                    covered += m.rgba[i] != 0u;
-                std::fprintf(stderr, "[bossmask] frame %llu id %016llx radius %g centre %g %g texels %u (%u qwords)\n", (unsigned long long)g_frame,
-                             (unsigned long long)id, real(0x01186298u), real(0x01214740u), real(0x01214744u), covered, (end - start) / 16u - 2u);
-                // SOTC_BOSSMASK_DUMP=<dir>: each new mask as a PPM of its alpha.
-                if (const char *dir = ps2_diag::env("SOTC_BOSSMASK_DUMP"))
-                {
-                    char path[512];
-                    std::snprintf(path, sizeof(path), "%s/bossmask_%06llu.pgm", dir, (unsigned long long)g_frame);
-                    if (FILE *f = std::fopen(path, "wb"))
-                    {
-                        std::fprintf(f, "P5 256 256 255\n");
-                        for (size_t i = 3; i < m.rgba.size(); i += 4u)
-                            std::fputc(m.rgba[i] ? 255 : 0, f);
-                        std::fclose(f);
-                    }
-                }
-            }
         }
         m.frame.store(g_frame, std::memory_order_relaxed);
     }
@@ -7291,11 +7177,6 @@ namespace sotc_native
         syncFrame(rdram);
         // The 2D draws after the model jobs before them: flush2D waits for
         // them, or queues an untextured batch behind them (round 28).
-        // (read here: the Vita's env.txt comes after static init)
-        static const bool async = !std::getenv("SOTC_GLEND_ASYNC") || std::atoi(std::getenv("SOTC_GLEND_ASYNC")) != 0;
-        if (!async)
-            hookJoin(hookjobs::k_glend);
-        static const bool off = ps2_diag::env("SOTC_NATIVE_NOGL") != nullptr;
         const uint32_t start = word(0x01186398u), end = word(0x01186394u);
         // Not drawn here: bossDeathEffectBegin's fan goes to an off-screen buffer.
         const uint32_t ra = GPR_U32(ctx, 31);
@@ -7312,17 +7193,9 @@ namespace sotc_native
         const uint32_t requested = g_requested;
         if (haze)
             g_requested = kScreenCopy;
-        if (!off && !offScreen && start && end > start + 0x20u && end - start < 0x100000u && word(0x0118B5B0u) == 0u)
+        if (!offScreen && start && end > start + 0x20u && end - start < 0x100000u && word(0x0118B5B0u) == 0u)
         {
-            static const bool log = ps2_diag::env("SOTC_NATIVE_LOG") != nullptr;
-            if (log)
-            {
-                static std::set<uint64_t> seen;
-                const uint32_t layer = g_layers.empty() ? 25u : g_layers.back();
-                if (seen.insert((static_cast<uint64_t>(GPR_U32(ctx, 31)) << 8) | layer).second)
-                    std::fprintf(stderr, "[gl] ra %08x layer %u qwords %u\n", GPR_U32(ctx, 31), layer, (end - start) / 16u - 2u);
-            }
-            g_2dDefer = async;
+            g_2dDefer = true;
             for (uint32_t q = start + 0x20u; q + 16u <= end; q += 16u)
             {
                 uint64_t value;
@@ -7342,106 +7215,64 @@ namespace sotc_native
     // iosDlGetLayer), the screen copy for the haze strips, the same `not
     // drawn` conditions. pairs: (value, register) x count, TEST and PRIM
     // first, as the packet has them.
-    A9S_HOIST(bool, a9s_sotc_native_async_6697, !std::getenv("SOTC_GLEND_ASYNC") || std::atoi(std::getenv("SOTC_GLEND_ASYNC")) != 0); // round A9 sweep (a9sweep.h)
-    A9S_HOIST(bool, a9s_sotc_native_off_6700, ps2_diag::env("SOTC_NATIVE_NOGL") != nullptr); // round A9 sweep (a9sweep.h)
     void immFeed128(uint8_t *rdram, const uint64_t *pairs, uint32_t count, uint32_t layer, bool haze)
     {
         const ps2_load::GameZone zone134(0x2013u); // round 134 (prof129): the 2D assembler's part of an immediate quad
         syncFrame(rdram);
-        const bool async = A9S_VAL(::a9sweep::on(), a9s_sotc_native_async_6697, bool, !std::getenv("SOTC_GLEND_ASYNC") || std::atoi(std::getenv("SOTC_GLEND_ASYNC")) != 0);
-        if (!async)
-            hookJoin(hookjobs::k_glend);
-        const bool off = A9S_VAL(::a9sweep::on(), a9s_sotc_native_off_6700, bool, ps2_diag::env("SOTC_NATIVE_NOGL") != nullptr);
-        if (off || count == 0u || word(0x0118B5B0u) != 0u)
+        if (count == 0u || word(0x0118B5B0u) != 0u)
             return;
         const uint32_t requested = g_requested;
         if (haze)
             g_requested = kScreenCopy;
         g_layers.push_back(layer);
-        g_2dDefer = async;
+        g_2dDefer = true;
         for (uint32_t i = 0; i < count; ++i)
             feed2D(static_cast<uint32_t>(pairs[2u * i + 1u]) & 0xFFu, pairs[2u * i]);
         g_2dDefer = false;
         g_layers.pop_back();
         g_requested = requested;
     }
-    void gsRegLean(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    bool s4LeanHooks();
+    // Round NB51 (fork A): one body per hook. Round S4's lean twins (gsRegLean / pushLayerLean / popLayerLean, the
+    // release's path) are the hooks now; the full bodies they stood in front of ran only with a debugging switch set
+    // (SOTC_LOG_GSREG, SOTC_LOG_LAYER, SOTC_FORCE_UNDERWATER / _FEEDBACK / _BOSSFAN, SOTC_FEEDBACK_LOG, SOTC_GSREG_CENSUS),
+    // an old path asked back (SOTC_GSREG_ASYNC=0, SOTC_LAYER_MIRROR=0) or S4 off, and did the same work otherwise: those
+    // paths and switches are deleted (tools/nb51_dlhooks_check.py).
     void gsRegHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (s4LeanHooks())
-            return gsRegLean(rdram, ctx, runtime);
         const uint32_t ra = GPR_U32(ctx, 31);
-        gsRegCensus(ra);
-        // SOTC_LOG_GSREG=<reg>: who writes that register, in which layer, with what (debugging).
-        static const int logReg = ps2_diag::env("SOTC_LOG_GSREG") ? static_cast<int>(std::strtol(ps2_diag::env("SOTC_LOG_GSREG"), nullptr, 0)) : -1;
-        if (logReg >= 0 && (GPR_U32(ctx, 4) & 0xFFu) == static_cast<uint32_t>(logReg))
-        {
-            static std::set<std::pair<uint32_t, uint64_t>> seen;
-            if (seen.insert({ra, GPR_U64(ctx, 5)}).second && seen.size() < 300)
-                std::fprintf(stderr, "[gsreg-log] ra %08x layer %u value %016llx\n", ra, g_layers.empty() ? 99u : g_layers.back(),
-                             static_cast<unsigned long long>(GPR_U64(ctx, 5)));
-        }
         if (ra >= 0x0109E2A0u && ra < 0x0109FB08u)
+        {
+            // The bloom chain: the renderer's bloom pass this frame.
             g_bloomRan = true;
-        if (ra >= 0x01089BF8u && ra < 0x0108A0E0u)
-        {
-            // feedbackBlur / feedbackBlur2 (layer 29): the display buffer, the
-            // last frame shown, laid over the new one (FIX or vertex alpha).
-            syncFrame(rdram);
-            hookJoin(hookjobs::k_gsreg_feedback);
-            // SOTC_FEEDBACK_LOG=1 (debugging, round 12): the frames that use it.
-            static const bool feedbackLog = ps2_diag::env("SOTC_FEEDBACK_LOG") != nullptr;
-            if (feedbackLog)
-            {
-                static uint64_t lastLogged = ~0ull;
-                if (g_frame != lastLogged)
-                    std::fprintf(stderr, "[feedback] frame %llu ra %08x a0 %02x a1 %016llx\n", (unsigned long long)g_frame, ra, GPR_U32(ctx, 4) & 0xFFu,
-                                 (unsigned long long)GPR_U64(ctx, 5));
-                lastLogged = g_frame;
-            }
-            if (!native_renderer::tuning().feedback)
-            {
-                g_gsReg(rdram, ctx, runtime);
-                return;
-            }
-            const uint32_t requested = g_requested;
-            g_requested = kPreviousFrame;
-            feed2D(GPR_U32(ctx, 4) & 0xFFu, GPR_U64(ctx, 5));
-            g_requested = requested;
-            g_gsReg(rdram, ctx, runtime);
-            return;
+            return g_gsReg(rdram, ctx, runtime);
         }
-        if (ra >= 0x0109C610u && ra < 0x0109CD28u)
+        const bool feedback = ra >= 0x01089BF8u && ra < 0x0108A0E0u;
+        if (feedback || (ra >= 0x0109C610u && ra < 0x0109CD28u))
         {
-            // refractionEnd under water (0x109c610): a grid of strips over the
-            // screen at layer 19, its ST waving over refractionBegin's 256 x 256
-            // copy of the picture so far.
+            // feedbackBlur / feedbackBlur2 (layer 29): the display buffer, the last frame shown, laid over the new one
+            // (FIX or vertex alpha). refractionEnd under water (0x109c610): a grid of strips over the screen at layer
+            // 19, its ST waving over refractionBegin's 256 x 256 copy of the picture so far.
             syncFrame(rdram);
-            hookJoin(hookjobs::k_gsreg_refraction);
-            const uint32_t requested = g_requested;
-            g_requested = kScreenCopy;
-            feed2D(GPR_U32(ctx, 4) & 0xFFu, GPR_U64(ctx, 5));
-            g_requested = requested;
-            g_gsReg(rdram, ctx, runtime);
-            return;
+            hookJoin(feedback ? hookjobs::k_gsreg_feedback : hookjobs::k_gsreg_refraction);
+            if (!feedback || native_renderer::tuning().feedback)
+            {
+                const uint32_t requested = g_requested;
+                g_requested = feedback ? kPreviousFrame : kScreenCopy;
+                feed2D(GPR_U32(ctx, 4) & 0xFFu, GPR_U64(ctx, 5));
+                g_requested = requested;
+            }
+            return g_gsReg(rdram, ctx, runtime);
         }
-        // Round 31: the 2D functions' writes as glEnd's (round 28): an
-        // untextured batch flushed while model jobs are pending goes to the
-        // worker as a job after them, a textured one waits for them first
-        // (flush2D); the renderer gets the draws in the same order. The
-        // console's recording of round 30 had gsReg at 7.3% of the game
-        // thread (fadeScreen 51%), nearly all of it this join's wait.
-        // SOTC_GSREG_ASYNC=0: the join at every write, as before.
-        static const bool async2d = !std::getenv("SOTC_GSREG_ASYNC") || std::atoi(std::getenv("SOTC_GSREG_ASYNC")) != 0;
+        // Round 31: the 2D functions' writes as glEnd's (round 28): an untextured batch flushed while model jobs are
+        // pending goes to the worker as a job after them, a textured one waits for them first (flush2D); the renderer
+        // gets the draws in the same order. The console's recording of round 30 had gsReg at 7.3% of the game thread
+        // (fadeScreen 51%), nearly all of it a join's wait at every write.
         for (const Range &r : k2D)
         {
             if (ra < r.start || ra >= r.end)
                 continue;
             syncFrame(rdram);
-            if (!async2d)
-                hookJoin(hookjobs::k_gsreg_2d);
-            g_2dDefer = async2d;
+            g_2dDefer = true;
             feed2D(GPR_U32(ctx, 4) & 0xFFu, GPR_U64(ctx, 5));
             g_2dDefer = false;
             break;
@@ -7458,207 +7289,36 @@ namespace sotc_native
         g_texTransRequest(rdram, ctx, runtime);
     }
 
-    void pushLayerLean(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    // Decomp D11: the host stack follows the guest's: a layer is pushed only when the guest's push took (its depth word
+    // 0x1E10B0 grew), and it is the layer the guest made current (0x2132D8 + 0x1C: a0 clamped to the list's count - 1).
     void pushLayerHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        // S4 console fix: the layer mirror (D11) reads the guest's depth word through g_ram, and the first push
-        // (iosResetDC, at GAMECORE's start) comes before any hook that sets it: a null read of 0x1E10B0. Vita3K
-        // has memory mapped there and read it; the console's data abort killed the boot.
+        // S4 console fix: the layer mirror reads the guest's depth word through g_ram, and the first push (iosResetDC,
+        // at GAMECORE's start) comes before any hook that sets it: a null read of 0x1E10B0. Vita3K has memory mapped
+        // there and read it; the console's data abort killed the boot.
         if (g_ram != rdram)
             g_ram = rdram;
-        if (s4LeanHooks())
-            return pushLayerLean(rdram, ctx, runtime);
-        // SOTC_LOG_LAYER=<n> (debugging): who pushes display list layer n (caller, count).
-        static const int logLayer = ps2_diag::env("SOTC_LOG_LAYER") ? std::atoi(ps2_diag::env("SOTC_LOG_LAYER")) : -1;
-        if (logLayer >= 0 && GPR_U32(ctx, 4) == static_cast<uint32_t>(logLayer))
-        {
-            static std::map<uint32_t, uint64_t> callers;
-            const uint64_t n = ++callers[GPR_U32(ctx, 31)];
-            if (n == 1u || n % 600u == 0u)
-                std::fprintf(stderr, "[layer %d] pushed from %08x (%llu)\n", logLayer, GPR_U32(ctx, 31), static_cast<unsigned long long>(n));
-            if (GPR_U32(ctx, 31) == 0x010860F8u && (n < 40u || n % 60u == 0u))
-                std::fprintf(stderr, "[bossfx] frame %u flags %x radius %g rounds %d tint %08x %08x %08x sharp %08x blur %08x clear %08x %08x %08x %08x fade %08x %08x %08x %08x\n", g_frame,
-                             word(0x01186290u), real(0x01186298u), static_cast<int>(word(0x011862A0u)), word(0x011862B0u), word(0x011862B4u), word(0x011862B8u), word(0x011862C4u), word(0x011862C0u),
-                             word(0x01186280u), word(0x01186284u), word(0x01186288u), word(0x0118628Cu), word(0x01186260u), word(0x01186264u), word(0x01186268u), word(0x0118626Cu));
-        }
-        // Testing: refractionEnd's underwater waves on any scene (the flag
-        // getFogUnderWater reads, set just before refractionEnd tests it).
-        static const bool underwater = ps2_diag::env("SOTC_FORCE_UNDERWATER") != nullptr;
-        if (underwater && GPR_U32(ctx, 31) == 0x0109D018u)
-        {
-            const uint32_t one = 1u;
-            std::memcpy(rdram + 0x1186328u, &one, 4);
-        }
-        // Testing: feedbackBlur2's trail at this alpha (graphFrameFinish reads
-        // 0x118b740 after refractionEnd).
-        static const int feedback = ps2_diag::env("SOTC_FORCE_FEEDBACK") ? std::atoi(ps2_diag::env("SOTC_FORCE_FEEDBACK")) : 0;
-        if (feedback && GPR_U32(ctx, 31) == 0x0109D018u)
-            std::memcpy(rdram + 0x118B740u, &feedback, 4);
-        // feedbackBlur2 sets no ALPHA: its sprite blends by the layer's root
-        // context, ALPHA 0x60 ((Cs - Cs) x FIX + Cd: no change), as the GS shows.
-        if (GPR_U32(ctx, 31) >= 0x01089E50u && GPR_U32(ctx, 31) < 0x0108A0E0u)
+        const uint32_t ra = GPR_U32(ctx, 31);
+        // feedbackBlur2 sets no ALPHA: its sprite blends by the layer's root context, ALPHA 0x60 ((Cs - Cs) x FIX + Cd:
+        // no change), as the GS shows.
+        if (ra >= 0x01089E50u && ra < 0x0108A0E0u)
             g_2d.alpha = 0x60u;
-        // Testing: bossDeathEffectBegin's fan (bit 0 of 0x1186290) at this radius.
-        static const float fan = ps2_diag::env("SOTC_FORCE_BOSSFAN") ? static_cast<float>(std::atof(ps2_diag::env("SOTC_FORCE_BOSSFAN"))) : 0.0f;
-        if (fan > 0.0f && GPR_U32(ctx, 31) == 0x01085910u)
-        {
-            uint32_t flags;
-            std::memcpy(&flags, rdram + 0x1186290u, 4);
-            flags |= 1u;
-            std::memcpy(rdram + 0x1186290u, &flags, 4);
-            std::memcpy(rdram + 0x1186298u, &fan, 4);
-            const float none = 0.0f;
-            std::memcpy(rdram + 0x118629Cu, &none, 4);
-            // SOTC_FORCE_BOSSFAN_CENTRE=u,v (testing, round 27): the fan's centre too.
-            if (const char *centre = ps2_diag::env("SOTC_FORCE_BOSSFAN_CENTRE"))
-            {
-                float uv[2] = {0.0f, 0.0f};
-                if (std::sscanf(centre, "%f,%f", &uv[0], &uv[1]) == 2)
-                    std::memcpy(rdram + 0x1214740u, uv, 8);
-            }
-        }
-        // Decomp D11 (SOTC_LAYER_MIRROR, default on): the host stack follows the guest's: a layer is pushed only when the
-        // guest's push took (its depth word 0x1E10B0 grew), and it is the layer the guest made current (0x2132D8 + 0x1C:
-        // a0 clamped to the list's count - 1), not the raw a0. SOTC_LAYER_MIRROR=0: round 2x's raw push before the call.
-        static const bool mirror = !(std::getenv("SOTC_LAYER_MIRROR") && std::getenv("SOTC_LAYER_MIRROR")[0] == '0');
-        if (!mirror)
-        {
-            g_layers.push_back(GPR_U32(ctx, 4));
-            g_pushLayer(rdram, ctx, runtime);
-            return;
-        }
-        const uint32_t raw = GPR_U32(ctx, 4), depth0 = word(kLayerDepth);
+        const uint32_t depth0 = word(kLayerDepth);
         g_pushLayer(rdram, ctx, runtime);
         if (word(kLayerDepth) != depth0)
-        {
-            const uint32_t set = word(kLayerList + 0x1Cu);
-            g_layers.push_back(set);
-            if (set != raw)
-            {
-                static int said = 0;
-                if (said < 8)
-                    std::fprintf(stderr, "[layermirror] %d: push of layer %u from %08x made %u current\n", ++said, raw, GPR_U32(ctx, 31), set);
-            }
-        }
+            g_layers.push_back(word(kLayerList + 0x1Cu));
     }
 
     // shadowDisp's two iosDlPopLayer calls return to these: the skinned path's, the rigid one's.
     constexpr uint32_t kShadowPopSkinned = 0x0109E1C4u, kShadowPopRigid = 0x0109E274u;
     void shadowCapture(uint32_t chain, uint32_t model, bool skinnedShadow);
 
-    void popLayerLean(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    // Popped after the guest's pop and only when it took (the depth word fell); the guest leaves its stack as it is on
+    // its error path (empty stack, a negative saved layer).
     void popLayerHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (g_ram != rdram) // (pushLayerHook's note)
             g_ram = rdram;
-        if (s4LeanHooks())
-            return popLayerLean(rdram, ctx, runtime);
-        // Decomp D11 (SOTC_LAYER_MIRROR): popped after the guest's pop and only when it took (the depth word fell); the guest
-        // leaves its stack as it is on its error path (empty stack, a negative saved layer).
-        static const bool mirror = !(std::getenv("SOTC_LAYER_MIRROR") && std::getenv("SOTC_LAYER_MIRROR")[0] == '0');
-        const uint32_t depth0 = mirror ? word(kLayerDepth) : 0u;
-        if (!mirror && !g_layers.empty())
-            g_layers.pop_back();
-        const uint32_t ra = GPR_U32(ctx, 31);
-        const bool shadow = ra == kShadowPopSkinned || ra == kShadowPopRigid;
-        const uint32_t shadowModel = GPR_U32(ctx, 17), shadowChain = GPR_U32(ctx, 18);
-        g_popLayer(rdram, ctx, runtime);
-        if (mirror && word(kLayerDepth) != depth0 && !g_layers.empty())
-            g_layers.pop_back();
-        if (shadow && (ra == kShadowPopRigid || native_renderer::tuning().bodyShadows))
-        {
-            syncFrame(rdram);
-            shadowCapture(shadowChain, shadowModel, ra == kShadowPopSkinned);
-        }
-    }
-
-    // ---- Round S4 (SOTC_S4DISP, part "hooks"): the packet-level hooks without their per-call env reads -------------
-    //
-    // gsReg (a few hundred calls a frame), iosDlPushLayer and iosDlPopLayer read their debugging switches through
-    // function-local statics: GCC's guard for each is a load and a `dmb ish` on every call on the A9 (gsRegHook 5,
-    // pushLayerHook 7, popLayerHook 1, gsRegCensus 2 in celosia-d11.elf), plus gsRegCensus's full prologue for a switch
-    // that is off. Here the same work for the default switches, read once (s4HookEnv, at the first call with S4 on);
-    // with any of those debugging switches set the lean hooks stay off (the round's code as it was).
-    // SOTC_S4DISP_HOOKS=0: off.
-    struct S4HookEnv
-    {
-        bool ready = false, usable = false, census = false, async2d = true, mirror = true;
-    };
-    S4HookEnv g_s4Hook;
-    void s4HookEnv()
-    {
-        S4HookEnv &e = g_s4Hook;
-        e.census = ps2_diag::env("SOTC_GSREG_CENSUS") != nullptr;
-        e.async2d = !std::getenv("SOTC_GSREG_ASYNC") || std::atoi(std::getenv("SOTC_GSREG_ASYNC")) != 0;
-        e.mirror = !(std::getenv("SOTC_LAYER_MIRROR") && std::getenv("SOTC_LAYER_MIRROR")[0] == '0');
-        const bool debugging = ps2_diag::env("SOTC_LOG_GSREG") || ps2_diag::env("SOTC_LOG_LAYER") || ps2_diag::env("SOTC_FORCE_UNDERWATER") ||
-                               ps2_diag::env("SOTC_FORCE_FEEDBACK") || ps2_diag::env("SOTC_FORCE_BOSSFAN");
-        const bool knob = !(std::getenv("SOTC_S4DISP_HOOKS") && std::getenv("SOTC_S4DISP_HOOKS")[0] == '0');
-        e.usable = !debugging && e.mirror && knob;
-        e.ready = true;
-    }
-    bool s4LeanHooks()
-    {
-        if (!sotc_decomp::switchOn(sotc_decomp::kS4Disp))
-            return false;
-        if (__builtin_expect(!g_s4Hook.ready, 0))
-            s4HookEnv();
-        return g_s4Hook.usable;
-    }
-    void gsRegLean(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t ra = GPR_U32(ctx, 31);
-        if (__builtin_expect(g_s4Hook.census, 0))
-            gsRegCensus(ra);
-        if (ra >= 0x0109E2A0u && ra < 0x0109FB08u)
-        {
-            // The bloom chain: the renderer's bloom pass this frame (gsRegHook's flag).
-            g_bloomRan = true;
-            return g_gsReg(rdram, ctx, runtime);
-        }
-        if ((ra >= 0x01089BF8u && ra < 0x0108A0E0u) || (ra >= 0x0109C610u && ra < 0x0109CD28u))
-        {
-            // feedbackBlur / refractionEnd: gsRegHook's own paths.
-            g_s4Hook.usable = false;
-            gsRegHook(rdram, ctx, runtime);
-            g_s4Hook.usable = true;
-            return;
-        }
-        for (const Range &r : k2D)
-        {
-            if (ra < r.start || ra >= r.end)
-                continue;
-            syncFrame(rdram);
-            if (!g_s4Hook.async2d)
-                hookJoin(hookjobs::k_gsreg_2d);
-            g_2dDefer = g_s4Hook.async2d;
-            feed2D(GPR_U32(ctx, 4) & 0xFFu, GPR_U64(ctx, 5));
-            g_2dDefer = false;
-            break;
-        }
-        g_gsReg(rdram, ctx, runtime);
-    }
-    void pushLayerLean(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t ra = GPR_U32(ctx, 31);
-        if (ra >= 0x01089E50u && ra < 0x0108A0E0u)
-            g_2d.alpha = 0x60u; // feedbackBlur2 (pushLayerHook's note)
-        const uint32_t raw = GPR_U32(ctx, 4), depth0 = word(kLayerDepth);
-        g_pushLayer(rdram, ctx, runtime);
-        if (word(kLayerDepth) != depth0)
-        {
-            const uint32_t set = word(kLayerList + 0x1Cu);
-            g_layers.push_back(set);
-            if (__builtin_expect(set != raw, 0))
-            {
-                static int said = 0;
-                if (said < 8)
-                    std::fprintf(stderr, "[layermirror] %d: push of layer %u from %08x made %u current\n", ++said, raw, ra, set);
-            }
-        }
-    }
-    void popLayerLean(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
         const uint32_t depth0 = word(kLayerDepth);
         const uint32_t ra = GPR_U32(ctx, 31);
         const bool shadow = ra == kShadowPopSkinned || ra == kShadowPopRigid;
@@ -9526,13 +9186,6 @@ namespace sotc_native
         const bool lazy = g_sblurLazyJoin || envLazy || (sblur100Start() && g_sblur100); // round 100: the default
         if (!lazy)
             hookJoin(hookjobs::k_screenblur);
-        static int n = 0;
-        // SOTC_SBLUR_LOG=1 (debugging, round 51): every call, not the first 30.
-        static const bool everyBlur = ps2_diag::env("SOTC_SBLUR_LOG") != nullptr;
-        if ((ps2_diag::env("SOTC_NATIVE_LOG") && n++ < 30) || everyBlur)
-            std::fprintf(stderr, "[sblur] frame %llu angle %g scale %g layer %u w %d a1 %d steps %d a3 %d t0 %d\n", (unsigned long long)g_frame, ctx->f[12], ctx->f[13],
-                         GPR_U32(ctx, 4), static_cast<int32_t>(GPR_U32(ctx, 5)), static_cast<int32_t>(GPR_U32(ctx, 6)), static_cast<int32_t>(GPR_U32(ctx, 7)),
-                         static_cast<int32_t>(GPR_U32(ctx, 8)), static_cast<int32_t>(GPR_U32(ctx, 9)));
         native_renderer::ScreenBlur b;
         b.angle = ctx->f[12];
         b.scale = ctx->f[13];
@@ -9552,12 +9205,11 @@ namespace sotc_native
         // console) or the scene drawn a second time (Vita3K), and that path
         // smeared the Vita's picture while the camera moved (fine as soon as
         // it stopped: no more calls). Left out; real zoom / shift blurs are
-        // drawn as before. SOTC_SBLUR_IDENTITY=1: drawn anyway (debugging).
-        static const bool drawIdentity = ps2_diag::env("SOTC_SBLUR_IDENTITY") && std::atoi(ps2_diag::env("SOTC_SBLUR_IDENTITY")) != 0;
+        // drawn as before.
         const float corner = 340.2f; // PS2 pixels from the centre to a corner (256, 224)
         const float moved = std::fabs(b.scale - 1.0f) * corner + (std::fabs(b.angle) >= 0.01570796f ? std::fabs(b.angle) * corner : 0.0f) + std::fabs(b.dx) + std::fabs(b.dy);
         const bool identity = !(moved >= 1.0f / 16.0f); // (NaN: left out too)
-        if (native_renderer::tuning().screenBlur && b.steps > 0 && b.steps < 64 && (!identity || drawIdentity))
+        if (native_renderer::tuning().screenBlur && b.steps > 0 && b.steps < 64 && !identity)
         {
             if (lazy)
                 hookJoin(hookjobs::k_screenblur);

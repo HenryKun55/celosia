@@ -1985,6 +1985,7 @@
   ]
  },
  "SOTC_BLOOM_LOG": {
+  "nb51a": "sotc_native.cpp's [bloom:game] lines (bloomParams, endFrame) deleted in round NB51 (fork A); the GS / renderer bloom logs stay",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -2233,6 +2234,7 @@
   ]
  },
  "SOTC_BOSSMASK_DUMP": {
+  "nb51a": "deleted in round NB51 (fork A): captureBossFan's mask dump gone",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -2247,6 +2249,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_BOSSMASK_LOG": {
+  "nb51a": "deleted in round NB51 (fork A): captureBossFan's [bossmask] line gone",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -5123,6 +5126,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_FEEDBACK_LOG": {
+  "nb51a": "deleted in round NB51 (fork A): the feedbackBlur log went with gsRegHook's full body",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -5418,6 +5422,7 @@
   "console": "n/a"
  },
  "SOTC_FORCE_BOSSFAN": {
+  "nb51a": "deleted in round NB51 (fork A): the test forcing went with pushLayerHook's full body",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -5434,6 +5439,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_FORCE_BOSSFAN_CENTRE": {
+  "nb51a": "deleted in round NB51 (fork A): went with SOTC_FORCE_BOSSFAN",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -5451,6 +5457,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_FORCE_FEEDBACK": {
+  "nb51a": "deleted in round NB51 (fork A): the test forcing went with pushLayerHook's full body",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -5464,6 +5471,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_FORCE_UNDERWATER": {
+  "nb51a": "deleted in round NB51 (fork A): the test forcing went with pushLayerHook's full body",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -5781,6 +5789,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_GLEND_ASYNC": {
+  "nb51a": "deleted in round NB51 (fork A): glEnd's and immFeed128's pairs always fed deferred (the =0 join gone)",
   "class": "A",
   "default_now": "on (from comment)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -7650,6 +7659,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_GSREG_ASYNC": {
+  "nb51a": "deleted in round NB51 (fork A): the 2D writes are always fed deferred (its =0 path, a join at every write, gone)",
   "class": "A",
   "default_now": "on (from comment)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -7666,6 +7676,7 @@
   ]
  },
  "SOTC_GSREG_CENSUS": {
+  "nb51a": "deleted in round NB51 (fork A): gsRegCensus deleted",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -8797,6 +8808,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_LAYER_MIRROR": {
+  "nb51a": "deleted in round NB51 (fork A): the host layer stack always follows the guest's (decomp D11; the =0 raw push gone)",
   "class": "A",
   "default_now": "on (from comment)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -9783,6 +9795,7 @@
   ]
  },
  "SOTC_LOG_GSREG": {
+  "nb51a": "deleted in round NB51 (fork A): the gsReg writer log went with gsRegHook's full body",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -9815,6 +9828,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_LOG_LAYER": {
+  "nb51a": "no longer read by pushLayerHook since round NB51 (fork A) (its pusher / [bossfx] log gone); still read by the model draw log",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -10663,6 +10677,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_NATIVE_LOG": {
+  "nb51a": "no longer read by glEndHook / screenBlurHook / zFogHook / endFrame since round NB51 (fork A) ([gl] / [sblur] / [native-fog] / [native-vfog] / [bossfx] / [dof] / [bloomcol] / [native-frame] / [layerfog] lines gone); still read elsewhere",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -10741,6 +10756,7 @@
   "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
  },
  "SOTC_NATIVE_NOGL": {
+  "nb51a": "deleted in round NB51 (fork A): glEndHook / immFeed128 always feed the gl pairs",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -14743,6 +14759,7 @@
   ]
  },
  "SOTC_S4DISP": {
+  "nb51a": "no longer read by the display list hooks since round NB51 (fork A): their S4 lean bodies run with it off too (the =0 path did the same work)",
   "class": "A",
   "default_now": "on (switch table)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -14781,6 +14798,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_S4DISP_HOOKS": {
+  "nb51a": "deleted in round NB51 (fork A): round S4's lean hooks are the only bodies of gsRegHook / pushLayerHook / popLayerHook (the full twins gone)",
   "class": "A",
   "default_now": "on (from comment)",
   "proposed_default": "constant (keep current built-in default)",
@@ -15473,6 +15491,7 @@
   ]
  },
  "SOTC_SBLUR_IDENTITY": {
+  "nb51a": "deleted in round NB51 (fork A): identity screen blurs are always left out",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -15505,6 +15524,7 @@
   ]
  },
  "SOTC_SBLUR_LOG": {
+  "nb51a": "deleted in round NB51 (fork A): screenBlurHook's [sblur] line gone",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
