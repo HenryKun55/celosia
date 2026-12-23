@@ -108,6 +108,20 @@ RAWF = (LT0 if os.environ.get('ZL7_LT0', '1') == '1' else {int(l.split()[0], 16)
 # whose plain C float arithmetic (an add of opposite signs without the PS2 adder's operand alignment, fin() before a product) differs from
 # the recompiled body by one unit in the last place, and more where it feeds a compare.
 ZL12 = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL12_EXACT', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}
+# round ZL15 (docs/zl15.md section 1): ZL15_F0OUT=1: a function inside ZL13_SCOPE (the pass-through rules) whose v0 is always set and whose
+# f0 is a result (nb_abi.py OUT) set on some paths only keeps f0 as its second result: on the paths that do not write it the caller's f0
+# goes back (a pass-through input, nb_abi.py PIN), as on the PS2. Before, f0 was dropped ("the other one is the result") and a caller that
+# reads f0 after the call (a script table's caller, SpriteMenuSetDispFlagAll after manager_sub_01113BD8 -> manager_sub_0110EB10) saw the
+# value from before the call. ZL15_F0SKIP=<file>[,<file>...] (hex addresses): functions kept on the old rule (the climbing natives'
+# callees, whose text must not change). 0 (default): the old rule.
+F0OUT = os.environ.get('ZL15_F0OUT', '0') == '1'
+F0SKIP = {int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL15_F0SKIP', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}
+
+
+def f0out(B, f):
+    return F0OUT and f.addr not in F0SKIP and B.passon()
+
+
 EXACT |= ZL12
 LT0 |= ZL12
 RAWF |= ZL12
@@ -168,7 +182,7 @@ class Func:
         s.B = B
         s.order = f.order
         s.vuflow()
-        s.outs = [x for x in (2, A.F) if (f.OUT & f.MAY) >> x & 1]
+        s.outs = [x for x in (2, A.F) if ((f.OUT | (getattr(f, 'TRIM', 0) & A.bit(A.F) if f0out(B, f) else 0)) & f.MAY) >> x & 1]
         bad = f.OUT & f.MAY & ~A.bit(2, A.F, 31) & ~s.D.GARBAGE
         if s.D.co:
             bad &= ~s.D.VU0  # (round NB3: the function has no VU0 instruction; a lane it leaves is a slot callee's, in the thread's context)
@@ -189,7 +203,9 @@ class Func:
             return v.op == 'undef' or v.op == 'param' and v.loc == x or v.op == 'phi' and d < 4 and any(unset(y, x, d + 1) for y in v.a if y is not v)
         real = [r for b, r in s.rets.items() if b not in B.noretblk]
         part = [any(unset(r[i], x) for r in real) for i, x in enumerate(s.outs)]
-        if len(s.outs) == 2 and part[0] != part[1]:  # an int and a float "result", one of them not always set: the other one is the result
+        if len(s.outs) == 2 and part[0] != part[1] and part[1] and f0out(B, s.f):
+            pass  # (round ZL15: ZL15_F0OUT: f0 stays a result; on the paths that leave it, the caller's f0 (a pass-through input) goes back)
+        elif len(s.outs) == 2 and part[0] != part[1]:  # an int and a float "result", one of them not always set: the other one is the result
             k = part.index(False)
             s.outs, s.rets, part = [s.outs[k]], {b: [r[k]] for b, r in s.rets.items()}, [False]
         s.partial = part

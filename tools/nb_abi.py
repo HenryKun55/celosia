@@ -1128,14 +1128,17 @@ def analyse(P, extra_results=(), hosts=(), log=None, seeds=True):
                 work |= users.get(a, set())
     # the results of the functions unknown callers reach: what the known callers read, or else whatever it always sets
     for f in good:
+        f.TRIM = 0  # (round ZL15: the results this rule took out of OUT; nb_decomp.py ZL15_F0OUT gives f0 back)
         both = f.OUT & f.MAY & RESULTS
         if both == RESULTS:
             d = f.DOUT & RESULTS
             if d and d != RESULTS:
+                f.TRIM = RESULTS & ~d
                 f.OUT &= ~(RESULTS & ~d)
             elif not d:
                 m = f.MUST & RESULTS
                 if m and m != RESULTS:
+                    f.TRIM = RESULTS & ~m
                     f.OUT &= ~(RESULTS & ~m)
     passthru(P, good, steps, savedmask, users, callee)
     if log:
@@ -1155,6 +1158,9 @@ def analyse(P, extra_results=(), hosts=(), log=None, seeds=True):
 STUBF = {'sqrt', 'sin', 'cos', '__kernel_sin', '__kernel_cos', 'atan2', 'atan', 'exp', 'log', 'ceil', 'floor', 'pow', 'tan', 'asin', 'acos', 'fabs',
          'fmod', 'ldexp', 'frexp', 'modf', 'log10', 'sinh', 'cosh', 'tanh', '__ieee754_rem_pio2', 'rem_pio2', '__kernel_sinf', '__kernel_cosf'}
 FPUREGS = bit(*range(F, F + 32))
+# round ZL15 (docs/zl15.md section 1; nb_decomp.py ZL15_F0OUT): an f0 the results rule above took out of OUT (a function unknown callers reach,
+# f0 not always set) counts as live at the returns for PIN / CALLIVE, so the native can hand back the caller's f0 on the paths that leave it
+F0OUT = os.environ.get('ZL15_F0OUT', '0') == '1'
 
 
 def stubf(name):
@@ -1210,6 +1216,7 @@ def passthru(P, good, steps, savedmask, users, callee):
                 nxt |= users.get(a, set())
         work = nxt
     for f in good:  # (one backward pass a function: OUT is final, calls take MUSTS)
+        ft = getattr(f, 'TRIM', 0) & bit(F) if F0OUT else 0  # (round ZL15: ZL15_F0OUT: the f0 OUT's trim took is live at the returns too)
         live = {b: 0 for b in f.order}
         cl = {}
         chg = True
@@ -1222,11 +1229,11 @@ def passthru(P, good, steps, savedmask, users, callee):
                 for s in f.blocks[b][1]:
                     x |= live[s]
                 if term[0] == 'ret':
-                    x = f.OUT | bit(31)
+                    x = f.OUT | ft | bit(31)
                 if term[0] in ('call', 'tail', 'noret'):
                     c = callee(term[2])
                     if term[0] == 'tail':
-                        x = f.OUT | bit(31)
+                        x = f.OUT | ft | bit(31)
                     elif term[0] == 'noret':
                         x = 0
                     cl[b] = x
@@ -1437,7 +1444,7 @@ def scratch_reach(P):
 def load(cache=None):
     """the analysed program, cached (the cache is keyed by this file's text)"""
     import hashlib
-    key = hashlib.sha1(open(__file__, 'rb').read() + open(os.path.join(REPO, 'docs/nb1_linked.txt'), 'rb').read() + str(CSMAY).encode() + str(NORET_ON).encode() + str(FPFRAME).encode()).hexdigest()
+    key = hashlib.sha1(open(__file__, 'rb').read() + open(os.path.join(REPO, 'docs/nb1_linked.txt'), 'rb').read() + str(CSMAY).encode() + str(NORET_ON).encode() + str(FPFRAME).encode() + str(F0OUT).encode()).hexdigest()
     if cache and os.path.exists(cache):
         k, P = pickle.load(open(cache, 'rb'))
         if k == key:
