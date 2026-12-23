@@ -19,6 +19,7 @@
 #include <mutex>
 #include <thread>
 #if defined(__vita__)
+#include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/threadmgr.h>
 #endif
 
@@ -542,6 +543,67 @@ namespace t3view
                          (unsigned long long)g_passes, (unsigned long long)g_madeAll.load(), (unsigned long long)g_taken, (unsigned long long)g_noEntry,
                          (unsigned long long)g_differ, (unsigned long long)g_camDiffer, (unsigned long long)g_skipped.load(), (unsigned long long)g_torn.load(),
                          (unsigned long long)g_busyPasses, g_check == 1 ? ", check differ" : "", (unsigned long long)g_checkDiffer);
+    }
+
+    // ---- SOTC_SP4_CLIP_AB (dev): the helper's A/B inside one run -------------------------------------------------------------
+    namespace ab
+    {
+        signed char g_mode = -1;
+        bool g_walk = false, g_passDone = false;
+        int g_arm = 0;
+        uint64_t g_walks = 0u, g_t0 = 0u, g_tPass = 0u;
+        uint64_t g_n[2] = {0u, 0u}, g_passUs[2] = {0u, 0u}, g_restUs[2] = {0u, 0u};
+        inline uint64_t nowUs()
+        {
+#if defined(__vita__)
+            return sceKernelGetProcessTimeWide();
+#else
+            return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+#endif
+        }
+    }
+    int abWalkBegin()
+    {
+        using namespace ab;
+        if (__builtin_expect(g_mode < 0, 0))
+        {
+            const char *e = ps2_diag::env("SOTC_SP4_CLIP_AB");
+            g_mode = (e && e[0] == '1') ? 1 : 0;
+            if (g_mode)
+                std::fprintf(stderr, "[sp4ab] the walks alternate the clip helper on / off\n");
+        }
+        if (g_mode != 1 || g_walk)
+            return -1;
+        g_walk = true;
+        g_passDone = false;
+        g_arm = static_cast<int>(g_walks++ & 1u);
+        g_t0 = nowUs();
+        return g_arm;
+    }
+    void abPassEnd()
+    {
+        using namespace ab;
+        if (!g_walk || g_passDone)
+            return;
+        g_passDone = true;
+        g_tPass = nowUs();
+    }
+    void abWalkEnd()
+    {
+        using namespace ab;
+        if (!g_walk)
+            return;
+        g_walk = false;
+        const uint64_t t = nowUs();
+        if (!g_passDone)
+            g_tPass = t;
+        ++g_n[g_arm];
+        g_passUs[g_arm] += g_tPass - g_t0;
+        g_restUs[g_arm] += t - g_tPass;
+        if (g_walks % 1800u == 0u && g_n[0] && g_n[1])
+            std::fprintf(stderr, "[sp4ab] walks %llu: helper on: group pass %.1f us, rest of the walk %.1f us | off: %.1f us, %.1f us\n",
+                         (unsigned long long)g_walks, (double)g_passUs[1] / g_n[1], (double)g_restUs[1] / g_n[1], (double)g_passUs[0] / g_n[0],
+                         (double)g_restUs[0] / g_n[0]);
     }
 
     bool on()

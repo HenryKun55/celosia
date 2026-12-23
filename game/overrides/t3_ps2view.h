@@ -36,6 +36,12 @@ namespace t3view
     bool aheadBegin(const uint8_t *rdram, uint32_t firstLink); // false: no pass opened (off, one open already, no camera)
     void aheadSeen(uint32_t links);
     void aheadEnd();
+    // SOTC_SP4_CLIP_AB=1 (dev, ps2_diag::env): the game thread's outermost T3 walks alternate the helper on / off; each arm's
+    // group pass and rest of the walk timed ("[sp4ab]" every 1 800 walks). abWalkBegin: the arm (1 on, 0 off), -1 when the
+    // mode is off or a walk is already timed; abPassEnd at the group pass's end, abWalkEnd at the walk's.
+    int abWalkBegin();
+    void abPassEnd();
+    void abWalkEnd();
     // The results into the PS2 view (for the record's / geometry's PS2 readers).
     void clipPublish(uint8_t *rdram, const ClipPlan &p);
 
