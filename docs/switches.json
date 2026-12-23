@@ -2864,6 +2864,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_CHARGEO80_LOG": {
+  "nb50d": "deleted in round NB50 (fork D): the round-80 timing log went with decomp_charageo.cpp",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -3621,6 +3622,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_D1NATIVE": {
+  "nb50d": "no longer read by ExecCharaGeometry since round NB50 (fork D): X1 is its only body",
   "class": "A",
   "default_now": "on (round F1: code default; kill switch SOTC_D1NATIVE=0, read in every build)",
   "proposed_default": "on",
@@ -10206,6 +10208,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_MOTION": {
+  "nb50d": "no longer read for ExecCharaGeometry since round NB50 (fork D): its =0 path (the old body) deleted",
   "nb49e": "no longer read by layout_simple.cpp since round NB49 (fork E, docs/nb49.md): its =0 path there deleted",
   "class": "A",
   "default_now": "on (switch table)",
@@ -12243,6 +12246,7 @@
   "f1": "deleted with the E switch it checked / logged"
  },
  "SOTC_POSE82": {
+  "nb50d": "no longer read by ExecCharaGeometry since round NB50 (fork D): X1 runs with it off too (its =0 path, the old body, deleted)",
   "nb49e": "no longer read by layout_geometry.cpp since round NB49 (fork E, docs/nb49.md): its =0 path there (general() only) deleted with pose82::layout",
   "class": "A",
   "default_now": "on (switch table)",
@@ -15351,6 +15355,7 @@
   "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
  },
  "SOTC_SAC_FARCHARA_DIST": {
+  "nb50d": "deleted in round NB50 (fork D): the far-character cut's limit is the constant 40 (its release value) in x1_charageo.cpp",
   "class": "B",
   "default_now": "unset (off)",
   "proposed_default": "constant (keep current built-in default)",
@@ -15436,6 +15441,7 @@
   "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
  },
  "SOTC_SAC_STATS": {
+  "nb50d": "deleted in round NB50 (fork D): the far-character cut's dev log not carried into x1_charageo.cpp",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -18088,6 +18094,7 @@
   ]
  },
  "SOTC_X1": {
+  "nb50d": "deleted in round NB50 (fork D, docs/nb50.md): the kill switch gone with decomp_charageo.cpp's old ExecCharaGeometry body; X1 (x1_charageo.cpp) is the only body (x1_chara.h deleted)",
   "class": "A",
   "default_now": "on (round F1: code default; kill switch SOTC_X1=0, read in every build)",
   "proposed_default": "on",
