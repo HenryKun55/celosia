@@ -78,27 +78,30 @@ LOD entry. It then calls `t3::clip`, a pure function of (camera, frame switches,
 1. **Opening the pass.** At the pass's first walkable link, the game thread calls `aheadBegin`. This happens only in the
    game thread's outermost walk; a nested walk or the worker lane opens nothing. aheadBegin converts the camera into the
    helper's own copy (the walk's own camera state is left untouched), saves the FPSCR and wakes a helper thread. The helper
-   runs as an offload thread on cores 1 / 3.
+   is an offload thread. When core 3 is ours (ps2x_c1_core3) it runs on core 3 alone: core 1 is where PAR1's prefetch worker
+   spins during the walk. Without core 3 it keeps the offload mask; Vita3K ignores affinity.
 2. **The helper's pass.** The helper walks the same group chain read-only, with groupNext's rules: removed links and objects
    with a delete request are passed by, and every address is bounds-checked. For each object it makes clipPlan's gather on
    its own. The model entry is copied only between two equal even counts of the model table's write counter; the table's
    insert and clear bump that counter (`ModelWrite`). The helper never inserts an entry. It runs `t3::clip` in the game
    thread's float mode and publishes the entry (object, model entry pointer, counter, ClipIn, ClipOut) with a release store.
-   It skips the objects the game thread has already passed.
+   It skips the objects the game thread has already passed. Each entry carries its link's number in the pass.
 3. **The game thread takes a result.** It still makes its own gather, in its own order. In place of its own `t3::clip` it
    takes the helper's result only when every input is the same:
    - the camera and the frame switches match the ones the walk converted (compared field by field, once a pass);
    - the model entry is the same and the table's counter has not moved since the helper's copy;
    - the ClipIn matches bit for bit.
 
-   `t3::clip` is a pure function, so the result is the one it would have made. Only the fields `t3::clip` writes are copied
-   (the keys only when it made them). Anything else runs `t3::clip` as before.
+   The game thread finds the entry by the link's number: older entries are dropped, and nothing is searched. `t3::clip` is a
+   pure function, so the result is the one it would have made. Only the fields `t3::clip` writes are copied (the keys only
+   when it made them). Anything else runs `t3::clip` as before.
 4. **Closing the pass.** The game thread never waits for the helper. At the pass's end, `aheadEnd` (on every way out of the
    pass) clears the run flag, and the helper leaves at its next object. A new pass opens only when the helper is idle. A
    helper still busy (descheduled) means no helper for that pass, and the clips run on the game thread.
 
 `SOTC_SP4_CLIP=0` turns it off (std::getenv, every build): no helper thread, the old path. `SOTC_SP4_CLIP_CHECK=1` (ps2_diag::env,
-dev) also clips every taken entry on the game thread and compares the two. A `[sp4clip]` line every 1 800 passes gives the counts.
+dev) also clips every taken entry on the game thread and compares the two. `SOTC_SP4_CLIP_AB=1` (dev) makes the outermost walks
+alternate helper on / off and times both arms in one run (`[sp4ab]`). A `[sp4clip]` line every 1 800 passes gives the counts.
 
 ### Proof
 
@@ -113,26 +116,43 @@ dev) also clips every taken entry on the game thread and compares the two. A `[s
   clips the driver changes memory as the walk's callbacks may: a matrix, a fade, the level bits, the previous keys, a model
   header (a new conversion), the camera, a class's LOD scale, a link's removing byte. It also waits at random, so the helper
   runs ahead or behind. Every clipPlan answer and the case's RAM are hashed per case. Results:
-  - 20 000 cases, seed 1: 0 differ (3 221 777 clips, 334 665 taken from the helper);
+  - 20 000 cases, seed 1: 0 differ (3 221 777 clips, 306 647 taken from the helper, final code);
   - 20 000 cases, seed 7: 0 differ;
   - 5 000 cases with the check on: 0 differ, 0 check differ.
-- **5 mutants, all killed** (20 000 cases each). Each mutant breaks one rule:
-  1. ClipIn not compared: 3 474 cases differ;
-  2. the model table's counter not compared: 6 794;
-  3. the camera not compared: 1 817;
-  4. keys copied when not made: 7 119;
-  5. previous keys not compared: 318;
-  6. the table written without the counter: 6 856.
+- **6 mutants, all killed** (20 000 cases each, the final lookup). Each mutant breaks one rule:
+  1. ClipIn not compared: 3 146 cases differ;
+  2. the model table's counter not compared: 6 279;
+  3. the camera not compared: 1 729;
+  4. keys copied when not made: 7 027;
+  5. previous keys not compared: 273;
+  6. the table written without the counter: 6 373.
 
-### Console ESTIMATE (labelled; not measured on the console)
+### What it gains (measured on Vita3K, then a labelled console ESTIMATE)
 
-On the pc1 Vita3K profile, `t3::clip` is 0.85 % of the game thread's self time. At the console's ~37-40 ms game thread that
-is ~0.33 ms a frame, if the share is the same. With 75-82 % of the clips taken, and after the game thread's own costs (the
-second camera conversion at aheadBegin, the ClipIn compare, the take's search), the **ESTIMATE is -0.15 to -0.3 ms a frame on
-the game thread**. It costs about 0.3 ms a frame of helper time on cores 1 / 3 (they have room: SP2's `[k3]` line). Not
-counted: the helper's gather pulls the objects' records into L2 ahead of the game thread's own gather (clipPlan, 0.30 %),
-which may add a little. It is a small step. The script bodies' cost is spread over many functions (section 2), so no single
-change in this layer gives milliseconds.
+**Two separate runs (A/B, on / off at once on two trees)** cannot see it. The walk's draw loop differed by +1.1 ms in one
+pair and by -1.0 ms in the swapped pair, so the noise is far bigger than the change.
+
+**The A/B inside one run** (`SOTC_SP4_CLIP_AB=1`) alternates helper on / off walk by walk. Two runs at once, R1 forest, Vita3K
+222, 16 200 walks each:
+
+| run | group pass, helper on | group pass, helper off | rest of the walk, on / off |
+|---|---|---|---|
+| abw1 | 829.3 us | 839.7 us | 4 354.7 / 4 353.8 us |
+| abw2 | 818.3 us | 843.6 us | 4 134.8 / 4 140.4 us |
+
+The group pass is **10-25 us faster a walk (1-3 %)**. The rest of the walk is the same, so the helper does not slow the
+draw loop. 32-35 % of the clips were taken in those runs (no entry for the rest: the helper was behind). In the runs without
+the sampler or the A/B, 75-82 % were taken.
+
+The first version searched the stale entries and cost the game thread more in `take` (0.33 % of the sampler's game thread,
+against 0.23 % with the link-number lookup). The sampler run at 37 % taken showed no net gain.
+
+**Console ESTIMATE (labelled; not measured on the console): -0.02 to -0.08 ms a frame on the game thread.** The low end is
+Vita3K's measured 10-25 us a walk at about 1.1 walks a frame. The high end assumes core 3 to itself and the 75-82 % take
+rate. This is far below the first paper estimate (0.15-0.3 ms from t3::clip's 0.85 % sampler share). The group pass is only
+~0.85 ms on Vita3K, and per object `t3::clip` is a few microseconds against ~1 us for the take's checks. **It is a small
+step, not a milestone.** Its value is the mechanism: an exact, proven way to move pure per-object work off the game thread
+in the walk. Kept on by default as the brief asks; `SOTC_SP4_CLIP=0` turns it off. A console A/B decides whether it stays.
 
 ## 4. What was looked at and not changed
 
@@ -145,6 +165,36 @@ change in this layer gives milliseconds.
   and was not proven in this round.
 - **CHAR104** (the characters' geometry on the worker): off on the Vita since it lost 3.5 ms on the console.
 
-## 5. pc2
+## 5. pc2: the round's build
 
-pc2 = pc1 + this round (133e2edb). Gates, grab, Load Game, boss Valus kill and save / Load Game: section 6.
+pc2 (`build/agent-scratch/sp4-kit/pc2.vpk`) is pc1 plus this round, built at 2e5d225a:
+
+- vpk 792ba3a7dd50828290576f7e3990da22, elf cdb404a9836e9709a3f03517720703d2, eboot c2db7efd7bb34eda8634ef79bca80538.
+- Gates: 0 errors, 0 overlap, 0 NEON sp-relative, RELA off, room 0001e000, art 13 of 13 equal to mg11.vpk.
+- Tree at 2e5d225a: nb_check 0 faults, co1_reach 0 wrong, nb11_retire 0 paths, gb1_reach 0 reached, returned 201 OK / 0 BAD,
+  hot order 0 stale. The grand marker total is 295 435, against pc1's 295 412: +23, the helper's gather reads of the guest
+  view.
+- Vita3K (sound on), all with the helper on:
+  - Load Game boot OK (bl3 1218 -> 2718 -> 3078, unh 0);
+  - fresh R1 wall grab HELD (337 world lines after 2090, farthest 10.6);
+  - boss Valus killed and Wander carried to the shrine (goal at t=330 s, unh 0);
+  - save at the prompt ("[mc2] slot 1: saved"), then Load Game from that card OK (bl3 1338 -> 3678 -> 4158);
+  - heap gate OK on all three runs, fcheck 0.
+
+  The shots were looked at: shrine, wall grab, Valus falling, shrine after the kill, Load Game at the shrine.
+
+## 6. Switches
+
+| switch | default | what |
+|---|---|---|
+| `SOTC_SP4_CLIP` | on (`=0` off, std::getenv) | the group pass's clips made ahead on a helper core |
+| `SOTC_SP4_CLIP_CHECK` | off (dev) | every taken clip also made on the game thread and compared |
+| `SOTC_SP4_CLIP_AB` | off (dev) | the walks alternate helper on / off, both arms timed in one run |
+| `SOTC_SP4_STATS` | 0 (compile time) | the script bodies' census (tools/sp4kit/statsbuild.sh) |
+
+## 7. Next
+
+The script time is spread over many bodies and callees. The display script (6.4 ms Vita3K) is mostly the draw loop and
+the light pass, which PAR1 found serial. The largest single item on this route is cw1's segment queries (~9 % of the game
+thread, climbing collision). Agro's script (3.2 ms) and Wander's player script (2.0 ms) are the next bodies to profile one
+level down.
