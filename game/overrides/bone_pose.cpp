@@ -11,8 +11,8 @@
 //     vf1..vf4 (the unit matrix moved to t0), v0 -1 when the root has no sibling. False (the caller's own pose): pose82
 //     off, the motion switch off, no quaternions, the quaternion stack's top outside 0..0x3f, a skeleton deeper than 96 or
 //     wider than 512 bones, a range outside main RAM or unaligned.
-//   boneProducts (ExecCharaGeometry's skinning matrices): out[i] = a[i] x b[i]. False: a range outside main RAM, a count
-//     outside 1..1024, out overlapping a or b.
+//   (boneProducts, ExecCharaGeometry's skinning matrices: deleted in round NB50, its only caller decomp_charageo.cpp is gone;
+//     x1_charageo.cpp has its own.)
 //   clothMesh (manager_sub_01137F78's two loops, cloth_mesh / decomp_cloth calls it): each grid point's normal (row step x
 //     column step, w 0) into its row's normals, then the position and the unit normal into the mesh's vertices (+0xb0 /
 //     +0xc0); vf7 and Q as the loop leaves them. False: fewer than 2 or more than 256 rows or columns, a range outside main
@@ -192,36 +192,6 @@ namespace pose82
         sotc_decomp::returnTo(c);
         return true;
     }
-
-    // a x b, the 4x4 column-major product, b's columns one at a time
-    inline float32x4_t mulCol(const float32x4_t *a, float32x4_t c)
-    {
-        float32x4_t v = vmulq_lane_f32(a[0], vget_low_f32(c), 0);
-        v = vmlaq_lane_f32(v, a[1], vget_low_f32(c), 1);
-        v = vmlaq_lane_f32(v, a[2], vget_high_f32(c), 0);
-        return vmlaq_lane_f32(v, a[3], vget_high_f32(c), 1);
-    }
-
-    bool boneProducts(uint8_t *block, uint32_t out, uint32_t a, uint32_t b, int count)
-    {
-        const Block g{block};
-        const uint32_t bytes = static_cast<uint32_t>(count) * 0x40u;
-        if (count <= 0 || count > 1024 || !inRam(out, bytes) || !inRam(a, bytes) || !inRam(b, bytes))
-            return false;
-        auto overlaps = [bytes](uint32_t x, uint32_t y) { return x < y + bytes && y < x + bytes; };
-        if (overlaps(out, a) || overlaps(out, b))
-            return false;
-        const float *pa = g.p<const float>(a), *pb = g.p<const float>(b);
-        float *po = g.p<float>(out);
-        for (int i = 0; i < count; ++i, pa += 16, pb += 16, po += 16)
-        {
-            const float32x4_t r[4] = {vld1q_f32(pa), vld1q_f32(pa + 4), vld1q_f32(pa + 8), vld1q_f32(pa + 12)};
-            for (int k = 0; k < 4; ++k)
-                vst1q_f32(po + 4 * k, mulCol(r, vld1q_f32(pb + 4 * k)));
-        }
-        return true;
-    }
-
     // ---- manager_sub_01137F78's two loops ----
     struct ClothRow // 0x18 bytes
     {

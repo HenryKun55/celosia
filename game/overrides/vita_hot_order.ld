@@ -166,7 +166,6 @@
   *(.text._ZN12_GLOBAL__N_18Renderer6quad_tERKNS_6TargetEiNS0_9QuadBlendEPKfS6_S6_b.constprop.0 .text.hot._ZN12_GLOBAL__N_18Renderer6quad_tERKNS_6TargetEiNS0_9QuadBlendEPKfS6_S6_b.constprop.0)
   *(.text._ZN11sotc_native12meshDispHookEPhP12R5900ContextP10PS2Runtime .text.hot._ZN11sotc_native12meshDispHookEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN7lift_d138AddCharacterClassOptionNodeSubGeometryEPhP12R5900ContextP10PS2Runtime .text.hot._ZN7lift_d138AddCharacterClassOptionNodeSubGeometryEPhP12R5900ContextP10PS2Runtime)
-  *(.text._ZN6pose8212boneProductsEPhjjji .text.hot._ZN6pose8212boneProductsEPhjjji)
   *(.text._ZN11sotc_native6runJobERNS_7HookJobE .text.hot._ZN11sotc_native6runJobERNS_7HookJobE)
   *(.text._ZN12script_class11checkLetterEPhP12R5900ContextP10PS2Runtime .text.hot._ZN12script_class11checkLetterEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN7char1224quat13axisDirZYCoreEPKh19__simd128_float32_tS3_Rf .text.hot._ZN7char1224quat13axisDirZYCoreEPKh19__simd128_float32_tS3_Rf)
