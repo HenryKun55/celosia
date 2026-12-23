@@ -19,6 +19,7 @@
 #include <mutex>
 #include <thread>
 #if defined(__vita__)
+extern "C" int ps2x_c1_core3(); // ps2_vita_runtime.cpp (round C1): 1 when core 3 is ours
 #include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/threadmgr.h>
 #endif
@@ -404,6 +405,15 @@ namespace t3view
         void loop()
         {
             native_renderer::threads::place(native_renderer::threads::kOffload);
+#if defined(__vita__)
+            // core 3 alone when it is ours (the offload kind's mask also has core 1, where PAR1's prefetch worker spins during the
+            // walk); without core 3 the offload mask as placed (Vita3K: affinity ignored, the helper measured so)
+            if (ps2x_c1_core3() != 0)
+            {
+                const int rc = sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), SCE_KERNEL_CPU_MASK_SYSTEM);
+                std::fprintf(stderr, "[sp4clip] helper on core 3 (rc %d)\n", rc);
+            }
+#endif
             uint32_t done = 0u;
             for (;;)
             {
