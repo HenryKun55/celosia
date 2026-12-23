@@ -185,6 +185,7 @@ namespace t3view
         constexpr uint32_t kLinks = 0x0021B900u; // isys_core::kTable: the links, 0x18 bytes each
         struct Entry
         {
+            uint32_t step; // the walkable link's number in the pass (0: its first)
             uint32_t object;
             uint32_t gen;           // the model table's write count at the copy
             const t3::ModelLod *md; // the entry the copy was made from
@@ -216,7 +217,7 @@ namespace t3view
 #endif
         // the game thread's
         bool g_open = false, g_camChecked = false, g_camSame = false, g_started = false;
-        uint32_t g_pos = 0u;
+        uint32_t g_pos = 0u, g_step = 0u; // the first entry not passed yet; the links the pass has passed
         signed char g_on = -1, g_check = -1;
         uint64_t g_passes = 0, g_taken = 0, g_noEntry = 0, g_differ = 0, g_camDiffer = 0, g_checkDiffer = 0, g_busyPasses = 0;
         std::atomic<uint64_t> g_madeAll{0u}, g_skipped{0u}, g_torn{0u};
@@ -369,6 +370,7 @@ namespace t3view
                     Entry &e = g_e[made];
                     if (gather(rdram, object, e, mdCopy))
                     {
+                        e.step = step;
                         t3::clip(g_camA, g_fpA, mdCopy, e.in, e.out);
                         g_made.store(made + 1u, std::memory_order_release);
                         g_madeAll.fetch_add(1u, std::memory_order_relaxed);
@@ -430,13 +432,14 @@ namespace t3view
             }
             if (!g_camSame)
                 return false;
+            // the entries are in the chain's order: the ones of links already passed dropped, then this link's (its number the
+            // links passed so far; another object there, or a call outside the pass's own clips, finds none)
             const uint32_t made = g_made.load(std::memory_order_acquire);
             uint32_t k = g_pos;
-            const uint32_t end = made < g_pos + 64u ? made : g_pos + 64u;
-            for (; k < end && g_e[k].object != object; ++k)
-            {
-            }
-            if (k >= end)
+            while (k < made && g_e[k].step < g_step)
+                ++k;
+            g_pos = k;
+            if (k >= made || g_e[k].step != g_step || g_e[k].object != object)
             {
                 ++g_noEntry;
                 return false;
@@ -507,6 +510,7 @@ namespace t3view
         g_made.store(0u, std::memory_order_relaxed);
         g_seen.store(0u, std::memory_order_relaxed);
         g_pos = 0u;
+        g_step = 0u;
         g_camChecked = false;
         g_camSame = false;
         g_open = true;
@@ -519,7 +523,11 @@ namespace t3view
         g_wake.notify_one();
         return true;
     }
-    void aheadSeen(uint32_t links) { ahead::g_seen.store(links, std::memory_order_relaxed); }
+    void aheadSeen(uint32_t links)
+    {
+        ahead::g_step = links;
+        ahead::g_seen.store(links, std::memory_order_relaxed);
+    }
     void aheadEnd()
     {
         using namespace ahead;
