@@ -496,7 +496,7 @@ namespace sotc_decomp
         kSkin101,     // round 101: ClipCollisionDirectCallBack's skinned surfaces: the segment's matrix clamped once, the plain rejection in NEON (exact; decomp_collision)
         kLeaf101,     // round 101: the leaf's two matrices clamped once and kept between leaves while no guest code runs (exact; decomp_collision)
         kObj101,      // round 101: ClipCollisionDirectCallBack's objects, parts and surfaces: the segment's matrix clamped once while no guest code runs (exact; decomp_collision)
-        kSw102,       // round 102: the sub-threads' register frames saved / loaded by inline 16-byte copies, the frame checks inlined (exact; decomp_subthread)
+        kSw102,       // round 102: the sub-threads' register frames saved / loaded by inline 16-byte copies, the frame checks inlined (exact; decomp_subthread); since NB53 always (no reader)
         kSolid103,    // round 103: the solid models' draw without the PS2's VU1 matrix blocks no native code reads (decomp_walk)
         kGrp106,      // round 106: the frame start's group fix-up (013448C0) with its pure leaf calls inline (exact; group_fix.cpp)
         kAi106,       // round 106: the small animals' leader search (013E1520) and helpers as A9 code (exact; decomp_ai106)
@@ -507,9 +507,9 @@ namespace sotc_decomp
         kObj125,      // round 125: ClipCollisionDirectCallBack's object / part loop in host locals and plain floats (port, not exact; decomp_collision)
         kScroll127,   // round 127: the model hooks' texture scroll row addresses kept across frames per plan, checked by their chains (exact; sotc_native)
         kGeo126,      // round 126: the geometry pointers' position / quaternion getters and their quaternion helpers as host code (port; decomp_cam126)
-        kPf134,       // round 134: cache lines asked for ahead (PLD) where the console waits on memory: the sub-threads' register frames, the segment tests' next objects (exact; decomp_subthread, decomp_collision)
+        kPf134,       // round 134: cache lines asked for ahead (PLD) where the console waits on memory: the segment tests' next objects (exact; decomp_collision; the sub-threads' frames since NB53 always)
         kPf135,       // round 135: cache lines asked for ahead in the finder leaf's boundary scan (the next surfaces' records and flags) and obj125's part loop (the next part's record and matrix) (exact; decomp_collision)
-        kSub139,      // round 139: the sub-threads' register frames keep only the registers that live across the switch (the ABI's callee-saved, v0's lo1, the waker's a0-a3) (port; decomp_subthread)
+        kSub139,      // round 139: the sub-threads' register frames keep only the registers that live across the switch (the ABI's callee-saved, v0's lo1, the waker's a0-a3) (port; decomp_subthread); since NB53 always (no reader)
         kRnd139, // round 139: iosGetRandom's VU0 R steps in a host register (exact; decomp_r139)
         kGc139, // round 139: the garbage pass's blocks with nothing to move walked in host locals (exact; decomp_gctick)
         kSort140,  // round 140: the display walk's sort lists cleared / scanned as host words (exact; decomp_walk); since NB49 always (no reader)
@@ -784,7 +784,6 @@ namespace sotc_decomp
     inline bool skin101On() { return switchOn(kSkin101); }
     inline bool obj101On() { return switchOn(kObj101); }
     inline bool leaf101On() { return switchOn(kLeaf101); }
-    inline bool sw102On() { return switchOn(kSw102); }
     inline bool solid103On() { return switchOn(kSolid103); }
     inline bool grp106On() { return switchOn(kGrp106); }
     inline bool ai106On() { return switchOn(kAi106); }
@@ -796,7 +795,7 @@ namespace sotc_decomp
     inline bool pf141On() { return switchOn(kPf141); } // round 141
     inline bool pfc141On() { return switchOn(kPfc141); } // round 141
     inline bool rnd139On() { return switchOn(kRnd139); } // round 139
-    inline bool sub139On() { return switchOn(kSub139); } // round 139 (decomp_subthread)
+    // (Round NB53: sw102On() / sub139On() gone, decomp_subthread.cpp their only reader: always on; SOTC_SW102=0 / SOTC_SUB139=0 change nothing.)
     // (Round F1: round 91's particle step on the worker, ptcl91 / SOTC_PTCL91, deleted: the console measured it slower.)
     // Round 95 (SOTC_JOIN95, default on; only with ptcl91): the job also runs
     // the particle geodisps' clip (their class's update, clip_particle_geodisp)
