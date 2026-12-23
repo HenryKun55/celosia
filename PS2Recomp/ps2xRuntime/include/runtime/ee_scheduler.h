@@ -447,6 +447,22 @@ public:
         result = id;
         return true;
     }
+    // Round SP1 (docs/sp1.md): WaitSema with a thread running in this rdram, `ctx` its active context and the count above 0:
+    // the count taken (v0 = the id, set by the caller), as waitSemaphore does then, without the syscall's binding call (nothing
+    // to do while a thread runs) or the debug snapshot's publish (made at the next one); false: the full syscall (no such
+    // semaphore, a count of 0: the thread blocks, no thread, another context).
+    bool waitSemaphoreFast(int id, const uint8_t *rdram, const R5900Context *ctx) noexcept
+    {
+        if (m_currentThreadId == 0 || m_rdram != rdram)
+            return false;
+        EeSemaphore *object = semaphoreLookup139(id);
+        if (!object || object->count == 0)
+            return false;
+        if (currentContextFast() != ctx)
+            return false;
+        --object->count;
+        return true;
+    }
     // GetThreadId with a thread running in this rdram (the syscall's binding does nothing then); -1: the full call.
     int currentThreadIdFast(const uint8_t *rdram) const noexcept { return (m_currentThreadId != 0 && m_rdram == rdram) ? m_currentThreadId : -1; }
     int pollSemaphore(int id);

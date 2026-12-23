@@ -21,6 +21,7 @@
 // SOTC_DECOMP_SKIP=SignalSema) leaves the stub in the table.
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
+#include "sp1_stats.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ee_scheduler.h"
@@ -106,6 +107,27 @@ namespace decomp_sema
         g_pollStub(rdram, ctx, runtime);
     }
 
+    // Round SP1 (docs/sp1.md; SOTC_SP1=0 leaves the stub): WaitSema (0x107020), called by the isys group / object locks
+    // (isysGroupForFirst / ForExit's lock, ~130 a world frame) through the table. Its stub: ctx->pc = ra, the binding call, the
+    // scheduler's map lookup, the snapshot publish. With a thread running in this rdram, ctx its active context and the count
+    // above 0 (the lock free: always, the game thread being its only taker in a frame): the count taken, v0 = the id, back to
+    // ra (what waitSemaphore does then; the full path writes v0 into the running thread's active context: ctx, checked).
+    constexpr uint32_t kWaitSema = 0x00107020u;
+    PS2Runtime::RecompiledFunction g_waitStub = nullptr;
+    void waitSemaNative(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const int32_t id = GPR_S32(ctx, 4);
+        if (__builtin_expect(runtime->eeScheduler().waitSemaphoreFast(id, rdram, ctx), 1))
+        {
+            ctx->pc = GPR_U32(ctx, 31);
+            setReturnS32(ctx, id);
+            SP1_COUNT(kWaitFast);
+            return;
+        }
+        SP1_COUNT(kWaitFull);
+        g_waitStub(rdram, ctx, runtime);
+    }
+
     // Round A6 (typed_a6_ext.h, a6x::getThreadId): getThreadIdNative's v0 without a guest context, for a typed caller that
     // calls it while the slot holds getThreadIdNative. The fast path as the native takes it; else the table's stub
     // (ctx->pc = ra, ps2_syscalls::GetThreadId): the syscall reads no register and writes only v0; the context it binds is
@@ -146,6 +168,13 @@ namespace sotc_decomp
             runtime.registerFunction(decomp_sema::kGetThreadId, decomp_sema::getThreadIdNative);
             decomp_sema::g_pollStub = runtime.lookupFunction(decomp_sema::kPollSema);
             runtime.registerFunction(decomp_sema::kPollSema, decomp_sema::pollSemaNative);
+        }
+        // Round SP1 (SOTC_SP1=0: the stub, with the map of sleeping sub-threads in decomp_subthread.cpp).
+        const char *sp1 = std::getenv("SOTC_SP1");
+        if (!(sp1 && sp1[0] == '0') && runtime.hasFunction(decomp_sema::kWaitSema))
+        {
+            decomp_sema::g_waitStub = runtime.lookupFunction(decomp_sema::kWaitSema);
+            runtime.registerFunction(decomp_sema::kWaitSema, decomp_sema::waitSemaNative);
         }
     }
 
