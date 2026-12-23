@@ -812,13 +812,13 @@ void manager_sub_0107B2C8(uint32_t sp)
     at<un64>(fr) = at<un64>(g::a_0118feb8);
     at<un32>(fr + 8) = n6;
     at<int8_t>(fr + 12) = n7;
-    float xd{}, x1{};
+    float x1{};
     if (n5 == 0)
     {
         tick(8);
         const int32_t n8 = getDrawScreenWidth();
         tick(8);
-        iosSPrintf(fr + 16, g::a_0118fef0, sx64(fr), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), fr, xd);
+        iosSPrintf(n8, fr + 16, g::a_0118fef0, sx64(fr), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), fr);
         x1 = (float)n2 + (float)n8 * 0.13f;
     }
     else
@@ -826,12 +826,13 @@ void manager_sub_0107B2C8(uint32_t sp)
         tick(8);
         const int32_t n9 = getDrawScreenWidth();
         tick(8);
-        iosSPrintf(fr + 16, g::a_0118fec8, sx64(fr), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), fr, xd);
+        iosSPrintf(n9, fr + 16, g::a_0118fec8, sx64(fr), sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), fr);
         x1 = (float)n2 + (float)n9 * 0.16f;
     }
     tick(8);
     kColor(0, 1.0f, 0.39999998f, 0.39999998f, 1.0f);
     uint32_t nd{};
+    float xd{};
     slot::kPrintf(toint(x1), toint((float)toint((float)(0 - n3) * 0.5f) + (float)n4 * 0.45f), g::a_0118ff20, sx64(fr + 16), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x107b46cu);
     tick(8);
     kColor(0, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -3546,7 +3547,7 @@ void GAMEUTIL_add_local_offset_root_position(gptr<S2686> p1, int32_t n1, float x
 }
 
 // GAMEUTIL_get_node_posi_by_id (0x107f720)
-int32_t GAMEUTIL_get_node_posi_by_id(gptr<S2687> p1, int32_t n1, int32_t n2, uint32_t sp)
+int32_t GAMEUTIL_get_node_posi_by_id(gptr<S2687> p1, int32_t n1, int32_t n2, float x1, uint32_t sp)
 {
     const slot::Vu vu = slot::vufile();
     uint64_t w1 = static_cast<uint64_t>(vu.hget(2));
@@ -3560,7 +3561,7 @@ int32_t GAMEUTIL_get_node_posi_by_id(gptr<S2687> p1, int32_t n1, int32_t n2, uin
     }
     if (n2 != -1)
     {
-        GetMotionNodePos(p1, n1, n2, 1, fr);
+        GetMotionNodePos(p1, n1, n2, 1, x1, fr);
         w1 = vu.hget(2);
     }
     else
@@ -4120,7 +4121,7 @@ float GAMEUTIL_convert_from_cos_to_linear_ratio(float x1, uint32_t sp)
 }
 
 // GAMEUTIL_act_axis_rot_root_quaternion (0x10800d0)
-int32_t GAMEUTIL_act_axis_rot_root_quaternion(int32_t n1, gptr<S2736> p1, float x1, uint32_t sp)
+uint64_t GAMEUTIL_act_axis_rot_root_quaternion(int32_t n1, gptr<S2736> p1, float x1, uint32_t sp)
 {
     const uint32_t fr = sp - 80;
     uint32_t nd{};
@@ -4140,8 +4141,8 @@ int32_t GAMEUTIL_act_axis_rot_root_quaternion(int32_t n1, gptr<S2736> p1, float 
     at<float>(fr + 20) = vuadd(vuadd(vumul(x7, x5), vumul(x3, x9)), vusub(vumul(x8, x2), vumul(x4, x6)));
     at<float>(fr + 24) = vuadd(vuadd(vumul(x8, x5), vumul(x4, x9)), vusub(vumul(x6, x3), vumul(x2, x7)));
     at<float>(fr + 28) = vusub(vumul(x5, x9), vuadd(vuadd(vumul(x2, x6), vumul(x3, x7)), vumul(x4, x8)));
-    const int32_t n2 = manager_sub_01082B58(n1, fr + 16, fr);
-    return n2;
+    const uint64_t w1 = manager_sub_01082B58(n1, fr + 16, fr);
+    return w1;
 }
 
 // GAMEUTIL_act_axis_rot_root_quaternion_abs (0x10801a8)
@@ -5062,44 +5063,44 @@ float GAMEUTIL_get_direction_by_yaw_pitch(gptr<S1105> p1, float x1, float x2, ui
     vu.set(21, x5);
     vu.set(22, x6);
     vu.set(23, x7);
-    slot::SetQuaternionByAxisRotateVWithNoRegularize(fr + 144, (int16_t)toint(fdiv(xmul(x2, 32768.0f), 3.1415925f)), fr + 128, fr, xd, nd, 0x10815d4u);
-    const float x12 = vx::add(0.0f, 1.0f);
+    float x12{};
+    slot::SetQuaternionByAxisRotateVWithNoRegularize(fr + 144, (int16_t)toint(fdiv(xmul(x2, 32768.0f), 3.1415925f)), fr + 128, fr, x12, nd, 0x10815d4u);
     const float x13 = vx::add(0.0f, 1.0f);
     const float x14 = vx::add(0.0f, 1.0f);
-    const float x15 = at<float>(fr + 156);
-    const float x16 = vx::mul(at<float>(fr + 148), x14);
-    const float x17 = vx::mul(at<float>(fr + 152), x12);
-    const float x18 = vx::mul(at<float>(fr + 144), x13);
-    const float x19 = vx::add(x16, vx::mul(0.0f, 0.0f));
+    const float x15 = vx::add(0.0f, 1.0f);
+    const float x16 = at<float>(fr + 156);
+    const float x17 = vx::mul(at<float>(fr + 148), x15);
+    const float x18 = vx::mul(at<float>(fr + 152), x13);
+    const float x19 = vx::mul(at<float>(fr + 144), x14);
     const float x20 = vx::add(x17, vx::mul(0.0f, 0.0f));
     const float x21 = vx::add(x18, vx::mul(0.0f, 0.0f));
-    const float x22 = vx::add(x16, vx::mul(x19, x12));
+    const float x22 = vx::add(x19, vx::mul(0.0f, 0.0f));
     const float x23 = vx::add(x17, vx::mul(x20, x13));
     const float x24 = vx::add(x18, vx::mul(x21, x14));
-    const float x25 = vx::mul(x19, x22);
+    const float x25 = vx::add(x19, vx::mul(x22, x15));
     const float x26 = vx::mul(x20, x23);
     const float x27 = vx::mul(x21, x24);
-    const float x28 = vx::mul(x20, x24);
-    const float x29 = vx::mul(x21, x22);
-    const float x30 = vx::mul(x19, x23);
-    at<float>(fr) = vx::sub(x12, vx::add(vx::mul(x26, x14), vx::mul(x25, x12)));
-    at<float>(fr + 4) = vx::sub(x29, vx::mul(x23, x15));
-    at<float>(fr + 8) = vx::add(vx::mul(vx::add(x28, vx::mul(x22, x15)), x13), vx::mul(0.0f, 0.0f));
+    const float x28 = vx::mul(x22, x25);
+    const float x29 = vx::mul(x21, x25);
+    const float x30 = vx::mul(x22, x23);
+    const float x31 = vx::mul(x20, x24);
+    at<float>(fr) = vx::sub(x13, vx::add(vx::mul(x27, x15), vx::mul(x26, x13)));
+    at<float>(fr + 4) = vx::sub(x30, vx::mul(x24, x16));
+    at<float>(fr + 8) = vx::add(vx::mul(vx::add(x29, vx::mul(x23, x16)), x14), vx::mul(0.0f, 0.0f));
     at<float>(fr + 12) = 0.0f;
-    at<float>(fr + 16) = vx::add(vx::mul(vx::add(x29, vx::mul(x23, x15)), x14), vx::mul(0.0f, 0.0f));
-    at<float>(fr + 20) = vx::sub(x13, vx::add(vx::mul(x27, x12), vx::mul(x26, x13)));
-    at<float>(fr + 24) = vx::sub(x30, vx::mul(x24, x15));
+    at<float>(fr + 16) = vx::add(vx::mul(vx::add(x30, vx::mul(x24, x16)), x15), vx::mul(0.0f, 0.0f));
+    at<float>(fr + 20) = vx::sub(x14, vx::add(vx::mul(x28, x13), vx::mul(x27, x14)));
+    at<float>(fr + 24) = vx::sub(x31, vx::mul(x25, x16));
     at<float>(fr + 28) = 0.0f;
-    at<float>(fr + 32) = vx::sub(x28, vx::mul(x22, x15));
-    at<float>(fr + 36) = vx::add(vx::mul(vx::add(x30, vx::mul(x24, x15)), x12), vx::mul(0.0f, 0.0f));
-    at<float>(fr + 40) = vx::sub(x14, vx::add(vx::mul(x25, x13), vx::mul(x27, x14)));
+    at<float>(fr + 32) = vx::sub(x29, vx::mul(x23, x16));
+    at<float>(fr + 36) = vx::add(vx::mul(vx::add(x31, vx::mul(x25, x16)), x13), vx::mul(0.0f, 0.0f));
+    at<float>(fr + 40) = vx::sub(x15, vx::add(vx::mul(x26, x14), vx::mul(x28, x15)));
     at<float>(fr + 44) = 0.0f;
-    vu.set(41, x23);
-    vu.set(42, x24);
-    float x31{};
-    slot::iosApplyRotMatrix(p1, fr, p1, x31, nd, 0x108165cu);
+    vu.set(41, x24);
+    vu.set(42, x25);
+    slot::iosApplyRotMatrix(p1, fr, p1, xd, nd, 0x108165cu);
     vu.set(31, x11);
-    return x31;
+    return x12;
 }
 
 // GAMEUTIL_get_yaw_by_direction (0x1081678)
@@ -5415,7 +5416,7 @@ void lift_d1::GAMEUTIL_get_offset_position_by_option_space(uint8_t *, R5900Conte
 void GAMEUTIL_get_offset_position_by_option_space_0x107f448(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_offset_position_by_option_space(m, c, r); }
 void lift_d1::GAMEUTIL_add_local_offset_root_position(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107f5a8u); nb::GAMEUTIL_add_local_offset_root_position(e.i(4), e.i(5), e.f(12), e.f(13), e.f(14), e.i(29)); }
 void GAMEUTIL_add_local_offset_root_position_0x107f5a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_add_local_offset_root_position(m, c, r); }
-void lift_d1::GAMEUTIL_get_node_posi_by_id(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107f720u); e.si(2, nb::GAMEUTIL_get_node_posi_by_id(e.i(4), e.i(5), e.i(6), e.i(29))); }
+void lift_d1::GAMEUTIL_get_node_posi_by_id(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107f720u); e.si(2, nb::GAMEUTIL_get_node_posi_by_id(e.i(4), e.i(5), e.i(6), e.f(0), e.i(29))); }
 void GAMEUTIL_get_node_posi_by_id_0x107f720(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_node_posi_by_id(m, c, r); }
 void lift_d1::GAMEUTIL_get_node_quaternion_posi_by_id(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x107f788u); e.si(2, nb::GAMEUTIL_get_node_quaternion_posi_by_id(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
 void GAMEUTIL_get_node_quaternion_posi_by_id_0x107f788(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_node_quaternion_posi_by_id(m, c, r); }
@@ -5455,7 +5456,7 @@ void lift_d1::GAMEUTIL_get_except_axis_vector(uint8_t *, R5900Context *c, PS2Run
 void GAMEUTIL_get_except_axis_vector_0x1080078(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_get_except_axis_vector(m, c, r); }
 void lift_d1::GAMEUTIL_convert_from_cos_to_linear_ratio(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1080090u); e.sf(0, nb::GAMEUTIL_convert_from_cos_to_linear_ratio(e.f(12), e.i(29))); }
 void GAMEUTIL_convert_from_cos_to_linear_ratio_0x1080090(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_convert_from_cos_to_linear_ratio(m, c, r); }
-void GAMEUTIL_act_axis_rot_root_quaternion_0x10800d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10800d0u); e.si(2, nb::GAMEUTIL_act_axis_rot_root_quaternion(e.i(4), e.i(5), e.f(12), e.i(29))); }
+void GAMEUTIL_act_axis_rot_root_quaternion_0x10800d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10800d0u); e.sl(2, nb::GAMEUTIL_act_axis_rot_root_quaternion(e.i(4), e.i(5), e.f(12), e.i(29))); }
 void lift_d1::GAMEUTIL_act_axis_rot_root_quaternion_abs(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10801a8u); nb::GAMEUTIL_act_axis_rot_root_quaternion_abs(e.i(4), e.i(5), e.f(12), e.i(29)); }
 void GAMEUTIL_act_axis_rot_root_quaternion_abs_0x10801a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::GAMEUTIL_act_axis_rot_root_quaternion_abs(m, c, r); }
 void lift_d1::GAMEUTIL_is_between_value(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1080290u); e.si(2, nb::GAMEUTIL_is_between_value(e.i(4), e.f(12), e.f(13), e.f(14))); }

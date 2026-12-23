@@ -366,6 +366,8 @@ def main():
             s.append('return u.c->f[%d];' % (outs[0] - A.F) if outs[0] >= A.F else 'return GPR_U64(u.c, %d);' % outs[0])
         h.append('%s %s(%s) { %s }' % (r, n, ', '.join(ps + ['uint32_t ra']), ' '.join(s)))
     h.append('uint32_t reg(int r) { g_injRegRead |= 1ull << r; return GPR_U32(g_utCtx, r); } float freg(int r) { g_injFRegRead |= 1u << r; return g_utCtx->f[r]; }  // (round ZL9: the pass-through registers of a slot::dyn call)')
+    h.append('void sreg(int r, uint32_t v) { SET_GPR_U64(g_utCtx, r, (uint64_t)(int64_t)(int32_t)v); } void sregl(int r, uint64_t v) { SET_GPR_U64(g_utCtx, r, v); } '
+             'void sfreg(int r, float v) { g_utCtx->f[r] = v; }  // (round ZL13: as nb_rt.cpp)')
     h.append('Vu vufile() { return {reinterpret_cast<float *>(&g_utCtx->vu0_vf[0]), reinterpret_cast<float *>(&g_utCtx->vu0_acc), &g_utCtx->vu0_q, reinterpret_cast<char *>(&g_utCtx->r[0])}; }  // (round NB6; NB8: the GPRs)')
     if DYN:
         # (round ZL7: slot::dyn as nb_rt.cpp's: the arguments in a0-a3 / t0-t3 / f12-f19, t9 the target, through the target's body as the

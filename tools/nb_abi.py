@@ -1048,6 +1048,8 @@ def analyse(P, extra_results=(), hosts=(), log=None, seeds=True):
         work = nxt
     for f in fns.values():
         f.WIN = 0  # weak inputs: an unknown callee's possible arguments (they do not outlive an earlier call)
+        f.PIN, f.CALLIVE = 0, {}  # (round ZL13: passthru() below)
+        f.MAYS, f.MUSTS = f.MAY, 0
     if not CSMAY:  # (the order before NB6: the switch's interface given after MUST / MAY)
         for a in CONTEXT_SWITCH:
             fns[a].bad = 'context switch'
@@ -1135,9 +1137,115 @@ def analyse(P, extra_results=(), hosts=(), log=None, seeds=True):
                 m = f.MUST & RESULTS
                 if m and m != RESULTS:
                     f.OUT &= ~(RESULTS & ~m)
+    passthru(P, good, steps, savedmask, users, callee)
     if log:
         log('nb_abi: %d functions, %d not analysed, %d rounds, %d taken addresses' % (len(fns), len(fns) - len(good), rounds, len(taken)))
     return P
+
+
+# Round ZL13 (docs/decomp_zl13.md): the registers a call may leave as the caller had them. MUST above takes a runtime stub (host code: its MIPS
+# is not read) as writing every scratch register on every path, and so does every function that calls one on all its paths: iosSPrintf's
+# f0 (vsprintf is a stub). That is right for MAY and for the interfaces, but a native that hands its caller a result a slot call left as it
+# was then never put its own value of it in the register file: GetStageContext loads f0, calls iosSPrintf, returns f0; its native returned
+# what the register file held. These sets are only for that rule (nb_ssa.py passpre / keeps); IN, OUT, MAY and MUST are unchanged.
+#   MUSTS(F)  written on every path to a return, a runtime stub or an unknown callee writing nothing (sound: never more than is written)
+#   MAYS(F)   may be written, a runtime stub writing no FPU register unless it is one of LibC.cpp's math stubs (STUBF: they set f0)
+#   PIN(F)    registers live at the entry with OUT live at the returns, beyond IN: a value the function hands on through a call that may
+#             leave it (calls take MUSTS here); CALLIVE(F)[block]: what is live after the call that ends that block, the same way
+STUBF = {'sqrt', 'sin', 'cos', '__kernel_sin', '__kernel_cos', 'atan2', 'atan', 'exp', 'log', 'ceil', 'floor', 'pow', 'tan', 'asin', 'acos', 'fabs',
+         'fmod', 'ldexp', 'frexp', 'modf', 'log10', 'sinh', 'cosh', 'tanh', '__ieee754_rem_pio2', 'rem_pio2', '__kernel_sinf', '__kernel_cosf'}
+FPUREGS = bit(*range(F, F + 32))
+
+
+def stubf(name):
+    n = (name or '').replace('ps2_', '')
+    return n in STUBF or n.rstrip('f') in STUBF
+
+
+def passthru(P, good, steps, savedmask, users, callee):
+    fns = P.fns
+    for f in fns.values():
+        if f.bad:
+            f.MUSTS = 0
+            f.MAYS = f.MAY & ~FPUREGS if f.bad == 'host stub' and not stubf(f.name) else f.MAY
+        else:
+            f.MAYS, f.MUSTS = 0, ALL
+    work = {f.addr for f in good}
+    while work:  # (nb_abi.analyse's MAY / MUST loop, on these sets)
+        nxt = set()
+        for a in work:
+            f = fns[a]
+            may, must = {f.addr: 0}, {f.addr: 0}
+            wl = [f.addr]
+            rmay, rmust = 0, ALL
+            while wl:
+                b = wl.pop()
+                U, D = steps[a][b]
+                m, n = may[b] | D, must[b] | D
+                term = f.blocks[b][2]
+                if term[0] in ('call', 'tail'):
+                    c = callee(term[2])
+                    if c is None:
+                        m |= SCRATCH
+                    else:
+                        m |= c.MAYS | bit(31)
+                        n |= c.MUSTS | bit(31)
+                elif term[0] == 'icall':
+                    m |= SCRATCH
+                if term[0] in ('ret', 'tail'):
+                    rmay |= m
+                    rmust &= n
+                for s in f.blocks[b][1]:
+                    om, on = may.get(s), must.get(s)
+                    nm = m | (om or 0)
+                    nn = n if on is None else n & on
+                    if nm != om or nn != on:
+                        may[s], must[s] = nm, nn
+                        wl.append(s)
+            sv = savedmask[a] | bit(29)
+            rmay &= ~sv
+            rmust &= ~sv
+            if (rmay, rmust) != (f.MAYS, f.MUSTS):
+                f.MAYS, f.MUSTS = rmay, rmust
+                nxt |= users.get(a, set())
+        work = nxt
+    for f in good:  # (one backward pass a function: OUT is final, calls take MUSTS)
+        live = {b: 0 for b in f.order}
+        cl = {}
+        chg = True
+        while chg:
+            chg = False
+            for b in reversed(f.order):
+                U, D = steps[f.addr][b]
+                term = f.blocks[b][2]
+                x = 0
+                for s in f.blocks[b][1]:
+                    x |= live[s]
+                if term[0] == 'ret':
+                    x = f.OUT | bit(31)
+                if term[0] in ('call', 'tail', 'noret'):
+                    c = callee(term[2])
+                    if term[0] == 'tail':
+                        x = f.OUT | bit(31)
+                    elif term[0] == 'noret':
+                        x = 0
+                    cl[b] = x
+                    if c is not None:
+                        if term[0] == 'call':
+                            x &= ~KILL
+                        x = (x & ~(c.MUSTS | (bit(31) if term[0] == 'call' else 0))) | (bit(31) if term[0] == 'tail' else 0)
+                        x |= (c.IN & ~bit(31)) if not (c.bad and not c.known) else BASE
+                    else:
+                        x |= BASE
+                elif term[0] == 'icall':
+                    cl[b] = x
+                    x = (x & ~SCRATCH) | BASE
+                n = U | (x & ~D)
+                if n != live[b]:
+                    live[b] = n
+                    chg = True
+        f.CALLIVE = cl
+        f.PIN = live[f.addr] & ~f.IN & bit(2, 3, *range(F, F + 20))
 
 
 # Round MK1 (docs/mk1_mask.md): the functions that may dereference an address in the scratchpad (0x70000000) at run time. A native reaches

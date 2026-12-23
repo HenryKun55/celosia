@@ -98,6 +98,28 @@ BITOPS = {'and', 'or', 'xor', 'nor'}
 OPS64 = {'add64', 'sub64', 'shl64', 'shr64', 'sar64', 'zx', 'mul64s', 'mul64u'}
 # round ZL5 (ZL5_MMI): MMI ops written as nb::mmi_<name> on 64-bit halves (nb_rt.h)
 MMI5 = os.environ.get('ZL5_MMI', '1') == '1'
+# round ZL13 (docs/decomp_zl13.md): a result register (v0, v1, f0, ...) a call through a slot / dyn may leave as it is goes to the running
+# thread's register file before that call (kept only if what the slot reads back after it is used); a register a known callee never
+# writes (nb_abi.py MAYS) keeps the caller's value over the call. ZL13_PASS=0: the rule before (the slot read back what the register
+# file held; any call left every scratch register undefined)
+PASS = os.environ.get('ZL13_PASS', '1') == '1'
+# (ZL13_KEEPALL=1, the default: the keep rule for every callee, not only slot / dyn calls (a native, a z2 / host copy): without it a value that lives through native calls that
+# never touch it (f0 through spriteSetColor ... in manager_sub_01113D18) became undefined (0) and the real f0 / v0 differed (ZL12's
+# real-BAD). ZL13_KEEPALL=0: only slot / dyn calls. ZL13_PIN=0: a value this function only had at its entry (not an input) is never handed
+# to the slot, no new inputs)
+KEEPALL = os.environ.get('ZL13_KEEPALL', '1') == '1'
+# (ZL13_KEEP=1: a slot callee that never writes the register (MAYS): the caller's value instead of the slot's read-back. Off by default: the
+# read-back stays (the register file holds the caller's value, put there before the call), so no result of a native changes shape)
+KEEP = KEEPALL or os.environ.get('ZL13_KEEP', '0') == '1'
+PINON = os.environ.get('ZL13_PIN', '1') == '1'
+EDGE = os.environ.get('ZL13_EDGE', 'in,out').split(',')  # (round ZL13b: the scope edge rules on, nb_ssa.Builder.edge)
+# (round ZL13b: ZL13_SCOPE: the functions written with the rules above. Unset or 'exact': the ZL12_EXACT list (the proven natives and their
+# native callees: the rules change a native's text, and only those are proven again this round); 'all': every function; else
+# <file>[,<file>...] of hex addresses. A function outside the scope is written as before ZL13 (the slot read back what the register file
+# held); a call into one inside the scope still follows its interface)
+_sc = os.environ.get('ZL13_SCOPE', 'exact')
+SCOPE = None if _sc == 'all' else ({int(l.split()[0], 16) for p in filter(None, os.environ.get('ZL12_EXACT', '').split(',')) for l in open(p) if l.strip() and l[0] != '#'}
+                                   if _sc == 'exact' else {int(l.split()[0], 16) for p in _sc.split(',') for l in open(p) if l.strip() and l[0] != '#'})
 MMI_LANE = {(0x08, 0x00): 'paddw', (0x08, 0x01): 'psubw', (0x08, 0x10): 'paddsw', (0x08, 0x11): 'psubsw', (0x28, 0x02): 'pceqw',
             (0x28, 0x10): 'padduw', (0x28, 0x18): 'paddub', (0x09, 0x13): 'pxor'}
 MMI_LOW = {(0x08, 0x16): 'ilvh', (0x08, 0x1A): 'ilvb'}
@@ -342,7 +364,7 @@ class Builder:
         return v
 
     def param(self, loc):
-        if self.weak and isinstance(loc, int) and not self.f.IN >> loc & 1:
+        if self.weak and isinstance(loc, int) and not (self.f.IN | (getattr(self.f, 'PIN', 0) if self.weak == 'pass' else 0)) >> loc & 1:
             return self.undef(loc_ty(loc))
         if loc == 0 or loc == H:
             return self.const(0)
@@ -1408,6 +1430,69 @@ class Builder:
                 self.write(self.cur, loc, self.undef(loc_ty(loc)))
 
     # ---- calls
+    def passpre(self, c, sg):
+        """round ZL13: before a call through a slot (or slot::dyn), the results it reads back from the running thread's register file that
+        the callee may leave as they are (not in its MUSTS, nb_abi.py: on some path it does not write them; any, for a runtime stub or an
+        unknown callee) get this function's current value there (a 'vfset' kept only if the value read back is used: nb_decomp.py analyse()).
+        The value is what this function holds now: an input (IN, or a pass-through input PIN: nb_abi.py), something it computed, or a
+        result a native callee returned. Skipped: a value the register file holds already (the last slot call's result of that register,
+        an undefined register a slot call left), or none (a register this function never had)."""
+        pend = {}
+        if not self.passon() or getattr(sg, 'kind', '') not in ('slot', 'dyn'):
+            return pend
+        for loc in sg.outs:
+            if not (loc < 32 or A.F <= loc < A.F + 32) or loc in (0, 29, 31):
+                continue
+            if self.keeps(c, loc, sg) and not self.curundef(loc):
+                continue  # (never written: the caller's value stays, call() below)
+            if c is not None and getattr(c, 'MUSTS', 0) >> loc & 1:
+                continue  # (written on every path: nb_abi.py MUSTS, a runtime stub writing nothing)
+            if not getattr(self.f, 'CALLIVE', {}).get(self.cur, A.ALL) >> loc & 1:
+                continue  # (no path after the call reads it before it is written: nb_abi.py CALLIVE)
+            self.weak = 'pass' if PINON else True
+            try:
+                v = self.read(self.cur, loc)
+            finally:
+                self.weak = False
+            if v.op == 'undef':
+                continue
+            if v.op == 'out' and v.loc == loc and v.a and v.a[0].op == 'call' and getattr(v.a[0].k[1], 'kind', '') in ('slot', 'dyn'):
+                continue  # (read back from the register file after the last call, and no call since)
+            pend[loc] = self.new('vfset', [v], loc, None)
+        return pend
+
+    def curundef(self, loc):
+        """round ZL13: this function has no value in loc now (a native callee's leftover): over a slot / dyn call the register file's
+        value stays what it was before the fix (read back), not this function's undefined one"""
+        self.weak = 'pass' if PINON else True
+        try:
+            return self.read(self.cur, loc).op == 'undef'
+        finally:
+            self.weak = False
+
+    def edge(self, t, loc, way):
+        """round ZL13b: this function lies outside ZL13_SCOPE and calls t, a native inside it: 'in': loc is one of t's pass-through inputs
+        (nb_abi.py PIN, not IN); 'out': t never writes loc (MAYS)"""
+        if SCOPE is None or not PASS or self.passon() or not t or way not in EDGE:
+            return False
+        c = self.P.fns.get(self.P.owner(t) or 0)
+        if c is None or c.addr not in SCOPE or not (loc < 32 or A.F <= loc < A.F + 32) or loc in (0, 28, 29, 31):
+            return False
+        if way == 'in':
+            return bool(getattr(c, 'PIN', 0) >> loc & 1) and not c.IN >> loc & 1
+        return KEEP and loc in (2, 3, A.F) and not (getattr(c, 'MAYS', c.MAY) >> loc & 1)  # (results only: v0, v1, f0)
+
+    def passon(self):
+        """round ZL13b: the pass-through rules hold for this function (ZL13_PASS, ZL13_SCOPE)"""
+        return PASS and (SCOPE is None or self.f.addr in SCOPE)
+
+    def keeps(self, c, loc, sg):
+        """round ZL13: a callee that never writes loc (nb_abi.py MAYS: its MIPS, a runtime stub writing no FPU register unless it is one of
+        LibC.cpp's math stubs) leaves the caller's value in it"""
+        if not self.passon() or not KEEP or c is None or not (loc < 32 or A.F <= loc < A.F + 32) or loc in (0, 28, 29, 31):
+            return False
+        return not (getattr(c, 'MAYS', c.MAY) >> loc & 1)
+
     def icall(self, reg):
         """round NB3: jalr reg: a call through the function table at the address the register holds (nb_rt.cpp slot::dyn), with every argument
         register the EE ABI has: the ones this function set or was given; the others 0 (a callee does not read what its caller did not set)"""
@@ -1432,12 +1517,15 @@ class Builder:
             if v.op == 'frame' and i < len(args) - 1:
                 self.escapes.setdefault(v.k, []).append(None)
         self.escapes.setdefault(self.g(29).k if self.g(29).op == 'frame' else 0, []).append(sg.stackargs)
+        pend = self.passpre(None, sg)
         c = self.new('call', args, (0, sg), None)
         for loc in range(A.NLOC):
             if A.SCRATCH >> loc & 1 and loc < A.VQ and not H <= loc < H + 32:
                 if loc in sg.outs:
                     v = self.new('out', [c], sg.outs.index(loc), loc_ty(loc))
                     v.loc = loc
+                    if loc in pend:
+                        pend[loc].x = v
                     self.write(self.cur, loc, v)
                 else:
                     self.write(self.cur, loc, self.undef(loc_ty(loc), getattr(sg, 'kind', '') in ('slot', 'dyn'), loc))
@@ -1496,6 +1584,16 @@ class Builder:
                     v = self.g(29)
                 elif loc >= A.VFL:
                     v = self.const(0)
+                elif getattr(sg, 'kind', '') not in ('slot', 'dyn') and self.edge(t, loc, 'in'):
+                    # (round ZL13b: a pass-through input of a callee inside ZL13_SCOPE, from this function outside it: its own value, or,
+                    # with none, what the register file holds, as before the scope's rule; never a new input of this function)
+                    w0, self.weak = self.weak, True
+                    try:
+                        v = self.read(self.cur, loc)
+                    finally:
+                        self.weak = w0
+                    if v.op == 'undef' and v.k != 'call':
+                        v = self.undef(loc_ty(loc), True, loc)
                 else:
                     v = self.read(self.cur, loc)
                 args.append(v)
@@ -1506,13 +1604,25 @@ class Builder:
                 self.escapes.setdefault(v.k, []).append(sg.extent(i))
         if sg.stackargs or sg.stackargs is None:  # (round NB10: None: what it reads above its entry sp is not known: the whole frame above escapes)
             self.escapes.setdefault(self.g(29).k if self.g(29).op == 'frame' else 0, []).append(sg.stackargs)
+        cf = self.P.fns.get(self.P.owner(t) or 0) if t else None
+        pend = self.passpre(cf, sg)
+        undef0 = {loc: self.curundef(loc) for loc in range(A.NLOC) if A.SCRATCH >> loc & 1 and loc < A.VQ and getattr(sg, 'kind', '') in ('slot', 'dyn') and self.keeps(cf, loc, sg)}
         c = self.new('call', args, (t, sg), None)
         for loc in range(A.NLOC):
             if A.SCRATCH >> loc & 1 and loc < A.VQ and not H <= loc < H + 32:
+                if self.keeps(cf, loc, sg) and (getattr(sg, 'kind', '') in ('slot', 'dyn') and not undef0.get(loc) or KEEPALL and loc not in sg.outs and getattr(sg, 'kind', '') not in ('slot', 'dyn')):
+                    continue  # (round ZL13: the callee never writes it: this function's value stays)
                 if loc in sg.outs:
                     v = self.new('out', [c], sg.outs.index(loc), loc_ty(loc))
                     v.loc = loc
+                    if loc in pend:
+                        pend[loc].x = v
                     self.write(self.cur, loc, v)
+                elif getattr(sg, 'kind', '') not in ('slot', 'dyn') and self.edge(t, loc, 'out'):
+                    # (round ZL13b: a callee inside ZL13_SCOPE that never writes this result register (v0, v1, f0) no longer hands it back
+                    # (its interface lost it): this function outside the scope keeps its own value, as the PS2 does; one it never had is
+                    # its entry value, as a later read makes it)
+                    continue
                 else:
                     self.write(self.cur, loc, self.undef(loc_ty(loc), getattr(sg, 'kind', '') in ('slot', 'dyn'), loc))
         self.vuclobber(t)

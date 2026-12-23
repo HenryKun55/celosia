@@ -144,6 +144,11 @@ namespace nb
     {
         uint32_t reg(int r) { return Ps2GprU32(pf12::ctx(), r); } // (PF12: the remembered register file)
         float freg(int r) { return pf12::ctx()->f[r]; }
+        // round ZL13 (docs/decomp_zl13.md): a result register (v0, v1, f0, ...) set before a call through a slot whose callee may leave it as
+        // it is: what the slot reads back after the call is then the caller's value, as on the PS2
+        void sreg(int r, uint32_t v) { Ps2SetGpr64(pf12::ctx(), r, static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v)))); }
+        void sregl(int r, uint64_t v) { Ps2SetGpr64(pf12::ctx(), r, v); }
+        void sfreg(int r, float v) { pf12::ctx()->f[r] = v; }
         // round NB6: the running thread's VU0 registers as floats (nb_rt.h Vu): vf0-vf31 (32 x 4 lanes in a row), ACC, Q
         Vu vufile()
         {

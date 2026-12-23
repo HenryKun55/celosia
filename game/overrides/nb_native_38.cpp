@@ -4,6 +4,206 @@
 
 namespace nb
 {
+// SCRMinotourCSetFallWeaponFlag (0x13a5a68)
+int32_t SCRMinotourCSetFallWeaponFlag(int32_t n1)
+{
+    return RequestCharacterMotionShiftFunc(n1, g::a_013a5cc8);
+}
+
+// gamecore_sub_013A5A88 (0x13a5a88)
+int32_t gamecore_sub_013A5A88(int32_t n1, uint32_t p1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const int32_t n2 = slot::GetCollisionDBAttributeAdr(n1, fr, xd, nd, 0x13a5a9cu);
+    return (int32_t)((at<uint64_t>(p1 + 8) ^ at<uint64_t>(n2) & at<uint64_t>(p1)) < 1ull);
+}
+
+// SCRConditionMinoCTargetWallChangeChack (0x13a5ac8)
+int32_t SCRConditionMinoCTargetWallChangeChack(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13a5ad8u);
+    return at<int32_t>(p1 + 16888);
+}
+
+// SCRFuncMinoCTargetWallReset (0x13a5ae8)
+uint32_t SCRFuncMinoCTargetWallReset(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13a5af8u);
+    at<int32_t>(p1 + 16888) = 0;
+    return p1;
+}
+
+// SCRFuncMinoCAtkCountInit (0x13a5b08)
+uint32_t SCRFuncMinoCAtkCountInit(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13a5b18u);
+    at<int32_t>(p1 + 16872) = 0;
+    return p1;
+}
+
+// SCRFuncMinoCAddAtkCount (0x13a5b28)
+uint32_t SCRFuncMinoCAddAtkCount(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13a5b38u);
+    at<int32_t>(p1 + 16872) = at<int32_t>(p1 + 16872) + 1;
+    return p1;
+}
+
+// SCRConditionMinoCAtkCountChack (0x13a5b50)
+int32_t SCRConditionMinoCAtkCountChack(int32_t n1, int32_t n2, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13a5b64u);
+    return (int32_t)(n2 < at<int32_t>(p1 + 16872));
+}
+
+// SCRMinoCSetAddFlag (0x13a5b80)
+int32_t SCRMinoCSetAddFlag(int32_t n1)
+{
+    return RequestCharacterMotionShiftFunc(n1, g::a_013a5d00);
+}
+
+// SCRMinoCResetAddFlag (0x13a5ba0)
+int32_t SCRMinoCResetAddFlag(int32_t n1)
+{
+    return RequestCharacterMotionShiftFunc(n1, g::a_013a5d38);
+}
+
+// SCRConditionMinoCAddFlagChack (0x13a5bc0)
+int32_t SCRConditionMinoCAddFlagChack(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13a5bd0u);
+    return at<int32_t>(p1 + 16876);
+}
+
+// SCRConditionMinoCWallCaseFlagChack (0x13a5be0)
+int32_t SCRConditionMinoCWallCaseFlagChack(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13a5bf0u);
+    return at<int32_t>(p1 + 16880);
+}
+
+// SCRFuncMinoCSetPlayerInCorridorFlag (0x13a5c00)
+uint32_t SCRFuncMinoCSetPlayerInCorridorFlag(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13a5c10u);
+    at<int32_t>(p1 + 16884) = 1;
+    return p1;
+}
+
+// SCRFuncMinoCResetPlayerInCorridorFlag (0x13a5c28)
+uint32_t SCRFuncMinoCResetPlayerInCorridorFlag(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13a5c38u);
+    at<int32_t>(p1 + 16884) = 0;
+    return p1;
+}
+
+// SCRFuncMinoCPlayerInCorridorFlagChack (0x13a5c48)
+int32_t SCRFuncMinoCPlayerInCorridorFlagChack(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13a5c58u);
+    return at<int32_t>(p1 + 16884);
+}
+
+// SCRMinotourCResetWeaponCameraFlag (0x13a5c68)
+int32_t SCRMinotourCResetWeaponCameraFlag(int32_t n1)
+{
+    return RequestCharacterMotionShiftFunc(n1, g::a_013a5d70);
+}
+
+// gamecore_sub_013A5C88 (0x13a5c88)
+int32_t gamecore_sub_013A5C88(int32_t n1, uint32_t sp)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float xd{};
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x13a5c9cu);
+    const int32_t n2 = slot::_gameFlagChk(319, xd, nd, 0x13a5ca8u);
+    if (n2 != 0)
+        return n2;
+    at<int32_t>(p1 + 16896) = 1;
+    return 1;
+}
+
+// gamecore_sub_013A5CC8 (0x13a5cc8)
+int32_t gamecore_sub_013A5CC8()
+{
+    uint32_t nd{};
+    float xd{};
+    const int32_t n1 = slot::_gameFlagChk(319, xd, nd, 0x13a5cd8u);
+    if (n1 != 0)
+        return n1;
+    return _gameFlagSet(319);
+}
+
+// gamecore_sub_013A5D00 (0x13a5d00)
+int32_t gamecore_sub_013A5D00(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float x1{};
+    const int32_t n7 = slot::SCRGetFirstObj(g::a_01465908, n1, n2, n3, n4, n5, n6, fr, x1, nd, 0x13a5d14u);
+    if (n7 == 0)
+    {
+        r_f0 = x1;
+        return n7;
+    }
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n7, fr, x1, nd, 0x13a5d24u);
+    at<int32_t>(p1 + 16876) = 1;
+    r_f0 = x1;
+    return p1;
+}
+
+// gamecore_sub_013A5D38 (0x13a5d38)
+int32_t gamecore_sub_013A5D38(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, int32_t n6, uint32_t sp, float &r_f0)
+{
+    const uint32_t fr = sp - 16;
+    uint32_t nd{};
+    float x1{};
+    const int32_t n7 = slot::SCRGetFirstObj(g::a_01465908, n1, n2, n3, n4, n5, n6, fr, x1, nd, 0x13a5d4cu);
+    if (n7 == 0)
+    {
+        r_f0 = x1;
+        return n7;
+    }
+    const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n7, fr, x1, nd, 0x13a5d5cu);
+    at<int32_t>(p1 + 16876) = 0;
+    r_f0 = x1;
+    return p1;
+}
+
 // gamecore_sub_013A5D70 (0x13a5d70)
 uint64_t gamecore_sub_013A5D70(int32_t n1, uint32_t sp)
 {
@@ -139,12 +339,12 @@ int32_t gamecore_sub_013A5DE0(int32_t n1, uint32_t sp, float &r_f0)
     at<float>(fr + 60) = 1.0f;
     slot::glLoadMatrixf(fr, fr, xd, nd, 0x13a5fc4u);
     slot::glEnable(3, xd, nd, 0x13a5fccu);
-    glBegin(8, fr, xd);
+    glBegin(8, fr);
     glBlendFunc(5, 6);
     vu.set(115, x7);
     slot::glEnd(fr, xd, nd, 0x13a5fe8u);
     const float x51 = fin(vu.get(115));
-    glBegin(5, fr, xd);
+    glBegin(5, fr);
     const float x52 = vusub(0.0f, 1.0f);
     q128 q4 = at<q128>(fr);
     q128 q5 = at<q128>(fr + 16);
@@ -869,7 +1069,7 @@ L_13a6e28:;
 }
 
 // SCRSetupMissile1 (0x13a6f18)
-int32_t SCRSetupMissile1(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp)
+int32_t SCRSetupMissile1(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 80;
     at<int32_t>(fr + 4) = n2;
@@ -889,12 +1089,17 @@ int32_t SCRSetupMissile1(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_
     at<int32_t>(fr + 52) = 0;
     at<int32_t>(fr + 56) = 0;
     tick(8);
-    const int32_t n6 = initScriptLayoutObj(g::a_001e0c88, n5, fr, n4, 4, n1, 0, fr);
+    float x1{};
+    const int32_t n6 = initScriptLayoutObj(g::a_001e0c88, n5, fr, n4, 4, n1, 0, fr, x1);
     if (n6 == 0)
+    {
+        r_f0 = x1;
         return n6;
+    }
     uint32_t nd{};
-    float xd{};
-    return slot::isysAddGroupWithLinkParam(n6, g::a_014658d0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x13a6fa4u);
+    const int32_t n7 = slot::isysAddGroupWithLinkParam(n6, g::a_014658d0, 0, 0, 0, 0, 0, 0, fr, x1, nd, 0x13a6fa4u);
+    r_f0 = x1;
+    return n7;
 }
 
 // gamecore_sub_013A6FE0 (0x13a6fe0)
@@ -1433,8 +1638,8 @@ void gamecore_sub_013A7CD8(int32_t n1, uint32_t sp)
     float x1 = vu.get(31);
     const uint32_t fr = sp - 96;
     uint32_t nd{};
-    float xd{};
-    const uint32_t p1 = slot::GetLayoutClass(n1, fr, xd, nd, 0x13a7d00u);
+    float x2{};
+    const uint32_t p1 = slot::GetLayoutClass(n1, fr, x2, nd, 0x13a7d00u);
     tick(8);
     const int32_t n2 = GAMEUTIL_get_player_obj(slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
     uint64_t w1 = vu.hget(2);
@@ -1446,19 +1651,19 @@ void gamecore_sub_013A7CD8(int32_t n1, uint32_t sp)
         tick(8);
         const int32_t n4 = GAMEUTIL_get_riding_horse_object(n2);
         uint32_t n6{};
-        float x2{};
+        float x3{};
         if (n4 != 0)
         {
             const int32_t n5 = linkhi<0x13a7d5cu>();
             if (n3 != 10)
             {
                 n6 = n5;
-                x2 = 2e+01f;
+                x3 = 2e+01f;
             }
             else
             {
                 n6 = n5;
-                x2 = 25.0f;
+                x3 = 25.0f;
             }
         }
         else
@@ -1467,47 +1672,48 @@ void gamecore_sub_013A7CD8(int32_t n1, uint32_t sp)
             if (n3 != 10)
             {
                 n6 = n7;
-                x2 = 3e+01f;
+                x3 = 3e+01f;
             }
             else
             {
                 n6 = n7;
-                x2 = 45.0f;
+                x3 = 45.0f;
             }
         }
         tick(8);
         const int32_t n8 = GetSkeletonFocusNodeDirect(at<int32_t>(n6 + linklo<0x13a7d6cu>()));
         tick(8);
-        GAMEUTIL_get_node_posi_by_id(fr, n1, n8, fr);
+        GAMEUTIL_get_node_posi_by_id(fr, n1, n8, x2, fr);
         tick(8);
         GAMEUTIL_get_local_directionZ(fr + 16, n1, fr);
-        const float x3 = at<float>(fr + 20);
-        const float x4 = at<float>(fr + 24);
-        const float x5 = at<float>(fr + 28);
+        const float x4 = at<float>(fr + 20);
+        const float x5 = at<float>(fr + 24);
+        const float x6 = at<float>(fr + 28);
         at<float>(fr + 16) = vumul(fin(at<float>(fr + 16)), 1e+01f);
-        at<float>(fr + 20) = vumul(fin(x3), 1e+01f);
-        at<float>(fr + 24) = vumul(fin(x4), 1e+01f);
-        at<float>(fr + 28) = x5;
+        at<float>(fr + 20) = vumul(fin(x4), 1e+01f);
+        at<float>(fr + 24) = vumul(fin(x5), 1e+01f);
+        at<float>(fr + 28) = x6;
         const uint32_t p2 = fr;
-        const float x6 = at<float>(p2 + 4);
-        const float x7 = at<float>(p2 + 8);
-        const float x8 = at<float>(p2 + 12);
-        const float x9 = at<float>(fr + 20);
-        const float x10 = at<float>(fr + 24);
+        const float x7 = at<float>(p2 + 4);
+        const float x8 = at<float>(p2 + 8);
+        const float x9 = at<float>(p2 + 12);
+        const float x10 = at<float>(fr + 20);
+        const float x11 = at<float>(fr + 24);
         const uint32_t p3 = fr;
         at<float>(p3) = vuadd(fin(at<float>(p2)), fin(at<float>(fr + 16)));
-        at<float>(p3 + 4) = vuadd(fin(x6), fin(x9));
-        at<float>(p3 + 8) = vuadd(fin(x7), fin(x10));
-        at<float>(p3 + 12) = x8;
+        at<float>(p3 + 4) = vuadd(fin(x7), fin(x10));
+        at<float>(p3 + 8) = vuadd(fin(x8), fin(x11));
+        at<float>(p3 + 12) = x9;
+        float xd{};
         const uint32_t p4 = slot::GetLayoutClass(n2, fr, xd, nd, 0x13a7dbcu);
         const uint32_t p5 = at<int32_t>(p4 + 308);
         const uint32_t p6 = fr;
-        const float x11 = vusub(fin(at<float>(p6)), fin(at<float>(p5)));
-        const float x12 = vusub(fin(at<float>(p6 + 8)), fin(at<float>(p5 + 8)));
+        const float x12 = vusub(fin(at<float>(p6)), fin(at<float>(p5)));
+        const float x13 = vusub(fin(at<float>(p6 + 8)), fin(at<float>(p5 + 8)));
         x1 = vusub(fin(at<float>(p6 + 12)), fin(at<float>(p5 + 12)));
-        const float x13 = vumul(x12, x12);
-        w1 = (uint64_t)(uint32_t)asint(x13) | sx64(asint(x1)) << 32;
-        if (fin(asfloat((uint32_t)(asint(vuadd(vumul(x11, x11), x13)) | 0))) > x2 * x2)
+        const float x14 = vumul(x13, x13);
+        w1 = (uint64_t)(uint32_t)asint(x14) | sx64(asint(x1)) << 32;
+        if (fin(asfloat((uint32_t)(asint(vuadd(vumul(x12, x12), x14)) | 0))) > x3 * x3)
             at<int32_t>(p1 + 428) = 0;
         else
             at<int32_t>(p1 + 428) = 10;
@@ -2136,7 +2342,7 @@ void gamecore_sub_013A8BB8(gptr<S1105> p1, int32_t n1, float x1, uint32_t sp)
     float xd{};
     const int32_t n3 = slot::get_game_camera(n2, xd, nd, 0x13a8bfcu);
     tick(8);
-    get_snipe_position_decide_parameter_game_camera(fr + 16, fr + 32, n3, fr);
+    get_snipe_position_decide_parameter_game_camera(fr + 16, fr + 32, n3, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
     tick(8);
     get_hope_camera_direction_nico_sight_on(fr + 80, p1, fr);
     tick(8);
@@ -3614,25 +3820,25 @@ int32_t demo_op1_setHorseBridle(int32_t n1, int32_t n2, int32_t n3, int32_t n4, 
 }
 
 // gamecore_sub_013AB3D0 (0x13ab3d0)
-void gamecore_sub_013AB3D0(gptr<S6887> p1, float x1, uint32_t sp)
+void gamecore_sub_013AB3D0(gptr<S6887> p1, int32_t n1, int32_t n2, int32_t n3, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, uint32_t sp)
 {
     const uint32_t fr = sp - 48;
     tick(8);
-    endingflowEndAdpcmSeq(g::i32_011e6f84, x1, fr);
+    endingflowEndAdpcmSeq(g::i32_011e6f84, n1, n2, n3, x1, x2, x3, x4, x5, x6, x7, x8, fr);
     tick(8);
     PauseGame(1, sx64(0));
-    uint32_t n1{};
+    uint32_t n4{};
     if (g::i32_011e6f84 == 0)
-        n1 = linkhi<0x13ab410u>();
+        n4 = linkhi<0x13ab410u>();
     else
     {
         tick(8);
         fadeOut(1, 0, 0.39999998f, fr);
         tick(8);
         setNowLoadingMessageDisplayFlag(1, 0, 0, 0, 0, 0, fr);
-        n1 = linkhi<0x13ab434u>();
+        n4 = linkhi<0x13ab434u>();
     }
-    const uint32_t p2 = n1 + linklo<0x13ab43cu>();
+    const uint32_t p2 = n4 + linklo<0x13ab43cu>();
     tick(8);
     SetCharacterObjDemoMotionMode(at<int32_t>(at<int32_t>(p2) + 8), 0, 0, 0.0f, fr);
     const uint32_t p3 = linked<0x13ab464u, 0x13ab470u>();
@@ -3699,11 +3905,11 @@ void gamecore_sub_013AB3D0(gptr<S6887> p1, float x1, uint32_t sp)
     SetCharacterObjDemoMotionMode(at<int32_t>(at<int32_t>(p25) + 8), 0, 0, 0.0f, fr);
     const uint32_t p27 = slot::GetScriptCharacterClass(at<int32_t>(at<int32_t>(p25) + 8), xd, nd, 0x13ab6b4u);
     at<int32_t>(p27 + 4612) = 0;
-    const int32_t n2 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ab6c0u);
+    const int32_t n5 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ab6c0u);
     tick(8);
-    SetCharacterObjDemoMotionMode(n2, 0, 0, 1e+01f, fr);
-    const int32_t n3 = slot::SCRGetFirstObj(g::a_01465900, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x13ab6dcu);
-    const uint32_t p28 = slot::GetScriptCharacterClass(n3, xd, nd, 0x13ab6e4u);
+    SetCharacterObjDemoMotionMode(n5, 0, 0, 1e+01f, fr);
+    const int32_t n6 = slot::SCRGetFirstObj(g::a_01465900, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x13ab6dcu);
+    const uint32_t p28 = slot::GetScriptCharacterClass(n6, xd, nd, 0x13ab6e4u);
     at<int32_t>(p28 + 4612) = 0;
     tick(8);
     SetCharacterObjDemoMotionMode(p1->p_0008, 0, 0, 1e+01f, fr);
@@ -3779,7 +3985,7 @@ int32_t demo_op2(uint32_t sp)
     at<int32_t>(p3 + 728) = p4;
     g::i32_011e6f84 = 0;
     tick(8);
-    endingflowStartAdpcmSeq(fr, 0.0f, fr);
+    endingflowStartAdpcmSeq(fr, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
     tick(8);
     demoManBootRequest(n7, fr);
     for (;;)
@@ -3988,7 +4194,7 @@ L_13abfc8:;
         }
 L_13ac008:;
         tick(8);
-        gamecore_sub_013AB3D0(p4, 0.0f, fr);
+        gamecore_sub_013AB3D0(p4, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr);
         tick(8);
         n38 = SetScriptObjDeleteCallBackFunc(n8, 0, 0, fr);
         return n38;
@@ -4048,7 +4254,8 @@ void optionMenuParamSetDefault(uint32_t sp)
     _optionWorkSet(5, at<int32_t>(n4));
     _optionWorkSet(2, 0);
     _optionWorkSet(6, 0);
-    setAspect(fr);
+    float xd{};
+    setAspect(fr, xd);
     const int32_t n5 = getFreeModeRevControlUD();
     _optionWorkSet(18, at<int32_t>(n5));
     const int32_t n6 = getFreeModeRevControlLR();
@@ -4091,7 +4298,8 @@ void optionMenuParamSetLoadData(uint32_t sp)
     const int32_t n6 = _optionWorkChk(5);
     at<int32_t>(n5) = n6;
     tick(8);
-    setAspect(fr);
+    float xd{};
+    setAspect(fr, xd);
     tick(8);
     const int32_t n7 = _optionWorkChk(3);
     tick(8);
@@ -5352,153 +5560,51 @@ int32_t gamecore_sub_013AE550()
     return _optionWorkChk(4);
 }
 
-// gamecore_sub_013AE568 (0x13ae568)
-int32_t gamecore_sub_013AE568()
-{
-    return _optionWorkChk(5);
-}
-
-// gamecore_sub_013AE580 (0x13ae580)
-int32_t gamecore_sub_013AE580()
-{
-    return _optionWorkChk(2);
-}
-
-// gamecore_sub_013AE598 (0x13ae598)
-int32_t gamecore_sub_013AE598()
-{
-    return _optionWorkChk(6);
-}
-
-// gamecore_sub_013AE5B0 (0x13ae5b0)
-int32_t gamecore_sub_013AE5B0()
-{
-    return _optionWorkChk(17);
-}
-
-// gamecore_sub_013AE5C8 (0x13ae5c8)
-int32_t gamecore_sub_013AE5C8()
-{
-    return _optionWorkChk(22);
-}
-
-// gamecore_sub_013AE5E0 (0x13ae5e0)
-int32_t gamecore_sub_013AE5E0()
-{
-    return _optionWorkChk(21);
-}
-
-// gamecore_sub_013AE5F8 (0x13ae5f8)
-int32_t gamecore_sub_013AE5F8()
-{
-    return _optionWorkChk(19);
-}
-
-// gamecore_sub_013AE610 (0x13ae610)
-int32_t gamecore_sub_013AE610()
-{
-    return _optionWorkChk(18);
-}
-
-// gamecore_sub_013AE628 (0x13ae628)
-int32_t gamecore_sub_013AE628()
-{
-    return _optionWorkChk(20);
-}
-
-// gamecore_sub_013AE640 (0x13ae640)
-int32_t gamecore_sub_013AE640(int32_t n1)
-{
-    _optionWorkSet(1, n1);
-    const int32_t n2 = getBrightness();
-    at<int32_t>(n2) = n1;
-    return n2;
-}
-
-// gamecore_sub_013AE678 (0x13ae678)
-int32_t gamecore_sub_013AE678(int32_t n1)
-{
-    _optionWorkSet(4, n1);
-    const int32_t n2 = getScreenOffsetX();
-    at<int32_t>(n2) = n1;
-    return n2;
-}
-
-// gamecore_sub_013AE6B0 (0x13ae6b0)
-int32_t gamecore_sub_013AE6B0(int32_t n1)
-{
-    _optionWorkSet(5, n1);
-    const int32_t n2 = getScreenOffsetY();
-    at<int32_t>(n2) = n1;
-    return n2;
-}
-
-// gamecore_sub_013AE6E8 (0x13ae6e8)
-int32_t gamecore_sub_013AE6E8(int32_t n1, uint32_t sp)
-{
-    _optionWorkSet(2, n1);
-    return setAspect(sp);
-}
-
-// gamecore_sub_013AE718 (0x13ae718)
-int32_t gamecore_sub_013AE718(int32_t n1, uint32_t sp)
-{
-    _optionWorkSet(6, n1);
-    return setAspect(sp);
-}
-
-// gamecore_sub_013AE748 (0x13ae748)
-void gamecore_sub_013AE748(int32_t n1)
-{
-    _optionWorkSet(17, n1);
-}
-
-// gamecore_sub_013AE768 (0x13ae768)
-int32_t gamecore_sub_013AE768(int32_t n1)
-{
-    _optionWorkSet(22, n1);
-    const int32_t n2 = getSightOnRevCntrlLR();
-    at<int32_t>(n2) = n1;
-    return n2;
-}
-
-// gamecore_sub_013AE7A0 (0x13ae7a0)
-int32_t gamecore_sub_013AE7A0(int32_t n1)
-{
-    _optionWorkSet(21, n1);
-    const int32_t n2 = getSightOnRevCntrlUD();
-    at<int32_t>(n2) = n1;
-    return n2;
-}
-
-// gamecore_sub_013AE7D8 (0x13ae7d8)
-int32_t gamecore_sub_013AE7D8(int32_t n1)
-{
-    _optionWorkSet(19, n1);
-    const int32_t n2 = getFreeModeRevControlLR();
-    at<int32_t>(n2) = n1;
-    return n2;
-}
-
-// gamecore_sub_013AE810 (0x13ae810)
-int32_t gamecore_sub_013AE810(int32_t n1)
-{
-    _optionWorkSet(18, n1);
-    const int32_t n2 = getFreeModeRevControlUD();
-    at<int32_t>(n2) = n1;
-    return n2;
-}
-
 }
 
 #ifndef NB_UNITTEST // the function table's entries
+void a6ad::SCRMinotourCSetFallWeaponFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5a68u); e.si(2, nb::SCRMinotourCSetFallWeaponFlag(e.i(4))); }
+void SCRMinotourCSetFallWeaponFlag_0x13a5a68(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRMinotourCSetFallWeaponFlag(m, c, r); }
+void lift_d1::gamecore_sub_013A5A88(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5a88u); e.si(2, nb::gamecore_sub_013A5A88(e.i(4), e.i(5), e.i(29))); }
+void gamecore_sub_013A5A88_0x13a5a88(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013A5A88(m, c, r); }
+void a7ad::SCRConditionMinoCTargetWallChangeChack(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5ac8u); e.si(2, nb::SCRConditionMinoCTargetWallChangeChack(e.i(4), e.i(29))); }
+void SCRConditionMinoCTargetWallChangeChack_0x13a5ac8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRConditionMinoCTargetWallChangeChack(m, c, r); }
+void a7ad::SCRFuncMinoCTargetWallReset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5ae8u); e.si(2, nb::SCRFuncMinoCTargetWallReset(e.i(4), e.i(29))); }
+void SCRFuncMinoCTargetWallReset_0x13a5ae8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncMinoCTargetWallReset(m, c, r); }
+void a7ad::SCRFuncMinoCAtkCountInit(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5b08u); e.si(2, nb::SCRFuncMinoCAtkCountInit(e.i(4), e.i(29))); }
+void SCRFuncMinoCAtkCountInit_0x13a5b08(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncMinoCAtkCountInit(m, c, r); }
+void a7ad::SCRFuncMinoCAddAtkCount(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5b28u); e.si(2, nb::SCRFuncMinoCAddAtkCount(e.i(4), e.i(29))); }
+void SCRFuncMinoCAddAtkCount_0x13a5b28(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncMinoCAddAtkCount(m, c, r); }
+void a7ad::SCRConditionMinoCAtkCountChack(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5b50u); e.si(2, nb::SCRConditionMinoCAtkCountChack(e.i(4), e.i(5), e.i(29))); }
+void SCRConditionMinoCAtkCountChack_0x13a5b50(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRConditionMinoCAtkCountChack(m, c, r); }
+void a6ad::SCRMinoCSetAddFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5b80u); e.si(2, nb::SCRMinoCSetAddFlag(e.i(4))); }
+void SCRMinoCSetAddFlag_0x13a5b80(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRMinoCSetAddFlag(m, c, r); }
+void a6ad::SCRMinoCResetAddFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5ba0u); e.si(2, nb::SCRMinoCResetAddFlag(e.i(4))); }
+void SCRMinoCResetAddFlag_0x13a5ba0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRMinoCResetAddFlag(m, c, r); }
+void lift_d1::SCRConditionMinoCAddFlagChack(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5bc0u); e.si(2, nb::SCRConditionMinoCAddFlagChack(e.i(4), e.i(29))); }
+void SCRConditionMinoCAddFlagChack_0x13a5bc0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRConditionMinoCAddFlagChack(m, c, r); }
+void a7ad::SCRConditionMinoCWallCaseFlagChack(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5be0u); e.si(2, nb::SCRConditionMinoCWallCaseFlagChack(e.i(4), e.i(29))); }
+void SCRConditionMinoCWallCaseFlagChack_0x13a5be0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRConditionMinoCWallCaseFlagChack(m, c, r); }
+void a7ad::SCRFuncMinoCSetPlayerInCorridorFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5c00u); e.si(2, nb::SCRFuncMinoCSetPlayerInCorridorFlag(e.i(4), e.i(29))); }
+void SCRFuncMinoCSetPlayerInCorridorFlag_0x13a5c00(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncMinoCSetPlayerInCorridorFlag(m, c, r); }
+void a7ad::SCRFuncMinoCResetPlayerInCorridorFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5c28u); e.si(2, nb::SCRFuncMinoCResetPlayerInCorridorFlag(e.i(4), e.i(29))); }
+void SCRFuncMinoCResetPlayerInCorridorFlag_0x13a5c28(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncMinoCResetPlayerInCorridorFlag(m, c, r); }
+void a7ad::SCRFuncMinoCPlayerInCorridorFlagChack(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5c48u); e.si(2, nb::SCRFuncMinoCPlayerInCorridorFlagChack(e.i(4), e.i(29))); }
+void SCRFuncMinoCPlayerInCorridorFlagChack_0x13a5c48(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::SCRFuncMinoCPlayerInCorridorFlagChack(m, c, r); }
+void a6ad::SCRMinotourCResetWeaponCameraFlag(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5c68u); e.si(2, nb::SCRMinotourCResetWeaponCameraFlag(e.i(4))); }
+void SCRMinotourCResetWeaponCameraFlag_0x13a5c68(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::SCRMinotourCResetWeaponCameraFlag(m, c, r); }
+void gamecore_sub_013A5C88_0x13a5c88(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5c88u); e.si(2, nb::gamecore_sub_013A5C88(e.i(4), e.i(29))); }
+void a6ad::gamecore_sub_013A5CC8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5cc8u); e.si(2, nb::gamecore_sub_013A5CC8()); }
+void gamecore_sub_013A5CC8_0x13a5cc8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_013A5CC8(m, c, r); }
+void gamecore_sub_013A5D00_0x13a5d00(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5d00u); float r1; e.si(2, nb::gamecore_sub_013A5D00(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
+void gamecore_sub_013A5D38_0x13a5d38(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5d38u); float r1; e.si(2, nb::gamecore_sub_013A5D38(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void gamecore_sub_013A5D70_0x13a5d70(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5d70u); e.sl(2, nb::gamecore_sub_013A5D70(e.i(4), e.i(29))); }
 void gamecore_sub_013A5DE0_0x13a5de0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a5de0u); float r1; e.si(2, nb::gamecore_sub_013A5DE0(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::gamecore_sub_013A6158(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a6158u); nb::gamecore_sub_013A6158(e.i(4), e.i(29)); }
 void gamecore_sub_013A6158_0x13a6158(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013A6158(m, c, r); }
 void lift_d1::gamecore_sub_013A6D88(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a6d88u); nb::gamecore_sub_013A6D88(e.i(4), e.i(29)); }
 void gamecore_sub_013A6D88_0x13a6d88(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013A6D88(m, c, r); }
-void lift_d1::SCRSetupMissile1(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a6f18u); e.si(2, nb::SCRSetupMissile1(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
+void lift_d1::SCRSetupMissile1(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a6f18u); float r1; e.si(2, nb::SCRSetupMissile1(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
 void SCRSetupMissile1_0x13a6f18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SCRSetupMissile1(m, c, r); }
 void a6ad::gamecore_sub_013A6FB0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13a6fb0u); e.si(2, nb::gamecore_sub_013A6FB0(e.i(4))); }
 void gamecore_sub_013A6FB0_0x13a6fb0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_013A6FB0(m, c, r); }
@@ -5636,7 +5742,7 @@ void lift_d1::demo_op1_resetHorseBridle(uint8_t *, R5900Context *c, PS2Runtime *
 void demo_op1_resetHorseBridle_0x13ab338(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::demo_op1_resetHorseBridle(m, c, r); }
 void lift_d1::demo_op1_setHorseBridle(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ab360u); float r1; e.si(2, nb::demo_op1_setHorseBridle(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
 void demo_op1_setHorseBridle_0x13ab360(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::demo_op1_setHorseBridle(m, c, r); }
-void lift_d1::gamecore_sub_013AB3D0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ab3d0u); nb::gamecore_sub_013AB3D0(e.i(5), e.f(0), e.i(29)); }
+void lift_d1::gamecore_sub_013AB3D0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ab3d0u); nb::gamecore_sub_013AB3D0(e.i(5), e.i(9), e.i(10), e.i(11), e.f(0), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29)); }
 void gamecore_sub_013AB3D0_0x13ab3d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AB3D0(m, c, r); }
 void lift_d1::demo_op2(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ab780u); e.si(2, nb::demo_op2(e.i(29))); }
 void demo_op2_0x13ab780(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::demo_op2(m, c, r); }
@@ -5677,42 +5783,4 @@ void lift_d1::gamecore_sub_013AE538(uint8_t *, R5900Context *c, PS2Runtime *) { 
 void gamecore_sub_013AE538_0x13ae538(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE538(m, c, r); }
 void lift_d1::gamecore_sub_013AE550(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae550u); e.si(2, nb::gamecore_sub_013AE550()); }
 void gamecore_sub_013AE550_0x13ae550(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE550(m, c, r); }
-void lift_d1::gamecore_sub_013AE568(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae568u); e.si(2, nb::gamecore_sub_013AE568()); }
-void gamecore_sub_013AE568_0x13ae568(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE568(m, c, r); }
-void lift_d1::gamecore_sub_013AE580(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae580u); e.si(2, nb::gamecore_sub_013AE580()); }
-void gamecore_sub_013AE580_0x13ae580(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE580(m, c, r); }
-void lift_d1::gamecore_sub_013AE598(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae598u); e.si(2, nb::gamecore_sub_013AE598()); }
-void gamecore_sub_013AE598_0x13ae598(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE598(m, c, r); }
-void lift_d1::gamecore_sub_013AE5B0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae5b0u); e.si(2, nb::gamecore_sub_013AE5B0()); }
-void gamecore_sub_013AE5B0_0x13ae5b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE5B0(m, c, r); }
-void lift_d1::gamecore_sub_013AE5C8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae5c8u); e.si(2, nb::gamecore_sub_013AE5C8()); }
-void gamecore_sub_013AE5C8_0x13ae5c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE5C8(m, c, r); }
-void lift_d1::gamecore_sub_013AE5E0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae5e0u); e.si(2, nb::gamecore_sub_013AE5E0()); }
-void gamecore_sub_013AE5E0_0x13ae5e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE5E0(m, c, r); }
-void lift_d1::gamecore_sub_013AE5F8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae5f8u); e.si(2, nb::gamecore_sub_013AE5F8()); }
-void gamecore_sub_013AE5F8_0x13ae5f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE5F8(m, c, r); }
-void lift_d1::gamecore_sub_013AE610(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae610u); e.si(2, nb::gamecore_sub_013AE610()); }
-void gamecore_sub_013AE610_0x13ae610(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE610(m, c, r); }
-void lift_d1::gamecore_sub_013AE628(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae628u); e.si(2, nb::gamecore_sub_013AE628()); }
-void gamecore_sub_013AE628_0x13ae628(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE628(m, c, r); }
-void lift_d1::gamecore_sub_013AE640(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae640u); e.si(2, nb::gamecore_sub_013AE640(e.i(4))); }
-void gamecore_sub_013AE640_0x13ae640(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE640(m, c, r); }
-void lift_d1::gamecore_sub_013AE678(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae678u); e.si(2, nb::gamecore_sub_013AE678(e.i(4))); }
-void gamecore_sub_013AE678_0x13ae678(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE678(m, c, r); }
-void lift_d1::gamecore_sub_013AE6B0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae6b0u); e.si(2, nb::gamecore_sub_013AE6B0(e.i(4))); }
-void gamecore_sub_013AE6B0_0x13ae6b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE6B0(m, c, r); }
-void lift_d1::gamecore_sub_013AE6E8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae6e8u); e.si(2, nb::gamecore_sub_013AE6E8(e.i(4), e.i(29))); }
-void gamecore_sub_013AE6E8_0x13ae6e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE6E8(m, c, r); }
-void lift_d1::gamecore_sub_013AE718(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae718u); e.si(2, nb::gamecore_sub_013AE718(e.i(4), e.i(29))); }
-void gamecore_sub_013AE718_0x13ae718(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE718(m, c, r); }
-void lift_d1::gamecore_sub_013AE748(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae748u); nb::gamecore_sub_013AE748(e.i(4)); }
-void gamecore_sub_013AE748_0x13ae748(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE748(m, c, r); }
-void lift_d1::gamecore_sub_013AE768(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae768u); e.si(2, nb::gamecore_sub_013AE768(e.i(4))); }
-void gamecore_sub_013AE768_0x13ae768(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE768(m, c, r); }
-void lift_d1::gamecore_sub_013AE7A0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae7a0u); e.si(2, nb::gamecore_sub_013AE7A0(e.i(4))); }
-void gamecore_sub_013AE7A0_0x13ae7a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE7A0(m, c, r); }
-void lift_d1::gamecore_sub_013AE7D8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae7d8u); e.si(2, nb::gamecore_sub_013AE7D8(e.i(4))); }
-void gamecore_sub_013AE7D8_0x13ae7d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE7D8(m, c, r); }
-void lift_d1::gamecore_sub_013AE810(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x13ae810u); e.si(2, nb::gamecore_sub_013AE810(e.i(4))); }
-void gamecore_sub_013AE810_0x13ae810(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_013AE810(m, c, r); }
 #endif
