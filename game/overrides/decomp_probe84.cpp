@@ -21,8 +21,9 @@
 // SOTC_PROBE84_LOG=1: a [probe84] line every 600 frames.
 //
 // The search itself (every other caller, the memo's misses): water_exact.h
-// (round NB16), the function as its MIPS does it; its recompiled code and
-// lifted copy are gone (docs/nb16_removed.txt).
+// (round NB51: host C++ on the probe's record, the group walk on isys_core.h;
+// round NB16's MIPS-shaped body before it); its recompiled code and lifted
+// copy are gone (docs/nb16_removed.txt).
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
 #include "water_exact.h"
@@ -77,8 +78,7 @@ namespace probe84
 
     inline bool plain(uint32_t a, uint32_t n) { return a >= 0x00100000u && a + n <= 0x02000000u; }
 
-    // The function itself (round NB16): water_exact.h, exact against the recompiled code it replaced
-    // (tools/nb16_watercheck.py).
+    // The function itself: water_exact.h (round NB51; tools/nb51_water_check.py against the generated function).
     void runGame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { water_exact::run(rdram, ctx, runtime); }
 
     void log()
