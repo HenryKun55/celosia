@@ -16,9 +16,9 @@
 //   discardLetterAll        isysLetterObjDiscardLetterAll (0x1c82d8, a0 an object): by its type through the two jump tables,
 //                           its post opened, emptied and closed
 //
-// The records (isys_core.h's, docs/decomp_nb45.md): Link (0x18 bytes at 0x21b900, named by u16 indices), Object, Group,
-// Post below; the lock (owner / depth / semaphore) is isys_core's: GetThreadId, the owner's thread: depth up; else WaitSema,
-// owner = the thread, depth 1; released: depth down, 0: owner -1 and SignalSema (a call, or the tail jump when it is the
+// The records: Link (0x18 bytes at 0x21b900, named by u16 indices), Object, Group (isys_core.h's since NB50), Post below;
+// the frame (enter / leave) and the lock (isys_core.h's lock / unlock / tailSignal since NB50): GetThreadId, the owner's
+// thread: depth up; else WaitSema, owner = the thread, depth 1; released: depth down, 0: owner -1 and SignalSema (a call, or the tail jump when it is the
 // function's last act).
 //
 // What stays exactly as the MIPS leaves it (tools/nb49_isys48_check.py compares it against the generated functions):
@@ -45,39 +45,23 @@ namespace isys_delete
     using isys_core::kMagic;
     using isys_core::kOwner;
     using isys_core::kDepth;
-    using isys_core::kSema;
-    using isys_core::kGetThreadId;
-    using isys_core::kWaitSema;
     using isys_core::kSignalSema;
+    using isys_core::Link;   // (the records and the frame / lock helpers: isys_core.h's since NB50)
+    using isys_core::Object;
+    using isys_core::Group;
+    using isys_core::kWalkCount;
+    using isys_core::indexOf;
+    using isys_core::enter;
+    using isys_core::leave;
+    using isys_core::lock;
+    using isys_core::unlock;
+    using isys_core::tailSignal;
 
     enum : int { v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31 };
     constexpr uint32_t kRemoving = 0x0026D984u, kDeleting = 0x0026D988u; // the two delete lists' heads
     constexpr uint32_t kUnlink = 0x001C6408u, kIosFree = 0x001B0328u;     // kernel_sub_001C6408 (a link out), iosFree
 
-    struct Link
-    {
-        uint32_t object, group, param;
-        uint8_t removing, pad;
-        uint16_t groupNext, groupPrev, objectNext, objectPrev, removingNext;
-    };
-    static_assert(sizeof(Link) == 0x18, "Link");
-    struct Object
-    {
-        uint32_t block;      // iosFree's block
-        uint32_t requester;  // who asked for the delete (a return address)
-        uint32_t flags;      // byte +9 the walk count; bit 16 the request; bits 8-15 / 17-31 the walks / delete locks
-        uint16_t firstLink, lastLink;
-        uint32_t deleteNext; // the delete lists' next
-        uint32_t destructor;
-        uint32_t preDelete;  // the pre-delete callback
-    };
-    static_assert(sizeof(Object) == 0x1c, "Object");
-    constexpr uint32_t kWalkCount = offsetof(Object, flags) + 1u;
     constexpr uint32_t kRequested = 0x00010000u, kHeld = 0xFFFEFF00u; // flags: the request bit; anything that keeps an object
-    struct Group
-    {
-        uint16_t first, last;
-    };
     struct Post
     {
         uint32_t base, first, open, count, current; // first: the letters (by Letter::next)
@@ -94,64 +78,6 @@ namespace isys_delete
     };
     static_assert(offsetof(LetterObject, post) == 0x1c, "LetterObject");
     constexpr uint32_t kHasLetters = 0x001E4060u, kPostOf = 0x001E40B0u; // the jump tables (17 rows from type 6)
-
-    // The frame: the registers' saves at sp - size (8 apart from 0, ra at raAt); back: those registers, ra, sp, pc = ra.
-    template <int N> PS2_FORCE_INLINE uint32_t enter(const Mem &m, const int (&regs)[N], uint32_t raAt, uint32_t size)
-    {
-        const uint32_t frame = static_cast<uint32_t>(m.get(sp)) - size;
-        for (int i = 0; i < N; ++i)
-            m.WRITEu64(frame + 8u * static_cast<uint32_t>(i), m.get(regs[i]));
-        m.WRITEu64(frame + raAt, m.get(ra));
-        m.WRITEgpr(sp, sx(frame));
-        return frame;
-    }
-    template <int N> PS2_FORCE_INLINE void leave(const Mem &m, uint32_t frame, const int (&regs)[N], uint32_t raAt, uint32_t size)
-    {
-        for (int i = 0; i < N; ++i)
-            m.WRITEgpr(regs[i], m.READu64(frame + 8u * static_cast<uint32_t>(i)));
-        m.WRITEret(m.READu64(frame + raAt), frame + size);
-    }
-
-    // The lock taken: GetThreadId (its return address `ret`); the owner's thread: depth up; else `atWait(thread)` sets the
-    // registers the MIPS has at WaitSema, WaitSema (`wait`), owner = the thread, depth 1. The thread.
-    template <class AtWait> PS2_FORCE_INLINE uint64_t lock(const Mem &m, uint32_t frame, uint32_t ret, uint32_t wait, AtWait atWait)
-    {
-        const uint64_t thread = m.callGuestAt(kGetThreadId, ret, frame);
-        if (thread == sx(m.u32(kOwner)))
-        {
-            m.put32(kDepth, m.u32(kDepth) + 1u);
-            return thread;
-        }
-        atWait(thread);
-        m.WRITEgpr(a0, sx(m.u32(kSema)));
-        m.callGuestAt(kWaitSema, wait, frame);
-        m.put32(kOwner, static_cast<uint32_t>(thread));
-        m.put32(kDepth, 1u);
-        return thread;
-    }
-    // The lock released: the depth down; 0: a0 the semaphore, the owner none (the caller calls / jumps to SignalSema). The depth.
-    PS2_FORCE_INLINE uint32_t unlock(const Mem &m)
-    {
-        const uint32_t depth = m.u32(kDepth) - 1u;
-        m.put32(kDepth, depth);
-        if (depth == 0u)
-        {
-            m.WRITEgpr(a0, sx(m.u32(kSema)));
-            m.put32(kOwner, 0xFFFFFFFFu);
-        }
-        return depth;
-    }
-    // the tail jump to SignalSema (it returns to the function's caller: ra / sp already the caller's)
-    PS2_FORCE_INLINE void tailSignal(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = kSignalSema;
-        PS2_JUMP_GUEST(kSignalSema);
-    }
-    // a link's index ((link - table) >> 3, times 1 / 3 as the MIPS's mult: the low word)
-    PS2_FORCE_INLINE uint16_t indexOf(uint32_t link)
-    {
-        return static_cast<uint16_t>(static_cast<uint32_t>(static_cast<int32_t>(link - kTable) >> 3) * static_cast<uint32_t>(kMagic));
-    }
 
     // ---- isysObjWaitSema (0x1c7a18) --------------------------------------------------------------------------------
     inline void objWaitSema(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
