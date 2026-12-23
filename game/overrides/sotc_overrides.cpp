@@ -392,6 +392,7 @@ namespace
         [[gnu::always_inline]] inline void copyViaSpr(PS2Runtime &runtime, uint8_t *ram, uint32_t dst, uint32_t src, uint32_t bytes)
         {
             uint32_t qwc = bytes >> 4;
+            sotc_decomp::g_moveSrc = src, sotc_decomp::g_moveDst = dst, sotc_decomp::g_moveBytes = qwc * 16u; // round SP2: the move's spans
             if (sotc_decomp::g_beforeGuestMove)
                 sotc_decomp::g_beforeGuestMove();
             ++sotc_decomp::g_guestMoveSerial; // the native hooks' memos sample again
