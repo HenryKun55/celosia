@@ -1042,7 +1042,6 @@ namespace decomp_walk
         {
             pf6j::g_ops.clear();
             pf6j::g_counts.clear();
-            pf6j::g_firstLock.clear();
             pf6j::g_on = true;
         }
         // The journal applied.

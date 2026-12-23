@@ -29,7 +29,6 @@ namespace pf6j
     inline bool g_on = false;      // the journal records (the draw half of a split walk)
     inline std::vector<Op> g_ops;
     inline std::vector<std::pair<uint32_t, uint32_t>> g_counts; // (layer, its count as the journal has it)
-    inline std::vector<std::pair<uint32_t, uint32_t>> g_firstLock; // (unused since NB50: the walk still clears it)
     inline uint64_t g_recorded = 0, g_applied = 0, g_v0Differ = 0;
 }
 
