@@ -133,6 +133,10 @@ namespace cw1
     bool movedWith(const Triangle &t, V3 p, V3 &out);
     // A hit's point in the part's own space (a hit record's +0x10).
     V3 localPoint(const Triangle &t, V3 p);
+    // Round GRAB1: the whole qword ClipCollisionDB (0x111b9f0) writes there: the part's inverse x (p, w) in all four lanes (w the
+    // point's own: the segment start's), then xyz times the class's scale (vmul.xyz: w kept). With the inverse's w column 0 0 0 1
+    // the w is the point's; a w of 0 there makes GetCollisionDBPositionWithNodeLocalPos drop the node's translation.
+    V3 localPoint4(const Triangle &t, V3 p, float w, float &outW);
 
     // The world query's start (instances are compared again) for callers that use `triangle` directly.
     void begin();
