@@ -37,7 +37,7 @@
 #include "host_kit.h"
 #include "key_sample.h"
 #include "t4b_hooks.h"
-#include "partclock_exact.h" // round NB20: the part callees 01107220 / 01103AE8 exact
+#include "partclock_exact.h" // round NB20 / NB53: the part callees 01107220 / 01103AE8
 
 #include "runtime/ps2_memory.h"
 
@@ -1622,6 +1622,7 @@ SOTC_DECOMP_FUNCTION(0x0110A130u, ExecObjectAnimation, obj_anim::execObjectAnima
 SOTC_DECOMP_FUNCTION(0x01103FC8u, updateObjectGeo, obj_anim::updateObjectGeo);
 SOTC_DECOMP_FUNCTION(0x010B1458u, GetObjectAnimationFloatFrame, obj_anim::getObjectAnimationFloatFrame);
 SOTC_DECOMP_FUNCTION(0x010B2A20u, GetMotionDirectResourceNodeQuaternionPosFloatFrame, obj_anim::directNodeQuatPos);
-// Round NB20: ExecObjectAnimation's two part callees exact (partclock_exact.h, tools/nb20_partcheck.py).
+// Round NB20: ExecObjectAnimation's two part callees exact; round NB53: on their records (partclock_exact.h,
+// tools/nb53_partclock_check.py).
 SOTC_DECOMP_FUNCTION(0x01107220u, manager_sub_01107220, partclock_exact::animTimeStep);
 SOTC_DECOMP_FUNCTION(0x01103AE8u, manager_sub_01103AE8, partclock_exact::partClock);
