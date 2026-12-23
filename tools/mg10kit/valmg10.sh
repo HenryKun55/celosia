@@ -20,8 +20,7 @@ rm -f val-$B-$STEP.done
 # (MG10: MG7 lost two PF13 tries and maybe its save run's teleport to a starved host: each run starts only when the 1-min and 5-min
 # loads are both under 25)
 # (MG10: the boss run gives the fps, so it waits for a 1-min load of at most 12 (the A/B rule); the others for 25 / 25 as MG8)
-L1=25; [ $STEP = boss ] && L1=13
-until sysctl -n vm.loadavg | awk -v l=$L1 '{exit !(int($2) < l && int($3) < 25)}'; do sleep 20; done
+# (MG10: the user gave this round the Mac (14 of 18 cores): no load wait; the 1-min / 5-min loads are logged per run)
 . $W/sum.inc; export MHZ=240 V3K_CAP_MB=5120 T3=${T3:-mg10} NOSND=
 q() { echo "$(date +%H:%M) $1 queued (tree $T3, sound on), load $(uptime | sed 's/.*averages: //')" >> val.log; }
 lock() { bash $SH/v3klock.sh bash $SH/slot.sh env ZL2_SLOT=1 CAP_MB=$V3K_CAP_MB bash $M "$@"; }
