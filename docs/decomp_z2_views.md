@@ -24,7 +24,7 @@ measured unless marked **estimativa, não medido**.
 | tool | input | output |
 |---|---|---|
 | `tools/z2_census.py` | the boot ELF's MIPS (build/recomp/game/SOTC.elf), functions.csv, docs/n5_blocking.txt | `docs/z2_census.tsv`: per function the parameter accesses (function, parameter, offset, width, kind, load / store), one-dereference accesses, call flows, globals, and the classes (union-find over parameters joined through call arguments; callees handed pointers by more than 16 functions are generic helpers, not joined) |
-| `tools/z2_types.py` | docs/z2_census.tsv | `game/overrides/z2_structs.h`: 4 747 structs (17 237 fields), PS2 layouts, packed, every member's offset `static_assert`ed, pointer fields `gptr<S>` (32-bit guest address), overlapping accesses as anonymous unions |
+| `tools/z2_types.py` | docs/z2_census.tsv, optional [layout reviews](z2_layout_reviews.json) | `game/overrides/z2_structs.h`: 4 747 structs (17 237 fields), PS2 layouts, packed, every member's offset `static_assert`ed, pointer fields `gptr<S>` (32-bit guest address), overlapping accesses as anonymous unions |
 | `tools/z2_rewrite.py` | typed_a1.inc / typed_a6.inc, the census, the stages' adapters (read only) | `z2_native.inc` (the natives), `z2_views.inc` (the views of the 627 classes used, the globals view), `z2_asserts.inc` (each view accessor against its layout member), `z2_kill.inc` (whole-call entries), `z2_native.h`, `docs/z2_converted.txt`; post-pass: typed_a1.inc / typed_a6.inc bodies -> forwarders, typed_a1.h includes z2_native.h |
 | `tools/z2_unittest.py` | the typed text at a63e2e9 (git), the natives | a host test binary in build/agent-scratch/z2/ut: every converted function against its typed body |
 
@@ -36,6 +36,57 @@ accesses 20 549 (16 727 without width / kind); one-dereference accesses 2 660 (2
 5 842 (5 494); classes 10 166, of which 4 747 with a field at a non-negative offset (1 589 with >= 3 fields, 328 with
 >= 10; Z0: 4 299 / 1 240 / 201, joined without the fan-in cut, one class of 549 fields; here the largest has 714);
 leaves 3 381, leaves with no memory but the stack 1 013 (1 013).
+
+### S2788 access review
+
+The canonical census and the census of the reviewed ELF agree on all 65
+access shapes and 114 direct access records for this class. The 22 GAMECORE
+entries move by `-0x640` in the reviewed capture, and the MANAGER entry
+`0x01080b28:a0` keeps its address. The manifest binds the evidence to the
+ELF hash and to the exact layout signature of each census.
+[Review manifest](z2_layout_reviews.json)
+
+Ghidra checked 113 direct access requests from 20 of the 23 parameter slots.
+It confirmed 104 requests through P-code. Checking the instruction words,
+including delay slots, corroborated 105 of the 114 census records. Each of
+the 27 reviewed member shapes has evidence from at least two functions.
+Their accesses reach `0x130` exclusive. The census has access shapes through
+offset `0x13c`.
+
+| Pending evidence | Scope |
+| --- | --- |
+| Overlapping access shapes | Seven shapes between `0x00` and `0x0c`, including a 16-byte access at `0x00` |
+| Recurrence in separate functions | 31 shapes observed in a single function |
+| Individual access checks | Nine census records below offset `0x20`, listed in the manifest |
+| Direct access coverage | Three class members with no direct access in the census |
+| Type and size evidence | Targets for 11 inferred pointer offsets, the representation of the overlapping prefix and the full object size |
+
+### S2874 access review
+
+The canonical census and the census of the reviewed ELF agree on all 92
+access shapes and 153 direct access records for this class. Six MANAGER
+entries keep their addresses, and the 26 GAMECORE entries move by `-0x640`
+in the reviewed capture. Both layout signatures are bound to the ELF
+fingerprint in the [review manifest](z2_layout_reviews.json).
+
+Ghidra checked 148 requests across 22 of the 32 parameter slots and
+confirmed every requested mode for 105 of them. Inspection of the actual
+instruction words, including delay slots, corroborated 110 census records.
+Each of the 17 reviewed shapes is supported by at least two functions. The
+reviewed accesses reach `0x264` exclusive. The census extends to `0x2c0`
+exclusive.
+
+| Pending evidence | Scope |
+| --- | --- |
+| Overlapping access shapes | 50 shapes with overlapping ranges or access families |
+| Recurrence in separate functions | 12 shapes observed in a single function |
+| Vector access corroboration | 13 recurring 16-byte shapes awaiting two confirming functions |
+| Individual direct accesses | Four census records partially confirmed and 39 awaiting evidence |
+| Flow and coverage | Ten slots with no direct access in the census, 36 parameter flows and three pointer-field flows |
+| Type and size evidence | The inferred targets at `0x14` and `0x100`, the representation of overlapping shapes and the full object size |
+
+The review corroborates four-byte accesses to `p_0014`. Its inferred
+`S2738` target remains a separate type question.
 
 ## 3. What a converted function is
 
