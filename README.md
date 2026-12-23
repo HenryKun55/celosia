@@ -175,6 +175,14 @@ put the extracted disc in `ux0:data/celosia/disc/`. Saves go to
 `err.txt`. The Vita has no environment: `ux0:data/celosia/env.txt` takes
 `NAME=value` lines (for example `PS2X_PROFILE=ux0:data/celosia/prof.txt`).
 
+Optional: with GrapheneCt's [CapUnlocker](https://github.com/GrapheneCt/CapUnlocker)
+plugin installed, the game also uses the Vita's fourth core (core 3, normally
+kept for the system). At boot it tries a test thread there; when that runs,
+the audio, disc / file loaders, log, main and resume-watcher threads move to
+core 3, leaving cores 1-2 to the game's helper and render threads (`[k4]`
+line in `err.txt`). Without the plugin (or in Vita3K) the game uses cores 0-2
+as before.
+
 ## Decompilation
 
 The recompiled code works but is not readable. Functions that matter are
