@@ -926,6 +926,7 @@
   "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
  },
  "SOTC_ANIME108": {
+  "nb54": "deleted in round NB54 (NB53's fork C): the anime tables deferred to the batch's end (not exact; sotc_worker's deferNext / deferHost / deferStats) gone; anime109 stays",
   "class": "F",
   "default_now": "value 0",
   "proposed_default": "delete with parent",
@@ -2668,6 +2669,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_CHAR104": {
+  "nb54": "round NB54 (NB53's fork C): =1 on, any other value off (round 104's check mode =2, handed over and joined at once, deleted)",
   "class": "F",
   "default_now": "0 on the Vita (kChar104Default)",
   "proposed_default": "off; delete",
@@ -2688,6 +2690,7 @@
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
  },
  "SOTC_CHAR104_CALLS": {
+  "nb54": "deleted in round NB54 (NB53's fork C): the jobs' call census (sotc_worker's setCallCensus / callCensusReport, [calls104]) gone",
   "class": "F",
   "default_now": "value 0",
   "proposed_default": "delete with parent",
@@ -2722,6 +2725,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_CHAR104_JOIN": {
+  "nb54": "deleted in round NB54 (NB53's fork C): the join before each script wake (=wake, script_pass.cpp's beforeWake) gone; the group end's join stays",
   "class": "F",
   "default_now": "unset (off)",
   "proposed_default": "delete with parent",
@@ -2735,6 +2739,7 @@
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
  },
  "SOTC_CHAR104_LOG": {
+  "nb54": "deleted in round NB54 (NB53's fork C): round 104's research census ([seq104] / [char104o] / [char104r] lines, the geoBegin / geoEnd / wake hooks in script_tail.cpp and script_pass.cpp) gone",
   "class": "D",
   "default_now": "value 0",
   "proposed_default": "off / debug build only",
@@ -2768,6 +2773,7 @@
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
  },
  "SOTC_CHAR104_RECOMP": {
+  "nb54": "deleted in round NB54 (NB53's fork C): the recompiled-only mode is the jobs' only one (SOTC_CHAR104=1 always set it)",
   "class": "F",
   "default_now": "value 0",
   "proposed_default": "delete with parent",
@@ -2781,6 +2787,7 @@
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
  },
  "SOTC_CHAR108_REF": {
+  "nb54": "deleted in round NB54 (NB53's fork C): read, never used",
   "class": "D",
   "default_now": "value 2",
   "proposed_default": "off / debug build only",
@@ -2798,6 +2805,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_CHAR111_DIFF": {
+  "nb54": "deleted in round NB54 (NB53's fork C): the [char111d] chunk census gone",
   "class": "D",
   "default_now": "value 0",
   "proposed_default": "off / debug build only",
@@ -3880,6 +3888,7 @@
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
  },
  "SOTC_DELTA111_VERIFY": {
+  "nb54": "deleted in round NB54 (NB53's fork C): delta111's check against round 104's full copies gone (delta111 itself stays)",
   "class": "D",
   "default_now": "value 0",
   "proposed_default": "off / debug build only",
@@ -5583,6 +5592,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_GAIN114": {
+  "nb54": "deleted in round NB54 (NB53's fork C): gain114 (characters kept on the game thread by their past gain) and its statistics gone; net114 stays",
   "class": "F",
   "default_now": "value 0",
   "proposed_default": "delete with parent",
@@ -5599,6 +5609,7 @@
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
  },
  "SOTC_GAIN114_PROBE": {
+  "nb54": "deleted in round NB54 (NB53's fork C): with SOTC_GAIN114",
   "class": "F",
   "default_now": "value 30",
   "proposed_default": "delete with parent",
@@ -5615,6 +5626,7 @@
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
  },
  "SOTC_GAIN114_US": {
+  "nb54": "deleted in round NB54 (NB53's fork C): with SOTC_GAIN114",
   "class": "F",
   "default_now": "value 120",
   "proposed_default": "delete with parent",

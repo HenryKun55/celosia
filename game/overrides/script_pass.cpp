@@ -31,8 +31,6 @@
 
 namespace char104 // decomp_char104.cpp (round 104)
 {
-    void wake();
-    void beforeWake();
     void groupEnd();
 }
 namespace script_class
@@ -149,7 +147,6 @@ namespace script_pass
     void pass(uint8_t *block, R5900Context *c, PS2Runtime *rt)
     {
         const bool fast = !sotc_decomp::onWorkerLane(rt);
-        char104::wake();
         pf141::passBegin();
         const Thread t{block, c, rt};
         const Block g{block};
@@ -199,7 +196,6 @@ namespace script_pass
             uint64_t s0 = 0u;
             if (state == 1u)
             {
-                char104::beforeWake();
                 t.set64(4, s2);
                 callAt(kSelf + 0x74u); // isysWakeupSubThread
                 s0 = t.get(2);
