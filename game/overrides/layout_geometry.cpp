@@ -9,15 +9,16 @@
 //   inverse(*+0x168) x (scale(1 / +0xb0 x +0xa0) x *+0x164) into *+0x170. v0: 0, or (bit 0x80) the frame's sp + 0xe0
 //   (-1 for no bones).
 // The ways it runs, in order (the first that takes it):
-//   1. the character's host arrays (t2b::layout, round T2);
-//   2. core(): the passes on host pointers into main RAM in round 82's pose arithmetic (pose82: plain NEON, the same
-//      bits as pose82::layout), every range checked first (nothing written when one fails);
-//   3. pose82::layout (round 82's A9 form on the thread);
-//   4. general(): the code's own arithmetic (layout_math's Vu form: the VU0 clamps), any address (the object through
+//   1. the character's host arrays (t2b::layout, round T2; not with the D1 kill switch SOTC_D1NATIVE=0);
+//   2. core(): the passes on host pointers into main RAM in round 82's pose arithmetic (plain NEON), every range checked
+//      first (nothing written when one fails);
+//   3. general(): the code's own arithmetic (layout_math's Vu form: the VU0 clamps), any address (the object through
 //      the runtime's slow paths outside main RAM), a negative count as the code's 32-bit loops run it, the boot ELF's
 //      matrix helpers as guest calls at their jal sites' targets on the original's frame (iosScaleMatrixV inline while
 //      its site names it: vf8 / vf14..vf17, a0 / a1 / a2 as it leaves them).
-// 1 and 2 run with the D1 and pose82 switches on (the release), 3 with pose82 on.
+// Round NB49: pose82::layout (bone_pose.cpp, the old way 3) deleted: the same tests and passes as core(), which runs before
+// it, so it only ran when core() had declined (and declined too); with SOTC_D1NATIVE=0 it was the first way, now core()
+// is. The pose82 switch (class A, docs/switches.json) is no longer read here: its =0 path (general() only) is gone.
 // Proof: tools/nb43_layout_check.py (decomp_layout.cpp at nb42 against this file).
 #include "sotc_decomp.h"
 #include "d1_native.h"
@@ -30,10 +31,6 @@
 
 #include <cstring>
 
-namespace pose82
-{
-    bool layout(uint8_t *ram, R5900Context *ctx);
-}
 namespace t2b
 {
     bool layout(uint8_t *ram, uint32_t o, uint32_t sp1, uint64_t &v0);
@@ -301,16 +298,13 @@ namespace layout_geometry
     void update(uint8_t *block, R5900Context *c, PS2Runtime *rt)
     {
         const uint32_t o = GPR_U32(c, 4), sp0 = GPR_U32(c, 29), ra0 = GPR_U32(c, 31), sp1 = sp0 - kFrame;
-        const bool pose82 = sotc_decomp::pose82On();
         uint64_t v0;
-        if (d1::on() && pose82 && (t2b::layout(block, o, sp1, v0) || core(d1::Mem{block}, o, sp1, v0)))
+        if ((d1::on() && t2b::layout(block, o, sp1, v0)) || core(d1::Mem{block}, o, sp1, v0))
         {
             SET_GPR_U64(c, 2, v0);
             sotc_decomp::returnTo(c);
             return;
         }
-        if (pose82 && pose82::layout(block, c))
-            return;
         v0 = general(block, c, rt, sp1);
         SET_GPR_U64(c, 2, v0);
         SET_GPR_U32(c, 29, sp0);

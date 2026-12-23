@@ -7,7 +7,8 @@
 //   Vu    the general path (round 41's): the VU0 ops with their operand clamps (PS2_V*, the K forms where the code's
 //         operand is already a VU0 result), the helpers as guest calls at their jal sites' targets on the original's
 //         frame, iosScaleMatrixV inline only while its site names it.
-// The general path runs when the release path's preconditions fail: the motion / leaves / D1 switches, a negative bone
+// The general path runs when the release path's preconditions fail: the D1 kill switch (round NB49: the motion and leaves
+// switches, class A, no longer read here: their =0 paths gone), a negative bone
 // count (the code's own 32-bit loops: 2^32 - |count| bones over wrapping addresses), a helper site naming another
 // function, iosGetScaleMatrixV's slot not math_leaves::scaleMatrix, the object or frame out of main RAM, the worker lane.
 //
@@ -387,7 +388,7 @@ namespace layout_simple
     PS2_FORCE_INLINE bool releasePath(const uint8_t *block, PS2Runtime *rt, uint32_t o, int32_t n, uint32_t sp0)
     {
         using sotc_decomp::jalTarget;
-        return d1::on() && sotc_decomp::motionOn() && sotc_decomp::leavesOn() && n >= 0 && jalTarget(block, kSiteScaleM1) == kGetScaleMatrixV &&
+        return d1::on() && n >= 0 && jalTarget(block, kSiteScaleM1) == kGetScaleMatrixV &&
                jalTarget(block, kSiteInverse) == kScaleInverse && jalTarget(block, kSiteScaleM2) == kGetScaleMatrixV &&
                jalTarget(block, kSiteScale) == kScaleMatrixV && o < PS2_RAM_SIZE - 0x1C0u && sp0 <= PS2_RAM_SIZE && sp0 >= kFrame &&
                sotc_decomp::guestFunction(rt, kGetScaleMatrixV) == &math_leaves::scaleMatrix && !sotc_decomp::onWorkerLane(rt);

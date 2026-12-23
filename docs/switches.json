@@ -8944,6 +8944,7 @@
   ]
  },
  "SOTC_LEAVES": {
+  "nb49e": "no longer read by layout_simple.cpp since round NB49 (fork E, docs/nb49.md): its =0 path there deleted (GetLayoutClass in layout_geometry.cpp still reads it: removing it there benched slower)",
   "class": "A",
   "default_now": "on (switch table)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -10205,6 +10206,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_MOTION": {
+  "nb49e": "no longer read by layout_simple.cpp since round NB49 (fork E, docs/nb49.md): its =0 path there deleted",
   "class": "A",
   "default_now": "on (switch table)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -12241,6 +12243,7 @@
   "f1": "deleted with the E switch it checked / logged"
  },
  "SOTC_POSE82": {
+  "nb49e": "no longer read by layout_geometry.cpp since round NB49 (fork E, docs/nb49.md): its =0 path there (general() only) deleted with pose82::layout",
   "class": "A",
   "default_now": "on (switch table)",
   "proposed_default": "on (already default; delete the =0 path later)",
