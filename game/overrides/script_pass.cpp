@@ -28,6 +28,7 @@
 #include "decomp_group.h"
 #include "runtime/ps2_memory.h"
 #include "sotc_pf141.h"
+#include "sp1_stats.h"
 
 namespace char104 // decomp_char104.cpp (round 104)
 {
@@ -172,6 +173,7 @@ namespace script_pass
         while (s3 != 0u)
         {
             s2 = sx(g.word(static_cast<uint32_t>(s3)));
+            SP1_COUNT(kPassObjects);
             t.set64(18, s2);
             if (fast && inRam(static_cast<uint32_t>(s3), 0x10u))
                 prefetchNext(g, static_cast<uint32_t>(s3));
@@ -200,6 +202,7 @@ namespace script_pass
             if (state == 1u)
             {
                 char104::beforeWake();
+                SP1_COUNT(kPassWake);
                 t.set64(4, s2);
                 callAt(kSelf + 0x74u); // isysWakeupSubThread
                 s0 = t.get(2);
@@ -207,6 +210,7 @@ namespace script_pass
             else if (state == 0u)
             {
                 sc->state = 1u;
+                SP1_COUNT(kPassStart);
                 t.set(5, sc->start);
                 callAt(kSelf + 0x94u); // isysStartSubThread
                 s0 = t.get(2);
@@ -214,11 +218,13 @@ namespace script_pass
             else
             {
                 t.set64(16, 0u);
+                SP1_COUNT(kPassDone);
                 callAt(kSelf + 0xA8u); // isysLetterObjDiscardLetterAll
             }
             t.set64(16, s0);
             if (s0 != 0u)
             {
+                SP1_COUNT(kPassRan);
                 const uint32_t cb = sc->callback;
                 t.set(2, cb);
                 if (cb != 0u)

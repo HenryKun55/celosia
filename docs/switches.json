@@ -16345,6 +16345,22 @@
   "compiled_out_by_release_build": true,
   "f1": "deleted with the E switch it checked / logged"
  },
+ "SOTC_SP1": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on (=0 only for the console A/B; delete the =0 path later)",
+  "files": [
+   "game/overrides/decomp_subthread.cpp",
+   "game/overrides/decomp_sema.cpp"
+  ],
+  "round": "SP1",
+  "evidence": "Round SP1 (docs/sp1.md): the sleeping sub-threads' flat table and WaitSema's uncontended path; tools/sp1_subthread_check.py 20 000 cases 0 differ on and off, mutants killed; =0 restores the unordered_map and the WaitSema stub.",
+  "role": "switch",
+  "console": "A/B pending",
+  "docs": [
+   "docs/sp1.md"
+  ]
+ },
  "SOTC_SPR111": {
   "class": "F",
   "default_now": "value 1",
