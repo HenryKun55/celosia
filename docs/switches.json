@@ -1,4 +1,77 @@
 {
+ "SOTC_DRAW_HASH": {
+  "class": "D",
+  "default_now": "off (dev builds)",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
+  ],
+  "round": "SP2",
+  "evidence": "[dhash] per-frame draw / upload hash",
+  "role": "check",
+  "docs": [
+   "docs/sp2.md"
+  ]
+ },
+ "SOTC_SP2_CORE3": {
+  "class": "A",
+  "default_now": "on where core 3 is ours (kill switch SOTC_SP2_CORE3=0, std::getenv in every build)",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
+  ],
+  "round": "SP2",
+  "evidence": "thread placement only (no result changes); not reached in Vita3K",
+  "role": "switch",
+  "console": "no",
+  "docs": [
+   "docs/sp2.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_SP2_MOVE": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_SP2_MOVE=0, std::getenv in every build)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sp2_move.h",
+   "game/overrides/sotc_native.cpp",
+   "game/overrides/sotc_overrides.cpp"
+  ],
+  "round": "SP2",
+  "evidence": "Vita3K 222 MHz R1 forest: 99% of the moves with jobs queued went on at once, 0 whole joins; SOTC_SP2_MOVE_CHECK under SOTC_HOOK_ASYNC_VERIFY with a slowed worker: 885 396 jobs 0 inputs differ, 448 405 model jobs 0 run inputs changed, 762 textured 2D 0 (docs/sp2.md)",
+  "role": "switch",
+  "console": "no",
+  "docs": [
+   "docs/sp2.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_SP2_MOVE_CHECK": {
+  "class": "D",
+  "default_now": "off (dev builds)",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "SP2",
+  "evidence": "the move path under SOTC_HOOK_ASYNC_VERIFY",
+  "role": "check",
+  "docs": [
+   "docs/sp2.md"
+  ]
+ },
+ "SOTC_SP2_MOVE_LOG": {
+  "class": "D",
+  "default_now": "off",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "SP2",
+  "evidence": "[sp2move] counts every <n> frames",
+  "role": "log",
+  "docs": [
+   "docs/sp2.md"
+  ]
+ },
  "SOTC_2D_TEX_ASYNC": {
   "class": "A",
   "default_now": "on (from comment)",
