@@ -54,6 +54,24 @@ namespace stage_manager
 #include "sotc_decomp.h"
 #include "pf1_ab.h"
 #include "sotc_worker.h"
+#include "sp2_move.h" // round SP2 (round S2 / P4's mechanism: a garbage move waits only for the jobs that read what it moves)
+// Round SP2 (docs/sp2.md): SOTC_SP2_MOVE=0 the off switch (std::getenv: every build reads it, the console A/B too). On: a heap
+// garbage move (copyViaSpr) waits only for the queued hook jobs whose guest reads meet the moved spans (round P4's per-kind
+// read spans, docs/perf_p4.md; round S2's port, never merged), not for the whole queue. Read once, at the first move.
+namespace sp2move
+{
+    inline bool on()
+    {
+        static const bool v = []
+        {
+            const char *e = std::getenv("SOTC_SP2_MOVE");
+            const bool on = !(e && e[0] == '0');
+            std::fprintf(stderr, "[sp2move] %s (SOTC_SP2_MOVE%s)\n", on ? "on: a garbage move waits only for the hook jobs that read what it moves" : "off: every garbage move joins the whole hook queue", e ? "" : " unset");
+            return on;
+        }();
+        return v;
+    }
+}
 #include "s6_coll.h"
 namespace char104 // round 104 (decomp_char104.cpp)
 {
@@ -3053,6 +3071,16 @@ namespace sotc_native
         uint64_t listHash = 0, checked = ~0ull, used = 0, meshEpoch = 0, skinEpoch = 0;
         std::vector<PlanPacket> pk;
         std::vector<uint32_t> surfaceRecords; // round 34: the packets' surface records, each once (hookScrolls)
+        // Round SP2 (round S2 / P4's lists, sp2_move.h): the guest spans this plan's draws read, made by the game thread at a
+        // garbage move only (with every DT1 record drained first, nothing else touches them then): of the plan itself (list,
+        // packets, surfaces, header; made again after buildPlan) and of the frame (textures, rows, objects, owner, VU records;
+        // made again in each frame a move needs them, unless the guest words they were made of read the same).
+        bool p4Made = false;
+        uint64_t p4Frame = ~0ull;
+        uint32_t p4Head = 0; // the hook ring's head when the frame spans were made
+        uint64_t p4ListFrame = ~0ull; // in hookjobs::g_p4Made for this frame
+        bool p4Logged = false; // p4Log holds the words the frame spans were made of
+        std::vector<std::pair<uint32_t, uint32_t>> p4Spans, p4Dyn, p4Log;
     };
     std::unordered_map<uint64_t, ModelPlan> g_plans;
     struct PlanCache97
@@ -3174,6 +3202,9 @@ namespace sotc_native
             p.first[i] = word(p.packets + i * 4u);
         p.meshEpoch = native_renderer::meshEvictions();
         p.skinEpoch = g_skinnedEpoch;
+        p.p4Made = false; // round SP2: its span lists made again when a move needs them
+        p.p4Frame = ~0ull;
+        p.p4Logged = false;
     }
     // The plan of (header, LOD), checked once a frame; nullptr: none (LOD out of range).
     ModelPlan *modelPlan(uint32_t header, uint32_t lod)
@@ -5850,6 +5881,421 @@ namespace sotc_native
         // game thread (~80 a frame riding; Vita3K's sampler: sceKernelGetProcessTimeWide from push 0.57% of the
         // game thread). Only with SOTC_FRAME_LOG_ALL or SOTC_DIAG_TIMERS=1; never in the release build.
         bool g_timingLag = false;
+        bool g_atMove = false; // round SP2: this join is copyViaSpr's (g_beforeGuestMove)
+
+        // ---- Round SP2 (SOTC_SP2_MOVE, round P4 / S2's mechanism, sp2_move.h; docs/sp2.md): a garbage move waits only for the
+        // queued jobs whose guest reads meet it, not for the whole queue (round P4, docs/perf_p4.md; deleted in Z3a, back here
+        // with round DT1's records drained first: hookjobs::join -> mdslane::join -> dt1::drain, so every queued model job's
+        // plan is made before the walk reads it, and no DT1 record reads guest memory after the move).
+        p4move::Stats g_p4;
+        bool g_p4Inited = false;
+        uint32_t g_p4Log = 0u;
+        // The worker passing a job the game thread waits for (p4Partial): ring index + 1 while it waits, else 0.
+        std::atomic<uint32_t> g_p4Want{0};
+        using P4Spans = std::vector<std::pair<uint32_t, uint32_t>>;
+        // [lo, lo + bytes) of main RAM as g_ram reads it (masked to 32 MB; a span past the end goes on at 0).
+        inline void p4Add(P4Spans &v, uint32_t lo, uint64_t bytes)
+        {
+            if (!bytes)
+                return;
+            lo &= 0x1FFFFFFu;
+            const uint64_t end = static_cast<uint64_t>(lo) + bytes;
+            if (bytes >= 0x2000000u)
+                v.push_back({0u, 0x2000000u});
+            else if (end <= 0x2000000u)
+                v.push_back({lo, static_cast<uint32_t>(end)});
+            else
+            {
+                v.push_back({lo, 0x2000000u});
+                v.push_back({0u, static_cast<uint32_t>(end - 0x2000000u)});
+            }
+        }
+        // Sorted by start, overlapping / touching spans merged (so the ends rise too).
+        void p4Merge(P4Spans &v)
+        {
+            if (v.size() < 2u)
+                return;
+            std::sort(v.begin(), v.end());
+            size_t o = 0;
+            for (size_t i = 1; i < v.size(); ++i)
+            {
+                if (v[i].first <= v[o].second)
+                    v[o].second = std::max(v[o].second, v[i].second);
+                else
+                    v[++o] = v[i];
+            }
+            v.resize(o + 1u);
+        }
+        // A merged list meets [lo, hi)?
+        inline bool p4HitSorted(const P4Spans &v, uint32_t lo, uint32_t hi)
+        {
+            const auto it = std::upper_bound(v.begin(), v.end(), lo, [](uint32_t a, const std::pair<uint32_t, uint32_t> &s) { return a < s.second; });
+            return it != v.end() && it->first < hi;
+        }
+        inline bool p4HitAny(const P4Spans &v, uint32_t lo, uint32_t hi)
+        {
+            for (const auto &s : v)
+                if (s.first < hi && lo < s.second)
+                    return true;
+            return false;
+        }
+        // m: the move's destination [m0, m1) and source [m2, m3).
+        inline bool p4MeetsSorted(const P4Spans &v, const uint32_t m[4]) { return p4HitSorted(v, m[0], m[1]) || p4HitSorted(v, m[2], m[3]); }
+        inline bool p4MeetsAny(const P4Spans &v, const uint32_t m[4]) { return p4HitAny(v, m[0], m[1]) || p4HitAny(v, m[2], m[3]); }
+        // An NTO2 texture as texture() / decodedTexture / texSource / surfaceLod read it: the header, the pixels of every level
+        // (and what a swizzled level's read reaches past them), the CLUT.
+        template <typename R>
+        void p4TextureR(P4Spans &v, uint32_t t, R &&rd)
+        {
+            if (!t)
+                return;
+            p4Add(v, t, 0x100u);
+            if (rd(t) != 0x324F544Eu) // "NTO2" (decodedTexture reads nothing more)
+                return;
+            const uint32_t format = rd(t + 0x1Cu), psm = format & 0x3Fu;
+            const uint32_t width = 1u << ((format >> 16) & 0xFu), height = 1u << ((format >> 20) & 0xFu);
+            if (width > 1024u || height > 1024u)
+            {
+                p4Add(v, 0u, 0x2000000u); // (not drawn, but sampled: bounded by nothing here)
+                return;
+            }
+            uint64_t bytes = 0;
+            for (uint32_t level = 0, w = width, h = height, levels = std::clamp((format >> 12) & 0xFu, 1u, 7u); level < levels && w >= 1u && h >= 1u; ++level, w /= 2u, h /= 2u)
+                bytes += psm == 0x00u ? w * h * 4u : (psm == 0x13u ? w * h : w * h / 2u);
+            p4Add(v, t + rd(t + 0x14u), bytes + 64u);
+            p4Add(v, t + rd(t + 0x18u), 1024u);
+            // Round SP2 (the audit): livePalette (round SG1) reads, for psm 0x13 / 0x14, the block at t + 0xc, its in-use
+            // palette pointer at block + 0xc and up to 1024 bytes there.
+            if (psm == 0x13u || psm == 0x14u)
+                if (const uint32_t block = rd(t + 0xCu))
+                {
+                    p4Add(v, block + 0xCu, 4u);
+                    if (const uint32_t inUse = rd(block + 0xCu) & 0x1FFFFFFu)
+                        p4Add(v, inUse, 1024u);
+                }
+        }
+        inline void p4Texture(P4Spans &v, uint32_t t) { p4TextureR(v, t, [](uint32_t a) { return word(a); }); }
+        // A plan's own spans (no guest reads: the job takes the packets' addresses and sizes from the plan).
+        void p4MakePlan(ModelPlan &p)
+        {
+            ++g_p4.planMakes;
+            P4Spans &v = p.p4Spans;
+            v.clear();
+            p4Add(v, p.header, 0x70u);
+            p4Add(v, p.packets, 32ull * (static_cast<uint64_t>(p.count) + 1u));
+            for (const PlanPacket &e : p.pk)
+                p4Add(v, e.data & ~3u, static_cast<uint64_t>(e.data & 3u) + e.size + 64u);
+            for (const uint32_t s : p.surfaceRecords)
+                p4Add(v, s, 0x120u);
+            p4Merge(v);
+            p.p4Made = true;
+        }
+        // The plans whose frame spans are made (this frame), and the head they were made at (a job handed over after that
+        // makes them again: its hook may have seen the game change a surface's texture).
+        std::vector<ModelPlan *> g_p4Made;
+        uint64_t g_p4MadeFrame = ~0ull;
+        void p4Stamp(ModelPlan &p);
+        void p4MakeFrame(ModelPlan &p)
+        {
+            const uint64_t t0 = g_timing ? native_renderer::nowUs() : 0u;
+            ++g_p4.frameMakes;
+            P4Spans &v = p.p4Dyn;
+            v.clear();
+            p.p4Log.clear(); // every guest word read here, with its value: the list holds while they read the same (p4FrameHolds)
+            const auto word = [&p](uint32_t a)
+            {
+                const uint32_t x = sotc_native::word(a);
+                p.p4Log.push_back({a, x});
+                return x;
+            };
+            const uint32_t h = p.header;
+            p4Add(v, 0x1186290u, 4u), p4Add(v, 0x1186328u, 4u), p4Add(v, 0x118C180u, 4u); // getNowBossEffect, getFogUnderWater, the mip K scale
+            if (const uint32_t owner = word(h + 8u)) // surfaceLayer's second display
+                p4Add(v, owner + 0x38u, 4u);
+            const uint32_t table = word(h + 0x40u), count = word(h + 0x44u);
+            for (const uint32_t s : p.surfaceRecords)
+            {
+                for (const uint32_t field : {0x2Cu, 0x3Cu})
+                {
+                    const uint32_t index = word(s + field);
+                    if (index >= count)
+                        continue;
+                    const uint32_t entry = table + index * 0x20u;
+                    p4Add(v, entry + 0x10u, 4u);
+                    const uint32_t object = word(entry + 0x10u);
+                    if (!object)
+                        continue;
+                    p4Add(v, object + 0x20u, 4u);
+                    const uint32_t nto2 = word(object + 0x20u);
+                    if (!nto2)
+                        continue;
+                    p4TextureR(v, nto2, word);
+                    if (const uint32_t row = word(nto2 + 0xCu)) // the scroll row (surfaceRow / surfaceScroll)
+                        p4Add(v, row, 8u);
+                }
+                const uint64_t flags = word(s + 0x18u) | (static_cast<uint64_t>(word(s + 0x1Cu)) << 32);
+                if (((flags >> 25) & 1u) || (flags & 0x2200u) == 0x2200u) // reflective: the pass packet's VU constants
+                {
+                    const uint32_t x = word(h + 0x14u);
+                    p4Add(v, x + 4u, 4u);
+                    const uint32_t rec = word(x + 4u) + ((s - p.surfaces) / 0x120u) * 0x40u + 0x20u;
+                    p4Add(v, rec, 8u);
+                    p4Add(v, word(rec + 4u) + 0x3Cu, 0x14u); // (round SP2: +0x3c, and +0x4c with W2's water on)
+                }
+            }
+            p4Merge(v);
+            p.p4Logged = true;
+            p4Stamp(p);
+            if (t0)
+                g_p4.frameUs += native_renderer::nowUs() - t0;
+        }
+        // The plan's frame spans taken for this frame (and the jobs handed over up to now).
+        void p4Stamp(ModelPlan &p)
+        {
+            if (g_p4MadeFrame != g_frame) // (the list's plans of other frames are not touched: they may be gone)
+            {
+                g_p4Made.clear();
+                g_p4MadeFrame = g_frame;
+            }
+            if (p.p4ListFrame != g_frame)
+            {
+                g_p4Made.push_back(&p);
+                p.p4ListFrame = g_frame;
+            }
+            p.p4Frame = g_frame;
+            p.p4Head = g_head.load(std::memory_order_relaxed);
+        }
+        // The words the frame spans were made of read the same now: the same spans (they are a function of those words, read
+        // in that order, and of the plan).
+        bool p4FrameHolds(const ModelPlan &p)
+        {
+            for (const auto &e : p.p4Log)
+                if (word(e.first) != e.second)
+                    return false;
+            return true;
+        }
+        // Every move (p4move on): the plans whose spans it meets make their frame spans again at the next ask (what they
+        // were made of, or what they point at, may be moved or relocated by the move's handler).
+        void p4Forget(const uint32_t m[4])
+        {
+            if (g_p4MadeFrame != g_frame)
+                return;
+            for (ModelPlan *p : g_p4Made)
+                if (p->p4Frame != ~0ull && (p4MeetsSorted(p->p4Dyn, m) || p4MeetsSorted(p->p4Spans, m)))
+                    p->p4Frame = ~0ull;
+        }
+        P4Spans g_p4Scratch;
+        // Whether job i (ring index) may read guest memory in the move's spans m; why: the kind of answer.
+        bool p4Touches(const HookJob &j, uint32_t i, const uint32_t m[4], uint8_t &why)
+        {
+            P4Spans &v = g_p4Scratch;
+            ++g_p4.asked[j.kind & 7u];
+            switch (j.kind)
+            {
+            case kJobModel:
+            {
+                ModelPlan *p = j.model.plan;
+                // Round SP2 (the audit): a plan made before the model's shapes (its number not the header's now) is drawn by
+                // the packet walk (modelDispDraw): unbounded, as a planless job.
+                if (p && p->number != world_shapes::number(g_ram, j.model.header))
+                    p = nullptr;
+                if (!p)
+                {
+                    why = p4move::kWhyPlanless;
+                    return true;
+                }
+                if (!p->p4Made)
+                    p4MakePlan(*p);
+                if (p4MeetsSorted(p->p4Spans, m))
+                {
+                    why = p4move::kWhyModel;
+                    return true;
+                }
+                // Taken for this frame and this job (handed over before the list was made: by rounds 23 / 34's premise it
+                // reads what the list read), else the words the list was made of read again: the same, the same spans.
+                if (p->p4Frame != g_frame || g_p4MadeFrame != g_frame || static_cast<int32_t>(i - p->p4Head) >= 0)
+                {
+                    g_p4.frameMakesLate += p->p4Frame == g_frame && g_p4MadeFrame == g_frame;
+                    if (p->p4Logged && p4FrameHolds(*p))
+                    {
+                        ++g_p4.frameHeld;
+                        p4Stamp(*p);
+                    }
+                    else
+                        p4MakeFrame(*p);
+                }
+                if (p4MeetsSorted(p->p4Dyn, m))
+                {
+                    why = p4move::kWhyModelDyn;
+                    return true;
+                }
+                return false;
+            }
+            case kJob2D:
+                if (!j.draw2d.textured)
+                    return false;
+                v.clear();
+                p4Texture(v, j.draw2d.textureHeader);
+                why = p4move::kWhyTex2D;
+                return p4MeetsAny(v, m);
+            case kJobMesh:
+                v.clear();
+                p4Add(v, j.mesh.object + 0x20u, 0x10u);
+                p4Texture(v, j.mesh.header);
+                why = p4move::kWhyMesh;
+                return p4MeetsAny(v, m);
+            case kJobPtcl:
+                v.clear();
+                p4Texture(v, j.ptcl.header);
+                why = p4move::kWhyPtcl;
+                return p4MeetsAny(v, m);
+            case kJobShadow:
+            {
+                v.clear();
+                const uint32_t chain = j.shadow.chain, model = j.shadow.model;
+                p4Add(v, chain + 4u, 4u);
+                p4Add(v, model + 0x1Cu, 4u);
+                const uint32_t tag = word(model + 0x1Cu);
+                p4Add(v, tag, 8u);
+                const uint32_t batchAddr = word(tag + 4u), batchSize = (word(tag) & 0xFFFFu) * 16u;
+                p4Add(v, batchAddr & ~3u, static_cast<uint64_t>(batchAddr & 3u) + batchSize + 64u);
+                why = p4move::kWhyShadow;
+                return p4MeetsAny(v, m);
+            }
+            case kJobKick:
+                why = p4move::kWhyKick;
+                return true;
+            default:
+                why = p4move::kWhyOther;
+                return true;
+            }
+        }
+        void p4Init()
+        {
+            if (g_p4Inited)
+                return;
+            g_p4Inited = true;
+            const char *l = ps2_diag::env("SOTC_SP2_MOVE_LOG");
+            g_p4Log = l ? static_cast<uint32_t>(std::max(0, std::atoi(l))) : 0u;
+            if (g_p4Log)
+                std::fprintf(stderr, "[sp2move] on %d log %u\n", sp2move::on() ? 1 : 0, g_p4Log);
+        }
+        // The game thread at a garbage move with jobs queued (sp2move on): true when it may go on (every queued job whose reads
+        // may meet the move's spans is done; the rest stay queued), false for the whole join as before.
+        bool p4Partial()
+        {
+            ++g_p4.pending;
+            const uint64_t t0 = g_timing ? native_renderer::nowUs() : 0u;
+            const uint32_t head = g_head.load(std::memory_order_relaxed);
+            uint32_t tail = g_tail.load(std::memory_order_acquire);
+            const uint32_t src = sotc_decomp::g_moveSrc & PS2_RAM_MASK, dst = sotc_decomp::g_moveDst & PS2_RAM_MASK, bytes = sotc_decomp::g_moveBytes;
+            if (!bytes || src + bytes > PS2_RAM_SIZE || dst + bytes > PS2_RAM_SIZE || bytes > PS2_RAM_SIZE)
+            {
+                ++g_p4.full;
+                ++g_p4.hits[p4move::kWhyOther];
+                return false;
+            }
+            const uint32_t m[4] = {dst, dst + bytes, src, src + bytes};
+            // A sleeping worker is woken (as the whole join does; round X3 holds wake-ups back in the draw loop): the jobs the
+            // move goes past run beside the game thread.
+            const auto rouse = [&]
+            {
+                if (!g_sleeping.load(std::memory_order_seq_cst) || g_tail.load(std::memory_order_acquire) == g_head.load(std::memory_order_relaxed))
+                    return;
+                g_x3Unwoken = 0;
+#if defined(__vita__)
+                if (g_sema)
+                {
+                    sceKernelSignalSema(g_semaId, 1);
+                    return;
+                }
+#endif
+                g_wake.notify_one();
+            };
+            rouse();
+            // The oldest queued job's view of the moves must stay in the ring (sotc_decomp::g_guestMoves).
+            // Round SP2 (the audit): and the worker's packet memo rekey (rekeyPacketMemo reads the ring from g_rekeyedAt on;
+            // a plain word the worker writes, read here racily: an older value only makes this guard join more often).
+            if (sotc_decomp::g_guestMoveCount - g_ring[tail & g_ringMask].moveCount >= sotc_decomp::kGuestMoves / 2u ||
+                sotc_decomp::g_guestMoveCount - *static_cast<volatile uint32_t *>(&g_rekeyedAt) >= sotc_decomp::kGuestMoves / 2u)
+            {
+                ++g_p4.guard;
+                ++g_p4.full;
+                return false;
+            }
+            uint32_t last = ~0u, walked = 0;
+            uint8_t why = p4move::kWhyOther;
+            for (uint32_t i = head - 1u; static_cast<int32_t>(i - tail) >= 0; --i)
+            {
+                ++walked;
+                if (p4Touches(g_ring[i & g_ringMask], i, m, why))
+                {
+                    last = i;
+                    break;
+                }
+                if ((walked & 7u) == 0u)
+                    tail = g_tail.load(std::memory_order_acquire);
+            }
+            g_p4.jobsWalked += walked;
+            if (t0)
+                g_p4.walkUs += native_renderer::nowUs() - t0;
+            if (last != ~0u && last == head - 1u && g_tail.load(std::memory_order_acquire) != head)
+            {
+                ++g_p4.full; // the newest job meets the move: the whole join
+                ++g_p4.hits[why];
+                return false;
+            }
+            if (last != ~0u)
+            {
+                ++g_p4.hits[why];
+                const uint64_t w0 = g_timing ? native_renderer::nowUs() : 0u;
+                const auto past = [&] { return static_cast<int32_t>(g_tail.load(std::memory_order_seq_cst) - last) > 0; };
+                for (int spin = 0; spin < 512 && !past(); ++spin)
+                    ;
+                if (!past())
+                {
+                    std::unique_lock<std::mutex> lock(g_mutex);
+                    g_p4Want.store(last + 1u, std::memory_order_seq_cst);
+                    while (!past())
+                    {
+                        rouse(); // (the mutex held: the condition variable's worker re-checks under it)
+                        g_done.wait_for(lock, std::chrono::milliseconds(1));
+                    }
+                    g_p4Want.store(0u, std::memory_order_relaxed);
+                }
+                if (w0)
+                    g_p4.waitUs += native_renderer::nowUs() - w0;
+            }
+            const uint32_t left = head - g_tail.load(std::memory_order_acquire);
+            if (!left)
+            {
+                ++g_p4.doneMeanwhile;
+                return true;
+            }
+            ++(last == ~0u ? g_p4.free : g_p4.partial);
+            g_p4.jobsLeft += left;
+            return true;
+        }
+        void p4Report(uint64_t frame)
+        {
+            const p4move::Stats &t = g_p4;
+            std::fprintf(stderr,
+                         "[sp2move] frame %llu: on %d; moves %llu (jobs queued %llu): went on at once %llu, after a partial wait %llu (%.1f ms), whole join %llu (ring guard %llu), "
+                         "queue ran out %llu; jobs left queued %llu, asked %llu (walk %.1f ms); waited for: model %llu frame %llu planless %llu 2d %llu cloth %llu ptcl %llu shadow %llu "
+                         "kick %llu other %llu; move joins on %.1f ms / %llu frames, off %.1f ms / %llu frames",
+                         (unsigned long long)frame, sp2move::on() ? 1 : 0, (unsigned long long)t.moves, (unsigned long long)t.pending, (unsigned long long)t.free,
+                         (unsigned long long)t.partial, t.waitUs / 1000.0, (unsigned long long)t.full, (unsigned long long)t.guard, (unsigned long long)t.doneMeanwhile,
+                         (unsigned long long)t.jobsLeft, (unsigned long long)t.jobsWalked, t.walkUs / 1000.0, (unsigned long long)t.hits[0], (unsigned long long)t.hits[1],
+                         (unsigned long long)t.hits[2], (unsigned long long)t.hits[3], (unsigned long long)t.hits[4], (unsigned long long)t.hits[5], (unsigned long long)t.hits[6],
+                         (unsigned long long)t.hits[7], (unsigned long long)t.hits[8], t.moveUsOn / 1000.0, (unsigned long long)t.framesOn, t.moveUsOff / 1000.0,
+                         (unsigned long long)t.framesOff);
+            std::fprintf(stderr, "; asked model %llu cloth %llu shadow %llu ptcl %llu 2d %llu kick %llu; lists: plan %llu, frame %llu (%.1f ms), held %llu, asked again %llu",
+                         (unsigned long long)t.asked[0], (unsigned long long)t.asked[1], (unsigned long long)t.asked[2], (unsigned long long)t.asked[3],
+                         (unsigned long long)t.asked[4], (unsigned long long)t.asked[5], (unsigned long long)t.planMakes, (unsigned long long)t.frameMakes,
+                         t.frameUs / 1000.0, (unsigned long long)t.frameHeld, (unsigned long long)t.frameMakesLate);
+            std::fprintf(stderr, "\n");
+        }
+
 
         void loop()
         {
@@ -5950,6 +6396,11 @@ namespace sotc_native
                     g_jobUs += native_renderer::nowUs() - start;
                 ++g_jobs;
                 g_tail.store(++tail, std::memory_order_release);
+                if (__builtin_expect(g_p4Want.load(std::memory_order_relaxed) != 0u, 0)) // round SP2: a move waits for a job up to here
+                {
+                    std::lock_guard<std::mutex> lock(g_mutex);
+                    g_done.notify_all();
+                }
             }
         }
         void start()
@@ -6007,6 +6458,10 @@ namespace sotc_native
                     }
                 }
             } siteTime{site, start};
+            // Round SP2 (round P4's mechanism): a garbage move waits only for the queued jobs whose reads may meet its spans
+            // (the lane, the offload thread and the DT1 records were joined above, as before).
+            if (site == k_move && g_atMove && sp2move::on() && !g_verify && p4Partial())
+                goto done;
             for (int spin = 0; spin < 512; ++spin)
                 if (!pending())
                     goto done;
@@ -6093,6 +6548,13 @@ namespace sotc_native
             c.lagMaxUs = std::max(c.lagMaxUs, g_lagMaxUs);
             g_jobUs = g_joinUs = g_jobs = 0;
             g_lagUs = g_lagMaxUs = 0;
+            p4Init(); // round SP2: the move joins' wait by sp2move's state, the [sp2move] line (SOTC_SP2_MOVE_LOG)
+            if (sp2move::on())
+                g_p4.moveUsOn += g_frameSiteUs[k_move], ++g_p4.framesOn;
+            else
+                g_p4.moveUsOff += g_frameSiteUs[k_move], ++g_p4.framesOff;
+            if (g_p4Log && g_frame % g_p4Log == 0u)
+                p4Report(g_frame);
             std::memcpy(g_lastSiteUs, g_frameSiteUs, sizeof(g_lastSiteUs));
             std::fill(g_frameSiteUs, g_frameSiteUs + kSites, 0u);
             static uint64_t frames = 0, changed = 0, jobs = 0;
@@ -6463,6 +6925,7 @@ namespace sotc_native
             {
                 const sotc_p2::Scope z4b(z4sync::id(z4sync::bBegin));
                 native_renderer::beginFrame();
+                native_renderer::drawHashFrame(frame); // round SP2 (SOTC_DRAW_HASH)
             }
             // SOTC_DRAW_DUMP_FRAMES=f,f,... (debugging): those frames' draws to
             // SOTC_DRAW_DUMP_DIR (default shots)/draws_<frame>.txt.
@@ -13382,7 +13845,20 @@ void installSotcNative(PS2Runtime &runtime)
     runtime.registerFunction(kModelDisp, modelDispHook);
     sotc_decomp::g_beforeGuestMove = [] // the jobs' memos by address
     {
+        // Round SP2 (round P4's mechanism, sp2_move.h): with sp2move on this join waits only for the queued jobs whose reads
+        // may meet the move.
+        if (hookjobs::g_on && sp2move::on())
+            ++hookjobs::g_p4.moves;
+        hookjobs::g_atMove = true;
         sotc_native::hookJoin(hookjobs::k_move);
+        hookjobs::g_atMove = false;
+        if (!hookjobs::g_p4Made.empty()) // the plans whose spans the move meets make theirs again (this frame's)
+        {
+            const uint32_t src = sotc_decomp::g_moveSrc & PS2_RAM_MASK, dst = sotc_decomp::g_moveDst & PS2_RAM_MASK;
+            const uint32_t bytes = std::min<uint32_t>(sotc_decomp::g_moveBytes, PS2_RAM_SIZE);
+            const uint32_t m[4] = {dst, std::min<uint32_t>(dst + bytes, PS2_RAM_SIZE), src, std::min<uint32_t>(src + bytes, PS2_RAM_SIZE)};
+            hookjobs::p4Forget(m);
+        }
         asset_reads::moveBegins(); // round WV1
     };
     {

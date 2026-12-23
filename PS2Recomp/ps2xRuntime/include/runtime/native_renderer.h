@@ -378,6 +378,9 @@ namespace native_renderer
     // With a tap set: draws are hashed into it and not drawn (a dry run of
     // the same draws, e.g. SOTC_PLAN_VERIFY's reference leg).
     void setDrawTapOnly(bool only);
+    // Round SP2 (testing): SOTC_DRAW_HASH=1: a `[dhash] <frame> <draws> <draw hash> <upload hash>` line each frame; the
+    // game's frame number for the line (sotc_native, after beginFrame).
+    void drawHashFrame(uint64_t frame);
     // The next whole frame's draws, one line each, to `path` (F8 in the runtime).
     void requestDrawDump(const std::string &path);
     // SotC's zFog: before layer `order`, every pixel blends towards the
