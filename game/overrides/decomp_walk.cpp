@@ -52,7 +52,15 @@
 // into the recompiled code at a call's return); they are written only when
 // the walk goes on in the recompiled code from a loop head, those it reads
 // there (tools/nb50kit/walk_live.py). The relocated jals into the boot ELF read their
-// targets from the code (sotc_decomp::jalTarget). GetLayoutClass's plain
+// targets from the code (sotc_decomp::jalTarget). Round NB52: the walk's own
+// isys calls (isysObjWaitSema / SignalSema, isysGroupForFirst / ForExit) are
+// isys_core.h's bodies on the lock / Link / Object records while its thread
+// owns the lock (WalkIsys below), the guest call otherwise; the frame the
+// recompiled code reads is written only when it goes on there; the records the
+// walk reads by name (LayoutClass, SortRecord, Geometry, CharaClass, isys_core's
+// Link / Object, r1sort.h's SortNode); round 67's sort-list prefetch (only on
+// the PS2-list fallbacks) deleted. Proof: tools/nb52_walk_check.py
+// (the whole namespace against the old text). GetLayoutClass's plain
 // cases, GetCharacterClass, GetGeoDispClass, GetLayoutDispObjGroup and the
 // sort lists' ClearSortList / GetFirstSortObj / GetNextSortObj inline.
 //
@@ -80,6 +88,8 @@
 #include "pf6_split.h" // round PF6: the split walk, the draw half's lock journal
 #include "pf9_draw.h" // round PF9: the draw half's steps (the sampler), the round's switches
 #include "typed_a9_core.h" // round NB50: GetQuaternionByAxisDirZY's host core (quat_core.cpp)
+#include "isys_delete.h" // round NB52: the isys lock's records and natives (isys_core.h), called on the records
+#include "s11rt.h"       // round NB52: GetThreadId's answer on the host (s11rt::threadId)
 
 
 namespace decomp_light
@@ -124,7 +134,6 @@ namespace layout_disp
 
 namespace decomp_prefetch
 {
-    void aheadClip(const uint8_t *rdram, uint32_t object);
     void aheadWalkClip(const uint8_t *rdram, uint32_t object);
     void aheadWalkDisp(const uint8_t *rdram, uint32_t object);
     // Round PAR1 (docs/par1.md): the records' lines made on a worker while the walk runs, joined at its end.
@@ -177,6 +186,12 @@ namespace decomp_walk
             return v;
         }
         int32_t s32(uint32_t a) const { return static_cast<int32_t>(u32(a)); }
+        uint16_t u16(uint32_t a) const
+        {
+            uint16_t v;
+            std::memcpy(&v, p(a), 2);
+            return v;
+        }
         uint8_t u8(uint32_t a) const { return *p(a); }
         float f32(uint32_t a) const
         {
@@ -219,8 +234,8 @@ namespace decomp_walk
     };
 
     // Round NB46: the records the walk's helpers read whole.
-    // The display's sort list (decomp_sortlist.cpp): +0 the bucket array, +4 its count, +8 the key scale, +0xc the order
-    // (1: reversed), +0x10 the scan's bucket index.
+    // The display's sort list (decomp_sortlist.cpp; r1sort.h's decomp_dl::SortList and the scan's index): +0 the bucket array,
+    // +4 its count, +8 the key scale, +0xc the order (1: reversed), +0x10 the scan's bucket index.
     struct SortList
     {
         uint32_t buckets;
@@ -229,18 +244,64 @@ namespace decomp_walk
         int32_t order;
         int32_t index;
     };
-    // An isys group entry (24 bytes at kEntries + index * 24; its first 16 here): +0 the object, +0xc nonzero while
-    // the entry is being deleted, +0xe the next entry's index (0: the chain's end).
-    struct GroupEntry
+    static_assert(offsetof(SortList, index) == 0x10u, "sort list");
+    // Round NB52: the walk's other records by name (raw offsets before). The isys group's links and objects are isys_core.h's
+    // Link (24 bytes at kEntries + index x 24: +0 the object, +0xc nonzero while the link is being removed, +0xe the next
+    // link's index, 0 the chain's end) and Object (+9 the walk count, +0xa bit 0 the delete request); a sort node is r1sort.h's
+    // decomp_dl::SortNode (+0 its object, +4 its key, +8 the next node).
+    using isys_core::Link;
+    using isys_core::Object;
+    using decomp_dl::SortNode;
+    // A layout object's class (the object + 0x20 / + 0x90; layout_clip.cpp's LayoutClass): the fields the walk reads.
+    struct LayoutClass
     {
-        uint32_t object, w4, w8;
-        uint8_t deleting, bD;
-        uint16_t next;
+        uint8_t pad0[0x40];
+        t3::Vec4 point;       // +0x40: its point (a camera-linked object's, moved through the camera's matrix)
+        uint8_t pad1[0x80 - 0x50];
+        t3::Vec4 turn;        // +0x80: its own quaternion
+        uint8_t pad2[0x134 - 0x90];
+        uint32_t position;    // +0x134: the moved point's quadword
+        uint32_t pad138;
+        uint32_t rotation;    // +0x13c: the quaternion's quadword (the camera object's: the camera's)
+        uint32_t sortRecord;  // +0x140 (SortRecord)
+        uint32_t geometry;    // +0x144 (Geometry)
+        uint8_t pad3[0x158 - 0x148];
+        uint32_t matrix;      // +0x158: its matrix's four rows (the camera object's: the link's)
     };
-    // A layout object's +8 word: its type, the group iterations holding it, its flags (bit 0: hidden).
-    struct ObjectTag
+    static_assert(offsetof(LayoutClass, position) == 0x134u && offsetof(LayoutClass, matrix) == 0x158u, "layout class");
+    // A sort record (a layout class's +0x140; a geodisp's class, the object + 0x20): a sort node, the clip's results and the
+    // callbacks.
+    struct SortRecord
     {
-        uint8_t type, iterations, flags, bB;
+        uint32_t object;     // +0: the node's object (a geodisp's class: its object)
+        float key;           // +4: the sort key (the walk writes it)
+        uint32_t next, back; // +8 / +0xc: the sort list's links
+        uint8_t pad0[0x10];
+        float keyNear;       // +0x20: the clip's key (drawn when above 0)
+        uint8_t pad1[0xC];
+        float level;         // +0x30: the clip's level (drawn when not below 0)
+        uint8_t pad2[0xD0 - 0x34];
+        uint32_t draw;       // +0xd0: the draw callback
+        uint32_t lights;     // +0xd4: the lights callback (a layout record's)
+        uint32_t update;     // +0xd8: the update callback (the layout classes: ClipLayoutObjModel)
+        uint32_t clip;       // +0xdc: the clip callback
+        uint32_t light;      // +0xe0: the light pass's callback (a geodisp's)
+        uint32_t lightsArg;  // +0xe4: the lights callback's a2
+    };
+    static_assert(offsetof(SortRecord, keyNear) == 0x20u && offsetof(SortRecord, level) == 0x30u && offsetof(SortRecord, lightsArg) == 0xE4u,
+                  "sort record");
+    // A layout class's geometry (+0x144): its flags (bit 4 not drawn, bit 8 shown).
+    struct Geometry
+    {
+        uint8_t pad[0x260];
+        uint64_t flags; // +0x260
+    };
+    constexpr uint64_t kGeoHidden = 0x10u, kGeoShown = 0x100u;
+    // A character's class (the object + 0x90): the callback told when the object's shown bit changes.
+    struct CharaClass
+    {
+        uint8_t pad[0xCC0];
+        uint32_t told; // +0xcc0
     };
 
     struct G
@@ -389,27 +450,27 @@ namespace decomp_walk
             }
             for (; i < h.count; ++i)
                 w[i] = 0u;
-            m.put32(list + 0x10u, 0u);
+            m.put32(list + offsetof(SortList, index), 0u);
             return;
         }
         // (the array may hold the list's own words: the count and the array read again after each store, as the original)
         if (0 < h.count)
-            for (int32_t i = 0; i < m.s32(list + 4u); ++i)
-                m.put32(m.u32(list) + static_cast<uint32_t>(i) * 4u, 0u);
-        m.put32(list + 0x10u, 0u);
+            for (int32_t i = 0; i < m.s32(list + offsetof(SortList, count)); ++i)
+                m.put32(m.u32(list + offsetof(SortList, buckets)) + static_cast<uint32_t>(i) * 4u, 0u);
+        m.put32(list + offsetof(SortList, index), 0u);
     }
     uint32_t firstSortObj(const Ram m, uint32_t list)
     {
         const SortList h = m.at<SortList>(list);
         if (h.count <= 0)
             return 0u;
-        m.put32(list + 0x10u, 0u);
+        m.put32(list + offsetof(SortList, index), 0u);
         if (const sort140::AliasU32 *w = sort140::words(m, list, h.buckets, h.count))
         {
             // The original stores each index it moves to: the bucket found, or count - 1 (none past 0).
             const int32_t i = sort140::scan(w, 0, h.count);
             if (i != 0)
-                m.put32(list + 0x10u, static_cast<uint32_t>(i < h.count ? i : h.count - 1));
+                m.put32(list + offsetof(SortList, index), static_cast<uint32_t>(i < h.count ? i : h.count - 1));
             return i < h.count ? w[i] : 0u;
         }
         uint32_t result = m.u32(h.buckets);
@@ -417,7 +478,7 @@ namespace decomp_walk
         {
             if (!(index < h.count))
                 return 0u;
-            m.put32(list + 0x10u, static_cast<uint32_t>(index));
+            m.put32(list + offsetof(SortList, index), static_cast<uint32_t>(index));
             result = m.u32(h.buckets + static_cast<uint32_t>(index) * 4u);
         }
         return result;
@@ -426,7 +487,7 @@ namespace decomp_walk
     {
         if (current == 0u)
             return firstSortObj(m, list);
-        uint32_t result = m.u32(current + 8u);
+        uint32_t result = m.u32(current + offsetof(SortNode, toward));
         if (result != 0u)
             return result;
         const SortList h = m.at<SortList>(list);
@@ -436,7 +497,7 @@ namespace decomp_walk
             {
                 index = sort140::scan(w, index + 1, h.count);
                 result = index < h.count ? w[index] : 0u;
-                m.put32(list + 0x10u, static_cast<uint32_t>(index));
+                m.put32(list + offsetof(SortList, index), static_cast<uint32_t>(index));
                 return result;
             }
         for (;;)
@@ -448,20 +509,20 @@ namespace decomp_walk
             if (result != 0u)
                 break;
         }
-        m.put32(list + 0x10u, static_cast<uint32_t>(index));
+        m.put32(list + offsetof(SortList, index), static_cast<uint32_t>(index));
         return result;
     }
 
-    // isysGroupForNext (decomp_group.cpp): the next entry of a group chain
-    // not being deleted whose object is not hidden, the iteration counts
-    // moved on; false when something is outside main RAM (nothing written).
-    constexpr uint32_t kEntries = 0x0021B900u;
+    // isysGroupForNext (isys_core.h's nextLink) on the Link / Object records: the next link of a group chain not being
+    // removed whose object is not requested for delete, the walk counts moved on; false when something is outside main RAM
+    // (nothing written: the caller makes the guest call).
+    constexpr uint32_t kEntries = isys_core::kTable;
     bool groupNext(const Ram m, uint32_t entry, uint32_t &result)
     {
         if (!Ram::ok(entry, 0x10u))
             return false;
-        const GroupEntry cur = m.at<GroupEntry>(entry);
-        uint32_t index = cur.next;
+        const uint32_t current = m.u32(entry + offsetof(Link, object));
+        uint32_t index = m.u16(entry + offsetof(Link, groupNext));
         for (uint32_t steps = 0;; ++steps)
         {
             if (index == 0u)
@@ -469,20 +530,20 @@ namespace decomp_walk
                 result = 0u;
                 return true;
             }
-            const uint32_t e = kEntries + index * 24u;
+            const uint32_t e = isys_core::linkAt(index);
             if (!Ram::ok(e, 0x10u) || steps > 0x10000u)
                 return false;
-            const GroupEntry g = m.at<GroupEntry>(e);
-            index = g.next;
-            if (g.deleting != 0u)
+            const uint32_t object = m.u32(e + offsetof(Link, object));
+            index = m.u16(e + offsetof(Link, groupNext));
+            if (m.u8(e + offsetof(Link, removing)) != 0u)
                 continue;
-            if (!Ram::ok(g.object, 0xCu) || !Ram::ok(cur.object, 0xAu))
+            if (!Ram::ok(object, 0xCu) || !Ram::ok(current, 0xAu))
                 return false;
-            if ((m.at<ObjectTag>(g.object + 8u).flags & 1u) != 0u)
+            if ((m.u8(object + isys_core::kRequestHalf) & 1u) != 0u)
                 continue;
             // (one object can be both: the second count read after the first store)
-            m.WRITEu8(cur.object + 9u, static_cast<uint8_t>(m.u8(cur.object + 9u) - 1u));
-            m.WRITEu8(g.object + 9u, static_cast<uint8_t>(m.u8(g.object + 9u) + 1u));
+            m.WRITEu8(current + isys_core::kWalkCount, static_cast<uint8_t>(m.u8(current + isys_core::kWalkCount) - 1u));
+            m.WRITEu8(object + isys_core::kWalkCount, static_cast<uint8_t>(m.u8(object + isys_core::kWalkCount) + 1u));
             result = e;
             return true;
         }
@@ -496,85 +557,6 @@ namespace decomp_walk
         lines67::pref(a);
         __builtin_prefetch(m.rdram + (a & PS2_RAM_MASK));
     }
-    // GetLayoutClass's plain cases without a call (0 for the others).
-    inline uint32_t layoutClassHint(const Ram m, uint32_t object)
-    {
-        const uint32_t index = static_cast<uint32_t>(m.u8(object + 8u)) - 9u;
-        if (index >= 0xEu)
-            return 0u;
-        const uint32_t target = m.u32(kClassTable + index * 4u);
-        return target == 0x010F1A58u ? object + 0x20u : target == 0x010F1A98u ? object + 0x90u : 0u;
-    }
-    // A sort list's nodes in GetNextSortObj's order, read without its
-    // writes (the bucket index at +0x10 is kept here): the passes over it
-    // ask for their next nodes' lines from this copy.
-    void sortOrder(const Ram m, uint32_t list, std::vector<uint32_t> &out)
-    {
-        out.clear();
-        const int32_t count = m.s32(list + 4u);
-        const uint32_t buckets = m.u32(list);
-        if (count <= 0 || count > 0x10000 || !Ram::ok(buckets, static_cast<uint32_t>(count) * 4u))
-            return;
-        if (const sort140::AliasU32 *w = sort140::words(m, list, buckets, count))
-        {
-            for (int32_t index = sort140::scan(w, 0, count); index < count && out.size() < 4096u; index = sort140::scan(w, index + 1, count))
-                for (uint32_t node = w[index]; node != 0u && out.size() < 4096u; node = m.u32(node + 8u))
-                {
-                    if (!Ram::ok(node, 0x10u))
-                        break;
-                    out.push_back(node);
-                }
-            return;
-        }
-        for (int32_t index = 0; index < count && out.size() < 4096u; ++index)
-            for (uint32_t node = m.u32(buckets + static_cast<uint32_t>(index) * 4u); node != 0u && out.size() < 4096u; node = m.u32(node + 8u))
-            {
-                if (!Ram::ok(node, 0x10u))
-                    break;
-                out.push_back(node);
-            }
-    }
-    // The stages ahead of node k of a pass over `order`: the node's line 6
-    // on, its object's type and class lines 3 on (the node read: asked for 3
-    // turns ago), the class's +0x144 target's +0x260 word and the draw's
-    // class words 1 on (the object's lines asked for 2 turns ago).
-    void sortAhead(const Ram m, const std::vector<uint32_t> &order, size_t k, bool draw)
-    {
-        if (k == 0)
-        {
-            for (size_t i = 0; i < 6u && i < order.size(); ++i)
-                ask(m, order[i]);
-        }
-        if (k + 6u < order.size())
-            ask(m, order[k + 6u]);
-        if (k + 3u < order.size())
-        {
-            const uint32_t obj = m.u32(order[k + 3u]);
-            if (Ram::ok(obj, 0x200u))
-            {
-                ask(m, obj + 8u);
-                ask(m, obj + 0x160u);
-                ask(m, obj + 0x1D0u);
-            }
-        }
-        if (k + 1u < order.size())
-        {
-            const uint32_t obj = m.u32(order[k + 1u]);
-            if (Ram::ok(obj, 0x200u))
-                if (const uint32_t lc = layoutClassHint(m, obj))
-                {
-                    const uint32_t geo = m.u32(lc + 0x144u);
-                    if (Ram::ok(geo, 0x268u))
-                        ask(m, geo + 0x260u);
-                    if (draw)
-                    {
-                        const uint32_t cls = m.u32(lc + 0x140u);
-                        if (Ram::ok(cls, 0xE8u))
-                            ask(m, cls + 0xD0u);
-                    }
-                }
-        }
-    }
     // The group chain kAhead entries on (isysGroupForNext's entries: +0xc's
     // high half the next index, +0 the object).
     struct GroupRunner
@@ -584,8 +566,7 @@ namespace decomp_walk
         {
             if (!entry)
                 return;
-            const uint32_t index = static_cast<uint16_t>(m.u32(entry + 0xCu) >> 16);
-            entry = index ? kEntries + index * 24u : 0u;
+            entry = isys_core::linkAt(m.u16(entry + offsetof(Link, groupNext)));
             if (!entry || !Ram::ok(entry, 0x18u))
             {
                 entry = 0u;
@@ -607,8 +588,6 @@ namespace decomp_walk
         using c2scene::Obj;
         std::vector<Obj> g_last, g_build;
         bool g_walkOn = false;   // this walk runs with the switch on (latched at its start)
-        bool g_fromScene = false; // round 140's list of this walk came from the scene
-        int g_log = -1;
         inline void askLine(const uint8_t *rdram, uint32_t a)
         {
             lines67::pref(a);
@@ -627,12 +606,10 @@ namespace decomp_walk
             }
             return g_pf;
         }
-        void begin(uint32_t group)
+        void begin()
         {
             g_walkOn = true;
-            g_fromScene = false;
             g_build.clear();
-            (void)group; // (round NB25: the group was kept only for lastGroup(), which nothing called)
         }
         inline void note(uint32_t entry, uint32_t object, uint32_t lc, uint32_t rec, uint32_t geo, uint32_t flags)
         {
@@ -795,8 +772,8 @@ namespace decomp_walk
             g_order.clear();
             g_orderRec.clear();
             // The bucket heads first (their node lines asked for together), then the chains.
-            const int32_t count = m.s32(list + 4u);
-            const uint32_t buckets = m.u32(list);
+            const int32_t count = m.s32(list + offsetof(SortList, count));
+            const uint32_t buckets = m.u32(list + offsetof(SortList, buckets));
             const sort140::AliasU32 *w = sort140::words(m, list, buckets, count);
             if (!w)
                 return;
@@ -809,7 +786,7 @@ namespace decomp_walk
                     __builtin_prefetch(rdram + w[i]);
             }
             for (const uint32_t h : heads)
-                for (uint32_t node = h; node != 0u && g_order.size() < 4096u; node = m.u32(node + 8u))
+                for (uint32_t node = h; node != 0u && g_order.size() < 4096u; node = m.u32(node + offsetof(SortNode, toward)))
                 {
                     if (!Ram::ok(node, 0x100u))
                         break;
@@ -888,16 +865,16 @@ namespace decomp_walk
                 const uint32_t gdc = geoDispClass(m, obj);
                 if (gdc == 0u)
                     continue;
-                if (const uint32_t update = m.u32(gdc + 0xD8u))
+                if (const uint32_t update = m.u32(gdc + offsetof(SortRecord, update)))
                     geoUpdate(g, obj, update, sp);
                 // (round NB50: the game's float order as the walk's geodisp branch has it, t3::flt / fle; f0 left in no
                 // register: no reader, the walk's outputs are v0 and VU0 lanes)
-                const float f1 = m.f32(gdc + 0x20u);
+                const float f1 = m.f32(gdc + offsetof(SortRecord, keyNear));
                 if (!t3::flt(0.0f, f1))
                     continue;
-                if (!t3::fle(0.0f, m.f32(gdc + 0x30u)))
+                if (!t3::fle(0.0f, m.f32(gdc + offsetof(SortRecord, level))))
                     continue;
-                m.WRITEf32(gdc + 4u, f1);
+                m.WRITEf32(gdc + offsetof(SortRecord, key), f1);
                 // Straight into the second list: the first one's chains were
                 // relinked into the second by its copy loop (adding to it now
                 // would walk the second list's links and could link the node
@@ -1063,10 +1040,101 @@ namespace decomp_walk
         }
     }
 
+    // ---- Round NB52: the walk's isys calls on the records (isys_core.h, isys_delete.h) ------------------------------------
+    // isysObjWaitSema (the jal at 0x10f5310), isysGroupForFirst (0x10f532c), isysGroupForExit (0x10f5640) and
+    // isysObjSignalSema (0x10f57ac) while the table holds their natives (isys_delete::objWaitSema, isys_core::forFirst /
+    // forExit, isys_delete::objSignalSema) and the walk's thread already owns the isys lock (from its own isysObjWaitSema to
+    // its isysObjSignalSema it does): those natives' bodies in the lock's nested case, as host C++ on the lock / Link / Object
+    // records, no guest call (GetThreadId's answer from s11rt::threadId): the depth up and back down (net: as it was), the
+    // group's first walkable link with its walk count up, the object's walk count down; the frame's saves each native writes
+    // below the walk's sp. Any other case (the thread unknown or not the owner, the depth 0, a slot holding something else, a
+    // jal word relocated elsewhere, the walk's first take and last release of the lock) is the guest call as before.
+    struct WalkIsys
+    {
+        // a jal site, the function it reaches and the native the table holds there
+        struct Site
+        {
+            uint32_t at, target;
+            PS2Runtime::RecompiledFunction fn;
+        };
+        static constexpr Site kWait{0x010F5310u, 0x001C7A18u, &isys_delete::objWaitSema}, kFirst{0x010F532Cu, 0x001C7110u, &isys_core::forFirst},
+                              kExit{0x010F5640u, 0x001C77B8u, &isys_core::forExit}, kSignal{0x010F57ACu, 0x001C7A90u, &isys_delete::objSignalSema};
+        const G &g;
+        const isys_core::Mem m;
+        const uint32_t sp;
+        const uint64_t saved[4]; // s0..s3 as the walk's caller left them (no callee changes them: the ABI)
+        int32_t thread = -2;     // GetThreadId's answer (-1 unknown), taken at the first need
+        WalkIsys(const G &g_, uint32_t sp_, const uint64_t (&in)[32])
+            : g(g_), m{g_.rdram, g_.ctx, g_.runtime}, sp(sp_), saved{in[16], in[17], in[18], in[19]} {}
+        // the jal reaches its function and the table holds the native
+        bool native(const Site &s) const { return sotc_decomp::jalTarget(m.rdram, s.at) == s.target && sotc_decomp::guestFunction(m.runtime, s.target) == s.fn; }
+        int32_t me()
+        {
+            if (thread == -2)
+                thread = s11rt::threadId(m.rdram, m.runtime);
+            return thread;
+        }
+        // isysGroupForFirst / ForNext / ForExit's arguments as the original sets them (a0, a1 0: the first callback after the
+        // call reads them as the call left them)
+        void args(uint32_t a0) const
+        {
+            SET_GPR_U32(m.ctx, 4, a0);
+            SET_GPR_U64(m.ctx, 5, 0u);
+        }
+        // isysObjWaitSema: the owner's take is the depth up (its frame: s0 / s1, ra)
+        void wait()
+        {
+            if (native(kWait) && isys_core::owns(m, me()))
+            {
+                isys_core::savesAt(m, sp - 0x20u, {saved[0], saved[1]}, 0x10u, kWait.at + 8u);
+                m.put32(isys_core::kDepth, m.u32(isys_core::kDepth) + 1u);
+                return;
+            }
+            g.callRel(kWait.at, sp);
+        }
+        // isysGroupForFirst(group, 0): the group's first walkable link (its frame: s0..s3, ra)
+        uint32_t first(uint32_t group)
+        {
+            args(group);
+            if (native(kFirst) && isys_core::ownsNested(m, me()))
+            {
+                isys_core::savesAt(m, sp - 0x30u, saved, 0x20u, kFirst.at + 8u);
+                return isys_core::firstLink(m, group);
+            }
+            g.callRel(kFirst.at, sp);
+            return g.v0();
+        }
+        // isysGroupForExit(object, 0): its walk count down (the same frame)
+        void exit(uint32_t object)
+        {
+            args(object);
+            if (native(kExit) && isys_core::ownsNested(m, me()))
+            {
+                isys_core::savesAt(m, sp - 0x30u, saved, 0x20u, kExit.at + 8u);
+                isys_core::exitCount(m, object);
+                return;
+            }
+            g.callRel(kExit.at, sp);
+        }
+        // isysObjSignalSema: a release that leaves the depth above 0 is the depth down (its frame word: ra; its v0 the
+        // depth, which the walk's return overwrites)
+        void signal()
+        {
+            if (native(kSignal))
+                if (const uint32_t depth = m.u32(isys_core::kDepth) - 1u; depth != 0u)
+                {
+                    m.WRITEu64(sp - 0x10u, kSignal.at + 8u);
+                    m.put32(isys_core::kDepth, depth);
+                    return;
+                }
+            g.callRel(kSignal.at, sp);
+        }
+    };
+
     // ---- DispDispObjGroupModel (0x10f52c8; a0 the camera object) -------------
     // dispDispObjGroupModel's scratch vectors (cleared before use each call) at namespace scope: a function-local static
     // with a destructor is guarded (load + dmb ish) on every call (round A9's sweep; round NB46: always).
-    std::vector<uint32_t> g_deferred91, g_order, g_reach, g_all;
+    std::vector<uint32_t> g_deferred91, g_reach, g_all;
     void dispDispObjGroupModel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         // Round PF9 (SOTC_PF9_AB): the old side's frames: odd frames (1), or every other block of 60 frames (2: deferred work
@@ -1106,14 +1174,6 @@ namespace decomp_walk
             t4b::Nodes &n;
             ~EndNodes() { n.end(); }
         } endNodes{t4cNodes};
-        // The prologue's saves (the frame's layout: s0..s5 at +0x30..+0x58, s6 +0x60, s7 +0x68, fp +0x70, ra +0x78; s6 stored
-        // first, as the original's prologue does)
-        static constexpr struct
-        {
-            uint8_t reg, off;
-        } kSaves[] = {{22, 0x60u}, {16, 0x30u}, {17, 0x38u}, {18, 0x40u}, {19, 0x48u}, {20, 0x50u}, {21, 0x58u}, {23, 0x68u}, {30, 0x70u}, {31, 0x78u}};
-        for (const auto &s : kSaves)
-            m.WRITEu64(sp + s.off, in[s.reg]);
         // Round NB50: the callee-saved registers are written only where the recompiled walk goes on (resume below): no guest
         // callee reads them (the ABI: a callee saves and restores them, its frame dead after its return; since round CO1 a
         // guest wait is a coroutine switch, no unwinding into the recompiled code at a call's return). a0's 64 bits for s6.
@@ -1155,18 +1215,30 @@ namespace decomp_walk
                     t3view::list2Publish(rdram); // (nothing when the host list is not the only one or is done)
             }
         } t3w;
+        const uint32_t group = m.u32(kGroupBase) + 0x10u; // GetLayoutDispObjGroup
         // The recompiled code from one of its loop heads with the registers it reads there (tools/nb50kit/walk_live.py on the
         // MIPS code: 0x10f5348 s3 s4 s6 fp, 0x10f5710 s0 s2 s3 s6; a1-a3 as the last guest call left them). `sa` / `sb` / `sc`:
         // s3 / s4 / fp at the group loop's head, s0 / s2 / s3 at the draw loop's.
+        // Round NB52: the frame the recompiled code reads from there is written here, and only here: the prologue's saves (its
+        // epilogue's reloads: s0..s5 at +0x30..+0x58, s6 +0x60, s7 +0x68, fp +0x70, ra +0x78; s6 stored first, as the
+        // original's prologue does) and the group at +0x20 (the light pass's a2, 0x10f56e4). No other reader of the frame: the
+        // walk's callees get sp itself (their frames are below it) and none is handed a pointer into it (round NB50).
         auto resume = [&](uint32_t label, uint32_t sa, uint32_t sb, uint32_t sc)
         {
             t4cNodes.end(); // (round T4c: the recompiled walk registers no node: its light pass runs in the recompiled code)
             t3w.publish();
             if (t3w.rdram)
                 t3view::list2Publish(rdram);
+            static constexpr struct
+            {
+                uint8_t reg, off;
+            } kSaves[] = {{22, 0x60u}, {16, 0x30u}, {17, 0x38u}, {18, 0x40u}, {19, 0x48u}, {20, 0x50u}, {21, 0x58u}, {23, 0x68u}, {30, 0x70u}, {31, 0x78u}};
+            for (const auto &s : kSaves)
+                m.WRITEu64(sp + s.off, in[s.reg]);
+            m.put32(sp + 0x20u, group);
             SET_GPR_U64(ctx, 22, a0in);
-            const bool group = label == 0x010F5348u;
-            const uint32_t live[3][2] = {{group ? 19u : 16u, sa}, {group ? 20u : 18u, sb}, {group ? 30u : 19u, sc}};
+            const bool atGroup = label == 0x010F5348u;
+            const uint32_t live[3][2] = {{atGroup ? 19u : 16u, sa}, {atGroup ? 20u : 18u, sb}, {atGroup ? 30u : 19u, sc}};
             for (const auto &r : live)
                 SET_GPR_U32(ctx, r[0], r[1]);
             SET_GPR_U32(ctx, 29, sp);
@@ -1174,8 +1246,6 @@ namespace decomp_walk
             sotc_decomp::recompiled(kWalk)(rdram, ctx, runtime);
             sotc_decomp::finishGuestCall(rdram, ctx, runtime, ra0, sp0); // (run on to the walk's return: sotc_decomp.cpp's loop)
         };
-        const uint32_t group = m.u32(kGroupBase) + 0x10u; // GetLayoutDispObjGroup
-        m.put32(sp + 0x20u, group);
         if (m.u32(kWalkOn) == 0u)
             return finish();
         // Round T3: on for this walk (the game thread only; the clip's native core with D1's clip as the old path).
@@ -1209,30 +1279,12 @@ namespace decomp_walk
             guest();
         };
         constexpr uint32_t kFp = 0x01190000u; // (the original's fp from here: lui 0x119)
-        g.callRel(0x010F5310u, sp); // isysObjWaitSema
+        WalkIsys isys(g, sp, in);
+        isys.wait(); // isysObjWaitSema
         g.call(kGraphFsEffectReset, 0x010F5318u, sp);
         if (!t3w.hostOnly)
-        {
-            // Round 67: the bucket array the clear writes, asked for ahead of
-            // its stores (~4 KB, one miss a line otherwise).
-            const uint32_t list = m.u32(kSortList);
-            const int32_t count = m.s32(list + 4u);
-            const uint32_t buckets = m.u32(list);
-            if (count > 0 && count <= 0x10000 && Ram::ok(buckets, static_cast<uint32_t>(count) * 4u))
-                for (uint32_t a = buckets & ~31u, end = buckets + static_cast<uint32_t>(count) * 4u; a < end; a += 32u)
-                    ask(m, a);
-        }
-        if (!t3w.hostOnly)
             clearSortList(m, m.u32(kSortList));
-        // isysGroupForFirst / ForNext / ForExit (a0 the group or entry, a1 0) at their jal sites; v0 their result.
-        auto groupCall = [&](uint32_t a0, uint32_t site)
-        {
-            SET_GPR_U32(ctx, 4, a0);
-            SET_GPR_U64(ctx, 5, 0u);
-            g.callRel(site, sp);
-            return g.v0();
-        };
-        uint32_t s4 = groupCall(m.u32(sp + 0x20u), 0x010F532Cu), s3 = 0u; // isysGroupForFirst
+        uint32_t s4 = isys.first(group), s3 = 0u; // isysGroupForFirst
         sotc_p2::DirectScope bracketGroup(sotc_p2::kW1GroupPass); // round W1: the group pass's counters (both halves)
         // Round C2 (c2scene): the switch latched for this walk (its scene record, the helper list, the prefetches);
         // the walk's every way out ends it (the record kept only when the group pass ends normally).
@@ -1247,7 +1299,7 @@ namespace decomp_walk
             }
         } endC2{c2on};
         if (c2on)
-            c2::begin(m.u32(sp + 0x20u));
+            c2::begin(); // (round NB52: the group's frame word no longer read for it: begin dropped it since round NB25)
         c2scene::Ahead c2ahead;
         const bool c2pf = c2on && c2::pfLevel() >= 1;
         bool s6Known = false;
@@ -1264,15 +1316,15 @@ namespace decomp_walk
         auto geodispObject = [&](const uint32_t s3)
         {
             const uint32_t gdc = geoDispClass(m, s3);
-            if (const uint32_t update = m.u32(gdc + 0xD8u); update != 0u)
+            if (const uint32_t update = m.u32(gdc + offsetof(SortRecord, update)); update != 0u)
                 geoUpdate(g, s3, update, sp);
-            const float f1 = m.f32(gdc + 0x20u);
+            const float f1 = m.f32(gdc + offsetof(SortRecord, keyNear));
             if (t3::flt(0.0f, f1)) // (round T3fix: the game's float order on the host; f0 left in no register)
             {
-                const float f0 = m.f32(gdc + 0x30u);
+                const float f0 = m.f32(gdc + offsetof(SortRecord, level));
                 if (t3::fle(0.0f, f0))
                 {
-                    m.WRITEf32(gdc + 4u, f1);
+                    m.WRITEf32(gdc + offsetof(SortRecord, key), f1);
                     t4cNodes.add(gdc, s3); // round T4c: a geodisp node of this walk (its object)
                     addList1(gdc, f1, [&]()
                              { r1sort::add(rdram, m.u32(kSortList), gdc, [&]() { addSortGuest(g, m.u32(kSortList), gdc, 0x010F5614u, sp); }); });
@@ -1300,12 +1352,12 @@ namespace decomp_walk
         };
         while (s4 != 0u)
         {
-            if (!Ram::ok(s4, 0x10u) || !Ram::ok(m.u32(s4), 0x10u))
+            if (!Ram::ok(s4, 0x10u) || !Ram::ok(m.u32(s4 + offsetof(Link, object)), 0x10u))
             {
                 flush91();
-                return resume(0x010F5348u, Ram::ok(s4, 4u) ? m.u32(s4) : s3, s4, kFp);
+                return resume(0x010F5348u, Ram::ok(s4, 4u) ? m.u32(s4 + offsetof(Link, object)) : s3, s4, kFp);
             }
-            s3 = m.u32(s4);
+            s3 = m.u32(s4 + offsetof(Link, object));
             // Round C2: the scene's next objects asked for (independent addresses) in place of the chain runner's
             // entries while the scene follows the walk; the runner when it does not.
             if (c2pf && c2::groupAhead(rdram, c2ahead, s3))
@@ -1368,16 +1420,16 @@ namespace decomp_walk
                     // GetQuaternionByAxisDirZY (0x1bc308, the jal at 0x10f540c) as its host core on the two axes
                     // (quat_core.cpp, the core the table's native decomp_quat::axisDirZY runs; its f0 read by no one
                     // here), not a guest call with the axes through the frame at sp / sp + 0x10.
-                    const t3::Vec4 cq = m.q(m.u32(s1 + 0x13Cu));
+                    const t3::Vec4 cq = m.q(m.u32(s1 + offsetof(LayoutClass, rotation)));
                     t3::Vec4 ax[2];
                     t3::billboardAxes(cq, ax[0], ax[1]);
                     float turnCos;
                     const float32x4_t turn = char122::quat::axisDirZYCore(rdram, vld1q_f32(&ax[0].x), vld1q_f32(&ax[1].x), turnCos);
                     t3::Vec4 tq;
                     vst1q_f32(&tq.x, turn);
-                    m.putq(m.u32(s0 + 0x13Cu), tq); // (its a0: the quaternion's record)
-                    const uint32_t q = m.u32(s0 + 0x13Cu); // (read again after the store, as the original does)
-                    const t3::Vec4 qin[2] = {m.q(q), m.q(s0 + 0x80u)};
+                    m.putq(m.u32(s0 + offsetof(LayoutClass, rotation)), tq); // (its a0: the quaternion's record)
+                    const uint32_t q = m.u32(s0 + offsetof(LayoutClass, rotation)); // (read again after the store, as the original does)
+                    const t3::Vec4 qin[2] = {m.q(q), m.q(s0 + offsetof(LayoutClass, turn))};
                     const t3::Vec4 qo = t3::quatMul(qin[0], qin[1]);
                     m.putq(q, qo);
                     simple = true;
@@ -1389,12 +1441,12 @@ namespace decomp_walk
                     // Linked to the camera object: its matrix x our point (+0x40)
                     // into +0x134, its quaternion x ours (+0x80) into +0x13c.
                     // Round T3fix: plain float (t3::transform / quatMul), no VU0 register written.
-                    const uint32_t out = m.u32(s0 + 0x134u), mat = m.u32(s1 + 0x158u);
+                    const uint32_t out = m.u32(s0 + offsetof(LayoutClass, position)), mat = m.u32(s1 + offsetof(LayoutClass, matrix));
                     const t3::Mat4 c = m.at<t3::Mat4>(mat & ~0xFu); // (its four rows: the quadwords at mat, + 0x10, + 0x20, + 0x30)
-                    const t3::Vec4 p = t3::transform(c, m.q(s0 + 0x40u));
+                    const t3::Vec4 p = t3::transform(c, m.q(s0 + offsetof(LayoutClass, point)));
                     m.putq(out, p);
-                    const uint32_t q = m.u32(s0 + 0x13Cu);
-                    const t3::Vec4 qin[2] = {m.q(m.u32(s1 + 0x13Cu)), m.q(s0 + 0x80u)};
+                    const uint32_t q = m.u32(s0 + offsetof(LayoutClass, rotation));
+                    const t3::Vec4 qin[2] = {m.q(m.u32(s1 + offsetof(LayoutClass, rotation))), m.q(s0 + offsetof(LayoutClass, turn))};
                     const t3::Vec4 qo = t3::quatMul(qin[0], qin[1]);
                     m.putq(q, qo);
                     simple = true;
@@ -1411,7 +1463,7 @@ namespace decomp_walk
                     t4bRetake(ob, s3, cur); // (after the simple geometry's update)
                 if (cur.access != 0u)
                 {
-                    if (const uint32_t update = m.u32(s2 + 0xD8u))
+                    if (const uint32_t update = m.u32(s2 + offsetof(SortRecord, update)))
                     {
                         SET_GPR_U32(ctx, 4, s3);
                         {
@@ -1423,8 +1475,8 @@ namespace decomp_walk
                                 g.call(update, 0x010F5504u, sp);
                         }
                     }
-                    const uint32_t clip = m.u32(s2 + 0xDCu);
-                    if (c2on && !simple && clip == 0u && m.u32(s2 + 0xD8u) == kClip)
+                    const uint32_t clip = m.u32(s2 + offsetof(SortRecord, clip));
+                    if (c2on && !simple && clip == 0u && m.u32(s2 + offsetof(SortRecord, update)) == kClip)
                         c2flags |= c2scene::kClipOk;
                     if (clip)
                     {
@@ -1445,8 +1497,8 @@ namespace decomp_walk
                     }
                     else
                     {
-                        t4res.key = m.f32(s2 + 0x20u);
-                        t4res.level = m.f32(s2 + 0x30u);
+                        t4res.key = m.f32(s2 + offsetof(SortRecord, keyNear));
+                        t4res.level = m.f32(s2 + offsetof(SortRecord, level));
                         ++t4::stats().guestClips;
                     }
                     if (t3::flt(0.0f, t4res.key))
@@ -1457,13 +1509,13 @@ namespace decomp_walk
                 }
                 // Round T4b: the geometry handle from the host record (after the update / clip callbacks).
                 t4bRetake(ob, s3, cur);
-                const uint64_t shown = (m.READu64(cur.geo + 0x260u) >> 8) & 1u; // (round T4c: T4's host shown table deleted)
+                const uint64_t shown = (m.READu64(cur.geo + offsetof(Geometry, flags)) & kGeoShown) >> 8; // (round T4c: T4's host shown table deleted)
                 if (s5 != shown)
                 {
                     t4res.valid = false; // (the character class's callback may write the record)
                     const uint32_t cc = characterClass(m, s3);
                     if (cc != 0u)
-                        if (const uint32_t told = m.u32(cc + 0xCC0u))
+                        if (const uint32_t told = m.u32(cc + offsetof(CharaClass, told)))
                         {
                             SET_GPR_U32(ctx, 4, s3);
                             SET_GPR_U64(ctx, 5, s5);
@@ -1472,8 +1524,8 @@ namespace decomp_walk
                 }
                 if (s5 == 0u)
                 {
-                    const float key = t4res.valid ? t4res.key : m.f32(s2 + 0x20u);
-                    m.WRITEf32(s2 + 4u, key);
+                    const float key = t4res.valid ? t4res.key : m.f32(s2 + offsetof(SortRecord, keyNear));
+                    m.WRITEf32(s2 + offsetof(SortRecord, key), key);
                     addList1(s2, key, [&]()
                              { r1sort::add(rdram, m.u32(kSortList), s2, [&]() { addSortGuest(g, m.u32(kSortList), s2, 0x010F559Cu, sp); }); });
                 }
@@ -1482,7 +1534,7 @@ namespace decomp_walk
                 // character class's callback or the add may have changed it).
                 t4bRetake(ob, s3, cur); // (round T4b: after the told callback)
                 const uint32_t geoNow = cur.geo;
-                m.WRITEu64(geoNow + 0x260u, (m.READu64(geoNow + 0x260u) & ~0x100ull) | (s5 << 8));
+                m.WRITEu64(geoNow + offsetof(Geometry, flags), (m.READu64(geoNow + offsetof(Geometry, flags)) & ~kGeoShown) | (s5 << 8));
                 if (c2on)
                     c2::note(s4, s3, s0, s2, geoNow, c2flags);
             }
@@ -1492,7 +1544,7 @@ namespace decomp_walk
                 const uint32_t gdc91 = geoDispClass(m, s3);
                 if (c2on)
                     c2::note(s4, s3, 0u, gdc91, 0u, 0u);
-                const uint32_t update91 = m.u32(gdc91 + 0xD8u);
+                const uint32_t update91 = m.u32(gdc91 + offsetof(SortRecord, update));
                 if (defer91 && update91 >= 0x01139CA0u && update91 < 0x01147530u)
                     deferred91.push_back(s3);
                 else
@@ -1500,14 +1552,18 @@ namespace decomp_walk
             }
             uint32_t next;
             if (!groupNext(m, s4, next))
-                next = groupCall(s4, 0x010F5620u); // isysGroupForNext
+            {
+                isys.args(s4);
+                g.callRel(0x010F5620u, sp); // isysGroupForNext (a link outside main RAM)
+                next = g.v0();
+            }
             s4 = next;
         }
         if (c2on)
             c2::complete();
         bracketGroup.close();
         if (s3 != 0u)
-            groupCall(s3, 0x010F5640u); // isysGroupForExit
+            isys.exit(s3); // isysGroupForExit
         // Round 91: the particle step's join, the particle geodisps; round 95
         // (join95): held until the light pass (late95 above). (Round NB49: SOTC_JOIN95=0 gone, class A.)
         const bool late95 = defer91 && !deferred91.empty();
@@ -1524,8 +1580,6 @@ namespace decomp_walk
         // The second list: the first one without the objects with bit 4 of +0x260.
         sotc_p2::DirectScope bracketCopy(sotc_p2::kW1CopyList); // round W1
         clearSortList(m, m.u32(kSortList2));
-        std::vector<uint32_t> &order = g_order;
-        size_t turn = 0;
         // Round T3: the copy from the host list's order (no guest call: every entry's layout class must be one of
         // GetLayoutClass's plain cases, else the PS2 list is written and the old loop runs).
         bool t3copied = false;
@@ -1559,7 +1613,7 @@ namespace decomp_walk
                 {
                     const uint32_t s0 = L.order1[i];
                     const uint32_t lc = L.buf[i];
-                    if (lc != 0u && (m.READu64(L.geo1[i] + 0x260u) & 0x10u) != 0u)
+                    if (lc != 0u && (m.READu64(L.geo1[i] + offsetof(Geometry, flags)) & kGeoHidden) != 0u)
                         continue;
                     // Round T4: the key from the host list. The node's +4 read deleted: the walk writes +4 and adds
                     // the entry with the same float in one statement (geodispObject / the layout branch), so the two
@@ -1580,17 +1634,12 @@ namespace decomp_walk
             }
             L.list1.end();
         }
-        if (!t3copied)
-            sortOrder(m, m.u32(kSortList), order);
         uint32_t s0 = t3copied ? 0u : firstSortObj(m, m.u32(kSortList));
         while (s0 != 0u)
         {
-            if (turn < order.size() && order[turn] == s0)
-                sortAhead(m, order, turn, false);
-            ++turn;
             const uint32_t s1 = nextSortObj(m, m.u32(kSortList), s0);
-            const uint32_t lc = layoutClass(g, m.u32(s0), 0x010F567Cu, sp);
-            if (lc == 0u || (m.READu64(m.u32(lc + 0x144u) + 0x260u) & 0x10u) == 0u)
+            const uint32_t lc = layoutClass(g, m.u32(s0 + offsetof(SortNode, word0)), 0x010F567Cu, sp);
+            if (lc == 0u || (m.READu64(m.u32(lc + offsetof(LayoutClass, geometry)) + offsetof(Geometry, flags)) & kGeoHidden) == 0u)
             {
                 const uint32_t site = lc == 0u ? 0x010F56B0u : 0x010F56A0u;
                 r1sort::add(rdram, m.u32(kSortList2), s0, [&]() { addSortGuest(g, m.u32(kSortList2), s0, site, sp); });
@@ -1607,7 +1656,7 @@ namespace decomp_walk
         {
             g.call(kSetEnviroment, 0x010F56D8u, sp);
             SET_GPR_U32(ctx, 4, m.u32(kSortList2));
-            SET_GPR_U32(ctx, 6, m.u32(sp + 0x20u));
+            SET_GPR_U32(ctx, 6, group);
             SET_GPR_U32(ctx, 5, s6);
             // Round 95 (draw95): the held particle geodisps wait for the draw
             // loop (below); otherwise (join95) the light pass joins them.
@@ -1629,8 +1678,8 @@ namespace decomp_walk
             // A particle geodisp's light callback (the light pass's geodisp branch).
             auto light95 = [&](uint32_t node)
             {
-                const uint32_t id = m.u32(node), cls = geoDispClass(m, id);
-                if (const uint32_t light = cls ? m.u32(cls + 0xE0u) : 0u)
+                const uint32_t id = m.u32(node + offsetof(SortNode, word0)), cls = geoDispClass(m, id);
+                if (const uint32_t light = cls ? m.u32(cls + offsetof(SortRecord, light)) : 0u)
                 {
                     SET_GPR_U32(ctx, 4, id);
                     SET_GPR_U32(ctx, 5, node);
@@ -1682,11 +1731,6 @@ namespace decomp_walk
                 w1::g_st.lockGuest += w1Lock;
                 g.callRel(site, sp); // iosDlLockObj
             };
-            if (!t3view::list2Host(list))
-                sortOrder(m, list, order);
-            else
-                order.clear();
-            turn = 0;
             // A draw (or lights) callback's arguments: a0 the walk's object (s6), a1 the drawn object.
             auto drawArgs = [&](uint32_t obj)
             {
@@ -1696,11 +1740,11 @@ namespace decomp_walk
             // Round 95 (draw95): a held particle geodisp's draw (the draw loop's geodisp branch).
             auto drawGeo95 = [&](uint32_t node)
             {
-                const uint32_t obj = m.u32(node), cls = geoDispClass(m, obj);
+                const uint32_t obj = m.u32(node + offsetof(SortNode, word0)), cls = geoDispClass(m, obj);
                 if (obj != 0u)
                     lockObj(obj, 0x010F577Cu); // iosDlLockObj (round W1: host while the walk holds the lock)
                 drawArgs(obj);
-                g.call(m.u32(cls + 0xD0u), 0x010F578Cu, sp);
+                g.call(m.u32(cls + offsetof(SortRecord, draw)), 0x010F578Cu, sp);
             };
             // The join, before the draw of `next` (0: the loop's end): the held
             // ones into both lists (late95::run) and their light callbacks; those
@@ -1719,7 +1763,7 @@ namespace decomp_walk
                 if (nodes95.empty())
                     return;
                 const bool host95 = t3view::list2Host(list);
-                const uint32_t index = host95 ? static_cast<uint32_t>(t3view::list2Index()) : m.u32(list + 16u);
+                const uint32_t index = host95 ? static_cast<uint32_t>(t3view::list2Index()) : m.u32(list + offsetof(SortList, index));
                 std::vector<uint32_t> &reach = g_reach;
                 std::vector<uint32_t> &all = g_all;
                 reach.clear();
@@ -1731,7 +1775,7 @@ namespace decomp_walk
                 if (t3view::list2Host(list))
                     t3view::list2SetIndex(index); // (the host cursor)
                 if (!host95)
-                    m.put32(list + 16u, index);
+                    m.put32(list + offsetof(SortList, index), index);
                 for (const uint32_t x : all)
                     if (std::find(nodes95.begin(), nodes95.end(), x) != nodes95.end() && std::find(reach.begin(), reach.end(), x) == reach.end())
                     {
@@ -1752,7 +1796,7 @@ namespace decomp_walk
                     for (const uint32_t node : nodes95)
                         light95(node);
                 }
-                resume(0x010F5710u, Ram::ok(s2, 4u) ? m.u32(s2) : 0u, s2, list);
+                resume(0x010F5710u, Ram::ok(s2, 4u) ? m.u32(s2 + offsetof(SortNode, word0)) : 0u, s2, list);
             };
             // Round PF6: the draw half's plan (the list's nodes, their objects and host records), the cursor left as the
             // first read left it; then the journal on.
@@ -1764,7 +1808,7 @@ namespace decomp_walk
             auto planFrom = [&](uint32_t from) -> bool
             {
                 const bool host = t3view::list2Host(list);
-                const uint32_t index = host ? static_cast<uint32_t>(t3view::list2Index()) : m.u32(list + 16u);
+                const uint32_t index = host ? static_cast<uint32_t>(t3view::list2Index()) : m.u32(list + offsetof(SortList, index));
                 bool ok = true;
                 for (uint32_t x = from; x != 0u; x = t3Next(m, list, x))
                 {
@@ -1782,7 +1826,7 @@ namespace decomp_walk
                 if (host)
                     t3view::list2SetIndex(index);
                 else
-                    m.put32(list + 16u, index);
+                    m.put32(list + offsetof(SortList, index), index);
                 return ok;
             };
             if (split && s2 != 0u)
@@ -1811,10 +1855,7 @@ namespace decomp_walk
                     return drawResume();
                 if (pending95 && sotc_worker::done())
                     insert95(s2); // (not split: no plan)
-                if (turn < order.size() && order[turn] == s2)
-                    sortAhead(m, order, turn, true);
-                ++turn;
-                decomp_prefetch::aheadWalkDisp(rdram, m.u32(s2));
+                decomp_prefetch::aheadWalkDisp(rdram, m.u32(s2 + offsetof(SortNode, word0)));
                 // Round T4b / T4c: a layout record's object, class and record from its host record; a geodisp node's
                 // object from the walk's registration (its class is the node); a node that is neither: the recompiled
                 // draw loop from it.
@@ -1856,9 +1897,9 @@ namespace decomp_walk
                         lockObj(obj, 0x010F5728u); // iosDlLockObj (round W1: host while the walk holds the lock)
                     }
                     brLock.close();
-                    if (const uint32_t lights = m.u32(cls + 0xD4u))
+                    if (const uint32_t lights = m.u32(cls + offsetof(SortRecord, lights)))
                     {
-                        SET_GPR_U32(ctx, 6, m.u32(cls + 0xE4u));
+                        SET_GPR_U32(ctx, 6, m.u32(cls + offsetof(SortRecord, lightsArg)));
                         drawArgs(obj);
                         {
                             const x3::Scope brLights(x3::bLights);
@@ -1867,7 +1908,7 @@ namespace decomp_walk
                             g.call(lights, 0x010F5744u, sp);
                         }
                     }
-                    const uint32_t draw = m.u32(cls + 0xD0u);
+                    const uint32_t draw = m.u32(cls + offsetof(SortRecord, draw));
                     drawArgs(obj);
                     if (draw == kDisp)
                     {
@@ -1893,7 +1934,7 @@ namespace decomp_walk
                         lockObj(obj, 0x010F577Cu); // iosDlLockObj (round W1: host while the walk holds the lock)
                     }
                     brLock.close();
-                    const uint32_t draw = m.u32(cls + 0xD0u);
+                    const uint32_t draw = m.u32(cls + offsetof(SortRecord, draw));
                     drawArgs(obj);
                     {
                         const x3::Scope brGeo(x3::bGeoDraw);
@@ -1928,7 +1969,7 @@ namespace decomp_walk
         }
         t4::report(); // round T4
         t4b::report(); // round T4b
-        g.callRel(0x010F57ACu, sp); // isysObjSignalSema
+        isys.signal(); // isysObjSignalSema
         m.put32(kStripsOff, 0u);
         finish();
     }

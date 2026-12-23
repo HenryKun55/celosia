@@ -190,6 +190,23 @@ namespace isys_core
         PS2_JUMP_GUEST(kSignalSema);
     }
 
+    // ---- a native caller that already holds the lock (round NB52: the display walk, decomp_walk.cpp) ------------------
+    // The lock's nested case: `thread` (GetThreadId's answer, s11rt::threadId; -1 unknown) owns the lock. lock() then only
+    // moves the depth up, and an unlock that leaves the depth above 0 touches no semaphore: a caller in that case runs a
+    // function's body (firstLink, exitCount) with no guest call, GetThreadId's included. The frame's saves the function writes
+    // below its caller's sp are written by savesAt (a later callee may copy a stale stack slot); no register is written (the
+    // function's saves are restored at its return; v0 / scratch: tools/nb_abi.py OUT).
+    PS2_FORCE_INLINE bool owns(const Mem &m, int32_t thread) { return thread >= 0 && static_cast<uint32_t>(thread) == m.u32(kOwner); }
+    // owns, and the depth not 0 (the lock and unlock around a body leave it as it was, no SignalSema)
+    PS2_FORCE_INLINE bool ownsNested(const Mem &m, int32_t thread) { return owns(m, thread) && m.u32(kDepth) != 0u; }
+    // enter()'s saves: `regs` at frame + 8 i (their values at the call), the return address at frame + raAt
+    template <int N> PS2_FORCE_INLINE void savesAt(const Mem &m, uint32_t frame, const uint64_t (&regs)[N], uint32_t raAt, uint32_t ret)
+    {
+        for (int i = 0; i < N; ++i)
+            m.WRITEu64(frame + 8u * static_cast<uint32_t>(i), regs[i]);
+        m.WRITEu64(frame + raAt, ret);
+    }
+
     // ---- kernel_sub_001C6180 (0x1c6180): a link put into its group's list --------------------------------------------
     // insert(a0 the neighbour or 0, a1 the link, a2 the mode): a0 0: the link alone in its group (first = last = it, its next /
     // previous 0); else mode 0: before a0, 1: after a0 (the group's first / last at the ends); any other mode:
@@ -397,12 +414,11 @@ namespace isys_core
         return m.u8(link + offsetof(Link, removing)) == 0u && (m.u16(m.u32(link + offsetof(Link, object)) + kRequestHalf) & 1u) == 0u;
     }
 
-    inline void forFirst(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    // isysGroupForFirst's search (under the lock): the group's first link not being removed whose object is not requested for
+    // delete, that object's walk count up; 0: none.
+    PS2_FORCE_INLINE uint32_t firstLink(const Mem &m, uint32_t group)
     {
-        const Mem m{rdram, ctx, runtime};
-        const uint64_t group = m.get(a0);
-        const uint32_t frame = forEnter(m, group, 0x001C7138u, 0x001C7168u);
-        uint32_t link = linkAt(m.u16(static_cast<uint32_t>(group) + offsetof(Group, first)));
+        uint32_t link = linkAt(m.u16(group + offsetof(Group, first)));
         for (; link != 0u; link = linkAt(m.u16(link + offsetof(Link, groupNext))))
             if (m.u8(link + offsetof(Link, removing)) == 0u)
                 if (const uint32_t object = m.u32(link + offsetof(Link, object)); (m.u16(object + kRequestHalf) & 1u) == 0u)
@@ -410,6 +426,23 @@ namespace isys_core
                     m.WRITEu8(object + kWalkCount, m.u8(object + kWalkCount) + 1u);
                     break;
                 }
+        return link;
+    }
+    // isysGroupForExit's count (under the lock): the object's walk count down; the byte + 0xff (its v0).
+    PS2_FORCE_INLINE uint32_t exitCount(const Mem &m, uint32_t object)
+    {
+        const uint32_t walk = object + kWalkCount;
+        const uint32_t count = m.u8(walk) + 0xFFu;
+        m.WRITEu8(walk, count);
+        return count;
+    }
+
+    inline void forFirst(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const Mem m{rdram, ctx, runtime};
+        const uint64_t group = m.get(a0);
+        const uint32_t frame = forEnter(m, group, 0x001C7138u, 0x001C7168u);
+        const uint32_t link = firstLink(m, static_cast<uint32_t>(group));
         if (unlock(m) == 0u)
         {
             m.WRITEgpr(s0, sx(link));
@@ -424,9 +457,7 @@ namespace isys_core
         const Mem m{rdram, ctx, runtime};
         const uint64_t object = m.get(a0);
         const uint32_t frame = forEnter(m, object, 0x001C77E0u, 0x001C7814u);
-        const uint32_t walk = static_cast<uint32_t>(object) + kWalkCount;
-        const uint32_t count = m.u8(walk) + 0xFFu;
-        m.WRITEu8(walk, count);
+        const uint32_t count = exitCount(m, static_cast<uint32_t>(object));
         const uint32_t depth = unlock(m);
         leave(m, frame, kForRegs, 0x20u, 0x30u);
         if (depth != 0u)
