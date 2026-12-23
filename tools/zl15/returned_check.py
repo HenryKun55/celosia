@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# returned_check.py [runner]: round ZL14 (docs/zl14_verdicts.txt too); round ZL13c (MG8's tools/mg8kit/returned_check.py, docs/zl13_verdicts.txt's natives too); round MG8 (MG7's) (docs/decomp_mg8.md). Every function ZL11 returned (docs/zl11_returned.txt) that ZL12 did not make
+# returned_check.py [runner]: round ZL15 (docs/zl15_verdicts.txt too); round ZL14 (docs/zl14_verdicts.txt too); round ZL13c (MG8's tools/mg8kit/returned_check.py, docs/zl13_verdicts.txt's natives too); round MG8 (MG7's) (docs/decomp_mg8.md). Every function ZL11 returned (docs/zl11_returned.txt) that ZL12 did not make
 # native again (docs/zl12_verdicts.txt verdict "native") must run its generated body in this tree:
 #   - its generated body <name>_0x<addr> is compiled: not in game/runner_native.txt (an NB native defines it) nor game/runner_dead.txt;
 #   - every registration of its address in game/overrides (SOTC_*(0x<addr>, ...)) is a lifted entry lift_d1::X that
@@ -24,7 +24,7 @@ for l in rd('docs/zl11_returned.txt').splitlines():
     if len(f) >= 2 and re.fullmatch(r'[0-9a-f]{8}', f[0]):
         ret[int(f[0], 16)] = f[1]
 nat = set()
-for l in rd('docs/zl12_verdicts.txt').splitlines() + rd('docs/zl13_verdicts.txt').splitlines() + rd('docs/zl14_verdicts.txt').splitlines():  # (round ZL14: its natives too)
+for l in rd('docs/zl12_verdicts.txt').splitlines() + rd('docs/zl13_verdicts.txt').splitlines() + rd('docs/zl14_verdicts.txt').splitlines() + rd('docs/zl15_verdicts.txt').splitlines():  # (rounds ZL14 / ZL15: their natives too)
     f = l.split()
     if len(f) >= 4 and re.fullmatch(r'[0-9a-f]{8}', f[0]) and f[3] == 'native':
         nat.add(int(f[0], 16))

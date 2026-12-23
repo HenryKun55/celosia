@@ -13,9 +13,9 @@ bash $WT/tools/zl15/utbuild.sh ${1}m mut $2
 for a in $(awk '{print $1}' $2); do
   grep "^$a" $2 > $K/mut/one.txt
   bash $WT/tools/zl15/utrun.sh mut syn-$a 2000 $K/mut/one.txt
-  bash $WT/tools/zl15/utrun.sh mut boss-$a 0 $K/mut/one.txt $K/runs/boss/rec
+  [ -d $K/runs/gwalk/rec ] && bash $WT/tools/zl15/utrun.sh mut gwalk-$a 0 $K/mut/one.txt $K/runs/gwalk/rec  # (ZL15: runs/boss is gone; gwalk, and NBUT_SYNREC from the caller for the loaders)
   [ -d $K/runs/gboss/rec ] && bash $WT/tools/zl15/utrun.sh mut gboss-$a 0 $K/mut/one.txt $K/runs/gboss/rec  # (ZL13c: gboss dropped for disk)
-  n=$(cat $K/mut/syn-$a.log $K/mut/boss-$a.log $K/mut/gboss-$a.log 2>/dev/null | grep -c "^BAD $a")
+  n=$(cat $K/mut/syn-$a.log $K/mut/gwalk-$a.log $K/mut/gboss-$a.log 2>/dev/null | grep -c "^BAD $a")
   echo "$(grep "^$a" $K/mutate.txt) bad calls $n $([ $n -gt 0 ] && echo caught || echo MISSED)"
 done > $K/mut/mutants.log
 rm -rf $M
