@@ -309,7 +309,7 @@
   *(.text._ZN7lift_d130SpriteMenuGetProgressiveOffsetEPhP12R5900ContextP10PS2Runtime .text.hot._ZN7lift_d130SpriteMenuGetProgressiveOffsetEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN10heap_alloc5allocIN8host_kit5BlockEEEjRKT_jjjj .text.hot._ZN10heap_alloc5allocIN8host_kit5BlockEEEjRKT_jjjj)
   *(.text._ZN11EeScheduler8idleWaitEv .text.hot._ZN11EeScheduler8idleWaitEv)
-  *(.text._ZN12light_layout6colManERKN8host_kit6ThreadEjjj .text.hot._ZN12light_layout6colManERKN8host_kit6ThreadEjjj)
+  *(.text._ZN12light_layout6colManERKN8host_kit6ThreadEjjji .text.hot._ZN12light_layout6colManERKN8host_kit6ThreadEjjji)
   *(.text._ZN7lift_d133doit_double_spring_interp_cntrl3DEPhP12R5900ContextP10PS2Runtime .text.hot._ZN7lift_d133doit_double_spring_interp_cntrl3DEPhP12R5900ContextP10PS2Runtime)
   *(.text._ZN16decomp_collision7coll1155modelENS_1GEjj .text.hot._ZN16decomp_collision7coll1155modelENS_1GEjj)
   *(.text._Z23ExecFogColMan_0x10ec2e8PhP12R5900ContextP10PS2Runtime .text.hot._Z23ExecFogColMan_0x10ec2e8PhP12R5900ContextP10PS2Runtime)
