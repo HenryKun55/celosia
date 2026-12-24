@@ -2,7 +2,7 @@
 # checks.sh <tag> (round SP7, from NB53): the tree checks under memcap, nice 20, one after another -> sp7-kit/checks-<tag>.out, .done:
 # nb_check (0 faults), co1_reach (0 wrong), nb11_retire --check (0 paths), gb1_reach --check (0 reached), ZL11's returned list
 # (tools/mg8kit/returned_check.py: 281 OK), grand_total of HEAD. Run it inside shared/slot.sh.
-WT=@WT@ # (mkkit.sh writes this worktree here)
+WT=/Users/flaviohenrique/Documents/workspace/games/sotc/.claude/worktrees/agent-a83d01645e5d6016e # (mkkit.sh writes this worktree here)
 K=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/sp7-kit
 M=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/shared/memcap.sh
 R=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/x1/runner

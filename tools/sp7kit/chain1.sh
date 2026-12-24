@@ -3,7 +3,7 @@
 # tree sp7, 260 s, shots every 30 s) and a fresh R1 wall grab (grab.sh, tree sp7b, 240 s). Also the md5s and the hot order check.
 # chain1-<B>.done at the end.
 W=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/sp7-kit
-WT=@WT@
+WT=/Users/flaviohenrique/Documents/workspace/games/sotc/.claude/worktrees/agent-a83d01645e5d6016e
 SH=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/shared
 cd $W; B=$1; rm -f chain1-$B.done
 md5 -q $B.vpk > /dev/null && { echo "vpk $(md5 -q $B.vpk)"; echo "elf $(md5 -q $B.elf)"; echo "eboot $(md5 -q $B.eboot)"; } > md5-$B.txt
