@@ -80,8 +80,12 @@ Proof (SOTC_SP7_LIGHT_DIFF, R1 forest route, Vita3K 222):
 (In pc10's 33-pass check run one pass during a load had the same dead +0x544 word: the list past its count is written only
 by managers that have that many lights and read only below the count, so it is never read.)
 
-The extended check (pc11 / pc12, SOTC_SP7_LIGHT_CHECK=1): every taken job made again on copies (0 differ in 39 548), every
-second half's light display rows compared with its own block (0 differ in 71 652); the scratch compared at each callback.
+The extended check (SOTC_SP7_LIGHT_CHECK=1, pc15, R1 forest route): every taken job made again on copies (70 791, 0 differ),
+every second half's light display colour rows compared with its own block's +0x80 rows (216 911, 0 differ), and at every
+callback and the walk's end the work area, the records and the last block's colour rows compared with the last manager made
+again on copies (19 757, 0 differ). (pc11 / pc14 flagged 1-5 % there: a callback that makes its own lights in the work area,
+and the block's +0x40 normal rows that the second half scales in place; both are not SP7 differences, the reference now
+follows them.)
 The RAM-restore diff is no longer tied to the check: putting the 32 MB start back also undoes what the loader and the other
 threads wrote meanwhile (one A/B + check run with it on lost its textures from boot; the same arms re-run apart were clean).
 
@@ -90,15 +94,14 @@ script's pgrep matched the wrapper shell): forced on (pc8, pc9, pc10, pc11), for
 Wander and Agro lit the same in every frame, no black, no flicker. The pc4 / pc6 A/B runs' shots showed the bug: black
 silhouettes and once a cyan Wander.
 
-## 3. The final build (pc13, commit c4cca18c)
+## 3. The final build (pc15, commit 1a0b3596)
 
 - Gates: errors 0, overlap 0, 0 sp-based NEON accesses, PS2X_VITA_RELA off, art 13 / 13 byte-equal with
   build/release/builds/pc3.vpk, hot order 0 stale (colMan's new signature followed).
-- Checks (ce1fd77e; c4cca18c only changes the link order): nb_check 0 faults, co1_reach 0 wrong, nb11_retire 0 paths,
-  gb1_reach 0 reached, returned 201 OK / 80 BAD (unchanged), grand total 295 364 (SP5 295 435: -71; the native manager
-  -116, the helper's walk and checks +45).
-- Vita3K: Load Game boot to the shrine OK, fresh R1 wall grab HELD (farthest 10.6 at frame 3510), Valus kill and shrine,
-  save ("Save complete", Shrine of Worship 5 defeated) then Load Game from that save to the shrine OK; Unhandled 0 in every
-  run. (The save run's own end, the err / card copy, was cut by the stop; the tree's card copy and log were taken by hand and
-  the load step re-run from them.)
-- md5: vpk 66a0aec4d4bb865c2f334bf57011bf1b, elf c98e66ef90efd18a5ad3453b808d0bc4, eboot 58308bc4e23cbe3c8edf6af81da9f13f.
+- Checks: nb_check 0 faults, co1_reach 0 wrong, nb11_retire 0 paths, gb1_reach 0 reached, returned 201 OK / 80 BAD
+  (unchanged), grand total 295 364 (SP5 295 435: -71; the native manager -116, the helper walk and its checks +45).
+- Vita3K (pc15): Load Game boot to the shrine OK, fresh R1 wall grab HELD (farthest 14.8 at frame 3510), Valus kill and the
+  shrine, save ("Save complete", Shrine of Worship 5 defeated, 1:55:15) then Load Game from that save to the shrine OK;
+  Unhandled 0 in every run. pc13 passed the same chain (its save run's own end was cut by the stop; its card copy was taken
+  from the tree by hand).
+- md5: vpk 59dbed725ef2086afee93f797e09c7cf, elf 503726361275fa3e684189d6b5eb7c09, eboot 5765f7454998b934bf8b189d818ec029.
