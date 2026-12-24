@@ -98,5 +98,7 @@ silhouettes and once a cyan Wander.
   gb1_reach 0 reached, returned 201 OK / 80 BAD (unchanged), grand total 295 364 (SP5 295 435: -71; the native manager
   -116, the helper's walk and checks +45).
 - Vita3K: Load Game boot to the shrine OK, fresh R1 wall grab HELD (farthest 10.6 at frame 3510), Valus kill and shrine,
-  save then Load Game from that save: see the round's report.
+  save ("Save complete", Shrine of Worship 5 defeated) then Load Game from that save to the shrine OK; Unhandled 0 in every
+  run. (The save run's own end, the err / card copy, was cut by the stop; the tree's card copy and log were taken by hand and
+  the load step re-run from them.)
 - md5: vpk 66a0aec4d4bb865c2f334bf57011bf1b, elf c98e66ef90efd18a5ad3453b808d0bc4, eboot 58308bc4e23cbe3c8edf6af81da9f13f.
