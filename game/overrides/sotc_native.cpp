@@ -1335,6 +1335,7 @@ namespace sotc_native
             work->tex = t;
             work->ids[0] = t->key;
             work->idCount = 1u;
+            work->first = world_shapes::askedBuilds(); // round VB2: ahead of the packet builds (its draws are left out until it is there)
             if (!native_renderer::buildAsync(work))
                 unpack(*t), handOver(*t);
         }
@@ -6869,12 +6870,13 @@ namespace sotc_native
             if (frame % 600u == 0u)
             {
                 const world_shapes::Stats S = world_shapes::stats();
-                std::fprintf(stderr, "[shapes] models in %llu out %llu now %llu, %llu pieces (%llu odd) | GPU %.1f MB (peak %.1f), not handed over %.1f MB (peak %.1f) | first drawn after frames 0-6 / more: %llu %llu %llu %llu %llu %llu %llu / %llu | copies %.1f ms (worst %.2f), builds %.1f ms (worst %.1f) | late models %llu, %llu frames (worst %llu)\n",
+                std::fprintf(stderr, "[shapes] models in %llu out %llu now %llu, %llu pieces (%llu odd) | GPU %.1f MB (peak %.1f), not handed over %.1f MB (peak %.1f) | first drawn after frames 0-6 / more: %llu %llu %llu %llu %llu %llu %llu / %llu | copies %.1f ms (worst %.2f), builds %.1f ms (worst %.1f) | late models %llu, %llu frames (worst %llu) | asked before built: made at the draw %llu, waited for %llu, %.1f ms (worst %.2f)\n",
                              (unsigned long long)S.arrived, (unsigned long long)S.left, (unsigned long long)S.live, (unsigned long long)S.pieces, (unsigned long long)S.badPackets,
                              S.gpuBytes / 1048576.0, S.peakGpuBytes / 1048576.0, S.waitingBytes / 1048576.0, S.peakWaitingBytes / 1048576.0, (unsigned long long)S.firstAsked[0],
                              (unsigned long long)S.firstAsked[1], (unsigned long long)S.firstAsked[2], (unsigned long long)S.firstAsked[3], (unsigned long long)S.firstAsked[4],
                              (unsigned long long)S.firstAsked[5], (unsigned long long)S.firstAsked[6], (unsigned long long)S.firstAsked[7], S.copyUs / 1000.0, S.worstCopyUs / 1000.0,
-                             S.buildUs / 1000.0, S.worstBuildUs / 1000.0, (unsigned long long)S.late, (unsigned long long)S.lateFrames, (unsigned long long)S.worstLateFrames);
+                             S.buildUs / 1000.0, S.worstBuildUs / 1000.0, (unsigned long long)S.late, (unsigned long long)S.lateFrames, (unsigned long long)S.worstLateFrames,
+                             (unsigned long long)S.askedBuilt, (unsigned long long)S.askedWaited, S.askedUs / 1000.0, S.worstAskedUs / 1000.0);
                 const textures::Stats T = textures::g_stats;
                 std::fprintf(stderr, "[textures] in %llu out %llu now %llu, %.1f MB (peak %.1f, first levels) | late %llu, %llu frames (worst %llu) | without a number %llu, made again %llu\n",
                              (unsigned long long)T.arrived, (unsigned long long)T.left, (unsigned long long)T.live, T.bytes / 1048576.0, T.peak / 1048576.0, (unsigned long long)T.late,

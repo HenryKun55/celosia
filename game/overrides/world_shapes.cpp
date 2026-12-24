@@ -11,6 +11,9 @@
 #include <deque>
 #include <mutex>
 #include <new>
+#include <chrono>
+#include <cstdlib>
+#include <thread>
 
 namespace world_shapes
 {
@@ -327,9 +330,12 @@ namespace world_shapes
             ++g_frameBuilds;
             g_frameBuildUs += took;
         }
-        void make(Model &m)
+        // Round VB2: made once, by whoever takes it first (the build thread's job, or a draw that asks before the job ran).
+        bool make(Model &m)
         {
-            m.state.store(Model::Building, std::memory_order_release);
+            int queued = Model::Queued;
+            if (!m.state.compare_exchange_strong(queued, Model::Building, std::memory_order_acq_rel))
+                return false; // made (or being made) by the other one
             try
             {
                 build(m);
@@ -340,6 +346,32 @@ namespace world_shapes
                 asset_reads::done(m.place);
             }
             m.state.store(Model::Built, std::memory_order_release);
+            return true;
+        }
+        // Round VB2 (SOTC_VB2_ASKED, on by default): a model's build goes ahead of the packet builds in the build thread's
+        // queue, and a model a draw asks for before the build thread made it is made there and
+        // then (or waited for, when the build thread has it under way), as the PS2 draws a model the frame its file is in. It
+        // was left out of that frame ("late"): a block of ground streaming in was missing for a frame or more and what lies
+        // under it showed through (a water plane with its mirror image, a grey slab: the one-frame flashes while riding).
+        // SOTC_VB2_ASKED=0: left out as before.
+        bool askedBuildsOn()
+        {
+            static const bool on = []
+            {
+                const char *v = std::getenv("SOTC_VB2_ASKED");
+                const bool r = !(v && std::atoi(v) == 0);
+                std::fprintf(stderr, "[vb2] a model drawn before its build is made at the draw: %s (SOTC_VB2_ASKED)\n", r ? "on" : "off");
+                return r;
+            }();
+            return on;
+        }
+        // Check knob (SOTC_VB2_SLOW_FRAMES=<n>, unset: none): the build thread leaves the models alone, as if it were n frames
+        // behind: with SOTC_VB2_ASKED=0 a model is made at the first draw n frames or more after it arrived (left out until
+        // then: the missing ground made easy to see); with the fix, at its first draw. Never set in a release.
+        uint32_t slowFrames()
+        {
+            static const uint32_t n = std::getenv("SOTC_VB2_SLOW_FRAMES") ? static_cast<uint32_t>(std::atoi(std::getenv("SOTC_VB2_SLOW_FRAMES"))) : 0u;
+            return n;
         }
         // Its packages to the renderer (once).
         void handOver(const std::shared_ptr<Model> &m)
@@ -347,8 +379,8 @@ namespace world_shapes
             std::vector<native_renderer::ShapePackage> packages;
             {
                 std::lock_guard<std::mutex> lock(g_mutex);
-                if (m->handedOver)
-                    return;
+                if (m->handedOver || m->state.load(std::memory_order_acquire) != Model::Built)
+                    return; // (round VB2: not made yet, or being made at a draw, which hands it over itself)
                 m->handedOver = true;
                 packages.swap(m->packages);
                 g_stats.waitingBytes -= m->gpuBytes;
@@ -361,7 +393,11 @@ namespace world_shapes
         struct BuildWork final : native_renderer::AsyncWork
         {
             std::shared_ptr<Model> model;
-            void work() override { make(*model); }
+            void work() override
+            {
+                if (!slowFrames())
+                    make(*model);
+            }
             void finish() override
             {
                 {
@@ -427,6 +463,8 @@ namespace world_shapes
         work->model = m;
         work->ids[0] = (1ull << 56) | (static_cast<uint64_t>(m->generation) << 16) | m->slot; // (names no mesh: the queue's own)
         work->idCount = 1u;
+        work->first = askedBuildsOn(); // round VB2: ahead of the packet builds, so it is made before its first draw asks
+
         if (!native_renderer::buildAsync(work))
         {
             make(*m);
@@ -444,7 +482,7 @@ namespace world_shapes
     {
         std::shared_ptr<Model> m;
         {
-            std::lock_guard<std::mutex> lock(g_mutex);
+            std::unique_lock<std::mutex> lock(g_mutex);
             const uint32_t slot = number & 0xFFFu;
             if (!number || slot >= g_slots.size() || !g_slots[slot].model || numberOf(slot, g_slots[slot].generation) != number)
                 return nullptr;
@@ -454,6 +492,25 @@ namespace world_shapes
                 m->asked = true;
                 const uint64_t age = std::min<uint64_t>(g_nowFrame - m->frame, 7u);
                 ++g_stats.firstAsked[age];
+            }
+            if (m->state.load(std::memory_order_acquire) != Model::Built &&
+                (askedBuildsOn() || (slowFrames() && g_nowFrame >= m->frame + slowFrames()))) // (the knob: the build thread's late make)
+            {
+                // Round VB2: made here (out of the lock: the build reads its file), or waited for while the build thread
+                // makes it (at most 40 ms; past that it is left out as before).
+                lock.unlock();
+                const uint64_t start = native_renderer::nowUs();
+                const bool here = make(*m);
+                if (!here)
+                    while (m->state.load(std::memory_order_acquire) != Model::Built && native_renderer::nowUs() - start < 40000u)
+                        std::this_thread::sleep_for(std::chrono::microseconds(100));
+                const uint64_t took = native_renderer::nowUs() - start;
+                lock.lock();
+                ++(here ? g_stats.askedBuilt : g_stats.askedWaited);
+                g_stats.askedUs += took;
+                g_stats.worstAskedUs = std::max(g_stats.worstAskedUs, took);
+                if (slot >= g_slots.size() || g_slots[slot].model != m)
+                    return nullptr; // it left meanwhile
             }
             if (m->state.load(std::memory_order_acquire) != Model::Built)
             {
@@ -525,6 +582,8 @@ namespace world_shapes
         if (!ids.empty())
             native_renderer::dropShapes(ids);
     }
+
+    bool askedBuilds() { return askedBuildsOn(); }
 
     Stats stats()
     {
