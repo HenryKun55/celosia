@@ -657,6 +657,11 @@ foreach(PS2X_SOURCE IN LISTS RUNNER_SRC_FILES)
     # in round to nearest (the recompiled body computes it at run time in the thread's rounding mode).
     if(PS2X_SOURCE MATCHES "/overrides/nb_[^/]*\\.cpp$")
         set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON COMPILE_OPTIONS "-fno-strict-aliasing;-fwrapv;-ffp-contract=off;-frounding-math")
+        # (GH1, issues #2 / #8: on the Mac, clang refuses the runner's precompiled header, built without -fwrapv, in these
+        # sources: "signed integer overflow handling differs in precompiled file". ./celosia's default build has the header on.)
+        if(NOT PS2X_IS_VITA)
+            set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+        endif()
     endif()
     # Round A1's recorder (a1_record.cpp, a tool): a translation unit of its own, so the unity batches stay main's.
     if(PS2X_SOURCE MATCHES "/overrides/a1_record\\.cpp$")
