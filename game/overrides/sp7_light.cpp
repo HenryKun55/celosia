@@ -542,17 +542,34 @@ namespace sp7light
         std::memcpy(t.block + low, stack, sizeof stack);
         *t.c = keep;
         ++g_scratchChecked;
-        bool same = std::memcmp(work, &w, lightn::kWorkBytes) == 0 && std::memcmp(mine + 0x40, reinterpret_cast<const uint8_t *>(&geo) + 0x40, 0x80u) == 0;
+        // (the block's colour rows only: its +0x40 normal rows are scaled in place by the second half after the manager)
+        bool same = std::memcmp(work, &w, lightn::kWorkBytes) == 0 && std::memcmp(mine + 0x80, reinterpret_cast<const uint8_t *>(&geo) + 0x80, 0x40u) == 0;
         for (int i = 0; i < n && same; ++i)
             same = std::memcmp(&recs[i], real.ptr<LightRecord>(recAt[i]), sizeof(LightRecord)) == 0;
-        if (!same && g_scratchDiffer++ < 6)
+        if (!same && g_scratchDiffer++ < 12)
         {
-            int first = -1;
-            for (uint32_t k = 0; k < lightn::kWorkBytes && first < 0; ++k)
-                if (work[k] != reinterpret_cast<const uint8_t *>(&w)[k])
-                    first = static_cast<int>(k);
-            std::fprintf(stderr, "[sp7light] check: the work area's scratch after the manager of %08x is not the serial one's (first work byte +0x%x)\n", g_lastAt,
-                         first < 0 ? 0 : first);
+            char buf[512];
+            int len = 0, shown = 0;
+            const uint8_t *now = reinterpret_cast<const uint8_t *>(&w);
+            for (uint32_t k = 0; k < lightn::kWorkBytes && shown < 6;)
+            {
+                if (work[k] == now[k])
+                {
+                    ++k;
+                    continue;
+                }
+                const uint32_t k0 = k & ~3u;
+                while (k < lightn::kWorkBytes && work[k] != now[k])
+                    ++k;
+                uint32_t a, b;
+                std::memcpy(&a, work + k0, 4);
+                std::memcpy(&b, now + k0, 4);
+                len += std::snprintf(buf + len, sizeof buf - static_cast<size_t>(len), " +0x%x..0x%x made %08x real %08x;", k0, k, a, b);
+                ++shown;
+            }
+            buf[len] = 0;
+            std::fprintf(stderr, "[sp7light] check: the work area's scratch after the manager of %08x is not the serial one's:%s%s\n", g_lastAt, buf,
+                         std::memcmp(mine + 0x80, reinterpret_cast<const uint8_t *>(&geo) + 0x80, 0x40u) != 0 ? " (and the block)" : "");
         }
     }
     void settle(const Thread &t)
