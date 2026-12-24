@@ -450,6 +450,7 @@ namespace decomp_light
                 SET_GPR_U32(ctx, 4, it.id);
                 SET_GPR_U32(ctx, 5, it.obj);
                 call(it.callback, it.site);
+                sp7light::ranCallback(); // (a callback may make its own lights in the work area: the scratch is then its own)
             }
             sp7light::settle(th);
         };

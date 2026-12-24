@@ -498,6 +498,7 @@ namespace sp7light
             std::fprintf(stderr, "[sp7light] check: a second half's light display rows are not its own block's\n");
     }
     bool checking() { return g_pass && P().check != 0; }
+    void ranCallback() { g_lastAt = 0u; }
     // SOTC_SP7_LIGHT_CHECK, at a callback / the walk's end: the last manager made again on copies of the work area and the
     // records from the state now (its scratch is all written before it is read: the same block gives the same scratch), the
     // copies compared with the real work area, records and block: the scratch the next callback reads is the serial one's

@@ -49,6 +49,8 @@ namespace sp7light
     // SOTC_SP7_LIGHT_CHECK: this pass checked? / a second half's light display colour rows were its own block's?
     bool checking();
     void suffixCheck(bool ownRows);
+    // pass B: a callback ran (serially, in walk order: the scratch it leaves is the serial one's; no manager to check it against)
+    void ranCallback();
     // pass B, before a callback and at the walk's end: when the last manager was a taken answer (its scratch never written:
     // a later manager the cache answered, say), that manager made again here, registers and the stack below it kept
     void settle(const host_kit::Thread &t);
