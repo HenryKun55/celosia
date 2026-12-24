@@ -23,6 +23,12 @@ extern "C" int ps2x_c1_core3(); // ps2_vita_runtime.cpp (round C1): 1 when core 
 #include <psp2/kernel/threadmgr.h>
 #endif
 
+namespace sotc_decomp
+{
+    void walk83Save();
+    void walk83Restore();
+}
+
 namespace sp7light
 {
     using namespace host_kit;
@@ -45,7 +51,7 @@ namespace sp7light
 
     struct Params
     {
-        int mode = 1, check = 0, ab = 0, log = 600;
+        int mode = 0, check = 0, ab = 0, log = 600; // (round SP7: off by default: its in-run A/B is a loss, docs/sp7.md)
         Params()
         {
             if (const char *e = std::getenv("SOTC_SP7_LIGHT")) // (the kill switch: every build)
@@ -92,7 +98,8 @@ namespace sp7light
     uint64_t g_frames = 0u;
     // the stats (the game thread's)
     uint64_t g_passes = 0, g_serial = 0, g_jobsN = 0, g_taken = 0, g_madeHere = 0, g_differIn = 0, g_differEnv = 0, g_checked = 0, g_checkDiffer = 0,
-             g_busyPasses = 0, g_noMan = 0, g_ambientOnly = 0, g_lateEnv = 0;
+             g_busyPasses = 0, g_noMan = 0, g_ambientOnly = 0, g_lateEnv = 0, g_cached = 0, g_ambDiffer = 0, g_lastHere = 0, g_settled = 0;
+    uint32_t g_staleAt = 0u, g_staleSp = 0u; // (the last manager taken from the helper, its scratch not written)
 
     struct HelperLeaves
     {
@@ -156,6 +163,16 @@ namespace sp7light
                 g_busy.store(1u, std::memory_order_release);
             }
             envLoad();
+#if defined(__arm__)
+            {
+                static bool told = false;
+                uint32_t now = 0u;
+                __asm__ volatile("vmrs %0, fpscr" : "=r"(now));
+                if (!told)
+                    std::fprintf(stderr, "[sp7light] helper fpscr %08x (the game thread's %08x)\n", now, g_fpscr);
+                told = true;
+            }
+#endif
             const lightn::Space s = helperSpace();
             uint32_t k = 0u;
             // the jobs in order as pass A submits them, until the pass closes and none is left
@@ -212,6 +229,7 @@ namespace sp7light
         const Params &p = P();
         g_pass = false;
         g_abOff = false;
+        g_staleAt = 0u;
         if (p.mode == 0 && p.ab == 0)
             return false;
         ++g_frames;
@@ -314,6 +332,11 @@ namespace sp7light
             ++g_ambientOnly;
             return -1;
         }
+        if (light_layout::walk83WouldHit(t.block, blockAt)) // (the colour cache answers it in pass B: no job, no ambient call)
+        {
+            ++g_cached;
+            return -1;
+        }
         Job &j = g_jobs[n];
         j.block = blockAt;
         std::memcpy(j.in, &geo, lightn::kGeoBytes);
@@ -332,6 +355,7 @@ namespace sp7light
         return static_cast<int>(n);
     }
 
+    void lastHere() { ++g_lastHere; }
     bool take(const Thread &t, int job, uint32_t blockAt, uint32_t sp, uint32_t ra)
     {
         if (!g_pass || job < 0 || static_cast<uint32_t>(job) >= g_submitted.load(std::memory_order_relaxed))
@@ -394,14 +418,46 @@ namespace sp7light
             s.nrec = n;
             alignas(16) uint8_t mine[lightn::kGeoBytes];
             std::memcpy(mine, &geo, lightn::kGeoBytes);
-            HelperLeaves lv{&j};
+            // (the ambient leaf called again here, at the serial point, as the serial manager would: not the job's answer)
+            V point = geo.point;
+            {
+                alignas(16) float f[4];
+                _mm_store_ps(f, point);
+                f[3] = 1.0f;
+                point = _mm_load_ps(f);
+            }
+            Job fresh;
+            fresh.am = lightn::GuestLeaves{t, sp - 0x20u}.ambient(point);
+            if (std::memcmp(&fresh.am.colour, &j.am.colour, 16) != 0 || fresh.am.added != j.am.added)
+            {
+                if (g_ambDiffer++ < 8)
+                {
+                    alignas(16) float a[4], b[4];
+                    _mm_store_ps(a, j.am.colour);
+                    _mm_store_ps(b, fresh.am.colour);
+                    std::fprintf(stderr, "[sp7light] ambient differ at %08x: job %g %g %g %g (%u) | here %g %g %g %g (%u)\n", blockAt, a[0], a[1], a[2], a[3], j.am.added, b[0], b[1],
+                                 b[2], b[3], fresh.am.added);
+                }
+            }
+            HelperLeaves lv{&fresh};
             static lightn::KeptTable kt;
             float f0 = 0.0f;
             const bool made = lightn::colman(s, g_workAt, *reinterpret_cast<GeoLight *>(mine), kt, lv, f0);
             ++g_checked;
             if (!made || std::memcmp(mine + 0x40, j.in + 0x40, 0x80u) != 0 || ((reinterpret_cast<const GeoLight *>(mine)->flags ^ reinterpret_cast<const GeoLight *>(j.in)->flags) & 2u) != 0u ||
                 bits(f0) != bits(j.f0))
-                ++g_checkDiffer;
+            {
+                if (g_checkDiffer++ < 6)
+                {
+                    const uint32_t *a = reinterpret_cast<const uint32_t *>(j.in + 0x40), *b = reinterpret_cast<const uint32_t *>(mine + 0x40);
+                    int first = -1;
+                    for (int k = 0; k < 0x22; ++k)
+                        if (a[k] != b[k] && first < 0)
+                            first = k;
+                    std::fprintf(stderr, "[sp7light] check differ at %08x: first word +0x%x helper %08x here %08x (colour row 0 %08x %08x %08x / %08x %08x %08x)\n", blockAt,
+                                 first < 0 ? 0 : 0x40 + 4 * first, first < 0 ? 0u : a[first], first < 0 ? 0u : b[first], a[16], a[17], a[18], b[16], b[17], b[18]);
+                }
+            }
         }
         std::memcpy(reinterpret_cast<uint8_t *>(&geo) + 0x40, j.in + 0x40, 0x80u);
         geo.flags = (geo.flags & ~2ull) | (reinterpret_cast<const GeoLight *>(j.in)->flags & 2ull);
@@ -415,7 +471,32 @@ namespace sp7light
         t.set(29, sp);
         t.set(31, ra);
         ++g_taken;
+        g_staleAt = blockAt;
+        g_staleSp = sp;
         return true;
+    }
+    void wrote(const Thread &t, uint32_t blockAt)
+    {
+        uint32_t man;
+        std::memcpy(&man, t.block + ((blockAt + 0xECu) & (PS2_RAM_SIZE - 1u)), 4);
+        if (man != 0u)
+            g_staleAt = 0u;
+    }
+    void settle(const Thread &t)
+    {
+        if (g_staleAt == 0u)
+            return;
+        const uint32_t at = g_staleAt, sp = g_staleSp;
+        g_staleAt = 0u;
+        ++g_settled;
+        static R5900Context keep;
+        keep = *t.c;
+        alignas(16) static uint8_t stack[0x800];
+        const uint32_t low = (sp - sizeof stack) & (PS2_RAM_SIZE - 1u);
+        std::memcpy(stack, t.block + low, sizeof stack);
+        lightn::colmanHere(t, at, sp, 0x010F4EFCu);
+        std::memcpy(t.block + low, stack, sizeof stack);
+        *t.c = keep;
     }
 
     void end(uint64_t walkTicks, bool sp7)
@@ -450,10 +531,118 @@ namespace sp7light
             }
         }
         if (p.log > 0 && g_frames % static_cast<uint64_t>(p.log) == 0u && g_frames != 0u)
-            std::fprintf(stderr, "[sp7light] passes %llu (serial %llu, busy %llu): jobs %llu taken %llu made here %llu | differ: inputs %llu lights %llu | "
-                                 "no manager %llu ambient only %llu | check %llu differ %llu\n",
+            std::fprintf(stderr, "[sp7light] passes %llu (serial %llu, busy %llu): jobs %llu taken %llu made here %llu (last before a callback %llu, settled %llu) | differ: inputs %llu lights %llu | "
+                                 "no manager %llu ambient only %llu cached %llu | check %llu differ %llu (ambient %llu)\n",
                          (unsigned long long)g_passes, (unsigned long long)g_serial, (unsigned long long)g_busyPasses, (unsigned long long)g_jobsN,
-                         (unsigned long long)g_taken, (unsigned long long)g_madeHere, (unsigned long long)g_differIn, (unsigned long long)g_differEnv,
-                         (unsigned long long)g_noMan, (unsigned long long)g_ambientOnly, (unsigned long long)g_checked, (unsigned long long)g_checkDiffer);
+                         (unsigned long long)g_taken, (unsigned long long)g_madeHere, (unsigned long long)g_lastHere, (unsigned long long)g_settled, (unsigned long long)g_differIn, (unsigned long long)g_differEnv,
+                         (unsigned long long)g_noMan, (unsigned long long)g_ambientOnly, (unsigned long long)g_cached, (unsigned long long)g_checked, (unsigned long long)g_checkDiffer, (unsigned long long)g_ambDiffer);
+    }
+
+    // ---- SOTC_SP7_LIGHT_DIFF (dev) ------------------------------------------------------------------------------------------
+    namespace diff
+    {
+        uint8_t *g_ramB = nullptr, *g_ramS = nullptr;
+        uint8_t g_sprB[PS2_SCRATCHPAD_SIZE], g_sprS[PS2_SCRATCHPAD_SIZE];
+        R5900Context g_ctxB, g_ctxS;
+        uint64_t g_n = 0, g_runs = 0, g_clean = 0;
+        int every()
+        {
+            // (SOTC_SP7_LIGHT_CHECK also runs it every 300th pass: the per-job check sees only the manager's block, this the
+            // whole walk, the second halves' light displays and the work area's scratch included; the SP7 black characters
+            // passed the per-job check)
+            static const int e = []
+            {
+                const char *v = ps2_diag::env("SOTC_SP7_LIGHT_DIFF");
+                if (v)
+                    return std::atoi(v);
+                const char *c = ps2_diag::env("SOTC_SP7_LIGHT_CHECK");
+                return c && c[0] != '0' ? 300 : 0;
+            }();
+            return e;
+        }
+    }
+    bool diffPass()
+    {
+        const int e = diff::every();
+        return e > 0 && (++diff::g_n % static_cast<uint64_t>(e)) == 0u;
+    }
+    bool diffSave(uint8_t *rdram, R5900Context *ctx, PS2Runtime *rt)
+    {
+        using namespace diff;
+        if (!g_ramB)
+        {
+            g_ramB = static_cast<uint8_t *>(std::malloc(PS2_RAM_SIZE));
+            g_ramS = static_cast<uint8_t *>(std::malloc(PS2_RAM_SIZE));
+            if (!g_ramB || !g_ramS)
+            {
+                std::fprintf(stderr, "[sp7diff] no memory for the copies\n");
+                return false;
+            }
+        }
+        std::memcpy(g_ramB, rdram, PS2_RAM_SIZE);
+        std::memcpy(g_sprB, rt->memory().getScratchpad(), PS2_SCRATCHPAD_SIZE);
+        g_ctxB = *ctx;
+        sotc_decomp::walk83Save();
+        return true;
+    }
+    void diffMid(uint8_t *rdram, R5900Context *ctx, PS2Runtime *rt)
+    {
+        using namespace diff;
+        std::memcpy(g_ramS, rdram, PS2_RAM_SIZE);
+        std::memcpy(g_sprS, rt->memory().getScratchpad(), PS2_SCRATCHPAD_SIZE);
+        g_ctxS = *ctx;
+        std::memcpy(rdram, g_ramB, PS2_RAM_SIZE);
+        std::memcpy(rt->memory().getScratchpad(), g_sprB, PS2_SCRATCHPAD_SIZE);
+        *ctx = g_ctxB;
+        sotc_decomp::walk83Restore();
+    }
+    static int ranges(const char *what, const uint8_t *serial, const uint8_t *now, uint32_t base, uint32_t n, int shown)
+    {
+        uint32_t i = 0, total = 0;
+        int count = 0;
+        while (i < n)
+        {
+            if (serial[i] == now[i])
+            {
+                ++i;
+                continue;
+            }
+            uint32_t j = i;
+            while (j < n && (serial[j] != now[j] || (j + 1 < n && serial[j + 1] != now[j + 1]) || (j + 4 < n && serial[j + 4] != now[j + 4])))
+                ++j;
+            total += j - i;
+            if (shown + count < 40)
+            {
+                uint32_t a = 0, b = 0;
+                std::memcpy(&a, serial + (i & ~3u), 4);
+                std::memcpy(&b, now + (i & ~3u), 4);
+                std::fprintf(stderr, "[sp7diff]   %s %08x..%08x (%u bytes): serial %08x sp7 %08x\n", what, base + i, base + j, j - i, a, b);
+            }
+            ++count;
+            i = j;
+        }
+        if (count)
+            std::fprintf(stderr, "[sp7diff]   %s: %d ranges, %u bytes\n", what, count, total);
+        return count;
+    }
+    void diffEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *rt, bool sp7)
+    {
+        using namespace diff;
+        ++g_runs;
+        std::fprintf(stderr, "[sp7diff] pass %llu (%s):\n", (unsigned long long)g_n, sp7 ? "sp7" : "serial again");
+        int n = ranges("ram", g_ramS, rdram, 0u, PS2_RAM_SIZE, 0);
+        n += ranges("spr", g_sprS, rt->memory().getScratchpad(), PS2_SCRATCHPAD_BASE, PS2_SCRATCHPAD_SIZE, n);
+        int regs = 0;
+        for (int r = 0; r < 32; ++r)
+            regs += std::memcmp(&g_ctxS.r[r], &ctx->r[r], 16) != 0;
+        int fl = 0;
+        for (int r = 0; r < 32; ++r)
+            fl += std::memcmp(&g_ctxS.f[r], &ctx->f[r], 4) != 0;
+        int vf = 0;
+        for (int r = 0; r < 32; ++r)
+            vf += std::memcmp(&g_ctxS.vu0_vf[r], &ctx->vu0_vf[r], 16) != 0;
+        g_clean += n == 0;
+        std::fprintf(stderr, "[sp7diff] pass %llu: %d memory ranges differ; registers differ: gpr %d fpr %d vf %d | %llu of %llu passes equal\n",
+                     (unsigned long long)g_n, n, regs, fl, vf, (unsigned long long)g_clean, (unsigned long long)g_runs);
     }
 }

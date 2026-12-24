@@ -233,6 +233,39 @@ namespace light_layout
     inline V mulN(V a, V b) { return ps2VuClampNF(_mm_mul_ps(a, b)); }
     inline V addN(V a, V b) { return ps2VuClampNF(_mm_add_ps(a, b)); }
 
+    // Round SP7: would colMan give the block's colours back from the cache now (nothing changed: the same test, no counts)?
+    bool walk83WouldHit(const uint8_t *block, uint32_t at)
+    {
+        using namespace cache;
+        static const bool lightPart83 = !(std::getenv("SOTC_WALK83_LIGHT") && std::getenv("SOTC_WALK83_LIGHT")[0] == '0');
+        if (!lightPart83 || !g_active || !sotc_decomp::walk83On() || at >= PS2_RAM_SIZE - 0x100u || (at & 0xFu) != 0u)
+            return false;
+        const uint8_t *b = block + at;
+        uint32_t man;
+        std::memcpy(&man, b + 0xECu, 4);
+        const auto it = g_cache.find(at);
+        if (man == 0u || it == g_cache.end())
+            return false;
+        const Entry &e = it->second;
+        float pos[4], ep[4];
+        std::memcpy(pos, b + 0x10u, 16);
+        std::memcpy(ep, e.in, 16);
+        uint64_t f;
+        std::memcpy(&f, b + 0xC0u, 8);
+        f &= ~2ull;
+        uint64_t key = 0xC2B2AE3D27D4EB4Full;
+        uint32_t wbits;
+        std::memcpy(&wbits, b + 0x1Cu, 4);
+        key = (key ^ wbits) * 0x9E3779B97F4A7C15ull;
+        key = (key ^ f) * 0x9E3779B97F4A7C15ull;
+        key = (key ^ man) * 0x9E3779B97F4A7C15ull;
+        const Params &P = params();
+        const bool stale = ((g_pass + (at >> 4)) % static_cast<uint64_t>(P.refresh)) == 0u;
+        const float dx = pos[0] - ep[0], dy = pos[1] - ep[1], dz = pos[2] - ep[2];
+        const bool near = dx * dx + dy * dy + dz * dz <= P.tol * P.tol;
+        return e.made != 0u && near && e.key == key && e.env == g_env && !stale;
+    }
+
     // SetGeoDispClassLightColMan(block) through the cache; ra the call's return address, sp its frame. The block's
     // position may have moved by up to SOTC_WALK83_TOL (0.05 units: a few centimetres) from where its colours were made:
     // the light volumes, the ambient grid and the point lights change over metres, so the colours cannot change visibly
@@ -246,7 +279,10 @@ namespace light_layout
             const uint64_t t0 = timed ? sotc_prof::ticks() : 0u;
             // (round SP7: native, light_native.cpp; the helper's answer when it made this one, sp7_light.cpp)
             if (job < 0 || !sp7light::take(t, job, at, sp, ra))
+            {
                 lightn::colmanHere(t, at, sp, ra);
+                sp7light::wrote(t, at);
+            }
             if (timed)
             {
                 g_tGuest += sotc_prof::ticks() - t0;
@@ -562,6 +598,10 @@ namespace light_layout
     // the light pass's second half of an object (SOTC_SP7_LIGHT): the manager (the cache, the helper's answer, or made here), the rest
     void calcLightRest(const Thread &t, const Pending &p, int job)
     {
+        // The first half's one stack word (sp + 0: the light block, read again below for the colour rows): every first half
+        // of the pass ran at the same sp, so it holds the LAST object's block now; put this object's back (the SP7 black /
+        // flickering characters: every object took the last object's colour rows).
+        Block{t.block}.word(p.sp, p.frame0);
         colMan(t, p.frame0, p.sp, 0x010F4EFCu, job);
         calcLightSuffix(t, p);
     }
@@ -595,3 +635,11 @@ namespace sotc_decomp
 }
 
 SOTC_DECOMP_FUNCTION(0x010F4D48u, CalcLightLayoutObj, light_layout::calcLight);
+
+namespace sotc_decomp
+{
+    // Round SP7 (SOTC_SP7_LIGHT_DIFF, dev): the colour cache kept aside and put back (walk 1 run twice from one start)
+    static std::unordered_map<uint32_t, light_layout::cache::Entry> g_walk83Kept;
+    void walk83Save() { g_walk83Kept = light_layout::cache::g_cache; }
+    void walk83Restore() { light_layout::cache::g_cache = g_walk83Kept; }
+}

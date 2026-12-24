@@ -31,6 +31,7 @@ namespace light_layout
     };
     bool calcLightPrefix(const host_kit::Thread &t, Pending &p);
     void calcLightRest(const host_kit::Thread &t, const Pending &p, int job);
+    bool walk83WouldHit(const uint8_t *block, uint32_t at); // (the colour cache would answer: no job)
 }
 
 namespace sp7light
@@ -41,9 +42,20 @@ namespace sp7light
     // pass A: a job for the block (the ambient leaf called here) -> its number, or -1 (made in pass B)
     int submit(const host_kit::Thread &t, uint32_t blockAt, uint32_t sp);
     // pass B (light_layout's colMan): the helper's answer for job into the block (v0 / f0 / sp / ra as colmanHere leaves them) or false
+    void lastHere(); // (a job left to be made here: the last manager before a callback or the walk's end)
     bool take(const host_kit::Thread &t, int job, uint32_t blockAt, uint32_t sp, uint32_t ra);
+    // a manager made here (its scratch now the work area's: no taken answer left to settle)
+    void wrote(const host_kit::Thread &t, uint32_t blockAt);
+    // pass B, before a callback and at the walk's end: when the last manager was a taken answer (its scratch never written:
+    // a later manager the cache answered, say), that manager made again here, registers and the stack below it kept
+    void settle(const host_kit::Thread &t);
     // the end of walk 1 (the pass closed; the A/B timing)
     void end(uint64_t walkTicks, bool sp7);
     // the A/B arm wants the serial walk timed this pass (begin said false because of it)
     bool abOff();
+    // SOTC_SP7_LIGHT_DIFF=<n> (dev): this pass walk 1 runs twice from one start (serial, then the SP7 way) and the end states compared
+    bool diffPass();
+    bool diffSave(uint8_t *rdram, R5900Context *ctx, PS2Runtime *rt);  // the start kept
+    void diffMid(uint8_t *rdram, R5900Context *ctx, PS2Runtime *rt);   // the serial end kept, the start put back
+    void diffEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *rt, bool sp7); // the SP7 end against the serial end
 }
