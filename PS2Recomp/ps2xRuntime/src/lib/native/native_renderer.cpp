@@ -3100,7 +3100,8 @@ namespace native_renderer
     // recorder asked for again (hasMesh says no for what it has not got) is
     // of the same content (ids hash it), so the backend's copy is drawn.
     inline bool heldMesh(uint64_t id) { return asyncPending(id) && !(native_recorder::active() && backend() && g_backend->hasMesh(id)); }
-    inline bool heldTexture(uint64_t id) { return id && asyncPending(id) && !(native_recorder::active() && backend() && g_backend->hasTexture(id)); }
+    // Round VB2: a texture a draw unpacked and handed over before its job was taken up is the backend's already: not held.
+    inline bool heldTexture(uint64_t id) { return id && asyncPending(id) && !(backend() && g_backend->hasTexture(id)); }
     // Round SP2 (SOTC_DRAW_HASH): a draw into the frame's ordered hash (as tapDraw, 2D draws too; a per-frame mesh by content).
     void dhDraw(uint64_t mesh, const float clip[16], const DrawState &s)
     {

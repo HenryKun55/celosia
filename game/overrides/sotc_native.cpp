@@ -1256,7 +1256,7 @@ namespace sotc_native
         uint64_t g_next = 0;
         struct Stats
         {
-            uint64_t arrived = 0, left = 0, live = 0, bytes = 0, peak = 0, late = 0, lateFrames = 0, worstLateFrames = 0, noNumber = 0, again = 0;
+            uint64_t arrived = 0, left = 0, live = 0, bytes = 0, peak = 0, late = 0, lateFrames = 0, worstLateFrames = 0, noNumber = 0, again = 0, askedMade = 0, askedWaited = 0;
         } g_stats;
 
         uint32_t numberOf(uint32_t slot, uint32_t generation) { return 0xB0000000u | ((generation & 0xFFFFu) << 12) | slot; }
@@ -1267,9 +1267,12 @@ namespace sotc_native
                 return nullptr;
             return g_slots[slot].tex;
         }
-        void unpack(Tex &t)
+        // Round VB2: unpacked once, by whoever takes it first (the build thread's job, or a draw that asks before it ran).
+        bool unpack(Tex &t)
         {
-            t.state.store(1, std::memory_order_release);
+            int queued = 0;
+            if (!t.state.compare_exchange_strong(queued, 1, std::memory_order_acq_rel))
+                return false;
             t.decoded = 0;
             try
             {
@@ -1300,13 +1303,14 @@ namespace sotc_native
             asset_reads::done(t.place);
             std::vector<uint8_t>().swap(t.src.pixels);
             t.state.store(2, std::memory_order_release);
+            return true;
         }
         void handOver(Tex &t)
         {
             {
                 std::lock_guard<std::mutex> lock(g_lock);
-                if (t.handedOver)
-                    return;
+                if (t.handedOver || t.state.load(std::memory_order_acquire) != 2)
+                    return; // (round VB2: not unpacked yet, or being unpacked at a draw, which hands it over itself)
                 t.handedOver = true;
             }
             if (t.decoded)
@@ -1431,6 +1435,27 @@ namespace sotc_native
                 ++textures::g_stats.noNumber; // counted ([shapes]), drawn untextured
                 return 0;
             }
+        }
+        if (!t->handedOver && world_shapes::askedBuilds())
+        {
+            // Round VB2: asked before the build thread unpacked it: unpacked here (or waited for, at most 40 ms) and handed
+            // over, so the draw that names it is not left out (native_renderer's held-texture test asks the backend).
+            const uint64_t start = native_renderer::nowUs();
+            const bool here = textures::unpack(*t);
+            if (!here)
+                while (t->state.load(std::memory_order_acquire) != 2 && native_renderer::nowUs() - start < 40000u)
+                    std::this_thread::sleep_for(std::chrono::microseconds(100));
+            bool still;
+            {
+                std::lock_guard<std::mutex> lock(textures::g_lock);
+                still = t->slot < textures::g_slots.size() && textures::g_slots[t->slot].tex == t;
+                ++(here ? textures::g_stats.askedMade : textures::g_stats.askedWaited);
+            }
+            if (still)
+                textures::handOver(*t);
+        }
+        {
+            std::lock_guard<std::mutex> lock(textures::g_lock);
             if (!t->handedOver && !t->lateSince)
                 t->lateSince = g_frame, ++textures::g_stats.late; // the draws that name it come in a later frame
             if (t->handedOver && t->lateSince)
@@ -1449,6 +1474,7 @@ namespace sotc_native
                 return 0;
             t->place->at.store(header & 0x1FFFFFFu);
             t->handedOver = false;
+            t->state.store(0, std::memory_order_release); // (round VB2: unpacked again)
             textures::queue(t);
         }
         return t->key;
@@ -6878,9 +6904,10 @@ namespace sotc_native
                              S.buildUs / 1000.0, S.worstBuildUs / 1000.0, (unsigned long long)S.late, (unsigned long long)S.lateFrames, (unsigned long long)S.worstLateFrames,
                              (unsigned long long)S.askedBuilt, (unsigned long long)S.askedWaited, S.askedUs / 1000.0, S.worstAskedUs / 1000.0);
                 const textures::Stats T = textures::g_stats;
-                std::fprintf(stderr, "[textures] in %llu out %llu now %llu, %.1f MB (peak %.1f, first levels) | late %llu, %llu frames (worst %llu) | without a number %llu, made again %llu\n",
+                std::fprintf(stderr, "[textures] in %llu out %llu now %llu, %.1f MB (peak %.1f, first levels) | late %llu, %llu frames (worst %llu) | without a number %llu, made again %llu | asked before unpacked: unpacked at the draw %llu, waited for %llu\n",
                              (unsigned long long)T.arrived, (unsigned long long)T.left, (unsigned long long)T.live, T.bytes / 1048576.0, T.peak / 1048576.0, (unsigned long long)T.late,
-                             (unsigned long long)T.lateFrames, (unsigned long long)T.worstLateFrames, (unsigned long long)T.noNumber, (unsigned long long)T.again);
+                             (unsigned long long)T.lateFrames, (unsigned long long)T.worstLateFrames, (unsigned long long)T.noNumber, (unsigned long long)T.again,
+                             (unsigned long long)T.askedMade, (unsigned long long)T.askedWaited);
             }
             if (posEvery && frame % posEvery == 0u)
             {
