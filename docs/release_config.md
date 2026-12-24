@@ -123,6 +123,7 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_SP5_WIND=0` | round SP5 (docs/sp5.md): wind::at() as before (the zones found sorted in a zeroed 80-entry array with a memmove a call, not left in place with a byte order index); the same winds; the console A/B's baseline | no |
 | `SOTC_VB1_2DZ=0` | round VB1 (docs/vb1.md): 2D primitives drawn without a depth test again even when their GS TEST asks for one (Hydrus' electric sparks seen through the lake ledge's walls) | no |
 | `SOTC_VB1_BUILD_PRIO=0` | round VB1 (docs/vb1.md): the shape builder thread at priority 191 again (below SP2_CORE3's hook worker on cores 1 and 3: more scenery models late, not drawn until built) | no |
+| `SOTC_VB2_ASKED=0` | round VB2 (docs/vb2.md): world models (and their textures) drawn before their build is done left out of the frame again, and their builds queued behind the packet builds (ground streaming in missing for a frame or more while riding: the one-frame water plane / grey slab flashes) | no |
 | `SOTC_SP7_LIGHT=1` | round SP7 (docs/sp7.md): opt-in, off by default: walk 1's layout colour managers made ahead on a helper thread (core 3); the same lights; its in-run A/B is a loss (the default, the serial walk with the native manager, is faster) | no |
 
 The switches are independent in the code. X1, W2 and X3 were only ever checked with D1NATIVE on (W2 acts inside D1's bodies):
