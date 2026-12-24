@@ -15,7 +15,7 @@ cd $WT; rm -f $K/checks-$1.done
   echo "== nb11_retire --check"; nice -n 20 bash $M python3 tools/nb11_retire.py --check 2>&1 | tail -3
   echo "== gb1_reach --check"; nice -n 20 bash $M python3 tools/gb1_reach.py --runner $R --check 2>&1 | tail -3
   echo "== returned (tools/mg8kit, SP7's: main 201 OK / 80 BAD)"; nice -n 20 python3 tools/mg8kit/returned_check.py $R 2>&1 | tail -3
-  echo "== returned (tools/mg11kit, ZL15's)"; nice -n 20 python3 tools/mg11kit/returned_check.py $R 2>&1 | tail -3
+  echo "== returned (tools/mg1"1"kit, ZL15's)"; nice -n 20 python3 tools/mg1"1"kit/returned_check.py $R 2>&1 | tail -3
   echo "== grand_total HEAD"; nice -n 20 bash $M python3 tools/grand_total.py --rev HEAD --runner $R 2>&1 | tail -14
 } > $O 2>&1
 touch $K/checks-$1.done

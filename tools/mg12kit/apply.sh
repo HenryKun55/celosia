@@ -14,7 +14,7 @@ mkdir -p $K/zl
 # into it, as nb_reapply.py's header allows; rm -rf of the throwaway does not follow the links)
 R0=/Users/flaviohenrique/Documents/workspace/games/sotc
 sed -e "s#^WT=.*#WT=$WT#" -e 's#^T=\$MAIN/.claude/worktrees/zlt-\$tag#T='"$K"'/zlt-$tag#' \
-  -e 's#^rm -f "\$T/build/nb1_abi.pkl"#mkdir -p "$T/build/agent-scratch/x1"; ln -sfn '"$R0"'/build/agent-scratch/x1/runner "$T/build/agent-scratch/x1/runner"; ln -sfn '"$R0"'/build/recomp "$T/build/recomp"\n&#' \
+  -e 's#^rm -f "\$T/build/nb1_abi.pkl"#mkdir -p "$T/build/agent-scratch/x1"; ln -sfn '"$R0"'/build/agent-scratch/x1/runner "$T/build/agent-scratch/x1/runner"; ln -sfn '"$R0"'/build/recomp "$T/build/recomp"; mkdir -p "$T/build/cmake/_deps"; ln -sfn '"$R0"'/build/cmake/_deps/sse2neon-src "$T/build/cmake/_deps/sse2neon-src"\n&#' \
   tools/zl_apply.sh > $K/zl_apply_kit.sh
 grep -q 'ln -sfn' $K/zl_apply_kit.sh || { echo "apply.sh: zl_apply.sh's pkl line not found" >&2; exit 2; }
 grep -q "^T=$K/zlt-" $K/zl_apply_kit.sh || { echo "apply.sh: zl_apply.sh's throwaway line not found" >&2; exit 2; }

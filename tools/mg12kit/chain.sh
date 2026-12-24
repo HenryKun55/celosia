@@ -8,7 +8,7 @@
 #               input, 300 s: the steady gallop; bursts at 150 / 240 s)
 #   lane mg12b: save_<B>, the Load Game boot from its card (valmg12.sh load), PF13 (boss route with the check), recplay.sh (rec_<B>: the
 #               shrine walk, bursts at 90 / 150 s; its replay; the old recording), grab_<B>c (120 s)
-# chain-<B>.done when both lanes end; `touch stop` in the kit stops before the next run.
+# SERIAL=1 runs the lanes one after the other. chain-<B>.done when both lanes end; `touch stop` in the kit stops before the next run.
 W=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/mg12-kit
 SH=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/shared
 cd $W; B=$1; rm -f chain-$B.done; echo $$ > chain.pid
@@ -25,7 +25,7 @@ demo() { # the attract demo: Load nothing, no input; console card copy, shots ev
   [ -f stop ] || { bu lake6_$B mg12 150; ( sleep 30; while [ ! -f runs/lake6_$B/err.txt ]; do sleep 5; done; bu ride7_$B mg12 110 ) & bash scenes.sh $B mg12; }
   [ -f stop ] || { bu demo_$B mg12 150 240; demo; }
   wait ) & A=$!
-sleep 20
+if [ -n "$SERIAL" ]; then wait $A; else sleep 20; fi   # (SERIAL=1: lane mg12b after lane mg12, one shared slot for the chain)
 ( T3=mg12b bash valmg12.sh $B save; [ -f stop ] || T3=mg12b bash valmg12.sh $B load; [ -f stop ] || T3=mg12b bash valmg12.sh $B pf13
   [ -f stop ] || { bu rec_$B mg12b 90 150; bash recplay.sh $B mg12b; }
   [ -f stop ] || SFX=c SHOTS_FROM=60 SHOTS_EVERY=10 bash grab.sh $B mg12b 120
