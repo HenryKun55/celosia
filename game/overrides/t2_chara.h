@@ -1,0 +1,281 @@
+// Round T2 (task force "everything the Vita way"; SOTC_T2=0 the kill switch; docs/decomp_t2.md): the characters'
+// motion -> pose -> layout -> skinning chain as native C++ on host data.
+//
+// Two halves, kept apart on purpose:
+//
+//   - THE NATIVE SUBSYSTEM (this header + t2_core.cpp): host structs and plain C++ / NEON over them. No guest RAM, no
+//     guest addresses, no R5900Context, no PS2 FPU / VU0 macros, no guest calls, no function table. A character is a
+//     `Character` (hot part: its skeleton, bone count, the arena's arrays; cold part: stats), its skeleton a `Skeleton`
+//     (visit order, parent indices, offsets: converted once), the pose / layout / skinning buffers aligned host float
+//     arrays in the character's own arena (one allocation a character). (Round NB48 deleted the motion clips and their
+//     key decode, MotionClip / sampleKeys: nothing called them since round NB17 removed keys122's float frame.)
+//
+//   - THE BOUNDARY (t2_bridge.cpp, still PS2 by construction): the adapters the unconverted guest code calls through
+//     (GetMotionMatrix, UpdateLayoutClassGeometry, ExecCharaGeometry's bone products).
+//     They read the call's arguments, convert / validate the PS2 data once, gather the per-frame inputs the unconverted
+//     code wrote, run the native core, and publish the outputs to the PS2 buffers that unconverted code still reads
+//     (the camera, IK, collision, the display walk, the scripts).
+//
+// Exactness: the cores do the same float operations in the same order as the paths they replace (round 82 / S3 / W2's
+// NEON pose, pose82's layout and bone products), so the outputs are the same bits (round
+// T2's check compared them with the old path's; deleted).
+#pragma once
+
+#include <arm_neon.h>
+#include <cstddef>
+#include <cstdint>
+
+namespace t2
+{
+    constexpr int kMaxBones = 512;  // the pose's limit (pose82 / S3); bigger skeletons stay on the old path
+    constexpr int kMaxDepth = 96;
+
+    // ---- data ------------------------------------------------------------------------------------------------------
+    // A skeleton, converted once: the bones in the pose's visit order (pre-order: a bone, its first child's subtree, its
+    // next sibling), each with its parent's visit index (-1: the root frame), whether it has children, its bone index
+    // (where its outputs go) and its offset from the parent.
+    struct Skeleton
+    {
+        int n = 0;      // bones visited
+        int count = 0;  // the outputs' extent: largest bone index + 1
+        bool rootNoSibling = false;
+        bool unique = false; // every bone visited once (the batched passes need it)
+        uint16_t bone[kMaxBones];
+        int16_t parent[kMaxBones];
+        uint8_t kids[kMaxBones];
+        float offset[kMaxBones][4];
+    };
+
+    // A character: hot part first (what the per-frame chain touches), then the arena's arrays (by bone index), then
+    // cold bookkeeping. One allocation holds every array (`arena`), sized for `cap` bones.
+    struct Character
+    {
+        // hot
+        const Skeleton *skel = nullptr;
+        int bones = 0;            // the class's bone count (+0x1B4)
+        int cap = 0;              // bones the arena holds
+        bool scaledFresh = false; // `scaled` is the layout's output of this frame's geometry, not yet republished by anyone else
+        bool scaledValid = false; // `scaled` is what the class's scaled buffer holds (T2's last layout of it published it; T2b's cloth pins read it)
+        // arena arrays (16-byte aligned, by bone index)
+        float *locals = nullptr;  // 4 a bone: the pose's normalised locals
+        float *quats = nullptr;   // 4: the pose's quaternions
+        float *mats = nullptr;    // 16: the pose's matrices
+        float *inv = nullptr;     // 16: the layout's rigid inverses
+        float *scaled = nullptr;  // 16: the layout's scaled matrices
+        float *out40 = nullptr;   // 16
+        float *out80 = nullptr;   // 16
+        float *bind = nullptr;    // 16: the layout's local (+0x168) matrices as gathered
+        float *invBind = nullptr; // 16: the inverse bind matrices, converted once
+        float *skin = nullptr;    // 16: the skinning matrices = scaled x invBind
+        void *arena = nullptr;
+        // cold
+        uint64_t lastFrame = 0;
+    };
+
+    // Scratch the pose needs per call (by visit), allocated once.
+    struct PoseWork
+    {
+        float32x4_t hm[kMaxBones][4]; // matrices of bones with children
+        float32x4_t hq[kMaxBones];    // their quaternions
+        float32x4_t ln[kMaxBones];    // locals normalised, by visit
+        float32x4_t qr[kMaxBones];    // quaternions before their normalisation, by visit
+    };
+
+    // ---- native cores (t2_core.cpp) ----------------------------------------------------------------------------------
+    // The pose: every visited bone's matrix (parent x translate(offset x scale) x rotate(local)), quaternion and
+    // normalised local. localsIn: raw locals by bone index (4 floats each). Outputs by bone index. Needs s.unique.
+    void pose(const Skeleton &s, const float *localsIn, const float scale[4], const float pos[4], const float rootQ[4], float *mats, float *quats,
+              float *localsOut, PoseWork &w);
+
+    // UpdateLayoutClassGeometry's bone passes. flags: the class's layout byte (0x02 any, 0x10 inverses, 0x04 scaled,
+    // 0x40 / 0x80 the two products, these two only with 0x04).
+    struct LayoutIn
+    {
+        int count;
+        uint8_t flags;
+        const float *bones;   // the posed matrices
+        const float *bind;    // the local (+0x168) matrices (0x40 / 0x80)
+        const float *invIn;   // the inverses when 0x80 without 0x10 (the buffer's old content)
+        float scale[4];       // +0x90
+        float b[4];           // +0xB0
+        float a[4];           // +0xA0
+    };
+    struct LayoutOut
+    {
+        float *inv, *scaled, *out40, *out80;
+        float *scaled2 = nullptr; // round PERF3: when set, `scaled` stored here too, in the same pass (the guest buffer: no copy after)
+    };
+    void layout(const LayoutIn &in, const LayoutOut &out);
+
+    // The skinning matrices: skin[i] = scaled[i] x invBind[i].
+    void skin(const float *scaled, const float *invBind, float *skinOut, int count);
+
+    // ---- cloth and strands (round T2b; t2_cloth.cpp) ------------------------------------------------------------------
+    // Picture only: plain IEEE float (round to nearest, 1 / sqrt), no VU0 emulation; the deviation from the PS2-shaped
+    // path was measured by round T2b's check (deleted in round X1).
+    //
+    // A cloth, converted once from its grid: rows x cols points, the grid's constants, each row's two pin lists
+    // (bone index, offset) and its limits. The points themselves are float4 rows (position, the step before, velocity,
+    // normal) the caller hands in as row pointers (ClothRows): the cores never see where they live.
+    struct ClothPin
+    {
+        float offset[4];
+        int32_t bone;
+        int32_t pad[3];
+    };
+    struct ClothRowDef
+    {
+        uint16_t end0, endN; // the row's first point's pins: pin[end0 .. end0 + endN)
+        uint16_t top0, topN; // the other end's
+        float limLength, limMaxInv; // the strands' pair relaxation (the row's limit record), rows 0 .. rows - 2
+    };
+    struct Cloth
+    {
+        int rows = 0, cols = 0, type = 0;
+        float spread0 = 0, gravity = 0, damping = 0, spread = 0, windScale = 0;
+        float length = 0, maxInv = 0; // row 0's walk limits (the constraint, the strands' walk)
+        int maxBone = -1;             // the largest pin bone index
+        const ClothRowDef *row = nullptr;
+        const ClothPin *pin = nullptr;
+    };
+    struct ClothRows
+    {
+        float *const *pos;    // this step's points (4 floats a point), rows entries
+        float *const *before; // the step before
+        float *const *vel;    // the velocities
+        float *const *nrm;    // the normals (the mesh)
+    };
+    struct ClothWind
+    {
+        float v[4];     // the owner's wind vector
+        float strength; // its strength
+    };
+    // The step: gravity, the wind, the random push (rng: VU0's R as a 23-bit LFSR, three draws a point), the new points
+    // from the step before, then each row's two ends pinned to the bones (bones: 16 floats a bone, column-major rows as
+    // the layout writes them) and the difference spread down the row. rngUsed: true when a point drew.
+    void clothStep(const Cloth &c, const ClothRows &r, const float *bones, const ClothWind &w, bool full, float dt, uint32_t &rng, bool &rngUsed);
+    // The length constraint along each row (row 0's limits); type-0 cloths with no whole-set callback.
+    void clothConstrain(const Cloth &c, const ClothRows &r);
+    // The velocities: (position - before) x invDt, w 0.
+    void clothVelocity(const Cloth &c, const ClothRows &r, float invDt);
+    // A string point's length keep (Wander's fringe): point within the length of anchor; then, in the owner's frame
+    // (toLocal / toWorld: 16 floats), out of its 0.15 cylinder and the length again.
+    void stringKeep(float point[4], const float anchor[4], float length, float maxInv, const float toLocal[16], const float toWorld[16]);
+    // The mesh: each point's normal (row step x column step) into r.nrm, then every point's position and unit normal into
+    // the vertices (16 floats a vertex: the position at +12 floats... see t2_cloth.cpp; rowStride floats a row).
+    void clothMesh(const Cloth &c, const ClothRows &r, float *vertices, int rowStride);
+
+    // (Round NB30: T2's copy of the strand solver is gone. The driver's kStrands case calls ClothDynIn::strands, which the
+    // boundary (t2b_cloth.inc) points at the one solver, y2::strand::solve (y2_strands.h): the PS2 function's own bits.)
+
+    // ---- the rest of the cloth driver (round T2c; t2_cloth.cpp) -------------------------------------------------------
+    // The reins' three cylinders (gamecore_sub_013978E8): the shapes block as the game lays it out (0x190 bytes: per
+    // cylinder the to-world rows then the to-local rows, then the three radii^2). Every point after its row's first: in
+    // the first cylinder's frame when its z < 0, else the second's when its z < 0, else the third's; pushed out to the
+    // radius, then kept within the row's length of the point before it (row 0's limits).
+    struct ClothShapes
+    {
+        float backA[16], toA[16], backB[16], toB[16], backC[16], toC[16];
+        float r2[3];
+        float pad;
+    };
+    static_assert(sizeof(ClothShapes) == 0x190, "ClothShapes");
+    void clothThree(const Cloth &c, float *const *pos, const ClothShapes &s);
+    // The bridle's frame (gamecore_sub_013976B8): the head's matrix moved by (0, 0, -0.43) and turned -0x4800 about x.
+    void clothHeadFrame(const float head[16], const float *sinTable, float frame[16]);
+    // The bridle against the head: the points pushed out of the frame's cylinder (radius 0.5), then the length keep.
+    void clothHead(const Cloth &c, float *const *pos, const float frame[16]);
+    // A hanging strip's pass (gamecore_sub_01397110, Agro's band) on row 0: the free points limited in the block's local
+    // frame, the first held point and the last at the attachment (attach: GetGeometryPointerPosition's xyz when attachXyz,
+    // w 1), clothmath_doubleTensionMove forward and back, the held tail.
+    struct ClothPass
+    {
+        float toWorld[16], toLocal[16];
+        float minX, zBack;
+        int32_t scale, held;
+        float attach[4];
+        bool attachXyz;
+    };
+    void clothPass(const Cloth &c, float *const *pos, const ClothPass &in);
+
+    // getClothDynamics as a native driver: the flip (s.parity, the row pointers by it), the step, the whole-set callback
+    // (kind), the velocities. s: the cloth's host state (the parity, the rows' buffers; pos / before: scratch the flip
+    // fills). Type-0 cloths only (a type-1 cloth's velocities move layout objects: still the old path).
+    enum class ClothCb : uint8_t
+    {
+        kConstrain, // no callback: the length constraint
+        kStrands,   // Wander's mantle
+        kKeep,      // Wander's fringe
+        kThree,     // the reins against the horse
+        kHead,      // the bridle against the head
+        kPass,      // Agro's band
+    };
+    struct ClothState
+    {
+        float *const *pos = nullptr, *const *before = nullptr, *const *vel = nullptr, *const *nrm = nullptr;
+    };
+    struct ClothDynIn
+    {
+        const float *bones = nullptr; // the pins' bone matrices (16 floats a bone)
+        ClothWind wind{};
+        bool full = false;
+        float dt = 0, invDt = 0;
+        ClothCb kind = ClothCb::kConstrain;
+        const ClothShapes *three = nullptr;
+        const float *headFrame = nullptr;
+        const ClothPass *pass = nullptr;
+        // kStrands: the strand solver on the guest's records (after the step, before the velocities); arg its call.
+        void (*strands)(const void *arg) = nullptr;
+        const void *strandsArg = nullptr;
+        const float *keepToLocal = nullptr, *keepToWorld = nullptr;
+    };
+    void clothDynamics(const Cloth &c, ClothState &s, const ClothDynIn &in, uint32_t &rng, bool &rngUsed);
+
+    // ---- a type-1 cloth's string of layout objects (round T2d; t2_cloth.cpp) -------------------------------------------
+    // Picture (the reins' segments): plain IEEE. After the driver, along row 0: object k takes point k. Its direction
+    // d = point k - point k + 1 (xyz); for the first object, when firstScale, the scale's z (the class's +0x98) =
+    // |d| / rest; d made unit; its quaternion = GetQuaternionByAxisDirZY(d, up) (T2b's core); the point to its position;
+    // then UpdateLayoutClassSimpleGeometry with a step of 0: the quaternion copied (flags 0x01); the root matrix (the
+    // quaternion's rotation rows, the position with w 1; flags 0x02) and the layout's bone passes (t2::layout); the
+    // velocity qword = `still`.
+    struct StringLink
+    {
+        float *quat = nullptr, *pos = nullptr, *quatCopy = nullptr; // the quaternion, the position, the copy (flags 0x01)
+        float *root = nullptr;                                      // the bones (16 floats a bone; bone 0 the root)
+        float *scale = nullptr;                                     // the scale vector (its z the first object's scale)
+        const float *b = nullptr, *a = nullptr, *bind = nullptr;    // the layout's other inputs
+        float *inv = nullptr, *scaled = nullptr, *out40 = nullptr, *out80 = nullptr;
+        float *vel = nullptr; // the velocity qword
+        int bones = 0;
+        uint8_t flags = 0;
+    };
+    struct ClothString
+    {
+        int n = 0;
+        const StringLink *link = nullptr;
+        bool firstScale = false;
+        float rest = 0.0f;
+        float up[4], axisZ[4], axisY[4], still[4];
+        const float *sinTable = nullptr;
+    };
+    void clothString(const ClothString &s, const float *row0);
+
+    // ---- ExecCharaGeometry's node quaternions (round T2b; t2_cloth.cpp) ----------------------------------------------
+    // Game logic (they feed the pose): plain IEEE (1 / sqrt instead of VU0's RSQRT), the deviation measured by the check.
+    // Each of the n quaternions (4 floats) scaled to unit length: s = ((x^2 + y^2) + z^2) + w^2, q x 1 / sqrt(s) (s 0:
+    // q x FLT_MAX, as VU0's RSQRT of 0 gives). Returns the last node's 1 / sqrt(s).
+    float normalizeNodes(float *q, int n);
+
+    // ---- ExecCharaGeometry's step 5 (round T2c; t2_cloth.cpp): game logic, plain IEEE, the deviation measured --------
+    // The root quaternion (+0x470): the root's (+0x13C's), turned by turn (+0x490) when slerp (the class's +0x38 bit 3);
+    // then its smoothed copy (+0x480, in and out): q470 when 1 <= t (+0x724), else q470 x t + q480 x (1 - t) (q480 first
+    // to q470's side) made unit. Quaternion products as the boot ELF's (b x a for qmul(a, b)).
+    void rootQuats(const float root[4], const float turn[4], float t, bool slerp, float q470[4], float q480[4]);
+    // The gaze (+0x710, in and out): g = dir x root; when t (+0x744) < 1 the blend of g and the old gaze as above, made
+    // unit twice (the old code's two normalisations), else g.
+    void gazeBlend(const float root[4], const float dir[4], float t, float q710[4]);
+
+    // ---- the boundary (t2_bridge.cpp) ---------------------------------------------------------------------------------
+    bool on(); // SOTC_T2 (default on; SOTC_T2=0 the kill switch)
+    bool t2bOn(); // SOTC_T2B (default on with T2; SOTC_T2B=0 the round's kill switch)
+}

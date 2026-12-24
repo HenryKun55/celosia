@@ -18,16 +18,11 @@
 // UINTPTR_MAX; before round A13 the zeroed shell left it 0 and this passed there), so a typed break or GetThreadId runs only on the
 // game thread's runtime, after boot.
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a5_rt.h"
 #include "d1_alias.h" // round D1: dispatchers as their old functions in a6Is
 
-#ifndef PS2X_A6_CHECK
-#define PS2X_A6_CHECK 0
-#endif
-#if PS2X_A6_CHECK && !PS2X_A3_CHECK
-#error "PS2X_A6_CHECK needs PS2X_A3_CHECK (A6's check build counts with A3's counters)"
-#endif
 
 extern bool g_a6Typed; // the switch a6typed (sotc_decomp::kA6Typed, SOTC_A6TYPED), set once a frame (sotc_native.cpp)
 
@@ -50,9 +45,7 @@ namespace a6
     }
     void applyBrks(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // typed_a1_rt.cpp
 }
-#if !defined(A6_CHECK_TU)
 #define A6_BREAK(site) a6::brk(site)
-#endif
 #define A6_BRKS()                                  \
     do                                             \
     {                                              \
@@ -60,30 +53,6 @@ namespace a6
             a6::applyBrks(rdram, ctx, runtime);    \
     } while (0)
 
-#if PS2X_A6_CHECK
-extern A3Stats g_a6s;
-inline bool a6GoCount(PS2Runtime *runtime, uintptr_t sp)
-{
-    ++g_a6s.entered;
-    if (!g_a6Typed)
-        return ++g_a6s.off, false;
-    if (sp < runtime->m_noCheckFloor)
-        return ++g_a6s.floor, false;
-    return true;
-}
-inline bool a6Holds(bool held)
-{
-    if (!held)
-        ++g_a6s.slot;
-    return held;
-}
-inline bool a6HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool held)
-{
-    if (!held)
-        ++g_a6s.slot, a3MissAt(6u, addr, reinterpret_cast<uintptr_t>(got));
-    return held;
-}
-#endif
 
 // A slot holds a native the typed callee was proven against. Round DC2 registers its own GetCharacterClass entry
 // (dc2::entryCharacterClass): with dc2chara off it calls decomp_characlass::getCharacterClass, with it on it returns the same
@@ -113,31 +82,37 @@ extern bool g_a10CamHook;
 extern uint32_t g_a10HoldMask;
 namespace sotc_native { void getCameraContextHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
 namespace decomp_leaves { void gluCameraContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace cam126
+namespace motion_leaves // motion_leaves.cpp (round NB38)
 {
-    void parentIdEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void localQPEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void parentId(uint8_t *block, R5900Context *c, PS2Runtime *rt);
+    void localQP(uint8_t *block, R5900Context *c, PS2Runtime *rt);
 }
-namespace decomp_collision
+namespace coll_plane // coll_plane.cpp (round NB39)
 {
-    void collisionPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void planeEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+}
+namespace coll_leaves // coll_leaves.cpp (round NB39)
+{
     void attributeAdr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 namespace lift_d1
 {
     void GetMotionOptionNodeParentId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void GetCharacterClassOptionNodeLocalQuaternionPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDBPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDBAttributeAdr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 inline bool a10Holds(PS2Runtime::RecompiledFunction got, PS2Runtime::RecompiledFunction known)
 {
     const uint32_t m = g_a10HoldMask;
     return (known == &::decomp_leaves::gluCameraContext && got == &::sotc_native::getCameraContextHook && (m & A10H_CAM) && g_a10CamHook) ||
-           (known == &::lift_d1::GetMotionOptionNodeParentId && got == &::cam126::parentIdEntry && (m & A10H_PARENT)) ||
-           (known == &::lift_d1::GetCharacterClassOptionNodeLocalQuaternionPos && got == &::cam126::localQPEntry && (m & A10H_LOCALQP)) ||
-           (known == &::lift_d1::GetCollisionDBPlane && got == &::decomp_collision::collisionPlane && (m & A10H_PLANE)) ||
-           (known == &::lift_d1::GetCollisionDBAttributeAdr && got == &::decomp_collision::attributeAdr && (m & A10H_ATTR));
+           (known == &::lift_d1::GetMotionOptionNodeParentId && got == &::motion_leaves::parentId && (m & A10H_PARENT)) ||
+           (known == &::lift_d1::GetCharacterClassOptionNodeLocalQuaternionPos && got == &::motion_leaves::localQP && (m & A10H_LOCALQP));
+}
+// Round NB12: GetCollisionDBPlane's and GetCollisionDBAttributeAdr's lifted copies are deleted. Their slot tests (A<n>_HOLDSN) name
+// the hand native with its A10 bit: true exactly when a10Holds took the native for the lifted copy before (a10typed on, the bit set,
+// the slot holding the native or its D1 dispatcher).
+inline bool a10HoldsNative(PS2Runtime::RecompiledFunction got, PS2Runtime::RecompiledFunction native, uint32_t bit)
+{
+    return g_a10Typed && (g_a10HoldMask & bit) && (got == native || d1::aliasOf(got) == native);
 }
 inline bool a6IsBase(PS2Runtime::RecompiledFunction got, PS2Runtime::RecompiledFunction known)
 {
@@ -153,14 +128,9 @@ inline bool a6Is(PS2Runtime::RecompiledFunction got, PS2Runtime::RecompiledFunct
     return old && a6IsBase(old, known);
 }
 
-#if defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE && PS2X_A6_CHECK
-#define A6_GO() a6GoCount(runtime, PS2_N4_SP())
-#define A6_HOLDS(addr, known) a6HoldsAt((addr), PS2_GUEST_FN(addr), a6Is(PS2_GUEST_FN(addr), &known))
-#define A6_IN(id) a3InOn(g_a6s, runtime, (id))
-#define A6_OUT() a3Out(runtime)
-#elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
+#if   defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A6_GO() (g_a6Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
-#define A6_HOLDS(addr, known) a6Is(PS2_GUEST_FN(addr), &known)
+#define A6_HOLDS(addr, known) T1_FOLD(addr, a6Is(PS2_GUEST_FN(addr), &known))
 #define A6_IN(id) ((void)0)
 #define A6_OUT() ((void)0)
 #else
@@ -172,12 +142,4 @@ inline bool a6Is(PS2Runtime::RecompiledFunction got, PS2Runtime::RecompiledFunct
 
 // The in-run check (a check build, PS2X_A6_CHECK=1): each adapter call is first compared with the lifted text on the same
 // state (a6_typed_check.cpp); the call itself then runs as usual.
-#if PS2X_A6_CHECK
-namespace a6ck
-{
-#include "typed_a6_check.inc"
-}
-#define A6_CHK(fn, ...) a6ck::fn(rdram, ctx, runtime __VA_OPT__(, ) __VA_ARGS__)
-#else
 #define A6_CHK(fn, ...) ((void)0)
-#endif

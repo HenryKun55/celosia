@@ -1,5 +1,6 @@
 // Native renderer on Metal (see runtime/native_renderer.h).
 #include "native_backend.h"
+#include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 #include "runtime/native_tuning.h"
 
 #import <Foundation/Foundation.h>
@@ -592,6 +593,24 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
         std::vector<uint8_t> output;
         uint32_t outputWidth = 0, outputHeight = 0;
         bool hasOutput = false;
+        // The finished picture comes back without the game thread waiting for the
+        // GPU: each frame's command buffer copies its colour into a staging buffer
+        // and a completion handler copies that into `output`. At most kInFlight
+        // frames are on the GPU (each with its own staging buffer); render() waits
+        // only when the GPU is that far behind, so the game's next frame is made
+        // while the GPU draws this one.
+        static constexpr int kInFlight = 2;
+        dispatch_semaphore_t inFlight = dispatch_semaphore_create(kInFlight);
+        id<MTLBuffer> staging[kInFlight] = {};
+        uint64_t frameIndex = 0;
+        // Every frame sent to the GPU finished and its picture in `output`.
+        void finishInFlight()
+        {
+            for (int i = 0; i < kInFlight; ++i)
+                dispatch_semaphore_wait(inFlight, DISPATCH_TIME_FOREVER);
+            for (int i = 0; i < kInFlight; ++i)
+                dispatch_semaphore_signal(inFlight);
+        }
 
         bool init()
         {
@@ -1059,6 +1078,7 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
         {
             @autoreleasepool
             {
+                dispatch_semaphore_wait(inFlight, DISPATCH_TIME_FOREVER); // at most kInFlight frames on the GPU
                 {
                     // The player's quality: MSAA as far as the GPU has it, the mirror's size.
                     const native_renderer::Tuning &q = native_renderer::tuning();
@@ -1084,10 +1104,9 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                     }
                 // Shadows as shadowDraw makes them: the volumes' count is kept
                 // until the layer after theirs, then blurred and darkened by.
-                static const bool hardShadows = std::getenv("SOTC_SHADOW_HARD") != nullptr; // debugging
                 uint32_t softOrder = 0;
                 float softAmount = 0.0f;
-                if (!hardShadows && shadowMaskPipeline && shadowReducePipeline && shadowSoftPipeline && blurPipeline)
+                if (shadowMaskPipeline && shadowReducePipeline && shadowSoftPipeline && blurPipeline)
                     for (const Draw &d : draws)
                         if (d.state.shadowVolume)
                         {
@@ -1170,10 +1189,9 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                         [encoder setFragmentTexture:backgroundSmall atIndex:0];
                         [encoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
                     }
-                    static const bool additiveZ = std::getenv("SOTC_NATIVE_ADDZ") != nullptr; // debugging
-                    static const bool showFog = std::getenv("SOTC_NATIVE_SHOWFOG") != nullptr; // debugging
-                    static const bool noOverlayFog = std::getenv("SOTC_FOG_NO_OVERLAY") != nullptr; // debugging
-                    static const bool bgFog = std::getenv("SOTC_NATIVE_BGFOG") != nullptr; // every batch has FGE, the sky too
+                    static const bool additiveZ = ps2_diag::env("SOTC_NATIVE_ADDZ") != nullptr; // debugging
+                    static const bool showFog = ps2_diag::env("SOTC_NATIVE_SHOWFOG") != nullptr; // debugging
+                    static const bool noOverlayFog = ps2_diag::env("SOTC_FOG_NO_OVERLAY") != nullptr; // debugging
                     static const bool bgFge = !std::getenv("SOTC_BG_FGE") || std::atoi(std::getenv("SOTC_BG_FGE")) != 0; // round 65e: layer 1 by its FGE
                     // Round 65e: layer 1's near plane (Fog::skyNear; SOTC_BG_NEAR overrides, 0: off).
                     static const float bgNearForced = std::getenv("SOTC_BG_NEAR") ? static_cast<float>(std::atof(std::getenv("SOTC_BG_NEAR"))) : -1.0f;
@@ -1329,7 +1347,7 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                             float nearCull;
                         } fp = {fog.start, fog.width, (showFog && !d.state.screen) ? -1.0f : static_cast<float>(fog.steps), (!backgroundOnly && fogOn && d.state.fogged) ? 1 : 0,
                                 {static_cast<float>(w), static_cast<float>(h)},
-                                (fog.vertexFog && !d.state.screen && (!d.state.background || bgFog || (d.state.backgroundFge && bgFge)) && !(d.state.overlay && noOverlayFog)) ? 1 : 0, fog.base, fog.scale,
+                                (fog.vertexFog && !d.state.screen && !d.state.noVertexFog && (!d.state.background || (d.state.backgroundFge && bgFge)) && !(d.state.overlay && noOverlayFog)) ? 1 : 0, fog.base, fog.scale,
                                 d.state.lodK, d.state.lodScale, d.state.maxLod,
                                 {fog.colour[0], fog.colour[1], fog.colour[2], 0},
                                 {static_cast<float>(d.state.debugColour & 0xFFu) / 255.0f, static_cast<float>((d.state.debugColour >> 8) & 0xFFu) / 255.0f,
@@ -1416,8 +1434,7 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                         [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
                         [e endEncoding];
                     };
-                    static const bool oldBloom = std::getenv("SOTC_BLOOM_OLD") != nullptr; // the earlier approximation, to compare
-                    if (!oldBloom && maskGsPipeline && blur12Pipeline && compositeGsPipeline && temporalGsPipeline && copySmall)
+                    if (maskGsPipeline && blur12Pipeline && compositeGsPipeline && temporalGsPipeline && copySmall)
                     {
                         // As the GS chain does it, frame after frame: mask -> 256 -> 128 ->
                         // 64; lerp with the history (the last frame's blurred result) by
@@ -1583,7 +1600,7 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                         }
                         reduce(glowSmall[1], glowSmall[0], 0.0f);
                     }
-                    static const int show = std::getenv("SOTC_GLOW_SHOW") ? std::atoi(std::getenv("SOTC_GLOW_SHOW")) : 0; // debugging: 1 the layer, 2 the blurred
+                    static const int show = ps2_diag::env("SOTC_GLOW_SHOW") ? std::atoi(ps2_diag::env("SOTC_GLOW_SHOW")) : 0; // debugging: 1 the layer, 2 the blurred
                     if (show)
                     {
                         quad(color, copySmall, false, [&](id<MTLRenderCommandEncoder> e) { [e setFragmentTexture:show == 1 ? glowLayer : glowSmall[0] atIndex:0]; });
@@ -1819,14 +1836,33 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                     [keep copyFromTexture:color toTexture:previousColor];
                     [keep endEncoding];
                 }
+                // The picture into this frame's staging buffer, read back when the GPU is done.
+                const size_t bytes = static_cast<size_t>(w) * h * 4u;
+                id<MTLBuffer> &slot = staging[frameIndex++ % kInFlight];
+                if (!slot || slot.length < bytes)
+                {
+                    [slot release]; // (a frame still in flight holds its own reference: the command buffer's, the handler's)
+                    slot = [device newBufferWithLength:bytes options:MTLResourceStorageModeShared];
+                }
+                {
+                    id<MTLBlitCommandEncoder> copy = [commands blitCommandEncoder];
+                    [copy copyFromTexture:color sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0, 0, 0) sourceSize:MTLSizeMake(w, h, 1)
+                                 toBuffer:slot destinationOffset:0 destinationBytesPerRow:w * 4u destinationBytesPerImage:bytes];
+                    [copy endEncoding];
+                }
+                id<MTLBuffer> done = slot;
+                [commands addCompletedHandler:^(id<MTLCommandBuffer>) {
+                    {
+                        std::lock_guard<std::mutex> lock(outputMutex);
+                        output.resize(bytes);
+                        std::memcpy(output.data(), done.contents, bytes);
+                        outputWidth = w;
+                        outputHeight = h;
+                        hasOutput = true;
+                    }
+                    dispatch_semaphore_signal(inFlight);
+                }];
                 [commands commit];
-                [commands waitUntilCompleted];
-                std::lock_guard<std::mutex> lock(outputMutex);
-                output.resize(static_cast<size_t>(w) * h * 4u);
-                [color getBytes:output.data() bytesPerRow:w * 4u fromRegion:MTLRegionMake2D(0, 0, w, h) mipmapLevel:0];
-                outputWidth = w;
-                outputHeight = h;
-                hasOutput = true;
             }
         }
     };
@@ -1885,6 +1921,7 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
         void setGlowComposite(const native_renderer::GlowComposite &glow) override { r->glow = glow; }
         void setDepthOfField(const native_renderer::DepthOfField &dof) override { r->dof = dof; }
         void endFrame(uint32_t width, uint32_t height) override { r->render(width, height); }
+        void finishFrames() override { r->finishInFlight(); }
         bool latestFrame(std::vector<uint8_t> &rgba, uint32_t &width, uint32_t &height) override
         {
             std::lock_guard<std::mutex> lock(r->outputMutex);

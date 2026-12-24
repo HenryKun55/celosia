@@ -28,13 +28,18 @@
 
 #include "ps2_log.h"
 #include "runtime/ps2_address.h"
+#if !defined(__vita__) // (round RT2: no GIF arbiter and no GS on the Vita)
 #include "runtime/gs/ps2_gif_arbiter.h"
+#endif
 #include "runtime/ps2_memory.h"
 #include "runtime/ee_clock.h"
 #include "runtime/ps2_difftrace.h"
+#if !defined(__vita__)
 #include "runtime/gs/gs_frontend.h"
+#endif
+#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
 #include "runtime/ps2_vu1.h"
-#include "runtime/ps2_audio.h"
+#endif
 #include "runtime/ps2_pad.h"
 #include "runtime/ps2_rom_device.h"
 #include "runtime/ps2_vfs.h"
@@ -43,6 +48,7 @@
 namespace ps2x::iop
 {
     class IopSubsystem;
+    class SoundSystem;
 }
 
 class PS2IopHostAdapter;
@@ -336,7 +342,11 @@ public:
     [[nodiscard]] ps2x::iop::ModuleLoadResult loadIopModule(std::string_view path, const void *arguments = nullptr, uint32_t argumentSize = 0);
     [[nodiscard]] ps2x::iop::ModuleLoadResult loadIopModuleBuffer(uint32_t guestAddress, const void *arguments = nullptr, uint32_t argumentSize = 0);
     [[nodiscard]] bool stopIopModule(int32_t moduleId, int32_t *result = nullptr);
+#if !defined(__vita__)
     [[nodiscard]] ps2x::iop::DebugSnapshot iopDebugSnapshot() const;
+#endif
+    // Round RT2, the Vita: the "IOP memory" below is the game's sound blocks (ps2x/iop/sound_system.h), the module loads
+    // a host record; there is no IOP.
     uint32_t allocateIopMemory(uint32_t size, uint32_t alignment = 16u);
     bool freeIopMemory(uint32_t address);
     bool readIopMemory(uint32_t address, void *destination, size_t size) const;
@@ -405,14 +415,16 @@ public:
 
     void SignalException(R5900Context *ctx, PS2Exception exception);
 
+#if !defined(__vita__)
     void executeVU0Microprogram(uint8_t *rdram, R5900Context *ctx, uint32_t address);
     void vu0StartMicroProgram(uint8_t *rdram, R5900Context *ctx, uint32_t address);
+#endif
 
 public:
     void handleSyscall(uint8_t *rdram, R5900Context *ctx);
     void handleSyscall(uint8_t *rdram, R5900Context *ctx, uint32_t encodedSyscallId);
     void handleBreak(uint8_t *rdram, R5900Context *ctx);
-    // Decomp D6: the three above without the trace hook (ps2_difftrace.h).
+    // Decomp D6: the three above's bodies (the entries above call them).
     void handleSyscallBody(uint8_t *rdram, R5900Context *ctx);
     void handleSyscallBody(uint8_t *rdram, R5900Context *ctx, uint32_t encodedSyscallId);
     void handleBreakBody(uint8_t *rdram, R5900Context *ctx);
@@ -433,7 +445,7 @@ public:
     uint32_t guestHeapLimit() const;
     uint32_t reserveAsyncCallbackStack(uint32_t size, uint32_t alignment = 16u);
 
-    void drainCompletedDmacHandlers(uint8_t *rdram);
+    void raiseGsInterrupt(uint8_t *rdram);
     uint32_t m_reportedGsCsrEvents = 0u;
 
     void requestStop();
@@ -444,15 +456,17 @@ public:
     void postEeEvent(EeEvent event);
 
     // Generated code's view of the EE scheduler (inline below the class).
-    // eeCheckpointDue: charge cycles; true when the code must return to the
-    // scheduler. callGuest: a JAL / JALR, run as a host call; false when the
-    // code must return. jumpGuest: a jump out of the function (J / JR to
+    // eeCheckpointDue: charge cycles; past the gate the scheduler does its work
+    // right there (events, interrupt handlers, a higher-priority thread on its
+    // own host stack: round CO1) and the code goes on: always false. callGuest:
+    // a JAL / JALR, run as a host call; false when the callee left for another
+    // place (a jump out of the call, a thread's end). jumpGuest: a jump out of the function (J / JR to
     // another function, a branch or fall-through past its end), run as a
     // nested host call when it can; the code returns after it either way.
     static constexpr uint32_t kEeDispatchCycles = 8u;
     EeClock m_eeClock;
-    // Below this host stack address, calls and jumps no longer nest: they
-    // return to the scheduler, which runs them from the bottom of the stack.
+    // Below this host stack address (of the running coroutine's stack: round CO1),
+    // calls and jumps no longer nest (counted: noteStackFloor).
     // With PS2X_DIRECT_DISPATCH=0 it is the top of the address space (every
     // call takes the slow path, which looks at m_directDispatch): one test
     // for both on the fast path (round 16).
@@ -466,8 +480,7 @@ public:
     // and guest memory accesses never get a pc store (CodeGenerator::
     // codeReadsPc), anything that reads it stores its own first.
     inline bool eeCheckpointDueAt(R5900Context *ctx, uint32_t pc, uint32_t cycles = 32u) noexcept;
-    bool eeCheckpointSlow() noexcept;
-    bool eeCheckpointSlowBody() noexcept; // decomp D6: without the trace hook
+    void eeCheckpointSlow() noexcept;
     inline RecompiledFunction guestFunctionAt(uint32_t target) const noexcept;
     inline bool hostStackDeep() const noexcept;
     inline bool callGuest(uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t returnPc,
@@ -482,7 +495,7 @@ public:
     inline bool callGuestFn(RecompiledFunction fn, uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t returnPc,
                             uint32_t sourcePc, GuestBranchKind kind, const char *debugName);
     inline void jumpGuestFn(RecompiledFunction fn, uint8_t *rdram, R5900Context *ctx, uint32_t target);
-    // Decomp D6: the bodies of the call / jump entries without the trace hook (ps2_difftrace.h).
+    // Decomp D6: the bodies of the call / jump entries.
     inline bool callGuestFnBody(RecompiledFunction fn, uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t returnPc,
                                 uint32_t sourcePc, GuestBranchKind kind, const char *debugName);
     inline void jumpGuestFnBody(RecompiledFunction fn, uint8_t *rdram, R5900Context *ctx, uint32_t target);
@@ -502,6 +515,14 @@ public:
     // On: m_noCheckFloor = the host stack floor (NOCHK calls take their fast form above it); off: the top of the
     // address space (every NOCHK call takes the plain form: one compare, no flag load on either path).
     void setNoCheck(bool on) noexcept { m_noCheckFloor = on ? m_hostStackFloor : UINTPTR_MAX; }
+    // Another host stack runs the guest code from here on (a guest thread's, the script sub-threads').
+    void setHostStackFloor(uintptr_t floor) noexcept
+    {
+        m_hostStackFloor = floor;
+        if (m_noCheckFloor != UINTPTR_MAX)
+            m_noCheckFloor = floor;
+    }
+    void noteStackFloor(uint32_t target) noexcept; // a call / jump below the floor: "[co1]" line (EeScheduler.cpp)
     bool noCheckOn() const noexcept { return m_noCheckFloor != UINTPTR_MAX; }
     uintptr_t m_noCheckFloor = UINTPTR_MAX;
     inline bool callGuestKnown(RecompiledFunction fn, RecompiledFunction known, uint8_t *rdram, R5900Context *ctx, uint32_t target,
@@ -510,21 +531,7 @@ public:
     bool callGuestSlow(uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t returnPc,
                        uint32_t sourcePc, GuestBranchKind kind, const char *debugName);
     bool finishGuestCall(R5900Context *ctx, uint32_t entryPc, uint32_t returnPc, uint32_t jumpSerial);
-    // Round 52: host code that ran guest code and goes on after it calls this
-    // when the guest code came back: a thread switch made by returning
-    // (EeClock::transferred) goes on from here as the EeDispatcherTransfer
-    // exception, which takes this frame and the ones above it off the stack
-    // as before.
-    __attribute__((always_inline)) void checkTransfer() const
-    {
-        if (__builtin_expect(m_eeClock.transferred, 0))
-            rethrowTransfer();
-    }
-    [[noreturn]] static void rethrowTransfer();
-    // The same test for a hook with nothing guest-visible left to do: it
-    // returns instead (its callers test it in turn).
-    __attribute__((always_inline)) bool transferPending() const noexcept { return __builtin_expect(m_eeClock.transferred, 0); }
-    [[noreturn]] void eeWaitVSyncTicks(uint32_t ticks, uint32_t resumePc);
+    void eeWaitVSyncTicks(uint32_t ticks); // the calling guest thread waits that many VBlanks
 
     struct EeExitHandlerRegistration
     {
@@ -549,12 +556,14 @@ public:
     void Store32(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, uint32_t value);
     void Store64(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, uint64_t value);
     void Store128(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, __m128i value);
+#if !defined(__vita__)
     void kickGifDmaChainFromMMIO(uint8_t *rdram,
                                  R5900Context *ctx,
                                  uint32_t dPcrValue,
                                  uint32_t dStatValue,
                                  uint32_t tadr,
                                  uint32_t chcr);
+#endif
 
     static PS2_FORCE_INLINE bool isSpecialAddress(uint32_t addr)
     {
@@ -568,24 +577,39 @@ public:
     inline PS2Memory &memory() { return m_memory; }
     inline const PS2Memory &memory() const { return m_memory; }
 
+#if !defined(__vita__) // (round RT2: no GS register file, no GIF arbiter on the Vita)
     inline GS &gs() { return m_gs; }
     inline const GS &gs() const { return m_gs; }
     inline GifArbiter &gifArbiter() { return m_gifArbiter; }
     inline const GifArbiter &gifArbiter() const { return m_gifArbiter; }
+#endif
+#if !defined(__vita__)
     inline VU1Interpreter &vu0() { return m_vu0; }
     inline const VU1Interpreter &vu0() const { return m_vu0; }
     inline VU1Interpreter &vu1() { return m_vu1; }
     inline const VU1Interpreter &vu1() const { return m_vu1; }
+#endif
 
-    inline PS2AudioBackend &audioBackend() { return m_audioBackend; }
-    inline const PS2AudioBackend &audioBackend() const { return m_audioBackend; }
     inline PSPadBackend &padBackend() { return m_padBackend; }
     inline const PSPadBackend &padBackend() const { return m_padBackend; }
     inline PS2RomDevice &romDevice() { return m_romDevice; }
     inline const PS2RomDevice &romDevice() const { return m_romDevice; }
     inline PS2Vfs &vfs() { return m_vfs; }
     inline const PS2Vfs &vfs() const { return m_vfs; }
+#if defined(__vita__)
+    inline ps2x::iop::SoundSystem *soundSystem() { return m_sound.get(); }
+    // Round RT2: one sound tick's commands to the sound driver (ps2_sg2_direct.h), the mixer's clock caught up first.
+    bool soundServe(const uint32_t *command, size_t words, uint8_t *reply);
+    // Round RT2: a module of one of these names was loaded (the IOP library's routes needed their service's module).
+    [[nodiscard]] bool iopModuleLoaded(std::initializer_list<std::string_view> keys) const;
+    // sceSifRebootIop: the sound system and the module records start over, as the IOP's reboot reset them.
+    void rebootSound() { resetIop(); }
+    // The sound's clock brought up to the EE's cycle, as every call that went to the IOP did (the RPC's ABI choice, its
+    // handling, a first bind's service check): the sound mixes at the same points as before.
+    void soundCatchUp() const noexcept { catchUpIopNow(); }
+#else
     inline ps2x::iop::IopSubsystem *iopSubsystem() { return m_iopSubsystem.get(); }
+#endif
 
 private:
     struct GuestHeapBlock
@@ -608,10 +632,12 @@ private:
     void coalesceGuestHeapLocked();
     void HandleIntegerOverflow(R5900Context *ctx);
 
+#if !defined(__vita__) // (round RT2: no SIF RPC on the Vita)
     [[nodiscard]] ps2x::iop::RpcAbi selectIopRpcAbi(const ps2x::iop::RpcAbiRequest &request) const;
     [[nodiscard]] bool canBindIopRpc(uint32_t sid) const noexcept;
     [[nodiscard]] ps2x::iop::RpcResult handleIopRpc(uint8_t *rdram, R5900Context *ctx, ps2x::iop::RpcRequest request);
     void notifyIopSifTransfer(uint8_t *rdram, const ps2x::iop::SifTransfer &transfer);
+#endif
     void advanceIopEeCycles(uint64_t eeCycles) noexcept;
     // EE cycles until the IOP's next batch is due (see advanceIopEeCycles).
     [[nodiscard]] static uint64_t iopBatchSlack() noexcept;
@@ -624,16 +650,34 @@ private:
 
 private:
     PS2Memory m_memory;
+#if !defined(__vita__)
     GifArbiter m_gifArbiter;
     GS m_gs;
+#endif
+#if defined(__vita__)
+    std::unique_ptr<ps2x::iop::SoundSystem> m_sound;
+    // Round RT2: the modules the game loaded (records only: no IOP code ever ran on the Vita), numbered as the IOP's
+    // loader and the HLE table numbered them (PS2Runtime::loadIopModule).
+    struct ModuleRecord
+    {
+        std::string key;
+        uint32_t references = 0;
+        bool file = false;
+    };
+    std::unordered_map<int32_t, ModuleRecord> m_modules;
+    std::unordered_map<std::string, int32_t> m_moduleIdsByKey; // (the HLE ones)
+    int32_t m_nextFileModuleId = 1, m_nextHleModuleId = 0x40000000;
+#else
     std::unique_ptr<PS2IopHostAdapter> m_iopHost;
     std::unique_ptr<ps2x::iop::IopSubsystem> m_iopSubsystem;
-    PS2AudioBackend m_audioBackend;
+#endif
     PSPadBackend m_padBackend;
     PS2RomDevice m_romDevice;
     PS2Vfs m_vfs;
+#if !defined(__vita__)
     VU1Interpreter m_vu0{VU1Interpreter::Unit::VU0};
     VU1Interpreter m_vu1{VU1Interpreter::Unit::VU1};
+#endif
     R5900Context m_cpuContext;
     std::unique_ptr<EeScheduler> m_eeScheduler;
     mutable std::mutex m_eeKernelStateMutex;
@@ -725,6 +769,11 @@ void ps2DirectArm();
 uint32_t ps2DirectRecheck(bool log = false);
 void ps2DirectEnable(bool on);
 void ps2DirectSuspend(bool suspend);
+// Round T1 (game/overrides/t1_core.cpp, the frozen function table): told of every slot write through replaceFunction
+// (g_ps2TableWriteHook, the slot's address) and of every bulk write / suspension (g_ps2TableBulkHook: ps2DirectRecheck,
+// ps2DirectSuspend), so the frozen answers of the typed adapters' slot tests are dropped before the table changes under them.
+extern void (*g_ps2TableWriteHook)(uint32_t address);
+extern void (*g_ps2TableBulkHook)();
 // Round N6: what NOCHK did (ps2_runtime.cpp; the [n6] line, sotc_native.cpp). The slow checkpoints that found the
 // gate passed (not closed by an event) by how many cycles, split by NOCHK on / off: with NOCHK on, a gate passed
 // inside a NOCHK call is seen at the next checkpoint, so `over` grows by at most the cycles of one loop-free call tree.
@@ -745,17 +794,19 @@ __attribute__((always_inline)) inline bool PS2Runtime::eeCheckpointDue(uint32_t 
     // A flagged checkpoint has the gate closed (EeScheduler::flagCheckpoint):
     // one compare (round 16; the pending flag was read here too). Round 17:
     // a 32-bit add and compare (EeClock::charge).
-    if (__builtin_expect(m_eeClock.charge(cycles), 1))
-        return false;
-    return eeCheckpointSlow();
+    if (__builtin_expect(!m_eeClock.charge(cycles), 0))
+        eeCheckpointSlow();
+    return false;
 }
 
 __attribute__((always_inline)) inline bool PS2Runtime::eeCheckpointDueAt(R5900Context *ctx, uint32_t pc, uint32_t cycles) noexcept
 {
-    if (__builtin_expect(m_eeClock.charge(cycles), 1))
-        return false;
-    ctx->pc = pc;
-    return eeCheckpointSlow();
+    if (__builtin_expect(!m_eeClock.charge(cycles), 0))
+    {
+        ctx->pc = pc; // (read by the profilers' thread dumps)
+        eeCheckpointSlow();
+    }
+    return false;
 }
 
 __attribute__((always_inline)) inline PS2Runtime::RecompiledFunction PS2Runtime::guestFunctionAt(uint32_t target) const noexcept
@@ -789,12 +840,6 @@ __attribute__((always_inline)) inline bool PS2Runtime::hostStackDeep() const noe
 __attribute__((always_inline)) inline bool PS2Runtime::callGuestFn(RecompiledFunction fn, uint8_t *rdram, R5900Context *ctx, uint32_t target,
                                                                    uint32_t returnPc, uint32_t sourcePc, GuestBranchKind kind, const char *debugName)
 {
-#if PS2X_DIFFTRACE
-    // Decomp D6: a trace check's body calls out (ps2_difftrace.h): recorded around the call, or answered from the record.
-    if (__builtin_expect(ps2_difftrace::g_top, 0))
-        return ps2_difftrace::event(this, ps2_difftrace::kCall, rdram, ctx, target, returnPc, 0, 0, [&]() -> uint64_t
-                                    { return callGuestFnBody(fn, rdram, ctx, target, returnPc, sourcePc, kind, debugName) ? 1u : 0u; }) != 0u;
-#endif
     return callGuestFnBody(fn, rdram, ctx, target, returnPc, sourcePc, kind, debugName);
 }
 
@@ -805,11 +850,10 @@ __attribute__((always_inline)) inline bool PS2Runtime::callGuestFnBody(Recompile
     // m_hostStackFloor holds !m_directDispatch too (callGuestSlow tells them apart).
     if (__builtin_expect(!fn || hostStackDeep(), 0))
         return callGuestSlow(rdram, ctx, target, returnPc, sourcePc, kind, debugName);
-    if (eeCheckpointDue(kEeDispatchCycles))
-        return false;
+    eeCheckpointDue(kEeDispatchCycles);
     const uint32_t jumpSerial = m_guestJumpSerial;
     fn(rdram, ctx, this);
-    if (__builtin_expect(ctx->pc == returnPc && !m_eeClock.unwinding, 1))
+    if (__builtin_expect(ctx->pc == returnPc, 1))
         return true;
     return finishGuestCall(ctx, target, returnPc, jumpSerial);
 }
@@ -820,11 +864,6 @@ __attribute__((always_inline)) inline bool PS2Runtime::callGuestKnown(Recompiled
                                                                       uint32_t target, uint32_t returnPc, uint32_t sourcePc, GuestBranchKind kind,
                                                                       const char *debugName)
 {
-#if PS2X_DIFFTRACE
-    if (__builtin_expect(ps2_difftrace::g_top, 0))
-        return ps2_difftrace::event(this, ps2_difftrace::kCall, rdram, ctx, target, returnPc, 0, 0, [&]() -> uint64_t
-                                    { return callGuestKnownBody(fn, known, rdram, ctx, target, returnPc, sourcePc, kind, debugName) ? 1u : 0u; }) != 0u;
-#endif
     return callGuestKnownBody(fn, known, rdram, ctx, target, returnPc, sourcePc, kind, debugName);
 }
 
@@ -835,14 +874,13 @@ __attribute__((always_inline)) inline bool PS2Runtime::callGuestKnownBody(Recomp
     ctx->pc = target;
     if (__builtin_expect(!fn || hostStackDeep(), 0))
         return callGuestSlow(rdram, ctx, target, returnPc, sourcePc, kind, debugName);
-    if (eeCheckpointDue(kEeDispatchCycles))
-        return false;
+    eeCheckpointDue(kEeDispatchCycles);
     const uint32_t jumpSerial = m_guestJumpSerial;
     if (__builtin_expect(fn == known, 1))
         known(rdram, ctx, this);
     else
         fn(rdram, ctx, this);
-    if (__builtin_expect(ctx->pc == returnPc && !m_eeClock.unwinding, 1))
+    if (__builtin_expect(ctx->pc == returnPc, 1))
         return true;
     return finishGuestCall(ctx, target, returnPc, jumpSerial);
 }
@@ -858,11 +896,6 @@ __attribute__((always_inline)) inline bool PS2Runtime::callGuestKnownNoCheck(Rec
                                                                              R5900Context *ctx, uint32_t target, uint32_t returnPc, uint32_t sourcePc,
                                                                              GuestBranchKind kind, const char *debugName)
 {
-#if PS2X_DIFFTRACE
-    if (__builtin_expect(ps2_difftrace::g_top, 0))
-        return ps2_difftrace::event(this, ps2_difftrace::kCall, rdram, ctx, target, returnPc, 0, 0, [&]() -> uint64_t
-                                    { return callGuestKnownBody(fn, known, rdram, ctx, target, returnPc, sourcePc, kind, debugName) ? 1u : 0u; }) != 0u;
-#endif
     if (__builtin_expect(fn != known ||
 #if defined(__GNUC__) && !defined(__clang__) && __GNUC__ >= 14
                              reinterpret_cast<uintptr_t>(__builtin_stack_address()) < m_noCheckFloor,
@@ -875,7 +908,7 @@ __attribute__((always_inline)) inline bool PS2Runtime::callGuestKnownNoCheck(Rec
     (void)m_eeClock.charge(kEeDispatchCycles);
     const uint32_t jumpSerial = m_guestJumpSerial;
     known(rdram, ctx, this);
-    if (__builtin_expect(ctx->pc == returnPc && !m_eeClock.unwinding, 1))
+    if (__builtin_expect(ctx->pc == returnPc, 1))
         return true;
     return noCheckFinish(ctx, target, returnPc, jumpSerial);
 }
@@ -893,14 +926,6 @@ __attribute__((always_inline)) inline bool PS2Runtime::callGuest(uint8_t *rdram,
 // budget they unwind to the scheduler.
 __attribute__((always_inline)) inline void PS2Runtime::jumpGuestFn(RecompiledFunction fn, uint8_t *rdram, R5900Context *ctx, uint32_t target)
 {
-#if PS2X_DIFFTRACE
-    if (__builtin_expect(ps2_difftrace::g_top, 0))
-    {
-        ps2_difftrace::event(this, ps2_difftrace::kJump, rdram, ctx, target, 0, 0, 0, [&]() -> uint64_t
-                             { jumpGuestFnBody(fn, rdram, ctx, target); return 0u; });
-        return;
-    }
-#endif
     jumpGuestFnBody(fn, rdram, ctx, target);
 }
 
@@ -913,8 +938,7 @@ __attribute__((always_inline)) inline void PS2Runtime::jumpGuestFnBody(Recompile
         jumpGuestSlow(fn, rdram, ctx); // no function, PS2X_DIRECT_DISPATCH=0, the stack's floor, or the worker's shell
         return;
     }
-    if (eeCheckpointDue(kEeDispatchCycles))
-        return;
+    eeCheckpointDue(kEeDispatchCycles);
     fn(rdram, ctx, this);
 }
 
@@ -924,14 +948,6 @@ __attribute__((always_inline)) inline void PS2Runtime::jumpGuestFnBody(Recompile
 __attribute__((always_inline)) inline void PS2Runtime::tailGuestKnown(RecompiledFunction fn, RecompiledFunction known, uint8_t *rdram,
                                                                       R5900Context *ctx, PS2Runtime *runtime, uint32_t target)
 {
-#if PS2X_DIFFTRACE
-    if (__builtin_expect(ps2_difftrace::g_top, 0))
-    {
-        ps2_difftrace::event(runtime, ps2_difftrace::kTail, rdram, ctx, target, 0, 0, 0, [&]() -> uint64_t
-                             { tailGuestKnownBody(fn, known, rdram, ctx, runtime, target); return 0u; });
-        return;
-    }
-#endif
     tailGuestKnownBody(fn, known, rdram, ctx, runtime, target);
 }
 

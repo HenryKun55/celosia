@@ -3,6 +3,7 @@
 // memory through `ram` (rt: the memory environment for scratchpad / I/O only). No R5900 context, no function table.
 #pragma once
 #include "typed_a1_rt.h"
+#include "z2_native.h" // round Z2: the natives the converted bodies forward to (tools/z2_rewrite.py)
 
 namespace typed
 {

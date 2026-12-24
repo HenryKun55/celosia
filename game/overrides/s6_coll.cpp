@@ -73,7 +73,6 @@ namespace s6coll
         {
             uint64_t frames = 0, probes[2] = {}, byIndex[2] = {}, visited[2] = {}, asked = 0, jobs = 0, builds = 0, buildFail = 0, verifies = 0, changed = 0,
                      spotFail = 0, waits = 0, waitUs = 0, jobUs = 0;
-            uint64_t checks[2] = {}, differ[2] = {}, missing[2] = {};
         };
         Stats g_st;
         struct Timing
@@ -82,7 +81,7 @@ namespace s6coll
             double sum[2][2] = {}, sq[2][2] = {};
         };
         Timing g_t;
-        bool g_init = false, g_check = false, g_log = false, g_threadOn = true, g_started = false;
+        bool g_init = false, g_log = false, g_threadOn = true, g_started = false;
         bool g_pending = false;
         uint8_t *g_rdram = nullptr;
         std::vector<uint16_t> g_scratch;
@@ -304,8 +303,7 @@ namespace s6coll
         void init()
         {
             g_init = true;
-            g_check = envInt("SOTC_S6COLL_CHECK", 0) != 0;
-            g_log = envInt("SOTC_S6COLL_LOG", 0) != 0 || g_check;
+            g_log = envInt("SOTC_S6COLL_LOG", 0) != 0;
             g_threadOn = envInt("SOTC_S6COLL_THREAD", 1) != 0;
             g_scratch.reserve(4096);
             if (g_threadOn)
@@ -313,7 +311,7 @@ namespace s6coll
                 g_started = true;
                 std::thread(loop).detach();
             }
-            std::fprintf(stderr, "[s6coll] init: worker %s, check %d, log %d\n", g_started ? "started" : "off (the game thread runs the job at the join)", g_check ? 1 : 0,
+            std::fprintf(stderr, "[s6coll] init: worker %s, log %d\n", g_started ? "started" : "off (the game thread runs the job at the join)",
                          g_log ? 1 : 0);
         }
 
@@ -373,10 +371,6 @@ namespace s6coll
                          (unsigned long long)g_st.jobs, g_st.jobUs / jobs / 1000.0, (unsigned long long)g_st.waits, g_st.waitUs / jobs / 1000.0,
                          (unsigned long long)g_st.builds, (unsigned long long)g_st.buildFail, (unsigned long long)g_st.verifies, (unsigned long long)g_st.changed,
                          (unsigned long long)g_st.spotFail);
-            if (g_check)
-                std::fprintf(stderr, " | check: under-end %llu differ %llu missing %llu, crossing %llu differ %llu missing %llu", (unsigned long long)g_st.checks[0],
-                             (unsigned long long)g_st.differ[0], (unsigned long long)g_st.missing[0], (unsigned long long)g_st.checks[1],
-                             (unsigned long long)g_st.differ[1], (unsigned long long)g_st.missing[1]);
             std::fprintf(stderr, "\n");
             for (int k = 0; k < 2; ++k)
             {
@@ -395,20 +389,11 @@ namespace s6coll
                              (unsigned long long)frame, k ? "crossing" : "under-end", (unsigned long long)t.n[k][0], mean[0], t.frames[0] ? t.sum[k][0] / 1000.0 / t.frames[0] : 0.0,
                              (unsigned long long)t.n[k][1], mean[1], t.frames[1] ? t.sum[k][1] / 1000.0 / t.frames[1] : 0.0, se > 0.0 ? (mean[0] - mean[1]) / se : 0.0);
             }
-            const Stats keep = g_st;
             g_st = Stats{};
-            for (int k = 0; k < 2; ++k)
-                g_st.checks[k] = keep.checks[k], g_st.differ[k] = keep.differ[k], g_st.missing[k] = keep.missing[k];
         }
     }
 
     bool active(const PS2Runtime *runtime) { return sotc_decomp::switchOn(sotc_decomp::kS6Coll) && !sotc_decomp::onWorkerLane(runtime); }
-    bool checkOn()
-    {
-        if (!g_init)
-            init();
-        return g_check;
-    }
     bool logOn()
     {
         if (!g_init)
@@ -606,18 +591,6 @@ namespace s6coll
         {
             ++g_st.byIndex[kind];
             g_st.visited[kind] += visited;
-        }
-    }
-    void noteCheck(int kind, bool same, uint32_t missing)
-    {
-        ++g_st.checks[kind];
-        g_st.missing[kind] += missing;
-        if (!same || missing)
-        {
-            ++g_st.differ[kind];
-            if (g_st.differ[kind] <= 20u)
-                std::fprintf(stderr, "[s6coll] frame %llu %s probe DIFFERS (missing candidates %u)\n", (unsigned long long)sotc_decomp::g_gameFrame,
-                             kind ? "crossing" : "under-end", missing);
         }
     }
     void timed(int kind, int st, uint64_t us)

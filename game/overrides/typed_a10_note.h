@@ -9,13 +9,6 @@
 
 #include <cstdint>
 
-#if defined(A3_OFFLINE)
-namespace a10
-{
-    inline uint32_t g_offNotes = 0; // the offline harness: notes counted, nothing written
-    inline uint32_t camNote(uint32_t v) { return ++g_offNotes, v; }
-}
-#else
 extern bool g_a10CamHook; // sotc_native.cpp, once a frame: a10typed, the hook in the slot, gluCameraContext behind it
 namespace sotc_native
 {
@@ -30,7 +23,6 @@ namespace a10
         return v;
     }
 }
-#endif
 
 #ifndef A10_CAMNOTE
 #define A10_CAMNOTE(v) ::a10::camNote(v)

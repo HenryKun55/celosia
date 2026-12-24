@@ -7,7 +7,8 @@ whose target T is a lifted function (a SOTC_DECOMP_LIFT_FUNCTION* registration i
 PS2_CALL_GUEST_DIRECT(T, lift_d1::<name>, ...) / PS2_TAIL_GUEST_DIRECT(T, lift_d1::<name>): the call reaches the lifted
 function without reading the function table while the runtime's g_ps2DirectCalls is set (ps2_runtime_macros.h), which
 the runtime keeps only while every direct target's slot holds its lifted function, so the result is the same either way.
-Each file gets the declarations of its targets in other batches and a registrar of its targets (ps2DirectTarget), both
+Each file gets the declarations of its targets in other batches (not since round Z1: a batch that includes lift_decls.h,
+tools/lift_decls.py, has every lifted function declared) and a registrar of its targets (ps2DirectTarget), both
 between N3 marker comments (rerunning the tool rewrites them: idempotent; run it over ALL lifted batches at once, as
 tools/lift_d1.py does after writing a batch: the targets come from every file's registrations).
 
@@ -122,7 +123,7 @@ def main():
         if used:
             defined = set(BODY.findall(t))
             ext = sorted({n for n in used.values() if n not in defined})
-            if ext:
+            if ext and '#include "lift_decls.h"' not in t:  # Z1: the shared header declares every lifted function
                 decl = DECL_BEGIN + 'namespace lift_d1\n{\n' + ''.join(
                     f'    void {n}(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);\n' for n in ext) + '}\n' + DECL_END
                 k = t.index('\nnamespace lift_d1\n{\n    void ')

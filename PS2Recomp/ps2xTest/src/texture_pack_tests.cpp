@@ -62,5 +62,23 @@ void register_texture_pack_tests()
             t.Equals(texture_pack::buildMips(one, 8u, 8u, 1u), 1u, "one level asked, one made");
             t.Equals(one.size(), static_cast<size_t>(8u * 8u * 4u), "level 0 left as it was");
         });
+
+        tc.Run("the greatest alpha under each of the game's texels", [](TestCase &t)
+               {
+            // An 8 x 4 picture over a 4 x 2 texture: one texel shows, in the
+            // last corner of the game's texel (2, 1).
+            std::vector<uint8_t> p(8u * 4u * 4u);
+            for (size_t i = 0; i < p.size(); i += 4u)
+                p[i] = 0xFFu; // colour is not looked at
+            p[(3u * 8u + 5u) * 4u + 3u] = 0x55u;
+            const std::vector<uint8_t> a = texture_pack::greatestAlpha(p.data(), 8u, 4u, 4u, 2u);
+            t.Equals(a.size(), static_cast<size_t>(4u * 2u * 4u), "the game's size");
+            for (uint32_t y = 0; y < 2u; ++y)
+                for (uint32_t x = 0; x < 4u; ++x)
+                    t.Equals(static_cast<uint32_t>(a[(y * 4u + x) * 4u + 3u]), x == 2u && y == 1u ? 0x55u : 0u,
+                             "texel " + std::to_string(x) + ", " + std::to_string(y));
+            const std::vector<uint8_t> same = texture_pack::greatestAlpha(p.data(), 8u, 4u, 8u, 4u);
+            t.Equals(static_cast<uint32_t>(same[(3u * 8u + 5u) * 4u + 3u]), 0x55u, "the same size: each texel its own");
+        });
     });
 }

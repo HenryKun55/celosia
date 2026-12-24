@@ -22,15 +22,10 @@
 // A4_R128 / A4_W128: the address's low 4 bits cleared as the MIPS instruction does, main RAM one host access, anything
 // else the runtime's slow path.
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a3_rt.h"
 
-#ifndef PS2X_A4_CHECK
-#define PS2X_A4_CHECK 0
-#endif
-#if PS2X_A4_CHECK && !PS2X_A3_CHECK
-#error "PS2X_A4_CHECK needs PS2X_A3_CHECK (A4's check build counts with A3's counters)"
-#endif
 
 extern bool g_a4Typed; // the switch a4typed (sotc_decomp::kA4Typed, SOTC_A4TYPED), set once a frame (sotc_native.cpp)
 
@@ -225,62 +220,16 @@ namespace a4mem
     }
 }
 
-#if defined(A4_OFFLINE) || defined(A4_CHECK_TU)
-// the check's legs: logged memory (typed_a4_check_rt.h's READ128 / WRITE128)
-#define A4_R128(a) READ128(a)
-#define A4_W128(a, v) WRITE128(a, v)
-#else
 #define A4_R128(a) a4mem::ld128(ram, rt, (uint32_t)(a) & ~0xFu)
 #define A4_W128(a, v) a4mem::st128(ram, rt, (uint32_t)(a) & ~0xFu, (v))
-#endif
 
-#if PS2X_A4_CHECK
-// a check build: the adapters' test (g_a4s, A3's counters: why an adapter did not take the typed call, the deferral)
-extern A3Stats g_a4s;
-inline bool a4GoCount(PS2Runtime *runtime, uintptr_t sp)
-{
-    ++g_a4s.entered;
-    if (!g_a4Typed)
-        return ++g_a4s.off, false;
-    if (sp < runtime->m_noCheckFloor)
-        return ++g_a4s.floor, false;
-    return true;
-}
-inline bool a4GoLeaf()
-{
-    ++g_a4s.entered;
-    if (!g_a4Typed)
-        return ++g_a4s.off, false;
-    ++g_a4s.leaves;
-    return true;
-}
-inline bool a4Holds(bool held)
-{
-    if (!held)
-        ++g_a4s.slot;
-    return held;
-}
-inline bool a4Sp16(bool ok)
-{
-    if (!ok)
-        ++g_a4s.sp16;
-    return ok;
-}
-#endif
 
 // A4_GO / A4_GO_LEAF / A4_HOLDS: A3's test with the switch a4typed; A4_SP16: the guest sp 16-aligned (a function with a
 // quadword frame slot: the EE ABI keeps it so, the adapter checks it).
-#if defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE && PS2X_A4_CHECK
-#define A4_GO() a4GoCount(runtime, PS2_N4_SP())
-#define A4_GO_LEAF() a4GoLeaf()
-#define A4_HOLDS(addr, known) a4Holds(PS2_GUEST_FN(addr) == &known)
-#define A4_SP16() a4Sp16((Ps2GprU32(ctx, 29) & 15u) == 0u)
-#define A4_IN(id) a3InOn(g_a4s, runtime, (id))
-#define A4_OUT() a3Out(runtime)
-#elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
+#if   defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A4_GO() (g_a4Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
 #define A4_GO_LEAF() g_a4Typed
-#define A4_HOLDS(addr, known) (PS2_GUEST_FN(addr) == &known)
+#define A4_HOLDS(addr, known) T1_FOLD(addr, (PS2_GUEST_FN(addr) == &known))
 #define A4_SP16() ((Ps2GprU32(ctx, 29) & 15u) == 0u)
 #define A4_IN(id) ((void)0)
 #define A4_OUT() ((void)0)
@@ -293,14 +242,5 @@ inline bool a4Sp16(bool ok)
 #define A4_OUT() ((void)0)
 #endif
 
-// The in-run check (a check build, PS2X_A4_CHECK=1): each adapter call is first compared with the lifted text on the
-// same state (a4_typed_check.cpp); the call itself then runs as usual.
-#if PS2X_A4_CHECK
-namespace a4ck
-{
-#include "typed_a4_check.inc"
-}
-#define A4_CHK(fn, ...) a4ck::fn(rdram, ctx, runtime __VA_OPT__(, ) __VA_ARGS__)
-#else
+// A4_CHK: a no-op (its in-run check build is gone; the generated adapters still name it).
 #define A4_CHK(fn, ...) ((void)0)
-#endif

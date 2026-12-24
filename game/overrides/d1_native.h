@@ -1,17 +1,13 @@
-// Round D1 (switch d1native, SOTC_D1NATIVE, kD1Native; off by default; docs/decomp_d1.md): the hand natives' new bodies.
+// Round D1 (switch d1native, SOTC_D1NATIVE, kD1Native; on by default since F1, SOTC_D1NATIVE=0 the kill switch; docs/decomp_d1.md): the hand natives' new bodies.
 //
 // Phase D of docs/decomp_100_plan.md: the hand natives (game/overrides/decomp_*.cpp ...) are host code in control flow
 // but PS2 code in data, math and calls. A D1 body is the same function written as native C++:
 //   - math as plain float / vec4: the helpers below give the PS2 macros' bits for finite operands (the game's data
-//     never holds an exponent-255 pattern: round N3's check build counted 0 on the routes; SOTC_DIFFTEST proves each
-//     native against its old body);
+//     never holds an exponent-255 pattern: round N3's check build counted 0 on the routes);
 //   - arguments read once at the entry (an adapter), then C++ parameters and locals, never `ctx` past the entry;
 //   - guest RAM through typed pointers (d1::Mem::at<T>, structs) instead of READ32 / rdram + addr in the body;
 //   - calls to natives' host cores as C++ calls instead of callGuest.
-// The old body stays in place behind the switch (SOTC_D1NATIVE=1 on): the A/B (SOTC_AB_FLAG=d1native) and the check
-// (SOTC_DIFFTEST=<names> SOTC_DIFFTEST_SELF=1 SOTC_DIFFTEST_SWITCH=d1native: the native with the switch on in the
-// first leg, with it off in the second, every byte of RAM / scratchpad and the return / callee-saved registers
-// compared) run both.
+// The old body stays in place behind the switch (SOTC_D1NATIVE=1 on): the A/B (SOTC_AB_FLAG=d1native) runs both.
 //
 // Float semantics the helpers keep (the game thread: VFP scalar ops round toward zero with flush to zero,
 // ps2SetEeFloatingPointMode; NEON vector ops round to nearest with flush to zero on the Vita's ARMv7):

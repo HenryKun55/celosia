@@ -14,30 +14,5 @@ namespace typed
 }
 
 // what the adapters test the slots against (A10_HOLDS): lifted functions, never-lifted functions' recompiled functions / A6 / A7 / A9 / A10 adapters, hand natives, the runtime stubs' holders
-namespace lift_d1
-{
-void AddTwoWayLinkNext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-void GetLayoutClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-void GetMeshClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-void GetScrLwsOriClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-void GetScriptAnimationClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-void GetSubLinkClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-void SpriteMenuGetMenuIdByHash(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-void _omakeSelectFlagChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-void _omakeSelectFlagSet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-void dynamic_cast_to_camera_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-void getGameHardMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-void getSelectWeapon(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-void get_camera_obj_layout_class(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-void manager_sub_010C68F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-}
-namespace a6ad { void GetLightClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace a6ad { void SpriteMenuSetCheckBoxByHash(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace a6ad { void _omakeSelectFlagCls(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_copymatrix { void copyMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_leaves { void curCameraContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_leaves { void gluCameraContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_leaves { void strCmp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_scriptvm3 { void getScriptLayoutClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
-namespace decomp_sym120 { void makeHash(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); }
+#include "lift_decls.h" // Z1b: the lifted functions the adapters test (tools/lift_decls.py)
 void strlen_0x1290c4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);

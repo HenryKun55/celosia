@@ -67,7 +67,18 @@ endif()
 option(PS2X_VITA_CREATE_PACKAGE "Create Vita eboot/vpk targets" ON)
 set(PS2X_VITA_APP_NAME "PS2 Retro X" CACHE STRING "Display name for the Vita bubble")
 set(PS2X_VITA_TITLEID "RANJ00001" CACHE STRING "9-character Vita title id")
-set(PS2X_VITA_VERSION "01.00" CACHE STRING "Vita app version")
+# Round UP1: the port's version, its one definition (the update check installs a release only when its tag, v<this>, is
+# higher: raise it for every release). param.sfo's APP_VER is made from it: 0.1.0 -> 00.10.
+set(PS2X_PORT_VERSION "0.3.0" CACHE STRING "The port's version (GitHub tag v<this>)")
+string(REGEX MATCH "^([0-9]+)\\.([0-9])\\.([0-9])$" PS2X_PORT_VERSION_OK "${PS2X_PORT_VERSION}")
+if(NOT PS2X_PORT_VERSION_OK)
+    message(FATAL_ERROR "PS2X_PORT_VERSION '${PS2X_PORT_VERSION}': <major>.<digit>.<digit> wanted (param.sfo has two digits after the dot)")
+endif()
+set(PS2X_VITA_VERSION "${CMAKE_MATCH_1}.${CMAKE_MATCH_2}${CMAKE_MATCH_3}")
+if(CMAKE_MATCH_1 LESS 10)
+    string(PREPEND PS2X_VITA_VERSION "0")
+endif()
+set(PS2X_PORT_DEV "" CACHE STRING "Git hash shown by a dev build (empty: asked from git; none in a PS2X_VITA_RELEASE build)")
 set(PS2X_DEFAULT_BOOT_ELF "" CACHE STRING "Guest ELF path passed directly to main() when argv is unavailable")
 
 if(PS2X_IS_VITA)
@@ -156,11 +167,11 @@ if(PS2X_DEFAULT_BOOT_ELF)
     string(REPLACE "\"" "\\\"" PS2X_DEFAULT_BOOT_ELF_DEFINE "${PS2X_DEFAULT_BOOT_ELF_DEFINE}")
 endif()
 
-option(PS2X_VITA_SDL2_SHIM "Vita: implement the raylib subset on SDL2/GXM (platform/vita/raylib) instead of raylib-vita + PVR GLES" ON)
-
-if(PS2X_IS_VITA AND PS2X_VITA_SDL2_SHIM)
-    # Video through vitaGL (GXM), audio through SDL2: no PowerVR GLES modules
-    # (which Vita3K cannot run).
+# The Vita: the raylib subset the runtime uses (platform/vita/raylib), video through vitaGL (GXM), sound and controls
+# through the system libraries (sceAudioOut, sceCtrl, sceTouch). Round SZ2: SDL2 (its audio only) and the other Vita
+# build (raylib-vita on the PowerVR GLES modules, PS2X_VITA_SDL2_SHIM=OFF, unused since the vitaGL build) are gone;
+# the sources keep the macro PS2X_VITA_SDL2_SHIM as the name of this build.
+if(PS2X_IS_VITA)
     set(PS2X_VITA_PREFIX "${PS2X_VITASDK}/arm-vita-eabi")
     # A vitaGL build of our own (headers and library), or the SDK's.
     set(PS2X_VITA_VITAGL_DIR "" CACHE PATH "vitaGL source tree with libvitaGL.a built (empty: the SDK's)")
@@ -176,7 +187,6 @@ if(PS2X_IS_VITA AND PS2X_VITA_SDL2_SHIM)
         "${CMAKE_CURRENT_SOURCE_DIR}/platform/vita/raylib"
         "${PS2X_VITA_PREFIX}/include")
     target_link_libraries(ps2x_vita_raylib PUBLIC
-        SDL2
         # Video: vitaGL on GXM, shaders compiled at run time (libshacccg).
         ${PS2X_VITA_VITAGL} vitashark SceShaccCgExt mathneon SceShaccCg_stub taihen_stub
         SceDisplay_stub SceCtrl_stub SceTouch_stub SceGxm_stub SceAudio_stub SceAudioIn_stub
@@ -187,105 +197,11 @@ if(PS2X_IS_VITA AND PS2X_VITA_SDL2_SHIM)
         ScePerf_stub_weak
         # Whole archive: libstdc++ checks for pthread through weak symbols;
         # without them std::call_once / std::thread throw "Unknown error".
-        -Wl,--whole-archive pthread -Wl,--no-whole-archive
+        # (One item: round UP1's libraries made CMake move pthread out from between the two flags.)
+        -Wl,--whole-archive,-lpthread,--no-whole-archive
         m c)
     target_compile_definitions(ps2_host_backend INTERFACE PLATFORM_VITA PS2X_VITA_SDL2_SHIM=1)
     target_link_libraries(ps2_host_backend INTERFACE ps2x_vita_raylib)
-elseif(PS2X_IS_VITA)
-    set(PS2X_VITA_PREFIX "${PS2X_VITASDK}/arm-vita-eabi")
-    set(PS2X_VITA_EXTRA_INCLUDE_DIRS "" CACHE STRING "Extra include directories for Vita host dependencies")
-    set(PS2X_VITA_LIBRARY_DIR "${PS2X_VITA_PREFIX}/lib")
-    set(PS2X_VITA_REQUIRED_LIBRARY_NAMES
-        raylib
-        SDL2
-        OpenSLES
-        taihen_stub
-        SceAppMgr_stub
-        SceCtrl_stub
-        SceGxm_stub
-        SceCommonDialog_stub
-        SceLibKernel_stub
-        SceAudio_stub
-        SceTouch_stub
-        SceHid_stub
-        SceMotion_stub
-        SceSysmodule_stub
-        SceIofilemgr_stub
-        SceNetCtl_stub
-        SceNet_stub
-        SceDisplay_stub
-        SceAppUtil_stub
-        SceAudioIn_stub
-        ScePower_stub
-        SceProcessmgr_stub
-        SceIme_stub
-        libIMGEGL_stub_weak
-        libgpu_es4_ext_stub_weak
-        libGLESv2_stub_weak
-        libGL_stub_weak
-        libGLESv1_CM_stub_weak
-    )
-
-    set(PS2X_VITA_INCLUDE_DIRS
-        "${PS2X_VITA_PREFIX}/include"
-    )
-
-    foreach(PS2X_VITA_OPTIONAL_INCLUDE_DIR IN ITEMS
-        "${PS2X_VITA_PREFIX}/include/raylib"
-        "${PS2X_VITA_PREFIX}/include/SDL2")
-        if(EXISTS "${PS2X_VITA_OPTIONAL_INCLUDE_DIR}")
-            list(APPEND PS2X_VITA_INCLUDE_DIRS "${PS2X_VITA_OPTIONAL_INCLUDE_DIR}")
-        endif()
-    endforeach()
-
-    if(PS2X_VITA_EXTRA_INCLUDE_DIRS)
-        list(APPEND PS2X_VITA_INCLUDE_DIRS ${PS2X_VITA_EXTRA_INCLUDE_DIRS})
-    endif()
-
-    if(NOT EXISTS "${PS2X_VITA_PREFIX}/include/SDL2/SDL.h")
-        message(FATAL_ERROR
-            "Missing SDL2 headers under ${PS2X_VITA_PREFIX}/include/SDL2. "
-            "Quenom/raylib-5.5-vita requires SDL2 with PVR support installed into VitaSDK.")
-    endif()
-
-    if(NOT EXISTS "${PS2X_VITA_LIBRARY_DIR}")
-        message(FATAL_ERROR "Missing Vita library directory: ${PS2X_VITA_LIBRARY_DIR}")
-    endif()
-
-    function(ps2x_find_vita_library out_var library_name)
-        string(MAKE_C_IDENTIFIER "${library_name}" library_id)
-        set(cache_var "PS2X_VITA_LIB_${library_id}")
-
-        find_library(${cache_var}
-            NAMES "${library_name}" "${library_name}.a" "lib${library_name}.a"
-            PATHS "${PS2X_VITA_LIBRARY_DIR}"
-            NO_DEFAULT_PATH
-        )
-
-        if(NOT ${cache_var})
-            message(FATAL_ERROR
-                "Could not find Vita library '${library_name}' under ${PS2X_VITA_LIBRARY_DIR}. "
-                "Install Quenom/raylib-5.5-vita and its SDL2/PVR dependencies into VitaSDK first.")
-        endif()
-
-        set(${out_var} "${${cache_var}}" PARENT_SCOPE)
-    endfunction()
-
-    set(PS2X_VITA_RESOLVED_LIBRARIES "")
-
-    foreach(PS2X_VITA_LIBRARY_NAME IN LISTS PS2X_VITA_REQUIRED_LIBRARY_NAMES)
-        ps2x_find_vita_library(PS2X_VITA_LIBRARY_PATH "${PS2X_VITA_LIBRARY_NAME}")
-        list(APPEND PS2X_VITA_RESOLVED_LIBRARIES "${PS2X_VITA_LIBRARY_PATH}")
-    endforeach()
-
-    target_compile_definitions(ps2_host_backend INTERFACE PLATFORM_VITA)
-    target_include_directories(ps2_host_backend INTERFACE ${PS2X_VITA_INCLUDE_DIRS})
-    target_link_libraries(ps2_host_backend INTERFACE
-        ${PS2X_VITA_RESOLVED_LIBRARIES}
-        m
-        c
-        pthread
-    )
 else()
     target_link_libraries(ps2_host_backend INTERFACE raylib)
 
@@ -429,29 +345,49 @@ endfunction()
 
 add_library(ps2_runtime STATIC
     src/lib/game_overrides.cpp
-    src/lib/gs/ps2_gif_arbiter.cpp
-    src/lib/ps2_audio.cpp
-    src/lib/ps2_audio_vag.cpp
-    src/lib/gs/ps2_gs_memory.cpp
-    src/lib/gs/gs_frontend.cpp
-    src/lib/gs/gs_cpu_backend.cpp
-    src/lib/gs/gs_async_backend.cpp
-    src/lib/gs/gs_hw_backend.cpp
-    src/lib/ps2_iop_host.cpp
     src/lib/ps2_memory.cpp
     src/lib/ps2_pad.cpp
     src/lib/host_menu.cpp
     src/lib/ps2_rom_device.cpp
     src/lib/ps2_vfs.cpp
     src/lib/ps2_runtime.cpp
-    src/lib/ps2_macro_selftest.cpp
-    src/lib/ps2_vif1_interpreter.cpp
-    src/lib/vu/ps2_vu1_core.cpp
-    src/lib/vu/ps2_vu1_upper.cpp
-    src/lib/vu/ps2_vu1_lower.cpp
-    src/lib/vu/ps2_vu1_rec.cpp
-    src/lib/games_database.cpp
 )
+# Round RT2: the GS register file and packet processing, the GIF arbiter and the VIF1 walker: the Mac only. The Vita's display
+# list kick is PS2Memory::displayKick (no DMA / VIF / GIF model), and nothing there draws from GS packets.
+if(NOT PS2X_IS_VITA)
+    target_sources(ps2_runtime PRIVATE src/lib/gs/ps2_gif_arbiter.cpp src/lib/gs/gs_frontend.cpp src/lib/ps2_vif1_interpreter.cpp)
+    target_sources(ps2_runtime PRIVATE src/lib/ps2_iop_host.cpp) # (round RT2: the IOP library's host, the Mac only)
+endif()
+
+# The GS rasterizers (CPU, OpenGL, the raster thread in front of them): the Mac only. Round HX1: the Vita draws with the
+# native renderer alone and has no GS picture.
+if(NOT PS2X_IS_VITA)
+    # (Round RT1: the GS local memory's swizzle code too: never linked into the Vita build.)
+    target_sources(ps2_runtime PRIVATE src/lib/gs/gs_cpu_backend.cpp src/lib/gs/gs_async_backend.cpp src/lib/gs/gs_hw_backend.cpp src/lib/gs/ps2_gs_memory.cpp)
+    # Round HX1: the VU0 / VU1 interpreter and its recompiled microcode: the Mac only (nothing runs on a VU on the Vita).
+    target_sources(ps2_runtime PRIVATE src/lib/vu/ps2_vu1_core.cpp src/lib/vu/ps2_vu1_upper.cpp src/lib/vu/ps2_vu1_lower.cpp src/lib/vu/ps2_vu1_rec.cpp)
+endif()
+
+# Round RT1: the VU0 / FPU macros' self test (ps2_macro_selftest.cpp, PS2X_MACRO_SELFTEST=<millions> at the start): a check
+# build's only; it was compiled into every build.
+option(PS2X_MACRO_SELFTEST "Check build: the generated code's VU0 / FPU macros against their old forms (PS2X_MACRO_SELFTEST env)" OFF)
+if(PS2X_MACRO_SELFTEST)
+    target_sources(ps2_runtime PRIVATE src/lib/ps2_macro_selftest.cpp)
+    target_compile_definitions(ps2_runtime PRIVATE PS2X_MACRO_SELFTEST=1)
+endif()
+
+# Round UP1: the only file that knows the port's version (PS2X_PORT_VERSION; a dev build adds the git hash).
+target_sources(ps2_runtime PRIVATE src/lib/port_version.cpp)
+set(PS2X_PORT_DEV_NOW "${PS2X_PORT_DEV}")
+if(NOT PS2X_PORT_DEV_NOW AND NOT PS2X_VITA_RELEASE)
+    execute_process(COMMAND git -C "${CMAKE_CURRENT_SOURCE_DIR}" rev-parse --short=8 HEAD OUTPUT_VARIABLE PS2X_PORT_DEV_NOW
+        OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+endif()
+set(PS2X_PORT_DEFS CELOSIA_PORT_VERSION="${PS2X_PORT_VERSION}")
+if(PS2X_PORT_DEV_NOW AND NOT PS2X_VITA_RELEASE)
+    list(APPEND PS2X_PORT_DEFS CELOSIA_PORT_DEV="${PS2X_PORT_DEV_NOW}")
+endif()
+set_source_files_properties(src/lib/port_version.cpp PROPERTIES COMPILE_DEFINITIONS "${PS2X_PORT_DEFS}" SKIP_UNITY_BUILD_INCLUSION ON SKIP_PRECOMPILE_HEADERS ON)
 
 # Native renderer: the front picks Metal (macOS) or OpenGL (macOS with
 # SOTC_NATIVE_GL=1, the Vita through vitaGL).
@@ -461,7 +397,7 @@ target_sources(ps2_runtime PRIVATE src/lib/native/native_renderer.cpp src/lib/na
 target_link_libraries(ps2_runtime PUBLIC z)
 
 # GPU GS rasterizer (Metal) on macOS, the default there (PS2X_GS_GPU=0 = CPU).
-if(NOT APPLE)
+if(NOT APPLE AND NOT PS2X_IS_VITA)
     target_sources(ps2_runtime PRIVATE src/lib/gs/gs_metal_raster_stub.cpp)
 endif()
 if(APPLE)
@@ -507,6 +443,14 @@ target_compile_definitions(ps2_runtime PRIVATE
 file(GLOB_RECURSE KERNEL_SRC_FILES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lib/Kernel/*.cpp"
 )
+# Round RT2: on the Vita no SIF and no IOP: the SDK's SIF entry points are Syscalls/SifVita.cpp (host answers: the sound
+# blocks, the module records, libdbc's calls); the SIF / RPC model (Stubs/SIF.cpp, Syscalls/RPC.cpp, Stubs/RPC.cpp) and the
+# IOP host adapter are the Mac build's only.
+if(PS2X_IS_VITA)
+    list(FILTER KERNEL_SRC_FILES EXCLUDE REGEX "/Kernel/(Stubs/SIF|Syscalls/RPC|Stubs/RPC)\\.cpp$")
+else()
+    list(FILTER KERNEL_SRC_FILES EXCLUDE REGEX "/Kernel/Syscalls/SifVita\\.cpp$")
+endif()
 
 target_sources(ps2_runtime PRIVATE
     ${KERNEL_SRC_FILES}
@@ -525,8 +469,130 @@ endforeach()
 # (only some modules recompiled yet) leave out the lifted batches (game/overrides/decomp_lift*_NN.cpp): they
 # call recompiled functions of every module by name, which exist only once the whole game is recompiled.
 set(PS2X_RUNNER_EXCLUDE_REGEX "" CACHE STRING "Regex of ps2EntryRunner sources to leave out (empty: none)")
+# Round HX1: no VU on the Vita: the recompiled VU1 microcode (vu1rec_* / vu1fast_*) and the native VU1 world loop
+# (game/overrides/sotc_vu1_world.cpp) are the Mac build's only.
+if(PS2X_IS_VITA)
+    list(FILTER RUNNER_SRC_FILES EXCLUDE REGEX "/(vu1rec_[0-9a-f]+|vu1fast_[0-9a-f]+|sotc_vu1_world)\\.cpp$")
+endif()
 if(PS2X_RUNNER_EXCLUDE_REGEX)
     list(FILTER RUNNER_SRC_FILES EXCLUDE REGEX "${PS2X_RUNNER_EXCLUDE_REGEX}")
+endif()
+# Round X1 (docs/decomp_x1_delete.md section 5): generated bodies that cannot run in the default configuration
+# (game/runner_dead.txt, written by tools/x1_dead_generated.py: each held by a lifted function that never gives its slot
+# back by default, no other slot, no caller) are left out of the build. Their symbols stay (register_functions.cpp, the
+# lift registrars and the KNOWN macros take their addresses): a generated translation unit defines every one as the same
+# stub, which runs the lifted copy of the function at pc (game/overrides/sotc_decomp.cpp, ps2xDeadGenerated). Applied only when the lifted batches and
+# the overrides are in the build; the generated files themselves are not touched, so a regenerated runner keeps working.
+# Empty: every generated body is built, as before round X1.
+set(PS2X_RUNNER_DEAD_LIST "${CMAKE_CURRENT_SOURCE_DIR}/../../game/runner_dead.txt" CACHE FILEPATH "List of generated function bodies left out of ps2EntryRunner (empty: none)")
+set(PS2X_RUNNER_NATIVE_LIST "${CMAKE_CURRENT_SOURCE_DIR}/../../game/runner_native.txt" CACHE FILEPATH "List of generated function bodies a native replaces (empty: none)")
+set(PS2X_DEAD_GENERATED 0)
+if(PS2X_RUNNER_DEAD_LIST AND EXISTS "${PS2X_RUNNER_DEAD_LIST}")
+    set(PS2X_DEAD_HAS_LIFTS OFF)
+    set(PS2X_DEAD_HAS_DECOMP OFF)
+    foreach(PS2X_SOURCE IN LISTS RUNNER_SRC_FILES)
+        if(PS2X_SOURCE MATCHES "/overrides/decomp_liftd[0-9]+_[0-9]+\\.cpp$")
+            set(PS2X_DEAD_HAS_LIFTS ON)
+        elseif(PS2X_SOURCE MATCHES "/overrides/sotc_decomp\\.cpp$")
+            set(PS2X_DEAD_HAS_DECOMP ON)
+        endif()
+    endforeach()
+    if(PS2X_DEAD_HAS_LIFTS AND PS2X_DEAD_HAS_DECOMP)
+        file(STRINGS "${PS2X_RUNNER_DEAD_LIST}" PS2X_DEAD_NAMES REGEX "^[A-Za-z_][A-Za-z0-9_]*_0x[0-9a-f]+$")
+        set(PS2X_DEAD_PATHS)
+        set(PS2X_DEAD_STUBS "")
+        foreach(runner_dir IN LISTS PS2X_RUNNER_DIRS)
+            if(EXISTS "${runner_dir}/register_functions.cpp")
+                foreach(PS2X_DEAD_NAME IN LISTS PS2X_DEAD_NAMES)
+                    if(EXISTS "${runner_dir}/${PS2X_DEAD_NAME}.cpp")
+                        list(APPEND PS2X_DEAD_PATHS "${runner_dir}/${PS2X_DEAD_NAME}.cpp")
+                        string(APPEND PS2X_DEAD_STUBS "DEAD(${PS2X_DEAD_NAME})\n")
+                    endif()
+                endforeach()
+            endif()
+        endforeach()
+        # Round NB1 (docs/decomp_nb1.md): the bodies whose symbol a native defines (game/overrides/nb_native_*.cpp): left out, no stub.
+        if(EXISTS "${PS2X_RUNNER_NATIVE_LIST}")
+            file(STRINGS "${PS2X_RUNNER_NATIVE_LIST}" PS2X_NATIVE_NAMES REGEX "^[A-Za-z_][A-Za-z0-9_]*_0x[0-9a-f]+$")
+            foreach(runner_dir IN LISTS PS2X_RUNNER_DIRS)
+                foreach(PS2X_NATIVE_NAME IN LISTS PS2X_NATIVE_NAMES)
+                    if(EXISTS "${runner_dir}/${PS2X_NATIVE_NAME}.cpp")
+                        list(APPEND PS2X_DEAD_PATHS "${runner_dir}/${PS2X_NATIVE_NAME}.cpp")
+                    endif()
+                endforeach()
+            endforeach()
+            # A forward that drops a result its callers read stops the build (tools/nb_check.py).
+            find_program(PS2X_PYTHON3 python3)
+            if(PS2X_PYTHON3 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/nb_check.py")
+                execute_process(COMMAND "${PS2X_PYTHON3}" "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/nb_check.py" "${CMAKE_CURRENT_SOURCE_DIR}/../.." RESULT_VARIABLE PS2X_NB_RESULT OUTPUT_VARIABLE PS2X_NB_TEXT)
+                message(STATUS "Runner: ${PS2X_NB_TEXT}")
+                if(NOT PS2X_NB_RESULT EQUAL 0)
+                    message(FATAL_ERROR "round NB1: a forward drops a result its callers read (tools/nb_check.py)")
+                endif()
+            endif()
+        endif()
+        list(LENGTH PS2X_DEAD_PATHS PS2X_DEAD_GENERATED)
+        # Round CO1: no left-out body may still be reachable (a hook's saved slot, a native's recompiled(), a jump into the
+        # middle): tools/co1_reach.py, an error at configure time.
+        set(PS2X_REACH_TOOL "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/co1_reach.py")
+        find_program(PS2X_PYTHON3 python3)
+        if(PS2X_DEAD_GENERATED GREATER 0 AND PS2X_PYTHON3 AND EXISTS "${PS2X_REACH_TOOL}")
+            foreach(runner_dir IN LISTS PS2X_RUNNER_DIRS)
+                if(EXISTS "${runner_dir}/register_functions.cpp")
+                    execute_process(COMMAND "${PS2X_PYTHON3}" "${PS2X_REACH_TOOL}" --runner "${runner_dir}"
+                                    RESULT_VARIABLE PS2X_REACH_RESULT OUTPUT_VARIABLE PS2X_REACH_TEXT)
+                    message(STATUS "Runner: ${PS2X_REACH_TEXT}")
+                    if(NOT PS2X_REACH_RESULT EQUAL 0)
+                        message(FATAL_ERROR "game/runner_dead.txt leaves out bodies that are still reachable (tools/co1_reach.py): rerun tools/co1_twins.py and tools/x1_dead_generated.py")
+                    endif()
+                endif()
+            endforeach()
+        endif()
+        if(PS2X_DEAD_GENERATED GREATER 0)
+            list(REMOVE_ITEM RUNNER_SRC_FILES ${PS2X_DEAD_PATHS})
+            set(PS2X_DEAD_STUB_FILE "${CMAKE_CURRENT_BINARY_DIR}/ps2x_dead_generated.cpp")
+            set(PS2X_DEAD_STUB_TEXT "// Generated by CMake from ${PS2X_RUNNER_DEAD_LIST} (rounds X1, CO1): the generated bodies left out of the build, every\n// one the same function (game/overrides/sotc_decomp.cpp: the lifted copy of the function at pc, or a stop).\n#include <cstdint>\n#include <ps2_recompiled_functions.h>\n\nvoid ps2xDeadGenerated(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);\nextern \"C\" void ps2xDeadBody(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { ps2xDeadGenerated(rdram, ctx, runtime); }\n#if defined(__ELF__)\n#define DEAD(name) void name(uint8_t *, R5900Context *, PS2Runtime *) __attribute__((alias(\"ps2xDeadBody\")));\n#else\n#define DEAD(name) void name(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { ps2xDeadGenerated(rdram, ctx, runtime); }\n#endif\n\n${PS2X_DEAD_STUBS}")
+            set(PS2X_DEAD_STUB_OLD "")
+            if(EXISTS "${PS2X_DEAD_STUB_FILE}")
+                file(READ "${PS2X_DEAD_STUB_FILE}" PS2X_DEAD_STUB_OLD)
+            endif()
+            if(NOT PS2X_DEAD_STUB_OLD STREQUAL PS2X_DEAD_STUB_TEXT)
+                file(WRITE "${PS2X_DEAD_STUB_FILE}" "${PS2X_DEAD_STUB_TEXT}")
+            endif()
+            list(APPEND RUNNER_SRC_FILES "${PS2X_DEAD_STUB_FILE}")
+            set_source_files_properties("${PS2X_DEAD_STUB_FILE}" PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+        endif()
+        message(STATUS "Runner: ${PS2X_DEAD_GENERATED} generated bodies left out (${PS2X_RUNNER_DEAD_LIST})")
+    else()
+        message(STATUS "Runner: the dead-body list not applied (no lifted batches or overrides in the build)")
+    endif()
+endif()
+
+# Round SZ2 (docs/sz2_size.md): the Vita's function table as data. The runner's register_functions.cpp fills it in one
+# constructor of 56 673 stores (448 KB of code, 113 346 MOVW / MOVT relocations); tools/sz2_regtable.py writes the same
+# table as a const list of the 9 076 functions and a byte stream of the slots (112 KB of .rodata) with a fill loop, into
+# the build directory, at the same place in the source list (the same unity batch and constructor order). The runner's
+# file is not changed (the tools that read it still do). PS2X_VITA_PACKED_FUNCTION_TABLE=OFF: the runner's file as it is.
+option(PS2X_VITA_PACKED_FUNCTION_TABLE "Vita: the function table's initialiser as data (tools/sz2_regtable.py)" ON)
+if(PS2X_IS_VITA AND PS2X_VITA_PACKED_FUNCTION_TABLE)
+    find_program(PS2X_PYTHON3 python3)
+    set(PS2X_REGTABLE_TOOL "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/sz2_regtable.py")
+    foreach(runner_dir IN LISTS PS2X_RUNNER_DIRS)
+        set(PS2X_REGTABLE_IN "${runner_dir}/register_functions.cpp")
+        list(FIND RUNNER_SRC_FILES "${PS2X_REGTABLE_IN}" PS2X_REGTABLE_AT)
+        if(PS2X_REGTABLE_AT GREATER_EQUAL 0 AND PS2X_PYTHON3 AND EXISTS "${PS2X_REGTABLE_TOOL}")
+            set(PS2X_REGTABLE_OUT "${CMAKE_CURRENT_BINARY_DIR}/register_functions_packed.cpp")
+            execute_process(COMMAND "${PS2X_PYTHON3}" "${PS2X_REGTABLE_TOOL}" "${PS2X_REGTABLE_IN}" "${PS2X_REGTABLE_OUT}"
+                            RESULT_VARIABLE PS2X_REGTABLE_RESULT OUTPUT_VARIABLE PS2X_REGTABLE_TEXT ERROR_VARIABLE PS2X_REGTABLE_ERR)
+            if(NOT PS2X_REGTABLE_RESULT EQUAL 0)
+                message(FATAL_ERROR "tools/sz2_regtable.py failed on ${PS2X_REGTABLE_IN}: ${PS2X_REGTABLE_ERR}")
+            endif()
+            message(STATUS "Runner: ${PS2X_REGTABLE_TEXT}")
+            list(REMOVE_AT RUNNER_SRC_FILES ${PS2X_REGTABLE_AT})
+            list(INSERT RUNNER_SRC_FILES ${PS2X_REGTABLE_AT} "${PS2X_REGTABLE_OUT}")
+            set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PS2X_REGTABLE_IN}" "${PS2X_REGTABLE_TOOL}")
+        endif()
+    endforeach()
 endif()
 
 set(RUNNER_MAIN_CPP "${CMAKE_CURRENT_SOURCE_DIR}/src/runner/main.cpp")
@@ -557,6 +623,23 @@ if(PS2X_ENABLE_RUNNER_UNITY_BUILD)
     )
 endif()
 
+# Round F1: the Mac build's unity batches collide on main (the same anonymous-namespace names in neighbours: CurveRegs,
+# EulerRegs, D3ScaleMatrixOut; round X1 deleted the a*_typed_check.cpp files): those files are translation units of their own
+# there by default (-DPS2X_RUNNER_UNITY_SKIP=... overrides the list). The Vita's batches are unchanged.
+if(NOT DEFINED PS2X_RUNNER_UNITY_SKIP AND NOT PS2X_IS_VITA)
+    set(PS2X_RUNNER_UNITY_SKIP "decomp_gaze.cpp;decomp_hot46h.cpp")
+endif()
+
+# Runner sources built as translation units of their own (names without .cpp; empty: none): a few generated bodies put back
+# after a build keep the other unity batches as they were, so only they are compiled.
+set(PS2X_RUNNER_ALONE "" CACHE STRING "Runner sources kept out of the unity batches")
+foreach(PS2X_SOURCE IN LISTS RUNNER_SRC_FILES)
+    get_filename_component(PS2X_SOURCE_NAME "${PS2X_SOURCE}" NAME_WE)
+    if(PS2X_SOURCE_NAME IN_LIST PS2X_RUNNER_ALONE)
+        set_source_files_properties("${PS2X_SOURCE}" PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+    endif()
+endforeach()
+
 # Lean copies of hot recompiled functions (game/overrides/lean_*.cpp): they
 # rename the functions they hold (lean/renames.inc), so each is a
 # translation unit of its own.
@@ -570,6 +653,36 @@ foreach(PS2X_SOURCE IN LISTS RUNNER_SRC_FILES)
     if(PS2X_SOURCE MATCHES "/overrides/decomp_lift(d[0-9]+|alt)_[0-9]+\\.cpp$")
         set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
     endif()
+    # Round NB1 (nb_*.cpp, tools/nb_decomp.py): translation units of their own; the game's data is one memory block read through many
+    # types, and its integers wrap. Round ZL12 (docs/decomp_zl12.md): -frounding-math, no compile-time folding of an inexact float operation
+    # in round to nearest (the recompiled body computes it at run time in the thread's rounding mode).
+    if(PS2X_SOURCE MATCHES "/overrides/nb_[^/]*\\.cpp$")
+        set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON COMPILE_OPTIONS "-fno-strict-aliasing;-fwrapv;-ffp-contract=off;-frounding-math")
+        # (GH1, issues #2 / #8: on the Mac, clang refuses the runner's precompiled header, built without -fwrapv, in these
+        # sources: "signed integer overflow handling differs in precompiled file". ./celosia's default build has the header on.)
+        if(NOT PS2X_IS_VITA)
+            set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+        endif()
+    endif()
+    # Round A1's recorder (a1_record.cpp, a tool): a translation unit of its own, so the unity batches stay main's.
+    if(PS2X_SOURCE MATCHES "/overrides/a1_record\\.cpp$")
+        set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+    endif()
+    # Round T3 (t3_display.cpp, t3_ps2view.cpp): translation units of their own, so the unity batches stay main's.
+    if(PS2X_SOURCE MATCHES "/overrides/t3_[^/]*\\.cpp$")
+        set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+    endif()
+    # Round CW1 (cw1_coll.cpp, cw1_entries.cpp): the same.
+    if(PS2X_SOURCE MATCHES "/overrides/cw1_[^/]*\\.cpp$")
+        set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+    endif()
+    # PS2X_RUNNER_UNITY_SKIP (empty by default): override file names built as translation units of their own. The Mac
+    # build's batches differ from the Vita's (platform-only sources), and some neighbours there collide (round A1).
+    foreach(PS2X_SKIP_NAME IN LISTS PS2X_RUNNER_UNITY_SKIP)
+        if(PS2X_SOURCE MATCHES "/overrides/${PS2X_SKIP_NAME}$")
+            set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+        endif()
+    endforeach()
     # The second set (lean_part_tN.cpp) defines PS2X_EE_TRUST_FINITE before
     # ps2_runtime_macros.h: not with the precompiled header, which has it 0.
     if(PS2X_SOURCE MATCHES "/overrides/lean_part_t[0-9]+\\.cpp$")
@@ -638,22 +751,6 @@ if(PS2X_IS_VITA)
     if(PS2X_VITA_CREATE_PACKAGE)
         set(PS2X_VITA_VPK_FILES "")
 
-        foreach(PS2X_VITA_MODULE IN ITEMS
-            libgpu_es4_ext.suprx
-            libIMGEGL.suprx
-            libGLESv2.suprx
-            libpvrPSP2_WSEGL.suprx
-            libGL.suprx)
-            set(PS2X_VITA_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/vita/module/${PS2X_VITA_MODULE}")
-
-            if(EXISTS "${PS2X_VITA_MODULE_PATH}")
-                list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_VITA_MODULE_PATH}" "module/${PS2X_VITA_MODULE}")
-            else()
-                message(WARNING
-                    "Missing ${PS2X_VITA_MODULE_PATH}; the vpk will rely on ur0:data/external/ for it")
-            endif()
-        endforeach()
-
         # The shader cache's seed (round 19, raylib_vita.cpp's seedShaderCache):
         # a vitaGL shader cache ({v,f}/XX/<hash>.gxp, from a Vita3K run's
         # ux0:data/shader_cache/<title id>/v2) packed as app0:shader_cache.
@@ -692,10 +789,10 @@ if(PS2X_IS_VITA)
             COMMAND "${PS2X_VITASDK}/bin/arm-vita-eabi-gcc" -O2 -Wall -nostdlib -fno-builtin -Wl,-q "-I${PS2X_K2_DIR}"
                     "${PS2X_K2_DIR}/celosia_k2.c" -o "${PS2X_K2_OUT}.elf" "-L${PS2X_VITASDK}/arm-vita-eabi/lib"
                     -lSceSysmemForDriver_stub -lSceThreadmgrForDriver_stub -lSceSysclibForDriver_stub -lSceProcEventForDriver_stub
-                    -ltaihenForKernel_stub -ltaihenModuleUtils_stub -lSceIntrmgrForDriver_stub -lgcc
+                    -ltaihenForKernel_stub -ltaihenModuleUtils_stub -lSceIntrmgrForDriver_stub -lScePowerForDriver_stub -lgcc
             COMMAND "${PS2X_VITASDK}/bin/vita-elf-create" -e "${PS2X_K2_DIR}/exports.yml" "${PS2X_K2_OUT}.elf" "${PS2X_K2_OUT}.velf"
             COMMAND "${PS2X_VITASDK}/bin/vita-make-fself" -c "${PS2X_K2_OUT}.velf" "${PS2X_K2_OUT}.skprx"
-            DEPENDS "${PS2X_K2_DIR}/celosia_k2.c" "${PS2X_K2_DIR}/celosia_k2.h" "${PS2X_K2_DIR}/celosia_p2.c" "${PS2X_K2_DIR}/celosia_p2.h" "${PS2X_K2_DIR}/exports.yml"
+            DEPENDS "${PS2X_K2_DIR}/celosia_k2.c" "${PS2X_K2_DIR}/celosia_k2.h" "${PS2X_K2_DIR}/celosia_p2.c" "${PS2X_K2_DIR}/celosia_p2.h" "${PS2X_K2_DIR}/celosia_a3.c" "${PS2X_K2_DIR}/exports.yml"
             COMMENT "Building the K2 kernel module celosia_k2.skprx"
             VERBATIM)
         add_custom_command(OUTPUT "${PS2X_K2_OUT}u.suprx"
@@ -731,8 +828,135 @@ if(PS2X_IS_VITA)
             COMMENT "Building the P2 bridge celosia_p2u.suprx"
             VERBATIM)
         list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_P2_OUT}.suprx" "module/celosia_p2u.suprx")
+        # Round A3 (docs/decomp_a3cpu.md): the bridge to K2's library CelosiaK2A3 (the ARM at 500 MHz), loaded by the game only
+        # when the System tab's "CPU at 500 MHz" (or SOTC_CPU500=1 in env.txt) asks for it, packed as module/celosia_a3u.suprx.
+        set(PS2X_A3_OUT "${CMAKE_CURRENT_BINARY_DIR}/celosia_a3u")
+        add_custom_command(OUTPUT "${PS2X_A3_OUT}.suprx"
+            COMMAND "${PS2X_VITASDK}/bin/arm-vita-eabi-gcc" -O2 -Wall -nostdlib -fno-builtin -Wl,-q "-I${PS2X_K2_DIR}"
+                    "${PS2X_K2_DIR}/celosia_a3u.c" "${PS2X_K2_DIR}/a3u_stubs.S" -o "${PS2X_A3_OUT}.elf"
+            COMMAND "${PS2X_VITASDK}/bin/vita-elf-create" -e "${PS2X_K2_DIR}/a3u_exports.yml" "${PS2X_A3_OUT}.elf" "${PS2X_A3_OUT}.velf"
+            COMMAND "${PS2X_VITASDK}/bin/vita-make-fself" -c "${PS2X_A3_OUT}.velf" "${PS2X_A3_OUT}.suprx"
+            DEPENDS "${PS2X_K2_DIR}/celosia_a3u.c" "${PS2X_K2_DIR}/a3u_stubs.S" "${PS2X_K2_DIR}/celosia_k2.h" "${PS2X_K2_DIR}/a3u_exports.yml"
+            COMMENT "Building the A3 bridge celosia_a3u.suprx"
+            VERBATIM)
+        list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_A3_OUT}.suprx" "module/celosia_a3u.suprx")
+        # Round CR3 (docs/cr3_flight.md): the bridge to kubridge's exception calls (the kubridge plugin, when the console's own
+        # config loads it), loaded by the game at start; without kubridge its load fails and the game has no handler.
+        set(PS2X_CR3_DIR "${CMAKE_CURRENT_SOURCE_DIR}/vita/cr3")
+        set(PS2X_CR3_OUT "${CMAKE_CURRENT_BINARY_DIR}/celosia_cr3u")
+        add_custom_command(OUTPUT "${PS2X_CR3_OUT}.suprx"
+            COMMAND "${PS2X_VITASDK}/bin/arm-vita-eabi-gcc" -O2 -Wall -nostdlib -fno-builtin -Wl,-q "-I${PS2X_CR3_DIR}"
+                    "${PS2X_CR3_DIR}/celosia_cr3u.c" -o "${PS2X_CR3_OUT}.elf" "-L${PS2X_VITASDK}/arm-vita-eabi/lib" -lkubridge_stub
+            COMMAND "${PS2X_VITASDK}/bin/vita-elf-create" -e "${PS2X_CR3_DIR}/cr3u_exports.yml" "${PS2X_CR3_OUT}.elf" "${PS2X_CR3_OUT}.velf"
+            COMMAND "${PS2X_VITASDK}/bin/vita-make-fself" -c "${PS2X_CR3_OUT}.velf" "${PS2X_CR3_OUT}.suprx"
+            DEPENDS "${PS2X_CR3_DIR}/celosia_cr3u.c" "${PS2X_CR3_DIR}/celosia_cr3.h" "${PS2X_CR3_DIR}/cr3u_exports.yml"
+            COMMENT "Building the CR3 bridge celosia_cr3u.suprx"
+            VERBATIM)
+        list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_CR3_OUT}.suprx" "module/celosia_cr3u.suprx")
 
-        vita_create_self(eboot.bin ps2EntryRunner UNSAFE)
+        # Round UP1 (docs/decomp_up1.md): the LiveArea's pictures (vita/art_local when it has been made, git-ignored: the
+        # game's pictures; else vita/sce_sys, text only: tools/make_vita_livearea.py), the boot splash's font, the update
+        # check's certificates, and updater.bin, the program that installs a downloaded release (not a "safe" self:
+        # only unsafe homebrew may write to ux0:app).
+        set(PS2X_UP1 "${CMAKE_CURRENT_SOURCE_DIR}/vita")
+        set(PS2X_UP1_ART "${PS2X_UP1}/sce_sys")
+        if(EXISTS "${PS2X_UP1}/art_local/sce_sys/icon0.png")
+            set(PS2X_UP1_ART "${PS2X_UP1}/art_local/sce_sys")
+        endif()
+        message(STATUS "VPK: LiveArea pictures from ${PS2X_UP1_ART}")
+        list(APPEND PS2X_VITA_VPK_FILES
+            FILE "${PS2X_UP1}/sce_sys/livearea/contents/template.xml" sce_sys/livearea/contents/template.xml
+            FILE "${PS2X_UP1}/fonts/boot.font" font/boot.font
+            FILE "${PS2X_UP1}/fonts/OFL.txt" font/Oswald-OFL.txt
+            FILE "${PS2X_UP1}/notes/whatsnew.txt" notes/whatsnew.txt # round AS1: the notes screen's "what's new"
+            FILE "${PS2X_UP1}/updater/cacert.pem" cacert.pem
+            FILE "${CMAKE_CURRENT_BINARY_DIR}/updater.bin" updater.bin)
+        foreach(PS2X_UP1_PIC IN ITEMS icon0.png pic0.png livearea/contents/bg.png livearea/contents/startup.png)
+            list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_UP1_ART}/${PS2X_UP1_PIC}" "sce_sys/${PS2X_UP1_PIC}")
+        endforeach()
+        # Round AS1 (docs/decomp_as1.md): the animated boot splash's pictures (tools/make_vita_splash.py, git-ignored as
+        # the rest of art_local); without them the still pic0.png fades in and out.
+        if(EXISTS "${PS2X_UP1}/art_local/splash/bg.png" AND EXISTS "${PS2X_UP1}/art_local/splash/logo.png")
+            message(STATUS "VPK: animated boot splash from ${PS2X_UP1}/art_local/splash")
+            list(APPEND PS2X_VITA_VPK_FILES
+                FILE "${PS2X_UP1}/art_local/splash/bg.png" splash/bg.png
+                FILE "${PS2X_UP1}/art_local/splash/logo.png" splash/logo.png)
+        else()
+            message(STATUS "VPK: no art_local/splash: the boot splash is the still pic0.png, faded in and out")
+        endif()
+        add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/updater.bin"
+            COMMAND "${PS2X_VITASDK}/bin/arm-vita-eabi-gcc" -O2 -Wall -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -mthumb -Wl,-q
+                    "${PS2X_UP1}/updater/updater.c" "${PS2X_UP1}/updater/debugScreen.c" -o updater.elf -lpng -lz -lm
+                    -lSceDisplay_stub -lSceCtrl_stub -lSceAppMgr_stub -lScePower_stub
+            COMMAND "${PS2X_VITASDK}/bin/arm-vita-eabi-strip" -g updater.elf
+            COMMAND "${PS2X_VITASDK}/bin/vita-elf-create" updater.elf updater.velf
+            COMMAND "${PS2X_VITASDK}/bin/vita-make-fself" -c updater.velf updater.bin
+            DEPENDS "${PS2X_UP1}/updater/updater.c" "${PS2X_UP1}/updater/debugScreen.c" "${PS2X_UP1}/updater/debugScreenFont.c"
+                    "${PS2X_UP1}/updater/debugScreen.h" "${PS2X_UP1}/updater/debugScreen_custom.h"
+            WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
+            COMMENT "Building updater.bin"
+            VERBATIM)
+        # The check and the download (plain C, its own library), and the splash. Round SZ2: HTTPS through vita_https.c on
+        # Mbed TLS 3.6.5 (the files it needs, platform/vita/update/mbedtls, configured by celosia_mbedtls_config.h) in
+        # place of curl + OpenSSL + zstd (1.9 MB of code; the Vita's SceHttp / SceSsl cannot reach GitHub without a TLS
+        # plugin: docs/sz2_size.md).
+        set(PS2X_MBEDTLS "${CMAKE_CURRENT_SOURCE_DIR}/platform/vita/update/mbedtls")
+        set(PS2X_MBEDTLS_FILES aes asn1parse asn1write base64 bignum bignum_core chacha20 chachapoly cipher cipher_wrap
+            constant_time ctr_drbg ecdh ecdsa ecp ecp_curves entropy gcm md oid pem pk pk_ecc pk_wrap pkparse platform
+            platform_util poly1305 rsa rsa_alt_helpers sha1 sha256 sha512 ssl_ciphersuites ssl_client ssl_msg ssl_tls
+            ssl_tls12_client x509 x509_crt)
+        list(TRANSFORM PS2X_MBEDTLS_FILES PREPEND "${PS2X_MBEDTLS}/library/")
+        list(TRANSFORM PS2X_MBEDTLS_FILES APPEND ".c")
+        add_library(celosia_update STATIC platform/vita/update/vita_update.c platform/vita/update/vita_https.c ${PS2X_MBEDTLS_FILES})
+        target_compile_options(celosia_update PRIVATE -O2 -Wall -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -mthumb)
+        target_compile_definitions(celosia_update PRIVATE CELOSIA_PORT_VERSION="${PS2X_PORT_VERSION}" SOTC_RELEASE=$<BOOL:${PS2X_VITA_RELEASE}>
+            MBEDTLS_CONFIG_FILE="celosia_mbedtls_config.h")
+        target_include_directories(celosia_update PRIVATE "${PS2X_MBEDTLS}" "${PS2X_MBEDTLS}/include" "${PS2X_MBEDTLS}/library")
+        target_link_libraries(celosia_update PUBLIC SceNet_stub SceNetCtl_stub SceSysmodule_stub SceAppMgr_stub SceLibKernel_stub)
+        target_sources(ps2x_vita_raylib PRIVATE platform/vita/update/boot_splash.cpp)
+        target_link_libraries(ps2x_vita_raylib PUBLIC celosia_update png z SceAppUtil_stub)
+        target_link_libraries(ps2_runtime PUBLIC celosia_update)
+        # 16 KB left at the end of the code for vita-elf-create's SCE data (the "segment 1 overlaps" failure). (Round SZ2:
+        # OpenSSL's rwlock wraps and curl's inet_pton wrap went with them.)
+        target_link_options(ps2EntryRunner PRIVATE "-Wl,--defsym=__sce_headroom=0x4000")
+
+        # Round SZ2 (docs/sz2_size.md): the eboot's relocations packed by psp2rela (Sony's compact formats 2-9 in place of
+        # vita-elf-create's 12-byte entries; the code positions are kept, -fetch_base). The SDK's psp2rela refuses this game
+        # (its type-4 offset is 23 bits but was checked against 28: entries 8 MB+ apart in the 26 MB code lost bit 23, and
+        # its own checksum saw it); tools/psp2rela is its source (MIT) with that check fixed and type 3 kept to 22-bit
+        # symbol offsets (what Vita3K reads), built with the host's compiler. tools/sz2_relcheck.py proves the result:
+        # the loaded images are byte-equal to vita-elf-create's. PS2X_VITA_RELA=OFF: the SDK's path, unpacked.
+        # Round M10 (docs/decomp_m10.md): OFF by default. The packed eboot runs in Vita3K but crashes at boot on the console
+        # (prefetch abort in the main thread at pc 0x80ffb014, below the code base, before err.txt / flight.txt are opened):
+        # the Sony loader does not read some entry the way Vita3K (and sz2_relcheck.py, which models Vita3K) does.
+        option(PS2X_VITA_RELA "Vita: pack the eboot's relocations (tools/psp2rela; crashes on the console, round M10)" OFF)
+        set(PS2X_VITA_HOST_CC "cc" CACHE STRING "Vita: the host's C compiler (builds tools/psp2rela)")
+        if(PS2X_VITA_RELA)
+            set(PS2X_RELA_DIR "${CMAKE_SOURCE_DIR}/../tools/psp2rela/src")
+            set(PS2X_RELA_SRCS "${PS2X_RELA_DIR}/main.c" "${PS2X_RELA_DIR}/debug.c" "${PS2X_RELA_DIR}/module_loader.c"
+                "${PS2X_RELA_DIR}/module_relocation.c" "${PS2X_RELA_DIR}/rela/convert.c" "${PS2X_RELA_DIR}/rela/core.c"
+                "${PS2X_RELA_DIR}/rela/register.c" "${PS2X_RELA_DIR}/rela/data_register.c")
+            add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/psp2rela-sz2"
+                COMMAND ${PS2X_VITA_HOST_CC} -O2 -std=gnu99 -w ${PS2X_RELA_SRCS} -lz -o "${CMAKE_CURRENT_BINARY_DIR}/psp2rela-sz2"
+                DEPENDS ${PS2X_RELA_SRCS}
+                COMMENT "Building psp2rela (tools/psp2rela) for the host"
+                VERBATIM)
+            add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/eboot.bin.out"
+                COMMAND ${VITA_ELF_CREATE} "${CMAKE_CURRENT_BINARY_DIR}/ps2EntryRunner" "${CMAKE_CURRENT_BINARY_DIR}/ps2EntryRunner.velf"
+                COMMAND "${CMAKE_CURRENT_BINARY_DIR}/psp2rela-sz2" "-src=${CMAKE_CURRENT_BINARY_DIR}/ps2EntryRunner.velf"
+                        "-dst=${CMAKE_CURRENT_BINARY_DIR}/ps2EntryRunner.rela.velf" -fetch_base
+                COMMAND ${VITA_MAKE_FSELF} -c "${CMAKE_CURRENT_BINARY_DIR}/ps2EntryRunner.rela.velf" "${CMAKE_CURRENT_BINARY_DIR}/eboot.bin.out"
+                DEPENDS ps2EntryRunner "${CMAKE_CURRENT_BINARY_DIR}/psp2rela-sz2"
+                COMMENT "Creating SELF eboot.bin (relocations packed)"
+                VERBATIM)
+            add_custom_target(eboot.bin-self ALL
+                DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/eboot.bin.out"
+                COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_BINARY_DIR}/eboot.bin.out" "${CMAKE_CURRENT_BINARY_DIR}/eboot.bin"
+                BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/eboot.bin")
+            add_dependencies(eboot.bin-self ps2EntryRunner)
+        else()
+            vita_create_self(eboot.bin ps2EntryRunner UNSAFE)
+        endif()
         vita_create_vpk(ps2EntryRunner.vpk ${PS2X_VITA_TITLEID} eboot.bin
             VERSION ${PS2X_VITA_VERSION}
             NAME ${PS2X_VITA_APP_NAME}
@@ -919,7 +1143,7 @@ if(PS2X_IS_VITA)
     if(PS2X_VITA_RELEASE)
         message(STATUS "Vita: release build (SOTC_RELEASE=1)")
         list(APPEND PS2X_VITA_OVERRIDE_OPTS -DSOTC_RELEASE=1)
-        foreach(PS2X_VITA_TARGET IN ITEMS ps2_runtime ps2_iop)
+        foreach(PS2X_VITA_TARGET IN ITEMS ps2_runtime ps2_iop ps2x_vita_raylib) # (F1: the vitaGL glue too)
             if(TARGET ${PS2X_VITA_TARGET})
                 target_compile_definitions(${PS2X_VITA_TARGET} PRIVATE SOTC_RELEASE=1)
             endif()
@@ -957,6 +1181,10 @@ if(PS2X_IS_VITA)
                 list(APPEND PS2X_LIFTED_SOURCE_OPTS -include "${PS2X_LIFTED_DIR}/lift_outline.h")
             endif()
             set_source_files_properties(${PS2X_SOURCE} PROPERTIES COMPILE_OPTIONS "${PS2X_LIFTED_SOURCE_OPTS}")
+        elseif(PS2X_SOURCE MATCHES "/overrides/nb_[^/]*\\.cpp$")
+            # round NB3: the natives keep NB1's flags (the game's memory is one block read through many types, its integers wrap)
+            # (round ZL12: and -frounding-math)
+            set_source_files_properties(${PS2X_SOURCE} PROPERTIES COMPILE_OPTIONS "${PS2X_VITA_OVERRIDE_OPTS};-fno-strict-aliasing;-fwrapv;-ffp-contract=off;-frounding-math")
         elseif(PS2X_SOURCE MATCHES "/overrides/[^/]*\\.cpp$")
             set_source_files_properties(${PS2X_SOURCE} PROPERTIES COMPILE_OPTIONS "${PS2X_VITA_OVERRIDE_OPTS}")
         elseif(PS2X_SOURCE MATCHES "vu1rec_[^/]*\\.cpp$")
@@ -997,14 +1225,35 @@ if(PS2X_IS_VITA)
             target_link_options(ps2EntryRunner PRIVATE "-Wl,--section-ordering-file=${PS2X_VITA_HOT_ORDER_FILE}")
             set_property(TARGET ps2EntryRunner APPEND PROPERTY LINK_DEPENDS "${PS2X_VITA_HOT_ORDER_FILE}")
         endif()
+        # Round SZ1 (docs/sz1_size.md): the linker drops the function sections nothing references (no call, no address taken
+        # by any kept section: the function table, the registrars' static objects and every slot keep theirs). The objects
+        # are the same as without it (no -fdata-sections: it would turn off GCC's section anchors and change the code);
+        # the hot order file still places the hot functions first. Roots: the symbols vita-elf-create reads by name (the
+        # main thread's stack, the libc heap) and the text-end pads (sotc_vita_elf_room and the files' *_elf_pad / room),
+        # which no code references. Not in the instrumented PGO build (its gcov_info section is found by __start_ / __stop_).
+        option(PS2X_VITA_GC_SECTIONS "Vita: --gc-sections (drop unreferenced functions at link)" ON)
+        if(PS2X_VITA_GC_SECTIONS AND NOT PS2X_VITA_PGO STREQUAL "gen")
+            message(STATUS "Vita: --gc-sections")
+            target_link_options(ps2EntryRunner PRIVATE "-Wl,--gc-sections"
+                "-Wl,--undefined=sceUserMainThreadStackSize,--undefined=sceLibcHeapSize,--undefined=_newlib_heap_size_user"
+                "-Wl,--undefined=sotc_vita_elf_room,--undefined=sotc_w1_elf_pad,--undefined=sotc_t1_elf_pad,--undefined=sotc_replay_elf_room")
+        endif()
+    endif()
+    # Round SZ1: the link map (ps2EntryRunner.map in the build directory: every kept and discarded input section), for the
+    # size census (tools/sz1_size.py) and the --gc-sections check (tools/sz1_gccheck.py).
+    option(PS2X_VITA_LINK_MAP "Vita: write ps2EntryRunner.map" OFF)
+    if(PS2X_VITA_LINK_MAP)
+        target_link_options(ps2EntryRunner PRIVATE "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/ps2EntryRunner.map")
     endif()
     target_link_options(ps2EntryRunner PRIVATE "-Wl,--allow-multiple-definition")
     # Round mem99: malloc & co. through ps2_vita_runtime.cpp (SOTC_HEAP_PROF).
     target_link_options(ps2EntryRunner PRIVATE "-Wl,--wrap=malloc,--wrap=free,--wrap=realloc,--wrap=calloc,--wrap=memalign")
     # Round M1: crt0's heap set-up through ps2_vita_runtime.cpp (SOTC_M1RAM: the guest RAM's own block, taken first).
     target_link_options(ps2EntryRunner PRIVATE "-Wl,--wrap=_init_vita_heap")
+    # Round PF3: glDrawArrays through raylib_vita.cpp (SOTC_PF3_FFPLOG: the draws with no program bound, by caller).
+    target_link_options(ps2EntryRunner PRIVATE "-Wl,--wrap=glDrawArrays")
     # Round 130: PS2X_VITA_RELEASE=ON: the build the player plays. SOTC_RELEASE=1 (runtime/ps2_diag.h): the
-    # diagnostics' switches (checks, verifies, per-subsystem logs and stats, the difftest, the A/B rotation, the
+    # diagnostics' switches (checks, verifies, per-subsystem logs and stats, the A/B rotation, the
     # profilers) read as off at compile time and their paths dropped; no per-call timers. The frame summary
     # (SOTC_FRAME_LOG=1) still works. OFF (default): the dev build, every switch from env.txt as before.
     # (the option and its definitions: above, with the overrides' options)
@@ -1017,8 +1266,34 @@ if(PS2X_IS_VITA)
         target_link_options(ps2EntryRunner PRIVATE
             "-Wl,--wrap=sceKernelGetProcessTimeWide,--wrap=sceKernelGetProcessTimeLow,--wrap=getenv,--wrap=sceKernelGetThreadInfo,--wrap=vsnprintf,--wrap=snprintf,--wrap=fprintf,--wrap=sceKernelSignalSema,--wrap=sceKernelLibcGettimeofday,--wrap=memcpy,--wrap=memmove,--wrap=memset,--wrap=malloc,--wrap=free")
     endif()
-    target_sources(ps2EntryRunner PRIVATE src/lib/ps2_vita_runtime.cpp src/lib/ps2_vita_p2.cpp) # P2: the PMU sampler's game side
-    set_source_files_properties(src/lib/ps2_vita_runtime.cpp src/lib/ps2_vita_p2.cpp PROPERTIES
+    # Round RENDER1 (measuring only): PS2X_VITA_RENDER1DIAG=ON times the render thread by pass and counts its GL calls
+    # (src/lib/native/render1_diag.cpp, "[r1]" lines every 600 frames). Never for a shipped VPK.
+    option(PS2X_VITA_RENDER1DIAG "Vita: the render thread's time and GL calls by pass (measuring build)" OFF)
+    if(PS2X_VITA_RENDER1DIAG)
+        target_sources(ps2EntryRunner PRIVATE src/lib/native/render1_diag.cpp)
+        set_source_files_properties(src/lib/native/render1_diag.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION TRUE COMPILE_OPTIONS "-fno-lto")
+        set_property(SOURCE src/lib/native/native_renderer_gl.cpp APPEND PROPERTY COMPILE_OPTIONS "-g") # (line numbers for the sampler)
+        foreach(PS2X_VITA_TARGET IN ITEMS ps2_runtime ps2x_vita_raylib)
+            if(TARGET ${PS2X_VITA_TARGET})
+                target_compile_definitions(${PS2X_VITA_TARGET} PRIVATE SOTC_RENDER1_DIAG=1)
+            endif()
+        endforeach()
+        target_link_options(ps2EntryRunner PRIVATE
+            "-Wl,--wrap=glDrawElements,--wrap=glBindTexture,--wrap=glUseProgram,--wrap=glUniform4fv,--wrap=glUniform1f,--wrap=glUniform1i,--wrap=glEnable,--wrap=glDisable"
+            "-Wl,--wrap=glBlendFunc,--wrap=glBlendFuncSeparate,--wrap=glBlendEquation,--wrap=glBlendEquationSeparate,--wrap=glDepthFunc,--wrap=glDepthMask,--wrap=glStencilFunc,--wrap=glStencilOp"
+            "-Wl,--wrap=glStencilFuncSeparate,--wrap=glStencilOpSeparate,--wrap=glStencilMask,--wrap=glColorMask,--wrap=glViewport,--wrap=glScissor,--wrap=glActiveTexture"
+            "-Wl,--wrap=glBindFramebuffer,--wrap=glBindBuffer,--wrap=glVertexAttribPointer,--wrap=glEnableVertexAttribArray,--wrap=glDisableVertexAttribArray,--wrap=glClear")
+    endif()
+    # Round HW1: the hang watchdog (runtime/ps2_hang.h): the storage and GPU calls that can wait, the threads and the light mutexes
+    # made by any code linked in (newlib, SDL, vitaGL too) go past it.
+    target_link_options(ps2EntryRunner PRIVATE
+        "-Wl,--wrap=sceIoOpen,--wrap=sceIoClose,--wrap=sceIoRead,--wrap=sceIoWrite,--wrap=sceIoPread,--wrap=sceIoPwrite,--wrap=sceIoGetstat,--wrap=sceIoDopen,--wrap=sceIoMkdir,--wrap=sceIoRemove,--wrap=sceIoSyncByFd"
+        "-Wl,--wrap=sceGxmFinish,--wrap=sceGxmNotificationWait,--wrap=sceGxmDisplayQueueAddEntry,--wrap=sceGxmDisplayQueueFinish,--wrap=sceGxmCreateRenderTarget,--wrap=sceGxmDestroyRenderTarget,--wrap=sceGxmEndScene"
+        "-Wl,--wrap=sceKernelCreateThread,--wrap=sceKernelCreateLwMutex,--wrap=sceKernelDeleteLwMutex")
+    target_sources(ps2EntryRunner PRIVATE src/lib/ps2_vita_runtime.cpp src/lib/ps2_vita_p2.cpp src/lib/ps2_vita_hang.cpp src/lib/ps2_vita_flight.cpp) # P2: the PMU sampler's game side; CR3: the flight recorder's files
+    # Round CR3: abort() writes the flight recorder's file first (ps2_vita_flight.cpp).
+    target_link_options(ps2EntryRunner PRIVATE "-Wl,--wrap=abort")
+    set_source_files_properties(src/lib/ps2_vita_runtime.cpp src/lib/ps2_vita_p2.cpp src/lib/ps2_vita_hang.cpp src/lib/ps2_vita_flight.cpp PROPERTIES
         SKIP_UNITY_BUILD_INCLUSION TRUE
         COMPILE_OPTIONS "-fno-lto"
     )

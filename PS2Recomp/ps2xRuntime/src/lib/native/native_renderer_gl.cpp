@@ -11,12 +11,16 @@
 // Vita (vitaGL) differences: CG shaders; every framebuffer gets its own depth
 // and stencil (nothing to attach); no depth textures, so the passes that read
 // depth (bloom mask, depth of field) are left out there for now.
+#include "runtime/ps2_hx1.h"
+#include "runtime/z4_bracket.h"
 #include "native_backend.h"
 #include "runtime/ps2_diag.h"
 #include "runtime/native_recorder.h"
 #include "runtime/native_tuning.h"
 #include "runtime/ps2_stats.h"
 #include "runtime/ps2_thread_load.h"
+#include "runtime/ps2_hang.h"
+#include "runtime/flight.h"
 
 #if defined(__APPLE__) || (defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM))
 
@@ -38,6 +42,7 @@ extern "C" unsigned int _pthread_stack_default_user; // ps2_vita_runtime.cpp
 extern "C" unsigned int _newlib_heap_size_user;      // ps2_vita_runtime.cpp
 extern "C" void vglCeloMemStats(size_t *used, size_t *spillBytes, size_t *spillCount, size_t *spillTotal, size_t *spillPeak); // celosia.patch (round 34)
 extern "C" uint32_t vgl_celo_scenes; // celosia.patch (round 45): scenes begun (vglCeloSceneStats)
+extern "C" uint32_t vgl_celo_rt_count; // celosia.patch (round 35): GXM render targets alive (round CR1: the warm-up's budget)
 extern "C" void vglCeloOwnMips(int on); // celosia.patch (round 55): glTexImage2D levels >= 1 taken as given
 extern "C" GLboolean vglCeloTexImageSwizzled(GLsizei width, GLsizei height, GLint levels, const void *data); // celosia.patch (round 73)
 extern "C" void vglCeloLeanDraw(int bits); // celosia.patch (round 56): bit 0 uniform copies by memcpy, bit 1 one vertex stream
@@ -50,6 +55,31 @@ extern "C" SceGxmContext *gxm_context;              // vitaGL's (gxm.c): round 8
 extern "C" volatile unsigned long long ps2x_vita_swap_us; // raylib_vita.cpp (round 86): time in vglSwapBuffers, summed
 extern "C" void ps2x_vita_render_wait(int on);                  // raylib_vita.cpp (round 132)
 extern "C" void ps2x_vita_pace_tag(uint32_t seq);        // raylib_vita.cpp (round 110): the next swap's frame release
+#endif
+
+// Round RENDER1 (PS2X_VITA_RENDER1DIAG, measuring builds only): the render thread's segments (render1_diag.cpp).
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+extern "C" void r1diag_enter(int seg);
+extern "C" int r1diag_cur(void);
+extern "C" void r1diag_frame(void);
+extern "C" void r1diag_name(int seg, const char *name);
+namespace
+{
+    struct R1Scope
+    {
+        int prev;
+        explicit R1Scope(int seg) : prev(r1diag_cur()) { r1diag_enter(seg); }
+        ~R1Scope() { r1diag_enter(prev); }
+    };
+}
+#define R1_SCOPE(seg) R1Scope r1Scope_(seg)
+#define R1_ENTER(seg) r1diag_enter(seg)
+extern "C" void r2diag_trace(unsigned prog, unsigned tex, int blend, int dt, int dm, unsigned buf, unsigned flags, unsigned verts);
+#define R2_TRACE(...) r2diag_trace(__VA_ARGS__)
+#else
+#define R2_TRACE(...) ((void)0)
+#define R1_SCOPE(seg) ((void)0)
+#define R1_ENTER(seg) ((void)0)
 #endif
 
 #include "ThreadNaming.h"
@@ -68,19 +98,178 @@ extern "C" void ps2x_vita_pace_tag(uint32_t seq);        // raylib_vita.cpp (rou
 #include <new>
 #include <string>
 #include <thread>
+#include <deque>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
 #include <array>
 #include <atomic>
 
+#if defined(PS2X_NATIVE_VITA)
+// Round RENDER2: a GL state set made only when it changes vitaGL's own state. vitaGL redoes every set (a depth enable
+// or mask is two to four sceGxmSet calls, a stencil enable four, a blend set rebuilds the blend info) and keeps no
+// check of its own; the RENDER2 measuring build found most of the frame's sets redundant. The test reads vitaGL's
+// state variables themselves (shared.h's globals), so nothing here can drift from it: a set is left out only when it
+// would write the values already there (GXM's context keeps its state across scenes: vitaGL sets it once and only
+// sets it again on a change, the viewport excepted). Every GL call below this point in the file goes through these.
+extern "C"
+{
+    extern GLboolean depth_test_state, depth_mask_state, stencil_test_state, blend_state, cull_face_state, scissor_test_state;
+    extern SceGxmDepthFunc depth_func;
+    extern SceGxmBlendFactor blend_sfactor_rgb, blend_dfactor_rgb, blend_sfactor_a, blend_dfactor_a;
+    extern SceGxmBlendFunc blend_func_rgb, blend_func_a;
+    extern SceGxmColorMask blend_color_mask;
+    extern uint8_t stencil_mask_front_write, stencil_mask_back_write;
+    extern int8_t server_texture_unit;
+}
+namespace r2gl
+{
+    inline GLboolean *capState(GLenum c)
+    {
+        switch (c)
+        {
+        case GL_DEPTH_TEST: return &depth_test_state;
+        case GL_STENCIL_TEST: return &stencil_test_state;
+        case GL_BLEND: return &blend_state;
+        case GL_CULL_FACE: return &cull_face_state;
+        case GL_SCISSOR_TEST: return &scissor_test_state;
+        default: return nullptr;
+        }
+    }
+    inline int factor(GLenum f)
+    {
+        switch (f)
+        {
+        case GL_ZERO: return SCE_GXM_BLEND_FACTOR_ZERO;
+        case GL_ONE: return SCE_GXM_BLEND_FACTOR_ONE;
+        case GL_SRC_ALPHA: return SCE_GXM_BLEND_FACTOR_SRC_ALPHA;
+        case GL_ONE_MINUS_SRC_ALPHA: return SCE_GXM_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+        case GL_DST_ALPHA: return SCE_GXM_BLEND_FACTOR_DST_ALPHA;
+        case GL_ONE_MINUS_DST_ALPHA: return SCE_GXM_BLEND_FACTOR_ONE_MINUS_DST_ALPHA;
+        case GL_SRC_COLOR: return SCE_GXM_BLEND_FACTOR_SRC_COLOR;
+        case GL_DST_COLOR: return SCE_GXM_BLEND_FACTOR_DST_COLOR;
+        case GL_ONE_MINUS_SRC_COLOR: return SCE_GXM_BLEND_FACTOR_ONE_MINUS_SRC_COLOR;
+        case GL_ONE_MINUS_DST_COLOR: return SCE_GXM_BLEND_FACTOR_ONE_MINUS_DST_COLOR;
+        default: return -1; // (any other: always set)
+        }
+    }
+    inline int equation(GLenum m)
+    {
+        switch (m)
+        {
+        case GL_FUNC_ADD: return SCE_GXM_BLEND_FUNC_ADD;
+        case GL_FUNC_SUBTRACT: return SCE_GXM_BLEND_FUNC_SUBTRACT;
+        case GL_FUNC_REVERSE_SUBTRACT: return SCE_GXM_BLEND_FUNC_REVERSE_SUBTRACT;
+        default: return -1;
+        }
+    }
+    inline int depthFunc(GLenum f)
+    {
+        switch (f)
+        {
+        case GL_LEQUAL: return SCE_GXM_DEPTH_FUNC_LESS_EQUAL;
+        case GL_LESS: return SCE_GXM_DEPTH_FUNC_LESS;
+        case GL_ALWAYS: return SCE_GXM_DEPTH_FUNC_ALWAYS;
+        case GL_EQUAL: return SCE_GXM_DEPTH_FUNC_EQUAL;
+        case GL_GEQUAL: return SCE_GXM_DEPTH_FUNC_GREATER_EQUAL;
+        case GL_GREATER: return SCE_GXM_DEPTH_FUNC_GREATER;
+        case GL_NOTEQUAL: return SCE_GXM_DEPTH_FUNC_NOT_EQUAL;
+        case GL_NEVER: return SCE_GXM_DEPTH_FUNC_NEVER;
+        default: return -1;
+        }
+    }
+    inline void enable(GLenum c)
+    {
+        const GLboolean *s = capState(c);
+        if (!s || !*s)
+            glEnable(c);
+    }
+    inline void disable(GLenum c)
+    {
+        const GLboolean *s = capState(c);
+        if (!s || *s)
+            glDisable(c);
+    }
+    inline void depthMask(GLboolean f)
+    {
+        if ((f ? 1 : 0) != (depth_mask_state ? 1 : 0))
+            glDepthMask(f);
+    }
+    inline void depthFuncSet(GLenum f)
+    {
+        const int g = depthFunc(f);
+        if (g < 0 || g != static_cast<int>(depth_func))
+            glDepthFunc(f);
+    }
+    inline void blendFuncSeparate(GLenum a, GLenum b, GLenum c, GLenum d)
+    {
+        const int fa = factor(a), fb = factor(b), fc = factor(c), fd = factor(d);
+        if (fa < 0 || fb < 0 || fc < 0 || fd < 0 || fa != static_cast<int>(blend_sfactor_rgb) || fb != static_cast<int>(blend_dfactor_rgb) ||
+            fc != static_cast<int>(blend_sfactor_a) || fd != static_cast<int>(blend_dfactor_a))
+            glBlendFuncSeparate(a, b, c, d);
+    }
+    inline void blendFunc(GLenum a, GLenum b)
+    {
+        const int fa = factor(a), fb = factor(b);
+        if (fa < 0 || fb < 0 || fa != static_cast<int>(blend_sfactor_rgb) || fa != static_cast<int>(blend_sfactor_a) ||
+            fb != static_cast<int>(blend_dfactor_rgb) || fb != static_cast<int>(blend_dfactor_a))
+            glBlendFunc(a, b);
+    }
+    inline void blendEquationSeparate(GLenum a, GLenum b)
+    {
+        const int ea = equation(a), eb = equation(b);
+        if (ea < 0 || eb < 0 || ea != static_cast<int>(blend_func_rgb) || eb != static_cast<int>(blend_func_a))
+            glBlendEquationSeparate(a, b);
+    }
+    inline void blendEquation(GLenum m)
+    {
+        const int e = equation(m);
+        if (e < 0 || e != static_cast<int>(blend_func_rgb) || e != static_cast<int>(blend_func_a))
+            glBlendEquation(m);
+    }
+    inline void colorMask(GLboolean r, GLboolean g, GLboolean b, GLboolean a)
+    {
+        const int m = (r ? SCE_GXM_COLOR_MASK_R : 0) | (g ? SCE_GXM_COLOR_MASK_G : 0) | (b ? SCE_GXM_COLOR_MASK_B : 0) | (a ? SCE_GXM_COLOR_MASK_A : 0);
+        if (m != static_cast<int>(blend_color_mask))
+            glColorMask(r, g, b, a);
+    }
+    inline void stencilMask(GLuint m)
+    {
+        if ((m & 0xFFu) != stencil_mask_front_write || (m & 0xFFu) != stencil_mask_back_write || m > 0xFFu)
+            glStencilMask(m);
+    }
+    inline void activeTexture(GLenum t)
+    {
+        if (static_cast<int>(t) - static_cast<int>(GL_TEXTURE0) != static_cast<int>(server_texture_unit))
+            glActiveTexture(t);
+    }
+}
+#define glEnable(c) r2gl::enable(c)
+#define glDisable(c) r2gl::disable(c)
+#define glDepthMask(f) r2gl::depthMask(f)
+#define glDepthFunc(f) r2gl::depthFuncSet(f)
+#define glBlendFuncSeparate(a, b, c, d) r2gl::blendFuncSeparate(a, b, c, d)
+#define glBlendFunc(a, b) r2gl::blendFunc(a, b)
+#define glBlendEquationSeparate(a, b) r2gl::blendEquationSeparate(a, b)
+#define glBlendEquation(m) r2gl::blendEquation(m)
+#define glColorMask(r, g, b, a) r2gl::colorMask(r, g, b, a)
+#define glStencilMask(m) r2gl::stencilMask(m)
+#define glActiveTexture(t) r2gl::activeTexture(t)
+#endif
+
 namespace native_renderer
 {
     // Round S9 (game/overrides/s9rt.h, part kEvict; sotc_native sets it each frame): GlBackend::evictKept's heap-only
     // pressure pass over the textures alone (no mesh can go in that pass). Counts for the [s9rt] log: full passes,
-    // textures-only passes, passes checked against the full candidate list (SOTC_S9RT_CHECK), differ, evicted.
-    bool g_s9Evict = false, g_s9Check = false;
+    // textures-only passes, (2, 3: unused since round Z1b deleted the check), evicted.
+    bool g_s9Evict = false;
     uint64_t g_s9Stats[5] = {};
+    // Round Z4 (game/overrides/z4_sync.h; sotc_native sets them at the first frame change): the [gl:mem] line's walks and
+    // print on the render thread (logMemory), the textures-only pressure pass's walk skipped when no texture lives in the
+    // newlib heap (evictKept). Counts: passes without the walk, (1: unused since round Z1b deleted the check), memory lines
+    // handed over, (3, 4: unused).
+    bool g_z4Mem = false;
+    uint64_t g_z4Stats[5] = {};
 }
 
 namespace
@@ -102,16 +291,58 @@ namespace
     namespace gpu86
     {
 #if defined(PS2X_NATIVE_VITA)
+        // Round GX1 (SOTC_GPU_SCENES=<frames>, a measuring switch for env.txt; 0 / unset: off): every frame's scenes,
+        // each named (its target, the renderer's first work in it, its size, its depth / stencil load and store, its
+        // draws) and timed from the scene notifications as [gpu86s] does, summed over <frames> frames into one
+        // [gpuscn] table (see scenesPrint). SOTC_GPU_SPLIT=1 (with it): the picture's scenes broken at every layer
+        // (2: and at every change of skinned / blend inside a layer) by an empty 16 x 16 scene, so that each layer
+        // gets a scene and a time of its own (each break costs the picture a store and a load: a measurement only).
+        uint32_t scenesEvery()
+        {
+            static const uint32_t v = []
+            {
+                const char *e = ps2_diag::env("SOTC_GPU_SCENES");
+                return e ? static_cast<uint32_t>(std::clamp(std::atoi(e), 0, 6000)) : 0u;
+            }();
+            return v;
+        }
+        int split()
+        {
+            static const int v = []
+            {
+                const char *e = ps2_diag::env("SOTC_GPU_SPLIT");
+                return e && scenesEvery() ? std::clamp(std::atoi(e), 0, 2) : 0;
+            }();
+            return v;
+        }
         bool on()
         {
             static const bool v = []
             {
+                if (scenesEvery())
+                    return true;
                 if (const char *e = ps2_diag::env("SOTC_GPU86_LOG"))
                     return std::atoi(e) != 0;
-                const char *a = std::getenv("SOTC_FRAME_LOG_ALL");
+                const char *a = ps2_diag::env("SOTC_FRAME_LOG_ALL");
                 return a && std::atoi(a) != 0;
             }();
             return v;
+        }
+        // Round GX1: the draw calls issued (geometry and full-screen passes), counted per scene at each bind.
+        uint32_t g_drawCount = 0, g_bindDraws = 0;
+        inline void drew() { ++g_drawCount; }
+        // Round GX1: each framebuffer's depth / stencil setting (vglCeloDepthKeep: bit 0 load, bit 1 store, -1 vitaGL's
+        // own: both for the picture-like targets, the scratch setting for the scratch depths), noted where it is set.
+        std::unordered_map<uint32_t, int8_t> g_keep;
+        void noteKeep(uint32_t fbo, int keep)
+        {
+            if (scenesEvery())
+                g_keep[fbo] = static_cast<int8_t>(keep);
+        }
+        int8_t keepOf(uint32_t fbo)
+        {
+            const auto it = g_keep.find(fbo);
+            return it == g_keep.end() ? static_cast<int8_t>(-2) : it->second;
         }
         constexpr uint32_t kRing = 4096u;
         std::atomic<uint32_t> g_tag[kRing];
@@ -187,6 +418,9 @@ namespace
         {
             uint32_t value, fbo, w, h;
             char what[24];
+            uint32_t draws = 0; // round GX1: the draw calls until the next bind
+            int8_t keep = -2;   // round GX1: its depth / stencil setting (keepOf)
+            char name[16] = ""; // round GX1: the target's name (namedTargets)
         };
         struct Frame
         {
@@ -200,52 +434,66 @@ namespace
         // The 120 presents' sums.
         double g_presentUs = 0, g_swapUs = 0, g_backlog = 0, g_gpuFrameUs = 0;
         uint64_t g_gpuFrames = 0, g_lastSwap = 0, g_busy0 = 0, g_idle0 = 0, g_n = 0;
-        void bind(uint32_t fbo, uint32_t w, uint32_t h)
+        void bind(uint32_t fbo, uint32_t w, uint32_t h, const char *name = nullptr)
         {
             if (!on())
                 return;
             start();
+            if (!g_binds.empty())
+                g_binds.back().draws = g_drawCount - g_bindDraws;
+            g_bindDraws = g_drawCount;
             if (g_binds.size() < 256u)
             {
                 Bind b{sent(), fbo, w, h, {}};
                 std::memcpy(b.what, g_label, sizeof b.what);
+                b.keep = keepOf(fbo);
+                std::snprintf(b.name, sizeof b.name, "%s", name ? name : fbo ? "?" : "display");
                 g_binds.push_back(b);
             }
         }
+        // Round GX1: the [gpuscn] table's sums (scenesAdd, scenesPrint).
+        struct SceneAcc
+        {
+            double us = 0.0, draws = 0.0, pos = 0.0;
+            uint32_t n = 0, w = 0, h = 0;
+            int8_t keep = -2;
+        };
+        std::map<std::string, SceneAcc> g_sceneAcc;
+        uint64_t g_sceneFrames = 0, g_sceneFirst = 0, g_sceneMissing = 0;
+        double g_sceneFrameUs = 0.0, g_sceneCount = 0.0;
+        void scenesPrint(uint64_t present)
+        {
+            if (!g_sceneFrames)
+                return;
+            const double n = static_cast<double>(g_sceneFrames);
+            double sum = 0.0;
+            for (const auto &[key, a] : g_sceneAcc)
+                sum += a.us;
+            std::fprintf(stderr, "[gpuscn] presents %llu-%llu: %llu frames timed, GPU %.2f ms a frame (frame to frame %.2f), %.1f scenes a frame, %llu scenes not timed\n",
+                         (unsigned long long)g_sceneFirst, (unsigned long long)present, (unsigned long long)g_sceneFrames, sum / n / 1000.0,
+                         g_sceneFrameUs / n / 1000.0, g_sceneCount / n, (unsigned long long)g_sceneMissing);
+            std::vector<std::pair<std::string, SceneAcc>> rows(g_sceneAcc.begin(), g_sceneAcc.end());
+            std::sort(rows.begin(), rows.end(), [](const auto &x, const auto &y) { return x.second.pos / x.second.n < y.second.pos / y.second.n; });
+            for (const auto &[key, a] : rows)
+            {
+                const char *keep = a.keep == -2 ? "?" : a.keep == -1 ? "vgl" : a.keep == 0 ? "-" : a.keep == 1 ? "L" : a.keep == 2 ? "S" : "LS";
+                std::fprintf(stderr, "[gpuscn]   #%4.1f %-36s %4ux%-4u depth %-3s %6.2f ms a frame (%6.2f a scene, %5.1f%% of frames, %5.1f%% of the GPU) draws %6.1f\n",
+                             a.pos / a.n, key.c_str(), a.w, a.h, keep, a.us / n / 1000.0, a.us / a.n / 1000.0, 100.0 * a.n / n, sum > 0.0 ? 100.0 * a.us / sum : 0.0,
+                             a.draws / a.n);
+            }
+            g_sceneAcc.clear();
+            g_sceneFrames = g_sceneMissing = 0;
+            g_sceneFrameUs = g_sceneCount = 0.0;
+            g_sceneFirst = present + 1u;
+        }
         uint32_t backlog() { return on() ? sent() - done() : 0u; }
-        // Round 87 (Tuning glInflight87): the scene count at the last present,
-        // and the render thread's time waiting for the GPU to reach it.
+        // Round 87: the scene count at the last present, and the render thread's time waiting for the GPU to reach it (the
+        // waits themselves, glInflight87 / glInflight100, deleted in round F1: the counters stay 0).
         uint32_t g_lastPresentScene = 0;
         uint32_t g_prevPresentScene = 0; // round 100: the present before the last one's
         std::atomic<uint64_t> g_inflightWaitUs{0};
         std::atomic<uint64_t> g_inflight100Waits{0}; // round 100: the waits that slept
         uint64_t g_inflight0 = 0;
-        // Round 100 (Tuning glInflight100): the frame before the last one
-        // presented finished on the GPU (at most two frames on it once this
-        // one is sent); waitPreviousFrame (round 87) waits for the last one.
-        void waitFrameBefore()
-        {
-            if (!query_fence.address || !g_prevPresentScene)
-                return;
-            const uint32_t target = g_prevPresentScene;
-            if (static_cast<int32_t>(done() - target) >= 0)
-                return;
-            const uint64_t start = native_renderer::nowUs();
-            while (static_cast<int32_t>(done() - target) < 0 && native_renderer::nowUs() - start < 100000u)
-                std::this_thread::sleep_for(std::chrono::microseconds(200));
-            g_inflightWaitUs.fetch_add(native_renderer::nowUs() - start, std::memory_order_relaxed);
-            g_inflight100Waits.fetch_add(1, std::memory_order_relaxed);
-        }
-        void waitPreviousFrame()
-        {
-            if (!query_fence.address)
-                return;
-            const uint32_t target = g_lastPresentScene;
-            const uint64_t start = native_renderer::nowUs();
-            while (static_cast<int32_t>(done() - target) < 0 && native_renderer::nowUs() - start < 100000u)
-                std::this_thread::sleep_for(std::chrono::microseconds(200));
-            g_inflightWaitUs.fetch_add(native_renderer::nowUs() - start, std::memory_order_relaxed);
-        }
         // The scene that finished as `w`: begun after the last bind noted with
         // value w - 2 (its draw ended the scene before). A frame's first scene
         // follows the swap, which leaves no scene open: its frame's first bind.
@@ -270,6 +518,9 @@ namespace
             const uint64_t swap = ps2x_vita_swap_us;
             Frame &f = g_frames[g_presents % kFrames];
             f.last = sent();
+            if (!g_binds.empty()) // (round GX1: the display's draws, made after its bind)
+                g_binds.back().draws = g_drawCount - g_bindDraws;
+            g_bindDraws = g_drawCount;
             f.binds.swap(g_binds);
             g_binds.clear();
             ++g_presents;
@@ -288,8 +539,57 @@ namespace
                     g_gpuFrameUs += static_cast<double>(tb - ta);
                     ++g_gpuFrames;
                 }
-                // Every 600 presents: frame b's scenes, the slowest first.
-                if ((g_checked + 1u) % 600u == 0u && b.last - a.last < 128u)
+                // Round GX1 (SOTC_GPU_SCENES): every scene of frame b, timed as the [gpu86s] rows below, into the table.
+                if (scenesEvery() && g_checked && b.last - a.last < 256u && tb >= ta && ta)
+                {
+                    uint64_t tPrev = ta;
+                    bool havePrev = true;
+                    for (uint32_t v = a.last + 1u; v - a.last <= b.last - a.last; ++v)
+                    {
+                        uint64_t t = 0;
+                        if (!doneTime(v, t))
+                        {
+                            havePrev = false;
+                            ++g_sceneMissing;
+                            continue;
+                        }
+                        uint64_t ts = 0, from = tPrev;
+                        if (sentTime(v, ts) && ts > from)
+                            from = ts;
+                        const Bind *l = labelOf(v, b, a);
+                        if (havePrev && t >= from)
+                        {
+                            char key[64];
+                            if (l)
+                                std::snprintf(key, sizeof key, "%s [%s]", l->fbo ? l->name : "display", l->fbo ? l->what : "");
+                            else
+                                std::snprintf(key, sizeof key, "? (scene %u)", v - a.last);
+                            SceneAcc &acc = g_sceneAcc[key];
+                            acc.us += static_cast<double>(t - from);
+                            acc.pos += static_cast<double>(v - a.last);
+                            acc.draws += l ? l->draws : 0u;
+                            ++acc.n;
+                            if (l)
+                                acc.w = l->fbo ? l->w : 960u, acc.h = l->fbo ? l->h : 544u, acc.keep = l->keep;
+                        }
+                        else
+                            ++g_sceneMissing;
+                        tPrev = t;
+                        havePrev = true;
+                    }
+                    g_sceneFrameUs += static_cast<double>(tb - ta);
+                    g_sceneCount += static_cast<double>(b.last - a.last);
+                    if (++g_sceneFrames >= scenesEvery())
+                        scenesPrint(g_checked + 1u);
+                }
+                // Every 600 presents: frame b's scenes, the slowest first. Round IN1: SOTC_GPU86S_EVERY=<n> presents instead
+                // (the intro's scenes on the console change every few seconds).
+                static const uint64_t sEvery = []
+                {
+                    const char *e = ps2_diag::env("SOTC_GPU86S_EVERY");
+                    return static_cast<uint64_t>(std::clamp(e ? std::atoi(e) : 600, 10, 6000));
+                }();
+                if ((g_checked + 1u) % sEvery == 0u && b.last - a.last < 128u)
                 {
                     struct Row
                     {
@@ -352,7 +652,7 @@ namespace
             // (shorter lines: more of them lie wholly inside one A/B window).
             static const uint32_t every = []
             {
-                const char *e = std::getenv("SOTC_GPU86_EVERY");
+                const char *e = ps2_diag::env("SOTC_GPU86_EVERY");
                 return static_cast<uint32_t>(std::clamp(e ? std::atoi(e) : 30, 2, 600));
             }();
             if (g_n >= every)
@@ -374,10 +674,12 @@ namespace
         }
 #else
         bool on() { return false; }
-        void bind(uint32_t, uint32_t, uint32_t) {}
+        uint32_t scenesEvery() { return 0u; }
+        int split() { return 0; }
+        inline void drew() {}
+        void noteKeep(uint32_t, int) {}
+        void bind(uint32_t, uint32_t, uint32_t, const char * = nullptr) {}
         void label(const char *, int = 0, int = 0) {}
-        void waitPreviousFrame() {}
-        void waitFrameBefore() {}
         uint32_t backlog() { return 0u; }
         void presented(uint64_t, uint32_t) {}
 #endif
@@ -450,8 +752,11 @@ void main()
     vec4 c = uClip[0] * aPos.x + uClip[1] * aPos.y + uClip[2] * aPos.z + uClip[3];
     // Depth from w, near plane at w = 0.1: depth = 1 - 0.1 / w.
     gl_Position = vec4(c.x, c.y, c.w - 0.2, c.w);
-    float fog = uFogB.z > 0.5 ? clamp(uFogB.w + uFogC.x / max(c.w, 1e-3), 0.0, 255.0) / 255.0 : 1.0;
-    vUV = vec4(aUV + uMisc.zw, c.w, fog * c.w);
+    // F x w. Round W2: at a corner nearer than w = uFogB.y (the near plane: the GPU cuts the triangle there) F is not
+    // clamped: F x w = base x w + scale is a straight line through w = 0, so the cut finds F right; taken at w = 1e-3,
+    // as before (uFogB.y -1e30, SOTC_WATER2=0), it ran far under 0 and the triangle went past the fog's colour.
+    float fog = uFogB.z > 0.5 ? (c.w < uFogB.y ? (uFogB.w * c.w + uFogC.x) / 255.0 : clamp(uFogB.w + uFogC.x / max(c.w, 1e-3), 0.0, 255.0) / 255.0 * c.w) : c.w;
+    vUV = vec4(aUV + uMisc.zw, c.w, fog);
     vColor = aColor / 128.0;
     vColor.a *= uMisc.y;
     if (uMisc.x < -0.5) // water (microcode 1): alpha x (0.2 + 0.8 (1 - |n . v|)) in camera space
@@ -507,9 +812,11 @@ void main()
         oColor = c;
         return;
     }
+    // Round W2: the water's passes (layers 9 and 15) are drawn with FGE too (uFogA.w).
+    float waterFog = uFogA.w > 0.5 ? clamp(vUV.w / vUV.z, 0.0, 1.0) : 1.0;
     if (textured > 2.5)
     {
-        oColor = vec4(clamp(texture(uRefraction, screen).rgb * uDebug.rgb, 0.0, 1.0), -uDebug.w);
+        oColor = vec4(mix(uFogColour.rgb, clamp(texture(uRefraction, screen).rgb * uDebug.rgb, 0.0, 1.0), waterFog), -uDebug.w);
         return;
     }
     if (textured > 1.5)
@@ -522,7 +829,7 @@ void main()
             float band = floor(clamp(1.0 - uv.y, 0.0, 0.999) * 32.0);
             uv.x += (sin(2.0 * (12.0 * band + uFogC.y) * 75.39822 / uFogC.z) + 1.0) * (6.4 * band / uFogC.z + 0.2) / 256.0;
         }
-        oColor = vec4(clamp(texture(uReflection, uv).rgb * uDebug.rgb * vColor.rgb, 0.0, 1.0), clamp(vColor.a * -uDebug.w, 0.0, 1.0));
+        oColor = vec4(mix(uFogColour.rgb, clamp(texture(uReflection, uv).rgb * uDebug.rgb * vColor.rgb, 0.0, 1.0), waterFog), clamp(vColor.a * -uDebug.w, 0.0, 1.0));
         return;
     }
     float lod = uFogC.w > 0.0 ? clamp(log2(max(depth, 1e-3)) * uFogC.z + uFogC.y, 0.0, uFogC.w) : 0.0;
@@ -536,7 +843,7 @@ void main()
         return;
     }
     vec3 rgb = clamp(t.rgb * vColor.rgb, 0.0, 1.0);
-    rgb = mix(uFogColour.rgb, rgb, vUV.w / vUV.z);
+    rgb = mix(uFogColour.rgb, rgb, clamp(vUV.w / vUV.z, 0.0, 1.0));
     if (uFogA.w > 0.5)
     {
         float f = clamp((depth - uFogA.x) / uFogA.y, 0.0, 1.0);
@@ -584,7 +891,7 @@ void main()
         discard;
 #endif
     vec3 rgb = clamp(t.rgb * vColor.rgb, 0.0, 1.0);
-    rgb = mix(uFogColour.rgb, rgb, vUV.w / vUV.z);
+    rgb = mix(uFogColour.rgb, rgb, clamp(vUV.w / vUV.z, 0.0, 1.0));
 #if BG
     if (uFogA.w > 0.5)
     {
@@ -655,6 +962,11 @@ void main()
         oColor = vec4(texture(uSrc, vUV).rgb, uA.x);
     else if (uMode == 4) // tint: rgb x uA.rgb, alpha uA.a
         oColor = vec4(clamp(texture(uSrc, vUV).rgb * uA.rgb, 0.0, 1.0), uA.a);
+    else if (uMode == 27) // a pass of reflectionBegin's mirror blur (a plain copy: ABE 0; uA.x 1: round W1's rgb x a, wrong)
+    {
+        vec4 t = texture(uSrc, vUV);
+        oColor = vec4(t.rgb * (uA.x > 0.5 ? t.a : 1.0), t.a);
+    }
     else if (uMode == 13) // plain copy, alpha kept, shifted by uA.xy
         oColor = texture(uSrc, vUV + uA.xy);
     else if (uMode == 14) // glow: rgb x uA.rgb, alpha x uA.a
@@ -837,8 +1149,9 @@ void main(float3 aPos, float3 aNormal, float4 aColor, float2 aUV,
 {
     float4 c = uClip[0] * aPos.x + uClip[1] * aPos.y + uClip[2] * aPos.z + uClip[3];
     oPosition = float4(c.x, c.y, c.w - 0.2, c.w);
-    float fog = uFogB.z > 0.5 ? clamp(uFogB.w + uFogC.x / max(c.w, 1e-3), 0.0, 255.0) / 255.0 : 1.0;
-    vUV = float4(aUV + uMisc.zw, c.w, fog * c.w);
+    // F x w (see the GLSL one: round W2's corners behind the near plane).
+    float fog = uFogB.z > 0.5 ? (c.w < uFogB.y ? (uFogB.w * c.w + uFogC.x) / 255.0 : clamp(uFogB.w + uFogC.x / max(c.w, 1e-3), 0.0, 255.0) / 255.0 * c.w) : c.w;
+    vUV = float4(aUV + uMisc.zw, c.w, fog);
     vColor = aColor / 128.0;
     vColor.a *= uMisc.y;
     if (uMisc.x < -0.5) // water (microcode 1): alpha x (0.2 + 0.8 (1 - |n . v|)) in camera space
@@ -880,8 +1193,10 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : 
             discard;
         return c;
     }
+    // Round W2: the water's passes' fog (see the GLSL one).
+    float waterFog = uFogA.w > 0.5 ? saturate(vUV.w / vUV.z) : 1.0;
     if (textured > 2.5)
-        return float4(saturate(tex2D(uRefraction, screen).rgb * uDebug.rgb), -uDebug.w);
+        return float4(lerp(uFogColour.rgb, saturate(tex2D(uRefraction, screen).rgb * uDebug.rgb), waterFog), -uDebug.w);
     if (textured > 1.5) // TEX0 TCC 0: the mirror's alpha is not read; reflectionBegin's ripple
     {
         float2 uv = screen;
@@ -890,7 +1205,7 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : 
             float band = floor(clamp(1.0 - uv.y, 0.0, 0.999) * 32.0);
             uv.x += (sin(2.0 * (12.0 * band + uFogC.y) * 75.39822 / uFogC.z) + 1.0) * (6.4 * band / uFogC.z + 0.2) / 256.0;
         }
-        return float4(saturate(tex2D(uReflection, uv).rgb * uDebug.rgb * vColor.rgb), saturate(vColor.a * -uDebug.w));
+        return float4(lerp(uFogColour.rgb, saturate(tex2D(uReflection, uv).rgb * uDebug.rgb * vColor.rgb), waterFog), saturate(vColor.a * -uDebug.w));
     }
     float lod = uFogC.w > 0.0 ? clamp(log2(max(depth, 1e-3)) * uFogC.z + uFogC.y, 0.0, uFogC.w) : 0.0;
     float4 t = textured > 0.5 ? tex2Dlod(uTex, float4(vUV.xy, 0.0, lod)) : float4(0.50196, 0.50196, 0.50196, 1.0); // untextured: the vertex colour as is (255 = white)
@@ -900,7 +1215,7 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : 
     if (uDebug.w > 0.0)
         return float4(uDebug.rgb, uDebug.w > 1.5 ? alpha : 1.0); // w 2: SOTC_GL_DYN_TINT (the draw's own alpha)
     float3 rgb = saturate(t.rgb * vColor.rgb);
-    rgb = lerp(uFogColour.rgb, rgb, vUV.w / vUV.z);
+    rgb = lerp(uFogColour.rgb, rgb, saturate(vUV.w / vUV.z));
     if (uFogA.w > 0.5)
     {
         float f = saturate((depth - uFogA.x) / uFogA.y);
@@ -920,6 +1235,15 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : 
 #endif
 #ifndef UNTEX
 #define UNTEX 0
+#endif
+#ifndef AT
+#define AT 0
+#endif
+#ifndef ATHI
+#define ATHI 0
+#endif
+#ifndef NOFOGMIX
+#define NOFOGMIX 0
 #endif
 float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1,
 #if !NOSCREEN
@@ -952,7 +1276,30 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1,
     float4 t = textured > 0.5 ? tex2Dlod(uTex, float4(vUV.xy, 0.0, lod)) : float4(0.50196, 0.50196, 0.50196, 1.0); // untextured: the vertex colour as is (255 = white)
     float alpha = saturate(t.a * (textured > 0.5 ? 2.0 : 1.0) * vColor.a);
 #endif
-#if CUT && SOFT
+#if CUT && AT
+    // Round GX1 (Tuning gx1At): a draw without the guard (NOSCREEN) whose
+    // cut-out's two sides the CPU gives as they are: x the least alpha kept
+    // (max(0.02, AREF) as the CUT programs take it, the same float), y the
+    // alpha from which the pixel is cut too (ATHI only: the alpha test's
+    // second pass). The same compares on the same values without the max and
+    // the y > 0 juggling (~20 of the CUT programs' ~34 instructions a pixel
+    // were the booleans).
+#if ATHI
+    bool away = alpha < uAlpha.x || alpha >= uAlpha.y;
+#else
+    bool away = alpha < uAlpha.x;
+#endif
+#if !NOSCREEN
+    // Round GX2 (Tuning gx2Bg): the background's draws with the guard: the
+    // CUT program's two discards (layer 1 nearer than its near plane; the
+    // cut-out) as one, the cut-out's side from the CPU as above.
+    away = away || vScreen.w < 0.0;
+#endif
+#if !SOFT
+    if (away)
+        discard;
+#endif
+#elif CUT && SOFT
     // Round 75: the cut-out without `discard`, for draws that write no depth
     // or stencil and blend by the source alpha into a target whose alpha is
     // kept or never read again: a cut pixel leaves 0 x its colour + the
@@ -972,7 +1319,12 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1,
         discard;
 #endif
     float3 rgb = saturate(t.rgb * vColor.rgb);
-    rgb = lerp(uFogColour.rgb, rgb, vUV.w / vUV.z);
+#if !NOFOGMIX
+    // (Round GX2, Tuning gx2NoFog: NOFOGMIX 1 for a draw without vertex fog,
+    // whose vertex program gives vUV.w = vUV.z: the factor w / w, the mix left
+    // out as GP1's PFOG 0.)
+    rgb = lerp(uFogColour.rgb, rgb, saturate(vUV.w / vUV.z));
+#endif
 #if BG
     if (uFogA.w > 0.5)
     {
@@ -997,6 +1349,66 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1,
 float4 main() : COLOR
 {
     return float4(0.0, 0.0, 0.0, 0.0);
+}
+)";
+
+    // Round GP1: the particles' fragment program. The plain SOFT program
+    // (kWorldFragment with CUT, SOFT, NOLOD) as a particle draw runs it: no
+    // guard (vScreen.w, layer 1 only), no alpha test (uAlpha 0: a particle
+    // writes no depth, so the GS test's passes never apply), so the cut-out
+    // is the fixed 0.02 and the pixel's result is the same. PFOG 0 (a draw
+    // without vertex fog: the mix's factor is w / w) leaves the mix out.
+    const char *kParticleFragment = R"(
+#ifndef PFOG
+#define PFOG 1
+#endif
+float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, uniform sampler2D uTex
+#if PFOG
+            , uniform float4 uFogColour
+#endif
+            ) : COLOR
+{
+    float4 t = tex2D(uTex, vUV.xy);
+    float alpha = saturate(t.a * 2.0 * vColor.a);
+    float3 rgb = saturate(t.rgb * vColor.rgb);
+#if PFOG
+    rgb = lerp(uFogColour.rgb, rgb, saturate(vUV.w / vUV.z));
+#endif
+    return alpha < 0.02 ? float4(0.0, 0.0, 0.0, 0.0) : float4(rgb, alpha);
+}
+)";
+
+    // Round GP2: the particles' program for their half-size picture
+    // (Tuning gp2HalfParticles): kParticleFragment's colour and cut-out, and
+    // the depth test done here against the picture's depth (uSceneDepth: the
+    // picture's DF32M depth buffer, stored by the scene before, read as a
+    // texture): the particle's depth is the one its vertex program gives the
+    // GPU, (w - 0.2) / w in -1..1, 1 - 0.1 / w in the buffer (w = vUV.z, the
+    // view depth; the GPU's LEQUAL test passes where it is not over the
+    // picture's). A pixel behind the picture's leaves the target as it was
+    // (0 x colour, alpha 0: see the blend in pass()). abs(): the buffer's top
+    // bit is GXM's mask bit. uGp2.x: 1 a Normal draw, 0 an Additive one.
+    const char *kParticleHalfFragment = R"(
+#ifndef PFOG
+#define PFOG 1
+#endif
+float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : TEXCOORD2, uniform sampler2D uTex, uniform sampler2D uSceneDepth, uniform float4 uGp2
+#if PFOG
+            , uniform float4 uFogColour
+#endif
+            ) : COLOR
+{
+    float scene = abs(tex2D<float>(uSceneDepth, vScreen.xy / vScreen.z * 0.5 + 0.5)); // (a float read: a half's steps near 1 are 5e-4)
+    bool behind = vUV.z * (1.0 - scene) > 0.1; // 1 - 0.1 / w > scene, without the division (w > 0)
+    float4 t = tex2D(uTex, vUV.xy);
+    float alpha = saturate(t.a * 2.0 * vColor.a);
+    float3 rgb = saturate(t.rgb * vColor.rgb);
+#if PFOG
+    rgb = lerp(uFogColour.rgb, rgb, saturate(vUV.w / vUV.z));
+#endif
+    // Premultiplied (blended ONE, 1 - As: the same factors for colour and
+    // alpha); uGp2.x 0 for an Additive draw: no coverage (blended ONE, ONE).
+    return (alpha < 0.02 || behind) ? float4(0.0, 0.0, 0.0, 0.0) : float4(rgb * alpha, alpha * uGp2.x);
 }
 )";
 
@@ -1299,6 +1711,65 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     float4 g1 = saturate(float4(tex2D(uSrc, uv).rgb * uA.rgb, tex2D(uSrc, uv).a * uA.a));
     float4 g2 = saturate(float4(tex2D(uSrc2, uv).rgb * uB.rgb, tex2D(uSrc2, uv).a * uB.a));
     return float4(g2.rgb * g2.a + g1.rgb * (g1.a * (1.0 - g2.a)), 1.0 - (1.0 - g1.a) * (1.0 - g2.a));
+#elif MODE == 27
+    // reflectionBegin's shrink passes of the mirror (spriteTexFast copies with
+    // ABE 0: the colour as it is), the four bilinear reads at the source
+    // texels' corners being the first pass's 2 x 2 boxes (256 -> 64 in one, or
+    // 256 -> 128). uA.y 1: round W1's picture (SOTC_WATER2=0), each pass rgb x
+    // a (uA.x 2: two passes, 1: one): the sky, whose alpha in the mirror is
+    // low, came out black and the walls pale.
+    float4 t0 = tex2D(uSrc, uv - uSize.xy), t1 = tex2D(uSrc, uv + float2(uSize.x, -uSize.y)), t2 = tex2D(uSrc, uv + float2(-uSize.x, uSize.y)), t3 = tex2D(uSrc, uv + uSize.xy);
+    float4 mean = (t0 + t1 + t2 + t3) * 0.25;
+    float3 twice = (t0.rgb * t0.a + t1.rgb * t1.a + t2.rgb * t2.a + t3.rgb * t3.a) * 0.25;
+    float3 old = (uA.x > 1.5 ? twice : mean.rgb) * mean.a;
+    return float4(uA.y > 0.5 ? old : mean.rgb, mean.a);
+#elif MODE == 28
+    // The mirror blur's stretch back, 64 -> 128 -> 256 as the GS's two
+    // bilinear copies in one pass: the four texels of the 128 x 128 image
+    // around the pixel, each a bilinear read of the 64 x 64 one (of a 128 x 128
+    // source: the plain bilinear read). uA.y 1: round W1's rgb x a a pass.
+    // No branches: libshacccg did not come back from a version with `if`s.
+    float2 p = uv * 128.0 - 0.5;
+    float2 f = frac(p);
+    float2 lo = (p - f + 0.5) * 0.0078125;
+    float2 hi = lo + 0.0078125;
+    float4 c00 = tex2D(uSrc, lo);
+    float4 c10 = tex2D(uSrc, float2(hi.x, lo.y));
+    float4 c01 = tex2D(uSrc, float2(lo.x, hi.y));
+    float4 c11 = tex2D(uSrc, hi);
+    float4 t = lerp(lerp(c00, c10, f.x), lerp(c01, c11, f.x), f.y);
+    float k = uA.x > 1.5 ? t.a * t.a : t.a;
+    return float4(t.rgb * (uA.y > 0.5 ? k : 1.0), t.a);
+#elif MODE == 29
+    // Round GP2: the particles' half-size picture as it is: their colour
+    // (premultiplied), and in alpha how much of the picture they cover
+    // (QuadBlend::Premul). uA.x (SOTC_GP2_DEBUG 6 / 7): its alpha / colour shown alone.
+    float4 h = SRC(uv);
+    if (uA.x > 4.5) // round GP2: the half-size picture's own clear (nothing, nothing covered)
+        return float4(0.0, 0.0, 0.0, 0.0);
+    return uA.x > 0.5 ? (uA.x > 1.5 ? float4(h.rgb, 1.0) : float4(h.aaa, 1.0)) : h;
+#elif MODE == 31
+    // Round GX3 (gx3bloom, a player option: not the same picture): the GS
+    // chain's mask straight at 64 x 64 inside the temporal step (mode 23).
+    // A 64 x 64 texel is the mean of 4 x 4 texels of the 256 x 256 mask
+    // (mode 15, then the 128 and 64 bilinear halvings); here each of those 16
+    // is the picture's mask at the nearest PS2 texel (mode 15's bilinear of
+    // four left out), in the mask colour uB.rgb, stored in 8 bits as the
+    // chain's 64 x 64 copy. uA.x the history's share, uA.zw the picture's
+    // size, uSize the history's region (as mode 23). Rows from the top.
+    float2 q = float2(floor(uv.x * 64.0), 63.0 - floor(uv.y * 64.0)) * 4.0;
+    float2 sz = uA.zw, s31 = uA.zw / float2(512.0, 448.0);
+    float m = 0.0;
+#define M31(I, J) { float2 a = clamp(floor((q + float2(I, J) + 0.5) * float2(2.0, 1.75)), float2(0.0, 0.0), float2(511.0, 447.0)); \
+        float2 x = min(floor((a + 0.5) * s31), sz - 1.0); \
+        m += step(0.5, tex2D(uSrc, (float2(x.x, sz.y - 1.0 - x.y) + 0.5) / sz).a); }
+    M31(0.0, 0.0) M31(1.0, 0.0) M31(2.0, 0.0) M31(3.0, 0.0)
+    M31(0.0, 1.0) M31(1.0, 1.0) M31(2.0, 1.0) M31(3.0, 1.0)
+    M31(0.0, 2.0) M31(1.0, 2.0) M31(2.0, 2.0) M31(3.0, 2.0)
+    M31(0.0, 3.0) M31(1.0, 3.0) M31(2.0, 3.0) M31(3.0, 3.0)
+    float3 cd = floor(uB.rgb * (m * 0.0625) * 255.0 + 0.5);
+    float3 cs = floor(tex2D(uSrc2, uv * uSize.xy + uSize.zw).rgb * 255.0 + 0.5);
+    return float4((cd + floor((cs - cd) * uA.x)) / 255.0, 1.0);
 #else
     return float4(tex2D(uSrc, uv).rgb * uB.rgb * uB.a, 1.0);
 #endif
@@ -1472,7 +1943,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     struct Mesh
     {
         GLuint buffer = 0;
-        int pool = -1;        // a kept mesh in a shared buffer (Renderer::pools), from vertex `first` (buffer 0)
         uint8_t minAlpha = 0; // the least vertex alpha (kept meshes; 0: not known)
         uint8_t maxAlpha = 0xFF; // round 45: the greatest (kept meshes; 0xFF: not known)
         // Round 45: a frame's own mesh's least / greatest vertex alpha, read in
@@ -1485,6 +1955,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         bool indexed = false; // `count` indices: dynamic from indexArena[firstIndex], else in indexBuffer
         uint32_t firstIndex = 0;
         GLuint indexBuffer = 0;
+        // Round WV1: a piece of a world model (Renderer::shapeBlocks[shapePool]): `count` 16-bit indices from `first` of the
+        // package's list; -1: not one. waiting: its package is not copied to the GPU yet (Renderer::shapesIn's slot).
+        int shapePool = -1;
+        int waiting = -1;
         bool skinned = false; // uploadSkinnedMesh: SkinVertex, posed by skinProgram
         uint64_t frame = 0;   // the arena it went into (debugging)
         uint64_t used = 0;    // the last frame that drew it (eviction)
@@ -1537,6 +2011,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         GLuint texture = 0, fbo = 0, depth = 0;
         GLuint stencil = 0; // the Vita: a depth-stencil renderbuffer asking vitaGL for a stencil (round 38)
         uint32_t width = 0, height = 0;
+        mutable bool begun = false; // round LD2: its first scene was made (the Vita: that takes the console about 22 ms)
     };
 
     struct Renderer
@@ -1544,9 +2019,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         GLuint mainProgram = 0, quadProgram = 0;
         GLuint skinProgram = 0; // the main program posing a skinned mesh's bind pose first (0: not built)
 #if defined(PS2X_NATIVE_VITA)
-        GLuint quadPrograms[27] = {}; // (19-21: round 93's, the Vita; 26: round 98's glow98)
-        GLuint regionPrograms[26] = {}; // round 94 (the Vita): kQuadVertexRegion + CLAMPED by mode (0, 1, 9, 16, 19-25)
-        static constexpr int kRegionModes[] = {0, 1, 9, 13, 16, 19, 20, 21, 22, 23, 24, 25};
+        GLuint quadPrograms[30] = {}; // (19-21: round 93's, the Vita; 26: round 98's glow98; 28: round W1's; 29: round GP2's)
+        GLuint regionPrograms[32] = {}; // round 94 (the Vita): kQuadVertexRegion + CLAMPED by mode (0, 1, 9, 16, 19-25; 27: round W1's; 31: round GX3's)
+        static constexpr int kRegionModes[] = {0, 1, 9, 13, 16, 19, 20, 21, 22, 23, 24, 25, 27};
         bool regionReady = false; // every one of them built // by mode (8 and 11: the bloom mask's, see kQuadFragment; 12 unused; 15-18 the GS bloom chain, round 65b)
 #endif
         GLuint quadBuffer = 0, blurBuffer = 0, vao = 0;
@@ -1567,6 +2042,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         Target backgroundLow; // round 87 (Tuning glBgSmall87): the background layer drawn at 256 x 256, made at its first use
         Target reflectionLow; // round 88 (Tuning glMirror88): the mirror drawn at 256 x 256, made at its first use
         Target *mirrorTarget = &reflection; // round 88: the mirror target this frame's passes read
+        // Round W1: reflectionBegin's blur of the mirror (layer 15 reads it
+        // blurred, layer 14 as drawn): the 128 / 64 square steps and the
+        // blurred image (the mirror's size), made at their first use.
+        Target mirrorHalf, mirrorQuarter, mirrorBlurred;
+        const Target *mirrorRead15 = nullptr; // what layer 15 reads this frame (nullptr: the mirror as drawn)
+        bool water1Frame = false;             // round W2: this frame's water is round W1's (SOTC_WATER2=0 / _AB)
+        GLuint boundMirror = 0;               // unit 2's texture in the pass being drawn
         // Round 88 ([r88] line with [shadow]): draws / vertices drawn with
         // blending off (glOpaque88); Normal-blend draws without discard that
         // keep their blend (alpha under 1 or not known) and why; mirror frames at 256.
@@ -1581,6 +2063,123 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         {
             uint64_t noScreen = 0, noScreenVerts = 0, halfCut = 0, px = 0, tex = 0, half = 0;
         } r92Stats;
+        // Round GP1 ([r92] line): particle draws / vertices through the particles' program (gp1Particles).
+        struct
+        {
+            uint64_t draws = 0, verts = 0;
+        } gp1Stats;
+        // Round GX1 ([gx1] line, with [r92]): draws through the AT programs (gx1At: first passes, alpha-test second
+        // passes), draws left out as drawing nothing (gx1Empty), the picture's last scenes without the depth load (gx1Depth).
+        struct
+        {
+            uint64_t first = 0, second = 0, empty = 0, emptyVerts = 0, noDepth = 0, depthNeeded = 0;
+        } gx1Stats;
+        // Round GX2 ([gx2] line, with [gx1]): the background's draws through the guard's AT programs (gx2Bg; with the
+        // fog's mix left out: gx2NoFog), the plain SOFT draws through the particles' program (gx2Soft; without the
+        // mix), the picture's last scenes begun without the depth load (gx2Last; needing it), the scenes before them
+        // begun without the store (gx2Store), and colour scenes begun after such a scene before the last one (must stay 0).
+        struct
+        {
+            uint64_t bg = 0, bgNoFog = 0, soft = 0, softNoFog = 0, last = 0, lastNeeded = 0, store = 0, storeSkipped = 0, broken = 0;
+        } gx2Stats;
+        // Round GX3 ([gx3] line, with [gx2]): fur shells left out and kept (gx3Fur), bloom chains made by the 64 x 64 mask
+        // (gx3Bloom), screen blurs drawn with half the copies and the copies left out (gx3Blur).
+        struct
+        {
+            uint64_t furCut = 0, furKept = 0, bloom = 0, blurs = 0, blurCut = 0;
+        } gx3Stats;
+        // Round GX3 (gx3Blur, a player option): a screen blur's copies, halved (rounded up) when it is on. The copies stay
+        // evenly spread over the same span (copy i at (n - i) / n of the turn, zoom and shift) and are averaged as before,
+        // so the blur keeps its length with fewer, wider-spaced ghosts.
+        int gx3Steps(int steps)
+        {
+            if (!native_renderer::tuning().gx3Blur || steps <= 1)
+                return steps;
+            const int n = (steps + 1) / 2;
+            ++gx3Stats.blurs;
+            gx3Stats.blurCut += static_cast<uint64_t>(steps - n);
+            return n;
+        }
+        // Round GX2 (gx2Store): armed from the shadows' darkening until the bloom's add. vitaGL's count of scenes
+        // begun (vgl_celo_scenes) when the darkening was drawn; whether the darkening began a scene (with the keep set
+        // for it) or was drawn into one already open; a scene begun between it and the bloom mask's draws.
+        bool gx2StoreArmed = false, gx2DarkenNew = false, gx2StoreBroken = false;
+        uint32_t gx2SceneMark = 0;
+        // Round GP2 (Tuning gp2HalfParticles, the Vita): the layers made of
+        // particles only drawn into ptclHalf (half the picture's size each
+        // way) against the picture's depth (sceneDepthTexture: the picture's
+        // depth buffer as a DF32M texture, vglTexImageDepthBuffer), then laid
+        // over the picture once. ptclHalfLayers: this frame's (bit = layer).
+        // [gp2] line: frames, layers, draws, vertices a frame; layers left in
+        // the picture and why.
+        Target ptclHalf;
+        GLint gp2At[2] = {-1, -1}; // the half-size programs' uGp2 (x: Normal 1 / Additive 0)
+        float gp2SentZ[2] = {-1.0f, -1.0f};
+        // SOTC_GP2_DEBUG (debugging): 1 the half-size picture left empty (the
+        // composite alone), 3 no composite (the layer's particles not shown),
+        // 6 / 7 the picture replaced by the half-size picture's alpha / colour,
+        // 8 the frames that drew a layer at half size marked (a black square
+        // at the top-left corner), 9 the layer drawn into the picture itself
+        // through the half-size program (its depth test from the texture
+        // alone, the GPU's off): the depth texture checked against the GPU's.
+        static int gp2Debug()
+        {
+            static const int d = ps2_diag::env("SOTC_GP2_DEBUG") ? std::atoi(ps2_diag::env("SOTC_GP2_DEBUG")) : 0;
+            return d;
+        }
+        GLuint sceneDepthTexture = 0;
+        uint32_t ptclHalfLayers = 0;
+        // SOTC_GP2_MIN=<pictures> (default 1): the least screen area (in
+        // pictures) of a layer's particles for it to be drawn at half size:
+        // under it the scene's split and the full-picture composite cost more
+        // than the quarter of the particles' pixels saves.
+        static float gp2MinPictures()
+        {
+            static const float least = ps2_diag::env("SOTC_GP2_MIN") ? static_cast<float>(std::atof(ps2_diag::env("SOTC_GP2_MIN"))) : 1.0f;
+            return least;
+        }
+        // A particle draw's screen area in pixels of a tw x th picture, a
+        // bound: its triangles projected, each corner's position held to the
+        // picture's edges; a triangle with a corner at or behind the near
+        // plane counts as the whole picture.
+        float gp2Pixels(const Draw &d, const Mesh &m, float tw, float th) const
+        {
+            if (!m.dynamic || m.indexed || m.skinned)
+                return tw * th; // (particles are the frame's own plain triangles; anything else: counted whole)
+            const native_renderer::Vertex *v = arena.data();
+            const size_t avail = arena.size();
+            if (static_cast<size_t>(m.first) + m.count > avail)
+                return 0.0f;
+            const float *c = d.clip;
+            float area = 0.0f;
+            for (uint32_t t = 0; t + 2u < m.count; t += 3u)
+            {
+                float p[3][2];
+                bool near = false;
+                for (uint32_t j = 0; j < 3u; ++j)
+                {
+                    const native_renderer::Vertex &q = v[m.first + t + j];
+                    const float cw = c[3] * q.x + c[7] * q.y + c[11] * q.z + c[15];
+                    if (!(cw > 0.1f))
+                    {
+                        near = true;
+                        break;
+                    }
+                    const float inv = 1.0f / cw;
+                    p[j][0] = std::clamp((c[0] * q.x + c[4] * q.y + c[8] * q.z + c[12]) * inv, -1.0f, 1.0f);
+                    p[j][1] = std::clamp((c[1] * q.x + c[5] * q.y + c[9] * q.z + c[13]) * inv, -1.0f, 1.0f);
+                }
+                if (near)
+                    return tw * th * 4.0f;
+                area += std::fabs((p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[2][0] - p[0][0]) * (p[1][1] - p[0][1])) * 0.5f;
+            }
+            return area * 0.25f * tw * th; // (the picture is 2 x 2 in NDC)
+        }
+        struct
+        {
+            uint64_t layers = 0, draws = 0, verts = 0, mixed = 0, few = 0, fogged = 0, noTex = 0, additive = 0;
+            double pictures = 0.0, fewPictures = 0.0; // the layers' screen area (pictures), taken / under the least
+        } gp2Stats;
         // Round 93 ([r93] line with [shadow]): mirror passes skipped (mirror93);
         // draws / vertices drawn with blending off by atop93 (and why: the
         // alpha test's first pass at AREF >= 0x80, or a cut draw of least
@@ -1591,6 +2190,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         {
             uint64_t mirrorSkip = 0, mirrorDrawn = 0, atop = 0, atopVerts = 0, atopTest = 0, atopLeast = 0, aref[4] = {}, atBlended = 0, atBlendedVerts = 0, post = 0, blur = 0, glow = 0;
         } r93Stats;
+        struct
+        {
+            uint64_t blurred = 0; // round W1: frames whose layer 15 read the blurred mirror
+        } w1Stats;
         bool bloomDirect94 = false; // round 94: this frame's composite reads bloomAtlas's B region (bloom94 with blur93 and post93)
         // Round 93's blur93 weights (see gsBloomChain): the 12 chained lerps' and the centre's, the truncations' mean loss in wts[13].
         static void blur93Weights(float taps, float wts[16])
@@ -1627,7 +2230,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // Tuning midFrameRedraw: the picture up to a mid-frame effect's layer
         // drawn again into a target of its own (one per effect), and the
         // heat haze's 256 x 256 copy apart from the water's.
-        Target prefix[3], hazeSmall;
+        Target prefix[3], hazeSmall, hazeSmall2;
         Target shownFrame[2]; // what the host shows, alternately (the GPU draws later: never the target being drawn)
         int shownIndex = 0;
         // Round 73 (Tuning glFewScenes, the Vita): a second picture, drawn in
@@ -1745,6 +2348,28 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // bloomAtlas: the GS bloom chain's two blurs, 128 x 128 (B) and the
         // 64 x 64 history (A). Made with the picture-sized targets.
         Target fxAtlas[2], bloomAtlas;
+        Target gx1Split; // round GX1 (SOTC_GPU_SPLIT, measuring): the empty 16 x 16 scene that breaks the picture's at a layer
+        uint32_t gx1Splits = 0; // this frame's breaks (at most 48)
+#if defined(PS2X_NATIVE_VITA)
+        void gx1SplitAt(const Target &picture, uint32_t layer, uint32_t cls)
+        {
+            if (!gx1Split.fbo)
+            {
+                makeTarget(gx1Split, 16, 16, false);
+                boundFbo = ~0u; // (makeTarget bound it)
+            }
+            ++gx1Splits;
+            gpu86::label("split");
+            bindTarget(gx1Split);
+            glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+            glClear(GL_COLOR_BUFFER_BIT); // (a scene needs work: the picture's ends here)
+            if (cls)
+                gpu86::label("L%d c%d", static_cast<int>(layer), static_cast<int>(cls - 1u));
+            else
+                gpu86::label("L%d", static_cast<int>(layer));
+            bindTarget(picture);
+        }
+#endif
         bool bloomAtlasHistory = false; // the GS chain's history is in bloomAtlas (bloom94), else in gsBloom[4]
         Region fxSH() const { return Region{0, 0, bloomTex[0].width, bloomTex[0].height}; }
         Region fxGR() const { return Region{bloomTex[0].width, 0, 64, 64}; }
@@ -1784,6 +2409,17 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             std::unordered_map<uint64_t, std::vector<float>> pos, skin;
             std::unordered_map<uint64_t, std::vector<uint32_t>> skinIdx;
         } px98;
+        // Round GP1: the particle programs' instructions (no fog mix, with it), from Vita3K's shader log of the
+        // libshacccg output (docs/gp1_particles.md).
+        static constexpr int kGp1Instr[2] = {12, 16};
+        // Round GP2: the half-size particle programs' (no fog mix, with it): Vita3K's shader log of the fog one, 29 a pixel after PHAS; the other estimated 4 fewer.
+        static constexpr int kGp2Instr[2] = {25, 29};
+        // Round GX1: the AT programs' instructions a pixel [kind][SOFT][ATHI] (Vita3K's shader log of gx1b, docs/decomp_gx1.md:
+        // NOLOD soft 20 / soft hi 21 / cut 19, UNTEX cut 16, LOD 36-37; the others the nearest one's + 1).
+        static constexpr int kGx1AtInstr[3][2][2] = {{{36, 37}, {36, 37}}, {{19, 20}, {20, 21}}, {{16, 17}, {17, 18}}};
+        // Round GX2: the guard's AT programs' instructions a pixel [NOFOGMIX][kind] (Vita3K's shader log of gx2a, docs/decomp_gx2.md, on GX1's
+        // scale: lines after PHAS - 1; LOD 32, NOLOD 20, NOLOD without the mix 14 read; the UNTEX ones and the LOD one without the mix estimated).
+        static constexpr int kGx2GuardInstr[2][3] = {{32, 20, 16}, {26, 14, 11}};
         static int px98Instr(int slot)
         {
             // slots: 0 main / 1 skinned main (148); lean 2 + 4 sk + 2 BG + CUT (LOD: 28 / 50 / 53 / 76);
@@ -1812,16 +2448,42 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 return 10;
             if (slot == 37 || slot == 38)
                 return 34;
+            if (slot == 39 || slot == 40) // round GP1 (Vita3K's shader log of the build: see docs/gp1_particles.md)
+                return slot == 39 ? kGp1Instr[0] : kGp1Instr[1];
+            if (slot == 41 || slot == 42) // round GP2 (Vita3K's shader log of the build: see docs/gp2_title_gpu.md)
+                return slot == 41 ? kGp2Instr[0] : kGp2Instr[1];
+            if (slot >= 43 && slot < 67) // round GX1 (the AT programs; Vita3K's shader log of the build: see docs/decomp_gx1.md)
+                return kGx1AtInstr[(slot - 43) / 8][((slot - 43) >> 1) & 1][(slot - 43) & 1];
+            if (slot >= 67 && slot < 73) // round GX2 (the guard's AT programs; Vita3K's shader log of the build: see docs/decomp_gx2.md)
+                return kGx2GuardInstr[(slot - 67) / 3][(slot - 67) % 3];
             return 50;
         }
         static const char *px98SlotName(int slot)
         {
-            static const char *names[39] = {"main", "mainSk", "lean", "leanCut", "leanBG", "leanBGCut", "leanSk", "leanSkCut", "leanSkBG", "leanSkBGCut",
+            static const char *names[43] = {"main", "mainSk", "lean", "leanCut", "leanBG", "leanBGCut", "leanSk", "leanSkCut", "leanSkBG", "leanSkBGCut",
                                             "vol", "plain", "plainCut", "plainBG", "plainBGCut", "plainSk", "plainSkCut", "plainSkBG", "plainSkBGCut",
                                             "soft", "softSk", "ns", "nsSk", "nsPlain", "nsPlainSk",
                                             "untex", "untexCut", "untexBG", "untexBGCut", "untexSk", "untexSkCut", "untexSkBG", "untexSkBGCut",
-                                            "untexSoft", "untexSoftSk", "nsUntex", "nsUntexSk", "plainSoft", "plainSoftSk"};
-            return slot >= 0 && slot < 39 ? names[slot] : "?";
+                                            "untexSoft", "untexSoftSk", "nsUntex", "nsUntexSk", "plainSoft", "plainSoftSk", "ptcl", "ptclFog", "ptclHalf", "ptclHalfFog"};
+            if (slot >= 67 && slot < 73) // round GX2: the guard's AT programs (kGuardSlot)
+            {
+                static const char *g[6] = {"atgLodCut", "atgPlainCut", "atgUntexCut", "atgLodCutNf", "atgPlainCutNf", "atgUntexCutNf"};
+                return g[slot - 67];
+            }
+            if (slot >= 43 && slot < 67) // round GX1: the AT programs (kAtSlot)
+            {
+                static char at[24][24];
+                static bool made = false;
+                if (!made)
+                {
+                    static const char *kinds[3] = {"atLod", "atPlain", "atUntex"};
+                    for (int i = 0; i < 24; ++i)
+                        std::snprintf(at[i], sizeof at[i], "%s%s%s%s", kinds[i / 8], (i & 4) ? "Sk" : "", (i & 2) ? "Soft" : "Cut", (i & 1) ? "Hi" : "");
+                    made = true;
+                }
+                return at[slot - 43];
+            }
+            return slot >= 0 && slot < 43 ? names[slot] : "?";
         }
         // One triangle's covered pixels in a w x h target: clipped in clip
         // space (the near plane at w 0.1: z = w - 0.2 against -w; the four
@@ -1951,7 +2613,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // (a sprite in FOGCOL before the sky): where no sky or far scenery
         // covers it the openings showed black (SOTC_BG_CLEAR_FOG=0: black).
         // Layer 1's vertex fog by each draw's FGE (round 65e; SOTC_BG_FGE=0:
-        // none on layer 1, as before; SOTC_NATIVE_BGFOG=1: on every one).
+        // none on layer 1, as before).
         static bool bgFgeOn()
         {
             static const bool on = !std::getenv("SOTC_BG_FGE") || std::atoi(std::getenv("SOTC_BG_FGE")) != 0;
@@ -2046,57 +2708,65 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #endif
         IdMap<Mesh> meshes;
         IdMap<Texture> textures;
-        // Kept meshes share a few large vertex buffers (Tuning glMeshPools):
-        // the attributes are set once per buffer, not once per mesh (~2,500
-        // meshes at the altar, most a few dozen vertices), and the draws of
-        // meshes uploaded one after the other can be merged into one range.
-        // Each pool's free ranges (start, count) in vertex order; what is let
-        // go waits kPoolReuseFrames frames (the GPU may still read it).
-        struct Pool
+        struct Upload
         {
-            GLuint buffer = 0;
-            uint8_t *mapped = nullptr; // the Vita: its memory, written in place
-            // Round 118 (SOTC_RUNSRC118, default 1): the same bytes at the same
-            // offsets in cached main RAM (a memory block of its own, outside the
-            // newlib heap), written beside `mapped` at upload and compaction.
-            // Run copies and compaction read their vertices from here: the
-            // CPU never reads `mapped` (GPU memory, uncached: the console's
-            // ~35 ms per MB of round 112). nullptr: no block (its meshes'
-            // runs are drawn one by one).
-            uint8_t *source = nullptr;
-            int sourceBlock = -1;
-            uint32_t capacity = 0;
-            std::vector<std::pair<uint32_t, uint32_t>> free;
+            enum Kind : uint8_t
+            {
+                MeshKind,
+                SkinnedKind,
+                TextureKind
+            } kind = MeshKind;
+            uint64_t id = 0;
+            uint32_t count = 0, width = 0, height = 0, levels = 1;
+            std::vector<uint8_t> bytes; // vertices, or the texture's levels
+            std::vector<uint32_t> indices;
         };
-        struct PoolRange
+        // ---- Round WV1: the world's shapes ------------------------------------------------------------------------------
+        // Models' geometry as their files arrive (native_renderer::uploadShapes): a package a vertex buffer and a list of 16-bit
+        // indices of its own, until its last piece's model leaves (dropShapes). Never evicted by age, budget or pressure: the
+        // files' own coming and going is the budget. The lists are kept in main RAM too (neighbours' lists joined: the CPU
+        // never reads the GPU's memory); the vertices are not. Packages are small (world_shapes.cpp): Vita3K copies, for
+        // each indexed draw, its vertex buffer from the start to the draw's last vertex into a 64 MB ring (with 2.3 MB
+        // buffers the ring overran itself: torn pictures); the console reads only the vertices named.
+        struct ShapeBlock
         {
-            int pool;
-            uint32_t first, count;
-            uint64_t frame;
+            GLuint vertexBuffer = 0, indexBuffer = 0;
+            std::vector<uint16_t> list; // the index buffer's content
+            uint32_t pieces = 0;        // whose model is still there
+            uint64_t bytes = 0;
         };
-        // 16-bit indices reach every vertex of a pool (merged runs drawn
-        // through indices: 32-bit ones from a buffer drew nothing in Vita3K).
-        static constexpr uint32_t kPoolVertices = 0xFFFFu; // 2.3 MB each
-        static constexpr uint64_t kPoolReuseFrames = 4;
-        std::vector<Pool> pools;
-        std::vector<PoolRange> poolPending; // let go, not reusable yet
-        std::vector<PoolRange> deadRanges;  // evicted (GlBackend::evictKept): let go before the next frame
-        bool poolAlloc(uint32_t count, int &pool, uint32_t &first);
-        void poolFree(int pool, uint32_t first, uint32_t count) { poolPending.push_back({pool, first, count, arenaFrame}); }
-        void poolRelease();
-        // Round 34: a pool only goes when empty, and after a scene change the
-        // few meshes still drawn keep many pools mostly empty (Vita3K, the
-        // route's plain: 7 pools, 15.7 MB of vitaGL memory, 13.7 MB of it
-        // free, for 1.7 MB of meshes and 0.8 MB of run copies; on a console
-        // that memory is the CDRAM whose exhaustion sends vitaGL's next GPU
-        // objects into the newlib heap). poolCompact empties the emptiest
-        // such pool into the others' free room (its meshes copied, a budget
-        // of vertices a frame; its run copies dropped, made again when drawn),
-        // and poolRelease lets it go. The same vertices are drawn
-        // (SOTC_GL_POOL_COMPACT=0: off).
-        int poolDraining = -1;
-        uint64_t poolMoved = 0, poolsEmptied = 0; // ([gl:mem])
-        void poolCompact();
+        std::vector<ShapeBlock> shapeBlocks;
+        std::vector<int> shapeBlocksFree;
+        struct ShapeWait
+        {
+            native_renderer::ShapePackage package;
+            bool live = false;
+        };
+        std::vector<ShapeWait> shapesIn;       // packages not copied yet, by slot (Mesh::waiting)
+        std::deque<int> shapeOrder;            // their slots, oldest first
+        std::vector<int> shapeSlots;           // slots free
+        std::vector<native_renderer::ShapePackage> shapesNew; // handed over with the frame
+        std::vector<uint64_t> shapesGone;                     // pieces whose model left
+        std::vector<uint64_t> texturesGone;                   // textures whose file left
+        std::vector<Upload> texturesNew;                      // kept textures handed over with the frame
+        std::deque<Upload> texturesIn;                        // not on the GPU yet, oldest first
+        uint64_t texturesInBytes = 0;
+        static constexpr uint64_t kTexturesInMax = 8u << 20;
+        // The age of the picture: from one shown to the next DIFFERENT one shown (what the player sees standing still).
+        uint64_t pictureShownUs = 0, pictureHash = 0, pictures = 0, pictureLongest = 0, pictureOver[3] = {};
+        void pictureShown();
+        uint64_t shapeBytes = 0;
+        GLuint shapeJoin[3] = {};
+        uint8_t *shapeJoinMap[3] = {};
+        static constexpr uint32_t kShapeJoin = 0x40000u; // indices a frame
+        uint32_t shapeJoinAt = 0;
+        static bool isShape(uint64_t id) { return ((id & ~(1ull << 61)) >> 57) == 1u; }
+        bool shapeMake(GLenum target, GLuint &buffer, const void *data, size_t bytes);
+        bool shapeCopy(int slot);
+        void shapesTake();  // the hand-over's packages and departures
+        void shapesFrame(); // the frame's needs first, then a slice
+        bool shapeJoinRun(size_t from, size_t to, uint32_t total, uint32_t &first);
+
         // This frame's draws in their drawing order, with mesh and texture
         // looked up once (not in every pass) and the merges worked out: a
         // run of draws with the same state and matrix whose meshes are plain
@@ -2109,92 +2779,54 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             Texture *tex = nullptr;
             uint32_t run = 1;          // the leader: draws merged into it (itself included); 0: merged into an earlier one
             uint32_t mergedCount = 0;  // run > 1: vertices
-            int runPool = -1;          // run > 1, meshes apart: its copy (runs), in this pool from runFirst
             uint32_t runFirst = 0;
+            uint8_t shapeRun = 0;      // round WV1: run > 1 of shapes: 1 the package's own list from runFirst, 2 joined (shapeJoin)
             uint8_t minAlpha = 0;      // the least vertex alpha of its mesh(es) (0: not known)
             uint8_t maxAlpha = 0xFF;   // round 45: the greatest (0xFF: not known)
             float minW = -1.0f;        // round 75: a background draw's least clip w over its mesh(es)' bounds (-1: not known)
             float maxW = -1.0f;        // round 98: a draw's greatest clip w over its mesh(es)' bounds (-1: not known; nofog98)
+            float opacity = 1.0f;      // round GX3 (gx3Fur): the draw's opacity scaled by this (the fur shell after one left out)
         };
         std::vector<Planned> plan;
-        // Merged runs whose meshes lie apart in the pools: their vertices
-        // copied side by side once (by the run's mesh ids, which hash the
-        // meshes' content), drawn as one range from then on. Indices made per
-        // frame would do without the copies, but cost the render thread every
-        // frame (and Vita3K drew indexed draws from a shared buffer wrongly).
-        struct RunCopy
+        // Round RENDER2: an order-free draw of the draw loop held back (see pass()'s r2Flush): blending off, depth tested
+        // (LEQUAL) and written, no alpha test's second pass. A run of them, between two draws that are not, is made sorted
+        // by program, texture and vertex buffer. Only what the made draw needs that the loop worked out.
+        struct R2Rec
         {
-            int pool = -1; // -1: seen, not copied yet
-            uint32_t first = 0, count = 0;
-            uint64_t used = 0;
-            uint32_t frames = 0; // frames in a row it was drawn (copied from kRunFrames on)
-            uint32_t made = 0;   // round 118: times copied (churn: made again after its copy went)
-            uint64_t madeAt = 0; // round 118: the frame of its last copy
+            uint32_t k;          // drawOrder's position (drawAt / plan)
+            GLuint program;
+            GLuint vbuf;
+            Texture *tex;
+            uint8_t textured;    // 0 or 1
+            bool skinned, lod0Draw, vertexFog, cutUsed, softUsed, atAllUnder, alphaHi;
+            float aref;
+            float fogA[4], guard[4];
         };
-        // Round 118 ([hitch118] / [hitch118s] with SOTC_HITCH112_LOG=1): where
-        // run copies come from and why they are made again.
-        struct Hitch118
+        std::vector<R2Rec> r2Pending;
+        std::vector<uint32_t> r2Sequence;
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+        bool r2CheckFrame = false; // round RENDER2's check (measuring build): this frame's sorted runs drawn both ways and compared
+        uint64_t r2CheckRuns = 0, r2CheckMoved = 0, r2CheckDraws = 0, r2CheckPixels = 0, r2CheckBadRuns = 0, r2CheckFrames = 0;
+        std::vector<uint8_t> r2PixA, r2PixB;
+#endif
+        // Round GX3 (gx3Fur, a player option): the frame's records in order as fur shells are told apart (planFrame).
+        struct FurRec
         {
-            uint64_t copyUs = 0;      // copyRun whole (room, allocation, copy)
-            uint64_t gpuReadBytes = 0, gpuReadUs = 0; // bytes the CPU / DMA read from the pools' GPU memory (0 with SOTC_RUNSRC118=1)
-            uint32_t fresh = 0, remade = 0, remadeSoon = 0; // copies of runs never copied / copied before / again within 60 frames of the last
-            uint32_t noSource = 0;    // runs drawn one by one: a member's pool has no RAM source
-            uint32_t lostBudget = 0, lostCompact = 0, lostAged = 0; // copies let go: room for others, their pool compacted, unused 600 frames
-            uint64_t texAlphaUs = 0, texSwzUs = 0, texVglUs = 0, texBytes = 0; // uploadTexture's parts
-            // the 600-frame window
-            uint64_t wCopyUs = 0, wCopyMaxUs = 0, wGpuReadBytes = 0, wGpuReadUs = 0, wFresh = 0, wRemade = 0, wRemadeSoon = 0, wNoSource = 0, wLostBudget = 0,
-                     wLostCompact = 0, wLostAged = 0, wTexN = 0, wTexUs = 0, wTexMaxUs = 0, wTexAlphaUs = 0, wTexSwzUs = 0, wTexVglUs = 0, wTexBytes = 0,
-                     wMeshN = 0, wMeshUs = 0, wRam = 0;
-            uint32_t sourceBlocks = 0, sourceFails = 0; // RAM sources made / not made (this session)
-        } h118;
-        uint64_t runBudget = kRunBudget0; // round 118: SOTC_RUNBUDGET118_KB
-        // A run is copied once drawn kRunFrames frames in a row; the copies
-        // together hold at most kRunBudget vertices, the least recently drawn
-        // going first. Round 13: 1 (was 4, against runs a moving camera makes
-        // that do not last): after an area change the new area's runs were
-        // drawn one by one for 4 frames, the render thread 170-190 ms each
-        // against ~88 once copied (calibrated Vita3K, 240 MHz).
-        static constexpr uint32_t kRunFrames = 1;
-        static constexpr uint64_t kRunBudget0 = 0x30000; // ~7 MB (round 118: runBudget, SOTC_RUNBUDGET118_KB)
-        IdMap<RunCopy> runs;
-        uint64_t runVertices = 0;
-        uint64_t runScanFrame = 0; // round 36: the frame of the last scan for room that found none
-        bool copyRun(size_t from, size_t to, uint32_t total, RunCopy &copy);
-        bool copyRunBody(size_t from, size_t to, uint32_t total, RunCopy &copy);
-        static bool runSourceOn();
-        void poolSourceMake(Pool &p);
-        void poolSourceFree(Pool &p);
-        static size_t poolSourceSize(const Pool &p) { return (static_cast<size_t>(p.capacity) * sizeof(native_renderer::Vertex) + 0xFFFu) & ~static_cast<size_t>(0xFFFu); }
-        uint64_t sourceBytes = 0;   // round 118: the pools' RAM sources (spares included)
-        std::vector<std::pair<int, uint8_t *>> sourceSpares; // round 118: blocks of pools let go
-        uint32_t ramCopies118 = 0;  // round 118: run copy / compaction spans copied from RAM sources this frame
-        // Round 118 (SOTC_RUNSRC118_CHECK=1, a test: it reads GPU memory): each
-        // span read from a RAM source compared with the pool's own bytes.
-        uint64_t checkSpans118 = 0, checkBytes118 = 0, checkDiffer118 = 0;
-        void sourceCheck118(const Pool &p, uint32_t first, size_t bytes)
-        {
-            static const bool on = ps2_diag::env("SOTC_RUNSRC118_CHECK") && std::atoi(ps2_diag::env("SOTC_RUNSRC118_CHECK")) != 0;
-            if (!on || !p.mapped || !p.source)
-                return;
-            const size_t at = static_cast<size_t>(first) * sizeof(native_renderer::Vertex);
-            ++checkSpans118;
-            checkBytes118 += bytes;
-            checkDiffer118 += std::memcmp(p.mapped + at, p.source + at, bytes) != 0 ? 1u : 0u;
-        }
-        std::vector<std::pair<uint32_t, uint32_t>> planRanges; // scratch: a run's (first, count)
-        void planFrame();
-        // Round 116 (SOTC_FAT116_CHECK=<n>): every n-th frame the plan made
-        // again without fat116's two short cuts (the texture looked up for
-        // every member, every member compared in full) and compared with it
-        // field by field ([fat116] every 600 frames).
-        bool shareOff = false;
+            size_t first, end;
+            uint32_t layer;
+            uint64_t tex, sig;
+            int chain; // -1 not a shell; 0 the first of a stack, 1 the next ...
+        };
+        std::vector<FurRec> furRecs;
+        void drawRun(const Planned &planned, const Mesh &mesh, GLint firstVertex); // a merged run's draw
+        // Round 118: uploadTexture's parts ([hitch112] with SOTC_HITCH112_LOG=1).
         struct
         {
-            uint64_t frames = 0, members = 0, records = 0, differ = 0, leaders = 0;
-        } fat116Stats;
-        void fat116Check();
+            uint64_t texAlphaUs = 0, texSwzUs = 0, texVglUs = 0, texBytes = 0;
+        } h118;
+        std::vector<std::pair<uint32_t, uint32_t>> planRanges; // scratch: a run's (first, count)
+        void planFrame();
         void mergeStats();
-        void sortFree(); // round 87 (Tuning glSort87)
         struct SortKey87
         {
             uint64_t tex, state, where;
@@ -2227,7 +2859,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         struct
         {
             uint64_t frames = 0, draws = 0, calls = 0, merged = 0, ranges = 0, indexed = 0, noDiscard = 0, bufferSwitches = 0;
-            uint64_t progOff = 0, progZero = 0; // SOTC_GL_PROG_CHECK=1: draws with another GL program bound than the cache says / none
             uint64_t alphaSecond = 0; // the alpha test's second passes (round 38)
             uint64_t cut = 0, cutDepth = 0, soft = 0; // round 75: GL calls with discard (with depth writes), through the SOFT programs
             uint64_t vertsCut = 0, vertsSoft = 0, vertsMain = 0, vertsPlain = 0, mainKind[6] = {}, cutWhy[6] = {}, guarded = 0, guardOff = 0; // round 75: vertices by program kind; the full program's draws by textured
@@ -2380,7 +3011,25 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // glUntex98) at 25 + 4 x skinned + 2 x BG + CUT, 33-34 their SOFT
         // ones, 35-36 their no-screen ones (at + skinned).
         // 37-38 the plain (NOLOD) SOFT ones (Tuning glPlainSoft98).
-        static constexpr int kMainSlots = 39;
+        // Round GP1: 39-40 the particles' own (kParticleFragment, Tuning
+        // gp1Particles) through the vertex program without the screen
+        // varying, at 39 + the vertex fog's mix.
+        // Round GP2: 41-42 the particles' half-size picture's
+        // (kParticleHalfFragment, Tuning gp2HalfParticles) through the main
+        // vertex program, at 41 + the vertex fog's mix.
+        // Round GX1 (Tuning gx1At): 43-66 the CUT and SOFT lean programs without the guard and with the cut-out's sides
+        // from the CPU (kWorldFragment's AT), through the vertex program without the screen varying, at
+        // 43 + 8 x kind (0 LOD, 1 NOLOD, 2 UNTEX) + 4 x skinned + 2 x SOFT + ATHI.
+        static constexpr int kAtSlot = 43;
+        // Round GX2 (Tuning gx2Bg): 67-72 the background's CUT draws with the
+        // guard through GX1's AT programs with the screen varying (the guard
+        // kept: kWorldFragment's AT without NOSCREEN), at 67 + 3 x NOFOGMIX
+        // (gx2NoFog) + kind (0 LOD, 1 NOLOD, 2 UNTEX); never skinned, never an
+        // alpha-test pass (the guard is the background's only).
+        static constexpr int kGuardSlot = 67;
+        static constexpr int kMainSlots = 73;
+        static constexpr int kParticleHalfSlot = 41;
+        static constexpr int kParticleSlot = 39;
         static constexpr int kPlainSoftSlot = 37;
         static constexpr int kUntexSlot = 25;
         static constexpr int kUntexSoftSlot = 33;
@@ -2455,7 +3104,33 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             m.lastCount[slot] = count;
             glUniform4fv(location, count, v);
         }
-#define G1U4(slot, v, count) (g1Fast ? uniform4g1((slot), (v), (count)) : uniform4((slot), (v), (count)))
+        // Round RENDER1: the draw loop's sends through uniform4r1 (the count a constant at every site): the compare and the
+        // copy of the last value at a fixed size, inlined (uniform4's variable-size memcpy was a library call: uniform4 +
+        // memcpy were ~10% of the render thread in the Vita3K sampler at the shrine). The same bits compared, the same
+        // glUniform4fv calls with the same values. (SOTC_GL_G1's uniform4g1 kept for its A/B mode.)
+        template <int kCount>
+        __attribute__((always_inline)) inline void uniform4r1(MainUniform slot, const float *v)
+        {
+            MainSlot &m = mains[mainSlot];
+            const GLint location = m.location[slot];
+            if (location < 0) // not read by this program
+                return;
+            float *last = m.last[slot];
+            if (m.lastCount[slot] == kCount)
+            {
+                typedef uint32_t __attribute__((may_alias, aligned(4))) word;
+                const word *a = reinterpret_cast<const word *>(last), *b = reinterpret_cast<const word *>(v);
+                uint32_t diff = 0;
+                for (int i = 0; i < kCount * 4; ++i)
+                    diff |= a[i] ^ b[i];
+                if (!diff)
+                    return;
+            }
+            std::memcpy(last, v, kCount * 4u * sizeof(float));
+            m.lastCount[slot] = kCount;
+            glUniform4fv(location, kCount, v);
+        }
+#define G1U4(slot, v, count) (g1Fast ? uniform4g1((slot), (v), (count)) : uniform4r1<(count)>((slot), (v)))
         // This frame's dynamic vertices (and the indices of the indexed ones).
         // Grown without clearing what is added (frameMesh hands out room
         // that is written once, in place).
@@ -2529,19 +3204,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // Uploads and per-frame meshes of the frame being drawn, made by the
         // game thread (GlBackend) and applied by the render thread before it
         // draws (only that thread makes GL calls).
-        struct Upload
-        {
-            enum Kind : uint8_t
-            {
-                MeshKind,
-                SkinnedKind,
-                TextureKind
-            } kind = MeshKind;
-            uint64_t id = 0;
-            uint32_t count = 0, width = 0, height = 0, levels = 1;
-            std::vector<uint8_t> bytes; // vertices, or the texture's levels
-            std::vector<uint32_t> indices;
-        };
         struct FrameMesh // a per-frame mesh: a range of this frame's arena
         {
             uint64_t id;
@@ -2550,6 +3212,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         };
         std::vector<Upload> uploads;
         std::vector<FrameMesh> frameMeshes;
+        // Round WV1 in stats: see native_renderer::FrameCounters.
         std::vector<GLuint> deadBuffers, deadTextures; // evicted (GlBackend::evictKept): deleted before the next frame
         void applyUploads();
         void applyUploadList(std::vector<Upload> &list); // and empties it
@@ -2563,7 +3226,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             uint64_t renderUs = 0, presentUs = 0;
             uint64_t lockUs = 0, uploadUs = 0, drawUs = 0, sweepUs = 0; // round 36: renderUs by part
             uint64_t planUs = 0, passUs = 0, callUs = 0, calls = 0; // round 74: drawUs by part (SOTC_GL_PHASE_LOG=1)
-            uint32_t runCopies = 0, runScans = 0;                       // round 36: merged runs copied, scans for their room
+            // Round WV1 (native_renderer::FrameCounters::shape*).
+            uint32_t shapePackages = 0, shapeLate = 0, shapeDraws = 0, textureLate = 0, shapeJoinIndices = 0, shapeJoinFull = 0, keptTextures = 0;
+            uint64_t shapeBytes = 0, shapeUs = 0, shapeTriangles = 0, keptTextureBytes = 0, pictureAgeUs = 0;
             uint32_t targets = 0;
             uint32_t scenes = 0, depthKB = 0; // round 73: GPU scenes begun, depth / stencil KB loaded + stored (the Vita)
             uint32_t vertices = 0;            // round 73: vertices (indices) sent by the frame's 3D draws
@@ -2588,8 +3253,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             uint32_t callIndex = 0;
         } spike;
         // Round 112 (camera-turn hitches, SOTC_HITCH112_LOG=1): the render
-        // thread's one-off work in a frame, by kind: merged-run copies and
-        // pool compaction (vertices copied from one mesh pool to another),
+        // thread's one-off work in a frame, by kind: 
         // applyUploads' parts, and draws whose program / blend / layout
         // combination is new this session (vitaGL patches a vertex or
         // fragment program the first time it meets one). [hitch112] for a
@@ -2598,110 +3262,56 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         struct Hitch112
         {
             bool log = false;
-            uint64_t copyUs = 0, copyBytes = 0, compactUs = 0, compactBytes = 0;
-            uint32_t copies = 0, dmaCalls = 0, cpuCalls = 0, deferred = 0;
-            uint64_t delUs = 0, relUs = 0, texUs = 0, meshUs = 0;
+            uint64_t delUs = 0, texUs = 0, meshUs = 0;
             uint32_t texN = 0, meshN = 0, newVar = 0;
             uint64_t newVarUs = 0, newVarMaxUs = 0;
             // the 600-frame window
-            uint64_t wFrames = 0, wHitches = 0, wCopyUs = 0, wCopyBytes = 0, wCopyMaxUs = 0, wCompactUs = 0, wUpUs = 0, wUpMaxUs = 0, wNewVar = 0, wNewVarUs = 0,
-                     wNewVarMaxUs = 0, wDma = 0, wCpu = 0;
+            uint64_t wFrames = 0, wHitches = 0, wUpUs = 0, wUpMaxUs = 0, wNewVar = 0, wNewVarUs = 0, wNewVarMaxUs = 0;
             std::unordered_set<uint64_t> variants;
             uint64_t lastVariant = 0;
         } h112;
-        // Round 112: vertices copied between mesh pools (run copies, pool
-        // compaction). The pools are vitaGL buffer memory (CDRAM first), which
-        // the CPU reads uncached: a memcpy from it ran at bus speed, the bulk
-        // of the console's draw-time hitches when a camera turn brings new
-        // runs. SOTC_RUNDMA112 (default 1): the DMA controller copies instead
-        // (sceDmacMemcpy, as vitaGL's own vgl_memcpy does for its uncached
-        // memory: both ends below 0x81000000, i.e. not the cached newlib
-        // heap); the same bytes land in the same place. 0: memcpy as before.
-        void poolCopy(uint8_t *dst, const uint8_t *src, size_t bytes);
-        void poolCopyRaw(uint8_t *dst, const uint8_t *src, size_t bytes);
-        uint64_t frameCopyBytes = 0; // round 112: run copies made this frame (SOTC_RUNCOPY112_KB)
         // The frame's [hitch112] line (render thread, after its draws).
         void hitch112Frame(uint64_t uploadUs, uint64_t drawUs)
         {
             static const bool on = ps2_diag::env("SOTC_HITCH112_LOG") && std::atoi(ps2_diag::env("SOTC_HITCH112_LOG")) != 0;
-            static const uint64_t limitUs = std::getenv("SOTC_HITCH112_MS") ? std::strtoull(std::getenv("SOTC_HITCH112_MS"), nullptr, 10) * 1000u : 4000u;
+            static const uint64_t limitUs = ps2_diag::env("SOTC_HITCH112_MS") ? std::strtoull(ps2_diag::env("SOTC_HITCH112_MS"), nullptr, 10) * 1000u : 4000u;
             Hitch112 &h = h112;
-            frameCopyBytes = 0;
             if (!h.log)
             {
                 h.log = on;
                 return;
             }
-            Hitch118 &g = h118;
-            const uint64_t parts = std::max(h.copyUs, g.copyUs) + h.compactUs + h.delUs + h.relUs + h.texUs + h.meshUs + h.newVarUs;
-            // Round 118: the window's sums
-            g.wCopyUs += g.copyUs, g.wCopyMaxUs = std::max(g.wCopyMaxUs, g.copyUs), g.wGpuReadBytes += g.gpuReadBytes, g.wGpuReadUs += g.gpuReadUs;
-            g.wFresh += g.fresh, g.wRemade += g.remade, g.wRemadeSoon += g.remadeSoon, g.wNoSource += g.noSource, g.wLostBudget += g.lostBudget;
-            g.wLostCompact += g.lostCompact, g.wLostAged += g.lostAged, g.wTexN += h.texN, g.wTexUs += h.texUs, g.wTexMaxUs = std::max(g.wTexMaxUs, h.texUs);
-            g.wTexAlphaUs += g.texAlphaUs, g.wTexSwzUs += g.texSwzUs, g.wTexVglUs += g.texVglUs, g.wTexBytes += g.texBytes, g.wMeshN += h.meshN, g.wMeshUs += h.meshUs;
-            g.wRam += ramCopies118;
+            const uint64_t parts = h.delUs + h.texUs + h.meshUs + h.newVarUs;
             ++h.wFrames;
-            h.wCopyUs += h.copyUs, h.wCopyBytes += h.copyBytes, h.wCopyMaxUs = std::max(h.wCopyMaxUs, h.copyUs);
-            h.wCompactUs += h.compactUs, h.wUpUs += uploadUs, h.wUpMaxUs = std::max(h.wUpMaxUs, uploadUs);
+            h.wUpUs += uploadUs, h.wUpMaxUs = std::max(h.wUpMaxUs, uploadUs);
             h.wNewVar += h.newVar, h.wNewVarUs += h.newVarUs, h.wNewVarMaxUs = std::max(h.wNewVarMaxUs, h.newVarUs);
-            h.wDma += h.dmaCalls, h.wCpu += h.cpuCalls;
             if (parts >= limitUs || uploadUs >= 2u * limitUs)
             {
                 ++h.wHitches;
                 std::fprintf(stderr,
-                             "[hitch112] arena %llu: upload part %.1f ms, draw part %.1f ms | run copies %u (%.0f KB) %.1f ms, %u put off, compaction %.0f KB %.1f ms, copies by DMA %u / CPU %u"
-                             " | deletes %.1f, pool release %.1f, textures %u %.1f ms, meshes %u %.1f ms | new program variants %u: %.1f ms (slowest %.2f)\n",
-                             (unsigned long long)arenaFrame, uploadUs / 1000.0, drawUs / 1000.0, h.copies, h.copyBytes / 1024.0, h.copyUs / 1000.0, h.deferred,
-                             h.compactBytes / 1024.0, h.compactUs / 1000.0, h.dmaCalls, h.cpuCalls, h.delUs / 1000.0, h.relUs / 1000.0, h.texN, h.texUs / 1000.0,
-                             h.meshN, h.meshUs / 1000.0, h.newVar, h.newVarUs / 1000.0, h.newVarMaxUs / 1000.0);
-                // Round 118: the copies' source and churn, GPU-memory reads (0 with SOTC_RUNSRC118=1), the textures' parts.
-                std::fprintf(stderr,
-                             "[hitch118] arena %llu: run copies whole %.1f ms (%u new, %u made again, %u of them within 60 frames), spans from RAM %u, "
-                             "GPU memory read %.0f KB %.1f ms, runs one by one for no RAM source %u | copies let go: budget %u, compaction %u, unused %u | "
-                             "textures %.0f KB: alpha %.1f, swizzle %.1f, vitaGL %.1f ms\n",
-                             (unsigned long long)arenaFrame, g.copyUs / 1000.0, g.fresh, g.remade, g.remadeSoon, ramCopies118, g.gpuReadBytes / 1024.0, g.gpuReadUs / 1000.0,
-                             g.noSource, g.lostBudget, g.lostCompact, g.lostAged, g.texBytes / 1024.0, g.texAlphaUs / 1000.0, g.texSwzUs / 1000.0, g.texVglUs / 1000.0);
+                             "[hitch112] arena %llu: upload part %.1f ms, draw part %.1f ms | deletes %.1f, textures %u %.1f ms (%.0f KB: alpha %.1f, swizzle %.1f, vitaGL %.1f), meshes %u %.1f ms | "
+                             "new program variants %u: %.1f ms (slowest %.1f)\n",
+                             (unsigned long long)arenaFrame, uploadUs / 1000.0, drawUs / 1000.0, h.delUs / 1000.0, h.texN, h.texUs / 1000.0, h118.texBytes / 1024.0,
+                             h118.texAlphaUs / 1000.0, h118.texSwzUs / 1000.0, h118.texVglUs / 1000.0, h.meshN, h.meshUs / 1000.0, h.newVar, h.newVarUs / 1000.0, h.newVarMaxUs / 1000.0);
             }
             if (h.wFrames >= 600u)
             {
                 std::fprintf(stderr,
-                             "[hitch112s] %llu frames: %llu with one-off work >= limit | run copies %.1f MB %.1f ms (slowest frame %.1f ms), DMA %llu / CPU %llu copies | "
-                             "compaction %.1f ms | upload part %.1f ms (slowest %.1f) | new program variants %llu, %.1f ms (slowest frame %.1f), %u seen this session\n",
-                             (unsigned long long)h.wFrames, (unsigned long long)h.wHitches, h.wCopyBytes / 1048576.0, h.wCopyUs / 1000.0, h.wCopyMaxUs / 1000.0,
-                             (unsigned long long)h.wDma, (unsigned long long)h.wCpu, h.wCompactUs / 1000.0, h.wUpUs / 1000.0, h.wUpMaxUs / 1000.0,
-                             (unsigned long long)h.wNewVar, h.wNewVarUs / 1000.0, h.wNewVarMaxUs / 1000.0, static_cast<unsigned>(h.variants.size()));
-                uint32_t copiesLive = 0;
-                runs.forEach([&](uint64_t, const RunCopy &r) { copiesLive += r.pool >= 0 ? 1u : 0u; });
-                std::fprintf(stderr,
-                             "[hitch118s] %llu frames: run copies whole %.1f ms (slowest frame %.1f ms): %llu new, %llu made again (%llu within 60 frames), spans from RAM %llu | "
-                             "GPU memory read %.2f MB %.1f ms | runs one by one for no RAM source %llu | copies let go: budget %llu, compaction %llu, unused %llu | "
-                             "runs known %u, copied now %u (%.1f of %.1f MB) | RAM sources %u pools %.1f MB (made %u, not made %u) | "
-                             "textures %llu, %.1f MB, %.1f ms (slowest frame %.1f): alpha %.1f, swizzle %.1f, vitaGL %.1f | meshes %llu, %.1f ms | source check: spans %llu, %.1f MB, differ %llu\n",
-                             (unsigned long long)h.wFrames, g.wCopyUs / 1000.0, g.wCopyMaxUs / 1000.0, (unsigned long long)g.wFresh, (unsigned long long)g.wRemade,
-                             (unsigned long long)g.wRemadeSoon, (unsigned long long)g.wRam, g.wGpuReadBytes / 1048576.0, g.wGpuReadUs / 1000.0, (unsigned long long)g.wNoSource,
-                             (unsigned long long)g.wLostBudget, (unsigned long long)g.wLostCompact, (unsigned long long)g.wLostAged, static_cast<unsigned>(runs.size()), copiesLive,
-                             runVertices * sizeof(native_renderer::Vertex) / 1048576.0, runBudget * sizeof(native_renderer::Vertex) / 1048576.0,
-                             [&] { unsigned n = 0; for (const Pool &q : pools) n += q.source ? 1u : 0u; return n; }(), sourceBytes / 1048576.0, g.sourceBlocks, g.sourceFails,
-                             (unsigned long long)g.wTexN, g.wTexBytes / 1048576.0, g.wTexUs / 1000.0, g.wTexMaxUs / 1000.0, g.wTexAlphaUs / 1000.0, g.wTexSwzUs / 1000.0,
-                             g.wTexVglUs / 1000.0, (unsigned long long)g.wMeshN, g.wMeshUs / 1000.0, (unsigned long long)checkSpans118, checkBytes118 / 1048576.0, (unsigned long long)checkDiffer118);
-                h.wFrames = h.wHitches = h.wCopyUs = h.wCopyBytes = h.wCopyMaxUs = h.wCompactUs = h.wUpUs = h.wUpMaxUs = h.wNewVar = h.wNewVarUs = h.wNewVarMaxUs = h.wDma =
-                    h.wCpu = 0;
-                const uint32_t blocks = g.sourceBlocks, fails = g.sourceFails;
-                g = Hitch118{};
-                g.sourceBlocks = blocks, g.sourceFails = fails;
+                             "[hitch112s] %llu frames: %llu with one-off work >= limit | upload part %.1f ms (slowest %.1f) | new program variants %llu, %.1f ms (slowest frame %.1f), %u seen\n",
+                             (unsigned long long)h.wFrames, (unsigned long long)h.wHitches, h.wUpUs / 1000.0, h.wUpMaxUs / 1000.0, (unsigned long long)h.wNewVar, h.wNewVarUs / 1000.0,
+                             h.wNewVarMaxUs / 1000.0, static_cast<unsigned>(h.variants.size()));
+                h.wFrames = h.wHitches = h.wUpUs = h.wUpMaxUs = h.wNewVar = h.wNewVarUs = h.wNewVarMaxUs = 0;
             }
-            h.copyUs = h.copyBytes = h.compactUs = h.compactBytes = h.delUs = h.relUs = h.texUs = h.meshUs = h.newVarUs = h.newVarMaxUs = 0;
-            h.copies = h.dmaCalls = h.cpuCalls = h.deferred = h.texN = h.meshN = h.newVar = 0;
-            g.copyUs = g.gpuReadBytes = g.gpuReadUs = g.texAlphaUs = g.texSwzUs = g.texVglUs = g.texBytes = 0;
-            g.fresh = g.remade = g.remadeSoon = g.noSource = g.lostBudget = g.lostCompact = g.lostAged = 0;
-            ramCopies118 = 0;
+            h.delUs = h.texUs = h.meshUs = h.newVarUs = h.newVarMaxUs = 0;
+            h.texN = h.meshN = h.newVar = 0;
+            h118 = {};
         }
         std::vector<native_renderer::ScreenBlur> blurs;
         native_renderer::Fog fog;
         native_renderer::Bloom bloom;
         native_renderer::GlowComposite glow;
         native_renderer::DepthOfField dof;
-        bool hold = false; // holdFrame: uploads only, not drawn or shown
+        uint32_t stageOrder = ~0u; // SOTC_BLOOM_DUMP's per-layer pictures
 
         std::mutex outputMutex;
         std::vector<uint8_t> output;
@@ -2717,7 +3327,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // 8 the reduction / the temporal step / the history in turn (5, 15, 25).
         int bloomShowMode() const
         {
-            static const int mode = std::getenv("SOTC_BLOOM_SHOW") ? std::atoi(std::getenv("SOTC_BLOOM_SHOW")) : 0;
+            static const int mode = ps2_diag::env("SOTC_BLOOM_SHOW") ? std::atoi(ps2_diag::env("SOTC_BLOOM_SHOW")) : 0;
             if (mode == 8) // the 64 x 64 stages in turn: this frame's reduction, the temporal step, the history (blurred)
                 return 5 + static_cast<int>((bloomGameFrame / 90u) % 3u) * 10;
             return mode == 3 ? static_cast<int>((bloomGameFrame / 90u) % 3u) : mode;
@@ -2809,7 +3419,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         void useQuad(int mode)
         {
 #if defined(PS2X_NATIVE_VITA)
-            if (mode >= 0 && mode < 27 && quadPrograms[mode])
+            if (mode >= 0 && mode < 30 && quadPrograms[mode])
                 quadProgram = quadPrograms[mode];
             else if (quadPrograms[0]) // (round 94: never a region program left in place)
                 quadProgram = quadPrograms[0];
@@ -2819,12 +3429,32 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             useProgram(quadProgram);
         }
 
+        // Round RENDER1: each program name's main slot (the first slot holding it; -1: none), made once the programs
+        // are made (slotTableMake), so that a program switch (~390 a frame at the shrine) does not search the 73 slots.
+        static constexpr GLuint kSlotTable = 2048u;
+        std::array<int8_t, kSlotTable> slotOfProgram{};
+        bool slotTableReady = false;
+        void slotTableMake()
+        {
+            slotOfProgram.fill(-1);
+            for (int i = kMainSlots - 1; i >= 0; --i) // (the first slot wins, as the search)
+                if (mains[i].program && mains[i].program < kSlotTable)
+                    slotOfProgram[mains[i].program] = static_cast<int8_t>(i);
+            slotTableReady = true;
+        }
         void useProgram(GLuint p)
         {
             if (p == boundProgram)
                 return;
             glUseProgram(p);
             boundProgram = p;
+            if (__builtin_expect(slotTableReady && p < kSlotTable, 1))
+            {
+                const int s = slotOfProgram[p];
+                if (s >= 0)
+                    mainSlot = s;
+                return;
+            }
             for (int i = 0; i < kMainSlots; ++i)
                 if (mains[i].program == p && p)
                 {
@@ -2881,10 +3511,15 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             return head + pose + body;
         }
 
-        static std::string worldFragment(bool bg, bool cut, bool nolod = false, bool soft = false, bool untex = false)
+        static std::string worldFragment(bool bg, bool cut, bool nolod = false, bool soft = false, bool untex = false, int at = -1, bool atGuard = false,
+                                         bool noFogMix = false)
         {
-            const std::string defines = std::string("#define BG ") + (bg ? "1" : "0") + "\n#define CUT " + (cut ? "1" : "0") + "\n#define NOLOD " + (nolod ? "1" : "0") +
-                                        "\n#define SOFT " + (soft ? "1" : "0") + "\n#define UNTEX " + (untex ? "1" : "0") + "\n";
+            std::string defines = std::string("#define BG ") + (bg ? "1" : "0") + "\n#define CUT " + (cut ? "1" : "0") + "\n#define NOLOD " + (nolod ? "1" : "0") +
+                                  "\n#define SOFT " + (soft ? "1" : "0") + "\n#define UNTEX " + (untex ? "1" : "0") + "\n";
+            if (at >= 0) // round GX1: the AT programs (at 1: ATHI); round GX2: atGuard, with the screen varying and the guard (gx2Bg)
+                defines = std::string(atGuard ? "#define NOSCREEN 0\n" : "#define NOSCREEN 1\n") + "#define AT 1\n#define ATHI " + std::string(at ? "1" : "0") + "\n" + defines;
+            if (noFogMix) // round GX2 (gx2NoFog)
+                defines = "#define NOFOGMIX 1\n" + defines;
 #if defined(PS2X_NATIVE_VITA)
             return defines + kWorldFragment;
 #else
@@ -2894,12 +3529,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 
         bool init()
         {
-            if (const char *e = std::getenv("SOTC_GL_PX98")) // round 98 (the pixel estimate's frames)
+            if (const char *e = ps2_diag::env("SOTC_GL_PX98")) // round 98 (the pixel estimate's frames)
                 px98.every = std::max(std::atoi(e), 0);
             const GLuint mainVertex = compile(GL_VERTEX_SHADER, kMainVertex);
             mainProgram = program(mainVertex, kMainFragment, {"aPos", "aNormal", "aColor", "aUV"});
 #if defined(PS2X_NATIVE_VITA)
-            for (int mode : {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 26})
+            for (int mode : {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 26, 28, 29})
             {
                 const std::string source = "#define MODE " + std::to_string(mode) + "\n" + kQuadFragment;
                 quadPrograms[mode] = program(mode == 3 ? kQuadVertexTurned : (mode == 8 ? kQuadVertexDepth : kQuadVertex), source.c_str(), {"aPos"});
@@ -2943,6 +3578,20 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 if (mode == 23)
                     glUniform1i(uniform(false, "uSrc2"), 1);
             }
+            {
+                // Round GX3 (gx3bloom): its region program apart (without it the option does nothing; regionReady stays as it was).
+                const std::string source = "#define CLAMPED 1\n#define MODE 31\n" + std::string(kQuadFragment);
+                regionPrograms[31] = program(kQuadVertexRegion, source.c_str(), {"aPos"});
+                if (regionPrograms[31])
+                {
+                    quadProgram = regionPrograms[31];
+                    glUseProgram(quadProgram);
+                    glUniform1i(uniform(false, "uSrc"), 0);
+                    glUniform1i(uniform(false, "uSrc2"), 1);
+                }
+                else
+                    std::fprintf(stderr, "[native:gl] round GX3 region program 31 did not build (gx3bloom does nothing)\n");
+            }
             quadProgram = quadPrograms[0];
 #else
             quadProgram = program(kQuadVertex, kQuadFragment, {"aPos"});
@@ -2969,7 +3618,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // vertex program compiled without libshacccg's fast math /
                 // precision / int (a source of its own, so neither the cache
                 // nor the VPK's seed hands back the fast binary).
-                static const bool skinPrecise = std::getenv("SOTC_GL_SKIN_PRECISE") && std::atoi(std::getenv("SOTC_GL_SKIN_PRECISE")) != 0;
+                static const bool skinPrecise = ps2_diag::env("SOTC_GL_SKIN_PRECISE") && std::atoi(ps2_diag::env("SOTC_GL_SKIN_PRECISE")) != 0;
                 static const bool fastShaders = !std::getenv("SOTC_SHADER_FAST") || std::atoi(std::getenv("SOTC_SHADER_FAST")) != 0;
                 if (skinPrecise && !skin.empty())
                 {
@@ -3035,6 +3684,26 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 mains[kPlainSoftSlot + skinned].program = skinned ? program(skinVertex, plainSoft.c_str(), {"aPos", "aNormal", "aColor", "aUV", "aBones", "aWeights"})
                                                                   : program(mainVertex, plainSoft.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
             }
+            // Round GP2: the particles' half-size picture's programs (never
+            // skinned). The depth is read as a float (tex2D<float>): a half
+            // read near 1 (the far terrain's 1 - depth is 1e-3 .. 1e-4) has
+            // steps of 5e-4.
+            for (int pfog = 0; pfog < 2; ++pfog)
+            {
+                const std::string fragment = std::string("#define PFOG ") + (pfog ? "1" : "0") + "\n" + kParticleHalfFragment;
+                mains[kParticleHalfSlot + pfog].program = program(mainVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
+                if (!mains[kParticleHalfSlot + pfog].program)
+                    std::cerr << "[native:gl] no half-size particle program (round GP2): particles drawn into the picture" << std::endl;
+                else
+                {
+                    gp2At[pfog] = glGetUniformLocation(mains[kParticleHalfSlot + pfog].program, "uGp2");
+                    glUseProgram(mains[kParticleHalfSlot + pfog].program);
+                    const float dbg[4] = {1.0f, 0, 0, 0};
+                    gp2SentZ[pfog] = 1.0f;
+                    if (gp2At[pfog] >= 0)
+                        glUniform4fv(gp2At[pfog], 1, dbg);
+                }
+            }
             // Round 92 (Tuning glNoScreen92): the main vertex program without
             // its screen varying (TEXCOORD2; the uGuard uniform goes with it),
             // for the lean programs without BG and CUT, whose fragment program
@@ -3053,6 +3722,34 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     const GLuint nsVertex = compile(GL_VERTEX_SHADER, ns.c_str());
                     const std::string nsSkin = skinProgram ? skinnedVertex(ns.c_str()) : std::string();
                     const GLuint nsSkinVertex = nsSkin.empty() ? 0 : compile(GL_VERTEX_SHADER, nsSkin.c_str());
+                    // Round GP1: the particles' programs (never skinned).
+                    for (int pfog = 0; pfog < 2; ++pfog)
+                    {
+                        const std::string fragment = std::string("#define PFOG ") + (pfog ? "1" : "0") + "\n" + kParticleFragment;
+                        mains[kParticleSlot + pfog].program = program(nsVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
+                        if (!mains[kParticleSlot + pfog].program)
+                            std::cerr << "[native:gl] no particle program (round GP1): particles drawn with the plain SOFT one" << std::endl;
+                    }
+                    // Round GX1 (Tuning gx1At): the AT programs.
+                    for (int kind = 0; kind < 3; ++kind)
+                        for (int skinned = 0; skinned < 2; ++skinned)
+                            for (int soft = 0; soft < 2; ++soft)
+                                for (int hi = 0; hi < 2; ++hi)
+                                {
+                                    if (skinned && !nsSkinVertex)
+                                        continue;
+                                    const std::string fragment = worldFragment(false, true, kind == 1, soft != 0, kind == 2, hi);
+                                    mains[kAtSlot + kind * 8 + skinned * 4 + soft * 2 + hi].program =
+                                        skinned ? program(nsSkinVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV", "aBones", "aWeights"})
+                                                : program(nsVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
+                                }
+                    // Round GX2 (Tuning gx2Bg / gx2NoFog): the guard's AT programs, through the main vertex program.
+                    for (int nofog = 0; nofog < 2; ++nofog)
+                        for (int kind = 0; kind < 3; ++kind)
+                        {
+                            const std::string fragment = worldFragment(false, true, kind == 1, false, kind == 2, 0, true, nofog != 0);
+                            mains[kGuardSlot + nofog * 3 + kind].program = program(mainVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
+                        }
                     for (int plain = 0; plain < 3; ++plain) // (2: round 98's untextured)
                         for (int skinned = 0; skinned < 2; ++skinned)
                         {
@@ -3080,7 +3777,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 const char *names[kMainUniforms] = {"uClip", "uDirections", "uColours", "uMisc", "uFogA", "uFogB", "uFogC", "uFogColour", "uDebug", "uAlpha", "uGuard"};
                 for (int i = 0; i < kMainUniforms; ++i)
                     m.location[i] = glGetUniformLocation(p, names[i]);
-                for (const auto &[name, unit] : {std::pair<const char *, int>{"uTex", 0}, {"uBackground", 1}, {"uReflection", 2}, {"uRefraction", 3}})
+                for (const auto &[name, unit] : {std::pair<const char *, int>{"uTex", 0}, {"uBackground", 1}, {"uReflection", 2}, {"uRefraction", 3}, {"uSceneDepth", 4}})
                 {
                     const GLint at = glGetUniformLocation(p, name);
                     if (at >= 0)
@@ -3096,6 +3793,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                               kUntexSlot + 4, kUntexSlot + 5, kUntexSlot + 6, kUntexSlot + 7, kUntexSoftSlot + 1, kUntexNoScreenSlot + 1, kPlainSoftSlot + 1})
                     mains[i].program = 0;
             }
+            slotTableMake(); // round RENDER1
             glUseProgram(quadProgram);
             glUniform1i(uniform(false, "uSrc"), 0);
             glUniform1i(uniform(false, "uSrc2"), 1);
@@ -3224,7 +3922,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             }
             // Round 93's affine programs and round 94's region ones (quad blends).
             {
-                std::vector<GLuint> extra = {quadPrograms[19], quadPrograms[20], quadPrograms[21], quadPrograms[26]};
+                std::vector<GLuint> extra = {quadPrograms[19], quadPrograms[20], quadPrograms[21], quadPrograms[26], regionPrograms[31]}; // (31: round GX3)
                 for (int mode : kRegionModes)
                     extra.push_back(regionPrograms[mode]);
                 glEnableVertexAttribArray(0);
@@ -3282,7 +3980,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // Vita3K"). SOTC_EMULATOR=0/1 says it instead.
         void probeEmulator()
         {
-            if (const char *e = std::getenv("SOTC_EMULATOR"))
+            if (const char *e = ps2_diag::env("SOTC_EMULATOR"))
             {
                 native_renderer::detail::setInEmulator(std::atoi(e) != 0);
                 return;
@@ -3369,6 +4067,20 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             t = Target{};
             t.width = w;
             t.height = h;
+            {
+                // Round CR3: the flight recorder (targets are made at start, at a resolution change, at a first use).
+                flight::State &fs = flight::state();
+                fs.targets.fetch_add(1u, std::memory_order_relaxed);
+                fs.lastTargetW.store(w, std::memory_order_relaxed);
+                fs.lastTargetH.store(h, std::memory_order_relaxed);
+#if defined(PS2X_NATIVE_VITA)
+                const uint32_t rts = vgl_celo_rt_count;
+                fs.rtAlive.store(rts, std::memory_order_relaxed);
+#else
+                const uint32_t rts = 0;
+#endif
+                flight::rec(flight::kGpuTarget, w, h, (depth ? 1u : 0u) | rts << 8);
+            }
             t.texture = newTexture(w, h, true);
             glGenFramebuffers(1, &t.fbo);
             glBindFramebuffer(GL_FRAMEBUFFER, t.fbo);
@@ -3410,13 +4122,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // anyway, so they showed there). The targets the world is drawn on
         // (the picture, the glow layer's and the effects' redrawn prefixes)
         // ask for one: vitaGL makes it (D32F + S8) at their first scene.
-        // SOTC_GL_NO_STENCIL=1: as before. Elsewhere: nothing (the depth
-        // texture is DEPTH32F_STENCIL8 already).
+        // Elsewhere: nothing (the depth texture is DEPTH32F_STENCIL8 already).
         static void wantStencil(Target &t)
         {
 #if defined(PS2X_NATIVE_VITA)
-            static const bool off = std::getenv("SOTC_GL_NO_STENCIL") != nullptr;
-            if (off || t.stencil || !t.fbo)
+            if (t.stencil || !t.fbo)
                 return;
             glGenRenderbuffers(1, &t.stencil);
             glBindRenderbuffer(GL_RENDERBUFFER, t.stencil);
@@ -3431,13 +4141,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         static bool scratchDepthOn()
         {
             static const bool on = !std::getenv("SOTC_GL_SCRATCH_DEPTH") || std::atoi(std::getenv("SOTC_GL_SCRATCH_DEPTH")) != 0;
-            return on;
-        }
-        // Round 35: the shadow mask target is not drawn on the Vita (doShadow
-        // returns before its first draw there): not made (SOTC_GL_SHADOWMASK_VITA=1: made and cleared, as before).
-        static bool shadowMaskOn()
-        {
-            static const bool on = std::getenv("SOTC_GL_SHADOWMASK_VITA") && std::atoi(std::getenv("SOTC_GL_SHADOWMASK_VITA")) != 0;
             return on;
         }
 #endif
@@ -3480,6 +4183,69 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #endif
         }
 
+#if defined(PS2X_NATIVE_VITA)
+        // Round LD1: the targets whose first scene is still to be made, one a call (the GL lock held). false: none left.
+        std::vector<Target *> warmLeft;
+        uint32_t warmCount = 0;
+        uint64_t warmUs = 0, warmMaxUs = 0;
+        // Round LD2: every target by name (the log of a first scene in the middle of a picture).
+        std::vector<std::pair<const char *, const Target *>> namedTargets() const
+        {
+            return {{"color", &color}, {"colorPlain", &colorPlain}, {"colorAlt", &colorAlt}, {"colorAltPlain", &colorAltPlain}, {"background", &background},
+                    {"snapshot", &snapshot}, {"previous", &previous}, {"shown0", &shownFrame[0]}, {"shown1", &shownFrame[1]}, {"glowLayer", &glowLayer},
+                    {"glowLayerAlt", &glowLayerAlt}, {"glowSmall0", &glowSmall[0]}, {"glowSmall1", &glowSmall[1]}, {"glowSmall2", &glowSmall[2]},
+                    {"glowSmall3", &glowSmall[3]}, {"backgroundSmall", &backgroundSmall}, {"backgroundLow", &backgroundLow}, {"backgroundLow94", &backgroundLow94},
+                    {"reflection", &reflection}, {"reflectionLow", &reflectionLow}, {"refraction", &refraction}, {"refractionHalf", &refractionHalf},
+                    {"hazeSmall", &hazeSmall}, {"hazeSmall2", &hazeSmall2}, {"mirrorHalf", &mirrorHalf}, {"mirrorQuarter", &mirrorQuarter},
+                    {"mirrorBlurred", &mirrorBlurred}, {"bloom0", &bloomTex[0]}, {"bloom1", &bloomTex[1]}, {"bloom2", &bloomTex[2]}, {"gsBloom0", &gsBloom[0]},
+                    {"gsBloom1", &gsBloom[1]}, {"gsBloom2", &gsBloom[2]}, {"gsBloom3", &gsBloom[3]}, {"gsBloom4", &gsBloom[4]}, {"gsBloom5", &gsBloom[5]},
+                    {"gsBloom6", &gsBloom[6]}, {"fxAtlas0", &fxAtlas[0]}, {"fxAtlas1", &fxAtlas[1]}, {"bloomAtlas", &bloomAtlas}, {"blurOut", &blurOut},
+                    {"blurOutPlain", &blurOutPlain}, {"prefix0", &prefix[0]}, {"prefix1", &prefix[1]}, {"prefix2", &prefix[2]}, {"glowPrefix", &glowPrefix}};
+        }
+        // Round CR1 (docs/decomp_cr1.md): the console's SceGxm makes 48 render targets at most (the 49th:
+        // SCE_GXM_ERROR_OUT_OF_RENDER_TARGETS, and vitaGL then stops the thread in SceGxm). vitaGL makes one a framebuffer at its
+        // first scene and keeps it; the GS backend's and the targets left to their first use need some too. The warm-up stops
+        // when this many are alive (the display's included): HW1, the console's last good build, warmed 27 (28 with the display).
+        static constexpr uint32_t kWarmRenderTargets = 30;
+        bool warmStep()
+        {
+            if (warmLeft.empty())
+                return false;
+            if (vgl_celo_rt_count >= kWarmRenderTargets)
+            {
+                std::fprintf(stderr, "[native:gl] target warm-up stopped: %u GXM render targets alive (the console makes 48 at most); %u of %u targets left to their first use\n",
+                             static_cast<unsigned>(vgl_celo_rt_count), static_cast<unsigned>(warmLeft.size()), warmCount);
+                warmLeft.clear();
+                return false;
+            }
+            const uint64_t start = native_renderer::nowUs();
+            Target *t = warmLeft.back();
+            warmLeft.pop_back();
+            glDisable(GL_SCISSOR_TEST);
+            glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+            glDepthMask(GL_TRUE);
+            glStencilMask(0xFF);
+            glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+            glClearDepthf(1.0f);
+            glClearStencil(0);
+            t->begun = true;
+            if (t == &blurOut && !vglFramebufferShareDepth(blurOut.fbo, color.fbo)) // (it draws on the picture's depth, which was made first)
+                return true;
+            glBindFramebuffer(GL_FRAMEBUFFER, t->fbo);
+            glViewport(0, 0, static_cast<GLsizei>(t->width), static_cast<GLsizei>(t->height));
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+            glFinish();
+            glBindFramebuffer(GL_FRAMEBUFFER, 0);
+            boundFbo = boundProgram = ~0u;
+            const uint64_t us = native_renderer::nowUs() - start;
+            warmUs += us;
+            warmMaxUs = std::max(warmMaxUs, us);
+            if (warmLeft.empty())
+                std::fprintf(stderr, "[native:gl] %u targets made at %ux%u (their first scene) in %.1f ms, longest %.1f, at %.2f s\n", warmCount, width, height, warmUs / 1000.0,
+                             warmMaxUs / 1000.0, ps2_stats::sinceStart());
+            return true;
+        }
+#endif
         void ensureTargets(uint32_t w, uint32_t h)
         {
             if (color.texture && width == w && height == h)
@@ -3531,10 +4297,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             wantStencil(color);
             makeTarget(background, w, h, true);
             makeTarget(snapshot, w, h, false);
-#if defined(PS2X_NATIVE_VITA)
-            if (shadowMaskOn())
+#if !defined(PS2X_NATIVE_VITA)
+            // Round 35: the shadow mask target is not drawn on the Vita (doShadow returns before its first draw there): not made.
+            makeTarget(shadowMask, w, h, false);
 #endif
-                makeTarget(shadowMask, w, h, false);
             makeTarget(previous, w, h, false);
 #if defined(PS2X_NATIVE_VITA)
             // Round 73: the second picture; the host's copies made at their
@@ -3563,6 +4329,15 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             if (glowPrefix.texture)
                 makeTarget(glowPrefix, w, h, true), wantStencil(glowPrefix);
             makeTarget(refractionHalf, 128, 128, false);
+            // Round W1: the mirror blur's steps and result (the result at the
+            // size the mirror is drawn: 256 x 256 under glMirror88), made here
+            // so that their first scene is not in the middle of a frame.
+            makeTarget(mirrorHalf, 128, 128, false);
+            makeTarget(mirrorQuarter, 64, 64, false);
+            if (native_renderer::tuning().glMirror88)
+                makeTarget(mirrorBlurred, 256, 256, false);
+            else
+                makeTarget(mirrorBlurred, w, h, false);
             for (Target &t : bloomTex)
                 makeTarget(t, std::max(w / 4u, 1u), std::max(h / 4u, 1u), false);
             // The GS bloom chain's targets (the Vita too since round 65b).
@@ -3607,38 +4382,43 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             width = w;
             height = h;
 #if defined(PS2X_NATIVE_VITA)
-            // Round 45: each target's first scene made now, once (vitaGL makes a
-            // framebuffer's GXM render target and its depth at its first scene:
-            // in the middle of a frame the first time an effect is drawn; the
-            // console's two 155 ms draw spikes stood at an effect's layer after
-            // a load). Cleared to nothing, waited for. SOTC_GL_WARM_TARGETS=0: off.
+            // Round 45: each target's first scene made before its first use (vitaGL makes a framebuffer's GXM render target and
+            // its depth at its first scene: in the middle of a frame the first time an effect is drawn). Round LD1: one target a
+            // turn of the render thread without work (warmStep), not all at the first frame: the console showed 555 to 676 ms
+            // there, with the game waiting. SOTC_GL_WARM_TARGETS=0: off.
             static const bool warmTargets = !std::getenv("SOTC_GL_WARM_TARGETS") || std::atoi(std::getenv("SOTC_GL_WARM_TARGETS")) != 0;
+            warmLeft.clear();
             if (warmTargets)
             {
-                const uint64_t start = native_renderer::nowUs();
-                glDisable(GL_SCISSOR_TEST);
-                glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-                glDepthMask(GL_TRUE);
-                glStencilMask(0xFF);
-                glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-                glClearDepthf(1.0f);
-                glClearStencil(0);
-                uint32_t made = 0;
-                for (Target *t : {&color, &background, &snapshot, &shadowMask, &previous, &shownFrame[0], &shownFrame[1], &glowLayer, &glowSmall[0], &glowSmall[1],
-                                  &glowSmall[2], &glowSmall[3], &backgroundSmall, &reflection, &refraction, &hazeSmall, &refractionHalf, &bloomTex[0], &bloomTex[1],
-                                  &bloomTex[2], &colorPlain, &colorAlt, &colorAltPlain, &glowLayerAlt, &fxAtlas[0], &fxAtlas[1], &bloomAtlas})
+                // Round LD2: the ones made at their first use so far (the pictures shown as a copy, the second picture of a
+                // screen blur, the small background and mirror). Waiting in the middle of a picture is what they cost.
+                for (Target &t : shownFrame)
+                    if (!t.fbo)
+                        makeTarget(t, w, h, false);
+                if (native_renderer::tuning().blurApart && !blurOut.texture)
+                    makeBlurOut(w, h);
+                const auto lowTarget = [&](bool wanted, Target &t)
+                {
+                    if (!wanted || t.texture)
+                        return;
+                    makeTarget(t, 256, 256, true);
+                    vglCeloDepthKeep(t.fbo, native_renderer::tuning().glDepthKeep ? 0 : -1);
+                    gpu86::noteKeep(t.fbo, native_renderer::tuning().glDepthKeep ? 0 : -1);
+                };
+                lowTarget(native_renderer::tuning().glBgSmall87 != 0, backgroundLow);
+                lowTarget(native_renderer::tuning().glBgSmall87 && native_renderer::tuning().glBgCopy94, backgroundLow94);
+                lowTarget(native_renderer::tuning().glMirror88 != 0, reflectionLow);
+                for (Target *t : {&gsBloom[6], &gsBloom[5], &gsBloom[4], &gsBloom[3], &gsBloom[2], &gsBloom[1], &gsBloom[0], &reflectionLow, &backgroundLow94, &backgroundLow, &blurOut})
                     if (t->fbo)
-                    {
-                        glBindFramebuffer(GL_FRAMEBUFFER, t->fbo);
-                        glViewport(0, 0, static_cast<GLsizei>(t->width), static_cast<GLsizei>(t->height));
-                        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-                        ++made;
-                    }
-                glFinish();
-                glBindFramebuffer(GL_FRAMEBUFFER, 0);
-                boundFbo = boundProgram = ~0u;
-                std::fprintf(stderr, "[native:gl] %u targets made at %ux%u (their first scene) in %.1f ms\n", made, w, h, (native_renderer::nowUs() - start) / 1000.0);
+                        warmLeft.push_back(t);
+                for (Target *t : {&mirrorBlurred, &mirrorQuarter, &mirrorHalf, &bloomAtlas, &fxAtlas[1], &fxAtlas[0], &glowLayerAlt, &colorAltPlain, &colorAlt, &colorPlain,
+                                  &bloomTex[2], &bloomTex[1], &bloomTex[0], &refractionHalf, &hazeSmall2, &hazeSmall, &refraction, &reflection, &backgroundSmall, &glowSmall[3],
+                                  &glowSmall[2], &glowSmall[1], &glowSmall[0], &glowLayer, &shownFrame[1], &shownFrame[0], &previous, &shadowMask, &snapshot, &background, &color})
+                    if (t->fbo)
+                        warmLeft.push_back(t); // (the last first)
             }
+            warmCount = static_cast<uint32_t>(warmLeft.size());
+            warmUs = warmMaxUs = 0;
             // Round 55 (SOTC_GL_LAYER_LOG): each target's colour memory.
             if (ps2_diag::env("SOTC_GL_LAYER_LOG"))
             {
@@ -3662,7 +4442,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 }
             }
             // Round 35: which framebuffer is which ([vgl:dump] fb lines name them by address).
-            if (std::getenv("SOTC_VGL_MEMDUMP"))
+            if (ps2_diag::env("SOTC_VGL_MEMDUMP"))
             {
                 const std::pair<const char *, const Target *> named[] = {
                     {"color", &color}, {"colorPlain", &colorPlain}, {"background", &background}, {"snapshot", &snapshot}, {"shadowMask", &shadowMask},
@@ -3724,15 +4504,45 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             if (t.fbo == boundFbo)
                 return;
             glBindFramebuffer(GL_FRAMEBUFFER, t.fbo);
+#if defined(PS2X_NATIVE_VITA)
+            if (__builtin_expect(!t.begun, 0)) // round LD2: named, so that it can join the ones made at the start
+            {
+                t.begun = true;
+                const char *name = "?";
+                for (const auto &[what, known] : namedTargets())
+                    if (known == &t)
+                        name = what;
+                std::fprintf(stderr, "[native:gl] first scene of a target in the middle of a picture: %s %ux%u (picture %llu)\n", name, t.width, t.height,
+                             (unsigned long long)arenaFrame);
+            }
+#endif
             if (native_renderer::tuning().glDiag92Px) // round 92 diagnostic (picture wrong): an eighth each way
                 glViewport(0, 0, static_cast<GLsizei>(std::max(t.width / 8u, 1u)), static_cast<GLsizei>(std::max(t.height / 8u, 1u)));
             else
                 glViewport(0, 0, static_cast<GLsizei>(t.width), static_cast<GLsizei>(t.height));
             boundFbo = t.fbo;
             ++stats.targets;
+#if defined(PS2X_NATIVE_VITA)
+            const char *gx1Name = nullptr; // round GX1 (SOTC_GPU_SCENES): the target's name in the [gpuscn] table
+            if (gpu86::scenesEvery())
+            {
+                gx1Name = &t == &gx1Split ? "split" : "?";
+                for (const auto &[what, known] : namedTargets())
+                    if (known == &t)
+                        gx1Name = what;
+            }
+            gpu86::bind(t.fbo, t.width, t.height, gx1Name);
+#else
             gpu86::bind(t.fbo, t.width, t.height);
+#endif
         }
 
+        // Round W1: reflectionBegin's mirror blur (SOTC_WATER=0: off, the mirror unblurred as before).
+        static bool mirrorBlurOn()
+        {
+            static const bool on = !(ps2_diag::env("SOTC_WATER") && std::atoi(ps2_diag::env("SOTC_WATER")) == 0);
+            return on;
+        }
         static void bindTexture(int unit, GLuint texture)
         {
             glActiveTexture(GL_TEXTURE0 + unit);
@@ -3753,6 +4563,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         {
             gpu86::label("q%d", mode);
             bindTarget(target);
+            gpu86::drew(); // (round GX1)
             useQuad(mode);
             glDisable(GL_DEPTH_TEST);
             glDepthMask(GL_FALSE); // vitaGL still writes depth with the test off (GXM: always pass)
@@ -3818,6 +4629,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #if defined(PS2X_NATIVE_VITA)
             gpu86::label("r%d", mode);
             bindTarget(target);
+            gpu86::drew(); // (round GX1)
             glViewport(0, 0, static_cast<GLsizei>(target.width), static_cast<GLsizei>(target.height));
             useRegion(mode);
             glDisable(GL_DEPTH_TEST);
@@ -3911,74 +4723,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         }
 
         void render(uint32_t w, uint32_t h);
-        void selfCheck(uint32_t w, uint32_t h)
-        {
-            native_renderer::Tuning &t = native_renderer::tuning();
-            const native_renderer::Tuning saved = t;
-            std::vector<uint8_t> a(static_cast<size_t>(w) * h * 4u), b(a.size());
-            // SOTC_GL_SELFCHECK_OFF=<names> (round 45): the reference frame drawn
-            // with these off instead of the merges and lean programs: fewcopies,
-            // atmerge, volprog, depthkeep, merge, lean (comma separated).
-            static const char *offList = std::getenv("SOTC_GL_SELFCHECK_OFF");
-            if (offList)
-            {
-                const std::string l = std::string(",") + offList + ",";
-                auto has = [&](const char *n) { return l.find(std::string(",") + n + ",") != std::string::npos; };
-                t.glFewCopies = t.glFewCopies && !has("fewcopies");
-                t.alphaTestMerge = t.alphaTestMerge && !has("atmerge");
-                t.glVolumeProgram = t.glVolumeProgram && !has("volprog");
-                t.glDepthKeep = t.glDepthKeep && !has("depthkeep");
-                t.glMergeDraws = t.glMergeDraws && !has("merge");
-                t.glLeanPrograms = t.glLeanPrograms && !has("lean");
-            }
-            else
-                t.glMergeDraws = t.glLeanPrograms = false;
-            render(w, h);
-            glBindFramebuffer(GL_FRAMEBUFFER, colorPlain.fbo);
-            glReadPixels(0, 0, static_cast<GLsizei>(w), static_cast<GLsizei>(h), GL_RGBA, GL_UNSIGNED_BYTE, a.data());
-            t.glFewCopies = saved.glFewCopies;
-            t.alphaTestMerge = saved.alphaTestMerge;
-            t.glVolumeProgram = saved.glVolumeProgram;
-            t.glDepthKeep = saved.glDepthKeep;
-            t.glMergeDraws = saved.glMergeDraws;
-            t.glLeanPrograms = saved.glLeanPrograms;
-            const uint64_t calls = drawStats.calls;
-            render(w, h);
-            glBindFramebuffer(GL_FRAMEBUFFER, colorPlain.fbo);
-            glReadPixels(0, 0, static_cast<GLsizei>(w), static_cast<GLsizei>(h), GL_RGBA, GL_UNSIGNED_BYTE, b.data());
-            glBindFramebuffer(GL_FRAMEBUFFER, 0);
-            boundFbo = ~0u;
-            uint32_t differ = 0, worst = 0;
-            for (size_t i = 0; i < a.size(); i += 4)
-            {
-                uint32_t d = 0;
-                for (size_t c = 0; c < 3; ++c)
-                    d = std::max<uint32_t>(d, static_cast<uint32_t>(std::abs(int(a[i + c]) - int(b[i + c]))));
-                differ += d ? 1u : 0u;
-                worst = std::max(worst, d);
-            }
-            static int dumps = ps2_diag::env("SOTC_GL_SELFCHECK_DUMP") ? std::atoi(ps2_diag::env("SOTC_GL_SELFCHECK_DUMP")) : 0;
-            if (differ && dumps > 0)
-            {
-                --dumps;
-                for (int k = 0; k < 2; ++k)
-                {
-                    char name[96];
-                    std::snprintf(name, sizeof(name), "selfcheck_%llu_%c.ppm", (unsigned long long)arenaFrame, k ? 'b' : 'a');
-                    if (FILE *f = std::fopen(name, "wb"))
-                    {
-                        std::fprintf(f, "P6\n%u %u\n255\n", w, h);
-                        const std::vector<uint8_t> &img = k ? b : a;
-                        for (uint32_t y = 0; y < h; ++y)
-                            for (uint32_t x = 0; x < w; ++x)
-                                std::fwrite(&img[(static_cast<size_t>(h - 1u - y) * w + x) * 4u], 1, 3, f);
-                        std::fclose(f);
-                    }
-                }
-            }
-            std::fprintf(stderr, "[gl:selfcheck] frame %llu draws %zu calls %llu: %u of %u pixels differ (most %u)\n", (unsigned long long)arenaFrame, memberMesh.size(),
-                         (unsigned long long)(drawStats.calls - calls), differ, w * h, worst);
-        }
 
         // The frame's shared vertex / index buffer filled (bound to `target`).
         // Round 65b, the Vita: glBufferData copies the data in with
@@ -3992,20 +4736,16 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // indexed from the start of this buffer); every frame junk with every
         // skinned part posed on the CPU (SOTC_GPU_SKIN=0). The storage is made
         // empty and written here with the CPU's own memcpy, which the traps
-        // see (the same bytes). SOTC_GL_ARENA_CLIB=1: glBufferData's copy.
+        // see (the same bytes).
         static void uploadStream(GLenum target, const void *data, size_t bytes, GLenum usage = GL_STREAM_DRAW)
         {
 #if defined(PS2X_NATIVE_VITA)
-            static const bool clib = std::getenv("SOTC_GL_ARENA_CLIB") && std::atoi(std::getenv("SOTC_GL_ARENA_CLIB")) != 0;
-            if (!clib)
+            glBufferData(target, static_cast<GLsizeiptr>(bytes), nullptr, usage);
+            if (void *to = glMapBuffer(target, GL_WRITE_ONLY))
             {
-                glBufferData(target, static_cast<GLsizeiptr>(bytes), nullptr, usage);
-                if (void *to = glMapBuffer(target, GL_WRITE_ONLY))
-                {
-                    std::memcpy(to, data, bytes);
-                    glUnmapBuffer(target);
-                    return;
-                }
+                std::memcpy(to, data, bytes);
+                glUnmapBuffer(target);
+                return;
             }
 #endif
             glBufferData(target, static_cast<GLsizeiptr>(bytes), data, usage);
@@ -4016,7 +4756,16 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // vertices: the indices count from the start of the arena).
         void drawMesh(const Mesh &mesh, GLint firstVertex)
         {
+            gpu86::drew(); // (round GX1)
             const uint32_t count = diagHalf(mesh.count);
+            if (mesh.shapePool >= 0)
+            {
+                glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, shapeBlocks[static_cast<size_t>(mesh.shapePool)].indexBuffer);
+                glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(count), GL_UNSIGNED_SHORT, reinterpret_cast<const void *>(static_cast<uintptr_t>(mesh.first) * sizeof(uint16_t)));
+                ++stats.shapeDraws;
+                stats.shapeTriangles += count / 3u;
+                return;
+            }
             if (!mesh.indexed)
             {
                 glDrawArrays(GL_TRIANGLES, firstVertex, static_cast<GLsizei>(count));
@@ -4147,19 +4896,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // kept meshes and the textures go at a hand-over (GlBackend::evictKept),
         // where the game thread's list of what is here changes with them.
         const uint64_t before = arenaFrame - kUnused;
-        // Run copies no frame drew lately (a scene left, the camera turned).
-        runs.eraseIf([&](const RunCopy &r)
-        {
-            if (r.used + 600u >= arenaFrame)
-                return false;
-            if (r.pool >= 0)
-            {
-                poolFree(r.pool, r.first, r.count);
-                runVertices -= r.count;
-                ++h118.lostAged;
-            }
-            return true;
-        });
         meshes.eraseIf([&](const Mesh &m)
         {
             if (!m.dynamic || m.frame >= before)
@@ -4168,8 +4904,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 glDeleteBuffers(1, &m.buffer);
             if (m.indexBuffer)
                 glDeleteBuffers(1, &m.indexBuffer);
-            if (m.pool >= 0)
-                poolFree(m.pool, m.first, m.count);
             forget(m);
             return true;
         });
@@ -4181,11 +4915,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         forget(mesh);
         mesh.used = arenaFrame;
         mesh.dynamic = mesh.indexed = mesh.skinned = false;
-        if (mesh.pool >= 0) // made again: the old range goes (the GPU may still read it)
-        {
-            poolFree(mesh.pool, mesh.first, mesh.count);
-            mesh.pool = -1;
-        }
         uint8_t minAlpha = 0xFF, maxAlpha = 0;
         float lo[3] = {INFINITY, INFINITY, INFINITY}, hi[3] = {-INFINITY, -INFINITY, -INFINITY};
         for (uint32_t i = 0; i < count; ++i)
@@ -4201,291 +4930,22 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         mesh.box = count && std::isfinite(lo[0] + lo[1] + lo[2] + hi[0] + hi[1] + hi[2]); // (NaN / inf positions: not known)
         std::memcpy(mesh.lo, lo, sizeof(lo));
         std::memcpy(mesh.hi, hi, sizeof(hi));
-        int pool = -1;
-        uint32_t first = 0;
-        if (count && native_renderer::tuning().glMeshPools && poolAlloc(count, pool, first))
-        {
-            if (mesh.buffer)
-            {
-                glDeleteBuffers(1, &mesh.buffer);
-                mesh.buffer = 0;
-            }
-            mesh.pool = pool;
-            mesh.first = first;
-            glBindBuffer(GL_ARRAY_BUFFER, pools[static_cast<size_t>(pool)].buffer);
-            const size_t offset = static_cast<size_t>(first) * sizeof(native_renderer::Vertex), bytes = static_cast<size_t>(count) * sizeof(native_renderer::Vertex);
-#if defined(PS2X_NATIVE_VITA)
-            std::memcpy(pools[static_cast<size_t>(pool)].mapped + offset, vertices, bytes);
-            if (uint8_t *src = pools[static_cast<size_t>(pool)].source) // round 118: and its RAM source
-                std::memcpy(src + offset, vertices, bytes);
-#else
-            glBufferSubData(GL_ARRAY_BUFFER, static_cast<GLintptr>(offset), static_cast<GLsizeiptr>(bytes), vertices);
-#endif
-        }
-        else
-        {
-            mesh.first = 0;
-            if (!mesh.buffer)
-                glGenBuffers(1, &mesh.buffer);
-            glBindBuffer(GL_ARRAY_BUFFER, mesh.buffer);
-            uploadStream(GL_ARRAY_BUFFER, vertices, count * sizeof(native_renderer::Vertex), GL_STATIC_DRAW); // (round 65b, see there)
-        }
+        mesh.first = 0;
+        if (!mesh.buffer)
+            glGenBuffers(1, &mesh.buffer);
+        glBindBuffer(GL_ARRAY_BUFFER, mesh.buffer);
+        uploadStream(GL_ARRAY_BUFFER, vertices, count * sizeof(native_renderer::Vertex), GL_STATIC_DRAW); // (round 65b, see there)
         mesh.count = count;
         mesh.bytes = static_cast<uint64_t>(count) * sizeof(native_renderer::Vertex);
         meshBytes += mesh.bytes;
         cache.buffer = ~0u;
-#if defined(PS2X_NATIVE_VITA)
-        const bool px98Copy = px98.every && mesh.pool < 0; // (a pool's mapped memory is read in place)
-#else
-        const bool px98Copy = px98.every != 0;
-#endif
-        if (px98Copy) // round 98: the CPU's copy for the pixel estimate
+        if (px98.every) // round 98: the CPU's copy for the pixel estimate
         {
             std::vector<float> &p = px98.pos[id];
             p.resize(static_cast<size_t>(count) * 3u);
             for (uint32_t i = 0; i < count; ++i)
                 p[3u * i] = vertices[i].x, p[3u * i + 1u] = vertices[i].y, p[3u * i + 2u] = vertices[i].z;
         }
-        else if (px98.every)
-            px98.pos.erase(id);
-    }
-
-    // First fit over the pools' free ranges; a new pool when none has room
-    // (false: larger than a pool, the mesh gets a buffer of its own).
-    bool Renderer::poolAlloc(uint32_t count, int &pool, uint32_t &first)
-    {
-        if (count > kPoolVertices)
-            return false;
-        for (size_t p = 0; p < pools.size(); ++p)
-        {
-            if (!pools[p].buffer || static_cast<int>(p) == poolDraining)
-                continue;
-            auto &free = pools[p].free;
-            for (size_t i = 0; i < free.size(); ++i)
-                if (free[i].second >= count)
-                {
-                    pool = static_cast<int>(p);
-                    first = free[i].first;
-                    free[i].first += count;
-                    free[i].second -= count;
-                    if (!free[i].second)
-                        free.erase(free.begin() + static_cast<std::ptrdiff_t>(i));
-                    return true;
-                }
-        }
-        // A new pool (in a slot a pool let go left, if any).
-        size_t slot = pools.size();
-        for (size_t i = 0; i < pools.size(); ++i)
-            if (!pools[i].buffer)
-            {
-                slot = i;
-                break;
-            }
-        Pool p;
-        p.capacity = kPoolVertices;
-        glGenBuffers(1, &p.buffer);
-        glBindBuffer(GL_ARRAY_BUFFER, p.buffer);
-        glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(static_cast<size_t>(kPoolVertices) * sizeof(native_renderer::Vertex)), nullptr, GL_STATIC_DRAW);
-#if defined(PS2X_NATIVE_VITA)
-        // vitaGL's buffer memory, mapped for good (glBufferSubData would copy
-        // the whole buffer anew while the GPU uses it; only ranges no draw in
-        // flight reads are written).
-        p.mapped = static_cast<uint8_t *>(glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY));
-        glUnmapBuffer(GL_ARRAY_BUFFER);
-        if (!p.mapped)
-        {
-            glDeleteBuffers(1, &p.buffer);
-            return false;
-        }
-        static const bool poolLog = ps2_diag::env("SOTC_HITCH112_LOG") && std::atoi(ps2_diag::env("SOTC_HITCH112_LOG")) != 0;
-        if (poolLog) // round 112: where vitaGL put it (below 0x81000000: GPU memory, copied by DMA)
-            std::fprintf(stderr, "[hitch112] mesh pool %u made at 0x%08lx (arena %llu)\n", static_cast<unsigned>(slot),
-                         static_cast<unsigned long>(reinterpret_cast<uintptr_t>(p.mapped)), (unsigned long long)arenaFrame);
-#endif
-        poolSourceMake(p); // round 118
-        p.free.push_back({count, kPoolVertices - count});
-        if (slot == pools.size())
-            pools.push_back(std::move(p));
-        else
-            pools[slot] = std::move(p);
-        pool = static_cast<int>(slot);
-        first = 0;
-        cache.buffer = ~0u;
-        return true;
-    }
-
-    // Ranges let go long enough ago go back to their pool's free list
-    // (kept in order, neighbours joined).
-    void Renderer::poolRelease()
-    {
-        for (const PoolRange &r : deadRanges)
-            poolFree(r.pool, r.first, r.count);
-        deadRanges.clear();
-        size_t kept = 0;
-        for (const PoolRange &r : poolPending)
-        {
-            if (r.frame + kPoolReuseFrames > arenaFrame)
-            {
-                poolPending[kept++] = r;
-                continue;
-            }
-            auto &free = pools[static_cast<size_t>(r.pool)].free;
-            auto at = std::lower_bound(free.begin(), free.end(), std::make_pair(r.first, 0u));
-            at = free.insert(at, {r.first, r.count});
-            if (at + 1 != free.end() && at->first + at->second == (at + 1)->first)
-            {
-                at->second += (at + 1)->second;
-                free.erase(at + 1);
-            }
-            if (at != free.begin() && (at - 1)->first + (at - 1)->second == at->first)
-            {
-                (at - 1)->second += at->second;
-                free.erase(at);
-            }
-        }
-        poolPending.resize(kept);
-        // A pool with nothing left in it goes (a scene's meshes evicted):
-        // its slot is taken again by the next new pool.
-        for (Pool &pool : pools)
-            if (pool.buffer && pool.free.size() == 1 && pool.free[0].first == 0 && pool.free[0].second == pool.capacity)
-            {
-                bool pending = false;
-                for (const PoolRange &r : poolPending)
-                    pending = pending || &pools[static_cast<size_t>(r.pool)] == &pool;
-                if (pending)
-                    continue;
-                glDeleteBuffers(1, &pool.buffer);
-                poolSourceFree(pool); // round 118
-                pool = Pool{};
-                cache.buffer = ~0u;
-            }
-    }
-
-    void Renderer::poolCompact()
-    {
-        static const bool on = !std::getenv("SOTC_GL_POOL_COMPACT") || std::atoi(std::getenv("SOTC_GL_POOL_COMPACT")) != 0;
-        if (!on || !native_renderer::tuning().glMeshPools)
-            return;
-        constexpr uint32_t kMoveBudget = 0x4000u; // vertices a frame (~0.6 MB)
-        if (poolDraining < 0)
-        {
-            // Round 112 (SOTC_GL_POOL_COMPACT_EVERY, default 300 frames; was
-            // 30): each look that picks a pool walks every kept mesh (~10 000
-            // in the shrine) and drops the pool's run copies, which the next
-            // frames copy again: the console's render thread had a 12-30 ms
-            // upload part every 30 frames. The same pools are emptied, later.
-            static const uint64_t every = std::getenv("SOTC_GL_POOL_COMPACT_EVERY") ? std::max(1, std::atoi(std::getenv("SOTC_GL_POOL_COMPACT_EVERY"))) : 300;
-            if (arenaFrame % every != 0u)
-                return;
-            // Each pool's live vertices (capacity less its free and let-go ranges).
-            std::vector<uint64_t> live(pools.size(), 0);
-            uint64_t freeAll = 0;
-            size_t count = 0;
-            for (size_t p = 0; p < pools.size(); ++p)
-                if (pools[p].buffer)
-                {
-                    ++count;
-                    uint64_t f = 0;
-                    for (const auto &r : pools[p].free)
-                        f += r.second;
-                    live[p] = pools[p].capacity - f;
-                    freeAll += f;
-                }
-            for (const PoolRange &r : poolPending)
-                if (r.pool >= 0 && static_cast<size_t>(r.pool) < live.size())
-                    live[static_cast<size_t>(r.pool)] -= std::min<uint64_t>(live[static_cast<size_t>(r.pool)], r.count);
-            if (count < 2u)
-                return;
-            int best = -1;
-            for (size_t p = 0; p < pools.size(); ++p)
-                if (pools[p].buffer && live[p] * 2u < pools[p].capacity && (best < 0 || live[p] < live[static_cast<size_t>(best)]) &&
-                    (pools[p].source || !runSourceOn())) // round 118: its meshes read from RAM, not GPU memory
-                    best = static_cast<int>(p);
-            if (best < 0)
-                return;
-            uint64_t freeElsewhere = freeAll;
-            for (const auto &r : pools[static_cast<size_t>(best)].free)
-                freeElsewhere -= r.second;
-            // Room for its live vertices elsewhere, with a pool's worth to spare
-            // (first fit over ranges: not every free vertex is usable).
-            if (freeElsewhere < live[static_cast<size_t>(best)] + kPoolVertices / 4u)
-                return;
-            poolDraining = best;
-        }
-        Pool &from = pools[static_cast<size_t>(poolDraining)];
-        if (!from.buffer)
-        {
-            poolDraining = -1;
-            return;
-        }
-        uint32_t moved = 0;
-        bool left = false, stuck = false;
-        constexpr size_t stride = sizeof(native_renderer::Vertex);
-        meshes.forEach([&](uint64_t, Mesh &m)
-        {
-            if (m.pool != poolDraining || m.dynamic || stuck)
-                return;
-            if (moved >= kMoveBudget)
-            {
-                left = true;
-                return;
-            }
-            int pool = -1;
-            uint32_t first = 0;
-            if (!poolAlloc(m.count, pool, first))
-            {
-                stuck = true;
-                return;
-            }
-#if defined(PS2X_NATIVE_VITA)
-            if (from.source) // round 118: from its RAM source, into the other pool and its source
-            {
-                const size_t n = static_cast<size_t>(m.count) * stride;
-                const uint8_t *src = from.source + static_cast<size_t>(m.first) * stride;
-                std::memcpy(pools[static_cast<size_t>(pool)].mapped + static_cast<size_t>(first) * stride, src, n);
-                if (uint8_t *dstSource = pools[static_cast<size_t>(pool)].source)
-                    std::memcpy(dstSource + static_cast<size_t>(first) * stride, src, n);
-                ++ramCopies118;
-                sourceCheck118(from, m.first, n);
-            }
-            else
-                poolCopy(pools[static_cast<size_t>(pool)].mapped + static_cast<size_t>(first) * stride, from.mapped + static_cast<size_t>(m.first) * stride,
-                         static_cast<size_t>(m.count) * stride); // (round 112: DMA)
-            h112.compactBytes += static_cast<size_t>(m.count) * stride;
-#else
-            glBindBuffer(GL_COPY_READ_BUFFER, from.buffer);
-            glBindBuffer(GL_COPY_WRITE_BUFFER, pools[static_cast<size_t>(pool)].buffer);
-            glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, static_cast<GLintptr>(m.first) * stride, static_cast<GLintptr>(first) * stride,
-                                static_cast<GLsizeiptr>(m.count) * stride);
-#endif
-            poolFree(poolDraining, m.first, m.count); // (the GPU may still read it: let go after kPoolReuseFrames)
-            m.pool = pool;
-            m.first = first;
-            moved += m.count;
-        });
-        if (moved)
-            cache.buffer = ~0u;
-        poolMoved += moved;
-        if (stuck)
-        {
-            poolDraining = -1; // no room elsewhere after all: left as it is
-            return;
-        }
-        if (left)
-            return;
-        // Its meshes are out: its run copies go too (made again when drawn).
-        runs.forEach([&](uint64_t, RunCopy &r)
-        {
-            if (r.pool != poolDraining)
-                return;
-            poolFree(r.pool, r.first, r.count);
-            runVertices -= r.count;
-            r.pool = -1;
-            r.frames = 0;
-            ++h118.lostCompact;
-        });
-        ++poolsEmptied;
-        poolDraining = -1; // poolRelease lets it go once its ranges are back
     }
 
     void Renderer::uploadSkinned(uint64_t id, const native_renderer::SkinVertex *vertices, uint32_t count, const uint32_t *indices, uint32_t indexCount)
@@ -4505,11 +4965,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         }
         mesh.minAlpha = count ? minAlpha : 0;
         mesh.maxAlpha = count ? maxAlpha : 0xFF;
-        if (mesh.pool >= 0)
-        {
-            poolFree(mesh.pool, mesh.first, mesh.count);
-            mesh.pool = -1;
-        }
         if (!mesh.buffer)
             glGenBuffers(1, &mesh.buffer);
         if (!mesh.indexBuffer)
@@ -4601,13 +5056,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             base = reinterpret_cast<const float *>(arena.data());
             avail = arena.size();
         }
-#if defined(PS2X_NATIVE_VITA)
-        else if (m.pool >= 0 && pools[static_cast<size_t>(m.pool)].mapped)
-        {
-            base = reinterpret_cast<const float *>(pools[static_cast<size_t>(m.pool)].mapped) + static_cast<size_t>(m.first) * stride;
-            avail = m.count;
-        }
-#endif
         else
         {
             auto p = px98.pos.find(meshId);
@@ -4670,7 +5118,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                       atPass == 1 ? " at1" : atPass == 2 ? " at2" : "", d.state.screen ? " scr" : "", d.state.overlay ? " ovl" : "",
                       d.state.background ? " bg" : "", kept ? "" : " cut", !planned.tex ? " untex" : planned.tex->mipped ? " mip" : "");
         // SOTC_GL_PX98_DETAIL=<mask of layers, hex>: those layers' draws one by one.
-        static const uint32_t detail = std::getenv("SOTC_GL_PX98_DETAIL") ? static_cast<uint32_t>(std::strtoul(std::getenv("SOTC_GL_PX98_DETAIL"), nullptr, 16)) : 0u;
+        static const uint32_t detail = ps2_diag::env("SOTC_GL_PX98_DETAIL") ? static_cast<uint32_t>(std::strtoul(ps2_diag::env("SOTC_GL_PX98_DETAIL"), nullptr, 16)) : 0u;
         if (((detail >> (d.state.order & 31u)) & 1u) && px >= 64.0)
         {
             const Texture *t = planned.tex;
@@ -4715,7 +5163,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             double px = 0.0, cost = 0.0;
             for (const auto &e : v)
                 px += e.second.px, cost += e.second.cost;
-            std::fprintf(stderr, "[px98] frame %llu %s: %zu entries, px %.0f, cost %.0f (Mpx-instr %.1f)\n", (unsigned long long)arenaFrame, table, v.size(), px, cost, cost / 1e6);
+            std::fprintf(stderr, "[px98] frame %llu %s: %u entries, px %.0f, cost %.0f (Mpx-instr %.1f)\n", (unsigned long long)arenaFrame, table, static_cast<unsigned>(v.size()), px, cost, cost / 1e6);
             for (size_t i = 0; i < v.size() && i < top; ++i)
                 std::fprintf(stderr, "[px98]   %-48s draws %5u px %9.0f cost %11.0f (%4.1f%%)\n", v[i].first.c_str(), v[i].second.draws, v[i].second.px, v[i].second.cost,
                              cost > 0.0 ? 100.0 * v[i].second.cost / cost : 0.0);
@@ -5027,26 +5475,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             glDeleteTextures(static_cast<GLsizei>(deadTextures.size()), deadTextures.data());
         deadBuffers.clear();
         deadTextures.clear();
-        const uint64_t t1 = h112.log ? native_renderer::nowUs() : 0u;
-        poolRelease();
-        const uint64_t t2 = h112.log ? native_renderer::nowUs() : 0u;
-        poolCompact();
         if (h112.log) // round 112: applyUploads by part
-        {
-            const uint64_t t3 = native_renderer::nowUs();
-            h112.delUs += t1 - t0;
-            h112.relUs += t2 - t1;
-            h112.compactUs += t3 - t2;
-        }
+            h112.delUs += native_renderer::nowUs() - t0;
         applyUploadList(uploads);
         for (const FrameMesh &f : frameMeshes)
         {
             Mesh &mesh = meshes[f.id];
-            if (mesh.pool >= 0)
-            {
-                poolFree(mesh.pool, mesh.first, mesh.count);
-                mesh.pool = -1;
-            }
             mesh.minAlpha = 0;
             mesh.maxAlpha = 0xFF;
             mesh.box = false;
@@ -5085,6 +5519,17 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     }
 
     static bool sameState(const Draw &a, const Draw &b);
+    // Round RENDER2: the draw loop's order-free draws held back and made sorted (pass()'s r2Flush). The measuring build
+    // can turn it off (SOTC_R2_SORT=0) to compare; the shipped build has no switch.
+    static bool r2On()
+    {
+#if defined(SOTC_RENDER1_DIAG)
+        static const bool on = !(ps2_diag::env("SOTC_R2_SORT") && std::atoi(ps2_diag::env("SOTC_R2_SORT")) == 0);
+        return on;
+#else
+        return true;
+#endif
+    }
     static bool sameDraw(const Draw &a, const Draw &b)
     {
         return sameState(a, b) && sameBits<sizeof(a.clip)>(a.clip, b.clip);
@@ -5107,10 +5552,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     {
         const native_renderer::DrawState &x = a.state, &y = b.state;
         if (x.texture != y.texture || x.clamp != y.clamp || x.blend != y.blend || x.order != y.order || !sameFloats(x, y) ||
-            x.background != y.background || x.backgroundFge != y.backgroundFge || x.fogged != y.fogged || x.writeDepth != y.writeDepth || x.noDepthWrite != y.noDepthWrite ||
+            x.background != y.background || x.backgroundFge != y.backgroundFge || x.noVertexFog != y.noVertexFog || x.fogged != y.fogged || x.writeDepth != y.writeDepth || x.noDepthWrite != y.noDepthWrite ||
             x.overlay != y.overlay || x.screen != y.screen || x.screenDepthTest != y.screenDepthTest || x.shadowVolume || y.shadowVolume ||
             x.reflectionSource != y.reflectionSource || x.reflectionSample != y.reflectionSample || x.refractionSample != y.refractionSample ||
-            x.fresnel != y.fresnel || x.screenCopy != y.screenCopy || x.previousFrame != y.previousFrame || x.debugColour != y.debugColour ||
+            x.fresnel != y.fresnel || x.mirrorBlur != y.mirrorBlur || x.screenCopy != y.screenCopy || x.particle != y.particle || x.particleFine != y.particleFine || x.gp1Check != y.gp1Check || x.previousFrame != y.previousFrame || x.debugColour != y.debugColour ||
             x.lit != y.lit || x.skinPalette || y.skinPalette)
             return false;
         if (!sameBits<sizeof(x.reflectionTint)>(x.reflectionTint, y.reflectionTint) || !sameBits<sizeof(x.mirrorRipple)>(x.mirrorRipple, y.mirrorRipple))
@@ -5118,6 +5563,277 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         if ((x.lit || x.fresnel) && !sameBits<sizeof(x.light)>(x.light, y.light))
             return false;
         return true;
+    }
+
+    // ---- Round WV1: the world's shapes (see the members) ----------------------------------------------------------------
+    bool Renderer::shapeMake(GLenum target, GLuint &buffer, const void *data, size_t bytes)
+    {
+        glGenBuffers(1, &buffer);
+        glBindBuffer(target, buffer);
+        uploadStream(target, data, bytes, GL_STATIC_DRAW); // (round 65b: written by the CPU)
+        return buffer != 0;
+    }
+    // A waiting package to the GPU. False: no room (tried again at the next frame).
+    bool Renderer::shapeCopy(int slot)
+    {
+        ShapeWait &w = shapesIn[static_cast<size_t>(slot)];
+        native_renderer::ShapePackage &k = w.package;
+        uint32_t live = 0; // pieces whose model is still there
+        for (const native_renderer::ShapePiece &p : k.pieces)
+            if (const Mesh *m = meshes.find(p.id); m && m->waiting == slot)
+                ++live;
+        if (live && !k.vertices.empty() && !k.indices.empty())
+        {
+            int at;
+            if (!shapeBlocksFree.empty())
+                at = shapeBlocksFree.back(), shapeBlocksFree.pop_back();
+            else
+                at = static_cast<int>(shapeBlocks.size()), shapeBlocks.emplace_back();
+            ShapeBlock &b = shapeBlocks[static_cast<size_t>(at)];
+            b.pieces = live;
+            b.bytes = k.vertices.size() * sizeof(native_renderer::Vertex) + k.indices.size() * sizeof(uint16_t);
+            shapeMake(GL_ARRAY_BUFFER, b.vertexBuffer, k.vertices.data(), k.vertices.size() * sizeof(native_renderer::Vertex));
+            shapeMake(GL_ELEMENT_ARRAY_BUFFER, b.indexBuffer, k.indices.data(), k.indices.size() * sizeof(uint16_t));
+            if (px98.every) // round IN1: the world's shapes (WV1) in the pixel estimate too (each piece's triangles, unindexed)
+                for (const native_renderer::ShapePiece &p : k.pieces)
+                {
+                    std::vector<float> &out = px98.pos[p.id];
+                    out.clear();
+                    for (uint32_t i = 0; i < p.indexCount && static_cast<size_t>(p.firstIndex) + i < k.indices.size(); ++i)
+                    {
+                        const uint32_t v = k.indices[static_cast<size_t>(p.firstIndex) + i];
+                        if (v >= k.vertices.size())
+                            break;
+                        out.push_back(k.vertices[v].x), out.push_back(k.vertices[v].y), out.push_back(k.vertices[v].z);
+                    }
+                }
+            b.list = std::move(k.indices);
+            shapeBytes += b.bytes;
+            stats.shapeBytes += b.bytes;
+            cache.buffer = ~0u;
+            for (const native_renderer::ShapePiece &p : k.pieces)
+            {
+                Mesh *m = meshes.find(p.id);
+                if (!m || m->waiting != slot)
+                    continue; // its model left while it waited
+                m->waiting = -1;
+                m->shapePool = at;
+                m->first = p.firstIndex;
+                m->count = p.indexCount;
+                m->minAlpha = p.minAlpha;
+                m->maxAlpha = p.maxAlpha;
+                m->box = p.indexCount && std::isfinite(p.lo[0] + p.lo[1] + p.lo[2] + p.hi[0] + p.hi[1] + p.hi[2]);
+                std::memcpy(m->lo, p.lo, sizeof(m->lo));
+                std::memcpy(m->hi, p.hi, sizeof(m->hi));
+            }
+        }
+        else
+            for (const native_renderer::ShapePiece &p : k.pieces)
+                if (Mesh *m = meshes.find(p.id); m && m->waiting == slot)
+                    m->waiting = -1; // (empty pieces: nothing to draw)
+        ++stats.shapePackages;
+        w.package = native_renderer::ShapePackage{};
+        w.live = false;
+        shapeSlots.push_back(slot);
+        return true;
+    }
+    void Renderer::shapesTake()
+    {
+        for (native_renderer::ShapePackage &k : shapesNew)
+        {
+            int slot;
+            if (!shapeSlots.empty())
+                slot = shapeSlots.back(), shapeSlots.pop_back();
+            else
+                slot = static_cast<int>(shapesIn.size()), shapesIn.emplace_back();
+            for (const native_renderer::ShapePiece &p : k.pieces)
+            {
+                Mesh &m = meshes[p.id];
+                m = Mesh{};
+                m.indexed = true;
+                m.waiting = slot;
+                m.count = p.indexCount;
+            }
+            shapesIn[static_cast<size_t>(slot)].package = std::move(k);
+            shapesIn[static_cast<size_t>(slot)].live = true;
+            shapeOrder.push_back(slot);
+        }
+        shapesNew.clear();
+        for (const uint64_t id : shapesGone)
+        {
+            Mesh *m = meshes.find(id);
+            if (!m)
+                continue;
+            if (m->shapePool >= 0)
+            {
+                ShapeBlock &b = shapeBlocks[static_cast<size_t>(m->shapePool)];
+                if (--b.pieces == 0u)
+                {
+                    shapeBytes -= b.bytes;
+                    deadBuffers.push_back(b.vertexBuffer); // (vitaGL frees a buffer once the GPU is past it)
+                    deadBuffers.push_back(b.indexBuffer);
+                    shapeBlocksFree.push_back(m->shapePool);
+                    b = ShapeBlock{};
+                    cache.buffer = ~0u;
+                }
+            }
+            meshes.erase(id);
+        }
+        shapesGone.clear();
+        for (Upload &u : texturesNew)
+        {
+            texturesInBytes += u.bytes.size();
+            texturesIn.push_back(std::move(u));
+        }
+        texturesNew.clear();
+        for (const uint64_t key : texturesGone)
+        {
+            for (size_t i = 0; i < texturesIn.size(); ++i)
+                if (texturesIn[i].id == key)
+                {
+                    texturesInBytes -= texturesIn[i].bytes.size();
+                    texturesIn.erase(texturesIn.begin() + static_cast<std::ptrdiff_t>(i));
+                    break;
+                }
+            if (Texture *t = textures.find(key))
+            {
+                if (t->name)
+                    deadTextures.push_back(t->name);
+                if (t->swz)
+                    deadTextures.push_back(t->swz);
+                forget(*t);
+                textures.erase(key);
+            }
+        }
+        texturesGone.clear();
+    }
+    // What the frame names and is not on the GPU yet first, then what waits, in the order it came; up to a time a frame (at
+    // least one thing). The rest comes at the next frames: the draws that name it are left out until then (shapeLate /
+    // textureLate), the others are drawn.
+    void Renderer::shapesFrame()
+    {
+        shapeJoinAt = 0;
+        if (shapeOrder.empty() && texturesIn.empty())
+            return;
+        const uint64_t start = native_renderer::nowUs();
+        const uint64_t limit = memberMesh.size() > 200u ? 5000u : 15000u; // the world on screen / a loading screen
+        bool any = false;
+        const auto time = [&] { return !any || native_renderer::nowUs() - start < limit; };
+        const auto texture = [&](size_t i)
+        {
+            Upload u = std::move(texturesIn[i]);
+            texturesIn.erase(texturesIn.begin() + static_cast<std::ptrdiff_t>(i));
+            texturesInBytes -= u.bytes.size();
+            uploadTexture(u.id, u.width, u.height, u.bytes.data(), u.levels);
+            ++stats.keptTextures;
+            stats.keptTextureBytes += u.bytes.size();
+            any = true;
+        };
+        if (!texturesIn.empty())
+            for (const Draw &d : draws)
+            {
+                if (!(d.state.texture & native_renderer::kKeptTexture) || textures.find(d.state.texture))
+                    continue;
+                for (size_t i = 0; i < texturesIn.size(); ++i)
+                    if (texturesIn[i].id == d.state.texture)
+                    {
+                        if (time())
+                            texture(i);
+                        break;
+                    }
+                if (!time() || texturesIn.empty())
+                    break;
+            }
+        if (!shapeOrder.empty())
+            for (const uint64_t id : memberMesh)
+            {
+                if (!isShape(id))
+                    continue;
+                const Mesh *m = meshes.find(id);
+                if (!m || m->waiting < 0 || !shapesIn[static_cast<size_t>(m->waiting)].live)
+                    continue;
+                if (!time())
+                    break;
+                shapeCopy(m->waiting);
+                any = true;
+            }
+        while (!shapeOrder.empty() && time())
+        {
+            const int slot = shapeOrder.front();
+            if (shapesIn[static_cast<size_t>(slot)].live)
+            {
+                if (!shapeCopy(slot))
+                    break; // no room: at a later frame
+                any = true;
+            }
+            shapeOrder.pop_front();
+        }
+        while (!texturesIn.empty() && (time() || texturesInBytes > kTexturesInMax)) // (a load's burst: main RAM has its limit too)
+            texture(0);
+        stats.shapeUs += native_renderer::nowUs() - start;
+    }
+    // Pieces' lists side by side in this frame's join buffer.
+    bool Renderer::shapeJoinRun(size_t from, size_t to, uint32_t total, uint32_t &first)
+    {
+        const size_t b = static_cast<size_t>(arenaFrame % 3u);
+        if (shapeJoinAt + total > kShapeJoin)
+        {
+            ++stats.shapeJoinFull;
+            return false;
+        }
+        if (!shapeJoin[b])
+        {
+            glGenBuffers(1, &shapeJoin[b]);
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, shapeJoin[b]);
+            glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(static_cast<size_t>(kShapeJoin) * sizeof(uint16_t)), nullptr, GL_DYNAMIC_DRAW);
+#if defined(PS2X_NATIVE_VITA)
+            shapeJoinMap[b] = static_cast<uint8_t *>(glMapBuffer(GL_ELEMENT_ARRAY_BUFFER, GL_WRITE_ONLY));
+            glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
+            if (!shapeJoinMap[b])
+            {
+                glDeleteBuffers(1, &shapeJoin[b]);
+                shapeJoin[b] = 0;
+                return false;
+            }
+#endif
+        }
+        first = shapeJoinAt;
+        uint32_t at = first;
+        for (size_t j = from; j < to;)
+        {
+            // Neighbours in the pool's list together.
+            const Mesh *m = plan[j].mesh;
+            uint32_t count = m->count;
+            size_t e = j + 1;
+            while (e < to && plan[e].mesh->first == m->first + count)
+                count += plan[e++].mesh->count;
+            const uint16_t *list = shapeBlocks[static_cast<size_t>(m->shapePool)].list.data() + m->first;
+#if defined(PS2X_NATIVE_VITA)
+            std::memcpy(shapeJoinMap[b] + static_cast<size_t>(at) * sizeof(uint16_t), list, static_cast<size_t>(count) * sizeof(uint16_t));
+#else
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, shapeJoin[b]);
+            glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLintptr>(at) * 2, static_cast<GLsizeiptr>(count) * 2, list);
+#endif
+            at += count;
+            j = e;
+        }
+        shapeJoinAt = at;
+        stats.shapeJoinIndices += total;
+        return true;
+    }
+    void Renderer::drawRun(const Planned &planned, const Mesh &mesh, GLint firstVertex)
+    {
+        gpu86::drew(); // (round GX1)
+        const uint32_t count = diagHalf(planned.mergedCount);
+        if (!planned.shapeRun)
+        {
+            glDrawArrays(GL_TRIANGLES, firstVertex, static_cast<GLsizei>(count));
+            return;
+        }
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, planned.shapeRun == 1 ? shapeBlocks[static_cast<size_t>(mesh.shapePool)].indexBuffer : shapeJoin[arenaFrame % 3u]);
+        glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(count), GL_UNSIGNED_SHORT, reinterpret_cast<const void *>(static_cast<uintptr_t>(planned.runFirst) * sizeof(uint16_t)));
+        ++stats.shapeDraws;
+        stats.shapeTriangles += count / 3u;
     }
 
     void Renderer::planFrame()
@@ -5146,9 +5862,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             Planned &p = plan[k];
             // Round 116: a record's later members (one after the other in
             // the order) have its texture: looked up once a record.
-            const bool sameRecord = !shareOff && k > 0u && recAt(k) == recAt(k - 1u);
+            const bool sameRecord = k > 0u && recAt(k) == recAt(k - 1u);
             Mesh *m = meshes.find(meshAt(k));
-            if (m && m->count)
+            if ((!m || m->waiting >= 0) && isShape(meshAt(k)))
+                ++stats.shapeLate;
+            if (m && m->count && m->waiting < 0)
             {
                 m->used = arenaFrame;
                 p.mesh = m;
@@ -5183,6 +5901,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     t->used = arenaFrame;
                     p.tex = t;
                 }
+            if ((d.state.texture & native_renderer::kKeptTexture) && !p.tex && p.mesh) // not there yet: this draw at a later frame
+            {
+                p.mesh = nullptr;
+                ++stats.textureLate;
+            }
             // Round 45: a frame's own mesh drawn with the GS alpha test, whose
             // texture's least alpha cannot fail it (or untextured): its least
             // and greatest vertex alpha read from the frame's arena once (on
@@ -5235,8 +5958,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 }
             }
         }
-        if (native_renderer::tuning().glSort87 && native_renderer::tuning().glMergeDraws)
-            sortFree();
         // Round 87 (SOTC_PASS87_LOG=<n>): every n frames, the frame's draws by
         // layer: count, vertices, blends (opaque / normal / additive /
         // subtract), screen-space draws, the full program's kinds (2 mirror,
@@ -5298,6 +6019,37 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 std::fprintf(stderr, "[r92] per frame: noscreen92 %d: %.1f draws (%.0f vertices) without the screen varying | diag92 frames px %llu tex %llu half %llu (%.0f vertices a frame left out)\n",
                              native_renderer::tuning().glNoScreen92 ? 1 : 0, r92Stats.noScreen / fr, r92Stats.noScreenVerts / fr, (unsigned long long)r92Stats.px,
                              (unsigned long long)r92Stats.tex, (unsigned long long)r92Stats.half, r92Stats.halfCut / fr);
+                std::fprintf(stderr, "[gp1] per frame: gp1 %d: %.1f particle draws (%.0f vertices) through the particles' program\n", native_renderer::tuning().gp1Particles ? 1 : 0,
+                             gp1Stats.draws / fr, gp1Stats.verts / fr);
+                std::fprintf(stderr, "[gx2] per frame: gx2bg %d: %.1f background draws through the guard's AT programs (%.1f without the fog mix) | gx2soft %d: %.1f plain SOFT "
+                                     "draws through the particles' program (%.1f without the mix) | gx2nofog %d | gx2last %d: last scenes without the depth load %.2f "
+                                     "(needing it %.2f) | gx2store %d: scenes before them without the store %.2f (not armed %.2f), broken %llu\n",
+                             native_renderer::tuning().gx2Bg ? 1 : 0, gx2Stats.bg / fr, gx2Stats.bgNoFog / fr, native_renderer::tuning().gx2Soft ? 1 : 0, gx2Stats.soft / fr,
+                             gx2Stats.softNoFog / fr, native_renderer::tuning().gx2NoFog ? 1 : 0, native_renderer::tuning().gx2Last ? 1 : 0, gx2Stats.last / fr,
+                             gx2Stats.lastNeeded / fr, native_renderer::tuning().gx2Store ? 1 : 0, gx2Stats.store / fr, gx2Stats.storeSkipped / fr,
+                             (unsigned long long)gx2Stats.broken);
+                {
+                    const uint64_t broken = gx2Stats.broken;
+                    gx2Stats = {};
+                    gx2Stats.broken = broken; // (a count since the start: must stay 0)
+                }
+                std::fprintf(stderr, "[gx3] per frame: gx3fur %d: %.1f fur shells left out, %.1f kept | gx3bloom %d: %.2f bloom chains from the 64 x 64 mask | "
+                                     "gx3blur %d: %.2f screen blurs with half the copies (%.2f copies left out) | render scale %.2f\n",
+                             native_renderer::tuning().gx3Fur ? 1 : 0, gx3Stats.furCut / fr, gx3Stats.furKept / fr, native_renderer::tuning().gx3Bloom ? 1 : 0,
+                             gx3Stats.bloom / fr, native_renderer::tuning().gx3Blur ? 1 : 0, gx3Stats.blurs / fr, gx3Stats.blurCut / fr,
+                             static_cast<double>(native_renderer::tuning().renderScale));
+                gx3Stats = {};
+                gp1Stats = {};
+                std::fprintf(stderr, "[gx1] per frame: gx1at %d: %.1f first passes, %.1f second passes through the AT programs | gx1empty %d: %.1f draws (%.0f vertices) left out (every pixel cut) | gx1depth %d: last scenes without the depth load %.2f (needing it %.2f)\n",
+                             native_renderer::tuning().gx1At ? 1 : 0, gx1Stats.first / fr, gx1Stats.second / fr, native_renderer::tuning().gx1Empty ? 1 : 0, gx1Stats.empty / fr,
+                             gx1Stats.emptyVerts / fr, native_renderer::tuning().gx1Depth ? 1 : 0, gx1Stats.noDepth / fr, gx1Stats.depthNeeded / fr);
+                gx1Stats = {};
+                std::fprintf(stderr, "[gp2] per frame: gp2 %d: %.2f particle layers at half size (%.1f draws, %.0f vertices; %.1f pictures of area each); left in the picture: %.2f with other draws, "
+                                     "%.2f under %.2f pictures (%.1f each), %.2f fogged by depth, %.2f mostly Additive; %.1f draws without their texture left out\n",
+                             native_renderer::tuning().gp2HalfParticles ? 1 : 0, gp2Stats.layers / fr, gp2Stats.draws / fr, gp2Stats.verts / fr,
+                             gp2Stats.layers ? gp2Stats.pictures / static_cast<double>(gp2Stats.layers) : 0.0, gp2Stats.mixed / fr, gp2Stats.few / fr, gp2MinPictures(),
+                             gp2Stats.few ? gp2Stats.fewPictures / static_cast<double>(gp2Stats.few) : 0.0, gp2Stats.fogged / fr, gp2Stats.additive / fr, gp2Stats.noTex / fr);
+                gp2Stats = {};
                 r92Stats = {};
                 std::fprintf(stderr, "[r93] per frame: mirror93 %d: mirrors skipped %.2f, drawn %.2f | atop93 %d: blending off %.1f draws (%.0f vertices; alpha test at AREF >= 0x80 %.1f, cut with least alpha 1 %.1f); "
                                      "alpha test first passes by AREF <0x40 %.1f <0x80 %.1f =0x80 %.1f >0x80 %.1f, kept blended %.1f (%.0f vertices) | post93 %d: %.2f | blur93 %d: %.2f | glow93 %d: %.2f\n",
@@ -5307,6 +6059,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                              native_renderer::tuning().glBlur93 ? 1 : 0, r93Stats.blur / fr,
                              native_renderer::tuning().glGlow93 ? 1 : 0, r93Stats.glow / fr);
                 r93Stats = {};
+                std::fprintf(stderr, "[w1] per frame: mirror blurred %.2f (SOTC_WATER %d)\n", w1Stats.blurred / fr, mirrorBlurOn() ? 1 : 0);
+                w1Stats = {};
                 std::fprintf(stderr, "[r94] per frame: bgcopy94 %d: %.2f | glow94 %d: %.2f | fx94 %d: shadows %.2f, glow in the atlas %.2f, water copy %.2f (fused into the copy %.2f), 2-pass copies %.2f, empty picture scenes skipped %.2f | bloom94 %d: %.2f (composite from the atlas %.2f), history moves %llu\n",
                              native_renderer::tuning().glBgCopy94 ? 1 : 0, r94Stats.bgCopy / fr, native_renderer::tuning().glGlow94 ? 1 : 0, r94Stats.glow / fr,
                              native_renderer::tuning().glFx94 ? 1 : 0, r94Stats.fxShadow / fr, r94Stats.fxGlow / fr, r94Stats.fxWater / fr, r94Stats.fxFuse / fr, r94Stats.copies / fr, r94Stats.emptyPass / fr,
@@ -5326,29 +6080,94 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 shadowStats.lastFrame = last;
             }
         }
+        // Round GX3 (Tuning gx3Fur, a player option, default off): fewer fur
+        // shells. A colossus's fur is a stack of shells: runs of draws one after
+        // the other in a layer, skinned, alpha-tested, each run its own texture
+        // and the same meshes (the same vertex counts in the same order; Valus's
+        // fight: three runs of 5 drawn packets, ~0.6 Mpx each, twice with the
+        // alpha test's second pass). Every other shell inside a stack is left
+        // out (never the first or the last), and the shell after one left out
+        // is drawn at SOTC_GX3_FUR_ALPHA x its opacity (default 1.25: more of
+        // its texels over the cut-out, so the fur stays about as thick).
+        if (native_renderer::tuning().gx3Fur && n)
+        {
+            static const float furAlpha = []
+            {
+                const char *e = ps2_diag::env("SOTC_GX3_FUR_ALPHA");
+                return e ? std::clamp(static_cast<float>(std::atof(e)), 1.0f, 4.0f) : 1.25f;
+            }();
+            // A draw that may be a shell's: its mesh skinned (or none: drawn nothing this frame).
+            auto shellDraw = [&](size_t j)
+            {
+                const Draw &d = drawAt(j);
+                const Mesh *m = plan[j].mesh;
+                return (d.state.alphaTest & 1u) && d.state.texture && !d.state.overlay && !d.state.screen && !d.state.background && !d.state.shadowVolume &&
+                       d.state.blend != native_renderer::Blend::Additive && (!m || m->skinned);
+            };
+            furRecs.clear();
+            for (size_t k = 0; k < n;)
+            {
+                const Draw &d = drawAt(k);
+                size_t e = k + 1u;
+                bool shell = shellDraw(k);
+                if (shell)
+                    while (e < n && drawAt(e).state.order == d.state.order && drawAt(e).state.texture == d.state.texture && shellDraw(e))
+                        ++e;
+                uint64_t sig = 0;
+                unsigned drawn = 0;
+                for (size_t j = k; shell && j < e; ++j)
+                    if (const Mesh *m = plan[j].mesh)
+                    {
+                        sig = sig * 1000003ull + m->count + 1u;
+                        ++drawn;
+                    }
+                shell = shell && drawn > 0u;
+                int chain = -1;
+                if (shell)
+                {
+                    chain = 0;
+                    if (!furRecs.empty())
+                    {
+                        const FurRec &p = furRecs.back();
+                        if (p.chain >= 0 && p.end == k && p.layer == d.state.order && p.tex != d.state.texture && p.sig == sig)
+                            chain = p.chain + 1;
+                    }
+                }
+                furRecs.push_back({k, e, d.state.order, d.state.texture, sig, chain});
+                k = e;
+            }
+            for (size_t i = 0; i < furRecs.size(); ++i)
+            {
+                const FurRec &c = furRecs[i];
+                if (c.chain <= 0)
+                    continue;
+                const bool last = i + 1u == furRecs.size() || furRecs[i + 1u].chain != c.chain + 1;
+                if ((c.chain & 1) && !last)
+                {
+                    for (size_t j = c.first; j < c.end; ++j)
+                        plan[j].mesh = nullptr;
+                    ++gx3Stats.furCut;
+                }
+                else
+                {
+                    if ((c.chain - 1) & 1) // the one before was left out
+                        for (size_t j = c.first; j < c.end; ++j)
+                            plan[j].opacity = furAlpha;
+                    ++gx3Stats.furKept;
+                }
+            }
+        }
         static const bool log = ps2_diag::env("SOTC_GL_DRAW_LOG") != nullptr;
         if (log)
         {
             drawStats.draws += n;
             if (++drawStats.frames % 300u == 0u)
             {
-                uint64_t free = 0;
-                for (const Pool &pool : pools)
-                    for (const auto &range : pool.free)
-                        free += range.second;
-                for (const PoolRange &r : poolPending)
-                    free += r.count;
-                unsigned live = 0;
-                for (const Pool &pool : pools)
-                    live += pool.buffer ? 1u : 0u;
-                std::fprintf(stderr, "[gl:pools] %u pools of %u vertices: %.1f%% free; meshes %u (%.1f MB)\n", live, kPoolVertices,
-                             live ? 100.0 * free / (live * double(kPoolVertices)) : 0.0, static_cast<unsigned>(meshes.size()), meshBytes / 1048576.0);
                 const double f = 300.0;
-                std::fprintf(stderr, "[gl:draws] per frame: draws %.0f, GL draw calls %.0f (all passes), merged away %.0f in %.0f ranges + %.0f run copies, "
-                                     "no-discard %.0f, discard %.0f (%.0f writing depth), soft cut %.0f, vertex buffer switches %.0f | pools %u, run copies %u (%.0f KB) | program off %.0f, none %.0f\n",
+                std::fprintf(stderr, "[gl:draws] per frame: draws %.0f, GL draw calls %.0f (all passes), merged away %.0f in %.0f ranges + %.0f joined, "
+                                     "no-discard %.0f, discard %.0f (%.0f writing depth), soft cut %.0f, vertex buffer switches %.0f\n",
                              drawStats.draws / f, drawStats.calls / f, drawStats.merged / f, drawStats.ranges / f, drawStats.indexed / f,
-                             drawStats.noDiscard / f, drawStats.cut / f, drawStats.cutDepth / f, drawStats.soft / f, drawStats.bufferSwitches / f, static_cast<unsigned>(pools.size()), static_cast<unsigned>(runs.size()),
-                             runVertices * sizeof(native_renderer::Vertex) / 1024.0, drawStats.progOff / f, drawStats.progZero / f);
+                             drawStats.noDiscard / f, drawStats.cut / f, drawStats.cutDepth / f, drawStats.soft / f, drawStats.bufferSwitches / f);
                 std::fprintf(stderr, "[gl:cut] per frame: vertices through discard %.0f, soft cut %.0f, no cut %.0f, the full program %.0f | the full program's calls by textured 0-5: %.0f %.0f %.0f %.0f %.0f %.0f | depth-writing discards: alpha test %.0f, layer 1's near plane %.0f, least alpha not known: frame mesh %.0f, fresnel %.0f, other %.0f; under 0.03 %.0f | layer 1's near plane: %.0f draws, %.0f wholly past it\n",
                              drawStats.vertsCut / f, drawStats.vertsSoft / f, drawStats.vertsPlain / f, drawStats.vertsMain / f, drawStats.mainKind[0] / f,
                              drawStats.mainKind[1] / f, drawStats.mainKind[2] / f, drawStats.mainKind[3] / f, drawStats.mainKind[4] / f, drawStats.mainKind[5] / f,
@@ -5360,9 +6179,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         }
         if (!native_renderer::tuning().glMergeDraws)
             return;
-        // SOTC_GL_MERGE_MODE (debugging): bit 0 meshes side by side, bit 1 run copies, bit 2 the frame's own meshes.
-        static const int mode = std::getenv("SOTC_GL_MERGE_MODE") ? std::atoi(std::getenv("SOTC_GL_MERGE_MODE")) : 7;
-        auto plainMesh = [](const Mesh *m) { return m && !m->skinned && !m->indexed && ((m->dynamic && (mode & 4)) || m->pool >= 0); };
+        auto plainMesh = [](const Mesh *m) { return m && !m->skinned && !m->indexed && m->dynamic; }; // (the frame's own)
         for (size_t k = 0; k < n;)
         {
             const Draw &lead = drawAt(k);
@@ -5373,61 +6190,75 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 while (end < n)
                 {
                     const Mesh *o = plan[end].mesh;
-                    // One range: the frame's own meshes together, the kept ones
-                    // together; at most what vitaGL's glDrawArrays takes (0xC000).
+                    // One range: the frame's own meshes; at most what vitaGL's glDrawArrays takes (0xC000).
                     // Round 116: a member after another of its record merges
                     // as that one did (the same state and matrix bit for bit);
                     // the record's first comparison is made in full.
-                    if (!plainMesh(o) || o->dynamic != m->dynamic || total + o->count > 0xC000u || plan[end].tex != plan[k].tex ||
-                        !((!shareOff && end - 1u > k && recAt(end) == recAt(end - 1u)) || sameDraw(lead, drawAt(end))))
+                    if (!plainMesh(o) || total + o->count > 0xC000u || plan[end].tex != plan[k].tex ||
+                        !((end - 1u > k && recAt(end) == recAt(end - 1u)) || sameDraw(lead, drawAt(end))))
                         break;
                     total += o->count;
                     ++end;
                 }
+            if (m && m->shapePool >= 0 && m->waiting < 0)
+            {
+                // Round WV1: pieces of one package one after the other with the same state: one list.
+                while (end < n)
+                {
+                    const Mesh *o = plan[end].mesh;
+                    if (!o || o->shapePool != m->shapePool || o->waiting >= 0 || total + o->count > 0x18000u || plan[end].tex != plan[k].tex ||
+                        !((end - 1u > k && recAt(end) == recAt(end - 1u)) || sameDraw(lead, drawAt(end))))
+                        break;
+                    total += o->count;
+                    ++end;
+                }
+                if (end - k > 1)
+                {
+                    Planned &p = plan[k];
+                    bool inPlace = true;
+                    uint32_t next = m->first;
+                    for (size_t j = k; j < end; ++j)
+                    {
+                        const Mesh *o = plan[j].mesh;
+                        inPlace = inPlace && o->first == next;
+                        next = o->first + o->count;
+                        p.minAlpha = std::min(p.minAlpha, plan[j].minAlpha);
+                        p.maxAlpha = std::max(p.maxAlpha, plan[j].maxAlpha);
+                        p.minW = std::min(p.minW, plan[j].minW);
+                        p.maxW = (p.maxW < 0.0f || plan[j].maxW < 0.0f) ? -1.0f : std::max(p.maxW, plan[j].maxW);
+                    }
+                    uint32_t first = m->first;
+                    if (inPlace || shapeJoinRun(k, end, total, first))
+                    {
+                        p.shapeRun = inPlace ? 1 : 2;
+                        p.runFirst = first;
+                        p.mergedCount = total;
+                        p.run = static_cast<uint32_t>(end - k);
+                        for (size_t j = k + 1; j < end; ++j)
+                            plan[j].run = 0;
+                    }
+                }
+                k = end;
+                continue;
+            }
             if (end - k > 1)
             {
                 Planned &p = plan[k];
                 bool contiguous = true;
                 uint32_t next = m->first;
-                uint64_t key = 0x9E3779B97F4A7C15ull;
                 for (size_t j = k; j < end; ++j)
                 {
                     const Mesh *o = plan[j].mesh;
-                    contiguous = contiguous && o->first == next && o->pool == m->pool;
+                    contiguous = contiguous && o->first == next;
                     next = o->first + o->count;
                     p.minAlpha = std::min(p.minAlpha, plan[j].minAlpha);
                     p.maxAlpha = std::max(p.maxAlpha, plan[j].maxAlpha);
                     p.minW = std::min(p.minW, plan[j].minW); // (-1 if any is not known)
                     p.maxW = (p.maxW < 0.0f || plan[j].maxW < 0.0f) ? -1.0f : std::max(p.maxW, plan[j].maxW); // (round 98)
-                    key = (key ^ meshAt(j)) * 0xff51afd7ed558ccdull;
-                    key ^= key >> 29;
                 }
                 if (!contiguous)
                 {
-                    // Kept meshes apart: drawn from a copy of the run.
-                    RunCopy *copy = nullptr;
-                    if (!m->dynamic && (mode & 2))
-                    {
-                        copy = &runs[key];
-                        if (copy->used != arenaFrame) // (the same run twice in a frame counts once)
-                            copy->frames = copy->used + 1u == arenaFrame ? copy->frames + 1u : 1u;
-                        copy->used = arenaFrame;
-                        // SOTC_GL_RUN_FRAMES=<n>: frames in a row before the copy (kRunFrames).
-                        static const uint32_t runFrames = std::getenv("SOTC_GL_RUN_FRAMES") ? std::max(1, std::atoi(std::getenv("SOTC_GL_RUN_FRAMES"))) : kRunFrames;
-                        if (copy->pool < 0 && copy->frames >= runFrames && !copyRun(k, end, total, *copy))
-                            copy->frames = 0; // no room: tried again later
-                    }
-                    if (!copy || copy->pool < 0 || copy->count != total)
-                    {
-                        k = end; // drawn one by one
-                        continue;
-                    }
-                    p.runPool = copy->pool;
-                    p.runFirst = copy->first;
-                }
-                else if (!(mode & 1))
-                {
-                    k = end;
+                    k = end; // drawn one by one
                     continue;
                 }
                 p.mergedCount = total;
@@ -5440,199 +6271,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         mergeStats();
     }
 
-    // Round 87 (Tuning glSort87): within each layer, the draws that may go in
-    // any order are put in texture order between the ones that keep their
-    // place. A draw is free when nothing it draws depends on what was drawn
-    // before it except through the depth test: opaque (Blend::Opaque, or
-    // Normal with a least alpha of 1: Cs x 1 + Cd x 0), depth tested and
-    // written, no alpha test that can fail (its second pass blends), not an
-    // overlay / screen / volume / mirror / water / copy draw. Free draws
-    // never move past a draw that keeps its place, so every blended draw sees
-    // the same draws before it. Two free draws meeting at exactly the same
-    // depth keep the later one (LEQUAL), so there the other may show: the
-    // only change. Key: the texture, then the state and matrix (sameDraw's
-    // fields, hashed), then where the mesh lies (pool, first vertex): the
-    // merges need neighbours with the same texture, state and matrix, and a
-    // contiguous range or a run copy (made once a run repeats: the order is
-    // the same each frame for the same draws).
-    void Renderer::sortFree()
-    {
-        const size_t n = drawOrder.size();
-        if (n < 3)
-            return;
-        sortKeys.clear();
-        sortStats.frames++;
-        auto freeDraw = [&](size_t k) -> bool
-        {
-            const Planned &p = plan[k];
-            const Mesh *m = p.mesh;
-            if (!m || !m->count)
-                return false;
-            const native_renderer::DrawState &st = drawAt(k).state;
-            // Layer 1's far scenery and sky meet at the far plane (their
-            // depths round to 1.0 there): ties everywhere, so they keep their
-            // order (a frozen frame showed a 2 x 2 pixel speck of far landscape
-            // swapped with them sorted).
-            if (st.background || st.overlay || st.screen || st.screenDepthTest || st.noDepthWrite || st.shadowVolume || st.reflectionSource || st.reflectionSample ||
-                st.refractionSample || st.screenCopy || st.previousFrame || st.fresnel || st.debugColour)
-                return false;
-            if (st.texture && !p.tex)
-                return false;
-            float least = -1.0f; // alpha = texel a x 2 x vertex a / 128 x opacity, at least
-            if (p.minAlpha)
-            {
-                least = static_cast<float>(p.minAlpha) / 128.0f * st.opacity;
-                if (p.tex)
-                    least *= static_cast<float>(p.tex->minAlpha) / 255.0f * 2.0f;
-            }
-            if (st.blend == native_renderer::Blend::Normal)
-            {
-                if (!(least >= 1.0f))
-                    return false;
-            }
-            else if (st.blend != native_renderer::Blend::Opaque)
-                return false;
-            const uint32_t at = st.alphaTest;
-            if (at & 1u)
-            {
-                const float aref = static_cast<float>((at >> 4) & 0xFFu) / 128.0f;
-                if (!(least >= aref))
-                    return false;
-            }
-            return true;
-        };
-        auto hashState = [&](const Draw &d) -> uint64_t
-        {
-            const native_renderer::DrawState &x = d.state;
-            uint64_t h = 0xcbf29ce484222325ull;
-            auto mix = [&h](uint64_t v) { h = (h ^ v) * 0x100000001b3ull; h ^= h >> 31; };
-            uint32_t words[16];
-            std::memcpy(words, d.clip, sizeof words);
-            for (uint32_t w : words)
-                mix(w);
-            uint32_t f[6];
-            std::memcpy(f, &x.opacity, sizeof f);
-            for (uint32_t w : f)
-                mix(w);
-            mix(static_cast<uint64_t>(x.clamp) | static_cast<uint64_t>(x.blend) << 8 | static_cast<uint64_t>(x.background) << 16 | static_cast<uint64_t>(x.backgroundFge) << 17 |
-                static_cast<uint64_t>(x.fogged) << 18 | static_cast<uint64_t>(x.writeDepth) << 19 | static_cast<uint64_t>(x.lit) << 20 |
-                static_cast<uint64_t>(x.skinPalette) << 32);
-            if (x.lit)
-            {
-                uint32_t l[32];
-                std::memcpy(l, x.light, sizeof l);
-                for (uint32_t w : l)
-                    mix(w);
-            }
-            return h;
-        };
-        size_t k = 0;
-        while (k < n)
-        {
-            const uint64_t layer = drawOrder[k] >> 32;
-            if (!freeDraw(k))
-            {
-                ++k;
-                continue;
-            }
-            size_t end = k + 1;
-            while (end < n && (drawOrder[end] >> 32) == layer && freeDraw(end))
-                ++end;
-            if (end - k >= 3)
-            {
-                sortKeys.clear();
-                for (size_t j = k; j < end; ++j)
-                {
-                    const Draw &d = drawAt(j);
-                    const Mesh *m = plan[j].mesh;
-                    const uint64_t where = (m->skinned ? 1ull << 63 : 0ull) | (m->indexed ? 1ull << 62 : 0ull) | (m->dynamic ? 1ull << 61 : 0ull) |
-                                           (static_cast<uint64_t>(static_cast<uint32_t>(m->pool + 1) & 0xFFFFu) << 32) | m->first;
-                    sortKeys.push_back({d.state.texture, hashState(d), where, static_cast<uint32_t>(j)});
-                }
-                std::sort(sortKeys.begin(), sortKeys.end(), [](const auto &a, const auto &b)
-                {
-                    if (a.tex != b.tex)
-                        return a.tex < b.tex;
-                    if (a.state != b.state)
-                        return a.state < b.state;
-                    if (a.where != b.where)
-                        return a.where < b.where;
-                    return a.k < b.k;
-                });
-                sortOrder.clear();
-                sortPlan.clear();
-                for (const auto &key : sortKeys)
-                {
-                    sortOrder.push_back(drawOrder[key.k]);
-                    sortPlan.push_back(plan[key.k]);
-                }
-                for (size_t j = k; j < end; ++j)
-                {
-                    sortStats.moved += sortOrder[j - k] != drawOrder[j];
-                    drawOrder[j] = sortOrder[j - k];
-                    plan[j] = sortPlan[j - k];
-                }
-                sortStats.free += end - k;
-                ++sortStats.segments;
-            }
-            k = end;
-        }
-        sortStats.draws += n;
-        static const bool log = ps2_diag::env("SOTC_GL_DRAW_LOG") != nullptr || ps2_diag::env("SOTC_SORT87_LOG") != nullptr;
-        if (log && sortStats.frames % 300u == 0u)
-        {
-            const double f = 300.0;
-            std::fprintf(stderr, "[sort87] per frame: draws %.0f, free %.0f in %.0f segments, moved %.0f\n", sortStats.draws / f, sortStats.free / f,
-                         sortStats.segments / f, sortStats.moved / f);
-            sortStats = {};
-        }
-    }
-
     // Round 74 (SOTC_GL_MERGE_STATS=1, analysis): why two draws next to each
     // other in the frame's order were not drawn as one, counted a frame and
     // printed every 300 frames ([gl:merge]).
-    void Renderer::fat116Check()
-    {
-        static const int every = ps2_diag::env("SOTC_FAT116_CHECK") ? std::atoi(ps2_diag::env("SOTC_FAT116_CHECK")) : 0;
-        if (every <= 0 || arenaFrame % static_cast<uint64_t>(every) != 0u)
-            return;
-        static std::vector<Planned> made;
-        made = plan;
-        shareOff = true;
-        planFrame(); // (its run copies: made by the first plan or left to later frames by it, the same answers)
-        shareOff = false;
-        uint64_t differ = 0;
-        auto bits = [](float f)
-        {
-            uint32_t b;
-            std::memcpy(&b, &f, 4);
-            return b;
-        };
-        for (size_t k = 0; k < plan.size() && k < made.size(); ++k)
-        {
-            const Planned &a = made[k], &b = plan[k];
-            const bool same = a.mesh == b.mesh && a.tex == b.tex && a.run == b.run && a.mergedCount == b.mergedCount && a.runPool == b.runPool &&
-                              a.runFirst == b.runFirst && a.minAlpha == b.minAlpha && a.maxAlpha == b.maxAlpha && bits(a.minW) == bits(b.minW) &&
-                              bits(a.maxW) == bits(b.maxW);
-            if (!same && differ++ < 4u && fat116Stats.differ < 20u)
-                std::fprintf(stderr, "[fat116] frame %llu member %zu differs: mesh %p/%p tex %p/%p run %u/%u count %u/%u pool %d/%d first %u/%u alpha %u-%u/%u-%u\n",
-                             (unsigned long long)arenaFrame, k, (void *)a.mesh, (void *)b.mesh, (void *)a.tex, (void *)b.tex, a.run, b.run, a.mergedCount,
-                             b.mergedCount, a.runPool, b.runPool, a.runFirst, b.runFirst, a.minAlpha, a.maxAlpha, b.minAlpha, b.maxAlpha);
-            fat116Stats.leaders += a.run ? 1u : 0u;
-        }
-        if (plan.size() != made.size())
-            ++differ;
-        plan = made; // (the same; what was planned first is drawn)
-        ++fat116Stats.frames;
-        fat116Stats.members += plan.size();
-        fat116Stats.records += draws.size();
-        fat116Stats.differ += differ;
-        if (fat116Stats.frames % 600u == 0u || (differ && fat116Stats.differ == differ))
-            std::fprintf(stderr, "[fat116] check: %llu frames, %llu draws (%llu records, %llu drawn after the merges), %llu plan entries differ (fat116 %d)\n",
-                         (unsigned long long)fat116Stats.frames, (unsigned long long)fat116Stats.members, (unsigned long long)fat116Stats.records,
-                         (unsigned long long)fat116Stats.leaders, (unsigned long long)fat116Stats.differ, native_renderer::tuning().glFat116 ? 1 : 0);
-    }
-
     void Renderer::mergeStats()
     {
         static const bool on = ps2_diag::env("SOTC_GL_MERGE_STATS") && std::atoi(ps2_diag::env("SOTC_GL_MERGE_STATS")) != 0;
@@ -5726,283 +6367,49 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     }
 
     // A run's kept meshes copied side by side into a pool range of its own.
-    void Renderer::poolCopy(uint8_t *dst, const uint8_t *src, size_t bytes)
-    {
-        // Round 118: only when the RAM sources are off (SOTC_RUNSRC118=0):
-        // this reads the pools' GPU memory. Counted, and in Vita3K (which
-        // reads it at host speed) SOTC_GPUREAD118_US_PER_MB /
-        // SOTC_GPUREAD118_US_PER_CALL wait as the console would.
-        static const uint64_t usPerMB = std::getenv("SOTC_GPUREAD118_US_PER_MB") ? std::strtoull(std::getenv("SOTC_GPUREAD118_US_PER_MB"), nullptr, 10) : 0u;
-        static const uint64_t usPerCall = std::getenv("SOTC_GPUREAD118_US_PER_CALL") ? std::strtoull(std::getenv("SOTC_GPUREAD118_US_PER_CALL"), nullptr, 10) : 0u;
-        const uint64_t start = native_renderer::nowUs();
-        h118.gpuReadBytes += bytes;
-        poolCopyRaw(dst, src, bytes);
-        if (usPerMB || usPerCall)
-        {
-            const uint64_t until = start + usPerCall + bytes * usPerMB / 1048576u;
-            while (native_renderer::nowUs() < until)
-            {
-            }
-        }
-        h118.gpuReadUs += native_renderer::nowUs() - start;
-    }
-    void Renderer::poolCopyRaw(uint8_t *dst, const uint8_t *src, size_t bytes)
-    {
-#if defined(PS2X_NATIVE_VITA)
-        static const bool dma = !std::getenv("SOTC_RUNDMA112") || std::atoi(std::getenv("SOTC_RUNDMA112")) != 0;
-        if (dma && bytes && reinterpret_cast<uintptr_t>(dst) < 0x81000000u && reinterpret_cast<uintptr_t>(src) < 0x81000000u &&
-            sceDmacMemcpy(dst, src, static_cast<SceSize>(bytes)) >= 0)
-        {
-            ++h112.dmaCalls;
-            return;
-        }
-#endif
-        ++h112.cpuCalls;
-        std::memcpy(dst, src, bytes);
-    }
-
-    // Round 118: the pools' RAM sources (Pool::source). A memory block of
-    // main RAM (cached) per pool, outside the newlib heap (whose use drives
-    // the eviction's pressure rules); SOTC_RUNSRC118=0: none, round 112's
-    // copies from GPU memory. SOTC_RUNSRC118_MB (default 64): at most that
-    // much in sources; past it new pools have none (their meshes' runs are
-    // drawn one by one).
-    bool Renderer::runSourceOn()
-    {
-#if defined(PS2X_NATIVE_VITA)
-        static const bool on = !std::getenv("SOTC_RUNSRC118") || std::atoi(std::getenv("SOTC_RUNSRC118")) != 0;
-        return on;
-#else
-        return false; // (the Mac copies between buffers on the GPU)
-#endif
-    }
-    void Renderer::poolSourceMake(Pool &p)
-    {
-        p.source = nullptr;
-        p.sourceBlock = -1;
-        if (!runSourceOn())
-            return;
-#if defined(PS2X_NATIVE_VITA)
-        static const uint64_t limit = static_cast<uint64_t>(std::getenv("SOTC_RUNSRC118_MB") ? std::max(0, std::atoi(std::getenv("SOTC_RUNSRC118_MB"))) : 64) << 20;
-        const size_t bytes = poolSourceSize(p);
-        if (!sourceSpares.empty()) // a pool let go left its block (a new one costs a kernel call and its pages)
-        {
-            p.sourceBlock = sourceSpares.back().first;
-            p.source = sourceSpares.back().second;
-            sourceSpares.pop_back();
-            return;
-        }
-        if (sourceBytes + bytes > limit)
-        {
-            ++h118.sourceFails;
-            return;
-        }
-        const SceUID block = sceKernelAllocMemBlock("sotc_poolsrc", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, bytes, nullptr);
-        void *base = nullptr;
-        if (block < 0 || sceKernelGetMemBlockBase(block, &base) < 0 || !base)
-        {
-            if (block >= 0)
-                sceKernelFreeMemBlock(block);
-            ++h118.sourceFails;
-            return;
-        }
-        p.source = static_cast<uint8_t *>(base);
-        p.sourceBlock = block;
-        sourceBytes += bytes;
-        ++h118.sourceBlocks;
-#endif
-    }
-    void Renderer::poolSourceFree(Pool &p)
-    {
-#if defined(PS2X_NATIVE_VITA)
-        if (p.sourceBlock >= 0)
-        {
-            if (sourceSpares.size() < 4u) // kept for the next pool (at most 4 spare)
-                sourceSpares.push_back({p.sourceBlock, p.source});
-            else
-            {
-                sceKernelFreeMemBlock(p.sourceBlock);
-                sourceBytes -= poolSourceSize(p);
-            }
-        }
-#endif
-        p.source = nullptr;
-        p.sourceBlock = -1;
-    }
-
-    bool Renderer::copyRun(size_t from, size_t to, uint32_t total, RunCopy &copy)
-    {
-        const uint64_t start = h112.log ? native_renderer::nowUs() : 0u;
-        const bool made = copyRunBody(from, to, total, copy);
-        if (h112.log)
-            h118.copyUs += native_renderer::nowUs() - start;
-        if (made)
-        {
-            if (copy.made)
-            {
-                ++h118.remade;
-                h118.remadeSoon += copy.madeAt + 60u > arenaFrame ? 1u : 0u;
-            }
-            else
-                ++h118.fresh;
-            ++copy.made;
-            copy.madeAt = arenaFrame;
-        }
-        return made;
-    }
-
-    bool Renderer::copyRunBody(size_t from, size_t to, uint32_t total, RunCopy &copy)
-    {
-        // Round 118: every member's pool has its RAM source (else the run is
-        // drawn one by one: nothing is read from GPU memory).
-        const bool fromSource = runSourceOn();
-        if (fromSource)
-            for (size_t j = from; j < to; ++j)
-                if (!pools[static_cast<size_t>(plan[j].mesh->pool)].source)
-                {
-                    ++h118.noSource;
-                    return false;
-                }
-        // Round 112 (SOTC_RUNCOPY112_KB, default 1024; 0: no limit): the
-        // copies one frame makes, at most this much; the runs past it are
-        // drawn one by one this frame (the same vertices in the same order,
-        // as when the copies' budget has no room) and copied in the next
-        // frames, so a camera turn that brings hundreds of new runs spreads
-        // the copying instead of stalling one frame.
-        static const uint64_t frameLimit = static_cast<uint64_t>(std::getenv("SOTC_RUNCOPY112_KB") ? std::max(0, std::atoi(std::getenv("SOTC_RUNCOPY112_KB"))) : 1024) * 1024u;
-        const uint64_t bytes = static_cast<uint64_t>(total) * sizeof(native_renderer::Vertex);
-        if (frameLimit && frameCopyBytes && frameCopyBytes + bytes > frameLimit)
-        {
-            ++h112.deferred;
-            return false;
-        }
-        frameCopyBytes += bytes;
-        // Round 118 (SOTC_RUNBUDGET118_KB): the copies' budget (default
-        // 0x30000 vertices, ~6.75 MB of GPU memory).
-        static const uint64_t envBudget = std::getenv("SOTC_RUNBUDGET118_KB")
-                                              ? static_cast<uint64_t>(std::max(256, std::atoi(std::getenv("SOTC_RUNBUDGET118_KB")))) * 1024u / sizeof(native_renderer::Vertex)
-                                              : kRunBudget0;
-        runBudget = envBudget;
-        const uint64_t kRunBudget = runBudget;
-        if (runVertices + total > kRunBudget)
-        {
-            // Round 36: one scan a frame at most. Each copy past the budget
-            // scanned and sorted every copy (and every run that found no room
-            // scanned again, every frame): a camera turn bringing a few
-            // hundred new runs made it quadratic on the render thread (the
-            // console's 110-170 ms render frames with few uploads are a
-            // suspect). Now a scan frees down to 7/8 of the budget, and a
-            // frame whose scan found nothing old enough does not scan again.
-            // SOTC_GL_RUN_EVICT_OLD=1: as before.
-            static const bool oldWay = std::getenv("SOTC_GL_RUN_EVICT_OLD") && std::atoi(std::getenv("SOTC_GL_RUN_EVICT_OLD")) != 0;
-            if (!oldWay && runScanFrame == arenaFrame)
-                return false;
-            runScanFrame = arenaFrame;
-            ++stats.runScans;
-            const uint64_t goal = oldWay ? kRunBudget : std::min<uint64_t>(kRunBudget - kRunBudget / 8u, kRunBudget - std::min<uint64_t>(total, kRunBudget));
-            // Room made from the copies drawn longest ago (not this frame's
-            // or the last one's: the GPU may still read them).
-            std::vector<std::pair<uint64_t, uint64_t>> old; // (used, key)
-            runs.forEach([&](uint64_t key, const RunCopy &r)
-            {
-                if (r.pool >= 0 && r.used + 2u < arenaFrame)
-                    old.push_back({r.used, key});
-            });
-            std::sort(old.begin(), old.end());
-            for (const auto &[used, key] : old)
-            {
-                if (runVertices + (oldWay ? total : 0u) <= goal)
-                    break;
-                RunCopy *r = runs.find(key);
-                poolFree(r->pool, r->first, r->count);
-                runVertices -= r->count;
-                r->pool = -1;
-                r->frames = 0;
-                ++h118.lostBudget;
-            }
-            if (runVertices + total > kRunBudget)
-                return false;
-            runScanFrame = 0; // room made: later copies this frame may use it without a scan
-        }
-        int pool = -1;
-        uint32_t first = 0;
-        if (!poolAlloc(total, pool, first))
-            return false;
-        constexpr size_t stride = sizeof(native_renderer::Vertex);
-#if !defined(PS2X_NATIVE_VITA)
-        glBindBuffer(GL_COPY_WRITE_BUFFER, pools[static_cast<size_t>(pool)].buffer);
-#endif
-        uint32_t at = first;
-#if defined(PS2X_NATIVE_VITA)
-        // Round 112: meshes lying one after the other in the same pool go in
-        // one copy (a run's meshes were mostly uploaded together). Round 118:
-        // from the pools' RAM sources (cached reads, uncached writes only).
-        const uint64_t copyStart = h112.log ? native_renderer::nowUs() : 0u;
-        int spanPool = -1;
-        uint32_t spanFirst = 0, spanCount = 0, spanAt = first;
-        uint8_t *const dstBase = pools[static_cast<size_t>(pool)].mapped;
-        auto flush = [&]
-        {
-            if (!spanCount)
-                return;
-            const Pool &src = pools[static_cast<size_t>(spanPool)];
-            uint8_t *dst = dstBase + static_cast<size_t>(spanAt) * stride;
-            const size_t n = static_cast<size_t>(spanCount) * stride;
-            if (fromSource)
-            {
-                std::memcpy(dst, src.source + static_cast<size_t>(spanFirst) * stride, n);
-                ++ramCopies118;
-                sourceCheck118(src, spanFirst, n);
-            }
-            else
-                poolCopy(dst, src.mapped + static_cast<size_t>(spanFirst) * stride, n);
-        };
-        for (size_t j = from; j < to; ++j)
-        {
-            const Mesh *o = plan[j].mesh;
-            if (spanCount && o->pool == spanPool && o->first == spanFirst + spanCount)
-                spanCount += o->count;
-            else
-            {
-                flush();
-                spanPool = o->pool;
-                spanFirst = o->first;
-                spanCount = o->count;
-                spanAt = at;
-            }
-            at += o->count;
-        }
-        flush();
-        if (h112.log)
-        {
-            h112.copyUs += native_renderer::nowUs() - copyStart;
-            h112.copyBytes += static_cast<uint64_t>(total) * stride;
-            ++h112.copies;
-        }
-#else
-        for (size_t j = from; j < to; ++j)
-        {
-            const Mesh *o = plan[j].mesh;
-            const Pool &src = pools[static_cast<size_t>(o->pool)];
-            glBindBuffer(GL_COPY_READ_BUFFER, src.buffer);
-            glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, static_cast<GLintptr>(o->first) * stride, static_cast<GLintptr>(at) * stride,
-                                static_cast<GLsizeiptr>(o->count) * stride);
-            at += o->count;
-        }
-#endif
-        copy.pool = pool;
-        copy.first = first;
-        copy.count = total;
-        copy.used = arenaFrame;
-        runVertices += total;
-        ++stats.runCopies;
-        return true;
-    }
-
     // Round 45: the frame's GXM scenes, binds and depth traffic, a [gl:scenes]
     // line every 300 frames (the console's log; elsewhere SOTC_GL_SCENE_LOG=1).
     // Round 86: the host's present of the picture render kept (the swap:
     // vitaGL's display queue, which waits while the GPU is two frames behind).
+    // Round WV1: a picture was shown. Different from the last one: its draws' meshes, textures and places, its own vertices.
+    void Renderer::pictureShown()
+    {
+        uint64_t h = 0x9E3779B97F4A7C15ull ^ draws.size();
+        const auto mix = [&h](uint64_t v) { h = (h ^ v) * 0xff51afd7ed558ccdull; h ^= h >> 29; };
+        for (const Draw &d : draws)
+        {
+            uint32_t w[4];
+            std::memcpy(w, d.clip + 12, 16);
+            mix(d.mesh ^ (d.state.texture << 1));
+            mix(w[0] | (static_cast<uint64_t>(w[1]) << 32));
+            mix(w[3]);
+        }
+        const size_t n = arena.size(), step = n / 256u + 1u;
+        const native_renderer::Vertex *v = arena.data();
+        for (size_t i = 0; i < n; i += step)
+        {
+            uint32_t w[3];
+            std::memcpy(w, &v[i].x, 8);
+            std::memcpy(w + 2, &v[i].r, 4);
+            mix(w[0] | (static_cast<uint64_t>(w[1]) << 32));
+            mix(w[2]);
+        }
+        if (h == pictureHash)
+            return;
+        pictureHash = h;
+        const uint64_t now = native_renderer::nowUs(), age = pictureShownUs ? now - pictureShownUs : 0u;
+        pictureShownUs = now;
+        ++pictures;
+        pictureLongest = std::max(pictureLongest, age);
+        pictureOver[0] += age > 100000u;
+        pictureOver[1] += age > 250000u;
+        pictureOver[2] += age > 500000u;
+        stats.pictureAgeUs = std::max(stats.pictureAgeUs, age);
+        if (age > 250000u || pictures % 600u == 0u)
+            std::fprintf(stderr, "[picture] %.1f ms old when the next came (arena %llu) | %llu shown, longest %.1f ms, over 100 / 250 / 500 ms: %llu / %llu / %llu\n", age / 1000.0,
+                         (unsigned long long)arenaFrame, (unsigned long long)pictures, pictureLongest / 1000.0, (unsigned long long)pictureOver[0],
+                         (unsigned long long)pictureOver[1], (unsigned long long)pictureOver[2]);
+    }
     uint64_t Renderer::presentNow()
     {
         if (!presentPending)
@@ -6019,6 +6426,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         ps2x_vita_pace_tag(paceSeq); // round 110: this picture's swap carries its frame's release
 #endif
         hook(pendingTexture, pendingWidth, pendingHeight);
+        pictureShown(); // round WV1
         const uint64_t took = native_renderer::nowUs() - start;
         gpu86::presented(took, backlog);
         // Round 86 (Vita3K testing): SOTC_PRESENT86_SIM_MS=<ms> waits until
@@ -6028,8 +6436,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // SOTC_PRESENT86_SIM_VSYNC=1: and it ends on the next 60 Hz vblank
         // after that, as the console's swap returns when a flip frees the
         // display queue.
-        static const int simMs = std::getenv("SOTC_PRESENT86_SIM_MS") ? std::atoi(std::getenv("SOTC_PRESENT86_SIM_MS")) : 0;
-        static const bool simVsync = std::getenv("SOTC_PRESENT86_SIM_VSYNC") && std::atoi(std::getenv("SOTC_PRESENT86_SIM_VSYNC")) != 0;
+        static const int simMs = ps2_diag::env("SOTC_PRESENT86_SIM_MS") ? std::atoi(ps2_diag::env("SOTC_PRESENT86_SIM_MS")) : 0;
+        static const bool simVsync = ps2_diag::env("SOTC_PRESENT86_SIM_VSYNC") && std::atoi(ps2_diag::env("SOTC_PRESENT86_SIM_VSYNC")) != 0;
         if (simMs > 0)
         {
             uint64_t until = start + static_cast<uint64_t>(simMs) * 1000u;
@@ -6089,6 +6497,35 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 
     void Renderer::render(uint32_t w, uint32_t h)
     {
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+        {
+            static bool named = false;
+            if (!named)
+            {
+                named = true;
+                static const char *names[] = {"outside", "setup", "pass:bg", "pass:mirror", "pass:apart", "pass:ptcl", "pass:colour", "pass:other",
+                                              "ev:bloomMask", "ev:fog", "ev:dof", "ev:refraction", "ev:shadow", "ev:glow", "ev:ptclHalf", "ev:bloom",
+                                              "tail", "ev:blur"};
+                for (int i = 0; i < 18; ++i)
+                    r1diag_name(i, names[i]);
+                static char layer[32][8];
+                for (int i = 0; i < 32; ++i)
+                {
+                    std::snprintf(layer[i], sizeof layer[i], "L%d", i);
+                    r1diag_name(32 + i, layer[i]);
+                }
+            }
+            r1diag_frame();
+            // Round RENDER2: one frame in 600 (from 1 500) draws every sorted run both ways and compares (r2Flush).
+            r2CheckFrame = arenaFrame >= 1500u && arenaFrame % 600u == 450u && r2On();
+            r2CheckFrames += r2CheckFrame ? 1u : 0u;
+            if (arenaFrame % 600u == 451u && r2CheckFrames)
+                std::fprintf(stderr, "[r2c] %llu check frames: runs %llu (moved %llu), draws %llu; runs with differing pixels %llu, pixels %llu\n",
+                             (unsigned long long)r2CheckFrames, (unsigned long long)r2CheckRuns, (unsigned long long)r2CheckMoved,
+                             (unsigned long long)r2CheckDraws, (unsigned long long)r2CheckBadRuns, (unsigned long long)r2CheckPixels);
+        }
+#endif
+        R1_SCOPE(1);
         static const bool phaseLog = ps2_diag::env("SOTC_GL_PHASE_LOG") && std::atoi(ps2_diag::env("SOTC_GL_PHASE_LOG")) != 0;
         phases.on = phaseLog;
         phases.start = phaseLog ? native_renderer::nowUs() : 0u;
@@ -6102,30 +6539,24 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 std::fprintf(stderr, "[g1] render %llu: inlined uniform sends %s\n", (unsigned long long)g1Frames, g1Now ? "on" : "off");
             g1Fast = g1Now;
         }
-        // Round 87 (Tuning glInflight87, a console A/B candidate): the frame
-        // begins its scenes only once the GPU has finished the frame before
-        // (at most this frame on the GPU, instead of the 2-3 the display
-        // queue allows). Same commands, same picture. If the console's GPU
-        // time a frame drops with it, the frames in flight were costing the
-        // GPU itself (GXM's parameter buffer, 16 MB, shared by every scene in
-        // flight: ~120 000 vertices a frame with three float4 varyings fill
-        // ~8.5 MB, so two or three frames in flight overflow it and GXM
-        // renders scenes in parts, the picture stored and loaded again each time).
-#if defined(PS2X_NATIVE_VITA)
-        if (native_renderer::tuning().glInflight87)
-            gpu86::waitPreviousFrame();
-        else if (native_renderer::tuning().glInflight100)
-            gpu86::waitFrameBefore(); // round 100
-#endif
+        // (Round F1: rounds 87 / 100's frames-in-flight limits, glInflight87 / glInflight100, deleted: the console measured
+        // them slower, +3.7 and +1.0 ms a frame.)
         fitTargets(w, h);
         ensureTargets(w, h);
+#if defined(PS2X_NATIVE_VITA)
+        if (__builtin_expect(!warmLeft.empty(), 0)) // a frame before all were ready: the others are made at their first use (a late clear could wipe a drawn one)
+        {
+            std::fprintf(stderr, "[native:gl] first frame with %u of %u targets not made yet\n", static_cast<unsigned>(warmLeft.size()), warmCount);
+            warmLeft.clear();
+        }
+#endif
         {
             // Round 98 (Tuning glDiag98, a console diagnostic): at each window's
             // start the next class of SOTC_GL_DIAG98_CLASSES; 0 outside.
             static const std::vector<int> classes = []
             {
                 std::vector<int> v;
-                const char *e = std::getenv("SOTC_GL_DIAG98_CLASSES");
+                const char *e = ps2_diag::env("SOTC_GL_DIAG98_CLASSES");
                 std::string s = e ? e : "1,2,3,4,5,6";
                 for (size_t at = 0; at < s.size();)
                 {
@@ -6153,7 +6584,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             diag98Was = on;
         }
         px98Flush(); // round 98: the frame measured before (SOTC_GL_PX98)
-        px98.frame = px98.every > 0 && arenaFrame % static_cast<uint64_t>(px98.every) == 0u && memberMesh.size() >= 300u;
+        // Round IN1: SOTC_GL_PX98_MIN=<draws> (default 300): the least draws of a measured frame (the intro's frames have ~240).
+        static const size_t px98Min = ps2_diag::env("SOTC_GL_PX98_MIN") ? static_cast<size_t>(std::max(std::atoi(ps2_diag::env("SOTC_GL_PX98_MIN")), 0)) : 300u;
+        px98.frame = px98.every > 0 && arenaFrame % static_cast<uint64_t>(px98.every) == 0u && memberMesh.size() >= px98Min;
         r92Stats.px += native_renderer::tuning().glDiag92Px ? 1u : 0u;
         r92Stats.tex += native_renderer::tuning().glDiag92Tex ? 1u : 0u;
         r92Stats.half += native_renderer::tuning().glDiag92Half ? 1u : 0u;
@@ -6173,6 +6606,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         const bool fewScenes = false;
 #endif
         boundFbo = boundProgram = ~0u;
+        gx1Splits = 0; // round GX1 (SOTC_GPU_SPLIT)
         // (a frame that drew its screen blur on the second picture: the
         // targets back in their places for the next one, whichever way it ends)
         struct PictureBack
@@ -6218,10 +6652,19 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             }
         }
         vglCeloDepthKeep(0, depthKeep ? 0 : -1);
+        gpu86::noteKeep(0u, depthKeep ? 0 : -1);
         auto keepDepth = [&](const Target &t, int keep)
         {
-            if (t.fbo)
-                vglCeloDepthKeep(t.fbo, depthKeep ? keep : -1);
+            if (!t.fbo)
+                return;
+            if (gpu86::split() && &t == &color) // round GX1 (SOTC_GPU_SPLIT, measuring): every scene of the picture may be broken
+                keep = 3;
+#if defined(SOTC_RENDER1_DIAG)
+            if (r2CheckFrame && (&t == &color || &t == &background)) // round RENDER2's check reads the picture back mid-scene
+                keep = 3;
+#endif
+            vglCeloDepthKeep(t.fbo, depthKeep ? keep : -1);
+            gpu86::noteKeep(t.fbo, depthKeep ? keep : -1);
         };
         keepDepth(background, 0);
         keepDepth(reflection, 0);
@@ -6262,7 +6705,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             std::sort(drawOrder.begin(), drawOrder.end());
         }
         planFrame();
-        fat116Check(); // round 116 (SOTC_FAT116_CHECK)
         // The draws a pass may draw (not merged into an earlier one), in order.
         leaders.clear();
         if (leanPass)
@@ -6330,11 +6772,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // blurred as the Mac's (doShadow). SOTC_SHADOW_SOFT_VITA=0: hard, as before.
         static const bool hardShadows = std::getenv("SOTC_SHADOW_SOFT_VITA") && std::atoi(std::getenv("SOTC_SHADOW_SOFT_VITA")) == 0;
 #else
-        static const bool hardShadows = std::getenv("SOTC_SHADOW_HARD") != nullptr;
+        constexpr bool hardShadows = false; // (round F1: SOTC_SHADOW_HARD, the Mac's hard shadows, deleted)
 #endif
         // What the water (textured 3) and the heat haze (4) read when the
         // mid-frame redraw made them their own copies (0: the usual sources).
         GLuint waterSource = 0, hazeSourceTexture = 0;
+        GLuint hazeExtraTexture = 0; // round W2: and what the second layer with a copy reads
+        uint32_t hazeExtraOrder = 0;
         uint32_t softOrder = 0;
         float softAmount = 0.0f;
         if (!hardShadows)
@@ -6345,7 +6789,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     softAmount = d.state.shadow;
                 }
         const bool softShadows = softOrder != 0;
-        static const bool bgFog = std::getenv("SOTC_NATIVE_BGFOG") != nullptr;
 
         // Round 87 (Tuning glShmask87): the soft shadows' darkening (and the
         // glow composite after it) left for the picture's next scene, which
@@ -6368,7 +6811,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     }
                 }
             } passTime{this, phases.on ? native_renderer::nowUs() : 0u};
-            gpu86::label(backgroundOnly ? "bg %d-%d" : mirror ? "mirror %d-%d" : apart ? "apart %d-%d" : "pass %d-%d", static_cast<int>(fromOrder),
+            R1_SCOPE(backgroundOnly ? 2 : mirror ? 3 : apart ? 4 : &target == &ptclHalf ? 5 : &target == &color ? 6 : 7);
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+            const bool r1Layers = !backgroundOnly && !mirror && !apart && &target == &color;
+            uint32_t r1Order = ~0u;
+#endif
+            gpu86::label(backgroundOnly ? "bg %d-%d" : mirror ? "mirror %d-%d" : apart ? "apart %d-%d" : &target == &ptclHalf ? "ptcl %d-%d" : "pass %d-%d", static_cast<int>(fromOrder),
                          toOrder == ~0u ? 99 : static_cast<int>(toOrder));
             const char *passKind = backgroundOnly ? "bg" : mirror ? "mirror" : apart ? "apart" : "pass"; // round 98 (px98)
             if (px98.frame)
@@ -6392,6 +6840,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     glClearColor(fog.colour[0], fog.colour[1], fog.colour[2], 1.0f);
                 else if (backgroundOnly && bgClearFog()) // the GS's frame starts from a sprite in FOGCOL under the sky (round 65e)
                     glClearColor(fog.colour[0], fog.colour[1], fog.colour[2], 1.0f);
+                else if (&target == &ptclHalf) // round GP2: no colour, nothing covered
+                    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
                 else
                     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 #if defined(PS2X_NATIVE_VITA)
@@ -6405,7 +6855,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
             }
             glDisable(GL_CULL_FACE);
-            if (!mirror && !backgroundOnly && !load && fogOn && native_renderer::tuning().skyImage)
+            if (!mirror && !backgroundOnly && !load && fogOn && native_renderer::tuning().skyImage && &target != &ptclHalf)
             {
                 // The background as the PS2 shows it: bgEnd's reduced copy, stretched back.
                 glDisable(GL_STENCIL_TEST);
@@ -6418,8 +6868,41 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             if (!mirror)
             {
                 bindTexture(2, mirrorTarget->texture); // round 88: the 256 x 256 one under glMirror88
+                boundMirror = mirrorTarget->texture;
                 bindTexture(3, refraction.texture);
             }
+#if defined(PS2X_NATIVE_VITA)
+            // Round GP2: the particles' half-size picture tests the picture's
+            // depth itself (kParticleHalfFragment): the picture's depth buffer
+            // (stored by the scene that ended at this bind) as a texture on
+            // unit 4, taken up every frame (the picture's depth buffer is made
+            // again with the picture).
+            if (&target == &ptclHalf || (gp2Debug() == 9 && &target == &color && ptclHalfLayers))
+            {
+                if (!sceneDepthTexture)
+                    glGenTextures(1, &sceneDepthTexture);
+                glActiveTexture(GL_TEXTURE4);
+                glBindTexture(GL_TEXTURE_2D, sceneDepthTexture);
+                glBindFramebuffer(GL_READ_FRAMEBUFFER, color.fbo);
+                vglTexImageDepthBuffer(GL_TEXTURE_2D);
+                {
+                    // Round CR3: the flight recorder, when the depth texture's size changes (it is taken every frame).
+                    static uint32_t lastW = 0, lastH = 0;
+                    if (color.width != lastW || color.height != lastH)
+                    {
+                        lastW = color.width;
+                        lastH = color.height;
+                        flight::rec(flight::kGpuHalf, lastW, lastH);
+                    }
+                }
+                glBindFramebuffer(GL_READ_FRAMEBUFFER, target.fbo);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+                glActiveTexture(GL_TEXTURE0);
+            }
+#endif
             glEnable(GL_DEPTH_TEST);
             glDepthFunc(GL_LEQUAL); // as the GS's GEQUAL (and far pixels round to the clear value 1.0 in the Vita's depth buffer)
             glDepthMask(GL_TRUE);
@@ -6481,7 +6964,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 static const std::array<int, 4> r = []
                 {
                     std::array<int, 4> v = {95, 30, 125, 100};
-                    if (const char *e = std::getenv("SOTC_BLOOM_RECT"))
+                    if (const char *e = ps2_diag::env("SOTC_BLOOM_RECT"))
                         std::sscanf(e, "%d,%d,%d,%d", &v[0], &v[1], &v[2], &v[3]);
                     return v;
                 }();
@@ -6506,6 +6989,259 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 firstAt = static_cast<size_t>(std::partition_point(leaders.begin(), leaders.end(), [&](uint32_t k) { return layerOf(k) < fromOrder; }) - leaders.begin());
                 endAt = static_cast<size_t>(std::partition_point(leaders.begin(), leaders.end(), [&](uint32_t k) { return layerOf(k) < toOrder; }) - leaders.begin());
             }
+            uint32_t gx1SplitLast = ~0u; // round GX1 (SOTC_GPU_SPLIT): the class of the last draw drawn
+            (void)gx1SplitLast;
+            // Round RENDER1: the loop's debugging switches read here, once a pass (as function statics in the loop, each draw paid
+            // their guards' acquire loads and barriers: 8 a draw).
+            static const bool rectDraws = ps2_diag::env("SOTC_BLOOM_RECT_DRAWS") != nullptr;
+            static const int skipKind = ps2_diag::env("SOTC_GL_DRAW_SKIP") ? std::atoi(ps2_diag::env("SOTC_GL_DRAW_SKIP")) : 0; // debugging (round 65e)
+            static const uint32_t skipMask = ps2_diag::env("SOTC_GL_DRAW_SKIP_MASK") ? static_cast<uint32_t>(std::strtoul(ps2_diag::env("SOTC_GL_DRAW_SKIP_MASK"), nullptr, 16)) : 0u;
+            static const bool checkArena = ps2_diag::env("SOTC_GL_ARENA_LOG") != nullptr;
+            static const bool dynTint = ps2_diag::env("SOTC_GL_DYN_TINT") && std::atoi(ps2_diag::env("SOTC_GL_DYN_TINT")) != 0;
+            static const int dynTintMode = ps2_diag::env("SOTC_GL_DYN_TINT") ? std::atoi(ps2_diag::env("SOTC_GL_DYN_TINT")) : 0;
+            static const int logLayer = ps2_diag::env("SOTC_GL_LAYER_LOG") ? std::atoi(ps2_diag::env("SOTC_GL_LAYER_LOG")) : -1;
+            static const long seqFrame = ps2_diag::env("SOTC_GL_DRAWSEQ") ? std::atol(ps2_diag::env("SOTC_GL_DRAWSEQ")) : -1;
+            // The draw's vertex buffer and attributes (round RENDER2: made just before its program, so that a draw held
+            // back binds nothing until it is made).
+            auto bindVertices = [&](GLuint vertexBuffer, bool skinned)
+            {
+                if (vertexBuffer != cache.buffer) // the frame's dynamic meshes share one buffer, the kept ones a few: set once
+                {
+                    const GLsizei stride = skinned ? sizeof(native_renderer::SkinVertex) : sizeof(native_renderer::Vertex);
+                    const size_t base = 0u;
+                    cache.buffer = vertexBuffer;
+                    ++drawStats.bufferSwitches;
+                    glBindBuffer(GL_ARRAY_BUFFER, vertexBuffer);
+                    glEnableVertexAttribArray(0);
+                    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, x)));
+                    glEnableVertexAttribArray(1);
+                    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, nx)));
+                    glEnableVertexAttribArray(2);
+                    glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, r)));
+                    glEnableVertexAttribArray(3);
+                    glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, u)));
+                    for (GLuint i = 4; i < 6; ++i)
+                    {
+                        if (!skinned)
+                        {
+                            glDisableVertexAttribArray(i);
+                            continue;
+                        }
+                        glEnableVertexAttribArray(i);
+                        glVertexAttribPointer(i, 3, GL_FLOAT, GL_FALSE, stride,
+                                              reinterpret_cast<const void *>(i == 4 ? offsetof(native_renderer::SkinVertex, bone) : offsetof(native_renderer::SkinVertex, weight)));
+                    }
+                }
+            };
+            // Round RENDER2: the draws held back (order-free: blending off, depth tested LEQUAL and written, one pass; see
+            // R2Rec). Such a draw's pixels are the nearest fragment's whatever the order, except where two of them lie at
+            // exactly the same depth on the same pixel (the later wins); the measuring build's check (r2CheckFrame) draws
+            // each moved run both ways and compares the picture. Held back only in the picture's and the background's
+            // passes, with no debugging switch or per-draw log on.
+            const bool r2Defer = r2On() && (&target == &color || &target == &background) && !mirror && !apart && !rectLog && logLayer < 0 &&
+                                 seqFrame < 0 && diag98Class <= 1 && !px98.frame && !spike.on && !phases.on &&
+                                 !native_renderer::tuning().glDiag92Tex
+#if defined(PS2X_NATIVE_VITA)
+                                 && !h112.log && !gpu86::split()
+#endif
+                ;
+            uint32_t r2Order = ~0u;
+            r2Pending.clear();
+            auto r2Issue = [&](const R2Rec &r)
+            {
+                const Draw &d = drawAt(r.k);
+                const Planned &planned = plan[r.k];
+                Mesh &mesh = *planned.mesh;
+                const bool skinned = r.skinned;
+                const GLint firstVertex = mesh.dynamic ? static_cast<GLint>(mesh.first) : 0;
+                bindVertices(r.vbuf, skinned);
+                useProgram(r.program);
+                if (skinned)
+                {
+                    MainSlot &m = mains[mainSlot];
+                    const uint64_t key = (arenaFrame << 32) | (static_cast<uint64_t>(d.state.skinPalette) << 8) | std::min(d.state.skinPaletteCount, 255u);
+                    const size_t from = static_cast<size_t>(d.state.skinPalette - 1u) * 4u;
+                    const uint32_t count = std::min(d.state.skinPaletteCount, native_renderer::kSkinPaletteQwords);
+                    if (key != m.paletteSent && from + count * 4u <= palettes.size() && m.palette >= 0)
+                    {
+                        glUniform4fv(m.palette, static_cast<GLsizei>(count), palettes.data() + from);
+                        m.paletteSent = key;
+                    }
+                }
+                G1U4(uClip, d.clip, 4);
+                if (d.state.lit || d.state.fresnel)
+                {
+                    G1U4(uDirections, d.state.light, 4);
+                    G1U4(uColours, d.state.light + 16, 4);
+                }
+                if (cache.blend != static_cast<int>(native_renderer::Blend::Opaque))
+                {
+                    setBlend(native_renderer::Blend::Opaque, keepAlpha);
+                    cache.blend = static_cast<int>(native_renderer::Blend::Opaque);
+                }
+                if (cache.depthTest != 1)
+                {
+                    glEnable(GL_DEPTH_TEST);
+                    glDepthFunc(GL_LEQUAL);
+                    cache.depthTest = 1;
+                }
+                if (cache.depthMask != 1)
+                {
+                    glDepthMask(GL_TRUE);
+                    cache.depthMask = 1;
+                }
+                Texture *tex = r.tex;
+                if (d.state.texture && !tex)
+                    ++texStats.missing;
+                if (r.textured == 1)
+                {
+                    tex->used = arenaFrame;
+                    const GLuint texName = drawName(*tex);
+                    if (cache.texture != texName)
+                    {
+                        bindTexture(0, texName);
+                        cache.texture = texName;
+                    }
+                    if (tex->clamp != (d.state.clamp & 3u))
+                    {
+                        tex->clamp = d.state.clamp & 3u;
+                        for (const GLuint n : {tex->swz, tex->name})
+                            if (n)
+                            {
+                                bindTexture(0, n);
+                                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, (d.state.clamp & 1u) ? GL_CLAMP_TO_EDGE : GL_REPEAT);
+                                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, (d.state.clamp & 2u) ? GL_CLAMP_TO_EDGE : GL_REPEAT);
+                            }
+                        bindTexture(0, texName);
+                    }
+                    uint32_t filter = d.state.screen ? 2u : static_cast<uint32_t>(std::clamp(native_renderer::tuning().textureFilter + 0.5f, 0.0f, 2.0f));
+                    if (r.lod0Draw && tex->mipped)
+                    {
+                        filter = filter == 0u ? 3u : 4u;
+                        ++r98Stats.lod0;
+                    }
+                    if (tex->filter != filter)
+                    {
+                        tex->filter = filter;
+                        const bool mipped = tex->mipped;
+                        for (const GLuint n : {tex->swz, tex->name})
+                            if (n)
+                            {
+                                bindTexture(0, n);
+                                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+                                                filter == 3 ? GL_NEAREST : filter == 4 ? GL_LINEAR
+                                                : filter == 0 ? (mipped ? GL_NEAREST_MIPMAP_NEAREST : GL_NEAREST)
+                                                            : (filter == 1 ? (mipped ? GL_LINEAR_MIPMAP_NEAREST : GL_LINEAR) : (mipped ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR)));
+                                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, (filter == 0 || filter == 3) ? GL_NEAREST : GL_LINEAR);
+                            }
+                        bindTexture(0, texName);
+                    }
+                }
+                const float misc[4] = {d.state.fresnel ? -1.0f : (d.state.lit ? 1.0f : 0.0f), d.state.opacity * planned.opacity, d.state.uvOffset[0], d.state.uvOffset[1]};
+                const float fogB[4] = {static_cast<float>(w), fog.behind, r.vertexFog ? 1.0f : 0.0f, fog.base};
+                const float fogC[4] = {fog.scale, d.state.reflectionSample ? d.state.mirrorRipple[0] : d.state.lodK,
+                                       d.state.reflectionSample ? d.state.mirrorRipple[1] : d.state.lodScale, d.state.reflectionSample ? 0.0f : d.state.maxLod};
+                const float fogColour[4] = {fog.colour[0], fog.colour[1], fog.colour[2], static_cast<float>(r.textured)};
+                float debug[4] = {static_cast<float>(d.state.debugColour & 0xFFu) / 255.0f, static_cast<float>((d.state.debugColour >> 8) & 0xFFu) / 255.0f,
+                                  static_cast<float>((d.state.debugColour >> 16) & 0xFFu) / 255.0f, d.state.debugColour ? 1.0f : 0.0f};
+                if (d.state.reflectionSample || d.state.refractionSample)
+                {
+                    for (int c = 0; c < 3; ++c)
+                        debug[c] = d.state.reflectionTint[c];
+                    debug[3] = -d.state.reflectionTint[3];
+                }
+                G1U4(uMisc, misc, 1);
+                G1U4(uFogA, r.fogA, 1);
+                G1U4(uFogB, fogB, 1);
+                G1U4(uFogC, fogC, 1);
+                G1U4(uFogColour, fogColour, 1);
+                G1U4(uDebug, debug, 1);
+                G1U4(uGuard, r.guard, 1);
+                float alphaCut[4] = {0.0f, r.atAllUnder ? r.aref : 0.0f, 0.0f, 0.0f};
+                if (r.alphaHi)
+                    alphaCut[0] = std::max(0.02f, alphaCut[0]);
+                G1U4(uAlphaTest, alphaCut, 1);
+                ++drawStats.calls;
+                drawStats.cut += r.cutUsed ? 1u : 0u;
+                drawStats.cutDepth += r.cutUsed ? 1u : 0u;
+                drawStats.soft += r.softUsed ? 1u : 0u;
+                R2_TRACE(boundProgram, r.textured == 1 ? tex->name : 0u, static_cast<int>(native_renderer::Blend::Opaque), cache.depthTest, cache.depthMask, r.vbuf,
+                         (skinned ? 2u : 0u) | (r.cutUsed ? 8u : 0u) | (r.softUsed ? 16u : 0u) | (planned.run > 1 ? 32u : 0u) | 64u |
+                             (static_cast<unsigned>(r.textured) << 8) | (d.state.order << 16),
+                         planned.run > 1 ? planned.mergedCount : mesh.count);
+                if (planned.run > 1)
+                {
+                    drawStats.merged += planned.run - 1u;
+                    ++(planned.shapeRun == 2 ? drawStats.indexed : drawStats.ranges);
+                    drawRun(planned, mesh, firstVertex);
+                }
+                else
+                    drawMesh(mesh, firstVertex);
+                stats.vertices += planned.run > 1 ? planned.mergedCount : mesh.count;
+            };
+            auto r2Flush = [&]
+            {
+                const size_t n = r2Pending.size();
+                if (!n)
+                    return;
+                r2Sequence.resize(n);
+                for (size_t i = 0; i < n; ++i)
+                    r2Sequence[i] = static_cast<uint32_t>(i);
+                if (n > 1)
+                    std::stable_sort(r2Sequence.begin(), r2Sequence.end(), [&](uint32_t a, uint32_t b)
+                                     {
+                                         const R2Rec &x = r2Pending[a], &y = r2Pending[b];
+                                         if (x.program != y.program)
+                                             return x.program < y.program;
+                                         // (then the buffer: a buffer change is ~11 calls; the trace gave program, buffer,
+                                         // texture the fewest changes of the three orders)
+                                         if (x.vbuf != y.vbuf)
+                                             return x.vbuf < y.vbuf;
+                                         return reinterpret_cast<uintptr_t>(x.tex) < reinterpret_cast<uintptr_t>(y.tex);
+                                     });
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+                bool moved = false;
+                for (size_t i = 0; i < n && !moved; ++i)
+                    moved = r2Sequence[i] != i;
+                if (r2CheckFrame)
+                {
+                    ++r2CheckRuns;
+                    r2CheckDraws += n;
+                }
+                if (r2CheckFrame && moved)
+                {
+                    // Drawn in the frame's order, read back (A); drawn again sorted over it, read back (B). The second
+                    // drawing's fragments pass only at the depth the first left (LEQUAL), so B differs from A exactly
+                    // where the sorted order would leave another of two fragments at the same depth: the pixels the
+                    // sort changes.
+                    ++r2CheckMoved;
+                    const size_t bytes = static_cast<size_t>(target.width) * target.height * 4u;
+                    r2PixA.resize(bytes);
+                    r2PixB.resize(bytes);
+                    for (size_t i = 0; i < n; ++i)
+                        r2Issue(r2Pending[i]);
+                    glReadPixels(0, 0, static_cast<GLsizei>(target.width), static_cast<GLsizei>(target.height), GL_RGBA, GL_UNSIGNED_BYTE, r2PixA.data());
+                    for (const uint32_t i : r2Sequence)
+                        r2Issue(r2Pending[i]);
+                    glReadPixels(0, 0, static_cast<GLsizei>(target.width), static_cast<GLsizei>(target.height), GL_RGBA, GL_UNSIGNED_BYTE, r2PixB.data());
+                    uint64_t differ = 0;
+                    for (size_t i = 0; i < bytes; i += 4)
+                        differ += std::memcmp(&r2PixA[i], &r2PixB[i], 4) != 0 ? 1u : 0u;
+                    r2CheckPixels += differ;
+                    if (differ)
+                    {
+                        ++r2CheckBadRuns;
+                        std::fprintf(stderr, "[r2c] frame %llu %s layer %u: %zu draws sorted, %llu pixels differ\n", (unsigned long long)arenaFrame,
+                                     &target == &background ? "bg" : "picture", r2Order, n, (unsigned long long)differ);
+                    }
+                    r2Pending.clear();
+                    return;
+                }
+#endif
+                for (const uint32_t i : r2Sequence)
+                    r2Issue(r2Pending[i]);
+                r2Pending.clear();
+            };
             for (size_t li = firstAt; li < endAt; ++li)
             {
                 const size_t k = byLeaders ? leaders[li] : li;
@@ -6516,7 +7252,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     continue;
                 const Draw &d = drawAt(k);
                 const uint64_t dMesh = meshAt(k); // round 116: its member's mesh (the logs)
-                static const bool rectDraws = std::getenv("SOTC_BLOOM_RECT_DRAWS") != nullptr;
                 if (rectLog && rectDraws && backgroundOnly && d.state.background && d.state.order >= fromOrder && d.state.order < toOrder)
                 {
                     char what[160];
@@ -6542,6 +7277,31 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     continue;
                 if (d.state.order < fromOrder || d.state.order >= toOrder)
                     continue;
+#if defined(SOTC_RENDER1_DIAG) && defined(PS2X_NATIVE_VITA)
+                if (r1Layers && d.state.order != r1Order)
+                {
+                    r1Order = d.state.order;
+                    R1_ENTER(32 + static_cast<int>(std::min(r1Order, 31u)));
+                }
+#endif
+                {
+                    // Round GP2: a layer of particles drawn into ptclHalf (only there;
+                    // its small particles, particleFine, in the picture after it).
+                    const bool halfLayer = d.state.order < 32u && ((ptclHalfLayers >> d.state.order) & 1u) != 0u && !d.state.particleFine;
+                    if (&target == &ptclHalf ? !halfLayer : (halfLayer && &target == &color && gp2Debug() != 9))
+                        continue;
+                }
+                // (SOTC_GP2_DEBUG 9: the layer drawn into the picture itself through the half-size program, its depth test
+                // the texture's alone: the GPU's off)
+                const bool gp2Here = &target == &ptclHalf || (gp2Debug() == 9 && &target == &color && d.state.order < 32u &&
+                                                              ((ptclHalfLayers >> d.state.order) & 1u) != 0u && !d.state.particleFine);
+#if !defined(PS2X_NATIVE_VITA)
+                if (&target == &color && !mirror && !backgroundOnly && d.state.order != stageOrder) // SOTC_BLOOM_DUMP: the picture before each layer
+                {
+                    stageOrder = d.state.order;
+                    bloomStage(("L" + std::to_string(stageOrder)).c_str(), color);
+                }
+#endif
                 // Round 65e: layer 1 drawn into the picture (no zFog this
                 // frame): after it, bgEnd sets the PS2's Z to 1 over the whole
                 // frame (a Z-only sprite), so the sky and the far scenery are
@@ -6549,6 +7309,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // threshold + 1) covers them on the GS. The depth cleared here
                 // as there (SOTC_BG_DEPTH_RESET=0: kept, as before: the bridge's
                 // far scenery out of the mask, its glow missing).
+                if (!r2Pending.empty() && d.state.order != r2Order) // round RENDER2: a layer's held-back draws made before the next layer
+                    r2Flush();
                 if (!backgroundOnly && !mirror && bgDepthPending && d.state.order > 1u)
                 {
                     bgDepthPending = false;
@@ -6571,8 +7333,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     resolveShadows();
                 if (!planned.mesh)
                     continue;
-                static const int skipKind = std::getenv("SOTC_GL_DRAW_SKIP") ? std::atoi(std::getenv("SOTC_GL_DRAW_SKIP")) : 0; // debugging (round 65e)
-                static const uint32_t skipMask = std::getenv("SOTC_GL_DRAW_SKIP_MASK") ? static_cast<uint32_t>(std::strtoul(std::getenv("SOTC_GL_DRAW_SKIP_MASK"), nullptr, 16)) : 0u;
                 if (skipMask && planned.mesh->dynamic && !planned.mesh->indexed && ((skipMask >> (d.state.order & 31u)) & 1u))
                     continue;
                 if ((skipKind == 1 && d.state.overlay) || (skipKind == 2 && planned.mesh->skinned) || (skipKind == 3 && d.state.blend == native_renderer::Blend::Additive) ||
@@ -6580,6 +7340,19 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     (skipKind == 7 && planned.mesh->dynamic) || (skipKind >= 100 && skipKind < 200 && d.state.screen && d.state.order == static_cast<uint32_t>(skipKind - 100)) ||
                     (skipKind >= 200 && planned.mesh->dynamic && !planned.mesh->indexed && d.state.order == static_cast<uint32_t>(skipKind - 200)) || (skipKind == 8 && planned.mesh->indexed) || (skipKind == 9 && !planned.mesh->skinned && d.state.order >= 2u && d.state.order <= 3u))
                     continue;
+                if (d.state.gp1Check && (d.state.gp1Check == 1u) != native_renderer::tuning().gp1Particles) // round GP1's check build
+                    continue;
+#if defined(PS2X_NATIVE_VITA)
+                // Round GX1 (SOTC_GPU_SPLIT, measuring only): the picture's scene broken where the layer (2: or the
+                // skinned / blend class) changes, so that the [gpuscn] table times each part on its own.
+                if (gpu86::split() && &target == &color && !mirror && !backgroundOnly && !apart)
+                {
+                    const uint32_t cls = d.state.order * 64u + (gpu86::split() == 2 ? (planned.mesh->skinned ? 8u : 0u) + static_cast<uint32_t>(d.state.blend) + 1u : 0u);
+                    if (gx1SplitLast != ~0u && cls != gx1SplitLast && gx1Splits < 48u)
+                        gx1SplitAt(target, d.state.order, cls & 63u);
+                    gx1SplitLast = cls;
+                }
+#endif
                 Mesh &mesh = *planned.mesh;
                 if (bloomLog() && mesh.dynamic && !mesh.indexed && &target == &color) // (round 65e) the frame's non-indexed per-frame draws
                     std::fprintf(stderr, "[gl:dyn] f=%llu order %u screen %d blend %d tex %llx count %u skinned %d overlay %d mesh %016llx\n",
@@ -6610,7 +7383,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 const bool skinned = mesh.skinned;
                 if (skinned && (!skinProgram || !d.state.skinPalette))
                     continue;
-                static const bool checkArena = ps2_diag::env("SOTC_GL_ARENA_LOG") != nullptr;
                 if (checkArena && mesh.dynamic && mesh.frame != arenaFrame)
                 {
                     static int n = 0;
@@ -6618,44 +7390,33 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         std::fprintf(stderr, "[arena] mesh %016llx drawn in arena %llu, uploaded in %llu (order %u)\n", (unsigned long long)dMesh,
                                      (unsigned long long)arenaFrame, (unsigned long long)mesh.frame, d.state.order);
                 }
-                const GLsizei stride = skinned ? sizeof(native_renderer::SkinVertex) : sizeof(native_renderer::Vertex);
                 // A dynamic mesh is a range of the frame's buffer: its start goes
                 // to glDrawArrays (vitaGL keeps a pointer offset in GXM's 16-bit
                 // attribute offset: past 64 KB it read garbage).
-                const size_t base = 0u;
-                // A merged run whose meshes lie apart is drawn from its copy (runs).
-                const bool runCopy = planned.run > 1 && planned.runPool >= 0;
-                const GLint firstVertex = runCopy ? static_cast<GLint>(planned.runFirst) : (mesh.dynamic || mesh.pool >= 0 ? static_cast<GLint>(mesh.first) : 0);
-                const GLuint vertexBuffer = runCopy ? pools[static_cast<size_t>(planned.runPool)].buffer
-                                                    : (mesh.dynamic ? arenaBuffers[arenaIndex] : (mesh.pool >= 0 ? pools[static_cast<size_t>(mesh.pool)].buffer : mesh.buffer));
-                if (vertexBuffer != cache.buffer) // the frame's dynamic meshes share one buffer, the kept ones a few: set once
-                {
-                    cache.buffer = vertexBuffer;
-                    ++drawStats.bufferSwitches;
-                    glBindBuffer(GL_ARRAY_BUFFER, vertexBuffer);
-                    glEnableVertexAttribArray(0);
-                    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, x)));
-                    glEnableVertexAttribArray(1);
-                    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, nx)));
-                    glEnableVertexAttribArray(2);
-                    glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, r)));
-                    glEnableVertexAttribArray(3);
-                    glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void *>(base + offsetof(native_renderer::Vertex, u)));
-                    for (GLuint i = 4; i < 6; ++i)
-                    {
-                        if (!skinned)
-                        {
-                            glDisableVertexAttribArray(i);
-                            continue;
-                        }
-                        glEnableVertexAttribArray(i);
-                        glVertexAttribPointer(i, 3, GL_FLOAT, GL_FALSE, stride,
-                                              reinterpret_cast<const void *>(i == 4 ? offsetof(native_renderer::SkinVertex, bone) : offsetof(native_renderer::SkinVertex, weight)));
-                    }
-                }
+                const GLint firstVertex = mesh.dynamic ? static_cast<GLint>(mesh.first) : 0;
+                const GLuint vertexBuffer = mesh.shapePool >= 0 ? shapeBlocks[static_cast<size_t>(mesh.shapePool)].vertexBuffer
+                                                                : (mesh.dynamic ? arenaBuffers[arenaIndex] : mesh.buffer);
                 Texture *tex = planned.tex;
                 const int textured = (skipKind == 4 && mesh.skinned) ? 0 : d.state.previousFrame ? 5 : d.state.reflectionSample ? 2 : (d.state.refractionSample ? 3 : (d.state.screenCopy ? 4 : (tex ? 1 : 0)));
-                const bool vertexFog = fog.vertexFog && !d.state.screen && (!d.state.background || bgFog || (d.state.backgroundFge && bgFgeOn()));
+                // Round GX1 (Tuning gx1Empty): a draw whose every pixel is under the cut-out (alpha < 0.02: the greatest
+                // vertex alpha x opacity x the texture's greatest alpha say, a margin for the GPU's rounding) draws
+                // nothing: every program it can take cuts such a pixel (discard, or the SOFT / particle programs' 0 x
+                // colour + the target, whose alpha is kept or not read again: see softOn), and it writes no depth or
+                // stencil. Left out (the GPU shaded all its pixels to cut them).
+                if (native_renderer::tuning().gx1Empty && (textured == 0 || textured == 1) && !d.state.shadowVolume && !d.state.fresnel && !d.state.debugColour &&
+                    planned.maxAlpha != 0xFFu && &target != &glowLayer)
+                {
+                    float greatest = static_cast<float>(planned.maxAlpha) / 128.0f * d.state.opacity * planned.opacity;
+                    if (textured == 1)
+                        greatest *= static_cast<float>(tex->maxAlpha) / 255.0f * 2.0f;
+                    if (greatest < 0.02f - 1.0f / 256.0f) // (the margin alphaTestMerge takes)
+                    {
+                        ++gx1Stats.empty;
+                        gx1Stats.emptyVerts += planned.run > 1 ? planned.mergedCount : mesh.count;
+                        continue;
+                    }
+                }
+                const bool vertexFog = fog.vertexFog && !d.state.screen && !d.state.noVertexFog && (!d.state.background || (d.state.backgroundFge && bgFgeOn()));
 #if defined(PS2X_NATIVE_VITA)
                 // No depth texture for the zFog pass: the world before its layer
                 // blends to the background by its own depth here, slice for slice.
@@ -6673,7 +7434,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     fogThis = false;
                     ++r98Stats.noFog;
                 }
-                const float fogA[4] = {fog.start, fog.width, static_cast<float>(fog.steps), fogThis ? 1.0f : 0.0f};
+                float fogA[4] = {fog.start, fog.width, static_cast<float>(fog.steps), fogThis ? 1.0f : 0.0f};
+                if (textured == 2 || textured == 3) // round W2: the water's own fog (the full program reads no zFog there)
+                {
+                    fogA[0] = fogA[1] = fogA[2] = 0.0f;
+                    fogA[3] = vertexFog && (d.state.mirrorBlur & native_renderer::kWater2) ? 1.0f : 0.0f;
+                }
                 // The program: a lean one for the plain world draws (only the
                 // samplers they read; without the cut-out when no pixel can be
                 // cut), the full one for the rest.
@@ -6684,7 +7450,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 float leastAlpha = -1.0f;
                 if (!d.state.fresnel && planned.minAlpha && (textured == 0 || textured == 1))
                 {
-                    leastAlpha = static_cast<float>(planned.minAlpha) / 128.0f * d.state.opacity;
+                    leastAlpha = static_cast<float>(planned.minAlpha) / 128.0f * d.state.opacity * planned.opacity;
                     if (textured == 1)
                         leastAlpha *= static_cast<float>(tex->minAlpha) / 255.0f * 2.0f;
                 }
@@ -6706,7 +7472,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 bool atAllUnder = false;
                 if (atOn && native_renderer::tuning().alphaTestMerge && !d.state.fresnel && planned.maxAlpha != 0xFFu && (textured == 0 || textured == 1))
                 {
-                    float greatest = static_cast<float>(planned.maxAlpha) / 128.0f * d.state.opacity;
+                    float greatest = static_cast<float>(planned.maxAlpha) / 128.0f * d.state.opacity * planned.opacity;
                     if (textured == 1)
                         greatest *= static_cast<float>(tex->maxAlpha) / 255.0f * 2.0f;
                     atAllUnder = greatest < aref - 1.0f / 256.0f;
@@ -6730,8 +7496,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // SOTC_GL_DYN_TINT=1 (debugging, round 65e): each non-indexed per-frame
                 // draw's colour replaced by one of 12 (in draw order within the frame;
                 // [gl:dyn] lines every 120 frames name them), its alpha kept.
-                static const bool dynTint = std::getenv("SOTC_GL_DYN_TINT") && std::atoi(std::getenv("SOTC_GL_DYN_TINT")) != 0;
-                static const int dynTintMode = std::getenv("SOTC_GL_DYN_TINT") ? std::atoi(std::getenv("SOTC_GL_DYN_TINT")) : 0;
                 const bool tintThis = dynTint && !d.state.shadowVolume && textured <= 1 &&
                                       (dynTintMode == 2 ? true : dynTintMode == 3 ? (mesh.dynamic || mesh.skinned) : dynTintMode == 4 ? (!mesh.dynamic && !mesh.skinned && d.state.order >= 5u) : (mesh.dynamic && !mesh.indexed));
                 // Round 75: the draw blends by the source alpha (a pixel of alpha 0
@@ -6744,6 +7508,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 const bool softHere = softOn && blendsBySourceAlpha && !backdropDraw && !d.state.shadowVolume;
                 GLuint softSecond = 0; // the alpha test's second pass (no depth writes) through the SOFT program
                 bool cutUsed = false, softUsed = false, leanNoCut = false, lod0Draw = false;
+                int gx1KindFirst = -1, gx1KindSecond = -1; // round GX1: the lean CUT / SOFT programs' kind (0 LOD, 1 NOLOD, 2 UNTEX)
+                GLuint gx1Lean = 0;
                 if (leanOn && !d.state.shadowVolume && textured <= 1 && !d.state.debugColour && !tintThis)
                 {
                     bool cut = true;
@@ -6781,14 +7547,20 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         const GLuint softU = untex ? mains[kUntexSoftSlot + (skinned ? 1 : 0)].program : plainSoft ? mains[kPlainSoftSlot + (skinned ? 1 : 0)].program : 0;
                         const GLuint soft = softU ? softU : softProgram(skinned);
                         r98Stats.plainSoft += plainSoft ? 1u : 0u;
+                        const int softKind = untex ? 2 : plainSoft ? 1 : 0; // (round GX1)
                         if (soft && writesNoDepth)
-                            lean = soft, softUsed = true;
+                            lean = soft, softUsed = true, gx1KindFirst = softKind;
                         else if (soft && atSecond)
-                            softSecond = soft;
+                            softSecond = soft, gx1KindSecond = softKind;
                     }
+                    if (lean && cut && !softUsed && !(fogA[3] > 0.5f)) // (round GX1: the CUT program's kind)
+                        gx1KindFirst = untex ? 2 : (plain && lean == leanProgram(skinned, false, true, true)) ? 1 : (lean == leanProgram(skinned, false, true)) ? 0 : -1;
+                    if (atSecond && !softSecond)
+                        gx1KindSecond = gx1KindFirst; // (the second pass through the first's program)
                     if (lean)
                     {
                         program = lean;
+                        gx1Lean = lean;
                         drawStats.noDiscard += cut ? 0u : 1u;
                         cutUsed = cut && !softUsed;
                         leanNoCut = !cut;
@@ -6808,7 +7580,111 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         }
                     }
                 }
-                useProgram(program);
+                // Round GP1 (Tuning gp1Particles): a particle draw that took the
+                // plain SOFT program (one-level read, the cut-out without
+                // discard, no background fog) takes the particles' own: the same
+                // arithmetic without the guard and the uniform alpha test, which
+                // a particle draw never uses (no guard, no alpha-test pass).
+                if (softUsed && d.state.particle && native_renderer::tuning().gp1Particles && program == mains[kPlainSoftSlot].program && !(guard[0] > 0.0f) &&
+                    !atSecond && !atAllUnder)
+                    if (const GLuint particleProgram = mains[kParticleSlot + (vertexFog ? 1 : 0)].program)
+                    {
+                        program = particleProgram;
+                        ++gp1Stats.draws;
+                        gp1Stats.verts += planned.run > 1 ? planned.mergedCount : mesh.count;
+                    }
+                // Round GP2: into the particles' half-size picture, through its
+                // own program (the layer was taken only with these programs
+                // made, nothing fogged by depth: see ptclHalfLayers). A draw
+                // whose texture is not there yet is left out (it would read
+                // none).
+                if (gp2Here)
+                {
+                    if (textured != 1 || gp2Debug() == 1)
+                    {
+                        ++gp2Stats.noTex;
+                        continue;
+                    }
+                    program = mains[kParticleHalfSlot + (vertexFog ? 1 : 0)].program;
+                    const int pf = vertexFog ? 1 : 0;
+                    const float z = d.state.blend == native_renderer::Blend::Additive ? 0.0f : 1.0f;
+                    if (gp2SentZ[pf] != z && gp2At[pf] >= 0)
+                    {
+                        useProgram(program);
+                        const float v[4] = {z, 0, 0, 0};
+                        glUniform4fv(gp2At[pf], 1, v);
+                        gp2SentZ[pf] = z;
+                    }
+                    ++gp2Stats.draws;
+                    gp2Stats.verts += planned.run > 1 ? planned.mergedCount : mesh.count;
+                }
+                // Round GX1 (Tuning gx1At): a draw through a lean CUT or SOFT program without the guard and without the
+                // background fog takes the AT one of the same kind (kWorldFragment's AT: the cut-out's sides from the CPU,
+                // the vertex program without the screen varying); its alpha test's second pass too.
+                bool gx1AtFirst = false, gx1AtSecond = false;
+                if (native_renderer::tuning().gx1At && !(guard[0] > 0.0f) && !(fogA[3] > 0.5f) && !gp2Here && !d.state.shadowVolume)
+                {
+                    const int sk = skinned ? 4 : 0;
+                    if (gx1KindFirst >= 0 && program == gx1Lean && (cutUsed || softUsed))
+                    {
+                        const int hi = atAllUnder && aref > 0.0f ? 1 : 0;
+                        if (const GLuint p = mains[kAtSlot + gx1KindFirst * 8 + sk + (softUsed ? 2 : 0) + hi].program)
+                        {
+                            program = p;
+                            gx1AtFirst = true;
+                            ++gx1Stats.first;
+                        }
+                    }
+                    if (atSecond && gx1KindSecond >= 0 && (softSecond || cutUsed || gx1AtFirst))
+                    {
+                        const bool soft2 = softSecond != 0;
+                        const int hi = aref > 0.0f ? 1 : 0;
+                        if (const GLuint p = mains[kAtSlot + gx1KindSecond * 8 + sk + (soft2 ? 2 : 0) + hi].program)
+                        {
+                            softSecond = p; // (through the second pass's own program and uniforms)
+                            gx1AtSecond = true;
+                            ++gx1Stats.second;
+                        }
+                    }
+                }
+#if defined(PS2X_NATIVE_VITA)
+                // Round GX2 (Tuning gx2Bg): a background draw with the guard through a lean CUT program (GX1 above
+                // takes none with the guard) takes the guard's AT program of its kind: the same compares on the same
+                // floats (the guard, alpha < max(0.02, x)) without the max and the y > 0 terms (never an alpha-test
+                // pass: atOn is off for background draws). gx2NoFog: without the vertex fog's mix when the draw has
+                // no vertex fog (fogB.z 0: the vertex program's vUV.w is vUV.z).
+                bool gx2GuardFirst = false;
+                if (native_renderer::tuning().gx2Bg && guard[0] > 0.0f && !(fogA[3] > 0.5f) && !gp2Here && !d.state.shadowVolume && !skinned && !gx1AtFirst &&
+                    gx1KindFirst >= 0 && program == gx1Lean && cutUsed && !softUsed && !atSecond && !atAllUnder)
+                {
+                    const bool nf = native_renderer::tuning().gx2NoFog && !vertexFog;
+                    if (const GLuint p = mains[kGuardSlot + (nf ? 3 : 0) + gx1KindFirst].program)
+                    {
+                        program = p;
+                        gx2GuardFirst = true;
+                        ++gx2Stats.bg;
+                        gx2Stats.bgNoFog += nf ? 1u : 0u;
+                    }
+                }
+                // Round GX2 (Tuning gx2Soft): a draw that is not a particle and took GX1's plain SOFT AT program
+                // (NOLOD, not skinned, not ATHI: its cut-out alpha < max(0.02, 0)) takes GP1's particle program:
+                // alpha < 0.02 as a constant, the same colour; the vertex fog's mix as the draw has it (gx2NoFog: left
+                // out without vertex fog, as GP1 does for particles). The particle program's vertex program is GX1's
+                // (the one without the screen varying).
+                if (native_renderer::tuning().gx2Soft && gx1AtFirst && softUsed && gx1KindFirst == 1 && !skinned && !atSecond && !atAllUnder &&
+                    !d.state.particle && !d.state.debugColour && !tintThis)
+                {
+                    const bool nf = native_renderer::tuning().gx2NoFog && !vertexFog;
+                    if (const GLuint p = mains[kParticleSlot + (nf ? 0 : 1)].program)
+                    {
+                        program = p;
+                        ++gx2Stats.soft;
+                        gx2Stats.softNoFog += nf ? 1u : 0u;
+                    }
+                }
+#else
+                const bool gx2GuardFirst = false;
+#endif
                 auto sendPalette = [&]
                 {
                     if (!skinned)
@@ -6824,17 +7700,26 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         m.paletteSent = key;
                     }
                 };
-                sendPalette();
-                G1U4(uClip, d.clip, 4);
-                if (d.state.lit || d.state.fresnel) // read by the vertex program only then
+                // Round RENDER2: the vertices, the program and its per-draw uniforms set (here, after the draw's choices,
+                // only for a draw made now: see r2Flush).
+                auto bindProgram = [&]
                 {
-                    G1U4(uDirections, d.state.light, 4);
-                    G1U4(uColours, d.state.light + 16, 4);
-                }
+                    bindVertices(vertexBuffer, skinned);
+                    useProgram(program);
+                    sendPalette();
+                    G1U4(uClip, d.clip, 4);
+                    if (d.state.lit || d.state.fresnel) // read by the vertex program only then
+                    {
+                        G1U4(uDirections, d.state.light, 4);
+                        G1U4(uColours, d.state.light + 16, 4);
+                    }
+                };
                 if (d.state.shadowVolume)
                 {
                     if (backgroundOnly)
                         continue;
+                    r2Flush();
+                    bindProgram();
                     // The count where the faces pass the depth test: front +1, back -1.
                     const float misc[4] = {0, 1, 0, 0}, none[4] = {0, 0, 0, 0};
                     G1U4(uMisc, misc, 1);
@@ -6879,6 +7764,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #if !defined(PS2X_NATIVE_VITA)
                     glEnable(GL_DEPTH_CLAMP); // the GS does not cut at the near plane
 #endif
+                    R2_TRACE(boundProgram, 0u, -1, 1, 0, vertexBuffer, 4u | (skinned ? 2u : 0u) | (d.state.order << 16), mesh.count);
                     drawMesh(mesh, firstVertex);
 #if defined(PS2X_NATIVE_VITA)
                     if (volIsp)
@@ -6953,7 +7839,68 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 }
                 else if (atFirstCut && d.state.blend == native_renderer::Blend::Normal)
                     ++r93Stats.atBlended, r93Stats.atBlendedVerts += planned.run > 1 ? planned.mergedCount : mesh.count;
-                if (static_cast<int>(drawBlend) != cache.blend)
+                // Round RENDER2: an order-free draw (blending off, depth tested and written, one pass) held back, made
+                // sorted with the run it is in (r2Flush). The depth state as the code below sets it, worked out first.
+                if (r2Defer && drawBlend == native_renderer::Blend::Opaque && !gp2Here && !atSecond && textured <= 1 && !tintThis &&
+                    !d.state.screenDepthTest && !atAllUnder)
+                {
+                    const bool r2Backdrop = d.state.screen || d.state.background;
+                    const bool r2BgDepth = backgroundOnly && d.state.background && !d.state.screen && native_renderer::tuning().backgroundDepth;
+                    const bool r2Test = !(r2Backdrop && !r2BgDepth);
+                    const bool r2Write = r2BgDepth || (!r2Backdrop && !(d.state.overlay || (d.state.blend == native_renderer::Blend::Additive && !d.state.writeDepth) ||
+                                                                        d.state.noDepthWrite));
+                    if (r2Test && r2Write)
+                    {
+                        if (!r2Pending.empty() && d.state.order != r2Order)
+                            r2Flush();
+                        r2Order = d.state.order;
+                        R2Rec &r = r2Pending.emplace_back();
+                        r.k = static_cast<uint32_t>(k);
+                        r.program = program;
+                        r.vbuf = vertexBuffer;
+                        r.tex = textured == 1 ? tex : nullptr;
+                        r.textured = static_cast<uint8_t>(textured);
+                        r.skinned = skinned;
+                        r.lod0Draw = lod0Draw;
+                        r.vertexFog = vertexFog;
+                        r.cutUsed = cutUsed;
+                        r.softUsed = softUsed;
+                        r.atAllUnder = atAllUnder;
+                        r.alphaHi = gx1AtFirst || gx2GuardFirst;
+                        r.aref = aref;
+                        std::memcpy(r.fogA, fogA, sizeof fogA);
+                        std::memcpy(r.guard, guard, sizeof guard);
+                        if (atAllUnder)
+                            ++alphaStats.merged;
+                        continue;
+                    }
+                }
+                r2Flush();
+                bindProgram();
+                if (gp2Here)
+                {
+                    // Round GP2: the half-size picture holds the particles'
+                    // colour (premultiplied) and how much of the picture under
+                    // them they cover (alpha, from 0): the program gives
+                    // (colour x As, As) for a Normal draw, blended ONE, 1 - As
+                    // (alpha As + A (1 - As)), and (colour x As, 0) for an
+                    // Additive one, blended ONE, ONE (the alpha kept): the
+                    // same factors for colour and alpha (Vita3K's separate
+                    // alpha factors did not give these sums). Laid over the
+                    // picture as colour + picture x (1 - alpha)
+                    // (QuadBlend::Premul): the same sums as drawing them on
+                    // the picture one by one.
+                    const bool add = drawBlend == native_renderer::Blend::Additive;
+                    const int want = add ? 101 : 100;
+                    if (cache.blend != want)
+                    {
+                        glEnable(GL_BLEND);
+                        glBlendEquation(GL_FUNC_ADD);
+                        glBlendFunc(GL_ONE, add ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
+                        cache.blend = want;
+                    }
+                }
+                else if (static_cast<int>(drawBlend) != cache.blend)
                 {
                     setBlend(drawBlend, keepAlpha);
                     cache.blend = static_cast<int>(drawBlend);
@@ -6965,8 +7912,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // image, as the GS draws it (Tuning::backgroundDepth); draw order hid near
                 // cliffs behind the trees and far faces before.
                 const bool bgDepth = backgroundOnly && d.state.background && !d.state.screen && native_renderer::tuning().backgroundDepth;
-                const int depthTest = backdrop && !d.state.screenDepthTest && !bgDepth ? 0 : 1;
-                const int depthMask = d.state.screenDepthTest ? 0
+                const int depthTest = (backdrop && !d.state.screenDepthTest && !bgDepth) || gp2Here ? 0 : 1; // (GP2: ptclHalf's program tests)
+                const int depthMask = d.state.screenDepthTest || &target == &ptclHalf ? 0
                                       : bgDepth ? 1
                                       : backdrop ? cache.depthMask
                                                : (d.state.overlay || (d.state.blend == native_renderer::Blend::Additive && !d.state.writeDepth) || d.state.noDepthWrite ? 0 : 1);
@@ -6994,11 +7941,21 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     bindTexture(0, previousTexture ? previousTexture : previous.texture);
                     cache.texture = ~0u;
                 }
+                if (textured == 2) // round W1: layer 15 reads the blurred mirror, layer 14 the mirror as drawn
+                {
+                    const GLuint want = mirrorRead15 && d.state.order >= 15u ? mirrorRead15->texture : mirrorTarget->texture;
+                    if (want != boundMirror)
+                    {
+                        bindTexture(2, want);
+                        glActiveTexture(GL_TEXTURE0);
+                        boundMirror = want;
+                    }
+                }
                 if (textured == 3 || textured == 4)
                 {
                     const native_renderer::Tuning &t = native_renderer::tuning();
                     const int source = static_cast<int>((textured == 4 ? t.hazeSource : t.waterSource) + 0.5f);
-                    const GLuint redrawn = textured == 4 ? hazeSourceTexture : waterSource;
+                    const GLuint redrawn = textured != 4 ? waterSource : hazeExtraTexture && d.state.order == hazeExtraOrder ? hazeExtraTexture : hazeSourceTexture;
                     bindTexture(3, redrawn && source != 2 ? redrawn : (source == 2 ? (previousTexture ? previousTexture : previous.texture) : (source == 1 ? snapshot.texture : refraction.texture)));
                 }
                 if (textured == 1)
@@ -7060,8 +8017,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         bindTexture(0, texName);
                     }
                 }
-                const float misc[4] = {d.state.fresnel ? -1.0f : (d.state.lit ? 1.0f : 0.0f), d.state.opacity, d.state.uvOffset[0], d.state.uvOffset[1]};
-                const float fogB[4] = {static_cast<float>(w), static_cast<float>(h), vertexFog ? 1.0f : 0.0f, fog.base};
+                const float misc[4] = {d.state.fresnel ? -1.0f : (d.state.lit ? 1.0f : 0.0f), d.state.opacity * planned.opacity, d.state.uvOffset[0], d.state.uvOffset[1]};
+                const float fogB[4] = {static_cast<float>(w), fog.behind, vertexFog ? 1.0f : 0.0f, fog.base};
                 // The mirror's ripple (t, H) where a reflection reads no mip level.
                 const float fogC[4] = {fog.scale, d.state.reflectionSample ? d.state.mirrorRipple[0] : d.state.lodK,
                                        d.state.reflectionSample ? d.state.mirrorRipple[1] : d.state.lodScale, d.state.reflectionSample ? 0.0f : d.state.maxLod};
@@ -7091,7 +8048,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         loggedFrame = arenaFrame;
                         std::fprintf(stderr, "[gl:dyn] frame %llu tint #%u %06x: order %u screen %d blend %d tex %llx count %u textured %d mesh %016llx indexed %d pool %d overlay %d alphaTest %x opacity %.3f\n",
                                      (unsigned long long)arenaFrame, tintIndex, c, d.state.order, d.state.screen ? 1 : 0, static_cast<int>(d.state.blend),
-                                     (unsigned long long)d.state.texture, mesh.count, textured, (unsigned long long)dMesh, mesh.indexed ? 1 : 0, mesh.pool,
+                                     (unsigned long long)d.state.texture, mesh.count, textured, (unsigned long long)dMesh, mesh.indexed ? 1 : 0, mesh.shapePool,
                                      d.state.overlay ? 1 : 0, d.state.alphaTest, d.state.opacity);
                     }
                     ++tintIndex;
@@ -7103,7 +8060,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 G1U4(uFogColour, fogColour, 1);
                 G1U4(uDebug, debug, 1);
                 G1U4(uGuard, guard, 1);
-                const float alphaCut[4] = {atSecond ? aref : 0.0f, atAllUnder ? aref : 0.0f, 0.0f, 0.0f};
+                float alphaCut[4] = {atSecond ? aref : 0.0f, atAllUnder ? aref : 0.0f, 0.0f, 0.0f};
+                if (gx1AtFirst || gx2GuardFirst) // round GX1: the AT program's sides, x max(0.02, x) as the CUT programs take it (round GX2: the guard's too)
+                    alphaCut[0] = std::max(0.02f, alphaCut[0]);
                 if (atAllUnder)
                     ++alphaStats.merged;
                 if (atSecond && !planned.minAlpha)
@@ -7112,7 +8071,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 {
                     // SOTC_GL_LAYER_LOG=<layer> (debugging, round 55): every 120
                     // frames, the first draws of that layer as the GPU gets them.
-                    static const int logLayer = ps2_diag::env("SOTC_GL_LAYER_LOG") ? std::atoi(ps2_diag::env("SOTC_GL_LAYER_LOG")) : -1;
                     static uint64_t logFrame = ~0ull;
                     static int logged = 0;
                     if (logLayer >= 0 && static_cast<int>(d.state.order) == logLayer && arenaFrame % 120u == 0u)
@@ -7141,7 +8099,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     }
                 }
                 {
-                    static const long seqFrame = std::getenv("SOTC_GL_DRAWSEQ") ? std::atol(std::getenv("SOTC_GL_DRAWSEQ")) : -1;
                     static FILE *seq = nullptr;
                     if (seqFrame >= 0 && arenaFrame == static_cast<uint64_t>(seqFrame))
                     {
@@ -7207,14 +8164,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     if (full)
                         ++drawStats.mainKind[std::min(textured, 5)];
                 }
-                static const bool progCheck = ps2_diag::env("SOTC_GL_PROG_CHECK") != nullptr;
-                if (progCheck)
-                {
-                    GLint cur = 0;
-                    glGetIntegerv(GL_CURRENT_PROGRAM, &cur);
-                    drawStats.progOff += static_cast<GLuint>(cur) != boundProgram;
-                    drawStats.progZero += cur == 0;
-                }
                 const uint64_t callStart = spike.on || phases.on ? native_renderer::nowUs() : 0u;
                 // Round 112: a program / blend / layout combination new this
                 // session (vitaGL's patcher builds its programs in this call).
@@ -7234,11 +8183,15 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     }
                 }
 #endif
+                R2_TRACE(boundProgram, textured == 1 ? tex->name : 0u, static_cast<int>(drawBlend), cache.depthTest, cache.depthMask, vertexBuffer,
+                         (atSecond ? 1u : 0u) | (skinned ? 2u : 0u) | (cutUsed ? 8u : 0u) | (softUsed ? 16u : 0u) | (planned.run > 1 ? 32u : 0u) |
+                             (static_cast<unsigned>(textured) << 8) | (d.state.order << 16),
+                         planned.run > 1 ? planned.mergedCount : mesh.count);
                 if (planned.run > 1)
                 {
                     drawStats.merged += planned.run - 1u;
-                    ++(planned.runPool >= 0 ? drawStats.indexed : drawStats.ranges);
-                    glDrawArrays(GL_TRIANGLES, firstVertex, static_cast<GLsizei>(diagHalf(planned.mergedCount)));
+                    ++(planned.shapeRun == 2 ? drawStats.indexed : drawStats.ranges);
+                    drawRun(planned, mesh, firstVertex);
                 }
                 else
                     drawMesh(mesh, firstVertex);
@@ -7265,7 +8218,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 if (atSecond && !(diag98Class == 1 && !mirror && !backgroundOnly && ++diag98Skipped)) // (round 98 diagnostic class 1: the second pass left out)
                 {
                     // The pixels under AREF: colour, no depth write.
-                    const float under[4] = {0.0f, aref, 0.0f, 0.0f};
+                    const float under[4] = {gx1AtSecond ? 0.02f : 0.0f, aref, 0.0f, 0.0f}; // (round GX1: the AT program's x, max(0.02, 0))
                     if (softSecond)
                     {
                         // Round 75: through the SOFT program (its own uniforms).
@@ -7316,7 +8269,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         px98Add(less98 ? "pass-less" : passKind, target, k, mainSlot, static_cast<int>(d.state.blend), 2, !softSecond && !cutUsed);
                     const uint64_t secondStart = phases.on ? native_renderer::nowUs() : 0u;
                     if (planned.run > 1)
-                        glDrawArrays(GL_TRIANGLES, firstVertex, static_cast<GLsizei>(diagHalf(planned.mergedCount)));
+                        drawRun(planned, mesh, firstVertex);
                     else
                         drawMesh(mesh, firstVertex);
                     if (less98)
@@ -7332,6 +8285,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     ++shadowStats.alphaSecond;
                 }
             }
+            r2Flush();
             resolveShadows();
             if (rectLog)
             {
@@ -7370,7 +8324,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     makeTarget(reflectionLow, 256, 256, true);
 #if defined(PS2X_NATIVE_VITA)
                 if (reflectionLow.fbo)
+                {
                     vglCeloDepthKeep(reflectionLow.fbo, depthKeep ? 0 : -1);
+                    gpu86::noteKeep(reflectionLow.fbo, depthKeep ? 0 : -1); // (round GX1)
+                }
 #endif
                 if (reflectionLow.fbo)
                     mirrorTarget = &reflectionLow;
@@ -7378,6 +8335,79 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             ++r88Stats.mirrors;
             r88Stats.mirrorLow += mirrorTarget == &reflectionLow ? 1u : 0u;
             pass(*mirrorTarget, false, 0, ~0u, false, true);
+#if !defined(PS2X_NATIVE_VITA)
+            bloomStage("mirror", *mirrorTarget); // (SOTC_BLOOM_DUMP, the Mac)
+#endif
+        }
+        // Round W1: reflectionBegin's blur at the start of layer 15 (its
+        // *0x118c000 levels, the draws' mirrorBlur): the mirror shrunk to
+        // 128 x 128 (and to 64 x 64 and back up with 2 or more levels), then
+        // stretched back, each step a bilinear copy (TEX1 0x60, CLAMP 5) as
+        // the GS's spriteTexFast copies; layer 15 then reads that image
+        // rippled. Unblurred, the pillars' and the walls' reflections were
+        // sharp dark shapes with straight edges over the lake (the GS shows
+        // them soft). Into a target of its own: layer 14 reads the mirror as
+        // drawn. SOTC_WATER=0: unblurred, as before.
+        mirrorRead15 = nullptr;
+        if (haveMirror && mirrorBlurOn())
+        {
+            int levels = 0;
+            bool w1Alpha = false; // SOTC_WATER2=0: round W1's rgb x a in each pass
+            for (const Draw &d : draws)
+                if (d.state.reflectionSample && d.state.order >= 15u)
+                {
+                    levels = std::max(levels, static_cast<int>(d.state.mirrorBlur & 3u));
+                    w1Alpha = !(d.state.mirrorBlur & native_renderer::kWater2);
+                }
+            water1Frame = w1Alpha;
+            if (levels > 0)
+            {
+                if (!mirrorHalf.texture)
+                    makeTarget(mirrorHalf, 128, 128, false);
+                if (levels >= 2 && !mirrorQuarter.texture)
+                    makeTarget(mirrorQuarter, 64, 64, false);
+                if (!mirrorBlurred.texture || mirrorBlurred.width != mirrorTarget->width || mirrorBlurred.height != mirrorTarget->height)
+                    makeTarget(mirrorBlurred, mirrorTarget->width, mirrorTarget->height, false);
+#if defined(PS2X_NATIVE_VITA)
+                if (regionReady)
+                {
+                    // Two scenes, not four: the shrink steps' boxes (256 -> 128
+                    // -> 64: an exact 4 x 4 box; one step: 2 x 2) as the mean of
+                    // four bilinear reads (the region program of fx94's water
+                    // copy, mode 25), then the two stretches back (64 -> 128
+                    // -> 256) in one pass.
+                    Target &small = levels >= 2 ? mirrorQuarter : mirrorHalf;
+                    const float k = (levels >= 2 ? 1.0f : 0.5f) / 256.0f;
+                    const float size[4] = {k, k, 0, 0}, passes[4] = {levels >= 2 ? 2.0f : 1.0f, w1Alpha ? 1.0f : 0.0f, 0, 0};
+                    bindTexture(0, mirrorTarget->texture);
+                    quadRegion(small, whole(small), 27, QuadBlend::None, passes, nullptr, nullptr, nullptr, size);
+                    bindTexture(0, small.texture);
+                    quad(mirrorBlurred, 28, QuadBlend::None, passes);
+                }
+                else
+#endif
+                {
+                    // The GS's passes one by one (mode 27).
+                    const float mul[4] = {w1Alpha ? 1.0f : 0.0f, 0, 0, 0};
+                    const auto pass27 = [&](const Target &from, Target &to)
+                    {
+                        bindTexture(0, from.texture);
+                        quad(to, 27, QuadBlend::None, mul);
+                    };
+                    pass27(*mirrorTarget, mirrorHalf);
+                    if (levels >= 2)
+                    {
+                        pass27(mirrorHalf, mirrorQuarter);
+                        pass27(mirrorQuarter, mirrorHalf);
+                    }
+                    pass27(mirrorHalf, mirrorBlurred);
+                }
+                mirrorRead15 = &mirrorBlurred;
+                ++w1Stats.blurred;
+#if !defined(PS2X_NATIVE_VITA)
+                bloomStage("mirrorBlurred", mirrorBlurred); // (SOTC_BLOOM_DUMP, the Mac: against the GS's buffers)
+#endif
+            }
         }
         // Round 87 (Tuning glBgSmall87, a console A/B candidate). With fog on,
         // the background layer (sky and far scenery, ~450 alpha-tested draws
@@ -7397,7 +8427,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     makeTarget(backgroundLow, 256, 256, true);
 #if defined(PS2X_NATIVE_VITA)
                 if (backgroundLow.fbo)
+                {
                     vglCeloDepthKeep(backgroundLow.fbo, depthKeep ? 0 : -1);
+                    gpu86::noteKeep(backgroundLow.fbo, depthKeep ? 0 : -1); // (round GX1)
+                }
 #endif
             }
             // Round 94: the background layer's fogged draws read uBackground
@@ -7419,7 +8452,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 makeTarget(backgroundLow94, 256, 256, true);
 #if defined(PS2X_NATIVE_VITA)
                 if (backgroundLow94.fbo)
+                {
                     vglCeloDepthKeep(backgroundLow94.fbo, depthKeep ? 0 : -1);
+                    gpu86::noteKeep(backgroundLow94.fbo, depthKeep ? 0 : -1); // (round GX1)
+                }
 #endif
             }
             if (bgCopy94 && backgroundLow94.fbo)
@@ -7456,7 +8492,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // SOTC_BLOOM_VITA=1: the Vita's bloom (its mask in the picture's
         // alpha, the chain from there) instead of the Mac's, to measure it
         // against the GS on the same frames.
-        static const bool vitaBloomOnMac = std::getenv("SOTC_BLOOM_VITA") && std::atoi(std::getenv("SOTC_BLOOM_VITA")) != 0;
+        static const bool vitaBloomOnMac = ps2_diag::env("SOTC_BLOOM_VITA") && std::atoi(ps2_diag::env("SOTC_BLOOM_VITA")) != 0;
         const bool bloomOn = bloom.enabled && !vitaBloomOnMac;
         const bool vitaBloom = vitaBloomOnMac && bloom.enabled && bloom.color[3] > 0.0f;
         const bool dofOn = dof.enabled && dof.slices > 0;
@@ -7467,8 +8503,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             const float maskColour[4] = {bloom.maskColor[0], bloom.maskColor[1], bloom.maskColor[2], 1};
             bindTexture(2, color.depth);
 #if !defined(PS2X_NATIVE_VITA)
-            static const bool oldBloom = std::getenv("SOTC_BLOOM_OLD") != nullptr;
-            if (!oldBloom)
             {
                 // The GS chain, as the Metal renderer does it (see there).
                 quad(gsBloom[0], 15, QuadBlend::None, a, maskColour);
@@ -7525,9 +8559,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             if (!redrawn)
                 snapshotColor();
             bindTexture(0, redrawn ? redrawn->texture : snapshot.texture);
-            for (int i = 0; i < b.steps; ++i)
+            const int steps = gx3Steps(b.steps); // (round GX3: gx3Blur halves them)
+            for (int i = 0; i < steps; ++i)
             {
-                const float f = static_cast<float>(b.steps - i) / static_cast<float>(b.steps);
+                const float f = static_cast<float>(steps - i) / static_cast<float>(steps);
                 const float params[4] = {(b.scale - 1.0f) * f + 1.0f, std::fabs(b.angle) >= 0.01570796f ? -b.angle * f : 0.0f,
                                          b.dx * f / 256.0f, -b.dy * f / 224.0f}; // PS2 pixels
                 const float alpha[4] = {1.0f / static_cast<float>(i + 1), 0, 0, 0};
@@ -7570,6 +8605,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // redraw, which smeared there). `hazeHere`: the heat haze's copy at
         // the same layer made from the same picture first. False: not done
         // (the depth could not be shared).
+        // Round W2: the screen copy that 0x10f37c8 (layer 23) and refractionEnd (layer 19, the camera under water) read
+        // is one 512 x 448 -> 256 x 256 copy on the GS; only the water's (layer 9) goes through 128 x 128. Blurred, the
+        // view from under the lake was a smear (SOTC_WATER2=0: as before).
+        const bool plainHaze = fog.behind > 0.0f;
         auto doBlurApart = [&](const native_renderer::ScreenBlur &b, bool hazeHere) -> bool
         {
             if (!blurOut.texture)
@@ -7586,7 +8625,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 const int hazeFrom = static_cast<int>(t.hazeSource + 0.5f);
                 if (hazeFrom == 0)
                 {
-                    blurCopy(color, hazeSmall); // the PS2's 256 x 256, blurred once through 128 x 128
+                    if (plainHaze)
+                        copy(color, hazeSmall); // the PS2's 256 x 256
+                    else
+                        blurCopy(color, hazeSmall); // (and once through 128 x 128, as the water's: before round W2)
                     hazeSourceTexture = hazeSmall.texture;
                 }
                 else
@@ -7597,9 +8639,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             bindTexture(0, from);
             quad(blurOut, 13, QuadBlend::None, none); // a plain copy, its alpha too (the Vita bloom's mask)
             bindTexture(0, from);
-            for (int i = 0; i < b.steps; ++i)
+            const int steps = gx3Steps(b.steps); // (round GX3: gx3Blur halves them)
+            for (int i = 0; i < steps; ++i)
             {
-                const float f = static_cast<float>(b.steps - i) / static_cast<float>(b.steps);
+                const float f = static_cast<float>(steps - i) / static_cast<float>(steps);
                 const float params[4] = {(b.scale - 1.0f) * f + 1.0f, std::fabs(b.angle) >= 0.01570796f ? -b.angle * f : 0.0f,
                                          b.dx * f / 256.0f, -b.dy * f / 224.0f}; // PS2 pixels
                 const float alpha[4] = {1.0f / static_cast<float>(i + 1), 0, 0, 0};
@@ -7623,12 +8666,37 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // write-back begins is the picture's last, which need not store its
         // depth / stencil (finalKeep, called just before that write-back).
         bool hoistGlow = false, lastEvent = false, glowWasHoisted = false;
-        auto finalKeep = [&]
+        // Round GX2 (gx2Last / gx2Store, set before the events below): gx2LastFree, the scene the bloom's add begins
+        // (the picture's last) loads nothing: no draw from the bloom's layer on tests depth or stencil; gx2StoreAt,
+        // the event (the shadows', just before the bloom) whose darkening begins the scene before it, which then
+        // loads but stores nothing.
+        bool gx2LastFree = false;
+        size_t gx2StoreAt = ~size_t(0);
+        bool gx2StoreNow = false; // (the shadows' event at gx2StoreAt is being run)
+        auto finalKeep = [&](bool bloomAdd = false)
         {
             if (fewScenes && lastEvent)
-                keepDepth(color, 1);
+                keepDepth(color, bloomAdd && gx2LastFree ? 0 : 1);
+            if (bloomAdd && fewScenes && lastEvent && gx2LastFree)
+                ++gx2Stats.last;
+            if (bloomAdd && gx2StoreArmed)
+            {
+                // The darkening began the scene the mask was drawn in (stored nothing); or it was drawn into a scene
+                // already open (begun before its keep: stores as before); or a scene began between the darkening and
+                // the mask's draws, loading what the darkening's did not store (must not happen: [gx2] broken).
+                if (gx2StoreBroken)
+                {
+                    ++gx2Stats.broken;
+                    std::fprintf(stderr, "[gx2] frame %llu: a scene begun between the darkening and the bloom mask (gx2store)\n", (unsigned long long)arenaFrame);
+                }
+                else if (gx2DarkenNew)
+                    ++gx2Stats.store;
+                else
+                    ++gx2Stats.storeSkipped;
+                gx2StoreArmed = false;
+            }
         };
-        // Round 87 (Tuning glShmask87, a console A/B candidate). The soft
+        // Round 87 (the Tuning glShmask87 switch deleted in F1; fx94 below uses the fuse). The soft
         // shadows' mask needs the picture put down (its alpha reduced 4 x 4
         // and blurred elsewhere), and the darkening takes it up again. Where
         // the next thing the frame does is the water's copy of the picture
@@ -8111,25 +9179,36 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     return;
                 }
                 finalKeep();
+#if defined(PS2X_NATIVE_VITA)
+                if (gx2StoreNow && !pendingResolve) // round GX2 (gx2Store): the darkening's scene loads, stores nothing
+                {
+                    keepDepth(color, 1);
+                    gx2StoreArmed = true;
+                    gx2StoreBroken = false;
+                    gx2SceneMark = vgl_celo_scenes;
+                }
+#endif
                 glEnable(GL_STENCIL_TEST);
                 glStencilMask(0xFF);
                 glStencilFunc(GL_ALWAYS, 0, 0xFF);
                 glStencilOp(GL_KEEP, GL_KEEP, GL_ZERO);
                 darken(color);
+#if defined(PS2X_NATIVE_VITA)
+                if (gx2StoreArmed)
+                {
+                    gx2DarkenNew = vgl_celo_scenes != gx2SceneMark;
+                    gx2SceneMark = vgl_celo_scenes;
+                }
+#endif
                 glDisable(GL_STENCIL_TEST);
                 ++shadowStats.darkens;
                 return;
             }
-            if (shadowMaskOn())
-            {
-#endif
+            glClearColor(0, 0, 0, 0); // (the state the clear left; the mask itself is not made on the Vita)
+#else
             bindTarget(shadowMask);
             glClearColor(0, 0, 0, 0);
             glClear(GL_COLOR_BUFFER_BIT);
-#if defined(PS2X_NATIVE_VITA)
-            }
-            else
-                glClearColor(0, 0, 0, 0); // (the state the clear left; the mask itself is not drawn here)
 #endif
             glEnable(GL_STENCIL_TEST);
             glStencilMask(0xFF);
@@ -8176,7 +9255,25 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             if (d.state.screenCopy && !screenCopyOrder)
                 screenCopyOrder = d.state.order;
         }
-        auto doRefraction = [&]
+        // Round W2: with the camera under water two layers read a copy of the
+        // picture so far: refractionEnd's waves over the whole screen (19) and
+        // 0x10f37c8 (23). The GS copies it for each. One copy was made, at the
+        // layer recorded first (23), so the waves laid the last frame's over
+        // the picture at 96 / 128: the view from above the water stayed on
+        // screen for frames after the camera went under, and everything below
+        // it dragged a trail. extraCopyOrder: the second layer (the one of the
+        // screen blur, whose copy may be shared, stays screenCopyOrder).
+        uint32_t extraCopyOrder = 0;
+        if (plainHaze && screenCopyOrder)
+            for (const Draw &d : draws)
+                if (d.state.screenCopy && d.state.order != screenCopyOrder)
+                {
+                    extraCopyOrder = d.state.order;
+                    if (!blurs.empty() && extraCopyOrder == blurs[0].order)
+                        std::swap(screenCopyOrder, extraCopyOrder);
+                    break;
+                }
+        auto doRefraction = [&](bool hazeOnly = false) // hazeOnly: not the water's (layer 9)
         {
             // The copies the chosen sources need (Tuning hazeSource / waterSource).
             const native_renderer::Tuning &t = native_renderer::tuning();
@@ -8208,6 +9305,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 }
 #endif
             }
+            else if ((haze == 0 || water == 0) && !maskPending && hazeOnly && plainHaze)
+                copy(direct ? color : snapshot, refraction);
             else if ((haze == 0 || water == 0) && !maskPending)
                 blurCopy(direct ? color : snapshot, refraction);
             else if (haze == 0 || water == 0)
@@ -8229,6 +9328,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 pendingResolve = [&] { resolveMask(color); };
                 ++shadowStats.maskFused;
             }
+#endif
+#if !defined(PS2X_NATIVE_VITA)
+            bloomStage(hazeOnly ? "hazeCopy" : "waterCopy", refraction); // (SOTC_BLOOM_DUMP)
 #endif
             // Each draw binds its source (textured 3 / 4 in pass).
         };
@@ -8303,7 +9405,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             if (bloomLog())
                 std::fprintf(stderr, "[bloom:gl] f=%llu mask in the picture's alpha: %.2f%% of the pixels (alpha mean %.2f)\n",
                              (unsigned long long)bloomGameFrame, alphaCover(color), targetMean(color, 3));
-            if (bloomShowMode() == 1 || (std::getenv("SOTC_BLOOM_SHOW") && std::atoi(std::getenv("SOTC_BLOOM_SHOW")) == 3))
+            if (bloomShowMode() == 1 || (ps2_diag::env("SOTC_BLOOM_SHOW") && std::atoi(ps2_diag::env("SOTC_BLOOM_SHOW")) == 3))
             {
                 if (!bloomShow.texture)
                     makeTarget(bloomShow, std::max(width / 4u, 1u), std::max(height / 4u, 1u), false);
@@ -8336,6 +9438,18 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     quadRegion(bloomAtlas, bloomA(), 0, QuadBlend::None);
                     ++r94Stats.histMove;
                 }
+                if (native_renderer::tuning().gx3Bloom && regionPrograms[31])
+                {
+                    // Round GX3 (gx3bloom, a player option): the mask made at 64 x 64 in the temporal step's own pass
+                    // (mode 31): gsBloom[0..2]'s three scenes left out.
+                    const float share31[4] = {gsBloomHistory ? bloom.temporal : 0.0f, 0, static_cast<float>(width), static_cast<float>(height)};
+                    bindTexture(0, color.texture);
+                    bindTexture(1, bloomAtlas.texture);
+                    quadRegion(gsBloom[3], whole(gsBloom[3]), 31, QuadBlend::None, share31, maskColour, nullptr, nullptr, histUv);
+                    ++gx3Stats.bloom;
+                }
+                else
+                {
                 useQuad(15);
                 const float size15[4] = {static_cast<float>(width), static_cast<float>(height), 0, 0};
                 glUniform4fv(uniform(false, "uSize"), 1, size15);
@@ -8349,6 +9463,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 bindTexture(0, gsBloom[2].texture);
                 bindTexture(1, bloomAtlas.texture);
                 quadRegion(gsBloom[3], whole(gsBloom[3]), 23, QuadBlend::None, share, nullptr, nullptr, nullptr, histUv);
+                }
                 const float taps = bloomTapAlpha();
                 bindTexture(0, gsBloom[3].texture);
                 const bool sum = native_renderer::tuning().glBlur93;
@@ -8594,8 +9709,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             glDepthFunc(GL_LEQUAL);
             if (bloomSameFrame)
             {
+#if defined(PS2X_NATIVE_VITA)
+                if (gx2StoreArmed && vgl_celo_scenes != gx2SceneMark) // round GX2 (gx2Store): the mask in the darkening's scene?
+                    gx2StoreBroken = true;
+#endif
                 bloomReduce();
-                finalKeep();
+                finalKeep(true);
                 if (gsChain)
                     gsBloomAdd();
                 else
@@ -8629,6 +9748,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             events.push_back({9u, -4});
         if (screenCopyOrder)
             events.push_back({screenCopyOrder, -4});
+        if (extraCopyOrder)
+            events.push_back({extraCopyOrder, -4});
 #if defined(PS2X_NATIVE_VITA)
         // The Vita: the glow layer shares the picture's depth through our
         // vitaGL's vglFramebufferShareDepth (round 19; before, layer 8 was
@@ -8694,6 +9815,76 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             bloomHistory = gsBloomHistory = false;
         for (size_t i = 0; i < blurs.size(); ++i)
             events.push_back({blurs[i].order, static_cast<int>(i)});
+        // Round GP2 (Tuning gp2HalfParticles, the Vita; docs/gp2_title_gpu.md):
+        // a layer whose draws are all particles (DrawState::particle, Normal or
+        // Additive, not fogged by depth), covering at least gp2MinPictures()
+        // pictures of pixels (their triangles' screen area, a bound), is drawn
+        // into ptclHalf (half the size each way) and laid over the picture at
+        // its place in the frame (event -9). Pushed last: an effect at the same
+        // layer (they come before that layer's draws) still comes first.
+        ptclHalfLayers = 0;
+#if defined(PS2X_NATIVE_VITA)
+        if (native_renderer::tuning().gp2HalfParticles && mains[kParticleHalfSlot].program && mains[kParticleHalfSlot + 1].program && quadPrograms[29] &&
+            (w % 32u) == 0u && w >= 64u && h >= 64u)
+        {
+            uint8_t layerState[32] = {}; // 1 drawn, 2 a draw that is not such a particle, 4 a particle fogged by depth
+            float layerPx[32] = {};
+            uint16_t layerAdditive[32] = {}, layerNormal[32] = {};
+            const float tw = static_cast<float>(w), th = static_cast<float>(h);
+            for (size_t k = 0; k < drawOrder.size(); ++k)
+            {
+                const Draw &d = drawAt(k);
+                const uint32_t layer = d.state.order;
+                if (layer >= 32u)
+                    continue;
+                layerState[layer] |= 1u;
+                const bool particle = d.state.particle && (d.state.blend == native_renderer::Blend::Normal || d.state.blend == native_renderer::Blend::Additive) &&
+                                      !d.state.screen && !d.state.background && !d.state.overlay && !d.state.shadowVolume && !d.state.reflectionSource &&
+                                      !d.state.reflectionSample && !d.state.refractionSample && !d.state.screenCopy && !d.state.previousFrame && !d.state.debugColour &&
+                                      !d.state.lit && !d.state.fresnel && layer >= 2u;
+                if (!particle)
+                {
+                    layerState[layer] |= 2u;
+                    continue;
+                }
+                if (d.state.fogged || (fogOn && fog.steps > 0 && layer < fog.order)) // (the background fog's read: not in the half-size program)
+                    layerState[layer] |= 4u;
+                ++(d.state.blend == native_renderer::Blend::Additive ? layerAdditive[layer] : layerNormal[layer]);
+                if (layerState[layer] == 1u && plan[k].mesh)
+                    layerPx[layer] += gp2Pixels(d, *plan[k].mesh, tw, th);
+            }
+            const float least = gp2MinPictures() * tw * th;
+            for (uint32_t layer = 0; layer < 32u; ++layer)
+            {
+                if (!(layerState[layer] & 1u))
+                    continue;
+                // A layer mostly of Additive draws stays in the picture: the lake's
+                // underwater glow (layer 11, 12 Additive draws to 1 Normal) came
+                // out different over the swimmer's body in Vita3K's frozen frames,
+                // the cause not found (docs/gp2_title_gpu.md, section 0); the
+                // title's mist is Normal draws (an Additive one at times).
+                const bool mostlyNormal = layerAdditive[layer] <= layerNormal[layer];
+                if (layerState[layer] == 1u && !mostlyNormal)
+                    ++gp2Stats.additive;
+                else if (layerState[layer] == 1u && layerPx[layer] >= least)
+                {
+                    ptclHalfLayers |= 1u << layer;
+                    events.push_back({layer, -9});
+                    ++gp2Stats.layers;
+                    gp2Stats.pictures += layerPx[layer] / (tw * th);
+                }
+                else if (layerState[layer] == 1u)
+                {
+                    ++gp2Stats.few;
+                    gp2Stats.fewPictures += layerPx[layer] / (tw * th);
+                }
+                else if (layerState[layer] & 4u)
+                    ++gp2Stats.fogged;
+                else if (layerPx[layer] > 0.0f)
+                    ++gp2Stats.mixed;
+            }
+        }
+#endif
         std::stable_sort(events.begin(), events.end(), [](const Event &x, const Event &y) { return x.order < y.order; });
         // Round 55: one screen blur in the frame is drawn on a second picture
         // (doBlurApart) instead of from the picture drawn again (Vita3K) or a
@@ -8732,7 +9923,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             const int hazeFrom = static_cast<int>(t.hazeSource + 0.5f), waterFrom = static_cast<int>(t.waterSource + 0.5f);
             int k = 0, last = -1;
             uint32_t lastOrder = ~0u;
-            static const bool share = !std::getenv("SOTC_GL_REDRAW_NOSHARE");
+            static const bool share = !ps2_diag::env("SOTC_GL_REDRAW_NOSHARE");
 #if defined(PS2X_NATIVE_VITA)
             // The glow layer (round 19): the picture below layer 8 drawn
             // apart, the layer on its depth, so that the picture is not
@@ -8752,7 +9943,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             {
                 const bool water = ev.blur == -4 && haveRefraction && ev.order == 9u && waterFrom != 2;
                 const bool haze = ev.blur == -4 && screenCopyOrder && ev.order == screenCopyOrder && hazeFrom != 2 && !hazeWithBlur;
-                if (!((ev.blur >= 0 && !blurApart) || water || haze))
+                const bool hazeExtra = ev.blur == -4 && extraCopyOrder && ev.order == extraCopyOrder && hazeFrom != 2;
+                if (!((ev.blur >= 0 && !blurApart) || water || haze || hazeExtra))
                     continue;
                 // Effects at the same layer read the same picture (the draws
                 // before that layer): drawn again once for all of them
@@ -8787,8 +9979,22 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 if (haze)
                 {
                     if (hazeFrom == 0)
-                        small(hazeSmall);
+                        if (plainHaze)
+                            copy(pre, hazeSmall);
+                        else
+                            small(hazeSmall);
                     hazeSourceTexture = hazeFrom == 0 ? hazeSmall.texture : pre.texture;
+                }
+                if (hazeExtra)
+                {
+                    if (hazeFrom == 0)
+                    {
+                        if (!hazeSmall2.texture)
+                            makeTarget(hazeSmall2, 256, 256, false);
+                        copy(pre, hazeSmall2);
+                    }
+                    hazeExtraTexture = hazeFrom == 0 ? hazeSmall2.texture : pre.texture;
+                    hazeExtraOrder = extraCopyOrder;
                 }
             }
         }
@@ -8800,10 +10006,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                    (hazeWithBlur && ev.blur == -4 && screenCopyOrder && ev.order == screenCopyOrder && !(haveRefraction && ev.order == 9u)); // made by the blur at its layer (doBlurApart)
         };
 #if defined(PS2X_NATIVE_VITA)
-        // Round 87 (glShmask87): the shadows' event followed (after the glow
+        // Round 87 (glShmask87, deleted in F1; round 94's fx94 keeps the fuse): the shadows' event followed (after the glow
         // layer at its own layer, hoisted) by the water's copy at 9, made from
         // the picture itself, and nothing drawn into the picture between.
-        if (softShadows && fewScenes && (native_renderer::tuning().glShmask87 || (fx94On && shadowBlurRounds == 1)))
+        if (softShadows && fewScenes && (fx94On && shadowBlurRounds == 1))
         {
             const native_renderer::Tuning &tu = native_renderer::tuning();
             const int haze = static_cast<int>(tu.hazeSource + 0.5f), water = static_cast<int>(tu.waterSource + 0.5f);
@@ -8831,16 +10037,93 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             }
         }
 #endif
+        // Round GP2: a layer of particles into ptclHalf (cleared to colour 0,
+        // nothing of the picture covered: alpha 0), tested against
+        // the picture's depth so far (pass() takes it up as a texture: stored
+        // by the picture's scene that ends here, keepDepth 3), then laid over
+        // the picture (bilinear, colour + picture x (1 - alpha)); the picture's
+        // alpha kept (the bloom's mask may live there).
+        auto doPtclHalf = [&](uint32_t layer)
+        {
+#if defined(PS2X_NATIVE_VITA)
+            const uint32_t hw = std::max(w / 2u, 1u), hh = std::max(h / 2u, 1u);
+            if (!ptclHalf.fbo || ptclHalf.width != hw || ptclHalf.height != hh)
+            {
+                makeTarget(ptclHalf, hw, hh, false);
+                boundFbo = ~0u;
+            }
+            // Cleared by a quad of its own (glClear's left the last frame's
+            // particles in it in Vita3K: they piled up frame after frame), then
+            // the layer drawn on it as loaded (no clear, no background).
+            {
+                const float nothing[4] = {5.0f, 0, 0, 0};
+                quad(ptclHalf, 29, QuadBlend::None, nothing);
+            }
+            if (gp2Debug() == 9)
+            {
+                pass(color, false, layer, layer + 1u, true);
+                return;
+            }
+            pass(ptclHalf, false, layer, layer + 1u, true);
+            if (gp2Debug() == 3)
+                return;
+            bindTexture(0, ptclHalf.texture);
+            const float show[4] = {gp2Debug() == 6 ? 1.0f : gp2Debug() == 7 ? 2.0f : 0.0f, 0, 0, 0};
+            quad(color, 29, show[0] > 0.0f ? QuadBlend::None : QuadBlend::Premul, show);
+            if (gp2Debug() == 8) // the frames drawn this way marked: a black 16 x 16 square at the picture's top-left corner
+            {
+                const float black[4] = {5.0f, 0, 0, 0};
+                glEnable(GL_SCISSOR_TEST);
+                glScissor(8, static_cast<GLint>(color.height) - 24, 16, 16);
+                quad(color, 29, QuadBlend::None, black);
+                glDisable(GL_SCISSOR_TEST);
+            }
+#else
+            (void)layer;
+#endif
+        };
         size_t lastRun = events.size();
         for (size_t i = 0; i < events.size(); ++i)
             if (!eventSkipped(events[i]))
                 lastRun = i;
+        gx2StoreArmed = false;
+#if defined(PS2X_NATIVE_VITA)
+        // Round GX2 (Tuning gx2Last / gx2Store): the frame's last event is the bloom (the Vita's, mask and add in
+        // this frame): the scene its add begins is the picture's last. gx2Last: it loads no depth / stencil when no
+        // draw from the bloom's layer on needs them (GX1's test for gx1Depth, whose setting came after that scene had
+        // begun with finalKeep's load). gx2Store: then, when the event run just before it is the shadows' (their
+        // darkening on the picture begins the scene the bloom's mask is drawn in, nothing else binds the picture in
+        // between: no event, no deferred resolve, no split), that scene stores nothing either.
+        if (fewScenes && bloomSameFrame && lastRun < events.size() && events[lastRun].blur == -8 && native_renderer::tuning().gx2Last && !gpu86::split())
+        {
+            bool needed = false;
+            for (const Draw &d : draws)
+                if (d.state.order >= events[lastRun].order && (!(d.state.screen || d.state.background) || d.state.screenDepthTest || d.state.shadowVolume))
+                {
+                    needed = true;
+                    break;
+                }
+            if (needed)
+                ++gx2Stats.lastNeeded;
+            gx2LastFree = !needed;
+            if (gx2LastFree && native_renderer::tuning().gx2Store)
+            {
+                size_t prev = events.size();
+                for (size_t i = 0; i < lastRun; ++i)
+                    if (!eventSkipped(events[i]))
+                        prev = i;
+                if (prev < lastRun && events[prev].blur == -3 && events[prev].order <= events[lastRun].order)
+                    gx2StoreAt = prev;
+            }
+        }
+#endif
         for (size_t ei = 0; ei < events.size(); ++ei)
         {
             const Event &ev = events[ei];
             if (eventSkipped(ev))
                 continue;
             lastEvent = ei == lastRun;
+            gx2StoreNow = ei == gx2StoreAt;
 #if defined(PS2X_NATIVE_VITA)
             // Round 73: the glow layer at the shadows' layer (the shadows' event comes first there).
             hoistGlow = fewScenes && native_renderer::tuning().glGlowHoist && ev.blur == -3 && ei + 1u < events.size() && events[ei + 1u].blur == -2 && events[ei + 1u].order == ev.order &&
@@ -8851,7 +10134,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             // pass begins takes the setting at its start: back to "both" as
             // soon as the first one is open (an effect's quads on the picture
             // begin the next one).
-            keepDepth(color, loaded ? 3 : 2);
+            keepDepth(color, gx2StoreArmed ? (loaded ? 1 : 0) : loaded ? 3 : 2); // (round GX2: in gx2Store's window nothing is stored)
             // Round 94 (fx94): no draw between the last effect and this one
             // and nothing waiting for the picture: not bound (a bind with no
             // draw is a scene of its own; the effect's quads bind what they draw on).
@@ -8865,10 +10148,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 ++r94Stats.emptyPass;
             else
                 pass(color, false, from, ev.order, loaded);
-            keepDepth(color, 3);
+            keepDepth(color, gx2StoreArmed ? 1 : 3);
             loaded = true;
             from = ev.order;
             spike.event = ev.blur;
+            R1_SCOPE(ev.blur == -8 ? 8 : ev.blur == -6 ? 9 : ev.blur == -5 ? 10 : ev.blur == -4 ? 11 : ev.blur == -3 ? 12 : ev.blur == -2 ? 13 : ev.blur == -9 ? 14 : ev.blur < 0 ? 15 : 17);
             if (ev.blur == -8)
                 bloomMask();
             else if (ev.blur == -6)
@@ -8876,13 +10160,18 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             else if (ev.blur == -5)
                 doDof();
             else if (ev.blur == -4)
-                doRefraction();
+                doRefraction(!(haveRefraction && ev.order == 9u));
             else if (ev.blur == -3)
                 doShadow();
             else if (ev.blur == -2)
             {
                 doGlow();
                 from = glow.order + 1u; // drawn apart
+            }
+            else if (ev.blur == -9)
+            {
+                doPtclHalf(ev.order);
+                from = ev.order; // the layer's big particles drawn apart; its small ones (particleFine) next, in the picture
             }
             else if (ev.blur < 0)
                 doBloom();
@@ -8891,7 +10180,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 if (!doBlurApart(blurs[static_cast<size_t>(ev.blur)], hazeWithBlur))
                 {
                     if (hazeWithBlur && !hazeDone) // (the depth could not be shared: the copies as the console made them)
-                        doRefraction();
+                        doRefraction(true);
                     doBlur(blurs[static_cast<size_t>(ev.blur)], nullptr);
                 }
                 hazeDone = true;
@@ -8900,8 +10189,30 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             else
                 doBlur(blurs[static_cast<size_t>(ev.blur)], ev.prefix >= 0 ? &prefix[ev.prefix] : nullptr);
         }
+        R1_ENTER(16);
         // The last one: nothing reads its depth after it (the next frame clears).
-        keepDepth(color, loaded ? 1 : 0);
+        // Round GX1 (Tuning gx1Depth): nor before, when every draw left for it is a screen-space or background
+        // draw without the depth test (the full-screen overlays after the bloom: the depth test off, no stencil):
+        // the picture's depth / stencil (1.1 MB at 512 x 448) not loaded either.
+        int lastKeep = loaded ? 1 : 0;
+        if (loaded && native_renderer::tuning().gx1Depth)
+        {
+            bool needed = false;
+            for (const Draw &d : draws)
+                if (d.state.order >= from && (!(d.state.screen || d.state.background) || d.state.screenDepthTest || d.state.shadowVolume))
+                {
+                    needed = true;
+                    break;
+                }
+            if (needed)
+                ++gx1Stats.depthNeeded;
+            else
+            {
+                lastKeep = 0;
+                ++gx1Stats.noDepth;
+            }
+        }
+        keepDepth(color, lastKeep);
         pass(color, false, from, ~0u, loaded);
         const bool bloomAdd = keepAlpha;
         keepAlpha = false;
@@ -8926,6 +10237,29 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 quad(color, 0, QuadBlend::None);
             }
         }
+        // SOTC_WATER_AB_MARK=1 (debugging, round W1, with SOTC_WATER_AB, or round
+        // W2's SOTC_WATER2_AB): a frame with the older picture gets a magenta
+        // 16 x 16 square at its top-left corner, for window shots of one run
+        // sorted into old / new frames.
+        {
+            static const bool abMark = ps2_diag::env("SOTC_WATER_AB_MARK") != nullptr;
+            if (abMark && haveMirror && mirrorRead && (!mirrorRead15 || water1Frame))
+            {
+                static GLuint markTexture = 0;
+                if (!markTexture)
+                {
+                    const uint8_t magenta[4] = {255, 0, 255, 255};
+                    glActiveTexture(GL_TEXTURE0);
+                    markTexture = newTexture(1, 1, false);
+                    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, magenta);
+                }
+                bindTexture(0, markTexture);
+                glEnable(GL_SCISSOR_TEST);
+                glScissor(8, static_cast<GLint>(color.height) - 24, 16, 16);
+                quad(color, 0, QuadBlend::None);
+                glDisable(GL_SCISSOR_TEST);
+            }
+        }
         // Round 45 (Tuning glFewCopies, the Vita): the host's copy below is the
         // last frame shown; without such a host (the Mac's read-back) a copy of its own.
 #if defined(PS2X_NATIVE_VITA)
@@ -8943,13 +10277,13 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // SOTC_GL_SHOT_DIR (the Vita: ux0:data/celosia/shots), for pictures of
         // the Vita build (the console: Vita3K never writes its render targets
         // back to the guest's memory, so there they come out black).
-        static const uint64_t shotEvery = std::getenv("SOTC_GL_SHOTS") ? std::strtoull(std::getenv("SOTC_GL_SHOTS"), nullptr, 10) : 0u;
+        static const uint64_t shotEvery = ps2_diag::env("SOTC_GL_SHOTS") ? std::strtoull(ps2_diag::env("SOTC_GL_SHOTS"), nullptr, 10) : 0u;
         if (shotEvery && arenaFrame % shotEvery == 0u)
         {
 #if defined(PS2X_NATIVE_VITA)
-            static const std::string dir = std::getenv("SOTC_GL_SHOT_DIR") ? std::getenv("SOTC_GL_SHOT_DIR") : "ux0:data/celosia/shots";
+            static const std::string dir = ps2_diag::env("SOTC_GL_SHOT_DIR") ? ps2_diag::env("SOTC_GL_SHOT_DIR") : "ux0:data/celosia/shots";
 #else
-            static const std::string dir = std::getenv("SOTC_GL_SHOT_DIR") ? std::getenv("SOTC_GL_SHOT_DIR") : "shots";
+            static const std::string dir = ps2_diag::env("SOTC_GL_SHOT_DIR") ? ps2_diag::env("SOTC_GL_SHOT_DIR") : "shots";
 #endif
             std::vector<uint8_t> px(static_cast<size_t>(w) * h * 4u);
             glFinish(); // (vitaGL reads the target's memory: the GPU done with it first)
@@ -9059,7 +10393,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         {
             const auto mb = [](const char *name, double fallback)
             {
-                const char *v = std::getenv(name);
+                const char *v = ps2_diag::env(name);
                 return static_cast<uint64_t>((v ? std::atof(v) : fallback) * 1048576.0);
             };
 #if defined(PS2X_NATIVE_VITA)
@@ -9126,11 +10460,58 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 m_knownMeshes.insert(id);
             flushIfLarge();
         }
+        // Round WV1: handed to the render thread with the frame (endFrame's hand-over); known from now on.
+        std::vector<native_renderer::ShapePackage> m_shapesNew;
+        std::vector<uint64_t> m_shapesGone, m_texturesGone;
+        std::vector<Renderer::Upload> m_texturesNew;
+        void keepTexture(uint64_t key, uint32_t width, uint32_t height, std::vector<uint8_t> &&rgba, uint32_t levels) override
+        {
+            Renderer::Upload u;
+            u.kind = Renderer::Upload::TextureKind;
+            u.id = key;
+            u.width = width;
+            u.height = height;
+            u.levels = levels;
+            u.bytes = std::move(rgba);
+            m_texturesNew.push_back(std::move(u));
+            m_knownTextures.insert(key);
+        }
+        void dropTextures(const std::vector<uint64_t> &keys) override
+        {
+            for (const uint64_t key : keys)
+                m_knownTextures.erase(key);
+            m_texturesGone.insert(m_texturesGone.end(), keys.begin(), keys.end());
+        }
+        void shapesHandOver() // (the render thread waits)
+        {
+            for (native_renderer::ShapePackage &k : m_shapesNew)
+                r->shapesNew.push_back(std::move(k));
+            r->shapesGone.insert(r->shapesGone.end(), m_shapesGone.begin(), m_shapesGone.end());
+            m_shapesNew.clear();
+            m_shapesGone.clear();
+            for (Renderer::Upload &u : m_texturesNew)
+                r->texturesNew.push_back(std::move(u));
+            m_texturesNew.clear();
+            r->texturesGone.insert(r->texturesGone.end(), m_texturesGone.begin(), m_texturesGone.end());
+            m_texturesGone.clear();
+        }
+        void uploadShapes(native_renderer::ShapePackage &&package) override
+        {
+            for (const native_renderer::ShapePiece &p : package.pieces)
+                m_knownMeshes.insert(p.id);
+            m_shapesNew.push_back(std::move(package));
+        }
+        void dropShapes(const std::vector<uint64_t> &ids) override
+        {
+            for (const uint64_t id : ids)
+                m_knownMeshes.erase(id);
+            m_shapesGone.insert(m_shapesGone.end(), ids.begin(), ids.end());
+        }
         // SOTC_GL_UNINDEX=1 (testing, round 65e): the indexed per-frame meshes
         // written out as triangle lists in the frame's arena.
         static bool unindexFrameMeshes()
         {
-            static const bool on = std::getenv("SOTC_GL_UNINDEX") && std::atoi(std::getenv("SOTC_GL_UNINDEX")) != 0;
+            static const bool on = ps2_diag::env("SOTC_GL_UNINDEX") && std::atoi(ps2_diag::env("SOTC_GL_UNINDEX")) != 0;
             return on;
         }
         std::vector<native_renderer::Vertex> m_unindexScratch;
@@ -9263,8 +10644,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         {
             const bool timed = native_renderer::tuning().frameTiming();
             const uint64_t start = timed ? native_renderer::nowUs() : 0u;
+            z4br::Part z4Lock(z4br::kHoLock); // round Z4
             std::unique_lock<std::mutex> lock(m_mutex);
             waitData(lock);
+            z4Lock.close();
+            z4br::Part z4Swap(z4br::kHoSwap);
             // The render thread waits: what it holds changes hands. What the
             // last frame drawn cost goes into this frame's counters.
             if (timed)
@@ -9280,12 +10664,21 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 c.renderPassUs += r->stats.passUs;
                 c.renderCallUs += r->stats.callUs;
                 c.renderCalls += static_cast<uint32_t>(r->stats.calls);
-                c.renderRunCopies += r->stats.runCopies;
-                c.renderRunScans += r->stats.runScans;
                 c.targets += r->stats.targets;
                 c.scenes += r->stats.scenes;
                 c.depthKB += r->stats.depthKB;
                 c.vertices += r->stats.vertices;
+                c.shapePackages += r->stats.shapePackages;
+                c.shapeLate += r->stats.shapeLate;
+                c.textureLate += r->stats.textureLate;
+                c.shapeDraws += r->stats.shapeDraws;
+                c.shapeJoinKB += r->stats.shapeJoinIndices * 2u / 1024u;
+                c.shapeBytes += r->stats.shapeBytes;
+                c.shapeUs += r->stats.shapeUs;
+                c.shapeTriangles += r->stats.shapeTriangles;
+                c.keptTextures += r->stats.keptTextures;
+                c.keptTextureBytes += r->stats.keptTextureBytes;
+                c.pictureAgeUs = std::max(c.pictureAgeUs, r->stats.pictureAgeUs);
             }
             r->stats = {};
             // SOTC_GL_FREEZE=n[,d] (round 73, debugging): from the n-th frame
@@ -9297,21 +10690,25 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             static const std::pair<uint64_t, uint64_t> freezeAt = []
             {
                 unsigned long long n = 0, d = 1;
-                if (const char *e = std::getenv("SOTC_GL_FREEZE"))
+                if (const char *e = ps2_diag::env("SOTC_GL_FREEZE"))
                     std::sscanf(e, "%llu,%llu", &n, &d);
                 return std::pair<uint64_t, uint64_t>(n, d);
             }();
             ++m_handOvers;
-            if (freezeAt.first && !m_frozen && m_handOvers >= freezeAt.first && m_rec.draws.size() >= freezeAt.second && !m_rec.hold)
+            // SOTC_GL_FREEZE_BLUR=1 (round GX2, debugging): the frozen frame one with a screen blur (its q13 path).
+            static const bool freezeBlur = ps2_diag::env("SOTC_GL_FREEZE_BLUR") && std::atoi(ps2_diag::env("SOTC_GL_FREEZE_BLUR")) != 0;
+            if (freezeAt.first && !m_frozen && m_handOvers >= freezeAt.first && m_rec.draws.size() >= freezeAt.second && (!freezeBlur || !m_rec.blurs.empty()))
             {
                 m_frozen = true;
                 std::fprintf(stderr, "[gl:freeze] hand-over %llu: this frame (%u draws) drawn from now on\n", (unsigned long long)m_handOvers, static_cast<unsigned>(m_rec.draws.size()));
             }
             else if (m_frozen)
             {
+                // Round GX3: the frozen frame drawn at the size asked now (the A/B's gx3res flips the resolution).
+                m_width = width;
+                m_height = height;
                 r->uploads.swap(m_rec.uploads);
-                r->hold = false;
-                m_rec.hold = false;
+                shapesHandOver(); // round WV1
                 clearFrame();
                 m_rec.uploads.clear();
                 m_queued = true;
@@ -9328,25 +10725,29 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             std::swap(r->palettes, m_rec.palettes);
             std::swap(r->blurs, m_rec.blurs);
             r->uploads.swap(m_rec.uploads); // the render thread left its list empty
+            shapesHandOver(); // round WV1
             r->frameMeshes.swap(m_rec.frameMeshes);
             r->fog = m_rec.fog;
             r->bloom = m_rec.bloom;
             r->bloomGameFrame = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
             r->glow = m_rec.glow;
             r->dof = m_rec.dof;
-            r->hold = m_rec.hold;
-            m_rec.hold = false;
             clearFrame();
             m_rec.uploads.clear();
             m_uploadPeak = std::max(m_uploadPeak, m_frameUploadBytes + m_recUploadBytes);
             m_frameUploadBytes = m_recUploadBytes = 0;
+            z4Swap.close();
+            z4br::Part z4Evict(z4br::kHoEvict);
             evictKept();
             trimRecording();
             if (m_memLog && native_renderer::nowUs() >= m_nextMemLog)
             {
                 m_nextMemLog = native_renderer::nowUs() + 5000000u;
+                const z4br::Part z4Log(z4br::kEvLog); // round Z4
                 logMemory();
             }
+            z4Evict.close();
+            const z4br::Part z4Notify(z4br::kHoNotify);
             m_width = width;
             m_height = height;
             m_paceSeq = native_renderer::g_paceSeq.load(std::memory_order_relaxed); // round 110
@@ -9371,7 +10772,58 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             waitIdle(lock);
         }
         bool timesItself() override { return true; }
-        void holdFrame() override { m_rec.hold = true; }
+        // Round LD1 (debug): SOTC_PIC_LOG=<ms>: how long the screen showed nothing new: every stretch over <ms> between two
+        // different pictures (one drawn from the same data as the one before
+        // counts as no new picture; since WV1 nothing holds a picture, so 'held' is always 0).
+        template <class R>
+        static void picAge(R &r)
+        {
+            static const uint64_t limitUs = ps2_diag::env("SOTC_PIC_LOG") ? std::strtoull(ps2_diag::env("SOTC_PIC_LOG"), nullptr, 10) * 1000u : 0u;
+            if (!limitUs)
+                return;
+            static uint64_t lastHash = 0, newAt = 0, same = 0, frame0 = 0, total = 0, longest = 0, n = 0;
+            const uint64_t now = native_renderer::nowUs();
+            uint64_t h = 1469598103934665603ull;
+            const auto add = [&h](const void *p, size_t bytes, size_t step)
+            {
+                const unsigned char *c = static_cast<const unsigned char *>(p);
+                for (size_t i = 0; i + 8u <= bytes; i += step)
+                {
+                    uint64_t v;
+                    std::memcpy(&v, c + i, 8);
+                    h = (h ^ v) * 1099511628211ull;
+                }
+            };
+            {
+                const size_t drawBytes = r.draws.size() * sizeof(r.draws[0]), arenaBytes = r.arena.size() * sizeof(*r.arena.data()), palBytes = r.palettes.size() * sizeof(r.palettes[0]);
+                if (drawBytes)
+                    add(r.draws.data(), drawBytes, 24);
+                if (arenaBytes)
+                    add(r.arena.data(), arenaBytes, 40);
+                if (palBytes)
+                    add(r.palettes.data(), palBytes, 40);
+                add(&drawBytes, 8, 8);
+            }
+            if (newAt && h == lastHash)
+            {
+                ++same;
+                return;
+            }
+            const uint64_t gap = newAt ? now - newAt : 0u;
+            if (gap > limitUs)
+            {
+                ++n;
+                total += gap;
+                longest = std::max(longest, gap);
+                std::fprintf(stderr, "[pic] t %.1f s: nothing new for %.0f ms (game frames %llu -> %llu; held 0, drawn the same %llu); %llu such, %.1f s in all, longest %.0f ms\n",
+                             now / 1e6, gap / 1000.0, (unsigned long long)frame0, (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed),
+                             (unsigned long long)same, (unsigned long long)n, total / 1e6, longest / 1000.0);
+            }
+            lastHash = h;
+            newAt = now;
+            frame0 = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+            same = 0;
+        }
         bool latestFrame(std::vector<uint8_t> &rgba, uint32_t &width, uint32_t &height) override
         {
             std::lock_guard<std::mutex> lock(r->outputMutex);
@@ -9393,7 +10845,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         };
         static bool noArena()
         {
-            static const bool on = std::getenv("SOTC_GL_NOARENA") != nullptr; // debugging: one buffer per mesh
+            static const bool on = ps2_diag::env("SOTC_GL_NOARENA") != nullptr; // debugging: one buffer per mesh
             return on;
         }
 
@@ -9411,7 +10863,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             native_renderer::Bloom bloom;
             native_renderer::GlowComposite glow;
             native_renderer::DepthOfField dof;
-            bool hold = false;
             std::vector<Renderer::Upload> uploads; // kept until handed over (uploads come between frames too)
             std::vector<Renderer::FrameMesh> frameMeshes;
         };
@@ -9471,7 +10922,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // (before the next frame's draws), and the copies go. The game thread
         // goes on (it used to wait for the frame being drawn, then for the
         // uploads); it waits only while 4 x m_flushBytes are still on that
-        // list. SOTC_GL_FLUSH_WAIT=1: the earlier way.
+        // list.
         void flushIfLarge()
         {
             if (m_recUploadBytes >= m_flushBytes)
@@ -9480,21 +10931,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         void flushUploads()
         {
             std::unique_lock<std::mutex> lock(m_mutex);
-            static const bool waitOld = std::getenv("SOTC_GL_FLUSH_WAIT") != nullptr;
-            if (waitOld)
-            {
-                waitIdle(lock);
-                // The render thread is idle: the frame handed over is drawn, its
-                // upload list empty.
-                r->uploads.swap(m_rec.uploads);
-                m_rec.uploads.clear();
-                m_uploadsOnly = true;
-                m_queued = true;
-                m_work.notify_one();
-                wake105();
-                waitIdle(lock);
-            }
-            else
             {
                 while (m_sideBytes > 4u * m_flushBytes)
                     m_idle.wait_for(lock, kRecheck);
@@ -9550,59 +10986,86 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // pools; "in heap": vitaGL had to put them in the newlib heap). Host:
         // uploads waiting (the most one frame queued), the frame arenas and
         // draw lists (both frames), the hooks' skinned packets (bind poses).
-        void logMemory()
+        // Round Z4: logMemory split in three: the game thread's own numbers (a snapshot taken at the hand-over, the heap
+        // reading among them: it is state, the pressure test reads it), the walks over the render thread's maps (the
+        // working set, the mesh pools: numbers for the line only) and the print. SOTC_Z4=1 (native_renderer::g_z4Mem):
+        // the walks and the print on the render thread at its pick-up of the frame handed over, before anything of it
+        // changes (the same maps the game thread would have walked); the game thread keeps the snapshot and the heap
+        // reading at the same place.
+        struct MemSnap
         {
+            bool asked = false;
+            uint64_t heap = 0, cacheBudget = 0, uploadPeak = 0, skinnedPackets = 0, evictedBudgetBytes = 0, evictedPressureBytes = 0;
+            uint64_t recArenaBytes = 0, recDrawCap = 0, recPaletteCap = 0, vglPoolFree = 0, poolLowPasses = 0;
+            uint32_t flushes = 0, evictedAged = 0, evictedBudget = 0, evictedPressure = 0, pressureSpared = 0, skipped = 0;
+        };
+        struct MemWalk
+        {
+            uint32_t kept = 0, blocks = 0; // (blocks: the shapes' packages, round WV1)
+            uint64_t recentBytes = 0;
+        };
+        MemSnap m_z4Ask; // under m_mutex: the snapshot handed to the render thread (asked: a line wanted)
+        MemSnap memSnap()
+        {
+            MemSnap S;
+            S.asked = true;
+            S.heap = m_heap;
+            S.cacheBudget = m_cacheBudget;
+            S.uploadPeak = m_uploadPeak;
+            S.skinnedPackets = native_renderer::frontendMemory();
+            S.evictedBudgetBytes = m_evictedBudgetBytes;
+            S.evictedPressureBytes = m_evictedPressureBytes;
+            S.recArenaBytes = m_rec.arena.bytes() + m_rec.indexArena.bytes();
+            S.recDrawCap = m_rec.draws.capacity();
+            S.recPaletteCap = m_rec.palettes.capacity();
+            S.vglPoolFree = m_poolFree;
+            S.poolLowPasses = m_poolLowPasses;
+            S.flushes = m_flushes;
+            S.evictedAged = m_evictedAged;
+            S.evictedBudget = m_evictedBudget;
+            S.evictedPressure = m_evictedPressure;
+            S.pressureSpared = m_pressureSpared;
+            S.skipped = m_skipped;
+            return S;
+        }
+        // The walks: the render thread's maps (r), as they are at the hand-over (the render thread waiting) or at its
+        // pick-up of that frame (before ++arenaFrame and the uploads).
+        MemWalk memWalk() const
+        {
+            MemWalk W;
             // The working set: drawn in the last 120 frames (what a budget
             // could not evict).
             const uint64_t recent = r->arenaFrame > 120u ? r->arenaFrame - 120u : 0u;
-            uint32_t kept = 0;
-            uint64_t recentBytes = 0;
             r->meshes.forEach([&](uint64_t, const Mesh &m)
             {
                 if (!m.dynamic)
                 {
-                    ++kept;
-                    recentBytes += m.used >= recent ? m.bytes : 0u;
+                    ++W.kept;
+                    W.recentBytes += m.used >= recent ? m.bytes : 0u;
                 }
             });
-            r->textures.forEach([&](uint64_t, const Texture &t) { recentBytes += t.used >= recent ? t.bytes : 0u; });
-            const uint64_t skinnedPackets = native_renderer::frontendMemory();
+            r->textures.forEach([&](uint64_t, const Texture &t) { W.recentBytes += t.used >= recent ? t.bytes : 0u; });
+            for (const Renderer::ShapeBlock &b : r->shapeBlocks)
+                W.blocks += b.vertexBuffer ? 1u : 0u;
+            return W;
+        }
+        void memPrint(const MemSnap &S, const MemWalk &W)
+        {
             const double MB = 1048576.0;
-            const uint64_t arenas = r->arena.bytes() + r->indexArena.bytes() + m_rec.arena.bytes() + m_rec.indexArena.bytes();
-            const uint64_t lists = (r->draws.capacity() + m_rec.draws.capacity()) * sizeof(Draw) + (r->palettes.capacity() + m_rec.palettes.capacity()) * sizeof(float);
-            m_heap = heapUsed();
-            // Round 34: the mesh pools themselves (each 2.3 MB of vitaGL
-            // memory however little of it the meshes use; a pool goes only
-            // when empty): their number, size, room free, largest free range,
-            // ranges let go but not yet reusable; and the merged runs' copies.
-            uint32_t pools = 0;
-            uint64_t poolFree = 0, poolLargest = 0, poolPending = 0;
-            for (const Renderer::Pool &pool : r->pools)
-                if (pool.buffer)
-                {
-                    ++pools;
-                    for (const auto &f : pool.free)
-                    {
-                        poolFree += f.second;
-                        poolLargest = std::max<uint64_t>(poolLargest, f.second);
-                    }
-                }
-            for (const Renderer::PoolRange &pr : r->poolPending)
-                poolPending += pr.count;
-            const double vb = static_cast<double>(sizeof(native_renderer::Vertex));
+            const uint64_t arenas = r->arena.bytes() + r->indexArena.bytes() + S.recArenaBytes;
+            const uint64_t lists = (r->draws.capacity() + S.recDrawCap) * sizeof(Draw) + (r->palettes.capacity() + S.recPaletteCap) * sizeof(float);
             std::fprintf(stderr,
                          "[gl:mem] t=%.0f heap %.1f MB | textures %u %.1f MB (in heap %.1f) | meshes %u %.1f MB (skinned %.1f) | drawn in 120 frames %.1f MB, budget %.0f MB | "
                          "uploads peak %.1f MB a frame, flushes %u | arenas %.1f MB, draw lists %.1f MB | hooks' skinned packets %.1f MB | "
                          "evicted aged %u, budget %u (%.1f MB), pressure %u (%.1f MB), kept in pools %u | skipped %u | "
-                         "mesh pools %u (%.1f MB, free %.1f MB, largest free %.0f KB, let go %.1f MB; emptied %llu, %.1f MB moved), run copies %.1f MB | "
+                         "shapes %.1f MB in %u packages, waiting %u | "
                          "vgl pools free %.1f MB, low-room passes %llu\n",
-                         (native_renderer::nowUs() - m_startUs) / 1e6, m_heap / MB, static_cast<unsigned>(r->textures.size()), r->textureBytes / MB,
-                         r->textureHeapBytes / MB, kept, r->meshBytes / MB, r->skinnedBytes / MB, recentBytes / MB, m_cacheBudget == ~0ull ? 0.0 : m_cacheBudget / MB,
-                         m_uploadPeak / MB, m_flushes, arenas / MB, lists / MB, skinnedPackets / MB, m_evictedAged, m_evictedBudget,
-                         m_evictedBudgetBytes / MB, m_evictedPressure, m_evictedPressureBytes / MB, m_pressureSpared, m_skipped, pools,
-                         pools * static_cast<double>(Renderer::kPoolVertices) * vb / MB, poolFree * vb / MB, poolLargest * vb / 1024.0, poolPending * vb / MB,
-                         static_cast<unsigned long long>(r->poolsEmptied), r->poolMoved * vb / MB, r->runVertices * vb / MB, m_poolFree / MB,
-                         static_cast<unsigned long long>(m_poolLowPasses));
+                         (native_renderer::nowUs() - m_startUs) / 1e6, S.heap / MB, static_cast<unsigned>(r->textures.size()), r->textureBytes / MB,
+                         r->textureHeapBytes / MB, W.kept, r->meshBytes / MB, r->skinnedBytes / MB, W.recentBytes / MB, S.cacheBudget == ~0ull ? 0.0 : S.cacheBudget / MB,
+                         S.uploadPeak / MB, S.flushes, arenas / MB, lists / MB, S.skinnedPackets / MB, S.evictedAged, S.evictedBudget,
+                         S.evictedBudgetBytes / MB, S.evictedPressure, S.evictedPressureBytes / MB, S.pressureSpared, S.skipped, r->shapeBytes / MB, W.blocks,
+                         static_cast<unsigned>(r->shapeOrder.size()), S.vglPoolFree / MB,
+                         static_cast<unsigned long long>(S.poolLowPasses));
 #if defined(PS2X_NATIVE_VITA)
             {
                 // Round 65c: vitaGL's uniform circular pool, a frame's share
@@ -9626,6 +11089,19 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 m_unifHazards = hazards, m_unifGrows = grows, m_unifWaits = waits, m_unifWaitUs = waitUs, m_unifUnsafe = unsafe;
             }
 #endif
+        }
+        void logMemory()
+        {
+            m_heap = heapUsed();
+            const MemSnap S = memSnap();
+            if (native_renderer::g_z4Mem)
+            {
+                // Round Z4: the walks and the print go to the render thread (its pick-up of this frame).
+                m_z4Ask = S;
+                ++native_renderer::g_z4Stats[2];
+            }
+            else
+                memPrint(S, memWalk());
             m_pressureSpared = 0;
             m_uploadPeak = 0;
             m_flushes = m_evictedAged = m_evictedBudget = m_evictedPressure = m_skipped = 0;
@@ -9670,7 +11146,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         }
         static uint64_t mb(const char *name, double fallback)
         {
-            const char *v = std::getenv(name);
+            const char *v = ps2_diag::env(name);
             return static_cast<uint64_t>((v ? std::atof(v) : fallback) * 1048576.0);
         }
         uint64_t m_poolFree = 0, m_poolLowPasses = 0; // round 34: vitaGL's pools' room, the passes it started ([gl:mem])
@@ -9683,7 +11159,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             const uint64_t nowTime = native_renderer::nowUs();
             m_frameTimes[frame % kFrameTimes] = nowTime;
             if (m_heapHigh && frame % kHeapEvery == 0)
+            {
+                const z4br::Part z4Heap(z4br::kEvHeap); // round Z4
                 m_heap = heapUsed();
+            }
             const bool aging = frame % kEvery == 0 && frame >= kUnused;
             const bool pressure = m_heapHigh && m_heap > m_heapHigh && frame >= m_nextPressure;
             // Round 34 (the Vita, SOTC_GL_POOL_LOW_MB, default 12; 0: off):
@@ -9699,6 +11178,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             static const uint64_t kPoolLow = mb("SOTC_GL_POOL_LOW_MB", 12.0);
             if (kPoolLow && frame % kHeapEvery == 0)
             {
+                const z4br::Part z4Pool(z4br::kEvPool); // round Z4
                 size_t used[VGL_MEM_ALL] = {}, spill = 0, spills = 0, total = 0, peak = 0;
                 vglCeloMemStats(used, &spill, &spills, &total, &peak);
                 uint64_t free = 0;
@@ -9715,6 +11195,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             const bool overBudget = (r->textureBytes + r->meshBytes > m_cacheBudget || poolShort) && frame >= m_nextBudget;
             if (!aging && !pressure && !overBudget)
                 return;
+            const z4br::Part z4Pass(z4br::kEvPass); // round Z4
             // The draws' / uploads' meshes and textures, kept whatever their age (round S9: built later, and only what
             // the pass reads, in its textures-only pass).
             auto buildKeep = [&](bool meshes)
@@ -9765,10 +11246,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             // holes (held terrain, built again at the terrain budget a frame:
             // the console's "walls you can see through", 2026-10-30). A short
             // pool is the budget's job (poolShort above).
-            // SOTC_GL_PRESSURE_POOLFREE=1: round 33's condition.
-            static const bool poolFreeRule = std::getenv("SOTC_GL_PRESSURE_POOLFREE") && std::atoi(std::getenv("SOTC_GL_PRESSURE_POOLFREE")) != 0;
-            heapOnly = pressure && !critical && spareInPools &&
-                       (!poolFreeRule || (vglMemFree(VGL_MEM_VRAM) >= (8u << 20) && vglMemFree(VGL_MEM_RAM) >= (2u << 20)));
+            heapOnly = pressure && !critical && spareInPools;
 #else
             (void)spareInPools;
 #endif
@@ -9784,44 +11262,27 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             // is spared below: not aged, no budget) and only the textures that live in the newlib heap: riding, the heap
             // sits over its high mark and this pass came every 16 frames, walking ~7 600 meshes and every draw's ids
             // into two hash sets for nothing. Here it lists those textures alone (the kept-texture set only when one is
-            // old enough to go); the same evictions. SOTC_S9RT_CHECK=1 also builds the full list and compares the
-            // entries each path would evict.
+            // old enough to go); the same evictions.
             if (s9 && heapOnly && !budgetBefore && !agedBefore)
             {
                 ++native_renderer::g_s9Stats[1];
                 bool any = false;
-                r->textures.forEach([&](uint64_t, const Texture &t) { any |= t.used < oldest && t.inHeap; });
+                if (native_renderer::g_z4Mem && r->textureHeapBytes == 0u)
+                {
+                    // Round Z4: every texture's bytes are > 0 and a texture in the heap adds them to textureHeapBytes
+                    // (uploadTexture; forget takes them away): none in the heap, none can be a candidate.
+                    ++native_renderer::g_z4Stats[0];
+                }
+                else
+                    r->textures.forEach([&](uint64_t, const Texture &t) { any |= t.used < oldest && t.inHeap; });
                 if (any)
                 {
                     buildKeep(false);
                     r->textures.forEach([&](uint64_t id, const Texture &t)
                     {
-                        if (t.used < oldest && t.inHeap && !m_keepTextures.count(id))
+                        if (t.used < oldest && t.inHeap && !(id & native_renderer::kKeptTexture) && !m_keepTextures.count(id))
                             m_candidates.push_back({t.used, id, t.bytes, true});
                     });
-                }
-                if (native_renderer::g_s9Check)
-                {
-                    // The full pass's list, and the entries its loop below would evict (aged / pressed / budget as
-                    // there; here neither aged nor budget can hold): the same set as S9's?
-                    ++native_renderer::g_s9Stats[2];
-                    buildKeep(true);
-                    std::vector<uint64_t> full, mine;
-                    r->meshes.forEach([&](uint64_t id, const Mesh &m)
-                    {
-                        if (!m.dynamic && m.used < oldest && !m_keepMeshes.count(id) && !(heapOnly && !budgetBefore && !(m.used < agedBefore)))
-                            full.push_back(id << 1);
-                    });
-                    r->textures.forEach([&](uint64_t id, const Texture &t)
-                    {
-                        if (t.used < oldest && !m_keepTextures.count(id) && t.used < pressureBefore && t.inHeap)
-                            full.push_back((id << 1) | 1u);
-                    });
-                    for (const Candidate &c : m_candidates)
-                        mine.push_back((c.id << 1) | (c.texture ? 1u : 0u));
-                    std::sort(full.begin(), full.end());
-                    std::sort(mine.begin(), mine.end());
-                    native_renderer::g_s9Stats[3] += full != mine;
                 }
             }
             else
@@ -9833,7 +11294,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             }
             r->meshes.forEach([&](uint64_t id, const Mesh &m)
             {
-                if (!m.dynamic && m.used < oldest && !m_keepMeshes.count(id))
+                if (!m.dynamic && m.shapePool < 0 && m.waiting < 0 && m.used < oldest && !m_keepMeshes.count(id))
                 {
                     // Round 127: a mesh the heap-only pressure pass would spare (not
                     // aged, no budget cut) is counted as spared here, not listed.
@@ -9845,7 +11306,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             });
             r->textures.forEach([&](uint64_t id, const Texture &t)
             {
-                if (t.used < oldest && !m_keepTextures.count(id))
+                if (t.used < oldest && !(id & native_renderer::kKeptTexture) && !m_keepTextures.count(id))
                     m_candidates.push_back({t.used, id, t.bytes, true});
             });
             }
@@ -9907,8 +11368,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         r->deadBuffers.push_back(m->buffer);
                     if (m->indexBuffer)
                         r->deadBuffers.push_back(m->indexBuffer);
-                    if (m->pool >= 0)
-                        r->deadRanges.push_back({m->pool, m->first, m->count, 0});
                     r->forget(*m);
                     r->meshes.erase(c.id);
                     m_knownMeshes.erase(c.id);
@@ -9932,6 +11391,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             ThreadNaming::SetCurrentThreadName("RenderThread");
             // Core 2 on the Vita (native_renderer::threads).
             native_renderer::threads::place(native_renderer::threads::kRender);
+            ps2_hang::iam(ps2_hang::kRender); // round HW1
+            ps2_hang::noteMutex("hand-over", &m_mutex);
+            ps2_hang::mark(ps2_hang::kRender, "builds the renderer");
 #if defined(__vita__)
             {
                 std::lock_guard<std::mutex> lock(m_mutex);
@@ -9951,9 +11413,31 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 return;
             for (;;)
             {
+                ps2_hang::mark(ps2_hang::kRender, "waits for a frame");
                 std::unique_lock<std::mutex> lock(m_mutex);
                 while (!m_queued && m_side.empty())
                 {
+#if defined(PS2X_NATIVE_VITA)
+                    // Round LD1: nothing to draw: the next thing the first frames will need is made now.
+                    if (!r->width || !r->warmLeft.empty())
+                    {
+                        lock.unlock();
+                        {
+                            Lock gl;
+                            const uint64_t t0 = native_renderer::nowUs();
+                            if (!r->width)
+                            {
+                                const float scale = std::clamp(native_renderer::tuning().renderScale, native_renderer::kMinRenderScale, native_renderer::kMaxRenderScale);
+                                r->ensureTargets(static_cast<uint32_t>(512.0f * scale + 0.5f), static_cast<uint32_t>(448.0f * scale + 0.5f));
+                                std::fprintf(stderr, "[native:gl] %u targets' memory in %.1f ms, before the first frame\n", r->warmCount, (native_renderer::nowUs() - t0) / 1000.0);
+                            }
+                            else
+                                r->warmStep();
+                        }
+                        lock.lock();
+                        continue;
+                    }
+#endif
 #if defined(__vita__)
                     // Round 105 (render105): idle on a kernel semaphore that
                     // the hand-overs signal when this side said it sleeps
@@ -9974,6 +11458,17 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #endif
                     m_work.wait_for(lock, kRecheck);
                 }
+                if (m_z4Ask.asked && m_queued)
+                {
+                    // Round Z4: the [gl:mem] line of the frame handed over, before its flushed uploads and its own
+                    // change anything here (the maps as the game thread left them; it waits in waitData while m_queued).
+                    const MemSnap ask = m_z4Ask;
+                    m_z4Ask.asked = false;
+                    lock.unlock();
+                    const MemWalk walk = memWalk();
+                    memPrint(ask, walk);
+                    lock.lock();
+                }
                 // Flushed uploads first (they were asked for before this frame's).
                 if (!m_side.empty())
                 {
@@ -9983,7 +11478,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     m_busy = true;
                     lock.unlock();
                     {
+                        ps2_hang::mark(ps2_hang::kRender, "uploads (flushed): waits for the GL lock");
                         Lock gl;
+                        ps2_hang::mark(ps2_hang::kRender, "uploads (flushed)");
                         r->applyUploadList(m_sideApplying);
                     }
                     lock.lock();
@@ -10000,50 +11497,55 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 m_pickUs = native_renderer::nowUs(); // round 143
                 const uint32_t width = m_width, height = m_height;
                 r->paceSeq = m_paceSeq; // round 110 (read here: a deferred present runs after the next hand-over may begin)
-                const bool uploadsOnly = m_uploadsOnly; // flushUploads (SOTC_GL_FLUSH_WAIT)
-                m_uploadsOnly = false;
                 lock.unlock();
-                if (uploadsOnly)
-                {
-                    Lock gl;
-                    r->applyUploads();
-                }
-                else
                 {
                     const uint64_t lockStart = native_renderer::nowUs();
+                    ps2_hang::mark(ps2_hang::kRender, "waits for the GL lock");
+#if defined(__vita__)
+                    const char *const mainWas = ps2_hang::g_marks[ps2_hang::kMain].site.load(std::memory_order_relaxed); // round LD2: who has it
+                    const char *const gameWas = ps2_hang::g_marks[ps2_hang::kGame].site.load(std::memory_order_relaxed);
+#endif
                     Lock gl;
+                    if (hx1::g_on) // round HX1's census: the render thread's GL-lock waits
+                    {
+                        const uint64_t w = native_renderer::nowUs() - lockStart;
+                        hx1::g_renderGlWaitUs.fetch_add(w, std::memory_order_relaxed);
+                        if (w >= 1000u)
+                            hx1::g_renderGlWaits.fetch_add(1, std::memory_order_relaxed);
+                        uint64_t m = hx1::g_renderGlWaitMaxUs.load(std::memory_order_relaxed);
+                        while (w > m && !hx1::g_renderGlWaitMaxUs.compare_exchange_weak(m, w, std::memory_order_relaxed))
+                        {
+                        }
+                    }
+#if defined(__vita__)
+                    if (const uint64_t waited = native_renderer::nowUs() - lockStart; __builtin_expect(waited > 30000u, 0))
+                        std::fprintf(stderr, "[gllock] picture %llu at %.2f s: the render thread waited %.1f ms for the GL lock; main was at \"%s\", game at \"%s\"\n",
+                                     (unsigned long long)r->arenaFrame, ps2_stats::sinceStart(), waited / 1000.0, mainWas ? mainWas : "?", gameWas ? gameWas : "?");
+#endif
+                    ps2_hang::mark(ps2_hang::kRender, "uploads");
+                    ps2_hang::test(ps2_hang::kRender);
                     const uint64_t start = native_renderer::nowUs(), present = r->stats.presentUs;
                     r->stats.lockUs += start - lockStart;
                     ++r->arenaFrame;
+                    r->shapesTake(); // round WV1
                     r->applyUploads();
                     const uint64_t uploaded = native_renderer::nowUs();
                     r->stats.uploadUs += uploaded - start;
                     if (!native_renderer::tuning().glFat116) // round 116: else kept whole (members)
                         r->expandDraws();
                     r->buildMembers();
+                    r->shapesFrame(); // round WV1
                     // Round 86: the present after the data is given back (below).
                     r->deferPresent = native_renderer::tuning().glPresent86 && native_renderer::tuning().renderThread;
-                    if (!r->hold) // held: the last picture stays on screen
-                    {
-                        // SOTC_GL_SELFCHECK=N (debugging, with bloom and the
-                        // motion trail off: they carry the last frame over):
-                        // every N frames the frame is drawn first with the
-                        // draw merges and lean programs off, then as set, and
-                        // the two pictures compared.
-                        static const int check = std::getenv("SOTC_GL_SELFCHECK") ? std::atoi(std::getenv("SOTC_GL_SELFCHECK")) : 0;
-                        if (check > 0 && r->arenaFrame % static_cast<uint64_t>(check) == 0u)
-                        {
-                            r->deferPresent = false;
-                            r->selfCheck(width, height);
-                        }
-                        else
-                            r->render(width, height);
-                    }
+                    ps2_hang::mark(ps2_hang::kRender, "draws");
+                    r->render(width, height);
+                    picAge(*r); // round LD1 (debug, SOTC_PIC_LOG=<ms>)
+                    ps2_hang::mark(ps2_hang::kRender, "drew; lets old objects go");
                     const uint64_t drawn = native_renderer::nowUs();
                     r->stats.drawUs += (drawn - uploaded) - (r->stats.presentUs - present);
                     if (r->spike.on)
                     {
-                        static const uint64_t limitUs = std::getenv("SOTC_GL_SPIKE_MS") ? std::strtoull(std::getenv("SOTC_GL_SPIKE_MS"), nullptr, 10) * 1000u : 100000u;
+                        static const uint64_t limitUs = ps2_diag::env("SOTC_GL_SPIKE_MS") ? std::strtoull(ps2_diag::env("SOTC_GL_SPIKE_MS"), nullptr, 10) * 1000u : 100000u;
                         const uint64_t drawPart = (drawn - uploaded) - (r->stats.presentUs - present);
                         if (drawPart > limitUs)
                             std::fprintf(stderr,
@@ -10078,7 +11580,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         m_presenting = true;
                         m_idle.notify_all();
                         lock.unlock();
+                        ps2_hang::mark(ps2_hang::kRender, "presents (the window's scene, vglSwapBuffers)");
                         const uint64_t took = r->presentNow();
+                        ps2_hang::mark(ps2_hang::kRender, "presented");
                         lock.lock();
                         r->stats.presentUs += took;
                         ++m_w143.presents; // round 143
@@ -10236,7 +11740,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         bool m_busy = false;   // the render thread drawing
         uint64_t m_handOvers = 0; // round 73 (SOTC_GL_FREEZE)
         bool m_frozen = false;
-        bool m_uploadsOnly = false; // what is handed over is uploads alone (flushUploads, SOTC_GL_FLUSH_WAIT)
         std::vector<Renderer::Upload> m_side, m_sideApplying; // flushed uploads (flushUploads); the render thread's copy while it applies them
         uint64_t m_sideBytes = 0;
         uint32_t m_width = 0, m_height = 0;

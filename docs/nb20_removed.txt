@@ -1,0 +1,15 @@
+# Round NB20's functions without their generated body (docs/decomp_nb20.md), as docs/nb11_removed.txt .. nb19_removed.txt: their slot's
+# hand native (game/overrides) never runs the recompiled code any more, their lifted copies are deleted. tools/co1_reach.py (remade():
+# 'gone'), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x010f13a0 SetLayoutObjAccessSwitch gone
+0x010f2ba8 SetLayoutObjAccessSwitchThisObjOnly gone
+0x01103ae8 manager_sub_01103AE8 gone
+0x01107220 manager_sub_01107220 gone
+0x001b5f28 isysSearchSymbol gone
+0x001cbe70 SearchStrHashKey gone
+0x001cbdb8 MakeStrHashValue gone
+0x001b4760 kernel_sub_001B4760 gone
+0x001c6180 kernel_sub_001C6180 gone
+0x001c6408 kernel_sub_001C6408 gone
+0x001c7110 isysGroupForFirst gone
+0x001c77b8 isysGroupForExit gone

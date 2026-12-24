@@ -20,9 +20,7 @@
 // vouched index runs S2's loop (the same answer). Per call the game thread also compares the table's first, middle and
 // last triangles with the copy.
 //
-// SOTC_S6COLL_CHECK=1: every probe the index answers is also run S2's way from the same state (blocks saved / put back)
-// and compared (outcome, f0's bits, the 0x40-byte work and 0x10-byte crossing blocks); and every triangle S2's loop would
-// visit is looked up in the index's candidates ("missing"). SOTC_S6COLL_LOG=1: counts every 600 frames ([s6coll]) and
+// SOTC_S6COLL_LOG=1: counts every 600 frames ([s6coll]) and
 // each probe's host time by the switch's state ([s6time]).
 #pragma once
 
@@ -55,7 +53,6 @@ namespace s6coll
 
     // the game thread's view
     bool active(const PS2Runtime *runtime); // the switch on this frame, the game thread
-    bool checkOn();
     bool logOn();
     // A vouched index for this mesh (joins the worker's job first); nullptr: S2's loop (and the mesh asked for).
     const Index *find(const uint8_t *rdram, uint32_t t0, int32_t count);
@@ -69,7 +66,6 @@ namespace s6coll
 
     // statistics
     void noteProbe(int kind, bool byIndex, uint32_t visited);
-    void noteCheck(int kind, bool same, uint32_t missing);
     void timed(int kind, int st, uint64_t us);
     std::vector<uint16_t> &scratch();
 }

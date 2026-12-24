@@ -39,9 +39,6 @@
 // Game thread only (the worker's lane runs the original).
 //
 // SOTC_COLL115_LOG=1: counts every 600 frames ("[coll115] ...").
-// SOTC_COLL115_CHECK=1: each ClipCollisionDirectCallBack run the original
-// way and then this way from the same state; the answers compared by caller
-// ("[coll115c] ...": v0, the surface hit, the hit point's distance).
 
 namespace coll115
 {
@@ -61,14 +58,11 @@ namespace coll115
     {
         size_t capBytes = 2u << 20;
         bool log = false;
-        int check = 0;
         Params()
         {
             if (const char *e = std::getenv("SOTC_COLL115_MB"))
                 capBytes = static_cast<size_t>(std::atof(e) * 1048576.0);
             log = ps2_diag::env("SOTC_COLL115_LOG") && std::atoi(ps2_diag::env("SOTC_COLL115_LOG")) != 0;
-            if (const char *e = ps2_diag::env("SOTC_COLL115_CHECK"))
-                check = std::atoi(e);
         }
     };
     inline const Params &params()
@@ -688,9 +682,7 @@ namespace coll115
         int top = 0;
         bool sides = first < 0, high = first > 0;
         uint8_t *const rd = c.g.rdram;
-        // Round 119 (SOTC_WALK119): the second side is pushed only when the segment (as it is at the
-        // push) reaches it: the pop would make the same test with the same values and go on.
-        const bool prune = sotc_decomp::switchOn(sotc_decomp::kWalk119);
+        // (Round F1: round 119's pruned push, walk119 / SOTC_WALK119, deleted.)
         uint64_t nodes = 0;
         struct Count
         {
@@ -711,25 +703,6 @@ namespace coll115
             if (sides)
             {
                 high = Unit ? key(f0) <= key(f1) : f0 <= f1;
-                if (prune)
-                {
-                    // the other side's test (as the pop below would make it)
-                    const float s2 = Unit ? split : split * c.scale;
-                    bool o0, o1;
-                    if constexpr (Unit)
-                    {
-                        const int32_t ks = key(s2), k1 = key(f1), k0 = key(f0);
-                        o0 = !high ? ks <= k1 : k1 <= ks;
-                        o1 = !high ? ks <= k0 : k0 <= ks;
-                    }
-                    else
-                    {
-                        o0 = !high ? s2 <= f1 : f1 <= s2;
-                        o1 = !high ? s2 <= f0 : f0 <= s2;
-                    }
-                    if (!(o0 || o1))
-                        goto noPush;
-                }
                 if (top == kDepth)
                 {
                     // Deeper than the host stack: given back to the original walk from the start when no leaf
@@ -918,151 +891,5 @@ namespace coll115
         g_st.frame = frame;
     }
 
-    // ---- SOTC_COLL115_CHECK: the query both ways ----------------------------
-    struct CheckStat
-    {
-        uint64_t checks = 0, hitDiffer = 0, idDiffer = 0, idTie = 0, both = 0;
-        double maxDist = 0.0, sumDist = 0.0;
-    };
-    inline std::unordered_map<uint32_t, CheckStat> g_check;
-    inline uint64_t g_checkFrame = 0;
-    inline bool g_forceOff = false;
-    inline void checkTick()
-    {
-        const uint64_t frame = sotc_decomp::g_gameFrame;
-        if (frame < g_checkFrame + 600u)
-            return;
-        g_checkFrame = frame;
-        std::fprintf(stderr, "[coll115c] frame %llu:", (unsigned long long)frame);
-        for (auto &e : g_check)
-        {
-            const CheckStat &s = e.second;
-            std::fprintf(stderr, " %08x n %llu hit-differ %llu id-differ %llu (same point %llu) both-hit %llu dist max %.5f mean %.6f;", e.first,
-                         (unsigned long long)s.checks, (unsigned long long)s.hitDiffer, (unsigned long long)s.idDiffer, (unsigned long long)s.idTie,
-                         (unsigned long long)s.both, s.maxDist, s.both ? s.sumDist / static_cast<double>(s.both) : 0.0);
-        }
-        std::fprintf(stderr, "\n");
-    }
-    template <typename Body>
-    void checked(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Body body)
-    {
-        alignas(16) static uint8_t saved[sizeof(R5900Context)];
-        static uint8_t recA[0x50], recSaved[0x50];
-        const uint32_t out = GPR_U32(ctx, 4), ra = GPR_U32(ctx, 31);
-        if (!G::plain(out, 0x50u))
-            return body();
-        std::memcpy(saved, ctx, sizeof(R5900Context));
-        std::memcpy(recSaved, rdram + out, 0x50);
-        g_forceOff = true;
-        body();
-        g_forceOff = false;
-        const uint64_t v0A = GPR_U64(ctx, 2);
-        std::memcpy(recA, rdram + out, 0x50);
-        std::memcpy(ctx, saved, sizeof(R5900Context));
-        std::memcpy(rdram + out, recSaved, 0x50);
-        body();
-        const uint64_t v0B = GPR_U64(ctx, 2);
-        const uint8_t *recB = rdram + out;
-        CheckStat &s = g_check[ra];
-        ++s.checks;
-        if ((v0A != 0u) != (v0B != 0u))
-            ++s.hitDiffer;
-        else if (v0A != 0u)
-        {
-            ++s.both;
-            float pa[3], pb[3];
-            std::memcpy(pa, recA + 0x40, 12);
-            std::memcpy(pb, recB + 0x40, 12);
-            const double dist = std::sqrt((double)(pa[0] - pb[0]) * (pa[0] - pb[0]) + (double)(pa[1] - pb[1]) * (pa[1] - pb[1]) + (double)(pa[2] - pb[2]) * (pa[2] - pb[2]));
-            s.maxDist = std::max(s.maxDist, dist);
-            s.sumDist += dist;
-            if (!A9_MEMEQ(recA, recB, 8))
-            {
-                ++s.idDiffer;
-                if (dist < 1e-3)
-                    ++s.idTie;
-            }
-        }
-        checkTick();
-    }
-    inline bool active(const PS2Runtime *runtime) { return !g_forceOff && on(runtime); }
-
-    // SOTC_COLL115_CHECK=2: each walk the original way (orig) and then this
-    // way from the same result record; compared by site ("[coll115w] ...").
-    inline CheckStat g_walkCheck[2];
-    inline uint64_t g_walkCheckFrame = 0;
-    template <typename Orig>
-    bool walkChecked(const G g, const Seg &s, uint32_t a1, uint32_t a2, uint32_t t0, uint32_t sp, int first, uint64_t &out, int site, Orig orig)
-    {
-        if (params().check != 2 || !G::plain(s.a0, 0x50u))
-            return run(g, s, a1, a2, t0, sp, first, out);
-        uint8_t before[0x50], recA[0x50];
-        std::memcpy(before, g.rdram + s.a0, 0x50);
-        const uint64_t rA = orig();
-        std::memcpy(recA, g.rdram + s.a0, 0x50);
-        std::memcpy(g.rdram + s.a0, before, 0x50);
-        if (!run(g, s, a1, a2, t0, sp, first, out))
-        {
-            std::memcpy(g.rdram + s.a0, recA, 0x50);
-            out = rA;
-            return true;
-        }
-        const uint8_t *recB = g.rdram + s.a0;
-        CheckStat &st = g_walkCheck[site & 1];
-        ++st.checks;
-        {
-            float pa[3], pb[3];
-            std::memcpy(pa, recA + 0x40, 12);
-            std::memcpy(pb, recB + 0x40, 12);
-            const float dd = std::fabs(pa[0] - pb[0]) + std::fabs(pa[1] - pb[1]) + std::fabs(pa[2] - pb[2]);
-            static int shown = 0;
-            if (((rA != 0u) != (out != 0u) || (rA != 0u && (!A9_MEMEQ(recA, recB, 8) || dd > 0.01f))) && shown < 40)
-            {
-                ++shown;
-                float e0[4], e1[4];
-                std::memcpy(e0, g.rdram + (a1 & ~0xFu), 16);
-                std::memcpy(e1, g.rdram + (a2 & ~0xFu), 16);
-                uint32_t ia[2], ib[2];
-                std::memcpy(ia, recA, 8);
-                std::memcpy(ib, recB, 8);
-                std::fprintf(stderr,
-                             "[coll115m] frame %llu site %d first %d tree %08x cls %08x mode %u filters %08x %08x ends (%.3f %.3f %.3f) (%.3f %.3f %.3f) | orig %llu id %08x %08x at (%.3f %.3f %.3f) | new %llu id %08x %08x at (%.3f %.3f %.3f)\n",
-                             (unsigned long long)sotc_decomp::g_gameFrame, site, first, s.a3, g.u32(s.t1 + 4u), g.u32(s.t1 + 0x18u), g.u32(s.t1 + 0x1Cu),
-                             g.u32(s.t1 + 0x20u), e0[0], e0[1], e0[2], e1[0], e1[1], e1[2], (unsigned long long)rA, ia[0], ia[1], pa[0], pa[1], pa[2],
-                             (unsigned long long)out, ib[0], ib[1], pb[0], pb[1], pb[2]);
-            }
-        }
-        if ((rA != 0u) != (out != 0u))
-            ++st.hitDiffer;
-        else if (rA != 0u)
-        {
-            ++st.both;
-            float pa[3], pb[3];
-            std::memcpy(pa, recA + 0x40, 12);
-            std::memcpy(pb, recB + 0x40, 12);
-            const double dist = std::sqrt((double)(pa[0] - pb[0]) * (pa[0] - pb[0]) + (double)(pa[1] - pb[1]) * (pa[1] - pb[1]) + (double)(pa[2] - pb[2]) * (pa[2] - pb[2]));
-            st.maxDist = std::max(st.maxDist, dist);
-            st.sumDist += dist;
-            if (!A9_MEMEQ(recA, recB, 8))
-            {
-                ++st.idDiffer;
-                if (dist < 1e-3)
-                    ++st.idTie;
-            }
-        }
-        const uint64_t frame = sotc_decomp::g_gameFrame;
-        if (frame >= g_walkCheckFrame + 600u)
-        {
-            g_walkCheckFrame = frame;
-            for (int i = 0; i < 2; ++i)
-            {
-                const CheckStat &w = g_walkCheck[i];
-                std::fprintf(stderr, "[coll115w] frame %llu %s: n %llu hit-differ %llu id-differ %llu (same point %llu) both-hit %llu dist max %.5f mean %.6f\n",
-                             (unsigned long long)frame, i ? "objary" : "direct", (unsigned long long)w.checks, (unsigned long long)w.hitDiffer,
-                             (unsigned long long)w.idDiffer, (unsigned long long)w.idTie, (unsigned long long)w.both, w.maxDist,
-                             w.both ? w.sumDist / static_cast<double>(w.both) : 0.0);
-            }
-        }
-        return true;
-    }
+    inline bool active(const PS2Runtime *runtime) { return on(runtime); }
 }

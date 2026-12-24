@@ -846,7 +846,7 @@ namespace ps2_guest_mem
 // without reading the function table while g_ps2DirectCalls is set, else exactly as PS2_CALL_GUEST_KNOWN /
 // PS2_TAIL_GUEST_KNOWN with `direct` as the known function. The runtime (ps2_runtime.cpp, ps2DirectArm) sets the flag
 // only while every direct target's table slot holds its direct function (every slot write is counted: a hook, an
-// A/B swap, a difftest checker or a switch turned off clears it until the slots hold them again), so the call runs
+// A/B swap or a switch turned off clears it until the slots hold them again), so the call runs
 // what the slot holds either way: exact. PS2X_N3_DIRECT=0: the flag is never read (the KNOWN forms).
 #ifndef PS2X_N3_DIRECT
 #define PS2X_N3_DIRECT 1
@@ -881,7 +881,7 @@ extern bool g_ps2DirectCalls;
 #endif
 
 // A J to a generated function's entry, a tail jump (round 43): whatever the
-// table's slot holds runs (a native, a hook, a difftest checker), called
+// table's slot holds runs (a native, a hook), called
 // directly while it holds that function. ctx->pc is the target already (the
 // generator stores it first) and ra is the jumper's caller's: the callee
 // returns there itself. No checkpoint or jump serial, as the plain call it

@@ -8,10 +8,9 @@
 // serial), the hook notes the serial it read, and at the kick a chain dispSkinned has not written since its last hook
 // read is not read again: the worker, which runs the jobs in order, kept that read (paletteKeep) and the kick's
 // pass takes it. Only chains dispSkinned wrote this frame (skinned instances) qualify; rigid chains are read at the kick
-// as before.
-// SOTC_S4DISP_CHECK=<n>: those chains are read at the kick anyway (and used, as before) and compared with the worker's
-// copy ([s4pal] lines every 600 frames with SOTC_S4DISP_LOG=1).
+// as before. [s4pal] lines every 600 frames with SOTC_S4DISP_LOG=1.
 #include "sotc_decomp.h"
+#include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 
 #include <atomic>
 #include <cstdint>
@@ -35,8 +34,8 @@ namespace s4disp
     constexpr uint32_t kPalSlots = 2048;
     PalEntry g_pal[kPalSlots];
     int g_palOn = -1;
-    bool g_palCheck = false, g_palLog = false;
-    std::atomic<uint64_t> g_palElided{0}, g_palRead{0}, g_palChecked{0}, g_palDiffer{0};
+    bool g_palLog = false;
+    std::atomic<uint64_t> g_palElided{0}, g_palRead{0};
 
     PalEntry *palFind(uint32_t own, bool insert)
     {
@@ -64,12 +63,10 @@ namespace s4disp
         {
             const char *e = std::getenv("SOTC_S4DISP_PALETTE");
             g_palOn = (!(e && e[0] == '0') && std::getenv("SOTC_NATIVE")) ? 1 : 0;
-            g_palCheck = std::getenv("SOTC_S4DISP_CHECK") && std::atoi(std::getenv("SOTC_S4DISP_CHECK")) > 0;
-            g_palLog = std::getenv("SOTC_S4DISP_LOG") != nullptr;
+            g_palLog = ps2_diag::env("SOTC_S4DISP_LOG") != nullptr;
         }
         return g_palOn && sotc_decomp::switchOn(sotc_decomp::kS4Disp);
     }
-    bool paletteCheck() { return g_palCheck; }
     // dispSkinned (game thread): the chain's palette written (or possibly written: its fallback paths).
     void paletteWritten(uint32_t own)
     {
@@ -111,17 +108,16 @@ namespace s4disp
         lo = it->second.lo, hi = it->second.hi, data = &it->second.data;
         return true;
     }
-    void paletteKickStats(uint64_t elided, uint64_t read, uint64_t checked, uint64_t differ)
+    void paletteKickStats(uint64_t elided, uint64_t read)
     {
-        g_palElided += elided, g_palRead += read, g_palChecked += checked, g_palDiffer += differ;
+        g_palElided += elided, g_palRead += read;
         static std::atomic<uint64_t> told{0};
         const uint64_t f = sotc_native::g_frame;
-        if (g_palLog && checked == 0u && f >= told.load() + 600u)
+        if (g_palLog && f >= told.load() + 600u)
         {
             told = f;
-            std::fprintf(stderr, "[s4pal] frame %llu: kick palettes elided %llu, read %llu; checked against the worker's copy %llu, differ %llu\n",
-                         (unsigned long long)f, (unsigned long long)g_palElided.load(), (unsigned long long)g_palRead.load(),
-                         (unsigned long long)g_palChecked.load(), (unsigned long long)g_palDiffer.load());
+            std::fprintf(stderr, "[s4pal] frame %llu: kick palettes elided %llu, read %llu\n",
+                         (unsigned long long)f, (unsigned long long)g_palElided.load(), (unsigned long long)g_palRead.load());
         }
     }
 }

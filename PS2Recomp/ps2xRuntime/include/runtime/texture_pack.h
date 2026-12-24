@@ -23,6 +23,11 @@
 // header, address or palette slot it came from, in every run and build; a
 // palette that makes another picture makes another id.
 //
+// Live palettes (round SG1: a palette the game edits at run time, the
+// colossi's sigils and eyes, the scripts' fades) are skipped: while the
+// palette in use differs from the file's, the game's own picture is drawn
+// and nothing is dumped. The pack only ever sees the file's palette.
+//
 // Alpha: the PS2's 0x80 is opaque. The PNGs have 255 for that (alpha x 2,
 // at most 255), so they look right in an editor; read back, 255 is 0x80
 // again (round(a x 128 / 255)). A texture with alpha above 0x80 (brighter
@@ -39,7 +44,8 @@ namespace texture_pack
     // Either switch on (the id is worth working out).
     bool active();
 
-    // After a texture is decoded (on the build worker or the game thread):
+    // After a texture is unpacked (sotc_native.cpp textures::unpack, on the
+    // build thread, once when its file arrives):
     // dumps it when dumping, and with the pack on, replaces `rgba` (every
     // level), `width`, `height` and `levels` by the pack's picture when it
     // has one for this id. True when replaced.
@@ -52,4 +58,11 @@ namespace texture_pack
     inline uint8_t alphaToPng(uint8_t ps2) { return ps2 >= 0x80u ? 255u : static_cast<uint8_t>(ps2 * 2u); }
     inline uint8_t alphaFromPng(uint8_t png) { return static_cast<uint8_t>((png * 128u + 127u) / 255u); }
     uint32_t buildMips(std::vector<uint8_t> &rgba, uint32_t width, uint32_t height, uint32_t levels);
+
+    // A replaced picture (width x height, a whole multiple of the game's
+    // size) as gameWidth x gameHeight RGBA8 whose alpha is the greatest of
+    // the texels each covers (colours 0): what round GP1's alpha cells are
+    // made from, so a particle's cut leaves out nothing the picture shows at
+    // any level down to the game's own size. Pure.
+    std::vector<uint8_t> greatestAlpha(const uint8_t *rgba, uint32_t width, uint32_t height, uint32_t gameWidth, uint32_t gameHeight);
 }

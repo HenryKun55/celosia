@@ -4,7 +4,6 @@
 
 namespace ps2_stubs
 {
-    void DmaAddr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceDmaCallback(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceDmaDebug(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceDmaGetChan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
@@ -20,9 +19,7 @@ namespace ps2_stubs
     void sceDmaRestart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceDmaSend(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceDmaSendI(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceDmaSendM(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceDmaSendN(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceDmaSync(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceDmaSyncN(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceDmaWatch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }

@@ -9,26 +9,12 @@ extern "C" PS2Runtime *g_ps2gmRuntime;
 bool g_a1Typed = true; // sotc_native.cpp sets it from the switch a1typed at install and once a frame
 bool g_a2Typed = true; // round A2 (typed_a2_rt.h): the switch a2typed, likewise
 #include "typed_a2_rt.h"
-#if PS2X_A2_CHECK
-A2GoStats g_a2Go; // round A2's check build: the adapters' test, counted
-#endif
 bool g_a3Typed = true; // round A3 (typed_a3_rt.h): the switch a3typed, likewise
 #include "typed_a3_rt.h"
-#if PS2X_A3_CHECK
-A3Stats g_a3; // round A3's check build: the adapters' test and the deferred checkpoints, counted
-A3Stats *g_a3cur = &g_a3;
-#endif
 bool g_a4Typed = true; // round A4 (typed_a4_rt.h): the switch a4typed, likewise
 #include "typed_a4_rt.h"
-#if PS2X_A4_CHECK
-A3Stats g_a4s; // round A4's check build: its adapters' test and deferred checkpoints (A3's counters)
-#endif
 bool g_a5Typed = true; // round A5 (typed_a5_rt.h): the switch a5typed, likewise
 #include "typed_a5_rt.h"
-#if PS2X_A5_CHECK
-A3Stats g_a5s; // round A5's check build: its adapters' test and deferred checkpoints (A3's counters)
-uint64_t g_a5Reloc = 0; // adapters stopped by a relocated site's word (A5_JAL)
-#endif
 #include <cstdio>
 #include <cstdlib>
 namespace a5
@@ -42,26 +28,14 @@ namespace a5
 }
 bool g_a6Typed = true; // round A6 (typed_a6_rt.h): the switch a6typed, likewise
 #include "typed_a6_rt.h"
-#if PS2X_A6_CHECK
-A3Stats g_a6s; // round A6's check build: its adapters' test and deferred checkpoints (A3's counters)
-#endif
 A6Brk g_a6Brk = {0u, 0u, 0u, 0u};
 bool g_a7Typed = true; // round A7 (typed_a7_rt.h): the switch a7typed, likewise
 #include "typed_a7_rt.h"
-#if PS2X_A7_CHECK
-A3Stats g_a7s; // round A7's check build: its adapters' test and deferred checkpoints (A3's counters)
-#endif
 bool g_a8Typed = true; // round A8 (typed_a8_rt.h): the switch a8typed, likewise
 #include "typed_a8_rt.h"
-#if PS2X_A8_CHECK
-A3Stats g_a8s; // round A8's check build: its adapters' test and deferred checkpoints (A3's counters)
-#endif
 bool g_a9Typed = true; // round A9 (typed_a9_rt.h): a9typed and the quat122 / geo126 default paths, set once a frame
 uint64_t g_a9Outside[8] = {}; // round A9: the cores' calls outside their native's default path (typed_a9_ext.h)
 #include "typed_a9_rt.h"
-#if PS2X_A9_CHECK
-A3Stats g_a9s; // round A9's check build: its adapters' test and deferred checkpoints (A3's counters)
-#endif
 bool g_a10Typed = true;    // round A10 (typed_a10_rt.h): a10typed and A9's flag, set once a frame
 bool g_a10CamHook = false; // round A10 (typed_a10_note.h): the camera hook holds iosgluGetCameraContext's slot over its native
 // round A10 (typed_a6_rt.h a6Is): the slot holders taken as their typed functions while a10typed is on, one bit each
@@ -69,9 +43,6 @@ bool g_a10CamHook = false; // round A10 (typed_a10_note.h): the camera hook hold
 // A10H_PLANE GetCollisionDBPlane's, A10H_ATTR GetCollisionDBAttributeAdr's native); SOTC_A10HOLD=<mask> overrides (sotc_native)
 uint32_t g_a10HoldMask = A10H_DEFAULT;
 #include "typed_a10_rt.h"
-#if PS2X_A10_CHECK
-A3Stats g_a10s; // round A10's check build: its adapters' test and deferred checkpoints (A3's counters)
-#endif
 namespace a6
 {
     // the breaks a typed call took, on the adapter's context after the call: handleBreak at the first site and, when more

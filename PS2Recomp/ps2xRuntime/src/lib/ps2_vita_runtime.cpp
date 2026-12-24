@@ -1,6 +1,8 @@
 #if defined(PLATFORM_VITA)
 
 #include <cstdarg>
+#include "runtime/flight.h"
+#include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -375,6 +377,22 @@ namespace k1
 //   SOTC_C1CORE3=probe   only find and read the hook site (SceKernelThreadMgr's NID, the site's bytes), no hook
 //   SOTC_C1CORE3_EXPECT=0x<word>  hook only if the site's first word is this one (pins a firmware once a probe told it)
 // The thread maps that use core 3 are SOTC_C1MAP's (native_renderer.cpp threads::place).
+// Round K3 (docs/decomp_k3.md; SOTC_K3=1 in env.txt, off by default): arch_plan's core-3 enabler. SOTC_K3 implies C1's
+// hook and test (as SOTC_C1CORE3=1, never the probe) and so the K2 module; when the test passed, threads::place puts the
+// light misc threads (SOTC_K3_SET, default audio,loader,log,main,watch; never game / render) on core 3 alone
+// (SOTC_K3_WIDE=1: cores 1-3). Without core 3 (Vita3K, no module answer, an older resident K2, a failed test) every
+// thread keeps today's cores. The resume watcher (raylib_vita.cpp) calls ps2x_k3_watch every 250 ms: it places itself,
+// registers the exit release and prints the "[k3]" line (each thread's mask from sceKernelGetThreadCpuAffinityMask).
+// Round K4 (docs/decomp_k4.md): K3's placement on by default (SOTC_K3=0: off), without our kernel module: the player's
+// CapUnlocker plugin makes 0x80000 legal for every app, so boot only runs the test thread on core 3. It ran: core 3 is
+// used. Refused (no CapUnlocker, Vita3K): K3 is off and every thread keeps today's cores. C1's hook is tried only with
+// SOTC_C1CORE3 set.
+namespace k3
+{
+    bool g_want = false;
+    bool g_tried = false; // round K4: the direct test was run at boot
+    volatile unsigned long long g_frame = 0; // the game's frame (ps2x_m1_pmu_tick, written only while g_want)
+}
 namespace c1
 {
     bool g_want = false, g_probe = false;
@@ -382,18 +400,20 @@ namespace c1
     int g_bridge = 1, g_bridgeStatus = -1, g_rc = 1, g_offRc = 1; // g_bridge 1: not tried (K2 off)
     int g_testCreate = 1, g_testStart = 1, g_testEnd = 1, g_testRan = 0, g_testMask = 0;
     bool g_core3 = false;
+    bool g_direct = false; // round K4: core 3 without C1's hook (CapUnlocker)
     K2C1Bridge g_br;
     K2Core3 g_res, g_off;
     volatile int g_ran = 0;
     void read()
     {
         char v[16];
+        k3::g_want = !(bootenv::get("SOTC_K3=", v, sizeof(v)) && v[0] == '0'); // round K4: on unless SOTC_K3=0
         if (!bootenv::get("SOTC_C1CORE3=", v, sizeof(v)) || !v[0] || v[0] == '0')
             return;
         g_want = true;
         g_probe = v[0] == 'p';
         char e[24];
-        if (bootenv::get("SOTC_C1CORE3_EXPECT=", e, sizeof(e)))
+        if (!ps2_diag::kRelease && bootenv::get("SOTC_C1CORE3_EXPECT=", e, sizeof(e)))
         {
             bool ok;
             bootenv::num(e, g_expect, ok);
@@ -406,21 +426,12 @@ namespace c1
         g_ran = 1;
         return 0;
     }
-    void boot()
+    // A thread on core 3 alone, created, started and waited for (0.5 s at most): core 3 is ours when it ran.
+    bool testThread()
     {
-        if (!g_want)
-            return;
-        std::memset(&g_br, 0, sizeof(g_br));
-        std::memset(&g_res, 0, sizeof(g_res));
-        std::memset(&g_off, 0, sizeof(g_off));
-        K2C1Bridge *bp = &g_br;
-        g_bridge = sceKernelLoadStartModule("app0:module/celosia_c1u.suprx", sizeof(bp), &bp, 0, nullptr, &g_bridgeStatus);
-        if (g_bridge < 0 || g_br.magic != K2C1_MAGIC || g_br.version != K2C1_VERSION || !g_br.core3)
-            return;
-        g_rc = g_br.core3(g_probe ? K2_C3_PROBE : K2_C3_ON, g_expect, &g_res);
-        if (g_probe || g_rc < 0 || g_res.hook_uid < 0)
-            return;
-        // The test: a thread on core 3 alone, created, started and waited for.
+        g_ran = 0;
+        g_testStart = g_testEnd = 1;
+        g_testRan = g_testMask = 0;
         const SceUID t = sceKernelCreateThread("celosia_c1_core3", testEntry, 0x10000100, 0x1000, 0, 0x80000, nullptr);
         g_testCreate = t;
         if (t >= 0)
@@ -438,9 +449,43 @@ namespace c1
             if (g_testEnd >= 0 || g_testStart < 0)
                 sceKernelDeleteThread(t); // (one that never ended is left alone)
         }
-        g_core3 = t >= 0 && g_testStart >= 0 && g_testEnd >= 0 && g_testRan;
+        return t >= 0 && g_testStart >= 0 && g_testEnd >= 0 && g_testRan;
+    }
+    // Round K4: before and without the K2 module.
+    int g_direct4[5] = {1, 1, 1, 0, 0}; // the direct test's create, start, end, ran, mask (the log)
+    void direct()
+    {
+        if (!k3::g_want || g_probe)
+            return;
+        g_direct = g_core3 = testThread();
+        g_direct4[0] = g_testCreate, g_direct4[1] = g_testStart, g_direct4[2] = g_testEnd, g_direct4[3] = g_testRan, g_direct4[4] = g_testMask;
+        if (g_direct)
+            g_want = false; // no hook needed
+    }
+    void boot()
+    {
+        if (!g_want)
+            return;
+        std::memset(&g_br, 0, sizeof(g_br));
+        std::memset(&g_res, 0, sizeof(g_res));
+        std::memset(&g_off, 0, sizeof(g_off));
+        K2C1Bridge *bp = &g_br;
+        g_bridge = sceKernelLoadStartModule("app0:module/celosia_c1u.suprx", sizeof(bp), &bp, 0, nullptr, &g_bridgeStatus);
+        if (g_bridge < 0 || g_br.magic != K2C1_MAGIC || g_br.version != K2C1_VERSION || !g_br.core3)
+            return;
+        g_rc = g_br.core3(g_probe ? K2_C3_PROBE : K2_C3_ON, g_expect, &g_res);
+        if (g_probe || g_rc < 0 || g_res.hook_uid < 0)
+            return;
+        g_core3 = testThread();
         if (!g_core3)
             g_offRc = g_br.core3(K2_C3_OFF, 0, &g_off);
+    }
+    void log4() // round K4: one line at boot, whatever the test said
+    {
+        if (k3::g_tried)
+            std::fprintf(stderr, "[k4] core 3: test thread 0x%08x mask 0x%x start 0x%08x end 0x%08x ran %d: %s\n", static_cast<unsigned>(g_direct4[0]),
+                         static_cast<unsigned>(g_direct4[4]), static_cast<unsigned>(g_direct4[1]), static_cast<unsigned>(g_direct4[2]), g_direct4[3],
+                         g_direct ? "CORE 3 ON (CapUnlocker)" : "core 3 off (no CapUnlocker, or Vita3K), every thread on cores 0-2");
     }
     void log()
     {
@@ -469,6 +514,98 @@ extern "C" int ps2x_c1_core3()
 {
     return c1::g_core3 ? 1 : 0;
 }
+// Round K3: threads::place asks this: 0 SOTC_K3 off, 1 on but core 3 not ours (the fallback: today's cores), 2 core 3 ours.
+extern "C" int ps2x_k3_state()
+{
+    return !k3::g_want ? 0 : c1::g_core3 ? 2 : 1;
+}
+extern "C" int ps2x_threads_k3_line(char *out, unsigned room, unsigned long long frame); // native_renderer.cpp (round K3)
+extern "C" int ps2x_threads_k3_count();
+extern "C" void ps2x_threads_place_watch();
+namespace k3
+{
+    bool g_started = false, g_resumed = false, g_released = false;
+    int g_lines = 0, g_lastCount = 0, g_offRc = 1;
+    unsigned long long g_lastFrame = 0, g_every = 6000, g_first = 3000;
+    uint64_t g_startUs = 0, g_lastUs = 0, g_resumeUs = 0;
+    const char *why()
+    {
+        if (c1::g_core3)
+            return c1::g_direct ? "CORE 3 ON (CapUnlocker, the test thread ran)" : "CORE 3 ON for this process (C1's hook + test passed)";
+        if (c1::g_bridge == 1)
+            return "core 3 OFF: K2 did not answer (Vita3K / unsafe homebrew off / module not found): fallback, every thread on today's cores";
+        if (c1::g_bridge < 0)
+            return "core 3 OFF: the C1 bridge did not load (an older K2 module still resident: reboot the console): fallback, today's cores";
+        return "core 3 OFF: the hook or the core-3 test thread failed (see [c1]): fallback, today's cores";
+    }
+    // At exit (atexit, registered when core 3 was ours): the hook released, as A3's exitRestore puts 444 back. The module
+    // also releases it when the process exits or is killed (K2's process-event handler) and at module stop.
+    void exitRelease()
+    {
+        if (g_released || !c1::g_core3 || !c1::g_br.core3)
+            return;
+        g_released = true;
+        K2Core3 r;
+        std::memset(&r, 0, sizeof(r));
+        g_offRc = c1::g_br.core3(K2_C3_OFF, 0, &r);
+    }
+    void line(const char *when, unsigned long long frame, uint64_t now)
+    {
+        static char buf[4096];
+        int at = std::snprintf(buf, sizeof(buf), "[k3] %s, frame %llu (%u s): %s; ", when, frame,
+                               static_cast<unsigned>((now - g_startUs) / 1000000u), why());
+        if (at > 0 && at < static_cast<int>(sizeof(buf)))
+            ps2x_threads_k3_line(buf + at, static_cast<unsigned>(sizeof(buf) - at), frame);
+        std::fprintf(stderr, "%s\n", buf);
+    }
+}
+// Round K3: from the resume watcher (raylib_vita.cpp), every 250 ms; resumed 1 right after a resume. One branch when off.
+extern "C" void ps2x_k3_watch(int resumed)
+{
+    if (!k3::g_want)
+        return;
+    using namespace k3;
+    const uint64_t now = sceKernelGetProcessTimeWide();
+    if (!g_started)
+    {
+        g_started = true;
+        g_startUs = g_lastUs = now;
+        if (const char *e = ps2_diag::env("SOTC_K3_EVERY"))
+            g_every = static_cast<unsigned long long>(std::strtoul(e, nullptr, 10));
+        if (const char *e = ps2_diag::env("SOTC_K3_FIRST"))
+            g_first = static_cast<unsigned long long>(std::strtoul(e, nullptr, 10));
+        ps2x_threads_place_watch(); // the watcher itself (kind "watch")
+        if (c1::g_core3)
+            std::atexit(exitRelease);
+    }
+    if (resumed)
+    {
+        g_resumed = true;
+        g_resumeUs = now;
+    }
+    const unsigned long long f = g_frame;
+    const int n = ps2x_threads_k3_count();
+    const char *when = nullptr;
+    if (g_lines == 0)
+    {
+        if (f >= g_first || now - g_startUs >= 120000000u)
+            when = "threads";
+    }
+    else if (g_resumed && now - g_resumeUs >= 2000000u)
+        when = "threads after a resume";
+    else if (n != g_lastCount && now - g_lastUs >= 10000000u)
+        when = "threads (new threads)";
+    else if (g_every && f - g_lastFrame >= g_every)
+        when = "threads";
+    if (!when)
+        return;
+    line(when, f, now);
+    ++g_lines;
+    g_resumed = false;
+    g_lastCount = n;
+    g_lastFrame = f;
+    g_lastUs = now;
+}
 namespace k2
 {
     bool g_on = false;       // any K2 switch
@@ -487,7 +624,7 @@ namespace k2
     uint32_t g_textVa = 0, g_textSize = 0;
     void paths()
     {
-        if (!bootenv::get("SOTC_K2_PATH=", g_path, sizeof(g_path)) || !g_path[0])
+        if (ps2_diag::kRelease || !bootenv::get("SOTC_K2_PATH=", g_path, sizeof(g_path)) || !g_path[0])
         {
             // k1::path() gives ux0:app/<title id>/module/celosia_k1.skprx: the same with k2
             k1::path();
@@ -519,7 +656,7 @@ namespace k2
     // At boot (before libc), from __wrap__init_vita_heap.
     void boot()
     {
-        g_on = bootenv::on("SOTC_K2=");
+        g_on = !ps2_diag::kRelease && bootenv::on("SOTC_K2="); // round F1: a profiler (D): not in a release build
         char v[32];
         if (bootenv::get("SOTC_K2REMAP=", v, sizeof(v)))
             for (int i = 0; v[i]; ++i)
@@ -529,8 +666,12 @@ namespace k2
                 if (v[i] == 't' && v[i + 1] == 'e' && v[i + 2] == 'x' && v[i + 3] == 't')
                     g_remapOps |= 2u;
             }
-        g_dry = bootenv::on("SOTC_K2REMAP_DRY=");
+        g_dry = !ps2_diag::kRelease && bootenv::on("SOTC_K2REMAP_DRY=");
         c1::read();
+        k3::g_tried = k3::g_want && !c1::g_probe;
+        c1::direct(); // round K4: core 3 by CapUnlocker, no module
+        if (!c1::g_core3 && !c1::g_want)
+            k3::g_want = false; // not ours and no hook asked for: exactly today's threads
         g_on = g_on || g_remapOps || c1::g_want;
         if (!g_on)
             return;
@@ -591,6 +732,247 @@ namespace k2
         g_remapRamRc = g_br.remap(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(block)), bytes, g_dry ? K2_REMAP_DRYRUN : 0u, &g_remapRam);
     }
 }
+// Round A3 (docs/decomp_a3cpu.md; the System tab's "CPU at 500 MHz", or SOTC_CPU500=1 in env.txt; off by default): the ARM
+// at 500 MHz instead of 444 through K2's library CelosiaK2A3 (vita/k2/celosia_a3.c) and its bridge celosia_a3u.suprx.
+// Nothing is loaded while the option is off. Turned on (at start from settings.cfg / env.txt, or in the menu): the K2
+// module is loaded now if the boot did not load it (the same two steps as k2::boot, after libc; k2's own state is left
+// alone, so none of K2's frame probes start), then the A3 bridge, then celosiaK2Clock(500). Any failure (no module
+// answer: Vita3K, unsafe homebrew off, an older resident K2 without the library, a firmware whose sites do not check out,
+// a busy loop that did not get faster) leaves the clock at 444 and says why in one "[a3]" line. Turned off: 444 through
+// the module (ScePower's own path, the NOP taken out). At exit: 444 (atexit here, and the module itself when the process
+// exits or is killed). After a resume / a return from LiveArea ScePower puts the game's 444 back: the resume watcher
+// (raylib_vita.cpp) asks ps2x_cpu500_watch every 250 ms, which applies 500 again when ScePower's frequency is not 500.
+namespace a3
+{
+    bool g_k2tried = false, g_k2ok = false, g_k2own = false;
+    int g_load = 1, g_startRc = 1, g_startRes = -1, g_k2u = 1, g_k2uStatus = -1, g_hello = 1;
+    int g_bridge = 1, g_bridgeStatus = -1;
+    uint32_t g_hello4[4];
+    K2StartRes g_start;
+    K2Bridge g_k2br;
+    K2A3Bridge g_br;
+    K2Clock g_last;
+    int g_lastRc = 1;
+    bool g_want = false;  // the option
+    int g_state = 0;      // 0 off, 1 500 on, -1 wanted but refused (444)
+    unsigned g_reapplies = 0, g_reapplyFails = 0;
+    bool g_atexit = false;
+    SceUID g_mutex = -1;
+    struct Lock
+    {
+        Lock()
+        {
+            if (g_mutex < 0)
+                g_mutex = sceKernelCreateMutex("celosia_a3", 0, 0, nullptr);
+            if (g_mutex >= 0)
+                sceKernelLockMutex(g_mutex, 1, nullptr);
+        }
+        ~Lock()
+        {
+            if (g_mutex >= 0)
+                sceKernelUnlockMutex(g_mutex, 1);
+        }
+    };
+    const char *g_why = "";
+    // The K2 module (and its owner claim): the boot's if it answered, else loaded now.
+    bool ensureK2()
+    {
+        if (g_k2tried)
+            return g_k2ok;
+        g_k2tried = true;
+        if (k2::g_ok)
+            return g_k2ok = true; // SOTC_K2 / C1 loaded it at boot: this process owns it already
+        if (k2::g_on)
+        {
+            g_why = "K2 was tried at boot and did not answer";
+            return false;
+        }
+        g_k2own = true;
+        k2::paths();
+        const uint32_t nonce = (static_cast<uint32_t>(sceKernelGetProcessTimeWide()) * 2246822519u) | 1u;
+        K2Start a;
+        std::memset(&a, 0, sizeof(a));
+        std::memset(&g_start, 0, sizeof(g_start));
+        a.magic = K2_MAGIC;
+        a.version = K2_VERSION;
+        a.nonce = nonce;
+        a.result_va = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&g_start));
+        bool answered = false, resident = false;
+        g_load = taiLoadKernelModule(k2::g_path, 0, nullptr);
+        if (g_load >= 0)
+        {
+            g_startRc = taiStartKernelModule(g_load, sizeof(a), &a, 0, nullptr, &g_startRes);
+            const volatile uint32_t *m = &g_start.magic, *n = &g_start.nonce;
+            answered = *m == K2_RES_MAGIC && *n == nonce && g_start.version == K2_VERSION;
+            resident = !answered && g_startRc < 0; // P3's case: the module resident from an earlier launch
+        }
+        else
+            resident = true; // (the console only: a K2 module left by an earlier, killed run)
+        if (!answered && !resident)
+        {
+            g_why = "the K2 module did not answer (Vita3K / unsafe homebrew off / module not found)";
+            return false;
+        }
+        // The K2 bridge: hello claims the module for this process (and tells an older resident version apart).
+        std::memset(&g_k2br, 0, sizeof(g_k2br));
+        K2Bridge *bp = &g_k2br;
+        g_k2u = sceKernelLoadStartModule(k2::g_upath, sizeof(bp), &bp, 0, nullptr, &g_k2uStatus);
+        if (g_k2u < 0 || g_k2br.magic != K2_BRIDGE_MAGIC || g_k2br.version != K2_VERSION || !g_k2br.hello)
+        {
+            g_why = "the K2 bridge celosia_k2u.suprx did not load";
+            return false;
+        }
+        std::memset(g_hello4, 0, sizeof(g_hello4));
+        g_hello = g_k2br.hello(nonce, g_hello4);
+        if (g_hello < 0 || g_hello4[0] != (K2_RES_MAGIC ^ nonce) || g_hello4[1] != K2_VERSION)
+        {
+            g_why = g_hello4[0] == (K2_RES_MAGIC ^ nonce) && g_hello4[1] != K2_VERSION ? "the resident K2 module is an older version (reboot the console once)"
+                                                                                      : "the K2 module refused this process (hello)";
+            return false;
+        }
+        return g_k2ok = true;
+    }
+    bool ensureBridge()
+    {
+        if (g_bridge != 1)
+            return g_bridge >= 0 && g_br.magic == K2A3_MAGIC && g_br.version == K2A3_VERSION && g_br.clock;
+        if (!ensureK2())
+        {
+            g_bridge = -2;
+            return false;
+        }
+        std::memset(&g_br, 0, sizeof(g_br));
+        K2A3Bridge *bp = &g_br;
+        g_bridge = sceKernelLoadStartModule("app0:module/celosia_a3u.suprx", sizeof(bp), &bp, 0, nullptr, &g_bridgeStatus);
+        if (g_bridge < 0 || g_br.magic != K2A3_MAGIC || g_br.version != K2A3_VERSION || !g_br.clock)
+        {
+            g_why = "the A3 bridge celosia_a3u.suprx did not load (an older K2 module still resident? reboot the console once)";
+            if (g_bridge >= 0)
+                g_bridge = -3;
+            return false;
+        }
+        return true;
+    }
+    const char *errName(int rc)
+    {
+        switch (rc)
+        {
+        case 0: return "ok";
+        case K2_ERR_NOT_OWNER: return "not the module's owner";
+        case K2_ERR_BUSY: return "module busy";
+        case K2_ERR_ARGS: return "bad request";
+        case K2_ERR_SITE: return "a site did not check out on this firmware (nothing written)";
+        case K2_ERR_CLOCK: return "the CPU did not get faster (undone)";
+        default: return "a kernel call failed";
+        }
+    }
+    void logClock(const char *why)
+    {
+        const K2Clock &c = g_last;
+        std::fprintf(stderr, "[a3] cpu %u (%s): rc %d (%s); kernel: busy loop %u us at 444 MHz, %u us before (= %u MHz), %u us after (= %u MHz); "
+                             "ScePower says %d -> %d, its words %u/%u -> %u/%u (module nid 0x%08x, info rc 0x%08x, words rc 0x%08x); set444 rc 0x%08x; "
+                             "pervasive fn 0x%08x (rc 0x%08x) site %04x|%04x NOP inject 0x%08x (release rc %d) call rc %d; on %u; "
+                             "scePowerGetArmClockFrequency now %d MHz: %s\n",
+                     static_cast<unsigned>(c.want), why, g_lastRc, errName(g_lastRc), static_cast<unsigned>(c.loop_us444),
+                     static_cast<unsigned>(c.loop_us_before), static_cast<unsigned>(c.est_before), static_cast<unsigned>(c.loop_us_after),
+                     static_cast<unsigned>(c.est_after), static_cast<int>(c.get_before), static_cast<int>(c.get_after),
+                     static_cast<unsigned>(c.var_before[0]), static_cast<unsigned>(c.var_before[1]), static_cast<unsigned>(c.var_after[0]),
+                     static_cast<unsigned>(c.var_after[1]), static_cast<unsigned>(c.power_nid), static_cast<unsigned>(c.info_rc),
+                     static_cast<unsigned>(c.var_rc), static_cast<unsigned>(c.set444_rc), static_cast<unsigned>(c.fn),
+                     static_cast<unsigned>(c.export_rc), static_cast<unsigned>(c.site_prev), static_cast<unsigned>(c.site_hw),
+                     static_cast<unsigned>(c.inject_uid), static_cast<int>(c.release_rc), static_cast<int>(c.pervasive_rc),
+                     static_cast<unsigned>(c.on), scePowerGetArmClockFrequency(),
+                     c.want == 500u ? (g_lastRc == 0 && c.on ? "CPU500 ON: the CPU runs at 500 MHz" : "CPU500 REFUSED: the CPU stays at 444 MHz")
+                                    : (g_lastRc == 0 ? "CPU500 OFF: the CPU back at 444 MHz" : "CPU500 OFF: 444 request failed"));
+    }
+    void exitRestore();
+    // Under the lock.
+    int apply500(const char *why)
+    {
+        if (!ensureBridge())
+        {
+            g_state = -1;
+            std::fprintf(stderr, "[a3] cpu 500 (%s): CPU500 REFUSED: the CPU stays at 444 MHz (%s; load 0x%08x start 0x%08x/%d k2u 0x%08x/%d hello 0x%08x "
+                                 "a3u 0x%08x/%d)\n",
+                         why, g_why, static_cast<unsigned>(g_load), static_cast<unsigned>(g_startRc), g_startRes, static_cast<unsigned>(g_k2u),
+                         g_k2uStatus, static_cast<unsigned>(g_hello), static_cast<unsigned>(g_bridge), g_bridgeStatus);
+            return 444;
+        }
+        std::memset(&g_last, 0, sizeof(g_last));
+        g_lastRc = g_br.clock(K2_A3_500, &g_last);
+        g_state = (g_lastRc == 0 && g_last.on) ? 1 : -1;
+        if (g_state < 0) // the fallback: 444 asked again through the system's own call
+            scePowerSetArmClockFrequency(444);
+        logClock(why);
+        if (g_state > 0 && !g_atexit)
+        {
+            g_atexit = true;
+            std::atexit(exitRestore);
+        }
+        return g_state > 0 ? 500 : 444;
+    }
+    int apply444(const char *why)
+    {
+        if (g_bridge == 1 || !ensureBridge())
+        {
+            g_state = 0;
+            return 444; // never loaded: nothing to undo
+        }
+        std::memset(&g_last, 0, sizeof(g_last));
+        g_lastRc = g_br.clock(K2_A3_444, &g_last);
+        if (g_lastRc < 0)
+            scePowerSetArmClockFrequency(444);
+        g_state = 0;
+        logClock(why);
+        return 444;
+    }
+    void exitRestore()
+    {
+        Lock l;
+        if (g_state > 0)
+            apply444("exit");
+    }
+}
+// The menu / settings (host_menu.cpp): on 1 asks for 500, 0 for 444. Returns the clock the CPU runs at now (500 / 444).
+extern "C" int ps2x_cpu500_set(int on)
+{
+    a3::Lock l;
+    a3::g_want = on != 0;
+    if (on)
+        return a3::g_state > 0 ? 500 : a3::apply500("option on");
+    if (a3::g_bridge >= 0 && a3::g_bridge != 1)
+        return a3::apply444("option off"); // (the bridge loaded: 444 through the module, the NOP out)
+    a3::g_state = 0;
+    return 444;
+}
+// 0 off, 1 running at 500, -1 asked for but refused (444).
+extern "C" int ps2x_cpu500_state()
+{
+    return a3::g_state;
+}
+// The resume watcher (raylib_vita.cpp), every 250 ms and after it set the clocks again on a resume: 500 applied again
+// when the option is on and ScePower's frequency is not 500 any more (a resume, a return from LiveArea, the game's own
+// 444). Three failed re-applies in a row: given up (444, "refused").
+extern "C" void ps2x_cpu500_watch(int resumed)
+{
+    if (!a3::g_want || a3::g_state <= 0)
+        return;
+    if (!resumed && scePowerGetArmClockFrequency() == 500)
+        return;
+    a3::Lock l;
+    if (!a3::g_want || a3::g_state <= 0)
+        return;
+    if (!resumed && scePowerGetArmClockFrequency() == 500)
+        return;
+    ++a3::g_reapplies;
+    a3::apply500(resumed ? "again after a resume" : "again: ScePower no longer at 500");
+    if (a3::g_state > 0)
+        a3::g_reapplyFails = 0;
+    else if (++a3::g_reapplyFails < 3)
+        a3::g_state = 1; // try again at the next wake-up
+    else
+        std::fprintf(stderr, "[a3] cpu 500: %u re-applies, the last 3 failed: given up, 444\n", a3::g_reapplies);
+}
 extern "C" void __wrap__init_vita_heap(void)
 {
     void *k1base = k1::boot();
@@ -642,23 +1024,27 @@ extern "C" void *sceClibMemcpy(void *dst, const void *src, size_t len);
 extern "C" void *sceClibMemset(void *dst, int ch, size_t len);
 #include <arm_neon.h>
 #define PS2X_NO_LIBCALL __attribute__((optimize("no-tree-loop-distribute-patterns")))
+// Round PERF2 (docs/perf2.md): copies up to 4 KB here too (were up to 512 bytes): t2b::skin's bone blocks and the palettes
+// (0.5-4 KB) each cost an HLE trap in Vita3K through sceClibMemcpy (2.4-2.6% of the game thread in PERF1's profiles); on the
+// console the saving is a cross-module call per copy. 64 bytes a step with the source prefetched 256 bytes ahead (pld does
+// not fault past the end), then 16, 8 and bytes. tools/perf2_memcpy_check.py: the same bytes as a plain copy.
 extern "C" PS2X_NO_LIBCALL void *memcpy(void *__restrict dst, const void *__restrict src, size_t n)
 {
-    if (n > 512u)
+    if (n > 4096u)
         return sceClibMemcpy(dst, src, n);
     uint8_t *d = static_cast<uint8_t *>(dst);
     const uint8_t *s = static_cast<const uint8_t *>(src);
-    for (; n >= 32u; n -= 32u, d += 32u, s += 32u)
+    for (; n >= 64u; n -= 64u, d += 64u, s += 64u)
     {
-        const uint8x16_t a = vld1q_u8(s), b = vld1q_u8(s + 16);
+        __builtin_prefetch(s + 256);
+        const uint8x16_t a = vld1q_u8(s), b = vld1q_u8(s + 16), c = vld1q_u8(s + 32), e = vld1q_u8(s + 48);
         vst1q_u8(d, a);
         vst1q_u8(d + 16, b);
+        vst1q_u8(d + 32, c);
+        vst1q_u8(d + 48, e);
     }
-    if (n >= 16u)
-    {
+    for (; n >= 16u; n -= 16u, d += 16u, s += 16u)
         vst1q_u8(d, vld1q_u8(s));
-        n -= 16u, d += 16u, s += 16u;
-    }
     if (n >= 8u)
     {
         vst1_u8(d, vld1_u8(s));
@@ -693,6 +1079,43 @@ extern "C" PS2X_NO_LIBCALL void *memset(void *dst, int ch, size_t n)
         *d++ = static_cast<uint8_t>(ch);
     return dst;
 }
+// Round PERF1 (docs/perf1.md): memcmp. newlib's (the Vita's) compares a word at a time only when both pointers are
+// word-aligned, else a byte at a time, and the word loop is ~8 instructions for 4 bytes (Vita3K's sampler: 1.7% of the
+// game thread, the collision's struct and list compares). Here 64, then 16 bytes a step with NEON (one NEON -> core
+// move a step: the A9 stalls on those), then newlib's word loop when both are aligned; at the first step that differs,
+// the next loops find the first differing byte and return the same value as newlib's: that byte of a minus that byte
+// of b, both unsigned. tools/perf1_memcmp_check.py: the same results as newlib's algorithm.
+static inline bool same16(uint8x16_t e)
+{
+    const uint8x8_t m = vand_u8(vget_low_u8(e), vget_high_u8(e));
+    return vget_lane_u32(vreinterpret_u32_u8(vpmin_u8(m, m)), 0) == 0xFFFFFFFFu;
+}
+extern "C" PS2X_NO_LIBCALL int memcmp(const void *a, const void *b, size_t n)
+{
+    const uint8_t *p = static_cast<const uint8_t *>(a), *q = static_cast<const uint8_t *>(b);
+    for (; n >= 64u; n -= 64u, p += 64u, q += 64u)
+    {
+        const uint8x16_t e0 = vceqq_u8(vld1q_u8(p), vld1q_u8(q)), e1 = vceqq_u8(vld1q_u8(p + 16), vld1q_u8(q + 16));
+        const uint8x16_t e2 = vceqq_u8(vld1q_u8(p + 32), vld1q_u8(q + 32)), e3 = vceqq_u8(vld1q_u8(p + 48), vld1q_u8(q + 48));
+        if (!same16(vandq_u8(vandq_u8(e0, e1), vandq_u8(e2, e3))))
+            break; // (a difference in these 64: the loops below find it)
+    }
+    for (; n >= 16u; n -= 16u, p += 16u, q += 16u)
+        if (!same16(vceqq_u8(vld1q_u8(p), vld1q_u8(q))))
+            break;
+    if (n >= 4u && ((reinterpret_cast<uintptr_t>(p) | reinterpret_cast<uintptr_t>(q)) & 3u) == 0u)
+        for (uint32_t x, y; n >= 4u; n -= 4u, p += 4u, q += 4u)
+        {
+            __builtin_memcpy(&x, p, 4);
+            __builtin_memcpy(&y, q, 4);
+            if (x != y)
+                break;
+        }
+    for (; n; --n, ++p, ++q)
+        if (*p != *q)
+            return static_cast<int>(*p) - static_cast<int>(*q);
+    return 0;
+}
 
 // Round 50: the unwinder's table lookup. The EE scheduler switches guest
 // threads by throwing EeDispatcherTransfer up to its dispatcher (a WaitSema
@@ -707,9 +1130,7 @@ extern "C" PS2X_NO_LIBCALL void *memset(void *dst, int ch, size_t n)
 // is used, so a stale or torn slot only costs a search), and libgcc's own
 // search over that one entry returns it, the entry its search of the whole
 // table returns. A pc in no function gets the whole table, as before.
-// SOTC_EXIDX_CHECK=1: every answer compared with the search of the whole
-// table ([exidx] lines); SOTC_FASTNATIVE_STATS=1: lookups and hits every
-// 2^18 lookups.
+// SOTC_FASTNATIVE_STATS=1: lookups and hits every 2^18 lookups.
 namespace
 {
     struct ExidxEntry
@@ -753,13 +1174,13 @@ namespace
     }
     constexpr uint32_t kExidxSlots = 4096u;
     uint32_t g_exidxCache[kExidxSlots]; // entry index + 1, 0 = empty
-    uint32_t g_exidxLookups = 0, g_exidxHits = 0, g_exidxChecks = 0, g_exidxBad = 0;
-    signed char g_exidxCheck = -1, g_exidxStats = -1;
+    uint32_t g_exidxLookups = 0, g_exidxHits = 0;
+    signed char g_exidxStats = -1;
     bool exidxFlag(signed char &v, const char *name)
     {
         if (__builtin_expect(v < 0, 0))
         {
-            const char *e = std::getenv(name);
+            const char *e = ps2_diag::env(name);
             v = (e && e[0] == '1') ? 1 : 0;
         }
         return v != 0;
@@ -793,16 +1214,6 @@ extern "C" uintptr_t __gnu_Unwind_Find_exidx(uintptr_t pc, int *nrec)
             __atomic_add_fetch(&g_exidxHits, 1u, __ATOMIC_RELAXED);
         if ((k & 0x3FFFFu) == 0u)
             std::fprintf(stderr, "[exidx] %u lookups, %u from the cache (%d entries)\n", k, g_exidxHits, n);
-    }
-    if (__builtin_expect(exidxFlag(g_exidxCheck, "SOTC_EXIDX_CHECK"), 0) && hit)
-    {
-        const int32_t full = exidxSearch(t, n, p);
-        const uint32_t k = __atomic_add_fetch(&g_exidxChecks, 1u, __ATOMIC_RELAXED);
-        const bool bad = full != i;
-        if (bad)
-            __atomic_add_fetch(&g_exidxBad, 1u, __ATOMIC_RELAXED);
-        if (bad || (k & 0xFFFFu) == 0u)
-            std::fprintf(stderr, "[exidx] check: %u hits checked, %u mismatches%s\n", k, g_exidxBad, bad ? " MISMATCH" : "");
     }
     if (i < 0)
     {
@@ -976,7 +1387,7 @@ namespace heapprof
 
     void start()
     {
-        const char *e = std::getenv("SOTC_HEAP_PROF");
+        const char *e = ps2_diag::env("SOTC_HEAP_PROF");
         const int depth = e ? std::atoi(e) : 0;
         if (depth <= 0)
             return;
@@ -1046,7 +1457,7 @@ extern "C" void ps2x_vita_heap_report(double now)
         return;
     static const double every = []
     {
-        const char *e = std::getenv("SOTC_HEAP_PROF_EVERY");
+        const char *e = ps2_diag::env("SOTC_HEAP_PROF_EVERY");
         return e ? std::atof(e) : 30.0;
     }();
     static double next = 0.0;
@@ -1135,7 +1546,7 @@ namespace
     bool reserveRelease()
     {
         while (__atomic_exchange_n(&g_reserveLock, 1, __ATOMIC_ACQUIRE))
-            ;
+            sceKernelDelayThread(50); // (round HW1: a busy loop here could keep the holder off its core for good)
         void *r = g_reserve;
         g_reserve = nullptr;
         __atomic_store_n(&g_reserveLock, 0, __ATOMIC_RELEASE);
@@ -1152,6 +1563,8 @@ namespace
         // again: the first 64 of a session are written.
         if (__atomic_add_fetch(&g_oomReports, 1u, __ATOMIC_RELAXED) > 64u)
             return;
+        flight::state().ooms.fetch_add(1u, std::memory_order_relaxed); // round CR3
+        flight::rec(flight::kOom, static_cast<uint32_t>(size), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(caller)));
         const struct mallinfo mi = mallinfo();
         char text[320];
         const int n = std::snprintf(text, sizeof(text), "out of memory: new(%u) from %p, heap used %.1f MB, arena %.1f MB, max %.1f MB, base %p, %s (reserve given back %u times)\n",
@@ -1275,6 +1688,7 @@ namespace
                 catch (...)
                 {
                 }
+                flight::fatal(flight::kTerminate); // round CR3: the flight recorder's file whole
                 native_renderer::logFlush(); // the frame / sound logs' ring (round 33)
                 const struct mallinfo mi = mallinfo();
                 std::fprintf(stderr, "[vita] terminate: %s (heap used %.1f of %.1f MB)\n", what, mi.uordblks / 1048576.0,
@@ -1675,6 +2089,10 @@ extern "C" void ps2x_k2_boot_log()
 {
     using namespace k2;
     static bool logged = false;
+    static bool logged4 = false;
+    if (!logged4)
+        c1::log4();
+    logged4 = true;
     if (!g_on || logged)
         return;
     logged = true;
@@ -1911,7 +2329,7 @@ namespace m1pmu
     int g_mode = 0; // 1: ScePerf (M1), 2: the counters themselves (K1: PMUSERENR.EN set by the kernel module)
     bool start(unsigned long long frame)
     {
-        const char *e = std::getenv("SOTC_M1PMU");
+        const char *e = ps2_diag::env("SOTC_M1PMU");
         g_every = e ? static_cast<unsigned>(std::atoi(e)) : 0u;
         ps2x_p2_prepare(); // round P2: the sampled event into K2's counter 3 (SOTC_P2PMUSAMPLE; nothing when off)
         const bool k2counting = ps2x_k2_first_frame(frame); // round K2: walk, PMU on this thread, probes
@@ -1951,7 +2369,7 @@ namespace m1pmu
         // PMUSERENR only with SOTC_M1PMU_USERENR=1: Vita3K aborts on the CP15 read ("Unhandled CP15 MRC"), the console
         // allows it at PL0 (ARMv7).
         uint32_t userenr = 0xFFFFFFFFu;
-        const char *ue = std::getenv("SOTC_M1PMU_USERENR");
+        const char *ue = ps2_diag::env("SOTC_M1PMU_USERENR");
         if (ue && std::atoi(ue) != 0)
             asm volatile("mrc p15, 0, %0, c9, c14, 0" : "=r"(userenr));
         const int load = sceSysmoduleLoadModule(SCE_SYSMODULE_PERF);
@@ -1988,6 +2406,8 @@ extern "C" void ps2x_m1_pmu_tick(unsigned long long frame)
 {
     using namespace m1pmu;
     ps2x_p2_tick(frame); // round P2 (two loads and a branch when off)
+    if (k3::g_want)
+        k3::g_frame = frame; // round K3: the [k3] line's frame (one load and a branch when off)
     if (__builtin_expect(g_state < 0, 1))
         return;
     if (g_state == 0)

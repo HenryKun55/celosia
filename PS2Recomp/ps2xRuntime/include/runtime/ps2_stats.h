@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include "ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -36,7 +37,7 @@ namespace ps2_stats
         static const std::vector<std::pair<uint64_t, uint64_t>> ranges = []
         {
             std::vector<std::pair<uint64_t, uint64_t>> out;
-            const char *e = std::getenv("SOTC_BLOOM_LOG");
+            const char *e = ps2_diag::env("SOTC_BLOOM_LOG");
             while (e && *e)
             {
                 char *end = nullptr;
@@ -58,7 +59,6 @@ namespace ps2_stats
     inline std::atomic<int> snapshotRequest{-1}; // PS2X_INPUT_SCRIPT SNAP entry waiting for a picture
     inline std::atomic<int> markRequests{0};     // PS2X_INPUT_SCRIPT MARK entries so far (the input recorder's bug marker)
     // sceCdSync told the guest its command is done (the input replay keys disc reads to the game's frames; game thread).
-    inline void (*cdSyncDone)() = nullptr;
 
     // The boot's timeline: seconds since the process started (the clock
     // starts with the static initialisers, before main) and "[boot] <s> <what>"
@@ -103,7 +103,7 @@ namespace ps2_stats
     inline std::atomic<uint64_t> tlVu1Us{0}, tlVu1IdleUs{0}, tlGsUs{0}, tlRestUs{0}, tlFrames{0};
     // At a kick: account the frame that the previous kick started.
     // Called (when set) as each display list goes to the VIF1, on the game
-    // thread: the game's debugging checks (SOTC_STALE_CHECK).
+    // thread (the native renderer's kick pass).
     inline void (*kickHook)() = nullptr;
     inline void frameKicked(uint64_t now, uint64_t vu1IdleNow)
     {
@@ -140,7 +140,7 @@ namespace stat139
     {
         if (__builtin_expect(g_on < 0, 0))
         {
-            const char *e = std::getenv("SOTC_STAT139");
+            const char *e = ps2_diag::env("SOTC_STAT139");
             g_on = e && std::atoi(e) != 0;
         }
         return g_on != 0;

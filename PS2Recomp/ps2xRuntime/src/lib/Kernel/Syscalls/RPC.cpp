@@ -4,6 +4,7 @@
 #include "../../ps2_iop_transport.h"
 #include "runtime/ps2_thread_load.h"
 #include "runtime/ps2_stats.h"
+#include "runtime/ps2_hx1.h"
 
 namespace ps2_syscalls
 {
@@ -443,6 +444,7 @@ namespace ps2_syscalls
     void SifCallRpc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const ps2_load::GameZone zone134(0x2030u); // round 134: prof129 tells the RPCs' time (the sound driver's status, each tick) apart
+        const hx1::Time hx1Time(hx1::kRpc, &g_eeCo.switches); // round HX1's census
         struct Stat139 // round 139 (SOTC_STAT139=1): the calls' host time, the sound driver's apart
         {
             uint64_t from = stat139::on() ? ps2_stats::nowUs() : 0u;
@@ -460,7 +462,7 @@ namespace ps2_syscalls
             stat139Call.kind = 0;
         if (stat139::rpc139() && sg2Fast(rdram, ctx, runtime))
             return;
-        std::lock_guard<std::recursive_mutex> rpcCallLock(g_sif_call_rpc_mutex);
+        std::unique_lock<std::recursive_mutex> rpcCallLock(g_sif_call_rpc_mutex);
 
         const uint32_t clientPtr = getRegU32(ctx, 4);
         const uint32_t rpcNum = getRegU32(ctx, 5);
@@ -810,6 +812,7 @@ namespace ps2_syscalls
             runtime->eeScheduler().invokeCurrent(std::move(callback));
         };
 
+        rpcCallLock.unlock(); // (the guest's server function and end function run, and may wait, without it)
         if (serverDispatched)
         {
             GuestInvocation invocation{};
@@ -827,6 +830,7 @@ namespace ps2_syscalls
                 finishCall(&completed, parent);
             };
             runtime->eeScheduler().invokeCurrent(std::move(invocation));
+            return;
         }
         finishCall(nullptr, *ctx);
     }
@@ -1130,9 +1134,4 @@ namespace ps2_syscalls
         setReturnS32(ctx, 1);
     }
 
-    void sceRpcGetPacket(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        uint32_t queuePtr = getRegU32(ctx, 4);
-        setReturnS32(ctx, static_cast<int32_t>(queuePtr));
-    }
 }

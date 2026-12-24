@@ -20,7 +20,6 @@ namespace ps2_stubs
     void memalign(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void free(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void calloc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void realloc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void memcpy(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void memset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void memclr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
@@ -54,12 +53,9 @@ namespace ps2_stubs
     void cos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void __kernel_cosf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void __ieee754_rem_pio2f(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void tan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void atan2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void pow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void exp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void log(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void log10(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void ceil(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void floor(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void fabs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
@@ -68,7 +64,6 @@ namespace ps2_stubs
     void memchr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void rand(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void srand(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void strcasecmp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void vfprintf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void vsprintf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void __divdi3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);

@@ -1,0 +1,2 @@
+010ada10  # manager_sub_010ADA10 (GetMotionColSphereInfo callee: FPU subs, exact in ZL2)
+010adfc0  # GetMotionColSphereInfoIntFrame (GetMotionColSphereInfo callee: an FPU add, exact in ZL2)

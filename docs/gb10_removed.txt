@@ -1,0 +1,11 @@
+# Round GB10's functions without their generated body (docs/decomp_gb10.md): reached bodies that ran as PS2-generated C with no holder
+# remade as host C++ (game/overrides/gb10_water.h, gb10_shadow.h, gb10_clipskin.h, gb10_c3cc0.h, gb10_printf.h), proven against the
+# generated bodies by tools/gb10_check.py; their natives (game/overrides/gb10a_native.cpp / gb10b_native.cpp, SOTC_REMADE) hold the
+# slots and answer the stubs.
+# `entry`: the function is reached and answered by the native (tools/gb1_reach.py --check checks only `gone` lines).
+# tools/co1_reach.py (remade()), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x0109c108 waterRefractionBegin entry
+0x0109d320 shadowDraw entry
+0x01098450 modelClipSkin entry
+0x010c3cc0 manager_sub_010C3CC0 entry
+0x00107ff8 sub_00107FF8 entry

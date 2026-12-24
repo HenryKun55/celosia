@@ -1,0 +1,37 @@
+// Round Y1 (SOTC_Y1=1, off by default; docs/decomp_y1.md): the small animals' AI library as typed native C++ (y1_ai.cpp:
+// the switch, the counts; y1_steer.cpp, y1_move.cpp, y1_step.cpp: the functions). The old natives
+// (animal_steer::steer (NB35), animal_move::move (NB36)) hand over at their entry. animalStep is host C++ since NB40 (animal_step.cpp).
+#pragma once
+
+#include "ps2_runtime.h"
+
+#include <cstdint>
+
+namespace y1ai
+{
+    enum Fn : int
+    {
+        kSteer,
+        kMove,
+        kFnCount
+    };
+    using Body = void (*)(uint8_t *, R5900Context *, PS2Runtime *);
+
+    extern signed char g_on;
+    void init();
+    inline bool on()
+    {
+        if (__builtin_expect(g_on < 0, 0))
+            init();
+        return g_on != 0;
+    }
+    bool partOn(Fn f);
+    // Runs `body` (Y1's function) as the call.
+    void enter(Fn f, Body body, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    void countGuestCall(Fn f);
+    void countFallback(Fn f);
+
+    // The functions (each returns false without touching anything when its entry test fails: the old native runs).
+    bool steer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    bool animalMove(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+}

@@ -1,0 +1,4 @@
+# Round SP7's functions without their generated body (docs/sp7.md), as docs/nb11_removed.txt .. and gb*_removed.txt: their slot's hand
+# native (game/overrides) never runs the recompiled code any more. tools/co1_reach.py (remade(): 'gone'), x1_dead_generated.py and
+# tools/nb11_retire.py read this list.
+0x010f64c0 SetGeoDispClassLightColMan gone

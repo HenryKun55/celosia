@@ -22,10 +22,10 @@
 //                "hooks" time: ~350 sceKernelGetProcessTimeWide a frame riding (a syscall on the console). Not read
 //                (the log's hooks time reads 0 on those frames) unless SOTC_S9RT_HOOKTIME=1.
 //
-// SOTC_S9RT_PARTS=<mask> (default all) limits the switch to some parts (the rest stay as before); SOTC_S9RT_CHECK=1 runs
-// the checkable parts both ways (kEvict: the full pass's candidate list against S9's; kShadow: the two palettes; kCopy:
-// the bytes) and prints "[s9rt]" counts every SOTC_S9RT_LOG frames (default 600 with the check).
+// SOTC_S9RT_PARTS=<mask> (default all) limits the switch to some parts (the rest stay as before); "[s9rt]" counts every
+// SOTC_S9RT_LOG frames.
 #include <cstdint>
+#include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 #include <cstdlib>
 #include <cstring>
 #if defined(__ARM_NEON) || defined(__ARM_NEON__)
@@ -47,17 +47,14 @@ namespace s9rt
     };
     // Read once at install (s9rt::init from sotc_native's install): plain loads in the hot paths, no static guards.
     inline uint32_t g_parts = kAll;
-    inline bool g_check = false;
     inline uint32_t g_log = 0;
     inline bool g_hookTimeAll = false; // SOTC_S9RT_HOOKTIME=1: the hooks' clock reads kept with S9 on
     inline void init()
     {
         const char *v = std::getenv("SOTC_S9RT_PARTS");
         g_parts = v ? static_cast<uint32_t>(std::strtoul(v, nullptr, 0)) & kAll : static_cast<uint32_t>(kAll);
-        v = std::getenv("SOTC_S9RT_CHECK");
-        g_check = v && std::atoi(v) != 0;
-        v = std::getenv("SOTC_S9RT_LOG");
-        g_log = v ? static_cast<uint32_t>(std::atoi(v)) : (g_check ? 600u : 0u);
+        v = ps2_diag::env("SOTC_S9RT_LOG");
+        g_log = v ? static_cast<uint32_t>(std::atoi(v)) : 0u;
         v = std::getenv("SOTC_S9RT_HOOKTIME");
         g_hookTimeAll = v && std::atoi(v) != 0;
     }
@@ -67,7 +64,6 @@ namespace s9rt
     struct Stats
     {
         uint64_t copies = 0, copiesOff = 0, shadows = 0, shadowsOff = 0, zeros = 0, zerosOff = 0, clockSkips = 0;
-        uint64_t checks = 0, differ = 0;
     };
     inline Stats g_st;
 

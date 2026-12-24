@@ -9,15 +9,6 @@ namespace ps2_syscalls
         return {paths.hostRoot, paths.cdRoot, paths.mcRoot};
     }
 
-    struct VagAccumEntry
-    {
-        std::vector<uint8_t> data;
-        uint32_t firstBufAddr = 0;
-    };
-    static std::unordered_map<int, VagAccumEntry> g_vagAccum;
-    static std::mutex g_vagAccumMutex;
-    static constexpr size_t kVagAccumMaxBytes = 16 * 1024 * 1024;
-
     void fioOpen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         uint32_t pathAddr = getRegU32(ctx, 4); // $a0
@@ -58,34 +49,6 @@ namespace ps2_syscalls
             return;
         }
 
-        {
-            std::lock_guard<std::mutex> lock(g_vagAccumMutex);
-            auto it = g_vagAccum.find(ps2Fd);
-            if (it != g_vagAccum.end())
-            {
-                VagAccumEntry &e = it->second;
-                if (e.data.size() >= 48)
-                {
-                    const uint32_t magic = (static_cast<uint32_t>(e.data[0]) << 24) |
-                                           (static_cast<uint32_t>(e.data[1]) << 16) |
-                                           (static_cast<uint32_t>(e.data[2]) << 8) |
-                                           static_cast<uint32_t>(e.data[3]);
-                    const uint32_t magicLE = (static_cast<uint32_t>(e.data[3]) << 24) |
-                                             (static_cast<uint32_t>(e.data[2]) << 16) |
-                                             (static_cast<uint32_t>(e.data[1]) << 8) |
-                                             static_cast<uint32_t>(e.data[0]);
-                    if (magic == 0x56414770u || magicLE == 0x56414770u)
-                    {
-                        if (runtime)
-                            runtime->audioBackend().onVagTransferFromBuffer(
-                                e.data.data(), static_cast<uint32_t>(e.data.size()),
-                                e.firstBufAddr ? e.firstBufAddr : 0u);
-                    }
-                }
-                g_vagAccum.erase(it);
-            }
-        }
-
         setReturnS32(ctx, 0);
     }
 
@@ -124,35 +87,6 @@ namespace ps2_syscalls
         if (bytesRead > 0)
         {
             ps2TraceGuestRangeWrite(rdram, bufAddr, static_cast<uint32_t>(bytesRead), "fioRead", ctx);
-        }
-
-        {
-            std::lock_guard<std::mutex> lock(g_vagAccumMutex);
-            auto it = g_vagAccum.find(ps2Fd);
-            if (it != g_vagAccum.end())
-            {
-                VagAccumEntry &e = it->second;
-                if (e.data.size() + bytesRead <= kVagAccumMaxBytes)
-                    e.data.insert(e.data.end(), hostBuf, hostBuf + bytesRead);
-            }
-            else if (bytesRead >= 4)
-            {
-                const uint32_t magic = (static_cast<uint32_t>(hostBuf[0]) << 24) |
-                                       (static_cast<uint32_t>(hostBuf[1]) << 16) |
-                                       (static_cast<uint32_t>(hostBuf[2]) << 8) |
-                                       static_cast<uint32_t>(hostBuf[3]);
-                const uint32_t magicLE = (static_cast<uint32_t>(hostBuf[3]) << 24) |
-                                         (static_cast<uint32_t>(hostBuf[2]) << 16) |
-                                         (static_cast<uint32_t>(hostBuf[1]) << 8) |
-                                         static_cast<uint32_t>(hostBuf[0]);
-                if (magic == 0x56414770u || magicLE == 0x56414770u)
-                {
-                    VagAccumEntry &e = g_vagAccum[ps2Fd];
-                    e.firstBufAddr = bufAddr;
-                    if (bytesRead <= kVagAccumMaxBytes)
-                        e.data.assign(hostBuf, hostBuf + bytesRead);
-                }
-            }
         }
 
         setReturnS32(ctx, (int32_t)bytesRead);

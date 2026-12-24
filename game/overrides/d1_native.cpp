@@ -1,5 +1,6 @@
 // Round D1 (d1_native.h): the run counts of the D1 bodies.
 #include "d1_native.h"
+#include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 
 #include <cstdio>
 
@@ -57,22 +58,19 @@ namespace d1
 
 namespace d1
 {
-    // Round D3: the difftest's fixed game step. SotC steps its world by the EE clock between frame starts (docs/decomp.md round 10:
-    // gamecore_sub_013455F8, capped at 8 VBlanks by the host clock). Under SOTC_DIFFTEST every checked call runs twice on 32 MB
-    // copies, the frames take 100-250 ms in Vita3K, and the game takes 133 ms steps: Wander's path out of the shrine and Agro's
-    // follow change, and ride7 never mounted under the difftest (D2, also old body against old body). The game's own fixed-step
+    // Round D3: a fixed game step. SotC steps its world by the EE clock between frame starts (docs/decomp.md round 10:
+    // gamecore_sub_013455F8, capped at 8 VBlanks by the host clock): slow frames (100-250 ms in Vita3K under a heavy check)
+    // take 133 ms steps, and Wander's path out of the shrine and Agro's follow change. The game's own fixed-step
     // switch (frameRateMode, 0x14659E8: non-zero = the clock is the dummy count 0x14659F0, which gamecore_sub_013454B8 advances by
     // 4 999 999.5 ticks a frame, 1/30 s) gives every frame a normal 1/30 s step whatever the frame took on the host: the route
-    // plays like a 30 fps run. SOTC_FIXED_STEP=1 turns it on, =0 off; default on with SOTC_DIFFTEST set, off otherwise. Set once
+    // plays like a 30 fps run. SOTC_FIXED_STEP=1 turns it on; default off. Set once
     // GAMECORE's code is in place (the two code words below), with the dummy count rebased on the last frame's clock (+0x1465650)
     // so the first fixed step is one frame long; set again (rebased) if the game ever clears it (a GAMECORE reload).
     void fixedStepFrameEnd(uint8_t *rdram, unsigned long long frame)
     {
         static const int want = [] {
-            const char *e = std::getenv("SOTC_FIXED_STEP");
-            if (e)
-                return std::atoi(e);
-            return std::getenv("SOTC_DIFFTEST") ? 1 : 0;
+            const char *e = ps2_diag::env("SOTC_FIXED_STEP");
+            return e ? std::atoi(e) : 0;
         }();
         if (!want || !rdram)
             return;

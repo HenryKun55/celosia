@@ -1,0 +1,23 @@
+# round ZL6 (docs/decomp_zl6.md): NB6_SKIPLIST of the final apply: ZL5's list (docs/zl5_skip.txt, with ZL4's) plus the functions ZL6 made
+# convertible that stay lifted (the reason on each line)
+013d71f8 gamecore_sub_013D71F8   differ (synthetic: a sign bit / FLT_MAX word)
+013d79a8 gamecore_sub_013D79A8   differ (synthetic: a sign bit)
+013e1190 gamecore_sub_013E1190   differ (synthetic: a pointer word, a FLT_MAX word)
+013e73f0 Kite_GetPassageWork     differ (synthetic: a VU0 lane)
+0012b018 sub_0012B018            mutant not caught (776 synthetic calls, no difference)
+011490f8 mcManager               no call reached the comparison (the generated body stops on synthetic arguments; not recorded)
+013451c0 gamecore_sub_013451C0   no call reached the comparison, no mutant site
+01422a28 gamecore_sub_01422A28   differ (synthetic call 14 of the final apply's run: one ulp in a float word at 0167c878)
+01093e50 manager_sub_01093E50   differ (synthetic: one ulp in a float word, generated bf7ffffe native bf800000, ZL2_EXACT too)
+001b85d0 CompareString16        mutant not caught (+8 -> +12)
+010927e8 debugLineObjectCreateAndSetAttributreIfChange mutant not caught (if negated)
+01386770 gamecore_sub_01386770  mutant stopped (the generated body stops on synthetic arguments, no call reached the comparison)
+01103c30 PlayScriptAnimationSequence  ZL6_JTAB frees it; as a native its interface ripples into 52 existing natives (kickLWS, st_gameflow, _SCRStartLWS ...: new float arguments), whose bodies stop on synthetic arguments: not provable in this round
+010fbaf0 manager_sub_010FBAF0   as PlayScriptAnimationSequence (a caller of StartAnimationSubObjInfinitePart whose native interface ripples into existing natives)
+00107ff8 sub_00107FF8           ZL6_MIDENTRY frees it (its callee __moddi3); the harness cannot run it: its output callback is an indirect call (slot::dyn) and its callers' kernel calls (DIntr / EIntr) stop the test (0 calls compared)
+00108e08 sceVsnprintf           as sub_00107FF8 (0 calls compared)
+00108e40 sceSnprintf            as sub_00107FF8 (0 calls compared)
+00108e88 sceVprintf             as sub_00107FF8 (0 calls compared)
+00108f78 kprintf                as sub_00107FF8 (0 calls compared; its caller sub_00112400 differed in the kernel's memory at 0x10b8)
+011035f8 StartAnimationSubObjInfinitePart  ZL6_JTAB frees it; synthetic run p1: call 1417 differs (the native wrote 0x10c at address 0), and two of its callees whose text changed with it (add_object_animation_camera_region: memory at 4 differs on calls 23 / 168; update_camera_region_geometry) are not proven
+0012fbb0 _strtod_r  midentry freed it (docs/zl6_notentered.txt); 0 bad in 30 000 synthetic calls (20 351 fully compared, NBUT_MAG / NBUT_STR=2 numbers), mutants caught, but 24 of 157 branch conditions never walked (Gay's correction loop: dsign never 1, the largest-double and subnormal steps) and not proven impossible

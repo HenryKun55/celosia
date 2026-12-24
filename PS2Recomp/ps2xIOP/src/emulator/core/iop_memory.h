@@ -8,7 +8,9 @@
 #include <unordered_map>
 #include <vector>
 
+#if !defined(__vita__) // (round HX1: no SPU2 core on the Vita)
 #include "iop_spu2.h"
+#endif
 
 namespace ps2x::iop::detail
 {
@@ -75,7 +77,9 @@ namespace ps2x::iop::detail
 
         [[nodiscard]] static uint32_t physicalAddress(uint32_t address) noexcept;
 
+#if !defined(__vita__)
         [[nodiscard]] Spu2 &spu2() noexcept { return m_spu2; }
+#endif
 
     private:
         [[nodiscard]] uint32_t readHardware32(uint32_t address) const;
@@ -92,6 +96,8 @@ namespace ps2x::iop::detail
         uint32_t m_interruptMask = 0;
         uint32_t m_interruptControl = 1;
         std::optional<DmaStart> m_dmaStart;
+#if !defined(__vita__)
         mutable Spu2 m_spu2;
+#endif
     };
 }

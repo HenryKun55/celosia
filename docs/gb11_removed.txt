@@ -1,0 +1,24 @@
+# Round GB11's functions without their generated body (docs/decomp_gb11.md): reached bodies that ran as PS2-generated C with no holder
+# remade as host C++ (game/overrides/gb11_*.h), proven against the generated bodies by tools/gb11_check.py; their natives
+# (game/overrides/gb11a_native.cpp / gb11b_native.cpp / gb11c_native.cpp, SOTC_REMADE) hold the slots and answer the stubs.
+# `entry`: the function is reached and answered by the native (tools/gb1_reach.py --check checks only `gone` lines).
+# tools/co1_reach.py (remade()), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x0108a780 screenBlur entry
+0x0109e0e8 shadowDisp entry
+0x0108bb38 glBeginWithDlLayerNo entry
+0x00107e20 sub_00107E20 entry
+0x010b00a8 manager_sub_010B00A8 entry
+0x010b06a8 manager_sub_010B06A8 entry
+0x010af2a0 manager_sub_010AF2A0 entry
+0x010aee18 manager_sub_010AEE18 entry
+0x010b6650 GetMotionOptionNodeFloatFrame entry
+0x013d71f8 gamecore_sub_013D71F8 entry
+0x010d9660 charnodeparent entry
+0x014643e8 nico_calcWormGenealogicalNodeDownHead entry
+0x01464618 nico_calcWormGenealogicalNodeDownNext entry
+0x0110b730 updateClipGameLightGeo entry
+0x013f8958 gamecore_sub_013F8958 entry
+0x0108ec08 glVertex4f entry
+0x011084c0 DebugDispVolumeShapeColor entry
+0x0012ee80 _pow5mult entry
+0x001b9ff8 iosIColScale entry

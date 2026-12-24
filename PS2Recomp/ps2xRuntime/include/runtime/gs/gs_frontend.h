@@ -120,7 +120,11 @@ public:
     void enableGifWorker(std::function<void()> added, std::function<void()> done);
     // Runs fn after the packets queued so far (inline without the worker).
     void runInGifOrder(std::function<void()> fn);
+#if defined(__vita__)
+    static bool skipRaster() { return true; } // round HX1: no GS rasterizer on the Vita (round RT2: no GS at all)
+#else
     static bool skipRaster();
+#endif
 
     // VU1 batches on the GPU (docs/vu1_gpu_path.md). submitVuBatch draws one
     // in GIF order, as the kick of a packet with this GIF tag would: PRIM

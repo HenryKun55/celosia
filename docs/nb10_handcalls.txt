@@ -1,0 +1,589 @@
+# nb10_handcalls.txt (tools/nb_reapply.py, tools/nb_handcalls.py, round NB10): the hand files' address constants of guest functions.
+# convert: named only as a guest call's target (or compared with the code's jal, or handed to guest code), and after the calls
+# the hand code reads only the results the callee always sets: no hand slot. keep: the reason it stays one. Generated.
+001000d0 ResolveRelocation                            keep     used as other than a call target in decomp_reloc.cpp: return sotc_decomp::recompiled(kResolve)(rdram, ctx, runtime);
+00100278 DecodeSection                                keep     the address is named in decomp_tex64.cpp: {0x010AB618u, " "}, {0x001004B8u, " "}, {0x00100278u, " "},
+001004b8 RelocateElfInfoHeader                        keep     the address is named in decomp_tex64.cpp: {0x010AB618u, " "}, {0x001004B8u, " "}, {0x00100278u, " "},
+00101518 LoaderSysRelocateOnlineElfInfo               keep     used as other than a call target in decomp_reloc.cpp: return sotc_decomp::recompiled(kRelocOnline)(rdram, ctx, runtime);
+001016e8 RelocateCode                                 keep     used as other than a call target in decomp_reloc.cpp: return sotc_decomp::recompiled(kRelocateCode)(rdram, ctx, runtime);
+00106ed0 GetThreadId                                  keep     not analysed (host stub)
+00107000 SignalSema                                   keep     not analysed (host stub)
+00107010 iSignalSema                                  keep     not analysed (host stub)
+00107020 WaitSema                                     keep     not analysed (host stub)
+00107030 PollSema                                     keep     not analysed (host stub)
+00107040 iPollSema                                    keep     not analysed (host stub)
+00107260 FlushCache                                   keep     not analysed (host stub)
+00107290 iFlushCache                                  keep     not analysed (host stub)
+0011c3b0 sub_0011C3B0                                 keep     reads a0 a1 a2 f0 after a call in decomp_mcfat.cpp (the callee may change it; v0 / f0 not always set)
+0011c7d8 sub_0011C7D8                                 keep     used as other than a call target in decomp_mcfat.cpp: return sotc_decomp::recompiled(kCountFree)(rdram, ctx, runtime);
+001283d0 memset                                       keep     not analysed (host stub)
+00128e6c strcmp                                       keep     not analysed (host stub)
+001318c0 SyncDCache                                   keep     used as other than a call target in sotc_worker.cpp: if (target < kKernelBegin || (target >= kKernelEnd && target != kSyncDCache && target != k
+00131940 iSyncDCache                                  keep     used as other than a call target in sotc_worker.cpp: if (target < kKernelBegin || (target >= kKernelEnd && target != kSyncDCache && target != k
+001ad510 iosGetTCount                                 keep     used as other than a call target in sotc_replay.cpp: if (g_mode == kReplay && runtime.hasFunction(kTCount))
+001ad528 iosGetTCountExtension                        keep     used as other than a call target in sotc_replay.cpp: if (runtime.hasFunction(kTCountExt) && runtime.hasFunction(kGarbageCall))
+001adbc0 kernel_sub_001ADBC0                          keep     used as other than a call target in decomp_heap120.cpp: ctx->pc = kInsert;
+001addc0 kernel_sub_001ADDC0                          keep     used as other than a call target in decomp_heap120.cpp: ctx->pc = kAlloc;
+001afeb0 iosMallocGarbageTickProc                     keep     used as other than a call target in sotc_replay.cpp: if (ctx->pc == kGarbageCall && GPR_U32(ctx, 31) == kGarbageReturn)
+001b0328 iosFree                                      keep     the address is named in decomp_char104.cpp: 0x001AFFD8u, 0x001B00F0u, 0x001B0328u, 0x001B0370u, 0x001B0170u, 0x001B03E0u, 0x001B0450u,
+001b1138 iosRecvMsg                                   keep     used as other than a call target in sotc_overrides.cpp: if (runtime.hasFunction(kIosRecvMsg))
+001b4760 kernel_sub_001B4760                          keep     used as other than a call target in decomp_sym120.cpp: ctx->pc = kResolveImports;
+001b5f28 isysSearchSymbol                             keep     used as other than a call target in decomp_sym120.cpp: ctx->pc = kSearchSymbol;
+001b6310 isysResolveOneModuleObj                      keep     used as other than a call target in world_shapes_guest.cpp: g_ready = runtime.lookupFunction(kReady);
+001b6cb0 kernel_sub_001B6CB0                          keep     used as other than a call target in world_shapes_guest.cpp: g_ends = runtime.lookupFunction(kEnds);
+001b9148 iosCopyMatrix                                keep     the address is named in decomp_math.cpp: return sotc_decomp::recompiled(0x001B9148u)(rdram, ctx, runtime);
+001b91f0 iosTransposeMatrix                           keep     never called by the constant (only compared with the code's jal: called through it, not checked)
+001b9238 iosInverseMatrix                             keep     the address is named in sotc_worker.cpp: {0x001B9238u, 0x001B92A8u},
+001b92d0 iosScaleMatrixV                              keep     never called by the constant (only compared with the code's jal: called through it, not checked)
+001b9468 iosMakeNormalLightMatrix                     keep     never called by the constant (only compared with the code's jal: called through it, not checked)
+001b9598 iosMakeLightColorMatrix                      keep     never called by the constant (only compared with the code's jal: called through it, not checked)
+001b9c88 iosGetScaleMatrixV                           keep     used as other than a call target in decomp_layoutsimple.cpp: const PS2Runtime::RecompiledFunction scaleSlot = sotc_decomp::guestFunction(runtime, kGetS
+001ba4d0 GetDifferencialQuaternionWithNoRegularize    keep     used as other than a call target in decomp_quat.cpp: return sotc_decomp::recompiled(kDiffQuat)(rdram, ctx, runtime);
+001ba880 GetEulerYXZFromQuaternion                    keep     used as other than a call target in decomp_hot44d.cpp: !d3h::d3holds(sotc_decomp::guestFunction(runtime, d3h::kD3EulerFromQ), &decomp_quat::euler
+001bbda8 SetQuaternionByAxisRotateVWithNoRegularize   keep     used as other than a call target in decomp_hot44b.cpp: if (!sotc_decomp::hotList44On() || !char122::quat::on() || !d1e::d1rotHolder(sotc_decomp::
+001bbe60 GetInverseMatrixFromQuaternionPos            keep     used as other than a call target in decomp_light.cpp: return sotc_decomp::recompiled(kInvQuatPos)(rdram, ctx, runtime);
+001bc2d0 CopyMultiQuaternion                          keep     the address is named in sotc_worker.cpp: 0x001BC2D0u,
+001bc308 GetQuaternionByAxisDirZY                     keep     used as other than a call target in decomp_quat.cpp: return sotc_decomp::recompiled(kAxisDirZY)(rdram, ctx, runtime);
+001bc4b0 GetQuaternionByAxisDirZYExact                keep     used as other than a call target in decomp_quat.cpp: return sotc_decomp::recompiled(kAxisDirZYExact)(rdram, ctx, runtime);
+001bcb10 GetQuaternionByEulerYXZ                      keep     used as other than a call target in decomp_hot44d.cpp: !d3h::d3holds(sotc_decomp::guestFunction(runtime, d3h::kD3QFromEuler), &decomp_hot44b::eul
+001bddb0 iosGetSinCosf                                keep     used as other than a call target in decomp_curve.cpp: if (fn == kSinCos)
+001bdf00 iosGetSinf                                   keep     used as other than a call target in decomp_tex64.cpp: if (f.address == kSinf)
+001be020 iosGetCosf                                   keep     used as other than a call target in decomp_tex64.cpp: if (f.address == kCosf)
+001be458 iosGetATan2fExact                            keep     used as other than a call target in decomp_gaze.cpp: const PS2Runtime::RecompiledFunction at = sotc_decomp::guestFunction(runtime, kAtan2), ce 
+001be520 iosGetTableSin                               keep     the address is named in sotc_worker.cpp: {0x001BE520u, 0x001BE570u},
+001be570 iosGetTableCos                               keep     the address is named in sotc_worker.cpp: {0x001BE520u, 0x001BE570u},
+001be700 iosFTOI4Vector                               keep     used as other than a call target in decomp_leaves.cpp: return sotc_decomp::recompiled(kFtoi4)(rdram, ctx, runtime);
+001be7e8 iosGetRandom                                 keep     used as other than a call target in decomp_r139.cpp: ctx->pc = kGetRandom;
+001be898 iosAbsVector                                 keep     used as other than a call target in decomp_quat.cpp: return sotc_decomp::recompiled(kAbsVector)(rdram, ctx, runtime);
+001be8f0 iosGetArbitraryUpVectorElement               keep     used as other than a call target in decomp_quat.cpp: return sotc_decomp::recompiled(kUpVector)(rdram, ctx, runtime);
+001be980 iosGetScaleInverseVector                     keep     the address is named in sotc_worker.cpp: {0x001BE8F0u, 0x001BE980u},
+001beb88 iosCalcFColorToBrightness                    keep     never called by the constant (only compared with the code's jal: called through it, not checked)
+001bf000 iosReleaseDC                                 keep     used as other than a call target in sotc_worker.cpp: if ((target >= kIsysBegin && target < kIsysEnd) || target == kTexTransRequest)
+001bf590 kernel_sub_001BF590                          convert  handed to guest code only (a taken address)
+001bf8c0 iosDlPopLayer                                keep     used as other than a call target in decomp_leaves.cpp: return sotc_decomp::recompiled(kPopLayer)(rdram, ctx, runtime);
+001bfbf0 iosSetPacketPtrPath1                         convert  1 call in decomp_hot48b.cpp
+001bfe88 iosDlChainTailCurrent                        keep     used as other than a call target in decomp_dl.cpp: return sotc_decomp::recompiled(kChainTail)(rdram, ctx, runtime);
+001c00c8 iosDlLockObj                                 keep     used as other than a call target in decomp_isys.cpp: ctx->pc = kLockObj;
+001c0138 iosDlGetWorkBufId                            keep     never called by the constant (only compared with the code's jal: called through it, not checked)
+001c0210 iosDlPushLayer                               keep     used as other than a call target in decomp_leaves.cpp: return sotc_decomp::recompiled(kPushLayer)(rdram, ctx, runtime);
+001c3ad0 gsRegEnd                                     convert  handed to guest code only (a taken address)
+001c5110 spriteNoTexFast                              keep     used as other than a call target in decomp_leaves.cpp: return sotc_decomp::recompiled(kSprite)(rdram, ctx, runtime);
+001c5548 spriteTexFast                                keep     used as other than a call target in sotc_native.cpp: if (runtime.hasFunction(kSpriteTexFast))
+001c5b00 gsReg                                        keep     used as other than a call target in decomp_hot44g.cpp: return sotc_decomp::recompiled(kGsReg)(rdram, ctx, runtime);
+001c5e60 isysDeleteObjManager                         convert  handed to guest code only (a taken address)
+001c6180 kernel_sub_001C6180                          keep     used as other than a call target in decomp_isys.cpp: ctx->pc = kInsert;
+001c6408 kernel_sub_001C6408                          keep     used as other than a call target in decomp_isys.cpp: ctx->pc = kRemove;
+001c6550 isysAddGroupWithLinkParam                    keep     used as other than a call target in decomp_isys.cpp: ctx->pc = kAdd;
+001c6db8 isysDeleteGroupAllObj                        convert  handed to guest code only (a taken address)
+001c7110 isysGroupForFirst                            keep     used as other than a call target in decomp_isys.cpp: ctx->pc = kForFirst;
+001c7260 isysGroupForFirstForce                       convert  handed to guest code only (a taken address)
+001c7548 isysRequestDeleteObj                         keep     used as other than a call target in decomp_isys48.cpp: return sotc_decomp::recompiled(kRequestDeleteObj)(rdram, ctx, runtime);
+001c7668 isysAddGroupWithLinkParamNoWait              keep     the address is named in decomp_char104.cpp: 0x001C7488u, 0x001C7548u, 0x001C6550u, 0x001C67B0u, 0x001C7668u, 0x001C6BD0u, 0x01147A78u,
+001c76a8 isysObjDeleteUnLock                          convert  handed to guest code only (a taken address)
+001c76d0 isysGroupForNext                             keep     used as other than a call target in decomp_group.cpp: return sotc_decomp::recompiled(kNext)(rdram, ctx, runtime);
+001c7758 isysGroupForNextForce                        keep     used as other than a call target in decomp_group.cpp: return sotc_decomp::recompiled(kNextForce)(rdram, ctx, runtime);
+001c77b8 isysGroupForExit                             keep     used as other than a call target in decomp_isys.cpp: ctx->pc = kForExit;
+001c79e0 isysGetGroupSrhNext                          keep     never called by the constant (only compared with the code's jal: called through it, not checked)
+001c7a18 isysObjWaitSema                              keep     used as other than a call target in a1_record.cpp: if (!runtime.hasFunction(g_scope) || !runtime.hasFunction(kExecScript) || !runtime.hasFunc
+001c7a90 isysObjSignalSema                            keep     used as other than a call target in a1_record.cpp: if (!runtime.hasFunction(g_scope) || !runtime.hasFunction(kExecScript) || !runtime.hasFunc
+001c8078 kernel_sub_001C8078                          keep     used as other than a call target in sotc_overrides.cpp: if (runtime.hasFunction(kGpReleaseFrame))
+001c81b0 kernel_sub_001C81B0                          keep     used as other than a call target in decomp_gctick.cpp: const bool budget = budgetOn && callback == kTimeCheck;
+001c82d8 isysLetterObjDiscardLetterAll                convert  handed to guest code only (a taken address)
+001c8510 decrement_letter_refcount                    keep     reads a0 f0 after a call in decomp_isys48.cpp (the callee may change it; v0 / f0 not always set)
+001c8888 discard_all_letter_in_post                   keep     reads v0 v1 f0 after a call in decomp_isys48.cpp (the callee may change it; v0 / f0 not always set)
+001c8900 open_letter_post                             keep     used as other than a call target in decomp_isys48.cpp: if (postOk && sotc_decomp::guestFunction(runtime, kOpenPost) == &openPostSw)
+001c8938 close_letter_post                            keep     used as other than a call target in decomp_isys48.cpp: if (postOk && sotc_decomp::guestFunction(runtime, kClosePost) == &closePostSw)
+001c98a0 isysStartSubThread                           keep     used as other than a call target in sotc_prof.cpp: if (runtime.hasFunction(kWake) && runtime.hasFunction(kStart))
+001c9a40 isysWakeupSubThread                          keep     not analysed (context switch)
+001ca1b0 isysGetThisSubThread                         keep     used as other than a call target in decomp_scriptvm4.cpp: if (target == kGetThisSubThread)
+001cbdb8 MakeStrHashValue                             keep     used as other than a call target in decomp_sym120.cpp: ctx->pc = kMakeHash;
+001cbe70 SearchStrHashKey                             keep     used as other than a call target in decomp_sym120.cpp: ctx->pc = kSearchKey;
+001dd538 atanf                                        keep     the address is named in sotc_worker.cpp: {0x001DD538u, 0x001DD7C8u},
+001dd9c8 acosf                                        keep     the address is named in decomp_math.cpp: ctx->pc = 0x001DD9C8u;
+001dd9f8 atan2f                                       keep     the address is named in sotc_worker.cpp: {0x001DD9F8u, 0x001DDA10u},
+001de1a0 __ieee754_asinf                              keep     the address is named in sotc_worker.cpp: {0x001DDD78u, 0x001DE1A0u},
+001de540 __ieee754_atan2f                             keep     the address is named in sotc_worker.cpp: {0x001DE540u, 0x001DE720u},
+001df480 __ieee754_sqrtf                              keep     the address is named in sotc_worker.cpp: {0x001DF480u, 0x001DF550u},
+001e0010 floorf                                       keep     used as other than a call target in decomp_leaves.cpp: return sotc_decomp::recompiled(kFloorf)(rdram, ctx, runtime);
+0107ec28 GAMEUTIL_is_nearly_equal_zero                keep     used as other than a call target in decomp_hot48c.cpp: sotc_decomp::guestFunction(runtime, kNearlyZero) != &lift_d1::GAMEUTIL_is_nearly_equal_zer
+01080220 GAMEUTIL_get_difference_value                keep     used as other than a call target in decomp_hot48c.cpp: !inRam(param, 0xCu) || sotc_decomp::guestFunction(runtime, kDifference) != &lift_d1::GAMEU
+01080258 GAMEUTIL_get_increase_value                  keep     used as other than a call target in decomp_hot48c.cpp: sotc_decomp::guestFunction(runtime, kIncrease) != &lift_d1::GAMEUTIL_get_increase_value ||
+01082ff0 GAMEUTIL_get_spring_interpolate_value3D_extend convert  handed to guest code only (a taken address)
+01084450 GAMEUTIL_doit_interp_value_cntrl             convert  handed to guest code only (a taken address)
+01085e40 bossDeathEffectEnd                           keep     used as other than a call target in decomp_hot48b.cpp: sotc_decomp::recompiled(kBossDeathEffectEnd)(rdram, ctx, runtime);
+01088b20 effectReset                                  keep     reads a1 after a call in decomp_hot48b.cpp (the callee may change it)
+0108a780 screenBlur                                   keep     used as other than a call target in sotc_native.cpp: if (runtime.hasFunction(kScreenBlur))
+0108d060 glEnd                                        keep     used as other than a call target in sotc_native.cpp: if (runtime.hasFunction(kGlEnd))
+0108d730 manager_sub_0108D730                         keep     used as other than a call target in decomp_walk.cpp: g.callNative(glVertexKick, kGlVertex, site, sp);
+0108e2b8 glReset                                      keep     reads a0 a1 a2 a3 t0 t1 t2 t3 f12 f13 f14 f15 f16 f17 f18 f19 after a call in decomp_hot48b.cpp (the callee may change it)
+0108e358 glEnable                                     keep     reads a1 after a call in decomp_walk.cpp (the callee may change it)
+0108e448 glDisable                                    keep     reads v1 a0 after a call in particles_guest.cpp (the callee may change it)
+0108e530 glBegin                                      keep     the address is named in sotc_overrides.cpp: {0x0108e530u, " "}, {0x0108bb38u, " "}, {0x0108d060u, " "}, {0x0108ea20u, " "},
+0108ed78 glLoadMatrixf                                keep     reads a1 a2 a3 t0 t1 h_t0 after a call in decomp_walk.cpp (the callee may change it)
+0108f3b0 glZOffset                                    convert  2 calls in decomp_walk.cpp
+0108f458 glSetLightVector                             keep     reads a0 a1 a2 a3 t0 t1 after a call in decomp_hot43b.cpp (the callee may change it)
+0108f478 glSetLightColor                              keep     reads a0 a1 a2 a3 t0 t1 after a call in decomp_hot43b.cpp (the callee may change it)
+0108f518 iosgluGetCameraContext                       keep     used as other than a call target in decomp_leaves.cpp: return sotc_decomp::recompiled(kGluCameraContext)(rdram, ctx, runtime);
+0108fbe8 graphFrameInit                               convert  handed to guest code only (a taken address)
+0108fcc8 graphFsEffectReset                           keep     used as other than a call target in a1_record.cpp: if (!runtime.hasFunction(g_scope) || !runtime.hasFunction(kExecScript) || !runtime.hasFunc
+01091e30 getAmbientColorC                             keep     used as other than a call target in decomp_ambient.cpp: return sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
+01097118 modelDisp                                    keep     used as other than a call target in sotc_native.cpp: if (std::getenv(" ") && runtime.hasFunction(sotc_native::kModelDisp))
+01097f88 manager_sub_01097F88                         keep     the address is named in sotc_overrides.cpp: {0x01097928u, " "}, {0x01097b70u, " "}, {0x01097d88u, " "}, {0x01097f88u, " "},
+01098450 modelClipSkin                                keep     the address is named in sotc_overrides.cpp: {0x01097118u, " "}, {0x01098450u, " "}, {0x01098840u, " "}, {0x01098cc0u, " "},
+01098840 modelClipSolid                               keep     used as other than a call target in decomp_walk.cpp: return runToReturn(rdram, ctx, runtime, sotc_decomp::recompiled(kClipSolid), ra0, sp0);
+010993c8 modelResetSurface                            keep     used as other than a call target in sotc_native.cpp: if (address == kResetSurface)
+01099768 modelSetSurface                              keep     the address is named in sotc_native.cpp: {0x0108C188u, kClip, " "}, {0x010993C8u, kCache, " "}, {0x01099768u, kCache, " "},
+01099890 modelGetDlLayerIndex                         keep     reads v1 a1 after a call in decomp_hot48b.cpp (the callee may change it)
+010998b8 modelSetEnviroment                           keep     reads a3 t0 t1 t2 t3 f12 f13 f14 f15 f16 f17 f18 f19 after a call in decomp_walk.cpp (the callee may change it)
+01099c50 manager_sub_01099C50                         keep     used as other than a call target in decomp_modelclip.cpp: return sotc_decomp::recompiled(kClip)(rdram, ctx, runtime);
+01099e00 ptclmanBuildMatPacket                        keep     used as other than a call target in sotc_native.cpp: g_ptclMat = runtime.lookupFunction(kPtclMat);
+01099f38 ptclmanBuildVtxPacket                        keep     used as other than a call target in sotc_native.cpp: if (runtime.hasFunction(kPtclEnv) && runtime.hasFunction(kPtclVtx))
+0109a280 ptclmanBuildEnvPacket                        keep     used as other than a call target in sotc_native.cpp: if (runtime.hasFunction(kPtclEnv) && runtime.hasFunction(kPtclVtx))
+0109a4d8 meshDispInstance                             keep     used as other than a call target in sotc_overrides.cpp: if (runtime.hasFunction(kMeshDispInstance) && runtime.hasFunction(kMeshDisp))
+0109aa48 GetMeshClass                                 keep     reads v1 a0 after a call in decomp_hot48b.cpp (the callee may change it)
+0109ab80 meshDisp                                     keep     used as other than a call target in sotc_native.cpp: if (runtime.hasFunction(kMeshDisp))
+0109abc8 meshFlip                                     keep     reads v1 a0 after a call in decomp_hot48b.cpp (the callee may change it)
+0109ad58 reflectionBegin                              keep     used as other than a call target in decomp_hot43g.cpp: return sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
+0109e0e8 shadowDisp                                   keep     used as other than a call target in sotc_native.cpp: if (runtime.hasFunction(kShadowDisp))
+0109e2a0 manager_sub_0109E2A0                         convert  handed to guest code only (a taken address)
+010a1d50 spriteInitObject                             keep     reads v0 f1 after a call in decomp_hot48b.cpp (the callee may change it; v0 / f0 not always set)
+010a32b8 spriteDrawSprite                             keep     used as other than a call target in sotc_overrides.cpp: if (ps2_diag::env(" ") && runtime.hasFunction(kSpriteDrawSprite))
+010a52d0 spriteSetPosition                            convert  1 call in decomp_hot48b.cpp
+010a53b8 spriteSetTextureCoordinateUV                 keep     reads f1 f2 after a call in decomp_hot48b.cpp (the callee may change it)
+010a5410 spriteSetColor                               convert  1 call in decomp_hot48b.cpp
+010a5428 spriteSetScale                               convert  1 call in decomp_hot48b.cpp
+010a5438 spriteSetRotation                            convert  1 call in decomp_hot48b.cpp
+010a5440 spriteSetBlendMode                           convert  1 call in decomp_hot48b.cpp
+010a54d0 spriteSetFade                                convert  1 call in decomp_hot48b.cpp
+010a54d8 spriteSetPriority                            convert  1 call in decomp_hot48b.cpp
+010a54f0 texTransResolve                              keep     used as other than a call target in decomp_textrans.cpp: return sotc_decomp::recompiled(kResolve)(rdram, ctx, runtime);
+010a9ea8 manager_sub_010A9EA8                         keep     used as other than a call target in decomp_tex64.cpp: ctx->pc = kTexAnim;
+010aad48 texTransRequest                              keep     used as other than a call target in sotc_native.cpp: if (runtime.hasFunction(kGsReg) && runtime.hasFunction(kTexTransRequest) && runtime.hasFun
+010aafa8 texResetVRAMRequest                          keep     the address is named in decomp_tex64.cpp: {0x010AAD48u, " "}, {0x010AAFA8u, " "}, {0x010A54F0u, " "},
+010ab2a0 texReset                                     keep     used as other than a call target in decomp_readcensus.cpp: if (!std::strcmp(which, " ") && runtime.hasFunction(kTexReset))
+010ab3a8 texSearchMopByName                           keep     used as other than a call target in decomp_texsearch.cpp: return sotc_decomp::recompiled(kSearch)(rdram, ctx, runtime);
+010ab618 manager_sub_010AB618                         keep     used as other than a call target in decomp_texreset.cpp: return sotc_decomp::recompiled(kReset)(rdram, ctx, runtime);
+010ab6d0 manager_sub_010AB6D0                         keep     used as other than a call target in decomp_hot47g.cpp: sotc_decomp::guestFunction(runtime, kPlace) != &placeSw)
+010ab848 manager_sub_010AB848                         convert  handed to guest code only (a taken address)
+010ab9a0 manager_sub_010AB9A0                         convert  handed to guest code only (a taken address)
+010abd38 vramAlloc                                    keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 after a call in decomp_hot46f.cpp (the callee may change it)
+010abee0 vramFree                                     keep     reads v1 after a call in decomp_hot46f.cpp (the callee may change it)
+010abf20 vramReset                                    keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 after a call in decomp_hot46f.cpp (the callee may change it)
+010ac0a8 zFog                                         keep     used as other than a call target in sotc_native.cpp: if (runtime.hasFunction(kZFog))
+010ac4a0 manager_sub_010AC4A0                         keep     used as other than a call target in decomp_cam126.cpp: const PS2Runtime::RecompiledFunction fn = sotc_decomp::guestFunction(runtime, kNodeQuatPos
+010ac6c8 manager_sub_010AC6C8                         keep     used as other than a call target in decomp_curve.cpp: sotc_decomp::recompiled(kCurveEval)(rdram, ctx, runtime);
+010ad048 manager_sub_010AD048                         keep     used as other than a call target in decomp_cam126.cpp: g_rootKeyRec = sotc_decomp::recompiled(kRootKey);
+010ad1b0 GetMotionFloatFrameNoCaribration             keep     used as other than a call target in decomp_char122.cpp: sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
+010ade08 manager_sub_010ADE08                         keep     used as other than a call target in decomp_hot46h.cpp: const PS2Runtime::RecompiledFunction cs = sotc_decomp::guestFunction(runtime, kCurveEval),
+010ae128 manager_sub_010AE128                         keep     the address is named in sotc_worker.cpp: 0x010AE128u,
+010ae658 manager_sub_010AE658                         keep     reads a1 a2 f0 after a call in decomp_hot46i.cpp (the callee may change it; v0 / f0 not always set)
+010aeaf8 manager_sub_010AEAF8                         keep     used as other than a call target in decomp_hot46h.cpp: ps = sotc_decomp::guestFunction(runtime, kPosKeyLerp);
+010aee18 manager_sub_010AEE18                         keep     in an initializer of PlainCase whose fields are not read (decomp_hot46i.cpp)
+010af070 manager_sub_010AF070                         keep     used as other than a call target in y3_objanim.cpp: if (guestFunction(runtime, kObjectSample) != &decomp_hot46h::objectAnimSampleSw)
+010af938 manager_sub_010AF938                         keep     register number not a literal in cycleFrame (line 262) after a call (decomp_hot46i.cpp)
+010afae0 manager_sub_010AFAE0                         keep     register number not a literal in cycleFrame (line 262) after a call (decomp_hot46i.cpp)
+010b00a8 manager_sub_010B00A8                         keep     field ra of PlainCase used as other than a call target (decomp_hot46i.cpp): call(pc.callee, pc.ra);
+010b0f08 manager_sub_010B0F08                         keep     register number not a literal in cycleFrame (line 262) after a call (decomp_hot46i.cpp)
+010b1458 GetObjectAnimationFloatFrame                 keep     used as other than a call target in y3_objanim.cpp: if (guestFunction(runtime, kSampler) != &decomp_hot46i::getObjectAnimationFloatFrame)
+010b1d60 GetMotionMatrix                              keep     the address is named in decomp_charageo.cpp: {0x010C0284u, 0x010B1D60u}, {0x010C02B4u, 0x010C6A88u}, {0x010C02DCu, 0x010C6A88u}, {0x010
+010b2a20 GetMotionDirectResourceNodeQuaternionPosFloatFrame convert  handed to guest code only (a taken address)
+010b3508 GetMotionOptionNodeBooleanInfoFloatFrame     keep     the address is named in dc1_motion.cpp: {0x010BC6C0u, 0x010B3508u}, {0x010C67F8u, 0x010C3650u}};
+010b3e98 GetMotionIntFrame                            keep     used as other than a call target in decomp_motionframe.cpp: return sotc_decomp::recompiled(kIntFrame)(rdram, ctx, runtime);
+010b4098 GetMotionRootIntFrame                        keep     used as other than a call target in s13_motion.cpp: g_recInt = sotc_decomp::recompiled(kIntFrame);
+010b4668 GetMotionRootDirInfo                         keep     reads a0 a1 a2 a3 t0 t1 t2 t3 f0 f1 f2 f3 f12 f13 f14 f15 f16 f17 f18 f19 fcc vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot47a.cpp (the callee may change it; v0 / f0 not always set)
+010b4fd8 GetMotionFloatFrame                          keep     used as other than a call target in decomp_motionframe.cpp: return sotc_decomp::recompiled(kMotionFloatFrame)(rdram, ctx, runtime);
+010b63c0 GetMotionOptionNodeParentId                  keep     used as other than a call target in decomp_cam126.cpp: return sotc_decomp::recompiled(kParentId)(rdram, ctx, runtime);
+010b63d8 GetMotionResourceFrames                      keep     reads v1 a0 t0 h_a0 h_t0 f1 f2 f4 f5 f6 after a call in decomp_hot47i.cpp (the callee may change it)
+010b63f8 GetMotionNodeQuaternionPosToolCoord          keep     reads v1 h_v0 h_v1 f0 fcc vq vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46i.cpp (the callee may change it; v0 / f0 not always set)
+010b6428 GetMotionNodeQuaternionPos                   keep     used as other than a call target in decomp_cam126.cpp: return sotc_decomp::recompiled(kMotionNodeQP)(rdram, ctx, runtime);
+010b64c0 GetMotionNodeIntFrameDirectResource          keep     never called by the constant (only compared with the code's jal: called through it, not checked)
+010b6650 GetMotionOptionNodeFloatFrame                keep     the address is named in dc1_motion.cpp: static constexpr uint32_t kSites[8][2] = {{0x010BC590u, 0x010C6710u}, {0x010BC5B0u, 0x010B
+010b67a8 GetMotionRootInfo                            keep     used as other than a call target in s13_motion.cpp: g_recInfo = sotc_decomp::recompiled(kRootInfo);
+010b6b90 GetMotionFrame                               keep     reads a0 a1 a2 a3 t0 h_t0 after a call in decomp_hot43b.cpp (the callee may change it)
+010b6e80 GetMotionNodeBasePos                         keep     used as other than a call target in decomp_hot46e.cpp: if (dc1mot::baseCall(rdram, ctx, runtime, target == kNodeBasePos, out, READ32(chara + 0x35
+010b6f60 GetMotionNodeBaseQuaternion                  keep     the address is named in decomp_motion.cpp: return sotc_decomp::recompiled(0x010B6F60u)(rdram, ctx, runtime);
+010b7158 getMotionFloatFrameWithLimitCaribration      keep     used as other than a call target in decomp_motionframe.cpp: return sotc_decomp::recompiled(kLimitFrame)(rdram, ctx, runtime);
+010b7198 getMotionFloatFrame                          keep     used as other than a call target in decomp_motionframe.cpp: return sotc_decomp::recompiled(kWrapFrame)(rdram, ctx, runtime);
+010b7650 GetMotionResourceRotAngle                    keep     reads v1 a1 after a call in decomp_hot46c.cpp (the callee may change it)
+010b7690 MultiGlobalQuaternionToRootSkeleton          keep     the callee may change VU0 / hi / lo / FCC, which d3rbStore reads after a call (decomp_hot46c.cpp)
+010b7710 GetDissolveAnimation                         keep     reads v0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_a2 h_t0 h_t1 f1 f2 f3 f13 f14 f15 f16 f17 f18 f19 fcc after a call in decomp_hot47a.cpp (the callee may change it; v0 / f0 not always set)
+010b7eb8 GetMorphAnimation                            keep     reads v0 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_a2 h_t0 h_t1 f1 f2 f3 f12 f13 f14 f15 f16 f17 f18 f19 fcc after a call in decomp_hot47a.cpp (the callee may change it; v0 / f0 not always set)
+010b7fb0 resourceRot                                  keep     the address is named in decomp_charageo.cpp: {0x010BFB20u, 0x010B4968u}, {0x010BFB3Cu, 0x010B7FB0u}, {0x010BFC44u, 0x010C2970u}, {0x010
+010b81f8 manager_sub_010B81F8                         keep     used as other than a call target in decomp_curve.cpp: return sotc_decomp::recompiled(kMotionKeys)(rdram, ctx, runtime);
+010bb258 CalcNodeInterp                               keep     used as other than a call target in decomp_nodeinterp.cpp: void original(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { sotc_decomp::recom
+010bba60 CalcNodeQuaternionWithIK                     keep     used as other than a call target in decomp_ikquat.cpp: return sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
+010bc2f8 manager_sub_010BC2F8                         keep     the address is named in decomp_charageo.cpp: {0x010BFE70u, 0x010C4CA8u}, {0x010BFEE8u, 0x010BBA60u}, {0x010BFEF0u, 0x010BC2F8u}, {0x010
+010bc4f0 manager_sub_010BC4F0                         keep     used as other than a call target in decomp_motion.cpp: return sotc_decomp::recompiled(kOptionNodes)(rdram, ctx, runtime);
+010bc718 manager_sub_010BC718                         keep     the address is named in decomp_charageo.cpp: {0x010C0404u, 0x010BC718u}, {0x010C0420u, 0x010F2B50u}, {0x010C0430u, 0x010F26D0u}, {0x010
+010bc900 manager_sub_010BC900                         convert  handed to guest code only (a taken address)
+010bd3f8 GetCharacterClassOptionNodeGeo               keep     the address is named in sotc_worker.cpp: 0x010BD3F8u,
+010bf8f0 ExecCharaGeometry                            keep     used as other than a call target in decomp_charageo.cpp: return sotc_decomp::recompiled(kExecCharaGeometry)(rdram, ctx, runtime);
+010c0a70 GetCharacterClass                            keep     used as other than a call target in decomp_chara.cpp: const auto cc = sotc_decomp::guestFunction(runtime, kGetCharacterClass);
+010c10e0 GetCharacterClassOptionNodeLocalQuaternionPos keep     used as other than a call target in decomp_cam126.cpp: return sotc_decomp::recompiled(kLocalQP)(rdram, ctx, runtime);
+010c1120 ResetCharacterClassCtrlRelationInfos         keep     reads a0 after a call in decomp_hot46c.cpp (the callee may change it)
+010c11b8 ResetCharacterClassWaterStatus               convert  1 call in decomp_hot47d.cpp
+010c1580 GetCharacterClassNodeQuaternionPos           keep     used as other than a call target in decomp_cam126.cpp: return sotc_decomp::recompiled(kCcNodeQP)(rdram, ctx, runtime);
+010c2be8 UnlinkSecureParentInfo                       keep     the address is named in decomp_char104.cpp: 0x010C2C20u, 0x010C2C88u, 0x010C2BE8u, 0x010ED6A8u, 0x01114618u, 0x010F1EE0u, 0x010F1FC0u,
+010c2c88 LinkSecureParentInfoByDBPos                  keep     the address is named in decomp_char104.cpp: 0x010C2C20u, 0x010C2C88u, 0x010C2BE8u, 0x010ED6A8u, 0x01114618u, 0x010F1EE0u, 0x010F1FC0u,
+010c32e8 manager_sub_010C32E8                         keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 t6 t7 f0 f1 f2 f12 f13 f14 f15 f16 f17 f18 f19 fcc vq vf4.x vf4.y vf4.z vf4.w vf5.x vf5.y vf5.z vf5.w vf6.x vf6.y vf6.z vf6.w vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vf9.x vf9.y vf9.z vf10.x vf10.y vf10.z vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vf24.x vf24.y vf24.z vf25.x vf25.y vf25.z vf25.w vf26.y vf26.z vf26.w vf28.x vf28.y vf28.z vf29.x vf29.y vf29.z vf29.w vacc.x vacc.y vacc.z vacc.w after a call in decomp_ikquat.cpp (the callee may change it; v0 / f0 not always set)
+010c3650 AddCharacterClassOptionNodeSubGeometry       keep     the address is named in dc1_motion.cpp: {0x010BC640u, 0x010C3650u}, {0x010BC68Cu, 0x010B39B0u}, {0x010BC6A4u, 0x010B3810u},
+010c3cc0 manager_sub_010C3CC0                         keep     the callee may change VU0 / hi / lo / FCC, which d3rbStore reads after a call (decomp_hot46c.cpp)
+010c3fd8 manager_sub_010C3FD8                         keep     the callee may change VU0 / hi / lo / FCC, which d3rbStore reads after a call (decomp_hot46c.cpp)
+010c4220 manager_sub_010C4220                         keep     the address is named in sotc_worker.cpp: 0x010C4220u,
+010c4ca8 AddCharacterClassSubGeometries               keep     the address is named in decomp_charageo.cpp: {0x010BFE70u, 0x010C4CA8u}, {0x010BFEE8u, 0x010BBA60u}, {0x010BFEF0u, 0x010BC2F8u}, {0x010
+010c6238 manager_sub_010C6238                         keep     used as other than a call target in decomp_gaze.cpp: return sotc_decomp::recompiled(kGaze)(rdram, ctx, runtime);
+010c6710 GetOptionNodePhysicalNodeId                  keep     the address is named in dc1_motion.cpp: static constexpr uint32_t kSites[8][2] = {{0x010BC590u, 0x010C6710u}, {0x010BC5B0u, 0x010B
+010c6798 AddCharacterClassOptionNodeSubGeometries     keep     the address is named in dc1_motion.cpp: static constexpr uint32_t kSites[8][2] = {{0x010BC590u, 0x010C6710u}, {0x010BC5B0u, 0x010B
+010c6840 AddSubGeometry                               keep     the address is named in decomp_charageo.cpp: {0x010BFCBCu, 0x010D9FC0u}, {0x010BFD94u, 0x010BB258u}, {0x010BFDB0u, 0x010E21C0u}, {0x010
+010c71d8 manager_sub_010C71D8                         keep     used as other than a call target in decomp_ctrlturn.cpp: return sotc_decomp::recompiled(kFunction)(rdram, ctx, runtime);
+010c7b28 manager_sub_010C7B28                         keep     used as other than a call target in decomp_ctrldef.cpp: ctx->pc = kCond;
+010c9b10 manager_sub_010C9B10                         keep     used as other than a call target in decomp_hot43a.cpp: return sotc_decomp::recompiled(kReactions)(rdram, ctx, runtime);
+010ca230 manager_sub_010CA230                         keep     used as other than a call target in decomp_ctrlwalk.cpp: return sotc_decomp::recompiled(kWalk)(rdram, ctx, runtime);
+010caba0 manager_sub_010CABA0                         convert  handed to guest code only (a taken address)
+010cbd48 CheckControlDef                              keep     the address is named in sotc_worker.cpp: 0x010CBD48u,
+010cc370 CharaCtrlSetOutsideScriptCtrlStatus          keep     reads v1 a0 a1 after a call in decomp_hot46j.cpp (the callee may change it)
+010cc628 IsParentCharOrLwsOrient                      keep     reads a0 a1 a2 a3 after a call in decomp_hot47d.cpp (the callee may change it)
+010cc788 ResetCharacterClassMailRelationalTriggerFlags keep     reads f0 f1 fcc after a call in decomp_hot46c.cpp (the callee may change it; v0 / f0 not always set)
+010cc7a0 RecvCharacterObjMail                         keep     reads a2 a3 t0 t1 t2 t3 h_v0 h_v1 h_t0 h_t3 f0 f1 f2 f3 f4 f5 f6 f7 f8 f12 f13 f14 f15 f16 f17 f18 f19 fcc after a call in decomp_hot46c.cpp (the callee may change it; v0 / f0 not always set)
+010cf210 manager_sub_010CF210                         keep     used as other than a call target in decomp_motionpredict.cpp: return sotc_decomp::recompiled(kPredict)(rdram, ctx, runtime);
+010d01a8 manager_sub_010D01A8                         convert  1 call in decomp_hot43b.cpp
+010d1a10 manager_sub_010D1A10                         convert  handed to guest code only (a taken address)
+010d2a88 RequestCharacterClassSlip                    convert  2 calls in decomp_ctrlwalk.cpp
+010d2aa0 RequestCharacterClassNoClimbableSlip         convert  2 calls in decomp_ctrlwalk.cpp
+010d2ae0 RequestCharacterClassAdditionMotionChange    keep     reads v1 a2 after a call in decomp_hot43a.cpp (the callee may change it)
+010d2b18 RequestCharacterClassMotionChangeWithParam   keep     reads v1 a1 after a call in decomp_ctrlwalk.cpp (the callee may change it)
+010d2b48 RequestCharacterClassMotionDirection         keep     reads v1 after a call in decomp_ctrlwalk.cpp (the callee may change it)
+010d2b60 RequestCharacterClassMotionDirectionByGPTop  convert  2 calls in decomp_ctrlwalk.cpp
+010d2b70 RequestCharacterClassMotionDirectionByGPTail convert  2 calls in decomp_ctrlwalk.cpp
+010d2b90 RequestCharacterClassMotionTurnLevel         convert  8 calls in decomp_ctrlwalk.cpp
+010d2ba0 RequestCharacterClassRootOffset              convert  2 calls in decomp_ctrlwalk.cpp
+010d2bb0 RequestCharacterClassMotionPlaySpeedUp       convert  2 calls in decomp_ctrlwalk.cpp
+010d2bc0 RequestCharacterClassMotionPlaySpeedDown     convert  2 calls in decomp_ctrlwalk.cpp
+010d2bd0 RequestCharacterClassMotionPlaySpeedDown2    convert  2 calls in decomp_ctrlwalk.cpp
+010d2be0 RequestCharacterClassWindForceMove           convert  2 calls in decomp_ctrlwalk.cpp
+010d37c8 GetMainAnimation                             keep     reads t0 t1 t2 t3 h_v1 h_t0 f13 f14 f15 f16 f17 f18 f19 after a call in decomp_hot46c.cpp (the callee may change it)
+010d38b0 GetSubAnimation                              keep     reads a0 a1 a2 a3 t0 t1 t2 t3 h_v1 h_t0 f12 f13 f14 f15 f16 f17 f18 f19 after a call in decomp_hot46c.cpp (the callee may change it)
+010d3950 manager_sub_010D3950                         keep     reads a0 a1 a2 a3 t0 t1 t2 t3 h_a0 h_a1 h_t0 f1 f12 f13 f14 f15 f16 f17 f18 f19 fcc vq vf4.x vf4.y vf4.z vf4.w vf5.x vf5.y vf5.z vf5.w vf6.x vf6.y vf6.z vf6.w vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vf9.x vf9.y vf9.z vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vf18.x vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot47d.cpp (the callee may change it)
+010d41e0 manager_sub_010D41E0                         keep     used as other than a call target in cw1_coll.cpp: case kCharacterSurface:
+010d8340 manager_sub_010D8340                         keep     a later guest call reads vf10.y vf10.z vf10.w, which the callee may change (decomp_hot47d.cpp)
+010d9660 charnodeparent                               keep     a later guest call reads vf10.y vf10.z vf10.w, which the callee may change (decomp_hot47d.cpp)
+010d9aa0 norootdynamics                               keep     a later guest call reads vf10.y vf10.z vf10.w, which the callee may change (decomp_hot47d.cpp)
+010d9fc0 GetCharaRootDynamics                         keep     the address is named in decomp_charageo.cpp: {0x010BFCBCu, 0x010D9FC0u}, {0x010BFD94u, 0x010BB258u}, {0x010BFDB0u, 0x010E21C0u}, {0x010
+010dae30 GetCharaRootDynamicsAfter                    keep     the address is named in decomp_charageo.cpp: {0x010BFF44u, 0x010C4CA8u}, {0x010C0090u, 0x010B47E8u}, {0x010C0248u, 0x010DAE30u}, {0x010
+010dc220 charrootdyn_getInterpPoint                   keep     reads v0 t0 fcc vf5.x vf5.y vf5.z vf5.w vf6.x vf6.y vf6.z vf6.w vf7.x vf7.y vf7.z vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot47d.cpp (the callee may change it; v0 / f0 not always set)
+010dc808 charrootdyn_slideExceptionJudgeCB            keep     used as other than a call target in cw1_coll.cpp: case kSlide:
+010de1a0 charrootdyn_getRegularColFinderPosition      keep     reads a1 vf4.x vf4.y vf4.z vf4.w vf8.x vf8.y vf8.z vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf13.x vf13.y vf13.z vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot47d.cpp (the callee may change it)
+010de560 charrootdyn_getMotionRootInfo                keep     reads a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_a2 h_t0 h_t1 f0 f1 f2 f3 f12 f13 f14 f15 f16 f17 f18 f19 fcc vf5.x vf6.x vf6.y vf6.z vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf13.x vf13.y vf13.z vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot47a.cpp (the callee may change it; v0 / f0 not always set)
+010df590 manager_sub_010DF590                         keep     used as other than a call target in cw1_entries.cpp: if (f.address == kNotRidden || f.address == kNotCompound)
+010df5d0 manager_sub_010DF5D0                         keep     used as other than a call target in cw1_entries.cpp: if (f.address == kNotRidden || f.address == kNotCompound)
+010df8f0 manager_sub_010DF8F0                         keep     used as other than a call target in cw1_coll.cpp: case kNotWater30:
+010e1068 manager_sub_010E1068                         keep     the address is named in sotc_worker.cpp: 0x010E1068u,
+010e2d28 edgepoint                                    keep     a later guest call reads vf10.y vf10.z vf10.w, which the callee may change (decomp_hot47d.cpp)
+010e3b28 edgexz                                       keep     a later guest call reads vf10.y vf10.z vf10.w, which the callee may change (decomp_hot47d.cpp)
+010e48b8 parentpointxzfit                             keep     a later guest call reads vf10.y vf10.z vf10.w, which the callee may change (decomp_hot47d.cpp)
+010e4fe8 pendulum                                     keep     a later guest call reads vf10.y vf10.z vf10.w, which the callee may change (decomp_hot47d.cpp)
+010e6ae8 swim                                         keep     a later guest call reads vf10.y vf10.z vf10.w, which the callee may change (decomp_hot47d.cpp)
+010e7610 xz                                           keep     used as other than a call target in x1_xz.inc: return sotc_decomp::recompiled(kXz)(rdram, ctx, runtime);
+010eb858 xzfit                                        keep     a later guest call reads vf10.y vf10.z vf10.w, which the callee may change (decomp_hot47d.cpp)
+010eb9c0 EntryChildGroupManagerObj                    keep     reads v0 a1 h_v0 f0 fcc after a call in decomp_hot46i.cpp (the callee may change it; v0 / f0 not always set)
+010ebaa8 ExecChildGroupManagerObj                     keep     reads v0 a0 a1 a2 f0 f12 f13 after a call in decomp_hot46i.cpp (the callee may change it; v0 / f0 not always set)
+010ed3a8 UpdateFogAnim                                keep     field update of EnvCase used as other than a call target (decomp_hot46j.cpp): const uint64_t arg = c.update == kUpdateFogCol ? Kick::add(k.s2, 0x10u) : k.s2;
+010ed440 UpdateFogCol                                 keep     used as other than a call target in decomp_hot46j.cpp: const uint64_t arg = c.update == kUpdateFogCol ? Kick::add(k.s2, 0x10u) : k.s2;
+010ed528 IsEnvelopeFogType                            convert  2 calls in decomp_hot46j.cpp
+010eed58 UpdateLayoutClassSimpleGeometry              keep     used as other than a call target in decomp_layoutsimple.cpp: return sotc_decomp::recompiled(kSimple)(rdram, ctx, runtime);
+010f13a0 SetLayoutObjAccessSwitch                     keep     reads v1 a1 a2 a3 t0 h_v0 h_v1 f0 fcc after a call in decomp_hot46i.cpp (the callee may change it; v0 / f0 not always set)
+010f1a20 GetLayoutClass                               keep     used as other than a call target in decomp_hot44a.cpp: sotc_decomp::guestFunction(runtime, kLayoutClass) != &decomp_layoutclass::getLayoutClassSw
+010f1d60 FlushCollisionWork                           keep     used as other than a call target in decomp_collision.cpp: return sotc_decomp::recompiled(kFlushCollisionWork)(rdram, ctx, runtime);
+010f1fc0 ForceUnparentLayoutObj                       keep     the address is named in decomp_char104.cpp: 0x010C2C20u, 0x010C2C88u, 0x010C2BE8u, 0x010ED6A8u, 0x01114618u, 0x010F1EE0u, 0x010F1FC0u,
+010f20c0 ForceParentLayoutObj                         convert  1 call in decomp_hot46j.cpp
+010f22b8 UpdateLayoutClassParentGeometry              keep     the address is named in decomp_char104.cpp: 0x010C2C20u, 0x010C2C88u, 0x010C2BE8u, 0x010ED6A8u, 0x01114618u, 0x010F1EE0u, 0x010F1FC0u,
+010f24d8 UpdateLayoutClassPastSimpleGeometry          keep     the address is named in decomp_math.cpp: return sotc_decomp::recompiled(0x010F24D8u)(rdram, ctx, runtime);
+010f26d0 UpdateLayoutClassGeometry                    keep     used as other than a call target in decomp_layout.cpp: sotc_decomp::recompiled(kUpdate)(rdram, ctx, runtime);
+010f2b50 UpdateLayoutClassPastGeometry                keep     the address is named in decomp_charageo.cpp: {0x010C0404u, 0x010BC718u}, {0x010C0420u, 0x010F2B50u}, {0x010C0430u, 0x010F26D0u}, {0x010
+010f2c78 GetLayoutClassWindGeometry                   keep     the address is named in decomp_charageo.cpp: {0x010C0580u, 0x010F1A20u}, {0x010C05D0u, 0x011329C0u}, {0x010C0630u, 0x010F2C78u}, {0x010
+010f2db0 SetLayoutClassScaleElem                      keep     reads v1 a1 h_v0 h_v1 fcc after a call in decomp_hot46i.cpp (the callee may change it)
+010f37c8 manager_sub_010F37C8                         keep     the callee may change VU0 / hi / lo / FCC, which through reads after a call (decomp_walk.cpp)
+010f3a08 manager_sub_010F3A08                         keep     used as other than a call target in decomp_walk.cpp: g.callNative(solidDisp, kSolidDisp, 0x010F59C4u, sp);
+010f3cf0 manager_sub_010F3CF0                         keep     used as other than a call target in decomp_skinpal.cpp: return sotc_decomp::recompiled(kSkinned)(rdram, ctx, runtime);
+010f3eb8 manager_sub_010F3EB8                         keep     not analysed (branch into another function)
+010f4890 ClipLayoutObjModel                           keep     used as other than a call target in decomp_walk.cpp: return runToReturn(rdram, ctx, runtime, sotc_decomp::recompiled(kClip), ra0, sp0);
+010f4a18 manager_sub_010F4A18                         keep     used as other than a call target in decomp_light.cpp: const bool objDirect = sotc_decomp::guestFunction(runtime, kObjLight) == &objectLightSw &&
+010f4d48 CalcLightLayoutObj                           convert  handed to guest code only (a taken address)
+010f4fb8 manager_sub_010F4FB8                         keep     used as other than a call target in decomp_light.cpp: return sotc_decomp::recompiled(kLightPass)(rdram, ctx, runtime);
+010f52c8 DispDispObjGroupModel                        keep     used as other than a call target in a1_record.cpp: uint32_t g_scope = kWalk, g_every = 15u, g_from = 300u, g_reportEvery = 20u;
+010f5820 InitLayoutObjMatrix                          keep     used as other than a call target in decomp_group.cpp: return sotc_decomp::recompiled(kInit)(rdram, ctx, runtime);
+010f5920 DispLayoutObjModel                           keep     used as other than a call target in decomp_walk.cpp: return runToReturn(rdram, ctx, runtime, sotc_decomp::recompiled(kDisp), ra0, sp0);
+010f5cf8 LoopExecPreLightColMan                       keep     the callee may change VU0 / hi / lo / FCC, which objectLightD3 reads after a call (decomp_light.cpp)
+010f5f60 manager_sub_010F5F60                         keep     used as other than a call target in decomp_light.cpp: return sotc_decomp::recompiled(kLightMatrices)(rdram, ctx, runtime);
+010f63c8 LoopExecAfterLightColMan                     keep     register number not a literal in objectLightD3 (line 3811) after a call (decomp_light.cpp)
+010f6420 SetCameraReverbFlag                          keep     the callee may change VU0 / hi / lo / FCC, which objectLightD3 reads after a call (decomp_light.cpp)
+010f64c0 SetGeoDispClassLightColMan                   keep     reads a3 t0 t1 t2 t3 f12 f13 f14 f15 f16 f17 f18 f19 vf8.x vf8.y vf8.z vf10.x vf10.y vf10.z vf10.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot43b.cpp (the callee may change it)
+010f69f0 UpdateClipGameLight                          keep     field update of EnvCase used as other than a call target (decomp_hot46j.cpp): const uint64_t arg = c.update == kUpdateFogCol ? Kick::add(k.s2, 0x10u) : k.s2;
+010f7678 IsEnvelopeGameLightType                      keep     reads v1 after a call in decomp_hot46j.cpp (the callee may change it)
+010f7690 UpdateGameLight                              keep     field update of EnvCase used as other than a call target (decomp_hot46j.cpp): const uint64_t arg = c.update == kUpdateFogCol ? Kick::add(k.s2, 0x10u) : k.s2;
+010f8360 manager_sub_010F8360                         keep     used as other than a call target in decomp_light.cpp: return sotc_decomp::recompiled(kBlend)(rdram, ctx, runtime);
+010f8728 ExecGlobalLightMan                           keep     used as other than a call target in decomp_light.cpp: return sotc_decomp::recompiled(kGlobalLights)(rdram, ctx, runtime);
+010f8cb0 IsEnvelopeGlobalLightType                    keep     reads v1 after a call in decomp_hot46j.cpp (the callee may change it)
+010f8d30 UpdateGlobalLightInRange                     keep     field update of EnvCase used as other than a call target (decomp_hot46j.cpp): const uint64_t arg = c.update == kUpdateFogCol ? Kick::add(k.s2, 0x10u) : k.s2;
+010f8d60 UpdateGlobalLightOutRange                    keep     field update of EnvCase used as other than a call target (decomp_hot46j.cpp): const uint64_t arg = c.update == kUpdateFogCol ? Kick::add(k.s2, 0x10u) : k.s2;
+010f8e40 UpdateGlobalLightAmbient                     keep     field update of EnvCase used as other than a call target (decomp_hot46j.cpp): const uint64_t arg = c.update == kUpdateFogCol ? Kick::add(k.s2, 0x10u) : k.s2;
+010f8ea8 UpdateGlobalLightDistant                     keep     field update of EnvCase used as other than a call target (decomp_hot46j.cpp): const uint64_t arg = c.update == kUpdateFogCol ? Kick::add(k.s2, 0x10u) : k.s2;
+010f8f90 IsEnvelopeDistantLightType                   keep     reads v1 a1 a2 a3 t0 after a call in decomp_hot46j.cpp (the callee may change it)
+010f9168 SetWorkFromGlobalLight                       keep     used as other than a call target in decomp_light.cpp: return sotc_decomp::recompiled(kSetWork)(rdram, ctx, runtime);
+010f9508 GetAmbientLightClass                         keep     reads a0 after a call in decomp_ambient.cpp (the callee may change it)
+011008b0 GetLayoutDispObjGroup                        keep     reads v1 after a call in decomp_group.cpp (the callee may change it)
+01100bd8 GetSkeletonFocusNode                         keep     the address is named in sotc_worker.cpp: 0x01100BD8u,
+01101718 GetAmbientLightObjGroup                      convert  2 calls in decomp_ambient.cpp
+01102438 GetScriptClass                               keep     used as other than a call target in decomp_w3.cpp: if (__builtin_expect(sotc_decomp::guestFunction(runtime, kGetScriptClass) != &decomp_scrip
+01102638 manager_sub_01102638                         convert  handed to guest code only (a taken address)
+01102930 execScript                                   keep     used as other than a call target in a1_record.cpp: if (!runtime.hasFunction(g_scope) || !runtime.hasFunction(kExecScript) || !runtime.hasFunc
+01103ae8 manager_sub_01103AE8                         keep     reads v0 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_a2 h_t0 f0 f12 f13 f14 f15 f16 f17 f18 f19 after a call in decomp_hot46i.cpp (the callee may change it; v0 / f0 not always set)
+01103fc8 updateObjectGeo                              keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f1 f12 f13 f14 f15 f16 f17 f18 f19 fcc vq vf4.x vf4.y vf4.z vf4.w vf5.x vf6.x vf6.y vf6.z vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vf18.x vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46j.cpp (the callee may change it)
+01104368 updateParticleGeo                            keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f0 f1 f12 f13 f14 f15 f16 f17 f18 f19 fcc vq vf4.x vf4.y vf4.z vf4.w vf5.x vf6.x vf6.y vf6.z vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vf18.x vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46j.cpp (the callee may change it; v0 / f0 not always set)
+01104868 manager_sub_01104868                         keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x vf6.x vf6.y vf6.z vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vf18.x vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46j.cpp (the callee may change it)
+01104ba0 manager_sub_01104BA0                         keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_v1 f0 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x vf6.x vf6.y vf6.z vf8.x vf8.y vf8.z vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46j.cpp (the callee may change it; v0 / f0 not always set)
+01104ed0 updateWindGeo                                keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x vf6.x vf6.y vf6.z vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vf18.x vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46j.cpp (the callee may change it)
+01105248 updateWindBoxGeo                             keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x vf6.x vf6.y vf6.z vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vf18.x vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46j.cpp (the callee may change it)
+01105620 updateSEGeo                                  keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f0 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x vf6.x vf6.y vf6.z vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vf18.x vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46j.cpp (the callee may change it; v0 / f0 not always set)
+01106bf8 kickLWS                                      keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x vf6.x vf6.y vf6.z vf8.x vf8.y vf8.z vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46j.cpp (the callee may change it)
+01107220 manager_sub_01107220                         keep     reads a1 a2 a3 t0 t1 t2 t3 h_v0 h_a2 h_t0 f13 f14 f15 f16 f17 f18 f19 after a call in decomp_hot46i.cpp (the callee may change it)
+01107420 updateDamageGeo                              keep     used as other than a call target in y3_objanim.cpp: if (!guestFunction(runtime, kDamageGeo) || sotc_decomp::recompiled(kDamageGeo) != nullptr)
+01108658 updateVolumeShapePQSGeo                      keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x vf6.x vf6.y vf6.z vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vf18.x vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46j.cpp (the callee may change it)
+01108960 manager_sub_01108960                         keep     used as other than a call target in y3_objanim.cpp: if (guestFunction(runtime, kKick) != &decomp_hot46j::kick)
+0110a130 ExecObjectAnimation                          convert  handed to guest code only (a taken address)
+0110b500 kickEffect                                   convert  handed to guest code only (a taken address)
+0110b518 kickParticle                                 convert  handed to guest code only (a taken address)
+0110b530 particleOnOff                                convert  handed to guest code only (a taken address)
+0110c400 manager_sub_0110C400                         convert  handed to guest code only (a taken address)
+0110c530 manager_sub_0110C530                         keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_v1 f0 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x vf6.x vf6.y vf6.z vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vf18.x vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46j.cpp (the callee may change it; v0 / f0 not always set)
+0110c660 manager_sub_0110C660                         keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_v1 f0 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x vf6.x vf6.y vf6.z vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vf18.x vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46j.cpp (the callee may change it; v0 / f0 not always set)
+0110c790 manager_sub_0110C790                         keep     used as other than a call target in decomp_collision.cpp: case kNotKind80:
+0110c918 manager_sub_0110C918                         convert  handed to guest code only (a taken address)
+0110c978 ReparentChildObjects                         convert  handed to guest code only (a taken address)
+0110cb28 GetScriptCharacterClass                      keep     used as other than a call target in decomp_scriptvm2.cpp: return jalTarget(rdram, site) == kD3ScriptChara && sotc_decomp::guestFunction(runtime, kD3
+0110dc20 AddSortObj                                   keep     used as other than a call target in decomp_dl.cpp: return sotc_decomp::recompiled(kAddSortObj)(rdram, ctx, runtime);
+0110fd90 SpriteMenuSetSpriteObjectParam               convert  handed to guest code only (a taken address)
+01114b50 transMicroCode                               keep     the address is named in decomp_dl.cpp: return sotc_decomp::recompiled(0x01114B50u)(rdram, ctx, runtime);
+01114c30 resetMicroCodeManager                        keep     reads a0 after a call in decomp_hot48b.cpp (the callee may change it)
+01114c70 manager_sub_01114C70                         keep     used as other than a call target in decomp_collision.cpp: return sotc_decomp::recompiled(kVerticesIndep)(rdram, ctx, runtime);
+01116108 manager_sub_01116108                         keep     used as other than a call target in decomp_collision.cpp: in.cornersOk = sotc_decomp::guestFunction(runtime, kVertices) == &decomp_skinfinder::corne
+01117340 manager_sub_01117340                         keep     used as other than a call target in decomp_collision.cpp: return sotc_decomp::recompiled(kWaterSurface)(rdram, ctx, runtime);
+01117ea0 manager_sub_01117EA0                         keep     used as other than a call target in decomp_collision.cpp: return sotc_decomp::recompiled(kWaterProbe)(rdram, ctx, runtime);
+01118340 manager_sub_01118340                         convert  handed to guest code only (a taken address)
+01118b88 manager_sub_01118B88                         keep     the address is named in sotc_worker.cpp: 0x01118B88u,
+01119248 getLayoutClassCollisionIndepSurfBoundary     keep     the address is named in sotc_worker.cpp: 0x01119248u,
+011193c8 GetCollisionDBSurfBoundary                   keep     the address is named in sotc_worker.cpp: 0x011193C8u,
+0111b9f0 ClipCollisionDB                              keep     the address is named in sotc_worker.cpp: 0x0111B9F0u,
+0111ddc0 manager_sub_0111DDC0                         keep     reads v1 a0 a1 a2 a3 t0 t1 after a call in cw1_entries.cpp (the callee may change it)
+01123850 CollisionPlaneJudgeCallbackCameraMove        keep     used as other than a call target in decomp_collision.cpp: case kCameraMove:
+01123a58 CollisionPlaneJudgeCallbackCameraVisibility  keep     used as other than a call target in decomp_collision.cpp: case kCameraVisibility:
+01123c60 CollisionPlaneJudgeCallbackCameraLeave       keep     used as other than a call target in decomp_collision.cpp: case kCameraLeave:
+01124368 _CalcCollisionMultiDepSurfBoundary           keep     the address is named in z1_oneobj.inc: g.ctx->pc = 0x01124368u;
+01124410 FlushCollisionWorkByWorkStruct               keep     used as other than a call target in decomp_collision.cpp: return sotc_decomp::recompiled(kFlushWork)(rdram, ctx, runtime);
+01124c88 GetCollisionDBCallBack                       keep     the address is named in cw1_entries.cpp: {0x01124C88u, fillEntry, 0}, {0x01116958u, objectEntry, 0},
+011257a0 GetCollisionDBPlane                          keep     used as other than a call target in decomp_collision.cpp: return sotc_decomp::recompiled(kCollisionPlane)(rdram, ctx, runtime);
+01125b30 GetCollisionDBAttributeAdr                   keep     used as other than a call target in decomp_collision.cpp: return sotc_decomp::recompiled(kAttributeAdr)(rdram, ctx, runtime);
+011278f0 IsWaterSurfaceExistAround                    keep     used as other than a call target in decomp_probe84.cpp: ctx->pc = kWaterAround;
+01128898 ConstructorCollisionObjectJudgeCallbackData  keep     never called by the constant (only compared with the code's jal: called through it, not checked)
+011288d0 CollisionObjectJudgeCallbackExceptPluralObj  keep     used as other than a call target in decomp_collision.cpp: if (filter == kExceptPlural)
+01128918 CollisionObjectJudgeCallbackExceptDescendPluralObj keep     used as other than a call target in decomp_collision.cpp: if (filter == kExceptDescend)
+011292b0 manager_sub_011292B0                         keep     used as other than a call target in cw1_coll.cpp: case kNotKind28:
+011292f0 manager_sub_011292F0                         convert  1 call in decomp_hot47j.cpp
+0112acd0 manager_sub_0112ACD0                         keep     register number not a literal in cylinder (line 236) after a call (decomp_hot46g.cpp)
+0112b890 manager_sub_0112B890                         keep     register number not a literal in cylinder (line 236) after a call (decomp_hot46g.cpp)
+0112be58 manager_sub_0112BE58                         keep     the address is named in sotc_worker.cpp: 0x0112BE58u,
+0112c498 manager_sub_0112C498                         keep     the address is named in sotc_worker.cpp: 0x0112C498u,
+0112c610 manager_sub_0112C610                         keep     the address is named in sotc_worker.cpp: 0x0112C610u,
+0112ca30 ClipCollisionDirectCallBackOneObj            keep     reads a0 f1 fcc after a call in decomp_hot47j.cpp (the callee may change it)
+0112d590 ClipCollisionDirectCallBack                  keep     reads v1 after a call in decomp_collision.cpp (the callee may change it)
+01130490 ClipCollisionDirectCallBackDoubleSide        keep     used as other than a call target in decomp_collision.cpp: sotc_decomp::recompiled(kDirectDoubleSide)(rdram, ctx, runtime);
+01131c80 manager_sub_01131C80                         keep     the address is named in sotc_worker.cpp: 0x01131C80u,
+01131d80 GetGeometryPointerPosition                   keep     used as other than a call target in decomp_cam126.cpp: return sotc_decomp::recompiled(kGeoPos)(rdram, ctx, runtime);
+01132098 GetGeometryPointerQuaternion                 keep     used as other than a call target in decomp_cam126.cpp: return sotc_decomp::recompiled(kGeoQuat)(rdram, ctx, runtime);
+01132270 GetGeometryPointerQuatPos                    keep     used as other than a call target in decomp_cam126.cpp: return sotc_decomp::recompiled(kGeoQuatPos)(rdram, ctx, runtime);
+011327b0 CopyGeometryPointer                          keep     reads v1 after a call in particles_guest.cpp (the callee may change it)
+011328f8 SetGeometryPointerGlobalState                keep     reads v1 after a call in particles_guest.cpp (the callee may change it)
+011329c0 GetGeometryPointerObject                     keep     the address is named in decomp_char104.cpp: 0x01102438u , 0x011329C0u ,
+01132af0 GetGeometryPointerSurfaceAttribute           keep     the address is named in sotc_replay.cpp: if (runtime.hasFunction(0x01132AF0u) && runtime.hasFunction(0x010C1F68u))
+01132c60 SetGeometryPointerNodePosState               keep     reads h_v0 h_v1 after a call in decomp_hot46j.cpp (the callee may change it)
+01132cc8 GetGeometryPointerCollisionDB                convert  1 call in decomp_hot47j.cpp
+01132d58 CheckLegalCollisionGP                        keep     a register by a computed number (line 97) after a call (partclock_exact.h)
+011333b8 ClipPoint                                    keep     the address is named in sotc_native.cpp: {0x01087260u, kClip, " "}, {0x01087300u, kClip, " "}, {0x011333B8u, kClip, " "},
+01133548 GetArbitraryDirectionInverseMatrix           keep     used as other than a call target in decomp_quat.cpp: return sotc_decomp::recompiled(kInvMatrix)(rdram, ctx, runtime);
+01134628 GetPlaneFittingVector                        keep     reads vacc.x after a call in decomp_hot47d.cpp (the callee may change it)
+01135720 GetMatrixFromQuatPos                         keep     used as other than a call target in decomp_cam126.cpp: return sotc_decomp::recompiled(kMatFromQuatPos)(rdram, ctx, runtime);
+011357a8 ExchangeLWQuaternion                         keep     used as other than a call target in decomp_cam126.cpp: return sotc_decomp::recompiled(kExchangeLW)(rdram, ctx, runtime);
+01136d88 GetRateInOutEllipticalSphereVolumeWithInverseMatrix keep     the callee may change VU0 / hi / lo / FCC, which s21InvQuatPos reads after a call (decomp_light.cpp)
+01136f30 GetRateInOutCubeVolumeWithInverseMatrix      keep     used as other than a call target in decomp_light.cpp: return sotc_decomp::recompiled(kRateCube)(rdram, ctx, runtime);
+011370e8 manager_sub_011370E8                         keep     the address is named in dc2_chara.cpp: constexpr auto step = &original<0x011370E8u>;
+01137640 manager_sub_01137640                         keep     the address is named in dc2_chara.cpp: constexpr auto velocity = &original<0x01137640u>;
+01137858 manager_sub_01137858                         keep     the address is named in dc2_chara.cpp: constexpr auto constrain = &original<0x01137858u>;
+01137a68 GetClothDynamics                             keep     used as other than a call target in decomp_char122.cpp: sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
+01137f78 manager_sub_01137F78                         keep     used as other than a call target in decomp_cloth.cpp: sotc_decomp::recompiled(kCloth)(rdram, ctx, runtime);
+0113f878 set_npe_blend_ratio_particle_emitter         keep     the address is named in t1_nofold.inc: 0x0113F878u,
+01147798 FlushModifiedManager                         keep     used as other than a call target in decomp_collision.cpp: const PS2Runtime::RecompiledFunction slot = sotc_decomp::guestFunction(runtime, kFlushModi
+011478b8 EntryModifiedManager                         keep     used as other than a call target in decomp_collision.cpp: return sotc_decomp::recompiled(kEntryModified)(rdram, ctx, runtime);
+01147ab0 DeleteTwoWayLink                             keep     the address is named in decomp_char104.cpp: 0x001C7488u, 0x001C7548u, 0x001C6550u, 0x001C67B0u, 0x001C7668u, 0x001C6BD0u, 0x01147A78u,
+0114aa50 mouseGetStatus                               keep     used as other than a call target in decomp_keyboard.cpp: ctx->pc = kMouseGetStatus;
+0114b0a8 FlushPadHistory                              keep     used as other than a call target in decomp_padhist.cpp: return sotc_decomp::recompiled(kFlush)(rdram, ctx, runtime);
+011532d0 windowSetMouseStatus                         keep     reads a0 a1 a2 a3 t0 t1 t2 t3 f12 f13 after a call in decomp_hot48b.cpp (the callee may change it)
+0115c1f8 sheetFsSrhSpecialFs                          keep     reads v1 f0 after a call in load_requests.cpp (the callee may change it; v0 / f0 not always set)
+0115d170 sheetMgrResolve                              keep     used as other than a call target in decomp_sym120.cpp: ctx->pc = kSheetResolve;
+01160f68 get_cur_camera_context                       keep     used as other than a call target in decomp_leaves.cpp: return sotc_decomp::recompiled(kCurCameraContext)(rdram, ctx, runtime);
+01166ba0 CheckLetter                                  keep     reads a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_v1 h_t0 h_t3 f0 f1 f2 f3 f4 f5 f6 f7 f8 f12 f13 f14 f15 f16 f17 f18 f19 fcc vf4.x vf4.y vf4.z vf4.w vf5.x vf6.x vf6.y vf6.z vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46c.cpp (the callee may change it; v0 / f0 not always set)
+01166c10 GetDamageClass                               keep     reads a2 after a call in decomp_hot46i.cpp (the callee may change it)
+01166c98 CheckDamageLetter                            convert  handed to guest code only (a taken address)
+01166de8 ResetDamageClass                             convert  3 calls in decomp_hot46i.cpp decomp_scriptvm3.cpp y3_objanim.cpp
+01169020 ExecAnimeTableInfo                           keep     used as other than a call target in decomp_char104.cpp: if (target != kAnimeTable || !g_animeNow)
+011694f8 SequenceKickCameraVibration                  keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 h_v0 h_v1 f12 f13 f14 f15 f16 f17 f18 f19 vq vf4.x vf4.y vf4.z vf4.w vf5.x vf6.x vf6.y vf6.z vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vf10.x vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vf17.w vf18.x vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46j.cpp (the callee may change it)
+01169778 KickParticleGetResourceId                    keep     reads v1 after a call in decomp_hot46j.cpp (the callee may change it)
+011697e8 manager_sub_011697E8                         keep     used as other than a call target in sotc_worker.cpp: if (target == kKickParticleEnd && !t_exclusive &&
+0116a0d4 manager_sub_0116A0D4                         keep     used as other than a call target in decomp_hot43a.cpp: return sotc_decomp::recompiled(kSegTri)(rdram, ctx, runtime);
+01342d80 GAMEUTIL_get_first_obj                       convert  1 call in decomp_scriptvm2.cpp
+01344628 GAMEUTIL_is_status_change_status_manager     keep     reads f0 after a call in decomp_hot47f.cpp (the callee may change it; v0 / f0 not always set)
+01344788 gamecore                                     keep     used as other than a call target in sotc_overrides.cpp: if (runtime.hasFunction(kGamecoreEntry))
+013448c0 gamecore_sub_013448C0                        convert  handed to guest code only (a taken address)
+013455f8 gamecore_sub_013455F8                        keep     used as other than a call target in sotc_replay.cpp: if (ctx->pc != kTick)
+013494d8 bossStatSetActiveBoss                        convert  1 call in sotc_replay.cpp
+01349a98 bossStatStartDemo                            keep     reads a0 f12 f13 f14 f15 f16 f17 after a call in sotc_replay.cpp (the callee may change it)
+0134a388 bossStatGetDeadBossNum                       keep     reads a0 a1 after a call in decomp_hot43e.cpp (the callee may change it)
+0134c400 nico_GetGeometryPointerAttr                  keep     register number not a literal in scale (line 245) after a call (decomp_hot46b.cpp)
+0134efb0 _gameFlagSet                                 keep     reads a0 after a call in sotc_replay.cpp (the callee may change it)
+0134f030 _gameFlagChk                                 keep     a register by a computed number (line 1038) after a call (decomp_scriptvm2.cpp)
+0134f278 getGameClearCnt                              keep     a register by a computed number (line 966) after a call (decomp_scriptvm2.cpp)
+0134f2a8 getGameHardMode                              keep     a register by a computed number (line 1038) after a call (decomp_scriptvm2.cpp)
+0134f820 tailsFlagChk                                 keep     reads a2 a3 t0 after a call in decomp_hot43e.cpp (the callee may change it)
+0134f938 gexsFlagChk                                  keep     reads a2 a3 t0 after a call in decomp_hot43e.cpp (the callee may change it)
+013522a0 gameflowSetPos                               keep     reads v1 after a call in stage_manager.cpp (the callee may change it)
+013536d8 gStatGetGObjAdrs                             convert  1 call in sotc_replay.cpp
+01354b78 loadObj                                      keep     reads a0 a1 a2 a3 t0 t1 t2 t3 f0 f12 f13 f14 f15 f16 f17 f18 f19 fcc after a call in decomp_hot43e.cpp (the callee may change it; v0 / f0 not always set)
+01356630 getStageLayoutGeometryPointer                keep     reads a0 a1 a2 a3 t0 t1 t2 t3 f0 f12 f13 f14 f15 f16 f17 f18 f19 fcc after a call in decomp_hot43e.cpp (the callee may change it; v0 / f0 not always set)
+01357898 updatePowerWork                              convert  handed to guest code only (a taken address)
+013583f8 getPlayerMaxHp                               keep     reads a0 after a call in decomp_hot47b.cpp (the callee may change it)
+013586d0 getPlayerMaxGripRatio                        keep     reads v0 after a call in decomp_lifebar.cpp (the callee may change it; v0 / f0 not always set)
+01358788 resetAttackPower                             convert  2 calls in decomp_hot46d.cpp
+01358798 getAttackPowerRatio                          convert  1 call in decomp_hot46d.cpp
+01358a68 gamecore_sub_01358A68                        keep     reads v1 after a call in decomp_hot46d.cpp (the callee may change it)
+01359898 gamecore_sub_01359898                        keep     reads v1 a0 a1 a2 f0 f1 fcc after a call in decomp_hot46d.cpp (the callee may change it; v0 / f0 not always set)
+0135ae50 gamecore_sub_0135AE50                        convert  handed to guest code only (a taken address)
+01365450 StageManagerCheckAreaExist                   keep     the address is named in sotc_worker.cpp: 0x01365450u,
+013663d0 stagemanager_getStageNumberWithStageDataStrptr keep     reads a1 a2 after a call in decomp_hot43e.cpp (the callee may change it)
+013668f0 stagemanager_checkstageAlreadyLoadedByStrptr keep     reads a0 a1 a2 a3 after a call in decomp_hot43e.cpp (the callee may change it)
+01366ae0 stagemanager_changeSegmentVariation          keep     reads v1 f0 f12 f13 f14 f15 f16 f17 after a call in stage_manager.cpp (the callee may change it; v0 / f0 not always set)
+01366bf0 stagemanager_loadstage_nowait_norefcount     keep     reads v0 a0 a1 a2 a3 t0 t1 t2 t3 f12 f13 f14 f15 f16 f17 f18 f19 fcc after a call in decomp_hot43e.cpp (the callee may change it; v0 / f0 not always set)
+01370030 gamecore_sub_01370030                        keep     the callee may change VU0 / hi / lo / FCC, which qmfc2x reads after a call (decomp_hot46a.cpp)
+013703f0 character_ikcolsearch                        keep     the callee may change VU0 / hi / lo / FCC, which qmfc2x reads after a call (decomp_hot46a.cpp)
+01371108 gamecore_sub_01371108                        keep     the callee may change VU0 / hi / lo / FCC, which qmfc2x reads after a call (decomp_hot46a.cpp)
+01371ac0 gamecore_sub_01371AC0                        keep     the callee may change VU0 / hi / lo / FCC, which qmfc2x reads after a call (decomp_hot46a.cpp)
+01372068 gamecore_sub_01372068                        keep     the address is named in sotc_worker.cpp: 0x01372068u,
+01374498 nico_IK_legCalcAndSetUpper                   keep     the address is named in sotc_worker.cpp: 0x01374498u,
+01374f08 character_ikcolattrfilter                    keep     used as other than a call target in cw1_coll.cpp: case kFeet:
+01378b40 setBossAbsoluteDeath                         keep     reads a0 after a call in sotc_replay.cpp (the callee may change it)
+0137c348 SCRGetFirstObj                               keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_v1 f1 f2 f3 f4 f5 f6 f7 f12 f13 f14 f15 f16 f17 f18 f19 fcc after a call in decomp_scriptvm4.cpp (the callee may change it)
+0137c798 SCRCharaTurnDirectInput                      convert  handed to guest code only (a taken address)
+0137ca60 SCRSetCharaMotionPlaySpeedRatioDirect        keep     reads v1 a1 after a call in y1_move.cpp (the callee may change it)
+0137d1a0 SCRGetCollisionCallBack                      keep     used as other than a call target in decomp_collision.cpp: return sotc_decomp::recompiled(kScrCollision)(rdram, ctx, runtime);
+0137d640 SCRGetGetGeometryPointerLegalParentObj       keep     reads a0 a1 after a call in decomp_hot44c.cpp (the callee may change it)
+0137d790 _setNodeHPBIllegal                           keep     the address is named in sotc_worker.cpp: 0x0137D790u,
+0137d9e8 _setNodeHPB                                  keep     reads v0 a0 a1 a2 a3 t0 f12 f13 f14 after a call in decomp_hot47f.cpp (the callee may change it; v0 / f0 not always set)
+0137db88 _setRootXYZHPB                               keep     reads a0 a1 a2 after a call in decomp_hot47f.cpp (the callee may change it)
+0138ba70 doit_expression                              convert  handed to guest code only (a taken address)
+01391e30 gamecore_sub_01391E30                        keep     used as other than a call target in sotc_replay.cpp: if (((pos && std::atoi(pos) > 0) || !g_teleports.empty() || g_teleportList || g_teleportPo
+01393e58 gamecore_sub_01393E58                        keep     register number not a literal in scale (line 245) after a call (decomp_hot46b.cpp)
+01394150 gamecore_sub_01394150                        keep     reads a0 a1 f1 f2 f12 fcc after a call in decomp_hot46b.cpp (the callee may change it)
+01394580 gamecore_sub_01394580                        keep     reads a0 a1 a2 a3 t0 t1 t2 t3 f0 f1 f2 f3 f4 f12 f13 fcc vq vf4.x vf4.y vf4.z vf4.w vf5.x vf5.y vf5.z vf5.w vf6.x vf6.y vf6.z vf6.w vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46b.cpp (the callee may change it; v0 / f0 not always set)
+01394f18 gamecore_sub_01394F18                        keep     register number not a literal in scale (line 245) after a call (decomp_hot46b.cpp)
+01395830 gamecore_sub_01395830                        keep     used as other than a call target in decomp_collision.cpp: case kGamecore1395830:
+013958b8 gamecore_sub_013958B8                        keep     used as other than a call target in decomp_collision.cpp: case kGamecore13958b8:
+01395960 gamecore_sub_01395960                        keep     reads a0 a1 a2 a3 t0 t1 t2 t3 f0 f1 f2 f3 f4 f12 f13 f14 f15 f16 fcc vq vf4.x vf4.y vf4.z vf4.w vf5.x vf5.y vf5.z vf5.w vf6.x vf6.y vf6.z vf6.w vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46b.cpp (the callee may change it; v0 / f0 not always set)
+01395bc8 gamecore_sub_01395BC8                        keep     reads a0 a1 a2 a3 t0 t1 t2 t3 f1 f2 f3 f4 f12 f13 fcc vq vf5.x vf5.y vf5.z vf5.w vf6.x vf6.y vf6.z vf6.w vf7.x vf7.y vf7.z vf8.x vf8.y vf8.z vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot46b.cpp (the callee may change it)
+01397110 gamecore_sub_01397110                        convert  handed to guest code only (a taken address)
+013976b8 gamecore_sub_013976B8                        keep     used as other than a call target in decomp_bridle.cpp: return sotc_decomp::recompiled(kHead)(rdram, ctx, runtime);
+013978e8 gamecore_sub_013978E8                        keep     used as other than a call target in decomp_bridle.cpp: return sotc_decomp::recompiled(kThree)(rdram, ctx, runtime);
+0139aa00 ColCont2_IsColStatus                         convert  1 call in decomp_scriptvm2.cpp
+0139aa50 ColCont2_IsEventColStatus                    convert  1 call in decomp_scriptvm2.cpp
+0139aaa0 ColCont2_IsParentObj                         keep     reads a0 a1 after a call in decomp_scriptvm2.cpp (the callee may change it)
+013b5390 getPlayerColCont2                            keep     reads a0 after a call in decomp_scriptvm2.cpp (the callee may change it)
+013b54c8 playerPlaneJudgeFuncCameraFilter             keep     used as other than a call target in decomp_collision.cpp: case kPlayerCameraFilter:
+013b6f88 nico_ForceChangePlayerHorseRidingControl     convert  1 call in sotc_replay.cpp
+013b7730 gamecore_sub_013B7730                        keep     reads a0 f0 f12 f13 f14 f15 f16 f17 after a call in sotc_replay.cpp (the callee may change it; v0 / f0 not always set)
+013b8dc8 gamecore_sub_013B8DC8                        keep     used as other than a call target in decomp_gc13b8dc8.cpp: return sotc_decomp::recompiled(kAddress)(rdram, ctx, runtime);
+013ba790 gamecore_sub_013BA790                        convert  handed to guest code only (a taken address)
+013cb8e8 gamecore_sub_013CB8E8                        keep     used as other than a call target in decomp_collision.cpp: case kGamecore13cb8e8:
+013cf258 gamecore_sub_013CF258                        keep     used as other than a call target in decomp_scriptvm.cpp: ctx->pc = kFrameEnd;
+013cf9a8 scrRun                                       keep     used as other than a call target in decomp_scriptvm.cpp: if (ctx->pc != kScrRun)
+013cf9c8 scrRunM                                      keep     reads v1 a0 a1 a2 a3 t0 t1 t2 t3 h_v0 h_v1 f0 f1 f2 f3 f4 f5 f6 f7 f12 f13 f14 f15 f16 f17 f18 f19 fcc after a call in decomp_scriptvm4.cpp (the callee may change it; v0 / f0 not always set)
+013cfae8 GetSCRCharaAIWorkPtr                         keep     used as other than a call target in decomp_scriptvm2.cpp: sotc_decomp::guestFunction(runtime, kAiWork) != &aiWorkSw)
+013cfb08 CheckSCRCharaAIWorkPtr                       convert  handed to guest code only (a taken address)
+013d38c0 AI_OptFloatFrameSample                       keep     used as other than a call target in decomp_x2.cpp: if (!on() || ctx->pc != kOptSample)
+013d3c68 AI_GetYRotQuaternion                         keep     reads v0 a0 f12 fcc vf5.x vf6.x vf6.y vf6.z vf6.w vf8.x vf8.y vf8.z vf10.x vf10.y vf10.z vf10.w vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf13.x vf13.y vf13.z vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot44c.cpp (the callee may change it; v0 / f0 not always set)
+013d3da0 AI_UpdateVelocity                            keep     the address is named in decomp_hot43d.cpp: case 0x013D3DA0u:
+013d4820 AI_GetRotVelocity                            keep     reads v0 f14 f15 f16 fcc after a call in decomp_hot43i.cpp (the callee may change it; v0 / f0 not always set)
+013d4a28 AI_GetInterRatio                             keep     used as other than a call target in decomp_hot48c.cpp: sotc_decomp::guestFunction(runtime, kInterRatio) != &lift_d1::AI_GetInterRatio || !A3_GO_L
+013d4ce0 AI_GetAreaDistScale                          keep     reads fcc after a call in decomp_hot43i.cpp (the callee may change it)
+013d4ef8 AI_GetSideSignalFromDirLev                   keep     reads fcc vf5.x vf6.x vf6.y vf6.z vf6.w vf7.x vf7.y vf7.z vacc.x vacc.y vacc.z after a call in decomp_hot43i.cpp (the callee may change it)
+013d54f0 AI_JudgeNotCharaObjFunc                      keep     used as other than a call target in decomp_collision.cpp: (filter == kNotCharacter2 && sotc_decomp::jalTarget(g.rdram, 0x013D54F8u) == 0x010C0A70u))
+013d5510 AI_JudgeColAttrFunc                          keep     used as other than a call target in decomp_collision.cpp: case kAiJudgeColAttr:
+013d8b38 gamecore_sub_013D8B38                        keep     reads v1 a1 a2 f1 f2 f12 vf5.x vf5.y vf5.z vf5.w vf6.x vf6.y vf6.z vf6.w vf8.x vf8.y vf8.z vf10.x vf10.y vf10.z vf10.w vf11.x vf11.y vf11.z vf11.w vf12.x vf12.y vf12.z vf12.w vf13.x vf13.y vf13.z vf13.w vf14.x vf14.y vf14.z vf14.w vf15.x vf15.y vf15.z vf15.w vf16.x vf16.y vf16.z vf16.w vf17.x vf17.y vf17.z vacc.x vacc.y vacc.z vacc.w after a call in decomp_hot44c.cpp (the callee may change it)
+013dd228 gamecore_sub_013DD228                        keep     used as other than a call target in decomp_hot43i.cpp: return sotc_decomp::recompiled(kSteer)(rdram, ctx, runtime);
+013e1460 gamecore_sub_013E1460                        keep     register number not a literal in ld (line 47) after a call (leader_exact.h)
+013e1520 gamecore_sub_013E1520                        keep     used as other than a call target in decomp_ai106.cpp: ctx->pc = kLeader;
+013e1e48 gamecore_sub_013E1E48                        keep     used as other than a call target in decomp_hot43d.cpp: return sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
+013e30d0 gamecore_sub_013E30D0                        keep     a later guest call reads vf10.y vf10.z vf10.w, which the callee may change (decomp_scriptvm4.cpp)
+013e3840 gamecore_sub_013E3840                        convert  handed to guest code only (a taken address)
+013ef378 gamecore_sub_013EF378                        keep     used as other than a call target in decomp_hot43e.cpp: return sotc_decomp::recompiled(kSelf)(rdram, ctx, runtime);
+013f0888 gamecore_sub_013F0888                        keep     reads a0 a1 a2 a3 t0 t1 t2 t3 f0 f12 f13 f14 f15 f16 f17 f18 f19 fcc after a call in decomp_hot43e.cpp (the callee may change it; v0 / f0 not always set)
+013f1290 gamecore_sub_013F1290                        keep     reads a1 after a call in decomp_hot43e.cpp (the callee may change it)
+013f12f0 gamecore_sub_013F12F0                        keep     reads a0 after a call in decomp_hot43e.cpp (the callee may change it)
+013f1330 gamecore_sub_013F1330                        keep     reads a0 a1 a2 after a call in decomp_hot43e.cpp (the callee may change it)
+013f1370 gamecore_sub_013F1370                        keep     reads a0 a1 a2 a3 t0 t1 t2 t3 after a call in decomp_hot43e.cpp (the callee may change it)
+013f13e0 gamecore_sub_013F13E0                        keep     reads a0 after a call in decomp_hot43e.cpp (the callee may change it)
+013f1430 gamecore_sub_013F1430                        keep     reads a0 a3 after a call in decomp_hot43e.cpp (the callee may change it)
+013f67b8 gamecore_sub_013F67B8                        keep     reads a0 a1 a2 a3 t0 t1 t2 fcc after a call in decomp_lifebar.cpp (the callee may change it)
+013f8668 gamecore_sub_013F8668                        keep     used as other than a call target in decomp_lifebar.cpp: ctx->pc = kRing;
+013f8958 gamecore_sub_013F8958                        keep     the address is named in sotc_native.cpp: {0x013F6B20u, 0x013F8958u},
+013f8b58 gamecore_sub_013F8B58                        convert  handed to guest code only (a taken address)
+013fa628 startAttackEffect                            convert  1 call in decomp_hot46d.cpp
+013fdb28 gamecore_sub_013FDB28                        keep     register number not a literal in setF (line 813) after a call (decomp_hot46e.cpp)
+013fdd68 DispWithSwordBlur                            keep     the address is named in sotc_native.cpp: const bool haze = (ra >= 0x010F3FB0u && ra < 0x010F4890u) || (ra >= 0x013FDD68u && ra < 0x
+0140ee60 camera_collision_check_direct                keep     used as other than a call target in decomp_collision.cpp: return sotc_decomp::recompiled(kCameraCheckDirect)(rdram, ctx, runtime);
+0140efc0 camera_invisible_collision_check_direct_by_exception_obj keep     used as other than a call target in decomp_collision.cpp: return sotc_decomp::recompiled(kCameraInvisible)(rdram, ctx, runtime);
+0140fab8 gamecore_sub_0140FAB8                        keep     used as other than a call target in decomp_collision.cpp: if ((filter == kNotCharacter && sotc_decomp::jalTarget(g.rdram, 0x0140FAC0u) == 0x010C0A70
+014119e8 is_pass_camera_etc_condition                 keep     reads a0 a1 a2 a3 after a call in decomp_hot44c.cpp (the callee may change it)
+01413350 get_mode_condition_segment_camera_place_status keep     reads a1 a2 after a call in decomp_hot44c.cpp (the callee may change it)
+0141a7b8 CAM_get_target_obj                           convert  1 call in decomp_hot44c.cpp
+0141ce38 get_camera_move_collision_group              keep     never called by the constant (only compared with the code's jal: called through it, not checked)
+0141ce40 get_camera_visible_collision_group           keep     never called by the constant (only compared with the code's jal: called through it, not checked)
+0141ce60 get_cur_camera_target                        keep     never called by the constant (only compared with the code's jal: called through it, not checked)
+0141d390 get_main_cameraman_camera_obj                keep     reads v1 a0 after a call in decomp_scriptvm.cpp (the callee may change it)
+0141f310 gamecore_sub_0141F310                        convert  handed to guest code only (a taken address)
+01426100 gamecore_sub_01426100                        keep     reads v0 a0 a1 a2 a3 f12 after a call in decomp_hot44c.cpp (the callee may change it; v0 / f0 not always set)
+01426218 gamecore_sub_01426218                        keep     reads a0 a1 after a call in decomp_hot44c.cpp (the callee may change it)
+01427ad8 gamecore_sub_01427AD8                        keep     used as other than a call target in decomp_hot43a.cpp: return sotc_decomp::recompiled(kRecordFill)(rdram, ctx, runtime);
+0142c288 reset_game_camera_param_update_data_manager  keep     reads v0 a0 a1 after a call in decomp_hot44c.cpp (the callee may change it; v0 / f0 not always set)
+0142c330 set_update_data_game_camera_param_update_data_manager keep     reads v0 a0 a1 a2 a3 t0 f12 after a call in decomp_hot44c.cpp (the callee may change it; v0 / f0 not always set)
+0142da48 execPointListSort                            keep     used as other than a call target in decomp_pointsort.cpp: return sotc_decomp::recompiled(kSort)(rdram, ctx, runtime);
+01431ce0 getPassageWork                               keep     register number not a literal in scale (line 245) after a call (decomp_hot46b.cpp)
+014333b0 getLineDataByAreaIdx                         keep     register number not a literal in scale (line 245) after a call (decomp_hot46b.cpp)
+01433450 getPointDataByAreaIdx                        keep     used as other than a call target in decomp_pointsort.cpp: const bool inlineData = sotc_decomp::guestFunction(runtime, kPointData) == &decomp_pointda
+014336a0 pathJudgeFunc                                keep     used as other than a call target in decomp_collision.cpp: case kPathJudge:
+01434c00 gamecore_sub_01434C00                        keep     used as other than a call target in decomp_collision.cpp: case kGamecoreSurface:
+01434fc0 gamecore_sub_01434FC0                        keep     used as other than a call target in decomp_collision.cpp: if (filter == kNotPlayer)
+014383f0 moveCtrlWallJudgeFunc                        keep     used as other than a call target in decomp_collision.cpp: case kMoveCtrlWall:
+01444800 gamecore_sub_01444800                        keep     used as other than a call target in decomp_collision.cpp: case kAnySurface:
+01446f80 adjustAnglePI                                keep     reads f1 f12 fcc after a call in decomp_hot46b.cpp (the callee may change it)
+01447178 getValueInterp                               keep     register number not a literal in scale (line 245) after a call (decomp_hot46b.cpp)
+01450b60 SCRFuncConditionExecFunc                     keep     used as other than a call target in decomp_scriptvm2.cpp: if (!sotc_decomp::scriptVmOn() || ctx->pc != kCondExecFunc)
+01450bb8 SCRFuncSubFunc                               keep     used as other than a call target in decomp_scriptvm2.cpp: if (!sotc_decomp::scriptVmOn() || ctx->pc != kSubFunc)
+01451468 SCRFuncStartEventDemoGameModeCheck           convert  handed to guest code only (a taken address)
+01455aa0 execCondition                                keep     register number not a literal in execSCRBaseFunc (line 193) after a call (decomp_scriptvm2.cpp)
+01455f80 getSCRDataCtrlWork                           keep     a register by a computed number (line 409) after a call (decomp_scriptvm2.cpp)
+01455fa8 execSCRBaseFunc                              keep     used as other than a call target in decomp_scriptvm2.cpp: ctx->pc = kExecBase;
+01456a38 SCRConditionPlayerParentColAttr              convert  handed to guest code only (a taken address)
+01457648 SCRConditionPlayerLastMotionShiftCheck       convert  handed to guest code only (a taken address)
+01457708 SCRConditionPlayerControlModeCheck           convert  handed to guest code only (a taken address)
+01457cf8 SCRConditionRootAnglePlayerWorldXZ           convert  handed to guest code only (a taken address)
+014582d8 SCRFuncVolumeCheckByGameObjForSelfPos        convert  handed to guest code only (a taken address)
+0145af30 createScrEventDemoManager                    convert  1 call in decomp_scriptvm2.cpp
+01464ed0 SCRSoundConditionPlayerParentColAttr         convert  handed to guest code only (a taken address)
+01465308 getSScriptWork                               convert  1 call in decomp_scriptvm2.cpp

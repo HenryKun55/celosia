@@ -6,8 +6,10 @@
 // adds functions. With the switch off nothing is wrapped (one getenv at install). Round P3: SOTC_P2BRACKET=2 adds kTargetsP3
 // (one level down); SOTC_P2BRACKET_CLOCK=1 runs them without K2 (Vita3K: call counts and the tree, microseconds).
 #include "sotc_p2.h"
+#include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 
 #include "ps2_runtime.h"
+#include "runtime/ps2_thread_load.h"
 
 #include <array>
 #include <cstdint>
@@ -36,6 +38,7 @@ namespace sotc_p2
         };
         constexpr int kMax = 128; // (ps2_vita_p2.cpp's p2b::kMax)
         std::array<Wrapped, kMax> g_w;
+        bool g_zoneMark = false; // round X2: SOTC_X2_ZONE=1 (read at install)
 
         struct Bracket
         {
@@ -50,6 +53,15 @@ namespace sotc_p2
         void wrapped(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             const Wrapped &w = g_w[Slot];
+            if (__builtin_expect(g_zoneMark, 0))
+            {
+                // Round X2 (SOTC_X2_ZONE=1 with SOTC_PROF129=1): prof129's samples inside this bracket carry zone
+                // 0x5000 | slot, so a script body's zone (decomp_w3) marks only its own self.
+                const ps2_load::GameZone z(0x5000u | static_cast<uint32_t>(Slot));
+                const Bracket b(w.id);
+                w.inner(rdram, ctx, runtime);
+                return;
+            }
             const Bracket b(w.id);
             w.inner(rdram, ctx, runtime);
         }
@@ -86,8 +98,6 @@ namespace sotc_p2
             {0x01102930u, "scripts:execScript"},
             {0x0110D0F8u, "scripts:ExecScriptLayoutObj"},
             {0x0113A340u, "particles:doit_particle_manager"},
-            {0x0113CA58u, "particles:particleUpdate"},
-            {0x0113E940u, "particles:particleDraw"},
             {0x011462A0u, "particles:doit_wind_manager"},
         };
         // Round P3 (SOTC_P2BRACKET=2; docs/decomp_p3.md): one level down, where the P2 console run's self cycles were
@@ -156,11 +166,32 @@ namespace sotc_p2
             {0x010F64C0u, "display:SetGeoDispClassLightColMan"},
             {0x010F8728u, "display:ExecGlobalLightMan"},
             {0x010F1A20u, "display:GetLayoutClass"},
-            {0x0113D988u, "particles:disp_particle_emitter"},
             {0x013FDD68u, "display:DispWithSwordBlur"},
             {0x0108D730u, "display:glVertexKick"},
             {0x0108FCC8u, "display:graphFsEffectReset"},
             {0x010998B8u, "display:modelSetEnviroment"},
+        };
+        // Round X1 (SOTC_P2BRACKET=2; docs/decomp_x1.md): GetCharaRootDynamics' recompiled helpers under xz (0x10e7610,
+        // already in kTargetsP3), each in its own bracket, so the console's parts run splits root dynamics' 1.1 M cycles
+        // a frame (the ones of more than ~100 bytes; the tiny getters stay in their caller's self).
+        constexpr Target kTargetsX1[] = {
+            {0x010DF218u, "characters:charrootdyn_updateCharacterClassParentGeometry"},
+            {0x010DCDF8u, "characters:charrootdyn_addWindDynamicsToRoot"},
+            {0x010DCF10u, "characters:charrootdyn_getPlaneYFittingVector"},
+            {0x010DCB10u, "characters:charrootdyn_addSlideElement"},
+            {0x010DE1A0u, "characters:charrootdyn_getRegularColFinderPosition"},
+            {0x010D3D20u, "characters:charrootdyn_acceptMotionRootOffset"},
+            {0x010D6BD8u, "characters:charrootdyn_setkeepcolhitstatus"},
+            {0x010DDFB0u, "characters:charrootdyn_restoreposition"},
+            {0x010DC270u, "characters:charrootdyn_getGPPlaneInfo"},
+            {0x010DEFD0u, "characters:charrootdyn_detectCharEdge"},
+            {0x010D5BF0u, "characters:charrootdyn_getNipPlaneStatus"},
+            {0x010D5A40u, "characters:charrootdyn_getChainStatus"},
+            {0x010DC990u, "characters:charrootdyn_getWaterStatus"},
+            {0x010D5D70u, "collision:GetCharaVCollisionStatus"},
+            {0x01129C10u, "collision:GetCollisionEdgeLinkDBVWallFinder"},
+            {0x010F1EE0u, "display:ParentLayoutObj"},
+            {0x001BCA40u, "characters:StabilizeToYRotQuaternion"},
         };
         // Round W3 (SOTC_P2BRACKET=3; docs/decomp_w3.md): the script walk's callees and the camera's steps (lifted code
         // calls them as known natives; wrapped, the slot no longer holds the known one, so the call goes through the table).
@@ -194,6 +225,8 @@ namespace sotc_p2
     {
         if (!ps2x_p2b_wanted())
             return;
+        if (const char *z = ps2_diag::env("SOTC_X2_ZONE"))
+            g_zoneMark = std::atoi(z) != 0;
         static const auto wrappers = makeWrappers(std::make_integer_sequence<int, kMax>{});
         int slot = 0;
         auto wrap = [&](uint32_t address, const char *name)
@@ -216,13 +249,17 @@ namespace sotc_p2
         for (const Target &t : kTargets)
             wrap(t.address, t.name);
         if (ps2x_p2b_level() >= 2)
+        {
             for (const Target &t : kTargetsP3)
                 wrap(t.address, t.name);
+            for (const Target &t : kTargetsX1)
+                wrap(t.address, t.name);
+        }
         if (ps2x_p2b_level() >= 3)
             for (const Target &t : kTargetsW3)
                 wrap(t.address, t.name);
         static std::vector<std::string> extraNames;
-        if (const char *extra = std::getenv("SOTC_P2BRACKET_EXTRA"))
+        if (const char *extra = ps2_diag::env("SOTC_P2BRACKET_EXTRA"))
         {
             const std::string list(extra);
             size_t at = 0;
@@ -246,7 +283,7 @@ namespace sotc_p2
         }
         // Round W1: the direct brackets (natives' parts; both halves of the W1 A/B).
         static const char *const kDirectNames[kDirectCount] = {"display:w1GroupPass", "display:w1CopyList", "display:w1LightPass",
-                                                               "display:w1DrawLoop", "display:w1Palette", "display:w1CalcLight"};
+                                                               "display:w1DrawLoop", "display:w1Palette"};
         int direct = 0;
         for (int i = 0; i < kDirectCount; ++i)
             if ((g_direct[i] = ps2x_p2b_register(kDirectNames[i])) >= 0)
@@ -268,7 +305,7 @@ namespace sotc_p2
         if (token)
             ps2x_p2b_leave(token);
     }
-    int g_direct[kDirectCount] = {-1, -1, -1, -1, -1, -1};
+    int g_direct[kDirectCount] = {-1, -1, -1, -1, -1};
     uint32_t directEnter(int id) { return ps2x_p2b_enter(id); }
     void directLeave(uint32_t token) { ps2x_p2b_leave(token); }
 }
@@ -279,7 +316,7 @@ namespace sotc_p2
     int named(const char *, int) { return -1; }
     uint32_t open(int) { return 0u; }
     void close(uint32_t) {}
-    int g_direct[kDirectCount] = {-1, -1, -1, -1, -1, -1};
+    int g_direct[kDirectCount] = {-1, -1, -1, -1, -1};
     uint32_t directEnter(int) { return 0u; }
     void directLeave(uint32_t) {}
 }

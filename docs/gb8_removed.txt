@@ -1,0 +1,11 @@
+# Round GB8's functions without their generated body (docs/decomp_gb8.md): reached bodies that ran as PS2-generated C with no holder
+# remade as host C++ (game/overrides/gb8_card.h: manager_sub_01148548, the memory card's save writer; game/overrides/gb8_animal.h:
+# gamecore_sub_013D79A8, the small animal AI's frame; game/overrides/gb8_yamori.h: gamecore_sub_0140B8B0, the lizard colossus's
+# attack point; game/overrides/gb8_damage.h: updateDamageGeo, a hit's geometry on a part), proven against the generated bodies by tools/gb8_check.py; their natives (game/overrides/gb8_native.cpp,
+# SOTC_REMADE) hold the slots and answer the stubs.
+# `entry`: the function is reached and answered by the native (tools/gb1_reach.py --check checks only `gone` lines).
+# tools/co1_reach.py (remade()), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x01148548 manager_sub_01148548 entry
+0x013d79a8 gamecore_sub_013D79A8 entry
+0x0140b8b0 gamecore_sub_0140B8B0 entry
+0x01107420 updateDamageGeo entry

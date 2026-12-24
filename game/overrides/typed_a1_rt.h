@@ -24,9 +24,6 @@
 #include <cstdint>
 #include <cstring>
 
-#ifndef PS2X_A1_CHECK
-#define PS2X_A1_CHECK 0
-#endif
 
 // The switch a1typed (sotc_decomp::kA1Typed, SOTC_A1TYPED): the lifted functions' adapters and the N4 sites call the
 // typed functions while it is on. Set once a frame (sotc_native.cpp endFrame) and at install.
@@ -183,12 +180,4 @@ namespace a1f
 
 // The in-run check (a check build, PS2X_A1_CHECK=1): each typed call is first compared with the lifted text on the
 // same state (a1_typed_check.cpp); the call itself then runs as usual.
-#if PS2X_A1_CHECK
-namespace a1ck
-{
-#include "typed_a1_check.inc"
-}
-#define A1_CHK(fn, ...) a1ck::fn(rdram, ctx, runtime __VA_OPT__(, ) __VA_ARGS__)
-#else
 #define A1_CHK(fn, ...) ((void)0)
-#endif

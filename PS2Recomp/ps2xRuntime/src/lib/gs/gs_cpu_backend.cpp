@@ -710,6 +710,115 @@ static void bloomRegionLog(const uint8_t *vram, uint64_t frame, const char *when
                  in ? inSum / in : 0.0, in ? 100.0 * inClip / in : 0.0, out ? outSum / out : 0.0);
 }
 
+#if defined(__APPLE__)
+// SOTC_PAIR_TRACE=1 (the Mac, debugging, round W2, with SOTC_PAIR_DUMP; sotc_native.cpp's pairDump sets these for one
+// game frame, the queues empty before and after it): each run of draws with the same registers is a line of
+// <dir>/t_<frame>.txt, and the target as it stands after each pass (the registers but the world's textures) is
+// t_<frame>_<line>.rgba.
+std::atomic<uint64_t> ps2xGsPairTrace{0};
+char ps2xGsPairTraceDir[1024] = {};
+
+void GSCpuBackend::pairTraceDraw(const GSPrimitiveBatch &batch)
+{
+    struct Key
+    {
+        uint64_t alpha, test, tex0, flags;
+        bool operator==(const Key &o) const { return alpha == o.alpha && test == o.test && tex0 == o.tex0 && flags == o.flags; }
+    };
+    static Key last{}, lastPass{};
+    static uint64_t frame = 0;
+    static FILE *log = nullptr;
+    static uint32_t line = 0, draws = 0;
+    static GSFrameReg target{};
+    static uint32_t targetHeight = 0;
+    static float box[4] = {}, fog[2] = {}, al[2] = {}, z[2] = {}, grey[2] = {};
+    const auto finishLine = [&]
+    {
+        if (log && draws)
+            std::fprintf(log, " draws %u bbox (%.0f,%.0f)-(%.0f,%.0f) fog %.0f..%.0f a %.0f..%.0f g %.0f..%.0f z %.0f..%.0f\n", draws, box[0], box[1], box[2], box[3], fog[0], fog[1], al[0], al[1], grey[0], grey[1], z[0], z[1]);
+        draws = 0;
+    };
+    const auto save = [&]
+    {
+        flushPendingUnlocked("PairTrace");
+        finishPendingUnlocked();
+        char path[1200];
+        std::snprintf(path, sizeof(path), "%s/t_%llu_%u.rgba", ps2xGsPairTraceDir, (unsigned long long)frame, line);
+        const uint32_t w = target.fbw * 64u, h = targetHeight;
+        if (!w || !h)
+            return;
+        if (FILE *f = std::fopen(path, "wb"))
+        {
+            std::fprintf(f, "%u %u\n", w, h);
+            for (uint32_t y = 0; y < h; ++y)
+                for (uint32_t x = 0; x < w; ++x)
+                    std::fwrite(&m_vram[GSPSMCT32::addrPSMCT32(target.fbp * 32u, target.fbw, x, y) % GSMem::MEMORY_SIZE], 1, 4, f);
+            std::fclose(f);
+        }
+    };
+    const uint64_t now = ps2xGsPairTrace.load(std::memory_order_acquire);
+    const auto &c = batch.state.context;
+    const auto &p = batch.state.prim;
+    if (frame != now)
+    {
+        finishLine();
+        if (log)
+            std::fclose(log);
+        frame = now;
+        line = 0;
+        last = lastPass = {};
+        target = {};
+        targetHeight = 0;
+        char path[1200];
+        std::snprintf(path, sizeof(path), "%s/t_%llu.txt", ps2xGsPairTraceDir, (unsigned long long)now);
+        log = std::fopen(path, "w");
+    }
+    const uint64_t tex = p.tme ? (static_cast<uint64_t>(c.tex0.tbp0) | (static_cast<uint64_t>(c.tex0.psm) << 16) | (static_cast<uint64_t>(c.tex0.tcc) << 24) | (static_cast<uint64_t>(c.tex0.tfx) << 25) | (1ull << 32)) : 0u;
+    const Key key{c.alpha, c.test, tex,
+                  static_cast<uint64_t>(c.frame.fbp) | (static_cast<uint64_t>(p.type) << 10) | (static_cast<uint64_t>(p.fge) << 14) | (static_cast<uint64_t>(p.abe) << 15) | (static_cast<uint64_t>(c.zbuf.zmask) << 16) |
+                      (static_cast<uint64_t>(c.frame.fbmsk) << 17)};
+    if (!(key == last))
+    {
+        finishLine();
+        Key pass = key;
+        pass.flags &= ~(0x1Full << 10); // not the primitive's type and FGE
+        pass.flags |= static_cast<uint64_t>(p.type == GS_PRIM_SPRITE) << 10;
+        if (p.tme && !((c.tex0.tbp0 & 31u) == 0u && c.tex0.psm == 0u))
+            pass.tex0 = 1u;
+        if (!(pass == lastPass))
+        {
+            if (lastPass.flags || lastPass.test || lastPass.alpha)
+                save();
+            lastPass = pass;
+        }
+        last = key;
+        ++line;
+        if (log)
+            std::fprintf(log, "%u: fbp %u fbw %u prim %u tme %u tbp %u psm %x tbw %u tcc %u tfx %u tex1 %llx clamp %llx fst %u fge %u fogcol %02x%02x%02x abe %u alpha %llx test %llx zbp %u zmsk %u fbmsk %x sc %u,%u-%u,%u", line,
+                         c.frame.fbp, c.frame.fbw, (unsigned)p.type, (unsigned)p.tme, c.tex0.tbp0, (unsigned)c.tex0.psm, (unsigned)c.tex0.tbw, (unsigned)c.tex0.tcc, (unsigned)c.tex0.tfx, (unsigned long long)c.tex1, (unsigned long long)c.clamp, (unsigned)p.fst,
+                         (unsigned)p.fge, (unsigned)makePixelPipe(batch.state).fogR, (unsigned)makePixelPipe(batch.state).fogG, (unsigned)makePixelPipe(batch.state).fogB, (unsigned)p.abe, (unsigned long long)c.alpha,
+                         (unsigned long long)c.test, c.zbuf.zbp, (unsigned)c.zbuf.zmask, c.frame.fbmsk, c.scissor.x0, c.scissor.y0, c.scissor.x1, c.scissor.y1);
+        box[0] = box[1] = fog[0] = al[0] = z[0] = grey[0] = 1e12f;
+        box[2] = box[3] = fog[1] = al[1] = z[1] = grey[1] = -1e12f;
+        target = c.frame;
+        targetHeight = std::min<uint32_t>(c.scissor.y1 + 1u, 512u);
+    }
+    ++draws;
+    for (uint32_t i = 0; i < batch.vertexCount; ++i)
+    {
+        const GSVertex &v = batch.vertices[i];
+        const float x = v.x - (c.xyoffset.ofx >> 4), y = v.y - (c.xyoffset.ofy >> 4), g = (v.r + v.g + v.b) / 3.0f;
+        box[0] = std::min(box[0], x), box[1] = std::min(box[1], y), box[2] = std::max(box[2], x), box[3] = std::max(box[3], y);
+        fog[0] = std::min<float>(fog[0], v.fog), fog[1] = std::max<float>(fog[1], v.fog);
+        al[0] = std::min<float>(al[0], v.a), al[1] = std::max<float>(al[1], v.a);
+        grey[0] = std::min(grey[0], g), grey[1] = std::max(grey[1], g);
+        z[0] = std::min<float>(z[0], v.z), z[1] = std::max<float>(z[1], v.z);
+        if (draws <= 2u && log)
+            std::fprintf(log, " [%.1f,%.1f z%.0f st %.4f,%.4f uv %.1f,%.1f rgba %u,%u,%u,%u f %u]", x, y, (double)v.z, v.q != 0.0f ? v.s / v.q : v.s, v.q != 0.0f ? v.t / v.q : v.t, v.u / 16.0, v.v / 16.0, v.r, v.g, v.b, v.a, v.fog);
+    }
+}
+#endif
+
 void GSCpuBackend::Submit(const GSPrimitiveBatch &batch)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
@@ -749,6 +858,14 @@ void GSCpuBackend::Submit(const GSPrimitiveBatch &batch)
         if (fan)
             armedFbp = static_cast<int>(c.frame.fbp);
     }
+#if defined(__APPLE__)
+    if (__builtin_expect(ps2xGsPairTrace.load(std::memory_order_acquire) != 0u, 0))
+        pairTraceDraw(batch);
+    // PS2X_GS_FROM_FRAME=<n>: no triangles, nothing into the picture before game frame n (transfers and textures made with sprites still done): a run reaches a late frame sooner.
+    static const uint64_t fromFrame = std::getenv("PS2X_GS_FROM_FRAME") ? std::strtoull(std::getenv("PS2X_GS_FROM_FRAME"), nullptr, 10) : 0u;
+    if (fromFrame && (batch.state.prim.type != GS_PRIM_SPRITE || batch.state.context.frame.fbp == 224u) && ps2_stats::vif1Chains.load(std::memory_order_relaxed) < fromFrame)
+        return;
+#endif
     // PS2X_GS_SKIP_TBP=<tbp0>: debugging aid, drop textured draws from that address.
     static const long skipTbp = std::getenv("PS2X_GS_SKIP_TBP") ? std::atol(std::getenv("PS2X_GS_SKIP_TBP")) : -1;
     if (skipTbp >= 0 && batch.state.prim.tme && batch.state.context.tex0.tbp0 == static_cast<uint32_t>(skipTbp))
@@ -814,12 +931,12 @@ void GSCpuBackend::Submit(const GSPrimitiveBatch &batch)
         static const std::array<int, 4> rect = []
         {
             std::array<int, 4> v = {95, 30, 125, 100};
-            if (const char *e = std::getenv("SOTC_BLOOM_RECT"))
+            if (const char *e = ps2_diag::env("SOTC_BLOOM_RECT"))
                 std::sscanf(e, "%d,%d,%d,%d", &v[0], &v[1], &v[2], &v[3]);
             return v;
         }();
         const auto &cc = batch.state.context;
-        static const bool anyFbp = std::getenv("SOTC_BLOOM_RECT_ANYFBP") != nullptr;
+        static const bool anyFbp = ps2_diag::env("SOTC_BLOOM_RECT_ANYFBP") != nullptr;
         if (anyFbp && cc.frame.fbp != 224u && batch.state.prim.type != GS_PRIM_SPRITE)
             std::fprintf(stderr, "[bloom:gs] f=%llu draw into fbp %u fbw %u prim %u tbp/32 %u zbp %u ztst %u\n", (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed),
                          cc.frame.fbp, cc.frame.fbw, (unsigned)batch.state.prim.type, cc.tex0.tbp0 / 32u, cc.zbuf.zbp, (unsigned)((cc.test >> 17) & 3u));
@@ -2405,11 +2522,18 @@ void GSCpuBackend::WritePixel(const PixelPipe &pipe, int x, int y, int z, uint8_
     if (x < pipe.scissorX0 || x > pipe.scissorX1 || y < pipe.rowY0 || y > pipe.rowY1)
         return;
 
+#if defined(__APPLE__)
+    static const int gsRound = std::getenv("PS2X_GS_ROUND") && std::atoi(std::getenv("PS2X_GS_ROUND")) != 0 ? 64 : 0;
+#else
+    constexpr int gsRound = 0;
+#endif
     if (pipe.fge)
     {
         const uint32_t inverseFog = 255u - fog;
         auto applyFog = [&](uint8_t input, uint8_t fogColor) -> uint8_t
         {
+            if (gsRound)
+                return static_cast<uint8_t>((static_cast<uint32_t>(fog) * input + inverseFog * fogColor + 127u) / 255u);
             return static_cast<uint8_t>(((static_cast<uint32_t>(fog) * input) >> 8) + ((inverseFog * fogColor) >> 8));
         };
 
@@ -2478,10 +2602,12 @@ void GSCpuBackend::WritePixel(const PixelPipe &pipe, int x, int y, int z, uint8_
                     return cd;
                 return 0;
             };
+            // PS2X_GS_ROUND=1 (measuring, round W2): blending and fog rounded to the nearest, as a PC's or the Vita's GPU
+            // does, not cut as the GS does: the share of the native picture's extra brightness that is only this.
             const int cAlpha = (pipe.csel == 0) ? a : (pipe.csel == 1) ? da : pipe.fix;
-            r = clampU8(((pickRGB(pipe.asel, r, dr) - pickRGB(pipe.bsel, r, dr)) * cAlpha >> 7) + pickRGB(pipe.dsel, r, dr));
-            g = clampU8(((pickRGB(pipe.asel, g, dg) - pickRGB(pipe.bsel, g, dg)) * cAlpha >> 7) + pickRGB(pipe.dsel, g, dg));
-            b = clampU8(((pickRGB(pipe.asel, b, db) - pickRGB(pipe.bsel, b, db)) * cAlpha >> 7) + pickRGB(pipe.dsel, b, db));
+            r = clampU8(((pickRGB(pipe.asel, r, dr) - pickRGB(pipe.bsel, r, dr)) * cAlpha + gsRound >> 7) + pickRGB(pipe.dsel, r, dr));
+            g = clampU8(((pickRGB(pipe.asel, g, dg) - pickRGB(pipe.bsel, g, dg)) * cAlpha + gsRound >> 7) + pickRGB(pipe.dsel, g, dg));
+            b = clampU8(((pickRGB(pipe.asel, b, db) - pickRGB(pipe.bsel, b, db)) * cAlpha + gsRound >> 7) + pickRGB(pipe.dsel, b, db));
         }
 
         if (writeMask.writeAlpha && pipe.forceAlphaMsb)
@@ -2861,6 +2987,59 @@ void GSCpuBackend::DrawTriangle(const GSPrimitiveBatch &batch)
     const float k0 = (fy1 - fy2) * winding * invAbsDenom;
     const float k1 = (fy2 - fy0) * winding * invAbsDenom;
     const float k2 = -(k0 + k1);
+
+    // PS2X_GS_MIPS=1 (debugging, round W2): the mipmaps (TEX1 MXL / MMIN / L / K, MIPTBP1 / 2), LOD = (log2(1 / |Q|) << L)
+    // + K a pixel. Without it level 0 is read at every distance: SotC's water surface has levels of a higher alpha
+    // (6, 75, 123 of 128 on the lake), so it is clear close by and covers what is under it in the distance.
+#if defined(__APPLE__)
+    static const bool mipsOn = std::getenv("PS2X_GS_MIPS") && std::atoi(std::getenv("PS2X_GS_MIPS")) != 0;
+#else
+    constexpr bool mipsOn = false;
+#endif
+    const uint32_t mmin = static_cast<uint32_t>(ctx.tex1 >> 6) & 7u;
+    const uint32_t mipLevels = mipsOn && state.prim.tme && !state.prim.fst && mmin >= 2u && mmin <= 5u ? std::min<uint32_t>(static_cast<uint32_t>(ctx.tex1 >> 2) & 7u, 6u) : 0u;
+    thread_local std::array<GSDrawState, 7> mipStates; // (level 1 on)
+    const bool lcm = (ctx.tex1 & 1u) != 0u;
+    const float mipK = static_cast<float>((static_cast<int32_t>(static_cast<uint32_t>(ctx.tex1 >> 32) << 20)) >> 20) / 16.0f;
+    const float mipL = static_cast<float>(1u << (static_cast<uint32_t>(ctx.tex1 >> 19) & 3u));
+    for (uint32_t l = 1; l <= mipLevels; ++l)
+    {
+        GSDrawState &m = mipStates[l] = state;
+        const uint64_t reg = l <= 3u ? ctx.miptbp1 : ctx.miptbp2;
+        const uint32_t at = ((l - 1u) % 3u) * 20u;
+        m.context.tex0.tbp0 = static_cast<uint32_t>(reg >> at) & 0x3FFFu;
+        m.context.tex0.tbw = static_cast<uint32_t>(reg >> (at + 14u)) & 0x3Fu;
+        m.textureWidth = static_cast<uint16_t>(std::max(1, state.textureWidth >> l));
+        m.textureHeight = static_cast<uint16_t>(std::max(1, state.textureHeight >> l));
+        m.linearFilter = mmin >= 4u;
+    }
+    const auto sampleMips = [&](float is, float it, float iq) -> uint32_t
+    {
+        const float q = std::max(std::fabs(iq), 1.0e-20f);
+        const float lod = std::clamp(lcm ? mipK : -std::log2(q) * mipL + mipK, 0.0f, static_cast<float>(mipLevels));
+        const auto level = [&](uint32_t l) -> uint32_t
+        {
+            if (l == 0u)
+                return SampleTexture(state, is, it, iq, 0, 0);
+            const void *decoded = t_texture;
+            t_texture = nullptr; // (the decoded copy is level 0's)
+            const uint32_t c = SampleTexture(mipStates[l], is, it, iq, 0, 0);
+            t_texture = decoded;
+            return c;
+        };
+        if (mmin == 2u || mmin == 4u) // the nearest level
+            return level(static_cast<uint32_t>(lod + 0.5f));
+        const uint32_t l0 = static_cast<uint32_t>(lod), l1 = std::min(l0 + 1u, mipLevels);
+        const float f = lod - static_cast<float>(l0);
+        const uint32_t a0 = level(l0);
+        if (f <= 0.0f || l1 == l0)
+            return a0;
+        const uint32_t b0 = level(l1);
+        uint32_t out = 0;
+        for (uint32_t k = 0; k < 32u; k += 8u)
+            out |= static_cast<uint32_t>(static_cast<float>((a0 >> k) & 0xFFu) * (1.0f - f) + static_cast<float>((b0 >> k) & 0xFFu) * f) << k;
+        return out;
+    };
     for (int y = minY; y <= maxY; ++y)
     {
         float py = static_cast<float>(y) + 0.5f;
@@ -2939,7 +3118,7 @@ void GSCpuBackend::DrawTriangle(const GSPrimitiveBatch &batch)
                     iv = 0;
                 }
 
-                uint32_t texel = SampleTexture(state, is, it, iq, iu, iv);
+                uint32_t texel = mipLevels ? sampleMips(is, it, iq) : SampleTexture(state, is, it, iq, iu, iv);
 
                 uint8_t tr = static_cast<uint8_t>(texel & 0xFF);
                 uint8_t tg = static_cast<uint8_t>((texel >> 8) & 0xFF);

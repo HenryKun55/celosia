@@ -1,0 +1,16 @@
+0133d0d0 gamecore_sub_0133D0D0
+0133cbe8 gamecore_sub_0133CBE8
+011214d0 manager_sub_011214D0
+011084c0 DebugDispVolumeShapeColor
+01451d88 SCRFuncSetAttainForPreParallelTrans
+01451f70 SCRFuncSetAttainForParallelTrans
+01120cb8 manager_sub_01120CB8
+010e4590 manager_sub_010E4590
+010ea718 manager_sub_010EA718
+010e9a50 manager_sub_010E9A50
+01121f60 DebugDispCollisionFinder
+01163170 disp_camera_region
+01124660 ClipCollisionVariableXZSurfaceCB
+013fc450 gamecore_sub_013FC450
+01391498 SCRFuncHorseEscapeFromBossMain
+011310f0 ClipCollisionDirectCallBackOneObjDoubleSide

@@ -74,8 +74,6 @@ namespace ps2_syscalls
         {
             EeScheduler &ee = runtime->eeScheduler();
             const auto handlers = runtime->takeEeExitHandlers(tid);
-            std::vector<GuestInvocation> invocations;
-            invocations.reserve(handlers.size());
             for (const PS2Runtime::EeExitHandlerRegistration &handler : handlers)
             {
                 if (handler.function == 0u || !runtime->hasFunction(handler.function))
@@ -89,17 +87,9 @@ namespace ps2_syscalls
                 SET_GPR_U32(&invocation.context, 4, handler.argument);
                 SET_GPR_U32(&invocation.context, 29, ee.invocationStackTop());
                 SET_GPR_U32(&invocation.context, 31, 0u);
-                invocations.push_back(std::move(invocation));
+                ee.invokeCurrent(std::move(invocation));
             }
-            if (invocations.empty())
-            {
-                ee.exitCurrent(deleteThread);
-            }
-            invocations.back().onComplete = [runtime, deleteThread](const R5900Context &, R5900Context &)
-            {
-                runtime->eeScheduler().exitCurrent(deleteThread);
-            };
-            ee.invokeCurrentSequence(std::move(invocations));
+            ee.exitCurrent(deleteThread);
         }
 
         void changePriorityImpl(uint8_t *rdram,
@@ -133,10 +123,6 @@ namespace ps2_syscalls
                               bool interruptSafe)
         {
             EeScheduler &ee = scheduler(rdram, ctx, runtime);
-            // Round B3: on a carrier, the in-place call (a woken higher-priority thread: a yield in place).
-            int inPlace = 0;
-            if (!interruptSafe && __builtin_expect(g_ps2xB3Sync != 0u, 0) && ee.carrierWakeup(static_cast<int>(getRegU32(ctx, 4)), inPlace))
-                return;
             const int result = ee.wakeupThread(static_cast<int>(getRegU32(ctx, 4)), interruptSafe);
             setReturnS32(ctx, result);
             ee.transferIfRequested(interruptSafe);
@@ -379,14 +365,8 @@ namespace ps2_syscalls
     void SleepThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         EeScheduler &ee = scheduler(rdram, ctx, runtime);
-        // Round B3: on a carrier, the in-place call (no wakeup counted: a yield in place; v0 KE_OK after the wake).
-        int inPlace = 0;
-        if (__builtin_expect(g_ps2xB3Sync != 0u, 0) && ee.carrierSleep(inPlace))
-            return;
-        ee.sleepCurrent();
-        if (runtime->m_eeClock.transferred)
-            return; // blocked, the switch made by returning (round 52): the wake sets v0
-        setReturnS32(ctx, KE_OK);
+        if (!ee.sleepCurrent()) // (a sleep's end sets v0)
+            setReturnS32(ctx, KE_OK);
     }
 
     void WakeupThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)

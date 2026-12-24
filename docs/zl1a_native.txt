@@ -1,0 +1,13 @@
+# zl1a_native.txt: the lifted functions tools/zl1a_native.py converted (docs/decomp_zl1a.md). Generated: do not edit.
+# address name batch | lifted markers | native lines | gotos | guest frame | calls
+001be3e0 iosGetASinfExact decomp_liftd3_00.cpp | 35 | 9 | 0 | sp | 1
+001c2058 getFrameBufferSize decomp_liftd3_00.cpp | 35 | 1 | 0 | - | 0
+001e0558 sceGsPutIMR decomp_liftd3_00.cpp | 44 | 5 | 0 | sp | 2
+01085258 bgDraw decomp_liftd4_00.cpp | 372 | 27 | 0 | sp | 9
+010874e8 depthOfField decomp_liftd3_00.cpp | 3487 | 329 | 0 | sp | 14
+010b0cb0 manager_sub_010B0CB0 decomp_liftd3_01.cpp | 528 | 95 | 0 | sp | 3
+010f1ee0 ParentLayoutObj decomp_liftd5_50.cpp | 261 | 31 | 0 | sp | 7
+010f2c78 GetLayoutClassWindGeometry decomp_liftd3_01.cpp | 127 | 63 | 0 | sp | 1
+011337e8 iosRotMatrixFromDirection decomp_liftd5_00.cpp | 86 | 39 | 0 | sp | 1
+011358c0 GetQuaternionFromDir decomp_liftd4_02.cpp | 248 | 86 | 0 | sp | 4
+013dcb80 gamecore_sub_013DCB80 decomp_liftd3_02.cpp | 179 | 173 | 22 | sp | 5

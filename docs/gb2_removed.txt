@@ -1,0 +1,19 @@
+# Round GB2's functions without their generated body (docs/decomp_gb2.md): reached bodies that ran as PS2-generated C with no
+# holder (tools/gb1_reach.py's "none" class) remade as host C++ (game/overrides/gb2_core.h, proven against the generated bodies
+# by tools/gb2_check.py); their native (game/overrides/gb2_native.cpp, SOTC_REMADE) holds the slot and answers the stub.
+# `entry`: the function is reached and answered by the native (tools/gb1_reach.py --check checks only `gone` lines).
+# tools/co1_reach.py (remade()), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x00123a18 ps2___moddi3 entry
+0x001c5548 spriteTexFast entry
+0x01099768 modelSetSurface entry
+0x010ed6a8 CreateGeoDispObj entry
+0x01114618 CreateSubLinkObjByGeometryPointer entry
+0x0114fd00 spriteDraw entry
+0x01169388 ExecEff entry
+0x011696a8 SequenceKickParticle entry
+0x01169800 SequenceKickSE entry
+0x0137d060 SCRSetLWSGeometryWithZY entry
+0x013b65d0 nico_ResetPlayerHorseRidingControlAndContinueMotionCurrentSpeed entry
+0x013b6d00 nico_ChangePlayerHorseRidingControlWithParentObj entry
+0x013b6dd8 nico_ChangePlayerHorseRidingControlWithVCol entry
+0x013b6eb0 nico_ChangePlayerHorseRidingControlWithHCol entry

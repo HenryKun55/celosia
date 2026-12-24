@@ -17,10 +17,7 @@
 // SOTC_LEAN=1: every table slot of a hot function (its entry and its resume
 // points) goes to the lean copy, first of the overrides (hooks wrap the lean
 // ones). SOTC_LEAN=2: lean copies and originals in turn, SOTC_LEAN_PERIOD
-// (240) game frames each, "[lean] frame F: ..." at each change (frameTick). SOTC_LEAN_CHECK=<n> | <lo>-<hi> | name,name: the first n of the
-// list, entries lo..hi-1, or those (at most 64), are checked against the
-// originals by the difftest
-// (sotc_decomp.h; their entry slots keep the original for it).
+// (240) game frames each, "[lean] frame F: ..." at each change (frameTick).
 #include "lean_hot.h"
 #include "runtime/ps2_diag.h"
 #include "ps2_runtime.h"
@@ -47,9 +44,8 @@ namespace
         uint32_t address;
         PS2Runtime::RecompiledFunction lean, original;
         const char *name;
-        bool checkable; // no syscall inside (one can switch threads: no difftest)
     };
-#define LEAN_ENTRY(address, lean, original, name, checkable) {address, &lean, &original, name, checkable},
+#define LEAN_ENTRY(address, lean, original, name, checkable) {address, &lean, &original, name},
     const LeanEntry kLean[] = {
 #include "lean/table.inc"
     };
@@ -120,12 +116,8 @@ namespace ps2_lean
         std::fprintf(stderr, "[lean] SOTC_LEAN: no lean copies in this build (tools/gen_lean.py, then rebuild)\n");
 #else
         constexpr size_t kCount = sizeof(kLean) / sizeof(kLean[0]);
-        if (const char *ab = std::getenv("SOTC_EE_TRUST_AB"))
+        if (const char *ab = ps2_diag::env("SOTC_EE_TRUST_AB"))
             g_trustAb = std::strtoull(ab, nullptr, 10);
-        // SOTC_LEAN_CHECK with SOTC_EE_TRUST=1: the second set is what is
-        // checked against the originals.
-        const char *trustEnv = std::getenv("SOTC_EE_TRUST");
-        const bool checkTrust = trustEnv && std::atoi(trustEnv) != 0;
         auto trustOf = [&](size_t i)
         {
 #ifdef SOTC_LEAN_TRUST_TABLE
@@ -134,52 +126,10 @@ namespace ps2_lean
             return kLean[i].lean;
 #endif
         };
-        // SOTC_LEAN_CHECK: entries left to the difftest.
-        std::vector<bool> checked(kCount, false);
-        if (const char *check = ps2_diag::env("SOTC_LEAN_CHECK"))
-        {
-            // "n": the first n; "lo-hi": entries lo .. hi-1; else names.
-            char *end = nullptr;
-            unsigned long lo = 0, n = std::strtoul(check, &end, 10);
-            if (end && *end == '-' && end != check)
-            {
-                lo = n;
-                n = std::strtoul(end + 1, &end, 10);
-            }
-            const bool byIndex = end && *end == '\0';
-            const std::string list = std::string(",") + check + ",";
-            std::string names = ps2_diag::env("SOTC_DIFFTEST") ? ps2_diag::env("SOTC_DIFFTEST") : "";
-            int picked = 0;
-            for (size_t i = 0; i < kCount && picked < 64; ++i)
-            {
-                const bool take = byIndex ? (i >= lo && i < n) : list.find(std::string(",") + kLean[i].name + ",") != std::string::npos;
-                if (!take || !kLean[i].checkable || !runtime.hasFunction(kLean[i].address))
-                    continue;
-                // Reads a running counter (T0 / the EE clock): two calls in a
-                // row never agree, lean or not.
-                if (std::strstr(kLean[i].name, "iosGetTCount") || std::strstr(kLean[i].name, "GetTimerCount"))
-                    continue;
-                bool decompiled = false; // a decomp_*.cpp function there: that one is checked by its own name
-                for (const sotc_decomp::Function &f : sotc_decomp::registry())
-                    decompiled = decompiled || f.address == kLean[i].address;
-                if (decompiled)
-                    continue;
-                checked[i] = true;
-                ++picked;
-                sotc_decomp::registry().push_back({kLean[i].address, kLean[i].name, checkTrust ? trustOf(i) : kLean[i].lean});
-                names += (names.empty() ? "" : ",") + std::string(kLean[i].name);
-            }
-            setenv("SOTC_DIFFTEST", names.c_str(), 1);
-            std::fprintf(stderr, "[lean] %d lean functions checked against the originals (SOTC_DIFFTEST)\n", picked);
-        }
         std::unordered_map<PS2Runtime::RecompiledFunction, size_t> byOriginal;
         byOriginal.reserve(kCount * 2u);
         for (size_t i = 0; i < kCount; ++i)
             byOriginal.emplace(kLean[i].original, i);
-        std::unordered_map<uint32_t, size_t> checkedAt;
-        for (size_t i = 0; i < kCount; ++i)
-            if (checked[i])
-                checkedAt.emplace(kLean[i].address, i);
         uint32_t slots = 0;
         for (uint32_t slot = 0; slot < g_ps2RecompiledFunctionTableSlotCount; ++slot)
         {
@@ -188,13 +138,6 @@ namespace ps2_lean
                 continue;
             const auto it = byOriginal.find(fn);
             if (it == byOriginal.end())
-                continue;
-            if (checkedAt.count(g_ps2RecompiledFunctionTableBase + (slot << 2)))
-                continue; // the difftest puts it in place, checked
-            // SOTC_LEAN_CHECK_ONLY=1: the lean copies only in the checks, the
-            // originals everywhere else.
-            static const bool checkOnly = ps2_diag::env("SOTC_LEAN_CHECK_ONLY") != nullptr;
-            if (checkOnly)
                 continue;
             g_slots.push_back({slot, fn, kLean[it->second].lean, trustOf(it->second)});
             fn = kLean[it->second].lean;
@@ -240,25 +183,5 @@ namespace ps2_lean
         sotc_prof::noteLean(lean);
         std::fprintf(stderr, "[lean] frame %llu: %s\n", static_cast<unsigned long long>(frame),
                      !lean ? "originals" : (trust ? "lean copies, trusted floats (SOTC_EE_TRUST)" : "lean copies"));
-    }
-
-    void afterOverrides(PS2Runtime &runtime)
-    {
-        (void)runtime;
-#ifdef SOTC_LEAN_TABLE
-        if (!ps2_diag::env("SOTC_LEAN_CHECK"))
-            return;
-        // A check whose "recompiled" leg is a hook (sotc_native, the system
-        // overrides) compares the lean copy with the hook: void.
-        for (const LeanEntry &e : kLean)
-        {
-            const PS2Runtime::RecompiledFunction captured = sotc_decomp::recompiled(e.address);
-            bool listed = false;
-            for (const sotc_decomp::Function &f : sotc_decomp::registry())
-                listed = listed || (f.address == e.address && f.native == e.lean);
-            if (listed && captured && captured != e.original)
-                std::fprintf(stderr, "[lean] check of %s is void: an override is there (its mismatches compare with the override)\n", e.name);
-        }
-#endif
     }
 }

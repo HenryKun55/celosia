@@ -1,0 +1,24 @@
+# round ZL4 (docs/decomp_zl4.md): the functions refused for "output sN" in zl3's census (docs/zl3_census.txt) and the callers refused
+# for them (callee X), candidates of the apply once tools/nb_abi.py find_saves follows a frame-pointer frame (ZL4_FPFRAME); listed for
+# ZL2_EXACT (FPU add / sub as the PS2's adder makes them) and for the proof
+01421a68 gamecore_sub_01421A68
+01147f80 manager_sub_01147F80
+013e73f0 Kite_GetPassageWork
+01422710 gamecore_sub_01422710
+014220d8 gamecore_sub_014220D8
+01422a28 gamecore_sub_01422A28
+01422410 gamecore_sub_01422410
+0141fea0 gamecore_sub_0141FEA0
+0141ea78 gamecore_sub_0141EA78
+01424d58 doit_game_camera
+013e1190 gamecore_sub_013E1190
+# the other functions the find_saves fix made natives in the first apply (t1): their ABI changed too (a frame pointer's frame or a
+# spilled saved register), or a callee of theirs did
+0012b018 sub_0012B018
+0012c470 _dtoa_r
+01148548 manager_sub_01148548
+01148ec8 manager_sub_01148EC8
+011490f8 mcManager
+013451c0 gamecore_sub_013451C0
+013d71f8 gamecore_sub_013D71F8
+013d79a8 gamecore_sub_013D79A8

@@ -13,15 +13,10 @@
 //
 // A7_GO: A6's condition with the switch a7typed (never on a worker shell: sotc_worker.cpp sets its NOCHK floor to UINTPTR_MAX; before round A13 it was 0 there, so this passed).
 #pragma once
+#include "t1_fold.h" // round T1: the frozen table's answers
 
 #include "typed_a6_rt.h"
 
-#ifndef PS2X_A7_CHECK
-#define PS2X_A7_CHECK 0
-#endif
-#if PS2X_A7_CHECK && !PS2X_A3_CHECK
-#error "PS2X_A7_CHECK needs PS2X_A3_CHECK (A7's check build counts with A3's counters)"
-#endif
 
 extern bool g_a7Typed; // the switch a7typed (sotc_decomp::kA7Typed, SOTC_A7TYPED), set once a frame (sotc_native.cpp)
 
@@ -53,56 +48,20 @@ namespace a4v
     PS2_FORCE_INLINE vec4 xor_ps(vec4 a, vec4 b) { return _mm_xor_ps(a, b); }
 }
 
-#if PS2X_A7_CHECK
-extern A3Stats g_a7s;
-inline bool a7GoCount(PS2Runtime *runtime, uintptr_t sp)
-{
-    ++g_a7s.entered;
-    if (!g_a7Typed)
-        return ++g_a7s.off, false;
-    if (sp < runtime->m_noCheckFloor)
-        return ++g_a7s.floor, false;
-    return true;
-}
-inline bool a7Holds(bool held)
-{
-    if (!held)
-        ++g_a7s.slot;
-    return held;
-}
-inline bool a7HoldsAt(uint32_t addr, PS2Runtime::RecompiledFunction got, bool held)
-{
-    if (!held)
-        ++g_a7s.slot, a3MissAt(7u, addr, reinterpret_cast<uintptr_t>(got));
-    return held;
-}
-#endif
 
-#if defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE && PS2X_A7_CHECK
-#define A7_GO() a7GoCount(runtime, PS2_N4_SP())
-#define A7_HOLDS(addr, known) a7HoldsAt((addr), PS2_GUEST_FN(addr), a6Is(PS2_GUEST_FN(addr), &known))
-#define A7_IN(id) a3InOn(g_a7s, runtime, (id))
-#define A7_OUT() a3Out(runtime)
-#elif defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
+#if   defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
 #define A7_GO() (g_a7Typed && PS2_N4_SP() >= runtime->m_noCheckFloor)
-#define A7_HOLDS(addr, known) a6Is(PS2_GUEST_FN(addr), &known) // round A9: as A6_HOLDS (DC2's GetCharacterClass entry)
+#define A7_HOLDS(addr, known) T1_FOLD(addr, a6Is(PS2_GUEST_FN(addr), &known)) // round A9: as A6_HOLDS (DC2's GetCharacterClass entry)
+#define A7_HOLDSN(addr, native, bit) T1_FOLD(addr, a10HoldsNative(PS2_GUEST_FN(addr), &native, bit)) // round NB12 (typed_a6_rt.h)
 #define A7_IN(id) ((void)0)
 #define A7_OUT() ((void)0)
 #else
 #define A7_GO() false
 #define A7_HOLDS(addr, known) false
+#define A7_HOLDSN(addr, native, bit) false
 #define A7_IN(id) ((void)0)
 #define A7_OUT() ((void)0)
 #endif
 
-// The in-run check (a check build, PS2X_A7_CHECK=1): each adapter call is first compared with the lifted text on the same
-// state (a7_typed_check.cpp); the call itself then runs as usual.
-#if PS2X_A7_CHECK
-namespace a7ck
-{
-#include "typed_a7_check.inc"
-}
-#define A7_CHK(fn, ...) a7ck::fn(rdram, ctx, runtime __VA_OPT__(, ) __VA_ARGS__)
-#else
+// A7_CHK: a no-op (its in-run check build is gone; the generated adapters still name it).
 #define A7_CHK(fn, ...) ((void)0)
-#endif

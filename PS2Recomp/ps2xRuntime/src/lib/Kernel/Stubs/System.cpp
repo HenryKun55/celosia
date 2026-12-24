@@ -48,14 +48,4 @@ namespace ps2_stubs
         TODO_NAMED("sceSetPtm", rdram, ctx, runtime);
     }
 
-    void sceDevVif0Reset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
-    void sceDevVu0Reset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        setReturnS32(ctx, 0);
-    }
-
 }

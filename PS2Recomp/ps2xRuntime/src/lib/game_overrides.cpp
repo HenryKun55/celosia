@@ -1,8 +1,5 @@
 #include "game_overrides.h"
 #include "ps2_runtime.h"
-#include "ps2_runtime_calls.h"
-#include "ps2_stubs.h"
-#include "ps2_syscalls.h"
 #include "ps2_log.h"
 #include <algorithm>
 #include <cctype>
@@ -58,34 +55,6 @@ namespace
         return leaf.string();
     }
 
-    std::optional<PS2Runtime::RecompiledFunction> resolveHandlerByName(std::string_view handlerName)
-    {
-        const std::string_view resolvedSyscall = ps2_runtime_calls::resolveSyscallName(handlerName);
-        if (!resolvedSyscall.empty())
-        {
-#define PS2_RESOLVE_SYSCALL(name)                   \
-    if (resolvedSyscall == std::string_view{#name}) \
-    {                                               \
-        return &ps2_syscalls::name;                 \
-    }
-            PS2_SYSCALL_LIST(PS2_RESOLVE_SYSCALL)
-#undef PS2_RESOLVE_SYSCALL
-        }
-
-        const std::string_view resolvedStub = ps2_runtime_calls::resolveStubName(handlerName);
-        if (!resolvedStub.empty())
-        {
-#define PS2_RESOLVE_STUB(name)                   \
-    if (resolvedStub == std::string_view{#name}) \
-    {                                            \
-        return &ps2_stubs::name;                 \
-    }
-            PS2_STUB_LIST(PS2_RESOLVE_STUB)
-#undef PS2_RESOLVE_STUB
-        }
-
-        return std::nullopt;
-    }
 }
 namespace ps2_game_overrides
 {
@@ -104,19 +73,6 @@ namespace ps2_game_overrides
 
         std::lock_guard<std::mutex> lock(registryMutex());
         descriptorRegistry().push_back(descriptor);
-    }
-
-    bool bindAddressHandler(PS2Runtime &runtime, uint32_t address, std::string_view handlerName)
-    {
-        const auto resolved = resolveHandlerByName(handlerName);
-        if (!resolved.has_value())
-        {
-            std::cerr << "[game_overrides] unresolved handler '" << handlerName
-                      << "' for address 0x" << std::hex << address << std::dec << std::endl;
-            return false;
-        }
-
-        return runtime.replaceFunction(address, resolved.value());
     }
 
     void applyMatching(PS2Runtime &runtime,

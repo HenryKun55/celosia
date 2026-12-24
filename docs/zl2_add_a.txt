@@ -1,0 +1,47 @@
+# zl2_add_a.txt: A-half lifted functions (tools/zl1a_native.py --list: converted) whose slot no hand rule but a site list holds
+00114020  # sceGsSetDefAlphaEnv decomp_liftd1_00.cpp 17 
+00114080  # sceGsSetHalfOffset decomp_liftd1_00.cpp 17 
+0012d7f0  # sub_0012D7F0 decomp_liftd1_00.cpp 11 
+001ad510  # iosGetTCount decomp_liftd1_00.cpp 7 
+001b8620  # iosUnitCurrentMatrix decomp_liftd1_01.cpp 15 table decomp_skeleton.cpp
+001b8878  # iosTransCurrentMatrix decomp_liftd1_01.cpp 17 table decomp_skeleton.cpp
+001b8898  # iosSetTransCurrentMatrix decomp_liftd1_01.cpp 11 table sotc_worker.cpp
+001b8c90  # iosGetCurrentMatrix decomp_liftd1_01.cpp 11 table decomp_skeleton.cpp
+001b8ca8  # iosGetCurrentMatrixTrans decomp_liftd1_01.cpp 8 table sotc_worker.cpp
+001b8cd0  # iosMulCurrentMatrixR decomp_liftd1_01.cpp 25 table decomp_skeleton.cpp
+001b8d38  # iosMulCurrentMatrixL decomp_liftd1_01.cpp 25 table sotc_worker.cpp
+001b91a0  # iosUnitMatrix decomp_liftd1_01.cpp 16 table sotc_worker.cpp
+001b91c8  # iosUnitRotation decomp_liftd1_01.cpp 16 table sotc_worker.cpp
+001b9628  # iosTransMatrixF decomp_liftd1_01.cpp 48 table decomp_gc13b8dc8.cpp
+001b96d0  # iosMulRotMatrixXInt16 decomp_liftd3_00.cpp 55 table decomp_gc13b8dc8.cpp
+001bb868  # GetCurrentQuaternion decomp_liftd1_01.cpp 7 table decomp_skeleton.cpp
+001bbc08  # PopQuaternion decomp_liftd1_01.cpp 7 table decomp_skeleton.cpp
+001bbd20  # SetQuaternionByAxisRotateV decomp_liftd3_00.cpp 34 table sotc_worker.cpp
+001bc6a0  # GetQuaternionByAxisDirZX decomp_liftd3_00.cpp 56 table sotc_worker.cpp
+001be138  # iosGetTanf decomp_liftd3_00.cpp 19 table sotc_worker.cpp
+001be260  # iosGetACosf decomp_liftd1_01.cpp 8 table sotc_worker.cpp
+001be520  # iosGetTableSin decomp_liftd1_01.cpp 9 table sotc_worker.cpp
+001be570  # iosGetTableCos decomp_liftd1_01.cpp 11 table sotc_worker.cpp
+001be8b0  # iosGetReflectVector decomp_liftd1_01.cpp 18 table sotc_worker.cpp
+001be8e0  # iosDumpFVector decomp_liftd1_01.cpp 6 table sotc_worker.cpp
+001c2038  # getDrawScreenWidth decomp_liftd1_01.cpp 7 table sotc_worker.cpp
+001c2048  # getDrawScreenHeight decomp_liftd1_01.cpp 7 table sotc_worker.cpp
+001dd8a0  # fabsf decomp_liftd1_03.cpp 17 table sotc_worker.cpp
+001dd9e0  # asinf_lift decomp_liftd3_00.cpp 12 table sotc_worker.cpp
+001e01b0  # copysignf decomp_liftd1_03.cpp 22 table sotc_worker.cpp
+01084978  # manager_sub_01084978 decomp_liftd2_00.cpp 15 
+01087498  # getZ decomp_liftd2_00.cpp 24 table sotc_worker.cpp
+01097f88  # manager_sub_01097F88 decomp_liftd4_00.cpp 87 table sotc_overrides.cpp
+01098cc0  # manager_sub_01098CC0 decomp_liftd3_01.cpp 498 table sotc_overrides.cpp
+010aafa8  # texResetVRAMRequest decomp_liftd5_50.cpp 129 registration decomp_liftd5_50.cpp
+010ad048  # manager_sub_010AD048 decomp_liftd5_50.cpp 22 
+010b3508  # GetMotionOptionNodeBooleanInfoFloatFrame decomp_liftd3_01.cpp 246 table dc1_motion.cpp
+010b47e8  # GetMotionGazeDirInfo decomp_liftd3_01.cpp 170 table decomp_charageo.cpp
+010b4968  # GetMotionColSphereInfo decomp_liftd4_01.cpp 170 table decomp_charageo.cpp
+010b63c0  # GetMotionOptionNodeParentId decomp_liftd5_50.cpp 9 
+010de3d8  # charrootdyn_checkSlopeLimit decomp_liftd4_01.cpp 285 
+# 010e1808  # manager_sub_010E1808 decomp_liftd4_01.cpp 1404   (round ZL11: real-BAD on the game's real calls, returned: docs/zl11_real_verdicts.txt)
+# 010f2b50  # UpdateLayoutClassPastGeometry decomp_liftd3_01.cpp 45 table decomp_charageo.cpp  (round ZL11: real-BAD on the game's real calls, returned: docs/zl11_real_verdicts.txt)
+01117340  # manager_sub_01117340 decomp_liftd6_50.cpp 702 
+01135358  # GetTurnYAngleFromGlobalDir decomp_liftd4_02.cpp 104 table decomp_ctrlturn.cpp
+013e1738  # gamecore_sub_013E1738 decomp_liftd6_02.cpp 692 table decomp_x2.cpp

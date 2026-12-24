@@ -93,21 +93,8 @@ namespace native_renderer
         // written once to textures/dump/ (SOTC_TEXTURE_DUMP=1).
         bool texturePack = false;
         bool textureDump = false;
-        // The picture shown at most 30 times a second, evenly (SOTC_CAP30).
-        // Off by default: above 30 fps (logos, menus, loading) the game
-        // thread is held back, and with it every guest thread (in Vita3K's
-        // speed mode the boot's loading screen took ~170 s instead of ~5).
-        // With the render thread the swap is that thread's, but the game
-        // still waits for it when a whole frame ahead.
-        bool frameCap30 = false;
-        // Round 107, the player menu's "Frame rate" (frame_rate, SOTC_CAP20
-        // over it): 0 Auto (as before: each frame shown as soon as it is
-        // ready), 1 Steady 20: in frames with a scene the game starts a frame
-        // only every third VBlank (its own clock, so its time step is 50 ms)
-        // and the display holds each picture three refreshes (a frame that
-        // runs over shows at the next refresh, the cadence goes on from
-        // there). Over the 30 fps cap when both are on.
-        float frameRate = 0.0f;
+        // (Round IN1: the frame rate caps are gone: the 30 fps cap (SOTC_CAP30) and "Steady 20" (frame_rate, SOTC_CAP20).
+        // Every picture is shown at the first display refresh after it is ready.)
         // OpenGL / Vita: drawing and showing a frame on a thread of its own
         // while the game makes the next (at most one frame ahead); off: the
         // game waits for each frame to be drawn (SOTC_RENDER_THREAD=0/1; on
@@ -136,8 +123,6 @@ namespace native_renderer
         // n + 1 (round 18). Always the old order where the picture is drawn
         // again for mid-frame effects (Vita3K).
         bool bloomSameFrame = true;
-        // With holdIncomplete: at most this many frames held in a row (SOTC_HOLD_FRAMES).
-        float holdFrames = 3.0f;
         // The counters behind the frame log and the overlay are collected.
         // Set by the scene recorder while it records (Debug "Record scene",
         // runtime/native_recorder.h): it keeps the frame log's counters.
@@ -168,12 +153,6 @@ namespace native_renderer
         // sample (33 words) taken one frame in 16; a packet seen rewritten
         // keeps the full sample every frame (SOTC_PACKET_QUICK=0/1).
         bool packetQuickCheck = true;
-        // The game's own PS2 display lists for what the native renderer
-        // draws: modelDisp's VIF packets and texture requests, the screen
-        // effects' sprites (spriteTexFast). Off: only what the rest of the
-        // game reads back is kept (SOTC_PS2_LISTS=1: built as before). They
-        // are built anyway while the GS draws (the emulated picture shown).
-        bool ps2Lists = false;
         // OpenGL / Vita: skinned meshes posed by the GPU (the bind pose kept,
         // the bone palette sent per draw) instead of on the CPU (SOTC_GPU_SKIN=0/1).
         bool gpuSkinning = true;
@@ -207,16 +186,7 @@ namespace native_renderer
         // thread of its own while the game thread goes on (round 23); the
         // game sees nothing of it. On by default on the Vita (SOTC_HOOK_ASYNC=0/1).
         bool hookWorker = false;
-        // With asyncBuilds: a frame that had to leave out more than an eighth
-        // of its draws (their meshes or textures still on the worker, at a
-        // camera cut) is not shown; the last one stays up instead, at most 3
-        // frames in a row (SOTC_HOLD_INCOMPLETE=0/1; on by default on the Vita).
-        bool holdIncomplete = false;
         // OpenGL / Vita, the render thread's cost per draw:
-        // kept meshes packed into a few shared vertex buffers (attributes set
-        // once per buffer, not per mesh; SOTC_GL_POOLS=0/1, read when a mesh
-        // is uploaded);
-        bool glMeshPools = true;
         // a run of draws with the same state and matrix whose meshes share a
         // buffer drawn as one (a range, or indices made per frame;
         // SOTC_GL_MERGE=0/1);
@@ -354,19 +324,6 @@ namespace native_renderer
         // present reads (the picture's texture, the host's menu) is part of
         // the hand-over. SOTC_GL_PRESENT86=0/1; A/B name `present86`.
         bool glPresent86 = true;
-        // Round 87: within a layer, the draws whose order cannot change a
-        // pixel (opaque, depth tested and written, no alpha test that can
-        // fail, no overlay / volume / screen / mirror / water state) are put
-        // in texture order between the draws that keep their place, so that
-        // more neighbours share texture, state and matrix and merge into one
-        // GL call. Equal depths keep the later draw: two such draws meeting
-        // at exactly the same depth may swap which one shows. Layer 1 (far
-        // scenery at the far plane: ties everywhere) keeps its order.
-        // Measured: the render thread 0.55-0.90 ms SLOWER a frame (Vita3K 222
-        // MHz, altar and route 6, matched): the world's neighbours differ by
-        // matrix as well as texture, so sorting by texture buys few merges and
-        // costs the sort. Off by default (SOTC_GL_SORT87=1 to try; A/B name `sort87`).
-        bool glSort87 = false;
         // Round 87 (GPU, console A/B candidate): the shadow volumes' stencil
         // count drawn with the fragment program disabled (GXM's depth /
         // stencil-only primitives: the ISP alone, no USSE program, no blend)
@@ -379,18 +336,6 @@ namespace native_renderer
 #else
         bool glVol87 = false;
 #endif
-        // Round 87 (GPU, console A/B candidate): the soft shadows' mask (the
-        // 512 x 448 picture put down, its 4 x 4 reduction and blur, taken up
-        // again) without the picture's own break; see native_renderer_gl.cpp.
-        // Round 88: the console measured 0 ms: stays off.
-        // SOTC_GL_SHMASK87=0/1 (default 0); A/B name `shmask87` (its windows flip it).
-        bool glShmask87 = false;
-        // Round 87 (GPU, console A/B candidate): a frame begins its scenes only
-        // once the GPU has finished the frame before (at most one frame on the
-        // GPU). Round 88: the console measured it +3.7 ms a frame (the GPU
-        // sits idle between frames): stays off. SOTC_GL_INFLIGHT87=0/1
-        // (default 0); A/B name `inflight87` (its windows flip it).
-        bool glInflight87 = false;
         // Round 87 (GPU, console A/B candidate): with fog on, the background
         // layer drawn straight into a 256 x 256 target (all that is read of it
         // is its 256 x 256 reduction) instead of 512 x 448 and reduced.
@@ -636,34 +581,17 @@ namespace native_renderer
         bool glPlainSoft98 = false;
 #endif
         // Round 100 (stutter), each in `r100all` too:
-        // glInflight100: at most two frames on the GPU. The render thread
-        // begins a frame's scenes once the GPU has finished the frame before
-        // the last one presented (round 87's inflight87 waited for the last
-        // one: the GPU idle between frames, +3.7 ms). The console's GPU ran
-        // ~3 frames behind ([gpu86] backlog 75-90 scenes at Avion; round 99):
-        // a third frame queued only adds latency and keeps GXM's parameter
-        // buffer and vitaGL's pools (uniforms, the circular vertex pool) full.
-        // Same commands, same picture. SOTC_GL_INFLIGHT100=0/1; A/B `inflight100`.
-        // cdAhead100: the disc's reads into EE memory read ahead as the sound
-        // streams' are (round 12): after two reads in a row on one file the
-        // next 256 KB are read by a thread of their own (64 KB pieces, each
-        // usable once in), and a request it covers is copied from memory. The console's frame logs: the game thread idle ('sched
-        // blocked', every guest thread waiting) 6-15 ms in the frames with
-        // disc reads, the reads 3-5 ms per 32 KB. The same bytes, sooner.
-        // SOTC_CD_AHEAD100=0/1; A/B `cdahead100`.
+        // (glInflight100, at most two frames on the GPU, deleted in round F1: the console measured it 1.0 ms slower.)
         // prio100: the disc reader threads (`loader`: the request worker and
         // the read-ahead) at priority 145, above the hook worker (150) and
         // the 191 of the render, lane, build and log threads they share cores
         // 1-2 with: they mostly wait on the card, and the game thread waits
         // on them. SOTC_PRIO100=0/1; A/B `prio100`.
 #if defined(__vita__)
-        bool glInflight100 = false; // console 2026-11-07: off was 1.0 ms faster (mean), p90 -1.4
         bool prio100 = true;
 #else
-        bool glInflight100 = false;
         bool prio100 = false;
 #endif
-        bool cdAhead100 = true;
         // Round 116 (the render thread's CPU, the same GL calls in the same
         // order): a drawMulti's record (one state, one matrix, several meshes)
         // kept whole on the render thread instead of copied into one ~330-byte
@@ -673,6 +601,97 @@ namespace native_renderer
         // matrix bit for bit) without comparing them again. SOTC_GL_FAT116=0/1;
         // A/B name `fat116`.
         bool glFat116 = true;
+        // Round GP1 (docs/gp1_particles.md): the particles (DrawState::particle)
+        // drawn only where they can show: each particle's triangles cut to the
+        // part of its texture whose alpha, times the particle's own alpha, can
+        // reach the cut-out (0.02; a particle that cannot reach it anywhere is
+        // not drawn), and on the Vita through a fragment program of their own
+        // (the plain SOFT program's arithmetic without the uniform alpha test
+        // and the guard they never use). The same pixels. SOTC_GP1=0/1; A/B
+        // name `gp1`.
+        bool gp1Particles = true;
+        // Round GP2 (docs/gp2_title_gpu.md, the Vita): a layer made of
+        // particles only (the title's mist: ~23 pictures of blended pixels a
+        // frame) drawn into a picture of half the size each way, as colour
+        // and how much of what lies under it they cover (their blends
+        // compose: Normal and Additive both leave the picture times a factor
+        // plus a colour), tested against the picture's own depth read as a texture
+        // (the depth stored by the scene before it), then laid over the
+        // picture once (bilinear). A quarter of the particles' pixels; the
+        // mist's edges against nearer geometry at half resolution.
+        // SOTC_GP2=0/1; A/B name `gp2`.
+        bool gp2HalfParticles = true;
+        // Round GX1 (docs/decomp_gx1.md, the Vita GPU):
+        // gx1At: a draw through a lean CUT or SOFT program (alpha test) with no
+        // guard and no background fog goes through a program of its own (the
+        // vertex program without the screen varying; the cut-out's two sides
+        // from the CPU: alpha < max(0.02, AREF), alpha >= AREF for the second
+        // pass), the same compares on the same floats without the guard and
+        // the always-false terms. The same pixels. SOTC_GX1_AT=0/1; A/B `gx1at`.
+        // gx1Empty: a draw whose every pixel is under the cut-out (its greatest
+        // vertex alpha x opacity x texture alpha under 0.02) is left out: it
+        // drew nothing. SOTC_GX1_EMPTY=0/1; A/B `gx1empty`.
+        // gx1Depth: the picture's last scene does not load its depth / stencil
+        // when nothing left in it tests depth. SOTC_GX1_DEPTH=0/1; A/B `gx1depth`.
+#if defined(__vita__)
+        bool gx1At = true;
+        bool gx1Empty = true;
+        bool gx1Depth = true;
+#else
+        bool gx1At = false;
+        bool gx1Empty = true;
+        bool gx1Depth = false;
+#endif
+        // Round GX2 (docs/decomp_gx2.md, the Vita GPU; the same pixels but gx2NoFog):
+        // gx2Last: the picture's last scene (begun by the bloom's add after the
+        // bloom mask) does not load the depth / stencil when nothing left in it
+        // tests depth (gx1Depth's setting came after that scene had begun: it
+        // still loaded). SOTC_GX2_LAST=0/1; A/B `gx2last`.
+        // gx2Store: and the scene before it (the shadows' darkening, the layers
+        // up to the bloom, the bloom mask) does not store them: nothing loads
+        // them after it. SOTC_GX2_STORE=0/1; A/B `gx2store`.
+        // gx2Bg: the background's alpha-tested draws with the guard (layer 1)
+        // through AT programs of their own: the guard kept, the cut-out's sides
+        // from the CPU (GX1's AT without NOSCREEN). SOTC_GX2_BG=0/1; A/B `gx2bg`.
+        // gx2NoFog: those programs and gx2Soft's without the vertex fog's mix
+        // when the draw has no vertex fog (its factor is w / w). Default OFF:
+        // the programs take w x rcp(z) in half floats (shader log), which can be
+        // 1 - 2^-11 rather than 1, so a pixel may move by a level on the
+        // console (0 pixels in Vita3K's frozen frames, which do not prove the
+        // console's half floats). SOTC_GX2_NOFOG=1; A/B `gx2nofog`.
+        // gx2Soft: a draw that is not a particle but took the plain SOFT AT
+        // program (one-level read, the cut-out at 0.02, no alpha-test pass)
+        // goes through GP1's particle program (the same arithmetic with the
+        // cut-out as a constant). SOTC_GX2_SOFT=0/1; A/B `gx2soft`.
+#if defined(__vita__)
+        bool gx2Last = true;
+        bool gx2Store = true;
+        bool gx2Bg = true;
+        bool gx2NoFog = false; // (default off: see above)
+        bool gx2Soft = true;
+#else
+        bool gx2Last = false;
+        bool gx2Store = false;
+        bool gx2Bg = false;
+        bool gx2NoFog = false;
+        bool gx2Soft = false;
+#endif
+        // Round GX3 (docs/decomp_gx3.md, the Vita GPU): player options of the
+        // Graphics tab's "GPU cuts" group, OFF by default on every platform:
+        // each changes the picture a little for GPU time in the fights.
+        // gx3Fur: inside each stack of the colossi's fur shells every other
+        // one left out (never the first or the last), the shell after it at
+        // 1.25x opacity so the coat stays about as dense (SOTC_GX3_FUR; A/B
+        // `gx3fur`). gx3Bloom: the bloom's mask made at 64 x 64 inside the
+        // temporal step (the 256 x 256 mask and its two reductions, three of
+        // the chain's five scenes, left out) (SOTC_GX3_BLOOM; A/B `gx3bloom`).
+        // gx3Blur: the screen blur's copies halved (every other one, the same
+        // span) (SOTC_GX3_BLUR; A/B `gx3blur`). The resolution item
+        // (render_scale) is the fourth (A/B `gx3res`: 0.75x), gx2NoFog the
+        // fifth (A/B `gx2nofog`); `gx3all` flips all five together.
+        bool gx3Fur = false;
+        bool gx3Bloom = false;
+        bool gx3Blur = false;
         // Round 74 (the console, an experiment): the render thread above the
         // hook worker in priority (149; 191 before) while a frame is drawn:
         // the console's render thread is ~13 ms a frame longer in the wall
@@ -721,6 +740,28 @@ namespace native_renderer
     extern Tuning *g_tuning;
     Tuning &tuningFirst();
     inline Tuning &tuning() { return g_tuning ? *g_tuning : tuningFirst(); }
+    // Round GP2: the A/B's measuring layer (SOTC_AB_FLAG, sotc_native's
+    // abSwitches). The A/B turns switches of tuning() on and off in its
+    // windows; the player's own value of each switch it holds is kept here,
+    // so the settings menu, the presets and settings.cfg see and change the
+    // player's values, never the rotation's.
+    // abApply(want, user): every switch whose wanted value differs from the
+    // player's (user: tuning() as the player set it, from abUserTuning) is
+    // held at the wanted value; a held switch that is wanted at the player's
+    // value again goes back to it.
+    void abApply(const Tuning &want, const Tuning &user);
+    // tuning() with every held switch at the player's value.
+    Tuning abUserTuning();
+    // While one lives (the menu's update / draw, the settings' save): tuning()
+    // shows the player's values; what is changed meanwhile becomes the
+    // player's, and the A/B's values are put back when the last one goes.
+    struct AbUserView
+    {
+        AbUserView();
+        ~AbUserView();
+        AbUserView(const AbUserView &) = delete;
+        AbUserView &operator=(const AbUserView &) = delete;
+    };
     // This platform's defaults (no environment).
     Tuning defaultTuning();
     // The values that differ from the defaults, as environment variables
@@ -747,8 +788,9 @@ namespace native_renderer
         // Round 124: the Graphics page's group (0 none; 1 the preset, 2
         // resolution & filtering, 3 lighting & post, 4 shadows, 5 fog,
         // 6 effects & particles, 7 distance & detail, 8 performance cuts that
-        // no preset touches, 9 Mac-only extras no preset touches, marked
-        // "(restart)" when they need one); inPreset: the presets set it.
+        // no preset touches, 9 GPU cuts (round GX3), 10 Mac-only extras no preset
+        // touches, marked "(restart)" when they need one); inPreset: the
+        // presets set it.
         uint8_t group = 0;
         bool inPreset = false;
         bool restart = false;           // takes effect only after a restart (the texture pack)
@@ -767,15 +809,10 @@ namespace native_renderer
     // each game frame's end by the game's frame log code, read by the host's
     // overlay (another thread: perfSnapshot copies under a lock).
     // Round 36: the draws the native renderer got for the last frame (the
-    // host loop turns the Vita's 30 fps cap on only in frames with a scene:
-    // not on loading screens, logos and black frames).
+    // boot splash's end reads it: the first frame with a scene).
     inline std::atomic<uint32_t> g_frameDraws{0}, g_lastFrameDraws{0};
-    // Round 107: Steady 20 in effect now (Tuning::frameRate and a scene on
-    // screen), set by the game's frame release (sotc_overrides.cpp cap20),
-    // read by the host loop, which sets the display's interval from it.
-    inline std::atomic<bool> g_cap20Active{false};
     // Round 110 (SOTC_PACE110): the game's frame releases counted (sotc_overrides.cpp
-    // cap20, every release); the native renderer's hand-over tags each picture with the
+    // gpReleaseFrameHook, every release); the native renderer's hand-over tags each picture with the
     // count of the release its frame started at, carried through the render thread to the
     // present (the Vita's display queue shows it on the refresh its game time asks for).
     inline std::atomic<uint32_t> g_paceSeq{0};

@@ -77,6 +77,21 @@ namespace texture_pack
         return made;
     }
 
+    std::vector<uint8_t> greatestAlpha(const uint8_t *rgba, uint32_t width, uint32_t height, uint32_t gameWidth, uint32_t gameHeight)
+    {
+        std::vector<uint8_t> out(static_cast<size_t>(gameWidth) * gameHeight * 4u);
+        if (!gameWidth || !gameHeight)
+            return out;
+        const uint32_t sx = width / gameWidth, sy = height / gameHeight;
+        for (uint32_t y = 0; y < gameHeight * sy; ++y)
+            for (uint32_t x = 0; x < gameWidth * sx; ++x)
+            {
+                uint8_t &most = out[(static_cast<size_t>(y / sy) * gameWidth + x / sx) * 4u + 3u];
+                most = std::max(most, rgba[(static_cast<size_t>(y) * width + x) * 4u + 3u]);
+            }
+        return out;
+    }
+
 #if defined(__vita__)
     bool active() { return false; }
     bool apply(std::vector<uint8_t> &, uint32_t &, uint32_t &, uint32_t &) { return false; }

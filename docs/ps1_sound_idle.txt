@@ -1,0 +1,45 @@
+# Round PS1: the halves of the SG2 sound library that are set up and turned every tick but never used: the MIDI file player (Sg2Smfp*,
+# with the music modules only it opens) and the PCM streams with their filters (Sg2ExPcm*, Sg2StPcm*): nobody opens one. The two
+# commands their start sent are sound_notes.cpp's; gone: no code left.
+0x001d2188 Sg2RemoteGetPcmStmTransOffset gone
+0x001d8498 Sg2SmfpClose gone
+0x001d84f0 Sg2SmfpVabStopSndOff gone
+0x001d87b8 Sg2SmfpStopSndOff gone
+0x001d8820 Sg2SmfpPause gone
+0x001d88a0 Sg2SmfpCont gone
+0x001d8e88 Sg2SmfpTickProc gone
+0x001d9178 Sg2SmfpInit gone
+0x001d95c8 kernel_sub_001D95C8 gone
+0x001d95d0 kernel_sub_001D95D0 gone
+0x001d9660 kernel_sub_001D9660 gone
+0x001d97f0 kernel_sub_001D97F0 gone
+0x001d9870 kernel_sub_001D9870 gone
+0x001da6f0 kernel_sub_001DA6F0 gone
+0x001da790 kernel_sub_001DA790 gone
+0x001da850 kernel_sub_001DA850 gone
+0x001da8f8 kernel_sub_001DA8F8 gone
+0x001da9c8 kernel_sub_001DA9C8 gone
+0x001daab0 kernel_sub_001DAAB0 gone
+0x001dab10 kernel_sub_001DAB10 gone
+0x001dac18 kernel_sub_001DAC18 gone
+0x001dac50 kernel_sub_001DAC50 gone
+0x001dadf8 kernel_sub_001DADF8 gone
+0x001daf00 kernel_sub_001DAF00 gone
+0x001db088 kernel_sub_001DB088 gone
+0x001db238 kernel_sub_001DB238 gone
+0x001db440 kernel_sub_001DB440 gone
+0x001dba10 Sg2ExPcmInputGetRealPlayFrameCount gone
+0x001dbfc8 Sg2ExPcmOutputCtrl gone
+0x001dc210 Sg2ExPcmTickProc gone
+0x001dc2e0 Sg2ExPcmInit gone
+0x001dc370 kernel_sub_001DC370 gone
+0x001dc470 kernel_sub_001DC470 gone
+0x001dc570 kernel_sub_001DC570 gone
+0x001dc698 kernel_sub_001DC698 gone
+0x001dc860 kernel_sub_001DC860 gone
+0x001dca48 IirParam gone
+0x001dcb48 IirFilter gone
+0x001dcc88 Sg2StPcmStart gone
+0x001dccb8 Sg2StPcmStop gone
+0x001dcd48 Sg2StPcmIopTransOffset gone
+0x001dcd60 Sg2StPcmInit gone
