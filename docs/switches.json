@@ -159,6 +159,62 @@
    "docs/sp5.md"
   ]
  },
+ "SOTC_SP7_LIGHT": {
+  "class": "D",
+  "default_now": "off (opt-in SOTC_SP7_LIGHT=1, std::getenv in every build; its in-run A/B is a loss)",
+  "proposed_default": "off",
+  "files": ["game/overrides/sp7_light.cpp", "game/overrides/decomp_light.cpp", "game/overrides/light_layout.cpp"],
+  "round": "SP7",
+  "evidence": "Round SP7 (docs/sp7.md): walk 1 of the light pass runs every CalcLightLayoutObj first half, the colour managers on a helper thread (core 3), then the second halves in order; exact after the SP7 fix (each second half puts its own light block back at sp+0; the last manager before a callback or the walk end made on the game thread for the work area scratch); in-run A/B 917 vs 591 us (cen_pc5) and 333 vs 286 us (lab_pc4): the helper is SLOWER, so it stays off. The release gain of SP7 is the native SetGeoDispClassLightColMan (light_native.*), not this switch.",
+  "role": "switch",
+  "docs": [
+   "docs/sp7.md"
+  ]
+ },
+ "SOTC_SP7_LIGHT_CHECK": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": ["game/overrides/sp7_light.cpp", "game/overrides/decomp_light.cpp", "game/overrides/light_layout.cpp"],
+  "round": "SP7",
+  "evidence": "every job taken is made again on the game thread on copies and its block (+0x40..+0xBF, flag bit 1, f0) compared ([sp7light] check differ); every 300th pass also the whole walk serial then SP7 from the same snapshot, all RAM / scratchpad / registers compared ([sp7diff]): the second halves' light displays and the scratch too",
+  "role": "check",
+  "docs": [
+   "docs/sp7.md"
+  ]
+ },
+ "SOTC_SP7_LIGHT_AB": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": ["game/overrides/sp7_light.cpp", "game/overrides/decomp_light.cpp", "game/overrides/light_layout.cpp"],
+  "round": "SP7",
+  "evidence": "the passes alternate the helper walk and the serial walk (both with the native manager), walk 1 timed per arm ([sp7ab] lines every 600 frames)",
+  "role": "measure",
+  "docs": [
+   "docs/sp7.md"
+  ]
+ },
+ "SOTC_SP7_LIGHT_DIFF": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": ["game/overrides/sp7_light.cpp", "game/overrides/decomp_light.cpp", "game/overrides/light_layout.cpp"],
+  "round": "SP7",
+  "evidence": "SOTC_SP7_LIGHT_DIFF=<n>: every n-th pass walk 1 serial, its end state kept, then the SP7 walk from the same start; differing RAM / scratchpad ranges and registers printed ([sp7diff] ... N of M passes equal)",
+  "role": "check",
+  "docs": [
+   "docs/sp7.md"
+  ]
+ },
+ "SOTC_SP7_LIGHT_LOG": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": ["game/overrides/sp7_light.cpp"],
+  "round": "SP7",
+  "evidence": "SOTC_SP7_LIGHT_LOG=<n>: the helper's counters every n frames ([sp7light] passes / jobs / taken / made here / last before a callback / differ / cached / check)",
+  "role": "measure",
+  "docs": [
+   "docs/sp7.md"
+  ]
+ },
  "SOTC_SP4_STATS": {
   "class": "D",
   "default_now": "off: a compile-time #define (game/overrides/sp4_stats.h, 0 in every package; tools/sp4kit/statsbuild.sh sets it in a kit copy)",

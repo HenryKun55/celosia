@@ -121,6 +121,7 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_SP1=0` | round SP1 (docs/sp1.md): the sleeping script sub-threads' host frames back in the unordered_map of vectors (not the flat table with the frames inline), and WaitSema back through the kernel stub every call (not the uncontended path); the console A/B's baseline | no |
 | `SOTC_SP4_CLIP=0` | round SP4 (docs/sp4.md): the display walk's group-pass clips all made on the game thread again (no helper thread clipping the pass's objects ahead on cores 1 / 3); the console A/B's baseline | no |
 | `SOTC_SP5_WIND=0` | round SP5 (docs/sp5.md): wind::at() as before (the zones found sorted in a zeroed 80-entry array with a memmove a call, not left in place with a byte order index); the same winds; the console A/B's baseline | no |
+| `SOTC_SP7_LIGHT=1` | round SP7 (docs/sp7.md): opt-in, off by default: walk 1's layout colour managers made ahead on a helper thread (core 3); the same lights; its in-run A/B is a loss (the default, the serial walk with the native manager, is faster) | no |
 
 The switches are independent in the code. X1, W2 and X3 were only ever checked with D1NATIVE on (W2 acts inside D1's bodies):
 if D1NATIVE has to go, turn X1, W2 and X3 off with it. Round F1 checked the all-off set (every kill switch `=0`) in Vita3K.
