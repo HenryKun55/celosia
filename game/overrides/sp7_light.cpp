@@ -98,7 +98,9 @@ namespace sp7light
     uint64_t g_frames = 0u;
     // the stats (the game thread's)
     uint64_t g_passes = 0, g_serial = 0, g_jobsN = 0, g_taken = 0, g_madeHere = 0, g_differIn = 0, g_differEnv = 0, g_checked = 0, g_checkDiffer = 0,
-             g_busyPasses = 0, g_noMan = 0, g_ambientOnly = 0, g_lateEnv = 0, g_cached = 0, g_ambDiffer = 0, g_lastHere = 0, g_settled = 0;
+             g_busyPasses = 0, g_noMan = 0, g_ambientOnly = 0, g_lateEnv = 0, g_cached = 0, g_ambDiffer = 0, g_lastHere = 0, g_settled = 0,
+             g_suffixChecked = 0, g_suffixDiffer = 0, g_scratchChecked = 0, g_scratchDiffer = 0;
+    uint32_t g_lastAt = 0u, g_lastSp = 0u; // (the last manager made, here or taken: the check's)
     uint32_t g_staleAt = 0u, g_staleSp = 0u; // (the last manager taken from the helper, its scratch not written)
 
     struct HelperLeaves
@@ -230,6 +232,7 @@ namespace sp7light
         g_pass = false;
         g_abOff = false;
         g_staleAt = 0u;
+        g_lastAt = 0u;
         if (p.mode == 0 && p.ab == 0)
             return false;
         ++g_frames;
@@ -473,17 +476,88 @@ namespace sp7light
         ++g_taken;
         g_staleAt = blockAt;
         g_staleSp = sp;
+        g_lastAt = blockAt;
+        g_lastSp = sp;
         return true;
     }
-    void wrote(const Thread &t, uint32_t blockAt)
+    void wrote(const Thread &t, uint32_t blockAt, uint32_t sp)
     {
         uint32_t man;
         std::memcpy(&man, t.block + ((blockAt + 0xECu) & (PS2_RAM_SIZE - 1u)), 4);
         if (man != 0u)
+        {
             g_staleAt = 0u;
+            g_lastAt = blockAt;
+            g_lastSp = sp;
+        }
+    }
+    void suffixCheck(bool ownRows)
+    {
+        ++g_suffixChecked;
+        if (!ownRows && g_suffixDiffer++ < 6)
+            std::fprintf(stderr, "[sp7light] check: a second half's light display rows are not its own block's\n");
+    }
+    bool checking() { return g_pass && P().check != 0; }
+    // SOTC_SP7_LIGHT_CHECK, at a callback / the walk's end: the last manager made again on copies of the work area and the
+    // records from the state now (its scratch is all written before it is read: the same block gives the same scratch), the
+    // copies compared with the real work area, records and block: the scratch the next callback reads is the serial one's
+    static void scratchCheck(const Thread &t)
+    {
+        if (g_lastAt == 0u)
+            return;
+        const lightn::Space real{t.block, t.rt->memory().getScratchpad()};
+        alignas(16) static uint8_t work[lightn::kWorkBytes];
+        static LightRecord recs[32];
+        static uint32_t recAt[32];
+        const LightWork &w = *real.ptr<LightWork>(g_workAt);
+        std::memcpy(work, &w, lightn::kWorkBytes);
+        int n = 0;
+        for (int i = 0; i < w.globals && n < 32; ++i)
+        {
+            recAt[n] = w.global[i];
+            std::memcpy(&recs[n], real.ptr<LightRecord>(w.global[i]), sizeof(LightRecord));
+            ++n;
+        }
+        lightn::Space s;
+        s.main = t.block;
+        s.spr = real.spr;
+        s.ovAt = g_workAt;
+        s.ov = work;
+        s.recAt = recAt;
+        s.rec = recs;
+        s.nrec = n;
+        const GeoLight &geo = *real.ptr<GeoLight>(g_lastAt);
+        alignas(16) uint8_t mine[lightn::kGeoBytes];
+        std::memcpy(mine, &geo, lightn::kGeoBytes);
+        static R5900Context keep;
+        keep = *t.c;
+        alignas(16) static uint8_t stack[0x800];
+        const uint32_t low = (g_lastSp - sizeof stack) & (PS2_RAM_SIZE - 1u);
+        std::memcpy(stack, t.block + low, sizeof stack);
+        static lightn::KeptTable kt;
+        float f0 = 0.0f;
+        lightn::GuestLeaves lv{t, g_lastSp - 0x20u};
+        lightn::colman(s, g_workAt, *reinterpret_cast<GeoLight *>(mine), kt, lv, f0);
+        std::memcpy(t.block + low, stack, sizeof stack);
+        *t.c = keep;
+        ++g_scratchChecked;
+        bool same = std::memcmp(work, &w, lightn::kWorkBytes) == 0 && std::memcmp(mine + 0x40, reinterpret_cast<const uint8_t *>(&geo) + 0x40, 0x80u) == 0;
+        for (int i = 0; i < n && same; ++i)
+            same = std::memcmp(&recs[i], real.ptr<LightRecord>(recAt[i]), sizeof(LightRecord)) == 0;
+        if (!same && g_scratchDiffer++ < 6)
+        {
+            int first = -1;
+            for (uint32_t k = 0; k < lightn::kWorkBytes && first < 0; ++k)
+                if (work[k] != reinterpret_cast<const uint8_t *>(&w)[k])
+                    first = static_cast<int>(k);
+            std::fprintf(stderr, "[sp7light] check: the work area's scratch after the manager of %08x is not the serial one's (first work byte +0x%x)\n", g_lastAt,
+                         first < 0 ? 0 : first);
+        }
     }
     void settle(const Thread &t)
     {
+        if (checking())
+            scratchCheck(t);
         if (g_staleAt == 0u)
             return;
         const uint32_t at = g_staleAt, sp = g_staleSp;
@@ -532,10 +606,11 @@ namespace sp7light
         }
         if (p.log > 0 && g_frames % static_cast<uint64_t>(p.log) == 0u && g_frames != 0u)
             std::fprintf(stderr, "[sp7light] passes %llu (serial %llu, busy %llu): jobs %llu taken %llu made here %llu (last before a callback %llu, settled %llu) | differ: inputs %llu lights %llu | "
-                                 "no manager %llu ambient only %llu cached %llu | check %llu differ %llu (ambient %llu)\n",
+                                 "no manager %llu ambient only %llu cached %llu | check %llu differ %llu (ambient %llu) second halves %llu differ %llu scratch %llu differ %llu\n",
                          (unsigned long long)g_passes, (unsigned long long)g_serial, (unsigned long long)g_busyPasses, (unsigned long long)g_jobsN,
                          (unsigned long long)g_taken, (unsigned long long)g_madeHere, (unsigned long long)g_lastHere, (unsigned long long)g_settled, (unsigned long long)g_differIn, (unsigned long long)g_differEnv,
-                         (unsigned long long)g_noMan, (unsigned long long)g_ambientOnly, (unsigned long long)g_cached, (unsigned long long)g_checked, (unsigned long long)g_checkDiffer, (unsigned long long)g_ambDiffer);
+                         (unsigned long long)g_noMan, (unsigned long long)g_ambientOnly, (unsigned long long)g_cached, (unsigned long long)g_checked, (unsigned long long)g_checkDiffer, (unsigned long long)g_ambDiffer,
+                         (unsigned long long)g_suffixChecked, (unsigned long long)g_suffixDiffer, (unsigned long long)g_scratchChecked, (unsigned long long)g_scratchDiffer);
     }
 
     // ---- SOTC_SP7_LIGHT_DIFF (dev) ------------------------------------------------------------------------------------------
@@ -547,17 +622,9 @@ namespace sp7light
         uint64_t g_n = 0, g_runs = 0, g_clean = 0;
         int every()
         {
-            // (SOTC_SP7_LIGHT_CHECK also runs it every 300th pass: the per-job check sees only the manager's block, this the
-            // whole walk, the second halves' light displays and the work area's scratch included; the SP7 black characters
-            // passed the per-job check)
-            static const int e = []
-            {
-                const char *v = ps2_diag::env("SOTC_SP7_LIGHT_DIFF");
-                if (v)
-                    return std::atoi(v);
-                const char *c = ps2_diag::env("SOTC_SP7_LIGHT_CHECK");
-                return c && c[0] != '0' ? 300 : 0;
-            }();
+            // (dev only, never with the check: putting the 32 MB start back also undoes what the loader and the other threads
+            // wrote meanwhile; a run with it on during a load lost its textures)
+            static const int e = [] { const char *v = ps2_diag::env("SOTC_SP7_LIGHT_DIFF"); return v ? std::atoi(v) : 0; }();
             return e;
         }
     }

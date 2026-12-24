@@ -281,7 +281,7 @@ namespace light_layout
             if (job < 0 || !sp7light::take(t, job, at, sp, ra))
             {
                 lightn::colmanHere(t, at, sp, ra);
-                sp7light::wrote(t, at);
+                sp7light::wrote(t, at, sp);
             }
             if (timed)
             {
@@ -601,9 +601,17 @@ namespace light_layout
         // The first half's one stack word (sp + 0: the light block, read again below for the colour rows): every first half
         // of the pass ran at the same sp, so it holds the LAST object's block now; put this object's back (the SP7 black /
         // flickering characters: every object took the last object's colour rows).
-        Block{t.block}.word(p.sp, p.frame0);
+        const Block g{t.block};
+        g.word(p.sp, p.frame0);
         colMan(t, p.frame0, p.sp, 0x010F4EFCu, job);
         calcLightSuffix(t, p);
+        // (SOTC_SP7_LIGHT_CHECK: the colour rows the second half copied into the light's display, iosCopyMatrix to +0x50, are
+        // this object's block's +0x80 rows)
+        if (sp7light::checking())
+        {
+            const uint32_t display = g.p<Light>(g.p<LightClass>(p.s3)->light)->display;
+            sp7light::suffixCheck(std::memcmp(g.p<uint8_t>(display + 0x50u), g.p<uint8_t>(p.frame0 + 0x80u), 0x40u) == 0);
+        }
     }
 }
 

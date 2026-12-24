@@ -45,7 +45,10 @@ namespace sp7light
     void lastHere(); // (a job left to be made here: the last manager before a callback or the walk's end)
     bool take(const host_kit::Thread &t, int job, uint32_t blockAt, uint32_t sp, uint32_t ra);
     // a manager made here (its scratch now the work area's: no taken answer left to settle)
-    void wrote(const host_kit::Thread &t, uint32_t blockAt);
+    void wrote(const host_kit::Thread &t, uint32_t blockAt, uint32_t sp);
+    // SOTC_SP7_LIGHT_CHECK: this pass checked? / a second half's light display colour rows were its own block's?
+    bool checking();
+    void suffixCheck(bool ownRows);
     // pass B, before a callback and at the walk's end: when the last manager was a taken answer (its scratch never written:
     // a later manager the cache answered, say), that manager made again here, registers and the stack below it kept
     void settle(const host_kit::Thread &t);
