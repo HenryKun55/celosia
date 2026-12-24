@@ -289,7 +289,7 @@ behind_addrs = set()
 for m in re.finditer(r'behindHook\(\s*runtime\s*,\s*([\w:]+)\s*\)', NOCOM[OVR + '/sotc_native.cpp']):
     behind_addrs.add(addr_of(m.group(1), OVR + '/sotc_native.cpp'))
 for m in re.finditer(r'\{(0x[0-9A-Fa-f]+)u,\s*(\w+),\s*(&\w+|nullptr)\}', '\n'.join(TEXT[OV].split('\n')[1173:1192])):
-    prehook[int(m.group(1), 16)] = ('sotc_overrides.cpp:1174-1191 sysnative (SOTC_NATIVE; SOTC_SYSTEM_SKIP)', m.group(3) != 'nullptr')
+    prehook[int(m.group(1), 16)] = ('sotc_overrides.cpp:1174-1191 sysnative (SOTC_NATIVE)', m.group(3) != 'nullptr')
 
 # ---------------------------------------------------------------- verdicts
 rows = []
@@ -338,7 +338,7 @@ for s in sorted(gen, key=lambda x: gen[x]['start']):
     if A in REMADE:
         kind = 'remade'
         verdict = 'DEAD-default'
-        reasons.append('remade on host data (docs/ps1_*.txt, docs/cw1_removed.txt): its old copies are deleted')
+        reasons.append('remade on host data or reached by nothing (docs/ps1_*.txt, cw1_removed.txt, wv1_models.txt, ld1_removed.txt, nb*_removed.txt, gb*_removed.txt): its old copies are deleted')
     if verdict is None and s in KEEP and kind != 'none':
         verdict = 'LIVE'
         reasons.append('co1_reach: ' + KEEP[s])
@@ -409,7 +409,7 @@ for s in sorted(gen, key=lambda x: gen[x]['start']):
             sw += ['SOTC_DECOMP=0', 'SOTC_DECOMP_SKIP=' + L[0][2], 'SOTC_DIFFTEST', 'SOTC_LIFT_SERVE=0 (recompiled() then serves it)',
                    SW_RANGE.get(L[0][1], ''), 'SOTC_AB_FLAG/SOTC_AB_MIX windows']
         elif kind == 'hook':
-            sw = ['SOTC_NATIVE=0', 'SOTC_SYSTEM_SKIP=0x%x' % A]
+            sw = ['SOTC_NATIVE=0']
         elif kind == 'native':
             sw = ['SOTC_DECOMP=0', 'SOTC_DECOMP_SKIP=' + N[0][1], 'SOTC_DIFFTEST'] + sorted({x[1] + '=0 (lifted copy off: recompiled() serves the generated one)' for x in Lfb})
         verdict = 'DEAD-default'

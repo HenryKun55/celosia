@@ -1,0 +1,9 @@
+# Round NB14's functions without their generated body (docs/decomp_nb14.md), as docs/nb11_removed.txt .. nb13_removed.txt: their slot's
+# hand native (game/overrides) never runs the recompiled code any more, their lifted copies are deleted. tools/co1_reach.py (remade():
+# 'gone'), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x010b1d60 GetMotionMatrix gone
+0x001df480 __ieee754_sqrtf gone
+0x001dda40 sqrtf gone
+0x001ddd78 __ieee754_acosf gone
+0x001dd9c8 acosf gone
+0x001de1a0 __ieee754_asinf gone

@@ -1,0 +1,15 @@
+# What's new in this version: shown once, on the first start of a new version (platform/vita/update/boot_splash.cpp, round
+# AS1). UTF-8; one paragraph a line (wrapped on screen); [en] and [pt] sections; lines starting with # are skipped.
+# Rewrite it for every release (PS2X_PORT_VERSION in CMakeLists.txt).
+[en]
+Test build 0.3.
+Speed work: more of the game now runs as rewritten native code (character lighting, wind, clipping and how the game calls its own code), and a little more work runs on a second CPU core. In our emulator tests this saves a little time every frame; we have not measured it on a real Vita yet, so the gain you see may be small.
+The picture and the gameplay should be the same as in 0.2.
+Please report crashes, freezes, broken graphics (black or flickering characters especially) and places where the frame rate got worse, with where they happened.
+Saves go to ux0:data/celosia/memcards. Press Select twice for the options menu.
+[pt]
+Versão de teste 0.3.
+Trabalho de velocidade: mais partes do jogo agora rodam como código nativo reescrito (iluminação dos personagens, vento, recorte e a forma como o jogo chama o próprio código), e um pouco mais de trabalho roda num segundo núcleo da CPU. Nos nossos testes no emulador isso economiza um pouco de tempo a cada frame; ainda não medimos num Vita de verdade, então o ganho pode ser pequeno.
+A imagem e a jogabilidade devem ser as mesmas da 0.2.
+Por favor, conte travamentos, congelamentos, gráficos quebrados (principalmente personagens pretos ou piscando) e lugares onde o fps piorou, e onde aconteceram.
+Os saves ficam em ux0:data/celosia/memcards. Aperte Select duas vezes para o menu de opções.

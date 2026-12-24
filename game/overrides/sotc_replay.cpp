@@ -30,7 +30,9 @@
 //     setVIntrBaseTime, getVIntrDiffTime and addVIntrTime read it that tick
 //   C / O <tick> <thread> <k> <releases>: a guest thread's disc read k issued
 //     (sceCdRead) / seen done (sceCdSync), with the GP frame releases since
-//     the tick's start
+//     the tick's start (written by builds before round LD1, whose host disc
+//     reader, disc.cpp, has no guest sceCdRead / sceCdSync left to hook;
+//     still read, and gated on, when such a recording is replayed)
 //   G <tick>: the kernel main loop ran its garbage pass that frame
 //   MARK <n> <tick>: the bug marker (front touch on the Vita and in Vita3K,
 //     a mouse click on its window; M on the Mac; MARK in PS2X_INPUT_SCRIPT)
@@ -60,6 +62,7 @@
 // end "[replay] end"; SOTC_REPLAY_EXIT=1 leaves there.
 #include "sotc_replay.h"
 #include "sotc_decomp.h"
+#include "isys_core.h"
 #include "runtime/ps2_diag.h"
 
 #include "ps2_runtime.h"
@@ -68,7 +71,6 @@
 #include "runtime/host_menu.h"
 #include "runtime/ps2_stats.h"
 #include "runtime/ps2_pad.h"
-uint32_t ps2SteerButtons(); // ps2_pad.cpp (SOTC_RIDE_LOG)
 
 #if defined(__vita__)
 #include <psp2/display.h>
@@ -80,6 +82,7 @@ uint32_t ps2SteerButtons(); // ps2_pad.cpp (SOTC_RIDE_LOG)
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -94,56 +97,244 @@ uint32_t ps2SteerButtons(); // ps2_pad.cpp (SOTC_RIDE_LOG)
 
 extern char **environ;
 
+void memcardTestSave(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint64_t frame); // memcard_test.cpp
+
 namespace sotc_replay
 {
     namespace
     {
+        // ---- The game's records this file reads and writes (they still sit at the PS2's addresses) ------------------
+        // The game's memory: records by address (a record's base as the game's pointers give it), and single words.
+        struct Mem
+        {
+            uint8_t *base = nullptr;
+            template <class T>
+            T *p(uint32_t a) const { return reinterpret_cast<T *>(base + (a & 0x1FFFFFFu)); }
+            uint32_t word(uint32_t a) const
+            {
+                uint32_t v;
+                std::memcpy(&v, base + (a & 0x1FFFFFCu), 4);
+                return v;
+            }
+            float flt(uint32_t a) const
+            {
+                float v;
+                std::memcpy(&v, base + (a & 0x1FFFFFCu), 4);
+                return v;
+            }
+        };
+        Mem g_mem;
+
+        // GAMECORE's globals from the frame clock on (0x1465650): the frame-time call's timer count (+0), the world's
+        // step in seconds (+0x180, ~300 readers), the object handles of the player, Agro and the active colossus (+0x2b0..:
+        // isys link indexes in their low half), st_boss_dead's state (+0x548: not 0 while a colossus dies).
+        struct CoreGlobals
+        {
+            uint64_t frameCount;
+            uint8_t _0[0x178];
+            float step;
+            uint8_t _1[0x12C];
+            uint32_t playerHandle, horseHandle, bossHandle;
+            uint8_t _2[0x28C];
+            uint32_t bossDeadState;
+        };
+        static_assert(offsetof(CoreGlobals, step) == 0x180 && offsetof(CoreGlobals, playerHandle) == 0x2B0 &&
+                          offsetof(CoreGlobals, bossHandle) == 0x2B8 && offsetof(CoreGlobals, bossDeadState) == 0x548,
+                      "CoreGlobals");
+        constexpr uint32_t kCoreGlobals = 0x01465650u;
+        CoreGlobals &core() { return *g_mem.p<CoreGlobals>(kCoreGlobals); }
+        // The isys group words around the handles (SOTC_TELEPORT_GROUPS), the default boss group (the boss handle).
+        constexpr uint32_t kGroupWords = kCoreGlobals + 0x1B0u, kGroupWordsEnd = kCoreGlobals + 0x3B0u;
+        constexpr uint32_t kBossHandle = kCoreGlobals + offsetof(CoreGlobals, bossHandle);
+
+        // The kernel's clocks (0x1e1314): the VBlank count (the interrupt handler's) and the main loop's frame count.
+        struct KernelClock
+        {
+            uint32_t vblanks;
+            uint32_t _0[4];
+            uint32_t loopFrames;
+        };
+        static_assert(offsetof(KernelClock, loopFrames) == 0x14, "KernelClock");
+        constexpr uint32_t kKernelClock = 0x001E1314u;
+        KernelClock &kernelClock() { return *g_mem.p<KernelClock>(kKernelClock); }
+        // The kernel's frame (0x26d990): the frame's start (iosGetTCountExtension's base), the bufferless frame box
+        // (0x26d9a8) whose sender list (+0x18) holds the game thread until the GP thread releases the frame.
+        struct KernelFrame
+        {
+            uint64_t start;
+            uint8_t _0[0x28];
+            uint32_t frameBoxSenders;
+        };
+        static_assert(offsetof(KernelFrame, frameBoxSenders) == 0x30, "KernelFrame");
+        constexpr uint32_t kKernelFrame = 0x0026D990u;
+
+        // FlushPadHistory's two pad blocks (pad_history.cpp's PadState / PadBlock, 0x118d680, 0xf98 bytes each).
+        struct PadState
+        {
+            uint32_t held, cur, pressed, released, extra; // +0x00 .. +0x10
+            uint8_t _0[0x40];
+            uint32_t analog; // +0x54: the four analog bytes
+            uint8_t _1[0x20];
+        };
+        static_assert(sizeof(PadState) == 0x78 && offsetof(PadState, analog) == 0x54, "PadState");
+        struct PadBlock
+        {
+            PadState now;
+            PadState ring[30];
+            uint32_t hold[32];     // +0xe88 the hold counters
+            uint32_t best[32];     // +0xf08 the longest holds
+            uint32_t analogRun[4]; // +0xf88 the analog bytes' stability counts
+        };
+        static_assert(sizeof(PadBlock) == 0xF98 && offsetof(PadBlock, hold) == 0xE88 && offsetof(PadBlock, best) == 0xF08 &&
+                          offsetof(PadBlock, analogRun) == 0xF88,
+                      "PadBlock");
+        constexpr uint32_t kPadBlocks = 0x0118D680u;
+        // A recording's pad words: per block k = 0..73: held, cur, pressed, released, extra, analog, hold[32], best[32],
+        // analogRun[4]; word index block * 74 + k.
+        constexpr int kPadWords = 74, kAllPadWords = 2 * kPadWords;
+        // Each recorded word of the two blocks with its index (the counters' 68 words lie in a row from hold[0]).
+        static_assert(offsetof(PadBlock, best) == offsetof(PadBlock, hold) + 0x80 && offsetof(PadBlock, analogRun) == offsetof(PadBlock, best) + 0x80,
+                      "PadBlock counters");
+        template <class F>
+        void forPadWords(PadBlock *pads, F &&f)
+        {
+            static constexpr uint32_t PadState::*kHead[6] = {&PadState::held, &PadState::cur,   &PadState::pressed,
+                                                             &PadState::released, &PadState::extra, &PadState::analog};
+            for (int b = 0; b < 2; ++b)
+            {
+                const int w0 = b * kPadWords;
+                for (int k = 0; k < 6; ++k)
+                    f(w0 + k, pads[b].now.*kHead[k]);
+                uint32_t *counters = pads[b].hold;
+                for (int k = 6; k < kPadWords; ++k)
+                    f(w0 + k, counters[k - 6]);
+            }
+        }
+
+        // A game object (as GetCharacterClass / the player's lookup see it; chara_types.h's object offsets).
+        struct GameObject
+        {
+            uint32_t word0, word4;
+            uint8_t type; // +0x08: 9 or 0x16 a character
+            uint8_t _0[0x97];
+            float home[3]; // +0xa0: a colossus' home place (world)
+            uint8_t _1[0xC4];
+            float place[3]; // +0x170: (-x, y, -z) of the teleport numbers
+            uint8_t _2[0x864];
+            uint32_t partner; // +0x9e0 (class +0x950): the horse ridden (0, or the player itself, on foot)
+            uint8_t _3[0xC];
+            uint32_t rider; // +0x9f0 (class +0x960)
+        };
+        static_assert(offsetof(GameObject, type) == 0x8 && offsetof(GameObject, home) == 0xA0 && offsetof(GameObject, place) == 0x170 &&
+                          offsetof(GameObject, partner) == 0x9E0 && offsetof(GameObject, rider) == 0x9F0,
+                      "GameObject");
+        // The object behind an isys handle word (its low half the link's index; 0: none).
+        uint32_t handleObject(uint32_t handle)
+        {
+            const uint32_t index = handle & 0xFFFFu;
+            return index ? g_mem.p<isys_core::Link>(isys_core::kTable)[index].object : 0u;
+        }
+        uint32_t playerObject() { return handleObject(core().playerHandle); }
+        const GameObject &object(uint32_t a) { return *g_mem.p<GameObject>(a); }
+
+        // The cameras (0x122a8f0, the current one's index at 0x118fe4c); a camera's view matrix at +0x5a0.
+        struct Camera
+        {
+            uint8_t _0[0x5A0];
+            float view[4][4];
+        };
+        constexpr uint32_t kCameras = 0x0122A8F0u, kCameraIndex = 0x0118FE4Cu;
+
+        // The boss and stage tables (bossStatSrhSheetAliveBoss's / gcGetStageData's, read through their relocations).
+        struct SheetTable
+        {
+            uint8_t _0[0xC];
+            uint32_t count, records;
+        };
+        struct StageRecord
+        {
+            uint32_t w[5];
+        };
+        struct BossRecord // 0xec
+        {
+            uint8_t _0[0x18];
+            uint32_t activeFlag, bootFlag, clearFlag; // +0x18 SetActiveBoss's, +0x1c the boot flag, +0x20 cleared there
+            uint8_t _1[0x2C];
+            uint8_t b50, area; // +0x51: its seamless area (a 10 x 10 grid of 600-unit areas centred on 0)
+            uint8_t _2[2];
+            float check[3]; // +0x54 the checkpoint place
+            uint8_t _3[4];
+            float place[3]; // +0x64 where bossStatStartDemo warps Agro to (the area's own space)
+            float yaw;      // +0x70
+            uint8_t _4[0x74];
+            uint32_t gameObject; // +0xe8 (gStatGetGObjAdrs)
+        };
+        static_assert(sizeof(BossRecord) == 0xEC && offsetof(BossRecord, area) == 0x51 && offsetof(BossRecord, check) == 0x54 &&
+                          offsetof(BossRecord, place) == 0x64 && offsetof(BossRecord, gameObject) == 0xE8,
+                      "BossRecord");
+        // The boss work (GetSCRCharaAIWorkPtr's [0]) and its parts, as getBossPartsLifeRatio / IsBossDeathNextAttack read them.
+        struct BossPart // 0x58
+        {
+            uint32_t attr; // bits 0x3f0 the part id
+            uint8_t _0[0x18];
+            float life; // +0x1c
+            uint8_t _1[8];
+            uint32_t weakLo, weakHi; // +0x28 bit 31 / +0x2c bits 0xc000: a weak point
+            uint8_t _2[0x28];
+        };
+        static_assert(sizeof(BossPart) == 0x58 && offsetof(BossPart, life) == 0x1C && offsetof(BossPart, weakLo) == 0x28, "BossPart");
+        struct BossDamage
+        {
+            float damage, hit; // the work's damage block +0x24 + 8 i / +0x28 + 8 i (getBossWeakCurDamage)
+        };
+        struct BossWork
+        {
+            uint8_t _0[0x10];
+            uint32_t parts; // -> BossPart[]
+            uint8_t _1[0x30];
+            float life;             // +0x44 the total life
+            uint32_t absoluteDeath; // +0x48
+            uint8_t _2[8];
+            uint32_t partCount; // +0x54
+            uint8_t _3[0x90];
+            uint32_t damage; // +0xe8 -> (+0x24) BossDamage[]
+            uint32_t dead;   // +0xec the death flag
+        };
+        static_assert(offsetof(BossWork, life) == 0x44 && offsetof(BossWork, partCount) == 0x54 && offsetof(BossWork, damage) == 0xE8 &&
+                          offsetof(BossWork, dead) == 0xEC,
+                      "BossWork");
+        bool weakPoint(const BossPart &part) { return (part.weakHi & 0xC000u) || (part.weakLo & 0x80000000u); }
+        BossDamage &partDamage(uint32_t damage, uint32_t i) { return g_mem.p<BossDamage>(damage + 0x24u)[i]; } // (BossWork::damage)
+        // A boss object's record (0x10f1a20's): +0x1ac set by the killing hit; a character class's motion request (+0x750)
+        // and dead flags (+0x858); the boss script data's death motions (+0x4160 the loop, +0x4170 the start).
+        struct BossObjectRecord
+        {
+            uint8_t _0[0x1AC];
+            uint32_t killed;
+        };
+        struct CharaClass
+        {
+            uint8_t _0[0x750];
+            uint32_t motionRequest;
+            uint8_t _1[0x104];
+            uint32_t deadFlags;
+        };
+        static_assert(offsetof(CharaClass, deadFlags) == 0x858, "CharaClass");
+        struct BossScriptData
+        {
+            uint8_t _0[0x4160];
+            uint32_t deathLoopMotion;
+            uint8_t _1[0xC];
+            uint32_t deathStartMotion;
+        };
+        static_assert(offsetof(BossScriptData, deathStartMotion) == 0x4170, "BossScriptData");
+
         constexpr uint32_t kTick = 0x013455F8u;  // GAMECORE's frame time (gamecore_sub_013455F8)
         constexpr uint32_t kFlush = 0x0114B0A8u; // FlushPadHistory
         constexpr uint32_t kHorseStep = 0x01391E30u; // a0: Agro's object
         constexpr uint32_t kTCount = 0x001AD510u, kTickTCountReturn = 0x0134562Cu; // iosGetTCount, as the frame-time call makes it
-        constexpr uint32_t kFrameTime = 0x01465650u; // the frame-time call's count (+0)
-        constexpr uint32_t kStep = 0x014657D0u; // the world's step (+0x180), seconds
-        constexpr uint32_t kVIntrCount = 0x001E1314u; // the VBlank count (the interrupt handler's)
-        // Its readers: getVIntrCnt, setVIntrBaseTime, getVIntrDiffTime, addVIntrTime.
+        // The VBlank count's readers: getVIntrCnt, setVIntrBaseTime, getVIntrDiffTime, addVIntrTime.
         constexpr uint32_t kVIntrReaders[4] = {0x001C7D98u, 0x001C7DB0u, 0x001C7DC8u, 0x001C7E30u};
-        constexpr uint32_t kCdRead = 0x001E05F8u, kCdSync = 0x00117798u;
-        constexpr uint32_t kPadBlocks = 0x0118D680u, kPadBlockSize = 0xF98u;
-        constexpr int kPadWords = 74, kAllPadWords = 2 * kPadWords;
-
-        uint32_t padOffset(int k)
-        {
-            static const uint32_t head[6] = {0x0u, 0x4u, 0x8u, 0xCu, 0x10u, 0x54u};
-            if (k < 6)
-                return head[k];
-            if (k < 38)
-                return 0xE88u + 4u * static_cast<uint32_t>(k - 6);
-            if (k < 70)
-                return 0xF08u + 4u * static_cast<uint32_t>(k - 38);
-            return 0xF88u + 4u * static_cast<uint32_t>(k - 70);
-        }
-        uint32_t padAddress(int w) { return kPadBlocks + static_cast<uint32_t>(w / kPadWords) * kPadBlockSize + padOffset(w % kPadWords); }
-
-        uint8_t *g_ram = nullptr;
-        uint32_t u32(uint32_t a)
-        {
-            uint32_t v;
-            std::memcpy(&v, g_ram + (a & 0x1FFFFFCu), 4);
-            return v;
-        }
-        float f32(uint32_t a)
-        {
-            float v;
-            std::memcpy(&v, g_ram + (a & 0x1FFFFFCu), 4);
-            return v;
-        }
-        uint64_t u64(uint32_t a)
-        {
-            uint64_t v;
-            std::memcpy(&v, g_ram + (a & 0x1FFFFF8u), 8);
-            return v;
-        }
-        void put32(uint32_t a, uint32_t v) { std::memcpy(g_ram + (a & 0x1FFFFFCu), &v, 4); }
 
         enum Mode
         {
@@ -177,25 +368,19 @@ namespace sotc_replay
         bool g_ended = false, g_flushDesync = false;
         int g_holdMs = 1500;
         bool g_frameBufferShots = false;
-        // Disc reads, per guest thread: issued (sceCdRead calls) and seen
-        // done (sceCdSync said so after a read), counted; in a replay the
-        // recording's tick of each, and per tick the counts by its end.
+        // Disc reads, per guest thread, of a recording made before round LD1 (C / O lines): the recording's frame key
+        // of each read issued (sceCdRead) and seen done (sceCdSync). No read is counted live any more (the host disc
+        // reader has no guest calls to hook): a release such a recording has reads due for waits its 60 VBlanks.
         struct ThreadReads
         {
-            uint64_t issued = 0, observed = 0;
             std::vector<uint64_t> issueTick, observeTick; // [k - 1]: the recording's frameKey() of read k
         };
         std::map<int, ThreadReads> g_reads;
-        int g_mainThread = -1; // the frame-time call's thread: its reads come in its own order
-        PS2Runtime *g_runtime = nullptr;
-        int currentThread() { return g_runtime ? g_runtime->eeScheduler().currentThreadId() : -1; }
         uint64_t g_gateWaits = 0, g_gateTimeouts = 0;
-        bool g_gateOff = false;
         // Where the frames are, for the disc reads: the running tick and the
         // GP thread's frame releases since its frame-time call (one a frame).
         uint64_t g_releasesInTick = 0;
         uint64_t frameKey() { return running() * 1024u + std::min<uint64_t>(g_releasesInTick, 1023u); }
-        PS2Runtime::RecompiledFunction g_cdReadOriginal = nullptr, g_cdSyncOriginal = nullptr;
         // The VBlank count as each of its readers saw it this tick.
         std::vector<uint32_t> g_vintrNow;
         size_t g_vintrCalls = 0;
@@ -209,9 +394,8 @@ namespace sotc_replay
         // time left; host time decides. Recorded as "G <tick>"; a replay
         // makes the same choice through that timer read (0x1c7ca4, back at
         // 0x1c7cac) where it can (a VBlank seen during the wait it cannot undo).
-        constexpr uint32_t kTCountExt = 0x001AD528u, kLoopTimerReturn = 0x001C7CACu, kFrameStart = 0x0026D990u;
+        constexpr uint32_t kTCountExt = 0x001AD528u, kLoopTimerReturn = 0x001C7CACu;
         constexpr uint32_t kGarbageCall = 0x001AFEB0u, kGarbageReturn = 0x001C7D1Cu;
-        constexpr uint32_t kLoopFrames = 0x001E1328u; // the main loop's frame count
         std::vector<uint8_t> g_garbage; // replay: per tick, the recording's choice
         uint64_t g_garbageMisses = 0;
         PS2Runtime::RecompiledFunction g_tcountExtOriginal = nullptr, g_garbageOriginal = nullptr;
@@ -301,23 +485,22 @@ namespace sotc_replay
         void stateLine(uint64_t tick, char *out, size_t size)
         {
             float w[3] = {0, 0, 0}, h[3] = {0, 0, 0}, eye[3] = {0, 0, 0};
-            const uint32_t index = u32(0x01465900u) & 0xFFFFu;
-            const uint32_t player = index ? u32(0x0021B900u + index * 24u) : 0u;
+            const uint32_t player = playerObject();
             if (player && player < 0x2000000u)
                 for (int j = 0; j < 3; ++j)
-                    w[j] = f32(player + 0x170u + j * 4u);
+                    w[j] = object(player).place[j];
             if (g_horse && g_horse < 0x2000000u)
                 for (int j = 0; j < 3; ++j)
-                    h[j] = f32(g_horse + 0x170u + j * 4u);
-            const uint32_t camera = u32(0x0122A8F0u + u32(0x0118FE4Cu) * 4u);
+                    h[j] = object(g_horse).place[j];
+            const uint32_t camera = g_mem.word(kCameras + g_mem.word(kCameraIndex) * 4u);
             if (camera && camera < 0x2000000u)
             {
-                const uint32_t m = camera + 0x5A0u;
+                const float(&m)[4][4] = g_mem.p<Camera>(camera)->view;
                 for (int j = 0; j < 3; ++j)
-                    eye[j] = -(f32(m + 48u) * f32(m + j * 16u) + f32(m + 52u) * f32(m + j * 16u + 4u) + f32(m + 56u) * f32(m + j * 16u + 8u));
+                    eye[j] = -(m[3][0] * m[j][0] + m[3][1] * m[j][1] + m[3][2] * m[j][2]);
             }
             std::snprintf(out, size, "%llu %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.6f", (unsigned long long)tick, w[0], w[1], w[2], h[0], h[1],
-                          h[2], eye[0], eye[1], eye[2], f32(kStep));
+                          h[2], eye[0], eye[1], eye[2], core().step);
         }
 
         // The screen as the display shows it (the console: Vita3K never
@@ -445,7 +628,7 @@ namespace sotc_replay
             char buf[16];
             for (uint32_t a : words)
             {
-                std::snprintf(buf, sizeof(buf), " %x", u32(a));
+                std::snprintf(buf, sizeof(buf), " %x", g_mem.word(a));
                 text += buf;
             }
             return text;
@@ -453,12 +636,12 @@ namespace sotc_replay
 
         void finishTick(uint64_t t)
         {
-            const uint64_t count = u64(kFrameTime);
+            const uint64_t count = core().frameCount;
             const unsigned long long vb = ps2_stats::vblanks.load(std::memory_order_relaxed), gf = ps2_stats::vif1Chains.load(std::memory_order_relaxed),
                                      cd = ps2_stats::cdReads.load(std::memory_order_relaxed);
             if (g_mode == kRecord)
             {
-                std::fprintf(g_out, "T %llu %llx %llu %llu %u %llu L%x%s\n", (unsigned long long)t, (unsigned long long)count, vb, gf, u32(kVIntrCount), cd, u32(kLoopFrames),
+                std::fprintf(g_out, "T %llu %llx %llu %llu %u %llu L%x%s\n", (unsigned long long)t, (unsigned long long)count, vb, gf, kernelClock().vblanks, cd, kernelClock().loopFrames,
                              watchText().c_str());
                 if (!g_vintrNow.empty())
                 {
@@ -475,8 +658,8 @@ namespace sotc_replay
                                  (unsigned long long)g_counts[t]);
                 static const bool trace = ps2_diag::env("SOTC_REPLAY_TRACE") != nullptr;
                 if (trace)
-                    std::fprintf(stderr, "[rtick] %llu %llx %llu %llu %u %llu L%x%s\n", (unsigned long long)t, (unsigned long long)count, vb, gf, u32(kVIntrCount), cd,
-                                 u32(kLoopFrames), watchText().c_str());
+                    std::fprintf(stderr, "[rtick] %llu %llx %llu %llu %u %llu L%x%s\n", (unsigned long long)t, (unsigned long long)count, vb, gf, kernelClock().vblanks, cd,
+                                 kernelClock().loopFrames, watchText().c_str());
             }
             if (g_stateEvery && t % g_stateEvery == 0u)
             {
@@ -498,14 +681,13 @@ namespace sotc_replay
             // same tick.
             if (ctx->pc != kTick)
                 return g_tickOriginal(rdram, ctx, runtime);
-            g_ram = rdram;
-            g_mainThread = currentThread();
+            g_mem.base = rdram;
             if (g_tick > 0)
             {
                 // The main loop's frame count runs one a tick; the boot's frames
                 // before the first tick follow host time: the recording's.
-                if (g_mode == kReplay && g_tick - 1u < g_loopFrames.size() && g_loopFrames[g_tick - 1u] && g_loopFrames[g_tick - 1u] != u32(kLoopFrames))
-                    put32(kLoopFrames, g_loopFrames[g_tick - 1u]);
+                if (g_mode == kReplay && g_tick - 1u < g_loopFrames.size() && g_loopFrames[g_tick - 1u] && g_loopFrames[g_tick - 1u] != kernelClock().loopFrames)
+                    kernelClock().loopFrames = g_loopFrames[g_tick - 1u];
                 finishTick(g_tick - 1u);
             }
             if (g_mode == kRecord && markPressed())
@@ -544,89 +726,36 @@ namespace sotc_replay
         // thread hands it work right after a release). In a replay release r + 1
         // comes only once the reads the recording had issued and seen done
         // before it are; the game thread waits in its own frame wait meanwhile.
-        constexpr uint32_t kGpReleaseFrame = 0x001C8078u, kFrameBoxSenders = 0x0026D9A8u + 0x18u;
+        constexpr uint32_t kGpReleaseFrame = 0x001C8078u;
         PS2Runtime::RecompiledFunction g_gpReleaseOriginal = nullptr;
-        uint64_t g_releases = 0;
         void gpReleaseHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            g_ram = rdram;
-            const bool releases = u32(kFrameBoxSenders) != 0u;
-            if (releases && g_mode == kReplay && !g_gateOff && g_tick > 1u)
+            g_mem.base = rdram;
+            const bool releases = g_mem.p<KernelFrame>(kKernelFrame)->frameBoxSenders != 0u;
+            if (releases && g_mode == kReplay && g_tick > 1u)
             {
                 const uint64_t key = frameKey();
                 for (const auto &[thread, r] : g_reads)
                 {
                     const uint64_t issued = std::upper_bound(r.issueTick.begin(), r.issueTick.end(), key) - r.issueTick.begin();
                     const uint64_t observed = std::upper_bound(r.observeTick.begin(), r.observeTick.end(), key) - r.observeTick.begin();
-                    if (r.issued >= issued && r.observed >= observed)
+                    if (issued == 0u && observed == 0u)
                         continue;
                     if (++g_gateWaits <= 60u)
                         return; // the GP thread calls again at the next VBlank
                     // A second without them: the loader waits for something
                     // this frame has not done yet. The frame goes on; counted.
                     if (++g_gateTimeouts <= 8u)
-                        std::fprintf(stderr, "[replay] tick %llu release %llu: thread %d's disc reads not in step after 60 VBlanks (issued %llu of %llu, done %llu of %llu), went on\n",
-                                     (unsigned long long)running(), (unsigned long long)g_releasesInTick + 1u, thread, (unsigned long long)r.issued,
-                                     (unsigned long long)issued, (unsigned long long)r.observed, (unsigned long long)observed);
+                        std::fprintf(stderr, "[replay] tick %llu release %llu: thread %d's disc reads not in step after 60 VBlanks (issued 0 of %llu, done 0 of %llu), went on\n",
+                                     (unsigned long long)running(), (unsigned long long)g_releasesInTick + 1u, thread, (unsigned long long)issued,
+                                     (unsigned long long)observed);
                     break;
                 }
             }
             g_gateWaits = 0;
             if (releases)
-            {
-                ++g_releases;
                 ++g_releasesInTick;
-            }
             g_gpReleaseOriginal(rdram, ctx, runtime);
-        }
-
-        // sceCdRead: a replay issues a thread's read k no earlier than the recording's tick.
-        void cdReadHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-        {
-            if (ctx->pc != kCdRead)
-                return g_cdReadOriginal(rdram, ctx, runtime);
-            const int thread = currentThread();
-            ThreadReads &r = g_reads[thread];
-            while (g_mode == kReplay && !g_gateOff && r.issued < r.issueTick.size() && r.issueTick[r.issued] > frameKey() && g_tick > 1u)
-                runtime->eeWaitVSyncTicks(1u);
-            ++r.issued;
-            if (g_mode == kRecord)
-                std::fprintf(g_out, "C %llu %d %llu %llu\n", (unsigned long long)running(), thread, (unsigned long long)r.issued, (unsigned long long)g_releasesInTick);
-            g_cdReadOriginal(rdram, ctx, runtime);
-        }
-
-        // sceCdSync: a replay says a thread's read is done no earlier than the recording's tick.
-        void cdSyncHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-        {
-            if (ctx->pc != kCdSync)
-                return g_cdSyncOriginal(rdram, ctx, runtime);
-            const int thread = currentThread();
-            if (g_mode == kReplay && !g_gateOff)
-            {
-                const ThreadReads &r = g_reads[thread];
-                while (r.issued > r.observed && r.issued - 1u < r.observeTick.size() && r.observeTick[r.issued - 1u] > frameKey() && g_tick > 1u)
-                {
-                    if (GPR_U32(ctx, 4) & 1u)
-                    {
-                        SET_GPR_S32(ctx, 2, 1); // busy
-                        ctx->pc = GPR_U32(ctx, 31);
-                        return;
-                    }
-                    runtime->eeWaitVSyncTicks(1u);
-                }
-            }
-            g_cdSyncOriginal(rdram, ctx, runtime);
-        }
-
-        void cdSyncDone()
-        {
-            const int thread = currentThread();
-            ThreadReads &r = g_reads[thread];
-            if (r.issued <= r.observed)
-                return;
-            r.observed = r.issued;
-            if (g_mode == kRecord)
-                std::fprintf(g_out, "O %llu %d %llu %llu\n", (unsigned long long)running(), thread, (unsigned long long)r.observed, (unsigned long long)g_releasesInTick);
         }
 
         template <int K>
@@ -634,10 +763,10 @@ namespace sotc_replay
         {
             if (ctx->pc != kVIntrReaders[K])
                 return g_vintrOriginal[K](rdram, ctx, runtime);
-            g_ram = rdram;
+            g_mem.base = rdram;
             if (g_mode == kRecord)
             {
-                g_vintrNow.push_back(u32(kVIntrCount));
+                g_vintrNow.push_back(kernelClock().vblanks);
                 return g_vintrOriginal[K](rdram, ctx, runtime);
             }
             const uint64_t t = running();
@@ -646,28 +775,29 @@ namespace sotc_replay
                 return g_vintrOriginal[K](rdram, ctx, runtime);
             if (i >= g_vintr[t].size())
                 ++g_vintrMisses;
-            const uint32_t live = u32(kVIntrCount);
-            put32(kVIntrCount, g_vintr[t][std::min(i, g_vintr[t].size() - 1u)]);
+            uint32_t &vblanks = kernelClock().vblanks;
+            const uint32_t live = vblanks;
+            vblanks = g_vintr[t][std::min(i, g_vintr[t].size() - 1u)];
             g_vintrOriginal[K](rdram, ctx, runtime);
-            put32(kVIntrCount, live);
+            vblanks = live;
         }
 
         void flushHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             if (ctx->pc != kFlush)
                 return g_flushOriginal(rdram, ctx, runtime); // a continuation (see tickHook)
-            g_ram = rdram;
+            g_mem.base = rdram;
             g_flushOriginal(rdram, ctx, runtime);
+            PadBlock *pads = g_mem.p<PadBlock>(kPadBlocks);
             if (g_mode == kRecord)
             {
                 std::fprintf(g_out, "P %llu %llu", (unsigned long long)g_flush, (unsigned long long)running());
-                for (int w = 0; w < kAllPadWords; ++w)
-                {
-                    const uint32_t v = u32(padAddress(w));
+                forPadWords(pads, [](int w, uint32_t &word) {
+                    const uint32_t v = word;
                     if (v != g_pad[w] || g_flush == 0u)
                         std::fprintf(g_out, " %d=%x", w, v);
                     g_pad[w] = v;
-                }
+                });
                 std::fputc('\n', g_out);
             }
             else if (g_flush < g_flushes.size())
@@ -675,8 +805,7 @@ namespace sotc_replay
                 const Flush &f = g_flushes[g_flush];
                 for (const auto &[w, v] : f.words)
                     g_pad[w] = v;
-                for (int w = 0; w < kAllPadWords; ++w)
-                    put32(padAddress(w), g_pad[w]);
+                forPadWords(pads, [](int w, uint32_t &word) { word = g_pad[w]; });
                 if (f.tick != running() && !g_flushDesync)
                 {
                     g_flushDesync = true;
@@ -705,8 +834,8 @@ namespace sotc_replay
         {
             if (g_mode == kReplay && GPR_U32(ctx, 31) == kLoopTimerReturn && running() < g_garbage.size() && !g_ended)
             {
-                uint64_t frameStart;
-                std::memcpy(&frameStart, rdram + kFrameStart, 8);
+                g_mem.base = rdram;
+                const uint64_t frameStart = g_mem.p<KernelFrame>(kKernelFrame)->start;
                 SET_GPR_U64(ctx, 2, g_garbage[running()] ? frameStart : frameStart + 0x10000000ull);
                 ctx->pc = GPR_U32(ctx, 31);
                 return;
@@ -730,10 +859,9 @@ namespace sotc_replay
         // SOTC_TELEPORT=<frame>:<x>,<y>,<z>[,<yaw>][;...] puts Wander (and Agro two units beside him) there through
         // the game's own warp, gameflowSetPos (0x13522A0: a0 the object, f12 / f13 / f14 the position as the game
         // passes it: the world place is (-f12, f13, -f14), as +0x170; f16 the yaw), at the first Agro step from that game frame (vif1 chains, as
-        // PS2X_INPUT_CLOCK=frames). <frame>:boss<n> takes the boss table's record n (+0xC count, +0x10 the
-        // records, 0xEC each; +0x64 / +0x68 / +0x6C / +0x70 the place bossStatStartDemo warps Agro to).
-        // Round S6: <frame>:ride calls the game's nico_ForceChangePlayerHorseRidingControl on Wander (a test aid; it does not
-        // mount him by itself, see rideCall).
+        // PS2X_INPUT_CLOCK=frames). <frame>:boss<n> takes the boss table's record n (BossRecord: the place bossStatStartDemo
+        // warps Agro to). Round S6: <frame>:ride calls the game's nico_ForceChangePlayerHorseRidingControl on Wander (a test
+        // aid; it does not mount him by itself: it switches the controls of a pair the mount animation has placed).
         // Decomp D12: <frame>:active<n> calls bossStatSetActiveBoss (0x13494D8) with record n (no teleport): the colossus the
         // world holds switched as the game does after a fight (a test aid to reach the other colossi from the console card).
         // SOTC_TELEPORT_HOLD=<n> puts them back there every 30 frames for n frames (the ground streams in meanwhile).
@@ -762,13 +890,13 @@ namespace sotc_replay
             uint64_t trackEvery = 0;             // Decomp D14: "ptrack,dx,dy,dz,every,frames": Wander alone put at the probe's
                                                  // live place plus (dx, dy, dz) every <every> frames for <frames> frames
             // Decomp D16: arena aids (no teleport): "gflag<k>" sets game flag k (_gameFlagSet), "bootflag<n>" sets boss record
-            // n's +0x1C flag (the one bossStatBootChk reads: the colossus woken), "bdemo" calls bossStatStartDemo (the script
+            // n's boot flag (the one bossStatBootChk reads: the colossus woken), "bdemo" calls bossStatStartDemo (the script
             // command BootBoss: the active colossus' arrival demo), "bkill" calls setBossAbsoluteDeath on the colossus behind the
             // boss handle (its AI work +0x48: the next stab kills), "pkill" the player's final-blow routine (0x13B7730: the
             // absolute death and the attack message onto what Wander grips).
             int gflag = -1;
             int bootRec = -1;
-            int call = 0;                        // 1 bdemo, 2 bkill, 3 pkill
+            int call = 0; // 1 bdemo, 2 bkill, 3 pkill, 4 list, 5 blife, 6 bweak, 7 pstab, 8 bdeath, 9 bzero, 10 bdbg, 11 bdie
         };
         bool g_teleportNoAgro = false;           // Decomp D14: SOTC_TELEPORT_NOAGRO=1: Agro stays where he is
         uint64_t g_teleportHold = 0;
@@ -786,10 +914,14 @@ namespace sotc_replay
         bool g_probeRet = false; // Decomp D15: SOTC_TELEPORT_PROBE_RET=1: the probed function's v0 (a getter's object), not its a0
         bool g_probeBoss = false; // Decomp D15: SOTC_TELEPORT_PROBE_BOSS=1 (no function hooked): the active colossus through the boss handle
         uint32_t g_probeDeref = 0; // Decomp D15: SOTC_TELEPORT_PROBE_DEREF=<hex>: the object is the pointer at a0 (or v0) + that offset (+1)
-        void probeSee(uint8_t *rdram, uint32_t o)
+        // The probed object's place at its offset (g_probeOff, or +0xa0 the home place).
+        float probeAt(uint32_t off, int j) { return g_mem.flt(g_probeObj + off + 4u * static_cast<uint32_t>(j)); }
+        // Decomp D16: a colossus not moving yet (asleep / perched: its place still 0) is taken at its home place.
+        uint32_t probePlaceOffset() { return (g_probeBoss && std::fabs(probeAt(g_probeOff, 0)) + std::fabs(probeAt(g_probeOff, 2)) <= 1.0f) ? 0xA0u : g_probeOff; }
+        void probeSee(uint32_t o)
         {
             if (g_probeDeref && o >= 0x100000u && o < 0x1FFFF00u)
-                std::memcpy(&o, rdram + o + (g_probeDeref - 1u), 4);
+                o = *g_mem.p<uint32_t>(o + (g_probeDeref - 1u));
             if (o >= 0x100000u && o < 0x1FFFF00u)
             {
                 g_probeObj = o;
@@ -797,20 +929,17 @@ namespace sotc_replay
                 if (now >= g_probeNext)
                 {
                     g_probeNext = now + 300u;
-                    float x, y, z;
-                    std::memcpy(&x, rdram + o + g_probeOff, 4);
-                    std::memcpy(&y, rdram + o + g_probeOff + 4u, 4);
-                    std::memcpy(&z, rdram + o + g_probeOff + 8u, 4);
+                    const float *place = g_mem.p<float>(o + g_probeOff);
                     if (!g_probeDumped || g_probeDumpAll)
                     {
                         // The object's words that read as places (floats 20..3000 in size) and code / data pointers.
                         g_probeDumped = true;
+                        const uint32_t *words = g_mem.p<uint32_t>(o);
+                        const float *floats = g_mem.p<float>(o);
                         for (uint32_t k = 0; k < 0x800u; k += 4u)
                         {
-                            float f;
-                            uint32_t w;
-                            std::memcpy(&f, rdram + o + k, 4);
-                            std::memcpy(&w, rdram + o + k, 4);
+                            const float f = floats[k / 4u];
+                            const uint32_t w = words[k / 4u];
                             if (std::fabs(f) > 20.0f && std::fabs(f) < 3000.0f)
                                 std::fprintf(stderr, "[tprobe] +%03x %.2f\n", k, f);
                             else if (w >= 0x1000000u && w < 0x2000000u && k < 0x200u)
@@ -818,42 +947,23 @@ namespace sotc_replay
                                 // Decomp D15: and the pointed-to object's place at the probe offset (which pointer leads to the boss).
                                 float q[3] = {0, 0, 0};
                                 if (w + g_probeOff + 12u < 0x2000000u)
-                                    std::memcpy(q, rdram + w + g_probeOff, 12);
+                                    std::memcpy(q, g_mem.p<float>(w + g_probeOff), 12);
                                 std::fprintf(stderr, "[tprobe] +%03x ptr %08x -> %.2f %.2f %.2f\n", k, w, q[0], q[1], q[2]);
                             }
                         }
                     }
-                    std::fprintf(stderr, "[tprobe] frame %llu: %08x a0 %08x at %.2f %.2f %.2f\n", (unsigned long long)now, g_probeAddr, o, x, y, z);
+                    std::fprintf(stderr, "[tprobe] frame %llu: %08x a0 %08x at %.2f %.2f %.2f\n", (unsigned long long)now, g_probeAddr, o, place[0], place[1], place[2]);
                 }
             }
         }
-        // Round B4: SOTC_RIDE_PROBE=1: the game's ride-off calls (nico_ResetPlayerHorseRidingControl 0x13B50B8, its
-        // ...AndContinueMotionCurrentSpeed 0x13B65D0, nico_resetHorseRidingStatusForHorse 0x1396F68) and mount calls
-        // (nico_ChangePlayerHorseRidingControlWith{ParentObj,VCol,HCol} 0x13B6D00 / 0x13B6DD8 / 0x13B6EB0) logged with their
-        // caller (ra, and the caller's own return address when its frame keeps it), Wander's and Agro's places ([rideprobe]).
-        constexpr uint32_t kRideProbe[6] = {0x013B50B8u, 0x013B65D0u, 0x01396F68u, 0x013B6D00u, 0x013B6DD8u, 0x013B6EB0u};
-        PS2Runtime::RecompiledFunction g_rideProbeOrig[6] = {};
-        template <int K>
-        void rideProbeHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-        {
-            auto rd = [&](uint32_t a) { uint32_t v; std::memcpy(&v, rdram + (a & 0x1FFFFFCu), 4); return v; };
-            auto rf = [&](uint32_t a) { float v; std::memcpy(&v, rdram + (a & 0x1FFFFFCu), 4); return v; };
-            const uint32_t ix = rd(0x01465900u) & 0xFFFFu;
-            const uint32_t pl = ix ? rd(0x0021B900u + ix * 24u) : 0u;
-            const bool okp = pl && pl < 0x2000000u, okh = g_horse && g_horse < 0x2000000u;
-            std::fprintf(stderr, "[rideprobe] frame %llu vblank %llu: %08x a0 %08x a1 %08x ra %08x sp %08x | Wander %.2f %.2f %.2f Agro %.2f %.2f %.2f\n",
-                         (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), (unsigned long long)ps2_stats::vblanks.load(std::memory_order_relaxed),
-                         kRideProbe[K], GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 31), GPR_U32(ctx, 29), okp ? rf(pl + 0x170u) : 0.0f, okp ? rf(pl + 0x174u) : 0.0f,
-                         okp ? rf(pl + 0x178u) : 0.0f, okh ? rf(g_horse + 0x170u) : 0.0f, okh ? rf(g_horse + 0x174u) : 0.0f, okh ? rf(g_horse + 0x178u) : 0.0f);
-            g_rideProbeOrig[K](rdram, ctx, runtime);
-        }
         void probeHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
+            g_mem.base = rdram;
             if (!g_probeRet)
-                probeSee(rdram, GPR_U32(ctx, 4));
+                probeSee(GPR_U32(ctx, 4));
             g_probeOriginal(rdram, ctx, runtime);
             if (g_probeRet)
-                probeSee(rdram, GPR_U32(ctx, 2));
+                probeSee(GPR_U32(ctx, 2));
         }
         // Decomp D18: SOTC_TELEPORT_FORCE=<hex>[@<from>[-<until>]][,...]: up to 4 guest functions (script conditions) hooked;
         // between those game frames their v0 is 1 (a test aid: the condition a colossus' script waits on taken as met, e.g.
@@ -880,29 +990,32 @@ namespace sotc_replay
         }
         constexpr PS2Runtime::RecompiledFunction kForceHooks[4] = {forceHook<0>, forceHook<1>, forceHook<2>, forceHook<3>};
         // Decomp D18: SOTC_TELEPORT_WEAKHIT=<from>: from that game frame a hit on the active colossus counts on its first weak
-        // point still standing (a part whose +0x28 has bit 31 or the bits 0xC000 << 40 and whose damage is below its life): the part id
-        // (bits 0x3F0) of the hit's surface attribute is that point's, where SCRExecBossPreProcess reads it
-        // (GetGeometryPointerSurfaceAttribute, its calls at 0x1377880 / 0x13778A8: the damage goes to that part) and where the
-        // stab's death test reads it (GetGeometryPointerCharColAttr from 0x13B0934: IsBossDeathNextAttack on that part).
+        // point still standing (a weak part whose damage is below its life): the part id (bits 0x3F0) of the hit's surface
+        // attribute is that point's, where SCRExecBossPreProcess reads it (GetGeometryPointerSurfaceAttribute, its calls at
+        // 0x1377880 / 0x13778A8: the damage goes to that part) and where the stab's death test reads it
+        // (GetGeometryPointerCharColAttr from 0x13B0934: IsBossDeathNextAttack on that part).
         // The weak point's id is found once a frame in the horse hook (g_weakId); 0 = none.
         uint64_t g_weakHitFrom = ~0ull, g_weakHits = 0;
         uint32_t g_weakId = 0;
         PS2Runtime::RecompiledFunction g_surfAttrOriginal = nullptr, g_charColOriginal = nullptr;
+        constexpr uint32_t kSurfAttr = 0x01132AF0u, kSurfAttrReturns[2] = {0x01377884u, 0x013778ACu};
+        constexpr uint32_t kCharColAttr = 0x010C1F68u, kCharColReturn = 0x013B093Cu;
         void surfAttrHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             const uint32_t ra = GPR_U32(ctx, 31), out = GPR_U32(ctx, 4);
             g_surfAttrOriginal(rdram, ctx, runtime);
-            if (g_weakId && (ra == 0x01377884u || ra == 0x013778ACu) && out + 8u < 0x2000000u)
+            if (g_weakId && (ra == kSurfAttrReturns[0] || ra == kSurfAttrReturns[1]) && out + 8u < 0x2000000u)
             {
-                uint32_t lo;
-                std::memcpy(&lo, rdram + out, 4);
+                g_mem.base = rdram;
+                uint32_t &attr = *g_mem.p<uint32_t>(out);
+                const uint32_t lo = attr;
                 if (lo & 8u)
                 {
                     const uint32_t nl = (lo & ~0x3F0u) | (g_weakId & 0x3F0u);
                     if (nl != lo && (g_weakHits++ % 20u) == 0u)
                         std::fprintf(stderr, "[teleport] frame %llu: hit on part %03x counted on weak point %03x\n",
                                      (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), lo & 0x3F0u, g_weakId & 0x3F0u);
-                    std::memcpy(rdram + out, &nl, 4);
+                    attr = nl;
                 }
             }
         }
@@ -910,64 +1023,55 @@ namespace sotc_replay
         {
             const uint32_t ra = GPR_U32(ctx, 31);
             g_charColOriginal(rdram, ctx, runtime);
-            if (g_weakId && ra == 0x013B093Cu)
+            if (g_weakId && ra == kCharColReturn)
             {
                 const uint64_t v = GPR_U64(ctx, 2);
                 SET_GPR_U64(ctx, 2, (v & ~0x3F0ull) | (g_weakId & 0x3F0u));
             }
         }
-        constexpr uint32_t kSetPos = 0x013522A0u;
-        // Decomp D16: one guest call (a0 = arg) from the horse hook, as activeBossCall; returns v0.
-        uint32_t guestCall1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t fn, uint32_t arg)
-        {
-            const R5900Context keep = *ctx;
-            SET_GPR_U32(ctx, 4, arg);
-            const uint32_t sp = (GPR_U32(ctx, 29) - 0x400u) & ~15u;
-            sotc_decomp::callGuest(rdram, ctx, runtime, fn, GPR_U32(&keep, 31), sp);
-            const uint32_t v0 = GPR_U32(ctx, 2);
-            *ctx = keep;
-            return v0;
-        }
+
+        // The game functions the test aids call.
+        constexpr uint32_t kSetPos = 0x013522A0u;          // gameflowSetPos
         constexpr uint32_t kGameFlagSet = 0x0134EFB0u, kGameFlagChk = 0x0134F030u, kBossStartDemo = 0x01349A98u,
                            kBossAbsoluteDeath = 0x01378B40u, kPlayerFinalBlow = 0x013B7730u, kGetGObjAdrs = 0x013536D8u;
-        constexpr uint32_t kSetActiveBoss = 0x013494D8u; // Decomp D12: bossStatSetActiveBoss (a0 the boss record)
-        // Round S6: nico_ForceChangePlayerHorseRidingControl (a0 the player; the horse is the game's own, handle 0x1465904):
-        // the game's own switch of Wander's controls to riding Agro. In Vita3K it did not mount Wander by itself (it switches
-        // the controls of a pair the mount animation has placed); the S6 ride route mounts by pad input instead.
-        constexpr uint32_t kForceRide = 0x013B6F88u;
-        void rideCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t player)
-        {
-            const R5900Context keep = *ctx;
-            SET_GPR_U32(ctx, 4, player);
-            const uint32_t sp = (GPR_U32(ctx, 29) - 0x400u) & ~15u;
-            sotc_decomp::callGuest(rdram, ctx, runtime, kForceRide, GPR_U32(&keep, 31), sp);
-            *ctx = keep;
-        }
+        constexpr uint32_t kSetActiveBoss = 0x013494D8u;   // Decomp D12: bossStatSetActiveBoss (a0 the boss record)
+        constexpr uint32_t kForceRide = 0x013B6F88u;       // Round S6: nico_ForceChangePlayerHorseRidingControl (a0 the player)
+        constexpr uint32_t kPlayerRidingFlag = 0x013B5138u; // nico_returnPlayerRidingFlag (AI work +0xD98)
+        constexpr uint32_t kAiWork = 0x013CFAE8u;           // GetSCRCharaAIWorkPtr
+        constexpr uint32_t kGeometryObject = 0x011329C0u;   // the object a geometry pointer names (the grip's: AI work +0xA0)
+        constexpr uint32_t kDamageClass = 0x01166C10u;      // GetDamageClass
+        constexpr uint32_t kBossObjectRecordOf = 0x010F1A20u, kScriptIntrSignal = 0x01102C88u, kBossDebugDeath = 0x0136FF80u;
+        constexpr uint32_t kCharaClassOf = 0x010C0A70u, kBossScriptDataOf = 0x01455F80u, kAnimationClassOf = 0x010BA7A8u;
 
-        void activeBossCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t record)
+        // The thread a hook runs on: guest calls from it (a0, and f12..f17 for gameflowSetPos) with its registers kept
+        // around each (a frame 0x400 below its sp, the hook's return address).
+        struct Guest
         {
-            const R5900Context keep = *ctx;
-            SET_GPR_U32(ctx, 4, record);
-            const uint32_t sp = (GPR_U32(ctx, 29) - 0x400u) & ~15u;
-            sotc_decomp::callGuest(rdram, ctx, runtime, kSetActiveBoss, GPR_U32(&keep, 31), sp);
-            *ctx = keep;
-        }
-
-        void teleportCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t object, const float p[4], float dx, float dz = 0.0f,
-                          const float *yaw = nullptr)
-        {
-            const R5900Context keep = *ctx;
-            SET_GPR_U32(ctx, 4, object);
-            ctx->f[12] = p[0] + dx;
-            ctx->f[13] = p[1];
-            ctx->f[14] = p[2] + dz;
-            ctx->f[15] = 0.0f;
-            ctx->f[16] = yaw ? *yaw : p[3];
-            ctx->f[17] = 0.0f;
-            const uint32_t sp = (GPR_U32(ctx, 29) - 0x400u) & ~15u;
-            sotc_decomp::callGuest(rdram, ctx, runtime, kSetPos, GPR_U32(&keep, 31), sp);
-            *ctx = keep;
-        }
+            uint8_t *rdram;
+            R5900Context *ctx;
+            PS2Runtime *runtime;
+            uint32_t call(uint32_t fn, uint32_t a0, const float *f12 = nullptr) const
+            {
+                const R5900Context keep = *ctx;
+                SET_GPR_U32(ctx, 4, a0);
+                if (f12)
+                    for (int k = 0; k < 6; ++k)
+                        ctx->f[12 + k] = f12[k];
+                const uint32_t sp = (GPR_U32(ctx, 29) - 0x400u) & ~15u;
+                sotc_decomp::callGuest(rdram, ctx, runtime, fn, GPR_U32(&keep, 31), sp);
+                const uint32_t v0 = GPR_U32(ctx, 2);
+                *ctx = keep;
+                return v0;
+            }
+            // gameflowSetPos: the place (p[0] + dx, p[1], p[2] + dz), the yaw (yaw, else p[3]).
+            void setPos(uint32_t object, const float p[4], float dx, float dz = 0.0f, const float *yaw = nullptr) const
+            {
+                const float f[6] = {p[0] + dx, p[1], p[2] + dz, 0.0f, yaw ? *yaw : p[3], 0.0f};
+                call(kSetPos, object, f);
+            }
+            // The boss work of an object (GetSCRCharaAIWorkPtr's [0]).
+            uint32_t bossWork(uint32_t object) const { return g_mem.word(call(kAiWork, object)); }
+        };
 
         // Round S7: SOTC_RIDE_FLAG=1 (on with any SOTC_TELEPORT): the input script's host flag 0 says whether Wander rides
         // Agro, as the game's own nico_GetPlayerCharacterRidingHorseObject (0x134C308) reads it: the player's character class
@@ -979,13 +1083,551 @@ namespace sotc_replay
         float g_wanderRing[8][3] = {};
         uint32_t g_wanderRingN = 0;
         uint32_t g_rideSeen = 0;
-        uint32_t ridingHorse(uint8_t *rdram, uint32_t player)
+        uint32_t ridingHorse(uint32_t player)
         {
             if (!player || player >= 0x2000000u || (player & 3u))
                 return 0u;
-            uint32_t h;
-            std::memcpy(&h, rdram + player + 0x90u + 0x950u, 4);
+            const uint32_t h = object(player).partner;
             return h == player ? 0u : h;
+        }
+
+        // The ride flag (SOTC_RIDE_FLAG) and the steering toward Agro (SOTC_RIDE_STEER), once an Agro step.
+        void rideStep(const Guest &g)
+        {
+            const uint32_t pl = playerObject();
+            const bool okPlayer = pl && pl < 0x2000000u, okHorse = g_horse && g_horse < 0x2000000u;
+            uint32_t h = ridingHorse(pl);
+            // Two more signs of a ridden pair: the player's AI riding flag (nico_returnPlayerRidingFlag, asked every 10
+            // steps) and both places bit-identical for 300 steps (not updated while ridden; logged only: a teleport hold
+            // also keeps them still).
+            static uint32_t aiFlag = 0, still = 0, stepN = 0;
+            static uint32_t lastPos[6] = {0, 0, 0, 0, 0, 0};
+            if (okPlayer && (++stepN % 10u) == 0u)
+                aiFlag = g.call(kPlayerRidingFlag, pl);
+            if (okPlayer)
+            {
+                float *slot = g_wanderRing[g_wanderRingN++ & 7u];
+                std::memcpy(g_wanderTrail, slot, sizeof(g_wanderTrail)); // the oldest of the eight
+                std::memcpy(slot, object(pl).place, 12);
+            }
+            if (okPlayer && okHorse)
+            {
+                uint32_t now[6];
+                std::memcpy(now, object(pl).place, 12);
+                std::memcpy(now + 3, object(g_horse).place, 12);
+                still = std::memcmp(now, lastPos, sizeof(now)) == 0 ? still + 1u : 0u;
+                std::memcpy(lastPos, now, sizeof(now));
+            }
+            static uint32_t seenSigns = 0;
+            const uint32_t signs = (h ? 1u : 0u) | (aiFlag ? 2u : 0u) | (still >= 300u ? 4u : 0u);
+            if (signs != seenSigns)
+            {
+                seenSigns = signs;
+                std::fprintf(stderr, "[ride] frame %llu: signs %u (class +0x950 %08x, AI flag %08x, still %u)\n",
+                             (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), signs, h, aiFlag, still);
+            }
+            if (!h && aiFlag)
+                h = g_horse;
+            // Round S7: SOTC_RIDE_STEER=<frame>: from that frame, while Wander is on foot, the left stick is steered (closed
+            // loop on his motion, so the camera's angle does not matter) toward Agro, and TRIANGLE is pressed in short beats
+            // once he is within 2.2 units: he leaps on. Off once he rides.
+            if (g_steerFrom && okPlayer && okHorse)
+            {
+                static float theta = 0.0f, sign = 1.0f, errSum = 0.0f;
+                static uint32_t errN = 0, beat = 0;
+                const uint64_t fr = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+                if (h || fr < g_steerFrom)
+                {
+                    PSPadBackend::setSteerStick(false, 0, 0);
+                    PSPadBackend::setSteerButtons(0);
+                }
+                else
+                {
+                    const GameObject &wander = object(pl), &agro = object(g_horse);
+                    const float wx = wander.place[0], wz = wander.place[2];
+                    const float ax = agro.place[0], az = agro.place[2];
+                    const float dx = ax - wx, dz = az - wz;
+                    const float dist = std::sqrt(dx * dx + dz * dz);
+                    const float hx = wx - g_wanderTrail[0], hz = wz - g_wanderTrail[2];
+                    if (std::sqrt(hx * hx + hz * hz) > 0.08f && dist > 0.5f)
+                    {
+                        float err = std::atan2(dx, dz) - std::atan2(hx, hz);
+                        while (err > 3.14159265f)
+                            err -= 6.2831853f;
+                        while (err < -3.14159265f)
+                            err += 6.2831853f;
+                        theta += sign * 0.3f * err;
+                        errSum += std::fabs(err);
+                        // A mirrored stick-to-world map turns the wrong way: the error stays large; flip once.
+                        if (++errN == 90u)
+                        {
+                            if (errSum / 90.0f > 1.6f)
+                                sign = -sign;
+                            errN = 0;
+                            errSum = 0.0f;
+                        }
+                    }
+                    PSPadBackend::setSteerStick(true, std::sin(theta), -std::cos(theta));
+                    const bool close = dist < 2.2f;
+                    beat = close ? beat + 1u : 0u;
+                    PSPadBackend::setSteerButtons(close && (beat % 16u) < 6u ? 0x1000u : 0u);
+                }
+            }
+            if (h != g_rideSeen)
+            {
+                g_rideSeen = h;
+                PSPadBackend::setScriptFlag(0, h ? 1u : 0u);
+                std::fprintf(stderr, "[ride] frame %llu: %s (horse %08x, Agro %08x)\n", (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed),
+                             h ? "mounted" : "on foot", h, g_horse);
+            }
+        }
+
+        // SOTC_TELEPORT_LIST: the stage table and the boss table with their records' flags.
+        void listTables(const Guest &g, uint32_t count, uint32_t records)
+        {
+            // The stage table (gcGetStageData: the relocation at 0x1365D1C / 0x1365D28, records of 20 bytes).
+            const SheetTable &stages = *g_mem.p<SheetTable>(sotc_decomp::relocated(g.rdram, 0x01365D1Cu, 0x01365D28u));
+            const uint32_t nst = stages.count, srec = stages.records;
+            for (uint32_t i = 0; i < nst && i < 128u && srec; ++i)
+            {
+                const uint32_t *w = g_mem.p<StageRecord>(srec)[i].w;
+                float f[4];
+                std::memcpy(f, w + 1, sizeof(f));
+                std::fprintf(stderr, "[teleport] stage %u: %08x %08x %08x %08x %08x (%.2f %.2f %.2f %.2f)\n", i, w[0], w[1], w[2], w[3], w[4], f[0], f[1], f[2],
+                             f[3]);
+            }
+            for (uint32_t i = 0; i < count && i < 64u && records; ++i)
+            {
+                const uint32_t r = records + i * static_cast<uint32_t>(sizeof(BossRecord));
+                const BossRecord &rec = *g_mem.p<BossRecord>(r);
+                std::fprintf(stderr, "[teleport] boss %u: rec %08x +18 %08x +50 %08x pos %.2f %.2f %.2f yaw %.3f\n", i, r, rec.activeFlag,
+                             g_mem.word(r + 0x50u), rec.place[0], rec.place[1], rec.place[2], rec.yaw);
+                // Decomp D16: the record's flags, their state, the checkpoint place and the boss game object (gStatGetGObjAdrs).
+                const uint32_t f18 = rec.activeFlag, f1c = rec.bootFlag, f20 = rec.clearFlag, go = rec.gameObject;
+                std::fprintf(stderr, "[teleport] boss %u flags +18 %u=%u +1c %u=%u +20 %u=%u area %u check %.2f %.2f %.2f gobj %u -> %08x\n", i, f18,
+                             g.call(kGameFlagChk, f18), f1c, g.call(kGameFlagChk, f1c), f20, g.call(kGameFlagChk, f20), rec.area, rec.check[0], rec.check[1],
+                             rec.check[2], go, go ? g.call(kGetGObjAdrs, go) : 0u);
+            }
+        }
+
+        // One "b..." / "pkill" / "list" arena aid (Teleport::call) at its frame.
+        void arenaCall(const Guest &g, Teleport &t, uint64_t frame, uint32_t player)
+        {
+            t.holdUntil = 0;
+            switch (t.call)
+            {
+            case 4: // D16: "list": the boss table again from this frame
+                g_teleportList = true;
+                g_teleportListAt = frame;
+                return;
+            case 7:
+            {
+                // Decomp D18: "pstab": the player's final-blow routine (as pkill) only while Wander grips the active
+                // colossus (the grip's geometry pointer, his AI work +0xA0, names the boss object): a stab's hit where he
+                // holds on, which SOTC_TELEPORT_WEAKHIT then counts on the first standing weak point.
+                const uint32_t gp = player ? g.call(kAiWork, player) + 0xA0u : 0u;
+                const uint32_t held = gp ? g.call(kGeometryObject, gp) : 0u;
+                static uint64_t stabs = 0;
+                if (g_probeObj && held == g_probeObj)
+                {
+                    g.call(kPlayerFinalBlow, player);
+                    const uint32_t dc = g.call(kDamageClass, g_probeObj);
+                    if ((stabs++ % 10u) == 0u)
+                        std::fprintf(stderr, "[teleport] frame %llu: pstab on %08x (%llu; damage class %08x state %u type %u)\n", (unsigned long long)frame, held,
+                                     (unsigned long long)stabs, dc, dc ? g_mem.word(dc) : 0u, dc ? g_mem.word(dc + 0x60u) : 0u);
+                }
+                return;
+            }
+            case 5:
+            case 6:
+            {
+                // D16 "blife<pct>": every part's damage set to (100 - pct)% of its life. D18 "bweak<pct>": only the weak
+                // points (the vital points' flags the colossi's tables set, as IsBossDeathNextAttack / SCRCharaInitBossWork
+                // test them), the damage and the hit's damage (what SCRConditionMyselfWeakDamaged tests) to the same: a
+                // stab's hit on every point at once; "bweakall<pct>": every part (armour plates too).
+                if (!g_probeObj)
+                {
+                    if (t.call == 6)
+                        std::fprintf(stderr, "[teleport] frame %llu: bweak: no boss\n", (unsigned long long)frame);
+                    return;
+                }
+                const BossWork &w = *g_mem.p<BossWork>(g.bossWork(g_probeObj));
+                const uint32_t n = w.partCount, parts = w.parts, dmg = w.damage;
+                for (uint32_t i = 0; i < n && i < 64u && parts && dmg; ++i)
+                {
+                    const BossPart &part = g_mem.p<BossPart>(parts)[i];
+                    if (t.call == 6 && !weakPoint(part) && t.d[1] == 0.0f)
+                        continue;
+                    const float life = part.life, d = life * (1.0f - t.d[0] / 100.0f);
+                    BossDamage &damage = partDamage(dmg, i);
+                    damage.damage = d;
+                    if (t.call == 6)
+                    {
+                        damage.hit = d;
+                        std::fprintf(stderr, "[teleport] frame %llu: weak point %u attr %08x weak %08x%08x life %.2f damage set %.2f\n", (unsigned long long)frame, i,
+                                     part.attr, part.weakHi, part.weakLo, life, d);
+                    }
+                    else
+                        std::fprintf(stderr, "[teleport] frame %llu: boss part %u attr %08x weak %08x life %.2f damage set %.2f\n", (unsigned long long)frame, i,
+                                     part.attr, part.weakLo, life, d);
+                }
+                return;
+            }
+            case 11:
+            {
+                // Decomp D20: "bdie": the killing hit's own ending, as gamecore_sub_01377480 (the damage a hit applies) does
+                // it when the total life reaches 0: the boss work's life 0, the boss' object record's +0x1AC set, a flag
+                // cleared and scriptIntrSignal on the boss record: the signal st_boss_status waits on to jump to st_boss_dead
+                // (the death demo, the tentacles, the save). The death flag stays 0 here: the pre-process' own death path
+                // (the motion load, SCRCharaDead). Both globals sit behind GAMECORE's relocated lui / lo16 pairs: the boss
+                // record pointer from gamecore_sub_0136FFC0's lui at 0x136FFE8 / lw at 0x136FFF0, the flag from
+                // gamecore_sub_01377480's lui 0x13776B4 / sw 0x13776C0.
+                const uint32_t recPtr = sotc_decomp::relocated(g.rdram, 0x0136FFE8u, 0x0136FFF0u), flag = sotc_decomp::relocated(g.rdram, 0x013776B4u, 0x013776C0u);
+                const uint32_t w = g_probeObj ? g.bossWork(g_probeObj) : 0u;
+                if (w)
+                {
+                    g_mem.p<BossWork>(w)->life = 0.0f;
+                    if (const uint32_t o = g.call(kBossObjectRecordOf, g_probeObj))
+                        g_mem.p<BossObjectRecord>(o)->killed = 1u;
+                    *g_mem.p<uint32_t>(flag & ~3u) = 0u;
+                    if (const uint32_t rec = g_mem.word(recPtr))
+                        g.call(kScriptIntrSignal, rec);
+                }
+                std::fprintf(stderr, "[teleport] frame %llu: bdie (boss obj %08x, work %08x, record %08x at %08x, flag at %08x)\n", (unsigned long long)frame, g_probeObj, w,
+                             g_mem.word(recPtr), recPtr, flag);
+                return;
+            }
+            case 10:
+            {
+                // Decomp D20: "bdbg": the boss' death state, for the stalls after SCRCharaDead: the chara class' motion request
+                // (what SCRConditionBossDeathStartMotion compares with the script data's death start motion) and dead flags
+                // (bit 0x200), the animation class' current motion (against the death loop motion), the boss work's life /
+                // absolute death / death flag.
+                if (!g_probeObj)
+                {
+                    std::fprintf(stderr, "[teleport] frame %llu: bdbg: no boss\n", (unsigned long long)frame);
+                    return;
+                }
+                const uint32_t w = g.bossWork(g_probeObj);
+                const uint32_t cc = g.call(kCharaClassOf, g_probeObj);
+                const uint32_t sd = g.call(kBossScriptDataOf, g_probeObj);
+                const uint32_t an = g.call(kAnimationClassOf, g_probeObj);
+                const CharaClass &chara = *g_mem.p<CharaClass>(cc);
+                const BossScriptData &script = *g_mem.p<BossScriptData>(sd);
+                const BossWork &work = *g_mem.p<BossWork>(w);
+                std::fprintf(stderr, "[teleport] frame %llu: bdbg obj %08x req %08x start %08x loop %08x cur %08x flags %08x life %.2f abs %u dead %u\n",
+                             (unsigned long long)frame, g_probeObj, cc ? chara.motionRequest : 0u, sd ? script.deathStartMotion : 0u, sd ? script.deathLoopMotion : 0u,
+                             an ? g_mem.word(an) : 0u, cc ? chara.deadFlags : 0u, w ? work.life : 0.0f, w ? work.absoluteDeath : 0u, w ? work.dead : 0u);
+                return;
+            }
+            case 9:
+            {
+                // Decomp D19: "bzero": the boss work's total life (what bosslifebar_sethp shows and IsBossDeathNextAttack
+                // tests) to 0. SCRExecBossPreProcess then takes its own death path on the boss' next frame.
+                const uint32_t w = g_probeObj ? g.bossWork(g_probeObj) : 0u;
+                if (w)
+                    g_mem.p<BossWork>(w)->life = 0.0f;
+                std::fprintf(stderr, "[teleport] frame %llu: bzero (boss obj %08x, work %08x death %u)\n", (unsigned long long)frame, g_probeObj, w,
+                             w ? g_mem.p<BossWork>(w)->dead : 0u);
+                return;
+            }
+            case 8:
+            {
+                // Decomp D19: "bdeath": the game's own debug death, SCRBossDebugDeath on the boss object: it queues
+                // gamecore_sub_0136FFC0 on the boss' motion shift, which runs in the boss' own frame: the life 0, the death
+                // flag 1 and the script interrupt that starts the death.
+                if (g_probeObj)
+                    g.call(kBossDebugDeath, g_probeObj);
+                const uint32_t w = g_probeObj ? g.bossWork(g_probeObj) : 0u;
+                std::fprintf(stderr, "[teleport] frame %llu: bdeath (boss obj %08x, work %08x life %.2f death %u)\n", (unsigned long long)frame, g_probeObj, w,
+                             w ? g_mem.p<BossWork>(w)->life : 0.0f, w ? g_mem.p<BossWork>(w)->dead : 0u);
+                return;
+            }
+            default:
+                if (t.call == 1)
+                    g.call(kBossStartDemo, 0u);
+                else if (t.call == 2 && g_probeObj)
+                    g.call(kBossAbsoluteDeath, g_probeObj);
+                else if (t.call == 3)
+                    g.call(kPlayerFinalBlow, player);
+                std::fprintf(stderr, "[teleport] frame %llu: %s (boss obj %08x, player %08x)\n", (unsigned long long)frame,
+                             t.call == 1 ? "bossStatStartDemo" : t.call == 2 ? (g_probeObj ? "setBossAbsoluteDeath" : "bkill: no boss") : "the final blow", g_probeObj,
+                             player);
+                return;
+            }
+        }
+
+        // The teleports, the arena aids and their logs, once an Agro step.
+        void teleportStep(const Guest &g)
+        {
+            // The boss table's address is a relocation site (lui / addiu at 0x134A51C / 0x134A528 in
+            // bossStatSrhSheetAliveBoss): read from the live code words.
+            const SheetTable &table = *g_mem.p<SheetTable>(sotc_decomp::relocated(g.rdram, 0x0134A51Cu, 0x0134A528u));
+            const uint32_t count = table.count, records = table.records;
+            const uint64_t now = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+            memcardTestSave(g.rdram, g.ctx, g.runtime, now);
+            if (g_teleportPosEvery && now >= g_teleportPosNext)
+            {
+                g_teleportPosNext = now + g_teleportPosEvery;
+                const uint32_t pl = playerObject();
+                if (pl && pl < 0x2000000u)
+                {
+                    const GameObject &wander = object(pl), &agro = object(g_horse);
+                    std::fprintf(stderr, "[tpos] frame %llu: Wander %.2f %.2f %.2f Agro %.2f %.2f %.2f ride %08x %08x | %08x %08x\n", (unsigned long long)now,
+                                 wander.place[0], wander.place[1], wander.place[2], agro.place[0], agro.place[1], agro.place[2], wander.partner, wander.rider,
+                                 agro.partner, agro.rider);
+                }
+            }
+            // Decomp D10: SOTC_TELEPORT_OBJS=<n>: every character of the handle table (isys links, as the player's lookup)
+            // with its place, every n frames: finds a colossus for an "obj<k>" teleport.
+            if (g_teleportObjsEvery && now >= g_teleportObjsNext)
+            {
+                g_teleportObjsNext = now + g_teleportObjsEvery;
+                std::fprintf(stderr, "[tobj] frame %llu: player index %u\n", (unsigned long long)now, core().playerHandle & 0xFFFFu);
+                const isys_core::Link *links = g_mem.p<isys_core::Link>(isys_core::kTable);
+                for (uint32_t k = 1; k < 0x2000u; ++k)
+                {
+                    const uint32_t o = links[k].object;
+                    if (o < 0x100000u || o >= 0x2000000u || (o & 3u) || !(object(o).type == 9u || object(o).type == 0x16u))
+                        continue;
+                    const GameObject &obj = object(o);
+                    const float x = obj.place[0], y = obj.place[1], z = obj.place[2];
+                    if (!(std::fabs(x) < 8000.0f && std::fabs(y) < 8000.0f && std::fabs(z) < 8000.0f) || (std::fabs(x) < 0.5f && std::fabs(z) < 0.5f))
+                        continue;
+                    std::fprintf(stderr, "[tobj] frame %llu: %u %08x %08x %08x %08x | %08x %08x | %.2f %.2f %.2f\n", (unsigned long long)now, k, o, links[k].group,
+                                 links[k].param, g_mem.word(isys_core::kTable + k * 24u + 12u), obj.word0, obj.word4, x, y, z);
+                }
+            }
+            if (g_teleportList && now >= g_teleportListAt)
+            {
+                g_teleportList = false;
+                listTables(g, count, records);
+            }
+            const uint64_t frame = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+            const uint32_t player = playerObject();
+            const bool okPlayer = player && player < 0x2000000u;
+            if (frame >= g_weakHitFrom)
+            {
+                // Decomp D18: SOTC_TELEPORT_WEAKHIT: the first weak point still standing (see surfAttrHook).
+                uint32_t id = 0;
+                if (g_probeObj)
+                {
+                    const BossWork &w = *g_mem.p<BossWork>(g.bossWork(g_probeObj));
+                    const uint32_t n = w.partCount, parts = w.parts, dmg = w.damage;
+                    for (uint32_t i = 0; i < n && i < 64u && parts && dmg && !id; ++i)
+                    {
+                        const BossPart &part = g_mem.p<BossPart>(parts)[i];
+                        if (weakPoint(part) && partDamage(dmg, i).damage < part.life)
+                            id = (part.attr & 0x3F0u) | 0x10000u;
+                    }
+                }
+                if (id != g_weakId)
+                    std::fprintf(stderr, "[teleport] frame %llu: weak point for hits %03x (was %03x)\n", (unsigned long long)frame, id & 0x3F0u, g_weakId & 0x3F0u);
+                g_weakId = id;
+            }
+            if (g_probeBoss)
+            {
+                // Decomp D15: SOTC_TELEPORT_PROBE_BOSS=1: the probed object is the active colossus, through the game's boss
+                // handle: its +0x170 is the colossus' root. Decomp D21: SOTC_TELEPORT_BOSS_GROUP=<hex>: another isys group
+                // word than the boss handle (Celosia's colossus never joins it); SOTC_TELEPORT_GROUPS=1: the group words near
+                // it with a member, every 300 frames.
+                static const uint32_t bossGroup = ps2_diag::env("SOTC_TELEPORT_BOSS_GROUP") ? (uint32_t)std::strtoul(ps2_diag::env("SOTC_TELEPORT_BOSS_GROUP"), nullptr, 16) : kBossHandle;
+                static const bool groupsDump = ps2_diag::env("SOTC_TELEPORT_GROUPS") != nullptr;
+                const uint32_t bi = g_mem.word(bossGroup) & 0xFFFFu;
+                const uint32_t bo = handleObject(bi);
+                if (groupsDump && frame >= g_probeNext)
+                    for (uint32_t ga = kGroupWords; ga < kGroupWordsEnd; ga += 4u)
+                    {
+                        const uint32_t gi = g_mem.word(ga) & 0xFFFFu, go = (gi && gi < 0x2000u) ? handleObject(gi) : 0u;
+                        if (go >= 0x100000u && go < 0x1FFFF00u && !(go & 3u))
+                        {
+                            const GameObject &obj = object(go);
+                            std::fprintf(stderr, "[tgroup] frame %llu: %08x handle %u obj %08x type %u at %.2f %.2f %.2f home %.2f %.2f %.2f\n", (unsigned long long)frame, ga, gi,
+                                         go, obj.type, obj.place[0], obj.place[1], obj.place[2], obj.home[0], obj.home[1], obj.home[2]);
+                        }
+                    }
+                g_probeObj = (bo >= 0x100000u && bo < 0x1FFFF00u && !(bo & 3u) && bo != player && bo != g_horse) ? bo : 0u;
+                if (frame >= g_probeNext)
+                {
+                    g_probeNext = frame + 300u;
+                    const bool on = g_probeObj != 0u;
+                    std::fprintf(stderr, "[tprobe] frame %llu: boss handle %u obj %08x at %.2f %.2f %.2f home %.2f %.2f %.2f\n", (unsigned long long)frame, bi, g_probeObj,
+                                 on ? probeAt(g_probeOff, 0) : 0.0f, on ? probeAt(g_probeOff, 1) : 0.0f, on ? probeAt(g_probeOff, 2) : 0.0f, on ? probeAt(0xA0u, 0) : 0.0f,
+                                 on ? probeAt(0xA0u, 1) : 0.0f, on ? probeAt(0xA0u, 2) : 0.0f);
+                    // Decomp D16: SOTC_TELEPORT_BOSS_DUMP=1: the boss object's place-like words and its pointers' targets at
+                    // the probe offset (a colossus whose +0x170 stays 0, Avion: which words move).
+                    static const bool bossDump = ps2_diag::env("SOTC_TELEPORT_BOSS_DUMP") != nullptr;
+                    if (bossDump && g_probeObj)
+                        for (uint32_t k = 0; k < 0x800u; k += 4u)
+                        {
+                            const float f = g_mem.flt(g_probeObj + k);
+                            const uint32_t w = g_mem.word(g_probeObj + k);
+                            if (std::fabs(f) > 2.0f && std::fabs(f) < 3000.0f)
+                                std::fprintf(stderr, "[tbdump] %llu +%03x %.2f\n", (unsigned long long)frame, k, f);
+                            else if (w >= 0x1000000u && w < 0x1FFFF00u && k < 0x400u && !(w & 3u))
+                                std::fprintf(stderr, "[tbdump] %llu +%03x ptr %08x -> %.2f %.2f %.2f\n", (unsigned long long)frame, k, w, g_mem.flt(w + g_probeOff),
+                                             g_mem.flt(w + g_probeOff + 4u), g_mem.flt(w + g_probeOff + 8u));
+                        }
+                }
+            }
+            for (Teleport &t : g_teleports)
+            {
+                if (t.trackEvery)
+                {
+                    // Decomp D14: a moving colossus (the probe's object, e.g. Avion's control work): Wander dropped onto its
+                    // live place, again and again, so that a grab (R1 held) can catch it. Agro is left alone. Not while
+                    // Wander is parented (gripping or standing on the colossus: his place then reads (0, 0, 0); NaN counts).
+                    bool parented = okPlayer && !(std::fabs(object(player).place[0]) >= 1.0f) && !(std::fabs(object(player).place[2]) >= 1.0f);
+                    // Round NB10: a Wander gripping Valus read (0, 0, 15.5) there: parented too when x and y are both exactly
+                    // 0, or when the grip's geometry pointer (his AI work +0xA0, as pstab) names the active colossus.
+                    if (!parented && okPlayer && object(player).place[0] == 0.0f && object(player).place[1] == 0.0f)
+                        parented = true;
+                    if (!parented && okPlayer && g_probeObj && g_probeBoss)
+                        parented = g.call(kGeometryObject, g.call(kAiWork, player) + 0xA0u) == g_probeObj;
+                    const uint32_t off = (g_probeBoss && g_probeObj) ? probePlaceOffset() : g_probeOff;
+                    // Round FX1: never during a colossus' death (st_boss_dead's state): a drop onto the falling body there
+                    // kept Wander on it and the death scene waited for ever (bossk_fx1h_1).
+                    if (frame >= t.frame && frame < t.frame + t.holdUntil && frame >= t.nextHold && okPlayer && g_probeObj && !parented &&
+                        core().bossDeadState == 0u && std::fabs(probeAt(off, 0)) + std::fabs(probeAt(off, 2)) > 1.0f) // D15: not onto a place not set yet
+                    {
+                        t.nextHold = frame + t.trackEvery;
+                        float p[4] = {-probeAt(off, 0) + t.d[0], probeAt(off, 1) + t.d[1], -probeAt(off, 2) + t.d[2], 0.0f};
+                        const GameObject &wander = object(player);
+                        std::fprintf(stderr, "[teleport] frame %llu: track: Wander (at %.2f %.2f %.2f) to %.2f %.2f %.2f\n", (unsigned long long)frame, wander.place[0],
+                                     wander.place[1], wander.place[2], p[0], p[1], p[2]);
+                        g.setPos(player, p, 0.0f);
+                    }
+                    continue;
+                }
+                if (t.done && frame < t.holdUntil && frame >= t.nextHold && okPlayer && !g_rideSeen)
+                {
+                    t.nextHold = frame + 30u;
+                    g.setPos(player, t.p, 0.0f);
+                    if (!g_teleportNoAgro)
+                        g.setPos(g_horse, t.p, t.agro[0], t.agro[1], t.agroYaw ? &t.agro[2] : nullptr);
+                    continue;
+                }
+                if (t.done || frame < t.frame || !okPlayer)
+                    continue;
+                t.done = true;
+                if (g_rideSeen)
+                    continue; // Round S7: no teleport while Wander rides (a route's later tries are skipped)
+                t.holdUntil = frame + (t.hold >= 0 ? static_cast<uint64_t>(t.hold) : g_teleportHold);
+                t.nextHold = frame + 30u;
+                float p[4] = {t.p[0], t.p[1], t.p[2], t.p[3]};
+                if (t.ahead)
+                {
+                    t.holdUntil = 0;
+                    const GameObject &wander = object(player);
+                    const float hx = wander.place[0] - g_wanderTrail[0], hz = wander.place[2] - g_wanderTrail[2];
+                    const float len = std::sqrt(hx * hx + hz * hz);
+                    if (len < 0.05f)
+                    {
+                        std::fprintf(stderr, "[teleport] frame %llu: ahead: Wander not moving (%.3f)\n", (unsigned long long)frame, len);
+                        continue;
+                    }
+                    // Teleport numbers are (-x, y, -z) of the place.
+                    const float dx = -hx / len, dz = -hz / len;
+                    float q[4] = {-wander.place[0] + dx * t.p[0], wander.place[1], -wander.place[2] + dz * t.p[0], std::atan2(dx, dz) + t.p[1]};
+                    g.setPos(g_horse, q, 0.0f);
+                    // The input script's host flag 1 counts the placements: a try's presses wait on "@f1=<n>".
+                    static uint32_t placed = 0;
+                    PSPadBackend::setScriptFlag(1, ++placed);
+                    std::fprintf(stderr, "[teleport] frame %llu: Agro put %.1f ahead of Wander at %.2f %.2f %.2f yaw %.3f (heading %.2f %.2f)\n",
+                                 (unsigned long long)frame, t.p[0], q[0], q[1], q[2], q[3], dx, dz);
+                    continue;
+                }
+                if (t.ride)
+                {
+                    t.holdUntil = 0;
+                    g.call(kForceRide, player);
+                    std::fprintf(stderr, "[teleport] frame %llu: Wander %08x put on Agro %08x\n", (unsigned long long)frame, player, g_horse);
+                    continue;
+                }
+                if (t.gflag >= 0 || t.bootRec >= 0)
+                {
+                    // Decomp D16: a game flag set (a colossus woken by its record's boot flag).
+                    t.holdUntil = 0;
+                    int k = t.gflag;
+                    if (t.bootRec >= 0)
+                        k = (records && static_cast<uint32_t>(t.bootRec) < count) ? static_cast<int>(g_mem.p<BossRecord>(records)[t.bootRec].bootFlag) : -1;
+                    if (k >= 0)
+                        g.call(kGameFlagSet, static_cast<uint32_t>(k));
+                    std::fprintf(stderr, "[teleport] frame %llu: game flag %d set (now %u; boot rec %d)\n", (unsigned long long)frame, k,
+                                 k >= 0 ? g.call(kGameFlagChk, static_cast<uint32_t>(k)) : 0u, t.bootRec);
+                    continue;
+                }
+                if (t.call)
+                {
+                    arenaCall(g, t, frame, player);
+                    continue;
+                }
+                if (t.active >= 0)
+                {
+                    // Decomp D12: the game's own switch of the colossus the world holds (the light's target).
+                    t.holdUntil = 0;
+                    const uint32_t rec = records + static_cast<uint32_t>(t.active) * static_cast<uint32_t>(sizeof(BossRecord));
+                    if (!records || static_cast<uint32_t>(t.active) >= count)
+                        std::fprintf(stderr, "[teleport] no boss record %d (count %u)\n", t.active, count);
+                    else
+                    {
+                        g.call(kSetActiveBoss, rec);
+                        std::fprintf(stderr, "[teleport] frame %llu: active boss %d (rec %08x)\n", (unsigned long long)frame, t.active, rec);
+                    }
+                    continue;
+                }
+                if (t.boss >= 0)
+                {
+                    if (!records || static_cast<uint32_t>(t.boss) >= count)
+                    {
+                        std::fprintf(stderr, "[teleport] no boss record %d (count %u)\n", t.boss, count);
+                        continue;
+                    }
+                    // As bossStatStartDemo: the record's place is in its seamless area's own space (YattsukeGetSeamlessAreaCenter).
+                    const BossRecord &rec = g_mem.p<BossRecord>(records)[t.boss];
+                    const float cx = 2700.0f - 600.0f * static_cast<float>(rec.area % 10u), cz = 600.0f * static_cast<float>(rec.area / 10u) - 2700.0f;
+                    p[0] = rec.place[0] - cx;
+                    p[1] = rec.place[1];
+                    p[2] = rec.place[2] - cz;
+                    p[3] = rec.yaw;
+                }
+                if (t.obj == 0)
+                {
+                    if (!g_probeObj)
+                    {
+                        std::fprintf(stderr, "[teleport] no probed object yet\n");
+                        continue;
+                    }
+                    // The place holds (-x, y, -z) of the teleport's numbers; (dx, dy, dz) in the teleport's numbers.
+                    const uint32_t off = probePlaceOffset(); // D16: the home place
+                    p[0] = -probeAt(off, 0) + t.d[0];
+                    p[1] = probeAt(off, 1) + t.d[1];
+                    p[2] = -probeAt(off, 2) + t.d[2];
+                }
+                if (t.obj > 0)
+                {
+                    const uint32_t o = g_mem.word(isys_core::kTable + static_cast<uint32_t>(t.obj) * 24u);
+                    if (o < 0x100000u || o >= 0x2000000u)
+                    {
+                        std::fprintf(stderr, "[teleport] no object %d\n", t.obj);
+                        continue;
+                    }
+                    const GameObject &obj = object(o);
+                    p[0] = -obj.place[0] + t.d[0];
+                    p[1] = obj.place[1] + t.d[1];
+                    p[2] = -obj.place[2] + t.d[2];
+                }
+                for (int k = 0; k < 4; ++k)
+                    t.p[k] = p[k];
+                const GameObject &wander = object(player), &agro = object(g_horse);
+                std::fprintf(stderr, "[teleport] frame %llu: Wander %08x (at %.2f %.2f %.2f) and Agro %08x to %.2f %.2f %.2f yaw %.3f\n",
+                             (unsigned long long)frame, player, wander.place[0], wander.place[1], wander.place[2], g_horse, p[0], p[1], p[2], p[3]);
+                g.setPos(player, p, 0.0f);
+                if (!g_teleportNoAgro)
+                    g.setPos(g_horse, p, t.agro[0], t.agro[1], t.agroYaw ? &t.agro[2] : nullptr);
+                std::fprintf(stderr, "[teleport] now Wander at %.2f %.2f %.2f, Agro at %.2f %.2f %.2f\n", wander.place[0], wander.place[1], wander.place[2],
+                             agro.place[0], agro.place[1], agro.place[2]);
+            }
         }
 
         void horseHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -993,562 +1635,11 @@ namespace sotc_replay
             g_horse = GPR_U32(ctx, 4);
             if (__builtin_expect(!g_teleports.empty() || g_teleportList || g_teleportPosEvery || g_teleportObjsEvery || g_rideFlag, 0))
             {
-                auto rd = [&](uint32_t a) { uint32_t v; std::memcpy(&v, rdram + (a & 0x1FFFFFCu), 4); return v; };
+                g_mem.base = rdram;
+                const Guest g{rdram, ctx, runtime};
                 if (g_rideFlag)
-                {
-                    auto rf = [&](uint32_t a) { float v; std::memcpy(&v, rdram + (a & 0x1FFFFFCu), 4); return v; };
-                    const uint32_t ix = rd(0x01465900u) & 0xFFFFu;
-                    const uint32_t pl = ix ? rd(0x0021B900u + ix * 24u) : 0u;
-                    uint32_t h = ridingHorse(rdram, pl);
-                    // Two more signs of a ridden pair: the player's AI riding flag (nico_returnPlayerRidingFlag, AI work +0xD98,
-                    // asked every 10 steps) and both places (+0x170) bit-identical for 300 steps (not updated while ridden; logged only: a teleport hold also
-                    // keeps them still).
-                    static uint32_t aiFlag = 0, still = 0, stepN = 0;
-                    static uint32_t lastPos[6] = {0, 0, 0, 0, 0, 0};
-                    if (pl && pl < 0x2000000u && (++stepN % 10u) == 0u)
-                    {
-                        const R5900Context keep = *ctx;
-                        SET_GPR_U32(ctx, 4, pl);
-                        const uint32_t sp = (GPR_U32(ctx, 29) - 0x400u) & ~15u;
-                        sotc_decomp::callGuest(rdram, ctx, runtime, 0x013B5138u, GPR_U32(&keep, 31), sp);
-                        aiFlag = GPR_U32(ctx, 2);
-                        *ctx = keep;
-                    }
-                    if (pl && pl < 0x2000000u)
-                    {
-                        float *slot = g_wanderRing[g_wanderRingN++ & 7u];
-                        std::memcpy(g_wanderTrail, slot, sizeof(g_wanderTrail)); // the oldest of the eight
-                        std::memcpy(slot, rdram + pl + 0x170u, 12);
-                    }
-                    if (pl && pl < 0x2000000u && g_horse && g_horse < 0x2000000u)
-                    {
-                        uint32_t now[6];
-                        std::memcpy(now, rdram + pl + 0x170u, 12);
-                        std::memcpy(now + 3, rdram + g_horse + 0x170u, 12);
-                        still = std::memcmp(now, lastPos, sizeof(now)) == 0 ? still + 1u : 0u;
-                        std::memcpy(lastPos, now, sizeof(now));
-                    }
-                    static uint32_t seenSigns = 0;
-                    const uint32_t signs = (h ? 1u : 0u) | (aiFlag ? 2u : 0u) | (still >= 300u ? 4u : 0u);
-                    if (signs != seenSigns)
-                    {
-                        seenSigns = signs;
-                        std::fprintf(stderr, "[ride] frame %llu: signs %u (class +0x950 %08x, AI flag %08x, still %u)\n",
-                                     (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), signs, h, aiFlag, still);
-                    }
-                    if (!h && aiFlag)
-                        h = g_horse;
-                    // Round S7: SOTC_RIDE_STEER=<frame>: from that frame, while Wander is on foot, the left stick is steered
-                    // (closed loop on his motion, so the camera's angle does not matter) toward Agro, and TRIANGLE is
-                    // pressed in short beats once he is within 2.2 units: he leaps on. Off once he rides.
-                    if (g_steerFrom && pl && pl < 0x2000000u && g_horse && g_horse < 0x2000000u)
-                    {
-                        static float theta = 0.0f, sign = 1.0f, errSum = 0.0f;
-                        static uint32_t errN = 0, beat = 0;
-                        const uint64_t fr = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
-                        if (h || fr < g_steerFrom)
-                        {
-                            PSPadBackend::setSteerStick(false, 0, 0);
-                            PSPadBackend::setSteerButtons(0);
-                        }
-                        else
-                        {
-                            const float wx = rf(pl + 0x170u), wz = rf(pl + 0x178u);
-                            const float ax = rf(g_horse + 0x170u), az = rf(g_horse + 0x178u);
-                            const float dx = ax - wx, dz = az - wz;
-                            const float dist = std::sqrt(dx * dx + dz * dz);
-                            const float hx = wx - g_wanderTrail[0], hz = wz - g_wanderTrail[2];
-                            if (std::sqrt(hx * hx + hz * hz) > 0.08f && dist > 0.5f)
-                            {
-                                float err = std::atan2(dx, dz) - std::atan2(hx, hz);
-                                while (err > 3.14159265f)
-                                    err -= 6.2831853f;
-                                while (err < -3.14159265f)
-                                    err += 6.2831853f;
-                                theta += sign * 0.3f * err;
-                                errSum += std::fabs(err);
-                                // A mirrored stick-to-world map turns the wrong way: the error stays large; flip once.
-                                if (++errN == 90u)
-                                {
-                                    if (errSum / 90.0f > 1.6f)
-                                        sign = -sign;
-                                    errN = 0;
-                                    errSum = 0.0f;
-                                }
-                            }
-                            PSPadBackend::setSteerStick(true, std::sin(theta), -std::cos(theta));
-                            const bool close = dist < 2.2f;
-                            beat = close ? beat + 1u : 0u;
-                            PSPadBackend::setSteerButtons(close && (beat % 16u) < 6u ? 0x1000u : 0u);
-                        }
-                    }
-                    // Round CO1: SOTC_RIDE_LOG=1 (debug): the mount tries: every step within 4 units of Agro on foot, what the route
-                    // asks of the pad and what the game's pad block has (0x118d680: +4 held, +8 newly pressed, +0x54 analog,
-                    // 0x118d63c the samples waiting), both places and turns (+0x180), the control modes (class +0x750) and motions.
-                    static const bool rideLog = ps2_diag::env("SOTC_RIDE_LOG") != nullptr;
-                    if (rideLog && pl && pl < 0x2000000u && g_horse && g_horse < 0x2000000u)
-                    {
-                        static uint32_t lines = 0, lastH = 0;
-                        const float dx = rf(g_horse + 0x170u) - rf(pl + 0x170u), dz = rf(g_horse + 0x178u) - rf(pl + 0x178u);
-                        const float dist = std::sqrt(dx * dx + dz * dz);
-                        const uint32_t m0 = rd(pl + 0x90u + 0x1C0u), m1 = rd(g_horse + 0x90u + 0x1C0u);
-                        if ((!h || h != lastH) && dist < 4.0f && lines++ < 6000u)
-                            std::fprintf(stderr, "[mt] %llu vb %llu d %.2f a %.2f | ask %x | held %x new %x an %08x n %u | W %.2f %.2f %.2f | A %.2f %.2f %.2f | mode %u %u mot %x %x h %x\n",
-                                         (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), (unsigned long long)runtime->eeScheduler().currentVSyncTick(), dist,
-                                         std::atan2(dx, dz), ps2SteerButtons(), rd(0x0118D684u), rd(0x0118D688u), rd(0x0118D6D4u), rd(0x0118D63Cu), rf(pl + 0x180u),
-                                         rf(pl + 0x184u), rf(pl + 0x18Cu), rf(g_horse + 0x180u), rf(g_horse + 0x184u), rf(g_horse + 0x18Cu), rd(pl + 0x90u + 0x750u),
-                                         rd(g_horse + 0x90u + 0x750u), m0 < 0x2000000u && m0 ? rd(m0 + 4u) : 0u, m1 < 0x2000000u && m1 ? rd(m1 + 4u) : 0u, h);
-                        lastH = h;
-                    }
-                    if (h != g_rideSeen)
-                    {
-                        g_rideSeen = h;
-                        PSPadBackend::setScriptFlag(0, h ? 1u : 0u);
-                        std::fprintf(stderr, "[ride] frame %llu: %s (horse %08x, Agro %08x)\n", (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed),
-                                     h ? "mounted" : "on foot", h, g_horse);
-                    }
-                }
-                auto rf = [&](uint32_t a) { float v; std::memcpy(&v, rdram + (a & 0x1FFFFFCu), 4); return v; };
-                // The table's address is a relocation site (lui / addiu at 0x134A51C / 0x134A528 in
-                // bossStatSrhSheetAliveBoss): read from the live code words.
-                const uint32_t table = sotc_decomp::relocated(rdram, 0x0134A51Cu, 0x0134A528u);
-                const uint32_t count = rd(table + 0xCu), records = rd(table + 0x10u);
-                const uint64_t now = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
-                if (g_teleportPosEvery && now >= g_teleportPosNext)
-                {
-                    g_teleportPosNext = now + g_teleportPosEvery;
-                    const uint32_t ix = rd(0x01465900u) & 0xFFFFu;
-                    const uint32_t pl = ix ? rd(0x0021B900u + ix * 24u) : 0u;
-                    if (pl && pl < 0x2000000u)
-                        std::fprintf(stderr, "[tpos] frame %llu: Wander %.2f %.2f %.2f Agro %.2f %.2f %.2f ride %08x %08x | %08x %08x\n", (unsigned long long)now, rf(pl + 0x170u),
-                                     rf(pl + 0x174u), rf(pl + 0x178u), rf(g_horse + 0x170u), rf(g_horse + 0x174u), rf(g_horse + 0x178u), rd(pl + 0x9E0u), rd(pl + 0x9F0u),
-                                     rd(g_horse + 0x9E0u), rd(g_horse + 0x9F0u));
-                }
-                // Decomp D10: SOTC_TELEPORT_OBJS=<n>: every object of the handle table (0x21B900, 24-byte entries, as the
-                // player's lookup) with its place (+0x170), every n frames: finds a colossus for an "obj<k>" teleport.
-                if (g_teleportObjsEvery && now >= g_teleportObjsNext)
-                {
-                    g_teleportObjsNext = now + g_teleportObjsEvery;
-                    std::fprintf(stderr, "[tobj] frame %llu: player index %u\n", (unsigned long long)now, rd(0x01465900u) & 0xFFFFu);
-                    for (uint32_t k = 1; k < 0x2000u; ++k)
-                    {
-                        const uint32_t e = 0x0021B900u + k * 24u, o = rd(e);
-                        // Characters only: GetCharacterClass's types (object +8: 9 or 0x16).
-                        if (o < 0x100000u || o >= 0x2000000u || (o & 3u) || (rdram[o + 8u] != 9u && rdram[o + 8u] != 0x16u))
-                            continue;
-                        const float x = rf(o + 0x170u), y = rf(o + 0x174u), z = rf(o + 0x178u);
-                        if (!(std::fabs(x) < 8000.0f && std::fabs(y) < 8000.0f && std::fabs(z) < 8000.0f) || (std::fabs(x) < 0.5f && std::fabs(z) < 0.5f))
-                            continue;
-                        std::fprintf(stderr, "[tobj] frame %llu: %u %08x %08x %08x %08x | %08x %08x | %.2f %.2f %.2f\n", (unsigned long long)now, k, o, rd(e + 4u), rd(e + 8u),
-                                     rd(e + 12u), rd(o), rd(o + 4u), x, y, z);
-                    }
-                }
-                if (g_teleportList && now >= g_teleportListAt)
-                {
-                    g_teleportList = false;
-                    // The stage table (gcGetStageData: the relocation at 0x1365D1C / 0x1365D28, +0xC count, +0x10
-                    // records of 20 bytes).
-                    const uint32_t stages = sotc_decomp::relocated(rdram, 0x01365D1Cu, 0x01365D28u);
-                    const uint32_t nst = rd(stages + 0xCu), srec = rd(stages + 0x10u);
-                    for (uint32_t i = 0; i < nst && i < 128u && srec; ++i)
-                    {
-                        const uint32_t r = srec + i * 20u;
-                        std::fprintf(stderr, "[teleport] stage %u: %08x %08x %08x %08x %08x (%.2f %.2f %.2f %.2f)\n", i, rd(r), rd(r + 4u), rd(r + 8u), rd(r + 12u),
-                                     rd(r + 16u), rf(r + 4u), rf(r + 8u), rf(r + 12u), rf(r + 16u));
-                    }
-                    for (uint32_t i = 0; i < count && i < 64u && records; ++i)
-                    {
-                        const uint32_t r = records + i * 0xECu;
-                        std::fprintf(stderr, "[teleport] boss %u: rec %08x +18 %08x +50 %08x pos %.2f %.2f %.2f yaw %.3f\n", i, r, rd(r + 0x18u), rd(r + 0x50u),
-                                     rf(r + 0x64u), rf(r + 0x68u), rf(r + 0x6Cu), rf(r + 0x70u));
-                        // Decomp D16: the record's flags (+0x18 set by SetActiveBoss, +0x1C the boot flag, +0x20 cleared there),
-                        // their state, the checkpoint place (+0x54) and the boss game object (+0xE8, gStatGetGObjAdrs).
-                        const uint32_t f18 = rd(r + 0x18u), f1c = rd(r + 0x1Cu), f20 = rd(r + 0x20u), go = rd(r + 0xE8u);
-                        std::fprintf(stderr, "[teleport] boss %u flags +18 %u=%u +1c %u=%u +20 %u=%u area %u check %.2f %.2f %.2f gobj %u -> %08x\n", i, f18,
-                                     guestCall1(rdram, ctx, runtime, kGameFlagChk, f18), f1c, guestCall1(rdram, ctx, runtime, kGameFlagChk, f1c), f20,
-                                     guestCall1(rdram, ctx, runtime, kGameFlagChk, f20), rdram[(r + 0x51u) & 0x1FFFFFFu], rf(r + 0x54u), rf(r + 0x58u), rf(r + 0x5Cu), go,
-                                     go ? guestCall1(rdram, ctx, runtime, kGetGObjAdrs, go) : 0u);
-                    }
-                }
-                const uint64_t frame = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
-                const uint32_t index = rd(0x01465900u) & 0xFFFFu;
-                const uint32_t player = index ? rd(0x0021B900u + index * 24u) : 0u;
-                if (frame >= g_weakHitFrom)
-                {
-                    // Decomp D18: SOTC_TELEPORT_WEAKHIT: the first weak point still standing (see surfAttrHook).
-                    uint32_t id = 0;
-                    if (g_probeObj)
-                    {
-                        const uint32_t w = rd(guestCall1(rdram, ctx, runtime, 0x013CFAE8u, g_probeObj));
-                        const uint32_t n = rd(w + 0x54u), parts = rd(w + 0x10u), dmg = rd(w + 0xE8u);
-                        for (uint32_t i = 0; i < n && i < 64u && parts && dmg && !id; ++i)
-                            if (((rd(parts + i * 0x58u + 0x2Cu) & 0xC000u) || (rd(parts + i * 0x58u + 0x28u) & 0x80000000u)) && rf(dmg + 0x24u + i * 8u) < rf(parts + i * 0x58u + 0x1Cu))
-                                id = (rd(parts + i * 0x58u) & 0x3F0u) | 0x10000u;
-                    }
-                    if (id != g_weakId)
-                        std::fprintf(stderr, "[teleport] frame %llu: weak point for hits %03x (was %03x)\n", (unsigned long long)frame, id & 0x3F0u, g_weakId & 0x3F0u);
-                    g_weakId = id;
-                }
-                if (g_probeBoss)
-                {
-                    // Decomp D15: SOTC_TELEPORT_PROBE_BOSS=1: the probed object is the active colossus, through the game's boss
-                    // handle (0x1465908, as the player's 0x1465900 and Agro's 0x1465904): its +0x170 is the colossus' root.
-                    // Decomp D21: SOTC_TELEPORT_BOSS_GROUP=<hex>: another isys group word than the boss handle (Celosia's
-                    // colossus never joins 0x1465908); SOTC_TELEPORT_GROUPS=1: the group words near it with a member, every 300 frames.
-                    static const uint32_t bossGroup = ps2_diag::env("SOTC_TELEPORT_BOSS_GROUP") ? (uint32_t)std::strtoul(ps2_diag::env("SOTC_TELEPORT_BOSS_GROUP"), nullptr, 16) : 0x01465908u;
-                    static const bool groupsDump = ps2_diag::env("SOTC_TELEPORT_GROUPS") != nullptr;
-                    const uint32_t bi = rd(bossGroup) & 0xFFFFu;
-                    const uint32_t bo = bi ? rd(0x0021B900u + bi * 24u) : 0u;
-                    if (groupsDump && frame >= g_probeNext)
-                        for (uint32_t ga = 0x01465800u; ga < 0x01465A00u; ga += 4u)
-                        {
-                            const uint32_t gi = rd(ga) & 0xFFFFu, go = (gi && gi < 0x2000u) ? rd(0x0021B900u + gi * 24u) : 0u;
-                            if (go >= 0x100000u && go < 0x1FFFF00u && !(go & 3u))
-                                std::fprintf(stderr, "[tgroup] frame %llu: %08x handle %u obj %08x type %u at %.2f %.2f %.2f home %.2f %.2f %.2f\n", (unsigned long long)frame, ga, gi,
-                                             go, rdram[go + 8u], rf(go + 0x170u), rf(go + 0x174u), rf(go + 0x178u), rf(go + 0xA0u), rf(go + 0xA4u), rf(go + 0xA8u));
-                        }
-                    g_probeObj = (bo >= 0x100000u && bo < 0x1FFFF00u && !(bo & 3u) && bo != player && bo != g_horse) ? bo : 0u;
-                    if (frame >= g_probeNext)
-                    {
-                        g_probeNext = frame + 300u;
-                        std::fprintf(stderr, "[tprobe] frame %llu: boss handle %u obj %08x at %.2f %.2f %.2f home %.2f %.2f %.2f\n", (unsigned long long)frame, bi, g_probeObj,
-                                     g_probeObj ? rf(g_probeObj + g_probeOff) : 0.0f, g_probeObj ? rf(g_probeObj + g_probeOff + 4u) : 0.0f,
-                                     g_probeObj ? rf(g_probeObj + g_probeOff + 8u) : 0.0f, g_probeObj ? rf(g_probeObj + 0xA0u) : 0.0f,
-                                     g_probeObj ? rf(g_probeObj + 0xA4u) : 0.0f, g_probeObj ? rf(g_probeObj + 0xA8u) : 0.0f);
-                        // Decomp D16: SOTC_TELEPORT_BOSS_DUMP=1: the boss object's place-like words and its pointers' targets at
-                        // the probe offset (a colossus whose +0x170 stays 0, Avion: which words move).
-                        static const bool bossDump = ps2_diag::env("SOTC_TELEPORT_BOSS_DUMP") != nullptr;
-                        if (bossDump && g_probeObj)
-                            for (uint32_t k = 0; k < 0x800u; k += 4u)
-                            {
-                                const float f = rf(g_probeObj + k);
-                                const uint32_t w = rd(g_probeObj + k);
-                                if (std::fabs(f) > 2.0f && std::fabs(f) < 3000.0f)
-                                    std::fprintf(stderr, "[tbdump] %llu +%03x %.2f\n", (unsigned long long)frame, k, f);
-                                else if (w >= 0x1000000u && w < 0x1FFFF00u && k < 0x400u && !(w & 3u))
-                                    std::fprintf(stderr, "[tbdump] %llu +%03x ptr %08x -> %.2f %.2f %.2f\n", (unsigned long long)frame, k, w, rf(w + g_probeOff),
-                                                 rf(w + g_probeOff + 4u), rf(w + g_probeOff + 8u));
-                            }
-                    }
-                }
-                for (Teleport &t : g_teleports)
-                {
-                    if (t.trackEvery)
-                    {
-                        // Decomp D14: a moving colossus (the probe's object, e.g. Avion's control work): Wander dropped onto
-                        // its live place, again and again, so that a grab (R1 held) can catch it. Agro is left alone.
-                        // Not while Wander is parented (gripping or standing on the colossus: his +0x170 then reads (0, 0, 0)).
-                        const bool parented = player && player < 0x2000000u && !(std::fabs(rf(player + 0x170u)) >= 1.0f) && !(std::fabs(rf(player + 0x178u)) >= 1.0f); // NaN counts as parented
-                        // Decomp D16: a colossus not moving yet (asleep / perched: its +0x170 still 0) is tracked at its home place
-                        // (+0xA0, world coordinates, as the boss object's dump shows).
-                        const uint32_t off = (g_probeBoss && g_probeObj && std::fabs(rf(g_probeObj + g_probeOff)) + std::fabs(rf(g_probeObj + g_probeOff + 8u)) <= 1.0f) ? 0xA0u : g_probeOff;
-                        if (frame >= t.frame && frame < t.frame + t.holdUntil && frame >= t.nextHold && player && player < 0x2000000u && g_probeObj && !parented &&
-                            std::fabs(rf(g_probeObj + off)) + std::fabs(rf(g_probeObj + off + 8u)) > 1.0f) // D15: not onto a place not set yet
-                        {
-                            t.nextHold = frame + t.trackEvery;
-                            float p[4] = {-rf(g_probeObj + off) + t.d[0], rf(g_probeObj + off + 4u) + t.d[1],
-                                          -rf(g_probeObj + off + 8u) + t.d[2], 0.0f};
-                            std::fprintf(stderr, "[teleport] frame %llu: track: Wander (at %.2f %.2f %.2f) to %.2f %.2f %.2f\n", (unsigned long long)frame,
-                                         rf(player + 0x170u), rf(player + 0x174u), rf(player + 0x178u), p[0], p[1], p[2]);
-                            teleportCall(rdram, ctx, runtime, player, p, 0.0f);
-                        }
-                        continue;
-                    }
-                    if (t.done && frame < t.holdUntil && frame >= t.nextHold && player && player < 0x2000000u && !g_rideSeen)
-                    {
-                        t.nextHold = frame + 30u;
-                        teleportCall(rdram, ctx, runtime, player, t.p, 0.0f);
-                        if (!g_teleportNoAgro)
-                            teleportCall(rdram, ctx, runtime, g_horse, t.p, t.agro[0], t.agro[1], t.agroYaw ? &t.agro[2] : nullptr);
-                        continue;
-                    }
-                    if (!t.done && frame >= t.frame && player && player < 0x2000000u && g_rideSeen)
-                    {
-                        t.done = true; // Round S7: no teleport while Wander rides (a route's later tries are skipped)
-                        continue;
-                    }
-                    if (!t.done && frame >= t.frame && player && player < 0x2000000u)
-                    {
-                        t.done = true;
-                        t.holdUntil = frame + (t.hold >= 0 ? static_cast<uint64_t>(t.hold) : g_teleportHold);
-                        t.nextHold = frame + 30u;
-                        float p[4] = {t.p[0], t.p[1], t.p[2], t.p[3]};
-                        if (t.ahead)
-                        {
-                            t.holdUntil = 0;
-                            const float hx = rf(player + 0x170u) - g_wanderTrail[0], hz = rf(player + 0x178u) - g_wanderTrail[2];
-                            const float len = std::sqrt(hx * hx + hz * hz);
-                            if (len < 0.05f)
-                            {
-                                std::fprintf(stderr, "[teleport] frame %llu: ahead: Wander not moving (%.3f)\n", (unsigned long long)frame, len);
-                                continue;
-                            }
-                            // Teleport numbers are (-x, y, -z) of the place.
-                            const float dx = -hx / len, dz = -hz / len;
-                            float q[4] = {-rf(player + 0x170u) + dx * t.p[0], rf(player + 0x174u), -rf(player + 0x178u) + dz * t.p[0],
-                                          std::atan2(dx, dz) + t.p[1]};
-                            teleportCall(rdram, ctx, runtime, g_horse, q, 0.0f);
-                            // The input script's host flag 1 counts the placements: a try's presses wait on "@f1=<n>".
-                            static uint32_t placed = 0;
-                            PSPadBackend::setScriptFlag(1, ++placed);
-                            std::fprintf(stderr, "[teleport] frame %llu: Agro put %.1f ahead of Wander at %.2f %.2f %.2f yaw %.3f (heading %.2f %.2f)\n",
-                                         (unsigned long long)frame, t.p[0], q[0], q[1], q[2], q[3], dx, dz);
-                            continue;
-                        }
-                        if (t.ride)
-                        {
-                            t.holdUntil = 0;
-                            rideCall(rdram, ctx, runtime, player);
-                            std::fprintf(stderr, "[teleport] frame %llu: Wander %08x put on Agro %08x\n", (unsigned long long)frame, player, g_horse);
-                            continue;
-                        }
-                        if (t.gflag >= 0 || t.bootRec >= 0)
-                        {
-                            // Decomp D16: a game flag set (a colossus woken by its record's +0x1C flag).
-                            t.holdUntil = 0;
-                            int k = t.gflag;
-                            if (t.bootRec >= 0)
-                                k = (records && static_cast<uint32_t>(t.bootRec) < count) ? static_cast<int>(rd(records + static_cast<uint32_t>(t.bootRec) * 0xECu + 0x1Cu)) : -1;
-                            if (k >= 0)
-                                guestCall1(rdram, ctx, runtime, kGameFlagSet, static_cast<uint32_t>(k));
-                            std::fprintf(stderr, "[teleport] frame %llu: game flag %d set (now %u; boot rec %d)\n", (unsigned long long)frame, k,
-                                         k >= 0 ? guestCall1(rdram, ctx, runtime, kGameFlagChk, static_cast<uint32_t>(k)) : 0u, t.bootRec);
-                            continue;
-                        }
-                        if (t.call)
-                        {
-                            // Decomp D16: bdemo / bkill / pkill.
-                            t.holdUntil = 0;
-                            if (t.call == 4)
-                            {
-                                g_teleportList = true; // D16: "list": the boss table again from this frame
-                                g_teleportListAt = frame;
-                                continue;
-                            }
-                            if (t.call == 7)
-                            {
-                                // Decomp D18: "pstab": the player's final-blow routine (0x13B7730: the absolute death and the
-                                // attack message onto what Wander grips, as pkill) only while Wander grips the active colossus
-                                // (the grip's geometry pointer, his AI work +0xA0, names the boss object): a stab's hit where he
-                                // holds on, which SOTC_TELEPORT_WEAKHIT then counts on the first standing weak point.
-                                const uint32_t gp = player ? guestCall1(rdram, ctx, runtime, 0x013CFAE8u, player) + 0xA0u : 0u;
-                                const uint32_t held = gp ? guestCall1(rdram, ctx, runtime, 0x011329C0u, gp) : 0u;
-                                static uint64_t stabs = 0;
-                                if (g_probeObj && held == g_probeObj)
-                                {
-                                    guestCall1(rdram, ctx, runtime, kPlayerFinalBlow, player);
-                                    const uint32_t dc = guestCall1(rdram, ctx, runtime, 0x01166C10u, g_probeObj); // GetDamageClass
-                                    if ((stabs++ % 10u) == 0u)
-                                        std::fprintf(stderr, "[teleport] frame %llu: pstab on %08x (%llu; damage class %08x state %u type %u)\n", (unsigned long long)frame, held,
-                                                     (unsigned long long)stabs, dc, dc ? rd(dc) : 0u, dc ? rd(dc + 0x60u) : 0u);
-                                }
-                                continue;
-                            }
-                            if (t.call == 6)
-                            {
-                                // Decomp D18: "bweak<pct>": only the weak points (part +0x28's bit 31, the vital points' flag
-                                // the colossi's tables set, or its bits 0xC000 << 40, as IsBossDeathNextAttack /
-                                // SCRCharaInitBossWork test them): damage (+0x24 + 8 i) set to
-                                // (100 - pct)% of the life and the hit's damage (+0x28 + 8 i, getBossWeakCurDamage, what
-                                // SCRConditionMyselfWeakDamaged tests) to the same: a stab's hit on every point at once.
-                                if (g_probeObj)
-                                {
-                                    const uint32_t w = rd(guestCall1(rdram, ctx, runtime, 0x013CFAE8u, g_probeObj));
-                                    const uint32_t n = rd(w + 0x54u), parts = rd(w + 0x10u), dmg = rd(w + 0xE8u);
-                                    for (uint32_t i = 0; i < n && i < 64u && parts && dmg; ++i)
-                                    {
-                                        const uint32_t hiBits = rd(parts + i * 0x58u + 0x2Cu);
-                                        if (!(hiBits & 0xC000u) && !(rd(parts + i * 0x58u + 0x28u) & 0x80000000u) && t.d[1] == 0.0f)
-                                            continue; // "bweakall<pct>": every part (armour plates too)
-                                        const float life = rf(parts + i * 0x58u + 0x1Cu), d = life * (1.0f - t.d[0] / 100.0f);
-                                        std::memcpy(rdram + ((dmg + 0x24u + i * 8u) & 0x1FFFFFCu), &d, 4);
-                                        std::memcpy(rdram + ((dmg + 0x28u + i * 8u) & 0x1FFFFFCu), &d, 4);
-                                        std::fprintf(stderr, "[teleport] frame %llu: weak point %u attr %08x weak %08x%08x life %.2f damage set %.2f\n", (unsigned long long)frame, i,
-                                                     rd(parts + i * 0x58u), hiBits, rd(parts + i * 0x58u + 0x28u), life, d);
-                                    }
-                                }
-                                else
-                                    std::fprintf(stderr, "[teleport] frame %llu: bweak: no boss\n", (unsigned long long)frame);
-                                continue;
-                            }
-                            if (t.call == 5)
-                            {
-                                // D16: the boss work (GetSCRCharaAIWorkPtr's [0]): +0x54 the parts, +0x10 their records (0x58 each,
-                                // +0x1C the life), +0xE8 the damage (+0x24 + 8 i), as getBossPartsLifeRatio reads them.
-                                if (g_probeObj)
-                                {
-                                    const uint32_t w = rd(guestCall1(rdram, ctx, runtime, 0x013CFAE8u, g_probeObj));
-                                    const uint32_t n = rd(w + 0x54u), parts = rd(w + 0x10u), dmg = rd(w + 0xE8u);
-                                    for (uint32_t i = 0; i < n && i < 64u && parts && dmg; ++i)
-                                    {
-                                        const float life = rf(parts + i * 0x58u + 0x1Cu), d = life * (1.0f - t.d[0] / 100.0f);
-                                        std::memcpy(rdram + ((dmg + 0x24u + i * 8u) & 0x1FFFFFCu), &d, 4);
-                                        std::fprintf(stderr, "[teleport] frame %llu: boss part %u attr %08x weak %08x life %.2f damage set %.2f\n", (unsigned long long)frame, i,
-                                                     rd(parts + i * 0x58u), rd(parts + i * 0x58u + 0x28u), life, d);
-                                    }
-                                }
-                                continue;
-                            }
-                            if (t.call == 11)
-                            {
-                                // Decomp D20: "bdie": the killing hit's own ending, as gamecore_sub_01377480 (the damage a hit applies)
-                                // does it when the total life reaches 0: the boss work's life (+0x44) 0, the boss' object record
-                                // (0x10F1A20)'s +0x1AC set, a flag cleared and scriptIntrSignal on the boss record:
-                                // the signal st_boss_status waits on to jump to st_boss_dead (the death demo, the tentacles, the
-                                // save). D19's bzero left the signal out (the death motions played, st_boss_dead never ran);
-                                // bdeath (SCRBossDebugDeath) sets the death flag +0xEC too, so the pre-process skips the death
-                                // motion's load. +0xEC stays 0 here: the pre-process' own death path (the motion load, SCRCharaDead).
-                                // Both globals sit behind GAMECORE's relocated lui / lo16 pairs (the recompiled code reads the
-                                // immediates back from memory): the boss record pointer from gamecore_sub_0136FFC0's lui at
-                                // 0x136FFE8 / lw at 0x136FFF0, the flag from gamecore_sub_01377480's lui 0x13776B4 / sw 0x13776C0.
-                                auto hilo = [&](uint32_t hi, uint32_t lo)
-                                { return ((rd(hi) & 0xFFFFu) << 16) + static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(rd(lo) & 0xFFFFu))); };
-                                const uint32_t recPtr = hilo(0x0136FFE8u, 0x0136FFF0u), flag = hilo(0x013776B4u, 0x013776C0u);
-                                const uint32_t w =g_probeObj ? rd(guestCall1(rdram, ctx, runtime, 0x013CFAE8u, g_probeObj)) : 0u;
-                                if (w)
-                                {
-                                    std::memset(rdram + ((w + 0x44u) & 0x1FFFFFCu), 0, 4);
-                                    const uint32_t o = guestCall1(rdram, ctx, runtime, 0x010F1A20u, g_probeObj);
-                                    if (o)
-                                    {
-                                        const uint32_t one = 1u;
-                                        std::memcpy(rdram + ((o + 0x1ACu) & 0x1FFFFFCu), &one, 4);
-                                    }
-                                    std::memset(rdram + (flag & 0x1FFFFFCu), 0, 4);
-                                    if (rd(recPtr))
-                                        guestCall1(rdram, ctx, runtime, 0x01102C88u, rd(recPtr)); // scriptIntrSignal
-                                }
-                                std::fprintf(stderr, "[teleport] frame %llu: bdie (boss obj %08x, work %08x, record %08x at %08x, flag at %08x)\n", (unsigned long long)frame, g_probeObj, w,
-                                             rd(recPtr), recPtr, flag);
-                                continue;
-                            }
-                            if (t.call == 10)
-                            {
-                                // Decomp D20: "bdbg": the boss' death state, for the stalls after SCRCharaDead: the chara class'
-                                // motion request (+0x750, what SCRConditionBossDeathStartMotion compares with the script data's
-                                // death start motion +0x4170) and dead flag word (+0x858, bit 0x200), the animation class' current
-                                // motion ([0], against the death loop motion +0x4160), the boss work's life / absolute death /
-                                // death flag (+0x44 / +0x48 / +0xEC), and the active record's death motions (+0x30 / +0x34).
-                                if (g_probeObj)
-                                {
-                                    const uint32_t w = rd(guestCall1(rdram, ctx, runtime, 0x013CFAE8u, g_probeObj));
-                                    const uint32_t cc = guestCall1(rdram, ctx, runtime, 0x010C0A70u, g_probeObj);
-                                    const uint32_t sd = guestCall1(rdram, ctx, runtime, 0x01455F80u, g_probeObj);
-                                    const uint32_t an = guestCall1(rdram, ctx, runtime, 0x010BA7A8u, g_probeObj);
-                                    std::fprintf(stderr, "[teleport] frame %llu: bdbg obj %08x req %08x start %08x loop %08x cur %08x flags %08x life %.2f abs %u dead %u\n",
-                                                 (unsigned long long)frame, g_probeObj, cc ? rd(cc + 0x750u) : 0u, sd ? rd(sd + 0x4170u) : 0u, sd ? rd(sd + 0x4160u) : 0u,
-                                                 an ? rd(an) : 0u, cc ? rd(cc + 0x858u) : 0u, w ? rf(w + 0x44u) : 0.0f, w ? rd(w + 0x48u) : 0u, w ? rd(w + 0xECu) : 0u);
-                                }
-                                else
-                                    std::fprintf(stderr, "[teleport] frame %llu: bdbg: no boss\n", (unsigned long long)frame);
-                                continue;
-                            }
-                            if (t.call == 9)
-                            {
-                                // Decomp D19: "bzero": the boss work's total life (+0x44, what bosslifebar_sethp shows and
-                                // IsBossDeathNextAttack tests) to 0. SCRExecBossPreProcess then takes its own death path on the
-                                // boss' next frame: checkDeadMotionLoadByScriptDataSystem once (the death motion's stage),
-                                // +0xEC set, SCRCharaDead (the character's dead flag the boss script waits on) every frame.
-                                const uint32_t w = g_probeObj ? rd(guestCall1(rdram, ctx, runtime, 0x013CFAE8u, g_probeObj)) : 0u;
-                                if (w)
-                                    std::memset(rdram + ((w + 0x44u) & 0x1FFFFFCu), 0, 4);
-                                std::fprintf(stderr, "[teleport] frame %llu: bzero (boss obj %08x, work %08x death %u)\n", (unsigned long long)frame, g_probeObj, w,
-                                             w ? rd(w + 0xECu) : 0u);
-                                continue;
-                            }
-                            if (t.call == 8)
-                            {
-                                // Decomp D19: "bdeath": the game's own debug death, SCRBossDebugDeath (0x136FF80) on the boss
-                                // object: it queues gamecore_sub_0136FFC0 on the boss' motion shift (RequestCharacterMotionShiftFunc),
-                                // which runs in the boss' own frame: the boss work's total life (+0x44) 0, its death flag (+0xEC) 1
-                                // and the script interrupt (scriptIntrSignal on the boss' script) that starts the death.
-                                if (g_probeObj)
-                                    guestCall1(rdram, ctx, runtime, 0x0136FF80u, g_probeObj);
-                                const uint32_t w = g_probeObj ? rd(guestCall1(rdram, ctx, runtime, 0x013CFAE8u, g_probeObj)) : 0u;
-                                std::fprintf(stderr, "[teleport] frame %llu: bdeath (boss obj %08x, work %08x life %.2f death %u)\n", (unsigned long long)frame,
-                                             g_probeObj, w, w ? rf(w + 0x44u) : 0.0f, w ? rd(w + 0xECu) : 0u);
-                                continue;
-                            }
-                            if (t.call == 1)
-                                guestCall1(rdram, ctx, runtime, kBossStartDemo, 0u);
-                            else if (t.call == 2 && g_probeObj)
-                                guestCall1(rdram, ctx, runtime, kBossAbsoluteDeath, g_probeObj);
-                            else if (t.call == 3)
-                                guestCall1(rdram, ctx, runtime, kPlayerFinalBlow, player);
-                            std::fprintf(stderr, "[teleport] frame %llu: %s (boss obj %08x, player %08x)\n", (unsigned long long)frame,
-                                         t.call == 1 ? "bossStatStartDemo" : t.call == 2 ? (g_probeObj ? "setBossAbsoluteDeath" : "bkill: no boss") : "the final blow",
-                                         g_probeObj, player);
-                            continue;
-                        }
-                        if (t.active >= 0)
-                        {
-                            // Decomp D12: the game's own switch of the colossus the world holds (the light's target):
-                            // a test aid to reach the other colossi's scripts from the console card.
-                            t.holdUntil = 0;
-                            if (!records || static_cast<uint32_t>(t.active) >= count)
-                                std::fprintf(stderr, "[teleport] no boss record %d (count %u)\n", t.active, count);
-                            else
-                            {
-                                activeBossCall(rdram, ctx, runtime, records + static_cast<uint32_t>(t.active) * 0xECu);
-                                std::fprintf(stderr, "[teleport] frame %llu: active boss %d (rec %08x)\n", (unsigned long long)frame, t.active,
-                                             records + static_cast<uint32_t>(t.active) * 0xECu);
-                            }
-                            continue;
-                        }
-                        if (t.boss >= 0)
-                        {
-                            if (!records || static_cast<uint32_t>(t.boss) >= count)
-                            {
-                                std::fprintf(stderr, "[teleport] no boss record %d (count %u)\n", t.boss, count);
-                                continue;
-                            }
-                            const uint32_t r = records + static_cast<uint32_t>(t.boss) * 0xECu;
-                            // As bossStatStartDemo: the record's place is in its seamless area's own space (+0x51 the
-                            // area: YattsukeGetSeamlessAreaCenter, a 10 x 10 grid of 600-unit areas centred on 0).
-                            const uint32_t area = rdram[(r + 0x51u) & 0x1FFFFFFu];
-                            const float cx = 2700.0f - 600.0f * static_cast<float>(area % 10u), cz = 600.0f * static_cast<float>(area / 10u) - 2700.0f;
-                            p[0] = rf(r + 0x64u) - cx;
-                            p[1] = rf(r + 0x68u);
-                            p[2] = rf(r + 0x6Cu) - cz;
-                            p[3] = rf(r + 0x70u);
-                        }
-                        if (t.obj == 0)
-                        {
-                            if (!g_probeObj)
-                            {
-                                std::fprintf(stderr, "[teleport] no probed object yet\n");
-                                continue;
-                            }
-                            // +0x170 holds (-x, y, -z) of the teleport's numbers; (dx, dy, dz) in the teleport's numbers.
-                            const uint32_t off = (g_probeBoss && std::fabs(rf(g_probeObj + g_probeOff)) + std::fabs(rf(g_probeObj + g_probeOff + 8u)) <= 1.0f) ? 0xA0u : g_probeOff; // D16: home place
-                            p[0] = -rf(g_probeObj + off) + t.d[0];
-                            p[1] = rf(g_probeObj + off + 4u) + t.d[1];
-                            p[2] = -rf(g_probeObj + off + 8u) + t.d[2];
-                        }
-                        if (t.obj > 0)
-                        {
-                            const uint32_t o = rd(0x0021B900u + static_cast<uint32_t>(t.obj) * 24u);
-                            if (o < 0x100000u || o >= 0x2000000u)
-                            {
-                                std::fprintf(stderr, "[teleport] no object %d\n", t.obj);
-                                continue;
-                            }
-                            // +0x170 holds (-x, y, -z) of the teleport's numbers; (dx, dy, dz) in the teleport's numbers.
-                            p[0] = -rf(o + 0x170u) + t.d[0];
-                            p[1] = rf(o + 0x174u) + t.d[1];
-                            p[2] = -rf(o + 0x178u) + t.d[2];
-                        }
-                        for (int k = 0; k < 4; ++k)
-                            t.p[k] = p[k];
-                        std::fprintf(stderr, "[teleport] frame %llu: Wander %08x (at %.2f %.2f %.2f) and Agro %08x to %.2f %.2f %.2f yaw %.3f\n",
-                                     (unsigned long long)frame, player, rf(player + 0x170u), rf(player + 0x174u), rf(player + 0x178u), g_horse, p[0], p[1], p[2], p[3]);
-                        teleportCall(rdram, ctx, runtime, player, p, 0.0f);
-                        if (!g_teleportNoAgro)
-                            teleportCall(rdram, ctx, runtime, g_horse, p, t.agro[0], t.agro[1], t.agroYaw ? &t.agro[2] : nullptr);
-                        std::fprintf(stderr, "[teleport] now Wander at %.2f %.2f %.2f, Agro at %.2f %.2f %.2f\n", rf(player + 0x170u), rf(player + 0x174u),
-                                     rf(player + 0x178u), rf(g_horse + 0x170u), rf(g_horse + 0x174u), rf(g_horse + 0x178u));
-                    }
-                }
+                    rideStep(g);
+                teleportStep(g);
             }
             g_horseOriginal(rdram, ctx, runtime);
         }
@@ -1780,7 +1871,7 @@ namespace sotc_replay
             g_mode = kRecord;
             startRecording(record);
         }
-        // Round B4: SOTC_REC_ROUTE=1: the test route's aids (teleports, the ride flag and steering, the ride probe) with an
+        // Round B4: SOTC_REC_ROUTE=1: the test route's aids (teleports, the ride flag and steering) with an
         // input recording or replay too (else only without one).
         const bool routeInRec = ps2_diag::env("SOTC_REC_ROUTE") && std::atoi(ps2_diag::env("SOTC_REC_ROUTE")) > 0;
         if (g_mode == kOff || routeInRec)
@@ -1961,12 +2052,12 @@ namespace sotc_replay
             if (const char *e = ps2_diag::env("SOTC_TELEPORT_WEAKHIT"))
             {
                 g_weakHitFrom = std::strtoull(e, nullptr, 10);
-                if (runtime.hasFunction(0x01132AF0u) && runtime.hasFunction(0x010C1F68u))
+                if (runtime.hasFunction(kSurfAttr) && runtime.hasFunction(kCharColAttr))
                 {
-                    g_surfAttrOriginal = runtime.lookupFunction(0x01132AF0u);
-                    runtime.registerFunction(0x01132AF0u, surfAttrHook);
-                    g_charColOriginal = runtime.lookupFunction(0x010C1F68u);
-                    runtime.registerFunction(0x010C1F68u, charColHook);
+                    g_surfAttrOriginal = runtime.lookupFunction(kSurfAttr);
+                    runtime.registerFunction(kSurfAttr, surfAttrHook);
+                    g_charColOriginal = runtime.lookupFunction(kCharColAttr);
+                    runtime.registerFunction(kCharColAttr, charColHook);
                 }
                 else
                     g_weakHitFrom = ~0ull;
@@ -1974,16 +2065,6 @@ namespace sotc_replay
             if (const char *st = ps2_diag::env("SOTC_RIDE_STEER"))
                 g_steerFrom = std::strtoull(st, nullptr, 10);
             g_rideFlag = g_steerFrom || !g_teleports.empty() || (ps2_diag::env("SOTC_RIDE_FLAG") && std::atoi(ps2_diag::env("SOTC_RIDE_FLAG")) > 0);
-            if (const char *rp = ps2_diag::env("SOTC_RIDE_PROBE"); rp && std::atoi(rp) > 0)
-            {
-                static const PS2Runtime::RecompiledFunction hooks[6] = {rideProbeHook<0>, rideProbeHook<1>, rideProbeHook<2>, rideProbeHook<3>, rideProbeHook<4>, rideProbeHook<5>};
-                for (int k = 0; k < 6; ++k)
-                    if (runtime.hasFunction(kRideProbe[k]))
-                    {
-                        g_rideProbeOrig[k] = runtime.lookupFunction(kRideProbe[k]);
-                        runtime.registerFunction(kRideProbe[k], hooks[k]);
-                    }
-            }
             if (((pos && std::atoi(pos) > 0) || !g_teleports.empty() || g_teleportList || g_teleportPosEvery || g_teleportObjsEvery || g_rideFlag) && runtime.hasFunction(kHorseStep))
             {
                 g_horseOriginal = runtime.lookupFunction(kHorseStep);
@@ -1992,7 +2073,6 @@ namespace sotc_replay
             if (g_mode == kOff)
                 return;
         }
-        g_runtime = &runtime;
         if (!runtime.hasFunction(kTick) || !runtime.hasFunction(kFlush))
         {
             std::fprintf(stderr, "[rec] the frame-time or pad flush function is missing: no input %s\n", g_mode == kRecord ? "recording" : "replay");
@@ -2008,16 +2088,6 @@ namespace sotc_replay
         }
         g_flushOriginal = runtime.lookupFunction(kFlush);
         runtime.registerFunction(kFlush, flushHook);
-        if (runtime.hasFunction(kCdRead) && runtime.hasFunction(kCdSync))
-        {
-            g_cdReadOriginal = runtime.lookupFunction(kCdRead);
-            runtime.registerFunction(kCdRead, cdReadHook);
-            g_cdSyncOriginal = runtime.lookupFunction(kCdSync);
-            runtime.registerFunction(kCdSync, cdSyncHook);
-            ps2_stats::cdSyncDone = cdSyncDone;
-        }
-        else
-            std::fprintf(stderr, "[rec] sceCdRead / sceCdSync not in the table: disc reads not kept in step\n");
         if (runtime.hasFunction(kGpReleaseFrame))
         {
             g_gpReleaseOriginal = runtime.lookupFunction(kGpReleaseFrame);

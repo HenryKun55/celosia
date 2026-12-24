@@ -4,34 +4,46 @@ project(ps2xIOP LANGUAGES CXX)
 
 option(PS2X_IOP_BUILD_TESTS "Build ps2xIOP emulator smoke tests" OFF)
 
+# Round HX1: the Vita has no IOP processor: no IOP code runs there (the IRXs are only recorded, round N5), the sound is the
+# native SG2 driver and mixer. The emulator (processor, kernel, IRX loader, imports, emulated RPC servers, SPU2 core) is
+# the Mac build's only; src/emulator/iop_vita.cpp is the Vita's IOP side.
+# Round RT2: on the Vita only the sound is left of it: the native SG2 driver, its mixer and the game's sound blocks
+# (include/ps2x/iop/sound_system.h), called by the runtime directly. The IOP subsystem (module records, RPC routes, the
+# dbcman / libsd / mcserv services, the 2 MB of IOP RAM, iop_vita.cpp's IopEmulator) is the Mac build's only.
 add_library(ps2_iop STATIC
     src/ps2_path.cpp
-    src/iop_module_manager.cpp
-    src/iop_subsystem.cpp
-    src/emulator/iop_emulator.cpp
-    src/emulator/core/iop_cpu.cpp
-    src/emulator/core/iop_kernel.cpp
-    src/emulator/core/iop_memory.cpp
-    src/emulator/core/iop_spu2.cpp
-    src/emulator/services/iop_module_loader.cpp
-    src/emulator/services/iop_rpc.cpp
-    src/emulator/imports/iop_cdvd.cpp
-    src/emulator/imports/iop_heaplib.cpp
-    src/emulator/imports/iop_imports.cpp
-    src/emulator/imports/iop_intrman.cpp
-    src/emulator/imports/iop_ioman.cpp
-    src/emulator/imports/iop_loadcore.cpp
-    src/emulator/imports/iop_stdio.cpp
-    src/emulator/imports/iop_sysclib.cpp
-    src/emulator/imports/iop_sysmem.cpp
-    src/emulator/imports/iop_timrman.cpp
-    src/emulator/imports/iop_vblank.cpp
     src/emulator/services/iop_sg2.cpp
     src/native/sound_mixer.cpp
-    src/modules/dbcman.cpp
-    src/modules/libsd.cpp
-    src/modules/mcserv.cpp
 )
+if(VITA)
+    target_sources(ps2_iop PRIVATE src/native/sound_staging.cpp src/native/sound_system.cpp)
+else()
+    target_sources(ps2_iop PRIVATE
+        src/iop_module_manager.cpp
+        src/iop_subsystem.cpp
+        src/emulator/core/iop_memory.cpp
+        src/modules/dbcman.cpp
+        src/modules/libsd.cpp
+        src/modules/mcserv.cpp
+        src/emulator/iop_emulator.cpp
+        src/emulator/core/iop_cpu.cpp
+        src/emulator/core/iop_kernel.cpp
+        src/emulator/core/iop_spu2.cpp
+        src/emulator/services/iop_module_loader.cpp
+        src/emulator/services/iop_rpc.cpp
+        src/emulator/imports/iop_cdvd.cpp
+        src/emulator/imports/iop_heaplib.cpp
+        src/emulator/imports/iop_imports.cpp
+        src/emulator/imports/iop_intrman.cpp
+        src/emulator/imports/iop_ioman.cpp
+        src/emulator/imports/iop_loadcore.cpp
+        src/emulator/imports/iop_stdio.cpp
+        src/emulator/imports/iop_sysclib.cpp
+        src/emulator/imports/iop_sysmem.cpp
+        src/emulator/imports/iop_timrman.cpp
+        src/emulator/imports/iop_vblank.cpp
+    )
+endif()
 
 target_compile_features(ps2_iop PUBLIC cxx_std_20)
 

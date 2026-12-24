@@ -7,13 +7,13 @@ namespace dc2
     // Round T2c (t2b_cloth.inc): getClothDynamics' entry. The guest arguments (a0 the cloth, a1 the owner, a2 full, a3
     // the callback, t0 its word, f12 / f13 dt / 1 / dt) to the native driver (a type-1 cloth's string of layout objects
     // too: round T2d, t2::clothString); declined, or dt 0, or T2b off: D1's driver (round X1 deleted Y2's driver,
-    // which sat between them). What the context sees after the native driver: VU0's R (the step's draws), v0 = 1, pc = ra.
+    // which sat between them). The slot holds it in every build (round NB51, fork D: SOTC_Y2 / SOTC_D1NATIVE /
+    // SOTC_HOTLIST47 / SOTC_FASTNATIVE no longer read here). What the context sees after the native driver: VU0's R (the step's draws), v0 = 1, pc = ra.
     void entryDynamicsT2c(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t sp = GPR_U32(ctx, 29) - 0x40u;
         const uint64_t cb = GPR_U64(ctx, 7);
-        if (t2::t2bOn() && ctx->f[12] != 0.0f && (cb >> 32) == 0u && sotc_decomp::hotList47On() && sotc_decomp::fastNativeOn() &&
-            sp < PS2_RAM_SIZE - 0x40u && !ps2_worker::isShell(runtime))
+        if (t2::t2bOn() && ctx->f[12] != 0.0f && (cb >> 32) == 0u && sp < PS2_RAM_SIZE - 0x40u && !ps2_worker::isShell(runtime))
         {
             const t2c::DynCall k{GPR_U32(ctx, 4), GPR_U32(ctx, 5), static_cast<uint32_t>(cb), GPR_U32(ctx, 8), sp, GPR_U64(ctx, 6) != 0u,
                                  ctx->f[12], ctx->f[13]};
@@ -32,6 +32,9 @@ namespace dc2
                 return;
             }
         }
+        else
+            pf10::probe::count(pf10::probe::kCloth, false, 30u); // (round PF10's probe: not offered to the native driver)
+        const pf10::probe::Scope probe(pf10::probe::kCloth, false, 31u); // the old driver (D1)
         entryDynamicsD1(rdram, ctx, runtime);
     }
 } // namespace dc2

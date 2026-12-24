@@ -1,0 +1,9 @@
+# nb18_deadin.txt (round NB18, docs/decomp_nb18.md section 1): inputs nb_abi gives a function (IN) whose caller's values reach no reader.
+# tools/nb_handcalls.py (NB18_DEADIN) leaves them out of what a hand file's call of the function reads.
+# address  registers...
+#
+# loadObj: f12-f19 are in its IN through one path only (its callees' IN, nb_abi: GetStageAreaNumberByPos 0x1366060 is the only one with
+# an FPR): loadObj -> GetStageAreaNumberByPos -> GetStageContext 0x1365230 (its one jal) -> iosSPrintf 0x1b2920 (varargs: a2-t3 and
+# f12-f19 stored into its own frame, sp + 0x30.. / sp + 0x10..0x2c, then vsprintf 0x12c048 on the integer area) with the constant format
+# "%c%d" (a1 = 0x1468248): the two integer conversions read a2 / a3; the stored FPRs are never read.
+01354b78 f12 f13 f14 f15 f16 f17 f18 f19

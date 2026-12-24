@@ -3,7 +3,7 @@
 // S9 priced it (ride7, Vita3K 222 MHz, game thread 31.8 ms): lifted guest code still running 3.6%, the EE scheduler's
 // checkpoints 0.8%, the natives' guest calls through the table 0.7%, the isys lock's thread-id / semaphore calls 0.5%.
 //
-//   kLock (1)  the isys group / object lock (decomp_isys.cpp, decomp_isys48.cpp): GetThreadId and PollSema answered
+//   kLock (1)  the isys group / object lock (decomp_isys.cpp, isys_objects.cpp): GetThreadId and PollSema answered
 //              from the EE scheduler's state with inline code (the scheduler pointer kept at install; no out-of-line
 //              accessor) when the uncontended case applies; anything else as before. The same values in the same guest
 //              registers / kernel objects. (The release's SignalSema is the table call: round Z3a, signalSema below.)
@@ -15,7 +15,7 @@
 //   kMotion (4) GetMotionRootFloatFrame (0x10b4478) and the root track's key it calls twice (manager_sub_010AD048) as
 //              one host routine over named views of the motion data (s11_motion.cpp): no table calls, no wrapper, no
 //              hash lookup, no lifted code. The same 16 bytes out, v0, f0 and VU0 registers.
-//   kRootKey (8) cam126::rootKeyEntry (the table's manager_sub_010AD048 while ctl126 is off) finds the recompiled
+//   kRootKey (8) (round NB38: unused; motion_leaves.cpp keeps its fallback in a pointer) cam126::rootKeyEntry found the recompiled
 //              function through sotc_decomp::recompiled's hash table on every call: kept in a pointer instead.
 //
 // SOTC_S11RT_PARTS=<mask> (default all) limits the switch to some parts; SOTC_S11RT_LOG=<frames> prints "[s11]" counts

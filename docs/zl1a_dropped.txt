@@ -1,0 +1,7 @@
+# Round ZL1a (docs/decomp_zl1a.md): lifted copies deleted by tools/zl1a_drop.py. address name kind reason
+# kind copy: the release never runs the lifted copy; the generated body stays compiled and is what the slot / hook / wrapper reaches.
+0x0108a780 screenBlur copy sotc_native's screenBlurHook (installSotcNative, before sotc_decomp::install) holds the slot and calls the generated body it saved
+0x010ac0a8 zFog copy sotc_native's zFogHook (installSotcNative) holds the slot and calls the generated body it saved; s4disp's zFogVariant wraps the hook
+0x0109e0e8 shadowDisp copy sotc_native's shadowDispHook (installSotcNative) holds the slot and calls the generated body it saved
+0x0109d320 shadowDraw copy s4disp (installSotcNativeLate) wraps the slot: under SOTC_NATIVE with the native renderer drawing, its variant (the pending flag's write) runs, never the original
+0x0109c108 waterRefractionBegin copy s4disp wraps the slot: its variant is "nothing" while the native renderer draws

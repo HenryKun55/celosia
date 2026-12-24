@@ -81,11 +81,6 @@ namespace decomp_hot48a
     inline uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
     inline uint32_t sra(uint32_t v, int n) { return static_cast<uint32_t>(static_cast<int32_t>(v) >> n); }
 
-    inline void fallback(uint32_t self, uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ctx->pc = self;
-        sotc_decomp::recompiled(self)(rdram, ctx, runtime);
-    }
 
     struct G
     {
@@ -286,8 +281,6 @@ namespace decomp_hot48a
 
     void bloomDisplay(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!sotc_decomp::hotList48On())
-            return fallback(kSelf, rdram, ctx, runtime);
 
         const uint32_t sp = GPR_U32(ctx, 29) - 0x200u;
         const G g{rdram, ctx, runtime, sp};

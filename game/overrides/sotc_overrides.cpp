@@ -1,27 +1,25 @@
 #include <cstring>
+#include "world_shapes.h"
 #include "runtime/ps2_diag.h"
 // Shadow of the Colossus (SCUS-97472) runtime overrides.
 #include <cstdio>
-#include <utility>
 #include <algorithm>
 #include <cmath>
-#include <map>
-#include <vector>
+#include <cstddef>
 #include "ps2_runtime.h"
 #include "ps2_runtime_macros.h"
 #include "game_overrides.h"
 #include "lean_hot.h"
 #include "runtime/ee_scheduler.h"
+#if !defined(__vita__)
 #include "ps2x/iop/iop_subsystem.h"
+#endif
 #include "runtime/ps2_stats.h"
 #include "runtime/native_tuning.h"
 
-#include <array>
 #include <atomic>
 #include <cstdlib>
 #include <iostream>
-#include <sstream>
-#include <string>
 
 void installSotcNative(PS2Runtime &runtime); // sotc_native.cpp
 void installSotcNativeLate(PS2Runtime &runtime);
@@ -32,8 +30,6 @@ void installSotcNativeLate(PS2Runtime &runtime);
 #include "t4b_hooks.h" // round T4b: the heap moves the host object records follow
 
 #if defined(__vita__)
-extern "C" void ps2x_vita_present_hist(uint32_t *out8); // raylib_vita.cpp (round 107)
-extern "C" int ps2x_vita_display_pending(void);
 extern "C" void ps2x_vita_pace_release(uint32_t seq, uint32_t prevDtUs); // raylib_vita.cpp (round 110)
 #endif
 #include <chrono>
@@ -49,6 +45,33 @@ namespace sotc_decomp
 
 namespace
 {
+    // ---- The game library's kernel records the hooks read (guest memory: the game's own code reads and writes them).
+    // A message box (iosCreateMsgBox's record): the idle queue 0x1fc870 and the frame box 0x26d9a8.
+    struct IosMsgBox
+    {
+        uint32_t buffer;    // +0x00 the message buffer (0: bufferless)
+        uint32_t pad04[4];  // +0x04
+        uint32_t receiving; // +0x14 a receive in progress
+        uint32_t senders;   // +0x18 the waiting senders (thread records linked through +0x28)
+    };
+    static_assert(offsetof(IosMsgBox, receiving) == 0x14 && offsetof(IosMsgBox, senders) == 0x18, "IosMsgBox");
+    // A thread record (iosCreateThread's): the kernel thread id and the sender list's link.
+    struct IosThread
+    {
+        uint32_t pad00;
+        int32_t id;          // +0x04 the kernel thread id
+        uint32_t pad08[8];   // +0x08
+        uint32_t nextSender; // +0x28 the next sender waiting on the same box
+    };
+    static_assert(offsetof(IosThread, id) == 0x04 && offsetof(IosThread, nextSender) == 0x28, "IosThread");
+    template <class Record>
+    Record load(const uint8_t *ram, uint32_t address) // a record at a word-aligned guest address
+    {
+        Record r;
+        std::memcpy(&r, ram + (address & 0x1FFFFFCu), sizeof(Record));
+        return r;
+    }
+
     // Entry point of GAMECORE.XFF as laid out by the game's own loader.
     constexpr uint32_t kGamecoreEntry = 0x01344788u;
 
@@ -70,286 +93,12 @@ namespace
             // With SOTC_NATIVE the IOP runs no code from the start (the boot's
             // layout made deterministic by heapHook); PS2X_NATIVE_IOP_BOOT=0
             // keeps the IRXs for the boot, the emulated IOP stopping here.
+#if !defined(__vita__) // (round RT2: the Vita has no IOP at all)
             if (ps2x::iop::IopSubsystem *iop = runtime->iopSubsystem())
                 iop->enterNativeMode();
+#endif
         }
         g_gamecoreEntry(rdram, ctx, runtime);
-    }
-
-    // SOTC_TRACE_CALLS="0xaddr,0xaddr": count calls that go through the function
-    // table (indirect calls, callbacks) and report them periodically.
-    constexpr int kMaxTraced = 48;
-    std::array<uint32_t, kMaxTraced> g_tracedAddr{};
-    std::array<PS2Runtime::RecompiledFunction, kMaxTraced> g_tracedOriginal{};
-    std::array<std::atomic<uint64_t>, kMaxTraced> g_tracedCount{};
-
-    template <int Slot>
-    void tracedCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint64_t n = g_tracedCount[Slot].fetch_add(1, std::memory_order_relaxed) + 1;
-        const uint32_t a0 = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5), ra = GPR_U32(ctx, 31);
-        g_tracedOriginal[Slot](rdram, ctx, runtime);
-        static const uint64_t every = ps2_diag::env("SOTC_TRACE_EVERY") ? std::strtoull(ps2_diag::env("SOTC_TRACE_EVERY"), nullptr, 0) : 1000;
-        if (n <= 3 || n % every == 0)
-        {
-            std::cerr << "[sotc:call] 0x" << std::hex << g_tracedAddr[Slot] << std::dec << " count=" << n
-                      << " a0=0x" << std::hex << a0 << " a1=0x" << a1 << " ra=0x" << ra << " -> v0=0x" << GPR_U32(ctx, 2) << std::dec << std::endl;
-        }
-    }
-
-    template <int... Slots>
-    constexpr std::array<PS2Runtime::RecompiledFunction, sizeof...(Slots)> makeTracers(std::integer_sequence<int, Slots...>)
-    {
-        return {&tracedCall<Slots>...};
-    }
-
-    void installCallTracing(PS2Runtime &runtime)
-    {
-        const char *env = ps2_diag::env("SOTC_TRACE_CALLS");
-        if (!env)
-            return;
-        static const auto tracers = makeTracers(std::make_integer_sequence<int, kMaxTraced>{});
-        std::stringstream list(env);
-        std::string item;
-        int slot = 0;
-        while (std::getline(list, item, ',') && slot < kMaxTraced)
-        {
-            const uint32_t addr = static_cast<uint32_t>(std::stoul(item, nullptr, 0));
-            if (!runtime.hasFunction(addr))
-                continue;
-            g_tracedAddr[slot] = addr;
-            g_tracedOriginal[slot] = runtime.lookupFunction(addr);
-            runtime.registerFunction(addr, tracers[slot]);
-            ++slot;
-        }
-    }
-
-    // SOTC_CENSUS=1: calls per frame of the game's drawing functions
-    // (docs/native_renderer_map.md), printed every 120 game frames; for
-    // modelDisp also the distinct models and their draw packets.
-    struct CensusEntry
-    {
-        uint32_t addr;
-        const char *name;
-    };
-    constexpr CensusEntry kCensus[] = {
-        {0x01097118u, "modelDisp"}, {0x01098450u, "modelClipSkin"}, {0x01098840u, "modelClipSolid"}, {0x01098cc0u, "skinDisp?"},
-        {0x0109ab80u, "meshDisp"}, {0x0109a4d8u, "meshDispInstance"}, {0x0109e0e8u, "shadowDisp"}, {0x0109d320u, "shadowDraw"},
-        {0x0109a228u, "ptclmanEnd"}, {0x0109a170u, "ptclDisplayListPut"}, {0x0109c108u, "waterRefraction"}, {0x01085258u, "bgDraw"},
-        {0x01090a88u, "kPrintf"}, {0x001c5548u, "spriteTexFast"}, {0x010a32b8u, "spriteDrawSprite"}, {0x01114b50u, "transMicroCode"},
-        {0x010aad48u, "texTransRequest"}, {0x010aae70u, "texTransRequestMulti"}, {0x01092f50u, "lineObjectDisp"},
-        {0x01348468u, "dispVuColiDispWork"}, {0x01385128u, "dischargeMain"},
-        // 2D: sprite objects, the immediate gl* API, text
-        {0x010a24c0u, "spriteDrawSpriteTexNoSet"}, {0x010a45f0u, "spriteDrawSpriteUV"}, {0x010a4890u, "spriteDrawSpriteST"},
-        {0x010a4b38u, "spriteDrawSpriteUV2"}, {0x010a4ed0u, "spriteDrawSpriteST2"}, {0x001c5110u, "spriteNoTexFast"},
-        {0x0108e530u, "glBegin"}, {0x0108bb38u, "glBeginWithDlLayerNo"}, {0x0108d060u, "glEnd"}, {0x0108ea20u, "glVertex2f"},
-        {0x0108eb28u, "glVertex3f"}, {0x0108ebc0u, "glVertex3fv"}, {0x0108ec08u, "glVertex4f"}, {0x01090bd8u, "kPrintfScale"},
-        {0x01090d28u, "kPrintfAsSprite"}, {0x01090ff8u, "kprintfContext"}, {0x010910b0u, "kprintfContextCentering"},
-        // model system siblings that chain packets
-        {0x01097510u, "m97510"}, {0x01097640u, "m97640"}, {0x01097688u, "m97688"}, {0x01097798u, "m97798"},
-        {0x01097928u, "m97928"}, {0x01097b70u, "m97b70"}, {0x01097d88u, "m97d88"}, {0x01097f88u, "m97f88"},
-    };
-    constexpr int kCensusCount = static_cast<int>(sizeof(kCensus) / sizeof(kCensus[0]));
-    std::array<PS2Runtime::RecompiledFunction, kCensusCount> g_censusOriginal{};
-    std::array<uint64_t, kCensusCount> g_censusCalls{};
-    uint64_t g_censusModelPackets = 0;
-    std::array<uint32_t, 4096> g_censusModels{}; // distinct model headers this window (open addressing)
-    uint64_t g_censusDistinct = 0, g_censusFrame0 = 0;
-
-    void censusReport()
-    {
-        const uint64_t frame = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
-        if (g_censusFrame0 == 0)
-            g_censusFrame0 = frame;
-        if (frame < g_censusFrame0 + 120u)
-            return;
-        const double frames = static_cast<double>(frame - g_censusFrame0);
-        char line[128];
-        std::string out = "[census] frame=" + std::to_string(frame);
-        for (int i = 0; i < kCensusCount; ++i)
-            if (g_censusCalls[i])
-            {
-                std::snprintf(line, sizeof(line), " %s=%.1f", kCensus[i].name, g_censusCalls[i] / frames);
-                out += line;
-                g_censusCalls[i] = 0;
-            }
-        std::snprintf(line, sizeof(line), " | distinctModels=%llu modelPackets/frame=%.1f", (unsigned long long)g_censusDistinct,
-                      g_censusModelPackets / frames);
-        out += line;
-        std::cerr << out << std::endl;
-        g_censusModelPackets = 0;
-        g_censusDistinct = 0;
-        g_censusModels.fill(0);
-        g_censusFrame0 = frame;
-    }
-
-    template <int Slot>
-    void censusCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        ++g_censusCalls[Slot];
-        if (Slot == 0) // modelDisp(instance, matrix): header = *(*instance + 0x20)
-        {
-            auto word = [rdram](uint32_t addr) { uint32_t v = 0; std::memcpy(&v, rdram + (addr & 0x1FFFFFCu), 4); return v; };
-            const uint32_t header = word(word(GPR_U32(ctx, 4)) + 0x20u);
-            g_censusModelPackets += word(header + 0x64u);
-            for (uint32_t probe = (header >> 4) & 4095u;; probe = (probe + 1u) & 4095u)
-            {
-                if (g_censusModels[probe] == header)
-                    break;
-                if (g_censusModels[probe] == 0u)
-                {
-                    g_censusModels[probe] = header;
-                    ++g_censusDistinct;
-                    break;
-                }
-            }
-            censusReport();
-        }
-        g_censusOriginal[Slot](rdram, ctx, runtime);
-    }
-
-    template <int... Slots>
-    constexpr std::array<PS2Runtime::RecompiledFunction, sizeof...(Slots)> makeCensus(std::integer_sequence<int, Slots...>)
-    {
-        return {&censusCall<Slots>...};
-    }
-
-    void installCensus(PS2Runtime &runtime)
-    {
-        if (!ps2_diag::env("SOTC_CENSUS"))
-            return;
-        static const auto hooks = makeCensus(std::make_integer_sequence<int, kCensusCount>{});
-        for (int i = 0; i < kCensusCount; ++i)
-            if (runtime.hasFunction(kCensus[i].addr))
-            {
-                g_censusOriginal[i] = runtime.lookupFunction(kCensus[i].addr);
-                runtime.registerFunction(kCensus[i].addr, hooks[i]);
-            }
-            else
-                std::cerr << "[census] no function at 0x" << std::hex << kCensus[i].addr << std::dec << " (" << kCensus[i].name << ")" << std::endl;
-    }
-
-    // SOTC_MODEL_DUMP=<game frame>: in that frame, each modelDisp call
-    // (instance, model header, model matrix, camera context and its matrix at
-    // +0x5a0) goes to logs/model_dump/calls.txt, then guest RAM to
-    // logs/model_dump/ram.bin: input for tools/model_view.py.
-    constexpr uint32_t kModelDisp = 0x01097118u, kGetCameraContext = 0x0108F518u;
-    PS2Runtime::RecompiledFunction g_modelDispOriginal = nullptr, g_getCameraOriginal = nullptr;
-    uint32_t g_lastCameraContext = 0;
-    std::string g_modelDumpCalls;
-    int g_modelDumpState = 0; // 0 waiting, 1 recording, 2 done
-
-    void getCameraContextHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        g_getCameraOriginal(rdram, ctx, runtime);
-        g_lastCameraContext = GPR_U32(ctx, 2);
-    }
-
-    void modelDispDumpHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        static const uint64_t at = std::strtoull(ps2_diag::env("SOTC_MODEL_DUMP"), nullptr, 10);
-        const uint64_t frame = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
-        auto word = [rdram](uint32_t addr) { uint32_t v = 0; std::memcpy(&v, rdram + (addr & 0x1FFFFFCu), 4); return v; };
-        auto floats = [rdram](uint32_t addr, int n)
-        {
-            std::string out;
-            for (int i = 0; i < n; ++i)
-            {
-                float f = 0.0f;
-                std::memcpy(&f, rdram + ((addr + i * 4u) & 0x1FFFFFCu), 4);
-                char text[32];
-                std::snprintf(text, sizeof(text), " %.9g", f);
-                out += text;
-            }
-            return out;
-        };
-        if (g_modelDumpState == 0 && frame >= at)
-            g_modelDumpState = 1;
-        if (g_modelDumpState == 1 && frame > at + 1u)
-        {
-            std::system("mkdir -p logs/model_dump");
-            if (FILE *f = std::fopen("logs/model_dump/calls.txt", "w"))
-            {
-                std::fputs(g_modelDumpCalls.c_str(), f);
-                std::fclose(f);
-            }
-            if (FILE *f = std::fopen("logs/model_dump/ram.bin", "wb"))
-            {
-                std::fwrite(rdram, 1, 32u << 20, f);
-                std::fclose(f);
-            }
-            std::cerr << "[sotc] model dump written (frame " << at << ")" << std::endl;
-            g_modelDumpState = 2;
-        }
-        const uint32_t instance = GPR_U32(ctx, 4), matrix = GPR_U32(ctx, 5);
-        g_modelDispOriginal(rdram, ctx, runtime);
-        if (g_modelDumpState == 1 && frame == at + 1u)
-        {
-            const uint32_t header = word(word(instance) + 0x20u);
-            char head[96];
-            std::snprintf(head, sizeof(head), "call instance=%08x header=%08x camera=%08x", instance, header, g_lastCameraContext);
-            g_modelDumpCalls += std::string(head) + " model" + floats(matrix, 16) + " camera" + floats(g_lastCameraContext + 0x5a0u, 16) + "\n";
-        }
-    }
-
-    // Cloth and other grid meshes (meshCreate): meshDispInstance(instance)
-    // and meshDisp(mesh) calls of the dumped frame, as "mesh" lines.
-    constexpr uint32_t kMeshDispInstance = 0x0109A4D8u, kMeshDisp = 0x0109AB80u;
-    PS2Runtime::RecompiledFunction g_meshDispInstanceOriginal = nullptr, g_meshDispOriginal = nullptr;
-
-    template <PS2Runtime::RecompiledFunction *Original, char Kind>
-    void meshDumpHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t arg = GPR_U32(ctx, 4);
-        (*Original)(rdram, ctx, runtime);
-        static const uint64_t at = std::strtoull(ps2_diag::env("SOTC_MODEL_DUMP"), nullptr, 10);
-        if (g_modelDumpState == 1 && ps2_stats::vif1Chains.load(std::memory_order_relaxed) == at + 1u)
-        {
-            char line[96];
-            std::snprintf(line, sizeof(line), "mesh %s=%08x camera=%08x\n", Kind == 'i' ? "instance" : "mesh", arg, g_lastCameraContext);
-            g_modelDumpCalls += line;
-        }
-    }
-
-    // SOTC_DUMP_SPRITE_PACKETS=1: dump the display-list bytes spriteDrawSprite emits.
-    constexpr uint32_t kSpriteDrawSprite = 0x010A32B8u;
-    constexpr uint32_t kDlAllocPtr = 0x002132E8u; // iosAllocPacketPtrPath1UnCachedA cursor
-    PS2Runtime::RecompiledFunction g_spriteDrawSprite = nullptr;
-
-    void spriteDrawSpriteHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        uint32_t before = 0;
-        std::memcpy(&before, rdram + kDlAllocPtr, 4);
-        const uint32_t obj = GPR_U32(ctx, 4);
-        static int logged = 0;
-        const bool logWrites = logged++ < 2;
-        if (logWrites)
-        {
-            g_ps2WatchWriteEnabled = true;
-            g_ps2LogAllWrites = true;
-            std::fprintf(stderr, "[spritepkt] begin obj=0x%08x\n", obj);
-        }
-        g_spriteDrawSprite(rdram, ctx, runtime);
-        if (logWrites)
-        {
-            g_ps2LogAllWrites = false;
-            g_ps2WatchWriteEnabled = std::getenv("PS2X_WATCH_WRITE") != nullptr;
-            std::fprintf(stderr, "[spritepkt] end\n");
-        }
-        uint32_t after = 0;
-        std::memcpy(&after, rdram + kDlAllocPtr, 4);
-        static int dumped = 0;
-        if (dumped < 12)
-        {
-            ++dumped;
-            std::fprintf(stderr, "[spritepkt] obj=0x%08x alloc 0x%08x -> 0x%08x (%d bytes)\n", obj, before, after, static_cast<int>(after - before));
-            for (uint32_t a = before; a < after && a < before + 0x200u; a += 16)
-            {
-                uint32_t w[4];
-                std::memcpy(w, rdram + (a & 0x1FFFFFFu), 16);
-                std::fprintf(stderr, "   %08x: %08x %08x %08x %08x\n", a, w[0], w[1], w[2], w[3]);
-            }
-        }
     }
 
     // KERNEL 0x1ad270 is SotC's idle thread: it loops iosRecvMsg(0x1fc870,
@@ -380,164 +129,20 @@ namespace
     // SotC's frame loop: the main thread blocks sending to queue 0x26d9a8;
     // its GP thread, at each VBlank once the GS has finished the previous
     // frame, calls 0x1c8078, which receives that message and lets the next
-    // frame start. Nothing caps the rate (60, 30, 20... as drawing allows).
-    // SOTC_FRAME_INTERVAL=<n>: release a frame only n VBlanks after the
-    // previous one at the earliest (2 = steady 30 fps).
+    // frame start. Nothing caps the rate: a frame starts at the first VBlank
+    // after the one before ended (round IN1 deleted round 107's "Steady 20"
+    // (SOTC_CAP20), round 110's Auto floor (SOTC_PACE110_HYST) and the fixed
+    // interval SOTC_FRAME_INTERVAL: no cap of any kind, as the user asked).
     constexpr uint32_t kGpReleaseFrame = 0x001C8078u;
     PS2Runtime::RecompiledFunction g_gpReleaseFrame = nullptr;
-
-    // Round 107, the player menu's Frame rate "Steady 20" (Tuning::frameRate,
-    // SOTC_CAP20): in frames with a scene (the host loop's round-36 rule: 150
-    // draws or more on, under 40 off; loading screens, logos and menus over
-    // black run as before) the next frame starts only 3 VBlanks (50 ms) after
-    // the previous one did. The game's step comes from the EE clock between
-    // frame starts (round 10), so it is 50 ms, the time each picture is shown
-    // (the display holds it 3 refreshes: ps2_runtime.cpp, vsync interval 3);
-    // speed, animation and sound stay as they are. The frame waits in its own
-    // frame wait (the box's sender list): the other guest threads and the
-    // VBlanks run on. Input is read at the frame's start as before.
-    //
-    // A frame still running at its third VBlank is released at the first
-    // VBlank after it ends, on the VBlank grid: the guest's VBlanks that came
-    // due while the frame ran (the EE clock catches up with the host's when
-    // the game thread parks) are polled at once at the frame's end, off the
-    // grid; such a poll waits for the next VBlank (once: then it goes), so the
-    // long frame's step is 4 VBlanks (66.7 ms), as long as the display shows
-    // it (the next refresh), and the cadence counts from there (no short
-    // frame after a long one).
-    //
-    // Latency: the display's queue (vitaGL, 2 pictures) must not fill up (the
-    // game's 60.00 Hz VBlanks against the display's 59.94, or a picture the
-    // render thread finished late): with SOTC_CAP20_QUEUE (default 2) or more
-    // pictures still waiting for the display at a release, the release waits
-    // one VBlank (counted, "latency holds"; 0: never).
-    namespace cap20
+    namespace frame_release
     {
-        constexpr uint32_t kFrameBoxSenders = 0x0026D9A8u + 0x18u; // the game thread waits here (sotc_replay.cpp)
-        constexpr uint32_t kGameDt = 0x014657D0u;                  // the frame's step, s (the frame log's dt)
-        constexpr double kVBlank = 0.016667;                        // the guest's VBlank period (EeScheduler kVBlankPeriod)
-        constexpr double kOnTime = 0.004;                           // a poll within this of a VBlank's time is on the grid
-        bool g_scene = false, g_active = false, g_haveRelease = false, g_lateHeld = false, g_queueHeld = false;
-        // Round 110 (SOTC_PACE110_HYST, Auto only): a floor for the frame's
-        // length in VBlanks with hysteresis, so Auto's cadence does not flip
-        // between 2 / 3 / 4 VBlanks frame to frame. Each frame's own length
-        // (the first poll that finds the game thread waiting) goes into a ring;
-        // the floor goes up one when 5 of the last 15 frames needed more than
-        // it, down one when at most 3 of the last 30 needed more than one less
-        // (1..3; 1 = no hold). Releases are held to the floor as Steady 20
-        // holds them to 3 (the same grid rules), so the game's step is the
-        // time each picture is shown; scenes only (the round-36 rule).
-        namespace hyst
-        {
-            uint8_t g_ring[32] = {};
-            uint32_t g_count = 0;
-            int g_floor = 1;
-            bool g_seen = false; // this frame's own length taken
-            uint32_t g_floorHist[4] = {}, g_switches = 0;
-            int floorNow() { return g_floor; }
-            void frameLength(int n) // at the first poll with the game thread waiting
-            {
-                g_ring[g_count++ & 31u] = static_cast<uint8_t>(std::clamp(n, 1, 7));
-                auto over = [&](int k, int limit)
-                {
-                    int c = 0;
-                    for (uint32_t i = 0; i < static_cast<uint32_t>(k) && i < g_count; ++i)
-                        c += g_ring[(g_count - 1u - i) & 31u] > limit ? 1 : 0;
-                    return c;
-                };
-                if (g_floor < 3 && g_count >= 15u && over(15, g_floor) >= 5)
-                {
-                    ++g_floor;
-                    ++g_switches;
-                    g_count = 0; // a fresh look at the new floor
-                }
-                else if (g_floor > 1 && g_count >= 30u && over(30, g_floor - 1) <= 3)
-                {
-                    --g_floor;
-                    ++g_switches;
-                    g_count = 0;
-                }
-            }
-        }
-        uint64_t g_lastRelease = 0;
-        double g_releaseTime = 0;
-        // The [cap20] line (every 600 frames released while on, or with the
-        // frame log in Auto): the wall time between releases in VBlanks, the
-        // game's step, game time against wall time, and on the Vita the
-        // pictures' time on screen in display refreshes (vitaGL's display queue).
-        struct Window
-        {
-            uint32_t frames = 0, held = 0, lateHeld = 0, queueHeld = 0;
-            uint32_t release[8] = {}; // wall time between releases in VBlanks, rounded (7: 7 or more)
-            uint32_t dt[8] = {};      // the step in VBlanks, rounded
-            uint32_t dtExact = 0;     // within 1 ms of 3 VBlanks
-            double dtSum = 0, dtMin = 1e9, dtMax = 0;
-            double wallStart = -1;
-        } g_w;
+        constexpr uint32_t kFrameBox = 0x0026D9A8u;  // the game thread waits in its sender list (sotc_replay.cpp)
+        constexpr uint32_t kGameDt = 0x014657D0u;    // the frame's step, s (the frame log's dt)
+        constexpr double kVBlank = 0.016667;          // the guest's VBlank period (EeScheduler kVBlankPeriod)
         double wallNow()
         {
             return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
-        }
-        int pending()
-        {
-#if defined(__vita__)
-            return ps2x_vita_display_pending();
-#else
-            return 0;
-#endif
-        }
-        void summary(bool active)
-        {
-            Window &w = g_w;
-            const double wall = wallNow() - w.wallStart;
-            char shown[160] = "";
-#if defined(__vita__)
-            uint32_t h[8];
-            ps2x_vita_present_hist(h);
-            std::snprintf(shown, sizeof(shown), " | shown (refreshes) 1:%u 2:%u 3:%u 4:%u 5:%u 6:%u 7+:%u", h[1], h[2], h[3], h[4], h[5], h[6], h[7]);
-#endif
-            std::fprintf(stderr,
-                         "[cap20] %s %u frames: released after (VBlanks) 1:%u 2:%u 3:%u 4:%u 5:%u 6:%u 7+:%u, held %u polls (late %u, latency %u) | step (VBlanks) 1:%u 2:%u 3:%u 4:%u 5:%u 6:%u 7+:%u,"
-                         " within 1 ms of 50: %u, mean %.2f ms min %.1f max %.1f | game time / wall %.3f (%.1f s / %.1f s)%s | auto floor (round 110) 1:%u 2:%u 3:%u, %u switches\n",
-                         active ? "steady20" : "auto", w.frames, w.release[1], w.release[2], w.release[3], w.release[4], w.release[5], w.release[6], w.release[7], w.held,
-                         w.lateHeld, w.queueHeld, w.dt[1], w.dt[2], w.dt[3], w.dt[4], w.dt[5], w.dt[6], w.dt[7], w.dtExact, w.frames ? w.dtSum / w.frames * 1000.0 : 0.0,
-                         w.dtMin * 1000.0, w.dtMax * 1000.0, wall > 0 ? w.dtSum / wall : 0.0, w.dtSum, wall, shown, hyst::g_floorHist[1], hyst::g_floorHist[2],
-                         hyst::g_floorHist[3], hyst::g_switches);
-            hyst::g_floorHist[1] = hyst::g_floorHist[2] = hyst::g_floorHist[3] = 0;
-            hyst::g_switches = 0;
-            w = Window{};
-            w.wallStart = wallNow();
-        }
-        void released(uint8_t *rdram, double since, bool active)
-        {
-            static const bool logOn = [] { const char *e = ps2_diag::env("SOTC_CAP20_LOG"); return e ? std::atoi(e) != 0 : true; }();
-            Window &w = g_w;
-            if (w.wallStart < 0)
-            {
-                w.wallStart = wallNow();
-#if defined(__vita__)
-                uint32_t h[8];
-                ps2x_vita_present_hist(h); // (from here)
-#endif
-                return; // the first release starts the window
-            }
-            float dt = 0.0f;
-            std::memcpy(&dt, rdram + kGameDt, 4);
-            ++w.frames;
-            ++w.release[std::clamp(static_cast<int>(since / kVBlank + 0.5), 0, 7)];
-            ++w.dt[std::clamp(static_cast<int>(dt / kVBlank + 0.5), 0, 7)];
-            if (std::fabs(dt - 3.0 * kVBlank) < 0.001)
-                ++w.dtExact;
-            w.dtSum += dt;
-            w.dtMin = std::min<double>(w.dtMin, dt);
-            w.dtMax = std::max<double>(w.dtMax, dt);
-            if (w.frames >= 600u)
-            {
-                if (logOn && (active || native_renderer::tuning().frameLog))
-                    summary(active);
-                else
-                    w = Window{}, w.wallStart = wallNow();
-            }
         }
     }
 
@@ -555,25 +160,21 @@ namespace
     // Now, when a thread between t9's priority and the idle thread's is ready at the poll, the release waits for the
     // next VBlank poll (t9 stays parked, that thread runs until it parks or the VBlank comes), at most one VBlank
     // (wall clock: the polls of a burst of due VBlanks do not cut it short) a frame: the time the PS2's VBlank wait
-    // gives it. The idle thread's own turn is idleTurn's (sotc_overrides.cpp, round 25). Frames without such a thread
-    // ready (every frame outside the card's requests) are not touched. SOTC_H1TURN=0: off.
+    // gives it. The idle thread's own turn is idleTurn's (below, round 25). Frames without such a thread ready (every
+    // frame outside the card's requests) are not touched. (Round NB52 fork B: always on; SOTC_H1TURN=0 deleted.)
     namespace h1turn
     {
         constexpr int kIdlePriority = 125;  // the idle thread t5 (KERNEL 0x1ad270): not waited for here
         bool g_holding = false;             // this frame's release held once already
         double g_holdStart = 0.0;
         uint64_t g_holds = 0, g_polls = 0;  // frames held, polls held (the [h1turn] line)
-        bool hold(PS2Runtime *runtime)
+        bool hold(EeScheduler &scheduler)
         {
-            static const bool on = [] { const char *e = ps2_diag::env("SOTC_H1TURN"); return !(e && std::atoi(e) == 0); }();
-            if (!on)
-                return false;
-            EeScheduler &scheduler = runtime->eeScheduler();
             // The sender: the game thread (endFrame records it each frame).
             const GuestThread *game = scheduler.gameThread() > 0 ? scheduler.thread(scheduler.gameThread()) : nullptr;
             const bool lower = game && scheduler.hasReadyBetween(game->currentPriority + 1, kIdlePriority - 1);
-            const double now = cap20::wallNow();
-            if (!lower || (g_holding && now - g_holdStart >= cap20::kVBlank))
+            const double now = frame_release::wallNow();
+            if (!lower || (g_holding && now - g_holdStart >= frame_release::kVBlank))
             {
                 g_holding = false;
                 return false;
@@ -593,108 +194,18 @@ namespace
 
     void gpReleaseFrameHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        const uint64_t tick = runtime->eeScheduler().currentVSyncTick();
-        static const char *fixed = std::getenv("SOTC_FRAME_INTERVAL");
-        if (fixed)
-        {
-            static const uint64_t interval = std::strtoull(fixed, nullptr, 10);
-            static uint64_t lastRelease = 0;
-            if (tick < lastRelease + interval)
-                return; // the GP thread calls again at the next VBlank
-            lastRelease = tick;
-            g_gpReleaseFrame(rdram, ctx, runtime);
-            return;
-        }
-        using namespace cap20;
-        const uint32_t draws = native_renderer::g_lastFrameDraws.load(std::memory_order_relaxed);
-        g_scene = draws >= 150u ? true : (draws < 40u ? false : g_scene);
-        const bool active = native_renderer::tuning().frameRate >= 0.5f && g_scene;
-        if (active != g_active)
-        {
-            g_active = active;
-            native_renderer::g_cap20Active.store(active, std::memory_order_relaxed);
-            std::fprintf(stderr, "[cap20] steady 20 %s at vblank %llu (%u draws)\n", active ? "on" : "off", (unsigned long long)tick, draws);
-            g_w = Window{}; // a window of one mode only
-        }
-        uint32_t senders = 0;
-        std::memcpy(&senders, rdram + kFrameBoxSenders, 4);
-        if (senders == 0u)
+        using namespace frame_release;
+        if (load<uint32_t>(rdram, kFrameBox + offsetof(IosMsgBox, senders)) == 0u) // the box's senders
             return g_gpReleaseFrame(rdram, ctx, runtime); // the frame still runs: the poll finds nobody (as without the hook)
-        if (h1turn::hold(runtime))
+        if (h1turn::hold(runtime->eeScheduler()))
             return; // a lower-priority thread's turn first (round H1): the GP thread polls again at the next VBlank
-        const double now = wallNow();
-        const double since = g_haveRelease ? now - g_releaseTime : 0.0;
-        // Round 110: Auto's floor with hysteresis (SOTC_PACE110_HYST, scenes only).
-        static const bool hystOn = [] { const char *e = std::getenv("SOTC_PACE110_HYST"); return e ? std::atoi(e) != 0 : false; }();
-        uint32_t need = active ? 3u : 0u;
-        if (!active && hystOn && g_scene && g_haveRelease)
-        {
-            if (!hyst::g_seen)
-            {
-                hyst::g_seen = true;
-                hyst::frameLength(static_cast<int>(since / kVBlank + 0.5));
-            }
-            need = hyst::floorNow() >= 2 ? static_cast<uint32_t>(hyst::floorNow()) : 0u;
-        }
-        if (need >= 2u && g_haveRelease)
-        {
-            if (tick < g_lastRelease + need)
-            {
-                ++g_w.held;
-                return; // held: the GP thread polls again at the next VBlank
-            }
-            // On the grid: within kOnTime of a whole number of VBlanks since the
-            // last release (late polls come in a burst as the frame ends).
-            const int n = static_cast<int>(since / kVBlank + 0.5);
-            const double off = since - n * kVBlank;
-            if (since < (need - 0.5) * kVBlank)
-            {
-                ++g_w.held;
-                return; // early on the wall clock (a burst of VBlanks): a later one
-            }
-            if ((off > kOnTime || off < -kOnTime) && !g_lateHeld)
-            {
-                g_lateHeld = true;
-                ++g_w.held;
-                ++g_w.lateHeld;
-                return; // off the grid (late in a burst): the next VBlank, once
-            }
-            static const int queueMax = [] { const char *e = ps2_diag::env("SOTC_CAP20_QUEUE"); return e ? std::atoi(e) : 2; }();
-            if (queueMax > 0 && pending() >= queueMax && !g_queueHeld)
-            {
-                g_queueHeld = true;
-                ++g_w.held;
-                ++g_w.queueHeld;
-                return; // the display is behind: one VBlank later
-            }
-        }
-        // SOTC_CAP20_TRACE=<n>: the first n releases, one line each.
-        static const int traceMax = [] { const char *e = ps2_diag::env("SOTC_CAP20_TRACE"); return e ? std::atoi(e) : 0; }();
-        static int traced = 0;
-        if (traced < traceMax)
-        {
-            ++traced;
-            float dt = 0.0f;
-            std::memcpy(&dt, rdram + kGameDt, 4);
-            std::fprintf(stderr, "[cap20t] tick %llu +%llu since %.2f ms (%.2f VBlanks) dt %.2f pending %d late %d queue %d %s\n", (unsigned long long)tick,
-                         (unsigned long long)(tick - g_lastRelease), since * 1000.0, since / kVBlank, dt * 1000.0, pending(), g_lateHeld ? 1 : 0,
-                         g_queueHeld ? 1 : 0, active ? "on" : "off");
-        }
-        g_lastRelease = tick;
-        g_releaseTime = now;
-        g_haveRelease = true;
-        g_lateHeld = g_queueHeld = false;
-        hyst::g_seen = false;
-        ++hyst::g_floorHist[std::clamp(need, 1u, 3u)];
-        released(rdram, since, active);
         {
             // Round 110: the release counted (native_renderer::g_paceSeq: the hand-over tags the
             // frame's picture with it); on the Vita its time and the step of the frame that ends
             // here (the game's dt, as the frame used it) go to the display's pacing.
             const uint32_t seq = native_renderer::g_paceSeq.load(std::memory_order_relaxed) + 1u;
 #if defined(__vita__)
-            float dt = 0.0f;
-            std::memcpy(&dt, rdram + kGameDt, 4);
+            const float dt = load<float>(rdram, kGameDt);
             ps2x_vita_pace_release(seq, dt > 0.0f && dt < 4.0f ? static_cast<uint32_t>(dt * 1e6f + 0.5f) : 0u);
 #endif
             native_renderer::g_paceSeq.store(seq, std::memory_order_release);
@@ -702,31 +213,27 @@ namespace
         g_gpReleaseFrame(rdram, ctx, runtime);
     }
 
-    // SOTC_LOG_MALLOC=1: the boot's heap calls (iosMallocAlign, ...NoCheck,
-    // iosFree) until GAMECORE runs, in order: where module placement comes
-    // from. GAMECORE's image follows the main thread's letter post (0x14
-    // bytes from init_letter_manager, ra 0x1c8828) or not depending on when
-    // that thread first runs: boot timing moves the module by 0x40.
-    //
-    // So the layout never depends on timing, the letter post waits (a VBlank
-    // at a time, the call made again) until GAMECORE's image is allocated:
-    // the order of a boot with the IOP's timing, which the recompiled modules
-    // were captured with. Without it the boot needs no IOP code at all.
-    PS2Runtime::RecompiledFunction g_mallocAlign = nullptr, g_mallocNoCheck = nullptr, g_free = nullptr;
+    // The boot's heap order. GAMECORE's image follows the main thread's
+    // letter post (0x14 bytes from init_letter_manager, ra 0x1c8828) or not
+    // depending on when that thread first runs: boot timing moves the module
+    // by 0x40. So the layout never depends on timing, the letter post waits
+    // (a VBlank at a time, the call made again) until GAMECORE's image is
+    // allocated: the order of a boot with the IOP's timing, which the
+    // recompiled modules were captured with. Without it the boot needs no IOP
+    // code at all. Only iosMallocAlign is wrapped (round NB52 fork B: the
+    // ...NoCheck / iosFree wrappers only fed SOTC_LOG_MALLOC's log, deleted).
+    // (heapHook<0>: the name the hot-order line gives it.)
+    PS2Runtime::RecompiledFunction g_mallocAlign = nullptr;
     bool g_gamecoreImageAllocated = false;
-    template <int Kind>
+    template <int>
     void heapHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        const uint32_t a0 = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5), a2 = GPR_U32(ctx, 6), ra = GPR_U32(ctx, 31);
-        while (Kind == 0 && !g_gamecoreEntered && ra == 0x001C8828u && !g_gamecoreImageAllocated)
+        const uint32_t size = GPR_U32(ctx, 5), ra = GPR_U32(ctx, 31);
+        while (!g_gamecoreEntered && ra == 0x001C8828u && !g_gamecoreImageAllocated)
             runtime->eeWaitVSyncTicks(1u); // the letter post: after GAMECORE's image
-        (Kind == 0 ? g_mallocAlign : Kind == 1 ? g_mallocNoCheck : g_free)(rdram, ctx, runtime);
-        if (Kind == 0 && ra == 0x001B5558u && a1 == 0x0020AEA8u)
+        g_mallocAlign(rdram, ctx, runtime);
+        if (ra == 0x001B5558u && size == 0x0020AEA8u)
             g_gamecoreImageAllocated = true;
-        static const bool log = ps2_diag::env("SOTC_LOG_MALLOC") != nullptr;
-        if (log && !g_gamecoreEntered)
-            std::fprintf(stderr, "[heap] %s heap=%x size=%x align=%x ra=%x -> %x\n", Kind == 0 ? "malloc" : Kind == 1 ? "mallocNC" : "free",
-                         a0, a1, a2, ra, GPR_U32(ctx, 2));
     }
 
     // ---- Native system (SOTC_NATIVE): the game library's hardware access
@@ -742,37 +249,52 @@ namespace
     //  - iosDmaSendSChainPath1 (the display list, VIF1 chain) and
     //    iosCopyFrameBuffer (a GIF packet): straight into the host DMA engine
     //    once the paths are idle (otherwise the game's own wait runs).
-    //  - iosCheckDrawFinish: the host's "all paths idle".
+    //    Round RT2, the Vita: no DMA engine; the display list's kick is
+    //    PS2Memory::displayKick (its FINISH, the frame clock), the frame-buffer
+    //    copy has nothing to draw (no GS), the polls are never busy.
+    //  - iosCheckDrawFinish: the host's "all paths idle" (round NB52 fork B: its
+    //    poll counter 0x1e10ec is not kept: no code of the ELF or the modules
+    //    reads that word).
     //  - libkernel's timer system on T2 (StartTimerSystemTime, the system
     //    time, its interrupt) and DelayThread, its one user: the EE clock
     //    and a timed wait on the host scheduler; T2 stays stopped.
+    // Round NB52 fork B: the work is host C++ on the runtime and on the calls'
+    // argument records; the guest ABI (a0-a2 in, v0 / f0 out, the return to ra)
+    // is the adapters' alone (hostResult, hostArgs).
     namespace sysnative
     {
         PS2Runtime::RecompiledFunction g_initIntr = nullptr, g_dmaSendPath1 = nullptr, g_copyFrameBuffer = nullptr;
 
-        void returnTo(R5900Context *ctx) { ctx->pc = GPR_U32(ctx, 31); }
-        uint64_t busTicks(PS2Runtime *runtime) { return runtime->eeScheduler().eeCycle() / 2u; }
-        uint32_t u32(uint8_t *rdram, uint32_t address)
+        // ---- the guest ABI edge
+        // A call whose result is v0 (64 bits).
+        template <uint64_t (*Fn)(PS2Runtime &)>
+        void hostResult(uint8_t *, R5900Context *ctx, PS2Runtime *runtime)
         {
-            uint32_t v;
-            std::memcpy(&v, getMemPtr(rdram, address), 4);
-            return v;
+            SET_GPR_U64(ctx, 2, Fn(*runtime));
+            ctx->pc = GPR_U32(ctx, 31);
         }
-        void put32(uint8_t *rdram, uint32_t address, uint32_t v) { std::memcpy(getMemPtr(rdram, address), &v, 4); }
-        void put64(uint8_t *rdram, uint32_t address, uint64_t v) { std::memcpy(getMemPtr(rdram, address), &v, 8); }
+        // A call of (a0, a1, a2) with no result.
+        template <void (*Fn)(PS2Runtime &, uint8_t *ram, uint32_t, uint32_t, uint32_t)>
+        void hostArgs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+        {
+            Fn(*runtime, rdram, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6));
+            ctx->pc = GPR_U32(ctx, 31);
+        }
 
+        uint64_t busTicks(PS2Runtime &runtime) { return runtime.eeScheduler().eeCycle() / 2u; }
+
+        // ---- timers
         void initIntrSystem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             g_initIntr(rdram, ctx, runtime);
             runtime->memory().hostStopEeTimer(0);
             runtime->memory().hostStopEeTimer(1);
         }
-        void tcountOverflow(uint8_t *, R5900Context *ctx, PS2Runtime *runtime)
+        uint64_t tcountOverflow(PS2Runtime &runtime)
         {
             // T0's overflow handler (0x1ad850): T0 is stopped, nothing to extend or re-arm.
-            runtime->memory().hostStopEeTimer(0);
-            SET_GPR_U64(ctx, 2, 0u);
-            returnTo(ctx);
+            runtime.memory().hostStopEeTimer(0);
+            return 0u;
         }
         void delayThread(uint8_t *, R5900Context *ctx, PS2Runtime *runtime)
         {
@@ -784,111 +306,128 @@ namespace
                 r->pc = GPR_U32(r, 31);
             });
         }
-        void timerSystemTime(uint8_t *, R5900Context *ctx, PS2Runtime *runtime)
+        uint64_t timerSystemTime(PS2Runtime &runtime) { return busTicks(runtime); } // (i)GetTimerSystemTime: bus clock ticks
+        uint64_t startTimerSystemTime(PS2Runtime &runtime)
         {
-            SET_GPR_U64(ctx, 2, busTicks(runtime)); // (i)GetTimerSystemTime: bus clock ticks
-            returnTo(ctx);
+            runtime.memory().hostStopEeTimer(2); // the system time comes from the EE clock
+            return 0u;
         }
-        void startTimerSystemTime(uint8_t *, R5900Context *ctx, PS2Runtime *runtime)
+        uint64_t timerInterrupt(PS2Runtime &runtime)
         {
-            runtime->memory().hostStopEeTimer(2); // the system time comes from the EE clock
-            SET_GPR_U64(ctx, 2, 0u);
-            returnTo(ctx);
+            runtime.memory().hostStopEeTimer(2); // T2's handler (0x1109d0): no alarms on T2 any more
+            return 0u;
         }
-        void timerInterrupt(uint8_t *, R5900Context *ctx, PS2Runtime *runtime)
-        {
-            runtime->memory().hostStopEeTimer(2); // T2's handler (0x1109d0): no alarms on T2 any more
-            SET_GPR_U64(ctx, 2, 0u);
-            returnTo(ctx);
-        }
-        void getTCountExtension(uint8_t *, R5900Context *ctx, PS2Runtime *runtime)
-        {
-            SET_GPR_U64(ctx, 2, busTicks(runtime));
-            returnTo(ctx);
-        }
-        void getTCount(uint8_t *, R5900Context *ctx, PS2Runtime *runtime)
-        {
-            SET_GPR_U64(ctx, 2, busTicks(runtime) & ~0xFFFFull);
-            returnTo(ctx);
-        }
+        uint64_t getTCountExtension(PS2Runtime &runtime) { return busTicks(runtime); }
+        uint64_t getTCount(PS2Runtime &runtime) { return busTicks(runtime) & ~0xFFFFull; }
+
         // T1, the "CPU rap counter" (profiling): counted from the EE clock
-        // since its last reset, at the clock its mode selects, 16 bits.
+        // since its last reset, at the clock its mode selects, 16 bits. The
+        // mode word (0x1e0bd4) and the scale table after it stay the game's.
+        constexpr uint32_t kRapMode = 0x001E0BD4u, kRapScale = 0x001E0BD8u;
         uint64_t g_rapBase = 0;
-        void resetCpuRapCounter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+        void resetCpuRapCounter(PS2Runtime &runtime, uint8_t *ram, uint32_t mode, uint32_t, uint32_t)
         {
-            put32(rdram, 0x001E0BD4u, GPR_U32(ctx, 4)); // the mode its readers scale by
-            g_rapBase = runtime->eeScheduler().eeCycle();
-            returnTo(ctx);
+            std::memcpy(ram + kRapMode, &mode, 4); // the mode its readers scale by
+            g_rapBase = runtime.eeScheduler().eeCycle();
         }
         void getCpuRapCount(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             static constexpr double kClockHz[4] = {147456000.0, 9216000.0, 576000.0, 15734.0};
-            const uint32_t mode = u32(rdram, 0x001E0BD4u);
+            const uint32_t mode = load<uint32_t>(rdram, kRapMode);
             const double seconds = static_cast<double>(runtime->eeScheduler().eeCycle() - g_rapBase) / 294912000.0;
             const uint32_t count = static_cast<uint32_t>(seconds * kClockHz[mode & 3u]) & 0xFFFFu;
             float scale;
-            std::memcpy(&scale, getMemPtr(rdram, 0x001E0BD8u + mode * 4u), 4);
+            std::memcpy(&scale, getMemPtr(rdram, kRapScale + mode * 4u), 4);
             ctx->f[0] = static_cast<float>(count) * 60.0f / scale; // iosGetCpuRapCountPar1Int
-            returnTo(ctx);
+            ctx->pc = GPR_U32(ctx, 31);
         }
-        void chkGpDlTransExec(uint8_t *, R5900Context *ctx, PS2Runtime *runtime)
+
+        // ---- the draw paths' polls
+        uint64_t chkGpDlTransExec(PS2Runtime &runtime)
         {
-            const bool busy = runtime->memory().hostChannelBusy(0x10009000u) || runtime->memory().hostChannelBusy(0x1000A000u);
-            SET_GPR_U64(ctx, 2, busy ? 1u : 0u);
-            returnTo(ctx);
+#if defined(__vita__)
+            // Round RT2: the display list's FINISH first if it waits (the poll's join), then: nothing in flight.
+            runtime.memory().displayJoin(PS2Memory::kJoinPoll);
+            return 0u;
+#else
+            return runtime.memory().hostChannelBusy(0x10009000u) || runtime.memory().hostChannelBusy(0x1000A000u) ? 1u : 0u;
+#endif
         }
-        void memToSpr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+        uint64_t checkDrawFinish(PS2Runtime &runtime)
         {
-            const uint32_t madr = GPR_U32(ctx, 4), bytes = (GPR_U32(ctx, 5) & 0xFFFFu) * 16u, sadr = GPR_U32(ctx, 6) & 0x3FF0u;
-            std::memcpy(runtime->memory().getScratchpad() + sadr, getMemPtr(rdram, madr), std::min(bytes, 0x4000u - sadr));
-            returnTo(ctx);
+#if defined(__vita__)
+            runtime.memory().displayJoin(PS2Memory::kJoinPoll); // round RT2: the FINISH first, then: all idle
+            return 1u;
+#else
+            return runtime.memory().hostDrawPathsIdle() ? 1u : 0u;
+#endif
         }
-        void sprToMem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+
+        // ---- scratchpad copies
+        // iosMemToSprDmaAdrCopy / iosSprToMemDmaAdrCopy (madr, qwc, sadr): the DMA's own limits (16-bit qwc, the
+        // scratchpad address in quadwords, the copy cut at the scratchpad's end).
+        struct SprCopy
         {
-            const uint32_t madr = GPR_U32(ctx, 4), bytes = (GPR_U32(ctx, 5) & 0xFFFFu) * 16u, sadr = GPR_U32(ctx, 6) & 0x3FF0u;
-            std::memcpy(getMemPtr(rdram, madr), runtime->memory().getScratchpad() + sadr, std::min(bytes, 0x4000u - sadr));
-            returnTo(ctx);
+            uint8_t *mem, *spr;
+            uint32_t bytes;
+            SprCopy(PS2Runtime &runtime, uint8_t *ram, uint32_t madr, uint32_t qwc, uint32_t sadr)
+            {
+                const uint32_t offset = sadr & 0x3FF0u;
+                mem = getMemPtr(ram, madr);
+                spr = runtime.memory().getScratchpad() + offset;
+                bytes = std::min((qwc & 0xFFFFu) * 16u, 0x4000u - offset);
+            }
+        };
+        [[gnu::always_inline]] inline void memToSpr(PS2Runtime &runtime, uint8_t *ram, uint32_t madr, uint32_t qwc, uint32_t sadr)
+        {
+            const SprCopy c(runtime, ram, madr, qwc, sadr);
+            std::memcpy(c.spr, c.mem, c.bytes);
         }
-        void copyViaSpr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+        [[gnu::always_inline]] inline void sprToMem(PS2Runtime &runtime, uint8_t *ram, uint32_t madr, uint32_t qwc, uint32_t sadr)
         {
-            // (dst, src, bytes): 16 KB at a time through the scratchpad.
-            uint32_t dst = GPR_U32(ctx, 4), src = GPR_U32(ctx, 5), qwc = GPR_U32(ctx, 6) >> 4;
+            const SprCopy c(runtime, ram, madr, qwc, sadr);
+            std::memcpy(c.mem, c.spr, c.bytes);
+        }
+        // 0x1ad958 (dst, src, bytes): 16 KB at a time through the scratchpad.
+        [[gnu::always_inline]] inline void copyViaSpr(PS2Runtime &runtime, uint8_t *ram, uint32_t dst, uint32_t src, uint32_t bytes)
+        {
+            uint32_t qwc = bytes >> 4;
+            sotc_decomp::g_moveSrc = src, sotc_decomp::g_moveDst = dst, sotc_decomp::g_moveBytes = qwc * 16u; // round SP2: the move's spans
             if (sotc_decomp::g_beforeGuestMove)
                 sotc_decomp::g_beforeGuestMove();
             ++sotc_decomp::g_guestMoveSerial; // the native hooks' memos sample again
             sotc_decomp::g_gcStats.bytes += qwc * 16u; // the garbage pass's budget counts these (decomp_gctick.cpp)
-            uint8_t *spr = runtime->memory().getScratchpad();
+            uint8_t *spr = runtime.memory().getScratchpad();
             // The heap's garbage pass moves blocks down with it (several MB a
             // frame at an area change): one memmove when the chunks come to
             // the same (the destination below the source, or apart), the
             // scratchpad left as the chunks leave it (the last chunk, the one
             // before it past that). The source is read before any write: a
             // chunk's source is never one an earlier chunk's write reached
-            // then. SOTC_SPR_COPY_CHUNKED=1: the chunks (checking).
-            static const bool chunked = ps2_diag::env("SOTC_SPR_COPY_CHUNKED") != nullptr;
+            // then. Otherwise (an overlap from below, or past the RAM's end):
+            // the chunks.
             const uint32_t total = qwc * 16u, srcOff = src & PS2_RAM_MASK, dstOff = dst & PS2_RAM_MASK;
-            if (!chunked && qwc > 0u && qwc < (PS2_RAM_SIZE >> 4) && srcOff + total <= PS2_RAM_SIZE && dstOff + total <= PS2_RAM_SIZE &&
+            if (qwc > 0u && qwc < (PS2_RAM_SIZE >> 4) && srcOff + total <= PS2_RAM_SIZE && dstOff + total <= PS2_RAM_SIZE &&
                 (dstOff <= srcOff || dstOff >= srcOff + total))
             {
                 const uint32_t chunks = (qwc + 0x3FFu) / 0x400u, last = (qwc - (chunks - 1u) * 0x400u) * 16u;
-                const uint8_t *from = rdram + srcOff;
+                const uint8_t *from = ram + srcOff;
                 if (chunks > 1u)
                     std::memcpy(spr + last, from + (chunks - 2u) * 0x4000u + last, 0x4000u - last);
                 std::memcpy(spr, from + (chunks - 1u) * 0x4000u, last);
-                std::memmove(rdram + dstOff, from, total);
+                std::memmove(ram + dstOff, from, total);
                 sotc_decomp::noteGuestMove(srcOff, dstOff, total);
-                t4b_hooks::moved(runtime, srcOff, total); // round T4b: the host object records with a handle in it dropped
+                t4b_hooks::moved(&runtime, srcOff, total); // round T4b: the host object records with a handle in it dropped
                 if (sotc_decomp::g_afterGuestMove) // round P3's check
                     sotc_decomp::g_afterGuestMove(srcOff, dstOff, total);
-                return returnTo(ctx);
+                return;
             }
-            const uint32_t src0 = src & PS2_RAM_MASK, dst0 = dst & PS2_RAM_MASK, total0 = qwc * 16u;
-            t4b_hooks::moved(runtime, src0, total0); // round T4b (the chunked copy)
+            t4b_hooks::moved(&runtime, srcOff, total); // round T4b (the chunked copy)
             while (true)
             {
                 const uint32_t n = std::min(qwc, 0x400u);
-                std::memcpy(spr, getMemPtr(rdram, src), n * 16u);
-                std::memcpy(getMemPtr(rdram, dst), spr, n * 16u);
+                std::memcpy(spr, getMemPtr(ram, src), n * 16u);
+                std::memcpy(getMemPtr(ram, dst), spr, n * 16u);
                 if (qwc <= 0x400u)
                     break;
                 qwc -= 0x400u;
@@ -896,11 +435,20 @@ namespace
                 dst += 0x4000u;
             }
             if (sotc_decomp::g_afterGuestMove) // round P3's check
-                sotc_decomp::g_afterGuestMove(src0, dst0, total0);
-            returnTo(ctx);
+                sotc_decomp::g_afterGuestMove(srcOff, dstOff, total);
         }
+
+        // ---- the display list's kick and the frame-buffer copy
         void dmaSendPath1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
+#if defined(__vita__)
+            // Round RT2: the paths are always idle on the Vita once the last FINISH is joined (the idle test's join), so
+            // the game's own wait never runs; the kick is the frame clock and the FINISH (PS2Memory::displayKick).
+            runtime->memory().displayJoin(PS2Memory::kJoinPoll);
+            runtime->raiseGsInterrupt(rdram);
+            runtime->memory().displayKick();
+            runtime->raiseGsInterrupt(rdram);
+#else
             if (!runtime->memory().hostDrawPathsIdle())
             {
                 g_dmaSendPath1(rdram, ctx, runtime); // the game's own wait
@@ -908,89 +456,95 @@ namespace
             }
             // Completions already pending go to their handlers first, as the
             // game's stores before the kick would have delivered them.
-            runtime->drainCompletedDmacHandlers(rdram);
+            runtime->raiseGsInterrupt(rdram);
             runtime->memory().hostDmaStart(0x10009000u, 0x145u, 0u, 0u, GPR_U32(ctx, 4) & 0x7FFFFFFFu);
-            runtime->drainCompletedDmacHandlers(rdram);
-            returnTo(ctx);
+            runtime->raiseGsInterrupt(rdram);
+#endif
+            ctx->pc = GPR_U32(ctx, 31);
         }
-        void checkDrawFinish(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+
+#if !defined(__vita__)
+        // The draw environment (0x213810): the display and the draw buffers' sizes.
+        constexpr uint32_t kDrawEnv = 0x00213810u;
+        struct DrawEnv
         {
-            put32(rdram, 0x001E10ECu, u32(rdram, 0x001E10ECu) + 1u);
-            SET_GPR_U64(ctx, 2, runtime->memory().hostDrawPathsIdle() ? 1u : 0u);
-            returnTo(ctx);
+            int32_t dispW, dispH, drawW, drawH;
+        };
+        // The GIF packet iosCopyFrameBuffer (0x1c19c0) builds at 0x213710 (32 words, 0x100 bytes): the draw buffer copied
+        // (stretched when the sizes differ) to the display one; the GIFtag, then 15 (value, register) pairs.
+        constexpr uint32_t kCopyPacket = 0x00213710u;
+        int64_t log2Up(int32_t v)
+        {
+            for (int64_t k = 0; k < 11; ++k)
+                if (v <= (1 << k))
+                    return k;
+            return -1;
         }
-        void copyFrameBuffer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+        // The packet's words, built on the host and stored at once.
+        void buildCopyFramePacket(const DrawEnv &e, uint64_t (&q)[32])
         {
-            if (!runtime->memory().hostDrawPathsIdle())
-            {
-                g_copyFrameBuffer(rdram, ctx, runtime);
-                return;
-            }
-            // The packet iosCopyFrameBuffer (0x1c19c0) builds at 0x213710: the
-            // draw buffer copied (stretched when the sizes differ) to the display one.
-            const int32_t dw = static_cast<int32_t>(u32(rdram, 0x00213810u)), dh = static_cast<int32_t>(u32(rdram, 0x00213814u));
-            const int32_t sw = static_cast<int32_t>(u32(rdram, 0x00213818u)), sh = static_cast<int32_t>(u32(rdram, 0x0021381Cu));
-            auto log2Up = [](int32_t v) -> int64_t
-            {
-                for (int64_t k = 0; k < 11; ++k)
-                    if (v <= (1 << k))
-                        return k;
-                return -1;
-            };
+            const int32_t dw = e.dispW, dh = e.dispH, sw = e.drawW, sh = e.drawH;
             const int64_t th = log2Up(sh), tw = log2Up(sw);
             const bool same = dw == sw && dh == sh;
-            put64(rdram, 0x00213710u, 0x100000000000800Full);
-            put64(rdram, 0x00213718u, 0xEu);
-            put64(rdram, 0x00213720u, ((static_cast<uint64_t>(dw >> 6) & 0x3Fu) << 16) | 0x1000000u);
-            put64(rdram, 0x00213728u, 0x4Cu);
-            put64(rdram, 0x00213730u, static_cast<uint64_t>(static_cast<int64_t>(dw * dh >> 11)) | 0x131000000ull);
-            put64(rdram, 0x00213738u, 0x4Eu);
-            put64(rdram, 0x00213740u, 0x30000u);
-            put64(rdram, 0x00213748u, 0x47u);
-            put64(rdram, 0x00213750u, 0u);
-            put64(rdram, 0x00213758u, 8u);
-            put64(rdram, 0x00213760u, (static_cast<uint64_t>(dw - 1) << 16) | (static_cast<uint64_t>(dh - 1) << 48));
-            put64(rdram, 0x00213768u, 0x40u);
-            put64(rdram, 0x00213770u, static_cast<uint64_t>(static_cast<int64_t>((0x800 - dw / 2) * 0x10)) |
-                                          (static_cast<uint64_t>(static_cast<int64_t>((0x800 - dh / 2) * 0x10)) << 32));
-            put64(rdram, 0x00213778u, 0x18u);
-            put64(rdram, 0x00213780u, 1u);
-            put64(rdram, 0x00213788u, 0x3Fu);
-            put64(rdram, 0x00213790u, static_cast<uint64_t>(static_cast<int64_t>((dw * dh >> 6) + (sw * sh >> 6))) | (static_cast<uint64_t>(th) << 30) |
-                                          (static_cast<uint64_t>(sw >> 6) << 14) | 0x100000u | (static_cast<uint64_t>(tw) << 26));
-            put64(rdram, 0x00213798u, 6u);
-            put64(rdram, 0x002137A0u, same ? 0u : 0x60u);
-            put64(rdram, 0x002137A8u, 0x14u);
-            put64(rdram, 0x002137B0u, 0x3F80000080808080ull);
-            put64(rdram, 0x002137B8u, 1u);
-            put64(rdram, 0x002137C0u, 0x116u);
-            put64(rdram, 0x002137C8u, 0u);
             const int32_t hh = dh >> 1, hw = dw >> 1;
             uint64_t a, b;
             if (same)
             {
                 a = static_cast<uint64_t>((0x800 - hw) * 0x10) | (static_cast<uint64_t>((0x800 - hh) * 0x10) << 16);
                 b = static_cast<uint64_t>((hw + 0x800) * 0x10) | (static_cast<uint64_t>((hh + 0x800) * 0x10) << 16);
-                put64(rdram, 0x002137F0u, static_cast<uint64_t>(dw << 4) | (static_cast<uint64_t>(dh << 4) << 16));
-                put64(rdram, 0x002137D0u, 0u);
             }
             else
             {
                 a = static_cast<uint64_t>((0x800 - hw) * 0x10 - 8) | (static_cast<uint64_t>((0x800 - hh) * 0x10 - 8) << 16);
                 b = static_cast<uint64_t>(hw * 0x10 + 0x7FF8) | (static_cast<uint64_t>(hh * 0x10 + 0x7FF8) << 16);
-                put64(rdram, 0x002137F0u, static_cast<uint64_t>(sw * 0x10 - 0x18) | (static_cast<uint64_t>(sh * 0x10 - 0x18) << 16));
-                put64(rdram, 0x002137D0u, 0x80008u);
             }
-            put64(rdram, 0x00213800u, b | 0xFFFFFFFF00000000ull);
-            put64(rdram, 0x002137E0u, a | 0xFFFFFFFF00000000ull);
-            put64(rdram, 0x00213808u, 4u);
-            put64(rdram, 0x002137F8u, 3u);
-            put64(rdram, 0x002137E8u, 4u);
-            put64(rdram, 0x002137D8u, 3u);
-            runtime->drainCompletedDmacHandlers(rdram);
-            runtime->memory().hostDmaStart(0x1000A000u, 0x141u, 0x00213710u, 0x10u, 0u);
-            runtime->drainCompletedDmacHandlers(rdram);
-            returnTo(ctx);
+            const uint64_t words[32] = {
+                0x100000000000800Full, 0xEu, // GIFtag: 15 A+D, EOP
+                ((static_cast<uint64_t>(dw >> 6) & 0x3Fu) << 16) | 0x1000000u, 0x4Cu, // FRAME_1
+                static_cast<uint64_t>(static_cast<int64_t>(dw * dh >> 11)) | 0x131000000ull, 0x4Eu, // ZBUF_1
+                0x30000u, 0x47u, // TEST_1
+                0u, 8u, // CLAMP_1
+                (static_cast<uint64_t>(dw - 1) << 16) | (static_cast<uint64_t>(dh - 1) << 48), 0x40u, // SCISSOR_1
+                static_cast<uint64_t>(static_cast<int64_t>((0x800 - dw / 2) * 0x10)) |
+                    (static_cast<uint64_t>(static_cast<int64_t>((0x800 - dh / 2) * 0x10)) << 32), 0x18u, // XYOFFSET_1
+                1u, 0x3Fu, // TEXFLUSH
+                static_cast<uint64_t>(static_cast<int64_t>((dw * dh >> 6) + (sw * sh >> 6))) | (static_cast<uint64_t>(th) << 30) |
+                    (static_cast<uint64_t>(sw >> 6) << 14) | 0x100000u | (static_cast<uint64_t>(tw) << 26), 6u, // TEX0_1
+                same ? 0u : 0x60u, 0x14u, // TEX1_1
+                0x3F80000080808080ull, 1u, // RGBAQ
+                0x116u, 0u, // PRIM
+                same ? 0u : 0x80008u, 3u, // UV
+                a | 0xFFFFFFFF00000000ull, 4u, // XYZ2
+                same ? static_cast<uint64_t>(dw << 4) | (static_cast<uint64_t>(dh << 4) << 16)
+                     : static_cast<uint64_t>(sw * 0x10 - 0x18) | (static_cast<uint64_t>(sh * 0x10 - 0x18) << 16), 3u, // UV
+                b | 0xFFFFFFFF00000000ull, 4u, // XYZ2
+            };
+            std::memcpy(q, words, sizeof(words));
+        }
+#endif
+        void copyFrameBuffer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+        {
+#if defined(__vita__)
+            // Round RT2: the draw buffer's copy to the display one is the GS's work (a packet the GS ran, nobody else reads
+            // it); the native renderer presents its own picture. What stays is the game's order: the FINISH waiting joined
+            // (the idle test), the GS interrupt raised before and after, as around the packet's kick.
+            runtime->memory().displayJoin(PS2Memory::kJoinPoll);
+            runtime->raiseGsInterrupt(rdram);
+            runtime->raiseGsInterrupt(rdram);
+#else
+            if (!runtime->memory().hostDrawPathsIdle())
+            {
+                g_copyFrameBuffer(rdram, ctx, runtime);
+                return;
+            }
+            uint64_t packet[32];
+            buildCopyFramePacket(load<DrawEnv>(rdram, kDrawEnv), packet);
+            std::memcpy(rdram + kCopyPacket, packet, sizeof(packet)); // the host DMA reads it from guest memory
+            runtime->raiseGsInterrupt(rdram);
+            runtime->memory().hostDmaStart(0x1000A000u, 0x141u, kCopyPacket, 0x10u, 0u);
+            runtime->raiseGsInterrupt(rdram);
+#endif
+            ctx->pc = GPR_U32(ctx, 31);
         }
 
         void install(PS2Runtime &runtime)
@@ -1007,32 +561,27 @@ namespace
             };
             const Hook hooks[] = {
                 {0x001AD460u, initIntrSystem, &g_initIntr},
-                {0x001AD850u, tcountOverflow, nullptr},
+                {0x001AD850u, hostResult<tcountOverflow>, nullptr},
                 {0x00107A08u, delayThread, nullptr},
-                {0x00110670u, startTimerSystemTime, nullptr},
-                {0x00110C78u, timerSystemTime, nullptr},
-                {0x00110CC8u, timerSystemTime, nullptr},
-                {0x001109D0u, timerInterrupt, nullptr},
-                {0x001AD528u, getTCountExtension, nullptr},
-                {0x001AD510u, getTCount, nullptr},
-                {0x001AD628u, resetCpuRapCounter, nullptr},
+                {0x00110670u, hostResult<startTimerSystemTime>, nullptr},
+                {0x00110C78u, hostResult<timerSystemTime>, nullptr},
+                {0x00110CC8u, hostResult<timerSystemTime>, nullptr},
+                {0x001109D0u, hostResult<timerInterrupt>, nullptr},
+                {0x001AD528u, hostResult<getTCountExtension>, nullptr},
+                {0x001AD510u, hostResult<getTCount>, nullptr},
+                {0x001AD628u, hostArgs<resetCpuRapCounter>, nullptr},
                 {0x001AD658u, getCpuRapCount, nullptr},
-                {0x001C35E8u, chkGpDlTransExec, nullptr},
-                {0x001B2A18u, memToSpr, nullptr},
-                {0x001B2A80u, sprToMem, nullptr},
-                {0x001AD958u, copyViaSpr, nullptr},
+                {0x001C35E8u, hostResult<chkGpDlTransExec>, nullptr},
+                {0x001B2A18u, hostArgs<memToSpr>, nullptr},
+                {0x001B2A80u, hostArgs<sprToMem>, nullptr},
+                {0x001AD958u, hostArgs<copyViaSpr>, nullptr},
                 {0x001C2570u, dmaSendPath1, &g_dmaSendPath1},
-                {0x001C2A78u, checkDrawFinish, nullptr},
+                {0x001C2A78u, hostResult<checkDrawFinish>, nullptr},
                 {0x001C19C0u, copyFrameBuffer, &g_copyFrameBuffer},
             };
-            const char *skip = ps2_diag::env("SOTC_SYSTEM_SKIP"); // debugging: "0x1c2570,0x1c2a78" left to the game
             for (const Hook &h : hooks)
             {
                 if (!runtime.hasFunction(h.address))
-                    continue;
-                char tag[16];
-                std::snprintf(tag, sizeof(tag), "0x%x", h.address);
-                if (skip && std::strstr(skip, tag))
                     continue;
                 if (h.original)
                     *h.original = runtime.lookupFunction(h.address);
@@ -1050,10 +599,6 @@ namespace
         {
             g_mallocAlign = runtime.lookupFunction(0x001AFFD8u);
             runtime.registerFunction(0x001AFFD8u, heapHook<0>);
-            g_mallocNoCheck = runtime.lookupFunction(0x001B00F0u);
-            runtime.registerFunction(0x001B00F0u, heapHook<1>);
-            g_free = runtime.lookupFunction(0x001B0328u);
-            runtime.registerFunction(0x001B0328u, heapHook<2>);
         }
         // (Round 107: always, for the Frame rate menu item; Auto passes every
         // release through.)
@@ -1067,31 +612,11 @@ namespace
             g_iosRecvMsg = runtime.lookupFunction(kIosRecvMsg);
             runtime.registerFunction(kIosRecvMsg, iosRecvMsgHook);
         }
-        if (ps2_diag::env("SOTC_DUMP_SPRITE_PACKETS") && runtime.hasFunction(kSpriteDrawSprite))
-        {
-            g_spriteDrawSprite = runtime.lookupFunction(kSpriteDrawSprite);
-            runtime.registerFunction(kSpriteDrawSprite, spriteDrawSpriteHook);
-        }
-        installCallTracing(runtime);
-        installCensus(runtime);
         installSotcNative(runtime);
         sysnative::install(runtime);
         sotc_decomp::install(runtime);
+        world_shapes::watchFiles(runtime); // round WV1
         installSotcNativeLate(runtime);
-        if (ps2_diag::env("SOTC_MODEL_DUMP") && runtime.hasFunction(kModelDisp) && runtime.hasFunction(kGetCameraContext))
-        {
-            g_modelDispOriginal = runtime.lookupFunction(kModelDisp);
-            runtime.registerFunction(kModelDisp, modelDispDumpHook);
-            g_getCameraOriginal = runtime.lookupFunction(kGetCameraContext);
-            runtime.registerFunction(kGetCameraContext, getCameraContextHook);
-            if (runtime.hasFunction(kMeshDispInstance) && runtime.hasFunction(kMeshDisp))
-            {
-                g_meshDispInstanceOriginal = runtime.lookupFunction(kMeshDispInstance);
-                runtime.registerFunction(kMeshDispInstance, meshDumpHook<&g_meshDispInstanceOriginal, 'i'>);
-                g_meshDispOriginal = runtime.lookupFunction(kMeshDisp);
-                runtime.registerFunction(kMeshDisp, meshDumpHook<&g_meshDispOriginal, 'm'>);
-            }
-        }
         if (runtime.hasFunction(kGamecoreEntry))
         {
             g_gamecoreEntry = runtime.lookupFunction(kGamecoreEntry);
@@ -1125,44 +650,39 @@ PS2_REGISTER_GAME_OVERRIDE("Shadow of the Colossus (USA)", "SCUS_974.72", 0u, 0u
 // the box's +0 still 0 and returns, as after a real poll. A frame in which the
 // idle thread did poll is left alone, so a run with idle time (the Mac at
 // 30 / 60 fps) is not changed. Only while the kernel semaphore at
-// 0x1e0be8 is free (nothing is inside a message call). SOTC_IDLE_TURN=0:
-// off; the [idle-turn] lines count it.
+// 0x1e0be8 is free (nothing is inside a message call). The [idle-turn] lines
+// count it. (Round NB52 fork B: always on; SOTC_IDLE_TURN=0 deleted.)
 void sotc_decomp::idleTurn(uint8_t *rdram, PS2Runtime *runtime)
 {
-    static const bool on = []
-    {
-        const char *v = std::getenv("SOTC_IDLE_TURN");
-        return !(v && std::atoi(v) == 0);
-    }();
     static uint64_t lastPolls = 0;
     const uint64_t polls = g_idlePolls;
     const bool polled = polls != lastPolls;
     lastPolls = polls;
-    if (!on || polled || !g_iosRecvMsg)
+    if (polled || !g_iosRecvMsg)
         return;
-    auto word = [rdram](uint32_t a) { uint32_t v; std::memcpy(&v, rdram + (a & 0x1FFFFFCu), 4); return v; };
-    if (word(kIdleQueue) != 0u || word(kIdleQueue + 0x18u) == 0u || word(kIdleQueue + 0x14u) != 0u)
+    const uint32_t senders = load<uint32_t>(rdram, kIdleQueue + offsetof(IosMsgBox, senders));
+    if (load<uint32_t>(rdram, kIdleQueue + offsetof(IosMsgBox, buffer)) != 0u || senders == 0u ||
+        load<uint32_t>(rdram, kIdleQueue + offsetof(IosMsgBox, receiving)) != 0u)
         return; // a buffer (not the idle queue's shape), no sender, or a receive in progress
     // The kernel's message semaphore (WaitSema'd by iosSendMsg / iosRecvMsg): free.
-    const int sema = static_cast<int>(word(0x1E0BE8u));
+    constexpr uint32_t kMsgSema = 0x001E0BE8u;
     EeScheduler &scheduler = runtime->eeScheduler();
-    const EeSemaphore *kernelSema = scheduler.semaphore(sema);
+    const EeSemaphore *kernelSema = scheduler.semaphore(load<int32_t>(rdram, kMsgSema));
     if (!kernelSema || kernelSema->count <= 0)
         return;
-    uint32_t sender = word(kIdleQueue + 0x18u);
-    std::memset(rdram + kIdleQueue + 0x18u, 0, 4);
+    const uint32_t cleared = 0u;
+    std::memcpy(rdram + kIdleQueue + offsetof(IosMsgBox, senders), &cleared, 4);
     static uint64_t turns = 0, woken = 0;
     ++turns;
-    for (int guard = 0; sender && sender < 0x2000000u && guard < 64; ++guard)
+    uint32_t sender = senders;
+    for (int guard = 0; sender && sender < 0x2000000u - sizeof(IosThread) && guard < 64; ++guard)
     {
-        const uint32_t next = word(sender + 0x28u);
-        const int id = static_cast<int>(word(sender + 4u));
-        if (scheduler.wakeupThread(id, false) >= 0)
+        const IosThread thread = load<IosThread>(rdram, sender);
+        if (scheduler.wakeupThread(thread.id, false) >= 0)
             ++woken;
-        sender = next;
+        sender = thread.nextSender;
     }
     if (turns <= 4u || turns % 100u == 0u)
         std::fprintf(stderr, "[idle-turn] %llu: the idle thread had no turn this frame; its poll woke %llu waiting senders so far\n",
                      (unsigned long long)turns, (unsigned long long)woken);
 }
-

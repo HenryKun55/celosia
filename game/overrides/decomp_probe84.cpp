@@ -19,8 +19,14 @@
 //   decomp_collision.cpp (seg80's memo, its Path84 bound).
 //
 // SOTC_PROBE84_LOG=1: a [probe84] line every 600 frames.
+//
+// The search itself (every other caller, the memo's misses): water_exact.h
+// (round NB51: host C++ on the probe's record, the group walk on isys_core.h;
+// round NB16's MIPS-shaped body before it); its recompiled code and lifted
+// copy are gone (docs/nb16_removed.txt).
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
+#include "water_exact.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -72,15 +78,8 @@ namespace probe84
 
     inline bool plain(uint32_t a, uint32_t n) { return a >= 0x00100000u && a + n <= 0x02000000u; }
 
-    void runGame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        // as callGuest runs a callee: the recompiled code in place of the table's entry (this native)
-        const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
-        ctx->pc = kWaterAround;
-        sotc_decomp::recompiled(kWaterAround)(rdram, ctx, runtime);
-        if (ctx->pc != ra || GPR_U32(ctx, 29) != sp)
-            sotc_decomp::finishGuestCall(rdram, ctx, runtime, ra, sp);
-    }
+    // The function itself: water_exact.h (round NB51; tools/nb51_water_check.py against the generated function).
+    void runGame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { water_exact::run(rdram, ctx, runtime); }
 
     void log()
     {

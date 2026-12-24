@@ -1,0 +1,265 @@
+// Round NB42 (docs/decomp_nb42.md): round 82's bone passes for the Vita's A9 (namespace pose82, the API other files call) as
+// host C++ on the game's records. It replaces decomp_pose82.cpp (round 82, D11's two compare forms, the SOTC_POSE82_LOG
+// measurement: deleted).
+//
+//   motionMatrix (GetMotionMatrix's pose, motion_matrix.cpp calls it): a0 the bone matrices out (0x40 a bone), a1 the bone
+//     quaternions out (0x10 a bone; 0: not here), a2 the skeleton (+8 its bones), a3 the local rotations (normalised in
+//     place), t0 the root's position, t1 the scale. Bone i's matrix is its parent's x translate(offset x scale) x
+//     rotate(local), its quaternion the parent's turned by the local one (the root's parent: the unit matrix moved to t0,
+//     the quaternion at the lui / lw pair 0x10b1d64 / 0x10b1d78). One loop over the bones with an explicit host stack,
+//     plain NEON (pose82_math.h). Left as the original leaves them: the quaternion stack's top entry (the root quaternion),
+//     vf1..vf4 (the unit matrix moved to t0), v0 -1 when the root has no sibling. False (the caller's own pose): pose82
+//     off, the motion switch off, no quaternions, the quaternion stack's top outside 0..0x3f, a skeleton deeper than 96 or
+//     wider than 512 bones, a range outside main RAM or unaligned.
+//   (boneProducts, ExecCharaGeometry's skinning matrices: deleted in round NB50, its only caller decomp_charageo.cpp is gone;
+//     x1_charageo.cpp has its own.)
+//   clothMesh (manager_sub_01137F78's two loops, cloth_mesh / decomp_cloth calls it): each grid point's normal (row step x
+//     column step, w 0) into its row's normals, then the position and the unit normal into the mesh's vertices (+0xb0 /
+//     +0xc0); vf7 and Q as the loop leaves them. False: fewer than 2 or more than 256 rows or columns, a range outside main
+//     RAM, a mesh of another type than 0x23.
+// The math is decomp_pose82.cpp's (the same intrinsics in the same order: the same bits). D11's integer compare of the
+// normal's length (a9cmp::gtPosConst) gave the same mask as vcgt for every length, so only vcgt is left.
+// Round NB49: layout (UpdateLayoutClassGeometry's passes) deleted: layout_geometry.cpp's core() is the same test and passes
+// and runs first, so layout only ran when core() had declined (and then declined too); core() now also takes the D1-off case.
+// Proof: tools/nb42_pose_check.py (decomp_pose82.cpp at nb41 against this).
+#include "host_kit.h"
+#include "sotc_pf141.h"
+#include "pose82_math.h"
+
+#include <arm_neon.h>
+#include <cstddef>
+
+namespace pose82
+{
+    using host_kit::Block;
+
+    constexpr uint32_t kQuatTop = 0x001E0F60u, kQuatStack = 0x00202AC0u;
+    constexpr uint32_t kRootQuatHi = 0x010B1D64u, kRootQuatLo = kRootQuatHi + 0x14u; // GetMotionMatrix's lui / lw pair
+    constexpr uint32_t kMaxBones = 512u, kMaxDepth = 96u, kNone = 0xFFFFFFFFu;
+
+    // A skeleton's bone (0x40 bytes).
+    struct Bone
+    {
+        float unk0[4];
+        float offset[4]; // +0x10: from the parent
+        float unk20[4];
+        uint32_t child, sibling; // +0x30 / +0x34: kNone for none
+        uint32_t unk38[2];
+    };
+    static_assert(sizeof(Bone) == 0x40 && offsetof(Bone, offset) == 0x10 && offsetof(Bone, child) == 0x30);
+
+    // A whole range inside main RAM and 16-byte aligned (the loops then use host pointers).
+    inline bool inRam(uint32_t a, uint32_t bytes) { return (a & 0xFu) == 0u && a >= 0x1000u && a + bytes <= 0x02000000u && a + bytes > a; }
+    inline float32x4_t ldq(const Block &g, uint32_t a) { return vld1q_f32(g.p<const float>(a & ~0xFu)); }
+    inline void stq(const Block &g, uint32_t a, float32x4_t v) { vst1q_f32(g.p<float>(a & ~0xFu), v); }
+
+    // The skeleton's depth-first order (child first, then the siblings), the bones' count and the largest index. False: a
+    // skeleton the loop does not handle.
+    bool topology(const Block &g, uint32_t bones, uint32_t &maxIndex, uint32_t &n)
+    {
+        maxIndex = 0;
+        n = 0;
+        uint32_t stack[kMaxDepth];
+        uint32_t depth = 0, cur = 0;
+        for (;;)
+        {
+            if (cur >= kMaxBones || ++n > kMaxBones)
+                return false;
+            maxIndex = cur > maxIndex ? cur : maxIndex;
+            const uint32_t at = bones + cur * sizeof(Bone); // (the range is checked after the walk)
+            const uint32_t child = g.word(at + offsetof(Bone, child)), sibling = g.word(at + offsetof(Bone, sibling));
+            if (child != kNone)
+            {
+                if (depth >= kMaxDepth)
+                    return false;
+                stack[depth++] = sibling;
+                cur = child;
+                continue;
+            }
+            if (sibling != kNone)
+            {
+                cur = sibling;
+                continue;
+            }
+            for (cur = kNone; depth > 0;)
+                if ((cur = stack[--depth]) != kNone)
+                    break;
+            if (cur == kNone)
+                return true;
+        }
+    }
+
+    struct Frame
+    {
+        M4 m;
+        float32x4_t q;
+        uint32_t sibling;
+    };
+
+    // The pose into guest RAM. The bone count, or -1 (nothing written).
+    int pose(const Block &g, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ)
+    {
+        const uint32_t bonesAt = g.word(skel + 8u);
+        if (!inRam(bonesAt, sizeof(Bone)) || !inRam(scaleAt & ~0xFu, 16u) || !inRam(pos & ~0xFu, 16u))
+            return -1;
+        uint32_t maxIndex = 0, n = 0;
+        if (!topology(g, bonesAt, maxIndex, n))
+            return -1;
+        const uint32_t count = maxIndex + 1u;
+        if (!inRam(bonesAt, count * 0x40u) || !inRam(mats, count * 0x40u) || !inRam(quats, count * 0x10u) || !inRam(locals, count * 0x10u))
+            return -1;
+
+        const Bone *const bones = g.p<const Bone>(bonesAt);
+        const float32x4_t scale = vsetq_lane_f32(0.0f, ldq(g, scaleAt), 3);
+        M4 p;
+        p.c[0] = vsetq_lane_f32(1.0f, vdupq_n_f32(0.0f), 0);
+        p.c[1] = vsetq_lane_f32(1.0f, vdupq_n_f32(0.0f), 1);
+        p.c[2] = vsetq_lane_f32(1.0f, vdupq_n_f32(0.0f), 2);
+        p.c[3] = vsetq_lane_f32(1.0f, ldq(g, pos), 3);
+        float32x4_t pq = rootQ;
+
+        Frame stack[kMaxDepth];
+        uint32_t depth = 0, cur = 0;
+        float *const outM = g.p<float>(mats), *const outQ = g.p<float>(quats), *const local = g.p<float>(locals);
+        for (;;)
+        {
+            const Bone &b = bones[cur];
+            const float32x4_t off = vmulq_f32(vld1q_f32(b.offset), scale);
+            const float32x4_t loc = normalize(vld1q_f32(local + cur * 4u));
+            const M4 m = boneMatrix(p, loc, off);
+            const float32x4_t q = qmul(pq, loc);
+            const float32x4_t qn = normalize(q);
+            float *const dm = outM + cur * 16u;
+            vst1q_f32(dm, m.c[0]);
+            vst1q_f32(dm + 4, m.c[1]);
+            vst1q_f32(dm + 8, m.c[2]);
+            vst1q_f32(dm + 12, m.c[3]);
+            vst1q_f32(outQ + cur * 4u, qn);
+            vst1q_f32(local + cur * 4u, loc);
+            uint32_t link[2]; // (read after the stores: a bone may share its lines with the outputs)
+            std::memcpy(link, &b.child, 8);
+            if (link[0] != kNone)
+            {
+                stack[depth++] = Frame{p, pq, link[1]};
+                p = m;
+                pq = q;
+                cur = link[0];
+                continue;
+            }
+            if (link[1] != kNone)
+            {
+                cur = link[1];
+                continue;
+            }
+            bool more = false;
+            while (depth > 0)
+            {
+                const Frame &f = stack[--depth];
+                if (f.sibling != kNone)
+                {
+                    p = f.m;
+                    pq = f.q;
+                    cur = f.sibling;
+                    more = true;
+                    break;
+                }
+            }
+            if (!more)
+                return static_cast<int>(n);
+        }
+    }
+
+    bool motionMatrix(uint8_t *block, R5900Context *c, PS2Runtime *rt)
+    {
+        const host_kit::Thread t{block, c, rt};
+        const Block g{block};
+        if (t.get(5) == 0u || !sotc_decomp::motionOn() || !sotc_decomp::switchOn(sotc_decomp::kPose82))
+            return false;
+        const int32_t top = static_cast<int32_t>(g.word(kQuatTop));
+        if (top < 0 || top >= 0x40)
+            return false;
+        const uint32_t skel = t.get32(6), pos = t.get32(8);
+        const float32x4_t rq = ldq(g, t.linked(kRootQuatHi, kRootQuatLo));
+        if (pose(g, t.get32(4), t.get32(5), skel, t.get32(7), pos, t.get32(9), rq) < 0)
+            return false;
+        stq(g, kQuatStack + (static_cast<uint32_t>(top) << 4), rq);
+        t.vf(1) = (__m128)vsetq_lane_f32(1.0f, vdupq_n_f32(0.0f), 0);
+        t.vf(2) = (__m128)vsetq_lane_f32(1.0f, vdupq_n_f32(0.0f), 1);
+        t.vf(3) = (__m128)vsetq_lane_f32(1.0f, vdupq_n_f32(0.0f), 2);
+        t.vf(4) = (__m128)vsetq_lane_f32(1.0f, ldq(g, pos), 3);
+        if (g.word(g.word(skel + 8u) + offsetof(Bone, sibling)) == kNone)
+            t.set(2, kNone);
+        sotc_decomp::returnTo(c);
+        return true;
+    }
+    // ---- manager_sub_01137F78's two loops ----
+    struct ClothRow // 0x18 bytes
+    {
+        uint32_t unk0[3];
+        uint32_t normals;   // +0xc: float[4] a column
+        uint32_t positions; // +0x10: float[4] a column
+        uint32_t unk14;
+    };
+    static_assert(sizeof(ClothRow) == 0x18 && offsetof(ClothRow, normals) == 0xC);
+
+    bool clothMesh(uint8_t *block, R5900Context *c, uint32_t o, uint32_t grid, uint32_t rows0, int32_t rows)
+    {
+        const Block g{block};
+        const int32_t cols = static_cast<int32_t>(g.word(grid + 8u));
+        if (rows < 2 || cols < 2 || rows > 256 || cols > 256 || !inRam(rows0 & ~0xFu, static_cast<uint32_t>(rows) * 0x18u + 0x20u))
+            return false;
+        const uint32_t mesh = g.word(o + 0x24u);
+        if (mesh >= 0x01FFFF00u || g.byte(mesh + 8u) != 0x23u)
+            return false;
+        const uint32_t m = mesh + 0x20u;
+        const uint32_t base = g.word(m + 4u * g.word(m + 0x10u)), stride = g.word(m + 0xCu) * 0x40u + 0x10u;
+        const uint32_t span = static_cast<uint32_t>(rows - 1) * stride + static_cast<uint32_t>(cols) * 0x40u + 0xD0u;
+        if (!inRam(base & ~0xFu, span) || (base & 0xFu) != 0u || (stride & 0xFu) != 0u)
+            return false;
+        pf141::note(g.p<uint8_t>(base), span);
+        const float *pos[256];
+        float *nrm[256];
+        const uint32_t colBytes = static_cast<uint32_t>(cols) * 16u;
+        for (int32_t r = 0; r < rows; ++r)
+        {
+            const ClothRow &row = *g.p<const ClothRow>(rows0 + static_cast<uint32_t>(r) * sizeof(ClothRow));
+            if (!inRam(row.positions, colBytes) || !inRam(row.normals, colBytes))
+                return false;
+            pos[r] = g.p<const float>(row.positions);
+            nrm[r] = g.p<float>(row.normals);
+        }
+        for (int32_t r = 0; r < rows; ++r)
+            for (int32_t k = 0; k < cols; ++k)
+            {
+                const float32x4_t p = vld1q_f32(pos[r] + 4 * k);
+                const float32x4_t a = r == 0 ? vsubq_f32(vld1q_f32(pos[1] + 4 * k), p) : vsubq_f32(p, vld1q_f32(pos[r - 1] + 4 * k));
+                const float32x4_t b = k == 0 ? vsubq_f32(vld1q_f32(pos[r] + 4), p) : vsubq_f32(p, vld1q_f32(pos[r] + 4 * (k - 1)));
+                const float32x4_t x = vmlsq_f32(vmulq_f32(yzx3(a), zxy3(b)), zxy3(a), yzx3(b));
+                vst1q_f32(nrm[r] + 4 * k, withW(x, vdup_n_f32(0.0f)));
+            }
+        float32x4_t sq = vdupq_n_f32(0.0f);
+        float32x2_t rq = vdup_n_f32(0.0f);
+        for (int32_t r = 0; r < rows; ++r)
+        {
+            float *v = g.p<float>(base + static_cast<uint32_t>(r) * stride);
+            for (int32_t k = 0; k < cols; ++k, v += 16)
+            {
+                vst1q_f32(v + 0x2C, vld1q_f32(pos[r] + 4 * k)); // +0xb0
+                const float32x4_t n = vld1q_f32(nrm[r] + 4 * k);
+                sq = vmulq_f32(n, n);
+                const float32x2_t sl = vget_low_f32(sq);
+                const float32x2_t len2 = vadd_f32(vpadd_f32(sl, sl), vdup_lane_f32(vget_high_f32(sq), 0));
+                float32x2_t q = vrsqrte_f32(len2);
+                q = vmul_f32(q, vrsqrts_f32(vmul_f32(len2, q), q));
+                q = vmul_f32(q, vrsqrts_f32(vmul_f32(len2, q), q));
+                q = vbsl_f32(vcgt_f32(len2, vdup_n_f32(1e-30f)), q, vdup_n_f32(0.0f));
+                rq = q;
+                sq = withW(sq, len2);
+                vst1q_f32(v + 0x30, withW(vmulq_lane_f32(n, q, 0), vdup_n_f32(0.0f))); // +0xc0
+            }
+        }
+        c->vu0_vf[7] = (__m128)sq;
+        c->vu0_q = vget_lane_f32(rq, 0);
+        return true;
+    }
+}

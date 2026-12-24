@@ -20,6 +20,7 @@
 #include <cstring>
 #include <cmath>
 #include <tuple>
+#include <unordered_map>
 #include <functional>
 #include <iostream>
 #include <chrono>
@@ -32,6 +33,7 @@
 #endif
 #include "runtime/ps2_resume.h"
 #include "runtime/ps2_hang.h"
+#include "runtime/flight.h"
 #include <thread>
 #include <unordered_set>
 #if defined(__vita__)
@@ -83,14 +85,7 @@ namespace native_renderer
         // stalled ~80 ms on them at a camera cut, throttled).
         d.asyncBuilds = true;
         d.hookWorker = true;
-        d.holdIncomplete = true;
         d.warmShaders = true;
-        // Round 36: the picture at most every other refresh (round 62: a menu
-        // item on the Vita again, "30 fps cap"; round 64: off by default, as
-        // the user asked; a saved value honoured, SOTC_CAP30 over it). On, a
-        // frame that takes a little over 33 ms is shown at 30 / 20 steadily
-        // instead of alternating 60 / 30 / 20 shows.
-        d.frameCap30 = false;
         // Round 37 had the body shadows off by default here until measured;
         // round 38 turns them on (Tuning::bodyShadows' default, a menu item).
         // Round 36: the particle sacrifice on by default (half the emitters'
@@ -189,31 +184,23 @@ namespace native_renderer
             d.audioLog = static_cast<float>(std::clamp(ps2x::iop::audio_stats::levelFromEnv(), 0, 2));
             if (on("SOTC_BLOOM_SAMEFRAME"))
                 d.bloomSameFrame = std::atoi(std::getenv("SOTC_BLOOM_SAMEFRAME")) != 0;
-            if (on("SOTC_HOLD_FRAMES"))
-                d.holdFrames = static_cast<float>(std::clamp(std::atoi(std::getenv("SOTC_HOLD_FRAMES")), 0, 8));
             d.subsysProf = on("SOTC_SUBSYS_PROF") && std::atoi(ps2_diag::env("SOTC_SUBSYS_PROF")) != 0;
             d.fastHooks = !on("SOTC_NATIVE_SLOWHOOKS");
             if (on("SOTC_PACKET_QUICK"))
                 d.packetQuickCheck = std::atoi(std::getenv("SOTC_PACKET_QUICK")) != 0;
             if (on("SOTC_GPU_SKIN"))
                 d.gpuSkinning = std::atoi(std::getenv("SOTC_GPU_SKIN")) != 0;
-            if (on("SOTC_CAP30"))
-                d.frameCap30 = std::atoi(ps2_diag::env("SOTC_CAP30")) != 0;
-            if (on("SOTC_CAP20")) // round 107: Frame rate, Steady 20 (1) or Auto (0)
-                d.frameRate = std::atoi(ps2_diag::env("SOTC_CAP20")) != 0 ? 1.0f : 0.0f;
             if (on("SOTC_RENDER_THREAD"))
                 d.renderThread = std::atoi(std::getenv("SOTC_RENDER_THREAD")) != 0;
             if (on("SOTC_GL_WARM"))
                 d.warmShaders = std::atoi(std::getenv("SOTC_GL_WARM")) != 0;
-            if (on("SOTC_HOLD_INCOMPLETE"))
-                d.holdIncomplete = std::atoi(std::getenv("SOTC_HOLD_INCOMPLETE")) != 0;
             if (on("SOTC_ASYNC_BUILDS"))
                 d.asyncBuilds = std::atoi(std::getenv("SOTC_ASYNC_BUILDS")) != 0;
             if (on("SOTC_HOOK_ASYNC"))
                 d.hookWorker = std::atoi(std::getenv("SOTC_HOOK_ASYNC")) != 0;
             if (on("SOTC_EE_TRUST"))
                 d.trustFinite = std::atoi(std::getenv("SOTC_EE_TRUST")) != 0;
-            for (const auto &[name, flag] : {std::pair<const char *, bool Tuning::*>{"SOTC_GL_POOLS", &Tuning::glMeshPools}, {"SOTC_GL_MERGE", &Tuning::glMergeDraws},
+            for (const auto &[name, flag] : {std::pair<const char *, bool Tuning::*>{"SOTC_GL_MERGE", &Tuning::glMergeDraws},
                                              {"SOTC_GL_LEAN", &Tuning::glLeanPrograms}, {"SOTC_GL_NODISCARD", &Tuning::glNoDiscard},
                                          {"SOTC_GL_DEPTH_KEEP", &Tuning::glDepthKeep}, {"SOTC_GL_FEW_COPIES", &Tuning::glFewCopies}, {"SOTC_GL_VOLUME_PROG", &Tuning::glVolumeProgram},
                                          {"SOTC_GL_AT_MERGE", &Tuning::alphaTestMerge}, {"SOTC_SHADOW_INDEXED", &Tuning::shadowIndexed},
@@ -225,7 +212,7 @@ namespace native_renderer
                                          {"SOTC_GL_PRESENT86", &Tuning::glPresent86},
                                          {"SOTC_GL_VOL87", &Tuning::glVol87},
                                          {"SOTC_GL_BGSMALL87", &Tuning::glBgSmall87}, {"SOTC_GL_OPAQUE88", &Tuning::glOpaque88}, {"SOTC_GL_MIRROR88", &Tuning::glMirror88},
-                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_CD_AHEAD100", &Tuning::cdAhead100}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}})
+                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}, {"SOTC_GP1", &Tuning::gp1Particles}, {"SOTC_GP2", &Tuning::gp2HalfParticles}, {"SOTC_GX1_AT", &Tuning::gx1At}, {"SOTC_GX1_EMPTY", &Tuning::gx1Empty}, {"SOTC_GX1_DEPTH", &Tuning::gx1Depth}, {"SOTC_GX2_LAST", &Tuning::gx2Last}, {"SOTC_GX2_STORE", &Tuning::gx2Store}, {"SOTC_GX2_BG", &Tuning::gx2Bg}, {"SOTC_GX2_NOFOG", &Tuning::gx2NoFog}, {"SOTC_GX2_SOFT", &Tuning::gx2Soft}, {"SOTC_GX3_FUR", &Tuning::gx3Fur}, {"SOTC_GX3_BLOOM", &Tuning::gx3Bloom}, {"SOTC_GX3_BLUR", &Tuning::gx3Blur}})
                 if (on(name))
                     d.*flag = std::atoi(ps2_diag::env(name)) != 0;
             if (on("SOTC_GL_REDRAW"))
@@ -292,17 +279,13 @@ namespace native_renderer
                                          {"SOTC_SAC_FX", &Tuning::sacFxHalf}, {"SOTC_SAC_DRAWDIST", &Tuning::sacDrawDist}})
             if (t.*flag != d.*flag)
                 add(std::string(name) + "=" + (t.*flag ? "1" : "0"));
-        if (t.frameCap30 != d.frameCap30)
-            add(std::string("SOTC_CAP30=") + (t.frameCap30 ? "1" : "0"));
-        if (t.frameRate != d.frameRate)
-            add(std::string("SOTC_CAP20=") + (t.frameRate >= 0.5f ? "1" : "0"));
         if (t.midFrameRedraw != d.midFrameRedraw)
             add("SOTC_GL_REDRAW=" + number(t.midFrameRedraw));
         if (t.renderThread != d.renderThread)
             add(std::string("SOTC_RENDER_THREAD=") + (t.renderThread ? "1" : "0"));
         if (t.warmShaders != d.warmShaders)
             add(std::string("SOTC_GL_WARM=") + (t.warmShaders ? "1" : "0"));
-        for (const auto &[name, flag] : {std::pair<const char *, bool Tuning::*>{"SOTC_GL_POOLS", &Tuning::glMeshPools}, {"SOTC_GL_MERGE", &Tuning::glMergeDraws},
+        for (const auto &[name, flag] : {std::pair<const char *, bool Tuning::*>{"SOTC_GL_MERGE", &Tuning::glMergeDraws},
                                          {"SOTC_GL_LEAN", &Tuning::glLeanPrograms}, {"SOTC_GL_NODISCARD", &Tuning::glNoDiscard},
                                          {"SOTC_GL_DEPTH_KEEP", &Tuning::glDepthKeep}, {"SOTC_GL_FEW_COPIES", &Tuning::glFewCopies}, {"SOTC_GL_VOLUME_PROG", &Tuning::glVolumeProgram},
                                          {"SOTC_GL_AT_MERGE", &Tuning::alphaTestMerge}, {"SOTC_SHADOW_INDEXED", &Tuning::shadowIndexed},
@@ -314,11 +297,9 @@ namespace native_renderer
                                          {"SOTC_GL_PRESENT86", &Tuning::glPresent86},
                                          {"SOTC_GL_VOL87", &Tuning::glVol87},
                                          {"SOTC_GL_BGSMALL87", &Tuning::glBgSmall87}, {"SOTC_GL_OPAQUE88", &Tuning::glOpaque88}, {"SOTC_GL_MIRROR88", &Tuning::glMirror88},
-                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_CD_AHEAD100", &Tuning::cdAhead100}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}})
+                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}, {"SOTC_GP1", &Tuning::gp1Particles}, {"SOTC_GP2", &Tuning::gp2HalfParticles}, {"SOTC_GX1_AT", &Tuning::gx1At}, {"SOTC_GX1_EMPTY", &Tuning::gx1Empty}, {"SOTC_GX1_DEPTH", &Tuning::gx1Depth}, {"SOTC_GX2_LAST", &Tuning::gx2Last}, {"SOTC_GX2_STORE", &Tuning::gx2Store}, {"SOTC_GX2_BG", &Tuning::gx2Bg}, {"SOTC_GX2_NOFOG", &Tuning::gx2NoFog}, {"SOTC_GX2_SOFT", &Tuning::gx2Soft}, {"SOTC_GX3_FUR", &Tuning::gx3Fur}, {"SOTC_GX3_BLOOM", &Tuning::gx3Bloom}, {"SOTC_GX3_BLUR", &Tuning::gx3Blur}})
             if (t.*flag != d.*flag)
                 add(std::string(name) + "=" + (t.*flag ? "1" : "0"));
-        if (t.holdIncomplete != d.holdIncomplete)
-            add(std::string("SOTC_HOLD_INCOMPLETE=") + (t.holdIncomplete ? "1" : "0"));
         if (t.asyncBuilds != d.asyncBuilds)
             add(std::string("SOTC_ASYNC_BUILDS=") + (t.asyncBuilds ? "1" : "0"));
         if (t.hookWorker != d.hookWorker)
@@ -337,8 +318,6 @@ namespace native_renderer
             add("SOTC_GLOW_VITA=" + number(t.glowVita));
         if (t.bloomSameFrame != d.bloomSameFrame)
             add(std::string("SOTC_BLOOM_SAMEFRAME=") + (t.bloomSameFrame ? "1" : "0"));
-        if (t.holdFrames != d.holdFrames)
-            add("SOTC_HOLD_FRAMES=" + number(t.holdFrames));
         if (t.subsysProf)
             add("SOTC_SUBSYS_PROF=1");
         if (!t.fastHooks)
@@ -456,28 +435,8 @@ namespace native_renderer
             {"heat_haze", "Heat haze", "Distorção de calor", "The shimmering air the screen copy makes (behind the bird colossus, some fights). The underwater ripple stays.",
              "O ar tremulando feito com a cópia da tela (atrás do colosso pássaro, algumas lutas). A ondulação embaixo d'água continua.",
              &Tuning::heatHaze, nullptr, 0, 1, 1, "SOTC_NATIVE_NOHAZE"},
-            // (Round 62: a menu item on the Vita again, as the user asked; round
-            // 64: off by default (the user's choice), a saved value honoured,
-            // SOTC_CAP30 over both. On, it caps only the heavy frames: above 150
-            // draws, never loading / black ones.)
-            // Round 107: Auto (the default, as before) or Steady 20: the
-            // picture changes every third refresh exactly, the game's own
-            // time step 50 ms to match (speed, animation and sound as in
-            // Auto). SOTC_CAP20=0/1 over the saved value.
-            {"frame_rate", "Frame rate", "Taxa de quadros",
-             "Auto: each picture is shown as soon as it is ready (the frame rate moves between about 15 and 30, so motion can look uneven). "
-             "Steady 20: in the game's scenes every picture stays on screen for exactly three refreshes (20 fps) and the game moves the world by the same "
-             "step each time, so motion is even; game speed, animation and sound are the same. A picture that is late shows at the next refresh "
-             "and the even rhythm goes on from there. Loading screens and menus are not held. Over the 30 fps cap when both are on.",
-             "Auto: cada imagem aparece assim que fica pronta (a taxa varia entre uns 15 e 30, então o movimento pode parecer irregular). "
-             "20 estável: nas cenas do jogo cada imagem fica na tela exatamente três atualizações (20 fps) e o jogo avança o mundo no mesmo passo "
-             "a cada vez, então o movimento fica uniforme; velocidade do jogo, animação e som não mudam. Uma imagem atrasada aparece na atualização "
-             "seguinte e o ritmo uniforme continua dali. Telas de carregamento e menus não são segurados. Vale sobre o limite de 30 fps quando os dois estão ligados.",
-             nullptr, &Tuning::frameRate, 0.0f, 1.0f, 1.0f, "SOTC_CAP20"},
-            {"cap30", "30 fps cap", "Limite 30 fps",
-             "The picture changes at most every other screen refresh in heavy scenes: steady 30 fps instead of a mix of 30 and 60 (or 20 and 30). Off: shown as soon as it is ready.",
-             "A imagem muda no máximo a cada duas atualizações da tela nas cenas pesadas: 30 fps estáveis em vez de uma mistura de 30 e 60 (ou 20 e 30). Desligado: mostrada assim que fica pronta.",
-             &Tuning::frameCap30, nullptr, 0, 1, 1, "SOTC_CAP30"},
+            // (Round IN1: the Frame rate items are gone, "Steady 20" (frame_rate, SOTC_CAP20) and the 30 fps cap (cap30,
+            // SOTC_CAP30), as the user asked: no cap of any kind. A settings.cfg that still holds them loads without them.)
         };
         // Round 65: the performance cuts, in the Quality group (the Vita's
         // Select x2 menu), each off by default and saved; the last row turns
@@ -526,6 +485,65 @@ namespace native_renderer
                 if (n == 0)
                     return std::string(pt ? "Desligado (X: ligar)" : "Off (X: turn on)");
                 return std::string(pt ? "Parcial, " : "Partly, ") + std::to_string(n) + (pt ? " de 4 (X: ligar)" : " of 4 (X: turn on)");
+            };
+            v.push_back(item);
+        }
+        // Round GX3 (docs/decomp_gx3.md): the GPU cuts that change the picture a little, for the colossus fights on the
+        // Vita (the Graphics page's last group, in no preset, all off by default and saved); the last row turns them on
+        // or off together with the resolution at 0.75x.
+        v.push_back({"gx3_fur", "Lighter fur", "Pelo mais leve",
+                     "GPU (the colossus fights): the colossi's fur is drawn as many stacked layers; every other layer is left out and the "
+                     "one after each gap is drawn more opaque, so the coat keeps its thickness and colour with fewer layers (the hair looks a "
+                     "little coarser up close). Off: every layer, as on the PS2.",
+                     "GPU (as lutas com colossos): o pelo dos colossos é desenhado em muitas camadas empilhadas; uma camada sim, outra não "
+                     "fica de fora e a camada depois de cada falha é desenhada mais opaca, então a pelagem mantém a espessura e a cor com menos "
+                     "camadas (de perto o pelo fica um pouco mais grosseiro). Desligado: todas as camadas, como no PS2.",
+                     &Tuning::gx3Fur, nullptr, 0, 1, 1, "SOTC_GX3_FUR"});
+        v.push_back({"gx3_bloom", "Faster bloom", "Bloom mais rápido",
+                     "GPU (every scene with bloom): the glow's mask is made straight at its small size instead of from a larger copy "
+                     "reduced twice (three of the bloom's five small passes left out). The glow's edges may shimmer a little more where "
+                     "thin bright shapes move. Off: as on the PS2.",
+                     "GPU (toda cena com bloom): a máscara do brilho é feita direto no tamanho pequeno em vez de vir de uma cópia maior "
+                     "reduzida duas vezes (três das cinco passadas pequenas do bloom ficam de fora). As bordas do brilho podem tremular um "
+                     "pouco mais onde formas claras e finas se movem. Desligado: como no PS2.",
+                     &Tuning::gx3Bloom, nullptr, 0, 1, 1, "SOTC_GX3_BLOOM"});
+        v.push_back({"gx3_blur", "Lighter screen blur", "Borrão de tela mais leve",
+                     "GPU (while a motion or impact blur is on screen): the blur is made from half as many copies of the picture over the "
+                     "same distance, so it is as long but its steps can show as faint ghosts. Off: every copy, as on the PS2.",
+                     "GPU (enquanto um borrão de movimento ou impacto aparece): o borrão é feito com metade das cópias da imagem na mesma "
+                     "distância, então tem o mesmo comprimento mas os passos podem aparecer como fantasmas fracos. Desligado: todas as "
+                     "cópias, como no PS2.",
+                     &Tuning::gx3Blur, nullptr, 0, 1, 1, "SOTC_GX3_BLUR"});
+        v.push_back({"gx2_nofog", "Lean far-scenery shading", "Sombreamento enxuto do cenário distante",
+                     "GPU (small): the far scenery's cut-out draws and some soft draws skip a fog step that changes nothing there; on the "
+                     "console's GPU a pixel may come out one shade off. Off: as before.",
+                     "GPU (pequeno): os recortes do cenário distante e alguns desenhos suaves pulam um passo de névoa que não muda nada ali; "
+                     "na GPU do console um pixel pode sair um tom diferente. Desligado: como antes.",
+                     &Tuning::gx2NoFog, nullptr, 0, 1, 1, "SOTC_GX2_NOFOG"});
+        {
+            TuningItem item{"gx3_all", "All GPU cuts", "Todos os cortes de GPU",
+                            "X: turns the four cuts above on and the Resolution to 0.75x (or, when they are all on, the four off and the "
+                            "Resolution back to 1x). Each can still be changed on its own.",
+                            "X: liga os quatro cortes acima e põe a Resolução em 0,75x (ou, quando já estão todos ligados, desliga os quatro e "
+                            "volta a Resolução para 1x). Cada um ainda pode ser mudado sozinho.",
+                            nullptr, nullptr, 0, 1, 1, nullptr};
+            item.action = []
+            {
+                Tuning &t = tuning();
+                const bool all = t.gx3Fur && t.gx3Bloom && t.gx3Blur && t.gx2NoFog && t.renderScale == 0.75f;
+                t.gx3Fur = t.gx3Bloom = t.gx3Blur = t.gx2NoFog = !all;
+                t.renderScale = all ? 1.0f : 0.75f;
+                t.preset = static_cast<float>(matchingPreset(t));
+            };
+            item.actionText = [](bool pt)
+            {
+                const Tuning &t = tuning();
+                const int n = (t.gx3Fur ? 1 : 0) + (t.gx3Bloom ? 1 : 0) + (t.gx3Blur ? 1 : 0) + (t.gx2NoFog ? 1 : 0) + (t.renderScale == 0.75f ? 1 : 0);
+                if (n == 5)
+                    return std::string(pt ? "Ligado (X: desligar)" : "On (X: turn off)");
+                if (n == 0)
+                    return std::string(pt ? "Desligado (X: ligar)" : "Off (X: turn on)");
+                return std::string(pt ? "Parcial, " : "Partly, ") + std::to_string(n) + (pt ? " de 5 (X: ligar)" : " of 5 (X: turn on)");
             };
             v.push_back(item);
         }
@@ -696,26 +714,10 @@ namespace native_renderer
                     "The models' draws worked out (packets, palettes, skinning) on a thread of their own while the game goes on; the game sees nothing of it. Off: in the game's own time, as before round 23.",
                     "Os desenhos dos modelos (pacotes, paletas, skinning) calculados numa thread própria enquanto o jogo continua; o jogo não vê nada disso. Desligado: no tempo do próprio jogo, como antes da rodada 23.",
                     &Tuning::hookWorker, "SOTC_HOOK_ASYNC");
-        debugToggle("dbg_hold_incomplete", "Hold incomplete frames", "Segurar quadros incompletos",
-                    "With builds on a worker: a frame missing more than an eighth of its draws (still being built, at a camera cut) is not shown; the last one stays up (at most 3 frames).",
-                    "Com montagem em outra thread: um quadro sem mais de um oitavo dos desenhos (ainda montando, num corte de câmera) não é mostrado; o anterior fica na tela (no máximo 3 quadros).",
-                    &Tuning::holdIncomplete, "SOTC_HOLD_INCOMPLETE");
-        {
-            TuningItem item{"dbg_hold_frames", "Frames held at most", "Quadros segurados no máximo",
-                            "With hold incomplete frames: how many frames in a row the last picture may stay up (3).",
-                            "Com segurar quadros incompletos: quantos quadros seguidos a imagem anterior pode ficar na tela (3).",
-                            nullptr, &Tuning::holdFrames, 0.0f, 8.0f, 1.0f, "SOTC_HOLD_FRAMES"};
-            item.debug = true;
-            v.push_back(item);
-        }
         debugToggle("dbg_warm_shaders", "Warm shaders at start", "Preparar shaders no início",
                     "OpenGL / Vita: each shader drawn once with every blend state when the renderer starts, so their first use in the game does not stall (takes effect at the next start).",
                     "OpenGL / Vita: cada shader desenhado uma vez com cada modo de mistura quando o renderizador começa, pra que o primeiro uso no jogo não trave (vale a partir do próximo início).",
                     &Tuning::warmShaders, "SOTC_GL_WARM");
-        debugToggle("dbg_gl_pools", "Shared mesh buffers", "Buffers de malha compartilhados",
-                    "OpenGL / Vita: models' meshes packed into a few large buffers, set up once each instead of once per mesh (applies to meshes uploaded after the change).",
-                    "OpenGL / Vita: as malhas dos modelos guardadas em poucos buffers grandes, configurados uma vez cada em vez de uma vez por malha (vale para as malhas enviadas depois da mudança).",
-                    &Tuning::glMeshPools, "SOTC_GL_POOLS");
         debugToggle("dbg_gl_merge", "Merge draws", "Juntar desenhos",
                     "OpenGL / Vita: consecutive draws with the same texture, blending and matrix drawn as one (the picture does not change).",
                     "OpenGL / Vita: desenhos seguidos com a mesma textura, mistura e matriz desenhados como um só (a imagem não muda).",
@@ -793,6 +795,11 @@ namespace native_renderer
             {"sac_camcoll", 8, nullptr, nullptr},
             {"sac_farchara", 8, nullptr, nullptr},
             {"sac_max", 8, nullptr, nullptr},
+            {"gx3_fur", 9, nullptr, nullptr},
+            {"gx3_bloom", 9, nullptr, nullptr},
+            {"gx3_blur", 9, nullptr, nullptr},
+            {"gx2_nofog", 9, nullptr, nullptr},
+            {"gx3_all", 9, nullptr, nullptr},
         };
         static std::deque<std::string> helps; // (stable addresses)
         for (TuningItem &item : v)
@@ -818,8 +825,8 @@ namespace native_renderer
                 item.backends = 1;
             if (key == "bloom_rounds" || key == "bloom_spread" || key == "dbg_haze_source" || key == "dbg_water_source" || key == "dbg_redraw_mode0" || key == "dbg_glow_vita" || key == "dbg_bloom_sameframe" ||
                 key == "dbg_gpu_skin" || key == "dbg_render_thread" || key == "dbg_gl_pools" || key == "dbg_gl_merge" || key == "dbg_gl_lean" ||
-                key == "dbg_gl_nodiscard")
-                item.backends = 2;
+                key == "dbg_gl_nodiscard" || key == "gx3_fur" || key == "gx3_bloom" || key == "gx3_blur" || key == "gx2_nofog" || key == "gx3_all")
+                item.backends = 2; // (round GX3: its options are the Vita renderer's)
         }
         return v;
         }();
@@ -922,12 +929,8 @@ namespace native_renderer
             static const char *glowPt[] = {"Simples", "Auto", "Sempre"};
             static const char *audioEn[] = {"Off", "Summary", "Summary + events"};
             static const char *audioPt[] = {"Desligado", "Resumo", "Resumo + eventos"};
-            static const char *rateEn[] = {"Auto", "Steady 20"};
-            static const char *ratePt[] = {"Auto", "20 estável"};
             static const char *sourceEn[] = {"small copy", "full copy", "last frame"};
             static const char *sourcePt[] = {"cópia pequena", "cópia inteira", "quadro anterior"};
-            if (item.number == &Tuning::frameRate)
-                return {2, rateEn, ratePt};
             if (item.number == &Tuning::preset)
                 return {6, presetEn, presetPt};
             if (item.number == &Tuning::msaa)
@@ -1103,12 +1106,6 @@ namespace native_renderer
             applyPreset(t, p);
             return;
         }
-        if (item.number == &Tuning::frameRate)
-        {
-            // Round 107: two choices, X flips between them (as a switch).
-            t.frameRate = t.frameRate >= 0.5f ? 0.0f : 1.0f;
-            return;
-        }
         float &v = t.*item.number;
         const float n = std::round((v + item.step * static_cast<float>(dir > 0 ? 1 : -1)) / item.step) * item.step;
         v = std::clamp(n, item.min, item.max);
@@ -1143,6 +1140,84 @@ namespace native_renderer
             return false;
         out = g_perf;
         return true;
+    }
+
+    // Round GP2: the A/B's measuring layer (native_tuning.h). Byte by byte
+    // over the Tuning struct (plain values only): a byte the A/B holds has
+    // the player's value in g_abUser and the A/B's in g_abWant; tuning()
+    // carries the A/B's while no AbUserView lives. One lock for the A/B (the
+    // game thread) and the views (the menu's thread).
+    namespace
+    {
+        std::recursive_mutex g_abMutex;
+        uint8_t g_abUser[sizeof(Tuning)], g_abWant[sizeof(Tuning)];
+        bool g_abHeld[sizeof(Tuning)] = {};
+        bool g_abAny = false;
+        int g_abViews = 0;
+        uint8_t *liveBytes() { return reinterpret_cast<uint8_t *>(&tuning()); }
+    }
+    void abApply(const Tuning &want, const Tuning &user)
+    {
+        std::lock_guard<std::recursive_mutex> lock(g_abMutex);
+        const uint8_t *w = reinterpret_cast<const uint8_t *>(&want), *u = reinterpret_cast<const uint8_t *>(&user);
+        uint8_t *live = liveBytes();
+        for (size_t i = 0; i < sizeof(Tuning); ++i)
+        {
+            if (w[i] != u[i])
+            {
+                g_abHeld[i] = true;
+                g_abAny = true;
+                g_abUser[i] = u[i];
+                g_abWant[i] = w[i];
+            }
+            else if (g_abHeld[i])
+            {
+                g_abHeld[i] = false; // back to the player's value
+                g_abWant[i] = u[i];
+            }
+            else
+                continue;
+            if (!g_abViews && live[i] != g_abWant[i])
+                live[i] = g_abWant[i];
+        }
+    }
+    Tuning abUserTuning()
+    {
+        std::lock_guard<std::recursive_mutex> lock(g_abMutex);
+        Tuning out = tuning();
+        if (g_abAny && !g_abViews)
+        {
+            uint8_t *o = reinterpret_cast<uint8_t *>(&out);
+            for (size_t i = 0; i < sizeof(Tuning); ++i)
+                if (g_abHeld[i])
+                    o[i] = g_abUser[i];
+        }
+        return out;
+    }
+    AbUserView::AbUserView()
+    {
+        g_abMutex.lock(); // (held until the view goes: the A/B waits for it)
+        if (g_abViews++ == 0 && g_abAny)
+        {
+            uint8_t *live = liveBytes();
+            for (size_t i = 0; i < sizeof(Tuning); ++i)
+                if (g_abHeld[i])
+                    live[i] = g_abUser[i];
+        }
+    }
+    AbUserView::~AbUserView()
+    {
+        if (--g_abViews == 0 && g_abAny)
+        {
+            uint8_t *live = liveBytes();
+            for (size_t i = 0; i < sizeof(Tuning); ++i)
+                if (g_abHeld[i])
+                {
+                    g_abUser[i] = live[i]; // what the player changed meanwhile is the player's
+                    live[i] = g_abWant[i];
+                }
+        }
+        g_abMutex.unlock();
     }
 
     bool tuningRestore(const char *key, float value)
@@ -1189,6 +1264,20 @@ namespace
         bool hasTexture(uint64_t id) override { return a->hasTexture(id) && b->hasTexture(id); }
         void uploadTexture(uint64_t id, uint32_t w, uint32_t h, const uint8_t *p, uint32_t l) override { a->uploadTexture(id, w, h, p, l), b->uploadTexture(id, w, h, p, l); }
         void beginFrame() override { a->beginFrame(), b->beginFrame(); }
+        void uploadShapes(native_renderer::ShapePackage &&p) override
+        {
+            native_renderer::ShapePackage copy = p;
+            a->uploadShapes(std::move(copy));
+            b->uploadShapes(std::move(p));
+        }
+        void dropShapes(const std::vector<uint64_t> &ids) override { a->dropShapes(ids), b->dropShapes(ids); }
+        void dropTextures(const std::vector<uint64_t> &keys) override { a->dropTextures(keys), b->dropTextures(keys); }
+        void keepTexture(uint64_t key, uint32_t w, uint32_t h, std::vector<uint8_t> &&p, uint32_t l) override
+        {
+            std::vector<uint8_t> copy = p;
+            a->keepTexture(key, w, h, std::move(copy), l);
+            b->keepTexture(key, w, h, std::move(p), l);
+        }
         void draw(uint64_t m, const float c[16], const native_renderer::DrawState &s) override { a->draw(m, c, s), b->draw(m, c, s); }
         void setFog(const native_renderer::Fog &f) override { a->setFog(f), b->setFog(f); }
         void setBloom(const native_renderer::Bloom &x) override { a->setBloom(x), b->setBloom(x); }
@@ -1199,7 +1288,8 @@ namespace
         {
             a->endFrame(w, h);
             b->endFrame(w, h);
-            b->finishFrames(); // the same frame from both
+            a->finishFrames(); // the same frame from both
+            b->finishFrames();
             if (++m_frames % 60u != 0u)
                 return;
             std::vector<uint8_t> x, y;
@@ -1353,6 +1443,7 @@ namespace native_renderer
                 uint32_t preempts = 0, moves = 0;
                 bool seen = false;
                 int placed = 0; // round 100: the priority place() left it at (setKindPriority's 0)
+                int pl1Mask = 0, todayMask = 0; // round PL1: the PL1 map's mask and today's (0: place() did not move it)
             };
             Slot g_slots[kSlots];
             std::atomic<int> g_slotCount{0};
@@ -1520,6 +1611,61 @@ namespace native_renderer
                 mask = wide ? SCE_KERNEL_CPU_MASK_USER_1 | SCE_KERNEL_CPU_MASK_USER_2 | SCE_KERNEL_CPU_MASK_SYSTEM : SCE_KERNEL_CPU_MASK_SYSTEM;
                 k3moved = true;
             }
+            // Round PL1 (docs/decomp_pl1.md; SOTC_PL1_CORES, default 1): with core 3 ours (K3 state 2, no C1 map) the render
+            // thread gets core 2 to itself. The console's Barba fight (WB10, 2026-12-15) had worker / lane / offload / guest /
+            // build on 0x60000: core 1 mostly idle while the hook worker (priority 150, above the render thread's 191) and the
+            // guest worker (140) could take core 2 from the render thread. 1: the hook worker and the guest worker (their jobs
+            // are joined by the game thread) on core 1 alone; lane / offload / build / recorder / dma on cores 1 and 3 (the
+            // scheduler balances them against the light threads K3 put on core 3). 2: every one of them on cores 1 and 3.
+            // 0: today's 0x60000. Core 3 not ours: nothing changes. Priorities unchanged. A refused mask: today's again.
+            static const int pl1 = []
+            {
+                const char *e = std::getenv("SOTC_PL1_CORES");
+                return e && e[0] ? std::atoi(e) : 1;
+            }();
+            // SOTC_PL1_FORCE=1 (tests): the map without core 3 being ours (Vita3K ignores affinity; a console without the
+            // hook refuses the masks and the refused-mask path below puts today's back: logged).
+            static const bool pl1force = []
+            {
+                const char *e = ps2_diag::env("SOTC_PL1_FORCE");
+                return e && e[0] && e[0] != '0';
+            }();
+            bool pl1moved = false;
+            if (pl1 > 0 && (k3 == 2 || pl1force) && c1map <= 0 && !k3moved)
+            {
+                constexpr int U1 = SCE_KERNEL_CPU_MASK_USER_1, C3 = SCE_KERNEL_CPU_MASK_SYSTEM;
+                switch (kind)
+                {
+                case kWorker:
+                case kGuest:
+                {
+                    // Round SP2 (docs/sp2.md; SOTC_SP2_CORE3=0 the off switch, std::getenv in every build): the hook worker on
+                    // cores 1 and 3, not core 1 alone. The console's 0.2.0 [k3] line: core 1 holds the worker (10.5 ms a
+                    // frame) with a lane thread above it (priority 140, 5.5 ms) and a share of lane / offload / build, while
+                    // core 3 holds ~10 ms of light threads; the game thread's waits for the worker (the garbage moves' joins,
+                    // 8.5 ms median when one comes) are its queue's backlog. With core 3 the scheduler runs the worker on
+                    // whichever of the two is free. Where core 3 is not ours (Vita3K, no CapUnlocker) this code is not reached.
+                    static const bool sp2core3 = []
+                    {
+                        const char *e = std::getenv("SOTC_SP2_CORE3");
+                        return !(e && e[0] == '0');
+                    }();
+                    mask = pl1 == 2 || (kind == kWorker && sp2core3) ? U1 | C3 : U1;
+                    pl1moved = true;
+                    break;
+                }
+                case kLane:
+                case kOffload:
+                case kBuild:
+                case kRecorder:
+                case kDma:
+                    mask = U1 | C3;
+                    pl1moved = true;
+                    break;
+                default:
+                    break;
+                }
+            }
             // Round 70 (console experiments): SOTC_THREAD_PRIO=<kind>:<prio>,...
             // and SOTC_THREAD_CORES=<kind>:<mask bits 0-2>,... over the
             // placement above (the console's frame log showed the game thread
@@ -1557,6 +1703,15 @@ namespace native_renderer
                 maskResult = again;
                 k3moved = false;
             }
+            else if (maskResult < 0 && pl1moved)
+            {
+                // Round PL1: refused although the core-3 test passed: today's mask.
+                const int again = k3before ? sceKernelChangeThreadCpuAffinityMask(self, k3before) : 0;
+                std::fprintf(stderr, "[threads] %s: PL1 mask 0x%x refused (0x%08x), today's 0x%x instead (rc 0x%08x)\n", kNames[kind],
+                             static_cast<unsigned>(mask), static_cast<unsigned>(maskResult), static_cast<unsigned>(k3before), static_cast<unsigned>(again));
+                maskResult = again;
+                pl1moved = false;
+            }
             else if (maskResult < 0 && (mask & SCE_KERNEL_CPU_MASK_SYSTEM))
             {
                 const int fallback = (mask & ~SCE_KERNEL_CPU_MASK_SYSTEM) ? (mask & ~SCE_KERNEL_CPU_MASK_SYSTEM) : SCE_KERNEL_CPU_MASK_USER_2;
@@ -1565,6 +1720,16 @@ namespace native_renderer
                     std::fprintf(stderr, "[threads] %s: cores 0x%x refused (0x%08x), 0x%x instead\n", kNames[kind], static_cast<unsigned>(mask),
                                  static_cast<unsigned>(maskResult), static_cast<unsigned>(fallback));
                 maskResult = again;
+            }
+            if (pl1moved)
+            {
+                std::lock_guard<std::mutex> lock(g_slotMutex);
+                for (int i = 0; i < g_slotCount.load(std::memory_order_relaxed); ++i)
+                    if (g_slots[i].id == self)
+                    {
+                        g_slots[i].pl1Mask = mask;
+                        g_slots[i].todayMask = k3before;
+                    }
             }
             const int prioResult = prio >= 64 && prio <= 191 ? sceKernelChangeThreadPriority(self, prio) : 0;
             SceKernelThreadInfo info{};
@@ -1579,9 +1744,9 @@ namespace native_renderer
             }
             if (haveInfo)
             {
-                if (k3 > 0 && c1map <= 0)
+                if ((k3 > 0 || pl1moved) && c1map <= 0)
                     std::fprintf(stderr, "[threads] %s (%s, layout %d, K3 core 3 %s%s): cores 0x%x%s (rc 0x%08x), priority %d%s\n", kNames[kind], info.name,
-                                 layout() ? 1 : 0, k3 == 2 ? "on" : "off (fallback: today's cores)", k3moved ? ", moved to core 3" : "",
+                                 layout() ? 1 : 0, k3 == 2 ? "on" : "off (fallback: today's cores)", k3moved ? ", moved to core 3" : pl1moved ? ", PL1 map" : "",
                                  static_cast<unsigned>(info.currentCpuAffinityMask), maskResult < 0 ? " (refused)" : "", static_cast<unsigned>(maskResult),
                                  info.currentPriority, prioResult < 0 ? " (refused)" : "");
                 else if (c1map > 0)
@@ -1593,6 +1758,25 @@ namespace native_renderer
                                  static_cast<unsigned>(info.currentCpuAffinityMask), maskResult < 0 ? " (refused)" : "", info.currentPriority,
                                  prioResult < 0 ? " (refused)" : "");
             }
+        }
+        void pl1Apply(bool on)
+        {
+            std::lock_guard<std::mutex> lock(g_slotMutex);
+            for (int i = 0; i < g_slotCount.load(std::memory_order_relaxed); ++i)
+            {
+                const Slot &t = g_slots[i];
+                const int want = on ? t.pl1Mask : t.todayMask;
+                if (t.pl1Mask && want)
+                    sceKernelChangeThreadCpuAffinityMask(t.id, want);
+            }
+        }
+        void pl1Own(int mask)
+        {
+            const SceUID self = sceKernelGetThreadId();
+            std::lock_guard<std::mutex> lock(g_slotMutex);
+            for (int i = 0; i < g_slotCount.load(std::memory_order_relaxed); ++i)
+                if (g_slots[i].id == self && g_slots[i].pl1Mask)
+                    g_slots[i].pl1Mask = g_slots[i].todayMask = mask;
         }
         // Round 100: every noted thread of a kind at priority `prio` (0: the
         // one place() left it at); threads placed later keep place()'s.
@@ -1793,6 +1977,8 @@ namespace native_renderer
         int k3Count() { return g_slotCount.load(std::memory_order_acquire); }
 #else
         void place(Kind) {}
+        void pl1Apply(bool) {}
+        void pl1Own(int) {}
         void setKindPriority(Kind, int) {}
         void sample() {}
         int line(char *out, size_t room, double, bool, bool)
@@ -1912,6 +2098,8 @@ namespace native_renderer
                     std::this_thread::sleep_for(std::chrono::milliseconds(50));
                     ps2_hang::mark(ps2_hang::kLog, "writes the ring to err.txt");
                     write();
+                    ps2_hang::mark(ps2_hang::kLog, "writes flight.txt"); // round CR3: the flight recorder's new events
+                    flight::flush();
                 }
             }
         };
@@ -2554,8 +2742,59 @@ namespace native_renderer
             h = (h ^ b[i]) * 0x100000001b3ull;
         return h;
     }
+    // Round SP2 (testing, docs/sp2.md): SOTC_DRAW_HASH=1: one `[dhash]` line a frame (endFrame) with a hash of the frame's
+    // draws in their order (each draw's mesh, state, matrix and lights as tapDraw hashes them, a per-frame mesh by its
+    // vertex / index content instead of its frame-counter id) and an order-free sum of hashes of everything uploaded that
+    // frame (static meshes, skinned meshes, textures by id and content, the frame palettes' last content), tagged with the
+    // game frame sotc_native names (drawHashFrame). Two runs of one replay (SOTC_INPUT_REPLAY) must print the same lines
+    // when a change leaves the picture's inputs as they were. Not read in a release build.
+    namespace dh
+    {
+        const bool g_on = ps2_diag::env("SOTC_DRAW_HASH") != nullptr && std::atoi(ps2_diag::env("SOTC_DRAW_HASH")) != 0;
+        std::mutex g_mutex;
+        uint64_t g_draws = 0xcbf29ce484222325ull, g_uploads = 0, g_count = 0, g_frame = ~0ull;
+        std::unordered_map<uint64_t, uint64_t> g_frameMeshes; // a per-frame mesh's id -> its content's hash
+        std::unordered_map<uint32_t, uint64_t> g_palettes;    // a frame palette's handle -> its last content's hash
+        const Vertex *g_room = nullptr;
+        const uint32_t *g_roomIndices = nullptr;
+        uint32_t g_roomBase = 0;
+        inline uint64_t mix(uint64_t h, const void *p, size_t n)
+        {
+            const uint8_t *b = static_cast<const uint8_t *>(p);
+            for (size_t i = 0; i < n; ++i)
+                h = (h ^ b[i]) * 0x100000001b3ull;
+            return h;
+        }
+        inline uint64_t content(uint64_t id, const void *p, size_t n, const void *q = nullptr, size_t m = 0)
+        {
+            uint64_t h = mix(0xcbf29ce484222325ull, &id, 8);
+            h = mix(h, p, n);
+            if (q)
+                h = mix(h, q, m);
+            return h ^ (h >> 29);
+        }
+        void upload(uint64_t h)
+        {
+            std::lock_guard<std::mutex> lock(g_mutex);
+            g_uploads += h;
+        }
+    }
+    void drawHashFrame(uint64_t frame)
+    {
+        if (dh::g_on)
+            dh::g_frame = frame;
+    }
     void uploadMesh(uint64_t id, const Vertex *vertices, uint32_t count, bool perFrame)
     {
+        if (dh::g_on)
+        {
+            const uint64_t h = dh::content(perFrame ? 0u : id, vertices, static_cast<size_t>(count) * sizeof(Vertex));
+            std::lock_guard<std::mutex> lock(dh::g_mutex);
+            if (perFrame)
+                dh::g_frameMeshes[id] = h;
+            else
+                dh::g_uploads += h;
+        }
         if (g_uploads.on)
         {
             (perFrame ? g_uploads.frameMeshes : g_uploads.staticMeshes) += 1;
@@ -2577,9 +2816,46 @@ namespace native_renderer
         ++c.meshUploads;
         c.meshBytes += static_cast<uint64_t>(count) * sizeof(Vertex);
     }
+    void uploadShapes(ShapePackage &&package)
+    {
+        if (native_recorder::active())
+        {
+            static std::vector<Vertex> list;
+            for (const ShapePiece &p : package.pieces)
+            {
+                list.resize(p.indexCount);
+                for (uint32_t i = 0; i < p.indexCount; ++i)
+                    list[i] = package.vertices[package.indices[p.firstIndex + i]];
+                native_recorder::front::mesh(p.id, list.data(), p.indexCount, false);
+            }
+        }
+        if (backend())
+            g_backend->uploadShapes(std::move(package));
+    }
+    void dropShapes(const std::vector<uint64_t> &ids)
+    {
+        if (backend())
+            g_backend->dropShapes(ids);
+    }
+    void keepTexture(uint64_t key, uint32_t width, uint32_t height, std::vector<uint8_t> &&rgba, uint32_t levels)
+    {
+        if (dh::g_on)
+            dh::upload(dh::content(key ^ (static_cast<uint64_t>(width) << 40) ^ (static_cast<uint64_t>(height) << 52) ^ (static_cast<uint64_t>(levels) << 60), rgba.data(), rgba.size()));
+        if (native_recorder::active())
+            native_recorder::front::texture(key, width, height, rgba.data(), levels);
+        if (backend())
+            g_backend->keepTexture(key, width, height, std::move(rgba), levels);
+    }
+    void dropTextures(const std::vector<uint64_t> &keys)
+    {
+        if (backend())
+            g_backend->dropTextures(keys);
+    }
     Vertex *frameMesh(uint32_t count)
     {
         Vertex *v = backend() ? g_backend->frameMesh(count) : nullptr;
+        if (dh::g_on)
+            dh::g_room = v, dh::g_roomIndices = nullptr;
         if (native_recorder::active())
             native_recorder::front::frameMeshRoom(v, nullptr, 0);
         return v;
@@ -2588,6 +2864,8 @@ namespace native_renderer
     {
         base = 0;
         uint32_t *indices = backend() ? g_backend->frameMeshIndices(count, base) : nullptr;
+        if (dh::g_on)
+            dh::g_roomIndices = indices, dh::g_roomBase = base;
         if (native_recorder::active() && indices)
             native_recorder::front::frameMeshRoom(nullptr, indices, base);
         return indices;
@@ -2602,6 +2880,20 @@ namespace native_renderer
         }
         if (native_recorder::active())
             native_recorder::front::commitFrameMesh(id, count, indexCount);
+        if (dh::g_on && dh::g_room)
+        {
+            // (the indices less their base: the same mesh at another place of the frame's buffer hashes the same)
+            uint64_t h = dh::content(0u, dh::g_room, static_cast<size_t>(count) * sizeof(Vertex));
+            if (dh::g_roomIndices)
+                for (uint32_t i = 0; i < indexCount; ++i)
+                {
+                    const uint32_t k = dh::g_roomIndices[i] - dh::g_roomBase;
+                    h = dh::mix(h, &k, 4);
+                }
+            std::lock_guard<std::mutex> lock(dh::g_mutex);
+            dh::g_frameMeshes[id] = h;
+            dh::g_room = nullptr;
+        }
         if (!backend())
             return;
         g_backend->commitFrameMesh(id, count, indexCount);
@@ -2615,6 +2907,8 @@ namespace native_renderer
     bool gpuSkinning() { return tuning().gpuSkinning && backend() && g_backend->canSkin(); }
     void uploadSkinnedMesh(uint64_t id, const SkinVertex *vertices, uint32_t count, const uint32_t *indices, uint32_t indexCount)
     {
+        if (dh::g_on)
+            dh::upload(dh::content(id, vertices, static_cast<size_t>(count) * sizeof(SkinVertex), indices, static_cast<size_t>(indexCount) * 4u));
         if (native_recorder::active())
             native_recorder::front::skinnedMesh(id, vertices, count, indices, indexCount);
         if (!backend())
@@ -2632,12 +2926,24 @@ namespace native_renderer
     uint32_t framePalette(const float *qwords, uint32_t count)
     {
         const uint32_t handle = backend() ? g_backend->framePalette(qwords, count) : 0u;
+        if (dh::g_on)
+        {
+            const uint64_t h = dh::content(count, qwords, static_cast<size_t>(count) * 16u);
+            std::lock_guard<std::mutex> lock(dh::g_mutex);
+            dh::g_palettes[handle] = h;
+        }
         if (native_recorder::active())
             native_recorder::front::palette(handle, qwords, count, false);
         return handle;
     }
     void rewriteFramePalette(uint32_t handle, const float *qwords, uint32_t count)
     {
+        if (dh::g_on)
+        {
+            const uint64_t h = dh::content(count, qwords, static_cast<size_t>(count) * 16u);
+            std::lock_guard<std::mutex> lock(dh::g_mutex);
+            dh::g_palettes[handle] = h;
+        }
         if (native_recorder::active())
             native_recorder::front::palette(handle, qwords, count, true);
         if (backend() && handle)
@@ -2661,6 +2967,13 @@ namespace native_renderer
         }
         if (native_recorder::active())
             native_recorder::front::texture(id, width, height, rgba, levels);
+        if (dh::g_on)
+        {
+            size_t bytes = 0;
+            for (uint32_t l = 0, w = width, h = height; l < std::max(levels, 1u) && w && h; w /= 2u, h /= 2u, ++l)
+                bytes += static_cast<size_t>(w) * h * 4u;
+            dh::upload(dh::content(id ^ (static_cast<uint64_t>(width) << 40) ^ (static_cast<uint64_t>(height) << 52), rgba, bytes));
+        }
 #if defined(__APPLE__)
         // SOTC_TEX_DUMP=<dir> (debugging, round W2): every texture as <dir>/<id>.rgba, its levels one after another.
         static const char *texDump = ps2_diag::env("SOTC_TEX_DUMP");
@@ -2764,15 +3077,43 @@ namespace native_renderer
                          (unsigned long long)(s.lit || s.fresnel ? dumpHash(s.light, 32) : 0ull), s.skinPalette ? 1u : 0u, s.skinPaletteCount);
         }
     }
-    // A draw of the world's rigid surfaces (the sky and the terrain's layers).
-    inline bool terrainDraw(const DrawState &s) { return s.order >= 1u && s.order <= 3u && !s.screen && !s.skinPalette; }
     // Still on the worker, and not in the backend already: a build the scene
     // recorder asked for again (hasMesh says no for what it has not got) is
     // of the same content (ids hash it), so the backend's copy is drawn.
     inline bool heldMesh(uint64_t id) { return asyncPending(id) && !(native_recorder::active() && backend() && g_backend->hasMesh(id)); }
     inline bool heldTexture(uint64_t id) { return id && asyncPending(id) && !(native_recorder::active() && backend() && g_backend->hasTexture(id)); }
+    // Round SP2 (SOTC_DRAW_HASH): a draw into the frame's ordered hash (as tapDraw, 2D draws too; a per-frame mesh by content).
+    void dhDraw(uint64_t mesh, const float clip[16], const DrawState &s)
+    {
+        uint64_t id = mesh;
+        {
+            std::lock_guard<std::mutex> lock(dh::g_mutex);
+            const auto it = dh::g_frameMeshes.find(mesh);
+            if (it != dh::g_frameMeshes.end())
+                id = it->second ^ 0x5bd1e995ull;
+            else if ((mesh & 0x00FFFFFFFF000000ull) == 0u)
+                id = mesh & 0xFF00000000000000ull;
+        }
+        uint64_t h = dh::g_draws;
+        h = dh::mix(h, &id, 8);
+        h = dh::mix(h, &s.texture, 8);
+        const uint32_t ints[] = {s.clamp, static_cast<uint32_t>(s.blend), s.order, s.background, s.backgroundFge, s.noVertexFog, s.fogged, s.writeDepth, s.noDepthWrite, s.overlay, s.screen,
+                                 s.screenDepthTest, s.shadowVolume, s.reflectionSource, s.reflectionSample, s.refractionSample, s.fresnel, s.screenCopy, s.particle, s.particleFine,
+                                 s.previousFrame, s.skinPaletteCount, s.skinPalette != 0u, s.lit, s.mirrorBlur, s.alphaTest, s.debugColour};
+        h = dh::mix(h, ints, sizeof(ints));
+        const float floats[] = {s.opacity, s.uvOffset[0], s.uvOffset[1], s.lodK, s.lodScale, s.maxLod, s.shadow, s.reflectionTint[0], s.reflectionTint[1],
+                                s.reflectionTint[2], s.reflectionTint[3], s.mirrorRipple[0], s.mirrorRipple[1]};
+        h = dh::mix(h, floats, sizeof(floats));
+        h = dh::mix(h, clip, 64);
+        if (s.lit || s.fresnel)
+            h = dh::mix(h, s.light, sizeof(s.light));
+        dh::g_draws = h;
+        ++dh::g_count;
+    }
     void draw(uint64_t mesh, const float clip[16], const DrawState &state)
     {
+        if (dh::g_on)
+            dhDraw(mesh, clip, state);
         if (g_drawTap)
         {
             tapDraw(mesh, clip, state);
@@ -2787,8 +3128,6 @@ namespace native_renderer
         if (asyncBuilds().anyPending() && (heldMesh(mesh) || heldTexture(state.texture)))
         {
             ++frameCounters().heldDraws;
-            if (terrainDraw(state))
-                ++frameCounters().heldTerrain;
             if (native_recorder::active())
                 native_recorder::front::draw(&mesh, 1, clip, state, 1);
             return;
@@ -2825,6 +3164,9 @@ namespace native_renderer
     {
         if (count == 1u)
             return draw(meshes[0], clip, state);
+        if (dh::g_on)
+            for (uint32_t i = 0; i < count; ++i)
+                dhDraw(meshes[i], clip, state);
         if (g_drawTap)
         {
             for (uint32_t i = 0; i < count; ++i)
@@ -2843,8 +3185,6 @@ namespace native_renderer
         if (texturePending)
         {
             frameCounters().heldDraws += count;
-            if (terrainDraw(state))
-                frameCounters().heldTerrain += count;
             if (native_recorder::active())
                 native_recorder::front::draw(meshes, count, clip, state, 1);
             return;
@@ -2855,12 +3195,10 @@ namespace native_renderer
         if (asyncBuilds().anyPending())
         {
             kept.clear();
-            const bool terrain = terrainDraw(state);
             for (uint32_t i = 0; i < count; ++i)
                 if (heldMesh(meshes[i]))
                 {
                     ++frameCounters().heldDraws;
-                    frameCounters().heldTerrain += terrain ? 1u : 0u;
                 }
                 else
                     kept.push_back(meshes[i]);
@@ -2944,6 +3282,19 @@ namespace native_renderer
     void endFrame(uint32_t width, uint32_t height)
     {
         z4br::Part z4Pre(z4br::kHoPre); // round Z4
+        if (dh::g_on) // round SP2: the frame's draw hash line
+        {
+            std::lock_guard<std::mutex> lock(dh::g_mutex);
+            uint64_t pal = 0;
+            for (const auto &e : dh::g_palettes)
+                pal += e.second;
+            std::fprintf(stderr, "[dhash] %llu %llu %016llx %016llx\n", (unsigned long long)dh::g_frame, (unsigned long long)dh::g_count,
+                         (unsigned long long)dh::g_draws, (unsigned long long)(dh::g_uploads + pal));
+            dh::g_draws = 0xcbf29ce484222325ull;
+            dh::g_uploads = dh::g_count = 0;
+            dh::g_frameMeshes.clear();
+            dh::g_palettes.clear();
+        }
         g_lastFrameDraws.store(g_frameDraws.exchange(0u, std::memory_order_relaxed), std::memory_order_relaxed);
         if (g_asyncBuilds)
             g_asyncBuilds->flush(); // this frame's builds start now
@@ -2998,36 +3349,8 @@ namespace native_renderer
             g_dumpFile = nullptr;
             g_dumpState = 0;
         }
-        // A cut whose meshes / textures are still on the worker: the last
-        // picture stays up rather than one with holes (holdIncomplete).
-        {
-            static uint32_t heldRun = 0;
-            static uint64_t heldSince = 0;
-            FrameCounters &c = frameCounters();
-            // Up to SOTC_HOLD_FRAMES frames in a row (3) when an eighth of the
-            // draws are missing. Round 27: also when any of the terrain's
-            // (layers 1-3) is, for up to SOTC_HOLD_TERRAIN_MS (1500 ms; 0: not) in a
-            // row: at 8-20 fps a fight's disc burst (650-870 builds) kept 1-2
-            // frames with a few terrain packets missing, under the eighth,
-            // and they were shown with holes. Past that time the frame is
-            // shown as it is (a worker that never catches up must not freeze
-            // the picture).
-            static const uint64_t terrainMs = std::getenv("SOTC_HOLD_TERRAIN_MS") ? static_cast<uint64_t>(std::max(0, std::atoi(std::getenv("SOTC_HOLD_TERRAIN_MS")))) : 1500u;
-            const uint32_t holdFrames = static_cast<uint32_t>(tuning().holdFrames + 0.5f);
-            const uint64_t now = nowUs();
-            const bool on = tuning().asyncBuilds && tuning().holdIncomplete;
-            const bool many = c.heldDraws * 8u > c.draws + c.heldDraws && heldRun < holdFrames;
-            const bool terrain = terrainMs && c.heldTerrain != 0u && (heldRun == 0u || now - heldSince < terrainMs * 1000u);
-            const bool hold = on && (many || terrain);
-            if (hold && heldRun == 0u)
-                heldSince = now;
-            heldRun = hold ? heldRun + 1u : 0u;
-            frameCounters().heldPicture = hold ? 1u : 0u;
-            if (hold && backend())
-                g_backend->holdFrame();
-            if (native_recorder::active())
-                native_recorder::front::endFrame(width, height, hold);
-        }
+        if (native_recorder::active())
+            native_recorder::front::endFrame(width, height, false);
         z4Pre.close();
         if (backend())
         {

@@ -1,4 +1,234 @@
 {
+ "SOTC_DRAW_HASH": {
+  "class": "D",
+  "default_now": "off (dev builds)",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
+  ],
+  "round": "SP2",
+  "evidence": "[dhash] per-frame draw / upload hash",
+  "role": "check",
+  "docs": [
+   "docs/sp2.md"
+  ]
+ },
+ "SOTC_SP2_CORE3": {
+  "class": "A",
+  "default_now": "on where core 3 is ours (kill switch SOTC_SP2_CORE3=0, std::getenv in every build)",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
+  ],
+  "round": "SP2",
+  "evidence": "thread placement only (no result changes); not reached in Vita3K",
+  "role": "switch",
+  "console": "no",
+  "docs": [
+   "docs/sp2.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_SP2_MOVE": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_SP2_MOVE=0, std::getenv in every build)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sp2_move.h",
+   "game/overrides/sotc_native.cpp",
+   "game/overrides/sotc_overrides.cpp"
+  ],
+  "round": "SP2",
+  "evidence": "Vita3K 222 MHz R1 forest: 99% of the moves with jobs queued went on at once, 0 whole joins; SOTC_SP2_MOVE_CHECK under SOTC_HOOK_ASYNC_VERIFY with a slowed worker: 885 396 jobs 0 inputs differ, 448 405 model jobs 0 run inputs changed, 762 textured 2D 0 (docs/sp2.md)",
+  "role": "switch",
+  "console": "no",
+  "docs": [
+   "docs/sp2.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_SP2_MOVE_CHECK": {
+  "class": "D",
+  "default_now": "off (dev builds)",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "SP2",
+  "evidence": "the move path under SOTC_HOOK_ASYNC_VERIFY",
+  "role": "check",
+  "docs": [
+   "docs/sp2.md"
+  ]
+ },
+ "SOTC_SP2_MOVE_LOG": {
+  "class": "D",
+  "default_now": "off",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "SP2",
+  "evidence": "[sp2move] counts every <n> frames",
+  "role": "log",
+  "docs": [
+   "docs/sp2.md"
+  ]
+ },
+ "SOTC_SP4_CLIP": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_SP4_CLIP=0, std::getenv in every build)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/t3_ps2view.cpp",
+   "game/overrides/t3_ps2view.h",
+   "game/overrides/decomp_walk.cpp"
+  ],
+  "round": "SP4",
+  "evidence": "Round SP4 (docs/sp4.md): the display walk's group-pass clips (t3::clip) made ahead on a helper thread (core 3 alone when ours), taken only when camera, frame switches, model entry (table write count) and ClipIn are the same; Vita3K R1 forest check mode 1 114 491 + 901 290 taken, 0 differ; tools/sp4_clip_check.py 2 x 20 000 cases 0 differ, 6 mutants killed; in-run A/B (SOTC_SP4_CLIP_AB) group pass -10 to -25 us a walk, rest of the walk equal. Console ESTIMATE -0.02 to -0.08 ms a frame (small).",
+  "role": "switch",
+  "console": "A/B pending",
+  "docs": [
+   "docs/sp4.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_SP4_CLIP_CHECK": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": [
+   "game/overrides/t3_ps2view.cpp"
+  ],
+  "round": "SP4",
+  "evidence": "every clip taken from the helper also made on the game thread and compared ([sp4clip] ... check differ)",
+  "role": "check",
+  "docs": [
+   "docs/sp4.md"
+  ]
+ },
+ "SOTC_SP4_CLIP_AB": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": [
+   "game/overrides/t3_ps2view.cpp",
+   "game/overrides/decomp_walk.cpp"
+  ],
+  "round": "SP4",
+  "evidence": "the outermost walks alternate the clip helper on / off, both arms timed in one run ([sp4ab] lines)",
+  "role": "measure",
+  "docs": [
+   "docs/sp4.md"
+  ]
+ },
+ "SOTC_SP5_WIND": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_SP5_WIND=0, std::getenv in every build)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/wind.cpp"
+  ],
+  "round": "SP5",
+  "evidence": "Round SP5 (docs/sp5.md): wind::at() (cloth, hair, manes, particles; ~30 calls a frame on the R1 forest) keeps the zones found in place with a byte order index: no zeroed 80-entry array and no memmove a call (sampler: wind::at 0.36 % + its memmove 0.35 % of the game thread); exact by construction; tools/sp5_wind_check.py 2 x 20 000 cases 0 differ, 6 mutants killed; Vita3K check 495 951 calls 0 differ; in-run A/B (SOTC_SP5_WIND_AB) 66.1 vs 112.1 us a frame (-46 us). Console ESTIMATE -0.04 to -0.10 ms a frame (small).",
+  "role": "switch",
+  "console": "A/B pending",
+  "docs": [
+   "docs/sp5.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_SP5_WIND_CHECK": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": [
+   "game/overrides/wind.cpp"
+  ],
+  "round": "SP5",
+  "evidence": "every wind::at() also orders its zones as the old body does and compares the sums' bits ([sp5wind] ... check differ)",
+  "role": "check",
+  "docs": [
+   "docs/sp5.md"
+  ]
+ },
+ "SOTC_SP5_WIND_AB": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": [
+   "game/overrides/wind.cpp"
+  ],
+  "round": "SP5",
+  "evidence": "the frames (doit_wind_manager) alternate the new and the old wind::at(), each arm's calls timed in one run ([sp5wind] A/B lines)",
+  "role": "measure",
+  "docs": [
+   "docs/sp5.md"
+  ]
+ },
+ "SOTC_SP7_LIGHT": {
+  "class": "D",
+  "default_now": "off (opt-in SOTC_SP7_LIGHT=1, std::getenv in every build; its in-run A/B is a loss)",
+  "proposed_default": "off",
+  "files": ["game/overrides/sp7_light.cpp", "game/overrides/decomp_light.cpp", "game/overrides/light_layout.cpp"],
+  "round": "SP7",
+  "evidence": "Round SP7 (docs/sp7.md): walk 1 of the light pass runs every CalcLightLayoutObj first half, the colour managers on a helper thread (core 3), then the second halves in order; exact after the SP7 fix (each second half puts its own light block back at sp+0; the last manager before a callback or the walk end made on the game thread for the work area scratch); in-run A/B 917 vs 591 us (cen_pc5) and 333 vs 286 us (lab_pc4): the helper is SLOWER, so it stays off. The release gain of SP7 is the native SetGeoDispClassLightColMan (light_native.*), not this switch.",
+  "role": "switch",
+  "docs": [
+   "docs/sp7.md"
+  ]
+ },
+ "SOTC_SP7_LIGHT_CHECK": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": ["game/overrides/sp7_light.cpp", "game/overrides/decomp_light.cpp", "game/overrides/light_layout.cpp"],
+  "round": "SP7",
+  "evidence": "every job taken is made again on the game thread on copies and its block (+0x40..+0xBF, flag bit 1, f0) compared ([sp7light] check differ); every 300th pass also the whole walk serial then SP7 from the same snapshot, all RAM / scratchpad / registers compared ([sp7diff]): the second halves' light displays and the scratch too",
+  "role": "check",
+  "docs": [
+   "docs/sp7.md"
+  ]
+ },
+ "SOTC_SP7_LIGHT_AB": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": ["game/overrides/sp7_light.cpp", "game/overrides/decomp_light.cpp", "game/overrides/light_layout.cpp"],
+  "round": "SP7",
+  "evidence": "the passes alternate the helper walk and the serial walk (both with the native manager), walk 1 timed per arm ([sp7ab] lines every 600 frames)",
+  "role": "measure",
+  "docs": [
+   "docs/sp7.md"
+  ]
+ },
+ "SOTC_SP7_LIGHT_DIFF": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": ["game/overrides/sp7_light.cpp", "game/overrides/decomp_light.cpp", "game/overrides/light_layout.cpp"],
+  "round": "SP7",
+  "evidence": "SOTC_SP7_LIGHT_DIFF=<n>: every n-th pass walk 1 serial, its end state kept, then the SP7 walk from the same start; differing RAM / scratchpad ranges and registers printed ([sp7diff] ... N of M passes equal)",
+  "role": "check",
+  "docs": [
+   "docs/sp7.md"
+  ]
+ },
+ "SOTC_SP7_LIGHT_LOG": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": ["game/overrides/sp7_light.cpp"],
+  "round": "SP7",
+  "evidence": "SOTC_SP7_LIGHT_LOG=<n>: the helper's counters every n frames ([sp7light] passes / jobs / taken / made here / last before a callback / differ / cached / check)",
+  "role": "measure",
+  "docs": [
+   "docs/sp7.md"
+  ]
+ },
+ "SOTC_SP4_STATS": {
+  "class": "D",
+  "default_now": "off: a compile-time #define (game/overrides/sp4_stats.h, 0 in every package; tools/sp4kit/statsbuild.sh sets it in a kit copy)",
+  "files": [
+   "game/overrides/sp4_stats.h",
+   "game/overrides/script_pass.cpp"
+  ],
+  "round": "SP4",
+  "evidence": "the script bodies' census: every wake timed by its body, [sp4s] lines every 600 frames",
+  "role": "measure",
+  "docs": [
+   "docs/sp4.md"
+  ]
+ },
  "SOTC_2D_TEX_ASYNC": {
   "class": "A",
   "default_now": "on (from comment)",
@@ -926,6 +1156,7 @@
   "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
  },
  "SOTC_ANIME108": {
+  "nb54": "deleted in round NB54 (NB53's fork C): the anime tables deferred to the batch's end (not exact; sotc_worker's deferNext / deferHost / deferStats) gone; anime109 stays",
   "class": "F",
   "default_now": "value 0",
   "proposed_default": "delete with parent",
@@ -1985,6 +2216,7 @@
   ]
  },
  "SOTC_BLOOM_LOG": {
+  "nb51a": "sotc_native.cpp's [bloom:game] lines (bloomParams, endFrame) deleted in round NB51 (fork A); the GS / renderer bloom logs stay",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -2233,6 +2465,7 @@
   ]
  },
  "SOTC_BOSSMASK_DUMP": {
+  "nb51a": "deleted in round NB51 (fork A): captureBossFan's mask dump gone",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -2247,6 +2480,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_BOSSMASK_LOG": {
+  "nb51a": "deleted in round NB51 (fork A): captureBossFan's [bossmask] line gone",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -2516,9 +2750,7 @@
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
-  "files": [
-   "game/overrides/decomp_walk.cpp"
-  ],
+  "files": [],
   "round": "C2 (console)",
   "evidence": "name marks a log / check / profiler / test knob",
   "parent": "SOTC_C2SCENE",
@@ -2527,7 +2759,8 @@
    "docs/console_c2.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "nb46": "deleted in round NB46 (docs/nb46.md): decomp_walk.cpp no longer reads it"
  },
  "SOTC_C2SCENE_PF": {
   "class": "E",
@@ -2648,155 +2881,8 @@
    "docs/characters_map.md"
   ]
  },
- "SOTC_CAP20": {
-  "class": "B",
-  "default_now": "feature: Auto (off)",
-  "proposed_default": "player setting (menu; keep current default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "r20",
-  "evidence": "Graphics page \"Frame rate\" (Auto / Steady 20); default Auto (native_renderer.cpp tuning items, saved in settings).",
-  "role": "switch",
-  "console": "yes (menu)",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
- },
- "SOTC_CAP20_LOG": {
-  "class": "D",
-  "default_now": "unset (off)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "game/overrides/sotc_overrides.cpp"
-  ],
-  "round": "r20",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_CAP20",
-  "role": "sub-knob",
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
- "SOTC_CAP20_QUEUE": {
-  "class": "B",
-  "default_now": "unset (off)",
-  "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "game/overrides/sotc_overrides.cpp"
-  ],
-  "round": "r20",
-  "evidence": "tuning knob of SOTC_CAP20 (class follows the parent)",
-  "parent": "SOTC_CAP20",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
- },
- "SOTC_CAP20_TRACE": {
-  "class": "D",
-  "default_now": "unset (off)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "game/overrides/sotc_overrides.cpp"
-  ],
-  "round": "r20",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_CAP20",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
- "SOTC_CAP30": {
-  "class": "B",
-  "default_now": "feature: off",
-  "proposed_default": "player setting (menu; keep current default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "r30",
-  "evidence": "Graphics page \"30 fps cap\"; default off (round 64, user) (native_renderer.cpp tuning items, saved in settings).",
-  "role": "switch",
-  "console": "yes (menu)",
-  "docs": [
-   "docs/decomp.md",
-   "docs/STATUS.md",
-   "docs/worklist.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
- },
- "SOTC_CAP30_ALWAYS": {
-  "class": "B",
-  "default_now": "unset (off)",
-  "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/ps2_runtime.cpp"
-  ],
-  "round": "r30",
-  "evidence": "tuning knob of SOTC_CAP30 (class follows the parent)",
-  "parent": "SOTC_CAP30",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
- },
- "SOTC_CD_AHEAD100": {
-  "class": "A",
-  "default_now": "on (Tuning default)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "r100",
-  "evidence": "On by default (comment); the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
- "SOTC_CD_AHEAD100_KB": {
-  "class": "A",
-  "default_now": "built-in value at the read site",
-  "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/Kernel/Stubs/CD.cpp"
-  ],
-  "round": "r100",
-  "evidence": "tuning knob of SOTC_CD_AHEAD100 (class follows the parent)",
-  "parent": "SOTC_CD_AHEAD100",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
- "SOTC_CD_AHEAD100_LOG": {
-  "class": "D",
-  "default_now": "unset (off)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/Kernel/Stubs/CD.cpp"
-  ],
-  "round": "r100",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_CD_AHEAD100",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
  "SOTC_CENSUS": {
+  "nb52b": "deleted in round NB52 (fork B): the draw functions' census wrappers (kCensus, censusCall, installCensus) gone; docs/native_renderer_map.md keeps its old table",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -2813,6 +2899,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_CHAR104": {
+  "nb54": "round NB54 (NB53's fork C): =1 on, any other value off (round 104's check mode =2, handed over and joined at once, deleted)",
   "class": "F",
   "default_now": "0 on the Vita (kChar104Default)",
   "proposed_default": "off; delete",
@@ -2833,6 +2920,7 @@
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
  },
  "SOTC_CHAR104_CALLS": {
+  "nb54": "deleted in round NB54 (NB53's fork C): the jobs' call census (sotc_worker's setCallCensus / callCensusReport, [calls104]) gone",
   "class": "F",
   "default_now": "value 0",
   "proposed_default": "delete with parent",
@@ -2867,6 +2955,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_CHAR104_JOIN": {
+  "nb54": "deleted in round NB54 (NB53's fork C): the join before each script wake (=wake, script_pass.cpp's beforeWake) gone; the group end's join stays",
   "class": "F",
   "default_now": "unset (off)",
   "proposed_default": "delete with parent",
@@ -2880,6 +2969,7 @@
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
  },
  "SOTC_CHAR104_LOG": {
+  "nb54": "deleted in round NB54 (NB53's fork C): round 104's research census ([seq104] / [char104o] / [char104r] lines, the geoBegin / geoEnd / wake hooks in script_tail.cpp and script_pass.cpp) gone",
   "class": "D",
   "default_now": "value 0",
   "proposed_default": "off / debug build only",
@@ -2913,6 +3003,7 @@
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
  },
  "SOTC_CHAR104_RECOMP": {
+  "nb54": "deleted in round NB54 (NB53's fork C): the recompiled-only mode is the jobs' only one (SOTC_CHAR104=1 always set it)",
   "class": "F",
   "default_now": "value 0",
   "proposed_default": "delete with parent",
@@ -2926,6 +3017,7 @@
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
  },
  "SOTC_CHAR108_REF": {
+  "nb54": "deleted in round NB54 (NB53's fork C): read, never used",
   "class": "D",
   "default_now": "value 2",
   "proposed_default": "off / debug build only",
@@ -2943,6 +3035,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_CHAR111_DIFF": {
+  "nb54": "deleted in round NB54 (NB53's fork C): the [char111d] chunk census gone",
   "class": "D",
   "default_now": "value 0",
   "proposed_default": "off / debug build only",
@@ -3013,6 +3106,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_CHARGEO80_LOG": {
+  "nb50d": "deleted in round NB50 (fork D): the round-80 timing log went with decomp_charageo.cpp",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -3669,6 +3763,39 @@
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
+ "SOTC_CR3": {
+  "class": "R",
+  "default_now": "on (round CR3: getenv, the Vita, release too)",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/ps2_vita_flight.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/flight.h"
+  ],
+  "round": "CR3",
+  "evidence": "=0: no flight recorder file (ux0:data/celosia/flight.txt, the last ~768 coarse events written every 50 ms by the log writer) and no exception handler (kubridge's, when the console loads kubridge: crash.txt with the registers, then the system's crash path). The rings are still written (nothing reads them).",
+  "role": "kill",
+  "docs": [
+   "docs/cr3_flight.md",
+   "docs/rounds.json"
+  ]
+ },
+ "SOTC_CR3_CRASH": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/ps2_vita_flight.cpp"
+  ],
+  "round": "CR3",
+  "evidence": "test knob: <frame>:<null|jump|abort|throw|handler> makes the game thread crash on purpose at that frame (a data abort, a prefetch abort, abort(), an exception out of a noexcept function, or crash.txt written from a made-up context while the game goes on), to show the flight recorder's file survives",
+  "parent": "SOTC_CR3",
+  "role": "sub-knob",
+  "docs": [
+   "docs/cr3_flight.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
  "SOTC_CTL126": {
   "class": "E",
   "default_now": "deleted (round F1)",
@@ -3737,6 +3864,8 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_D1NATIVE": {
+  "nb51d": "no longer read by the cloth step / velocities / doubleTensionMove / getClothDynamics since round NB51 (fork D): their D1 bodies hold the slots (dispatchers and D1_ALIAS pairs deleted); still read for GetCharacterClass / findRecord and elsewhere",
+  "nb50d": "no longer read by ExecCharaGeometry since round NB50 (fork D): X1 is its only body",
   "class": "A",
   "default_now": "on (round F1: code default; kill switch SOTC_D1NATIVE=0, read in every build)",
   "proposed_default": "on",
@@ -3989,6 +4118,7 @@
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
  },
  "SOTC_DELTA111_VERIFY": {
+  "nb54": "deleted in round NB54 (NB53's fork C): delta111's check against round 104's full copies gone (delta111 itself stays)",
   "class": "D",
   "default_now": "value 0",
   "proposed_default": "off / debug build only",
@@ -4591,7 +4721,8 @@
    "docs/display_map.md",
    "docs/decomp_c1.md",
    "docs/rounds.json"
-  ]
+  ],
+  "rt2": "gone from the Vita build (round RT2: the display kick is PS2Memory::displayKick, its FINISH always joined later, as the default did); the Mac keeps the switch"
  },
  "SOTC_DMA_ASYNC_CHECK": {
   "class": "D",
@@ -4640,7 +4771,8 @@
   "parent": "SOTC_DMA_ASYNC",
   "role": "sub-knob",
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "rt2": "gone from the Vita build with its parent (round RT2)"
  },
  "SOTC_DRAW117": {
   "class": "A",
@@ -4690,7 +4822,8 @@
   "console": "implicit",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "nb49": "deleted in round NB49 (docs/nb49.md): decomp_walk.cpp (its only reader) always joins them in the draw loop when not split; draw95On() gone"
  },
  "SOTC_DRAW95_CHECK": {
   "class": "D",
@@ -4714,16 +4847,15 @@
   "class": "A",
   "default_now": "built-in value at the read site",
   "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "game/overrides/decomp_walk.cpp"
-  ],
+  "files": [],
   "round": "r95",
   "evidence": "tuning knob of SOTC_DRAW95 (class follows the parent)",
   "parent": "SOTC_DRAW95",
   "role": "sub-knob",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "nb46": "deleted in round NB46 (docs/nb46.md): decomp_walk.cpp no longer reads it"
  },
  "SOTC_DRAW_DUMP_DIR": {
   "class": "D",
@@ -4952,6 +5084,7 @@
   "f1": "knob deleted, built-in value kept"
  },
  "SOTC_DUMP_SPRITE_PACKETS": {
+  "nb52b": "deleted in round NB52 (fork B): spriteDrawSprite's packet dump hook gone",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -5116,6 +5249,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_FASTNATIVE": {
+  "nb51d": "no longer read by getClothDynamics' T2c entry since round NB51 (fork D)",
   "class": "A",
   "default_now": "on (switch table)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -5235,6 +5369,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_FEEDBACK_LOG": {
+  "nb51a": "deleted in round NB51 (fork A): the feedbackBlur log went with gsRegHook's full body",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -5530,6 +5665,7 @@
   "console": "n/a"
  },
  "SOTC_FORCE_BOSSFAN": {
+  "nb51a": "deleted in round NB51 (fork A): the test forcing went with pushLayerHook's full body",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -5546,6 +5682,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_FORCE_BOSSFAN_CENTRE": {
+  "nb51a": "deleted in round NB51 (fork A): went with SOTC_FORCE_BOSSFAN",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -5563,6 +5700,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_FORCE_FEEDBACK": {
+  "nb51a": "deleted in round NB51 (fork A): the test forcing went with pushLayerHook's full body",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -5576,6 +5714,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_FORCE_UNDERWATER": {
+  "nb51a": "deleted in round NB51 (fork A): the test forcing went with pushLayerHook's full body",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -5591,24 +5730,6 @@
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
- "SOTC_FRAME_INTERVAL": {
-  "class": "F",
-  "default_now": "unset",
-  "proposed_default": "unset",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_recorder.cpp",
-   "game/overrides/sotc_overrides.cpp"
-  ],
-  "round": "",
-  "evidence": "Releases a frame only n VBlanks after the last; recorder test knob? no doc verdict.",
-  "role": "switch",
-  "docs": [
-   "docs/decomp.md",
-   "docs/native_port_log.md",
-   "docs/native_port_plan.md"
-  ],
-  "f1": "untouched: off with no env"
  },
  "SOTC_FRAME_LOG": {
   "class": "D",
@@ -5701,6 +5822,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_GAIN114": {
+  "nb54": "deleted in round NB54 (NB53's fork C): gain114 (characters kept on the game thread by their past gain) and its statistics gone; net114 stays",
   "class": "F",
   "default_now": "value 0",
   "proposed_default": "delete with parent",
@@ -5717,6 +5839,7 @@
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
  },
  "SOTC_GAIN114_PROBE": {
+  "nb54": "deleted in round NB54 (NB53's fork C): with SOTC_GAIN114",
   "class": "F",
   "default_now": "value 30",
   "proposed_default": "delete with parent",
@@ -5733,6 +5856,7 @@
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
  },
  "SOTC_GAIN114_US": {
+  "nb54": "deleted in round NB54 (NB53's fork C): with SOTC_GAIN114",
   "class": "F",
   "default_now": "value 120",
   "proposed_default": "delete with parent",
@@ -5911,6 +6035,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_GLEND_ASYNC": {
+  "nb51a": "deleted in round NB51 (fork A): glEnd's and immFeed128's pairs always fed deferred (the =0 join gone)",
   "class": "A",
   "default_now": "on (from comment)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -6809,21 +6934,6 @@
    "docs/decomp.md"
   ]
  },
- "SOTC_GL_MERGE_MODE": {
-  "class": "A",
-  "default_now": "built-in value at the read site",
-  "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "",
-  "evidence": "tuning knob of SOTC_GL_MERGE (class follows the parent)",
-  "parent": "SOTC_GL_MERGE",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
  "SOTC_GL_MERGE_STATS": {
   "class": "D",
   "default_now": "unset (off)",
@@ -7008,47 +7118,6 @@
    "docs/decomp.md",
    "docs/rounds.json"
   ]
- },
- "SOTC_GL_POOLS": {
-  "class": "A",
-  "default_now": "on (Tuning default)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "",
-  "evidence": "On by default (comment); the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit"
- },
- "SOTC_GL_POOL_COMPACT": {
-  "class": "A",
-  "default_now": "on (from comment)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "",
-  "evidence": "On by default (comment); the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
- "SOTC_GL_POOL_COMPACT_EVERY": {
-  "class": "D",
-  "default_now": "unset (off)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_GL_POOL_COMPACT",
-  "role": "sub-knob",
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_GL_POOL_LOW_MB": {
   "class": "A",
@@ -7252,21 +7321,6 @@
    "docs/decomp.md"
   ],
   "f1": "deleted: the code path and its switch"
- },
- "SOTC_GL_RUN_FRAMES": {
-  "class": "A",
-  "default_now": "value kRunFrames",
-  "proposed_default": "constant (keep current default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "",
-  "evidence": "Tunable with a built-in default; fold into a constant.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
  },
  "SOTC_GL_SCALE_GUARD_MB": {
   "class": "A",
@@ -7696,35 +7750,6 @@
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
- "SOTC_GPUREAD118_US_PER_CALL": {
-  "class": "D",
-  "default_now": "unset (off)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "r118",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "role": "switch",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
- "SOTC_GPUREAD118_US_PER_MB": {
-  "class": "D",
-  "default_now": "unset (off)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "r118",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "role": "switch",
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
  "SOTC_GPU_SKIN": {
   "class": "A",
   "default_now": "on (Tuning default)",
@@ -7880,6 +7905,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_GSREG_ASYNC": {
+  "nb51a": "deleted in round NB51 (fork A): the 2D writes are always fed deferred (its =0 path, a join at every write, gone)",
   "class": "A",
   "default_now": "on (from comment)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -7896,6 +7922,7 @@
   ]
  },
  "SOTC_GSREG_CENSUS": {
+  "nb51a": "deleted in round NB51 (fork A): gsRegCensus deleted",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -7928,6 +7955,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_H1TURN": {
+  "nb52b": "deleted in round NB52 (fork B): round H1's frame-release hold is always on (it was already constant-on in a release build: ps2_diag::env)",
   "class": "R",
   "default_now": "on (round H1: ps2_diag::env, release too)",
   "proposed_default": "on",
@@ -8019,6 +8047,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_HIDE_HEADER": {
+  "nb52d": "deleted in round NB52 (fork D): modelDispHook's debugging skip of one header gone (also out of hookjobs' debugging list)",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -8105,48 +8134,6 @@
   ],
   "f1": "moved E -> F: live on the Mac runner (kChar104Default is 1 off the Vita, 0 on the Vita); its worker hooks are in decomp_hot44d / decomp_scriptvm. Off on the Vita with no env. Needs a decision for the Mac test bed."
  },
- "SOTC_HOLD_FRAMES": {
-  "class": "A",
-  "default_now": "value 3 (Tuning)",
-  "proposed_default": "constant (keep current default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "",
-  "evidence": "Tunable with a built-in default; fold into a constant.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
- "SOTC_HOLD_INCOMPLETE": {
-  "class": "A",
-  "default_now": "on (Vita defaultTuning)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "",
-  "evidence": "On by default (comment); the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit"
- },
- "SOTC_HOLD_TERRAIN_MS": {
-  "class": "A",
-  "default_now": "value 1500",
-  "proposed_default": "constant (keep current default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
-  ],
-  "round": "",
-  "evidence": "Tunable with a built-in default; fold into a constant.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
  "SOTC_HOOK_ASYNC": {
   "class": "A",
   "default_now": "on (Vita defaultTuning)",
@@ -8202,6 +8189,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_HOOK_LEAN": {
+  "nb52d": "deleted in round NB52 (fork D): round 32's lean hook is the only path (the =0 round-31 path gone: the per-word matrix / camera / projection / lights reads, readPalette through the VU picture, the hook's second part walk; g_hookLean gone)",
   "class": "A",
   "default_now": "on (from comment)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -8235,6 +8223,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_HOOK_LEAN_STATS": {
+  "nb52d": "deleted in round NB52 (fork D): the [hook-lean] counters and line gone (LeanStats, leanStatsOn, the prefetch queue's counts)",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -8429,6 +8418,7 @@
   ]
  },
  "SOTC_HOTLIST47": {
+  "nb51d": "no longer read by getClothDynamics since round NB51 (fork D): T2c's entry and D1's driver run with it off too (the =0 path, the recompiled body, gone)",
   "class": "A",
   "default_now": "on (switch table)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -8476,6 +8466,7 @@
   "f1": "deleted: the code path and its switch"
  },
  "SOTC_IDLE_TURN": {
+  "nb52b": "deleted in round NB52 (fork B): round 25's idle turn (sotc_decomp::idleTurn) is always on (the =0 path gone)",
   "class": "A",
   "default_now": "on (from comment)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -8489,19 +8480,6 @@
   "docs": [
    "docs/decomp.md"
   ]
- },
- "SOTC_IK80_LOG": {
-  "class": "D",
-  "default_now": "unset (off)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "game/overrides/decomp_ikquat.cpp"
-  ],
-  "round": "r80",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "role": "switch",
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_IMM128": {
   "class": "A",
@@ -8661,7 +8639,8 @@
   "console": "implicit",
   "docs": [
    "docs/decomp.md"
-  ]
+  ],
+  "nb49": "deleted in round NB49 (docs/nb49.md): decomp_walk.cpp (its only reader) always holds the particle geodisps for the light pass; join95On() gone"
  },
  "SOTC_K1": {
   "class": "F",
@@ -9081,6 +9060,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_LAYER_MIRROR": {
+  "nb51a": "deleted in round NB51 (fork A): the host layer stack always follows the guest's (decomp D11; the =0 raw push gone)",
   "class": "A",
   "default_now": "on (from comment)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -9230,6 +9210,7 @@
   ]
  },
  "SOTC_LEAVES": {
+  "nb49e": "no longer read by layout_simple.cpp since round NB49 (fork E, docs/nb49.md): its =0 path there deleted (GetLayoutClass in layout_geometry.cpp still reads it: removing it there benched slower)",
   "class": "A",
   "default_now": "on (switch table)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -10066,6 +10047,7 @@
   ]
  },
  "SOTC_LOG_GSREG": {
+  "nb51a": "deleted in round NB51 (fork A): the gsReg writer log went with gsRegHook's full body",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -10098,6 +10080,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_LOG_LAYER": {
+  "nb51a": "no longer read by pushLayerHook since round NB51 (fork A) (its pusher / [bossfx] log gone); still read by the model draw log",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -10114,6 +10097,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_LOG_MALLOC": {
+  "nb52b": "deleted in round NB52 (fork B): the boot heap log gone; iosMallocAlign's wrapper (the boot's heap order) stays, the ...NoCheck / iosFree wrappers (log only) are not registered any more",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -10300,6 +10284,7 @@
   "role": "sub-knob"
  },
  "SOTC_MDS_LANE_VERIFY": {
+  "nb52d": "deleted in round NB52 (fork D): round 61's lane verify gone (the old code run at the hook beside the lane, Snap / snap / unsnap, the CLIP record checks, the [mdslane] verify line)",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -10475,6 +10460,7 @@
   "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
  },
  "SOTC_MODEL_DUMP": {
+  "nb52b": "deleted in round NB52 (fork B): the modelDisp / getCameraContext / meshDisp dump hooks gone with tools/model_view.py, the dump's one reader",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -10491,6 +10477,9 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_MOTION": {
+  "nb51d": "no longer read by clothmath_doubleTensionMove since round NB51 (fork D): its =0 path (the recompiled body) deleted",
+  "nb50d": "no longer read for ExecCharaGeometry since round NB50 (fork D): its =0 path (the old body) deleted",
+  "nb49e": "no longer read by layout_simple.cpp since round NB49 (fork E, docs/nb49.md): its =0 path there deleted",
   "class": "A",
   "default_now": "on (switch table)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -10524,21 +10513,6 @@
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
- "SOTC_MOVE_MEMO": {
-  "class": "A",
-  "default_now": "on (from comment)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "game/overrides/sotc_native.cpp"
-  ],
-  "round": "",
-  "evidence": "On by default (comment); the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
  },
  "SOTC_MOVE_MEMO_CHECK": {
   "class": "D",
@@ -10959,6 +10933,8 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_NATIVE_LOG": {
+  "nb52d": "round NB52 (fork D): its [native-hidden] line in modelDispHook gone (the other readers stay)",
+  "nb51a": "no longer read by glEndHook / screenBlurHook / zFogHook / endFrame since round NB51 (fork A) ([gl] / [sblur] / [native-fog] / [native-vfog] / [bossfx] / [dof] / [bloomcol] / [native-frame] / [layerfog] lines gone); still read elsewhere",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -11037,6 +11013,7 @@
   "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
  },
  "SOTC_NATIVE_NOGL": {
+  "nb51a": "deleted in round NB51 (fork A): glEndHook / immFeed128 always feed the gl pairs",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -11238,6 +11215,7 @@
   "console": "n/a"
  },
  "SOTC_NATIVE_SKIP": {
+  "nb52d": "deleted in round NB52 (fork D): modelDispHook's debugging skip gone (and dt1's g_skipEnv); a model with no header (0) still returns at that point, as the unset switch's value did",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -12112,21 +12090,6 @@
    "docs/decomp.md"
   ]
  },
- "SOTC_PACE110_HYST": {
-  "class": "A",
-  "default_now": "built-in value at the read site",
-  "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "game/overrides/sotc_overrides.cpp"
-  ],
-  "round": "r110",
-  "evidence": "tuning knob of SOTC_PACE110 (class follows the parent)",
-  "parent": "SOTC_PACE110",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
  "SOTC_PACE110_TRACE": {
   "class": "D",
   "default_now": "value 0",
@@ -12557,6 +12520,8 @@
   "f1": "deleted with the E switch it checked / logged"
  },
  "SOTC_POSE82": {
+  "nb50d": "no longer read by ExecCharaGeometry since round NB50 (fork D): X1 runs with it off too (its =0 path, the old body, deleted)",
+  "nb49e": "no longer read by layout_geometry.cpp since round NB49 (fork E, docs/nb49.md): its =0 path there (general() only) deleted with pose82::layout",
   "class": "A",
   "default_now": "on (switch table)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -13388,7 +13353,8 @@
    "docs/decomp.md",
    "docs/native_r1.md",
    "docs/rounds.json"
-  ]
+  ],
+  "nb49": "deleted in round NB49 (docs/nb49.md): decomp_walk.cpp (its only reader) always tries decomp_dl::addSortHost first"
  },
  "SOTC_R1SORT_CHECK": {
   "class": "D",
@@ -14005,6 +13971,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_RIDE_LOG": {
+  "nb52a": "deleted in round NB52 (fork A): round CO1's [mt] mount-try lines (=1) and round LD1's [ld1] stage-manager / variation lines (=2) gone with the LD1 ride-freeze aids (SOTC_LD1_FORCE / GOTO / FOOT / UNFREEZE); the [ride] lines of SOTC_RIDE_FLAG stay",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -14015,6 +13982,7 @@
   "evidence": "The ride route's mount tries, step by step ([mt] lines: what the route asks of the pad, what the game's pad block has, places, yaws, control modes; docs/decomp_co1.md section 8)."
  },
  "SOTC_RIDE_PROBE": {
+  "nb52a": "deleted in round NB52 (fork A): round B4's [rideprobe] hooks on the ride-off / mount calls gone",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -14099,98 +14067,8 @@
   "console": "implicit",
   "docs": [
    "docs/decomp.md"
-  ]
- },
- "SOTC_RUNBUDGET118_KB": {
-  "class": "A",
-  "default_now": "value kRunBudget0",
-  "proposed_default": "constant (keep current default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
   ],
-  "round": "r118",
-  "evidence": "Tunable with a built-in default; fold into a constant.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
- "SOTC_RUNCOPY112_KB": {
-  "class": "A",
-  "default_now": "value 1024",
-  "proposed_default": "constant (keep current default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "r112",
-  "evidence": "Tunable with a built-in default; fold into a constant.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
- "SOTC_RUNDMA112": {
-  "class": "A",
-  "default_now": "on (default 1)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "r112",
-  "evidence": "On by default per the read site / its comment; the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit"
- },
- "SOTC_RUNSRC118": {
-  "class": "A",
-  "default_now": "on (from comment)",
-  "proposed_default": "on (already default; delete the =0 path later)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "r118",
-  "evidence": "On by default (comment); the switch only restores an older path.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md",
-   "docs/display_map.md"
-  ]
- },
- "SOTC_RUNSRC118_CHECK": {
-  "class": "D",
-  "default_now": "deleted (round Z1b)",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "r118",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "parent": "SOTC_RUNSRC118",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
-  "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
- },
- "SOTC_RUNSRC118_MB": {
-  "class": "A",
-  "default_now": "built-in value at the read site",
-  "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
-  ],
-  "round": "r118",
-  "evidence": "tuning knob of SOTC_RUNSRC118 (class follows the parent)",
-  "parent": "SOTC_RUNSRC118",
-  "role": "sub-knob",
-  "docs": [
-   "docs/decomp.md"
-  ]
+  "rt2": "no effect on the Vita (round RT2: no SIF RPC there; libdbc's calls are answered in Kernel/Syscalls/SifVita.cpp); the Mac keeps it"
  },
  "SOTC_S10DRAW": {
   "class": "A",
@@ -15108,18 +14986,6 @@
    "docs/decomp_r1.md"
   ]
  },
- "SOTC_S3CHARA_KEYS_MIN": {
-  "class": "A",
-  "default_now": "value 24",
-  "proposed_default": "constant (keep current built-in default)",
-  "files": [
-   "game/overrides/s3_chara.cpp"
-  ],
-  "round": "S3",
-  "evidence": "tuning knob of SOTC_S3CHARA (class follows the parent)",
-  "parent": "SOTC_S3CHARA",
-  "role": "sub-knob"
- },
  "SOTC_S3CHARA_LOG": {
   "class": "D",
   "default_now": "value 0",
@@ -15153,6 +15019,7 @@
   ]
  },
  "SOTC_S4DISP": {
+  "nb51a": "no longer read by the display list hooks since round NB51 (fork A): their S4 lean bodies run with it off too (the =0 path did the same work)",
   "class": "A",
   "default_now": "on (switch table)",
   "proposed_default": "on (already default; delete the =0 path later)",
@@ -15191,6 +15058,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_S4DISP_HOOKS": {
+  "nb51a": "deleted in round NB51 (fork A): round S4's lean hooks are the only bodies of gsRegHook / pushLayerHook / popLayerHook (the full twins gone)",
   "class": "A",
   "default_now": "on (from comment)",
   "proposed_default": "constant (keep current built-in default)",
@@ -15765,6 +15633,7 @@
   "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
  },
  "SOTC_SAC_FARCHARA_DIST": {
+  "nb50d": "deleted in round NB50 (fork D): the far-character cut's limit is the constant 40 (its release value) in x1_charageo.cpp",
   "class": "B",
   "default_now": "unset (off)",
   "proposed_default": "constant (keep current built-in default)",
@@ -15850,6 +15719,7 @@
   "f1": "menu item; its env variable read through ps2_diag::env: ignored in a release build (the menu / settings.cfg only)"
  },
  "SOTC_SAC_STATS": {
+  "nb50d": "deleted in round NB50 (fork D): the far-character cut's dev log not carried into x1_charageo.cpp",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -15881,6 +15751,7 @@
   ]
  },
  "SOTC_SBLUR_IDENTITY": {
+  "nb51a": "deleted in round NB51 (fork A): identity screen blurs are always left out",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -15913,6 +15784,7 @@
   ]
  },
  "SOTC_SBLUR_LOG": {
+  "nb51a": "deleted in round NB51 (fork A): screenBlurHook's [sblur] line gone",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -16028,7 +15900,7 @@
  },
  "SOTC_SCRSAMP102": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round CT1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/sotc_prof.cpp"
@@ -16040,7 +15912,8 @@
    "docs/decomp.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ct1": "deleted (round CT1: the subsystem profiler rewritten as lean per-thread brackets; docs/ct1_gamethread.md)"
  },
  "SOTC_SEG123": {
   "class": "E",
@@ -16253,6 +16126,37 @@
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_SG1": {
+  "class": "R",
+  "default_now": "on (round SG1: getenv, release too)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "SG1",
+  "evidence": "=0: every texture drawn with its file's CLUT, not the palette in use (texture state block +0xc) that texScaleClutAlpha / texScaleClut write: the colossi's vital-point sigils drawn at the file's alpha all the time (user's console report, WB10, Barba), where the game keeps them at alpha 0 until the sword's light raises getWeakPointEffectIntensity; and skinned (GPU-posed) two-texture surfaces drawn without their second pass, as before (the sigils' glyph, the second texture of surfaces 67 / 68, missing: only the glow cloud).",
+  "role": "kill",
+  "docs": [
+   "docs/decomp_sg1.md",
+   "docs/rounds.json"
+  ]
+ },
+ "SOTC_SG1_LOG": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "SG1",
+  "evidence": "diagnostic: [sg1] lines, every live-palette unpacking (header, size, palette, alpha range, id) and counts every 600 frames (palettes compared, KB, live, unpacked); each skinned surface's second pass once (textures, ALPHA_2, layer, second coordinates' range); SOTC_SG1_DUMP=<dir>: live textures' level 0 as RGBA8",
+  "role": "sub-knob",
+  "parent": "SOTC_SG1",
+  "docs": [
+   "docs/decomp_sg1.md"
+  ],
+  "compiled_out_by_release_build": true
  },
  "SOTC_SG2Q139": {
   "class": "A",
@@ -16649,7 +16553,8 @@
   "docs": [
    "docs/decomp.md",
    "docs/display_map.md"
-  ]
+  ],
+  "nb49": "deleted in round NB49 (docs/nb49.md): decomp_walk.cpp (its only reader) clears / scans the plain bucket arrays eight words at a time always; sort140On() gone"
  },
  "SOTC_SORT140_CHECK": {
   "class": "D",
@@ -16681,6 +16586,22 @@
   "role": "switch",
   "compiled_out_by_release_build": true,
   "f1": "deleted with the E switch it checked / logged"
+ },
+ "SOTC_SP1": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on (=0 only for the console A/B; delete the =0 path later)",
+  "files": [
+   "game/overrides/decomp_subthread.cpp",
+   "game/overrides/decomp_sema.cpp"
+  ],
+  "round": "SP1",
+  "evidence": "Round SP1 (docs/sp1.md): the sleeping sub-threads' flat table and WaitSema's uncontended path; tools/sp1_subthread_check.py 20 000 cases 0 differ on and off, mutants killed; =0 restores the unordered_map and the WaitSema stub.",
+  "role": "switch",
+  "console": "A/B pending",
+  "docs": [
+   "docs/sp1.md"
+  ]
  },
  "SOTC_SPR111": {
   "class": "F",
@@ -16716,6 +16637,7 @@
   "z1b": "deleted (round Z1b: check code; docs/decomp_z1b.md)"
  },
  "SOTC_SPR_COPY_CHUNKED": {
+  "nb52b": "deleted in round NB52 (fork B): copyViaSpr takes the chunks only when it must (an overlap from below, past the RAM's end)",
   "class": "D",
   "default_now": "off",
   "proposed_default": "off / debug build only",
@@ -16766,22 +16688,6 @@
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
- "SOTC_STRIPS_DEBUG": {
-  "class": "D",
-  "default_now": "off",
-  "proposed_default": "off / debug build only",
-  "files": [
-   "game/overrides/decomp_walk.cpp"
-  ],
-  "round": "",
-  "evidence": "name marks a log / check / profiler / test knob",
-  "role": "switch",
-  "docs": [
-   "docs/decomp.md"
-  ],
-  "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
- },
  "SOTC_SUB139": {
   "class": "A",
   "default_now": "on (switch table)",
@@ -16823,7 +16729,7 @@
    "game/overrides/sotc_prof.cpp",
    "game/overrides/sotc_worker.cpp"
   ],
-  "round": "",
+  "round": "ct1",
   "evidence": "name marks a log / check / profiler / test knob",
   "role": "switch",
   "docs": [
@@ -16832,11 +16738,12 @@
    "docs/rounds.json"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ct1": "rewritten (round CT1): 1 = level-1 brackets, 2 = + level 2; [sub] lines every SOTC_SUBSYS_PROF_EVERY frames; tools/sub_report.py; docs/ct1_gamethread.md. The old one stopped at boot (its machine probe called left-out functions)."
  },
  "SOTC_SUBSYS_PROF_EXTRA": {
   "class": "D",
-  "default_now": "on (from comment)",
+  "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/sotc_prof.cpp"
@@ -16847,6 +16754,24 @@
   "role": "sub-knob",
   "docs": [
    "docs/decomp.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ct1": "0xaddr:group:name,... (round CT1)"
+ },
+ "SOTC_SUBSYS_PROF_EVERY": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/sotc_prof.cpp"
+  ],
+  "round": "ct1",
+  "evidence": "game frames between two [sub] reports (300, at least 30)",
+  "parent": "SOTC_SUBSYS_PROF",
+  "role": "sub-knob",
+  "docs": [
+   "docs/ct1_gamethread.md"
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
@@ -16868,9 +16793,26 @@
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
- "SOTC_SUBSYS_PROF_ONLY": {
+ "SOTC_SUBSYS_PROF_MAXCALLS": {
   "class": "D",
   "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/sotc_prof.cpp"
+  ],
+  "round": "ct1",
+  "evidence": "a bracket above this many calls a frame in a window is switched off (400)",
+  "parent": "SOTC_SUBSYS_PROF",
+  "role": "sub-knob",
+  "docs": [
+   "docs/ct1_gamethread.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_SUBSYS_PROF_ONLY": {
+  "class": "D",
+  "default_now": "deleted (round CT1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/sotc_prof.cpp"
@@ -16885,11 +16827,12 @@
    "docs/rounds.json"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ct1": "deleted (round CT1: the subsystem profiler rewritten as lean per-thread brackets; docs/ct1_gamethread.md)"
  },
  "SOTC_SUBSYS_PROF_SLOW": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round CT1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/sotc_prof.cpp"
@@ -16902,11 +16845,12 @@
    "docs/decomp.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ct1": "deleted (round CT1: the subsystem profiler rewritten as lean per-thread brackets; docs/ct1_gamethread.md)"
  },
  "SOTC_SUBSYS_PROF_TIMELINE": {
   "class": "D",
-  "default_now": "unset (off)",
+  "default_now": "deleted (round CT1)",
   "proposed_default": "off / debug build only",
   "files": [
    "game/overrides/sotc_prof.cpp"
@@ -16919,7 +16863,8 @@
    "docs/decomp.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "ct1": "deleted (round CT1: the subsystem profiler rewritten as lean per-thread brackets; docs/ct1_gamethread.md)"
  },
  "SOTC_SURFACE_MEMO": {
   "class": "A",
@@ -17049,6 +16994,7 @@
   "f1": "deleted: the code path and its switch"
  },
  "SOTC_SYSTEM_SKIP": {
+  "nb52b": "deleted in round NB52 (fork B): every system hook is registered with SOTC_NATIVE (SOTC_NATIVE=0 still leaves them all to the game)",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -17402,21 +17348,6 @@
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
- "SOTC_TERRAIN_BUILD_US": {
-  "class": "A",
-  "default_now": "value 2500",
-  "proposed_default": "constant (keep current default)",
-  "files": [
-   "game/overrides/sotc_native.cpp"
-  ],
-  "round": "",
-  "evidence": "Tunable with a built-in default; fold into a constant.",
-  "role": "switch",
-  "console": "implicit",
-  "docs": [
-   "docs/decomp.md"
-  ]
- },
  "SOTC_TEST_SUSPEND": {
   "class": "D",
   "default_now": "unset (off)",
@@ -17464,6 +17395,74 @@
   "docs": [
    "docs/decomp.md",
    "docs/display_map.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_TX1_POKE": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/decomp_tex64.cpp"
+  ],
+  "round": "TX1",
+  "evidence": "test knob (round TX1): <frame>[:<every>[:<us>]]: the game thread suspends and resumes the idle texture-offload thread (sceKernelSuspendThreadForVM / ResumeThreadForVM), as the hang watchdog's register read does; freezes Vita3K (docs/tx1_tex64_hang.md)",
+  "parent": "SOTC_TEX64",
+  "role": "sub-knob",
+  "docs": [
+   "docs/tx1_tex64_hang.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_TX1_STALL": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/decomp_tex64.cpp"
+  ],
+  "round": "TX1",
+  "evidence": "test knob (round TX1): <frame>:<s>[:<every>]: the game thread sleeps <s> s in texReset: a frame over 30 s, the hang watchdog's third report",
+  "parent": "SOTC_TEX64",
+  "role": "sub-knob",
+  "docs": [
+   "docs/tx1_tex64_hang.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_TX1_STRESS": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/decomp_tex64.cpp"
+  ],
+  "round": "TX1",
+  "evidence": "test knob (round TX1): <n> empty texture-offload hand-overs before every job, each joined at once; widens the hand-over's windows n times a frame",
+  "parent": "SOTC_TEX64",
+  "role": "sub-knob",
+  "docs": [
+   "docs/tx1_tex64_hang.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_TX1_STRESS_US": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "game/overrides/decomp_tex64.cpp"
+  ],
+  "round": "TX1",
+  "evidence": "test knob (round TX1): the texture-offload thread sleeps <us> between finishing a job and its wake-up",
+  "parent": "SOTC_TEX64",
+  "role": "sub-knob",
+  "docs": [
+   "docs/tx1_tex64_hang.md"
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
@@ -17632,6 +17631,7 @@
   ]
  },
  "SOTC_TRACE_CALLS": {
+  "nb52b": "deleted in round NB52 (fork B): the call tracer (tracedCall, installCallTracing) gone with tools/gameplay_fps.sh, its one user; sotc_worker.cpp no longer reads it either",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -17646,6 +17646,7 @@
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
  "SOTC_TRACE_EVERY": {
+  "nb52b": "deleted in round NB52 (fork B): went with SOTC_TRACE_CALLS",
   "class": "D",
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
@@ -18131,7 +18132,8 @@
    "docs/decomp.md",
    "docs/display_map.md",
    "docs/rounds.json"
-  ]
+  ],
+  "nb49": "round NB49 (docs/nb49.md): decomp_walk.cpp no longer reads it (its prefetches always); decomp_prefetch, decomp_collision, coll_flush, sotc_native still do"
  },
  "SOTC_WALK67_AHEAD": {
   "class": "A",
@@ -18153,8 +18155,7 @@
   "default_now": "unset (off)",
   "proposed_default": "off / debug build only",
   "files": [
-   "game/overrides/decomp_hot47e.cpp",
-   "game/overrides/decomp_walk.cpp"
+   "game/overrides/decomp_hot47e.cpp"
   ],
   "round": "r79",
   "evidence": "name marks a log / check / profiler / test knob",
@@ -18164,7 +18165,8 @@
    "docs/perf_p2.md"
   ],
   "compiled_out_by_release_build": true,
-  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "nb46": "deleted in round NB46 (docs/nb46.md): decomp_walk.cpp no longer reads it"
  },
  "SOTC_WALK83": {
   "class": "A",
@@ -18181,7 +18183,8 @@
    "docs/decomp.md",
    "docs/display_map.md",
    "docs/rounds.json"
-  ]
+  ],
+  "nb49": "round NB49 (docs/nb49.md): decomp_walk.cpp no longer reads it (the walk object's class once a walk always); light_layout.cpp still does"
  },
  "SOTC_WALK83_CHECK": {
   "class": "D",
@@ -18391,6 +18394,7 @@
   ]
  },
  "SOTC_X1": {
+  "nb50d": "deleted in round NB50 (fork D, docs/nb50.md): the kill switch gone with decomp_charageo.cpp's old ExecCharaGeometry body; X1 (x1_charageo.cpp) is the only body (x1_chara.h deleted)",
   "class": "A",
   "default_now": "on (round F1: code default; kill switch SOTC_X1=0, read in every build)",
   "proposed_default": "on",
@@ -18832,6 +18836,7 @@
   "f1": "knob deleted, built-in value kept"
  },
  "SOTC_Y2": {
+  "nb51d": "deleted in round NB51 (fork D): getClothDynamics' slot is T2c's entry in every build (y2::on and its =0 path, D1's driver as the slot, gone)",
   "class": "A",
   "default_now": "on (round F1: code default; kill switch SOTC_Y2=0, read in every build)",
   "proposed_default": "on",
@@ -19361,6 +19366,23 @@
    "docs/rounds.json"
   ]
  },
+ "SOTC_HW1_REGS": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/ps2_vita_hang.cpp"
+  ],
+  "round": "TX1",
+  "evidence": "test knob (round TX1): the hang watchdog reads every thread's registers after 30 s in Vita3K too (off: not in Vita3K, whose resume breaks kernel waits)",
+  "parent": "SOTC_HW1",
+  "role": "sub-knob",
+  "docs": [
+   "docs/tx1_tex64_hang.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
  "SOTC_HW1_TEST": {
   "class": "D",
   "default_now": "off",
@@ -19635,5 +19657,497 @@
    "docs/decomp_cw1.md"
   ],
   "compiled_out_by_release_build": true
+ },
+ "SOTC_UP1_TEST": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/platform/vita/update/vita_update.c",
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp"
+  ],
+  "round": "UP1",
+  "evidence": "Updater tests: \"url=..;delay=..;auto=1;loop=..;blocks=..;tab=..;item=..\" (vita_update.c). Compiled out of a release build (SOTC_RELEASE).",
+  "role": "switch",
+  "docs": [
+   "docs/decomp_up1.md",
+   "docs/release_config.md"
+  ],
+  "compiled_out_by_release_build": true
+ },
+ "SOTC_AS1_HOLD": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/platform/vita/update/boot_splash.cpp"
+  ],
+  "round": "AS1",
+  "evidence": "=<ms>: the boot splash's clock stands at 0 that long, so that a recording holds its first frame (compared with the system's pic0: 0 pixels differ in Vita3K). Compiled out of a release build (SOTC_RELEASE).",
+  "role": "switch",
+  "docs": [
+   "docs/decomp_as1.md",
+   "docs/release_config.md"
+  ],
+  "compiled_out_by_release_build": true
+ },
+ "SOTC_GL_PX98_MIN": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "in1",
+  "role": "switch",
+  "docs": [
+   "docs/decomp_in1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "evidence": "measuring knob: the least draws of a frame SOTC_GL_PX98 measures (default 300; the intro's frames have ~240)",
+  "parent": "SOTC_GL_PX98"
+ },
+ "SOTC_GPU86S_EVERY": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "in1",
+  "role": "switch",
+  "docs": [
+   "docs/decomp_in1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build",
+  "evidence": "measuring knob: [gpu86s] / [scene93] every n presents instead of 600 (the console's GPU time per scene)",
+  "parent": "SOTC_GPU86_LOG"
+ },
+ "SOTC_GP1": {
+  "class": "A",
+  "default_now": "on (Tuning gp1Particles default)",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gp1)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GP1",
+  "evidence": "Particles cut to the texture cells their alpha can show (the renderer's 0.02 cut-out, an eighth to spare), invisible ones not drawn, and the Vita's own particle fragment program (the plain SOFT program's arithmetic without the guard / uniform alpha test). Same pixels; see docs/gp1_particles.md for the Vita3K pixel counts and the console measurement to make.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=...,gp1 (its windows turn it off)",
+  "docs": [
+   "docs/gp1_particles.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GP1_CHECK_EVERY": {
+  "class": "D",
+  "default_now": "unset (off); compiled only into a check build (SOTC_GP1_CHECK 1 in sotc_native.cpp)",
+  "proposed_default": "off / check build only",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "GP1",
+  "evidence": "=<n>: one frame in n, each cut particle's left-out part sampled (12 x 12 points, bilinear, repeat) against the texture's own alpha: [gp1check] lines (count, greatest alpha found, where).",
+  "role": "check",
+  "docs": [
+   "docs/gp1_particles.md"
+  ],
+  "compiled_out_by_release_build": true
+ },
+ "SOTC_GP2": {
+  "class": "A",
+  "default_now": "on (Tuning gp2HalfParticles default)",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gp2)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GP2",
+  "evidence": "The Vita: a layer made of particles only (Normal / Additive, not more Additive draws than Normal ones, not fogged by depth, at least SOTC_GP2_MIN pictures of screen area) drawn into a half-size picture (premultiplied colour + coverage), depth-tested in its fragment program against the picture's own depth buffer read as a DF32M texture (vglTexImageDepthBuffer), then laid over the picture once. A quarter of the particles' pixels; not bit-exact (half resolution, bilinear); see docs/gp2_title_gpu.md for the pictures and the console measurement to make.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=...,gp2 (its windows turn it off)",
+  "docs": [
+   "docs/gp2_title_gpu.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GP2_MIN": {
+  "class": "B",
+  "default_now": "1 (pictures)",
+  "proposed_default": "1",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "GP2",
+  "evidence": "The least screen area of a particle layer (its triangles' projected area, a bound, in pictures) for SOTC_GP2's half-size picture: under it the layer is drawn into the picture as before (the scene split and the full-picture composite cost more than the pixels saved).",
+  "role": "tuning",
+  "docs": [
+   "docs/gp2_title_gpu.md"
+  ]
+ },
+ "SOTC_GP2_FINE": {
+  "class": "B",
+  "default_now": "2048 (pixels)",
+  "proposed_default": "2048",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "GP2",
+  "evidence": "A particle under this many pixels of the 512 x 448 picture (GP1's upper bound for its 'small' particles: its corners' parallelogram projected) goes to a draw of its own after the others (DrawState::particleFine), kept at the picture's size when its layer is drawn at half size (the lake's splash droplets came out soft at 256); 0: none.",
+  "role": "tuning",
+  "docs": [
+   "docs/gp2_title_gpu.md"
+  ]
+ },
+ "SOTC_GP2_DEBUG": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "GP2",
+  "evidence": "Debugging the half-size particle picture: 1 left empty (the composite alone), 3 no composite (the layer's big particles not shown), 6 / 7 the picture replaced by the half-size picture's alpha / colour, 8 the frames that drew a layer at half size marked (a black square at the top-left corner), 9 the layer drawn into the picture itself through the half-size program, its depth test from the depth texture alone (the GPU's off).",
+  "role": "debug",
+  "docs": [
+   "docs/gp2_title_gpu.md"
+  ],
+  "compiled_out_by_release_build": true
+ },
+ "SOTC_AB_SAVE_TEST": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp"
+  ],
+  "round": "GP2",
+  "evidence": "=<n>: from the n-th menu update, at the first one with the particles off (an A/B window of `ptcl`), the live and the player's values, the menu's view, then settings.cfg saved and read back ([abtest] lines): the file keeps the player's values.",
+  "role": "check",
+  "docs": [
+   "docs/gp2_title_gpu.md"
+  ],
+  "compiled_out_by_release_build": true
+ },
+ "SOTC_AU1": {
+  "class": "A",
+  "default_now": "on (=0 off)",
+  "proposed_default": "on; delete the =0 path once a console run confirms",
+  "files": [
+   "PS2Recomp/ps2xIOP/include/ps2x/iop/audio_stats.h",
+   "PS2Recomp/ps2xIOP/src/native/sound_mixer.cpp",
+   "PS2Recomp/ps2xIOP/src/emulator/services/iop_sg2.cpp"
+  ],
+  "round": "AU1",
+  "evidence": "docs/decomp_au1.md: the voices' sound time by the driver's ticks (ENVX at the tick, key offs held to their tick's frame)",
+  "role": "kill switch",
+  "console": "no",
+  "docs": [
+   "docs/decomp_au1.md"
+  ]
+ },
+ "SOTC_GX2_LAST": {
+  "class": "A",
+  "default_now": "on on the Vita (Tuning default; off on the Mac: no CG programs / vitaGL keep there)",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx2last, group gx2all)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX2",
+  "evidence": "The picture's last scene (begun by the bloom's add after the Vita bloom mask, finalKeep) loads no depth / stencil when no draw from the bloom's layer on needs them (GX1's test; gx1Depth's setting came after that scene had begun with a load: [gpuscn] showed r19 'L'). ~1.1 MB of load a frame less. Vita3K frozen frames with gx2all flipping: 0 pixels differ (docs/decomp_gx2.md).",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx2last (or gx2all; its windows turn it off)",
+  "docs": [
+   "docs/decomp_gx2.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX2_STORE": {
+  "class": "A",
+  "default_now": "on on the Vita (Tuning default; off on the Mac: no CG programs / vitaGL keep there)",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx2store, group gx2all)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX2",
+  "evidence": "With gx2last: the scene before it (the shadows' darkening, the layers up to the bloom, the bloom mask) stores no depth / stencil (nothing loads them after it). Armed only when the shadows' event is the one run just before the bloom; vitaGL's scene count checks that the mask was drawn in the darkening's scene ([gx2] broken must stay 0). ~1.1 MB of store a frame less. 0 pixels differ.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx2store (or gx2all; its windows turn it off)",
+  "docs": [
+   "docs/decomp_gx2.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX2_BG": {
+  "class": "A",
+  "default_now": "on on the Vita (Tuning default; off on the Mac: no CG programs / vitaGL keep there)",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx2bg, group gx2all)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX2",
+  "evidence": "The background's alpha-tested draws with the guard (layer 1, 256 x 256) through AT programs with the screen varying: the guard and the cut-out (alpha < max(0.02, x) from the CPU) as one discard, no y > 0 terms. Vita3K shader log: the plain (NOLOD) cut-out program with the guard 32 -> 21 lines after PHAS (15 without the fog mix), LOD 33. 0 pixels differ.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx2bg (or gx2all; its windows turn it off)",
+  "docs": [
+   "docs/decomp_gx2.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX2_NOFOG": {
+  "class": "F",
+  "default_now": "off (Tuning default false; SOTC_GX2_NOFOG=1 turns it on)",
+  "proposed_default": "off until a console frozen-frame / picture check: may move a pixel by one level on the console",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX2",
+  "evidence": "gx2bg's and gx2soft's programs without the vertex fog's mix for draws without vertex fog (the factor is w / w), as GP1's PFOG 0: guard plain 21 -> 15 lines after PHAS, particle 18 -> 12. Vita3K frozen frames: 0 pixels differ, but the programs take w x rcp(z) in half floats (shader log), which can be 1 - 2^-11 on the console: a pixel may move by one level there. Default off (a pixel-changing candidate); its A/B needs SOTC_GX2_NOFOG=1 in env.txt.",
+  "role": "switch",
+  "console": "A/B with SOTC_GX2_NOFOG=1 SOTC_AB_FLAG=gx2nofog (without the =1 the A/B is A/A)",
+  "docs": [
+   "docs/decomp_gx2.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX2_SOFT": {
+  "class": "A",
+  "default_now": "on on the Vita (Tuning default; off on the Mac: no CG programs / vitaGL keep there)",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx2soft, group gx2all)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX2",
+  "evidence": "Draws that are not particles but took GX1's plain SOFT AT program (NOLOD, not skinned, no alpha-test pass) through GP1's particle program (the cut-out 0.02 as a constant): 18 -> 18 lines after PHAS with the fog mix (one uniform fewer), 12 without (gx2nofog). 0 pixels differ.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx2soft (or gx2all; its windows turn it off)",
+  "docs": [
+   "docs/decomp_gx2.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GL_FREEZE_BLUR": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "GX2",
+  "evidence": "with SOTC_GL_FREEZE: the frozen frame is the first hand-over from n with a screen blur (the q13 path), for the frozen-frame pixel compare",
+  "role": "switch",
+  "parent": "SOTC_GL_FREEZE",
+  "docs": [
+   "docs/decomp_gx2.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_GX1_AT": {
+  "class": "A",
+  "default_now": "gx1At / gx1Depth on on the Vita, off on the Mac; gx1Empty on",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx1at, group gx1all)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX1",
+  "evidence": "Lean alpha-test draws (CUT / SOFT, no guard, no background fog) through AT programs: the cut-out's sides from the CPU, no guard and no always-false terms (fur 34 -> 20/21 instructions a pixel). Registered by round GX2 (GX1 left it out).",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx1at or gx1all",
+  "docs": [
+   "docs/decomp_gx1.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX1_EMPTY": {
+  "class": "A",
+  "default_now": "gx1At / gx1Depth on on the Vita, off on the Mac; gx1Empty on",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx1empty, group gx1all)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX1",
+  "evidence": "A draw whose every pixel is under the cut-out (greatest alpha under 0.02) left out. Registered by round GX2.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx1empty or gx1all",
+  "docs": [
+   "docs/decomp_gx1.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX1_DEPTH": {
+  "class": "A",
+  "default_now": "gx1At / gx1Depth on on the Vita, off on the Mac; gx1Empty on",
+  "proposed_default": "on; =0 is the console A/B's baseline (AB name gx1depth, group gx1all)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "GX1",
+  "evidence": "The picture's last scene without the depth / stencil load when nothing left tests depth (set after that scene had begun in the bloom-last frames: round GX2's gx2last does it there). Registered by round GX2.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx1depth or gx1all",
+  "docs": [
+   "docs/decomp_gx1.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GPU_SCENES": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "GX1",
+  "evidence": "measuring: a [gpuscn] table every n timed frames (each scene's target, size, depth load / store, GPU ms a frame and a scene, share, draws; vitaGL's scene notifications). Registered by round GX2.",
+  "role": "switch",
+  "docs": [
+   "docs/decomp_gx1.md",
+   "docs/decomp_gx2.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_GPU_SPLIT": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "GX1",
+  "evidence": "measuring only (slower): the picture's scene broken at every layer (2: and class) by an empty 16 x 16 scene, so that [gpuscn] times each layer. Registered by round GX2.",
+  "role": "switch",
+  "parent": "SOTC_GPU_SCENES",
+  "docs": [
+   "docs/decomp_gx1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_PL1_CORES": {
+  "class": "A",
+  "default_now": "1 (std::getenv)",
+  "proposed_default": "1; 0 restores the old core map, 2 puts both workers on cores 1 + 3",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "PL1",
+  "evidence": "docs/decomp_pl1.md: with core 3 ours (K3 state 2) the helpers leave the render thread's core 2 (0x60000 before). In-run A/B name pl1cores (tools/pl1_ab.py). Registered by round GX2 (PL1 left it out).",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=pl1cores",
+  "docs": [
+   "docs/decomp_pl1.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX3_FUR": {
+  "class": "B",
+  "default_now": "off (Tuning default false on every platform; a player option, settings.cfg key gx3_fur)",
+  "proposed_default": "off: a player option in Settings > Graphics > GPU cuts (changes the picture a little)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h",
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp"
+  ],
+  "round": "GX3",
+  "evidence": "Fur shells: runs of skinned alpha-tested draws in a layer, each run its own texture and the same vertex counts in order, form a stack; every other inner shell is left out and the next one drawn at 1.25x opacity. Valus's fight (frozen hand-over 6300): see docs/decomp_gx3.md for the px98 change and the side-by-side.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx3fur (its on windows force it on, off windows off) or gx3all",
+  "docs": [
+   "docs/decomp_gx3.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX3_BLOOM": {
+  "class": "B",
+  "default_now": "off (Tuning default false on every platform; a player option, settings.cfg key gx3_bloom)",
+  "proposed_default": "off: a player option in Settings > Graphics > GPU cuts (changes the picture a little)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h",
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp"
+  ],
+  "round": "GX3",
+  "evidence": "The Vita bloom chain's 256 mask and its 128 / 64 reductions (3 of its 5 scenes) left out: region mode 31 makes the 64 x 64 mask from 16 nearest picture texels inside the temporal step. Shrine frozen frame: 1 038 pixels of 1.9 M differ (RMSE 0.0028).",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx3bloom (its on windows force it on, off windows off) or gx3all",
+  "docs": [
+   "docs/decomp_gx3.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX3_BLUR": {
+  "class": "B",
+  "default_now": "off (Tuning default false on every platform; a player option, settings.cfg key gx3_blur)",
+  "proposed_default": "off: a player option in Settings > Graphics > GPU cuts (changes the picture a little)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h",
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp"
+  ],
+  "round": "GX3",
+  "evidence": "The screen blur's copies halved (rounded up; same span, same averaging): title flyover blur frame steps 4 -> 2, edges move by a few levels.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=gx3blur (its on windows force it on, off windows off) or gx3all",
+  "docs": [
+   "docs/decomp_gx3.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GX3_FUR_ALPHA": {
+  "class": "D",
+  "default_now": "unset (1.25)",
+  "proposed_default": "unset / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "GX3",
+  "evidence": "with gx3Fur: the opacity factor of the shell after one left out (1-4)",
+  "role": "switch",
+  "parent": "SOTC_GX3_FUR",
+  "docs": [
+   "docs/decomp_gx3.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  }
 }

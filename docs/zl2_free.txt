@@ -1,0 +1,1 @@
+01132d58  # CheckLegalCollisionGP (ZL2's zl2_free.txt: freed in the throwaway)

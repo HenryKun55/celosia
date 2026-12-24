@@ -6,8 +6,8 @@
 //  - created where the layout class is set up: the geometry handle (class +0x144) by manager_sub_010EF930, the sort
 //    record handle (class +0x140) and the three flag bytes' first values (+0x1B6 billboard, +0x1B7 camera-linked, +0x1B8
 //    the access switch) by manager_sub_010EFD08 (decomp_liftd6_00.cpp);
-//  - the access switch by SetLayoutObjAccessSwitch / SetLayoutObjAccessSwitchThisObjOnly (decomp_liftd7_03.cpp,
-//    decomp_liftd6_00.cpp), the two orientation flags by updateObjectGeo (decomp_hot46i.cpp);
+//  - the access switch by SetLayoutObjAccessSwitch / SetLayoutObjAccessSwitchThisObjOnly (access_exact.h,
+//    decomp_access.cpp), the two orientation flags by updateObjectGeo (decomp_hot46i.cpp);
 //  - freed at FlushLayoutObj / FlushLayoutObjImmediate (decomp_liftd6_00.cpp);
 //  - dropped when the guest heap's garbage pass moves a block one of its handles lies in (copyViaSpr notes the move;
 //    the readers' begin handles it).

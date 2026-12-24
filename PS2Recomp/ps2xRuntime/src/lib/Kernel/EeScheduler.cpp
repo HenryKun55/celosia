@@ -6,8 +6,10 @@
 #include "ps2_log.h"
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_stats.h"
+#include "runtime/ps2_hx1.h"
 #include "runtime/ps2_thread_load.h"
 #include "runtime/ps2_a9.h"
+#include "runtime/pf12_ctxcache.h"
 #include "ps2x/iop/audio_stats.h"
 
 #include <algorithm>
@@ -134,6 +136,11 @@ namespace
     }
 }
 
+namespace pf12rt
+{
+    R5900Context *g_ctx[2] = {nullptr, nullptr}; // (PF12: runtime/pf12_ctxcache.h)
+}
+
 EeScheduler::EeScheduler(PS2Runtime &runtime)
     : m_runtime(runtime),
       m_clock(runtime.m_eeClock),
@@ -151,7 +158,7 @@ void EeScheduler::reset(uint8_t *rdram, const R5900Context &mainContext)
     m_executorThread = std::this_thread::get_id();
     m_rdram = rdram;
     m_readyQueues = {};
-    m_threads.clear();
+    m_threads.clear(); pf12rt::inval(); // (PF12)
     forgetThreadCache();
     m_coFree.clear();
     for (const auto &co : m_co)
@@ -180,7 +187,7 @@ void EeScheduler::reset(uint8_t *rdram, const R5900Context &mainContext)
     m_dmacTailOrder = 1000;
     m_enabledIntcMask = 0xFFFFFFFFu;
     m_enabledDmacMask = 0xFFFFFFFFu;
-    m_currentThreadId = 0;
+    m_currentThreadId = 0; pf12rt::inval(); // (PF12)
     m_rescheduleRequested = false;
     m_timeSliceExpired = false;
     m_insideInterrupt = false;
@@ -360,7 +367,7 @@ void EeScheduler::run()
             {
                 GuestThread *owner = &acquireInvocationThread();
                 owner->status = EeThreadStatus::Running;
-                m_currentThreadId = owner->id;
+                m_currentThreadId = owner->id; pf12rt::inval(); // (PF12)
                 renewTimeSlice();
             }
         }
@@ -737,7 +744,7 @@ int EeScheduler::deleteThread(int id, uint32_t &ownedStack)
     {
         ownedStack = it->second.stack;
     }
-    m_threads.erase(it);
+    m_threads.erase(it); pf12rt::inval(); // (PF12)
     forgetThreadCache();
     publishSnapshot();
     return KE_OK;
@@ -783,10 +790,10 @@ int EeScheduler::startThread(int id, uint32_t arg, const R5900Context &caller, b
     const int id = exiting->id;
     const uint32_t ownedStack = deleteThreadRecord && exiting->ownsStack ? exiting->stack : 0u;
     makeDormant(*exiting);
-    m_currentThreadId = 0;
+    m_currentThreadId = 0; pf12rt::inval(); // (PF12)
     if (deleteThreadRecord && id != kMainThreadId)
     {
-        m_threads.erase(id);
+        m_threads.erase(id); pf12rt::inval(); // (PF12)
         forgetThreadCache();
     }
     if (ownedStack != 0u)
@@ -847,7 +854,7 @@ int EeScheduler::suspendThread(int id, bool interruptSafe)
     {
     case EeThreadStatus::Running:
         target->status = EeThreadStatus::Suspended;
-        m_currentThreadId = 0;
+        m_currentThreadId = 0; pf12rt::inval(); // (PF12)
         m_rescheduleRequested = true;
         break;
     case EeThreadStatus::Ready:
@@ -1085,7 +1092,7 @@ int EeScheduler::rotateReadyQueue(int priority, bool interruptSafe)
     else if (self && self->currentPriority == priority)
     {
         enqueueReady(*self);
-        m_currentThreadId = 0;
+        m_currentThreadId = 0; pf12rt::inval(); // (PF12)
         m_rescheduleRequested = true;
     }
     else
@@ -1137,7 +1144,7 @@ void EeScheduler::transferIfRequested(bool interruptSafe)
         GuestThread *self = currentThread();
         assert(self != nullptr);
         enqueueReady(*self, true);
-        m_currentThreadId = 0;
+        m_currentThreadId = 0; pf12rt::inval(); // (PF12)
     }
     m_rescheduleRequested = false;
     m_timeSliceExpired = false;
@@ -1448,7 +1455,7 @@ void EeScheduler::invokeCurrent(GuestInvocation invocation)
     invocation.sequence = ++m_invocationSequence;
     if (owner->invocations.size() >= GuestThread::kMaxInvocations)
         throw std::runtime_error("EE: too many nested guest callbacks");
-    owner->invocations.push_back(std::move(invocation));
+    owner->invocations.push_back(std::move(invocation)); pf12rt::inval(); // (PF12)
     publishSnapshot();
     runInvocation(*owner);
 }
@@ -1583,6 +1590,8 @@ void EeScheduler::dispatchIrq(bool dmac, uint32_t cause)
     {
         return;
     }
+    if (hx1::g_on)
+        hx1::g_intc[dmac ? 1 : 0][cause & 15u].fetch_add(1, std::memory_order_relaxed);
     {
         static uint64_t counts[2][64] = {};
         const uint64_t n = ++counts[dmac ? 1 : 0][cause & 63u];
@@ -2084,7 +2093,7 @@ void EeScheduler::makeRunning(GuestThread &item)
     assert(m_currentThreadId == 0);
     assert(item.status == EeThreadStatus::Ready);
     item.status = EeThreadStatus::Running;
-    m_currentThreadId = item.id;
+    m_currentThreadId = item.id; pf12rt::inval(); // (PF12)
     ++g_eeS11.runs[item.id >= 0 && item.id < 15 ? item.id : 15];
     renewTimeSlice();
 }
@@ -2100,7 +2109,7 @@ void EeScheduler::makeDormant(GuestThread &item)
     item.resumeCompletion = {};
     item.suspendCount = 0;
     item.wakeupCount = 0;
-    item.invocations.clear();
+    item.invocations.clear(); pf12rt::inval(); // (PF12)
     if (item.co && item.co != m_coRunning)
     {
         // Another thread ended it (TerminateThread): its frames are given up where they are.
@@ -2195,7 +2204,7 @@ EeHostCo &EeScheduler::coFor(GuestThread &item)
     co->depth = 0;
     co->sp = host_co::make(co->stack.top(), &EeScheduler::coEntry, co);
     item.co = co;
-    item.invocations.reserve(GuestThread::kMaxInvocations);
+    item.invocations.reserve(GuestThread::kMaxInvocations); pf12rt::inval(); // (PF12)
     return *co;
 }
 
@@ -2236,7 +2245,7 @@ void EeScheduler::coEntry(void *co)
     if (GuestThread *self = thread(id); self && self->co == &co) // (not after ExitThread: exitCurrent ended it)
     {
         makeDormant(*self);
-        m_currentThreadId = 0;
+        m_currentThreadId = 0; pf12rt::inval(); // (PF12)
     }
     freeCo(&co); // (its stack is used again only from the dispatcher)
     m_coRunning = nullptr;
@@ -2352,7 +2361,7 @@ void EeScheduler::pushPending(GuestThread &self)
 {
     const bool needsStack = getRegU32(&m_pendingInvocations.front().context, 29) == 0u;
     const uint32_t stackTop = needsStack ? invocationStackTop() : 0u;
-    GuestInvocation &invocation = self.invocations.emplace_back(std::move(m_pendingInvocations.front()));
+    GuestInvocation &invocation = self.invocations.emplace_back(std::move(m_pendingInvocations.front())); pf12rt::inval(); // (PF12)
     m_pendingInvocations.pop_front();
     if (needsStack)
         SET_GPR_U32(&invocation.context, 29, stackTop);
@@ -2362,8 +2371,11 @@ void EeScheduler::runInvocation(GuestThread &self)
 {
     ++g_eeCo.handlers;
     const bool wasInside = m_insideInterrupt;
+    const hx1::Time hx1Time(hx1::kIntc, &g_eeCo.switches);
     {
         GuestInvocation &invocation = self.invocations.back();
+        if (hx1::g_on)
+            hx1::g_kind[static_cast<int>(invocation.kind) & 7].fetch_add(1, std::memory_order_relaxed);
         m_insideInterrupt = invocation.kind == GuestInvocationKind::Interrupt;
         vu0Acquire(self);
         runGuest(invocation.context);
@@ -2371,7 +2383,7 @@ void EeScheduler::runInvocation(GuestThread &self)
     if (m_vu0OwnerValid && m_vu0Owner.threadId == self.id && m_vu0Owner.depth == self.invocations.size())
         flushVu0Owner();
     GuestInvocation completed = std::move(self.invocations.back());
-    self.invocations.pop_back();
+    self.invocations.pop_back(); pf12rt::inval(); // (PF12)
     m_insideInterrupt = wasInside;
     vu0Acquire(self);
     m_profileContext.store(&self.activeContext(), std::memory_order_relaxed);
@@ -2438,7 +2450,7 @@ void EeScheduler::parkCurrent(EeWaitState wait)
     }
     self->wait = std::move(wait);
     self->status = self->suspendCount == 0 ? EeThreadStatus::Waiting : EeThreadStatus::WaitingSuspended;
-    m_currentThreadId = 0;
+    m_currentThreadId = 0; pf12rt::inval(); // (PF12)
     publishSnapshot();
 }
 
@@ -2497,7 +2509,7 @@ void EeScheduler::applyPendingPreemption()
     GuestThread *self = currentThread();
     assert(self != nullptr);
     enqueueReady(*self, !m_timeSliceExpired);
-    m_currentThreadId = 0;
+    m_currentThreadId = 0; pf12rt::inval(); // (PF12)
     m_rescheduleRequested = false;
     m_timeSliceExpired = false;
 }
@@ -2673,15 +2685,22 @@ void EeScheduler::processEvent(const EeEvent &event)
         // (its GS interrupt queued) before the VBlank's own work: the GS
         // finished it long before on the PS2, and the GP thread this VBlank
         // wakes polls for it.
+#if defined(__vita__)
+        m_runtime.memory().displayJoin(PS2Memory::kJoinVblank); // round RT2
+#else
         m_runtime.memory().vif1AsyncJoin(PS2Memory::kJoinVblank);
+#endif
         ++m_vsyncTick;
         m_runtime.memory().gs().vsyncTick.store(m_vsyncTick, std::memory_order_release);
         ps2_stats::vblanks.store(m_vsyncTick, std::memory_order_relaxed);
+#if !defined(__vita__)
         // The frame the game shows now: queue its capture after every GS
         // packet the VU1 thread still holds for it, without waiting for them.
+        // (Round HX1: the Vita has no GS picture to capture.)
         m_runtime.memory().runInVu1Order([gs = &m_runtime.gs()]
                                          { gs->runInGifOrder([gs]
                                                              { gs->queuePresentation(); }); });
+#endif
         if ((m_vsyncTick & 1u) != 0u)
         {
             m_runtime.memory().gs().csr.fetch_or(0x2000ull, std::memory_order_acq_rel);
@@ -2928,7 +2947,15 @@ void EeScheduler::syncCyclesToHostClock()
     {
         return;
     }
-    const auto elapsed = std::chrono::steady_clock::now() - m_hostClockBase;
+    auto elapsed = std::chrono::steady_clock::now() - m_hostClockBase;
+    // Round LD1: the process did not run for 2 s or more (the console paused it): that time is not the game's.
+    if (__builtin_expect(elapsed - m_lastHostElapsed > std::chrono::seconds(2), 0))
+    {
+        const auto gap = elapsed - m_lastHostElapsed - std::chrono::milliseconds(50);
+        m_hostClockBase += gap;
+        elapsed -= gap;
+    }
+    m_lastHostElapsed = elapsed;
     // Round A9 sweep: the two 64-bit divisions (nanoseconds -> microseconds, then microsecondsToEeCycles' / 10^6) without
     // __aeabi_ldivmod / __aeabi_uldivmod (the A9 has no divide instruction; ps2_a9.h: the same quotients for every input,
     // the product's and the sum's 64-bit wrap kept).
@@ -2938,7 +2965,9 @@ void EeScheduler::syncCyclesToHostClock()
     {
         static_assert(std::is_same_v<std::remove_const_t<decltype(elapsed)>, std::chrono::nanoseconds>, "syncCyclesToHostClock: steady_clock in ns");
         const uint64_t us = static_cast<uint64_t>(ps2_a9::sdiv1000(static_cast<int64_t>(elapsed.count())));
-        hostCycles = ps2_a9::udiv1e6(us * EeScheduler::kEeClockHz + 999999ull);
+        // (whole seconds apart: us * the clock passed 64 bits after 17 hours)
+        const uint64_t seconds = ps2_a9::udiv1e6(us);
+        hostCycles = seconds * EeScheduler::kEeClockHz + ps2_a9::udiv1e6((us - seconds * 1000000ull) * EeScheduler::kEeClockHz + 999999ull);
     }
     else
         hostCycles = microsecondsToEeCycles(static_cast<uint64_t>(
@@ -3045,6 +3074,7 @@ void EeScheduler::enableHostClockSync()
     // Start counting real time from the current emulated time.
     m_hostClockBase = std::chrono::steady_clock::now() -
                       std::chrono::microseconds(eeNow() * 1000000ull / kEeClockHz);
+    m_lastHostElapsed = std::chrono::steady_clock::now() - m_hostClockBase;
     m_hostClockSync = true;
 }
 
@@ -3066,7 +3096,7 @@ bool EeScheduler::n5IdleYield()
     }
     ++n5stat::idleYields;
     enqueueReady(*self);
-    m_currentThreadId = 0;
+    m_currentThreadId = 0; pf12rt::inval(); // (PF12)
     m_rescheduleRequested = true;
     transferIfRequested(false);
     return true;

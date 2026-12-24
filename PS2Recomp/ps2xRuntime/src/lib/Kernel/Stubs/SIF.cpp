@@ -163,59 +163,35 @@ namespace ps2_stubs
             return false;
         }
 
-        bool canAccessEeRange(const uint8_t *rdram, uint32_t address, uint32_t sizeBytes)
+        // Round LD2: the range as one block of host memory, or nullptr (an address nobody maps, or a range over a region's
+        // end: refused). Before, every byte was looked up by itself, up to four times: 24 % of the game thread while the
+        // sound data goes over at the start.
+        uint8_t *eeRange(uint8_t *rdram, uint32_t address, uint32_t sizeBytes)
         {
-            if (!rdram)
-            {
-                return false;
-            }
-            if (sizeBytes == 0u)
-            {
-                return true;
-            }
-            if (sizeBytes - 1u > std::numeric_limits<uint32_t>::max() - address)
-            {
-                return false;
-            }
-            for (uint32_t i = 0u; i < sizeBytes; ++i)
-            {
-                const uint32_t byteAddress = address + i;
-                if (!isCopyableGuestAddress(byteAddress) || getConstMemPtr(rdram, byteAddress) == nullptr)
-                {
-                    return false;
-                }
-            }
-            return true;
+            if (!rdram || sizeBytes == 0u || sizeBytes > PS2_RAM_SIZE || sizeBytes - 1u > std::numeric_limits<uint32_t>::max() - address)
+                return nullptr;
+            const uint32_t last = address + (sizeBytes - 1u);
+            if (!isCopyableGuestAddress(address) || !isCopyableGuestAddress(last))
+                return nullptr;
+            uint8_t *first = getMemPtr(rdram, address);
+            const uint8_t *end = getConstMemPtr(rdram, last);
+            return first && end == first + (sizeBytes - 1u) ? first : nullptr;
         }
 
-        bool readEeRange(const uint8_t *rdram, uint32_t address, void *destination, uint32_t sizeBytes)
+        bool canAccessEeRange(const uint8_t *rdram, uint32_t address, uint32_t sizeBytes)
         {
-            if ((!destination && sizeBytes != 0u) || !canAccessEeRange(rdram, address, sizeBytes))
-                return false;
-            auto *bytes = static_cast<uint8_t *>(destination);
-            for (uint32_t i = 0u; i < sizeBytes; ++i)
-            {
-                const uint8_t *source = getConstMemPtr(rdram, address + i);
-                if (!source)
-                    return false;
-                bytes[i] = *source;
-            }
-            return true;
+            return rdram && (sizeBytes == 0u || eeRange(const_cast<uint8_t *>(rdram), address, sizeBytes));
         }
 
         bool writeEeRange(uint8_t *rdram, uint32_t address, const void *source, uint32_t sizeBytes)
         {
-            if ((!source && sizeBytes != 0u) || !canAccessEeRange(rdram, address, sizeBytes))
+            if (sizeBytes == 0u)
+                return rdram != nullptr;
+            uint8_t *to = eeRange(rdram, address, sizeBytes);
+            if (!source || !to)
                 return false;
             ps2TraceGuestRangeWrite(rdram, address, sizeBytes, "SIF IOP-to-EE DMA", nullptr);
-            const auto *bytes = static_cast<const uint8_t *>(source);
-            for (uint32_t i = 0u; i < sizeBytes; ++i)
-            {
-                uint8_t *destination = getMemPtr(rdram, address + i);
-                if (!destination)
-                    return false;
-                *destination = bytes[i];
-            }
+            std::memcpy(to, source, sizeBytes);
             return true;
         }
     }
@@ -715,8 +691,8 @@ namespace ps2_stubs
                                                                     });
                 }
                 const uint32_t sizeBytes = static_cast<uint32_t>(xfer.size);
-                std::vector<uint8_t> payload(sizeBytes);
-                if (!readEeRange(rdram, xfer.src, payload.data(), sizeBytes) || !runtime->writeIopMemory(xfer.dest, payload.data(), payload.size()))
+                const uint8_t *from = eeRange(rdram, xfer.src, sizeBytes);
+                if (!from || !runtime->writeIopMemory(xfer.dest, from, sizeBytes))
                 {
                     ok = false;
                     break;
@@ -749,8 +725,6 @@ namespace ps2_stubs
             setReturnS32(ctx, 0);
             return;
         }
-
-        ps2_syscalls::dispatchDmacHandlersForCause(rdram, runtime, 5u);
 
         setReturnS32(ctx, static_cast<int32_t>(allocateSifDmaTransferId()));
     }

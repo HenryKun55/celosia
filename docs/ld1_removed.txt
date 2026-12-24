@@ -1,0 +1,9 @@
+# Round LD1's functions without their generated body (its commits 894fa67 and 6a26c06; docs/decomp_ld1.md): the disc layer is a host
+# file reader (game/overrides/disc.cpp); CD.cpp lost the stubs these generated wrappers called, and 0x1AC9C8 (the old reader under
+# iosCdSt*) is reached by nobody. LD1 and LD2 listed them in game/runner_dead.txt by hand; tools/co1_reach.py and
+# x1_dead_generated.py read this file since round M4, so the tools write the same list.
+0x001ac9c8 kernel_sub_001AC9C8 gone
+0x001e05f8 sceCdRead gone
+0x001e07d8 sceCdReadIOPm gone
+0x00117798 sceCdSync gone
+0x00117838 sceCdSyncS gone

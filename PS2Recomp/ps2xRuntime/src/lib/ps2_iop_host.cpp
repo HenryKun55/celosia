@@ -259,12 +259,16 @@ void PS2IopHostAdapter::audioCommand(uint32_t sid,
     {
         receivePointer = nullptr;
     }
-    m_runtime.audioBackend().onSoundCommand(sid,
-                                            function,
-                                            sendPointer,
-                                            send.size,
-                                            receivePointer,
-                                            receive.size);
+    // Round RT1: PS2Recomp's generic sound player (ps2_audio.cpp: VAG files decoded and played on libsd commands) is gone:
+    // SotC's sound is the SG2 driver (N2 / PS1); no libsd command reaches here in any route. Said once if one ever does.
+    (void)sendPointer;
+    (void)receivePointer;
+    static bool told = false;
+    if (!told)
+    {
+        told = true;
+        std::fprintf(stderr, "[rt1] libsd command sid %08x fn %u: no generic PS2 sound path on the host, ignored\n", sid, function);
+    }
 }
 
 std::string PS2IopHostAdapter::hostPath(ps2x::iop::HostPathKind kind) const

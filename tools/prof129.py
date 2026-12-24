@@ -39,7 +39,7 @@ NATIVE_GROUPS = [
     ('collision', r'decomp_collision|coll1\d\d|hot47j|decomp_finder|collcensus|camcoll|ground85|probe84|seg80|Collision'),
     ('camera', r'decomp_cam126|decomp_camera|[Cc]amera'),
     ('particles', r'hot47e|ptcl|particle|decomp_wind|hot48c|hot46j|isys48'),
-    ('characters', r'quat|pose82|decomp_chara|decomp_char1|curve|motion|cloth|ctrl|gaze|bridle|skeleton|nodeinterp|charageo|hot44d|lifebar|gc13b8dc8|ikquat|charlod'),
+    ('characters', r'quat|pose82|decomp_chara|decomp_char1|curve|motion|cloth|ctrl|gaze|bridle|skeleton|nodeinterp|charageo|hot44d|lifebar|gc13b8dc8|ikquat|ik_quat|charlod'),
     ('display', r'sotc_native|decomp_walk|decomp_light|decomp_dl\b|decomp_dl::|prefetch|modelclip|skinpal|sortlist|layoutclass|texreset|hot43g|decomp_leaves|decomp_tex|native_renderer|decomp_reloc|hookjobs|\bgl[A-Z]'),
     ('scripts/AI', r'decomp_ai|aiparam|decomp_isys\b|decomp_isys::|subthread|pointsort|hot46h|decomp_scr|decomp_obj96|decomp_group|ambient|decomp_hot4'),
     ('runtime/libc', r'mem(cpy|set|move|cmp)|sceClib|str(cmp|len|cpy|ncpy|chr)|malloc|free\b|heap120|sym120|EeScheduler|PS2Runtime|ps2_|sotc_worker|printf|fmt102|gctick|sotc_decomp|sotc_prof|finishGuestCall|callGuest|__aeabi|_veneer|lean_'),

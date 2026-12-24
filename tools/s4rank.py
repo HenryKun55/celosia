@@ -11,7 +11,7 @@ groups = {
     'palettes read back (hook + kick)': r'readChainPalette|kickCopy',
     'model hook + mds lane (game thread)': r'modelDispHook|mdsPartWalk|mdsPlanPackets|mdslane::join|hookScrolls127|queueNextDraw|packetListHash|modelDispState|syncFrame',
     'walk / clip / sort / light natives': r'decomp_walk::|decomp_light::|decomp_dl::|decomp_layout|decomp_modelclip|decomp_pointsort|decomp_hot43b|decomp_prefetch|decomp_group|decomp_ambient|decomp_hot44a::clipKeepTest',
-    'textures (request, reset, anim, VRAM)': r'texTransRequest|decomp_texreset|texResetFast|vramReset|vramAlloc|textureRecord|decomp_texanim|decomp_hot46f|decomp_texframe',
+    'textures (request, reset, anim, VRAM)': r'texTransRequest|decomp_texreset|texResetFast|vramReset|vramAlloc|textureRecord|decomp_texanim|tex_anim::|tex_records|tex_resolve|vram_blocks|decomp_texframe|tex_reset|tex_transfers',
     'callGuest dispatch (all callers)': r'sotc_decomp::callGuest',
     "S4's own code": r's4disp::',
 }

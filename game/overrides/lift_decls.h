@@ -191,7 +191,6 @@ namespace lift_d1
     LiftFn CheckSwordIndicateAimPoint;
     LiftFn CheckUnderVariableXZSurface;
     LiftFn ClearDisplay;
-    LiftFn ClipCollisionDB;
     LiftFn ClipCollisionDirect;
     LiftFn ClipCollisionDirectCallBackDoubleSide;
     LiftFn ClipCollisionDirectCallBackOneObj;
@@ -507,7 +506,6 @@ namespace lift_d1
     LiftFn GetCollisionCameraAttributeShareArray;
     LiftFn GetCollisionCameraAttributeShareArrayNumber;
     LiftFn GetCollisionDBAttribute;
-    LiftFn GetCollisionDBAttributeAdr;
     LiftFn GetCollisionDBCurrentPointOnLastPlane;
     LiftFn GetCollisionDBEdgeInfo;
     LiftFn GetCollisionDBEdgeVertexPoint;
@@ -515,7 +513,6 @@ namespace lift_d1
     LiftFn GetCollisionDBLastPointOnCurrentPlane;
     LiftFn GetCollisionDBNext3;
     LiftFn GetCollisionDBNext3Direct;
-    LiftFn GetCollisionDBPlane;
     LiftFn GetCollisionDBPlaneNormalZQuaternion;
     LiftFn GetCollisionDBPositionWithNodeLocalPos;
     LiftFn GetCollisionDBPositionWithST;
@@ -561,8 +558,6 @@ namespace lift_d1
     LiftFn GetGeometryPointerCollisionDB;
     LiftFn GetGeometryPointerObject;
     LiftFn GetGeometryPointerObjectParentNodeId;
-    LiftFn GetGeometryPointerQuatPos;
-    LiftFn GetGeometryPointerQuaternion;
     LiftFn GetGeometryPointerScale;
     LiftFn GetGeometryPointerSurfaceAttribute;
     LiftFn GetGeometryPointerSurfacePlane;
@@ -1236,7 +1231,6 @@ namespace lift_d1
     LiftFn SetGameLightAvailable;
     LiftFn SetGameLightUserFunc;
     LiftFn SetGameLightUserParam;
-    LiftFn SetGeoDispClassLightColMan;
     LiftFn SetGeometryPointerChainPos;
     LiftFn SetGeometryPointerGlobalState;
     LiftFn SetGeometryPointerGlobalStatePointer;
@@ -1251,8 +1245,6 @@ namespace lift_d1
     LiftFn SetLayoutClassRootQuaternion;
     LiftFn SetLayoutClassScaleElem;
     LiftFn SetLayoutDisplayFlag;
-    LiftFn SetLayoutObjAccessSwitch;
-    LiftFn SetLayoutObjAccessSwitchThisObjOnly;
     LiftFn SetLayoutObjCollisionEnableFlag;
     LiftFn SetLayoutObjDebugResetFunc;
     LiftFn SetLayoutObjSubDispFunc;
@@ -1350,7 +1342,6 @@ namespace lift_d1
     LiftFn UpdateGlobalLightDistant;
     LiftFn UpdateGlobalLightInRange;
     LiftFn UpdateGlobalLightOutRange;
-    LiftFn UpdateLayoutClassParentGeometry;
     LiftFn UpdateLayoutClassPastGeometry;
     LiftFn Update_TimeFVECTORInter;
     LiftFn ViewIntervalClip;
@@ -1607,7 +1598,6 @@ namespace lift_d1
     LiftFn charrootdyn_setkeepcolhitstatus;
     LiftFn charrootdyn_slidecollision;
     LiftFn charrootdyn_slidecollisionCB;
-    LiftFn charrootdyn_updateCharacterClassParentGeometry;
     LiftFn charrootdyn_updateParentPointGPInfo;
     LiftFn checkChangeWeaponTypeSwordToOther;
     LiftFn checkDeadMotionLoadByScriptDataSystem;
@@ -2338,7 +2328,6 @@ namespace lift_d1
     LiftFn gamecore_sub_013F78A8;
     LiftFn gamecore_sub_013F7F38;
     LiftFn gamecore_sub_013F8380;
-    LiftFn gamecore_sub_013F8668;
     LiftFn gamecore_sub_013F96B0;
     LiftFn gamecore_sub_013F9910;
     LiftFn gamecore_sub_013F9BA8;
@@ -3490,7 +3479,6 @@ namespace lift_d1
     LiftFn isatty;
     LiftFn ischedRestart;
     LiftFn ischedStop;
-    LiftFn isysAddGroupWithLinkParam;
     LiftFn isysCreateExceptionThread;
     LiftFn isysCreateModuleObjExisted;
     LiftFn isysDebugSetSubThreadSleepProtection;
@@ -3510,7 +3498,6 @@ namespace lift_d1
     LiftFn isysGetSubThreadWorkSize;
     LiftFn isysGetXffEntryPointPreRelocation;
     LiftFn isysGetXffWorkSize;
-    LiftFn isysGroupForFirst;
     LiftFn isysInitGroup;
     LiftFn isysInitISYSLetterObj;
     LiftFn isysInitModuleObjExisted;
@@ -3579,7 +3566,6 @@ namespace lift_d1
     LiftFn kernel_sub_001C2CE0;
     LiftFn kernel_sub_001C37F0;
     LiftFn kernel_sub_001C38D8;
-    LiftFn kernel_sub_001C6180;
     LiftFn kernel_sub_001C7AE0;
     LiftFn kernel_sub_001C80A0;
     LiftFn kernel_sub_001C8180;
@@ -3656,7 +3642,6 @@ namespace lift_d1
     LiftFn manager_sub_010A21F8;
     LiftFn manager_sub_010A4120;
     LiftFn manager_sub_010A8E38;
-    LiftFn manager_sub_010A9EA8;
     LiftFn manager_sub_010ABC48;
     LiftFn manager_sub_010AD048;
     LiftFn manager_sub_010AD418;
@@ -3751,7 +3736,6 @@ namespace lift_d1
     LiftFn manager_sub_010F3798;
     LiftFn manager_sub_010F37B0;
     LiftFn manager_sub_010F37C8;
-    LiftFn manager_sub_010F3CF0;
     LiftFn manager_sub_010F6590;
     LiftFn manager_sub_010F6B60;
     LiftFn manager_sub_010F7900;
@@ -3774,7 +3758,6 @@ namespace lift_d1
     LiftFn manager_sub_011031F8;
     LiftFn manager_sub_011034E8;
     LiftFn manager_sub_01103908;
-    LiftFn manager_sub_01103AE8;
     LiftFn manager_sub_01104868;
     LiftFn manager_sub_01104BA0;
     LiftFn manager_sub_01105938;
@@ -3947,7 +3930,6 @@ namespace lift_d1
     LiftFn modelGetWorkSize;
     LiftFn modelInit;
     LiftFn modelInitDispModelClass;
-    LiftFn modelInitialize;
     LiftFn modelResetSurface;
     LiftFn modelSetEnviroment;
     LiftFn modelSetMatrixTransTag;
@@ -4293,7 +4275,6 @@ namespace lift_d1
     LiftFn scrFadeBlackOut;
     LiftFn scrFadeIn;
     LiftFn scrInit;
-    LiftFn screenBlur;
     LiftFn screenBrightness;
     LiftFn scriptIntrAllDeleteJump;
     LiftFn scriptIntrEntryChildThread;
@@ -4496,8 +4477,6 @@ namespace lift_d1
     LiftFn set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl;
     LiftFn setgrip;
     LiftFn setrollup;
-    LiftFn shadowDisp;
-    LiftFn shadowDraw;
     LiftFn shadowGetWorkSize;
     LiftFn shadowInit;
     LiftFn shadowModelInit;
@@ -4783,7 +4762,6 @@ namespace lift_d1
     LiftFn vramInit;
     LiftFn vschedSetNextFrameForceGarbage;
     LiftFn waitVscheduler;
-    LiftFn waterRefractionBegin;
     LiftFn waterRefractionEnd;
     LiftFn widePathCollisionDirect;
     LiftFn windowDeleteAllObjByGroup;
@@ -4793,6 +4771,5 @@ namespace lift_d1
     LiftFn windowSetMouseStatus;
     LiftFn windowSetTex;
     LiftFn xzfit;
-    LiftFn zFog;
     LiftFn zFogInit;
 }

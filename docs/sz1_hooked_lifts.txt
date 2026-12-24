@@ -1,0 +1,64 @@
+# Round SZ1 (docs/sz1_size.md section 3): lifted copies whose slot a hook installed before sotc_decomp::install may hold
+# (tools/co1_reach.py hooked(), an over-approximation: the runs print "49 left to a hook"). In the default configuration
+# install() leaves them out of the table and they serve no recompiled(); they stay in the build because the registry,
+# the DEAD map (ps2xDeadGenerated) and other lifted code (KNOWN / DIRECT calls) name them. For the generator (NB rounds):
+# not removed here. address name lifted-file hook-file bytes-of-.text (install-m9)
+0x0110670 StartTimerSystemTime decomp_liftd7_00.cpp sotc_overrides.cpp 1984
+0x01109d0 sub_001109D0 decomp_liftd7_00.cpp sotc_overrides.cpp 6440
+0x0110c78 iGetTimerSystemTime decomp_liftd1_00.cpp sotc_overrides.cpp 360
+0x01ad460 iosInitIntrSystem decomp_liftd7_00.cpp sotc_overrides.cpp 1376
+0x01ad510 iosGetTCount decomp_liftd1_00.cpp sotc_overrides.cpp 36
+0x01ad528 iosGetTCountExtension decomp_liftd1_00.cpp sotc_overrides.cpp 68
+0x01ad628 iosResetCpuRapCounter decomp_liftd1_00.cpp sotc_overrides.cpp 122
+0x01ad658 iosGetCpuRapCountPar1Int decomp_liftd1_00.cpp sotc_overrides.cpp 934
+0x01ad850 kernel_sub_001AD850 decomp_liftd7_00.cpp sotc_overrides.cpp 152
+0x01ad958 kernel_sub_001AD958 decomp_liftd7_00.cpp sotc_overrides.cpp 64
+0x01b0fc0 iosSendMsg decomp_liftd12_00.cpp sotc_native.cpp 3632
+0x01b2a18 iosMemToSprDmaAdrCopy decomp_liftd1_00.cpp sotc_overrides.cpp 288
+0x01b2a80 iosSprToMemDmaAdrCopy decomp_liftd1_00.cpp sotc_overrides.cpp 214
+0x01c19c0 iosCopyFrameBuffer decomp_liftd7_01.cpp sotc_overrides.cpp 3328
+0x01c2570 iosDmaSendSChainPath1 decomp_liftd7_01.cpp sotc_overrides.cpp 876
+0x01c2a78 iosCheckDrawFinish decomp_liftd7_01.cpp sotc_overrides.cpp 288
+0x01c30d0 set_nowloadingflag decomp_liftd7_01.cpp sotc_native.cpp 8614
+0x01c35e8 iosChkGpDlTransExec decomp_liftd1_01.cpp sotc_overrides.cpp 98
+0x1085258 bgDraw decomp_liftd4_00.cpp sotc_overrides.cpp 4578
+0x1085640 bossDeathEffectBegin decomp_liftd3_00.cpp sotc_native.cpp 31054
+0x1085e40 bossDeathEffectEnd decomp_liftd5_50.cpp sotc_native.cpp 44010
+0x10871c8 setShadowEffect decomp_liftd7_01.cpp sotc_native.cpp 56
+0x1087260 clipBySphere decomp_liftd4_00.cpp sotc_native.cpp 2678
+0x1087300 clipByMinMaxCube decomp_liftd3_00.cpp sotc_native.cpp 5016
+0x108a288 drawFrontFog decomp_liftd3_00.cpp sotc_native.cpp 4814
+0x108a780 screenBlur decomp_liftd3_00.cpp sotc_native.cpp 27766
+0x108d060 glEnd decomp_liftd11_00.cpp sotc_overrides.cpp 1976
+0x108e530 glBegin decomp_liftd11_00.cpp sotc_overrides.cpp 700
+0x108ea20 glVertex2f decomp_liftd11_00.cpp sotc_overrides.cpp 1122
+0x108eb28 glVertex3f decomp_liftd8_00.cpp sotc_overrides.cpp 1188
+0x1097f88 manager_sub_01097F88 decomp_liftd4_00.cpp sotc_overrides.cpp 11380
+0x1098cc0 manager_sub_01098CC0 decomp_liftd3_01.cpp sotc_overrides.cpp 10318
+0x10993c8 modelResetSurface decomp_liftd2_00.cpp sotc_native.cpp 128
+0x1099a08 manager_sub_01099A08 decomp_liftd7_02.cpp sotc_native.cpp 7312
+0x1099e00 ptclmanBuildMatPacket decomp_liftd7_02.cpp sotc_native.cpp 206
+0x1099f38 ptclmanBuildVtxPacket decomp_liftd7_02.cpp sotc_native.cpp 1464
+0x109a170 ptclDisplayListPut decomp_liftd7_02.cpp sotc_overrides.cpp 112
+0x109a228 ptclmanEnd decomp_liftd7_02.cpp sotc_overrides.cpp 2404
+0x109a280 ptclmanBuildEnvPacket decomp_liftd7_02.cpp sotc_native.cpp 3444
+0x109c108 waterRefractionBegin decomp_liftd3_01.cpp sotc_overrides.cpp 15966
+0x109c610 manager_sub_0109C610 decomp_liftd13_00.cpp sotc_native.cpp 20214
+0x109d320 shadowDraw decomp_liftd3_01.cpp sotc_overrides.cpp 34592
+0x109e0e8 shadowDisp decomp_liftd3_01.cpp sotc_overrides.cpp 7480
+0x10a32b8 spriteDrawSprite decomp_liftd7_02.cpp sotc_overrides.cpp 38944
+0x10a4b38 spriteDrawSpriteUV2 decomp_liftd7_02.cpp sotc_overrides.cpp 9000
+0x10a4ed0 spriteDrawSpriteST2 decomp_liftd7_02.cpp sotc_overrides.cpp 8784
+0x10a5270 spriteCreateObject decomp_liftd7_02.cpp sotc_native.cpp 2152
+0x10aae70 texTransRequestMulti decomp_liftd7_02.cpp sotc_overrides.cpp 3750
+0x10ac0a8 zFog decomp_liftd3_01.cpp sotc_native.cpp 12736
+0x10f37c8 manager_sub_010F37C8 decomp_liftd3_01.cpp sotc_native.cpp 7660
+0x11333b8 ClipPoint decomp_liftd7_04.cpp sotc_native.cpp 888
+0x134b490 gamecore_sub_0134B490 decomp_liftd13_00.cpp sotc_native.cpp 7842
+0x134b6f8 gamecore_sub_0134B6F8 decomp_liftd8_01.cpp sotc_native.cpp 7460
+0x1385128 dischargeMain decomp_liftd12_00.cpp sotc_overrides.cpp 18016
+0x13f6b20 gamecore_sub_013F6B20 decomp_liftd7_08.cpp sotc_native.cpp 16528
+0x13f8668 gamecore_sub_013F8668 decomp_liftd9_90.cpp sotc_native.cpp 9696
+0x14033f0 gamecore_sub_014033F0 decomp_liftd7_08.cpp sotc_native.cpp 4818
+0x1403558 titlemenu decomp_liftd7_08.cpp sotc_native.cpp 13826
+# total 58 functions, 430952 bytes

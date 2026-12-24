@@ -1,0 +1,4 @@
+# Round NB18's functions without their generated body (docs/decomp_nb18.md), as docs/nb11_removed.txt .. nb17_removed.txt: their slot's
+# hand native (game/overrides) never runs the recompiled code any more, their lifted copies are deleted. tools/co1_reach.py (remade():
+# 'gone'), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x013e1520 gamecore_sub_013E1520 gone

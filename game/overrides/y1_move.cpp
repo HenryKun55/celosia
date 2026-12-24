@@ -1,5 +1,5 @@
 // Round Y1 (docs/decomp_y1.md): gamecore_sub_013E30D0, a small animal's movement step, as typed native C++
-// (decomp_hot44c.cpp has the round 44 native and the description). a0 the animal's AI record.
+// (animal_move.cpp has the host C++ body and the description). a0 the animal's AI record.
 //
 // Here: floats, the frame's qwords and the VU0 registers as locals; isysGetThisSubThread (x2), GetLayoutClass (x2) and
 // GetCharacterClass as host reads while their jal sites name them (X2's plain cases, else the guest call);

@@ -19,6 +19,23 @@ namespace native_renderer::detail
         // Meshes let go so far (native_renderer::meshEvictions); none by default.
         virtual uint64_t meshEvictions() { return 0; }
         virtual void uploadMesh(uint64_t id, const Vertex *vertices, uint32_t count, bool perFrame) = 0;
+        // native_renderer::uploadShapes: by default written out as triangle lists (the Mac's Metal picture; OpenGL keeps them).
+        virtual void uploadShapes(ShapePackage &&package)
+        {
+            for (const ShapePiece &p : package.pieces)
+            {
+                m_expanded.resize(p.indexCount);
+                for (uint32_t i = 0; i < p.indexCount; ++i)
+                    m_expanded[i] = package.vertices[package.indices[p.firstIndex + i]];
+                uploadMesh(p.id, m_expanded.data(), p.indexCount, false);
+            }
+        }
+        virtual void dropShapes(const std::vector<uint64_t> &) {}
+        virtual void dropTextures(const std::vector<uint64_t> &) {}
+        virtual void keepTexture(uint64_t key, uint32_t width, uint32_t height, std::vector<uint8_t> &&rgba, uint32_t levels)
+        {
+            uploadTexture(key, width, height, rgba.data(), levels);
+        }
         // native_renderer::frameMesh: by default a scratch buffer handed to
         // uploadMesh at the commit (the GL backend writes into its frame arena).
         virtual Vertex *frameMesh(uint32_t count)
@@ -69,9 +86,6 @@ namespace native_renderer::detail
         virtual void setGlowComposite(const GlowComposite &glow) = 0;
         virtual void setDepthOfField(const DepthOfField &dof) = 0;
         virtual void endFrame(uint32_t width, uint32_t height) = 0;
-        // The frame ending next is not shown (its uploads still made): the
-        // last one stays on screen (holdIncomplete). Backends that cannot: no-op.
-        virtual void holdFrame() {}
         virtual bool latestFrame(std::vector<uint8_t> &rgba, uint32_t &width, uint32_t &height) = 0;
         // A backend that draws on a thread of its own: returns once every
         // frame handed over is drawn.

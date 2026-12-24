@@ -1,6 +1,11 @@
 // The decompiled functions' registry (see sotc_decomp.h).
 #include "sotc_decomp.h"
 #include "cw1_coll.h"
+class PS2Runtime;
+namespace pf1tendril
+{
+    void install(PS2Runtime &runtime); // pf1_tendril.cpp (round PF1)
+}
 #include "runtime/ps2_diag.h"
 
 #include "ps2_runtime_macros.h"
@@ -303,8 +308,6 @@ namespace sotc_decomp
         bool g_abNew = true, g_abSpr = true, g_abPrefetch = true, g_abFastPaths = false;
         PS2Runtime *g_abRuntime = nullptr;
     }
-
-    bool abNew() { return g_abNew; }
 
     // Decomp D1's lifted functions (tools/lift_d1.py): their table entries swapped when SOTC_LIFTD1 changes at run
     // time (an A/B window, SOTC_AB_FLAG=liftd1), as abTick swaps SOTC_AB's set.
@@ -799,6 +802,7 @@ namespace sotc_decomp
             std::cerr << "[liftd5] " << g_liftFallback.size() << " lifted copies serve recompiled() (natives' fallbacks)" << std::endl;
         }
         cw1::install(runtime); // round CW1: the collision world's entries over the collision natives'
+        pf1tendril::install(runtime); // round PF1: the death tendrils' body on host code (pf1_tendril.cpp)
         buildRecompiledTable();
         // Round N3: the direct calls (PS2_CALL_GUEST_DIRECT) on while every target's slot holds its lifted function.
         g_switchChanged = liftSwitchChanged;

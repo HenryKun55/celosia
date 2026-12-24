@@ -1,6 +1,7 @@
 #if defined(PLATFORM_VITA)
 
 #include <cstdarg>
+#include "runtime/flight.h"
 #include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 #include <cstdint>
 #include <cstdio>
@@ -1023,23 +1024,27 @@ extern "C" void *sceClibMemcpy(void *dst, const void *src, size_t len);
 extern "C" void *sceClibMemset(void *dst, int ch, size_t len);
 #include <arm_neon.h>
 #define PS2X_NO_LIBCALL __attribute__((optimize("no-tree-loop-distribute-patterns")))
+// Round PERF2 (docs/perf2.md): copies up to 4 KB here too (were up to 512 bytes): t2b::skin's bone blocks and the palettes
+// (0.5-4 KB) each cost an HLE trap in Vita3K through sceClibMemcpy (2.4-2.6% of the game thread in PERF1's profiles); on the
+// console the saving is a cross-module call per copy. 64 bytes a step with the source prefetched 256 bytes ahead (pld does
+// not fault past the end), then 16, 8 and bytes. tools/perf2_memcpy_check.py: the same bytes as a plain copy.
 extern "C" PS2X_NO_LIBCALL void *memcpy(void *__restrict dst, const void *__restrict src, size_t n)
 {
-    if (n > 512u)
+    if (n > 4096u)
         return sceClibMemcpy(dst, src, n);
     uint8_t *d = static_cast<uint8_t *>(dst);
     const uint8_t *s = static_cast<const uint8_t *>(src);
-    for (; n >= 32u; n -= 32u, d += 32u, s += 32u)
+    for (; n >= 64u; n -= 64u, d += 64u, s += 64u)
     {
-        const uint8x16_t a = vld1q_u8(s), b = vld1q_u8(s + 16);
+        __builtin_prefetch(s + 256);
+        const uint8x16_t a = vld1q_u8(s), b = vld1q_u8(s + 16), c = vld1q_u8(s + 32), e = vld1q_u8(s + 48);
         vst1q_u8(d, a);
         vst1q_u8(d + 16, b);
+        vst1q_u8(d + 32, c);
+        vst1q_u8(d + 48, e);
     }
-    if (n >= 16u)
-    {
+    for (; n >= 16u; n -= 16u, d += 16u, s += 16u)
         vst1q_u8(d, vld1q_u8(s));
-        n -= 16u, d += 16u, s += 16u;
-    }
     if (n >= 8u)
     {
         vst1_u8(d, vld1_u8(s));
@@ -1073,6 +1078,43 @@ extern "C" PS2X_NO_LIBCALL void *memset(void *dst, int ch, size_t n)
     for (; n; --n)
         *d++ = static_cast<uint8_t>(ch);
     return dst;
+}
+// Round PERF1 (docs/perf1.md): memcmp. newlib's (the Vita's) compares a word at a time only when both pointers are
+// word-aligned, else a byte at a time, and the word loop is ~8 instructions for 4 bytes (Vita3K's sampler: 1.7% of the
+// game thread, the collision's struct and list compares). Here 64, then 16 bytes a step with NEON (one NEON -> core
+// move a step: the A9 stalls on those), then newlib's word loop when both are aligned; at the first step that differs,
+// the next loops find the first differing byte and return the same value as newlib's: that byte of a minus that byte
+// of b, both unsigned. tools/perf1_memcmp_check.py: the same results as newlib's algorithm.
+static inline bool same16(uint8x16_t e)
+{
+    const uint8x8_t m = vand_u8(vget_low_u8(e), vget_high_u8(e));
+    return vget_lane_u32(vreinterpret_u32_u8(vpmin_u8(m, m)), 0) == 0xFFFFFFFFu;
+}
+extern "C" PS2X_NO_LIBCALL int memcmp(const void *a, const void *b, size_t n)
+{
+    const uint8_t *p = static_cast<const uint8_t *>(a), *q = static_cast<const uint8_t *>(b);
+    for (; n >= 64u; n -= 64u, p += 64u, q += 64u)
+    {
+        const uint8x16_t e0 = vceqq_u8(vld1q_u8(p), vld1q_u8(q)), e1 = vceqq_u8(vld1q_u8(p + 16), vld1q_u8(q + 16));
+        const uint8x16_t e2 = vceqq_u8(vld1q_u8(p + 32), vld1q_u8(q + 32)), e3 = vceqq_u8(vld1q_u8(p + 48), vld1q_u8(q + 48));
+        if (!same16(vandq_u8(vandq_u8(e0, e1), vandq_u8(e2, e3))))
+            break; // (a difference in these 64: the loops below find it)
+    }
+    for (; n >= 16u; n -= 16u, p += 16u, q += 16u)
+        if (!same16(vceqq_u8(vld1q_u8(p), vld1q_u8(q))))
+            break;
+    if (n >= 4u && ((reinterpret_cast<uintptr_t>(p) | reinterpret_cast<uintptr_t>(q)) & 3u) == 0u)
+        for (uint32_t x, y; n >= 4u; n -= 4u, p += 4u, q += 4u)
+        {
+            __builtin_memcpy(&x, p, 4);
+            __builtin_memcpy(&y, q, 4);
+            if (x != y)
+                break;
+        }
+    for (; n; --n, ++p, ++q)
+        if (*p != *q)
+            return static_cast<int>(*p) - static_cast<int>(*q);
+    return 0;
 }
 
 // Round 50: the unwinder's table lookup. The EE scheduler switches guest
@@ -1521,6 +1563,8 @@ namespace
         // again: the first 64 of a session are written.
         if (__atomic_add_fetch(&g_oomReports, 1u, __ATOMIC_RELAXED) > 64u)
             return;
+        flight::state().ooms.fetch_add(1u, std::memory_order_relaxed); // round CR3
+        flight::rec(flight::kOom, static_cast<uint32_t>(size), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(caller)));
         const struct mallinfo mi = mallinfo();
         char text[320];
         const int n = std::snprintf(text, sizeof(text), "out of memory: new(%u) from %p, heap used %.1f MB, arena %.1f MB, max %.1f MB, base %p, %s (reserve given back %u times)\n",
@@ -1644,6 +1688,7 @@ namespace
                 catch (...)
                 {
                 }
+                flight::fatal(flight::kTerminate); // round CR3: the flight recorder's file whole
                 native_renderer::logFlush(); // the frame / sound logs' ring (round 33)
                 const struct mallinfo mi = mallinfo();
                 std::fprintf(stderr, "[vita] terminate: %s (heap used %.1f of %.1f MB)\n", what, mi.uordblks / 1048576.0,

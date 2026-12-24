@@ -16,7 +16,9 @@
 #include <deque>
 #include <thread>
 
+#if !defined(__vita__) // (round RT2: no GIF on the Vita)
 #include "gs/ps2_gif_arbiter.h"
+#endif
 #if defined(_MSC_VER)
 #include <intrin.h>
 #elif defined(USE_SSE2NEON)
@@ -269,6 +271,14 @@ public:
     PS2Memory();
     ~PS2Memory();
 
+#if defined(__vita__)
+    // Round RT2: a GS register access applies the display list's FINISH if one is pending (displayJoin).
+    void syncVu1()
+    {
+        if (m_displayFinishPending) [[unlikely]]
+            displayJoin(kJoinGs);
+    }
+#else
     // Waits until queued VIF1/GIF work has run (no-op without MTVU).
     // Round 60: also applies a display list walked on the DMA worker
     // (every GS register access and GIF / VIF register access comes here).
@@ -279,6 +289,7 @@ public:
         if (m_mtvuOutstanding.load(std::memory_order_acquire) != 0u && !onVu1Worker())
             mtvuSyncSlow();
     }
+#endif
 
     // Round 60 (SOTC_DMA_ASYNC, A/B `dmaasync`): the display list's VIF1
     // chain (iosDmaSendSChainPath1's host kick) walked on a worker thread,
@@ -302,10 +313,22 @@ public:
         kJoinOther,
         kJoinReasons
     };
+#if defined(__vita__)
+    // Round RT2 (docs/rt2_runtime.md): the display list's kick without a DMA / VIF / GIF model. Nothing draws from the
+    // game's VIF1 chain on the Vita (the native renderer draws from the game's model data) and there is no GS; the chain's
+    // only effect is the frame's FINISH (one a frame, HX1's 46 800 chains). iosDmaSendSChainPath1, answered on the host,
+    // calls displayKick: the frame clock ticks and the FINISH waits, as the kick's DMA did, for the first point the game
+    // could see it: its polls (chkGpDlTransExec, iosCheckDrawFinish), a GS register access, the frame-buffer copy, the
+    // next VBlank (displayJoin). There it sets the GS CSR's FINISH bit and the runtime raises the GS interrupt
+    // (setDisplayFinished: raiseGsInterrupt), on the thread that kicked (the game thread).
+    void displayKick();
+    bool displayJoin(int reason);
+    void setDisplayFinished(std::function<void()> fn) { m_displayFinished = std::move(fn); }
+#else
     bool vif1AsyncJoin(int reason);
     bool vif1AsyncPending() const { return m_vif1AsyncPending.load(std::memory_order_relaxed); }
     // Run on the game thread right after an apply: the runtime's
-    // drainCompletedDmacHandlers (the channel's cause, the GS interrupt).
+    // raiseGsInterrupt (the GS interrupt of the packet's FINISH / SIGNAL).
     void setVif1AsyncApplied(std::function<void()> fn) { m_vif1AsyncApplied = std::move(fn); }
     // Runs fn after the VIF1/GIF work queued so far, on the VU1 worker
     // (inline when the worker is not in use), without waiting for it.
@@ -318,10 +341,12 @@ public:
     // Runs on the VU1 worker after each job, before it counts as done.
     void setMtvuJobEndHook(std::function<void()> hook) { m_mtvuJobEndHook = std::move(hook); }
     static bool onVu1Worker();
-    static const std::align_val_t kGsVramAlignment;
     // VU0 FBRST (D/T bit enables) for the VU1 run in progress on the worker.
     uint32_t vu1WorkerFbrst() const { return m_mtvuFbrst; }
     void setVu0FbrstProvider(std::function<uint32_t()> provider) { m_vu0FbrstProvider = std::move(provider); }
+#endif
+
+    static const std::align_val_t kGsVramAlignment;
 
     PS2Memory(const PS2Memory &) = delete;
     PS2Memory &operator=(const PS2Memory &) = delete;
@@ -337,15 +362,16 @@ public:
     // STR after MADR / QWC / TADR); hostDrawPathsIdle is the "VIF1, GIF, VU1
     // all idle" test games poll before kicking the next frame; hostStopEeTimer
     // stops a timer (no counting, no interrupts).
+#if !defined(__vita__) // (round RT2: the Vita's display kick is displayKick; there is no DMA engine to start)
     void hostDmaStart(uint32_t channelBase, uint32_t chcr, uint32_t madr, uint32_t qwc, uint32_t tadr);
     bool hostDrawPathsIdle();
     bool hostChannelBusy(uint32_t channelBase); // CHCR.STR
+#endif
     void hostStopEeTimer(size_t index);
 
     // Memory access methods
     uint8_t *getRDRAM() { return m_rdram; }
     uint8_t *getScratchpad() { return m_scratchpad; }
-    uint8_t *getIOPRAM() { return iop_ram; }
     uint64_t dmaStartCount() const { return m_dmaStartCount.load(std::memory_order_relaxed); }
     uint64_t gifCopyCount() const { return m_gifCopyCount.load(std::memory_order_relaxed); }
     uint64_t gsWriteCount() const { return m_gsWriteCount.load(std::memory_order_relaxed); }
@@ -409,6 +435,7 @@ public:
     }
     void resetEeTimers() noexcept;
 
+#if !defined(__vita__) // (round RT2: no GIF / VIF / VU1 on the Vita)
     using GifPacketCallback = std::function<void(const uint8_t *, uint32_t)>;
     void setGifPacketCallback(GifPacketCallback cb) { m_gifPacketCallback = std::move(cb); }
     void setGifArbiter(GifArbiter *arbiter) { m_gifArbiter = arbiter; }
@@ -420,6 +447,7 @@ public:
     void setVu1MscalCallback(Vu1MscalCallback cb) { m_vu1MscalCallback = std::move(cb); }
     using Vu1MscntCallback = std::function<void(uint32_t top, uint32_t itop)>;
     void setVu1MscntCallback(Vu1MscntCallback cb) { m_vu1MscntCallback = std::move(cb); }
+#endif
 
     uint8_t *getVU1Code() { return m_vu1Code; }
     const uint8_t *getVU1Code() const { return m_vu1Code; }
@@ -440,6 +468,7 @@ public:
         m_vu0Data = vu0Data;
     }
 
+#if !defined(__vita__)
     bool isPath3Masked() const { return m_path3Masked; }
     void flushMaskedPath3Packets(bool drainImmediately = true);
 
@@ -453,9 +482,9 @@ public:
     void processVIF1Data(uint32_t srcPhysAddr, uint32_t sizeBytes);
     void processVIF1Data(const uint8_t *data, uint32_t sizeBytes);
     void processPendingTransfers();
-    std::vector<uint32_t> consumeCompletedDmacCauses();
 
     int pollDmaRegisters();
+#endif
 
     // Track code modifications for self-modifying code
     void registerCodeRegion(uint32_t start, uint32_t end);
@@ -474,9 +503,6 @@ public:
 
     // Scratchpad memory (16KB)
     uint8_t *m_scratchpad;
-
-    // IOP RAM (2MB)
-    uint8_t *iop_ram;
 
     bool m_seenGifCopy;
     std::atomic<uint64_t> m_dmaStartCount{0};
@@ -505,9 +531,11 @@ public:
     // Registers
     GSRegisters gs_regs;
     uint8_t *m_gsVRAM;
+#if !defined(__vita__) // (round RT2: no VIF on the Vita; the DMA channels' registers are m_ioRegisters')
     VIFRegisters vif0_regs;
     VIFRegisters vif1_regs;
     DMARegisters dma_regs[10]; // 10 DMA channels
+#endif
 
     // TLB entries
     struct TLBEntry
@@ -520,17 +548,25 @@ public:
 
     std::vector<TLBEntry> m_tlbEntries;
 
+#if defined(__vita__)
+    // Round RT2: the display list's FINISH waiting for its join (displayKick / displayJoin), the thread that kicked it.
+    bool m_displayFinishPending = false;
+    std::thread::id m_displayOwner;
+    std::function<void()> m_displayFinished;
+#else
     GifPacketCallback m_gifPacketCallback;
     GifArbiter *m_gifArbiter = nullptr;
     std::function<void(uint8_t, uint64_t)> m_gsEventWrite;
     bool m_gifScanned = false; // GIF channel data read for its events only
     Vu1MscalCallback m_vu1MscalCallback;
     Vu1MscntCallback m_vu1MscntCallback;
+#endif
 
     uint8_t *m_vu0Code = nullptr;
     uint8_t *m_vu0Data = nullptr;
     uint8_t *m_vu1Code = nullptr;
     uint8_t *m_vu1Data = nullptr;
+#if !defined(__vita__)
     bool m_path3Masked = false;
     uint32_t m_vif1PendingPath2ImageQwc = 0u;
     bool m_vif1PendingPath2DirectHl = false;
@@ -546,8 +582,6 @@ public:
     std::vector<PendingTransfer> m_pendingGifTransfers;
     std::vector<PendingTransfer> m_pendingVif0Transfers;
     std::vector<PendingTransfer> m_pendingVif1Transfers;
-    std::mutex m_completedDmacMutex;
-    std::vector<uint32_t> m_completedDmacCauses;
 
     // MTVU (default; PS2X_MTVU=0 disables): VIF1 packets (VU1 microprograms, XGKICK) and GIF
     // PATH3 packets run in order on a worker thread. DMA completes as soon as
@@ -579,6 +613,7 @@ public:
     void mtvuWorkerLoop();
     void mtvuSyncSlow();
     std::vector<uint8_t> copyTransferData(const PendingTransfer &transfer);
+#endif
 
     struct CodeRegion
     {
@@ -611,6 +646,9 @@ public:
 
     std::array<EeTimer, 4> m_eeTimers{};
     bool tryProcessScratchpadDma(uint32_t channelBase, uint32_t chcr);
+#if defined(__vita__)
+    void guestChannelStarted(uint32_t channelBase); // round RT2
+#else
     // Round 31: the VIF1 chain's tag loop with the walker (TTE on), as the
     // general loop in writeIORegister does it (ps2_memory.cpp).
     struct Vif1ChainState
@@ -628,8 +666,8 @@ public:
     void vif1AsyncKick(const Vif1ChainState &st, bool tie, uint32_t chcr);
     void vif1AsyncLoop();
     void vif1AsyncApply();
+#endif
     void completeDmacChannel(uint32_t channelBase, uint32_t cause);
-    void queueCompletedDmacCause(uint32_t cause);
 };
 
 #endif // PS2_MEMORY_H

@@ -2,7 +2,8 @@
 #include "ps2_runtime.h"
 #include "runtime/ps2_stats.h"
 #include "runtime/ps2_hang.h"
-#include "games_database.h"
+#include "runtime/flight.h"
+#include "runtime/ps2_mc.h"
 #if defined(PS2X_ENABLE_DEBUG_UI) && !defined(PLATFORM_VITA)
 #include "ps2_debug_panel.h"
 #endif
@@ -15,6 +16,10 @@
 #include <string>
 #include <filesystem>
 #include <exception>
+#if defined(__vita__)
+#include "runtime/host_menu.h"
+#include "../platform/vita/update/vita_update.h" // round UP1
+#endif
 #include <algorithm>
 #include <cstdlib>
 
@@ -99,6 +104,7 @@ namespace
     {
         std::set_terminate([]()
                            {
+                               flight::rec(flight::kTerminate); // round CR3 (abort() below writes the flight file whole)
                                std::cerr << "[terminate] unhandled exception" << std::endl;
                                const std::exception_ptr ep = std::current_exception();
                                if (ep)
@@ -123,24 +129,6 @@ namespace
                                    }
                                }
                                std::abort(); });
-    }
-
-    std::string normalizeGameId(const std::string &folderName)
-    {
-        std::string result = folderName;
-
-        size_t underscore = result.find('_');
-        if (underscore != std::string::npos)
-            result[underscore] = '-';
-
-        size_t dot = result.find('.');
-        if (dot != std::string::npos)
-            result.erase(dot, 1);
-
-        std::ranges::transform(result, result.begin(), [](unsigned char character)
-                               { return static_cast<char>(std::toupper(character)); });
-
-        return result;
     }
 
     std::filesystem::path getExecutablePath(int argc, char *argv[])
@@ -180,7 +168,6 @@ int main(int argc, char *argv[])
 
         std::string filePathStr = pathObj.string();
         std::string elfName = pathObj.filename().string();
-        std::string normalizedId = normalizeGameId(elfName);
 
         // Which renderer draws: the native one (game overrides, SOTC_NATIVE=1)
         // or the emulated PS2 GS (software, or the GPU with PS2X_GS_HW=1).
@@ -188,22 +175,14 @@ int main(int argc, char *argv[])
         std::string windowTitle = (native && std::atoi(native) == 1) ? "Celosia Native (Metal) | "
                                   : std::getenv("PS2X_GS_HW")             ? "Celosia (emulated GS, GPU) | "
                                                                           : "Celosia (emulated GS) | ";
-        const char *gameName = getGameName(normalizedId);
-
-#if !defined(PLATFORM_VITA)
-        if (gameName)
-        {
-            windowTitle += std::string(gameName) + " | " + elfName;
-        }
-        else
-#endif
-        {
-            windowTitle += elfName;
-        }
+        // Round RT1: PS2Recomp's table of 800 PS2 titles (games_database.cpp, built at every start) is gone: one game.
+        windowTitle += "Shadow of the Colossus | " + elfName;
 
         // On the heap: the runtime is too large for small main-thread stacks (Vita).
         ps2_stats::bootMark("main");
+        ps2mc::start(); // round LD2: the memory card images are read now, beside the rest of the start
 #if defined(__vita__)
+        flight::start();   // round CR3: the flight recorder's file and the exception handler (before the watchdog, which flushes it too)
         ps2_hang::start(); // round HW1: the hang watchdog
 #endif
         std::cout << "[main] creating runtime (" << sizeof(PS2Runtime) << " bytes)" << std::endl;
@@ -251,6 +230,11 @@ int main(int argc, char *argv[])
 #endif
         std::cout.flush();
         std::cerr.flush();
+#if defined(__vita__)
+        // Round UP1: "install the update" quits the game the usual way and starts the installer as the last act.
+        if (hostmenu::installRequested())
+            VitaUpdate_Launch();
+#endif
         std::_Exit(0);
     }
     catch (const std::exception &e)

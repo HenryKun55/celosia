@@ -20,22 +20,20 @@
 //    every call and jump it makes comes here (hookCall / hookJump).
 //
 // What it may run beside the game thread. The rule is ownership, checked at
-// every call the worker makes (admit): the particle / wind module's code
-// (kModuleBegin..kModuleEnd, round 91's job) and a list of pure functions
-// (kPure: math, matrix and quaternion arithmetic on their arguments or the
-// worker's own VU0 state, string helpers, the camera context's read) run
-// beside the game thread. The game thread, for its part, joins before it
-// enters any function of the module (its table entries wrapped: gate<I>), so
-// the module's data is the worker's while the job runs. Anything else (the
-// heap, the isys groups and objects, collision, the motion data, the letters,
-// a kernel call) the worker may not run beside the game thread: it waits there
+// every call the worker makes (admit): the job's own rule (kickAs's admit,
+// decomp_char104.cpp's admitGeo) says which functions run beside the game
+// thread. The game thread, for its part, joins before it enters what the job
+// may also touch (its gates), so that data is the worker's while the job runs.
+// Anything else (the heap, the isys groups and objects, the letters, a kernel
+// call) the worker may not run beside the game thread: it waits there
 // (park) until the game thread joins; from then on the game thread waits for
 // the job's end, so the worker runs the rest alone, as the game thread would.
 // In that exclusive part the kernel calls the code makes are answered here
 // (the semaphores as uncontended: nobody else runs; GetThreadId the game
 // thread's EE thread; the cache flushes nothing); any other kernel call, a
 // syscall instruction or a VU0 microprogram on the worker is a fault (logged,
-// abort): the job's code does not make them.
+// abort): the job's code does not make them. A host job (kickHost) makes no
+// guest call at all.
 //
 // The game thread also joins at the heap's garbage moves, the module loader
 // (RelocateElfInfoHeader, DecodeSection, isysMoveModuleObj), the next
@@ -47,6 +45,7 @@
 #include "sotc_worker.h"
 #include "runtime/ps2_diag.h"
 #include "sotc_decomp.h"
+#include "isys_core.h"
 
 #include "ps2_runtime.h"
 #include "ps2_runtime_macros.h"
@@ -73,83 +72,9 @@ extern "C" unsigned int _pthread_stack_default_user; // ps2_vita_runtime.cpp
 
 namespace sotc_worker
 {
+    uintptr_t g_stackLo = 0, g_stackSize = 0;
     namespace
     {
-        // Pure functions outside the module, [entry, next function): they read
-        // and write only their arguments, the context's registers, the
-        // worker's own VU0 data (the matrix stack) or data nobody writes while
-        // the job runs (the camera context, the screen size).
-        struct Range
-        {
-            uint32_t begin, end;
-        };
-        constexpr Range kPure[] = {
-            {0x0012821Cu, 0x001282CCu}, // memcpy
-            {0x001283D0u, 0x00128490u}, // memset
-            {0x00128E6Cu, 0x00128FB0u}, // strcmp
-            {0x001290C4u, 0x00129200u}, // strlen
-            {0x001B8620u, 0x001B8638u}, // iosUnitCurrentMatrix
-            {0x001B8638u, 0x001B8650u}, // iosPushCurrentMatrix (vf1-vf4 into VU0 data at vi15)
-            {0x001B8650u, 0x001B8668u}, // iosPopCurrentMatrix
-            {0x001B8878u, 0x001B8898u}, // iosTransCurrentMatrix
-            {0x001B8C90u, 0x001B8CA8u}, // iosGetCurrentMatrix
-            {0x001B8CD0u, 0x001B8D38u}, // iosMulCurrentMatrixR
-            {0x001B9148u, 0x001B9170u}, // iosCopyMatrix
-            {0x001B91A0u, 0x001B91C8u}, // iosUnitMatrix
-            {0x001B9238u, 0x001B92A8u}, // iosInverseMatrix
-            {0x001BA4D0u, 0x001BA690u}, // GetDifferencialQuaternionWithNoRegularize
-            {0x001BBD20u, 0x001BBD68u}, // SetQuaternionByAxisRotateV
-            {0x001BBDA8u, 0x001BBE10u}, // SetQuaternionByAxisRotateVWithNoRegularize
-            {0x001BC308u, 0x001BC4B0u}, // GetQuaternionByAxisDirZY
-            {0x001BC4B0u, 0x001BC6A0u}, // GetQuaternionByAxisDirZYExact
-            {0x001BDDB0u, 0x001BDF00u}, // iosGetSinCosf
-            {0x001BDF00u, 0x001BE020u}, // iosGetSinf
-            {0x001BE020u, 0x001BE138u}, // iosGetCosf
-            {0x001BE260u, 0x001BE2E8u}, // iosGetACosf
-            {0x001BE388u, 0x001BE3E0u}, // iosGetACosfExact
-            {0x001BE458u, 0x001BE4C0u}, // iosGetATan2fExact
-            {0x001BE520u, 0x001BE570u}, // iosGetTableSin
-            {0x001BE570u, 0x001BE5B8u}, // iosGetTableCos
-            {0x001BE7E8u, 0x001BE838u}, // iosGetRandom (VU0's R: the context's)
-            {0x001BE838u, 0x001BE858u}, // iosGetRandomVector
-            {0x001BE898u, 0x001BE8B0u}, // iosAbsVector
-            {0x001BE8B0u, 0x001BE8E0u}, // iosGetReflectVector
-            {0x001BE8F0u, 0x001BE980u}, // iosGetArbitraryUpVectorElement
-            {0x001C2038u, 0x001C2048u}, // getDrawScreenWidth
-            {0x001C2048u, 0x001C2058u}, // getDrawScreenHeight
-            {0x001DD538u, 0x001DD7C8u}, // atanf
-            {0x001DD8A0u, 0x001DD8C8u}, // fabsf
-            {0x001DD9C8u, 0x001DD9E0u}, // acosf
-            {0x001DD9F8u, 0x001DDA10u}, // atan2f
-            {0x001DDD78u, 0x001DE1A0u}, // __ieee754_acosf
-            {0x001DE540u, 0x001DE720u}, // __ieee754_atan2f
-            {0x001DF480u, 0x001DF550u}, // __ieee754_sqrtf
-            {0x001DF6A0u, 0x001DFF08u}, // __kernel_rem_pio2f
-            {0x001E0010u, 0x001E00E8u}, // floorf
-            {0x001E00E8u, 0x001E01B0u}, // scalbnf
-            {0x001E01B0u, 0x001E01F0u}, // copysignf
-            {0x01087260u, 0x01087300u}, // clipBySphere (round 95: the clip's emitter bounds; the camera context's matrices, VU0 and its clip flags the context's)
-            {0x01087498u, 0x010874E8u}, // getZ (round 95: a point through a view matrix, vf24-vf28 the context's)
-            {0x0108F518u, 0x0108F530u}, // iosgluGetCameraContext (sotc_native's hook notes the same address again)
-            {0x010ED688u, 0x010ED6A8u}, // GetGeoDispClass
-            // An attached emitter's position / turn: their own code is a switch
-            // on the pointer's kind reading the pointer's sources (positions,
-            // quaternions); the motion, collision and cloth kinds' callees are
-            // checked on their own (they wait for the join).
-            {0x01131D80u, 0x01132098u}, // GetGeometryPointerPosition
-            {0x01132098u, 0x01132270u}, // GetGeometryPointerQuaternion
-            {0x01133548u, 0x01133748u}, // GetArbitraryDirectionInverseMatrix
-            {0x011337E8u, 0x01133888u}, // iosRotMatrixFromDirection
-            // The volume tests on a volume's own matrix and sizes (the wind
-            // emitters' boxes / spheres / cylinders: GetWindVector's falloff).
-            {0x01136240u, 0x011370E8u}, // CheckCubeVolumeWithInverseMatrix .. GetRateInOutCubeVolumeWithInverseMatrix
-            {0x011348E0u, 0x011349E8u}, // GetCrossPositionPlaneLine
-            {0x01135720u, 0x011357A8u}, // GetMatrixFromQuatPos
-            {0x011358C0u, 0x011359F8u}, // GetQuaternionFromDir
-            {0x01160E08u, 0x01160E80u}, // GetScreenRadiusParticle
-            {0x01160F68u, 0x01160F88u}, // get_cur_camera_context
-        };
-
         // The kernel calls answered in the exclusive part.
         constexpr uint32_t kSignalSema = 0x00107000u, kISignalSema = 0x00107010u, kWaitSema = 0x00107020u, kPollSema = 0x00107030u,
                            kIPollSema = 0x00107040u, kGetThreadId = 0x00106ED0u, kFlushCache = 0x00107260u, kIFlushCache = 0x00107290u,
@@ -158,15 +83,6 @@ namespace sotc_worker
         constexpr uint32_t kKernelBegin = 0x00100000u, kKernelEnd = 0x00120000u;
 
         constexpr uint32_t kGuestStack = 0x8000u;
-        // The prepared answers' outputs: the bottom 8 KB of the guest stack (512 x 16 bytes; the job's frames use the top 24 KB).
-        constexpr uint32_t kAnswerBytes = 0x2000u;
-        struct Answer
-        {
-            uint32_t target, key, out;
-        };
-        std::vector<Answer> g_answers, g_pending; // the job's (the worker's), the next one's (the game thread's)
-        uint32_t g_answerTargets[2] = {0u, 0u};  // the targets the job's answers are for (one compare per call)
-        uint64_t g_answered = 0;
         // The calls kept for the job's end (deferCall), the worker's.
         struct Kept
         {
@@ -208,34 +124,25 @@ namespace sotc_worker
         bool g_parked = false;
         Job g_job = nullptr;
         void *g_arg = nullptr;
-        struct After
-        {
-            uint32_t target, ra, a[4];
-            float f12;
-        };
-        std::vector<After> g_after;
         std::atomic<bool> g_busy{false}; // the game thread's view: kicked, not joined
         int g_eeThread = 0;
         thread_local bool t_onWorker = false, t_exclusive = false;
 
         // Statistics (the game thread's, but g_parkAt / g_parkUs / g_jobUs: the worker's, read at the join).
         uint64_t g_latHist[5] = {}, g_latN = 0, g_latUs = 0; // round 114 (startLatHist)
-        uint64_t g_startLatUs = 0, g_jobs = 0, g_refused = 0, g_parks = 0, g_joinWaits = 0, g_joinWaitUs = 0, g_jobUsSum = 0, g_parkUsSum = 0, g_afterCalls = 0;
+        uint64_t g_startLatUs = 0, g_jobs = 0, g_refused = 0, g_parks = 0, g_joinWaits = 0, g_joinWaitUs = 0, g_jobUsSum = 0, g_parkUsSum = 0;
         uint64_t g_siteJoins[kSiteCount] = {}, g_siteWaitUs[kSiteCount] = {};
         uint64_t g_kickUs = 0, g_jobStartUs = 0, g_parkStartUs = 0, g_jobUs = 0, g_parkAtUs = 0;
         bool g_jobParked = false;
-        bool g_replayParked = false;  // round 108: the job waited for the join only to make its kept calls
-        uint64_t g_replayStartUs = 0;
         std::unordered_map<uint32_t, uint64_t> g_parkCauses;
         uint32_t g_parkTarget = 0, g_parkRa = 0;
         std::unordered_map<uint64_t, uint64_t> g_parkSites; // round 108: (target << 32 | ra) of each park
         uint64_t g_frames = 0;
-        const char *const kSiteNames[kSiteCount] = {"walk", "module", "move", "frame", "kick", "char", "access", "chan"};
+        const char *const kSiteNames[kSiteCount] = {"walk", "module", "move", "frame", "kick", "char", "access", "chan", "pf7"};
         // Round 104: the job's own admit rule, its set-up and its after-join call.
         Admit g_admitFn = nullptr;
         void (*g_joinedFn)(void *) = nullptr;
         void *g_joinedArg = nullptr;
-        bool g_census = false;
         // Round 109: the join hook (game thread), the resume hook (worker), the call spy (worker).
         void (*g_joinHook)() = nullptr;
         void (*g_resumeHook)() = nullptr;
@@ -244,24 +151,8 @@ namespace sotc_worker
         // Round 109: the heap's functions called in the exclusive part (target << 32 | ra), the worker's.
         std::unordered_map<uint64_t, uint64_t> g_exclHeap;
         bool g_nextRecomp = false; // the next kickAs's job runs the recompiled code beside the game thread
-        std::unordered_map<uint32_t, uint64_t> g_calls; // the worker's call targets (census), written by the worker only
-        // Round 111: the census's time (SOTC_CHAR104_CALLS=2): each target's calls, self and inclusive us beside the
-        // game thread (park waits taken out), the worker's only.
-        bool g_censusTime = false;
         uint64_t g_kickSerial = 0; // round 111: kickAs's count (monotonic)
         uint32_t g_spLo = 0, g_spHi = 0, g_spMin = ~0u; // round 111: the least sp the worker's calls had within (lo, hi]
-        struct CallTime
-        {
-            uint64_t n = 0, selfUs = 0, inclUs = 0;
-        };
-        std::unordered_map<uint32_t, CallTime> g_callTime;
-        uint64_t g_parkWaitTotal = 0; // the worker's park waits (us), for the census's time
-        struct TimeFrame
-        {
-            uint64_t start, park, child;
-        };
-        TimeFrame g_timeStack[256];
-        int g_timeDepth = 0;
 
         inline uint64_t nowUs() { return native_renderer::nowUs(); }
 
@@ -273,19 +164,12 @@ namespace sotc_worker
             std::abort();
         }
 
-        bool safe(uint32_t at)
-        {
-            if (g_admitFn)
-                return g_admitFn(at);
-            if (at == 0x01146A50u) // GetWindVector: host code that only reads (wind.cpp; a volume's test comes back here)
-                return true;
-            const Range *r = std::upper_bound(std::begin(kPure), std::end(kPure), at, [](uint32_t a, const Range &x) { return a < x.begin; });
-            return r != std::begin(kPure) && at < (r - 1)->end;
-        }
+        // (a guest job's rule is always set: kickAs's admit; a host job, kickHost's, makes no guest call)
+        inline bool safe(uint32_t at) { return g_admitFn && g_admitFn(at); }
 
         // The worker reached code it may not run beside the game thread: it
         // waits for the join, then runs the rest alone.
-        void park(uint32_t target, uint32_t ra = 0u, bool replay = false)
+        void park(uint32_t target, uint32_t ra = 0u)
         {
             std::unique_lock<std::mutex> lock(g_mutex);
             if (!g_exclusive)
@@ -294,14 +178,9 @@ namespace sotc_worker
                 g_parkTarget = target;
                 g_parkRa = ra;
                 g_parkStartUs = nowUs();
-                // (round 108: waiting to make the kept calls at the end is not a park of the job's own code)
-                if (replay)
-                    g_replayParked = true;
-                else
-                    g_jobParked = true;
+                g_jobParked = true;
                 g_cvPark.wait(lock, [] { return g_exclusive; });
                 g_parked = false;
-                g_parkWaitTotal += nowUs() - g_parkStartUs;
             }
             t_exclusive = true;
             if (g_resumeHook)
@@ -346,11 +225,13 @@ namespace sotc_worker
             }
         }
 
-        // The isys kernel's natives (decomp_isys.cpp, decomp_isys48.cpp: the
+        // The isys kernel's natives (decomp_isys.cpp, isys_objects.cpp: the
         // object locks, the groups' links) call the EE kernel straight
         // (ps2_syscalls::GetThreadId / PollSema, the scheduler): on the worker
         // their recompiled code runs instead, whose kernel calls come here.
         constexpr uint32_t kIsysBegin = 0x001BF000u, kIsysEnd = 0x001C9000u, kTexTransRequest = 0x010AAD48u;
+        // The heap's and the partitions' malloc functions (the exclusive part's heap calls, counted for the [worker91] line).
+        constexpr uint32_t kHeapBegin = 0x001AFF00u, kHeapEnd = 0x001B0600u, kPartitionBegin = 0x01082D80u, kPartitionEnd = 0x01082E80u;
         bool g_recompOnly = false; // round 104: beside the game thread, the recompiled code instead of the natives (no host state shared)
         // Round 108 (SOTC_NAT108): the natives that may run beside the game
         // thread all the same. Each was read for host state: none but
@@ -410,7 +291,7 @@ namespace sotc_worker
             0x010F26D0u, // UpdateLayoutClassGeometry
             0x01100BD8u, // GetSkeletonFocusNode
             0x0110CB28u, // GetScriptCharacterClass
-            0x01114C70u, // manager_sub_01114C70 (verticesIndepEntry)
+            0x01114C70u, // manager_sub_01114C70 (coll_plane::verticesEntry)
             0x01117EA0u, // manager_sub_01117EA0 (waterProbe)
             0x01118B88u, // manager_sub_01118B88 (movedPoint)
             0x01119248u, // getLayoutClassCollisionIndepSurfBoundary
@@ -440,9 +321,6 @@ namespace sotc_worker
             0x0137D790u, // _setNodeHPBIllegal
         };
         bool g_nat108 = false, g_nextNat108 = false;
-        // Round S8: the job running now does not own the particle / wind module (s8_cloth.cpp's cloth jobs: its
-        // admit parks before the module), so the game thread enters the module without the join.
-        bool g_moduleFree = false, g_nextModuleFree = false;
         inline bool nat108(uint32_t target)
         {
             const uint32_t *e = std::end(kNat108);
@@ -475,47 +353,42 @@ namespace sotc_worker
         std::vector<uint32_t> g_snapMiss;                    // the worker's: groups walked that are not in it
         uint64_t g_snapAnswered = 0, g_snapMissed = 0, g_snapLinkCount = 0, g_snapResidual = 0;
         bool g_snapOn = false, g_snapNext = false; // the job's / the next kickAs's
-        // Round 108 (SOTC_ANIME108): calls kept with their context for the job's end.
-        struct Deferred
+        // The isys records the snapshot reads and the join writes (isys_core.h's Group / Link / Object at their guest
+        // addresses: a group's first link index, a link's object, removing byte and next index in the group, an object's
+        // flags: byte +9 the walk count, bit 16 the delete request).
+        using isys_core::Group;
+        using isys_core::Link;
+        using isys_core::Object;
+        static_assert(offsetof(Link, object) == 0x0 && offsetof(Link, removing) == 0xC && offsetof(Link, groupNext) == 0xE &&
+                          offsetof(Object, flags) == 0x8 && offsetof(Group, first) == 0x0,
+                      "the isys records the snapshot reads");
+        constexpr uint32_t kRequestBit = 1u << 16; // (the half at +0xa's bit 0)
+        struct IsysView
         {
-            R5900Context ctx; // at the call: pc the target, ra the return
-            uint32_t sp;
-            uint8_t stack[0x400]; // [sp - 0x400, sp)
-            void (*host)(void *) = nullptr; // or a host step kept in the same order (deferHost)
-            void *arg = nullptr;
+            const uint8_t *base;
+            template <class T>
+            T &at(uint32_t a) const { return *reinterpret_cast<T *>(const_cast<uint8_t *>(base) + a); }
+            const Group &group(uint32_t a) const { return at<const Group>(a); }
+            const Link &link(uint32_t a) const { return at<const Link>(a); }
+            Object &object(uint32_t a) const { return at<Object>(a); }
         };
-        std::vector<Deferred *> g_deferred;
-        uint32_t g_deferTarget = 0, g_deferNextTarget = 0;
-        uint64_t g_deferMade = 0, g_deferR = 0;
-        inline uint32_t ram32(const uint8_t *rdram, uint32_t a)
-        {
-            uint32_t v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 4);
-            return v;
-        }
-        inline uint16_t ram16(const uint8_t *rdram, uint32_t a)
-        {
-            uint16_t v;
-            std::memcpy(&v, rdram + (a & PS2_RAM_MASK), 2);
-            return v;
-        }
-        inline uint32_t linkAt(uint16_t index) { return index == 0u ? 0u : kLinkBase + static_cast<uint32_t>(index) * 0x18u; }
+        inline uint8_t &walkCount(Object &o) { return reinterpret_cast<uint8_t *>(&o.flags)[isys_core::kWalkCount - offsetof(Object, flags)]; }
         // The group's links as the walk functions would give them now (false: a broken list).
-        bool liveLinks(const uint8_t *rdram, uint32_t group, std::vector<uint32_t> &out)
+        bool liveLinks(const IsysView v, uint32_t group, std::vector<uint32_t> &out)
         {
             if (group == 0u || group >= PS2_RAM_SIZE - 4u)
                 return false;
             uint32_t steps = 0;
-            for (uint32_t link = linkAt(ram16(rdram, group)); link != 0u; link = linkAt(ram16(rdram, link + 0xEu)))
+            for (uint32_t link = isys_core::linkAt(v.group(group).first); link != 0u; link = isys_core::linkAt(v.link(link).groupNext))
             {
                 if (link >= PS2_RAM_SIZE - 0x18u || ++steps > 0x4000u)
                     return false;
-                if (rdram[link + 0xCu] != 0u)
+                const Link &l = v.link(link);
+                if (l.removing != 0u)
                     continue;
-                const uint32_t object = ram32(rdram, link);
-                if (object == 0u || object >= PS2_RAM_SIZE - 0x10u)
+                if (l.object == 0u || l.object >= PS2_RAM_SIZE - 0x10u)
                     return false;
-                if ((ram16(rdram, object + 0xAu) & 1u) != 0u)
+                if ((v.object(l.object).flags & kRequestBit) != 0u)
                     continue;
                 out.push_back(link);
             }
@@ -539,7 +412,7 @@ namespace sotc_worker
             return &g_snapVirt.back().second;
         }
         // On the worker (beside the game thread or not, the job's walk as one): true when answered (v0 set, pc at returnPc).
-        bool snapAnswer(const uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t returnPc)
+        bool snapAnswer(R5900Context *ctx, uint32_t target, uint32_t returnPc)
         {
             const uint32_t a0 = GPR_U32(ctx, 4);
             if (target == kForFirst)
@@ -643,48 +516,18 @@ namespace sotc_worker
 
         bool hookCall(PS2Runtime *shell, uint8_t *rdram, R5900Context *ctx, uint32_t target, uint32_t returnPc)
         {
-            if (!g_answers.empty() && (target == g_answerTargets[0] || target == g_answerTargets[1]))
-            {
-                const uint32_t a0 = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5);
-                for (const Answer &a : g_answers)
-                    if (a.target == target && a.key == a1 && a0 < PS2_RAM_SIZE - 16u)
-                    {
-                        std::memcpy(rdram + a0, rdram + a.out, 16);
-                        ctx->pc = returnPc;
-                        ++g_answered;
-                        return true;
-                    }
-            }
             if (target == kKickParticleEnd && !t_exclusive &&
                 deferCall(target, 0u, GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), GPR_U32(ctx, 7), returnPc))
             {
                 ctx->pc = returnPc;
                 return true;
             }
-            if (__builtin_expect(g_census, 0))
-                ++g_calls[target];
             if (__builtin_expect(target == g_spy[0] || target == g_spy[1] || target == g_spy[2], 0) && g_spyFn)
                 g_spyFn(target, ctx);
-            if (t_exclusive && ((target >= 0x001AFF00u && target < 0x001B0600u) || (target >= 0x01082D80u && target < 0x01082E80u)))
+            if (t_exclusive && ((target >= kHeapBegin && target < kHeapEnd) || (target >= kPartitionBegin && target < kPartitionEnd)))
                 ++g_exclHeap[(static_cast<uint64_t>(target) << 32) | returnPc];
-            if (g_snapOn && (target == kForFirst || target == kForNext || target == kForExit) && snapAnswer(rdram, ctx, target, returnPc))
+            if (g_snapOn && (target == kForFirst || target == kForNext || target == kForExit) && snapAnswer(ctx, target, returnPc))
                 return true;
-            if (target == g_deferTarget && !t_exclusive)
-            {
-                const uint32_t sp = GPR_U32(ctx, 29);
-                if (sp >= 0x400u && sp < PS2_RAM_SIZE)
-                {
-                    Deferred *d = new Deferred;
-                    d->ctx = *ctx;
-                    d->ctx.pc = target;
-                    SET_GPR_U32(&d->ctx, 31, returnPc);
-                    d->sp = sp;
-                    std::memcpy(d->stack, rdram + sp - 0x400u, 0x400u);
-                    g_deferred.push_back(d);
-                    ctx->pc = returnPc;
-                    return true;
-                }
-            }
             admit(target, ctx);
             ctx->pc = target;
             if (kernel(target, ctx))
@@ -699,25 +542,11 @@ namespace sotc_worker
             const uint32_t sp = GPR_U32(ctx, 29), serial = shell->m_guestJumpSerial;
             if (sp > g_spLo && sp <= g_spHi && sp < g_spMin)
                 g_spMin = sp;
-            const bool timed = __builtin_expect(g_censusTime, 0) && g_timeDepth < 256;
-            if (timed)
-                g_timeStack[g_timeDepth++] = {nowUs(), g_parkWaitTotal, 0u};
             fn(rdram, ctx, shell);
             // A callee that came back with its own entry and no jump inside returned (finishGuestCall's rule).
             if (ctx->pc == target && serial == shell->m_guestJumpSerial)
                 ctx->pc = returnPc;
             runOn(rdram, ctx, shell, returnPc, sp);
-            if (timed)
-            {
-                const TimeFrame &f = g_timeStack[--g_timeDepth];
-                const uint64_t incl = nowUs() - f.start - (g_parkWaitTotal - f.park);
-                CallTime &c = g_callTime[target];
-                ++c.n;
-                c.inclUs += incl;
-                c.selfUs += incl > f.child ? incl - f.child : 0u;
-                if (g_timeDepth > 0)
-                    g_timeStack[g_timeDepth - 1].child += incl;
-            }
             return true;
         }
 
@@ -725,11 +554,9 @@ namespace sotc_worker
         {
             ctx->pc = target;
             ++shell->m_guestJumpSerial;
-            if (__builtin_expect(g_census, 0))
-                ++g_calls[target];
             if (__builtin_expect(target == g_spy[0] || target == g_spy[1] || target == g_spy[2], 0) && g_spyFn)
                 g_spyFn(target, ctx);
-            if (g_snapOn && (target == kForFirst || target == kForNext || target == kForExit) && snapAnswer(rdram, ctx, target, GPR_U32(ctx, 31)))
+            if (g_snapOn && (target == kForFirst || target == kForNext || target == kForExit) && snapAnswer(ctx, target, GPR_U32(ctx, 31)))
                 return;
             admit(target, ctx);
             if (kernel(target, ctx))
@@ -763,6 +590,9 @@ namespace sotc_worker
             {
                 char probe = 0;
                 g_hostFloor = reinterpret_cast<uintptr_t>(&probe) - (kHostStack - kHostStackSlack);
+                // (round NB3: the whole stack, generously: from below the floor to above this frame)
+                g_stackLo = reinterpret_cast<uintptr_t>(&probe) - kHostStack;
+                g_stackSize = kHostStack + 4096u;
             }
             native_renderer::threads::place(native_renderer::threads::kGuest);
             ps2SetEeFloatingPointMode(); // the game thread's rounding (toward zero) and flush-to-zero
@@ -783,29 +613,6 @@ namespace sotc_worker
                 g_shell->m_eeClock.setGate(~0ull);
                 R5900Context *const ctx = &g_own->ctx;
                 job(g_rdram, ctx, g_shell, arg);
-                // Round 108: the calls kept with their context, once the game thread has joined, in order.
-                if (!g_deferred.empty())
-                {
-                    g_replayStartUs = nowUs();
-                    park(g_deferTarget, 0u, true);
-                    for (Deferred *d : g_deferred)
-                    {
-                        if (d->host)
-                        {
-                            d->host(d->arg);
-                            delete d;
-                            continue;
-                        }
-                        std::memcpy(g_rdram + d->sp - 0x400u, d->stack, 0x400u);
-                        uint32_t r0[4]; // (bytes, not an __m128 local: no aligned NEON store to the stack)
-                        std::memcpy(r0, &d->ctx.vu0_r, 16);
-                        sotc_decomp::callGuest(g_rdram, &d->ctx, g_shell, d->ctx.pc, GPR_U32(&d->ctx, 31), d->sp);
-                        g_deferR += std::memcmp(r0, &d->ctx.vu0_r, 16) != 0;
-                        ++g_deferMade;
-                        delete d;
-                    }
-                    g_deferred.clear();
-                }
                 // The kept calls, once the game thread has joined.
                 if (!g_kept.empty())
                 {
@@ -825,18 +632,6 @@ namespace sotc_worker
                     g_kept.clear();
                 }
                 std::unique_lock<std::mutex> lock(g_mutex);
-                // The calls asked for after the job (the game thread reached them first).
-                while (!g_after.empty())
-                {
-                    const After a = g_after.front();
-                    g_after.erase(g_after.begin());
-                    lock.unlock();
-                    for (int i = 0; i < 4; ++i)
-                        SET_GPR_S32(ctx, 4 + i, static_cast<int32_t>(a.a[i]));
-                    ctx->f[12] = a.f12;
-                    sotc_decomp::callGuest(g_rdram, ctx, g_shell, a.target, a.ra, g_stackTop - 0x100u);
-                    lock.lock();
-                }
                 g_jobUs = nowUs() - g_jobStartUs;
                 g_parkAtUs = g_jobParked ? g_parkStartUs - g_jobStartUs : 0u;
                 g_phase = kDone;
@@ -891,8 +686,6 @@ namespace sotc_worker
         }
 
         bool g_walked = false;    // round 95: the display walk ran this frame (noteWalk; cleared at the frame's end)
-        int g_lastJoinSite = -1;  // round 95: unused bookkeeping
-        uint64_t g_frameJoins = 0;
         // The module loader (code and data move).
         constexpr uint32_t kLoaderSites[] = {0x001004B8u, 0x00100278u, 0x001B4C20u};
         PS2Runtime::RecompiledFunction g_loaderOrig[3] = {};
@@ -916,7 +709,7 @@ namespace sotc_worker
             // worker would run their wrappers beside the game thread.
             static const int v = [] {
                 const char *e = std::getenv("SOTC_WORKER91");
-                if (ps2_diag::env("SOTC_SUBSYS_PROF") || ps2_diag::env("SOTC_CALLGUEST_STATS") || ps2_diag::env("SOTC_TRACE_CALLS"))
+                if (ps2_diag::env("SOTC_SUBSYS_PROF") || ps2_diag::env("SOTC_CALLGUEST_STATS"))
                     return 0;
                 return e ? std::atoi(e) : 1;
             }();
@@ -937,10 +730,6 @@ namespace sotc_worker
     }
     uint32_t stackTop() { return g_stackTop; }
 
-    bool kick(uint8_t *rdram, PS2Runtime *runtime, const R5900Context &from, Job job, void *arg)
-    {
-        return kickAs(rdram, runtime, from, job, arg, nullptr, nullptr, nullptr);
-    }
     R5900Context *ownContext() { return g_own ? &g_own->ctx : nullptr; }
     uint8_t *ownScratchpad() { return g_own ? g_own->scratchpad : nullptr; }
     uint8_t *ownVu0Data() { return g_own ? g_own->vu0Data : nullptr; }
@@ -956,10 +745,8 @@ namespace sotc_worker
     void lastJobTimes(uint64_t &jobUs, uint64_t &parkAtUs)
     {
         jobUs = g_jobUs;
-        parkAtUs = g_jobParked ? g_parkAtUs : g_replayParked && g_replayStartUs > g_jobStartUs ? g_replayStartUs - g_jobStartUs : 0u;
+        parkAtUs = g_jobParked ? g_parkAtUs : 0u;
     }
-    void setCallCensus(bool on) { g_census = on; }
-    void setCallCensusTime(bool on) { g_censusTime = on; }
     void spWindow(uint32_t lo, uint32_t hi)
     {
         g_spLo = lo;
@@ -969,27 +756,10 @@ namespace sotc_worker
     uint32_t spMin() { return g_spMin; }
     void recompiledNext() { g_nextRecomp = true; }
     void nativesNext(bool on) { g_nextNat108 = on; }
-    void moduleFreeNext() { g_nextModuleFree = true; }
-    void deferNext(uint32_t target) { g_deferNextTarget = target; }
-    bool deferHost(void (*fn)(void *), void *arg)
-    {
-        if (!t_onWorker || t_exclusive || g_deferTarget == 0u)
-            return false;
-        Deferred *d = new Deferred;
-        d->host = fn;
-        d->arg = arg;
-        g_deferred.push_back(d);
-        return true;
-    }
-    void deferStats(uint64_t &made, uint64_t &rDrawn)
-    {
-        made = g_deferMade;
-        rDrawn = g_deferR;
-        g_deferMade = g_deferR = 0;
-    }
 
     void snapGroups(uint8_t *rdram, const uint32_t *groups, int n)
     {
+        const IsysView v{rdram};
         // (the game thread, the worker idle: kickAs comes next)
         g_snapGroups.clear();
         g_snapLinks.clear();
@@ -1000,18 +770,18 @@ namespace sotc_worker
         for (int k = 0; k < n; ++k)
         {
             const uint32_t begin = static_cast<uint32_t>(g_snapLinks.size());
-            if (!liveLinks(rdram, groups[k], g_snapLinks))
+            if (!liveLinks(v, groups[k], g_snapLinks))
             {
                 g_snapLinks.resize(begin);
                 continue;
             }
             g_snapGroups.push_back({groups[k], begin, static_cast<uint32_t>(g_snapLinks.size())});
         }
-        for (uint32_t i = 0; i < g_snapLinks.size(); ++i)
+        for (const uint32_t link : g_snapLinks)
         {
-            const uint32_t object = ram32(rdram, g_snapLinks[i]);
+            const uint32_t object = v.link(link).object;
             g_snapObjs.push_back(object);
-            g_snapCounts.push_back(rdram[object + 9u]);
+            g_snapCounts.push_back(walkCount(v.object(object)));
         }
         g_snapHits.assign(g_snapGroups.size(), 0u);
         g_snapLinkCount += g_snapLinks.size();
@@ -1035,7 +805,7 @@ namespace sotc_worker
         for (const SnapGroup &gr : g_snapGroups)
         {
             live.clear();
-            if (!liveLinks(rdram, gr.group, live) || live.size() != gr.end - gr.begin ||
+            if (!liveLinks(IsysView{rdram}, gr.group, live) || live.size() != gr.end - gr.begin ||
                 !std::equal(live.begin(), live.end(), g_snapLinks.begin() + gr.begin))
                 return false;
         }
@@ -1057,43 +827,6 @@ namespace sotc_worker
         residual = g_snapResidual;
         g_snapAnswered = g_snapMissed = g_snapLinkCount = g_snapResidual = 0;
     }
-    void callCensusReport(const char *tag)
-    {
-        std::vector<std::pair<uint64_t, uint32_t>> v;
-        for (const auto &[at, c] : g_calls)
-            v.push_back({c, at});
-        std::sort(v.rbegin(), v.rend());
-        std::fprintf(stderr, "[%s] %zu call targets on the worker:", tag, v.size());
-        for (const auto &[c, at] : v)
-            std::fprintf(stderr, " %08x x%llu%s", at, (unsigned long long)c, safe(at) ? "" : "!");
-        std::fprintf(stderr, "\n");
-        g_calls.clear();
-        if (!g_callTime.empty())
-        {
-            // Round 111: by self time; N a native the game thread runs (the worker: recompiled unless nat108 lists it), L listed.
-            std::vector<std::pair<uint64_t, uint32_t>> t;
-            uint64_t total = 0;
-            for (const auto &[at, c] : g_callTime)
-            {
-                t.push_back({c.selfUs, at});
-                total += c.selfUs;
-            }
-            std::sort(t.rbegin(), t.rend());
-            std::fprintf(stderr, "[%st] self %llu us, %u targets:", tag, (unsigned long long)total, static_cast<unsigned>(t.size()));
-            int k = 0;
-            for (const auto &[us, at] : t)
-            {
-                if (++k > 120)
-                    break;
-                const CallTime &c = g_callTime[at];
-                std::fprintf(stderr, " %08x:%llu/%llu/%llu%s%s", at, (unsigned long long)c.n, (unsigned long long)c.selfUs, (unsigned long long)c.inclUs,
-                             sotc_decomp::recompiled(at) ? "N" : "", nat108(at) ? "L" : "");
-            }
-            std::fprintf(stderr, "\n");
-            g_callTime.clear();
-        }
-    }
-
     bool kickAs(uint8_t *rdram, PS2Runtime *runtime, const R5900Context &from, Job job, void *arg, Admit admitFn, void (*setup)(void *), void (*joined)(void *))
     {
         if (t_onWorker || !wanted() || ps2_worker::isShell(runtime) || !start(rdram, runtime))
@@ -1107,12 +840,8 @@ namespace sotc_worker
         g_nextRecomp = false;
         g_nat108 = g_nextNat108;
         g_nextNat108 = false;
-        g_moduleFree = g_nextModuleFree;
-        g_nextModuleFree = false;
         g_snapOn = g_snapNext;
         g_snapNext = false;
-        g_deferTarget = g_deferNextTarget;
-        g_deferNextTarget = 0;
         g_joinedFn = joined;
         g_joinedArg = arg;
         // Its context: the game thread's, sp on its own stack; VU0's R its own stream.
@@ -1128,19 +857,8 @@ namespace sotc_worker
         ++g_kickSerial;
         if (setup)
             setup(arg);
-        g_answers.swap(g_pending);
-        g_pending.clear();
-        g_answerTargets[0] = g_answers.empty() ? 0u : g_answers.front().target;
-        g_answerTargets[1] = g_answerTargets[0];
-        for (const Answer &a : g_answers)
-            if (a.target != g_answerTargets[0])
-            {
-                g_answerTargets[1] = a.target;
-                break;
-            }
         g_kickUs = nowUs();
         g_jobParked = false;
-        g_replayParked = false;
         {
             std::lock_guard<std::mutex> lock(g_mutex);
             g_job = job;
@@ -1151,6 +869,56 @@ namespace sotc_worker
         g_busy.store(true, std::memory_order_relaxed);
         g_cvWork.notify_one();
         ++g_jobs;
+        return true;
+    }
+
+    // Round PF7: a host job when the worker is idle (no join of another job, no context or area copies).
+    namespace
+    {
+        void (*g_hostFn)(void *) = nullptr;
+        void hostJob(uint8_t *, R5900Context *, PS2Runtime *, void *arg) { g_hostFn(arg); }
+    }
+    bool kickHost(uint8_t *rdram, PS2Runtime *runtime, void (*fn)(void *), void *arg)
+    {
+        if (t_onWorker || !wanted() || ps2_worker::isShell(runtime) || g_busy.load(std::memory_order_relaxed) || !start(rdram, runtime))
+        {
+            ++g_refused;
+            return false;
+        }
+        g_admitFn = nullptr;
+        g_recompOnly = false;
+        g_nat108 = false;
+        g_snapOn = false; // (round MG2: g_moduleFree's reset gone: NB26 deleted the flag, dead since NB25)
+        g_joinedFn = nullptr;
+        g_joinedArg = nullptr;
+        g_hostFn = fn;
+        ++g_kickSerial; // (char104's deltas: another job ran on the worker)
+        g_kickUs = nowUs();
+        g_jobParked = false;
+        {
+            std::lock_guard<std::mutex> lock(g_mutex);
+            g_job = hostJob;
+            g_arg = arg;
+            g_exclusive = false;
+            g_phase = kRunning;
+        }
+        g_busy.store(true, std::memory_order_relaxed);
+        g_cvWork.notify_one();
+        ++g_jobs;
+        return true;
+    }
+
+    bool revokeHost()
+    {
+        if (t_onWorker)
+            return false;
+        std::lock_guard<std::mutex> lock(g_mutex);
+        if (g_phase != kRunning || g_job != hostJob) // (the loop takes g_job, setting it to nullptr, when it starts the job)
+            return false;
+        g_job = nullptr;
+        g_arg = nullptr;
+        g_phase = kIdle;
+        g_busy.store(false, std::memory_order_relaxed);
         return true;
     }
 
@@ -1198,10 +966,12 @@ namespace sotc_worker
         if (g_snapOn)
         {
             // Round 108: the walk counts the job's snapshot walks left raised (a walk left open), as the original leaves them.
+            const IsysView view{g_rdram};
             for (const auto &[object, v] : g_snapVirt)
                 if (v != 0 && object < PS2_RAM_SIZE - 0x10u)
                 {
-                    g_rdram[object + 9u] = static_cast<uint8_t>(g_rdram[object + 9u] + v);
+                    uint8_t &count = walkCount(view.object(object));
+                    count = static_cast<uint8_t>(count + v);
                     ++g_snapResidual;
                 }
             g_snapVirt.clear();
@@ -1260,15 +1030,14 @@ namespace sotc_worker
     void frameTick(uint64_t frame)
     {
         join(kSiteFrame);
-        g_frameJoins += g_lastJoinSite == kSiteFrame ? 1u : 0u;
         g_walked = false;
         if (++g_frames % 600u != 0u || g_jobs == 0u)
             return;
         const double n = static_cast<double>(g_jobs);
         std::fprintf(stderr, "[worker91] frame %llu: %llu jobs (%llu refused), start %.3f ms after the hand-over, job %.3f ms on the worker, parked in %.0f%% (after %.3f ms), "
-                             "%llu calls after the job, %llu prepared answers used, %llu calls kept for the end; joins waited %llu (%.3f ms a job):",
+                             "%llu calls kept for the end; joins waited %llu (%.3f ms a job):",
                      (unsigned long long)frame, (unsigned long long)g_jobs, (unsigned long long)g_refused, g_startLatUs / n / 1000.0, g_jobUsSum / n / 1000.0, 100.0 * g_parks / n,
-                     g_parks ? g_parkUsSum / static_cast<double>(g_parks) / 1000.0 : 0.0, (unsigned long long)g_afterCalls, (unsigned long long)g_answered, (unsigned long long)g_keptCalls,
+                     g_parks ? g_parkUsSum / static_cast<double>(g_parks) / 1000.0 : 0.0, (unsigned long long)g_keptCalls,
                      (unsigned long long)g_joinWaits, g_joinWaitUs / n / 1000.0);
         for (int s = 0; s < kSiteCount; ++s)
             if (g_siteJoins[s])
@@ -1303,7 +1072,7 @@ namespace sotc_worker
         }
         std::fprintf(stderr, "\n");
         g_startLatUs = 0;
-        g_jobs = g_refused = g_parks = g_joinWaits = g_joinWaitUs = g_jobUsSum = g_parkUsSum = g_afterCalls = g_answered = g_keptCalls = 0;
+        g_jobs = g_refused = g_parks = g_joinWaits = g_joinWaitUs = g_jobUsSum = g_parkUsSum = g_keptCalls = 0;
         for (int s = 0; s < kSiteCount; ++s)
             g_siteJoins[s] = g_siteWaitUs[s] = 0;
         g_parkCauses.clear();

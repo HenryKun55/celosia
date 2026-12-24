@@ -5,6 +5,10 @@
 #include <cstring>
 #if defined(__vita__)
 #include <malloc.h>
+#include <psp2/kernel/threadmgr.h>
+#endif
+#if defined(SOTC_CR1_PROBE)
+#include "runtime/ps2_diag.h"
 #endif
 
 // Round CO1: the switch itself, one instruction sequence per machine. `.cantunwind`: an exception never crosses it (the
@@ -168,15 +172,145 @@ namespace host_co
             }
     }
 
+#if defined(__vita__)
+    namespace
+    {
+        // The arena (host_co.h): [lo, hi) in the game thread's kernel stack, handed out from lo up; released blocks kept for
+        // the next allocate of a size that fits. Touched only on the owner thread: no lock.
+        struct Arena
+        {
+            SceUID owner = -1;
+            uintptr_t lo = 0, hi = 0, next = 0;
+            struct Range
+            {
+                uintptr_t at = 0;
+                size_t size = 0;
+            };
+            Range freed[kKnown];
+            int freedCount = 0;
+        } g_arena;
+
+        uintptr_t currentSp()
+        {
+            uintptr_t sp;
+            __asm__ volatile("mov %0, sp" : "=r"(sp));
+            return sp;
+        }
+    }
+
+    bool arenaInit()
+    {
+        const SceUID self = sceKernelGetThreadId();
+        SceKernelThreadInfo info{};
+        info.size = sizeof(info);
+        const int rc = sceKernelGetThreadInfo(self, &info);
+        const uintptr_t sp = currentSp();
+        uintptr_t base = reinterpret_cast<uintptr_t>(info.stack);
+        const uintptr_t size = static_cast<uintptr_t>(info.stackSize);
+        if (rc >= 0 && sp - base >= size && base - sp <= size)
+            base -= size; // (a kernel that reports the stack's top)
+        if (rc < 0 || sp - base >= size || size < kThreadStack)
+        {
+            std::fprintf(stderr, "[cr1] no host stack arena: thread %08x info %08x, stack %08x+%x, sp %08x (want %u KB): coroutine stacks from the heap, "
+                                 "which the console's kernel refuses (stop 0x10006)\n",
+                         static_cast<unsigned>(self), static_cast<unsigned>(rc), static_cast<unsigned>(base), static_cast<unsigned>(size),
+                         static_cast<unsigned>(sp), static_cast<unsigned>(kThreadStack / 1024u));
+            return false;
+        }
+        uintptr_t hi = (base + size - kOwnStack) & ~uintptr_t{4095};
+        if (hi > sp - 64u * 1024u)
+            hi = (sp - 64u * 1024u) & ~uintptr_t{4095};
+        g_arena.lo = g_arena.next = (base + 4095u) & ~uintptr_t{4095};
+        g_arena.hi = hi;
+        g_arena.owner = self;
+        std::fprintf(stderr, "[cr1] host stack arena %08x-%08x (%u KB) in the game thread's kernel stack %08x+%x, sp %08x\n",
+                     static_cast<unsigned>(g_arena.lo), static_cast<unsigned>(g_arena.hi), static_cast<unsigned>((g_arena.hi - g_arena.lo) / 1024u),
+                     static_cast<unsigned>(base), static_cast<unsigned>(size), static_cast<unsigned>(sp));
+        return true;
+    }
+
     bool Stack::allocate(size_t bytes)
     {
         size = (bytes + 4095u) & ~size_t{4095};
-#if defined(__vita__)
-        base = static_cast<uint8_t *>(memalign(64, size));
+        base = nullptr;
+#if defined(SOTC_CR1_PROBE)
+        // Diagnostic build only (docs/decomp_cr1.md): SOTC_CR1_HEAPSTACK=1 takes the stacks from the heap as build m4a did, to
+        // show on the console that this alone stops the game thread.
+        static const bool heap = ps2_diag::env("SOTC_CR1_HEAPSTACK") && std::atoi(ps2_diag::env("SOTC_CR1_HEAPSTACK")) != 0;
+        if (heap)
+        {
+            std::fprintf(stderr, "[cr1] probe: a %u KB host stack from the heap (SOTC_CR1_HEAPSTACK=1)\n", static_cast<unsigned>(size / 1024u));
+            base = static_cast<uint8_t *>(memalign(64, size));
+        }
+        else
+#endif
+        if (g_arena.owner >= 0)
+        {
+            if (sceKernelGetThreadId() != g_arena.owner)
+            {
+                std::fprintf(stderr, "[cr1] a host stack asked for on thread %08x, not the game thread %08x: refused\n",
+                             static_cast<unsigned>(sceKernelGetThreadId()), static_cast<unsigned>(g_arena.owner));
+                size = 0;
+                return false;
+            }
+            for (int i = 0; i < g_arena.freedCount; ++i)
+                if (g_arena.freed[i].size >= size)
+                {
+                    base = reinterpret_cast<uint8_t *>(g_arena.freed[i].at);
+                    size = g_arena.freed[i].size;
+                    g_arena.freed[i] = g_arena.freed[--g_arena.freedCount];
+                    break;
+                }
+            if (!base && g_arena.hi - g_arena.next >= size)
+            {
+                base = reinterpret_cast<uint8_t *>(g_arena.next);
+                g_arena.next += size;
+            }
+            if (!base)
+                std::fprintf(stderr, "[cr1] the host stack arena is full: %u KB asked, %u KB left (host_co.h kArenaBytes)\n",
+                             static_cast<unsigned>(size / 1024u), static_cast<unsigned>((g_arena.hi - g_arena.next) / 1024u));
+        }
+        else
+        {
+            static bool told = false;
+            if (!told)
+                std::fprintf(stderr, "[cr1] host stacks from the heap (no arena): the console stops such a thread at its next kernel entry\n");
+            told = true;
+            base = static_cast<uint8_t *>(memalign(64, size));
+        }
+        if (!base)
+        {
+            size = 0;
+            return false;
+        }
+        paint(size);
+        return true;
+    }
+
+    void Stack::release()
+    {
+        for (Known &k : g_known)
+            if (base && k.base.load(std::memory_order_relaxed) == base)
+                k.base.store(nullptr, std::memory_order_release);
+        const uintptr_t at = reinterpret_cast<uintptr_t>(base);
+        if (base && at - g_arena.lo < g_arena.hi - g_arena.lo)
+        {
+            if (g_arena.freedCount < kKnown)
+                g_arena.freed[g_arena.freedCount++] = {at, size};
+        }
+        else
+            std::free(base);
+        base = nullptr;
+        size = 0;
+    }
 #else
+    bool arenaInit() { return false; }
+
+    bool Stack::allocate(size_t bytes)
+    {
+        size = (bytes + 4095u) & ~size_t{4095};
         void *p = nullptr;
         base = posix_memalign(&p, 4096, size) == 0 ? static_cast<uint8_t *>(p) : nullptr;
-#endif
         if (!base)
         {
             size = 0;
@@ -195,6 +329,7 @@ namespace host_co
         base = nullptr;
         size = 0;
     }
+#endif
 
     void Stack::paint(size_t bytes) { std::memset(base, kPaint, bytes < size ? bytes : size); }
 

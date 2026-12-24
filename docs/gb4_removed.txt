@@ -1,0 +1,11 @@
+# Round GB4's functions without their generated body (docs/decomp_gb4.md): reached bodies that ran as PS2-generated C with no
+# holder (tools/gb1_reach.py's "none" class) remade as host C++ (game/overrides/gb4_coll.h, the collision tree walk and its leaf,
+# proven against the generated bodies by tools/gb4_check.py); their native (game/overrides/gb4_native.cpp, SOTC_REMADE) holds the
+# slot and answers the stub.
+# `entry`: the function is reached and answered by the native (tools/gb1_reach.py --check checks only `gone` lines).
+# tools/co1_reach.py (remade()), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x0112a690 manager_sub_0112A690 entry
+0x0112acd0 manager_sub_0112ACD0 entry
+0x0112b250 manager_sub_0112B250 entry
+0x0112b890 manager_sub_0112B890 entry
+0x01136240 CheckCubeVolumeWithInverseMatrix entry

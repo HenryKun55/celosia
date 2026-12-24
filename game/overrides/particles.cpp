@@ -973,7 +973,6 @@ namespace particles
     void settle() { env::besideDone(); }
 
     Group *groupAt(int slot) { return slot >= 0 && slot < kMaxEmitters ? g.groupSlots[slot] : nullptr; }
-    Group *firstGroup() { return g.groups; }
     const Clock &clock(int which) { return g.clocks[which]; }
 
     void releaseAll()

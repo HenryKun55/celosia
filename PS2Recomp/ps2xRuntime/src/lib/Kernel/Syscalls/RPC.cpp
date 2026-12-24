@@ -4,6 +4,7 @@
 #include "../../ps2_iop_transport.h"
 #include "runtime/ps2_thread_load.h"
 #include "runtime/ps2_stats.h"
+#include "runtime/ps2_hx1.h"
 
 namespace ps2_syscalls
 {
@@ -443,6 +444,7 @@ namespace ps2_syscalls
     void SifCallRpc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const ps2_load::GameZone zone134(0x2030u); // round 134: prof129 tells the RPCs' time (the sound driver's status, each tick) apart
+        const hx1::Time hx1Time(hx1::kRpc, &g_eeCo.switches); // round HX1's census
         struct Stat139 // round 139 (SOTC_STAT139=1): the calls' host time, the sound driver's apart
         {
             uint64_t from = stat139::on() ? ps2_stats::nowUs() : 0u;
@@ -1132,9 +1134,4 @@ namespace ps2_syscalls
         setReturnS32(ctx, 1);
     }
 
-    void sceRpcGetPacket(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        uint32_t queuePtr = getRegU32(ctx, 4);
-        setReturnS32(ctx, static_cast<int32_t>(queuePtr));
-    }
 }

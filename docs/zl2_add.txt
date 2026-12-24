@@ -1,0 +1,24 @@
+# zl2_add.txt: round ZL1b's natives (nb1_native.txt rows it added), added to the whole apply's candidates (nb_decomp.py ZL2_ADD)
+001c30d0  # set_nowloadingflag
+0108e530  # glBegin
+# 0108ea20  # glVertex2f  (round ZL11: real-BAD on the game's real calls, returned: docs/zl11_real_verdicts.txt)
+0108eb28  # glVertex3f
+# 010a32b8  # spriteDrawSprite  (round ZL11: real-BAD on the game's real calls, returned: docs/zl11_real_verdicts.txt)
+010a4b38  # spriteDrawSpriteUV2
+010a4ed0  # spriteDrawSpriteST2
+010a5270  # spriteCreateObject
+010aae70  # texTransRequestMulti
+010af7c0  # manager_sub_010AF7C0
+010c3650  # AddCharacterClassOptionNodeSubGeometry
+010e2d28  # edgepoint
+010e3b28  # edgexz
+010e6ae8  # swim
+010e9578  # manager_sub_010E9578
+010eb858  # xzfit
+01371108  # gamecore_sub_01371108
+01371ac0  # gamecore_sub_01371AC0
+01391138  # SCRFuncHorseBossCircumferenceMain
+01396f68  # nico_resetHorseRidingStatusForHorse
+013b50b8  # nico_ResetPlayerHorseRidingControl
+013dc5f8  # gamecore_sub_013DC5F8
+# 013f6b20  # gamecore_sub_013F6B20  (round ZL11: real-BAD on the game's real calls, returned: docs/zl11_real_verdicts.txt)

@@ -1,0 +1,5 @@
+01163170 disp_camera_region
+0133cbe8 gamecore_sub_0133CBE8
+01391498 SCRFuncHorseEscapeFromBossMain
+01451d88 SCRFuncSetAttainForPreParallelTrans
+01451f70 SCRFuncSetAttainForParallelTrans

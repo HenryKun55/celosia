@@ -25,6 +25,17 @@ namespace t1
 {
     uint32_t g_allocFails = 0u;
 
+    // Round HP1: refusals of heaps inside blocks (pools), the last one's heap, size and owner, for the [t1] line.
+    namespace
+    {
+        uint32_t g_poolRefusals = 0u, g_poolHeap = 0u, g_poolSize = 0u, g_poolOwner = 0u;
+    }
+    void poolRefused(uint32_t heap, uint32_t size, uint32_t owner)
+    {
+        ++g_poolRefusals;
+        g_poolHeap = heap, g_poolSize = size, g_poolOwner = owner;
+    }
+
     namespace
     {
         constexpr bool kDefaultOn = true; // T1 default: on (proven in Vita3K: docs/decomp_t1.md section 2); SOTC_T1=0 turns it off
@@ -232,9 +243,9 @@ namespace t1
         {
             // T1 off: only the heap pass's counts (SOTC_T1GC, and the failed allocations, counted in every build).
             if (g_logEvery && frame % g_logEvery == 0u)
-                std::fprintf(stderr, "[t1] frame %llu: table not frozen (SOTC_T1=0) | gc %s: passes run %llu skipped %llu, alloc fails %u\n",
+                std::fprintf(stderr, "[t1] frame %llu: table not frozen (SOTC_T1=0) | gc %s: passes run %llu skipped %llu, alloc fails %u | pool refusals %u (last heap %08x size %u owner %08x)\n",
                              (unsigned long long)frame, g_gcOn ? "on" : "off", (unsigned long long)g_stats.gcRun,
-                             (unsigned long long)g_stats.gcSkip, g_allocFails);
+                             (unsigned long long)g_stats.gcSkip, g_allocFails, g_poolRefusals, g_poolHeap, g_poolSize, g_poolOwner);
             return;
         }
         if (!g_armed)
@@ -262,10 +273,11 @@ namespace t1
         if (g_logEvery && frame % g_logEvery == 0u)
             std::fprintf(stderr,
                          "[t1] frame %llu: frozen %llu / thawed %llu frames, freezes %llu, thaws %llu by slot writes %llu bulk, verifies %llu (%llu failed), "
-                         "gc %s: passes run %llu skipped %llu, alloc fails %u\n",
+                         "gc %s: passes run %llu skipped %llu, alloc fails %u | pool refusals %u (last heap %08x size %u owner %08x)\n",
                          (unsigned long long)frame, (unsigned long long)g_stats.frozenFrames, (unsigned long long)g_stats.thawedFrames,
                          (unsigned long long)g_stats.freezes, (unsigned long long)g_stats.thawWrites, (unsigned long long)g_stats.thawBulk,
                          (unsigned long long)g_stats.verifies, (unsigned long long)g_stats.verifyFails,
-                         g_gcOn ? "on" : "off", (unsigned long long)g_stats.gcRun, (unsigned long long)g_stats.gcSkip, g_allocFails);
+                         g_gcOn ? "on" : "off", (unsigned long long)g_stats.gcRun, (unsigned long long)g_stats.gcSkip, g_allocFails,
+                         g_poolRefusals, g_poolHeap, g_poolSize, g_poolOwner);
     }
 }

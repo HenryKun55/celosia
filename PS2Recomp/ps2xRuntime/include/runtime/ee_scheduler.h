@@ -447,6 +447,22 @@ public:
         result = id;
         return true;
     }
+    // Round SP1 (docs/sp1.md): WaitSema with a thread running in this rdram, `ctx` its active context and the count above 0:
+    // the count taken (v0 = the id, set by the caller), as waitSemaphore does then, without the syscall's binding call (nothing
+    // to do while a thread runs) or the debug snapshot's publish (made at the next one); false: the full syscall (no such
+    // semaphore, a count of 0: the thread blocks, no thread, another context).
+    bool waitSemaphoreFast(int id, const uint8_t *rdram, const R5900Context *ctx) noexcept
+    {
+        if (m_currentThreadId == 0 || m_rdram != rdram)
+            return false;
+        EeSemaphore *object = semaphoreLookup139(id);
+        if (!object || object->count == 0)
+            return false;
+        if (currentContextFast() != ctx)
+            return false;
+        --object->count;
+        return true;
+    }
     // GetThreadId with a thread running in this rdram (the syscall's binding does nothing then); -1: the full call.
     int currentThreadIdFast(const uint8_t *rdram) const noexcept { return (m_currentThreadId != 0 && m_rdram == rdram) ? m_currentThreadId : -1; }
     int pollSemaphore(int id);
@@ -506,6 +522,18 @@ public:
     [[nodiscard]] const GuestThread *currentThread() const;
     [[nodiscard]] int currentThreadId() const noexcept;
     [[nodiscard]] R5900Context *currentContext();
+    // Round PF2 (c): the running thread's active context from thread()'s way cache (the entry the dispatch keeps for the
+    // running thread), inline: no call. Falls back to currentContext() when the way does not hold it (the ways are forgotten
+    // at every erase / clear, so a pointer found there is live).
+    [[nodiscard]] __attribute__((always_inline)) R5900Context *currentContextFast()
+    {
+        const int id = m_currentThreadId;
+        const unsigned way = static_cast<unsigned>(id) & 7u;
+        GuestThread *const t = id == m_threadWayId[way] ? m_threadWay[way] : nullptr;
+        if (__builtin_expect(t == nullptr, 0))
+            return currentContext();
+        return &t->activeContext();
+    }
     [[nodiscard]] uint8_t *rdram() const noexcept;
     [[nodiscard]] uint64_t eeCycle() const noexcept { return m_clock.now(); } // the EE clock (cycles)
     // The guest context being executed, null while the executor waits (for
@@ -668,6 +696,7 @@ private:
     bool m_gateEnabled = true;     // PS2X_EE_GATE=0: every checkpoint goes through the scheduler
     std::chrono::steady_clock::time_point m_hostClockBase{};
     bool m_hostClockSync = false;
+    std::chrono::steady_clock::duration m_lastHostElapsed{}; // round LD1: syncCyclesToHostClock's last (a pause shows as a gap)
     uint64_t m_sliceEndCycle = kDefaultTimeSliceCycles;
     uint64_t m_sliceBase = 0;      // round S13: the cycle the stretched slice was renewed at
     bool m_sliceStretched = false; // round S13: the slice ends g_ps2xSliceStretch plain slices after m_sliceBase

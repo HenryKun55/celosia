@@ -1,7 +1,9 @@
 #pragma once
 
+#if !defined(__vita__) // (round RT2: no IOP host or RPC types on the Vita)
 #include "ps2x/iop/iop_host.h"
 #include "ps2x/iop/iop_types.h"
+#endif
 #include "native/sound_mixer.h"
 
 #include <array>
@@ -13,7 +15,14 @@
 
 namespace ps2x::iop::detail
 {
+#if defined(__vita__)
+    // Round RT2: on the Vita the driver reads the game's sound blocks (native/sound_staging.h), no IOP memory.
+    class SoundStaging;
+    using Sg2Memory = SoundStaging;
+#else
     class IopMemory;
+    using Sg2Memory = IopMemory;
+#endif
 
     // Native stand-in for SotC's IOP sound driver (SG2IOPM1.IRX,
     // "sg2iop_driver", RPC server 0x11223344): the EE's SG2 engine sends it
@@ -26,14 +35,22 @@ namespace ps2x::iop::detail
     public:
         static constexpr uint32_t Sid = 0x11223344u;
 
+#if defined(__vita__)
+        explicit Sg2Driver(Sg2Memory &memory);
+#else
         Sg2Driver(IopHost &host, IopMemory &memory);
+#endif
 
+#if !defined(__vita__) // (round RT2: on the Vita the driver is always the native one; no switch)
         [[nodiscard]] static bool enabled();
+#endif
         // True for the driver's IRX image (its .iopmod name).
         [[nodiscard]] static bool isDriverImage(std::span<const uint8_t> image);
 
         void reset();
+#if !defined(__vita__) // (round RT2: the Vita's game calls serve directly, no RPC)
         [[nodiscard]] RpcResult handleRpc(const RpcRequest &request);
+#endif
         // Round N2 (n2snd): the status request without SIF / RPC: the commands (4 words each) from the EE side's
         // host queue applied, the 400-byte reply put in replyOut (the game's status block).
         void serve(const uint32_t *command, size_t words, uint8_t *replyOut);
@@ -119,8 +136,10 @@ namespace ps2x::iop::detail
         void setCoreVolume(uint32_t core, uint32_t index, uint16_t value);
         void iopToSpu(uint32_t iopAddress, uint32_t spuAddress, uint32_t bytes);
 
+#if !defined(__vita__)
         IopHost &m_host;
-        IopMemory &m_memory;
+#endif
+        Sg2Memory &m_memory;
         SoundMixer m_mixer;
         std::array<uint32_t, 2> m_eea{}; // effect area end, words
         uint16_t m_coreVolumes[2][8]{};
@@ -142,5 +161,9 @@ namespace ps2x::iop::detail
         std::array<std::unordered_map<uint32_t, uint64_t>, 48> m_sourceHash{};
         std::vector<uint64_t> m_pcmHash;
         uint64_t m_lastStatusUs = 0;
+        // Round AU1: sound ticks served (the mixer's sound time); kTickStamp: the pseudo-command that carries a deferred
+        // request's tick to the audio thread (no game command has that number).
+        static constexpr uint32_t kTickStamp = 0xA0100u;
+        uint32_t m_ticks = 0;
     };
 }

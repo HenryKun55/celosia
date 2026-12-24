@@ -64,7 +64,7 @@ built-in values. `SOTC_NATIVE` is set to 1 by `ps2_vita_runtime.cpp` at start.
 
 **Player settings (B)**: what `settings.cfg` holds, else the menu default. Preset High (3), render scale 1.0, bloom on, all
 effects on, body shadows on (Tuning default true: `SOTC_BODY_SHADOWS=1` in the console env files is redundant), alpha test on,
-frame rate Auto, 30 fps cap off, the four performance cuts off, CPU at 500 MHz off. MSAA and effect detail act on Metal only.
+the four performance cuts off, CPU at 500 MHz off. MSAA and effect detail act on Metal only.
 
 **Off**: every C, D and F switch; the E paths are deleted. D is compiled out of a release build (round F1 routed every D
 read through `ps2_diag::env`). The release env.txt is empty or absent.
@@ -151,8 +151,6 @@ in debug builds and ignore it in release.
 | BLOOM_SCALE | feature: bloom on, strength 1.0 | Graphics page bloom on/strength (native_renderer.cpp tuning items, saved in settings). |  |
 | BLOOM_SPREAD | feature: 1 | Graphics page (native_renderer.cpp tuning items, saved in settings). |  |
 | BODY_SHADOWS | feature: on | Graphics page "body shadows"; Tuning default true, so SOTC_BODY_SHADOWS=1 in the console env files is redundant (native_renderer.cpp tuning items, saved in settings). |  |
-| CAP20 | feature: Auto (off) | Graphics page "Frame rate" (Auto / Steady 20); default Auto (native_renderer.cpp tuning items, saved in settings). | knobs: QUEUE; debug: LOG, TRACE |
-| CAP30 | feature: off | Graphics page "30 fps cap"; default off (round 64, user) (native_renderer.cpp tuning items, saved in settings). | knobs: ALWAYS |
 | CPU500 | feature: off | Already a saved System-tab item (host_menu.cpp); SOTC_CPU500 only overrides it for one run. Vita3K: CPU500 REFUSED fallback only; console A/B pending (decomp_a3cpu.md). |  |
 | EFFECT_DETAIL | feature: 0 (Metal only) | Graphics page; Metal only (native_renderer.cpp tuning items, saved in settings). |  |
 | FOG_AMOUNT | feature: 1.0 | Graphics page (native_renderer.cpp tuning items, saved in settings). |  |
@@ -265,7 +263,6 @@ The table below is F0's record.
 | C1CORE3 | off | C1 | Core 3 for the game alone through K2 (isIllegalAffinity hook). Vita3K fallback only; console runs pending (decomp_c1.md). K3 reuses its hook. Missing: console run. | debug: EXPECT |
 | C1MAP | off (unset: today's map) | C1 | Helper threads re-mapped over cores 1-3; Vita3K fallback only; console pending. | debug: FORCE3 |
 | EE_TRUST | off (Tuning trustFinite false) | r26 | Plain host floats for the lean code: not exact (1 ulp), off by default; no speed verdict recorded. Debug menu item. | debug: AB |
-| FRAME_INTERVAL | unset |  | Releases a frame only n VBlanks after the last; recorder test knob? no doc verdict. |  |
 | GL_G1 | off | G1 | Same GL calls (pixel-identical over 15 toggles); Vita3K speed unchanged; "console decides, expected within noise" (decomp_g1.md). |  |
 | GL_GLOW93 | off (Tuning default) | r73 / r93 | Tuning default false on the Vita; no recorded verdict found. |  |
 | GL_GLOW_HOIST | off (Tuning default) | r73 / r93 | Tuning default false on the Vita; no recorded verdict found. |  |
@@ -280,6 +277,8 @@ The table below is F0's record.
 
 **Round Z1b (2026-12-01)** deleted the round-level check code: 171 names (every `*_CHECK` / `*_RAMCHECK` / `*_CHECK_*` knob but `T4_CHECK` / `T4B_CHECK`, the difftest and its knobs, `COLL63_VERIFY`, `DMA_ASYNC_DELAY_US`, `DC2_RAMAA`); their JSON entries say `deleted (round Z1b)` (docs/decomp_z1b.md).
 
+**Round RT2 (2026-12-10)**: on the Vita `DMA_ASYNC` and `DMA_ASYNC_LOG` are gone (the display kick is PS2Memory::displayKick, always the default's deferred FINISH) and `RPC139` has nothing to act on (no SIF RPC: Kernel/Syscalls/SifVita.cpp); the Mac keeps all three. Their JSON entries have an `rt2` field (docs/rt2_runtime.md).
+
 **Round PS1 (2026-12-02)** made the particles and the wind host code and deleted their old paths with their switches: BLEND123, DRAW117, LEAF117, PKT117, PTCL103, PTCL123, PTCL62, PTCL83, PTCL89, PTCL_STATS, S1PTCL, S1PTCL_LOG, S5PTCL, S5PTCL_DRAW, S5PTCL_LOG, S5PTCL_THREAD, S7WIND, S7WIND_LOG; the sound library (SG2) became host code over round N2's native driver: N2SLOT, N2SND_LOG, LOG_SG2 went, N2SND is only the mixer's now. No new switch (docs/decomp_ps1.md).
 
 **Round Z3a (2026-12-01)** deleted the opt-in rounds that never ran by default, with their code: 108 names (the switches A12TYPED / A13TYPED / A14TYPED, B1SOUND .. B10SWITCH, C1KEYS, C1RIG, CHARLOD78, DC2CHARA, OBJ96, P1CHARA, P2PTCL, P3PAR, P4MOVE, PTCL79, R1CHAR, A15_LOADCENTER and every knob / log of theirs, SOTC_PTCL83_FAR, SOTC_CK_EVERY; SOTC_T1LOOP and SOTC_T1_HANGDIAG, not in the JSON); their rows left the tables above, their JSON entries say `deleted (round Z3a)` (docs/decomp_z3a.md). With them gone the switch table has no opt-in entry left: every remaining switch is on unless `SOTC_<NAME>=0`.
@@ -290,13 +289,13 @@ Sub-knobs that are checks / logs of a non-D switch are listed with their parent 
 
 **Checks, verifies, difftest** (6): `CENSUS`*, `COLL_CENSUS`*, `GL_TEX_VERIFY`*, `GSREG_CENSUS`*, `READ_CENSUS`*, `X_CHECK`*
 
-**Logs and log routing** (42): `A1_LOG`, `AUDIO_LOG`, `BLOOM_LOG`, `CAM126_LOG`, `CHAR122_LOG`, `CHARGEO80_LOG`*, `CPU_LOG`*, `FEEDBACK_LOG`*, `FRAME_LOG`, `GLV116_LOG`*, `GL_ARENA_LOG`*, `GL_CACHE_LOG`*, `GL_DRAW_LOG`*, `GL_EVENT_LOG`*, `GL_LAYER_LOG`*, `GL_MEM_LOG`*, `GL_PHASE_LOG`*, `GL_SCENE_LOG`*, `GL_SPIKE_LOG`*, `GL_TEX_LOG`*, `GPU86_LOG`*, `HITCH112_LOG`*, `IK80_LOG`*, `LOG_2D_ALPHA`, `LOG_GSREG`, `LOG_HEADER`, `LOG_LAYER`*, `LOG_MALLOC`, `LOG_SG2`, `LOG_STDERR`, `LOG_SURFACE_REGS`, `MESHDISP_LOG`*, `NATIVE_LOG`*, `NATIVE_LOGMAT`*, `PASS87_LOG`*, `POS_LOG`*, `PTCL_DRAWLOG`, `SBLUR_LOG`*, `SHADOW_LOG`*, `SKIN_KICK_LOG`*, `SORT87_LOG`*, `WALK79_LOG`*
+**Logs and log routing** (41): `A1_LOG`, `AUDIO_LOG`, `BLOOM_LOG`, `CAM126_LOG`, `CHAR122_LOG`, `CHARGEO80_LOG`*, `CPU_LOG`*, `FEEDBACK_LOG`*, `FRAME_LOG`, `GLV116_LOG`*, `GL_ARENA_LOG`*, `GL_CACHE_LOG`*, `GL_DRAW_LOG`*, `GL_EVENT_LOG`*, `GL_LAYER_LOG`*, `GL_MEM_LOG`*, `GL_PHASE_LOG`*, `GL_SCENE_LOG`*, `GL_SPIKE_LOG`*, `GL_TEX_LOG`*, `GPU86_LOG`*, `HITCH112_LOG`*, `LOG_2D_ALPHA`, `LOG_GSREG`, `LOG_HEADER`, `LOG_LAYER`*, `LOG_MALLOC`, `LOG_SG2`, `LOG_STDERR`, `LOG_SURFACE_REGS`, `MESHDISP_LOG`*, `NATIVE_LOG`*, `NATIVE_LOGMAT`*, `PASS87_LOG`*, `POS_LOG`*, `PTCL_DRAWLOG`, `SBLUR_LOG`*, `SHADOW_LOG`*, `SKIN_KICK_LOG`*, `SORT87_LOG`*, `WALK79_LOG`*
 
 **Profilers, counters, brackets** (36): `ACOS_STATS`*, `CALLGUEST_STATS`*, `CALL_COUNT`, `COLLISION_STATS`*, `CTRLDEF_STATS`*, `CURVE_STATS`*, `DIAG_TIMERS`*, `FALLBACK_COUNT`, `GL_DIAG92_HALF`, `GL_DIAG92_PX`, `GL_DIAG92_TEX`, `GL_DIAG98`, `GL_PX98`, `GL_SPIKE_MS`, `GS_MEASURE_ROWS`, `HASH_STATS`*, `HEAP_PROF`, `HITCH112_MS`, `HOOK_STATS`*, `HOST_PROF`*, `K2`, `M1PMU`, `MOTIONPREDICT_STATS`*, `P2BRACKET`, `P2PMUSAMPLE`, `PROF129`, `PTCL_STATS`*, `REC_SAMPLER_PRIO`, `REC_SAMPLE_US`, `SAC_STATS`*, `SCRSAMP102`, `SEMA_STATS`*, `SKINFINDER_STATS`*, `STAT139`, `SUBSYS_PROF`
 
 **Recorder, replay, input, test aids** (54): `A13_WATCH`, `A13_WSHELL`, `A15_STAGE`, `A1_EVERY`*, `A1_FROM`*, `A1_RECORD`*, `A1_REPORT`*, `AB`*, `EMULATOR`, `FIXED_STEP`, `FORCE_BOSSFAN`, `FORCE_FEEDBACK`, `FORCE_UNDERWATER`, `GPUREAD118_US_PER_CALL`, `GPUREAD118_US_PER_MB`, `INPUT_RECORD`, `INPUT_REPLAY`, `INPUT_STATE_EVERY`, `PRESENT86_SIM_MS`, `PRESENT86_SIM_VSYNC`, `QUALITY_CYCLE`, `REC_AT`, `REC_DIR`, `REC_FIX_BOSSMASK`, `REC_FIX_MESHDISP`, `REC_FIX_RADIUS`, `REC_FRAMES`, `REC_FULL_DENSE`, `REC_FULL_EVERY`, `REC_FULL_MB`, `REC_MAX_MB`, `REC_MAX_MIN`, `REC_MAX_S`, `REC_MODES`, `REC_OUT`, `REC_REPLAY`, `REC_ROUTE`, `REC_WARM`, `REPLAY_EXIT`, `REPLAY_FB`, `REPLAY_HOLD_MS`, `REPLAY_SHOTS`, `REPLAY_SHOT_TICKS`, `REPLAY_TRACE`*, `REPLAY_WATCH`, `RIDE_FLAG`, `RIDE_PROBE`, `RIDE_STEER`, `SAC_AB`*, `SCALE_CYCLE`, `TELEPORT`, `TEST_SUSPEND`, `VITA_EAT_USER_MB`, `WAIT143_RENDER_US`*
 
-**Renderer debug views** (43): `BLOOM_DUMP`*, `BLOOM_RECT`, `BLOOM_SHOW`, `BLOOM_VITA`, `DRAW_DUMP_DIR`*, `DRAW_DUMP_FRAMES`, `DUMP_SPRITE_PACKETS`, `GLOW_SHOW`*, `GL_DRAWSEQ`, `GL_DRAW_SKIP`, `GL_DYN_TINT`, `GL_FREEZE`, `GL_NOARENA`, `GL_REDRAW`, `GL_SHOTS`, `GL_SHOT_DIR`, `GL_SKIN_PRECISE`, `GL_UNINDEX`, `HAZE_SOURCE`, `HIDE_HEADER`, `HIDE_LAYERS`, `LINES67`, `MODEL_DUMP`*, `NATIVE_GL`, `NATIVE_IDCOLOR`, `NATIVE_NOGL`, `NATIVE_NOMIPS`, `NATIVE_NOROW`, `NATIVE_SKIP`, `NATIVE_SKIPLAYERS`, `NATIVE_SLOWHOOKS`, `RAW_MIRROR`, `REFRACT_SHOW`, `SBLUR_IDENTITY`, `SHADOW_ALLSIDES`, `SHADOW_FLIP`, `SHADOW_SHOW`, `SKIP_ZFOG`, `STRIPS_DEBUG`, `TEXDUMP_DIR`, `VGL_MEMDUMP`, `VGL_POOLS`, `WATER_SOURCE`
+**Renderer debug views** (42): `BLOOM_DUMP`*, `BLOOM_RECT`, `BLOOM_SHOW`, `BLOOM_VITA`, `DRAW_DUMP_DIR`*, `DRAW_DUMP_FRAMES`, `DUMP_SPRITE_PACKETS`, `GLOW_SHOW`*, `GL_DRAWSEQ`, `GL_DRAW_SKIP`, `GL_DYN_TINT`, `GL_FREEZE`, `GL_NOARENA`, `GL_REDRAW`, `GL_SHOTS`, `GL_SHOT_DIR`, `GL_SKIN_PRECISE`, `GL_UNINDEX`, `HAZE_SOURCE`, `HIDE_HEADER`, `HIDE_LAYERS`, `LINES67`, `MODEL_DUMP`*, `NATIVE_GL`, `NATIVE_IDCOLOR`, `NATIVE_NOGL`, `NATIVE_NOMIPS`, `NATIVE_NOROW`, `NATIVE_SKIP`, `NATIVE_SKIPLAYERS`, `NATIVE_SLOWHOOKS`, `RAW_MIRROR`, `REFRACT_SHOW`, `SBLUR_IDENTITY`, `SHADOW_ALLSIDES`, `SHADOW_FLIP`, `SHADOW_SHOW`, `SKIP_ZFOG`, `TEXDUMP_DIR`, `VGL_MEMDUMP`, `VGL_POOLS`, `WATER_SOURCE`
 
 **Other** (17): `CK_EVERY`, `DECOMP_SKIP`, `FRAME_SLOW_MS`, `FRAME_STALL_FROM`, `FRAME_STALL_MS`, `GCOV_DUMP_FRAME`, `GPU86_EVERY`, `HOOK_WORKER_DELAY_US`, `MDS_TRACE`*, `PERF_OVERLAY`, `REST81_NAMES`, `REST81_PROBE`, `SPR_COPY_CHUNKED`, `SYSTEM_SKIP`, `TRACE_CALLS`, `TRACE_EVERY`, `X3_RING`
 
@@ -314,8 +313,6 @@ Every sub-knob is in the JSON with `role: sub-knob` and its `parent`. The parent
 | A9TYPED | A | A9AD |
 | BG_DEPTH | A | BG_DEPTH_RESET |
 | C2SCENE | E | C2SCENE_PF |
-| CAP20 | B | CAP20_QUEUE |
-| CAP30 | B | CAP30_ALWAYS |
 | CD_AHEAD100 | A | CD_AHEAD100_KB |
 | CHAR104 | E | ANIME108, ANIME109, CHAR104_CALLS, CHAR104_JOIN, CHAR104_NEAR, CHAR104_RECOMP, CHAR111_MIN, CUR109, DELTA111, GAIN114, HOLD111, NAT108, NET114, OBJ109, OPEN109, SNAP108, SPR111 |
 | COLL115 | A | COLL115_MB |
@@ -357,7 +354,7 @@ Every sub-knob is in the JSON with `role: sub-knob` and its `parent`. The parent
 | MIX90_REVFLUSH | A | MIX90_REVFLUSH_MAX |
 | NET114 | E | NET114_US, NET114_WIN |
 | OBJ109 | E | OBJ109_R |
-| PACE110 | A | PACE110_CALM, PACE110_HYST |
+| PACE110 | A | PACE110_CALM |
 | PF141 | A | PF141_AHEAD |
 | PLAN | A | PLAN_BUDGET, PLAN_RUNS |
 | PRIO100 | A | PRIO100_VALUE |
@@ -369,7 +366,7 @@ Every sub-knob is in the JSON with `role: sub-knob` and its `parent`. The parent
 | S12DRAW | E | S12DRAW_PARTS |
 | S16PLAN | E | S16PLAN_MOVES |
 | S2COLL | A | S2COLL_WATER |
-| S3CHARA | A | S3CHARA_JOBS, S3CHARA_JOB_MIN, S3CHARA_KEEP, S3CHARA_KEYS_MIN, S3CHARA_SPIN_US |
+| S3CHARA | A | S3CHARA_JOBS, S3CHARA_JOB_MIN, S3CHARA_KEEP, S3CHARA_SPIN_US |
 | S4DISP | A | S4DISP_HOOKS, S4DISP_PALETTE, S4DISP_PASSES |
 | S6COLL | A | S6COLL_THREAD |
 | S9RT | A | S9RT_HOOKTIME, S9RT_PARTS |

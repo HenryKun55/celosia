@@ -1,6 +1,8 @@
-// Round X1 (SOTC_X1=1, off by default; docs/decomp_x1.md, x1_chara.h): ExecCharaGeometry (0x10bf8f0) as native C++.
+// Round X1 (docs/decomp_x1.md): ExecCharaGeometry (0x10bf8f0) as native C++. Round NB50: the only body (the round-41 / 47
+// context-exact body of decomp_charageo.cpp, which ran only with a kill switch, the round-80 log or the far-character cut,
+// deleted with x1_chara.h; the far-character cut and round 141's note moved here).
 //
-// What the body is (phases as decomp_charageo.cpp numbers them): a character's frame geometry. c = the character class
+// What the body is (phases as the round-41 body numbered them): a character's frame geometry. c = the character class
 // (a0 + 0x90 for object types 9 / 0x16). The buffer pair flips (+0x1130); with a motion (+0x1c0): the collision sphere
 // (the motion resource's own sphere, GetMotionColSphereInfo through the root, or +0x3b0 turned by +0x490) blended into
 // +0xe10 by +0x73c and given to the override callback or +0xe00; the option nodes and the root dynamics; +0x460 = the
@@ -14,9 +16,18 @@
 // X1 writes it as host code over the class: fields read through a host pointer once, VU0 math on host vectors (the same
 // NEON ops, operand / result clamps and order as the recompiled code: the bits are the same), the VU0 / FPU registers
 // written to the context only where the original leaves them at a guest call or at the exit, the node quaternions four
-// dot products at a time, the bone products with the next bones' lines prefetched. The guest calls, their arguments,
-// the frame slots and the callee-saved registers at each call are the original's.
-#include "x1_chara.h"
+// dot products at a time, the bone products with the next bones' lines prefetched. The guest calls and their arguments
+// are the original's.
+//
+// Round NB51 (fork B): the class is a record (Chara: its fields by name, one reference per class; the type record at +0x1140
+// CharaType); written to the context only what a callee or the caller reads (tools/nb_abi.py: the argument registers, the
+// VU0 lanes vf1.w / vf7.w / vf8.w / vf9.w / vf10.yzw / vf18.yzw / vf24.w / vf26.x / vf28.w, v0 / ra / sp at the exit), so no
+// own frame beyond the stack arguments and the buffers the callees get, no s0 - s7 / fp / f20 / f21 / f0 - f3 / FPU
+// condition / VU0 vf5 / vf6 / vf11 - vf17 / ACC / Q / status writes (but rotate's, shared with x1_xz.inc, as they were).
+// The root dynamics (GetCharaRootDynamics, +0x460, CalcRootFitting, GetCharaRootDynamicsAfter) are the old text. Proof: tools/nb51_charageo_check.py (the old body against
+// this one, every RAM byte, every call's registers and buffers, the exit).
+#include "sotc_pf141.h"
+#include "pf10.h"
 
 #include "sotc_decomp.h"
 #include "sotc_p2.h"
@@ -28,7 +39,9 @@
 #include "runtime/native_tuning.h"
 
 #include "t2_chara.h"
+#include "chara_types.h"
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -60,7 +73,6 @@ namespace x1geo
     D1_COUNTER(c_calls, "x1.ExecCharaGeometry");
     D1_COUNTER(c_nodes, "x1.node quaternions");
     D1_COUNTER(c_bones, "x1.bone products");
-    D1_COUNTER(c_old, "x1.old body (rare state)");
 
     inline float bitsF(uint32_t b)
     {
@@ -120,6 +132,229 @@ namespace x1geo
         }
     };
 
+    // ---- the character class (object + 0x90, 0x1210 bytes) as a record ------------------------------------------------
+    // Round NB51: the fields the geometry reads and writes, by name (chara_types.h's chara::cls offsets; names marked there
+    // "(guess)" are guesses here too), read and written through one Chara reference per class. The class is 16-aligned (the
+    // object is: lq / sq on its quadwords), so a Vec4 field is the quadword lq / sq reach.
+    using chara::Vec4;
+    using S8 = int8_t __attribute__((may_alias));
+    PS2_FORCE_INLINE __m128 ld(const Vec4 &v)
+    {
+        __m128 x;
+        std::memcpy(&x, &v, 16);
+        return x;
+    }
+    PS2_FORCE_INLINE void st(Vec4 &v, __m128 x) { std::memcpy(&v, &x, 16); }
+    struct Chara
+    {
+        uint8_t pad000[0x90];
+        Vec4 scale; // +0x90 x y z: the class scale (y: the motion collision sphere's)
+        uint8_t pad0A0[0x94];
+        chara::u32 position; // +0x134 -> vec4 the position
+        chara::u32 pastPosition; // +0x138 -> vec4 the position of the past geometry
+        chara::u32 rootQuat; // +0x13c -> quat the root rotation
+        uint8_t pad140[0x14];
+        chara::u32 poseQuats; // +0x154 -> Quat[boneCount]: the pose (GetMotionMatrix a1)
+        chara::u32 poseMats; // +0x158 -> Mat4[boneCount]: the pose (GetMotionMatrix a0)
+        chara::u32 scaledMats; // +0x15c -> Mat4[boneCount]: the layout's scaled bone matrices
+        chara::u32 skinMats; // +0x160 -> Mat4[boneCount]: scaledMats x invBind
+        uint8_t pad164[0x50];
+        chara::s16 boneCount; // +0x1b4 the nodes / bones
+        uint8_t pad1B6[0x6];
+        chara::u8 layoutFlags; // +0x1bc bit 3 the bone products, bit 0 rootPoseQuat
+        uint8_t pad1BD[0x3];
+        chara::u32 motion; // +0x1c0 the motion slot (0x40 bytes): its resource
+        uint8_t pad1C4[0x4];
+        chara::f32 motionFrame; // +0x1c8 the motion slot's frame
+        uint8_t pad1CC[0x10C];
+        chara::u32 invBind; // +0x2d8 -> Mat4[boneCount]: the inverse bind
+        uint8_t pad2DC[0xC];
+        chara::u32 locals; // +0x2e8 -> Quat[boneCount]: the node local rotations
+        uint8_t pad2EC[0x8];
+        chara::u32 bufA; // +0x2f4 the buffer pair
+        chara::u32 bufB; // +0x2f8
+        uint8_t pad2FC[0x10];
+        chara::u32 animeSlots; // +0x30c -> the 0x80-byte part / anime slots
+        chara::u32 matPairA; // +0x310 the interpolated pose's matrices
+        chara::u32 matPairB; // +0x314
+        chara::u32 subWord318; // +0x318 AddSubGeometry's stack word (guess: a list)
+        chara::u32 ikRecords; // +0x31c -> IkRecord[]
+        chara::u32 ikWeights; // +0x320
+        chara::u32 ikRates; // +0x324
+        uint8_t pad328[0x1C];
+        chara::u32 matCurA; // +0x344 the matrix pair of this frame
+        chara::u32 matCurB; // +0x348
+        chara::u32 bufCurA; // +0x34c the buffer pair of this frame
+        chara::u32 bufCurB; // +0x350
+        uint8_t pad354[0x4];
+        chara::u32 skeleton; // +0x358 -> Skeleton
+        uint8_t pad35C[0x6];
+        S8 cloth362; // +0x362 the cloth step without a callback (guess)
+        uint8_t pad363[0xD];
+        chara::s16 clothIndex; // +0x370 the cloth table's index
+        uint8_t pad372[0x3E];
+        Vec4 rootSphere; // +0x3b0 the collision sphere without a motion sphere
+        uint8_t pad3C0[0x3C];
+        chara::s32 animeSlotCount; // +0x3fc the parts / anime slots (non-zero: sub geometries)
+        uint8_t pad400[0x38];
+        chara::u32 dynKind; // +0x438 the root dynamics' sphere kind of the last frame
+        uint8_t pad43C[0x14];
+        Vec4 rootPoseQuat; // +0x450 the pose's first quaternion (layoutFlags bit 0)
+        Vec4 root460; // +0x460 the position minus the root turned by the root rotation
+        Vec4 root470; // +0x470 the root quaternion
+        Vec4 root480; // +0x480 its slerp
+        Vec4 root490; // +0x490 the root turn
+        uint8_t pad4A0[0x20];
+        Vec4 past4C0; // +0x4c0
+        Vec4 past4D0; // +0x4d0
+        Vec4 root4E0; // +0x4e0 the root (the root dynamics' a / t0)
+        Vec4 root4F0; // +0x4f0 the root dynamics' t1
+        Vec4 past500; // +0x500 the past position
+        chara::u32 sphereKind; // +0x510
+        uint8_t pad514[0x16];
+        chara::u8 clothCatchUp; // +0x52a bits 0-6 the cloth steps to catch up, bit 7 done
+        uint8_t pad52B[0x3];
+        S8 subGeo; // +0x52e
+        uint8_t pad52F[0x4];
+        chara::u8 poseMade; // +0x533
+        uint8_t pad534[0x7];
+        S8 skipDyn; // +0x53b
+        S8 skipCloth; // +0x53c
+        S8 queued; // +0x53d the queued callbacks (words from +0x550)
+        uint8_t pad53E[0x36];
+        chara::f32 gazeScale; // +0x574
+        chara::u32 motionSeen; // +0x578 the motion of the last geometry
+        uint8_t pad57C[0x4];
+        chara::u32 sphereHookArg; // +0x580
+        chara::u32 sphereHook; // +0x584 the collision sphere's override callback
+        uint8_t pad588[0x8];
+        Vec4 gazeResult; // +0x590
+        uint8_t pad5A0[0x170];
+        Vec4 gaze; // +0x710 the gaze quaternion
+        uint8_t pad720[0x4];
+        chara::f32 interpWeight; // +0x724
+        uint8_t pad728[0xC];
+        chara::f32 subWeight; // +0x734
+        uint8_t pad738[0x4];
+        chara::f32 sphereBlend; // +0x73c
+        uint8_t pad740[0x4];
+        chara::f32 gazeWeight; // +0x744
+        uint8_t pad748[0x8];
+        chara::u32 ctrlDef; // +0x750
+        uint8_t pad754[0x58C];
+        chara::f32 step0; // +0xce0 the geometry's two time arguments (f21 / f20)
+        chara::f32 step1; // +0xce4
+        uint8_t padCE8[0x4];
+        chara::u8 geometryPending; // +0xcec
+        uint8_t padCED[0x33];
+        chara::u32 subMotion; // +0xd20 the sub motion slot (0x30 bytes): its resource
+        uint8_t padD24[0x6C];
+        chara::u8 subKind; // +0xd90
+        uint8_t padD91[0x6F];
+        Vec4 collSphere; // +0xe00
+        Vec4 collSphereBlend; // +0xe10
+        uint8_t padE20[0x18];
+        chara::u32 clothTable; // +0xe38
+        chara::u32 dynFlag; // +0xe3c
+        uint8_t padE40[0x260];
+        S8 pastGeometry; // +0x10a0
+        uint8_t pad10A1[0x4B];
+        chara::u32 links; // +0x10ec
+        uint8_t pad10F0[0x40];
+        chara::u8 flip; // +0x1130
+        uint8_t pad1131[0xF];
+        chara::u32 type; // +0x1140 -> CharaType
+        uint8_t pad1144[0x1C];
+        chara::f32 subGeoF; // +0x1160
+        uint8_t pad1164[0xAC];
+    };
+    static_assert(sizeof(Chara) == 0x1210, "Chara");
+    static_assert(offsetof(Chara, scale) == 0x90, "Chara.scale");
+    static_assert(offsetof(Chara, position) == 0x134, "Chara.position");
+    static_assert(offsetof(Chara, pastPosition) == 0x138, "Chara.pastPosition");
+    static_assert(offsetof(Chara, rootQuat) == 0x13C, "Chara.rootQuat");
+    static_assert(offsetof(Chara, poseQuats) == 0x154, "Chara.poseQuats");
+    static_assert(offsetof(Chara, poseMats) == 0x158, "Chara.poseMats");
+    static_assert(offsetof(Chara, scaledMats) == 0x15C, "Chara.scaledMats");
+    static_assert(offsetof(Chara, skinMats) == 0x160, "Chara.skinMats");
+    static_assert(offsetof(Chara, boneCount) == 0x1B4, "Chara.boneCount");
+    static_assert(offsetof(Chara, layoutFlags) == 0x1BC, "Chara.layoutFlags");
+    static_assert(offsetof(Chara, motion) == 0x1C0, "Chara.motion");
+    static_assert(offsetof(Chara, motionFrame) == 0x1C8, "Chara.motionFrame");
+    static_assert(offsetof(Chara, invBind) == 0x2D8, "Chara.invBind");
+    static_assert(offsetof(Chara, locals) == 0x2E8, "Chara.locals");
+    static_assert(offsetof(Chara, bufA) == 0x2F4, "Chara.bufA");
+    static_assert(offsetof(Chara, bufB) == 0x2F8, "Chara.bufB");
+    static_assert(offsetof(Chara, animeSlots) == 0x30C, "Chara.animeSlots");
+    static_assert(offsetof(Chara, matPairA) == 0x310, "Chara.matPairA");
+    static_assert(offsetof(Chara, matPairB) == 0x314, "Chara.matPairB");
+    static_assert(offsetof(Chara, subWord318) == 0x318, "Chara.subWord318");
+    static_assert(offsetof(Chara, ikRecords) == 0x31C, "Chara.ikRecords");
+    static_assert(offsetof(Chara, ikWeights) == 0x320, "Chara.ikWeights");
+    static_assert(offsetof(Chara, ikRates) == 0x324, "Chara.ikRates");
+    static_assert(offsetof(Chara, matCurA) == 0x344, "Chara.matCurA");
+    static_assert(offsetof(Chara, matCurB) == 0x348, "Chara.matCurB");
+    static_assert(offsetof(Chara, bufCurA) == 0x34C, "Chara.bufCurA");
+    static_assert(offsetof(Chara, bufCurB) == 0x350, "Chara.bufCurB");
+    static_assert(offsetof(Chara, skeleton) == 0x358, "Chara.skeleton");
+    static_assert(offsetof(Chara, cloth362) == 0x362, "Chara.cloth362");
+    static_assert(offsetof(Chara, clothIndex) == 0x370, "Chara.clothIndex");
+    static_assert(offsetof(Chara, rootSphere) == 0x3B0, "Chara.rootSphere");
+    static_assert(offsetof(Chara, animeSlotCount) == 0x3FC, "Chara.animeSlotCount");
+    static_assert(offsetof(Chara, dynKind) == 0x438, "Chara.dynKind");
+    static_assert(offsetof(Chara, rootPoseQuat) == 0x450, "Chara.rootPoseQuat");
+    static_assert(offsetof(Chara, root460) == 0x460, "Chara.root460");
+    static_assert(offsetof(Chara, root470) == 0x470, "Chara.root470");
+    static_assert(offsetof(Chara, root480) == 0x480, "Chara.root480");
+    static_assert(offsetof(Chara, root490) == 0x490, "Chara.root490");
+    static_assert(offsetof(Chara, past4C0) == 0x4C0, "Chara.past4C0");
+    static_assert(offsetof(Chara, past4D0) == 0x4D0, "Chara.past4D0");
+    static_assert(offsetof(Chara, root4E0) == 0x4E0, "Chara.root4E0");
+    static_assert(offsetof(Chara, root4F0) == 0x4F0, "Chara.root4F0");
+    static_assert(offsetof(Chara, past500) == 0x500, "Chara.past500");
+    static_assert(offsetof(Chara, sphereKind) == 0x510, "Chara.sphereKind");
+    static_assert(offsetof(Chara, clothCatchUp) == 0x52A, "Chara.clothCatchUp");
+    static_assert(offsetof(Chara, subGeo) == 0x52E, "Chara.subGeo");
+    static_assert(offsetof(Chara, poseMade) == 0x533, "Chara.poseMade");
+    static_assert(offsetof(Chara, skipDyn) == 0x53B, "Chara.skipDyn");
+    static_assert(offsetof(Chara, skipCloth) == 0x53C, "Chara.skipCloth");
+    static_assert(offsetof(Chara, queued) == 0x53D, "Chara.queued");
+    static_assert(offsetof(Chara, gazeScale) == 0x574, "Chara.gazeScale");
+    static_assert(offsetof(Chara, motionSeen) == 0x578, "Chara.motionSeen");
+    static_assert(offsetof(Chara, sphereHookArg) == 0x580, "Chara.sphereHookArg");
+    static_assert(offsetof(Chara, sphereHook) == 0x584, "Chara.sphereHook");
+    static_assert(offsetof(Chara, gazeResult) == 0x590, "Chara.gazeResult");
+    static_assert(offsetof(Chara, gaze) == 0x710, "Chara.gaze");
+    static_assert(offsetof(Chara, interpWeight) == 0x724, "Chara.interpWeight");
+    static_assert(offsetof(Chara, subWeight) == 0x734, "Chara.subWeight");
+    static_assert(offsetof(Chara, sphereBlend) == 0x73C, "Chara.sphereBlend");
+    static_assert(offsetof(Chara, gazeWeight) == 0x744, "Chara.gazeWeight");
+    static_assert(offsetof(Chara, ctrlDef) == 0x750, "Chara.ctrlDef");
+    static_assert(offsetof(Chara, step0) == 0xCE0, "Chara.step0");
+    static_assert(offsetof(Chara, step1) == 0xCE4, "Chara.step1");
+    static_assert(offsetof(Chara, geometryPending) == 0xCEC, "Chara.geometryPending");
+    static_assert(offsetof(Chara, subMotion) == 0xD20, "Chara.subMotion");
+    static_assert(offsetof(Chara, subKind) == 0xD90, "Chara.subKind");
+    static_assert(offsetof(Chara, collSphere) == 0xE00, "Chara.collSphere");
+    static_assert(offsetof(Chara, collSphereBlend) == 0xE10, "Chara.collSphereBlend");
+    static_assert(offsetof(Chara, clothTable) == 0xE38, "Chara.clothTable");
+    static_assert(offsetof(Chara, dynFlag) == 0xE3C, "Chara.dynFlag");
+    static_assert(offsetof(Chara, pastGeometry) == 0x10A0, "Chara.pastGeometry");
+    static_assert(offsetof(Chara, links) == 0x10EC, "Chara.links");
+    static_assert(offsetof(Chara, flip) == 0x1130, "Chara.flip");
+    static_assert(offsetof(Chara, type) == 0x1140, "Chara.type");
+    static_assert(offsetof(Chara, subGeoF) == 0x1160, "Chara.subGeoF");
+    // The class's type record (class +0x1140): bit 3 of +0x38 the root slerp, bit 4 the gaze; +0x3c the anime tables' range.
+    struct CharaType
+    {
+        uint8_t pad000[0x38];
+        chara::u32 flags;
+        chara::f32 animeDistance;
+    };
+    static_assert(offsetof(CharaType, flags) == 0x38 && offsetof(CharaType, animeDistance) == 0x3C, "CharaType");
+    PS2_FORCE_INLINE Chara &chara(const Mem &r, uint32_t c) { return *reinterpret_cast<Chara *>(r.p(c)); }
+    PS2_FORCE_INLINE const CharaType &charaType(const Mem &r, uint32_t t) { return *reinterpret_cast<const CharaType *>(r.p(t)); }
+
     // ---- VU0 ops on host vectors (the recompiled code's ops and clamps, no context) ----------------------------------
     template <int i>
     PS2_FORCE_INLINE __m128 bc(__m128 v) { return _mm_shuffle_ps(v, v, _MM_SHUFFLE(i, i, i, i)); }
@@ -134,6 +369,12 @@ namespace x1geo
     // qmtc2 of a GPR mfc1 just wrote: lane x the bits, the others zero
     PS2_FORCE_INLINE __m128 laneX(uint32_t bits) { return _mm_castsi128_ps(_mm_cvtsi32_si128(static_cast<int>(bits))); }
     PS2_FORCE_INLINE uint32_t laneXBits(__m128 v) { return static_cast<uint32_t>(_mm_cvtsi128_si32(_mm_castps_si128(v))); }
+
+    // Round NB51: the VU0 registers a callee or the caller reads (tools/nb_abi.py: the callees' inputs and what
+    // ExecCharaGeometry's callers read after it: vf1.w, vf7.w, vf8.w, vf9.w, vf10.yzw, vf18.yzw, vf24.w, vf26.x, vf28.w, the
+    // vi registers, R) are the only ones written to the context; vf5, vf6, vf11 - vf17, ACC, Q, the status flags and f0 - f3 /
+    // the FPU condition the original leaves are read by nothing (not written; the T2c paths already left them out). rotate
+    // (x1_xz.inc's too) keeps every write of the original's.
 
     // The quaternion q's rotation rows built as the original builds them (vf12 .. vf17, ACC), then p turned by them plus
     // add x p.w: rotate0 (add = vf0, ps2VuMulK<1, 0>) / rotate18 (add = vf18, PS2_VMUL). Writes the registers as the
@@ -187,7 +428,7 @@ namespace x1geo
         return v10;
     }
 
-    // vf9 = vf5 x t + vf6 x (1 - t) (t = vf7.x, from laneX): writes vf5 - vf7, vf8.w, vf9, ACC.
+    // vf9 = v5 x t + v6 x (1 - t) (t = vf7.x, from laneX): writes vf7, vf8.w, vf9 as the original leaves them.
     PS2_FORCE_INLINE __m128 blend(R5900Context *ctx, __m128 v5, __m128 v6, uint32_t tBits)
     {
         const __m128 V0 = vf0(), v7 = laneX(tBits);
@@ -195,17 +436,14 @@ namespace x1geo
         const __m128 acc = PS2_VMUL(v5, bc<0>(v7));
         const __m128 v9 = ps2VuAddK<1, 1>(acc, ps2VuMulK<0, 1>(v6, bc<3>(v8w)));
         __m128 *vf = ctx->vu0_vf;
-        vf[5] = v5;
-        vf[6] = v6;
         vf[7] = v7;
         vf[8] = sel(vf[8], v8w, 0, 0, 0, 1);
         vf[9] = v9;
-        ctx->vu0_acc = acc;
         return v9;
     }
 
-    // vf13 = vf11 x vf12 (quaternions): writes vf11, vf12, vf13 whole, vf14 - vf16 / ACC x y z.
-    PS2_FORCE_INLINE __m128 qmul(R5900Context *ctx, __m128 v11, __m128 v12)
+    // a x b (quaternions, the original's vmul / vadd / vopmula order)
+    PS2_FORCE_INLINE __m128 qmul(__m128 v11, __m128 v12)
     {
         __m128 t = PS2_VMUL(v11, v12);
         t = sel(t, ps2VuAddK<1, 1>(t, bc<1>(t)), 1, 0, 0, 0);
@@ -216,64 +454,38 @@ namespace x1geo
         const __m128 acc = PS2_VMUL(yzx(v12), zxy(v11));
         const __m128 v16 = ps2VuSubK<1, 1>(acc, PS2_VMUL(yzx(v11), zxy(v12)));
         t = sel(t, ps2VuAddK<1, 1>(v14, v15), 1, 1, 1, 0);
-        t = sel(t, ps2VuAddK<1, 1>(t, v16), 1, 1, 1, 0);
-        __m128 *vf = ctx->vu0_vf;
-        vf[11] = v11;
-        vf[12] = v12;
-        vf[13] = t;
-        vf[14] = sel(vf[14], v14, 1, 1, 1, 0);
-        vf[15] = sel(vf[15], v15, 1, 1, 1, 0);
-        vf[16] = sel(vf[16], v16, 1, 1, 1, 0);
-        ctx->vu0_acc = sel(ctx->vu0_acc, acc, 1, 1, 1, 0);
-        return t;
+        return sel(t, ps2VuAddK<1, 1>(t, v16), 1, 1, 1, 0);
     }
 
-    // vf15.x = vf14 . vf15 (the products in y z w): writes vf14, vf15; the dot's bits.
-    PS2_FORCE_INLINE uint32_t dot(R5900Context *ctx, __m128 v14, __m128 v15in)
+    // a . b (the products summed in lane x): the dot's bits.
+    PS2_FORCE_INLINE uint32_t dot(__m128 v14, __m128 v15in)
     {
         __m128 v15 = PS2_VMUL(v14, v15in);
         v15 = sel(v15, ps2VuAddK<1, 1>(v15, bc<1>(v15)), 1, 0, 0, 0);
         v15 = sel(v15, ps2VuAddK<1, 1>(v15, bc<2>(v15)), 1, 0, 0, 0);
         v15 = sel(v15, ps2VuAddK<1, 1>(v15, bc<3>(v15)), 1, 0, 0, 0);
-        ctx->vu0_vf[14] = v14;
-        ctx->vu0_vf[15] = v15;
         return laneXBits(v15);
     }
 
-    // The quaternion at a normalised in place (vrsqrt Q, vf0.w / its squared length): writes vf14, vf15, Q, status.
-    template <class M>
-    PS2_FORCE_INLINE void norm(R5900Context *ctx, const M &m, uint32_t a)
+    // The quaternion normalised (vrsqrt Q, vf0.w / its squared length).
+    PS2_FORCE_INLINE __m128 norm(__m128 v14)
     {
-        const __m128 v14 = m.q(a);
         __m128 v15 = PS2_VMUL(v14, v14);
         v15 = sel(v15, ps2VuAddK<1, 1>(v15, bc<1>(v15)), 1, 0, 0, 0);
         v15 = sel(v15, ps2VuAddK<1, 1>(v15, bc<2>(v15)), 1, 0, 0, 0);
         v15 = sel(v15, ps2VuAddK<1, 1>(v15, bc<3>(v15)), 1, 0, 0, 0);
-        const float q = ps2VuRsqrt(ctx->vu0_status, 1.0f, _mm_cvtss_f32(v15));
-        ctx->vu0_q = q;
-        v15 = PS2_VMUL(v14, _mm_set1_ps(q));
-        ctx->vu0_vf[14] = v14;
-        ctx->vu0_vf[15] = v15;
-        m.putq(a, v15);
+        uint16_t status = 0u; // (the flags: read by nothing)
+        const float q = ps2VuRsqrt(status, 1.0f, _mm_cvtss_f32(v15));
+        return PS2_VMUL(v14, _mm_set1_ps(q));
     }
 
-    // The quaternion at a negated in place (f0 = -1, vf6 = laneX(-1), vf5 x vf6.x): writes f0, vf5, vf6.
-    template <class M>
-    PS2_FORCE_INLINE void negate(R5900Context *ctx, const M &m, uint32_t a)
-    {
-        ctx->f[0] = bitsF(0xBF800000u);
-        const __m128 v6 = laneX(0xBF800000u);
-        const __m128 v5 = PS2_VMUL(m.q(a), bc<0>(v6));
-        ctx->vu0_vf[5] = v5;
-        ctx->vu0_vf[6] = v6;
-        m.putq(a, v5);
-    }
+    // The quaternion negated (vf5 x laneX(-1).x).
+    PS2_FORCE_INLINE __m128 negate(__m128 v) { return PS2_VMUL(v, bc<0>(laneX(0xBF800000u))); }
 
     // ---- the node quaternions (+0x2e8, n of them): normalised in place ------------------------------------------------
     // Per node: s = x x x + y x y + z x z + w x w (PS2_VMUL, then ps2VuAddK x + y, + z, + w in lane x), Q = VU0's rsqrt of
-    // 1 / s (the status in node order), v x Q. Four nodes' dot products at a time on transposed lanes (W2's mapping: the
-    // same lane ops, so the same bits); the rsqrt and the scale per node in order. Leaves vf14 (the last node), vf15 (its
-    // result), Q, the status as the per-node loop does.
+    // 1 / s, v x Q. Four nodes' dot products at a time on transposed lanes (W2's mapping: the same lane ops, so the same
+    // bits); the rsqrt and the scale per node in order. (vf14 / vf15 / Q / the status flags the loop leaves: read by nothing.)
     PS2_FORCE_INLINE void transpose(float32x4_t &a, float32x4_t &b, float32x4_t &c, float32x4_t &d)
     {
         const float32x4x2_t ab = vtrnq_f32(a, b), cd = vtrnq_f32(c, d);
@@ -282,11 +494,9 @@ namespace x1geo
         c = vcombine_f32(vget_high_f32(ab.val[0]), vget_high_f32(cd.val[0]));
         d = vcombine_f32(vget_high_f32(ab.val[1]), vget_high_f32(cd.val[1]));
     }
-    void nodeQuats(R5900Context *ctx, const Mem &m, uint32_t q, int32_t count)
+    void nodeQuats(const Mem &m, uint32_t q, int32_t count)
     {
-        __m128 l14 = ctx->vu0_vf[14], l15 = ctx->vu0_vf[15];
-        float qq = ctx->vu0_q;
-        uint16_t status = ctx->vu0_status;
+        uint16_t status = 0u;
         const float fs = 1.0f; // vf0.w
         int32_t i = 0;
         const uint32_t at = q & PS2_RAM_MASK & ~0xFu;
@@ -308,37 +518,29 @@ namespace x1geo
                 vst1q_f32(sl, s);
                 for (int k = 0; k < 4; ++k)
                 {
-                    qq = ps2VuRsqrt(status, fs, sl[k]);
+                    const float qq = ps2VuRsqrt(status, fs, sl[k]);
                     const __m128 r = PS2_VMUL(v[k], _mm_set1_ps(qq));
                     std::memcpy(p + 16 * k, &r, 16);
-                    l15 = r;
                 }
-                l14 = v[3];
             }
         }
         for (; i < count; ++i)
         {
             const uint32_t a = q + static_cast<uint32_t>(i) * 16u;
-            l14 = m.q(a);
+            const __m128 l14 = m.q(a);
             __m128 s = PS2_VMUL(l14, l14);
             s = sel(s, ps2VuAddK<1, 1>(s, bc<1>(s)), 1, 0, 0, 0);
             s = sel(s, ps2VuAddK<1, 1>(s, bc<2>(s)), 1, 0, 0, 0);
             s = sel(s, ps2VuAddK<1, 1>(s, bc<3>(s)), 1, 0, 0, 0);
-            qq = ps2VuRsqrt(status, fs, _mm_cvtss_f32(s));
-            l15 = PS2_VMUL(l14, _mm_set1_ps(qq));
-            m.putq(a, l15);
+            const float qq = ps2VuRsqrt(status, fs, _mm_cvtss_f32(s));
+            m.putq(a, PS2_VMUL(l14, _mm_set1_ps(qq)));
         }
-        ctx->vu0_vf[14] = l14;
-        ctx->vu0_vf[15] = l15;
-        ctx->vu0_q = qq;
-        ctx->vu0_status = status;
         c_nodes.n += static_cast<uint64_t>(count);
     }
 
     // Round T2b: the node quaternions by the native core (t2::normalizeNodes, plain IEEE: the deviation measured by
-    // round T2's check against nodeQuats, deleted). The boundary: the buffer as host floats; VU0's vf14 / vf15 / Q as nodeQuats
-    // leaves them (the status flags not: no reader). False: declined (nodeQuats runs).
-    bool nodesT2b(R5900Context *ctx, const Mem &m, uint32_t q, int32_t count)
+    // round T2's check against nodeQuats, deleted). The boundary: the buffer as host floats. False: declined (nodeQuats runs).
+    bool nodesT2b(const Mem &m, uint32_t q, int32_t count)
     {
         const uint32_t at = q & PS2_RAM_MASK;
         if (!t2::t2bOn() || count < 1 || count > 4096 || (q & 0xFu) != 0u || at < 0x1000u || at + static_cast<uint32_t>(count) * 16u > PS2_RAM_SIZE)
@@ -347,104 +549,69 @@ namespace x1geo
             return false;
         }
         t2cloth::nodesCounted(false);
-        float *p = reinterpret_cast<float *>(m.base + at);
-        __m128 last;
-        std::memcpy(&last, p + 4 * (count - 1), 16);
-        float k;
-        k = t2::normalizeNodes(p, count);
-        ctx->vu0_vf[14] = last;
-        std::memcpy(&ctx->vu0_vf[15], p + 4 * (count - 1), 16);
-        ctx->vu0_q = k;
+        t2::normalizeNodes(reinterpret_cast<float *>(m.base + at), count);
         return true;
     }
 
-    // Round T2c (with T2b; SOTC_T2B=0 / SOTC_T2=0 turn it off): step 5's root quaternions (+0x470 / +0x480) and gaze blend (+0x710) by the
-    // native cores (t2::rootQuats / t2::gazeBlend: plain IEEE, game logic: the deviation measured by round T2's check,
-    // deleted, against the old statements below, run on the same inputs).
-    // The old statements (the decline path): the class's +0x38 bit 3 in slerp; f0 / f1, the
-    // FPU condition and the frame's dead stores (sp + 0x94) as the body wrote them.
-    __attribute__((noinline)) void rootOld(R5900Context *ctx, const Mem &r, uint32_t c, bool slerp, uint32_t sp)
+    // Round T2c (with T2b; SOTC_T2B=0 / SOTC_T2=0 turn it off): step 5's root quaternions (root470 / root480) and gaze
+    // blend (gaze) by the native cores (t2::rootQuats / t2::gazeBlend: plain IEEE, game logic: the deviation measured by
+    // round T2's check, deleted, against the old statements below, run on the same inputs).
+    // The old statements (the decline path): the class's +0x38 bit 3 in slerp.
+    __attribute__((noinline)) void rootOld(R5900Context *ctx, const Mem &r, Chara &C, bool slerp)
     {
-        r.putq(c + 0x470u, r.q(r.u32(c + 0x13Cu)));
+        st(C.root470, r.q(C.rootQuat));
         if (!slerp)
             return;
-        const float t724 = r.f(c + 0x724u);
-        ctx->f[1] = t724;
-        r.putq(c + 0x470u, qmul(ctx, r.q(c + 0x470u), r.q(c + 0x490u)));
-        ctx->f[0] = 1.0f;
-        const bool le = FPU_C_OLE_S(1.0f, t724);
-        ctx->fcr31 = le ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u);
-        if (le)
-            r.putq(c + 0x480u, r.q(c + 0x470u));
-        else
+        const float t724 = C.interpWeight;
+        st(C.root470, qmul(ld(C.root470), ld(C.root490)));
+        if (FPU_C_OLE_S(1.0f, t724))
         {
-            r.putq(sp + 0x40u, r.q(c + 0x480u));
-            const uint32_t d = dot(ctx, r.q(c + 0x470u), r.q(sp + 0x40u));
-            ctx->f[0] = bitsF(d);
-            r.put32(sp + 0x94u, d);
-            if (static_cast<int32_t>(d) < 0)
-                negate(ctx, r, sp + 0x40u);
-            r.putq(c + 0x480u, blend(ctx, r.q(c + 0x470u), r.q(sp + 0x40u), fBits(t724)));
-            norm(ctx, r, c + 0x480u);
+            st(C.root480, ld(C.root470));
+            return;
         }
+        __m128 prev = ld(C.root480);
+        if (static_cast<int32_t>(dot(ld(C.root470), prev)) < 0)
+            prev = negate(prev);
+        st(C.root480, norm(blend(ctx, ld(C.root470), prev, fBits(t724))));
     }
-    // dir at dirAt (sp + 0x40: GetMotionGazeDirInfo and its two helpers' result) -> +0x710.
-    __attribute__((noinline)) void gazeOld(R5900Context *ctx, const Mem &r, uint32_t c, uint32_t dirAt, uint32_t sp)
+    // dir: GetMotionGazeDirInfo and its two helpers' result -> gaze.
+    __attribute__((noinline)) void gazeOld(R5900Context *ctx, const Mem &r, Chara &C, __m128 dir)
     {
-        r.putq(dirAt, qmul(ctx, r.q(r.u32(c + 0x13Cu)), r.q(dirAt)));
-        const float t744 = r.f(c + 0x744u);
-        ctx->f[1] = t744;
-        ctx->f[0] = 1.0f;
-        const uint32_t a0 = c + 0x710u;
-        const bool lt = FPU_C_OLT_S(t744, 1.0f);
-        ctx->fcr31 = lt ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u);
-        if (lt)
+        dir = qmul(r.q(C.rootQuat), dir);
+        const float t744 = C.gazeWeight;
+        if (FPU_C_OLT_S(t744, 1.0f))
         {
-            r.putq(sp + 0x60u, r.q(a0));
-            const uint32_t d = dot(ctx, r.q(dirAt), r.q(sp + 0x60u));
-            ctx->f[0] = bitsF(d);
-            r.put32(sp + 0x98u, d);
-            if (static_cast<int32_t>(d) < 0)
-                negate(ctx, r, sp + 0x60u);
-            r.putq(a0, blend(ctx, r.q(dirAt), r.q(sp + 0x60u), fBits(t744)));
-            norm(ctx, r, a0);
-            norm(ctx, r, a0);
+            __m128 prev = ld(C.gaze);
+            if (static_cast<int32_t>(dot(dir, prev)) < 0)
+                prev = negate(prev);
+            st(C.gaze, norm(norm(blend(ctx, dir, prev, fBits(t744)))));
         }
         else
-            r.putq(a0, r.q(dirAt));
+            st(C.gaze, dir);
     }
-    // The default path: the quaternions gathered from the character (+0x13C's pointer, +0x490, +0x724 / +0x744) as host
-    // floats, the native core, the results published in place (+0x470 / +0x480 / +0x710: read by the root dynamics, the
-    // pose, the scripts). Not written: VU0's registers / f0 / f1 / the FPU condition the old statements leave (no
-    // reader: the body's next statements set what its calls take) and the frame's dead stores. False: declined.
+    // The default path: the quaternions gathered from the character (rootQuat's pointer, root490, interpWeight /
+    // gazeWeight) as host floats, the native core, the results published in place (root470 / root480 / gaze: read by the
+    // root dynamics, the pose, the scripts). False: declined.
     inline bool qAt(uint32_t a) { return (a & 0xFu) == 0u && (a & PS2_RAM_MASK) >= 0x1000u && (a & PS2_RAM_MASK) + 16u <= PS2_RAM_SIZE; }
-    bool rootT2c(R5900Context *ctx, const Mem &r, uint32_t c, bool slerp, uint32_t sp)
+    bool rootT2c(const Mem &r, uint32_t c, Chara &C, bool slerp)
     {
-        {
-            const uint32_t rootAt = r.u32(c + 0x13Cu);
-            const bool ok = t2::t2bOn() && qAt(rootAt) && qAt(c + 0x470u);
-            t2cloth::stepCounted(0, !ok);
-            if (!ok)
-                return false;
-            {
-                float *q470 = reinterpret_cast<float *>(r.base + (c & PS2_RAM_MASK) + 0x470u);
-                t2::rootQuats(reinterpret_cast<const float *>(r.base + (rootAt & PS2_RAM_MASK)), q470 + 8, r.f(c + 0x724u), slerp, q470, q470 + 4);
-            }
-            return true;
-        }
+        const uint32_t rootAt = C.rootQuat;
+        const bool ok = t2::t2bOn() && qAt(rootAt) && qAt(c + 0x470u);
+        t2cloth::stepCounted(0, !ok);
+        if (!ok)
+            return false;
+        t2::rootQuats(reinterpret_cast<const float *>(r.p(rootAt)), &C.root490.x, C.interpWeight, slerp, &C.root470.x, &C.root480.x);
+        return true;
     }
-    bool gazeT2c(R5900Context *ctx, const Mem &r, uint32_t c, uint32_t dirAt, uint32_t sp)
+    bool gazeT2c(const Mem &r, uint32_t c, Chara &C, uint32_t dirAt)
     {
-        {
-            const uint32_t rootAt = r.u32(c + 0x13Cu);
-            const bool ok = t2::t2bOn() && qAt(rootAt) && qAt(c + 0x710u) && qAt(dirAt);
-            t2cloth::stepCounted(1, !ok);
-            if (!ok)
-                return false;
-            t2::gazeBlend(reinterpret_cast<const float *>(r.base + (rootAt & PS2_RAM_MASK)), reinterpret_cast<const float *>(r.base + (dirAt & PS2_RAM_MASK)),
-                              r.f(c + 0x744u), reinterpret_cast<float *>(r.base + ((c + 0x710u) & PS2_RAM_MASK)));
-            return true;
-        }
+        const uint32_t rootAt = C.rootQuat;
+        const bool ok = t2::t2bOn() && qAt(rootAt) && qAt(c + 0x710u) && qAt(dirAt);
+        t2cloth::stepCounted(1, !ok);
+        if (!ok)
+            return false;
+        t2::gazeBlend(reinterpret_cast<const float *>(r.p(rootAt)), reinterpret_cast<const float *>(r.p(dirAt)), C.gazeWeight, &C.gaze.x);
+        return true;
     }
 
     // ---- the bone matrices: out[i] = a[i] x b[i] (the posed bone, scaled, times its inverse bind) ------------------------
@@ -498,21 +665,85 @@ namespace x1geo
     }
 
     // ---- the body ---------------------------------------------------------------------------------------------------
+    // ---- Round 65, "Distant characters at half rate" (Tuning::sacFarChara, the Quality menu's cut; off by default) ----
+    // A character whose position (+0x134) is farther from the camera (the camera context's +0x140) than 40 plus twice its
+    // collision sphere's radius (+0xe00's w) has GetMotionMatrix (its pose into +0x158 / +0x154) made in every other frame
+    // only (by its address's parity, so the far ones share the work out); in the frame between, the pose of the frame
+    // before stays, when it was made then into the same buffers (not with sub geometries: they change those matrices in
+    // place). Everything else of the frame runs as before. (Round NB50: moved here from decomp_charageo.cpp's old body
+    // with that body; its SOTC_SAC_STATS log and SOTC_SAC_FARCHARA_DIST knob were dev-only, compiled out of a release.)
+    namespace farchara
+    {
+        constexpr float kLimit = 40.0f;
+        constexpr uint32_t kPos = 0x134u, kSphere = 0xE00u, kCameraPos = 0x140u;
+        struct Seen
+        {
+            uint32_t cls = 0, out0 = 0, out1 = 0;
+            uint64_t frame = ~0ull;
+        };
+        Seen g_seen[64];
+        Seen &seen(uint32_t cls)
+        {
+            Seen *oldest = &g_seen[0];
+            for (Seen &s : g_seen)
+            {
+                if (s.cls == cls)
+                    return s;
+                if (s.frame == ~0ull || (oldest->frame != ~0ull && s.frame < oldest->frame))
+                    oldest = &s;
+            }
+            *oldest = Seen{};
+            oldest->cls = cls;
+            return *oldest;
+        }
+        // True: leave GetMotionMatrix out this frame.
+        bool skip(const Mem &r, uint32_t cls, uint32_t out0, uint32_t out1)
+        {
+            const uint64_t frame = sotc_decomp::g_gameFrame;
+            const uint32_t cam = sotc_decomp::g_cameraContextAddr;
+            const uint32_t posAt = r.u32(cls + kPos);
+            if (cam == 0u || cam >= 0x01FFF000u || posAt == 0u || posAt >= 0x01FFFFF0u)
+                return false;
+            float p[4], c[4], sphere[4];
+            const __m128 pv = r.q(posAt), cv = r.q(cam + kCameraPos), sv = r.q(cls + kSphere);
+            vst1q_f32(p, pv);
+            vst1q_f32(c, cv);
+            vst1q_f32(sphere, sv);
+            const float dx = p[0] - c[0], dy = p[1] - c[1], dz = p[2] - c[2];
+            const float d2 = dx * dx + dy * dy + dz * dz;
+            Seen &s = seen(cls);
+            const float radius = std::fabs(sphere[3]);
+            if (!std::isfinite(radius))
+                return false;
+            const float lim = kLimit + 2.0f * radius;
+            const bool far = d2 > lim * lim; // (NaN: not far)
+            const bool odd = ((frame ^ (cls >> 4)) & 1u) != 0u;
+            if (far && odd && s.frame + 1u == frame && s.out0 == out0 && s.out1 == out1)
+                return true;
+            s.frame = frame;
+            s.out0 = out0;
+            s.out1 = out1;
+            return false;
+        }
+    }
+
+    // Round NB51: the class's fields through its record (Chara); no frame of its own beyond what the callees read (the
+    // stack arguments at sp + 0 .. 0x14, the buffers at sp + 0x20 / 0x40 / 0x50 whose addresses they get), no callee-saved
+    // register written (s0 - s7 / fp / f20 / f21: the callees keep them, so the exit has the entry's values; no callee reads
+    // them: tools/nb_abi.py), ra / sp restored from the entry's. The argument registers at each call and the VU0 registers
+    // the callees read are the original's.
     void body(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const Mem r{rdram};
         const uint32_t obj = GPR_U32(ctx, 4), point = GPR_U32(ctx, 5);
         const uint32_t sp0 = GPR_U32(ctx, 29), sp = sp0 - 0x110u;
+        const uint64_t ra = GPR_U64(ctx, 31);
         const bool game = !sotc_decomp::onWorkerLane(runtime);
+        const pf10::probe::Object probeObj(obj); // round PF10: the probe's callee tables split by the player
         auto call = [&](uint32_t site, uint32_t target)
         {
+            const pf10::probe::Scope probe(pf10::probe::kGeo, pf10::probe::playerNow(), target);
             sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, sp);
-        };
-        auto sreg = [&](int reg, uint32_t v) { SET_GPR_S32(ctx, reg, static_cast<int32_t>(v)); };
-        auto cond = [&](bool c)
-        {
-            ctx->fcr31 = c ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u);
-            return c;
         };
         auto classOf = [&](uint32_t o) -> uint32_t
         {
@@ -520,72 +751,40 @@ namespace x1geo
             return t == 9u || t == 0x16u ? o + 0x90u : 0u;
         };
 
-        // The prologue's saves (sp0 - 0x110: s0..s7 at +0xb0, fp +0xf0, ra +0xf8, f21 +0x108, f20 +0x100), a1's spill.
-        for (int k = 0; k < 8; ++k)
-            r.put64(sp + 0xB0u + 8u * k, GPR_U64(ctx, 16 + k));
-        r.put64(sp + 0xF0u, GPR_U64(ctx, 30));
-        r.put64(sp + 0xF8u, GPR_U64(ctx, 31));
-        r.put32(sp + 0x108u, fBits(ctx->f[21]));
-        r.put32(sp + 0x100u, fBits(ctx->f[20]));
-        r.put32(sp + 0x70u, point);
-        SET_GPR_U64(ctx, 19, GPR_U64(ctx, 4)); // s3 = a0
-
         // ---- 1: the class, the buffer pair ----
         const uint32_t c = classOf(obj);
-        const uint8_t *const C = r.p(c);
+        Chara &C = chara(r, c);
         // the class's lines the first phases read (the A9 has no hardware prefetch on the Vita)
         if (c >= 0x1000u && c < 0x01FFE000u)
             for (uint32_t off : {0x120u, 0x140u, 0x1C0u, 0x2E0u, 0x340u, 0x3E0u, 0x420u, 0x460u, 0x480u, 0x4E0u, 0x500u, 0x520u, 0x560u, 0x580u, 0x720u, 0xCE0u, 0xE00u, 0x1120u})
-                __builtin_prefetch(C + off);
-        sreg(16, c);
-        const float f21 = r.f(c + 0xCE0u), f20 = r.f(c + 0xCE4u);
-        ctx->f[21] = f21;
-        ctx->f[20] = f20;
-        const uint32_t list358 = r.u32(c + 0x358u);
-        r.put32(sp + 0x74u, c);
-        r.put32(sp + 0x7Cu, c + 0x1C0u);
-        r.put32(sp + 0x80u, list358);
+                __builtin_prefetch(reinterpret_cast<const uint8_t *>(&C) + off);
+        const float f21 = C.step0, f20 = C.step1;
+        const uint32_t list358 = C.skeleton;
         {
-            const uint8_t b = static_cast<uint8_t>((r.u8(c + 0x1130u) + 1u) & 1u);
-            r.put8(c + 0x1130u, b);
-            const uint32_t x = r.u32(c + (b ? 0x2F8u : 0x2F4u)), y = r.u32(c + (b ? 0x2F4u : 0x2F8u));
-            r.put32(c + 0x34Cu, x);
-            r.put32(c + 0x350u, y);
+            const uint8_t b = static_cast<uint8_t>((C.flip + 1u) & 1u);
+            C.flip = b;
+            const uint32_t x = b ? C.bufB : C.bufA, y = b ? C.bufA : C.bufB;
+            C.bufCurA = x;
+            C.bufCurB = y;
         }
-        const uint32_t m0 = r.u32(c + 0x1C0u);
-        uint32_t s2 = 0u, mo = 0u;
-        bool run = m0 != 0u;
-        if (run)
+        const uint32_t s2 = C.motion, mo = s2 + 0x50u;
+        if (s2 != 0u)
+            C.motionSeen = s2;
+        if (s2 != 0u && mo != 0u)
         {
-            r.put32(c + 0x578u, m0);
-            s2 = r.u32(c + 0x1C0u);
-            sreg(18, s2);
-            mo = s2 + 0x50u;
-            r.put32(sp + 0x84u, mo);
-            run = mo != 0u;
-        }
-        if (run)
-        {
-            const bool subgeo = r.u32(c + 0x3FCu) != 0u && r.s8(c + 0x52Eu) != 0;
-            const bool dyn = ((r.u32(s2 + 0x68u) >> 26) & 1u) == 0u && r.s8(c + 0x53Bu) == 0;
-            const uint32_t cls = r.u32(c + 0x1140u);
-            const uint32_t s4 = c + 0x4E0u, s5 = c + 0x4F0u, s7 = c + 0x490u;
-            const uint32_t sphereKind = r.u32(c + 0x510u);
-            const bool gaze = ((r.u32(cls + 0x38u) >> 4) & 1u) != 0u;
+            const bool subgeo = C.animeSlotCount != 0 && C.subGeo != 0;
+            const bool dyn = ((r.u32(s2 + 0x68u) >> 26) & 1u) == 0u && C.skipDyn == 0;
+            const uint32_t cls = C.type;
+            const CharaType &T = charaType(r, cls);
+            const uint32_t s4 = c + 0x4E0u, s5 = c + 0x4F0u;
+            const uint32_t sphereKind = C.sphereKind;
+            const bool gaze = ((T.flags >> 4) & 1u) != 0u;
             const uint32_t s1v = sp + 0x20u;
-            r.put32(sp + 0x9Cu, subgeo ? 1u : 0u);
-            r.put32(sp + 0xA0u, dyn ? 1u : 0u);
-            r.put32(sp + 0x88u, cls);
-            r.put32(sp + 0x90u, sphereKind);
-            r.put32(sp + 0x8Cu, gaze ? 1u : 0u);
-            sreg(20, s4);
-            sreg(21, s5);
-            sreg(23, s7);
 
             // ---- 2: the collision sphere ----
             if (dyn)
             {
-                sreg(17, s1v);
+                __m128 sphere;
                 bool found = false;
                 if (sphereKind == r.u32(relocated(rdram, 0x010BFA50u, 0x010BFA54u)))
                 {
@@ -596,58 +795,41 @@ namespace x1geo
                         e = r.u32(t + 0x10u) + ((hv >> 18) & 0xFFFu) * r.u32(r.u32(t + 8u) + 0xCu);
                     if (e != 0u && ((r.u32(e) >> 4) & 1u) != 0u)
                     {
-                        const float e4 = r.f(e + 4u), e8 = r.f(e + 8u), ec = r.f(e + 0xCu), e10 = r.f(e + 0x10u);
-                        r.putf(s1v, e4);
-                        r.putf(s1v + 4u, e8);
-                        r.putf(s1v + 8u, ec);
-                        r.putf(s1v + 0xCu, e10);
-                        ctx->f[1] = ec;
-                        ctx->f[0] = e10;
+                        sphere = _mm_setr_ps(r.f(e + 4u), r.f(e + 8u), r.f(e + 0xCu), r.f(e + 0x10u));
                         found = true;
                     }
                 }
                 if (!found)
                 {
-                    SET_GPR_U32(ctx, 4, sp + 0x20u);
+                    SET_GPR_U32(ctx, 4, s1v);
                     SET_GPR_U32(ctx, 5, mo);
-                    ctx->f[12] = r.f(c + 0x1C8u);
+                    ctx->f[12] = C.motionFrame;
                     call(0x010BFB20u, 0x010B4968u); // GetMotionColSphereInfo
                     if (GPR_U64(ctx, 2) != 0u)
                     {
                         SET_GPR_U64(ctx, 4, 0u);
                         SET_GPR_U32(ctx, 7, r.u32(s2 + 0x34u));
-                        SET_GPR_U32(ctx, 5, sp + 0x20u);
+                        SET_GPR_U32(ctx, 5, s1v);
                         SET_GPR_U64(ctx, 6, 0u);
                         SET_GPR_U64(ctx, 8, 0u);
                         call(0x010BFB3Cu, 0x010B7FB0u);
-                        const float scale = r.f(c + 0x94u);
-                        ctx->f[0] = scale;
-                        const __m128 v6a = laneX(fBits(scale));
-                        const __m128 v5a = PS2_VMUL(r.q(s1v), bc<0>(v6a));
-                        r.putq(s1v, v5a);
-                        const __m128 v6b = r.q(s4);
-                        const __m128 v5b = r.q(s1v);
-                        const __m128 v5 = sel(v5b, PS2_VSUB(v5b, v6b), 1, 1, 1, 0);
-                        r.putq(s1v, v5);
-                        ctx->vu0_vf[5] = v5;
-                        ctx->vu0_vf[6] = v6b;
+                        const __m128 scaled = PS2_VMUL(r.q(s1v), bc<0>(laneX(fBits(C.scale.y))));
+                        sphere = sel(scaled, PS2_VSUB(scaled, ld(C.root4E0)), 1, 1, 1, 0);
                     }
                     else
-                        r.putq(s1v, rotate<false>(ctx, r.q(c + 0x3B0u), r.q(s7), _mm_setzero_ps()));
+                        sphere = rotate<false>(ctx, ld(C.rootSphere), ld(C.root490), _mm_setzero_ps());
                 }
-                // blended into +0xe10 by +0x73c
-                const float t73c = r.f(c + 0x73Cu);
-                ctx->f[0] = t73c;
-                r.putq(c + 0xE10u, blend(ctx, r.q(s1v), r.q(c + 0xE10u), fBits(t73c)));
-                const uint32_t override = r.u32(c + 0x584u);
-                if (override != 0u)
+                // blended into collSphereBlend by sphereBlend
+                st(C.collSphereBlend, blend(ctx, sphere, ld(C.collSphereBlend), fBits(C.sphereBlend)));
+                const uint32_t hook = C.sphereHook;
+                if (hook != 0u)
                 {
                     SET_GPR_U32(ctx, 4, c + 0xE00u);
-                    SET_GPR_U32(ctx, 7, r.u32(c + 0x580u));
+                    SET_GPR_U32(ctx, 7, C.sphereHookArg);
                     SET_GPR_U32(ctx, 5, obj);
                     SET_GPR_U32(ctx, 6, c + 0xE10u);
                     ctx->f[12] = f21;
-                    call(0x010BFC30u, override);
+                    call(0x010BFC30u, hook);
                     if (GPR_U64(ctx, 2) == 0u)
                     {
                         SET_GPR_U32(ctx, 4, obj);
@@ -657,7 +839,7 @@ namespace x1geo
                     }
                 }
                 else
-                    r.putq(c + 0xE00u, r.q(c + 0xE10u));
+                    st(C.collSphere, ld(C.collSphereBlend));
             }
 
             // ---- 3: the option nodes, the root dynamics ----
@@ -700,11 +882,9 @@ namespace x1geo
             }
             SET_GPR_U32(ctx, 4, obj);
             SET_GPR_U32(ctx, 5, s2);
-            SET_GPR_U32(ctx, 6, s4);
             ctx->f[12] = f21;
             call(0x010BFD94u, 0x010BB258u); // CalcNodeInterp
             const uint64_t interp = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(GPR_U32(ctx, 2))));
-            r.put32(sp + 0x78u, GPR_U32(ctx, 2));
             SET_GPR_U32(ctx, 4, obj);
             SET_GPR_U32(ctx, 5, s2);
             SET_GPR_U32(ctx, 6, s4);
@@ -712,31 +892,22 @@ namespace x1geo
             ctx->f[13] = f20;
             call(0x010BFDB0u, 0x010E21C0u); // CalcRootFitting
             const uint32_t s1 = c + 0x40u;
-            sreg(21, c + 0x90u);
             if (subgeo)
             {
                 const uint32_t fpv = relocated(rdram, 0x010BFDC0u, 0x010BFDD0u);
                 const uint32_t s6 = r.u32(relocated(rdram, 0x010BFDC8u, 0x010BFDD4u));
-                const uint32_t nodes = r.u32(c + 0x2E8u);
-                sreg(30, fpv);
-                sreg(22, s6);
-                sreg(17, nodes);
-                if (r.u8(c + 0xD90u) == 2u)
+                const uint32_t nodes = C.locals;
+                if (C.subKind == 2u)
                 {
-                    bool add = true;
-                    ctx->f[14] = r.f(c + 0x734u);
-                    if (r.u32(c + 0xD20u) == 0u)
+                    const float w = C.subWeight;
+                    if (C.subMotion != 0u || FPU_C_OLT_S(w, 1.0f))
                     {
-                        ctx->f[0] = 1.0f;
-                        add = cond(FPU_C_OLT_S(ctx->f[14], ctx->f[0]));
-                    }
-                    if (add)
-                    {
-                        SET_GPR_U32(ctx, 8, r.u32(c + 0x358u));
+                        ctx->f[14] = w;
+                        SET_GPR_U32(ctx, 8, C.skeleton);
                         r.put32(sp, c + 0xD70u);
                         ctx->f[13] = 1.0f;
                         SET_GPR_U64(ctx, 4, 0u);
-                        const uint32_t w318 = r.u32(c + 0x318u);
+                        const uint32_t w318 = C.subWord318;
                         SET_GPR_U64(ctx, 5, 0u);
                         SET_GPR_U32(ctx, 6, nodes);
                         SET_GPR_U32(ctx, 7, c + 0xD20u);
@@ -760,15 +931,15 @@ namespace x1geo
             }
             // the node quaternions normalised (a do-while on the count - 1: nothing for 0)
             {
-                const int32_t n = static_cast<int32_t>(r.s16(c + 0x1B4u));
+                const int32_t n = C.boneCount;
                 if (n != 0)
                 {
                     const sotc_p2::Scope bracket(game ? g_idNodes : -1);
                     bool done = false;
                     if (sotc_decomp::lane(runtime) == 0)
-                        done = nodesT2b(ctx, r, r.u32(c + 0x2E8u), n); // round T2b: native
+                        done = nodesT2b(r, C.locals, n); // round T2b: native
                     if (!done)
-                        nodeQuats(ctx, r, r.u32(c + 0x2E8u), n);
+                        nodeQuats(r, C.locals, n);
                 }
             }
             SET_GPR_U64(ctx, 7, interp);
@@ -776,11 +947,9 @@ namespace x1geo
             SET_GPR_U32(ctx, 6, s4);
             SET_GPR_U32(ctx, 4, obj);
             ctx->f[12] = f21;
-            ctx->f[13] = f20;
             call(0x010BFEE8u, 0x010BBA60u); // CalcNodeQuaternionWithIK
             SET_GPR_U32(ctx, 4, c);
             call(0x010BFEF0u, 0x010BC2F8u); // the root nodes
-            sreg(17, s1);
             if (subgeo)
             {
                 const uint32_t sites[2][3] = {{0x010BFF00u, 0x010BFF08u, 0x010BFF20u}, {0x010BFF28u, 0x010BFF2Cu, 0x010BFF44u}};
@@ -788,27 +957,26 @@ namespace x1geo
                 {
                     SET_GPR_U32(ctx, 9, r.u32(relocated(rdram, s[0], s[1])));
                     SET_GPR_U32(ctx, 4, s1);
-                    SET_GPR_U32(ctx, 6, r.u32(c + 0x2E8u));
+                    SET_GPR_U32(ctx, 6, C.locals);
                     SET_GPR_U32(ctx, 5, sp + 0x40u);
-                    SET_GPR_U32(ctx, 8, r.u32(c + 0x13Cu));
+                    SET_GPR_U32(ctx, 8, C.rootQuat);
                     SET_GPR_U32(ctx, 7, c);
                     ctx->f[12] = f20;
                     call(s[2], 0x010C4CA8u);
                 }
             }
 
-            // ---- 5: +0x470 / +0x480 (the root quaternion and its slerp), the gaze into +0x710, +0x590 ----
-            const bool slerp = ((r.u32(cls + 0x38u) >> 3) & 1u) != 0u;
-            if (!rootT2c(ctx, r, c, slerp, sp)) // round T2c: native (t2::rootQuats)
-                rootOld(ctx, r, c, slerp, sp);
-            __m128 q590;
+            // ---- 5: root470 / root480 (the root quaternion and its slerp), the gaze, gazeResult ----
+            const bool slerp = ((T.flags >> 3) & 1u) != 0u;
+            if (!rootT2c(r, c, C, slerp)) // round T2c: native (t2::rootQuats)
+                rootOld(ctx, r, C, slerp);
             if (!gaze)
-                q590 = r.q(r.u32(c + 0x13Cu));
+                st(C.gazeResult, r.q(C.rootQuat));
             else
             {
                 SET_GPR_U32(ctx, 4, sp + 0x40u);
                 SET_GPR_U32(ctx, 5, mo);
-                ctx->f[12] = r.f(c + 0x1C8u);
+                ctx->f[12] = C.motionFrame;
                 call(0x010C0090u, 0x010B47E8u); // GetMotionGazeDirInfo
                 if (GPR_U64(ctx, 2) == 0u)
                     r.putq(sp + 0x40u, ctx->vu0_vf[0]);
@@ -817,26 +985,18 @@ namespace x1geo
                     SET_GPR_U32(ctx, 4, sp + 0x50u);
                     SET_GPR_U32(ctx, 5, sp + 0x40u);
                     call(0x010C00A0u, sotc_decomp::jalTarget(rdram, 0x010C00A0u));
-                    ctx->f[1] = r.f(c + 0x574u);
-                    ctx->f[3] = bitsF(0x47000000u);
-                    ctx->f[0] = FPU_MUL_S(ctx->f[0], ctx->f[1]);
-                    ctx->f[2] = bitsF(0x40490FDAu);
-                    ctx->f[0] = FPU_MUL_S(ctx->f[0], ctx->f[3]);
-                    ctx->f[0] = ps2FpuDivide(ctx->fcr31, ctx->f[0], ctx->f[2]);
-                    {
-                        int32_t tmp = FPU_CVT_W_S(ctx->f[0]);
-                        std::memcpy(&ctx->f[1], &tmp, sizeof(tmp));
-                        SET_GPR_S32(ctx, 5, static_cast<int32_t>(static_cast<int16_t>(tmp)));
-                    }
+                    // its f0 x gazeScale x 32768 / pi, to a 16-bit angle (the FPU's flags: read by nothing)
+                    uint32_t flags = 0u;
+                    const float a = ps2FpuDivide(flags, FPU_MUL_S(FPU_MUL_S(ctx->f[0], C.gazeScale), bitsF(0x47000000u)), bitsF(0x40490FDAu));
+                    SET_GPR_S32(ctx, 5, static_cast<int32_t>(static_cast<int16_t>(FPU_CVT_W_S(a))));
                     SET_GPR_U32(ctx, 6, sp + 0x50u);
                     SET_GPR_U32(ctx, 4, sp + 0x40u);
                     call(0x010C00E8u, sotc_decomp::jalTarget(rdram, 0x010C00E8u));
                 }
-                if (!gazeT2c(ctx, r, c, sp + 0x40u, sp)) // round T2c: native (t2::gazeBlend)
-                    gazeOld(ctx, r, c, sp + 0x40u, sp);
-                q590 = r.q(c + 0x710u);
+                if (!gazeT2c(r, c, C, sp + 0x40u)) // round T2c: native (t2::gazeBlend)
+                    gazeOld(ctx, r, C, r.q(sp + 0x40u));
+                st(C.gazeResult, ld(C.gaze));
             }
-            r.putq(c + 0x590u, q590);
 
             // ---- 6: the root dynamics' second half, the gaze motions, the pose, the layout, the bone products ----
             if (dyn)
@@ -850,169 +1010,132 @@ namespace x1geo
             }
             if (gaze)
             {
-                SET_GPR_U32(ctx, 4, r.u32(c + 0x2E8u));
+                SET_GPR_U32(ctx, 4, C.locals);
                 SET_GPR_U32(ctx, 5, c);
                 call(0x010C0268u, 0x010C6C80u); // GazeAddMotions
             }
-            SET_GPR_U32(ctx, 4, r.u32(c + 0x158u));
+            SET_GPR_U32(ctx, 4, C.poseMats);
             SET_GPR_U32(ctx, 9, c + 0x90u);
-            SET_GPR_U32(ctx, 5, r.u32(c + 0x154u));
+            SET_GPR_U32(ctx, 5, C.poseQuats);
             SET_GPR_U32(ctx, 8, s1);
             SET_GPR_U32(ctx, 6, list358);
-            SET_GPR_U32(ctx, 7, r.u32(c + 0x2E8u));
-            call(0x010C0284u, 0x010B1D60u); // GetMotionMatrix
+            SET_GPR_U32(ctx, 7, C.locals);
+            if (!native_renderer::tuning().sacFarChara || subgeo || !farchara::skip(r, c, C.poseMats, C.poseQuats))
+                call(0x010C0284u, 0x010B1D60u); // GetMotionMatrix
             if (subgeo)
             {
                 const uint32_t sites[2][3] = {{0x010C0294u, 0x010C029Cu, 0x010C02B4u}, {0x010C02BCu, 0x010C02C0u, 0x010C02DCu}};
                 for (const auto &s : sites)
                 {
-                    SET_GPR_U32(ctx, 4, r.u32(c + 0x158u));
+                    SET_GPR_U32(ctx, 4, C.poseMats);
                     SET_GPR_U32(ctx, 10, r.u32(relocated(rdram, s[0], s[1])));
                     SET_GPR_U32(ctx, 6, c);
-                    SET_GPR_U32(ctx, 5, r.u32(c + 0x154u));
+                    SET_GPR_U32(ctx, 5, C.poseQuats);
                     SET_GPR_U32(ctx, 8, s1);
                     SET_GPR_U32(ctx, 7, list358);
-                    SET_GPR_U32(ctx, 9, r.u32(c + 0x2E8u));
-                    ctx->f[12] = r.f(c + 0x1160u);
+                    SET_GPR_U32(ctx, 9, C.locals);
+                    ctx->f[12] = C.subGeoF;
                     call(s[2], 0x010C6A88u);
                 }
             }
-            if (interp != 0u)
-            {
-                r.put32(c + 0x344u, r.u32(c + 0x310u));
-                r.put32(c + 0x348u, r.u32(c + 0x314u));
-                r.put8(c + 0x533u, 0u);
-            }
-            else
-            {
-                r.put32(c + 0x344u, r.u32(c + 0x158u));
-                r.put32(c + 0x348u, r.u32(c + 0x154u));
-                r.put8(c + 0x533u, 1u);
-            }
-            // UpdateLayoutClassGeometry, the bone products, +0x450, the child nodes
+            C.matCurA = interp != 0u ? C.matPairA : C.poseMats;
+            C.matCurB = interp != 0u ? C.matPairB : C.poseQuats;
+            C.poseMade = interp != 0u ? 0u : 1u;
+            // UpdateLayoutClassGeometry, the bone products, rootPoseQuat, the child nodes
             auto layout = [&](uint32_t updateSite, uint32_t bc718Site)
             {
                 SET_GPR_U32(ctx, 4, c);
                 t2b::expectLayout(c); // round T2: the layout's host output feeds the bone products below
                 call(updateSite, 0x010F26D0u);
-                uint8_t f1bc = r.u8(c + 0x1BCu);
-                const int32_t nb = r.s16(c + 0x1B4u);
+                uint8_t f1bc = C.layoutFlags;
+                const int32_t nb = C.boneCount;
                 if ((f1bc & 8u) != 0u && nb > 0)
                 {
                     const sotc_p2::Scope bracket(game ? g_idBones : -1);
                     // Round T2 (SOTC_T2, on): the native skinning matrices on the character's host arrays first.
-                    if (t2b::skin(rdram, c, r.u32(c + 0x160u), r.u32(c + 0x15Cu), r.u32(c + 0x2D8u), nb))
-                        f1bc = r.u8(c + 0x1BCu);
-                    else if (boneProducts(r, r.u32(c + 0x160u), r.u32(c + 0x15Cu), r.u32(c + 0x2D8u), nb))
-                        f1bc = r.u8(c + 0x1BCu);
+                    if (t2b::skin(rdram, c, C.skinMats, C.scaledMats, C.invBind, nb) || boneProducts(r, C.skinMats, C.scaledMats, C.invBind, nb))
+                        f1bc = C.layoutFlags;
                     else
                     {
-                        // the clamped VU0 loop (overlapping or out-of-range arrays): decomp_charageo's
+                        // the clamped VU0 loop (overlapping or out-of-range arrays): decomp_charageo's (vf24 - vf27 as it
+                        // leaves them; its vf14 - vf17 / ACC: read by nothing)
                         namespace vu = sotc_decomp::vu;
-                        __m128 rows[4], cols[4], lastAcc = ctx->vu0_acc;
+                        __m128 rows[4], cols[4];
                         int32_t a2 = 0;
-                        uint32_t out = r.u32(c + 0x160u);
+                        uint32_t out = C.skinMats;
                         for (;;)
                         {
                             const uint32_t o = static_cast<uint32_t>(a2) << 6;
-                            const uint32_t ma = r.u32(c + 0x15Cu) + o, mb = r.u32(c + 0x2D8u) + o;
+                            const uint32_t ma = C.scaledMats + o, mb = C.invBind + o;
                             out += o;
                             for (int k = 0; k < 4; ++k)
                                 rows[k] = r.q(ma + 0x10u * k);
                             for (int k = 0; k < 4; ++k)
                                 cols[k] = r.q(mb + 0x10u * k);
                             const vu::Rows cr = vu::clampRows(rows);
-                            __m128 res[4];
                             for (int k = 0; k < 4; ++k)
-                                res[k] = vu::apply(cr, cols[k], &lastAcc);
+                                cols[k] = vu::apply(cr, cols[k]);
                             for (int k = 0; k < 4; ++k)
-                                r.putq(out + 0x10u * k, res[k]);
-                            for (int k = 0; k < 4; ++k)
-                                cols[k] = res[k];
-                            const int32_t n = r.s16(c + 0x1B4u);
+                                r.putq(out + 0x10u * k, cols[k]);
                             ++a2;
-                            if (!(a2 < n))
+                            if (!(a2 < C.boneCount))
                                 break;
-                            out = r.u32(c + 0x160u);
+                            out = C.skinMats;
                         }
+                        __m128 *vf = ctx->vu0_vf;
                         for (int k = 0; k < 4; ++k)
-                        {
-                            ctx->vu0_vf[14 + k] = rows[k];
-                            ctx->vu0_vf[24 + k] = cols[k];
-                        }
-                        ctx->vu0_acc = lastAcc;
-                        f1bc = r.u8(c + 0x1BCu);
+                            vf[24 + k] = cols[k];
+                        f1bc = C.layoutFlags;
                     }
                 }
                 if (f1bc & 1u)
-                    r.putq(c + 0x450u, r.q(r.u32(c + 0x154u)));
+                    st(C.rootPoseQuat, r.q(C.poseQuats));
                 SET_GPR_U32(ctx, 4, c);
                 call(bc718Site, 0x010BC718u);
             };
             layout(0x010C031Cu, 0x010C0404u);
-            if (r.s8(c + 0x10A0u) != 0)
+            if (C.pastGeometry != 0)
             {
-                r.putq(c + 0x500u, r.q(r.u32(c + 0x138u)));
+                st(C.past500, r.q(C.pastPosition));
                 SET_GPR_U32(ctx, 4, c);
                 call(0x010C0420u, 0x010F2B50u);
-                r.putq(c + 0x4D0u, r.q(c + 0x4C0u));
+                st(C.past4D0, ld(C.past4C0));
                 layout(0x010C0430u, 0x010C0514u);
             }
 
             // ---- 7: the queued callbacks ----
             const uint32_t c2 = classOf(obj);
-            sreg(18, c2);
-            const int32_t queued = r.s8(c2 + 0x53Du);
-            if (queued > 0)
-            {
-                uint32_t e = c2 + 0x550u;
-                for (int32_t i = queued; i != 0; --i, e += 4u)
+            Chara &Q = chara(r, c2);
+            const int32_t queued = Q.queued;
+            for (uint32_t e = c2 + 0x550u, i = 0; static_cast<int32_t>(i) < queued; ++i, e += 4u)
+                if (const uint32_t fn = r.u32(e); fn != 0u)
                 {
-                    const uint32_t fn = r.u32(e);
-                    if (fn == 0u)
-                        continue;
-                    sreg(16, e);
-                    sreg(17, static_cast<uint32_t>(i));
                     SET_GPR_U32(ctx, 4, obj);
                     call(0x010C0564u, fn);
                     r.put32(e, 0u);
                 }
-                sreg(16, e);
-                sreg(17, 0u);
-            }
-            r.put8(c2 + 0x53Du, 0u);
+            Q.queued = 0;
         }
 
         // ---- 8: the cloth ----
         SET_GPR_U32(ctx, 4, obj);
         call(0x010C0580u, 0x010F1A20u); // GetLayoutClass
         const uint32_t lc = GPR_U32(ctx, 2);
-        SET_GPR_U64(ctx, 20, GPR_U64(ctx, 2));
         if (r.u32(lc + 0x180u) != 0u)
         {
-            const uint32_t s1 = classOf(obj);
-            sreg(17, s1);
-            if (r.s8(s1 + 0x53Cu) == 0)
+            Chara &S = chara(r, classOf(obj));
+            if (S.skipCloth == 0)
             {
-                sreg(18, s1 + 0x52Au);
                 if (r.u32(lc + 0x124u) != 0u)
                 {
                     SET_GPR_U32(ctx, 4, lc + 0xC0u);
                     call(0x010C05D0u, 0x011329C0u);
-                    const uint32_t other = GPR_U32(ctx, 2);
                     if (GPR_U64(ctx, 2) != 0u)
-                    {
-                        const uint32_t oc = classOf(other);
-                        if (oc != 0u)
-                        {
-                            const uint8_t b = r.u8(oc + 0x52Au) & 0x7Fu;
-                            if (b != 0u)
-                                r.put8(s1 + 0x52Au, b);
-                        }
-                    }
+                        if (const uint32_t oc = classOf(GPR_U32(ctx, 2)); oc != 0u)
+                            if (const uint8_t b = chara(r, oc).clothCatchUp & 0x7Fu; b != 0u)
+                                S.clothCatchUp = b;
                 }
-                const uint32_t s2c = s1 + 0x52Au;
-                if (r.s8(s2c) != 0)
+                if (S.clothCatchUp != 0u)
                 {
                     r.putq(lc + 0x30u, _mm_setzero_ps());
                     SET_GPR_U32(ctx, 4, lc);
@@ -1030,27 +1153,17 @@ namespace x1geo
                     cloth(0x010C0648u);
                     SET_GPR_U32(ctx, 4, obj);
                     call(0x010C0650u, 0x011398F8u);
-                    const uint32_t k = r.u8(s2c) & 0x7Fu;
-                    sreg(16, k - 1u);
-                    if (k != 0u)
-                        sreg(21, 0xFFFFFFFFu);
+                    const uint32_t k = S.clothCatchUp & 0x7Fu;
                     for (uint32_t i = 0; i < k; ++i)
-                    {
-                        sreg(16, k - 2u - i);
                         cloth(0x010C0688u);
-                    }
-                    if (k != 0u)
-                        sreg(16, 0xFFFFFFFEu);
-                    r.put8(s2c, static_cast<uint8_t>(r.u8(s2c) | 0x80u));
+                    S.clothCatchUp = static_cast<uint8_t>(S.clothCatchUp | 0x80u);
                 }
                 const uint32_t a3 = r.u32(lc + 0x178u);
-                const uint32_t s0c = r.u32(s1 + 0xE38u) + (static_cast<uint32_t>(static_cast<int32_t>(r.s16(s1 + 0x370u))) << 2);
-                sreg(16, s0c);
+                const uint32_t s0c = S.clothTable + (static_cast<uint32_t>(static_cast<int32_t>(S.clothIndex)) << 2);
                 uint64_t a1 = 2u;
                 if (r.u32(a3 + 0x10u) == 0u)
                 {
-                    const uint32_t fn = r.u32(a3 + 0xCu);
-                    if (fn != 0u)
+                    if (const uint32_t fn = r.u32(a3 + 0xCu); fn != 0u)
                     {
                         SET_GPR_U32(ctx, 5, s0c);
                         SET_GPR_U32(ctx, 4, obj);
@@ -1058,7 +1171,7 @@ namespace x1geo
                         a1 = GPR_U64(ctx, 2) != 0u ? 1u : 0u;
                     }
                     else
-                        a1 = r.s8(s1 + 0x362u) == 0 ? 1u : 0u;
+                        a1 = S.cloth362 == 0 ? 1u : 0u;
                 }
                 SET_GPR_U64(ctx, 5, a1);
                 ctx->f[12] = f21;
@@ -1070,87 +1183,101 @@ namespace x1geo
         }
         // ---- 8: the anime tables, near enough ----
         {
-            const float lim = r.f(r.u32(c + 0x1140u) + 0x3Cu);
-            ctx->f[0] = 0.0f;
-            ctx->f[1] = lim;
-            if (cond(FPU_C_OLE_S(0.0f, lim)))
+            const float lim = charaType(r, C.type).animeDistance;
+            if (FPU_C_OLE_S(0.0f, lim))
             {
                 const float lim2 = FPU_MUL_S(lim, lim);
-                ctx->f[0] = lim2;
-                const __m128 v5 = r.q(point), v6 = r.q(r.u32(c + 0x134u));
+                const __m128 v5 = r.q(point), v6 = r.q(C.position);
                 __m128 v7 = PS2_VSUB(v5, v6);
                 v7 = sel(v7, ps2VuMulK<1, 1>(v7, v7), 1, 1, 1, 0);
                 v7 = sel(v7, ps2VuAddK<1, 1>(v7, bc<1>(v7)), 1, 0, 0, 0);
                 v7 = sel(v7, ps2VuAddK<1, 1>(v7, bc<2>(v7)), 1, 0, 0, 0);
-                ctx->vu0_vf[5] = v5;
-                ctx->vu0_vf[6] = v6;
                 ctx->vu0_vf[7] = v7;
-                const float d2 = bitsF(laneXBits(v7));
-                ctx->f[1] = d2;
-                if (cond(FPU_C_OLT_S(d2, lim2)))
+                if (FPU_C_OLT_S(bitsF(laneXBits(v7)), lim2))
                 {
                     const uint32_t s0a = classOf(obj);
-                    sreg(16, s0a);
+                    const Chara &A = chara(r, s0a);
                     auto anime = [&](uint32_t site, uint32_t base, uint32_t a0)
                     {
-                        const float t = r.f(base + 0x2Cu);
-                        ctx->f[0] = t;
                         SET_GPR_U32(ctx, 4, a0);
                         SET_GPR_U32(ctx, 5, obj);
-                        ctx->f[12] = FPU_MUL_S(r.f(base + 8u), t);
+                        ctx->f[12] = FPU_MUL_S(r.f(base + 8u), r.f(base + 0x2Cu));
                         call(site, 0x01169020u); // ExecAnimeTableInfo
                     };
                     anime(0x010C0788u, s0a + 0x1C0u, s0a + 0x1F0u);
-                    if (r.u8(s0a + 0xD90u) == 2u && r.s32(r.u32(s0a + 0x750u) + 0xCu) >= 0 && r.u32(s0a + 0xD20u) != 0u && s0a + 0xD20u != 0u)
+                    if (A.subKind == 2u && r.s32(A.ctrlDef + 0xCu) >= 0 && A.subMotion != 0u && s0a + 0xD20u != 0u)
                         anime(0x010C07D0u, s0a + 0xD20u, s0a + 0xD50u);
-                    const int32_t n = r.s32(s0a + 0x3FCu);
-                    uint32_t slot = r.u32(s0a + 0x30Cu);
-                    sreg(16, slot);
+                    const int32_t n = A.animeSlotCount;
+                    uint32_t slot = A.animeSlots;
                     for (int32_t i = n; i > 0; --i, slot += 0x80u)
                         if (r.s32(slot + 0x44u) >= 0)
-                        {
-                            sreg(16, slot);
-                            sreg(17, static_cast<uint32_t>(i));
                             anime(0x010C0804u, slot + 4u, slot + 0x34u);
-                        }
                 }
             }
         }
-        // the epilogue: v0 the class (+0x74), the saves back
-        SET_GPR_S32(ctx, 2, r.s32(sp + 0x74u));
-        for (int k = 0; k < 8; ++k)
-            SET_GPR_U64(ctx, 16 + k, r.u64(sp + 0xB0u + 8u * k));
-        SET_GPR_U64(ctx, 30, r.u64(sp + 0xF0u));
-        SET_GPR_U64(ctx, 31, r.u64(sp + 0xF8u));
-        ctx->f[21] = r.f(sp + 0x108u);
-        ctx->f[20] = r.f(sp + 0x100u);
-        r.put8(c + 0xCECu, 0u);
+        // the epilogue: v0 the class, ra / sp the entry's
+        SET_GPR_S32(ctx, 2, c);
+        SET_GPR_U64(ctx, 31, ra);
+        C.geometryPending = 0u;
         SET_GPR_U32(ctx, 29, sp0);
         sotc_decomp::returnTo(ctx);
-        (void)C;
     }
 
-    bool run(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    // Round 141 (sotc_pf141.h): the ranges this character's geometry reads, noted for the helper thread's prefetch.
+    __attribute__((noinline)) void note141(uint8_t *rdram, uint32_t obj)
     {
-        // the states the old body keeps: pose82 off (its clamped bone loop is X1's fallback, but the switch's other
-        // users decide), the far-character halving (a host table of seen poses)
-        if (!sotc_decomp::pose82On() || native_renderer::tuning().sacFarChara)
+        const Mem r{rdram};
+        const uint8_t type = r.u8(obj + 8u);
+        const uint32_t c = type == 9u || type == 0x16u ? obj + 0x90u : 0u;
+        if (c == 0u || obj >= 0x01FF0000u)
+            return;
+        const Chara &C = chara(r, c);
+        pf141::noteGuest(rdram, obj, 0x1210u);
+        if (const uint32_t L = C.links; L >= 0x1000u && L < 0x01FF0000u)
         {
-            ++c_old.n;
-            return false;
+            const int32_t k = r.s32(L + 0xCu);
+            pf141::noteGuest(rdram, L, 0x10u + static_cast<uint32_t>(k > 0 && k <= 512 ? k : 0) * 28u);
         }
+        if (const int32_t k = C.animeSlotCount; k > 0 && k <= 64)
+            pf141::noteGuest(rdram, C.animeSlots, static_cast<uint32_t>(k) * 0x80u);
+        pf141::noteGuest(rdram, C.motion, 0x80u);
+        const int32_t n = C.boneCount;
+        if (n <= 0 || n > 256)
+            return;
+        const uint32_t m = static_cast<uint32_t>(n);
+        for (uint32_t at : {C.poseMats, C.scaledMats, C.skinMats, C.invBind, C.matPairA, C.matPairB})
+            pf141::noteGuest(rdram, at, m * 0x40u);
+        for (uint32_t at : {C.poseQuats, C.locals})
+            pf141::noteGuest(rdram, at, m * 0x10u);
+        const uint32_t skel = C.skeleton;
+        if (skel == 0u || skel >= 0x01FF0000u)
+            return;
+        pf141::noteGuest(rdram, skel, 0x40u);
+        pf141::noteGuest(rdram, r.u32(skel + 8u), m * 0x40u);
+        // the IK node records (0xd0 each) and the per-node weights / rates
+        const int32_t ik = r.s32(skel + 0x20u), w = r.s32(skel + 4u);
+        if (ik > 0 && ik <= 256)
+            pf141::noteGuest(rdram, C.ikRecords, static_cast<uint32_t>(ik) * 0xD0u);
+        if (w > 0 && w <= 1024)
+        {
+            pf141::noteGuest(rdram, C.ikWeights, static_cast<uint32_t>(w) * 4u);
+            pf141::noteGuest(rdram, C.ikRates, static_cast<uint32_t>(w) * 4u);
+        }
+    }
+
+    // ExecCharaGeometry's slot (round NB50: the only body; decomp_charageo.cpp's round-41 body, the X1 kill switch and the
+    // round-80 timing log deleted).
+    void execCharaGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        if (__builtin_expect(pf141::g_cur != nullptr, 0))
+            note141(rdram, GPR_U32(ctx, 4));
         ++c_calls.n;
         bracketIds();
         body(rdram, ctx, runtime);
-        return true;
     }
 } // namespace x1geo
 
-namespace x1
-{
-    bool execCharaGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { return x1geo::run(rdram, ctx, runtime); }
-}
-
 #include "x1_xz.inc"
 
+SOTC_DECOMP_FUNCTION(0x010BF8F0u, ExecCharaGeometry, x1geo::execCharaGeometry);
 SOTC_DECOMP_FUNCTION(0x010E7610u, xz, x1geo::xzSw);

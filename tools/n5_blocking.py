@@ -12,15 +12,15 @@ the hand-written natives' C++ (game/overrides):
     syscall   a `syscall` whose number (the `addiu/ori v1, zero, N` before it) is not in NONBLOCK below
               (WaitSema, SleepThread, SignalSema / WakeupThread / StartThread / ChangeThreadPriority /
               RotateThreadReadyQueue ... can switch to a higher-priority thread at once); an unknown number blocks
-    native    a slot that holds a hand-written native (SOTC_DECOMP_FUNCTION & co.) whose C++ body names a waiting
-              primitive (callMaySleep, runToReturn, WaitSema, SleepThread, waitSemaphore, isysSleep, Wakeup ...),
-              a coroutine / resume entry (SOTC_DECOMP_COROUTINE / RESUME / UNCHECKED), or calls guest code at a
-              computed address
-    stub      a slot the runtime / the recompiler's config fills with host code this tool cannot read (ps2_stubs,
-              syscall wrappers by name, hooks): conservative
+    host      a slot that holds host code (a runtime stub, a hook, a hand-written native: docs/n5_hosts.txt, read from the
+              linked program by tools/n5_hosts.py) which can reach an explicit thread switch, or that docs/n5_audit.txt
+              does not list as read (a new hook blocks until somebody reads it), or lists as BLOCK
     jalr / ijump / notparsed   an indirect call or jump, or a function the lifter refuses: conservative
-  transitive: a function that calls (jal / tail jump) a function of the set is in the set. A native's guest callees
-  are the function starts its body names as hex constants.
+  Round NB1 (docs/decomp_nb1.md): until then every host slot the tool could not read was a seed (memset, strlen, the
+  game's assert iosJumpRecoverPoint = printf, ...: 372 of them, 164 unparsed wrappers, 121 natives).
+  transitive: a function that calls (jal / tail jump) a function of the set is in the set; a jump into the middle of a
+  function counts as a call of that function. Host code that calls no guest code has no callees; the other natives have
+  the callees of the MIPS they replace plus the ones docs/n5_audit.txt adds (calls=).
 
 Output (default docs/n5_blocking.txt): one line per table function
   <addr> <name> BLOCK|NOBLOCK <reason> loops=<0|1> [via=<callee that brings the block>]
@@ -65,16 +65,6 @@ NONBLOCK = {
 }
 # 0x04 Exit / 0x05..0x07 (Exit / LoadExecPS2 / ExecPS2) end the program: harmless for the call protocol (never return).
 
-WAIT_TOKENS = re.compile(r'\b(callMaySleep|runToReturn|WaitSema|waitSemaphore|SleepThread|sleepCurrent|isysSleep\w*|'
-                         r'WakeupThread|SignalSema|signalSemaphore|RotateThreadReadyQueue|ChangeThreadPriority|'
-                         r'StartThread|blockCurrentOrReturn|leaveThread|checkTransfer|EeDispatcherTransfer|'
-                         r'WaitEventFlag|waitEventFlag|waitVSync|iosWait\w*|sceSifCallRpc|syscall)\b')
-GUEST_CALL = re.compile(r'\b(callGuest\w*|PS2_CALL_GUEST\w*|PS2_JUMP_GUEST\w*|PS2_TAIL_GUEST\w*|guestFunctionAt|'
-                        r'lookupFunction|jumpGuest\w*|finishGuestCall)\b')
-REG = re.compile(r'SOTC_DECOMP_(FUNCTION|AB_FUNCTION|FLOAT_FUNCTION|COROUTINE|RESUME|UNCHECKED|LIFT_FUNCTION\w*)\(\s*'
-                 r'0x([0-9A-Fa-f]+)u?\s*,\s*(\w+)\s*,\s*(?:(\w+)\s*,\s*)?([\w:]+)')
-
-
 def facts(a):
     try:
         lf = L.Lifter(a, {})
@@ -109,60 +99,33 @@ def facts(a):
     return a, {'name': lf.g.name, 'calls': calls, 'why': why, 'sys': sysnums, 'loops': loops}, None
 
 
-def body_of(text, fname):
-    """The C++ body of the function named fname (its last :: component) in text, by brace matching."""
-    short = fname.split('::')[-1]
-    for m in re.finditer(r'(?m)^[^\n;{}]*\b' + re.escape(short) + r'\s*\([^;{]*\)\s*(?:noexcept\s*)?\{', text):
-        i, depth = m.end() - 1, 0
-        for j in range(i, len(text)):
-            c = text[j]
-            if c == '{':
-                depth += 1
-            elif c == '}':
-                depth -= 1
-                if depth == 0:
-                    return text[i:j + 1]
-    return None
+def read_hosts(path):
+    """address -> (holder, waits, dispatches, guest functions it names) (docs/n5_hosts.txt)"""
+    out = {}
+    for l in open(path):
+        if l[0] != '#' and l.strip():
+            p = l.split()
+            f = dict(x.split('=', 1) for x in p[3:])
+            out[int(p[0], 16)] = (p[2], f['wait'], f['dispatch'] == '1' or f['guest'] != '', [int(x, 16) for x in f['guest'].split(',') if x])
+    return out
 
 
-def natives_info(funcs):
-    """address -> (kind, guest callees, seed reason or None) for the hand-written natives; the set of lifted slots."""
-    od = os.path.join(REPO, 'game/overrides')
-    texts = {}
-    for f in sorted(os.listdir(od)):
-        if f.endswith(('.cpp', '.h', '.inc')):
-            texts[f] = open(os.path.join(od, f), errors='replace').read()
-    alltext = '\n'.join(t for f, t in texts.items() if not f.startswith('decomp_lift'))
-    info, lifted = {}, set()
-    for f, t in texts.items():
-        for m in REG.finditer(t):
-            kind, addr, fn = m.group(1), int(m.group(2), 16), m.group(5)
-            if kind.startswith('LIFT'):
-                lifted.add(addr)
-                continue
-            if addr not in funcs:
-                continue
-            if kind in ('COROUTINE', 'RESUME', 'UNCHECKED'):
-                info[addr] = (kind, [], 'native:' + kind.lower())
-                continue
-            body = body_of(t, fn) or body_of(alltext, fn)
-            if body is None:
-                info.setdefault(addr, (kind, [], 'native:unread'))
-                continue
-            callees = [int(h, 16) for h in re.findall(r'0x([0-9A-Fa-f]{5,8})', body) if int(h, 16) in funcs and int(h, 16) != addr]
-            seed = None
-            wm = WAIT_TOKENS.search(body)
-            if wm:
-                seed = 'native:' + wm.group(1)
-            elif GUEST_CALL.search(body) and not callees:
-                seed = 'native:computed-call'
-            info[addr] = (kind, callees, seed)
-    return info, lifted
+def read_audit(path):
+    """address -> (verdict NOWAIT | BLOCK, added callees, holder, kind) (docs/n5_audit.txt)"""
+    out = {}
+    for l in open(path):
+        if l[0] != '#' and l.strip():
+            p = l.split('#')[0].split()
+            calls = [int(x, 16) for y in p[3:] if y.startswith('calls=') for x in y[6:].split(',')]
+            out[int(p[0], 16)] = (p[1], calls, p[2], p[-1] if p[-1] in ('pure', 'leaf') else '')
+    return out
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=os.path.join(REPO, 'docs/n5_blocking.txt'))
+    ap.add_argument('--hosts', default=os.path.join(REPO, 'docs/n5_hosts.txt'))
+    ap.add_argument('--audit', default=os.path.join(REPO, 'docs/n5_audit.txt'))
     ap.add_argument('--profile', default=None)
     ap.add_argument('--jobs', type=int, default=2)
     ap.add_argument('--noloop', default=None, help='also write the NOBLOCK functions with no loop below them (round N6)')
@@ -174,26 +137,39 @@ def main():
         res = p.map(facts, funcs, chunksize=32)
     F = {a: f for a, f, e in res if f is not None}
     bad = {a: e for a, f, e in res if f is None}
-    nat, lifted = natives_info(fset)
-    slots = L.native_addresses(fset) - lifted  # natives, hooks, stubs (the lifted copies are the same code)
+    hosts, audit = read_hosts(args.hosts), read_audit(args.audit)
+    starts = {}
+    for a, c in tab.items():  # a label inside a function -> its function
+        m = re.search(r'_0x([0-9a-f]+)$', c)
+        if m:
+            starts[a] = int(m.group(1), 16)
+
+    def entries(cs):
+        return [c if c in fset else starts.get(c, c) for c in cs]
     seed, callees = {}, {}
     for a in funcs:
-        if a in nat:
-            kind, cs, s = nat[a]
-            callees[a] = cs
-            if s:
-                seed[a] = s
-            continue
-        if a in slots:
-            seed[a] = 'stub'
-            callees[a] = []
-            continue
         f = F.get(a)
+        h = hosts.get(a)
+        if h:
+            v = audit.get(a)
+            own = v is not None and v[2] == h[0] and v[3] != '' or not h[2]  # host code without guest callees
+            callees[a] = [] if own else entries((f['calls'] if f else []) + h[3] + (v[1] if v else []))
+            if h[1] != '-':
+                seed[a] = 'host:waits'
+            elif v is None or v[2] != h[0]:
+                seed[a] = 'host:unread'
+            elif v[0] != 'NOWAIT':
+                seed[a] = 'host:audit'
+            if own or a in seed:
+                continue
+            if f is None:
+                seed[a] = 'host:unparsed'
+                continue
         if f is None:
             seed[a] = 'notparsed'
             callees[a] = []
             continue
-        callees[a] = f['calls']
+        callees[a] = entries(f['calls'] + (h[3] + audit[a][1] if h else []))
         blk = sorted(n for n in f['sys'] if n is not None and n >= 0 and n not in NONBLOCK)  # negative: the i* forms
         if any(n is None for n in f['sys']):
             seed[a] = 'syscall:?'
@@ -249,8 +225,8 @@ def main():
     nob_loopfree = sum(1 for a in funcs if a not in blocked and not (F.get(a) or {}).get('loops', True))
     with open(args.out, 'w') as fo:
         fo.write('# n5_blocking.txt: game functions that can block or switch EE threads (tools/n5_blocking.py; docs/native_n5.md)\n')
-        fo.write(f'# {len(funcs)} table functions, {len(F)} parsed, {len(bad)} not parsed, {len(nat)} hand-written natives read, '
-                 f'{len(slots - set(nat))} other host slots (stubs / hooks)\n')
+        fo.write(f'# {len(funcs)} table functions, {len(F)} parsed, {len(bad)} not parsed, '
+                 f'{len(hosts)} slots hold host code (docs/n5_hosts.txt, docs/n5_audit.txt)\n')
         fo.write(f'# BLOCK {len(blocked)} (seeds {len(seed)}; by reason {dict(sorted(kinds.items()))}), NOBLOCK {len(funcs) - len(blocked)} '
                  f'(of them without a loop: {nob_loopfree})\n')
         if prof:
@@ -265,7 +241,7 @@ def main():
     print(open(args.out).read().split('\n')[1:4])
     if args.noloop:
         # Round N6: least fixpoint (leaves first): no loop, not a native / host slot, every callee already in the set.
-        cand = {a for a in funcs if a not in blocked and a in F and not F[a]['loops'] and a not in nat and a not in slots}
+        cand = {a for a in funcs if a not in blocked and a in F and not F[a]['loops'] and a not in hosts}
         noloop, depth = set(), {}
         changed = True
         while changed:

@@ -1,15 +1,15 @@
-// raylib subset for the PS Vita: video on vitaGL (GXM), audio through SDL2,
-// controls from the Vita system libraries. See raylib.h.
+// raylib subset for the PS Vita: video on vitaGL (GXM), audio and controls from the Vita system libraries
+// (sceAudioOut, sceCtrl, sceTouch). See raylib.h.
 
 #include "raylib.h"
 #include "../../../include/runtime/ps2_diag.h" // round F1: the debug switches compiled out of a release build
 
-#include <SDL2/SDL.h>
 #include <vitaGL.h>
 #include <psp2/ctrl.h>
 #include <psp2/display.h>
 #include <psp2/kernel/threadmgr.h>
 #include <psp2/appmgr.h>
+#include <psp2/audioout.h>
 #include <psp2/io/dirent.h>
 #include <psp2/io/fcntl.h>
 #include <psp2/io/stat.h>
@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -30,22 +31,19 @@
 #include <chrono>
 
 #include "../../../include/runtime/ps2_resume.h"
+#include "../update/boot_splash.h"
 #include "../../../include/runtime/ps2_hang.h"
+#include "../../../include/runtime/flight.h" // round CR3
 
-// Round 107: how long each picture stayed on screen, in display refreshes.
-// vitaGL's display queue calls this as it hands a picture to the display
-// (sceDisplaySetFrameBuf, shown from the next vblank), one at a time, after
-// the previous one's vsync wait: the vblank count between two calls is the
-// earlier picture's time on screen. Counted 1..7 (7: 7 or more); read and
-// reset by ps2x_vita_present_hist (the [cap20] line, sotc_overrides.cpp).
+// The pictures handed to vitaGL and to the display (vitaGL's display queue calls pace110::show as it hands one to the
+// display, after the previous one's vsync wait).
 namespace
 {
-    std::atomic<uint32_t> g_shownHist[8];
     std::atomic<uint32_t> g_swaps{0}, g_shown{0}; // pictures handed to vitaGL / to the display
 }
 
 // Round 110 (SOTC_PACE110): each picture shown on the refresh its game time
-// asks for. The game's frame release (sotc_overrides.cpp cap20) is counted and
+// asks for. The game's frame release (sotc_overrides.cpp gpReleaseFrameHook) is counted and
 // timed here (ps2x_vita_pace_release); the native renderer's hand-over tags the
 // frame's picture with that count, the render thread passes it on with the
 // present (ps2x_vita_pace_tag; EndDrawing puts it in a queue beside vitaGL's
@@ -53,7 +51,7 @@ namespace
 // (on the display queue's thread, before sceDisplaySetFrameBuf) takes it back.
 // On: the picture is set on the refresh before its slot, T = the previous
 // picture's slot + its frame's release interval (the game's step, in VBlanks;
-// at least the display's minimum hold: 3 in Steady 20, 2 with the 30 fps cap),
+// at least the display's minimum hold, one refresh),
 // so it stays on screen as long as the game's time moved. A picture that comes
 // after its slot is shown at the next refresh and the slots go on from it (one
 // interval longer, none shorter after it). Latency: the slots aim at the floor
@@ -120,7 +118,7 @@ namespace pace110
     std::atomic<uint32_t> g_fifoHead{0}, g_fifoTail{0};
     thread_local uint32_t t_tag = 0;
 
-    std::atomic<int> g_minHold{1}; // SetTargetFPS: 1, 2 (30 fps cap), 3 (Steady 20)
+    std::atomic<int> g_minHold{1}; // the display's minimum hold in refreshes: 1 (round IN1: the caps' 2 and 3 are gone)
     std::atomic<int> g_ab{1};      // SOTC_AB_FLAG pace110: off in its windows
     // Round 132 (SOTC_PACE132, default on; A/B `pace132`): a slot held here
     // while the game thread waits for the render thread (its hand-over) and
@@ -477,8 +475,6 @@ namespace pace110
         if (pace && tagged && (hitch || (late && S >= nominal + 6u)))
             st.catchUp = true;
         // Statistics (on and off alike).
-        if (st.haveS)
-            g_shownHist[std::min<uint64_t>(S - st.S, 7u)].fetch_add(1u, std::memory_order_relaxed); // the [cap20] line's
         if (tagged)
         {
             ++w.pics;
@@ -589,12 +585,6 @@ namespace pace110
     }
 }
 
-// Pictures swapped that the display has not taken yet (waiting for the GPU or
-// for the previous picture's vsync wait).
-extern "C" int ps2x_vita_display_pending(void)
-{
-    return static_cast<int>(g_swaps.load(std::memory_order_relaxed) - g_shown.load(std::memory_order_relaxed));
-}
 // Round HW1, the hang report: swaps, pictures the display callback took, the render thread in the swap, the game waiting for it.
 extern "C" void ps2x_vita_hang_display(uint32_t *out, int max)
 {
@@ -604,7 +594,7 @@ extern "C" void ps2x_vita_hang_display(uint32_t *out, int max)
         out[i] = v[i];
 }
 extern "C" unsigned int ps2x_vita_vcount(void) { return static_cast<unsigned int>(sceDisplayGetVcount()); }
-// Round 110: a frame release (sotc_overrides.cpp cap20): its time, and the
+// Round 110: a frame release (sotc_overrides.cpp gpReleaseFrameHook): its time, and the
 // game's dt of the frame before it (that frame's step).
 extern "C" void ps2x_vita_pace_release(uint32_t seq, uint32_t prevDtUs)
 {
@@ -628,11 +618,6 @@ extern "C" void ps2x_vita_pace132_ab(int on) { pace110::g_ab132.store(on ? 1 : 0
 extern "C" void ps2x_vita_render_wait(int on) { pace110::g_gameWaits.store(on, std::memory_order_relaxed); }
 // Round 143: SOTC_AB_FLAG pace143 (sotc_native.cpp).
 extern "C" void ps2x_vita_pace143_ab(int on) { pace110::g_ab143.store(on ? 1 : 0, std::memory_order_relaxed); }
-extern "C" void ps2x_vita_present_hist(uint32_t *out8)
-{
-    for (int i = 0; i < 8; ++i)
-        out8[i] = g_shownHist[i].exchange(0u, std::memory_order_relaxed);
-}
 
 
 extern "C" void vglCeloSetUniformPoolSize(uint32_t size); // celosia.patch (round 65c)
@@ -790,9 +775,17 @@ namespace
     SceCtrlData g_pad{};
     bool g_rearLeft = false, g_rearRight = false;
 
-    // Audio
-    SDL_AudioDeviceID g_audioDevice = 0;
+    // Audio: one port of the system's sound output, fed by a thread of its own (round SZ2: in place of SDL2, the
+    // way SDL2 2.32.8's Vita driver drove it: the main port at 48 kHz, stereo s16, the buffer's frames a multiple of
+    // 64, two buffers 64-byte aligned used in turn, full volume on both channels, sceAudioOutOutput blocking until
+    // the previous buffer has played; the thread at priority 64 (SDL's "time critical"; its -1 after that was
+    // refused, a user thread's highest is 64), 64 KB of stack, any core; silence until PlayAudioStream).
+    int g_audioPort = -1;
+    SceUID g_audioThread = -1;
+    int16_t *g_audioRaw = nullptr;
+    std::atomic<bool> g_audioRun{false}, g_audioPaused{true};
     int g_audioBufferFrames = 1024;
+    int g_audioFrames = 0; // the port's, once open
     std::atomic<AudioCallback> g_audioCallback{nullptr};
 
     void pollInput()
@@ -832,13 +825,22 @@ namespace
         }
     }
 
-    void audioThunk(void *, Uint8 *stream, int bytes)
+    int audioThread(SceSize, void *)
     {
-        const unsigned int frames = static_cast<unsigned int>(bytes) / 4u; // s16 stereo
-        if (AudioCallback callback = g_audioCallback.load(std::memory_order_acquire))
-            callback(stream, frames);
-        else
-            std::memset(stream, 0, static_cast<size_t>(bytes));
+        const unsigned int frames = static_cast<unsigned int>(g_audioFrames);
+        const size_t bytes = frames * 4u; // s16 stereo
+        for (int next = 0; g_audioRun.load(std::memory_order_acquire); next ^= 1)
+        {
+            int16_t *const buffer = g_audioRaw + next * frames * 2u;
+            AudioCallback callback = g_audioCallback.load(std::memory_order_acquire);
+            if (callback && !g_audioPaused.load(std::memory_order_acquire))
+                callback(buffer, frames);
+            else
+                std::memset(buffer, 0, bytes);
+            sceAudioOutOutput(g_audioPort, buffer); // returns once the previous buffer has played
+        }
+        sceAudioOutOutput(g_audioPort, nullptr); // (waits for the last buffer)
+        return sceKernelExitDeleteThread(0);
     }
 }
 
@@ -918,6 +920,7 @@ namespace resume_watch
 void InitWindow(int, int, const char *)
 {
     resume_watch::start(); // round V2
+    boot_splash::begin();  // round UP1: put together on its own thread while vitaGL starts
     // The Vita screen, whatever size the host asked for.
     const int width = 960, height = 544;
     g_width = width;
@@ -932,9 +935,6 @@ void InitWindow(int, int, const char *)
     std::fprintf(stderr, "[vita] clocks: cpu %d MHz, bus %d, gpu %d, xbar %d\n", scePowerGetArmClockFrequency(), scePowerGetBusClockFrequency(),
                  scePowerGetGpuClockFrequency(), scePowerGetGpuXbarClockFrequency());
     bootMark("window: clocks set");
-    if (SDL_Init(SDL_INIT_AUDIO) != 0)
-        std::fprintf(stderr, "[vita] SDL_Init failed: %s\n", SDL_GetError());
-    bootMark("window: SDL up");
     // Shaders are compiled at run time (libshacccg). SOTC_SHADER_FAST=0
     // (round 65c, testing): no fast math / precision / int, kept in a cache
     // of its own (the seed and the fast cache hold the fast binaries).
@@ -1071,7 +1071,7 @@ void InitWindow(int, int, const char *)
                                    SCE_GXM_MULTISAMPLE_NONE);
     bootMark("window: vitaGL up");
     pace110::init();
-    vglSetDisplayCallback(pace110::show); // round 107: the shown pictures' intervals ([cap20]); round 110: the pacing
+    vglSetDisplayCallback(pace110::show); // round 110: the pacing
     std::fprintf(stderr, "[pace110] per-picture display timing %s (SOTC_PACE110)\n", pace110::setting() ? "on" : "off");
     if (!std::getenv("SOTC_SHADER_FAST") || std::atoi(std::getenv("SOTC_SHADER_FAST")) != 0)
         seedShaderCache(); // vitaGL made the cache's folders (the seed holds the fast binaries)
@@ -1089,7 +1089,9 @@ void InitWindow(int, int, const char *)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     sceCtrlSetSamplingModeExt(SCE_CTRL_MODE_ANALOG_WIDE);
     sceTouchSetSamplingState(SCE_TOUCH_PORT_BACK, SCE_TOUCH_SAMPLING_STATE_START);
-    g_startCounter = SDL_GetPerformanceCounter();
+    // (Round AS1: the splash's first picture is the system's pic0.png, on screen until the main thread's loop draws.)
+    bootMark("window: splash");
+    g_startCounter = sceKernelGetProcessTimeWide();
 }
 
 void CloseWindow(void)
@@ -1099,26 +1101,23 @@ void CloseWindow(void)
             glDeleteTextures(1, &slot.texture);
     g_textures.clear();
     g_glReady = false; // vitaGL has no shutdown: the process ends next
-    SDL_Quit();
+    CloseAudioDevice();
 }
 
 bool WindowShouldClose(void) { return g_quit; }
 bool IsWindowReady(void) { return g_glReady; }
 void SetConfigFlags(unsigned int) {}
-// Presentation follows the display's vsync: 30 or less shows each picture
-// for at least two vblanks (interval 2), 20 or less three (round 107's
-// Steady 20), else every vblank.
-// Round 110: the display callback (pace110::show) sets vitaGL's interval: 1
-// with the pacing on (the slots are held there), else this minimum.
-void SetTargetFPS(int fps) { pace110::g_minHold.store(fps > 0 && fps <= 20 ? 3 : fps > 0 && fps <= 30 ? 2 : 1, std::memory_order_relaxed); }
+// Presentation follows the display's vsync: each picture at the first refresh after it is ready (at most 60 a second).
+// Round IN1: no frame rate cap of any kind (round 107's Steady 20 and the 30 fps cap are gone): the display's minimum hold
+// stays one refresh, whatever is asked.
+void SetTargetFPS(int) {}
 int GetFPS(void) { return g_fps; }
 
 double GetTime(void)
 {
     if (g_startCounter == 0)
-        g_startCounter = SDL_GetPerformanceCounter();
-    return static_cast<double>(SDL_GetPerformanceCounter() - g_startCounter) /
-           static_cast<double>(SDL_GetPerformanceFrequency());
+        g_startCounter = sceKernelGetProcessTimeWide();
+    return static_cast<double>(sceKernelGetProcessTimeWide() - g_startCounter) / 1e6; // (microseconds, as SDL2's Vita timer)
 }
 
 int GetScreenWidth(void) { return g_width; }
@@ -1189,6 +1188,17 @@ void EndDrawing(void)
     std::fflush(stderr);
     ++g_framesThisSecond;
     const double now = GetTime();
+    static double nextFlightPools = 0.0;
+    if (now >= nextFlightPools)
+    {
+        // Round CR3: vitaGL's pools for the flight recorder, once a second (its high-water and spill events).
+        nextFlightPools = now + 1.0;
+        size_t used[VGL_MEM_ALL] = {}, spill = 0, spills = 0, spillTotal = 0, spillPeak = 0;
+        vglCeloMemStats(used, &spill, &spills, &spillTotal, &spillPeak);
+        flight::vglPools(static_cast<uint32_t>(used[VGL_MEM_RAM] >> 10), static_cast<uint32_t>(vglMemTotal(VGL_MEM_RAM) >> 10),
+                         static_cast<uint32_t>(used[VGL_MEM_VRAM] >> 10), static_cast<uint32_t>(vglMemTotal(VGL_MEM_VRAM) >> 10),
+                         static_cast<uint32_t>(spills), static_cast<uint32_t>(spill >> 10), static_cast<uint32_t>(spillTotal >> 10));
+    }
     static double nextMemLog = 0.0;
     if (now >= nextMemLog)
     {
@@ -1212,6 +1222,10 @@ void EndDrawing(void)
                      vglMemTotal(VGL_MEM_VRAM) / MB, used[VGL_MEM_RAM] / MB, vglMemTotal(VGL_MEM_RAM) / MB, used[VGL_MEM_PHYCONT] / MB,
                      vglMemTotal(VGL_MEM_PHYCONT) / MB, used[VGL_MEM_BUDGET] / MB, vglMemTotal(VGL_MEM_BUDGET) / MB, static_cast<unsigned>(spills), spill / MB,
                      spillPeak / MB, spillTotal / MB);
+        flight::state().heapUsedKb.store(static_cast<uint32_t>(mi.uordblks >> 10), std::memory_order_relaxed); // round CR3
+        flight::state().heapArenaKb.store(static_cast<uint32_t>(mi.arena >> 10), std::memory_order_relaxed);
+        flight::state().sysFreeKb.store(static_cast<uint32_t>(freeInfo.size_user >> 10), std::memory_order_relaxed);
+        flight::rec(flight::kMem, static_cast<uint32_t>(mi.uordblks >> 10), static_cast<uint32_t>(mi.arena >> 10), static_cast<uint32_t>(freeInfo.size_user >> 10));
         ps2x_vita_heap_tick(now, mi.uordblks); // round mem99: the emergency reserve, SOTC_HEAP_PROF's [heap] lines
         // Round 35, SOTC_VGL_MEMDUMP=<seconds> (0: off): what vitaGL's pools
         // hold by the code that asked for it, the circular pool's peak and
@@ -1241,11 +1255,129 @@ void EndDrawing(void)
 
 namespace
 {
+    // Round PF3: the quads through a program of their own and a vertex buffer, not vitaGL's fixed-function path (each of its
+    // draws rebuilds the fixed-function shaders' state and copies the client arrays: at the tendrils' peak its copies were ~16%
+    // of the main thread's samples in Vita3K). The same picture: the texture times the colour, the same positions (the
+    // orthographic 0..w x h..0 projection as a scale and offset), the same blend. SOTC_PF3_QUADPROG=0: the fixed-function path.
+    const char *kRayQuadVertex = R"(
+void main(float2 aPos, float2 aUV, uniform float4 uScreen,
+          float4 out oPosition : POSITION,
+          float2 out vUV : TEXCOORD0)
+{
+    oPosition = float4(aPos.x * uScreen.x + uScreen.z, aPos.y * uScreen.y + uScreen.w, 0.0, 1.0);
+    vUV = aUV;
+}
+)";
+    const char *kRayQuadTextured = R"(
+float4 main(float2 vUV : TEXCOORD0, uniform sampler2D uTex, uniform float4 uColor) : COLOR
+{
+    return tex2D(uTex, vUV) * uColor;
+}
+)";
+    const char *kRayQuadPlain = R"(
+float4 main(uniform float4 uColor) : COLOR
+{
+    return uColor;
+}
+)";
+    struct RayQuadProgram
+    {
+        GLuint program = 0;
+        GLint screen = -1, color = -1, tex = -1;
+    };
+    RayQuadProgram g_rayQuad[2]; // [0] plain, [1] textured
+    GLuint g_rayQuadVbo = 0;
+    int g_rayQuadState = -1; // -1 not tried, 0 off / failed, 1 ready
+    GLuint rayCompile(GLenum type, const char *source)
+    {
+        GLuint shader = glCreateShader(type == GL_VERTEX_SHADER ? GL_CG_VERTEX_SHADER_EXT : GL_CG_FRAGMENT_SHADER_EXT);
+        glShaderSource(shader, 1, &source, nullptr);
+        glCompileShader(shader);
+        GLint ok = 0;
+        glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
+        return ok ? shader : 0u;
+    }
+    bool rayQuadReady()
+    {
+        if (__builtin_expect(g_rayQuadState >= 0, 1))
+            return g_rayQuadState == 1;
+        const char *e = ps2_diag::env("SOTC_PF3_QUADPROG");
+        g_rayQuadState = 0;
+        if (e && e[0] == '0')
+            return false;
+        const GLuint vs = rayCompile(GL_VERTEX_SHADER, kRayQuadVertex);
+        for (int k = 0; k < 2; ++k)
+        {
+            const GLuint fs = rayCompile(GL_FRAGMENT_SHADER, k ? kRayQuadTextured : kRayQuadPlain);
+            if (!vs || !fs)
+                return false;
+            const GLuint p = glCreateProgram();
+            glAttachShader(p, vs);
+            glAttachShader(p, fs);
+            glBindAttribLocation(p, 0, "aPos");
+            glBindAttribLocation(p, 1, "aUV");
+            glLinkProgram(p);
+            GLint ok = 0;
+            glGetProgramiv(p, GL_LINK_STATUS, &ok);
+            if (!ok)
+                return false;
+            g_rayQuad[k].program = p;
+            g_rayQuad[k].screen = glGetUniformLocation(p, "uScreen");
+            g_rayQuad[k].color = glGetUniformLocation(p, "uColor");
+            g_rayQuad[k].tex = k ? glGetUniformLocation(p, "uTex") : -1;
+        }
+        glGenBuffers(1, &g_rayQuadVbo);
+        g_rayQuadState = 1;
+        std::fprintf(stderr, "[pf3quad] the host quads through their own program\n");
+        return true;
+    }
+
     // Immediate quads with client arrays (vitaGL's fixed-function path).
     void drawQuads(GLuint texture, const float *xy, const float *uv, int quads, Color color)
     {
         if (!g_glReady || quads <= 0)
             return;
+        if (rayQuadReady())
+        {
+            // interleaved x, y, u, v for the six corners of each quad
+            static std::vector<float> v;
+            v.resize(static_cast<size_t>(quads) * 24u);
+            static const int order[6] = {0, 1, 2, 0, 2, 3};
+            float *o = v.data();
+            for (int q = 0; q < quads; ++q)
+                for (int k : order)
+                {
+                    *o++ = xy[q * 8 + k * 2];
+                    *o++ = xy[q * 8 + k * 2 + 1];
+                    *o++ = uv ? uv[q * 8 + k * 2] : 0.0f;
+                    *o++ = uv ? uv[q * 8 + k * 2 + 1] : 0.0f;
+                }
+            const RayQuadProgram &rp = g_rayQuad[texture ? 1 : 0];
+            glUseProgram(rp.program);
+            GLint view[4] = {0, 0, 1, 1};
+            glGetIntegerv(GL_VIEWPORT, view);
+            const float w = static_cast<float>(view[2] > 0 ? view[2] : 1), h = static_cast<float>(view[3] > 0 ? view[3] : 1);
+            glUniform4f(rp.screen, 2.0f / w, -2.0f / h, -1.0f, 1.0f);
+            glUniform4f(rp.color, color.r / 255.0f, color.g / 255.0f, color.b / 255.0f, color.a / 255.0f);
+            if (texture)
+            {
+                glActiveTexture(GL_TEXTURE0);
+                glBindTexture(GL_TEXTURE_2D, texture);
+                glUniform1i(rp.tex, 0);
+            }
+            glBindBuffer(GL_ARRAY_BUFFER, g_rayQuadVbo);
+            glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(v.size() * sizeof(float)), v.data(), GL_STREAM_DRAW);
+            glEnableVertexAttribArray(0);
+            glEnableVertexAttribArray(1);
+            glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 16, reinterpret_cast<const void *>(0));
+            glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 16, reinterpret_cast<const void *>(8));
+            glDrawArrays(GL_TRIANGLES, 0, quads * 6);
+            glDisableVertexAttribArray(0);
+            glDisableVertexAttribArray(1);
+            glBindBuffer(GL_ARRAY_BUFFER, 0);
+            glUseProgram(0);
+            return;
+        }
         std::vector<float> pos, tex;
         pos.reserve(quads * 12);
         tex.reserve(quads * 12);
@@ -1602,27 +1734,62 @@ float GetGamepadAxisMovement(int gamepad, int axis)
 
 void InitAudioDevice(void)
 {
-    if (g_audioDevice != 0)
+    if (g_audioPort >= 0)
         return;
-    SDL_AudioSpec want{}, have{};
-    want.freq = 48000;
-    want.format = AUDIO_S16SYS;
-    want.channels = 2;
-    want.samples = static_cast<Uint16>(g_audioBufferFrames);
-    want.callback = audioThunk;
-    g_audioDevice = SDL_OpenAudioDevice(nullptr, 0, &want, &have, 0);
-    if (g_audioDevice == 0)
-        std::fprintf(stderr, "[vita] SDL audio failed: %s\n", SDL_GetError());
+    g_audioFrames = (g_audioBufferFrames + 63) & ~63; // the port takes a multiple of 64
+    g_audioRaw = static_cast<int16_t *>(memalign(64, static_cast<size_t>(g_audioFrames) * 4u * 2u));
+    if (!g_audioRaw)
+    {
+        std::fprintf(stderr, "[vita] audio failed: no buffer\n");
+        return;
+    }
+    std::memset(g_audioRaw, 0, static_cast<size_t>(g_audioFrames) * 4u * 2u);
+    g_audioPort = sceAudioOutOpenPort(SCE_AUDIO_OUT_PORT_TYPE_MAIN, g_audioFrames, 48000, SCE_AUDIO_OUT_MODE_STEREO);
+    if (g_audioPort < 0)
+    {
+        std::fprintf(stderr, "[vita] audio failed: sceAudioOutOpenPort = 0x%08x\n", static_cast<unsigned>(g_audioPort));
+        g_audioPort = -1;
+        std::free(g_audioRaw);
+        g_audioRaw = nullptr;
+        return;
+    }
+    int volume[2] = {SCE_AUDIO_VOLUME_0DB, SCE_AUDIO_VOLUME_0DB};
+    sceAudioOutSetVolume(g_audioPort, static_cast<SceAudioOutChannelFlag>(SCE_AUDIO_VOLUME_FLAG_L_CH | SCE_AUDIO_VOLUME_FLAG_R_CH), volume);
+    g_audioPaused.store(true, std::memory_order_release);
+    g_audioRun.store(true, std::memory_order_release);
+    g_audioThread = sceKernelCreateThread("audio_out", audioThread, 64, 0x10000, 0, 0, nullptr);
+    if (g_audioThread < 0 || sceKernelStartThread(g_audioThread, 0, nullptr) < 0)
+    {
+        std::fprintf(stderr, "[vita] audio failed: thread 0x%08x\n", static_cast<unsigned>(g_audioThread));
+        if (g_audioThread >= 0)
+            sceKernelDeleteThread(g_audioThread);
+        g_audioThread = -1;
+        g_audioRun.store(false, std::memory_order_release);
+        sceAudioOutReleasePort(g_audioPort);
+        g_audioPort = -1;
+        std::free(g_audioRaw);
+        g_audioRaw = nullptr;
+    }
 }
 
 void CloseAudioDevice(void)
 {
-    if (g_audioDevice != 0)
-        SDL_CloseAudioDevice(g_audioDevice);
-    g_audioDevice = 0;
+    if (g_audioPort < 0)
+        return;
+    if (g_audioThread >= 0)
+    {
+        g_audioRun.store(false, std::memory_order_release);
+        SceUInt timeout = 1000000;
+        sceKernelWaitThreadEnd(g_audioThread, nullptr, &timeout);
+        g_audioThread = -1;
+    }
+    sceAudioOutReleasePort(g_audioPort);
+    g_audioPort = -1;
+    std::free(g_audioRaw);
+    g_audioRaw = nullptr;
 }
 
-bool IsAudioDeviceReady(void) { return g_audioDevice != 0; }
+bool IsAudioDeviceReady(void) { return g_audioPort >= 0; }
 void SetAudioStreamBufferSizeDefault(int size) { g_audioBufferFrames = std::max(256, size); }
 
 AudioStream LoadAudioStream(unsigned int sampleRate, unsigned int sampleSize, unsigned int channels)
@@ -1638,6 +1805,53 @@ void SetAudioStreamCallback(AudioStream, AudioCallback callback) { g_audioCallba
 
 void PlayAudioStream(AudioStream)
 {
-    if (g_audioDevice != 0)
-        SDL_PauseAudioDevice(g_audioDevice, 0);
+    if (g_audioPort >= 0)
+        g_audioPaused.store(false, std::memory_order_release);
+}
+
+// Round PF3: every glDrawArrays of the program (-Wl,--wrap=glDrawArrays) passes here. SOTC_PF3_FFPLOG=1: the draws made with no
+// program bound (vitaGL's fixed-function path, which copies the client arrays) counted by their caller, printed every 2 000.
+extern "C" void __real_glDrawArrays(GLenum mode, GLint first, GLsizei count);
+#if defined(SOTC_RENDER1_DIAG)
+extern "C" void r1diag_draw(void);
+#endif
+extern "C" void __wrap_glDrawArrays(GLenum mode, GLint first, GLsizei count)
+{
+    static const bool log = [] { const char *e = ps2_diag::env("SOTC_PF3_FFPLOG"); return e && e[0] == '1'; }();
+    if (__builtin_expect(log, 0))
+    {
+        GLint program = 0;
+        glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+        if (program == 0)
+        {
+            struct Site
+            {
+                uintptr_t at;
+                uint64_t calls, vertices;
+            };
+            static Site sites[16];
+            static uint64_t all = 0;
+            const uintptr_t at = reinterpret_cast<uintptr_t>(__builtin_return_address(0));
+            for (Site &s : sites)
+                if (s.at == at || s.at == 0)
+                {
+                    s.at = at;
+                    ++s.calls;
+                    s.vertices += static_cast<uint64_t>(count);
+                    break;
+                }
+            if (++all % 2000u == 0u)
+            {
+                std::fprintf(stderr, "[pf3ffp] %llu draws with no program:", (unsigned long long)all);
+                for (const Site &s : sites)
+                    if (s.at)
+                        std::fprintf(stderr, " %08x x%llu (%llu vertices)", (unsigned)s.at, (unsigned long long)s.calls, (unsigned long long)s.vertices);
+                std::fprintf(stderr, "\n");
+            }
+        }
+    }
+#if defined(SOTC_RENDER1_DIAG)
+    r1diag_draw(); // round RENDER1's measuring build: the draw counted in the render thread's segment
+#endif
+    __real_glDrawArrays(mode, first, count);
 }

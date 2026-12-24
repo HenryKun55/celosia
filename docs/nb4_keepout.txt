@@ -1,0 +1,20 @@
+# nb4_keepout.txt (round NB4, read by tools/nb_reapply.py): functions never converted to natives, each with the evidence. Not generated.
+# address  name            why
+0134db68   setFadeParam    converted (builds n3, n4), the opening's mask scene (newplay, t=220-250 s) is drawn unlit in 3 of 3 runs; left out
+#                          (bisect x1-x8: every build without this native draws it lit, 8 of 8). The mechanism is not found: its native
+#                          stores the same fields; it differs in its result registers (v0 / f0 not set) and in a plain add where the base
+#                          had the PS2 FPU add. docs/decomp_nb4.md section 2. Round NB5: converted again in a test build (v2), the mask was
+#                          drawn shaded as without it in 2 of 2 runs (host load 31-35); not enough against NB4's 3 of 3, still left out
+#                          (docs/decomp_nb5.md section 3).
+#                          Round MK1 (docs/mk1_mask.md): every build of NB4 and NB5 also had the scratchpad bug that turned the mask grey
+#                          (GetImpactWorstWorkLightClass and nine more light-manager natives reading main RAM for the scratchpad). With the
+#                          tool fixed, build f2 (5551b492's tools + this function converted) drew the mask white, as m5a, in 3 of 3 runs. Kept
+#                          out here because f2 was only checked on the mask scene; the next round may drop this line after a full validation.
+0137d060   SCRSetLWSGeometryWithZY  round NB8 (docs/decomp_nb8.md section 2): a VU0 native since NB6 (its VU0 state its own); the unit test's
+#                          synthetic call 2 stores another word at address 0 (generated 015ecf6e, native 7efff9b6) through a garbage layout
+#                          pointer (NB7 saw it too); no recorded call; the cause was not found, so it stays lifted from NB8 on
+0137f850   gamecore_sub_0137F850  round NB8: a new VU0 native under the register-file rule; synthetic call 1 returns f0 4x the recompiled
+#                          body's (3f18773c against 4018773c), a value its callers read; no recorded call; not traced, so it stays lifted
+013e5880   gamecore_sub_013E5880  round NB8: a VU0 native since NB6; synthetic call 1 stores -0 where the recompiled body stores -FLT_MAX (a
+#                          divide whose divisor is 0 under the PS2-rule FPU arithmetic and not quite 0 in plain float; NB7 saw it too); no
+#                          recorded call; kept lifted from NB8 on

@@ -1,0 +1,676 @@
+# n5_audit.txt: every function table slot that holds host code, read (round NB1, docs/decomp_nb1.md): can it park the running EE thread or hand the CPU to another one?
+# The holder's code with everything it calls was read in the linked program (tools/n5_hosts.py -> docs/n5_hosts.txt: the paths to a switch); the ones with a path are not
+# listed here (they block). What is listed was then read by kind: verdict and reason per slot. tools/n5_blocking.py takes a slot as blocking when it is not listed, when
+# it holds something else than this line says, or when the line says BLOCK.
+# address verdict holder [calls=guest callees besides the MIPS's] [pure | leaf] # reason
+#   pure: host code on memory and the argument registers only: a native may call it on registers of its own    leaf: no guest callees, but it uses kernel state
+001000d0 NOWAIT decomp_reloc::resolveRelocation pure # native: memory and registers only (no guest call, no scheduler)
+00100bf8 NOWAIT LoaderSysJumpRecoverPointNoStateSetting_0x100bf8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00100c80 NOWAIT LoaderSysJumpRecoverPoint_0x100c80 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00101518 NOWAIT decomp_reloc::relocateOnlineSw # native (decomp_reloc.cpp): its guest callees are those of the MIPS it replaces
+001016e8 NOWAIT decomp_reloc::relocateCodeSw # native (decomp_reloc.cpp): its guest callees are those of the MIPS it replaces
+00106bd0 NOWAIT ResetEE_0x106bd0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106be0 NOWAIT SetGsCrt_0x106be0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106cc0 NOWAIT AddIntcHandler_0x106cc0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106cd0 NOWAIT AddIntcHandler2_0x106cd0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106ce0 NOWAIT RemoveIntcHandler_0x106ce0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106cf0 NOWAIT AddDmacHandler_0x106cf0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106d00 NOWAIT AddDmacHandler2_0x106d00 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106d10 NOWAIT RemoveDmacHandler_0x106d10 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106d60 NOWAIT SetAlarm_0x106d60 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106d70 NOWAIT ReleaseAlarm_0x106d70 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106dc0 NOWAIT iSetAlarm_0x106dc0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106dd0 NOWAIT iReleaseAlarm_0x106dd0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106de0 NOWAIT CreateThread_0x106de0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106df0 NOWAIT DeleteThread_0x106df0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106e30 NOWAIT TerminateThread_0x106e30 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106ed0 NOWAIT decomp_sema::getThreadIdNative leaf # decomp_sema.cpp, read: the kernel object's fast path or the syscall, neither switches
+00106ee0 NOWAIT ReferThreadStatus_0x106ee0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106ef0 NOWAIT iReferThreadStatus_0x106ef0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106f30 NOWAIT CancelWakeupThread_0x106f30 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106f40 NOWAIT iCancelWakeupThread_0x106f40 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106fc0 NOWAIT EndOfHeap_0x106fc0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00106fe0 NOWAIT CreateSema_0x106fe0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107000 BLOCK decomp_sema::signalSema # SignalSema: a woken higher-priority thread runs at once (CO1 decides that rule)
+00107030 NOWAIT decomp_sema::pollSemaNative leaf # decomp_sema.cpp, read: the kernel object's fast path or the syscall, neither switches
+00107040 NOWAIT iPollSema_0x107040 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107050 NOWAIT ReferSemaStatus_0x107050 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107060 NOWAIT iReferSemaStatus_0x107060 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107080 NOWAIT SetOsdConfigParam_0x107080 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107090 NOWAIT GetOsdConfigParam_0x107090 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107230 NOWAIT EnableCache_0x107230 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107240 NOWAIT DisableCache_0x107240 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107260 NOWAIT FlushCache_0x107260 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107290 NOWAIT iFlushCache_0x107290 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+001072b0 NOWAIT sceSifStopDma_0x1072b0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001072e0 NOWAIT SetOsdConfigParam2_0x1072e0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+001072f0 NOWAIT GetOsdConfigParam2_0x1072f0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107300 NOWAIT GsGetIMR_0x107300 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107310 NOWAIT iGsGetIMR_0x107310 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107320 NOWAIT GsPutIMR_0x107320 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107330 NOWAIT iGsPutIMR_0x107330 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107350 NOWAIT SetVSyncFlag_0x107350 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107380 NOWAIT sceSifDmaStat_0x107380 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001073a0 NOWAIT sceSifSetDma_0x1073a0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+001073b0 NOWAIT isceSifSetDma_0x1073b0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+001073c0 NOWAIT sceSifSetDChain_0x1073c0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001073d0 NOWAIT isceSifSetDChain_0x1073d0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001073e0 NOWAIT sceSifSetReg_0x1073e0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001073f0 NOWAIT sceSifGetReg_0x1073f0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00107410 NOWAIT Deci2Call_0x107410 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107440 NOWAIT GetMemorySize_0x107440 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107470 NOWAIT DisableIntc_0x107470 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+001074d8 NOWAIT EnableIntc_0x1074d8 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107540 NOWAIT DisableDmac_0x107540 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+001075a8 NOWAIT EnableDmac_0x1075a8 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107610 NOWAIT iEnableIntc_0x107610 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107630 NOWAIT iDisableIntc_0x107630 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107650 NOWAIT iEnableDmac_0x107650 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107670 NOWAIT iDisableDmac_0x107670 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00107768 NOWAIT InitThread_0x107768 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00108ef8 NOWAIT scePrintf_0x108ef8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00108ff8 NOWAIT sceSifInitRpc_0x108ff8 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00109198 NOWAIT sceSifExitRpc_0x109198 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001094d8 NOWAIT sceSifGetOtherData_0x1094d8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001097a0 NOWAIT sceSifBindRpc_0x1097a0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00109980 BLOCK sceSifCallRpc_0x109980 # the IOP call signals a semaphore when it is done: in doubt, CO1 decides
+00109b80 NOWAIT sceSifCheckStatRpc_0x109b80 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00109bc0 NOWAIT sceSifSetRpcQueue_0x109bc0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00109c58 NOWAIT sceSifRegisterRpc_0x109c58 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00109d28 NOWAIT sceSifRemoveRpc_0x109d28 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00109dc0 NOWAIT sceSifRemoveRpcQueue_0x109dc0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00109e50 NOWAIT sceSifGetNextRequest_0x109e50 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00109ea8 NOWAIT sceSifExecRequest_0x109ea8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010a070 NOWAIT sceSifRpcLoop_0x10a070 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010a0b0 NOWAIT sub_0010A0B0_0x10a0b0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+0010a8c0 NOWAIT sceFsInit_0x10a8c0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010ab58 NOWAIT sceFsReset_0x10ab58 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010adc0 NOWAIT sceOpen_0x10adc0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+0010b050 NOWAIT sceClose_0x10b050 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010b1c8 NOWAIT sceLseek_0x10b1c8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010b408 NOWAIT sceRead_0x10b408 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+0010b678 NOWAIT sceWrite_0x10b678 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010b938 NOWAIT sceIoctl_0x10b938 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+0010c058 NOWAIT sceRemove_0x10c058 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+0010c078 NOWAIT sceMkdir_0x10c078 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+0010c230 NOWAIT sceRmdir_0x10c230 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+0010c9a8 NOWAIT sceGetstat_0x10c9a8 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+0010dce8 NOWAIT sceSifInitIopHeap_0x10dce8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010dd70 NOWAIT sceSifAllocIopHeap_0x10dd70 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010dde0 NOWAIT sceSifAllocSysMemory_0x10dde0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010de60 NOWAIT sceSifFreeSysMemory_0x10de60 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010ded8 NOWAIT sceSifFreeIopHeap_0x10ded8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010def8 NOWAIT sceSifLoadIopHeap_0x10def8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010e3c8 NOWAIT sceSifLoadFileReset_0x10e3c8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010e400 NOWAIT sub_0010E400_0x10e400 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+0010e9d0 NOWAIT sceSifLoadModuleBuffer_0x10e9d0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+0010ea10 NOWAIT sub_0010EA10_0x10ea10 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+0010ec38 NOWAIT sceSifLoadModule_0x10ec38 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+0010ec78 NOWAIT sub_0010EC78_0x10ec78 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+0010ed80 NOWAIT sceSifLoadElfPart_0x10ed80 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+0010eda0 NOWAIT sceSifLoadElf_0x10eda0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+0010edc8 NOWAIT sceSifGetIopAddr_0x10edc8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010eeb8 NOWAIT sceSifSetIopAddr_0x10eeb8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010ef98 NOWAIT sceSifResetIop_0x10ef98 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010f0f0 NOWAIT sceSifIsAliveIop_0x10f0f0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010f118 NOWAIT sceSifSyncIop_0x10f118 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010f168 NOWAIT sceSifRebootIop_0x10f168 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0010f550 NOWAIT InitTLB_0x10f550 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+001102b8 NOWAIT InitAlarm_0x1102b8 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00110670 NOWAIT anon::sysnative::startTimerSystemTime leaf # sotc_overrides.cpp sysnative, read: timers / DMA state on the host, no wait, no guest call
+001109d0 NOWAIT anon::sysnative::timerInterrupt leaf # sotc_overrides.cpp sysnative, read: timers / DMA state on the host, no wait, no guest call
+00110c78 NOWAIT anon::sysnative::timerSystemTime leaf # sotc_overrides.cpp sysnative, read: timers / DMA state on the host, no wait, no guest call
+00110cc8 NOWAIT anon::sysnative::timerSystemTime leaf # sotc_overrides.cpp sysnative, read: timers / DMA state on the host, no wait, no guest call
+00111d50 NOWAIT sceResetttyinit_0x111d50 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00111e98 NOWAIT write_0x111e98 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00111f18 NOWAIT read_0x111f18 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00111f90 NOWAIT open_0x111f90 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00111fb8 NOWAIT close_0x111fb8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00111fc8 NOWAIT lseek_0x111fc8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112088 NOWAIT fstat_0x112088 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001120a0 NOWAIT getpid_0x1120a0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001120d0 NOWAIT stat_0x1120d0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112120 NOWAIT sceDeci2Open_0x112120 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112168 NOWAIT sceDeci2Close_0x112168 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112190 NOWAIT sceDeci2ReqSend_0x112190 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001121c0 NOWAIT sceDeci2Poll_0x1121c0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112240 NOWAIT sceDeci2ExRecv_0x112240 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112278 NOWAIT sceDeci2ExSend_0x112278 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001122b0 NOWAIT sceDeci2ExReqSend_0x1122b0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001122e0 NOWAIT sceDeci2ExLock_0x1122e0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112308 NOWAIT sceDeci2ExUnLock_0x112308 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112598 NOWAIT sceTtyWrite_0x112598 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112710 NOWAIT sceTtyRead_0x112710 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001127e0 NOWAIT sceTtyInit_0x1127e0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001128d0 NOWAIT sceSifGetSreg_0x1128d0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001128e8 NOWAIT sceSifSetSreg_0x1128e8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112908 NOWAIT sceSifGetDataTable_0x112908 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112918 NOWAIT sceSifInitCmd_0x112918 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112b98 NOWAIT sceSifExitCmd_0x112b98 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112bd0 NOWAIT sceSifSetCmdBuffer_0x112bd0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112be8 NOWAIT sceSifSetSysCmdBuffer_0x112be8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112c00 NOWAIT sceSifAddCmdHandler_0x112c00 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112c78 NOWAIT sceSifRemoveCmdHandler_0x112c78 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00112cc8 NOWAIT sub_00112CC8_0x112cc8 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00112e00 NOWAIT sceSifSendCmd_0x112e00 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00112fc8 NOWAIT sceSifWriteBackDCache_0x112fc8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00113078 NOWAIT sceVif1PkInit_0x113078 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00113088 NOWAIT sceVif1PkReset_0x113088 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00113098 NOWAIT sceVif1PkTerminate_0x113098 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001130f0 NOWAIT sceVif1PkCnt_0x1130f0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00113148 NOWAIT sceVif1PkEnd_0x113148 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001131a0 NOWAIT sceVif1PkOpenDirectCode_0x1131a0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001131f8 NOWAIT sceVif1PkCloseDirectCode_0x1131f8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00113228 NOWAIT sceVif1PkOpenGifTag_0x113228 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00113240 NOWAIT sceVif1PkCloseGifTag_0x113240 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001132e8 NOWAIT sceVif1PkAlign_0x1132e8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00113390 NOWAIT sceGsResetGraph_0x113390 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00113520 NOWAIT sceGsGetGParam_0x113520 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00113530 NOWAIT sceGsResetPath_0x113530 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00113598 NOWAIT sceGsSetDefDrawEnv_0x113598 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00113780 NOWAIT sceGsPutDrawEnv_0x113780 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00113868 NOWAIT sceGsSetDefDBuff_0x113868 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00113b00 NOWAIT sceGsSwapDBuff_0x113b00 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00113bf8 NOWAIT sceGsSyncPath_0x113bf8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001141b8 NOWAIT sceGsSetDefDispEnv_0x1141b8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00114530 NOWAIT sceGsPutDispEnv_0x114530 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+001145f0 NOWAIT sceGszbufaddr_0x1145f0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001146b8 NOWAIT sceGsSetDefClear_0x1146b8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001148e0 NOWAIT sub_001148E0_0x1148e0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00114918 NOWAIT sceDmaGetChan_0x114918 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00114940 NOWAIT sceDmaReset_0x114940 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00114a20 NOWAIT sceDmaPutEnv_0x114a20 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00114bf8 NOWAIT sceDmaGetEnv_0x114bf8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00114c30 NOWAIT sceDmaPutStallAddr_0x114c30 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00114c48 NOWAIT sceDmaSend_0x114c48 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00114cb0 NOWAIT sceDmaSendN_0x114cb0 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00114d28 NOWAIT sceDmaSendI_0x114d28 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+00114da0 NOWAIT sceDmaRecv_0x114da0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00114de8 NOWAIT sceDmaRecvN_0x114de8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00114e68 NOWAIT sceDmaRecvI_0x114e68 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00114ee8 NOWAIT sceDmaSync_0x114ee8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00114f20 NOWAIT sceDmaWatch_0x114f20 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00114f58 NOWAIT sceDmaPause_0x114f58 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00114ff0 NOWAIT sceDmaRestart_0x114ff0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00115008 NOWAIT scePad2Init_0x115008 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00115048 NOWAIT scePad2End_0x115048 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001150b0 NOWAIT scePad2CreateSocket_0x1150b0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001151b8 NOWAIT scePad2DeleteSocket_0x1151b8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00115210 NOWAIT scePad2Read_0x115210 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001152e8 NOWAIT scePad2GetButtonProfile_0x1152e8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001153b8 NOWAIT scePad2GetState_0x1153b8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00116c80 NOWAIT sceCdCallback_0x116c80 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00116e58 NOWAIT sceCdInitEeCB_0x116e58 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00117588 NOWAIT sceCdSearchFile_0x117588 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00117700 NOWAIT sceCdNcmdDiskReady_0x117700 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00117838 NOWAIT sceCdSyncS_0x117838 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00117ab0 NOWAIT sceCdInit_0x117ab0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00117fb0 NOWAIT sceCdDiskReady_0x117fb0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00118288 NOWAIT sceCdMmode_0x118288 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0011c7d8 NOWAIT decomp_mcfat::countFree # native (decomp_mcfat.cpp): its guest callees are those of the MIPS it replaces
+00121088 NOWAIT _sceMcCoreInit_0x121088 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00121118 NOWAIT _sceMcCoreEnd_0x121118 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00121190 NOWAIT _sceMcCoreSetWriteBackHole_0x121190 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001211b8 NOWAIT _sceMcCoreSetCardSpec_0x1211b8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001211f8 NOWAIT _sceMcCoreGetCardSpec_0x1211f8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001213d0 NOWAIT _sceMcCoreCheckNewCard_0x1213d0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001214d0 NOWAIT _sceMcCoreClearNewCardFlag_0x1214d0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001215a8 NOWAIT _sceMcCoreAuthentication_0x1215a8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00121698 NOWAIT _sceMcCoreWriteBack_0x121698 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001217d0 NOWAIT _sceMcCoreReadClock_0x1217d0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001218d8 NOWAIT _sceMcCoreReadPage2_0x1218d8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00121a70 NOWAIT _sceMcCoreReadPage_0x121a70 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00121a90 NOWAIT _sceMcCoreWritePage_0x121a90 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00121c20 NOWAIT _sceMcCoreWriteSameData_0x121c20 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00121d58 NOWAIT _sceMcCoreBlockErase_0x121d58 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00121e88 NOWAIT _sceMcCoreGetConnection_0x121e88 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00121ef8 NOWAIT _sceMcCoreCreateSocket_0x121ef8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00122018 NOWAIT _sceMcCoreCheckSocket_0x122018 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00122048 NOWAIT _sceMcCoreDeleteSocket_0x122048 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001220b0 NOWAIT _sceMcCoreChangeSocketTypeDbc2Mc_0x1220b0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001220f8 NOWAIT _sceMcCoreChangeSocketTypeMc2Dbc_0x1220f8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00123380 NOWAIT ps2___divdi3_0x123380 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00124b90 NOWAIT anon::floatdisf pure # native: memory and registers only (no guest call, no scheduler)
+00125040 NOWAIT anon::fptodp pure # native: memory and registers only (no guest call, no scheduler)
+001252e0 NOWAIT anon::dpadd pure # native: memory and registers only (no guest call, no scheduler)
+00125338 NOWAIT anon::dpsub pure # native: memory and registers only (no guest call, no scheduler)
+001253a0 NOWAIT anon::dpmul pure # native: memory and registers only (no guest call, no scheduler)
+00125628 NOWAIT anon::dpdiv pure # native: memory and registers only (no guest call, no scheduler)
+00125768 NOWAIT anon::dpcmp pure # native: memory and registers only (no guest call, no scheduler)
+001257b8 NOWAIT anon::litodp pure # native: memory and registers only (no guest call, no scheduler)
+001258a0 NOWAIT anon::dptofp pure # native: memory and registers only (no guest call, no scheduler)
+00127538 NOWAIT memalign_0x127538 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001275a0 NOWAIT _memalign_r_0x1275a0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00127768 NOWAIT malloc_0x127768 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001277c0 NOWAIT free_0x1277c0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00127808 NOWAIT sub_00127808_0x127808 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00127a60 NOWAIT _malloc_r_0x127a60 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00128188 NOWAIT memcmp_0x128188 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0012821c NOWAIT memcpy_0x12821c pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001282cc NOWAIT memmove_0x1282cc pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001283d0 NOWAIT memset_0x1283d0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00128490 NOWAIT ps2___malloc_lock_0x128490 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00128510 NOWAIT ps2___malloc_unlock_0x128510 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00128560 NOWAIT _printf_r_0x128560 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001285c0 NOWAIT printf_0x1285c0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00128a70 NOWAIT sprintf_0x128a70 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00128bb0 NOWAIT strcat_0x128bb0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00128cdc NOWAIT strchr_0x128cdc pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00128e6c NOWAIT decomp_leaves::strCmp leaf # native (decomp_leaves.cpp) over a runtime stub, its only other path
+00128fb0 NOWAIT strcpy_0x128fb0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001290c4 NOWAIT strlen_0x1290c4 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00129200 NOWAIT strncmp_0x129200 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001293b8 NOWAIT strncpy_0x1293b8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00129578 NOWAIT strrchr_0x129578 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00129930 NOWAIT vfprintf_0x129930 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0012c048 NOWAIT vsprintf_0x12c048 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0012d6d8 NOWAIT fflush_0x12d6d8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0012da90 NOWAIT fread_0x12da90 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0012dbb0 NOWAIT _free_r_0x12dbb0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0012dea8 NOWAIT _malloc_trim_r_0x12dea8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0012e6d0 NOWAIT _mbtowc_r_0x12e6d0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0012e704 NOWAIT memchr_0x12e704 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00131048 NOWAIT _calloc_r_0x131048 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00131278 NOWAIT _realloc_r_0x131278 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00131818 NOWAIT _sceSDC_0x131818 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00131958 NOWAIT _sceIDC_0x131958 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+00131b10 NOWAIT anon::dptoli pure # native: memory and registers only (no guest call, no scheduler)
+001ad460 NOWAIT anon::sysnative::initIntrSystem # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+001ad510 NOWAIT anon::sysnative::getTCount leaf # sotc_overrides.cpp sysnative, read: timers / DMA state on the host, no wait, no guest call
+001ad528 NOWAIT anon::sysnative::getTCountExtension leaf # sotc_overrides.cpp sysnative, read: timers / DMA state on the host, no wait, no guest call
+001ad628 NOWAIT anon::sysnative::resetCpuRapCounter leaf # sotc_overrides.cpp sysnative, read: timers / DMA state on the host, no wait, no guest call
+001ad658 NOWAIT anon::sysnative::getCpuRapCount leaf # sotc_overrides.cpp sysnative, read: timers / DMA state on the host, no wait, no guest call
+001ad850 NOWAIT anon::sysnative::tcountOverflow leaf # sotc_overrides.cpp sysnative, read: timers / DMA state on the host, no wait, no guest call
+001ad958 NOWAIT anon::sysnative::copyViaSpr leaf # sotc_overrides.cpp sysnative, read: timers / DMA state on the host, no wait, no guest call
+001adbc0 NOWAIT decomp_heap120::insertSw pure # native: memory and registers only (no guest call, no scheduler)
+001addc0 NOWAIT decomp_heap120::allocSw pure # native: memory and registers only (no guest call, no scheduler)
+001afeb0 NOWAIT decomp_gctick::tick calls=001c81b0 # native (decomp_gctick.cpp): its guest callees are those of the MIPS it replaces; plus the ones its file names
+001b00f0 NOWAIT anon::heapHook<1> # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+001b0328 NOWAIT anon::heapHook<2> # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+001b2a18 NOWAIT anon::sysnative::memToSpr leaf # sotc_overrides.cpp sysnative, read: timers / DMA state on the host, no wait, no guest call
+001b2a80 NOWAIT anon::sysnative::sprToMem leaf # sotc_overrides.cpp sysnative, read: timers / DMA state on the host, no wait, no guest call
+001b3410 NOWAIT iosJumpRecoverPoint_0x1b3410 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001b4760 NOWAIT decomp_sym120::resolveImportsSw pure # native: memory and registers only (no guest call, no scheduler)
+001b5f28 NOWAIT decomp_sym120::searchSymbolFn pure # native: memory and registers only (no guest call, no scheduler)
+001b9148 NOWAIT decomp_copymatrix::copyMatrixSw pure # native: memory and registers only (no guest call, no scheduler)
+001b9c88 NOWAIT decomp_copymatrix::scaleMatrixVSw # native (decomp_math.cpp): its guest callees are those of the MIPS it replaces
+001ba4d0 NOWAIT decomp_quat::diffQuatSw pure # native: memory and registers only (no guest call, no scheduler)
+001ba880 NOWAIT decomp_quat::eulerYXZSw # native (decomp_quat.cpp): its guest callees are those of the MIPS it replaces
+001bbda8 NOWAIT decomp_quat::axisRotateSw pure # native: memory and registers only (no guest call, no scheduler)
+001bbe60 NOWAIT decomp_light::getInverseMatrixFromQuaternionPosSw pure # native: memory and registers only (no guest call, no scheduler)
+001bc2d0 NOWAIT decomp_hot48c::copyQuatsSw # native (decomp_hot48c.cpp): its guest callees are those of the MIPS it replaces
+001bc308 NOWAIT decomp_quat::axisDirZYSw pure # native: memory and registers only (no guest call, no scheduler)
+001bc4b0 NOWAIT decomp_quat::axisDirZYExactSw # native (decomp_quat.cpp): its guest callees are those of the MIPS it replaces
+001bcb10 NOWAIT decomp_hot44b::eulerYXZSw # native (decomp_hot44b.cpp): its guest callees are those of the MIPS it replaces
+001bddb0 NOWAIT decomp_math::sinCosSw # native (decomp_math.cpp): its guest callees are those of the MIPS it replaces
+001bdf00 NOWAIT decomp_math::sinOrCosSw<false> pure # native: memory and registers only (no guest call, no scheduler)
+001be020 NOWAIT decomp_math::sinOrCosSw<true> pure # native: memory and registers only (no guest call, no scheduler)
+001be388 NOWAIT decomp_libm::acosExactSw # native (decomp_math.cpp): its guest callees are those of the MIPS it replaces
+001be458 NOWAIT decomp_quat::atan2ExactSw pure # native: memory and registers only (no guest call, no scheduler)
+001be700 NOWAIT decomp_leaves::ftoi4 # native (decomp_leaves.cpp): its guest callees are those of the MIPS it replaces
+001be7e8 NOWAIT decomp_r139::getRandomSw pure # native: memory and registers only (no guest call, no scheduler)
+001be898 NOWAIT decomp_quat::absVector pure # native: memory and registers only (no guest call, no scheduler)
+001be8f0 NOWAIT decomp_quat::upVector pure # native: memory and registers only (no guest call, no scheduler)
+001bf590 NOWAIT decomp_isys48::dlResetSw # native (decomp_isys48.cpp): its guest callees are those of the MIPS it replaces
+001bf8c0 NOWAIT sotc_native::popLayerHook # native (decomp_leaves.cpp): its guest callees are those of the MIPS it replaces
+001bfe88 NOWAIT decomp_dl::chainTailSw # native (decomp_dl.cpp): its guest callees are those of the MIPS it replaces
+001c00c8 NOWAIT decomp_isys::lockObjSw # native (decomp_isys.cpp): its guest callees are those of the MIPS it replaces
+001c0198 NOWAIT decomp_dl::getLayer pure # native: memory and registers only (no guest call, no scheduler)
+001c0210 NOWAIT sotc_native::pushLayerHook # native (decomp_leaves.cpp): its guest callees are those of the MIPS it replaces
+001c19c0 NOWAIT anon::sysnative::copyFrameBuffer # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+001c2570 NOWAIT anon::sysnative::dmaSendPath1 # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+001c2a78 NOWAIT anon::sysnative::checkDrawFinish leaf # sotc_overrides.cpp sysnative, read: timers / DMA state on the host, no wait, no guest call
+001c35e8 NOWAIT anon::sysnative::chkGpDlTransExec leaf # sotc_overrides.cpp sysnative, read: timers / DMA state on the host, no wait, no guest call
+001c3ad0 NOWAIT decomp_hot48b::gsRegEndSw # native (decomp_hot48b.cpp): its guest callees are those of the MIPS it replaces
+001c5110 NOWAIT decomp_leaves::sprite # native (decomp_leaves.cpp): its guest callees are those of the MIPS it replaces
+001c5548 NOWAIT sotc_native::spriteTexFastHook # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+001c5b00 NOWAIT sotc_native::gsRegHook # native (decomp_hot44g.cpp): its guest callees are those of the MIPS it replaces
+001c5e60 NOWAIT decomp_isys48::deleteObjManager # native (decomp_isys48.cpp): its guest callees are those of the MIPS it replaces
+001c6180 NOWAIT decomp_isys::insert pure # native: memory and registers only (no guest call, no scheduler)
+001c6408 NOWAIT decomp_isys::remove pure # native: memory and registers only (no guest call, no scheduler)
+001c6550 NOWAIT decomp_isys::addGroupSw # native (decomp_isys.cpp): its guest callees are those of the MIPS it replaces
+001c6db8 NOWAIT decomp_isys48::deleteGroupAllObjSw # native (decomp_isys48.cpp): its guest callees are those of the MIPS it replaces
+001c7110 NOWAIT decomp_isys::forFirstSw # native (decomp_isys.cpp): its guest callees are those of the MIPS it replaces
+001c7260 NOWAIT decomp_isys48::groupForFirstForce # native (decomp_isys48.cpp): its guest callees are those of the MIPS it replaces
+001c7548 NOWAIT decomp_isys48::requestDeleteObj # native (decomp_isys48.cpp): its guest callees are those of the MIPS it replaces
+001c7668 NOWAIT decomp_isys::addGroupNoWait # native (decomp_isys.cpp): its guest callees are those of the MIPS it replaces
+001c76a8 NOWAIT decomp_isys48::objDeleteUnLockSw # native (decomp_isys48.cpp): its guest callees are those of the MIPS it replaces
+001c76d0 NOWAIT decomp_group::groupForNextSw pure # native: memory and registers only (no guest call, no scheduler)
+001c7758 NOWAIT decomp_group::groupForNextForceSw pure # native: memory and registers only (no guest call, no scheduler)
+001c77b8 NOWAIT decomp_isys::forExitSw # native (decomp_isys.cpp): its guest callees are those of the MIPS it replaces
+001c79e0 NOWAIT decomp_isys48::groupSrhNext # native (decomp_isys48.cpp): its guest callees are those of the MIPS it replaces
+001c7a18 BLOCK decomp_isys48::objWaitSema # a unchecked native: it unwinds or waits by design
+001c7a90 BLOCK decomp_isys48::objSignalSema # a unchecked native: it unwinds or waits by design
+001c8078 BLOCK anon::gpReleaseFrameHook # releases the game thread (a wake-up that may switch)
+001c82d8 NOWAIT decomp_isys48::discardLetterAllSw # native (decomp_isys48.cpp): its guest callees are those of the MIPS it replaces
+001c8888 NOWAIT decomp_isys48::discardAllLetterInPost # native (decomp_isys48.cpp): its guest callees are those of the MIPS it replaces
+001c8900 NOWAIT decomp_isys48::openPostSw # native (decomp_isys48.cpp): its guest callees are those of the MIPS it replaces
+001c8938 NOWAIT decomp_isys48::closePostSw # native (decomp_isys48.cpp): its guest callees are those of the MIPS it replaces
+001c9a40 BLOCK decomp_subthread::wake # a switch_function native: it unwinds or waits by design
+001ca1b0 NOWAIT decomp_scriptvm3::thisSubThreadSw pure # native: memory and registers only (no guest call, no scheduler)
+001cbdb8 NOWAIT decomp_sym120::makeHashSw pure # native: memory and registers only (no guest call, no scheduler)
+001cbe70 NOWAIT decomp_sym120::searchKey pure # native: memory and registers only (no guest call, no scheduler)
+001d2010 BLOCK sound_n2::sg2RemoteSend # before the sound driver is up it runs the game's own send, which waits
+001d21e8 BLOCK sound_n2::sg2RemoteTickProc # the sound tick sends with sceSifCallRpc
+001d7498 NOWAIT sound_n2::sg2SlotTickProc # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+001dd190 NOWAIT decomp_time::mktime # native (decomp_time.cpp): its guest callees are those of the MIPS it replaces
+001dd428 NOWAIT strstr_0x1dd428 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001dd538 NOWAIT decomp_quat::atanf pure # native: memory and registers only (no guest call, no scheduler)
+001dd9b0 NOWAIT sqrt_0x1dd9b0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001dd9c8 NOWAIT decomp_libm::acosF<1956296u> # native (decomp_math.cpp): its guest callees are those of the MIPS it replaces
+001dd9f8 NOWAIT decomp_quat::atan2 pure # native: memory and registers only (no guest call, no scheduler)
+001dda40 NOWAIT decomp_libm::sqrtF<1956416u> pure # native: memory and registers only (no guest call, no scheduler)
+001ddd78 NOWAIT decomp_libm::acosF<1957240u> # native (decomp_math.cpp): its guest callees are those of the MIPS it replaces
+001de1a0 NOWAIT decomp_hot43b::asinF # native (decomp_hot43b.cpp): its guest callees are those of the MIPS it replaces
+001de540 NOWAIT decomp_quat::atan2 pure # native: memory and registers only (no guest call, no scheduler)
+001df0d0 NOWAIT ps2___ieee754_rem_pio2f_0x1df0d0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001df480 NOWAIT decomp_libm::sqrtF<1963136u> pure # native: memory and registers only (no guest call, no scheduler)
+001df550 NOWAIT ps2___kernel_cosf_0x1df550 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001dff08 NOWAIT ps2___kernel_sinf_0x1dff08 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001e0010 NOWAIT decomp_leaves::floorSw pure # native: memory and registers only (no guest call, no scheduler)
+001e01f0 NOWAIT sceGsSetDefLoadImage_0x1e01f0 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001e03d8 NOWAIT sceGsExecLoadImage_0x1e03d8 leaf # kernel / device bookkeeping: no switch of its own; an interrupt it raises is queued for the next checkpoint (EeScheduler::dispatchIrq)
+001e05f8 NOWAIT sceCdRead_0x1e05f8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001e07d8 NOWAIT sceCdReadIOPm_0x1e07d8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001e0930 NOWAIT sceCdGetError_0x1e0930 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001e09c8 NOWAIT sceCdStatus_0x1e09c8 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+001e0a80 NOWAIT sceCdReadClock_0x1e0a80 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+01082ff0 NOWAIT decomp_hot48c::spring3DSw # native (decomp_hot48c.cpp): its guest callees are those of the MIPS it replaces
+01084450 NOWAIT decomp_hot47j::interpValueSw # native (decomp_hot47j.cpp): its guest callees are those of the MIPS it replaces
+01085e40 NOWAIT decomp_hot48b::bossDeathEffectEnd # native (decomp_hot48b.cpp): its guest callees are those of the MIPS it replaces
+0108a780 NOWAIT sotc_native::screenBlurHook # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+0108d060 NOWAIT sotc_native::glEndHook # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+0108d730 NOWAIT decomp_walk::glVertexKickSw # native (decomp_walk.cpp): its guest callees are those of the MIPS it replaces
+0108ebc0 NOWAIT decomp_walk::glVertex3fvEntry # native (decomp_walk.cpp): its guest callees are those of the MIPS it replaces
+0108f518 NOWAIT sotc_native::getCameraContextHook # native (decomp_leaves.cpp): its guest callees are those of the MIPS it replaces
+0108fbe8 NOWAIT decomp_hot48b::graphFrameInit # native (decomp_hot48b.cpp): its guest callees are those of the MIPS it replaces
+01091e30 NOWAIT decomp_ambient::getAmbientColorCSw # native (decomp_ambient.cpp): its guest callees are those of the MIPS it replaces
+01097118 NOWAIT sotc_native::modelDispHook # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+01098840 NOWAIT decomp_walk::modelClipSolid # native (decomp_walk.cpp): its guest callees are those of the MIPS it replaces
+01099c50 NOWAIT decomp_modelclip::modelClipSw # native (decomp_modelclip.cpp): its guest callees are those of the MIPS it replaces
+01099e00 NOWAIT sotc_native::ptclMatHook # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+01099f38 NOWAIT sotc_native::ptclVtxHook # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+0109a280 NOWAIT sotc_native::ptclEnvHook # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+0109ab80 NOWAIT sotc_native::meshDispHook # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+0109ad58 NOWAIT decomp_hot43g::reflectionBegin # native (decomp_hot43g.cpp): its guest callees are those of the MIPS it replaces
+0109e0e8 NOWAIT sotc_native::shadowDispHook # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+0109e2a0 NOWAIT decomp_hot48a::bloomDisplay # native (decomp_hot48a.cpp): its guest callees are those of the MIPS it replaces
+010a54f0 NOWAIT decomp_textrans::resolve # native (decomp_textrans.cpp): its guest callees are those of the MIPS it replaces
+010a9ea8 NOWAIT decomp_texanim::texAnim # native (decomp_texanim.cpp): its guest callees are those of the MIPS it replaces
+010aad48 NOWAIT sotc_native::texTransRequestHook pure # native: memory and registers only (no guest call, no scheduler)
+010ab2a0 NOWAIT decomp_texframe::texReset # native (decomp_texframe.cpp): its guest callees are those of the MIPS it replaces
+010ab3a8 NOWAIT decomp_texsearch::texSearchMopByNameSw pure # native: memory and registers only (no guest call, no scheduler)
+010ab618 NOWAIT decomp_texreset::resetSw pure # native: memory and registers only (no guest call, no scheduler)
+010ab6d0 NOWAIT decomp_hot47g::placeSw # native (decomp_hot47g.cpp): its guest callees are those of the MIPS it replaces
+010ab848 NOWAIT decomp_hot47g::allocSw # native (decomp_hot47g.cpp): its guest callees are those of the MIPS it replaces
+010ab9a0 NOWAIT decomp_hot47g::freeSw # native (decomp_hot47g.cpp): its guest callees are those of the MIPS it replaces
+010ac0a8 NOWAIT sotc_native::zFogHook # hook, read: notes for the renderer or host state (a frame sync only marks threads ready), then the function it replaced (the MIPS decides)
+010ac4a0 NOWAIT decomp_hot44d::nodeQuatPosSw # native (decomp_hot44d.cpp): its guest callees are those of the MIPS it replaces
+010ac6c8 NOWAIT decomp_curve::curveEvalSw # native (decomp_curve.cpp): its guest callees are those of the MIPS it replaces
+010ad048 NOWAIT cam126::rootKeySw pure # native: memory and registers only (no guest call, no scheduler)
+010ad1b0 NOWAIT decomp_motionframe::floatFrameSw # native (decomp_motionframe.cpp): its guest callees are those of the MIPS it replaces
+010ade08 NOWAIT decomp_hot46h::keyVec3Sw # native (decomp_hot46h.cpp): its guest callees are those of the MIPS it replaces
+010ae128 NOWAIT decomp_hot46h::optionNodeSampleSw # native (decomp_hot46h.cpp): its guest callees are those of the MIPS it replaces
+010aeaf8 NOWAIT decomp_hot46h::posKeyLerpSw # native (decomp_hot46h.cpp): its guest callees are those of the MIPS it replaces
+010af070 NOWAIT decomp_hot46h::objectAnimSampleSw # native (decomp_hot46h.cpp): its guest callees are those of the MIPS it replaces
+010b1458 NOWAIT decomp_hot46i::getObjectAnimationFloatFrame # native (decomp_hot46i.cpp): its guest callees are those of the MIPS it replaces
+010b1d60 NOWAIT decomp_skeleton::motionMatrixSw # native (decomp_skeleton.cpp): its guest callees are those of the MIPS it replaces
+010b28e0 NOWAIT dc1mot::entryBlendLast pure # native: memory and registers only (no guest call, no scheduler)
+010b2a20 NOWAIT decomp_hot46i::directNodeQuatPos # native (decomp_hot46i.cpp): its guest callees are those of the MIPS it replaces
+010b36c8 NOWAIT dc1mot::entryNbOptionNodes pure # native: memory and registers only (no guest call, no scheduler)
+010b3810 NOWAIT dc1mot::entryPhysicalId pure # native: memory and registers only (no guest call, no scheduler)
+010b39b0 NOWAIT dc1mot::entryVersion pure # native: memory and registers only (no guest call, no scheduler)
+010b3e98 NOWAIT dc2::entryIntFrameSw # native (decomp_motionframe.cpp): its guest callees are those of the MIPS it replaces
+010b4098 NOWAIT s13motion::rootIntFrame pure # native: memory and registers only (no guest call, no scheduler)
+010b4478 NOWAIT s11motion::rootFloatFrameSw pure # native: memory and registers only (no guest call, no scheduler)
+010b4fd8 NOWAIT decomp_motionframe::motionFloatFrameSw # native (decomp_motionframe.cpp): its guest callees are those of the MIPS it replaces
+010b63c0 NOWAIT cam126::parentIdSw pure # native: memory and registers only (no guest call, no scheduler)
+010b6428 NOWAIT cam126::motionNodeQPSw # native (decomp_cam126.cpp): its guest callees are those of the MIPS it replaces
+010b67a8 NOWAIT s13motion::rootInfo pure # native: memory and registers only (no guest call, no scheduler)
+010b6e80 NOWAIT dc1mot::entryBasePosSw pure # native: memory and registers only (no guest call, no scheduler)
+010b6f60 NOWAIT dc1mot::entryBaseQuatSw # native (dc1_motion.cpp): its guest callees are those of the MIPS it replaces
+010b7158 NOWAIT decomp_motionframe::limitFrame # native (decomp_motionframe.cpp): its guest callees are those of the MIPS it replaces
+010b7198 NOWAIT decomp_motionframe::wrapFrame # native (decomp_motionframe.cpp): its guest callees are those of the MIPS it replaces
+010b81f8 NOWAIT decomp_curve::motionKeysSw # native (decomp_curve.cpp): its guest callees are those of the MIPS it replaces
+010b8590 NOWAIT decomp_skeleton::skeleton # native (decomp_skeleton.cpp): its guest callees are those of the MIPS it replaces
+010ba7a8 NOWAIT dc2::entryAnimationClass pure # native: memory and registers only (no guest call, no scheduler)
+010bb258 NOWAIT decomp_nodeinterp::calcNodeInterpSw pure # native: memory and registers only (no guest call, no scheduler)
+010bba60 NOWAIT decomp_ikquat::calcNodeQuaternionWithIKSw # native (decomp_ikquat.cpp): its guest callees are those of the MIPS it replaces
+010bc2f8 NOWAIT decomp_hot47a::rootNodesSw # native (decomp_hot47a.cpp): its guest callees are those of the MIPS it replaces
+010bc4f0 NOWAIT dc1mot::entryOptionNodesSw # native (dc1_motion.cpp): its guest callees are those of the MIPS it replaces
+010bc718 NOWAIT decomp_hot47a::childNodesSw # native (decomp_hot47a.cpp): its guest callees are those of the MIPS it replaces
+010bc900 NOWAIT decomp_hot47a::geometryStep # native (decomp_hot47a.cpp): its guest callees are those of the MIPS it replaces
+010bd3f8 NOWAIT decomp_hot47i::optionNodeGeoSw calls=010b63d8,010cf210 # native (decomp_hot47i.cpp): its guest callees are those of the MIPS it replaces; plus the ones its file names
+010bf8f0 NOWAIT decomp_charageo::execCharaGeometry # native (decomp_charageo.cpp): its guest callees are those of the MIPS it replaces
+010c0a70 NOWAIT dc2::entryCharacterClassSw pure # native: memory and registers only (no guest call, no scheduler)
+010c10e0 NOWAIT cam126::localQPSw pure # native: memory and registers only (no guest call, no scheduler)
+010c1580 NOWAIT cam126::ccNodeQP # native (decomp_cam126.cpp): its guest callees are those of the MIPS it replaces
+010c1a98 NOWAIT decomp_skeleton::regularizeMatArySw pure # native: memory and registers only (no guest call, no scheduler)
+010c4220 NOWAIT decomp_hot46c::rootBlendSw # native (decomp_hot46c.cpp): its guest callees are those of the MIPS it replaces
+010c4ca8 NOWAIT decomp_hot48c::addSubGeometries # native (decomp_hot48c.cpp): its guest callees are those of the MIPS it replaces
+010c6238 NOWAIT decomp_gaze::gazeSw # native (decomp_gaze.cpp): its guest callees are those of the MIPS it replaces
+010c6710 NOWAIT dc1mot::entryOptionNodeId pure # native: memory and registers only (no guest call, no scheduler)
+010c6798 NOWAIT dc1mot::entrySubGeometriesSw # native (dc1_motion.cpp): its guest callees are those of the MIPS it replaces
+010c71d8 NOWAIT decomp_ctrlturn::ctrlTurn # native (decomp_ctrlturn.cpp): its guest callees are those of the MIPS it replaces
+010c7b28 NOWAIT decomp_ctrldef::condSw # native (decomp_ctrldef.cpp): its guest callees are those of the MIPS it replaces
+010c9b10 NOWAIT decomp_hot43a::reactionsSw # native (decomp_hot43a.cpp): its guest callees are those of the MIPS it replaces
+010ca230 NOWAIT decomp_ctrlwalk::walkSw # native (decomp_ctrlwalk.cpp): its guest callees are those of the MIPS it replaces
+010caba0 NOWAIT decomp_hot46c::charaCtrl # native (decomp_hot46c.cpp): its guest callees are those of the MIPS it replaces
+010cbd48 NOWAIT decomp_hot46c::checkControlDefSw # native (decomp_hot46c.cpp): its guest callees are those of the MIPS it replaces
+010cc100 NOWAIT decomp_scriptvm3::resetAllScriptCtrlStatus # native (decomp_scriptvm3.cpp): its guest callees are those of the MIPS it replaces
+010cc178 NOWAIT decomp_scriptvm3::setScriptCtrlStatus # native (decomp_scriptvm3.cpp): its guest callees are those of the MIPS it replaces
+010cc210 NOWAIT decomp_scriptvm3::resetScriptCtrlStatus # native (decomp_scriptvm3.cpp): its guest callees are those of the MIPS it replaces
+010cc730 NOWAIT decomp_scriptvm3::checkScriptControlDef # native (decomp_scriptvm3.cpp): its guest callees are those of the MIPS it replaces
+010cdd10 NOWAIT dc2::entryFindRecordSw pure # native: memory and registers only (no guest call, no scheduler)
+010ce558 NOWAIT decomp_chara::charaLinksSw # native (decomp_chara.cpp): its guest callees are those of the MIPS it replaces
+010cf210 NOWAIT decomp_motionpredict::predictSw # native (decomp_motionpredict.cpp): its guest callees are those of the MIPS it replaces
+010d1a10 NOWAIT decomp_hot43b::motionStep # native (decomp_hot43b.cpp): its guest callees are those of the MIPS it replaces
+010d41e0 NOWAIT decomp_collision::filterEntry<1> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+010d9fc0 NOWAIT rest81::rootDynamics # native (decomp_rest81.cpp): its guest callees are those of the MIPS it replaces
+010dae30 NOWAIT decomp_hot47c::rootDynamicsAfterSw # native (decomp_hot47c.cpp): its guest callees are those of the MIPS it replaces
+010dc808 NOWAIT decomp_hot47c::slideExceptionJudgeSw # native (decomp_hot47c.cpp): its guest callees are those of the MIPS it replaces
+010df218 NOWAIT z3rd::anon::parentGeoEntry # native (z3_rootdyn.cpp): its guest callees are those of the MIPS it replaces
+010df8f0 NOWAIT decomp_collision::filterEntry<15> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+010e1068 NOWAIT decomp_hot46e::aimIk # native (decomp_hot46e.cpp): its guest callees are those of the MIPS it replaces
+010e7610 NOWAIT x1geo::xzSw calls=010b47e8,010b4968,010b7fb0,010bb258,010bba60,010bc2f8,010bc718,010c2970,010c4ca8,010c6840,010c6a88,010c6c80,010d9fc0,010dae30,010e21c0,010f26d0,010f2b50,010f2c78,01137a68,011398f8,01169020 # native (x1_charageo.cpp): its guest callees are those of the MIPS it replaces; plus the ones its file names
+010ed688 NOWAIT decomp_ptcl62::geoDispClassSw # native (decomp_ptcl62.cpp): its guest callees are those of the MIPS it replaces
+010eed58 NOWAIT decomp_layoutsimple::updateSimpleSw # native (decomp_layoutsimple.cpp): its guest callees are those of the MIPS it replaces
+010f1a20 NOWAIT decomp_layoutclass::getLayoutClassSw pure # native: memory and registers only (no guest call, no scheduler)
+010f1d60 NOWAIT decomp_collision::flushCollisionWorkSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+010f22b8 NOWAIT z3rd::anon::layoutGeoEntry # native (z3_rootdyn.cpp): its guest callees are those of the MIPS it replaces
+010f24d8 NOWAIT decomp_copymatrix::pastSimpleSw # native (decomp_math.cpp): its guest callees are those of the MIPS it replaces
+010f26d0 NOWAIT decomp_layout::updateLayoutClassGeometrySw # native (decomp_layout.cpp): its guest callees are those of the MIPS it replaces
+010f3a08 NOWAIT decomp_walk::solidDispSw # native (decomp_walk.cpp): its guest callees are those of the MIPS it replaces
+010f3cf0 NOWAIT decomp_skinpal::skinnedSw # native (decomp_skinpal.cpp): its guest callees are those of the MIPS it replaces
+010f3eb8 NOWAIT decomp_walk::strips # native (decomp_walk.cpp): its guest callees are those of the MIPS it replaces
+010f4890 NOWAIT decomp_walk::clipLayoutObjModelSw # native (decomp_walk.cpp): its guest callees are those of the MIPS it replaces
+010f4a18 NOWAIT decomp_light::objectLightSw # native (decomp_light.cpp): its guest callees are those of the MIPS it replaces
+010f4d48 NOWAIT decomp_hot43b::calcLightLayoutObjSw # native (decomp_hot43b.cpp): its guest callees are those of the MIPS it replaces
+010f4fb8 NOWAIT decomp_light::lightPassSw # native (decomp_light.cpp): its guest callees are those of the MIPS it replaces
+010f52c8 NOWAIT decomp_walk::dispDispObjGroupModel # native (decomp_walk.cpp): its guest callees are those of the MIPS it replaces
+010f5820 NOWAIT decomp_group::initLayoutObjMatrixSw # native (decomp_group.cpp): its guest callees are those of the MIPS it replaces
+010f5920 NOWAIT decomp_walk::dispLayoutObjModel # native (decomp_walk.cpp): its guest callees are those of the MIPS it replaces
+010f5f60 NOWAIT decomp_light::lightMatricesSw pure # native: memory and registers only (no guest call, no scheduler)
+010f8360 NOWAIT decomp_light::blendLightsSw pure # native: memory and registers only (no guest call, no scheduler)
+010f8728 NOWAIT decomp_light::execGlobalLightManSw # native (decomp_light.cpp): its guest callees are those of the MIPS it replaces
+010f9168 NOWAIT decomp_light::setWorkFromGlobalLightSw pure # native: memory and registers only (no guest call, no scheduler)
+01100bd8 NOWAIT decomp_hot47j::skeletonFocusNodeSw # native (decomp_hot47j.cpp): its guest callees are those of the MIPS it replaces
+01102438 NOWAIT decomp_scriptvm3::getScriptClass # native (decomp_scriptvm3.cpp): its guest callees are those of the MIPS it replaces
+01102638 NOWAIT decomp_hot44d::scriptPass # native (decomp_hot44d.cpp): its guest callees are those of the MIPS it replaces
+01103fc8 NOWAIT decomp_hot46i::updateObjectGeo # native (decomp_hot46i.cpp): its guest callees are those of the MIPS it replaces
+01108960 NOWAIT decomp_hot46j::kick # native (decomp_hot46j.cpp): its guest callees are those of the MIPS it replaces
+0110a130 NOWAIT decomp_hot46i::execObjectAnimation # native (decomp_hot46i.cpp): its guest callees are those of the MIPS it replaces
+0110c790 NOWAIT decomp_collision::filterEntry<10> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+0110cb28 NOWAIT decomp_scriptvm3::scriptCharaSw # native (decomp_scriptvm3.cpp): its guest callees are those of the MIPS it replaces
+0110d058 NOWAIT decomp_scriptvm3::getScriptLayoutClass # native (decomp_scriptvm3.cpp): its guest callees are those of the MIPS it replaces
+0110d0f8 NOWAIT decomp_scriptvm3::execScriptLayoutObj # native (decomp_scriptvm3.cpp): its guest callees are those of the MIPS it replaces
+0110dc20 NOWAIT decomp_dl::addSortObjSw pure # native: memory and registers only (no guest call, no scheduler)
+0110dd28 NOWAIT anon::getNextSortObj # native (decomp_sortlist.cpp): its guest callees are those of the MIPS it replaces
+0110de38 NOWAIT anon::clearSortList # native (decomp_sortlist.cpp): its guest callees are those of the MIPS it replaces
+0110fd90 NOWAIT decomp_hot48b::spriteMenuParam # native (decomp_hot48b.cpp): its guest callees are those of the MIPS it replaces
+01114b50 NOWAIT decomp_dl::transMicroCodeSw # native (decomp_dl.cpp): its guest callees are those of the MIPS it replaces
+01114c70 NOWAIT decomp_collision::verticesIndepSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01115798 NOWAIT decomp_collision::finderLeafSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01115a50 NOWAIT decomp_collision::finderLeaf<false> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01115d00 NOWAIT decomp_hot48c::treeNode # native (decomp_hot48c.cpp): its guest callees are those of the MIPS it replaces
+01116108 NOWAIT decomp_skinfinder::cornersSw pure # native: memory and registers only (no guest call, no scheduler)
+01116958 NOWAIT decomp_finder::finder # native (decomp_finder.cpp): its guest callees are those of the MIPS it replaces
+01117340 NOWAIT decomp_collision::waterSurfaceSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01117ea0 NOWAIT decomp_collision::waterProbeSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01118340 NOWAIT decomp_hot47j::groundProbe # native (decomp_hot47j.cpp): its guest callees are those of the MIPS it replaces
+01118b88 NOWAIT decomp_hot44a::movedPointSw calls=01114c70,011193c8,0111c078 # native (decomp_hot44a.cpp): its guest callees are those of the MIPS it replaces; plus the ones its file names
+01119248 NOWAIT decomp_collision::indepBoundarySw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+011193c8 NOWAIT decomp_collision::surfBoundarySw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+0111a938 NOWAIT decomp_hot48c::edgeInfoNext3 # native (decomp_hot48c.cpp): its guest callees are those of the MIPS it replaces
+0111b9f0 NOWAIT decomp_collision::clipCollisionDBSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+0111c078 NOWAIT decomp_collision::clipKeepSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+0111c810 NOWAIT decomp_hot43c::slopeProbe # native (decomp_hot43c.cpp): its guest callees are those of the MIPS it replaces
+0111ef10 NOWAIT decomp_hot46g::finderSlopeCB # native (decomp_hot46g.cpp): its guest callees are those of the MIPS it replaces
+01123850 NOWAIT decomp_collision::filterEntry<5> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01123a58 NOWAIT decomp_collision::cameraVisibilityEntry # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01123c60 NOWAIT decomp_collision::filterEntry<0> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01124410 NOWAIT decomp_collision::flushWorkSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01124c88 NOWAIT decomp_hot47j::collisionDB # native (decomp_hot47j.cpp): its guest callees are those of the MIPS it replaces
+011257a0 NOWAIT decomp_collision::collisionPlaneSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01125b30 NOWAIT decomp_collision::attributeAdrSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01125cc0 NOWAIT decomp_collision::finderClip<true> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01125dc8 NOWAIT decomp_collision::finderClip<false> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01125f90 NOWAIT decomp_hot44b::finderWithKeep # native (decomp_hot44b.cpp): its guest callees are those of the MIPS it replaces
+011278f0 NOWAIT probe84::waterAround # native (decomp_probe84.cpp): its guest callees are those of the MIPS it replaces
+011288d0 NOWAIT decomp_collision::exceptPluralSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01128918 NOWAIT decomp_collision::objectFilterEntry<1> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01128f38 NOWAIT decomp_finderwalk::finderWalkSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+011292b0 NOWAIT decomp_collision::filterEntry<3> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01129988 NOWAIT decomp_hot44b::keepThenSlope # native (decomp_hot44b.cpp): its guest callees are those of the MIPS it replaces
+0112a250 NOWAIT decomp_collision::entryFinderSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+0112a478 NOWAIT decomp_collision::finderHasSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+0112be58 NOWAIT decomp_collision::entry<&decomp_collision::leaf> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+0112c498 NOWAIT decomp_collision::entry<&decomp_collision::low> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+0112c610 NOWAIT decomp_collision::entry<&decomp_collision::high> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+0112d590 NOWAIT decomp_collision::directCallBackSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+0112e180 NOWAIT decomp_hot46g::objArySw # native (decomp_hot46g.cpp): its guest callees are those of the MIPS it replaces
+01130490 NOWAIT decomp_collision::directDoubleSide # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01131c80 NOWAIT decomp_collision::entry<&decomp_collision::node> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01131d80 NOWAIT cam126::geoPosSw # native (decomp_cam126.cpp): its guest callees are those of the MIPS it replaces
+01132098 NOWAIT cam126::geoQuatSw # native (decomp_cam126.cpp): its guest callees are those of the MIPS it replaces
+01132270 NOWAIT cam126::geoQuatPosSw # native (decomp_cam126.cpp): its guest callees are those of the MIPS it replaces
+01132ec8 NOWAIT decomp_copymatrix::copyMultiSw # native (decomp_math.cpp): its guest callees are those of the MIPS it replaces
+01133548 NOWAIT decomp_quat::invMatrixSw # native (decomp_quat.cpp): its guest callees are those of the MIPS it replaces
+01135720 NOWAIT cam126::matFromQuatPos pure # native: memory and registers only (no guest call, no scheduler)
+011357a8 NOWAIT cam126::exchangeLWSw pure # native: memory and registers only (no guest call, no scheduler)
+01136f30 NOWAIT decomp_light::getRateInOutCubeSw pure # native: memory and registers only (no guest call, no scheduler)
+011370e8 NOWAIT dc2::entryStepSw pure # native: memory and registers only (no guest call, no scheduler)
+01137640 NOWAIT dc2::entryVelocitySw pure # native: memory and registers only (no guest call, no scheduler)
+01137858 NOWAIT dc2::entryConstrain pure # native: memory and registers only (no guest call, no scheduler)
+01137a68 NOWAIT char122::cloth::dynamics calls=010ad1b0 # native (decomp_char122.cpp): its guest callees are those of the MIPS it replaces; plus the ones its file names
+01137f78 NOWAIT decomp_cloth::cloth # native (decomp_hot48b.cpp): its guest callees are those of the MIPS it replaces
+011399e0 NOWAIT dc2::entryDynamicsSw # native (dc2_chara.cpp): its guest callees are those of the MIPS it replaces
+01139b30 NOWAIT dc2::entryTensionSw pure # native: memory and registers only (no guest call, no scheduler)
+0113a340 NOWAIT decomp_hot47e::manager # native (decomp_hot47e.cpp): its guest callees are those of the MIPS it replaces
+0113aae0 NOWAIT decomp_ptclupdate::listSw # native (decomp_ptclupdate.cpp): its guest callees are those of the MIPS it replaces
+0113acb8 NOWAIT decomp_ptcl117::list # native (decomp_ptcl117.cpp): its guest callees are those of the MIPS it replaces
+0113b610 NOWAIT decomp_ptclupdate::emitterSw # native (decomp_ptclupdate.cpp): its guest callees are those of the MIPS it replaces
+0113b928 NOWAIT decomp_ptclupdate::stepSw # native (decomp_ptclupdate.cpp): its guest callees are those of the MIPS it replaces
+0113ca58 NOWAIT decomp_particles::particleUpdate # native (decomp_particles.cpp): its guest callees are those of the MIPS it replaces
+0113d988 NOWAIT decomp_ptcl117::dispEmitter # native (decomp_ptcl117.cpp): its guest callees are those of the MIPS it replaces
+0113dbf8 NOWAIT decomp_hot46j::drawSinCos # native (decomp_hot46j.cpp): its guest callees are those of the MIPS it replaces
+0113dea0 NOWAIT decomp_hot46j::drawSpan # native (decomp_hot46j.cpp): its guest callees are those of the MIPS it replaces
+0113e6c8 NOWAIT decomp_hot46j::drawAnimated # native (decomp_hot46j.cpp): its guest callees are those of the MIPS it replaces
+0113e940 NOWAIT decomp_ptcldraw::draw # native (decomp_ptcldraw.cpp): its guest callees are those of the MIPS it replaces
+0113f378 NOWAIT decomp_ptcl62::topEmittersSw # native (decomp_ptcl62.cpp): its guest callees are those of the MIPS it replaces
+0113f500 NOWAIT decomp_ptclupdate::geodispSw # native (decomp_ptclupdate.cpp): its guest callees are those of the MIPS it replaces
+0113f530 NOWAIT decomp_ptcl62::clipSw # native (decomp_ptcl62.cpp): its guest callees are those of the MIPS it replaces
+0113f6a8 NOWAIT decomp_ptcl117::geodispDraw # native (decomp_ptcl117.cpp): its guest callees are those of the MIPS it replaces
+0113fdc8 NOWAIT decomp_ptcl62::needDispSw # native (decomp_ptcl62.cpp): its guest callees are those of the MIPS it replaces
+01140c10 NOWAIT decomp_ptcl62::listPassSw # native (decomp_ptcl62.cpp): its guest callees are those of the MIPS it replaces
+01140ed0 NOWAIT decomp_ptcl117::node # native (decomp_ptcl117.cpp): its guest callees are those of the MIPS it replaces
+01142350 NOWAIT decomp_walk::quad1142350Sw # native (decomp_walk.cpp): its guest callees are those of the MIPS it replaces
+01144f68 NOWAIT decomp_hot47e::blendSw # native (decomp_hot47e.cpp): its guest callees are those of the MIPS it replaces
+01145f78 NOWAIT decomp_wind::windZonesSw # native (decomp_wind.cpp): its guest callees are those of the MIPS it replaces
+01146a50 NOWAIT decomp_hot48c::windVectorSw # native (decomp_hot48c.cpp): its guest callees are those of the MIPS it replaces
+01147798 NOWAIT decomp_collision::flushModifiedSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+011478b8 NOWAIT decomp_collision::entryModifiedSw # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01147bd0 NOWAIT anon::kbGetStatus # native (decomp_keyboard.cpp): its guest callees are those of the MIPS it replaces
+0114b0a8 NOWAIT decomp_padhist::flushSw # native (decomp_padhist.cpp): its guest callees are those of the MIPS it replaces
+0114b880 NOWAIT anon::usbdevFrameInitSw # native (decomp_keyboard.cpp): its guest callees are those of the MIPS it replaces
+0115d170 NOWAIT decomp_sym120::sheetResolve # native (decomp_sym120.cpp): its guest callees are those of the MIPS it replaces
+01160f68 NOWAIT decomp_leaves::curCameraContext # native (decomp_leaves.cpp): its guest callees are those of the MIPS it replaces
+01166ba0 NOWAIT decomp_scriptvm3::checkLetter # native (decomp_scriptvm3.cpp): its guest callees are those of the MIPS it replaces
+0116a0d4 NOWAIT decomp_hot43a::segmentTriangleSw # native (decomp_hot43a.cpp): its guest callees are those of the MIPS it replaces
+0116ad00 NOWAIT srand_0x116ad00 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+0116ad18 NOWAIT rand_0x116ad18 pure # host library code on memory and registers: no path to a thread switch, never looks at the running thread
+013448c0 NOWAIT decomp_hot44c::groupFix # native (decomp_hot44c.cpp): its guest callees are those of the MIPS it replaces
+01357898 NOWAIT decomp_hot46d::powerWork # native (decomp_hot46d.cpp): its guest callees are those of the MIPS it replaces
+0135ae50 NOWAIT decomp_hot46d::areaRefresh # native (decomp_hot46d.cpp): its guest callees are those of the MIPS it replaces
+01365450 NOWAIT decomp_hot47j::areaExistSw # native (decomp_hot47j.cpp): its guest callees are those of the MIPS it replaces
+01372068 NOWAIT decomp_hot46a::footIk # native (decomp_hot46a.cpp): its guest callees are those of the MIPS it replaces
+01374498 NOWAIT decomp_hot46e::legCalcAndSetUpper # native (decomp_hot46e.cpp): its guest callees are those of the MIPS it replaces
+01374f08 NOWAIT decomp_collision::filterEntry<14> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+0137c348 NOWAIT decomp_scriptvm2::scrGetFirstObj # native (decomp_scriptvm2.cpp): its guest callees are those of the MIPS it replaces
+0137c798 NOWAIT decomp_scriptvm2::scrCharaTurnDirectInput # native (decomp_scriptvm2.cpp): its guest callees are those of the MIPS it replaces
+0137d1a0 NOWAIT decomp_collision::scrCollision # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+0137d640 NOWAIT decomp_scriptvm2::scrGetGetGeometryPointerLegalParentObj # native (decomp_scriptvm2.cpp): its guest callees are those of the MIPS it replaces
+0137d790 NOWAIT decomp_hot44d::setNodeHPBIllegalSw # native (decomp_hot44d.cpp): its guest callees are those of the MIPS it replaces
+0137d9e8 NOWAIT decomp_hot44d::setNodeHPBSw # native (decomp_hot44d.cpp): its guest callees are those of the MIPS it replaces
+0138ba70 NOWAIT decomp_hot47f::doitExpression # native (decomp_hot47f.cpp): its guest callees are those of the MIPS it replaces
+01391e30 NOWAIT decomp_hot46b::horseStep calls=01395830,013958b8 # native (decomp_hot46b.cpp): its guest callees are those of the MIPS it replaces; plus the ones its file names
+01395830 NOWAIT decomp_collision::filterEntry<8> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+013958b8 NOWAIT decomp_collision::filterEntry<9> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01397110 NOWAIT decomp_hot46d::clothPassSw # native (decomp_hot46d.cpp): its guest callees are those of the MIPS it replaces
+013976b8 NOWAIT decomp_bridle::headSw # native (decomp_bridle.cpp): its guest callees are those of the MIPS it replaces
+013978e8 NOWAIT decomp_bridle::threeSw pure # native: memory and registers only (no guest call, no scheduler)
+013b54c8 NOWAIT decomp_collision::filterEntry<6> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+013b8dc8 NOWAIT decomp_gc13b8dc8::strandsSw # native (decomp_gc13b8dc8.cpp): its guest callees are those of the MIPS it replaces
+013ba790 NOWAIT decomp_hot47f::stringKeepSw # native (decomp_hot47f.cpp): its guest callees are those of the MIPS it replaces
+013cb8e8 NOWAIT decomp_collision::filterEntry<11> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+013cf258 BLOCK decomp_scriptvm::frameEnd # a coroutine native: it unwinds or waits by design
+013cf4e0 NOWAIT decomp_scriptvm3::charaTail # native (decomp_scriptvm3.cpp): its guest callees are those of the MIPS it replaces
+013cf9a8 BLOCK decomp_scriptvm::scrRun # a coroutine native: it unwinds or waits by design
+013cf9c8 BLOCK decomp_scriptvm::scrRunM # a coroutine native: it unwinds or waits by design
+013cfae8 NOWAIT decomp_scriptvm2::aiWorkSw # native (decomp_scriptvm2.cpp): its guest callees are those of the MIPS it replaces
+013cfb08 NOWAIT decomp_scriptvm2::checkAiWorkSw # native (decomp_scriptvm2.cpp): its guest callees are those of the MIPS it replaces
+013cfbe0 NOWAIT decomp_scriptvm3::charaGeometry # native (decomp_scriptvm3.cpp): its guest callees are those of the MIPS it replaces
+013cfca0 NOWAIT decomp_scriptvm3::lwsOrient # native (decomp_scriptvm3.cpp): its guest callees are those of the MIPS it replaces
+013cfd80 NOWAIT decomp_scriptvm3::objectAnimation # native (decomp_scriptvm3.cpp): its guest callees are those of the MIPS it replaces
+013cfe40 NOWAIT decomp_scriptvm3::lwsDemo # native (decomp_scriptvm3.cpp): its guest callees are those of the MIPS it replaces
+013d3ab8 NOWAIT decomp_aiparam::aiParamSw pure # native: memory and registers only (no guest call, no scheduler)
+013d4820 NOWAIT decomp_hot48c::rotVelocitySw # native (decomp_hot48c.cpp): its guest callees are those of the MIPS it replaces
+013d54f0 NOWAIT decomp_collision::objectFilterEntry<4> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+013d5510 NOWAIT decomp_collision::filterEntry<12> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+013d8b38 NOWAIT decomp_hot48b::layoutRotation # native (decomp_hot48b.cpp): its guest callees are those of the MIPS it replaces
+013dd228 NOWAIT decomp_hot43i::steer # native (decomp_hot43i.cpp): its guest callees are those of the MIPS it replaces
+013e1520 NOWAIT decomp_ai106::leaderSearch # native (decomp_ai106.cpp): its guest callees are those of the MIPS it replaces
+013e1e48 NOWAIT decomp_hot43d::animalStep calls=013d54f0,013d5510 # native (decomp_hot43d.cpp): its guest callees are those of the MIPS it replaces; plus the ones its file names
+013e30d0 NOWAIT decomp_hot44c::animalMove # native (decomp_hot44c.cpp): its guest callees are those of the MIPS it replaces
+013e3840 BLOCK decomp_scriptvm4::animalScript # a coroutine native: it unwinds or waits by design
+013ef378 NOWAIT decomp_hot43e::smallManager # native (decomp_hot43e.cpp): its guest callees are those of the MIPS it replaces
+013f8668 NOWAIT decomp_lifebar::ring # native (decomp_lifebar.cpp): its guest callees are those of the MIPS it replaces
+013f8958 NOWAIT decomp_lifebar::fade # native (decomp_lifebar.cpp): its guest callees are those of the MIPS it replaces
+013f8b58 NOWAIT decomp_hot47b::lifeBarLayout # native (decomp_hot47b.cpp): its guest callees are those of the MIPS it replaces
+013fdd68 NOWAIT decomp_hot46e::swordBlur # native (decomp_hot46e.cpp): its guest callees are those of the MIPS it replaces
+0140ee60 NOWAIT decomp_collision::cameraCheckDirect # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+0140efc0 NOWAIT decomp_collision::cameraInvisible # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+0140fab8 NOWAIT decomp_collision::objectFilterEntry<2> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+0141d280 NOWAIT decomp_hot47e::cameraEarly95 pure # native: memory and registers only (no guest call, no scheduler)
+0141f310 NOWAIT decomp_hot44c::camCondition # native (decomp_hot44c.cpp): its guest callees are those of the MIPS it replaces
+014274a8 NOWAIT decomp_leaves::camParamCopySw pure # native: memory and registers only (no guest call, no scheduler)
+01427ad8 NOWAIT decomp_hot43a::recordFillSw pure # native: memory and registers only (no guest call, no scheduler)
+0142da48 NOWAIT decomp_pointsort::sortSw # native (decomp_pointsort.cpp): its guest callees are those of the MIPS it replaces
+01433450 NOWAIT decomp_pointdata::pointDataByArea pure # native: memory and registers only (no guest call, no scheduler)
+014336a0 NOWAIT decomp_collision::filterEntry<4> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01434c00 NOWAIT decomp_collision::filterEntry<2> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01434fc0 NOWAIT decomp_collision::objectFilterEntry<3> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+014383f0 NOWAIT decomp_collision::filterEntry<13> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01444800 NOWAIT decomp_collision::filterEntry<7> # native (decomp_collision.cpp): its guest callees are those of the MIPS it replaces
+01450b60 BLOCK decomp_scriptvm2::scrFuncConditionExecFunc # a coroutine native: it unwinds or waits by design
+01450bb8 BLOCK decomp_scriptvm2::scrFuncSubFunc # a coroutine native: it unwinds or waits by design
+01451468 NOWAIT decomp_scriptvm2::scrFuncStartEventDemoGameModeCheck # native (decomp_scriptvm2.cpp): its guest callees are those of the MIPS it replaces
+01455aa0 NOWAIT decomp_hot44b::execCondition # native (decomp_hot44b.cpp): its guest callees are those of the MIPS it replaces
+01455f80 NOWAIT decomp_scriptvm2::ctrlWorkSw # native (decomp_scriptvm2.cpp): its guest callees are those of the MIPS it replaces
+01455fa8 BLOCK decomp_scriptvm2::execSCRBaseFunc # a coroutine native: it unwinds or waits by design
+01456a38 NOWAIT decomp_scriptvm2::scrConditionPlayerParentColAttr # native (decomp_scriptvm2.cpp): its guest callees are those of the MIPS it replaces
+01457648 NOWAIT decomp_scriptvm2::scrConditionPlayerLastMotionShiftCheck # native (decomp_scriptvm2.cpp): its guest callees are those of the MIPS it replaces
+01457708 NOWAIT decomp_scriptvm2::scrConditionPlayerControlModeCheck # native (decomp_scriptvm2.cpp): its guest callees are those of the MIPS it replaces
+01457cf8 NOWAIT decomp_scriptvm2::scrConditionRootAnglePlayerWorldXZ # native (decomp_scriptvm2.cpp): its guest callees are those of the MIPS it replaces
+014582d8 NOWAIT decomp_scriptvm2::scrFuncVolumeCheckByGameObjForSelfPos # native (decomp_scriptvm2.cpp): its guest callees are those of the MIPS it replaces
+01464ed0 NOWAIT decomp_scriptvm2::scrSoundConditionPlayerParentColAttr # native (decomp_scriptvm2.cpp): its guest callees are those of the MIPS it replaces

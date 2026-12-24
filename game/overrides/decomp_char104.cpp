@@ -1,24 +1,19 @@
-// Round 104: the characters' geometry beside the game thread (research part:
-// SOTC_CHAR104_LOG=<n>, the census of who reads a character after its
-// geometry ran this frame).
+// Round 104: the characters' geometry beside the game thread (decomp_char104.cpp).
 //
 // Every character's ExecCharaGeometry runs at its own sub-thread's frame end
-// (decomp_scriptvm3 charaGeometry), between the scripts of the objects woken
+// (script_tail.cpp charaGeometry), between the scripts of the objects woken
 // before and after it. To run one on another core, nothing the game thread
 // does between that point and the join may read what the geometry writes or
-// write what it reads. This file measures, on the game thread:
-//  - the frame's timeline: when each character's geometry starts (since the
-//    frame's first script wake), how long it takes, who it is (type, player
-//    distance, collision radius);
-//  - the census: calls of the class accessors (GetCharacterClass,
-//    GetLayoutClass, GetAnimationClass, GetScriptClass, GetGeometryPointerObject
-//    (its answer), GetGeometryPointerPosition / Quaternion (the pointer's
-//    object)) naming a character whose geometry ran earlier this frame, by a
-//    reader that is not that character's own sub-thread: the first such read's
-//    delay after the geometry ended, and the readers by count.
+// write what it reads: the class accessors (GetCharacterClass,
+// GetLayoutClass, GetAnimationClass, GetScriptClass, GetGeometryPointerObject
+// (its answer), GetGeometryPointerPosition / Quaternion (the pointer's
+// object)) naming a character of the batch join it (accessJoin, below).
+// (Round NB53: round 104's research census, SOTC_CHAR104_LOG's [seq104] /
+// [char104o] / [char104r] lines, is gone.)
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
 #include "sotc_worker.h"
+#include "isys_core.h"
 
 #include "ps2_runtime.h"
 #include "ps2_runtime_macros.h"
@@ -27,6 +22,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -54,28 +50,121 @@ namespace char104
 {
     namespace
     {
-        uint8_t *g_ram = nullptr;
-        inline uint32_t u32(uint32_t a)
+        // ---- The game's records this file reads (they still sit at the PS2's addresses) ----------------------------
+        // A game object: its type (+0x8) and its place in the world (+0x170, chara_types.h's object offsets).
+        struct GameObject
         {
-            uint32_t v;
-            std::memcpy(&v, g_ram + (a & PS2_RAM_MASK), 4);
-            return v;
-        }
-        inline float f32(uint32_t a)
+            uint32_t word0, word4;
+            uint8_t type;
+            uint8_t _0[0x167];
+            float place[3];
+        };
+        static_assert(offsetof(GameObject, type) == 0x8 && offsetof(GameObject, place) == 0x170, "GameObject");
+        // A character class: the layout's area test's result (+0x539, the frame end's StageManagerCheckAreaExist).
+        struct CharaClass
         {
-            float v;
-            std::memcpy(&v, g_ram + (a & PS2_RAM_MASK), 4);
-            return v;
-        }
+            uint8_t _0[0x539];
+            uint8_t inArea;
+        };
+        static_assert(offsetof(CharaClass, inArea) == 0x539, "CharaClass");
+        // A layout class (an object's +0x20 or +0x90): its stage area (+0x134), its world position (+0x150).
+        struct LayoutClass
+        {
+            uint8_t _0[0x134];
+            uint32_t area;
+            uint8_t _1[0x18];
+            float position[3];
+        };
+        static_assert(offsetof(LayoutClass, area) == 0x134 && offsetof(LayoutClass, position) == 0x150, "LayoutClass");
+        // GAMECORE's globals from the frame clock on (0x1465650): the player's isys handle (+0x2b0: the link's index in
+        // its low half), the character geometry's work point (+0x370: ExecCharaGeometry's a1), the active colossus'
+        // object (+0x484).
+        struct CoreGlobals
+        {
+            uint8_t _0[0x2B0];
+            uint32_t playerHandle;
+            uint8_t _1[0xBC];
+            uint8_t geoPoint[0x10];
+            uint8_t _2[0x104];
+            uint32_t activeBoss;
+        };
+        static_assert(offsetof(CoreGlobals, playerHandle) == 0x2B0 && offsetof(CoreGlobals, geoPoint) == 0x370 &&
+                          offsetof(CoreGlobals, activeBoss) == 0x484,
+                      "CoreGlobals");
+        constexpr uint32_t kCoreGlobals = 0x01465650u;
+        // The isys kernel's running sub-thread's object (the frame end's reader), the boot ELF's empty anime owner.
+        constexpr uint32_t kRunningObject = 0x001E1550u, kEmptyOwner = 0x001E0ED4u;
+        // The script system's work stack's top (its first word: charaGeometry's frame - 0x20 at the frame end).
+        constexpr uint32_t kWorkStack = 0x011F7140u;
+        // FlushCollisionWork's table of the layout-class getters by object type (types 9 .. 0x16).
+        constexpr uint32_t kLayoutGetters = 0x01194130u;
+        constexpr uint32_t kTypeFirst = 9u, kTypeCount = 0xEu;
+        // ExecAnimeTableInfo's (0x1169020) table info: two lists (+0 / +8 not 0: on), each with its cursor (+4 / +0xc) on
+        // 8-byte entries (the time, a handle: its low 18 bits back to the owner's pointer, bits 18-29 an index); an
+        // owner's record base (+0x10) and its descriptor (+8: the record stride at +0xc).
+        struct AnimeList
+        {
+            uint32_t on, cursor;
+        };
+        struct AnimeTableInfo
+        {
+            AnimeList list[2];
+        };
+        struct AnimeEntry
+        {
+            float time;
+            uint32_t handle;
+        };
+        struct AnimeOwner
+        {
+            uint32_t _0[2];
+            uint32_t desc;
+            uint32_t _1;
+            uint32_t base;
+        };
+        struct AnimeDesc
+        {
+            uint32_t _0[3];
+            uint32_t stride;
+        };
+        static_assert(offsetof(AnimeTableInfo, list[1].cursor) == 0xC && offsetof(AnimeEntry, handle) == 4 && offsetof(AnimeOwner, desc) == 8 &&
+                          offsetof(AnimeOwner, base) == 0x10 && offsetof(AnimeDesc, stride) == 0xC,
+                      "the anime tables' records");
+        // The tables' globals (written by each call; read only by the events' code): the object's words, the layout's quads.
+        constexpr uint32_t kAnimeObjGlobals = 0x0118FE88u, kAnimeObjBytes = 0x14u, kAnimeLayoutGlobals = 0x0122B860u, kAnimeLayoutBytes = 0x30u;
+
+        // The game's memory (as its pointers give the records).
+        struct Mem
+        {
+            uint8_t *base = nullptr;
+            template <class T>
+            T &at(uint32_t a) const { return *reinterpret_cast<T *>(base + (a & PS2_RAM_MASK)); }
+            uint32_t word(uint32_t a) const
+            {
+                uint32_t v;
+                std::memcpy(&v, base + (a & PS2_RAM_MASK), 4);
+                return v;
+            }
+            float flt(uint32_t a) const
+            {
+                float v;
+                std::memcpy(&v, base + (a & PS2_RAM_MASK), 4);
+                return v;
+            }
+            uint8_t byte(uint32_t a) const { return base[a & PS2_RAM_MASK]; }
+            const GameObject &object(uint32_t a) const { return at<const GameObject>(a); }
+            const CoreGlobals &core() const { return at<const CoreGlobals>(kCoreGlobals); }
+        };
+        Mem g_mem; // (set at the first eligible test: before any hand-over)
         inline bool plain(uint32_t a) { return a != 0u && a < 0x01FFFFF0u; }
         inline uint64_t nowUs() { return native_renderer::nowUs(); }
         uint32_t playerObj()
         {
-            const uint32_t index = u32(0x01465900u) & 0xFFFFu;
-            const uint32_t player = index ? u32(0x0021B900u + index * 24u) : 0u;
+            const uint32_t index = g_mem.core().playerHandle & 0xFFFFu;
+            const uint32_t player = index ? g_mem.at<const isys_core::Link>(isys_core::kTable + index * sizeof(isys_core::Link)).object : 0u;
             return plain(player) ? player : 0u;
         }
-        inline uint32_t reader() { return u32(0x001E1550u); } // the running sub-thread's object
+        inline uint32_t reader() { return g_mem.word(kRunningObject); } // the running sub-thread's object
 
         int envInt(const char *name, int def)
         {
@@ -94,69 +183,14 @@ namespace char104
 #else
         constexpr int kChar104Default = 1;
 #endif
-        int g_logV = -1; // SOTC_CHAR104_LOG (read at first use: the Vita env.txt comes after static init)
-        inline int logV()
-        {
-            if (g_logV < 0)
-                g_logV = envInt("SOTC_CHAR104_LOG", 0);
-            return g_logV;
-        }
-
-        // This frame.
-        uint64_t g_frameT0 = 0;     // the frame's first script wake
-        struct Geo
-        {
-            uint32_t obj;
-            uint64_t t0, t1;        // since g_frameT0
-            float pd;
-            uint64_t firstRead = ~0ull; // the first foreign read's time since t1
-            uint32_t firstBy = 0, firstAcc = 0, firstRa = 0;
-        };
-        std::vector<Geo> g_geos;
-        std::unordered_map<uint32_t, size_t> g_geoAt; // obj -> index in g_geos (this frame)
-        uint32_t g_inGeo = 0;                         // the character whose geometry runs now (0: none)
-
-        // Over the report's frames.
-        struct PerObj
-        {
-            uint64_t geos = 0, us = 0, reads = 0, readFrames = 0, freeUs = 0, freeN = 0, startUs = 0;
-            float pd = 0.f;
-            uint32_t type = 0;
-        };
-        std::map<uint32_t, PerObj> g_per;
-        struct ReadKey
-        {
-            uint32_t obj, by, acc, ra;
-            bool operator<(const ReadKey &o) const { return std::tie(obj, by, acc, ra) < std::tie(o.obj, o.by, o.acc, o.ra); }
-        };
-        std::map<ReadKey, uint64_t> g_reads;
-        uint64_t g_frames = 0, g_geoUsSum = 0, g_lastGeoEndSum = 0, g_frameLenSum = 0;
 
         void accessJoin(uint32_t obj, uint32_t acc, uint32_t ra); // the job's part (below)
         void holdRead(uint32_t obj);                              // round 111 (below)
+        bool readsSeen();                                         // a batch or a held character: a read can matter (below)
         void noteRead(uint32_t obj, uint32_t acc, uint32_t ra)
         {
             accessJoin(obj, acc, ra);
             holdRead(obj);
-            if (logV() <= 0)
-                return;
-            auto it = g_geoAt.find(obj);
-            if (it == g_geoAt.end())
-                return;
-            const uint32_t by = reader();
-            if (by == obj || g_inGeo == obj)
-                return;
-            Geo &g = g_geos[it->second];
-            const uint64_t t = nowUs() - g_frameT0;
-            if (g.firstRead == ~0ull)
-            {
-                g.firstRead = t > g.t1 ? t - g.t1 : 0u;
-                g.firstBy = by;
-                g.firstAcc = acc;
-                g.firstRa = ra;
-            }
-            ++g_reads[{obj, by, acc, ra}];
-            ++g_per[obj].reads;
         }
 
         // The accessors wrapped.
@@ -168,7 +202,7 @@ namespace char104
         template <int I>
         void wrap(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            if (ps2_worker::isShell(runtime) || (g_geoAt.empty() && !sotc_worker::busy()))
+            if (ps2_worker::isShell(runtime) || !sotc_worker::busy())
                 return g_orig[I](rdram, ctx, runtime);
             const uint32_t ra = GPR_U32(ctx, 31);
             if constexpr (I == 4)
@@ -179,10 +213,11 @@ namespace char104
             else if constexpr (I == 5 || I == 6)
             {
                 // The pointer (a1): its object through GetGeometryPointerObject's own rule is
-                // not known here; its +0 word is the object for the node kinds.
+                // not known here; its +0 word is the object for the node kinds (read only when
+                // a batch or a held character can make the read count).
                 const uint32_t p = GPR_U32(ctx, 5);
-                if (plain(p))
-                    noteRead(u32(p), kAcc[I], ra);
+                if (plain(p) && readsSeen())
+                    noteRead(g_mem.word(p), kAcc[I], ra);
                 g_orig[I](rdram, ctx, runtime);
             }
             else
@@ -196,48 +231,6 @@ namespace char104
         {
             ((runtime.hasFunction(kAcc[I]) ? (g_orig[I] = runtime.lookupFunction(kAcc[I]), runtime.registerFunction(kAcc[I], wrap<I>), 0) : 0), ...);
         }
-    }
-
-    bool logging() { return logV() > 0; }
-
-    void wake()
-    {
-        if (logV() <= 0 || g_frameT0 != 0u)
-            return;
-        g_frameT0 = nowUs();
-    }
-
-    void geoBegin(uint8_t *rdram, uint32_t obj)
-    {
-        if (logV() <= 0)
-            return;
-        g_ram = rdram;
-        if (g_frameT0 == 0u)
-            g_frameT0 = nowUs();
-        g_inGeo = obj;
-        Geo g{};
-        g.obj = obj;
-        g.t0 = nowUs() - g_frameT0;
-        const uint32_t player = playerObj();
-        g.pd = -1.f;
-        if (player && player != obj)
-        {
-            const float x = f32(obj + 0x170u) - f32(player + 0x170u), y = f32(obj + 0x174u) - f32(player + 0x174u), z = f32(obj + 0x178u) - f32(player + 0x178u);
-            g.pd = std::sqrt(x * x + y * y + z * z);
-        }
-        else if (player == obj)
-            g.pd = 0.f;
-        g_geos.push_back(g);
-    }
-
-    void geoEnd(uint32_t obj)
-    {
-        if (logV() <= 0 || g_geos.empty())
-            return;
-        Geo &g = g_geos.back();
-        g.t1 = nowUs() - g_frameT0;
-        g_inGeo = 0;
-        g_geoAt[obj] = g_geos.size() - 1u;
     }
 
     int mode(); // below
@@ -324,88 +317,20 @@ namespace char104
     }
     void install(PS2Runtime &runtime)
     {
-        const bool par = envInt("SOTC_CHAR104", kChar104Default) == 1;
-        if (logV() <= 0 && !par)
+        if (envInt("SOTC_CHAR104", kChar104Default) != 1)
             return;
         installAll(runtime, std::make_integer_sequence<int, kAccCount>{});
-        if (par)
-        {
-            installGates(runtime, std::make_integer_sequence<int, kGateCount>{});
-            g_gatesOn = true;
-            // Round 109: the open queue's end, the moment's sub-thread object, the anime tables' test, the collision spy.
-            sotc_worker::setJoinHook(joinHook109);
-            sotc_worker::setResumeHook(resume109);
-            sotc_worker::setAdmitCtx(admitCtx109);
-            sotc_worker::setCallSpy(0x010F1A20u, 0x0112A250u, 0x01169020u, spy109);
-        }
+        installGates(runtime, std::make_integer_sequence<int, kGateCount>{});
+        g_gatesOn = true;
+        // Round 109: the open queue's end, the moment's sub-thread object, the anime tables' test, the collision spy.
+        sotc_worker::setJoinHook(joinHook109);
+        sotc_worker::setResumeHook(resume109);
+        sotc_worker::setAdmitCtx(admitCtx109);
+        sotc_worker::setCallSpy(0x010F1A20u, 0x0112A250u, 0x01169020u, spy109);
     }
 
     void jobTick(uint64_t frame);
-    void frameTick(uint64_t frame)
-    {
-        jobTick(frame);
-        if (logV() <= 0)
-            return;
-        const uint64_t end = g_frameT0 ? nowUs() - g_frameT0 : 0u;
-        if (!g_geos.empty())
-        {
-            ++g_frames;
-            g_frameLenSum += end;
-            g_lastGeoEndSum += g_geos.back().t1;
-            for (const Geo &g : g_geos)
-            {
-                PerObj &p = g_per[g.obj];
-                ++p.geos;
-                p.us += g.t1 - g.t0;
-                p.startUs += g.t0;
-                p.pd = g.pd;
-                p.type = g_ram ? g_ram[(g.obj + 8u) & PS2_RAM_MASK] : 0u;
-                g_geoUsSum += g.t1 - g.t0;
-                if (g.firstRead != ~0ull)
-                {
-                    ++p.readFrames;
-                    p.freeUs += g.firstRead;
-                    ++p.freeN;
-                }
-                else
-                {
-                    p.freeUs += end > g.t1 ? end - g.t1 : 0u; // free to the frame's end
-                    ++p.freeN;
-                }
-            }
-            if (frame % static_cast<uint64_t>(logV()) == 0u)
-            {
-                std::fprintf(stderr, "[seq104] frame %llu: %zu geos, frame %.2f ms since the first wake:", (unsigned long long)frame, g_geos.size(), end / 1000.0);
-                for (const Geo &g : g_geos)
-                    std::fprintf(stderr, " %06x@%.2f+%.2f(pd %.0f, read %s%.2f by %06x/%x)", g.obj & 0xFFFFFFu, g.t0 / 1000.0, (g.t1 - g.t0) / 1000.0, g.pd,
-                                 g.firstRead == ~0ull ? "-" : "", g.firstRead == ~0ull ? 0.0 : g.firstRead / 1000.0, g.firstBy & 0xFFFFFFu, g.firstAcc);
-                std::fprintf(stderr, "\n");
-            }
-        }
-        g_geos.clear();
-        g_geoAt.clear();
-        g_frameT0 = 0;
-        if (g_frames >= 600u)
-        {
-            const double n = static_cast<double>(g_frames);
-            std::fprintf(stderr, "[char104] frame %llu: %llu frames, geometry %.2f ms a frame, the last ends at %.2f of %.2f ms (first wake to frame end)\n",
-                         (unsigned long long)frame, (unsigned long long)g_frames, g_geoUsSum / n / 1000.0, g_lastGeoEndSum / n / 1000.0, g_frameLenSum / n / 1000.0);
-            for (const auto &[obj, p] : g_per)
-                std::fprintf(stderr, "[char104o] %08x type %u pd %.1f: %llu geos %.3f ms each, starts at %.2f, foreign reads %llu (in %llu frames), free after it %.2f ms\n", obj, p.type, p.pd,
-                             (unsigned long long)p.geos, p.geos ? p.us / 1000.0 / p.geos : 0.0, p.geos ? p.startUs / 1000.0 / p.geos : 0.0, (unsigned long long)p.reads,
-                             (unsigned long long)p.readFrames, p.freeN ? p.freeUs / 1000.0 / p.freeN : 0.0);
-            std::vector<std::pair<uint64_t, ReadKey>> top;
-            for (const auto &[k, c] : g_reads)
-                top.push_back({c, k});
-            std::sort(top.begin(), top.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
-            for (size_t i = 0; i < top.size() && i < 40u; ++i)
-                std::fprintf(stderr, "[char104r] %08x read by %08x (type %u) acc %08x ra %08x: %llu\n", top[i].second.obj, top[i].second.by,
-                             g_ram ? g_ram[(top[i].second.by + 8u) & PS2_RAM_MASK] : 0u, top[i].second.acc, top[i].second.ra, (unsigned long long)top[i].first);
-            g_per.clear();
-            g_reads.clear();
-            g_frames = g_geoUsSum = g_lastGeoEndSum = g_frameLenSum = 0;
-        }
-    }
+    void frameTick(uint64_t frame) { jobTick(frame); }
 }
 
 // ---- The job: characters' geometry on the guest worker ---------------------
@@ -415,10 +340,9 @@ namespace char104
 // what its frame end does before the letters and the sleep) runs on the guest
 // worker (sotc_worker) while the game thread goes on with the script pass.
 // The next eligible characters reached while it runs are queued behind it
-// (a batch: the worker runs them in the script pass's order). =2: handed over
-// and joined at once (the worker runs it alone: its result must be the game
-// thread's; with SOTC_CHAR104_CALLS=1 the worker's call targets are counted,
-// "[calls104]").
+// (a batch: the worker runs them in the script pass's order). (Round NB53:
+// round 104's check mode =2, handed over and joined at once, and its call
+// census SOTC_CHAR104_CALLS are gone; any value but 1 is off.)
 //
 // What the worker gets for each character: the game thread's context at the
 // first hand-over (the s-registers, VU0's registers and R: one random stream,
@@ -449,24 +373,23 @@ namespace char104
 {
     namespace
     {
-        constexpr uint32_t kWorkStack = 0x011F7140u;
         constexpr uint32_t kStackCopy = 0x3000u; // the work stack's bytes below its top given to the worker
         constexpr uint32_t kPostCopy = 0x800u;   // the sub-thread stack's bytes below the frame end's sp (Postprocess)
         constexpr uint32_t kAreaExist = 0x01365450u;
-        constexpr uint32_t kPoint = 0x014659C0u;
+        constexpr uint32_t kPoint = kCoreGlobals + offsetof(CoreGlobals, geoPoint);
         constexpr int kQueue = 24;
 
-        int g_mode = -1, g_joinAt = 0, g_calls = 0, g_recomp = 0;
+        int g_mode = -1; // SOTC_CHAR104 == 1 (1: on, 0: off)
         // Round 108: the worker's natives (SOTC_NAT108, sotc_worker's audited list) and the
         // isys group walks from a snapshot (SOTC_SNAP108); both 1 unless set (only with SOTC_CHAR104).
-        int g_nat108 = 1, g_snap108 = 1, g_ref108 = 2, g_anime108 = 0;
-        bool g_abNat = true, g_abSnap = true, g_abAnime = true; // the A/B's windows (nat108 / snap108 / r108all off: false)
+        int g_nat108 = 1, g_snap108 = 1;
+        bool g_abNat = true, g_abSnap = true; // the A/B's windows (nat108 / snap108 / r108all off: false)
         // The groups wanted in the snapshot: each one a job walked outside it (missed), kept while jobs walk it
         // (dropped after 600 frames without a walk: the cloth strings' groups come and go with their characters).
         constexpr int kSnapMax = 64;
         uint32_t g_snapWanted[kSnapMax] = {};
         uint64_t g_snapLast[kSnapMax] = {};
-        int g_snapWantedN = 0, g_kickSnapN = 0;
+        int g_snapWantedN = 0;
         uint64_t g_parUs = 0, g_gameBesideUs = 0, g_appendRefused = 0; // round 108's statistics
         float g_near = 12.0f;
         bool g_ab = true; // the A/B's window (char104 / r104all off: false)
@@ -526,22 +449,6 @@ namespace char104
         int g_minChars = 6;
         uint32_t g_eligibleNow = 0, g_eligibleLast = 0;
         uint64_t g_fewKept = 0;
-        // Round 114 (gain114, SOTC_GAIN114=1, default 0: in Vita3K it lost 1.4 ms a frame at the altar and 1.0 on route 6; A/B gain114): a character whose run on the worker came before the join for
-        // less than its hand-over costs the game thread (SOTC_GAIN114_US, 120: the deltas, the kick and its share of the
-        // join's merge, ~0.11-0.14 ms a character at the altar) in its last hand-overs stays on the game thread when that
-        // costs no overlap: no batch running (no join at all) or the worker idle in the open queue (the geometry's gate
-        // joins at once, nothing left to wait for). Behind a busy worker it is still appended (the game thread's work
-        // until the join then overlaps the queue ahead of it). Learned per object (the before-the-join time, halved
-        // weights), tried again on the worker SOTC_GAIN114_PROBE (30) frames after its last sample.
-        int g_gain114 = 0, g_gainUs = 120, g_gainProbe = 30;
-        bool g_abGain114 = true;
-        struct GainRec
-        {
-            float before = 0.f, run = 0.f; // µs
-            uint32_t n = 0;
-            uint64_t frame = 0; // the last sample's
-        };
-        std::unordered_map<uint32_t, GainRec> g_gainRec;
         // Round 114 (net114, SOTC_NET114, 1 unless set; A/B net114): the jobs on / off by scene from their own account.
         // Per window of SOTC_NET114_WIN (300) frames with hand-overs: what ran beside the game thread (the characters'
         // runs before the join) less what the hand-overs cost it (the hand-over path, the joins' merges), a frame. Below
@@ -556,10 +463,7 @@ namespace char104
         uint64_t g_netPauseUntil = 0, g_netPauseLen = 600;
         uint64_t g_netWins = 0, g_netWinsLow = 0, g_netPausedFrames = 0, g_netKept = 0;
         double g_netLast = 0.0, g_netSum = 0.0;
-        std::atomic<int> g_waitIdx{-1};      // round 114: the item the worker waits for in the open queue (-1: not waiting)
         std::atomic<uint64_t> g_appendUs{0}; // round 114: the last append's notify (the open queue's wake latency)
-        uint64_t g_gainKeptNew = 0, g_gainKeptIdle = 0, g_gainAppBusy = 0, g_gainTried = 0;
-        uint64_t g_ovGlFirst = 0, g_ovFirst = 0, g_ovGlIdle = 0, g_ovIdle = 0, g_ovGlBusy = 0, g_ovBusy = 0; // gainless by kind
         uint64_t g_wakeN = 0, g_wakeUs = 0, g_wakeHist[5] = {};                                            // the worker's (read after the join)
         uint64_t g_bringUs = 0, g_runUs = 0;  // round 111: the worker's time bringing its areas / in the characters (read after the join)
         uint64_t g_snapUs = 0, g_mergeUs = 0; // round 111: the game thread's hand-over copies / join merges
@@ -574,8 +478,6 @@ namespace char104
             ~AddTimer() { to += native_renderer::nowUs() - t0; }
         };
         uint32_t g_depthMax = 0;              // round 111: the jobs' deepest call sp below the work stack's top (the report's)
-        int g_diff111 = 0;                    // round 111 (SOTC_CHAR111_DIFF): 16-byte chunks changed between hand-overs
-        uint64_t g_diffN[5] = {};             //  stack, post, scratchpad, VU0 data; appends
         float g_obj109R = 40.0f;
         bool g_abAnime109 = true, g_abOpen109 = true, g_abObj109 = true;
         bool g_animeNow = false, g_openNow = false, g_objNow = false, g_curNow = false; // this batch's
@@ -591,8 +493,6 @@ namespace char104
             alignas(16) uint8_t spr[PS2_SCRATCHPAD_SIZE];  // the game's scratchpad at this hand-over
             alignas(16) uint8_t vu0[PS2_VU0_DATA_SIZE];    // the game's VU0 data at this hand-over
             uint64_t runT0 = 0, runT1 = 0;                 // round 111: the worker's time on it (read after the join)
-            bool idleAt = false;                           // round 114: appended while the worker waited for it (open queue)
-            bool full = true;                              // round 111: stack / spr / vu0 above hold the hand-over's areas (else: the delta below)
             int nDiff = 0;                                 // round 111 (delta111): the 16-byte chunks the game changed since the previous hand-over
             struct Chunk
             {
@@ -620,9 +520,6 @@ namespace char104
         uint8_t *const g_roll[3] = {g_rollStack, g_rollSpr, g_rollVu0};
         bool g_rollValid = false;
         uint64_t g_rollSerial = 0;
-        int g_verify111 = 0;                         // round 111 (SOTC_DELTA111_VERIFY=1): the delta against round 104's copies
-        uint64_t g_verifyBad = 0, g_verifyItems = 0;  //  bytes that differ (the worker's: read after the join), characters checked
-        uint64_t g_verifyRollBad = 0;                 //  the copy against the last hand-over's areas at the join (game thread)
         // Round 111 (SOTC_SPR111, 1 unless set, with delta111): the scratchpad left out of the appended characters'
         // deltas (the game uses it in the display walk, not in the script pass: 0 chunks changed between hand-overs in
         // every run). The batch's first character still brings it whole; the join's merge sees whether the game changed it
@@ -639,7 +536,6 @@ namespace char104
         int g_qN = 0;          // items handed over
         bool g_qOpen = false;  // the worker still takes items
         bool g_batch = false;  // a batch handed over and not joined (the game thread's view)
-        bool g_noAppend = false;
         bool g_qClose = false;          // round 109 (open109): the game thread joins: the worker ends its batch
         std::condition_variable g_qCv;  // round 109: the worker waits for the next item
         uint64_t g_openWaits = 0, g_openWaitUs = 0, g_openServed = 0, g_lastWaited = 0; // the worker's (read after the join)
@@ -666,15 +562,9 @@ namespace char104
         {
             if (g_mode >= 0)
                 return;
-            g_mode = envInt("SOTC_CHAR104", kChar104Default);
-            const char *j = std::getenv("SOTC_CHAR104_JOIN");
-            g_joinAt = (j && std::strcmp(j, "wake") == 0) ? 1 : 0;
-            g_calls = envInt("SOTC_CHAR104_CALLS", 0);
-            g_recomp = envInt("SOTC_CHAR104_RECOMP", 0);
+            g_mode = envInt("SOTC_CHAR104", kChar104Default) == 1 ? 1 : 0;
             g_nat108 = envInt("SOTC_NAT108", 1);
             g_snap108 = envInt("SOTC_SNAP108", 1);
-            g_ref108 = envInt("SOTC_CHAR108_REF", 2);
-            g_anime108 = envInt("SOTC_ANIME108", 0); // (0: not exact, see below)
             g_anime109 = envInt("SOTC_ANIME109", 1);
             g_open109 = envInt("SOTC_OPEN109", 1);
             g_obj109 = envInt("SOTC_OBJ109", 1);
@@ -682,44 +572,34 @@ namespace char104
             g_hold111 = envInt("SOTC_HOLD111", 1);
             g_holdFrames = envInt("SOTC_HOLD111_FRAMES", 60);
             g_minChars = envInt("SOTC_CHAR111_MIN", 6);
-            g_diff111 = envInt("SOTC_CHAR111_DIFF", 0);
             g_delta111 = envInt("SOTC_DELTA111", 1);
             g_spr111 = envInt("SOTC_SPR111", 1);
-            g_verify111 = envInt("SOTC_DELTA111_VERIFY", 0);
-            g_gain114 = envInt("SOTC_GAIN114", 0);
             g_net114 = envInt("SOTC_NET114", 1);
             g_netWin = envInt("SOTC_NET114_WIN", 300);
             g_netUs = envInt("SOTC_NET114_US", 150);
-            g_gainUs = envInt("SOTC_GAIN114_US", 120);
-            g_gainProbe = envInt("SOTC_GAIN114_PROBE", 30);
             if (const char *e = std::getenv("SOTC_OBJ109_R"))
                 g_obj109R = static_cast<float>(std::atof(e));
             if (const char *e = std::getenv("SOTC_CHAR104_NEAR"))
                 g_near = static_cast<float>(std::atof(e));
-            if (g_calls)
-                sotc_worker::setCallCensus(true);
-            if (g_calls >= 2)
-                sotc_worker::setCallCensusTime(true);
         }
 
         // Which characters go to the worker: not the player, not the active
         // colossus, farther than SOTC_CHAR104_NEAR (12) from the player.
+        // An object's place (x, y, z: k 0..2).
+        inline float placeOf(uint32_t obj, uint32_t k) { return g_mem.flt(obj + offsetof(GameObject, place) + 4u * k); }
         bool eligible(uint8_t *rdram, uint32_t obj)
         {
-            g_ram = rdram;
+            g_mem.base = rdram;
             const uint32_t player = playerObj();
-            if (obj == player || obj == u32(0x01465AD4u))
+            if (obj == player || obj == g_mem.core().activeBoss)
                 return false;
-            if (g_mode == 2)
-                return true;
             if (!player)
                 return false;
-            const float x = f32(obj + 0x170u) - f32(player + 0x170u), y = f32(obj + 0x174u) - f32(player + 0x174u), z = f32(obj + 0x178u) - f32(player + 0x178u);
+            const float x = placeOf(obj, 0) - placeOf(player, 0), y = placeOf(obj, 1) - placeOf(player, 1), z = placeOf(obj, 2) - placeOf(player, 2);
             return x * x + y * y + z * z > g_near * g_near;
         }
 
         // ---- the worker's side ---------------------------------------------
-        bool admitAll(uint32_t) { return true; }
         // Beside the game thread (SOTC_CHAR104=1) the worker parks before:
         // libkernel and libc's heap (the semaphores, the thread id, malloc),
         // the heap, the isys kernel (objects, groups, letters, the sub-threads
@@ -761,46 +641,42 @@ namespace char104
         // them first), so they are dead between calls: their last values are put back at the join in
         // the original order (the game thread's quiet calls come after the job's).
         constexpr uint32_t kAnimeTable = 0x01169020u;
-        inline uint32_t ru32(const uint8_t *ram, uint32_t a)
+        // (the records' fields read with the address wrapped as the game's pointers do: the tables' pointers are data)
+        bool animePartQuiet(const Mem m, uint32_t info, int k, float t)
         {
-            uint32_t v;
-            std::memcpy(&v, ram + (a & PS2_RAM_MASK), 4);
-            return v;
-        }
-        bool animePartQuiet(const uint8_t *ram, uint32_t info, uint32_t on, uint32_t cur, float t)
-        {
-            if (ru32(ram, info + on) == 0u)
+            const uint32_t list = info + offsetof(AnimeTableInfo, list) + static_cast<uint32_t>(k) * sizeof(AnimeList);
+            if (m.word(list + offsetof(AnimeList, on)) == 0u)
                 return true;
-            const uint32_t s0 = ru32(ram, info + cur);
-            if (s0 == 0u)
+            const uint32_t entry = m.word(list + offsetof(AnimeList, cursor));
+            if (entry == 0u)
                 return true;
-            const uint32_t a3 = ru32(ram, s0 + 4u), back = a3 & 0x3FFFFu;
+            const uint32_t handleAt = entry + offsetof(AnimeEntry, handle);
+            const uint32_t handle = m.word(handleAt), back = handle & 0x3FFFFu;
             if (back == 0u)
                 return true;
-            const uint32_t owner = ru32(ram, s0 + 4u - back);
-            if (owner == 0u || owner == ru32(ram, 0x001E0ED4u))
+            const uint32_t owner = m.word(handleAt - back);
+            if (owner == 0u || owner == m.word(kEmptyOwner))
                 return true;
-            const uint32_t at = ru32(ram, owner + 0x10u) + ((a3 >> 18) & 0xFFFu) * ru32(ram, ru32(ram, owner + 8u) + 0xCu);
+            const uint32_t stride = m.word(m.word(owner + offsetof(AnimeOwner, desc)) + offsetof(AnimeDesc, stride));
+            const uint32_t at = m.word(owner + offsetof(AnimeOwner, base)) + ((handle >> 18) & 0xFFFu) * stride;
             if (at == 0u)
                 return true;
-            float f0;
-            std::memcpy(&f0, ram + (s0 & PS2_RAM_MASK), 4);
-            return t < f0; // (c.lt.s: a NaN fires)
+            return t < m.flt(entry + offsetof(AnimeEntry, time)); // (c.lt.s: a NaN fires)
         }
-        bool animeQuiet(const uint8_t *ram, const R5900Context *ctx)
+        bool animeTablesQuiet(const Mem m, uint32_t info, float t) { return animePartQuiet(m, info, 0, t) && animePartQuiet(m, info, 1, t); }
+        bool animeQuiet(const Mem m, const R5900Context *ctx)
         {
             const uint32_t info = GPR_U32(ctx, 4);
             if (!plain(info))
                 return false;
-            const float t = ctx->f[12];
-            return animePartQuiet(ram, info, 0u, 4u, t) && animePartQuiet(ram, info, 8u, 0xCu, t);
+            return animeTablesQuiet(m, info, ctx->f[12]);
         }
         std::atomic<uint64_t> g_animeWorkerQuiet{0}, g_animeLoud{0}; // the worker's quiet calls run beside the game thread; its events beside
         bool admitCtx109(uint32_t target, const R5900Context *ctx)
         {
             if (target != kAnimeTable || !g_animeNow)
                 return false;
-            if (!animeQuiet(g_rdram, ctx))
+            if (!animeQuiet(Mem{g_rdram}, ctx))
             {
                 g_animeLoud.fetch_add(1, std::memory_order_relaxed); // an event on the worker beside the game thread: the predictor missed it
                 return false;
@@ -851,7 +727,7 @@ namespace char104
                 g_objTables.clear();
             }
         }
-        bool animeDue(const uint8_t *ram, uint32_t obj)
+        bool animeDue(const Mem m, uint32_t obj)
         {
             const auto it = g_objTables.find(obj);
             if (it == g_objTables.end())
@@ -864,13 +740,13 @@ namespace char104
                     continue; // (not called lately: out of the tables' reach)
                 const float step = std::fabs(r->second.step);
                 const float t = r->second.last + 2.0f * step;
-                if (!(animePartQuiet(ram, info, 0u, 4u, t) && animePartQuiet(ram, info, 8u, 0xCu, t)))
+                if (!animeTablesQuiet(m, info, t))
                     return true;
             }
             return false;
         }
         // The tables' globals (dead between calls): the game thread's last quiet call's values, put back at the join.
-        uint8_t g_animeGlobals[0x14 + 0x30];
+        uint8_t g_animeGlobals[kAnimeObjBytes + kAnimeLayoutBytes];
         bool g_animeFix = false;
         uint64_t g_animeGameQuiet = 0, g_animeFixes = 0;
 
@@ -971,51 +847,24 @@ namespace char104
         }
 
         // One character on the worker (the worker's areas already brought to its view).
-        void itemTail(uint8_t *rdram, R5900Context *ctx, PS2Runtime *shell, Item &it);
-        struct Tail
-        {
-            uint8_t *rdram;
-            R5900Context *ctx;
-            PS2Runtime *shell;
-            Item *it;
-        };
-        Tail g_tails[kQueue];
-        void tailKept(void *arg)
-        {
-            // Round 108: the area test and the Postprocess after the character's anime tables, at the batch's end
-            // (the original's order within the character: its anime tables, then these).
-            Tail &t = *static_cast<Tail *>(arg);
-            std::memcpy(t.rdram + g_postTop - kPostCopy, t.it->post, kPostCopy);
-            itemTail(t.rdram, t.ctx, t.shell, *t.it);
-            std::memcpy(t.it->postOut, t.rdram + g_postTop - kPostCopy, kPostCopy);
-        }
-        bool runItem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *shell, Item &it, int index)
-        {
-            SET_GPR_U32(ctx, 4, it.obj);
-            SET_GPR_U32(ctx, 5, kPoint);
-            sotc_decomp::callGuest(rdram, ctx, shell, sotc_decomp::jalTarget(rdram, 0x013CFC50u), 0x013CFC58u, g_workTop); // ExecCharaGeometry
-            if (index >= 0)
-            {
-                g_tails[index] = {rdram, ctx, shell, &it};
-                if (sotc_worker::deferHost(tailKept, &g_tails[index]))
-                    return true;
-            }
-            itemTail(rdram, ctx, shell, it);
-            return false;
-        }
-        void itemTail(uint8_t *rdram, R5900Context *ctx, PS2Runtime *shell, Item &it)
+        // ExecCharaGeometry, the layout's area test into the class and ExecCharaGeometryPostprocess, as the frame end
+        // makes them (script_tail.cpp charaGeometry: the jal words at 0x13cfc50 / 0x13cfc58, 0x13cf3c4).
+        void runItem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *shell, Item &it)
         {
             PS2Runtime *const runtime = shell; // (the memory macros' name)
             SET_GPR_U32(ctx, 4, it.obj);
+            SET_GPR_U32(ctx, 5, kPoint);
+            sotc_decomp::callGuest(rdram, ctx, shell, sotc_decomp::jalTarget(rdram, 0x013CFC50u), 0x013CFC58u, g_workTop); // ExecCharaGeometry
+            SET_GPR_U32(ctx, 4, it.obj);
             sotc_decomp::callGuest(rdram, ctx, shell, sotc_decomp::jalTarget(rdram, 0x013CFC58u), 0x013CFC60u, g_workTop); // GetLayoutClass
-            SET_GPR_S32(ctx, 4, static_cast<int32_t>(READ32(GPR_U32(ctx, 2) + 0x134u)));
+            SET_GPR_S32(ctx, 4, static_cast<int32_t>(READ32(GPR_U32(ctx, 2) + offsetof(LayoutClass, area))));
             sotc_decomp::callGuest(rdram, ctx, shell, kAreaExist, 0x013CFC68u, g_workTop);
-            WRITE8(it.cls + 0x539u, static_cast<uint8_t>(GPR_U32(ctx, 2)));
+            WRITE8(it.cls + offsetof(CharaClass, inArea), static_cast<uint8_t>(GPR_U32(ctx, 2)));
             SET_GPR_U32(ctx, 4, it.obj);
             sotc_decomp::callGuest(rdram, ctx, shell, sotc_decomp::jalTarget(rdram, 0x013CF3C4u), 0x013CF3CCu, g_postTop); // ExecCharaGeometryPostprocess
         }
 
-        void putCur(uint32_t v) { std::memcpy(g_rdram + 0x001E1550u, &v, 4); }
+        void putCur(uint32_t v) { std::memcpy(g_rdram + kRunningObject, &v, 4); }
         // Round 109 (cur109): on the worker, when its job becomes exclusive.
         void resume109()
         {
@@ -1023,7 +872,7 @@ namespace char104
                 return;
             if (!g_curSwapped)
             {
-                g_gameCur = ru32(g_rdram, 0x001E1550u);
+                g_gameCur = Mem{g_rdram}.word(kRunningObject);
                 g_curSwapped = true;
                 ++g_curSwaps;
             }
@@ -1050,9 +899,7 @@ namespace char104
                         // Round 109: wait for the next character (an append) or the join.
                         const uint64_t w0 = nowUs();
                         ++g_openWaits;
-                        g_waitIdx.store(i, std::memory_order_release);
                         g_qCv.wait(lock, [i] { return i < g_qN || g_qClose; });
-                        g_waitIdx.store(-1, std::memory_order_relaxed);
                         const uint64_t w1 = nowUs();
                         waited += w1 - w0;
                         if (i < g_qN)
@@ -1079,29 +926,7 @@ namespace char104
                 const Item *prev = i ? &g_items[i - 1] : nullptr;
                 const uint64_t b0 = nowUs();
                 if (g_deltaNow)
-                {
-                    if (g_verify111)
-                    {
-                        // Round 111 (SOTC_DELTA111_VERIFY): round 104's bring on a copy of the worker's areas (from the
-                        // full copies this mode also takes) against the delta: a byte that differs is counted.
-                        uint8_t *area[3] = {rdram + g_workTop - kStackCopy, sotc_worker::ownScratchpad(), sotc_worker::ownVu0Data()};
-                        const uint8_t *pv[3] = {prev ? prev->stack : nullptr, prev ? prev->spr : nullptr, prev ? prev->vu0 : nullptr};
-                        const uint8_t *nw[3] = {it.stack, it.spr, it.vu0};
-                        static uint8_t ref[3][PS2_SCRATCHPAD_SIZE];
-                        for (int k = 0; k < 3; ++k)
-                        {
-                            std::memcpy(ref[k], area[k], kAreaN[k]);
-                            bring(ref[k], pv[k], nw[k], kAreaN[k]);
-                        }
-                        applyDelta(it);
-                        for (int k = 0; k < 3; ++k)
-                            for (uint32_t b = 0; b < kAreaN[k]; ++b)
-                                g_verifyBad += area[k][b] != ref[k][b];
-                        ++g_verifyItems;
-                    }
-                    else
-                        applyDelta(it); // round 111 (the first character's: brought at the hand-over, deltaSync)
-                }
+                    applyDelta(it); // round 111 (the first character's: brought at the hand-over, deltaSync)
                 else
                 {
                     bring(rdram + g_workTop - kStackCopy, prev ? prev->stack : nullptr, it.stack, sizeof(it.stack));
@@ -1111,8 +936,8 @@ namespace char104
                 std::memcpy(rdram + g_postTop - kPostCopy, it.post, kPostCopy);
                 const uint64_t b1 = nowUs();
                 it.runT0 = b0;
-                if (!runItem(rdram, ctx, shell, it, i))
-                    std::memcpy(it.postOut, rdram + g_postTop - kPostCopy, kPostCopy);
+                runItem(rdram, ctx, shell, it);
+                std::memcpy(it.postOut, rdram + g_postTop - kPostCopy, kPostCopy);
                 g_bringUs += b1 - b0;
                 it.runT1 = nowUs();
                 g_runUs += it.runT1 - b1;
@@ -1136,11 +961,11 @@ namespace char104
                 uint64_t t0 = nowUs();
                 ~T() { g_snapUs += nowUs() - t0; }
             } timer;
-            it.cur = ru32(g_rdram, 0x001E1550u);
-            for (int k = 0; k < 3; ++k)
-                std::memcpy(&it.pos[k], g_rdram + ((it.obj + 0x170u + 4u * k) & PS2_RAM_MASK), 4);
+            const Mem m{g_rdram};
+            it.cur = m.word(kRunningObject);
+            for (uint32_t k = 0; k < 3; ++k)
+                it.pos[k] = m.flt(it.obj + offsetof(GameObject, place) + 4u * k);
             std::memcpy(it.post, g_rdram + it.frameSp - kPostCopy, kPostCopy);
-            it.full = areas;
             it.nDiff = 0;
             if (!areas)
                 return;
@@ -1329,26 +1154,6 @@ namespace char104
             {
                 g_sprTouch0 = ps2_worker::g_sprTouch; // round 111 (spr111: the worker is idle)
                 deltaSync(); // round 111
-                if (g_verify111)
-                {
-                    const Item &i0 = g_items[0];
-                    const uint8_t *nw[3] = {i0.stack, i0.spr, i0.vu0};
-                    for (int k = 0; k < 3; ++k)
-                        for (uint32_t b = 0; b < kAreaN[k]; ++b)
-                        {
-                            const bool bad = workerArea(k)[b] != nw[k][b] || g_roll[k][b] != nw[k][b];
-                            g_verifyRollBad += (workerArea(k)[b] != nw[k][b]) + (g_roll[k][b] != nw[k][b]);
-                            static int shown = 0;
-                            if (bad && shown < 16)
-                            {
-                                // Round 114: where the hand-over's full copy and the synced areas part (area, offset, values).
-                                ++shown;
-                                std::fprintf(stderr, "[char114v] frame %llu: setup: area %d +0x%x: full copy %02x, synced copy %02x, worker %02x, live %02x; serial %llu\n",
-                                             (unsigned long long)sotc_decomp::g_gameFrame, k, b, nw[k][b], g_roll[k][b], workerArea(k)[b], liveArea(k)[b],
-                                             (unsigned long long)sotc_worker::kickSerial());
-                            }
-                        }
-                }
             }
             wc->vu0_r = g_kickR; // the game's random stream (one stream, in the original order: see the join)
         }
@@ -1370,13 +1175,6 @@ namespace char104
                 uint32_t len = kStackCopy + 0x40u;
                 if (gsp > kWorkStack - kStackCopy && gsp <= kWorkStack + 0x40u)
                     len = (gsp - (kWorkStack - kStackCopy)) & ~0xFu;
-                if (g_deltaNow && g_verify111)
-                {
-                    const uint8_t *nw[3] = {last.stack, last.spr, last.vu0};
-                    for (int k = 0; k < 3; ++k)
-                        for (uint32_t b = 0; b < kAreaN[k]; ++b)
-                            g_verifyRollBad += g_roll[k][b] != nw[k][b];
-                }
                 if (g_deltaNow)
                     mergeSync(0, len); // round 111 (delta111)
                 else
@@ -1424,8 +1222,8 @@ namespace char104
             // Round 109: the anime tables' globals as the game thread's last quiet call left them (it comes after the job's).
             if (g_animeFix)
             {
-                std::memcpy(g_rdram + 0x0118FE88u, g_animeGlobals, 0x14u);
-                std::memcpy(g_rdram + 0x0122B860u, g_animeGlobals + 0x14u, 0x30u);
+                std::memcpy(g_rdram + kAnimeObjGlobals, g_animeGlobals, kAnimeObjBytes);
+                std::memcpy(g_rdram + kAnimeLayoutGlobals, g_animeGlobals + kAnimeObjBytes, kAnimeLayoutBytes);
                 g_animeFix = false;
                 ++g_animeFixes;
             }
@@ -1509,21 +1307,6 @@ namespace char104
                     g_ovItems += 1u;
                     g_ovGainless += before * 4u < dur;
                     g_netBefore += before; // round 114 (net114)
-                    // Round 114 (gain114): the object's before-the-join time, by kind of hand-over.
-                    const bool gl = before < static_cast<uint64_t>(g_gainUs);
-                    if (i == 0)
-                        ++g_ovFirst, g_ovGlFirst += gl;
-                    else if (it.idleAt)
-                        ++g_ovIdle, g_ovGlIdle += gl;
-                    else
-                        ++g_ovBusy, g_ovGlBusy += gl;
-                    GainRec &r = g_gainRec[it.obj];
-                    if (r.n == 0 || r.frame + static_cast<uint64_t>(g_gainProbe) * 4u < sotc_decomp::g_gameFrame)
-                        r.before = static_cast<float>(before), r.run = static_cast<float>(dur), r.n = 0;
-                    else
-                        r.before = 0.5f * (r.before + static_cast<float>(before)), r.run = 0.5f * (r.run + static_cast<float>(dur));
-                    ++r.n;
-                    r.frame = sotc_decomp::g_gameFrame;
                 }
             }
             g_batchUs += nowUs() - g_kickUs;
@@ -1545,9 +1328,8 @@ namespace char104
         g_abOpen109 = open;
         g_abObj109 = obj;
     }
-    void setAb114(bool gain, bool net)
+    void setAb114(bool /*gain: round 114's gain114, deleted in round NB53*/, bool net)
     {
-        g_abGain114 = gain;
         g_abNet114 = net; // (the account goes on in its off windows: it is the hand-overs', whatever paused them)
     }
     void setAb111(bool hold, bool delta)
@@ -1555,11 +1337,10 @@ namespace char104
         g_abHold111 = hold;
         g_abDelta111 = delta;
     }
-    void setAb108(bool nat, bool snap, bool anime)
+    void setAb108(bool nat, bool snap, bool /*anime: round 108's anime108, deleted in round NB53*/)
     {
         g_abNat = nat;
         g_abSnap = snap;
-        g_abAnime = anime;
     }
 
     namespace
@@ -1590,16 +1371,18 @@ namespace char104
                 }
             ++g_argOther;
         }
+        // A layout class's world position (x, y, z: k 0..2).
+        inline float layoutPos(uint32_t layout, uint32_t k) { return g_mem.flt(layout + offsetof(LayoutClass, position) + 4u * k); }
         // Round 109: an object's world position (its layout class's +0x150, the class by the object's type as
         // FlushCollisionWork's table finds it); false when it has none.
         bool objPos(uint32_t obj, float out[3], uint32_t &layout)
         {
             if (!plain(obj))
                 return false;
-            const uint32_t index = static_cast<uint32_t>(g_rdram[(obj + 8u) & PS2_RAM_MASK]) - 9u;
-            if (index >= 0xEu)
+            const uint32_t index = static_cast<uint32_t>(g_mem.byte(obj + offsetof(GameObject, type))) - kTypeFirst;
+            if (index >= kTypeCount)
                 return false;
-            switch (u32(0x01194130u + index * 4u))
+            switch (g_mem.word(kLayoutGetters + index * 4u))
             {
             case 0x010F1D98u:
             case 0x010F1DB0u:
@@ -1613,8 +1396,8 @@ namespace char104
             default:
                 return false;
             }
-            for (int k = 0; k < 3; ++k)
-                out[k] = f32(layout + 0x150u + 4u * k);
+            for (uint32_t k = 0; k < 3; ++k)
+                out[k] = layoutPos(layout, k);
             return std::isfinite(out[0]) && std::isfinite(out[1]) && std::isfinite(out[2]);
         }
         uint64_t g_objNear = 0, g_objNoPos = 0, g_objBatch = 0;
@@ -1624,14 +1407,14 @@ namespace char104
                 return false;
             if (gate == kAnimeTable)
             {
-                if (!g_animeNow || !animeQuiet(g_rdram, ctx))
+                if (!g_animeNow || !animeQuiet(Mem{g_rdram}, ctx))
                     return false;
                 ++g_animeGameQuiet;
                 return true;
             }
             if ((gate != 0x010F1D60u && gate != 0x010F22B8u) || !g_objNow)
                 return false;
-            g_ram = g_rdram;
+            g_mem.base = g_rdram;
             const uint32_t a0 = GPR_U32(ctx, 4);
             float p[3];
             uint32_t obj = a0, layout = 0, alt = 0;
@@ -1649,8 +1432,8 @@ namespace char104
                 layout = a0;
                 if (!plain(a0))
                     return false;
-                for (int k = 0; k < 3; ++k)
-                    p[k] = f32(a0 + 0x150u + 4u * k);
+                for (uint32_t k = 0; k < 3; ++k)
+                    p[k] = layoutPos(a0, k);
                 if (!(std::isfinite(p[0]) && std::isfinite(p[1]) && std::isfinite(p[2])))
                     return false;
                 obj = a0 - 0x20u;
@@ -1685,8 +1468,8 @@ namespace char104
         {
             if (!g_batch)
                 return; // (the call joined the batch itself: it came after the job's work in any case)
-            std::memcpy(g_animeGlobals, g_rdram + 0x0118FE88u, 0x14u);
-            std::memcpy(g_animeGlobals + 0x14u, g_rdram + 0x0122B860u, 0x30u);
+            std::memcpy(g_animeGlobals, g_rdram + kAnimeObjGlobals, kAnimeObjBytes);
+            std::memcpy(g_animeGlobals + kAnimeObjBytes, g_rdram + kAnimeLayoutGlobals, kAnimeLayoutBytes);
             g_animeFix = true;
         }
         void gateJoin(int i)
@@ -1706,7 +1489,7 @@ namespace char104
                 if (g_items[i].obj == obj)
                 {
                     ++g_accessSites[(static_cast<uint64_t>(acc) << 32) | ra];
-                    if (g_hold111 && g_mode == 1)
+                    if (g_hold111) // (a batch: the jobs are on, SOTC_CHAR104=1)
                     {
                         g_held.set(obj, sotc_decomp::g_gameFrame); // round 111: read by another object: kept on the game thread
                         ++g_heldMarks;
@@ -1727,22 +1510,7 @@ namespace char104
             if (i >= 0 && reader() != obj)
                 g_held.frame[i] = sotc_decomp::g_gameFrame;
         }
-        // Round 114 (gain114): the object's last hand-overs ran under SOTC_GAIN114_US before the join (two samples at
-        // least, the last within SOTC_GAIN114_PROBE frames: after that it goes to the worker again for a new one).
-        bool gainless(uint32_t obj)
-        {
-            const auto it = g_gainRec.find(obj);
-            if (it == g_gainRec.end())
-                return false;
-            const GainRec &r = it->second;
-            if (r.n < 2u || r.frame + static_cast<uint64_t>(g_gainProbe) < sotc_decomp::g_gameFrame)
-            {
-                if (r.n >= 2u && r.before < static_cast<float>(g_gainUs))
-                    ++g_gainTried;
-                return false;
-            }
-            return r.before < static_cast<float>(g_gainUs);
-        }
+        bool readsSeen() { return g_batch || !g_held.empty(); }
         bool held(uint32_t obj)
         {
             if (!g_hold111 || !g_abHold111 || g_held.empty())
@@ -1759,12 +1527,11 @@ namespace char104
         }
     }
 
-    // decomp_scriptvm3's charaGeometry, in place of ExecCharaGeometry and the
+    // script_tail.cpp's charaGeometry, in place of ExecCharaGeometry and the
     // area test: true when the worker took them (and the Postprocess).
     bool tryKick(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t obj, uint32_t cls)
     {
-        const int m = mode();
-        if (m <= 0 || sotc_worker::onWorker() || ps2_worker::isShell(runtime) || (m == 1 && !g_gatesOn) || !eligible(rdram, obj))
+        if (mode() <= 0 || sotc_worker::onWorker() || ps2_worker::isShell(runtime) || !g_gatesOn || !eligible(rdram, obj))
             return false;
         struct KickTimer // round 111: the hand-over path's own time (its join's wait taken out)
         {
@@ -1778,81 +1545,47 @@ namespace char104
         } kickTimer;
         if (!g_items)
             g_items = new Item[kQueue];
-        if (m == 1)
-            ++g_eligibleNow; // round 111
-        if (m == 1 && g_minChars > 0 && g_eligibleLast < static_cast<uint32_t>(g_minChars))
+        ++g_eligibleNow; // round 111
+        if (g_minChars > 0 && g_eligibleLast < static_cast<uint32_t>(g_minChars))
         {
             ++g_fewKept; // round 111: a frame with few characters to hand over: all on the game thread
             return false;
         }
-        if (m == 1 && g_net114 && g_abNet114 && sotc_decomp::g_gameFrame < g_netPauseUntil)
+        if (g_net114 && g_abNet114 && sotc_decomp::g_gameFrame < g_netPauseUntil)
         {
             ++g_netKept; // round 114 (net114): the jobs lose in this scene: paused
             return false;
         }
-        if (m == 1 && held(obj))
+        if (held(obj))
         {
             ++g_heldKept; // round 111: another object reads it soon after its geometry: on the game thread
             return false;
         }
         bool due = false;
-        if (m == 1 && g_anime109 && g_abAnime109)
+        if (g_anime109 && g_abAnime109)
         {
             AddTimer timer(g_tAnime);
-            due = animeDue(rdram, obj);
+            due = animeDue(g_mem, obj);
         }
         if (due)
         {
             ++g_animeHeld; // round 109: its tables fire this frame: on the game thread (the batch running is joined at its geometry's gate)
             return false;
         }
-        if (m == 1 && g_gain114 && g_abGain114 && gainless(obj))
-        {
-            // Round 114 (gain114): its hand-overs gained nothing; on the game thread when that costs no overlap.
-            if (!g_batch || !sotc_worker::busy())
-            {
-                ++g_gainKeptNew;
-                return false;
-            }
-            if (g_waitIdx.load(std::memory_order_acquire) == g_qN || sotc_worker::done())
-            {
-                ++g_gainKeptIdle; // (its geometry's gate joins the batch: the worker has nothing left)
-                return false;
-            }
-            ++g_gainAppBusy;
-        }
-        const uint32_t frameSp = u32(kWorkStack) + 0x20u; // the frame end's sp (charaGeometry's frame + 0x20, saved at the work stack's top)
+        const uint32_t frameSp = g_mem.word(kWorkStack) + 0x20u; // the frame end's sp (charaGeometry's frame + 0x20, saved at the work stack's top)
         // Queued behind the batch running.
-        if (g_batch && !g_noAppend && g_qN < kQueue && sotc_worker::busy() && !sotc_worker::parked() &&
+        if (g_batch && g_qN < kQueue && sotc_worker::busy() && !sotc_worker::parked() &&
             !(g_snap108 && g_abSnap && !sotc_worker::snapValid(rdram) && (++g_appendRefused, true)))
         {
             Item &it = g_items[g_qN];
-            it.idleAt = false;
             it.obj = obj;
             it.cls = cls;
             it.frameSp = frameSp;
-            snapshot(it, !g_deltaNow || g_verify111);
+            snapshot(it, !g_deltaNow);
             if (g_deltaNow && !deltaItem(it))
             {
                 ++g_deltaRefused; // round 111: too many chunks changed: a new batch from a full copy
                 goto newBatch;
-            }
-            if (g_diff111 && !g_deltaNow)
-            {
-                // Round 111 (SOTC_CHAR111_DIFF=1): how much of each area the game thread changed since the previous hand-over.
-                const Item &pv = g_items[g_qN - 1];
-                auto chunks = [](const uint8_t *a, const uint8_t *b, size_t n)
-                {
-                    uint64_t c = 0;
-                    for (size_t i = 0; i < n; i += 16u)
-                        c += std::memcmp(a + i, b + i, 16) != 0;
-                    return c;
-                };
-                g_diffN[0] += chunks(pv.stack, it.stack, sizeof(it.stack));
-                g_diffN[1] += pv.frameSp == it.frameSp ? chunks(pv.post, it.post, kPostCopy) : kPostCopy / 16u;
-                g_diffN[2] += chunks(pv.spr, it.spr, PS2_SCRATCHPAD_SIZE);
-                g_diffN[3] += chunks(pv.vu0, it.vu0, PS2_VU0_DATA_SIZE);
-                ++g_diffN[4];
             }
             bool taken;
             {
@@ -1860,7 +1593,6 @@ namespace char104
                 taken = g_qOpen;
                 if (taken)
                 {
-                    it.idleAt = g_waitIdx.load(std::memory_order_acquire) == g_qN; // round 114
                     g_appendUs.store(nowUs(), std::memory_order_relaxed);
                     ++g_qN;
                     g_batchMask |= 1ull << ((obj >> 4) & 63u); // round 111
@@ -1876,18 +1608,14 @@ namespace char104
         }
     newBatch:
         joinNow(2, sotc_worker::kSiteKick); // the previous batch first (its merge reads its items)
-        if (g_verify111)
-            sotc_worker::join(sotc_worker::kSiteKick); // round 114: any other job too (kickAs joins it), before the verify's copies
         g_rdram = rdram;
         g_rt = runtime;
         g_gameCtx = ctx;
         g_kickR = ctx->vu0_r;
         Item &it = g_items[0];
-        it.idleAt = false;
         it.obj = obj;
         it.cls = cls;
         it.frameSp = frameSp;
-        g_noAppend = m == 2;
         {
             std::lock_guard<std::mutex> lock(g_qMutex);
             g_qN = 1;
@@ -1896,37 +1624,28 @@ namespace char104
             g_qClose = false;
         }
         // Round 109: this batch's switches.
-        g_animeNow = g_anime109 && g_abAnime109 && m == 1;
-        g_openNow = g_open109 && g_abOpen109 && m == 1 && !g_noAppend;
-        g_objNow = g_obj109 && g_abObj109 && m == 1;
-        g_curNow = g_cur109 && m == 1;
-        g_deltaNow = g_delta111 && g_abDelta111 && m == 1; // round 111
+        g_animeNow = g_anime109 && g_abAnime109;
+        g_openNow = g_open109 && g_abOpen109;
+        g_objNow = g_obj109 && g_abObj109;
+        g_curNow = g_cur109;
+        g_deltaNow = g_delta111 && g_abDelta111; // round 111
         g_sprLazyNow = g_deltaNow && g_spr111;
         g_kickUs = nowUs();
         g_joinStartUs = 0;
-        g_kickSnapN = g_snapWantedN;
         g_batch = true;
-        if (g_recomp || m == 1)
-            sotc_worker::recompiledNext();
+        sotc_worker::recompiledNext();
         // Round 108: the audited natives on the worker; the wanted groups' walks from a copy made now.
-        sotc_worker::nativesNext(g_nat108 && g_abNat && m == 1);
-        if (g_snap108 && g_abSnap && m == 1)
+        sotc_worker::nativesNext(g_nat108 && g_abNat);
+        if (g_snap108 && g_abSnap)
         {
             AddTimer timer(g_tSnapG);
             sotc_worker::snapGroups(rdram, g_snapWanted, g_snapWantedN);
         }
-        // Round 108 (SOTC_ANIME108=1, default 0): the anime tables (ExecAnimeTableInfo: ExecCharaGeometry's last
-        // step, their sounds, particles, wind and rand) kept with their context and made at the batch's end after
-        // the join, each character's area test and Postprocess after them. Not exact (the check: 100 words differ
-        // in 165 checks, 0 without it): the tables' events read the game's state of the moment they run (the
-        // running sub-thread's object at 0x1e1550, which the game thread has moved on by the batch's end), so
-        // their sound / effect records come out different.
-        sotc_worker::deferNext(g_anime108 && g_abAnime && m == 1 ? 0x01169020u : 0u);
-        snapshot(it, !g_deltaNow || g_verify111);
+        snapshot(it, !g_deltaNow);
         bool kicked;
         {
             AddTimer timer(g_tKick);
-            kicked = sotc_worker::kickAs(rdram, runtime, *ctx, batchWork, nullptr, m == 2 ? admitAll : admitGeo, batchSetup, batchJoined);
+            kicked = sotc_worker::kickAs(rdram, runtime, *ctx, batchWork, nullptr, admitGeo, batchSetup, batchJoined);
         }
         if (!kicked)
         {
@@ -1940,23 +1659,16 @@ namespace char104
         return true;
     }
 
-    // decomp_scriptvm's frame end: the Postprocess of `obj` was done by its job.
+    // script_frame.cpp's frame end: the Postprocess of `obj` was done by its job.
     bool postDone(uint32_t obj)
     {
         if (g_postSkip != obj || obj == 0u)
             return false;
         g_postSkip = 0;
-        if (g_mode == 2) // joined at once (here: charaGeometry has returned, its frame is dead)
-            joinNow(3, sotc_worker::kSiteChar);
         return true;
     }
 
-    // The script pass: before a wake (SOTC_CHAR104_JOIN=wake) / at the group's end.
-    void beforeWake()
-    {
-        if (g_joinAt == 1)
-            joinNow(4, sotc_worker::kSiteChar);
-    }
+    // The script pass: at the group's end.
     void groupEnd() { joinNow(5, sotc_worker::kSiteChar); }
 
     void jobTick(uint64_t frame)
@@ -1993,8 +1705,6 @@ namespace char104
         g_postSkip = 0;
         g_eligibleLast = g_eligibleNow; // round 111 (SOTC_CHAR111_MIN)
         g_eligibleNow = 0;
-        if (g_calls && g_jobs && frame % 600u == 0u)
-            sotc_worker::callCensusReport("calls104");
         if (++g_frames104 % 600u != 0u || (g_jobs == 0u && g_netPausedFrames == 0u)) // (round 114: net114's pauses reported too)
             return;
         const double f = 600.0, nb = g_batches ? static_cast<double>(g_batches) : 1.0;
@@ -2002,20 +1712,19 @@ namespace char104
         // thread waited at the joins, a frame; the joins by site; the random stream handed back / in conflict.
         std::fprintf(stderr,
                      "[char104] frame %llu: %.2f characters in %.2f batches a frame on the worker, worker %.3f ms a frame (%.3f a batch, hand-over to join %.3f), "
-                     "the game thread waited %.3f ms a frame, parked batches %llu; joins: access %llu kick %llu now %llu wake %llu group %llu frame %llu chan %llu; "
+                     "the game thread waited %.3f ms a frame, parked batches %llu; joins: access %llu kick %llu group %llu frame %llu chan %llu; "
                      "random taken %llu conflicts %llu\n",
                      (unsigned long long)frame, g_jobs / f, g_batches / f, g_workerUs / f / 1000.0, g_workerUs / nb / 1000.0, g_batchUs / nb / 1000.0, g_waitUs / f / 1000.0,
-                     (unsigned long long)g_parkedBatches, (unsigned long long)g_siteJoin[1], (unsigned long long)g_siteJoin[2], (unsigned long long)g_siteJoin[3],
-                     (unsigned long long)g_siteJoin[4], (unsigned long long)g_siteJoin[5], (unsigned long long)g_siteJoin[6], (unsigned long long)g_siteJoin[7],
+                     (unsigned long long)g_parkedBatches, (unsigned long long)g_siteJoin[1], (unsigned long long)g_siteJoin[2],
+                     (unsigned long long)g_siteJoin[5], (unsigned long long)g_siteJoin[6], (unsigned long long)g_siteJoin[7],
                      (unsigned long long)g_rTaken, (unsigned long long)g_rConflict);
         {
             // [char108]: how much of the batches ran beside the game thread (the worker's time before
             // it parked, within the hand-over-to-join window), the game thread's time in those windows,
             // the snapshot's walks answered / missed, its links, the walk counts left at joins, the
             // groups wanted, appends refused (a snapshot group changed), natives / snapshot on.
-            uint64_t ans = 0, miss = 0, links = 0, resid = 0, deferred = 0, deferR = 0;
+            uint64_t ans = 0, miss = 0, links = 0, resid = 0;
             sotc_worker::snapStats(ans, miss, links, resid);
-            sotc_worker::deferStats(deferred, deferR);
             std::fprintf(stderr,
                          "[char108] frame %llu: beside the game thread %.3f ms a frame of the worker's %.3f (game thread in the windows %.3f), waited %.3f; "
                          "snapshot answered %llu missed %llu, links %.1f a batch, left counts %llu, groups %d:",
@@ -2023,8 +1732,8 @@ namespace char104
                          (unsigned long long)ans, (unsigned long long)miss, links / nb, (unsigned long long)resid, g_snapWantedN);
             for (int i = 0; i < g_snapWantedN && i < 6; ++i)
                 std::fprintf(stderr, " %08x", g_snapWanted[i]);
-            std::fprintf(stderr, "; appends refused %llu; anime tables kept %llu (R drawn in %llu); nat108 %d snap108 %d anime108 %d\n", (unsigned long long)g_appendRefused,
-                         (unsigned long long)deferred, (unsigned long long)deferR, g_nat108 && g_abNat ? 1 : 0, g_snap108 && g_abSnap ? 1 : 0, g_anime108 && g_abAnime ? 1 : 0);
+            std::fprintf(stderr, "; appends refused %llu; nat108 %d snap108 %d\n", (unsigned long long)g_appendRefused, g_nat108 && g_abNat ? 1 : 0,
+                         g_snap108 && g_abSnap ? 1 : 0);
             g_parUs = g_gameBesideUs = g_appendRefused = 0;
         }
         {
@@ -2046,12 +1755,12 @@ namespace char104
             int shown = 0;
             for (const auto &[o, c] : g_ungatedObjs)
                 if (shown++ < 8)
-                    std::fprintf(stderr, " %08x(type %u) x%llu", o, g_rdram ? g_rdram[(o + 8u) & PS2_RAM_MASK] : 0u, (unsigned long long)c);
+                    std::fprintf(stderr, " %08x(type %u) x%llu", o, g_mem.base ? g_mem.byte(o + offsetof(GameObject, type)) : 0u, (unsigned long long)c);
             shown = 0;
             std::fprintf(stderr, "; kept near:");
             for (const auto &[o, n] : g_nearObjs)
                 if (shown++ < 8)
-                    std::fprintf(stderr, " %08x(type %u) x%llu at %.1f", o, g_rdram ? g_rdram[(o + 8u) & PS2_RAM_MASK] : 0u, (unsigned long long)n.first, n.second);
+                    std::fprintf(stderr, " %08x(type %u) x%llu at %.1f", o, g_mem.base ? g_mem.byte(o + offsetof(GameObject, type)) : 0u, (unsigned long long)n.first, n.second);
             g_nearObjs.clear();
             {
                 std::vector<std::pair<uint64_t, uint64_t>> v;
@@ -2066,41 +1775,24 @@ namespace char104
             std::fprintf(stderr, " | anime109 %d open109 %d obj109 %d (R %.0f)\n", g_anime109 && g_abAnime109 ? 1 : 0, g_open109 && g_abOpen109 ? 1 : 0,
                          g_obj109 && g_abObj109 ? 1 : 0, g_obj109R);
             // [char111]: characters held on the game thread (another object reads them), marks (access joins that held one), held now.
-            std::fprintf(stderr, "[char111] frame %llu: few-character frames' characters on the game thread %.2f a frame (min %d); held on the game thread %llu (%.2f a frame), marked %llu, held now %u; hold111 %d; worker a frame: areas brought %.3f ms, characters %.3f ms; game thread a frame: hand-over copies %.3f ms, joins' merges %.3f ms, hand-over path %.3f ms (deltas %.3f, group copies %.3f, kicks %.3f incl. the first deltas, anime predictor %.3f); characters' runs before the join %.3f of %.3f ms a frame, %llu of %llu with under a quarter before it; deepest call 0x%x below the work stack's top; delta111 %d: appends %llu with %.1f chunks each, first characters' chunks %.1f a frame, full copies %llu, refused %llu; spr111 %d: the game changed the scratchpad in %llu batches, the jobs used it in %llu, violations %llu; verify: characters %llu, bytes off %llu, copy off %llu\n", (unsigned long long)frame,
+            std::fprintf(stderr, "[char111] frame %llu: few-character frames' characters on the game thread %.2f a frame (min %d); held on the game thread %llu (%.2f a frame), marked %llu, held now %u; hold111 %d; worker a frame: areas brought %.3f ms, characters %.3f ms; game thread a frame: hand-over copies %.3f ms, joins' merges %.3f ms, hand-over path %.3f ms (deltas %.3f, group copies %.3f, kicks %.3f incl. the first deltas, anime predictor %.3f); characters' runs before the join %.3f of %.3f ms a frame, %llu of %llu with under a quarter before it; deepest call 0x%x below the work stack's top; delta111 %d: appends %llu with %.1f chunks each, first characters' chunks %.1f a frame, full copies %llu, refused %llu; spr111 %d: the game changed the scratchpad in %llu batches, the jobs used it in %llu, violations %llu\n", (unsigned long long)frame,
                          g_fewKept / f, g_minChars, (unsigned long long)g_heldKept, g_heldKept / f, (unsigned long long)g_heldMarks, g_held.size(), g_hold111 && g_abHold111 ? 1 : 0,
                          g_bringUs / f / 1000.0, g_runUs / f / 1000.0, g_snapUs / f / 1000.0, g_mergeUs / f / 1000.0, g_kickPathUs / f / 1000.0, g_tDelta / f / 1000.0, g_tSnapG / f / 1000.0, g_tKick / f / 1000.0, g_tAnime / f / 1000.0, g_ovBefore / f / 1000.0, g_ovRun / f / 1000.0, (unsigned long long)g_ovGainless, (unsigned long long)g_ovItems, g_depthMax, g_delta111 && g_abDelta111 ? 1 : 0,
                          (unsigned long long)g_deltaItems, g_deltaItems ? static_cast<double>(g_deltaChunks) / g_deltaItems : 0.0, g_deltaSync / f, (unsigned long long)g_deltaFull,
-                         (unsigned long long)g_deltaRefused, g_spr111, (unsigned long long)g_sprChanged, (unsigned long long)g_sprTouched, (unsigned long long)g_sprViolations,
-                         (unsigned long long)g_verifyItems, (unsigned long long)g_verifyBad, (unsigned long long)g_verifyRollBad);
+                         (unsigned long long)g_deltaRefused, g_spr111, (unsigned long long)g_sprChanged, (unsigned long long)g_sprTouched, (unsigned long long)g_sprViolations);
             g_deltaItems = g_deltaChunks = g_deltaSync = g_deltaFull = g_deltaRefused = 0;
             g_sprChanged = g_sprTouched = 0;
             g_ovBefore = g_ovRun = g_ovItems = g_ovGainless = 0;
             g_depthMax = 0;
-            if (g_diff111 && g_diffN[4])
-            {
-                const double n = static_cast<double>(g_diffN[4]);
-                std::fprintf(stderr, "[char111d] appends %llu: chunks changed since the previous hand-over: stack %.1f of %u, post %.1f of %u, scratchpad %.1f of %u, VU0 data %.1f of %u\n",
-                             (unsigned long long)g_diffN[4], g_diffN[0] / n, static_cast<unsigned>((kStackCopy + 0x40u) / 16u), g_diffN[1] / n, static_cast<unsigned>(kPostCopy / 16u),
-                             g_diffN[2] / n, static_cast<unsigned>(PS2_SCRATCHPAD_SIZE / 16u), g_diffN[3] / n, static_cast<unsigned>(PS2_VU0_DATA_SIZE / 16u));
-                for (uint64_t &x : g_diffN)
-                    x = 0;
-            }
             g_heldKept = g_heldMarks = g_fewKept = 0;
             {
-                // [char114]: gain114's characters kept on the game thread (no batch running / the worker idle), those still
-                // appended behind a busy worker, gainless runs by kind of hand-over (first of a batch / appended to an
-                // idle worker / behind a busy one), the open queue's wake (an append's notify to the worker running) and
-                // the hand-overs' (sotc_worker's start) latency histograms (µs: <25 / <50 / <100 / <200 / more).
+                // [char114]: the open queue's wake (an append's notify to the worker running) and the hand-overs'
+                // (sotc_worker's start) latency histograms (µs: <25 / <50 / <100 / <200 / more).
                 uint64_t sh[5] = {}, shN = 0, shUs = 0;
                 sotc_worker::startLatHist(sh, shN, shUs);
                 std::fprintf(stderr,
-                             "[char114] frame %llu: gain114 %d (%d us, probe %d): kept on the game thread %.2f a frame (no batch %.2f, worker idle %.2f), appended behind a busy worker %.2f, tried again %llu, objects %llu"
-                             " | gainless (< %d us before the join): first %llu of %llu, appended to an idle worker %llu of %llu, behind a busy one %llu of %llu"
-                             " | open-queue wakes %llu, %.3f ms mean [%llu %llu %llu %llu %llu] | hand-over starts %llu, %.3f ms mean [%llu %llu %llu %llu %llu]\n",
-                             (unsigned long long)frame, g_gain114 && g_abGain114 ? 1 : 0, g_gainUs, g_gainProbe, (g_gainKeptNew + g_gainKeptIdle) / f, g_gainKeptNew / f,
-                             g_gainKeptIdle / f, g_gainAppBusy / f, (unsigned long long)g_gainTried, (unsigned long long)g_gainRec.size(), g_gainUs, (unsigned long long)g_ovGlFirst,
-                             (unsigned long long)g_ovFirst, (unsigned long long)g_ovGlIdle, (unsigned long long)g_ovIdle, (unsigned long long)g_ovGlBusy, (unsigned long long)g_ovBusy,
-                             (unsigned long long)g_wakeN, g_wakeN ? g_wakeUs / 1000.0 / g_wakeN : 0.0, (unsigned long long)g_wakeHist[0], (unsigned long long)g_wakeHist[1],
+                             "[char114] frame %llu: open-queue wakes %llu, %.3f ms mean [%llu %llu %llu %llu %llu] | hand-over starts %llu, %.3f ms mean [%llu %llu %llu %llu %llu]\n",
+                             (unsigned long long)frame, (unsigned long long)g_wakeN, g_wakeN ? g_wakeUs / 1000.0 / g_wakeN : 0.0, (unsigned long long)g_wakeHist[0], (unsigned long long)g_wakeHist[1],
                              (unsigned long long)g_wakeHist[2], (unsigned long long)g_wakeHist[3], (unsigned long long)g_wakeHist[4], (unsigned long long)shN,
                              shN ? shUs / 1000.0 / shN : 0.0, (unsigned long long)sh[0], (unsigned long long)sh[1], (unsigned long long)sh[2], (unsigned long long)sh[3],
                              (unsigned long long)sh[4]);
@@ -2110,14 +1802,9 @@ namespace char104
                              sotc_decomp::g_gameFrame < g_netPauseUntil ? 1 : 0, (unsigned long long)g_netPauseLen);
                 g_netWins = g_netWinsLow = g_netPausedFrames = g_netKept = 0;
                 g_netSum = 0.0;
-                g_gainKeptNew = g_gainKeptIdle = g_gainAppBusy = g_gainTried = 0;
-                g_ovGlFirst = g_ovFirst = g_ovGlIdle = g_ovIdle = g_ovGlBusy = g_ovBusy = 0;
                 g_wakeN = g_wakeUs = 0;
                 for (uint64_t &x : g_wakeHist)
                     x = 0;
-                const uint64_t now = sotc_decomp::g_gameFrame;
-                for (auto it = g_gainRec.begin(); it != g_gainRec.end();)
-                    it = it->second.frame + 600u < now ? g_gainRec.erase(it) : std::next(it);
             }
             g_bringUs = g_runUs = g_snapUs = g_mergeUs = g_kickPathUs = g_tDelta = g_tSnapG = g_tKick = g_tAnime = 0;
             g_animeHeld = 0;

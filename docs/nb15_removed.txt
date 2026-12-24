@@ -1,0 +1,4 @@
+# Round NB15's functions without their generated body (docs/decomp_nb15.md), as docs/nb11_removed.txt .. nb14_removed.txt: their slot's
+# hand native (game/overrides) never runs the recompiled code any more, their lifted copies are deleted. tools/co1_reach.py (remade():
+# 'gone'), x1_dead_generated.py and tools/nb11_retire.py read this list.
+0x010bb258 CalcNodeInterp gone
