@@ -20181,5 +20181,23 @@
    "docs/vb1.md"
   ],
   "kill_switch": true
+ },
+ "SOTC_VB2_ASKED": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_VB2_ASKED=0, std::getenv in every build)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/world_shapes.cpp",
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
+  ],
+  "round": "VB2",
+  "evidence": "Round VB2 (docs/vb2.md): a world model (WV1 shapes) drawn before the build thread made it was left out of the frame ('late'): a block of ground streaming in while riding was missing for one or more frames and what lies beyond showed through (the user's Vita3K video: a water plane with its mirror image across the sand plain, a grey slab before Agro). Now model and texture builds go first in the build queue and a draw that asks before the build is done makes it (or waits for it, at most 40 ms); ride A/B in Vita3K: 55-106 late models a run before, 0 after. SOTC_VB2_SLOW_FRAMES=<n> (check knob) holds every model build back n frames to show the holes.",
+  "role": "switch",
+  "console": "pending",
+  "docs": [
+   "docs/vb2.md"
+  ],
+  "kill_switch": true
  }
 }

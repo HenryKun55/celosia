@@ -239,6 +239,7 @@ namespace native_renderer
     {
         uint64_t ids[2] = {0, 0};
         uint32_t idCount = 0;
+        bool first = false; // round VB2: taken before the jobs without it (the world's models: drawn the frames after they arrive)
         virtual ~AsyncWork() = default;
         virtual void work() = 0;
         virtual void finish() = 0;

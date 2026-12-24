@@ -29,15 +29,19 @@ namespace world_shapes
     void leave(uint8_t *ram, uint32_t header);
     // The model's number as the header holds it (0: none, or a model that left).
     uint32_t number(const uint8_t *ram, uint32_t header);
-    // The pieces by the packet's place in the list. nullptr: not made yet (the caller goes on without them, nobody waits), or no
-    // model of that number. Valid until a few frames after it leaves.
+    // The pieces by the packet's place in the list. Not made yet: made now, or waited for (round VB2; SOTC_VB2_ASKED=0: nullptr,
+    // the caller goes on without them). nullptr: no model of that number. Valid until a few frames after it leaves.
     const std::vector<Piece> *pieces(uint32_t number);
+    // Round VB2: SOTC_VB2_ASKED (on unless =0): model and texture builds go first in the build queue, a model asked before it
+    // is made is made (or waited for) at the draw.
+    bool askedBuilds();
     // The game's frame starts: models that left go.
     void frame(uint64_t frame);
     struct Stats
     {
         uint64_t arrived = 0, left = 0, live = 0, pieces = 0, copyUs = 0, worstCopyUs = 0, buildUs = 0, worstBuildUs = 0, late = 0, lateFrames = 0, worstLateFrames = 0,
                  gpuBytes = 0, peakGpuBytes = 0, waitingBytes = 0, peakWaitingBytes = 0, badPackets = 0;
+        uint64_t askedBuilt = 0, askedWaited = 0, askedUs = 0, worstAskedUs = 0; // round VB2: asked before built: made at the draw / waited for
         uint64_t firstAsked[8] = {}; // models by the frames from arrival to the first draw (the last: 7 or more)
     };
     Stats stats();

@@ -2481,6 +2481,7 @@ namespace native_renderer
         std::mutex mutex;
         std::condition_variable wake;
         std::deque<Job> todo;
+        std::deque<Job> todoFirst; // round VB2: jobs marked AsyncWork::first, taken before todo's
         std::vector<Job> done;
         bool started = false;
         // The game thread's: ids of jobs not taken up yet (asked at every draw
@@ -2499,7 +2500,7 @@ namespace native_renderer
             {
                 std::lock_guard<std::mutex> lock(mutex);
                 for (Job &job : staged)
-                    todo.push_back(std::move(job));
+                    (job.w && job.w->first ? todoFirst : todo).push_back(std::move(job));
                 sleeper = sleeping;
             }
             staged.clear();
@@ -2526,7 +2527,7 @@ namespace native_renderer
                 ps2_hang::mark(ps2_hang::kBuild, "waits for a build");
                 {
                     std::unique_lock<std::mutex> lock(mutex);
-                    while (todo.empty())
+                    while (todo.empty() && todoFirst.empty())
                     {
 #if defined(__vita__)
                         // Round 105 (build105): idle on a kernel semaphore
@@ -2550,8 +2551,9 @@ namespace native_renderer
 #endif
                         wake.wait_for(lock, std::chrono::milliseconds(2));
                     }
-                    job = std::move(todo.front());
-                    todo.pop_front();
+                    std::deque<Job> &from = todoFirst.empty() ? todo : todoFirst;
+                    job = std::move(from.front());
+                    from.pop_front();
                 }
                 ps2_hang::mark(ps2_hang::kBuild, "in a build");
                 if (job.w)
@@ -3098,7 +3100,8 @@ namespace native_renderer
     // recorder asked for again (hasMesh says no for what it has not got) is
     // of the same content (ids hash it), so the backend's copy is drawn.
     inline bool heldMesh(uint64_t id) { return asyncPending(id) && !(native_recorder::active() && backend() && g_backend->hasMesh(id)); }
-    inline bool heldTexture(uint64_t id) { return id && asyncPending(id) && !(native_recorder::active() && backend() && g_backend->hasTexture(id)); }
+    // Round VB2: a texture a draw unpacked and handed over before its job was taken up is the backend's already: not held.
+    inline bool heldTexture(uint64_t id) { return id && asyncPending(id) && !(backend() && g_backend->hasTexture(id)); }
     // Round SP2 (SOTC_DRAW_HASH): a draw into the frame's ordered hash (as tapDraw, 2D draws too; a per-frame mesh by content).
     void dhDraw(uint64_t mesh, const float clip[16], const DrawState &s)
     {
