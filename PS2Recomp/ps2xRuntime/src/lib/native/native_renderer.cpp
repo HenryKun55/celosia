@@ -1661,6 +1661,23 @@ namespace native_renderer
                 case kDma:
                     mask = U1 | C3;
                     pl1moved = true;
+                    if (kind == kBuild)
+                    {
+                        // Round VB1 (docs/vb1.md; SOTC_VB1_BUILD_PRIO=0 the off switch, std::getenv in every build): with
+                        // SP2_CORE3's hook worker (priority 150) on cores 1 and 3 the shape builder (191) found neither core
+                        // free while the worker had jobs: the user's 0.3.0 console log has 5.6 ms of build wall time a model
+                        // against 3.0-3.7 in the 0.2.0 logs (worker on core 1 alone), and 17 % of the models late (not drawn
+                        // until built: scenery that blinks in while riding) against 5-8 %. The builder now runs just above the
+                        // worker (149): its 0.4-0.5 ms a frame takes one of the two cores, the worker keeps the other.
+                        static const bool vb1Prio = []
+                        {
+                            const char *e = std::getenv("SOTC_VB1_BUILD_PRIO");
+                            const char *c = std::getenv("SOTC_SP2_CORE3");
+                            return !(e && e[0] == '0') && (pl1 == 2 || !(c && c[0] == '0'));
+                        }();
+                        if (vb1Prio)
+                            prio = 149;
+                    }
                     break;
                 default:
                     break;
