@@ -1,4 +1,234 @@
 {
+ "SOTC_DRAW_HASH": {
+  "class": "D",
+  "default_now": "off (dev builds)",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
+  ],
+  "round": "SP2",
+  "evidence": "[dhash] per-frame draw / upload hash",
+  "role": "check",
+  "docs": [
+   "docs/sp2.md"
+  ]
+ },
+ "SOTC_SP2_CORE3": {
+  "class": "A",
+  "default_now": "on where core 3 is ours (kill switch SOTC_SP2_CORE3=0, std::getenv in every build)",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp"
+  ],
+  "round": "SP2",
+  "evidence": "thread placement only (no result changes); not reached in Vita3K",
+  "role": "switch",
+  "console": "no",
+  "docs": [
+   "docs/sp2.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_SP2_MOVE": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_SP2_MOVE=0, std::getenv in every build)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sp2_move.h",
+   "game/overrides/sotc_native.cpp",
+   "game/overrides/sotc_overrides.cpp"
+  ],
+  "round": "SP2",
+  "evidence": "Vita3K 222 MHz R1 forest: 99% of the moves with jobs queued went on at once, 0 whole joins; SOTC_SP2_MOVE_CHECK under SOTC_HOOK_ASYNC_VERIFY with a slowed worker: 885 396 jobs 0 inputs differ, 448 405 model jobs 0 run inputs changed, 762 textured 2D 0 (docs/sp2.md)",
+  "role": "switch",
+  "console": "no",
+  "docs": [
+   "docs/sp2.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_SP2_MOVE_CHECK": {
+  "class": "D",
+  "default_now": "off (dev builds)",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "SP2",
+  "evidence": "the move path under SOTC_HOOK_ASYNC_VERIFY",
+  "role": "check",
+  "docs": [
+   "docs/sp2.md"
+  ]
+ },
+ "SOTC_SP2_MOVE_LOG": {
+  "class": "D",
+  "default_now": "off",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "SP2",
+  "evidence": "[sp2move] counts every <n> frames",
+  "role": "log",
+  "docs": [
+   "docs/sp2.md"
+  ]
+ },
+ "SOTC_SP4_CLIP": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_SP4_CLIP=0, std::getenv in every build)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/t3_ps2view.cpp",
+   "game/overrides/t3_ps2view.h",
+   "game/overrides/decomp_walk.cpp"
+  ],
+  "round": "SP4",
+  "evidence": "Round SP4 (docs/sp4.md): the display walk's group-pass clips (t3::clip) made ahead on a helper thread (core 3 alone when ours), taken only when camera, frame switches, model entry (table write count) and ClipIn are the same; Vita3K R1 forest check mode 1 114 491 + 901 290 taken, 0 differ; tools/sp4_clip_check.py 2 x 20 000 cases 0 differ, 6 mutants killed; in-run A/B (SOTC_SP4_CLIP_AB) group pass -10 to -25 us a walk, rest of the walk equal. Console ESTIMATE -0.02 to -0.08 ms a frame (small).",
+  "role": "switch",
+  "console": "A/B pending",
+  "docs": [
+   "docs/sp4.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_SP4_CLIP_CHECK": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": [
+   "game/overrides/t3_ps2view.cpp"
+  ],
+  "round": "SP4",
+  "evidence": "every clip taken from the helper also made on the game thread and compared ([sp4clip] ... check differ)",
+  "role": "check",
+  "docs": [
+   "docs/sp4.md"
+  ]
+ },
+ "SOTC_SP4_CLIP_AB": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": [
+   "game/overrides/t3_ps2view.cpp",
+   "game/overrides/decomp_walk.cpp"
+  ],
+  "round": "SP4",
+  "evidence": "the outermost walks alternate the clip helper on / off, both arms timed in one run ([sp4ab] lines)",
+  "role": "measure",
+  "docs": [
+   "docs/sp4.md"
+  ]
+ },
+ "SOTC_SP5_WIND": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_SP5_WIND=0, std::getenv in every build)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/wind.cpp"
+  ],
+  "round": "SP5",
+  "evidence": "Round SP5 (docs/sp5.md): wind::at() (cloth, hair, manes, particles; ~30 calls a frame on the R1 forest) keeps the zones found in place with a byte order index: no zeroed 80-entry array and no memmove a call (sampler: wind::at 0.36 % + its memmove 0.35 % of the game thread); exact by construction; tools/sp5_wind_check.py 2 x 20 000 cases 0 differ, 6 mutants killed; Vita3K check 495 951 calls 0 differ; in-run A/B (SOTC_SP5_WIND_AB) 66.1 vs 112.1 us a frame (-46 us). Console ESTIMATE -0.04 to -0.10 ms a frame (small).",
+  "role": "switch",
+  "console": "A/B pending",
+  "docs": [
+   "docs/sp5.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_SP5_WIND_CHECK": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": [
+   "game/overrides/wind.cpp"
+  ],
+  "round": "SP5",
+  "evidence": "every wind::at() also orders its zones as the old body does and compares the sums' bits ([sp5wind] ... check differ)",
+  "role": "check",
+  "docs": [
+   "docs/sp5.md"
+  ]
+ },
+ "SOTC_SP5_WIND_AB": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": [
+   "game/overrides/wind.cpp"
+  ],
+  "round": "SP5",
+  "evidence": "the frames (doit_wind_manager) alternate the new and the old wind::at(), each arm's calls timed in one run ([sp5wind] A/B lines)",
+  "role": "measure",
+  "docs": [
+   "docs/sp5.md"
+  ]
+ },
+ "SOTC_SP7_LIGHT": {
+  "class": "D",
+  "default_now": "off (opt-in SOTC_SP7_LIGHT=1, std::getenv in every build; its in-run A/B is a loss)",
+  "proposed_default": "off",
+  "files": ["game/overrides/sp7_light.cpp", "game/overrides/decomp_light.cpp", "game/overrides/light_layout.cpp"],
+  "round": "SP7",
+  "evidence": "Round SP7 (docs/sp7.md): walk 1 of the light pass runs every CalcLightLayoutObj first half, the colour managers on a helper thread (core 3), then the second halves in order; exact after the SP7 fix (each second half puts its own light block back at sp+0; the last manager before a callback or the walk end made on the game thread for the work area scratch); in-run A/B 917 vs 591 us (cen_pc5) and 333 vs 286 us (lab_pc4): the helper is SLOWER, so it stays off. The release gain of SP7 is the native SetGeoDispClassLightColMan (light_native.*), not this switch.",
+  "role": "switch",
+  "docs": [
+   "docs/sp7.md"
+  ]
+ },
+ "SOTC_SP7_LIGHT_CHECK": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": ["game/overrides/sp7_light.cpp", "game/overrides/decomp_light.cpp", "game/overrides/light_layout.cpp"],
+  "round": "SP7",
+  "evidence": "every job taken is made again on the game thread on copies and its block (+0x40..+0xBF, flag bit 1, f0) compared ([sp7light] check differ); every 300th pass also the whole walk serial then SP7 from the same snapshot, all RAM / scratchpad / registers compared ([sp7diff]): the second halves' light displays and the scratch too",
+  "role": "check",
+  "docs": [
+   "docs/sp7.md"
+  ]
+ },
+ "SOTC_SP7_LIGHT_AB": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": ["game/overrides/sp7_light.cpp", "game/overrides/decomp_light.cpp", "game/overrides/light_layout.cpp"],
+  "round": "SP7",
+  "evidence": "the passes alternate the helper walk and the serial walk (both with the native manager), walk 1 timed per arm ([sp7ab] lines every 600 frames)",
+  "role": "measure",
+  "docs": [
+   "docs/sp7.md"
+  ]
+ },
+ "SOTC_SP7_LIGHT_DIFF": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": ["game/overrides/sp7_light.cpp", "game/overrides/decomp_light.cpp", "game/overrides/light_layout.cpp"],
+  "round": "SP7",
+  "evidence": "SOTC_SP7_LIGHT_DIFF=<n>: every n-th pass walk 1 serial, its end state kept, then the SP7 walk from the same start; differing RAM / scratchpad ranges and registers printed ([sp7diff] ... N of M passes equal)",
+  "role": "check",
+  "docs": [
+   "docs/sp7.md"
+  ]
+ },
+ "SOTC_SP7_LIGHT_LOG": {
+  "class": "D",
+  "default_now": "off (dev builds: ps2_diag::env)",
+  "files": ["game/overrides/sp7_light.cpp"],
+  "round": "SP7",
+  "evidence": "SOTC_SP7_LIGHT_LOG=<n>: the helper's counters every n frames ([sp7light] passes / jobs / taken / made here / last before a callback / differ / cached / check)",
+  "role": "measure",
+  "docs": [
+   "docs/sp7.md"
+  ]
+ },
+ "SOTC_SP4_STATS": {
+  "class": "D",
+  "default_now": "off: a compile-time #define (game/overrides/sp4_stats.h, 0 in every package; tools/sp4kit/statsbuild.sh sets it in a kit copy)",
+  "files": [
+   "game/overrides/sp4_stats.h",
+   "game/overrides/script_pass.cpp"
+  ],
+  "round": "SP4",
+  "evidence": "the script bodies' census: every wake timed by its body, [sp4s] lines every 600 frames",
+  "role": "measure",
+  "docs": [
+   "docs/sp4.md"
+  ]
+ },
  "SOTC_2D_TEX_ASYNC": {
   "class": "A",
   "default_now": "on (from comment)",
@@ -16356,6 +16586,22 @@
   "role": "switch",
   "compiled_out_by_release_build": true,
   "f1": "deleted with the E switch it checked / logged"
+ },
+ "SOTC_SP1": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on (=0 only for the console A/B; delete the =0 path later)",
+  "files": [
+   "game/overrides/decomp_subthread.cpp",
+   "game/overrides/decomp_sema.cpp"
+  ],
+  "round": "SP1",
+  "evidence": "Round SP1 (docs/sp1.md): the sleeping sub-threads' flat table and WaitSema's uncontended path; tools/sp1_subthread_check.py 20 000 cases 0 differ on and off, mutants killed; =0 restores the unordered_map and the WaitSema stub.",
+  "role": "switch",
+  "console": "A/B pending",
+  "docs": [
+   "docs/sp1.md"
+  ]
  },
  "SOTC_SPR111": {
   "class": "F",

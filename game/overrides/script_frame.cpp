@@ -29,6 +29,7 @@
 // boot ELF's functions) are read from the live words.
 // Proof: tools/nb41_scriptframe_check.py (the old bodies against this).
 #include "host_kit.h"
+#include "sp1_stats.h"
 
 namespace char104 // round 104 (decomp_char104.cpp)
 {
@@ -91,6 +92,7 @@ namespace script_frame
         switch (type < 24u ? g.word(kTable + type * 4u) - kFrameEnd : 0x260u)
         {
         case 0x40u: // 013CFCA0, the letters, sleep, the clip loop of view clips and sleeps
+            SP1_COUNT(kFeCase0);
             call(kFrameEnd + 0xA48u, 0x40u);
             withObj(0x48u);
             callAt(0x50u);
@@ -98,15 +100,18 @@ namespace script_frame
                 do
                 {
                     viewClip(0x70u);
+                    SP1_COUNT(kClipSleeps);
                     callAt(0x90u);
                 } while (clipOn());
             return leave();
 
         case 0xB0u: // the letters, the sleep as a tail jump
+            SP1_COUNT(kFeCase1);
             withObj(0xB0u);
             return tail(t.jal(kFrameEnd + 0xC4u));
 
         case 0xD0u: // the letters, sleep, 013CFE40, the clip loop of letters and sleeps
+            SP1_COUNT(kFeCase2);
             withObj(0xD0u);
             callAt(0xD8u);
             call(kFrameEnd + 0xBE8u, 0xE0u);
@@ -119,6 +124,7 @@ namespace script_frame
             return leave();
 
         case 0x128u: // the letters, sleep, ExecScriptLayoutObj(obj) as a tail jump
+            SP1_COUNT(kFeCase3);
             withObj(0x128u);
             callAt(0x130u);
             t.set64(4, obj);
@@ -126,6 +132,7 @@ namespace script_frame
 
         case 0x150u: // a character
         {
+            SP1_COUNT(kFeCase4);
             withObj(0x150u); // GetCharacterClass
             if (g.sbyte(t.get32(2) + 0xCECu) != 0)
                 call(kFrameEnd + 0x988u, 0x164u);
@@ -144,6 +151,7 @@ namespace script_frame
         }
 
         case 0x1E0u: // 013CFD80; the wait word: letters and sleeps for good; else the clip loop of letters and sleeps
+            SP1_COUNT(kFeCase5);
             call(kFrameEnd + 0xB28u, 0x1E0u);
             if (g.word(kCharaWait) != 0u)
                 for (;;)
@@ -162,6 +170,7 @@ namespace script_frame
             return leave();
 
         default: // 0x260 (the table's 24 words are the cases above: the ELF's words): the letters, sleep
+            SP1_COUNT(kFeCase6);
             withObj(0x260u);
             callAt(0x268u);
             return leave();
@@ -174,6 +183,7 @@ namespace script_frame
         const Thread t{block, c, rt};
         const uint64_t ra = t.get(31);
         const uint32_t sp = t.get32(29);
+        SP1_COUNT(kScrRun);
         t.set64(4, thisSubThread(t, Block{block}, kScrRun + 8u, sp - 0x10u));
         t.set64(31, ra);
         t.set(29, sp);
@@ -196,6 +206,12 @@ namespace script_frame
             for (uint32_t k = static_cast<uint32_t>(n) - 1u;; --k)
             {
                 t.set64(4, self);
+#if SOTC_SP1_STATS
+                if (k == 0u)
+                    SP1_COUNT(kRunMLast);
+                else
+                    SP1_COUNT(kRunMIdle);
+#endif
                 t.call(kFrameEnd, frameEnd, kScrRun + 0x50u, sp);
                 if (k == 0u)
                     break;

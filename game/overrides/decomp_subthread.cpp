@@ -37,6 +37,7 @@
 // copies every register; nothing reads those.
 #include "sotc_decomp.h"
 #include "runtime/host_co.h"
+#include "sp1_stats.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -49,6 +50,35 @@
 #include <vector>
 #if defined(__ARM_NEON) || defined(__ARM_NEON__)
 #include <arm_neon.h>
+#endif
+#if SOTC_SP1_STATS
+#if defined(__vita__)
+#include <psp2/kernel/processmgr.h>
+#else
+#include <chrono>
+#endif
+namespace sp1_stats
+{
+    uint64_t nowUs()
+    {
+#if defined(__vita__)
+        return sceKernelGetProcessTimeWide();
+#else
+        return (uint64_t)std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+#endif
+    }
+    uint64_t g_tIn = 0, g_tS = 0; // this wake's switch in, the sleep's (or the end's) entry
+    // The script VM's state as the frame leaves it, hashed in order (FNV-1a 64): each wake's object, its record, and what the
+    // sub-thread leaves at its sleep or end (its register frame's live slots, the switch's words, the running object).
+    uint64_t g_hash = 1469598103934665603ull, g_hashed = 0;
+    inline void mix(const void *p, size_t n)
+    {
+        const uint8_t *b = static_cast<const uint8_t *>(p);
+        for (size_t i = 0; i < n; ++i)
+            g_hash = (g_hash ^ b[i]) * 1099511628211ull;
+    }
+    inline void mixWord(uint64_t v) { mix(&v, 8); }
+}
 #endif
 
 namespace decomp_subthread
@@ -238,7 +268,129 @@ namespace decomp_subthread
             std::vector<uint8_t> bytes;
         };
         host_co::Stack g_stack;
-        std::unordered_map<uint32_t, Frames> g_sleeping; // by record
+        std::unordered_map<uint32_t, Frames> g_sleeping; // by record (SOTC_SP1=0)
+
+        // Round SP1 (docs/sp1.md): the sleeping sub-threads in one flat table instead of the unordered_map (on unless
+        // SOTC_SP1=0, read at the first wake): open addressing by record (linear probing, a power-of-two size, at most half
+        // full, deletion by backward shift), each entry holding its host frames inline up to kInline bytes (a heap block of its
+        // own past that). A wake finds its entry with one hashed probe and copies the frames back from the entry's own lines:
+        // no bucket array, node or vector header on the way (on the console each was a cold line a wake). The entries are the
+        // map's: made, found, dropped (a sub-thread's end, the sweep's rule at the same size trigger) at the same moments, so
+        // the counts and every resume / fresh start are the map's.
+        constexpr uint32_t kInline = 640u; // the frames' bytes inline (a world frame's mean ~430, the largest seen 1 576)
+        struct Sleeper
+        {
+            uint32_t record, pc, sp, size;
+            uintptr_t hostSp;
+            uint8_t *heap;
+            uint32_t heapCap, used;
+            uint8_t inl[kInline];
+            uint8_t *data() { return size <= kInline ? inl : heap; }
+            void resize(uint32_t n)
+            {
+                if (n > kInline && n > heapCap)
+                {
+                    uint8_t *const h = static_cast<uint8_t *>(std::realloc(heap, n));
+                    if (!h)
+                        std::abort();
+                    heap = h;
+                    heapCap = n;
+                }
+                size = n;
+            }
+        };
+        struct Sleepers
+        {
+            Sleeper *slot = nullptr;
+            uint32_t bits = 0, count = 0;
+            static uint32_t hash(uint32_t record, uint32_t bits) { return (record * 2654435761u) >> (32u - bits); }
+            uint32_t mask() const { return (1u << bits) - 1u; }
+            Sleeper *find(uint32_t record) const
+            {
+                if (!slot)
+                    return nullptr;
+                for (uint32_t i = hash(record, bits);; i = (i + 1u) & mask())
+                {
+                    Sleeper &e = slot[i];
+                    if (!e.used)
+                        return nullptr;
+                    if (e.record == record)
+                        return &e;
+                }
+            }
+            void place(Sleeper &from)
+            {
+                for (uint32_t i = hash(from.record, bits);; i = (i + 1u) & mask())
+                    if (!slot[i].used)
+                    {
+                        std::memcpy(static_cast<void *>(&slot[i]), &from, sizeof(Sleeper));
+                        return;
+                    }
+            }
+            void grow()
+            {
+                Sleeper *const old = slot;
+                const uint32_t oldSize = slot ? 1u << bits : 0u;
+                bits = bits ? bits + 1u : 8u;
+                slot = static_cast<Sleeper *>(std::calloc(1u << bits, sizeof(Sleeper)));
+                if (!slot)
+                    std::abort();
+                for (uint32_t i = 0; i < oldSize; ++i)
+                    if (old[i].used)
+                        place(old[i]);
+                std::free(old);
+            }
+            // a new entry (the record has none): zeroed, as the map's operator[] makes it
+            Sleeper *add(uint32_t record)
+            {
+                if (!slot || (count + 1u) * 2u > (1u << bits))
+                    grow();
+                for (uint32_t i = hash(record, bits);; i = (i + 1u) & mask())
+                {
+                    Sleeper &e = slot[i];
+                    if (!e.used)
+                    {
+                        std::memset(static_cast<void *>(&e), 0, offsetof(Sleeper, inl));
+                        e.used = 1u;
+                        e.record = record;
+                        ++count;
+                        return &e;
+                    }
+                }
+            }
+            void erase(uint32_t record)
+            {
+                Sleeper *const e = find(record);
+                if (!e)
+                    return;
+                std::free(e->heap);
+                uint32_t i = static_cast<uint32_t>(e - slot);
+                e->used = 0u;
+                --count;
+                // backward shift: the entries after it in its run move up when their home is not between
+                for (uint32_t j = (i + 1u) & mask(); slot[j].used; j = (j + 1u) & mask())
+                {
+                    const uint32_t h = hash(slot[j].record, bits);
+                    if (((j - h) & mask()) >= ((j - i) & mask()))
+                    {
+                        std::memcpy(static_cast<void *>(&slot[i]), &slot[j], sizeof(Sleeper));
+                        slot[j].used = 0u;
+                        i = j;
+                    }
+                }
+            }
+        };
+        Sleepers g_flat;
+        int g_sp1 = -1; // SOTC_SP1 (the flat table; read at the first wake)
+        inline bool sp1On()
+        {
+            if (__builtin_expect(g_sp1 < 0, 0))
+            {
+                const char *e = std::getenv("SOTC_SP1");
+                g_sp1 = (e && e[0] == '0') ? 0 : 1;
+            }
+            return g_sp1 != 0;
+        }
         uintptr_t g_waker = 0, g_sub = 0;                // the two stack pointers of the switch
         bool g_running = false, g_ended = false;
         uint32_t g_record = 0;
@@ -302,6 +454,9 @@ namespace decomp_subthread
             }
             leave(g_rdram, g_ctx, 1u);
             g_ended = true;
+#if SOTC_SP1_STATS
+            sp1_stats::g_tS = sp1_stats::nowUs();
+#endif
             host_co::ps2HostCoSwitch(&g_sub, g_waker);
             std::abort();
         }
@@ -316,6 +471,25 @@ namespace decomp_subthread
                 it = same ? std::next(it) : g_sleeping.erase(it);
             }
         }
+        // The same rule over the flat table (the records to drop first: a backward shift moves entries under the walk).
+        void sweepFlat(uint8_t *mem)
+        {
+            static std::vector<uint32_t> drop;
+            drop.clear();
+            const uint32_t n = g_flat.slot ? 1u << g_flat.bits : 0u;
+            for (uint32_t i = 0; i < n; ++i)
+            {
+                const Sleeper &e = g_flat.slot[i];
+                if (!e.used)
+                    continue;
+                const Record &rec = in<Record>(mem, e.record);
+                if (!(rec.resume == e.pc && rec.stack == e.sp && rec.ended == 0u))
+                    drop.push_back(e.record);
+            }
+            for (const uint32_t r : drop)
+                g_flat.erase(r);
+        }
+        size_t asleep() { return g_sp1 > 0 ? g_flat.count : g_sleeping.size(); }
 
         // On the waker's stack, the sub-thread's registers in ctx: run it (from where it slept, or from pc) until it sleeps or ends.
         void run(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t record, uint32_t sp)
@@ -336,26 +510,104 @@ namespace decomp_subthread
             g_ended = false;
             ++g_wakes;
             uint8_t *const top = g_stack.top();
+            const bool flat = sp1On();
             Frames *f = nullptr;
-            if (const auto it = g_sleeping.find(record); it != g_sleeping.end())
+            Sleeper *e = nullptr;
+            if (flat)
+                e = g_flat.find(record);
+            else if (const auto it = g_sleeping.find(record); it != g_sleeping.end())
                 f = &it->second;
-            if (f && f->pc == ctx->pc && f->sp == sp)
+#if SOTC_SP1_STATS
+            // Round SP1's shadow (the census build): the map kept too, beside the flat table, and the entry each finds compared.
+            Frames *sf = nullptr;
+            if (flat)
+            {
+                if (const auto it = g_sleeping.find(record); it != g_sleeping.end())
+                    sf = &it->second;
+                SP1_COUNT(kShadowChecks);
+                const bool same = (e == nullptr) == (sf == nullptr) &&
+                                  (!e || (e->pc == sf->pc && e->sp == sf->sp && e->hostSp == sf->hostSp && e->size == sf->bytes.size() &&
+                                          std::memcmp(e->data(), sf->bytes.data(), e->size) == 0)) &&
+                                  g_flat.count == g_sleeping.size();
+                if (!same)
+                    SP1_COUNT(kShadowDiffs);
+            }
+#endif
+            if (e && e->pc == ctx->pc && e->sp == sp)
+            {
+                copyFrames(reinterpret_cast<uint8_t *>(e->hostSp), e->data(), e->size);
+                g_sub = e->hostSp;
+                SP1_COUNT(kWakeResume);
+                SP1_ADD(kCopyIn, e->size);
+            }
+            else if (f && f->pc == ctx->pc && f->sp == sp)
             {
                 copyFrames(reinterpret_cast<uint8_t *>(f->hostSp), f->bytes.data(), f->bytes.size());
                 g_sub = f->hostSp;
+                SP1_COUNT(kWakeResume);
+                SP1_ADD(kCopyIn, f->bytes.size());
             }
             else
             {
                 ++g_starts;
                 g_sub = host_co::make(top, &entry, nullptr);
+                SP1_COUNT(kWakeFresh);
             }
             const uintptr_t floor = runtime->m_hostStackFloor;
             runtime->setHostStackFloor(floor != UINTPTR_MAX ? reinterpret_cast<uintptr_t>(g_stack.base) + kReserve : UINTPTR_MAX);
+#if SOTC_SP1_STATS
+            sp1_stats::g_tIn = sp1_stats::nowUs();
+#endif
             host_co::ps2HostCoSwitch(&g_waker, g_sub);
             runtime->setHostStackFloor(floor);
             g_running = false;
             if (!g_stack.intact())
                 stop("the host stack overflowed", record, ctx->pc);
+            if (flat)
+            {
+#if SOTC_SP1_STATS
+                if (g_ended)
+                    g_sleeping.erase(record);
+                else
+                {
+                    if (!sf)
+                    {
+                        if (g_sleeping.size() >= 512u && (g_sleeping.size() & 63u) == 0u)
+                            sweep(rdram);
+                        sf = &g_sleeping[record];
+                    }
+                    const Record &r2 = in<Record>(rdram, record);
+                    sf->pc = r2.resume;
+                    sf->sp = r2.stack;
+                    sf->hostSp = g_sub;
+                    const size_t n2 = reinterpret_cast<uintptr_t>(top) - g_sub;
+                    sf->bytes.resize(n2);
+                    copyFrames(sf->bytes.data(), reinterpret_cast<const uint8_t *>(g_sub), n2);
+                }
+#endif
+                if (g_ended)
+                {
+                    g_flat.erase(record);
+                    return;
+                }
+                if (!e)
+                {
+                    if (g_flat.count >= 512u && (g_flat.count & 63u) == 0u)
+                        sweepFlat(rdram);
+                    e = g_flat.add(record);
+                }
+                const Record &rec = in<Record>(rdram, record);
+                e->pc = rec.resume;
+                e->sp = rec.stack;
+                e->hostSp = g_sub;
+                const size_t bytes = reinterpret_cast<uintptr_t>(top) - g_sub;
+                if (bytes > g_bytesMax)
+                    g_bytesMax = bytes;
+                e->resize(static_cast<uint32_t>(bytes));
+                copyFrames(e->data(), reinterpret_cast<const uint8_t *>(g_sub), bytes);
+                SP1_ADD(kCopyOut, bytes);
+                return;
+            }
             if (g_ended)
             {
                 g_sleeping.erase(record);
@@ -377,19 +629,47 @@ namespace decomp_subthread
             if (f->bytes.size() != bytes)
                 f->bytes.resize(bytes);
             copyFrames(f->bytes.data(), reinterpret_cast<const uint8_t *>(g_sub), bytes);
+            SP1_ADD(kCopyOut, bytes);
         }
     }
 
     int report(char *out, size_t size)
     {
+#if SOTC_SP1_STATS
+        int n0 = std::snprintf(out, size, " | sp1h %016llx %llu | sp1", (unsigned long long)sp1_stats::g_hash, (unsigned long long)sp1_stats::g_hashed);
+        sp1_stats::g_hash = 1469598103934665603ull;
+        sp1_stats::g_hashed = 0;
+        for (int i = 0; i < sp1_stats::kCount && n0 > 0 && (size_t)n0 < size; ++i)
+            n0 += std::snprintf(out + n0, size - (size_t)n0, " %llu", (unsigned long long)sp1_stats::g[i]);
+        out += n0;
+        size -= (size_t)n0;
+#endif
         return std::snprintf(out, size, " | sub-threads: asleep %u (largest %u bytes) starts %llu wakes %llu jumps %llu (pc kept %llu) labels %llu, stack %u/%u KB",
-                             (unsigned)host::g_sleeping.size(), (unsigned)host::g_bytesMax, (unsigned long long)host::g_starts, (unsigned long long)host::g_wakes,
+                             (unsigned)host::asleep(), (unsigned)host::g_bytesMax, (unsigned long long)host::g_starts, (unsigned long long)host::g_wakes,
                              (unsigned long long)host::g_jumps, (unsigned long long)host::g_jumpsLost,
                              (unsigned long long)host::g_labels, host::g_stack.base ? (unsigned)((host::g_stack.deepest() + 1023u) / 1024u) : 0u,
                              (unsigned)(host::g_stack.size / 1024u));
     }
 
+#if SOTC_SP1_STATS
+    void wakeCore(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void wake(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        using namespace sp1_stats;
+        const uint64_t t0 = nowUs();
+        g_tIn = g_tS = 0;
+        wakeCore(rdram, ctx, runtime);
+        const uint64_t tE = nowUs();
+        add(kWakeUs, tE - t0);
+        if (g_tIn == 0 || g_tS < g_tIn)
+            add(kMachUs, tE - t0);
+        else
+            add(kMachUs, (g_tIn - t0) + (tE - g_tS));
+    }
+    void wakeCore(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+#else
+    void wake(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+#endif
     {
         const uint32_t object = GPR_U32(ctx, 4), sp = GPR_U32(ctx, 29);
         // The record by the object's type, as the jump table picks it.
@@ -413,6 +693,7 @@ namespace decomp_subthread
         if (rec.ended != 0u)
         {
             // Ended: v0 = 1, back to the caller.
+            SP1_COUNT(kWakeEnded);
             SET_GPR_U64(ctx, 2, 1u);
             SET_GPR_U32(ctx, 29, sp);
             return returnTo(ctx);
@@ -444,6 +725,31 @@ namespace decomp_subthread
         SET_GPR_U32(ctx, 31, kEnd); // jalr *0x270bc8, ra = 0x1c9e28
         ctx->pc = resume;
         host::run(rdram, ctx, runtime, record, sub); // back when it sleeps or ends
+#if SOTC_SP1_STATS
+        {
+            using namespace sp1_stats;
+            ++g_hashed;
+            mixWord(object);
+            mix(&rec, sizeof(Record));
+            const Switch &s2 = in<Switch>(rdram, kSwitchAt);
+            mixWord(s2.subSp);
+            mixWord(s2.resume);
+            mixWord(in<uint32_t>(rdram, kRunning));
+            mixWord(host::g_ended);
+            if (!host::g_ended && plain(rec.stack, kFrame))
+            {
+                const RegFrame &sf = in<RegFrame>(rdram, rec.stack);
+                mix(&sf.f[20], 12u * 4u);
+                mix(&sf.r[16], 8u * 16u);
+                mix(&sf.r[30], 2u * 16u);
+                mixWord(sf.hi);
+                mixWord(sf.lo);
+                mixWord(sf.sa);
+                mixWord(sf.hi1);
+                mixWord(sf.lo1);
+            }
+        }
+#endif
 
         copy16<8u * 16u>(&ctx->r[16], w.s);
         copy16<16u>(&ctx->r[30], &w.fp);
@@ -458,6 +764,10 @@ namespace decomp_subthread
     {
         if (!host::g_running)
             host::stop("a sleep outside a sub-thread", GPR_U32(ctx, 31), GPR_U32(ctx, 29));
+#if SOTC_SP1_STATS
+        sp1_stats::g_tS = sp1_stats::nowUs();
+        SP1_COUNT(kSleeps);
+#endif
         const uint32_t frame = GPR_U32(ctx, 29) - kFrame;
         if ((frame & 0xFu) != 0u || !plain(frame, kFrame))
             host::stop("its stack is outside RAM", frame, host::g_record);

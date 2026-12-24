@@ -22,6 +22,8 @@
 // Memory: the layout classes, the lights, their blocks and records are main RAM (Block's masked reads).
 // Proof: tools/nb40_light_check.py (the D1 body against this, docs/decomp_nb40.md).
 #include "host_kit.h"
+#include "light_native.h"
+#include "sp7_light.h"
 #include "sotc_decomp.h"
 #include "runtime/ps2_diag.h"
 #include "sotc_prof.h"
@@ -41,7 +43,7 @@ namespace light_layout
     using namespace host_kit;
 
     constexpr uint32_t kGetLayoutClass = 0x010F1A20u, kGetGeometryPointerObject = 0x011329C0u, kGetCharacterClass = 0x010C0A70u;
-    constexpr uint32_t kSetGeoDispClassLightColMan = 0x010F64C0u, kGlSetLightColor = 0x0108F478u, kGlSetLightVector = 0x0108F458u;
+    constexpr uint32_t kGlSetLightColor = 0x0108F478u, kGlSetLightVector = 0x0108F458u;
     // The relocated jal sites (iosScaleNormalLightMatrix, iosCopyMatrix twice).
     constexpr uint32_t kScaleNormalSite = 0x010F4F04u, kCopyMatrixSite1 = 0x010F4F4Cu, kCopyMatrixSite2 = 0x010F4F60u;
     constexpr uint32_t kLayoutClassTable = 0x01194070u, kGeometryTable = 0x01195700u;
@@ -231,18 +233,56 @@ namespace light_layout
     inline V mulN(V a, V b) { return ps2VuClampNF(_mm_mul_ps(a, b)); }
     inline V addN(V a, V b) { return ps2VuClampNF(_mm_add_ps(a, b)); }
 
+    // Round SP7: would colMan give the block's colours back from the cache now (nothing changed: the same test, no counts)?
+    bool walk83WouldHit(const uint8_t *block, uint32_t at)
+    {
+        using namespace cache;
+        static const bool lightPart83 = !(std::getenv("SOTC_WALK83_LIGHT") && std::getenv("SOTC_WALK83_LIGHT")[0] == '0');
+        if (!lightPart83 || !g_active || !sotc_decomp::walk83On() || at >= PS2_RAM_SIZE - 0x100u || (at & 0xFu) != 0u)
+            return false;
+        const uint8_t *b = block + at;
+        uint32_t man;
+        std::memcpy(&man, b + 0xECu, 4);
+        const auto it = g_cache.find(at);
+        if (man == 0u || it == g_cache.end())
+            return false;
+        const Entry &e = it->second;
+        float pos[4], ep[4];
+        std::memcpy(pos, b + 0x10u, 16);
+        std::memcpy(ep, e.in, 16);
+        uint64_t f;
+        std::memcpy(&f, b + 0xC0u, 8);
+        f &= ~2ull;
+        uint64_t key = 0xC2B2AE3D27D4EB4Full;
+        uint32_t wbits;
+        std::memcpy(&wbits, b + 0x1Cu, 4);
+        key = (key ^ wbits) * 0x9E3779B97F4A7C15ull;
+        key = (key ^ f) * 0x9E3779B97F4A7C15ull;
+        key = (key ^ man) * 0x9E3779B97F4A7C15ull;
+        const Params &P = params();
+        const bool stale = ((g_pass + (at >> 4)) % static_cast<uint64_t>(P.refresh)) == 0u;
+        const float dx = pos[0] - ep[0], dy = pos[1] - ep[1], dz = pos[2] - ep[2];
+        const bool near = dx * dx + dy * dy + dz * dz <= P.tol * P.tol;
+        return e.made != 0u && near && e.key == key && e.env == g_env && !stale;
+    }
+
     // SetGeoDispClassLightColMan(block) through the cache; ra the call's return address, sp its frame. The block's
     // position may have moved by up to SOTC_WALK83_TOL (0.05 units: a few centimetres) from where its colours were made:
     // the light volumes, the ambient grid and the point lights change over metres, so the colours cannot change visibly
     // within it.
-    void colMan(const Thread &t, uint32_t at, uint32_t sp, uint32_t ra)
+    void colMan(const Thread &t, uint32_t at, uint32_t sp, uint32_t ra, int job = -1)
     {
         using namespace cache;
         auto guest = [&]
         {
             const bool timed = params().log > 0;
             const uint64_t t0 = timed ? sotc_prof::ticks() : 0u;
-            t.call(kSetGeoDispClassLightColMan, ra, sp);
+            // (round SP7: native, light_native.cpp; the helper's answer when it made this one, sp7_light.cpp)
+            if (job < 0 || !sp7light::take(t, job, at, sp, ra))
+            {
+                lightn::colmanHere(t, at, sp, ra);
+                sp7light::wrote(t, at, sp);
+            }
             if (timed)
             {
                 g_tGuest += sotc_prof::ticks() - t0;
@@ -371,10 +411,11 @@ namespace light_layout
         t.call(kGetGeometryPointerObject, ret, sp);
     }
 
-    void calcLight(uint8_t *block, R5900Context *c, PS2Runtime *rt)
+    // Round SP7: the body split around the colour manager (the light pass's SOTC_SP7_LIGHT runs every object's first half,
+    // the managers on the helper, then the second halves in order; calcLight below runs them back to back as before).
+    bool calcLightPrefix(const Thread &t, Pending &p)
     {
-        const Thread t{block, c, rt};
-        const Block g{block};
+        const Block g{t.block};
         const uint64_t ra = t.get(31), entrySp = t.get(29);
         const uint32_t sp = static_cast<uint32_t>(entrySp) - 0x60u;
         const uint64_t obj = t.get(4);
@@ -387,7 +428,8 @@ namespace light_layout
         if ((dword(g.p<Light>(light)->flags) & 2u) == 0u)
         {
             t.set64(2, 0u);
-            return t.leave(ra, entrySp);
+            t.leave(ra, entrySp);
+            return false;
         }
         const uint32_t lightBlock = own->block;
         t.set(2, lightBlock);
@@ -445,7 +487,10 @@ namespace light_layout
         const uint32_t attached = own->attached;
         t.set(2, attached);
         if (attached != 0u)
-            return t.leave(ra, entrySp);
+        {
+            t.leave(ra, entrySp);
+            return false;
+        }
 
         // The light's position into its block (+0x10): the point through the matrix (vmulax / vmadday / vmaddaz / vmaddw).
         {
@@ -494,7 +539,15 @@ namespace light_layout
         t.set(5, a1);
         t.set(6, a2);
         t.set(7, 0xFFFFFFFEu);
-        colMan(t, frame0, sp, 0x010F4EFCu);
+        p = Pending{s3, frame0, sp, ra, entrySp};
+        return true;
+    }
+    void calcLightSuffix(const Thread &t, const Pending &p)
+    {
+        const Block g{t.block};
+        const uint32_t s3 = p.s3, frame0 = p.frame0, sp = p.sp;
+        const uint64_t ra = p.ra, entrySp = p.entrySp;
+        LightClass *const own = g.p<LightClass>(s3);
 
         // The normal light matrix (frame0 + 0x40, in place).
         const uint32_t normal = frame0 + 0x40u;
@@ -533,6 +586,33 @@ namespace light_layout
         t.call(kGlSetLightVector, 0x010F4F88u, sp);
         t.leave(ra, entrySp);
     }
+    void calcLight(uint8_t *block, R5900Context *c, PS2Runtime *rt)
+    {
+        const Thread t{block, c, rt};
+        Pending p;
+        if (!calcLightPrefix(t, p))
+            return;
+        colMan(t, p.frame0, p.sp, 0x010F4EFCu);
+        calcLightSuffix(t, p);
+    }
+    // the light pass's second half of an object (SOTC_SP7_LIGHT): the manager (the cache, the helper's answer, or made here), the rest
+    void calcLightRest(const Thread &t, const Pending &p, int job)
+    {
+        // The first half's one stack word (sp + 0: the light block, read again below for the colour rows): every first half
+        // of the pass ran at the same sp, so it holds the LAST object's block now; put this object's back (the SP7 black /
+        // flickering characters: every object took the last object's colour rows).
+        const Block g{t.block};
+        g.word(p.sp, p.frame0);
+        colMan(t, p.frame0, p.sp, 0x010F4EFCu, job);
+        calcLightSuffix(t, p);
+        // (SOTC_SP7_LIGHT_CHECK: the colour rows the second half copied into the light's display, iosCopyMatrix to +0x50, are
+        // this object's block's +0x80 rows)
+        if (sp7light::checking())
+        {
+            const uint32_t display = g.p<Light>(g.p<LightClass>(p.s3)->light)->display;
+            sp7light::suffixCheck(std::memcmp(g.p<uint8_t>(display + 0x50u), g.p<uint8_t>(p.frame0 + 0x80u), 0x40u) == 0);
+        }
+    }
 }
 
 namespace sotc_decomp
@@ -563,3 +643,11 @@ namespace sotc_decomp
 }
 
 SOTC_DECOMP_FUNCTION(0x010F4D48u, CalcLightLayoutObj, light_layout::calcLight);
+
+namespace sotc_decomp
+{
+    // Round SP7 (SOTC_SP7_LIGHT_DIFF, dev): the colour cache kept aside and put back (walk 1 run twice from one start)
+    static std::unordered_map<uint32_t, light_layout::cache::Entry> g_walk83Kept;
+    void walk83Save() { g_walk83Kept = light_layout::cache::g_cache; }
+    void walk83Restore() { light_layout::cache::g_cache = g_walk83Kept; }
+}

@@ -1286,6 +1286,24 @@ namespace decomp_walk
             clearSortList(m, m.u32(kSortList));
         uint32_t s4 = isys.first(group), s3 = 0u; // isysGroupForFirst
         sotc_p2::DirectScope bracketGroup(sotc_p2::kW1GroupPass); // round W1: the group pass's counters (both halves)
+        // Round SP4: the pass's clips made ahead on a helper core from this link (t3_ps2view.cpp ahead; T3's clip only, the game
+        // thread's outermost walk: a nested walk or the worker lane's opens none), the helper's pass closed at the group pass's
+        // end or at any way out of the walk.
+        // (SOTC_SP4_CLIP_AB=1, dev: the outermost walks alternate helper / no helper, both arms timed: abWalkBegin's arm, -1 none)
+        const int abArm = t3clip && !sotc_decomp::onWorkerLane(runtime) ? t3view::abWalkBegin() : -1;
+        struct AheadScope
+        {
+            bool on;
+            int ab;
+            uint32_t links = 0u;
+            ~AheadScope()
+            {
+                if (on)
+                    t3view::aheadEnd();
+                if (ab >= 0)
+                    t3view::abWalkEnd();
+            }
+        } ahead{t3clip && !sotc_decomp::onWorkerLane(runtime) && abArm != 0 && t3view::aheadBegin(rdram, s4), abArm};
         // Round C2 (c2scene): the switch latched for this walk (its scene record, the helper list, the prefetches);
         // the walk's every way out ends it (the record kept only when the group pass ends normally).
         const bool c2on = c2scene::on() && !sotc_decomp::onWorkerLane(runtime); // (round W1: on with SOTC_W1 too)
@@ -1558,7 +1576,16 @@ namespace decomp_walk
                 next = g.v0();
             }
             s4 = next;
+            if (ahead.on)
+                t3view::aheadSeen(++ahead.links);
         }
+        if (ahead.on)
+        {
+            ahead.on = false;
+            t3view::aheadEnd();
+        }
+        if (ahead.ab >= 0)
+            t3view::abPassEnd();
         if (c2on)
             c2::complete();
         bracketGroup.close();

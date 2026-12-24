@@ -28,6 +28,8 @@
 #include "decomp_group.h"
 #include "runtime/ps2_memory.h"
 #include "sotc_pf141.h"
+#include "sp1_stats.h"
+#include "sp4_stats.h" // round SP4: the script bodies' census (0 in every package)
 
 namespace char104 // decomp_char104.cpp (round 104)
 {
@@ -147,6 +149,19 @@ namespace script_pass
     void pass(uint8_t *block, R5900Context *c, PS2Runtime *rt)
     {
         const bool fast = !sotc_decomp::onWorkerLane(rt);
+#if SOTC_SP4_STATS
+        const uint64_t sp4pass = sp4_stats::nowUs();
+        struct Sp4PassEnd
+        {
+            uint64_t t0;
+            bool on;
+            ~Sp4PassEnd()
+            {
+                if (on)
+                    sp4_stats::passEnd(sp4_stats::nowUs() - t0);
+            }
+        } sp4end{sp4pass, fast};
+#endif
         pf141::passBegin();
         const Thread t{block, c, rt};
         const Block g{block};
@@ -169,6 +184,7 @@ namespace script_pass
         while (s3 != 0u)
         {
             s2 = sx(g.word(static_cast<uint32_t>(s3)));
+            SP1_COUNT(kPassObjects);
             t.set64(18, s2);
             if (fast && inRam(static_cast<uint32_t>(s3), 0x10u))
                 prefetchNext(g, static_cast<uint32_t>(s3));
@@ -196,25 +212,45 @@ namespace script_pass
             uint64_t s0 = 0u;
             if (state == 1u)
             {
+                SP1_COUNT(kPassWake);
+#if SOTC_SP4_STATS
+                const uint64_t sp4t0 = sp4_stats::nowUs();
+                // the body: the sub-thread record's first function (object + 0x20, decomp_subthread.cpp Record::entry); before the
+                // wake (the body may end its object)
+                const uint32_t sp4start = g.word(static_cast<uint32_t>(s2) + 0x20u), sp4type = g.byte(static_cast<uint32_t>(s2) + 8u);
+#endif
                 t.set64(4, s2);
                 callAt(kSelf + 0x74u); // isysWakeupSubThread
                 s0 = t.get(2);
+#if SOTC_SP4_STATS
+                sp4_stats::add(sp4start, sp4type, sp4_stats::nowUs() - sp4t0);
+#endif
             }
             else if (state == 0u)
             {
                 sc->state = 1u;
+                SP1_COUNT(kPassStart);
+#if SOTC_SP4_STATS
+                const uint64_t sp4t0 = sp4_stats::nowUs();
+                const uint32_t sp4start = sc->start & ~1u, sp4type = g.byte(static_cast<uint32_t>(s2) + 8u);
+#endif
                 t.set(5, sc->start);
                 callAt(kSelf + 0x94u); // isysStartSubThread
                 s0 = t.get(2);
+#if SOTC_SP4_STATS
+                sp4_stats::add(sp4start | 1u, sp4type, sp4_stats::nowUs() - sp4t0);
+#endif
             }
             else
             {
                 t.set64(16, 0u);
+                SP1_COUNT(kPassDone);
                 callAt(kSelf + 0xA8u); // isysLetterObjDiscardLetterAll
             }
             t.set64(16, s0);
             if (s0 != 0u)
             {
+                SP1_COUNT(kPassRan);
                 const uint32_t cb = sc->callback;
                 t.set(2, cb);
                 if (cb != 0u)

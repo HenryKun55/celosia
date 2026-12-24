@@ -22,11 +22,14 @@
 #include "t4b_objects.h" // round T4b
 #include "t4c_check.h" // round T4c: the checks (SOTC_T4B_CHECK)
 #include "lightpass_exact.h" // round NB19: the light pass exact (the fast core's declines)
+#include "sp7_light.h" // round SP7: walk 1 with the colour managers on the helper
+#include "sotc_prof.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
 
 #include <cstring>
+#include <vector>
 
 namespace decomp_light
 {
@@ -345,7 +348,114 @@ namespace decomp_light
         if (c2)
             c2scene::lightBegin(rdram, list);
 
-        // The objects' light callbacks.
+        // The objects' light callbacks. Round SP7 (SOTC_SP7_LIGHT, sp7_light.h): the layout objects' first halves, their colour
+        // managers on the helper (pass A), then every callback in order (pass B).
+        const uint64_t walk1T0 = sotc_prof::ticks();
+        auto walkSp7 = [&]()
+        {
+            struct Item
+            {
+                uint32_t obj, id, callback, site;
+                int kind; // 0 the callback, 1 a layout object's second half, 2 nothing left
+                int job;
+                light_layout::Pending p;
+                uint32_t word0; // (kind 2: the stack word sp + 0 its first half left)
+            };
+            static std::vector<Item> items;
+            static R5900Context lastCtx; // (the registers the last early-leaving first half left)
+            items.clear();
+            const host_kit::Thread th{rdram, ctx, runtime};
+            for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
+            {
+                if (c2)
+                    c2scene::lightAhead(rdram, 1, obj);
+                const t4b::Obj *ob;
+                uint32_t id;
+                if (!t4cNode(*t4bt, obj, ob, id))
+                    continue;
+                if (t4bchk)
+                    t4c_check::node(rdram, obj, ob, id);
+                uint32_t callback = 0u, site = 0u;
+                if (ob)
+                {
+                    const uint32_t geo = ob->rec;
+                    if ((flags64(ob->geo + 608u) & 2u) != 0u && geo != 0u)
+                        callback = m.u32(geo + 224u);
+                    site = 0x010F5044u;
+                }
+                else
+                {
+                    callback = m.u32(obj + 224u);
+                    site = 0x010F5074u;
+                }
+                if (callback == 0u)
+                    continue;
+                Item it{obj, id, callback, site, 0, -1, {}};
+                if (callback == sp7light::kCalcLightLayoutObj)
+                {
+                    // CalcLightLayoutObj's first half, entered as call() enters it
+                    SET_GPR_U32(ctx, 4, id);
+                    SET_GPR_U32(ctx, 5, obj);
+                    SET_GPR_U32(ctx, 31, site + 8u);
+                    SET_GPR_U32(ctx, 29, frame);
+                    ctx->pc = callback;
+                    if (light_layout::calcLightPrefix(th, it.p))
+                    {
+                        it.kind = 1;
+                        it.job = sp7light::submit(th, it.p.frame0, it.p.sp);
+                    }
+                    else
+                    {
+                        // (left early: its stack word sp + 0 put back in pass B, and when it is the walk's last object
+                        // its registers too, as the serial walk leaves them)
+                        it.kind = 2;
+                        it.word0 = host_kit::Block{rdram}.word(frame - 0x60u);
+                        lastCtx = *ctx;
+                    }
+                }
+                items.push_back(it);
+            }
+            for (size_t i = 0; i < items.size(); ++i)
+            {
+                const Item &it = items[i];
+                if (it.kind == 2)
+                {
+                    host_kit::Block{rdram}.word(frame - 0x60u, it.word0);
+                    if (i + 1 == items.size())
+                        *ctx = lastCtx;
+                    continue;
+                }
+                if (it.kind == 1)
+                {
+                    // The manager leaves its scratch in the work area (the query, the work list and count, the out record,
+                    // the records' weights): the next callback and the passes after walk 1 read it. The helper's answer
+                    // writes only the block, so the last manager before a callback, a manager made here or the walk's end
+                    // is made here (its scratch then exactly the serial one's).
+                    int job = it.job;
+                    if (job >= 0)
+                    {
+                        size_t k = i + 1;
+                        while (k < items.size() && items[k].kind == 2)
+                            ++k;
+                        if (k == items.size() || items[k].kind == 0 || items[k].job < 0)
+                        {
+                            job = -1;
+                            sp7light::lastHere();
+                        }
+                    }
+                    light_layout::calcLightRest(th, it.p, job);
+                    continue;
+                }
+                sp7light::settle(th);
+                SET_GPR_U32(ctx, 4, it.id);
+                SET_GPR_U32(ctx, 5, it.obj);
+                call(it.callback, it.site);
+                sp7light::ranCallback(); // (a callback may make its own lights in the work area: the scratch is then its own)
+            }
+            sp7light::settle(th);
+        };
+        auto walkSerial = [&]()
+        {
         for (uint32_t obj = sorted.first(); obj != 0u; obj = sorted.next(obj))
         {
             if (c2)
@@ -383,6 +493,29 @@ namespace decomp_light
                 }
             }
         }
+        };
+        // SOTC_SP7_LIGHT_DIFF=<n> (dev): every n-th pass walk 1 runs serial, its end state kept, then from the same start the SP7
+        // way; the main RAM / scratchpad / register bytes that differ are printed ([sp7diff]).
+        bool sp7;
+        if (sp7light::diffPass() && sp7light::diffSave(rdram, ctx, runtime))
+        {
+            walkSerial();
+            sp7light::diffMid(rdram, ctx, runtime);
+            sp7 = sp7light::begin(rdram, runtime);
+            if (sp7)
+                walkSp7();
+            else
+                walkSerial();
+            sp7light::diffEnd(rdram, ctx, runtime, sp7);
+        }
+        else
+        {
+            sp7 = sp7light::begin(rdram, runtime);
+            if (sp7)
+                walkSp7();
+            else
+                walkSerial();
+        }
 
         // Round 95 (join95): the display walk's particle geodisps, held back
         // while the guest worker steps them, joined and put in the list here,
@@ -415,6 +548,7 @@ namespace decomp_light
         }
 
         sotc_decomp::walk83LightEnd();
+        sp7light::end(sotc_prof::ticks() - walk1T0, sp7);
 
 
         // The layout objects' own lights (010F4A18) and their scale.

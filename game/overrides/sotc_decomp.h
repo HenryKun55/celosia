@@ -108,6 +108,9 @@ namespace sotc_decomp
     // Called before a garbage move (sotc_native: the model jobs on the worker
     // use the memos by address; round 23).
     inline void (*g_beforeGuestMove)() = nullptr;
+    // Round SP2 (sp2_move.h; round S2 / P4's spans): the move g_beforeGuestMove is called for (source, destination, bytes;
+    // guest addresses as copyViaSpr has them).
+    inline uint32_t g_moveSrc = 0, g_moveDst = 0, g_moveBytes = 0;
     // Called right after a garbage move (source / destination offsets in main RAM, bytes; a1_record's move tracking).
     inline void (*g_afterGuestMove)(uint32_t src, uint32_t dst, uint32_t bytes) = nullptr;
     // The game frame (sotc_native syncFrame), for in-run A/B switches.

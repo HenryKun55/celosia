@@ -20,6 +20,7 @@
 #include <cstring>
 #include <cmath>
 #include <tuple>
+#include <unordered_map>
 #include <functional>
 #include <iostream>
 #include <chrono>
@@ -1636,9 +1637,22 @@ namespace native_renderer
                 {
                 case kWorker:
                 case kGuest:
-                    mask = pl1 == 2 ? U1 | C3 : U1;
+                {
+                    // Round SP2 (docs/sp2.md; SOTC_SP2_CORE3=0 the off switch, std::getenv in every build): the hook worker on
+                    // cores 1 and 3, not core 1 alone. The console's 0.2.0 [k3] line: core 1 holds the worker (10.5 ms a
+                    // frame) with a lane thread above it (priority 140, 5.5 ms) and a share of lane / offload / build, while
+                    // core 3 holds ~10 ms of light threads; the game thread's waits for the worker (the garbage moves' joins,
+                    // 8.5 ms median when one comes) are its queue's backlog. With core 3 the scheduler runs the worker on
+                    // whichever of the two is free. Where core 3 is not ours (Vita3K, no CapUnlocker) this code is not reached.
+                    static const bool sp2core3 = []
+                    {
+                        const char *e = std::getenv("SOTC_SP2_CORE3");
+                        return !(e && e[0] == '0');
+                    }();
+                    mask = pl1 == 2 || (kind == kWorker && sp2core3) ? U1 | C3 : U1;
                     pl1moved = true;
                     break;
+                }
                 case kLane:
                 case kOffload:
                 case kBuild:
@@ -2727,8 +2741,59 @@ namespace native_renderer
             h = (h ^ b[i]) * 0x100000001b3ull;
         return h;
     }
+    // Round SP2 (testing, docs/sp2.md): SOTC_DRAW_HASH=1: one `[dhash]` line a frame (endFrame) with a hash of the frame's
+    // draws in their order (each draw's mesh, state, matrix and lights as tapDraw hashes them, a per-frame mesh by its
+    // vertex / index content instead of its frame-counter id) and an order-free sum of hashes of everything uploaded that
+    // frame (static meshes, skinned meshes, textures by id and content, the frame palettes' last content), tagged with the
+    // game frame sotc_native names (drawHashFrame). Two runs of one replay (SOTC_INPUT_REPLAY) must print the same lines
+    // when a change leaves the picture's inputs as they were. Not read in a release build.
+    namespace dh
+    {
+        const bool g_on = ps2_diag::env("SOTC_DRAW_HASH") != nullptr && std::atoi(ps2_diag::env("SOTC_DRAW_HASH")) != 0;
+        std::mutex g_mutex;
+        uint64_t g_draws = 0xcbf29ce484222325ull, g_uploads = 0, g_count = 0, g_frame = ~0ull;
+        std::unordered_map<uint64_t, uint64_t> g_frameMeshes; // a per-frame mesh's id -> its content's hash
+        std::unordered_map<uint32_t, uint64_t> g_palettes;    // a frame palette's handle -> its last content's hash
+        const Vertex *g_room = nullptr;
+        const uint32_t *g_roomIndices = nullptr;
+        uint32_t g_roomBase = 0;
+        inline uint64_t mix(uint64_t h, const void *p, size_t n)
+        {
+            const uint8_t *b = static_cast<const uint8_t *>(p);
+            for (size_t i = 0; i < n; ++i)
+                h = (h ^ b[i]) * 0x100000001b3ull;
+            return h;
+        }
+        inline uint64_t content(uint64_t id, const void *p, size_t n, const void *q = nullptr, size_t m = 0)
+        {
+            uint64_t h = mix(0xcbf29ce484222325ull, &id, 8);
+            h = mix(h, p, n);
+            if (q)
+                h = mix(h, q, m);
+            return h ^ (h >> 29);
+        }
+        void upload(uint64_t h)
+        {
+            std::lock_guard<std::mutex> lock(g_mutex);
+            g_uploads += h;
+        }
+    }
+    void drawHashFrame(uint64_t frame)
+    {
+        if (dh::g_on)
+            dh::g_frame = frame;
+    }
     void uploadMesh(uint64_t id, const Vertex *vertices, uint32_t count, bool perFrame)
     {
+        if (dh::g_on)
+        {
+            const uint64_t h = dh::content(perFrame ? 0u : id, vertices, static_cast<size_t>(count) * sizeof(Vertex));
+            std::lock_guard<std::mutex> lock(dh::g_mutex);
+            if (perFrame)
+                dh::g_frameMeshes[id] = h;
+            else
+                dh::g_uploads += h;
+        }
         if (g_uploads.on)
         {
             (perFrame ? g_uploads.frameMeshes : g_uploads.staticMeshes) += 1;
@@ -2773,6 +2838,8 @@ namespace native_renderer
     }
     void keepTexture(uint64_t key, uint32_t width, uint32_t height, std::vector<uint8_t> &&rgba, uint32_t levels)
     {
+        if (dh::g_on)
+            dh::upload(dh::content(key ^ (static_cast<uint64_t>(width) << 40) ^ (static_cast<uint64_t>(height) << 52) ^ (static_cast<uint64_t>(levels) << 60), rgba.data(), rgba.size()));
         if (native_recorder::active())
             native_recorder::front::texture(key, width, height, rgba.data(), levels);
         if (backend())
@@ -2786,6 +2853,8 @@ namespace native_renderer
     Vertex *frameMesh(uint32_t count)
     {
         Vertex *v = backend() ? g_backend->frameMesh(count) : nullptr;
+        if (dh::g_on)
+            dh::g_room = v, dh::g_roomIndices = nullptr;
         if (native_recorder::active())
             native_recorder::front::frameMeshRoom(v, nullptr, 0);
         return v;
@@ -2794,6 +2863,8 @@ namespace native_renderer
     {
         base = 0;
         uint32_t *indices = backend() ? g_backend->frameMeshIndices(count, base) : nullptr;
+        if (dh::g_on)
+            dh::g_roomIndices = indices, dh::g_roomBase = base;
         if (native_recorder::active() && indices)
             native_recorder::front::frameMeshRoom(nullptr, indices, base);
         return indices;
@@ -2808,6 +2879,20 @@ namespace native_renderer
         }
         if (native_recorder::active())
             native_recorder::front::commitFrameMesh(id, count, indexCount);
+        if (dh::g_on && dh::g_room)
+        {
+            // (the indices less their base: the same mesh at another place of the frame's buffer hashes the same)
+            uint64_t h = dh::content(0u, dh::g_room, static_cast<size_t>(count) * sizeof(Vertex));
+            if (dh::g_roomIndices)
+                for (uint32_t i = 0; i < indexCount; ++i)
+                {
+                    const uint32_t k = dh::g_roomIndices[i] - dh::g_roomBase;
+                    h = dh::mix(h, &k, 4);
+                }
+            std::lock_guard<std::mutex> lock(dh::g_mutex);
+            dh::g_frameMeshes[id] = h;
+            dh::g_room = nullptr;
+        }
         if (!backend())
             return;
         g_backend->commitFrameMesh(id, count, indexCount);
@@ -2821,6 +2906,8 @@ namespace native_renderer
     bool gpuSkinning() { return tuning().gpuSkinning && backend() && g_backend->canSkin(); }
     void uploadSkinnedMesh(uint64_t id, const SkinVertex *vertices, uint32_t count, const uint32_t *indices, uint32_t indexCount)
     {
+        if (dh::g_on)
+            dh::upload(dh::content(id, vertices, static_cast<size_t>(count) * sizeof(SkinVertex), indices, static_cast<size_t>(indexCount) * 4u));
         if (native_recorder::active())
             native_recorder::front::skinnedMesh(id, vertices, count, indices, indexCount);
         if (!backend())
@@ -2838,12 +2925,24 @@ namespace native_renderer
     uint32_t framePalette(const float *qwords, uint32_t count)
     {
         const uint32_t handle = backend() ? g_backend->framePalette(qwords, count) : 0u;
+        if (dh::g_on)
+        {
+            const uint64_t h = dh::content(count, qwords, static_cast<size_t>(count) * 16u);
+            std::lock_guard<std::mutex> lock(dh::g_mutex);
+            dh::g_palettes[handle] = h;
+        }
         if (native_recorder::active())
             native_recorder::front::palette(handle, qwords, count, false);
         return handle;
     }
     void rewriteFramePalette(uint32_t handle, const float *qwords, uint32_t count)
     {
+        if (dh::g_on)
+        {
+            const uint64_t h = dh::content(count, qwords, static_cast<size_t>(count) * 16u);
+            std::lock_guard<std::mutex> lock(dh::g_mutex);
+            dh::g_palettes[handle] = h;
+        }
         if (native_recorder::active())
             native_recorder::front::palette(handle, qwords, count, true);
         if (backend() && handle)
@@ -2867,6 +2966,13 @@ namespace native_renderer
         }
         if (native_recorder::active())
             native_recorder::front::texture(id, width, height, rgba, levels);
+        if (dh::g_on)
+        {
+            size_t bytes = 0;
+            for (uint32_t l = 0, w = width, h = height; l < std::max(levels, 1u) && w && h; w /= 2u, h /= 2u, ++l)
+                bytes += static_cast<size_t>(w) * h * 4u;
+            dh::upload(dh::content(id ^ (static_cast<uint64_t>(width) << 40) ^ (static_cast<uint64_t>(height) << 52), rgba, bytes));
+        }
 #if defined(__APPLE__)
         // SOTC_TEX_DUMP=<dir> (debugging, round W2): every texture as <dir>/<id>.rgba, its levels one after another.
         static const char *texDump = ps2_diag::env("SOTC_TEX_DUMP");
@@ -2975,8 +3081,38 @@ namespace native_renderer
     // of the same content (ids hash it), so the backend's copy is drawn.
     inline bool heldMesh(uint64_t id) { return asyncPending(id) && !(native_recorder::active() && backend() && g_backend->hasMesh(id)); }
     inline bool heldTexture(uint64_t id) { return id && asyncPending(id) && !(native_recorder::active() && backend() && g_backend->hasTexture(id)); }
+    // Round SP2 (SOTC_DRAW_HASH): a draw into the frame's ordered hash (as tapDraw, 2D draws too; a per-frame mesh by content).
+    void dhDraw(uint64_t mesh, const float clip[16], const DrawState &s)
+    {
+        uint64_t id = mesh;
+        {
+            std::lock_guard<std::mutex> lock(dh::g_mutex);
+            const auto it = dh::g_frameMeshes.find(mesh);
+            if (it != dh::g_frameMeshes.end())
+                id = it->second ^ 0x5bd1e995ull;
+            else if ((mesh & 0x00FFFFFFFF000000ull) == 0u)
+                id = mesh & 0xFF00000000000000ull;
+        }
+        uint64_t h = dh::g_draws;
+        h = dh::mix(h, &id, 8);
+        h = dh::mix(h, &s.texture, 8);
+        const uint32_t ints[] = {s.clamp, static_cast<uint32_t>(s.blend), s.order, s.background, s.backgroundFge, s.noVertexFog, s.fogged, s.writeDepth, s.noDepthWrite, s.overlay, s.screen,
+                                 s.screenDepthTest, s.shadowVolume, s.reflectionSource, s.reflectionSample, s.refractionSample, s.fresnel, s.screenCopy, s.particle, s.particleFine,
+                                 s.previousFrame, s.skinPaletteCount, s.skinPalette != 0u, s.lit, s.mirrorBlur, s.alphaTest, s.debugColour};
+        h = dh::mix(h, ints, sizeof(ints));
+        const float floats[] = {s.opacity, s.uvOffset[0], s.uvOffset[1], s.lodK, s.lodScale, s.maxLod, s.shadow, s.reflectionTint[0], s.reflectionTint[1],
+                                s.reflectionTint[2], s.reflectionTint[3], s.mirrorRipple[0], s.mirrorRipple[1]};
+        h = dh::mix(h, floats, sizeof(floats));
+        h = dh::mix(h, clip, 64);
+        if (s.lit || s.fresnel)
+            h = dh::mix(h, s.light, sizeof(s.light));
+        dh::g_draws = h;
+        ++dh::g_count;
+    }
     void draw(uint64_t mesh, const float clip[16], const DrawState &state)
     {
+        if (dh::g_on)
+            dhDraw(mesh, clip, state);
         if (g_drawTap)
         {
             tapDraw(mesh, clip, state);
@@ -3027,6 +3163,9 @@ namespace native_renderer
     {
         if (count == 1u)
             return draw(meshes[0], clip, state);
+        if (dh::g_on)
+            for (uint32_t i = 0; i < count; ++i)
+                dhDraw(meshes[i], clip, state);
         if (g_drawTap)
         {
             for (uint32_t i = 0; i < count; ++i)
@@ -3142,6 +3281,19 @@ namespace native_renderer
     void endFrame(uint32_t width, uint32_t height)
     {
         z4br::Part z4Pre(z4br::kHoPre); // round Z4
+        if (dh::g_on) // round SP2: the frame's draw hash line
+        {
+            std::lock_guard<std::mutex> lock(dh::g_mutex);
+            uint64_t pal = 0;
+            for (const auto &e : dh::g_palettes)
+                pal += e.second;
+            std::fprintf(stderr, "[dhash] %llu %llu %016llx %016llx\n", (unsigned long long)dh::g_frame, (unsigned long long)dh::g_count,
+                         (unsigned long long)dh::g_draws, (unsigned long long)(dh::g_uploads + pal));
+            dh::g_draws = 0xcbf29ce484222325ull;
+            dh::g_uploads = dh::g_count = 0;
+            dh::g_frameMeshes.clear();
+            dh::g_palettes.clear();
+        }
         g_lastFrameDraws.store(g_frameDraws.exchange(0u, std::memory_order_relaxed), std::memory_order_relaxed);
         if (g_asyncBuilds)
             g_asyncBuilds->flush(); // this frame's builds start now
