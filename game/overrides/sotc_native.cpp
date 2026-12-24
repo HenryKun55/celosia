@@ -10005,7 +10005,12 @@ namespace sotc_native
                         seen[index] = stamp;
                         if (pvSize <= index)
                         {
-                            partOut->resize(index + 1u, 0u);
+                            // (round SP3, docs/sp3.md: the walk is mostly in table order, so the record grows by one: push_back's inline
+                            // path, not resize's out-of-line append and its 1-byte memset, ~1000 a frame in the forest; the same bytes)
+                            if (index == pvSize)
+                                partOut->push_back(0u);
+                            else
+                                partOut->resize(index + 1u, 0u);
                             pvData = partOut->data();
                             pvSize = partOut->size();
                         }

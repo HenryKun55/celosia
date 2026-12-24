@@ -7813,7 +7813,7 @@ uint64_t SCRFuncCheckBoneColAndSendDamage(int32_t n1, gptr<S4808> p1, gptr<S4809
         n8 = 0;
     else
         n8 = p4 == g::i32_001e0ed4 ? int32_t(0) : int32_t(at<int32_t>(p4 + 12));
-    n9 = slot::SCRGetFirstObj(g::a_01465904, n4, slot::reg(7), slot::reg(8), p4, slot::reg(10), slot::reg(11), fr, x4, nd, 0x144f178u);
+    n9 = slot::SCRGetFirstObj__pd80(g::a_01465904, n4, p4, fr, x4, nd, 0x144f178u);
     w1 = vu.hget(2);
     w2 = vu.hget(3);
     p5 = at<int32_t>(fr + 180);

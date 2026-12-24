@@ -798,7 +798,7 @@ uint32_t SCRCharaInitBossWork(int32_t n1, int32_t n2, uint32_t sp, float &r_f0)
     float xd{};
     const int32_t n3 = slot::getGameHardMode(xd, nd, 0x1376878u);
     at<int32_t>(fr) = n3;
-    const uint32_t p1 = slot::iosMallocAlign(n1, 240, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x137688cu);
+    const uint32_t p1 = slot::iosMallocAlign__pf80(n1, 240, 16, fr, xd, nd, 0x137688cu);
     uint32_t p2 = 18767440;
     uint32_t p3 = p1;
     for (;;)
@@ -1361,7 +1361,7 @@ int32_t SCRExecBossPreProcess(gptr<S7469> p1, uint32_t sp, float &r_f0)
     int32_t n1{}, n2{}, n3{}, n4{}, n5{}, n6{}, n8{}, n9{}, n10{}, n11{}, n12{}, n13{}, n14{}, n20{}, n21{}, n24{}, n25{}, n27{}, n28{}, n29{}, n30{}, n31{}, n32{}, n33{}, n35{}, n36{}, n38{}, n39{}, n40{}, n41{}, n43{}, n44{}, n45{}, n46{}, n47{};
     uint64_t w1{}, w2{};
     n1 = slot::isysGetThisSubThread(xd, nd, 0x137773cu);
-    n2 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x137774cu);
+    n2 = slot::SCRGetFirstObj__pfc0(g::a_01465900, fr, xd, nd, 0x137774cu);
     n3 = slot::GetAnimationClass(n1, fr, xd, nd, 0x1377758u);
     if (at<int32_t>(n3) == 0)
         n4 = 0;
@@ -2364,7 +2364,7 @@ int32_t chkBossTrigTurnOff(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32
                 p2 += 88;
                 n11 += 1;
             }
-            n12 = slot::execCondition(n8, p2 + 84, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x1, nd, 0x1378ac0u);
+            n12 = slot::execCondition__pf800000000000(n8, p2 + 84, fr, x1, nd, 0x1378ac0u);
             r_f0 = x1;
             return n12;
         }
@@ -3070,7 +3070,7 @@ void nico_cerberusEye(uint32_t sp)
     float xd{}, x6{}, x7{}, x8{}, x9{}, x10{}, x11{}, x12{}, x13{}, x14{}, x15{}, x16{}, x17{}, x18{}, x19{}, x20{}, x21{}, x22{}, x23{}, x24{}, x25{}, x26{}, x27{}, x28{}, x29{}, x30{}, x31{}, x32{}, x33{}, x34{}, x35{}, x36{}, x37{}, x38{}, x39{}, x40{}, x41{}, x42{}, x43{}, x44{}, x45{}, x46{}, x47{}, x48{}, x49{}, x50{}, x51{}, x52{}, x53{}, x54{}, x55{}, x56{}, x57{}, x58{}, x59{}, x60{}, x61{}, x62{}, x63{}, x64{}, x65{}, x66{}, x67{}, x68{}, x69{}, x70{}, x71{}, x72{}, x73{}, x74{}, x75{}, x76{}, x77{}, x78{}, x79{};
     int32_t n1{}, n2{}, n3{}, n4{}, n5{};
     n1 = slot::isysGetThisSubThread(xd, nd, 0x1379a88u);
-    n2 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1379aa0u);
+    n2 = slot::SCRGetFirstObj__pfc0(g::a_01465900, fr, xd, nd, 0x1379aa0u);
     n3 = slot::GetLayoutClass(n1, fr, xd, nd, 0x1379aacu);
     n4 = slot::GetLayoutClass(n2, fr, xd, nd, 0x1379abcu);
     at<int32_t>(fr + 208) = n4;
@@ -3986,7 +3986,7 @@ int32_t gamecore_sub_0137A958(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, 
                                         p13 = slot::GetLayoutClass(at<int32_t>(p2 + 16840), fr, x2, nd, 0x137ac90u);
                                         if (at<int32_t>(p13 + 420) == n18)
                                         {
-                                            n25 = slot::execCondition(at<int32_t>(fr + 32), p9 + 8, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x2, nd, 0x137aca8u);
+                                            n25 = slot::execCondition__pf800000000000(at<int32_t>(fr + 32), p9 + 8, fr, x2, nd, 0x137aca8u);
                                             w4 = vu.hget(2);
                                             w5 = vu.hget(3);
                                             if (n25 != 0)

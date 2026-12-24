@@ -51,7 +51,7 @@ void CreateLightColMan(int32_t n1, int32_t n2, int32_t n3, uint32_t sp)
     for (;;)
     {
         tick(32);
-        const int32_t n9 = slot::_isysCreateObj(n1, 26, 128, 128, g::a_010f74e0, 16, slot::reg(10), slot::reg(11), fr, xd, nd, 0x10f5c88u);
+        const int32_t n9 = slot::_isysCreateObj__pc00(n1, 26, 128, 128, g::a_010f74e0, 16, fr, xd, nd, 0x10f5c88u);
         if (n9 != 0)
         {
             tick(8);
@@ -861,7 +861,7 @@ L_10f9928:;
         for (;;)
         {
             tick(32);
-            slot::isysRequestDeleteObj(n12, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x10f9958u);
+            slot::isysRequestDeleteObj__pff00000000fe0(n12, fr, xd, nd, 0x10f9958u);
             n13 = slot::isysGroupForNext(n11, xd, nd, 0x10f9964u);
             if (n13 == 0)
                 break;
@@ -870,8 +870,8 @@ L_10f9928:;
         }
     }
     if (n12 != 0)
-        slot::isysGroupForExit(n12, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10f9984u);
-    slot::isysDeleteGroupAllObj(n10, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x4, nd, 0x10f998cu);
+        slot::isysGroupForExit__pfc0(n12, 0, fr, xd, nd, 0x10f9984u);
+    slot::isysDeleteGroupAllObj__pfe0(n10, fr, x4, nd, 0x10f998cu);
     if (p3 == 0)
         return x4;
     n14 = fin(at<float>(p3 + 4)) < -2.0f ? 5 : 4;
@@ -946,7 +946,7 @@ int32_t manager_sub_010F9B78(int32_t n1, uint32_t sp, float &r_f0)
         for (;;)
         {
             tick(32);
-            slot::isysRequestDeleteObj(n3, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x10f9bc0u);
+            slot::isysRequestDeleteObj__pff00000000fe0(n3, fr, xd, nd, 0x10f9bc0u);
             const int32_t n4 = slot::isysGroupForNext(n2, xd, nd, 0x10f9bccu);
             if (n4 == 0)
                 break;
@@ -955,9 +955,9 @@ int32_t manager_sub_010F9B78(int32_t n1, uint32_t sp, float &r_f0)
         }
     }
     if (n3 != 0)
-        slot::isysGroupForExit(n3, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10f9be8u);
+        slot::isysGroupForExit__pfc0(n3, 0, fr, xd, nd, 0x10f9be8u);
     float x1{};
-    const int32_t n5 = slot::isysDeleteGroupAllObj(n1 + 184, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 32, x1, nd, 0x0u);
+    const int32_t n5 = slot::isysDeleteGroupAllObj__pfe0(n1 + 184, fr + 32, x1, nd, 0x0u);
     r_f0 = x1;
     return n5;
 }
@@ -2672,7 +2672,7 @@ float InitLwsOrientObj(gptr<S1105> p1, gptr<S1114> p2, int32_t n1, int32_t n2, i
     at<int32_t>(p4 + 112 + 856) = 0;
     slot::sfreg(0, x1);
     float x2{};
-    slot::CharacterClassMalloc(n6, p4 + 112, n14 + (int32_t)(n13 != 0), 0, n12, slot::reg(9), slot::reg(10), slot::reg(11), fr, x2, nd, 0x10fc0a4u);
+    slot::CharacterClassMalloc__pe00(n6, p4 + 112, n14 + (int32_t)(n13 != 0), 0, n12, fr, x2, nd, 0x10fc0a4u);
     if (n7 <= 0)
         at<int32_t>(p4 + 112 + 768) = 0;
     else
@@ -2693,7 +2693,7 @@ float InitLwsOrientObj(gptr<S1105> p1, gptr<S1114> p2, int32_t n1, int32_t n2, i
     }
     slot::sfreg(0, x2);
     float x3{};
-    const int32_t n16 = slot::iosMallocAlign(n6, 768, 4, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x3, nd, 0x10fc0dcu);
+    const int32_t n16 = slot::iosMallocAlign__pf80(n6, 768, 4, fr, x3, nd, 0x10fc0dcu);
     tick(8);
     _isysCreateSubMsgQueue(p4 + 112 + 4304, n16, 96, 8);
     if (p2->i32_0098 != 0)
@@ -2702,7 +2702,7 @@ float InitLwsOrientObj(gptr<S1105> p1, gptr<S1114> p2, int32_t n1, int32_t n2, i
         p2->i32_0004 = 1;
     slot::sfreg(0, x3);
     float x4{};
-    slot::InitCharacterObj(p1, p2, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x4, nd, 0x10fc110u);
+    slot::InitCharacterObj__pff00000000f00(p1, p2, fr, x4, nd, 0x10fc110u);
     const uint32_t p12 = at<int32_t>(p4 + 4600);
     if (at<int32_t>(p12 + 52) != 0)
         at<int32_t>(p4 + 112 + 888) = at<int32_t>(p12 + 48);
@@ -3442,7 +3442,7 @@ int32_t initLayoutObj(int32_t n1, int32_t n2, gptr<S1105> p1, gptr<S3729> p2, ui
         tick(8);
         const int32_t n5 = CheckLayoutObjChainExist(n3, fr);
         if (n5 != 0)
-            slot::isysAddGroupWithLinkParam(n3, g::i32_0118cb20 + 24, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10fd7dcu);
+            slot::isysAddGroupWithLinkParam__pf00(n3, g::i32_0118cb20 + 24, 0, 0, fr, xd, nd, 0x10fd7dcu);
     }
     if (p1 == 0)
     {
@@ -3516,7 +3516,7 @@ int32_t initLayoutObjVU0Secure(int32_t n1, int32_t n2, gptr<S1105> p1, gptr<S372
         tick(8);
         const int32_t n5 = CheckLayoutObjChainExist(n3, fr);
         if (n5 != 0)
-            slot::isysAddGroupWithLinkParam(n3, g::i32_0118cb20 + 24, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10fd994u);
+            slot::isysAddGroupWithLinkParam__pf00(n3, g::i32_0118cb20 + 24, 0, 0, fr, xd, nd, 0x10fd994u);
     }
     if (p1 == 0)
     {
@@ -5196,7 +5196,7 @@ uint32_t initParticleObject(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint
         r_f0 = x1;
         return p1;
     }
-    const int32_t n6 = slot::CreateGeoDispObj(g::a_001e0c88, n2, fr, slot::reg(10), slot::reg(11), fr, x1, nd, 0x110156cu);
+    const int32_t n6 = slot::CreateGeoDispObj__pc00(g::a_001e0c88, n2, fr, fr, x1, nd, 0x110156cu);
     p1 = n6;
     at<int32_t>(p1 + 264) = 0;
     r_f0 = x1;
@@ -5392,7 +5392,7 @@ int32_t loadCdWinTexFile(int32_t n1, uint64_t w1, int32_t n2, int32_t n3, int32_
     const int32_t n7 = slot::iosMallocAlign(g::a_001e0c88, (uint32_t)w1, 16, n2, n3, n4, n5, n6, fr, xd, nd, 0x1101bb0u);
     if (n7 == 0)
         return 0;
-    slot::sheetFileRead(n1, n7, w1, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1101bccu);
+    slot::sheetFileRead__pf80(n1, n7, w1, fr, xd, nd, 0x1101bccu);
     tick(8);
     const int32_t n9 = isysGetXffEntryPointPreRelocation(n7, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
     tick(8);
@@ -5435,7 +5435,7 @@ int32_t loadCdNfbFile(int32_t n1, uint64_t w1, int32_t n2, int32_t n3, int32_t n
     const int32_t n7 = slot::iosMallocAlign(g::a_001e0c88, (uint32_t)w1, 16, n2, n3, n4, n5, n6, fr, xd, nd, 0x1101cd8u);
     if (n7 == 0)
         return n7;
-    slot::sheetFileRead(n1, n7, w1, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1101cf4u);
+    slot::sheetFileRead__pf80(n1, n7, w1, fr, xd, nd, 0x1101cf4u);
     tick(8);
     kSetTex(n7);
     return n7;

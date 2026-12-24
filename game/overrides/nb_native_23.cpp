@@ -5044,7 +5044,7 @@ uint64_t windowPrintf(gptr<S3137> p1, int32_t n1, uint64_t w1, uint64_t w2, uint
         float xd{};
         slot::vsprintf(fr, n1, fr + 352, fr, xd, nd, 0x1150204u);
         at<int32_t>(n2) = 0;
-        slot::iosDlPushLayer(0x1eull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1150214u);
+        slot::iosDlPushLayer__pff00000000f00(0x1eull, fr, xd, nd, 0x1150214u);
         const int32_t n4 = p1->i32_01f0;
         float x17{};
         if (n4 < 0)
@@ -5089,7 +5089,7 @@ uint64_t windowPrintf(gptr<S3137> p1, int32_t n1, uint64_t w1, uint64_t w2, uint
         kColor(at<int32_t>((uint32_t)p1 + 496 + 16), fdiv(x17, 255.0f), fdiv(x19, 255.0f), fdiv(x21, 255.0f), x23 * 0.0078125f * fin(x12));
         slot::kPrintf(toint(x10 + fin(p1->f32_0198) - fin(p1->f32_026c) * 0.5f), toint(x9 + fin(p1->f32_019c) - fin(p1->f32_0270) * 0.5f), fr, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x115037cu);
         at<int32_t>(n2) = n3;
-        const int32_t n8 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x14, nd, 0x1150384u);
+        const int32_t n8 = slot::iosDlPopLayer__pff00000000fe0(fr, x14, nd, 0x1150384u);
         w8 = sx64(n8);
     }
     r_f0 = x14;
@@ -5157,7 +5157,7 @@ uint64_t windowPrintfScale(gptr<S3137> p1, int32_t n1, uint64_t w1, uint64_t w2,
         float xd{};
         slot::vsprintf(fr, n1, fr + 368, fr, xd, nd, 0x11504c4u);
         at<int32_t>(n2) = 0;
-        slot::iosDlPushLayer(0x1eull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x11504d4u);
+        slot::iosDlPushLayer__pff00000000f00(0x1eull, fr, xd, nd, 0x11504d4u);
         const int32_t n4 = p1->i32_01f0;
         float x17{};
         if (n4 < 0)
@@ -5202,7 +5202,7 @@ uint64_t windowPrintfScale(gptr<S3137> p1, int32_t n1, uint64_t w1, uint64_t w2,
         kColor(at<int32_t>((uint32_t)p1 + 496 + 16), fdiv(x17, 255.0f), fdiv(x19, 255.0f), fdiv(x21, 255.0f), x23 * 0.0078125f * fin(x12));
         slot::kPrintfScale(toint(x10 + fin(p1->f32_0198) - fin(p1->f32_026c) * 0.5f), toint(x9 + fin(p1->f32_019c) - fin(p1->f32_0270) * 0.5f), fr, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), x3, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x1150640u);
         at<int32_t>(n2) = n3;
-        const int32_t n8 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x14, nd, 0x1150648u);
+        const int32_t n8 = slot::iosDlPopLayer__pff00000000fe0(fr, x14, nd, 0x1150648u);
         w8 = sx64(n8);
     }
     r_f0 = x14;
@@ -5301,7 +5301,7 @@ uint64_t windowPrintfBackBoard(gptr<S3137> p1, int32_t n1, uint64_t w1, uint64_t
         at<uint64_t>(fr + 272) = w11;
         at<uint64_t>(fr + 280) = w12;
         slot::windowSpriteNoTex((uint32_t)w11, (uint32_t)w12, p1, fr + 256, fr + 272, sx64(fr + 272), sx64(fr + 256), 0x40ull, w9, 16777215.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x1150890u);
-        slot::iosDlPushLayer(0x1eull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1150898u);
+        slot::iosDlPushLayer__pff00000000f00(0x1eull, fr, xd, nd, 0x1150898u);
         const int32_t n8 = at<int32_t>((uint32_t)p1 + 496);
         float x19{};
         if (n8 < 0)
@@ -5346,7 +5346,7 @@ uint64_t windowPrintfBackBoard(gptr<S3137> p1, int32_t n1, uint64_t w1, uint64_t
         kColor(at<int32_t>((uint32_t)p1 + 496 + 16), fdiv(x19, 255.0f), fdiv(x21, 255.0f), fdiv(x23, 255.0f), x25 * 0.0078125f * fin(x12));
         slot::kPrintf(toint(x10 + fin(p1->f32_0198) - fin(p1->f32_026c) * 0.5f), toint(x9 + fin(p1->f32_019c) - fin(p1->f32_0270) * 0.5f), fr, sx64(0), sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x1150a04u);
         at<int32_t>(n2) = n3;
-        const int32_t n12 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x14, nd, 0x1150a0cu);
+        const int32_t n12 = slot::iosDlPopLayer__pff00000000fe0(fr, x14, nd, 0x1150a0cu);
         w8 = sx64(n12);
     }
     r_f0 = x14;
@@ -5381,7 +5381,7 @@ int32_t windowSpriteMenuArrow(gptr<S5920> p1, int32_t n1, int32_t n2, uint32_t s
     slot::gsReg(0x47ull, 0x5140bull, xd, nd, 0x1150c40u);
     slot::gsRegEnd(fr, xd, nd, 0x1150c48u);
     float x7{};
-    const int32_t n5 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr + 80, x7, nd, 0x0u);
+    const int32_t n5 = slot::iosDlPopLayer__pff00000000fe0(fr + 80, x7, nd, 0x0u);
     r_f0 = x7;
     return n5;
 }
@@ -6358,7 +6358,7 @@ void manager_sub_01152680(gptr<S5925> p1, int32_t n1, int32_t n2, int32_t n3, ui
                         spriteDrawUVSensitive(toint(fin(x16) + fin(x17) - fin(x19) * 0.5f), toint(fin(x20) + fin(x18) - fin(x21) * 0.5f), n6, n8, sx64(toint((float)n1)), n10, sx64(n9), (n11 - 1 << 4) + n10, fr);
                         slot::gsReg(0x47ull, 0x5140bull, xd, nd, 0x1152ab4u);
                         slot::gsRegEnd(fr, xd, nd, 0x1152abcu);
-                        slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1152ac4u);
+                        slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1152ac4u);
                         n12 = at<int32_t>(p3 + 192);
                         goto L_1152be0;
                     }
@@ -6394,7 +6394,7 @@ void manager_sub_01152680(gptr<S5925> p1, int32_t n1, int32_t n2, int32_t n3, ui
                             spriteDrawNoTex(toint(fin(x34) + fin(x32) - x35 * 0.5f), toint(fin(x36) + fin(x33) - x37 * 0.5f), n18, n19, sx64(toint((float)n1)), sx64(n20), sx64(n21), sx64(n22), fr);
                             slot::gsReg(0x47ull, 0x5140bull, xd, nd, 0x11528b4u);
                             slot::gsRegEnd(fr, xd, nd, 0x11528bcu);
-                            slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x11528c4u);
+                            slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x11528c4u);
                             w8 = at<uint64_t>(fr + 120);
                             at<int32_t>(fr + 96) = at<int32_t>(p3 + 112);
                             at<int32_t>(fr + 100) = at<int32_t>(p3 + 116);
@@ -6450,7 +6450,7 @@ void manager_sub_01152680(gptr<S5925> p1, int32_t n1, int32_t n2, int32_t n3, ui
                     spriteDrawNoTex(toint(fin(x26) + fin(x24) - x27 * 0.5f), toint(fin(x28) + fin(x25) - x29 * 0.5f), n13, n14, sx64(toint((float)n1)), sx64(n15), sx64(n16), sx64(n17), fr);
                     slot::gsReg(0x47ull, 0x5140bull, xd, nd, 0x1152bccu);
                     slot::gsRegEnd(fr, xd, nd, 0x1152bd4u);
-                    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1152bdcu);
+                    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1152bdcu);
                 }
                 n12 = at<int32_t>(p3 + 192);
 L_1152be0:;
@@ -7552,7 +7552,7 @@ L_1154778:;
             }
         }
         if (n9 != 0)
-            slot::isysGroupForExit(n9, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x11547b8u);
+            slot::isysGroupForExit__pfc0(n9, 0, fr, xd, nd, 0x11547b8u);
         if (n10 == 0)
             break;
         slot::isysSleepSubThread(fr, xd, nd, 0x11547c8u);
@@ -8470,7 +8470,7 @@ float windowReInit(uint32_t sp)
             }
         }
         if (n10 != 0)
-            slot::isysGroupForExit(n10, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1155afcu);
+            slot::isysGroupForExit__pfc0(n10, 0, fr, x1, nd, 0x1155afcu);
         const int32_t n29 = at<int32_t>(fr);
         const int32_t n30 = at<int32_t>(fr + 12);
         at<int32_t>(fr) = n29 + 1;
@@ -8525,7 +8525,7 @@ uint64_t windowSprite(gptr<S5945> p1, uint32_t p2, gptr<S5947> p3, gptr<S1447> p
     spriteDrawUVSensitive(toint(fin(x12) + fin(x10) - fin(x13) * 0.5f), toint(fin(x9) + fin(x14) - fin(x11) * 0.5f), n1, n3, sx64(toint(x1)), n5, sx64(n4), (n2 - 1 << 4) + n5, fr);
     slot::gsReg(0x47ull, 0x5140bull, xd, nd, 0x1155ea4u);
     slot::gsRegEnd(fr, xd, nd, 0x1155eacu);
-    return sx64(slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1155eb4u));
+    return sx64(slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1155eb4u));
 }
 
 // windowSetCursorPos (0x1155fb8)
@@ -8635,7 +8635,7 @@ void windowDeleteAllObjByGroup(int32_t n1, int32_t n2, int32_t n3, int32_t n4, i
     }
     if (n9 == 0)
         return;
-    slot::isysGroupForExit(n9, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 32, xd, nd, 0x0u);
+    slot::isysGroupForExit__pfc0(n9, 0, fr + 32, xd, nd, 0x0u);
 }
 
 // windowDeleteControl (0x1156258)

@@ -296,7 +296,7 @@ void gamecore_sub_01345110(uint32_t sp)
         slot::disp_particle_manager(fr, xd, nd, 0x134516cu);
         const uint64_t w2 = slot::iosGetTCountExtension(xd, nd, 0x1345174u);
         g::u64_014656a8 = w2;
-        slot::updateSpecialEffectManager(slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x134517cu);
+        slot::updateSpecialEffectManager__pfc0(fr, xd, nd, 0x134517cu);
         slot::scrRun(fr, xd, nd, 0x1345184u);
     }
 }

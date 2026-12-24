@@ -326,7 +326,7 @@ int32_t DeleteSortList(gptr<S4864> p1, int32_t n1, int32_t n2, int32_t n3, int32
     float xd{};
     slot::iosFree(p1->i32_0000, n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x110df60u);
     float x1{};
-    const int32_t n8 = slot::iosFree(p1, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), sp, x1, nd, 0x0u);
+    const int32_t n8 = slot::iosFree__pfe0(p1, sp, x1, nd, 0x0u);
     r_f0 = x1;
     return n8;
 }
@@ -3329,7 +3329,7 @@ int32_t SpriteMenuGetPartsParamByHashStr(gptr<S1105> p1, int32_t n1, int32_t n2,
     float xd{};
     int32_t n8{}, n9{}, n10{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{};
     n8 = slot::MakeStrHashValue(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x1112174u);
-    n9 = slot::MakeStrHashValue(n2, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1112180u);
+    n9 = slot::MakeStrHashValue__pfc0(n2, fr, xd, nd, 0x1112180u);
     p2 = p1->u8_0008 != 33 ? uint32_t(0) : uint32_t((uint32_t)p1 + 144);
     n10 = at<int32_t>(p2 + 8);
     if (n10 <= 0)
@@ -3453,7 +3453,7 @@ int32_t SpriteMenuGetPartsDefByHashStr(gptr<S1105> p1, int32_t n1, int32_t n2, i
     float xd{};
     int32_t n8{}, n9{}, n10{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{};
     n8 = slot::MakeStrHashValue(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x111235cu);
-    n9 = slot::MakeStrHashValue(n2, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1112368u);
+    n9 = slot::MakeStrHashValue__pfc0(n2, fr, xd, nd, 0x1112368u);
     p2 = p1->u8_0008 != 33 ? uint32_t(0) : uint32_t((uint32_t)p1 + 144);
     n10 = at<int32_t>(p2 + 8);
     if (n10 <= 0)
@@ -3585,7 +3585,7 @@ int32_t SpriteMenuGetPartsDefValueByHashStr(gptr<S1105> p1, int32_t n1, int32_t 
     float xd{}, x1{};
     int32_t n8{}, n9{}, n10{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{};
     n8 = slot::MakeStrHashValue(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x1112554u);
-    n9 = slot::MakeStrHashValue(n2, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1112560u);
+    n9 = slot::MakeStrHashValue__pfc0(n2, fr, x1, nd, 0x1112560u);
     p2 = p1->u8_0008 != 33 ? uint32_t(0) : uint32_t((uint32_t)p1 + 144);
     n10 = at<int32_t>(p2 + 8);
     if (n10 <= 0)
@@ -3724,7 +3724,7 @@ int32_t SpriteMenuSetPartsDefValueByHashStr(gptr<S1105> p1, int32_t n1, int32_t 
     float xd{}, x1{};
     int32_t n8{}, n9{}, n10{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{};
     n8 = slot::MakeStrHashValue(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x1112754u);
-    n9 = slot::MakeStrHashValue(n2, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1112760u);
+    n9 = slot::MakeStrHashValue__pfc0(n2, fr, x1, nd, 0x1112760u);
     p2 = p1->u8_0008 != 33 ? uint32_t(0) : uint32_t((uint32_t)p1 + 144);
     n10 = at<int32_t>(p2 + 8);
     if (n10 <= 0)
@@ -3801,7 +3801,7 @@ void SpriteMenuSetPartsDefValueByHashStrWithoutErrorCheck(gptr<S1105> p1, int32_
     int32_t n8{}, n9{}, n10{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{};
     p2 = p1->u8_0008 == 33 ? (uint32_t)p1 + 144 : (uint32_t)0;
     n8 = slot::MakeStrHashValue(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x11128a0u);
-    n9 = slot::MakeStrHashValue(n2, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x11128acu);
+    n9 = slot::MakeStrHashValue__pfc0(n2, fr, xd, nd, 0x11128acu);
     n10 = at<int32_t>(p2 + 8);
     if (n10 <= 0)
         p3 = 0;
@@ -3944,7 +3944,7 @@ int32_t SpriteMenuSetSpriteMenuSoundSwitchByHashStr(gptr<S4935> p1, int32_t n1, 
     float xd{};
     int32_t n8{}, n9{}, n10{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{}, n19{};
     n8 = slot::MakeStrHashValue(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x1112aa4u);
-    n9 = slot::MakeStrHashValue(n2, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1112ab0u);
+    n9 = slot::MakeStrHashValue__pfc0(n2, fr, xd, nd, 0x1112ab0u);
     p2 = p1->u8_0008 != 33 ? uint32_t(0) : uint32_t((uint32_t)p1 + 144);
     n10 = at<int32_t>(p2 + 8);
     if (n10 <= 0)
@@ -4093,7 +4093,7 @@ int32_t SpriteMenuGetMenuIdByHashStr(gptr<S4951> p1, int32_t n1, int32_t n2, int
     uint32_t nd{};
     float xd{};
     const int32_t n8 = slot::MakeStrHashValue(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x1112d7cu);
-    const int32_t n9 = slot::MakeStrHashValue(n2, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1112d88u);
+    const int32_t n9 = slot::MakeStrHashValue__pfc0(n2, fr, xd, nd, 0x1112d88u);
     const uint32_t p2 = p1->u8_0008 != 33 ? (uint32_t)0 : (uint32_t)p1 + 144;
     const int32_t n10 = at<int32_t>(p2 + 8);
     uint32_t p3{};
@@ -4326,7 +4326,7 @@ float SpriteMenuSetSliderValueByHashStr(gptr<S1105> p1, int32_t n1, int32_t n2, 
     float xd{}, x1{};
     int32_t n8{}, n9{}, n10{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{};
     n8 = slot::MakeStrHashValue(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x1113354u);
-    n9 = slot::MakeStrHashValue(n2, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1113360u);
+    n9 = slot::MakeStrHashValue__pfc0(n2, fr, x1, nd, 0x1113360u);
     p2 = p1->u8_0008 != 33 ? uint32_t(0) : uint32_t((uint32_t)p1 + 144);
     n10 = at<int32_t>(p2 + 8);
     if (n10 <= 0)
@@ -4546,7 +4546,7 @@ void SpriteMenuSetNumPartsFormatByHashStr(gptr<S4967> p1, int32_t n1, int32_t n2
     float xd{};
     int32_t n8{}, n9{}, n10{}, n12{}, n13{}, n14{}, n15{}, n16{}, n17{}, n18{};
     n8 = slot::MakeStrHashValue(n1, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x11136b4u);
-    n9 = slot::MakeStrHashValue(n2, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x11136c0u);
+    n9 = slot::MakeStrHashValue__pfc0(n2, fr, xd, nd, 0x11136c0u);
     p2 = p1->u8_0008 != 33 ? uint32_t(0) : uint32_t((uint32_t)p1 + 144);
     n10 = at<int32_t>(p2 + 8);
     if (n10 <= 0)

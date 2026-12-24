@@ -1451,7 +1451,7 @@ L_1350014:;
         }
     }
     slot::scrRun(fr, xd, nd, 0x1350208u);
-    slot::sheetMgrAllReqWait(fr + 4, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1350210u);
+    slot::sheetMgrAllReqWait__pfe0(fr + 4, fr, xd, nd, 0x1350210u);
     if ((uint32_t)(at<int32_t>(fr + 4) - 57007) >= 2u)
     {
         do
@@ -1526,7 +1526,7 @@ void gamecore_sub_01350280(uint32_t sp)
     slot::gStatRestartPlayerChara(0, 0, 0, 0, 0, 0, fr, xd, nd, 0x13503c8u);
     if (p1 == at<int32_t>(linked<0x13503c8u, 0x13503ccu>()))
     {
-        const int32_t n3 = slot::SCRGetFirstObj(g::a_01465904, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13503f0u);
+        const int32_t n3 = slot::SCRGetFirstObj__pfc0(g::a_01465904, fr, xd, nd, 0x13503f0u);
         if (n3 != 0)
         {
             tick(8);
@@ -1604,7 +1604,7 @@ void gamecore_sub_01350280(uint32_t sp)
         n7 = at<int32_t>(fr + 80);
     }
     slot::scrRun(fr, xd, nd, 0x135052cu);
-    slot::sheetMgrAllReqWait(fr + 84, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1350534u);
+    slot::sheetMgrAllReqWait__pfe0(fr + 84, fr, xd, nd, 0x1350534u);
     if ((uint32_t)(at<int32_t>(fr + 84) - 57007) >= 2u)
     {
         do
@@ -1740,7 +1740,7 @@ void st_gameflow(uint32_t sp)
     tick(8);
     _gcCreateChildScriptObj(g::a_013d0be0, 0, g::a_001e0c88, 8192, 0, 4, at<int32_t>(fr + 104), x1, fr, xd);
     slot::scrRun(fr, xd, nd, 0x1350940u);
-    slot::sheetMgrSpecialFsStart(g::a_01467f60, 1, fr + 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1350950u);
+    slot::sheetMgrSpecialFsStart__pf80(g::a_01467f60, 1, fr + 16, fr, xd, nd, 0x1350950u);
     n2 = at<int32_t>(fr + 16);
     at<int32_t>(fr + 92) = 0;
     at<int32_t>(fr + 88) = 1;
@@ -1790,7 +1790,7 @@ void st_gameflow(uint32_t sp)
         slot::scrRun(fr, xd, nd, 0x1350a38u);
     }
     slot::scrRun(fr, xd, nd, 0x1350a50u);
-    slot::sheetMgrSpecialFsEnd(fr + 28, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x2, nd, 0x1350a5cu);
+    slot::sheetMgrSpecialFsEnd__pfc0(fr + 28, fr, x2, nd, 0x1350a5cu);
     if ((uint32_t)(at<int32_t>(fr + 28) - 57007) >= 2u)
     {
         do
@@ -1852,7 +1852,7 @@ L_1350ad8:;
             else
             {
                 slot::scrRun(fr, xd, nd, 0x1350b88u);
-                slot::sheetMgrSpecialFsStart(g::a_01467f78, 1, fr + 32, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1350b98u);
+                slot::sheetMgrSpecialFsStart__pf80(g::a_01467f78, 1, fr + 32, fr, xd, nd, 0x1350b98u);
                 if ((uint32_t)(at<int32_t>(fr + 32) - 57007) >= 2u)
                 {
                     do
@@ -1861,7 +1861,7 @@ L_1350ad8:;
                         slot::scrRun(fr, xd, nd, 0x1350bc0u);
                     } while ((uint32_t)(at<int32_t>(fr + 32) - 57007) >= 2u);
                 }
-                slot::stagemanager_loadstagecore(g::a_001e0c88, 143, -1, 0, slot::reg(10), slot::reg(11), fr, x4, nd, 0x1350bf4u);
+                slot::stagemanager_loadstagecore__pc00(g::a_001e0c88, 143, -1, 0, fr, x4, nd, 0x1350bf4u);
                 g::i32_011e0158 = 0;
                 g::i32_011e0164 = 1;
                 g::i32_011e015c = -1;
@@ -1870,7 +1870,7 @@ L_1350ad8:;
                 tick(8);
                 gcCreateScriptObj(g::a_013529f0, 18743640, g::a_001e0c88, 4096, 0, 4, x4, fr, xd);
                 slot::scrRun(fr, xd, nd, 0x1350c48u);
-                slot::sheetMgrSpecialFsEnd(fr + 36, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x5, nd, 0x1350c54u);
+                slot::sheetMgrSpecialFsEnd__pfc0(fr + 36, fr, x5, nd, 0x1350c54u);
                 if ((uint32_t)(at<int32_t>(fr + 36) - 57007) >= 2u)
                 {
                     do
@@ -1910,7 +1910,7 @@ L_1350ad8:;
                 n14 = at<int32_t>(fr + 24);
                 n15 = n14 < 0 ? 45 : n14;
                 slot::scrRun(fr, xd, nd, 0x1350d20u);
-                slot::sheetMgrSpecialFsStart(g::a_01467f80, 1, fr + 40, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1350d30u);
+                slot::sheetMgrSpecialFsStart__pf80(g::a_01467f80, 1, fr + 40, fr, xd, nd, 0x1350d30u);
                 if ((uint32_t)(at<int32_t>(fr + 40) - 57007) >= 2u)
                 {
                     do
@@ -1919,11 +1919,11 @@ L_1350ad8:;
                         slot::scrRun(fr, xd, nd, 0x1350d58u);
                     } while ((uint32_t)(at<int32_t>(fr + 40) - 57007) >= 2u);
                 }
-                slot::gStatLoadPlayerChara(n15, slot::reg(8), slot::reg(9), slot::reg(10), 21364736, fr, xd, nd, 0x1350d78u);
+                slot::gStatLoadPlayerChara__p700(n15, 21364736, fr, xd, nd, 0x1350d78u);
                 tick(8);
                 gStatLoadHorseChara(n15, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
                 slot::scrRun(fr, xd, nd, 0x1350d88u);
-                slot::sheetMgrSpecialFsEnd(fr + 44, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x5, nd, 0x1350d94u);
+                slot::sheetMgrSpecialFsEnd__pfc0(fr + 44, fr, x5, nd, 0x1350d94u);
                 if ((uint32_t)(at<int32_t>(fr + 44) - 57007) < 2u)
                     at<int32_t>(fr + 88) = 0;
                 else
@@ -2002,7 +2002,7 @@ L_1350ad8:;
         if (n8 != 0)
         {
             slot::scrRun(fr, xd, nd, 0x1350f38u);
-            slot::sheetMgrAllReqWait(fr + 52, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1350f40u);
+            slot::sheetMgrAllReqWait__pfe0(fr + 52, fr, xd, nd, 0x1350f40u);
             if ((uint32_t)(at<int32_t>(fr + 52) - 57007) >= 2u)
             {
                 do
@@ -2107,7 +2107,7 @@ L_1350fe4:;
                         } while (g::i32_01465bb0 != 0);
                     }
                     slot::scrRun(fr, xd, nd, 0x1351228u);
-                    slot::sheetMgrAllReqWait(fr + 56, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1351230u);
+                    slot::sheetMgrAllReqWait__pfe0(fr + 56, fr, xd, nd, 0x1351230u);
                     if ((uint32_t)(at<int32_t>(fr + 56) - 57007) >= 2u)
                     {
                         do
@@ -2506,7 +2506,7 @@ L_1351750:;
                     tick(8);
                     SetStageManagerAreaPreload(0, fr);
                     slot::scrRun(fr, xd, nd, 0x1351bccu);
-                    slot::sheetMgrAllReqWait(fr + 68, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1351bd4u);
+                    slot::sheetMgrAllReqWait__pfe0(fr + 68, fr, xd, nd, 0x1351bd4u);
                     if ((uint32_t)(at<int32_t>(fr + 68) - 57007) >= 2u)
                     {
                         do
@@ -2596,7 +2596,7 @@ L_1351a08:;
                     tick(8);
                     SetStageManagerAreaPreload(0, fr);
                     slot::scrRun(fr, xd, nd, 0x1351af0u);
-                    slot::sheetMgrAllReqWait(fr + 64, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1351af8u);
+                    slot::sheetMgrAllReqWait__pfe0(fr + 64, fr, xd, nd, 0x1351af8u);
                     if ((uint32_t)(at<int32_t>(fr + 64) - 57007) >= 2u)
                     {
                         do
@@ -2718,7 +2718,7 @@ L_1351c58:;
         tick(8);
         StartEndTelop(slot::reg(10), slot::reg(11), 0.0f, fr, xd);
         slot::sheetMgrUnloadSegmentIndex(n91, 10, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1351d28u);
-        slot::gStatLoadPlayerChara(45, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1351d30u);
+        slot::gStatLoadPlayerChara__pf00(45, fr, xd, nd, 0x1351d30u);
         tick(8);
         gStatLoadHorseChara(45, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
         n92 = slot::getGameClearCnt(xd, nd, 0x1351d40u);
@@ -2834,7 +2834,7 @@ void gameflowSheetMgrAllReqWait(uint32_t sp)
     uint32_t nd{};
     float xd{};
     slot::scrRun(fr, xd, nd, 0x135209cu);
-    slot::sheetMgrAllReqWait(fr, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13520a4u);
+    slot::sheetMgrAllReqWait__pfe0(fr, fr, xd, nd, 0x13520a4u);
     if ((uint32_t)(at<int32_t>(fr) - 57007) < 2u)
         return;
     do
@@ -2851,7 +2851,7 @@ void gameflowSheetMgrSplFsStart(int32_t n1, uint32_t sp)
     uint32_t nd{};
     float xd{};
     slot::scrRun(fr, xd, nd, 0x135210cu);
-    slot::sheetMgrSpecialFsStart(n1, 1, fr, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x135211cu);
+    slot::sheetMgrSpecialFsStart__pf80(n1, 1, fr, fr, xd, nd, 0x135211cu);
     if ((uint32_t)(at<int32_t>(fr) - 57007) < 2u)
         return;
     do
@@ -2868,7 +2868,7 @@ void gameflowSheetMgrSplFsEnd(uint32_t sp)
     uint32_t nd{};
     float xd{};
     slot::scrRun(fr, xd, nd, 0x1352184u);
-    slot::sheetMgrSpecialFsEnd(fr, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1352190u);
+    slot::sheetMgrSpecialFsEnd__pfc0(fr, fr, xd, nd, 0x1352190u);
     if ((uint32_t)(at<int32_t>(fr) - 57007) < 2u)
         return;
     do
@@ -2916,7 +2916,7 @@ void gameflowJumpOp2DemoSkip(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int
     uint32_t nd{};
     float xd{};
     const int32_t n7 = slot::SCRGetFirstObj(g::a_01465900, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x1352344u);
-    const int32_t n8 = slot::SCRGetFirstObj(g::a_01465904, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1352358u);
+    const int32_t n8 = slot::SCRGetFirstObj__pfc0(g::a_01465904, fr, xd, nd, 0x1352358u);
     at<float>(fr) = -3e+02f;
     at<float>(fr + 4) = 11.0f;
     at<float>(fr + 8) = -278.0f;
@@ -3197,7 +3197,7 @@ void gamecore_sub_01352968(int32_t n1, uint32_t sp)
     float xd{};
     const int32_t n2 = slot::sePlaySystemSound(at<int32_t>(linked<0x1352968u, 0x1352970u>()), n1, fr, xd, nd, 0x1352984u);
     g::i32_01465ba4 = n2;
-    const int32_t n3 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x135299cu);
+    const int32_t n3 = slot::SCRGetFirstObj__pfc0(g::a_01465900, fr, xd, nd, 0x135299cu);
     tick(8);
     SetGeometryPointerNodePosState(18743504, n3, 0, g::a_001e0f40, g::a_001e0fd0);
     const int32_t n4 = slot::sePlay3D(at<int32_t>(linked<0x13529bcu, 0x13529c0u>()), 18743504, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x13529d4u);
@@ -3349,7 +3349,7 @@ int32_t gStatCheckPointLoad(uint32_t sp)
     }
     else
     {
-        const int32_t n7 = slot::SCRGetFirstObj(g::a_01465904, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1352de0u);
+        const int32_t n7 = slot::SCRGetFirstObj__pfc0(g::a_01465904, fr, xd, nd, 0x1352de0u);
         if (n7 != 0)
         {
             tick(8);

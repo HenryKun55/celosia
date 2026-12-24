@@ -27,7 +27,7 @@ uint32_t MoveElf(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4, uint64_t w5
     tick(8);
     lib::SyncDCache();
     slot::RelocateElfInfoHeader(p1, xd, nd, 0x101220u);
-    slot::DecodeSection(p1, g::a_00101ac0, g::a_00101af0, g::a_00102cf8, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x101234u);
+    slot::DecodeSection__pff00000000f00(p1, g::a_00101ac0, g::a_00101af0, g::a_00102cf8, fr, xd, nd, 0x101234u);
     n1 = at<int32_t>(p1 + 36);
     n2 = at<int32_t>(p1 + 40);
     n3 = at<int32_t>(p1 + 52);
@@ -443,7 +443,7 @@ int32_t _execProgWithThread(int32_t n1, uint32_t sp, float &r_f0)
     uint32_t nd{};
     float xd{};
     const int32_t n2 = slot::GetThreadId(fr, xd, nd, 0x101ce4u);
-    const uint32_t p1 = slot::sub_00100D48(n1, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x101cf0u);
+    const uint32_t p1 = slot::sub_00100D48__pff00000000fc0(n1, fr, xd, nd, 0x101cf0u);
     if (p1 == 0)
     {
         tick(8);
@@ -722,7 +722,7 @@ int32_t sub_00102360(int32_t n1, int32_t n2, gptr<S0047> p1, uint32_t sp, float 
     g::i32_00131ef0 = n2;
     g::i32_00131ee8 = n1;
     float x1{};
-    const int32_t n10 = slot::LoaderSysJumpRecoverPointNoStateSetting(g::a_001368e0, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 64, x1, nd, 0x0u);
+    const int32_t n10 = slot::LoaderSysJumpRecoverPointNoStateSetting__pfe0(g::a_001368e0, fr + 64, x1, nd, 0x0u);
     r_f0 = x1;
     return n10;
 }
@@ -1302,7 +1302,7 @@ int32_t LoaderSysPrintf(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint6
     uint32_t nd{};
     float xd{};
     slot::vsprintf(fr, n1, fr + 312, fr, xd, nd, 0x102d50u);
-    slot::printf_(fr, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x102d58u);
+    slot::printf___pfe0(fr, fr, xd, nd, 0x102d58u);
     const int32_t n2 = lib::strlen(fr);
     return n2;
 }
@@ -2837,7 +2837,7 @@ void sub_00107690(gptr<S0335> p1, uint32_t sp)
                 slot::WakeupThread(at<uint8_t>(p2), fr, xd, nd, 0x107730u);
                 continue;
             }
-            slot::kprintf(g::a_00137c88, sx64((int32_t)(b1)), sx64(p2), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x107760u);
+            slot::kprintf__pf80(g::a_00137c88, sx64((int32_t)(b1)), sx64(p2), fr, xd, nd, 0x107760u);
         }
     }
 }

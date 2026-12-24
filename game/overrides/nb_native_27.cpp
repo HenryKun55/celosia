@@ -60,7 +60,7 @@ int32_t setFreezeBossFlag(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_
         return n7;
     }
     float x2{};
-    const int32_t n10 = slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 32, x2, nd, 0x0u);
+    const int32_t n10 = slot::isysGroupForExit__pfc0(n8, 0, fr + 32, x2, nd, 0x0u);
     r_f0 = x2;
     return n10;
 }
@@ -199,8 +199,8 @@ int32_t GAMEUTIL_get_boss_interest_position(gptr<S2687> p1, int32_t n1, int32_t 
         n10 = n9;
     }
     if (n9 != 0)
-        slot::isysGroupForExit(n9, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1341f48u);
-    n11 = slot::isysGroupForFirst(g::a_01465900, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1341f58u);
+        slot::isysGroupForExit__pfc0(n9, 0, fr, xd, nd, 0x1341f48u);
+    n11 = slot::isysGroupForFirst__pfc0(g::a_01465900, 0, fr, xd, nd, 0x1341f58u);
     w1 = vu.hget(3);
     if (n11 == 0)
     {
@@ -214,7 +214,7 @@ int32_t GAMEUTIL_get_boss_interest_position(gptr<S2687> p1, int32_t n1, int32_t 
     }
     if (n12 != 0)
     {
-        slot::isysGroupForExit(n12, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1341f78u);
+        slot::isysGroupForExit__pfc0(n12, 0, fr, xd, nd, 0x1341f78u);
         w1 = vu.hget(3);
     }
     tick(8);
@@ -834,7 +834,7 @@ int32_t GAMEUTIL_get_first_obj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, i
         r_f0 = x1;
         return n10;
     }
-    slot::isysGroupForExit(n9, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1342db8u);
+    slot::isysGroupForExit__pfc0(n9, 0, fr, x1, nd, 0x1342db8u);
     r_f0 = x1;
     return n10;
 }
@@ -1220,7 +1220,7 @@ int32_t GAMEUTIL_get_player_obj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, 
     }
     if (n8 == 0)
         return n9;
-    slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1343450u);
+    slot::isysGroupForExit__pfc0(n8, 0, fr, xd, nd, 0x1343450u);
     return n9;
 }
 
@@ -1386,7 +1386,7 @@ int32_t GAMEUTIL_get_horse_obj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, i
         r_f0 = x1;
         return n9;
     }
-    slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1343758u);
+    slot::isysGroupForExit__pfc0(n8, 0, fr, x1, nd, 0x1343758u);
     r_f0 = x1;
     return n9;
 }
@@ -1545,7 +1545,7 @@ int32_t GAMEUTIL_get_boss_obj(int32_t n1, int32_t n2, int32_t n3, int32_t n4, in
     }
     if (n8 == 0)
         return n9;
-    slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13439f0u);
+    slot::isysGroupForExit__pfc0(n8, 0, fr, xd, nd, 0x13439f0u);
     return n9;
 }
 
@@ -2085,7 +2085,7 @@ int32_t gamecore_sub_013446C8(gptr<S2687> p1, int32_t n1, int32_t n2, int32_t n3
         n9 = n8;
     }
     if (n8 != 0)
-        slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1344714u);
+        slot::isysGroupForExit__pfc0(n8, 0, fr, xd, nd, 0x1344714u);
     int32_t n12{};
     float x2{};
     uint64_t w1{};

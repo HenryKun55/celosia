@@ -1027,7 +1027,7 @@ void gamecore_sub_013FCCE0(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, i
     at<float>(fr + 28) = x17;
     at<float>(fr + 28) = 1.0f;
     vu.hset(2, q1.hi);
-    const int32_t n12 = slot::SCRGetFirstObj(g::a_01465904, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13fcdf4u);
+    const int32_t n12 = slot::SCRGetFirstObj__pfc0(g::a_01465904, fr, xd, nd, 0x13fcdf4u);
     const int32_t n13 = at<int16_t>(p2 + 880);
     const int32_t n14 = at<int32_t>(p2 + 3640);
     at<int32_t>(fr) = n12;
@@ -1496,7 +1496,7 @@ void nico_swordstart(uint32_t sp)
                 }
                 else
                 {
-                    n5 = slot::SCRGetFirstObj(g::a_01465900, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13fd814u);
+                    n5 = slot::SCRGetFirstObj__pfc0(g::a_01465900, fr, xd, nd, 0x13fd814u);
                     w7 = vu.hget(2);
                     w8 = vu.hget(3);
                     tick(8);
@@ -1843,7 +1843,7 @@ int32_t DispWithTorchBlur(int32_t n1, int32_t n2, uint32_t sp)
     vu.hset(14, w7);
     vu.hset(15, w9);
     slot::iosScaleMatrixV(fr, fr, p1 + 144, xd, nd, 0x13fe904u);
-    slot::iosDlPushLayer(0x17ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x13fe90cu);
+    slot::iosDlPushLayer__pff00000000f00(0x17ull, fr, xd, nd, 0x13fe90cu);
     w10 = vu.hget(3);
     at<float>(fr + 136) = 0.049999997f;
     at<int32_t>(fr + 128) = 0;
@@ -2308,7 +2308,7 @@ L_13ff084:;
     slot::glEnable(2, xd, nd, 0x13ff0acu);
     slot::glEnable(3, xd, nd, 0x13ff0b4u);
     slot::glDisable(8, xd, nd, 0x13ff0bcu);
-    n3 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x13ff0c4u);
+    n3 = slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x13ff0c4u);
     return n3;
 }
 
@@ -2446,28 +2446,28 @@ int32_t gamecore_sub_013FF580(gptr<S4923> p1, gptr<S8376> p2, uint32_t n1, int32
     else
     {
         n8 = slot::MakeStrHashValue(g::a_0146bb70, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x13ff5c0u);
-        n9 = slot::MakeStrHashValue(g::a_0146bb88, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ff5d0u);
+        n9 = slot::MakeStrHashValue__pfc0(g::a_0146bb88, fr, xd, nd, 0x13ff5d0u);
         n10 = SpriteMenuGetMenuIdByHash(p1, n8, n9);
         if (n2 == n10)
             n7 = 9;
         else
         {
             n11 = slot::MakeStrHashValue(g::a_0146bb70, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x13ff5f0u);
-            n12 = slot::MakeStrHashValue(g::a_0146bba0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ff600u);
+            n12 = slot::MakeStrHashValue__pfc0(g::a_0146bba0, fr, xd, nd, 0x13ff600u);
             n13 = SpriteMenuGetMenuIdByHash(p1, n11, n12);
             if (n2 == n13)
                 n7 = 3;
             else
             {
                 n14 = slot::MakeStrHashValue(g::a_0146bb70, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x13ff620u);
-                n15 = slot::MakeStrHashValue(g::a_0146bbb8, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ff630u);
+                n15 = slot::MakeStrHashValue__pfc0(g::a_0146bbb8, fr, xd, nd, 0x13ff630u);
                 n16 = SpriteMenuGetMenuIdByHash(p1, n14, n15);
                 if (n2 == n16)
                     n7 = 4;
                 else
                 {
                     n17 = slot::MakeStrHashValue(g::a_0146bb70, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x13ff650u);
-                    n18 = slot::MakeStrHashValue(g::a_0146bbd8, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ff660u);
+                    n18 = slot::MakeStrHashValue__pfc0(g::a_0146bbd8, fr, xd, nd, 0x13ff660u);
                     n7 = SpriteMenuGetMenuIdByHash(p1, n17, n18);
                     if (n2 != n7)
                         return n7;
@@ -2650,11 +2650,11 @@ int32_t gamecore_sub_013FF9A8(gptr<S4927> p1, gptr<S6640> p2, int32_t n1, int32_
         const float x3 = p2->f32_0014;
         const int32_t n7 = toint(fin(p2->f32_0018) * 1e+02f);
         const int32_t n8 = slot::MakeStrHashValue(g::a_0146bc70, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x13ffa54u);
-        const int32_t n9 = slot::MakeStrHashValue(g::a_0146bc88, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ffa64u);
+        const int32_t n9 = slot::MakeStrHashValue__pfc0(g::a_0146bc88, fr, xd, nd, 0x13ffa64u);
         const uint32_t p3 = SpriteMenuGetPartsDefByHash(p1, n8, n9);
         at<int32_t>(p3 + 12) = n7;
         const int32_t n10 = slot::MakeStrHashValue(g::a_0146bc70, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x13ffa84u);
-        const int32_t n11 = slot::MakeStrHashValue(g::a_0146bca8, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ffa94u);
+        const int32_t n11 = slot::MakeStrHashValue__pfc0(g::a_0146bca8, fr, xd, nd, 0x13ffa94u);
         const uint32_t p4 = SpriteMenuGetPartsDefByHash(p1, n10, n11);
         at<int32_t>(p4 + 12) = toint(fin(x3) * 1e+02f) - n7;
     }
@@ -2685,7 +2685,7 @@ int32_t timeAttackInScript(int32_t n1, uint32_t sp, float &r_f0)
     n3 = slot::getGameHardMode(xd, nd, 0x13ffb88u);
     x1 = n3 == 0 ? at<float>(p2 + 196) : at<float>(p2 + 200);
     x2 = fin(x1);
-    n4 = slot::MakeStrHashValue(g::a_0146bb40, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ffbacu);
+    n4 = slot::MakeStrHashValue__pfc0(g::a_0146bb40, fr, xd, nd, 0x13ffbacu);
     tick(8);
     n5 = SpriteMenuGetLayerNoByHash(n2, n4);
     tick(8);
@@ -2696,25 +2696,25 @@ int32_t timeAttackInScript(int32_t n1, uint32_t sp, float &r_f0)
     tick(8);
     SpriteMenuSetLayer(n2, n7);
     n8 = slot::MakeStrHashValue(g::a_0146bb40, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x13ffbf0u);
-    n9 = slot::MakeStrHashValue(g::a_0146bb60, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ffc00u);
+    n9 = slot::MakeStrHashValue__pfc0(g::a_0146bb60, fr, xd, nd, 0x13ffc00u);
     tick(8);
     n10 = SpriteMenuGetMenuIdByHash(n2, n8, n9);
     tick(8);
     SpriteMenuSetSelectMenuId(n2, n10);
     n11 = slot::MakeStrHashValue(g::a_0146bb40, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x13ffc24u);
-    n12 = slot::MakeStrHashValue(g::a_0146bcc0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ffc34u);
+    n12 = slot::MakeStrHashValue__pfc0(g::a_0146bcc0, fr, xd, nd, 0x13ffc34u);
     tick(8);
     p3 = SpriteMenuGetPartsDefByHash(n2, n11, n12);
     at<float>(p3 + 12) = asfloat((uint32_t)toint(x2 * 1e+02f));
     n13 = slot::MakeStrHashValue(g::a_0146bb40, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x13ffc58u);
-    n14 = slot::MakeStrHashValue(g::a_0146bce0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ffc68u);
+    n14 = slot::MakeStrHashValue__pfc0(g::a_0146bce0, fr, xd, nd, 0x13ffc68u);
     tick(8);
     p4 = SpriteMenuGetPartsDefByHash(n2, n13, n14);
     tick(8);
     x3 = time_attack_get_best_time();
     at<float>(p4 + 12) = asfloat((uint32_t)toint(fin(x3) * 1e+02f));
     n15 = slot::MakeStrHashValue(g::a_0146bb40, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x13ffc94u);
-    n16 = slot::MakeStrHashValue(g::a_0146bcf8, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ffca4u);
+    n16 = slot::MakeStrHashValue__pfc0(g::a_0146bcf8, fr, xd, nd, 0x13ffca4u);
     tick(8);
     p5 = SpriteMenuGetPartsDefByHash(n2, n15, n16);
     at<int32_t>(p5 + 12) = at<int32_t>(p2 + 20) - 1;
@@ -2800,7 +2800,7 @@ uint64_t timeAttackPauseScript(int32_t n1, uint32_t sp, float &r_f0)
     tick(8);
     SpriteMenuSetLayer(n2, n6);
     const int32_t n7 = slot::MakeStrHashValue(g::a_0146bb70, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x13ffec4u);
-    const int32_t n8 = slot::MakeStrHashValue(g::a_0146bb88, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ffed4u);
+    const int32_t n8 = slot::MakeStrHashValue__pfc0(g::a_0146bb88, fr, xd, nd, 0x13ffed4u);
     tick(8);
     const int32_t n9 = SpriteMenuGetMenuIdByHash(n2, n7, n8);
     tick(8);
@@ -2870,7 +2870,7 @@ uint64_t timeAttackRetryScript(int32_t n1, uint32_t sp, float &r_f0)
     tick(8);
     SpriteMenuSetLayer(n2, n6);
     n7 = slot::MakeStrHashValue(g::a_0146bbe8, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1400054u);
-    n8 = slot::MakeStrHashValue(g::a_0146bb60, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1400064u);
+    n8 = slot::MakeStrHashValue__pfc0(g::a_0146bb60, fr, xd, nd, 0x1400064u);
     tick(8);
     n9 = SpriteMenuGetMenuIdByHash(n2, n7, n8);
     tick(8);
@@ -2882,7 +2882,7 @@ uint64_t timeAttackRetryScript(int32_t n1, uint32_t sp, float &r_f0)
         n14 = g::i32_01466d34;
         if (n14 == 2)
         {
-            n15 = slot::MakeStrHashValue(g::a_0146bbe8, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14000e0u);
+            n15 = slot::MakeStrHashValue__pfc0(g::a_0146bbe8, fr, xd, nd, 0x14000e0u);
             tick(8);
             n16 = SpriteMenuGetLayerNoByHash(n2, n15);
             tick(8);
@@ -2903,10 +2903,10 @@ uint64_t timeAttackRetryScript(int32_t n1, uint32_t sp, float &r_f0)
                     goto L_140015c;
                 }
                 g::i32_01466d3c = n18 & 0xfffffff7u;
-                n20 = slot::MakeStrHashValue(g::a_0146bbe8, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x140012cu);
+                n20 = slot::MakeStrHashValue__pfc0(g::a_0146bbe8, fr, xd, nd, 0x140012cu);
             }
             else
-                n20 = slot::MakeStrHashValue(g::a_0146bbe8, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14000c8u);
+                n20 = slot::MakeStrHashValue__pfc0(g::a_0146bbe8, fr, xd, nd, 0x14000c8u);
             tick(8);
             n21 = SpriteMenuGetLayerNoByHash(n2, n20);
             tick(8);
@@ -2954,7 +2954,7 @@ uint64_t timeAttackEndScript(int32_t n1, uint32_t sp, float &r_f0)
     tick(8);
     SpriteMenuSetLayer(n2, n6);
     const int32_t n7 = slot::MakeStrHashValue(g::a_0146bc00, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x140026cu);
-    const int32_t n8 = slot::MakeStrHashValue(g::a_0146bb60, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x140027cu);
+    const int32_t n8 = slot::MakeStrHashValue__pfc0(g::a_0146bb60, fr, xd, nd, 0x140027cu);
     tick(8);
     const int32_t n9 = SpriteMenuGetMenuIdByHash(n2, n7, n8);
     tick(8);
@@ -3012,9 +3012,9 @@ int32_t timeAttackOverBGScript(int32_t n1, uint32_t sp, float &r_f0)
         slot::dyn(at<int32_t>(p1 + 40), n2, 1, 0, g::a_01466d30, n6, n7, n8, n9, g::f32_014657c0, x1, x2, x3, x4, x5, x6, x7, fr, x8, 0x14003dcu);
         n10 = g::i32_01466d34;
         if (n10 == 8)
-            n11 = slot::MakeStrHashValue(g::a_0146bc58, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1400408u);
+            n11 = slot::MakeStrHashValue__pfc0(g::a_0146bc58, fr, xd, nd, 0x1400408u);
         else if (n10 == 11)
-            n11 = slot::MakeStrHashValue(g::a_0146bc58, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1400420u);
+            n11 = slot::MakeStrHashValue__pfc0(g::a_0146bc58, fr, xd, nd, 0x1400420u);
         else
         {
             n12 = g::i32_01466d3c;
@@ -3025,7 +3025,7 @@ int32_t timeAttackOverBGScript(int32_t n1, uint32_t sp, float &r_f0)
                 goto L_140047c;
             }
             g::i32_01466d3c = n12 & 0xffffff7fu;
-            n11 = slot::MakeStrHashValue(g::a_0146bc58, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x140044cu);
+            n11 = slot::MakeStrHashValue__pfc0(g::a_0146bc58, fr, xd, nd, 0x140044cu);
         }
         tick(8);
         n15 = SpriteMenuGetLayerNoByHash(n2, n11);
@@ -3068,7 +3068,7 @@ int32_t timeAttackOverAlertScript(int32_t n1, uint32_t sp, float &r_f0)
     tick(8);
     SpriteMenuSetLayer(n2, n6);
     n7 = slot::MakeStrHashValue(g::a_0146bc10, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x140057cu);
-    n8 = slot::MakeStrHashValue(g::a_0146bba0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x140058cu);
+    n8 = slot::MakeStrHashValue__pfc0(g::a_0146bba0, fr, xd, nd, 0x140058cu);
     tick(8);
     n9 = SpriteMenuGetMenuIdByHash(n2, n7, n8);
     tick(8);
@@ -3080,7 +3080,7 @@ int32_t timeAttackOverAlertScript(int32_t n1, uint32_t sp, float &r_f0)
         n14 = g::i32_01466d34;
         if (n14 == 4)
         {
-            n15 = slot::MakeStrHashValue(g::a_0146bc10, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1400608u);
+            n15 = slot::MakeStrHashValue__pfc0(g::a_0146bc10, fr, xd, nd, 0x1400608u);
             tick(8);
             n16 = SpriteMenuGetLayerNoByHash(n2, n15);
             tick(8);
@@ -3102,10 +3102,10 @@ int32_t timeAttackOverAlertScript(int32_t n1, uint32_t sp, float &r_f0)
                     goto L_1400684;
                 }
                 g::i32_01466d3c = n18 & 0xffffffbfu;
-                n20 = slot::MakeStrHashValue(g::a_0146bc10, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1400654u);
+                n20 = slot::MakeStrHashValue__pfc0(g::a_0146bc10, fr, xd, nd, 0x1400654u);
             }
             else
-                n20 = slot::MakeStrHashValue(g::a_0146bc10, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14005f0u);
+                n20 = slot::MakeStrHashValue__pfc0(g::a_0146bc10, fr, xd, nd, 0x14005f0u);
             tick(8);
             n21 = SpriteMenuGetLayerNoByHash(n2, n20);
             tick(8);
@@ -3137,12 +3137,12 @@ int32_t timeAttackTimeScript(int32_t n1, uint32_t sp, float &r_f0)
     tick(8);
     ScrSpriteParamSetup(fr, n1, 0, 0, 0, 0, 0, 0, fr);
     const int32_t n3 = slot::MakeStrHashValue(g::a_0146bc70, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1400734u);
-    const int32_t n4 = slot::MakeStrHashValue(g::a_0146bc88, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1400744u);
+    const int32_t n4 = slot::MakeStrHashValue__pfc0(g::a_0146bc88, fr, xd, nd, 0x1400744u);
     tick(8);
     const uint32_t p2 = SpriteMenuGetPartsDefByHash(n2, n3, n4);
     at<int32_t>(p2 + 12) = 0;
     const int32_t n5 = slot::MakeStrHashValue(g::a_0146bc70, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1400760u);
-    const int32_t n6 = slot::MakeStrHashValue(g::a_0146bca8, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1400770u);
+    const int32_t n6 = slot::MakeStrHashValue__pfc0(g::a_0146bca8, fr, xd, nd, 0x1400770u);
     tick(8);
     const uint32_t p3 = SpriteMenuGetPartsDefByHash(n2, n5, n6);
     at<float>(p3 + 12) = asfloat((uint32_t)toint(fin(g::f32_01466d44) * 1e+02f));
@@ -3191,7 +3191,7 @@ int32_t SetItemMenuDisp(gptr<S4923> p1, int32_t n1, int32_t n2, int32_t n3, int3
         {
             const int32_t n12 = slot::getGameHardMode(xd, nd, 0x14008b8u);
             n13 = n12 == 0 ? int32_t(at<int32_t>(p3 + 4)) : int32_t(at<int32_t>(p3 + 8));
-            const int32_t n14 = slot::MakeStrHashValue(g::a_0146bd30, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14008d4u);
+            const int32_t n14 = slot::MakeStrHashValue__pfc0(g::a_0146bd30, fr, xd, nd, 0x14008d4u);
             if (n13 != n14)
             {
                 const int32_t n15 = at<int32_t>(p3 + 24);
@@ -3222,7 +3222,7 @@ int32_t SetItemMenuDisp(gptr<S4923> p1, int32_t n1, int32_t n2, int32_t n3, int3
     {
         const int32_t n30 = slot::getGameHardMode(xd, nd, 0x14009a0u);
         const int32_t n31 = n30 == 0 ? int32_t(at<int32_t>(p5 - 20)) : int32_t(at<int32_t>(p5 - 16));
-        int32_t n32 = slot::MakeStrHashValue(g::a_0146bd30, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14009bcu);
+        int32_t n32 = slot::MakeStrHashValue__pfc0(g::a_0146bd30, fr, xd, nd, 0x14009bcu);
         if (n31 != n32)
         {
             const int32_t n33 = _omakeSelectFlagChk(at<int32_t>(p5));
@@ -3254,7 +3254,7 @@ int32_t SelectOmakeItem(gptr<S4923> p1, int32_t n1, int32_t n2, int32_t n3, int3
         {
             n11 = slot::getGameHardMode(xd, nd, 0x1400aa0u);
             n12 = n11 == 0 ? int32_t(at<int32_t>(p3 + 4)) : int32_t(at<int32_t>(p3 + 8));
-            n13 = slot::MakeStrHashValue(g::a_0146bd30, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1400abcu);
+            n13 = slot::MakeStrHashValue__pfc0(g::a_0146bd30, fr, xd, nd, 0x1400abcu);
             if (n12 != n13)
             {
                 n14 = SpriteMenuGetMenuIdByHash(p1, n10, n12);
@@ -3295,7 +3295,7 @@ L_1400b28:;
     {
         n28 = slot::getGameHardMode(xd, nd, 0x1400b78u);
         n29 = n28 == 0 ? int32_t(at<int32_t>(p5 - 20)) : int32_t(at<int32_t>(p5 - 16));
-        n30 = slot::MakeStrHashValue(g::a_0146bd30, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1400b94u);
+        n30 = slot::MakeStrHashValue__pfc0(g::a_0146bd30, fr, xd, nd, 0x1400b94u);
         if (n29 != n30)
         {
             n31 = _omakeSelectFlagChk(at<int32_t>(p5));
@@ -3334,7 +3334,7 @@ int32_t gamecore_sub_01400BF8(int32_t n1, gptr<S8378> p1, uint32_t n2, int32_t n
             tick(8);
             SpriteMenuSetLayer(n1, n13);
             n14 = slot::MakeStrHashValue(g::a_0146bd48, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1400cd0u);
-            n15 = slot::MakeStrHashValue(g::a_0146bda0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1400ce0u);
+            n15 = slot::MakeStrHashValue__pfc0(g::a_0146bda0, fr, xd, nd, 0x1400ce0u);
             tick(8);
             n16 = SpriteMenuGetMenuIdByHash(n1, n14, n15);
             tick(8);
@@ -3362,7 +3362,7 @@ int32_t gamecore_sub_01400BF8(int32_t n1, gptr<S8378> p1, uint32_t n2, int32_t n
             {
                 n17 = at<int32_t>((p1->i32_001c << 2) + 21392784);
                 n18 = slot::MakeStrHashValue(n17, n2, n3, n4, n5, n6, n7, fr, xd, nd, 0x1400d7cu);
-                n19 = slot::MakeStrHashValue(g::a_0146bdc0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1400d8cu);
+                n19 = slot::MakeStrHashValue__pfc0(g::a_0146bdc0, fr, xd, nd, 0x1400d8cu);
                 tick(8);
                 n20 = SpriteMenuGetMenuIdByHash(n1, n18, n19);
                 if (n3 == n20)
@@ -3370,7 +3370,7 @@ int32_t gamecore_sub_01400BF8(int32_t n1, gptr<S8378> p1, uint32_t n2, int32_t n
                 else
                 {
                     n21 = slot::MakeStrHashValue(n17, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1400dacu);
-                    n22 = slot::MakeStrHashValue(g::a_0146bdd8, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1400dbcu);
+                    n22 = slot::MakeStrHashValue__pfc0(g::a_0146bdd8, fr, xd, nd, 0x1400dbcu);
                     tick(8);
                     n23 = SpriteMenuGetMenuIdByHash(n1, n21, n22);
                     if (n3 == n23)
@@ -3378,7 +3378,7 @@ int32_t gamecore_sub_01400BF8(int32_t n1, gptr<S8378> p1, uint32_t n2, int32_t n
                     else
                     {
                         n24 = slot::MakeStrHashValue(n17, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1400ddcu);
-                        n25 = slot::MakeStrHashValue(g::a_0146bdf0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1400decu);
+                        n25 = slot::MakeStrHashValue__pfc0(g::a_0146bdf0, fr, xd, nd, 0x1400decu);
                         tick(8);
                         n26 = SpriteMenuGetMenuIdByHash(n1, n24, n25);
                         if (n3 != n26)
@@ -3387,7 +3387,7 @@ int32_t gamecore_sub_01400BF8(int32_t n1, gptr<S8378> p1, uint32_t n2, int32_t n
                             if (n27 != 0)
                             {
                                 n28 = slot::MakeStrHashValue(n17, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1400e20u);
-                                n29 = slot::MakeStrHashValue(g::a_0146bda0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1400e30u);
+                                n29 = slot::MakeStrHashValue__pfc0(g::a_0146bda0, fr, xd, nd, 0x1400e30u);
                                 tick(8);
                                 n30 = SpriteMenuGetMenuIdByHash(n1, n28, n29);
                                 if (n3 == n30)
@@ -3397,7 +3397,7 @@ int32_t gamecore_sub_01400BF8(int32_t n1, gptr<S8378> p1, uint32_t n2, int32_t n
                                 }
                             }
                             n31 = slot::MakeStrHashValue(n17, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1400e50u);
-                            n32 = slot::MakeStrHashValue(g::a_0146bbd8, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1400e60u);
+                            n32 = slot::MakeStrHashValue__pfc0(g::a_0146bbd8, fr, xd, nd, 0x1400e60u);
                             tick(8);
                             n9 = SpriteMenuGetMenuIdByHash(n1, n31, n32);
                             if (n3 != n9)
@@ -3620,7 +3620,7 @@ int32_t ReplayInScript(int32_t n1, uint32_t sp, float &r_f0)
     tick(8);
     SpriteMenuSetLayer(n2, n6);
     n7 = slot::MakeStrHashValue(g::a_0146bd70, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x14012f4u);
-    n8 = slot::MakeStrHashValue(g::a_0146bd90, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1401304u);
+    n8 = slot::MakeStrHashValue__pfc0(g::a_0146bd90, fr, xd, nd, 0x1401304u);
     tick(8);
     n9 = SpriteMenuGetMenuIdByHash(n2, n7, n8);
     tick(8);
@@ -3694,7 +3694,7 @@ uint64_t ReplayPauseScript(int32_t n1, uint32_t sp, float &r_f0)
     tick(8);
     SpriteMenuSetLayer(n2, n7);
     const int32_t n8 = slot::MakeStrHashValue(n3, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x14014ccu);
-    const int32_t n9 = slot::MakeStrHashValue(g::a_0146bdc0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14014dcu);
+    const int32_t n9 = slot::MakeStrHashValue__pfc0(g::a_0146bdc0, fr, xd, nd, 0x14014dcu);
     tick(8);
     const int32_t n10 = SpriteMenuGetMenuIdByHash(n2, n8, n9);
     tick(8);
@@ -3764,7 +3764,7 @@ uint64_t ReplayRetryScript(int32_t n1, uint32_t sp, float &r_f0)
     tick(8);
     SpriteMenuSetLayer(n2, n6);
     n7 = slot::MakeStrHashValue(g::a_0146be08, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x140165cu);
-    n8 = slot::MakeStrHashValue(g::a_0146bd90, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x140166cu);
+    n8 = slot::MakeStrHashValue__pfc0(g::a_0146bd90, fr, xd, nd, 0x140166cu);
     tick(8);
     n9 = SpriteMenuGetMenuIdByHash(n2, n7, n8);
     tick(8);
@@ -3776,7 +3776,7 @@ uint64_t ReplayRetryScript(int32_t n1, uint32_t sp, float &r_f0)
         n14 = g::i32_01466d54;
         if (n14 == 2)
         {
-            n15 = slot::MakeStrHashValue(g::a_0146be08, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14016e8u);
+            n15 = slot::MakeStrHashValue__pfc0(g::a_0146be08, fr, xd, nd, 0x14016e8u);
             tick(8);
             n16 = SpriteMenuGetLayerNoByHash(n2, n15);
             tick(8);
@@ -3797,10 +3797,10 @@ uint64_t ReplayRetryScript(int32_t n1, uint32_t sp, float &r_f0)
                     goto L_1401764;
                 }
                 g::i32_01466d5c = n18 & 0xfffffff7u;
-                n20 = slot::MakeStrHashValue(g::a_0146be08, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1401734u);
+                n20 = slot::MakeStrHashValue__pfc0(g::a_0146be08, fr, xd, nd, 0x1401734u);
             }
             else
-                n20 = slot::MakeStrHashValue(g::a_0146be08, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14016d0u);
+                n20 = slot::MakeStrHashValue__pfc0(g::a_0146be08, fr, xd, nd, 0x14016d0u);
             tick(8);
             n21 = SpriteMenuGetLayerNoByHash(n2, n20);
             tick(8);
@@ -3848,7 +3848,7 @@ uint64_t ReplayEndScript(int32_t n1, uint32_t sp, float &r_f0)
     tick(8);
     SpriteMenuSetLayer(n2, n6);
     const int32_t n7 = slot::MakeStrHashValue(g::a_0146be18, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1401874u);
-    const int32_t n8 = slot::MakeStrHashValue(g::a_0146bd90, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1401884u);
+    const int32_t n8 = slot::MakeStrHashValue__pfc0(g::a_0146bd90, fr, xd, nd, 0x1401884u);
     tick(8);
     const int32_t n9 = SpriteMenuGetMenuIdByHash(n2, n7, n8);
     tick(8);
@@ -3906,9 +3906,9 @@ int32_t ReplayOverBGScript(int32_t n1, uint32_t sp, float &r_f0)
         slot::dyn(at<int32_t>(p1 + 40), n2, 1, 0, g::a_01466d50, n6, n7, n8, n9, g::f32_014657c0, x1, x2, x3, x4, x5, x6, x7, fr, x8, 0x14019e4u);
         n10 = g::i32_01466d54;
         if (n10 == 8)
-            n11 = slot::MakeStrHashValue(g::a_0146be78, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1401a10u);
+            n11 = slot::MakeStrHashValue__pfc0(g::a_0146be78, fr, xd, nd, 0x1401a10u);
         else if (n10 == 11)
-            n11 = slot::MakeStrHashValue(g::a_0146be78, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1401a28u);
+            n11 = slot::MakeStrHashValue__pfc0(g::a_0146be78, fr, xd, nd, 0x1401a28u);
         else
         {
             n12 = g::i32_01466d5c;
@@ -3919,7 +3919,7 @@ int32_t ReplayOverBGScript(int32_t n1, uint32_t sp, float &r_f0)
                 goto L_1401a84;
             }
             g::i32_01466d5c = n12 & 0xffffff7fu;
-            n11 = slot::MakeStrHashValue(g::a_0146be78, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1401a54u);
+            n11 = slot::MakeStrHashValue__pfc0(g::a_0146be78, fr, xd, nd, 0x1401a54u);
         }
         tick(8);
         n15 = SpriteMenuGetLayerNoByHash(n2, n11);
@@ -3962,7 +3962,7 @@ int32_t ReplayOverAlertScript(int32_t n1, uint32_t sp, float &r_f0)
     tick(8);
     SpriteMenuSetLayer(n2, n6);
     n7 = slot::MakeStrHashValue(g::a_0146be28, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1401b84u);
-    n8 = slot::MakeStrHashValue(g::a_0146bdd8, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1401b94u);
+    n8 = slot::MakeStrHashValue__pfc0(g::a_0146bdd8, fr, xd, nd, 0x1401b94u);
     tick(8);
     n9 = SpriteMenuGetMenuIdByHash(n2, n7, n8);
     tick(8);
@@ -3974,7 +3974,7 @@ int32_t ReplayOverAlertScript(int32_t n1, uint32_t sp, float &r_f0)
         n14 = g::i32_01466d54;
         if (n14 == 4)
         {
-            n15 = slot::MakeStrHashValue(g::a_0146be28, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1401c10u);
+            n15 = slot::MakeStrHashValue__pfc0(g::a_0146be28, fr, xd, nd, 0x1401c10u);
             tick(8);
             n16 = SpriteMenuGetLayerNoByHash(n2, n15);
             tick(8);
@@ -3996,10 +3996,10 @@ int32_t ReplayOverAlertScript(int32_t n1, uint32_t sp, float &r_f0)
                     goto L_1401c8c;
                 }
                 g::i32_01466d5c = n18 & 0xffffffbfu;
-                n20 = slot::MakeStrHashValue(g::a_0146be28, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1401c5cu);
+                n20 = slot::MakeStrHashValue__pfc0(g::a_0146be28, fr, xd, nd, 0x1401c5cu);
             }
             else
-                n20 = slot::MakeStrHashValue(g::a_0146be28, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1401bf8u);
+                n20 = slot::MakeStrHashValue__pfc0(g::a_0146be28, fr, xd, nd, 0x1401bf8u);
             tick(8);
             n21 = SpriteMenuGetLayerNoByHash(n2, n20);
             tick(8);
@@ -4045,7 +4045,7 @@ float ReplayPauseScriptBegin(int32_t n1, float x1, uint32_t sp)
             float xd{};
             const int32_t n9 = slot::getGameHardMode(xd, nd, 0x1401d60u);
             const int32_t n10 = n9 == 0 ? int32_t(at<int32_t>(p2 - 20)) : int32_t(at<int32_t>(p2 - 16));
-            const int32_t n11 = slot::MakeStrHashValue(g::a_0146bd30, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1401d7cu);
+            const int32_t n11 = slot::MakeStrHashValue__pfc0(g::a_0146bd30, fr, x1, nd, 0x1401d7cu);
             if (n10 != n11)
             {
                 tick(8);
@@ -4323,12 +4323,12 @@ int32_t gamecore_sub_01402458(gptr<S4923> p1, gptr<S8380> p2, uint32_t n1, int32
     else
     {
         n11 = slot::MakeStrHashValue(g::a_0146bb40, n8, n2, n3, n4, n5, n6, fr, xd, nd, 0x140249cu);
-        n12 = slot::MakeStrHashValue(g::a_0146bb50, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14024acu);
+        n12 = slot::MakeStrHashValue__pfc0(g::a_0146bb50, fr, xd, nd, 0x14024acu);
         n13 = SpriteMenuGetMenuIdByHash(p1, n11, n12);
         if (n2 != n13)
         {
             n14 = slot::MakeStrHashValue(g::a_0146bb40, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x14024d8u);
-            n15 = slot::MakeStrHashValue(g::a_0146bb60, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14024e8u);
+            n15 = slot::MakeStrHashValue__pfc0(g::a_0146bb60, fr, xd, nd, 0x14024e8u);
             n7 = SpriteMenuGetMenuIdByHash(p1, n14, n15);
             if (n2 != n7)
                 return n7;
@@ -4362,12 +4362,12 @@ int32_t gamecore_sub_01402560(gptr<S4923> p1, gptr<S8381> p2, uint32_t n1, int32
     else
     {
         n9 = slot::MakeStrHashValue(g::a_0146bbe8, n7, n2, n3, n4, n5, n6, fr, xd, nd, 0x14025a4u);
-        n10 = slot::MakeStrHashValue(g::a_0146bb50, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14025b4u);
+        n10 = slot::MakeStrHashValue__pfc0(g::a_0146bb50, fr, xd, nd, 0x14025b4u);
         n11 = SpriteMenuGetMenuIdByHash(p1, n9, n10);
         if (n2 != n11)
         {
             n12 = slot::MakeStrHashValue(g::a_0146bbe8, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x14025e0u);
-            n13 = slot::MakeStrHashValue(g::a_0146bb60, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14025f0u);
+            n13 = slot::MakeStrHashValue__pfc0(g::a_0146bb60, fr, xd, nd, 0x14025f0u);
             n8 = SpriteMenuGetMenuIdByHash(p1, n12, n13);
             if (n2 != n8)
                 return n8;
@@ -4400,14 +4400,14 @@ int32_t gamecore_sub_01402640(gptr<S4923> p1, gptr<S8382> p2, uint32_t n1, int32
     else
     {
         n8 = slot::MakeStrHashValue(g::a_0146bc00, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x1402680u);
-        n9 = slot::MakeStrHashValue(g::a_0146bb50, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1402690u);
+        n9 = slot::MakeStrHashValue__pfc0(g::a_0146bb50, fr, xd, nd, 0x1402690u);
         n10 = SpriteMenuGetMenuIdByHash(p1, n8, n9);
         if (n2 == n10)
             n7 = 11;
         else
         {
             n11 = slot::MakeStrHashValue(g::a_0146bc00, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x14026b0u);
-            n12 = slot::MakeStrHashValue(g::a_0146bb60, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14026c0u);
+            n12 = slot::MakeStrHashValue__pfc0(g::a_0146bb60, fr, xd, nd, 0x14026c0u);
             n7 = SpriteMenuGetMenuIdByHash(p1, n11, n12);
             if (n2 != n7)
                 return n7;
@@ -4429,12 +4429,12 @@ int32_t gamecore_sub_01402730(int32_t n1, gptr<S4923> p1, gptr<S8383> p2, uint32
         uint32_t nd{};
         float xd{};
         const int32_t n9 = slot::MakeStrHashValue(g::a_0146bc10, n8, n3, n4, n5, n6, n7, fr, xd, nd, 0x1402770u);
-        const int32_t n10 = slot::MakeStrHashValue(g::a_0146bba0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1402780u);
+        const int32_t n10 = slot::MakeStrHashValue__pfc0(g::a_0146bba0, fr, xd, nd, 0x1402780u);
         const int32_t n11 = SpriteMenuGetMenuIdByHash(p1, n9, n10);
         if (n3 != n11)
         {
             const int32_t n12 = slot::MakeStrHashValue(g::a_0146bc10, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x14027a8u);
-            const int32_t n13 = slot::MakeStrHashValue(g::a_0146bbb8, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14027b8u);
+            const int32_t n13 = slot::MakeStrHashValue__pfc0(g::a_0146bbb8, fr, xd, nd, 0x14027b8u);
             n1 = SpriteMenuGetMenuIdByHash(p1, n12, n13);
             if (n3 != n1)
             {
@@ -4469,7 +4469,7 @@ int32_t GetNumOmakeItem(uint32_t sp)
         float xd{};
         const int32_t n5 = slot::getGameHardMode(xd, nd, 0x1402850u);
         const int32_t n6 = n5 == 0 ? int32_t(at<int32_t>(p2 - 20)) : int32_t(at<int32_t>(p2 - 16));
-        const int32_t n7 = slot::MakeStrHashValue(g::a_0146bd30, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x140286cu);
+        const int32_t n7 = slot::MakeStrHashValue__pfc0(g::a_0146bd30, fr, xd, nd, 0x140286cu);
         if (n6 != n7)
         {
             const int32_t n8 = _omakeGetFlagChk(at<int32_t>(p2));
@@ -4500,7 +4500,7 @@ int32_t CheckSelectDisp(gptr<S4923> p1, int32_t n1, int32_t n2, int32_t n3, int3
     {
         const int32_t n11 = slot::getGameHardMode(xd, nd, 0x1402928u);
         const int32_t n12 = n11 == 0 ? int32_t(at<int32_t>(p3 - 20)) : int32_t(at<int32_t>(p3 - 16));
-        int32_t n13 = slot::MakeStrHashValue(g::a_0146bd30, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1402944u);
+        int32_t n13 = slot::MakeStrHashValue__pfc0(g::a_0146bd30, fr, xd, nd, 0x1402944u);
         if (n12 != n13)
         {
             const int32_t n14 = _omakeSelectFlagChk(at<int32_t>(p3));
@@ -4579,12 +4579,12 @@ int32_t gamecore_sub_01402B08(gptr<S4923> p1, gptr<S8384> p2, uint32_t n1, int32
     else
     {
         n11 = slot::MakeStrHashValue(g::a_0146bd70, n8, n2, n3, n4, n5, n6, fr, xd, nd, 0x1402b4cu);
-        n12 = slot::MakeStrHashValue(g::a_0146bd80, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1402b5cu);
+        n12 = slot::MakeStrHashValue__pfc0(g::a_0146bd80, fr, xd, nd, 0x1402b5cu);
         n13 = SpriteMenuGetMenuIdByHash(p1, n11, n12);
         if (n2 != n13)
         {
             n14 = slot::MakeStrHashValue(g::a_0146bd70, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1402b88u);
-            n15 = slot::MakeStrHashValue(g::a_0146bd90, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1402b98u);
+            n15 = slot::MakeStrHashValue__pfc0(g::a_0146bd90, fr, xd, nd, 0x1402b98u);
             n7 = SpriteMenuGetMenuIdByHash(p1, n14, n15);
             if (n2 != n7)
                 return n7;
@@ -4618,12 +4618,12 @@ int32_t gamecore_sub_01402C10(gptr<S4923> p1, gptr<S8385> p2, uint32_t n1, int32
     else
     {
         n9 = slot::MakeStrHashValue(g::a_0146be08, n7, n2, n3, n4, n5, n6, fr, xd, nd, 0x1402c54u);
-        n10 = slot::MakeStrHashValue(g::a_0146bd80, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1402c64u);
+        n10 = slot::MakeStrHashValue__pfc0(g::a_0146bd80, fr, xd, nd, 0x1402c64u);
         n11 = SpriteMenuGetMenuIdByHash(p1, n9, n10);
         if (n2 != n11)
         {
             n12 = slot::MakeStrHashValue(g::a_0146be08, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1402c90u);
-            n13 = slot::MakeStrHashValue(g::a_0146bd90, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1402ca0u);
+            n13 = slot::MakeStrHashValue__pfc0(g::a_0146bd90, fr, xd, nd, 0x1402ca0u);
             n8 = SpriteMenuGetMenuIdByHash(p1, n12, n13);
             if (n2 != n8)
                 return n8;
@@ -4656,14 +4656,14 @@ int32_t gamecore_sub_01402CF0(gptr<S4923> p1, gptr<S8386> p2, uint32_t n1, int32
     else
     {
         n8 = slot::MakeStrHashValue(g::a_0146be18, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x1402d30u);
-        n9 = slot::MakeStrHashValue(g::a_0146bd80, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1402d40u);
+        n9 = slot::MakeStrHashValue__pfc0(g::a_0146bd80, fr, xd, nd, 0x1402d40u);
         n10 = SpriteMenuGetMenuIdByHash(p1, n8, n9);
         if (n2 == n10)
             n7 = 11;
         else
         {
             n11 = slot::MakeStrHashValue(g::a_0146be18, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1402d60u);
-            n12 = slot::MakeStrHashValue(g::a_0146bd90, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1402d70u);
+            n12 = slot::MakeStrHashValue__pfc0(g::a_0146bd90, fr, xd, nd, 0x1402d70u);
             n7 = SpriteMenuGetMenuIdByHash(p1, n11, n12);
             if (n2 != n7)
                 return n7;
@@ -4685,12 +4685,12 @@ int32_t gamecore_sub_01402DE0(int32_t n1, gptr<S4923> p1, gptr<S8387> p2, uint32
         uint32_t nd{};
         float xd{};
         const int32_t n9 = slot::MakeStrHashValue(g::a_0146be28, n8, n3, n4, n5, n6, n7, fr, xd, nd, 0x1402e20u);
-        const int32_t n10 = slot::MakeStrHashValue(g::a_0146bdd8, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1402e30u);
+        const int32_t n10 = slot::MakeStrHashValue__pfc0(g::a_0146bdd8, fr, xd, nd, 0x1402e30u);
         const int32_t n11 = SpriteMenuGetMenuIdByHash(p1, n9, n10);
         if (n3 != n11)
         {
             const int32_t n12 = slot::MakeStrHashValue(g::a_0146be28, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1402e58u);
-            const int32_t n13 = slot::MakeStrHashValue(g::a_0146bdf0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1402e68u);
+            const int32_t n13 = slot::MakeStrHashValue__pfc0(g::a_0146bdf0, fr, xd, nd, 0x1402e68u);
             n1 = SpriteMenuGetMenuIdByHash(p1, n12, n13);
             if (n3 != n1)
             {
@@ -4740,13 +4740,13 @@ void gamecore_sub_01402EA8(gptr<S7141> p1, uint32_t sp)
     const int32_t n4 = slot::SCRGetFirstObj(g::a_01465900, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1402f64u);
     const uint32_t p2 = slot::GetScriptCharacterClass(n4, xd, nd, 0x1402f6cu);
     at<int32_t>(p2 + 4612) = 0;
-    const int32_t n5 = slot::SCRGetFirstObj(g::a_01465904, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1402f78u);
+    const int32_t n5 = slot::SCRGetFirstObj__pfc0(g::a_01465904, fr, xd, nd, 0x1402f78u);
     tick(8);
     SetCharacterObjDemoMotionMode(n5, 0, 0, 1e+01f, fr);
     const int32_t n6 = slot::SCRGetFirstObj(g::a_01465904, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1402f94u);
     const uint32_t p3 = slot::GetScriptCharacterClass(n6, xd, nd, 0x1402f9cu);
     at<int32_t>(p3 + 4612) = 0;
-    slot::isysRequestDeleteObj(p1->i32_0004, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1402fa8u);
+    slot::isysRequestDeleteObj__pff00000000fe0(p1->i32_0004, fr, xd, nd, 0x1402fa8u);
     tick(8);
     FinishDemoCameraOrient(p1->i32_0000, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
     tick(8);
@@ -4764,7 +4764,7 @@ int32_t demo_title(uint32_t sp)
     n1 = linkhi<0x1402fe8u>();
     n2 = at<int32_t>(at<int32_t>(linked<0x1402fe8u, 0x140301cu>()) + 8);
     n3 = slot::isysGetThisSubThread(xd, nd, 0x1403028u);
-    n4 = slot::iosCreatePartition(g::a_001e0c88, 59, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x140303cu);
+    n4 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 59, fr, xd, nd, 0x140303cu);
     p1 = slot::GetScriptLayoutClass(n3, fr, xd, nd, 0x1403048u);
     at<int32_t>(p1 + 724) = n4;
     tick(8);
@@ -4840,7 +4840,7 @@ int32_t demo_title(uint32_t sp)
     tick(8);
     SetCharacterObjDemoMotionMode(n18, at<int32_t>(linked<0x1403230u, 0x1403234u>()) + 4, at<int32_t>(p13 + 308), 0.0f, fr);
     slot::isysAddGroupWithLinkParam(n18, at<int32_t>(p3), 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1403260u);
-    n19 = slot::SCRGetFirstObj(g::a_01465904, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1403268u);
+    n19 = slot::SCRGetFirstObj__pfc0(g::a_01465904, fr, xd, nd, 0x1403268u);
     p14 = slot::GetScriptCharacterClass(n19, xd, nd, 0x1403274u);
     at<int32_t>(p14 + 4612) = 1;
     p15 = slot::GetLayoutClass(n3, fr, xd, nd, 0x1403280u);

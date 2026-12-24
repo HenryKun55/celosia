@@ -2884,7 +2884,7 @@ L_1464100:;
             x44 = at<float>(p2 + 16);
         else
         {
-            n13 = slot::SlideCollisionFinder4DCB(sp + 224, sp + 32, sp + 16, p4 + 3616, 0, g::a_01464840, 0, 0.02f, 0.01f, slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, xd, nd, 0x146415cu);
+            n13 = slot::SlideCollisionFinder4DCB__pfc00000000000(sp + 224, sp + 32, sp + 16, p4 + 3616, 0, g::a_01464840, 0, 0.02f, 0.01f, sp, xd, nd, 0x146415cu);
             w3 = vu.hget(5);
             if (n13 == 0)
                 at<int8_t>(g::i32_01467408 + p3 + 3776) = 0;

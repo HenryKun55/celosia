@@ -413,7 +413,7 @@ L_1092e08:;
         n6 -= 1;
     }
     at<uint64_t>(p1 + 400) = (at<uint64_t>(p1 + 400) | 0x100000000ull) & 0xfffffffdffffffffull;
-    slot::isysAddGroupWithLinkParam(p1, 18963416, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1092f20u);
+    slot::isysAddGroupWithLinkParam__pf00(p1, 18963416, 0, 0, fr, xd, nd, 0x1092f20u);
     return p1;
 }
 
@@ -1481,15 +1481,15 @@ int32_t lineObjectFlip(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n
         }
     }
     if (n8 != 0)
-        slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1095658u);
+        slot::isysGroupForExit__pfc0(n8, 0, fr, x1, nd, 0x1095658u);
     if (n9 != 0)
     {
         float xd{};
-        slot::iosDlPushLayer(0x17ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1095668u);
+        slot::iosDlPushLayer__pff00000000f00(0x17ull, fr, xd, nd, 0x1095668u);
         slot::transMicroCode(11, fr, xd, nd, 0x1095670u);
         const int32_t n12 = slot::iosgluGetCameraContext(fr, xd, nd, 0x1095678u);
         slot::iosCopyMatrix(fr, n12 + 416, xd, nd, 0x1095684u);
-        int32_t n13 = slot::isysGroupForFirst(18963416, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1095690u);
+        int32_t n13 = slot::isysGroupForFirst__pfc0(18963416, 0, fr, xd, nd, 0x1095690u);
         int32_t n14{};
         if (n13 == 0)
             n14 = 0;
@@ -1630,8 +1630,8 @@ int32_t lineObjectFlip(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n
             }
         }
         if (n14 != 0)
-            slot::isysGroupForExit(n14, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10958c8u);
-        slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x1, nd, 0x10958d0u);
+            slot::isysGroupForExit__pfc0(n14, 0, fr, xd, nd, 0x10958c8u);
+        slot::iosDlPopLayer__pff00000000fe0(fr, x1, nd, 0x10958d0u);
     }
     int32_t n17 = 18963312;
     int32_t n18 = 25;
@@ -2062,7 +2062,7 @@ int32_t lineObjectDispImmediatef(int32_t n1, int32_t n2, int32_t n3, int32_t n4,
     const uint32_t p5 = at<int32_t>(p1 + 32 + 368);
     slot::iosDlChainTailCurrent(sx64(at<int32_t>(p5 + (at<int32_t>(p5 + 4) << 2) + 8)), xd, nd, 0x1096200u);
     float x72{};
-    const int32_t n9 = slot::isysRequestDeleteObj(p1, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x72, nd, 0x1096208u);
+    const int32_t n9 = slot::isysRequestDeleteObj__pff00000000fe0(p1, fr, x72, nd, 0x1096208u);
     r_f0 = x72;
     return n9;
 }
@@ -2177,7 +2177,7 @@ L_10963e0:;
         n6 -= 1;
     }
     at<uint64_t>(p1 + 400) = (at<uint64_t>(p1 + 400) | 0x100000000ull) & 0xfffffffdffffffffull;
-    slot::isysAddGroupWithLinkParam(p1, 18963416, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x33, nd, 0x10964f8u);
+    slot::isysAddGroupWithLinkParam__pf00(p1, 18963416, 0, 0, fr, x33, nd, 0x10964f8u);
     r_f0 = x33;
     return p1;
 }
@@ -2359,7 +2359,7 @@ float modelCreatePacketTransPacket(int32_t n1, gptr<S3162> p1, int32_t n2, int32
         n17 = 1342177280;
     }
     float x1{};
-    const int32_t n18 = slot::iosMallocAlign(n1, n9 * 48, 16, n14, n15, n16, n17, slot::reg(11), fr, x1, nd, 0x109698cu);
+    const int32_t n18 = slot::iosMallocAlign__p800(n1, n9 * 48, 16, n14, n15, n16, n17, fr, x1, nd, 0x109698cu);
     at<int32_t>(p2) = n18;
     const gptr<S9564> p5 = p1->p_0060;
     if (p1->i32_0064 == 0)
@@ -2981,46 +2981,46 @@ int32_t manager_sub_01098CC0(uint64_t w1, uint64_t w2, uint64_t w3, uint64_t w4,
     float xd{};
     slot::iosDlPushLayer(2ull, w1, w2, w3, w4, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x1098cd0u);
     slot::transMicroCode(0, fr, xd, nd, 0x1098cd8u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098ce0u);
-    slot::iosDlPushLayer(3ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098ce8u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1098ce0u);
+    slot::iosDlPushLayer__pff00000000f00(3ull, fr, xd, nd, 0x1098ce8u);
     slot::transMicroCode(0, fr, xd, nd, 0x1098cf0u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098cf8u);
-    slot::iosDlPushLayer(5ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098d00u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1098cf8u);
+    slot::iosDlPushLayer__pff00000000f00(5ull, fr, xd, nd, 0x1098d00u);
     slot::transMicroCode(5, fr, xd, nd, 0x1098d08u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098d10u);
-    slot::iosDlPushLayer(6ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098d18u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1098d10u);
+    slot::iosDlPushLayer__pff00000000f00(6ull, fr, xd, nd, 0x1098d18u);
     slot::transMicroCode(5, fr, xd, nd, 0x1098d20u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098d28u);
-    slot::iosDlPushLayer(0xaull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098d30u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1098d28u);
+    slot::iosDlPushLayer__pff00000000f00(0xaull, fr, xd, nd, 0x1098d30u);
     slot::transMicroCode(0, fr, xd, nd, 0x1098d38u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098d40u);
-    slot::iosDlPushLayer(8ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098d48u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1098d40u);
+    slot::iosDlPushLayer__pff00000000f00(8ull, fr, xd, nd, 0x1098d48u);
     slot::transMicroCode(0, fr, xd, nd, 0x1098d50u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098d58u);
-    slot::iosDlPushLayer(0x12ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098d60u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1098d58u);
+    slot::iosDlPushLayer__pff00000000f00(0x12ull, fr, xd, nd, 0x1098d60u);
     slot::transMicroCode(0, fr, xd, nd, 0x1098d68u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098d70u);
-    slot::iosDlPushLayer(1ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098d78u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1098d70u);
+    slot::iosDlPushLayer__pff00000000f00(1ull, fr, xd, nd, 0x1098d78u);
     slot::transMicroCode(0, fr, xd, nd, 0x1098d80u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098d88u);
-    slot::iosDlPushLayer(9ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098d90u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1098d88u);
+    slot::iosDlPushLayer__pff00000000f00(9ull, fr, xd, nd, 0x1098d90u);
     slot::transMicroCode(2, fr, xd, nd, 0x1098d98u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098da0u);
-    slot::iosDlPushLayer(0x11ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098da8u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1098da0u);
+    slot::iosDlPushLayer__pff00000000f00(0x11ull, fr, xd, nd, 0x1098da8u);
     slot::transMicroCode(0, fr, xd, nd, 0x1098db0u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098db8u);
-    slot::iosDlPushLayer(0xcull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098dc0u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1098db8u);
+    slot::iosDlPushLayer__pff00000000f00(0xcull, fr, xd, nd, 0x1098dc0u);
     slot::transMicroCode(0, fr, xd, nd, 0x1098dc8u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098dd0u);
-    slot::iosDlPushLayer(0xdull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098dd8u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1098dd0u);
+    slot::iosDlPushLayer__pff00000000f00(0xdull, fr, xd, nd, 0x1098dd8u);
     slot::transMicroCode(0, fr, xd, nd, 0x1098de0u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098de8u);
-    slot::iosDlPushLayer(0xfull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098df0u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1098de8u);
+    slot::iosDlPushLayer__pff00000000f00(0xfull, fr, xd, nd, 0x1098df0u);
     slot::transMicroCode(1, fr, xd, nd, 0x1098df8u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098e00u);
-    slot::iosDlPushLayer(0xeull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1098e08u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1098e00u);
+    slot::iosDlPushLayer__pff00000000f00(0xeull, fr, xd, nd, 0x1098e08u);
     slot::transMicroCode(1, fr, xd, nd, 0x1098e10u);
-    return slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, xd, nd, 0x0u);
+    return slot::iosDlPopLayer__pff00000000fe0(sp, xd, nd, 0x0u);
 }
 
 // manager_sub_01098E20 (0x1098e20)
@@ -3327,7 +3327,7 @@ uint32_t meshCreate(int32_t n1, uint64_t w1, uint64_t w2, uint32_t n2, int32_t n
     at<int32_t>(p2 + 16) = 0;
     const int32_t n9 = slot::iosMallocAlign(n8, n6, 16, 0, 0, 0, 0, 0, fr, xd, nd, 0x109a668u);
     at<int32_t>(p2) = n9;
-    const int32_t n10 = slot::iosMallocAlign(n8, n6, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x109a67cu);
+    const int32_t n10 = slot::iosMallocAlign__pf80(n8, n6, 16, fr, xd, nd, 0x109a67cu);
     at<int32_t>(p2 + 4) = n10;
     const int32_t n11 = at<int32_t>(fr + 8) | 0x6c008005u;
     uint32_t n12 = 0;
@@ -3595,7 +3595,7 @@ void refractionBegin(float x1, uint32_t sp)
     slot::gsReg(0x40ull, sx64(n1 - 1) << 16 | sx64(n2 - 1) << 48, xd, nd, 0x109c0c8u);
     slot::gsReg(8ull, 5ull, xd, nd, 0x109c0d4u);
     slot::gsRegEnd(fr, xd, nd, 0x109c0dcu);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x109c0e4u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x109c0e4u);
 }
 
 // inWaterEffectInit (0x109cd28)
@@ -3720,7 +3720,7 @@ int32_t shadowReset(uint32_t sp)
     slot::gsReg(0x42ull, 0x8000000068ull, xd, nd, 0x109d2ecu);
     slot::gsReg(0x46ull, 0ull, xd, nd, 0x109d2f8u);
     slot::gsRegEnd(fr, xd, nd, 0x109d300u);
-    return slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x109d308u);
+    return slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x109d308u);
 }
 
 }

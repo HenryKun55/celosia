@@ -66,7 +66,8 @@ ADEF = re.compile(r'(?m)^[ \t]*inline constexpr uint32_t a_[0-9a-f]{8} = 0x[0-9a
 # files that name functions without calling them: nb_bound.cpp is the nb natives' table-call wrappers, one per callee, used by name
 # from the nb_native sections (their callers are those sections)
 # (lift_decls.h: `LiftFn name;` lines, the lifted copies' declarations; vita_hot_order.ld: the link order of the sections)
-NOT_USES = {'nb_bound.cpp', 'nb_bound.h', 'lift_decls.h', 'vita_hot_order.ld'}
+# (round SP3: nb_passthru.cpp, nb_bound.cpp's wrappers without the pass-through register writes, the same kind of file)
+NOT_USES = {'nb_bound.cpp', 'nb_bound.h', 'nb_passthru.cpp', 'lift_decls.h', 'vita_hot_order.ld'}
 NOT_NAMES = {'main', 'void', 'int', 'return', 'if', 'for', 'while', 'switch', 'case', 'default', 'break', 'continue'}
 
 

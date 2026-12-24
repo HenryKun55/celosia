@@ -632,7 +632,7 @@ void nico_SmallKameStart(uint32_t sp)
     uint32_t nd{};
     float xd{};
     const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x13ec8acu);
-    const int32_t n2 = slot::iosCreatePartition(g::a_001e0c88, 579, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ec8c0u);
+    const int32_t n2 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 579, fr, xd, nd, 0x13ec8c0u);
     const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x13ec8ccu);
     at<int32_t>(p1 + 4604) = n2;
     tick(8);
@@ -672,7 +672,7 @@ void nico_SmallLizardStart(uint32_t sp)
     uint32_t nd{};
     float xd{};
     const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x13ec994u);
-    const int32_t n2 = slot::iosCreatePartition(g::a_001e0c88, 579, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13ec9a8u);
+    const int32_t n2 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 579, fr, xd, nd, 0x13ec9a8u);
     const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x13ec9b4u);
     at<int32_t>(p1 + 4604) = n2;
     tick(8);
@@ -2448,7 +2448,7 @@ L_13eeaf8:;
         slot::scrRunM(1, fr, xd, nd, 0x13eeb3cu);
         w1 = vu.hget(2);
     }
-    slot::SetLayoutObjAccessSwitch(n23, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13eeb50u);
+    slot::SetLayoutObjAccessSwitch__pfc0(n23, 0, fr, xd, nd, 0x13eeb50u);
     w3 = vu.hget(2);
     for (;;)
     {
@@ -2468,7 +2468,7 @@ void nico_SmallLizardTailStart(uint32_t sp)
     uint32_t nd{};
     float xd{};
     const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x13eeb80u);
-    const int32_t n2 = slot::iosCreatePartition(g::a_001e0c88, 179, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13eeb94u);
+    const int32_t n2 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 179, fr, xd, nd, 0x13eeb94u);
     const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x13eeba0u);
     at<int32_t>(p1 + 4604) = n2;
     tick(8);
@@ -2921,7 +2921,7 @@ L_13f0c48:;
     }
     if (n11 == 0)
         return;
-    slot::isysGroupForExit(n11, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 80, xd, nd, 0x0u);
+    slot::isysGroupForExit__pfc0(n11, 0, fr + 80, xd, nd, 0x0u);
 }
 
 // initSmallManager (0x13f0ce0)
@@ -3259,7 +3259,7 @@ int32_t gamecore_sub_013F11B8(gptr<S8300> p1, int32_t n1, int32_t n2, int32_t n3
     for (;;)
     {
         tick(32);
-        n6 = slot::gamecore_sub_013F0888(p1, n9, 1, n1, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x13f124cu);
+        n6 = slot::gamecore_sub_013F0888__pff00000000f00(p1, n9, 1, n1, fr, xd, nd, 0x13f124cu);
         if (n6 != 0)
             break;
         if (n10 - 1 < 0)
@@ -6163,7 +6163,7 @@ void nico_SmallNamazuStart(uint32_t sp)
     uint32_t nd{};
     float xd{};
     const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x13f54b4u);
-    const int32_t n2 = slot::iosCreatePartition(g::a_001e0c88, 835, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13f54c8u);
+    const int32_t n2 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 835, fr, xd, nd, 0x13f54c8u);
     const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x13f54d4u);
     at<int32_t>(p1 + 4604) = n2;
     tick(8);
@@ -6762,7 +6762,7 @@ void gamecore_sub_013F6080(uint32_t sp)
                 }
             }
             if (n16 != 0)
-                slot::isysGroupForExit(n16, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13f61d8u);
+                slot::isysGroupForExit__pfc0(n16, 0, fr, xd, nd, 0x13f61d8u);
         }
         const int32_t n18 = g::i32_01465e38;
         int32_t n24{}, n22{}, n19{}, n20{}, n23{}, n21{};
@@ -6871,7 +6871,7 @@ L_13f642c:;
     p3 = p1->i32_0000;
     if (p3 != 0)
         at<int32_t>(p3) = 1;
-    n2 = slot::iosFree(p1, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 64, x8, nd, 0x0u);
+    n2 = slot::iosFree__pfe0(p1, fr + 64, x8, nd, 0x0u);
     r_f0 = x8;
     return n2;
 }
@@ -7657,7 +7657,7 @@ L_13f94f8:;
         g::i32_01466b80 = 0;
         if (at<int32_t>(g::a_01466b28) != 0)
         {
-            slot::gamecore_sub_013F8B58(n3, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), g::f32_014657d0, fr, xd, nd, 0x13f9548u);
+            slot::gamecore_sub_013F8B58__pfe0(n3, g::f32_014657d0, fr, xd, nd, 0x13f9548u);
             slot::gamecore_sub_013F8958(g::f32_014657d0, fr, xd, nd, 0x13f9550u);
         }
         slot::scrRun(fr, x1, nd, 0x13f9558u);
@@ -8139,7 +8139,7 @@ L_13fa164:;
             n21 += 1;
         }
     }
-    slot::iosFree(n6, n16, n17, n18, n19, slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13fa260u);
+    slot::iosFree__pe00(n6, n16, n17, n18, n19, fr, xd, nd, 0x13fa260u);
     x17 = g::f32_01466b90;
     x18 = xadd(g::f32_01466b98, xmul(xmul(xmul(xsub(x17, g::f32_01466b94), g::f32_01466b9c), x1), 3e+01f));
     x19 = xsub(x17, x18);

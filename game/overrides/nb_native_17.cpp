@@ -323,7 +323,7 @@ int32_t swim(int32_t n1, int32_t n2, gptr<S4270> p1, int32_t n3, int32_t n4, flo
     vu.hset(3, q1.hi);
     slot::charrootdyn_getRegularColFinderPosition(p2 + 1216, p2, p4, p3, fr, xd, nd, 0x10e6c64u);
     slot::charrootdyn_getCollisionDB(p2 + 3616, at<int32_t>(p2 + 3640) + (at<int16_t>(p2 + 880) << 2), at<int32_t>(fr + 256), p2 + 1216, p2 + 1232, n6, x4, fr, xd, nd, 0x10e6c94u);
-    n9 = slot::charrootdyn_getWaterStatus(p2, fr + 32, p2 + 3616, p3, slot::reg(9), slot::reg(10), slot::reg(11), -at<float>(p2 + 988), fr, xd, nd, 0x10e6cc0u);
+    n9 = slot::charrootdyn_getWaterStatus__pe00(p2, fr + 32, p2 + 3616, p3, -at<float>(p2 + 988), fr, xd, nd, 0x10e6cc0u);
     if (n9 == 0)
     {
         x37 = -14.699999f;
@@ -455,7 +455,7 @@ L_10e6e6c:;
     vu.set(41, x73);
     vu.set(42, x74);
     vu.set(43, x75);
-    n10 = slot::charrootdyn_HslidecollisionCB(fr + 112, fr + 64, fr + 80, g::a_001e0f90, p2 + 3616, g::a_010e70c0, 0, 0, x86, 0.01f, slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x10e6f6cu);
+    n10 = slot::charrootdyn_HslidecollisionCB__pfc00000000000(fr + 112, fr + 64, fr + 80, g::a_001e0f90, p2 + 3616, g::a_010e70c0, 0, 0, x86, 0.01f, fr, xd, nd, 0x10e6f6cu);
     if (n10 != 0)
     {
         slot::charrootdyn_setkeepcolhitstatus(p2, fr + 144, fr + 112, fr + 160, fr + 176, at<float>(p2 + 996), fr, xd, nd, 0x10e6f8cu);
@@ -480,7 +480,7 @@ L_10e6e6c:;
         at<int32_t>(fr + 272) = 1;
     }
     slot::charrootdyn_restoreposition(p3, at<int32_t>(fr + 256), p4, p3, at<int32_t>(fr + 260), at<int32_t>(fr + 272) == 0 ? (at<int32_t>(fr + 268) != 0 ? 0 : at<int32_t>(fr + 276)) : 0, fr, xd, nd, 0x10e6fecu);
-    n11 = slot::charrootdyn_getLandingSurface(fr + 112, p2 + 3616, n5, p3, slot::reg(10), slot::reg(11), -at<float>(p2 + 988), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x10e7008u);
+    n11 = slot::charrootdyn_getLandingSurface__pfe00000000c00(fr + 112, p2 + 3616, n5, p3, -at<float>(p2 + 988), fr, xd, nd, 0x10e7008u);
     if (n11 != 0)
     {
         tick(8);
@@ -2020,8 +2020,8 @@ L_10ebb08:;
         }
     }
     if (n14 != 0)
-        slot::isysGroupForExit(n14, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10ebb64u);
-    slot::isysDeleteGroupAllObj(n10 + 2, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10ebb6cu);
+        slot::isysGroupForExit__pfc0(n14, 0, fr, xd, nd, 0x10ebb64u);
+    slot::isysDeleteGroupAllObj__pfe0(n10 + 2, fr, xd, nd, 0x10ebb6cu);
     at<int8_t>(n10) = 0;
     return x1;
 }
@@ -2142,7 +2142,7 @@ uint64_t ExecFogColMan(int32_t n1, uint32_t sp, float &r_f0)
                         at<int32_t>(p2 + 64) = 0;
                         vu.hset(2, w1);
                         vu.hset(3, w2);
-                        n6 = slot::isysAddGroupWithLinkParam(p1, 18964248, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10ec3a4u);
+                        n6 = slot::isysAddGroupWithLinkParam__pf00(p1, 18964248, 0, 0, fr, xd, nd, 0x10ec3a4u);
                         tick(8);
                         _isysDeleteGroup(n6, p1, 18964256, 0, fr);
                         w1 = vu.hget(2);
@@ -2162,7 +2162,7 @@ uint64_t ExecFogColMan(int32_t n1, uint32_t sp, float &r_f0)
             }
             if (n5 != 0)
             {
-                slot::isysGroupForExit(n5, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10ec3dcu);
+                slot::isysGroupForExit__pfc0(n5, 0, fr, xd, nd, 0x10ec3dcu);
                 goto L_10ec3f0;
             }
         }
@@ -2196,7 +2196,7 @@ L_10ec3f0:;
             }
         }
         if (n15 != 0)
-            slot::isysGroupForExit(n15, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10ec430u);
+            slot::isysGroupForExit__pfc0(n15, 0, fr, xd, nd, 0x10ec430u);
         g::i32_01215f14 = n16;
     }
     n19 = slot::get_camera_position(n1, xd, nd, 0x10ec440u);
@@ -2207,7 +2207,7 @@ L_10ec3f0:;
     q2 = at<q128>(n20);
     at<q128>(fr + 16) = q2;
     vu.hset(3, q2.hi);
-    n21 = slot::isysGroupForFirst(18964256, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10ec46cu);
+    n21 = slot::isysGroupForFirst__pfc0(18964256, 0, fr, xd, nd, 0x10ec46cu);
     w5 = vu.hget(2);
     w6 = vu.hget(3);
     if (n21 == 0)
@@ -2286,7 +2286,7 @@ L_10ec560:;
     if (n22 != 0)
     {
         vu.hset(2, w5);
-        slot::isysGroupForExit(n22, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10ec584u);
+        slot::isysGroupForExit__pfc0(n22, 0, fr, xd, nd, 0x10ec584u);
         w5 = vu.hget(2);
     }
     if (n23 != 0)
@@ -2452,7 +2452,7 @@ int32_t NewCreateFogColClass(gptr<S4311> p1, uint32_t n1, int32_t n2, int32_t n3
     {
         const uint32_t p3 = at<int32_t>(n8);
         const int32_t n11 = at<uint8_t>(p3 + 8);
-        const int32_t n12 = slot::isysAddGroupWithLinkParam(p3, (uint32_t)p1 + 160, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x10ec838u);
+        const int32_t n12 = slot::isysAddGroupWithLinkParam__pf00(p3, (uint32_t)p1 + 160, 0, 0, fr, x1, nd, 0x10ec838u);
         tick(8);
         _isysDeleteGroup(n12, p3, (uint32_t)p1 + 152, 0, fr);
         w1 = vu.hget(2);
@@ -2995,7 +2995,7 @@ float DeleteCollMan(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5, 
         if (p2 != 0 && p2 == n1)
         {
             at<int32_t>(p2 + 64) = 0;
-            const int32_t n11 = slot::isysAddGroupWithLinkParam(p1, 18964248, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x10ed230u);
+            const int32_t n11 = slot::isysAddGroupWithLinkParam__pf00(p1, 18964248, 0, 0, fr, x1, nd, 0x10ed230u);
             tick(8);
             _isysDeleteGroup(n11, p1, 18964256, 0, fr);
             n9 = p1;
@@ -5229,7 +5229,7 @@ L_10f1334:;
     }
     if (n3 == 0)
         return x1;
-    slot::isysGroupForExit(n3, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 32, x10, nd, 0x0u);
+    slot::isysGroupForExit__pfc0(n3, 0, fr + 32, x10, nd, 0x0u);
     return x10;
 }
 
@@ -5481,7 +5481,7 @@ int32_t GetLayoutObjNum(uint32_t sp, float &r_f0)
         r_f0 = x1;
         return n4;
     }
-    slot::isysGroupForExit(n3, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x10f1998u);
+    slot::isysGroupForExit__pfc0(n3, 0, fr, x1, nd, 0x10f1998u);
     r_f0 = x1;
     return n4;
 }
@@ -5494,7 +5494,7 @@ int32_t GetLayoutDispObjNum(uint32_t sp, float &r_f0)
     float xd{};
     const int32_t n1 = slot::GetLayoutDispObjGroup(xd, nd, 0x10f19ccu);
     float x1{};
-    int32_t n2 = slot::isysGroupForFirst(n1, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x10f19d8u);
+    int32_t n2 = slot::isysGroupForFirst__pfc0(n1, 0, fr, x1, nd, 0x10f19d8u);
     int32_t n3{}, n4{};
     if (n2 == 0)
     {
@@ -5523,7 +5523,7 @@ int32_t GetLayoutDispObjNum(uint32_t sp, float &r_f0)
         r_f0 = x1;
         return n4;
     }
-    slot::isysGroupForExit(n3, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x10f1a08u);
+    slot::isysGroupForExit__pfc0(n3, 0, fr, x1, nd, 0x10f1a08u);
     r_f0 = x1;
     return n4;
 }

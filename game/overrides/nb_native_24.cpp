@@ -1534,7 +1534,7 @@ int32_t csvMakeBlockWriteData(int32_t n1, int32_t n2, uint64_t w1, uint64_t w2, 
     float xd{};
     slot::vsprintf(18996216, n2, fr + 112, fr, xd, nd, 0x115aec8u);
     if (g::i8_0121ebf8 != 0)
-        slot::iosJumpRecoverPoint(g::a_01196678, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x115aee0u);
+        slot::iosJumpRecoverPoint__pfe0(g::a_01196678, fr, xd, nd, 0x115aee0u);
     tick(8);
     const int32_t n3 = lib::strlen(18996216);
     at<int32_t>(fr + 56) = n3 + 1;
@@ -1886,8 +1886,8 @@ L_115d650:;
         }
     }
     if (n10 != 0)
-        slot::isysGroupForExit(n10, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x115d728u);
-    slot::isysDeleteGroupAllObj((uint32_t)p1 + 72, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x115d734u);
+        slot::isysGroupForExit__pfc0(n10, 0, fr, xd, nd, 0x115d728u);
+    slot::isysDeleteGroupAllObj__pfe0((uint32_t)p1 + 72, fr, x1, nd, 0x115d734u);
     p7 = p1->p_003c;
     n16 = p7->i32_0040;
     if (n16 == 0)
@@ -1923,7 +1923,7 @@ L_115d650:;
         }
     }
 L_115d780:;
-    slot::iosJumpRecoverPoint(g::a_01196860, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x115d788u);
+    slot::iosJumpRecoverPoint__pfe0(g::a_01196860, fr, x1, nd, 0x115d788u);
     p9 = n17;
 L_115d788:;
     n18 = p1->i32_0054;
@@ -2534,7 +2534,7 @@ L_115e7dc:;
                         g::i32_0121ec8c = 0;
                         g::i32_0121ec90 = 0;
                         g::i32_0121ec94 = 0;
-                        slot::manager_sub_0115D968(slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x115e908u);
+                        slot::manager_sub_0115D968__pff00000000fc0(fr, xd, nd, 0x115e908u);
                         n8 = at<int32_t>(p1 + 40);
                         goto L_115ea24;
                     }
@@ -2781,7 +2781,7 @@ void sheetMgrDirectFileLoad(int32_t n1, int32_t n2, int32_t n3, int32_t n4, gptr
         n6 = at<int32_t>(p2 + 4);
     else
     {
-        slot::iosJumpRecoverPoint(g::a_011969d0, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x115f71cu);
+        slot::iosJumpRecoverPoint__pfe0(g::a_011969d0, fr, xd, nd, 0x115f71cu);
         n6 = at<int32_t>(p2 + 4);
     }
     at<int32_t>(p2) = 8;
@@ -3721,7 +3721,7 @@ float manager_sub_01161390(gptr<S6173> p1, float x1, uint32_t sp)
                 x3 = p2->f32_006c;
                 x4 = p2->f32_0070;
                 vu.hset(2, q1.hi);
-                slot::DEBUG_disp_sphere_object(fr + 32, fr + 48, fr, 1, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x2, x3, x4, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x11614ccu);
+                slot::DEBUG_disp_sphere_object__pf800000000f00(fr + 32, fr + 48, fr, 1, x2, x3, x4, fr, xd, nd, 0x11614ccu);
                 x5 = p2->f32_0074;
                 x6 = p2->f32_0078;
                 x7 = p2->f32_007c;
@@ -3736,8 +3736,8 @@ float manager_sub_01161390(gptr<S6173> p1, float x1, uint32_t sp)
                         x9 = p2->f32_006c;
                         x10 = p2->f32_0070;
                         vu.hset(2, q1.hi);
-                        slot::DEBUG_disp_box_object(fr + 32, fr + 48, fr, 1, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x8, x9, x10, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x116151cu);
-                        slot::DEBUG_disp_box_object(fr + 32, fr + 48, fr + 16, 1, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), p2->f32_0074, p2->f32_0078, p2->f32_007c, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x1, nd, 0x116153cu);
+                        slot::DEBUG_disp_box_object__pf800000000f00(fr + 32, fr + 48, fr, 1, x8, x9, x10, fr, xd, nd, 0x116151cu);
+                        slot::DEBUG_disp_box_object__pf800000000f00(fr + 32, fr + 48, fr + 16, 1, p2->f32_0074, p2->f32_0078, p2->f32_007c, fr, x1, nd, 0x116153cu);
                         w1 = vu.hget(2);
                         goto L_1161540;
                     }
@@ -3753,12 +3753,12 @@ float manager_sub_01161390(gptr<S6173> p1, float x1, uint32_t sp)
                 }
                 x11 = p2->f32_0068;
                 vu.hset(2, q1.hi);
-                slot::DEBUG_disp_sphere_object(fr + 32, fr + 48, fr, 1, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x11, x11, x11, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x116148cu);
+                slot::DEBUG_disp_sphere_object__pf800000000f00(fr + 32, fr + 48, fr, 1, x11, x11, x11, fr, xd, nd, 0x116148cu);
                 x5 = p2->f32_0074;
                 x6 = x5;
                 x7 = x5;
             }
-            slot::DEBUG_disp_sphere_object(fr + 32, fr + 48, fr + 16, 1, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), x5, x6, x7, slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x1, nd, 0x11614ecu);
+            slot::DEBUG_disp_sphere_object__pf800000000f00(fr + 32, fr + 48, fr + 16, 1, x5, x6, x7, fr, x1, nd, 0x11614ecu);
             w1 = vu.hget(2);
         }
     }
@@ -4042,9 +4042,9 @@ int32_t disp_camera_lws_animation_debug_info(uint32_t sp, float &r_f0)
     tick(8);
     const int32_t n3 = manager_sub_01162A38();
     slot::kprintfContext(fr, g::a_01196ac0, sx64(n3), 0xaull, sx64(0), sx64(0), sx64(0), sx64(0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, fr, xd, nd, 0x1161ae0u);
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1161ae8u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1161ae8u);
     float x1{};
-    slot::iosDlPushLayer(0x17ull, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x1, nd, 0x1161af0u);
+    slot::iosDlPushLayer__pff00000000f00(0x17ull, fr, x1, nd, 0x1161af0u);
     int32_t n4 = 0;
     int32_t n5 = 9;
     int32_t n6{}, n11{};

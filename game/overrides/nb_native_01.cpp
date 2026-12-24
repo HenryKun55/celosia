@@ -59,7 +59,7 @@ int32_t sub_0010A228(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32_t n5,
         const int32_t n16 = at<int32_t>(sp + 8);
         if (n15 == 0 || n16 != 0)
             return n15;
-        slot::DelayThread(n10 * 1000, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x10a2c4u);
+        slot::DelayThread__pfe0(n10 * 1000, fr, xd, nd, 0x10a2c4u);
         if (n10 < 127)
             n10 = n10 << 1;
         if (n11 + 1 >= 101)
@@ -2082,8 +2082,8 @@ int32_t SetTLBHandler(int32_t n1, int32_t n2, int32_t n3)
     uint32_t nd{};
     float xd{};
     slot::SetVTLBRefillHandler(1, g::a_0010f7c0, n2, n3, xd, nd, 0x10f2a8u);
-    slot::SetVTLBRefillHandler(2, g::a_0010f7c0, slot::reg(6), slot::reg(7), xd, nd, 0x10f2b4u);
-    slot::SetVTLBRefillHandler(3, g::a_0010f7c0, slot::reg(6), slot::reg(7), xd, nd, 0x10f2c0u);
+    slot::SetVTLBRefillHandler__pc0(2, g::a_0010f7c0, xd, nd, 0x10f2b4u);
+    slot::SetVTLBRefillHandler__pc0(3, g::a_0010f7c0, xd, nd, 0x10f2c0u);
     return n1;
 }
 
@@ -2131,28 +2131,28 @@ void InitTLBFunctions(int32_t n1, int32_t n2)
     uint32_t nd{};
     float xd{};
     slot::sub_0010F3B8(g::i32_001326b8, g::i32_001326bc, n1, n2, xd, nd, 0x10f3f8u);
-    slot::sub_0010F360(-2147004416, g::a_00132338, 816, slot::reg(7), xd, nd, 0x10f410u);
+    slot::sub_0010F360__p80(-2147004416, g::a_00132338, 816, xd, nd, 0x10f410u);
     tick(8);
     lib::SyncDCache();
     tick(8);
     lib::SyncDCache();
     slot::sub_0010F3B8(g::i32_001326c0, g::i32_001326c4, 0, 0, xd, nd, 0x10f42cu);
-    slot::sub_0010F3B8(g::i32_001326c8, g::i32_001326cc, slot::reg(6), slot::reg(7), xd, nd, 0x10f438u);
+    slot::sub_0010F3B8__pc0(g::i32_001326c8, g::i32_001326cc, xd, nd, 0x10f438u);
     int32_t n3 = 3;
     int32_t n4 = g::i32_001326d0;
     uint32_t p1 = g::a_001326d0;
     for (;;)
     {
         tick(32);
-        const int32_t n5 = slot::sub_0010F3A8(n4, slot::reg(5), slot::reg(6), slot::reg(7), xd, nd, 0x10f448u);
-        slot::sub_0010F3B8(at<int32_t>(p1), n5, slot::reg(6), slot::reg(7), xd, nd, 0x10f458u);
+        const int32_t n5 = slot::sub_0010F3A8__pe0(n4, xd, nd, 0x10f448u);
+        slot::sub_0010F3B8__pc0(at<int32_t>(p1), n5, xd, nd, 0x10f458u);
         if ((uint32_t)(n3 + 1) >= 8u)
             break;
         n3 += 1;
         n4 = at<int32_t>(p1 + 8);
         p1 += 8;
     }
-    const int32_t n6 = slot::sub_0010F3A8(3, slot::reg(5), slot::reg(6), slot::reg(7), xd, nd, 0x10f46cu);
+    const int32_t n6 = slot::sub_0010F3A8__pe0(3, xd, nd, 0x10f46cu);
     g::i32_001326b0 = n6;
 }
 
@@ -2294,7 +2294,7 @@ void InitExecPS2(uint32_t sp)
     uint32_t nd{};
     float xd{};
     slot::sub_0010FE30(g::i32_00133150, g::i32_00133154, 0, 0, xd, nd, 0x10ff38u);
-    slot::sub_0010FE40(-2147008512, g::a_001329a8, 1960, slot::reg(7), xd, nd, 0x10ff50u);
+    slot::sub_0010FE40__p80(-2147008512, g::a_001329a8, 1960, xd, nd, 0x10ff50u);
     tick(8);
     lib::SyncDCache();
     tick(8);
@@ -2306,8 +2306,8 @@ void InitExecPS2(uint32_t sp)
     for (;;)
     {
         tick(32);
-        const int32_t n4 = slot::sub_0010FE88(n3, slot::reg(5), slot::reg(6), slot::reg(7), xd, nd, 0x10ff78u);
-        slot::sub_0010FE30(at<int32_t>(p1), n4, slot::reg(6), slot::reg(7), xd, nd, 0x10ff88u);
+        const int32_t n4 = slot::sub_0010FE88__pe0(n3, xd, nd, 0x10ff78u);
+        slot::sub_0010FE30__pc0(at<int32_t>(p1), n4, xd, nd, 0x10ff88u);
         if ((uint32_t)(n2 + 1) >= 3u)
             return;
         n2 += 1;
@@ -2347,7 +2347,7 @@ int32_t sub_00110000(int32_t n1, int32_t n2, gptr<S0481> p1, uint32_t sp)
     float xd{};
     slot::sub_0010FFF0(n4, n5, p1, g::a_00133168, xd, nd, 0x110054u);
     int32_t n6 = n2 >= 16 ? 15 : n2;
-    slot::sub_0010FFB0(n3, fr, 4, slot::reg(7), xd, nd, 0x110070u);
+    slot::sub_0010FFB0__p80(n3, fr, 4, xd, nd, 0x110070u);
     tick(8);
     const int32_t n7 = lib::strlen(n1);
     slot::sub_0010FFB0(at<int32_t>(fr), n1, n7 + 1, 0, xd, nd, 0x110090u);
@@ -2359,7 +2359,7 @@ int32_t sub_00110000(int32_t n1, int32_t n2, gptr<S0481> p1, uint32_t sp)
     for (;;)
     {
         tick(32);
-        slot::sub_0010FFB0(n8, fr, 4, slot::reg(7), xd, nd, 0x1100bcu);
+        slot::sub_0010FFB0__p80(n8, fr, 4, xd, nd, 0x1100bcu);
         tick(8);
         const int32_t n10 = lib::strlen(at<int32_t>(n9));
         slot::sub_0010FFB0(at<int32_t>(fr), at<int32_t>(n9), n10 + 1, 0, xd, nd, 0x1100e0u);
@@ -3224,7 +3224,7 @@ int32_t sub_00112400(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t
             at<int32_t>((uint32_t)w2 + 4) = n4 - n2;
             goto L_112580;
         }
-        n5 = slot::kprintf(g::a_001382b8, sx64(n2), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x112538u);
+        n5 = slot::kprintf__pfc0(g::a_001382b8, sx64(n2), fr, xd, nd, 0x112538u);
     }
     else
     {
@@ -3273,7 +3273,7 @@ int32_t sub_00112400(int32_t n1, uint64_t w1, uint64_t w2, uint64_t w3, uint64_t
                 slot::kprintf(g::a_00138278, w1, w2, w3, w4, w5, w6, w7, fr, xd, nd, 0x11246cu);
             n10 = slot::sceDeci2ExRecv(at<int32_t>((int32_t)w2), at<int32_t>((uint32_t)w2 + 20) + at<int32_t>((uint32_t)w2 + 8), (uint16_t)(uint32_t)w1, n9, fr, xd, nd, 0x112484u);
             if (n10 < 0)
-                slot::kprintf(g::a_001382a0, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x11249cu);
+                slot::kprintf__pfe0(g::a_001382a0, fr, xd, nd, 0x11249cu);
             n5 = at<int32_t>((uint32_t)w2 + 8) + n10;
             at<int32_t>((uint32_t)w2 + 8) = n5;
             goto L_112580;
@@ -3360,7 +3360,7 @@ int32_t sub_001147C0(gptr<S0638> p1, uint32_t sp)
             uint32_t nd{};
             float xd{};
             slot::scePrintf_n1(g::a_001384f0, fr, xd, nd, 0x114800u);
-            slot::sceDmaPause(p1, slot::reg(5), slot::reg(6), slot::reg(7), fr, xd, nd, 0x114808u);
+            slot::sceDmaPause__pe0(p1, fr, xd, nd, 0x114808u);
         }
         n1 = p1->i32_0000 & 0x100u;
         if (n1 == 0)
@@ -3384,7 +3384,7 @@ int32_t sub_00114830(gptr<S0646> p1, uint32_t n1, int32_t n2, uint32_t sp)
             uint32_t nd{};
             float xd{};
             slot::scePrintf_n1(g::a_001384f0, fr, xd, nd, 0x114880u);
-            slot::sceDmaPause(p1, slot::reg(5), slot::reg(6), slot::reg(7), fr, xd, nd, 0x114888u);
+            slot::sceDmaPause__pe0(p1, fr, xd, nd, 0x114888u);
         }
         const bool b2 = (uint32_t)p1->i32_0010 < n1;
         if (!b2)

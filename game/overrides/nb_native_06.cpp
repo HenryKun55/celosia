@@ -186,7 +186,7 @@ int32_t isysResolveAllModuleObjOfGroup(int32_t n1, int32_t n2, int32_t n3, int32
         r_f0 = x1;
         return n10;
     }
-    slot::isysGroupForExit(n9, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1b6f6cu);
+    slot::isysGroupForExit__pfc0(n9, 0, fr, x1, nd, 0x1b6f6cu);
     r_f0 = x1;
     return n10;
 }
@@ -213,7 +213,7 @@ int32_t readEModule(int32_t n1, int32_t n2, uint32_t sp)
         const int32_t n6 = lib::strstr(n1, g::a_001e2670);
         const int32_t n7 = slot::sceCdSearchFile(fr, n6 + 1, fr, xd, nd, 0x1b6fe8u);
         if (n7 == 0)
-            slot::iosJumpRecoverPoint(g::a_001e2678, n6 + 1, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1b7000u);
+            slot::iosJumpRecoverPoint__pfc0(g::a_001e2678, n6 + 1, fr, xd, nd, 0x1b7000u);
         n4 = at<int32_t>(fr + 4);
         if (n4 < 0)
             return 0;

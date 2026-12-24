@@ -1558,9 +1558,9 @@ float gamecore_sub_0141CA50(gptr<S8773> p1, int32_t n1, uint64_t w1, uint64_t w2
     tick(8);
     iosSetKPrintfLocateContext(fr, x10, x11);
     const uint32_t p2 = slot::GetLayoutClass(p1->i32_001c, fr, xd, nd, 0x141cb78u);
-    slot::kprintfContext(fr, g::a_0146c5d8, sx64(at<int32_t>(p2 + 304)), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x141cb8cu);
+    slot::kprintfContext__pff00000000f80(fr, g::a_0146c5d8, sx64(at<int32_t>(p2 + 304)), fr, xd, nd, 0x141cb8cu);
     float x9{};
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x9, nd, 0x141cb94u);
+    slot::iosDlPopLayer__pff00000000fe0(fr, x9, nd, 0x141cb94u);
     return x9;
 }
 
@@ -1715,7 +1715,7 @@ int32_t gamecore_sub_0141D0E0(gptr<S8774> p1, int32_t n1, int32_t n2, int32_t n3
     }
     if (n9 == 0)
         return n7;
-    slot::isysGroupForExit(n9, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x141d158u);
+    slot::isysGroupForExit__pfc0(n9, 0, fr, xd, nd, 0x141d158u);
     return n7;
 }
 

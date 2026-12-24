@@ -331,8 +331,8 @@ int32_t SCRCreateScriptCharObj(int32_t n1, gptr<S3729> p1, uint32_t sp)
     const int32_t n2 = slot::initScriptCharObj(g::a_001e0c88, n1, p1, 4, g::a_014658d0, g::a_01356588, g::a_013cfed0, 1, fr, xd, nd, 0x137d718u);
     if (n2 == 0)
         return n2;
-    slot::isysAddGroupWithLinkParam(n2, g::a_014658d4, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x137d738u);
-    slot::isysAddGroupWithLinkParam(n2, g::a_014658c0, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x137d74cu);
+    slot::isysAddGroupWithLinkParam__pf00(n2, g::a_014658d4, 0, 0, fr, xd, nd, 0x137d738u);
+    slot::isysAddGroupWithLinkParam__pf00(n2, g::a_014658c0, 0, 0, fr, xd, nd, 0x137d74cu);
     return n2;
 }
 
@@ -3076,7 +3076,7 @@ void gamecore_sub_013813A0(gptr<S7469> p1, uint32_t sp)
                 q7 = at<q128>(at<int32_t>(p6 + 308));
                 at<q128>(fr + 16) = q7;
                 vu.hset(2, q7.hi);
-                slot::gamecore_sub_0137F850(p1, (uint32_t)p1 + 256, fr + 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), 2.0f, 3.0f, fr, x14, nd, 0x13816acu);
+                slot::gamecore_sub_0137F850__pf80(p1, (uint32_t)p1 + 256, fr + 16, 2.0f, 3.0f, fr, x14, nd, 0x13816acu);
                 w2 = vu.hget(3);
                 q8 = p1->q_0180;
                 p1->f32_0044 = x14;
@@ -3873,8 +3873,8 @@ int32_t gamecore_sub_01382610(gptr<S7619> p1, uint32_t n1, uint32_t sp)
         vu.hset(13, w6);
         vu.hset(14, w8);
         vu.hset(15, w10);
-        slot::iosDlPushLayer(0x17ull, w3, w4, w5, w6, slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x13826f8u);
-        const int32_t n6 = slot::texSearchMopByName(g::a_01468620, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1382708u);
+        slot::iosDlPushLayer__pff00000000000(0x17ull, w3, w4, w5, w6, fr, xd, nd, 0x13826f8u);
+        const int32_t n6 = slot::texSearchMopByName__pf00(g::a_01468620, fr, xd, nd, 0x1382708u);
         slot::texTransRequest(n6, 0, 0, fr, xd, nd, 0x1382718u);
         slot::glEnable(3, xd, nd, 0x1382720u);
         glBegin(8, fr);
@@ -3967,7 +3967,7 @@ int32_t gamecore_sub_01382610(gptr<S7619> p1, uint32_t n1, uint32_t sp)
         glSetReg(0x4eull, sx64(at<int32_t>(p6 + 356) | 0x31000000u));
         glBlendFunc(5, 6);
         slot::glEnd(fr, xd, nd, 0x1382870u);
-        n5 = slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1382878u);
+        n5 = slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1382878u);
     }
     vu.set(99, x1);
     vu.set(104, x2);
@@ -4371,7 +4371,7 @@ int32_t gamecore_sub_01382FC8(gptr<S7469> p1, int32_t n1, uint64_t w1, uint64_t 
                     float xd{};
                     slot::iosDlPushLayer(0x12ull, w1, w2, w3, w4, x1, x2, x3, x4, x5, x6, x7, x8, fr, xd, nd, 0x13830a8u);
                     slot::modelResetSurface(18, xd, nd, 0x13830b0u);
-                    const int32_t n15 = slot::texSearchMopByName(g::a_01468620, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x13830b8u);
+                    const int32_t n15 = slot::texSearchMopByName__pf00(g::a_01468620, fr, xd, nd, 0x13830b8u);
                     slot::texTransRequest(n15, 0, 0, fr, xd, nd, 0x13830c8u);
                     tick(8);
                     gsRegBegin();
@@ -4381,7 +4381,7 @@ int32_t gamecore_sub_01382FC8(gptr<S7469> p1, int32_t n1, uint64_t w1, uint64_t 
                     slot::transMicroCode(10, fr, xd, nd, 0x1383104u);
                     slot::meshDisp(n12, fr, xd, nd, 0x138310cu);
                     slot::meshFlip(n12, xd, nd, 0x1383114u);
-                    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x138311cu);
+                    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x138311cu);
                 }
                 b3 = n14 + 1 < n5;
                 if (!b3)
@@ -5629,7 +5629,7 @@ int32_t CreateDeathTentacle(int32_t n1, uint32_t sp)
         g::i32_014664f0 = 0;
         uint32_t nd{};
         const uint32_t p1 = slot::iosMallocAlign(at<int32_t>(n5), 96, 16, 0, 0, 0, 0, 0, fr, xd, nd, 0x1384d1cu);
-        const int32_t n6 = slot::iosMallocAlign(at<int32_t>(n5), 404, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1384d30u);
+        const int32_t n6 = slot::iosMallocAlign__pf80(at<int32_t>(n5), 404, 16, fr, xd, nd, 0x1384d30u);
         at<int32_t>(p1 + 68) = n6;
         at<int32_t>(p1 + 72) = 0;
         at<int32_t>(p1 + 64) = 10;
@@ -5867,7 +5867,7 @@ void nico_dorminStart(uint32_t sp)
     uint32_t nd{};
     float xd{};
     const int32_t n1 = slot::isysGetThisSubThread(xd, nd, 0x138564cu);
-    const int32_t n2 = slot::iosCreatePartition(g::a_001e0c88, 83, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1385660u);
+    const int32_t n2 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 83, fr, xd, nd, 0x1385660u);
     const uint32_t p1 = slot::GetScriptCharacterClass(n1, xd, nd, 0x138566cu);
     at<int32_t>(p1 + 4604) = n2;
     tick(8);
@@ -7381,7 +7381,7 @@ void gamecore_sub_01388948(gptr<S6887> p1, int32_t n1, int32_t n2, int32_t n3, f
     SetCharacterObjDemoMotionMode(at<int32_t>(at<int32_t>(p41) + 8), 0, 0, 1e+01f, fr);
     const uint32_t p43 = slot::GetScriptCharacterClass(at<int32_t>(at<int32_t>(p41) + 8), xd, nd, 0x1388d94u);
     at<int32_t>(p43 + 4612) = 0;
-    slot::isysRequestDeleteObj(p1->i32_0004, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1388da0u);
+    slot::isysRequestDeleteObj__pff00000000fe0(p1->i32_0004, fr, xd, nd, 0x1388da0u);
     tick(8);
     FinishDemoCameraOrient(p1->p_0000, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
     tick(8);
@@ -7430,7 +7430,7 @@ int32_t demo_end(uint32_t sp)
     at<un64>(fr + 40) = w4;
     n4 = at<int32_t>(p1 + 8);
     n5 = slot::isysGetThisSubThread(xd, nd, 0x1388ee8u);
-    n6 = slot::iosCreatePartition(g::a_001e0c88, 67, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1388efcu);
+    n6 = slot::iosCreatePartition__pfc0(g::a_001e0c88, 67, fr, xd, nd, 0x1388efcu);
     p2 = slot::GetScriptLayoutClass(n5, fr, xd, nd, 0x1388f08u);
     at<int32_t>(p2 + 724) = n6;
     tick(8);

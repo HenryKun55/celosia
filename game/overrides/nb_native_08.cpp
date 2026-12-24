@@ -886,7 +886,7 @@ int32_t _isysDeleteGroup(int32_t n1, gptr<S1105> p1, int32_t n2, int32_t n3, uin
 L_1c6af8:;
     if (n3 != 0)
         goto L_1c6b60;
-    slot::iosJumpRecoverPoint(g::a_001e3fd8, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1c6b0cu);
+    slot::iosJumpRecoverPoint__pfe0(g::a_001e3fd8, fr, xd, nd, 0x1c6b0cu);
     n8 = at<uint8_t>(p2 + 12);
 L_1c6b10:;
     if (n8 != 1)
@@ -1082,12 +1082,12 @@ void kernel_sub_001C80A0(uint32_t sp)
             at<int32_t>(g::a_001e1314) = at<int32_t>(g::a_001e1314) + 1;
         if (g::i32_001e1340 != 0)
             at<int32_t>(g::a_001e133c) = at<int32_t>(g::a_001e133c) + 1;
-        slot::tickProcSound(at<int32_t>(2546080), slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1c814cu);
+        slot::tickProcSound__pfe0(at<int32_t>(2546080), fr, xd, nd, 0x1c814cu);
         const int32_t n2 = g::i32_001e1318;
         if (n2 != 0)
             slot::dyn(n2, slot::reg(4), slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, 0x1c8160u);
         slot::iosPadTickProc(fr, xd, nd, 0x1c8168u);
-        slot::iosRecvMsg(2550224, 0, 0, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1c8178u);
+        slot::iosRecvMsg__pf80(2550224, 0, 0, fr, xd, nd, 0x1c8178u);
     }
 }
 
@@ -1362,7 +1362,7 @@ int32_t check_free_letter_post(gptr<S2118> p1, int32_t n1, int32_t n2, int32_t n
     uint32_t nd{};
     float xd{};
     slot::discard_all_letter_in_post(n7, n1, n2, n3, n4, n5, n6, fr, xd, nd, 0x1c886cu);
-    n7 = slot::iosFree(p1->p_0000, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1c8874u);
+    n7 = slot::iosFree__pfe0(p1->p_0000, fr, xd, nd, 0x1c8874u);
     p1->p_0000 = 0;
     return n7;
 }
@@ -2137,11 +2137,11 @@ int32_t isysDumpSubThreadStatus(gptr<S2165> p1, int32_t n1, int32_t n2, int32_t 
     }
 L_1c99dc:;
     n8 = slot::iosMallocAlign(g::a_001e0c88, 256, 4, n1, n2, n3, n4, n5, fr, xd, nd, 0x1c99f4u);
-    n9 = slot::iosMallocAlign(g::a_001e0c88, 256, 4, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1c9a08u);
+    n9 = slot::iosMallocAlign__pf80(g::a_001e0c88, 256, 4, fr, xd, nd, 0x1c9a08u);
     tick(8);
     isysSearchModuleFuncNameByAddr(n8, n9, at<int32_t>(n7), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
     slot::iosFree(n9, 0, 0, 0, 0, 0, 0, 0, fr, xd, nd, 0x1c9a24u);
-    n10 = slot::iosFree(n8, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 32, x1, nd, 0x0u);
+    n10 = slot::iosFree__pfe0(n8, fr + 32, x1, nd, 0x0u);
     r_f0 = x1;
     return n10;
 }
@@ -2184,7 +2184,7 @@ L_1ca21c:;
     at<int32_t>(p2 + 4) = n1;
     at<int32_t>(p2 + 20) = n2;
     at<int32_t>(p2) = n1;
-    slot::isysAddGroupWithLinkParam(p1, g::a_001e1558, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1ca270u);
+    slot::isysAddGroupWithLinkParam__pf00(p1, g::a_001e1558, 0, 0, fr, xd, nd, 0x1ca270u);
     return x2;
 }
 
@@ -2222,7 +2222,7 @@ int32_t isysCreateSubThreadS(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int
         }
     }
 L_1ca314:;
-    n8 = slot::iosMallocAlign(at<int32_t>(p1), n3, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1ca324u);
+    n8 = slot::iosMallocAlign__pf80(at<int32_t>(p1), n3, 16, fr, x1, nd, 0x1ca324u);
     at<int32_t>(p2 + 12) = n8;
     if (n8 == 0)
         n9 = -1;
@@ -2233,7 +2233,7 @@ L_1ca314:;
         at<int32_t>(p2 + 4) = n1;
         at<int32_t>(p2 + 20) = n3;
         at<int32_t>(p2) = n1;
-        slot::isysAddGroupWithLinkParam(p1, g::a_001e1558, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x1ca364u);
+        slot::isysAddGroupWithLinkParam__pf00(p1, g::a_001e1558, 0, 0, fr, x1, nd, 0x1ca364u);
         n9 = 0;
     }
     r_f0 = x1;

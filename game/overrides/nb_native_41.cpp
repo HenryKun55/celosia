@@ -117,7 +117,7 @@ int32_t gamecore_sub_013B7850(int32_t n1, uint32_t sp)
         n4 = linkhi<0x13b7880u>();
     else
     {
-        slot::isysRequestDeleteObj(n3, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x13b788cu);
+        slot::isysRequestDeleteObj__pff00000000fe0(n3, fr, xd, nd, 0x13b788cu);
         at<int32_t>(p1 + 120) = 0;
         n4 = linkhi<0x13b7890u>();
     }
@@ -10336,7 +10336,7 @@ int32_t nico_player_avoid_ControlRootY(gptr<S7998> p1, uint32_t sp, float &r_f0)
     at<float>(fr + 4) = at<float>(p2 + 68);
     at<float>(fr + 20) = xadd(at<float>(p3 + 52), 0.14999999f);
     vu.hset(2, q1.hi);
-    const int32_t n1 = slot::ClipCollisionFinderCallBack(fr + 32, fr, fr + 16, p2 + 3616, g::a_01374f08, 0, slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x13cd3bcu);
+    const int32_t n1 = slot::ClipCollisionFinderCallBack__pff00000000c00(fr + 32, fr, fr + 16, p2 + 3616, g::a_01374f08, 0, fr, xd, nd, 0x13cd3bcu);
     float x1 = at<float>(fr + 20);
     if (n1 == 0)
     {
@@ -10412,7 +10412,7 @@ void player_updateSlipEffect(int32_t n1, gptr<S7999> p1, uint32_t sp)
                 }
                 else
                 {
-                    slot::isysRequestDeleteObj(p1->p_0000, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x13cd528u);
+                    slot::isysRequestDeleteObj__pff00000000fe0(p1->p_0000, fr, xd, nd, 0x13cd528u);
                     w1 = vu.hget(2);
                     p1->p_0000 = 0;
                     n8 = 1;

@@ -139,7 +139,7 @@ int32_t gamecore_sub_01404880(int32_t n1, int32_t n2, int32_t n3, int32_t n4, in
         return n7;
     }
     float x2{};
-    const int32_t n10 = slot::isysGroupForExit(n8, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr + 32, x2, nd, 0x0u);
+    const int32_t n10 = slot::isysGroupForExit__pfc0(n8, 0, fr + 32, x2, nd, 0x0u);
     r_f0 = x2;
     return n10;
 }
@@ -798,7 +798,7 @@ int32_t gamecore_sub_014053C8(int32_t n1, uint32_t sp, float &r_f0)
     float xd{};
     const uint32_t p1 = slot::GetSCRCharaAIWorkPtr(n1, fr, xd, nd, 0x14053d8u);
     float x1{};
-    const int32_t n2 = slot::isysRequestDeleteObj(at<int32_t>(p1 + 16848), slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), sp, x1, nd, 0x0u);
+    const int32_t n2 = slot::isysRequestDeleteObj__pff00000000fe0(at<int32_t>(p1 + 16848), sp, x1, nd, 0x0u);
     r_f0 = x1;
     return n2;
 }
@@ -821,7 +821,7 @@ int32_t gamecore_sub_014053E8(int32_t n1, int32_t n2, int32_t n3, int32_t n4, in
         r_f0 = x1;
         return p1;
     }
-    n8 = slot::isysRequestDeleteObj(n1, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, x1, nd, 0x1405428u);
+    n8 = slot::isysRequestDeleteObj__pff00000000fe0(n1, fr, x1, nd, 0x1405428u);
     r_f0 = x1;
     return n8;
 }
@@ -2341,7 +2341,7 @@ void gamecore_sub_01407640(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, i
     if (g::i32_01466eb4 == g::i32_01466eb0)
         return;
     float x7 = x6 - (float)toint(x6);
-    slot::iosDlPushLayer(sx64((uint32_t)p1->p_0058 + 1), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1407704u);
+    slot::iosDlPushLayer__pff00000000f00(sx64((uint32_t)p1->p_0058 + 1), fr, xd, nd, 0x1407704u);
     slot::texTransRequest(at<int32_t>(fr + 64), 0, 0, fr, xd, nd, 0x1407714u);
     gsRegBegin();
     slot::gsReg(8ull, 0ull, xd, nd, 0x1407728u);
@@ -2499,7 +2499,7 @@ void gamecore_sub_01407640(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, i
         slot::glVertex2f(x37 + fin(p1->f32_0048) + fin(p1->f32_0050) + 2.0f, x38 + fin(p1->f32_004c) + fin(p1->f32_0054) + 2.0f, fr, xd, nd, 0x1407c6cu);
         slot::glEnd(fr, xd, nd, 0x1407c74u);
     }
-    slot::iosDlPopLayer(slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1407c7cu);
+    slot::iosDlPopLayer__pff00000000fe0(fr, xd, nd, 0x1407c7cu);
     slot::texAnimationOne(at<int32_t>(fr + 64), p1->f32_005c, g::f32_014657c0, fr, xd, nd, 0x1407c94u);
 }
 
@@ -3520,15 +3520,15 @@ float gamecore_sub_014098A0(gptr<S1105> p1, uint32_t sp)
     int32_t n10{}, n7{}, n9{}, n8{};
     const int32_t n11 = slot::texSearchMopByName(g::a_0146c038, n7, n8, n9, n10, fr, xd, nd, 0x14099ecu);
     at<int32_t>(fr + 96) = n11;
-    const int32_t n12 = slot::texSearchMopByName(g::a_0146c040, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x14099fcu);
+    const int32_t n12 = slot::texSearchMopByName__pf00(g::a_0146c040, fr, xd, nd, 0x14099fcu);
     at<int32_t>(fr + 100) = n12;
-    const int32_t n13 = slot::texSearchMopByName(g::a_0146c050, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1409a0cu);
+    const int32_t n13 = slot::texSearchMopByName__pf00(g::a_0146c050, fr, xd, nd, 0x1409a0cu);
     at<int32_t>(fr + 104) = n13;
-    const int32_t n14 = slot::texSearchMopByName(g::a_0146c060, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1409a1cu);
+    const int32_t n14 = slot::texSearchMopByName__pf00(g::a_0146c060, fr, xd, nd, 0x1409a1cu);
     at<int32_t>(fr + 108) = n14;
-    const int32_t n15 = slot::texSearchMopByName(g::a_0146c078, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1409a2cu);
+    const int32_t n15 = slot::texSearchMopByName__pf00(g::a_0146c078, fr, xd, nd, 0x1409a2cu);
     at<int32_t>(fr + 112) = n15;
-    const int32_t n16 = slot::texSearchMopByName(g::a_0146c088, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1409a3cu);
+    const int32_t n16 = slot::texSearchMopByName__pf00(g::a_0146c088, fr, xd, nd, 0x1409a3cu);
     const float x12 = g::f32_014657b8;
     at<float>(fr + 80) = 0.0f;
     at<float>(fr + 92) = x12;
@@ -3654,7 +3654,7 @@ void gamecore_sub_01409DD0(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, i
     n5 = slot::texSearchMopByName(g::a_0146c078, n1, n2, n3, n4, fr, xd, nd, 0x1409e30u);
     n6 = linked<0x1409e3cu, 0x1409e44u>();
     n7 = at<int32_t>((g::i32_001e0ed4 == n6 ? 0 : n6) + 16);
-    n8 = slot::MakeStrHashValue(g::a_0146c000, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1409e60u);
+    n8 = slot::MakeStrHashValue__pfc0(g::a_0146c000, fr, xd, nd, 0x1409e60u);
     tick(8);
     n9 = SpriteMenuGetLayerNoByHash(p1, n8);
     tick(8);
@@ -3706,7 +3706,7 @@ void gamecore_sub_01409DD0(gptr<S1105> p1, int32_t n1, int32_t n2, int32_t n3, i
             x12 = g::f32_01466ee8;
             at<float>(fr + 48) = xmul(xadd(g::f32_01466ed8, xmul(xmul(at<float>(fr + 48), 512.0f), 0.099999994f)), x12);
             at<float>(fr + 52) = xadd(xmul(xsub(x11, xmul(xmul(x10, 512.0f), 0.099999994f)), x12), 32.0f);
-            n15 = slot::texSearchMopByName(g::a_0146c040, 0, slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1409fb4u);
+            n15 = slot::texSearchMopByName__pe00(g::a_0146c040, 0, fr, xd, nd, 0x1409fb4u);
             x13 = at<float>(fr + 48);
             x14 = at<float>(fr + 52);
             if (n15 != 0)
@@ -3892,7 +3892,7 @@ float gamecore_sub_0140A6A8(gptr<S1105> p1, uint64_t w1, uint64_t w2, int32_t n1
     if (n1 != 0)
     {
         const int32_t n11 = toint(fin(at<float>(g::a_01466ee8)) * 5.0f);
-        const int32_t n12 = slot::MakeStrHashValue(g::a_0146c000, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x140a7ecu);
+        const int32_t n12 = slot::MakeStrHashValue__pfc0(g::a_0146c000, fr, xd, nd, 0x140a7ecu);
         tick(8);
         const int32_t n13 = SpriteMenuGetLayerNoByHash(p1, n12);
         tick(8);
@@ -4001,9 +4001,9 @@ void gamecore_sub_0140AAF0(gptr<S1105> p1, gptr<S4912> p2, uint32_t sp)
     float xd{};
     const int32_t n1 = slot::texSearchMopByName(g::a_0146c038, 0, 0, 0, 0, fr, xd, nd, 0x140ab88u);
     at<int32_t>(fr + 96) = n1;
-    const int32_t n2 = slot::texSearchMopByName(g::a_0146c040, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x140ab98u);
+    const int32_t n2 = slot::texSearchMopByName__pf00(g::a_0146c040, fr, xd, nd, 0x140ab98u);
     at<int32_t>(fr + 100) = n2;
-    const int32_t n3 = slot::texSearchMopByName(g::a_0146c078, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x140aba8u);
+    const int32_t n3 = slot::texSearchMopByName__pf00(g::a_0146c078, fr, xd, nd, 0x140aba8u);
     const float x1 = g::f32_014657b8;
     g::f32_01466ee8 = 1.0f;
     at<int32_t>(fr + 112) = n3;

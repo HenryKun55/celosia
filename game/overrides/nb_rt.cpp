@@ -19,6 +19,9 @@ namespace nb
 {
     void tick(uint32_t cycles)
     {
+#if PF13_CENSUS
+        pf13cen::noteTick(__builtin_return_address(0));
+#endif
         // (the worker's shell charges nothing; round PERF5: the worker's stack told by the stack pointer, pf12::onWorker, not by the
         // frame address: the same stack, so the same answer, and tick needs no frame)
         if (__builtin_expect(!pf12::onWorker(), 1))
@@ -142,8 +145,20 @@ namespace nb
     }
     namespace slot
     {
-        uint32_t reg(int r) { return Ps2GprU32(pf12::ctx(), r); } // (PF12: the remembered register file)
-        float freg(int r) { return pf12::ctx()->f[r]; }
+        uint32_t reg(int r) // (PF12: the remembered register file)
+        {
+#if PF13_CENSUS
+            pf13cen::noteReg();
+#endif
+            return Ps2GprU32(pf12::ctx(), r);
+        }
+        float freg(int r)
+        {
+#if PF13_CENSUS
+            pf13cen::noteReg();
+#endif
+            return pf12::ctx()->f[r];
+        }
         // round ZL13 (docs/decomp_zl13.md): a result register (v0, v1, f0, ...) set before a call through a slot whose callee may leave it as
         // it is: what the slot reads back after the call is then the caller's value, as on the PS2
         void sreg(int r, uint32_t v) { Ps2SetGpr64(pf12::ctx(), r, static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v)))); }

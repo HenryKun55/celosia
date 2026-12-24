@@ -539,7 +539,7 @@ void gamecore_sub_013549F0(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32
         for (;;)
         {
             tick(32);
-            slot::isysRequestDeleteObj(n9, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1354a38u);
+            slot::isysRequestDeleteObj__pff00000000fe0(n9, fr, xd, nd, 0x1354a38u);
             const int32_t n10 = slot::isysGroupForNext(n8, xd, nd, 0x1354a44u);
             if (n10 == 0)
                 break;
@@ -548,8 +548,8 @@ void gamecore_sub_013549F0(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32
         }
     }
     if (n9 != 0)
-        slot::isysGroupForExit(n9, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1354a60u);
-    int32_t n11 = slot::isysGroupForFirst(g::a_014658cc, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1354a74u);
+        slot::isysGroupForExit__pfc0(n9, 0, fr, xd, nd, 0x1354a60u);
+    int32_t n11 = slot::isysGroupForFirst__pfc0(g::a_014658cc, 0, fr, xd, nd, 0x1354a74u);
     int32_t n12{};
     if (n11 == 0)
         n12 = 0;
@@ -559,7 +559,7 @@ void gamecore_sub_013549F0(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32
         for (;;)
         {
             tick(32);
-            slot::isysRequestDeleteObj(n12, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1354a90u);
+            slot::isysRequestDeleteObj__pff00000000fe0(n12, fr, xd, nd, 0x1354a90u);
             const int32_t n13 = slot::isysGroupForNext(n11, xd, nd, 0x1354a9cu);
             if (n13 == 0)
                 break;
@@ -568,8 +568,8 @@ void gamecore_sub_013549F0(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32
         }
     }
     if (n12 != 0)
-        slot::isysGroupForExit(n12, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1354ab8u);
-    int32_t n14 = slot::isysGroupForFirst(n1, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1354ac4u);
+        slot::isysGroupForExit__pfc0(n12, 0, fr, xd, nd, 0x1354ab8u);
+    int32_t n14 = slot::isysGroupForFirst__pfc0(n1, 0, fr, xd, nd, 0x1354ac4u);
     int32_t n15{};
     if (n14 == 0)
         n15 = 0;
@@ -579,7 +579,7 @@ void gamecore_sub_013549F0(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32
         for (;;)
         {
             tick(32);
-            slot::isysRequestDeleteObj(n15, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), slot::freg(12), slot::freg(13), slot::freg(14), slot::freg(15), slot::freg(16), slot::freg(17), slot::freg(18), slot::freg(19), fr, xd, nd, 0x1354ae0u);
+            slot::isysRequestDeleteObj__pff00000000fe0(n15, fr, xd, nd, 0x1354ae0u);
             const int32_t n16 = slot::isysGroupForNext(n14, xd, nd, 0x1354aecu);
             if (n16 == 0)
                 break;
@@ -588,11 +588,11 @@ void gamecore_sub_013549F0(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32
         }
     }
     if (n15 != 0)
-        slot::isysGroupForExit(n15, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1354b08u);
+        slot::isysGroupForExit__pfc0(n15, 0, fr, xd, nd, 0x1354b08u);
     for (;;)
     {
         tick(32);
-        int32_t n17 = slot::isysGroupForFirst(n1, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1354b14u);
+        int32_t n17 = slot::isysGroupForFirst__pfc0(n1, 0, fr, xd, nd, 0x1354b14u);
         int32_t n18{}, n19{};
         if (n17 == 0)
         {
@@ -617,7 +617,7 @@ void gamecore_sub_013549F0(int32_t n1, int32_t n2, int32_t n3, int32_t n4, int32
             }
         }
         if (n18 != 0)
-            slot::isysGroupForExit(n18, 0, slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1354b48u);
+            slot::isysGroupForExit__pfc0(n18, 0, fr, xd, nd, 0x1354b48u);
         if (n19 == 0)
             break;
         slot::scrRun(fr, xd, nd, 0x1354b58u);
@@ -670,7 +670,7 @@ int32_t loadObj(gptr<S1119> p1, gptr<S3729> p2, int32_t n1, int32_t n2, int32_t 
                         n42 = 0;
                         goto L_135573c;
                     }
-                    slot::isysAddGroupWithLinkParam(n39, (at<int32_t>(p4 + 12) << 2) + g::a_0146593c, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1354ebcu);
+                    slot::isysAddGroupWithLinkParam__pf00(n39, (at<int32_t>(p4 + 12) << 2) + g::a_0146593c, 0, 0, fr, xd, nd, 0x1354ebcu);
                     n42 = 0;
                     goto L_135573c;
                 }
@@ -899,11 +899,11 @@ int32_t loadObj(gptr<S1119> p1, gptr<S3729> p2, int32_t n1, int32_t n2, int32_t 
                         n39 = slot::initScriptCharObj(n1, p4, p2, n4, n2, g::a_01356588, g::a_013cfed0, 1, fr, x11, nd, 0x13550ecu);
                         if (n39 == 0)
                             goto L_13557a4;
-                        slot::isysAddGroupWithLinkParam(n39, g::a_014658d4, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1355110u);
+                        slot::isysAddGroupWithLinkParam__pf00(n39, g::a_014658d4, 0, 0, fr, xd, nd, 0x1355110u);
                         n59 = at<int32_t>(p4 + 4);
                         if (n59 != 5)
                             slot::isysAddGroupWithLinkParam(n39, (n59 << 2) + g::a_014658d8, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x135513cu);
-                        slot::isysAddGroupWithLinkParam(n39, (at<int16_t>(p4 + 8) << 2) + g::a_014658f8, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x135515cu);
+                        slot::isysAddGroupWithLinkParam__pf00(n39, (at<int16_t>(p4 + 8) << 2) + g::a_014658f8, 0, 0, fr, xd, nd, 0x135515cu);
                     }
                     if (n3 == 0)
                     {
@@ -2292,7 +2292,7 @@ int32_t gamecore_sub_01359718(gptr<S7183> p1, int32_t n1, int32_t n2, int32_t n3
         n13 = n11 + n10;
     else
     {
-        slot::iosFree(n12, slot::reg(5), n10, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1359808u);
+        slot::iosFree__pfa0(n12, n10, fr, xd, nd, 0x1359808u);
         n10 = g::i32_01465e88;
         n13 = n11 + n10;
     }
@@ -2410,7 +2410,7 @@ L_1359b1c:;
                 n20 = n4 < 0 || n4 >= g::i32_01465ecc ? int32_t(-1) : int32_t(n4 * n21 + n3);
         }
         slot::gamecore_sub_01358A68(at<int32_t>(n20 * 24 + g::i32_01465e88 + n16), xd, nd, 0x1359cbcu);
-        slot::gamecore_sub_01359898(n15, n3, n4, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x1359cccu);
+        slot::gamecore_sub_01359898__pf80(n15, n3, n4, fr, xd, nd, 0x1359cccu);
         if (n17 == 0)
             return;
         p9 = slot::GetLayoutClass(n17, fr, xd, nd, 0x1359cdcu);
@@ -4106,7 +4106,7 @@ float gamecore_sub_0135C7B0(gptr<S7191> p1, int32_t n1, int32_t n2, int32_t n3, 
     at<int32_t>(p4) = p1->i32_0008;
     slot::sfreg(0, x2);
     float x3{};
-    const int32_t n9 = slot::iosMallocAlign(g::a_001e0c88, n8 * 12, 16, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x3, nd, 0x135c8d0u);
+    const int32_t n9 = slot::iosMallocAlign__pf80(g::a_001e0c88, n8 * 12, 16, fr, x3, nd, 0x135c8d0u);
     const int32_t n10 = at<int32_t>(p4 + 20);
     at<int32_t>(p4 + 24) = n9;
     if (n10 <= 0)
@@ -4423,7 +4423,7 @@ int32_t loadCdSeamlessStageFile(int32_t n1, int32_t n2, int32_t n3, uint64_t w1,
             tick(8);
             sheetWait(fr);
         }
-        slot::sheetFileRead(n1, n12, w1, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x135d514u);
+        slot::sheetFileRead__pf80(n1, n12, w1, fr, xd, nd, 0x135d514u);
         tick(8);
         n13 = isysGetXffEntryPointPreRelocation(n12, slot::reg(5), slot::reg(6), slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr);
         tick(8);
@@ -4433,11 +4433,11 @@ int32_t loadCdSeamlessStageFile(int32_t n1, int32_t n2, int32_t n3, uint64_t w1,
         if (n15 != 0)
         {
             slot::isysResolveOneModuleObj(n15, fr, xd, nd, 0x135d558u);
-            slot::isysAddGroupWithLinkParam(n15, g::a_01465eec, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x135d570u);
-            slot::isysAddGroupWithLinkParam(n15, g::a_0146581c, 0, 0, slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, xd, nd, 0x135d588u);
+            slot::isysAddGroupWithLinkParam__pf00(n15, g::a_01465eec, 0, 0, fr, xd, nd, 0x135d570u);
+            slot::isysAddGroupWithLinkParam__pf00(n15, g::a_0146581c, 0, 0, fr, xd, nd, 0x135d588u);
             if (n15 != 0)
             {
-                p1 = slot::iosMallocAlign(g::a_001e0c88, 28, 4, slot::reg(7), slot::reg(8), slot::reg(9), slot::reg(10), slot::reg(11), fr, x1, nd, 0x135d59cu);
+                p1 = slot::iosMallocAlign__pf80(g::a_001e0c88, 28, 4, fr, x1, nd, 0x135d59cu);
                 at<int32_t>(p1 + 4) = n2;
                 n16 = at<int32_t>(fr);
                 at<int32_t>(p1 + 12) = (uint32_t)w1;
