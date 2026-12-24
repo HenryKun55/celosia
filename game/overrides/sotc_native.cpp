@@ -7104,12 +7104,37 @@ namespace sotc_native
         float s = 0.0f, t = 0.0f;
         uint32_t u = 0, v = 0;
         uint32_t header = 0, layer = 0;
+        uint64_t test[2] = {0, 0}; // round VB1: TEST_1 / TEST_2 as the pairs set them (PRIM's CTXT picks one)
         std::vector<native_renderer::Vertex> strip; // this primitive's vertices
         std::vector<native_renderer::Vertex> batch; // triangles under one state
         uint64_t batchKey = ~0ull;
         uint64_t batchPrim = 0, batchAlpha = 0;      // that state
         uint32_t batchHeader = 0, batchLayer = 0;
+        bool batchZ = false;                          // round VB1: the batch is depth tested (zTested)
     } g_2d;
+
+    // Round VB1 (docs/vb1.md): a 2D primitive whose TEST asks the GS for a depth test (ZTE on, ZTST GEQUAL or GREATER) is
+    // drawn depth tested against the picture's depth at its XYZ2's Z, as the heat haze's screen copy is (viewDepth): the
+    // particles the game projects itself and sends as screen-space sprites (Hydrus' electric sparks, the lake's and the
+    // corridor's: layer 11, additive) were drawn on top of every wall in front of them. SOTC_VB1_2DZ=0: as before (only the
+    // screen copy tested).
+    bool vb1Z2D()
+    {
+        static const bool on = []
+        {
+            const char *e = std::getenv("SOTC_VB1_2DZ");
+            const bool v = !(e && e[0] == '0');
+            std::fprintf(stderr, "[vb1] 2D primitives with a GS depth test drawn depth tested: %s\n", v ? "on" : "off (SOTC_VB1_2DZ=0)");
+            return v;
+        }();
+        return on;
+    }
+    inline bool zTested(const Assembler &a)
+    {
+        const uint64_t t = a.test[(a.prim >> 9) & 1u];
+        const uint32_t ztst = static_cast<uint32_t>(t >> 17) & 3u;
+        return ((t >> 16) & 1u) != 0u && (ztst == 2u || ztst == 3u) && vb1Z2D();
+    }
 
     // glEnd's pairs and the 2D functions' gsReg writes being fed (round 28): a batch flushed then goes behind the model jobs.
     bool g_2dDefer = false;
@@ -7185,9 +7210,9 @@ namespace sotc_native
         {
             static std::set<std::tuple<uint64_t, uint64_t, uint32_t>> seen;
             if (seen.insert({a.batchAlpha, a.batchPrim & 0x7F7u, a.batchLayer}).second && seen.size() < 200)
-                std::fprintf(stderr, "[2d-alpha] alpha %016llx prim %03llx layer %u header %08x verts %zu rgba %02x%02x%02x%02x\n",
+                std::fprintf(stderr, "[2d-alpha] alpha %016llx prim %03llx layer %u header %08x verts %u rgba %02x%02x%02x%02x z %d w %.2f\n",
                              static_cast<unsigned long long>(a.batchAlpha), static_cast<unsigned long long>(a.batchPrim & 0x7F7u), a.batchLayer, a.batchHeader,
-                             a.batch.size(), a.batch[0].r, a.batch[0].g, a.batch[0].b, a.batch[0].a);
+                             static_cast<unsigned>(a.batch.size()), a.batch[0].r, a.batch[0].g, a.batch[0].b, a.batch[0].a, a.batchZ ? 1 : 0, (double)a.batch[0].z);
         }
         state.blend = !(a.batchPrim & 0x40u) ? native_renderer::Blend::Opaque
                       : (mode == 0x48u ? native_renderer::Blend::Additive : native_renderer::Blend::Normal);
@@ -7195,7 +7220,7 @@ namespace sotc_native
         static const float identity[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
         // (x w, y w, w) -> clip (x w, y w, -, w): the backends take depth from w.
         static const float fromDepth[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0};
-        state.screenDepthTest = state.screenCopy;
+        state.screenDepthTest = state.screenCopy || (a.batchZ && !state.previousFrame); // (round VB1: zTested batches)
         if (deferred)
         {
             HookJob &job = hookjobs::next();
@@ -7243,7 +7268,9 @@ namespace sotc_native
     void emit2D(const native_renderer::Vertex &v0, const native_renderer::Vertex &v1, const native_renderer::Vertex &v2)
     {
         Assembler &a = g_2d;
-        const uint64_t key = (a.prim & 0x150u) ^ ((a.alpha & 0xFFu) << 12) ^ (static_cast<uint64_t>(a.header) << 20) ^ (static_cast<uint64_t>(a.layer) << 56);
+        const bool z = a.header != kScreenCopy && zTested(a); // round VB1
+        const uint64_t key = (a.prim & 0x150u) ^ ((a.alpha & 0xFFu) << 12) ^ (static_cast<uint64_t>(a.header) << 20) ^ (static_cast<uint64_t>(a.layer) << 56) ^
+                             (z ? (1ull << 9) : 0ull);
         if (key != a.batchKey)
         {
             flush2D();
@@ -7252,6 +7279,7 @@ namespace sotc_native
             a.batchAlpha = a.alpha;
             a.batchHeader = a.header;
             a.batchLayer = a.layer;
+            a.batchZ = z;
         }
         a.batch.push_back(v0);
         a.batch.push_back(v1);
@@ -7278,7 +7306,7 @@ namespace sotc_native
         o.x = ((static_cast<float>(xyz & 0xFFFFu) / 16.0f) - 2048.0f) / 256.0f;
         o.y = -((static_cast<float>((xyz >> 16) & 0xFFFFu) / 16.0f) - 2048.0f) / 224.0f;
         o.nz = 1.0f;
-        if (a.header == kScreenCopy)
+        if (a.header == kScreenCopy || (a.header != kPreviousFrame && zTested(a))) // (round VB1: every depth-tested 2D primitive)
         {
             // The heat haze is depth tested (TEST ZTE, GEQUAL): (x w, y w, w).
             const float w = viewDepth(z);
@@ -7391,6 +7419,8 @@ namespace sotc_native
         case 0x0Cu: vertex2D(value, false, static_cast<uint32_t>(value >> 32) & 0xFFFFFFu); break; // XYZF3: no drawing kick
         case 0x0Du: vertex2D(value, false, static_cast<uint32_t>(value >> 32)); break;             // XYZ3
         case 0x42u: a.alpha = value; break;
+        case 0x47u: a.test[0] = value; break; // TEST_1 (round VB1)
+        case 0x48u: a.test[1] = value; break; // TEST_2
         }
     }
 
