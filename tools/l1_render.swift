@@ -327,7 +327,9 @@ func render(_ id: String, _ text: String, _ r: Region) -> Picture? {
             out[d + 3] = UInt8(a)
         }
     }
-    return Picture(x: x0, y: y0, w: cw, h: ch, rgba: out, colour: icons)
+    // captions and boxes: the ink itself centred where the English ink was (Nastaliq's metrics are far taller than its letters)
+    let yInk = r.kind == "menu" ? y0 : max(0, min(H - ch, Int((midY - CGFloat(ch) / 2).rounded())))
+    return Picture(x: x0, y: yInk, w: cw, h: ch, rgba: out, colour: icons)
 }
 
 func deflate(_ data: [UInt8]) -> [UInt8] {
@@ -355,7 +357,7 @@ var out = Data("CLT1".utf8)
 func u16(_ v: Int) { var x = UInt16(truncatingIfNeeded: v).littleEndian; out.append(Data(bytes: &x, count: 2)) }
 func u32(_ v: Int) { var x = UInt32(truncatingIfNeeded: v).littleEndian; out.append(Data(bytes: &x, count: 4)) }
 func str(_ s: String) { let b = Array(s.utf8); u16(b.count); out.append(contentsOf: b) }
-u32(1)
+u32(2) // (2: the options menu's strings after the pictures)
 str(meta["code"] ?? "xx"); str(meta["name"] ?? "?"); str(meta["english"] ?? meta["name"] ?? "?")
 // The English's own size in each room (en.txt beside the language file): the measure of "cramped"
 let enPath = (args[3] as NSString).deletingLastPathComponent + "/en.txt"
@@ -369,9 +371,42 @@ if let enText = try? String(contentsOfFile: enPath, encoding: .utf8) {
     }
     measuring = false
 }
+// The options menu's strings ("menu: <English> = <text>"): kept as text (the menu draws Latin-1 itself); a text outside
+// Latin-1 also as a picture, white at kMenuPx, one line ("hm:<text>") and, when long, wrapped at kMenuWrapEm ("hmw:<text>")
+let kMenuPx: CGFloat = 40, kMenuWrapEm: CGFloat = 34
+func renderFree(_ text: String, _ wrapW: CGFloat?) -> Picture {
+    let font = withCascade(loadFont(faces.regular, kMenuPx * faces.scale), kMenuPx * faces.scale)
+    let bold = withCascade(loadFont(faces.bold, kMenuPx * faces.scale), kMenuPx * faces.scale)
+    let (str, _) = attributed(text, font, bold)
+    let laid = layout(str, wrapW ?? 1e5, font)
+    let rtl = script == "arabic" || script == "urdu"
+    let W = Int(ceil((laid.widths.max() ?? 1) + 4)), H = Int(ceil(CGFloat(laid.lines.count - 1) * laid.pitch + laid.ascent + laid.descent + 4))
+    var buf = [UInt8](repeating: 0, count: W * H * 4)
+    let ctx = CGContext(data: &buf, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W * 4, space: CGColorSpaceCreateDeviceRGB(),
+                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    ctx.setAllowsAntialiasing(true); ctx.setShouldSmoothFonts(false)
+    for (k, line) in laid.lines.enumerated() {
+        let x: CGFloat = rtl ? CGFloat(W) - 2 - laid.widths[k] : 2
+        ctx.textPosition = CGPoint(x: x, y: CGFloat(H) - 2 - laid.ascent - CGFloat(k) * laid.pitch)
+        CTLineDraw(line, ctx)
+    }
+    var out = buf
+    for i in 0..<(W * H) { let a = Int(buf[i * 4 + 3]); for c in 0..<3 { out[i * 4 + c] = a > 0 ? 255 : 0 } }
+    return Picture(x: 0, y: 0, w: W, h: H, rgba: out, colour: false)
+}
+var menuPairs: [(String, String)] = []
 var pics: [(String, Picture)] = []
 var unknown = 0
 for (id, text) in texts {
+    if id.hasPrefix("menu: ") {
+        let en = String(id.dropFirst(6))
+        menuPairs.append((en, text))
+        if text.unicodeScalars.contains(where: { $0.value > 0xFF }) {
+            pics.append(("hm:" + text, renderFree(text, nil)))
+            if en.count > 50 { pics.append(("hmw:" + text, renderFree(text, kMenuWrapEm * kMenuPx))) }
+        }
+        continue
+    }
     guard let r = regions[id] else { unknown += 1; continue }
     if let p = render(id, text, r) { pics.append((id, p)) }
 }
@@ -393,8 +428,10 @@ for (id, p) in pics {
     out.append(p.colour ? 2 : 1); out.append(0)
     u16(p.x); u16(p.y); u16(p.w); u16(p.h); u32(z.count); out.append(contentsOf: z)
     raw += body.count; packed += z.count
-    if let dir = preview { png(dir + "/" + id + ".png", p) }
+    if let dir = preview, !id.hasPrefix("hm") { png(dir + "/" + id + ".png", p) }
 }
+u32(menuPairs.count)
+for (en, text) in menuPairs { str(en); str(text) }
 try! out.write(to: URL(fileURLWithPath: args[4]))
 if !cramped.isEmpty { FileHandle.standardError.write(("cramped (size left): " + cramped.joined(separator: ", ") + "\n").data(using: .utf8)!) }
 print("\(args[4]):\(pics.count) texts (\(unknown) unknown ids), \(raw / 1024) KB of pictures, \(out.count / 1024) KB packed")

@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace game_text
 {
@@ -18,6 +19,15 @@ namespace game_text
     int settingCount();
     // The name the options menu shows for a setting (Latin-1 safe: the language's own name, or its English name).
     std::string settingName(int setting);
+
+    // The options menu's own strings in the chosen language ("menu: <English> = <text>" in lang/<code>.txt): the
+    // translation of `en` (kept while the game runs), or null (English, Portuguese: host_menu's own table, a missing one).
+    const char *menuText(const char *en);
+    // A menu text the menu's Latin-1 font cannot draw (Cyrillic, CJK, Arabic, Devanagari, ...), as a white picture
+    // (RGBA8, its alpha the letters) 40 px high per line: one line, or (wrapped) a help sentence wrapped at 34 em.
+    bool menuPicture(const char *text, bool wrapped, int &width, int &height, std::vector<uint8_t> &rgba);
+    // +1 at each language change (pictures made from menuPicture are stale then).
+    int menuGeneration();
 
     // A texture just decoded to RGBA8 (PS2 alpha, 0x80 opaque, level 0 first): when its raw pixels are one of the
     // text textures and a translation is chosen, its pieces are redrawn in place. palette: its 16 / 256 entries

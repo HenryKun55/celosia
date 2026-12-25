@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <dirent.h>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <unordered_map>
@@ -56,6 +57,7 @@ namespace game_text
             std::string code, name, english;
             std::vector<uint8_t> packed;
             std::unordered_map<std::string, Piece> pieces;
+            std::unordered_map<std::string, std::string> menu; // the options menu's strings: English -> this language
         };
         struct Entry
         {
@@ -70,6 +72,8 @@ namespace game_text
         std::vector<Entry> g_list; // settings 3..
         int g_loadedSetting = -1;
         Language g_language; // empty code: English (nothing drawn)
+        int g_generation = 0;  // +1 at each language change (the menu's pictures are remade)
+        std::vector<std::unique_ptr<std::string>> g_interned; // menuText's strings: kept while the game runs
 
         bool off()
         {
@@ -136,7 +140,7 @@ namespace game_text
                         current.push_back(&t);
                         p += more;
                     }
-                    if (std::find(g_sizes.begin(), g_sizes.end(), std::make_pair<uint32_t, uint32_t>(w, h)) == g_sizes.end())
+                    if (std::find(g_sizes.begin(), g_sizes.end(), std::make_pair(static_cast<uint32_t>(w), static_cast<uint32_t>(h))) == g_sizes.end())
                         g_sizes.emplace_back(w, h);
                     continue;
                 }
@@ -184,8 +188,10 @@ namespace game_text
                 return s;
             }
         };
-        // lang/<code>.bin (tools/l1_render.swift writes it): "CLT1", u32 1, code, name, english, u32 count, then per
-        // piece: id, u8 format, u8 0, i16 x, i16 y, u16 w, u16 h, u32 bytes, raw deflate of the pixels.
+        // lang/<code>.bin (tools/l1_render.swift writes it): "CLT1", u32 version, code, name, english, u32 count, then per
+        // piece: id, u8 format, u8 0, i16 x, i16 y, u16 w, u16 h, u32 bytes, raw deflate of the pixels; version 2: then
+        // u32 count, the options menu's strings (English, translation). Pieces "hm:<text>" / "hmw:<text>" are a menu text's
+        // picture (one line / wrapped), for the texts the menu's Latin-1 font cannot draw.
         bool readLanguage(const std::string &code, Language &out, bool headerOnly)
         {
             std::vector<uint8_t> d;
@@ -211,6 +217,17 @@ namespace game_text
                     return false;
                 r.o += p.bytes;
                 out.pieces[id] = p;
+            }
+            uint32_t version = 0;
+            std::memcpy(&version, d.data() + 4, 4);
+            if (version >= 2)
+            {
+                const uint32_t strings = r.get<uint32_t>();
+                for (uint32_t i = 0; i < strings && !r.bad; ++i)
+                {
+                    std::string en = r.str();
+                    out.menu[en] = r.str();
+                }
             }
             out.packed = std::move(d);
             return !r.bad;
@@ -282,6 +299,7 @@ namespace game_text
             if (setting == g_loadedSetting)
                 return;
             g_loadedSetting = setting;
+            ++g_generation;
             list();
             std::string code = setting == 0 ? systemCode() : setting == 1 ? "pt-BR" : setting == 2 ? "en" : "";
             if (setting >= 3 && static_cast<size_t>(setting - 3) < g_list.size())
@@ -311,6 +329,64 @@ namespace game_text
             }
             return v;
         }
+    }
+
+    bool inflatePiece(const Language &l, const Piece &p, std::vector<uint8_t> &pixels)
+    {
+        const size_t n = static_cast<size_t>(p.w) * p.h * (p.format == 2 ? 4u : 1u);
+        pixels.resize(n);
+        z_stream z{};
+        if (!n || inflateInit2(&z, -15) != Z_OK)
+            return false;
+        z.next_in = const_cast<Bytef *>(l.packed.data() + p.at);
+        z.avail_in = static_cast<uInt>(p.bytes);
+        z.next_out = pixels.data();
+        z.avail_out = static_cast<uInt>(n);
+        const int rc = inflate(&z, Z_FINISH);
+        inflateEnd(&z);
+        return rc == Z_STREAM_END;
+    }
+
+    const char *menuText(const char *en)
+    {
+        if (off() || !en)
+            return nullptr;
+        std::lock_guard<std::mutex> lock(g_lock);
+        choose();
+        const auto it = g_language.menu.find(en);
+        if (it == g_language.menu.end() || it->second.empty())
+            return nullptr;
+        for (const auto &s : g_interned) // (a few hundred at most: every language the player went through)
+            if (*s == it->second)
+                return s->c_str();
+        g_interned.push_back(std::make_unique<std::string>(it->second));
+        return g_interned.back()->c_str();
+    }
+
+    int menuGeneration()
+    {
+        std::lock_guard<std::mutex> lock(g_lock);
+        return g_generation;
+    }
+
+    bool menuPicture(const char *text, bool wrapped, int &width, int &height, std::vector<uint8_t> &rgba)
+    {
+        if (off() || !text)
+            return false;
+        std::lock_guard<std::mutex> lock(g_lock);
+        choose();
+        const auto it = g_language.pieces.find(std::string(wrapped ? "hmw:" : "hm:") + text);
+        std::vector<uint8_t> pixels;
+        if (it == g_language.pieces.end() || it->second.format != 1 || !inflatePiece(g_language, it->second, pixels))
+            return false;
+        width = it->second.w, height = it->second.h;
+        rgba.resize(pixels.size() * 4u);
+        for (size_t i = 0; i < pixels.size(); ++i)
+        {
+            rgba[i * 4u] = rgba[i * 4u + 1] = rgba[i * 4u + 2] = 255;
+            rgba[i * 4u + 3] = static_cast<uint8_t>((pixels[i] & 15u) * 17u);
+        }
+        return true;
     }
 
     int settingCount()

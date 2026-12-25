@@ -1,18 +1,25 @@
 #!/bin/bash
 # l1_build_langs.sh [code ...] (round L1, docs/l1.md): PS2Recomp/ps2xRuntime/vita/lang/<code>.txt -> <code>.bin (the pictures the
-# VPK carries; every language but en, or the codes named). Needs a Mac (CoreText) and the Noto fonts (tools/l1_fonts.sh, into
-# build/lang-fonts or FONTS=<dir>). PREVIEW=<dir>: one PNG per piece in <dir>/<code>/.
+# VPK carries; every language but en, or the codes named). Needs a Mac (CoreText, swiftc) and the Noto fonts (tools/l1_fonts.sh
+# fetches them into FONTS, default build/lang-fonts). OUT=<dir>: where the .bin go (default: beside the .txt). A .bin newer than
+# its .txt, regions.txt and the renderer is kept. PREVIEW=<dir>: one PNG per piece in <dir>/<code>/ (always renders).
+# The CMake configure of the Vita build runs this (OUT = the build's lang/) when it is on a Mac.
 set -e
 WT=$(cd "$(dirname "$0")/.." && pwd)
 L=$WT/PS2Recomp/ps2xRuntime/vita/lang
+OUT=${OUT:-$L}
 FONTS=${FONTS:-$WT/build/lang-fonts}
+BIN=${BIN:-$WT/build/l1_render}
+mkdir -p "$OUT" "$(dirname "$BIN")"
 [ -s "$FONTS/OFL.txt" ] || bash $WT/tools/l1_fonts.sh "$FONTS" > /dev/null
-BIN=$WT/build/l1_render
-[ "$BIN" -nt $WT/tools/l1_render.swift ] || { mkdir -p $WT/build; swiftc -O -o "$BIN" $WT/tools/l1_render.swift; }
+[ "$BIN" -nt $WT/tools/l1_render.swift ] || swiftc -O -o "$BIN" $WT/tools/l1_render.swift
 codes=("$@")
 [ ${#codes[@]} -gt 0 ] || for f in $L/*.txt; do c=$(basename $f .txt); [ $c = en ] || [ $c = regions ] || [ $c = OFL ] || codes+=($c); done
 for c in "${codes[@]}"; do
     P=""
     [ -z "$PREVIEW" ] || { mkdir -p "$PREVIEW/$c"; P="$PREVIEW/$c"; }
-    "$BIN" $L/regions.txt "$FONTS" $L/$c.txt $L/$c.bin $P
+    if [ -z "$P" ] && [ "$OUT/$c.bin" -nt $L/$c.txt ] && [ "$OUT/$c.bin" -nt $L/regions.txt ] && [ "$OUT/$c.bin" -nt "$BIN" ] && [ "$OUT/$c.bin" -nt $L/en.txt ]; then
+        continue
+    fi
+    "$BIN" $L/regions.txt "$FONTS" $L/$c.txt "$OUT/$c.bin" $P
 done
