@@ -756,7 +756,7 @@ bool shown()
 namespace
 {
     constexpr float kPicturePx = 34.0f; // (tools/l1_render.swift kPagePx)
-    constexpr float kPad = 4.0f;        // the pictures' margin
+    constexpr float kPad = 7.0f;        // the pictures' margin and the glyph cells' (tools/l1_render.swift kPagePad)
     struct Tex
     {
         Texture2D texture{};
@@ -863,14 +863,14 @@ namespace
     {
         const float s = size / kPicturePx;
         const unsigned char a = static_cast<unsigned char>(std::clamp(alpha, 0.0f, 1.0f) * 255.0f);
-        const unsigned char shadow = static_cast<unsigned char>(a * 0.55f);
+        const unsigned char shadow = static_cast<unsigned char>(a * 0.6f);
         const Tex &t = picture(text);
         if (t.have)
         {
             const Rectangle src{0, 0, static_cast<float>(t.texture.width), static_cast<float>(t.texture.height)};
             for (int pass = 0; pass < 2; ++pass)
             {
-                const float o = pass == 0 ? 1.5f : 0.0f;
+                const float o = pass == 0 ? 0.75f : 0.0f; // (the game's soft shadow)
                 DrawTexturePro(t.texture, src,
                                Rectangle{(x - kPad * s + o) * g_k, (y - kPad * s + o) * g_k, t.texture.width * s * g_k, t.texture.height * s * g_k},
                                Vector2{0, 0}, 0.0f, pass == 0 ? Color{0, 0, 0, shadow} : Color{255, 255, 255, a});
@@ -885,7 +885,7 @@ namespace
         }
         for (int pass = 0; pass < 2; ++pass)
         {
-            const float o = pass == 0 ? 1.5f : 0.0f;
+            const float o = pass == 0 ? 0.75f : 0.0f; // (the game's soft shadow)
             float pen = x;
             for (int cp : codepoints(text))
             {
@@ -897,9 +897,9 @@ namespace
                 }
                 const game_text::PageGlyph &gl = g->second;
                 const Rectangle src{static_cast<float>(gl.x), static_cast<float>(gl.y), static_cast<float>(gl.w), static_cast<float>(f.height)};
-                // (the pictures' baseline sits kPad + their ascent below their top: the glyph cells match it)
+                // (the pictures' baseline sits kPad + their ascent below their top, the glyph cells' too: their tops at y - kPad)
                 DrawTexturePro(f.texture, src,
-                               Rectangle{(pen + gl.left * s + o) * g_k, (y + (kPad - 3.0f) * s + o) * g_k, gl.w * s * g_k, f.height * s * g_k},
+                               Rectangle{(pen + gl.left * s + o) * g_k, (y - kPad * s + o) * g_k, gl.w * s * g_k, f.height * s * g_k},
                                Vector2{0, 0}, 0.0f, pass == 0 ? Color{0, 0, 0, shadow} : Color{255, 255, 255, a});
                 pen += gl.advance * s;
             }
@@ -909,10 +909,11 @@ namespace
     void cursor(float x, float y, float size)
     {
         // the game's ▶: just left of the selected text
-        text("\xE2\x96\xB6", x - size * 0.95f, y + size * 0.08f, size * 0.8f, 1.0f);
+        text("\xE2\x96\xB6", x - size * 1.05f, y + size * 0.02f, size, 1.0f);
     }
 
-    constexpr float kLabel = 21.0f, kValue = 20.0f, kHead = 16.0f, kTab = 18.0f, kCategory = 27.0f;
+    // the game's menu letters' sizes (its Options screen: about 17.5 px a label on the 960 x 544 screen; tools/m2kit/fontcand.sh)
+    constexpr float kLabel = 17.5f, kValue = 16.6f, kHead = 13.4f, kTab = 15.0f, kCategory = 22.5f, kLegend = 14.2f;
 }
 
 void draw(int screenWidth, int screenHeight)
@@ -926,8 +927,8 @@ void draw(int screenWidth, int screenHeight)
     // the game's legend, bottom right where its own sits (it goes with the game's hidden list)
     {
         const float r = 912.0f;
-        text("Legend confirm", r - width("Legend confirm", 17.0f), 490, 17.0f, 0.9f);
-        text("Legend back", r - width("Legend back", 17.0f), 512, 17.0f, 0.9f);
+        text("Legend confirm", r - width("Legend confirm", kLegend), 490, kLegend, 0.9f);
+        text("Legend back", r - width("Legend back", kLegend), 512, kLegend, 0.9f);
     }
     if (v.page < 0)
     {
@@ -985,7 +986,9 @@ void draw(int screenWidth, int screenHeight)
             continue;
         }
         const float la = r.selected ? 1.0f : 0.5f;
-        text(r.label, labelX, y, kLabel, la);
+        // (a label longer than its room, before the values' column, is drawn smaller to fit)
+        const float room = valueX - 120.0f - labelX, lw = width(r.label, kLabel);
+        text(r.label, labelX, y + (lw > room ? kLabel * (1.0f - room / lw) * 0.5f : 0.0f), lw > room ? kLabel * room / lw : kLabel, la);
         if (r.selected)
             cursor(labelX, y, kLabel);
         const float va = r.selected ? 1.0f : 0.75f;

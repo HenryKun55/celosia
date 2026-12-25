@@ -398,60 +398,95 @@ func renderFree(_ text: String, _ wrapW: CGFloat?) -> Picture {
 }
 // ---- Round M2: the options pages (docs/m2.md) ------------------------------------------------------------------------------
 // "page: <English> = <text>": a picture of <text> in the page font, white, 8-bit alpha (format 3; RGBA with button icons),
-// keyed "pg:<English>"; "pg:@name" the language's own name. The page font is Tenor Sans (SIL OFL 1.1), wide and light like
-// the game's own menu letters, drawn a little heavier and spaced; scripts it does not have: the language's Noto face, with
-// Tenor Sans for the Latin inside. lang/en.bin (PAGE_ONLY=1) also carries the page font's Latin-1 glyphs as one picture
-// "pgfont" and their metrics as the string "@pgfont" ("ascent,height;" then "cp,x,y,w,left,advance;" a glyph), for the
-// numbers and names drawn at run time.
+// keyed "pg:<English>"; "pg:@name" the language's own name. The page font is the game's own menu letters as near as a free
+// face gets: Source Sans 3 Regular (SIL OFL 1.1; the game's option, pause and save font textures are a Myriad-like humanist
+// sans, single-storey g), set like the game sets them, measured on its English Options screen (tools/m2kit/fonttex.sh: the
+// letters against v_option_font2_e; tools/m2kit/fontcand.sh: the words on screen): 1.6 times as wide as the face (the game
+// draws its small 4:3 text textures stretched on the 16:9 screen), spaced 2.4%, a hair heavier (fill + stroke 0.75%), and
+// soft (a Gaussian blur of about one screen pixel: the game's bilinear upscale). Scripts it does not have: the language's
+// Noto face with the same weight and softness, not widened, 1.2 times larger (the size they had before the page sizes went
+// down to the game's), Source Sans for the Latin inside. lang/en.bin (PAGE_ONLY=1) also carries the page font's Latin-1
+// glyphs as one picture "pgfont" and their metrics as the string "@pgfont" ("ascent,height;" then "cp,x,y,w,left,advance;"
+// a glyph), for the numbers and names drawn at run time.
 let kPagePx: CGFloat = 34
 let pageLatin = ["latin", "cyrillic", "greek"].contains(script)
+let kPageStretch: CGFloat = pageLatin ? 1.6 : 1.0
+let kPageScript: CGFloat = pageLatin ? 1.0 : 1.2
+let kPagePad = 7             // the pictures' margin (options_pages.cpp kPad): room for the blur
+let kPageBlur: CGFloat = 1.85 // the blur's sigma in picture pixels (kPagePx pixels a size unit: 0.9 of a 960 x 544 pixel at a label's size)
+// A Gaussian blur of a premultiplied RGBA picture, in place (separable, radius 3 sigma).
+func blurRGBA(_ buf: inout [UInt8], _ W: Int, _ H: Int, _ sigma: CGFloat) {
+    let r = Int(ceil(sigma * 3))
+    var k = [Float](repeating: 0, count: 2 * r + 1)
+    for i in -r...r { k[i + r] = Float(exp(-Double(i * i) / (2 * Double(sigma * sigma)))) }
+    let sum = k.reduce(0, +)
+    for i in 0..<k.count { k[i] /= sum }
+    var tmp = [Float](repeating: 0, count: W * H * 4)
+    for y in 0..<H { for x in 0..<W { for c in 0..<4 {
+        var a: Float = 0
+        for i in -r...r { a += k[i + r] * Float(buf[(y * W + min(W - 1, max(0, x + i))) * 4 + c]) }
+        tmp[(y * W + x) * 4 + c] = a
+    } } }
+    for y in 0..<H { for x in 0..<W { for c in 0..<4 {
+        var a: Float = 0
+        for i in -r...r { a += k[i + r] * tmp[(min(H - 1, max(0, y + i)) * W + x) * 4 + c] }
+        buf[(y * W + x) * 4 + c] = UInt8(min(255, max(0, a.rounded())))
+    } } }
+}
 func pageFont(_ size: CGFloat) -> CTFont {
-    let tenor = loadFont("TenorSans-Regular.ttf", size)
+    let face = loadFont("SourceSans3-Regular.ttf", size)
     if pageLatin {
-        // (Tenor Sans lacks Vietnamese stacks and some Latin Extended letters: Noto Sans behind it)
+        // (Noto Sans behind it for any letter it lacks)
         let noto = loadFont("NotoSans-Regular.ttf", size)
         let attrs: [CFString: Any] = [kCTFontCascadeListAttribute: [CTFontCopyFontDescriptor(noto)]]
-        return CTFontCreateCopyWithAttributes(tenor, size, nil, CTFontDescriptorCreateWithAttributes(attrs as CFDictionary))
+        return CTFontCreateCopyWithAttributes(face, size, nil, CTFontDescriptorCreateWithAttributes(attrs as CFDictionary))
     }
-    // the script's own face first (its digits and punctuation match its letters), Tenor Sans for the Latin inside
+    // the script's own face first (its digits and punctuation match its letters), Source Sans for the Latin inside
     let own = loadFont(faces.bold, size * faces.scale)
-    let t: [CFString: Any] = [kCTFontCascadeListAttribute: [CTFontCopyFontDescriptor(tenor)]]
+    let t: [CFString: Any] = [kCTFontCascadeListAttribute: [CTFontCopyFontDescriptor(face)]]
     return CTFontCreateCopyWithAttributes(own, size * faces.scale, nil, CTFontDescriptorCreateWithAttributes(t as CFDictionary))
 }
-func pageStyled(_ text: String, _ size: CGFloat) -> (NSAttributedString, Bool, CTFont) {
+func pageStyled(_ text: String, _ size0: CGFloat) -> (NSAttributedString, Bool, CTFont) {
+    let size = size0 * kPageScript
     let font = pageFont(size)
     let (a, icons) = attributed(text, font, font)
     let m = NSMutableAttributedString(attributedString: a)
     let all = NSRange(location: 0, length: m.length)
-    m.addAttribute(NSAttributedString.Key(kCTStrokeWidthAttributeName as String), value: -2.2, range: all) // (heavier: fill + stroke)
+    m.addAttribute(NSAttributedString.Key(kCTStrokeWidthAttributeName as String), value: pageLatin ? -0.75 : -2.2, range: all) // (fill + stroke)
     m.addAttribute(NSAttributedString.Key(kCTStrokeColorAttributeName as String), value: CGColor(gray: 1, alpha: 1), range: all)
-    if pageLatin { m.addAttribute(NSAttributedString.Key(kCTKernAttributeName as String), value: size * 0.045, range: all) }
+    if pageLatin { m.addAttribute(NSAttributedString.Key(kCTKernAttributeName as String), value: size * 0.024, range: all) }
     return (m, icons, font)
 }
 func renderPage(_ text: String) -> Picture {
     let (str, icons, font) = pageStyled(text, kPagePx)
     let laid = layout(str, 1e5, font)
     let rtl = script == "arabic" || script == "urdu"
-    let W = Int(ceil((laid.widths.max() ?? 1) + 8)), H = Int(ceil(CGFloat(laid.lines.count - 1) * laid.pitch + laid.ascent + laid.descent + 8))
+    let P = CGFloat(kPagePad), k = kPageStretch
+    let W = Int(ceil((laid.widths.max() ?? 1) * k + 2 * P)), H = Int(ceil(CGFloat(laid.lines.count - 1) * laid.pitch + laid.ascent + laid.descent + 2 * P))
     var buf = [UInt8](repeating: 0, count: W * H * 4)
     let ctx = CGContext(data: &buf, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W * 4, space: CGColorSpaceCreateDeviceRGB(),
                         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
     ctx.setAllowsAntialiasing(true); ctx.setShouldSmoothFonts(false)
-    for (k, line) in laid.lines.enumerated() {
-        let x: CGFloat = rtl ? CGFloat(W) - 4 - laid.widths[k] : 4
-        let base = CGFloat(H) - 4 - laid.ascent - CGFloat(k) * laid.pitch
-        ctx.textPosition = CGPoint(x: x, y: base)
+    for (n, line) in laid.lines.enumerated() {
+        let x: CGFloat = rtl ? CGFloat(W) - P - laid.widths[n] * k : P
+        let base = CGFloat(H) - P - laid.ascent - CGFloat(n) * laid.pitch
+        ctx.saveGState()
+        ctx.translateBy(x: x, y: base); ctx.scaleBy(x: k, y: 1) // (widened like the game's)
+        ctx.textPosition = .zero
         CTLineDraw(line, ctx)
+        ctx.restoreGState()
         if icons {
             for run in CTLineGetGlyphRuns(line) as! [CTRun] {
                 let attrs = CTRunGetAttributes(run) as NSDictionary
                 guard let name = attrs[iconKey] as? String else { continue }
                 var pos = CGPoint.zero
                 CTRunGetPositions(run, CFRange(location: 0, length: 1), &pos)
-                drawIcon(ctx, name, x + pos.x, base, CTFontGetSize(font))
+                // (the icon not widened: in the middle of its widened room)
+                drawIcon(ctx, name, x + pos.x * k + iconWidth(name, CTFontGetSize(font)) * (k - 1) / 2, base, CTFontGetSize(font))
             }
         }
     }
+    blurRGBA(&buf, W, H, kPageBlur)
     var out = buf
     for i in 0..<(W * H) {
         let a = Int(buf[i * 4 + 3])
@@ -465,7 +500,8 @@ func renderPageFont() -> (Picture, String) {
     var cps: [Int] = Array(32...126) + Array(160...255)
     cps.append(0x25B2); cps.append(0x25BC); cps.append(0x25C0); cps.append(0x25B6) // the sliders' marker, more below, the choices' arrows, the cursor
     let asc = CTFontGetAscent(font), des = CTFontGetDescent(font)
-    let H = Int(ceil(asc + des + 6))
+    let P = CGFloat(kPagePad), k = kPageStretch
+    let H = Int(ceil(asc + des + 2 * P))
     var cells: [(Int, CTLine, CGFloat, CGRect)] = []
     for cp in cps {
         let s = String(Character(UnicodeScalar(cp)!))
@@ -480,7 +516,7 @@ func renderPageFont() -> (Picture, String) {
     var place: [(Int, Int, Int)] = [] // x, y, cell width
     var x = 0, y = 0
     for (_, _, _, ink) in cells {
-        let cw = Int(ceil(max(ink.width, 1))) + 6
+        let cw = Int(ceil(max(ink.width * k, 1) + 2 * P))
         if x + cw > rowW { x = 0; y += H }
         place.append((x, y, cw))
         x += cw
@@ -490,14 +526,18 @@ func renderPageFont() -> (Picture, String) {
     let ctx = CGContext(data: &buf, width: W, height: HT, bitsPerComponent: 8, bytesPerRow: W * 4, space: CGColorSpaceCreateDeviceRGB(),
                         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
     ctx.setAllowsAntialiasing(true); ctx.setShouldSmoothFonts(false)
-    var metrics = String(format: "%.1f,%d;", Double(asc + 3), H)
-    for (k, (cp, line, adv, ink)) in cells.enumerated() {
-        let (cx, cy, cw) = place[k]
-        let left = floor(ink.minX) - 3 // the cell's left edge from the pen
-        ctx.textPosition = CGPoint(x: CGFloat(cx) - left, y: CGFloat(HT - cy) - 3 - asc)
+    var metrics = String(format: "%.1f,%d;", Double(asc + P), H)
+    for (n, (cp, line, adv, ink)) in cells.enumerated() {
+        let (cx, cy, cw) = place[n]
+        let left = floor(ink.minX * k) - P // the cell's left edge from the pen
+        ctx.saveGState()
+        ctx.translateBy(x: CGFloat(cx) - left, y: CGFloat(HT - cy) - P - asc); ctx.scaleBy(x: k, y: 1)
+        ctx.textPosition = .zero
         CTLineDraw(line, ctx)
-        metrics += String(format: "%d,%d,%d,%d,%.1f,%.2f;", cp, cx, cy, cw, Double(left), Double(adv))
+        ctx.restoreGState()
+        metrics += String(format: "%d,%d,%d,%d,%.1f,%.2f;", cp, cx, cy, cw, Double(left), Double(adv * k))
     }
+    blurRGBA(&buf, W, HT, kPageBlur)
     var out = buf
     for i in 0..<(W * HT) { let a = Int(buf[i * 4 + 3]); for c in 0..<3 { out[i * 4 + c] = a > 0 ? 255 : 0 } }
     return (Picture(x: 0, y: 0, w: W, h: HT, rgba: out, colour: false), metrics)

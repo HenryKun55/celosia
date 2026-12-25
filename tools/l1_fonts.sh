@@ -21,6 +21,7 @@ for l in SC JP KR; do
   get $C/$l/NotoSans$l-Medium.otf NotoSans$l-Medium.otf
 done
 get https://raw.githubusercontent.com/notofonts/latin-greek-cyrillic/main/OFL.txt OFL.txt
-# Round M2: the options pages' font (Tenor Sans, SIL OFL 1.1, google/fonts): wide and light like the game's own menu letters.
-get https://raw.githubusercontent.com/google/fonts/main/ofl/tenorsans/TenorSans-Regular.ttf TenorSans-Regular.ttf
-get https://raw.githubusercontent.com/google/fonts/main/ofl/tenorsans/OFL.txt OFL-TenorSans.txt
+# Round M2: the options pages' font (Source Sans 3, SIL OFL 1.1, adobe-fonts): the game's own menu letters are a Myriad-like
+# humanist sans (tools/m2kit/fonttex.sh compares them).
+get https://raw.githubusercontent.com/adobe-fonts/source-sans/release/TTF/SourceSans3-Regular.ttf SourceSans3-Regular.ttf
+get https://raw.githubusercontent.com/adobe-fonts/source-sans/release/LICENSE.md OFL-SourceSans3.txt
