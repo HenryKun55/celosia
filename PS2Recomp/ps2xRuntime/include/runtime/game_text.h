@@ -29,9 +29,26 @@ namespace game_text
     // +1 at each language change (pictures made from menuPicture are stale then).
     int menuGeneration();
 
+    // Round M2: the options pages' pictures: "pg:<English>" ("page: <English> = <text>" lines) of the chosen language,
+    // else English's (lang/en.bin); RGBA8, white letters (coloured button icons). "@name": the language's own name.
+    bool pagePicture(const std::string &key, int &width, int &height, std::vector<uint8_t> &rgba);
+    // The page font's Latin-1 glyphs (lang/en.bin): one picture (rows of cells; `height`: a cell's), its ascent, each
+    // glyph's cell and pen advance.
+    struct PageGlyph
+    {
+        int cp = 0, x = 0, y = 0, w = 0;
+        float left = 0.0f, advance = 0.0f;
+    };
+    bool pageFont(int &width, int &height, std::vector<uint8_t> &rgba, float &ascent, std::vector<PageGlyph> &glyphs);
+
     // A texture just decoded to RGBA8 (PS2 alpha, 0x80 opaque, level 0 first): when its raw pixels are one of the
     // text textures and a translation is chosen, its pieces are redrawn in place. palette: its 16 / 256 entries
     // (a caption's fade is its palette's alpha). Any thread.
     void apply(const uint8_t *raw, size_t rawBytes, uint32_t psm, uint32_t width, uint32_t height, const uint32_t *palette,
                uint8_t *rgba);
+    // Round M2: the raw pixels are one of the text textures (in any language): the texture is redone at a language change.
+    bool isText(const uint8_t *raw, size_t rawBytes, uint32_t psm, uint32_t width, uint32_t height);
+    // +1 at each change of what apply() draws (the language setting, the subtitle options), read once a frame: the text
+    // textures already unpacked are unpacked again then (sotc_native.cpp), so the whole game changes language at once.
+    int textGeneration();
 }

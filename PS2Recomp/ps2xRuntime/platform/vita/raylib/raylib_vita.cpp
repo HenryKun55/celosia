@@ -774,6 +774,7 @@ namespace
     // Controls: ports 0 (Vita / PS TV virtual) and 1 (PS TV first DS3/DS4) merged.
     SceCtrlData g_pad{};
     bool g_rearLeft = false, g_rearRight = false;
+    std::atomic<bool> g_rearTriggers{true}; // round M2: the Controls page's "Rear touchpad as L2 / R2"
 
     // Audio: one port of the system's sound output, fed by a thread of its own (round SZ2: in place of SDL2, the
     // way SDL2 2.32.8's Vita driver drove it: the main port at 48 kHz, stereo s16, the buffer's frames a multiple of
@@ -1686,6 +1687,8 @@ bool IsKeyDown(int) { return false; }
 bool IsKeyPressed(int) { return false; }
 bool IsGamepadAvailable(int gamepad) { return gamepad == 0; }
 
+void SetRearTouchTriggers(bool on) { g_rearTriggers.store(on, std::memory_order_relaxed); } // (round M2)
+
 bool IsGamepadButtonDown(int gamepad, int button)
 {
     if (gamepad != 0)
@@ -1703,8 +1706,8 @@ bool IsGamepadButtonDown(int gamepad, int button)
     case GAMEPAD_BUTTON_RIGHT_FACE_LEFT: return b & SCE_CTRL_SQUARE;
     case GAMEPAD_BUTTON_LEFT_TRIGGER_1: return b & SCE_CTRL_L1;
     case GAMEPAD_BUTTON_RIGHT_TRIGGER_1: return b & SCE_CTRL_R1;
-    case GAMEPAD_BUTTON_LEFT_TRIGGER_2: return (b & SCE_CTRL_L2) || g_rearLeft;
-    case GAMEPAD_BUTTON_RIGHT_TRIGGER_2: return (b & SCE_CTRL_R2) || g_rearRight;
+    case GAMEPAD_BUTTON_LEFT_TRIGGER_2: return (b & SCE_CTRL_L2) || (g_rearLeft && g_rearTriggers.load(std::memory_order_relaxed));
+    case GAMEPAD_BUTTON_RIGHT_TRIGGER_2: return (b & SCE_CTRL_R2) || (g_rearRight && g_rearTriggers.load(std::memory_order_relaxed));
     case GAMEPAD_BUTTON_MIDDLE_LEFT: return b & SCE_CTRL_SELECT;
     case GAMEPAD_BUTTON_MIDDLE_RIGHT: return b & SCE_CTRL_START;
     case GAMEPAD_BUTTON_LEFT_THUMB: return b & SCE_CTRL_L3;

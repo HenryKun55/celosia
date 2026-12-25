@@ -190,6 +190,8 @@ bool IsKeyDown(int key);
 bool IsKeyPressed(int key);
 bool IsGamepadAvailable(int gamepad);
 bool IsGamepadButtonDown(int gamepad, int button);
+// Round M2 (Vita only): the rear touchpad's halves as L2 / R2 (on by default).
+void SetRearTouchTriggers(bool on);
 float GetGamepadAxisMovement(int gamepad, int axis);
 
 // Audio (streams with a callback; one-shot sounds are not used on Vita)

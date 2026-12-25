@@ -4,6 +4,7 @@
 #include "runtime/ps2_diag.h"
 #include "runtime/native_recorder.h"
 #include "runtime/native_tuning.h"
+#include "runtime/options_pages.h"
 #include "runtime/port_version.h"
 
 #include "raylib.h"
@@ -535,6 +536,17 @@ namespace
         std::fprintf(f, "exact_alpha=%d\nshow_fps=%d\nscreen=%d\nvolume=%d\nlanguage=%d\n", g_settings.exactAlpha ? 1 : 0,
                      g_settings.showFps ? 1 : 0, g_settings.screenMode.load(), g_settings.volume.load(), g_settings.language.load());
         std::fprintf(f, "update_check=%d\n", g_settings.updateCheck ? 1 : 0); // round UP1
+        {
+            // Round M2: the Controls page's controller options and the subtitles (their defaults are the behaviour before M2)
+            const pad_options::PadOptions &p = g_settings.pad;
+            std::fprintf(f, "pad_dead_l=%d\npad_dead_r=%d\npad_outer_l=%d\npad_outer_r=%d\npad_anti_l=%d\npad_anti_r=%d\npad_curve_l=%d\npad_curve_r=%d\n",
+                         p.left.dead, p.right.dead, p.left.outer, p.right.outer, p.left.anti, p.right.anti, p.left.curve, p.right.curve);
+            std::fprintf(f, "cam_sens_x=%d\ncam_sens_y=%d\npad_swap_xo=%d\npad_swap_sticks=%d\npad_rear_touch=%d\n", p.camX, p.camY,
+                         p.swapCrossCircle ? 1 : 0, p.swapSticks ? 1 : 0, p.rearTouch ? 1 : 0);
+            for (int i = 0; i < pad_options::kMapped; ++i)
+                std::fprintf(f, "pad_map_%d=%d\n", i, p.map[i]);
+            std::fprintf(f, "subtitles=%d\nsubtitle_back=%d\n", g_settings.subtitles ? 1 : 0, g_settings.subtitleBack ? 1 : 0);
+        }
         if (!g_cpu500FromEnv || g_cpu500Changed) // round A3
             std::fprintf(f, "cpu500=%d\n", g_settings.cpu500 ? 1 : 0);
         else if (const KeptValue *file = findKept(g_fileValues, "cpu500"))
@@ -825,6 +837,29 @@ namespace
 Settings &settings() { return g_settings; }
 void saveSettings() { save(); }
 
+// Round M2: the options pages change the port's items with this menu's own code.
+void changeItem(PortItem item, int dir)
+{
+    static const ItemId ids[] = {kExactAlpha, kShowFps, kScreen, kVolume, kLanguage, kCpu500, kUpdateCheck, kUpdate};
+    change(ids[std::clamp(static_cast<int>(item), 0, 7)], dir);
+}
+bool cpu500Refused() { return g_settings.cpu500 && ps2x_cpu500_state() <= 0; }
+UpdateView updateView()
+{
+    UpdateView v;
+#if defined(__vita__)
+    v.state = static_cast<int>(VitaUpdate_State());
+    v.installable = VitaUpdate_CanInstall() != 0;
+    v.version = VitaUpdate_NewVersion();
+    v.armed = g_installArmed;
+    v.error = VitaUpdate_Error();
+    long long done = 0, total = 0;
+    VitaUpdate_Progress(&done, &total);
+    v.percent = total > 0 ? static_cast<int>(done * 100 / total) : 0;
+#endif
+    return v;
+}
+
 static void loadFile();
 
 void load()
@@ -926,6 +961,32 @@ static void loadFile()
         else if (!std::strcmp(key, "language")) g_settings.language = std::clamp(value, 0, 64); // (round L1: game_text checks the range)
         else if (!std::strcmp(key, "cpu500")) g_settings.cpu500 = value != 0;
         else if (!std::strcmp(key, "update_check")) g_settings.updateCheck = value != 0;
+        else if (!std::strncmp(key, "pad_", 4) || !std::strncmp(key, "cam_sens_", 9) || !std::strncmp(key, "subtitle", 8))
+        {
+            // Round M2: the Controls page and the subtitles
+            pad_options::PadOptions &p = g_settings.pad;
+            if (!std::strcmp(key, "pad_dead_l")) p.left.dead = std::clamp(value, 0, 50);
+            else if (!std::strcmp(key, "pad_dead_r")) p.right.dead = std::clamp(value, 0, 50);
+            else if (!std::strcmp(key, "pad_outer_l")) p.left.outer = std::clamp(value, 60, 100);
+            else if (!std::strcmp(key, "pad_outer_r")) p.right.outer = std::clamp(value, 60, 100);
+            else if (!std::strcmp(key, "pad_anti_l")) p.left.anti = std::clamp(value, 0, 40);
+            else if (!std::strcmp(key, "pad_anti_r")) p.right.anti = std::clamp(value, 0, 40);
+            else if (!std::strcmp(key, "pad_curve_l")) p.left.curve = std::clamp(value, 0, 2);
+            else if (!std::strcmp(key, "pad_curve_r")) p.right.curve = std::clamp(value, 0, 2);
+            else if (!std::strcmp(key, "cam_sens_x")) p.camX = std::clamp(value, 25, 200);
+            else if (!std::strcmp(key, "cam_sens_y")) p.camY = std::clamp(value, 25, 200);
+            else if (!std::strcmp(key, "pad_swap_xo")) p.swapCrossCircle = value != 0;
+            else if (!std::strcmp(key, "pad_swap_sticks")) p.swapSticks = value != 0;
+            else if (!std::strcmp(key, "pad_rear_touch")) p.rearTouch = value != 0;
+            else if (!std::strncmp(key, "pad_map_", 8))
+            {
+                const int i = std::atoi(key + 8);
+                if (i >= 0 && i < pad_options::kMapped)
+                    p.map[i] = std::clamp(value, 0, pad_options::kMapped - 1);
+            }
+            else if (!std::strcmp(key, "subtitles")) g_settings.subtitles = value != 0;
+            else if (!std::strcmp(key, "subtitle_back")) g_settings.subtitleBack = value != 0;
+        }
     }
     if (old) // (written as the file of this round on its next save)
         g_fileValues.erase(std::remove_if(g_fileValues.begin(), g_fileValues.end(), [](const KeptValue &k) { return k.key == "dbg_subsys_prof"; }),
@@ -1010,12 +1071,12 @@ namespace
         if (!told && VitaUpdate_State() == VU_AVAILABLE)
         {
             told = true;
-            notice(((portuguese() ? "Versão " : "Version ") + std::string(VitaUpdate_NewVersion()) +
-                    (portuguese() ? " disponível: Opções > Ajustes do port, aba Sistema" : " is available: Options > Port settings, System tab"))
-                       .c_str(),
-                   12.0);
+            // (round M2: the Update row is on the game's Options screen, its Game category; M1's line with SOTC_M2=0)
+            const char *where = options_pages::enabled() ? (portuguese() ? " disponível: Opções > Jogo > Atualização" : " is available: Options > Game > Update")
+                                                         : (portuguese() ? " disponível: Opções > Ajustes do port, aba Sistema" : " is available: Options > Port settings, System tab");
+            notice(((portuguese() ? "Versão " : "Version ") + std::string(VitaUpdate_NewVersion()) + where).c_str(), 12.0);
         }
-        if (!g_open)
+        if (!g_open && !options_pages::shown()) // (round M2: the Game page's Update row arms it too)
             g_installArmed = false;
 #endif
     }
@@ -1281,8 +1342,10 @@ void draw(int screenWidth, int screenHeight)
 {
     if (!g_open)
     {
-        if (gameOptionsShown())
+        if (gameOptionsShown()) // (round M1; only with SOTC_M2=0: the game tells the port nothing else then)
             drawGameOptionsLine(screenWidth, screenHeight);
+        if (options_pages::shown()) // round M2: the port's options pages over the game's Options screen
+            options_pages::draw(screenWidth, screenHeight);
         return;
     }
     const native_renderer::AbUserView player; // round GP2 (see update)

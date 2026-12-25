@@ -38,7 +38,7 @@ namespace game_text
         struct Region
         {
             std::string id;
-            bool box = false;
+            bool box = false, cap = false; // (round M2: cap, a subtitle slot)
             int x = 0, y = 0, w = 0, h = 0, bx = 0, by = 0, bw = 0, bh = 0;
         };
         struct TextTexture
@@ -152,6 +152,7 @@ namespace game_text
                     continue;
                 r.id = id;
                 r.box = !std::strcmp(kind, "box");
+                r.cap = !std::strcmp(kind, "cap");
                 for (TextTexture *t : current)
                     t->regions.push_back(r);
             }
@@ -389,6 +390,85 @@ namespace game_text
         return true;
     }
 
+    namespace
+    {
+        // Round M2: lang/en.bin (the options pages' English pictures and their font), read once (under g_lock).
+        Language g_english;
+        bool g_englishRead = false;
+        const Language &english()
+        {
+            if (!g_englishRead)
+            {
+                g_englishRead = true;
+                if (!readLanguage("en", g_english, false))
+                    std::fprintf(stderr, "[m2] lang/en.bin missing: the options pages have no pictures\n");
+            }
+            return g_english;
+        }
+        bool toRgba(const Language &l, const Piece &p, int &width, int &height, std::vector<uint8_t> &rgba)
+        {
+            std::vector<uint8_t> pixels;
+            if (!inflatePiece(l, p, pixels))
+                return false;
+            width = p.w, height = p.h;
+            if (p.format == 2)
+            {
+                rgba = std::move(pixels);
+                return true;
+            }
+            rgba.resize(pixels.size() * 4u);
+            for (size_t i = 0; i < pixels.size(); ++i)
+            {
+                rgba[i * 4u] = rgba[i * 4u + 1] = rgba[i * 4u + 2] = 255;
+                rgba[i * 4u + 3] = p.format == 3 ? pixels[i] : static_cast<uint8_t>((pixels[i] & 15u) * 17u);
+            }
+            return true;
+        }
+    }
+
+    bool pagePicture(const std::string &key, int &width, int &height, std::vector<uint8_t> &rgba)
+    {
+        std::lock_guard<std::mutex> lock(g_lock);
+        const std::string id = "pg:" + key;
+        if (!off())
+        {
+            choose();
+            const auto it = g_language.pieces.find(id);
+            if (it != g_language.pieces.end())
+                return toRgba(g_language, it->second, width, height, rgba);
+        }
+        const Language &en = english();
+        const auto it = en.pieces.find(id);
+        return it != en.pieces.end() && toRgba(en, it->second, width, height, rgba);
+    }
+
+    bool pageFont(int &width, int &height, std::vector<uint8_t> &rgba, float &ascent, std::vector<PageGlyph> &glyphs)
+    {
+        std::lock_guard<std::mutex> lock(g_lock);
+        const Language &en = english();
+        const auto it = en.pieces.find("pgfont");
+        const auto metrics = en.menu.find("@pgfont");
+        if (it == en.pieces.end() || metrics == en.menu.end() || !toRgba(en, it->second, width, height, rgba))
+            return false;
+        glyphs.clear();
+        const std::string &m = metrics->second; // "ascent,height;" then "cp,x,y,w,left,advance;" a glyph (rows of cells)
+        size_t at = m.find(';');
+        int h = 0;
+        if (at == std::string::npos || std::sscanf(m.c_str(), "%f,%d", &ascent, &h) != 2)
+            return false;
+        height = h; // (a cell's height; the picture has rows of them)
+        while (++at < m.size())
+        {
+            PageGlyph g;
+            if (std::sscanf(m.c_str() + at, "%d,%d,%d,%d,%f,%f", &g.cp, &g.x, &g.y, &g.w, &g.left, &g.advance) == 6)
+                glyphs.push_back(g);
+            at = m.find(';', at);
+            if (at == std::string::npos)
+                break;
+        }
+        return !glyphs.empty();
+    }
+
     int settingCount()
     {
         std::lock_guard<std::mutex> lock(g_lock);
@@ -428,8 +508,13 @@ namespace game_text
             return;
         std::lock_guard<std::mutex> lock(g_lock);
         choose();
-        if (g_language.code.empty())
+        // Round M2: the Accessibility page's subtitles (off, or on a dark band): English's captions too. At their defaults
+        // (on, no band) English returns here as before.
+        const bool subsOff = !hostmenu::settings().subtitles.load(std::memory_order_relaxed);
+        const bool subsBack = !subsOff && hostmenu::settings().subtitleBack.load(std::memory_order_relaxed);
+        if (g_language.code.empty() && !subsOff && !subsBack)
             return;
+        readRegions();
         if (std::find(g_sizes.begin(), g_sizes.end(), std::make_pair(width, height)) == g_sizes.end())
             return;
         const auto found = g_textures.find(fnvWords(raw, rawBytes));
@@ -442,11 +527,11 @@ namespace game_text
         const uint32_t fade = std::min<uint32_t>(topAlpha, 0x80u); // 0..128
         const int W = static_cast<int>(width), H = static_cast<int>(height);
         std::vector<uint8_t> pixels;
-        for (const Region &r : found->second.regions)
+        auto translate = [&](const Region &r)
         {
             const auto piece = g_language.pieces.find(r.id);
             if (piece == g_language.pieces.end())
-                continue;
+                return;
             if (r.box)
             {
                 // The box stays; its inside takes the box's own colour (the English words go).
@@ -464,12 +549,12 @@ namespace game_text
                                     static_cast<size_t>(std::min(r.w, W - std::max(0, r.x))) * 4u);
             const Piece &p = piece->second;
             if (!p.w || !p.h)
-                continue; // "-": the piece left empty
+                return; // "-": the piece left empty
             const size_t n = static_cast<size_t>(p.w) * p.h * (p.format == 2 ? 4u : 1u);
             pixels.resize(n);
             z_stream z{};
             if (inflateInit2(&z, -15) != Z_OK)
-                continue;
+                return;
             z.next_in = const_cast<Bytef *>(g_language.packed.data() + p.at);
             z.avail_in = static_cast<uInt>(p.bytes);
             z.next_out = pixels.data();
@@ -477,7 +562,7 @@ namespace game_text
             const int rc = inflate(&z, Z_FINISH);
             inflateEnd(&z);
             if (rc != Z_STREAM_END)
-                continue;
+                return;
             for (int yy = 0; yy < p.h; ++yy)
             {
                 const int Y = r.y + p.y + yy;
@@ -509,6 +594,77 @@ namespace game_text
                     d[3] = static_cast<uint8_t>(std::min<uint32_t>(0x80u, a128 + d[3] * (255u - a) / 255u));
                 }
             }
+        };
+        // Round M2: a dark band behind a caption's letters (their box, a little wider), at the caption's own fade.
+        auto band = [&](const Region &r)
+        {
+            int x0 = W, y0 = H, x1 = -1, y1 = -1;
+            for (int y = std::max(0, r.y); y < std::min(H, r.y + r.h); ++y)
+                for (int x = std::max(0, r.x); x < std::min(W, r.x + r.w); ++x)
+                    if (rgba[(static_cast<size_t>(y) * W + x) * 4u + 3] > 8)
+                        x0 = std::min(x0, x), x1 = std::max(x1, x), y0 = std::min(y0, y), y1 = std::max(y1, y);
+            if (x1 < 0)
+                return;
+            x0 = std::max(std::max(0, r.x), x0 - 10), x1 = std::min(std::min(W, r.x + r.w) - 1, x1 + 10);
+            y0 = std::max(std::max(0, r.y), y0 - 4), y1 = std::min(std::min(H, r.y + r.h) - 1, y1 + 4);
+            const uint32_t back = 0x58u * fade / 0x80u; // (of 0x80)
+            for (int y = y0; y <= y1; ++y)
+                for (int x = x0; x <= x1; ++x)
+                {
+                    uint8_t *d = rgba + (static_cast<size_t>(y) * W + x) * 4u;
+                    const uint32_t a = d[3], out = a + back * (0x80u - a) / 0x80u;
+                    if (!out)
+                        continue;
+                    for (int k = 0; k < 3; ++k)
+                        d[k] = static_cast<uint8_t>(d[k] * a / out);
+                    d[3] = static_cast<uint8_t>(std::min<uint32_t>(0x80u, out));
+                }
+        };
+        for (const Region &r : found->second.regions)
+        {
+            if (r.cap && subsOff)
+            {
+                for (int y = std::max(0, r.y); y < std::min(H, r.y + r.h); ++y)
+                    if (r.x < W && r.w > 0)
+                        std::memset(rgba + (static_cast<size_t>(y) * W + std::max(0, r.x)) * 4u, 0,
+                                    static_cast<size_t>(std::min(r.w, W - std::max(0, r.x))) * 4u);
+                continue;
+            }
+            if (!g_language.code.empty())
+                translate(r);
+            if (r.cap && subsBack)
+                band(r);
         }
+    }
+
+    // Round M2 (the language change at once): the texture is one of the text textures (whatever the language; lang/regions.txt).
+    bool isText(const uint8_t *raw, size_t rawBytes, uint32_t psm, uint32_t width, uint32_t height)
+    {
+        if (psm != 0x14u || off() || !raw)
+            return false;
+        std::lock_guard<std::mutex> lock(g_lock);
+        readRegions();
+        if (std::find(g_sizes.begin(), g_sizes.end(), std::make_pair(width, height)) == g_sizes.end())
+            return false;
+        const auto found = g_textures.find(fnvWords(raw, rawBytes));
+        return found != g_textures.end() && found->second.width == width && found->second.height == height;
+    }
+
+    // +1 at each change of what apply() draws: the language (loaded here) or the subtitle options.
+    int textGeneration()
+    {
+        if (off())
+            return 0;
+        std::lock_guard<std::mutex> lock(g_lock);
+        choose();
+        static bool subsOff = false, subsBack = false;
+        const bool o = !hostmenu::settings().subtitles.load(std::memory_order_relaxed);
+        const bool b = hostmenu::settings().subtitleBack.load(std::memory_order_relaxed);
+        if (o != subsOff || b != subsBack)
+        {
+            subsOff = o, subsBack = b;
+            ++g_generation;
+        }
+        return g_generation;
     }
 }

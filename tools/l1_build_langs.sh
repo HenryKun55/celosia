@@ -11,15 +11,17 @@ OUT=${OUT:-$L}
 FONTS=${FONTS:-$WT/build/lang-fonts}
 BIN=${BIN:-$WT/build/l1_render}
 mkdir -p "$OUT" "$(dirname "$BIN")"
-[ -s "$FONTS/OFL.txt" ] || bash $WT/tools/l1_fonts.sh "$FONTS" > /dev/null
+{ [ -s "$FONTS/OFL.txt" ] && [ -s "$FONTS/SourceSans3-Regular.ttf" ]; } || bash $WT/tools/l1_fonts.sh "$FONTS" > /dev/null
 [ "$BIN" -nt $WT/tools/l1_render.swift ] || swiftc -O -o "$BIN" $WT/tools/l1_render.swift
 codes=("$@")
-[ ${#codes[@]} -gt 0 ] || for f in $L/*.txt; do c=$(basename $f .txt); [ $c = en ] || [ $c = regions ] || [ $c = OFL ] || codes+=($c); done
+# (round M2: en too, PAGE_ONLY: lang/en.bin carries only the options pages' English pictures and their font)
+[ ${#codes[@]} -gt 0 ] || for f in $L/*.txt; do c=$(basename $f .txt); [ $c = regions ] || [ $c = OFL ] || codes+=($c); done
 for c in "${codes[@]}"; do
     P=""
     [ -z "$PREVIEW" ] || { mkdir -p "$PREVIEW/$c"; P="$PREVIEW/$c"; }
     if [ -z "$P" ] && [ "$OUT/$c.bin" -nt $L/$c.txt ] && [ "$OUT/$c.bin" -nt $L/regions.txt ] && [ "$OUT/$c.bin" -nt "$BIN" ] && [ "$OUT/$c.bin" -nt $L/en.txt ]; then
         continue
     fi
-    "$BIN" $L/regions.txt "$FONTS" $L/$c.txt "$OUT/$c.bin" $P
+    PO=0; [ $c = en ] && PO=1
+    PAGE_ONLY=$PO "$BIN" $L/regions.txt "$FONTS" $L/$c.txt "$OUT/$c.bin" $P
 done

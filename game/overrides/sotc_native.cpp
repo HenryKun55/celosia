@@ -1244,6 +1244,7 @@ namespace sotc_native
             TexSource src;
             std::vector<uint8_t> rgba;
             uint32_t decoded = 0, width = 0, height = 0;
+            bool text = false; // round M2: one of the text textures (game_text::isText): its raw pixels kept in src for a language change
             // Round GP1: level 0's alpha by cells (see alphaGrid), made with the unpacking.
             std::shared_ptr<const struct Gp1Grid> grid;
         };
@@ -1292,6 +1293,8 @@ namespace sotc_native
                 });
                 if (there && !decodeTexture(t.src, t.rgba, t.decoded))
                     t.decoded = 0;
+                if (t.decoded)
+                    t.text = game_text::isText(t.src.pixels.data(), t.src.pixels.size(), t.src.psm, t.src.width, t.src.height);
                 if (t.decoded && t.rgba.size() >= static_cast<size_t>(t.src.width) * t.src.height * 4u)
                 {
                     std::shared_ptr<const Gp1Grid> grid = gp1MakeGrid(t.rgba.data(), t.src.width, t.src.height); // (round GP1)
@@ -1304,7 +1307,8 @@ namespace sotc_native
                 t.decoded = 0; // no room: asked for again
             }
             asset_reads::done(t.place);
-            std::vector<uint8_t>().swap(t.src.pixels);
+            if (!t.text)
+                std::vector<uint8_t>().swap(t.src.pixels);
             t.state.store(2, std::memory_order_release);
             return true;
         }
@@ -1510,6 +1514,46 @@ namespace sotc_native
     {
         uint64_t checked = 0, bytes = 0, live = 0, made = 0, frame = 0;
     } g_livePaletteStats;
+
+    // Round M2 (docs/m2.md): a language change (or a subtitle option) applies to every text at once. Once a frame
+    // game_text::textGeneration() is read; when it moved, every resident text texture is unpacked again from its kept raw
+    // pixels (the new language's pieces drawn in) and handed to the renderer under its own key (the renderer replaces the
+    // picture in place: the draws keep drawing the old one until the new one is up), and the live palettes' unpackings (the
+    // captions' fades) are forgotten, so their next draw unpacks them in the new language. Textures unpacked later take the
+    // new language by themselves (apply reads the setting).
+    void textLanguageFrame()
+    {
+        static int seen = -1;
+        const int g = game_text::textGeneration();
+        if (seen < 0 || g == seen)
+        {
+            seen = g;
+            return;
+        }
+        seen = g;
+        std::vector<std::shared_ptr<textures::Tex>> redo;
+        {
+            std::lock_guard<std::mutex> lock(textures::g_lock);
+            for (const textures::Slot &sl : textures::g_slots)
+                if (sl.tex && sl.tex->text && sl.tex->handedOver && sl.tex->state.load(std::memory_order_acquire) == 2 && !sl.tex->src.pixels.empty())
+                    redo.push_back(sl.tex);
+        }
+        uint32_t made = 0;
+        for (const std::shared_ptr<textures::Tex> &t : redo)
+        {
+            std::vector<uint8_t> rgba;
+            uint32_t decoded = 0;
+            if (!decodeTexture(t->src, rgba, decoded) || !decoded)
+                continue;
+            native_renderer::keepTexture(t->key, t->width, t->height, std::move(rgba), decoded);
+            ++made;
+        }
+        {
+            std::lock_guard<std::mutex> lock(g_livePaletteLock);
+            g_livePalettes.clear();
+        }
+        std::fprintf(stderr, "[m2] game text: language / subtitles changed (generation %d): %u text textures unpacked again\n", g, made);
+    }
     uint64_t livePalette(uint32_t header, uint64_t key)
     {
         static const bool on = !(std::getenv("SOTC_SG1") && std::atoi(std::getenv("SOTC_SG1")) == 0); // (release builds too)
@@ -7001,6 +7045,7 @@ namespace sotc_native
             g_frame = frame;
             world_shapes::frame(frame); // round WV1
             textures::frame();
+            textLanguageFrame(); // round M2
             ps2_hang::mark(ps2_hang::kGame, "a frame under way (the game's code, the hooks)"); // round HW1
             ps2_hang::test(ps2_hang::kGame);
             if (__builtin_expect(ps2_resume::testArmed(), 0)) // round V2: SOTC_TEST_SUSPEND
