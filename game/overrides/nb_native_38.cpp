@@ -7560,6 +7560,7 @@ L_13a94d4:;
     return x8;
 }
 
+void m3NoteAiming(); // (round M3, m3_play.cpp)
 // doit_nico_sight_on (0x13a9508)
 void doit_nico_sight_on(gptr<S7867> p1, float x1, float x2, float x3, uint32_t sp)
 {
@@ -7568,6 +7569,7 @@ void doit_nico_sight_on(gptr<S7867> p1, float x1, float x2, float x3, uint32_t s
     const int32_t n1 = is_doing_nico_sight_on(p1);
     if (n1 != 1)
         return;
+    m3NoteAiming(); // (round M3, a hand edit: the player aims this frame, for the gyro's "While aiming"; docs/m3.md)
     tick(8);
     gamecore_sub_013A9710(p1, x2, x3, fr);
     tick(8);

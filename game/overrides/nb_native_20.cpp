@@ -1783,6 +1783,7 @@ L_110f9a8:;
     return n2;
 }
 
+void m3NoteMenuPad(); // (round M3, m3_play.cpp)
 // manager_sub_0110F9D0 (0x110f9d0)
 int32_t manager_sub_0110F9D0(gptr<S4889> p1, uint32_t n1, int32_t n2, int32_t n3, int32_t n4, float x1, float x2, float x3, float x4, float x5, float x6, float x7, float x8, float x9, uint32_t sp, float &r_f0)
 {
@@ -1804,6 +1805,7 @@ int32_t manager_sub_0110F9D0(gptr<S4889> p1, uint32_t n1, int32_t n2, int32_t n3
             n4 = 18415616;
             goto L_110fd08;
         }
+        m3NoteMenuPad(); // (round M3, a hand edit: a game menu takes the buttons this frame; docs/m3.md)
         p3 = g::i32_0118cd88;
         n6 = g::i32_0118d688;
         if ((n6 & 1 << (at<int8_t>(p3) & 0x1fu)) == 0)

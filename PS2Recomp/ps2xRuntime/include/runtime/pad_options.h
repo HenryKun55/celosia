@@ -21,7 +21,9 @@ namespace pad_options
         kLinear = 0,      // the dead zone rescaled to the full range (before M2)
         kSmooth = 1,      // m^1.5: finer near the centre
         kExponential = 2, // m^2
+        kClassic = 3,     // round M3 (the-punisher's): 0.35 m + 0.65 m^2, a gentle start, then quick
     };
+    constexpr int kCurves = 4;
 
     struct Stick
     {
@@ -29,6 +31,85 @@ namespace pad_options
         int outer = 100; // outer zone: this much travel reads as full (60 .. 100)
         int anti = 0;    // anti dead zone: the smallest output past the dead zone, % (0 .. 40)
         int curve = kLinear;
+    };
+
+    // ---- Round M3 (docs/m3.md): the Vita's controls, the game's actions, the bindings (the CONTROL MAPPING page) ----
+    // A control: a button, a d-pad direction, a quarter of the rear touchpad or a top corner of the front screen (L2 / R2 /
+    // L3 / R3: a PS TV's or a Mac's controller). 0 = none.
+    enum Control
+    {
+        kCtlNone = 0,
+        kCtlCross, kCtlCircle, kCtlSquare, kCtlTriangle, kCtlL1, kCtlR1, kCtlL2, kCtlR2, kCtlL3, kCtlR3,
+        kCtlUp, kCtlDown, kCtlLeft, kCtlRight, kCtlStart, kCtlSelect,
+        kCtlRearUL, kCtlRearUR, kCtlRearLL, kCtlRearLR, kCtlFrontTL, kCtlFrontTR,
+        kControls
+    };
+    // Each control's own PS2 pad mask (the touch zones have none).
+    constexpr uint16_t kControlMask[kControls] = {0, 0x4000u, 0x2000u, 0x8000u, 0x1000u, 0x0400u, 0x0800u, 0x0100u, 0x0200u, 0x0002u, 0x0004u,
+                                                  0x0010u, 0x0040u, 0x0080u, 0x0020u, 0x0008u, 0x0001u, 0, 0, 0, 0, 0, 0};
+    constexpr const char *kControlKey[kControls] = {"NONE", "CROSS", "CIRCLE", "SQUARE", "TRIANGLE", "L", "R", "L2", "R2", "L3", "R3",
+                                                    "UP", "DOWN", "LEFT", "RIGHT", "START", "SELECT",
+                                                    "REAR_UL", "REAR_UR", "REAR_LL", "REAR_LR", "FRONT_TL", "FRONT_TR"};
+    inline int controlOfMask(uint16_t mask)
+    {
+        for (int c = 1; c < kControls; ++c)
+            if (kControlMask[c] && kControlMask[c] == mask)
+                return c;
+        return kCtlNone;
+    }
+    // A combination's modifier: L, R or SELECT held with the control.
+    enum Modifier
+    {
+        kModNone = 0, kModL, kModR, kModSelect, kMods
+    };
+    constexpr int kModControl[kMods] = {kCtlNone, kCtlL1, kCtlR1, kCtlSelect};
+    inline int binding(int control, int mod) { return (control & 0xff) | (mod & 3) << 8; }
+    inline int bindingControl(int b) { return b & 0xff; }
+    inline int bindingMod(int b) { return b >> 8 & 3; }
+
+    // The game's player actions: its own Button Configuration's ten (their PS2 buttons at 0x1465964 + 4 i, read from guest
+    // RAM: play_state::gameButton) and the pause map (START, fixed).
+    struct Action
+    {
+        const char *key;     // settings.cfg bind_<key>
+        const char *english; // the page's label (a page picture's key)
+        int gameIndex;       // 0..9: the game's table entry, -1: fixed
+        uint16_t fixedMask;  // (gameIndex -1) its PS2 button
+    };
+    constexpr int kActions = 11;
+    inline const Action *actions()
+    {
+        static const Action a[kActions] = {
+            // (the game's table, as round M3's dump read it at the defaults: 0 left, 1 right, 2 Triangle, 3 Square, 4 Circle,
+            // 5 Cross, 6 R1, 7 L1, 8 R2, 9 L2)
+            {"jump", "Jump", 2, 0},
+            {"action", "Action", 4, 0},
+            {"horse", "Horse control", 5, 0},
+            {"attack", "Attack", 3, 0},
+            {"grab", "Grab", 6, 0},
+            {"view", "View colossus", 7, 0},
+            {"weapon_next", "Next weapon", 1, 0},
+            {"weapon_prev", "Previous weapon", 0, 0},
+            {"zoom", "Zoom", 8, 0},
+            {"look", "Look", 9, 0},
+            {"map", "Map / pause", -1, 0x0008u},
+        };
+        return a;
+    }
+
+    enum Preset
+    {
+        kPresetDefault = 0, // the game's buttons, the sticks as they are
+        kPresetSouthpaw,    // the sticks swapped, L and R swapped (View colossus on R, Grab on L)
+        kPresetCustom,
+        kPresets
+    };
+    enum GyroMode
+    {
+        kGyroOff = 0,
+        kGyroAlways,
+        kGyroAiming, // while the player aims (the bow, the sword raised: the game's sight-on)
+        kGyroModes
     };
 
     struct PadOptions
@@ -39,6 +120,15 @@ namespace pad_options
         bool swapSticks = false;
         bool rearTouch = true;      // the Vita's rear touchpad halves as L2 / R2
         int map[kMapped] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}; // target button i takes the press of source button map[i]
+        // Round M3 (in play only; the menus keep the game's buttons): each action's control (0: the control of its own PS2
+        // button, the game's), the front screen's corners as controls, the gyro.
+        int bindings[kActions] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+        bool frontTouch = true;
+        int gyroMode = kGyroOff;
+        int gyroSens = 100; // % (10 .. 400)
+        bool gyroInvX = false, gyroInvY = false;
+        bool gyroRecentre = true; // the first 0.12 s of each aim thrown away (the button's shake, the drift)
+        int gyroFloor = 3;        // a rate under this (x 0.01 rad/s) is noise
 
         bool identityMap() const
         {
@@ -67,6 +157,8 @@ namespace pad_options
             r = r * std::sqrt(r);
         else if (s.curve == kExponential)
             r = r * r;
+        else if (s.curve == kClassic)
+            r = 0.35f * r + 0.65f * r * r;
         if (s.anti > 0)
         {
             const float a = std::clamp(static_cast<float>(s.anti) / 100.0f, 0.0f, 0.9f);
@@ -107,5 +199,108 @@ namespace pad_options
                 out = static_cast<uint16_t>(out | kMasks[i]);
         }
         return out;
+    }
+
+    // ---- Round M3: the bindings (pure; tools/m3kit/padtest3.cpp checks them) ----
+    // The targets: each action's PS2 button now (the game's table, or the fixed one).
+    struct Targets
+    {
+        uint16_t mask[kActions] = {};
+    };
+    // An action's binding as it acts: its own, or the control of its PS2 button (the game's).
+    inline int effective(const PadOptions &o, const Targets &t, int a)
+    {
+        return o.bindings[a] ? o.bindings[a] : binding(controlOfMask(t.mask[a]), kModNone);
+    }
+    // The controls some action is bound to (bit c = control c), modifiers excluded.
+    inline uint32_t boundControls(const PadOptions &o, const Targets &t)
+    {
+        uint32_t used = 0;
+        for (int a = 0; a < kActions; ++a)
+            if (t.mask[a])
+                used |= 1u << bindingControl(effective(o, t, a));
+        return used & ~1u;
+    }
+    // The PS2 buttons the game reads in play from the controls held (bit c = control c): an action whose binding is held
+    // presses its PS2 button (a combination's control does the combination's action, not its own, while its modifier is
+    // held; the modifier still does its own); a control no action is bound to, whose own PS2 button is no action's, passes as
+    // itself. At the defaults (every binding the game's) this is the controls' own buttons, bit for bit.
+    inline uint16_t actionButtons(const PadOptions &o, const Targets &t, uint32_t controls)
+    {
+        auto down = [controls](int c) { return c > 0 && c < kControls && (controls >> c & 1u) != 0; };
+        uint16_t out = 0, claimed = 0;
+        uint32_t used = 0, comboHeld = 0;
+        for (int a = 0; a < kActions; ++a)
+        {
+            if (!t.mask[a])
+                continue;
+            claimed = static_cast<uint16_t>(claimed | t.mask[a]);
+            const int b = effective(o, t, a);
+            used |= 1u << bindingControl(b);
+            if (bindingMod(b) && down(kModControl[bindingMod(b)]) && down(bindingControl(b)))
+                comboHeld |= 1u << bindingControl(b);
+        }
+        for (int a = 0; a < kActions; ++a)
+        {
+            if (!t.mask[a])
+                continue;
+            const int b = effective(o, t, a), c = bindingControl(b), m = bindingMod(b);
+            const bool on = m ? down(c) && down(kModControl[m]) : down(c) && !(comboHeld >> c & 1u);
+            if (on)
+                out = static_cast<uint16_t>(out | t.mask[a]);
+        }
+        for (int c = 1; c < kControls; ++c)
+            if (kControlMask[c] && down(c) && !(used >> c & 1u) && !(kControlMask[c] & claimed))
+                out = static_cast<uint16_t>(out | kControlMask[c]);
+        return out;
+    }
+    // Binds action a to b; an action that had b gets a's old one (a swap). A binding equal to the game's becomes 0 again.
+    inline void bind(PadOptions &o, const Targets &t, int a, int b)
+    {
+        const int old = effective(o, t, a);
+        for (int k = 0; k < kActions; ++k)
+            if (k != a && effective(o, t, k) == b)
+                o.bindings[k] = old;
+        o.bindings[a] = b;
+        for (int k = 0; k < kActions; ++k)
+            if (o.bindings[k] == binding(controlOfMask(t.mask[k]), kModNone))
+                o.bindings[k] = 0;
+    }
+    inline int presetOf(const PadOptions &o, const Targets &t)
+    {
+        bool plain = true;
+        for (int a = 0; a < kActions; ++a)
+            plain = plain && o.bindings[a] == 0;
+        if (plain && !o.swapSticks)
+            return kPresetDefault;
+        PadOptions south{};
+        south.swapSticks = true;
+        bind(south, t, 5, binding(kCtlR1, kModNone)); // View colossus on R (Grab, there before, on L)
+        bool same = o.swapSticks;
+        for (int a = 0; a < kActions && same; ++a)
+            same = effective(o, t, a) == effective(south, t, a);
+        return same ? kPresetSouthpaw : kPresetCustom;
+    }
+    inline void applyPreset(PadOptions &o, const Targets &t, int preset)
+    {
+        for (int a = 0; a < kActions; ++a)
+            o.bindings[a] = 0;
+        o.swapSticks = preset == kPresetSouthpaw;
+        if (preset == kPresetSouthpaw)
+            bind(o, t, 5, binding(kCtlR1, kModNone));
+    }
+
+    // The gyro's turn as right-stick deflection (-1..1 each axis): rate (rad/s; yaw: the console turned to the right,
+    // pitch: its top tilted up) x sensitivity; 100 % = the whole stick at 2 rad/s (about a third of a turn a second).
+    inline void gyroStick(const PadOptions &o, float yaw, float pitch, float &x, float &y)
+    {
+        const float floor = static_cast<float>(o.gyroFloor) * 0.01f;
+        if (yaw > -floor && yaw < floor)
+            yaw = 0.0f;
+        if (pitch > -floor && pitch < floor)
+            pitch = 0.0f;
+        const float k = static_cast<float>(o.gyroSens) / 100.0f / 2.0f;
+        x = std::clamp(yaw * k * (o.gyroInvX ? -1.0f : 1.0f), -1.0f, 1.0f);
+        y = std::clamp(-pitch * k * (o.gyroInvY ? -1.0f : 1.0f), -1.0f, 1.0f); // (the stick's y grows downwards: the top up looks up)
     }
 }
