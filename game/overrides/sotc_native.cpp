@@ -32,6 +32,7 @@
 #include "runtime/native_recorder.h"
 #include "runtime/host_menu.h"
 #include "runtime/native_renderer.h"
+#include "runtime/texture_pack.h"
 #include "runtime/ps2_diag.h"
 #include "runtime/gs/gs_frontend.h"
 #include "runtime/gs/ps2_gs_psmct32.h"
@@ -1241,6 +1242,7 @@ namespace sotc_native
             TexSource src;
             std::vector<uint8_t> rgba;
             uint32_t decoded = 0, width = 0, height = 0;
+            uint32_t shownWidth = 0, shownHeight = 0; // rgba's level 0: width x height, or a texture pack's picture (2x, 4x, 8x)
             // Round GP1: level 0's alpha by cells (see alphaGrid), made with the unpacking.
             std::shared_ptr<const struct Gp1Grid> grid;
         };
@@ -1274,6 +1276,7 @@ namespace sotc_native
             if (!t.state.compare_exchange_strong(queued, 1, std::memory_order_acq_rel))
                 return false;
             t.decoded = 0;
+            t.shownWidth = t.width, t.shownHeight = t.height;
             try
             {
                 t.src.pixels.resize(t.src.reach);
@@ -1291,7 +1294,13 @@ namespace sotc_native
                     t.decoded = 0;
                 if (t.decoded && t.rgba.size() >= static_cast<size_t>(t.src.width) * t.src.height * 4u)
                 {
-                    std::shared_ptr<const Gp1Grid> grid = gp1MakeGrid(t.rgba.data(), t.src.width, t.src.height); // (round GP1)
+                    // A texture pack's picture over it (worklist #21): here, on the build thread, with the file's palette (a live
+                    // palette's unpackings, livePalette, are the game's own picture always). The alpha cells are the shown picture's.
+                    std::shared_ptr<const Gp1Grid> grid;
+                    if (texture_pack::active() && texture_pack::apply(t.rgba, t.shownWidth, t.shownHeight, t.decoded))
+                        grid = gp1MakeGrid(texture_pack::greatestAlpha(t.rgba.data(), t.shownWidth, t.shownHeight, t.src.width, t.src.height).data(), t.src.width, t.src.height);
+                    else
+                        grid = gp1MakeGrid(t.rgba.data(), t.src.width, t.src.height); // (round GP1)
                     std::lock_guard<std::mutex> lock(g_lock);
                     t.grid = std::move(grid);
                 }
@@ -1314,7 +1323,7 @@ namespace sotc_native
                 t.handedOver = true;
             }
             if (t.decoded)
-                native_renderer::keepTexture(t.key, t.width, t.height, std::move(t.rgba), t.decoded);
+                native_renderer::keepTexture(t.key, t.shownWidth, t.shownHeight, std::move(t.rgba), t.decoded);
             std::vector<uint8_t>().swap(t.rgba);
         }
         struct Work final : native_renderer::AsyncWork

@@ -296,10 +296,12 @@ namespace
     const char *groupName(int group)
     {
         static const char *en[] = {"", "", "Resolution & filtering", "Lighting & post", "Shadows", "Fog", "Effects & particles", "Distance & detail",
-                                   "Performance cuts (not in any preset)", "GPU cuts (change the picture a little)"};
+                                   "Performance cuts (not in any preset)", "GPU cuts (change the picture a little)",
+                                   "Mac extras (not in any preset)"};
         static const char *pt[] = {"", "", "Resolução e filtro", "Luz e pós-processamento", "Sombras", "Névoa", "Efeitos e partículas", "Distância e detalhe",
-                                   "Cortes de desempenho (fora das predefinições)", "Cortes de GPU (mudam um pouco a imagem)"};
-        group = std::clamp(group, 0, 9);
+                                   "Cortes de desempenho (fora das predefinições)", "Cortes de GPU (mudam um pouco a imagem)",
+                                   "Extras do Mac (fora das predefinições)"};
+        group = std::clamp(group, 0, 10);
         return portuguese() ? pt[group] : en[group];
     }
     const char *groupHelp(int group)
@@ -310,6 +312,9 @@ namespace
         if (group == 9) // (round GX3)
             return portuguese() ? "Cortes que poupam GPU nas lutas com colossos e mudam um pouco a imagem: nenhuma predefinição liga estes; compare cada um ligado e desligado."
                                 : "Cuts that save GPU time in the colossus fights and change the picture a little: no preset turns these on; compare each on and off.";
+        if (group == 10)
+            return portuguese() ? "Recursos só do Mac que nenhuma predefinição liga. Os marcados (reiniciar) só valem depois de reiniciar o jogo."
+                                : "Mac-only features no preset turns on. Those marked (restart) apply after the game restarts.";
         return portuguese() ? "Itens que a predefinição gráfica ajusta. Todos valem na hora (nenhum precisa reiniciar)."
                             : "Items the graphics preset sets. All apply at once (none needs a restart).";
     }
@@ -325,7 +330,7 @@ namespace
                 if (!items[i].quality)
                     (items[i].debug ? dbg : normal).push_back(i);
             // The Graphics tab by group, a heading before each (the preset alone first).
-            for (int group = 1; group <= 9; ++group)
+            for (int group = 1; group <= 10; ++group)
             {
                 bool any = false;
                 for (int i = 0; i < static_cast<int>(items.size()); ++i)
@@ -338,7 +343,7 @@ namespace
                     }
             }
             for (int i = 0; i < static_cast<int>(items.size()); ++i)
-                if (items[i].quality && (items[i].group < 1 || items[i].group > 9))
+                if (items[i].quality && (items[i].group < 1 || items[i].group > 10))
                     quality.push_back(i);
         }
         return tab == kDebugTab ? dbg : (tab == kQualityTab ? quality : normal);
