@@ -126,6 +126,7 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_VB2_ASKED=0` | round VB2 (docs/vb2.md): world models (and their textures) drawn before their build is done left out of the frame again, and their builds queued behind the packet builds (ground streaming in missing for a frame or more while riding: the one-frame water plane / grey slab flashes) | no |
 | `SOTC_L1=0` | round L1 (docs/l1.md): the game's text stays the original English whatever the options menu's Language says (no translated pieces drawn into the text textures) | no |
 | `SOTC_M1_SELECT2=1` | round M1 (docs/m1.md): opt-in for testers, off by default: Select pressed twice opens the port's settings menu again, as before M1 (the menu is reached from the game's Options screen, its "Port settings" line, Square) | no |
+| `SOTC_M2=0` | round M2 (docs/m2.md): the game's Options screen is the game's own list again with round M1's "Port settings" line (Square opens the port's menu) instead of the port's category pages (Game, Display, Graphics, Sound, Controls, Accessibility) | no |
 | `SOTC_SP7_LIGHT=1` | round SP7 (docs/sp7.md): opt-in, off by default: walk 1's layout colour managers made ahead on a helper thread (core 3); the same lights; its in-run A/B is a loss (the default, the serial walk with the native manager, is faster) | no |
 
 The switches are independent in the code. X1, W2 and X3 were only ever checked with D1NATIVE on (W2 acts inside D1's bodies):

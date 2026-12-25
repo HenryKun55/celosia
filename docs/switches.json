@@ -20234,5 +20234,57 @@
    "CONTRIBUTING-translations.md"
   ],
   "kill_switch": true
+ },
+ "SOTC_M2": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_M2=0, ps2_diag::env: env / env.txt, every build)",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/options_pages.cpp",
+   "game/overrides/m2_options.cpp",
+   "game/overrides/nb_native_39.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp",
+   "PS2Recomp/ps2xRuntime/platform/vita/update/boot_splash.cpp"
+  ],
+  "round": "M2",
+  "evidence": "Round M2 (docs/m2.md): the game's Options screen (title and pause) as a modern options menu: its main list hidden, the port draws categories (Game, Display, Graphics, Sound, Controls, Accessibility) and a page each in the game's look, the game's own items next to the port's player settings and the new controller and subtitle options. SOTC_M2=0: round M1's behaviour (the game's list with the \"Port settings\" line, Square). The controller options' defaults are the input before M2, bit for bit (tools/m2kit/padtest.cpp).",
+  "role": "switch",
+  "console": "not measured (menu code; the pad's options are pure arithmetic at each read, nothing at the defaults)",
+  "docs": [
+   "docs/m2.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_M2_DUMP": {
+  "class": "D",
+  "default_now": "off (SOTC_M2_DUMP=1: the Options list's parts, button map and values to the log)",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/m2_options.cpp"
+  ],
+  "round": "M2",
+  "evidence": "Round M2 probe: prints the game's Options SpriteMenu layer (each part's flags, id, sub id, alpha), the menu button map and the item value table when the screen opens, and each game item write.",
+  "role": "diagnostic",
+  "console": "none (off)",
+  "docs": [
+   "docs/m2.md"
+  ],
+  "kill_switch": false
+ },
+ "SOTC_M2_PADLOG": {
+  "class": "D",
+  "default_now": "off (SOTC_M2_PADLOG=1: every 30th pad read's stick bytes and buttons to the log)",
+  "proposed_default": "off",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/ps2_pad.cpp"
+  ],
+  "round": "M2",
+  "evidence": "Round M2 proof of the controller options: [m2pad] lines with what the game reads after the Controls page's options.",
+  "role": "diagnostic",
+  "console": "none (off)",
+  "docs": [
+   "docs/m2.md"
+  ],
+  "kill_switch": false
  }
 }
