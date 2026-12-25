@@ -636,4 +636,35 @@ namespace game_text
                 band(r);
         }
     }
+
+    // Round M2 (the language change at once): the texture is one of the text textures (whatever the language; lang/regions.txt).
+    bool isText(const uint8_t *raw, size_t rawBytes, uint32_t psm, uint32_t width, uint32_t height)
+    {
+        if (psm != 0x14u || off() || !raw)
+            return false;
+        std::lock_guard<std::mutex> lock(g_lock);
+        readRegions();
+        if (std::find(g_sizes.begin(), g_sizes.end(), std::make_pair(width, height)) == g_sizes.end())
+            return false;
+        const auto found = g_textures.find(fnvWords(raw, rawBytes));
+        return found != g_textures.end() && found->second.width == width && found->second.height == height;
+    }
+
+    // +1 at each change of what apply() draws: the language (loaded here) or the subtitle options.
+    int textGeneration()
+    {
+        if (off())
+            return 0;
+        std::lock_guard<std::mutex> lock(g_lock);
+        choose();
+        static bool subsOff = false, subsBack = false;
+        const bool o = !hostmenu::settings().subtitles.load(std::memory_order_relaxed);
+        const bool b = hostmenu::settings().subtitleBack.load(std::memory_order_relaxed);
+        if (o != subsOff || b != subsBack)
+        {
+            subsOff = o, subsBack = b;
+            ++g_generation;
+        }
+        return g_generation;
+    }
 }

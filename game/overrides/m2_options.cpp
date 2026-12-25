@@ -17,7 +17,6 @@
 #include "runtime/options_pages.h"
 #include "runtime/ps2_diag.h"
 
-#include <chrono>
 #include <cstdio>
 
 namespace nb
@@ -25,11 +24,7 @@ namespace nb
 namespace
 {
     constexpr uint32_t kValueTable = 0x1466920u; // item k's working value: *(kValueTable + 4k)
-
-    int64_t nowMs()
-    {
-        return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
-    }
+    constexpr uint32_t kFrameCount = 0x1E1328u;  // iosGetISchedulerExecCnt: the scheduler's frame count (++ once a game frame)
 
     bool dumpOn()
     {
@@ -164,8 +159,10 @@ void m2OptionsFrame(gptr<S1105> menu, uint32_t work, uint32_t sp, int32_t select
         }
         return;
     }
-    const int64_t now = nowMs();
-    const bool session = g_ended || now - g_lastCall > 400;
+    // A new Options screen: the last one closed, or no frame of it in the game frame before (the main loop's frame count,
+    // *0x1e1328; not a time: a slow frame, as a language change's, is the same screen)
+    const int64_t now = static_cast<int64_t>(at<uint32_t>(kFrameCount));
+    const bool session = g_ended || now - g_lastCall > 2 || now < g_lastCall;
     g_lastCall = now;
     g_ended = false;
     const bool enterMain = main && (session || !g_wasMain);

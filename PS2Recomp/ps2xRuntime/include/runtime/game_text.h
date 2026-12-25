@@ -46,4 +46,9 @@ namespace game_text
     // (a caption's fade is its palette's alpha). Any thread.
     void apply(const uint8_t *raw, size_t rawBytes, uint32_t psm, uint32_t width, uint32_t height, const uint32_t *palette,
                uint8_t *rgba);
+    // Round M2: the raw pixels are one of the text textures (in any language): the texture is redone at a language change.
+    bool isText(const uint8_t *raw, size_t rawBytes, uint32_t psm, uint32_t width, uint32_t height);
+    // +1 at each change of what apply() draws (the language setting, the subtitle options), read once a frame: the text
+    // textures already unpacked are unpacked again then (sotc_native.cpp), so the whole game changes language at once.
+    int textGeneration();
 }
