@@ -684,3 +684,39 @@ page: Button map = 按键映射
 page: Legend confirm = {x} = 确认
 page: Legend back = {tri} = 返回
 # ---- end of the options pages ----
+
+# ---- Options pages, round M3 (page: <English> = <text>; docs/m3.md) ----
+page: Control mapping = 按键映射
+page: Classic = 经典
+page: Gyro aim = 陀螺仪瞄准
+page: While aiming = 瞄准时
+page: Gyro sensitivity = 陀螺仪灵敏度
+page: Invert gyro horizontal = 陀螺仪水平反转
+page: Invert gyro vertical = 陀螺仪垂直反转
+page: Recentre on aim start = 开始瞄准时重新居中
+page: Gyro noise floor = 陀螺仪噪声阈值
+page: Button layout = 按键布局
+page: Default = 默认
+page: Southpaw = 左手
+page: Touch = 触摸
+page: Front screen corners as buttons = 屏幕角落作为按键
+page: Jump = 跳跃
+page: Action = 动作
+page: Horse control = 操控马
+page: Attack = 攻击
+page: Grab = 抓取
+page: View colossus = 注视巨像
+page: Next weapon = 下一件武器
+page: Previous weapon = 上一件武器
+page: Zoom = 缩放
+page: Look = 环视
+page: Map / pause = 地图 / 暂停
+page: Press a button = 请按一个按键
+page: Pause when the Vita suspends = Vita 休眠时暂停
+page: Skip intro = 跳过开场
+page: Field of view = 视野
+page: Restart now = 立即重启
+page: Later = 稍后
+page: Some options apply when the game restarts = 部分选项在游戏重启后生效
+page: Restart the game to apply = 重启游戏以应用
+# ---- end of the options pages, round M3 ----

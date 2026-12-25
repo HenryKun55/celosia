@@ -680,3 +680,39 @@ page: Button map = Tuş eşleme
 page: Legend confirm = {x} = Onayla
 page: Legend back = {tri} = Geri
 # ---- end of the options pages ----
+
+# ---- Options pages, round M3 (page: <English> = <text>; docs/m3.md) ----
+page: Control mapping = Tuş atama
+page: Classic = Klasik
+page: Gyro aim = Jiroskopla nişan
+page: While aiming = Nişan alırken
+page: Gyro sensitivity = Jiroskop hassasiyeti
+page: Invert gyro horizontal = Jiroskobu yatayda ters çevir
+page: Invert gyro vertical = Jiroskobu dikeyde ters çevir
+page: Recentre on aim start = Nişan başında ortala
+page: Gyro noise floor = Jiroskop gürültü eşiği
+page: Button layout = Tuş düzeni
+page: Default = Varsayılan
+page: Southpaw = Solak
+page: Touch = Dokunmatik
+page: Front screen corners as buttons = Ekran köşeleri tuş olarak
+page: Jump = Zıpla
+page: Action = Eylem
+page: Horse control = At kontrolü
+page: Attack = Saldırı
+page: Grab = Tutun
+page: View colossus = Kolosa bak
+page: Next weapon = Sonraki silah
+page: Previous weapon = Önceki silah
+page: Zoom = Yakınlaştır
+page: Look = Bak
+page: Map / pause = Harita / duraklat
+page: Press a button = Bir tuşa bas
+page: Pause when the Vita suspends = Vita uyku moduna geçince duraklat
+page: Skip intro = Girişi atla
+page: Field of view = Görüş alanı
+page: Restart now = Şimdi yeniden başlat
+page: Later = Sonra
+page: Some options apply when the game restarts = Bazı seçenekler oyun yeniden başlayınca uygulanır
+page: Restart the game to apply = Uygulamak için oyunu yeniden başlatın
+# ---- end of the options pages, round M3 ----

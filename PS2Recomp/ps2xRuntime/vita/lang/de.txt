@@ -671,3 +671,37 @@ page: Button map = Tastenzuordnung
 page: Legend confirm = {x} = Bestätigen
 page: Legend back = {tri} = Zurück
 # ---- end of the options pages ----
+
+# ---- Options pages, round M3 (page: <English> = <text>; docs/m3.md) ----
+page: Control mapping = Tastenbelegung
+page: Classic = Klassisch
+page: Gyro aim = Gyro-Zielen
+page: While aiming = Beim Zielen
+page: Gyro sensitivity = Gyro-Empfindlichkeit
+page: Invert gyro horizontal = Gyro horizontal umkehren
+page: Invert gyro vertical = Gyro vertikal umkehren
+page: Recentre on aim start = Beim Zielbeginn zentrieren
+page: Gyro noise floor = Gyro-Rauschschwelle
+page: Button layout = Tastenlayout
+page: Default = Standard
+page: Southpaw = Linkshänder
+page: Front screen corners as buttons = Bildschirmecken als Tasten
+page: Jump = Springen
+page: Action = Aktion
+page: Horse control = Pferdesteuerung
+page: Attack = Angriff
+page: Grab = Greifen
+page: View colossus = Koloss ansehen
+page: Next weapon = Nächste Waffe
+page: Previous weapon = Vorherige Waffe
+page: Look = Umsehen
+page: Map / pause = Karte / Pause
+page: Press a button = Drücke eine Taste
+page: Pause when the Vita suspends = Pause, wenn die Vita in den Ruhemodus geht
+page: Skip intro = Intro überspringen
+page: Field of view = Sichtfeld
+page: Restart now = Jetzt neu starten
+page: Later = Später
+page: Some options apply when the game restarts = Einige Optionen gelten erst nach einem Neustart
+page: Restart the game to apply = Spiel neu starten, um sie anzuwenden
+# ---- end of the options pages, round M3 ----

@@ -684,3 +684,39 @@ page: Button map = ボタン割り当て
 page: Legend confirm = {x} = 決定
 page: Legend back = {tri} = 戻る
 # ---- end of the options pages ----
+
+# ---- Options pages, round M3 (page: <English> = <text>; docs/m3.md) ----
+page: Control mapping = ボタン割り当て
+page: Classic = クラシック
+page: Gyro aim = ジャイロエイム
+page: While aiming = 構えている間
+page: Gyro sensitivity = ジャイロ感度
+page: Invert gyro horizontal = ジャイロ左右反転
+page: Invert gyro vertical = ジャイロ上下反転
+page: Recentre on aim start = 構え始めに中央へ戻す
+page: Gyro noise floor = ジャイロのノイズ除去
+page: Button layout = ボタン配置
+page: Default = 標準
+page: Southpaw = 左利き
+page: Touch = タッチ
+page: Front screen corners as buttons = 画面の隅をボタンにする
+page: Jump = ジャンプ
+page: Action = アクション
+page: Horse control = 馬の操作
+page: Attack = 攻撃
+page: Grab = つかむ
+page: View colossus = 巨像を見る
+page: Next weapon = 次の武器
+page: Previous weapon = 前の武器
+page: Zoom = ズーム
+page: Look = 見回す
+page: Map / pause = マップ / ポーズ
+page: Press a button = ボタンを押してください
+page: Pause when the Vita suspends = Vita のスリープ時にポーズ
+page: Skip intro = オープニングをスキップ
+page: Field of view = 視野角
+page: Restart now = 今すぐ再起動
+page: Later = あとで
+page: Some options apply when the game restarts = 一部の設定はゲームの再起動後に反映されます
+page: Restart the game to apply = 再起動すると反映されます
+# ---- end of the options pages, round M3 ----

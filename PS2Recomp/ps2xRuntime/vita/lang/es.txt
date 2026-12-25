@@ -680,3 +680,38 @@ page: Button map = Asignación de botones
 page: Legend confirm = {x} = Confirmar
 page: Legend back = {tri} = Volver
 # ---- end of the options pages ----
+
+# ---- Options pages, round M3 (page: <English> = <text>; docs/m3.md) ----
+page: Control mapping = Asignación de controles
+page: Classic = Clásica
+page: Gyro aim = Apuntado con giroscopio
+page: While aiming = Al apuntar
+page: Gyro sensitivity = Sensibilidad del giroscopio
+page: Invert gyro horizontal = Invertir giroscopio horizontal
+page: Invert gyro vertical = Invertir giroscopio vertical
+page: Recentre on aim start = Recentrar al empezar a apuntar
+page: Gyro noise floor = Umbral de ruido del giroscopio
+page: Button layout = Disposición de botones
+page: Default = Predeterminada
+page: Southpaw = Zurdo
+page: Touch = Táctil
+page: Front screen corners as buttons = Esquinas de la pantalla como botones
+page: Jump = Saltar
+page: Action = Acción
+page: Horse control = Control del caballo
+page: Attack = Atacar
+page: Grab = Agarrar
+page: View colossus = Mirar al coloso
+page: Next weapon = Arma siguiente
+page: Previous weapon = Arma anterior
+page: Look = Mirar
+page: Map / pause = Mapa / pausa
+page: Press a button = Pulsa un botón
+page: Pause when the Vita suspends = Pausar cuando la Vita se suspenda
+page: Skip intro = Saltar introducción
+page: Field of view = Campo de visión
+page: Restart now = Reiniciar ahora
+page: Later = Más tarde
+page: Some options apply when the game restarts = Algunas opciones se aplican al reiniciar el juego
+page: Restart the game to apply = Reinicia el juego para aplicar
+# ---- end of the options pages, round M3 ----

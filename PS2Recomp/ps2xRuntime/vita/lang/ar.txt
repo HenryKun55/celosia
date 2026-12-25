@@ -684,3 +684,39 @@ page: Button map = تعيين الأزرار
 page: Legend confirm = {x} = تأكيد
 page: Legend back = {tri} = رجوع
 # ---- end of the options pages ----
+
+# ---- Options pages, round M3 (page: <English> = <text>; docs/m3.md) ----
+page: Control mapping = تعيين الأزرار
+page: Classic = كلاسيكي
+page: Gyro aim = التصويب بالجيروسكوب
+page: While aiming = أثناء التصويب
+page: Gyro sensitivity = حساسية الجيروسكوب
+page: Invert gyro horizontal = عكس الجيروسكوب أفقيًا
+page: Invert gyro vertical = عكس الجيروسكوب عموديًا
+page: Recentre on aim start = إعادة التوسيط عند بدء التصويب
+page: Gyro noise floor = عتبة ضوضاء الجيروسكوب
+page: Button layout = تخطيط الأزرار
+page: Default = الافتراضي
+page: Southpaw = أعسر
+page: Touch = اللمس
+page: Front screen corners as buttons = زوايا الشاشة كأزرار
+page: Jump = قفز
+page: Action = فعل
+page: Horse control = التحكم بالحصان
+page: Attack = هجوم
+page: Grab = تشبث
+page: View colossus = النظر إلى العملاق
+page: Next weapon = السلاح التالي
+page: Previous weapon = السلاح السابق
+page: Zoom = تكبير
+page: Look = نظر
+page: Map / pause = الخريطة / إيقاف مؤقت
+page: Press a button = اضغط زرًا
+page: Pause when the Vita suspends = إيقاف مؤقت عند سكون Vita
+page: Skip intro = تخطي المقدمة
+page: Field of view = مجال الرؤية
+page: Restart now = إعادة التشغيل الآن
+page: Later = لاحقًا
+page: Some options apply when the game restarts = بعض الخيارات تُطبَّق عند إعادة تشغيل اللعبة
+page: Restart the game to apply = أعد تشغيل اللعبة للتطبيق
+# ---- end of the options pages, round M3 ----

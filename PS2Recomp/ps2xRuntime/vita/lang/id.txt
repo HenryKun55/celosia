@@ -672,3 +672,38 @@ page: Button map = Pemetaan tombol
 page: Legend confirm = {x} = Konfirmasi
 page: Legend back = {tri} = Kembali
 # ---- end of the options pages ----
+
+# ---- Options pages, round M3 (page: <English> = <text>; docs/m3.md) ----
+page: Control mapping = Pemetaan kontrol
+page: Classic = Klasik
+page: Gyro aim = Bidik dengan giroskop
+page: While aiming = Saat membidik
+page: Gyro sensitivity = Sensitivitas giroskop
+page: Invert gyro horizontal = Balik giroskop horizontal
+page: Invert gyro vertical = Balik giroskop vertikal
+page: Recentre on aim start = Tengahkan saat mulai membidik
+page: Gyro noise floor = Ambang derau giroskop
+page: Button layout = Tata letak tombol
+page: Default = Bawaan
+page: Southpaw = Kidal
+page: Touch = Sentuh
+page: Front screen corners as buttons = Sudut layar sebagai tombol
+page: Jump = Lompat
+page: Action = Aksi
+page: Horse control = Kontrol kuda
+page: Attack = Serang
+page: Grab = Pegang
+page: View colossus = Lihat kolosus
+page: Next weapon = Senjata berikutnya
+page: Previous weapon = Senjata sebelumnya
+page: Look = Lihat
+page: Map / pause = Peta / jeda
+page: Press a button = Tekan sebuah tombol
+page: Pause when the Vita suspends = Jeda saat Vita masuk mode tidur
+page: Skip intro = Lewati intro
+page: Field of view = Bidang pandang
+page: Restart now = Mulai ulang sekarang
+page: Later = Nanti
+page: Some options apply when the game restarts = Beberapa opsi berlaku saat game dimulai ulang
+page: Restart the game to apply = Mulai ulang game untuk menerapkan
+# ---- end of the options pages, round M3 ----
