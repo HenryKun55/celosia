@@ -29,6 +29,18 @@ namespace game_text
     // +1 at each language change (pictures made from menuPicture are stale then).
     int menuGeneration();
 
+    // Round M2: the options pages' pictures: "pg:<English>" ("page: <English> = <text>" lines) of the chosen language,
+    // else English's (lang/en.bin); RGBA8, white letters (coloured button icons). "@name": the language's own name.
+    bool pagePicture(const std::string &key, int &width, int &height, std::vector<uint8_t> &rgba);
+    // The page font's Latin-1 glyphs (lang/en.bin): one picture (rows of cells; `height`: a cell's), its ascent, each
+    // glyph's cell and pen advance.
+    struct PageGlyph
+    {
+        int cp = 0, x = 0, y = 0, w = 0;
+        float left = 0.0f, advance = 0.0f;
+    };
+    bool pageFont(int &width, int &height, std::vector<uint8_t> &rgba, float &ascent, std::vector<PageGlyph> &glyphs);
+
     // A texture just decoded to RGBA8 (PS2 alpha, 0x80 opaque, level 0 first): when its raw pixels are one of the
     // text textures and a translation is chosen, its pieces are redrawn in place. palette: its 16 / 256 entries
     // (a caption's fade is its palette's alpha). Any thread.

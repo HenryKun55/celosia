@@ -3,6 +3,8 @@ The pictures in lang/*.bin were drawn from text with these fonts (round L1, tool
     Copyright 2012-2022 The Noto Project Authors (https://github.com/notofonts)
   Noto Sans CJK SC / JP / KR (noto-cjk, SubsetOTF):
     Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+  Tenor Sans (round M2: the options pages' letters):
+    Copyright (c) 2011, Denis Masharov <denis.masharov@gmail.com>, with Reserved Font Name "Tenor", "Tenor Sans".
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

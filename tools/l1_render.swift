@@ -57,6 +57,8 @@ for raw in try! String(contentsOfFile: args[3], encoding: .utf8).split(separator
     texts.append((k, v))
 }
 let script = meta["script"] ?? "latin"
+// Round M2: PAGE_ONLY=1 (lang/en.bin): only the options pages' pictures and the page font's glyphs, no game text.
+let pageOnly = ProcessInfo.processInfo.environment["PAGE_ONLY"] == "1"
 
 // ---- Fonts ------------------------------------------------------------------------------------------------------------
 func loadFont(_ file: String, _ size: CGFloat) -> CTFont {
@@ -361,7 +363,7 @@ u32(2) // (2: the options menu's strings after the pictures)
 str(meta["code"] ?? "xx"); str(meta["name"] ?? "?"); str(meta["english"] ?? meta["name"] ?? "?")
 // The English's own size in each room (en.txt beside the language file): the measure of "cramped"
 let enPath = (args[3] as NSString).deletingLastPathComponent + "/en.txt"
-if let enText = try? String(contentsOfFile: enPath, encoding: .utf8) {
+if !pageOnly, let enText = try? String(contentsOfFile: enPath, encoding: .utf8) {
     measuring = true
     for raw in enText.split(separator: "\n") {
         let line = raw.trimmingCharacters(in: .whitespaces)
@@ -394,10 +396,128 @@ func renderFree(_ text: String, _ wrapW: CGFloat?) -> Picture {
     for i in 0..<(W * H) { let a = Int(buf[i * 4 + 3]); for c in 0..<3 { out[i * 4 + c] = a > 0 ? 255 : 0 } }
     return Picture(x: 0, y: 0, w: W, h: H, rgba: out, colour: false)
 }
+// ---- Round M2: the options pages (docs/m2.md) ------------------------------------------------------------------------------
+// "page: <English> = <text>": a picture of <text> in the page font, white, 8-bit alpha (format 3; RGBA with button icons),
+// keyed "pg:<English>"; "pg:@name" the language's own name. The page font is Tenor Sans (SIL OFL 1.1), wide and light like
+// the game's own menu letters, drawn a little heavier and spaced; scripts it does not have: the language's Noto face, with
+// Tenor Sans for the Latin inside. lang/en.bin (PAGE_ONLY=1) also carries the page font's Latin-1 glyphs as one picture
+// "pgfont" and their metrics as the string "@pgfont" ("ascent,height;" then "cp,x,y,w,left,advance;" a glyph), for the
+// numbers and names drawn at run time.
+let kPagePx: CGFloat = 34
+let pageLatin = ["latin", "cyrillic", "greek"].contains(script)
+func pageFont(_ size: CGFloat) -> CTFont {
+    let tenor = loadFont("TenorSans-Regular.ttf", size)
+    if pageLatin {
+        // (Tenor Sans lacks Vietnamese stacks and some Latin Extended letters: Noto Sans behind it)
+        let noto = loadFont("NotoSans-Regular.ttf", size)
+        let attrs: [CFString: Any] = [kCTFontCascadeListAttribute: [CTFontCopyFontDescriptor(noto)]]
+        return CTFontCreateCopyWithAttributes(tenor, size, nil, CTFontDescriptorCreateWithAttributes(attrs as CFDictionary))
+    }
+    // the script's own face first (its digits and punctuation match its letters), Tenor Sans for the Latin inside
+    let own = loadFont(faces.bold, size * faces.scale)
+    let t: [CFString: Any] = [kCTFontCascadeListAttribute: [CTFontCopyFontDescriptor(tenor)]]
+    return CTFontCreateCopyWithAttributes(own, size * faces.scale, nil, CTFontDescriptorCreateWithAttributes(t as CFDictionary))
+}
+func pageStyled(_ text: String, _ size: CGFloat) -> (NSAttributedString, Bool, CTFont) {
+    let font = pageFont(size)
+    let (a, icons) = attributed(text, font, font)
+    let m = NSMutableAttributedString(attributedString: a)
+    let all = NSRange(location: 0, length: m.length)
+    m.addAttribute(NSAttributedString.Key(kCTStrokeWidthAttributeName as String), value: -2.2, range: all) // (heavier: fill + stroke)
+    m.addAttribute(NSAttributedString.Key(kCTStrokeColorAttributeName as String), value: CGColor(gray: 1, alpha: 1), range: all)
+    if pageLatin { m.addAttribute(NSAttributedString.Key(kCTKernAttributeName as String), value: size * 0.045, range: all) }
+    return (m, icons, font)
+}
+func renderPage(_ text: String) -> Picture {
+    let (str, icons, font) = pageStyled(text, kPagePx)
+    let laid = layout(str, 1e5, font)
+    let rtl = script == "arabic" || script == "urdu"
+    let W = Int(ceil((laid.widths.max() ?? 1) + 8)), H = Int(ceil(CGFloat(laid.lines.count - 1) * laid.pitch + laid.ascent + laid.descent + 8))
+    var buf = [UInt8](repeating: 0, count: W * H * 4)
+    let ctx = CGContext(data: &buf, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W * 4, space: CGColorSpaceCreateDeviceRGB(),
+                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    ctx.setAllowsAntialiasing(true); ctx.setShouldSmoothFonts(false)
+    for (k, line) in laid.lines.enumerated() {
+        let x: CGFloat = rtl ? CGFloat(W) - 4 - laid.widths[k] : 4
+        let base = CGFloat(H) - 4 - laid.ascent - CGFloat(k) * laid.pitch
+        ctx.textPosition = CGPoint(x: x, y: base)
+        CTLineDraw(line, ctx)
+        if icons {
+            for run in CTLineGetGlyphRuns(line) as! [CTRun] {
+                let attrs = CTRunGetAttributes(run) as NSDictionary
+                guard let name = attrs[iconKey] as? String else { continue }
+                var pos = CGPoint.zero
+                CTRunGetPositions(run, CFRange(location: 0, length: 1), &pos)
+                drawIcon(ctx, name, x + pos.x, base, CTFontGetSize(font))
+            }
+        }
+    }
+    var out = buf
+    for i in 0..<(W * H) {
+        let a = Int(buf[i * 4 + 3])
+        for c in 0..<3 { out[i * 4 + c] = a > 0 ? UInt8(min(255, Int(buf[i * 4 + c]) * 255 / a)) : 0 }
+    }
+    return Picture(x: 0, y: 0, w: W, h: H, rgba: out, colour: icons)
+}
+// The page font's Latin-1 glyphs in one row (lang/en.bin only)
+func renderPageFont() -> (Picture, String) {
+    let font = pageFont(kPagePx)
+    var cps: [Int] = Array(32...126) + Array(160...255)
+    cps.append(0x25B2); cps.append(0x25BC); cps.append(0x25C0); cps.append(0x25B6) // the sliders' marker, more below, the choices' arrows, the cursor
+    let asc = CTFontGetAscent(font), des = CTFontGetDescent(font)
+    let H = Int(ceil(asc + des + 6))
+    var cells: [(Int, CTLine, CGFloat, CGRect)] = []
+    for cp in cps {
+        let s = String(Character(UnicodeScalar(cp)!))
+        let (a, _, _) = pageStyled(s, kPagePx)
+        let line = CTLineCreateWithAttributedString(a)
+        let adv = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+        let ink = CTLineGetImageBounds(line, nil)
+        cells.append((cp, line, adv, ink))
+    }
+    // rows of at most 1024 px (a texture past 4096 px wide hangs the Vita's GPU driver)
+    let rowW = 1024
+    var place: [(Int, Int, Int)] = [] // x, y, cell width
+    var x = 0, y = 0
+    for (_, _, _, ink) in cells {
+        let cw = Int(ceil(max(ink.width, 1))) + 6
+        if x + cw > rowW { x = 0; y += H }
+        place.append((x, y, cw))
+        x += cw
+    }
+    let W = rowW, HT = y + H
+    var buf = [UInt8](repeating: 0, count: W * HT * 4)
+    let ctx = CGContext(data: &buf, width: W, height: HT, bitsPerComponent: 8, bytesPerRow: W * 4, space: CGColorSpaceCreateDeviceRGB(),
+                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    ctx.setAllowsAntialiasing(true); ctx.setShouldSmoothFonts(false)
+    var metrics = String(format: "%.1f,%d;", Double(asc + 3), H)
+    for (k, (cp, line, adv, ink)) in cells.enumerated() {
+        let (cx, cy, cw) = place[k]
+        let left = floor(ink.minX) - 3 // the cell's left edge from the pen
+        ctx.textPosition = CGPoint(x: CGFloat(cx) - left, y: CGFloat(HT - cy) - 3 - asc)
+        CTLineDraw(line, ctx)
+        metrics += String(format: "%d,%d,%d,%d,%.1f,%.2f;", cp, cx, cy, cw, Double(left), Double(adv))
+    }
+    var out = buf
+    for i in 0..<(W * HT) { let a = Int(buf[i * 4 + 3]); for c in 0..<3 { out[i * 4 + c] = a > 0 ? 255 : 0 } }
+    return (Picture(x: 0, y: 0, w: W, h: HT, rgba: out, colour: false), metrics)
+}
+
 var menuPairs: [(String, String)] = []
 var pics: [(String, Picture)] = []
+var pageCount = 0
+if let name = meta["name"] { pics.append(("pg:@name", renderPage(name))); pageCount += 1 }
+if (meta["code"] ?? "") == "en" {
+    let (atlas, metrics) = renderPageFont()
+    pics.append(("pgfont", atlas)); menuPairs.append(("@pgfont", metrics))
+}
 var unknown = 0
 for (id, text) in texts {
+    if id.hasPrefix("page: ") {
+        pics.append(("pg:" + String(id.dropFirst(6)), renderPage(text))); pageCount += 1
+        continue
+    }
+    if pageOnly { continue }
     if id.hasPrefix("menu: ") {
         let en = String(id.dropFirst(6))
         menuPairs.append((en, text))
@@ -415,8 +535,12 @@ var raw = 0, packed = 0
 for (id, p) in pics {
     str(id)
     var body: [UInt8]
+    let alphaOnly = !p.colour && id.hasPrefix("pg") // (round M2: the pages' pictures, 8-bit alpha)
     if p.colour {
         body = p.rgba
+    } else if alphaOnly {
+        body = [UInt8](repeating: 0, count: p.w * p.h)
+        for i in 0..<(p.w * p.h) { body[i] = p.rgba[i * 4 + 3] }
     } else {
         body = [UInt8](repeating: 0, count: p.w * p.h)
         for i in 0..<(p.w * p.h) {
@@ -425,13 +549,13 @@ for (id, p) in pics {
         }
     }
     let z = deflate(body)
-    out.append(p.colour ? 2 : 1); out.append(0)
+    out.append(p.colour ? 2 : (alphaOnly ? 3 : 1)); out.append(0)
     u16(p.x); u16(p.y); u16(p.w); u16(p.h); u32(z.count); out.append(contentsOf: z)
     raw += body.count; packed += z.count
-    if let dir = preview, !id.hasPrefix("hm") { png(dir + "/" + id + ".png", p) }
+    if let dir = preview, !id.hasPrefix("hm") { png(dir + "/" + id.replacingOccurrences(of: "/", with: "_") + ".png", p) }
 }
 u32(menuPairs.count)
 for (en, text) in menuPairs { str(en); str(text) }
 try! out.write(to: URL(fileURLWithPath: args[4]))
 if !cramped.isEmpty { FileHandle.standardError.write(("cramped (size left): " + cramped.joined(separator: ", ") + "\n").data(using: .utf8)!) }
-print("\(args[4]):\(pics.count) texts (\(unknown) unknown ids), \(raw / 1024) KB of pictures, \(out.count / 1024) KB packed")
+print("\(args[4]):\(pics.count) texts (\(pageCount) page pictures, \(unknown) unknown ids), \(raw / 1024) KB of pictures, \(out.count / 1024) KB packed")
