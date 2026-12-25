@@ -1983,6 +1983,8 @@ L_13add58:;
     return n4;
 }
 
+void m2OptionsFrame(gptr<S1105> menu, uint32_t work, uint32_t sp, int32_t selectLayer, int32_t mainLayer); // (round M2, m2_options.cpp)
+
 // gamecore_sub_013ADDA0 (0x13adda0)
 float gamecore_sub_013ADDA0(gptr<S1105> p1, uint32_t p2, gptr<S4937> p3, uint32_t sp)
 {
@@ -1995,9 +1997,9 @@ float gamecore_sub_013ADDA0(gptr<S1105> p1, uint32_t p2, gptr<S4937> p3, uint32_
     n2 = slot::MakeStrHashValue(g::a_014694b8, 0, 0, 0, 0, 0, 0, fr, x1, nd, 0x13adddcu);
     tick(8);
     n3 = SpriteMenuGetLayerNoByHash(p1, n2);
-    // Round M1: the Options screen's main list is up (title or pause): the port's settings line is offered over it.
-    if (n1 == n3)
-        hostmenu::gameOptionsFrame();
+    // Round M1 / M2 (hand edits in this generated file, docs/m2.md: a regeneration must keep them): every frame of the Options
+    // screen goes to the port (m2_options.cpp): its pages over the main list (M2), or M1's "Port settings" line (SOTC_M2=0).
+    m2OptionsFrame(p1, p3, sp, n1, n3);
     if (n1 != n3)
     {
         tick(8);

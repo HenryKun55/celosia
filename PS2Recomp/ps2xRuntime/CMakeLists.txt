@@ -349,6 +349,7 @@ add_library(ps2_runtime STATIC
     src/lib/ps2_pad.cpp
     src/lib/host_menu.cpp
     src/lib/game_text.cpp
+    src/lib/options_pages.cpp
     src/lib/ps2_rom_device.cpp
     src/lib/ps2_vfs.cpp
     src/lib/ps2_runtime.cpp

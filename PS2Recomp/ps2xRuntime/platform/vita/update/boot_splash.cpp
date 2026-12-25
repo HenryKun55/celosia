@@ -4,6 +4,7 @@
 #include "vita_update.h"
 #include "../../../include/runtime/port_version.h"
 #include "../../../include/runtime/ps2_diag.h"
+#include "../../../include/runtime/options_pages.h"
 
 #include <png.h>
 #include <vitaGL.h>
@@ -411,7 +412,9 @@ namespace
         rows.push_back({std::string(pt ? "vers\xE3o " : "version ") + ps2xPortVersionFull(), kDim, 0});
         if (newer)
             rows.push_back({std::string(pt ? "Vers\xE3o " : "Version ") + known +
-                                (pt ? " dispon\xEDvel: Op\xE7\xF5" "es > Ajustes do port, aba Sistema" : " is available: Options > Port settings, System tab"),
+                                (options_pages::enabled() // (round M2: the Update row is in the game's Options, Game category)
+                                     ? (pt ? " dispon\xEDvel: Op\xE7\xF5" "es > Jogo > Atualiza\xE7\xE3o" : " is available: Options > Game > Update")
+                                     : (pt ? " dispon\xEDvel: Op\xE7\xF5" "es > Ajustes do port, aba Sistema" : " is available: Options > Port settings, System tab")),
                             kAccent, 1});
         if (firstStart)
         {
