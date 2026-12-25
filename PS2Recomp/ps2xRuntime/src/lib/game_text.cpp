@@ -1,0 +1,438 @@
+// Round L1: the game's text in other languages (runtime/game_text.h; the files: CONTRIBUTING-translations.md,
+// docs/l1.md).
+#include "runtime/game_text.h"
+#include "runtime/host_menu.h"
+#include "runtime/ps2_diag.h"
+
+#include <zlib.h>
+
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <dirent.h>
+#include <mutex>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#if defined(PLATFORM_VITA)
+#include <psp2/apputil.h>
+#include <psp2/system_param.h>
+#endif
+
+namespace game_text
+{
+    namespace
+    {
+#if defined(PLATFORM_VITA)
+        const char *kUserDir = "ux0:data/celosia/lang/", *kAppDir = "app0:lang/";
+#else
+        const char *kUserDir = "lang/", *kAppDir = "PS2Recomp/ps2xRuntime/vita/lang/";
+#endif
+        // The shipped languages, in the options menu's order after Automatic / Português / English (settings keep
+        // their index); a user file of another code comes after them.
+        const char *kShipped[] = {"es", "fr", "de", "it", "ru", "tr", "id", "vi", "zh-Hans", "ja", "ko", "hi", "bn", "ar", "ur"};
+
+        struct Region
+        {
+            std::string id;
+            bool box = false;
+            int x = 0, y = 0, w = 0, h = 0, bx = 0, by = 0, bw = 0, bh = 0;
+        };
+        struct TextTexture
+        {
+            uint32_t width = 0, height = 0;
+            std::vector<Region> regions;
+        };
+        struct Piece
+        {
+            uint8_t format = 0; // 1 grey/alpha nibbles, 2 RGBA8
+            int x = 0, y = 0, w = 0, h = 0;
+            size_t at = 0, bytes = 0; // the packed pixels in Language::packed
+        };
+        struct Language
+        {
+            std::string code, name, english;
+            std::vector<uint8_t> packed;
+            std::unordered_map<std::string, Piece> pieces;
+        };
+        struct Entry
+        {
+            std::string code, name, english;
+        };
+
+        std::mutex g_lock;
+        bool g_regionsRead = false;
+        std::unordered_map<uint64_t, TextTexture> g_textures; // by the raw pixels' FNV-1a 64 (tools/l1_lang.py)
+        std::vector<std::pair<uint32_t, uint32_t>> g_sizes;    // the text textures' sizes (a cheap first test)
+        bool g_listed = false;
+        std::vector<Entry> g_list; // settings 3..
+        int g_loadedSetting = -1;
+        Language g_language; // empty code: English (nothing drawn)
+
+        bool off()
+        {
+            static const bool o = [] { const char *e = std::getenv("SOTC_L1"); return e && e[0] == '0'; }(); // (every build: the kill switch)
+            return o;
+        }
+
+        bool readFile(const std::string &path, std::vector<uint8_t> &out)
+        {
+            FILE *f = std::fopen(path.c_str(), "rb");
+            if (!f)
+                return false;
+            std::fseek(f, 0, SEEK_END);
+            const long n = std::ftell(f);
+            std::fseek(f, 0, SEEK_SET);
+            bool ok = n > 0;
+            if (ok)
+            {
+                out.resize(static_cast<size_t>(n));
+                ok = std::fread(out.data(), 1, out.size(), f) == out.size();
+            }
+            std::fclose(f);
+            return ok;
+        }
+        // The user's copy first, then the VPK's.
+        bool readLangFile(const std::string &name, std::vector<uint8_t> &out)
+        {
+            return readFile(kUserDir + name, out) || readFile(kAppDir + name, out);
+        }
+
+        void readRegions()
+        {
+            if (g_regionsRead)
+                return;
+            g_regionsRead = true;
+            std::vector<uint8_t> text;
+            if (!readLangFile("regions.txt", text))
+            {
+                std::fprintf(stderr, "[l1] no lang/regions.txt: the game's text stays English\n");
+                return;
+            }
+            text.push_back(0);
+            std::vector<TextTexture *> current;
+            char *save = nullptr;
+            for (char *line = strtok_r(reinterpret_cast<char *>(text.data()), "\n", &save); line; line = strtok_r(nullptr, "\n", &save))
+            {
+                if (line[0] == '#' || !line[0])
+                    continue;
+                if (!std::strncmp(line, "tex ", 4))
+                {
+                    char name[128];
+                    unsigned w = 0, h = 0, fmt = 0;
+                    int used = 0;
+                    current.clear();
+                    if (std::sscanf(line + 4, "%127s %u %u %x%n", name, &w, &h, &fmt, &used) < 4)
+                        continue;
+                    const char *p = line + 4 + used;
+                    unsigned long long hash = 0;
+                    int more = 0;
+                    while (std::sscanf(p, " %llx%n", &hash, &more) == 1)
+                    {
+                        TextTexture &t = g_textures[hash];
+                        t.width = w, t.height = h;
+                        current.push_back(&t);
+                        p += more;
+                    }
+                    if (std::find(g_sizes.begin(), g_sizes.end(), std::make_pair<uint32_t, uint32_t>(w, h)) == g_sizes.end())
+                        g_sizes.emplace_back(w, h);
+                    continue;
+                }
+                char id[96], kind[8];
+                Region r;
+                int ix, iy, iw, ih, lines, lineH;
+                if (std::sscanf(line, "%95s %7s %d %d %d %d %d %d %d %d %d %d %d %d %d %d", id, kind, &r.x, &r.y, &r.w, &r.h, &ix, &iy, &iw,
+                                &ih, &lines, &lineH, &r.bx, &r.by, &r.bw, &r.bh) != 16)
+                    continue;
+                r.id = id;
+                r.box = !std::strcmp(kind, "box");
+                for (TextTexture *t : current)
+                    t->regions.push_back(r);
+            }
+            std::fprintf(stderr, "[l1] %zu text textures in lang/regions.txt\n", g_textures.size());
+        }
+
+        struct Reader
+        {
+            const std::vector<uint8_t> &d;
+            size_t o = 0;
+            bool bad = false;
+            template <class T> T get()
+            {
+                T v{};
+                if (o + sizeof(T) > d.size())
+                {
+                    bad = true;
+                    return v;
+                }
+                std::memcpy(&v, d.data() + o, sizeof(T));
+                o += sizeof(T);
+                return v;
+            }
+            std::string str()
+            {
+                const uint16_t n = get<uint16_t>();
+                if (bad || o + n > d.size())
+                {
+                    bad = true;
+                    return {};
+                }
+                std::string s(reinterpret_cast<const char *>(d.data() + o), n);
+                o += n;
+                return s;
+            }
+        };
+        // lang/<code>.bin (tools/l1_render.swift writes it): "CLT1", u32 1, code, name, english, u32 count, then per
+        // piece: id, u8 format, u8 0, i16 x, i16 y, u16 w, u16 h, u32 bytes, raw deflate of the pixels.
+        bool readLanguage(const std::string &code, Language &out, bool headerOnly)
+        {
+            std::vector<uint8_t> d;
+            if (!readLangFile(code + ".bin", d) || d.size() < 8 || std::memcmp(d.data(), "CLT1", 4) != 0)
+                return false;
+            Reader r{d, 8};
+            out.code = r.str(), out.name = r.str(), out.english = r.str();
+            if (r.bad)
+                return false;
+            if (headerOnly)
+                return true;
+            const uint32_t count = r.get<uint32_t>();
+            for (uint32_t i = 0; i < count && !r.bad; ++i)
+            {
+                const std::string id = r.str();
+                Piece p;
+                p.format = r.get<uint8_t>();
+                r.get<uint8_t>();
+                p.x = r.get<int16_t>(), p.y = r.get<int16_t>(), p.w = r.get<uint16_t>(), p.h = r.get<uint16_t>();
+                p.bytes = r.get<uint32_t>();
+                p.at = r.o;
+                if (r.bad || r.o + p.bytes > d.size())
+                    return false;
+                r.o += p.bytes;
+                out.pieces[id] = p;
+            }
+            out.packed = std::move(d);
+            return !r.bad;
+        }
+
+        void list()
+        {
+            if (g_listed)
+                return;
+            g_listed = true;
+            Language l;
+            for (const char *code : kShipped)
+                if (readLanguage(code, l, true))
+                    g_list.push_back({l.code, l.name, l.english});
+            if (DIR *dir = opendir(kUserDir))
+            {
+                std::vector<Entry> extra;
+                while (dirent *e = readdir(dir))
+                {
+                    std::string f = e->d_name;
+                    if (f.size() < 5 || f.compare(f.size() - 4, 4, ".bin") != 0)
+                        continue;
+                    f.resize(f.size() - 4);
+                    if (f == "pt-BR" || f == "en" || std::any_of(g_list.begin(), g_list.end(), [&](const Entry &x) { return x.code == f; }))
+                        continue;
+                    if (readLanguage(f, l, true))
+                        extra.push_back({f, l.name, l.english});
+                }
+                closedir(dir);
+                std::sort(extra.begin(), extra.end(), [](const Entry &a, const Entry &b) { return a.code < b.code; });
+                g_list.insert(g_list.end(), extra.begin(), extra.end());
+            }
+        }
+
+        // Automatic: the system's language, if there is a file for it.
+        std::string systemCode()
+        {
+#if defined(PLATFORM_VITA)
+            SceAppUtilInitParam init{};
+            SceAppUtilBootParam boot{};
+            sceAppUtilInit(&init, &boot); // (an error when the options menu did it first: harmless)
+            int lang = SCE_SYSTEM_PARAM_LANG_ENGLISH_US;
+            sceAppUtilSystemParamGetInt(SCE_SYSTEM_PARAM_ID_LANG, &lang);
+            switch (lang)
+            {
+            case SCE_SYSTEM_PARAM_LANG_PORTUGUESE_BR:
+            case SCE_SYSTEM_PARAM_LANG_PORTUGUESE_PT: return "pt-BR";
+            case SCE_SYSTEM_PARAM_LANG_SPANISH: return "es";
+            case SCE_SYSTEM_PARAM_LANG_FRENCH: return "fr";
+            case SCE_SYSTEM_PARAM_LANG_GERMAN: return "de";
+            case SCE_SYSTEM_PARAM_LANG_ITALIAN: return "it";
+            case SCE_SYSTEM_PARAM_LANG_RUSSIAN: return "ru";
+            case SCE_SYSTEM_PARAM_LANG_TURKISH: return "tr";
+            case SCE_SYSTEM_PARAM_LANG_CHINESE_S: return "zh-Hans";
+            case SCE_SYSTEM_PARAM_LANG_JAPANESE: return "ja";
+            case SCE_SYSTEM_PARAM_LANG_KOREAN: return "ko";
+            default: return "en";
+            }
+#else
+            const char *e = std::getenv("SOTC_L1_LANG"); // (the Mac build: a code; no system guess)
+            return e ? e : "en";
+#endif
+        }
+
+        // The chosen language loaded (under g_lock).
+        void choose()
+        {
+            const int setting = hostmenu::settings().language.load();
+            if (setting == g_loadedSetting)
+                return;
+            g_loadedSetting = setting;
+            list();
+            std::string code = setting == 0 ? systemCode() : setting == 1 ? "pt-BR" : setting == 2 ? "en" : "";
+            if (setting >= 3 && static_cast<size_t>(setting - 3) < g_list.size())
+                code = g_list[static_cast<size_t>(setting - 3)].code;
+            g_language = Language();
+            if (code.empty() || code == "en")
+                return;
+            if (!readLanguage(code, g_language, false))
+            {
+                std::fprintf(stderr, "[l1] lang/%s.bin missing or damaged: the game's text stays English\n", code.c_str());
+                g_language = Language();
+                return;
+            }
+            readRegions();
+            std::fprintf(stderr, "[l1] game text: %s (%s), %zu pieces\n", g_language.english.c_str(), g_language.code.c_str(),
+                         g_language.pieces.size());
+        }
+
+        uint64_t fnvWords(const uint8_t *p, size_t bytes)
+        {
+            uint64_t v = 0xCBF29CE484222325ull;
+            for (size_t i = 0; i + 4 <= bytes; i += 4)
+            {
+                uint32_t w;
+                std::memcpy(&w, p + i, 4);
+                v = (v ^ w) * 0x100000001B3ull;
+            }
+            return v;
+        }
+    }
+
+    int settingCount()
+    {
+        std::lock_guard<std::mutex> lock(g_lock);
+        list();
+        return 3 + static_cast<int>(g_list.size());
+    }
+
+    std::string settingName(int setting)
+    {
+        if (setting == 0)
+            return "Automatic";
+        if (setting == 1)
+            return "Português (Brasil)";
+        if (setting == 2)
+            return "English";
+        std::lock_guard<std::mutex> lock(g_lock);
+        list();
+        if (setting < 3 || static_cast<size_t>(setting - 3) >= g_list.size())
+            return "?";
+        const Entry &e = g_list[static_cast<size_t>(setting - 3)];
+        // The menu's font is Latin-1: the own name when it fits, else the English one.
+        for (size_t i = 0; i < e.name.size(); ++i)
+        {
+            const unsigned char c = static_cast<unsigned char>(e.name[i]);
+            if (c >= 0x80 && (c != 0xC2 && c != 0xC3))
+                return e.english;
+            if (c == 0xC2 || c == 0xC3)
+                ++i;
+        }
+        return e.name;
+    }
+
+    void apply(const uint8_t *raw, size_t rawBytes, uint32_t psm, uint32_t width, uint32_t height, const uint32_t *palette,
+               uint8_t *rgba)
+    {
+        if (psm != 0x14u || off() || !raw || !rgba)
+            return;
+        std::lock_guard<std::mutex> lock(g_lock);
+        choose();
+        if (g_language.code.empty())
+            return;
+        if (std::find(g_sizes.begin(), g_sizes.end(), std::make_pair(width, height)) == g_sizes.end())
+            return;
+        const auto found = g_textures.find(fnvWords(raw, rawBytes));
+        if (found == g_textures.end() || found->second.width != width || found->second.height != height)
+            return;
+        // The palette's alpha now against the file's opaque 0x80: a caption fading in or out.
+        uint32_t topAlpha = 0;
+        for (uint32_t i = 0; i < 16u; ++i)
+            topAlpha = std::max<uint32_t>(topAlpha, palette ? palette[i] >> 24 : 0x80u);
+        const uint32_t fade = std::min<uint32_t>(topAlpha, 0x80u); // 0..128
+        const int W = static_cast<int>(width), H = static_cast<int>(height);
+        std::vector<uint8_t> pixels;
+        for (const Region &r : found->second.regions)
+        {
+            const auto piece = g_language.pieces.find(r.id);
+            if (piece == g_language.pieces.end())
+                continue;
+            if (r.box)
+            {
+                // The box stays; its inside takes the box's own colour (the English words go).
+                const int sx = std::clamp(r.bx + 4, 0, W - 1), sy = std::clamp(r.by + r.bh / 2, 0, H - 1);
+                uint8_t fill[4];
+                std::memcpy(fill, rgba + (static_cast<size_t>(sy) * W + sx) * 4u, 4);
+                for (int y = std::max(0, r.by + 3); y < std::min(H, r.by + r.bh - 3); ++y)
+                    for (int x = std::max(0, r.bx + 3); x < std::min(W, r.bx + r.bw - 3); ++x)
+                        std::memcpy(rgba + (static_cast<size_t>(y) * W + x) * 4u, fill, 4);
+            }
+            else
+                for (int y = std::max(0, r.y); y < std::min(H, r.y + r.h); ++y)
+                    if (r.x < W && r.w > 0)
+                        std::memset(rgba + (static_cast<size_t>(y) * W + std::max(0, r.x)) * 4u, 0,
+                                    static_cast<size_t>(std::min(r.w, W - std::max(0, r.x))) * 4u);
+            const Piece &p = piece->second;
+            if (!p.w || !p.h)
+                continue; // "-": the piece left empty
+            const size_t n = static_cast<size_t>(p.w) * p.h * (p.format == 2 ? 4u : 1u);
+            pixels.resize(n);
+            z_stream z{};
+            if (inflateInit2(&z, -15) != Z_OK)
+                continue;
+            z.next_in = const_cast<Bytef *>(g_language.packed.data() + p.at);
+            z.avail_in = static_cast<uInt>(p.bytes);
+            z.next_out = pixels.data();
+            z.avail_out = static_cast<uInt>(n);
+            const int rc = inflate(&z, Z_FINISH);
+            inflateEnd(&z);
+            if (rc != Z_STREAM_END)
+                continue;
+            for (int yy = 0; yy < p.h; ++yy)
+            {
+                const int Y = r.y + p.y + yy;
+                if (Y < 0 || Y >= H)
+                    continue;
+                for (int xx = 0; xx < p.w; ++xx)
+                {
+                    const int X = r.x + p.x + xx;
+                    if (X < 0 || X >= W)
+                        continue;
+                    uint32_t c[3], a;
+                    if (p.format == 2)
+                    {
+                        const uint8_t *s = &pixels[(static_cast<size_t>(yy) * p.w + xx) * 4u];
+                        c[0] = s[0], c[1] = s[1], c[2] = s[2], a = s[3];
+                    }
+                    else
+                    {
+                        const uint8_t b = pixels[static_cast<size_t>(yy) * p.w + xx];
+                        c[0] = c[1] = c[2] = (b >> 4) * 17u;
+                        a = (b & 15u) * 17u;
+                    }
+                    if (!a)
+                        continue;
+                    uint8_t *d = rgba + (static_cast<size_t>(Y) * W + X) * 4u;
+                    for (int k = 0; k < 3; ++k)
+                        d[k] = static_cast<uint8_t>((c[k] * a + d[k] * (255u - a)) / 255u);
+                    const uint32_t a128 = a * fade / 255u; // (PS2 alpha: 0x80 opaque)
+                    d[3] = static_cast<uint8_t>(std::min<uint32_t>(0x80u, a128 + d[3] * (255u - a) / 255u));
+                }
+            }
+        }
+    }
+}

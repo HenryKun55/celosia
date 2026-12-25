@@ -1,4 +1,5 @@
 #include "runtime/host_menu.h"
+#include "runtime/game_text.h"
 #include "runtime/ps2_diag.h"
 #include "runtime/native_recorder.h"
 #include "runtime/native_tuning.h"
@@ -154,8 +155,8 @@ namespace
              "Ajustar mantém a imagem original 4:3 com faixas nas laterais. Esticar preenche a tela. "
              "Nítido usa o maior múltiplo inteiro do tamanho original, então todo pixel tem o mesmo tamanho."},
             {"Volume of the game's sound and music.", "Volume do som e da música do jogo."},
-            {"Language of this menu. Automatic follows the system language.",
-             "Idioma deste menu. Automático segue o idioma do sistema."},
+            {"Language of this menu and of the game's text. Automatic follows the system language. Restart the game to see all of its text change.",
+             "Idioma deste menu e dos textos do jogo. Automático segue o idioma do sistema. Reinicie o jogo para ver todo o texto mudar."},
             {"Closes the game. Unsaved progress is lost.", "Fecha o jogo. O progresso não salvo é perdido."},
             // Round UP1: About, and the updater's texts (VitaUpdate_Error's sentences are keys here too).
             {"port by HenryKun55, made with love", "port por HenryKun55, feito com carinho"},
@@ -259,7 +260,7 @@ namespace
         {kVolume, "Volume", "Volume of the game's sound and music."},
     };
     const Item kSystemItems[] = {
-        {kLanguage, "Language", "Language of this menu. Automatic follows the system language."},
+        {kLanguage, "Language", "Language of this menu and of the game's text. Automatic follows the system language. Restart the game to see all of its text change."},
         {kCpu500, "CPU at 500 MHz",
          "Runs the Vita's CPU at 500 MHz instead of 444 (the game's own kernel module; needs HENkaku / taiHEN). "
          "A few more frames per second; more battery use and heat. If the console refuses, the CPU stays at 444 MHz."},
@@ -463,10 +464,10 @@ namespace
             const int v = g_settings.volume.load();
             return std::string(static_cast<size_t>(v), '|') + std::string(static_cast<size_t>(10 - v), '.') + "  " + std::to_string(v * 10) + "%";
         }
-        case kLanguage:
+        case kLanguage: // round L1: the menu's and the game's text (game_text.h: 3.. the other languages)
         {
-            static const char *langs[] = {"Automatic", "Português", "English"};
-            return T(langs[std::clamp(g_settings.language.load(), 0, 2)]);
+            const int v = g_settings.language.load();
+            return v == 0 ? T("Automatic") : v == 1 ? std::string("Português") : game_text::settingName(v);
         }
         case kQuit: return g_quitArmed ? T("Press X again to quit") : "";
         case kUpdateCheck: return T(g_settings.updateCheck ? "On" : "Off");
@@ -551,7 +552,7 @@ namespace
         case kShowFps: g_settings.showFps = !g_settings.showFps; break;
         case kScreen: g_settings.screenMode = (g_settings.screenMode + 3 + dir) % 3; break;
         case kVolume: g_settings.volume = std::clamp(g_settings.volume + dir, 0, 10); break;
-        case kLanguage: g_settings.language = (g_settings.language + 3 + dir) % 3; break;
+        case kLanguage: { const int n = game_text::settingCount(); g_settings.language = (g_settings.language + n + dir) % n; break; }
         case kUpdateCheck: g_settings.updateCheck = !g_settings.updateCheck; break;
         case kUpdate:
 #if defined(__vita__)
@@ -802,7 +803,7 @@ static void loadFile()
         else if (!std::strcmp(key, "show_fps")) g_settings.showFps = value != 0;
         else if (!std::strcmp(key, "screen")) g_settings.screenMode = std::clamp(value, 0, 2);
         else if (!std::strcmp(key, "volume")) g_settings.volume = std::clamp(value, 0, 10);
-        else if (!std::strcmp(key, "language")) g_settings.language = std::clamp(value, 0, 2);
+        else if (!std::strcmp(key, "language")) g_settings.language = std::clamp(value, 0, 64); // (round L1: game_text checks the range)
         else if (!std::strcmp(key, "cpu500")) g_settings.cpu500 = value != 0;
         else if (!std::strcmp(key, "update_check")) g_settings.updateCheck = value != 0;
     }
