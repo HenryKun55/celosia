@@ -41,6 +41,7 @@
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
+#include "runtime/flight.h"
 
 #include <cstddef>
 #include <cstdio>
@@ -400,10 +401,27 @@ namespace decomp_subthread
         uint64_t g_starts = 0, g_wakes = 0, g_jumps = 0, g_labels = 0, g_jumpsLost = 0;
         size_t g_bytesMax = 0;
 
+        // Round M2 (the p6 crash, docs/m2.md): stderr's last lines do not reach err.txt before the abort, so the stop also goes
+        // to the flight recorder (flight.txt names it: what, a, b, the running object; the abort writes the file) and, on the Vita,
+        // to ux0:data/celosia/nb_stop.txt with the guest stack's first words at b when b is a stack pointer (a sleep / a jump
+        // outside a sub-thread: a = the guest ra, the function that slept; b = its sp).
         [[noreturn]] void stop(const char *what, uint32_t a, uint32_t b)
         {
             std::fprintf(stderr, "[co1] sub-thread: %s (%08x %08x): stop\n", what, a, b);
             std::fflush(stderr);
+            const uint32_t running = g_rdram ? in<uint32_t>(g_rdram, kRunning) : 0u;
+            flight::rec(flight::kSubThreadStop, a, b, running);
+#if defined(__vita__)
+            if (FILE *f = std::fopen("ux0:data/celosia/nb_stop.txt", "a"))
+            {
+                std::fprintf(f, "[co1] sub-thread: %s (%08x %08x): stop | running object %08x record %08x running %d | stack at b", what, (unsigned)a,
+                             (unsigned)b, (unsigned)running, (unsigned)g_record, g_running ? 1 : 0);
+                for (uint32_t i = 0; i < 32u; ++i)
+                    std::fprintf(f, " %08x", (g_rdram && b >= 0x1000u && b + 128u <= 0x2000000u) ? (unsigned)in<uint32_t>(g_rdram, b + 4u * i) : 0u);
+                std::fprintf(f, "\n");
+                std::fclose(f);
+            }
+#endif
             std::abort();
         }
 

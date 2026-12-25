@@ -60,6 +60,7 @@ namespace flight
         kNbBadEntry,  // round M10: a native entered inside its function (nb_rt.cpp nb::badEntry): a address, b ra, c pc
         kPlaceBad,    // round FX1: a watched place became non-finite or |v| > 1e20 (stage_manager.cpp watchPlaces): a what, b object, c x's bits
         kPlaceGood,   // round FX1: it is a place again: a what, b object, c x's bits
+        kSubThreadStop, // round M2: a sub-thread stop (decomp_subthread.cpp host::stop, then the abort): a, b its numbers, c the running object
         kEvents
     };
     // One event: 32 bytes. seq is the event's number + 1, stored last (0 while it is being written).

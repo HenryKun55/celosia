@@ -13,7 +13,7 @@ IN="300v:START:12;+120v:START:12;+120v:START:12;+120v:START:12;+150v:CROSS:8:r90
 [ -n "$FULLIN" ] && IN="$FULLIN"
 for at in $BU; do ( bash burst.sh $N $T $at 12 ) & done
 [ -n "$VID" ] && ( bash vid.sh $N $T $VID ) & # (M1: VID="<at s> <secs>": the window as video, vid.sh)
-export IN MCD=${MCD:-$W/Mcd001-console.ps2} SETTINGS=${SETTINGS:-$W/settings-console.cfg} SHOTS_FROM=${SHOTS_FROM:-40} SHOTS_EVERY=${SHOTS_EVERY:-10} MHZ=${MHZ:-240} NOSND=1 T3=$T
+export IN MCD=${MCD:-$W/Mcd001-console.ps2} SETTINGS=${SETTINGS:-$W/settings-console.cfg} SHOTS_FROM=${SHOTS_FROM:-40} SHOTS_EVERY=${SHOTS_EVERY:-10} MHZ=${MHZ:-240} T3=$T; [ "$SND" = 1 ] || export NOSND=1 # (SND=1: audio on, no PS2X_NO_SPU2_AUDIO)
 bash $SH/v3klock.sh bash $SH/slot.sh bash $W/v3k.sh $V $N $S SOTC_AUDIO_LOG=0 SOTC_FRAME_LOG=1 "$@" > $W/$N.out 2>&1
 wait
 E=runs/$N/err.txt
