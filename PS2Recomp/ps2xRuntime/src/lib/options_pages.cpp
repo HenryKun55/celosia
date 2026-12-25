@@ -987,7 +987,7 @@ void draw(int screenWidth, int screenHeight)
         }
         const float la = r.selected ? 1.0f : 0.5f;
         // (a label longer than its room, before the values' column, is drawn smaller to fit)
-        const float room = valueX - 120.0f - labelX, lw = width(r.label, kLabel);
+        const float room = valueX - 165.0f - labelX, lw = width(r.label, kLabel);
         text(r.label, labelX, y + (lw > room ? kLabel * (1.0f - room / lw) * 0.5f : 0.0f), lw > room ? kLabel * room / lw : kLabel, la);
         if (r.selected)
             cursor(labelX, y, kLabel);
