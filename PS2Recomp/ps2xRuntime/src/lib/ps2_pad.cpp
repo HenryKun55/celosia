@@ -7,6 +7,9 @@
 #include <algorithm>
 #include "runtime/host_menu.h"
 #include "runtime/native_recorder.h"
+#include "runtime/options_pages.h"
+#include "runtime/pad_options.h"
+#include "runtime/ps2_diag.h"
 #include <map>
 #include <sstream>
 #include <string>
@@ -216,25 +219,16 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
         // A modern stick at rest reads a few percent off centre and never
         // still; the DualShock 2 came back to 0x80. Games aim with the raw
         // values (SotC's sword follows them every frame), so a radial dead
-        // zone rescaled to the full range: PS2X_STICK_DEADZONE (0..0.9, 0.18).
-        static const float deadZone = []
+        // zone rescaled to the full range: PS2X_STICK_DEADZONE (0..0.9, 0.18; for this run, over the Controls page).
+        // Round M2: each stick's dead zone, outer zone, anti dead zone and response from the Controls page
+        // (pad_options.h: the defaults are this zone, bit for bit).
+        static const float deadOverride = []
         {
             const char *env = std::getenv("PS2X_STICK_DEADZONE");
-            const float v = env ? static_cast<float>(std::atof(env)) : 0.18f;
-            return std::clamp(v, 0.0f, 0.9f);
+            return env ? std::clamp(static_cast<float>(std::atof(env)), 0.0f, 0.9f) : -1.0f;
         }();
-        auto shape = [](float &x, float &y)
-        {
-            const float m = std::sqrt(x * x + y * y);
-            if (m <= deadZone)
-            {
-                x = y = 0.0f;
-                return;
-            }
-            const float scale = std::min(1.0f, (m - deadZone) / (1.0f - deadZone)) / m;
-            x *= scale;
-            y *= scale;
-        };
+        const pad_options::PadOptions &po = hostmenu::settings().pad;
+        auto shape = [&po](float &x, float &y, bool right) { pad_options::shape(right ? po.right : po.left, deadOverride, x, y); };
         static const bool logAxes = std::getenv("PS2X_LOG_PAD") != nullptr;
         if (logAxes)
         {
@@ -242,8 +236,13 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
             if (++every % 30 == 0)
                 std::fprintf(stderr, "[pad] raw L %+.3f %+.3f R %+.3f %+.3f\n", lx, ly, rx, ry);
         }
-        shape(lx, ly);
-        shape(rx, ry);
+        shape(lx, ly, false);
+        shape(rx, ry, true);
+        if (po.swapSticks) // (round M2: the Controls page's "Swap sticks")
+        {
+            std::swap(lx, rx);
+            std::swap(ly, ry);
+        }
         auto toByte = [](float v) { return static_cast<uint8_t>(std::clamp(128.0f + v * 127.5f, 0.0f, 255.0f)); };
         data[6] = toByte(lx);
         data[7] = toByte(ly);
@@ -624,6 +623,24 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
     if (hostmenu::gameOptionsShown())
         btns |= PAD_SQUARE;
     btns &= static_cast<uint16_t>(~g_steerButtons.load(std::memory_order_relaxed)); // Round S7: buttons held by game code
+    // Round M2: the Controls page's button map and camera sensitivity (pad_options.h; nothing at the defaults). The map is
+    // left out while the port's options pages are up, so a map without Cross can always be undone there.
+    {
+        const pad_options::PadOptions &po = hostmenu::settings().pad;
+        options_pages::notePad(static_cast<uint16_t>(~btns));
+        if (!options_pages::shown())
+            btns = static_cast<uint16_t>(~pad_options::mapButtons(po, static_cast<uint16_t>(~btns)));
+        data[4] = pad_options::scaleByte(data[4], po.camX);
+        data[5] = pad_options::scaleByte(data[5], po.camY);
+#if defined(PLATFORM_VITA)
+        SetRearTouchTriggers(po.rearTouch);
+#endif
+        static const bool log = [] { const char *e = ps2_diag::env("SOTC_M2_PADLOG"); return e && e[0] == '1'; }();
+        static uint32_t reads = 0;
+        if (log && ++reads % 30 == 0)
+            std::fprintf(stderr, "[m2pad] read %u: L %02x %02x R %02x %02x pressed %04x\n", reads, data[6], data[7], data[4], data[5],
+                         static_cast<unsigned>(static_cast<uint16_t>(~btns)));
+    }
     data[2] = static_cast<uint8_t>(btns & 0xFF);
     data[3] = static_cast<uint8_t>(btns >> 8);
     native_recorder::padRead(data); // (the scene recorder: what the game read)
