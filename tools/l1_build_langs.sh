@@ -11,7 +11,7 @@ OUT=${OUT:-$L}
 FONTS=${FONTS:-$WT/build/lang-fonts}
 BIN=${BIN:-$WT/build/l1_render}
 mkdir -p "$OUT" "$(dirname "$BIN")"
-{ [ -s "$FONTS/OFL.txt" ] && [ -s "$FONTS/SourceSans3-Regular.ttf" ] && [ -s "$FONTS/SourceSans3-Semibold.ttf" ]; } || bash $WT/tools/l1_fonts.sh "$FONTS" > /dev/null
+{ [ -s "$FONTS/OFL.txt" ] && [ -s "$FONTS/SourceSans3-Regular.ttf" ] && [ -s "$FONTS/SourceSans3-Semibold.ttf" ] && [ -s "$FONTS/NotoNaskhArabic-Medium.ttf" ] && [ -s "$FONTS/NotoNastaliqUrdu-Bold.ttf" ] && [ -s "$FONTS/NotoSansJP-Light.otf" ]; } || bash $WT/tools/l1_fonts.sh "$FONTS" > /dev/null
 [ "$BIN" -nt $WT/tools/l1_render.swift ] || swiftc -O -o "$BIN" $WT/tools/l1_render.swift
 codes=("$@")
 # (round M2: en too, PAGE_ONLY: lang/en.bin carries only the options pages' English pictures and their font)
