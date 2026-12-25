@@ -19,7 +19,7 @@ case $R in
          EXTRA=(SOTC_M1_SELECT2=1); SHOTS_FROM=${SHOTS_FROM:-20}; SHOTS_EVERY=${SHOTS_EVERY:-4};;
   load) IN="$STARTS;+150v:CROSS:8:r90;@3d:WAIT;+300v@5:CROSS:8;+600v@5:START:12;+400v:TRIANGLE:6;+400v:CIRCLE:6"
         SHOTS_FROM=${SHOTS_FROM:-50}; SHOTS_EVERY=${SHOTS_EVERY:-5};;
-  new) IN="$STARTS;+150v:UP:8;+40v:CROSS:8:r90"; SHOTS_FROM=${SHOTS_FROM:-90}; SHOTS_EVERY=${SHOTS_EVERY:-4};;
+  new) IN="$STARTS;+150v:UP:8;+40v:CROSS:8:r90@1466db0=1"; SHOTS_FROM=${SHOTS_FROM:-90}; SHOTS_EVERY=${SHOTS_EVERY:-4};;
   *) echo "l1run.sh: unknown route $R" >&2; exit 2;;
 esac
 echo "$(date +%H:%M) $N queued (tree $T)" >> val.log
