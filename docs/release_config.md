@@ -127,6 +127,7 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_L1=0` | round L1 (docs/l1.md): the game's text stays the original English whatever the options menu's Language says (no translated pieces drawn into the text textures) | no |
 | `SOTC_M1_SELECT2=1` | round M1 (docs/m1.md): opt-in for testers, off by default: Select pressed twice opens the port's settings menu again, as before M1 (the menu is reached from the game's Options screen, its "Port settings" line, Square) | no |
 | `SOTC_M2=0` | round M2 (docs/m2.md): the game's Options screen is the game's own list again with round M1's "Port settings" line (Square opens the port's menu) instead of the port's category pages (Game, Display, Graphics, Sound, Controls, Accessibility) | no |
+| `SOTC_M3=0` | round M3 (docs/m3.md): the options pages are round M2's again (no CONTROL MAPPING page, no gyro / touch zones / layout presets, no restart-only rows or restart page, M2's button map) and the pad is M2's path | no |
 | `SOTC_SP7_LIGHT=1` | round SP7 (docs/sp7.md): opt-in, off by default: walk 1's layout colour managers made ahead on a helper thread (core 3); the same lights; its in-run A/B is a loss (the default, the serial walk with the native manager, is faster) | no |
 
 The switches are independent in the code. X1, W2 and X3 were only ever checked with D1NATIVE on (W2 acts inside D1's bodies):
