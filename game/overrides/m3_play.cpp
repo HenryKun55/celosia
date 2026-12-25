@@ -14,12 +14,14 @@ namespace nb
 {
 void m3NoteMenuPad()
 {
-    play_state::noteMenuPad();
+    if (play_state::enabled())
+        play_state::noteMenuPad();
 }
 
 void m3NoteAiming()
 {
-    play_state::noteAiming();
+    if (play_state::enabled())
+        play_state::noteAiming();
 }
 
 // "Skip intro" (Game page, restart-only: read once, at the logo screen): the logo fades in and out without its 3 s hold.
