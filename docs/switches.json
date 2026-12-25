@@ -20199,5 +20199,21 @@
    "docs/vb2.md"
   ],
   "kill_switch": true
+ },
+ "SOTC_M1_SELECT2": {
+  "class": "A",
+  "default_now": "off (SOTC_M1_SELECT2=1 turns it on, ps2_diag::env: env / env.txt, every build)",
+  "proposed_default": "off",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp"
+  ],
+  "round": "M1",
+  "evidence": "Round M1 (docs/m1.md): the port's settings menu is opened from the game's own Options screen (title and pause menus: a 'Port settings' line with the Square sign drawn over the screen's main list, Square opens the menu, Circle closes it back to the game's Options where they were); Select pressed twice no longer opens it. SOTC_M1_SELECT2=1 brings the old Select x2 shortcut back for testers.",
+  "role": "switch",
+  "console": "pending",
+  "docs": [
+   "docs/m1.md"
+  ],
+  "kill_switch": false
  }
 }
