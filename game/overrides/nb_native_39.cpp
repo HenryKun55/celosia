@@ -1,6 +1,7 @@
 // nb_native_39.cpp: round NB1 (tools/nb_decomp.py; docs/decomp_nb1.md). Generated: do not edit.
 #include "nb_native.h"
 #include "nb_entry.h"
+#include "runtime/host_menu.h"
 
 namespace nb
 {
@@ -1994,6 +1995,9 @@ float gamecore_sub_013ADDA0(gptr<S1105> p1, uint32_t p2, gptr<S4937> p3, uint32_
     n2 = slot::MakeStrHashValue(g::a_014694b8, 0, 0, 0, 0, 0, 0, fr, x1, nd, 0x13adddcu);
     tick(8);
     n3 = SpriteMenuGetLayerNoByHash(p1, n2);
+    // Round M1: the Options screen's main list is up (title or pause): the port's settings line is offered over it.
+    if (n1 == n3)
+        hostmenu::gameOptionsFrame();
     if (n1 != n3)
     {
         tick(8);
