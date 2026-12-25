@@ -17,6 +17,7 @@
 #include <psp2/kernel/sysmem.h>
 #include <psp2/power.h>
 #include <psp2/touch.h>
+#include <psp2/motion.h>
 
 #include <algorithm>
 #include <atomic>
@@ -774,6 +775,8 @@ namespace
     // Controls: ports 0 (Vita / PS TV virtual) and 1 (PS TV first DS3/DS4) merged.
     SceCtrlData g_pad{};
     bool g_rearLeft = false, g_rearRight = false;
+    unsigned g_rearZones = 0, g_frontZones = 0; // round M3 (GetTouchZones)
+    std::atomic<bool> g_frontOn{false};
     std::atomic<bool> g_rearTriggers{true}; // round M2: the Controls page's "Rear touchpad as L2 / R2"
 
     // Audio: one port of the system's sound output, fed by a thread of its own (round SZ2: in place of SDL2, the
@@ -814,6 +817,7 @@ namespace
         // halves stand in for them.
         SceTouchData touch{};
         g_rearLeft = g_rearRight = false;
+        unsigned zones = 0;
         if (sceTouchPeek(SCE_TOUCH_PORT_BACK, &touch, 1) > 0)
         {
             for (unsigned i = 0; i < touch.reportNum; ++i)
@@ -822,7 +826,25 @@ namespace
                     g_rearLeft = true;
                 else
                     g_rearRight = true;
+                // (round M3: the quarters; the rear panel reports y 0 .. 889)
+                zones |= 1u << ((touch.report[i].x < 960 ? 0 : 1) + (touch.report[i].y < 445 ? 0 : 2));
             }
+        }
+        g_rearZones = zones;
+        // Round M3: the front screen's top corners (1920 x 1088 in its reports): the outer fifth of the width, the top quarter.
+        g_frontZones = 0;
+        if (g_frontOn.load(std::memory_order_relaxed))
+        {
+            SceTouchData front{};
+            if (sceTouchPeek(SCE_TOUCH_PORT_FRONT, &front, 1) > 0)
+                for (unsigned i = 0; i < front.reportNum; ++i)
+                    if (front.report[i].y < 272)
+                    {
+                        if (front.report[i].x < 384)
+                            g_frontZones |= 16u;
+                        else if (front.report[i].x >= 1536)
+                            g_frontZones |= 32u;
+                    }
         }
     }
 
@@ -1688,6 +1710,45 @@ bool IsKeyPressed(int) { return false; }
 bool IsGamepadAvailable(int gamepad) { return gamepad == 0; }
 
 void SetRearTouchTriggers(bool on) { g_rearTriggers.store(on, std::memory_order_relaxed); } // (round M2)
+
+unsigned GetTouchZones(bool front)
+{
+    if (front && !g_frontOn.exchange(true, std::memory_order_relaxed))
+        sceTouchSetSamplingState(SCE_TOUCH_PORT_FRONT, SCE_TOUCH_SAMPLING_STATE_START);
+    return g_rearZones | (front ? g_frontZones : 0u);
+}
+
+bool GetMotionRates(bool on, float *yaw, float *pitch)
+{
+    static bool sampling = false;
+    *yaw = *pitch = 0.0f;
+    if (!on)
+    {
+        if (sampling)
+        {
+            sceMotionStopSampling();
+            sampling = false;
+            std::fprintf(stderr, "[m3] gyro: sampling stopped\n");
+        }
+        return false;
+    }
+    if (!sampling)
+    {
+        if (sceMotionStartSampling() < 0)
+            return false;
+        sceMotionSetTiltCorrection(0);
+        sceMotionSetGyroBiasCorrection(1);
+        sampling = true;
+        std::fprintf(stderr, "[m3] gyro: sampling started\n");
+    }
+    SceMotionState st{};
+    if (sceMotionGetState(&st) < 0)
+        return false;
+    // (turning the console to the right: negative about its y; its top tilting up: negative about its x)
+    *yaw = -st.angularVelocity.y;
+    *pitch = -st.angularVelocity.x;
+    return true;
+}
 
 bool IsGamepadButtonDown(int gamepad, int button)
 {

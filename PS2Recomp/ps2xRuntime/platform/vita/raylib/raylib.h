@@ -192,6 +192,12 @@ bool IsGamepadAvailable(int gamepad);
 bool IsGamepadButtonDown(int gamepad, int button);
 // Round M2 (Vita only): the rear touchpad's halves as L2 / R2 (on by default).
 void SetRearTouchTriggers(bool on);
+// Round M3: the touch zones as controls (bit 0..3: the rear touchpad's upper left, upper right, lower left, lower right
+// quarters; bit 4, 5: the front screen's top left and top right corners, sampled from the first call with front on).
+unsigned GetTouchZones(bool front);
+// Round M3: the console's turn from its motion sensors (rad/s; yaw: turned to the right, pitch: its top tilted up).
+// Sampling starts at the first call with on and stops at a call with off; false when there is no reading.
+bool GetMotionRates(bool on, float *yaw, float *pitch);
 float GetGamepadAxisMovement(int gamepad, int axis);
 
 // Audio (streams with a callback; one-shot sounds are not used on Vita)

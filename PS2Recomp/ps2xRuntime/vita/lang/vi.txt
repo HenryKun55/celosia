@@ -681,3 +681,39 @@ page: Button map = Gán nút
 page: Legend confirm = {x} = Xác nhận
 page: Legend back = {tri} = Quay lại
 # ---- end of the options pages ----
+
+# ---- Options pages, round M3 (page: <English> = <text>; docs/m3.md) ----
+page: Control mapping = Gán nút điều khiển
+page: Classic = Cổ điển
+page: Gyro aim = Ngắm bằng con quay
+page: While aiming = Khi ngắm
+page: Gyro sensitivity = Độ nhạy con quay
+page: Invert gyro horizontal = Đảo con quay ngang
+page: Invert gyro vertical = Đảo con quay dọc
+page: Recentre on aim start = Căn giữa khi bắt đầu ngắm
+page: Gyro noise floor = Ngưỡng nhiễu con quay
+page: Button layout = Bố cục nút
+page: Default = Mặc định
+page: Southpaw = Tay trái
+page: Touch = Cảm ứng
+page: Front screen corners as buttons = Góc màn hình làm nút
+page: Jump = Nhảy
+page: Action = Hành động
+page: Horse control = Điều khiển ngựa
+page: Attack = Tấn công
+page: Grab = Bám
+page: View colossus = Nhìn cự tượng
+page: Next weapon = Vũ khí kế tiếp
+page: Previous weapon = Vũ khí trước
+page: Zoom = Phóng to
+page: Look = Nhìn
+page: Map / pause = Bản đồ / tạm dừng
+page: Press a button = Nhấn một nút
+page: Pause when the Vita suspends = Tạm dừng khi Vita vào chế độ nghỉ
+page: Skip intro = Bỏ qua phần mở đầu
+page: Field of view = Góc nhìn
+page: Restart now = Khởi động lại ngay
+page: Later = Để sau
+page: Some options apply when the game restarts = Một số tùy chọn áp dụng khi khởi động lại trò chơi
+page: Restart the game to apply = Khởi động lại trò chơi để áp dụng
+# ---- end of the options pages, round M3 ----

@@ -684,3 +684,39 @@ page: Button map = Назначение кнопок
 page: Legend confirm = {x} = Подтвердить
 page: Legend back = {tri} = Назад
 # ---- end of the options pages ----
+
+# ---- Options pages, round M3 (page: <English> = <text>; docs/m3.md) ----
+page: Control mapping = Назначение кнопок
+page: Classic = Классическая
+page: Gyro aim = Прицел гироскопом
+page: While aiming = При прицеливании
+page: Gyro sensitivity = Чувствительность гироскопа
+page: Invert gyro horizontal = Инвертировать гироскоп по горизонтали
+page: Invert gyro vertical = Инвертировать гироскоп по вертикали
+page: Recentre on aim start = Центрировать в начале прицеливания
+page: Gyro noise floor = Порог шума гироскопа
+page: Button layout = Раскладка кнопок
+page: Default = По умолчанию
+page: Southpaw = Для левши
+page: Touch = Сенсор
+page: Front screen corners as buttons = Углы экрана как кнопки
+page: Jump = Прыжок
+page: Action = Действие
+page: Horse control = Управление конём
+page: Attack = Атака
+page: Grab = Захват
+page: View colossus = Обзор колосса
+page: Next weapon = Следующее оружие
+page: Previous weapon = Предыдущее оружие
+page: Zoom = Приближение
+page: Look = Обзор
+page: Map / pause = Карта / пауза
+page: Press a button = Нажмите кнопку
+page: Pause when the Vita suspends = Пауза при переходе Vita в режим ожидания
+page: Skip intro = Пропустить заставку
+page: Field of view = Поле зрения
+page: Restart now = Перезапустить сейчас
+page: Later = Позже
+page: Some options apply when the game restarts = Некоторые настройки применятся после перезапуска игры
+page: Restart the game to apply = Перезапустите игру, чтобы применить
+# ---- end of the options pages, round M3 ----

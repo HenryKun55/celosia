@@ -548,6 +548,7 @@ namespace game_text
                         std::memset(rgba + (static_cast<size_t>(y) * W + std::max(0, r.x)) * 4u, 0,
                                     static_cast<size_t>(std::min(r.w, W - std::max(0, r.x))) * 4u);
             const Piece &p = piece->second;
+            const bool menu = !r.cap && !r.box; // (a menu atlas's word)
             if (!p.w || !p.h)
                 return; // "-": the piece left empty
             const size_t n = static_cast<size_t>(p.w) * p.h * (p.format == 2 ? 4u : 1u);
@@ -588,8 +589,17 @@ namespace game_text
                     if (!a)
                         continue;
                     uint8_t *d = rgba + (static_cast<size_t>(Y) * W + X) * 4u;
-                    for (int k = 0; k < 3; ++k)
-                        d[k] = static_cast<uint8_t>((c[k] * a + d[k] * (255u - a)) / 255u);
+                    if (menu)
+                    {
+                        // Round M3: a menu piece's colour over what is under it by both alphas ("over"): its letters keep
+                        // their white at the soft edges, as the game's own atlases do (the region was cleared: no grey rim).
+                        const uint32_t da = std::min<uint32_t>(255u, d[3] * 2u), under = da * (255u - a) / 255u, out = a + under;
+                        for (int k = 0; k < 3; ++k)
+                            d[k] = static_cast<uint8_t>(out ? (c[k] * a + d[k] * under) / out : 0u);
+                    }
+                    else
+                        for (int k = 0; k < 3; ++k)
+                            d[k] = static_cast<uint8_t>((c[k] * a + d[k] * (255u - a)) / 255u);
                     const uint32_t a128 = a * fade / 255u; // (PS2 alpha: 0x80 opaque)
                     d[3] = static_cast<uint8_t>(std::min<uint32_t>(0x80u, a128 + d[3] * (255u - a) / 255u));
                 }

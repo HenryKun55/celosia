@@ -45,6 +45,11 @@ namespace options_pages
     // The pad's pressed buttons at each read (PS2 masks, active high, before the Controls page's map): L1 / R1 switch
     // pages (the game's menu input has no bits for them).
     void notePad(uint16_t pressed);
+    // Round M3: the controls held at each read (pad_options::Control bits, touch zones included, before any mapping): the
+    // CONTROL MAPPING page's capture.
+    void noteControls(uint32_t controls);
+    // Round M3's live proof (SOTC_M3_CYCLE=<reads>; game thread, each pad read): in play, the port's rows step one by one.
+    void testCycle();
     // The port's pages are shown (the host draws them; any thread).
     bool shown();
     // Draws the shown page (host thread, inside BeginDrawing / EndDrawing).

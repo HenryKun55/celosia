@@ -85,6 +85,113 @@ let faces: Faces = {
     default: return Faces(regular: "NotoSans-Regular.ttf", bold: "NotoSans-SemiBold.ttf", caption: "NotoSans-LightItalic.ttf", scale: 1.0, upright: "NotoSans-Light.ttf")
     }
 }()
+// Round M3 (docs/m3.md): the menu atlases' words (kind "menu": options, pause, memory card, title, place names, time attack,
+// game over, end, controller alert) in the game's own lettering. The game's atlases are a Myriad-like humanist sans in pure
+// white with no shadow (their texels are white, only the alpha varies: tools/m3kit/fontl1.py measure), so Latin, Cyrillic,
+// Greek and Vietnamese are drawn in Source Sans 3 (SIL OFL 1.1, the face of round M2's pages) at the weight, size, width
+// and softness measured per atlas against the English pictures (en.txt drawn as a language, the same words: ink height,
+// ink width, ink and the share of solid texels near the original's), white, no shadow (the port composites the piece "over",
+// game_text::apply, so its soft edges stay white). Other scripts: their Noto faces, the same treatment (otherTune). A word longer than the
+// English is squeezed to 49% of the face's width before it is made smaller (L1's 62% of Noto Bold, which is wider).
+// M3_L1_<PREFIX>=face,size,stroke,kern,xs,blur,top overrides a row (tuning: tools/m3kit/fontl1.sh), M3_L1_SQUEEZE the limit.
+// size: px; stroke: fill + stroke, % of the size (0 none); kern: % of the size; xs: width; blur: sigma, texels; top: the caps'
+// top below the region's top, texels (a one-line piece's baseline at the cap height + top; CoreText puts it on whole texels).
+// the top of a one-line game-face piece above its baseline: the cap height, or an accented capital's mark (Á, Ã, É: the room
+// keeps it, the word drawn smaller), not a lowercase ascender's small rise above the caps
+func capTop(_ laid: Laid, _ font: CTFont, _ size: CGFloat) -> CGFloat {
+    let cap = CTFontGetCapHeight(font)
+    guard let line = laid.lines.first else { return cap }
+    let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds).maxY
+    return ink > cap + size * 0.1 ? ink : cap
+}
+// how far a dot below (ạ) reaches under the baseline in this font (a descender's tail may still be cut, the dot is not)
+func dotDepth(_ font: CTFont) -> CGFloat {
+    let line = CTLineCreateWithAttributedString(NSAttributedString(string: "\u{1EA1}", attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font]))
+    return max(0, -CTLineGetBoundsWithOptions(line, .useGlyphPathBounds).minY)
+}
+struct MenuStyle { var face: String; var size, stroke, kern, xs, blur, top: CGFloat }
+func menuStyle(_ id: String) -> MenuStyle {
+    let prefix = String(id.split(separator: ".").first ?? "")
+    var s: MenuStyle
+    switch prefix {
+    // option_font2_e: a regular weight, wide (English ink height 1.09, width 0.98, ink 1.02, solid 0.37 against 0.36)
+    case "option": s = MenuStyle(face: "SourceSans3-Regular.ttf", size: 16.45, stroke: -1.25, kern: 0.0, xs: 0.95, blur: 0.35, top: 0.2)
+    // pause_font3_e: smaller and lighter, spaced (1.00, 0.99, 0.90, 0.36 against 0.33)
+    case "pause": s = MenuStyle(face: "SourceSans3-Medium.ttf", size: 15.0, stroke: 0, kern: 2.0, xs: 1.0, blur: 0.35, top: 1.7)
+    // game_over_layout_e (1.00, 0.94, 0.94)
+    case "gameover": s = MenuStyle(face: "SourceSans3-Regular.ttf", size: 16.0, stroke: -1.0, kern: 0.0, xs: 0.95, blur: 0.35, top: 0.3)
+    // end_e: one big light word (1.00, 0.97, 0.89, 0.32 against 0.32)
+    case "end": s = MenuStyle(face: "SourceSans3-Light.ttf", size: 25.0, stroke: -1.5, kern: 0.0, xs: 0.85, blur: 0.35, top: 7.6)
+    // load_title_font2_us, save_font2_us, save_point_font3_us, time_attack_font_us, controller_alert: a bold weight
+    // (1.00, 1.00, 1.04, 0.48 against 0.51)
+    default: s = MenuStyle(face: "SourceSans3-Semibold.ttf", size: 16.8, stroke: -1.5, kern: 0.5, xs: 1.0, blur: 0.35, top: 0.4)
+    }
+    if let e = ProcessInfo.processInfo.environment["M3_L1_" + prefix.uppercased()] {
+        let p = e.split(separator: ",").map { CGFloat(Double($0) ?? 0) }
+        let face = String(e.split(separator: ",").first ?? "")
+        if p.count == 7 { s = MenuStyle(face: face, size: p[1], stroke: p[2], kern: p[3], xs: p[4], blur: p[5], top: p[6]) }
+    }
+    return s
+}
+let menuLatin = script == "latin"
+let kGameSqueeze = CGFloat(Double(ProcessInfo.processInfo.environment["M3_L1_SQUEEZE"] ?? "") ?? 0.49)
+let menuGame = ProcessInfo.processInfo.environment["M3_L1_OFF"] != "1" // (M3_L1_OFF=1: L1's menu lettering, for the sheets)
+// Source Sans 3 in the weight asked, Noto Sans behind it for any letter it lacks
+func gameMenuFont(_ file: String, _ size: CGFloat) -> CTFont {
+    let face = loadFont(file, size)
+    let noto = loadFont("NotoSans-SemiBold.ttf", size)
+    let attrs: [CFString: Any] = [kCTFontCascadeListAttribute: [CTFontCopyFontDescriptor(noto)]]
+    return CTFontCreateCopyWithAttributes(face, size, nil, CTFontDescriptorCreateWithAttributes(attrs as CFDictionary))
+}
+// Round M3: the other scripts' menu words get the same treatment (white, no shadow, the blur) in their Noto face of the
+// atlas's weight (Light / Regular / Medium / SemiBold: the Source Sans weight of menuStyle mapped to the faces there are),
+// at a size and stroke per script measured against the English pictures (ink height and the share of solid texels: the
+// sheets of tools/m3kit/fontsheets.sh). M3_L1X=size,stroke,xs overrides the script's row (tuning).
+struct OtherTune { var size, stroke, xs: CGFloat; var dy: CGFloat = 0 }
+// a one-line piece's ink above (maxY) and below (minY) its baseline
+func inkBox(_ laid: Laid) -> CGRect {
+    guard let line = laid.lines.first else { return .zero }
+    return CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+}
+let otherTune: OtherTune = {
+    var t: OtherTune
+    switch script {
+    // (size: of L1's; stroke: added to the atlas's; dy: texels down. The ink height and solid share against the English's
+    // option / pause / title atlases, tools/m3kit/fontx.sh: and the sheets by eye: CJK 1.09 / 0.92 / 1.00)
+    case "sc", "jp", "kr": t = OtherTune(size: 0.9, stroke: -1.0, xs: 1.0) // (Medium for SemiBold: Bold or more stroke fills the ideographs' counters)
+    case "devanagari": t = OtherTune(size: 0.92, stroke: -1.5, xs: 1.0) // (1.09 / 1.07 / 1.08)
+    case "bengali": t = OtherTune(size: 0.95, stroke: -1.0, xs: 1.0) // (1.15 / 1.07 / 1.00)
+    case "arabic": t = OtherTune(size: 0.94, stroke: -1.5, xs: 1.0, dy: -0.6) // (1.18 / 1.14 / 1.00)
+    case "urdu": t = OtherTune(size: 0.94, stroke: -3.0, xs: 1.0, dy: -1.4) // (Nastaliq's thin hairlines: more stroke; 1.18 / 1.14 / 1.08)
+    default: t = OtherTune(size: 1.0, stroke: -2.0, xs: 1.0)
+    }
+    if let e = ProcessInfo.processInfo.environment["M3_L1X"] {
+        let p = e.split(separator: ",").map { CGFloat(Double($0) ?? 0) }
+        if p.count >= 3 { t = OtherTune(size: p[0], stroke: p[1], xs: p[2], dy: p.count > 3 ? p[3] : 0) }
+    }
+    return t
+}()
+func otherFace(_ sourceSans: String) -> String {
+    var w = "Regular"
+    for k in ["Light", "Medium", "Semibold"] where sourceSans.contains(k) { w = k == "Semibold" ? "SemiBold" : k }
+    let cjkSemi = ProcessInfo.processInfo.environment["M3_L1X_SEMI"] ?? "Medium"
+    switch script {
+    case "sc", "jp", "kr":
+        let tag = script.uppercased()
+        return "NotoSans\(tag)-\(w == "SemiBold" ? cjkSemi : w).otf"
+    case "devanagari": return "NotoSansDevanagari-\(w).ttf"
+    case "bengali": return "NotoSansBengali-\(w).ttf"
+    case "arabic": return "NotoNaskhArabic-\(w == "Light" ? "Regular" : w).ttf"
+    case "urdu": return w == "SemiBold" ? "NotoNastaliqUrdu-Bold.ttf" : "NotoNastaliqUrdu-Regular.ttf"
+    default: return faces.bold
+    }
+}
+// (the script's face, Source Sans of the same weight behind it for the Latin inside)
+func otherMenuFont(_ file: String, _ latin: String, _ size: CGFloat) -> CTFont {
+    let f = loadFont(file, size)
+    let attrs: [CFString: Any] = [kCTFontCascadeListAttribute: [CTFontCopyFontDescriptor(loadFont(latin, size))]]
+    return CTFontCreateCopyWithAttributes(f, size, nil, CTFontDescriptorCreateWithAttributes(attrs as CFDictionary))
+}
 // Latin (digits, "R1", names) inside another script: Noto Sans first in the cascade, so the system's fonts are never used.
 func withCascade(_ f: CTFont, _ size: CGFloat) -> CTFont {
     if script == "latin" { return f }
@@ -239,18 +346,48 @@ func render(_ id: String, _ text: String, _ r: Region) -> Picture? {
         fontFile = (script == "latin" && r.h < 20) ? "NotoSans-Bold.ttf" : faces.bold // the atlases' words are bold
         if r.h >= 28 { maxLines = max(1, r.h / 15) } // multi-line pieces (controller alert)
     }
+    let style = menuStyle(id) // (round M3: the menu atlases' lettering)
+    let gameFace = r.kind == "menu" && menuLatin && menuGame
+    if gameFace { fontFile = style.face; size = style.size }
+    let gameOther = r.kind == "menu" && !menuLatin && menuGame
+    // (a Vietnamese dot below a letter, ạ ụ ợ: it changes the word, so its ink bottom is kept in the row too, not cut as a tail)
+    let dotBelow = gameFace && text.decomposedStringWithCanonicalMapping.unicodeScalars.contains { $0.value == 0x323 }
+    if gameOther { fontFile = otherFace(style.face); size *= otherTune.size }
     size *= faces.scale
     let startSize = size
-    let squeezeMin: CGFloat = r.kind == "menu" ? 0.62 : 0.8 // (menu words may be narrow; sentences keep their shape)
-    var scaleX: CGFloat = 1
-    var laid: Laid! = nil, str: NSAttributedString! = nil, icons = false, font: CTFont! = nil
+    // (menu words may be narrow; sentences keep their shape; round M3: the game's face set at its width xs may go to 62% of it)
+    let squeezeMin: CGFloat = r.kind == "menu" ? (gameFace ? kGameSqueeze : 0.62) : 0.8
+    var scaleX: CGFloat = gameFace ? style.xs : (gameOther ? otherTune.xs : 1)
+    var laid: Laid! = nil, str: NSAttributedString! = nil, icons = false, font: CTFont! = nil, heightSize: CGFloat? = nil
     for _ in 0..<40 {
-        font = withCascade(loadFont(fontFile, size), size)
-        let bold = withCascade(loadFont(faces.bold, size), size)
+        font = gameFace ? gameMenuFont(fontFile, size) : (gameOther ? otherMenuFont(fontFile, style.face, size) : withCascade(loadFont(fontFile, size), size))
+        let bold = gameFace || gameOther ? font! : withCascade(loadFont(faces.bold, size), size)
         (str, icons) = attributed(text, font, bold)
+        if gameOther && style.stroke + otherTune.stroke != 0 { // (the atlas's stroke and the script's)
+            let m = NSMutableAttributedString(attributedString: str)
+            let all = NSRange(location: 0, length: m.length)
+            m.addAttribute(NSAttributedString.Key(kCTStrokeWidthAttributeName as String), value: style.stroke + otherTune.stroke, range: all)
+            m.addAttribute(NSAttributedString.Key(kCTStrokeColorAttributeName as String), value: CGColor(gray: 1, alpha: 1), range: all)
+            str = m
+        }
+        if gameFace && (style.stroke != 0 || style.kern != 0) {
+            let m = NSMutableAttributedString(attributedString: str)
+            let all = NSRange(location: 0, length: m.length)
+            if style.stroke != 0 {
+                m.addAttribute(NSAttributedString.Key(kCTStrokeWidthAttributeName as String), value: style.stroke, range: all) // (fill + stroke, % of the size)
+                m.addAttribute(NSAttributedString.Key(kCTStrokeColorAttributeName as String), value: CGColor(gray: 1, alpha: 1), range: all)
+            }
+            if style.kern != 0 { m.addAttribute(NSAttributedString.Key(kCTKernAttributeName as String), value: size * style.kern / 100, range: all) }
+            str = m
+        }
         laid = layout(str, maxLines == 1 ? 1e5 : maxW / scaleX, font)
         let widest = laid.widths.max() ?? 0
-        let height = CGFloat(laid.lines.count - 1) * laid.pitch + laid.ascent + laid.descent * 0.6
+        // (round M3: the game's words fill their rows, caps at the top and a descender below: their own height, not the face's box)
+        let height = gameOther && maxLines == 1 ? inkBox(laid).height + 1 // (round M3: another script by its own ink, not its face's box)
+            : gameFace && maxLines == 1 && dotBelow ? max(capTop(laid, font, size), inkBox(laid).maxY) + dotDepth(font) + 0.5
+            : gameFace && maxLines == 1 ? (capTop(laid, font, size) > CTFontGetCapHeight(font) ? capTop(laid, font, size) + size * 0.1 : CTFontGetCapHeight(font) + size * 0.2)
+            : CGFloat(laid.lines.count - 1) * laid.pitch + laid.ascent + laid.descent * 0.6
+        if heightSize == nil && height <= roomH + 1 { heightSize = size } // (the size its own ink fills the row at)
         if laid.lines.count <= maxLines && widest * scaleX <= maxW + 0.5 && height <= roomH + 1 { break }
         if laid.lines.count <= maxLines && height <= roomH + 1 && widest * scaleX > maxW && scaleX > squeezeMin {
             scaleX = max(squeezeMin, maxW / widest); continue // squeeze a little before shrinking
@@ -260,8 +397,14 @@ func render(_ id: String, _ text: String, _ r: Region) -> Picture? {
     // a piece that had to shrink hard (or still does not fit) is listed: shorten its text
     let fits = laid.lines.count <= maxLines && (laid.widths.max() ?? 0) * scaleX <= maxW + 0.5
     lastSize = size
-    if !measuring && (!fits || size < (englishSize[id] ?? startSize) * 0.8) { // (smaller than the English in the same room by 20%: shorten)
-        cramped.append(String(format: "%@ %.0f%%%@", id, Double(size / (englishSize[id] ?? startSize) * 100), fits ? "" : " (does not fit)"))
+    if !measuring && r.kind == "menu" && ProcessInfo.processInfo.environment["M3_L1_LOG"] == "1" {
+        FileHandle.standardError.write(String(format: "fit %@ size %.2f of %.2f squeeze %.3f\n", id, Double(size), Double(startSize), Double(scaleX)).data(using: .utf8)!)
+    }
+    // (round M3: a word whose own height (another script's taller letters, marks above and below) fills the row at a smaller
+    // size than the English's: that size is the mark; a shorter text would not make it bigger. Cramped = narrowed by its room)
+    let ref = gameOther || gameFace ? min(englishSize[id] ?? startSize, heightSize ?? startSize) : (englishSize[id] ?? startSize)
+    if !measuring && (!fits || size < ref * 0.8) { // (smaller than the English in the same room by 20%: shorten)
+        cramped.append(String(format: "%@ %.0f%%%@", id, Double(size / ref * 100), fits ? "" : " (does not fit)"))
     }
     let W = r.w, H = r.h
     var buf = [UInt8](repeating: 0, count: W * H * 4)
@@ -269,6 +412,7 @@ func render(_ id: String, _ text: String, _ r: Region) -> Picture? {
     let ctx = CGContext(data: &buf, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W * 4, space: cs,
                         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
     ctx.setAllowsAntialiasing(true); ctx.setShouldSmoothFonts(false); ctx.setAllowsFontSubpixelPositioning(true)
+    if gameFace { ctx.setShouldSubpixelPositionFonts(true); ctx.setShouldSubpixelQuantizeFonts(false) } // (round M3: the baseline where it is asked)
     let n = laid.lines.count
     let blockH = CGFloat(n - 1) * laid.pitch + laid.ascent + laid.descent
     // vertical place: the English ink's centre (captions, boxes), the region's middle (menus)
@@ -286,7 +430,10 @@ func render(_ id: String, _ text: String, _ r: Region) -> Picture? {
             let lead = CGFloat(max(0, r.ix - r.x)) // the English piece's own left margin (the title menu's items)
             var x: CGFloat = centre ? centreX - lw / 2 : (rtl ? CGFloat(W) - lw : lead)
             x = max(0, min(x, CGFloat(W) - lw))
-            let baseFromTop = topY + laid.ascent + CGFloat(k) * laid.pitch
+            var baseFromTop = topY + laid.ascent + CGFloat(k) * laid.pitch
+            if gameFace && n == 1 { baseFromTop = capTop(laid, font, size) + style.top }
+            if dotBelow && n == 1 { baseFromTop = max(inkBox(laid).maxY, min(baseFromTop, CGFloat(H) - dotDepth(font) - 0.3)) } // (its marks above kept too)
+            if gameOther && n == 1 { let b = inkBox(laid); baseFromTop = CGFloat(H) / 2 + (b.maxY + b.minY) / 2 + otherTune.dy } // (the ink in the row's middle) // (a descender's tail past the row is cut, as the game's)
             let base = CGFloat(H) - baseFromTop
             ctx.saveGState()
             ctx.translateBy(x: x, y: base); ctx.scaleBy(x: scaleX, y: 1)
@@ -313,8 +460,10 @@ func render(_ id: String, _ text: String, _ r: Region) -> Picture? {
             ctx.restoreGState()
         }
     }
-    if r.kind == "cap" { pass(true); pass(true); pass(true) } else if r.kind == "menu" { pass(true) } else { pass(false) }
+    // (menu: round M3 draws the game's white letters without L1's shadow, softened as the game's are)
+    if r.kind == "cap" { pass(true); pass(true); pass(true) } else if r.kind == "menu" { pass(!gameFace && !gameOther) } else { pass(false) }
     ctx.flush()
+    if (gameFace || gameOther) && style.blur > 0 { blurRGBA(&buf, W, H, style.blur) }
     // un-premultiply, crop to the ink
     var x0 = W, y0 = H, x1 = -1, y1 = -1
     for yy in 0..<H { for xx in 0..<W where buf[(yy * W + xx) * 4 + 3] > 0 { x0 = min(x0, xx); x1 = max(x1, xx); y0 = min(y0, yy); y1 = max(y1, yy) } }

@@ -24,4 +24,13 @@ get https://raw.githubusercontent.com/notofonts/latin-greek-cyrillic/main/OFL.tx
 # Round M2: the options pages' font (Source Sans 3, SIL OFL 1.1, adobe-fonts): the game's own menu letters are a Myriad-like
 # humanist sans (tools/m2kit/fonttex.sh compares them).
 get https://raw.githubusercontent.com/adobe-fonts/source-sans/release/TTF/SourceSans3-Regular.ttf SourceSans3-Regular.ttf
+# Round M3: the menu atlases' translated words in the game's lettering (tools/l1_render.swift menuStyle) take more weights.
+for w in Light Medium Semibold; do
+  get https://raw.githubusercontent.com/adobe-fonts/source-sans/release/TTF/SourceSans3-$w.ttf SourceSans3-$w.ttf
+done
+# (and the other scripts' Noto faces in the weights the atlases map to: Light, Regular, Medium, SemiBold / Bold)
+for l in SC JP KR; do for w in Light; do get $C/$l/NotoSans$l-$w.otf NotoSans$l-$w.otf; done; done
+for s in Devanagari Bengali; do for w in Light Medium; do get $N/NotoSans$s/hinted/ttf/NotoSans$s-$w.ttf NotoSans$s-$w.ttf; done; done
+get $N/NotoNaskhArabic/hinted/ttf/NotoNaskhArabic-Medium.ttf NotoNaskhArabic-Medium.ttf
+get $N/NotoNastaliqUrdu/hinted/ttf/NotoNastaliqUrdu-Bold.ttf NotoNastaliqUrdu-Bold.ttf # (Nastaliq: Regular and Bold only)
 get https://raw.githubusercontent.com/adobe-fonts/source-sans/release/LICENSE.md OFL-SourceSans3.txt

@@ -1910,11 +1910,13 @@ int32_t create_directX_projection_matrix(gptr<S1456> p1, float x1, float x2, flo
     return n1;
 }
 
+float m3Fov(float degrees); // (round M3, m3_play.cpp)
 // manager_sub_01164858 (0x1164858)
 int32_t manager_sub_01164858(int32_t n1, float x1, uint32_t sp, float &r_f0)
 {
     const uint32_t fr = sp - 32;
     float x2{};
+    x1 = m3Fov(x1); // (round M3, a hand edit: "Field of view": the clip screen's and the eye's distance at the player's angle; docs/m3.md)
     iosGetTanf(fin(x1) * 0.5f * 0.017453292f, fr, x2);
     r_f0 = fdiv(fdiv((float)n1 * 0.5f, fin(x2)), fin(g::f32_0118fe64));
     return 18415616;

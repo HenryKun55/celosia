@@ -684,3 +684,39 @@ page: Button map = 버튼 배치
 page: Legend confirm = {x} = 확인
 page: Legend back = {tri} = 돌아가기
 # ---- end of the options pages ----
+
+# ---- Options pages, round M3 (page: <English> = <text>; docs/m3.md) ----
+page: Control mapping = 버튼 할당
+page: Classic = 클래식
+page: Gyro aim = 자이로 조준
+page: While aiming = 조준 중
+page: Gyro sensitivity = 자이로 감도
+page: Invert gyro horizontal = 자이로 좌우 반전
+page: Invert gyro vertical = 자이로 상하 반전
+page: Recentre on aim start = 조준 시작 시 중앙 정렬
+page: Gyro noise floor = 자이로 노이즈 기준
+page: Button layout = 버튼 배치
+page: Default = 기본
+page: Southpaw = 왼손잡이
+page: Touch = 터치
+page: Front screen corners as buttons = 화면 모서리를 버튼으로
+page: Jump = 점프
+page: Action = 액션
+page: Horse control = 말 조작
+page: Attack = 공격
+page: Grab = 잡기
+page: View colossus = 거상 보기
+page: Next weapon = 다음 무기
+page: Previous weapon = 이전 무기
+page: Zoom = 줌
+page: Look = 둘러보기
+page: Map / pause = 지도 / 일시정지
+page: Press a button = 버튼을 누르세요
+page: Pause when the Vita suspends = Vita 절전 시 일시정지
+page: Skip intro = 인트로 건너뛰기
+page: Field of view = 시야각
+page: Restart now = 지금 재시작
+page: Later = 나중에
+page: Some options apply when the game restarts = 일부 옵션은 게임을 재시작하면 적용됩니다
+page: Restart the game to apply = 적용하려면 게임을 재시작하세요
+# ---- end of the options pages, round M3 ----

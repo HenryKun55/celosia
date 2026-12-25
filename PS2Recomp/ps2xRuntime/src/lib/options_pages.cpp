@@ -12,8 +12,11 @@
 #include "runtime/host_menu.h"
 #include "runtime/native_tuning.h"
 #include "runtime/pad_options.h"
+#include "runtime/play_state.h"
 #include "runtime/ps2_diag.h"
 #include "raylib.h"
+
+#include <zlib.h>
 
 #include <algorithm>
 #include <atomic>
@@ -49,6 +52,13 @@ namespace
         kLookPair,    // choices side by side, the chosen one bright
         kLookChoice,  // ◀ value ▶
         kLookSlider,  // squares and the ▲ marker
+        kLookBind,    // round M3: an action and its control's glyphs (CONTROL MAPPING)
+    };
+    enum PageKind
+    {
+        kPageSettings,
+        kPageMapping, // round M3: CONTROL MAPPING (the Vita's drawing beside the rows)
+        kPageRestart, // round M3: RESTART NOW / LATER, when the Options are left with restart-only changes waiting
     };
     struct ViewRow
     {
@@ -57,13 +67,28 @@ namespace
         bool selected = false;
         std::vector<Segment> values; // pair: the choices; choice: the value's segments; slider: its number
         int steps = 0, at = 0;       // slider
+        bool restart = false, waiting = false; // round M3: a restart-only row, a change of it waiting for the next start
+        int binding = 0;                       // round M3: a bind row's control (pad_options::binding)
     };
     struct View
     {
         int page = -1; // -1: the category list
+        int kind = kPageSettings;
+        std::string title; // (the restart page's)
         std::vector<std::string> categories;
         int cursor = 0, scroll = 0;
         std::vector<ViewRow> rows; // the page's rows (all of them; draw shows the scrolled window)
+        // Round M3
+        bool m3 = false;
+        int64_t since = 0;        // the content shown since (ms): it fades in over 150 ms
+        bool restartFoot = false; // a restart-only change of this page waits: "Restart the game to apply"
+        std::vector<std::pair<std::string, std::string>> waitingList; // the restart page: each waiting option, its next value
+        int captureAction = -1;   // a button being waited for (CONTROL MAPPING)
+        std::string captureName;
+        float captureLeft = 0.0f;
+        int selectedAction = -1;
+        int bindings[pad_options::kActions] = {};
+        bool swapSticks = false;
     };
     std::mutex g_viewLock;
     View g_view;
@@ -94,15 +119,31 @@ namespace
         std::function<void(int)> act;            // plain rows: Cross (+1); choice rows with no names: left / right
         int lo = 0, hi = 1, step = 1;
         bool wrap = true;
+        bool restart = false;          // round M3: applies at the next start (only where applying it live is not safe)
+        std::function<bool()> waiting; // a change of it waits for the next start
+        std::function<std::string()> nextText; // the restart page: the value at the next start
+        int action = -1;               // a bind row's action (pad_options::actions())
+        bool game = false;             // one of the game's own items
     };
     struct Page
     {
         std::string name;
         std::vector<Row> rows;
+        int kind = kPageSettings;
+        bool listed = true;       // in the category list (the restart page is not)
+        int cursor = -1, scroll = 0; // round M3: each page keeps its row
     };
 
     std::vector<Page> g_pages;
     int g_page = -1, g_cursor = 0, g_scroll = 0, g_catCursor = 0;
+    bool g_m3 = false;
+    int64_t g_since = 0;
+    int g_restartPage = -1, g_askedSig = 0;
+    // CONTROL MAPPING's capture (round M3): the action waiting for a control, since when, a modifier held
+    std::atomic<uint32_t> g_ctlHeld{0}, g_ctlPressed{0}, g_ctlReleased{0};
+    int g_capture = -1, g_captureMod = 0;
+    int64_t g_captureSince = 0;
+    constexpr int64_t kCaptureMs = 6000;
     GameItems *g_game = nullptr; // (only during frame())
     constexpr int kVisibleRows = 10;
 
@@ -132,6 +173,7 @@ namespace
         Row r;
         r.look = kLookPair;
         r.label = label;
+        r.game = true;
         r.names = std::move(names);
         r.values = std::move(values);
         r.get = [id, v = r.values]
@@ -154,6 +196,7 @@ namespace
         Row r;
         r.look = kLookSlider;
         r.label = label;
+        r.game = true;
         r.lo = lo, r.hi = hi;
         r.get = [id] { return g_game ? g_game->value(id) : 0; };
         r.set = [id](int v)
@@ -167,6 +210,7 @@ namespace
     Row gameOpen(const char *label, int id)
     {
         Row r;
+        r.game = true;
         r.look = kLookPlain;
         r.label = label;
         r.act = [id](int dir)
@@ -349,9 +393,161 @@ namespace
         }
     }
 
+    // Round M3: the game's player buttons now (the targets of the control mapping).
+    pad_options::Targets targetsNow()
+    {
+        pad_options::Targets t;
+        const pad_options::Action *a = pad_options::actions();
+        for (int k = 0; k < pad_options::kActions; ++k)
+            t.mask[k] = a[k].gameIndex >= 0 ? play_state::gameButton(a[k].gameIndex) : a[k].fixedMask;
+        return t;
+    }
+    // The restart-only rows' values at boot (a change waits while the value differs).
+    struct BootValues
+    {
+        bool skipIntro = false;
+        bool taken = false;
+    } g_boot;
+
+    void addStickM3(Page &page, const char *title, bool right)
+    {
+        auto st = [right]() -> pad_options::Stick & { return right ? P().right : P().left; };
+        page.rows.push_back(heading(title));
+        page.rows.push_back(slider(
+            "Dead zone", 0, 50, 1, [st] { return st().dead; }, [st](int v) { st().dead = v; }, percent));
+        page.rows.push_back(slider(
+            "Outer zone", 60, 100, 2, [st] { return st().outer; }, [st](int v) { st().outer = v; }, percent));
+        page.rows.push_back(slider(
+            "Anti-dead zone", 0, 40, 2, [st] { return st().anti; }, [st](int v) { st().anti = v; }, percent));
+        page.rows.push_back(choice(
+            "Response curve", {"Linear", "Smooth", "Exponential", "Classic"}, [st] { return st().curve; }, [st](int v) { st().curve = v; }));
+    }
+
+    void buildControlsM3(Page &p)
+    {
+        p.rows.push_back(gamePair("Vibration", 5, {"Off", "On"}, {0, 1}));
+        p.rows.push_back(gamePair("Vertical Camera Control", 6, {"Normal", "Inverted"}, {0, 1}));
+        p.rows.push_back(gamePair("Horizontal Camera Control", 7, {"Normal", "Inverted"}, {0, 1}));
+        p.rows.push_back(gameSlider("Camera Speed", 8, 0, 16));
+        p.rows.push_back(gamePair("Vertical Aim Control", 9, {"Normal", "Inverted"}, {0, 1}));
+        p.rows.push_back(gamePair("Horizontal Aim Control", 10, {"Normal", "Inverted"}, {0, 1}));
+        p.rows.push_back(gameOpen("Button Configuration", 11));
+        p.rows.push_back(heading("Camera stick"));
+        p.rows.push_back(slider(
+            "Horizontal sensitivity", 10, 300, 5, [] { return P().camX; }, [](int v) { P().camX = v; }, percent));
+        p.rows.push_back(slider(
+            "Vertical sensitivity", 10, 300, 5, [] { return P().camY; }, [](int v) { P().camY = v; }, percent));
+        addStickM3(p, "Left stick", false);
+        addStickM3(p, "Right stick", true);
+#if defined(PLATFORM_VITA)
+        p.rows.push_back(heading("Gyro aim"));
+        p.rows.push_back(choice(
+            "Gyro aim", {"Off", "Always", "While aiming"}, [] { return P().gyroMode; }, [](int v) { P().gyroMode = v; }));
+        p.rows.back().wrap = false;
+        p.rows.push_back(slider(
+            "Gyro sensitivity", 10, 400, 10, [] { return P().gyroSens; }, [](int v) { P().gyroSens = v; }, percent));
+        p.rows.push_back(toggle(
+            "Invert gyro horizontal", [] { return P().gyroInvX; }, [](bool v) { P().gyroInvX = v; }));
+        p.rows.push_back(toggle(
+            "Invert gyro vertical", [] { return P().gyroInvY; }, [](bool v) { P().gyroInvY = v; }));
+        p.rows.push_back(toggle(
+            "Recentre on aim start", [] { return P().gyroRecentre; }, [](bool v) { P().gyroRecentre = v; }));
+        p.rows.push_back(slider(
+            "Gyro noise floor", 0, 20, 1, [] { return P().gyroFloor; }, [](int v) { P().gyroFloor = v; },
+            [](int v)
+            {
+                char t[24];
+                std::snprintf(t, sizeof(t), "%d.%02d rad/s", v / 100, v % 100);
+                return std::string(t);
+            }));
+#endif
+        p.rows.push_back(heading("Buttons"));
+        {
+            Row layout;
+            layout.look = kLookChoice;
+            layout.label = "Button layout";
+            layout.text = []
+            {
+                static const char *names[] = {"Default", "Southpaw", "Custom"};
+                return one(names[std::clamp(pad_options::presetOf(P(), targetsNow()), 0, 2)]);
+            };
+            layout.act = [](int dir)
+            {
+                const int now = pad_options::presetOf(P(), targetsNow());
+                // left / right: Default <-> Southpaw (Custom is what a rebinding makes)
+                const int next = now == pad_options::kPresetCustom ? (dir > 0 ? pad_options::kPresetDefault : pad_options::kPresetSouthpaw)
+                                                                   : (now == pad_options::kPresetDefault ? pad_options::kPresetSouthpaw : pad_options::kPresetDefault);
+                pad_options::applyPreset(P(), targetsNow(), next);
+            };
+            p.rows.push_back(layout);
+        }
+        p.rows.push_back(toggle(
+            "Swap X and O", [] { return P().swapCrossCircle; }, [](bool v) { P().swapCrossCircle = v; }));
+        p.rows.push_back(toggle(
+            "Swap sticks", [] { return P().swapSticks; }, [](bool v) { P().swapSticks = v; }));
+#if defined(PLATFORM_VITA)
+        p.rows.push_back(heading("Touch"));
+        p.rows.push_back(toggle(
+            "Front screen corners as buttons", [] { return P().frontTouch; }, [](bool v) { P().frontTouch = v; }));
+        p.rows.push_back(toggle(
+            "Rear touchpad as L2 / R2", [] { return P().rearTouch; }, [](bool v) { P().rearTouch = v; }));
+#endif
+        p.rows.push_back(action("Reset to defaults",
+                                []
+                                {
+                                    // (this page's rows; the bindings are CONTROL MAPPING's)
+                                    pad_options::PadOptions fresh;
+                                    for (int a = 0; a < pad_options::kActions; ++a)
+                                        fresh.bindings[a] = P().bindings[a];
+                                    P() = fresh;
+                                    saved();
+                                    std::fprintf(stderr, "[m2] controls reset to defaults\n");
+                                }));
+    }
+
+    void buildMappingM3(Page &p)
+    {
+        p.kind = kPageMapping;
+        const pad_options::Action *acts = pad_options::actions();
+        for (int a = 0; a < pad_options::kActions; ++a)
+        {
+            Row r;
+            r.look = kLookBind;
+            r.label = acts[a].english;
+            r.action = a;
+            p.rows.push_back(r);
+        }
+        p.rows.push_back(action("Reset to defaults",
+                                []
+                                {
+                                    for (int a = 0; a < pad_options::kActions; ++a)
+                                        P().bindings[a] = 0; // (the game's buttons; the sticks stay as the Controls page has them)
+                                    saved();
+                                    std::fprintf(stderr, "[m3] control mapping reset to defaults (the game's buttons)\n");
+                                }));
+    }
+
+    void buildRestartM3()
+    {
+        Page p{"Restart", {}};
+        p.kind = kPageRestart;
+        p.listed = false;
+        p.rows.push_back(action("Restart now", [] {}));
+        p.rows.push_back(action("Later", [] {}));
+        g_restartPage = static_cast<int>(g_pages.size());
+        g_pages.push_back(std::move(p));
+    }
+
     void build()
     {
         g_pages.clear();
+        g_m3 = play_state::enabled();
+        g_restartPage = -1;
+        if (!g_boot.taken)
+        {
+            g_boot.taken = true;
+            g_boot.skipIntro = S().skipIntro.load();
+        }
         {
             Page p{"Game", {}};
             Row lang = choice("Language", {}, [] { return S().language.load(); }, [](int) {});
@@ -372,6 +568,20 @@ namespace
                 p.rows.push_back(cpu);
             }
 #endif
+            if (g_m3)
+            {
+#if defined(PLATFORM_VITA)
+                p.rows.push_back(toggle(
+                    "Pause when the Vita suspends", [] { return S().pauseOnSuspend.load(); }, [](bool v) { S().pauseOnSuspend = v; }));
+#endif
+                Row skip = toggle(
+                    "Skip intro", [] { return S().skipIntro.load(); }, [](bool v) { S().skipIntro = v; });
+                // restart-only: the logo screen is shown once, at the start; there is nothing to apply to a running game
+                skip.restart = true;
+                skip.waiting = [] { return S().skipIntro.load() != g_boot.skipIntro; };
+                skip.nextText = [] { return std::string(S().skipIntro.load() ? "On" : "Off"); };
+                p.rows.push_back(skip);
+            }
             p.rows.push_back(heading("Updates"));
             p.rows.push_back(toggle(
                 "Check for updates at start", [] { return S().updateCheck.load(); },
@@ -399,6 +609,12 @@ namespace
                                             hostmenu::changeItem(hostmenu::kPortUpdateCheck, +1);
                                         if (S().cpu500)
                                             hostmenu::changeItem(hostmenu::kPortCpu500, +1);
+                                        if (g_m3)
+                                        {
+                                            S().pauseOnSuspend = false;
+                                            S().skipIntro = false;
+                                            saved();
+                                        }
                                         std::fprintf(stderr, "[m2] game page reset to defaults\n");
                                     }));
             g_pages.push_back(std::move(p));
@@ -418,11 +634,19 @@ namespace
                         hostmenu::changeItem(hostmenu::kPortScreen, v > now ? +1 : -1);
                 }));
             p.rows.back().wrap = true;
+            if (g_m3)
+                p.rows.push_back(slider(
+                    "Field of view", 75, 130, 5, [] { return S().fov.load(); }, [](int v) { S().fov = v; }, percent));
             p.rows.push_back(action("Reset to defaults",
                                     []
                                     {
                                         while (S().screenMode.load() != hostmenu::kScreenFit)
                                             hostmenu::changeItem(hostmenu::kPortScreen, -1);
+                                        if (g_m3)
+                                        {
+                                            S().fov = 100;
+                                            saved();
+                                        }
                                         std::fprintf(stderr, "[m2] display page reset to defaults\n");
                                     }));
             g_pages.push_back(std::move(p));
@@ -453,6 +677,16 @@ namespace
                                     }));
             g_pages.push_back(std::move(p));
         }
+        if (g_m3)
+        {
+            Page p{"Controls", {}};
+            buildControlsM3(p);
+            g_pages.push_back(std::move(p));
+            Page m{"Control mapping", {}};
+            buildMappingM3(m);
+            g_pages.push_back(std::move(m));
+        }
+        else
         {
             Page p{"Controls", {}};
             p.rows.push_back(gamePair("Vibration", 5, {"Off", "On"}, {0, 1}));
@@ -515,6 +749,8 @@ namespace
                                     }));
             g_pages.push_back(std::move(p));
         }
+        if (g_m3)
+            buildRestartM3();
     }
 
     bool selectable(const Row &r) { return r.look != kLookHeading; }
@@ -572,22 +808,79 @@ namespace
         return true;
     }
 
+    int listedPages()
+    {
+        int n = 0;
+        for (const Page &p : g_pages)
+            n += p.listed ? 1 : 0;
+        return n;
+    }
+    // The restart-only rows whose change waits (all pages): a signature, 0 when none.
+    int waitingSignature()
+    {
+        int sig = 0, k = 0;
+        for (const Page &p : g_pages)
+            for (const Row &r : p.rows)
+            {
+                ++k;
+                if (r.restart && r.waiting && r.waiting())
+                    sig = sig * 31 + k + 1;
+            }
+        return sig;
+    }
+    bool pageWaiting(const Page &p)
+    {
+        for (const Row &r : p.rows)
+            if (r.restart && r.waiting && r.waiting())
+                return true;
+        return false;
+    }
+
     void publish()
     {
         View v;
         v.page = g_page;
+        v.m3 = g_m3;
+        v.since = g_since;
         for (const Page &p : g_pages)
-            v.categories.push_back(p.name);
+            if (p.listed)
+                v.categories.push_back(p.name);
         v.cursor = g_page < 0 ? g_catCursor : g_cursor;
         v.scroll = g_scroll;
-        if (g_page >= 0)
-            for (size_t i = 0; i < g_pages[static_cast<size_t>(g_page)].rows.size(); ++i)
+        const pad_options::Targets targets = g_m3 ? targetsNow() : pad_options::Targets{};
+        if (g_m3)
+        {
+            for (int a = 0; a < pad_options::kActions; ++a)
+                v.bindings[a] = targets.mask[a] ? pad_options::effective(P(), targets, a) : 0;
+            v.swapSticks = P().swapSticks;
+            v.captureAction = g_capture;
+            if (g_capture >= 0)
             {
-                const Row &r = g_pages[static_cast<size_t>(g_page)].rows[i];
+                v.captureName = pad_options::actions()[g_capture].english;
+                v.captureLeft = static_cast<float>(kCaptureMs - (nowMs() - g_captureSince)) / 1000.0f;
+            }
+        }
+        if (g_page >= 0)
+        {
+            const Page &page = g_pages[static_cast<size_t>(g_page)];
+            v.kind = page.kind;
+            v.restartFoot = g_m3 && pageWaiting(page);
+            if (page.kind == kPageRestart)
+                for (const Page &p : g_pages)
+                    for (const Row &r : p.rows)
+                        if (r.restart && r.waiting && r.waiting())
+                            v.waitingList.emplace_back(r.label, r.nextText ? r.nextText() : std::string());
+            for (size_t i = 0; i < page.rows.size(); ++i)
+            {
+                const Row &r = page.rows[i];
                 ViewRow o;
                 o.look = r.look;
                 o.label = r.label;
                 o.selected = static_cast<int>(i) == g_cursor;
+                o.restart = r.restart;
+                o.waiting = r.restart && r.waiting && r.waiting();
+                if (o.selected && r.look == kLookBind)
+                    v.selectedAction = r.action;
                 if (r.look == kLookPair)
                 {
                     const int at = r.get();
@@ -606,10 +899,131 @@ namespace
                     if (r.text)
                         o.values = r.text();
                 }
+                else if (r.look == kLookBind && r.action >= 0)
+                    o.binding = v.bindings[r.action];
                 v.rows.push_back(std::move(o));
             }
+        }
         std::lock_guard<std::mutex> lock(g_viewLock);
         g_view = std::move(v);
+    }
+
+    // Round M3: a page left (its row kept), a page entered (its row back), the content's fade-in.
+    void keepRow()
+    {
+        if (g_page >= 0)
+        {
+            g_pages[static_cast<size_t>(g_page)].cursor = g_cursor;
+            g_pages[static_cast<size_t>(g_page)].scroll = g_scroll;
+        }
+    }
+    void enterPage(int page)
+    {
+        g_page = page;
+        g_since = nowMs();
+        const Page &p = g_pages[static_cast<size_t>(page)];
+        if (g_m3 && p.cursor >= 0 && p.cursor < static_cast<int>(p.rows.size()))
+        {
+            g_cursor = p.cursor;
+            g_scroll = p.scroll;
+        }
+        else
+            firstRow();
+        if (logOn())
+            std::fprintf(stderr, "[m2] page %s\n", p.name.c_str());
+    }
+    std::string bindingName(int b)
+    {
+        const int c = pad_options::bindingControl(b), m = pad_options::bindingMod(b);
+        std::string s = c > 0 && c < pad_options::kControls ? pad_options::kControlKey[c] : "NONE";
+        if (m)
+            s = std::string(pad_options::kControlKey[pad_options::kModControl[m]]) + "+" + s;
+        return s;
+    }
+
+    // CONTROL MAPPING's capture (round M3): true while it waits (the menu's own input is not used meanwhile).
+    bool g_captureArmed = false;
+    uint32_t g_captureSeen = 0;
+    bool captureFrame(GameItems &game)
+    {
+        if (g_capture < 0)
+            return false;
+        const uint32_t held = g_ctlHeld.load(std::memory_order_relaxed);
+        const uint32_t pressed = g_ctlPressed.exchange(0, std::memory_order_relaxed);
+        const uint32_t released = g_ctlReleased.exchange(0, std::memory_order_relaxed);
+        auto finish = [&](int b)
+        {
+            const int a = g_capture;
+            g_capture = -1;
+            if (b)
+            {
+                pad_options::bind(P(), targetsNow(), a, b);
+                saved();
+                game.sound(1);
+                std::fprintf(stderr, "[m3] mapping: %s = %s\n", pad_options::actions()[a].key, bindingName(b).c_str());
+            }
+            else
+            {
+                game.sound(2);
+                std::fprintf(stderr, "[m3] mapping: %s unchanged (no button in %d s)\n", pad_options::actions()[a].key,
+                             static_cast<int>(kCaptureMs / 1000));
+            }
+        };
+        if (nowMs() - g_captureSince > kCaptureMs)
+        {
+            finish(0);
+            return true;
+        }
+        // (the X that started it is let go first)
+        if (!g_captureArmed)
+        {
+            if ((held & ~1u) == 0)
+            {
+                g_captureArmed = true;
+                g_captureSeen = 0;
+            }
+            return true;
+        }
+        auto isMod = [](int c) { return c == pad_options::kCtlL1 || c == pad_options::kCtlR1 || c == pad_options::kCtlSelect; };
+        g_captureSeen |= pressed;
+        for (int c = 1; c < pad_options::kControls; ++c)
+        {
+            if (!(pressed >> c & 1u) || isMod(c))
+                continue;
+            // a control: with a modifier held, the combination
+            int mod = pad_options::kModNone;
+            for (int m = 1; m < pad_options::kMods; ++m)
+                if (held >> pad_options::kModControl[m] & 1u)
+                    mod = m;
+            finish(pad_options::binding(c, mod));
+            return true;
+        }
+        // a modifier pressed and let go alone: itself
+        for (int c = 1; c < pad_options::kControls; ++c)
+            if (isMod(c) && (released >> c & 1u) && (g_captureSeen >> c & 1u))
+            {
+                finish(pad_options::binding(c, pad_options::kModNone));
+                return true;
+            }
+        return true;
+    }
+
+    // The Options left: with restart-only changes waiting (and not asked about yet), the restart page first.
+    bool leaveOrAsk(GameItems &game)
+    {
+        if (g_m3 && g_restartPage >= 0)
+        {
+            const int sig = waitingSignature();
+            if (sig && sig != g_askedSig)
+            {
+                keepRow();
+                enterPage(g_restartPage);
+                game.sound(1);
+                std::fprintf(stderr, "[m3] restart page: changes wait for the next start\n");
+                return false;
+            }
+        }
+        return true;
     }
 }
 
@@ -619,21 +1033,45 @@ void notePad(uint16_t pressed)
     g_padEdges.fetch_or(static_cast<uint16_t>(pressed & ~old), std::memory_order_relaxed);
 }
 
+void noteControls(uint32_t controls)
+{
+    const uint32_t old = g_ctlHeld.exchange(controls, std::memory_order_relaxed);
+    g_ctlPressed.fetch_or(controls & ~old, std::memory_order_relaxed);
+    g_ctlReleased.fetch_or(old & ~controls, std::memory_order_relaxed);
+}
+
 bool frame(const Buttons &b, GameItems &game, bool fresh)
 {
     g_game = &game;
     if (g_pages.empty())
         build();
     const uint16_t edges = g_padEdges.exchange(0, std::memory_order_relaxed);
+    auto close = [&]
+    {
+        keepRow();
+        g_page = -1;
+        game.sound(2);
+        game.leave();
+        g_shown = false;
+        g_game = nullptr;
+        g_capture = -1;
+        return true;
+    };
     if (fresh)
     {
         g_page = -1;
         g_catCursor = 0;
+        g_capture = -1;
+        g_since = nowMs();
         if (logOn())
-            std::fprintf(stderr, "[m2] options pages shown\n");
+            std::fprintf(stderr, "[m2] options pages shown%s\n", g_m3 ? " (round M3)" : "");
     }
-    const int pages = static_cast<int>(g_pages.size());
-    if (g_page < 0)
+    const int pages = listedPages();
+    if (captureFrame(game))
+    {
+        // (waiting for a control: the menu's own input is not used)
+    }
+    else if (g_page < 0)
     {
         // the category list, then Return
         const int n = pages + 1;
@@ -646,25 +1084,42 @@ bool frame(const Buttons &b, GameItems &game, bool fresh)
         {
             if (g_catCursor == pages)
             {
-                game.sound(2);
-                game.leave();
-                g_shown = false;
-                g_game = nullptr;
-                return true;
+                if (leaveOrAsk(game))
+                    return close();
             }
-            g_page = g_catCursor;
-            firstRow();
-            game.sound(1);
-            if (logOn())
-                std::fprintf(stderr, "[m2] page %s\n", g_pages[static_cast<size_t>(g_page)].name.c_str());
+            else
+            {
+                enterPage(g_catCursor);
+                game.sound(1);
+            }
         }
         else if (b.cancel)
         {
-            game.sound(2);
-            game.leave();
-            g_shown = false;
-            g_game = nullptr;
-            return true;
+            if (leaveOrAsk(game))
+                return close();
+        }
+    }
+    else if (g_pages[static_cast<size_t>(g_page)].kind == kPageRestart)
+    {
+        // RESTART NOW / LATER
+        if (b.up || b.down)
+        {
+            g_cursor = 1 - g_cursor;
+            game.sound(0);
+        }
+        if (b.confirm && g_cursor == 0)
+        {
+            std::fprintf(stderr, "[m3] restart now\n");
+            game.sound(1);
+            play_state::requestRestart();
+            return close();
+        }
+        if ((b.confirm && g_cursor == 1) || b.cancel)
+        {
+            g_askedSig = waitingSignature();
+            std::fprintf(stderr, "[m3] restart later: the changes apply at the next start\n");
+            g_page = -1;
+            return close();
         }
     }
     else
@@ -674,17 +1129,17 @@ bool frame(const Buttons &b, GameItems &game, bool fresh)
         const bool l1 = (edges & 0x0400u) != 0 || b.l1, r1 = (edges & 0x0800u) != 0 || b.r1;
         if (b.cancel)
         {
+            keepRow();
             g_catCursor = g_page;
             g_page = -1;
+            g_since = nowMs();
             game.sound(2);
         }
         else if (l1 || r1)
         {
-            g_page = (g_page + (r1 ? 1 : -1) + pages) % pages;
-            firstRow();
+            keepRow();
+            enterPage((g_page + (r1 ? 1 : -1) + pages) % pages);
             game.sound(0);
-            if (logOn())
-                std::fprintf(stderr, "[m2] page %s\n", g_pages[static_cast<size_t>(g_page)].name.c_str());
         }
         else
         {
@@ -701,7 +1156,20 @@ bool frame(const Buttons &b, GameItems &game, bool fresh)
             Row &r = rows[static_cast<size_t>(g_cursor)];
             const int dir = b.left ? -1 : (b.right ? 1 : 0);
             bool changed = false;
-            if (dir != 0 && r.look != kLookPlain)
+            if (r.look == kLookBind)
+            {
+                if (b.confirm && r.action >= 0)
+                {
+                    g_capture = r.action;
+                    g_captureSince = nowMs();
+                    g_captureArmed = false;
+                    g_ctlPressed = 0;
+                    g_ctlReleased = 0;
+                    game.sound(1);
+                    std::fprintf(stderr, "[m3] mapping: waiting for a button for %s\n", pad_options::actions()[r.action].key);
+                }
+            }
+            else if (dir != 0 && r.look != kLookPlain)
                 changed = change(r, dir, false);
             else if (b.confirm)
                 changed = change(r, +1, true);
@@ -719,15 +1187,17 @@ bool frame(const Buttons &b, GameItems &game, bool fresh)
                     else if (r.text)
                         for (const Segment &s : r.text())
                             value += s.text + " ";
-                    std::fprintf(stderr, "[m2] %s / %s: %s\n", g_pages[static_cast<size_t>(g_page)].name.c_str(), r.label.c_str(), value.c_str());
+                    std::fprintf(stderr, "[m2] %s / %s: %s%s\n", g_pages[static_cast<size_t>(g_page)].name.c_str(), r.label.c_str(), value.c_str(),
+                                 r.restart ? (r.waiting && r.waiting() ? " (restart-only: waits for the next start)" : " (restart-only: as at this start)") : "");
                 }
             }
             if (g_page >= 0)
             {
+                const int visible = g_pages[static_cast<size_t>(g_page)].kind == kPageMapping ? kVisibleRows + 1 : kVisibleRows;
                 if (g_cursor < g_scroll)
                     g_scroll = g_cursor;
-                if (g_cursor >= g_scroll + kVisibleRows)
-                    g_scroll = g_cursor - kVisibleRows + 1;
+                if (g_cursor >= g_scroll + visible)
+                    g_scroll = g_cursor - visible + 1;
                 // a heading just above the first row shown stays in view
                 if (g_scroll > 0 && g_scroll == g_cursor && !selectable(rows[static_cast<size_t>(g_scroll - 1)]))
                     --g_scroll;
@@ -750,6 +1220,51 @@ bool shown()
 {
     // (a screen that stopped calling frame() without closing, e.g. a pause menu cut short: the pages go with it)
     return g_shown.load(std::memory_order_relaxed) && nowMs() - g_lastFrame.load(std::memory_order_relaxed) < 250;
+}
+
+// Round M3's live proof (SOTC_M3_CYCLE=<reads>, tests only): in play, every <reads> pad reads the next port row (not the
+// game's, not restart-only, not an action) steps once, as a press of right would; each logged.
+void testCycle()
+{
+    static const int every = []
+    {
+        const char *e = ps2_diag::env("SOTC_M3_CYCLE");
+        return e ? std::max(0, std::atoi(e)) : 0;
+    }();
+    if (every <= 0 || shown())
+        return;
+    static int reads = 0, page = 0, row = -1;
+    if (++reads % every)
+        return;
+    if (g_pages.empty())
+        build();
+    for (int tries = 0; tries < 400; ++tries)
+    {
+        if (++row >= static_cast<int>(g_pages[static_cast<size_t>(page)].rows.size()))
+        {
+            row = 0;
+            page = (page + 1) % static_cast<int>(g_pages.size());
+        }
+        Row &r = g_pages[static_cast<size_t>(page)].rows[static_cast<size_t>(row)];
+        // (not the game's rows, not restart-only ones, not actions; not Update: it would download)
+        if (r.game || r.restart || r.look == kLookHeading || r.look == kLookPlain || r.look == kLookBind || r.label == "Update")
+            continue;
+        if (r.look == kLookPair)
+            change(r, +1, true); // (a toggle: the other value)
+        else
+        {
+            const int dir = r.look == kLookSlider ? (r.get() + r.step > r.hi ? -1 : +1) * 4 : +1;
+            for (int k = 0; k < (dir < 0 ? -dir : dir); ++k)
+                change(r, dir < 0 ? -1 : +1, false);
+        }
+        std::string value;
+        if (r.look == kLookPair || (r.look == kLookChoice && !r.names.empty()))
+            value = r.names[static_cast<size_t>(std::clamp(r.get(), 0, static_cast<int>(r.names.size()) - 1))];
+        else if (r.get)
+            value = std::to_string(r.get());
+        std::fprintf(stderr, "[m3] cycle %s / %s: %s\n", g_pages[static_cast<size_t>(page)].name.c_str(), r.label.c_str(), value.c_str());
+        return;
+    }
 }
 
 // ---- Drawing (host thread) ----------------------------------------------------------------------------------------------
@@ -840,7 +1355,8 @@ namespace
         return out;
     }
 
-    float g_k = 1.0f; // screen pixels per 960 x 544 unit
+    float g_k = 1.0f;    // screen pixels per 960 x 544 unit
+    float g_fade = 1.0f; // round M3: the content's fade-in (the tabs and the legend stay)
 
     // A text's width at `size` (a picture's ink box, else the glyphs' advances).
     float width(const std::string &text, float size)
@@ -862,7 +1378,7 @@ namespace
     void text(const std::string &text, float x, float y, float size, float alpha)
     {
         const float s = size / kPicturePx;
-        const unsigned char a = static_cast<unsigned char>(std::clamp(alpha, 0.0f, 1.0f) * 255.0f);
+        const unsigned char a = static_cast<unsigned char>(std::clamp(alpha * g_fade, 0.0f, 1.0f) * 255.0f);
         const unsigned char shadow = static_cast<unsigned char>(a * 0.6f);
         const Tex &t = picture(text);
         if (t.have)
@@ -911,9 +1427,241 @@ namespace
         // the game's ▶: just left of the selected text
         text("\xE2\x96\xB6", x - size * 1.05f, y + size * 0.02f, size, 1.0f);
     }
+    void rect(float x, float y, float w, float h, Color c)
+    {
+        c.a = static_cast<unsigned char>(c.a * g_fade);
+        DrawRectangle(static_cast<int>(x * g_k), static_cast<int>(y * g_k), std::max(1, static_cast<int>(w * g_k)), std::max(1, static_cast<int>(h * g_k)), c);
+    }
+
+    // ---- Round M3: the pages' own art (art/menu_art.bin, tools/m3_menu_art.swift) ----
+    struct Art
+    {
+        bool tried = false, have = false;
+        Texture2D texture{};
+        struct Sprite
+        {
+            float x, y, w, h; // atlas pixels
+            float uw, uh;     // page units
+        };
+        std::unordered_map<std::string, Sprite> sprites;
+        struct Point
+        {
+            int view;
+            float x, y;
+        };
+        std::unordered_map<std::string, Point> points;
+    } g_art;
+    const Art &art()
+    {
+        if (g_art.tried)
+            return g_art;
+        g_art.tried = true;
+#if defined(PLATFORM_VITA)
+        const char *path = "app0:art/menu_art.bin";
+#else
+        const char *path = ps2_diag::env("SOTC_M3_ART") ? ps2_diag::env("SOTC_M3_ART") : "art/menu_art.bin";
+#endif
+        FILE *f = std::fopen(path, "rb");
+        if (!f)
+        {
+            std::fprintf(stderr, "[m3] %s missing: the pages name the controls without pictures\n", path);
+            return g_art;
+        }
+        std::vector<uint8_t> d;
+        uint8_t buf[65536];
+        size_t n;
+        while ((n = std::fread(buf, 1, sizeof(buf), f)) > 0)
+            d.insert(d.end(), buf, buf + n);
+        std::fclose(f);
+        size_t at = 0;
+        auto u32 = [&]() -> uint32_t
+        {
+            if (at + 4 > d.size())
+                return 0;
+            uint32_t v;
+            std::memcpy(&v, &d[at], 4);
+            at += 4;
+            return v;
+        };
+        auto u16 = [&]() -> uint16_t
+        {
+            if (at + 2 > d.size())
+                return 0;
+            uint16_t v;
+            std::memcpy(&v, &d[at], 2);
+            at += 2;
+            return v;
+        };
+        auto f32 = [&]() -> float
+        {
+            const uint32_t v = u32();
+            float x;
+            std::memcpy(&x, &v, 4);
+            return x;
+        };
+        auto name = [&](size_t len) -> std::string
+        {
+            if (at + len > d.size())
+                return {};
+            std::string s(reinterpret_cast<const char *>(&d[at]), strnlen(reinterpret_cast<const char *>(&d[at]), len));
+            at += len;
+            return s;
+        };
+        if (d.size() < 16 || std::memcmp(d.data(), "M3A1", 4) != 0)
+        {
+            std::fprintf(stderr, "[m3] %s damaged\n", path);
+            return g_art;
+        }
+        at = 4;
+        const uint32_t w = u32(), h = u32(), count = u32();
+        for (uint32_t i = 0; i < count && at < d.size(); ++i)
+        {
+            const std::string nm = name(20);
+            Art::Sprite s;
+            s.x = u16(), s.y = u16(), s.w = u16(), s.h = u16();
+            s.uw = f32(), s.uh = f32();
+            g_art.sprites[nm] = s;
+        }
+        const uint32_t points = u32();
+        for (uint32_t i = 0; i < points && at < d.size(); ++i)
+        {
+            const std::string nm = name(16);
+            Art::Point p;
+            p.view = static_cast<int>(u32());
+            p.x = f32(), p.y = f32();
+            g_art.points[nm] = p;
+        }
+        const uint32_t packed = u32();
+        if (!w || !h || w > 4096 || h > 4096 || at + packed > d.size())
+            return g_art;
+        std::vector<uint8_t> rgba(static_cast<size_t>(w) * h * 4);
+        z_stream z{};
+        if (inflateInit2(&z, -15) != Z_OK)
+            return g_art;
+        z.next_in = &d[at];
+        z.avail_in = packed;
+        z.next_out = rgba.data();
+        z.avail_out = static_cast<uInt>(rgba.size());
+        const int rc = inflate(&z, Z_FINISH);
+        inflateEnd(&z);
+        if (rc != Z_STREAM_END)
+        {
+            std::fprintf(stderr, "[m3] %s: the atlas does not inflate (%d)\n", path, rc);
+            return g_art;
+        }
+        Image image{rgba.data(), static_cast<int>(w), static_cast<int>(h), 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+        g_art.texture = LoadTextureFromImage(image);
+        g_art.have = g_art.texture.id != 0;
+        std::fprintf(stderr, "[m3] menu art: %u sprites, %u points\n", count, points);
+        return g_art;
+    }
+    // A sprite with its centre at (cx, cy), `scale` times its own size; false when there is none.
+    bool sprite(const std::string &nm, float cx, float cy, float scale, float alpha)
+    {
+        const Art &a = art();
+        const auto f = a.sprites.find(nm);
+        if (!a.have || f == a.sprites.end())
+            return false;
+        const Art::Sprite &s = f->second;
+        const float w = s.uw * scale, h = s.uh * scale;
+        DrawTexturePro(a.texture, Rectangle{s.x, s.y, s.w, s.h}, Rectangle{(cx - w / 2) * g_k, (cy - h / 2) * g_k, w * g_k, h * g_k}, Vector2{0, 0}, 0.0f,
+                       Color{255, 255, 255, static_cast<unsigned char>(std::clamp(alpha * g_fade, 0.0f, 1.0f) * 255)});
+        return true;
+    }
+    float spriteWidth(const std::string &nm, float scale)
+    {
+        const Art &a = art();
+        const auto f = a.sprites.find(nm);
+        return f == a.sprites.end() ? 0.0f : f->second.uw * scale;
+    }
+    std::string lower(const char *s)
+    {
+        std::string o(s);
+        for (char &c : o)
+            c = static_cast<char>(c >= 'A' && c <= 'Z' ? c + 32 : c);
+        return o;
+    }
+    // A binding's glyphs, left edge at x, centred on cy: [modifier] + control (a control's name when there is no art).
+    float drawBinding(int b, float x, float cy, float scale, float alpha)
+    {
+        const int c = pad_options::bindingControl(b), m = pad_options::bindingMod(b);
+        if (c <= 0 || c >= pad_options::kControls)
+        {
+            text("-", x, cy - 9, 16.6f, alpha);
+            return 10;
+        }
+        float pen = x;
+        auto glyph = [&](int ctl)
+        {
+            const std::string nm = lower(pad_options::kControlKey[ctl]);
+            const float w = spriteWidth(nm, scale);
+            if (w > 0 && sprite(nm, pen + w / 2, cy, scale, alpha))
+                pen += w + 4;
+            else
+            {
+                text(pad_options::kControlKey[ctl], pen, cy - 9, 15.0f, alpha);
+                pen += width(pad_options::kControlKey[ctl], 15.0f) + 6;
+            }
+        };
+        if (m)
+        {
+            glyph(pad_options::kModControl[m]);
+            if (!sprite("plus", pen + 5, cy, scale, alpha))
+                text("+", pen, cy - 9, 15.0f, alpha);
+            pen += 14;
+        }
+        glyph(c);
+        return pen - x;
+    }
 
     // the game's menu letters' sizes (its Options screen: about 17.5 px a label on the 960 x 544 screen; tools/m2kit/fontcand.sh)
     constexpr float kLabel = 17.5f, kValue = 16.6f, kHead = 13.4f, kTab = 15.0f, kCategory = 22.5f, kLegend = 14.2f;
+
+    // CONTROL MAPPING's Vita drawing (round M3): the front and the back, a dot on every bound control, the selected
+    // action's control ringed.
+    void drawVita(const View &v, float x0, float y0, float scale)
+    {
+        const Art &a = art();
+        if (!a.have)
+            return;
+        const auto front = a.sprites.find("vita_front");
+        if (front == a.sprites.end())
+            return;
+        const float vh = front->second.uh * scale, vw = front->second.uw * scale, gap = 14.0f;
+        sprite("vita_front", x0 + vw / 2, y0 + vh / 2, scale, 1.0f);
+        sprite("vita_rear", x0 + vw / 2, y0 + vh + gap + vh / 2, scale, 1.0f);
+        auto at = [&](int ctl, float &px, float &py) -> bool
+        {
+            std::string nm = pad_options::kControlKey[ctl];
+            const auto p = a.points.find(nm);
+            if (p == a.points.end())
+                return false;
+            px = x0 + p->second.x * scale;
+            py = y0 + p->second.y * scale + (p->second.view ? vh + gap : 0.0f);
+            return true;
+        };
+        for (int k = 0; k < pad_options::kActions; ++k)
+        {
+            const int b = v.bindings[k];
+            for (int c : {pad_options::bindingControl(b), pad_options::bindingMod(b) ? pad_options::kModControl[pad_options::bindingMod(b)] : 0})
+            {
+                float px, py;
+                if (c > 0 && c < pad_options::kControls && at(c, px, py))
+                    sprite("dot", px, py, scale, 0.9f);
+            }
+        }
+        const int sel = v.captureAction >= 0 ? -1 : v.selectedAction;
+        if (sel >= 0)
+        {
+            const int b = v.bindings[sel];
+            for (int c : {pad_options::bindingControl(b), pad_options::bindingMod(b) ? pad_options::kModControl[pad_options::bindingMod(b)] : 0})
+            {
+                float px, py;
+                if (c > 0 && c < pad_options::kControls && at(c, px, py))
+                    sprite("ring", px, py, scale * 1.1f, 1.0f);
+            }
+        }
+    }
 }
 
 void draw(int screenWidth, int screenHeight)
@@ -924,16 +1672,19 @@ void draw(int screenWidth, int screenHeight)
         v = g_view;
     }
     g_k = std::min(screenWidth / 960.0f, screenHeight / 544.0f);
+    g_fade = 1.0f;
     // the game's legend, bottom right where its own sits (it goes with the game's hidden list)
     {
         const float r = 912.0f;
         text("Legend confirm", r - width("Legend confirm", kLegend), 490, kLegend, 0.9f);
         text("Legend back", r - width("Legend back", kLegend), 512, kLegend, 0.9f);
     }
+    if (v.m3)
+        g_fade = std::clamp(static_cast<float>(nowMs() - v.since) / 150.0f, 0.0f, 1.0f);
     if (v.page < 0)
     {
         // the categories, the game's "Return" below them where its own sits
-        const float top = 128.0f, pitch = 48.0f;
+        const float pitch = v.categories.size() > 6 ? 44.0f : 48.0f, top = v.categories.size() > 6 ? 112.0f : 128.0f;
         for (size_t i = 0; i < v.categories.size(); ++i)
         {
             const bool sel = static_cast<int>(i) == v.cursor;
@@ -950,30 +1701,60 @@ void draw(int screenWidth, int screenHeight)
             cursor(480 - w / 2, 498, kLabel);
         return;
     }
+    if (v.kind == kPageRestart)
+    {
+        // RESTART NOW / LATER: the options waiting, their values at the next start
+        centred("Some options apply when the game restarts", 480, 96, kLabel, 1.0f);
+        float y = 150;
+        for (const auto &w : v.waitingList)
+        {
+            const float lw = width(w.first, kValue);
+            sprite("restart", 480 - lw / 2 - 30, y + 9, 0.9f, 1.0f);
+            text(w.first, 480 - lw / 2 - 10, y, kValue, 0.85f);
+            text(w.second, 480 + lw / 2 + 10, y, kValue, 1.0f);
+            y += 32;
+        }
+        const char *rows[2] = {"Restart now", "Later"};
+        for (int i = 0; i < 2; ++i)
+        {
+            const bool sel = v.cursor == i;
+            const float yy = 330 + 48.0f * i, w = width(rows[i], kCategory);
+            text(rows[i], 480 - w / 2, yy, kCategory, sel ? 1.0f : 0.45f);
+            if (sel)
+                cursor(480 - w / 2, yy, kCategory);
+        }
+        return;
+    }
     // the tabs: the categories across the top, this one bright; L1 / R1 at the ends
     {
+        const float fade = g_fade;
+        g_fade = 1.0f;
         float total = 0;
-        const float gap = 26.0f;
+        const float tab = v.categories.size() > 6 ? kTab * 0.92f : kTab, gap = v.categories.size() > 6 ? 20.0f : 26.0f;
         for (const auto &c : v.categories)
-            total += width(c, kTab) + gap;
+            total += width(c, tab) + gap;
         total -= gap;
-        float x = 480 - total / 2;
+        // (too wide for the screen: smaller)
+        const float squeeze = std::min(1.0f, 760.0f / std::max(1.0f, total));
+        float x = 480 - total * squeeze / 2;
         text("L1", x - 52, 40, kTab, 0.45f);
         for (size_t i = 0; i < v.categories.size(); ++i)
         {
             const bool now = static_cast<int>(i) == v.page;
-            text(v.categories[i], x, 40, kTab, now ? 1.0f : 0.4f);
-            const float w = width(v.categories[i], kTab);
+            text(v.categories[i], x, 40 + (1 - squeeze) * tab * 0.5f, tab * squeeze, now ? 1.0f : 0.4f);
+            const float w = width(v.categories[i], tab * squeeze);
             if (now)
-                DrawRectangle(static_cast<int>(x * g_k), static_cast<int>(66 * g_k), static_cast<int>(w * g_k), std::max(1, static_cast<int>(1.5f * g_k)),
-                              Color{255, 255, 255, 200});
-            x += w + gap;
+                rect(x, 66, w, 1.5f, Color{255, 255, 255, 200});
+            x += w + gap * squeeze;
         }
-        text("R1", x - gap + 28, 40, kTab, 0.45f);
+        text("R1", x - gap * squeeze + 28, 40, kTab, 0.45f);
+        g_fade = fade;
     }
+    const bool mapping = v.kind == kPageMapping;
     // the rows
-    const float top = 92.0f, pitch = 38.0f, labelX = 118.0f, valueX = 640.0f;
-    const int last = std::min(static_cast<int>(v.rows.size()), v.scroll + kVisibleRows);
+    const float top = 92.0f, pitch = mapping ? 33.0f : 38.0f, labelX = mapping ? 70.0f : 118.0f, valueX = 640.0f;
+    const int visible = mapping ? kVisibleRows + 1 : kVisibleRows;
+    const int last = std::min(static_cast<int>(v.rows.size()), v.scroll + visible);
     for (int i = v.scroll; i < last; ++i)
     {
         const ViewRow &r = v.rows[static_cast<size_t>(i)];
@@ -981,16 +1762,37 @@ void draw(int screenWidth, int screenHeight)
         if (r.look == kLookHeading)
         {
             text(r.label, labelX - 20, y + 8, kHead, 0.7f);
-            DrawRectangle(static_cast<int>((labelX - 20) * g_k), static_cast<int>((y + 32) * g_k), static_cast<int>(744 * g_k), std::max(1, static_cast<int>(g_k)),
-                          Color{255, 255, 255, 60});
+            rect(labelX - 20, y + 32, 744, 1, Color{255, 255, 255, 60});
             continue;
         }
         const float la = r.selected ? 1.0f : 0.5f;
+        if (r.look == kLookBind)
+        {
+            // the action, its control's glyphs (or the wait for one)
+            const float lw = width(r.label, kLabel), room = 230.0f;
+            text(r.label, labelX, y + (lw > room ? kLabel * (1.0f - room / lw) * 0.5f : 0.0f), lw > room ? kLabel * room / lw : kLabel, la);
+            if (r.selected)
+                cursor(labelX, y, kLabel);
+            if (r.selected && v.captureAction >= 0)
+            {
+                const int secs = std::max(0, static_cast<int>(v.captureLeft + 0.999f));
+                text("Press a button", 320, y + 1, kValue, 1.0f);
+                text(std::to_string(secs), 320 + width("Press a button", kValue) + 10, y + 1, kValue, 0.8f);
+            }
+            else
+                drawBinding(r.binding, 320, y + 10, 1.0f, r.selected ? 1.0f : 0.75f);
+            continue;
+        }
         // (a label longer than its room, before the values' column, is drawn smaller to fit)
-        const float room = valueX - 165.0f - labelX, lw = width(r.label, kLabel);
+        const float room = (mapping ? 380.0f : valueX - 165.0f) - labelX, lw = width(r.label, kLabel);
         text(r.label, labelX, y + (lw > room ? kLabel * (1.0f - room / lw) * 0.5f : 0.0f), lw > room ? kLabel * room / lw : kLabel, la);
         if (r.selected)
             cursor(labelX, y, kLabel);
+        if (r.restart)
+        {
+            // restart-only: the marker after the label, faint; bright while a change waits for the next start
+            sprite("restart", labelX + std::min(lw, room) + 14, y + 9, 0.85f, r.waiting ? 1.0f : 0.35f);
+        }
         const float va = r.selected ? 1.0f : 0.75f;
         if (r.look == kLookPlain && !r.values.empty())
             centred(r.values[0].text, valueX, y + 1, kValue, va);
@@ -1003,7 +1805,6 @@ void draw(int screenWidth, int screenHeight)
         }
         else if (r.look == kLookChoice)
         {
-            std::string all;
             float w = 0;
             for (size_t k = 0; k < r.values.size(); ++k)
                 w += width(r.values[k].text, kValue) + (k ? 8.0f : 0.0f);
@@ -1027,29 +1828,34 @@ void draw(int screenWidth, int screenHeight)
                 for (int k = 0; k <= boxes; ++k)
                 {
                     const unsigned char g = static_cast<unsigned char>(40 + 215 * k / std::max(1, boxes));
-                    DrawRectangle(static_cast<int>((x0 + cell * k + cell * 0.15f) * g_k), static_cast<int>((y + 6) * g_k), static_cast<int>(cell * 0.7f * g_k),
-                                  static_cast<int>(10 * g_k), Color{g, g, g, static_cast<unsigned char>(255 * va)});
+                    rect(x0 + cell * k + cell * 0.15f, y + 6, cell * 0.7f, 10, Color{g, g, g, static_cast<unsigned char>(255 * va)});
                 }
                 text("\xE2\x96\xB2", x0 + cell * (static_cast<float>(r.at) + 0.5f) - 6, y + 18, 12.0f, va);
             }
             else if (r.steps > 0)
             {
-                DrawRectangle(static_cast<int>(x0 * g_k), static_cast<int>((y + 10) * g_k), static_cast<int>(w * g_k), static_cast<int>(3 * g_k),
-                              Color{120, 120, 120, static_cast<unsigned char>(255 * va)});
-                DrawRectangle(static_cast<int>(x0 * g_k), static_cast<int>((y + 10) * g_k), static_cast<int>(w * r.at / r.steps * g_k), static_cast<int>(3 * g_k),
-                              Color{255, 255, 255, static_cast<unsigned char>(255 * va)});
+                rect(x0, y + 10, w, 3, Color{120, 120, 120, static_cast<unsigned char>(255 * va)});
+                rect(x0, y + 10, w * r.at / r.steps, 3, Color{255, 255, 255, static_cast<unsigned char>(255 * va)});
                 text("\xE2\x96\xB2", x0 + w * static_cast<float>(r.at) / static_cast<float>(r.steps) - 6, y + 16, 12.0f, va);
             }
             if (!r.values.empty())
                 text(r.values[0].text, x0 + w + 18, y + 1, kValue, va);
         }
     }
+    if (mapping)
+        drawVita(v, 540, 92, 1.08f);
     // more above / below
+    const float arrowX = mapping ? 470.0f : 870.0f;
     if (v.scroll > 0)
-        text("\xE2\x96\xB2", 870, top - 4, 14.0f, 0.6f);
+        text("\xE2\x96\xB2", arrowX, top - 4, 14.0f, 0.6f);
     if (last < static_cast<int>(v.rows.size()))
+        text("\xE2\x96\xBC", arrowX, top + pitch * visible - 18, 14.0f, 0.6f); // more below
+    if (v.restartFoot)
     {
-        text("\xE2\x96\xBC", 870, top + pitch * kVisibleRows - 18, 14.0f, 0.6f); // more below
+        // a restart-only change of this page waits
+        const float w = width("Restart the game to apply", kValue);
+        sprite("restart", 480 - w / 2 - 16, 474, 0.85f, 1.0f);
+        text("Restart the game to apply", 480 - w / 2 + 2, 465, kValue, 1.0f);
     }
 }
 }

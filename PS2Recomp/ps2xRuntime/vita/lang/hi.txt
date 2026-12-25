@@ -684,3 +684,39 @@ page: Button map = बटन मैपिंग
 page: Legend confirm = {x} = पुष्टि करें
 page: Legend back = {tri} = वापस
 # ---- end of the options pages ----
+
+# ---- Options pages, round M3 (page: <English> = <text>; docs/m3.md) ----
+page: Control mapping = बटन मैपिंग
+page: Classic = क्लासिक
+page: Gyro aim = जाइरो निशाना
+page: While aiming = निशाना लगाते समय
+page: Gyro sensitivity = जाइरो संवेदनशीलता
+page: Invert gyro horizontal = जाइरो क्षैतिज उलटें
+page: Invert gyro vertical = जाइरो ऊर्ध्वाधर उलटें
+page: Recentre on aim start = निशाना शुरू होने पर बीच में करें
+page: Gyro noise floor = जाइरो शोर सीमा
+page: Button layout = बटन लेआउट
+page: Default = डिफ़ॉल्ट
+page: Southpaw = बाएँ हाथ वाला
+page: Touch = टच
+page: Front screen corners as buttons = स्क्रीन के कोने बटन के रूप में
+page: Jump = कूदें
+page: Action = क्रिया
+page: Horse control = घोड़े का नियंत्रण
+page: Attack = वार
+page: Grab = पकड़ें
+page: View colossus = महाकाय देखें
+page: Next weapon = अगला हथियार
+page: Previous weapon = पिछला हथियार
+page: Zoom = ज़ूम
+page: Look = देखें
+page: Map / pause = नक्शा / विराम
+page: Press a button = कोई बटन दबाएँ
+page: Pause when the Vita suspends = Vita के स्लीप में जाने पर विराम
+page: Skip intro = परिचय छोड़ें
+page: Field of view = दृश्य क्षेत्र
+page: Restart now = अभी पुनः आरंभ करें
+page: Later = बाद में
+page: Some options apply when the game restarts = कुछ विकल्प गेम पुनः आरंभ होने पर लागू होते हैं
+page: Restart the game to apply = लागू करने के लिए गेम पुनः आरंभ करें
+# ---- end of the options pages, round M3 ----

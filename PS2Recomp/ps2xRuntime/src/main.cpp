@@ -18,6 +18,7 @@
 #include <exception>
 #if defined(__vita__)
 #include "runtime/host_menu.h"
+#include "runtime/play_state.h" // round M3: the restart-only options
 #include "../platform/vita/update/vita_update.h" // round UP1
 #endif
 #include <algorithm>
@@ -235,6 +236,7 @@ int main(int argc, char *argv[])
         if (hostmenu::installRequested())
             VitaUpdate_Launch();
 #endif
+        play_state::restartNow(argc, argv); // round M3: "Restart now" (the restart-only options); returns only when it failed
         std::_Exit(0);
     }
     catch (const std::exception &e)

@@ -34,6 +34,10 @@ namespace hostmenu
         pad_options::PadOptions pad;
         std::atomic<bool> subtitles{true};    // the game's subtitles and Dormin's words shown
         std::atomic<bool> subtitleBack{false}; // a dark band behind them
+        // Round M3 (docs/m3.md): the Game page's new rows.
+        std::atomic<bool> pauseOnSuspend{false}; // back from the Vita's suspend in play: the pause map opened
+        std::atomic<bool> skipIntro{false};      // (restart-only: read at start) the boot's logo screen without its 3 s wait
+        std::atomic<int> fov{100};               // field of view, % of the game's (Display page)
     };
 
     Settings &settings();

@@ -20255,6 +20255,93 @@
   ],
   "kill_switch": true
  },
+ "SOTC_M3": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_M3=0, ps2_diag::env: env / env.txt, every build; only with SOTC_M2 on)",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/options_pages.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/play_state.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/ps2_pad.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/pad_options.h",
+   "game/overrides/m3_play.cpp",
+   "game/overrides/nb_native_20.cpp",
+   "game/overrides/nb_native_33.cpp",
+   "game/overrides/nb_native_38.cpp"
+  ],
+  "round": "M3",
+  "evidence": "Round M3 (docs/m3.md): the-punisher's options design on the M2 pages: restart-only rows marked (Skip intro) with a restart page (Restart now / Later, sceAppMgrLoadExec), the Controls page reorganised (response curves incl. Classic, gyro aim, touch zones, button layout presets), a CONTROL MAPPING page (capture, swap, combinations with L / R / SELECT, a drawing of the Vita), per-page remembered rows, a 150 ms fade-in, Pause when the Vita suspends. SOTC_M3=0: round M2's pages and input path. Defaults are the input before M3 bit for bit (tools/m3kit/padtest3.cpp).",
+  "role": "switch",
+  "console": "not measured (menu code; the mapping is a few table lookups at each pad read)",
+  "docs": [
+   "docs/m3.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_M3_LOG": {
+  "class": "D",
+  "default_now": "off (SOTC_M3_LOG=1: menu / aiming state changes to the log)",
+  "proposed_default": "off",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/play_state.cpp"
+  ],
+  "round": "M3",
+  "evidence": "Round M3 proof: [m3] lines when a game menu starts or stops reading the pad and when the player's sight-on starts or stops.",
+  "role": "diagnostic",
+  "console": "none (off)",
+  "docs": [
+   "docs/m3.md"
+  ],
+  "kill_switch": false
+ },
+ "SOTC_M3_RESUME_AT": {
+  "class": "D",
+  "default_now": "off (SOTC_M3_RESUME_AT=<seconds>: as if the Vita resumed then, for Pause when the Vita suspends)",
+  "proposed_default": "off",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/play_state.cpp"
+  ],
+  "round": "M3",
+  "evidence": "Round M3 test hook (Vita3K has no suspend): the resume pause path taken at that second.",
+  "role": "diagnostic",
+  "console": "none (off)",
+  "docs": [
+   "docs/m3.md"
+  ],
+  "kill_switch": false
+ },
+ "SOTC_M3_CYCLE": {
+  "class": "D",
+  "default_now": "off (SOTC_M3_CYCLE=<reads>: in play, every port option row steps once each <reads> pad reads)",
+  "proposed_default": "off",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/options_pages.cpp"
+  ],
+  "round": "M3",
+  "evidence": "Round M3 live proof: every port row changed while the game runs, logged ([m3] cycle), no restart.",
+  "role": "diagnostic",
+  "console": "none (off)",
+  "docs": [
+   "docs/m3.md"
+  ],
+  "kill_switch": false
+ },
+ "SOTC_M3_ART": {
+  "class": "D",
+  "default_now": "the Mac only: the options pages' art file (default art/menu_art.bin; the Vita reads app0:art/menu_art.bin)",
+  "proposed_default": "unset",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/options_pages.cpp"
+  ],
+  "round": "M3",
+  "evidence": "Round M3: tools/m3_menu_art.swift's atlas for a Mac run.",
+  "role": "diagnostic",
+  "console": "none",
+  "docs": [
+   "docs/m3.md"
+  ],
+  "kill_switch": false
+ },
  "SOTC_M2_DUMP": {
   "class": "D",
   "default_now": "off (SOTC_M2_DUMP=1: the Options list's parts, button map and values to the log)",

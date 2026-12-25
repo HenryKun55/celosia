@@ -6400,6 +6400,7 @@ void bootmccheckscript(int32_t n1, int32_t n2, int32_t n3, int32_t n4, uint32_t 
     _SCRStartSpriteMenuAnim(at<int32_t>(linked<0x136fd3cu, 0x136fd48u>()), 0, 0, n1, 0, n2, n3, n4, sp, xd);
 }
 
+bool m3SkipIntro(); // (round M3, m3_play.cpp)
 // bootscelogo (0x136fd78)
 int32_t bootscelogo(int32_t n1, uint32_t sp, float &r_f0)
 {
@@ -6449,7 +6450,7 @@ int32_t bootscelogo(int32_t n1, uint32_t sp, float &r_f0)
             {
                 if (at<int32_t>(at<int32_t>(fr + 4)) != 0)
                     goto L_136fee4;
-                if (3.0f >= fin(g::f32_014657b8) - fin(x1))
+                if (3.0f >= fin(g::f32_014657b8) - fin(x1) && !m3SkipIntro()) // (round M3, a hand edit: "Skip intro"; docs/m3.md)
                 {
                     n12 = at<int32_t>(p1 + 40);
                     goto L_136fee8;

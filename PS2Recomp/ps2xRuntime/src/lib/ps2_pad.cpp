@@ -9,6 +9,7 @@
 #include "runtime/native_recorder.h"
 #include "runtime/options_pages.h"
 #include "runtime/pad_options.h"
+#include "runtime/play_state.h"
 #include "runtime/ps2_diag.h"
 #include <map>
 #include <sstream>
@@ -70,7 +71,11 @@ namespace
     }
 }
 
-void PSPadBackend::setScriptMemory(const uint8_t *rdram) { g_scriptRam = rdram; }
+void PSPadBackend::setScriptMemory(const uint8_t *rdram)
+{
+    g_scriptRam = rdram;
+    play_state::setGuestRam(rdram); // (round M3: the game's player buttons for the control mapping)
+}
 void PSPadBackend::setScriptFlag(int k, uint32_t value) { g_scriptFlags[k & 7].store(value, std::memory_order_relaxed); }
 void PSPadBackend::setSteerButtons(uint16_t mask) { g_steerButtons.store(mask, std::memory_order_relaxed); }
 uint32_t ps2SteerButtons() { return g_steerButtons.load(std::memory_order_relaxed); }
@@ -360,6 +365,11 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
     static constexpr uint16_t kStickUp = 0xF001u, kStickDown = 0xF002u, kStickLeft = 0xF003u, kStickRight = 0xF004u, kSnap = 0xF005u, kRamDump = 0xF006u, kMark = 0xF007u;
     static constexpr uint16_t kRStickLeft = 0xF008u, kRStickRight = 0xF009u; // round 112: the camera turned (RS_LEFT / RS_RIGHT)
     static constexpr uint16_t kRStickUp = 0xF00Au, kRStickDown = 0xF00Bu;     // round W2: and up / down
+    // Round M3: the touch zones (REAR_UL .. FRONT_TR, as touched) and the gyro (GYRO_LEFT / RIGHT / UP / DOWN: the console
+    // turned at 1.5 rad/s that way, as the-punisher's "gyro=" script input) for the tests (Vita3K has no motion sensors).
+    static constexpr uint16_t kZoneFirst = 0xF010u, kGyroLeft = 0xF020u, kGyroRight = 0xF021u, kGyroUp = 0xF022u, kGyroDown = 0xF023u;
+    unsigned scriptZones = 0;
+    float scriptYaw = 0.0f, scriptPitch = 0.0f;
     static std::vector<ScriptEntry> script = []
     {
         std::vector<ScriptEntry> out;
@@ -372,7 +382,10 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
             {"L1", PAD_L1}, {"L2", PAD_L2}, {"R1", PAD_R1}, {"R2", PAD_R2},
             {"START", PAD_START}, {"SELECT", PAD_SELECT}, {"WAIT", 0}, {"SNAP", kSnap}, {"RAMDUMP", kRamDump}, {"MARK", kMark},
             {"LS_UP", kStickUp}, {"LS_DOWN", kStickDown}, {"LS_LEFT", kStickLeft}, {"LS_RIGHT", kStickRight},
-            {"RS_LEFT", kRStickLeft}, {"RS_RIGHT", kRStickRight}, {"RS_UP", kRStickUp}, {"RS_DOWN", kRStickDown}};
+            {"RS_LEFT", kRStickLeft}, {"RS_RIGHT", kRStickRight}, {"RS_UP", kRStickUp}, {"RS_DOWN", kRStickDown},
+            {"REAR_UL", kZoneFirst}, {"REAR_UR", kZoneFirst + 1}, {"REAR_LL", kZoneFirst + 2}, {"REAR_LR", kZoneFirst + 3},
+            {"FRONT_TL", kZoneFirst + 4}, {"FRONT_TR", kZoneFirst + 5},
+            {"GYRO_LEFT", kGyroLeft}, {"GYRO_RIGHT", kGyroRight}, {"GYRO_UP", kGyroUp}, {"GYRO_DOWN", kGyroDown}};
         std::stringstream all(env);
         std::string item;
         while (std::getline(all, item, ';'))
@@ -602,7 +615,19 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
             case kRStickRight: setStick(4, 5, 1, 0); break;
             case kRStickUp: setStick(4, 5, 0, -1); break;
             case kRStickDown: setStick(4, 5, 0, 1); break;
-            default: clearBit(e.mask); scripted |= e.mask; break;
+            case kGyroLeft: scriptYaw = -1.5f; break;
+            case kGyroRight: scriptYaw = 1.5f; break;
+            case kGyroUp: scriptPitch = 1.5f; break;
+            case kGyroDown: scriptPitch = -1.5f; break;
+            default:
+                if (e.mask >= kZoneFirst && e.mask < kZoneFirst + 6)
+                {
+                    scriptZones |= 1u << (e.mask - kZoneFirst);
+                    break;
+                }
+                clearBit(e.mask);
+                scripted |= e.mask;
+                break;
             }
         }
     }
@@ -625,15 +650,123 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
     btns &= static_cast<uint16_t>(~g_steerButtons.load(std::memory_order_relaxed)); // Round S7: buttons held by game code
     // Round M2: the Controls page's button map and camera sensitivity (pad_options.h; nothing at the defaults). The map is
     // left out while the port's options pages are up, so a map without Cross can always be undone there.
+    // Round M3 (play_state::enabled): the control mapping instead of M2's map, in play only (the game's menus keep its
+    // buttons); the touch zones as controls; the gyro; the pause map after a resume.
     {
         const pad_options::PadOptions &po = hostmenu::settings().pad;
         options_pages::notePad(static_cast<uint16_t>(~btns));
-        if (!options_pages::shown())
-            btns = static_cast<uint16_t>(~pad_options::mapButtons(po, static_cast<uint16_t>(~btns)));
+        if (!play_state::enabled())
+        {
+            if (!options_pages::shown())
+                btns = static_cast<uint16_t>(~pad_options::mapButtons(po, static_cast<uint16_t>(~btns)));
+        }
+        else
+        {
+            const bool play = play_state::inPlay();
+            unsigned zones = scriptZones;
+#if defined(PLATFORM_VITA)
+            zones |= GetTouchZones(po.frontTouch);
+#endif
+            pad_options::Targets targets;
+            const pad_options::Action *acts = pad_options::actions();
+            for (int a = 0; a < pad_options::kActions; ++a)
+                targets.mask[a] = acts[a].gameIndex >= 0 ? play_state::gameButton(acts[a].gameIndex) : acts[a].fixedMask;
+            {
+                // (once and at each change: the game's player buttons, to check the actions' table)
+                static uint32_t seen[10] = {};
+                uint32_t now[10];
+                for (int i = 0; i < 10; ++i)
+                    now[i] = play_state::gameButtonRaw(i);
+                if (std::memcmp(seen, now, sizeof(seen)) != 0)
+                {
+                    std::memcpy(seen, now, sizeof(seen));
+                    std::fprintf(stderr, "[m3] game buttons:");
+                    for (int i = 0; i < 10; ++i)
+                        std::fprintf(stderr, " %d=%x", i, static_cast<unsigned>(play_state::gameButtonRaw(i)));
+                    std::fprintf(stderr, "\n");
+                }
+            }
+            const uint32_t bound = pad_options::boundControls(po, targets);
+            uint32_t controls = 0;
+            for (int c = 1; c < pad_options::kControls; ++c)
+                if (pad_options::kControlMask[c] && !(btns & pad_options::kControlMask[c]))
+                    controls |= 1u << c;
+            for (int z = 0; z < 6; ++z)
+                if (zones >> z & 1u)
+                    controls |= 1u << (pad_options::kCtlRearUL + z);
+            // the rear touchpad's halves as L2 / R2 (round M2), but for a quarter bound to an action (it does that instead)
+            if (po.rearTouch)
+            {
+                auto quarter = [&](int c) { return (controls >> c & 1u) && !(bound >> c & 1u); };
+                if (quarter(pad_options::kCtlRearUL) || quarter(pad_options::kCtlRearLL))
+                    controls |= 1u << pad_options::kCtlL2;
+                if (quarter(pad_options::kCtlRearUR) || quarter(pad_options::kCtlRearLR))
+                    controls |= 1u << pad_options::kCtlR2;
+            }
+            options_pages::noteControls(controls); // (the mapping page's capture: the controls as pressed)
+            if (po.swapCrossCircle && !options_pages::shown())
+            {
+                const uint32_t x = controls >> pad_options::kCtlCross & 1u, o = controls >> pad_options::kCtlCircle & 1u;
+                controls = (controls & ~(3u << pad_options::kCtlCross)) | o << pad_options::kCtlCross | x << pad_options::kCtlCircle;
+            }
+            uint16_t pressed = 0;
+            if (play)
+                options_pages::testCycle(); // (SOTC_M3_CYCLE only: the live proof)
+            if (play)
+                pressed = pad_options::actionButtons(po, targets, controls);
+            else
+                for (int c = 1; c < pad_options::kControls; ++c)
+                    if (controls >> c & 1u)
+                        pressed = static_cast<uint16_t>(pressed | pad_options::kControlMask[c]);
+            pressed = static_cast<uint16_t>(pressed | play_state::resumePause());
+            btns = static_cast<uint16_t>(~pressed);
+            // The gyro: the console's turn added to the look stick, in play (Always) or while aiming; the first 0.12 s of an
+            // aim thrown away (Recentre on aim start).
+            {
+                const bool aim = play_state::aiming();
+                static bool wasAim = false;
+                static double settleUntil = 0.0;
+                const double t = GetTime();
+                if (aim && !wasAim && po.gyroRecentre)
+                    settleUntil = t + 0.12;
+                wasAim = aim;
+                const bool want = po.gyroMode != pad_options::kGyroOff;
+                float yaw = 0.0f, pitch = 0.0f;
+#if defined(PLATFORM_VITA)
+                GetMotionRates(want, &yaw, &pitch);
+#endif
+                yaw += scriptYaw;
+                pitch += scriptPitch;
+                const bool acts = want && play && (po.gyroMode == pad_options::kGyroAlways || aim) && t >= settleUntil;
+                if (acts && (yaw != 0.0f || pitch != 0.0f))
+                {
+                    float gx = 0.0f, gy = 0.0f;
+                    pad_options::gyroStick(po, yaw, pitch, gx, gy);
+                    auto add = [](uint8_t b, float v) { return static_cast<uint8_t>(std::clamp(static_cast<float>(b) + v * 127.5f, 0.0f, 255.0f)); };
+                    data[4] = add(data[4], gx);
+                    data[5] = add(data[5], gy);
+                    static uint32_t logged = 0;
+                    if (logged++ % 60 == 0)
+                        std::fprintf(stderr, "[m3] gyro: yaw %+.2f pitch %+.2f rad/s -> look stick %02x %02x (%s)\n", yaw, pitch, data[4], data[5],
+                                     aim ? "aiming" : "free");
+                }
+            }
+            static uint16_t lastLogged = 0;
+            if (play && pressed != lastLogged)
+            {
+                static int logs = 0;
+                if (logs < 40 && pressed)
+                {
+                    ++logs;
+                    std::fprintf(stderr, "[m3] in play: controls %06x -> buttons %04x\n", static_cast<unsigned>(controls), pressed);
+                }
+                lastLogged = pressed;
+            }
+        }
         data[4] = pad_options::scaleByte(data[4], po.camX);
         data[5] = pad_options::scaleByte(data[5], po.camY);
 #if defined(PLATFORM_VITA)
-        SetRearTouchTriggers(po.rearTouch);
+        SetRearTouchTriggers(play_state::enabled() ? false : po.rearTouch);
 #endif
         static const bool log = [] { const char *e = ps2_diag::env("SOTC_M2_PADLOG"); return e && e[0] == '1'; }();
         static uint32_t reads = 0;

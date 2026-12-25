@@ -1,4 +1,5 @@
 #include "runtime/host_menu.h"
+#include "runtime/play_state.h"
 #include "runtime/game_text.h"
 #include <unordered_map>
 #include "runtime/ps2_diag.h"
@@ -546,6 +547,13 @@ namespace
             for (int i = 0; i < pad_options::kMapped; ++i)
                 std::fprintf(f, "pad_map_%d=%d\n", i, p.map[i]);
             std::fprintf(f, "subtitles=%d\nsubtitle_back=%d\n", g_settings.subtitles ? 1 : 0, g_settings.subtitleBack ? 1 : 0);
+            // Round M3: the control mapping (0: the game's button), the touch zones, the gyro, the Game / Display pages' rows
+            for (int a = 0; a < pad_options::kActions; ++a)
+                std::fprintf(f, "bind_%s=%d\n", pad_options::actions()[a].key, p.bindings[a]);
+            std::fprintf(f, "pad_front_touch=%d\ngyro_mode=%d\ngyro_sens=%d\ngyro_inv_x=%d\ngyro_inv_y=%d\ngyro_recentre=%d\ngyro_floor=%d\n",
+                         p.frontTouch ? 1 : 0, p.gyroMode, p.gyroSens, p.gyroInvX ? 1 : 0, p.gyroInvY ? 1 : 0, p.gyroRecentre ? 1 : 0, p.gyroFloor);
+            std::fprintf(f, "pause_on_suspend=%d\nskip_intro=%d\nfov=%d\n", g_settings.pauseOnSuspend ? 1 : 0, g_settings.skipIntro ? 1 : 0,
+                         g_settings.fov.load());
         }
         if (!g_cpu500FromEnv || g_cpu500Changed) // round A3
             std::fprintf(f, "cpu500=%d\n", g_settings.cpu500 ? 1 : 0);
@@ -971,10 +979,11 @@ static void loadFile()
             else if (!std::strcmp(key, "pad_outer_r")) p.right.outer = std::clamp(value, 60, 100);
             else if (!std::strcmp(key, "pad_anti_l")) p.left.anti = std::clamp(value, 0, 40);
             else if (!std::strcmp(key, "pad_anti_r")) p.right.anti = std::clamp(value, 0, 40);
-            else if (!std::strcmp(key, "pad_curve_l")) p.left.curve = std::clamp(value, 0, 2);
-            else if (!std::strcmp(key, "pad_curve_r")) p.right.curve = std::clamp(value, 0, 2);
-            else if (!std::strcmp(key, "cam_sens_x")) p.camX = std::clamp(value, 25, 200);
-            else if (!std::strcmp(key, "cam_sens_y")) p.camY = std::clamp(value, 25, 200);
+            else if (!std::strcmp(key, "pad_curve_l")) p.left.curve = std::clamp(value, 0, pad_options::kCurves - 1);
+            else if (!std::strcmp(key, "pad_curve_r")) p.right.curve = std::clamp(value, 0, pad_options::kCurves - 1);
+            else if (!std::strcmp(key, "pad_front_touch")) p.frontTouch = value != 0;
+            else if (!std::strcmp(key, "cam_sens_x")) p.camX = std::clamp(value, 10, 300); // (round M3: 10-300)
+            else if (!std::strcmp(key, "cam_sens_y")) p.camY = std::clamp(value, 10, 300);
             else if (!std::strcmp(key, "pad_swap_xo")) p.swapCrossCircle = value != 0;
             else if (!std::strcmp(key, "pad_swap_sticks")) p.swapSticks = value != 0;
             else if (!std::strcmp(key, "pad_rear_touch")) p.rearTouch = value != 0;
@@ -987,6 +996,26 @@ static void loadFile()
             else if (!std::strcmp(key, "subtitles")) g_settings.subtitles = value != 0;
             else if (!std::strcmp(key, "subtitle_back")) g_settings.subtitleBack = value != 0;
         }
+        else if (!std::strncmp(key, "bind_", 5) || !std::strncmp(key, "gyro_", 5))
+        {
+            // Round M3: the control mapping and the gyro
+            pad_options::PadOptions &p = g_settings.pad;
+            for (int a = 0; a < pad_options::kActions; ++a)
+                if (!std::strcmp(key + 5, pad_options::actions()[a].key) && key[0] == 'b')
+                {
+                    const int c = pad_options::bindingControl(value);
+                    p.bindings[a] = c > 0 && c < pad_options::kControls ? value & 0x3ff : 0;
+                }
+            if (!std::strcmp(key, "gyro_mode")) p.gyroMode = std::clamp(value, 0, pad_options::kGyroModes - 1);
+            else if (!std::strcmp(key, "gyro_sens")) p.gyroSens = std::clamp(value, 10, 400);
+            else if (!std::strcmp(key, "gyro_inv_x")) p.gyroInvX = value != 0;
+            else if (!std::strcmp(key, "gyro_inv_y")) p.gyroInvY = value != 0;
+            else if (!std::strcmp(key, "gyro_recentre")) p.gyroRecentre = value != 0;
+            else if (!std::strcmp(key, "gyro_floor")) p.gyroFloor = std::clamp(value, 0, 20);
+        }
+        else if (!std::strcmp(key, "pause_on_suspend")) g_settings.pauseOnSuspend = value != 0;
+        else if (!std::strcmp(key, "skip_intro")) g_settings.skipIntro = value != 0;
+        else if (!std::strcmp(key, "fov")) g_settings.fov = std::clamp(value, 75, 130);
     }
     if (old) // (written as the file of this round on its next save)
         g_fileValues.erase(std::remove_if(g_fileValues.begin(), g_fileValues.end(), [](const KeptValue &k) { return k.key == "dbg_subsys_prof"; }),
@@ -1022,7 +1051,7 @@ bool isOpen() { return g_open; }
 void gameOptionsFrame() { g_gameOptionsAt.store(nowMs(), std::memory_order_relaxed); }
 // Within 250 ms of the game's last Options frame (the game thread can run at 15-20 fps; the line goes when the screen does).
 bool gameOptionsShown() { return !g_open && nowMs() - g_gameOptionsAt.load(std::memory_order_relaxed) < 250; }
-bool quitRequested() { return g_quit; }
+bool quitRequested() { return g_quit || play_state::restartRequested(); } // (round M3: the restart ends the loop the same way)
 bool installRequested() { return g_install; }
 bool inputBlocked()
 {
