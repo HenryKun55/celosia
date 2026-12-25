@@ -350,6 +350,7 @@ add_library(ps2_runtime STATIC
     src/lib/host_menu.cpp
     src/lib/game_text.cpp
     src/lib/options_pages.cpp
+    src/lib/play_state.cpp
     src/lib/ps2_rom_device.cpp
     src/lib/ps2_vfs.cpp
     src/lib/ps2_runtime.cpp
@@ -897,6 +898,27 @@ if(PS2X_IS_VITA)
         endforeach()
         if(PS2X_L1_LANGS)
             list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_UP1}/lang/regions.txt" lang/regions.txt FILE "${PS2X_UP1}/lang/OFL.txt" lang/OFL.txt)
+        endif()
+        # Round M3 (docs/m3.md): the options pages' own art (the Vita's drawing for CONTROL MAPPING, the controls' glyphs, the
+        # restart marker), drawn at configure by tools/m3_menu_art.swift (a Mac, swiftc); without it the pages name the controls.
+        set(PS2X_M3_ART_TOOL "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/m3_menu_art.swift")
+        set(PS2X_M3_ART "${CMAKE_CURRENT_BINARY_DIR}/art/menu_art.bin")
+        if(CMAKE_HOST_APPLE AND EXISTS "${PS2X_M3_ART_TOOL}")
+            file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/art")
+            if(NOT EXISTS "${PS2X_M3_ART}" OR "${PS2X_M3_ART_TOOL}" IS_NEWER_THAN "${PS2X_M3_ART}")
+                execute_process(COMMAND swiftc -O -o "${CMAKE_CURRENT_BINARY_DIR}/art/m3_menu_art" "${PS2X_M3_ART_TOOL}"
+                                RESULT_VARIABLE PS2X_M3_RC OUTPUT_QUIET ERROR_VARIABLE PS2X_M3_LOG)
+                if(PS2X_M3_RC EQUAL 0)
+                    execute_process(COMMAND "${CMAKE_CURRENT_BINARY_DIR}/art/m3_menu_art" "${PS2X_M3_ART}" RESULT_VARIABLE PS2X_M3_RC OUTPUT_QUIET)
+                endif()
+                if(NOT PS2X_M3_RC EQUAL 0)
+                    message(WARNING "VPK: the options pages' art could not be made (${PS2X_M3_RC}): ${PS2X_M3_LOG}")
+                endif()
+            endif()
+        endif()
+        if(EXISTS "${PS2X_M3_ART}")
+            list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_M3_ART}" art/menu_art.bin)
+            message(STATUS "VPK: the options pages' art (round M3)")
         endif()
         foreach(PS2X_UP1_PIC IN ITEMS icon0.png pic0.png livearea/contents/bg.png livearea/contents/startup.png)
             list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_UP1_ART}/${PS2X_UP1_PIC}" "sce_sys/${PS2X_UP1_PIC}")
