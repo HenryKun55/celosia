@@ -24,4 +24,8 @@ get https://raw.githubusercontent.com/notofonts/latin-greek-cyrillic/main/OFL.tx
 # Round M2: the options pages' font (Source Sans 3, SIL OFL 1.1, adobe-fonts): the game's own menu letters are a Myriad-like
 # humanist sans (tools/m2kit/fonttex.sh compares them).
 get https://raw.githubusercontent.com/adobe-fonts/source-sans/release/TTF/SourceSans3-Regular.ttf SourceSans3-Regular.ttf
+# Round M3: the menu atlases' translated words in the game's lettering (tools/l1_render.swift menuStyle) take more weights.
+for w in Light Medium Semibold; do
+  get https://raw.githubusercontent.com/adobe-fonts/source-sans/release/TTF/SourceSans3-$w.ttf SourceSans3-$w.ttf
+done
 get https://raw.githubusercontent.com/adobe-fonts/source-sans/release/LICENSE.md OFL-SourceSans3.txt

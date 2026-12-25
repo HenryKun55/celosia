@@ -517,8 +517,15 @@ def apply_texture(t, regs, pics):
                 if not a:
                     continue
                 i = (Y * t.w + X) * 4
-                for c, sv in enumerate((r, g, bl)):
-                    px[i + c] = (sv * a + px[i + c] * (255 - a)) // 255
+                if k == 'menu':
+                    # (round M3: a menu piece's colour "over" by both alphas, as game_text::apply)
+                    under = px[i + 3] * (255 - a) // 255
+                    out = a + under
+                    for c, sv in enumerate((r, g, bl)):
+                        px[i + c] = (sv * a + px[i + c] * under) // out if out else 0
+                else:
+                    for c, sv in enumerate((r, g, bl)):
+                        px[i + c] = (sv * a + px[i + c] * (255 - a)) // 255
                 px[i + 3] = min(255, (a * 255 + px[i + 3] * (255 - a)) // 255)  # (alpha 0-255 here: l1_textures doubles the PS2's)
     return bytes(px)
 
