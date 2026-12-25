@@ -1,4 +1,6 @@
 #include "runtime/host_menu.h"
+#include "runtime/game_text.h"
+#include <unordered_map>
 #include "runtime/ps2_diag.h"
 #include "runtime/native_recorder.h"
 #include "runtime/native_tuning.h"
@@ -129,7 +131,10 @@ namespace
     const char *T(const char *en)
     {
         if (!portuguese())
-            return en;
+        {
+            const char *other = game_text::menuText(en); // round L1: the other languages (lang/<code>.txt's "menu:" lines)
+            return other ? other : en;
+        }
         static const struct
         {
             const char *en, *pt;
@@ -177,8 +182,8 @@ namespace
              "Ajustar mantém a imagem original 4:3 com faixas nas laterais. Esticar preenche a tela. "
              "Nítido usa o maior múltiplo inteiro do tamanho original, então todo pixel tem o mesmo tamanho."},
             {"Volume of the game's sound and music.", "Volume do som e da música do jogo."},
-            {"Language of this menu. Automatic follows the system language.",
-             "Idioma deste menu. Automático segue o idioma do sistema."},
+            {"Language of this menu and of the game's text. Automatic follows the system language. Restart the game to see all of its text change.",
+             "Idioma deste menu e dos textos do jogo. Automático segue o idioma do sistema. Reinicie o jogo para ver todo o texto mudar."},
             {"Closes the game. Unsaved progress is lost.", "Fecha o jogo. O progresso não salvo é perdido."},
             // Round UP1: About, and the updater's texts (VitaUpdate_Error's sentences are keys here too).
             {"port by HenryKun55, made with love", "port por HenryKun55, feito com carinho"},
@@ -282,7 +287,7 @@ namespace
         {kVolume, "Volume", "Volume of the game's sound and music."},
     };
     const Item kSystemItems[] = {
-        {kLanguage, "Language", "Language of this menu. Automatic follows the system language."},
+        {kLanguage, "Language", "Language of this menu and of the game's text. Automatic follows the system language. Restart the game to see all of its text change."},
         {kCpu500, "CPU at 500 MHz",
          "Runs the Vita's CPU at 500 MHz instead of 444 (the game's own kernel module; needs HENkaku / taiHEN). "
          "A few more frames per second; more battery use and heat. If the console refuses, the CPU stays at 444 MHz."},
@@ -486,10 +491,10 @@ namespace
             const int v = g_settings.volume.load();
             return std::string(static_cast<size_t>(v), '|') + std::string(static_cast<size_t>(10 - v), '.') + "  " + std::to_string(v * 10) + "%";
         }
-        case kLanguage:
+        case kLanguage: // round L1: the menu's and the game's text (game_text.h: 3.. the other languages)
         {
-            static const char *langs[] = {"Automatic", "Português", "English"};
-            return T(langs[std::clamp(g_settings.language.load(), 0, 2)]);
+            const int v = g_settings.language.load();
+            return v == 0 ? T("Automatic") : v == 1 ? std::string("Português") : game_text::settingName(v);
         }
         case kQuit: return g_quitArmed ? T("Press X again to quit") : "";
         case kUpdateCheck: return T(g_settings.updateCheck ? "On" : "Off");
@@ -574,7 +579,7 @@ namespace
         case kShowFps: g_settings.showFps = !g_settings.showFps; break;
         case kScreen: g_settings.screenMode = (g_settings.screenMode + 3 + dir) % 3; break;
         case kVolume: g_settings.volume = std::clamp(g_settings.volume + dir, 0, 10); break;
-        case kLanguage: g_settings.language = (g_settings.language + 3 + dir) % 3; break;
+        case kLanguage: { const int n = game_text::settingCount(); g_settings.language = (g_settings.language + n + dir) % n; break; }
         case kUpdateCheck: g_settings.updateCheck = !g_settings.updateCheck; break;
         case kUpdate:
 #if defined(__vita__)
@@ -705,19 +710,90 @@ namespace
         g_holdBlock = true; // until the closing button is released
     }
 
-    // ---- Drawing --------------------------------------------------------------
+    // ---- Drawing ----------------------------------------------------------------
+    // Round L1: a text in a script the Vita's raylib font cannot draw (game_text::menuPicture: Cyrillic, CJK, Arabic,
+    // Devanagari, Vietnamese, ...) is drawn from its picture, 40 px a line, scaled to the text size and tinted; any other
+    // text is raylib's DrawText as before.
+    struct MenuPicture
+    {
+        Texture2D texture{};
+        bool have = false;
+    };
+    std::unordered_map<std::string, MenuPicture> g_menuPictures;
+    int g_menuPicturesOf = -1;
+    const MenuPicture &menuPicture(const char *text, bool wrapped)
+    {
+        const int generation = game_text::menuGeneration();
+        if (generation != g_menuPicturesOf)
+        {
+            for (auto &kv : g_menuPictures)
+                if (kv.second.have)
+                    UnloadTexture(kv.second.texture);
+            g_menuPictures.clear();
+            g_menuPicturesOf = generation;
+        }
+        const std::string key = std::string(wrapped ? "w" : "l") + text;
+        auto found = g_menuPictures.find(key);
+        if (found != g_menuPictures.end())
+            return found->second;
+        MenuPicture &m = g_menuPictures[key];
+        bool wide = false;
+        for (const char *c = text; *c; ++c)
+            wide |= static_cast<unsigned char>(*c) >= 0x80u;
+        int w = 0, h = 0;
+        std::vector<uint8_t> rgba;
+        if (wide && game_text::menuPicture(text, wrapped, w, h, rgba))
+        {
+            Image image{rgba.data(), w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+            m.texture = LoadTextureFromImage(image);
+            m.have = m.texture.id != 0;
+        }
+        return m;
+    }
+    constexpr float kMenuPicturePx = 30.0f; // (tools/l1_render.swift kMenuPx)
+    int menuWidth(const char *text, int size)
+    {
+        const MenuPicture &m = menuPicture(text, false);
+        return m.have ? static_cast<int>(m.texture.width * size / kMenuPicturePx) : MeasureText(text, size);
+    }
+    void menuText(const char *text, int x, int y, int size, Color color)
+    {
+        const MenuPicture &m = menuPicture(text, false);
+        if (!m.have)
+        {
+            DrawText(text, x, y, size, color);
+            return;
+        }
+        const float k = size / kMenuPicturePx;
+        DrawTexturePro(m.texture, Rectangle{0, 0, static_cast<float>(m.texture.width), static_cast<float>(m.texture.height)},
+                       Rectangle{static_cast<float>(x), y - size * 0.22f, m.texture.width * k, m.texture.height * k}, Vector2{0, 0}, 0.0f, color);
+    }
+    // A help sentence's wrapped picture, fitted to maxWidth: the lines it takes (0: none).
+    int menuWrapped(const char *text, int x, int y, int maxWidth, int size, Color color, int lineGap, bool draw)
+    {
+        const MenuPicture &m = menuPicture(text, true);
+        if (!m.have)
+            return 0;
+        const float k = std::min(size / kMenuPicturePx, maxWidth / static_cast<float>(m.texture.width));
+        if (draw)
+            DrawTexturePro(m.texture, Rectangle{0, 0, static_cast<float>(m.texture.width), static_cast<float>(m.texture.height)},
+                           Rectangle{static_cast<float>(x), y - size * 0.22f, m.texture.width * k, m.texture.height * k}, Vector2{0, 0}, 0.0f, color);
+        return std::max(1, static_cast<int>(m.texture.height * k / (size + lineGap) + 0.5f));
+    }
 
     // Draws `text` wrapped at maxWidth; returns the number of lines (none
     // drawn when `draw` is false).
     int drawWrapped(const char *text, int x, int y, int maxWidth, int size, Color color, int lineGap, bool draw = true)
     {
+        if (const int pictured = menuWrapped(text, x, y, maxWidth, size, color, lineGap, draw))
+            return pictured;
         std::string line, word;
         int lines = 0;
         auto flush = [&]
         {
             ++lines;
             if (draw)
-                DrawText(line.c_str(), x, y, size, color);
+                menuText(line.c_str(), x, y, size, color);
             y += size + lineGap;
             line.clear();
         };
@@ -726,7 +802,7 @@ namespace
             if (*p == ' ' || *p == '\0')
             {
                 const std::string candidate = line.empty() ? word : line + " " + word;
-                if (!line.empty() && MeasureText(candidate.c_str(), size) > maxWidth)
+                if (!line.empty() && menuWidth(candidate.c_str(), size) > maxWidth)
                 {
                     flush();
                     line = word;
@@ -847,7 +923,7 @@ static void loadFile()
         else if (!std::strcmp(key, "show_fps")) g_settings.showFps = value != 0;
         else if (!std::strcmp(key, "screen")) g_settings.screenMode = std::clamp(value, 0, 2);
         else if (!std::strcmp(key, "volume")) g_settings.volume = std::clamp(value, 0, 10);
-        else if (!std::strcmp(key, "language")) g_settings.language = std::clamp(value, 0, 2);
+        else if (!std::strcmp(key, "language")) g_settings.language = std::clamp(value, 0, 64); // (round L1: game_text checks the range)
         else if (!std::strcmp(key, "cpu500")) g_settings.cpu500 = value != 0;
         else if (!std::strcmp(key, "update_check")) g_settings.updateCheck = value != 0;
     }
@@ -1111,9 +1187,9 @@ void drawPerfOverlay(int screenWidth, int screenHeight)
         if (!text.empty())
         {
             const int size = std::max(10, screenHeight / 34 / 2 * 2);
-            const int w = MeasureText(text.c_str(), size) + 16, x = (screenWidth - w) / 2, y = 8;
+            const int w = menuWidth(text.c_str(), size) + 16, x = (screenWidth - w) / 2, y = 8;
             DrawRectangle(x, y, w, size + 8, Color{0, 0, 0, 170});
-            DrawText(text.c_str(), x + 8, y + 4, size, Color{255, 220, 90, 255});
+            menuText(text.c_str(), x + 8, y + 4, size, Color{255, 220, 90, 255});
         }
     }
     if (!g_open)
@@ -1123,12 +1199,12 @@ void drawPerfOverlay(int screenWidth, int screenHeight)
         if (!rec.empty())
         {
             const int size = std::max(10, screenHeight / 34 / 2 * 2);
-            const int w = MeasureText(rec.c_str(), size) + size + 16, x = screenWidth - w - 8, y = 8;
+            const int w = menuWidth(rec.c_str(), size) + size + 16, x = screenWidth - w - 8, y = 8;
             DrawRectangle(x, y, w, size + 8, Color{0, 0, 0, 170});
             const bool blink = recording && (static_cast<int>(GetTime() * 2.0) & 1) == 0;
             const int dot = size * 2 / 3;
             DrawRectangle(x + 6 + (size - dot) / 2, y + 4 + (size - dot) / 2, dot, dot, blink || !recording ? Color{230, 40, 40, 255} : Color{120, 20, 20, 255});
-            DrawText(rec.c_str(), x + size + 10, y + 4, size, Color{240, 240, 240, 255});
+            menuText(rec.c_str(), x + size + 10, y + 4, size, Color{240, 240, 240, 255});
         }
     }
     if (!native_renderer::tuning().perfOverlay || g_open)
@@ -1142,7 +1218,7 @@ void drawPerfOverlay(int screenWidth, int screenHeight)
     if (!native_renderer::perfSnapshot(p))
     {
         DrawRectangle(x, y, boxW, lineH + 8, Color{0, 0, 0, 170});
-        DrawText(pt ? "desempenho: esperando o jogo..." : "performance: waiting for the game...", x + 6, y + 4, size, Color{220, 220, 220, 255});
+        menuText(pt ? "desempenho: esperando o jogo..." : "performance: waiting for the game...", x + 6, y + 4, size, Color{220, 220, 220, 255});
         return;
     }
     char l1[96], l2[96], l3[96];
@@ -1152,13 +1228,13 @@ void drawPerfOverlay(int screenWidth, int screenHeight)
     std::snprintf(l3, sizeof(l3), "%s %.1f  present %.1f  draws %.0f", p.renderThread ? "render (thr)" : "render", p.renderMs, p.presentMs, p.draws);
     const int boxH = lineH * 3 + graphH + 14;
     for (const char *l : {l1, l2, l3})
-        boxW = std::max(boxW, MeasureText(l, size) + 12);
+        boxW = std::max(boxW, menuWidth(l, size) + 12);
     DrawRectangle(x, y, boxW, boxH, Color{0, 0, 0, 170});
     const Color good{120, 255, 120, 255}, mid{255, 210, 90, 255}, bad{255, 100, 90, 255}, text{225, 228, 230, 255};
     const Color headline = p.frameMs <= 34.0f ? good : (p.frameMs <= 50.0f ? mid : bad);
-    DrawText(l1, x + 6, y + 4, size, headline);
-    DrawText(l2, x + 6, y + 4 + lineH, size, text);
-    DrawText(l3, x + 6, y + 4 + lineH * 2, size, text);
+    menuText(l1, x + 6, y + 4, size, headline);
+    menuText(l2, x + 6, y + 4 + lineH, size, text);
+    menuText(l3, x + 6, y + 4 + lineH * 2, size, text);
     // The last 120 frames, 0 to 100 ms; the line at 33 ms (30 fps), the dim one at 50.
     const int gx = x + 6, gy = y + 8 + lineH * 3, gh = graphH - 4;
     auto yOf = [&](float ms) { return gy + gh - static_cast<int>(std::min(ms, 100.0f) / 100.0f * static_cast<float>(gh)); };
@@ -1183,7 +1259,7 @@ namespace
     {
         const int size = std::max(10, screenHeight / 27 / 2 * 2);
         const char *label = T("Port settings");
-        const int w = MeasureText(label, size);
+        const int w = menuWidth(label, size);
         const int icon = size, gap = size / 2, pad = size / 2;
         // (Fit: inside the 4:3 picture, not on the bar beside it.)
         const int bar = g_settings.screenMode.load() == kScreenFit ? std::max(0, (screenWidth - screenHeight * 4 / 3) / 2) : 0;
@@ -1196,8 +1272,8 @@ namespace
         DrawRectangle(sx, sy + side - stroke, side, stroke, pink);
         DrawRectangle(sx, sy, stroke, side, pink);
         DrawRectangle(sx + side - stroke, sy, stroke, side, pink);
-        DrawText(label, x + icon + gap + 1, y + 1, size, shadow);
-        DrawText(label, x + icon + gap, y, size, white);
+        menuText(label, x + icon + gap + 1, y + 1, size, shadow);
+        menuText(label, x + icon + gap, y, size, white);
     }
 }
 
@@ -1222,7 +1298,7 @@ void draw(int screenWidth, int screenHeight)
     DrawRectangle(0, 0, screenWidth, screenHeight, Color{0, 0, 0, 110});
     DrawRectangle(boxX, boxY, boxW, boxH, panel);
     DrawRectangle(boxX, boxY, boxW, 2, accent);
-    DrawText(T("SETTINGS"), boxX + pad, boxY + pad * 2 / 3, size, accent);
+    menuText(T("SETTINGS"), boxX + pad, boxY + pad * 2 / 3, size, accent);
 
     // Tabs (smaller when they do not fit the box)
     int tabX = boxX + pad;
@@ -1231,13 +1307,13 @@ void draw(int screenWidth, int screenHeight)
     {
         int total = 0;
         for (int i = 0; i < kTabCount; ++i)
-            total += MeasureText(T(kTabs[i].label), size) + tabGap;
+            total += menuWidth(T(kTabs[i].label), size) + tabGap;
         if (total > boxW - 2 * pad)
         {
             tabGap = size;
             total = 0;
             for (int i = 0; i < kTabCount; ++i)
-                total += MeasureText(T(kTabs[i].label), size) + tabGap;
+                total += menuWidth(T(kTabs[i].label), size) + tabGap;
             if (total > boxW - 2 * pad)
                 tabSize = small;
         }
@@ -1245,10 +1321,10 @@ void draw(int screenWidth, int screenHeight)
     for (int i = 0; i < kTabCount; ++i)
     {
         const char *label = T(kTabs[i].label);
-        const int w = MeasureText(label, tabSize);
+        const int w = menuWidth(label, tabSize);
         if (i == g_tab)
             DrawRectangle(tabX - size / 3, tabY + size + size / 4, w + size * 2 / 3, 2, accent);
-        DrawText(label, tabX, tabY, tabSize, i == g_tab ? text : dim);
+        menuText(label, tabX, tabY, tabSize, i == g_tab ? text : dim);
         tabX += w + tabGap;
     }
     DrawRectangle(boxX + pad, tabY + size * 3 / 2 + 2, boxW - 2 * pad, 1, line);
@@ -1260,28 +1336,28 @@ void draw(int screenWidth, int screenHeight)
     g_tabNow = g_tab;
     if (g_help && itemCount(g_tab) > 0)
     {
-        DrawText(renderer ? rendererLabel(g_item) : T(tab.items[g_item].label), boxX + pad, listY, size, accent);
+        menuText(renderer ? rendererLabel(g_item) : T(tab.items[g_item].label), boxX + pad, listY, size, accent);
         drawWrapped(renderer ? rendererHelp(g_item) : itemHelp(tab.items[g_item]), boxX + pad, listY + size * 2, boxW - 2 * pad, small, text, small / 2);
-        DrawText(T("Triangle / O: back"), boxX + pad, boxY + boxH - size * 3 / 2, small, dim);
+        menuText(T("Triangle / O: back"), boxX + pad, boxY + boxH - size * 3 / 2, small, dim);
         return;
     }
     if (itemCount(g_tab) == 0)
     {
         int y = listY;
         // Round UP1: the port's name, version and author; what it is built with, small, at the end.
-        DrawText("Shadow of the Colossus", boxX + pad, y, size * 3 / 2, text);
+        menuText("Shadow of the Colossus", boxX + pad, y, size * 3 / 2, text);
         y += size * 2;
-        DrawText((std::string(portuguese() ? "versão " : "version ") + ps2xPortVersionFull()).c_str(), boxX + pad, y, size, accent);
+        menuText((std::string(portuguese() ? "versão " : "version ") + ps2xPortVersionFull()).c_str(), boxX + pad, y, size, accent);
         y += size * 3 / 2;
-        DrawText(T("port by HenryKun55, made with love"), boxX + pad, y, size, text);
+        menuText(T("port by HenryKun55, made with love"), boxX + pad, y, size, text);
         y += size * 5 / 2;
         for (const char *l : {"Shadow of the Colossus (c) Sony Interactive Entertainment.", "Not affiliated with Sony. Needs your own copy of the game.",
                               "Free software (GPL v3): github.com/HenryKun55/celosia"})
         {
-            DrawText(T(l), boxX + pad, y, small, text);
+            menuText(T(l), boxX + pad, y, small, text);
             y += small * 3 / 2;
         }
-        DrawText(T("Uses code from PS2Recomp (GPL v3). Thanks to the sotc-pc project."), boxX + pad, y + small / 2, small, dim);
+        menuText(T("Uses code from PS2Recomp (GPL v3). Thanks to the sotc-pc project."), boxX + pad, y + small / 2, small, dim);
     }
     else
     {
@@ -1295,20 +1371,20 @@ void draw(int screenWidth, int screenHeight)
             if (renderer && isHeading(tuningIndex(i)))
             {
                 // Round 124: a group's heading (not selectable).
-                DrawText(rendererLabel(i), boxX + pad / 2, y + (size - small) / 2, small, accent);
+                menuText(rendererLabel(i), boxX + pad / 2, y + (size - small) / 2, small, accent);
                 DrawRectangle(boxX + pad / 2, y + size + size / 8, boxW - pad, 1, line);
                 continue;
             }
             if (i == g_item)
                 DrawRectangle(boxX + pad / 2, y - size / 4, boxW - pad, size * 3 / 2, highlight);
-            DrawText(renderer ? rendererLabel(i) : T(tab.items[i].label), boxX + pad, y, size, i == g_item ? text : dim);
+            menuText(renderer ? rendererLabel(i) : T(tab.items[i].label), boxX + pad, y, size, i == g_item ? text : dim);
             const std::string value = renderer ? rendererValue(i) : valueText(tab.items[i].id);
-            DrawText(value.c_str(), boxX + boxW * 11 / 20, y, size, i == g_item ? accent : dim);
+            menuText(value.c_str(), boxX + boxW * 11 / 20, y, size, i == g_item ? accent : dim);
         }
         if (first > 0)
-            DrawText("^", boxX + boxW - pad, listY, small, dim);
+            menuText("^", boxX + boxW - pad, listY, small, dim);
         if (first + rows < count)
-            DrawText("v", boxX + boxW - pad, listY + (rows - 1) * size * 3 / 2, small, dim);
+            menuText("v", boxX + boxW - pad, listY + (rows - 1) * size * 3 / 2, small, dim);
         DrawRectangle(boxX + pad, helpY - size / 2, boxW - 2 * pad, 1, line);
         // The help in the space above the controls line, smaller when long.
         const char *help = renderer ? rendererHelp(g_item) : itemHelp(tab.items[g_item]);
@@ -1318,6 +1394,6 @@ void draw(int screenWidth, int screenHeight)
             helpSize -= 2;
         drawWrapped(help, boxX + pad, helpY, boxW - 2 * pad, helpSize, dim, helpSize / 3);
     }
-    DrawText(T("L/R: tab   D-pad: choose   X: change   Triangle: help   O: close"), boxX + pad, boxY + boxH - size * 3 / 2, small, dim);
+    menuText(T("L/R: tab   D-pad: choose   X: change   Triangle: help   O: close"), boxX + pad, boxY + boxH - size * 3 / 2, small, dim);
 }
 }

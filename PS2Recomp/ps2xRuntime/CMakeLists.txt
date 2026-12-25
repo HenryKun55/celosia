@@ -348,6 +348,7 @@ add_library(ps2_runtime STATIC
     src/lib/ps2_memory.cpp
     src/lib/ps2_pad.cpp
     src/lib/host_menu.cpp
+    src/lib/game_text.cpp
     src/lib/ps2_rom_device.cpp
     src/lib/ps2_vfs.cpp
     src/lib/ps2_runtime.cpp
@@ -870,6 +871,32 @@ if(PS2X_IS_VITA)
             FILE "${PS2X_UP1}/notes/whatsnew.txt" notes/whatsnew.txt # round AS1: the notes screen's "what's new"
             FILE "${PS2X_UP1}/updater/cacert.pem" cacert.pem
             FILE "${CMAKE_CURRENT_BINARY_DIR}/updater.bin" updater.bin)
+        # Round L1 (docs/l1.md): the game's text in other languages: lang/<code>.bin (tools/l1_render.swift from
+        # lang/<code>.txt), where the pieces sit (regions.txt) and the fonts' license (the pictures are drawn with Noto).
+        # The .bin are made here from the committed .txt (tools/l1_build_langs.sh: a Mac, swiftc; the Noto fonts fetched once
+        # into the build dir); a language whose .txt did not change keeps its .bin. Elsewhere: prebuilt ones in vita/lang/.
+        set(PS2X_L1_OUT "${CMAKE_CURRENT_BINARY_DIR}/lang")
+        set(PS2X_L1_TOOL "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/l1_build_langs.sh")
+        if(CMAKE_HOST_APPLE AND EXISTS "${PS2X_L1_TOOL}")
+            execute_process(COMMAND ${CMAKE_COMMAND} -E env "OUT=${PS2X_L1_OUT}" "FONTS=${CMAKE_CURRENT_BINARY_DIR}/lang-fonts"
+                                    "BIN=${CMAKE_CURRENT_BINARY_DIR}/l1_render" bash "${PS2X_L1_TOOL}"
+                            RESULT_VARIABLE PS2X_L1_RC OUTPUT_VARIABLE PS2X_L1_LOG ERROR_VARIABLE PS2X_L1_LOG)
+            if(NOT PS2X_L1_RC EQUAL 0)
+                message(WARNING "VPK: the game text's languages could not be built (${PS2X_L1_RC}): ${PS2X_L1_LOG}")
+            endif()
+            file(GLOB PS2X_L1_LANGS "${PS2X_L1_OUT}/*.bin")
+        else()
+            file(GLOB PS2X_L1_LANGS "${PS2X_UP1}/lang/*.bin")
+        endif()
+        list(LENGTH PS2X_L1_LANGS PS2X_L1_COUNT)
+        message(STATUS "VPK: ${PS2X_L1_COUNT} game text languages (round L1)")
+        foreach(PS2X_L1_FILE IN LISTS PS2X_L1_LANGS)
+            get_filename_component(PS2X_L1_NAME "${PS2X_L1_FILE}" NAME)
+            list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_L1_FILE}" "lang/${PS2X_L1_NAME}")
+        endforeach()
+        if(PS2X_L1_LANGS)
+            list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_UP1}/lang/regions.txt" lang/regions.txt FILE "${PS2X_UP1}/lang/OFL.txt" lang/OFL.txt)
+        endif()
         foreach(PS2X_UP1_PIC IN ITEMS icon0.png pic0.png livearea/contents/bg.png livearea/contents/startup.png)
             list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_UP1_ART}/${PS2X_UP1_PIC}" "sce_sys/${PS2X_UP1_PIC}")
         endforeach()

@@ -1,0 +1,437 @@
+// l1_render.swift (round L1, docs/l1.md): renders one translation file into the picture file the port draws from.
+//
+//   swift tools/l1_render.swift <regions.txt> <fonts dir> <lang.txt> <out.bin> [<preview dir>]
+//
+// Every text of <lang.txt> (id = text) is laid out like the English it replaces (regions.txt, made by tools/l1_lang.py from
+// the disc: the region, the English ink box, its line count and height, a tutorial box) and drawn with CoreText, which
+// shapes every script the game is translated to: Latin / Cyrillic / Greek / Vietnamese, CJK, Arabic and Urdu (right to
+// left, joined letters; Nastaliq for Urdu), Devanagari and Bengali (conjuncts, vowel signs). The fonts are Noto (SIL OFL
+// 1.1, tools/l1_fonts.sh): the VPK carries the rendered pictures, not the fonts.
+//
+// Markup: \n a line break, *text* bold, {tri} {cir} {x} {sq} {L1} {L2} {R1} {R2} {L3} {R3} {ls} {rs} {start} {select}
+// {dl} {dr} {du} {dd} {dpad} a button picture, "-" alone: the region left empty (a word the language does not need).
+//
+// <out.bin>, little endian: "CLT1", u32 1, str code, str name (in the language), str english name, u32 count, then per
+// text: str id, u8 format (1: 4-bit grey + 4-bit alpha a texel, 2: RGBA8), u8 0, i16 x, i16 y (from the region's corner),
+// u16 w, u16 h, u32 n, n bytes of raw deflate. str = u16 length + UTF-8.
+// <preview dir>: <id>.png of each picture over grey, for looking at them on the Mac.
+import AppKit
+import Compression
+import CoreText
+import Foundation
+
+let args = CommandLine.arguments
+guard args.count >= 5 else {
+    FileHandle.standardError.write("usage: l1_render.swift <regions.txt> <fonts dir> <lang.txt> <out.bin> [<preview dir>]\n".data(using: .utf8)!)
+    exit(2)
+}
+let fontsDir = args[2]
+let preview: String? = args.count > 5 ? args[5] : nil
+
+struct Region {
+    var kind: String
+    var x, y, w, h: Int
+    var ix, iy, iw, ih: Int
+    var lines, lineH: Int
+    var bx, by, bw, bh: Int
+}
+var regions: [String: Region] = [:]
+for line in try! String(contentsOfFile: args[1], encoding: .utf8).split(separator: "\n") {
+    if line.hasPrefix("#") || line.hasPrefix("tex ") { continue }
+    let p = line.split(separator: " ").map(String.init)
+    if p.count < 16 { continue }
+    let n = p[2...].map { Int($0) ?? 0 }
+    regions[p[0]] = Region(kind: p[1], x: n[0], y: n[1], w: n[2], h: n[3], ix: n[4], iy: n[5], iw: n[6], ih: n[7], lines: n[8], lineH: n[9],
+                           bx: n[10], by: n[11], bw: n[12], bh: n[13])
+}
+
+var meta: [String: String] = [:]
+var texts: [(String, String)] = []
+for raw in try! String(contentsOfFile: args[3], encoding: .utf8).split(separator: "\n", omittingEmptySubsequences: false) {
+    let line = raw.trimmingCharacters(in: .whitespaces)
+    if line.isEmpty || line.hasPrefix("#") { continue }
+    guard let eq = line.firstIndex(of: "=") else { continue }
+    let k = line[..<eq].trimmingCharacters(in: .whitespaces), v = line[line.index(after: eq)...].trimmingCharacters(in: .whitespaces)
+    if k.hasPrefix("@") { meta[String(k.dropFirst())] = v; continue }
+    if v.isEmpty { continue }
+    texts.append((k, v))
+}
+let script = meta["script"] ?? "latin"
+
+// ---- Fonts ------------------------------------------------------------------------------------------------------------
+func loadFont(_ file: String, _ size: CGFloat) -> CTFont {
+    // From the file's own data (a descriptor from the URL would match an installed font of the same name instead)
+    if let g = fontCache[file] { return CTFontCreateWithGraphicsFont(g, size, nil, nil) }
+    guard let p = CGDataProvider(filename: fontsDir + "/" + file), let g = CGFont(p) else {
+        FileHandle.standardError.write("missing font \(file) (tools/l1_fonts.sh)\n".data(using: .utf8)!)
+        exit(1)
+    }
+    fontCache[file] = g
+    return CTFontCreateWithGraphicsFont(g, size, nil, nil)
+}
+nonisolated(unsafe) var fontCache: [String: CGFont] = [:]
+struct Faces { var regular, bold, caption: String; var scale: CGFloat; var upright: String = "" }
+let faces: Faces = {
+    switch script {
+    case "sc": return Faces(regular: "NotoSansSC-Regular.otf", bold: "NotoSansSC-Medium.otf", caption: "NotoSansSC-Regular.otf", scale: 0.92)
+    case "jp": return Faces(regular: "NotoSansJP-Regular.otf", bold: "NotoSansJP-Medium.otf", caption: "NotoSansJP-Regular.otf", scale: 0.92)
+    case "kr": return Faces(regular: "NotoSansKR-Regular.otf", bold: "NotoSansKR-Medium.otf", caption: "NotoSansKR-Regular.otf", scale: 0.92)
+    case "arabic": return Faces(regular: "NotoNaskhArabic-Regular.ttf", bold: "NotoNaskhArabic-SemiBold.ttf", caption: "NotoNaskhArabic-Regular.ttf", scale: 1.0)
+    case "urdu": return Faces(regular: "NotoNastaliqUrdu-Regular.ttf", bold: "NotoNastaliqUrdu-Regular.ttf", caption: "NotoNastaliqUrdu-Regular.ttf", scale: 0.86)
+    case "devanagari": return Faces(regular: "NotoSansDevanagari-Regular.ttf", bold: "NotoSansDevanagari-SemiBold.ttf", caption: "NotoSansDevanagari-Regular.ttf", scale: 0.95)
+    case "bengali": return Faces(regular: "NotoSansBengali-Regular.ttf", bold: "NotoSansBengali-SemiBold.ttf", caption: "NotoSansBengali-Regular.ttf", scale: 0.95)
+    default: return Faces(regular: "NotoSans-Regular.ttf", bold: "NotoSans-SemiBold.ttf", caption: "NotoSans-LightItalic.ttf", scale: 1.0, upright: "NotoSans-Light.ttf")
+    }
+}()
+// Latin (digits, "R1", names) inside another script: Noto Sans first in the cascade, so the system's fonts are never used.
+func withCascade(_ f: CTFont, _ size: CGFloat) -> CTFont {
+    if script == "latin" { return f }
+    let latin = loadFont("NotoSans-Regular.ttf", size)
+    let attrs: [CFString: Any] = [kCTFontCascadeListAttribute: [CTFontCopyFontDescriptor(latin)]]
+    let d = CTFontDescriptorCreateWithAttributes(attrs as CFDictionary)
+    return CTFontCreateCopyWithAttributes(f, size, nil, d)
+}
+
+// ---- Markup -> attributed string ----------------------------------------------------------------------------------------
+nonisolated(unsafe) var textGrey: CGFloat = 1
+nonisolated(unsafe) var cramped: [String] = []
+nonisolated(unsafe) var lastSize: CGFloat = 0, measuring = false
+nonisolated(unsafe) var englishSize: [String: CGFloat] = [:]
+let iconKey = NSAttributedString.Key("celosiaIcon")
+let iconNames: Set<String> = ["tri", "cir", "x", "sq", "L1", "L2", "R1", "R2", "L3", "R3", "ls", "rs", "start", "select", "dl", "dr", "du", "dd", "dpad"]
+func iconWidth(_ name: String, _ size: CGFloat) -> CGFloat {
+    switch name {
+    case "L1", "L2", "R1", "R2", "L3", "R3": return size * 1.6
+    case "start", "select": return size * 2.6
+    default: return size * 1.15
+    }
+}
+final class IconBox { let w, a, d: CGFloat; init(_ w: CGFloat, _ a: CGFloat, _ d: CGFloat) { self.w = w; self.a = a; self.d = d } }
+func attributed(_ text: String, _ font: CTFont, _ bold: CTFont) -> (NSAttributedString, Bool) {
+    let out = NSMutableAttributedString()
+    var isBold = false, icons = false
+    let s = text.replacingOccurrences(of: "\\n", with: "\n")
+    var i = s.startIndex
+    var plain = ""
+    func flush() {
+        if plain.isEmpty { return }
+        out.append(NSAttributedString(string: plain, attributes: [.font: isBold ? bold : font, .foregroundColor: NSColor(white: textGrey, alpha: 1)]))
+        plain = ""
+    }
+    while i < s.endIndex {
+        let c = s[i]
+        if c == "*" { flush(); isBold.toggle(); i = s.index(after: i); continue }
+        if c == "{", let close = s[i...].firstIndex(of: "}") {
+            let name = String(s[s.index(after: i)..<close])
+            if iconNames.contains(name) {
+                flush(); icons = true
+                let size = CTFontGetSize(font)
+                let box = IconBox(iconWidth(name, size), CTFontGetAscent(font) * 0.9, CTFontGetDescent(font) * 0.3)
+                var cb = CTRunDelegateCallbacks(version: kCTRunDelegateVersion1, dealloc: { p in Unmanaged<IconBox>.fromOpaque(p).release() },
+                                                getAscent: { p in Unmanaged<IconBox>.fromOpaque(p).takeUnretainedValue().a },
+                                                getDescent: { p in Unmanaged<IconBox>.fromOpaque(p).takeUnretainedValue().d },
+                                                getWidth: { p in Unmanaged<IconBox>.fromOpaque(p).takeUnretainedValue().w })
+                let del = CTRunDelegateCreate(&cb, Unmanaged.passRetained(box).toOpaque())!
+                out.append(NSAttributedString(string: "\u{FFFC}", attributes: [.font: font, NSAttributedString.Key(kCTRunDelegateAttributeName as String): del, iconKey: name]))
+                i = s.index(after: close); continue
+            }
+        }
+        plain.append(c); i = s.index(after: i)
+    }
+    flush()
+    return (out, icons)
+}
+
+// ---- Layout ---------------------------------------------------------------------------------------------------------------
+struct Laid { var lines: [CTLine]; var widths: [CGFloat]; var pitch: CGFloat; var ascent: CGFloat; var descent: CGFloat }
+func layout(_ a: NSAttributedString, _ maxW: CGFloat, _ font: CTFont) -> Laid {
+    let ts = CTTypesetterCreateWithAttributedString(a)
+    var lines: [CTLine] = [], widths: [CGFloat] = []
+    var start = 0
+    let n = a.length
+    while start < n {
+        var len = CTTypesetterSuggestLineBreak(ts, start, Double(maxW))
+        if len <= 0 { len = n - start }
+        // a forced break inside: CoreText breaks there by itself (the "\n" is part of the line: trimmed below)
+        let line = CTTypesetterCreateLine(ts, CFRange(location: start, length: len))
+        let trimmed = CTLineCreateTruncatedLine(line, Double(1e6), .end, nil) ?? line
+        lines.append(trimmed)
+        widths.append(CGFloat(CTLineGetTypographicBounds(trimmed, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth(trimmed)))
+        start += len
+    }
+    let asc = CTFontGetAscent(font), des = CTFontGetDescent(font)
+    var pitch = asc + des + CTFontGetLeading(font)
+    if script == "latin" { pitch = min(pitch, CTFontGetSize(font) * 1.22) }
+    if script == "urdu" { pitch *= 0.82 } // Nastaliq's metrics leave room for its tallest stacks
+    return Laid(lines: lines, widths: widths, pitch: pitch, ascent: asc, descent: des)
+}
+
+// ---- Drawing --------------------------------------------------------------------------------------------------------------
+func drawIcon(_ ctx: CGContext, _ name: String, _ x: CGFloat, _ base: CGFloat, _ size: CGFloat) {
+    let w = iconWidth(name, size), h = size * 0.95
+    let r = CGRect(x: x + size * 0.04, y: base - size * 0.12, width: w - size * 0.08, height: h)
+    ctx.saveGState()
+    ctx.setShadow(offset: .zero, blur: 0, color: nil)
+    func disc(_ c: CGColor) { ctx.setFillColor(c); ctx.fillEllipse(in: CGRect(x: r.midX - h / 2, y: r.minY, width: h, height: h)) }
+    let grey = CGColor(red: 0.30, green: 0.30, blue: 0.32, alpha: 1)
+    ctx.setLineWidth(max(1.2, size * 0.11))
+    let c = CGPoint(x: r.midX, y: r.minY + h / 2), s = h * 0.27
+    switch name {
+    case "tri", "cir", "x", "sq":
+        disc(grey)
+        let col: CGColor = name == "tri" ? CGColor(red: 0.35, green: 0.85, blue: 0.65, alpha: 1) : name == "cir" ? CGColor(red: 1, green: 0.38, blue: 0.40, alpha: 1)
+            : name == "x" ? CGColor(red: 0.55, green: 0.68, blue: 1, alpha: 1) : CGColor(red: 1, green: 0.50, blue: 0.85, alpha: 1)
+        ctx.setStrokeColor(col)
+        if name == "tri" { ctx.move(to: CGPoint(x: c.x, y: c.y + s)); ctx.addLine(to: CGPoint(x: c.x - s * 1.05, y: c.y - s * 0.7)); ctx.addLine(to: CGPoint(x: c.x + s * 1.05, y: c.y - s * 0.7)); ctx.closePath(); ctx.strokePath() }
+        if name == "cir" { ctx.strokeEllipse(in: CGRect(x: c.x - s, y: c.y - s, width: 2 * s, height: 2 * s)) }
+        if name == "x" { ctx.move(to: CGPoint(x: c.x - s, y: c.y - s)); ctx.addLine(to: CGPoint(x: c.x + s, y: c.y + s)); ctx.move(to: CGPoint(x: c.x - s, y: c.y + s)); ctx.addLine(to: CGPoint(x: c.x + s, y: c.y - s)); ctx.strokePath() }
+        if name == "sq" { ctx.stroke(CGRect(x: c.x - s * 0.9, y: c.y - s * 0.9, width: 1.8 * s, height: 1.8 * s)) }
+    case "ls", "rs":
+        disc(CGColor(red: 0.42, green: 0.42, blue: 0.44, alpha: 1))
+        ctx.setFillColor(CGColor(red: 0.22, green: 0.22, blue: 0.24, alpha: 1)); ctx.fillEllipse(in: CGRect(x: c.x - s, y: c.y - s, width: 2 * s, height: 2 * s))
+    case "dl", "dr", "du", "dd", "dpad":
+        ctx.setFillColor(CGColor(red: 0.85, green: 0.85, blue: 0.87, alpha: 1))
+        let k = s * 1.3
+        let pts: [CGPoint]
+        switch name {
+        case "dl": pts = [CGPoint(x: c.x - k, y: c.y), CGPoint(x: c.x + k * 0.6, y: c.y + k), CGPoint(x: c.x + k * 0.6, y: c.y - k)]
+        case "dr": pts = [CGPoint(x: c.x + k, y: c.y), CGPoint(x: c.x - k * 0.6, y: c.y + k), CGPoint(x: c.x - k * 0.6, y: c.y - k)]
+        case "du": pts = [CGPoint(x: c.x, y: c.y + k), CGPoint(x: c.x - k, y: c.y - k * 0.6), CGPoint(x: c.x + k, y: c.y - k * 0.6)]
+        case "dd": pts = [CGPoint(x: c.x, y: c.y - k), CGPoint(x: c.x - k, y: c.y + k * 0.6), CGPoint(x: c.x + k, y: c.y + k * 0.6)]
+        default: pts = []; ctx.fill(CGRect(x: c.x - k, y: c.y - k * 0.3, width: 2 * k, height: 0.6 * k)); ctx.fill(CGRect(x: c.x - k * 0.3, y: c.y - k, width: 0.6 * k, height: 2 * k))
+        }
+        if !pts.isEmpty { ctx.move(to: pts[0]); ctx.addLine(to: pts[1]); ctx.addLine(to: pts[2]); ctx.closePath(); ctx.fillPath() }
+    default: // L1 .. R3, START, SELECT: the label in a rounded box
+        let label = name == "start" ? "START" : name == "select" ? "SELECT" : name
+        let path = CGPath(roundedRect: r, cornerWidth: h * 0.25, cornerHeight: h * 0.25, transform: nil)
+        ctx.setFillColor(CGColor(red: 0.22, green: 0.22, blue: 0.24, alpha: 1)); ctx.addPath(path); ctx.fillPath()
+        ctx.setStrokeColor(CGColor(red: 0.85, green: 0.85, blue: 0.87, alpha: 1)); ctx.setLineWidth(1); ctx.addPath(path); ctx.strokePath()
+        let f = loadFont("NotoSans-SemiBold.ttf", label.count > 2 ? h * 0.5 : h * 0.72)
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: label, attributes: [.font: f, .foregroundColor: NSColor(white: textGrey, alpha: 1)]))
+        let lw = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+        ctx.textPosition = CGPoint(x: r.midX - lw / 2, y: r.minY + h * 0.5 - CTFontGetCapHeight(f) / 2)
+        CTLineDraw(line, ctx)
+    }
+    ctx.restoreGState()
+}
+
+struct Picture { var x, y, w, h: Int; var rgba: [UInt8]; var colour: Bool }
+
+func render(_ id: String, _ text: String, _ r: Region) -> Picture? {
+    if text == "-" { return Picture(x: 0, y: 0, w: 0, h: 0, rgba: [], colour: false) }
+    let rtl = script == "arabic" || script == "urdu"
+    textGrey = 1
+    // the size and room the English has
+    var size: CGFloat, maxW: CGFloat, maxLines: Int, roomH: CGFloat, centre: Bool
+    var fontFile = faces.regular
+    switch r.kind {
+    case "cap":
+        // Dormin's words (hints, the next colossus, the rewards) are italic in the game; the cutscenes' dialogue is upright
+        let dormin = id.contains("dormin") || id.contains("next_boss") || id.contains(".item")
+        size = 19.5; maxW = 500; maxLines = 2; roomH = 60; centre = true; textGrey = 0.9
+        fontFile = dormin ? faces.caption : (faces.upright.isEmpty ? faces.regular : faces.upright)
+    case "box":
+        size = 14.5; maxW = CGFloat(r.bw) - 14; maxLines = 2; roomH = CGFloat(r.bh) - 6; centre = true
+    default:
+        size = r.h >= 20 ? 15.5 : 14.8; maxW = CGFloat(r.w - max(0, r.ix - r.x)); maxLines = 1; roomH = CGFloat(r.h); centre = false
+        fontFile = (script == "latin" && r.h < 20) ? "NotoSans-Bold.ttf" : faces.bold // the atlases' words are bold
+        if r.h >= 28 { maxLines = max(1, r.h / 15) } // multi-line pieces (controller alert)
+    }
+    size *= faces.scale
+    let startSize = size
+    let squeezeMin: CGFloat = r.kind == "menu" ? 0.62 : 0.8 // (menu words may be narrow; sentences keep their shape)
+    var scaleX: CGFloat = 1
+    var laid: Laid! = nil, str: NSAttributedString! = nil, icons = false, font: CTFont! = nil
+    for _ in 0..<40 {
+        font = withCascade(loadFont(fontFile, size), size)
+        let bold = withCascade(loadFont(faces.bold, size), size)
+        (str, icons) = attributed(text, font, bold)
+        laid = layout(str, maxLines == 1 ? 1e5 : maxW / scaleX, font)
+        let widest = laid.widths.max() ?? 0
+        let height = CGFloat(laid.lines.count - 1) * laid.pitch + laid.ascent + laid.descent * 0.6
+        if laid.lines.count <= maxLines && widest * scaleX <= maxW + 0.5 && height <= roomH + 1 { break }
+        if laid.lines.count <= maxLines && height <= roomH + 1 && widest * scaleX > maxW && scaleX > squeezeMin {
+            scaleX = max(squeezeMin, maxW / widest); continue // squeeze a little before shrinking
+        }
+        size *= 0.94
+    }
+    // a piece that had to shrink hard (or still does not fit) is listed: shorten its text
+    let fits = laid.lines.count <= maxLines && (laid.widths.max() ?? 0) * scaleX <= maxW + 0.5
+    lastSize = size
+    if !measuring && (!fits || size < (englishSize[id] ?? startSize) * 0.8) { // (smaller than the English in the same room by 20%: shorten)
+        cramped.append(String(format: "%@ %.0f%%%@", id, Double(size / (englishSize[id] ?? startSize) * 100), fits ? "" : " (does not fit)"))
+    }
+    let W = r.w, H = r.h
+    var buf = [UInt8](repeating: 0, count: W * H * 4)
+    let cs = CGColorSpaceCreateDeviceRGB()
+    let ctx = CGContext(data: &buf, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W * 4, space: cs,
+                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    ctx.setAllowsAntialiasing(true); ctx.setShouldSmoothFonts(false); ctx.setAllowsFontSubpixelPositioning(true)
+    let n = laid.lines.count
+    let blockH = CGFloat(n - 1) * laid.pitch + laid.ascent + laid.descent
+    // vertical place: the English ink's centre (captions, boxes), the region's middle (menus)
+    var midY: CGFloat
+    switch r.kind {
+    case "menu": midY = CGFloat(H) / 2
+    default: midY = r.ih > 0 ? CGFloat(r.iy - r.y) + CGFloat(r.ih) / 2 : CGFloat(H) / 2
+    }
+    if r.kind == "box" { midY = CGFloat(r.by - r.y) + CGFloat(r.bh) / 2 }
+    let topY = midY - blockH / 2 // from the region's top
+    let centreX: CGFloat = r.kind == "box" ? CGFloat(r.bx - r.x) + CGFloat(r.bw) / 2 : (r.iw > 0 ? CGFloat(r.ix - r.x) + CGFloat(r.iw) / 2 : CGFloat(W) / 2)
+    func pass(_ shadow: Bool) {
+        for (k, line) in laid.lines.enumerated() {
+            let lw = laid.widths[k] * scaleX
+            let lead = CGFloat(max(0, r.ix - r.x)) // the English piece's own left margin (the title menu's items)
+            var x: CGFloat = centre ? centreX - lw / 2 : (rtl ? CGFloat(W) - lw : lead)
+            x = max(0, min(x, CGFloat(W) - lw))
+            let baseFromTop = topY + laid.ascent + CGFloat(k) * laid.pitch
+            let base = CGFloat(H) - baseFromTop
+            ctx.saveGState()
+            ctx.translateBy(x: x, y: base); ctx.scaleBy(x: scaleX, y: 1)
+            if shadow {
+                switch r.kind {
+                case "cap": ctx.setShadow(offset: .zero, blur: 2.6, color: CGColor(gray: 0, alpha: 1))
+                case "menu": ctx.setShadow(offset: CGSize(width: 0.8, height: -0.8), blur: 1.2, color: CGColor(gray: 0, alpha: 0.85))
+                default: break
+                }
+            }
+            ctx.textPosition = .zero
+            CTLineDraw(line, ctx)
+            if !shadow {
+                for run in CTLineGetGlyphRuns(line) as! [CTRun] {
+                    let attrs = CTRunGetAttributes(run) as NSDictionary
+                    guard let name = attrs[iconKey] as? String else { continue }
+                    // the placeholder glyph's own position (visual order: right for right-to-left lines too)
+                    var pos = CGPoint.zero
+                    CTRunGetPositions(run, CFRange(location: 0, length: 1), &pos)
+                    let off = pos.x
+                    drawIcon(ctx, name, off, 0, CTFontGetSize(font))
+                }
+            }
+            ctx.restoreGState()
+        }
+    }
+    if r.kind == "cap" { pass(true); pass(true); pass(true) } else if r.kind == "menu" { pass(true) } else { pass(false) }
+    ctx.flush()
+    // un-premultiply, crop to the ink
+    var x0 = W, y0 = H, x1 = -1, y1 = -1
+    for yy in 0..<H { for xx in 0..<W where buf[(yy * W + xx) * 4 + 3] > 0 { x0 = min(x0, xx); x1 = max(x1, xx); y0 = min(y0, yy); y1 = max(y1, yy) } }
+    if x1 < 0 { return Picture(x: 0, y: 0, w: 0, h: 0, rgba: [], colour: false) }
+    let cw = x1 - x0 + 1, ch = y1 - y0 + 1
+    var out = [UInt8](repeating: 0, count: cw * ch * 4)
+    for yy in 0..<ch {
+        for xx in 0..<cw {
+            let s = ((yy + y0) * W + xx + x0) * 4, d = (yy * cw + xx) * 4
+            let a = Int(buf[s + 3])
+            for c in 0..<3 { out[d + c] = a > 0 ? UInt8(min(255, Int(buf[s + c]) * 255 / a)) : 0 }
+            out[d + 3] = UInt8(a)
+        }
+    }
+    // captions and boxes: the ink itself centred where the English ink was (Nastaliq's metrics are far taller than its letters)
+    let yInk = r.kind == "menu" ? y0 : max(0, min(H - ch, Int((midY - CGFloat(ch) / 2).rounded())))
+    return Picture(x: x0, y: yInk, w: cw, h: ch, rgba: out, colour: icons)
+}
+
+func deflate(_ data: [UInt8]) -> [UInt8] {
+    let cap = data.count + 1024
+    var dst = [UInt8](repeating: 0, count: cap)
+    let n = compression_encode_buffer(&dst, cap, data, data.count, nil, COMPRESSION_ZLIB) // raw deflate
+    return Array(dst[0..<n])
+}
+func png(_ path: String, _ p: Picture) {
+    guard p.w > 0 else { return }
+    var bg = [UInt8](repeating: 0, count: p.w * p.h * 4)
+    for i in 0..<(p.w * p.h) {
+        let a = Int(p.rgba[i * 4 + 3])
+        for c in 0..<3 { bg[i * 4 + c] = UInt8((Int(p.rgba[i * 4 + c]) * a + 70 * (255 - a)) / 255) }
+        bg[i * 4 + 3] = 255
+    }
+    let cs = CGColorSpaceCreateDeviceRGB()
+    let ctx = CGContext(data: &bg, width: p.w, height: p.h, bitsPerComponent: 8, bytesPerRow: p.w * 4, space: cs, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    let img = ctx.makeImage()!
+    let rep = NSBitmapImageRep(cgImage: img)
+    try? rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: path))
+}
+
+var out = Data("CLT1".utf8)
+func u16(_ v: Int) { var x = UInt16(truncatingIfNeeded: v).littleEndian; out.append(Data(bytes: &x, count: 2)) }
+func u32(_ v: Int) { var x = UInt32(truncatingIfNeeded: v).littleEndian; out.append(Data(bytes: &x, count: 4)) }
+func str(_ s: String) { let b = Array(s.utf8); u16(b.count); out.append(contentsOf: b) }
+u32(2) // (2: the options menu's strings after the pictures)
+str(meta["code"] ?? "xx"); str(meta["name"] ?? "?"); str(meta["english"] ?? meta["name"] ?? "?")
+// The English's own size in each room (en.txt beside the language file): the measure of "cramped"
+let enPath = (args[3] as NSString).deletingLastPathComponent + "/en.txt"
+if let enText = try? String(contentsOfFile: enPath, encoding: .utf8) {
+    measuring = true
+    for raw in enText.split(separator: "\n") {
+        let line = raw.trimmingCharacters(in: .whitespaces)
+        guard !line.hasPrefix("#"), !line.hasPrefix("@"), let eq = line.firstIndex(of: "=") else { continue }
+        let k = line[..<eq].trimmingCharacters(in: .whitespaces), v = line[line.index(after: eq)...].trimmingCharacters(in: .whitespaces)
+        if let r = regions[k], !v.isEmpty { _ = render(k, v, r); englishSize[k] = lastSize }
+    }
+    measuring = false
+}
+// The options menu's strings ("menu: <English> = <text>"): kept as text (the menu draws Latin-1 itself); a text outside
+// Latin-1 also as a picture, white at kMenuPx, one line ("hm:<text>") and, when long, wrapped at kMenuWrapEm ("hmw:<text>")
+let kMenuPx: CGFloat = 30, kMenuWrapEm: CGFloat = 34
+func renderFree(_ text: String, _ wrapW: CGFloat?) -> Picture {
+    let font = withCascade(loadFont(faces.regular, kMenuPx * faces.scale), kMenuPx * faces.scale)
+    let bold = withCascade(loadFont(faces.bold, kMenuPx * faces.scale), kMenuPx * faces.scale)
+    let (str, _) = attributed(text, font, bold)
+    let laid = layout(str, wrapW ?? 1e5, font)
+    let rtl = script == "arabic" || script == "urdu"
+    let W = Int(ceil((laid.widths.max() ?? 1) + 4)), H = Int(ceil(CGFloat(laid.lines.count - 1) * laid.pitch + laid.ascent + laid.descent + 4))
+    var buf = [UInt8](repeating: 0, count: W * H * 4)
+    let ctx = CGContext(data: &buf, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W * 4, space: CGColorSpaceCreateDeviceRGB(),
+                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    ctx.setAllowsAntialiasing(true); ctx.setShouldSmoothFonts(false)
+    for (k, line) in laid.lines.enumerated() {
+        let x: CGFloat = rtl ? CGFloat(W) - 2 - laid.widths[k] : 2
+        ctx.textPosition = CGPoint(x: x, y: CGFloat(H) - 2 - laid.ascent - CGFloat(k) * laid.pitch)
+        CTLineDraw(line, ctx)
+    }
+    var out = buf
+    for i in 0..<(W * H) { let a = Int(buf[i * 4 + 3]); for c in 0..<3 { out[i * 4 + c] = a > 0 ? 255 : 0 } }
+    return Picture(x: 0, y: 0, w: W, h: H, rgba: out, colour: false)
+}
+var menuPairs: [(String, String)] = []
+var pics: [(String, Picture)] = []
+var unknown = 0
+for (id, text) in texts {
+    if id.hasPrefix("menu: ") {
+        let en = String(id.dropFirst(6))
+        menuPairs.append((en, text))
+        if text.unicodeScalars.contains(where: { $0.value > 0xFF }) {
+            pics.append(("hm:" + text, renderFree(text, nil)))
+            if en.count > 50 { pics.append(("hmw:" + text, renderFree(text, kMenuWrapEm * kMenuPx))) }
+        }
+        continue
+    }
+    guard let r = regions[id] else { unknown += 1; continue }
+    if let p = render(id, text, r) { pics.append((id, p)) }
+}
+u32(pics.count)
+var raw = 0, packed = 0
+for (id, p) in pics {
+    str(id)
+    var body: [UInt8]
+    if p.colour {
+        body = p.rgba
+    } else {
+        body = [UInt8](repeating: 0, count: p.w * p.h)
+        for i in 0..<(p.w * p.h) {
+            let l = (Int(p.rgba[i * 4]) * 3 + Int(p.rgba[i * 4 + 1]) * 6 + Int(p.rgba[i * 4 + 2])) / 10
+            body[i] = UInt8(((l + 8) / 17) << 4 | ((Int(p.rgba[i * 4 + 3]) + 8) / 17))
+        }
+    }
+    let z = deflate(body)
+    out.append(p.colour ? 2 : 1); out.append(0)
+    u16(p.x); u16(p.y); u16(p.w); u16(p.h); u32(z.count); out.append(contentsOf: z)
+    raw += body.count; packed += z.count
+    if let dir = preview, !id.hasPrefix("hm") { png(dir + "/" + id + ".png", p) }
+}
+u32(menuPairs.count)
+for (en, text) in menuPairs { str(en); str(text) }
+try! out.write(to: URL(fileURLWithPath: args[4]))
+if !cramped.isEmpty { FileHandle.standardError.write(("cramped (size left): " + cramped.joined(separator: ", ") + "\n").data(using: .utf8)!) }
+print("\(args[4]):\(pics.count) texts (\(unknown) unknown ids), \(raw / 1024) KB of pictures, \(out.count / 1024) KB packed")

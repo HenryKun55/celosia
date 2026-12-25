@@ -24,7 +24,7 @@ namespace hostmenu
         std::atomic<bool> showFps{true};
         std::atomic<int> screenMode{kScreenFit};
         std::atomic<int> volume{10};   // 0..10
-        std::atomic<int> language{0};  // 0 auto, 1 Portuguese, 2 English
+        std::atomic<int> language{0};  // 0 auto, 1 Portuguese, 2 English, 3.. the game text's other languages (game_text.h)
         std::atomic<bool> cpu500{false}; // round A3: the Vita's CPU at 500 MHz (K2 module), off by default
         std::atomic<bool> updateCheck{true}; // round UP1: look for a newer version of the port once a start
     };

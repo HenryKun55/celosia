@@ -20215,5 +20215,24 @@
    "docs/m1.md"
   ],
   "kill_switch": false
+ },
+ "SOTC_L1": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_L1=0, std::getenv in every build)",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/game_text.cpp",
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp"
+  ],
+  "round": "L1",
+  "evidence": "Round L1 (docs/l1.md): the game's text in other languages. All text is in textures (subtitle sheets, tutorial boxes, menu word atlases); when one of the 40 text textures (by the FNV-1a 64 of its raw pixels, lang/regions.txt) is decoded and the options menu's Language is not English, its pieces are cleared and the chosen lang/<code>.bin's pictures (made on a Mac by tools/l1_render.swift) drawn in. English (the default on an English system) touches nothing. SOTC_L1=0: the game's English whatever the setting.",
+  "role": "switch",
+  "console": "not measured (the work is a texture unpack's, once per text texture)",
+  "docs": [
+   "docs/l1.md",
+   "CONTRIBUTING-translations.md"
+  ],
+  "kill_switch": true
  }
 }

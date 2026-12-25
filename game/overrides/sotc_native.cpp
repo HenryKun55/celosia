@@ -31,6 +31,7 @@
 #include "runtime/native_tuning.h"
 #include "runtime/native_recorder.h"
 #include "runtime/host_menu.h"
+#include "runtime/game_text.h"
 #include "runtime/native_renderer.h"
 #include "runtime/ps2_diag.h"
 #include "runtime/gs/gs_frontend.h"
@@ -995,6 +996,8 @@ namespace sotc_native
             ++decoded;
             at += psm == 0x00u ? static_cast<size_t>(w) * h * 4u : (psm == 0x13u ? static_cast<size_t>(w) * h : static_cast<size_t>(w) * h / 2u);
         }
+        if (decoded == 1u) // round L1: a text texture's pieces in the chosen language (English: nothing)
+            game_text::apply(raw, rawSize, psm, src.width, src.height, palette, rgba.data());
         return true;
     }
 
