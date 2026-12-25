@@ -373,7 +373,7 @@ if let enText = try? String(contentsOfFile: enPath, encoding: .utf8) {
 }
 // The options menu's strings ("menu: <English> = <text>"): kept as text (the menu draws Latin-1 itself); a text outside
 // Latin-1 also as a picture, white at kMenuPx, one line ("hm:<text>") and, when long, wrapped at kMenuWrapEm ("hmw:<text>")
-let kMenuPx: CGFloat = 40, kMenuWrapEm: CGFloat = 34
+let kMenuPx: CGFloat = 30, kMenuWrapEm: CGFloat = 34
 func renderFree(_ text: String, _ wrapW: CGFloat?) -> Picture {
     let font = withCascade(loadFont(faces.regular, kMenuPx * faces.scale), kMenuPx * faces.scale)
     let bold = withCascade(loadFont(faces.bold, kMenuPx * faces.scale), kMenuPx * faces.scale)

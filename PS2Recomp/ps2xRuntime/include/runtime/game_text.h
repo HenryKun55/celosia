@@ -24,7 +24,7 @@ namespace game_text
     // translation of `en` (kept while the game runs), or null (English, Portuguese: host_menu's own table, a missing one).
     const char *menuText(const char *en);
     // A menu text the menu's Latin-1 font cannot draw (Cyrillic, CJK, Arabic, Devanagari, ...), as a white picture
-    // (RGBA8, its alpha the letters) 40 px high per line: one line, or (wrapped) a help sentence wrapped at 34 em.
+    // (RGBA8, its alpha the letters) 30 px a line: one line, or (wrapped) a help sentence wrapped at 34 em.
     bool menuPicture(const char *text, bool wrapped, int &width, int &height, std::vector<uint8_t> &rgba);
     // +1 at each language change (pictures made from menuPicture are stale then).
     int menuGeneration();

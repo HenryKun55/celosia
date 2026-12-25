@@ -750,7 +750,7 @@ namespace
         }
         return m;
     }
-    constexpr float kMenuPicturePx = 40.0f;
+    constexpr float kMenuPicturePx = 30.0f; // (tools/l1_render.swift kMenuPx)
     int menuWidth(const char *text, int size)
     {
         const MenuPicture &m = menuPicture(text, false);
