@@ -155,7 +155,7 @@ namespace game_text
                 for (TextTexture *t : current)
                     t->regions.push_back(r);
             }
-            std::fprintf(stderr, "[l1] %zu text textures in lang/regions.txt\n", g_textures.size());
+            std::fprintf(stderr, "[l1] %u text textures in lang/regions.txt\n", static_cast<unsigned>(g_textures.size()));
         }
 
         struct Reader
@@ -314,8 +314,8 @@ namespace game_text
                 return;
             }
             readRegions();
-            std::fprintf(stderr, "[l1] game text: %s (%s), %zu pieces\n", g_language.english.c_str(), g_language.code.c_str(),
-                         g_language.pieces.size());
+            std::fprintf(stderr, "[l1] game text: %s (%s), %u pieces\n", g_language.english.c_str(), g_language.code.c_str(),
+                         static_cast<unsigned>(g_language.pieces.size()));
         }
 
         uint64_t fnvWords(const uint8_t *p, size_t bytes)
