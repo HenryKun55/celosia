@@ -1,9 +1,11 @@
 #pragma once
 
 // Player settings menu drawn over the game (not the developer debugger).
-// Opens with Select pressed twice (F1 on a keyboard); L/R: tab, D-pad: item,
-// Cross: change, Triangle: help, Circle: close. Settings apply at once and
-// are saved to a small text file.
+// Opens from the game's own Options screen (round M1: its "Port settings"
+// line, Square; title and pause menus), F1 on a keyboard; Select pressed
+// twice only with SOTC_M1_SELECT2=1 (testers). L/R: tab, D-pad: item,
+// Cross: change, Triangle: help, Circle: close (back to the game's menu
+// where it was). Settings apply at once and are saved to a small text file.
 
 #include <atomic>
 
@@ -41,6 +43,10 @@ namespace hostmenu
     // the menu closed; nothing when off.
     void drawPerfOverlay(int screenWidth, int screenHeight);
     bool isOpen();
+    // Round M1: called by the game (its Options screen, nb_native_39.cpp) every frame its main list is up, any thread.
+    void gameOptionsFrame();
+    // The game's Options list is up and the menu closed: the "Port settings" line is drawn and Square is the menu's.
+    bool gameOptionsShown();
     // True while the menu owns the controller (open, or a button pressed in
     // it is still held): the game sees no input then.
     bool inputBlocked();

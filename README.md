@@ -55,7 +55,7 @@ captures each module (see below).
 
 ### Settings
 
-- **F1** (Select twice on the Vita): the player menu. Video, sound,
+- **F1** (on the Vita: the game's Options screen, "Port settings" line, Square): the player menu. Video, sound,
   language, in Portuguese or English. L1 / R1: tab, up / down: item,
   X or left / right: change, Triangle: help, O or Select: close (the game
   gets no pad input while it is open). Its **Debug** tab (R1 three times)

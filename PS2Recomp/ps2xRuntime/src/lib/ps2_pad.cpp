@@ -71,6 +71,10 @@ void PSPadBackend::setScriptMemory(const uint8_t *rdram) { g_scriptRam = rdram; 
 void PSPadBackend::setScriptFlag(int k, uint32_t value) { g_scriptFlags[k & 7].store(value, std::memory_order_relaxed); }
 void PSPadBackend::setSteerButtons(uint16_t mask) { g_steerButtons.store(mask, std::memory_order_relaxed); }
 uint32_t ps2SteerButtons() { return g_steerButtons.load(std::memory_order_relaxed); }
+// Round M1: the buttons PS2X_INPUT_SCRIPT holds now (PS2 masks; a stick entry as its D-pad direction), for the port's
+// settings menu: scripted runs open it from the game's Options screen and move in it (tests only; 0 without a script).
+namespace { std::atomic<uint16_t> g_scriptButtons{0}; }
+uint16_t ps2ScriptButtons() { return g_scriptButtons.load(std::memory_order_relaxed); }
 void PSPadBackend::setSteerStick(bool on, float x, float y)
 {
     auto byte = [](float v) { const float c = v < -1.0f ? -1.0f : (v > 1.0f ? 1.0f : v); return static_cast<uint32_t>(127.5f + 127.5f * c) & 0xFFu; };
@@ -162,12 +166,11 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
 
     uint16_t btns = 0xFFFFu;
     constexpr int kGamepad = 0;
-    if (hostmenu::inputBlocked())
-    {
-        native_recorder::padRead(data); // (the scene recorder: what the game read)
-        return true; // the settings menu owns the controller: nothing pressed
-    }
-    const bool useGamepad = IsGamepadAvailable(kGamepad);
+    // The settings menu owns the controller: the game reads nothing pressed (round M1: the script below still runs, its
+    // presses go to the menu through ps2ScriptButtons).
+    const bool blocked = hostmenu::inputBlocked();
+    uint16_t scripted = 0;
+    const bool useGamepad = !blocked && IsGamepadAvailable(kGamepad);
     auto clearBit = [&btns](uint16_t mask)
     { btns &= ~mask; };
 
@@ -253,34 +256,37 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
     //   Y U I O = Square Triangle L1 L2 (top row)
     //   H J K L = Cross  Circle   R1 R2 (bottom row)
     //   Z = Start, X = Select
-    if (IsKeyDown(KEY_Y))
-        clearBit(PAD_SQUARE);
-    if (IsKeyDown(KEY_U))
-        clearBit(PAD_TRIANGLE);
-    if (IsKeyDown(KEY_I))
-        clearBit(PAD_L1);
-    if (IsKeyDown(KEY_O))
-        clearBit(PAD_L2);
-    if (IsKeyDown(KEY_H))
-        clearBit(PAD_CROSS);
-    if (IsKeyDown(KEY_J))
-        clearBit(PAD_CIRCLE);
-    if (IsKeyDown(KEY_K))
-        clearBit(PAD_R1);
-    if (IsKeyDown(KEY_L))
-        clearBit(PAD_R2);
-    if (IsKeyDown(KEY_Z))
-        clearBit(PAD_START);
-    if (IsKeyDown(KEY_X))
-        clearBit(PAD_SELECT);
-    if (IsKeyDown(KEY_UP))
-        clearBit(PAD_UP);
-    if (IsKeyDown(KEY_DOWN))
-        clearBit(PAD_DOWN);
-    if (IsKeyDown(KEY_LEFT))
-        clearBit(PAD_LEFT);
-    if (IsKeyDown(KEY_RIGHT))
-        clearBit(PAD_RIGHT);
+    if (!blocked)
+    {
+        if (IsKeyDown(KEY_Y))
+            clearBit(PAD_SQUARE);
+        if (IsKeyDown(KEY_U))
+            clearBit(PAD_TRIANGLE);
+        if (IsKeyDown(KEY_I))
+            clearBit(PAD_L1);
+        if (IsKeyDown(KEY_O))
+            clearBit(PAD_L2);
+        if (IsKeyDown(KEY_H))
+            clearBit(PAD_CROSS);
+        if (IsKeyDown(KEY_J))
+            clearBit(PAD_CIRCLE);
+        if (IsKeyDown(KEY_K))
+            clearBit(PAD_R1);
+        if (IsKeyDown(KEY_L))
+            clearBit(PAD_R2);
+        if (IsKeyDown(KEY_Z))
+            clearBit(PAD_START);
+        if (IsKeyDown(KEY_X))
+            clearBit(PAD_SELECT);
+        if (IsKeyDown(KEY_UP))
+            clearBit(PAD_UP);
+        if (IsKeyDown(KEY_DOWN))
+            clearBit(PAD_DOWN);
+        if (IsKeyDown(KEY_LEFT))
+            clearBit(PAD_LEFT);
+        if (IsKeyDown(KEY_RIGHT))
+            clearBit(PAD_RIGHT);
+    }
 
     auto keyAxis = [](int negative, int positive) -> int
     { return (IsKeyDown(positive) ? 1 : 0) - (IsKeyDown(negative) ? 1 : 0); };
@@ -291,7 +297,8 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
         data[xIndex] = static_cast<uint8_t>(x < 0 ? 0x00 : (x > 0 ? 0xFF : kPadStickCenter));
         data[yIndex] = static_cast<uint8_t>(y < 0 ? 0x00 : (y > 0 ? 0xFF : kPadStickCenter));
     };
-    setStick(6, 7, keyAxis(KEY_A, KEY_D), keyAxis(KEY_W, KEY_S));
+    if (!blocked)
+        setStick(6, 7, keyAxis(KEY_A, KEY_D), keyAxis(KEY_W, KEY_S));
     // Round S7: a left stick steered by game code (the ride route's walk to Agro); script stick entries still override it.
     if (const uint32_t steer = g_steerStick.load(std::memory_order_relaxed))
     {
@@ -588,19 +595,34 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
             case kRamDump:
             case kMark:
                 break;
-            case kStickUp: setStick(6, 7, 0, -1); break;
-            case kStickDown: setStick(6, 7, 0, 1); break;
-            case kStickLeft: setStick(6, 7, -1, 0); break;
-            case kStickRight: setStick(6, 7, 1, 0); break;
+            case kStickUp: setStick(6, 7, 0, -1); scripted |= PAD_UP; break;
+            case kStickDown: setStick(6, 7, 0, 1); scripted |= PAD_DOWN; break;
+            case kStickLeft: setStick(6, 7, -1, 0); scripted |= PAD_LEFT; break;
+            case kStickRight: setStick(6, 7, 1, 0); scripted |= PAD_RIGHT; break;
             case kRStickLeft: setStick(4, 5, -1, 0); break;
             case kRStickRight: setStick(4, 5, 1, 0); break;
             case kRStickUp: setStick(4, 5, 0, -1); break;
             case kRStickDown: setStick(4, 5, 0, 1); break;
-            default: clearBit(e.mask); break;
+            default: clearBit(e.mask); scripted |= e.mask; break;
             }
         }
     }
+    g_scriptButtons.store(scripted, std::memory_order_relaxed);
+    if (blocked)
+    {
+        std::memset(data, 0, 32);
+        data[0] = 0x01;
+        data[1] = kPadAnalogMarker;
+        data[2] = 0xFF;
+        data[3] = 0xFF;
+        data[4] = data[5] = data[6] = data[7] = kPadStickCenter;
+        native_recorder::padRead(data); // (the scene recorder: what the game read)
+        return true;
+    }
 
+    // Round M1: on the game's Options screen Square is the port settings line's (host_menu.cpp; the game does not use it there).
+    if (hostmenu::gameOptionsShown())
+        btns |= PAD_SQUARE;
     btns &= static_cast<uint16_t>(~g_steerButtons.load(std::memory_order_relaxed)); // Round S7: buttons held by game code
     data[2] = static_cast<uint8_t>(btns & 0xFF);
     data[3] = static_cast<uint8_t>(btns >> 8);

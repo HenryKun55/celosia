@@ -7,6 +7,8 @@
 #include "raylib.h"
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -34,6 +36,8 @@ static int ps2x_cpu500_set(int) { return 0; }
 static int ps2x_cpu500_state() { return -1; }
 #endif
 
+uint16_t ps2ScriptButtons(); // ps2_pad.cpp (round M1): PS2X_INPUT_SCRIPT's held buttons, PS2 masks
+
 namespace hostmenu
 {
 namespace
@@ -47,6 +51,24 @@ namespace
     bool g_holdBlock = false; // a button pressed in the menu is still held
     int g_tab = 0, g_item = 0;
     double g_lastSelect = -1.0;
+    // Round M1: the menu is reached from the game's own Options screen (its "Port settings" line, Square), not by
+    // Select pressed twice; SOTC_M1_SELECT2=1 (testers) brings Select x2 back.
+    std::atomic<int64_t> g_gameOptionsAt{-1000000}; // ms (steady clock) the game last showed its Options list
+    int64_t nowMs()
+    {
+        return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    }
+    bool selectTwice()
+    {
+        static const bool on = []
+        {
+            const char *e = ps2_diag::env("SOTC_M1_SELECT2");
+            const bool v = e && e[0] && e[0] != '0';
+            std::fprintf(stderr, "[m1] port settings: from the game's Options screen (Square)%s\n", v ? "; Select x2 too (SOTC_M1_SELECT2=1)" : "");
+            return v;
+        }();
+        return on;
+    }
 
 #if defined(PLATFORM_VITA)
     const char *kSettingsPath = "ux0:data/celosia/settings.cfg";
@@ -113,6 +135,7 @@ namespace
             const char *en, *pt;
         } kTexts[] = {
             {"SETTINGS", "AJUSTES"},
+            {"Port settings", "Ajustes do port"},
             {"Video", "Vídeo"},
             {"Sound", "Som"},
             {"System", "Sistema"},
@@ -603,7 +626,7 @@ namespace
 
     enum Button
     {
-        kUp, kDown, kLeft, kRight, kCross, kCircle, kTriangle, kL1, kR1, kSelect, kButtonCount
+        kUp, kDown, kLeft, kRight, kCross, kCircle, kTriangle, kSquare, kL1, kR1, kSelect, kButtonCount
     };
 
     bool g_down[kButtonCount] = {};
@@ -627,9 +650,25 @@ namespace
             g_down[kCross] = IsGamepadButtonDown(pad, GAMEPAD_BUTTON_RIGHT_FACE_DOWN);
             g_down[kCircle] = IsGamepadButtonDown(pad, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT);
             g_down[kTriangle] = IsGamepadButtonDown(pad, GAMEPAD_BUTTON_RIGHT_FACE_UP);
+            g_down[kSquare] = IsGamepadButtonDown(pad, GAMEPAD_BUTTON_RIGHT_FACE_LEFT);
             g_down[kL1] = IsGamepadButtonDown(pad, GAMEPAD_BUTTON_LEFT_TRIGGER_1);
             g_down[kR1] = IsGamepadButtonDown(pad, GAMEPAD_BUTTON_RIGHT_TRIGGER_1);
             g_down[kSelect] = IsGamepadButtonDown(pad, GAMEPAD_BUTTON_MIDDLE_LEFT);
+        }
+        // Round M1: a scripted run's presses (tests: the menu opened from the game's Options and moved in).
+        if (const uint16_t s = ps2ScriptButtons())
+        {
+            g_down[kUp] |= (s & 0x0010u) != 0;
+            g_down[kDown] |= (s & 0x0040u) != 0;
+            g_down[kLeft] |= (s & 0x0080u) != 0;
+            g_down[kRight] |= (s & 0x0020u) != 0;
+            g_down[kCross] |= (s & 0x4000u) != 0;
+            g_down[kCircle] |= (s & 0x2000u) != 0;
+            g_down[kTriangle] |= (s & 0x1000u) != 0;
+            g_down[kSquare] |= (s & 0x8000u) != 0;
+            g_down[kL1] |= (s & 0x0400u) != 0;
+            g_down[kR1] |= (s & 0x0800u) != 0;
+            g_down[kSelect] |= (s & 0x0001u) != 0;
         }
         // Keyboard: arrows, Enter = Cross, Backspace = Circle, H = help, Q/E = tabs.
         g_down[kUp] |= IsKeyDown(KEY_UP);
@@ -653,8 +692,13 @@ namespace
         return false;
     }
 
+    bool g_fromGame = false; // round M1: opened from the game's Options screen
+
     void close()
     {
+        if (g_fromGame)
+            std::fprintf(stderr, "[m1] port settings closed: back to the game's Options screen\n");
+        g_fromGame = false;
         g_open = false;
         g_help = false;
         g_quitArmed = false;
@@ -710,6 +754,7 @@ static void loadFile();
 void load()
 {
     loadFile();
+    selectTwice(); // (round M1: its startup line)
     // Round A3: SOTC_CPU500=1 / 0 (env / env.txt) overrides the saved "CPU at 500 MHz" for this run; on, the clock is
     // asked for now (after InitWindow's 444; one "[a3]" line says what the CPU got). Nothing at all when off.
     if (const char *e = ps2_diag::env("SOTC_CPU500"))
@@ -837,6 +882,9 @@ void notice(const char *text, double seconds)
 }
 
 bool isOpen() { return g_open; }
+void gameOptionsFrame() { g_gameOptionsAt.store(nowMs(), std::memory_order_relaxed); }
+// Within 250 ms of the game's last Options frame (the game thread can run at 15-20 fps; the line goes when the screen does).
+bool gameOptionsShown() { return !g_open && nowMs() - g_gameOptionsAt.load(std::memory_order_relaxed) < 250; }
 bool quitRequested() { return g_quit; }
 bool installRequested() { return g_install; }
 bool inputBlocked()
@@ -887,7 +935,7 @@ namespace
         {
             told = true;
             notice(((portuguese() ? "Versão " : "Version ") + std::string(VitaUpdate_NewVersion()) +
-                    (portuguese() ? " disponível: Select duas vezes, aba Sistema" : " is available: Select twice, System tab"))
+                    (portuguese() ? " disponível: Opções > Ajustes do port, aba Sistema" : " is available: Options > Port settings, System tab"))
                        .c_str(),
                    12.0);
         }
@@ -945,11 +993,20 @@ void update()
     if (!g_open)
     {
         bool open = IsKeyPressed(KEY_F1);
-        if (pressed(kSelect))
+        // Round M1: Square on the game's Options screen (unused by the game there; the pad gives the game no Square
+        // there, ps2_pad.cpp). Not Triangle: the game's Options screen takes it as Back.
+        if (pressed(kSquare) && gameOptionsShown() && !g_holdBlock)
+        {
+            open = g_fromGame = true;
+            std::fprintf(stderr, "[m1] port settings opened from the game's Options screen\n");
+        }
+        if (pressed(kSelect) && selectTwice())
         {
             const double now = GetTime();
             open |= g_lastSelect >= 0.0 && now - g_lastSelect < kDoubleTapSeconds;
             g_lastSelect = open ? -1.0 : now;
+            if (open)
+                std::fprintf(stderr, "[m1] port settings opened by Select x2 (SOTC_M1_SELECT2=1)\n");
         }
         if (open)
         {
@@ -960,7 +1017,7 @@ void update()
         return;
     }
 
-    if (IsKeyPressed(KEY_F1) || pressed(kSelect))
+    if (IsKeyPressed(KEY_F1) || (pressed(kSelect) && selectTwice()))
     {
         close();
         return;
@@ -1118,10 +1175,40 @@ void drawPerfOverlay(int screenWidth, int screenHeight)
     (void)screenWidth;
 }
 
+namespace
+{
+    // Round M1: the "Port settings" line over the game's Options screen: the Square button's sign and the label, at the
+    // bottom left (the game's own button legend is at the bottom right), white with a shadow like the game's text.
+    void drawGameOptionsLine(int screenWidth, int screenHeight)
+    {
+        const int size = std::max(10, screenHeight / 27 / 2 * 2);
+        const char *label = T("Port settings");
+        const int w = MeasureText(label, size);
+        const int icon = size, gap = size / 2, pad = size / 2;
+        // (Fit: inside the 4:3 picture, not on the bar beside it.)
+        const int bar = g_settings.screenMode.load() == kScreenFit ? std::max(0, (screenWidth - screenHeight * 4 / 3) / 2) : 0;
+        const int x = bar + size * 2, y = screenHeight - size * 7 / 2; // (level with the game's legend, above the FPS line)
+        DrawRectangle(x - pad, y - pad, icon + gap + w + 2 * pad, size + 2 * pad, Color{0, 0, 0, 120});
+        const Color pink{232, 150, 205, 255}, white{235, 235, 235, 255}, shadow{0, 0, 0, 200};
+        // The sign as four bars (the Vita's raylib has rectangles and text only): the Square button's pink outline.
+        const int stroke = std::max(2, size / 8), side = size - 4, sx = x + (icon - side) / 2, sy = y + 2;
+        DrawRectangle(sx, sy, side, stroke, pink);
+        DrawRectangle(sx, sy + side - stroke, side, stroke, pink);
+        DrawRectangle(sx, sy, stroke, side, pink);
+        DrawRectangle(sx + side - stroke, sy, stroke, side, pink);
+        DrawText(label, x + icon + gap + 1, y + 1, size, shadow);
+        DrawText(label, x + icon + gap, y, size, white);
+    }
+}
+
 void draw(int screenWidth, int screenHeight)
 {
     if (!g_open)
+    {
+        if (gameOptionsShown())
+            drawGameOptionsLine(screenWidth, screenHeight);
         return;
+    }
     const native_renderer::AbUserView player; // round GP2 (see update)
     const int size = std::max(10, screenHeight / 27 / 2 * 2); // ~20 px on the Vita
     const int small = std::max(10, size * 4 / 5);

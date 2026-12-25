@@ -411,7 +411,7 @@ namespace
         rows.push_back({std::string(pt ? "vers\xE3o " : "version ") + ps2xPortVersionFull(), kDim, 0});
         if (newer)
             rows.push_back({std::string(pt ? "Vers\xE3o " : "Version ") + known +
-                                (pt ? " dispon\xEDvel: Select duas vezes, aba Sistema" : " is available: Select twice, System tab"),
+                                (pt ? " dispon\xEDvel: Op\xE7\xF5" "es > Ajustes do port, aba Sistema" : " is available: Options > Port settings, System tab"),
                             kAccent, 1});
         if (firstStart)
         {
