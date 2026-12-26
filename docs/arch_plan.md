@@ -106,6 +106,9 @@ These are the `[frame]` "cpu" fields: per-frame CPU of the threads pinned to cor
 | 4 | **Collision queries made thread-safe**, then fork-join for the camera's probes and for the characters nobody reads until the walk (round 104's blockers 1-3) | -1.7 .. -3.3 ms (needs the enabler) | -0.7 .. -1.3 ms | low-medium | 8-12 |
 | 5 | **Code footprint on core 0:** ship I1's -Os lifted build if the console agrees, move check / record code out of the hot natives | -0.9 ms | -0.6 ms | medium | 0.5-2 |
 
+**Item 1, 2026-12-26 (docs/dx1.md): these gains no longer hold.** Most of the display has left the game thread since; the newest console profile
+has the whole walk at 5.6 ms, 4.2 of it movable at the very most. Round DX1 took the heat haze strips (0.5 .. 1 ms in Vita3K; console not measured).
+
 Projection (mid values, no overclock):
 
 - **Light:** 32 - 8 - 0.7 - 1 - 0.6 ≈ **22 ms**, so 30 fps with a wide margin.

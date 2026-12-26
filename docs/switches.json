@@ -20576,5 +20576,104 @@
    "docs/u3.md"
   ],
   "kill_switch": true
+ },
+ "SOTC_DX1": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_DX1=0, std::getenv in every build)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/haze_core.h",
+   "game/overrides/haze_strips.cpp",
+   "game/overrides/sword_blur.cpp",
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "DX1",
+  "evidence": "Round DX1 (docs/dx1.md): the heat haze strips (010F3EB8) off the game thread. Heat haze off: neither they nor the sword's trail are made (the renderer dropped them); on: made and drawn by the hook worker from a private copy of their inputs. SOTC_DX1_CHECK=1 compares them with the old ones bit for bit. Figures: docs/dx1.md (Vita3K only).",
+  "role": "switch",
+  "console": "pending",
+  "docs": [
+   "docs/dx1.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_DX1_AB": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "DX1",
+  "evidence": "=1: DX1 on the even frames only (docs/dx1.md)",
+  "role": "dev",
+  "docs": [
+   "docs/dx1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_DX1_CHECK": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "DX1",
+  "evidence": "=1: the old strips made and drawn too, the new ones compared with them bit for bit (docs/dx1.md)",
+  "role": "dev",
+  "docs": [
+   "docs/dx1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_DX1_LOG": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "DX1",
+  "evidence": "=<frames>: a [dx1] line of counters every so many frames (docs/dx1.md)",
+  "role": "dev",
+  "docs": [
+   "docs/dx1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_GRAB_AT": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_replay.cpp"
+  ],
+  "round": "DX1",
+  "evidence": "=<frame>,<x>,<z>,<wall x>,<wall z>,<tries>: a scripted fresh wall grab steered by the camera's real direction (docs/dx1.md section 6)",
+  "role": "dev",
+  "docs": [
+   "docs/dx1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_STRETCH": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/d1_native.cpp"
+  ],
+  "round": "UP1",
+  "evidence": "=<frame>:<block>:<ms>,<ms>,...: test aid: the game thread sleeps until each frame has lasted <ms>, and its own work is logged ([stretch]; docs/up1.md section 3)",
+  "role": "dev",
+  "docs": [
+   "docs/up1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  }
 }

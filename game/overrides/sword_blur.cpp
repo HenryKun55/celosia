@@ -35,6 +35,11 @@
 
 #include "runtime/ps2_memory.h"
 
+namespace sotc_native
+{
+    bool hazeSwordLeftOut(uint8_t *rdram); // round DX1 (docs/dx1.md): the renderer would leave the trail out (Heat haze off)
+}
+
 namespace sword_blur
 {
     using namespace host_kit;
@@ -142,6 +147,18 @@ namespace sword_blur
         }
         t.set(4, t.linked(0x013FDE18u, 0x013FDE2Cu)); // the camera matrix
         call(0x013FDE28u);                           // glLoadMatrixf
+        // Round DX1: a trail nobody would see is not made: only the gl state it leaves (the Z offset, the caps).
+        if (sotc_native::hazeSwordLeftOut(block))
+        {
+            t.setF(12, 1.0f);
+            call(0x013FE6B4u); // glZOffset(1)
+            for (int k = 0; k < 5; ++k)
+            {
+                t.set64(4, kGlCaps[k]);
+                call(kGlOff[k]);
+            }
+            return finish();
+        }
 
         // sp+0: B's +0x168 matrix inverted: the rotation transposed through t0-t7 as the code moves it, the position
         // rotated back (w 1) ...

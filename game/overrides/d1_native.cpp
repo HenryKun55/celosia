@@ -53,11 +53,50 @@ namespace d1
     }
 } // namespace d1
 
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
+#include <thread>
 
 namespace d1
 {
+    // Round UP1 (docs/up1.md): SOTC_STRETCH=<frame>:<block>:<ms>,<ms>,... (testing, off; read by ps2_diag::env): from that frame on the game thread
+    // sleeps at the frame's end until the frame has lasted <ms>, the values taking turns every <block> frames, so that the game sees long steps
+    // whatever the host does. Each frame's own work (the time that was not slept) and the game's dt go to the log: does a longer step cost more?
+    static void stretchFrameEnd(uint8_t *rdram, unsigned long long frame)
+    {
+        struct Set
+        {
+            unsigned long long from = 0, block = 0;
+            unsigned n = 0;
+            double ms[4] = {};
+        };
+        static const Set k = [] {
+            Set v;
+            const char *e = ps2_diag::env("SOTC_STRETCH");
+            if (!e)
+                return v;
+            char *q = nullptr;
+            v.from = std::strtoull(e, &q, 10);
+            v.block = *q == ':' ? std::strtoull(q + 1, &q, 10) : 0ull;
+            while (v.block && (*q == ':' || *q == ',') && v.n < 4u)
+                v.ms[v.n++] = std::strtod(q + 1, &q);
+            return v;
+        }();
+        if (!k.n || frame < k.from)
+            return;
+        using clock = std::chrono::steady_clock;
+        static clock::time_point start = clock::now();
+        const double work = std::chrono::duration<double, std::milli>(clock::now() - start).count();
+        const double want = k.ms[(frame / k.block) % k.n];
+        float dt;
+        std::memcpy(&dt, rdram + 0x014657D0u, 4);
+        std::fprintf(stderr, "[stretch] %llu want %.0f work %.2f dt %.1f\n", frame, want, work, dt * 1000.0f);
+        if (work < want)
+            std::this_thread::sleep_for(std::chrono::duration<double, std::milli>(want - work));
+        start = clock::now();
+    }
+
     // Round D3: a fixed game step. SotC steps its world by the EE clock between frame starts (docs/decomp.md round 10:
     // gamecore_sub_013455F8, capped at 8 VBlanks by the host clock): slow frames (100-250 ms in Vita3K under a heavy check)
     // take 133 ms steps, and Wander's path out of the shrine and Agro's follow change. The game's own fixed-step
@@ -68,6 +107,8 @@ namespace d1
     // so the first fixed step is one frame long; set again (rebased) if the game ever clears it (a GAMECORE reload).
     void fixedStepFrameEnd(uint8_t *rdram, unsigned long long frame)
     {
+        if (rdram)
+            stretchFrameEnd(rdram, frame);
         static const int want = [] {
             const char *e = ps2_diag::env("SOTC_FIXED_STEP");
             return e ? std::atoi(e) : 0;

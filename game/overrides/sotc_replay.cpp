@@ -1105,6 +1105,125 @@ namespace sotc_replay
             return h == player ? 0u : h;
         }
 
+        // Round DX1 (docs/dx1.md): SOTC_GRAB_AT=<frame>,<x>,<z>,<wall x>,<wall z>,<tries>: a fresh wall grab that does not depend on the
+        // camera or on where Agro went. From that frame Wander is steered to (x, z) of the world by the camera's real direction; only
+        // once he is there he turns to the wall, TRIANGLE (8 frames) and R1 (from the 4th, 200 frames); then 60 frames of nothing and the
+        // next try. A line a try: where he stood and for how many of the 200 frames he read in the wall's own space (he holds it). A try
+        // that does not get there in 900 frames is void.
+        struct GrabAt
+        {
+            uint64_t from = 0, since = 0;
+            float x = 0, z = 0, wallX = 0, wallZ = 0, sign = -1.0f, errSum = 0.0f; // (sign: which way of the world the stick turns)
+            uint32_t tries = 0, done = 0, errN = 0, held = 0, run = 0, best = 0;
+            int phase = 0; // 0 to the place, 1 turning, 2 the jump and the grab, 3 let go
+            float at[3] = {};
+            uint64_t last = 0;
+        } g_grab;
+        void grabStep(const GameObject &wander)
+        {
+            GrabAt &t = g_grab;
+            const uint64_t fr = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+            if (fr < t.from || t.done >= t.tries)
+                return;
+            const uint64_t passed = t.last ? fr - t.last : 0u;
+            t.last = fr;
+            if (!t.since)
+                t.since = fr;
+            const float *const w = wander.place;
+            const bool local = w[0] * w[0] + w[1] * w[1] + w[2] * w[2] < 4.0f; // (the wall's own space)
+            const auto toward = [&](float tx, float tz)
+            {
+                const float *const eye = &g_mem.p<float>(0x01465990u)[0]; // the camera's place
+                const float fx = w[0] - eye[0], fz = w[2] - eye[2], dx = tx - w[0], dz = tz - w[2];
+                const float a = t.sign * std::atan2(dz * fx - dx * fz, dx * fx + dz * fz);
+                PSPadBackend::setSteerStick(true, std::sin(a), -std::cos(a));
+            };
+            const uint64_t age = fr - t.since;
+            const auto next = [&](int phase)
+            {
+                t.phase = phase;
+                t.since = fr;
+            };
+            switch (t.phase)
+            {
+            case 0:
+            {
+                PSPadBackend::setSteerButtons(0);
+                const float dx = t.x - w[0], dz = t.z - w[2], hx = w[0] - g_wanderTrail[0], hz = w[2] - g_wanderTrail[2];
+                if (!local && dx * dx + dz * dz < 0.36f)
+                {
+                    std::memcpy(t.at, w, sizeof(t.at));
+                    next(1);
+                    return;
+                }
+                if (age > 900u)
+                {
+                    std::fprintf(stderr, "[grab] try %u VOID: not at the place in 900 frames, at %.2f %.2f %.2f (frame %llu)\n", ++t.done, w[0], w[1], w[2], (unsigned long long)fr);
+                    next(3);
+                    return;
+                }
+                if (local)
+                {
+                    PSPadBackend::setSteerStick(false, 0, 0);
+                    return;
+                }
+                if (hx * hx + hz * hz > 0.0064f && hx * hx + hz * hz < 25.0f) // the stick's side: turned over once when he goes away from the place
+                {
+                    float err = std::atan2(dx, dz) - std::atan2(hx, hz);
+                    err -= 6.2831853f * std::round(err / 6.2831853f);
+                    t.errSum += std::fabs(err);
+                    if (++t.errN == 90u)
+                    {
+                        if (t.errSum / 90.0f > 1.6f)
+                        {
+                            t.sign = -t.sign;
+                            std::fprintf(stderr, "[grab] the stick's side is now %.0f\n", (double)t.sign);
+                        }
+                        t.errN = 0;
+                        t.errSum = 0.0f;
+                    }
+                }
+                toward(t.x, t.z);
+                return;
+            }
+            case 1:
+                toward(t.wallX, t.wallZ);
+                if (age >= 12u)
+                {
+                    t.held = t.run = t.best = 0;
+                    next(2);
+                }
+                return;
+            case 2:
+                if (local)
+                {
+                    t.held += static_cast<uint32_t>(passed);
+                    t.run += static_cast<uint32_t>(passed);
+                    t.best = std::max(t.best, t.run);
+                }
+                else
+                    t.run = 0;
+                if (local || age > 40u)
+                    PSPadBackend::setSteerStick(true, 0.0f, 0.0f);
+                else
+                    toward(t.wallX, t.wallZ);
+                PSPadBackend::setSteerButtons(static_cast<uint16_t>((age < 8u ? 0x1000u : 0u) | (age >= 4u ? 0x0800u : 0u)));
+                if (age >= 204u)
+                {
+                    std::fprintf(stderr, "[grab] try %u: from %.2f %.2f %.2f, held %u of 200 frames (longest %u) (frames %llu-%llu)\n", ++t.done, t.at[0], t.at[1], t.at[2],
+                                 t.held, t.best, (unsigned long long)t.since, (unsigned long long)fr);
+                    next(3);
+                }
+                return;
+            default:
+                PSPadBackend::setSteerStick(false, 0, 0);
+                PSPadBackend::setSteerButtons(0);
+                if (age >= 60u)
+                    next(0);
+                return;
+            }
+        }
+
         // The ride flag (SOTC_RIDE_FLAG) and the steering toward Agro (SOTC_RIDE_STEER), once an Agro step.
         void rideStep(const Guest &g)
         {
@@ -1142,6 +1261,8 @@ namespace sotc_replay
             }
             if (!h && aiFlag)
                 h = g_horse;
+            if (g_grab.tries && okPlayer)
+                grabStep(object(pl));
             // Round S7: SOTC_RIDE_STEER=<frame>: from that frame, while Wander is on foot, the left stick is steered (closed
             // loop on his motion, so the camera's angle does not matter) toward Agro, and TRIANGLE is pressed in short beats
             // once he is within 2.2 units: he leaps on. Off once he rides.
@@ -2291,7 +2412,14 @@ namespace sotc_replay
                         g_wl1.path.emplace_back(x, z);
                 }
             g_wl1Drives = (g_wl1.on && g_wl1.mode >= 2) || !g_wl1.path.empty();
-            g_rideFlag = g_wl1.on || !g_wl1.path.empty() || g_steerFrom || !g_teleports.empty() || (ps2_diag::env("SOTC_RIDE_FLAG") && std::atoi(ps2_diag::env("SOTC_RIDE_FLAG")) > 0);
+            if (const char *c = ps2_diag::env("SOTC_GRAB_AT")) // round DX1
+            {
+                unsigned long long from = 0;
+                if (std::sscanf(c, "%llu,%f,%f,%f,%f,%u", &from, &g_grab.x, &g_grab.z, &g_grab.wallX, &g_grab.wallZ, &g_grab.tries) != 6)
+                    g_grab.tries = 0;
+                g_grab.from = from;
+            }
+            g_rideFlag = g_wl1.on || !g_wl1.path.empty() || g_grab.tries || g_steerFrom || !g_teleports.empty() || (ps2_diag::env("SOTC_RIDE_FLAG") && std::atoi(ps2_diag::env("SOTC_RIDE_FLAG")) > 0);
             if (((pos && std::atoi(pos) > 0) || !g_teleports.empty() || g_teleportList || g_teleportPosEvery || g_teleportObjsEvery || g_rideFlag) && runtime.hasFunction(kHorseStep))
             {
                 g_horseOriginal = runtime.lookupFunction(kHorseStep);

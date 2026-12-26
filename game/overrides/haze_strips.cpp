@@ -29,6 +29,7 @@
 #include "host_kit.h"
 #include "gl_leaves.h"
 #include "a9cmp.h"
+#include "haze_core.h"
 
 #include "runtime/ps2_memory.h"
 
@@ -38,6 +39,15 @@ namespace sotc_native
 {
     bool nativeDraws();
     void immFeed128(uint8_t *rdram, const uint64_t *pairs, uint32_t count, uint32_t layer, bool haze);
+    // Round DX1 (docs/dx1.md; SOTC_DX1=0: 0 always)
+    int hazeMode(uint8_t *rdram); // 0: the strips made here as before; 1: haze off, nothing would be drawn; 2: a job of the hook worker's
+    bool hazeDraws(const uint64_t *pairs); // whether the 2D assembler would draw them (its ALPHA); its TEST / PRIM set as the pairs set them
+    haze_core::In *hazeTake();             // the next job's copy, to be filled
+    void hazePush(uint32_t layer, const uint64_t *pairs);
+    bool hazeDeclined(int why, uint32_t word); // the strips made as before after all (counted; false)
+    bool hazeChecking();                   // SOTC_DX1_CHECK=1: the strips made here too (hazeCheckBegin / End around them)
+    void hazeCheckBegin();
+    void hazeCheckEnd();
 }
 
 namespace haze_strips
@@ -414,21 +424,80 @@ namespace haze_strips
         t.call(kGlEnd, endSite + 8u, sp);
     }
 
-    struct Segment // the haze record's 0x34 bytes
+    using haze_core::Segment;
+
+    // Round DX1: the character's strips without making them here. False: nothing handed over or left out, the strips are to be
+    // made as before (glBegin's own words may be written: its strips write them again). What a drawn strip leaves in the gl
+    // block is written as the last one leaves it, but for the ring, its ADC bytes and the last ST: glBegin starts the ring
+    // again, and a textured primitive sets its own ST.
+    bool handOver(const Block g, const Thread t, int mode, uint32_t s1, uint32_t count, uint32_t lc, uint32_t fp, uint32_t matrices, uint32_t bones)
     {
-        float radiusA;   // +0x00
-        uint32_t pad0;
-        int16_t boneA;   // +0x08
-        uint16_t pad1;
-        float pointA[3]; // +0x0c
-        float radiusB;   // +0x18
-        uint32_t pad2;
-        int16_t boneB;   // +0x20
-        uint16_t pad3;
-        float pointB[3]; // +0x24
-        float width;     // +0x30
-    };
-    static_assert(sizeof(Segment) == 0x34u && offsetof(Segment, boneB) == 0x20u && offsetof(Segment, width) == 0x30u, "segment");
+        Gl *gl = g.p<Gl>(kGl);
+        uint64_t pairs[4];
+        uint32_t layer = 0;
+        const uint32_t camera = gl->camera, viewIndex = g.word(kViewIndex);
+        if (count > 256u || camera == 0u || !fits(camera, 0x6A0u) || viewIndex >= 0x20u || texturing(gl) == 0u || uvMode(gl) > 1u ||
+            (uvMode(gl) == 1u && t.jal(kUvSite) != kUvRoutine))
+            return sotc_native::hazeDeclined(0, count);
+        if (!begin(g, gl, 5u, pairs, &layer))
+            return sotc_native::hazeDeclined(1, gl->out);
+        // (the GS's triangle strip; its case of the kick's table is the one the triangles share: three corners judged)
+        if (gl->prim != 4u || g.word(kKickTable + 4u * 4u) != kTriangles || gl->pending != 2)
+            return sotc_native::hazeDeclined(2, gl->prim);
+        if (!sotc_native::hazeDraws(pairs))
+            return sotc_native::hazeDeclined(3, static_cast<uint32_t>(pairs[2]));
+        if (mode == 2)
+        {
+            haze_core::In &in = *sotc_native::hazeTake();
+            in.segments.resize(count);
+            in.bones.clear();
+            uint8_t slot[256];
+            std::memset(slot, 0xFF, sizeof(slot));
+            const auto bone = [&](int16_t &index)
+            {
+                if (index < 0 || index >= 255)
+                    return false;
+                uint8_t &at = slot[index];
+                if (at == 0xFFu)
+                {
+                    at = static_cast<uint8_t>(in.bones.size());
+                    in.bones.emplace_back();
+                    haze_core::Bone &b = in.bones.back();
+                    const uint32_t off = static_cast<uint32_t>(index) << 6;
+                    std::memcpy(b.last, g.p<uint8_t>((bones + off) & ~0xFu), 64);
+                    std::memcpy(b.now, g.p<uint8_t>((matrices + off) & ~0xFu), 64);
+                }
+                index = at;
+                return true;
+            };
+            for (uint32_t i = 0; i < count; ++i)
+            {
+                Segment &seg = in.segments[i];
+                std::memcpy(&seg, g.p<uint8_t>(s1), sizeof(Segment));
+                s1 += sizeof(Segment);
+                if (!bone(seg.boneA) || !bone(seg.boneB))
+                    return sotc_native::hazeDeclined(4, i);
+            }
+            std::memcpy(in.scale, g.p<uint8_t>((lc + 0x90u) & ~0xFu), 16);
+            std::memcpy(in.eye, g.p<uint8_t>(fp & ~0xFu), 64);
+            std::memcpy(in.view, g.p<uint8_t>(kViewStack + (viewIndex << 6)), 64);
+            std::memcpy(in.clip, g.p<uint8_t>((camera + 0x5E0u) & ~0xFu), 64);
+            std::memcpy(in.screen, g.p<uint8_t>((camera + 0x660u) & ~0xFu), 64);
+            in.width = static_cast<int32_t>(g.word(kDrawWidth));
+            in.height = static_cast<int32_t>(g.word(kDrawHeight));
+            in.zScale = gl->zScale;
+            in.fog = gl->fog;
+            in.perspective = gl->perspective != 0u;
+            in.uv = uvMode(gl) == 1u;
+            sotc_native::hazePush(layer, pairs);
+        }
+        const float left[4] = {fmul(0.5f, 255.0f), fmul(0.5f, 255.0f), fmul(0.5f, 255.0f), 0.0f}; // the last corner's: alpha 0
+        std::memcpy(&gl->colour, left, 16);
+        gl->state = (gl->state & ~9u) | 8u;
+        gl->index = 4u;
+        gl->pending = 0;
+        return true;
+    }
 
     void run(uint8_t *block, R5900Context *c, PS2Runtime *rt)
     {
@@ -482,13 +551,20 @@ namespace haze_strips
         t.call(kGlLoadMatrixf, 0x010F3FFCu, sp);
         t.set(4, 0x17u);
         t.call(t.jal(0x010F3FFCu), 0x010F4004u, sp); // iosDlPushLayer (sotc_native's hook)
-        t.call(kScreenCopy, 0x010F400Cu, sp);
+        // Round DX1: the copy of the screen is GS packets (the native renderer makes its own)
+        const int mode = count != 0u ? sotc_native::hazeMode(block) : 0;
+        if (mode == 0)
+            t.call(kScreenCopy, 0x010F400Cu, sp);
         t.setF(12, fromBits(0x3F866666u));
         t.call(kGlZOffset, 0x010F4020u, sp);
         const uint32_t matrices = g.word(lc + 0x15Cu), bones = g.word(lc + 0x168u);
         g.word(sp + 0x144u, matrices);
         g.word(sp + 0x148u, bones);
-        if (count != 0u)
+        const bool gone = mode != 0 && handOver(g, t, mode, s1, count, lc, fp, matrices, bones);
+        const bool check = gone && mode == 2 && sotc_native::hazeChecking();
+        if (check)
+            sotc_native::hazeCheckBegin();
+        if (count != 0u && (!gone || check))
         {
             const float f25 = 1.0f, f27 = fromBits(0x3A83126Eu), f28 = 0.0f, f26 = 0.5f;
             const uint32_t s3 = sp + 0xC0u, s2 = sp + 0xD0u, s4 = sp + 0xA0u, s5 = sp + 0xB0u, s6 = sp + 0xE0u;
@@ -677,6 +753,8 @@ namespace haze_strips
             t.setF(21, f21);
             t.setF(22, f22);
         }
+        if (check)
+            sotc_native::hazeCheckEnd();
         t.setF(12, 1.0f);
         t.call(kGlZOffset, 0x010F480Cu, sp);
         cap(kGlDisable, 0u, 0x010F480Cu);
