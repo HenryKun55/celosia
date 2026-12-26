@@ -30,6 +30,133 @@ it talks to (DMA, IOP, SPU2) is reimplemented as host code.
 | PS Vita | ✅ builds and runs (18–25 fps in Vita3K's intro); fidelity and speed in progress |
 | Decompilation | started: software doubles rewritten and proven ([docs/decomp.md](docs/decomp.md)) |
 
+## Playing on a PS Vita: install guide
+
+This part is for players. You do not need a Mac or any of the build steps
+below: you only need the `celosia.vpk` file from the
+[latest release](https://github.com/HenryKun55/celosia/releases/latest) and
+your own copy of the game.
+
+### What you need
+
+- A PS Vita or PS TV running **HENkaku** with **Enso** (or HENkaku on its
+  own). HENkaku is the "homebrew enabler": it lets the Vita run games and apps
+  that Sony did not sign. Enso installs HENkaku permanently, so it is already
+  on after every restart. If your Vita does not have them yet, follow the
+  guide at [vita.hacks.guide](https://vita.hacks.guide/) first (it works for
+  every firmware). Celosia does not install or change any of this.
+- **VitaShell** (a file manager for the Vita). The hacks guide installs it
+  for you; it is the yellow icon on the home screen.
+- About **3 GB free** on the Vita's memory (`ux0:`): 2.6 GB of game files,
+  the app, saves and logs.
+- **Your own Shadow of the Colossus disc, USA version** (SCUS-97472, the
+  black-label or Greatest Hits PS2 disc sold in North America). The European
+  (SCES) and Japanese (SCPS) discs do not work. No game files are included
+  with Celosia and none will be provided.
+- A PC (Windows, Mac or Linux) with a DVD drive, or an ISO you made yourself
+  from your disc, and a USB cable or Wi-Fi to copy files to the Vita.
+
+### Step 1: install the app
+
+1. Copy `celosia.vpk` to the Vita (for example to `ux0:downloads/`): in
+   VitaShell press **SELECT** to start the FTP server and copy the file with
+   an FTP program on your PC (FileZilla, WinSCP...) to the address VitaShell
+   shows, or use VitaShell's USB connection (in the menu **START** opens) and
+   copy it like to a USB stick.
+2. In VitaShell, go to the folder, select `celosia.vpk` and press **X**, then
+   **X** again to install. Wait until it finishes (about a minute).
+3. A new bubble, **Shadow of the Colossus**, is now on the home screen. Do not
+   start it yet.
+
+### Step 2: copy your game files
+
+The game needs the files from your disc, copied as they are (not the .iso
+itself) into `ux0:data/celosia/disc/`.
+
+1. Get the files from your disc:
+   - with a DVD drive: put the disc in and open it like a folder; you will see
+     `SCUS_974.72`, `NICO.DAT`, `SYSTEM.CNF` and the others; or
+   - from an ISO of your own disc: open it with 7-Zip (Windows, Linux) or
+     double-click it (macOS mounts it) and you see the same files.
+2. On the Vita, make the folders `ux0:data/celosia/disc/` (in VitaShell:
+   **TRIANGLE** > **New folder**; `ux0:data/` already exists).
+3. Copy **everything** from the disc into `ux0:data/celosia/disc/` over FTP
+   or USB. `NICO.DAT` is 2.5 GB and takes a while; FTP over Wi-Fi can take
+   30 minutes or more, USB is faster.
+
+When it is done the folder looks like this:
+
+```
+ux0:data/celosia/
+    disc/
+        SCUS_974.72        (242 940 bytes)
+        NICO.DAT           (2 667 340 678 bytes, the game's data)
+        KERNEL.XFF  MANAGER.XFF  GAMECORE.XFF  STARTUP.XFF
+        IOPRP300.IMG  SG2IOPM1.IRX  SYSTEM.CNF
+        MODULES/   MODULES2/
+    memcards/              (made by the game: your saves, Mcd001.ps2)
+    settings.cfg           (made by the game: your options)
+    log.txt  err.txt       (made by the game: logs for bug reports)
+```
+
+### Step 3: play
+
+Start the bubble. The first start can take a little longer while the game
+makes its folders. If you have never saved, the game makes a blank memory card
+the first time it needs one (if the game asks to format it, say yes). Your saves
+go to `ux0:data/celosia/memcards/Mcd001.ps2`, a
+PCSX2-compatible memory card: you can copy a card from PCSX2 there to bring
+your save along (rename it to `Mcd001.ps2`).
+
+**Options** are in the game's own Options screen (title menu > Options, or
+START in play > Options): language, display (16:9 widescreen, screen mode,
+field of view), graphics, sound, controls (button mapping, stick dead zone and
+range, gyro aim) and accessibility (subtitles). The game starts in your
+Vita's system language when the game has a translation for it, English
+otherwise; you can pick any of the 17 languages in Options > Game > Language.
+
+### Common mistakes
+
+- **The game does not get past the start (black screen, or it closes)**: the
+  disc files are missing or in the wrong place. `SCUS_974.72` must be directly in
+  `ux0:data/celosia/disc/`, not in `disc/SOTC/` or another subfolder, and
+  the folder names are `data`, `celosia` and `disc` in small letters.
+- **An .iso copied to the Vita**: the game reads the files, not the image.
+  Open the ISO on your PC and copy what is inside.
+- **A European or Japanese disc**: only the USA disc (SCUS-97472) works.
+- **NICO.DAT smaller than 2 667 340 678 bytes**: the copy did not finish (Wi-Fi
+  dropped, the Vita slept). Copy it again; turn off the Vita's auto standby
+  while copying.
+- **Not enough space**: `ux0:` needs about 3 GB free for the game files.
+- **"Unsafe homebrew"**: the game runs without it, but the options that load
+  the port's small system modules (CPU at 500 MHz, the fourth core with the
+  CapUnlocker plugin) need *Enable Unsafe Homebrew* on, in Settings >
+  HENkaku Settings.
+
+### Updating
+
+When a new version is out the game says so at start (if "Check for updates at
+start" is on). Go to **Options > Game > Update** and follow it: the game
+downloads and installs the new version itself. You can also install the new
+`celosia.vpk` with VitaShell over the old one, the same way as in step 1.
+Either way your saves, options and game files in `ux0:data/celosia/` are
+kept: there is nothing to copy again.
+
+### Reporting a bug
+
+Open an issue at [github.com/HenryKun55/celosia/issues](https://github.com/HenryKun55/celosia/issues)
+and tell us where in the game it happened (which colossus, which area) and
+what you did. Attach these files from `ux0:data/celosia/` (copy them off
+with VitaShell's FTP or USB) right after it happened, before you start the
+game again, because a new start writes over them:
+
+- `err.txt` and `log.txt` (the logs),
+- `flight.txt`, `crash.txt` or `nb_stop.txt` if they are there (written when
+  the game crashes or stops),
+- a screenshot or a phone photo of the screen if the picture is wrong
+  (PS + START takes a screenshot on the Vita; they are in `ux0:picture/`),
+- your `settings.cfg` if the problem is with an option.
+
 ## Requirements
 
 - macOS on Apple Silicon, Xcode Command Line Tools
@@ -55,8 +182,9 @@ captures each module (see below).
 
 ### Settings
 
-- **F1** (on the Vita: the game's Options screen, "Port settings" line, Square): the player menu. Video, sound,
-  language, in Portuguese or English. L1 / R1: tab, up / down: item,
+- **The game's Options screen** (title menu > Options, or START in play > Options; rounds M2 / M3, [docs/m3.md](docs/m3.md)):
+  the player's options as pages (Game, Display, Graphics, Sound, Controls, Control mapping, Accessibility), in 17 languages.
+- **F1** (Mac; on the Vita only with `SOTC_M1_SELECT2=1`, Select twice): the older overlay menu with the developer items. L1 / R1: tab, up / down: item,
   X or left / right: change, Triangle: help, O or Select: close (the game
   gets no pad input while it is open). Its **Debug** tab (R1 three times)
   changes the developer switches live, without editing `env.txt` or

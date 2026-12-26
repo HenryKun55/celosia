@@ -20373,5 +20373,44 @@
    "docs/m2.md"
   ],
   "kill_switch": false
+ },
+ "SOTC_U1": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_U1=0, ps2_diag::env: env / env.txt, every build)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/u1_screen.cpp",
+   "game/overrides/nb_native_48.cpp",
+   "game/overrides/m2_options.cpp",
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/ps2_runtime.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/options_pages.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/pad_options.h"
+  ],
+  "round": "U1",
+  "evidence": "Round U1 (docs/u1.md): the game's Screen Aspect Ratio is the port's setting (settings.cfg aspect, 16:9 by default): 16:9 is shown across the Vita's screen (hor+, the game's own wider projection), the HUD / menus / subtitles / windows drawn 3/4 as wide so they keep their shape; Progressive Scan no longer narrows the view; the left stick's Range Full (outer 86 %, anti dead zone 40 %: full tilt reaches the game's run in every direction); 0.3.0's settings.cfg language 1 (Portuguese) never chosen on the pages becomes Automatic. SOTC_U1=0: the picture always 4:3, the game's saved aspect, the left stick's mapping before U1.",
+  "role": "switch",
+  "console": "not measured (one scale of the 2D vertices, a few settings)",
+  "docs": [
+   "docs/u1.md"
+  ],
+  "kill_switch": true
+ },
+ "SOTC_U1_PROG": {
+  "class": "D",
+  "default_now": "off (SOTC_U1_PROG=1: the game's Progressive Scan narrows the projection again, x0.75)",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/u1_screen.cpp"
+  ],
+  "round": "U1",
+  "evidence": "Round U1 A/B: with Progressive Scan on the game divides its horizontal view by 0.75 for the PS2's 480p pixels; the port's picture does not change with the video mode, so U1 ignores it.",
+  "role": "diagnostic",
+  "console": "none (off)",
+  "docs": [
+   "docs/u1.md"
+  ],
+  "kill_switch": false
  }
 }
