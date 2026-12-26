@@ -75,6 +75,14 @@ namespace sp2move
     }
 }
 #include "s6_coll.h"
+namespace nb
+{
+    int u3HudSide(uint32_t script); // round U3 (u1_screen.cpp)
+}
+namespace decomp_subthread
+{
+    uint32_t runningEntry(const uint8_t *rdram); // round U3 (decomp_subthread.cpp)
+}
 namespace char104 // round 104 (decomp_char104.cpp)
 {
     void install(PS2Runtime &runtime);
@@ -7193,6 +7201,7 @@ namespace sotc_native
         // primitive's / a screen effect's, all of them the world's things projected by the game)
         uint32_t source = 0, batchSource = 0;
         uint32_t ra = 0, batchRa = 0; // (round U1: the caller of glEnd / gsReg, for SOTC_U1_LOG and glEnd's 2D)
+        uint32_t script = 0, batchScript = 0; // (round U3: the script whose sub-thread wrote them, for SOTC_U1_LOG)
     } g_2d;
 
     // Round U1 (docs/u1.md, u1_screen.cpp): on the 16:9 picture the game's 2D is drawn 3/4 as wide about the centre, so the
@@ -7206,12 +7215,48 @@ namespace sotc_native
         (void)ra;
         return false;
     }
+    // Round U3 (docs/u3.md, u1_screen.cpp): the in-play HUD's sprites and grip ring (k2D's 0 and 3), told by the script that draws
+    // them (the running sub-thread's first function), are sources of their own on the 16:9 picture: 3/4 as wide like the rest, but
+    // against the picture's right edge (the weapon, the grip ring, the life bar) or its left (the colossus' bar) instead of about
+    // the centre. SOTC_U3=0, or 4:3: the sources as they were.
+    constexpr uint32_t kU3Right = 11u, kU3Left = 12u;
+    inline uint32_t u3Source(uint32_t source, uint32_t script)
+    {
+        if ((source != 1u && source != 4u) || script == 0u || !hostmenu::g_pictureWide.load(std::memory_order_relaxed))
+            return source;
+        const int side = nb::u3HudSide(script);
+        return side > 0 ? kU3Right : side < 0 ? kU3Left : source;
+    }
+    // SOTC_U1_LOG=1: each sprite / gauge extent of each script once ([u3] lines), as the game wrote it, at 4:3 too: where every
+    // element sits at every fill level, and which script draws it.
+    void u3Log(const std::vector<native_renderer::Vertex> &batch, uint32_t source, uint32_t ra, uint32_t script, uint32_t header, bool depth)
+    {
+        static const bool log = [] { const char *e = ps2_diag::env("SOTC_U1_LOG"); return e && e[0] == '1'; }();
+        if (!log || (source != 1u && source != 4u && source != kU3Right && source != kU3Left))
+            return;
+        float lo = 1e9f, hi = -1e9f, top = -1e9f, bottom = 1e9f;
+        for (const native_renderer::Vertex &v : batch)
+        {
+            const float k = depth && v.z > 0.0f ? 1.0f / v.z : 1.0f; // (x w, y w, w)
+            lo = std::min(lo, v.x * k);
+            hi = std::max(hi, v.x * k);
+            top = std::max(top, v.y * k);
+            bottom = std::min(bottom, v.y * k);
+        }
+        const auto px = [](float v) { return static_cast<int>(std::lround(v * 256.0f)); };
+        static std::set<std::tuple<uint32_t, uint32_t, uint32_t, int, int>> seen;
+        if (seen.size() < 4000 && seen.insert({source, script, header, px(lo), px(hi)}).second)
+            std::fprintf(stderr, "[u3] source %u script %08x ra %08x tex %08x: x %.1f .. %.1f y %.1f .. %.1f of 512 x 448, frame %u\n", source, script, ra, header, 256.0f + lo * 256.0f,
+                         256.0f + hi * 256.0f, 224.0f - top * 224.0f, 224.0f - bottom * 224.0f, static_cast<unsigned>(g_frame));
+    }
     inline bool u1Narrowed(uint32_t source, uint32_t)
     {
-        return source == 1u || source == 3u || source == 4u || source == 6u || source == 7u || source == 8u || source == 10u;
+        return source == 1u || source == 3u || source == 4u || source == 6u || source == 7u || source == 8u || source == 10u ||
+               source == kU3Right || source == kU3Left;
     }
-    void u1Narrow2D(std::vector<native_renderer::Vertex> &batch, uint32_t source, uint32_t ra, bool textured, bool kept)
+    void u1Narrow2D(std::vector<native_renderer::Vertex> &batch, uint32_t source, uint32_t ra, bool textured, bool kept, uint32_t script, uint32_t header, bool depth)
     {
+        u3Log(batch, source, ra, script, header, depth);
         if (!hostmenu::u1On() || !hostmenu::g_pictureWide.load(std::memory_order_relaxed))
             return;
         float lo = 2.0f, hi = -2.0f;
@@ -7235,6 +7280,14 @@ namespace sotc_native
         }
         if (kept || !u1Narrowed(source, ra) || options_pages::shown())
             return; // (the port's options pages over the game's Options screen: its backdrop across the screen, as the pages)
+        if (source == kU3Right || source == kU3Left)
+        {
+            // (round U3: every batch of the element alike, whatever its own extent; a depth-tested vertex carries x w, w in z)
+            const float shift = source == kU3Right ? 0.25f : -0.25f;
+            for (native_renderer::Vertex &v : batch)
+                v.x = v.x * 0.75f + (depth ? shift * v.z : shift);
+            return;
+        }
         if (lo <= -0.97f && hi >= 0.97f)
             return; // (a batch over the whole width: a fade, a dimming, a backdrop such as the Options screen's, stays so)
         for (native_renderer::Vertex &v : batch)
@@ -7349,7 +7402,8 @@ namespace sotc_native
         // (x w, y w, w) -> clip (x w, y w, -, w): the backends take depth from w.
         static const float fromDepth[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0};
         state.screenDepthTest = state.screenCopy || (a.batchZ && !state.previousFrame); // (round VB1: zTested batches)
-        u1Narrow2D(a.batch, a.batchSource, a.batchRa, (a.batchPrim & 0x10u) != 0u, state.screenCopy || state.previousFrame || (a.batchZ && a.batchSource >= 9u)); // (round U1: depth-tested kept only for glEnd's: the sparks)
+        u1Narrow2D(a.batch, a.batchSource, a.batchRa, (a.batchPrim & 0x10u) != 0u, state.screenCopy || state.previousFrame || (a.batchZ && (a.batchSource == 9u || a.batchSource == 10u)), // (round U1: depth-tested kept only for glEnd's: the sparks)
+                   a.batchScript, textured ? a.batchHeader : 0u, state.screenDepthTest);
         if (deferred)
         {
             HookJob &job = hookjobs::next();
@@ -7411,6 +7465,7 @@ namespace sotc_native
             a.batchZ = z;
             a.batchSource = a.source;
             a.batchRa = a.ra;
+            a.batchScript = a.script;
         }
         a.batch.push_back(v0);
         a.batch.push_back(v1);
@@ -7889,11 +7944,13 @@ namespace sotc_native
                 continue;
             syncFrame(rdram);
             g_2dDefer = true;
-            g_2d.source = static_cast<uint32_t>(&r - k2D) + 1u; // (round U1)
+            g_2d.script = decomp_subthread::runningEntry(rdram); // (round U3)
+            g_2d.source = u3Source(static_cast<uint32_t>(&r - k2D) + 1u, g_2d.script); // (round U1)
             g_2d.ra = ra;
             feed2D(GPR_U32(ctx, 4) & 0xFFu, GPR_U64(ctx, 5));
             g_2d.source = 0u;
             g_2d.ra = 0u;
+            g_2d.script = 0u;
             g_2dDefer = false;
             break;
         }

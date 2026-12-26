@@ -896,7 +896,8 @@ namespace sotc_replay
             // absolute death and the attack message onto what Wander grips).
             int gflag = -1;
             int bootRec = -1;
-            int call = 0; // 1 bdemo, 2 bkill, 3 pkill, 4 list, 5 blife, 6 bweak, 7 pstab, 8 bdeath, 9 bzero, 10 bdbg, 11 bdie
+            int call = 0; // 1 bdemo, 2 bkill, 3 pkill, 4 list, 5 blife, 6 bweak, 7 pstab, 8 bdeath, 9 bzero, 10 bdbg, 11 bdie, 12 fcall
+            uint32_t fn = 0; // Round U3: "fcall<hex>,<f12>": that guest function called with f12 (the HUD's setters)
         };
         bool g_teleportNoAgro = false;           // Decomp D14: SOTC_TELEPORT_NOAGRO=1: Agro stays where he is
         uint64_t g_teleportHold = 0;
@@ -1216,6 +1217,13 @@ namespace sotc_replay
             t.holdUntil = 0;
             switch (t.call)
             {
+            case 12:
+            {
+                const float f[6] = {t.d[0], 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+                g.call(t.fn, 0u, f);
+                std::fprintf(stderr, "[teleport] frame %llu: fcall %08x f12 %g\n", (unsigned long long)frame, t.fn, (double)t.d[0]);
+                return;
+            }
             case 4: // D16: "list": the boss table again from this frame
                 g_teleportList = true;
                 g_teleportListAt = frame;
@@ -1897,7 +1905,7 @@ namespace sotc_replay
                     const std::string what = item.substr(colon + 1);
                     if (what == "ride")
                         t.ride = true;
-                    else if (what.rfind("gflag", 0) == 0 || what.rfind("bootflag", 0) == 0 || what == "bdemo" || what == "bkill" || what == "pkill" || what == "pstab" || what == "bdeath" || what == "bzero" || what == "bdbg" || what == "bdie" || what == "list" || what.rfind("blife", 0) == 0 ||
+                    else if (what.rfind("gflag", 0) == 0 || what.rfind("bootflag", 0) == 0 || what == "bdemo" || what == "bkill" || what == "pkill" || what == "pstab" || what == "bdeath" || what == "bzero" || what == "bdbg" || what == "bdie" || what == "list" || what.rfind("fcall", 0) == 0 || what.rfind("blife", 0) == 0 ||
                              what.rfind("bweak", 0) == 0)
                     {
                         // Decomp D16: the arena aids (no place, no hold).
@@ -1905,6 +1913,13 @@ namespace sotc_replay
                             t.gflag = std::atoi(what.c_str() + 5);
                         else if (what.rfind("bootflag", 0) == 0)
                             t.bootRec = std::atoi(what.c_str() + 8);
+                        else if (what.rfind("fcall", 0) == 0)
+                        {
+                            char *rest = nullptr;
+                            t.fn = static_cast<uint32_t>(std::strtoul(what.c_str() + 5, &rest, 16));
+                            t.d[0] = rest && *rest == ',' ? static_cast<float>(std::atof(rest + 1)) : 0.0f;
+                            t.call = 12;
+                        }
                         else if (what.rfind("blife", 0) == 0)
                         {
                             t.call = 5; // D16: "blife<pct>": every boss part's damage set to (100 - pct)% of its life

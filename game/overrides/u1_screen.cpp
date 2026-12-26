@@ -11,6 +11,7 @@
 //  - the picture is shown 16:9 across the screen when the aspect is 16:9 (ps2_runtime.cpp drawHostFrame, Fit);
 //  - the 2D (HUD, menus, subtitles, windows: sotc_native.cpp flush2D) is drawn 3/4 as wide about the centre, so it keeps its
 //    shape on the wider picture; full-screen 2D (fades, cinema bars, backdrops) still covers the whole screen.
+// Round U3 (docs/u3.md): the in-play HUD is 3/4 as wide too, but against the edges it sits by, not about the centre (u3HudSide).
 // SOTC_U1=0: all as before (hostmenu::u1On). SOTC_U1_PROG=1: Progressive Scan's 0.75 kept (the A/B of the proof).
 #include "nb_native.h"
 #include "runtime/host_menu.h"
@@ -41,5 +42,23 @@ int32_t u1Progressive(int32_t game)
 {
     static const bool keep = [] { const char *e = ps2_diag::env("SOTC_U1_PROG"); return e && e[0] == '1'; }();
     return hostmenu::u1On() && !keep ? 0 : game;
+}
+
+// Round U3: where the 2D of a script (its sub-thread's first function) goes on the 16:9 picture: 1 the right edge, -1 the left,
+// 0 about the centre. The three scripts of the in-play HUD (PlayerSprStatusBegin, BossSprStatusBegin) draw all of it, each from
+// its own sub-thread: every sprite, gauge, flash and animation of an element has its script, whatever its own place or width.
+// SOTC_U3=0: all about the centre, as U1.
+int u3HudSide(uint32_t script)
+{
+    static const bool on = [] { const char *e = ps2_diag::env("SOTC_U3"); return !(e && e[0] == '0'); }();
+    if (!on || !hostmenu::u1On())
+        return 0;
+    switch (script)
+    {
+    case 0x013F93D8u: return 1;  // playerlifebar_script: the life bar, the grip ring and its flashes
+    case 0x013FA800u: return 1;  // spriteselweapon: the weapon's icon (New Game+'s items too)
+    case 0x013FA370u: return -1; // bosslifebar_script: the colossus' life bar
+    default: return 0;
+    }
 }
 }
