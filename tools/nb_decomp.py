@@ -3356,7 +3356,9 @@ def entry(D, a, lifted, gen):
     sigt = '(uint8_t *m, R5900Context *c, PS2Runtime *r)'
     sig0 = '(uint8_t *, R5900Context *c, PS2Runtime *)'
     if lifted:
-        return 'void %s%s %s\nvoid %s%s { %s(m, c, r); }' % (lifted, sig0, body, gen, sigt, lifted)
+        ns, fn = lifted.split('::')  # (round C1: one entry under both names, nb_entry.h NB_SAME, tools/c1kit/entry_alias.py)
+        same = '_ZN%d%s%d%sEPhP12R5900ContextP10PS2Runtime' % (len(ns), ns, len(fn), fn)
+        return 'void %s%s %s\nvoid %s%s NB_SAME("%s", { %s(m, c, r); })' % (lifted, sig0, body, gen, sigt, same, lifted)
     return 'void %s%s %s' % (gen, sig0, body)
 
 

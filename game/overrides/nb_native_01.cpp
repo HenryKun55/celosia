@@ -3459,7 +3459,7 @@ void sub_0010A798_0x10a798(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c
 void sub_0010A7C8_0x10a7c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a7c8u); e.sf(0, nb::sub_0010A7C8(e.i(29))); }
 void scePowerOffHandler_0x10a7d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10a7d8u); float r1; e.si(2, nb::scePowerOffHandler(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
 void a6ad::sub_0010AAC8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10aac8u); e.si(2, nb::sub_0010AAC8()); }
-void sub_0010AAC8_0x10aac8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::sub_0010AAC8(m, c, r); }
+void sub_0010AAC8_0x10aac8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN4a6ad12sub_0010AAC8EPhP12R5900ContextP10PS2Runtime", { a6ad::sub_0010AAC8(m, c, r); })
 void sceFsSetIopBuf_0x10ab90(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ab90u); float r1; e.si(2, nb::sceFsSetIopBuf(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
 void sceFsSetIopPrio_0x10acd0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10acd0u); float r1; e.si(2, nb::sceFsSetIopPrio(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void sceIoctl2_0x10bcc0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10bcc0u); float r1; e.si(2, nb::sceIoctl2(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29), r1)); e.sf(0, r1); }
@@ -3487,7 +3487,7 @@ void sceSifQueryBlockTopAddress_0x10e138(uint8_t *, R5900Context *c, PS2Runtime 
 void sceSifQueryBlockSize_0x10e1b8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10e1b8u); e.si(2, nb::sceSifQueryBlockSize(e.i(4), e.i(29))); }
 void sub_0010E238_0x10e238(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10e238u); e.si(2, nb::sub_0010E238(e.i(29))); }
 void a6ad::sub_0010E338(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10e338u); e.si(2, nb::sub_0010E338()); }
-void sub_0010E338_0x10e338(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::sub_0010E338(m, c, r); }
+void sub_0010E338_0x10e338(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN4a6ad12sub_0010E338EPhP12R5900ContextP10PS2Runtime", { a6ad::sub_0010E338(m, c, r); })
 void sceSifStopModule_0x10e608(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10e608u); e.si(2, nb::sceSifStopModule(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
 void sceSifUnloadModule_0x10e810(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10e810u); e.si(2, nb::sceSifUnloadModule(e.i(4), e.i(29))); }
 void sceSifSearchModuleByName_0x10e8a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10e8a0u); e.si(2, nb::sceSifSearchModuleByName(e.i(4), e.i(29))); }
@@ -3496,29 +3496,29 @@ void sceSifLoadStartModuleBuffer_0x10e9f0(uint8_t *, R5900Context *c, PS2Runtime
 void sceSifLoadStartModule_0x10ec58(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ec58u); float r1; e.si(2, nb::sceSifLoadStartModule(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
 void SetTLBHandler_0x10f278(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f278u); e.si(2, nb::SetTLBHandler(e.i(4), e.i(6), e.i(7))); }
 void lift_d1::SetDebugHandler(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f2d8u); nb::SetDebugHandler(e.i(4), e.i(5), e.i(7)); }
-void SetDebugHandler_0x10f2d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::SetDebugHandler(m, c, r); }
+void SetDebugHandler_0x10f2d8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d115SetDebugHandlerEPhP12R5900ContextP10PS2Runtime", { lift_d1::SetDebugHandler(m, c, r); })
 void lift_d1::sub_0010F370(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f370u); e.si(2, nb::sub_0010F370(e.i(4), e.i(5), e.i(6))); }
-void sub_0010F370_0x10f370(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0010F370(m, c, r); }
+void sub_0010F370_0x10f370(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_0010F370EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_0010F370(m, c, r); })
 void lift_d1::InitTLBFunctions(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f3c8u); nb::InitTLBFunctions(e.i(6), e.i(7)); }
-void InitTLBFunctions_0x10f3c8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitTLBFunctions(m, c, r); }
+void InitTLBFunctions_0x10f3c8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d116InitTLBFunctionsEPhP12R5900ContextP10PS2Runtime", { lift_d1::InitTLBFunctions(m, c, r); })
 void SetTLBEntry_0x10f4c0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10f4c0u); e.si(2, nb::SetTLBEntry(e.i(4), e.i(5), e.i(6), e.i(7))); }
 void lift_d1::sub_0010FB88(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10fb88u); nb::sub_0010FB88(e.i(29)); }
-void sub_0010FB88_0x10fb88(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0010FB88(m, c, r); }
+void sub_0010FB88_0x10fb88(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_0010FB88EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_0010FB88(m, c, r); })
 void lift_d1::ps2___sceKernlGetEhSemaId(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10fbe8u); e.si(2, nb::__sceKernlGetEhSemaId()); }
-void ps2___sceKernlGetEhSemaId_0x10fbe8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2___sceKernlGetEhSemaId(m, c, r); }
+void ps2___sceKernlGetEhSemaId_0x10fbe8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d125ps2___sceKernlGetEhSemaIdEPhP12R5900ContextP10PS2Runtime", { lift_d1::ps2___sceKernlGetEhSemaId(m, c, r); })
 void lift_d1::sub_0010FC08(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10fc08u); e.si(2, nb::sub_0010FC08(e.i(4), e.i(5), e.i(6))); }
-void sub_0010FC08_0x10fc08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0010FC08(m, c, r); }
+void sub_0010FC08_0x10fc08(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_0010FC08EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_0010FC08(m, c, r); })
 void lift_d1::sub_0010FC40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10fc40u); e.si(2, nb::sub_0010FC40(e.i(4), e.i(5), e.i(6))); }
-void sub_0010FC40_0x10fc40(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0010FC40(m, c, r); }
+void sub_0010FC40_0x10fc40(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_0010FC40EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_0010FC40(m, c, r); })
 void GetSystemCallEntry_0x10fc90(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10fc90u); e.si(2, nb::GetSystemCallEntry(e.i(4), e.i(7), e.i(29))); }
 void lift_d1::sub_0010FE50(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10fe50u); e.si(2, nb::sub_0010FE50(e.i(4), e.i(5), e.i(6))); }
-void sub_0010FE50_0x10fe50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0010FE50(m, c, r); }
+void sub_0010FE50_0x10fe50(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_0010FE50EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_0010FE50(m, c, r); })
 void lift_d1::sub_0010FE98(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10fe98u); e.si(2, nb::sub_0010FE98(e.i(29))); }
-void sub_0010FE98_0x10fe98(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0010FE98(m, c, r); }
+void sub_0010FE98_0x10fe98(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_0010FE98EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_0010FE98(m, c, r); })
 void lift_d1::InitExecPS2(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ff00u); nb::InitExecPS2(e.i(29)); }
-void InitExecPS2_0x10ff00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::InitExecPS2(m, c, r); }
+void InitExecPS2_0x10ff00(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d111InitExecPS2EPhP12R5900ContextP10PS2Runtime", { lift_d1::InitExecPS2(m, c, r); })
 void lift_d1::sub_0010FFC0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x10ffc0u); e.si(2, nb::sub_0010FFC0(e.i(4), e.i(5), e.i(6))); }
-void sub_0010FFC0_0x10ffc0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_0010FFC0(m, c, r); }
+void sub_0010FFC0_0x10ffc0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_0010FFC0EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_0010FFC0(m, c, r); })
 void sub_00110000_0x110000(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110000u); e.si(2, nb::sub_00110000(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void sub_00110118_0x110118(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110118u); e.sf(0, nb::sub_00110118(e.i(29))); }
 void ExecPS2_0x110120(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110120u); float r1; e.si(2, nb::ExecPS2(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29), r1)); e.sf(0, r1); }
@@ -3526,19 +3526,19 @@ void LoadExecPS2_0x110190(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c,
 void Exit_0x1101d8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1101d8u); float r1; e.si(2, nb::Exit(e.i(4), e.i(29), r1)); e.sf(0, r1); }
 void ExecOSD_0x110200(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110200u); float r1; e.si(2, nb::ExecOSD(e.i(4), e.i(5), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::sub_00110270(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110270u); e.si(2, nb::sub_00110270(e.i(4), e.i(5), e.i(6))); }
-void sub_00110270_0x110270(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00110270(m, c, r); }
+void sub_00110270_0x110270(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_00110270EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_00110270(m, c, r); })
 void EndTimer_0x110588(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110588u); e.si(2, nb::EndTimer(e.i(29))); }
 void lift_d1::sub_00110910(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110910u); nb::sub_00110910(e.i(4)); }
-void sub_00110910_0x110910(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00110910(m, c, r); }
+void sub_00110910_0x110910(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_00110910EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_00110910(m, c, r); })
 void lift_d1::sub_00110998(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110998u); e.si(2, nb::sub_00110998(e.i(4))); }
-void sub_00110998_0x110998(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00110998(m, c, r); }
+void sub_00110998_0x110998(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_00110998EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_00110998(m, c, r); })
 void lift_d1::iAllocTimerCounter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110d48u); e.si(2, nb::iAllocTimerCounter()); }
-void iAllocTimerCounter_0x110d48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iAllocTimerCounter(m, c, r); }
+void iAllocTimerCounter_0x110d48(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d118iAllocTimerCounterEPhP12R5900ContextP10PS2Runtime", { lift_d1::iAllocTimerCounter(m, c, r); })
 void AllocTimerCounter_0x110db8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110db8u); e.si(2, nb::AllocTimerCounter()); }
 void iFreeTimerCounter_0x110e00(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110e00u); e.si(2, nb::iFreeTimerCounter(e.i(4))); }
 void FreeTimerCounter_0x110ea0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110ea0u); nb::FreeTimerCounter(e.i(4)); }
 void lift_d1::iGetTimerUsedUnusedCounters(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110ef0u); e.si(2, nb::iGetTimerUsedUnusedCounters(e.i(4), e.i(5))); }
-void iGetTimerUsedUnusedCounters_0x110ef0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iGetTimerUsedUnusedCounters(m, c, r); }
+void iGetTimerUsedUnusedCounters_0x110ef0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d127iGetTimerUsedUnusedCountersEPhP12R5900ContextP10PS2Runtime", { lift_d1::iGetTimerUsedUnusedCounters(m, c, r); })
 void GetTimerUsedUnusedCounters_0x110f40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110f40u); e.si(2, nb::GetTimerUsedUnusedCounters(e.i(4), e.i(5))); }
 void iStartTimerCounter_0x110fa0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x110fa0u); e.si(2, nb::iStartTimerCounter(e.i(4), e.i(29))); }
 void StartTimerCounter_0x111050(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111050u); nb::StartTimerCounter(e.i(4), e.i(29)); }
@@ -3546,7 +3546,7 @@ void iStopTimerCounter_0x1110a0(uint8_t *, R5900Context *c, PS2Runtime *) { Entr
 void StopTimerCounter_0x111168(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111168u); e.si(2, nb::StopTimerCounter(e.i(4), e.i(29))); }
 void SetTimerCount_0x1111b8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1111b8u); e.sl(2, nb::SetTimerCount(e.i(4), e.l(5))); }
 void lift_d1::iGetTimerBaseTime(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111288u); e.sl(2, nb::iGetTimerBaseTime(e.i(4))); }
-void iGetTimerBaseTime_0x111288(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::iGetTimerBaseTime(m, c, r); }
+void iGetTimerBaseTime_0x111288(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d117iGetTimerBaseTimeEPhP12R5900ContextP10PS2Runtime", { lift_d1::iGetTimerBaseTime(m, c, r); })
 void GetTimerBaseTime_0x1112d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1112d0u); e.sl(2, nb::GetTimerBaseTime(e.i(4))); }
 void iGetTimerCount_0x111320(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111320u); e.sl(2, nb::iGetTimerCount(e.i(4))); }
 void GetTimerCount_0x111390(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111390u); e.sl(2, nb::GetTimerCount(e.i(4))); }
@@ -3557,52 +3557,52 @@ void TimerUSec2BusClock_0x111600(uint8_t *, R5900Context *c, PS2Runtime *) { Ent
 void TimerBusClock2Freq_0x111670(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111670u); e.sf(0, nb::TimerBusClock2Freq(e.l(4))); }
 void TimerFreq2BusClock_0x1116c8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1116c8u); e.sl(2, nb::TimerFreq2BusClock(e.f(12), e.i(29))); }
 void lift_d1::ps2__InitAlarm(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111700u); nb::_InitAlarm(); }
-void ps2__InitAlarm_0x111700(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ps2__InitAlarm(m, c, r); }
+void ps2__InitAlarm_0x111700(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d114ps2__InitAlarmEPhP12R5900ContextP10PS2Runtime", { lift_d1::ps2__InitAlarm(m, c, r); })
 void sub_00111750_0x111750(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111750u); e.si(2, nb::sub_00111750(e.i(4), e.i(7), e.i(29))); }
 void SetTimerAlarm_0x1117b0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1117b0u); e.si(2, nb::SetTimerAlarm(e.l(4), e.i(5), e.i(6), e.i(29))); }
 void iSetTimerAlarm_0x1118e0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1118e0u); e.si(2, nb::iSetTimerAlarm(e.l(4), e.i(5), e.i(6), e.i(29))); }
 void ReleaseTimerAlarm_0x1119d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1119d0u); e.si(2, nb::ReleaseTimerAlarm(e.i(4))); }
 void iReleaseTimerAlarm_0x111a78(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111a78u); e.si(2, nb::iReleaseTimerAlarm(e.i(4))); }
 void lift_d1::sceSifInitRebootNotify(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111af0u); nb::sceSifInitRebootNotify(); }
-void sceSifInitRebootNotify_0x111af0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sceSifInitRebootNotify(m, c, r); }
+void sceSifInitRebootNotify_0x111af0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d122sceSifInitRebootNotifyEPhP12R5900ContextP10PS2Runtime", { lift_d1::sceSifInitRebootNotify(m, c, r); })
 void sceSifSetRebootNotifyBuffer_0x111b18(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111b18u); e.si(2, nb::sceSifSetRebootNotifyBuffer(e.i(4), e.i(5))); }
 void sceSifAddRebootNotifyHandler_0x111b98(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111b98u); nb::sceSifAddRebootNotifyHandler(e.i(4), e.i(5), e.i(6)); }
 void lift_d1::sceSifRemoveRebootNotifyHandler(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111c50u); e.si(2, nb::sceSifRemoveRebootNotifyHandler(e.i(4))); }
-void sceSifRemoveRebootNotifyHandler_0x111c50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sceSifRemoveRebootNotifyHandler(m, c, r); }
+void sceSifRemoveRebootNotifyHandler_0x111c50(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d131sceSifRemoveRebootNotifyHandlerEPhP12R5900ContextP10PS2Runtime", { lift_d1::sceSifRemoveRebootNotifyHandler(m, c, r); })
 void sceSifExecNotifyHandler_0x111ca8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111ca8u); e.si(2, nb::sceSifExecNotifyHandler(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.f(14), e.f(15), e.f(16), e.f(17), e.f(18), e.f(19), e.i(29))); }
 void lift_d1::ioctl(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x111fc0u); e.si(2, nb::ioctl()); }
-void ioctl_0x111fc0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::ioctl(m, c, r); }
+void ioctl_0x111fc0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d15ioctlEPhP12R5900ContextP10PS2Runtime", { lift_d1::ioctl(m, c, r); })
 void lift_d1::isatty(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112080u); e.si(2, nb::isatty()); }
-void isatty_0x112080(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::isatty(m, c, r); }
+void isatty_0x112080(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d16isattyEPhP12R5900ContextP10PS2Runtime", { lift_d1::isatty(m, c, r); })
 void kill_0x1120a8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1120a8u); e.si(2, nb::kill(e.i(4), e.i(5), e.i(29))); }
 void a6ad::unlink(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1120f8u); e.si(2, nb::unlink()); }
-void unlink_0x1120f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::unlink(m, c, r); }
+void unlink_0x1120f8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN4a6ad6unlinkEPhP12R5900ContextP10PS2Runtime", { a6ad::unlink(m, c, r); })
 void sceDeci2GrpOpen_0x1121e8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1121e8u); float r1; e.si(2, nb::sceDeci2GrpOpen(e.i(29), r1)); e.sf(0, r1); }
 void sceDeci2GrpClose_0x112218(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112218u); float r1; e.si(2, nb::sceDeci2GrpClose(e.i(29), r1)); e.sf(0, r1); }
 void kputs_0x112330(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112330u); e.sf(0, nb::kputs(e.i(29))); }
 void lift_d1::sub_00112358(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112358u); e.si(2, nb::sub_00112358(e.i(4))); }
-void sub_00112358_0x112358(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00112358(m, c, r); }
+void sub_00112358_0x112358(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_00112358EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_00112358(m, c, r); })
 void lift_d1::sub_00112380(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112380u); nb::sub_00112380(e.i(4)); }
-void sub_00112380_0x112380(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_00112380(m, c, r); }
+void sub_00112380_0x112380(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_00112380EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_00112380(m, c, r); })
 void lift_d1::sub_001123C0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1123c0u); e.si(2, nb::sub_001123C0(e.i(4))); }
-void sub_001123C0_0x1123c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_001123C0(m, c, r); }
+void sub_001123C0_0x1123c0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_001123C0EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_001123C0(m, c, r); })
 void sub_00112400_0x112400(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112400u); e.si(2, nb::sub_00112400(e.i(4), e.l(5), e.l(6), e.l(7), e.l(8), e.l(9), e.l(10), e.l(11), e.i(29))); }
 void lift_d1::sub_001128A0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1128a0u); e.si(2, nb::sub_001128A0(e.i(4), e.i(5))); }
-void sub_001128A0_0x1128a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_001128A0(m, c, r); }
+void sub_001128A0_0x1128a0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_001128A0EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_001128A0(m, c, r); })
 void lift_d1::sub_001128C0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1128c0u); e.si(2, nb::sub_001128C0(e.i(4), e.i(5))); }
-void sub_001128C0_0x1128c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_001128C0(m, c, r); }
+void sub_001128C0_0x1128c0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_001128C0EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_001128C0(m, c, r); })
 void isceSifSendCmd_0x112e40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x112e40u); float r1; e.si(2, nb::isceSifSendCmd(e.i(4), e.i(5), e.i(6), e.i(29), r1)); e.sf(0, r1); }
 void lift_d1::sceGsSetDefAlphaEnv(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114020u); nb::sceGsSetDefAlphaEnv(e.i(4), e.i(5)); }
-void sceGsSetDefAlphaEnv_0x114020(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sceGsSetDefAlphaEnv(m, c, r); }
+void sceGsSetDefAlphaEnv_0x114020(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d119sceGsSetDefAlphaEnvEPhP12R5900ContextP10PS2Runtime", { lift_d1::sceGsSetDefAlphaEnv(m, c, r); })
 void lift_d1::sceGsSetHalfOffset(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114080u); nb::sceGsSetHalfOffset(e.i(4), e.i(5), e.i(6), e.i(7)); }
-void sceGsSetHalfOffset_0x114080(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sceGsSetHalfOffset(m, c, r); }
+void sceGsSetHalfOffset_0x114080(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d118sceGsSetHalfOffsetEPhP12R5900ContextP10PS2Runtime", { lift_d1::sceGsSetHalfOffset(m, c, r); })
 void sub_00114108_0x114108(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114108u); e.si(2, nb::sub_00114108(e.i(29))); }
 void sub_001147C0_0x1147c0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1147c0u); e.si(2, nb::sub_001147C0(e.i(4), e.i(29))); }
 void sub_00114830_0x114830(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x114830u); e.si(2, nb::sub_00114830(e.i(4), e.i(5), e.i(6), e.i(29))); }
 void lift_d1::sub_001148B8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1148b8u); e.si(2, nb::sub_001148B8(e.i(4))); }
-void sub_001148B8_0x1148b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::sub_001148B8(m, c, r); }
+void sub_001148B8_0x1148b8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d112sub_001148B8EPhP12R5900ContextP10PS2Runtime", { lift_d1::sub_001148B8(m, c, r); })
 void lift_d1::scePad2GetButtonInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1154f8u); e.si(2, nb::scePad2GetButtonInfo(e.i(4), e.i(5), e.i(6), e.i(29))); }
-void scePad2GetButtonInfo_0x1154f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::scePad2GetButtonInfo(m, c, r); }
+void scePad2GetButtonInfo_0x1154f8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d120scePad2GetButtonInfoEPhP12R5900ContextP10PS2Runtime", { lift_d1::scePad2GetButtonInfo(m, c, r); })
 void a7ad::sub_001155D8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1155d8u); e.si(2, nb::sub_001155D8(e.i(4))); }
-void sub_001155D8_0x1155d8(uint8_t *m, R5900Context *c, PS2Runtime *r) { a7ad::sub_001155D8(m, c, r); }
+void sub_001155D8_0x1155d8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN4a7ad12sub_001155D8EPhP12R5900ContextP10PS2Runtime", { a7ad::sub_001155D8(m, c, r); })
 #endif

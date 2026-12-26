@@ -58,7 +58,7 @@ PROTO = re.compile(r'(?m)^[ \t]*(?:extern\s+(?:"C"\s+)?)?(?:static\s+)?(?:inline
 LIFTFN = re.compile(r'(?m)^[ \t]*(?:lift_d1::)?LiftFn[ \t]+\w+[ \t]*;[ \t]*$')
 # the nb natives' entry definitions (nb_native_*.cpp, one line after some section: `void <sym>(uint8_t *, R5900Context *c, PS2Runtime *)
 # { Entry e(c, 0x..); ... nb::<name>(...) ... }`): they define that function's own symbol and run its own native, no call of the section's
-ENTRYDEF = re.compile(r'(?m)^void \w+_0x[0-9a-f]+\(uint8_t \*\w*, R5900Context \*\w*, PS2Runtime \*\w*\) \{.*\}[ \t]*$')
+ENTRYDEF = re.compile(r'(?m)^void \w+_0x[0-9a-f]+\(uint8_t \*\w*, R5900Context \*\w*, PS2Runtime \*\w*\) (?:NB_SAME\("\w+", )?\{.*\}\)?[ \t]*$')  # (NB_SAME: round C1, an alias)
 # the nb natives' address constants (nb_structs.h `inline constexpr uint32_t a_013d7e90 = 0x13d7e90u;`): a use of g::a_<addr> names the
 # address; the definitions alone name nothing
 ACONST = re.compile(r'\ba_([0-9a-f]{8})\b')
@@ -67,7 +67,7 @@ ADEF = re.compile(r'(?m)^[ \t]*inline constexpr uint32_t a_[0-9a-f]{8} = 0x[0-9a
 # from the nb_native sections (their callers are those sections)
 # (lift_decls.h: `LiftFn name;` lines, the lifted copies' declarations; vita_hot_order.ld: the link order of the sections)
 # (round SP3: nb_passthru.cpp, nb_bound.cpp's wrappers without the pass-through register writes, the same kind of file)
-NOT_USES = {'nb_bound.cpp', 'nb_bound.h', 'nb_passthru.cpp', 'lift_decls.h', 'vita_hot_order.ld'}
+NOT_USES = {'nb_bound.cpp', 'nb_bound.h', 'nb_passthru.cpp', 'lift_decls.h', 'vita_hot_order.ld', 'c1_gone.h', 'c1_gone_names.inc'}  # (round C1: the left-out list)
 NOT_NAMES = {'main', 'void', 'int', 'return', 'if', 'for', 'while', 'switch', 'case', 'default', 'break', 'continue'}
 
 
