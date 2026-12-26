@@ -111,6 +111,9 @@ From 0.4 on, updates are in **Options > Game > Update**.
   Italiano, Русский, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文(简体), 日本語, 한국어, हिन्दी, বাংলা, العربية and اردو. The game
   starts in your Vita's system language (English when there is no translation for it); change it any time in
   Options > Game > Language, live. If 0.3 showed you Portuguese, the game now follows your Vita's language.
+  The app carries English; every other language is a 1-1.5 MB pack on this page (`lang-<code>.bin`), which the game
+  downloads itself: it offers your Vita's language at the first start, and Options > Game > Language downloads any other
+  (Wi-Fi needed). No Wi-Fi? See "Adding a language by hand" below.
 - **Widescreen fixed.** *Screen Aspect Ratio 16:9* now fills the Vita's screen with the game's own wider view (more to the
   sides, nothing stretched, the HUD and menus keep their shape), and it is the default. Choose 4:3 in Options > Display for the
   original picture. (In 0.3 the 16:9 picture was shown squeezed into 4:3, and with Progressive Scan on it was the 4:3 view
@@ -122,6 +125,15 @@ From 0.4 on, updates are in **Options > Game > Update**.
   camera sensitivity, field of view, subtitles on or off with an optional dark band.
 - **Fixed:** scenery that flashed or went missing for a frame while riding (ground and water streaming in late), and Hydrus'
   electric sparks showing through the lake's walls.
+
+### Adding a language by hand
+
+Download `lang-<code>.bin` from the assets below (`lang-md5.txt` has their MD5s): `pt-BR` Português (Brasil), `es`
+Español, `fr` Français, `de` Deutsch, `it` Italiano, `ru` Русский, `tr` Türkçe, `id` Bahasa Indonesia, `vi` Tiếng Việt,
+`zh-Hans` 中文(简体), `ja` 日本語, `ko` 한국어, `hi` हिन्दी, `bn` বাংলা, `ar` العربية, `ur` اردو. Copy it with VitaShell (FTP: press
+SELECT in VitaShell and open the address it shows on your PC; or USB) to `ux0:data/celosia/lang/` (make the `lang` folder if
+it is not there), named `<code>.bin` (`pt-BR.bin`) or as downloaded. Start the game and pick it in Options > Game > Language.
+A pack belongs to this version (0.4.0): after an update, get that version's packs.
 
 ### Known issues
 
