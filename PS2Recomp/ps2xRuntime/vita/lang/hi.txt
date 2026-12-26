@@ -723,3 +723,19 @@ page: Later = बाद में
 page: Some options apply when the game restarts = कुछ विकल्प गेम पुनः आरंभ होने पर लागू होते हैं
 page: Restart the game to apply = लागू करने के लिए गेम पुनः आरंभ करें
 # ---- end of the options pages, round M3 ----
+
+# ---- Round L2: the language packs' download prompts (page: @dl:<English> = <text>; docs/l2.md). Shown while this
+# language's pack is not installed: they ship in the VPK as lang/offer/<code>.bin. Keep them short (one line). ----
+page: @dl:A translation in your language is available. = आपकी भाषा में अनुवाद उपलब्ध है।
+page: @dl:X: download = {x} डाउनलोड करें
+page: @dl:O: not now = {cir} अभी नहीं
+page: @dl:Downloading = डाउनलोड हो रहा है
+page: @dl:Installed = इंस्टॉल हो गया
+page: @dl:The download failed. = डाउनलोड विफल रहा।
+page: @dl:No Wi-Fi or no internet. = वाई-फ़ाई या इंटरनेट नहीं है।
+page: @dl:No pack for it in this release. = इस रिलीज़ में इसका पैक नहीं है।
+page: @dl:Or copy it by hand: = या इसे खुद कॉपी करें:
+page: @dl:X: continue = {x} जारी रखें
+page: @dl:Not installed. X: download = इंस्टॉल नहीं है। {x} डाउनलोड करें
+page: @dl:Not installed. = इंस्टॉल नहीं है।
+# ---- end of the download prompts, round L2 ----

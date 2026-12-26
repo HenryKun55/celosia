@@ -51,4 +51,33 @@ namespace game_text
     // +1 at each change of what apply() draws (the language setting, the subtitle options), read once a frame: the text
     // textures already unpacked are unpacked again then (sotc_native.cpp), so the whole game changes language at once.
     int textGeneration();
+
+    // Round L2 (docs/l2.md): the VPK carries English only (lang/en.bin); every other language is a pack, a release asset
+    // lang-<code>.bin, in ux0:data/celosia/lang/ (downloaded from the Language row or the first start's offer, or copied by
+    // hand as <code>.bin or lang-<code>.bin). A chosen language without its pack shows English meanwhile. The prompts are
+    // in that language's own words from lang/offer/<code>.bin (in the VPK), else English. SOTC_L2=0: as before L2 (only
+    // the packs found are listed, nothing offered or downloaded).
+    struct PackView
+    {
+        std::string code;     // the language ("" or "en": English, nothing to download)
+        std::string english;  // its English name
+        bool missing = false; // its pack is not there: English is shown
+        int state = 0;        // its download: 0 none, 1 running, 2 landed (in use now), 3 failed
+        int percent = 0;
+        bool noNetwork = false, notInRelease = false; // why it failed: no Wi-Fi / internet; the release has no such pack
+        std::string error;      // the failure, an English sentence (vita_update.c)
+        long long bytes = 0;    // the pack's size (lang/offer), 0 unknown
+        bool canDownload = false; // this build downloads (the Vita)
+    };
+    // The chosen language's pack (which empty) or that language's.
+    PackView pack(const std::string &which = std::string());
+    // Starts the download of the chosen language's pack (or that language's): false when there is none to fetch or one
+    // is under way. It lands in ux0:data/celosia/lang/<code>.bin; textGeneration() takes it in.
+    bool downloadPack(const std::string &which = std::string());
+    // The first start's offer (boot_splash.cpp): the language setting (as settings.cfg says, migrated) is Automatic, the
+    // Vita's language has a translation, its pack is missing and it was not offered before. code: that language.
+    bool bootOffer(int languageSetting, std::string &code);
+    void bootOfferDone(const std::string &code, const char *answer); // offered: not again (ux0:data/celosia/lang_offered.txt)
+    // A prompt's picture ("@dl:<English>", RGBA8 white letters) in lang/offer/<code>.bin's words (bootOffer's), else English.
+    bool offerPicture(const std::string &code, const std::string &key, int &width, int &height, std::vector<uint8_t> &rgba);
 }

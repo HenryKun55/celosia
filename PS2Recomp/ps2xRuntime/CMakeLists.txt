@@ -879,9 +879,14 @@ if(PS2X_IS_VITA)
         # into the build dir); a language whose .txt did not change keeps its .bin. Elsewhere: prebuilt ones in vita/lang/.
         set(PS2X_L1_OUT "${CMAKE_CURRENT_BINARY_DIR}/lang")
         set(PS2X_L1_TOOL "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/l1_build_langs.sh")
+        # Round L2 (docs/l2.md): PS2X_L2_SPLIT ON (the default): the VPK carries lang/en.bin and lang/offer/<code>.bin (each
+        # language's own words for the download prompts, small); the other languages' packs go to <build>/lang-assets/ as
+        # lang-<code>.bin with lang-md5.txt, the release's assets (downloaded by the game into ux0:data/celosia/lang/).
+        # OFF: every pack in the VPK's lang/ as before L2.
+        option(PS2X_L2_SPLIT "Vita: only English in the VPK, the other languages as release assets (round L2)" ON)
         if(CMAKE_HOST_APPLE AND EXISTS "${PS2X_L1_TOOL}")
             execute_process(COMMAND ${CMAKE_COMMAND} -E env "OUT=${PS2X_L1_OUT}" "FONTS=${CMAKE_CURRENT_BINARY_DIR}/lang-fonts"
-                                    "BIN=${CMAKE_CURRENT_BINARY_DIR}/l1_render" bash "${PS2X_L1_TOOL}"
+                                    "BIN=${CMAKE_CURRENT_BINARY_DIR}/l1_render" "L2_VERSION=${PS2X_PORT_VERSION}" bash "${PS2X_L1_TOOL}"
                             RESULT_VARIABLE PS2X_L1_RC OUTPUT_VARIABLE PS2X_L1_LOG ERROR_VARIABLE PS2X_L1_LOG)
             if(NOT PS2X_L1_RC EQUAL 0)
                 message(WARNING "VPK: the game text's languages could not be built (${PS2X_L1_RC}): ${PS2X_L1_LOG}")
@@ -892,10 +897,26 @@ if(PS2X_IS_VITA)
         endif()
         list(LENGTH PS2X_L1_LANGS PS2X_L1_COUNT)
         message(STATUS "VPK: ${PS2X_L1_COUNT} game text languages (round L1)")
+        set(PS2X_L2_ASSETS "${CMAKE_CURRENT_BINARY_DIR}/lang-assets")
+        file(REMOVE_RECURSE "${PS2X_L2_ASSETS}")
+        set(PS2X_L2_MD5 "")
         foreach(PS2X_L1_FILE IN LISTS PS2X_L1_LANGS)
             get_filename_component(PS2X_L1_NAME "${PS2X_L1_FILE}" NAME)
-            list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_L1_FILE}" "lang/${PS2X_L1_NAME}")
+            if(PS2X_L2_SPLIT AND NOT PS2X_L1_NAME STREQUAL "en.bin")
+                configure_file("${PS2X_L1_FILE}" "${PS2X_L2_ASSETS}/lang-${PS2X_L1_NAME}" COPYONLY)
+                file(MD5 "${PS2X_L1_FILE}" PS2X_L2_SUM)
+                string(APPEND PS2X_L2_MD5 "${PS2X_L2_SUM}  lang-${PS2X_L1_NAME}\n")
+                if(EXISTS "${PS2X_L1_OUT}/offer/${PS2X_L1_NAME}")
+                    list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_L1_OUT}/offer/${PS2X_L1_NAME}" "lang/offer/${PS2X_L1_NAME}")
+                endif()
+            else()
+                list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_L1_FILE}" "lang/${PS2X_L1_NAME}")
+            endif()
         endforeach()
+        if(PS2X_L2_SPLIT AND PS2X_L1_LANGS)
+            file(WRITE "${PS2X_L2_ASSETS}/lang-md5.txt" "${PS2X_L2_MD5}")
+            message(STATUS "VPK: English only; the other languages' packs in ${PS2X_L2_ASSETS} (round L2, the release's assets)")
+        endif()
         if(PS2X_L1_LANGS)
             list(APPEND PS2X_VITA_VPK_FILES FILE "${PS2X_UP1}/lang/regions.txt" lang/regions.txt FILE "${PS2X_UP1}/lang/OFL.txt" lang/OFL.txt)
         endif()

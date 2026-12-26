@@ -723,3 +723,19 @@ page: Later = あとで
 page: Some options apply when the game restarts = 一部の設定はゲームの再起動後に反映されます
 page: Restart the game to apply = 再起動すると反映されます
 # ---- end of the options pages, round M3 ----
+
+# ---- Round L2: the language packs' download prompts (page: @dl:<English> = <text>; docs/l2.md). Shown while this
+# language's pack is not installed: they ship in the VPK as lang/offer/<code>.bin. Keep them short (one line). ----
+page: @dl:A translation in your language is available. = お使いの言語の翻訳があります。
+page: @dl:X: download = {x} ダウンロード
+page: @dl:O: not now = {cir} 今はしない
+page: @dl:Downloading = ダウンロード中
+page: @dl:Installed = インストール済み
+page: @dl:The download failed. = ダウンロードに失敗しました。
+page: @dl:No Wi-Fi or no internet. = Wi-Fi またはインターネットに接続されていません。
+page: @dl:No pack for it in this release. = このリリースにはその言語パックがありません。
+page: @dl:Or copy it by hand: = または手動でコピー：
+page: @dl:X: continue = {x} 続ける
+page: @dl:Not installed. X: download = 未インストール。{x} ダウンロード
+page: @dl:Not installed. = 未インストール。
+# ---- end of the download prompts, round L2 ----

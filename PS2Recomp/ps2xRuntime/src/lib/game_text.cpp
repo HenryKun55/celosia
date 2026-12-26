@@ -2,6 +2,7 @@
 // docs/l1.md).
 #include "runtime/game_text.h"
 #include "runtime/host_menu.h"
+#include "runtime/lang_pack.h"
 #include "runtime/ps2_diag.h"
 
 #include <zlib.h>
@@ -19,7 +20,9 @@
 
 #if defined(PLATFORM_VITA)
 #include <psp2/apputil.h>
+#include <psp2/io/stat.h>
 #include <psp2/system_param.h>
+#include "../../platform/vita/update/vita_update.h" // round L2: the language packs' download
 #endif
 
 namespace game_text
@@ -34,6 +37,37 @@ namespace game_text
         // The shipped languages, in the options menu's order after Automatic / Português / English (settings keep
         // their index); a user file of another code comes after them.
         const char *kShipped[] = {"es", "fr", "de", "it", "ru", "tr", "id", "vi", "zh-Hans", "ja", "ko", "hi", "bn", "ar", "ur"};
+        // Round L2 (docs/l2.md): the VPK carries lang/en.bin only; the other languages are packs (a release's assets
+        // lang-<code>.bin) in ux0:data/celosia/lang/. Their names are known without the pack (the Language row lists every
+        // language whether its pack is there or not, so a setting keeps its index), and lang/offer/<code>.bin (in the VPK,
+        // small) has each language's own words for the download prompts.
+        struct Known
+        {
+            const char *code, *name, *english;
+        };
+        const Known kKnown[] = {{"pt-BR", "Portugu\xC3\xAAs (Brasil)", "Portuguese (Brazil)"},
+                                {"es", "Espa\xC3\xB1ol", "Spanish"},
+                                {"fr", "Fran\xC3\xA7" "ais", "French"},
+                                {"de", "Deutsch", "German"},
+                                {"it", "Italiano", "Italian"},
+                                {"ru", "\xD0\xA0\xD1\x83\xD1\x81\xD1\x81\xD0\xBA\xD0\xB8\xD0\xB9", "Russian"},
+                                {"tr", "T\xC3\xBCrk\xC3\xA7" "e", "Turkish"},
+                                {"id", "Bahasa Indonesia", "Indonesian"},
+                                {"vi", "Ti\xE1\xBA\xBFng Vi\xE1\xBB\x87t", "Vietnamese"},
+                                {"zh-Hans", "\xE4\xB8\xAD\xE6\x96\x87(\xE7\xAE\x80\xE4\xBD\x93)", "Chinese (Simplified)"},
+                                {"ja", "\xE6\x97\xA5\xE6\x9C\xAC\xE8\xAA\x9E", "Japanese"},
+                                {"ko", "\xED\x95\x9C\xEA\xB5\xAD\xEC\x96\xB4", "Korean"},
+                                {"hi", "\xE0\xA4\xB9\xE0\xA4\xBF\xE0\xA4\xA8\xE0\xA5\x8D\xE0\xA4\xA6\xE0\xA5\x80", "Hindi"},
+                                {"bn", "\xE0\xA6\xAC\xE0\xA6\xBE\xE0\xA6\x82\xE0\xA6\xB2\xE0\xA6\xBE", "Bengali"},
+                                {"ar", "\xD8\xA7\xD9\x84\xD8\xB9\xD8\xB1\xD8\xA8\xD9\x8A\xD8\xA9", "Arabic"},
+                                {"ur", "\xD8\xA7\xD8\xB1\xD8\xAF\xD9\x88", "Urdu"}};
+        const Known *known(const std::string &code)
+        {
+            for (const Known &k : kKnown)
+                if (code == k.code)
+                    return &k;
+            return nullptr;
+        }
 
         struct Region
         {
@@ -80,6 +114,26 @@ namespace game_text
             static const bool o = [] { const char *e = std::getenv("SOTC_L1"); return e && e[0] == '0'; }(); // (every build: the kill switch)
             return o;
         }
+        // Round L2: SOTC_L2=0 (every build): the packs as before L2 (the list only what is found, no prompts, no download).
+        bool l2()
+        {
+            static const bool on = [] { const char *e = std::getenv("SOTC_L2"); return !(e && e[0] == '0'); }();
+            return on;
+        }
+        std::string g_missing;  // round L2: the chosen language's code when its pack is not there (English is shown)
+        Language g_offer;       // its lang/offer/<code>.bin (the prompts in that language), when g_missing
+        std::unordered_map<std::string, bool> g_installed; // a pack's header read (cleared when a download lands)
+        Language g_bootOffer;   // the first start's offer: lang/offer/<the system language>.bin
+        // the download (vita_update.c does it on its own thread): its language, 0 none / 1 running / 2 landed / 3 failed
+        std::string g_dlCode, g_dlError;
+        int g_dlState = 0, g_dlPercent = 0;
+        bool g_dlNoNetwork = false, g_dlNotInRelease = false;
+#if defined(PLATFORM_VITA)
+        const char *kOfferedPath = "ux0:data/celosia/lang_offered.txt";
+#else
+        const char *kOfferedPath = "lang_offered.txt";
+#endif
+        void poll(); // (below choose(): under g_lock)
 
         bool readFile(const std::string &path, std::vector<uint8_t> &out)
         {
@@ -101,7 +155,8 @@ namespace game_text
         // The user's copy first, then the VPK's.
         bool readLangFile(const std::string &name, std::vector<uint8_t> &out)
         {
-            return readFile(kUserDir + name, out) || readFile(kAppDir + name, out);
+            // (round L2: a pack copied by hand may keep the release's asset name, lang-<code>.bin)
+            return readFile(kUserDir + name, out) || (l2() && readFile(kUserDir + ("lang-" + name), out)) || readFile(kAppDir + name, out);
         }
 
         void readRegions()
@@ -192,11 +247,11 @@ namespace game_text
         // lang/<code>.bin (tools/l1_render.swift writes it): "CLT1", u32 version, code, name, english, u32 count, then per
         // piece: id, u8 format, u8 0, i16 x, i16 y, u16 w, u16 h, u32 bytes, raw deflate of the pixels; version 2: then
         // u32 count, the options menu's strings (English, translation). Pieces "hm:<text>" / "hmw:<text>" are a menu text's
-        // picture (one line / wrapped), for the texts the menu's Latin-1 font cannot draw.
-        bool readLanguage(const std::string &code, Language &out, bool headerOnly)
+        // picture (one line / wrapped), for the texts the menu's Latin-1 font cannot draw. Round L2 (version 3): formats 4 / 5
+        // (runtime/lang_pack.h) and references (the u8 after the format 1: the body a u32, an earlier piece's index).
+        bool readLanguageData(std::vector<uint8_t> d, Language &out, bool headerOnly)
         {
-            std::vector<uint8_t> d;
-            if (!readLangFile(code + ".bin", d) || d.size() < 8 || std::memcmp(d.data(), "CLT1", 4) != 0)
+            if (d.size() < 8 || std::memcmp(d.data(), "CLT1", 4) != 0)
                 return false;
             Reader r{d, 8};
             out.code = r.str(), out.name = r.str(), out.english = r.str();
@@ -205,19 +260,35 @@ namespace game_text
             if (headerOnly)
                 return true;
             const uint32_t count = r.get<uint32_t>();
+            std::vector<const Piece *> order; // (round L2: references name an earlier piece by its index)
+            order.reserve(count);
             for (uint32_t i = 0; i < count && !r.bad; ++i)
             {
                 const std::string id = r.str();
                 Piece p;
                 p.format = r.get<uint8_t>();
-                r.get<uint8_t>();
+                const uint8_t flags = r.get<uint8_t>();
                 p.x = r.get<int16_t>(), p.y = r.get<int16_t>(), p.w = r.get<uint16_t>(), p.h = r.get<uint16_t>();
                 p.bytes = r.get<uint32_t>();
                 p.at = r.o;
                 if (r.bad || r.o + p.bytes > d.size())
                     return false;
                 r.o += p.bytes;
-                out.pieces[id] = p;
+                if (flags & 1)
+                {
+                    // round L2: the same pixels as piece #index (its format, size and packed bytes; this one's place)
+                    uint32_t index = 0;
+                    if (p.bytes != 4)
+                        return false;
+                    std::memcpy(&index, d.data() + p.at, 4);
+                    if (index >= order.size())
+                        return false;
+                    const Piece &src = *order[index];
+                    p.format = src.format, p.w = src.w, p.h = src.h, p.at = src.at, p.bytes = src.bytes;
+                }
+                Piece &kept = out.pieces[id];
+                kept = p;
+                order.push_back(&kept); // (unordered_map: references to elements stay valid as it grows)
             }
             uint32_t version = 0;
             std::memcpy(&version, d.data() + 4, 4);
@@ -233,6 +304,32 @@ namespace game_text
             out.packed = std::move(d);
             return !r.bad;
         }
+        bool readLanguage(const std::string &code, Language &out, bool headerOnly)
+        {
+            std::vector<uint8_t> d;
+            return readLangFile(code + ".bin", d) && readLanguageData(std::move(d), out, headerOnly);
+        }
+
+        // Round L2: a language's pack is there (its first bytes read; ux0:data/celosia/lang/ <code>.bin or lang-<code>.bin,
+        // or the VPK's app0:lang/), remembered until a download lands.
+        bool packThere(const std::string &code)
+        {
+            const auto found = g_installed.find(code);
+            if (found != g_installed.end())
+                return found->second;
+            bool there = false;
+            for (const std::string &path : {kUserDir + code + ".bin", kUserDir + ("lang-" + code + ".bin"), kAppDir + code + ".bin"})
+                if (FILE *f = std::fopen(path.c_str(), "rb"))
+                {
+                    char magic[4] = {};
+                    there = std::fread(magic, 1, 4, f) == 4 && !std::memcmp(magic, "CLT1", 4);
+                    std::fclose(f);
+                    if (there)
+                        break;
+                }
+            g_installed[code] = there;
+            return there;
+        }
 
         void list()
         {
@@ -241,8 +338,14 @@ namespace game_text
             g_listed = true;
             Language l;
             for (const char *code : kShipped)
-                if (readLanguage(code, l, true))
+            {
+                // (round L2: every known language, its pack there or not: a setting keeps its index)
+                const Known *k = l2() ? known(code) : nullptr;
+                if (k)
+                    g_list.push_back({k->code, k->name, k->english});
+                else if (readLanguage(code, l, true))
                     g_list.push_back({l.code, l.name, l.english});
+            }
             if (DIR *dir = opendir(kUserDir))
             {
                 std::vector<Entry> extra;
@@ -252,7 +355,11 @@ namespace game_text
                     if (f.size() < 5 || f.compare(f.size() - 4, 4, ".bin") != 0)
                         continue;
                     f.resize(f.size() - 4);
-                    if (f == "pt-BR" || f == "en" || std::any_of(g_list.begin(), g_list.end(), [&](const Entry &x) { return x.code == f; }))
+                    if (l2() && f.compare(0, 5, "lang-") == 0)
+                        f.erase(0, 5);
+                    if (f.empty() || f == "pt-BR" || f == "en" ||
+                        std::any_of(g_list.begin(), g_list.end(), [&](const Entry &x) { return x.code == f; }) ||
+                        std::any_of(extra.begin(), extra.end(), [&](const Entry &x) { return x.code == f; }))
                         continue;
                     if (readLanguage(f, l, true))
                         extra.push_back({f, l.name, l.english});
@@ -306,17 +413,72 @@ namespace game_text
             if (setting >= 3 && static_cast<size_t>(setting - 3) < g_list.size())
                 code = g_list[static_cast<size_t>(setting - 3)].code;
             g_language = Language();
+            g_missing.clear();
+            g_offer = Language();
             if (code.empty() || code == "en")
                 return;
             if (!readLanguage(code, g_language, false))
             {
-                std::fprintf(stderr, "[l1] lang/%s.bin missing or damaged: the game's text stays English\n", code.c_str());
                 g_language = Language();
+                if (l2() && known(code))
+                {
+                    // Round L2: no pack yet: English meanwhile; the Language row (and the first start) offer the download,
+                    // in that language's own words (lang/offer/<code>.bin).
+                    g_missing = code;
+                    g_installed[code] = false;
+                    std::vector<uint8_t> words;
+                    if (!readFile(std::string(kAppDir) + "offer/" + code + ".bin", words) || !readLanguageData(std::move(words), g_offer, false))
+                        g_offer = Language();
+                    std::fprintf(stderr, "[l2] no pack for %s: the game's text stays English until it is downloaded or copied to %s "
+                                         "(its own words for the prompts: %s)\n",
+                                 code.c_str(), kUserDir, g_offer.code.empty() ? "none" : "lang/offer");
+                    return;
+                }
+                std::fprintf(stderr, "[l1] lang/%s.bin missing or damaged: the game's text stays English\n", code.c_str());
                 return;
+            }
+            g_installed[code] = true;
+            if (l2())
+            {
+                const auto v = g_language.menu.find("@version");
+                std::fprintf(stderr, "[l2] pack %s made for %s\n", code.c_str(), v == g_language.menu.end() ? "a version before L2" : v->second.c_str());
             }
             readRegions();
             std::fprintf(stderr, "[l1] game text: %s (%s), %u pieces\n", g_language.english.c_str(), g_language.code.c_str(),
                          static_cast<unsigned>(g_language.pieces.size()));
+        }
+
+        // Round L2: the download's state (under g_lock). A pack that landed: the packs are looked for again and the chosen
+        // language loaded again (choose()), so the game, the pause map and the pages change at once.
+        void poll()
+        {
+#if defined(PLATFORM_VITA)
+            if (g_dlCode.empty() || g_dlState == 2 || g_dlState == 3)
+                return;
+            long long done = 0, total = 0;
+            switch (VitaUpdate_LangState())
+            {
+            case VL_RUNNING:
+                VitaUpdate_LangProgress(&done, &total);
+                g_dlPercent = total > 0 ? static_cast<int>(std::min<long long>(100, done * 100 / total)) : 0;
+                break;
+            case VL_DONE:
+                g_dlState = 2, g_dlPercent = 100;
+                g_installed.clear();
+                g_loadedSetting = -1;
+                std::fprintf(stderr, "[l2] the %s pack landed in %s: in use from now on if it is the chosen language\n", g_dlCode.c_str(), kUserDir);
+                break;
+            case VL_ERROR:
+                g_dlState = 3;
+                g_dlError = VitaUpdate_LangError();
+                g_dlNoNetwork = VitaUpdate_LangErrorKind() == 1;
+                g_dlNotInRelease = VitaUpdate_LangErrorKind() == 2;
+                std::fprintf(stderr, "[l2] the %s pack's download failed: %s\n", g_dlCode.c_str(), g_dlError.c_str());
+                break;
+            default:
+                break;
+            }
+#endif
         }
 
         uint64_t fnvWords(const uint8_t *p, size_t bytes)
@@ -332,20 +494,10 @@ namespace game_text
         }
     }
 
+    // A piece's pixels in its plain format (lang_pack::plainFormat: round L2's 4 / 5 come out as 3 / 2).
     bool inflatePiece(const Language &l, const Piece &p, std::vector<uint8_t> &pixels)
     {
-        const size_t n = static_cast<size_t>(p.w) * p.h * (p.format == 2 ? 4u : 1u);
-        pixels.resize(n);
-        z_stream z{};
-        if (!n || inflateInit2(&z, -15) != Z_OK)
-            return false;
-        z.next_in = const_cast<Bytef *>(l.packed.data() + p.at);
-        z.avail_in = static_cast<uInt>(p.bytes);
-        z.next_out = pixels.data();
-        z.avail_out = static_cast<uInt>(n);
-        const int rc = inflate(&z, Z_FINISH);
-        inflateEnd(&z);
-        return rc == Z_STREAM_END;
+        return lang_pack::decode(p.format, p.w, p.h, l.packed.data() + p.at, p.bytes, pixels);
     }
 
     const char *menuText(const char *en)
@@ -411,7 +563,7 @@ namespace game_text
             if (!inflatePiece(l, p, pixels))
                 return false;
             width = p.w, height = p.h;
-            if (p.format == 2)
+            if (lang_pack::plainFormat(p.format) == 2)
             {
                 rgba = std::move(pixels);
                 return true;
@@ -420,7 +572,7 @@ namespace game_text
             for (size_t i = 0; i < pixels.size(); ++i)
             {
                 rgba[i * 4u] = rgba[i * 4u + 1] = rgba[i * 4u + 2] = 255;
-                rgba[i * 4u + 3] = p.format == 3 ? pixels[i] : static_cast<uint8_t>((pixels[i] & 15u) * 17u);
+                rgba[i * 4u + 3] = lang_pack::plainFormat(p.format) == 3 ? pixels[i] : static_cast<uint8_t>((pixels[i] & 15u) * 17u);
             }
             return true;
         }
@@ -436,6 +588,10 @@ namespace game_text
             const auto it = g_language.pieces.find(id);
             if (it != g_language.pieces.end())
                 return toRgba(g_language, it->second, width, height, rgba);
+            // round L2: the chosen language has no pack yet: its own words for the download prompts
+            const auto offer = g_offer.pieces.find(id);
+            if (offer != g_offer.pieces.end())
+                return toRgba(g_offer, offer->second, width, height, rgba);
         }
         const Language &en = english();
         const auto it = en.pieces.find(id);
@@ -551,19 +707,11 @@ namespace game_text
             const bool menu = !r.cap && !r.box; // (a menu atlas's word)
             if (!p.w || !p.h)
                 return; // "-": the piece left empty
-            const size_t n = static_cast<size_t>(p.w) * p.h * (p.format == 2 ? 4u : 1u);
-            pixels.resize(n);
-            z_stream z{};
-            if (inflateInit2(&z, -15) != Z_OK)
+            if (!inflatePiece(g_language, p, pixels))
                 return;
-            z.next_in = const_cast<Bytef *>(g_language.packed.data() + p.at);
-            z.avail_in = static_cast<uInt>(p.bytes);
-            z.next_out = pixels.data();
-            z.avail_out = static_cast<uInt>(n);
-            const int rc = inflate(&z, Z_FINISH);
-            inflateEnd(&z);
-            if (rc != Z_STREAM_END)
-                return;
+            const int format = lang_pack::plainFormat(p.format);
+            if (format != 1 && format != 2)
+                return; // (a game text piece is grey/alpha or RGBA)
             for (int yy = 0; yy < p.h; ++yy)
             {
                 const int Y = r.y + p.y + yy;
@@ -575,7 +723,7 @@ namespace game_text
                     if (X < 0 || X >= W)
                         continue;
                     uint32_t c[3], a;
-                    if (p.format == 2)
+                    if (format == 2)
                     {
                         const uint8_t *s = &pixels[(static_cast<size_t>(yy) * p.w + xx) * 4u];
                         c[0] = s[0], c[1] = s[1], c[2] = s[2], a = s[3];
@@ -666,6 +814,7 @@ namespace game_text
         if (off())
             return 0;
         std::lock_guard<std::mutex> lock(g_lock);
+        poll(); // (round L2: a pack just downloaded is taken in here, so the game changes language at once)
         choose();
         static bool subsOff = false, subsBack = false;
         const bool o = !hostmenu::settings().subtitles.load(std::memory_order_relaxed);
@@ -676,5 +825,130 @@ namespace game_text
             ++g_generation;
         }
         return g_generation;
+    }
+
+    // ---- Round L2 (docs/l2.md): the language packs -------------------------------------------------------------------------
+    PackView pack(const std::string &which)
+    {
+        PackView v;
+        if (off() || !l2())
+            return v;
+        std::lock_guard<std::mutex> lock(g_lock);
+        poll();
+        if (which.empty())
+        {
+            choose();
+            v.code = g_missing.empty() ? g_language.code : g_missing;
+            v.missing = !g_missing.empty();
+        }
+        else
+        {
+            v.code = which;
+            v.missing = which != "en" && !packThere(which);
+        }
+        if (const Known *k = known(v.code))
+            v.english = k->english;
+        const Language *words = !g_offer.code.empty() && g_offer.code == v.code ? &g_offer : g_bootOffer.code == v.code ? &g_bootOffer : nullptr;
+        if (words)
+        {
+            const auto b = words->menu.find("@packbytes");
+            if (b != words->menu.end())
+                v.bytes = std::atoll(b->second.c_str());
+        }
+#if defined(PLATFORM_VITA)
+        v.canDownload = true;
+#endif
+        if (!v.code.empty() && v.code == g_dlCode)
+        {
+            v.state = g_dlState, v.percent = g_dlPercent, v.noNetwork = g_dlNoNetwork, v.error = g_dlError;
+            v.notInRelease = g_dlNotInRelease;
+        }
+        return v;
+    }
+
+    bool downloadPack(const std::string &which)
+    {
+        if (off() || !l2())
+            return false;
+        std::lock_guard<std::mutex> lock(g_lock);
+        poll();
+        std::string code = which;
+        if (code.empty())
+        {
+            choose();
+            code = g_missing;
+        }
+        if (code.empty() || !known(code) || g_dlState == 1)
+            return false;
+#if defined(PLATFORM_VITA)
+        if (!VitaUpdate_LangDownload(code.c_str()))
+            return false;
+        g_dlCode = code;
+        g_dlState = 1, g_dlPercent = 0, g_dlNoNetwork = false, g_dlNotInRelease = false;
+        g_dlError.clear();
+        std::fprintf(stderr, "[l2] downloading the %s pack (lang-%s.bin of release v%s)\n", code.c_str(), code.c_str(), VitaUpdate_ThisVersion());
+        return true;
+#else
+        return false; // (the Mac build has no downloader: the pack is copied by hand)
+#endif
+    }
+
+    bool bootOffer(int languageSetting, std::string &code)
+    {
+        if (off() || !l2() || languageSetting != 0)
+            return false;
+        std::lock_guard<std::mutex> lock(g_lock);
+        code = systemCode();
+        if (code == "en" || !known(code) || packThere(code))
+            return false;
+        // offered once per language (a later "not now" is the player's answer)
+        if (FILE *f = std::fopen(kOfferedPath, "r"))
+        {
+            char line[32];
+            bool seen = false;
+            while (!seen && std::fgets(line, sizeof(line), f))
+            {
+                line[std::strcspn(line, "\r\n")] = 0;
+                seen = code == line;
+            }
+            std::fclose(f);
+            if (seen)
+                return false;
+        }
+        std::vector<uint8_t> words;
+        g_bootOffer = Language();
+        if (!readFile(std::string(kAppDir) + "offer/" + code + ".bin", words) || !readLanguageData(std::move(words), g_bootOffer, false))
+        {
+            g_bootOffer = Language();
+            std::fprintf(stderr, "[l2] the system language is %s, no pack and no lang/offer/%s.bin: no offer\n", code.c_str(), code.c_str());
+            return false;
+        }
+        return true;
+    }
+
+    void bootOfferDone(const std::string &code, const char *answer)
+    {
+        std::lock_guard<std::mutex> lock(g_lock);
+        if (FILE *f = std::fopen(kOfferedPath, "a"))
+        {
+            std::fprintf(f, "%s\n", code.c_str());
+            std::fclose(f);
+        }
+        std::fprintf(stderr, "[l2] the first start's offer of the %s pack: %s\n", code.c_str(), answer);
+    }
+
+    bool offerPicture(const std::string &code, const std::string &key, int &width, int &height, std::vector<uint8_t> &rgba)
+    {
+        std::lock_guard<std::mutex> lock(g_lock);
+        const std::string id = "pg:" + key;
+        if (g_bootOffer.code == code)
+        {
+            const auto it = g_bootOffer.pieces.find(id);
+            if (it != g_bootOffer.pieces.end())
+                return toRgba(g_bootOffer, it->second, width, height, rgba);
+        }
+        const Language &en = english();
+        const auto it = en.pieces.find(id);
+        return it != en.pieces.end() && toRgba(en, it->second, width, height, rgba);
     }
 }

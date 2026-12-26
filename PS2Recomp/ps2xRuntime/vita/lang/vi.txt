@@ -720,3 +720,19 @@ page: Later = Để sau
 page: Some options apply when the game restarts = Một số tùy chọn áp dụng khi khởi động lại trò chơi
 page: Restart the game to apply = Khởi động lại trò chơi để áp dụng
 # ---- end of the options pages, round M3 ----
+
+# ---- Round L2: the language packs' download prompts (page: @dl:<English> = <text>; docs/l2.md). Shown while this
+# language's pack is not installed: they ship in the VPK as lang/offer/<code>.bin. Keep them short (one line). ----
+page: @dl:A translation in your language is available. = Đã có bản dịch bằng ngôn ngữ của bạn.
+page: @dl:X: download = {x} Tải về
+page: @dl:O: not now = {cir} Để sau
+page: @dl:Downloading = Đang tải về
+page: @dl:Installed = Đã cài đặt
+page: @dl:The download failed. = Tải về thất bại.
+page: @dl:No Wi-Fi or no internet. = Không có Wi-Fi hoặc Internet.
+page: @dl:No pack for it in this release. = Bản phát hành này không có gói cho nó.
+page: @dl:Or copy it by hand: = Hoặc tự sao chép:
+page: @dl:X: continue = {x} Tiếp tục
+page: @dl:Not installed. X: download = Chưa cài đặt. {x} Tải về
+page: @dl:Not installed. = Chưa cài đặt.
+# ---- end of the download prompts, round L2 ----

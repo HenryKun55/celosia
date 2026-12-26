@@ -719,3 +719,19 @@ page: Later = Sonra
 page: Some options apply when the game restarts = Bazı seçenekler oyun yeniden başlayınca uygulanır
 page: Restart the game to apply = Uygulamak için oyunu yeniden başlatın
 # ---- end of the options pages, round M3 ----
+
+# ---- Round L2: the language packs' download prompts (page: @dl:<English> = <text>; docs/l2.md). Shown while this
+# language's pack is not installed: they ship in the VPK as lang/offer/<code>.bin. Keep them short (one line). ----
+page: @dl:A translation in your language is available. = Dilinizde bir çeviri mevcut.
+page: @dl:X: download = {x} İndir
+page: @dl:O: not now = {cir} Şimdi değil
+page: @dl:Downloading = İndiriliyor
+page: @dl:Installed = Yüklendi
+page: @dl:The download failed. = İndirme başarısız oldu.
+page: @dl:No Wi-Fi or no internet. = Wi-Fi ya da internet yok.
+page: @dl:No pack for it in this release. = Bu sürümde bunun için paket yok.
+page: @dl:Or copy it by hand: = Ya da elle kopyalayın:
+page: @dl:X: continue = {x} Devam
+page: @dl:Not installed. X: download = Yüklü değil. {x} İndir
+page: @dl:Not installed. = Yüklü değil.
+# ---- end of the download prompts, round L2 ----

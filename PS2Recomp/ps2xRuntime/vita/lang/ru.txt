@@ -723,3 +723,19 @@ page: Later = Позже
 page: Some options apply when the game restarts = Некоторые настройки применятся после перезапуска игры
 page: Restart the game to apply = Перезапустите игру, чтобы применить
 # ---- end of the options pages, round M3 ----
+
+# ---- Round L2: the language packs' download prompts (page: @dl:<English> = <text>; docs/l2.md). Shown while this
+# language's pack is not installed: they ship in the VPK as lang/offer/<code>.bin. Keep them short (one line). ----
+page: @dl:A translation in your language is available. = Доступен перевод на ваш язык.
+page: @dl:X: download = {x} Скачать
+page: @dl:O: not now = {cir} Не сейчас
+page: @dl:Downloading = Загрузка
+page: @dl:Installed = Установлено
+page: @dl:The download failed. = Не удалось скачать.
+page: @dl:No Wi-Fi or no internet. = Нет Wi-Fi или интернета.
+page: @dl:No pack for it in this release. = В этой версии нет такого пакета.
+page: @dl:Or copy it by hand: = Или скопируйте вручную:
+page: @dl:X: continue = {x} Продолжить
+page: @dl:Not installed. X: download = Не установлено. {x} Скачать
+page: @dl:Not installed. = Не установлено.
+# ---- end of the download prompts, round L2 ----

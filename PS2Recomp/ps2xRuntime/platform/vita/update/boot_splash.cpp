@@ -5,6 +5,7 @@
 #include "../../../include/runtime/port_version.h"
 #include "../../../include/runtime/ps2_diag.h"
 #include "../../../include/runtime/options_pages.h"
+#include "../../../include/runtime/game_text.h"
 
 #include <png.h>
 #include <vitaGL.h>
@@ -22,10 +23,12 @@
 #include <cstdlib>
 #include <cstring>
 #include <mutex>
+#include <unordered_map>
 #include <string>
 #include <vector>
 
 std::recursive_mutex &ps2xVitaGlMutex();                                                                                    // raylib_vita.cpp
+uint16_t ps2ScriptButtons(); // ps2_pad.cpp (round M1): PS2X_INPUT_SCRIPT's held buttons, PS2 masks (round L2: the offer's answer)
 extern "C" void vglCeloMemStats(size_t *used, size_t *spillBytes, size_t *spillCount, size_t *spillTotal, size_t *spillPeak); // celosia.patch (round 34)
 
 // Round AS1 (docs/decomp_as1.md): the boot splash, animated, and the update notes on a screen of their own.
@@ -160,6 +163,7 @@ namespace
         kFadeOut,
         kWaitNotes, // black until the notes are made (the loader is late)
         kNotes,
+        kOffer, // round L2: the first start's offer of the Vita's language's pack
         kOver,
     };
     // Under the GL lock (draw() runs between BeginDrawing and EndDrawing).
@@ -458,6 +462,244 @@ namespace
         return true;
     }
 
+    // ---- Round L2 (docs/l2.md): the first start's offer of the Vita's language's pack -------------------------------------
+    // The VPK carries English only. When the language setting is Automatic, the Vita's language has a translation and its pack
+    // is not in ux0:data/celosia/lang/, the splash asks once (after the notes): X downloads it from this version's release,
+    // O is "not now" (English stays; the Language row still offers it). The words are that language's own (lang/offer/<code>.bin
+    // pictures, game_text::offerPicture) with an English line under them in the boot font (Latin-1). The game runs behind,
+    // its controls held; the pack, once it lands, is taken in by the game at once (game_text::textGeneration).
+    void setPhase(int phase, const char *why);
+    void drawPoster(float sx, float sy, float zoom, unsigned char shade);
+    float part(uint64_t from, uint64_t length);
+    float ease(float t);
+    unsigned char byte(float v);
+
+    bool g_offerWanted = false; // (the loader, before g_notes is done)
+    std::string g_offerCode;    // (the same)
+    Font g_offerFont;           // the boot font, for the English lines
+    std::unordered_map<std::string, Picture> g_offerPics; // the prompts' pictures (the loader's pixels, uploaded when drawn)
+    Picture g_offerText;        // the English lines, redrawn when they change
+    std::string g_offerTextNow;
+    int g_offerState = 0;       // 0 asking, 1 downloading, 2 landed, 3 failed, 4 closing
+    uint64_t g_offerStateUs = 0;
+    bool g_offerArmed = false;
+    constexpr uint64_t kOfferWaitUs = 30000000, kOfferInUs = 300000, kOfferOutUs = 400000, kOfferLandedUs = 1500000;
+    const char *kOfferKeys[] = {"@name", "@dl:A translation in your language is available.", "@dl:X: download", "@dl:O: not now",
+                                "@dl:Downloading", "@dl:Installed", "@dl:The download failed.", "@dl:No Wi-Fi or no internet.",
+                                "@dl:No pack for it in this release.", "@dl:Or copy it by hand:", "@dl:X: continue"};
+
+    // (the loader)
+    bool makeOffer()
+    {
+        int choice = setting("language", 0);
+        if (choice == 1 && setting("settings_version", 0) < 40 && setting("language_chosen", 0) == 0)
+            choice = 0; // (round U1's migration, as portuguese())
+        std::string code;
+        if (!game_text::bootOffer(choice, code) || !g_offerFont.load("app0:font/boot.font"))
+            return false;
+        g_offerCode = code;
+        for (const char *key : kOfferKeys)
+        {
+            int w = 0, h = 0;
+            std::vector<uint8_t> rgba;
+            Picture &p = g_offerPics[key];
+            if (game_text::offerPicture(code, key, w, h, rgba) && w > 0 && h > 0)
+            {
+                p.w = w, p.h = h;
+                p.pixels.resize(static_cast<size_t>(w) * h);
+                std::memcpy(p.pixels.data(), rgba.data(), p.pixels.size() * 4u);
+            }
+        }
+        std::fprintf(stderr, "[l2] the first start: the Vita's language %s has no pack: offering it\n", code.c_str());
+        return true;
+    }
+
+    void overOrOffer(const char *why)
+    {
+        if (g_offerWanted && !g_offerCode.empty())
+        {
+            g_offerState = 0;
+            g_offerStateUs = g_clockUs;
+            g_offerArmed = false;
+            setPhase(kOffer, (std::string(why) + "; the offer of the " + g_offerCode + " pack").c_str());
+        }
+        else
+            setPhase(kOver, (std::string(why) + ": over").c_str());
+    }
+
+    void offerTo(int state, const char *answer)
+    {
+        if (state == 1 || (state == 4 && g_offerState == 0))
+            game_text::bootOfferDone(g_offerCode, answer); // (asked once: the answer is kept)
+        else
+            std::fprintf(stderr, "[l2] the first start's offer: %s\n", answer);
+        g_offerState = state;
+        g_offerStateUs = g_clockUs;
+    }
+
+    // X / O from the pad or the test input script (PS2 masks)
+    uint32_t offerButtons()
+    {
+        SceCtrlData pad{};
+        uint32_t b = 0;
+        if (sceCtrlPeekBufferPositive(0, &pad, 1) >= 0)
+            b = (pad.buttons & SCE_CTRL_CROSS ? 1u : 0u) | (pad.buttons & SCE_CTRL_CIRCLE ? 2u : 0u);
+        const uint16_t s = ps2ScriptButtons();
+        return b | ((s & 0x4000u) ? 1u : 0u) | ((s & 0x2000u) ? 2u : 0u);
+    }
+
+    void stepOffer()
+    {
+        const uint32_t held = offerButtons();
+        if (!held)
+            g_offerArmed = true; // (a button already held when it came does not answer it)
+        const bool ready = part(g_offerStateUs, kOfferInUs) >= 1.0f;
+        const bool x = g_offerArmed && ready && (held & 1u), o = g_offerArmed && ready && (held & 2u);
+        if (x || o)
+            g_offerArmed = false;
+        const uint64_t in = g_clockUs - g_offerStateUs;
+        switch (g_offerState)
+        {
+        case 0:
+            if (x)
+            {
+                if (game_text::downloadPack(g_offerCode))
+                    offerTo(1, "download");
+                else
+                {
+                    game_text::bootOfferDone(g_offerCode, "download refused (one under way)");
+                    g_offerState = 3, g_offerStateUs = g_clockUs;
+                }
+            }
+            else if (o)
+                offerTo(4, "not now");
+            else if (in >= kOfferWaitUs)
+                offerTo(4, "no answer in 30 s: not now");
+            break;
+        case 1:
+        {
+            const game_text::PackView pk = game_text::pack(g_offerCode);
+            if (pk.state == 2)
+                offerTo(2, "the pack landed");
+            else if (pk.state == 3)
+                offerTo(3, ("the download failed: " + pk.error).c_str());
+            else if (o)
+                offerTo(4, "closed while downloading (it goes on)");
+            break;
+        }
+        case 2:
+            if (in >= kOfferLandedUs || x || o)
+                offerTo(4, "closed after the pack landed");
+            break;
+        case 3:
+            if (x || o)
+                offerTo(4, "closed after the failure");
+            break;
+        default:
+            if (in >= kOfferOutUs)
+                setPhase(kOver, "the offer faded out: over");
+            break;
+        }
+    }
+
+    float offerInk(const std::string &key, float size)
+    {
+        const auto it = g_offerPics.find(key);
+        return it == g_offerPics.end() || !it->second.w ? 0.0f : (it->second.w - 14) * size / 34.0f;
+    }
+    // A prompt's picture centred on cx, its letters' top near y (960 x 544 units), at most maxW wide.
+    void offerPic(const std::string &key, float cx, float y, float size, float sx, float sy, unsigned char alpha, float maxW = 900.0f)
+    {
+        const auto it = g_offerPics.find(key);
+        if (it == g_offerPics.end() || !it->second.w)
+            return;
+        Picture &p = it->second;
+        if (!p.texture.id)
+            p.upload();
+        float sc = size / 34.0f;
+        const float ink = (p.w - 14) * sc;
+        if (ink > maxW)
+            sc *= maxW / ink;
+        const float x = cx - (p.w - 14) * sc / 2 - 7 * sc;
+        DrawTexturePro(p.texture, Rectangle{0, 0, static_cast<float>(p.w), static_cast<float>(p.h)},
+                       Rectangle{x * sx, (y - 7 * sc) * sy, p.w * sc * sx, p.h * sc * sy}, Vector2{0, 0}, 0.0f, Color{255, 255, 255, alpha});
+    }
+    // The English lines (the boot font), as a picture remade when they change.
+    void offerEnglish(const std::vector<std::string> &lines, float y, float sx, float sy, unsigned char alpha)
+    {
+        std::string all;
+        for (const std::string &l : lines)
+            all += l + "\n";
+        if (all != g_offerTextNow)
+        {
+            g_offerTextNow = all;
+            g_offerText.unload();
+            const int line = g_offerFont.lineHeight;
+            g_offerText.w = kW;
+            g_offerText.h = std::max(1, line * static_cast<int>(lines.size()));
+            g_offerText.pixels.assign(static_cast<size_t>(g_offerText.w) * g_offerText.h, 0u);
+            for (size_t i = 0; i < lines.size(); ++i)
+            {
+                const std::string l = latin1(lines[i]);
+                text(g_offerText, g_offerFont, (kW - g_offerFont.width(l)) / 2, static_cast<int>(i) * line, l, 0xFFB8B4AEu);
+            }
+            g_offerText.upload();
+        }
+        if (g_offerText.texture.id)
+            DrawTexturePro(g_offerText.texture, Rectangle{0, 0, static_cast<float>(g_offerText.w), static_cast<float>(g_offerText.h)},
+                           Rectangle{0, y * sy, kW * sx, g_offerText.h * sy}, Vector2{0, 0}, 0.0f, Color{255, 255, 255, alpha});
+    }
+
+    void drawOffer(float sx, float sy)
+    {
+        const float shown = g_offerState == 4 ? 1.0f - ease(part(g_offerStateUs, kOfferOutUs))
+                                              : (g_offerState == 0 ? ease(part(g_offerStateUs, kOfferInUs)) : 1.0f);
+        drawPoster(sx, sy, 1.0f, byte(0.25f * shown));
+        const unsigned char a = byte(shown);
+        const game_text::PackView pk = game_text::pack(g_offerCode);
+        const std::string name = pk.english.empty() ? g_offerCode : pk.english;
+        char size[32] = "";
+        if (pk.bytes > 0)
+            std::snprintf(size, sizeof(size), " (%.1f MB)", static_cast<double>(pk.bytes) / (1024.0 * 1024.0));
+        offerPic("@name", 480, 112, 34, sx, sy, a);
+        const int st = g_offerState == 4 ? (pk.state == 1 ? 1 : pk.state == 2 ? 2 : pk.state == 3 ? 3 : 0) : g_offerState;
+        switch (st)
+        {
+        case 0:
+        {
+            offerPic("@dl:A translation in your language is available.", 480, 178, 24, sx, sy, a);
+            const float gap = 70.0f, wy = offerInk("@dl:X: download", 24), wn = offerInk("@dl:O: not now", 24);
+            const float x0 = 480 - (wy + gap + wn) / 2;
+            offerPic("@dl:X: download", x0 + wy / 2, 290, 24, sx, sy, a);
+            offerPic("@dl:O: not now", x0 + wy + gap + wn / 2, 290, 24, sx, sy, a);
+            offerEnglish({"A " + name + " translation is available" + size + ".", "X: download   O: not now (English stays)"}, 214, sx, sy, a);
+            break;
+        }
+        case 1:
+        {
+            const int pc = pk.percent;
+            offerPic("@dl:Downloading", 480, 200, 26, sx, sy, a);
+            offerEnglish({"Downloading the " + name + " pack: " + std::to_string(pc) + "%", "O: continue in the background"}, 250, sx, sy, a);
+            DrawRectangle(static_cast<int>(330 * sx), static_cast<int>(320 * sy), static_cast<int>(300 * sx), static_cast<int>(4 * sy), Color{90, 90, 90, a});
+            DrawRectangle(static_cast<int>(330 * sx), static_cast<int>(320 * sy), static_cast<int>(3 * pc * sx), static_cast<int>(4 * sy), Color{255, 255, 255, a});
+            break;
+        }
+        case 2:
+            offerPic("@dl:Installed", 480, 210, 26, sx, sy, a);
+            offerEnglish({"The " + name + " pack is installed."}, 262, sx, sy, a);
+            break;
+        default:
+            offerPic(pk.noNetwork ? "@dl:No Wi-Fi or no internet." : pk.notInRelease ? "@dl:No pack for it in this release." : "@dl:The download failed.",
+                     480, 172, 24, sx, sy, a);
+            offerPic("@dl:Or copy it by hand:", 480, 222, 22, sx, sy, a);
+            offerEnglish({pk.error.empty() ? std::string("The download failed.") : pk.error, "Or copy it by hand:",
+                          "lang-" + g_offerCode + ".bin (from the release) to ux0:data/celosia/lang/"},
+                         262, sx, sy, a);
+            offerPic("@dl:X: continue", 480, 378, 22, sx, sy, a);
+            break;
+        }
+    }
+
     int loader(SceSize, void *)
     {
         const uint64_t t0 = sceKernelGetProcessTimeWide();
@@ -472,6 +714,7 @@ namespace
         g_loadUs.store(static_cast<uint32_t>(sceKernelGetProcessTimeWide() - t0), std::memory_order_relaxed);
         g_state.store(kReady, std::memory_order_release);
         g_logo.done(g_animated && loadPng("app0:splash/logo.png", g_logo.picture, kLogoW + 2 * kPad, 0, kLevels));
+        g_offerWanted = makeOffer(); // (round L2: before the notes are marked done: their state carries it to draw())
         g_notesWanted = makeNotes();
         g_notes.done(g_notesWanted);
         return sceKernelExitDeleteThread(0);
@@ -520,7 +763,7 @@ namespace
     {
         g_phase.store(phase, std::memory_order_release);
         g_phaseUs = g_clockUs;
-        g_blockInput.store(phase == kNotes, std::memory_order_release);
+        g_blockInput.store(phase == kNotes || phase == kOffer, std::memory_order_release);
         std::fprintf(stderr, "[splash] %u ms: %s\n", static_cast<unsigned>(g_clockUs / 1000u), why);
     }
 
@@ -625,7 +868,7 @@ namespace
                 else if (notes == Later::kReady || notes == Later::kUploaded)
                     setPhase(kNotes, ("the notes: " + g_notesWhy).c_str());
                 else
-                    setPhase(kOver, "faded out: over");
+                    overOrOffer("faded out");
             }
             break;
         case kWaitNotes:
@@ -634,7 +877,7 @@ namespace
             if (notes == Later::kReady || notes == Later::kUploaded)
                 setPhase(kNotes, ("the notes: " + g_notesWhy).c_str());
             else if (notes != Later::kLoading)
-                setPhase(kOver, "no notes: over");
+                overOrOffer("no notes");
             break;
         }
         case kNotes:
@@ -657,7 +900,10 @@ namespace
                 }
             }
             else if (part(g_phaseUs, kNotesOutUs) >= 1.0f)
-                setPhase(kOver, "the notes faded out: over");
+                overOrOffer("the notes faded out");
+            break;
+        case kOffer:
+            stepOffer();
             break;
         default:
             break;
@@ -675,6 +921,9 @@ namespace
         }
         case kWaitNotes:
             DrawRectangle(0, 0, screenWidth, screenHeight, BLACK);
+            return true;
+        case kOffer:
+            drawOffer(sx, sy);
             return true;
         case kNotes:
         {
@@ -713,6 +962,13 @@ namespace
         g_bg.unload();
         g_logo.release();
         g_notes.release();
+        if (g_notes.state.load(std::memory_order_acquire) != Later::kLoading) // (the loader is done with the offer's pictures)
+        {
+            for (auto &kv : g_offerPics)
+                kv.second.unload();
+            g_offerPics.clear();
+            g_offerText.unload();
+        }
         g_blockInput.store(false, std::memory_order_release);
         g_state.store(kDone, std::memory_order_release);
     }

@@ -89,6 +89,9 @@ namespace
         int selectedAction = -1;
         int bindings[pad_options::kActions] = {};
         bool swapSticks = false;
+        // Round L2 (docs/l2.md): the Language row's pack (not there: the download's offer, progress, failure), lines of
+        // segments under the rows
+        std::vector<std::vector<Segment>> foot;
     };
     std::mutex g_viewLock;
     View g_view;
@@ -123,6 +126,7 @@ namespace
         std::function<bool()> waiting; // a change of it waits for the next start
         std::function<std::string()> nextText; // the restart page: the value at the next start
         int action = -1;               // a bind row's action (pad_options::actions())
+        std::function<bool()> confirm; // round L2: Cross does this first (true: done, the row's own Cross is not used)
         bool game = false;             // one of the game's own items
     };
     struct Page
@@ -393,6 +397,49 @@ namespace
         }
     }
 
+    // Round L2 (docs/l2.md): under the rows while the Language row is selected: its pack not there (Cross downloads it), the
+    // download's progress, that it landed, or why it failed and where to copy the file by hand. "@dl:" pictures: the
+    // language's own words (lang/offer/<code>.bin) while its pack is missing, else the language in use.
+    std::vector<std::vector<Segment>> langFoot()
+    {
+        std::vector<std::vector<Segment>> out;
+        const game_text::PackView pk = game_text::pack();
+        if (pk.code.empty() || pk.code == "en")
+            return out;
+        auto byHand = [&]
+        {
+            out.push_back({Segment{"@dl:Or copy it by hand:", 0.75f}, Segment{"lang-" + pk.code + ".bin", 0.75f}, Segment{"->", 0.75f},
+                           Segment{"ux0:data/celosia/lang/", 0.75f}});
+        };
+        if (pk.state == 1)
+        {
+            out.push_back({Segment{"@dl:Downloading", 1.0f}, Segment{percent(pk.percent), 1.0f}});
+            return out;
+        }
+        if (!pk.missing)
+        {
+            if (pk.state == 2)
+                out.push_back(one("@dl:Installed"));
+            return out;
+        }
+        if (pk.state == 3)
+        {
+            out.push_back(one(pk.noNetwork ? "@dl:No Wi-Fi or no internet." : pk.notInRelease ? "@dl:No pack for it in this release." : "@dl:The download failed."));
+            byHand();
+            return out;
+        }
+        std::vector<Segment> first = one(pk.canDownload ? "@dl:Not installed. X: download" : "@dl:Not installed.");
+        if (pk.bytes > 0)
+        {
+            char mb[24];
+            std::snprintf(mb, sizeof(mb), "(%.1f MB)", static_cast<double>(pk.bytes) / (1024.0 * 1024.0));
+            first.push_back(Segment{mb, 0.75f});
+        }
+        out.push_back(first);
+        byHand();
+        return out;
+    }
+
     // Round M3: the game's player buttons now (the targets of the control mapping).
     pad_options::Targets targetsNow()
     {
@@ -566,6 +613,16 @@ namespace
                 return one(v == 0 ? std::string("Automatic") : "@lang:" + game_text::settingName(v));
             };
             lang.act = [](int dir) { hostmenu::changeItem(hostmenu::kPortLanguage, dir); };
+            // Round L2: Cross on a language whose pack is not there downloads it (left / right still change the language)
+            lang.confirm = []
+            {
+                const game_text::PackView pk = game_text::pack();
+                if (!pk.missing || !pk.canDownload || pk.state == 1)
+                    return pk.missing; // (no download here: Cross does nothing rather than skip to the next language)
+                const bool started = game_text::downloadPack();
+                std::fprintf(stderr, "[l2] Language row: the %s pack's download %s\n", pk.code.c_str(), started ? "started" : "refused (one is under way)");
+                return true;
+            };
             p.rows.push_back(lang);
             p.rows.push_back(toggle(
                 "Show FPS", [] { return S().showFps.load(); }, [](bool) { hostmenu::changeItem(hostmenu::kPortShowFps, +1); }));
@@ -914,7 +971,10 @@ namespace
                 }
                 else if (r.look == kLookBind && r.action >= 0)
                     o.binding = v.bindings[r.action];
+                const bool foot = o.selected && static_cast<bool>(r.confirm); // (round L2: the Language row's pack)
                 v.rows.push_back(std::move(o));
+                if (foot)
+                    v.foot = langFoot();
             }
         }
         std::lock_guard<std::mutex> lock(g_viewLock);
@@ -1184,6 +1244,8 @@ bool frame(const Buttons &b, GameItems &game, bool fresh)
             }
             else if (dir != 0 && r.look != kLookPlain)
                 changed = change(r, dir, false);
+            else if (b.confirm && r.confirm && r.confirm())
+                game.sound(1);
             else if (b.confirm)
                 changed = change(r, +1, true);
             if (changed)
@@ -1371,6 +1433,15 @@ namespace
     float g_k = 1.0f;    // screen pixels per 960 x 544 unit
     float g_fade = 1.0f; // round M3: the content's fade-in (the tabs and the legend stay)
 
+    // A key drawn from the glyphs (no picture): without a key's "@dl:" / "@lang:" (round L2).
+    std::string glyphText(const std::string &key)
+    {
+        if (key.compare(0, 4, "@dl:") == 0)
+            return key.substr(4);
+        if (key.compare(0, 6, "@lang:") == 0)
+            return key.substr(6);
+        return key;
+    }
     // A text's width at `size` (a picture's ink box, else the glyphs' advances).
     float width(const std::string &text, float size)
     {
@@ -1380,7 +1451,7 @@ namespace
             return (t.texture.width - 2 * kPad) * s;
         const Font &f = font();
         float w = 0;
-        for (int cp : codepoints(text))
+        for (int cp : codepoints(glyphText(text)))
         {
             const auto g = f.glyphs.find(cp);
             w += (g != f.glyphs.end() ? g->second.advance : kPicturePx * 0.3f) * s;
@@ -1409,14 +1480,14 @@ namespace
         const Font &f = font();
         if (!f.have)
         {
-            DrawText(text.c_str(), static_cast<int>(x * g_k), static_cast<int>(y * g_k), static_cast<int>(size * g_k), Color{255, 255, 255, a});
+            DrawText(glyphText(text).c_str(), static_cast<int>(x * g_k), static_cast<int>(y * g_k), static_cast<int>(size * g_k), Color{255, 255, 255, a});
             return;
         }
         for (int pass = 0; pass < 2; ++pass)
         {
             const float o = pass == 0 ? 0.75f : 0.0f; // (the game's soft shadow)
             float pen = x;
-            for (int cp : codepoints(text))
+            for (int cp : codepoints(glyphText(text)))
             {
                 const auto g = f.glyphs.find(cp);
                 if (g == f.glyphs.end())
@@ -1863,7 +1934,27 @@ void draw(int screenWidth, int screenHeight)
         text("\xE2\x96\xB2", arrowX, top - 4, 14.0f, 0.6f);
     if (last < static_cast<int>(v.rows.size()))
         text("\xE2\x96\xBC", arrowX, top + pitch * visible - 18, 14.0f, 0.6f); // more below
-    if (v.restartFoot)
+    if (!v.foot.empty())
+    {
+        // round L2: the Language row's pack (left of the legend; a line wider than its room drawn smaller)
+        const float size = kValue * 0.92f, room = 640.0f, cx = 400.0f;
+        float y = v.foot.size() > 1 ? 452.0f : 466.0f;
+        for (const auto &line : v.foot)
+        {
+            float w = 0;
+            for (size_t k = 0; k < line.size(); ++k)
+                w += width(line[k].text, size) + (k ? 8.0f : 0.0f);
+            const float sz = w > room ? size * room / w : size;
+            float x = cx - std::min(w, room) / 2;
+            for (size_t k = 0; k < line.size(); ++k)
+            {
+                text(line[k].text, x, y + (size - sz) * 0.5f, sz, line[k].alpha);
+                x += width(line[k].text, sz) + 8.0f * sz / size;
+            }
+            y += 27.0f;
+        }
+    }
+    else if (v.restartFoot)
     {
         // a restart-only change of this page waits
         const float w = width("Restart the game to apply", kValue);

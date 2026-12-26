@@ -710,3 +710,19 @@ page: Later = Nanti
 page: Some options apply when the game restarts = Beberapa opsi berlaku saat game dimulai ulang
 page: Restart the game to apply = Mulai ulang game untuk menerapkan
 # ---- end of the options pages, round M3 ----
+
+# ---- Round L2: the language packs' download prompts (page: @dl:<English> = <text>; docs/l2.md). Shown while this
+# language's pack is not installed: they ship in the VPK as lang/offer/<code>.bin. Keep them short (one line). ----
+page: @dl:A translation in your language is available. = Terjemahan dalam bahasa Anda tersedia.
+page: @dl:X: download = {x} Unduh
+page: @dl:O: not now = {cir} Nanti saja
+page: @dl:Downloading = Mengunduh
+page: @dl:Installed = Terpasang
+page: @dl:The download failed. = Unduhan gagal.
+page: @dl:No Wi-Fi or no internet. = Tidak ada Wi-Fi atau internet.
+page: @dl:No pack for it in this release. = Rilis ini tidak punya paketnya.
+page: @dl:Or copy it by hand: = Atau salin secara manual:
+page: @dl:X: continue = {x} Lanjut
+page: @dl:Not installed. X: download = Belum terpasang. {x} Unduh
+page: @dl:Not installed. = Belum terpasang.
+# ---- end of the download prompts, round L2 ----

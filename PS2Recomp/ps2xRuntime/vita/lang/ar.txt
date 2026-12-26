@@ -723,3 +723,19 @@ page: Later = لاحقًا
 page: Some options apply when the game restarts = بعض الخيارات تُطبَّق عند إعادة تشغيل اللعبة
 page: Restart the game to apply = أعد تشغيل اللعبة للتطبيق
 # ---- end of the options pages, round M3 ----
+
+# ---- Round L2: the language packs' download prompts (page: @dl:<English> = <text>; docs/l2.md). Shown while this
+# language's pack is not installed: they ship in the VPK as lang/offer/<code>.bin. Keep them short (one line). ----
+page: @dl:A translation in your language is available. = تتوفر ترجمة بلغتك.
+page: @dl:X: download = {x} تنزيل
+page: @dl:O: not now = {cir} ليس الآن
+page: @dl:Downloading = جارٍ التنزيل
+page: @dl:Installed = تم التثبيت
+page: @dl:The download failed. = فشل التنزيل.
+page: @dl:No Wi-Fi or no internet. = لا يوجد Wi-Fi أو إنترنت.
+page: @dl:No pack for it in this release. = لا توجد حزمة لها في هذا الإصدار.
+page: @dl:Or copy it by hand: = أو انسخها يدويًا:
+page: @dl:X: continue = {x} متابعة
+page: @dl:Not installed. X: download = غير مثبتة. {x} تنزيل
+page: @dl:Not installed. = غير مثبتة.
+# ---- end of the download prompts, round L2 ----
