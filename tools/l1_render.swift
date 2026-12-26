@@ -34,15 +34,20 @@ struct Region {
     var ix, iy, iw, ih: Int
     var lines, lineH: Int
     var bx, by, bw, bh: Int
+    var tex = "" // (round U2: the texture it is in)
 }
 var regions: [String: Region] = [:]
+var texRegions: [String: [String]] = [:] // (round U2: the ids of each texture's regions)
+var curTex = ""
 for line in try! String(contentsOfFile: args[1], encoding: .utf8).split(separator: "\n") {
-    if line.hasPrefix("#") || line.hasPrefix("tex ") { continue }
+    if line.hasPrefix("#") { continue }
+    if line.hasPrefix("tex ") { curTex = String(line.split(separator: " ")[1]); continue }
     let p = line.split(separator: " ").map(String.init)
     if p.count < 16 { continue }
     let n = p[2...].map { Int($0) ?? 0 }
     regions[p[0]] = Region(kind: p[1], x: n[0], y: n[1], w: n[2], h: n[3], ix: n[4], iy: n[5], iw: n[6], ih: n[7], lines: n[8], lineH: n[9],
-                           bx: n[10], by: n[11], bw: n[12], bh: n[13])
+                           bx: n[10], by: n[11], bw: n[12], bh: n[13], tex: curTex)
+    texRegions[curTex, default: []].append(p[0])
 }
 
 var meta: [String: String] = [:]
@@ -326,7 +331,35 @@ func drawIcon(_ ctx: CGContext, _ name: String, _ x: CGFloat, _ base: CGFloat, _
 
 struct Picture { var x, y, w, h: Int; var rgba: [UInt8]; var colour: Bool }
 
+// Round U2 (docs/u2.md): a menu piece's rows that another region of its atlas also covers (most of the row's width: the
+// pause items' 16-row slots share their first and last rows; "SLOT" its first with "complete.") are left out of its room:
+// the piece is laid out in the rows that are its own (renderIn), so no letter or mark of it needs a shared row. Rows shared
+// over a part of the width only (save.1.13 "No" under the "M" of save.0.0) are masked in renderIn. U2_L1_NOGUARD=1: L1 / M3's.
+let u2Guard = ProcessInfo.processInfo.environment["U2_L1_NOGUARD"] != "1"
+func sharedMask(_ id: String, _ r: Region) -> [Bool] {
+    var shared = [Bool](repeating: false, count: max(0, r.w * r.h))
+    for oid in texRegions[r.tex] ?? [] where oid != id {
+        guard let o = regions[oid], o.kind == "menu" else { continue }
+        let ya = max(0, o.y - r.y), yb = min(r.h, o.y + o.h - r.y), xa = max(0, o.x - r.x), xb = min(r.w, o.x + o.w - r.x)
+        if ya >= yb || xa >= xb { continue }
+        for yy in ya..<yb { for xx in xa..<xb { shared[yy * r.w + xx] = true } }
+    }
+    return shared
+}
 func render(_ id: String, _ text: String, _ r: Region) -> Picture? {
+    guard u2Guard && r.kind == "menu" && r.h > 6 else { return renderIn(id, text, r) }
+    let shared = sharedMask(id, r)
+    func mostly(_ yy: Int) -> Bool { (0..<r.w).filter { shared[yy * r.w + $0] }.count * 2 >= r.w }
+    var top = 0, bot = 0
+    while top < 2 && mostly(top) { top += 1 }
+    while bot < 2 && mostly(r.h - 1 - bot) { bot += 1 }
+    if top + bot == 0 { return renderIn(id, text, r) }
+    var r2 = r; r2.y += top; r2.h -= top + bot
+    guard var p = renderIn(id, text, r2) else { return nil }
+    if p.w > 0 { p.y += top }
+    return p
+}
+func renderIn(_ id: String, _ text: String, _ r: Region) -> Picture? {
     if text == "-" { return Picture(x: 0, y: 0, w: 0, h: 0, rgba: [], colour: false) }
     let rtl = script == "arabic" || script == "urdu"
     textGrey = 1
@@ -464,6 +497,14 @@ func render(_ id: String, _ text: String, _ r: Region) -> Picture? {
     if r.kind == "cap" { pass(true); pass(true); pass(true) } else if r.kind == "menu" { pass(!gameFace && !gameOther) } else { pass(false) }
     ctx.flush()
     if (gameFace || gameOther) && style.blur > 0 { blurRGBA(&buf, W, H, style.blur) }
+    // Round U2 (docs/u2.md): the texels of this menu piece that another region of its atlas covers too stay empty. Both
+    // sprites read them, so this piece's ink or blur there showed as a faint mark under the neighbour's letters: save.1.13
+    // "No" (rows 13-27) shares row 13 with save.0.0 "MEMORY CARD slot" (rows 0-13), the mark under its "M" in it / es /
+    // pt-BR. (The rows shared over most of the width are already out of the room: render.)
+    if u2Guard && r.kind == "menu" {
+        let shared = sharedMask(id, r)
+        for i in 0..<(W * H) where shared[i] { for c in 0..<4 { buf[i * 4 + c] = 0 } }
+    }
     // un-premultiply, crop to the ink
     var x0 = W, y0 = H, x1 = -1, y1 = -1
     for yy in 0..<H { for xx in 0..<W where buf[(yy * W + xx) * 4 + 3] > 0 { x0 = min(x0, xx); x1 = max(x1, xx); y0 = min(y0, yy); y1 = max(y1, yy) } }
