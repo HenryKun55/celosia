@@ -1357,6 +1357,7 @@ namespace
     {
         Texture2D texture{};
         bool have = false;
+        float inkMid = -1; // round L2: the middle of its letters' rows (picture pixels from its top), -1 none
     };
     std::unordered_map<std::string, Tex> g_textures;
     int g_texturesOf = -1;
@@ -1400,11 +1401,30 @@ namespace
     }
     void upload(Tex &t, int w, int h, std::vector<uint8_t> &rgba)
     {
+        int top = -1, bottom = -1;
+        for (int y = 0; y < h && static_cast<size_t>((y + 1) * w) * 4u <= rgba.size(); ++y)
+            for (int x = 0; x < w; ++x)
+                if (rgba[(static_cast<size_t>(y) * w + x) * 4u + 3u] > 96)
+                {
+                    if (top < 0)
+                        top = y;
+                    bottom = y;
+                    break;
+                }
+        t.inkMid = top >= 0 ? (top + bottom) * 0.5f : -1.0f;
         Image image{rgba.data(), w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
         t.texture = LoadTextureFromImage(image);
         t.have = t.texture.id != 0;
     }
     bool isPrompt(const std::string &key) { return key.compare(0, 4, "@dl:") == 0; }
+    // a prompt whose picture in the current words is not there yet (being unpacked)
+    bool promptPending(const std::string &key)
+    {
+        if (!isPrompt(key) || g_texturesOf < 0)
+            return false;
+        const auto found = g_textures.find(key);
+        return found == g_textures.end() || g_offerOf != g_offerNow;
+    }
     void startPrep(std::vector<std::string> keys, bool whole, int generation, int offer)
     {
         g_prepOut.clear();
@@ -2074,7 +2094,17 @@ void draw(int screenWidth, int screenHeight)
         // round L2: the Language row's pack (left of the legend; a line wider than its room drawn smaller)
         const float size = kValue * 0.92f, room = 640.0f, cx = 400.0f;
         float y = v.foot.size() > 1 ? 452.0f : 466.0f;
+        // (a prompt still being unpacked in the row's language: the whole foot waits for it, rather than show English or
+        // half a line)
+        bool pending = false;
         for (const auto &line : v.foot)
+            for (const Segment &seg : line)
+                if (width(seg.text, size) >= 0 && promptPending(seg.text)) // (width() asks for the picture: queued)
+                    pending = true;
+        // (a picture whose letters sit off the Latin line, Nastaliq's tall metrics: moved so their middle meets the line's)
+        // (more than 10 picture pixels off: a Latin word with descenders and no capitals is at most ~8 off)
+        const float latinMid = kPad + font().ascent - 0.36f * kPicturePx;
+        for (const auto &line : pending ? std::vector<std::vector<Segment>>() : v.foot)
         {
             float w = 0;
             for (size_t k = 0; k < line.size(); ++k)
@@ -2083,7 +2113,9 @@ void draw(int screenWidth, int screenHeight)
             float x = cx - std::min(w, room) / 2;
             for (size_t k = 0; k < line.size(); ++k)
             {
-                text(line[k].text, x, y + (size - sz) * 0.5f, sz, line[k].alpha);
+                const Tex &t = picture(line[k].text);
+                const float off = t.have && t.inkMid >= 0 && std::fabs(latinMid - t.inkMid) > 10.0f ? (latinMid - t.inkMid) * sz / kPicturePx : 0.0f;
+                text(line[k].text, x, y + (size - sz) * 0.5f + off, sz, line[k].alpha);
                 x += width(line[k].text, sz) + 8.0f * sz / size;
             }
             y += 27.0f;

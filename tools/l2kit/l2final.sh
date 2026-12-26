@@ -61,7 +61,7 @@ XIN="+900v@7:START:12;+300v:CROSS:8;+180v:CROSS:8;+150v:CROSS:8;+900v:TRIANGLE:8
 clean; serve cut1 cut
 FULLIN="$BOOT;+120v:CROSS:8;+120v:CROSS:8;+600v:CROSS:8;+900v:WAIT:6" SETTINGS=$(lang 4 cut) SHOTS_FROM=18 SHOTS_EVERY=1 run cut_$B bash route.sh $V cut_$B $T 70 "" "$U"; unserve; after cut_$B
 clean; serve stall1 stall
-FULLIN="$BOOT;+120v:CROSS:8;+120v:CROSS:8;+3300v:CROSS:8;+900v:WAIT:6" SETTINGS=$(lang 5 stall) SHOTS_FROM=18 SHOTS_EVERY=2 run stall_$B bash route.sh $V stall_$B $T 120 "" "$U"; unserve; after stall_$B
+FULLIN="$BOOT;+120v:CROSS:8;+120v:CROSS:8;+4500v:CROSS:8;+900v:WAIT:6" SETTINGS=$(lang 5 stall) SHOTS_FROM=18 SHOTS_EVERY=2 run stall_$B bash route.sh $V stall_$B $T 150 "" "$U"; unserve; after stall_$B
 clean; serve crawl leave
 FULLIN="$BOOT;+120v:CROSS:8;+120v:CROSS:8;+150v:TRIANGLE:8;+720v:CROSS:8;+900v:WAIT:6" SETTINGS=$(lang 7 leave) SHOTS_FROM=18 SHOTS_EVERY=1 run leave_$B bash route.sh $V leave_$B $T 75 "" "$U"; unserve; after leave_$B
 [ -d runs/leave_$B ] && echo "asset $(md5 -q $A/lang-ru.bin)" >> runs/leave_$B/lang-after.txt
