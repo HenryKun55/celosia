@@ -130,6 +130,7 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_M3=0` | round M3 (docs/m3.md): the options pages are round M2's again (no CONTROL MAPPING page, no gyro / touch zones / layout presets, no restart-only rows or restart page, M2's button map) and the pad is M2's path | no |
 | `SOTC_U1=0` | round U1 (docs/u1.md): the picture is always shown 4:3 again, the game's saved Screen Aspect Ratio and Progressive Scan set the projection as before (16:9 squeezed), the HUD full width, the left stick's mapping before U1 (no Range row) | no |
 | `SOTC_U3=0` | round U3 (docs/u3.md): at 16:9 the in-play HUD (life bar, grip ring, weapon icon, the colossus' bar) back about the centre as U1 put it, instead of by the right / left edge | no |
+| `SOTC_2D_REGION=0` | round U3 (docs/u3.md): the life bars' frames repeat their whole texture again (at a raised maximum life they show in pieces), not the region the game asks for | no |
 | `SOTC_SP7_LIGHT=1` | round SP7 (docs/sp7.md): opt-in, off by default: walk 1's layout colour managers made ahead on a helper thread (core 3); the same lights; its in-run A/B is a loss (the default, the serial walk with the native manager, is faster) | no |
 
 The switches are independent in the code. X1, W2 and X3 were only ever checked with D1NATIVE on (W2 acts inside D1's bodies):

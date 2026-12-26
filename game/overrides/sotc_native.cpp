@@ -7191,6 +7191,7 @@ namespace sotc_native
         uint32_t u = 0, v = 0;
         uint32_t header = 0, layer = 0;
         uint64_t test[2] = {0, 0}; // round VB1: TEST_1 / TEST_2 as the pairs set them (PRIM's CTXT picks one)
+        uint64_t clamp[2] = {0, 0}; // CLAMP_1 / CLAMP_2 likewise (sprite2D: REGION_REPEAT)
         std::vector<native_renderer::Vertex> strip; // this primitive's vertices
         std::vector<native_renderer::Vertex> batch; // triangles under one state
         uint64_t batchKey = ~0ull;
@@ -7484,6 +7485,51 @@ namespace sotc_native
         return std::isfinite(w) ? std::clamp(w, 0.11f, 1e6f) : 1e6f;
     }
 
+    // A sprite (q: x0 y0, x1 y0, x0 y1, x1 y1) whose CLAMP asks for REGION_REPEAT in u (WMS 3: u = (u & UMSK) | UFIX, UMSK + 1 a
+    // power of two): one quad for each repeat, as the renderer repeats a whole texture only. The game draws the life bar's
+    // frame so (life_bar_layout: draw word 3, its first 64 texels or so repeated along the bar however long it is); without
+    // it the texture's empty part came round too, and a raised maximum life showed the frame in pieces (docs/u3.md).
+    // SOTC_2D_REGION=0: the whole texture repeats, as before.
+    void sprite2D(const native_renderer::Vertex *q)
+    {
+        const Assembler &a = g_2d;
+        const uint64_t clamp = a.clamp[(a.prim >> 9) & 1u];
+        if ((a.prim & 0x10u) && (clamp & 3u) == 3u && a.header > kPreviousFrame)
+        {
+            static const bool on = [] { const char *e = ps2_diag::env("SOTC_2D_REGION"); return !(e && e[0] == '0'); }();
+            const uint32_t mask = static_cast<uint32_t>(clamp >> 4) & 0x3FFu, fix = static_cast<uint32_t>(clamp >> 14) & 0x3FFu;
+            const float width = static_cast<float>(1u << ((word(a.header + 0x1Cu) >> 16) & 0xFu)), period = static_cast<float>(mask + 1u);
+            const float u0 = q[0].u * width, u1 = q[1].u * width; // in texels
+            static const bool log = [] { const char *e = ps2_diag::env("SOTC_U1_LOG"); return e && e[0] == '1'; }();
+            static std::set<std::tuple<uint32_t, uint32_t, int>> seen;
+            if (log && seen.size() < 400 && seen.insert({a.header, a.script, static_cast<int>(u1)}).second)
+                std::fprintf(stderr, "[u3] region repeat script %08x tex %08x: u %.1f .. %.1f of %.0f, UMSK %u UFIX %u, clamp %llx, frame %u\n", a.script, a.header, u0, u1, width, mask, fix,
+                             static_cast<unsigned long long>(clamp), static_cast<unsigned>(g_frame));
+            const float first = std::floor(u0 / period), last = std::ceil(u1 / period);
+            if (on && ((mask + 1u) & mask) == 0u && (fix & mask) == 0u && u1 > u0 && last - first <= 64.0f)
+            {
+                for (float k = first; k < last; k += 1.0f)
+                {
+                    const float from = std::max(u0, k * period), to = std::min(u1, (k + 1.0f) * period), base = k * period;
+                    const float f = (from - u0) / (u1 - u0), t = (to - u0) / (u1 - u0);
+                    native_renderer::Vertex p[4] = {q[0], q[1], q[2], q[3]};
+                    p[0].x = p[2].x = q[0].x + (q[1].x - q[0].x) * f;
+                    p[1].x = p[3].x = q[0].x + (q[1].x - q[0].x) * t;
+                    // (half a texel inside the region at both ends: the filter would blend in the texels outside it, a line at
+                    // every repeat; the GS blends the region's last texel with its first)
+                    const float inside = (period - 1.0f) / period, start = static_cast<float>(fix) + 0.5f;
+                    p[0].u = p[2].u = (start + (from - base) * inside) / width;
+                    p[1].u = p[3].u = (start + (to - base) * inside) / width;
+                    emit2D(p[0], p[1], p[2]);
+                    emit2D(p[1], p[3], p[2]);
+                }
+                return;
+            }
+        }
+        emit2D(q[0], q[1], q[2]);
+        emit2D(q[1], q[3], q[2]);
+    }
+
     // z: the GS Z of XYZ2 / XYZ3 (32 bits) or XYZF2 / XYZF3 (24).
     void vertex2D(uint64_t xyz, bool kick, uint32_t z)
     {
@@ -7575,8 +7621,7 @@ namespace sotc_native
                 native_renderer::Vertex q[4] = {v[0], v[1], v[1], v[1]};
                 q[1].y = v[0].y; q[1].v = v[0].v; // (x1, y0)
                 q[2].x = v[0].x; q[2].u = v[0].u; // (x0, y1)
-                emit2D(q[0], q[1], q[2]);
-                emit2D(q[1], q[3], q[2]);
+                sprite2D(q);
                 v.clear();
             }
             break;
@@ -7604,6 +7649,8 @@ namespace sotc_native
         case 0x05u: vertex2D(value, true, static_cast<uint32_t>(value >> 32)); break;             // XYZ2
         case 0x0Cu: vertex2D(value, false, static_cast<uint32_t>(value >> 32) & 0xFFFFFFu); break; // XYZF3: no drawing kick
         case 0x0Du: vertex2D(value, false, static_cast<uint32_t>(value >> 32)); break;             // XYZ3
+        case 0x08u: a.clamp[0] = value; break; // CLAMP_1
+        case 0x09u: a.clamp[1] = value; break; // CLAMP_2
         case 0x42u: a.alpha = value; break;
         case 0x47u: a.test[0] = value; break; // TEST_1 (round VB1)
         case 0x48u: a.test[1] = value; break; // TEST_2

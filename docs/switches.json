@@ -20413,6 +20413,22 @@
   ],
   "kill_switch": false
  },
+ "SOTC_2D_REGION": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_2D_REGION=0, ps2_diag::env: env / env.txt, every build)",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "U3",
+  "evidence": "Round U3 (docs/u3.md): a 2D sprite whose CLAMP asks for REGION_REPEAT in u (the life bar's frame) repeats the region the game asks for, not the whole texture: with a raised maximum life the frame no longer comes in pieces. SOTC_2D_REGION=0: the whole texture repeats, as before.",
+  "role": "switch",
+  "console": "not measured (a few more quads in the life bar)",
+  "docs": [
+   "docs/u3.md"
+  ],
+  "kill_switch": true
+ },
  "SOTC_U3": {
   "class": "A",
   "default_now": "on (kill switch SOTC_U3=0, ps2_diag::env: env / env.txt, every build)",
