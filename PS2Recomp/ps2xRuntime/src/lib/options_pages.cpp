@@ -621,6 +621,8 @@ namespace
             lang.confirm = []
             {
                 const game_text::PackView pk = game_text::pack();
+                if (pk.pending)
+                    return true; // (its language still being looked at: Cross waits for it rather than step the row)
                 if (!pk.missing || !pk.canDownload || pk.state == 1)
                     return pk.missing; // (no download here: Cross does nothing rather than skip to the next language)
                 const bool started = game_text::downloadPack();
@@ -1373,7 +1375,7 @@ namespace
     // prompts' pictures ("@dl:", the language's own words from lang/offer) change with the row without a menu change: their
     // old pictures stay drawn while the new ones are unpacked the same way, and one not drawn before (the first prompt on the
     // page) is unpacked there too and shows a few frames later; the page around it is drawn meanwhile.
-    int g_offerOf = -1;
+    int g_offerOf = -1, g_offerNow = -1; // the "@dl:" pictures' offer generation / the current one (this frame)
     std::unordered_set<std::string> g_usedNow, g_usedLast; // the keys drawn this frame / the last one
     std::unordered_set<std::string> g_missed;               // "@dl:" keys asked for with no picture yet
     struct Ready
@@ -1425,6 +1427,7 @@ namespace
         g_usedNow.clear();
         const int generation = game_text::menuGeneration();
         const int og = game_text::offerGeneration();
+        g_offerNow = og;
         if (g_prep && g_prepDone.load(std::memory_order_acquire))
         {
             g_prep->join();
@@ -1499,8 +1502,13 @@ namespace
     {
         g_usedNow.insert(key);
         auto found = g_textures.find(key);
-        if (found != g_textures.end())
+        if (found != g_textures.end() && !(isPrompt(key) && g_offerOf != g_offerNow))
             return found->second; // (while the next language is made ready: the previous one's)
+        if (found != g_textures.end())
+        {
+            static const Tex none{}; // (a prompt in the last language's words: not drawn while its new words are unpacked)
+            return none;
+        }
         if (isPrompt(key) && g_texturesOf >= 0)
         {
             g_missed.insert(key); // (unpacked on the helper thread: nothing drawn for it until then)

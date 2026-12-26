@@ -73,6 +73,8 @@ namespace game_text
         std::string error;      // the failure, an English sentence (vita_update.c)
         long long bytes = 0;    // the pack's size (lang/offer), 0 unknown
         bool canDownload = false; // this build downloads (the Vita)
+        bool pending = false;     // round L2: the Language row moved and its language is still being looked at (the foot
+                                  // shows nothing until then, Cross does nothing)
     };
     // The chosen language's pack (which empty) or that language's.
     PackView pack(const std::string &which = std::string());

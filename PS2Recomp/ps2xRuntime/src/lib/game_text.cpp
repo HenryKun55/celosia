@@ -1031,6 +1031,11 @@ namespace game_text
         if (which.empty())
         {
             choose();
+            if (g_loaderBusy || hostmenu::settings().language.load() != g_loadedSetting)
+            {
+                v.pending = true; // (the last language's foot would show under the new one's name)
+                return v;
+            }
             v.code = g_missing.empty() ? g_language.code : g_missing;
             v.missing = !g_missing.empty();
         }
@@ -1074,6 +1079,8 @@ namespace game_text
         if (code.empty())
         {
             choose();
+            if (g_loaderBusy || hostmenu::settings().language.load() != g_loadedSetting)
+                return false; // (the row moved: not the last language's pack)
             code = g_missing;
         }
         if (code.empty() || !known(code) || g_dlState == 1)
