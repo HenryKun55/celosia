@@ -69,7 +69,7 @@ set(PS2X_VITA_APP_NAME "PS2 Retro X" CACHE STRING "Display name for the Vita bub
 set(PS2X_VITA_TITLEID "RANJ00001" CACHE STRING "9-character Vita title id")
 # Round UP1: the port's version, its one definition (the update check installs a release only when its tag, v<this>, is
 # higher: raise it for every release). param.sfo's APP_VER is made from it: 0.1.0 -> 00.10.
-set(PS2X_PORT_VERSION "0.3.0" CACHE STRING "The port's version (GitHub tag v<this>)")
+set(PS2X_PORT_VERSION "0.4.0" CACHE STRING "The port's version (GitHub tag v<this>)")
 string(REGEX MATCH "^([0-9]+)\\.([0-9])\\.([0-9])$" PS2X_PORT_VERSION_OK "${PS2X_PORT_VERSION}")
 if(NOT PS2X_PORT_VERSION_OK)
     message(FATAL_ERROR "PS2X_PORT_VERSION '${PS2X_PORT_VERSION}': <major>.<digit>.<digit> wanted (param.sfo has two digits after the dot)")

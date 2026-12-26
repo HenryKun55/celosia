@@ -16,9 +16,8 @@ VitaShell). Saves, options and game files are kept.
 
 ### What's new
 
-- **Options inside the game.** The options are now in the game's own Options screen (title menu > Options, or START in play
-  > Options), in pages: Game, Display, Graphics, Sound, Controls, Control mapping and Accessibility. *Select twice* no longer
-  opens a menu.
+- **Options inside the game.** The options are now in the game's own Options screen (title menu > Options, or START in
+  play > Options), in pages: Game, Display, Graphics, Sound, Controls, Control mapping and Accessibility.
 - **17 languages.** The game's text, subtitles and menus in English, Português (Brasil), Español, Français, Deutsch,
   Italiano, Русский, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文(简体), 日本語, 한국어, हिन्दी, বাংলা, العربية and اردو. The game
   starts in your Vita's system language (English when there is no translation for it); change it any time in
