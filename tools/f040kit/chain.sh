@@ -2,14 +2,14 @@
 # chain.sh <B> (release 0.4.0): the merged package's Vita3K checks, 240 MHz, 3 cores, two lanes (trees fa / fb). chain-<B>.done at the end.
 #  fa: every language check (l2final.sh: fresh install, 0.3.0's settings, the first start's offer, packs by hand, bad files, the
 #      download, cut, wrong sha256, the pause map in all 17, Load Game, SOTC_L2=0), then Valus killed and the save prompt (boss.sh)
-#  fb: the first R1 grab, attached and photographed (hang.sh), Avion with the raised life bars (u3.sh fight), the Options pages, the
+#  fb: the first R1 grab, attached and photographed (hang2.sh), Avion with the raised life bars (u3.sh fight), the Options pages, the
 #      pause map, the ride, 11 cycles of play and Options with sound on (~15 min), the first start after 0.3.0 (the notes)
 K=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch/f040-kit
 cd $K; B=$1; V=$K/$B.vpk; rm -f chain-$B.done; echo $$ > chain.pid
 ( ONLY="${LANG_RUNS:-fresh mig offeryes hand badfiles dl cut badsha damaged map stand off}" bash l2final.sh $B fa
   bash boss.sh $V boss_$B ) > laneA-$B.out 2>&1 & A=$!
 sleep 20
-( SECS=150 SHOTS_FROM=60 bash hang.sh $V hang_$B fb
+( SECS=130 SHOTS_FROM=60 bash hang2.sh $V hang2_$B fb
   TREE=fb bash u3.sh $V fight_$B fight
   CFG=$K/settings-console.cfg SYSLANG=1 bash rc.sh $V pages_$B fb pages
   bash menu.sh $V pause_$B fb pause 2
