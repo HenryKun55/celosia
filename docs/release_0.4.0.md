@@ -1,0 +1,137 @@
+# Release candidate 0.4.0 (2026-12-25)
+
+Rounds VB2, M1, L1, M2, M3, U2 and U1, each verified alone, checked together on one package. Branch rc-0.4.0 from main
+f7e8265f. Nothing is published, tagged or pushed from here.
+
+## Commits
+
+| commit | what |
+|---|---|
+| ae87fffa | PS2X_PORT_VERSION 0.4.0 (APP_VER 00.40); whatsnew.txt and docs/release_next.md without the "Select twice" line |
+| fb318d0d | whatsnew.txt cut to one screen and Latin-1 only (see "Found and fixed"); kit tools/rc040kit |
+| (this) | docs/release_0.4.0.md; release_next.md's update path from 0.3 |
+
+## The package
+
+Built the way 0.3.0 was (REL3 / MG12: the kit's build.sh, release defaults, no env file): `tools/rc040kit/mkkit.sh` makes
+build/agent-scratch/rc040-kit from u2-kit's scripts; `buildA.sh rc2` = sync of the worktree, patchup (updater on oldlibs), the
+Vita build -j6 with the PGO profile (game/pgo/vita-pgo.tar.xz, 261 profiles for the overrides), the gates and the art check.
+CMake: PS2X_VITA_PGO = the profile, PGO_GAME OFF, RELA OFF, DIAGCOUNT OFF, RENDER1DIAG OFF, no -fprofile-generate,
+PS2X_VITA_RELEASE OFF (as 0.1.0-0.3.0: the dev build; the routes' input scripts need env.txt), PS2X_PORT_DEV=fb318d0d (the
+version line reads "0.4.0 (dev fb318d0d)"; rc1, without it, read main's hash f7e8265f). No shader seed packed (none in the
+kit; 0.3.0 had none either). LiveArea art and animated splash from art_local (wbfix's copy, as REL3).
+
+| file | md5 | bytes |
+|---|---|---|
+| rc040-kit/rc2.vpk (the candidate) | 228ec66236aebe4d71e47e1b8744925d | 47 761 407 |
+| rc2.elf | 70193b194adeab3df6c7bdf1531ab74b | 36 651 888 |
+| rc2.map | 401d1e3cd4ece2cec4747cb0a89c0fbc | 33 731 438 |
+| rc2.eboot (eboot.bin) | 354f7a10fef2d9c8305fa5a53742d20d | 12 628 491 |
+
+rc2.vpk sha256 a96a491b0f807ed4e42b0dcccba3802b324b73ef764007e7d3c46aba945fd521. 41 files, 49.0 MB unpacked. The VPK is 3.5x
+0.3.0's 13.8 MB: the 17 languages' text atlases (lang/*.bin, 1-2.6 MB each, L1) and the options art (art/menu_art.bin, M3).
+
+Build gates (rc1 and rc2 the same): 0 errors, 0 "segment 1 overlaps", 0 sp-based :128/:256 NEON accesses (of 2 015),
+sotc_vita_elf_room 0x1e000, RELA off (no packed velf). text 20 442 532 / data 2 191 018 / bss 26 942 800.
+
+Art / contents against celosia-0.3.0.vpk: 14 files byte-equal (LiveArea icon / pic0 / livearea, splash bg / logo, boot font,
+cacert.pem, updater.bin ...), 7 differ as expected (eboot.bin, notes/whatsnew.txt, sce_sys/param.sfo: APP_VER 00.40, TITLE_ID
+CELO00001; the env-only modules celosia_a3u / c1u / k2u / p2u rebuilt), 0 missing, 20 new (lang/*, art/menu_art.bin). No env
+file in the package. rc1 -> rc2: only eboot.bin (the version line) and notes/whatsnew.txt differ.
+
+## Found and fixed
+
+The first start's notes screen (boot_splash.cpp) of rc1 showed the language names Русский, 中文, 日本語 ... as "???????" and
+"Tiếng Việt" as "Ti?ng Vi?t" (the boot font is Latin-1), and it has no scrolling: the text ran off the 544-pixel page after the
+left-stick paragraph (the new controls, the fixes, where to report, the update line and "X: continue" were cut). whatsnew.txt is
+now 8 one-line paragraphs per language, Latin-1 only; its header says why. Both pages looked at in rc2 (English, and the Vita
+set to Portuguese (Brazil)): the whole text, the update line, the author line and "X: continue" on screen.
+
+## Gates on rc2.vpk (Vita3K 240 MHz, 3 cores, build/agent-scratch/vita3k-bin, the kit's own trees rca / rcb, the kit's copy of the console card)
+
+| check | run | result |
+|---|---|---|
+| fresh install: no settings.cfg at all, Vita in English | fresh_rc2 (title menu), freshp_rc2 (Load Game, in play) | title menu New Game / Load Game / Options in English across the whole 960 x 544 (no bars), the logo and menu words in shape; in play at the shrine 16:9 full width; `[u1] screen aspect ratio 16:9`; 0 [settings] notes (no file) |
+| the update check (fresh install: on by default) | fresh_rc2 / freshp_rc2 update log | "checking for updates (this is 0.4.0)", 120 certificates, "latest release v0.3.0: vpk 13783233 bytes", **"up to date"**. Host check (gh api, read only): releases/latest = v0.3.0, not a draft, asset celosia.vpk 13 783 233 bytes |
+| 0.3.0's settings.cfg migrates | mig_rc2: the 0.3.0 console's own file (console-0.3.0-1224, settings_version 39, language 1; volume 0, cpu500 0, update_check 0), Vita English | `[settings] ... its language Portuguese (1) is now Automatic (0)`; the title menu in English, 16:9; the file rewritten settings_version=40, language=0, language_chosen=0, aspect=1 |
+| Options pages | pages_rc2 (title menu > Options, all 7 pages), pause2_rc2 (START > Options from play) | Game, Display, Graphics, Sound, Controls, Control mapping (the Vita drawing, the bound button lit), Accessibility all drawn in English; the pause map's Options opens the categories and Game, back to the map |
+| R1 first wall grab | grab_rc2 | **HELD**: 318 world lines after frame 2090, farthest 10.6 units (U1 / U2: 10.6) |
+| Load Game to the shrine | every Load Game run (freshp, pause2, grab, ride, soak) | booted on the first try each; Wander at the shrine altar |
+| ride with scenery (VB2's route) | ride2_rc2 | mounted, the plain, the canyons and the hills; flash.py: **0 spikes >= 300 px**; late models 0, late textures 0 (made at the draw 56, waited for 34) |
+| 15-min soak, audio on (SPU2 on, no PS2X_NO_SPU2_AUDIO; game volume 0 and Vita3K muted) | soak_rc2 (11 cycles of walk + Options pages, 945 s, 23:20-23:36) | frames to 43 698; 99 page openings, all 11 cycles; the pages came up in Turkish (tree rcb's system language is Turkish and the file's Portuguese migrated to Automatic: as designed) |
+| the first start after 0.3.0 | notes_rc2 / notespt_rc2 | the 0.4.0 notes, closed after 8 s, notes_seen.txt 0.4.0 |
+| Unhandled (err.txt) | every rc2 run | **0** |
+
+rc1 passed the same checks (fresh with an empty settings.cfg, mig, 5 pages, pause, grab HELD 10.6, ride mounted 0 late with one
+isolated spike that is the window capture shifting, soak 945 s); its notes screen is the defect above.
+
+### Not clean
+
+- **One Vita3K abort**: pause_rc2 (its first try) stopped at game frame 416, during the boot: vita3k-stdout "assertion failed:
+  false", then "Unhandled 'std::terminate()' call" (err.txt: 0 Unhandled). The same run again (pause2_rc2) passed. 1 abort in 22
+  boots of rc1 / rc2 / p5. It looks like the Vita3K (dynarmic) abort U2 section 5 describes, which could not be mapped to a guest
+  PC there either; it is not proven to be that. Not retried away: reported.
+- **ride_rc2's first ride did not mount** (Wander ran beside Agro the whole run; host 1-min load 9-15 from other work): the
+  scripted mount's timing, as VB2's e2. Its scenery had 0 late models / textures and 2 isolated spikes, both Agro and Wander
+  moving. The second ride (ride2_rc2) mounted: the result above.
+- Every boot (rc1, rc2 and U2's p5 alike) writes one hang report: "no game frame for 6000 ms, frames 2", the game thread in a
+  boot disc read under the splash. Not new; the game goes on.
+- The fresh install shows the FPS counter (show_fps defaults on, as before 0.4.0).
+
+## Sheets looked at
+
+build/agent-scratch/rc040-kit/sheets: fresh_rc1 / fresh_rc2, freshp_rc1 / freshp_rc2, mig_rc1 / mig_rc2, pages_rc1 / pages_rc2,
+pause_rc1 / pause2_rc2, grab_rc1 / grab_rc2, ride_rc1 (+ ride_rc1_flash818), ride_rc2 (+ ride_rc2_flashes), ride2_rc2, soak_rc1 /
+soak_rc2, notes_rc1; runs/notes_rc2 and runs/notespt_rc2's notes pictures. The runs themselves were deleted at the close.
+
+## Kit
+
+tools/rc040kit: mkkit.sh (the kit from u2-kit + tools/u1kit / vb2kit / rel3kit; NOCFG for a run with no settings.cfg), rc.sh
+(menu / stand / pages with CFG=none|fresh|mig|file and SYSLANG), chain.sh (both lanes). The Portuguese notes run: the tree's
+config.yml sys-lang 17, then notes.sh with NSFX=pt (a kit-only edit of notes.sh's run name).
+
+## Release body (paste as is)
+
+Title: `Shadow of the Colossus for PS Vita 0.4.0 (test build)`, tag `v0.4.0`, asset `celosia.vpk` (= rc2.vpk). The updater of
+0.3.0 reads releases/latest's tag and its `celosia.vpk`.
+
+````markdown
+**New to Celosia? Read the [install guide](https://github.com/HenryKun55/celosia#playing-on-a-ps-vita-install-guide)**:
+HENkaku / Enso, installing `celosia.vpk` with VitaShell, and where your own USA disc's files go (`ux0:data/celosia/disc/`).
+
+Updating from 0.3: 0.3 finds this version by itself at start ("Look for updates" on) and tells you where to install it
+(its System tab), or install this `celosia.vpk` over the old one with VitaShell. Saves, options and game files are kept.
+From 0.4 on, updates are in **Options > Game > Update**.
+
+### What's new
+
+- **Options inside the game.** The options are now in the game's own Options screen (title menu > Options, or START in
+  play > Options), in pages: Game, Display, Graphics, Sound, Controls, Control mapping and Accessibility.
+- **17 languages.** The game's text, subtitles and menus in English, Português (Brasil), Español, Français, Deutsch,
+  Italiano, Русский, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文(简体), 日本語, 한국어, हिन्दी, বাংলা, العربية and اردو. The game
+  starts in your Vita's system language (English when there is no translation for it); change it any time in
+  Options > Game > Language, live. If 0.3 showed you Portuguese, the game now follows your Vita's language.
+- **Widescreen fixed.** *Screen Aspect Ratio 16:9* now fills the Vita's screen with the game's own wider view (more to the
+  sides, nothing stretched, the HUD and menus keep their shape), and it is the default. Choose 4:3 in Options > Display for the
+  original picture. (In 0.3 the 16:9 picture was shown squeezed into 4:3, and with Progressive Scan on it was the 4:3 view
+  again.)
+- **Left stick fixed.** Pushing the left stick all the way now always makes Wander run. Many Vitas' sticks stop a little short
+  of the full range the game wants, so he walked. The old behaviour is Options > Controls > Left stick > Range > Classic.
+- **New controls options.** Remap every action (Control mapping, with a drawing of the Vita), a Southpaw layout, gyro aim,
+  the rear touchpad and the front screen's corners as buttons, dead zones / outer zones / response curves for each stick,
+  camera sensitivity, field of view, subtitles on or off with an optional dark band.
+- **Fixed:** scenery that flashed or went missing for a frame while riding (ground and water streaming in late), and Hydrus'
+  electric sparks showing through the lake's walls.
+
+### Known issues
+
+- The frame rate is not locked at 30 yet and drops in heavy scenes.
+- The game's own tutorial pictures still show the default buttons after a remap.
+
+### Reporting bugs
+
+[Open an issue](https://github.com/HenryKun55/celosia/issues) with where it happened, and attach `err.txt` and `log.txt`
+(and `flight.txt` / `crash.txt` / `nb_stop.txt` if present) from `ux0:data/celosia/`, copied before starting the game again.
+
+No game data is included: you need your own copy of the game (USA, SCUS-97472).
+````
