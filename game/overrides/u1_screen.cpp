@@ -45,8 +45,8 @@ int32_t u1Progressive(int32_t game)
 }
 
 // Round U3: where the 2D of a script (its sub-thread's first function) goes on the 16:9 picture: 1 the right edge, -1 the left,
-// 0 about the centre. The three scripts of the in-play HUD (PlayerSprStatusBegin, BossSprStatusBegin) draw all of it, each from
-// its own sub-thread: every sprite, gauge, flash and animation of an element has its script, whatever its own place or width.
+// 0 about the centre. The four scripts of the in-play HUD (started by PlayerSprStatusBegin, BossSprStatusBegin and
+// timeAttackTimeScriptBegin) draw all of it, each from its own sub-thread: every sprite, gauge, flash and animation of an element has its script, whatever its own place or width.
 // SOTC_U3=0: all about the centre, as U1.
 int u3HudSide(uint32_t script)
 {
@@ -57,6 +57,7 @@ int u3HudSide(uint32_t script)
     {
     case 0x013F93D8u: return 1;  // playerlifebar_script: the life bar, the grip ring and its flashes
     case 0x013FA800u: return 1;  // spriteselweapon: the weapon's icon (New Game+'s items too)
+    case 0x014006D8u: return 1;  // timeAttackTimeScript: the Time Attack clock, top right
     case 0x013FA370u: return -1; // bosslifebar_script: the colossus' life bar
     default: return 0;
     }

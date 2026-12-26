@@ -20569,7 +20569,7 @@
    "game/overrides/sotc_native.cpp"
   ],
   "round": "U3",
-  "evidence": "Round U3 (docs/u3.md): at 16:9 the in-play HUD (the life bar, the grip ring, the weapon's icon) sits by the picture's right edge and the colossus' life bar by its left edge, each 3/4 as wide as before and with the margin of the 4:3 picture, told by the script that draws them; everything else about the centre as U1. SOTC_U3=0: all of it about the centre (U1). 4:3: no change either way.",
+  "evidence": "Round U3 (docs/u3.md): at 16:9 the in-play HUD (the life bar, the grip ring, the weapon's icon, the Time Attack clock) sits by the picture's right edge and the colossus' life bar by its left edge, each 3/4 as wide as before and with the margin of the 4:3 picture, told by the script that draws them; everything else about the centre as U1. SOTC_U3=0: all of it about the centre (U1). 4:3: no change either way.",
   "role": "switch",
   "console": "not measured (a shift of the HUD's vertices)",
   "docs": [
