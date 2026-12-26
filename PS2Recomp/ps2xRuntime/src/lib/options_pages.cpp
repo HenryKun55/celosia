@@ -26,7 +26,9 @@
 #include <functional>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace options_pages
@@ -1365,29 +1367,108 @@ namespace
         std::unordered_map<int, game_text::PageGlyph> glyphs;
     } g_font;
 
+    // Round L2 (docs/l2.md section 3): a language change keeps the page drawn as it was until the new language's pictures of
+    // the page (the keys drawn in the last frame) are ready: they are unpacked on a thread, then uploaded and swapped in at
+    // once (no blank page, no long frame). Only the download prompts' pictures ("@dl:") go when their words change alone.
+    int g_offerOf = -1;
+    std::unordered_set<std::string> g_usedNow, g_usedLast; // the keys drawn this frame / the last one
+    struct Ready
+    {
+        std::string key;
+        int w = 0, h = 0;
+        bool ok = false;
+        std::vector<uint8_t> rgba;
+    };
+    std::thread *g_prep = nullptr;
+    std::atomic<bool> g_prepDone{false};
+    std::vector<Ready> g_prepOut;
+    int g_prepFor = -1;
+    uint64_t g_prepSinceMs = 0;
+    void unloadAll()
+    {
+        for (auto &kv : g_textures)
+            if (kv.second.have)
+                UnloadTexture(kv.second.texture);
+        g_textures.clear();
+    }
+    void upload(Tex &t, int w, int h, std::vector<uint8_t> &rgba)
+    {
+        Image image{rgba.data(), w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+        t.texture = LoadTextureFromImage(image);
+        t.have = t.texture.id != 0;
+    }
+    void pageFrame()
+    {
+        g_usedLast.swap(g_usedNow);
+        g_usedNow.clear();
+        const int og = game_text::offerGeneration();
+        if (og != g_offerOf)
+        {
+            for (auto it = g_textures.begin(); it != g_textures.end();)
+                if (it->first.compare(0, 4, "@dl:") == 0)
+                {
+                    if (it->second.have)
+                        UnloadTexture(it->second.texture);
+                    it = g_textures.erase(it);
+                }
+                else
+                    ++it;
+            g_offerOf = og;
+        }
+        const int generation = game_text::menuGeneration();
+        if (g_prep && g_prepDone.load(std::memory_order_acquire))
+        {
+            g_prep->join();
+            delete g_prep;
+            g_prep = nullptr;
+            if (g_prepFor == generation)
+            {
+                unloadAll();
+                for (Ready &r : g_prepOut)
+                {
+                    Tex &t = g_textures[r.key];
+                    if (r.ok)
+                        upload(t, r.w, r.h, r.rgba);
+                }
+                std::fprintf(stderr, "[l2] the pages' %u pictures of the new language ready in %llu ms (the page kept until then)\n",
+                             static_cast<unsigned>(g_prepOut.size()), static_cast<unsigned long long>(nowMs() - g_prepSinceMs));
+                g_texturesOf = generation;
+            }
+            g_prepOut.clear();
+        }
+        if (generation == g_texturesOf || g_prep)
+            return;
+        if (g_texturesOf < 0 || g_textures.empty())
+        {
+            unloadAll();
+            g_texturesOf = generation;
+            return;
+        }
+        std::vector<std::string> keys(g_usedLast.begin(), g_usedLast.end());
+        g_prepOut.clear();
+        g_prepOut.resize(keys.size());
+        for (size_t i = 0; i < keys.size(); ++i)
+            g_prepOut[i].key = keys[i];
+        g_prepFor = generation;
+        g_prepSinceMs = nowMs();
+        g_prepDone.store(false, std::memory_order_relaxed);
+        g_prep = new std::thread([] {
+            for (Ready &r : g_prepOut)
+                r.ok = game_text::pagePicture(r.key, r.w, r.h, r.rgba);
+            g_prepDone.store(true, std::memory_order_release);
+        });
+    }
     const Tex &picture(const std::string &key)
     {
-        const int generation = game_text::menuGeneration();
-        if (generation != g_texturesOf)
-        {
-            for (auto &kv : g_textures)
-                if (kv.second.have)
-                    UnloadTexture(kv.second.texture);
-            g_textures.clear();
-            g_texturesOf = generation;
-        }
+        g_usedNow.insert(key);
         auto found = g_textures.find(key);
         if (found != g_textures.end())
-            return found->second;
+            return found->second; // (while the next language is made ready: the previous one's)
         Tex &t = g_textures[key];
         int w = 0, h = 0;
         std::vector<uint8_t> rgba;
         if (game_text::pagePicture(key, w, h, rgba))
-        {
-            Image image{rgba.data(), w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
-            t.texture = LoadTextureFromImage(image);
-            t.have = t.texture.id != 0;
-        }
+            upload(t, w, h, rgba);
         return t;
     }
     const Font &font()
@@ -1759,6 +1840,7 @@ void draw(int screenWidth, int screenHeight)
     }
     g_k = std::min(screenWidth / 960.0f, screenHeight / 544.0f);
     g_fade = 1.0f;
+    pageFrame(); // (round L2)
     // the game's legend, bottom right where its own sits (it goes with the game's hidden list)
     {
         const float r = 912.0f;

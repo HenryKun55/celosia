@@ -13,7 +13,10 @@
 #include <cstring>
 #include <dirent.h>
 #include <memory>
+#include <atomic>
+#include <chrono>
 #include <mutex>
+#include <thread>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -320,11 +323,9 @@ namespace game_text
         // and en.txt's ids). Empty (an en.bin before L2): not checked.
         const std::string &wantedCompat()
         {
-            static std::string want;
-            static bool read = false;
-            if (!read)
+            static const std::string want = []
             {
-                read = true;
+                std::string want;
                 std::vector<uint8_t> d;
                 Language en;
                 if (readFile(std::string(kAppDir) + "en.bin", d) && readLanguageData(std::move(d), en, false))
@@ -334,7 +335,8 @@ namespace game_text
                         want = c->second;
                 }
                 std::fprintf(stderr, "[l2] packs must match %s\n", want.empty() ? "(nothing: an en.bin without @compat)" : want.c_str());
-            }
+                return want;
+            }();
             return want;
         }
         // One file's state: kPackOk, kPackOld (another version's sources: "@compat" differs or none), kPackBad (cut, damaged,
@@ -459,53 +461,147 @@ namespace game_text
 #endif
         }
 
-        // The chosen language loaded (under g_lock).
-        void choose()
+        // Round L2 (docs/l2.md section 3): a language change never stalls a frame. The Language row moves the setting at once;
+        // the language is taken only after the row has rested kRestUs, its file read, checked and indexed on a loader thread
+        // (the previous language stays in use meanwhile), and nothing is remade when what is shown does not change (two
+        // languages without a pack both show English: only the prompts' words change, offerGeneration()).
+        constexpr uint64_t kRestUs = 350000;
+        uint64_t nowUs()
         {
-            const int setting = hostmenu::settings().language.load();
-            if (setting == g_loadedSetting)
-                return;
-            g_loadedSetting = setting;
-            ++g_generation;
+            return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+        }
+        int g_offerGeneration = 0;
+        int g_wantSetting = -1;
+        uint64_t g_wantSinceUs = 0;
+        struct Load
+        {
+            int setting = -1;
+            std::string code; // "" / "en": English
+            int state = 0;    // kPack*
+            Language language, offer;
+            uint64_t tookUs = 0;
+        };
+        // (its own thread; reads only the files and wantedCompat)
+        void loadWork(Load &l)
+        {
+            const uint64_t t0 = nowUs();
+            if (!l.code.empty() && l.code != "en")
+            {
+                l.state = l2() ? loadPack(l.code, &l.language) : (readLanguage(l.code, l.language, false) ? kPackOk : kPackNone);
+                if (l.state != kPackOk)
+                {
+                    l.language = Language();
+                    std::vector<uint8_t> words;
+                    if (l2() && known(l.code) &&
+                        (!readFile(std::string(kAppDir) + "offer/" + l.code + ".bin", words) || !readLanguageData(std::move(words), l.offer, false)))
+                        l.offer = Language();
+                }
+            }
+            l.tookUs = nowUs() - t0;
+        }
+        std::thread *g_loader = nullptr; // (never a joinable global at exit)
+        std::atomic<bool> g_loaderDone{false};
+        bool g_loaderBusy = false;
+        Load g_load;
+        std::string codeOf(int setting)
+        {
             list();
             std::string code = setting == 0 ? systemCode() : setting == 1 ? "pt-BR" : setting == 2 ? "en" : "";
             if (setting >= 3 && static_cast<size_t>(setting - 3) < g_list.size())
                 code = g_list[static_cast<size_t>(setting - 3)].code;
-            g_language = Language();
+            return code;
+        }
+        // A finished load put in force (under g_lock).
+        void take(Load &l)
+        {
+            g_loadedSetting = l.setting;
+            const std::string shownBefore = g_language.code; // ("" English)
+            const std::string shownNow = l.state == kPackOk ? l.code : std::string();
+            const std::string missingBefore = g_missing;
             g_missing.clear();
-            g_offer = Language();
-            if (code.empty() || code == "en")
-                return;
-            const int state = l2() ? loadPack(code, &g_language) : (readLanguage(code, g_language, false) ? kPackOk : kPackNone);
-            if (state != kPackOk)
+            if (l.state != kPackOk && l2() && known(l.code))
             {
-                g_language = Language();
-                if (l2() && known(code))
+                // Round L2: no usable pack: English meanwhile; the Language row (and the first start) offer the download, in
+                // that language's own words (lang/offer/<code>.bin).
+                g_missing = l.code;
+                g_installed[l.code] = l.state;
+                std::fprintf(stderr, "[l2] %s: %s: the game's text stays English until it is downloaded or copied to %s "
+                                     "(its own words for the prompts: %s; read in %.1f ms)\n",
+                             l.code.c_str(), l.state == kPackOld ? "the pack is out of date" : l.state == kPackBad ? "the pack is damaged" : "no pack",
+                             kUserDir, l.offer.code.empty() ? "none" : "lang/offer", l.tookUs / 1000.0);
+            }
+            else if (l.state != kPackOk && !l.code.empty() && l.code != "en")
+                std::fprintf(stderr, "[l1] lang/%s.bin missing or damaged: the game's text stays English\n", l.code.c_str());
+            if (g_missing != missingBefore || g_offer.code != l.offer.code)
+            {
+                g_offer = std::move(l.offer);
+                ++g_offerGeneration;
+            }
+            if (shownNow == shownBefore && l.state != kPackOk)
+                return; // (English before and after: nothing to remake)
+            if (shownNow == shownBefore && shownNow == g_language.code && l.state == kPackOk && g_language.packed.size() == l.language.packed.size() &&
+                g_language.packed == l.language.packed)
+                return; // (the same file again)
+            g_language = std::move(l.language);
+            ++g_generation;
+            if (l.state == kPackOk)
+            {
+                g_installed[l.code] = kPackOk;
+                if (l2())
                 {
-                    // Round L2: no pack yet: English meanwhile; the Language row (and the first start) offer the download,
-                    // in that language's own words (lang/offer/<code>.bin).
-                    g_missing = code;
-                    g_installed[code] = state;
-                    std::vector<uint8_t> words;
-                    if (!readFile(std::string(kAppDir) + "offer/" + code + ".bin", words) || !readLanguageData(std::move(words), g_offer, false))
-                        g_offer = Language();
-                    std::fprintf(stderr, "[l2] no pack for %s: the game's text stays English until it is downloaded or copied to %s "
-                                         "(its own words for the prompts: %s)\n",
-                                 code.c_str(), kUserDir, g_offer.code.empty() ? "none" : "lang/offer");
-                    return;
+                    const auto v = g_language.menu.find("@version");
+                    std::fprintf(stderr, "[l2] pack %s made for %s (read in %.1f ms)\n", l.code.c_str(),
+                                 v == g_language.menu.end() ? "a version before L2" : v->second.c_str(), l.tookUs / 1000.0);
                 }
-                std::fprintf(stderr, "[l1] lang/%s.bin missing or damaged: the game's text stays English\n", code.c_str());
+                readRegions();
+                std::fprintf(stderr, "[l1] game text: %s (%s), %u pieces\n", g_language.english.c_str(), g_language.code.c_str(),
+                             static_cast<unsigned>(g_language.pieces.size()));
+            }
+            else
+                std::fprintf(stderr, "[l1] game text: English\n");
+        }
+
+        // The chosen language loaded (under g_lock). The first time (the boot, nothing drawn yet) at once; later on the loader.
+        void choose()
+        {
+            if (g_loaderBusy)
+            {
+                if (!g_loaderDone.load(std::memory_order_acquire))
+                    return;
+                g_loader->join();
+                delete g_loader;
+                g_loader = nullptr;
+                g_loaderBusy = false;
+                take(g_load);
+            }
+            const int setting = hostmenu::settings().language.load();
+            if (setting == g_loadedSetting)
+                return;
+            if (g_loadedSetting < 0 && g_generation == 0)
+            {
+                Load l;
+                l.setting = setting, l.code = codeOf(setting);
+                loadWork(l);
+                take(l);
+                ++g_generation; // (the first: everything made from it)
                 return;
             }
-            g_installed[code] = kPackOk;
-            if (l2())
+            const uint64_t now = nowUs();
+            if (setting != g_wantSetting)
             {
-                const auto v = g_language.menu.find("@version");
-                std::fprintf(stderr, "[l2] pack %s made for %s\n", code.c_str(), v == g_language.menu.end() ? "a version before L2" : v->second.c_str());
+                g_wantSetting = setting, g_wantSinceUs = now;
+                return;
             }
-            readRegions();
-            std::fprintf(stderr, "[l1] game text: %s (%s), %u pieces\n", g_language.english.c_str(), g_language.code.c_str(),
-                         static_cast<unsigned>(g_language.pieces.size()));
+            if (now - g_wantSinceUs < kRestUs && g_loadedSetting >= 0)
+                return;
+            g_load = Load();
+            g_load.setting = setting, g_load.code = codeOf(setting);
+            g_loaderDone.store(false, std::memory_order_relaxed);
+            g_loaderBusy = true;
+            g_loader = new std::thread([] {
+                loadWork(g_load);
+                g_loaderDone.store(true, std::memory_order_release);
+            });
         }
 
         // Round L2: the download's state (under g_lock). A pack that landed: the packs are looked for again and the chosen
@@ -581,6 +677,11 @@ namespace game_text
         std::lock_guard<std::mutex> lock(g_lock);
         return g_generation;
     }
+    int offerGeneration()
+    {
+        std::lock_guard<std::mutex> lock(g_lock);
+        return g_offerGeneration;
+    }
 
     bool menuPicture(const char *text, bool wrapped, int &width, int &height, std::vector<uint8_t> &rgba)
     {
@@ -640,22 +741,41 @@ namespace game_text
 
     bool pagePicture(const std::string &key, int &width, int &height, std::vector<uint8_t> &rgba)
     {
-        std::lock_guard<std::mutex> lock(g_lock);
-        const std::string id = "pg:" + key;
-        if (!off())
+        // (round L2: the piece's packed bytes copied under the lock and unpacked outside it, so a page being made ready on
+        // another thread never holds the game's text up)
+        Piece p;
+        std::vector<uint8_t> blob;
         {
-            choose();
-            const auto it = g_language.pieces.find(id);
-            if (it != g_language.pieces.end())
-                return toRgba(g_language, it->second, width, height, rgba);
-            // round L2: the chosen language has no pack yet: its own words for the download prompts
-            const auto offer = g_offer.pieces.find(id);
-            if (offer != g_offer.pieces.end())
-                return toRgba(g_offer, offer->second, width, height, rgba);
+            std::lock_guard<std::mutex> lock(g_lock);
+            const std::string id = "pg:" + key;
+            const Language *from = nullptr;
+            const Piece *found = nullptr;
+            if (!off())
+            {
+                choose();
+                auto it = g_language.pieces.find(id);
+                if (it != g_language.pieces.end())
+                    from = &g_language, found = &it->second;
+                else if ((it = g_offer.pieces.find(id)) != g_offer.pieces.end()) // (round L2: no pack yet: its own words for the prompts)
+                    from = &g_offer, found = &it->second;
+            }
+            if (!from)
+            {
+                const Language &en = english();
+                const auto it = en.pieces.find(id);
+                if (it == en.pieces.end())
+                    return false;
+                from = &en, found = &it->second;
+            }
+            p = *found;
+            if (p.at + p.bytes > from->packed.size())
+                return false;
+            blob.assign(from->packed.begin() + static_cast<std::ptrdiff_t>(p.at), from->packed.begin() + static_cast<std::ptrdiff_t>(p.at + p.bytes));
         }
-        const Language &en = english();
-        const auto it = en.pieces.find(id);
-        return it != en.pieces.end() && toRgba(en, it->second, width, height, rgba);
+        Language one;
+        one.packed = std::move(blob);
+        p.at = 0;
+        return toRgba(one, p, width, height, rgba);
     }
 
     bool pageFont(int &width, int &height, std::vector<uint8_t> &rgba, float &ascent, std::vector<PageGlyph> &glyphs)

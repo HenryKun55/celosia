@@ -28,6 +28,8 @@ namespace game_text
     bool menuPicture(const char *text, bool wrapped, int &width, int &height, std::vector<uint8_t> &rgba);
     // +1 at each language change (pictures made from menuPicture are stale then).
     int menuGeneration();
+    // Round L2: +1 when the download prompts' words change ("@dl:" pictures) without the language shown changing.
+    int offerGeneration();
 
     // Round M2: the options pages' pictures: "pg:<English>" ("page: <English> = <text>" lines) of the chosen language,
     // else English's (lang/en.bin); RGBA8, white letters (coloured button icons). "@name": the language's own name.
