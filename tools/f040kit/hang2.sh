@@ -15,7 +15,7 @@ IN="300v:START:12;+120v:START:12;+120v:START:12;+120v:START:12;+150v:CROSS:8:r90
 export IN MCD=$W/Mcd001-console.ps2 SETTINGS=$W/settings-console.cfg SHOTS_FROM=${SHOTS_FROM:-50} SHOTS_EVERY=1 MHZ=240 NOSND=1 T3=$T
 bash $SH/v3klock.sh bash $SH/slot.sh bash $W/v3k.sh $V $N ${SECS:-90} "SOTC_TELEPORT=2000:301.07,3.62,-288.05,3.14159,${AG:--7,0}h60" \
   SOTC_RIDE_STEER=2105 SOTC_POS_LOG=5 SOTC_AUDIO_LOG=0 SOTC_FRAME_LOG=1 > $W/$N.out 2>&1
-awk '/^\[pos\] frame/ && NF >= 19 && $3 >= 2230 && $3 < 2930 { if ($9*$9+$10*$10+$11*$11 < 4) { loc++; if (!f) f=$3; l=$3; next } n++
+awk '/^\[pos\] frame/ && NF >= 19 && ($9 != 0 || $10 != 0 || $11 != 0) && $3 >= 2230 && $3 < 2930 { if ($9*$9+$10*$10+$11*$11 < 4) { loc++; if (!f) f=$3; l=$3; next } n++
   d=sqrt(($9+301.07)^2+($10-3.62)^2+($11-288.05)^2); if (d>m) m=d; if ($10>top) top=$10 }
   END { printf "%s: attached in %d lines (frames %d-%d), %d world lines, highest %.1f, farthest %.1f\n", (m>30)?"THROWN":(loc>20?"ATTACHED":"NOT ATTACHED"), loc, f, l, n, top, m }' runs/$N/err.txt > $N.verdict
 echo "unh $(grep -ac Unhandled runs/$N/err.txt)" >> $N.verdict; cat $N.verdict

@@ -16,6 +16,8 @@ for f in b.sh build.sh buildA.sh gates.sh patchup.sh v3k.sh vita3k.sh grab.sh se
          sync.sh setup.sh seen.inc art.sh ride.sh vid.sh flash.py flashrun.sh in_ride.txt tp_ride.txt route.sh menu.sh rc.sh soak.sh \
          notes.sh lang.sh settings-console.cfg l2final.sh server.py; do fix $F/$f > $W/$f; done
 fix $WT/tools/u2kit/u2.sh > $W/u2.sh; fix $WT/tools/x1kit/boss.sh > $W/boss.sh; fix $WT/tools/u3kit/u3.sh > $W/u3.sh
+# (every tree's Vita in English: else the first start offers the tree's language and takes the routes' buttons: a New Game instead)
+echo "perl -pi -e 's/^sys-lang: .*/sys-lang: 1/' \$W/trees/vita3k-celosia-\$n/config.yml" >> $W/setup.sh
 [ -d $W/badpacks ] || cp -R $F/badpacks $W/badpacks
 [ -d $W/oldlibs ] || cp -R $S/m2-kit/oldlibs $W/oldlibs
 cp -n $S/shared/cards/Mcd001-console.ps2 $W/ 2>/dev/null || true
