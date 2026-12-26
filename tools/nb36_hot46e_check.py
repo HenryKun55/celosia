@@ -661,7 +661,9 @@ def build(tmp, mutant, opt, covflags=False):
     dsrc = os.path.join(tmp, 'drv.cpp')
     head = RD.DRIVER_HEAD.replace('#include "old_body.inc"\n#include "root_dyn.cpp"\n', '')
     # the world (Rng and the stand-in) before the bodies: dc1mot::baseCall is defined there
-    open(dsrc, 'w').write(head + WORLD + '#include "old_body.inc"\n' + ''.join('#include "%s"\n' % n for n in NEWS) + TAIL)
+    open(dsrc, 'w').write(head + WORLD + '#include "old_body.inc"\n'
+                          # round DX1 (docs/dx1.md): the trail made, as SOTC_DX1=0 or Heat haze on
+                          'namespace sotc_native { bool hazeSwordLeftOut(uint8_t *) { return false; } }\n' + ''.join('#include "%s"\n' % n for n in NEWS) + TAIL)
     exe = os.path.join(tmp, 'drv')
     cmd = ['nice', '-n', '20', 'clang++', '-std=c++20', opt, '-w', '-fno-strict-aliasing', '-fwrapv', '-ffp-contract=off', '-frounding-math',
            '-DUSE_SSE2NEON', '-I', inc, '-I', OA.sse2neon_dir(), dsrc, '-o', exe]

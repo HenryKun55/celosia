@@ -98,6 +98,7 @@ namespace char104 // round 104 (decomp_char104.cpp)
 #include "disp_types.h" // round NB52 fork D: the model hook on named records
 #include "x3_draw.h"
 #include "z4_sync.h"
+#include "haze_core.h" // round DX1
 #include "ThreadNaming.h"
 
 #include <algorithm>
@@ -5896,6 +5897,16 @@ namespace sotc_native
         uint64_t textureBytes = 0;
     };
     void draw2DRun(Draw2DJob &job);
+    // Round DX1 (docs/dx1.md): a character's heat haze strips made and drawn by the worker from the game thread's copy.
+    struct HazeJob
+    {
+        haze_core::In in;
+        native_renderer::DrawState state;
+        bool shown = true;                             // SOTC_DX1_CHECK=1: compared, not drawn
+        std::vector<native_renderer::Vertex> expected; // (the same strips as made on the game thread)
+    };
+    bool nativeDraws();
+    void hazeRun(HazeJob &job);
     enum : uint8_t
     {
         kJobModel,
@@ -5903,9 +5914,10 @@ namespace sotc_native
         kJobShadow,
         kJobPtcl,
         kJob2D,
-        kJobKick // round 34: skinAtKick on the kick's palettes (SOTC_KICK_DEFER)
+        kJobKick, // round 34: skinAtKick on the kick's palettes (SOTC_KICK_DEFER)
+        kJobHaze  // round DX1
     };
-    const char *const kJobHangNames[6] = {"in a model job", "in a mesh job", "in a shadow job", "in a particle job", "in a 2D job", "in a kick job"}; // round HW1
+    const char *const kJobHangNames[7] = {"in a model job", "in a mesh job", "in a shadow job", "in a particle job", "in a 2D job", "in a kick job", "in a haze job"}; // round HW1
     struct HookJob
     {
         uint8_t kind = kJobModel;
@@ -5914,6 +5926,7 @@ namespace sotc_native
         ShadowDispJob shadow;
         PtclVtxJob ptcl;
         Draw2DJob draw2d;
+        HazeJob haze;
         uint32_t kick = 0; // round 34: its KickJob (g_kickJobs; not one a ring slot, which would keep every palette's room)
         // Round P4: the garbage moves as they were at the hand-over (the worker's view while it runs the job).
         uint32_t moveSerial = 0, moveCount = 0;
@@ -6234,6 +6247,8 @@ namespace sotc_native
                 }
                 return false;
             }
+            case kJobHaze: // (a copy: no guest memory)
+                return false;
             case kJob2D:
                 if (!j.draw2d.textured)
                     return false;
@@ -6493,7 +6508,7 @@ namespace sotc_native
                 // Round P4: the job sees the garbage moves as they were at its hand-over.
                 sotc_decomp::t_moveViewSerial = job.moveSerial;
                 sotc_decomp::t_moveViewCount = job.moveCount;
-                ps2_hang::mark(ps2_hang::kHook, kJobHangNames[job.kind < 6u ? job.kind : 0u]);
+                ps2_hang::mark(ps2_hang::kHook, kJobHangNames[job.kind < 7u ? job.kind : 0u]);
                 runJob(job);
                 if (start)
                     g_jobUs += native_renderer::nowUs() - start;
@@ -7969,6 +7984,205 @@ namespace sotc_native
         g_2dDefer = false;
         g_layers.pop_back();
         g_requested = requested;
+    }
+    // ---- Round DX1 (docs/dx1.md): the heat haze strips (haze_strips.cpp) off the game thread ------------------------------
+    //
+    // The strips were made on the game thread, strip by strip, whatever the settings: with Heat haze off (Medium, Low) the
+    // renderer then left every one of them out (native_renderer::draw). Now: off, they are not made; on, the game thread copies
+    // what they are made of (haze_core::In: the segments, the bones they name, the matrices) into a job of the hook worker's,
+    // in the draws' order, and the worker makes and draws them. The job reads no guest memory.
+    // SOTC_DX1=0: as before. SOTC_DX1_AB=1 (dev): only on even frames. SOTC_DX1_CHECK=1 (dev): the strips made the old way
+    // too and drawn, the core's compared with them bit for bit on the game thread, and the worker's with the core's.
+    // SOTC_DX1_LOG=<frames> (dev): the [dx1] line.
+    namespace dx1
+    {
+        struct Params
+        {
+            bool on = true, ab = false, check = false;
+            uint32_t log = 0;
+            Params()
+            {
+                const char *e = std::getenv("SOTC_DX1"); // the kill switch
+                on = !(e && e[0] == '0');
+                ab = (e = ps2_diag::env("SOTC_DX1_AB")) && e[0] == '1';
+                check = (e = ps2_diag::env("SOTC_DX1_CHECK")) && e[0] == '1';
+                if ((e = ps2_diag::env("SOTC_DX1_LOG")))
+                    log = static_cast<uint32_t>(std::strtoul(e, nullptr, 10));
+                std::fprintf(stderr, "[dx1] heat haze strips off the game thread: %s%s%s\n", on ? "on" : "off", ab ? " (even frames)" : "", check ? " (check)" : "");
+            }
+        };
+        const Params &P()
+        {
+            static const Params p;
+            return p;
+        }
+        uint64_t g_skipped = 0, g_sword = 0, g_jobs = 0, g_segments = 0, g_told = 0;                        // the game thread's
+        uint64_t g_checked = 0, g_differ = 0, g_checkedVerts = 0, g_uncompared = 0;                         // the check's (the game thread's)
+        std::atomic<uint32_t> g_drawn{0}, g_clipped{0}, g_behind{0}, g_workerChecked{0}, g_workerDiffer{0}; // the worker's
+        std::vector<native_renderer::Vertex> g_core;
+        haze_core::Stats g_coreStats;
+        uint64_t g_declined[5] = {}; // state, a packet open, the primitive, not drawn by its ALPHA, a bone's index
+        void report()
+        {
+            if (P().log == 0u || g_frame < g_told + P().log)
+                return;
+            g_told = g_frame;
+            std::fprintf(stderr,
+                         "[dx1] frame %llu: characters left out %llu (swords %llu), handed over %llu (segments %llu); triangles drawn %u, clipped %u, behind %u; check: %llu characters, "
+                         "%llu differ (%llu vertices), %llu with a clipped triangle; the worker's %u, %u differ; made as before %llu %llu %llu %llu %llu\n",
+                         (unsigned long long)g_frame, (unsigned long long)g_skipped, (unsigned long long)g_sword, (unsigned long long)g_jobs, (unsigned long long)g_segments,
+                         static_cast<unsigned>(g_drawn.load(std::memory_order_relaxed)), static_cast<unsigned>(g_clipped.load(std::memory_order_relaxed)),
+                         static_cast<unsigned>(g_behind.load(std::memory_order_relaxed)), (unsigned long long)g_checked, (unsigned long long)g_differ,
+                         (unsigned long long)g_checkedVerts, (unsigned long long)g_uncompared, static_cast<unsigned>(g_workerChecked.load(std::memory_order_relaxed)),
+                         static_cast<unsigned>(g_workerDiffer.load(std::memory_order_relaxed)), (unsigned long long)g_declined[0], (unsigned long long)g_declined[1],
+                         (unsigned long long)g_declined[2], (unsigned long long)g_declined[3], (unsigned long long)g_declined[4]);
+        }
+    }
+    bool hazeDeclined(int why, uint32_t w)
+    {
+        if (dx1::g_declined[why]++ < 3u && dx1::P().log)
+            std::fprintf(stderr, "[dx1] frame %llu: made as before (%d, %08x; ALPHA %llx)\n", (unsigned long long)g_frame, why, static_cast<unsigned>(w), (unsigned long long)g_2d.alpha);
+        return false;
+    }
+    int hazeMode(uint8_t *rdram)
+    {
+        const dx1::Params &p = dx1::P();
+        if (!p.on || !nativeDraws())
+            return 0;
+        syncFrame(rdram);
+        dx1::report();
+        if ((p.ab && (g_frame & 1u) != 0u) || word(0x0118B5B0u) != 0u)
+            return 0;
+        if (!native_renderer::tuning().heatHaze && !p.check)
+            return 1;
+        return hookjobs::g_on ? 2 : 0;
+    }
+    bool hazeDraws(const uint64_t *pairs)
+    {
+        Assembler &a = g_2d;
+        const uint64_t blend = a.alpha & 0xFFu;
+        const bool unchanged = (pairs[2] & 0x40u) && (blend & 3u) == ((blend >> 2) & 3u) && ((blend >> 6) & 3u) == 1u; // (flush2D's)
+        static const bool idColours = ps2_diag::env("SOTC_NATIVE_IDCOLOR") != nullptr;
+        if (unchanged || idColours || !(pairs[2] & 0x10u))
+            return false;
+        a.test[pairs[1] == 0x48u ? 1 : 0] = pairs[0];
+        a.prim = pairs[2];
+        a.strip.clear();
+        if (!native_renderer::tuning().heatHaze && !dx1::P().check)
+            ++dx1::g_skipped;
+        return true;
+    }
+    // The sword's trail (sword_blur.cpp) is drawn from the copy of the screen too (round W2's glEndHook): with Heat haze off
+    // the renderer leaves it out. glBegin's TEST noted as its first quad's pairs would have set it.
+    bool hazeSwordLeftOut(uint8_t *rdram)
+    {
+        if (hazeMode(rdram) != 1 || !w2WaterOn())
+            return false;
+        const uint32_t gl = 0x01186390u;
+        g_2d.test[word(gl + 0x30u) != 0u ? 1 : 0] =
+            static_cast<uint64_t>((static_cast<int64_t>(static_cast<int32_t>(word(gl + 0x34u) + 1u)) << 17) | (word(gl + 0x38u) != 0u ? 0x1164A : 0x11001));
+        ++dx1::g_sword;
+        return true;
+    }
+    haze_core::In *hazeTake()
+    {
+        // the 2D batch before them drawn before them, as their first triangle's new state did
+        g_2dDefer = true;
+        flush2D();
+        g_2dDefer = false;
+        return &hookjobs::next().haze.in;
+    }
+    void hazePush(uint32_t layer, const uint64_t *pairs)
+    {
+        HookJob &hj = hookjobs::next(); // (hazeTake's)
+        hj.kind = kJobHaze;
+        HazeJob &job = hj.haze;
+        haze_core::In &in = job.in;
+        in.prim = pairs[2];
+        in.alpha = g_2d.alpha;
+        in.eyeKnown = g_cameraContext != 0u;
+        in.zA = in.eyeKnown ? real(g_cameraContext + 0x4A0u + 10u * 4u) : 0.0f; // (viewDepth's)
+        in.zB = in.eyeKnown ? real(g_cameraContext + 0x4A0u + 14u * 4u) : 0.0f;
+        in.fpscr = haze_core::FloatMode::now();
+        native_renderer::DrawState state; // as flush2D's
+        state.screen = true;
+        state.screenCopy = true;
+        state.blend = !(in.prim & 0x40u) ? native_renderer::Blend::Opaque
+                      : ((in.alpha & 0xFFu) == 0x48u ? native_renderer::Blend::Additive : native_renderer::Blend::Normal);
+        state.order = layer;
+        state.screenDepthTest = true;
+        job.state = state;
+        job.shown = true;
+        job.expected.clear();
+        ++dx1::g_jobs;
+        dx1::g_segments += in.segments.size();
+        if (dx1::P().check)
+        {
+            dx1::g_core.clear();
+            dx1::g_coreStats = haze_core::Stats{};
+            haze_core::make(in, dx1::g_core, dx1::g_coreStats);
+            job.shown = false;
+            job.expected = dx1::g_core;
+        }
+        hookjobs::push();
+    }
+    bool hazeChecking() { return dx1::P().check; }
+    void hazeCheckBegin()
+    {
+        g_2dDefer = true;
+        flush2D();
+        g_2dDefer = false;
+    }
+    void hazeCheckEnd()
+    {
+        if (dx1::g_coreStats.clipped + dx1::g_coreStats.behind != 0u)
+        {
+            ++dx1::g_uncompared; // (glEnd's software clip drew: another state's batches)
+            return;
+        }
+        const std::vector<native_renderer::Vertex> &was = g_2d.batch, &core = dx1::g_core;
+        ++dx1::g_checked;
+        dx1::g_checkedVerts += core.size();
+        if (was.size() == core.size() && (core.empty() || std::memcmp(was.data(), core.data(), core.size() * sizeof(core[0])) == 0))
+            return;
+        if (++dx1::g_differ > 20u)
+            return;
+        size_t i = 0;
+        while (i < was.size() && i < core.size() && std::memcmp(&was[i], &core[i], sizeof(core[0])) == 0)
+            ++i;
+        std::fprintf(stderr, "[dx1chk] frame %llu: %u vertices, the core %u; the first that differs %u\n", (unsigned long long)g_frame, static_cast<unsigned>(was.size()),
+                     static_cast<unsigned>(core.size()), static_cast<unsigned>(i));
+        if (i < was.size() && i < core.size())
+            for (const native_renderer::Vertex *v : {&was[i], &core[i]})
+                std::fprintf(stderr, "[dx1chk]   %.9g %.9g %.9g uv %.9g %.9g rgba %u %u %u %u\n", (double)v->x, (double)v->y, (double)v->z, (double)v->u, (double)v->v, v->r, v->g, v->b,
+                             v->a);
+    }
+    void hazeRun(HazeJob &job)
+    {
+        static std::vector<native_renderer::Vertex> made; // (the worker's)
+        made.clear();
+        haze_core::Stats st;
+        {
+            const haze_core::FloatMode mode(job.in.fpscr);
+            haze_core::make(job.in, made, st);
+        }
+        dx1::g_drawn.fetch_add(st.drawn, std::memory_order_relaxed);
+        dx1::g_clipped.fetch_add(st.clipped, std::memory_order_relaxed);
+        dx1::g_behind.fetch_add(st.behind, std::memory_order_relaxed);
+        if (!job.shown)
+        {
+            dx1::g_workerChecked.fetch_add(1, std::memory_order_relaxed);
+            if (made.size() != job.expected.size() || (!made.empty() && std::memcmp(made.data(), job.expected.data(), made.size() * sizeof(made[0])) != 0))
+                dx1::g_workerDiffer.fetch_add(1, std::memory_order_relaxed);
+            return;
+        }
+        if (made.empty())
+            return;
+        static const float fromDepth[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0}; // (flush2D's)
+        const uint64_t mesh = (1ull << 62) | g_skinnedDraws++;
+        native_renderer::uploadMesh(mesh, made.data(), static_cast<uint32_t>(made.size()), true);
+        native_renderer::draw(mesh, fromDepth, job.state);
+        ++g_frameDraws;
     }
     // Round NB51 (fork A): one body per hook. Round S4's lean twins (gsRegLean / pushLayerLean / popLayerLean, the
     // release's path) are the hooks now; the full bodies they stood in front of ran only with a debugging switch set
@@ -12865,6 +13079,9 @@ namespace sotc_native
         case kJob2D:
             draw2DRun(job.draw2d);
             break;
+        case kJobHaze:
+            hazeRun(job.haze);
+            break;
         case kJobKick:
             kickRun(g_kickJobs[job.kick]);
             g_kickDone.fetch_add(1, std::memory_order_release);
@@ -12899,6 +13116,7 @@ namespace sotc_native
                     std::remove_reference_t<decltype(v)>().swap(v);
             };
             trim(job.draw2d.batch);
+            trim(job.haze.in.bones);
             trim(job.model.palette);
             trim(job.model.scrolls);
             trim(job.mesh.grid);

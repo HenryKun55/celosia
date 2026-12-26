@@ -210,6 +210,7 @@ namespace ps2_load { struct GameZone { explicit GameZone(uint32_t) {} }; inline 
 #define A9_MEMEQ(a, b, n) (std::memcmp(a, b, n) == 0)
 static std::vector<uint64_t> *g_log;
 static bool g_native;
+namespace haze_core { struct In; }
 namespace sotc_native
 {
     bool nativeDraws() { g_log->push_back(0x4A7140000ULL | (g_native ? 1u : 0u)); return g_native; }
@@ -219,6 +220,15 @@ namespace sotc_native
         g_log->push_back(haze);
         for (uint32_t i = 0; i < 2u * count && i < 64u; ++i) g_log->push_back(pairs[i]);
     }
+    // round DX1 (docs/dx1.md): the strips made here, as SOTC_DX1=0
+    int hazeMode(uint8_t *) { return 0; }
+    bool hazeDraws(const uint64_t *) { std::abort(); }
+    haze_core::In *hazeTake() { std::abort(); }
+    void hazePush(uint32_t, const uint64_t *) { std::abort(); }
+    bool hazeDeclined(int, uint32_t) { std::abort(); }
+    bool hazeChecking() { return false; }
+    void hazeCheckBegin() {}
+    void hazeCheckEnd() {}
 }
 '''
 
@@ -708,10 +718,11 @@ def build(tmp, mutant, opt, covflags=False):
     for h in ('ps2_recompiled_stubs.h', 'ps2_syscalls.h', 'ps2_stubs.h', 'runtime/ps2_memory.h', 'runtime/ps2_diag.h'):
         open(os.path.join(inc, h), 'w').write('#pragma once\n')
     sd = OA.SOTC_DECOMP_STUB.replace('#define SOTC_DECOMP_FUNCTION(address, name, fn)', '#define SOTC_DECOMP_FUNCTION(address, name, fn)\n#define SOTC_DECOMP_AB_FUNCTION(address, name, fn)\n#define SOTC_DECOMP_FLOAT_FUNCTION(address, name, fn)')
-    open(os.path.join(inc, 'sotc_decomp.h'), 'w').write(sd + DECOMP_EXTRA)
+    open(os.path.join(inc, 'sotc_decomp.h'), 'w').write(sd + DECOMP_EXTRA + '\n#define SOTC_REMADE(address, name, fn)\n')
     open(os.path.join(inc, 'd1_native.h'), 'w').write(H43.d1_native())
     open(os.path.join(inc, 'a9cmp.h'), 'w').write(a9cmp_h())
-    for n in ('host_kit.h', 'gl_leaves.h', 'gl_leaves.cpp'):
+    open(os.path.join(inc, 'runtime/native_renderer.h'), 'w').write(open(os.path.join(WT, 'PS2Recomp/ps2xRuntime/include/runtime/native_renderer.h')).read())
+    for n in ('host_kit.h', 'gl_leaves.h', 'gl_leaves.cpp', 'haze_core.h'):
         open(os.path.join(inc, n), 'w').write(open(os.path.join(WT, 'game/overrides', n)).read())
     srcs = {n: open(os.path.join(WT, 'game/overrides', n)).read() for n in NEWS}
     if mutant:
