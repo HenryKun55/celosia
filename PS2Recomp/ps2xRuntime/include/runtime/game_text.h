@@ -30,6 +30,8 @@ namespace game_text
     int menuGeneration();
     // Round L2: +1 when the download prompts' words change ("@dl:" pictures) without the language shown changing.
     int offerGeneration();
+    // Round L2: called first on a helper thread of the language change: the lowest priority, core 1 (game_text.cpp).
+    void backgroundThread();
 
     // Round M2: the options pages' pictures: "pg:<English>" ("page: <English> = <text>" lines) of the chosen language,
     // else English's (lang/en.bin); RGBA8, white letters (coloured button icons). "@name": the language's own name.

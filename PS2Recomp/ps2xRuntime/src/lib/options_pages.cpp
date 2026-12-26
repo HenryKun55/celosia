@@ -1368,10 +1368,14 @@ namespace
     } g_font;
 
     // Round L2 (docs/l2.md section 3): a language change keeps the page drawn as it was until the new language's pictures of
-    // the page (the keys drawn in the last frame) are ready: they are unpacked on a thread, then uploaded and swapped in at
-    // once (no blank page, no long frame). Only the download prompts' pictures ("@dl:") go when their words change alone.
+    // the page (the keys drawn in the last frame) are ready: they are unpacked on a helper thread (game_text::backgroundThread:
+    // the lowest priority, core 1), then uploaded and swapped in at once (no blank page, no long frame). The download
+    // prompts' pictures ("@dl:", the language's own words from lang/offer) change with the row without a menu change: their
+    // old pictures stay drawn while the new ones are unpacked the same way, and one not drawn before (the first prompt on the
+    // page) is unpacked there too and shows a few frames later; the page around it is drawn meanwhile.
     int g_offerOf = -1;
     std::unordered_set<std::string> g_usedNow, g_usedLast; // the keys drawn this frame / the last one
+    std::unordered_set<std::string> g_missed;               // "@dl:" keys asked for with no picture yet
     struct Ready
     {
         std::string key;
@@ -1382,7 +1386,8 @@ namespace
     std::thread *g_prep = nullptr;
     std::atomic<bool> g_prepDone{false};
     std::vector<Ready> g_prepOut;
-    int g_prepFor = -1;
+    bool g_prepWhole = false; // the whole page (a menu change) or only "@dl:" pictures
+    int g_prepFor = -1, g_prepOffer = -1;
     uint64_t g_prepSinceMs = 0;
     void unloadAll()
     {
@@ -1397,31 +1402,35 @@ namespace
         t.texture = LoadTextureFromImage(image);
         t.have = t.texture.id != 0;
     }
+    bool isPrompt(const std::string &key) { return key.compare(0, 4, "@dl:") == 0; }
+    void startPrep(std::vector<std::string> keys, bool whole, int generation, int offer)
+    {
+        g_prepOut.clear();
+        g_prepOut.resize(keys.size());
+        for (size_t i = 0; i < keys.size(); ++i)
+            g_prepOut[i].key = std::move(keys[i]);
+        g_prepWhole = whole, g_prepFor = generation, g_prepOffer = offer;
+        g_prepSinceMs = nowMs();
+        g_prepDone.store(false, std::memory_order_relaxed);
+        g_prep = new std::thread([] {
+            game_text::backgroundThread();
+            for (Ready &r : g_prepOut)
+                r.ok = game_text::pagePicture(r.key, r.w, r.h, r.rgba);
+            g_prepDone.store(true, std::memory_order_release);
+        });
+    }
     void pageFrame()
     {
         g_usedLast.swap(g_usedNow);
         g_usedNow.clear();
-        const int og = game_text::offerGeneration();
-        if (og != g_offerOf)
-        {
-            for (auto it = g_textures.begin(); it != g_textures.end();)
-                if (it->first.compare(0, 4, "@dl:") == 0)
-                {
-                    if (it->second.have)
-                        UnloadTexture(it->second.texture);
-                    it = g_textures.erase(it);
-                }
-                else
-                    ++it;
-            g_offerOf = og;
-        }
         const int generation = game_text::menuGeneration();
+        const int og = game_text::offerGeneration();
         if (g_prep && g_prepDone.load(std::memory_order_acquire))
         {
             g_prep->join();
             delete g_prep;
             g_prep = nullptr;
-            if (g_prepFor == generation)
+            if (g_prepWhole && g_prepFor == generation)
             {
                 unloadAll();
                 for (Ready &r : g_prepOut)
@@ -1432,31 +1441,59 @@ namespace
                 }
                 std::fprintf(stderr, "[l2] the pages' %u pictures of the new language ready in %llu ms (the page kept until then)\n",
                              static_cast<unsigned>(g_prepOut.size()), static_cast<unsigned long long>(nowMs() - g_prepSinceMs));
-                g_texturesOf = generation;
+                g_texturesOf = generation, g_offerOf = g_prepOffer;
+                g_missed.clear();
+            }
+            else if (!g_prepWhole && g_prepFor == generation && g_prepOffer == og)
+            {
+                for (Ready &r : g_prepOut)
+                {
+                    Tex &t = g_textures[r.key];
+                    if (t.have)
+                        UnloadTexture(t.texture);
+                    t = Tex();
+                    if (r.ok)
+                        upload(t, r.w, r.h, r.rgba);
+                    g_missed.erase(r.key);
+                }
+                std::fprintf(stderr, "[l2] the page's %u download prompt pictures ready in %llu ms\n", static_cast<unsigned>(g_prepOut.size()),
+                             static_cast<unsigned long long>(nowMs() - g_prepSinceMs));
+                g_offerOf = og;
             }
             g_prepOut.clear();
         }
-        if (generation == g_texturesOf || g_prep)
+        if (g_prep)
             return;
-        if (g_texturesOf < 0 || g_textures.empty())
+        if (generation != g_texturesOf)
         {
-            unloadAll();
-            g_texturesOf = generation;
+            if (g_texturesOf < 0 || g_textures.empty())
+            {
+                unloadAll();
+                g_texturesOf = generation, g_offerOf = og;
+                g_missed.clear();
+                return;
+            }
+            std::vector<std::string> keys(g_usedLast.begin(), g_usedLast.end());
+            for (const std::string &k : g_missed)
+                if (!g_usedLast.count(k))
+                    keys.push_back(k);
+            startPrep(std::move(keys), true, generation, og);
             return;
         }
-        std::vector<std::string> keys(g_usedLast.begin(), g_usedLast.end());
-        g_prepOut.clear();
-        g_prepOut.resize(keys.size());
-        for (size_t i = 0; i < keys.size(); ++i)
-            g_prepOut[i].key = keys[i];
-        g_prepFor = generation;
-        g_prepSinceMs = nowMs();
-        g_prepDone.store(false, std::memory_order_relaxed);
-        g_prep = new std::thread([] {
-            for (Ready &r : g_prepOut)
-                r.ok = game_text::pagePicture(r.key, r.w, r.h, r.rgba);
-            g_prepDone.store(true, std::memory_order_release);
-        });
+        if (og != g_offerOf || !g_missed.empty())
+        {
+            std::unordered_set<std::string> keys(g_missed.begin(), g_missed.end());
+            if (og != g_offerOf)
+                for (const auto &kv : g_textures)
+                    if (isPrompt(kv.first))
+                        keys.insert(kv.first);
+            if (keys.empty())
+            {
+                g_offerOf = og;
+                return;
+            }
+            startPrep(std::vector<std::string>(keys.begin(), keys.end()), false, generation, og);
+        }
     }
     const Tex &picture(const std::string &key)
     {
@@ -1464,6 +1501,12 @@ namespace
         auto found = g_textures.find(key);
         if (found != g_textures.end())
             return found->second; // (while the next language is made ready: the previous one's)
+        if (isPrompt(key) && g_texturesOf >= 0)
+        {
+            g_missed.insert(key); // (unpacked on the helper thread: nothing drawn for it until then)
+            static const Tex none{};
+            return none;
+        }
         Tex &t = g_textures[key];
         int w = 0, h = 0;
         std::vector<uint8_t> rgba;

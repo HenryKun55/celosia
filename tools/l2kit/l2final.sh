@@ -61,7 +61,7 @@ XIN="+900v@7:START:12;+300v:CROSS:8;+180v:CROSS:8;+150v:CROSS:8;+900v:TRIANGLE:8
 clean; serve cut1 cut
 FULLIN="$BOOT;+120v:CROSS:8;+120v:CROSS:8;+600v:CROSS:8;+900v:WAIT:6" SETTINGS=$(lang 4 cut) SHOTS_FROM=18 SHOTS_EVERY=1 run cut_$B bash route.sh $V cut_$B $T 70 "" "$U"; unserve; after cut_$B
 clean; serve stall1 stall
-FULLIN="$BOOT;+120v:CROSS:8;+120v:CROSS:8;+2700v:CROSS:8;+900v:WAIT:6" SETTINGS=$(lang 5 stall) SHOTS_FROM=18 SHOTS_EVERY=2 run stall_$B bash route.sh $V stall_$B $T 110 "" "$U"; unserve; after stall_$B
+FULLIN="$BOOT;+120v:CROSS:8;+120v:CROSS:8;+3300v:CROSS:8;+900v:WAIT:6" SETTINGS=$(lang 5 stall) SHOTS_FROM=18 SHOTS_EVERY=2 run stall_$B bash route.sh $V stall_$B $T 120 "" "$U"; unserve; after stall_$B
 clean; serve crawl leave
 FULLIN="$BOOT;+120v:CROSS:8;+120v:CROSS:8;+150v:TRIANGLE:8;+720v:CROSS:8;+900v:WAIT:6" SETTINGS=$(lang 7 leave) SHOTS_FROM=18 SHOTS_EVERY=1 run leave_$B bash route.sh $V leave_$B $T 75 "" "$U"; unserve; after leave_$B
 [ -d runs/leave_$B ] && echo "asset $(md5 -q $A/lang-ru.bin)" >> runs/leave_$B/lang-after.txt
@@ -72,7 +72,8 @@ FULLIN="$BOOT;+120v:CROSS:8;+120v:CROSS:8;+600v:WAIT:6" SETTINGS=$(lang 6 badsha
 #   with a damaged copy of every pack in lang/ (one byte changed in the middle): 'Out of date or damaged. X: download', X, the
 #   failure
 NN="SOTC_UP1_TEST=langurl=http://127.0.0.1:1/release"
-P="$BOOT;+120v:CROSS:8"; for k in $(seq 1 17); do P="$P;+150v:CROSS:8;+150v:RIGHT:6"; done
+# (no X on English, k 2: X on a language that is there steps the row on, as RIGHT does; t4's fit skipped es so)
+P="$BOOT;+120v:CROSS:8"; for k in $(seq 1 17); do [ $k = 2 ] || P="$P;+150v:CROSS:8"; P="$P;+150v:RIGHT:6"; done
 clean; FULLIN="$P" SETTINGS=$(lang 1 fit) SHOTS_FROM=18 SHOTS_EVERY=1 run fit_$B bash route.sh $V fit_$B $T 130 "" "$NN"; after fit_$B
 clean; mkdir -p $LD; for f in $A/lang-*.bin; do c=$(basename $f .bin); c=${c#lang-}; python3 -c "import sys; b=bytearray(open(sys.argv[1],'rb').read()); b[len(b)//2]^=0x5a; open(sys.argv[2],'wb').write(b)" $f $LD/$c.bin; done
 FULLIN="$P" SETTINGS=$(lang 1 damaged) SHOTS_FROM=18 SHOTS_EVERY=1 run damaged_$B bash route.sh $V damaged_$B $T 130 "" "$NN"; after damaged_$B
@@ -80,7 +81,7 @@ FULLIN="$P" SETTINGS=$(lang 1 damaged) SHOTS_FROM=18 SHOTS_EVERY=1 run damaged_$
 #   back to the map (its box and legend: the shots at 1 s; legend crops per language from them, docs/l2.md section 5)
 clean; mkdir -p $LD; for f in $A/lang-*.bin; do c=$(basename $f .bin); cp $f $LD/${c#lang-}.bin; done
 X="+900v@7:START:12"; for k in $(seq 2 17); do X="$X;+240v:CROSS:8;+180v:CROSS:8;+90v:RIGHT:6;+150v:TRIANGLE:8;+150v:TRIANGLE:8"; done
-XIN="$X" SETTINGS=$(lang 1 map) SHOTS_FROM=50 SHOTS_EVERY=1 run map_$B bash route.sh $V map_$B $T 240 ""; after map_$B
+XIN="$X" SETTINGS=$(lang 1 map) SHOTS_FROM=50 SHOTS_EVERY=1 run map_$B bash route.sh $V map_$B $T 300 ""; after map_$B
 # 9 Load Game in play, the R1 grab, SOTC_L2=0
 clean; run stand_$B env CFG=none SYSLANG=1 bash rc.sh $V stand_$B $T stand; after stand_$B
 clean; run grab_$B bash grab.sh $B $T; after grab_$B

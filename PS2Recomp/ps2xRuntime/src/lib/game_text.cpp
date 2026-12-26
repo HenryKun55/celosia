@@ -25,11 +25,23 @@
 #include <psp2/apputil.h>
 #include <psp2/io/stat.h>
 #include <psp2/system_param.h>
+#include <psp2/kernel/threadmgr.h>
 #include "../../platform/vita/update/vita_update.h" // round L2: the language packs' download
 #endif
 
 namespace game_text
 {
+    // Round L2: a helper thread of the language change (the pack's loader, the pages' picture unpacking): the lowest
+    // priority (191, the game's and the render thread's) on core 1 alone. A std::thread starts at the pthreads' default
+    // priority, above the render thread's: on the render thread's core it held the Options page up for the whole unpacking
+    // (t4: 230-390 ms frames at each step of the Language row).
+    void backgroundThread()
+    {
+#if defined(PLATFORM_VITA)
+        sceKernelChangeThreadPriority(sceKernelGetThreadId(), 191);
+        sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), SCE_KERNEL_CPU_MASK_USER_1);
+#endif
+    }
     namespace
     {
 #if defined(PLATFORM_VITA)
@@ -599,6 +611,7 @@ namespace game_text
             g_loaderDone.store(false, std::memory_order_relaxed);
             g_loaderBusy = true;
             g_loader = new std::thread([] {
+                backgroundThread();
                 loadWork(g_load);
                 g_loaderDone.store(true, std::memory_order_release);
             });
