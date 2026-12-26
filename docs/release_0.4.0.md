@@ -134,7 +134,7 @@ From 0.4 on, updates are in **Options > Game > Update**.
   Italiano, Русский, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文(简体), 日本語, 한국어, हिन्दी, বাংলা, العربية and اردو. The game
   starts in your Vita's system language (English when there is no translation for it); change it any time in
   Options > Game > Language, live. If 0.3 showed you Portuguese, the game now follows your Vita's language.
-  The app carries English; every other language is a 1-1.5 MB pack on this page (`lang-<code>.bin`), which the game
+  The app (15 MB) carries English; every other language is a 1-1.5 MB pack on this page (`lang-<code>.bin`), which the game
   downloads itself: it offers your Vita's language at the first start, and Options > Game > Language downloads any other
   (Wi-Fi needed). No Wi-Fi? See "Adding a language by hand" below.
 - **Widescreen fixed.** *Screen Aspect Ratio 16:9* now fills the Vita's screen with the game's own wider view (more to the
@@ -148,7 +148,7 @@ From 0.4 on, updates are in **Options > Game > Update**.
   camera sensitivity, field of view, subtitles on or off with an optional dark band.
 - **Fixed:** scenery that flashed or went missing for a frame while riding (ground and water streaming in late), and Hydrus'
   electric sparks showing through the lake's walls. The life bar no longer breaks into pieces when your maximum life has
-  grown. A rare crash when new scenery arrived from the disc in the middle of a frame.
+  grown. A rare memory error, which could crash the game, when new scenery arrived from the disc in the middle of a frame.
 
 ### Adding a language by hand
 
