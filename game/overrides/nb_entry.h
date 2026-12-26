@@ -36,3 +36,11 @@ namespace nb
     };
 }
 using nb::Entry;
+
+// Round C1 (docs/c1.md section 2, tools/c1kit/entry_alias.py): a function's table name `X_0x<addr>` and its lifted / typed name are one
+// entry: the first an alias of the second, not a second inlined copy of it. PS2X_SEPARATE_ENTRIES=1: two functions, as before.
+#if defined(__ELF__) && !PS2X_SEPARATE_ENTRIES
+#define NB_SAME(target, ...) __attribute__((alias(target)));
+#else
+#define NB_SAME(target, ...) __VA_ARGS__
+#endif
