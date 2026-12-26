@@ -8,7 +8,9 @@ cd $K; B=$1; T=${2:-l2a}; V=$K/$B.vpk; A=$K/vita/ps2xRuntime/lang-assets; S=$K/b
 TR=$K/trees/vita3k-celosia-$T; D=$TR/fs/ux0/data/celosia; LD=$D/lang
 rm -f final-$B.done; echo $$ > final.pid
 BOOT="300v:START:12;+120v:START:12;+120v:START:12;+120v:START:12;@121fe14=121fe18:WAIT;+60v:DOWN:8;+60v:CROSS:8"
-lang() { sed "s/^language=.*/language=$1/" $K/settings-console.cfg > $K/settings-$2.cfg; echo $K/settings-$2.cfg; }
+# (the language as chosen by the player: language_chosen=1, else a file of settings_version 39 with language=1 is moved to
+#  Automatic, round U1, and every step on the row is off by one, as hand_t3 was)
+lang() { sed -e "s/^language=.*/language=$1/" -e "/^language_chosen=/d" $K/settings-console.cfg > $K/settings-$2.cfg; echo language_chosen=1 >> $K/settings-$2.cfg; echo $K/settings-$2.cfg; }
 clean() { rm -rf $LD $D/lang_offered.txt; }
 sys() { cp -p $TR/config.yml $K/config-$T.yml.orig; perl -pi -e "s/^sys-lang: .*/sys-lang: $1/" $TR/config.yml; }
 unsys() { cp -p $K/config-$T.yml.orig $TR/config.yml; }
@@ -35,9 +37,13 @@ clean; NOCFG=1 FULLIN="$BOOT" SHOTS_FROM=4 SHOTS_EVERY=2 run offerno_$B bash rou
 NOCFG=1 FULLIN="$BOOT" SHOTS_FROM=4 SHOTS_EVERY=3 run offeragain_$B bash route.sh $V offeragain_$B $T 60 "" SOTC_L2_OFFER=o; after offeragain_$B
 clean; serve slow offeryes; NOCFG=1 FULLIN="$BOOT" SHOTS_FROM=4 SHOTS_EVERY=2 run offeryes_$B bash route.sh $V offeryes_$B $T 80 "" SOTC_L2_OFFER=x "$U"; unserve; after offeryes_$B
 unsys
-# 4 packs copied by hand (pt-BR as <code>.bin, ja as the asset's name lang-ja.bin): pt-BR -> es (none) -> ja -> en on the pause map
+# 4 packs copied by hand (pt-BR as <code>.bin, ja as the asset's name lang-ja.bin): Load Game, the pause map in pt-BR, then
+#   Options > Game, the Language row -> es (none: English) -> ja -> en, back to the map each time (lang.sh's route)
 clean; mkdir -p $LD; cp $A/lang-pt-BR.bin $LD/pt-BR.bin; cp $A/lang-ja.bin $LD/lang-ja.bin
-run hand_$B bash lang.sh $V hand_$B $T; after hand_$B
+X="+900v@7:START:12;+300v:CROSS:8;+180v:CROSS:8;+120v:RIGHT:6;+60v:RIGHT:6;+150v:TRIANGLE:8;+150v:TRIANGLE:8"   # -> es (3)
+R=""; for i in 1 2 3 4 5 6 7 8 9; do R="$R;+40v:RIGHT:6"; done; X="$X;+400v:CROSS:8;+180v:CROSS:8$R;+150v:TRIANGLE:8;+150v:TRIANGLE:8" # -> ja (12)
+L=""; for i in $(seq 1 10); do L="$L;+40v:LEFT:6"; done; X="$X;+400v:CROSS:8;+180v:CROSS:8$L;+150v:TRIANGLE:8;+150v:TRIANGLE:8;+400v:WAIT:4" # -> en (2)
+XIN="$X" SETTINGS=$(lang 1 hand) SHOTS_FROM=50 SHOTS_EVERY=1 run hand_$B bash route.sh $V hand_$B $T 140 ""; after hand_$B
 # 5 bad files: pt-BR cut, es one byte changed, fr 0.4.0 rc2's (version 2, no @compat), de made from other sources (@compat
 #   differs), it good under the asset's name; the title menu's Options > Game, the Language row 1 -> 6
 clean; mkdir -p $LD; cp $S/pt-BR-cut.bin $LD/pt-BR.bin; cp $S/es-corrupt.bin $LD/es.bin; cp $S/fr-rc2.bin $LD/fr.bin; cp $S/de-othercompat.bin $LD/de.bin
