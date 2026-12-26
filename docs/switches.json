@@ -20643,5 +20643,21 @@
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_GRAB_AT": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_replay.cpp"
+  ],
+  "round": "DX1",
+  "evidence": "=<frame>,<x>,<z>,<wall x>,<wall z>,<tries>: a scripted fresh wall grab steered by the camera's real direction (docs/dx1.md section 6)",
+  "role": "dev",
+  "docs": [
+   "docs/dx1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  }
 }

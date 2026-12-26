@@ -9,9 +9,7 @@ about 1 ms) and says nothing certain about the console. Nothing of this round ra
 - **The gain expected of this item (docs/arch_plan.md item 1: -7.3 .. -8.8 ms light, -3.8 .. -5.3 heavy) is not there any more** (section 1).
   What this round saves is 0.5 .. 1 ms a frame riding, less elsewhere (section 4), in Vita3K.
 - **The console was not measured.**
-- **The grab's scripted route misses the vines in some runs**, with DX1 and without. Heat haze on: DX1 missed twice (Wander steered along the
-  pillar) and held once (4 holds of 200 .. 215 frames); the control with SOTC_DX1=0 missed too (1 run). Heat haze off: held in both runs (65 ..
-  225 frames). So the misses are read as the route's, on few runs.
+- The fresh grab first held in only 1 of 3 runs with Heat haze on. It was the test's route, not DX1: section 6 (5 runs a side, the same result).
 - The torch's trail (013FE740) is as before, and so is the sword's with Heat haze on.
 - The pictures with Heat haze on were compared by eye between runs whose cameras differ, not pixel by pixel; the exact proof is of the vertices.
 - One A/B route (the ride, where the strips are heaviest); the other routes' figures are b0's profile only.
@@ -121,4 +119,24 @@ DX1's), and other rounds' builds loaded the host.
 ## 5. Kit (tools/dx1kit)
 
 chk.sh (build + the check on three routes), after.sh (grabs, Valus, ride), ab.sh / abread.py (runs apart, sampler), grabs.sh, parity.sh /
-parity.py (one run, even against odd frames), prof.sh, rank.py, share.py, frames.py.
+parity.py (one run, even against odd frames), prof.sh, rank.py, share.py, frames.py; the gate: grab6.sh, gate.sh, holds.py.
+
+## 6. The merge gate: the fresh grab with Heat haze on
+
+**Why the old route missed.** grab5.sh steers Wander toward Agro (`SOTC_RIDE_STEER`), who is held behind the wall for 60 frames only and then
+walks off; Wander followed him along the pillar, to stone that cannot be gripped, and jumped at set frames wherever he was. The control missed
+the same way.
+
+**The new route** (`SOTC_GRAB_AT=<frame>,<x>,<z>,<wall x>,<wall z>,<tries>`, sotc_replay.cpp, dev; tools/dx1kit/grab6.sh): Wander is steered to
+the vines' foot by the camera's real direction (0x1465990; the same way as round WL1's horse), and only once he is within 0.6 of it does he turn to
+the wall, jump and hold R1 for 200 frames; six tries a run. A try that does not get there in 900 frames is void, not a miss.
+
+Vita3K, build e1, High with Heat haze on, runs alternating, 0 Unhandled in all ten (pictures of a run looked at: he hangs on the vines):
+
+| side | runs | runs that held | tries | held all 200 frames | missed | void |
+|---|---|---|---|---|---|---|
+| DX1 | 5 | 5 | 30 | 29 | 1 | 0 |
+| SOTC_DX1=0 | 5 | 5 | 30 | 29 | 1 | 0 |
+
+Both misses are a run's first try (held 36 and 16 frames): the stick's side started wrong and was turned over only after the try, so he had turned
+his back to the wall. It starts right since build e2 (one run, DX1 on: 6 of 6 tries held).

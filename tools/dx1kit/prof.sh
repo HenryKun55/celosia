@@ -19,7 +19,7 @@ case $RT in
   boss) IN="$(cat $SC/mg11-kit/in_bossn2.txt)"; X=("SOTC_TELEPORT=$(cat $SC/mg11-kit/tp_bossn.txt)" SOTC_TELEPORT_PROBE_BOSS=1); SN=${SNAPS:-"150 200"};;
   *) echo "route?" >&2; exit 2;;
 esac
-set -- "$@"; A=${SN% *}; E=${SN#* }
+set -- "$@"; A=${SN%% *}; E=${SN##* }
 seen $T 0.4.0
 export IN MCD=$K/Mcd001-console.ps2 SETTINGS=${SETTINGS:-$K/settings-console.cfg} SHOTS_FROM=${SHOTS_FROM:-40} SHOTS_EVERY=${SHOTS_EVERY:-15} MHZ=240 T3=$T NOSND=${NOSND-1}
 [ -n "$PROFOFF" ] || export PROF=$K/prof/$N.prof PROF_SNAPS="$SN"
