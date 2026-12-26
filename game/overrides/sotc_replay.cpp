@@ -1080,6 +1080,19 @@ namespace sotc_replay
         // "@f0=1:WAIT" and presses TRIANGLE until it holds with "r<n>@f0=1" (the ride7 route); changes go to the log ([ride]).
         bool g_rideFlag = false;
         uint64_t g_steerFrom = 0; // Round S7: SOTC_RIDE_STEER
+        // Round WL1: the stick's angle (0 = up) for a way (dx, dz) of the world, from the way the camera (0x1465990) looks at the walker.
+        // side: 1 or -1, which way of the world is the stick's right.
+        float camStick(const GameObject &walker, float dx, float dz, float side)
+        {
+            const float *const eye = &g_mem.p<float>(0x01465990u)[0];
+            const float fx = walker.place[0] - eye[0], fz = walker.place[2] - eye[2];
+            return side * std::atan2(dz * fx - dx * fz, dx * fx + dz * fz);
+        }
+        // SOTC_WL1_WALK=<x>,<z>[;<x>,<z>...]: before he goes to Agro (SOTC_RIDE_STEER), Wander walks through these places of the world;
+        // then CROSS (the call) in short beats while Agro is more than 12 units away.
+        std::vector<std::pair<float, float>> g_wl1Walk;
+        size_t g_wl1WalkAt = 0;
+        bool g_wl1Drives = false; // Round WL1: the horse's own steering (SOTC_WL1_CYCLE modes 2, 3 / SOTC_WL1_PATH) holds the stick while he rides
         float g_wanderTrail[3] = {0, 0, 0}; // Round S7: Wander's place 8 horse steps ago (the "ahead" teleport's heading)
         float g_wanderRing[8][3] = {};
         uint32_t g_wanderRingN = 0;
@@ -1139,14 +1152,18 @@ namespace sotc_replay
                 const uint64_t fr = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
                 if (h || fr < g_steerFrom)
                 {
-                    PSPadBackend::setSteerStick(false, 0, 0);
-                    PSPadBackend::setSteerButtons(0);
+                    if (!h || !g_wl1Drives)
+                    {
+                        PSPadBackend::setSteerStick(false, 0, 0);
+                        PSPadBackend::setSteerButtons(0);
+                    }
                 }
                 else
                 {
                     const GameObject &wander = object(pl), &agro = object(g_horse);
                     const float wx = wander.place[0], wz = wander.place[2];
-                    const float ax = agro.place[0], az = agro.place[2];
+                    const bool walking = g_wl1WalkAt < g_wl1Walk.size();
+                    const float ax = walking ? g_wl1Walk[g_wl1WalkAt].first : agro.place[0], az = walking ? g_wl1Walk[g_wl1WalkAt].second : agro.place[2];
                     const float dx = ax - wx, dz = az - wz;
                     const float dist = std::sqrt(dx * dx + dz * dz);
                     const float hx = wx - g_wanderTrail[0], hz = wz - g_wanderTrail[2];
@@ -1157,7 +1174,8 @@ namespace sotc_replay
                             err -= 6.2831853f;
                         while (err < -3.14159265f)
                             err += 6.2831853f;
-                        theta += sign * 0.3f * err;
+                        if (!g_wl1Drives)
+                            theta += sign * 0.3f * err;
                         errSum += std::fabs(err);
                         // A mirrored stick-to-world map turns the wrong way: the error stays large; flip once.
                         if (++errN == 90u)
@@ -1168,10 +1186,21 @@ namespace sotc_replay
                             errSum = 0.0f;
                         }
                     }
+                    if (g_wl1Drives)
+                        theta = camStick(wander, dx, dz, sign);
                     PSPadBackend::setSteerStick(true, std::sin(theta), -std::cos(theta));
-                    const bool close = dist < 2.2f;
+                    if (walking && dist < 1.8f)
+                        std::fprintf(stderr, "[wl1] frame %llu: on foot, place %u reached at %.2f %.2f %.2f\n", (unsigned long long)fr, (unsigned)g_wl1WalkAt++, wx, wander.place[1], wz);
+                    const bool close = !walking && dist < 2.2f;
                     beat = close ? beat + 1u : 0u;
-                    PSPadBackend::setSteerButtons(close && (beat % 16u) < 6u ? 0x1000u : 0u);
+                    static uint32_t callBeat = 0;
+                    if (!g_wl1Walk.empty() && !walking && dist > 12.0f)
+                    {
+                        PSPadBackend::setSteerStick(true, 0.0f, 0.0f); // (he stands and calls)
+                        PSPadBackend::setSteerButtons((++callBeat % 60u) < 6u ? 0x4000u : 0u);
+                    }
+                    else
+                        PSPadBackend::setSteerButtons(close && (beat % 16u) < 6u ? 0x1000u : 0u);
                 }
             }
             if (h != g_rideSeen)
@@ -1648,6 +1677,144 @@ namespace sotc_replay
             }
         }
 
+        // Round WL1 (docs/wl1.md): test aids for the stage variation's change while riding (off without their switches).
+        // SOTC_WL1_CYCLE=<from>,<mode>,<wait>[,<x>,<z>,<yaw>]: from that frame, while Wander rides, again and again: the variation 2 is
+        // asked for (mode 2: the horse is first put at (x, z) of the world, yaw in the teleport's numbers), the horse goes on until there
+        // is no ground, the stage manager's rule asks for variation 0 by itself, and <wait> frames later the next cycle starts.
+        // Mode 3: the horse is never moved by hand; it is ridden to and fro over x (z kept), the edge of variation 2's ground: the variation 2
+        // is asked for 5 units west of it and he rides east over it.
+        // SOTC_WL1_PATH=<x>,<z>[;<x>,<z>...]: while he rides, the horse is steered through these places of the world (closed loop on its
+        // motion), CROSS every 40 steps; no teleport is needed. In mode 2 the horse is steered along +x, 60 units past its place.
+        struct Wl1
+        {
+            bool on = false;
+            uint64_t from = 0, wait = 150, next = 0, since = 0;
+            int mode = 1, phase = 0;
+            float place[3] = {-154.0f, -165.9f, -1.5708f};
+            uint32_t cycles = 0, timeouts = 0;
+            std::vector<std::pair<float, float>> path;
+            size_t at = 0;
+            uint32_t tap = 70; // SOTC_WL1_GAIT=<steps between two CROSS near a place>,<how near the first 8 places are reached>
+            float near = 3.5f;
+        } g_wl1;
+        void wl1Drive(const GameObject &horse, float tx, float tz)
+        {
+            static float ring[8][2] = {}, theta = 0.0f, sign = 1.0f, errSum = 0.0f;
+            static uint32_t n = 0, errN = 0, beat = 0;
+            float *const slot = ring[n++ & 7u];
+            const float hx = horse.place[0] - slot[0], hz = horse.place[2] - slot[1];
+            slot[0] = horse.place[0], slot[1] = horse.place[2];
+            const float dx = tx - horse.place[0], dz = tz - horse.place[2], moved = std::sqrt(hx * hx + hz * hz);
+            if (moved > 0.08f && moved < 20.0f)
+            {
+                float err = std::atan2(dx, dz) - std::atan2(hx, hz);
+                while (err > 3.14159265f)
+                    err -= 6.2831853f;
+                while (err < -3.14159265f)
+                    err += 6.2831853f;
+                errSum += std::fabs(err);
+                if (++errN == 150u)
+                {
+                    if (g_wl1.path.empty() && errSum / 150.0f > 1.4f)
+                    {
+                        sign = -sign;
+                        std::fprintf(stderr, "[wl1] the stick's side is now %.0f (mean error %.2f), horse at %.2f %.2f\n", sign, errSum / 150.0f, horse.place[0], horse.place[2]);
+                    }
+                    errN = 0;
+                    errSum = 0.0f;
+                }
+            }
+            theta = camStick(horse, dx, dz, sign);
+            PSPadBackend::setSteerStick(true, std::sin(theta), -std::cos(theta));
+            // CROSS every 40 steps on a long way, every g_wl1.tap near a place of the path (Agro only turns without it). No unit made in 90 steps: 45 steps to one side, then to the other.
+            static float mark[2] = {};
+            static uint32_t steps = 0, away = 0, side = 0;
+            if (++steps % 90u == 0u)
+            {
+                const float mx = horse.place[0] - mark[0], mz = horse.place[2] - mark[1];
+                if (!g_wl1.path.empty() && mx * mx + mz * mz < 1.0f)
+                    away = 45u, ++side;
+                mark[0] = horse.place[0], mark[1] = horse.place[2];
+            }
+            if (away)
+            {
+                --away;
+                const float t2 = theta + ((side & 1u) ? 2.2f : -2.2f);
+                PSPadBackend::setSteerStick(true, std::sin(t2), -std::cos(t2));
+            }
+            const bool far = g_wl1.path.empty() || dx * dx + dz * dz > 225.0f;
+            PSPadBackend::setSteerButtons(!away && (++beat % (far ? 40u : g_wl1.tap)) < 5u ? 0x4000u : 0u);
+        }
+        void wl1Step(const Guest &g)
+        {
+            constexpr uint32_t kAskVariation = 0x01366AE0u, kRunning = 0x014663B0u, kVariation = 0x014663B4u;
+            const uint64_t now = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+            if (!g_rideSeen || !g_horse || g_horse >= 0x2000000u)
+                return;
+            const GameObject &horse = object(g_horse);
+            const uint32_t variation = g_mem.word(kVariation);
+            if (!g_wl1.path.empty())
+            {
+                const auto t = g_wl1.path[std::min(g_wl1.at, g_wl1.path.size() - 1u)];
+                const float dx = t.first - horse.place[0], dz = t.second - horse.place[2];
+                if (g_wl1.at < g_wl1.path.size() && dx * dx + dz * dz < (g_wl1.at < 8u ? g_wl1.near * g_wl1.near : 64.0f))
+                {
+                    std::fprintf(stderr, "[wl1] frame %llu: path %u reached at %.2f %.2f %.2f, variation %u\n", (unsigned long long)now, (unsigned)g_wl1.at,
+                                 horse.place[0], horse.place[1], horse.place[2], variation);
+                    ++g_wl1.at;
+                }
+                static uint32_t s_variation = ~0u;
+                if (variation != s_variation)
+                    std::fprintf(stderr, "[wl1] frame %llu: variation %d -> %u, riding, horse at %.2f %.2f %.2f\n", (unsigned long long)now, (int)s_variation, variation,
+                                 horse.place[0], horse.place[1], horse.place[2]);
+                s_variation = variation;
+                if (g_wl1.at < g_wl1.path.size())
+                    wl1Drive(horse, t.first, t.second);
+                else
+                {
+                    PSPadBackend::setSteerStick(false, 0, 0);
+                    PSPadBackend::setSteerButtons(0);
+                }
+                return;
+            }
+            if (!g_wl1.on || now < g_wl1.from)
+                return;
+            const bool settled = g_mem.word(kRunning) != 0u;
+            if (g_wl1.phase == 0 && now >= g_wl1.next && settled && (g_wl1.mode != 3 || horse.place[0] < g_wl1.place[0] - 5.0f))
+            {
+                if (g_wl1.mode == 2)
+                {
+                    float p[4] = {-g_wl1.place[0], 0.0f, -g_wl1.place[1], g_wl1.place[2]};
+                    g.setPos(g_horse, p, 0.0f);
+                }
+                g.call(kAskVariation, 2u);
+                g_wl1.phase = 1;
+                g_wl1.since = now;
+            }
+            else if (g_wl1.phase == 1 && settled && variation == 2u)
+                g_wl1.phase = 2;
+            else if (g_wl1.phase == 2 && settled && variation == 0u)
+            {
+                ++g_wl1.cycles;
+                std::fprintf(stderr, "[wl1] frame %llu: cycle %u done (%llu frames), horse at %.2f %.2f %.2f\n", (unsigned long long)now, g_wl1.cycles,
+                             (unsigned long long)(now - g_wl1.since), horse.place[0], horse.place[1], horse.place[2]);
+                g_wl1.phase = 0;
+                g_wl1.next = now + g_wl1.wait;
+            }
+            else if (g_wl1.phase && now - g_wl1.since > 900u)
+            {
+                ++g_wl1.timeouts;
+                std::fprintf(stderr, "[wl1] frame %llu: cycle not done in 900 frames (phase %d, variation %u, running %u, horse at %.2f %.2f %.2f; %u so far)\n",
+                             (unsigned long long)now, g_wl1.phase, variation, settled ? 1u : 0u, horse.place[0], horse.place[1], horse.place[2], g_wl1.timeouts);
+                g_wl1.phase = 0;
+                g_wl1.next = now;
+            }
+            if (g_wl1.mode == 2)
+                wl1Drive(horse, g_wl1.place[0] + 60.0f, g_wl1.place[1]);
+            else if (g_wl1.mode == 3)
+                wl1Drive(horse, g_wl1.place[0] + (g_wl1.phase ? 40.0f : -40.0f), g_wl1.place[1]);
+        }
+
         void horseHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             g_horse = GPR_U32(ctx, 4);
@@ -1658,6 +1825,8 @@ namespace sotc_replay
                 if (g_rideFlag)
                     rideStep(g);
                 teleportStep(g);
+                if (g_wl1.on || !g_wl1.path.empty())
+                    wl1Step(g);
             }
             g_horseOriginal(rdram, ctx, runtime);
         }
@@ -2094,7 +2263,35 @@ namespace sotc_replay
             }
             if (const char *st = ps2_diag::env("SOTC_RIDE_STEER"))
                 g_steerFrom = std::strtoull(st, nullptr, 10);
-            g_rideFlag = g_steerFrom || !g_teleports.empty() || (ps2_diag::env("SOTC_RIDE_FLAG") && std::atoi(ps2_diag::env("SOTC_RIDE_FLAG")) > 0);
+            if (const char *c = ps2_diag::env("SOTC_WL1_CYCLE")) // round WL1
+            {
+                unsigned long long from = 0, wait = 150;
+                g_wl1.on = std::sscanf(c, "%llu,%d,%llu,%f,%f,%f", &from, &g_wl1.mode, &wait, &g_wl1.place[0], &g_wl1.place[1], &g_wl1.place[2]) >= 1;
+                g_wl1.from = from;
+                g_wl1.wait = wait;
+            }
+            if (const char *c = ps2_diag::env("SOTC_WL1_GAIT"))
+            {
+                std::sscanf(c, "%u,%f", &g_wl1.tap, &g_wl1.near);
+                g_wl1.tap = std::max(g_wl1.tap, 6u);
+            }
+            if (const char *c = ps2_diag::env("SOTC_WL1_WALK"))
+                for (const char *q = c; q; q = std::strchr(q, ';'))
+                {
+                    q += *q == ';';
+                    float x = 0.0f, z = 0.0f;
+                    if (std::sscanf(q, "%f,%f", &x, &z) == 2)
+                        g_wl1Walk.emplace_back(x, z);
+                }
+            if (const char *c = ps2_diag::env("SOTC_WL1_PATH"))
+                for (const char *p = c; p; p = std::strchr(p, ';') ? std::strchr(p, ';') + 1 : nullptr)
+                {
+                    float x = 0, z = 0;
+                    if (std::sscanf(p, "%f,%f", &x, &z) == 2)
+                        g_wl1.path.emplace_back(x, z);
+                }
+            g_wl1Drives = (g_wl1.on && g_wl1.mode >= 2) || !g_wl1.path.empty();
+            g_rideFlag = g_wl1.on || !g_wl1.path.empty() || g_steerFrom || !g_teleports.empty() || (ps2_diag::env("SOTC_RIDE_FLAG") && std::atoi(ps2_diag::env("SOTC_RIDE_FLAG")) > 0);
             if (((pos && std::atoi(pos) > 0) || !g_teleports.empty() || g_teleportList || g_teleportPosEvery || g_teleportObjsEvery || g_rideFlag) && runtime.hasFunction(kHorseStep))
             {
                 g_horseOriginal = runtime.lookupFunction(kHorseStep);
