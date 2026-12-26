@@ -115,6 +115,24 @@ range, gyro aim) and accessibility (subtitles). The game starts in your
 Vita's system language when the game has a translation for it, English
 otherwise; you can pick any of the 17 languages in Options > Game > Language.
 
+### Languages
+
+The app carries English only. Each other language is a small pack (about
+1-1.5 MB) on the same release page, named `lang-<code>.bin` (for example
+`lang-pt-BR.bin`, `lang-ja.bin`). The game gets it for you: at the first start
+it offers your Vita's language if there is a translation for it, and in
+Options > Game > Language a language that is not installed says "Not
+installed. X: download" (Wi-Fi needed). English is shown until the pack is
+there, then the game switches to it at once.
+
+Without Wi-Fi, add a language by hand: download `lang-<code>.bin` from the
+release page (check it against `lang-md5.txt` there if you like), rename it to
+`<code>.bin` (for example `pt-BR.bin`; keeping the `lang-` name works too) and
+copy it with VitaShell (FTP, USB or a memory card reader) to
+`ux0:data/celosia/lang/` (make the `lang` folder if it is not there). Then pick
+the language in Options > Game > Language. A pack is made for one version of
+the game: after an update, get the new version's pack.
+
 ### Common mistakes
 
 - **The game does not get past the start (black screen, or it closes)**: the

@@ -20504,4 +20504,27 @@
    "docs/release_config.md"
   ]
  }
+,
+ "SOTC_L2": {
+  "class": "A",
+  "default_now": "on (kill switch SOTC_L2=0, std::getenv: env / env.txt, every build)",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/game_text.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/options_pages.cpp",
+   "PS2Recomp/ps2xRuntime/platform/vita/update/boot_splash.cpp",
+   "PS2Recomp/ps2xRuntime/platform/vita/update/vita_update.c",
+   "PS2Recomp/ps2xRuntime/include/runtime/lang_pack.h",
+   "tools/l1_render.swift",
+   "tools/l1_build_langs.sh"
+  ],
+  "round": "L2",
+  "evidence": "Round L2 (docs/l2.md): the VPK carries English only (lang/en.bin) and lang/offer/<code>.bin, the other 16 languages are release assets lang-<code>.bin read from ux0:data/celosia/lang/ (and app0:lang/ still); the Language row keeps every language, a missing one says 'Not installed. X: download' and X downloads it from the release v<version> (sha256 + size checked), applied live; the first start offers the Vita's language once. SOTC_L2=0: the list holds only the packs found in app0:lang (as before L2), no prompts, no download, no ux0 packs. The packs' new pixel coding (formats 4/5, references) is read in every case.",
+  "role": "switch",
+  "console": "not measured (file reads at a language change, one network job on demand)",
+  "docs": [
+   "docs/l2.md"
+  ],
+  "kill_switch": true
+ }
 }

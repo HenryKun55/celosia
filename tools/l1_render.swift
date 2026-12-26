@@ -19,6 +19,7 @@ import AppKit
 import Compression
 import CoreText
 import Foundation
+import zlib
 
 let args = CommandLine.arguments
 guard args.count >= 5 else {
@@ -64,6 +65,9 @@ for raw in try! String(contentsOfFile: args[3], encoding: .utf8).split(separator
 let script = meta["script"] ?? "latin"
 // Round M2: PAGE_ONLY=1 (lang/en.bin): only the options pages' pictures and the page font's glyphs, no game text.
 let pageOnly = ProcessInfo.processInfo.environment["PAGE_ONLY"] == "1"
+// Round L2 (docs/l2.md): the page pictures as their sharp letters + the blur's residual (formats 4 / 5), equal pieces as
+// references, zlib's best deflate; L2_PACK=0: the file as before L2. (Here: a global read before the writer below.)
+let l2Pack = ProcessInfo.processInfo.environment["L2_PACK"] != "0"
 
 // ---- Fonts ------------------------------------------------------------------------------------------------------------
 func loadFont(_ file: String, _ size: CGFloat) -> CTFont {
@@ -139,7 +143,7 @@ func menuStyle(_ id: String) -> MenuStyle {
     return s
 }
 let menuLatin = script == "latin"
-let kGameSqueeze = CGFloat(Double(ProcessInfo.processInfo.environment["M3_L1_SQUEEZE"] ?? "") ?? 0.49)
+let kGameSqueeze = CGFloat(Double(ProcessInfo.processInfo.environment["M3_L1_SQUEEZE"] ?? "") ?? 0.72) // (round L2: 0.72, was 0.49: narrower letters lost their shapes, "Alejar" at 0.62 unreadable; a word that needs more is drawn smaller)
 let menuGame = ProcessInfo.processInfo.environment["M3_L1_OFF"] != "1" // (M3_L1_OFF=1: L1's menu lettering, for the sheets)
 // Source Sans 3 in the weight asked, Noto Sans behind it for any letter it lacks
 func gameMenuFont(_ file: String, _ size: CGFloat) -> CTFont {
@@ -329,7 +333,7 @@ func drawIcon(_ ctx: CGContext, _ name: String, _ x: CGFloat, _ base: CGFloat, _
     ctx.restoreGState()
 }
 
-struct Picture { var x, y, w, h: Int; var rgba: [UInt8]; var colour: Bool }
+struct Picture { var x, y, w, h: Int; var rgba: [UInt8]; var colour: Bool; var sharp: [UInt8]? = nil } // (round L2: sharp, the page picture before its blur)
 
 // Round U2 (docs/u2.md): a menu piece's rows that another region of its atlas also covers (most of the row's width: the
 // pause items' 16-row slots share their first and last rows; "SLOT" its first with "complete.") are left out of its room:
@@ -389,7 +393,7 @@ func renderIn(_ id: String, _ text: String, _ r: Region) -> Picture? {
     size *= faces.scale
     let startSize = size
     // (menu words may be narrow; sentences keep their shape; round M3: the game's face set at its width xs may go to 62% of it)
-    let squeezeMin: CGFloat = r.kind == "menu" ? (gameFace ? kGameSqueeze : 0.62) : 0.8
+    let squeezeMin: CGFloat = r.kind == "menu" ? (gameFace ? kGameSqueeze : 0.70) : 0.8 // (round L2: 0.70, was 0.62)
     var scaleX: CGFloat = gameFace ? style.xs : (gameOther ? otherTune.xs : 1)
     var laid: Laid! = nil, str: NSAttributedString! = nil, icons = false, font: CTFont! = nil, heightSize: CGFloat? = nil
     for _ in 0..<40 {
@@ -525,6 +529,23 @@ func renderIn(_ id: String, _ text: String, _ r: Region) -> Picture? {
 }
 
 func deflate(_ data: [UInt8]) -> [UInt8] {
+    if l2Pack {
+        // (round L2: zlib level 9, the same raw deflate stream format, about 9% smaller than Compression's)
+        var z = z_stream()
+        guard deflateInit2_(&z, 9, Z_DEFLATED, -15, 9, Z_DEFAULT_STRATEGY, ZLIB_VERSION, Int32(MemoryLayout<z_stream>.size)) == Z_OK else { fatalError("deflateInit2") }
+        var src = data
+        var dst = [UInt8](repeating: 0, count: Int(deflateBound(&z, UInt(data.count))) + 64)
+        let n: Int = src.withUnsafeMutableBufferPointer { s in
+            dst.withUnsafeMutableBufferPointer { d in
+                z.next_in = s.baseAddress; z.avail_in = UInt32(data.count)
+                z.next_out = d.baseAddress; z.avail_out = UInt32(d.count)
+                guard deflate(&z, Z_FINISH) == Z_STREAM_END else { fatalError("deflate") }
+                return d.count - Int(z.avail_out)
+            }
+        }
+        deflateEnd(&z)
+        return Array(dst[0..<n])
+    }
     let cap = data.count + 1024
     var dst = [UInt8](repeating: 0, count: cap)
     let n = compression_encode_buffer(&dst, cap, data, data.count, nil, COMPRESSION_ZLIB) // raw deflate
@@ -549,7 +570,7 @@ var out = Data("CLT1".utf8)
 func u16(_ v: Int) { var x = UInt16(truncatingIfNeeded: v).littleEndian; out.append(Data(bytes: &x, count: 2)) }
 func u32(_ v: Int) { var x = UInt32(truncatingIfNeeded: v).littleEndian; out.append(Data(bytes: &x, count: 4)) }
 func str(_ s: String) { let b = Array(s.utf8); u16(b.count); out.append(contentsOf: b) }
-u32(2) // (2: the options menu's strings after the pictures)
+u32(l2Pack ? 3 : 2) // (2: the options menu's strings after the pictures; round L2, 3: formats 4 / 5 and references)
 str(meta["code"] ?? "xx"); str(meta["name"] ?? "?"); str(meta["english"] ?? meta["name"] ?? "?")
 // The English's own size in each room (en.txt beside the language file): the measure of "cramped"
 let enPath = (args[3] as NSString).deletingLastPathComponent + "/en.txt"
@@ -676,13 +697,14 @@ func renderPage(_ text: String) -> Picture {
             }
         }
     }
+    let sharp = buf // (round L2: the file carries this and the blur's residual)
     blurRGBA(&buf, W, H, kPageBlur)
     var out = buf
     for i in 0..<(W * H) {
         let a = Int(buf[i * 4 + 3])
         for c in 0..<3 { out[i * 4 + c] = a > 0 ? UInt8(min(255, Int(buf[i * 4 + c]) * 255 / a)) : 0 }
     }
-    return Picture(x: 0, y: 0, w: W, h: H, rgba: out, colour: icons)
+    return Picture(x: 0, y: 0, w: W, h: H, rgba: out, colour: icons, sharp: sharp)
 }
 // The page font's Latin-1 glyphs in one row (lang/en.bin only)
 func renderPageFont() -> (Picture, String) {
@@ -727,22 +749,28 @@ func renderPageFont() -> (Picture, String) {
         ctx.restoreGState()
         metrics += String(format: "%d,%d,%d,%d,%.1f,%.2f;", cp, cx, cy, cw, Double(left), Double(adv * k))
     }
+    let sharp = buf // (round L2)
     blurRGBA(&buf, W, HT, kPageBlur)
     var out = buf
     for i in 0..<(W * HT) { let a = Int(buf[i * 4 + 3]); for c in 0..<3 { out[i * 4 + c] = a > 0 ? 255 : 0 } }
-    return (Picture(x: 0, y: 0, w: W, h: HT, rgba: out, colour: false), metrics)
+    return (Picture(x: 0, y: 0, w: W, h: HT, rgba: out, colour: false, sharp: sharp), metrics)
 }
 
 var menuPairs: [(String, String)] = []
 var pics: [(String, Picture)] = []
 var pageCount = 0
 if let name = meta["name"] { pics.append(("pg:@name", renderPage(name))); pageCount += 1 }
-if (meta["code"] ?? "") == "en" {
+// Round L2: OFFER_ONLY=1: lang/offer/<code>.bin, the language's own name and its "page: @dl:" texts only (the download
+// prompts, shown while the language's pack is not there; the VPK carries these small files for every language).
+let offerOnly = ProcessInfo.processInfo.environment["OFFER_ONLY"] == "1"
+if let b = ProcessInfo.processInfo.environment["L2_PACK_BYTES"], !b.isEmpty { menuPairs.append(("@packbytes", b)) }
+if (meta["code"] ?? "") == "en" && !offerOnly {
     let (atlas, metrics) = renderPageFont()
     pics.append(("pgfont", atlas)); menuPairs.append(("@pgfont", metrics))
 }
 var unknown = 0
 for (id, text) in texts {
+    if offerOnly && !id.hasPrefix("page: @dl:") { continue }
     if id.hasPrefix("page: ") {
         pics.append(("pg:" + String(id.dropFirst(6)), renderPage(text))); pageCount += 1
         continue
@@ -760,12 +788,48 @@ for (id, text) in texts {
     guard let r = regions[id] else { unknown += 1; continue }
     if let p = render(id, text, r) { pics.append((id, p)) }
 }
+// ---- Round L2 (docs/l2.md): smaller pictures, the same pixels ---------------------------------------------------------------
+// A page picture (format 3: alpha; 2: RGBA with button icons; both blurred, kPageBlur) is stored as format 4 / 5: the picture
+// before its blur (alpha, or premultiplied RGBA), the blur's kernel (u8 radius, Q16 u16 weights) and the residual. The reader
+// blurs the sharp picture with integers (l2Blur, the same in game_text.cpp and tools/l2_lang.py), unpremultiplies (5) and adds
+// the residual: byte for byte the blurred picture (tools/l2_lang.py check). The sharp letters pack far better than their blur.
+// A piece whose format, size and pixels equal an earlier piece's is a reference: the u8 after the format 1, the body a u32
+// (that piece's index), not deflated. L2_PACK=0: the file as before L2 (formats 3 / 2, no references, version 2).
+func l2Weights(_ sigma: CGFloat) -> [Int] {
+    let r = Int(ceil(sigma * 3))
+    var k = [Double](repeating: 0, count: 2 * r + 1)
+    for i in -r...r { k[i + r] = exp(-Double(i * i) / (2 * Double(sigma * sigma))) }
+    let sum = k.reduce(0, +)
+    var w = k.map { Int(($0 / sum * 65536).rounded()) }
+    w[r] += 65536 - w.reduce(0, +)
+    return w
+}
+// Separable, the edges clamped, as blurRGBA; integers only (the pass sums fit 32 bits: 65280 * 65536 + 2^23 < 2^32).
+func l2Blur(_ src: [UInt8], _ W: Int, _ H: Int, _ ch: Int, _ w: [Int]) -> [UInt8] {
+    let r = w.count / 2
+    var tmp = [UInt32](repeating: 0, count: W * H * ch)
+    for y in 0..<H { for x in 0..<W { for c in 0..<ch {
+        var a: UInt32 = 0
+        for i in 0..<w.count { a += UInt32(w[i]) * UInt32(src[(y * W + min(W - 1, max(0, x + i - r))) * ch + c]) }
+        tmp[(y * W + x) * ch + c] = (a + 128) >> 8
+    } } }
+    var out = [UInt8](repeating: 0, count: W * H * ch)
+    for y in 0..<H { for x in 0..<W { for c in 0..<ch {
+        var a: UInt32 = 0
+        for i in 0..<w.count { a += UInt32(w[i]) * tmp[(min(H - 1, max(0, y + i - r)) * W + x) * ch + c] }
+        out[(y * W + x) * ch + c] = UInt8(min(255, (a + (1 << 23)) >> 24))
+    } } }
+    return out
+}
+let l2Kernel = l2Weights(kPageBlur)
 u32(pics.count)
-var raw = 0, packed = 0
-for (id, p) in pics {
+var raw = 0, packed = 0, refs = 0
+var seen: [Data: Int] = [:]
+for (n, (id, p)) in pics.enumerated() {
     str(id)
     var body: [UInt8]
     let alphaOnly = !p.colour && id.hasPrefix("pg") // (round M2: the pages' pictures, 8-bit alpha)
+    var format: UInt8 = p.colour ? 2 : (alphaOnly ? 3 : 1)
     if p.colour {
         body = p.rgba
     } else if alphaOnly {
@@ -778,14 +842,70 @@ for (id, p) in pics {
             body[i] = UInt8(((l + 8) / 17) << 4 | ((Int(p.rgba[i * 4 + 3]) + 8) / 17))
         }
     }
+    raw += body.count
+    if l2Pack, let sharp = p.sharp, format == 2 || format == 3 {
+        let ch = format == 2 ? 4 : 1
+        var s = sharp
+        if ch == 1 { s = [UInt8](repeating: 0, count: p.w * p.h); for i in 0..<(p.w * p.h) { s[i] = sharp[i * 4 + 3] } }
+        var d = l2Blur(s, p.w, p.h, ch, l2Kernel)
+        if ch == 4 {
+            for i in 0..<(p.w * p.h) { let a = Int(d[i * 4 + 3]); for c in 0..<3 { d[i * 4 + c] = a > 0 ? UInt8(min(255, Int(d[i * 4 + c]) * 255 / a)) : 0 } }
+        }
+        var coded: [UInt8] = [UInt8(l2Kernel.count / 2)]
+        for w in l2Kernel { coded.append(UInt8(w & 255)); coded.append(UInt8(w >> 8)) }
+        coded += s
+        for i in 0..<d.count { coded.append(body[i] &- d[i]) }
+        body = coded
+        format = format == 2 ? 5 : 4
+    }
+    var key = Data([format])
+    key.append(contentsOf: [UInt8(p.w & 255), UInt8(p.w >> 8), UInt8(p.h & 255), UInt8(p.h >> 8)])
+    key.append(contentsOf: body)
+    if l2Pack, let first = seen[key] {
+        out.append(format); out.append(1)
+        u16(p.x); u16(p.y); u16(p.w); u16(p.h); u32(4); u32(first)
+        refs += 1; packed += 4
+        continue
+    }
+    seen[key] = n
     let z = deflate(body)
-    out.append(p.colour ? 2 : (alphaOnly ? 3 : 1)); out.append(0)
+    out.append(format); out.append(0)
     u16(p.x); u16(p.y); u16(p.w); u16(p.h); u32(z.count); out.append(contentsOf: z)
-    raw += body.count; packed += z.count
+    packed += z.count
     if let dir = preview, !id.hasPrefix("hm") { png(dir + "/" + id.replacingOccurrences(of: "/", with: "_") + ".png", p) }
 }
+// Round L2: the port version the pack was made for (packs are a release's assets; one of another version is still read: the
+// texts it lacks stay English).
+if l2Pack, let v = ProcessInfo.processInfo.environment["L2_VERSION"], !v.isEmpty { menuPairs.append(("@version", v)) }
+// Round L2: "@compat", the id of what a pack must match: FNV-1a 64 of the file version, regions.txt (where the game's text
+// pieces go) and the sorted ids of en.txt (the texts the game asks for). The game compares a pack's with its own en.bin's:
+// a pack made from other sources is "out of date" (English, the Language row offers the download again); a pack whose
+// sources did not change stays valid from one release to the next.
+func l2Compat() -> String {
+    var h: UInt64 = 0xCBF29CE484222325
+    func eat(_ b: [UInt8]) { for c in b { h = (h ^ UInt64(c)) &* 0x100000001B3 } }
+    eat(Array("CLT1 3\n".utf8))
+    eat([UInt8](try! Data(contentsOf: URL(fileURLWithPath: args[1]))))
+    let enPath = (args[3] as NSString).deletingLastPathComponent + "/en.txt"
+    var ids: [String] = []
+    for raw in try! String(contentsOfFile: enPath, encoding: .utf8).split(separator: "\n", omittingEmptySubsequences: false) {
+        let line = raw.trimmingCharacters(in: .whitespaces)
+        if line.isEmpty || line.hasPrefix("#") || line.hasPrefix("@") { continue }
+        guard let eq = line.firstIndex(of: "=") else { continue }
+        ids.append(line[..<eq].trimmingCharacters(in: .whitespaces))
+    }
+    for id in Set(ids).sorted() { eat(Array((id + "\n").utf8)) }
+    return String(format: "%016llx", h)
+}
+if l2Pack { menuPairs.append(("@compat", l2Compat())) }
 u32(menuPairs.count)
 for (en, text) in menuPairs { str(en); str(text) }
+// (round L2: the trailer "CLTZ" + crc32 of everything before it: a cut or damaged file is refused whole)
+if l2Pack {
+    let crc = out.withUnsafeBytes { UInt32(crc32(0, $0.bindMemory(to: UInt8.self).baseAddress, uInt($0.count))) }
+    out.append(contentsOf: Array("CLTZ".utf8))
+    u32(Int(crc))
+}
 try! out.write(to: URL(fileURLWithPath: args[4]))
 if !cramped.isEmpty { FileHandle.standardError.write(("cramped (size left): " + cramped.joined(separator: ", ") + "\n").data(using: .utf8)!) }
-print("\(args[4]):\(pics.count) texts (\(pageCount) page pictures, \(unknown) unknown ids), \(raw / 1024) KB of pictures, \(out.count / 1024) KB packed")
+print("\(args[4]):\(pics.count) texts (\(pageCount) page pictures, \(unknown) unknown ids), \(raw / 1024) KB of pictures, \(out.count / 1024) KB packed, \(refs) references")

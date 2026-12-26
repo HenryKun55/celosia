@@ -1522,38 +1522,58 @@ namespace sotc_native
     // picture in place: the draws keep drawing the old one until the new one is up), and the live palettes' unpackings (the
     // captions' fades) are forgotten, so their next draw unpacks them in the new language. Textures unpacked later take the
     // new language by themselves (apply reads the setting).
+    // Round L2 (docs/l2.md section 3): the textures are unpacked again a few at a time, about kTextSliceUs of work a frame,
+    // the rest drawing the previous language until their turn (a change no longer holds one frame for all of them).
+    constexpr int64_t kTextSliceUs = 3000;
     void textLanguageFrame()
     {
         static int seen = -1;
+        static std::vector<std::shared_ptr<textures::Tex>> redo;
+        static size_t at = 0;
+        static uint32_t made = 0, frames = 0;
+        static std::chrono::steady_clock::time_point since;
         const int g = game_text::textGeneration();
-        if (seen < 0 || g == seen)
+        if (seen < 0)
+            seen = g;
+        if (g != seen)
         {
             seen = g;
+            redo.clear(), at = 0, made = 0, frames = 0;
+            since = std::chrono::steady_clock::now();
+            {
+                std::lock_guard<std::mutex> lock(textures::g_lock);
+                for (const textures::Slot &sl : textures::g_slots)
+                    if (sl.tex && sl.tex->text && sl.tex->handedOver && sl.tex->state.load(std::memory_order_acquire) == 2 && !sl.tex->src.pixels.empty())
+                        redo.push_back(sl.tex);
+            }
+            {
+                std::lock_guard<std::mutex> lock(g_livePaletteLock);
+                g_livePalettes.clear();
+            }
+        }
+        if (at >= redo.size())
             return;
-        }
-        seen = g;
-        std::vector<std::shared_ptr<textures::Tex>> redo;
+        ++frames;
+        const auto t0 = std::chrono::steady_clock::now();
+        while (at < redo.size())
         {
-            std::lock_guard<std::mutex> lock(textures::g_lock);
-            for (const textures::Slot &sl : textures::g_slots)
-                if (sl.tex && sl.tex->text && sl.tex->handedOver && sl.tex->state.load(std::memory_order_acquire) == 2 && !sl.tex->src.pixels.empty())
-                    redo.push_back(sl.tex);
-        }
-        uint32_t made = 0;
-        for (const std::shared_ptr<textures::Tex> &t : redo)
-        {
+            const std::shared_ptr<textures::Tex> t = redo[at++];
             std::vector<uint8_t> rgba;
             uint32_t decoded = 0;
-            if (!decodeTexture(t->src, rgba, decoded) || !decoded)
-                continue;
-            native_renderer::keepTexture(t->key, t->width, t->height, std::move(rgba), decoded);
-            ++made;
+            if (decodeTexture(t->src, rgba, decoded) && decoded)
+            {
+                native_renderer::keepTexture(t->key, t->width, t->height, std::move(rgba), decoded);
+                ++made;
+            }
+            if (std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count() >= kTextSliceUs)
+                break;
         }
+        if (at >= redo.size())
         {
-            std::lock_guard<std::mutex> lock(g_livePaletteLock);
-            g_livePalettes.clear();
+            std::fprintf(stderr, "[m2] game text: language / subtitles changed (generation %d): %u text textures unpacked again over %u frames, %lld ms\n",
+                         g, made, frames, static_cast<long long>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - since).count()));
+            redo.clear(), at = 0;
         }
-        std::fprintf(stderr, "[m2] game text: language / subtitles changed (generation %d): %u text textures unpacked again\n", g, made);
     }
     uint64_t livePalette(uint32_t header, uint64_t key)
     {

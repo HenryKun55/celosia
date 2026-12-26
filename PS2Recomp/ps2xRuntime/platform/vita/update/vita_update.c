@@ -89,6 +89,25 @@ static void VU_SetState(vitaUpdateState_t st)
     g_vu.state = st;
 }
 
+// Round L2 (docs/l2.md): a language pack's download, a job of its own on the same thread (s_job 1 while it runs: VU_Fail and
+// the progress go to g_vl, the update's state is not touched).
+#define LANG_DIR "ux0:data/celosia/lang"
+static struct {
+    volatile vitaLangState_t state;
+    volatile long long       done, total;
+    volatile int             pending; // asked for: the thread runs it next
+    char                     code[16];
+    char                     error[256];
+    int                      kind;
+} g_vl;
+static int s_job;      // 0 the update's check / download, 1 a language pack
+static int s_failKind; // what VU_Fail is about to tell (a language pack's failure: VitaUpdate_LangErrorKind)
+static void VL_SetState(vitaLangState_t st)
+{
+    __sync_synchronize();
+    g_vl.state = st;
+}
+
 // ---------- memory of its own ----------
 //
 // Nothing here takes memory from the game's heap: it has one lock, and this thread, at the lowest priority, could be
@@ -238,6 +257,12 @@ static const char *VU_TestUrl(void)
     static char url[256];
     return VitaUpdate_TestValue("url", url, sizeof(url)) ? url : NULL;
 }
+//   langurl  round L2: the language packs' release (a local server's JSON) in place of GitHub's releases/tags/v<version>
+static const char *VL_TestUrl(void)
+{
+    static char url[256];
+    return VitaUpdate_TestValue("langurl", url, sizeof(url)) ? url : NULL;
+}
 
 // ---------- log and errors ----------
 
@@ -283,6 +308,17 @@ static void VU_Fail(const char *error, const char *fmt, ...)
 {
     va_list ap;
 
+    if (s_job == 1) {
+        char detail[256];
+        snprintf(g_vl.error, sizeof(g_vl.error), "%s", error);
+        va_start(ap, fmt);
+        vsnprintf(detail, sizeof(detail), fmt, ap);
+        va_end(ap);
+        g_vl.kind = s_failKind;
+        VU_Log("language pack %s: ERROR: %s (%s)", g_vl.code, error, detail);
+        VL_SetState(VL_ERROR);
+        return;
+    }
     snprintf(g_vu.error, sizeof(g_vu.error), "%s", error);
     va_start(ap, fmt);
     vsnprintf(g_vu.detail, sizeof(g_vu.detail), fmt, ap);
@@ -300,6 +336,7 @@ static int VU_NetUp(void)
     SceNetInitParam param;
     int             res, state = 0;
 
+    s_failKind = 1; // (round L2: a failure here is "no network")
     res = sceSysmoduleLoadModule(SCE_SYSMODULE_NET);
     if (res < 0 && res != (int)0x80800002 /* already loaded */) {
         VU_Fail("The Vita's network could not start.", "sceSysmoduleLoadModule(NET) = 0x%08X", (unsigned)res);
@@ -336,6 +373,7 @@ static int VU_NetUp(void)
         VU_Fail("The Vita is not connected to Wi-Fi.", "network state %d", state);
         return 0;
     }
+    s_failKind = 0;
     return 1;
 }
 
@@ -383,6 +421,7 @@ static void VU_HttpFail(vh_result_t code, const char *what, const char *errbuf, 
         error = "The connection to GitHub failed.";
         break;
     }
+    s_failKind = code == VH_ERR_RESOLVE || code == VH_ERR_CONNECT || code == VH_ERR_TIMEOUT; // (round L2: no network)
     VU_Fail(error, "%s: %d, %s", what, (int)code, errbuf);
 }
 
@@ -492,7 +531,7 @@ static int VU_Request(vh_request_t *rq, const char *url, const char *accept)
     rq->url              = url;
     rq->userAgent        = USER_AGENT;
     rq->accept           = accept;
-    rq->allowHttp        = VU_TestUrl() != NULL;
+    rq->allowHttp        = VU_TestUrl() != NULL || VL_TestUrl() != NULL;
     rq->maxRedirects     = 5;
     rq->connectTimeoutMs = 15000;
     rq->ca               = &s_ca;
@@ -771,6 +810,10 @@ static int VU_ToFile(void *user, const void *ptr, size_t n)
 static int VU_Progress(void *user, long long now)
 {
     (void)user;
+    if (s_job == 1) {
+        g_vl.done = now; // (round L2: a language pack)
+        return 0;
+    }
     g_vu.done = now;
     return g_vu.cancel ? 1 : 0;
 }
@@ -903,6 +946,113 @@ static void VU_DownloadWork(void)
     VU_SetState(VU_READY);
 }
 
+// ---------- round L2: a language pack ----------
+
+// The asset `name` of a release's JSON: its address, size and SHA-256.
+static int VL_FindAsset(const char *json, const char *name, asset_t *out)
+{
+    const char *end = json + strlen(json), *assets = J_Find(json, end, "assets");
+
+    memset(out, 0, sizeof(*out));
+    if (*json != '{' || !assets || *assets != '[') {
+        return 0;
+    }
+    for (const char *aend = J_SkipBlock(assets), *p = assets + 1; p < aend;) {
+        if (*p == '{') {
+            const char *oend = J_SkipBlock(p), *size;
+            asset_t     a;
+            char        digest[80];
+
+            memset(&a, 0, sizeof(a));
+            J_String(p, oend, "name", a.name, sizeof(a.name));
+            if (!strcmp(a.name, name)) {
+                J_String(p, oend, "browser_download_url", a.url, sizeof(a.url));
+                if (J_String(p, oend, "digest", digest, sizeof(digest)) && !strncmp(digest, "sha256:", 7)) {
+                    snprintf(a.sha256, sizeof(a.sha256), "%.64s", digest + 7);
+                }
+                size = J_Find(p, oend, "size");
+                if (size) {
+                    a.size = strtoll(size, NULL, 10);
+                }
+                *out = a;
+                return a.url[0] && a.size > 0;
+            }
+            p = oend;
+            continue;
+        }
+        p++;
+    }
+    return 0;
+}
+
+static void VL_Work(void)
+{
+    char         errbuf[300], url[300], want[64], path[128];
+    buffer_t     body = {0};
+    rateLimit_t  rl   = {-1, 0};
+    vh_request_t rq;
+    vh_result_t  res;
+    long         http = 0;
+    unsigned     flags = 0;
+    asset_t      a;
+    SceIoDevInfo info;
+
+    g_vl.pending = 0;
+    s_failKind   = 0;
+    snprintf(want, sizeof(want), "lang-%s.bin", g_vl.code);
+    VU_Log("language pack %s: looking for %s in release v%s", g_vl.code, want, CELOSIA_PORT_VERSION);
+    if (!VU_NetUp()) {
+        return;
+    }
+    // the release of THIS version: its packs were made for this game (releases/latest may be newer)
+    snprintf(url, sizeof(url), "%s", VL_TestUrl() ? VL_TestUrl() : "https://api.github.com/repos/" CELOSIA_UPDATE_REPO "/releases/tags/v" CELOSIA_PORT_VERSION);
+    if (!VU_Request(&rq, url, "application/vnd.github+json")) {
+        return;
+    }
+    rq.onData           = VU_ToBuffer;
+    rq.onHeader         = VU_Header;
+    rq.user             = &body;
+    rq.headerUser       = &rl;
+    rq.connectTimeoutMs = 5000;
+    rq.totalTimeoutMs   = 15000;
+    res = vh_get(&rq, &http, errbuf, sizeof(errbuf), &flags);
+    if (res != VH_OK) {
+        VU_HttpFail(res, "reading the release", errbuf, flags);
+    } else if ((http == 403 || http == 429) && rl.remaining == 0) {
+        VU_Fail("GitHub is limiting requests from this network for a while. Try again later.", "HTTP %ld", http);
+    } else if (http == 404) {
+        s_failKind = 2;
+        VU_Fail("This version's release is not on GitHub.", "HTTP 404 for %s", url);
+    } else if (http != 200 || !body.data) {
+        VU_Fail("GitHub answered with an error. Try again later.", "HTTP %ld", http);
+    } else if (!VL_FindAsset(body.data, want, &a)) {
+        s_failKind = 2;
+        VU_Fail("The release has no pack for this language.", "no %s in %s", want, url);
+    } else if (strlen(a.sha256) != 64) {
+        VU_Fail("The pack cannot be checked for damage, so it was not downloaded.", "%s: no sha256 digest", want);
+    } else {
+        VU_Free(body.data);
+        body.data = NULL;
+        memset(&info, 0, sizeof(info));
+        if (sceIoDevctl("ux0:", 0x3001, NULL, 0, &info, sizeof(info)) >= 0 && (long long)info.free_size < a.size + 1024 * 1024) {
+            VU_Fail("There is not enough free space on the memory card.", "needs %lld KB, %lld KB free", a.size / 1024 + 1024,
+                    (long long)info.free_size / 1024);
+            return;
+        }
+        sceIoMkdir("ux0:data/celosia", 0777);
+        sceIoMkdir(LANG_DIR, 0777);
+        snprintf(path, sizeof(path), LANG_DIR "/%s.bin", g_vl.code);
+        g_vl.done  = 0;
+        g_vl.total = a.size;
+        if (VU_DownloadAsset(&a, path)) {
+            VU_Log("language pack %s: in place as %s", g_vl.code, path);
+            VL_SetState(VL_DONE);
+        }
+        return;
+    }
+    VU_Free(body.data);
+}
+
 // ---------- the thread ----------
 
 // Everything a check or a download took, given back.
@@ -933,6 +1083,8 @@ static void VU_MemLog(const char *when)
            s_work.peak / 1024u, s_work.size / 1024);
 }
 
+static int VU_Start(void (*work)(void));
+
 static void *VU_Main(void *arg)
 {
     void (*const work)(void) = (void (*)(void))arg;
@@ -944,7 +1096,7 @@ static void *VU_Main(void *arg)
     sceKernelChangeThreadPriority(self, WORK_PRIORITY);
     sceKernelChangeThreadCpuAffinityMask(self, SCE_KERNEL_CPU_MASK_USER_1 | SCE_KERNEL_CPU_MASK_USER_2);
     if (g_vu.delaySeconds > 0) {
-        for (int i = 0; i < g_vu.delaySeconds * 4 && !g_vu.wantCheck; i++) {
+        for (int i = 0; i < g_vu.delaySeconds * 4 && !g_vu.wantCheck && !g_vl.pending; i++) { // (round L2: a pack asked for: now)
             sceKernelDelayThread(250 * 1000);
         }
         g_vu.delaySeconds = 0;
@@ -970,9 +1122,13 @@ again:
     VU_MemLog("before");
     if (VU_ArenaUp(&s_work, "celosia_update", ARENA_WORK_SIZE)) {
         mbedtls_platform_set_calloc_free(VU_Calloc, VU_Free); // (Mbed TLS: only this thread uses it)
+        s_job = work == VL_Work; // (round L2)
         work();
+        s_job = 0;
     } else {
+        s_job = work == VL_Work;
         VU_Fail("Out of memory.", "no block of %d KB", ARENA_WORK_SIZE / 1024);
+        s_job = 0;
     }
     VU_MemLog("in use");
     VU_FreeAll();
@@ -996,16 +1152,21 @@ again:
     sceKernelChangeThreadPriority(self, 100); // (the thread's own end frees a little on the game's heap: not stopped half-way)
     __sync_synchronize();
     g_vu.busy = 0;
+    __sync_synchronize();
+    // round L2: a language pack asked for while this ran (VitaUpdate_LangDownload found the thread busy): its own run now
+    if (g_vl.pending && __sync_bool_compare_and_swap(&g_vu.busy, 0, 1)) {
+        VU_Start(VL_Work);
+    }
     return NULL;
 }
 
-static int VU_Run(void (*work)(void))
+// The thread, g_vu.busy already 1.
+static int VU_Start(void (*work)(void))
 {
     pthread_attr_t attr;
     pthread_t      thread;
     int            ok;
 
-    g_vu.busy = 1;
     pthread_attr_init(&attr);
     pthread_attr_setstacksize(&attr, 512 * 1024); // TLS handshakes need a deep stack
     pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
@@ -1013,9 +1174,17 @@ static int VU_Run(void (*work)(void))
     pthread_attr_destroy(&attr);
     if (!ok) {
         g_vu.busy = 0;
+        s_job = work == VL_Work;
         VU_Fail("Out of memory.", "pthread_create");
+        s_job = 0;
     }
     return ok;
+}
+
+static int VU_Run(void (*work)(void))
+{
+    g_vu.busy = 1;
+    return VU_Start(work);
 }
 
 // ---------- API ----------
@@ -1182,3 +1351,51 @@ int VitaUpdate_TakeInstallResult(char *version, int versionSize, char *error, in
     return -1;
 }
 
+// ---------- round L2: the language packs' API ----------
+
+int VitaUpdate_LangDownload(const char *code)
+{
+    if (g_vl.state == VL_RUNNING || !code || !code[0] || strlen(code) >= sizeof(g_vl.code) || strpbrk(code, "/:. ")) {
+        return 0;
+    }
+    snprintf(g_vl.code, sizeof(g_vl.code), "%s", code);
+    g_vl.error[0] = 0;
+    g_vl.kind     = 0;
+    g_vl.done     = 0;
+    g_vl.total    = 0;
+    VL_SetState(VL_RUNNING);
+    g_vl.pending = 1;
+    __sync_synchronize();
+    if (__sync_bool_compare_and_swap(&g_vu.busy, 0, 1)) {
+        VU_Start(VL_Work);
+    } else {
+        VU_Log("language pack %s: asked for, runs after the update check", code);
+    }
+    return 1;
+}
+
+vitaLangState_t VitaUpdate_LangState(void)
+{
+    return g_vl.state;
+}
+
+void VitaUpdate_LangProgress(long long *done, long long *total)
+{
+    *done  = g_vl.done;
+    *total = g_vl.total;
+}
+
+const char *VitaUpdate_LangError(void)
+{
+    return g_vl.error;
+}
+
+int VitaUpdate_LangErrorKind(void)
+{
+    return g_vl.kind;
+}
+
+const char *VitaUpdate_ThisVersion(void)
+{
+    return CELOSIA_PORT_VERSION;
+}

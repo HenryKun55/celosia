@@ -357,14 +357,14 @@ pause.128.134 = Flèche Éclair
 pause.0.149 = Épée de la Reine
 pause.0.225 = Valider
 pause.51.225 = Retour
-pause.83.225 = droit
-pause.117.225 = gauche
-pause.144.225 = Joystick
+pause.83.225 = D.
+pause.117.225 = G.
+pause.144.225 = Stick
 pause.187.225 = -
-pause.0.240 = Zoom avant /
-pause.91.240 = arrière
-pause.116.240 = CARTE
-pause.147.240 = Déplacer
+pause.0.240 = Zoom +/-
+pause.91.240 = -
+pause.116.240 = Bouger
+pause.147.240 = carte
 
 # ---- Options (option_font2_e) ----
 option.0.0 = Écran :
@@ -401,7 +401,7 @@ option.179.90 = Regarder
 option.0.105 = Colosse
 option.62.105 = Changer d'arme
 option.180.105 = (Suivante)
-option.1.119 = (Précédente)
+option.1.119 = (Préc.)
 option.46.120 = Rétablir
 option.87.120 = par défaut
 option.157.120 = Retour
@@ -451,7 +451,7 @@ ta.0.60 = Non
 ta.22.60 = Record actuel
 ta.0.75 = Oui
 ta.28.75 = En cours
-ta.87.75 = Commencer
+ta.87.75 = Lancer
 ta.0.90 = Restant
 ta.0.105 = Réminiscence
 
@@ -714,3 +714,21 @@ page: Later = Plus tard
 page: Some options apply when the game restarts = Certaines options s'appliquent au redémarrage du jeu
 page: Restart the game to apply = Redémarrez le jeu pour appliquer
 # ---- end of the options pages, round M3 ----
+
+# ---- Round L2: the language packs' download prompts (page: @dl:<English> = <text>; docs/l2.md). Shown while this
+# language's pack is not installed: they ship in the VPK as lang/offer/<code>.bin. Keep them short (one line). ----
+page: @dl:A translation in your language is available. = Une traduction dans votre langue est disponible.
+page: @dl:X: download = {x} Télécharger
+page: @dl:O: not now = {cir} Plus tard
+page: @dl:Downloading = Téléchargement
+page: @dl:Installed = Installé
+page: @dl:The download failed. = Le téléchargement a échoué.
+page: @dl:No Wi-Fi or no internet. = Pas de Wi-Fi ou pas d'internet.
+page: @dl:No pack for it in this release. = Cette version n'a pas de pack pour elle.
+page: @dl:Or copy it by hand: = Ou copiez-le à la main :
+page: @dl:X: continue = {x} Continuer
+page: @dl:Not installed. X: download = Non installé. {x} Télécharger
+page: @dl:Not installed. = Non installé.
+page: @dl:Out of date or damaged. X: download = Obsolète ou endommagé. {x} Télécharger
+page: @dl:Out of date or damaged. = Obsolète ou endommagé.
+# ---- end of the download prompts, round L2 ----

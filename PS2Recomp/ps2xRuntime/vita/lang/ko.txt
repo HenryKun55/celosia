@@ -355,13 +355,13 @@ pause.0.134 = 기만의 망토
 pause.128.134 = 섬광 화살
 pause.0.149 = 여왕의 검
 pause.0.225 = 결정
-pause.51.225 = 돌아가기
+pause.51.225 = 뒤로
 pause.83.225 = 오른쪽
 pause.117.225 = 왼쪽
 pause.144.225 = 아날로그
 pause.187.225 = 스틱
-pause.0.240 = 확대/
-pause.91.240 = 축소
+pause.0.240 = 확대/축소
+pause.91.240 = -
 pause.116.240 = 지도
 pause.147.240 = 이동
 
@@ -723,3 +723,21 @@ page: Later = 나중에
 page: Some options apply when the game restarts = 일부 옵션은 게임을 재시작하면 적용됩니다
 page: Restart the game to apply = 적용하려면 게임을 재시작하세요
 # ---- end of the options pages, round M3 ----
+
+# ---- Round L2: the language packs' download prompts (page: @dl:<English> = <text>; docs/l2.md). Shown while this
+# language's pack is not installed: they ship in the VPK as lang/offer/<code>.bin. Keep them short (one line). ----
+page: @dl:A translation in your language is available. = 사용 중인 언어의 번역이 있습니다.
+page: @dl:X: download = {x} 다운로드
+page: @dl:O: not now = {cir} 나중에
+page: @dl:Downloading = 다운로드 중
+page: @dl:Installed = 설치됨
+page: @dl:The download failed. = 다운로드에 실패했습니다.
+page: @dl:No Wi-Fi or no internet. = Wi-Fi 또는 인터넷 연결이 없습니다.
+page: @dl:No pack for it in this release. = 이 릴리스에는 해당 언어 팩이 없습니다.
+page: @dl:Or copy it by hand: = 또는 직접 복사:
+page: @dl:X: continue = {x} 계속
+page: @dl:Not installed. X: download = 설치되지 않음. {x} 다운로드
+page: @dl:Not installed. = 설치되지 않음.
+page: @dl:Out of date or damaged. X: download = 오래되었거나 손상됨. {x} 다운로드
+page: @dl:Out of date or damaged. = 오래되었거나 손상됨.
+# ---- end of the download prompts, round L2 ----

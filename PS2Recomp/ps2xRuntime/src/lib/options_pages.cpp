@@ -26,7 +26,9 @@
 #include <functional>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace options_pages
@@ -89,6 +91,9 @@ namespace
         int selectedAction = -1;
         int bindings[pad_options::kActions] = {};
         bool swapSticks = false;
+        // Round L2 (docs/l2.md): the Language row's pack (not there: the download's offer, progress, failure), lines of
+        // segments under the rows
+        std::vector<std::vector<Segment>> foot;
     };
     std::mutex g_viewLock;
     View g_view;
@@ -123,6 +128,7 @@ namespace
         std::function<bool()> waiting; // a change of it waits for the next start
         std::function<std::string()> nextText; // the restart page: the value at the next start
         int action = -1;               // a bind row's action (pad_options::actions())
+        std::function<bool()> confirm; // round L2: Cross does this first (true: done, the row's own Cross is not used)
         bool game = false;             // one of the game's own items
     };
     struct Page
@@ -393,6 +399,51 @@ namespace
         }
     }
 
+    // Round L2 (docs/l2.md): under the rows while the Language row is selected: its pack not there (Cross downloads it), the
+    // download's progress, that it landed, or why it failed and where to copy the file by hand. "@dl:" pictures: the
+    // language's own words (lang/offer/<code>.bin) while its pack is missing, else the language in use.
+    std::vector<std::vector<Segment>> langFoot()
+    {
+        std::vector<std::vector<Segment>> out;
+        const game_text::PackView pk = game_text::pack();
+        if (pk.code.empty() || pk.code == "en")
+            return out;
+        auto byHand = [&]
+        {
+            out.push_back({Segment{"@dl:Or copy it by hand:", 0.75f}, Segment{"lang-" + pk.code + ".bin", 0.75f}, Segment{"->", 0.75f},
+                           Segment{"ux0:data/celosia/lang/", 0.75f}});
+        };
+        if (pk.state == 1)
+        {
+            out.push_back({Segment{"@dl:Downloading", 1.0f}, Segment{percent(pk.percent), 1.0f}});
+            return out;
+        }
+        if (!pk.missing)
+        {
+            if (pk.state == 2)
+                out.push_back(one("@dl:Installed"));
+            return out;
+        }
+        if (pk.state == 3)
+        {
+            out.push_back(one(pk.noNetwork ? "@dl:No Wi-Fi or no internet." : pk.notInRelease ? "@dl:No pack for it in this release." : "@dl:The download failed."));
+            byHand();
+            return out;
+        }
+        std::vector<Segment> first = pk.outdated || pk.damaged
+                                         ? one(pk.canDownload ? "@dl:Out of date or damaged. X: download" : "@dl:Out of date or damaged.")
+                                         : one(pk.canDownload ? "@dl:Not installed. X: download" : "@dl:Not installed.");
+        if (pk.bytes > 0)
+        {
+            char mb[24];
+            std::snprintf(mb, sizeof(mb), "(%.1f MB)", static_cast<double>(pk.bytes) / (1024.0 * 1024.0));
+            first.push_back(Segment{mb, 0.75f});
+        }
+        out.push_back(first);
+        byHand();
+        return out;
+    }
+
     // Round M3: the game's player buttons now (the targets of the control mapping).
     pad_options::Targets targetsNow()
     {
@@ -566,6 +617,18 @@ namespace
                 return one(v == 0 ? std::string("Automatic") : "@lang:" + game_text::settingName(v));
             };
             lang.act = [](int dir) { hostmenu::changeItem(hostmenu::kPortLanguage, dir); };
+            // Round L2: Cross on a language whose pack is not there downloads it (left / right still change the language)
+            lang.confirm = []
+            {
+                const game_text::PackView pk = game_text::pack();
+                if (pk.pending)
+                    return true; // (its language still being looked at: Cross waits for it rather than step the row)
+                if (!pk.missing || !pk.canDownload || pk.state == 1)
+                    return pk.missing; // (no download here: Cross does nothing rather than skip to the next language)
+                const bool started = game_text::downloadPack();
+                std::fprintf(stderr, "[l2] Language row: the %s pack's download %s\n", pk.code.c_str(), started ? "started" : "refused (one is under way)");
+                return true;
+            };
             p.rows.push_back(lang);
             p.rows.push_back(toggle(
                 "Show FPS", [] { return S().showFps.load(); }, [](bool) { hostmenu::changeItem(hostmenu::kPortShowFps, +1); }));
@@ -914,7 +977,10 @@ namespace
                 }
                 else if (r.look == kLookBind && r.action >= 0)
                     o.binding = v.bindings[r.action];
+                const bool foot = o.selected && static_cast<bool>(r.confirm); // (round L2: the Language row's pack)
                 v.rows.push_back(std::move(o));
+                if (foot)
+                    v.foot = langFoot();
             }
         }
         std::lock_guard<std::mutex> lock(g_viewLock);
@@ -1184,6 +1250,8 @@ bool frame(const Buttons &b, GameItems &game, bool fresh)
             }
             else if (dir != 0 && r.look != kLookPlain)
                 changed = change(r, dir, false);
+            else if (b.confirm && r.confirm && r.confirm())
+                game.sound(1);
             else if (b.confirm)
                 changed = change(r, +1, true);
             if (changed)
@@ -1301,29 +1369,157 @@ namespace
         std::unordered_map<int, game_text::PageGlyph> glyphs;
     } g_font;
 
-    const Tex &picture(const std::string &key)
+    // Round L2 (docs/l2.md section 3): a language change keeps the page drawn as it was until the new language's pictures of
+    // the page (the keys drawn in the last frame) are ready: they are unpacked on a helper thread (game_text::backgroundThread:
+    // the lowest priority, core 1), then uploaded and swapped in at once (no blank page, no long frame). The download
+    // prompts' pictures ("@dl:", the language's own words from lang/offer) change with the row without a menu change: their
+    // old pictures stay drawn while the new ones are unpacked the same way, and one not drawn before (the first prompt on the
+    // page) is unpacked there too and shows a few frames later; the page around it is drawn meanwhile.
+    int g_offerOf = -1, g_offerNow = -1; // the "@dl:" pictures' offer generation / the current one (this frame)
+    std::unordered_set<std::string> g_usedNow, g_usedLast; // the keys drawn this frame / the last one
+    std::unordered_set<std::string> g_missed;               // "@dl:" keys asked for with no picture yet
+    struct Ready
     {
+        std::string key;
+        int w = 0, h = 0;
+        bool ok = false;
+        std::vector<uint8_t> rgba;
+    };
+    std::thread *g_prep = nullptr;
+    std::atomic<bool> g_prepDone{false};
+    std::vector<Ready> g_prepOut;
+    bool g_prepWhole = false; // the whole page (a menu change) or only "@dl:" pictures
+    int g_prepFor = -1, g_prepOffer = -1;
+    uint64_t g_prepSinceMs = 0;
+    void unloadAll()
+    {
+        for (auto &kv : g_textures)
+            if (kv.second.have)
+                UnloadTexture(kv.second.texture);
+        g_textures.clear();
+    }
+    void upload(Tex &t, int w, int h, std::vector<uint8_t> &rgba)
+    {
+        Image image{rgba.data(), w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+        t.texture = LoadTextureFromImage(image);
+        t.have = t.texture.id != 0;
+    }
+    bool isPrompt(const std::string &key) { return key.compare(0, 4, "@dl:") == 0; }
+    void startPrep(std::vector<std::string> keys, bool whole, int generation, int offer)
+    {
+        g_prepOut.clear();
+        g_prepOut.resize(keys.size());
+        for (size_t i = 0; i < keys.size(); ++i)
+            g_prepOut[i].key = std::move(keys[i]);
+        g_prepWhole = whole, g_prepFor = generation, g_prepOffer = offer;
+        g_prepSinceMs = nowMs();
+        g_prepDone.store(false, std::memory_order_relaxed);
+        g_prep = new std::thread([] {
+            game_text::backgroundThread();
+            for (Ready &r : g_prepOut)
+                r.ok = game_text::pagePicture(r.key, r.w, r.h, r.rgba);
+            g_prepDone.store(true, std::memory_order_release);
+        });
+    }
+    void pageFrame()
+    {
+        g_usedLast.swap(g_usedNow);
+        g_usedNow.clear();
         const int generation = game_text::menuGeneration();
+        const int og = game_text::offerGeneration();
+        g_offerNow = og;
+        if (g_prep && g_prepDone.load(std::memory_order_acquire))
+        {
+            g_prep->join();
+            delete g_prep;
+            g_prep = nullptr;
+            if (g_prepWhole && g_prepFor == generation)
+            {
+                unloadAll();
+                for (Ready &r : g_prepOut)
+                {
+                    Tex &t = g_textures[r.key];
+                    if (r.ok)
+                        upload(t, r.w, r.h, r.rgba);
+                }
+                std::fprintf(stderr, "[l2] the pages' %u pictures of the new language ready in %llu ms (the page kept until then)\n",
+                             static_cast<unsigned>(g_prepOut.size()), static_cast<unsigned long long>(nowMs() - g_prepSinceMs));
+                g_texturesOf = generation, g_offerOf = g_prepOffer;
+                g_missed.clear();
+            }
+            else if (!g_prepWhole && g_prepFor == generation && g_prepOffer == og)
+            {
+                for (Ready &r : g_prepOut)
+                {
+                    Tex &t = g_textures[r.key];
+                    if (t.have)
+                        UnloadTexture(t.texture);
+                    t = Tex();
+                    if (r.ok)
+                        upload(t, r.w, r.h, r.rgba);
+                    g_missed.erase(r.key);
+                }
+                std::fprintf(stderr, "[l2] the page's %u download prompt pictures ready in %llu ms\n", static_cast<unsigned>(g_prepOut.size()),
+                             static_cast<unsigned long long>(nowMs() - g_prepSinceMs));
+                g_offerOf = og;
+            }
+            g_prepOut.clear();
+        }
+        if (g_prep)
+            return;
         if (generation != g_texturesOf)
         {
-            for (auto &kv : g_textures)
-                if (kv.second.have)
-                    UnloadTexture(kv.second.texture);
-            g_textures.clear();
-            g_texturesOf = generation;
+            if (g_texturesOf < 0 || g_textures.empty())
+            {
+                unloadAll();
+                g_texturesOf = generation, g_offerOf = og;
+                g_missed.clear();
+                return;
+            }
+            std::vector<std::string> keys(g_usedLast.begin(), g_usedLast.end());
+            for (const std::string &k : g_missed)
+                if (!g_usedLast.count(k))
+                    keys.push_back(k);
+            startPrep(std::move(keys), true, generation, og);
+            return;
         }
+        if (og != g_offerOf || !g_missed.empty())
+        {
+            std::unordered_set<std::string> keys(g_missed.begin(), g_missed.end());
+            if (og != g_offerOf)
+                for (const auto &kv : g_textures)
+                    if (isPrompt(kv.first))
+                        keys.insert(kv.first);
+            if (keys.empty())
+            {
+                g_offerOf = og;
+                return;
+            }
+            startPrep(std::vector<std::string>(keys.begin(), keys.end()), false, generation, og);
+        }
+    }
+    const Tex &picture(const std::string &key)
+    {
+        g_usedNow.insert(key);
         auto found = g_textures.find(key);
+        if (found != g_textures.end() && !(isPrompt(key) && g_offerOf != g_offerNow))
+            return found->second; // (while the next language is made ready: the previous one's)
         if (found != g_textures.end())
-            return found->second;
+        {
+            static const Tex none{}; // (a prompt in the last language's words: not drawn while its new words are unpacked)
+            return none;
+        }
+        if (isPrompt(key) && g_texturesOf >= 0)
+        {
+            g_missed.insert(key); // (unpacked on the helper thread: nothing drawn for it until then)
+            static const Tex none{};
+            return none;
+        }
         Tex &t = g_textures[key];
         int w = 0, h = 0;
         std::vector<uint8_t> rgba;
         if (game_text::pagePicture(key, w, h, rgba))
-        {
-            Image image{rgba.data(), w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
-            t.texture = LoadTextureFromImage(image);
-            t.have = t.texture.id != 0;
-        }
+            upload(t, w, h, rgba);
         return t;
     }
     const Font &font()
@@ -1371,6 +1567,15 @@ namespace
     float g_k = 1.0f;    // screen pixels per 960 x 544 unit
     float g_fade = 1.0f; // round M3: the content's fade-in (the tabs and the legend stay)
 
+    // A key drawn from the glyphs (no picture): without a key's "@dl:" / "@lang:" (round L2).
+    std::string glyphText(const std::string &key)
+    {
+        if (key.compare(0, 4, "@dl:") == 0)
+            return key.substr(4);
+        if (key.compare(0, 6, "@lang:") == 0)
+            return key.substr(6);
+        return key;
+    }
     // A text's width at `size` (a picture's ink box, else the glyphs' advances).
     float width(const std::string &text, float size)
     {
@@ -1380,7 +1585,7 @@ namespace
             return (t.texture.width - 2 * kPad) * s;
         const Font &f = font();
         float w = 0;
-        for (int cp : codepoints(text))
+        for (int cp : codepoints(glyphText(text)))
         {
             const auto g = f.glyphs.find(cp);
             w += (g != f.glyphs.end() ? g->second.advance : kPicturePx * 0.3f) * s;
@@ -1409,14 +1614,14 @@ namespace
         const Font &f = font();
         if (!f.have)
         {
-            DrawText(text.c_str(), static_cast<int>(x * g_k), static_cast<int>(y * g_k), static_cast<int>(size * g_k), Color{255, 255, 255, a});
+            DrawText(glyphText(text).c_str(), static_cast<int>(x * g_k), static_cast<int>(y * g_k), static_cast<int>(size * g_k), Color{255, 255, 255, a});
             return;
         }
         for (int pass = 0; pass < 2; ++pass)
         {
             const float o = pass == 0 ? 0.75f : 0.0f; // (the game's soft shadow)
             float pen = x;
-            for (int cp : codepoints(text))
+            for (int cp : codepoints(glyphText(text)))
             {
                 const auto g = f.glyphs.find(cp);
                 if (g == f.glyphs.end())
@@ -1686,6 +1891,7 @@ void draw(int screenWidth, int screenHeight)
     }
     g_k = std::min(screenWidth / 960.0f, screenHeight / 544.0f);
     g_fade = 1.0f;
+    pageFrame(); // (round L2)
     // the game's legend, bottom right where its own sits (it goes with the game's hidden list)
     {
         const float r = 912.0f;
@@ -1863,7 +2069,27 @@ void draw(int screenWidth, int screenHeight)
         text("\xE2\x96\xB2", arrowX, top - 4, 14.0f, 0.6f);
     if (last < static_cast<int>(v.rows.size()))
         text("\xE2\x96\xBC", arrowX, top + pitch * visible - 18, 14.0f, 0.6f); // more below
-    if (v.restartFoot)
+    if (!v.foot.empty())
+    {
+        // round L2: the Language row's pack (left of the legend; a line wider than its room drawn smaller)
+        const float size = kValue * 0.92f, room = 640.0f, cx = 400.0f;
+        float y = v.foot.size() > 1 ? 452.0f : 466.0f;
+        for (const auto &line : v.foot)
+        {
+            float w = 0;
+            for (size_t k = 0; k < line.size(); ++k)
+                w += width(line[k].text, size) + (k ? 8.0f : 0.0f);
+            const float sz = w > room ? size * room / w : size;
+            float x = cx - std::min(w, room) / 2;
+            for (size_t k = 0; k < line.size(); ++k)
+            {
+                text(line[k].text, x, y + (size - sz) * 0.5f, sz, line[k].alpha);
+                x += width(line[k].text, sz) + 8.0f * sz / size;
+            }
+            y += 27.0f;
+        }
+    }
+    else if (v.restartFoot)
     {
         // a restart-only change of this page waits
         const float w = width("Restart the game to apply", kValue);
