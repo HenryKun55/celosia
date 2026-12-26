@@ -20412,5 +20412,96 @@
    "docs/u1.md"
   ],
   "kill_switch": false
+ },
+ "SOTC_X1_WARM": {
+  "class": "A",
+  "default_now": "on (Vita)",
+  "proposed_default": "on (Vita)",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "X1",
+  "evidence": "The program variants (program x blend state) of the programs added since round 98 made while the renderer starts, not at their first draw in play. =0: only the programs warmed before.",
+  "role": "switch",
+  "docs": [
+   "docs/x1.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_X1_SEED": {
+  "class": "A",
+  "default_now": "off (on in a package built with PS2X_VITA_SHADER_SEED_ON)",
+  "proposed_default": "off (on in a package built with PS2X_VITA_SHADER_SEED_ON)",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/ps2_vita_x1.cpp",
+   "PS2Recomp/ps2xRuntime/platform/vita/raylib/raylib_vita.cpp"
+  ],
+  "round": "X1",
+  "evidence": "The package's compiled shaders (app0:shader_cache, by the hash of the source text) given to vitaGL with glShaderBinary; nothing written to ux0. Off until a console has drawn with this seed.",
+  "role": "switch",
+  "docs": [
+   "docs/x1.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_X1_SHADER_LOG": {
+  "class": "D",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/ps2_vita_x1.cpp"
+  ],
+  "round": "X1",
+  "evidence": "[x1] lines: each shader compiled at run time (a cache miss) with its time, and the count at boot. =0: none.",
+  "role": "log",
+  "docs": [
+   "docs/x1.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_VGL_RINGS_KB": {
+  "class": "A",
+  "default_now": "unset (vitaGL's 128,2048,512)",
+  "proposed_default": "unset (vitaGL's 128,2048,512)",
+  "files": [
+   "PS2Recomp/ps2xRuntime/platform/vita/raylib/raylib_vita.cpp"
+  ],
+  "round": "X1",
+  "evidence": "GXM's VDM, vertex and fragment ring buffers in KB, set before vglInit. The pixels are the same.",
+  "role": "tuning",
+  "docs": [
+   "docs/x1.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_X1_PARTIAL": {
+  "class": "D",
+  "default_now": "300 (measuring build only)",
+  "proposed_default": "300 (measuring build only)",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/x1_diag.cpp"
+  ],
+  "round": "X1",
+  "evidence": "One frame in this many is probed for partial renders (every scene waited for); 0: none.",
+  "role": "log",
+  "docs": [
+   "docs/x1.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_X1_RAZOR": {
+  "class": "D",
+  "default_now": "1 (measuring build only)",
+  "proposed_default": "1 (measuring build only)",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/x1_diag.cpp"
+  ],
+  "round": "X1",
+  "evidence": "SceRazorHud's GPU counters when the console has the module: 1 the four groups in turn, 10-13 one group, 0 not tried.",
+  "role": "log",
+  "docs": [
+   "docs/x1.md",
+   "docs/release_config.md"
+  ]
  }
 }

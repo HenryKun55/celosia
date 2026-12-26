@@ -753,7 +753,7 @@ if(PS2X_IS_VITA)
     if(PS2X_VITA_CREATE_PACKAGE)
         set(PS2X_VITA_VPK_FILES "")
 
-        # The shader cache's seed (round 19, raylib_vita.cpp's seedShaderCache):
+        # The shader cache's seed (rounds 19 and X1, ps2_vita_x1.cpp's loadSeed):
         # a vitaGL shader cache ({v,f}/XX/<hash>.gxp, from a Vita3K run's
         # ux0:data/shader_cache/<title id>/v2) packed as app0:shader_cache.
         set(PS2X_VITA_SHADER_SEED "${CMAKE_BINARY_DIR}/../vita-shader-seed" CACHE PATH "vitaGL shader cache to pack into the VPK (missing: none)")
@@ -764,6 +764,33 @@ if(PS2X_IS_VITA)
             endforeach()
             list(LENGTH PS2X_VITA_SEED_FILES PS2X_VITA_SEED_COUNT)
             message(STATUS "VPK: ${PS2X_VITA_SEED_COUNT} seeded shaders from ${PS2X_VITA_SHADER_SEED}")
+        endif()
+        # Round X1 (docs/x1.md): a package for release needs its seed: without it, or with fewer files than PS2X_VITA_SHADER_SEED_MIN
+        # (the different shaders of a boot, round X1's count), the configure step stops. PS2X_VITA_SHADER_SEED_ON: the game uses the seed by
+        # default (off until a console has drawn with it; SOTC_X1_SEED=1 / 0 in env.txt either way).
+        option(PS2X_VITA_SHADER_SEED_REQUIRED "Vita: stop when the shader seed is missing or short" ${PS2X_VITA_RELEASE})
+        option(PS2X_VITA_SHADER_SEED_ON "Vita: use the package's compiled shaders by default" OFF)
+        set(PS2X_VITA_SHADER_SEED_MIN "92" CACHE STRING "The least shaders a required seed holds")
+        if(PS2X_VITA_SHADER_SEED_REQUIRED AND (NOT PS2X_VITA_SEED_COUNT OR PS2X_VITA_SEED_COUNT LESS PS2X_VITA_SHADER_SEED_MIN))
+            message(FATAL_ERROR "The package's shader seed is missing or short (${PS2X_VITA_SEED_COUNT}): needs at least ${PS2X_VITA_SHADER_SEED_MIN} "
+                "shaders in ${PS2X_VITA_SHADER_SEED}. Make it with tools/x1kit/seed.sh, or configure with -DPS2X_VITA_SHADER_SEED_REQUIRED=OFF.")
+        endif()
+        # seed.sh's stamp: the hash of the sources that hold the shaders' text. None: a seed of another time (or not made by seed.sh).
+        # Another hash: those files changed since; their shaders may not have, so only a warning: the boot's "[x1] shaders at boot"
+        # line with SOTC_X1_SEED=1 and an empty cache tells (0 compiled).
+        if(PS2X_VITA_SHADER_SEED_REQUIRED)
+            if(NOT EXISTS "${PS2X_VITA_SHADER_SEED}/seed.txt")
+                message(FATAL_ERROR "${PS2X_VITA_SHADER_SEED} has no seed.txt: not a seed made by tools/x1kit/seed.sh.")
+            endif()
+            file(STRINGS "${PS2X_VITA_SHADER_SEED}/seed.txt" PS2X_VITA_SEED_STAMP LIMIT_COUNT 1)
+            file(SHA256 "${CMAKE_CURRENT_SOURCE_DIR}/src/lib/native/native_renderer_gl.cpp" PS2X_VITA_SEED_A)
+            file(SHA256 "${CMAKE_CURRENT_SOURCE_DIR}/platform/vita/raylib/raylib_vita.cpp" PS2X_VITA_SEED_B)
+            if(NOT PS2X_VITA_SEED_STAMP STREQUAL "${PS2X_VITA_SEED_A} ${PS2X_VITA_SEED_B}")
+                message(WARNING "The shader seed was made from other versions of native_renderer_gl.cpp / raylib_vita.cpp: check its boot log, or make it again (tools/x1kit/seed.sh).")
+            endif()
+        endif()
+        if(PS2X_VITA_SHADER_SEED_ON)
+            target_compile_definitions(ps2x_vita_raylib PRIVATE SOTC_X1_SEED_ON=1)
         endif()
 
         # Round K1 (docs/decomp_k1.md): the kernel module the game loads itself with taiLoadStartKernelModule
@@ -1332,6 +1359,28 @@ if(PS2X_IS_VITA)
             "-Wl,--wrap=glBlendFunc,--wrap=glBlendFuncSeparate,--wrap=glBlendEquation,--wrap=glBlendEquationSeparate,--wrap=glDepthFunc,--wrap=glDepthMask,--wrap=glStencilFunc,--wrap=glStencilOp"
             "-Wl,--wrap=glStencilFuncSeparate,--wrap=glStencilOpSeparate,--wrap=glStencilMask,--wrap=glColorMask,--wrap=glViewport,--wrap=glScissor,--wrap=glActiveTexture"
             "-Wl,--wrap=glBindFramebuffer,--wrap=glBindBuffer,--wrap=glVertexAttribPointer,--wrap=glEnableVertexAttribArray,--wrap=glDisableVertexAttribArray,--wrap=glClear")
+    endif()
+    # Round X1 (docs/x1.md): the shaders compiled at run time counted and logged (src/lib/ps2_vita_x1.cpp).
+    target_sources(ps2EntryRunner PRIVATE src/lib/ps2_vita_x1.cpp)
+    set_source_files_properties(src/lib/ps2_vita_x1.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION TRUE COMPILE_OPTIONS "-fno-lto")
+    target_link_options(ps2EntryRunner PRIVATE "-Wl,--wrap=shark_compile_shader_extended,--wrap=glShaderSource,--wrap=glCompileShader")
+    # Round X1 (measuring only): PS2X_VITA_X1DIAG=ON: the render thread's time a draw by pass, the scenes, sceGxmDraw's waits, the
+    # partial renders, the program variants made in play and SceRazorHud's counters (src/lib/native/x1_diag.cpp). Never for a shipped VPK.
+    option(PS2X_VITA_X1DIAG "Vita: per-draw CPU time by pass, partial renders, GPU counters (measuring build)" OFF)
+    if(PS2X_VITA_X1DIAG)
+        if(PS2X_VITA_RENDER1DIAG OR PS2X_VITA_RELEASE)
+            message(FATAL_ERROR "PS2X_VITA_X1DIAG: not with PS2X_VITA_RENDER1DIAG or PS2X_VITA_RELEASE")
+        endif()
+        target_sources(ps2EntryRunner PRIVATE src/lib/native/x1_diag.cpp)
+        set_source_files_properties(src/lib/native/x1_diag.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION TRUE COMPILE_OPTIONS "-fno-lto")
+        foreach(PS2X_VITA_TARGET IN ITEMS ps2_runtime ps2x_vita_raylib)
+            if(TARGET ${PS2X_VITA_TARGET})
+                target_compile_definitions(${PS2X_VITA_TARGET} PRIVATE SOTC_RENDER1_DIAG=1 SOTC_X1_DIAG=1)
+            endif()
+        endforeach()
+        target_link_options(ps2EntryRunner PRIVATE
+            "-Wl,--wrap=glDrawElements,--wrap=sceGxmDraw,--wrap=sceGxmBeginScene,--wrap=sceGxmShaderPatcherCreateVertexProgram,--wrap=sceGxmShaderPatcherCreateFragmentProgram")
+        target_link_libraries(ps2EntryRunner PRIVATE SceRazorHud_stub_weak)
     endif()
     # Round HW1: the hang watchdog (runtime/ps2_hang.h): the storage and GPU calls that can wait, the threads and the light mutexes
     # made by any code linked in (newlib, SDL, vitaGL too) go past it.
