@@ -7,6 +7,7 @@
 
 #include <array>
 #include <atomic>
+#include <stdexcept>
 #include <cstdint>
 #include <cstring>
 #include <sstream>
@@ -707,7 +708,7 @@ void register_ps2_runtime_kernel_tests()
             {
                 ee.sleepCurrent();
             }
-            catch (const EeDispatcherTransfer &)
+            catch (const std::logic_error &) // round CO1: the wait parks the thread, then leaveThread throws outside a guest thread
             {
                 slept = true;
             }
@@ -739,7 +740,7 @@ void register_ps2_runtime_kernel_tests()
                 {
                     ee.waitSemaphore(semaId);
                 }
-                catch (const EeDispatcherTransfer &)
+                catch (const std::logic_error &) // round CO1: the wait parks the thread, then leaveThread throws outside a guest thread
                 {
                 }
             };

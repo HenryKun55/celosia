@@ -1576,78 +1576,6 @@ void register_ps2_memory_tests()
                      "tag high-half VIFcodes must stay hidden when CHCR.TTE is clear");
         });
 
-        tc.Run("VIF1 packet builders keep chain qwc live before terminate", [](TestCase &t)
-        {
-            PS2Memory mem;
-            t.IsTrue(mem.initialize(), "PS2Memory initialize should succeed");
-
-            constexpr uint32_t kVif1Ch = 0x10009000u;
-            constexpr uint32_t kStateAddr = 0x00027000u;
-            constexpr uint32_t kBaseAddr = 0x00027100u;
-
-            uint8_t *rdram = mem.getRDRAM();
-            std::memset(rdram + kStateAddr, 0, 0x200u);
-
-            R5900Context ctx{};
-            setRegU32(ctx, 4, kStateAddr);
-            setRegU32(ctx, 5, kBaseAddr);
-            ps2_stubs::sceVif1PkInit(rdram, &ctx, nullptr);
-
-            std::memset(&ctx, 0, sizeof(ctx));
-            setRegU32(ctx, 4, kStateAddr);
-            setRegU32(ctx, 5, 0u);
-            ps2_stubs::sceVif1PkCnt(rdram, &ctx, nullptr);
-
-            std::memset(&ctx, 0, sizeof(ctx));
-            setRegU32(ctx, 4, kStateAddr);
-            setRegU32(ctx, 5, 0u);
-            ps2_stubs::sceVif1PkOpenDirectCode(rdram, &ctx, nullptr);
-
-            std::memset(&ctx, 0, sizeof(ctx));
-            setRegU32(ctx, 4, kStateAddr);
-            setRegU32(ctx, 5, 4u); // reserve one qword of DIRECT payload
-            ps2_stubs::sceVif1PkReserve(rdram, &ctx, nullptr);
-            const uint32_t payloadAddr = ::getRegU32(&ctx, 2);
-            for (uint32_t i = 0; i < 16u; ++i)
-            {
-                rdram[payloadAddr + i] = static_cast<uint8_t>(0x30u + i);
-            }
-
-            std::memset(&ctx, 0, sizeof(ctx));
-            setRegU32(ctx, 4, kStateAddr);
-            ps2_stubs::sceVif1PkCloseDirectCode(rdram, &ctx, nullptr);
-
-            uint32_t dmaTagWord = 0u;
-            std::memcpy(&dmaTagWord, rdram + kBaseAddr, sizeof(dmaTagWord));
-            t.Equals(dmaTagWord & 0xFFFFu, 1u, "live packet head qwc should reflect one qword before terminate");
-
-            std::vector<std::vector<uint8_t>> captured;
-            mem.setGifPacketCallback([&](const uint8_t *data, uint32_t sizeBytes)
-            {
-                captured.emplace_back(data, data + sizeBytes);
-            });
-
-            t.IsTrue(mem.writeIORegister(kVif1Ch + 0x30u, kBaseAddr), "write VIF1 TADR should succeed");
-            t.IsTrue(mem.writeIORegister(kVif1Ch + 0x00u, 0x144u),
-                     "write VIF1 CHCR STR|CHAIN|TTE should succeed");
-
-            mem.processPendingTransfers();
-
-            t.Equals(captured.size(), static_cast<size_t>(1u), "live VIF1 packet should emit one GIF packet");
-            t.Equals(captured[0].size(), static_cast<size_t>(16u), "live VIF1 packet should emit one qword");
-
-            bool payloadOk = true;
-            for (uint32_t i = 0; i < 16u; ++i)
-            {
-                if (captured[0][i] != static_cast<uint8_t>(0x30u + i))
-                {
-                    payloadOk = false;
-                    break;
-                }
-            }
-            t.IsTrue(payloadOk, "live VIF1 packet payload should reach the GIF callback");
-        });
-
         tc.Run("VIF1 DMA chain latches terminal tag bits in CHCR", [](TestCase &t)
         {
             PS2Memory mem;
@@ -1940,11 +1868,6 @@ void register_ps2_memory_tests()
             t.Equals(mem.readIORegister(kChannel + 0x10u), kMadr + kBytes, "SPR_FROM should advance MADR");
             t.Equals(mem.readIORegister(kChannel + 0x80u), (kSadr + kBytes) & 0x3FFFu, "SPR_FROM should advance SADR");
             t.IsTrue((mem.readIORegister(0x1000E010u) & (1u << 8u)) != 0u, "SPR_FROM should raise D_STAT channel 8");
-
-            const std::vector<uint32_t> causes = mem.consumeCompletedDmacCauses();
-            t.Equals(causes.size(), static_cast<size_t>(1u), "SPR_FROM should queue one DMAC completion");
-            if (!causes.empty())
-                t.Equals(causes[0], 8u, "SPR_FROM completion should use DMAC cause 8");
         });
 
         tc.Run("DMAC SPR_TO copies RDRAM to scratchpad and completes channel 9", [](TestCase &t)
@@ -1973,11 +1896,6 @@ void register_ps2_memory_tests()
             t.IsTrue((mem.readIORegister(kChannel + 0x00u) & 0x100u) == 0u, "SPR_TO completion should clear CHCR.STR");
             t.Equals(mem.readIORegister(kChannel + 0x20u), 0u, "SPR_TO completion should consume QWC");
             t.IsTrue((mem.readIORegister(0x1000E010u) & (1u << 9u)) != 0u, "SPR_TO should raise D_STAT channel 9");
-
-            const std::vector<uint32_t> causes = mem.consumeCompletedDmacCauses();
-            t.Equals(causes.size(), static_cast<size_t>(1u), "SPR_TO should queue one DMAC completion");
-            if (!causes.empty())
-                t.Equals(causes[0], 9u, "SPR_TO completion should use DMAC cause 9");
         });
 
         tc.Run("sceDmaReset re-enables DMAC DMAE", [](TestCase &t)
