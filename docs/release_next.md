@@ -1,8 +1,8 @@
 # Release body draft: the next version (after 0.3.0)
 
-Draft only (round U1, docs/u1.md): nothing is published from here. The version number (0.4.0 assumed below) and
-PS2X_PORT_VERSION are the release's to set; `PS2Recomp/ps2xRuntime/vita/notes/whatsnew.txt` holds the same news for the
-in-game notes screen.
+Draft (round U1, docs/u1.md), made final for 0.4.0 by the release candidate (docs/release_0.4.0.md, which holds the
+text to paste): nothing is published from here. `PS2Recomp/ps2xRuntime/vita/notes/whatsnew.txt` holds a one-screen,
+Latin-1 summary of the same news for the in-game notes screen.
 
 ---
 
@@ -11,8 +11,9 @@ in-game notes screen.
 **New to Celosia? Read the [install guide](https://github.com/HenryKun55/celosia#playing-on-a-ps-vita-install-guide)**:
 HENkaku / Enso, installing `celosia.vpk` with VitaShell, and where your own USA disc's files go (`ux0:data/celosia/disc/`).
 
-Updating from 0.3: use **Options > Game > Update** in the game (or install this `celosia.vpk` over the old one with
-VitaShell). Saves, options and game files are kept.
+Updating from 0.3: 0.3 finds this version by itself at start ("Look for updates" on) and tells you where to install it
+(its System tab), or install this `celosia.vpk` over the old one with VitaShell. Saves, options and game files are kept.
+From 0.4 on, updates are in **Options > Game > Update**.
 
 ### What's new
 
