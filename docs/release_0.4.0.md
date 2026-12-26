@@ -99,9 +99,9 @@ config.yml sys-lang 17, then notes.sh with NSFX=pt (a kit-only edit of notes.sh'
 
 ## Round L2's package and the release's assets
 
-This round's build is `t3` (build/agent-scratch/l2-kit, from bb5b0c9d; version line "0.4.0 (dev bb5b0c9d)"): its md5 / size
+This round's build is `t7` (build/agent-scratch/l2-kit, from b7e544ed; version line "0.4.0 (dev b7e544ed)"): its md5 / size
 and gates are in docs/l2.md section 5. It is **not** the package to publish (X1 and C1 come first); the merged build that is
-published is built the same way (PS2X_L2_SPLIT ON, the default) and its own files go up, never t3's.
+published is built the same way (PS2X_L2_SPLIT ON, the default) and its own files go up, never t7's.
 
 The release **v0.4.0** must carry, all from that one build's directory (the game asks for `releases/tags/v<its version>` and
 checks each pack's size and sha256 there, so the packs must be on that release, made by that build):
