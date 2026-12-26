@@ -20659,5 +20659,21 @@
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_STRETCH": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/d1_native.cpp"
+  ],
+  "round": "UP1",
+  "evidence": "=<frame>:<block>:<ms>,<ms>,...: test aid: the game thread sleeps until each frame has lasted <ms>, and its own work is logged ([stretch]; docs/up1.md section 3)",
+  "role": "dev",
+  "docs": [
+   "docs/up1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  }
 }
