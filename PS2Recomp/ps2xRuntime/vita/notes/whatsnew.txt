@@ -2,14 +2,20 @@
 # AS1). UTF-8; one paragraph a line (wrapped on screen); [en] and [pt] sections; lines starting with # are skipped.
 # Rewrite it for every release (PS2X_PORT_VERSION in CMakeLists.txt).
 [en]
-Test build 0.3.
-Speed work: more of the game now runs as rewritten native code (character lighting, wind, clipping and how the game calls its own code), and a little more work runs on a second CPU core. In our emulator tests this saves a little time every frame; we have not measured it on a real Vita yet, so the gain you see may be small.
-The picture and the gameplay should be the same as in 0.2.
-Please report crashes, freezes, broken graphics (black or flickering characters especially) and places where the frame rate got worse, with where they happened.
-Saves go to ux0:data/celosia/memcards. Press Select twice for the options menu.
+Test build 0.4.
+Options are now inside the game's own Options screen (title menu > Options, or START in play > Options), in pages: Game, Display, Graphics, Sound, Controls, Control mapping and Accessibility. Select twice no longer opens a menu.
+17 languages: the game's text, subtitles and menus in English, Português (Brasil), Español, Français, Deutsch, Italiano, Русский, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文(简体), 日本語, 한국어, हिन्दी, বাংলা, العربية and اردو. The game starts in your Vita's language (English if there is no translation for it); change it in Options > Game > Language. If 0.3 showed you Portuguese, it now follows your Vita's language too.
+Widescreen fixed: Screen Aspect Ratio 16:9 now fills the whole screen with a wider view, and it is the default. Choose 4:3 in Options > Display for the original picture.
+Left stick fixed: pushing the stick all the way now always makes Wander run (before, many Vitas' sticks stopped just short of the game's full range, so he walked). The old behaviour is Options > Controls > Left stick > Range > Classic.
+New controls options: remap every action (Control mapping, with a picture of the Vita), Southpaw layout, gyro aim, rear touchpad and screen corners as buttons, stick dead zones and curves, camera speed, field of view, subtitles on or off.
+Fixed: scenery that flashed or went missing for a frame while riding, and Hydrus' electric sparks showing through walls.
+Please report crashes, freezes and broken graphics, with where they happened: github.com/HenryKun55/celosia/issues (the logs are in ux0:data/celosia).
 [pt]
-Versão de teste 0.3.
-Trabalho de velocidade: mais partes do jogo agora rodam como código nativo reescrito (iluminação dos personagens, vento, recorte e a forma como o jogo chama o próprio código), e um pouco mais de trabalho roda num segundo núcleo da CPU. Nos nossos testes no emulador isso economiza um pouco de tempo a cada frame; ainda não medimos num Vita de verdade, então o ganho pode ser pequeno.
-A imagem e a jogabilidade devem ser as mesmas da 0.2.
-Por favor, conte travamentos, congelamentos, gráficos quebrados (principalmente personagens pretos ou piscando) e lugares onde o fps piorou, e onde aconteceram.
-Os saves ficam em ux0:data/celosia/memcards. Aperte Select duas vezes para o menu de opções.
+Versão de teste 0.4.
+As opções agora ficam dentro da tela de Opções do próprio jogo (menu inicial > Opções, ou START no jogo > Opções), em páginas: Jogo, Tela, Gráficos, Som, Controles, Mapeamento dos controles e Acessibilidade. Select duas vezes não abre mais menu.
+17 idiomas: textos, legendas e menus do jogo em inglês, português (Brasil), espanhol, francês, alemão, italiano, russo, turco, indonésio, vietnamita, chinês (simplificado), japonês, coreano, hindi, bengali, árabe e urdu. O jogo começa no idioma do seu Vita (inglês se não houver tradução); troque em Opções > Jogo > Idioma. Se a 0.3 mostrava português para você, agora ela segue o idioma do Vita também.
+Tela widescreen corrigida: Proporção da tela 16:9 agora ocupa a tela toda com uma visão mais larga, e é o padrão. Escolha 4:3 em Opções > Tela para a imagem original.
+Analógico esquerdo corrigido: empurrar o analógico até o fim agora sempre faz o Wander correr (antes, o analógico de muitos Vitas parava um pouco antes do alcance total do jogo, e ele andava). O comportamento antigo fica em Opções > Controles > Analógico esquerdo > Alcance > Clássica.
+Novas opções de controle: remapear todas as ações (Mapeamento dos controles, com o desenho do Vita), layout canhoto, mira por giroscópio, touchpad traseiro e cantos da tela como botões, zonas mortas e curvas dos analógicos, velocidade da câmera, campo de visão, legendas ligadas ou não.
+Corrigido: cenário que piscava ou sumia por um frame ao cavalgar, e as faíscas elétricas do Hydrus aparecendo através das paredes.
+Por favor, conte travamentos, congelamentos e gráficos quebrados, e onde aconteceram: github.com/HenryKun55/celosia/issues (os logs ficam em ux0:data/celosia).

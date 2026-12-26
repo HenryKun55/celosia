@@ -43,6 +43,8 @@ namespace
         bool has(int id) override { return id == 1 || id == 11 || valuePtr(id) != 0u; }
         int value(int id) override
         {
+            if (id == 2 && hostmenu::u1On()) // (round U1: the Screen Aspect Ratio is the port's setting, docs/u1.md)
+                return hostmenu::settings().aspect.load() != 0 ? 1 : 0;
             const uint32_t p = valuePtr(id);
             return p ? at<int32_t>(p) : 0;
         }
@@ -51,9 +53,17 @@ namespace
             const uint32_t p = valuePtr(id);
             if (!p)
                 return;
-            const int old = at<int32_t>(p);
+            const int old = id == 2 && hostmenu::u1On() ? (hostmenu::settings().aspect.load() != 0 ? 1 : 0) : at<int32_t>(p);
             at<int32_t>(p) = v;
             float xd{};
+            if (id == 2 && hostmenu::u1On() && old != v)
+            {
+                // Round U1: saved as the port's own setting and applied at once (the game's setAspect: the projection, the
+                // clip screen and the main camera; then the picture's shape and the 2D follow, u1_screen.cpp)
+                hostmenu::settings().aspect = v;
+                hostmenu::saveSettings();
+                setAspect(frame(), xd);
+            }
             if (id == 0 || id == 8)
                 gamecore_sub_013AC588(frame(), xd); // (the game's slider: the value applied at once, gamecore_sub_013ADB50)
             if (id == 3 && old != v)
@@ -143,6 +153,12 @@ namespace
 void m2OptionsFrame(gptr<S1105> menu, uint32_t work, uint32_t sp, int32_t selectLayer, int32_t mainLayer)
 {
     const bool main = selectLayer == mainLayer;
+    if (hostmenu::u1On() && (hostmenu::settings().aspect.load(std::memory_order_relaxed) != 0) != hostmenu::g_pictureWide.load(std::memory_order_relaxed))
+    {
+        // Round U1: the aspect changed off the row (a page's Reset to defaults): applied as the row does
+        float xd{};
+        setAspect(sp - 176u, xd);
+    }
     if (!options_pages::enabled())
     {
         if (main)

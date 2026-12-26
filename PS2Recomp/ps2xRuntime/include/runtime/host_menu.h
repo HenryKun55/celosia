@@ -15,7 +15,7 @@ namespace hostmenu
 {
     enum ScreenMode
     {
-        kScreenFit = 0,     // keep the 4:3 picture, black bars
+        kScreenFit = 0,     // keep the picture's shape (4:3, or 16:9 with the Screen Aspect Ratio 16:9: round U1), black bars
         kScreenStretch = 1, // fill the screen
         kScreenInteger = 2, // largest whole multiple (sharp pixels)
     };
@@ -38,7 +38,16 @@ namespace hostmenu
         std::atomic<bool> pauseOnSuspend{false}; // back from the Vita's suspend in play: the pause map opened
         std::atomic<bool> skipIntro{false};      // (restart-only: read at start) the boot's logo screen without its 3 s wait
         std::atomic<int> fov{100};               // field of view, % of the game's (Display page)
+        // Round U1 (docs/u1.md): the Screen Aspect Ratio as the port's own setting (settings.cfg `aspect`: 1 16:9, the
+        // default, 0 4:3), over the game's saved one: 16:9 is the game's own wide view (hor+) shown across the whole screen.
+        std::atomic<int> aspect{1};
+        std::atomic<bool> languageChosen{false}; // the language was picked on a page (settings.cfg `language_chosen`)
     };
+
+    // Round U1: the picture's shape now (set by the game's side where the game applies its aspect: setAspect), true =
+    // 16:9; the presentation (Fit) and the 2D's width follow it. SOTC_U1=0: round M3's behaviour (always 4:3 shown).
+    extern std::atomic<bool> g_pictureWide;
+    bool u1On();
 
     Settings &settings();
 
