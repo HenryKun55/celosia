@@ -52,6 +52,10 @@ namespace
     // instead of a guest RAM word; such an address is encoded as 0xF0000000 | k.
     std::atomic<uint32_t> g_scriptFlags[8];
     std::atomic<uint32_t> g_steerStick{0};
+    // Round U1: a script's "LSA_<degrees>_<percent>" entry: the left stick as the Vita's stick would read it at that tilt
+    // (raw floats -1..1, before the Controls page's shaping), 0 = none, else 0x80000000 | degrees << 12 | per mille
+    // (consumed by the next gamepad read: the shaping and the game see it as a real stick).
+    std::atomic<uint32_t> g_scriptRawStick{0};
     std::atomic<uint16_t> g_steerButtons{0}; // Round S7: buttons held down by game code (PS2 masks, e.g. 0x1000 TRIANGLE) // Round S7: 0 = off, else 0x10000 | y << 8 | x (stick bytes)
     constexpr uint32_t kFlagAddress = 0xF0000000u;
     uint32_t scriptWord(uint32_t address)
@@ -178,6 +182,7 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
     // presses go to the menu through ps2ScriptButtons).
     const bool blocked = hostmenu::inputBlocked();
     uint16_t scripted = 0;
+    uint32_t rawStickHeld = 0; // (round U1: a held LSA_ entry)
     const bool useGamepad = !blocked && IsGamepadAvailable(kGamepad);
     auto clearBit = [&btns](uint16_t mask)
     { btns &= ~mask; };
@@ -219,6 +224,12 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
 
         float lx = GetGamepadAxisMovement(kGamepad, GAMEPAD_AXIS_LEFT_X);
         float ly = GetGamepadAxisMovement(kGamepad, GAMEPAD_AXIS_LEFT_Y);
+        if (const uint32_t raw = g_scriptRawStick.load(std::memory_order_relaxed)) // (round U1: a script's LSA_ entry)
+        {
+            const float degrees = static_cast<float>(raw >> 12 & 0x7ffu), amount = static_cast<float>(raw & 0xfffu) / 1000.0f;
+            lx = amount * std::cos(degrees * 0.017453292f);
+            ly = -amount * std::sin(degrees * 0.017453292f);
+        }
         float rx = GetGamepadAxisMovement(kGamepad, GAMEPAD_AXIS_RIGHT_X);
         float ry = GetGamepadAxisMovement(kGamepad, GAMEPAD_AXIS_RIGHT_Y);
         // A modern stick at rest reads a few percent off centre and never
@@ -361,6 +372,7 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
         // else skipped (a retry that must not press when it is no longer needed, e.g. TRIANGLE once Wander rides).
         bool guarded = false;
         uint32_t guardAddress = 0, guardValue = 0;
+        uint32_t rawStick = 0; // round U1: LSA_ (g_scriptRawStick's value while held)
     };
     static constexpr uint16_t kStickUp = 0xF001u, kStickDown = 0xF002u, kStickLeft = 0xF003u, kStickRight = 0xF004u, kSnap = 0xF005u, kRamDump = 0xF006u, kMark = 0xF007u;
     static constexpr uint16_t kRStickLeft = 0xF008u, kRStickRight = 0xF009u; // round 112: the camera turned (RS_LEFT / RS_RIGHT)
@@ -397,10 +409,20 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
                 std::getline(fields, dur, ':');
                 std::string extra;
                 std::getline(fields, extra, ':');
-                const auto it = names.find(name);
+                auto it = names.find(name);
+                uint32_t rawStick = 0;
+                if (name.rfind("LSA_", 0) == 0) // (round U1: "LSA_<degrees>_<percent>", e.g. LSA_45_92: up-right, 92 % of the travel)
+                {
+                    const int degrees = std::atoi(name.c_str() + 4) % 360;
+                    const size_t u = name.find('_', 4);
+                    const int perMille = u == std::string::npos ? 1000 : static_cast<int>(std::lround(std::atof(name.c_str() + u + 1) * 10.0));
+                    rawStick = 0x80000000u | static_cast<uint32_t>((degrees + 360) % 360) << 12 | static_cast<uint32_t>(std::clamp(perMille, 0, 1000));
+                    it = names.find("WAIT");
+                }
                 if (it == names.end())
                     continue;
                 ScriptEntry e;
+                e.rawStick = rawStick;
                 const size_t q = at.find('?');
                 if (q != std::string::npos)
                 {
@@ -600,6 +622,8 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
                 std::fprintf(stderr, "[input] entry %d released at frame %llu vblank %llu\n", static_cast<int>(i), (unsigned long long)frame, (unsigned long long)vblank);
                 continue;
             }
+            if (e.rawStick)
+                rawStickHeld = e.rawStick;
             switch (e.mask)
             {
             case 0:
@@ -631,6 +655,8 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
             }
         }
     }
+    if (!script.empty())
+        g_scriptRawStick.store(rawStickHeld, std::memory_order_relaxed);
     g_scriptButtons.store(scripted, std::memory_order_relaxed);
     if (blocked)
     {

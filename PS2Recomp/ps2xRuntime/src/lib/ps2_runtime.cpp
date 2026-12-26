@@ -3447,8 +3447,9 @@ void PS2Runtime::run()
             const float srcHeight = static_cast<float>(std::max<uint32_t>(1u, presentHeight));
             const float screenWidth = static_cast<float>(GetScreenWidth());
             const float screenHeight = static_cast<float>(GetScreenHeight());
-            // The PS2 picture is 4:3 whatever its pixel size (512x448, 640x448...).
-            const float aspect = 4.0f / 3.0f;
+            // The PS2 picture is 4:3 whatever its pixel size (512x448, 640x448...); round U1: 16:9 when the game's Screen
+            // Aspect Ratio is 16:9 (its anamorphic wide view, u1_screen.cpp; a 960 x 544 screen shows it 960 x 540).
+            const float aspect = hostmenu::u1On() && hostmenu::g_pictureWide.load(std::memory_order_relaxed) ? 16.0f / 9.0f : 4.0f / 3.0f;
             const int screenMode = hostmenu::settings().screenMode.load(std::memory_order_relaxed);
             float dstWidth = std::min(screenWidth, screenHeight * aspect);
             float dstHeight = dstWidth / aspect;
@@ -3470,6 +3471,23 @@ void PS2Runtime::run()
                 dstWidth,
                 dstHeight};
             DrawTexturePro(shown, srcRect, dstRect, Vector2{0.0f, 0.0f}, 0.0f, WHITE);
+            if (hostmenu::u1On())
+            {
+                // Round U1: the bars painted black as well: in Vita3K (vitaGL) the clear above left the options pages' last
+                // picture in the 4:3 bars after the pages closed (docs/u1.md).
+                const int bx = static_cast<int>(dstRect.x), by = static_cast<int>(dstRect.y);
+                const int sw = static_cast<int>(screenWidth), sh = static_cast<int>(screenHeight);
+                if (bx > 0)
+                {
+                    DrawRectangle(0, 0, bx, sh, BLACK);
+                    DrawRectangle(static_cast<int>(std::ceil(dstRect.x + dstRect.width)), 0, sw, sh, BLACK);
+                }
+                if (by > 0)
+                {
+                    DrawRectangle(0, 0, sw, by, BLACK);
+                    DrawRectangle(0, static_cast<int>(std::ceil(dstRect.y + dstRect.height)), sw, sh, BLACK);
+                }
+            }
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
             // Round UP1: the boot splash in place of the black pictures before the game draws anything. Round AS1: over the
             // game's first pictures too, until its fade-out (and the update notes, when there are some) are over.

@@ -44,6 +44,14 @@ uint16_t ps2ScriptButtons(); // ps2_pad.cpp (round M1): PS2X_INPUT_SCRIPT's held
 
 namespace hostmenu
 {
+std::atomic<bool> g_pictureWide{false};
+bool u1On()
+{
+    // Round U1 (docs/u1.md): SOTC_U1=0 gives round M3's behaviour back (the picture always shown 4:3, the game's own aspect
+    // and progressive values, the left stick's M2 defaults, no language migration).
+    static const bool on = [] { const char *e = ps2_diag::env("SOTC_U1"); return !(e && e[0] == '0'); }();
+    return on;
+}
 namespace
 {
     Settings g_settings;
@@ -104,6 +112,7 @@ namespace
     }
     // Round A3: SOTC_CPU500 in env / env.txt sets "CPU at 500 MHz" for this run only: saved only once changed here.
     bool g_cpu500FromEnv = false, g_cpu500Changed = false;
+    bool g_languageMigrated = false; // round U1 (loadFile)
 
     // ---- Text -------------------------------------------------------------
 
@@ -533,7 +542,7 @@ namespace
         FILE *f = std::fopen(tmpPath.c_str(), "w");
         if (!f)
             return;
-        std::fprintf(f, "settings_version=39\n");
+        std::fprintf(f, "settings_version=40\n"); // (round U1: 40, the language migration below)
         std::fprintf(f, "exact_alpha=%d\nshow_fps=%d\nscreen=%d\nvolume=%d\nlanguage=%d\n", g_settings.exactAlpha ? 1 : 0,
                      g_settings.showFps ? 1 : 0, g_settings.screenMode.load(), g_settings.volume.load(), g_settings.language.load());
         std::fprintf(f, "update_check=%d\n", g_settings.updateCheck ? 1 : 0); // round UP1
@@ -554,6 +563,7 @@ namespace
                          p.frontTouch ? 1 : 0, p.gyroMode, p.gyroSens, p.gyroInvX ? 1 : 0, p.gyroInvY ? 1 : 0, p.gyroRecentre ? 1 : 0, p.gyroFloor);
             std::fprintf(f, "pause_on_suspend=%d\nskip_intro=%d\nfov=%d\n", g_settings.pauseOnSuspend ? 1 : 0, g_settings.skipIntro ? 1 : 0,
                          g_settings.fov.load());
+            std::fprintf(f, "aspect=%d\nlanguage_chosen=%d\n", g_settings.aspect.load(), g_settings.languageChosen ? 1 : 0); // round U1
         }
         if (!g_cpu500FromEnv || g_cpu500Changed) // round A3
             std::fprintf(f, "cpu500=%d\n", g_settings.cpu500 ? 1 : 0);
@@ -599,7 +609,13 @@ namespace
         case kShowFps: g_settings.showFps = !g_settings.showFps; break;
         case kScreen: g_settings.screenMode = (g_settings.screenMode + 3 + dir) % 3; break;
         case kVolume: g_settings.volume = std::clamp(g_settings.volume + dir, 0, 10); break;
-        case kLanguage: { const int n = game_text::settingCount(); g_settings.language = (g_settings.language + n + dir) % n; break; }
+        case kLanguage:
+        {
+            const int n = game_text::settingCount();
+            g_settings.language = (g_settings.language + n + dir) % n;
+            g_settings.languageChosen = true; // (round U1: a choice of the player's, kept over the migration)
+            break;
+        }
         case kUpdateCheck: g_settings.updateCheck = !g_settings.updateCheck; break;
         case kUpdate:
 #if defined(__vita__)
@@ -873,6 +889,15 @@ static void loadFile();
 void load()
 {
     loadFile();
+    if (!u1On()) // (SOTC_U1=0: the left stick's defaults before U1 where the file has no value)
+    {
+        if (!findKept(g_fileValues, "pad_outer_l"))
+            g_settings.pad.left.outer = 100;
+        if (!findKept(g_fileValues, "pad_anti_l"))
+            g_settings.pad.left.anti = 0;
+    }
+    if (g_languageMigrated) // (round U1: after loadFile has taken its start values: an env item is not saved as the player's)
+        save();
     selectTwice(); // (round M1: its startup line)
     // Round A3: SOTC_CPU500=1 / 0 (env / env.txt) overrides the saved "CPU at 500 MHz" for this run; on, the clock is
     // asked for now (after InitWindow's 444; one "[a3]" line says what the CPU got). Nothing at all when off.
@@ -1016,6 +1041,26 @@ static void loadFile()
         else if (!std::strcmp(key, "pause_on_suspend")) g_settings.pauseOnSuspend = value != 0;
         else if (!std::strcmp(key, "skip_intro")) g_settings.skipIntro = value != 0;
         else if (!std::strcmp(key, "fov")) g_settings.fov = std::clamp(value, 75, 130);
+        else if (!std::strcmp(key, "aspect")) g_settings.aspect = std::clamp(value, 0, 1);
+        else if (!std::strcmp(key, "language_chosen")) g_settings.languageChosen = value != 0;
+    }
+    // Round U1: a file from before settings_version 40 (0.3.0 and the test builds after it wrote 39) has no word of who
+    // set its language: one at 1 (Portuguese) goes to Automatic (the Vita's system language, English when the game has no
+    // text in it), which still gives Portuguese on a Vita set to Portuguese. The file is written again at once, so the boot
+    // splash (which reads it itself) agrees.
+    // Round U1: the left stick's Full range is the default now; a file from before 40 that holds the old defaults (outer 100,
+    // anti 0: every file the M2 / M3 test builds wrote) takes the new one, as one without the keys (0.3.0's) does.
+    if (u1On() && (!version || version->value < 40.0) && pad_options::rangeOf(g_settings.pad.left) == pad_options::kRangeClassic)
+    {
+        pad_options::setRange(g_settings.pad.left, pad_options::kRangeFull);
+        std::fprintf(stderr, "[settings] %s is from before round U1: the left stick's range is now Full (outer %d %%, anti %d %%)\n", kSettingsPath,
+                     pad_options::kFullOuter, pad_options::kFullAnti);
+    }
+    if (u1On() && (!version || version->value < 40.0) && g_settings.language.load() == 1 && !g_settings.languageChosen.load())
+    {
+        g_settings.language = 0;
+        g_languageMigrated = true;
+        std::fprintf(stderr, "[settings] %s is from before round U1: its language Portuguese (1) is now Automatic (0)\n", kSettingsPath);
     }
     if (old) // (written as the file of this round on its next save)
         g_fileValues.erase(std::remove_if(g_fileValues.begin(), g_fileValues.end(), [](const KeptValue &k) { return k.key == "dbg_subsys_prof"; }),
@@ -1352,7 +1397,7 @@ namespace
         const int w = menuWidth(label, size);
         const int icon = size, gap = size / 2, pad = size / 2;
         // (Fit: inside the 4:3 picture, not on the bar beside it.)
-        const int bar = g_settings.screenMode.load() == kScreenFit ? std::max(0, (screenWidth - screenHeight * 4 / 3) / 2) : 0;
+        const int bar = g_settings.screenMode.load() == kScreenFit ? std::max(0, (screenWidth - (u1On() && g_pictureWide.load() ? screenHeight * 16 / 9 : screenHeight * 4 / 3)) / 2) : 0;
         const int x = bar + size * 2, y = screenHeight - size * 7 / 2; // (level with the game's legend, above the FPS line)
         DrawRectangle(x - pad, y - pad, icon + gap + w + 2 * pad, size + 2 * pad, Color{0, 0, 0, 120});
         const Color pink{232, 150, 205, 255}, white{235, 235, 235, 255}, shadow{0, 0, 0, 200};

@@ -5262,11 +5262,16 @@ void gamecore_sub_014193C8(gptr<S8646> p1, gptr<S2677> p2, gptr<S8647> p3, gptr<
     vu.hset(2, w1);
 }
 
+int32_t u1Aspect(int32_t game);      // (round U1, u1_screen.cpp)
+int32_t u1Progressive(int32_t game); // (round U1, u1_screen.cpp)
+
 // setAspect (0x14195d8)
 int32_t setAspect(uint32_t sp, float &r_f0)
 {
-    const int32_t n1 = _optionWorkChk(2);
-    const int32_t n2 = _optionWorkChk(6);
+    // (round U1, a hand edit: the port's Screen Aspect Ratio over the game's saved one, Progressive Scan without its effect on
+    // the projection; docs/u1.md)
+    const int32_t n1 = u1Aspect(_optionWorkChk(2));
+    const int32_t n2 = u1Progressive(_optionWorkChk(6));
     const float x1 = set_screen_wide_and_progressive(n1, n2);
     const int32_t n3 = get_main_cameraman();
     int32_t n4{};

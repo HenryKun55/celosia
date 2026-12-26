@@ -413,6 +413,14 @@ namespace
     {
         auto st = [right]() -> pad_options::Stick & { return right ? P().right : P().left; };
         page.rows.push_back(heading(title));
+        if (!right && hostmenu::u1On())
+        {
+            // Round U1 (docs/u1.md): Full (the default: full tilt always reaches the game's full speed) or Classic (the
+            // mapping before U1); the outer / anti-dead zone rows below are what it sets (Custom when they were moved)
+            page.rows.push_back(choice(
+                "Range", {"Full", "Classic", "Custom"}, [st] { return pad_options::rangeOf(st()); },
+                [st](int v) { pad_options::setRange(st(), v == pad_options::kRangeClassic ? v : pad_options::kRangeFull); }));
+        }
         page.rows.push_back(slider(
             "Dead zone", 0, 50, 1, [st] { return st().dead; }, [st](int v) { st().dead = v; }, percent));
         page.rows.push_back(slider(
@@ -626,7 +634,7 @@ namespace
             p.rows.push_back(gamePair("Screen Aspect Ratio", 2, {"4:3", "16:9"}, {0, 1}));
             p.rows.push_back(gamePair("Progressive Scan", 3, {"Off", "On"}, {0, 1}));
             p.rows.push_back(choice(
-                "Screen mode", {"Fit (4:3)", "Stretch", "Sharp (whole scale)"}, [] { return S().screenMode.load(); },
+                "Screen mode", {"Fit", "Stretch", "Sharp (whole scale)"}, [] { return S().screenMode.load(); },
                 [](int v)
                 {
                     const int now = S().screenMode.load();
@@ -642,6 +650,11 @@ namespace
                                     {
                                         while (S().screenMode.load() != hostmenu::kScreenFit)
                                             hostmenu::changeItem(hostmenu::kPortScreen, -1);
+                                        if (hostmenu::u1On() && S().aspect.load() != 1)
+                                        {
+                                            S().aspect = 1; // (round U1: 16:9, applied by the game's side, m2_options.cpp)
+                                            saved();
+                                        }
                                         if (g_m3)
                                         {
                                             S().fov = 100;

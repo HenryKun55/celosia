@@ -311,7 +311,11 @@ namespace
 
     bool portuguese()
     {
-        const int choice = setting("language", 0);
+        int choice = setting("language", 0);
+        // (round U1, docs/u1.md: a file from before settings_version 40 with Portuguese (1) not picked on a page reads as
+        // Automatic, as host_menu's load() migrates it)
+        if (choice == 1 && setting("settings_version", 0) < 40 && setting("language_chosen", 0) == 0)
+            choice = 0;
         if (choice != 0)
             return choice == 1;
         SceAppUtilInitParam init{};

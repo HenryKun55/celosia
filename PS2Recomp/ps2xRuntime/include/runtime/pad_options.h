@@ -33,6 +33,40 @@ namespace pad_options
         int curve = kLinear;
     };
 
+    // Round U1 (docs/u1.md): the left stick's range. The game reads its left stick through its own radial dead zone of 0.4
+    // (iosPadGetXZInputL and friends: |v| < 0.4 is still, 0.4 .. 1 rescaled to 0 .. 1, beyond 1 cut to 1), and Wander runs
+    // only near the top of that (measured, docs/u1.md). Before U1 the port's own dead zone (0.18) came first, so the game's
+    // whole walk-to-run range sat on the last half of the travel and full speed needed the stick at its very edge (1.0 after
+    // the port's rescale), which many Vita sticks do not reach (a circular gate, wear; 255 reads 0.992). Full (the default):
+    // the travel past the port's dead zone is laid over the game's range (anti dead zone 40 %: the first step past the zone
+    // is the game's 0.4, where it starts to move) and 86 % of the travel already reads as full tilt (outer zone 86 %).
+    // Classic: the mapping before U1 (outer 100 %, anti 0 %).
+    constexpr int kFullOuter = 86, kFullAnti = 40;
+    enum Range
+    {
+        kRangeFull = 0,
+        kRangeClassic = 1,
+        kRangeCustom = 2,
+    };
+    inline Stick leftDefault()
+    {
+        Stick s;
+        s.outer = kFullOuter;
+        s.anti = kFullAnti;
+        return s;
+    }
+    inline int rangeOf(const Stick &s)
+    {
+        return s.outer == kFullOuter && s.anti == kFullAnti ? kRangeFull : s.outer == 100 && s.anti == 0 ? kRangeClassic : kRangeCustom;
+    }
+    inline void setRange(Stick &s, int range)
+    {
+        if (range == kRangeFull)
+            s.outer = kFullOuter, s.anti = kFullAnti;
+        else if (range == kRangeClassic)
+            s.outer = 100, s.anti = 0;
+    }
+
     // ---- Round M3 (docs/m3.md): the Vita's controls, the game's actions, the bindings (the CONTROL MAPPING page) ----
     // A control: a button, a d-pad direction, a quarter of the rear touchpad or a top corner of the front screen (L2 / R2 /
     // L3 / R3: a PS TV's or a Mac's controller). 0 = none.
@@ -114,7 +148,7 @@ namespace pad_options
 
     struct PadOptions
     {
-        Stick left, right;
+        Stick left = leftDefault(), right; // (round U1: the left stick's Full range by default)
         int camX = 100, camY = 100; // the camera (right) stick's horizontal / vertical sensitivity, % (25 .. 200)
         bool swapCrossCircle = false;
         bool swapSticks = false;
@@ -164,6 +198,10 @@ namespace pad_options
             const float a = std::clamp(static_cast<float>(s.anti) / 100.0f, 0.0f, 0.9f);
             r = a + (1.0f - a) * r;
         }
+        // Round U1: past an outer zone (< 100 %) the stick reads a little over full (1.03), so the bytes' rounding never
+        // leaves full tilt short of the game's full reading (its length >= 1) in any direction; outer 100 % as before.
+        if (s.outer < 100 && (m - deadZone) >= (outer - deadZone))
+            r *= 1.03f;
         const float scale = r / m;
         x *= scale;
         y *= scale;

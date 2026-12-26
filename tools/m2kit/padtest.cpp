@@ -1,8 +1,14 @@
 // Round M2: checks runtime/pad_options.h (the Controls page's stick and button options).
 //   c++ -std=c++20 -O1 -I PS2Recomp/ps2xRuntime/include tools/m2kit/padtest.cpp -o padtest && ./padtest
 // 1. At the defaults the bytes the game reads are the same, bit for bit, as the dead zone before M2 (ps2_pad.cpp:
-//    radial 0.18 rescaled, toByte), over a 401 x 401 grid of stick positions, and the buttons pass unchanged.
+//    radial 0.18 rescaled, toByte), over a 401 x 401 grid of stick positions, and the buttons pass unchanged; round U1
+//    (docs/u1.md): for the right stick at the defaults, and for the left stick at Range Classic (the left stick's default is
+//    Range Full now).
 // 2. Every option moves what the game reads (dead zone, outer zone, anti dead zone, curves, sensitivity, swaps, map).
+// 3. Round U1, the left stick's Full range: through the game's own reading (iosPadGetXZInputL: byte / 127.5 - 1, the 0.4
+//    radial dead zone rescaled, cut at 1), full tilt reads as the game's full speed in every direction from 87 % of the
+//    travel on (and with the Vita's 255 = 0.992), the speed grows with the tilt (no step back), a tilt past the port's dead
+//    zone already moves (walking at partial tilt), and Classic needed the very edge.
 #include "runtime/pad_options.h"
 
 #include <cstdio>
@@ -38,11 +44,23 @@ namespace
         if (right)
             bx = pad_options::scaleByte(bx, o.camX), by = pad_options::scaleByte(by, o.camY);
     }
+
+    // The game's left-stick reading (iosPadGetXZInputL, 0x1b2058): its output's length for the bytes bx, by.
+    float gameSpeed(uint8_t bx, uint8_t by)
+    {
+        const float x = bx * 0.007843137f - 1.0f, y = by * 0.007843137f - 1.0f, m = std::sqrt(x * x + y * y);
+        if (m * m < 0.15999997f)
+            return 0.0f;
+        return m > 1.0f ? 1.0f : (m - 0.4f) / 0.6f;
+    }
+    float vitaAxis(float v) { return (std::round(128.0f + v * 127.5f) - 128.0f) / 127.0f; } // sceCtrl's byte as raylib_vita reads it
 }
 
 int main()
 {
-    const pad_options::PadOptions def;
+    pad_options::PadOptions def;
+    def.left = pad_options::Stick{}; // (the before-M2 comparison below: Classic, round U1)
+    check(pad_options::rangeOf(def.left) == pad_options::kRangeClassic, "Range Classic is outer 100 %, anti 0 % (the mapping before U1)");
     long same = 0, total = 0;
     for (int i = -200; i <= 200; ++i)
         for (int j = -200; j <= 200; ++j)
@@ -108,6 +126,60 @@ int main()
     o.map[4] = 6; // L1 takes L2's press
     o.map[6] = 4;
     check(pad_options::mapButtons(o, 0x0100u) == 0x0400u && pad_options::mapButtons(o, 0x0400u) == 0x0100u, "map L1 <-> L2");
+    // ---- 3. round U1: the left stick's Full range ----
+    const pad_options::PadOptions full;
+    check(pad_options::rangeOf(full.left) == pad_options::kRangeFull, "the left stick's default is Range Full");
+    check(pad_options::rangeOf(full.right) == pad_options::kRangeClassic, "the right stick keeps the mapping before U1");
+    float worstFull = 2.0f, worstClassic = 2.0f;
+    for (int deg = 0; deg < 360; ++deg)
+    {
+        const float c = std::cos(deg * 0.017453292f), s = std::sin(deg * 0.017453292f);
+        for (int pct = 87; pct <= 100; ++pct)
+        {
+            const float r = pct / 100.0f;
+            read(full, vitaAxis(r * c), vitaAxis(r * s), false, a, b);
+            worstFull = std::min(worstFull, gameSpeed(a, b));
+        }
+        read(def, vitaAxis(0.96f * c), vitaAxis(0.96f * s), false, a, b);
+        worstClassic = std::min(worstClassic, gameSpeed(a, b));
+    }
+    std::snprintf(line, sizeof(line), "Full: 87-100 %% tilt in all 360 directions -> the game's speed >= %.4f", worstFull);
+    check(worstFull >= 0.999f, line);
+    std::snprintf(line, sizeof(line), "Classic: 96 %% tilt -> the game's speed only %.3f at worst (why players walked)", worstClassic);
+    check(worstClassic < 0.95f, line);
+    float lastSpeed = 0.0f;
+    bool rising = true, moves = false, partial = false;
+    for (int pct = 0; pct <= 100; ++pct)
+    {
+        read(full, 0.0f, -pct / 100.0f, false, a, b);
+        const float sp = gameSpeed(a, b);
+        rising &= sp + 1e-4f >= lastSpeed;
+        lastSpeed = sp;
+        if (pct == 22)
+            moves = sp > 0.0f;
+        if (pct == 50)
+            partial = sp > 0.2f && sp < 0.7f;
+        if (pct % 10 == 0 || pct == 19 || pct == 86)
+            std::printf("      Full %3d %% tilt: byte %02x, the game's speed %.3f\n", pct, b, sp);
+    }
+    check(rising, "Full: the game's speed never falls as the tilt grows");
+    // The gaits measured in Vita3K (round U1, docs/u1.md, tools/u1kit/stick.py, Classic and Full): the game's speed 0.268
+    // creeps, 0.346 to 0.856 (byte f4) walks, 0.908 (byte f8) and up runs (the run starts between: 0.88 here).
+    // Full keeps a walking band of tilt.
+    int walkFrom = -1, runFrom = -1;
+    for (int pct = 0; pct <= 100; ++pct)
+    {
+        read(full, 0.0f, -pct / 100.0f, false, a, b);
+        const float sp = gameSpeed(a, b);
+        if (walkFrom < 0 && sp >= 0.346f)
+            walkFrom = pct;
+        if (runFrom < 0 && sp >= 0.88f)
+            runFrom = pct;
+    }
+    std::snprintf(line, sizeof(line), "Full: walks from %d %% tilt, runs from %d %% (a walking band of %d %%)", walkFrom, runFrom, runFrom - walkFrom);
+    check(walkFrom > 0 && runFrom - walkFrom >= 25 && runFrom <= 86, line);
+    check(moves, "Full: 22 % tilt (just past the port's 18 % dead zone) already moves");
+    check(partial, "Full: half tilt is a partial speed (walking stays possible)");
     std::printf("%s\n", g_fail ? "FAILED" : "all passed");
     return g_fail ? 1 : 0;
 }

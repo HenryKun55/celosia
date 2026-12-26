@@ -34,6 +34,7 @@
 #include "runtime/game_text.h"
 #include "runtime/native_renderer.h"
 #include "runtime/ps2_diag.h"
+#include "runtime/options_pages.h"
 #include "runtime/gs/gs_frontend.h"
 #include "runtime/gs/ps2_gs_psmct32.h"
 #include "runtime/gs/ps2_gs_psmt4.h"
@@ -7188,7 +7189,57 @@ namespace sotc_native
         uint64_t batchPrim = 0, batchAlpha = 0;      // that state
         uint32_t batchHeader = 0, batchLayer = 0;
         bool batchZ = false;                          // round VB1: the batch is depth tested (zTested)
+        // Round U1: which 2D function wrote the pairs (k2D's index + 1 for gsReg's ranges; 0: glEnd's / an immediate
+        // primitive's / a screen effect's, all of them the world's things projected by the game)
+        uint32_t source = 0, batchSource = 0;
+        uint32_t ra = 0, batchRa = 0; // (round U1: the caller of glEnd / gsReg, for SOTC_U1_LOG and glEnd's 2D)
     } g_2d;
+
+    // Round U1 (docs/u1.md, u1_screen.cpp): on the 16:9 picture the game's 2D is drawn 3/4 as wide about the centre, so the
+    // HUD, menus, subtitles and windows keep their shape; a batch over the whole width (fades, cinema bars, backdrops)
+    // stays as wide as the screen, and so do the world's projected things (glEnd's strips, depth-tested sparks, screen copies).
+    // The k2D entries narrowed: the sprites (0), subtitles (2), HUD gauges (3), loading indicator (5), windows (6, 7); not
+    // drawFrontFog / fadeScreen / drawDemoBar (1) or the title menu's backdrop (4).
+    // glEnd's 2D (source 9) by its caller: the screen-space menus drawn with gl* (none yet: SOTC_U1_LOG lists them).
+    inline bool u1GlEndNarrowed(uint32_t ra)
+    {
+        (void)ra;
+        return false;
+    }
+    inline bool u1Narrowed(uint32_t source, uint32_t)
+    {
+        return source == 1u || source == 3u || source == 4u || source == 6u || source == 7u || source == 8u || source == 10u;
+    }
+    void u1Narrow2D(std::vector<native_renderer::Vertex> &batch, uint32_t source, uint32_t ra, bool textured, bool kept)
+    {
+        if (!hostmenu::u1On() || !hostmenu::g_pictureWide.load(std::memory_order_relaxed))
+            return;
+        float lo = 2.0f, hi = -2.0f;
+        for (const native_renderer::Vertex &v : batch)
+        {
+            lo = std::min(lo, v.x);
+            hi = std::max(hi, v.x);
+        }
+        static const bool log = [] { const char *e = ps2_diag::env("SOTC_U1_LOG"); return e && e[0] == '1'; }();
+        if (log)
+        {
+            // SOTC_U1_LOG=1: each 2D source / caller once ([u1] 2d lines): which ones the 16:9 picture narrows
+            static std::vector<uint64_t> seen;
+            const uint64_t id = (static_cast<uint64_t>(source) << 32) | ra | (kept ? 1ull << 40 : 0ull) | (textured ? 1ull << 41 : 0ull);
+            if (seen.size() < 400 && std::find(seen.begin(), seen.end(), id) == seen.end())
+            {
+                seen.push_back(id);
+                std::fprintf(stderr, "[u1] 2d source %u ra %08x%s%s: x %.3f .. %.3f, %u vertices, frame %u\n", source, ra, kept ? " (kept)" : "", textured ? " textured" : "", lo, hi,
+                             static_cast<unsigned>(batch.size()), static_cast<unsigned>(g_frame));
+            }
+        }
+        if (kept || !u1Narrowed(source, ra) || options_pages::shown())
+            return; // (the port's options pages over the game's Options screen: its backdrop across the screen, as the pages)
+        if (lo <= -0.97f && hi >= 0.97f)
+            return; // (a batch over the whole width: a fade, a dimming, a backdrop such as the Options screen's, stays so)
+        for (native_renderer::Vertex &v : batch)
+            v.x *= 0.75f;
+    }
 
     // Round VB1 (docs/vb1.md): a 2D primitive whose TEST asks the GS for a depth test (ZTE on, ZTST GEQUAL or GREATER) is
     // drawn depth tested against the picture's depth at its XYZ2's Z, as the heat haze's screen copy is (viewDepth): the
@@ -7298,6 +7349,7 @@ namespace sotc_native
         // (x w, y w, w) -> clip (x w, y w, -, w): the backends take depth from w.
         static const float fromDepth[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0};
         state.screenDepthTest = state.screenCopy || (a.batchZ && !state.previousFrame); // (round VB1: zTested batches)
+        u1Narrow2D(a.batch, a.batchSource, a.batchRa, (a.batchPrim & 0x10u) != 0u, state.screenCopy || state.previousFrame || (a.batchZ && a.batchSource >= 9u)); // (round U1: depth-tested kept only for glEnd's: the sparks)
         if (deferred)
         {
             HookJob &job = hookjobs::next();
@@ -7347,7 +7399,7 @@ namespace sotc_native
         Assembler &a = g_2d;
         const bool z = a.header != kScreenCopy && zTested(a); // round VB1
         const uint64_t key = (a.prim & 0x150u) ^ ((a.alpha & 0xFFu) << 12) ^ (static_cast<uint64_t>(a.header) << 20) ^ (static_cast<uint64_t>(a.layer) << 56) ^
-                             (z ? (1ull << 9) : 0ull);
+                             (z ? (1ull << 9) : 0ull) ^ (a.source & 0xFu); // (round U1: the source, bits 0-3)
         if (key != a.batchKey)
         {
             flush2D();
@@ -7357,6 +7409,8 @@ namespace sotc_native
             a.batchHeader = a.header;
             a.batchLayer = a.layer;
             a.batchZ = z;
+            a.batchSource = a.source;
+            a.batchRa = a.ra;
         }
         a.batch.push_back(v0);
         a.batch.push_back(v1);
@@ -7754,12 +7808,16 @@ namespace sotc_native
         if (!offScreen && start && end > start + 0x20u && end - start < 0x100000u && word(0x0118B5B0u) == 0u)
         {
             g_2dDefer = true;
+            g_2d.source = u1GlEndNarrowed(ra) ? 10u : 9u; // (round U1: glEnd's, 10 narrowed by its caller)
+            g_2d.ra = ra;
             for (uint32_t q = start + 0x20u; q + 16u <= end; q += 16u)
             {
                 uint64_t value;
                 std::memcpy(&value, g_ram + (q & 0x1FFFFF0u), 8);
                 feed2D(word(q + 8u) & 0xFFu, value);
             }
+            g_2d.source = 0u;
+            g_2d.ra = 0u;
             g_2dDefer = false;
         }
         g_requested = requested;
@@ -7831,7 +7889,11 @@ namespace sotc_native
                 continue;
             syncFrame(rdram);
             g_2dDefer = true;
+            g_2d.source = static_cast<uint32_t>(&r - k2D) + 1u; // (round U1)
+            g_2d.ra = ra;
             feed2D(GPR_U32(ctx, 4) & 0xFFu, GPR_U64(ctx, 5));
+            g_2d.source = 0u;
+            g_2d.ra = 0u;
             g_2dDefer = false;
             break;
         }
