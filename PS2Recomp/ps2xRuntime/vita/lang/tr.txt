@@ -358,12 +358,12 @@ pause.0.225 = Onayla
 pause.51.225 = Geri
 pause.83.225 = Sağ
 pause.117.225 = Sol
-pause.144.225 = Analog
-pause.187.225 = Çubuk
-pause.0.240 = Zoom: Yakın /
-pause.91.240 = Uzak
-pause.116.240 = HARİTA
-pause.147.240 = Hareket
+pause.144.225 = Çubuk
+pause.187.225 = -
+pause.0.240 = Yakın/Uzak
+pause.91.240 = -
+pause.116.240 = Harita
+pause.147.240 = kaydır
 
 # ---- Options (option_font2_e) ----
 option.0.0 = Ekran

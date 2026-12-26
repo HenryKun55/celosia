@@ -359,12 +359,12 @@ pause.0.225 = Confirmar
 pause.51.225 = Voltar
 pause.83.225 = Dir.
 pause.117.225 = Esq.
-pause.144.225 = Analógico
+pause.144.225 = Analóg.
 pause.187.225 = -
-pause.0.240 = Aproximar /
-pause.91.240 = Afastar
-pause.116.240 = MAPA
-pause.147.240 = Mover
+pause.0.240 = Zoom +/-
+pause.91.240 = -
+pause.116.240 = Mover
+pause.147.240 = mapa
 
 # ---- Opções (option_font2_e) ----
 option.0.0 = Tela:
@@ -444,7 +444,7 @@ ta.85.0 = Relógio
 ta.0.15 = Desafiar este
 ta.0.30 = colosso
 ta.61.30 = Continuar
-ta.0.45 = Encerrar
+ta.0.45 = Fim
 ta.30.45 = Repetir
 ta.71.45 = Limite
 ta.0.60 = Não

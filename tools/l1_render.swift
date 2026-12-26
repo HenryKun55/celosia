@@ -143,7 +143,7 @@ func menuStyle(_ id: String) -> MenuStyle {
     return s
 }
 let menuLatin = script == "latin"
-let kGameSqueeze = CGFloat(Double(ProcessInfo.processInfo.environment["M3_L1_SQUEEZE"] ?? "") ?? 0.49)
+let kGameSqueeze = CGFloat(Double(ProcessInfo.processInfo.environment["M3_L1_SQUEEZE"] ?? "") ?? 0.72) // (round L2: 0.72, was 0.49: narrower letters lost their shapes, "Alejar" at 0.62 unreadable; a word that needs more is drawn smaller)
 let menuGame = ProcessInfo.processInfo.environment["M3_L1_OFF"] != "1" // (M3_L1_OFF=1: L1's menu lettering, for the sheets)
 // Source Sans 3 in the weight asked, Noto Sans behind it for any letter it lacks
 func gameMenuFont(_ file: String, _ size: CGFloat) -> CTFont {
@@ -393,7 +393,7 @@ func renderIn(_ id: String, _ text: String, _ r: Region) -> Picture? {
     size *= faces.scale
     let startSize = size
     // (menu words may be narrow; sentences keep their shape; round M3: the game's face set at its width xs may go to 62% of it)
-    let squeezeMin: CGFloat = r.kind == "menu" ? (gameFace ? kGameSqueeze : 0.62) : 0.8
+    let squeezeMin: CGFloat = r.kind == "menu" ? (gameFace ? kGameSqueeze : 0.70) : 0.8 // (round L2: 0.70, was 0.62)
     var scaleX: CGFloat = gameFace ? style.xs : (gameOther ? otherTune.xs : 1)
     var laid: Laid! = nil, str: NSAttributedString! = nil, icons = false, font: CTFont! = nil, heightSize: CGFloat? = nil
     for _ in 0..<40 {

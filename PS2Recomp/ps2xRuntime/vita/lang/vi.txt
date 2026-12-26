@@ -355,15 +355,15 @@ pause.0.134 = Áo Choàng Đánh Lừa
 pause.128.134 = Mũi Tên Lóe Sáng
 pause.0.149 = Kiếm Nữ Vương
 pause.0.225 = Xác nhận
-pause.51.225 = Quay lại
+pause.51.225 = Về
 pause.83.225 = Phải
 pause.117.225 = Trái
-pause.144.225 = Analog
-pause.187.225 = Cần
-pause.0.240 = Phóng to / Thu
-pause.91.240 = nhỏ
-pause.116.240 = BẢN ĐỒ
-pause.147.240 = Dời
+pause.144.225 = -
+pause.187.225 = -
+pause.0.240 = Phóng to/thu nhỏ
+pause.91.240 = -
+pause.116.240 = Dời
+pause.147.240 = bản đồ
 
 # ---- Options (option_font2_e) ----
 option.0.0 = Màn hình
