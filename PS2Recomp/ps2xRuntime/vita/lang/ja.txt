@@ -738,4 +738,6 @@ page: @dl:Or copy it by hand: = または手動でコピー：
 page: @dl:X: continue = {x} 続ける
 page: @dl:Not installed. X: download = 未インストール。{x} ダウンロード
 page: @dl:Not installed. = 未インストール。
+page: @dl:Out of date or damaged. X: download = 古いか壊れています。{x} ダウンロード
+page: @dl:Out of date or damaged. = 古いか壊れています。
 # ---- end of the download prompts, round L2 ----

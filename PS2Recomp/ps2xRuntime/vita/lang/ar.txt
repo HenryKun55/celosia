@@ -738,4 +738,6 @@ page: @dl:Or copy it by hand: = أو انسخها يدويًا:
 page: @dl:X: continue = {x} متابعة
 page: @dl:Not installed. X: download = غير مثبتة. {x} تنزيل
 page: @dl:Not installed. = غير مثبتة.
+page: @dl:Out of date or damaged. X: download = قديمة أو تالفة. {x} تنزيل
+page: @dl:Out of date or damaged. = قديمة أو تالفة.
 # ---- end of the download prompts, round L2 ----

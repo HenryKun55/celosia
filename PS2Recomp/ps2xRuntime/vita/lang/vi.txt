@@ -735,4 +735,6 @@ page: @dl:Or copy it by hand: = Hoặc tự sao chép:
 page: @dl:X: continue = {x} Tiếp tục
 page: @dl:Not installed. X: download = Chưa cài đặt. {x} Tải về
 page: @dl:Not installed. = Chưa cài đặt.
+page: @dl:Out of date or damaged. X: download = Đã cũ hoặc bị hỏng. {x} Tải về
+page: @dl:Out of date or damaged. = Đã cũ hoặc bị hỏng.
 # ---- end of the download prompts, round L2 ----

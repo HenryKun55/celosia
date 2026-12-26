@@ -38,6 +38,16 @@ static bool load(const char *path, File &f)
         d.insert(d.end(), buf, buf + n);
     std::fclose(fp);
     f.size = d.size();
+    {
+        size_t n = d.size();
+        uint32_t v = 0;
+        if (!lang_pack::checkFile(d.data(), n, v))
+        {
+            std::printf("%s: refused by lang_pack::checkFile (version %u: cut, damaged or unknown)\n", path, v);
+            return false;
+        }
+        d.resize(n);
+    }
     size_t o = 8;
     auto need = [&](size_t k) { return o + k <= d.size(); };
     auto u16 = [&] { uint16_t v = 0; if (need(2)) std::memcpy(&v, &d[o], 2); o += 2; return v; };
@@ -112,7 +122,7 @@ int main(int argc, char **argv)
         std::printf("header differs\n"), ++bad;
     std::vector<std::pair<std::string, std::string>> sb;
     for (auto &s : b.strings)
-        if (s.first != "@version")
+        if (s.first != "@version" && s.first != "@compat")
             sb.push_back(s);
     if (a.strings != sb)
         std::printf("strings differ\n"), ++bad;

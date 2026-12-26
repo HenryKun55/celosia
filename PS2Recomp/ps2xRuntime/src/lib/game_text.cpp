@@ -122,7 +122,9 @@ namespace game_text
         }
         std::string g_missing;  // round L2: the chosen language's code when its pack is not there (English is shown)
         Language g_offer;       // its lang/offer/<code>.bin (the prompts in that language), when g_missing
-        std::unordered_map<std::string, bool> g_installed; // a pack's header read (cleared when a download lands)
+        // a pack's state, looked at once (cleared when a download lands): kPack* below
+        enum { kPackNone = 0, kPackOk = 1, kPackOld = 2, kPackBad = 3 };
+        std::unordered_map<std::string, int> g_installed;
         Language g_bootOffer;   // the first start's offer: lang/offer/<the system language>.bin
         // the download (vita_update.c does it on its own thread): its language, 0 none / 1 running / 2 landed / 3 failed
         std::string g_dlCode, g_dlError;
@@ -251,8 +253,12 @@ namespace game_text
         // (runtime/lang_pack.h) and references (the u8 after the format 1: the body a u32, an earlier piece's index).
         bool readLanguageData(std::vector<uint8_t> d, Language &out, bool headerOnly)
         {
-            if (d.size() < 8 || std::memcmp(d.data(), "CLT1", 4) != 0)
+            // (round L2: a version this reader does not know, or a version 3 file cut or damaged: its trailer's crc32)
+            size_t n = d.size();
+            uint32_t fileVersion = 0;
+            if (!lang_pack::checkFile(d.data(), n, fileVersion))
                 return false;
+            d.resize(n);
             Reader r{d, 8};
             out.code = r.str(), out.name = r.str(), out.english = r.str();
             if (r.bad)
@@ -310,26 +316,79 @@ namespace game_text
             return readLangFile(code + ".bin", d) && readLanguageData(std::move(d), out, headerOnly);
         }
 
-        // Round L2: a language's pack is there (its first bytes read; ux0:data/celosia/lang/ <code>.bin or lang-<code>.bin,
-        // or the VPK's app0:lang/), remembered until a download lands.
-        bool packThere(const std::string &code)
+        // Round L2: what a pack must match: the VPK's own en.bin's "@compat" (tools/l1_render.swift: the file version, regions.txt
+        // and en.txt's ids). Empty (an en.bin before L2): not checked.
+        const std::string &wantedCompat()
+        {
+            static std::string want;
+            static bool read = false;
+            if (!read)
+            {
+                read = true;
+                std::vector<uint8_t> d;
+                Language en;
+                if (readFile(std::string(kAppDir) + "en.bin", d) && readLanguageData(std::move(d), en, false))
+                {
+                    const auto c = en.menu.find("@compat");
+                    if (c != en.menu.end())
+                        want = c->second;
+                }
+                std::fprintf(stderr, "[l2] packs must match %s\n", want.empty() ? "(nothing: an en.bin without @compat)" : want.c_str());
+            }
+            return want;
+        }
+        // One file's state: kPackOk, kPackOld (another version's sources: "@compat" differs or none), kPackBad (cut, damaged,
+        // unreadable), kPackNone (no such file).
+        int fileState(const std::string &path, const std::string &code, Language *keep)
+        {
+            std::vector<uint8_t> d;
+            if (!readFile(path, d))
+                return kPackNone;
+            if (d.size() >= 8 && !std::memcmp(d.data(), "CLT1", 4))
+            {
+                uint32_t version = 0;
+                std::memcpy(&version, d.data() + 4, 4);
+                if (version > lang_pack::kVersion)
+                    return kPackOld; // (a newer reader's file)
+            }
+            Language l;
+            if (!readLanguageData(std::move(d), l, false) || l.code != code)
+                return kPackBad;
+            const std::string &want = wantedCompat();
+            const auto c = l.menu.find("@compat");
+            if (!want.empty() && (c == l.menu.end() || c->second != want))
+                return kPackOld;
+            if (keep)
+                *keep = std::move(l);
+            return kPackOk;
+        }
+        // A language's pack: the first good one of ux0:data/celosia/lang/<code>.bin, lang-<code>.bin (the asset's name, copied
+        // as is), app0:lang/<code>.bin. The state is the good one's, else the worst seen (old before bad before none).
+        int loadPack(const std::string &code, Language *out)
+        {
+            int worst = kPackNone;
+            for (const std::string &path : {kUserDir + code + ".bin", kUserDir + ("lang-" + code + ".bin"), kAppDir + code + ".bin"})
+            {
+                const int st = fileState(path, code, out);
+                if (st == kPackOk)
+                    return kPackOk;
+                if (st != kPackNone)
+                {
+                    std::fprintf(stderr, "[l2] %s: %s, not used\n", path.c_str(), st == kPackOld ? "made for another version (out of date)" : "cut or damaged");
+                    if (worst == kPackNone || st == kPackOld)
+                        worst = st;
+                }
+            }
+            return worst;
+        }
+        int packState(const std::string &code)
         {
             const auto found = g_installed.find(code);
             if (found != g_installed.end())
                 return found->second;
-            bool there = false;
-            for (const std::string &path : {kUserDir + code + ".bin", kUserDir + ("lang-" + code + ".bin"), kAppDir + code + ".bin"})
-                if (FILE *f = std::fopen(path.c_str(), "rb"))
-                {
-                    char magic[4] = {};
-                    there = std::fread(magic, 1, 4, f) == 4 && !std::memcmp(magic, "CLT1", 4);
-                    std::fclose(f);
-                    if (there)
-                        break;
-                }
-            g_installed[code] = there;
-            return there;
+            return g_installed[code] = loadPack(code, nullptr);
         }
+        bool packThere(const std::string &code) { return packState(code) == kPackOk; }
 
         void list()
         {
@@ -417,7 +476,8 @@ namespace game_text
             g_offer = Language();
             if (code.empty() || code == "en")
                 return;
-            if (!readLanguage(code, g_language, false))
+            const int state = l2() ? loadPack(code, &g_language) : (readLanguage(code, g_language, false) ? kPackOk : kPackNone);
+            if (state != kPackOk)
             {
                 g_language = Language();
                 if (l2() && known(code))
@@ -425,7 +485,7 @@ namespace game_text
                     // Round L2: no pack yet: English meanwhile; the Language row (and the first start) offer the download,
                     // in that language's own words (lang/offer/<code>.bin).
                     g_missing = code;
-                    g_installed[code] = false;
+                    g_installed[code] = state;
                     std::vector<uint8_t> words;
                     if (!readFile(std::string(kAppDir) + "offer/" + code + ".bin", words) || !readLanguageData(std::move(words), g_offer, false))
                         g_offer = Language();
@@ -437,7 +497,7 @@ namespace game_text
                 std::fprintf(stderr, "[l1] lang/%s.bin missing or damaged: the game's text stays English\n", code.c_str());
                 return;
             }
-            g_installed[code] = true;
+            g_installed[code] = kPackOk;
             if (l2())
             {
                 const auto v = g_language.menu.find("@version");
@@ -845,6 +905,11 @@ namespace game_text
         {
             v.code = which;
             v.missing = which != "en" && !packThere(which);
+        }
+        if (v.missing && !v.code.empty())
+        {
+            const int st = packState(v.code);
+            v.outdated = st == kPackOld, v.damaged = st == kPackBad;
         }
         if (const Known *k = known(v.code))
             v.english = k->english;

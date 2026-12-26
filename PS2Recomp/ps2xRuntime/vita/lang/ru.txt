@@ -738,4 +738,6 @@ page: @dl:Or copy it by hand: = Или скопируйте вручную:
 page: @dl:X: continue = {x} Продолжить
 page: @dl:Not installed. X: download = Не установлено. {x} Скачать
 page: @dl:Not installed. = Не установлено.
+page: @dl:Out of date or damaged. X: download = Устарело или повреждено. {x} Скачать
+page: @dl:Out of date or damaged. = Устарело или повреждено.
 # ---- end of the download prompts, round L2 ----

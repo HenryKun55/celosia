@@ -4,7 +4,8 @@ language pack download in Vita3K (SOTC_UP1_TEST="langurl=http://127.0.0.1:<port>
   /release          the release JSON: one asset per lang-*.bin with its size, "digest": "sha256:<hex>" and its download URL
   /lang-<code>.bin  the file
 mode: ok (default); badsha (every digest wrong: the download must be refused and the partial file deleted); 404 (no release);
-slow (the file sent in 64 KB pieces, 0.25 s apart, so the progress can be seen). One line a request on stdout."""
+slow (the file sent in 64 KB pieces, 0.25 s apart, so the progress can be seen); cut (a third
+of the file, then the connection closed). One line a request on stdout."""
 import hashlib
 import http.server
 import json
@@ -25,6 +26,11 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_header('Content-Type', ctype)
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
+        if MODE == 'cut' and ctype == 'application/octet-stream':
+            # the connection dropped at a third of the file (the Content-Length promised all of it)
+            self.wfile.write(body[:len(body) // 3]); self.wfile.flush(); time.sleep(0.5)
+            self.close_connection = True
+            return
         if MODE == 'slow' and ctype == 'application/octet-stream':
             for i in range(0, len(body), 65536):
                 self.wfile.write(body[i:i + 65536]); self.wfile.flush(); time.sleep(0.25)

@@ -738,4 +738,6 @@ page: @dl:Or copy it by hand: = অথবা নিজে কপি করুন
 page: @dl:X: continue = {x} চালিয়ে যান
 page: @dl:Not installed. X: download = ইনস্টল করা নেই। {x} ডাউনলোড
 page: @dl:Not installed. = ইনস্টল করা নেই।
+page: @dl:Out of date or damaged. X: download = পুরনো বা নষ্ট। {x} ডাউনলোড
+page: @dl:Out of date or damaged. = পুরনো বা নষ্ট।
 # ---- end of the download prompts, round L2 ----

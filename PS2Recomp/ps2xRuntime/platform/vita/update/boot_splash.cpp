@@ -545,7 +545,17 @@ namespace
         if (sceCtrlPeekBufferPositive(0, &pad, 1) >= 0)
             b = (pad.buttons & SCE_CTRL_CROSS ? 1u : 0u) | (pad.buttons & SCE_CTRL_CIRCLE ? 2u : 0u);
         const uint16_t s = ps2ScriptButtons();
-        return b | ((s & 0x4000u) ? 1u : 0u) | ((s & 0x2000u) ? 2u : 0u);
+        b |= ((s & 0x4000u) ? 1u : 0u) | ((s & 0x2000u) ? 2u : 0u);
+        // Tests: SOTC_L2_OFFER=x | o (env.txt) presses that button 3 s after the offer (and a failure) came up, held 0.2 s:
+        // a way to answer it that does not depend on the input script's clock (docs/l2.md, section 5).
+        static const char *drive = std::getenv("SOTC_L2_OFFER");
+        if (drive && (g_offerState == 0 || g_offerState == 3))
+        {
+            const uint64_t in = g_clockUs - g_offerStateUs;
+            if (in >= 3000000u && in < 3200000u)
+                b |= drive[0] == 'x' ? 1u : drive[0] == 'o' ? 2u : 0u;
+        }
+        return b;
     }
 
     void stepOffer()

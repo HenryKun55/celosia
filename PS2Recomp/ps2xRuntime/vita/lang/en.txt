@@ -786,4 +786,6 @@ page: @dl:Or copy it by hand: = Or copy it by hand:
 page: @dl:X: continue = {x} Continue
 page: @dl:Not installed. X: download = Not installed. {x} Download
 page: @dl:Not installed. = Not installed.
+page: @dl:Out of date or damaged. X: download = Out of date or damaged. {x} Download
+page: @dl:Out of date or damaged. = Out of date or damaged.
 # ---- end of the download prompts, round L2 ----

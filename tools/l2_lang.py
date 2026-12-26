@@ -71,6 +71,9 @@ def read(path, pixels=True):
     d = open(path, 'rb').read()
     assert d[:4] == b'CLT1', path
     version, = struct.unpack_from('<I', d, 4)
+    if version >= 3:  # the trailer "CLTZ" + crc32 of everything before it
+        assert d[-8:-4] == b'CLTZ' and zlib.crc32(d[:-8]) == struct.unpack_from('<I', d, len(d) - 4)[0], '%s: cut or damaged' % path
+        d = d[:-8]
     o = 8
 
     def s():

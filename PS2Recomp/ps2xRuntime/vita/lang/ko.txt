@@ -738,4 +738,6 @@ page: @dl:Or copy it by hand: = 또는 직접 복사:
 page: @dl:X: continue = {x} 계속
 page: @dl:Not installed. X: download = 설치되지 않음. {x} 다운로드
 page: @dl:Not installed. = 설치되지 않음.
+page: @dl:Out of date or damaged. X: download = 오래되었거나 손상됨. {x} 다운로드
+page: @dl:Out of date or damaged. = 오래되었거나 손상됨.
 # ---- end of the download prompts, round L2 ----

@@ -738,4 +738,6 @@ page: @dl:Or copy it by hand: = 或手动复制：
 page: @dl:X: continue = {x} 继续
 page: @dl:Not installed. X: download = 未安装。{x} 下载
 page: @dl:Not installed. = 未安装。
+page: @dl:Out of date or damaged. X: download = 已过期或已损坏。{x} 下载
+page: @dl:Out of date or damaged. = 已过期或已损坏。
 # ---- end of the download prompts, round L2 ----

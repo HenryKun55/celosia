@@ -729,4 +729,6 @@ page: @dl:Or copy it by hand: = Ou copie à mão:
 page: @dl:X: continue = {x} Continuar
 page: @dl:Not installed. X: download = Não instalado. {x} Baixar
 page: @dl:Not installed. = Não instalado.
+page: @dl:Out of date or damaged. X: download = Desatualizado ou danificado. {x} Baixar
+page: @dl:Out of date or damaged. = Desatualizado ou danificado.
 # ---- end of the download prompts, round L2 ----

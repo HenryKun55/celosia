@@ -738,4 +738,6 @@ page: @dl:Or copy it by hand: = یا اسے خود کاپی کریں:
 page: @dl:X: continue = {x} جاری رکھیں
 page: @dl:Not installed. X: download = انسٹال نہیں ہے۔ {x} ڈاؤن لوڈ
 page: @dl:Not installed. = انسٹال نہیں ہے۔
+page: @dl:Out of date or damaged. X: download = پرانا یا خراب ہے۔ {x} ڈاؤن لوڈ
+page: @dl:Out of date or damaged. = پرانا یا خراب ہے۔
 # ---- end of the download prompts, round L2 ----

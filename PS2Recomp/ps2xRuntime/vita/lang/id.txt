@@ -725,4 +725,6 @@ page: @dl:Or copy it by hand: = Atau salin secara manual:
 page: @dl:X: continue = {x} Lanjut
 page: @dl:Not installed. X: download = Belum terpasang. {x} Unduh
 page: @dl:Not installed. = Belum terpasang.
+page: @dl:Out of date or damaged. X: download = Usang atau rusak. {x} Unduh
+page: @dl:Out of date or damaged. = Usang atau rusak.
 # ---- end of the download prompts, round L2 ----

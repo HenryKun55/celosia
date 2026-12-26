@@ -428,7 +428,9 @@ namespace
             byHand();
             return out;
         }
-        std::vector<Segment> first = one(pk.canDownload ? "@dl:Not installed. X: download" : "@dl:Not installed.");
+        std::vector<Segment> first = pk.outdated || pk.damaged
+                                         ? one(pk.canDownload ? "@dl:Out of date or damaged. X: download" : "@dl:Out of date or damaged.")
+                                         : one(pk.canDownload ? "@dl:Not installed. X: download" : "@dl:Not installed.");
         if (pk.bytes > 0)
         {
             char mb[24];

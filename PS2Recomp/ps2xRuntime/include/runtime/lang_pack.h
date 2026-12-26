@@ -15,6 +15,28 @@
 
 namespace lang_pack
 {
+    // A file's version (0 when it is not a CLT1 file) and, from version 3 on, its trailer "CLTZ" + crc32 of everything
+    // before it checked: n becomes the size without the trailer. False: cut, damaged, or a version this reader does not know.
+    constexpr uint32_t kVersion = 3;
+    inline bool checkFile(const uint8_t *d, size_t &n, uint32_t &version)
+    {
+        version = 0;
+        if (n < 8 || d[0] != 'C' || d[1] != 'L' || d[2] != 'T' || d[3] != '1')
+            return false;
+        version = uint32_t(d[4]) | uint32_t(d[5]) << 8 | uint32_t(d[6]) << 16 | uint32_t(d[7]) << 24;
+        if (version > kVersion)
+            return false;
+        if (version < 3)
+            return true;
+        if (n < 16 || d[n - 8] != 'C' || d[n - 7] != 'L' || d[n - 6] != 'T' || d[n - 5] != 'Z')
+            return false;
+        const uint32_t want = uint32_t(d[n - 4]) | uint32_t(d[n - 3]) << 8 | uint32_t(d[n - 2]) << 16 | uint32_t(d[n - 1]) << 24;
+        if (static_cast<uint32_t>(crc32(0, d, static_cast<uInt>(n - 8))) != want)
+            return false;
+        n -= 8;
+        return true;
+    }
+
     inline bool inflateRaw(const uint8_t *in, size_t n, std::vector<uint8_t> &out, size_t expect)
     {
         out.resize(expect);

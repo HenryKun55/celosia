@@ -734,4 +734,6 @@ page: @dl:Or copy it by hand: = Ya da elle kopyalayın:
 page: @dl:X: continue = {x} Devam
 page: @dl:Not installed. X: download = Yüklü değil. {x} İndir
 page: @dl:Not installed. = Yüklü değil.
+page: @dl:Out of date or damaged. X: download = Eski ya da bozuk. {x} İndir
+page: @dl:Out of date or damaged. = Eski ya da bozuk.
 # ---- end of the download prompts, round L2 ----

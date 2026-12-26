@@ -877,8 +877,35 @@ for (n, (id, p)) in pics.enumerated() {
 // Round L2: the port version the pack was made for (packs are a release's assets; one of another version is still read: the
 // texts it lacks stay English).
 if l2Pack, let v = ProcessInfo.processInfo.environment["L2_VERSION"], !v.isEmpty { menuPairs.append(("@version", v)) }
+// Round L2: "@compat", the id of what a pack must match: FNV-1a 64 of the file version, regions.txt (where the game's text
+// pieces go) and the sorted ids of en.txt (the texts the game asks for). The game compares a pack's with its own en.bin's:
+// a pack made from other sources is "out of date" (English, the Language row offers the download again); a pack whose
+// sources did not change stays valid from one release to the next.
+func l2Compat() -> String {
+    var h: UInt64 = 0xCBF29CE484222325
+    func eat(_ b: [UInt8]) { for c in b { h = (h ^ UInt64(c)) &* 0x100000001B3 } }
+    eat(Array("CLT1 3\n".utf8))
+    eat([UInt8](try! Data(contentsOf: URL(fileURLWithPath: args[1]))))
+    let enPath = (args[3] as NSString).deletingLastPathComponent + "/en.txt"
+    var ids: [String] = []
+    for raw in try! String(contentsOfFile: enPath, encoding: .utf8).split(separator: "\n", omittingEmptySubsequences: false) {
+        let line = raw.trimmingCharacters(in: .whitespaces)
+        if line.isEmpty || line.hasPrefix("#") || line.hasPrefix("@") { continue }
+        guard let eq = line.firstIndex(of: "=") else { continue }
+        ids.append(line[..<eq].trimmingCharacters(in: .whitespaces))
+    }
+    for id in Set(ids).sorted() { eat(Array((id + "\n").utf8)) }
+    return String(format: "%016llx", h)
+}
+if l2Pack { menuPairs.append(("@compat", l2Compat())) }
 u32(menuPairs.count)
 for (en, text) in menuPairs { str(en); str(text) }
+// (round L2: the trailer "CLTZ" + crc32 of everything before it: a cut or damaged file is refused whole)
+if l2Pack {
+    let crc = out.withUnsafeBytes { UInt32(crc32(0, $0.bindMemory(to: UInt8.self).baseAddress, uInt($0.count))) }
+    out.append(contentsOf: Array("CLTZ".utf8))
+    u32(Int(crc))
+}
 try! out.write(to: URL(fileURLWithPath: args[4]))
 if !cramped.isEmpty { FileHandle.standardError.write(("cramped (size left): " + cramped.joined(separator: ", ") + "\n").data(using: .utf8)!) }
 print("\(args[4]):\(pics.count) texts (\(pageCount) page pictures, \(unknown) unknown ids), \(raw / 1024) KB of pictures, \(out.count / 1024) KB packed, \(refs) references")

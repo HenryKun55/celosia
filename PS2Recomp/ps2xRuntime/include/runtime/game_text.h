@@ -61,7 +61,8 @@ namespace game_text
     {
         std::string code;     // the language ("" or "en": English, nothing to download)
         std::string english;  // its English name
-        bool missing = false; // its pack is not there: English is shown
+        bool missing = false; // its pack is not there (or not usable): English is shown
+        bool outdated = false, damaged = false; // round L2: a pack is there but made for other sources / cut or damaged
         int state = 0;        // its download: 0 none, 1 running, 2 landed (in use now), 3 failed
         int percent = 0;
         bool noNetwork = false, notInRelease = false; // why it failed: no Wi-Fi / internet; the release has no such pack
