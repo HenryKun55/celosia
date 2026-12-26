@@ -5,7 +5,9 @@ language pack download in Vita3K (SOTC_UP1_TEST="langurl=http://127.0.0.1:<port>
   /lang-<code>.bin  the file
 mode: ok (default); badsha (every digest wrong: the download must be refused and the partial file deleted); 404 (no release);
 slow (the file sent in 64 KB pieces, 0.25 s apart, so the progress can be seen); cut (a third
-of the file, then the connection closed). One line a request on stdout."""
+of the file, then the connection closed); stall (a third, then silence for 90 s); cut1 / stall1 (only the first file asked
+is cut / stalled, the later ones sent as in slow: the retry); crawl (as slow, 1 s apart: time to leave the page). One line a
+request on stdout."""
 import hashlib
 import http.server
 import json
@@ -15,6 +17,7 @@ import time
 
 D, PORT = sys.argv[1], int(sys.argv[2])
 MODE = sys.argv[3] if len(sys.argv) > 3 else 'ok'
+FILES = [0]  # file requests so far (cut1 / stall1)
 
 
 class H(http.server.BaseHTTPRequestHandler):
@@ -26,14 +29,23 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_header('Content-Type', ctype)
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
-        if MODE == 'cut' and ctype == 'application/octet-stream':
+        mode = MODE
+        if ctype == 'application/octet-stream' and MODE in ('cut1', 'stall1'):
+            FILES[0] += 1
+            mode = MODE[:-1] if FILES[0] == 1 else 'slow'
+        if mode == 'cut' and ctype == 'application/octet-stream':
             # the connection dropped at a third of the file (the Content-Length promised all of it)
             self.wfile.write(body[:len(body) // 3]); self.wfile.flush(); time.sleep(0.5)
             self.close_connection = True
             return
-        if MODE == 'slow' and ctype == 'application/octet-stream':
+        if mode == 'stall' and ctype == 'application/octet-stream':
+            # a third of the file, then nothing more for 90 s (the game's low-speed limit is 1 KB/s over 30 s)
+            self.wfile.write(body[:len(body) // 3]); self.wfile.flush(); time.sleep(90)
+            self.close_connection = True
+            return
+        if mode in ('slow', 'crawl') and ctype == 'application/octet-stream':
             for i in range(0, len(body), 65536):
-                self.wfile.write(body[i:i + 65536]); self.wfile.flush(); time.sleep(0.25)
+                self.wfile.write(body[i:i + 65536]); self.wfile.flush(); time.sleep(0.25 if mode == 'slow' else 1.0)
         else:
             self.wfile.write(body)
 
