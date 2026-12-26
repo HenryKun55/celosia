@@ -53,6 +53,9 @@ A pack belongs to this version (0.4.0): after an update, get that version's pack
 - The frame rate is not locked at 30 yet and drops in heavy scenes.
 - This version was tested in the Vita3K emulator, not yet on a real Vita: please report anything odd.
 - The game's own tutorial pictures still show the default buttons after a remap.
+- Seen once in our tests, about 40 test rides and scenery changes: while riding, right after a test tool had moved the player across the map, the
+  ground, Agro and Wander disappeared and the screen stayed white. We could not make it happen again. If it happens to you, please
+  send `flight.txt` and `err.txt`, and load your last save.
 
 ### Reporting bugs
 

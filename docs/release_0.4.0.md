@@ -16,7 +16,37 @@ f7e8265f. Nothing is published, tagged or pushed from here.
 | fb318d0d | whatsnew.txt cut to one screen and Latin-1 only (see "Found and fixed"); kit tools/rc040kit |
 | (this) | docs/release_0.4.0.md; release_next.md's update path from 0.3 |
 
-## The package
+## The published package: f3 (2026-12-26)
+
+Branch rel-0.4.0: rc-0.4.0 + rounds L2, X1 (the shader seed packed, off), C1 batch 1, U3 (HUD at 16:9, the life bar) and the build
+queue's lock (46ee2860). Built by tools/f040kit/bf.sh from f92276aa (version line "0.4.0 (dev f92276aa)"); the commits after it
+are docs and test scripts only.
+
+| file | md5 | bytes |
+|---|---|---|
+| celosia.vpk (f3.vpk) | 805c08b6d37b1791745de9f98c76bf51 | 15 318 137 |
+| f3.elf | | 35 200 604 |
+
+sha256 12a054fa9aafa1dabf7d26c35275a2f6928bd0780aa3884361b8a641b84c687f. Gates: 0 errors, 0 overlaps, 0 sp-based aligned NEON
+accesses, room 0x1e000. The 16 packs equal f2's byte for byte. Vita3K 240 MHz, 3 cores; every f3 run: 0 Unhandled.
+
+| check | result |
+|---|---|
+| languages (fresh, mig, offer + download, switching, damaged files, the pause map in all 17) | good; cut / wrong-sha / bad-file runs were on f2 (same code there) and L2's t7 |
+| Valus from start to end; the same with the save written over a file, then Load Game from that card | good, both |
+| HUD at 16:9 and with grown life (Avion's arena), the 7 Options pages, the pause map | good |
+| 15 min with sound on, 11 cycles; the first start's notes (English) | good, 0 Unhandled |
+| R1 grab with a run into the vines (grab5.sh, 3 runs) | held in 2 runs, 6 holds, four of them 195-220 frames of a 200-frame R1; the third run never reached the vines. hang2.sh's "attached for 30 frames" is the landing of a jump on the spot, the same in 0.3.0 |
+| rides (ride.sh, ride3.sh) | see below |
+
+**Open: the world lost once.** ride_f3: the horse was held at x = -150 (variation 2, the known effect of the test's teleport,
+docs/decomp_ld1.md), LD1's rule asked for variation 0 at frame 3318, and at 3319 the camera's place was not finite
+(-4.6e37): no ground, no Agro, no Wander, white, for the rest of the run. Cause not found. Counts of the same change: f3 rides 4
+more times good (11 rides), f3 on foot 22 of 22 good (edge.sh), 0.3.0 rides 6 of 6 good (11 rides). So 1 in 27 on f3, 0 in 6 on 0.3.0:
+too few to say it is new. stage_manager.cpp is unchanged since v0.3.0. A player gets this change by leaving the shrine, not by the hold. The pool refusals (4976 bytes)
+are in good runs too. Next: force the change while riding, many times, and watch 0x1465990's writers.
+
+## The rc2 package (superseded)
 
 Built the way 0.3.0 was (REL3 / MG12: the kit's build.sh, release defaults, no env file): `tools/rc040kit/mkkit.sh` makes
 build/agent-scratch/rc040-kit from u2-kit's scripts; `buildA.sh rc2` = sync of the worktree, patchup (updater on oldlibs), the
@@ -164,6 +194,9 @@ A pack belongs to this version (0.4.0): after an update, get that version's pack
 - The frame rate is not locked at 30 yet and drops in heavy scenes.
 - This version was tested in the Vita3K emulator, not yet on a real Vita: please report anything odd.
 - The game's own tutorial pictures still show the default buttons after a remap.
+- Seen once in our tests, about 40 test rides and scenery changes: while riding, right after a test tool had moved the player across the map, the
+  ground, Agro and Wander disappeared and the screen stayed white. We could not make it happen again. If it happens to you, please
+  send `flight.txt` and `err.txt`, and load your last save.
 
 ### Reporting bugs
 
