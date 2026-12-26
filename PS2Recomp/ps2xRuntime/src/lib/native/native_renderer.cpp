@@ -2487,12 +2487,43 @@ namespace native_renderer
         // The game thread's: ids of jobs not taken up yet (asked at every draw
         // while builds are out: a flat set, no division per lookup).
         IdSet pending;
-        bool anyPending() const { return pending.size() != 0u; }
+        // Release 0.4.0: the hand-over side (pending, staged, started) has a lock of its own. It was taken for the game thread's
+        // alone, but two threads use it: the hook worker (a model job that queues its packets' builds, and asks at its draws)
+        // still runs the last frame's jobs while the game thread is in the next frame's logic (round 34's deferred kick), and
+        // there a file's last step queues the arrived model's or texture's build (round WV1). Two at once in `staged` could hand
+        // one job over twice: made, deleted, and made again by the build thread (a jump to 0, 1 run in 35, round U3's m0).
+        // Order: front, then mutex. Never held while a job's finish() runs (it asks for pending itself).
+        mutable std::mutex front;
+        std::atomic<uint32_t> pendingCount{0}; // pending.size(): a draw's first question, without the lock
+        std::atomic<uint32_t> met{0};          // times the lock was found taken (each one was the race before)
+        std::unique_lock<std::mutex> lockFront()
+        {
+            std::unique_lock<std::mutex> lock(front, std::try_to_lock);
+            if (!lock.owns_lock())
+            {
+                const uint32_t n = met.fetch_add(1u, std::memory_order_relaxed) + 1u;
+                if ((n & (n - 1u)) == 0u)
+                    std::fprintf(stderr, "[builds] two threads at the build queue at once: %u so far\n", n);
+                lock.lock();
+            }
+            return lock;
+        }
+        bool isPending(uint64_t id) const
+        {
+            std::lock_guard<std::mutex> lock(front);
+            return pending.count(id) != 0u;
+        }
+        bool anyPending() const { return pendingCount.load(std::memory_order_acquire) != 0u; }
         // The game thread's: jobs made this frame not handed over yet (round
         // 13: handed over 32 at a time and at the frame's end, one lock and
         // one wake-up for them, not one each: an area change queues ~1 200).
         std::vector<Job> staged;
         void flush()
+        {
+            const std::unique_lock<std::mutex> lock = lockFront();
+            flushStaged();
+        }
+        void flushStaged() // (front held)
         {
             if (staged.empty())
                 return;
@@ -2625,7 +2656,7 @@ namespace native_renderer
             static const uint64_t us = static_cast<uint64_t>((std::getenv("SOTC_TAKEUP_MS") ? std::atof(std::getenv("SOTC_TAKEUP_MS")) : kDefault) * 1000.0);
             return us;
         }
-        uint32_t queuedThisFrame = 0;
+        std::atomic<uint32_t> queuedThisFrame{0};
         uint64_t takeUpsSplit = 0;
         void takeUp()
         {
@@ -2653,11 +2684,15 @@ namespace native_renderer
                     break;
                 ++taken;
                 AsyncWork *w = job.w;
-                for (uint32_t i = 0; i < w->idCount && i < 2u; ++i)
-                    pending.erase(w->ids[i]);
-                if (const std::vector<uint64_t> *more = w->moreIds())
-                    for (uint64_t id : *more)
-                        pending.erase(id);
+                {
+                    const std::unique_lock<std::mutex> lock = lockFront();
+                    for (uint32_t i = 0; i < w->idCount && i < 2u; ++i)
+                        pending.erase(w->ids[i]);
+                    if (const std::vector<uint64_t> *more = w->moreIds())
+                        for (uint64_t id : *more)
+                            pending.erase(id);
+                    pendingCount.store(static_cast<uint32_t>(pending.size()), std::memory_order_release);
+                }
                 w->finish();
                 delete w;
             }
@@ -2691,16 +2726,18 @@ namespace native_renderer
             return false;
         }
         AsyncBuilds &a = asyncBuilds();
+        const std::unique_lock<std::mutex> lock = a.lockFront();
         a.start();
-        ++a.queuedThisFrame;
+        a.queuedThisFrame.fetch_add(1u, std::memory_order_relaxed);
         for (uint32_t i = 0; i < job->idCount && i < 2u; ++i)
             a.pending.insert(job->ids[i]);
         if (const std::vector<uint64_t> *more = job->moreIds())
             for (uint64_t id : *more)
                 a.pending.insert(id);
+        a.pendingCount.store(static_cast<uint32_t>(a.pending.size()), std::memory_order_release);
         a.staged.push_back({job});
         if (a.staged.size() >= 32u)
-            a.flush();
+            a.flushStaged();
         if (tuning().frameTiming())
             ++frameCounters().asyncJobs;
         return true;
@@ -2730,7 +2767,7 @@ namespace native_renderer
     bool asyncPending(uint64_t id)
     {
         const AsyncBuilds &a = asyncBuilds();
-        return a.anyPending() && a.pending.count(id);
+        return a.anyPending() && a.isPending(id);
     }
 
     // While the scene recorder records, what it has not got yet is "not

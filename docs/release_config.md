@@ -129,7 +129,13 @@ never ran on the real console: their proof is Vita3K checks only (0 differences 
 | `SOTC_M2=0` | round M2 (docs/m2.md): the game's Options screen is the game's own list again with round M1's "Port settings" line (Square opens the port's menu) instead of the port's category pages (Game, Display, Graphics, Sound, Controls, Accessibility) | no |
 | `SOTC_M3=0` | round M3 (docs/m3.md): the options pages are round M2's again (no CONTROL MAPPING page, no gyro / touch zones / layout presets, no restart-only rows or restart page, M2's button map) and the pad is M2's path | no |
 | `SOTC_U1=0` | round U1 (docs/u1.md): the picture is always shown 4:3 again, the game's saved Screen Aspect Ratio and Progressive Scan set the projection as before (16:9 squeezed), the HUD full width, the left stick's mapping before U1 (no Range row) | no |
+| `SOTC_L2=0` | round L2 (docs/l2.md): the languages are only the packs found in app0:lang/ again (with the 0.4.0 VPK: English only), no "Not installed" rows, no download, no first-start offer, nothing read from ux0:data/celosia/lang/ | no |
+| `SOTC_U3=0` | round U3 (docs/u3.md): at 16:9 the in-play HUD (life bar, grip ring, weapon icon, Time Attack clock, the colossus' bar) back about the centre as U1 put it, instead of by the right / left edge | no |
+| `SOTC_2D_REGION=0` | round U3 (docs/u3.md): the life bars' frames repeat their whole texture again (at a raised maximum life they show in pieces), not the region the game asks for | no |
 | `SOTC_SP7_LIGHT=1` | round SP7 (docs/sp7.md): opt-in, off by default: walk 1's layout colour managers made ahead on a helper thread (core 3); the same lights; its in-run A/B is a loss (the default, the serial walk with the native manager, is faster) | no |
+| `SOTC_X1_WARM=0` | round X1 (docs/x1.md): the program variants of the programs added since round 98 are made at their first draw in play again, not while the renderer starts | no |
+| `SOTC_X1_SEED=1` | round X1 (docs/x1.md): opt-in, off by default until a console has drawn with it: the package's compiled shaders (app0:shader_cache, found by the hash of the source text) are given to vitaGL directly, so the first start compiles none; nothing is written to ux0 | no |
+| `SOTC_VGL_RINGS_KB=v,x,f` | round X1 (docs/x1.md): opt-in, unset by default: the sizes of GXM's VDM, vertex and fragment ring buffers in KB (vitaGL's are 128,2048,512) | no |
 
 The switches are independent in the code. X1, W2 and X3 were only ever checked with D1NATIVE on (W2 acts inside D1's bodies):
 if D1NATIVE has to go, turn X1, W2 and X3 off with it. Round F1 checked the all-off set (every kill switch `=0`) in Vita3K.
@@ -150,6 +156,8 @@ A dev build (`PS2X_VITA_RELEASE=OFF`, what the scratch scripts build) reads ever
   updates" (settings.cfg `update_check=0`) turns the check off;
 - `SOTC_AS1_HOLD=<ms>`: the boot splash's first frame held that long, for recordings (round AS1, docs/decomp_as1.md). The round has
   no kill switch: without `app0:splash/*` the splash is the still pic0.png;
+- `SOTC_X1_SHADER_LOG=0`: round X1's `[x1]` lines off (each shader compiled at run time, and the count at boot; docs/x1.md). The
+  measuring build (`-DPS2X_VITA_X1DIAG=ON`, never shipped) also reads `SOTC_X1_PARTIAL=<frames>` and `SOTC_X1_RAZOR=0|1|10-13`;
 - profilers: `SOTC_P2BRACKET=1`, `SOTC_PROF129=1`, `SOTC_K2=1` + `SOTC_M1PMU=<n>` (console), `SOTC_SUBSYS_PROF=1`;
 - recorder / replay / route aids: `SOTC_INPUT_*`, `SOTC_REC_*`, `SOTC_TELEPORT`, `SOTC_RIDE_STEER`, `SOTC_VITA_EAT_USER_MB`.
 

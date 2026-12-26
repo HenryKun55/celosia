@@ -471,6 +471,12 @@ def read_bin(path):
     """lang/<code>.bin (tools/l1_render.swift) -> (code, name, english, {id: (format, x, y, w, h, pixels)})"""
     d = open(path, 'rb').read()
     assert d[:4] == b'CLT1'
+    if struct.unpack_from('<I', d, 4)[0] >= 3:  # round L2: formats 4 / 5 and references (tools/l2_lang.py decodes them)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import l2_lang
+        f = l2_lang.read(path)
+        return f['code'], f['name'], f['english'], {rid: (p['plain'][0], p['x'], p['y'], p['w'], p['h'], p['plain'][1])
+                                                    for rid, p in f['pieces'].items()}
     o = 8
 
     def s():

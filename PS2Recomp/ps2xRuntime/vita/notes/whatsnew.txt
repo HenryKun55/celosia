@@ -7,18 +7,18 @@
 [en]
 Test build 0.4.
 All options are now in the game's own Options screen (title menu or START > Options).
-17 languages, in your Vita's language by default (Options > Game > Language).
+17 languages: English included, the others are a small download in Options > Game > Language.
 Real 16:9 widescreen, now the default (4:3 is in Options > Display).
 Left stick: full tilt now always runs (the old feel: Options > Controls > Range > Classic).
 New: button remapping, gyro aim, touch buttons, stick curves, field of view, subtitle options.
-Fixed: scenery flashing while riding, and Hydrus' sparks showing through walls.
+Fixed: scenery flashing while riding, the life bar breaking up, a rare crash while loading.
 Report bugs at github.com/HenryKun55/celosia/issues (logs in ux0:data/celosia).
 [pt]
 Versão de teste 0.4.
 As opções agora ficam na tela de Opções do jogo (menu inicial ou START > Opções).
-17 idiomas, no idioma do seu Vita por padrão (Opções > Jogo > Idioma).
+17 idiomas: inglês incluso, os outros são baixados em Opções > Jogo > Idioma.
 Widescreen 16:9 de verdade, agora o padrão (4:3 em Opções > Tela).
 Analógico esquerdo: até o fim agora sempre corre (o antigo: Controles > Alcance > Clássica).
 Novo: remapear botões, mira por giroscópio, toque como botões, curvas, campo de visão, legendas.
-Corrigido: cenário piscando ao cavalgar e faíscas do Hydrus através das paredes.
+Corrigido: cenário piscando ao cavalgar, barra de vida quebrada, uma falha rara ao carregar.
 Conte bugs em github.com/HenryKun55/celosia/issues (logs em ux0:data/celosia).

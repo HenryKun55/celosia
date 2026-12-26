@@ -7690,234 +7690,234 @@ void setLockPassageWork(gptr<S1105> p1, int32_t n1)
 
 #ifndef NB_UNITTEST // the function table's entries
 void lift_d1::gamecore_sub_01425B78(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1425b78u); nb::gamecore_sub_01425B78(e.i(4), e.i(5)); }
-void gamecore_sub_01425B78_0x1425b78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01425B78(m, c, r); }
+void gamecore_sub_01425B78_0x1425b78(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01425B78EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01425B78(m, c, r); })
 void lift_d1::gamecore_sub_01425BB8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1425bb8u); nb::gamecore_sub_01425BB8(e.i(4), e.i(5), e.i(29)); }
-void gamecore_sub_01425BB8_0x1425bb8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01425BB8(m, c, r); }
+void gamecore_sub_01425BB8_0x1425bb8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01425BB8EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01425BB8(m, c, r); })
 void lift_d1::gamecore_sub_01425C28(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1425c28u); nb::gamecore_sub_01425C28(e.i(4), e.i(5), e.i(6), e.i(29)); }
-void gamecore_sub_01425C28_0x1425c28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01425C28(m, c, r); }
+void gamecore_sub_01425C28_0x1425c28(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01425C28EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01425C28(m, c, r); })
 void gamecore_sub_01425CB8_0x1425cb8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1425cb8u); nb::gamecore_sub_01425CB8(e.i(4), e.i(5), e.i(6), e.i(10), e.i(11), e.i(29)); }
 void lift_d1::gamecore_sub_01425CD0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1425cd0u); nb::gamecore_sub_01425CD0(e.i(4), e.i(5), e.i(6), e.i(29)); }
-void gamecore_sub_01425CD0_0x1425cd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01425CD0(m, c, r); }
+void gamecore_sub_01425CD0_0x1425cd0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01425CD0EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01425CD0(m, c, r); })
 void lift_d1::gamecore_sub_01425D20(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1425d20u); e.si(2, nb::gamecore_sub_01425D20(e.i(4))); }
-void gamecore_sub_01425D20_0x1425d20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01425D20(m, c, r); }
+void gamecore_sub_01425D20_0x1425d20(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01425D20EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01425D20(m, c, r); })
 void lift_d1::gamecore_sub_01425D88(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1425d88u); nb::gamecore_sub_01425D88(e.i(4), e.i(5), e.i(6), e.i(29)); }
-void gamecore_sub_01425D88_0x1425d88(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01425D88(m, c, r); }
+void gamecore_sub_01425D88_0x1425d88(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01425D88EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01425D88(m, c, r); })
 void lift_d1::gamecore_sub_01425E70(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1425e70u); nb::gamecore_sub_01425E70(e.i(4), e.i(5), e.i(6), e.i(29)); }
-void gamecore_sub_01425E70_0x1425e70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01425E70(m, c, r); }
+void gamecore_sub_01425E70_0x1425e70(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01425E70EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01425E70(m, c, r); })
 void lift_d1::gamecore_sub_01425F78(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1425f78u); nb::gamecore_sub_01425F78(e.i(4), e.i(5), e.i(29)); }
-void gamecore_sub_01425F78_0x1425f78(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01425F78(m, c, r); }
+void gamecore_sub_01425F78_0x1425f78(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01425F78EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01425F78(m, c, r); })
 void lift_d1::gamecore_sub_01425FE8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1425fe8u); nb::gamecore_sub_01425FE8(e.i(4), e.i(29)); }
-void gamecore_sub_01425FE8_0x1425fe8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01425FE8(m, c, r); }
+void gamecore_sub_01425FE8_0x1425fe8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01425FE8EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01425FE8(m, c, r); })
 void lift_d1::gamecore_sub_01426100(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426100u); e.sf(0, nb::gamecore_sub_01426100(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29))); }
-void gamecore_sub_01426100_0x1426100(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426100(m, c, r); }
+void gamecore_sub_01426100_0x1426100(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426100EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426100(m, c, r); })
 void lift_d1::gamecore_sub_01426218(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426218u); e.si(2, nb::gamecore_sub_01426218(e.i(4), e.i(29))); }
-void gamecore_sub_01426218_0x1426218(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426218(m, c, r); }
+void gamecore_sub_01426218_0x1426218(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426218EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426218(m, c, r); })
 void lift_d1::gamecore_sub_01426250(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426250u); nb::gamecore_sub_01426250(); }
-void gamecore_sub_01426250_0x1426250(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426250(m, c, r); }
+void gamecore_sub_01426250_0x1426250(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426250EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426250(m, c, r); })
 void lift_d1::gamecore_sub_01426258(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426258u); nb::gamecore_sub_01426258(e.i(5), e.i(29)); }
-void gamecore_sub_01426258_0x1426258(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426258(m, c, r); }
+void gamecore_sub_01426258_0x1426258(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426258EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426258(m, c, r); })
 void lift_d1::gamecore_sub_014262A0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14262a0u); nb::gamecore_sub_014262A0(e.i(5)); }
-void gamecore_sub_014262A0_0x14262a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014262A0(m, c, r); }
+void gamecore_sub_014262A0_0x14262a0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_014262A0EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_014262A0(m, c, r); })
 void lift_d1::gamecore_sub_014262B0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14262b0u); nb::gamecore_sub_014262B0(); }
-void gamecore_sub_014262B0_0x14262b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014262B0(m, c, r); }
+void gamecore_sub_014262B0_0x14262b0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_014262B0EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_014262B0(m, c, r); })
 void lift_d1::gamecore_sub_014262B8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14262b8u); nb::gamecore_sub_014262B8(); }
-void gamecore_sub_014262B8_0x14262b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014262B8(m, c, r); }
+void gamecore_sub_014262B8_0x14262b8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_014262B8EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_014262B8(m, c, r); })
 void lift_d1::gamecore_sub_014262C0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14262c0u); nb::gamecore_sub_014262C0(e.i(5), e.i(29)); }
-void gamecore_sub_014262C0_0x14262c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014262C0(m, c, r); }
+void gamecore_sub_014262C0_0x14262c0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_014262C0EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_014262C0(m, c, r); })
 void lift_d1::gamecore_sub_01426368(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426368u); nb::gamecore_sub_01426368(); }
-void gamecore_sub_01426368_0x1426368(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426368(m, c, r); }
+void gamecore_sub_01426368_0x1426368(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426368EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426368(m, c, r); })
 void gamecore_sub_01426370_0x1426370(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426370u); nb::gamecore_sub_01426370(e.i(4), e.i(5), e.i(29)); }
 void lift_d1::gamecore_sub_01426418(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426418u); nb::gamecore_sub_01426418(e.i(4), e.i(5), e.i(29)); }
-void gamecore_sub_01426418_0x1426418(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426418(m, c, r); }
+void gamecore_sub_01426418_0x1426418(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426418EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426418(m, c, r); })
 void lift_d1::gamecore_sub_014264C0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14264c0u); nb::gamecore_sub_014264C0(e.i(4), e.i(5), e.i(29)); }
-void gamecore_sub_014264C0_0x14264c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014264C0(m, c, r); }
+void gamecore_sub_014264C0_0x14264c0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_014264C0EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_014264C0(m, c, r); })
 void lift_d1::gamecore_sub_01426570(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426570u); nb::gamecore_sub_01426570(e.i(4), e.i(5), e.i(29)); }
-void gamecore_sub_01426570_0x1426570(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426570(m, c, r); }
+void gamecore_sub_01426570_0x1426570(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426570EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426570(m, c, r); })
 void lift_d1::gamecore_sub_014265E0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14265e0u); nb::gamecore_sub_014265E0(e.i(4), e.i(5), e.i(29)); }
-void gamecore_sub_014265E0_0x14265e0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014265E0(m, c, r); }
+void gamecore_sub_014265E0_0x14265e0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_014265E0EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_014265E0(m, c, r); })
 void lift_d1::gamecore_sub_01426658(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426658u); nb::gamecore_sub_01426658(e.i(4), e.i(5), e.i(29)); }
-void gamecore_sub_01426658_0x1426658(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426658(m, c, r); }
+void gamecore_sub_01426658_0x1426658(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426658EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426658(m, c, r); })
 void lift_d1::gamecore_sub_014266F8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14266f8u); nb::gamecore_sub_014266F8(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
-void gamecore_sub_014266F8_0x14266f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014266F8(m, c, r); }
+void gamecore_sub_014266F8_0x14266f8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_014266F8EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_014266F8(m, c, r); })
 void lift_d1::gamecore_sub_01426810(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426810u); nb::gamecore_sub_01426810(e.i(4), e.i(5), e.i(29)); }
-void gamecore_sub_01426810_0x1426810(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426810(m, c, r); }
+void gamecore_sub_01426810_0x1426810(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426810EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426810(m, c, r); })
 void gamecore_sub_01426918_0x1426918(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426918u); nb::gamecore_sub_01426918(e.i(4), e.i(5), e.i(6), e.i(29)); }
 void lift_d1::gamecore_sub_01426960(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426960u); nb::gamecore_sub_01426960(e.i(4), e.i(5), e.i(6), e.i(29)); }
-void gamecore_sub_01426960_0x1426960(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426960(m, c, r); }
+void gamecore_sub_01426960_0x1426960(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426960EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426960(m, c, r); })
 void lift_d1::gamecore_sub_014269A8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14269a8u); nb::gamecore_sub_014269A8(e.i(4), e.i(5), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
-void gamecore_sub_014269A8_0x14269a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014269A8(m, c, r); }
+void gamecore_sub_014269A8_0x14269a8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_014269A8EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_014269A8(m, c, r); })
 void lift_d1::gamecore_sub_014269D0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14269d0u); nb::gamecore_sub_014269D0(e.i(4)); }
-void gamecore_sub_014269D0_0x14269d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014269D0(m, c, r); }
+void gamecore_sub_014269D0_0x14269d0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_014269D0EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_014269D0(m, c, r); })
 void lift_d1::gamecore_sub_01426A08(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426a08u); nb::gamecore_sub_01426A08(e.i(4), e.i(29)); }
-void gamecore_sub_01426A08_0x1426a08(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426A08(m, c, r); }
+void gamecore_sub_01426A08_0x1426a08(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426A08EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426A08(m, c, r); })
 void lift_d1::gamecore_sub_01426A30(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426a30u); nb::gamecore_sub_01426A30(e.i(4), e.i(5)); }
-void gamecore_sub_01426A30_0x1426a30(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426A30(m, c, r); }
+void gamecore_sub_01426A30_0x1426a30(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426A30EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426A30(m, c, r); })
 void lift_d1::gamecore_sub_01426B18(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426b18u); e.sf(0, nb::gamecore_sub_01426B18(e.i(4))); }
-void gamecore_sub_01426B18_0x1426b18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426B18(m, c, r); }
+void gamecore_sub_01426B18_0x1426b18(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426B18EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426B18(m, c, r); })
 void lift_d1::gamecore_sub_01426B20(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426b20u); e.sf(0, nb::gamecore_sub_01426B20(e.i(4))); }
-void gamecore_sub_01426B20_0x1426b20(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426B20(m, c, r); }
+void gamecore_sub_01426B20_0x1426b20(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426B20EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426B20(m, c, r); })
 void lift_d1::gamecore_sub_01426B28(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426b28u); nb::gamecore_sub_01426B28(e.i(4), e.i(5)); }
-void gamecore_sub_01426B28_0x1426b28(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426B28(m, c, r); }
+void gamecore_sub_01426B28_0x1426b28(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426B28EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426B28(m, c, r); })
 void lift_d1::gamecore_sub_01426BE0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426be0u); nb::gamecore_sub_01426BE0(e.i(4), e.i(5), e.i(6), e.f(12)); }
-void gamecore_sub_01426BE0_0x1426be0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426BE0(m, c, r); }
+void gamecore_sub_01426BE0_0x1426be0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426BE0EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426BE0(m, c, r); })
 void lift_d1::gamecore_sub_01426C58(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426c58u); e.si(2, nb::gamecore_sub_01426C58(e.i(4), e.i(5), e.i(6), e.i(7), e.f(12))); }
-void gamecore_sub_01426C58_0x1426c58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426C58(m, c, r); }
+void gamecore_sub_01426C58_0x1426c58(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426C58EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426C58(m, c, r); })
 void lift_d1::gamecore_sub_01426D00(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426d00u); nb::gamecore_sub_01426D00(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29)); }
-void gamecore_sub_01426D00_0x1426d00(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426D00(m, c, r); }
+void gamecore_sub_01426D00_0x1426d00(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426D00EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426D00(m, c, r); })
 void lift_d1::gamecore_sub_01426E88(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426e88u); nb::gamecore_sub_01426E88(e.i(4), e.i(5), e.i(6)); }
-void gamecore_sub_01426E88_0x1426e88(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426E88(m, c, r); }
+void gamecore_sub_01426E88_0x1426e88(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426E88EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426E88(m, c, r); })
 void lift_d1::gamecore_sub_01426F40(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1426f40u); nb::gamecore_sub_01426F40(e.i(4), e.i(5), e.i(6), e.i(7), e.i(29)); }
-void gamecore_sub_01426F40_0x1426f40(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01426F40(m, c, r); }
+void gamecore_sub_01426F40_0x1426f40(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01426F40EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01426F40(m, c, r); })
 void lift_d1::gamecore_sub_01427028(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1427028u); nb::gamecore_sub_01427028(e.i(4), e.i(5), e.i(6), e.i(29)); }
-void gamecore_sub_01427028_0x1427028(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01427028(m, c, r); }
+void gamecore_sub_01427028_0x1427028(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01427028EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01427028(m, c, r); })
 void lift_d1::gamecore_sub_01427118(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1427118u); e.si(2, nb::gamecore_sub_01427118(e.i(4), e.i(5), e.i(29))); }
-void gamecore_sub_01427118_0x1427118(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01427118(m, c, r); }
+void gamecore_sub_01427118_0x1427118(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01427118EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01427118(m, c, r); })
 void lift_d1::gamecore_sub_01427160(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1427160u); nb::gamecore_sub_01427160(e.i(4)); }
-void gamecore_sub_01427160_0x1427160(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01427160(m, c, r); }
+void gamecore_sub_01427160_0x1427160(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01427160EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01427160(m, c, r); })
 void lift_d1::gamecore_sub_014271D0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14271d0u); e.si(2, nb::gamecore_sub_014271D0(e.i(4), e.i(10), e.i(11), e.i(29))); }
-void gamecore_sub_014271D0_0x14271d0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014271D0(m, c, r); }
+void gamecore_sub_014271D0_0x14271d0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_014271D0EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_014271D0(m, c, r); })
 void lift_d1::gamecore_sub_01427230(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1427230u); e.si(2, nb::gamecore_sub_01427230(e.i(4))); }
-void gamecore_sub_01427230_0x1427230(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01427230(m, c, r); }
+void gamecore_sub_01427230_0x1427230(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01427230EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01427230(m, c, r); })
 void lift_d1::gamecore_sub_01427270(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1427270u); nb::gamecore_sub_01427270(e.i(4), e.i(5), e.i(29)); }
-void gamecore_sub_01427270_0x1427270(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01427270(m, c, r); }
+void gamecore_sub_01427270_0x1427270(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01427270EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01427270(m, c, r); })
 void lift_d1::gamecore_sub_01427360(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1427360u); e.si(2, nb::gamecore_sub_01427360(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29))); }
-void gamecore_sub_01427360_0x1427360(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01427360(m, c, r); }
+void gamecore_sub_01427360_0x1427360(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01427360EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01427360(m, c, r); })
 void lift_d1::gamecore_sub_01427408(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1427408u); e.si(2, nb::gamecore_sub_01427408(e.i(4))); }
-void gamecore_sub_01427408_0x1427408(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01427408(m, c, r); }
+void gamecore_sub_01427408_0x1427408(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01427408EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01427408(m, c, r); })
 void lift_d1::get_best_mode_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1428520u); e.si(2, nb::get_best_mode_manager(e.i(4), e.i(5), e.i(6), e.f(0), e.i(29))); }
-void get_best_mode_manager_0x1428520(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_best_mode_manager(m, c, r); }
+void get_best_mode_manager_0x1428520(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121get_best_mode_managerEPhP12R5900ContextP10PS2Runtime", { lift_d1::get_best_mode_manager(m, c, r); })
 void gamecore_sub_01428858_0x1428858(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1428858u); nb::gamecore_sub_01428858(e.i(4), e.i(5), e.i(6), e.i(7), e.i(9), e.i(10), e.i(29)); }
 void lift_d1::gamecore_sub_01428B30(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1428b30u); nb::gamecore_sub_01428B30(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.f(12), e.f(13), e.i(29)); }
-void gamecore_sub_01428B30_0x1428b30(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01428B30(m, c, r); }
+void gamecore_sub_01428B30_0x1428b30(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01428B30EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01428B30(m, c, r); })
 void lift_d1::gamecore_sub_01428CD0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1428cd0u); nb::gamecore_sub_01428CD0(e.i(4), e.i(5), e.i(6), e.f(12), e.f(13)); }
-void gamecore_sub_01428CD0_0x1428cd0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01428CD0(m, c, r); }
+void gamecore_sub_01428CD0_0x1428cd0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01428CD0EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01428CD0(m, c, r); })
 void lift_d1::gamecore_sub_014296F8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14296f8u); nb::gamecore_sub_014296F8(e.i(4), e.i(5), e.i(6), e.f(12), e.f(13)); }
-void gamecore_sub_014296F8_0x14296f8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_014296F8(m, c, r); }
+void gamecore_sub_014296F8_0x14296f8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_014296F8EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_014296F8(m, c, r); })
 void lift_d1::gamecore_sub_01429BC0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1429bc0u); nb::gamecore_sub_01429BC0(e.i(4), e.i(5), e.i(6), e.f(12), e.f(13)); }
-void gamecore_sub_01429BC0_0x1429bc0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01429BC0(m, c, r); }
+void gamecore_sub_01429BC0_0x1429bc0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01429BC0EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01429BC0(m, c, r); })
 void lift_d1::gamecore_sub_01429FE8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1429fe8u); nb::gamecore_sub_01429FE8(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.i(29)); }
-void gamecore_sub_01429FE8_0x1429fe8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01429FE8(m, c, r); }
+void gamecore_sub_01429FE8_0x1429fe8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01429FE8EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01429FE8(m, c, r); })
 void lift_d1::gamecore_sub_0142A818(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142a818u); nb::gamecore_sub_0142A818(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.i(29)); }
-void gamecore_sub_0142A818_0x142a818(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0142A818(m, c, r); }
+void gamecore_sub_0142A818_0x142a818(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_0142A818EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_0142A818(m, c, r); })
 void lift_d1::gamecore_sub_0142B0C0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142b0c0u); nb::gamecore_sub_0142B0C0(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.f(12), e.f(13), e.i(29)); }
-void gamecore_sub_0142B0C0_0x142b0c0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0142B0C0(m, c, r); }
+void gamecore_sub_0142B0C0_0x142b0c0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_0142B0C0EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_0142B0C0(m, c, r); })
 void lift_d1::gamecore_sub_0142B968(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142b968u); nb::gamecore_sub_0142B968(e.i(4), e.i(5), e.i(6), e.f(12), e.f(13)); }
-void gamecore_sub_0142B968_0x142b968(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0142B968(m, c, r); }
+void gamecore_sub_0142B968_0x142b968(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_0142B968EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_0142B968(m, c, r); })
 void lift_d1::get_game_camera_mode_local_parameter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142bcd8u); nb::get_game_camera_mode_local_parameter(e.i(4), e.i(5), e.i(29)); }
-void get_game_camera_mode_local_parameter_0x142bcd8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_game_camera_mode_local_parameter(m, c, r); }
+void get_game_camera_mode_local_parameter_0x142bcd8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d136get_game_camera_mode_local_parameterEPhP12R5900ContextP10PS2Runtime", { lift_d1::get_game_camera_mode_local_parameter(m, c, r); })
 void lift_d1::constructor_game_camera_param_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c0b8u); nb::constructor_game_camera_param_manager(e.i(4)); }
-void constructor_game_camera_param_manager_0x142c0b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::constructor_game_camera_param_manager(m, c, r); }
+void constructor_game_camera_param_manager_0x142c0b8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d137constructor_game_camera_param_managerEPhP12R5900ContextP10PS2Runtime", { lift_d1::constructor_game_camera_param_manager(m, c, r); })
 void a6ad::get_cur_base_mode_condition_game_camera_param_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c108u); e.si(2, nb::get_cur_base_mode_condition_game_camera_param_manager(e.i(4))); }
-void get_cur_base_mode_condition_game_camera_param_manager_0x142c108(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::get_cur_base_mode_condition_game_camera_param_manager(m, c, r); }
+void get_cur_base_mode_condition_game_camera_param_manager_0x142c108(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN4a6ad53get_cur_base_mode_condition_game_camera_param_managerEPhP12R5900ContextP10PS2Runtime", { a6ad::get_cur_base_mode_condition_game_camera_param_manager(m, c, r); })
 void a6ad::get_cur_base_mode_manager_game_camera_param_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c110u); e.si(2, nb::get_cur_base_mode_manager_game_camera_param_manager(e.i(4))); }
-void get_cur_base_mode_manager_game_camera_param_manager_0x142c110(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::get_cur_base_mode_manager_game_camera_param_manager(m, c, r); }
+void get_cur_base_mode_manager_game_camera_param_manager_0x142c110(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN4a6ad51get_cur_base_mode_manager_game_camera_param_managerEPhP12R5900ContextP10PS2Runtime", { a6ad::get_cur_base_mode_manager_game_camera_param_manager(m, c, r); })
 void lift_d1::is_base_mode_manager_update_game_camera_param_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c118u); e.si(2, nb::is_base_mode_manager_update_game_camera_param_manager(e.i(4))); }
-void is_base_mode_manager_update_game_camera_param_manager_0x142c118(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::is_base_mode_manager_update_game_camera_param_manager(m, c, r); }
+void is_base_mode_manager_update_game_camera_param_manager_0x142c118(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d153is_base_mode_manager_update_game_camera_param_managerEPhP12R5900ContextP10PS2Runtime", { lift_d1::is_base_mode_manager_update_game_camera_param_manager(m, c, r); })
 void lift_d1::get_interp_game_camera_param_game_camera_param_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c120u); e.si(2, nb::get_interp_game_camera_param_game_camera_param_manager(e.i(4))); }
-void get_interp_game_camera_param_game_camera_param_manager_0x142c120(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_interp_game_camera_param_game_camera_param_manager(m, c, r); }
+void get_interp_game_camera_param_game_camera_param_manager_0x142c120(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d154get_interp_game_camera_param_game_camera_param_managerEPhP12R5900ContextP10PS2Runtime", { lift_d1::get_interp_game_camera_param_game_camera_param_manager(m, c, r); })
 void lift_d1::get_interp_time_game_camera_param_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c128u); e.sf(0, nb::get_interp_time_game_camera_param_manager(e.i(4))); }
-void get_interp_time_game_camera_param_manager_0x142c128(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_interp_time_game_camera_param_manager(m, c, r); }
+void get_interp_time_game_camera_param_manager_0x142c128(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d141get_interp_time_game_camera_param_managerEPhP12R5900ContextP10PS2Runtime", { lift_d1::get_interp_time_game_camera_param_manager(m, c, r); })
 void lift_d1::get_interp_ratio_game_camera_param_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c148u); e.sf(0, nb::get_interp_ratio_game_camera_param_manager(e.i(4), e.i(29))); }
-void get_interp_ratio_game_camera_param_manager_0x142c148(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_interp_ratio_game_camera_param_manager(m, c, r); }
+void get_interp_ratio_game_camera_param_manager_0x142c148(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d142get_interp_ratio_game_camera_param_managerEPhP12R5900ContextP10PS2Runtime", { lift_d1::get_interp_ratio_game_camera_param_manager(m, c, r); })
 void lift_d1::is_base_default_dir_attr_change_game_camera_param_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c1a0u); e.si(2, nb::is_base_default_dir_attr_change_game_camera_param_manager(e.i(4))); }
-void is_base_default_dir_attr_change_game_camera_param_manager_0x142c1a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::is_base_default_dir_attr_change_game_camera_param_manager(m, c, r); }
+void is_base_default_dir_attr_change_game_camera_param_manager_0x142c1a0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d157is_base_default_dir_attr_change_game_camera_param_managerEPhP12R5900ContextP10PS2Runtime", { lift_d1::is_base_default_dir_attr_change_game_camera_param_manager(m, c, r); })
 void lift_d1::act_camera_cutout_game_camera_param_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c248u); e.si(2, nb::act_camera_cutout_game_camera_param_manager(e.i(4), e.i(5))); }
-void act_camera_cutout_game_camera_param_manager_0x142c248(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::act_camera_cutout_game_camera_param_manager(m, c, r); }
+void act_camera_cutout_game_camera_param_manager_0x142c248(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d143act_camera_cutout_game_camera_param_managerEPhP12R5900ContextP10PS2Runtime", { lift_d1::act_camera_cutout_game_camera_param_manager(m, c, r); })
 void lift_d1::drop_camera_cutout_flag_game_camera_param_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c270u); nb::drop_camera_cutout_flag_game_camera_param_manager(e.i(4)); }
-void drop_camera_cutout_flag_game_camera_param_manager_0x142c270(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::drop_camera_cutout_flag_game_camera_param_manager(m, c, r); }
+void drop_camera_cutout_flag_game_camera_param_manager_0x142c270(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d149drop_camera_cutout_flag_game_camera_param_managerEPhP12R5900ContextP10PS2Runtime", { lift_d1::drop_camera_cutout_flag_game_camera_param_manager(m, c, r); })
 void lift_d1::constructor_game_camera_param_update_data_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c278u); nb::constructor_game_camera_param_update_data_manager(e.i(4)); }
-void constructor_game_camera_param_update_data_manager_0x142c278(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::constructor_game_camera_param_update_data_manager(m, c, r); }
+void constructor_game_camera_param_update_data_manager_0x142c278(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d149constructor_game_camera_param_update_data_managerEPhP12R5900ContextP10PS2Runtime", { lift_d1::constructor_game_camera_param_update_data_manager(m, c, r); })
 void lift_d1::reset_game_camera_param_update_data_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c288u); e.sf(0, nb::reset_game_camera_param_update_data_manager(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
-void reset_game_camera_param_update_data_manager_0x142c288(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::reset_game_camera_param_update_data_manager(m, c, r); }
+void reset_game_camera_param_update_data_manager_0x142c288(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d143reset_game_camera_param_update_data_managerEPhP12R5900ContextP10PS2Runtime", { lift_d1::reset_game_camera_param_update_data_manager(m, c, r); })
 void lift_d1::set_update_data_game_camera_param_update_data_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c330u); e.sf(0, nb::set_update_data_game_camera_param_update_data_manager(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.f(0), e.f(12), e.i(29))); }
-void set_update_data_game_camera_param_update_data_manager_0x142c330(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::set_update_data_game_camera_param_update_data_manager(m, c, r); }
+void set_update_data_game_camera_param_update_data_manager_0x142c330(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d153set_update_data_game_camera_param_update_data_managerEPhP12R5900ContextP10PS2Runtime", { lift_d1::set_update_data_game_camera_param_update_data_manager(m, c, r); })
 void lift_d1::is_already_set_game_camera_param_update_data_manager(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c398u); e.si(2, nb::is_already_set_game_camera_param_update_data_manager(e.i(4), e.i(5))); }
-void is_already_set_game_camera_param_update_data_manager_0x142c398(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::is_already_set_game_camera_param_update_data_manager(m, c, r); }
+void is_already_set_game_camera_param_update_data_manager_0x142c398(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d152is_already_set_game_camera_param_update_data_managerEPhP12R5900ContextP10PS2Runtime", { lift_d1::is_already_set_game_camera_param_update_data_manager(m, c, r); })
 void lift_d1::constructor_game_camera_mode_local_parameter(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c3b8u); nb::constructor_game_camera_mode_local_parameter(e.i(4)); }
-void constructor_game_camera_mode_local_parameter_0x142c3b8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::constructor_game_camera_mode_local_parameter(m, c, r); }
+void constructor_game_camera_mode_local_parameter_0x142c3b8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d144constructor_game_camera_mode_local_parameterEPhP12R5900ContextP10PS2Runtime", { lift_d1::constructor_game_camera_mode_local_parameter(m, c, r); })
 void lift_d1::get_mode_common_data_filter_base_dist_to_look_at(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c428u); e.sf(0, nb::get_mode_common_data_filter_base_dist_to_look_at(e.i(4))); }
-void get_mode_common_data_filter_base_dist_to_look_at_0x142c428(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::get_mode_common_data_filter_base_dist_to_look_at(m, c, r); }
+void get_mode_common_data_filter_base_dist_to_look_at_0x142c428(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d148get_mode_common_data_filter_base_dist_to_look_atEPhP12R5900ContextP10PS2Runtime", { lift_d1::get_mode_common_data_filter_base_dist_to_look_at(m, c, r); })
 void lift_d1::gamecore_sub_0142C440(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c440u); nb::gamecore_sub_0142C440(e.i(4), e.i(5), e.i(6), e.f(12), e.f(13)); }
-void gamecore_sub_0142C440_0x142c440(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0142C440(m, c, r); }
+void gamecore_sub_0142C440_0x142c440(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_0142C440EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_0142C440(m, c, r); })
 void lift_d1::gamecore_sub_0142C530(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c530u); e.si(2, nb::gamecore_sub_0142C530(e.i(4), e.i(5))); }
-void gamecore_sub_0142C530_0x142c530(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0142C530(m, c, r); }
+void gamecore_sub_0142C530_0x142c530(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_0142C530EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_0142C530(m, c, r); })
 void gamecore_sub_0142C5D0_0x142c5d0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c5d0u); nb::gamecore_sub_0142C5D0(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.f(12), e.i(29)); }
 void lift_d1::gamecore_sub_0142C7A0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c7a0u); nb::gamecore_sub_0142C7A0(e.i(4), e.i(5), e.i(6)); }
-void gamecore_sub_0142C7A0_0x142c7a0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0142C7A0(m, c, r); }
+void gamecore_sub_0142C7A0_0x142c7a0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_0142C7A0EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_0142C7A0(m, c, r); })
 void lift_d1::gamecore_sub_0142C7F0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c7f0u); nb::gamecore_sub_0142C7F0(e.i(4)); }
-void gamecore_sub_0142C7F0_0x142c7f0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0142C7F0(m, c, r); }
+void gamecore_sub_0142C7F0_0x142c7f0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_0142C7F0EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_0142C7F0(m, c, r); })
 void lift_d1::gamecore_sub_0142C870(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c870u); nb::gamecore_sub_0142C870(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
-void gamecore_sub_0142C870_0x142c870(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0142C870(m, c, r); }
+void gamecore_sub_0142C870_0x142c870(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_0142C870EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_0142C870(m, c, r); })
 void a6ad::gamecore_sub_0142C8B0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c8b0u); nb::gamecore_sub_0142C8B0(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.f(12)); }
-void gamecore_sub_0142C8B0_0x142c8b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { a6ad::gamecore_sub_0142C8B0(m, c, r); }
+void gamecore_sub_0142C8B0_0x142c8b0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN4a6ad21gamecore_sub_0142C8B0EPhP12R5900ContextP10PS2Runtime", { a6ad::gamecore_sub_0142C8B0(m, c, r); })
 void lift_d1::initISysPathObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142c928u); float r1; e.si(2, nb::initISysPathObj(e.i(4), e.i(5), e.i(6), e.i(7), r1)); e.sf(0, r1); }
-void initISysPathObj_0x142c928(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::initISysPathObj(m, c, r); }
+void initISysPathObj_0x142c928(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d115initISysPathObjEPhP12R5900ContextP10PS2Runtime", { lift_d1::initISysPathObj(m, c, r); })
 void lift_d1::createUserPathWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142ccc8u); nb::createUserPathWork(e.i(4), e.i(5), e.i(6), e.f(12), e.f(13), e.i(29)); }
-void createUserPathWork_0x142ccc8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::createUserPathWork(m, c, r); }
+void createUserPathWork_0x142ccc8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d118createUserPathWorkEPhP12R5900ContextP10PS2Runtime", { lift_d1::createUserPathWork(m, c, r); })
 void updateUserPathWork_0x142ce98(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142ce98u); e.sl(2, nb::updateUserPathWork(e.i(4), e.i(5), e.i(29))); }
 void lift_d1::chkAttainExecOffsetData(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142d6b0u); float r1; e.si(2, nb::chkAttainExecOffsetData(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.f(12), e.i(29), r1)); e.sf(0, r1); }
-void chkAttainExecOffsetData_0x142d6b0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::chkAttainExecOffsetData(m, c, r); }
+void chkAttainExecOffsetData_0x142d6b0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d123chkAttainExecOffsetDataEPhP12R5900ContextP10PS2Runtime", { lift_d1::chkAttainExecOffsetData(m, c, r); })
 void getNearPoint_0x142dca0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142dca0u); e.si(2, nb::getNearPoint(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29))); }
 void lift_d1::gamecore_sub_0142E4E8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142e4e8u); e.si(2, nb::gamecore_sub_0142E4E8(e.i(4), e.i(29))); }
-void gamecore_sub_0142E4E8_0x142e4e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0142E4E8(m, c, r); }
+void gamecore_sub_0142E4E8_0x142e4e8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_0142E4E8EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_0142E4E8(m, c, r); })
 void lift_d1::gamecore_sub_0142ED48(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142ed48u); e.si(2, nb::gamecore_sub_0142ED48(e.i(4), e.i(29))); }
-void gamecore_sub_0142ED48_0x142ed48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0142ED48(m, c, r); }
+void gamecore_sub_0142ED48_0x142ed48(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_0142ED48EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_0142ED48(m, c, r); })
 void lift_d1::gamecore_sub_0142F060(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142f060u); e.sf(0, nb::gamecore_sub_0142F060(e.i(4), e.i(5), e.f(0), e.i(29))); }
-void gamecore_sub_0142F060_0x142f060(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0142F060(m, c, r); }
+void gamecore_sub_0142F060_0x142f060(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_0142F060EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_0142F060(m, c, r); })
 void lift_d1::gamecore_sub_0142F4E8(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142f4e8u); e.si(2, nb::gamecore_sub_0142F4E8(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29))); }
-void gamecore_sub_0142F4E8_0x142f4e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0142F4E8(m, c, r); }
+void gamecore_sub_0142F4E8_0x142f4e8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_0142F4E8EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_0142F4E8(m, c, r); })
 void lift_d1::updatePathInfo(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142f9e8u); nb::updatePathInfo(e.i(6), e.i(7), e.i(8), e.i(9), e.i(10), e.i(11), e.i(29)); }
-void updatePathInfo_0x142f9e8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::updatePathInfo(m, c, r); }
+void updatePathInfo_0x142f9e8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d114updatePathInfoEPhP12R5900ContextP10PS2Runtime", { lift_d1::updatePathInfo(m, c, r); })
 void lift_d1::gamecore_sub_0142FB60(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142fb60u); nb::gamecore_sub_0142FB60(e.i(4), e.i(29)); }
-void gamecore_sub_0142FB60_0x142fb60(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_0142FB60(m, c, r); }
+void gamecore_sub_0142FB60_0x142fb60(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_0142FB60EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_0142FB60(m, c, r); })
 void lift_d1::widePathCollisionDirect(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x142fc88u); e.si(2, nb::widePathCollisionDirect(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.f(12), e.i(29))); }
-void widePathCollisionDirect_0x142fc88(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::widePathCollisionDirect(m, c, r); }
+void widePathCollisionDirect_0x142fc88(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d123widePathCollisionDirectEPhP12R5900ContextP10PS2Runtime", { lift_d1::widePathCollisionDirect(m, c, r); })
 void lift_d1::gamecore_sub_01430058(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1430058u); e.si(2, nb::gamecore_sub_01430058(e.i(4))); }
-void gamecore_sub_01430058_0x1430058(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01430058(m, c, r); }
+void gamecore_sub_01430058_0x1430058(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01430058EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01430058(m, c, r); })
 void lift_d1::gamecore_sub_01430248(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1430248u); e.sf(0, nb::gamecore_sub_01430248(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(9), e.f(0), e.f(12))); }
-void gamecore_sub_01430248_0x1430248(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01430248(m, c, r); }
+void gamecore_sub_01430248_0x1430248(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01430248EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01430248(m, c, r); })
 void lift_d1::getNearPointPosUserPathWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14303a8u); e.si(2, nb::getNearPointPosUserPathWork(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.i(29))); }
-void getNearPointPosUserPathWork_0x14303a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getNearPointPosUserPathWork(m, c, r); }
+void getNearPointPosUserPathWork_0x14303a8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d127getNearPointPosUserPathWorkEPhP12R5900ContextP10PS2Runtime", { lift_d1::getNearPointPosUserPathWork(m, c, r); })
 void lift_d1::getDeadPosAndQuaternion(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x14310a8u); float r1; e.si(2, nb::getDeadPosAndQuaternion(e.i(4), e.i(5), e.i(6), e.i(7), e.i(8), e.f(12), e.i(29), r1)); e.sf(0, r1); }
-void getDeadPosAndQuaternion_0x14310a8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getDeadPosAndQuaternion(m, c, r); }
+void getDeadPosAndQuaternion_0x14310a8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d123getDeadPosAndQuaternionEPhP12R5900ContextP10PS2Runtime", { lift_d1::getDeadPosAndQuaternion(m, c, r); })
 void lift_d1::gamecore_sub_01431460(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431460u); e.si(2, nb::gamecore_sub_01431460(e.i(4), e.i(29))); }
-void gamecore_sub_01431460_0x1431460(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01431460(m, c, r); }
+void gamecore_sub_01431460_0x1431460(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01431460EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01431460(m, c, r); })
 void lift_d1::gamecore_sub_01431738(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431738u); e.sf(0, nb::gamecore_sub_01431738(e.i(4), e.i(5), e.f(0), e.i(29))); }
-void gamecore_sub_01431738_0x1431738(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::gamecore_sub_01431738(m, c, r); }
+void gamecore_sub_01431738_0x1431738(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121gamecore_sub_01431738EPhP12R5900ContextP10PS2Runtime", { lift_d1::gamecore_sub_01431738(m, c, r); })
 void lift_d1::delISysPathObj(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431c30u); nb::delISysPathObj(); }
-void delISysPathObj_0x1431c30(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::delISysPathObj(m, c, r); }
+void delISysPathObj_0x1431c30(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d114delISysPathObjEPhP12R5900ContextP10PS2Runtime", { lift_d1::delISysPathObj(m, c, r); })
 void lift_d1::setBossPathColiGroup(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431c38u); nb::setBossPathColiGroup(e.i(4)); }
-void setBossPathColiGroup_0x1431c38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setBossPathColiGroup(m, c, r); }
+void setBossPathColiGroup_0x1431c38(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d120setBossPathColiGroupEPhP12R5900ContextP10PS2Runtime", { lift_d1::setBossPathColiGroup(m, c, r); })
 void lift_d1::setHorsePathColiGroup(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431c48u); nb::setHorsePathColiGroup(e.i(4)); }
-void setHorsePathColiGroup_0x1431c48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setHorsePathColiGroup(m, c, r); }
+void setHorsePathColiGroup_0x1431c48(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121setHorsePathColiGroupEPhP12R5900ContextP10PS2Runtime", { lift_d1::setHorsePathColiGroup(m, c, r); })
 void lift_d1::getPathColiGroup(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431c58u); e.si(2, nb::getPathColiGroup(e.i(4))); }
-void getPathColiGroup_0x1431c58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getPathColiGroup(m, c, r); }
+void getPathColiGroup_0x1431c58(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d116getPathColiGroupEPhP12R5900ContextP10PS2Runtime", { lift_d1::getPathColiGroup(m, c, r); })
 void lift_d1::getPathColiGroupByType(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431c70u); e.si(2, nb::getPathColiGroupByType(e.i(4))); }
-void getPathColiGroupByType_0x1431c70(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getPathColiGroupByType(m, c, r); }
+void getPathColiGroupByType_0x1431c70(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d122getPathColiGroupByTypeEPhP12R5900ContextP10PS2Runtime", { lift_d1::getPathColiGroupByType(m, c, r); })
 void getAimPosFromPathManager_0x1431ca0(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431ca0u); e.si(2, nb::getAimPosFromPathManager(e.i(4), e.i(5))); }
 void lift_d1::getPassageNum(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431d18u); e.si(2, nb::getPassageNum(e.i(4))); }
-void getPassageNum_0x1431d18(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getPassageNum(m, c, r); }
+void getPassageNum_0x1431d18(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d113getPassageNumEPhP12R5900ContextP10PS2Runtime", { lift_d1::getPassageNum(m, c, r); })
 void deletePassageWork_0x1431d20(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431d20u); nb::deletePassageWork(e.i(4), e.i(5)); }
 void lift_d1::setDataHeaderFromAreaIdx(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431da0u); e.si(2, nb::setDataHeaderFromAreaIdx()); }
-void setDataHeaderFromAreaIdx_0x1431da0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setDataHeaderFromAreaIdx(m, c, r); }
+void setDataHeaderFromAreaIdx_0x1431da0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d124setDataHeaderFromAreaIdxEPhP12R5900ContextP10PS2Runtime", { lift_d1::setDataHeaderFromAreaIdx(m, c, r); })
 void lift_d1::resetUserPathWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431da8u); nb::resetUserPathWork(e.i(4), e.i(5), e.i(29)); }
-void resetUserPathWork_0x1431da8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::resetUserPathWork(m, c, r); }
+void resetUserPathWork_0x1431da8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d117resetUserPathWorkEPhP12R5900ContextP10PS2Runtime", { lift_d1::resetUserPathWork(m, c, r); })
 void lift_d1::setRealColJudgeFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431ed0u); nb::setRealColJudgeFunc(e.i(4), e.i(5)); }
-void setRealColJudgeFunc_0x1431ed0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setRealColJudgeFunc(m, c, r); }
+void setRealColJudgeFunc_0x1431ed0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d119setRealColJudgeFuncEPhP12R5900ContextP10PS2Runtime", { lift_d1::setRealColJudgeFunc(m, c, r); })
 void lift_d1::getRealColJudgeFunc(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431ed8u); e.si(2, nb::getRealColJudgeFunc(e.i(4))); }
-void getRealColJudgeFunc_0x1431ed8(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::getRealColJudgeFunc(m, c, r); }
+void getRealColJudgeFunc_0x1431ed8(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d119getRealColJudgeFuncEPhP12R5900ContextP10PS2Runtime", { lift_d1::getRealColJudgeFunc(m, c, r); })
 void lift_d1::setSelfColAndNearMinDist(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431ee0u); nb::setSelfColAndNearMinDist(e.i(4), e.i(5), e.f(12)); }
-void setSelfColAndNearMinDist_0x1431ee0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setSelfColAndNearMinDist(m, c, r); }
+void setSelfColAndNearMinDist_0x1431ee0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d124setSelfColAndNearMinDistEPhP12R5900ContextP10PS2Runtime", { lift_d1::setSelfColAndNearMinDist(m, c, r); })
 void lift_d1::setLockPassageWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431ef0u); nb::setLockPassageWork(e.i(4), e.i(5)); }
-void setLockPassageWork_0x1431ef0(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setLockPassageWork(m, c, r); }
+void setLockPassageWork_0x1431ef0(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d118setLockPassageWorkEPhP12R5900ContextP10PS2Runtime", { lift_d1::setLockPassageWork(m, c, r); })
 void lift_d1::setStabilizeYPathWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431f38u); nb::setStabilizeYPathWork(e.i(4), e.i(5)); }
-void setStabilizeYPathWork_0x1431f38(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setStabilizeYPathWork(m, c, r); }
+void setStabilizeYPathWork_0x1431f38(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121setStabilizeYPathWorkEPhP12R5900ContextP10PS2Runtime", { lift_d1::setStabilizeYPathWork(m, c, r); })
 void lift_d1::setAngleStabilizeYPathWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431f40u); nb::setAngleStabilizeYPathWork(e.i(4), e.i(5)); }
-void setAngleStabilizeYPathWork_0x1431f40(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setAngleStabilizeYPathWork(m, c, r); }
+void setAngleStabilizeYPathWork_0x1431f40(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d126setAngleStabilizeYPathWorkEPhP12R5900ContextP10PS2Runtime", { lift_d1::setAngleStabilizeYPathWork(m, c, r); })
 void lift_d1::setRayByRealColPathWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431f48u); nb::setRayByRealColPathWork(e.i(4), e.i(5)); }
-void setRayByRealColPathWork_0x1431f48(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setRayByRealColPathWork(m, c, r); }
+void setRayByRealColPathWork_0x1431f48(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d123setRayByRealColPathWorkEPhP12R5900ContextP10PS2Runtime", { lift_d1::setRayByRealColPathWork(m, c, r); })
 void lift_d1::setPassageWideRayPathWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431f50u); nb::setPassageWideRayPathWork(e.i(4), e.i(5)); }
-void setPassageWideRayPathWork_0x1431f50(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setPassageWideRayPathWork(m, c, r); }
+void setPassageWideRayPathWork_0x1431f50(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d125setPassageWideRayPathWorkEPhP12R5900ContextP10PS2Runtime", { lift_d1::setPassageWideRayPathWork(m, c, r); })
 void lift_d1::setExecRayChkPathWork(uint8_t *, R5900Context *c, PS2Runtime *) { Entry e(c, 0x1431f58u); nb::setExecRayChkPathWork(e.i(4), e.i(5)); }
-void setExecRayChkPathWork_0x1431f58(uint8_t *m, R5900Context *c, PS2Runtime *r) { lift_d1::setExecRayChkPathWork(m, c, r); }
+void setExecRayChkPathWork_0x1431f58(uint8_t *m, R5900Context *c, PS2Runtime *r) NB_SAME("_ZN7lift_d121setExecRayChkPathWorkEPhP12R5900ContextP10PS2Runtime", { lift_d1::setExecRayChkPathWork(m, c, r); })
 #endif

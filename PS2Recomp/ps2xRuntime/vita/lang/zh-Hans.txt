@@ -360,8 +360,8 @@ pause.83.225 = 右
 pause.117.225 = 左
 pause.144.225 = 模拟
 pause.187.225 = 摇杆
-pause.0.240 = 放大/
-pause.91.240 = 缩小
+pause.0.240 = 放大/缩小
+pause.91.240 = -
 pause.116.240 = 地图
 pause.147.240 = 移动
 
@@ -723,3 +723,21 @@ page: Later = 稍后
 page: Some options apply when the game restarts = 部分选项在游戏重启后生效
 page: Restart the game to apply = 重启游戏以应用
 # ---- end of the options pages, round M3 ----
+
+# ---- Round L2: the language packs' download prompts (page: @dl:<English> = <text>; docs/l2.md). Shown while this
+# language's pack is not installed: they ship in the VPK as lang/offer/<code>.bin. Keep them short (one line). ----
+page: @dl:A translation in your language is available. = 有适用于您的语言的翻译。
+page: @dl:X: download = {x} 下载
+page: @dl:O: not now = {cir} 以后再说
+page: @dl:Downloading = 正在下载
+page: @dl:Installed = 已安装
+page: @dl:The download failed. = 下载失败。
+page: @dl:No Wi-Fi or no internet. = 没有 Wi-Fi 或无法连接互联网。
+page: @dl:No pack for it in this release. = 此版本没有该语言包。
+page: @dl:Or copy it by hand: = 或手动复制：
+page: @dl:X: continue = {x} 继续
+page: @dl:Not installed. X: download = 未安装。{x} 下载
+page: @dl:Not installed. = 未安装。
+page: @dl:Out of date or damaged. X: download = 已过期或已损坏。{x} 下载
+page: @dl:Out of date or damaged. = 已过期或已损坏。
+# ---- end of the download prompts, round L2 ----

@@ -47,6 +47,23 @@ int VitaUpdate_KnownNewer(char *out, int outSize);
 /* What updater.bin reported after an install, once at start: 1 success, -1 failure (error / detail), 0 none. */
 int VitaUpdate_TakeInstallResult(char *version, int versionSize, char *error, int errorSize, char *detail, int detailSize);
 
+/* Round L2 (docs/l2.md): a language pack, the asset lang-<code>.bin of THIS version's release (releases/tags/v<version>),
+ * downloaded to ux0:data/celosia/lang/<code>.bin with its size and SHA-256 checked (as the .vpk). On the same thread as the
+ * update check: queued behind one that runs. Its own state, apart from the update's. 0: refused (one runs, a bad code). */
+typedef enum {
+    VL_IDLE,
+    VL_RUNNING, /* asked for, queued or downloading */
+    VL_DONE,    /* the pack is in place */
+    VL_ERROR    /* VitaUpdate_LangError() says what went wrong */
+} vitaLangState_t;
+int VitaUpdate_LangDownload(const char *code);
+vitaLangState_t VitaUpdate_LangState(void);
+void VitaUpdate_LangProgress(long long *done, long long *total);
+const char *VitaUpdate_LangError(void);
+/* Why it failed: 1 no network (no Wi-Fi, no internet, GitHub unreachable), 2 the release has no such pack, 0 other. */
+int VitaUpdate_LangErrorKind(void);
+const char *VitaUpdate_ThisVersion(void);
+
 #ifdef __cplusplus
 }
 #endif

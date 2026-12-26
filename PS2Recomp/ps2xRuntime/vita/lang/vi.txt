@@ -355,15 +355,15 @@ pause.0.134 = Áo Choàng Đánh Lừa
 pause.128.134 = Mũi Tên Lóe Sáng
 pause.0.149 = Kiếm Nữ Vương
 pause.0.225 = Xác nhận
-pause.51.225 = Quay lại
+pause.51.225 = Về
 pause.83.225 = Phải
 pause.117.225 = Trái
-pause.144.225 = Analog
-pause.187.225 = Cần
-pause.0.240 = Phóng to / Thu
-pause.91.240 = nhỏ
-pause.116.240 = BẢN ĐỒ
-pause.147.240 = Dời
+pause.144.225 = -
+pause.187.225 = -
+pause.0.240 = Phóng to/thu nhỏ
+pause.91.240 = -
+pause.116.240 = Dời
+pause.147.240 = bản đồ
 
 # ---- Options (option_font2_e) ----
 option.0.0 = Màn hình
@@ -720,3 +720,21 @@ page: Later = Để sau
 page: Some options apply when the game restarts = Một số tùy chọn áp dụng khi khởi động lại trò chơi
 page: Restart the game to apply = Khởi động lại trò chơi để áp dụng
 # ---- end of the options pages, round M3 ----
+
+# ---- Round L2: the language packs' download prompts (page: @dl:<English> = <text>; docs/l2.md). Shown while this
+# language's pack is not installed: they ship in the VPK as lang/offer/<code>.bin. Keep them short (one line). ----
+page: @dl:A translation in your language is available. = Đã có bản dịch bằng ngôn ngữ của bạn.
+page: @dl:X: download = {x} Tải về
+page: @dl:O: not now = {cir} Để sau
+page: @dl:Downloading = Đang tải về
+page: @dl:Installed = Đã cài đặt
+page: @dl:The download failed. = Tải về thất bại.
+page: @dl:No Wi-Fi or no internet. = Không có Wi-Fi hoặc Internet.
+page: @dl:No pack for it in this release. = Bản phát hành này không có gói cho nó.
+page: @dl:Or copy it by hand: = Hoặc tự sao chép:
+page: @dl:X: continue = {x} Tiếp tục
+page: @dl:Not installed. X: download = Chưa cài đặt. {x} Tải về
+page: @dl:Not installed. = Chưa cài đặt.
+page: @dl:Out of date or damaged. X: download = Đã cũ hoặc bị hỏng. {x} Tải về
+page: @dl:Out of date or damaged. = Đã cũ hoặc bị hỏng.
+# ---- end of the download prompts, round L2 ----

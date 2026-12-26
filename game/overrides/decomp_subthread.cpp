@@ -807,6 +807,12 @@ namespace decomp_subthread
         SET_GPR_U32(ctx, 31, kEnd);
         throw host::Jump{resume};
     }
+
+    // Round U3 (docs/u3.md): the running sub-thread's first function (its record's entry), 0 when none runs: which script draws.
+    uint32_t runningEntry(const uint8_t *rdram)
+    {
+        return host::g_running && rdram ? in<const Record>(const_cast<uint8_t *>(rdram), host::g_record).entry : 0u;
+    }
 }
 
 SOTC_DECOMP_SWITCH_FUNCTION(0x001C9A40u, isysWakeupSubThread, decomp_subthread::wake);

@@ -3,6 +3,11 @@
 Rounds VB2, M1, L1, M2, M3, U2 and U1, each verified alone, checked together on one package. Branch rc-0.4.0 from main
 f7e8265f. Nothing is published, tagged or pushed from here.
 
+> **rc2 is superseded.** Round L2 (docs/l2.md) changed what 0.4.0 ships: the VPK carries English only and the 16 other
+> languages are separate release assets. 0.4.0 will also include rounds X1 and C1, so the package to publish is a later merged
+> build, not rc2 and not L2's own build. The rc2 record below is kept as it was measured; "Round L2's package" further down
+> says what changes.
+
 ## Commits
 
 | commit | what |
@@ -11,7 +16,37 @@ f7e8265f. Nothing is published, tagged or pushed from here.
 | fb318d0d | whatsnew.txt cut to one screen and Latin-1 only (see "Found and fixed"); kit tools/rc040kit |
 | (this) | docs/release_0.4.0.md; release_next.md's update path from 0.3 |
 
-## The package
+## The published package: f3 (2026-12-26)
+
+Branch rel-0.4.0: rc-0.4.0 + rounds L2, X1 (the shader seed packed, off), C1 batch 1, U3 (HUD at 16:9, the life bar) and the build
+queue's lock (46ee2860). Built by tools/f040kit/bf.sh from f92276aa (version line "0.4.0 (dev f92276aa)"); the commits after it
+are docs and test scripts only.
+
+| file | md5 | bytes |
+|---|---|---|
+| celosia.vpk (f3.vpk) | 805c08b6d37b1791745de9f98c76bf51 | 15 318 137 |
+| f3.elf | | 35 200 604 |
+
+sha256 12a054fa9aafa1dabf7d26c35275a2f6928bd0780aa3884361b8a641b84c687f. Gates: 0 errors, 0 overlaps, 0 sp-based aligned NEON
+accesses, room 0x1e000. The 16 packs equal f2's byte for byte. Vita3K 240 MHz, 3 cores; every f3 run: 0 Unhandled.
+
+| check | result |
+|---|---|
+| languages (fresh, mig, offer + download, switching, damaged files, the pause map in all 17) | good; cut / wrong-sha / bad-file runs were on f2 (same code there) and L2's t7 |
+| Valus from start to end; the same with the save written over a file, then Load Game from that card | good, both |
+| HUD at 16:9 and with grown life (Avion's arena), the 7 Options pages, the pause map | good |
+| 15 min with sound on, 11 cycles; the first start's notes (English) | good, 0 Unhandled |
+| R1 grab with a run into the vines (grab5.sh, 3 runs) | held in 2 runs, 6 holds, four of them 195-220 frames of a 200-frame R1; the third run never reached the vines. hang2.sh's "attached for 30 frames" is the landing of a jump on the spot, the same in 0.3.0 |
+| rides (ride.sh, ride3.sh) | see below |
+
+**Open: the world lost once.** ride_f3: the horse was held at x = -150 (variation 2, the known effect of the test's teleport,
+docs/decomp_ld1.md), LD1's rule asked for variation 0 at frame 3318, and at 3319 the camera's place was not finite
+(-4.6e37): no ground, no Agro, no Wander, white, for the rest of the run. Cause not found. Counts of the same change: f3 rides 4
+more times good (11 rides), f3 on foot 22 of 22 good (edge.sh), 0.3.0 rides 6 of 6 good (11 rides). So 1 in 27 on f3, 0 in 6 on 0.3.0:
+too few to say it is new. stage_manager.cpp is unchanged since v0.3.0. A player gets this change by leaving the shrine, not by the hold. The pool refusals (4976 bytes)
+are in good runs too. Next: force the change while riding, many times, and watch 0x1465990's writers.
+
+## The rc2 package (superseded)
 
 Built the way 0.3.0 was (REL3 / MG12: the kit's build.sh, release defaults, no env file): `tools/rc040kit/mkkit.sh` makes
 build/agent-scratch/rc040-kit from u2-kit's scripts; `buildA.sh rc2` = sync of the worktree, patchup (updater on oldlibs), the
@@ -92,8 +127,26 @@ config.yml sys-lang 17, then notes.sh with NSFX=pt (a kit-only edit of notes.sh'
 
 ## Release body (paste as is)
 
-Title: `Shadow of the Colossus for PS Vita 0.4.0 (test build)`, tag `v0.4.0`, asset `celosia.vpk` (= rc2.vpk). The updater of
-0.3.0 reads releases/latest's tag and its `celosia.vpk`.
+## Round L2's package and the release's assets
+
+This round's build is `t7` (build/agent-scratch/l2-kit, from b7e544ed; version line "0.4.0 (dev b7e544ed)"): its md5 / size
+and gates are in docs/l2.md section 5. It is **not** the package to publish (X1 and C1 come first); the merged build that is
+published is built the same way (PS2X_L2_SPLIT ON, the default) and its own files go up, never t7's.
+
+The release **v0.4.0** must carry, all from that one build's directory (the game asks for `releases/tags/v<its version>` and
+checks each pack's size and sha256 there, so the packs must be on that release, made by that build):
+
+| asset | from the build | what |
+|---|---|---|
+| `celosia.vpk` | `ps2xRuntime/ps2EntryRunner.vpk` | the app, English only (lang/en.bin + lang/offer/*.bin) |
+| `lang-pt-BR.bin`, `lang-es.bin`, `lang-fr.bin`, `lang-de.bin`, `lang-it.bin`, `lang-ru.bin`, `lang-tr.bin`, `lang-id.bin`, `lang-vi.bin`, `lang-zh-Hans.bin`, `lang-ja.bin`, `lang-ko.bin`, `lang-hi.bin`, `lang-bn.bin`, `lang-ar.bin`, `lang-ur.bin` | `ps2xRuntime/lang-assets/` | the 16 language packs (1.1-1.5 MB each) |
+| `lang-md5.txt` | `ps2xRuntime/lang-assets/` | their MD5s, for players who copy a pack by hand |
+
+18 assets. Upload the packs with their names unchanged. Before publishing, compare each pack's sha256 with GitHub's digest
+on the draft (the game refuses a pack whose digest differs).
+
+Title: `Shadow of the Colossus for PS Vita 0.4.0 (test build)`, tag `v0.4.0`, assets as above (`celosia.vpk` = the merged
+build's VPK, rc2 superseded). The updater of 0.3.0 reads releases/latest's tag and its `celosia.vpk`.
 
 ````markdown
 **New to Celosia? Read the [install guide](https://github.com/HenryKun55/celosia#playing-on-a-ps-vita-install-guide)**:
@@ -111,22 +164,39 @@ From 0.4 on, updates are in **Options > Game > Update**.
   Italiano, Русский, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文(简体), 日本語, 한국어, हिन्दी, বাংলা, العربية and اردو. The game
   starts in your Vita's system language (English when there is no translation for it); change it any time in
   Options > Game > Language, live. If 0.3 showed you Portuguese, the game now follows your Vita's language.
+  The app (15 MB) carries English; every other language is a 1-1.5 MB pack on this page (`lang-<code>.bin`), which the game
+  downloads itself: it offers your Vita's language at the first start, and Options > Game > Language downloads any other
+  (Wi-Fi needed). No Wi-Fi? See "Adding a language by hand" below.
 - **Widescreen fixed.** *Screen Aspect Ratio 16:9* now fills the Vita's screen with the game's own wider view (more to the
   sides, nothing stretched, the HUD and menus keep their shape), and it is the default. Choose 4:3 in Options > Display for the
   original picture. (In 0.3 the 16:9 picture was shown squeezed into 4:3, and with Progressive Scan on it was the 4:3 view
-  again.)
+  again.) In 16:9 the life bar, grip and weapon sit at the right edge and the colossus' bar at the left one.
 - **Left stick fixed.** Pushing the left stick all the way now always makes Wander run. Many Vitas' sticks stop a little short
   of the full range the game wants, so he walked. The old behaviour is Options > Controls > Left stick > Range > Classic.
 - **New controls options.** Remap every action (Control mapping, with a drawing of the Vita), a Southpaw layout, gyro aim,
   the rear touchpad and the front screen's corners as buttons, dead zones / outer zones / response curves for each stick,
   camera sensitivity, field of view, subtitles on or off with an optional dark band.
 - **Fixed:** scenery that flashed or went missing for a frame while riding (ground and water streaming in late), and Hydrus'
-  electric sparks showing through the lake's walls.
+  electric sparks showing through the lake's walls. The life bar no longer breaks into pieces when your maximum life has
+  grown. A rare memory error, which could crash the game, when new scenery arrived from the disc in the middle of a frame.
+
+### Adding a language by hand
+
+Download `lang-<code>.bin` from the assets below (`lang-md5.txt` has their MD5s): `pt-BR` Português (Brasil), `es`
+Español, `fr` Français, `de` Deutsch, `it` Italiano, `ru` Русский, `tr` Türkçe, `id` Bahasa Indonesia, `vi` Tiếng Việt,
+`zh-Hans` 中文(简体), `ja` 日本語, `ko` 한국어, `hi` हिन्दी, `bn` বাংলা, `ar` العربية, `ur` اردو. Copy it with VitaShell (FTP: press
+SELECT in VitaShell and open the address it shows on your PC; or USB) to `ux0:data/celosia/lang/` (make the `lang` folder if
+it is not there), named `<code>.bin` (`pt-BR.bin`) or as downloaded. Start the game and pick it in Options > Game > Language.
+A pack belongs to this version (0.4.0): after an update, get that version's packs.
 
 ### Known issues
 
 - The frame rate is not locked at 30 yet and drops in heavy scenes.
+- This version was tested in the Vita3K emulator, not yet on a real Vita: please report anything odd.
 - The game's own tutorial pictures still show the default buttons after a remap.
+- Seen once in our tests, about 40 test rides and scenery changes: while riding, right after a test tool had moved the player across the map, the
+  ground, Agro and Wander disappeared and the screen stayed white. We could not make it happen again. If it happens to you, please
+  send `flight.txt` and `err.txt`, and load your last save.
 
 ### Reporting bugs
 
