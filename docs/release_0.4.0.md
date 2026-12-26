@@ -3,6 +3,11 @@
 Rounds VB2, M1, L1, M2, M3, U2 and U1, each verified alone, checked together on one package. Branch rc-0.4.0 from main
 f7e8265f. Nothing is published, tagged or pushed from here.
 
+> **rc2 is superseded.** Round L2 (docs/l2.md) changed what 0.4.0 ships: the VPK carries English only and the 16 other
+> languages are separate release assets. 0.4.0 will also include rounds X1 and C1, so the package to publish is a later merged
+> build, not rc2 and not L2's own build. The rc2 record below is kept as it was measured; "Round L2's package" further down
+> says what changes.
+
 ## Commits
 
 | commit | what |
@@ -92,8 +97,26 @@ config.yml sys-lang 17, then notes.sh with NSFX=pt (a kit-only edit of notes.sh'
 
 ## Release body (paste as is)
 
-Title: `Shadow of the Colossus for PS Vita 0.4.0 (test build)`, tag `v0.4.0`, asset `celosia.vpk` (= rc2.vpk). The updater of
-0.3.0 reads releases/latest's tag and its `celosia.vpk`.
+## Round L2's package and the release's assets
+
+This round's build is `t3` (build/agent-scratch/l2-kit, from bb5b0c9d; version line "0.4.0 (dev bb5b0c9d)"): its md5 / size
+and gates are in docs/l2.md section 5. It is **not** the package to publish (X1 and C1 come first); the merged build that is
+published is built the same way (PS2X_L2_SPLIT ON, the default) and its own files go up, never t3's.
+
+The release **v0.4.0** must carry, all from that one build's directory (the game asks for `releases/tags/v<its version>` and
+checks each pack's size and sha256 there, so the packs must be on that release, made by that build):
+
+| asset | from the build | what |
+|---|---|---|
+| `celosia.vpk` | `ps2xRuntime/ps2EntryRunner.vpk` | the app, English only (lang/en.bin + lang/offer/*.bin) |
+| `lang-pt-BR.bin`, `lang-es.bin`, `lang-fr.bin`, `lang-de.bin`, `lang-it.bin`, `lang-ru.bin`, `lang-tr.bin`, `lang-id.bin`, `lang-vi.bin`, `lang-zh-Hans.bin`, `lang-ja.bin`, `lang-ko.bin`, `lang-hi.bin`, `lang-bn.bin`, `lang-ar.bin`, `lang-ur.bin` | `ps2xRuntime/lang-assets/` | the 16 language packs (1.1-1.5 MB each) |
+| `lang-md5.txt` | `ps2xRuntime/lang-assets/` | their MD5s, for players who copy a pack by hand |
+
+18 assets. Upload the packs with their names unchanged. Before publishing, compare each pack's sha256 with GitHub's digest
+on the draft (the game refuses a pack whose digest differs).
+
+Title: `Shadow of the Colossus for PS Vita 0.4.0 (test build)`, tag `v0.4.0`, assets as above (`celosia.vpk` = the merged
+build's VPK, rc2 superseded). The updater of 0.3.0 reads releases/latest's tag and its `celosia.vpk`.
 
 ````markdown
 **New to Celosia? Read the [install guide](https://github.com/HenryKun55/celosia#playing-on-a-ps-vita-install-guide)**:
