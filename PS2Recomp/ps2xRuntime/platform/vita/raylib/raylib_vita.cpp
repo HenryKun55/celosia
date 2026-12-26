@@ -670,77 +670,23 @@ static void shaderCacheRoot()
     std::snprintf(g_shaderCacheRoot, sizeof(g_shaderCacheRoot), "ux0:data/shader_cache/%s%s", titleId, fastShaders ? "" : "_precise");
     vglSetShaderCachePath(g_shaderCacheRoot);
 }
-static void seedShaderCache()
+extern "C" void ps2x_vita_x1_seed(int on); // ps2_vita_x1.cpp
+// Round X1 (docs/x1.md): the package's compiled shaders (PS2X_VITA_SHADER_SEED) used, or not. Off unless SOTC_X1_SEED=1 or a
+// package built with PS2X_VITA_SHADER_SEED_ON: they come from the real compiler module run in Vita3K, and this set has not been drawn
+// on a console yet. They are the fast ones only (not with SOTC_SHADER_FAST=0). Before X1 they were copied into ux0's cache, where a
+// wrong one would have stayed.
+static void chooseShaderSeed()
 {
-    char root[160];
-    std::snprintf(root, sizeof(root), "%s/v2", g_shaderCacheRoot);
-    unsigned copied = 0, kept = 0;
-    std::vector<char> buffer;
-    for (const char *kind : {"v", "f"})
-    {
-        char from[160];
-        std::snprintf(from, sizeof(from), "app0:shader_cache/%s", kind);
-        const SceUID dirs = sceIoDopen(from);
-        if (dirs < 0)
-            continue;
-        SceIoDirent sub{};
-        while (sceIoDread(dirs, &sub) > 0)
-        {
-            if (sub.d_name[0] == '.')
-                continue;
-            char subFrom[256];
-            std::snprintf(subFrom, sizeof(subFrom), "%s/%s", from, sub.d_name);
-            const SceUID files = sceIoDopen(subFrom);
-            if (files < 0)
-                continue;
-            SceIoDirent file{};
-            while (sceIoDread(files, &file) > 0)
-            {
-                if (file.d_name[0] == '.')
-                    continue;
-                char src[320], dst[320];
-                std::snprintf(src, sizeof(src), "%s/%s", subFrom, file.d_name);
-                std::snprintf(dst, sizeof(dst), "%s/%s/%s/%s", root, kind, sub.d_name, file.d_name);
-                SceIoStat st{};
-                if (sceIoGetstat(dst, &st) >= 0)
-                {
-                    ++kept;
-                    continue;
-                }
-                const SceUID in = sceIoOpen(src, SCE_O_RDONLY, 0);
-                if (in < 0)
-                    continue;
-                const SceOff size = sceIoLseek(in, 0, SCE_SEEK_END);
-                sceIoLseek(in, 0, SCE_SEEK_SET);
-                buffer.resize(static_cast<size_t>(size > 0 ? size : 0));
-                const int got = size > 0 ? sceIoRead(in, buffer.data(), static_cast<SceSize>(size)) : 0;
-                sceIoClose(in);
-                if (got != size)
-                    continue;
-                // Written under another name and renamed: a boot cut short
-                // leaves no half file for vitaGL to load.
-                // The subfolder (vitaGL no longer makes all 512 at start).
-                char dir[320];
-                std::snprintf(dir, sizeof(dir), "%s/%s/%s", root, kind, sub.d_name);
-                sceIoMkdir(dir, 0777);
-                char part[330];
-                std::snprintf(part, sizeof(part), "%s.part", dst);
-                const SceUID out = sceIoOpen(part, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0777);
-                if (out < 0)
-                    continue;
-                const int put = sceIoWrite(out, buffer.data(), static_cast<SceSize>(size));
-                sceIoClose(out);
-                if (put == size && sceIoRename(part, dst) >= 0)
-                    ++copied;
-                else
-                    sceIoRemove(part);
-            }
-            sceIoDclose(files);
-        }
-        sceIoDclose(dirs);
-    }
-    if (copied || kept)
-        std::fprintf(stderr, "[vita] shader cache seed: %u copied, %u already there\n", copied, kept);
+#if defined(SOTC_X1_SEED_ON)
+    bool on = true;
+#else
+    bool on = false;
+#endif
+    if (const char *e = std::getenv("SOTC_X1_SEED"))
+        on = std::atoi(e) != 0;
+    if (std::getenv("SOTC_SHADER_FAST") && std::atoi(std::getenv("SOTC_SHADER_FAST")) == 0)
+        on = false;
+    ps2x_vita_x1_seed(on ? 1 : 0);
 }
 
 namespace
@@ -1031,6 +977,22 @@ void InitWindow(int, int, const char *)
         vglSetParamBufferSize(static_cast<uint32_t>(paramKb) * 1024u);
         std::fprintf(stderr, "[vita] GXM parameter buffer %d KB (SOTC_VGL_PARAM_KB=%s)\n", paramKb, e);
     }
+    // Round X1 (docs/x1.md; unset: vitaGL's sizes): GXM's ring buffers, SOTC_VGL_RINGS_KB=<vdm>,<vertex>,<fragment> in KB
+    // (128,2048,512 in vitaGL; GT4's port has 512,4096,2048). A full ring makes sceGxmDraw wait for the GPU (the measuring
+    // build's [x1b]); the pixels are the same either way.
+    if (const char *e = std::getenv("SOTC_VGL_RINGS_KB"))
+    {
+        int vdm = 0, vertex = 0, fragment = 0;
+        if (std::sscanf(e, "%d,%d,%d", &vdm, &vertex, &fragment) == 3 && vdm >= 128 && vertex >= 512 && fragment >= 512 && vdm <= 4096 && vertex <= 8192 && fragment <= 8192)
+        {
+            vglSetVDMBufferSize(static_cast<uint32_t>(vdm) * 1024u);
+            vglSetVertexBufferSize(static_cast<uint32_t>(vertex) * 1024u);
+            vglSetFragmentBufferSize(static_cast<uint32_t>(fragment) * 1024u);
+            std::fprintf(stderr, "[vita] GXM rings: VDM %d, vertex %d, fragment %d KB (SOTC_VGL_RINGS_KB)\n", vdm, vertex, fragment);
+        }
+        else
+            std::fprintf(stderr, "[vita] SOTC_VGL_RINGS_KB=%s not taken (three sizes in KB: 128-4096, 512-8192, 512-8192)\n", e);
+    }
     // Round 65c: vitaGL's uniform circular pool (every draw's vertex and
     // fragment uniforms; 2 MB in vitaGL) wraps without waiting for the GPU.
     // Measured ([gl:unif]): 455-705 KB a frame in the 3D (a skinned draw's
@@ -1097,7 +1059,7 @@ void InitWindow(int, int, const char *)
     vglSetDisplayCallback(pace110::show); // round 110: the pacing
     std::fprintf(stderr, "[pace110] per-picture display timing %s (SOTC_PACE110)\n", pace110::setting() ? "on" : "off");
     if (!std::getenv("SOTC_SHADER_FAST") || std::atoi(std::getenv("SOTC_SHADER_FAST")) != 0)
-        seedShaderCache(); // vitaGL made the cache's folders (the seed holds the fast binaries)
+        chooseShaderSeed();
     bootMark("window: shader cache seeded");
     g_glReady = true;
     glViewport(0, 0, width, height);
@@ -1876,7 +1838,9 @@ void PlayAudioStream(AudioStream)
 // Round PF3: every glDrawArrays of the program (-Wl,--wrap=glDrawArrays) passes here. SOTC_PF3_FFPLOG=1: the draws made with no
 // program bound (vitaGL's fixed-function path, which copies the client arrays) counted by their caller, printed every 2 000.
 extern "C" void __real_glDrawArrays(GLenum mode, GLint first, GLsizei count);
-#if defined(SOTC_RENDER1_DIAG)
+#if defined(SOTC_X1_DIAG)
+extern "C" void x1diag_draw_arrays(void (*real)(GLenum, GLint, GLsizei), GLenum mode, GLint first, GLsizei count); // (round X1)
+#elif defined(SOTC_RENDER1_DIAG)
 extern "C" void r1diag_draw(void);
 #endif
 extern "C" void __wrap_glDrawArrays(GLenum mode, GLint first, GLsizei count)
@@ -1914,7 +1878,10 @@ extern "C" void __wrap_glDrawArrays(GLenum mode, GLint first, GLsizei count)
             }
         }
     }
-#if defined(SOTC_RENDER1_DIAG)
+#if defined(SOTC_X1_DIAG)
+    x1diag_draw_arrays(__real_glDrawArrays, mode, first, count);
+    return;
+#elif defined(SOTC_RENDER1_DIAG)
     r1diag_draw(); // round RENDER1's measuring build: the draw counted in the render thread's segment
 #endif
     __real_glDrawArrays(mode, first, count);

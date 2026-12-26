@@ -54,6 +54,8 @@ extern "C" SceGxmNotification query_fence;          // vitaGL's (buffers.c): eve
 extern "C" SceGxmContext *gxm_context;              // vitaGL's (gxm.c): round 87 (glVol87) disables the volumes' fragment program
 extern "C" volatile unsigned long long ps2x_vita_swap_us; // raylib_vita.cpp (round 86): time in vglSwapBuffers, summed
 extern "C" void ps2x_vita_render_wait(int on);                  // raylib_vita.cpp (round 132)
+extern "C" void ps2x_vita_x1_renderer_up(void);                  // ps2_vita_x1.cpp (round X1)
+extern "C" SceGxmShaderPatcher *gxm_shader_patcher;              // vitaGL's (gxm.c): round X1's warm-up reads its memory use
 extern "C" void ps2x_vita_pace_tag(uint32_t seq);        // raylib_vita.cpp (round 110): the next swap's frame release
 #endif
 
@@ -3803,6 +3805,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             probeEmulator();
             if (native_renderer::tuning().warmShaders)
                 warmShaders();
+            ps2x_vita_x1_renderer_up();
 #endif
             return true;
         }
@@ -3864,7 +3867,14 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             };
             uint32_t draws = 0;
             uint32_t programs = 0;
-            for (int which = 0; which < 55; ++which) // (41-54: round 98's untextured and plain SOFT ones, mains[25..38])
+            // Round X1 (docs/x1.md; SOTC_X1_WARM=0: only the programs warmed before it): the programs added since round 98 too,
+            // mains[39..72] (GP1 / GP2's particles, GX1's alpha test ones, GX2's guard ones), and the quad modes 13, 14, 28 and 29:
+            // each was patched at its first draw in play. Left out once the shader patcher's 1 MB of fragment code has under a
+            // quarter free (a full patcher could not make the ones play needs).
+            static const bool x1Warm = !ps2_diag::env("SOTC_X1_WARM") || std::atoi(ps2_diag::env("SOTC_X1_WARM")) != 0;
+            const auto x1Room = [] { return sceGxmShaderPatcherGetFragmentUsseMemAllocated(gxm_shader_patcher) < 768u * 1024u; };
+            const int warmEnd = x1Warm ? 41 + kMainSlots - kUntexSlot : 55;
+            for (int which = 0; which < warmEnd; ++which) // (41-54: round 98's untextured and plain SOFT ones, mains[25..38]; from 55 round X1's)
             {
                 // main, skin, the 12 quad programs, the 8 lean ones, the shadow volumes' (round 45),
                 // the GS bloom chain's 15-18 (round 65b), the 8 NOLOD lean ones (round 73), the 2 SOFT ones (round 75)
@@ -3876,11 +3886,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                                                                                                     : (which < 35 ? mains[kPlainSlot + which - 27].program
                                                                                                                   : (which < 37 ? mains[kSoftSlot + which - 35].program
                                                                                                                                 : (which < 41 ? mains[kNoScreenSlot + which - 37].program : mains[kUntexSlot + which - 41].program)))))));
-                if (!p)
+                if (!p || (which >= 55 && !x1Room()))
                     continue;
                 ++programs;
                 glUseProgram(p);
-                const bool skinned = which == 1 || (which >= 18 && which < 22) || (which >= 31 && which < 35) || which == 36 || which == 38 || which == 40 || (which >= 45 && which < 49) || which == 50 || which == 52 || which == 54, quadMode = (which >= 2 && which < 14) || (which >= 23 && which < 27);
+                const int atSlot = which - 41 + kUntexSlot - kAtSlot; // (round X1: GX1's, at 4 x skinned)
+                const bool skinned = (atSlot >= 0 && atSlot < kGuardSlot - kAtSlot && (atSlot & 4)) || which == 1 || (which >= 18 && which < 22) || (which >= 31 && which < 35) || which == 36 || which == 38 || which == 40 || (which >= 45 && which < 49) || which == 50 || which == 52 || which == 54, quadMode = (which >= 2 && which < 14) || (which >= 23 && which < 27);
                 const GLsizei stride = skinned ? sizeof(native_renderer::SkinVertex) : sizeof(native_renderer::Vertex);
                 for (GLuint i = 0; i < 6; ++i)
                 {
@@ -3925,6 +3936,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 std::vector<GLuint> extra = {quadPrograms[19], quadPrograms[20], quadPrograms[21], quadPrograms[26], regionPrograms[31]}; // (31: round GX3)
                 for (int mode : kRegionModes)
                     extra.push_back(regionPrograms[mode]);
+                if (x1Warm && x1Room())
+                    extra.insert(extra.end(), {quadPrograms[13], quadPrograms[14], quadPrograms[28], quadPrograms[29]});
                 glEnableVertexAttribArray(0);
                 glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
                 for (GLuint i = 1; i < 6; ++i)
@@ -3966,8 +3979,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 if (t.depth)
                     glDeleteTextures(1, &t.depth);
             }
-            std::fprintf(stderr, "[native:gl] shaders warmed: %u draws (%u programs x %u blend states) in %.1f ms\n", draws, programs,
-                         static_cast<unsigned>(sizeof(blends) / sizeof(blends[0])), (native_renderer::nowUs() - start) / 1000.0);
+            std::fprintf(stderr, "[native:gl] shaders warmed: %u draws (%u programs x %u blend states) in %.1f ms (round X1's programs %s; patcher %u of 1024 KB)\n", draws, programs,
+                         static_cast<unsigned>(sizeof(blends) / sizeof(blends[0])), (native_renderer::nowUs() - start) / 1000.0, x1Warm ? "too" : "not",
+                         sceGxmShaderPatcherGetFragmentUsseMemAllocated(gxm_shader_patcher) / 1024u);
         }
 #endif
 
@@ -6518,6 +6532,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             r1diag_frame();
             // Round RENDER2: one frame in 600 (from 1 500) draws every sorted run both ways and compares (r2Flush).
             r2CheckFrame = arenaFrame >= 1500u && arenaFrame % 600u == 450u && r2On();
+#if defined(SOTC_X1_DIAG)
+            r2CheckFrame = false; // (round X1's instruments: no picture read back)
+#endif
             r2CheckFrames += r2CheckFrame ? 1u : 0u;
             if (arenaFrame % 600u == 451u && r2CheckFrames)
                 std::fprintf(stderr, "[r2c] %llu check frames: runs %llu (moved %llu), draws %llu; runs with differing pixels %llu, pixels %llu\n",
