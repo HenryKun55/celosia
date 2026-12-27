@@ -140,3 +140,23 @@ Vita3K, build e1, High with Heat haze on, runs alternating, 0 Unhandled in all t
 
 Both misses are a run's first try (held 36 and 16 frames): the stick's side started wrong and was turned over only after the try, so he had turned
 his back to the wall. It starts right since build e2 (one run, DX1 on: 6 of 6 tries held).
+
+## 7. The fall in the merge gate's ride (mg_ride_1): read from the code, not reproduced side by side
+
+In mg_ride_1 (Vita3K, the merged tree) Wander came off Agro at frame 4090-4099. What the log and the pictures say: Agro stands at
+(-280.4, 11.6, 14.1), the ridge east of the shrine, from frame 3930 to 4020; from 4035 to 4155 his place is written in another object's space; at
+4170 he is at (-288.2, -1.3, 33.9), about 13 units lower, lying on his side in the picture.
+
+What the code says:
+
+- GetCharaRootDynamics (0x10d9fc0, root_dyn_step.cpp) keeps a fall's top and stores top - height at class +0x51c / +0x520. The characters' control
+  definitions choose the next motion from it (condition 0x3b, ctrl_cond.cpp). The conditions found in memory during a ride: 7.5 to 50, 50 and up,
+  and one of 10 and up (taken for Agro's by its place in memory only). A drop of about 13 is inside them.
+- Between v0.4.0 and the merged tree (3c7d532a) the only files changed under game/ and PS2Recomp/ are d1_native.cpp, haze_core.h,
+  haze_strips.cpp, sotc_native.cpp, sotc_replay.cpp and sword_blur.cpp: no file of the characters, the root dynamics, the collision, the motions or
+  the scripts.
+
+**Not done:** the same fall in 0.4.0's game and in the merged tree over the same edge. The runs tried for it (tools/sq1kit/edges.sh) gave no valid pair:
+most were void (he did not mount), and on an easier line (one run of 6 tries each side) nobody fell from more than 4 units and nobody came off. What
+could still differ is the frame's length and what the old strips' code left in registers or memory; no reader of those was found, not every one was
+looked for.
