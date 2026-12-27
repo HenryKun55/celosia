@@ -350,7 +350,48 @@ func sharedMask(_ id: String, _ r: Region) -> [Bool] {
     }
     return shared
 }
+// Round TR1 (docs/tr1.md): "{@n}" in a menu piece: what follows starts n texels from the piece's left (left-aligned in every
+// script). Some screens show only a slice of a piece (the first 15 texels of "to overwrite" = its "to"; the last 28 of
+// "MEMORY CARD slot" = its "slot"), so a translation needs a word boundary where the English has one.
+var fromMark = false
 func render(_ id: String, _ text: String, _ r: Region) -> Picture? {
+    guard r.kind == "menu" && text.contains("{@") else { return renderPiece(id, text, r) }
+    var segs: [(at: Int, text: String, marked: Bool)] = []
+    for (k, s) in text.components(separatedBy: "{@").enumerated() {
+        if k == 0 { segs.append((0, s, false)); continue }
+        guard let e = s.firstIndex(of: "}"), let n = Int(s[..<e]) else { return renderPiece(id, text, r) }
+        segs.append((min(max(0, n), r.w - 1), String(s[s.index(after: e)...]), true))
+    }
+    segs = segs.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
+    if segs.isEmpty { return renderPiece(id, "-", r) }
+    var out = [UInt8](repeating: 0, count: r.w * r.h * 4)
+    var x0 = r.w, y0 = r.h, x1 = 0, y1 = 0, colour = false
+    defer { fromMark = false }
+    for (k, s) in segs.enumerated() {
+        var q = r
+        q.x += s.at
+        q.w = (k + 1 < segs.count ? segs[k + 1].at : r.w) - s.at
+        if s.marked { q.ix = q.x }
+        fromMark = s.marked
+        guard q.w > 2, let p = renderPiece(id, s.text.trimmingCharacters(in: .whitespaces), q) else { return nil }
+        if p.w == 0 { continue }
+        colour = colour || p.colour
+        for yy in 0..<p.h {
+            for xx in 0..<p.w {
+                let dx = s.at + p.x + xx, dy = p.y + yy
+                if dx < 0 || dy < 0 || dx >= r.w || dy >= r.h { continue }
+                for c in 0..<4 { out[(dy * r.w + dx) * 4 + c] = p.rgba[(yy * p.w + xx) * 4 + c] }
+            }
+        }
+        x0 = min(x0, s.at + p.x); y0 = min(y0, p.y); x1 = max(x1, s.at + p.x + p.w); y1 = max(y1, p.y + p.h)
+    }
+    x0 = max(0, x0); y0 = max(0, y0); x1 = min(r.w, x1); y1 = min(r.h, y1)
+    if x1 <= x0 || y1 <= y0 { return renderPiece(id, "-", r) }
+    var px = [UInt8](); px.reserveCapacity((x1 - x0) * (y1 - y0) * 4)
+    for yy in y0..<y1 { px += out[(yy * r.w + x0) * 4..<(yy * r.w + x1) * 4] }
+    return Picture(x: x0, y: y0, w: x1 - x0, h: y1 - y0, rgba: px, colour: colour)
+}
+func renderPiece(_ id: String, _ text: String, _ r: Region) -> Picture? {
     guard u2Guard && r.kind == "menu" && r.h > 6 else { return renderIn(id, text, r) }
     let shared = sharedMask(id, r)
     func mostly(_ yy: Int) -> Bool { (0..<r.w).filter { shared[yy * r.w + $0] }.count * 2 >= r.w }
@@ -365,7 +406,7 @@ func render(_ id: String, _ text: String, _ r: Region) -> Picture? {
 }
 func renderIn(_ id: String, _ text: String, _ r: Region) -> Picture? {
     if text == "-" { return Picture(x: 0, y: 0, w: 0, h: 0, rgba: [], colour: false) }
-    let rtl = script == "arabic" || script == "urdu"
+    let rtl = (script == "arabic" || script == "urdu") && !fromMark // (round TR1: a marked piece starts at its mark)
     textGrey = 1
     // the size and room the English has
     var size: CGFloat, maxW: CGFloat, maxLines: Int, roomH: CGFloat, centre: Bool
@@ -389,6 +430,8 @@ func renderIn(_ id: String, _ text: String, _ r: Region) -> Picture? {
     let gameOther = r.kind == "menu" && !menuLatin && menuGame
     // (a Vietnamese dot below a letter, ạ ụ ợ: it changes the word, so its ink bottom is kept in the row too, not cut as a tail)
     let dotBelow = gameFace && text.decomposedStringWithCanonicalMapping.unicodeScalars.contains { $0.value == 0x323 }
+    // (round TR1: a mark above the caps pushes the word down; with a tail too, the tail keeps what a plain word's has: "Hãy" read "Hãv")
+    let tail = text.contains { "gjpqy".contains(String($0).decomposedStringWithCanonicalMapping.prefix(1)) }
     if gameOther { fontFile = otherFace(style.face); size *= otherTune.size }
     size *= faces.scale
     let startSize = size
@@ -422,7 +465,7 @@ func renderIn(_ id: String, _ text: String, _ r: Region) -> Picture? {
         // (round M3: the game's words fill their rows, caps at the top and a descender below: their own height, not the face's box)
         let height = gameOther && maxLines == 1 ? inkBox(laid).height + 1 // (round M3: another script by its own ink, not its face's box)
             : gameFace && maxLines == 1 && dotBelow ? max(capTop(laid, font, size), inkBox(laid).maxY) + dotDepth(font) + 0.5
-            : gameFace && maxLines == 1 ? (capTop(laid, font, size) > CTFontGetCapHeight(font) ? capTop(laid, font, size) + size * 0.1 : CTFontGetCapHeight(font) + size * 0.2)
+            : gameFace && maxLines == 1 ? (capTop(laid, font, size) > CTFontGetCapHeight(font) ? capTop(laid, font, size) + size * (tail ? 0.23 : 0.1) : CTFontGetCapHeight(font) + size * 0.2)
             : CGFloat(laid.lines.count - 1) * laid.pitch + laid.ascent + laid.descent * 0.6
         if heightSize == nil && height <= roomH + 1 { heightSize = size } // (the size its own ink fills the row at)
         if laid.lines.count <= maxLines && widest * scaleX <= maxW + 0.5 && height <= roomH + 1 { break }
