@@ -29,9 +29,10 @@ cap.op2_01.1 = Vamos, Agro.
 - `*word*` is bold (the tutorial boxes stress a few words).
 - `{tri} {cir} {x} {sq} {L1} {R1} {ls} {rs} {start} {dl} {dr}` are button pictures: keep them, move them where
   your sentence needs them.
-- `{@n}` (menu pieces only): the text after it starts `n` texels from the piece's left edge. Three `save.*` pieces need it,
+- `{@n}` (menu pieces only): the text after it starts `n` texels from the piece's left edge. Four pieces need it,
   because the game also shows a part of them alone: `save.0.150` (its first 15 texels are the "to" of "Would you like
-  to save?"), `save.0.0` (from 112: "slot"), `save.165.43` (from 25: "console."). Keep the marks that are there.
+  to save?"), `save.0.0` (from 112: "slot"), `save.165.43` (from 25: "console."),
+  `title.49.90` (from 67: its comma). Keep the marks that are there.
 
 ## What the pieces are
 

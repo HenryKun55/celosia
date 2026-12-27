@@ -10,7 +10,7 @@ WT=$(cd "$(dirname "$0")/../.." && pwd)
 S=/Users/flaviohenrique/Documents/workspace/games/sotc/build/agent-scratch; H=$S/hv1-kit; K=$S/tr1-kit; T=ht; SH=$S/shared
 if [ ! -f $K/setup-$T.done ]; then # mk
   mkdir -p $K/trees
-  for f in setup.sh seed_shadercache.sh v3k.sh vita3k.sh seen.inc; do sed 's/hv1-kit/tr1-kit/g' $H/$f > $K/$f; done
+  for f in setup.sh seed_shadercache.sh v3k.sh vita3k.sh seen.inc; do sed 's/hv1-kit/tr1-kit/g' $H/$f > $K/$f; done; chmod +x $K/*.sh
   cp $H/settings-console.cfg $H/Mcd001-console.ps2 $H/f6.vpk $K/
   bash $K/setup.sh $T
 fi
