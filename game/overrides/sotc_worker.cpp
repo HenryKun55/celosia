@@ -48,6 +48,7 @@
 #include "isys_core.h"
 
 #include "ps2_runtime.h"
+#include "runtime/sc1_gate.h"
 #include "ps2_runtime_macros.h"
 #include "runtime/ee_scheduler.h"
 #include "runtime/native_renderer.h"
@@ -593,6 +594,8 @@ namespace sotc_worker
                 // (round NB3: the whole stack, generously: from below the floor to above this frame)
                 g_stackLo = reinterpret_cast<uintptr_t>(&probe) - kHostStack;
                 g_stackSize = kHostStack + 4096u;
+                sc1rt::g_gate.stackLo = g_stackLo; // round SC1: written here only, before the first job (0 / 0: no worker yet)
+                sc1rt::g_gate.stackSize = g_stackSize;
             }
             native_renderer::threads::place(native_renderer::threads::kGuest);
             ps2SetEeFloatingPointMode(); // the game thread's rounding (toward zero) and flush-to-zero

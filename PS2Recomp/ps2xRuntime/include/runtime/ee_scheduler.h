@@ -463,6 +463,16 @@ public:
         --object->count;
         return true;
     }
+    // Round SC1 (sc1.cpp): WaitSema then SignalSema on this semaphore by the running thread would take and give back its count and do
+    // nothing else: a thread runs in this rdram, no reschedule is pending, no interrupt handler runs, the count is above 0 and
+    // nobody waits.
+    bool semaphoreFree(int id, const uint8_t *rdram) noexcept
+    {
+        if (m_currentThreadId == 0 || m_rescheduleRequested || m_insideInterrupt || m_rdram != rdram)
+            return false;
+        const EeSemaphore *object = semaphoreLookup139(id);
+        return object && object->count > 0 && object->waiters.empty();
+    }
     // GetThreadId with a thread running in this rdram (the syscall's binding does nothing then); -1: the full call.
     int currentThreadIdFast(const uint8_t *rdram) const noexcept { return (m_currentThreadId != 0 && m_rdram == rdram) ? m_currentThreadId : -1; }
     int pollSemaphore(int id);

@@ -14,6 +14,7 @@
 #include "runtime/ps2_vu1_native.h"
 #endif
 #include "ps2_runtime.h"
+#include "runtime/sc1_gate.h"
 #include "runtime/native_renderer.h"
 #include <filesystem>
 #include "runtime/native_tuning.h"
@@ -1960,6 +1961,11 @@ void ps2DirectSuspend(bool suspend)
     directUpdateFlag();
 }
 
+namespace sc1rt
+{
+    Gate g_gate{};
+}
+
 bool PS2Runtime::replaceFunction(uint32_t address, RecompiledFunction func)
 {
     uint32_t slot = 0u;
@@ -1972,6 +1978,7 @@ bool PS2Runtime::replaceFunction(uint32_t address, RecompiledFunction func)
         return false;
     }
 
+    sc1rt::g_gate.on = 0u; // round SC1: until the next game frame has read the slots again
     if (g_ps2TableWriteHook)
         g_ps2TableWriteHook(address); // round T1: before the slot changes
     if (ReplacedLog &log = replacedLog(); log.path)

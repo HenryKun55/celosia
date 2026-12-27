@@ -45,6 +45,7 @@
 #include "ps2_runtime_macros.h"
 #ifndef ISYS_CORE_HOST_TEST
 #include "sotc_decomp.h"
+#include "sc1_fast.h" // round SC1
 namespace decomp_group
 {
     void groupForNextSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // decomp_group.cpp: isysGroupForNext's slot
@@ -439,6 +440,10 @@ namespace isys_core
 
     inline void forFirst(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
+#ifndef ISYS_CORE_HOST_TEST
+        if (__builtin_expect(sc1::first(rdram, ctx, runtime), 1)) // round SC1: the lock free
+            return;
+#endif
         const Mem m{rdram, ctx, runtime};
         const uint64_t group = m.get(a0);
         const uint32_t frame = forEnter(m, group, 0x001C7138u, 0x001C7168u);
@@ -454,6 +459,10 @@ namespace isys_core
 
     inline void forExit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
+#ifndef ISYS_CORE_HOST_TEST
+        if (__builtin_expect(sc1::exit(rdram, ctx, runtime), 1)) // round SC1: the lock free
+            return;
+#endif
         const Mem m{rdram, ctx, runtime};
         const uint64_t object = m.get(a0);
         const uint32_t frame = forEnter(m, object, 0x001C77E0u, 0x001C7814u);
@@ -520,13 +529,31 @@ namespace isys_core
         m.WRITEgpr(a0, m.callGuestAt(0x011008B0u, 0x010F583Cu, frame));
         uint64_t link = m.callGuestAt(m.READjal(0x010F5840u), 0x010F5848u, frame), object = 0u;
         m.WRITEgpr(s2, kBit9Off);
+#ifndef ISYS_CORE_HOST_TEST
+        // Round SC1: GetLayoutClass's plain cases here (an object's kind through the game's table); v0, v1 as the call leaves them.
+        const bool plain = ((sc1rt::g_gate.on | sc1rt::g_gate.check) & sc1::kInitLayout) != 0u && runtime == sc1rt::g_gate.rt && !sc1::d::onWorker();
+#endif
         while (link != 0u)
         {
             object = sx(m.u32(static_cast<uint32_t>(link) + offsetof(Link, object)));
             m.WRITEgpr(s0, link);
             m.WRITEgpr(s1, object);
             m.WRITEgpr(a0, object);
-            if (const uint64_t cls = m.callGuestAt(0x010F1A20u, 0x010F5860u, frame)) // GetLayoutClass
+            uint64_t cls;
+#ifndef ISYS_CORE_HOST_TEST
+            uint32_t c0, c1;
+            if (__builtin_expect(plain && sc1::d::ram(static_cast<uint32_t>(object), 0x10u) && sc1::d::layoutClass(static_cast<uint32_t>(object), c0, c1), 1))
+            {
+                cls = sx(c0);
+                if (__builtin_expect(sc1rt::g_gate.check != 0u, 0))
+                    sc1::initLayoutChecked(m.callGuestAt(0x010F1A20u, 0x010F5860u, frame) == cls && m.get(3) == sx(c1) && m.get(a0) == object);
+                m.WRITEgpr(v0, cls);
+                m.WRITEgpr(3, sx(c1));
+            }
+            else
+#endif
+                cls = m.callGuestAt(0x010F1A20u, 0x010F5860u, frame); // GetLayoutClass
+            if (cls != 0u)
                 if (const uint32_t geo = m.u32(static_cast<uint32_t>(cls) + kGeometry))
                 {
                     // the geometry's bit 9 flipped; its matrix block +0x10 / +0x120 by it (the geometry read again)

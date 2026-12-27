@@ -20755,5 +20755,67 @@
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_SC1": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sc1.cpp"
+  ],
+  "round": "SC1",
+  "evidence": "=0: the scripts' getters, list steps and the lists' free lock as before; read with std::getenv, so a release build reads it too",
+  "role": "switch",
+  "docs": [
+   "docs/sc1.md"
+  ]
+ },
+ "SOTC_SC1_AB": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sc1.cpp"
+  ],
+  "round": "SC1",
+  "evidence": "=1: SC1 on in every second frame, the game thread's busy time of each frame in [sc1ab] lines (tools/sc1kit/ab.py)",
+  "role": "dev",
+  "docs": [
+   "docs/sc1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_SC1_CHECK": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sc1.cpp"
+  ],
+  "round": "SC1",
+  "evidence": "=1: both ways at every call, compared ([sc1chk] lines); =2: in every fourth block of 256 frames",
+  "role": "dev",
+  "docs": [
+   "docs/sc1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_SC1_UNTIL": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sc1.cpp"
+  ],
+  "round": "SC1",
+  "evidence": "=<frame>: SOTC_SC1_AB and SOTC_SC1_CHECK end there, SC1 on from then on",
+  "role": "dev",
+  "docs": [
+   "docs/sc1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  }
 }
