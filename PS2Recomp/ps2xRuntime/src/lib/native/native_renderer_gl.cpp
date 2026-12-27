@@ -2928,6 +2928,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         static constexpr uint64_t kTexturesInMax = 8u << 20;
         // The age of the picture: from one shown to the next DIFFERENT one shown (what the player sees standing still).
         uint64_t pictureShownUs = 0, pictureHash = 0, pictures = 0, pictureLongest = 0, pictureOver[3] = {};
+        uint64_t pendingHash = 0; // the picture kept for presentNow: its hash, made while the frame's data is still this thread's
+        uint64_t pictureHashNow() const;
         void pictureShown();
         uint64_t shapeBytes = 0;
         GLuint shapeJoin[3] = {};
@@ -6620,7 +6622,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
     // Round 86: the host's present of the picture render kept (the swap:
     // vitaGL's display queue, which waits while the GPU is two frames behind).
     // Round WV1: a picture was shown. Different from the last one: its draws' meshes, textures and places, its own vertices.
-    void Renderer::pictureShown()
+    // The hash is made in render: presentNow runs after the frame's data went back to the game thread (round 86), which swaps `draws` and
+    // `arena` for the next frame's at any moment. Reading them there crashed on the console (2026-12-27: the arena's memory null, its count not).
+    uint64_t Renderer::pictureHashNow() const
     {
         uint64_t h = 0x9E3779B97F4A7C15ull ^ draws.size();
         const auto mix = [&h](uint64_t v) { h = (h ^ v) * 0xff51afd7ed558ccdull; h ^= h >> 29; };
@@ -6642,6 +6646,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             mix(w[0] | (static_cast<uint64_t>(w[1]) << 32));
             mix(w[2]);
         }
+        return h;
+    }
+    void Renderer::pictureShown()
+    {
+        const uint64_t h = pendingHash;
         if (h == pictureHash)
             return;
         pictureHash = h;
@@ -10873,6 +10882,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             pendingTexture = shownTexture;
             pendingWidth = w;
             pendingHeight = h;
+            pendingHash = pictureHashNow();
             presentPending = true;
             noteScenes();
             if (!deferPresent)
