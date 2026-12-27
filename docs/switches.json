@@ -20828,6 +20828,62 @@
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
+ "SOTC_DW1": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "DW1",
+  "evidence": "=0: the game thread waits for the hook worker's jobs before the screen-copy 2D, as before; read with std::getenv, so a release build reads it too",
+  "role": "switch",
+  "docs": [
+   "docs/dw1.md"
+  ]
+ },
+ "SOTC_DW1_AB": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "DW1",
+  "evidence": "=1: DW1 on in every second frame, each frame's time in [dw1ab] and [dw1gt] lines (tools/dw1kit/ab.py)",
+  "role": "dev",
+  "docs": [
+   "docs/dw1.md"
+  ]
+ },
+ "SOTC_DW1_CHECK": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "DW1",
+  "evidence": "=1: every frame's batches and job inputs compared ([dw1] lines); =2: in every fourth block of 256 frames",
+  "role": "dev",
+  "docs": [
+   "docs/dw1.md"
+  ]
+ },
+ "SOTC_DW1_FORCE": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "DW1",
+  "evidence": "=<frame>: the waves under water drawn on any scene from that frame on",
+  "role": "dev",
+  "docs": [
+   "docs/dw1.md"
+  ]
+ },
  "SOTC_SC1": {
   "class": "A",
   "default_now": "on",
