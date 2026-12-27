@@ -55,6 +55,7 @@ namespace stage_manager
 #include "sotc_prof.h"
 #include "sotc_decomp.h"
 #include "pf1_ab.h"
+#include "sc1.h"
 #include "sotc_worker.h"
 #include "sp2_move.h" // round SP2 (round S2 / P4's mechanism: a garbage move waits only for the jobs that read what it moves)
 // Round SP2 (docs/sp2.md): SOTC_SP2_MOVE=0 the off switch (std::getenv: every build reads it, the console A/B too). On: a heap
@@ -7056,6 +7057,7 @@ namespace sotc_native
             sotc_decomp::fastStatsTick(frame);
             ps2_lean::frameTick(frame);
             sotc_decomp::abTick(frame);
+            sc1::frame(frame); // round SC1: after the switches of this frame
             z4TkRest.close();
             sotc_p2::close(z4Ticks.token);
             z4Ticks.token = 0u;
