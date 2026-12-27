@@ -20010,11 +20010,47 @@
    "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
   ],
   "round": "HY1",
-  "evidence": "with SOTC_GL_FREEZE: the frozen frame is the first from n with the water's mirror and, in layer 11, particles and another draw",
+  "evidence": "with SOTC_GL_FREEZE: the frozen frame is the first from n with the water's mirror and, in layer 11, particles and another draw; 2 (round HY2) the first under water; 3 the one after a picture with 6 pictures of mist or more",
   "role": "switch",
   "parent": "SOTC_GL_FREEZE",
   "docs": [
    "docs/hy1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_HY2": {
+  "class": "A",
+  "default_now": "1 on the Vita, 0 on the Mac (Tuning hy2)",
+  "proposed_default": "1; =0 is the console A/B's baseline (AB names hy2, hy12)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "HY2",
+  "evidence": "1: the picture drawn at 352 x 308, in a second set of targets, while the GPU has been busy 44 ms a frame or more for half a second; full again when calm. 2: always. Only at the 1.0 resolution. Gain on the console: an estimate only.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=hy2",
+  "docs": [
+   "docs/hy2.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_HY2_MS": {
+  "class": "D",
+  "default_now": "44,18",
+  "proposed_default": "44,18",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "HY2",
+  "evidence": "<over>,<under>: the GPU's busy ms a frame that take the small picture and give the full one back (testing)",
+  "role": "switch",
+  "parent": "SOTC_HY2",
+  "docs": [
+   "docs/hy2.md"
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"

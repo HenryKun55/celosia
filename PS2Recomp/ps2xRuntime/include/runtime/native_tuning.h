@@ -625,6 +625,14 @@ namespace native_renderer
 #else
         int hy1 = 0;
 #endif
+        // Round HY2 (docs/hy2.md, the Vita GPU): 1 the picture drawn at 352 x 308 while the GPU has been over 44 ms a frame for
+        // half a second, 512 x 448 again when it is calm; 2 always (to look at it); 0: as before. Only at the 1.0 resolution.
+        // SOTC_HY2=0..2; A/B name `hy2` (always small in its on windows, full in the others).
+#if defined(__vita__)
+        int hy2 = 1;
+#else
+        int hy2 = 0;
+#endif
         // Round GX1 (docs/decomp_gx1.md, the Vita GPU):
         // gx1At: a draw through a lean CUT or SOFT program (alpha test) with no
         // guard and no background fog goes through a program of its own (the

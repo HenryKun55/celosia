@@ -43,6 +43,9 @@ Pixel-instructions saved, at the 4-5 M a millisecond of round GP1:
 
 So about 6-14 ms of a slow scene: not enough for a 60 ms one. The game thread's 42-50 ms is the next limit.
 
+**Corrected by round HY2** (docs/hy2.md): fitted on the console's worst frame the rate is about 1.7 M a millisecond, not 4-5, so the same instructions
+would be worth about 2.5 times these ms. HY2 also compared the heaviest mist and the waved copy, both left open below.
+
 ## Not checked, and left
 
 - GPU time on a console.

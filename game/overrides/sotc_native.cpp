@@ -4118,6 +4118,26 @@ namespace sotc_native
                     std::fprintf(stderr, "[hy1ab] frame %llu: cuts %s (%d)\n", (unsigned long long)g_frame, t.hy1 ? "on" : "off", t.hy1);
                 lastHy1 = t.hy1;
             }
+            static const int atHy12 = indexOf("hy12"); // round HY2 (pictures): three windows in turn: both, HY1 alone at the full size, neither
+            static int lastHy12 = -1;
+            if (atHy12 >= 0)
+            {
+                const int state = static_cast<int>((g_frame / period) % 3u);
+                t.hy1 = state < 2 ? start.hy1 : 0;
+                t.hy2 = state < 1 ? 2 : 0;
+                if (state != lastHy12)
+                    std::fprintf(stderr, "[hy12ab] frame %llu: hy1 %d hy2 %d\n", (unsigned long long)g_frame, t.hy1, t.hy2);
+                lastHy12 = state;
+            }
+            static const int atHy2 = indexOf("hy2"); // round HY2: the small picture always / never
+            static int lastHy2 = -1;
+            if (atHy2 >= 0)
+            {
+                t.hy2 = isOffAt(atHy2) ? 0 : 2;
+                if (t.hy2 != lastHy2)
+                    std::fprintf(stderr, "[hy2ab] frame %llu: %s picture\n", (unsigned long long)g_frame, t.hy2 ? "small" : "full");
+                lastHy2 = t.hy2;
+            }
         }
         {
             // Round GX1: `gx1all` the round's GPU cuts (gx1at, gx1empty, gx1depth) off together in its windows;
