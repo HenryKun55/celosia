@@ -1247,6 +1247,9 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : 
 #ifndef NOFOGMIX
 #define NOFOGMIX 0
 #endif
+#ifndef LODT
+#define LODT 0
+#endif
 float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1,
 #if !NOSCREEN
             float4 vScreen : TEXCOORD2,
@@ -1272,6 +1275,11 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1,
     // straight from the interpolated UV (the same texel and filter as at
     // level 0; the GPU fetches it before the program runs), no LOD.
     float4 t = tex2D(uTex, vUV.xy);
+    float alpha = saturate(t.a * 2.0 * vColor.a);
+#elif LODT
+    // Round HY1 (Tuning hy1, bit 1): a textured draw with levels to choose from (the CPU says so): the two choices by
+    // uniform left out, the same level and texel.
+    float4 t = tex2Dlod(uTex, float4(vUV.xy, 0.0, clamp(log2(max(depth, 1e-3)) * uFogC.z + uFogC.y, 0.0, uFogC.w)));
     float alpha = saturate(t.a * 2.0 * vColor.a);
 #else
     float lod = uFogC.w > 0.0 ? clamp(log2(max(depth, 1e-3)) * uFogC.z + uFogC.y, 0.0, uFogC.w) : 0.0;
@@ -1411,6 +1419,50 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : 
     // Premultiplied (blended ONE, 1 - As: the same factors for colour and
     // alpha); uGp2.x 0 for an Additive draw: no coverage (blended ONE, ONE).
     return (alpha < 0.02 || behind) ? float4(0.0, 0.0, 0.0, 0.0) : float4(rgb * alpha, alpha * uGp2.x);
+}
+)";
+
+    // Round HY1 (Tuning hy1, bit 0): the water's own programs. Its two passes over the picture (layer 9: the picture's
+    // copy, refracted; layers 14 / 15: the mirror, rippled) went through the full program (~148 instructions a pixel,
+    // every kind of draw chosen by uniform, with a discard in it: the GPU's early tests off). These are that program's
+    // branches for textured 3 and 2 alone: WMIRROR 1 the mirror, WRIPPLE its ripple (uFogC.z > 0), WFOG the water's fog
+    // (uFogA.w). No discard: the guard is the background's, never the water's.
+    const char *kWaterFragment = R"(
+float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : TEXCOORD2,
+#if WMIRROR
+            uniform sampler2D uReflection, uniform float4 uFogC,
+#else
+            uniform sampler2D uRefraction,
+#endif
+            uniform float4 uFogColour, uniform float4 uDebug) : COLOR
+{
+    float2 uv = vScreen.xy / vScreen.z * 0.5 + 0.5;
+#if WMIRROR
+#if WRIPPLE
+    float band = floor(clamp(1.0 - uv.y, 0.0, 0.999) * 32.0);
+    uv.x += (sin(2.0 * (12.0 * band + uFogC.y) * 75.39822 / uFogC.z) + 1.0) * (6.4 * band / uFogC.z + 0.2) / 256.0;
+#endif
+    float3 rgb = saturate(tex2D(uReflection, uv).rgb * uDebug.rgb * vColor.rgb);
+    float alpha = saturate(vColor.a * -uDebug.w);
+#else
+    float3 rgb = saturate(tex2D(uRefraction, uv).rgb * uDebug.rgb);
+    float alpha = -uDebug.w;
+#endif
+#if WFOG
+    rgb = lerp(uFogColour.rgb, rgb, saturate(vUV.w / vUV.z));
+#endif
+    return float4(rgb, alpha);
+}
+)";
+
+    // Round HY1 (Tuning hy1, bit 0): the full program's branch for textured 4 (the picture's copy laid over it, waved:
+    // the heat haze, the view under water), for a draw that writes no depth and blends by its alpha: the cut-out as
+    // nothing added instead of a discard (round 75's SOFT).
+    const char *kScreenCopyFragment = R"(
+float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, uniform sampler2D uRefraction) : COLOR
+{
+    float4 c = float4(tex2D(uRefraction, float2(vUV.x, 1.0 - vUV.y)).rgb, 1.0) * vColor;
+    return c.a < 0.02 ? float4(0.0, 0.0, 0.0, 0.0) : c;
 }
 )";
 
@@ -2130,6 +2182,26 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             return d;
         }
         GLuint sceneDepthTexture = 0;
+        // Round HY1 (Tuning hy1, bit 2): the half-size layers holding other draws too. hy1Lead: the layers whose draws
+        // before their first particle (hy1First, an index into drawOrder) are drawn into the picture before the particles,
+        // in the order they came; hy1Part: which side of it pass() draws (0 the draws after, 1 those before).
+        uint32_t hy1Lead = 0, hy1First[32] = {};
+        // Round GP2's particles: the draws its half-size program can draw (round HY1: also asked draw by draw in pass(),
+        // a half-size layer may hold others).
+        template <class State>
+        static bool gp2Particle(const State &s)
+        {
+            return s.particle && (s.blend == native_renderer::Blend::Normal || s.blend == native_renderer::Blend::Additive) && !s.screen && !s.background && !s.overlay &&
+                   !s.shadowVolume && !s.reflectionSource && !s.reflectionSample && !s.refractionSample && !s.screenCopy && !s.previousFrame && !s.debugColour && !s.lit &&
+                   !s.fresnel && s.order >= 2u;
+        }
+        int hy1Part = 0;
+        // [hy1] line, a frame.
+        struct
+        {
+            uint64_t water = 0, copies = 0, lod = 0, mixed = 0, additive = 0, leads = 0, blocked = 0, small = 0;
+            double pictures = 0.0, blockedPictures = 0.0;
+        } hy1Stats;
         uint32_t ptclHalfLayers = 0;
         // SOTC_GP2_MIN=<pictures> (default 1): the least screen area (in
         // pictures) of a layer's particles for it to be drawn at half size:
@@ -2456,6 +2528,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 return slot == 41 ? kGp2Instr[0] : kGp2Instr[1];
             if (slot >= 43 && slot < 67) // round GX1 (the AT programs; Vita3K's shader log of the build: see docs/decomp_gx1.md)
                 return kGx1AtInstr[(slot - 43) / 8][((slot - 43) >> 1) & 1][(slot - 43) & 1];
+            if (slot >= kWaterSlot && slot < kMainSlots) // round HY1 (docs/hy1.md)
+            {
+                static const int hy[17] = {13, 20, 13, 21, 39, 47, 10, 21, 21, 29, 30, 28, 29, 29, 30, 28, 29};
+                return hy[slot - kWaterSlot];
+            }
             if (slot >= 67 && slot < 73) // round GX2 (the guard's AT programs; Vita3K's shader log of the build: see docs/decomp_gx2.md)
                 return kGx2GuardInstr[(slot - 67) / 3][(slot - 67) % 3];
             return 50;
@@ -2467,6 +2544,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                                             "soft", "softSk", "ns", "nsSk", "nsPlain", "nsPlainSk",
                                             "untex", "untexCut", "untexBG", "untexBGCut", "untexSk", "untexSkCut", "untexSkBG", "untexSkBGCut",
                                             "untexSoft", "untexSoftSk", "nsUntex", "nsUntexSk", "plainSoft", "plainSoftSk", "ptcl", "ptclFog", "ptclHalf", "ptclHalfFog"};
+            if (slot >= kWaterSlot && slot < kMainSlots) // round HY1
+            {
+                static const char *hy[17] = {"waterCopy", "waterCopyFog", "mirror", "mirrorFog", "mirrorRip", "mirrorRipFog", "scrCopy", "nsT", "nsTSk",
+                                             "atLodTCut", "atLodTCutHi", "atLodTSoft", "atLodTSoftHi", "atLodTSkCut", "atLodTSkCutHi", "atLodTSkSoft", "atLodTSkSoftHi"};
+                return hy[slot - kWaterSlot];
+            }
             if (slot >= 67 && slot < 73) // round GX2: the guard's AT programs (kGuardSlot)
             {
                 static const char *g[6] = {"atgLodCut", "atgPlainCut", "atgUntexCut", "atgLodCutNf", "atgPlainCutNf", "atgUntexCutNf"};
@@ -3029,7 +3112,14 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // (gx2NoFog) + kind (0 LOD, 1 NOLOD, 2 UNTEX); never skinned, never an
         // alpha-test pass (the guard is the background's only).
         static constexpr int kGuardSlot = 67;
-        static constexpr int kMainSlots = 73;
+        // Round HY1 (Tuning hy1, bit 0): 73-78 the water's (kWaterFragment) through the main vertex program: 73 the copy
+        // (layer 9), 75 the mirror, 77 the mirror with its ripple (+ the water's fog); never skinned.
+        static constexpr int kWaterSlot = 73;
+        static constexpr int kScreenCopySlot = 79; // round HY1: kScreenCopyFragment
+        // Round HY1 (Tuning hy1, bit 1): 80-89 the LOD programs for a draw known to be textured with levels
+        // (kWorldFragment's LODT): 80 + skinned those of kNoScreenSlot, 82 + 4 x skinned + 2 x SOFT + ATHI kAtSlot's kind 0.
+        static constexpr int kLodtSlot = 80;
+        static constexpr int kMainSlots = 90;
         static constexpr int kParticleHalfSlot = 41;
         static constexpr int kParticleSlot = 39;
         static constexpr int kPlainSoftSlot = 37;
@@ -3706,6 +3796,15 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         glUniform4fv(gp2At[pfog], 1, dbg);
                 }
             }
+            // Round HY1 (Tuning hy1, bit 0): the screen copy's and the water's programs.
+            mains[kScreenCopySlot].program = program(mainVertex, kScreenCopyFragment, {"aPos", "aNormal", "aColor", "aUV"});
+            for (int kind = 0; kind < 3; ++kind)
+                for (int wfog = 0; wfog < 2; ++wfog)
+                {
+                    const std::string fragment = std::string("#define WMIRROR ") + (kind ? "1" : "0") + "\n#define WRIPPLE " + (kind == 2 ? "1" : "0") + "\n#define WFOG " +
+                                                 (wfog ? "1" : "0") + "\n" + kWaterFragment;
+                    mains[kWaterSlot + kind * 2 + wfog].program = program(mainVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
+                }
             // Round 92 (Tuning glNoScreen92): the main vertex program without
             // its screen varying (TEXCOORD2; the uGuard uniform goes with it),
             // for the lean programs without BG and CUT, whose fragment program
@@ -3745,6 +3844,21 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                                         skinned ? program(nsSkinVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV", "aBones", "aWeights"})
                                                 : program(nsVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
                                 }
+                    // Round HY1 (Tuning hy1, bit 1): the LOD programs without their choices by uniform.
+                    for (int skinned = 0; skinned < 2; ++skinned)
+                    {
+                        if (skinned && !nsSkinVertex)
+                            continue;
+                        const auto make = [&](int slot, const std::string &fragment)
+                        {
+                            mains[slot].program = skinned ? program(nsSkinVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV", "aBones", "aWeights"})
+                                                          : program(nsVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
+                        };
+                        make(kLodtSlot + skinned, "#define LODT 1\n#define NOSCREEN 1\n" + worldFragment(false, false));
+                        for (int soft = 0; soft < 2; ++soft)
+                            for (int hi = 0; hi < 2; ++hi)
+                                make(kLodtSlot + 2 + skinned * 4 + soft * 2 + hi, "#define LODT 1\n" + worldFragment(false, true, false, soft != 0, false, hi));
+                    }
                     // Round GX2 (Tuning gx2Bg / gx2NoFog): the guard's AT programs, through the main vertex program.
                     for (int nofog = 0; nofog < 2; ++nofog)
                         for (int kind = 0; kind < 3; ++kind)
@@ -3792,7 +3906,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 std::cerr << "[native:gl] the skinning program has no palette: skinned meshes posed on the CPU" << std::endl;
                 skinProgram = 0;
                 for (int i : {1, 6, 7, 8, 9, kPlainSlot + 4, kPlainSlot + 5, kPlainSlot + 6, kPlainSlot + 7, kSoftSlot + 1, kNoScreenSlot + 1, kNoScreenSlot + 3,
-                              kUntexSlot + 4, kUntexSlot + 5, kUntexSlot + 6, kUntexSlot + 7, kUntexSoftSlot + 1, kUntexNoScreenSlot + 1, kPlainSoftSlot + 1})
+                              kUntexSlot + 4, kUntexSlot + 5, kUntexSlot + 6, kUntexSlot + 7, kUntexSoftSlot + 1, kUntexNoScreenSlot + 1, kPlainSoftSlot + 1, kLodtSlot + 1, kLodtSlot + 6, kLodtSlot + 7,
+                              kLodtSlot + 8, kLodtSlot + 9})
                     mains[i].program = 0;
             }
             slotTableMake(); // round RENDER1
@@ -3891,7 +4006,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 ++programs;
                 glUseProgram(p);
                 const int atSlot = which - 41 + kUntexSlot - kAtSlot; // (round X1: GX1's, at 4 x skinned)
-                const bool skinned = (atSlot >= 0 && atSlot < kGuardSlot - kAtSlot && (atSlot & 4)) || which == 1 || (which >= 18 && which < 22) || (which >= 31 && which < 35) || which == 36 || which == 38 || which == 40 || (which >= 45 && which < 49) || which == 50 || which == 52 || which == 54, quadMode = (which >= 2 && which < 14) || (which >= 23 && which < 27);
+                const int lodtSlot = which - 41 + kUntexSlot - kLodtSlot; // (round HY1)
+                const bool skinned = lodtSlot == 1 || lodtSlot >= 6 || (atSlot >= 0 && atSlot < kGuardSlot - kAtSlot && (atSlot & 4)) || which == 1 || (which >= 18 && which < 22) || (which >= 31 && which < 35) || which == 36 || which == 38 || which == 40 || (which >= 45 && which < 49) || which == 50 || which == 52 || which == 54, quadMode = (which >= 2 && which < 14) || (which >= 23 && which < 27);
                 const GLsizei stride = skinned ? sizeof(native_renderer::SkinVertex) : sizeof(native_renderer::Vertex);
                 for (GLuint i = 0; i < 6; ++i)
                 {
@@ -6064,6 +6180,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                              gp2Stats.layers ? gp2Stats.pictures / static_cast<double>(gp2Stats.layers) : 0.0, gp2Stats.mixed / fr, gp2Stats.few / fr, gp2MinPictures(),
                              gp2Stats.few ? gp2Stats.fewPictures / static_cast<double>(gp2Stats.few) : 0.0, gp2Stats.fogged / fr, gp2Stats.additive / fr, gp2Stats.noTex / fr);
                 gp2Stats = {};
+                std::fprintf(stderr, "[hy1] per frame: hy1 %d: %.1f water draws, %.2f screen copies, %.1f LOD draws through their own programs | layers at half size: %.2f with other draws (%.2f with some "
+                                     "before the particles), %.2f mostly Additive (%.1f pictures of area each, 12 counted at most) | left in the picture: %.2f with draws in the way (%.1f pictures each), %.2f under 2.5 pictures\n",
+                             native_renderer::tuning().hy1, hy1Stats.water / fr, hy1Stats.copies / fr, hy1Stats.lod / fr, hy1Stats.mixed / fr, hy1Stats.leads / fr, hy1Stats.additive / fr,
+                             hy1Stats.mixed + hy1Stats.additive ? hy1Stats.pictures / static_cast<double>(hy1Stats.mixed + hy1Stats.additive) : 0.0, hy1Stats.blocked / fr,
+                             hy1Stats.blocked ? hy1Stats.blockedPictures / static_cast<double>(hy1Stats.blocked) : 0.0, hy1Stats.small / fr);
+                hy1Stats = {};
                 r92Stats = {};
                 std::fprintf(stderr, "[r93] per frame: mirror93 %d: mirrors skipped %.2f, drawn %.2f | atop93 %d: blending off %.1f draws (%.0f vertices; alpha test at AREF >= 0x80 %.1f, cut with least alpha 1 %.1f); "
                                      "alpha test first passes by AREF <0x40 %.1f <0x80 %.1f =0x80 %.1f >0x80 %.1f, kept blended %.1f (%.0f vertices) | post93 %d: %.2f | blur93 %d: %.2f | glow93 %d: %.2f\n",
@@ -7304,14 +7426,17 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 {
                     // Round GP2: a layer of particles drawn into ptclHalf (only there;
                     // its small particles, particleFine, in the picture after it).
-                    const bool halfLayer = d.state.order < 32u && ((ptclHalfLayers >> d.state.order) & 1u) != 0u && !d.state.particleFine;
+                    const bool halfLayer = d.state.order < 32u && ((ptclHalfLayers >> d.state.order) & 1u) != 0u && !d.state.particleFine && gp2Particle(d.state);
                     if (&target == &ptclHalf ? !halfLayer : (halfLayer && &target == &color && gp2Debug() != 9))
+                        continue;
+                    // Round HY1: such a layer's draws before its first particle, drawn before the particles (hy1Lead).
+                    if (hy1Lead && &target == &color && d.state.order < 32u && ((hy1Lead >> d.state.order) & 1u) && (k < hy1First[d.state.order]) != (hy1Part == 1))
                         continue;
                 }
                 // (SOTC_GP2_DEBUG 9: the layer drawn into the picture itself through the half-size program, its depth test
                 // the texture's alone: the GPU's off)
                 const bool gp2Here = &target == &ptclHalf || (gp2Debug() == 9 && &target == &color && d.state.order < 32u &&
-                                                              ((ptclHalfLayers >> d.state.order) & 1u) != 0u && !d.state.particleFine);
+                                                              ((ptclHalfLayers >> d.state.order) & 1u) != 0u && !d.state.particleFine && gp2Particle(d.state));
 #if !defined(PS2X_NATIVE_VITA)
                 if (&target == &color && !mirror && !backgroundOnly && d.state.order != stageOrder) // SOTC_BLOOM_DUMP: the picture before each layer
                 {
@@ -7697,6 +7822,43 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         program = p;
                         ++gx2Stats.soft;
                         gx2Stats.softNoFog += nf ? 1u : 0u;
+                    }
+                }
+                // Round HY1 (Tuning hy1): bit 0 the water's two passes and the waved screen copy through programs of their
+                // own instead of the full one; bit 1 a textured draw with levels through the LOD programs without the
+                // choices by uniform. The same arithmetic.
+                if (const int hy1 = native_renderer::tuning().hy1)
+                {
+                    if ((hy1 & 1) && program == mainProgram && !skinned && !(guard[0] > 0.0f) && !d.state.debugColour && !tintThis)
+                    {
+                        if (textured == 2 || textured == 3)
+                        {
+                            const int kind = textured == 3 ? 0 : d.state.mirrorRipple[1] > 0.0f ? 2 : 1;
+                            if (const GLuint p = mains[kWaterSlot + kind * 2 + (fogA[3] > 0.5f ? 1 : 0)].program)
+                                program = p, ++hy1Stats.water;
+                        }
+                        else if (textured == 4 && softOn && d.state.screenDepthTest && blendsBySourceAlpha && mains[kScreenCopySlot].program)
+                            program = mains[kScreenCopySlot].program, ++hy1Stats.copies;
+                    }
+                    if ((hy1 & 2) && textured == 1 && tex->mipped && !lod0Draw && d.state.maxLod > 0.0f && !gp2Here)
+                    {
+                        const int sk = skinned ? 1 : 0;
+                        const auto lodt = [&](GLuint &p)
+                        {
+                            GLuint to = 0;
+                            if (p == mains[kNoScreenSlot + sk].program)
+                                to = mains[kLodtSlot + sk].program;
+                            else
+                                for (int i = 0; i < 4; ++i)
+                                    if (p == mains[kAtSlot + sk * 4 + i].program)
+                                        to = mains[kLodtSlot + 2 + sk * 4 + i].program;
+                            if (to)
+                                p = to, ++hy1Stats.lod;
+                        };
+                        if (program)
+                            lodt(program);
+                        if (softSecond)
+                            lodt(softSecond);
                     }
                 }
 #else
@@ -9840,6 +10002,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // its place in the frame (event -9). Pushed last: an effect at the same
         // layer (they come before that layer's draws) still comes first.
         ptclHalfLayers = 0;
+        hy1Lead = 0;
+        hy1Part = 0;
 #if defined(PS2X_NATIVE_VITA)
         if (native_renderer::tuning().gp2HalfParticles && mains[kParticleHalfSlot].program && mains[kParticleHalfSlot + 1].program && quadPrograms[29] &&
             (w % 32u) == 0u && w >= 64u && h >= 64u)
@@ -9847,6 +10011,15 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             uint8_t layerState[32] = {}; // 1 drawn, 2 a draw that is not such a particle, 4 a particle fogged by depth
             float layerPx[32] = {};
             uint16_t layerAdditive[32] = {}, layerNormal[32] = {};
+            // Round HY1 (Tuning hy1, bit 2): a layer with other draws is taken too when each of them comes before its
+            // first particle (drawn before them: hy1Lead) or adds light without writing depth (Hydrus' sparks, sprites the
+            // game projects itself: drawn after the particles instead of among them; sums of light, whose order only
+            // matters against the few Normal draws). One other draw sent the whole mist back to the picture (Hydrus' lake:
+            // 9 pictures of mist, a third of one of sparks). And a layer mostly of Additive draws. Both from 2.5 pictures
+            // on: the scene's split has to be worth it.
+            const bool hy1Half = (native_renderer::tuning().hy1 & 4) != 0;
+            constexpr float kHy1Enough = 12.0f; // (pictures: past it no more is counted)
+            bool layerBlocked[32] = {}, layerLead[32] = {}, layerOther[32] = {};
             const float tw = static_cast<float>(w), th = static_cast<float>(h);
             for (size_t k = 0; k < drawOrder.size(); ++k)
             {
@@ -9855,19 +10028,25 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 if (layer >= 32u)
                     continue;
                 layerState[layer] |= 1u;
-                const bool particle = d.state.particle && (d.state.blend == native_renderer::Blend::Normal || d.state.blend == native_renderer::Blend::Additive) &&
-                                      !d.state.screen && !d.state.background && !d.state.overlay && !d.state.shadowVolume && !d.state.reflectionSource &&
-                                      !d.state.reflectionSample && !d.state.refractionSample && !d.state.screenCopy && !d.state.previousFrame && !d.state.debugColour &&
-                                      !d.state.lit && !d.state.fresnel && layer >= 2u;
+                const bool particle = gp2Particle(d.state);
                 if (!particle)
                 {
                     layerState[layer] |= 2u;
+                    if (!layerAdditive[layer] && !layerNormal[layer])
+                        layerLead[layer] = true;
+                    else if (d.state.blend == native_renderer::Blend::Additive && !d.state.writeDepth && !d.state.shadowVolume)
+                        layerOther[layer] = true;
+                    else
+                        layerBlocked[layer] = true;
                     continue;
                 }
+                if (!layerAdditive[layer] && !layerNormal[layer])
+                    hy1First[layer] = static_cast<uint32_t>(k);
                 if (d.state.fogged || (fogOn && fog.steps > 0 && layer < fog.order)) // (the background fog's read: not in the half-size program)
                     layerState[layer] |= 4u;
                 ++(d.state.blend == native_renderer::Blend::Additive ? layerAdditive[layer] : layerNormal[layer]);
-                if (layerState[layer] == 1u && plan[k].mesh)
+                if ((layerState[layer] == 1u || (hy1Half && !(layerState[layer] & 4u) && !layerBlocked[layer])) && plan[k].mesh && !d.state.particleFine &&
+                    !(hy1Half && layerPx[layer] > kHy1Enough * tw * th))
                     layerPx[layer] += gp2Pixels(d, *plan[k].mesh, tw, th);
             }
             const float least = gp2MinPictures() * tw * th;
@@ -9881,6 +10060,25 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // the cause not found (docs/gp2_title_gpu.md, section 0); the
                 // title's mist is Normal draws (an Additive one at times).
                 const bool mostlyNormal = layerAdditive[layer] <= layerNormal[layer];
+                if (hy1Half && (layerState[layer] != 1u || !mostlyNormal) && (layerAdditive[layer] || layerNormal[layer]))
+                {
+                    if (layerState[layer] & 4u)
+                        ++gp2Stats.fogged;
+                    else if (layerBlocked[layer])
+                        ++hy1Stats.blocked, hy1Stats.blockedPictures += layerPx[layer] / (tw * th);
+                    else if (layerPx[layer] < 2.5f * tw * th)
+                        ++hy1Stats.small;
+                    else
+                    {
+                        ptclHalfLayers |= 1u << layer;
+                        if (layerLead[layer])
+                            hy1Lead |= 1u << layer, ++hy1Stats.leads;
+                        events.push_back({layer, -9});
+                        ++(layerOther[layer] || layerLead[layer] ? hy1Stats.mixed : hy1Stats.additive);
+                        hy1Stats.pictures += layerPx[layer] / (tw * th);
+                    }
+                    continue;
+                }
                 if (layerState[layer] == 1u && !mostlyNormal)
                     ++gp2Stats.additive;
                 else if (layerState[layer] == 1u && layerPx[layer] >= least)
@@ -10187,6 +10385,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             }
             else if (ev.blur == -9)
             {
+                if ((hy1Lead >> (ev.order & 31u)) & 1u) // round HY1: the layer's draws before its first particle, in the scene that ends here
+                {
+                    hy1Part = 1;
+                    pass(color, false, ev.order, ev.order + 1u, loaded);
+                    hy1Part = 0;
+                }
                 doPtclHalf(ev.order);
                 from = ev.order; // the layer's big particles drawn apart; its small ones (particleFine) next, in the picture
             }
@@ -10714,7 +10918,20 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             ++m_handOvers;
             // SOTC_GL_FREEZE_BLUR=1 (round GX2, debugging): the frozen frame one with a screen blur (its q13 path).
             static const bool freezeBlur = ps2_diag::env("SOTC_GL_FREEZE_BLUR") && std::atoi(ps2_diag::env("SOTC_GL_FREEZE_BLUR")) != 0;
-            if (freezeAt.first && !m_frozen && m_handOvers >= freezeAt.first && m_rec.draws.size() >= freezeAt.second && (!freezeBlur || !m_rec.blurs.empty()))
+            // SOTC_GL_FREEZE_LAKE=1 (round HY1, debugging): one with the water's mirror and, in layer 11, particles and another draw (Hydrus' mist and sparks).
+            static const bool freezeLake = ps2_diag::env("SOTC_GL_FREEZE_LAKE") && std::atoi(ps2_diag::env("SOTC_GL_FREEZE_LAKE")) != 0;
+            const auto isLake = [&]
+            {
+                bool water = false, mist = false, sparks = false;
+                for (const auto &d : m_rec.draws)
+                {
+                    water |= d.state.reflectionSample;
+                    if (d.state.order == 11u)
+                        (d.state.particle ? mist : sparks) = true;
+                }
+                return water && mist && sparks;
+            };
+            if (freezeAt.first && !m_frozen && m_handOvers >= freezeAt.first && m_rec.draws.size() >= freezeAt.second && (!freezeBlur || !m_rec.blurs.empty()) && (!freezeLake || isLake()))
             {
                 m_frozen = true;
                 std::fprintf(stderr, "[gl:freeze] hand-over %llu: this frame (%u draws) drawn from now on\n", (unsigned long long)m_handOvers, static_cast<unsigned>(m_rec.draws.size()));

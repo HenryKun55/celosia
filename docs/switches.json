@@ -19983,6 +19983,42 @@
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
+ "SOTC_HY1": {
+  "class": "A",
+  "default_now": "7 on the Vita, 0 on the Mac (Tuning hy1)",
+  "proposed_default": "7; =0 is the console A/B's baseline (AB name hy1)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "HY1",
+  "evidence": "A sum: 1 the water's passes and the waved screen copy through programs of their own; 2 textured draws with mip levels through LOD programs without the choices by uniform (1 and 2: the same arithmetic); 4 half-size particles also for layers with other draws in them or mostly Additive, from 2.5 pictures on (softer spray). Gain on the console: an estimate only.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=hy1",
+  "docs": [
+   "docs/hy1.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GL_FREEZE_LAKE": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "HY1",
+  "evidence": "with SOTC_GL_FREEZE: the frozen frame is the first from n with the water's mirror and, in layer 11, particles and another draw",
+  "role": "switch",
+  "parent": "SOTC_GL_FREEZE",
+  "docs": [
+   "docs/hy1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
  "SOTC_GX1_AT": {
   "class": "A",
   "default_now": "gx1At / gx1Depth on on the Vita, off on the Mac; gx1Empty on",

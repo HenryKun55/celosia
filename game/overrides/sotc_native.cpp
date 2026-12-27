@@ -4108,6 +4108,17 @@ namespace sotc_native
             if (tuningAt[i] >= 0)
                 t.*(kTuningFlags[i].field) = isOffAt(tuningAt[i]) ? false : start.*(kTuningFlags[i].field);
         {
+            static const int atHy1 = indexOf("hy1"); // round HY1: all of it off in its windows
+            static int lastHy1 = -1;
+            if (atHy1 >= 0)
+            {
+                t.hy1 = isOffAt(atHy1) ? 0 : start.hy1;
+                if (t.hy1 != lastHy1)
+                    std::fprintf(stderr, "[hy1ab] frame %llu: cuts %s (%d)\n", (unsigned long long)g_frame, t.hy1 ? "on" : "off", t.hy1);
+                lastHy1 = t.hy1;
+            }
+        }
+        {
             // Round GX1: `gx1all` the round's GPU cuts (gx1at, gx1empty, gx1depth) off together in its windows;
             // "[gx1ab] frame F: cuts on|off" at each change (any gx1 name listed) for tools/gx1_ab.py.
             static const int atGx1[4] = {indexOf("gx1all"), indexOf("gx1at"), indexOf("gx1empty"), indexOf("gx1depth")};

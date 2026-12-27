@@ -27,6 +27,9 @@ classification is `docs/switches.md`.
   over the picture once. On with no env; `SOTC_GP2=0` turns it off (the console A/B's baseline; A/B name `gp2`); `SOTC_GP2_MIN`
   (default 1 picture) is the least screen area of a layer for it; `SOTC_GP2_FINE` (default 2048 pixels) keeps the small particles at the
   picture's size.
+- **Hydrus' lake** (round HY1, docs/hy1.md, the Vita): the water's passes, the waved screen copy and the draws with mip levels through
+  shorter programs, and half-size particles also in layers that hold other draws. On with no env; `SOTC_HY1=0` turns it off, 1 / 2 / 4
+  its parts (A/B name `hy1`).
 - **Lean alpha-test programs and the empty draws** (round GX1, docs/decomp_gx1.md, the Vita): alpha-tested draws (the fur, the
   grass) through programs with no guard and no always-false terms; draws whose every pixel is under the cut-out left out; the last
   scene without the depth load when nothing tests depth after it. The same pixels. On with no env; `SOTC_GX1_AT=0`,

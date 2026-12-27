@@ -615,6 +615,16 @@ namespace native_renderer
         // mist's edges against nearer geometry at half resolution.
         // SOTC_GP2=0/1; A/B name `gp2`.
         bool gp2HalfParticles = true;
+        // Round HY1 (docs/hy1.md, the Vita GPU: Hydrus' lake), a sum of: 1 the water's two passes over the picture and the
+        // waved screen copy (the view under water) through programs of their own instead of the full one; 2 textured draws
+        // with mip levels through LOD programs without the choices by uniform (1 and 2: the same arithmetic); 4 GP2's
+        // half-size particles for the layers that hold other draws too (the sparks) or mostly Additive ones.
+        // SOTC_HY1=0..7 (0: as before); A/B name `hy1` (its windows turn it all off).
+#if defined(__vita__)
+        int hy1 = 7;
+#else
+        int hy1 = 0;
+#endif
         // Round GX1 (docs/decomp_gx1.md, the Vita GPU):
         // gx1At: a draw through a lean CUT or SOFT program (alpha test) with no
         // guard and no background fog goes through a program of its own (the
