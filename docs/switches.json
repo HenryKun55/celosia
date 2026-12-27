@@ -19983,6 +19983,95 @@
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
+ "SOTC_HY1": {
+  "class": "A",
+  "default_now": "7 on the Vita, 0 on the Mac (Tuning hy1)",
+  "proposed_default": "7; =0 is the console A/B's baseline (AB name hy1)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "HY1",
+  "evidence": "A sum: 1 the water's passes and the waved screen copy through programs of their own; 2 textured draws with mip levels through LOD programs without the choices by uniform (1 and 2: the same arithmetic); 4 half-size particles also for layers with other draws in them or mostly Additive, from 2.5 pictures on (softer spray). Gain on the console: an estimate only.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=hy1",
+  "docs": [
+   "docs/hy1.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_GL_FREEZE_LAKE": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "HY1",
+  "evidence": "with SOTC_GL_FREEZE: the frozen frame is the first from n with the water's mirror and, in layer 11, particles and another draw; 2 (round HY2) the first under water; 3 the one after a picture with 6 pictures of mist or more",
+  "role": "switch",
+  "parent": "SOTC_GL_FREEZE",
+  "docs": [
+   "docs/hy1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_HY2": {
+  "class": "A",
+  "default_now": "1 on the Vita, 0 on the Mac (Tuning hy2)",
+  "proposed_default": "1; =0 is the console A/B's baseline (AB names hy2, hy12)",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h"
+  ],
+  "round": "HY2",
+  "evidence": "1: the picture drawn at 352 x 308, in a second set of targets, while the GPU has been busy 44 ms a frame or more for half a second; full again when calm. 2: always. Only at the 1.0 resolution. Gain on the console: an estimate only.",
+  "role": "switch",
+  "console": "A/B with SOTC_AB_FLAG=hy2",
+  "docs": [
+   "docs/hy2.md",
+   "docs/release_config.md"
+  ]
+ },
+ "SOTC_HY2_FAKE": {
+  "class": "D",
+  "default_now": "unset",
+  "proposed_default": "unset",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "HY2",
+  "evidence": "<from>,<to>,<ms>[;...]: the GPU busy time the governor reads made up in these frames (testing the change in Vita3K)",
+  "role": "switch",
+  "parent": "SOTC_HY2",
+  "docs": [
+   "docs/hy2.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_HY2_MS": {
+  "class": "D",
+  "default_now": "44,18",
+  "proposed_default": "44,18",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "HY2",
+  "evidence": "<over>,<under>: the GPU's busy ms a frame that take the small picture and give the full one back (testing)",
+  "role": "switch",
+  "parent": "SOTC_HY2",
+  "docs": [
+   "docs/hy2.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
  "SOTC_GX1_AT": {
   "class": "A",
   "default_now": "gx1At / gx1Depth on on the Vita, off on the Mac; gx1Empty on",
@@ -20755,6 +20844,62 @@
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_DW1": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "DW1",
+  "evidence": "=0: the game thread waits for the hook worker's jobs before the screen-copy 2D, as before; read with std::getenv, so a release build reads it too",
+  "role": "switch",
+  "docs": [
+   "docs/dw1.md"
+  ]
+ },
+ "SOTC_DW1_AB": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "DW1",
+  "evidence": "=1: DW1 on in every second frame, each frame's time in [dw1ab] and [dw1gt] lines (tools/dw1kit/ab.py)",
+  "role": "dev",
+  "docs": [
+   "docs/dw1.md"
+  ]
+ },
+ "SOTC_DW1_CHECK": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "DW1",
+  "evidence": "=1: every frame's batches and job inputs compared ([dw1] lines); =2: in every fourth block of 256 frames",
+  "role": "dev",
+  "docs": [
+   "docs/dw1.md"
+  ]
+ },
+ "SOTC_DW1_FORCE": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "DW1",
+  "evidence": "=<frame>: the waves under water drawn on any scene from that frame on",
+  "role": "dev",
+  "docs": [
+   "docs/dw1.md"
+  ]
  },
  "SOTC_SC1": {
   "class": "A",

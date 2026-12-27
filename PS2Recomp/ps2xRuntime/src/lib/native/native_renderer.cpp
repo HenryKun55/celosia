@@ -136,6 +136,10 @@ namespace native_renderer
             d.bodyShadows = flag("SOTC_BODY_SHADOWS");
         if (on("SOTC_ALPHA_TEST"))
             d.alphaTest = flag("SOTC_ALPHA_TEST");
+        if (on("SOTC_HY1"))
+            d.hy1 = std::clamp(std::atoi(ps2_diag::env("SOTC_HY1")), 0, 7);
+        if (on("SOTC_HY2"))
+            d.hy2 = std::clamp(std::atoi(ps2_diag::env("SOTC_HY2")), 0, 2);
         if (on("SOTC_GLOW_VITA"))
             d.glowVita = static_cast<float>(std::clamp(std::atoi(ps2_diag::env("SOTC_GLOW_VITA")), 0, 2));
         if (on("SOTC_SACRIFICES") && !flag("SOTC_SACRIFICES"))
@@ -314,6 +318,10 @@ namespace native_renderer
             add("SOTC_PERF_OVERLAY=1");
         if (static_cast<int>(t.audioLog + 0.5f) != (t.frameLog ? 1 : 0))
             add("SOTC_AUDIO_LOG=" + number(t.audioLog));
+        if (t.hy1 != d.hy1)
+            add("SOTC_HY1=" + std::to_string(t.hy1));
+        if (t.hy2 != d.hy2)
+            add("SOTC_HY2=" + std::to_string(t.hy2));
         if (t.glowVita != d.glowVita)
             add("SOTC_GLOW_VITA=" + number(t.glowVita));
         if (t.bloomSameFrame != d.bloomSameFrame)
