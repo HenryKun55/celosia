@@ -49,6 +49,7 @@ namespace sc1
     namespace
     {
         int g_on = -1, g_ab = 0, g_check = 0;
+        uint64_t g_until = 0u;
         void read()
         {
             const char *e = std::getenv("SOTC_SC1");
@@ -57,6 +58,8 @@ namespace sc1
             g_ab = e ? std::atoi(e) : 0;
             e = ps2_diag::env("SOTC_SC1_CHECK");
             g_check = e ? std::atoi(e) : 0;
+            e = ps2_diag::env("SOTC_SC1_UNTIL");
+            g_until = e ? std::strtoull(e, nullptr, 10) : 0u;
             std::fprintf(stderr, "[sc1] SOTC_SC1 %d ab %d check %d\n", g_on, g_ab, g_check);
         }
 
@@ -114,14 +117,20 @@ namespace sc1
             read();
         if (__builtin_expect(g_ab != 0, 0))
             busy(frame); // (g_gate.on: still the frame before's)
+        if (__builtin_expect(g_until != 0u && frame >= g_until, 0)) // the dev modes end: the fast paths alone from here on
+        {
+            if (g_check != 0)
+                report(frame);
+            std::fprintf(stderr, "[sc1] frame %llu: plain from here on\n", (unsigned long long)frame);
+            g_ab = g_check = 0;
+            g_until = 0u;
+        }
         g_gate.on = 0u;
         g_gate.check = 0u;
-        if (g_on == 0 || s11rt::g_main == nullptr || sotc_worker::g_stackSize == 0u)
+        if (g_on == 0 || s11rt::g_main == nullptr)
             return;
         if (g_check != 0 && frame % 600u == 0u)
             report(frame);
-        g_gate.stackLo = sotc_worker::g_stackLo;
-        g_gate.stackSize = sotc_worker::g_stackSize;
         g_gate.rt = const_cast<PS2Runtime *>(s11rt::g_main);
         g_gate.ram = g_ps2gmRdram;
         const bool check = g_check == 1 || (g_check == 2 && ((frame >> 8) & 3u) == 3u);

@@ -27,6 +27,8 @@ for l in open(sys.argv[1], errors='ignore'):
                 us[n], on[n] = abs(int(v)), v[0] == '+'
 keys = [n for n in sorted(us) if n - 1 in us and n + 1 in us and on[n] != on[n - 1] and on[n] != on[n + 1]]
 d = [(us[n] - (us[n - 1] + us[n + 1]) / 2) * (1 if on[n] else -1) for n in keys]
+if len(d) < 100:
+    sys.exit(f'{len(us)} frames, {len(d)} compared: too few (one side only?)')
 blocks = [d[i:i + 30] for i in range(0, len(d), 30)]
 boot = sorted(trimmed([x for b in random.choices(blocks, k=len(blocks)) for x in b]) for _ in range(2000))
 f = lambda side: S.median(us[n] for n in us if on[n] == side) / 1000

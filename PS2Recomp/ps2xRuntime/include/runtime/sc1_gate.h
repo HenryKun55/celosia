@@ -11,7 +11,7 @@ namespace sc1rt
 {
     struct Gate
     {
-        uintptr_t stackLo, stackSize; // the guest worker's host stack (sotc_worker): it never takes a fast path
+        uintptr_t stackLo, stackSize; // the guest worker's host stack (it writes them, before its first job; 0 / 0: none yet): it never takes a fast path
         uint32_t on;                  // sc1::Bit
         PS2Runtime *rt;               // the game's runtime
         uint8_t *ram;                 // its main RAM
