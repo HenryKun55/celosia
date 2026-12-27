@@ -12,7 +12,9 @@
 
 #include "runtime/ee_scheduler.h"
 #include "runtime/ps2_diag.h"
+#include "runtime/ps2_thread_load.h"
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 
@@ -59,7 +61,7 @@ namespace sc1
         }
 
         // the check's counts, by Bit, and its record
-        uint64_t g_same[8], g_differ[8], g_none[8];
+        uint64_t g_same[8], g_differ[8], g_none[8], g_event[8];
         bool g_busy = false;
         R5900Context *g_ctx;
         R5900Context g_before, g_after;
@@ -67,7 +69,29 @@ namespace sc1
         uint8_t g_winBefore[4][64], g_winAfter[4][64];
         int g_winN = 0, g_what = 0;
         uint32_t g_run0, g_run1, g_serial0, g_serial1;
+        uint64_t g_base;
         const char *const kName[8] = {"layoutclass", "charclass", "thissub", "next", "nextforce", "unlock", "lock", "initlayout"};
+
+        // SOTC_SC1_AB=1: the game thread's busy time (the wall time less its waits) of each frame, by side: "[sc1ab] <first frame>:"
+        // and 32 frames' microseconds, + on, - off (tools/sc1kit/ab.py).
+        void busy(uint64_t frame)
+        {
+            static uint64_t lastUs = 0u, lastWait = 0u;
+            static int32_t kept[32];
+            const uint64_t now = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+            const uint64_t wait = ps2_load::waitUs[ps2_load::kGame].load(std::memory_order_relaxed);
+            const int32_t us = static_cast<int32_t>((now - lastUs) - (wait - lastWait)); // of the frame before
+            lastUs = now;
+            lastWait = wait;
+            kept[(frame - 1u) & 31u] = g_gate.on != 0u ? us : -us;
+            if ((frame & 31u) != 0u)
+                return;
+            char line[400];
+            int o = 0;
+            for (const int32_t v : kept)
+                o += std::snprintf(line + o, sizeof line - static_cast<size_t>(o), " %+d", v < -9999999 || v > 9999999 ? 0 : static_cast<int>(v));
+            std::fprintf(stderr, "[sc1ab] %llu:%s\n", (unsigned long long)(frame - 32u), line);
+        }
 
         void report(uint64_t frame)
         {
@@ -77,10 +101,10 @@ namespace sc1
             for (int i = 0; i < 8; ++i)
             {
                 differ += g_differ[i];
-                o += std::snprintf(line + o, sizeof line - static_cast<size_t>(o), " %s %llu/%llu/%llu", kName[i], (unsigned long long)g_same[i],
-                                   (unsigned long long)g_differ[i], (unsigned long long)g_none[i]);
+                o += std::snprintf(line + o, sizeof line - static_cast<size_t>(o), " %s %llu/%llu/%llu/%llu", kName[i], (unsigned long long)g_same[i],
+                                   (unsigned long long)g_differ[i], (unsigned long long)g_none[i], (unsigned long long)g_event[i]);
             }
-            std::fprintf(stderr, "[sc1chk] frame %llu (same/differ/declined):%s | %llu differ\n", (unsigned long long)frame, line, (unsigned long long)differ);
+            std::fprintf(stderr, "[sc1chk] frame %llu (same/differ/declined/event between):%s | %llu differ\n", (unsigned long long)frame, line, (unsigned long long)differ);
         }
     }
 
@@ -88,6 +112,8 @@ namespace sc1
     {
         if (__builtin_expect(g_on < 0, 0))
             read();
+        if (__builtin_expect(g_ab != 0, 0))
+            busy(frame); // (g_gate.on: still the frame before's)
         g_gate.on = 0u;
         g_gate.check = 0u;
         if (g_on == 0 || s11rt::g_main == nullptr || sotc_worker::g_stackSize == 0u)
@@ -98,7 +124,8 @@ namespace sc1
         g_gate.stackSize = sotc_worker::g_stackSize;
         g_gate.rt = const_cast<PS2Runtime *>(s11rt::g_main);
         g_gate.ram = g_ps2gmRdram;
-        if (g_ab != 0 && ((frame ^ (frame >> 9)) & 1u) != 0u)
+        const bool check = g_check == 1 || (g_check == 2 && ((frame >> 8) & 3u) == 3u);
+        if (!check && g_ab != 0 && ((frame ^ (frame >> 9)) & 1u) != 0u)
             return;
         const auto holds = [](uint32_t at, PS2Runtime::RecompiledFunction fn) { return g_gate.rt->guestFunctionAt(at) == fn; };
         uint32_t on = 0u;
@@ -117,7 +144,7 @@ namespace sc1
             on |= kUnLock;
         if (holds(0x001C7110u, &isys_core::forFirst) && holds(0x001C77B8u, &isys_core::forExit))
             on |= kLock;
-        (g_check != 0 ? g_gate.check : g_gate.on) = on;
+        (check ? g_gate.check : g_gate.on) = on;
     }
 
     // ---- the lists' lock, free (owner -1, its semaphore's count above 0, nobody waiting) --------------------------------------
@@ -146,6 +173,7 @@ namespace sc1
             put<uint64_t>(frame + 0x18u, Ps2GprU64(ctx, 19));
             put<uint64_t>(frame + 0x20u, Ps2GprU64(ctx, 31));
             put<uint32_t>(isys_core::kDepth, 0u);
+            std::memset(reinterpret_cast<uint8_t *>(&ctx->r[2]) + 8, 0, 8); // (the kernel calls' answers clear v0's upper half)
             set(ctx, 4, sema);
             set(ctx, 29, sp);
             ctx->pc = Ps2GprU32(ctx, 31);
@@ -260,6 +288,7 @@ namespace sc1
                 ++g_winN;
             }
         g_run0 = g_gate.rt->m_eeClock.run;
+        g_base = g_gate.rt->m_eeClock.cycle;
         g_serial0 = g_gate.rt->m_guestJumpSerial;
     }
     void Check::none()
@@ -297,6 +326,12 @@ namespace sc1
             if (std::memcmp(g_winAfter[i], g_gate.ram + g_win[i].at, g_win[i].bytes) != 0)
                 why = "memory, address", at = g_win[i].at;
         const PS2Runtime &rt = *g_gate.rt;
+        if (rt.m_eeClock.cycle != g_base) // another thread closed the gate after the fast way read it: the old way went to the
+        {                                 // scheduler (which moves the base), the fast one's next checkpoint would have
+            ++g_event[g_what];
+            g_busy = false;
+            return;
+        }
         if (rt.m_eeClock.run != g_run1 || rt.m_guestJumpSerial != g_serial1)
             why = "clock";
         ++(why == nullptr ? g_same : g_differ)[g_what];

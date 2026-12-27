@@ -10,7 +10,8 @@
 //
 // SOTC_SC1=0: as before. Dev: SOTC_SC1_AB=1: on in every second frame (the side changes over every 512 frames, so that something else
 // that happens every second frame does not count for one side); SOTC_SC1_CHECK=1: at every call both ways from the same state, the
-// register file, the memory written and the clock compared, the game going on from the old way ([sc1chk] lines).
+// register file, the memory written and the clock compared, the game going on from the old way ([sc1chk] lines); =2: in every fourth
+// block of 256 frames only (with SOTC_SC1_AB=1 the other blocks are the A/B).
 #pragma once
 
 #include <cstdint>
