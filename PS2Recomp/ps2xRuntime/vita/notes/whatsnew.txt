@@ -1,8 +1,12 @@
 # What's new in this version: shown once, on the first start of a new version (platform/vita/update/boot_splash.cpp, round
-# AS1). UTF-8; one paragraph a line (wrapped on screen); [en]
+# AS1). UTF-8; one paragraph a line (wrapped on screen); [en] and [pt] sections; lines starting with # are skipped.
+# Rewrite it for every release (PS2X_PORT_VERSION in CMakeLists.txt).
+# The screen is one 544-pixel page with no scrolling and its font is Latin-1 only (anything else shows as '?'): keep it to
+# 7 lines of at most ~95 characters (with 8 the last row, "X: continue", is cut at the bottom edge) and write no non-Latin
+# names. The full notes are the GitHub release body.
+[en]
 Test build 0.5.
-The game's code was compiled again with a fresh profile of the game, and ordered by use.
-The app is a little smaller.
+The game's code was compiled again with a fresh profile and ordered by use: a smaller app.
 Heat haze: its work moved off the main thread, and is not done at all when the option is off.
 Better logs when the game stalls for long or when the world disappears while riding.
 Not tested on a real Vita yet: tell us how it runs on yours.
@@ -10,8 +14,7 @@ Your saves, options and languages are kept.
 Report bugs at github.com/HenryKun55/celosia/issues (logs in ux0:data/celosia).
 [pt]
 Versão de teste 0.5.
-O código do jogo foi compilado de novo com um perfil novo do jogo e ordenado pelo uso.
-O aplicativo ficou um pouco menor.
+Código do jogo recompilado com um perfil novo e ordenado pelo uso: o aplicativo ficou menor.
 Distorção de calor: o trabalho saiu da thread principal e não é feito com a opção desligada.
 Registros melhores quando o jogo trava por muito tempo ou o mundo some ao cavalgar.
 Ainda não testado em um Vita de verdade: conte como roda no seu.
