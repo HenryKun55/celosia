@@ -5898,8 +5898,28 @@ namespace sotc_native
         bool textured = false;
         uint32_t textureHeader = 0;
         uint64_t textureBytes = 0;
+        uint64_t dw1Hash = 0;  // round DW1, SOTC_DW1_CHECK: the draw as the old way made it at the hook (0: not checked)
+        uint32_t dw1Ahead = 0; // and the jobs it waited for: the ring's head then
     };
     void draw2DRun(Draw2DJob &job);
+    // Round DW1 (docs/dw1.md): the screen-copy 2D (refractionEnd's waves under water, feedbackBlur) handed to the hook worker in
+    // its place of the draw order, instead of the game thread waiting there until the worker has drawn the frame's models (the
+    // console's 0.5.0 log: 3 .. 11 ms a frame under water). The next frame's first hook waits for the jobs, as in every frame.
+    // SOTC_DW1=0: as before. Dev: SOTC_DW1_AB=1: on in every second frame, the side changing over every 512, [dw1ab] / [dw1gt]
+    // lines (tools/dw1kit/ab.py); SOTC_DW1_CHECK=1 (every frame) or 2 (every fourth 256 frames): the draws compared with the old
+    // way's, [dw1] lines; SOTC_DW1_FORCE=<frame>: the waves on any scene from that frame.
+    namespace dw1
+    {
+        extern bool g_now;      // this frame's side
+        extern bool g_checking; // this frame is checked
+        extern uint64_t g_endUs;
+        uint64_t nowUs();
+        void frame(uint64_t frame); // hookjobs::frameStart: no job is pending
+        uint64_t drawHash(const std::vector<native_renderer::Vertex> &batch, const native_renderer::DrawState &s, const float *clip);
+        void atJob(const Draw2DJob &job, uint32_t index, const float *clip);
+        void direct();
+        void force(uint8_t *rdram, bool push, uint32_t ra);
+    }
     // Round DX1 (docs/dx1.md): a character's heat haze strips made and drawn by the worker from the game thread's copy.
     struct HazeJob
     {
@@ -6767,7 +6787,8 @@ namespace sotc_native
                 std::fflush(stderr);
             }
             static const bool verify = ps2_diag::env("SOTC_HOOK_ASYNC_VERIFY") != nullptr;
-            g_verify = verify;
+            dw1::frame(g_frame);
+            g_verify = verify || dw1::g_checking;
             static const bool read105 = [] { start105(); return true; }(); // round 105's switches from env.txt (once)
             (void)read105;
             // Round 34: the kick without its join (default on; SOTC_KICK_DEFER=0: joined there as before).
@@ -6939,7 +6960,9 @@ namespace sotc_native
             z4Clear.close();
             {
                 const sotc_p2::Scope z4b(z4sync::id(z4sync::bEndFrame));
+                const uint64_t dw1Start = dw1::nowUs();
                 endFrame();
+                dw1::g_endUs = dw1::nowUs() - dw1Start;
             }
 #if defined(__APPLE__)
             pairDump(g_frame);
@@ -7453,11 +7476,19 @@ namespace sotc_native
             job.draw2d.textured = textured;
             job.draw2d.textureHeader = a.batchHeader;
             job.draw2d.textureBytes = textured && hookjobs::g_verify ? textureBytesHash(a.batchHeader) : 0u;
+            job.draw2d.dw1Hash = 0u;
+            if (__builtin_expect(dw1::g_checking, 0) && (state.screenCopy || state.previousFrame))
+            {
+                job.draw2d.dw1Hash = dw1::drawHash(job.draw2d.batch, state, state.screenDepthTest ? fromDepth : identity);
+                job.draw2d.dw1Ahead = hookjobs::g_head.load(std::memory_order_relaxed);
+            }
             hookjobs::push();
             a.batch.clear();
             a.batchKey = ~0ull;
             return;
         }
+        if (__builtin_expect(dw1::g_checking, 0))
+            dw1::direct();
         const uint64_t mesh = (1ull << 62) | g_skinnedDraws++;
         native_renderer::uploadMesh(mesh, a.batch.data(), static_cast<uint32_t>(a.batch.size()), true);
         native_renderer::draw(mesh, state.screenDepthTest ? fromDepth : identity, state);
@@ -7481,6 +7512,8 @@ namespace sotc_native
         }
         static const float identity[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
         static const float fromDepth[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0};
+        if (__builtin_expect(job.dw1Hash != 0u, 0))
+            dw1::atJob(job, hookjobs::g_tail.load(std::memory_order_relaxed), job.state.screenDepthTest ? fromDepth : identity);
         const uint64_t mesh = (1ull << 62) | g_skinnedDraws++;
         native_renderer::uploadMesh(mesh, job.batch.data(), static_cast<uint32_t>(job.batch.size()), true);
         native_renderer::draw(mesh, job.state.screenDepthTest ? fromDepth : identity, job.state);
@@ -7989,6 +8022,133 @@ namespace sotc_native
         g_layers.pop_back();
         g_requested = requested;
     }
+    // ---- Round DW1 (docs/dw1.md; declared by Draw2DJob) ----------------------------------------------------------------
+    namespace dw1
+    {
+        bool g_now = false, g_checking = false;
+        uint64_t g_endUs = 0;
+        uint64_t nowUs() { return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count()); }
+        namespace
+        {
+            int g_on = -1, g_ab = 0, g_check = 0;
+            uint64_t g_force = 0;
+            bool g_forced = false;
+            uint32_t g_flagWas = 0;
+            // by side (0: the old way, 1: late): the checked frames, every job's copy and the model jobs' own inputs (hookjobs' counts)
+            uint64_t g_frames[2] = {}, g_run[2] = {}, g_runChanged[2] = {}, g_copy[2] = {}, g_copyDiffer[2] = {}, g_direct = 0;
+            std::atomic<uint32_t> g_batches{0}, g_differ{0}, g_order{0}; // the worker's
+            void read()
+            {
+                const char *e = std::getenv("SOTC_DW1"); // the kill switch
+                g_on = e && e[0] == '0' ? 0 : 1;
+                g_ab = (e = ps2_diag::env("SOTC_DW1_AB")) ? std::atoi(e) : 0;
+                g_check = (e = ps2_diag::env("SOTC_DW1_CHECK")) ? std::atoi(e) : 0;
+                g_force = (e = ps2_diag::env("SOTC_DW1_FORCE")) ? std::strtoull(e, nullptr, 10) : 0u;
+                std::fprintf(stderr, "[dw1] the screen-copy 2D behind the jobs: %s%s%s\n", g_on ? "on" : "off", g_ab ? " (every second frame)" : "", g_check ? " (check)" : "");
+            }
+            // The frame that ended: its whole time ([dw1ab]) and that less the renderer's wait at its end ([dw1gt]), 32 a line,
+            // + late, - the old way.
+            void times(uint64_t frame)
+            {
+                static uint64_t last = 0;
+                static int32_t whole[32], game[32];
+                const uint64_t now = nowUs();
+                const int32_t us = last ? static_cast<int32_t>(std::min<uint64_t>(now - last, 9999999u)) : 0;
+                last = now;
+                const int32_t rest = us - static_cast<int32_t>(std::min<uint64_t>(g_endUs, static_cast<uint64_t>(us)));
+                whole[(frame - 1u) & 31u] = g_now ? us : -us;
+                game[(frame - 1u) & 31u] = g_now ? rest : -rest;
+                if ((frame & 31u) != 0u)
+                    return;
+                for (int k = 0; k < 2; ++k)
+                {
+                    char line[400];
+                    int o = 0;
+                    for (const int32_t v : k ? game : whole)
+                        o += std::snprintf(line + o, sizeof line - static_cast<size_t>(o), " %+d", static_cast<int>(v));
+                    std::fprintf(stderr, "[%s] %llu:%s\n", k ? "dw1gt" : "dw1ab", (unsigned long long)(frame - 32u), line);
+                }
+            }
+        }
+        uint64_t drawHash(const std::vector<native_renderer::Vertex> &batch, const native_renderer::DrawState &s, const float *clip)
+        {
+            uint64_t h = 0xcbf29ce484222325ull;
+            const auto mix = [&h](const void *p, size_t n)
+            {
+                for (size_t i = 0; i < n; ++i)
+                    h = (h ^ static_cast<const uint8_t *>(p)[i]) * 0x100000001b3ull;
+            };
+            mix(batch.data(), batch.size() * sizeof(native_renderer::Vertex));
+            mix(clip, 64);
+            const uint64_t words[] = {batch.size(), s.texture, static_cast<uint64_t>(s.blend), s.order, s.screen, s.screenCopy, s.previousFrame, s.screenDepthTest};
+            mix(words, sizeof words);
+            return h | 1u;
+        }
+        // The worker, at a batch handed over: the draw the old way made at the hook, after the jobs it waited for and no other.
+        void atJob(const Draw2DJob &job, uint32_t index, const float *clip)
+        {
+            g_batches.fetch_add(1, std::memory_order_relaxed);
+            if (drawHash(job.batch, job.state, clip) != job.dw1Hash)
+                g_differ.fetch_add(1, std::memory_order_relaxed);
+            if (index != job.dw1Ahead)
+                g_order.fetch_add(1, std::memory_order_relaxed);
+        }
+        // The game thread draws a 2D batch itself: out of order if a job is pending.
+        void direct()
+        {
+            if (hookjobs::g_on && hookjobs::pending())
+                ++g_direct;
+        }
+        void force(uint8_t *rdram, bool push, uint32_t ra)
+        {
+            if (__builtin_expect(g_force == 0u, 1))
+                return;
+            uint8_t *const flag = rdram + 0x1186328u; // getFogUnderWater's, read by refractionEnd right after its push
+            if (push && ra == 0x0109D018u && g_frame >= g_force)
+            {
+                const uint32_t one = 1u;
+                std::memcpy(&g_flagWas, flag, 4);
+                std::memcpy(flag, &one, 4);
+                g_forced = true;
+            }
+            else if (!push && g_forced)
+            {
+                std::memcpy(flag, &g_flagWas, 4);
+                g_forced = false;
+            }
+        }
+        void frame(uint64_t frame)
+        {
+            if (__builtin_expect(g_on < 0, 0))
+                read();
+            if (__builtin_expect(g_ab != 0, 0))
+                times(frame);
+            if (__builtin_expect(g_check != 0, 0))
+            {
+                static uint64_t run = 0, runChanged = 0, copy = 0, copyDiffer = 0;
+                if (g_checking)
+                {
+                    const int k = g_now ? 1 : 0;
+                    ++g_frames[k];
+                    g_run[k] += hookjobs::g_runChecked - run;
+                    g_runChanged[k] += hookjobs::g_runChanged - runChanged;
+                    g_copy[k] += hookjobs::g_copyChecked - copy;
+                    g_copyDiffer[k] += hookjobs::g_copyDiffer - copyDiffer;
+                }
+                run = hookjobs::g_runChecked, runChanged = hookjobs::g_runChanged, copy = hookjobs::g_copyChecked, copyDiffer = hookjobs::g_copyDiffer;
+                if (frame % 600u == 0u)
+                    std::fprintf(stderr,
+                                 "[dw1] frame %llu: batches handed over %u, differ %u, out of order %u; 2D drawn past a pending job %llu | checked frames late %llu, old %llu; "
+                                 "job copies late %llu differ %llu, old %llu differ %llu; model jobs' own inputs late %llu changed %llu, old %llu changed %llu\n",
+                                 (unsigned long long)frame, static_cast<unsigned>(g_batches.load()), static_cast<unsigned>(g_differ.load()), static_cast<unsigned>(g_order.load()),
+                                 (unsigned long long)g_direct, (unsigned long long)g_frames[1], (unsigned long long)g_frames[0], (unsigned long long)g_copy[1],
+                                 (unsigned long long)g_copyDiffer[1], (unsigned long long)g_copy[0], (unsigned long long)g_copyDiffer[0], (unsigned long long)g_run[1],
+                                 (unsigned long long)g_runChanged[1], (unsigned long long)g_run[0], (unsigned long long)g_runChanged[0]);
+            }
+            g_checking = g_check == 1 || (g_check == 2 && ((frame >> 8) & 3u) == 3u);
+            g_now = g_on != 0 && !(g_ab != 0 && ((frame ^ (frame >> 9)) & 1u) != 0u);
+        }
+    }
     // ---- Round DX1 (docs/dx1.md): the heat haze strips (haze_strips.cpp) off the game thread ------------------------------
     //
     // The strips were made on the game thread, strip by strip, whatever the settings: with Heat haze off (Medium, Low) the
@@ -8209,12 +8369,16 @@ namespace sotc_native
             // (FIX or vertex alpha). refractionEnd under water (0x109c610): a grid of strips over the screen at layer
             // 19, its ST waving over refractionBegin's 256 x 256 copy of the picture so far.
             syncFrame(rdram);
-            hookJoin(feedback ? hookjobs::k_gsreg_feedback : hookjobs::k_gsreg_refraction);
+            const bool late = dw1::g_now; // round DW1: no wait here; its batches go behind the pending jobs (flush2D)
+            if (!late)
+                hookJoin(feedback ? hookjobs::k_gsreg_feedback : hookjobs::k_gsreg_refraction);
             if (!feedback || native_renderer::tuning().feedback)
             {
                 const uint32_t requested = g_requested;
                 g_requested = feedback ? kPreviousFrame : kScreenCopy;
+                g_2dDefer = late;
                 feed2D(GPR_U32(ctx, 4) & 0xFFu, GPR_U64(ctx, 5));
+                g_2dDefer = false;
                 g_requested = requested;
             }
             return g_gsReg(rdram, ctx, runtime);
@@ -8267,6 +8431,7 @@ namespace sotc_native
             g_2d.alpha = 0x60u;
         const uint32_t depth0 = word(kLayerDepth);
         g_pushLayer(rdram, ctx, runtime);
+        dw1::force(rdram, true, ra);
         if (word(kLayerDepth) != depth0)
             g_layers.push_back(word(kLayerList + 0x1Cu));
     }
@@ -8286,6 +8451,7 @@ namespace sotc_native
         const bool shadow = ra == kShadowPopSkinned || ra == kShadowPopRigid;
         const uint32_t shadowModel = GPR_U32(ctx, 17), shadowChain = GPR_U32(ctx, 18);
         g_popLayer(rdram, ctx, runtime);
+        dw1::force(rdram, false, ra);
         if (word(kLayerDepth) != depth0 && !g_layers.empty())
             g_layers.pop_back();
         if (shadow && (ra == kShadowPopRigid || native_renderer::tuning().bodyShadows))
