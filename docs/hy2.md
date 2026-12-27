@@ -30,6 +30,7 @@ At 0.75 (384 x 336) the last column is 49. It assumes that the time follows the 
   when 3 s in a row stay under 18 ms (about 30 at the full size), 10 s after the change at the least, longer each time it comes straight back.
 - **2**: always small (to look at it). **0**: as before. Only at the 1.0 resolution: a player's own lower one is left alone.
 - A/B names: `hy2` (small / full), `hy12` (three windows: both rounds, HY1 alone, neither). `SOTC_HY2_MS=<over>,<under>`: other limits, for tests.
+  `SOTC_HY2_FAKE=<from>,<to>,<ms>[;...]`: a made-up GPU time in given frames, for tests.
 
 **No sub-rectangles** (docs/decomp_gx3.md, section 0): there are two sets of the 24 picture-sized targets, both made at the start. A change swaps their
 names: nothing is made or freed and the GPU is not waited for. Every effect still reads its picture by its whole UV. The bloom's history, the mirror
@@ -56,9 +57,29 @@ and the haze are of a fixed size and serve both sets, so they do not start over.
 - The A/B changed between the sets many times: no wrong frame in the shots taken (one every 3 s), and each state came back to the same picture.
 - Vita3K does not implement the call behind vitaGL's free-memory figures, so the `[hy2]` line's MB mean nothing there. The console's are good.
 
-## 5. Not checked
+## 5. The change in the running game, with round DW1
+
+One Hydrus run (Vita3K, `y5.vpk`, `tools/hy1kit/auto.sh`), the GPU's time made up as 60 ms twice, nothing frozen, DW1 on, 0 unhandled calls:
+
+| change | log | where | seen |
+|---|---|---|---|
+| full to small | frame 2158 | above the lake, HUD on | filmed |
+| small to full | frame 2515, 10 s later | above the lake, HUD on | filmed |
+| full to small | frame 3018 | under water, sparks, HUD on | filmed |
+| small to full | frame 3586, 20 s later | under water, Hydrus' scene | **not filmed**: the film ended 0.8 s before. Stills before and after it only |
+
+In the three filmed changes no frame is black, stretched, broken or flashing, and the HUD does not move. The last hold was 20 s and not 10 because the load came
+back within 20 s of the return, as the rule says.
+
+**DW1 and the waved copy, by reading.** DW1 only moves when the waving grid's draw is recorded: the jobs are joined before the frame is handed over, so
+it is in its own frame's list. The renderer swaps the sets before it looks at that list and makes the copy from the picture while it draws it. Both the
+copy and the draw therefore use the set of their own frame.
+
+Three single frames at scene cuts under water look odd (one with the fog of above water, two with the water's surface over the picture). No change of size was
+near them. They were not compared with 0.5.0, so whether they are older is not known.
+
+## 6. Not checked
 
 - GPU time on a console, and the cost of the record there.
-- **The rule changing the size by itself in the running game.** Vita3K's GPU is too fast: even with `SOTC_HY2_MS` lowered, the grab run never changed.
-  The swap was exercised by the A/B, and the rule's own C++ by `tools/hy1kit/govtest.py`, on this machine with the console's times. The two together
-  were not.
+- The change back to the full size under water, frame by frame (section 5).
+- The rule with a real GPU load: the times above were made up, and the console's were only replayed (`govtest.py`).
