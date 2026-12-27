@@ -451,12 +451,12 @@ def check(regions, path, enpath):
     en = read_lang(enpath) if enpath else {}
     bad = 0
     for k, v in d.items():
-        if k.startswith('@'):
+        if k.startswith(('@', 'menu: ', 'page: ')):  # (the port's own menus: M2's strings, not regions)
             continue
         if k not in ids:
             print('unknown id', k); bad += 1
         for mk in MARK_RX.findall(v):
-            if mk not in ICONS:
+            if mk not in ICONS and not re.fullmatch(r'@\d+', mk):  # {@n}: what follows starts n texels in (round TR1)
                 print('%s: unknown markup {%s}' % (k, mk)); bad += 1
         if v.count('*') % 2:
             print('%s: odd number of * (bold)' % k); bad += 1

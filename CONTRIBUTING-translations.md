@@ -29,6 +29,9 @@ cap.op2_01.1 = Vamos, Agro.
 - `*word*` is bold (the tutorial boxes stress a few words).
 - `{tri} {cir} {x} {sq} {L1} {R1} {ls} {rs} {start} {dl} {dr}` are button pictures: keep them, move them where
   your sentence needs them.
+- `{@n}` (menu pieces only): the text after it starts `n` texels from the piece's left edge. Three `save.*` pieces need it,
+  because the game also shows a part of them alone: `save.0.150` (its first 15 texels are the "to" of "Would you like
+  to save?"), `save.0.0` (from 112: "slot"), `save.165.43` (from 25: "console."). Keep the marks that are there.
 
 ## What the pieces are
 
@@ -42,6 +45,8 @@ cap.op2_01.1 = Vamos, Agro.
   these pieces in English word order** (for example "Insufficient free space on" + "MEMORY CARD" + "slot" + "1"). Translate each piece so the
   sequence still reads, keep each about as long as the English, and use `-` for a piece your language does not
   need. Menu pieces are squeezed and shrunk to fit their English room.
+  One piece serves several messages ("complete." is in "Save complete." and "Format complete."), so read them all put
+  together: `python3 tools/tr1_compose.py text disc/NICO.DAT <code>` prints every message, `docs/tr1.md` lists them.
 - `area.*`: place names (save shrines, the map). `pause.*` item names must match the names in `cap.item*`.
 
 ## Names and terms
