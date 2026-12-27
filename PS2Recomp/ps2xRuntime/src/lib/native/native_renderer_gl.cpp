@@ -2421,6 +2421,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // second of it takes the small set. Back when 3 s in a row stay under 18 ms there (about 30 at the full size: under 24
         // it would have changed 16 times over the console's Hydrus log, tools/hy1kit/govsim.py), 10 s after the change at the
         // least, twice as long each time it came straight back (up to 80 s). SOTC_HY2_MS=<over>,<under>: the two (testing).
+        // SOTC_HY2_FAKE: a made-up busy time in given frames (testing).
         double loadScore = 0.0, calm = 0.0, lowSince = 0.0, fullSince = 0.0, holdS = 10.0;
         uint64_t lowFrames = 0, lowTotal = 0, lowChanges = 0;
         bool loadGovern(bool wide);
@@ -6816,7 +6817,29 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             return std::pair<double, double>(over / 1000.0, under / 1000.0);
         }();
         const double now = static_cast<double>(native_renderer::nowUs()) / 1000000.0;
-        const double busy = std::min(gpu86::g_frameBusyUs / 1000000.0, 0.1);
+        double busy = std::min(gpu86::g_frameBusyUs / 1000000.0, 0.1);
+        // SOTC_HY2_FAKE=<from>,<to>,<ms>[;...] (testing, up to 4): the busy time in these frames made up (Vita3K's GPU takes 3 ms).
+        struct Fake
+        {
+            unsigned long long from = 0, to = 0;
+            double ms = 0.0;
+        };
+        static const std::array<Fake, 4> fakes = []
+        {
+            std::array<Fake, 4> f{};
+            const char *e = ps2_diag::env("SOTC_HY2_FAKE");
+            for (size_t i = 0; e && i < f.size(); ++i)
+            {
+                if (std::sscanf(e, "%llu,%llu,%lf", &f[i].from, &f[i].to, &f[i].ms) != 3)
+                    f[i] = Fake{};
+                e = std::strchr(e, ';');
+                e = e ? e + 1 : nullptr;
+            }
+            return f;
+        }();
+        for (const Fake &f : fakes)
+            if (arenaFrame >= f.from && arenaFrame < f.to)
+                busy = f.ms / 1000.0;
         if (!lowNow)
         {
             loadScore = busy >= limits.first ? loadScore + busy : std::max(loadScore - 2.0 * std::max(busy, 0.016), 0.0);
@@ -6835,7 +6858,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             loadScore = 0.0;
         }
         ++lowChanges;
-        std::fprintf(stderr, "[hy2] %.1f s: %s (GPU busy %.1f ms)\n", ps2_stats::sinceStart(), lowNow ? "back to the full picture" : "the small picture from here", busy * 1000.0);
+        std::fprintf(stderr, "[hy2] %.1f s, frame %llu: %s (GPU busy %.1f ms)\n", ps2_stats::sinceStart(), (unsigned long long)arenaFrame, lowNow ? "back to the full picture" : "the small picture from here", busy * 1000.0);
         return !lowNow;
 #else
         (void)wide;

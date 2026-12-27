@@ -9,6 +9,7 @@ members = re.search(r'        double loadScore = 0\.0.*\n.*\n', src)[0]
 body = re.search(r'    bool Renderer::loadGovern.*?\n    }\n', src, re.S)[0]
 code = r'''
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -21,7 +22,7 @@ namespace native_renderer { struct T { int hy2 = 1; } g_tune; T &tuning() { retu
 namespace ps2_stats { double sinceStart() { return g_now; } }
 namespace ps2_diag { const char *env(const char *n) { return getenv(n); } }
 namespace gpu86 { uint32_t g_frameBusyUs = 0; }
-struct Renderer { bool lowNow = false, lowReady = true;
+struct Renderer { bool lowNow = false, lowReady = true; uint64_t arenaFrame = 0;
 ''' + members + ' bool loadGovern(bool wide); };\n' + body + r'''
 int main(int, char **a)
 {
@@ -34,6 +35,7 @@ int main(int, char **a)
         const double h = 7 + std::max(b - 7, 0.0) * (b > 45 ? .64 : .9);
         for (int k = 0, n = atoi(e + 8); k < n; ++k)
         {
+            ++r.arenaFrame;
             g_now += (b + i) / 1000;
             gpu86::g_frameBusyUs = (uint32_t)((r.lowNow ? 7 + (h - 7) * .473 : h) * 1000);
             r.lowNow = r.loadGovern(true);

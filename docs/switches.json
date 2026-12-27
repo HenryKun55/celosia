@@ -20038,6 +20038,23 @@
    "docs/release_config.md"
   ]
  },
+ "SOTC_HY2_FAKE": {
+  "class": "D",
+  "default_now": "unset",
+  "proposed_default": "unset",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "HY2",
+  "evidence": "<from>,<to>,<ms>[;...]: the GPU busy time the governor reads made up in these frames (testing the change in Vita3K)",
+  "role": "switch",
+  "parent": "SOTC_HY2",
+  "docs": [
+   "docs/hy2.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
  "SOTC_HY2_MS": {
   "class": "D",
   "default_now": "44,18",
