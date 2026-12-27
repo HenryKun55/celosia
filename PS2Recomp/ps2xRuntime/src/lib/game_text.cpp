@@ -140,6 +140,7 @@ namespace game_text
         // a pack's state, looked at once (cleared when a download lands): kPack* below
         enum { kPackNone = 0, kPackOk = 1, kPackOld = 2, kPackBad = 3 };
         std::unordered_map<std::string, int> g_installed;
+        std::string g_bootOfferKey; // what lang_offered.txt keeps of the answer: the code, or "<code> <@compat>" for an out-of-date pack
         Language g_bootOffer;   // the first start's offer: lang/offer/<the system language>.bin
         // the download (vita_update.c does it on its own thread): its language, 0 none / 1 running / 2 landed / 3 failed
         std::string g_dlCode, g_dlError;
@@ -1100,21 +1101,27 @@ namespace game_text
 
     bool bootOffer(int languageSetting, std::string &code)
     {
-        if (off() || !l2() || languageSetting != 0)
+        if (off() || !l2())
             return false;
         std::lock_guard<std::mutex> lock(g_lock);
-        code = systemCode();
-        if (code == "en" || !known(code) || packThere(code))
+        code = codeOf(languageSetting);
+        if (code.empty() || code == "en" || !known(code) || packThere(code))
             return false;
+        // 0.6.0: a pack made for another version is there: the player had this language, picked by hand or not, and an update took
+        // it away. Asked once for each @compat, whatever was answered before.
+        const bool old = packState(code) == kPackOld;
+        if (!old && languageSetting != 0)
+            return false;
+        g_bootOfferKey = old ? code + " " + wantedCompat() : code;
         // offered once per language (a later "not now" is the player's answer)
         if (FILE *f = std::fopen(kOfferedPath, "r"))
         {
-            char line[32];
+            char line[64];
             bool seen = false;
             while (!seen && std::fgets(line, sizeof(line), f))
             {
                 line[std::strcspn(line, "\r\n")] = 0;
-                seen = code == line;
+                seen = g_bootOfferKey == line;
             }
             std::fclose(f);
             if (seen)
@@ -1136,7 +1143,7 @@ namespace game_text
         std::lock_guard<std::mutex> lock(g_lock);
         if (FILE *f = std::fopen(kOfferedPath, "a"))
         {
-            std::fprintf(f, "%s\n", code.c_str());
+            std::fprintf(f, "%s\n", g_bootOfferKey.empty() ? code.c_str() : g_bootOfferKey.c_str());
             std::fclose(f);
         }
         std::fprintf(stderr, "[l2] the first start's offer of the %s pack: %s\n", code.c_str(), answer);
