@@ -5,18 +5,16 @@
 # 7 lines of at most ~95 characters (with 8 the last row, "X: continue", is cut at the bottom edge) and write no non-Latin
 # names. The full notes are the GitHub release body.
 [en]
-Test build 0.5.
-The game's code was compiled again with a fresh profile and ordered by use: a smaller app.
-Heat haze: its work moved off the main thread, and is not done at all when the option is off.
-Better logs when the game stalls for long or when the world disappears while riding.
-Not tested on a real Vita yet: tell us how it runs on yours.
-Your saves, options and languages are kept.
+Test build 0.6.
+The water colossus fight is much faster: about 20 fps on our Vita, where it fell to 9.
+When the graphics chip cannot keep up, the picture gets softer for a while instead of slow.
+Fixed a random crash (it could happen anywhere, in every version since 0.3).
+The 16 translations were corrected: download your language again if the game offers it.
 Report bugs at github.com/HenryKun55/celosia/issues (logs in ux0:data/celosia).
 [pt]
-Versão de teste 0.5.
-Código do jogo recompilado com um perfil novo e ordenado pelo uso: o aplicativo ficou menor.
-Distorção de calor: o trabalho saiu da thread principal e não é feito com a opção desligada.
-Registros melhores quando o jogo trava por muito tempo ou o mundo some ao cavalgar.
-Ainda não testado em um Vita de verdade: conte como roda no seu.
-Seus saves, opções e idiomas são mantidos.
+Versão de teste 0.6.
+A luta com o colosso da água ficou bem mais rápida: uns 20 fps no nosso Vita, onde caía a 9.
+Quando o chip gráfico não dá conta, a imagem fica mais suave por um tempo em vez de lenta.
+Corrigida uma queda aleatória (podia acontecer em qualquer lugar, desde a versão 0.3).
+As 16 traduções foram corrigidas: baixe seu idioma de novo se o jogo oferecer.
 Conte bugs em github.com/HenryKun55/celosia/issues (logs em ux0:data/celosia).
