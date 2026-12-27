@@ -29,8 +29,12 @@
 #include "host_kit.h"
 
 #include "runtime/ps2_memory.h"
+#include "runtime/ps2_stats.h"
 
+#include <atomic>
+#include <cmath>
 #include <cstddef>
+#include <cstdio>
 
 namespace geometry_step
 {
@@ -147,6 +151,52 @@ namespace geometry_step
     {
         const V v5 = g.q(a);
         g.q(a, sel<7>(v5, vmul(v5, g.q(b))));
+    }
+
+    // Round WL2 (docs/wl2.md): the lost world's record. The motion root (+0x4e0) of a character is a few units; three times it held 0x5d6aaa03
+    // (1.06e18) in y, a word of the opening demo's packed motions. The first step whose root is beyond a million says in the log what was
+    // read or added last (`where`) and what the motion's +0x10 handle and the sub geometry slots name. At most 4 lines a boot; it only reads.
+    inline bool lost(const Block &g, uint32_t root)
+    {
+        const float *const v = g.p<float>(root);
+        return !(std::fabs(v[0]) < 1e6f && std::fabs(v[1]) < 1e6f && std::fabs(v[2]) < 1e6f);
+    }
+    inline std::atomic<int> g_lostLines{4};
+    __attribute__((noinline, cold)) void lostLine(const Block &g, const char *where, uint32_t obj, uint32_t cls, uint32_t motion, float frame)
+    {
+        if (g_lostLines.fetch_sub(1, std::memory_order_relaxed) <= 0)
+        {
+            g_lostLines.store(0, std::memory_order_relaxed);
+            return;
+        }
+        const auto word = [&](uint32_t at) { return at >= 0x1000u && at < 0x01FFFFFCu ? g.word(at & ~3u) : 0u; };
+        const auto handle = [&](uint32_t p, uint32_t (&o)[5]) // the word, the holder, its base, the record, the record's second word
+        {
+            o[0] = word(p);
+            const uint32_t back = o[0] & 0x3FFFFu;
+            o[1] = back != 0u ? word(p - back) : 0u;
+            o[2] = o[1] != 0u ? word(o[1] + 0x10u) : 0u;
+            o[3] = o[1] != 0u ? o[2] + ((o[0] >> 18) & 0xFFFu) * word(word(o[1] + 8u) + 0xCu) : 0u;
+            o[4] = o[3] != 0u ? word(o[3] + 4u) : 0u;
+        };
+        uint32_t h[5];
+        handle(motion + 0x10u, h);
+        const uint32_t root = cls + 0x4E0u;
+        std::fprintf(stderr, "[wl2] frame %llu: object %08x root %08x %08x %08x after %s; motion %08x at %.2f; +10 %08x holder %08x base %08x record %08x (%08x %08x %08x)\n",
+                     (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed), (unsigned)obj, (unsigned)word(root), (unsigned)word(root + 4u), (unsigned)word(root + 8u), where,
+                     (unsigned)motion, frame, (unsigned)h[0], (unsigned)h[1], (unsigned)h[2], (unsigned)h[3], (unsigned)word(h[3]), (unsigned)h[4], (unsigned)word(h[3] + 8u));
+        const uint32_t slots = word(cls + 0x30Cu), n = word(cls + 0x3FCu);
+        for (uint32_t i = 0; i < n && i < 16u; ++i)
+        {
+            const uint32_t at = slots + i * 0x80u, gp = word(at + 4u);
+            if (static_cast<int32_t>(word(at + 0x44u)) < 0 || gp == 0u)
+                continue;
+            uint32_t a[5], b[5];
+            handle(gp + 8u, a);
+            handle(gp + 0x28u, b);
+            std::fprintf(stderr, "[wl2]   sub geometry %u: %08x; +8 %08x holder %08x record %08x; base motion +28 %08x holder %08x record %08x\n", (unsigned)i, (unsigned)gp, (unsigned)a[0],
+                         (unsigned)a[1], (unsigned)a[3], (unsigned)b[0], (unsigned)b[1], (unsigned)b[3]);
+        }
     }
 
     // the exit: the callee-saved registers and f20-f22 from the frame
@@ -306,6 +356,10 @@ namespace geometry_step
             }
         }
 
+        const bool rootLost = lost(g, s3); // (round WL2)
+        if (__builtin_expect(rootLost, 0))
+            lostLine(g, "the motion's root was read", obj, s1, motion, frame);
+
         const uint32_t anim = k->anim;
         if (!dyn)
         {
@@ -379,7 +433,10 @@ namespace geometry_step
                 addXyz(g, s2, sub);
                 t.set(5, bits(scale));
                 g.q(sub, vmul(g.q(sub), bc<0>(t.vec(5))));
+                if (__builtin_expect(!rootLost && lost(g, s3), 0))
+                    lostLine(g, "the sub geometries were added", obj, s1, motion, frame);
             }
+            const bool lostHere = lost(g, s3);
 
             // the motion's +0x10 handle: its record's offset vector (w 1) added to the root
             const uint32_t rec = handleRecord(t, g, motion + 0x10u, 0x010BCC20u, 0x010BCC24u);
@@ -395,6 +452,8 @@ namespace geometry_step
                 fr->axis[3] = 0x3F800000u;
                 std::memcpy(fr->quat, fr->axis, 16);
                 addXyz(g, s3, sp + 0x20u);
+                if (__builtin_expect(!lostHere && lost(g, s3), 0))
+                    lostLine(g, "the motion's +0x10 offset was added", obj, s1, motion, frame);
             }
             // both root vectors scaled by the class's +0x90; the second by +0x570, then by f22 into +0x9e0
             mulXyz(g, s3, s7);

@@ -20675,5 +20675,85 @@
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_SQ1_LOG": {
+  "class": "D",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/cw1_coll.cpp"
+  ],
+  "round": "SQ1",
+  "evidence": "[sq1]: one line for a frame over 80 ms with its segment queries (0: off)",
+  "role": "dev",
+  "docs": [
+   "docs/sq1.md"
+  ],
+  "compiled_out_by_release_build": false,
+  "f1": "std::getenv: in every build"
+ },
+ "SOTC_SQ1_ALL": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/cw1_coll.cpp"
+  ],
+  "round": "SQ1",
+  "evidence": "=1: an [sq1] line for every frame",
+  "role": "dev",
+  "docs": [
+   "docs/sq1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_RIDE_LEDGE": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_replay.cpp"
+  ],
+  "round": "SQ1",
+  "evidence": "=<frames after the mount>,<x>,<y>,<z>,<to x>,<to z>,<frames a try>,<tries>: the mounted pair put at a place and steered over an edge",
+  "role": "dev",
+  "docs": [
+   "docs/wl2.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_RIDE_LEDGE_STICK": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_replay.cpp"
+  ],
+  "round": "SQ1",
+  "evidence": "=0: the stick is left to the input script",
+  "role": "dev",
+  "docs": [
+   "docs/wl2.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_RIDE_WAY": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_replay.cpp"
+  ],
+  "round": "WL2",
+  "evidence": "=<x>,<z>[;<x>,<z>...]: the ridden horse steered round these places with the pad only",
+  "role": "dev",
+  "docs": [
+   "docs/wl2.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  }
 }

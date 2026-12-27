@@ -4277,7 +4277,12 @@ namespace decomp_collision
                 pf15::probe::begin(site, fa, fb, group, h.filter[0]);
                 t0 = pf15::probe::now();
             }
+            cw1::sq1::Mark sqMark; // (round SQ1: the long frames' record)
+            if (cw1::sq1::on())
+                cw1::sq1::begin(sqMark);
             const bool any = cw1::segment(q, hit);
+            if (cw1::sq1::on())
+                cw1::sq1::end(sqMark, ra, &a.x, &b.x, group, any);
             // (an object, part or surface judge ran guest code: the camera's window is made again; not for the game's getters: the
             // class GetLayoutClass computes by a call (an object of such a class goes through segObject itself, every time) and
             // the id judge, the filter of a crossing surface's attribute bits (the camera's CollisionPlaneJudgeCallbackCameraVisibility

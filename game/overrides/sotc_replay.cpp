@@ -1224,6 +1224,172 @@ namespace sotc_replay
             }
         }
 
+        // Round SQ1 (docs/sq1.md): SOTC_RIDE_LEDGE=<frames after the mount>,<x>,<y>,<z>,<to x>,<to z>,<frames a try>,<tries>: while Wander rides,
+        // Agro is put at (x, y, z) of the world facing (to x, to z), steered there and spurred on (CROSS), so that every run goes over
+        // the same edge; again <tries> times while Wander stays on. A line a try: the way, the height the game counts (his class'
+        // +0x51c: the fall's top, +0x10b4, less his place) and whether Wander was thrown off. The first also lists the conditions
+        // on that height (type 0x3b of the characters' control definitions, low / high: ctrl_cond.cpp) found in memory.
+        struct RideLedge
+        {
+            float p[3] = {}, to[2] = {};
+            uint64_t after = 0, every = 0, mounted = 0, at = 0, nextLine = 0;
+            uint32_t tries = 0, done = 0;
+            float counted = 0.0f, high = 0.0f, low = 0.0f;
+            float trail[8][2] = {}, side = -1.0f, errSum = 0.0f;
+            uint32_t trailN = 0, errN = 0;
+            bool open = false, lost = false;
+        } g_ledge;
+        // The stick from his heading (his last 8 steps) to the way to d.to: the camera trails him, so up is ahead. The side the stick
+        // turns him to is found as for Wander: flipped when the error stays large. CROSS for 5 steps of 24.
+        void steerAgro(RideLedge &d, float x, float z, bool rides, uint64_t age)
+        {
+            float *const old = d.trail[d.trailN++ & 7u];
+            const float hx = x - old[0], hz = z - old[1], dx = d.to[0] - x, dz = d.to[1] - z;
+            old[0] = x;
+            old[1] = z;
+            float a = 0.0f;
+            if (d.trailN > 8u && hx * hx + hz * hz > 0.04f && hx * hx + hz * hz < 100.0f)
+            {
+                a = d.side * std::atan2(dz * hx - dx * hz, dx * hx + dz * hz);
+                d.errSum += std::fabs(a);
+                if (++d.errN == 60u)
+                {
+                    if (d.errSum / 60.0f > 1.4f)
+                        d.side = -d.side;
+                    d.errN = 0;
+                    d.errSum = 0.0f;
+                }
+            }
+            PSPadBackend::setSteerStick(rides, std::sin(a), -std::cos(a));
+            PSPadBackend::setSteerButtons(rides && (age % 24u) < 5u ? 0x4000u : 0u);
+        }
+        // Round WL2 (docs/wl2.md): SOTC_RIDE_WAY=<x>,<z>[;<x>,<z>...]: once he rides, Agro is steered through these places of the world, from
+        // the first again after the last (a place counts within 6 units; one not reached in 900 frames is left out). Nothing of the
+        // game's is written: only the pad. A line a place, one when his place is lost, one when Wander comes off.
+        std::vector<std::pair<float, float>> g_way;
+        void wayStep(uint32_t horse, bool rides)
+        {
+            static RideLedge d;
+            static size_t at = 0;
+            static uint32_t rounds = 0;
+            const uint64_t fr = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+            if (!rides || d.lost)
+            {
+                if (d.open)
+                {
+                    PSPadBackend::setSteerStick(false, 0, 0);
+                    PSPadBackend::setSteerButtons(0);
+                    std::fprintf(stderr, "[way] frame %llu: %s, place %u of round %u, last %.2f %.2f %.2f, fall counted %.2f\n", (unsigned long long)fr, d.lost ? "lost" : "OFF THE HORSE", (unsigned)at, rounds,
+                                 d.p[0], d.p[1], d.p[2], d.counted);
+                }
+                d.open = false;
+                d.counted = 0.0f;
+                return;
+            }
+            const uint32_t cls = horse + 0x90u;
+            const float *const real = g_mem.p<float>(g_mem.word(cls + 0x134u));
+            const float *const place = object(horse).place;
+            if (!d.open)
+            {
+                d.open = true;
+                d.at = d.mounted = fr;
+                d.trailN = 0;
+            }
+            if (!(std::fabs(real[0]) + std::fabs(real[1]) + std::fabs(real[2]) < 20000.0f))
+            {
+                d.lost = true;
+                std::fprintf(stderr, "[way] frame %llu: LOST: Agro's place is %g %g %g (bits %08x %08x %08x; last %.2f %.2f %.2f)\n", (unsigned long long)fr, real[0], real[1], real[2],
+                             g_mem.word(g_mem.word(cls + 0x134u)), g_mem.word(g_mem.word(cls + 0x134u) + 4u), g_mem.word(g_mem.word(cls + 0x134u) + 8u), place[0], place[1], place[2]);
+                return;
+            }
+            d.counted = std::fmax(d.counted, g_mem.p<float>(cls + 0x51Cu)[0]);
+            std::memcpy(d.p, place, 12);
+            d.to[0] = g_way[at].first;
+            d.to[1] = g_way[at].second;
+            const float dx = d.to[0] - place[0], dz = d.to[1] - place[2];
+            const bool there = dx * dx + dz * dz < 36.0f;
+            if (there || fr >= d.at + 900u)
+            {
+                std::fprintf(stderr, "[way] frame %llu: place %u of round %u %s, at %.2f %.2f %.2f, fall counted %.2f\n", (unsigned long long)fr, (unsigned)at, rounds, there ? "reached" : "LEFT OUT", place[0],
+                             place[1], place[2], d.counted);
+                d.counted = 0.0f;
+                d.at = fr;
+                if (++at == g_way.size())
+                {
+                    at = 0;
+                    ++rounds;
+                }
+            }
+            steerAgro(d, place[0], place[2], true, fr - d.mounted);
+        }
+        void ledgeStep(const Guest &g, uint32_t horse, bool rides)
+        {
+            RideLedge &d = g_ledge;
+            const uint64_t fr = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+            const float x = object(horse).place[0], y = object(horse).place[1], z = object(horse).place[2];
+            const uint32_t cls = horse + 0x90u;
+            static const char *const stickEnv = ps2_diag::env("SOTC_RIDE_LEDGE_STICK"); // (0: the input script alone: the first pilot, docs/wl2.md)
+            static const bool stick = !stickEnv || std::atoi(stickEnv) != 0;
+            if (d.open)
+            {
+                const uint64_t age = fr - d.at;
+                if (std::fabs(x) + std::fabs(z) > 5.0f) // (his place in the world, not in a parent's space)
+                {
+                    d.high = std::fmax(d.high, y);
+                    d.low = std::fmin(d.low, y);
+                }
+                const float counted = g_mem.p<float>(cls + 0x51Cu)[0];
+                d.counted = std::fmax(d.counted, counted);
+                if (fr >= d.nextLine)
+                {
+                    d.nextLine = fr + 10u;
+                    std::fprintf(stderr, "[ledge] +%llu: Agro %.2f %.2f %.2f, fall %.2f, in the air %u, on %08x\n", (unsigned long long)age, x, y, z, counted, g_mem.p<uint8_t>(cls + 0x35Du)[0],
+                                 g_mem.word(cls + 0x124u));
+                }
+                const float *const real = g_mem.p<float>(g_mem.word(cls + 0x134u)); // his place as the ground code has it
+                if (!d.lost && !(std::fabs(real[0]) + std::fabs(real[1]) + std::fabs(real[2]) < 20000.0f))
+                {
+                    d.lost = true;
+                    std::fprintf(stderr, "[ledge] +%llu: LOST: Agro's place is %g %g %g (last %.2f %.2f %.2f)\n", (unsigned long long)age, real[0], real[1], real[2], x, y, z);
+                }
+                if (stick)
+                    steerAgro(d, x, z, rides, age);
+                if (!rides || age >= d.every)
+                {
+                    std::fprintf(stderr, "[ledge] try %u, frames %llu-%llu: the game counted a fall of %.2f, place %.2f to %.2f: %s\n", ++d.done, (unsigned long long)d.at, (unsigned long long)fr,
+                                 d.counted, d.high, d.low, rides ? "KEPT" : "THROWN");
+                    d.open = false;
+                    PSPadBackend::setSteerStick(false, 0, 0);
+                    PSPadBackend::setSteerButtons(0);
+                }
+            }
+            if (!rides)
+            {
+                d.mounted = 0;
+                return;
+            }
+            if (!d.mounted)
+                d.mounted = fr;
+            if (d.open || d.lost || d.done >= d.tries || fr < d.mounted + d.after)
+                return;
+            if (!d.done)
+                for (uint32_t a = 0x1400000u; a < 0x1FFFFC0u; a += 4u)
+                    if (g_mem.word(a) == 0x3Bu && g_mem.word(a + 0x28u) <= 1u)
+                    {
+                        const float lo = g_mem.p<float>(a + 4u)[0], hi = g_mem.p<float>(a + 0xCu)[0];
+                        if (lo >= 0.5f && lo < 1000.0f)
+                            std::fprintf(stderr, "[ledge] condition 3b at %08x: %.3f .. %.3f\n", a, lo, hi);
+                    }
+            const float p[4] = {-d.p[0], d.p[1], -d.p[2], std::atan2(d.p[0] - d.to[0], d.p[2] - d.to[1])}; // (the teleport's numbers)
+            d.at = d.nextLine = fr;
+            d.open = true;
+            d.counted = 0.0f;
+            d.trailN = 0;
+            d.high = d.low = d.p[1];
+            g.setPos(horse, p, 0.0f);
+            std::fprintf(stderr, "[ledge] frame %llu: Agro at %.2f %.2f %.2f put at %.2f %.2f %.2f\n", (unsigned long long)fr, x, y, z, d.p[0], d.p[1], d.p[2]);
+        }
+
         // The ride flag (SOTC_RIDE_FLAG) and the steering toward Agro (SOTC_RIDE_STEER), once an Agro step.
         void rideStep(const Guest &g)
         {
@@ -1324,6 +1490,10 @@ namespace sotc_replay
                         PSPadBackend::setSteerButtons(close && (beat % 16u) < 6u ? 0x1000u : 0u);
                 }
             }
+            if (g_ledge.tries && okHorse)
+                ledgeStep(g, g_horse, h != 0u);
+            if (!g_way.empty() && okHorse)
+                wayStep(g_horse, h != 0u);
             if (h != g_rideSeen)
             {
                 g_rideSeen = h;
@@ -2418,6 +2588,27 @@ namespace sotc_replay
                 if (std::sscanf(c, "%llu,%f,%f,%f,%f,%u", &from, &g_grab.x, &g_grab.z, &g_grab.wallX, &g_grab.wallZ, &g_grab.tries) != 6)
                     g_grab.tries = 0;
                 g_grab.from = from;
+            }
+            if (const char *c = ps2_diag::env("SOTC_RIDE_WAY")) // round WL2
+                for (const char *e = c; *e;)
+                {
+                    char *q = nullptr;
+                    const float wx = std::strtof(e, &q);
+                    if (q == e || *q != ',')
+                        break;
+                    const float wz = std::strtof(q + 1, &q);
+                    g_way.push_back({wx, wz});
+                    e = *q == ';' ? q + 1 : q;
+                    if (*q != ';')
+                        break;
+                }
+            if (const char *c = ps2_diag::env("SOTC_RIDE_LEDGE")) // round SQ1
+            {
+                unsigned long long after = 0, every = 0;
+                if (std::sscanf(c, "%llu,%f,%f,%f,%f,%f,%llu,%u", &after, &g_ledge.p[0], &g_ledge.p[1], &g_ledge.p[2], &g_ledge.to[0], &g_ledge.to[1], &every, &g_ledge.tries) != 8)
+                    g_ledge.tries = 0;
+                g_ledge.after = after;
+                g_ledge.every = every;
             }
             g_rideFlag = g_wl1.on || !g_wl1.path.empty() || g_grab.tries || g_steerFrom || !g_teleports.empty() || (ps2_diag::env("SOTC_RIDE_FLAG") && std::atoi(ps2_diag::env("SOTC_RIDE_FLAG")) > 0);
             if (((pos && std::atoi(pos) > 0) || !g_teleports.empty() || g_teleportList || g_teleportPosEvery || g_teleportObjsEvery || g_rideFlag) && runtime.hasFunction(kHorseStep))
