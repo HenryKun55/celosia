@@ -200,6 +200,22 @@ namespace cw1
         uint64_t segUs, segSkinChecked, segMade, segSkinNear, segSkinFlag, segSkinKnown, segSkinPartsNear, posedParts, posedTris, posedTopo, posedVerts; // round PF1 (SOTC_CW1_LOG: the segment test's time and its skinned loop)
     };
     extern Stats g_stats;
+
+    // ---- Round SQ1 (docs/sq1.md): the segment queries of a long frame. Every segment test is timed and its counts kept until the frame ends
+    // (the worst one, and each caller's share); a frame over 80 ms gets one [sq1] line in the log, at most 8 in a row and one every 30 frames after.
+    // On in every build; SOTC_SQ1_LOG=0 (std::getenv) turns it off. SOTC_SQ1_ALL=1 (dev): a line for every frame.
+    namespace sq1
+    {
+        extern uint64_t g_parsed, g_parsedBlocks, g_drops, g_remade; // leaves parsed, their blocks, models dropped for room, instances made again
+        struct Mark
+        {
+            uint64_t us, leaves, tested, parsed, objects;
+        };
+        bool on();
+        void begin(Mark &m);
+        void end(const Mark &m, uint32_t ra, const float *a, const float *b, uint32_t group, bool hit);
+        void frame(unsigned long long frame, uint64_t periodUs, const uint8_t *rdram, uint32_t horse); // the frame's end (game thread)
+    }
     extern bool g_segTimed; // round PF1: SOTC_CW1_LOG set
 
     // ---- Round PF8 (docs/pf8_collision.md): SOTC_PF8_PROBE=<frames>: where the fight's collision time goes, a [pf8p] line every

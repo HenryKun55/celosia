@@ -437,6 +437,7 @@ namespace cw1
         std::memcpy(i.shape, in<const uint8_t>(record), sizeof i.shape);
         i.gen = ++g_gen;
         i.cached = 0u;
+        ++sq1::g_remade;
     }
     Instance &instance(uint32_t object, uint32_t part)
     {
@@ -2000,6 +2001,8 @@ for (int k = 0; k < 3; ++k)
         if (!l.made || l.words[0] != w[0] || l.words[1] != w[1])
         {
             ++g_stats.leaves;
+            ++sq1::g_parsed;
+            sq1::g_parsedBlocks += (n + 3u) / 4u;
             pf8probe::count(pf8probe::kLeafParse, (n + 3u) / 4u);
             l.made = true;
             l.words[0] = w[0];
@@ -2036,6 +2039,7 @@ for (int k = 0; k < 3; ++k)
         if (g_blocks > kMaxBlocks)
         {
             pf8probe::count(pf8probe::kMeshDrop);
+            ++sq1::g_drops;
             for (auto it = g_meshes.begin(); it != g_meshes.end();)
                 if (it->second.used != frame)
                 {
@@ -3868,6 +3872,119 @@ for (int k = 0; k < 3; ++k)
         }
         return r.any;
     }
+    }
+    // Round SQ1: the segment queries of a long frame (cw1_coll.h).
+    namespace sq1
+    {
+        uint64_t g_parsed = 0, g_parsedBlocks = 0, g_drops = 0, g_remade = 0;
+        struct By
+        {
+            uint32_t ra, n;
+            uint64_t us, leaves, tested;
+        };
+        struct Worst
+        {
+            uint64_t us, leaves, tested, parsed, objects;
+            uint32_t ra, group;
+            float a[3], b[3];
+            bool hit;
+        };
+        constexpr int kBy = 12;
+        By g_by[kBy];
+        int g_byN = 0;
+        Worst g_worst{};
+        uint64_t g_us = 0;
+        bool on()
+        {
+            static const bool v = [] { const char *e = std::getenv("SOTC_SQ1_LOG"); return !e || e[0] != '0'; }();
+            return v;
+        }
+        void begin(Mark &m) { m = {segNow(), g_stats.segLeaves, g_stats.segTested, g_parsed, g_stats.segObjects}; }
+        void end(const Mark &m, uint32_t ra, const float *a, const float *b, uint32_t group, bool hit)
+        {
+            const uint64_t us = segNow() - m.us, leaves = g_stats.segLeaves - m.leaves, tested = g_stats.segTested - m.tested;
+            g_us += us;
+            int k = 0;
+            while (k < g_byN && g_by[k].ra != ra)
+                ++k;
+            if (k == g_byN)
+            {
+                if (g_byN < kBy)
+                    g_by[g_byN++] = {ra, 0u, 0u, 0u, 0u};
+                else
+                    k = kBy - 1; // (more callers than places: the last one holds the rest)
+            }
+            By &y = g_by[k];
+            ++y.n, y.us += us, y.leaves += leaves, y.tested += tested;
+            if (us >= g_worst.us)
+                g_worst = {us, leaves, tested, g_parsed - m.parsed, g_stats.segObjects - m.objects, ra, group, {a[0], a[1], a[2]}, {b[0], b[1], b[2]}, hit};
+        }
+        __attribute__((noinline)) void line(unsigned long long frame, uint64_t periodUs, const uint8_t *rdram, uint32_t horse, const Stats &was, const uint64_t *w)
+        {
+            auto f = [rdram](uint32_t at) { float v; std::memcpy(&v, rdram + (at & 0x1FFFFFCu), 4); return v; };
+            auto u = [rdram](uint32_t at) { uint32_t v; std::memcpy(&v, rdram + (at & 0x1FFFFFCu), 4); return v; };
+            const uint32_t index = u(0x01465900u) & 0xFFFFu;
+            uint32_t object = index ? u(0x0021B900u + index * 24u) : 0u;
+            bool ride = false;
+            if ((!object || object >= 0x2000000u - 0x180u) && horse && horse < 0x2000000u - 0x180u)
+                object = horse, ride = true;
+            float at[3] = {0.0f, 0.0f, 0.0f};
+            if (object && object < 0x2000000u - 0x180u)
+                for (uint32_t j = 0; j < 3u; ++j)
+                    at[j] = f(object + 0x170u + j * 4u);
+            auto d = [&](uint64_t Stats::*m) { return static_cast<unsigned>(g_stats.*m - was.*m); };
+            char by[200];
+            int n = 0;
+            by[0] = 0;
+            for (int round = 0; round < 3; ++round)
+            {
+                int best = -1;
+                for (int k = 0; k < g_byN; ++k)
+                    if (g_by[k].n != 0u && (best < 0 || g_by[k].us > g_by[best].us))
+                        best = k;
+                if (best < 0 || n < 0 || n >= static_cast<int>(sizeof by) - 60)
+                    break;
+                By &y = g_by[best];
+                n += std::snprintf(by + n, sizeof by - n, " %08x %.1f ms (%u, %u leaves, %u tested)", (unsigned)y.ra, y.us / 1000.0, (unsigned)y.n, (unsigned)y.leaves,
+                                   (unsigned)y.tested);
+                y.n = 0u;
+            }
+            const Worst &x = g_worst;
+            const float dx = x.b[0] - x.a[0], dy = x.b[1] - x.a[1], dz = x.b[2] - x.a[2];
+            std::fprintf(stderr,
+                         "[sq1] frame %llu: %.1f ms, segments %.1f ms (%u: objects %u parts %u leaves %u tested %u made %u hits %u) | world: leaves parsed %u (blocks %u) "
+                         "models dropped %u instances %u evicted %u fills %u | by%s | worst %08x %.1f ms length %.1f (%.1f %.1f %.1f > %.1f %.1f %.1f) hit %d group %08x "
+                         "objects %u leaves %u tested %u parsed %u | %s %.1f %.1f %.1f\n",
+                         frame, periodUs / 1000.0, g_us / 1000.0, d(&Stats::segments), d(&Stats::segObjects), d(&Stats::segParts), d(&Stats::segLeaves),
+                         d(&Stats::segTested), d(&Stats::segMade), d(&Stats::segHits), (unsigned)(g_parsed - w[0]), (unsigned)(g_parsedBlocks - w[1]),
+                         (unsigned)(g_drops - w[2]), (unsigned)(g_remade - w[3]), d(&Stats::evicted), d(&Stats::fills), by, (unsigned)x.ra, x.us / 1000.0,
+                         std::sqrt(dx * dx + dy * dy + dz * dz), x.a[0], x.a[1], x.a[2], x.b[0], x.b[1], x.b[2], x.hit ? 1 : 0, (unsigned)x.group, (unsigned)x.objects,
+                         (unsigned)x.leaves, (unsigned)x.tested, (unsigned)x.parsed, ride ? "horse" : "player", at[0], at[1], at[2]);
+        }
+        void frame(unsigned long long frame, uint64_t periodUs, const uint8_t *rdram, uint32_t horse)
+        {
+            if (!on())
+                return;
+            static const bool all = [] { const char *e = ps2_diag::env("SOTC_SQ1_ALL"); return e && e[0] == '1'; }();
+            static Stats was{};
+            static uint64_t w[4] = {};
+            static uint32_t left = 8u, since = 0u;
+            if (left < 8u && ++since >= 30u)
+                ++left, since = 0u;
+            if ((periodUs > 80000u && left != 0u) || all)
+            {
+                if (rdram)
+                    line(frame, periodUs, rdram, horse, was, w);
+                if (left != 0u && !all)
+                    --left;
+            }
+            was = g_stats;
+            w[0] = g_parsed, w[1] = g_parsedBlocks, w[2] = g_drops, w[3] = g_remade;
+            g_byN = 0;
+            g_us = 0u;
+
+            g_worst = Worst{};
+        }
     }
     // Round PF15: the camera's test ran guest code (a judge by call): its window is not used again.
     void pf15Dirty() { pf15w::g_wins[0].dirty = pf15w::g_wins[1].dirty = true; }

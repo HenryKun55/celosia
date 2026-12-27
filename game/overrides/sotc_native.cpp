@@ -224,6 +224,7 @@ namespace s3chara { bool on(); }
 #include "w1_disp.h" // round W1
 #include "pf9_draw.h" // round PF9: the joins and the game thread's DT1 records by frame parity
 #include "sotc_p2.h" // round W1: the direct brackets
+#include "cw1_coll.h" // round SQ1: the segment queries of a long frame
 
 namespace native_renderer
 {
@@ -5085,6 +5086,7 @@ namespace sotc_native
         if (last)
         {
             const uint64_t period = now - last;
+            cw1::sq1::frame((unsigned long long)g_frame, period, g_ram, sotc_replay::horseObject()); // (round SQ1: the segment queries of a long frame)
             char split[960];
             split[0] = 0;
             // Round 33: the job lag (hand-over to the worker taking it up: avg
