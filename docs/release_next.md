@@ -59,8 +59,8 @@ Packs from 0.6.0, 0.6.1 and 0.6.2 work in all three; older ones do not.
 ### Known issues
 
 - The frame rate is not locked at 30 yet and drops in heavy scenes.
-- 0.6.2 itself has not been tried yet, on a Vita or in the emulator: it is 0.6.1 plus the change in how the game closes. 0.6.1's game code
-  was played on a real Vita for about three minutes and tested in the Vita3K emulator. Please report anything odd.
+- 0.6.2 itself has not been played on a real Vita yet. In the Vita3K emulator it loaded a save, then closed, installed an update and
+  started again. 0.6.1's game code was played on a real Vita for about three minutes. Please report anything odd.
 - The game's own tutorial pictures still show the default buttons after a remap.
 - Seen four times in our tests, always after a test tool had moved the player across the map: while riding, the ground, Agro and
   Wander disappeared and the screen stayed white. The cause is not found yet. If it happens to you, please send `flight.txt` and

@@ -13,5 +13,12 @@ present hook's lambda (ELF 0x81ef2634). PS2Runtime::run had set the hook to null
 inside it. The download was whole and "starting updater.bin" was never logged. Every release before this one has the defect, and the version that
 is installed is the one that closes: updating FROM them can still crash.
 
-**Not checked when it was published (the user's decision):** any run of this package, in Vita3K or on a Vita. The fix rests on
-the dump and the code.
+Published before any run of this package (the user's decision). Checked minutes later:
+
+| check (Vita3K) | package | result |
+|---|---|---|
+| Load Game, then a whole update from a local server (`tools/up2kit/upsrv.py`): download, close, updater.bin, 133 files, the new version starts | k1 | good, 0 Unhandled |
+
+**Not checked:** this package on a real Vita; the old version's crash was not reproduced in Vita3K (not tried).
+**Open:** the update check uses api.github.com, 60 requests an hour for one internet address: when they are spent it only says so.
+github.com/.../releases/latest answers with the tag and has no such limit.
