@@ -9,6 +9,7 @@ disc reads; the core dump in ux0:data was a 7 680-byte psp2core-*.psp2dmp.tmp. V
 
 ## 0. Problems first
 
+- **Since 2026-12-28 the handler is off unless SOTC_CR3_KU=1**: an old kubridge crashed the game at start (a player's dump; 0.3.1 is good).
 - **The exception handler is not proven on the console.** It needs the kubridge plugin, which the game does not load: it works
   only where the console's own config already loads kubridge (v0.3+). Vita3K implements kubridge's calls (the bridge loads, both
   handlers register, `[cr3] ... exception handler: kubridge`), but it calls a handler only for pages protected with

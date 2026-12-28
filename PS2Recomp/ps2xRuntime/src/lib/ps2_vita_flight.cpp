@@ -483,8 +483,13 @@ namespace flight
             g_excState.store(2, std::memory_order_release);
             giveBack(); // the faulting instruction runs again and faults again: the system's crash path
         }
+        // Off unless SOTC_CR3_KU=1. With an old kubridge on the console (0.3.1 is good) the bridge loads, but the call jumps to 0:
+        // the game died half a second after its start (a player's dump, 2026-12-27; 0.4.0 to 0.6.2). A diagnostic must not do that.
         void bridge()
         {
+            const char *e = std::getenv("SOTC_CR3_KU");
+            if (!e || std::atoi(e) == 0)
+                return;
             std::memset(&g_ku, 0, sizeof(g_ku));
             Cr3KuBridge *bp = &g_ku;
             g_kuLoad = sceKernelLoadStartModule("app0:module/celosia_cr3u.suprx", sizeof(bp), &bp, 0, nullptr, &g_kuStatus);
