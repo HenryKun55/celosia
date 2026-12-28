@@ -633,6 +633,17 @@ namespace native_renderer
 #else
         int hy2 = 0;
 #endif
+        // Round MI1 (docs/mi1.md, the Vita GPU: the mist of the Hydrus fight), a sum of: 1 a layer whose particles have other
+        // draws between them split there, each heavy run of particles at half size (it was all left in the picture); 2 the
+        // half-size picture with a depth buffer of its own (the picture's depth copied into it once), its particles tested by
+        // the GPU instead of by reading the depth at every pixel; 4 (with 2) in the small picture of round HY2 only, a run of 12
+        // pictures of particles or more at a third of the size instead of half. SOTC_MI1=0..7 (0: as before; read by a release
+        // build too); A/B name `mi1`.
+#if defined(__vita__)
+        int mi1 = 7;
+#else
+        int mi1 = 0;
+#endif
         // Round GX1 (docs/decomp_gx1.md, the Vita GPU):
         // gx1At: a draw through a lean CUT or SOFT program (alpha test) with no
         // guard and no background fog goes through a program of its own (the

@@ -20010,7 +20010,7 @@
    "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
   ],
   "round": "HY1",
-  "evidence": "with SOTC_GL_FREEZE: the frozen frame is the first from n with the water's mirror and, in layer 11, particles and another draw; 2 (round HY2) the first under water; 3 the one after a picture with 6 pictures of mist or more",
+  "evidence": "with SOTC_GL_FREEZE: the frozen frame is the first from n with the water's mirror and, in layer 11, particles and another draw; 2 (round HY2) the first under water; 3 the one after a picture with 6 pictures of mist or more; 4 (round MI1) the one after a layer cut by SOTC_MI1",
   "role": "switch",
   "parent": "SOTC_GL_FREEZE",
   "docs": [
@@ -20959,6 +20959,57 @@
   "role": "dev",
   "docs": [
    "docs/sc1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_MI1": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/include/runtime/native_tuning.h",
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "MI1",
+  "evidence": "bits, default 7 on the Vita (0 elsewhere): 1 a particle layer with a draw in the way is cut there and its runs drawn at half size, 2 the half-size picture has its own depth buffer and the GPU tests it, 4 (with 2, in HY2's small picture) a run of 12 pictures or more at 120 x 104; =0: as before; A/B names mi1, mi17; read with std::getenv, so a release build reads it too",
+  "role": "switch",
+  "docs": [
+   "docs/mi1.md"
+  ]
+ },
+ "SOTC_MI1_LOG": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "MI1",
+  "evidence": "=<n>: every n frames, the sequence of draws of each particle layer of 2.5 pictures or more ([mi1l] lines)",
+  "role": "dev",
+  "parent": "SOTC_MI1",
+  "docs": [
+   "docs/mi1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_MI1_THICK": {
+  "class": "D",
+  "default_now": "unset (off)",
+  "proposed_default": "off / debug build only",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "MI1",
+  "evidence": "=<pictures>: where bit 4 starts, in place of 12",
+  "role": "dev",
+  "parent": "SOTC_MI1",
+  "docs": [
+   "docs/mi1.md"
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"

@@ -4119,6 +4119,24 @@ namespace sotc_native
                     std::fprintf(stderr, "[hy1ab] frame %llu: cuts %s (%d)\n", (unsigned long long)g_frame, t.hy1 ? "on" : "off", t.hy1);
                 lastHy1 = t.hy1;
             }
+            static const int atMi1 = indexOf("mi1"); // round MI1: all of it off in its windows
+            static int lastMi1 = -1;
+            if (atMi1 >= 0)
+            {
+                t.mi1 = isOffAt(atMi1) ? 0 : start.mi1;
+                if (t.mi1 != lastMi1)
+                    std::fprintf(stderr, "[mi1ab] frame %llu: %s (%d)\n", (unsigned long long)g_frame, t.mi1 ? "on" : "off", t.mi1);
+                lastMi1 = t.mi1;
+            }
+            static const int atMi17 = indexOf("mi17"); // round MI1 (pictures): three windows in turn: all of it, without the third size, none
+            if (atMi17 >= 0)
+            {
+                static int lastMi17 = -1;
+                t.mi1 = std::array<int, 3>{start.mi1, start.mi1 & 3, 0}[(g_frame / period) % 3u];
+                if (t.mi1 != lastMi17)
+                    std::fprintf(stderr, "[mi1ab] frame %llu: %s (%d)\n", (unsigned long long)g_frame, t.mi1 ? "on" : "off", t.mi1);
+                lastMi17 = t.mi1;
+            }
             static const int atHy12 = indexOf("hy12"); // round HY2 (pictures): three windows in turn: both, HY1 alone at the full size, neither
             static int lastHy12 = -1;
             if (atHy12 >= 0)
