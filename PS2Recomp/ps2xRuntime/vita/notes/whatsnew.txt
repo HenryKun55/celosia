@@ -1,15 +1,15 @@
 # What's new in this version: shown once, on the first start of a new version (platform/vita/update/boot_splash.cpp, round
 # AS1). UTF-8; one paragraph a line (wrapped on screen); [en]
-Test build 0.6.1.
-Swimming costs the processor less, most of all in the water colossus fight.
-Languages: a pack downloaded for 0.6.0 still works; nothing to download again.
-From 0.6.0: the water fight at about twice the speed and a random crash fixed.
+Test build 0.6.2.
+Fixed: the in-game update could crash when the game closed to install the new version.
+From 0.6.1: swimming costs the processor less, most of all in the water colossus fight.
+Languages: a pack downloaded for 0.6.0 or 0.6.1 still works.
 Your saves and options are kept.
 Report bugs at github.com/HenryKun55/celosia/issues (logs in ux0:data/celosia).
 [pt]
-Versão de teste 0.6.1.
-Nadar pesa menos no processador, principalmente na luta com o colosso da água.
-Idiomas: o pacote baixado na 0.6.0 continua valendo; não precisa baixar de novo.
-Da 0.6.0: a luta da água com cerca do dobro da velocidade e uma queda aleatória corrigida.
+Versão de teste 0.6.2.
+Corrigido: a atualização pelo jogo podia travar na hora de fechar para instalar.
+Da 0.6.1: nadar pesa menos no processador, principalmente na luta com o colosso da água.
+Idiomas: o pacote baixado na 0.6.0 ou na 0.6.1 continua valendo.
 Seus saves e opções são mantidos.
 Conte bugs em github.com/HenryKun55/celosia/issues (logs em ux0:data/celosia).
