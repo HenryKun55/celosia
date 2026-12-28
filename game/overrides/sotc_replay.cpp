@@ -588,13 +588,16 @@ namespace sotc_replay
         {
 #if defined(__vita__)
             std::fprintf(stderr, "[replay] hold %llu\n", (unsigned long long)frame);
+            std::fprintf(stderr, "%4600s\n", ""); // (round VX1: Vita3K writes the log out 4 KB at a time: the line above must reach the host now)
             std::fflush(stderr);
             std::this_thread::sleep_for(std::chrono::milliseconds(g_holdMs / 4));
             if (g_frameBufferShots)
                 saveDisplay(g_path + ".shot" + std::to_string(frame) + ".ppm");
             std::this_thread::sleep_for(std::chrono::milliseconds(g_holdMs - g_holdMs / 4));
 #else
-            std::this_thread::sleep_for(std::chrono::milliseconds(150));
+            // (round VX1: SOTC_REPLAY_HOLD_MS here too, before the picture is taken: the GS by its CPU raster runs many frames behind)
+            static const bool asked = ps2_diag::env("SOTC_REPLAY_HOLD_MS") != nullptr;
+            std::this_thread::sleep_for(std::chrono::milliseconds(asked ? g_holdMs : 150));
             ps2_stats::snapshotRequest.store(static_cast<int>(frame), std::memory_order_relaxed);
             for (int i = 0; i < 300 && ps2_stats::snapshotRequest.load(std::memory_order_relaxed) >= 0; ++i)
                 std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -690,6 +693,10 @@ namespace sotc_replay
                     kernelClock().loopFrames = g_loopFrames[g_tick - 1u];
                 finishTick(g_tick - 1u);
             }
+            // SOTC_REC_SLEEP_MS=<ms> (round VX1, recording): each frame that much longer, so a fast host records steps of 1/30 s as the PS2's.
+            static const int recSleep = ps2_diag::env("SOTC_REC_SLEEP_MS") ? std::atoi(ps2_diag::env("SOTC_REC_SLEEP_MS")) : 0;
+            if (g_mode == kRecord && recSleep > 0)
+                std::this_thread::sleep_for(std::chrono::milliseconds(recSleep));
             if (g_mode == kRecord && markPressed())
                 mark();
             if (g_mode == kReplay && g_tick > 0 && g_shots.count(g_tick - 1u))

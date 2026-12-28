@@ -1,5 +1,6 @@
 #include <memory>
 #include "ps2_runtime.h"
+#include "runtime/play_state.h" // round M3: the restart-only options (VX1: on every host)
 #include "runtime/ps2_stats.h"
 #include "runtime/ps2_hang.h"
 #include "runtime/flight.h"
@@ -18,7 +19,6 @@
 #include <exception>
 #if defined(__vita__)
 #include "runtime/host_menu.h"
-#include "runtime/play_state.h" // round M3: the restart-only options
 #include "../platform/vita/update/vita_update.h" // round UP1
 #endif
 #include <algorithm>

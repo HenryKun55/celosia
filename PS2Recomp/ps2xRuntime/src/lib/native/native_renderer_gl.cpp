@@ -6296,9 +6296,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                              hy1Stats.mixed + hy1Stats.additive ? hy1Stats.pictures / static_cast<double>(hy1Stats.mixed + hy1Stats.additive) : 0.0, hy1Stats.blocked / fr,
                              hy1Stats.blocked ? hy1Stats.blockedPictures / static_cast<double>(hy1Stats.blocked) : 0.0, hy1Stats.small / fr);
                 hy1Stats = {};
+#if defined(PS2X_NATIVE_VITA) // (round VX1: the other hosts have no GPU busy time nor vitaGL)
                 std::fprintf(stderr, "[hy2] hy2 %d: %llu of %.0f frames in the small picture (%ux%u; %s), %llu changes, %llu frames since the start; GPU busy %.1f ms the last frame; %u render targets\n",
                              native_renderer::tuning().hy2, (unsigned long long)lowFrames, fr, kLowW, kLowH, lowReady ? "made" : lowRefused ? "refused" : "not made",
                              (unsigned long long)lowChanges, (unsigned long long)lowTotal, gpu86::g_frameBusyUs / 1000.0, static_cast<unsigned>(vgl_celo_rt_count));
+#endif
                 lowFrames = 0;
                 r92Stats = {};
                 std::fprintf(stderr, "[r93] per frame: mirror93 %d: mirrors skipped %.2f, drawn %.2f | atop93 %d: blending off %.1f draws (%.0f vertices; alpha test at AREF >= 0x80 %.1f, cut with least alpha 1 %.1f); "

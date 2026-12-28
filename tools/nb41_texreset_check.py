@@ -186,6 +186,7 @@ static void makeWorld(Rng &r)
         g_entry.r[31][0] = r.chance(8) ? (r.next() & ~0xFFFFFFFFull) | ra : sxd(ra);
     }
     g_entry.r[5][0] = r.chance(4) ? 0u : r.chance(2) ? 1u : r.next();
+    g_entry.r[4][0] = g_entry.r[5][0]; // round VX1: the flag is a0 (the old body read a1): the same value in both
     { const uint32_t k = r.small(10); g_entry.f[12] = k < 3 ? 0.0f : k == 3 ? -0.0f : k == 4 ? bitsf(1u + r.small(1000u)) : k == 5 ? bitsf(oddBits(r)) : rf(r, -2, 2); }
     // the list
     const uint32_t nodes = r.chance(6) ? 0u : 1u + r.small(12);
@@ -403,6 +404,7 @@ int main(int argc, char **argv)
             }
             put32(g_ram[0], 0x01215E4Cu, 1u);
             g_entry.r[5][0] = 1u;
+            g_entry.r[4][0] = g_entry.r[5][0]; // round VX1: the flag is a0 (the old body read a1): the same value in both
             g_entry.f[12] = k ? 0.0f : 0.5f;
             g_animNative = true;
             std::memcpy(g_ram[1], g_ram[0], PS2_RAM_SIZE);

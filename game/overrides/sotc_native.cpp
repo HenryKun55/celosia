@@ -7413,6 +7413,24 @@ namespace sotc_native
         return ((t >> 16) & 1u) != 0u && (ztst == 2u || ztst == 3u) && vb1Z2D();
     }
 
+    // Round VX1: the haze strips' blend. The copies of the screen they sample (0x10f37c8, 0x13fdb28) set ALPHA_1 to 0x44 (normal:
+    // 0x10f3870 / 0x13fdbd0) in the strips' own layer, with a gsReg the 2D assembler is not fed: the strips took the ALPHA of
+    // whatever 2D draw came before them in the frame. After Hydrus' electric sparks (0x48, additive) that made the haze along
+    // Wander's limbs white bars (0.6.3, a player's photo). SOTC_HAZE_BLEND=0: as before.
+    struct HazeBlend
+    {
+        const uint64_t before;
+        explicit HazeBlend(bool haze) : before(g_2d.alpha)
+        {
+            static const bool on = !(std::getenv("SOTC_HAZE_BLEND") && std::atoi(std::getenv("SOTC_HAZE_BLEND")) == 0);
+            if (haze && on)
+                g_2d.alpha = 0x44u;
+        }
+        ~HazeBlend() { g_2d.alpha = before; }
+        HazeBlend(const HazeBlend &) = delete;
+        HazeBlend &operator=(const HazeBlend &) = delete;
+    };
+
     // glEnd's pairs and the 2D functions' gsReg writes being fed (round 28): a batch flushed then goes behind the model jobs.
     bool g_2dDefer = false;
     // Round 32: textured 2D batches go to the worker too (flush2D);
@@ -7487,9 +7505,9 @@ namespace sotc_native
         {
             static std::set<std::tuple<uint64_t, uint64_t, uint32_t>> seen;
             if (seen.insert({a.batchAlpha, a.batchPrim & 0x7F7u, a.batchLayer}).second && seen.size() < 200)
-                std::fprintf(stderr, "[2d-alpha] alpha %016llx prim %03llx layer %u header %08x verts %u rgba %02x%02x%02x%02x z %d w %.2f\n",
+                std::fprintf(stderr, "[2d-alpha] alpha %016llx prim %03llx layer %u header %08x verts %u rgba %02x%02x%02x%02x z %d w %.2f ra %08x script %08x\n",
                              static_cast<unsigned long long>(a.batchAlpha), static_cast<unsigned long long>(a.batchPrim & 0x7F7u), a.batchLayer, a.batchHeader,
-                             static_cast<unsigned>(a.batch.size()), a.batch[0].r, a.batch[0].g, a.batch[0].b, a.batch[0].a, a.batchZ ? 1 : 0, (double)a.batch[0].z);
+                             static_cast<unsigned>(a.batch.size()), a.batch[0].r, a.batch[0].g, a.batch[0].b, a.batch[0].a, a.batchZ ? 1 : 0, (double)a.batch[0].z, a.batchRa, a.batchScript);
         }
         state.blend = !(a.batchPrim & 0x40u) ? native_renderer::Blend::Opaque
                       : (mode == 0x48u ? native_renderer::Blend::Additive : native_renderer::Blend::Normal);
@@ -8014,6 +8032,7 @@ namespace sotc_native
             g_requested = kScreenCopy;
         if (!offScreen && start && end > start + 0x20u && end - start < 0x100000u && word(0x0118B5B0u) == 0u)
         {
+            const HazeBlend vx1(haze); // round VX1
             g_2dDefer = true;
             g_2d.source = u1GlEndNarrowed(ra) ? 10u : 9u; // (round U1: glEnd's, 10 narrowed by its caller)
             g_2d.ra = ra;
@@ -8049,6 +8068,7 @@ namespace sotc_native
             g_requested = kScreenCopy;
         g_layers.push_back(layer);
         g_2dDefer = true;
+        const HazeBlend vx1(haze); // round VX1
         for (uint32_t i = 0; i < count; ++i)
             feed2D(static_cast<uint32_t>(pairs[2u * i + 1u]) & 0xFFu, pairs[2u * i]);
         g_2dDefer = false;
@@ -8257,6 +8277,7 @@ namespace sotc_native
     bool hazeDraws(const uint64_t *pairs)
     {
         Assembler &a = g_2d;
+        const HazeBlend vx1(true); // round VX1
         const uint64_t blend = a.alpha & 0xFFu;
         const bool unchanged = (pairs[2] & 0x40u) && (blend & 3u) == ((blend >> 2) & 3u) && ((blend >> 6) & 3u) == 1u; // (flush2D's)
         static const bool idColours = ps2_diag::env("SOTC_NATIVE_IDCOLOR") != nullptr;
@@ -8295,6 +8316,7 @@ namespace sotc_native
         hj.kind = kJobHaze;
         HazeJob &job = hj.haze;
         haze_core::In &in = job.in;
+        const HazeBlend vx1(true); // round VX1
         in.prim = pairs[2];
         in.alpha = g_2d.alpha;
         in.eyeKnown = g_cameraContext != 0u;

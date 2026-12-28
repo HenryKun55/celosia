@@ -22,6 +22,10 @@
 // written (t_bail).
 // Proof: tools/nb42_texanim_check.py (the old bodies against this).
 #include "host_kit.h"
+#include "runtime/ps2_diag.h"
+
+#include <map>
+#include <mutex>
 
 namespace tex_anim
 {
@@ -221,6 +225,18 @@ namespace tex_anim
             *off = static_cast<uint16_t>((was + w) & 0xFFFu);
         }
 
+        // SOTC_TEXANIM_LOG=<n> (round VX1, debugging): every n-th call of each texture: its waves, scrolls, time and offsets.
+        static const unsigned logEvery = ps2_diag::env("SOTC_TEXANIM_LOG") ? static_cast<unsigned>(std::atoi(ps2_diag::env("SOTC_TEXANIM_LOG"))) : 0u;
+        if (logEvery)
+        {
+            static std::map<uint32_t, unsigned> calls;
+            static std::mutex lock;
+            std::lock_guard<std::mutex> hold(lock);
+            if (calls[s3]++ % logEvery == 0u)
+                std::fprintf(stderr, "[texanim] %08x: step %.4f time %.2f phase %.3f speed %.4f | scroll %d %d amp %u %u wobble %d %d (%.3f %.3f) period %.3f %.3f (%.3f %.3f, %.3f %.3f) | u %u v %u\n", s3,
+                             stepF, R->time, R->phase, R->speed, R->scroll[0], R->scroll[1], R->amp[0], R->amp[1], R->wobble[0], R->wobble[1], R->wobblePeriod[0], R->wobblePeriod[1],
+                             R->period[0], R->period[1], R->periodWobble[0], R->periodWobble[1], R->pwPeriod[0], R->pwPeriod[1], S->u, S->v);
+        }
         const auto finish = [&](uint32_t v0)
         {
             t.set(2, v0);

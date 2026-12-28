@@ -21,8 +21,11 @@
 #include <string>
 #include <vector>
 
+#include <unistd.h> // fsync (round VX1)
+
 #if defined(PLATFORM_VITA)
 #include <psp2/apputil.h>
+#include <psp2/io/fcntl.h>
 #include <psp2/system_param.h>
 #endif
 
@@ -529,6 +532,34 @@ namespace
         return 0.0;
     }
 
+    // Round VX1 (docs/vx1.md): the settings kept through a cut-off save. A console had settings.cfg at 0 bytes, so every option
+    // was back at its default. Each save now ends with a mark, is on the card before it replaces the old file, and the old file
+    // stays as settings.cfg.bak; load() takes the newest whole one. SOTC_SETTINGS_SAFE=0: as before.
+    constexpr const char *kEndMark = "settings_end";
+    bool settingsSafe()
+    {
+        static const bool on = [] { const char *e = std::getenv("SOTC_SETTINGS_SAFE"); return !(e && e[0] == '0'); }();
+        return on;
+    }
+
+    // The keys of a settings file. 0: no file; 1: empty, or without its version line; 2: read, no end mark (written by an older
+    // version, or cut off); 3: whole.
+    int readSettings(const char *path, std::vector<KeptValue> &out)
+    {
+        out.clear();
+        FILE *f = std::fopen(path, "r");
+        if (!f)
+            return 0;
+        char key[64];
+        float number = 0.0f;
+        while (std::fscanf(f, " %63[^=]=%f", key, &number) == 2)
+            out.push_back({key, static_cast<double>(number)});
+        std::fclose(f);
+        if (!findKept(out, "settings_version"))
+            return 1;
+        return findKept(out, kEndMark) ? 3 : 2;
+    }
+
     void save()
     {
         const native_renderer::AbUserView player; // round GP2: the player's values, never an A/B's
@@ -590,6 +621,34 @@ namespace
                 }
             }
             std::fprintf(f, "%s=%g\n", item.key, value);
+        }
+        if (settingsSafe())
+        {
+            std::fprintf(f, "%s=1\n", kEndMark);
+            const bool written = !std::ferror(f) && std::fflush(f) == 0 && fsync(fileno(f)) == 0;
+            if (std::fclose(f) != 0 || !written)
+            {
+                std::fprintf(stderr, "[settings] %s could not be written: the old file stays\n", tmpPath.c_str());
+                std::remove(tmpPath.c_str());
+                return;
+            }
+            // A whole file becomes the backup. One without the end mark (an older version's, or cut off) only where there is no
+            // whole backup already; an empty one never.
+            const std::string bakPath = std::string(kSettingsPath) + ".bak";
+            std::vector<KeptValue> before, kept;
+            const int had = readSettings(kSettingsPath, before);
+            if (had == 3 || (had == 2 && readSettings(bakPath.c_str(), kept) != 3))
+            {
+                std::remove(bakPath.c_str());
+                std::rename(kSettingsPath, bakPath.c_str());
+            }
+            else
+                std::remove(kSettingsPath);
+            std::rename(tmpPath.c_str(), kSettingsPath);
+#if defined(__vita__)
+            sceIoSync("ux0:", 0); // (the new names too, as the memory card's save does)
+#endif
+            return;
         }
         if (std::fclose(f) != 0)
             return;
@@ -928,8 +987,35 @@ static void loadFile()
         }
     } startValues; // taken when load() returns, whichever way
     g_fileValues.clear();
-    FILE *f = std::fopen(kSettingsPath, "r");
-    if (!f)
+    if (settingsSafe())
+    {
+        // settings.cfg when it is whole; else the whole one of .new (a save stopped before the rename) and .bak (the save
+        // before); else what settings.cfg has. An empty file with nothing to replace it is no file: the defaults.
+        const int got = readSettings(kSettingsPath, g_fileValues);
+        for (const char *end : {".new", ".bak"})
+        {
+            if (got == 3)
+                break;
+            const std::string path = std::string(kSettingsPath) + end;
+            std::vector<KeptValue> other;
+            const int have = readSettings(path.c_str(), other);
+            // (settings.cfg without the end mark but with as many keys: an older version wrote it whole after the backup)
+            if (have == 3 ? got == 2 && g_fileValues.size() + 1u >= other.size() : !(have == 2 && got < 2))
+                continue;
+            g_fileValues = other;
+            std::fprintf(stderr, "[settings] %s is %s: %s used\n", kSettingsPath, got == 0 ? "missing" : got == 1 ? "empty or damaged" : "cut off",
+                         path.c_str());
+            break;
+        }
+        if (g_fileValues.empty())
+        {
+            if (got == 1)
+                std::fprintf(stderr, "[settings] %s is empty and there is no backup: the defaults\n", kSettingsPath);
+            return;
+        }
+    }
+    FILE *f = settingsSafe() ? nullptr : std::fopen(kSettingsPath, "r");
+    if (!f && !settingsSafe())
     {
         // Round M8: a save that stopped after removing the old file and
         // before the rename left only the new one (save()).
@@ -937,13 +1023,14 @@ static void loadFile()
         if (std::rename(tmpPath.c_str(), kSettingsPath) == 0)
             f = std::fopen(kSettingsPath, "r");
     }
-    if (!f)
+    if (!f && !settingsSafe())
         return;
     char key[64];
     float number = 0.0f;
-    while (std::fscanf(f, " %63[^=]=%f", key, &number) == 2)
+    while (f && std::fscanf(f, " %63[^=]=%f", key, &number) == 2)
         g_fileValues.push_back({key, static_cast<double>(number)});
-    std::fclose(f);
+    if (f)
+        std::fclose(f);
     // A file from before round 24 (no settings_version) may hold a
     // measuring switch that came from env.txt, not from the player: the
     // subsystem profiler is not taken from it (it slows the game and keeps

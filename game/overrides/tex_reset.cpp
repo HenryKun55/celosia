@@ -1,10 +1,10 @@
-// Round NB41 (docs/decomp_nb41.md): texReset (0x10ab2a0, graphFrameInit's every frame, a1 = 1) as host C++. It replaces
+// Round NB41 (docs/decomp_nb41.md): texReset (0x10ab2a0, graphFrameInit's every frame, a0 = 1) as host C++. It replaces
 // decomp_texframe.cpp (round 48's body and round 49's fast one, the release's).
 //
 // The LOD scale (*0x118c180 = the camera's +0xc / 500, when iosgluGetCameraContext gives one), the two per-slot arrays at
 // *0x1215e44 / *0x1215e48 cleared for *0x1215e4c slots, vramReset, then every node of the texture list (*0x118c184, +0xc
-// next): its texture's record (+4 -> +0x28 -> +0x20 -> +0xc) +0x10..+0x1c zeroed and, with a1 set, texAnim (0x10a9ea8) on
-// the texture with f12 the caller's f12. With a1 set the texAnim calls are done one of three ways:
+// next): its texture's record (+4 -> +0x28 -> +0x20 -> +0xc) +0x10..+0x1c zeroed and, with a0 set, texAnim (0x10a9ea8) on
+// the texture with f12 the caller's f12. With a0 set the texAnim calls are done one of three ways:
 //   - f12 == 0 and the table's texAnim is its native: every call would be texAnim's first return (nothing written), so only
 //     the records are zeroed;
 //   - else the offload thread's (decomp_tex64.cpp: post) when it takes the loop;
@@ -20,6 +20,10 @@
 // epilogue leaves them (its 32-bit loads).
 // Proof: tools/nb41_texreset_check.py (the old body against this).
 #include "host_kit.h"
+#include "runtime/ps2_diag.h"
+
+#include <cstdio>
+#include <cstdlib>
 
 namespace tex_anim
 {
@@ -76,10 +80,21 @@ namespace tex_reset
         const Thread t{block, c, rt};
         const Block g{block};
         const uint32_t sp0 = t.get32(29), ra0 = t.get32(31), frame = sp0 - 0x20u;
-        const bool anim = t.get(5) != 0u;
+        // Round VX1: the flag is a0 (0x10ab2a8: daddu s1, a0, zero; graphFrameInit sets a0 = 1). Rounds 48 to NB41 read a1, which
+        // the original never sets here: whatever effectReset had left in it. With a 0 there no texture scrolled (the rain stood
+        // still, 0.6.3). SOTC_TEXANIM_A0=0: a1 as before.
+        static const bool flagA0 = !(std::getenv("SOTC_TEXANIM_A0") && std::atoi(std::getenv("SOTC_TEXANIM_A0")) == 0);
+        const bool anim = t.get(flagA0 ? 4 : 5) != 0u;
         const float f12 = t.f(12);
         uint32_t last = 0u;
-        if (!walkable(g, last))
+        // SOTC_TEXANIM_LOG=<n> (round VX1, debugging): the step and the path, every n-th call.
+        static const unsigned logEvery = ps2_diag::env("SOTC_TEXANIM_LOG") ? static_cast<unsigned>(std::atoi(ps2_diag::env("SOTC_TEXANIM_LOG"))) : 0u;
+        static unsigned logCalls = 0;
+        const bool logNow = logEvery && logCalls++ % logEvery == 0u;
+        const bool canWalk = walkable(g, last);
+        if (logNow)
+            std::fprintf(stderr, "[texreset] call %u: animate %d (a0 %x, a1 %x) step %.5f walkable %d list %08x last %08x\n", logCalls, anim ? 1 : 0, t.get32(4), t.get32(5), f12, canWalk ? 1 : 0, g.word(kList), last);
+        if (!canWalk)
             return sotc_decomp::recompiled(kSelf)(block, c, rt);
 
         t.call(kCamera, kSelf + 0x20u, frame); // iosgluGetCameraContext
