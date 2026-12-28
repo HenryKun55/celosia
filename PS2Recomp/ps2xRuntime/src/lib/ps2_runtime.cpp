@@ -19,6 +19,7 @@
 #include <filesystem>
 #include "runtime/native_tuning.h"
 #include "runtime/host_menu.h"
+#include "runtime/play_state.h"
 #include "runtime/native_recorder.h"
 #include "runtime/gs/gs_direct_frame.h"
 #include "ps2_log.h"
@@ -51,6 +52,7 @@
 #include "ps2x/iop/audio_stats.h"
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
 #include "../../platform/vita/update/boot_splash.h" // round UP1
+#include "../../platform/vita/update/vita_update.h"
 static constexpr uint32_t kSplashDraws = 2u;        // a frame with this many draws is the game's own picture
 #endif
 
@@ -4293,7 +4295,20 @@ void PS2Runtime::run()
     }
 
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
-    native_renderer::setPresentHook(nullptr); // drawHostFrame goes out of scope
+    // The program ends here, without leaving this function: the render thread is never joined and may still be inside the present
+    // hook, which uses this function's variables. Taking the hook away under it was a null write on the console (2026-12-27: the
+    // in-game update closed the game to start the installer, and it crashed instead; "Restart now" had met the same).
+    requestStop();
+    if (gameThread.joinable())
+        gameThread.join();
+    RUNTIME_LOG("[run] exiting loop");
+    std::cout.flush();
+    std::cerr.flush();
+    std::fflush(nullptr);
+    if (hostmenu::installRequested()) // round UP1: "install the update" starts the installer as the last act
+        VitaUpdate_Launch();
+    play_state::restartNow(0, nullptr); // round M3: returns when no restart was asked, or when it failed
+    std::_Exit(0);
 #endif
     requestStop();
     if (gameThread.joinable())
