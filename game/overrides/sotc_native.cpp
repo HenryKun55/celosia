@@ -7417,16 +7417,26 @@ namespace sotc_native
     // 0x10f3870 / 0x13fdbd0) in the strips' own layer, with a gsReg the 2D assembler is not fed: the strips took the ALPHA of
     // whatever 2D draw came before them in the frame. After Hydrus' electric sparks (0x48, additive) that made the haze along
     // Wander's limbs white bars (0.6.3, a player's photo). SOTC_HAZE_BLEND=0: as before.
+    // (Only a strip's own feed changes and restores it: any other draw's ALPHA stays for the draws after it, as it did.)
     struct HazeBlend
     {
         const uint64_t before;
-        explicit HazeBlend(bool haze) : before(g_2d.alpha)
+        const bool active;
+        static bool on()
         {
-            static const bool on = !(std::getenv("SOTC_HAZE_BLEND") && std::atoi(std::getenv("SOTC_HAZE_BLEND")) == 0);
-            if (haze && on)
+            static const bool v = !(std::getenv("SOTC_HAZE_BLEND") && std::atoi(std::getenv("SOTC_HAZE_BLEND")) == 0);
+            return v;
+        }
+        explicit HazeBlend(bool haze) : before(g_2d.alpha), active(haze && on())
+        {
+            if (active)
                 g_2d.alpha = 0x44u;
         }
-        ~HazeBlend() { g_2d.alpha = before; }
+        ~HazeBlend()
+        {
+            if (active)
+                g_2d.alpha = before;
+        }
         HazeBlend(const HazeBlend &) = delete;
         HazeBlend &operator=(const HazeBlend &) = delete;
     };

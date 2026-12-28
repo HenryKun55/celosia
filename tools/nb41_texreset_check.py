@@ -466,7 +466,8 @@ int main(int argc, char **argv)
 
 
 def main():
-    for k, v in (('NEWS', NEWS), ('MUTANTS', MUTANTS), ('DECOMP_EXTRA', DECOMP_EXTRA), ('old_body', old_body), ('WORLD', WORLD), ('TAIL', TAIL)):
+    diag = 'namespace ps2_diag { inline const char *env(const char *) { return nullptr; } }\n'  # (round VX1: its dev log)
+    for k, v in (('NEWS', NEWS), ('MUTANTS', MUTANTS), ('DECOMP_EXTRA', DECOMP_EXTRA), ('old_body', old_body), ('WORLD', diag + WORLD), ('TAIL', TAIL)):
         setattr(H, k, v)
     ap = argparse.ArgumentParser()
     ap.add_argument('--cases', type=int, default=24000)

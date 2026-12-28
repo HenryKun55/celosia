@@ -20963,6 +20963,77 @@
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  },
+ "SOTC_TEXANIM_A0": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/tex_reset.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "texReset's animate flag from a0, the original's register; =0: from a1, as before (no texture moves); read with std::getenv, so a release build reads it too",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_HAZE_BLEND": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "the heat haze and sword trail strips blend as their own ALPHA_1 (0x44); =0: as the last 2D draw before them, as before; read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_SETTINGS_SAFE": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "settings.cfg with an end mark, on the card before the rename, the last whole one in settings.cfg.bak, read back when the file is empty or cut; =0: as before; read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_TEXANIM_LOG": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/tex_reset.cpp",
+   "game/overrides/tex_anim.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "one line every N texReset calls, and each animated texture once; read through ps2_diag::env",
+  "role": "log",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_REC_SLEEP_MS": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_replay.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "a sleep a frame while a recording is made",
+  "role": "dev",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
  "SOTC_HC1": {
   "class": "A",
   "default_now": "on",

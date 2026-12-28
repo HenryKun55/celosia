@@ -30,6 +30,10 @@ classification is `docs/switches.md`.
 - **Hydrus' lake** (round HY1, docs/hy1.md, the Vita): the water's passes, the waved screen copy and the draws with mip levels through
   shorter programs, and half-size particles also in layers that hold other draws. On with no env; `SOTC_HY1=0` turns it off, 1 / 2 / 4
   its parts (A/B name `hy1`).
+- **Moving textures** (round VX1, docs/vx1.md): rain, clouds and water scroll again. On with no env; `SOTC_TEXANIM_A0=0` is as 0.6.3 (they stand still).
+- **The haze strips' own blend** (round VX1): no white bars on Wander's limbs beside Hydrus. On with no env; `SOTC_HAZE_BLEND=0` is as 0.6.3.
+- **settings.cfg kept through a cut-off save** (round VX1): `settings.cfg.bak` is the last whole one, read when settings.cfg is empty or cut off. On with no env;
+  `SOTC_SETTINGS_SAFE=0` is as 0.6.3.
 - **A smaller picture under load** (round HY2, docs/hy2.md, the Vita): 352 x 308 while the GPU has been over 44 ms a frame for half a second, only at the
   1.0 resolution. On with no env; `SOTC_HY2=0` turns it off, 2 keeps it always small (A/B name `hy2`). The `[gpu5s]` line (the GPU's three slowest
   scenes, every 5 s) is on too; `SOTC_GPU86_LOG=0` turns the record off, and with it the smaller picture.
