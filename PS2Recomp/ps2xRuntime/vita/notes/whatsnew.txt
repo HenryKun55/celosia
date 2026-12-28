@@ -1,20 +1,15 @@
 # What's new in this version: shown once, on the first start of a new version (platform/vita/update/boot_splash.cpp, round
-# AS1). UTF-8; one paragraph a line (wrapped on screen); [en] and [pt] sections; lines starting with # are skipped.
-# Rewrite it for every release (PS2X_PORT_VERSION in CMakeLists.txt).
-# The screen is one 544-pixel page with no scrolling and its font is Latin-1 only (anything else shows as '?'): keep it to
-# 7 lines of at most ~95 characters (with 8 the last row, "X: continue", is cut at the bottom edge) and write no non-Latin
-# names. The full notes are the GitHub release body.
-[en]
-Test build 0.6.
-The water colossus fight is much faster: about 20 fps on our Vita, where it fell to 9.
-When the graphics chip cannot keep up, the picture gets softer for a while instead of slow.
-Fixed a random crash (it could happen anywhere, in every version since 0.3).
-The 16 translations were corrected: download your language again if the game offers it.
+# AS1). UTF-8; one paragraph a line (wrapped on screen); [en]
+Test build 0.6.1.
+Swimming costs the processor less, most of all in the water colossus fight.
+Languages: a pack downloaded for 0.6.0 still works; nothing to download again.
+From 0.6.0: the water fight at about twice the speed and a random crash fixed.
+Your saves and options are kept.
 Report bugs at github.com/HenryKun55/celosia/issues (logs in ux0:data/celosia).
 [pt]
-Versão de teste 0.6.
-A luta com o colosso da água ficou bem mais rápida: uns 20 fps no nosso Vita, onde caía a 9.
-Quando o chip gráfico não dá conta, a imagem fica mais suave por um tempo em vez de lenta.
-Corrigida uma queda aleatória (podia acontecer em qualquer lugar, desde a versão 0.3).
-As 16 traduções foram corrigidas: baixe seu idioma de novo se o jogo oferecer.
+Versão de teste 0.6.1.
+Nadar pesa menos no processador, principalmente na luta com o colosso da água.
+Idiomas: o pacote baixado na 0.6.0 continua valendo; não precisa baixar de novo.
+Da 0.6.0: a luta da água com cerca do dobro da velocidade e uma queda aleatória corrigida.
+Seus saves e opções são mantidos.
 Conte bugs em github.com/HenryKun55/celosia/issues (logs em ux0:data/celosia).
