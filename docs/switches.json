@@ -20962,5 +20962,67 @@
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_HC1": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/hc1.cpp"
+  ],
+  "round": "HC1",
+  "evidence": "bits, default 7: 1 the collision leaf in one loop, 2 the under-water grid as host code, 4 the lake's floor from a host index; =0: as before; read with std::getenv, so a release build reads it too",
+  "role": "switch",
+  "docs": [
+   "docs/hc1.md"
+  ]
+ },
+ "SOTC_HC1_AB": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/hc1.cpp"
+  ],
+  "round": "HC1",
+  "evidence": "=1: HC1 on in every second frame, the game thread's busy time of each frame in [hc1ab] lines (tools/hc1kit/ab.py)",
+  "role": "dev",
+  "docs": [
+   "docs/hc1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_HC1_CHECK": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/hc1.cpp"
+  ],
+  "round": "HC1",
+  "evidence": "=1: both ways at every call, compared ([hc1chk], [hc1f] lines)",
+  "role": "dev",
+  "docs": [
+   "docs/hc1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_HC1_PROBE": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/hc1.cpp"
+  ],
+  "round": "HC1",
+  "evidence": "=1: the old path's collision queries by caller every 300 frames ([hc1p] lines)",
+  "role": "dev",
+  "docs": [
+   "docs/hc1.md"
+  ],
+  "compiled_out_by_release_build": true,
+  "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
  }
 }

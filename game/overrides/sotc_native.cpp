@@ -56,6 +56,7 @@ namespace stage_manager
 #include "sotc_decomp.h"
 #include "pf1_ab.h"
 #include "sc1.h"
+#include "hc1.h"
 #include "sotc_worker.h"
 #include "sp2_move.h" // round SP2 (round S2 / P4's mechanism: a garbage move waits only for the jobs that read what it moves)
 // Round SP2 (docs/sp2.md): SOTC_SP2_MOVE=0 the off switch (std::getenv: every build reads it, the console A/B too). On: a heap
@@ -7101,6 +7102,7 @@ namespace sotc_native
             ps2_lean::frameTick(frame);
             sotc_decomp::abTick(frame);
             sc1::frame(frame); // round SC1: after the switches of this frame
+            hc1::frame(frame); // round HC1
             z4TkRest.close();
             sotc_p2::close(z4Ticks.token);
             z4Ticks.token = 0u;
@@ -8401,6 +8403,8 @@ namespace sotc_native
             // 19, its ST waving over refractionBegin's 256 x 256 copy of the picture so far.
             syncFrame(rdram);
             const bool late = dw1::g_now; // round DW1: no wait here; its batches go behind the pending jobs (flush2D)
+            if (__builtin_expect(hc1::g_recording, 0) && !feedback)
+                hc1::record(GPR_U64(ctx, 4), GPR_U64(ctx, 5));
             if (!late)
                 hookJoin(feedback ? hookjobs::k_gsreg_feedback : hookjobs::k_gsreg_refraction);
             if (!feedback || native_renderer::tuning().feedback)
@@ -8435,6 +8439,24 @@ namespace sotc_native
             break;
         }
         g_gsReg(rdram, ctx, runtime);
+    }
+    // Round HC1: gsRegHook's refraction case for the whole grid's writes (hc1.cpp grid); the packet's side is the caller's.
+    bool wavingGrid(uint8_t *rdram, const uint64_t (*writes)[2], int n)
+    {
+        if (g_gsReg == nullptr)
+            return false;
+        syncFrame(rdram);
+        const bool late = dw1::g_now;
+        if (!late)
+            hookJoin(hookjobs::k_gsreg_refraction);
+        const uint32_t requested = g_requested;
+        g_requested = kScreenCopy;
+        g_2dDefer = late;
+        for (int i = 0; i < n; ++i)
+            feed2D(static_cast<uint32_t>(writes[i][0]) & 0xFFu, writes[i][1]);
+        g_2dDefer = false;
+        g_requested = requested;
+        return true;
     }
 
     void texTransRequestHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -14710,4 +14732,10 @@ namespace sotc_decomp
 {
     thread_local bool t_moveView = false;
     thread_local uint32_t t_moveViewSerial = 0, t_moveViewCount = 0;
+}
+
+// Round HC1
+namespace hc1
+{
+    bool gridDraw(uint8_t *rdram, const uint64_t (*writes)[2], int n) { return sotc_native::wavingGrid(rdram, writes, n); }
 }

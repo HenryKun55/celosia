@@ -31,6 +31,7 @@
 // recompiled fallbacks read them). VU0's vf / ACC / Q registers are not left
 // as the original leaves them.
 #include "z3_rootdyn.h"
+#include "hc1.h"
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "a9cmp.h"
@@ -362,6 +363,11 @@ namespace decomp_collision
             small = all(smallMask(x));
             return m(t);
         }
+        // Round HC1: a segment's two ends small, vf0's x a zero (planeDistances' start).
+        inline bool smallEnds(float32x4_t a, float32x4_t b, __m128 vf0)
+        {
+            return vget_lane_u32(all(vandq_u32(smallMask(a), smallMask(b))), 0) != 0u && (vgetq_lane_u32(vreinterpretq_u32_f32(f(vf0)), 0) << 1) == 0u;
+        }
         // The leaf's plain rejection (x^2 + y^2 > r^2 (1 + 2^-19), r the
         // boundary's w, the sum finite; see the leaf) in NEON, with small;
         // c.y to *cy (f0 = c.y^2 when it says no).
@@ -524,6 +530,86 @@ namespace decomp_collision
             }
             lastBound = bound;
             lastCyl = cyl;
+            return n;
+        }
+
+        // Round HC1 (docs/hc1.md): leafScan with the leaf's two other rejections in the same loop: the cylinder's ends (z) and,
+        // for a leaf without a surface filter whose id filter only reads (coll63), the surface's plane (planeRejects). In the
+        // water fight nearly every surface near the segment's line stopped leafScan (1 000 a frame) and went through the leaf's
+        // whole body to be thrown out by one of the two. A surface passed over here is one the body leaves with nothing done:
+        //   x^2 + y^2 > r^2 (1 + 2^-19), as leafScan;
+        //   z < -r, or z > (length + r) (1 + 2^-19) (FPU_ADD_S loses less than 2^-22 of a sum of two positives);
+        //   planeRejects: d(a) < 0 or d(b) > 0, the same sums on the same operands (small), the plane cached; the body skips
+        //   such a surface whatever the cylinder says.
+        // What the body leaves of a surface is the frame's dead words and f0, which count for the leaf's last one only: the
+        // caller never gives the last surface. It stops at the first surface that is none of these.
+        struct ScanPlanes
+        {
+            const uint8_t *flags, *normals; // the class's plane flags and planes (n, w), index 0
+            float32x4_t a, b;               // the segment's ends, small
+            uint32_t mode;                  // the leaf's: 0 a -> b, 2 b -> a, 1 both ways
+            float length;
+        };
+        __attribute__((noinline)) uint32_t leafScanPlanes(const uint8_t *ids, uint32_t count, const uint8_t *flags, const uint8_t *table, const ScanRows &rowsIn,
+                                                          const ScanPlanes &planes)
+        {
+            const float32x4_t r0 = rowsIn.r0, r1 = rowsIn.r1, r2 = rowsIn.r2, r3 = rowsIn.r3;
+            const float32x4_t limit = vdupq_n_f32(0x1p61f), pa = planes.a, pb = planes.b, length = vdupq_n_f32(planes.length);
+            const float32x4_t k = vdupq_n_f32(1.0000019f), zero = vdupq_n_f32(0.0f);
+            const uint32x4_t infBits = vdupq_n_u32(0x7F800000u);
+            const uint32x2_t least = vdup_n_u32(0x00800000u), negLeast = vdup_n_u32(0x80800000u), inf2 = vdup_n_u32(0x7F800000u);
+            const uint32x2_t two = vdup_n_u32(2u), four = vdup_n_u32(4u);
+            uint32_t n = 0;
+            for (; n < count; ++n)
+            {
+                if (n + 4u < count)
+                {
+                    uint16_t ahead;
+                    std::memcpy(&ahead, ids + (n + 4u) * 2u, 2);
+                    __builtin_prefetch(table + static_cast<uint32_t>(ahead) * 16u);
+                }
+                uint16_t surface;
+                std::memcpy(&surface, ids + n * 2u, 2);
+                if (__builtin_expect(flags[surface] == 0u, 0))
+                    break;
+                const float32x4_t bq = vld1q_f32(reinterpret_cast<const float *>(table + static_cast<uint32_t>(surface) * 16u));
+                const float32x4_t b = vsetq_lane_f32(1.0f, bq, 3);
+                const float32x2_t lo = vget_low_f32(b), hi = vget_high_f32(b);
+                float32x4_t c = vmlaq_lane_f32(vmulq_lane_f32(r0, lo, 0), r1, lo, 1);
+                c = vaddq_f32(vmlaq_lane_f32(c, r2, hi, 0), r3);
+                const uint32x4_t sm = vcaltq_f32(b, limit);
+                const float32x4_t sq = vmulq_f32(c, c);
+                const float32x2_t sum2 = vpadd_f32(vget_low_f32(sq), vget_low_f32(sq));
+                const float32x4_t sum = vcombine_f32(sum2, sum2);
+                const float32x4_t r = vdupq_lane_f32(vget_high_f32(bq), 1), z = vdupq_lane_f32(vget_high_f32(c), 0);
+                const uint32x4_t side = vandq_u32(vcgtq_f32(sum, vmulq_f32(vmulq_f32(r, r), k)), vcltq_u32(vreinterpretq_u32_f32(sum), infBits));
+                const uint32x4_t ends = vorrq_u32(vcgtq_f32(z, vmulq_f32(vmaxq_f32(vaddq_f32(length, r), zero), k)), vcltq_f32(z, vnegq_f32(r)));
+                uint32x2_t out = vand_u32(vget_low_u32(vorrq_u32(side, ends)), vand_u32(vget_low_u32(sm), vget_high_u32(sm)));
+                out = vpmin_u32(out, out);
+                if (__builtin_expect(vget_lane_u32(out, 0) != 0u, 1))
+                    continue;
+                if (planes.flags == nullptr || planes.flags[surface] == 0u)
+                    break;
+                const float32x4_t nn = vld1q_f32(reinterpret_cast<const float *>(planes.normals + static_cast<uint32_t>(surface) * 16u));
+                const float32x4_t qa = vmulq_f32(nn, pa), qb = vmulq_f32(nn, pb);
+                const float32x2x2_t xy = vtrn_f32(vget_low_f32(qa), vget_low_f32(qb));
+                const float32x2x2_t zw = vtrn_f32(vget_high_f32(qa), vget_high_f32(qb));
+                float32x2_t d = vadd_f32(xy.val[0], xy.val[1]); // (vf0's x, a zero, first: it can change a zero's sign only)
+                d = vadd_f32(d, zw.val[0]);
+                d = vadd_f32(d, vdup_lane_f32(vget_high_f32(nn), 1));
+                const uint32x2_t bits = vreinterpret_u32_f32(d);
+                const uint32x2_t below = vcge_u32(bits, negLeast);              // belowZero (no NaN: every operand small)
+                const uint32x2_t above = vclt_u32(vsub_u32(bits, least), inf2); // aboveZero
+                // per distance: bit 0 below, bit 1 above; bit 2 the plane small
+                const uint32x2_t code = vorr_u32(vorr_u32(vshr_n_u32(below, 31), vand_u32(above, two)), vand_u32(all(smallMask(nn)), four));
+                const uint64_t both = vget_lane_u64(vreinterpret_u64_u32(code), 0);
+                const uint32_t da = static_cast<uint32_t>(both), db = static_cast<uint32_t>(both >> 32);
+                if ((da & 4u) == 0u)
+                    break;
+                const bool ab = (da & 1u) != 0u || (db & 2u) != 0u, ba = (db & 1u) != 0u || (da & 2u) != 0u;
+                if (!(planes.mode == 1u ? ab && ba : planes.mode == 2u ? ba : ab))
+                    break;
+            }
             return n;
         }
     }
@@ -1265,6 +1351,10 @@ namespace decomp_collision
         const bool c63 = coll63On();
         bool c63Ready = false, c63Usable = false, pendingSkip = false;
         uint32_t c63Cls = 0u;
+#if PS2X_VU_NEON_A32
+        fast::ScanPlanes planes;
+        bool planesReady = false; // round HC1: made again after a hit (the segment's end moved)
+#endif
         for (; count != 0u; --count, ids += 2u)
         {
             pendingSkip = false;
@@ -1295,7 +1385,40 @@ namespace decomp_collision
                     rowsSmall = fast::allSmall(rows);
                 }
                 const uint32_t tableAt = bTable & ~0xFu;
-                if (rowsSmall && G::plain(ids, count * 2u) && G::plain(bFlags, 0x10000u) && G::plain(tableAt, 0x100000u))
+                const bool scannable = rowsSmall && G::plain(ids, count * 2u) && G::plain(bFlags, 0x10000u) && G::plain(tableAt, 0x100000u);
+                if (scannable && count > 1u && hc1::g_leaf)
+                {
+                    // Round HC1: the surfaces before the last one that a rejection of the leaf throws out, all three in one loop.
+                    if (!planesReady)
+                    {
+                        planesReady = true;
+                        planes.flags = planes.normals = nullptr;
+                        planes.mode = mode == 1 ? 1u : mode == 2 ? 2u : 0u;
+                        planes.length = g.f32(p + 8u);
+                        planes.a = fast::f(g.q(sp));
+                        planes.b = fast::f(g.q(sp + 0x10u));
+                        if (c63 && g.u32(p + 0x1Cu) == 0u && pureIdFilter(g.u32(p + 0x20u)) && fast::smallEnds(planes.a, planes.b, ctx->vu0_vf[0]))
+                        {
+                            if (!c63Ready)
+                            {
+                                c63Ready = true;
+                                c63Usable = layoutClass(g, g.u32(p), c63Cls) && c63Cls != 0u;
+                            }
+                            if (c63Usable)
+                            {
+                                const uint32_t s2c = g.u32(g.u32(c63Cls + 0x174u) + 0x24u) + 0x30u;
+                                const uint32_t pf = g.u32(s2c + 8u), pn = g.u32(s2c + 0x14u) & ~0xFu;
+                                if (G::plain(pf, 0x10000u) && G::plain(pn, 0x100000u))
+                                    planes.flags = g.rdram + pf, planes.normals = g.rdram + pn;
+                            }
+                        }
+                    }
+                    const fast::ScanRows sr{fast::f(rows.r[0]), fast::f(rows.r[1]), fast::f(rows.r[2]), fast::f(rows.r[3])};
+                    const uint32_t n = fast::leafScanPlanes(g.rdram + ids, count - 1u, g.rdram + bFlags, g.rdram + tableAt, sr, planes);
+                    count -= n;
+                    ids += n * 2u;
+                }
+                else if (scannable)
                 {
                     const fast::ScanRows sr{fast::f(rows.r[0]), fast::f(rows.r[1]), fast::f(rows.r[2]), fast::f(rows.r[3])};
                     float32x4_t lb = fast::f(frameBound), lc = fast::f(frameCyl);
@@ -1516,6 +1639,9 @@ namespace decomp_collision
             g.put32(s.a0, idLo);
             g.put32(s.a0 + 4u, idHi);
             g.put(sp + 0x10u, point);
+#if PS2X_VU_NEON_A32
+            planesReady = false;
+#endif
         }
 #if PS2X_VU_NEON_A32
         if (lastFast)
@@ -1540,6 +1666,39 @@ namespace decomp_collision
     template <bool Fast>
     inline uint64_t leafT(const G g, const Seg &s, uint32_t a1, uint32_t a2, uint32_t index, uint32_t spIn, const __m128 *hostSeg = nullptr)
     {
+#if PS2X_VU_NEON_A32
+        if (__builtin_expect(hc1::g_check, 0) && Fast)
+        {
+            // SOTC_HC1_CHECK: the leaf as before, then with leafScanPlanes, from the same thread and hit record: the answer, the
+            // record and the thread's registers (f0 among them) byte for byte. The game goes on from the second.
+            hc1::g_check = false;
+            const bool was = hc1::g_leaf;
+            int tries = 0;
+            static R5900Context before, after;
+            uint8_t rec[0x50], recOld[0x50], *const at = g.rdram + (s.a0 & PS2_RAM_MASK);
+            std::memcpy(&before, g.ctx, sizeof before);
+            std::memcpy(rec, at, sizeof rec);
+            hc1::g_leaf = false;
+            uint64_t runs, old;
+            do // (again when it made a cache entry: EntryModifiedManager leaves its count in v0)
+            {
+                std::memcpy(g.ctx, &before, sizeof before);
+                std::memcpy(at, rec, sizeof rec);
+                runs = runsOf(g.runtime);
+                old = leafTA9<Fast, true>(g, s, a1, a2, index, spIn, hostSeg);
+            } while (runs != runsOf(g.runtime) && ++tries < 3);
+            std::memcpy(&after, g.ctx, sizeof after);
+            std::memcpy(recOld, at, sizeof rec);
+            std::memcpy(g.ctx, &before, sizeof before);
+            std::memcpy(at, rec, sizeof rec);
+            hc1::g_leaf = true;
+            const uint64_t now = leafTA9<Fast, true>(g, s, a1, a2, index, spIn, hostSeg);
+            hc1::checked(hc1::kLeaf, old == now && std::memcmp(at, recOld, sizeof rec) == 0 && std::memcmp(&after, g.ctx, sizeof after) == 0, old != 0u);
+            hc1::g_leaf = was;
+            hc1::g_check = true;
+            return now;
+        }
+#endif
         return a9cmp::on() ? leafTA9<Fast, true>(g, s, a1, a2, index, spIn, hostSeg) : leafTA9<Fast, false>(g, s, a1, a2, index, spIn, hostSeg);
     }
 

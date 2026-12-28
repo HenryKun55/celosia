@@ -8,6 +8,7 @@
 #include "typed_a4.h" // a4
 #include "typed_a5.h" // a5
 #include "typed_a7.h" // a7
+#include "hc1.h"
 
 #include "ps2_runtime_macros.h"
 #include "ps2_runtime.h"
@@ -188,6 +189,7 @@ L_48000020:
 void manager_sub_0109C5B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
     if (__builtin_expect(ctx->pc != 0x109C5B0u, 0)) { manager_sub_0109C5B0_0x109c5b0(rdram, ctx, runtime); return; }
+    if (hc1::grid(rdram, ctx, runtime)) return; // round HC1
     uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), s0 = Ps2GprU32(ctx, 16), s1 = Ps2GprU32(ctx, 17), s2 = Ps2GprU32(ctx, 18), s4 = Ps2GprU32(ctx, 20), s5 = Ps2GprU32(ctx, 21), s6 = Ps2GprU32(ctx, 22), s7 = Ps2GprU32(ctx, 23), sp = Ps2GprU32(ctx, 29), fp = Ps2GprU32(ctx, 30), ra = Ps2GprU32(ctx, 31);
     uint64_t s3 = Ps2GprU64(ctx, 19);
     float f20 = ctx->f[20], f21 = ctx->f[21], f22 = ctx->f[22];

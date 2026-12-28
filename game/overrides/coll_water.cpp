@@ -32,6 +32,7 @@
 #include "a9sweep.h"
 #include "runtime/ps2_diag.h"
 #include "s6_coll.h"
+#include "hc1.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -219,6 +220,7 @@ namespace coll_water
 
     void probe(uint8_t *block, R5900Context *c, PS2Runtime *rt)
     {
+        const hc1::Probe hc(10, c);
         const Thread t{block, c, rt};
         if (t.jal(kProbeSite) != kLayoutClass)
             return original(t, kProbe);
@@ -329,6 +331,7 @@ namespace coll_water
 
     void surface(uint8_t *block, R5900Context *c, PS2Runtime *rt)
     {
+        const hc1::Probe hc(11, c);
         const Thread t{block, c, rt};
         if (t.jal(kSurfaceSite) != kLayoutClass)
             return original(t, kSurface);

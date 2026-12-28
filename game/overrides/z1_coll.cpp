@@ -23,6 +23,7 @@
 // SOTC_Z1_LOG=<frames> ("[z1]" counts), SOTC_Z1_PARTS=<mask>
 // (testing: 1 OneObj, 2 MultiDep, 4 Direct; default 7). Direct brackets: collision:z1OneObj / z1Direct (SOTC_P2BRACKET>=1), z1MultiDep (>=2).
 #include "z1_coll.h"
+#include "hc1.h"
 
 #include "sotc_decomp.h"
 #include "sotc_p2.h"
@@ -103,6 +104,7 @@ namespace z1coll
         if (__builtin_expect(g_logEvery != 0u, 0))
             logLine();
         const sotc_p2::Scope b(g_bracket[f]);
+        const hc1::Probe probe(f, ctx);
         if (body(rdram, ctx, runtime))
             return true;
         ++s.fallback;

@@ -913,10 +913,11 @@ namespace decomp_collision
             o.call(kExit, 0x0112F810u, {last, 0u});
         return finish(anyHit ? 1u : 0u);
     }
+#include "hc1_floor.inc"
 }
 
 namespace z1coll
 {
-    bool oneObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { return decomp_collision::z1OneObj(rdram, ctx, runtime); }
+    bool oneObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { return decomp_collision::hc1OneObj(rdram, ctx, runtime); }
     bool direct(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { return decomp_collision::z1Direct(rdram, ctx, runtime); }
 }
