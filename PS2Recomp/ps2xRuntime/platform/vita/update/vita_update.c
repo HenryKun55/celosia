@@ -726,14 +726,51 @@ static int VU_ParseRelease(const char *json)
     return 1;
 }
 
+// ---------- reading a release ----------
+
+// The release's JSON in *body. First release.json, a file published with each release (the same fields as the API's answer;
+// tools/up2kit/relinfo.py): an ordinary download, so without the API's limit of 60 requests an hour for one internet
+// address, which many homes can share. Then the API, for a release without that file. SOTC_RELJSON=0: the API only.
+static vh_result_t VU_FetchRelease(const char *fileUrl, const char *apiUrl, buffer_t *body, rateLimit_t *rl, long *http,
+                                   char *errbuf, size_t errlen, unsigned *flags)
+{
+    const char *sw  = getenv("SOTC_RELJSON");
+    vh_result_t res = VH_ERR_URL;
+
+    for (int api = (sw && atoi(sw) == 0) ? 1 : 0; api < 2; api++) {
+        vh_request_t rq;
+
+        VU_Free(body->data);
+        memset(body, 0, sizeof(*body));
+        rl->remaining = -1;
+        *http         = 0;
+        *flags        = 0;
+        if (!VU_Request(&rq, api ? apiUrl : fileUrl, api ? "application/vnd.github+json" : "*/*")) {
+            return VH_ERR_ABORTED; // (its message is set)
+        }
+        rq.onData           = VU_ToBuffer;
+        rq.onHeader         = VU_Header;
+        rq.user             = body;
+        rq.headerUser       = rl;
+        rq.connectTimeoutMs = 5000;
+        rq.totalTimeoutMs   = 15000;
+        res = vh_get(&rq, http, errbuf, errlen, flags);
+        if (api || (res == VH_OK && *http == 200 && body->data && body->data[0] == '{')) {
+            VU_Log("release read from %s", api ? "the API" : "release.json");
+            break;
+        }
+        VU_Log("no release.json (result %d, HTTP %ld): asking the API", (int)res, *http);
+    }
+    return res;
+}
+
 // ---------- check ----------
 
 static void VU_CheckWork(void)
 {
-    char         errbuf[300], url[256];
+    char         errbuf[300], url[256], fileUrl[256];
     buffer_t     body = {0};
     rateLimit_t  rl   = {-1, 0};
-    vh_request_t rq;
     vh_result_t  res;
     long         http = 0;
     unsigned     flags = 0;
@@ -744,16 +781,16 @@ static void VU_CheckWork(void)
         return;
     }
     snprintf(url, sizeof(url), "%s", VU_TestUrl() ? VU_TestUrl() : "https://api.github.com/repos/" CELOSIA_UPDATE_REPO "/releases/latest");
-    if (!VU_Request(&rq, url, "application/vnd.github+json")) {
+    if (VU_TestUrl()) {
+        snprintf(fileUrl, sizeof(fileUrl), "%s.json", VU_TestUrl());
+    } else {
+        snprintf(fileUrl, sizeof(fileUrl), "%s", "https://github.com/" CELOSIA_UPDATE_REPO "/releases/latest/download/release.json");
+    }
+    res = VU_FetchRelease(fileUrl, url, &body, &rl, &http, errbuf, sizeof(errbuf), &flags);
+    if (res == VH_ERR_ABORTED) {
+        VU_Free(body.data);
         return;
     }
-    rq.onData           = VU_ToBuffer;
-    rq.onHeader         = VU_Header;
-    rq.user             = &body;
-    rq.headerUser       = &rl;
-    rq.connectTimeoutMs = 5000;
-    rq.totalTimeoutMs   = 15000;
-    res = vh_get(&rq, &http, errbuf, sizeof(errbuf), &flags);
 
     if (res != VH_OK) {
         VU_HttpFail(res, "checking the latest release", errbuf, flags);
@@ -987,10 +1024,9 @@ static int VL_FindAsset(const char *json, const char *name, asset_t *out)
 
 static void VL_Work(void)
 {
-    char         errbuf[300], url[300], want[64], path[128];
+    char         errbuf[300], url[300], fileUrl[300], want[64], path[128];
     buffer_t     body = {0};
     rateLimit_t  rl   = {-1, 0};
-    vh_request_t rq;
     vh_result_t  res;
     long         http = 0;
     unsigned     flags = 0;
@@ -1006,16 +1042,16 @@ static void VL_Work(void)
     }
     // the release of THIS version: its packs were made for this game (releases/latest may be newer)
     snprintf(url, sizeof(url), "%s", VL_TestUrl() ? VL_TestUrl() : "https://api.github.com/repos/" CELOSIA_UPDATE_REPO "/releases/tags/v" CELOSIA_PORT_VERSION);
-    if (!VU_Request(&rq, url, "application/vnd.github+json")) {
+    if (VL_TestUrl()) {
+        snprintf(fileUrl, sizeof(fileUrl), "%s.json", VL_TestUrl());
+    } else {
+        snprintf(fileUrl, sizeof(fileUrl), "%s", "https://github.com/" CELOSIA_UPDATE_REPO "/releases/download/v" CELOSIA_PORT_VERSION "/release.json");
+    }
+    res = VU_FetchRelease(fileUrl, url, &body, &rl, &http, errbuf, sizeof(errbuf), &flags);
+    if (res == VH_ERR_ABORTED) {
+        VU_Free(body.data);
         return;
     }
-    rq.onData           = VU_ToBuffer;
-    rq.onHeader         = VU_Header;
-    rq.user             = &body;
-    rq.headerUser       = &rl;
-    rq.connectTimeoutMs = 5000;
-    rq.totalTimeoutMs   = 15000;
-    res = vh_get(&rq, &http, errbuf, sizeof(errbuf), &flags);
     if (res != VH_OK) {
         VU_HttpFail(res, "reading the release", errbuf, flags);
     } else if ((http == 403 || http == 429) && rl.remaining == 0) {
