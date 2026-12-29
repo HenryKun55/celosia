@@ -21024,5 +21024,33 @@
   ],
   "compiled_out_by_release_build": true,
   "f1": "read through ps2_diag::env: compiled out of a PS2X_VITA_RELEASE build"
+ },
+ "SOTC_PN1_MOTION": {
+  "class": "D",
+  "default_now": "off",
+  "files": [
+   "game/overrides/pn1_motion.h",
+   "game/overrides/motion_core.h"
+  ],
+  "round": "PN1",
+  "evidence": "[pn1m] every 300 frames: the share of a frame's motion keys the frame before could have named (1 counts, 2 also times the calls). Counts only, no behaviour change. docs/pn1.md",
+  "role": "log",
+  "docs": [
+   "docs/pn1.md"
+  ]
+ },
+ "SOTC_CLOCK_LOG": {
+  "class": "D",
+  "default_now": "on (SOTC_CLOCK_LOG=0: no measurement)",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/vita_clock_log.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/host_menu.cpp"
+  ],
+  "round": "PN1",
+  "evidence": "One [clock] line at start: the CPU's MHz by a busy loop in user mode (about 8 ms once), beside ScePower's number. Reads only. docs/pn1.md",
+  "role": "log",
+  "docs": [
+   "docs/pn1.md"
+  ]
  }
 }
