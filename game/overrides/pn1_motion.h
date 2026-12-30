@@ -19,12 +19,14 @@
 #include <cstring>
 #include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/threadmgr.h>
+#include "a9sweep.h"
 #include "runtime/ps2_diag.h"
 #include "runtime/ps2_stats.h"
 
 namespace pn1_motion
 {
-    inline const int g_mode = ps2_diag::env("SOTC_PN1_MOTION") ? std::atoi(ps2_diag::env("SOTC_PN1_MOTION")) : 0;
+    // (hoisted: a plain static would read the environment before env.txt is in it)
+    A9S_HOIST_INLINE(int, g_mode, ps2_diag::env("SOTC_PN1_MOTION") ? std::atoi(ps2_diag::env("SOTC_PN1_MOTION")) : 0);
     struct Entry
     {
         uint32_t hdr = 0u, n = 0u, turn = 0u;
@@ -72,7 +74,10 @@ namespace pn1_motion
     {
         const SceUID me = sceKernelGetThreadId();
         if (g_thread < 0)
+        {
             g_thread = me;
+            std::fprintf(stderr, "[pn1m] on (%d): the first motion call\n", g_mode);
+        }
         if (me != g_thread)
         {
             ++g_c.other;

@@ -1,6 +1,6 @@
 import re,sys,collections
 # the [pn1m] windows by part of the route, beside the game thread's cpu a frame of the same frames
-E=sys.argv[1];parts=[('load/walk',0,2000),('ride',2000,4500),('lake/demo',4500,6540),('fight',6540,99999)]
+E=sys.argv[1];parts=[('load, shrine',1043,2010),('lake, demo',2010,4050),('lake, swimming',4050,6900),('plain, mount, ride',6900,99999)]
 cpu={}
 rows=[]
 for l in open(E,errors='replace'):
