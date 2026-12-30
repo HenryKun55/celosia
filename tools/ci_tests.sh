@@ -41,12 +41,14 @@ LIST=$("$TESTS" --list) || { echo "ps2x_tests --list failed" >&2; exit 1; }
 SUITES=" $(echo "$LIST" | tr '\n' ' ') "
 
 run() { # suite -> "passed failed" (or "crash")
-    local out
-    out=$(cd PS2Recomp/ps2xTest && "$TESTS" "$1" 2>&1 | sed 's/\x1b\[[0-9;]*m//g')
+    local out rc
+    out=$(cd PS2Recomp/ps2xTest && "$TESTS" "$1" 2>&1)
+    rc=$?
+    out=$(echo "$out" | sed 's/\x1b\[[0-9;]*m//g')
     local p f
     p=$(echo "$out" | awk '/^Passed:/ {print $2}')
     f=$(echo "$out" | awk '/^Failed:/ {print $2}')
-    if [ -z "$p" ] || [ -z "$f" ]; then
+    if [ -z "$p" ] || [ -z "$f" ] || { [ "$f" = 0 ] && [ "$rc" != 0 ]; }; then # no counts, or "0 failed" from a run that failed
         echo "crash"
         echo "$out" | tail -20 >&2
     else
