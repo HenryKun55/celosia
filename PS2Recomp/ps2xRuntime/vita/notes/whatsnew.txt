@@ -1,17 +1,15 @@
 # What's new in this version: shown once, on the first start of a new version (platform/vita/update/boot_splash.cpp, round
 # AS1). UTF-8; one paragraph a line (wrapped on screen); [en]
-Test build 0.6.4.
-The picture is closer to the original: the opening's mask and mist, the sky's tone, the light around Wander, the plants, shadows and rain.
-Fixed: pieces of an earlier scene could stay on the screen.
-The water colossus fight: its thick mist is lighter on the graphics chip.
-Languages: a pack downloaded for 0.6.0 to 0.6.3 still works.
+Test build 0.6.5.
+Fixed: the game could freeze in the fight against the tenth colossus, when it hit a wall and fell.
+From 0.6.4: the picture is closer to the original, and the water colossus' mist is lighter on the graphics chip.
+Languages: a pack downloaded for 0.6.0 to 0.6.4 still works.
 Your saves and options are kept.
 Report bugs at github.com/HenryKun55/celosia/issues (logs in ux0:data/celosia).
 [pt]
-Versão de teste 0.6.4.
-A imagem está mais perto do original: a máscara e a névoa da abertura, o tom do céu, a luz em volta do Wander, as plantas, as sombras e a chuva.
-Corrigido: pedaços de uma cena anterior podiam ficar na tela.
-Luta do colosso da água: a névoa pesada exige menos do chip gráfico.
-Idiomas: o pacote baixado da 0.6.0 à 0.6.3 continua valendo.
+Versão de teste 0.6.5.
+Corrigido: o jogo podia travar na luta contra o décimo colosso, quando ele batia na parede e caía.
+Da 0.6.4: a imagem está mais perto do original, e a névoa do colosso da água exige menos do chip gráfico.
+Idiomas: o pacote baixado da 0.6.0 à 0.6.4 continua valendo.
 Seus saves e opções são mantidos.
 Conte bugs em github.com/HenryKun55/celosia/issues (logs em ux0:data/celosia).
