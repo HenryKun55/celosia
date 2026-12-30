@@ -917,7 +917,8 @@ namespace sotc_replay
             // absolute death and the attack message onto what Wander grips).
             int gflag = -1;
             int bootRec = -1;
-            int call = 0; // 1 bdemo, 2 bkill, 3 pkill, 4 list, 5 blife, 6 bweak, 7 pstab, 8 bdeath, 9 bzero, 10 bdbg, 11 bdie, 12 fcall, 13 btotal
+            int param = 0;
+            int call = 0; // 1 bdemo, 2 bkill, 3 pkill, 4 list, 5 blife, 6 bweak, 7 pstab, 8 bdeath, 9 bzero, 10 bdbg, 11 bdie, 12 fcall, 13 btotal, 14 bmodes, 15 bmode, 16 aspect
             uint32_t fn = 0; // Round U3: "fcall<hex>,<f12>": that guest function called with f12 (the HUD's setters)
         };
         bool g_teleportNoAgro = false;           // Decomp D14: SOTC_TELEPORT_NOAGRO=1: Agro stays where he is
@@ -1552,12 +1553,95 @@ namespace sotc_replay
             }
         }
 
+        // Round WM1 (the 10th colossus' freeze, issues #26 / #28): a colossus' behaviour modes (the script data's SCRModeStatus
+        // rows, updateScriptDataSystem). "bmodes" lists every mode reachable from the one it is in: its functions on entering,
+        // running and leaving, and its ways out (the conditions' functions, the next mode, the least seconds before it); from
+        // then on each change of mode is logged. "bmode<k>" sends it to mode k of that list.
+        std::vector<uint32_t> g_modes;
+        uint32_t g_modeWork = 0, g_modeNow = 0;
+        constexpr uint32_t kModeNow = 16540u, kModeNext = 16544u; // in the script data work
+        uint32_t modeRef(uint32_t at) // a back reference: bits 0-17 back to the sheet's word, 18-29 the row
+        {
+            const uint32_t w = g_mem.word(at), back = w & 0x3FFFFu;
+            const uint32_t sheet = back ? g_mem.word(at - back) : 0u;
+            if (sheet < 0x100000u || sheet >= 0x2000000u)
+                return 0u;
+            const uint32_t type = g_mem.word(sheet + 8u);
+            if (type < 0x100000u || type >= 0x2000000u)
+                return 0u;
+            return g_mem.word(sheet + 0x10u) + ((w >> 18) & 0xFFFu) * g_mem.word(type + 0xCu);
+        }
+        int modeIndex(uint32_t mode)
+        {
+            for (size_t i = 0; i < g_modes.size(); ++i)
+                if (g_modes[i] == mode)
+                    return static_cast<int>(i);
+            g_modes.push_back(mode);
+            return static_cast<int>(g_modes.size()) - 1;
+        }
+        void modeFunctions(const char *what, uint32_t row)
+        {
+            if (!row || !g_mem.word(row))
+                return;
+            std::fprintf(stderr, " %s", what);
+            for (int i = 0; i < 24 && g_mem.word(row); ++i, row += 0x40u)
+                std::fprintf(stderr, " %08x(%d,%d,%g)", g_mem.word(row), static_cast<int>(g_mem.word(row + 4u)), static_cast<int>(g_mem.word(row + 8u)), (double)g_mem.flt(row + 0xCu));
+        }
+        void listModes()
+        {
+            g_modes.clear();
+            const uint32_t now = g_mem.word(g_modeWork + kModeNow);
+            if (!now)
+                return;
+            modeIndex(now);
+            for (size_t i = 0; i < g_modes.size() && i < 200u; ++i)
+            {
+                const uint32_t m = g_modes[i];
+                std::fprintf(stderr, "[bmode] %d at %08x:", static_cast<int>(i), m);
+                modeFunctions("enter", modeRef(m + 0x10u));
+                modeFunctions("main", modeRef(m + 8u));
+                modeFunctions("exit", modeRef(m + 0x1Cu));
+                std::fprintf(stderr, "\n");
+                uint32_t e = modeRef(m + 4u);
+                for (int k = 0; e && k < 48; ++k, e += 12u)
+                {
+                    const uint32_t cond = modeRef(e), next = modeRef(e + 4u);
+                    if (!next || (cond && g_mem.word(cond) != 1u && g_mem.word(cond) != 2u))
+                        break;
+                    std::fprintf(stderr, "[bmode]    %d -> %d after %g s if %s", static_cast<int>(i), modeIndex(next), (double)g_mem.flt(e + 8u), !cond ? "always" : g_mem.word(cond) == 1u ? "all" : "any");
+                    for (uint32_t r = cond, n = 0; r && n < 12u && g_mem.word(r + 8u); ++n, r += 0x50u)
+                        std::fprintf(stderr, " %08x(%d,%d,%g)=%d", g_mem.word(r + 8u), static_cast<int>(g_mem.word(r + 0xCu)), static_cast<int>(g_mem.word(r + 0x10u)),
+                                     (double)g_mem.flt(r + 0x18u), static_cast<int>(g_mem.word(r + 4u)));
+                    std::fprintf(stderr, "\n");
+                }
+            }
+        }
+
         // One "b..." / "pkill" / "list" arena aid (Teleport::call) at its frame.
         void arenaCall(const Guest &g, Teleport &t, uint64_t frame, uint32_t player)
         {
             t.holdUntil = 0;
             switch (t.call)
             {
+            case 16: // "aspect<0|1>": the port's Screen Aspect Ratio row, 4:3 / 16:9 (issue #24)
+                hostmenu::settings().aspect.store(t.param != 0 ? 1 : 0, std::memory_order_relaxed);
+                g.call(0x014195D8u);
+                std::fprintf(stderr, "[teleport] frame %llu: aspect %d\n", (unsigned long long)frame, t.param);
+                return;
+            case 14:
+            case 15:
+            {
+                if (!g_probeObj)
+                    return;
+                g_modeWork = (g.call(kAiWork, g_probeObj) + 19u) & 0xFFFFFFF0u;
+                if (t.call == 14)
+                    listModes();
+                else if (t.param >= 0 && static_cast<size_t>(t.param) < g_modes.size())
+                    *g_mem.p<uint32_t>(g_modeWork + kModeNext) = g_modes[static_cast<size_t>(t.param)];
+                std::fprintf(stderr, "[bmode] frame %llu: %s %d (now %08x)\n", (unsigned long long)frame, t.call == 14 ? "listed" : "sent to", t.call == 14 ? static_cast<int>(g_modes.size()) : t.param,
+                             g_mem.word(g_modeWork + kModeNow));
+                return;
+            }
             case 13:
             {
                 // Round U3: "btotal<pct>": the boss work's total life to pct % of its full life (what the colossus' bar shows)
@@ -1719,6 +1803,12 @@ namespace sotc_replay
         // The teleports, the arena aids and their logs, once an Agro step.
         void teleportStep(const Guest &g)
         {
+            if (g_modeWork && g_mem.word(g_modeWork + kModeNow) != g_modeNow)
+            {
+                g_modeNow = g_mem.word(g_modeWork + kModeNow);
+                std::fprintf(stderr, "[bmode] frame %llu: now in %d (%08x)\n", (unsigned long long)ps2_stats::vif1Chains.load(std::memory_order_relaxed),
+                             g_modeNow ? modeIndex(g_modeNow) : -1, g_modeNow);
+            }
             // The boss table's address is a relocation site (lui / addiu at 0x134A51C / 0x134A528 in
             // bossStatSrhSheetAliveBoss): read from the live code words.
             const SheetTable &table = *g_mem.p<SheetTable>(sotc_decomp::relocated(g.rdram, 0x0134A51Cu, 0x0134A528u));
@@ -2396,7 +2486,7 @@ namespace sotc_replay
                     const std::string what = item.substr(colon + 1);
                     if (what == "ride")
                         t.ride = true;
-                    else if (what.rfind("gflag", 0) == 0 || what.rfind("bootflag", 0) == 0 || what == "bdemo" || what == "bkill" || what == "pkill" || what == "pstab" || what == "bdeath" || what == "bzero" || what == "bdbg" || what == "bdie" || what == "list" || what.rfind("fcall", 0) == 0 || what.rfind("btotal", 0) == 0 || what.rfind("blife", 0) == 0 ||
+                    else if (what.rfind("gflag", 0) == 0 || what.rfind("bootflag", 0) == 0 || what.rfind("bmode", 0) == 0 || what.rfind("aspect", 0) == 0 || what == "bdemo" || what == "bkill" || what == "pkill" || what == "pstab" || what == "bdeath" || what == "bzero" || what == "bdbg" || what == "bdie" || what == "list" || what.rfind("fcall", 0) == 0 || what.rfind("btotal", 0) == 0 || what.rfind("blife", 0) == 0 ||
                              what.rfind("bweak", 0) == 0)
                     {
                         // Decomp D16: the arena aids (no place, no hold).
@@ -2410,6 +2500,16 @@ namespace sotc_replay
                             t.fn = static_cast<uint32_t>(std::strtoul(what.c_str() + 5, &rest, 16));
                             t.d[0] = rest && *rest == ',' ? static_cast<float>(std::atof(rest + 1)) : 0.0f;
                             t.call = 12;
+                        }
+                        else if (what.rfind("aspect", 0) == 0)
+                        {
+                            t.call = 16;
+                            t.param = std::atoi(what.c_str() + 6);
+                        }
+                        else if (what.rfind("bmode", 0) == 0)
+                        {
+                            t.call = what == "bmodes" ? 14 : 15;
+                            t.param = std::atoi(what.c_str() + 5);
                         }
                         else if (what.rfind("btotal", 0) == 0)
                         {
