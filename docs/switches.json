@@ -21034,6 +21034,249 @@
    "docs/vx1.md"
   ]
  },
+ "SOTC_LIGHT_MODEL": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "a rigid model's light directions go through its model-to-camera matrix, as the microcode does; =0: as unpacked, as before (Dormin's mask white); read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_NEAR_MODEL": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "small rigid models nearer than the near plane (Dormin's masks) moved just past it, the same pixels; =0: cut, as before; read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_GLOW_ROUNDS": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "bossDeathEffect's blur level held at 2 (the game's passes above it are exact copies); =0: the level as it is, as before; read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_FRAME_CLEAR": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_metal.mm"
+  ],
+  "round": "VX1",
+  "evidence": "the picture starts from the game's background colour (0x1e10f0) in frames with 3D; =0: black, as before; read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_2D_TEXEL": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "sprites that start at a texel's middle read half a pixel back (sharp subtitles); =0: as before; read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_SHADOW_AWAY": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "shadow volumes only from the triangles that look away from the light; =0: every triangle, as before; read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_SHADOW_FADE": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "shadows fade at 10, 20 and 35 units, as shadowDraw's; OpenGL / Vita soft shadows; =0: full everywhere, as before; read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_FOG_CUT": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "long triangles cut at the GS's guard band (400 px) before the vertex fog; =0: off, as before; read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_SURFACE_TEST": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "each surface's own alpha test, from its texture's header; =0: 0x140b for all, as before; read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_PTCL_FLOOR": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "half a level taken off each particle, as the GS rounds down; OpenGL / Vita; =0: off, as before; read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_RIM": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "game/overrides/sotc_native.cpp",
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "the characters' second pass (surface flag bit 5); OpenGL / Vita, Metal leaves it out; =0: left out, as before; read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_GLOW_CLEAR": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "Vita only: the glow layer cleared by a quad as well as glClear (old frames stayed in Vita3K); =0: glClear alone; read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_CLEAR_QUAD": {
+  "class": "A",
+  "default_now": "on",
+  "proposed_default": "on",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/native/native_renderer_gl.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "Vita only: the picture cleared by a quad as well as glClear (old frames stayed in Vita3K); =0: glClear alone; read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_TEXANIM_PAL": {
+  "class": "A",
+  "default_now": "off on the Vita, on elsewhere",
+  "proposed_default": "off on the Vita, on elsewhere",
+  "files": [
+   "game/overrides/tex_anim.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "the palette rotation of animated textures; off on the Vita: each new palette sends the whole texture again (35 -> 85 ms on a player's console); 1 / 0 sets it; read with std::getenv",
+  "role": "switch",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_LIGHT_LOG": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "[light], [near] and [view] lines; read through ps2_diag::env",
+  "role": "log",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "SOTC_FOG_CUT_LOG": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "game/overrides/sotc_native.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "[fogcut] lines every 60 frames; read through ps2_diag::env",
+  "role": "log",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
+ "PS2X_PROBE_PX": {
+  "class": "D",
+  "default_now": "off",
+  "proposed_default": "off",
+  "files": [
+   "PS2Recomp/ps2xRuntime/src/lib/gs/gs_cpu_backend.cpp",
+   "game/overrides/sotc_native.cpp",
+   "game/overrides/sotc_replay.cpp"
+  ],
+  "round": "VX1",
+  "evidence": "macOS only, in a replay: \"x,y;x,y\", every draw at those pixels in the pictured ticks ([px], [tri])",
+  "role": "log",
+  "docs": [
+   "docs/vx1.md"
+  ]
+ },
  "SOTC_HC1": {
   "class": "A",
   "default_now": "on",

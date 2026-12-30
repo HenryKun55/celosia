@@ -112,11 +112,16 @@ a direct C++ call, so a hook on shadowDisp never sees them; natively the
 shadow is taken at shadowDisp's iosDlPopLayer (return address 0x109e1c4
 skinned, 0x109e274 rigid; model in s1, chain in s2), round 37. Microcode
 8 takes each triangle to camera space (VU 972, the chain's RET matrix),
+keeps only those that look away from the light (the side of the extrusion
+against the triangle's even or odd place in its strip; 0xcd8, and 0xdb8 in
+microcode 9), so the shadow starts behind the caster and never lies on it,
 extrudes it by the w of VU 984-986 (the chain's qwords 1-3), cuts each
 extrusion edge at z = 0.1 and draws the prism into its own buffer with
 colour 1 or 255 by screen facing, ALPHA 0x68 (add) and COLCLAMP 0: a
 stencil count modulo 256 against the scene's Z. `shadowDraw` reduces that
-buffer (256 -> 128 -> 256) and darkens the picture by it.
+buffer (256 -> 128 -> 256) and darkens the picture by it, less with the
+distance: full, then 112, 64 and 16 of 128 beyond 10, 20 and 35 units from
+the camera (0x118c060 / 0x118c070).
 
 Natively: stencil volumes (front +1, back -1, depth clamped so the caps at
 z = 0.1 stay), the counted pixels reduced 4 x 4, blurred and darkened by
@@ -124,7 +129,31 @@ z = 0.1 stay), the counted pixels reduced 4 x 4, blurred and darkened by
 `SOTC_SHADOW_SHOW` draws the volumes flat, `SOTC_NATIVE_NOSHADOWS` turns
 them off). The emulated GS used to clamp where COLCLAMP 0 wraps, which
 turned the sword's thin shadow into a dark wedge wherever the volume's back
-faces showed; it wraps now.
+faces showed; it wraps now. Round VX1 (docs/vx1.md): only the triangles
+looking away from the light (`SOTC_SHADOW_AWAY=0`: all of them, as before)
+and the fade by distance, in the OpenGL renderer's mask
+(`SOTC_SHADOW_FADE=0`: full everywhere).
+
+Fog at the screen's edge: the world microcode cuts a triangle that leaves
+its guard band, 400 pixels each way from the screen's centre, and works the
+fog out, held to 0..255, at each new corner; between corners it runs
+straight. A long wall beside the camera so keeps some of its far corner's
+fog. Natively the long triangles (a side of 4 or more) that cross the depth
+where the fog ends and leave the band are cut there (`SOTC_FOG_CUT=0`: off).
+
+Alpha test: each surface has its own, which texTransResolve makes from its
+texture's NTO2 header: ATST +0x80, AREF +0x84, AFAIL +0x88. About 95% come
+to 0x140b (GEQUAL, AREF 0x40, AFAIL FB_ONLY); others have AREF 0x20 (the
+temple's reeds), 0x3c, 0x48, 0x64 or 0x80, or write no depth
+(`SOTC_SURFACE_TEST=0`: 0x140b for all).
+
+Rim light: a skinned surface with flag bit 5 (+0x18; Wander's and Mono's
+cloth and skin) is drawn twice by its microcode (059698f3), by the packet's
+MSCAL: 0x26 (0x0130) places the second texture (+0x3c, almost white) by
+(n . v + 1) / 2, 0x28 (0x0140) by (n.xy + 1) / 2. Its colour is the
+surface's +0xf0, its alpha times getSpecularity's value (0x118ba60), its
+blend ALPHA_2, with no fog. Natively a second draw of the posed mesh in the
+OpenGL renderer; Metal leaves it out (`SOTC_RIM=0`: off).
 
 Water refraction: `waterRefractionBegin` (layer 9) copies the picture so
 far to 256 x 256, to 128 x 128 and back (a blur) and leaves TEX0 on it; the

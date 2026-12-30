@@ -6483,6 +6483,10 @@ background image, Metal and OpenGL (`Tuning::backgroundDepth`,
 GS's primitives by context state: ~95% of the 3D draws have TEST 0x5140b
 (ATE, GEQUAL, AREF 0x40, AFAIL FB_ONLY, Z GEQUAL), both contexts.
 `DrawState::alphaTest` carries TEST bits 0-13; modelDispHook sets 0x140b.
+(Corrected by round VX1, docs/vx1.md: 0x140b is not every model's. The other
+~5% have the test of their texture's NTO2 header, for example AREF 0x20 on
+the temple's reeds; `surfaceTest` reads it now, `SOTC_SURFACE_TEST=0`: 0x140b
+for all.)
 A = texture alpha x vertex alpha / 128 (0x80 = 1) against AREF: the
 passing pixels draw with the draw's depth writes, the failing ones (AFAIL
 FB_ONLY / RGB_ONLY) in a second pass with the depth read only, only when
@@ -6490,7 +6494,7 @@ the texture's and mesh's least alpha say a pixel can fail (OpenGL: ~70
 second passes a frame on the route). Metal tests every ATST; GLSL / Cg
 GEQUAL and GREATER (a `uAlpha` uniform: cut under x, at / over y). Setting
 "GS alpha test" (`SOTC_ALPHA_TEST`, on). Recordings do not store it: a
-replay gives every 3D draw 0x140b.
+replay gives every 3D draw 0x140b (also where the surface has another test).
 
 **3. No shadow at all on the console (fixed).** vitaGL gives a
 framebuffer a stencil buffer only when a depth-stencil renderbuffer is

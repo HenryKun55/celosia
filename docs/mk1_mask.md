@@ -1,5 +1,10 @@
 # Round MK1 (2026-12-09): the opening's mask, white or grey
 
+> **Corrected by round VX1 (2026-12-29, docs/vx1.md): the mask is beige. Neither the white nor the grey was right.** The scratchpad bug and its fix
+> below stand: the scene's own lights must reach the mask. But the renderer then used their directions without the model-to-camera matrix, whose scale
+> is 0.1 for the mask, and drew it ten times too bright: white and teal. The original's picture (the CPU GS raster), which this round did not look at,
+> shows it beige. Fixed with `SOTC_LIGHT_MODEL`. Where the text below calls white and teal the right picture, read "as the lifted build drew it then".
+
 Branch mk1 from NB5's 1a8e52ed. Kit: build/agent-scratch/mk1 (NB5's scripts with the paths changed; bis.sh = one bisect step after NB4's;
 mask.sh = the opening unskipped, shots every 10 s, optional guest RAM dumps; lightcmp.py; val.sh; v3k.sh and bl2.sh stop their own Vita3K
 by PID). Vita3K trees ../vita3k-celosia-mk1, -mk1b, -mk1c, -mk1d (copies of ../vita3k-celosia, audio-volume 0, settings volume 0; 240 MHz,
@@ -29,7 +34,7 @@ md5 8924bcb2...) and nb5v1.vpk (NB5's v1, 1a8e52ed, md5 31a96f98...).
 - **Vita3K slots were short**: other rounds held all four for long stretches (CT1's solo timing). The Load Game boots were run on two trees
   side by side to finish, and 12 boots ran, not 10.
 
-## 1. Verdict: white is right
+## 1. Verdict: the grey is a bug (this round also concluded "white is right": wrong, see the note at the top)
 
 - **The grey comes from natives reading the wrong memory, so it is a bug, not another correct picture.** The light manager's work area is in
   the scratchpad during the frame (section 2). Under 1a8e52ed, the native GetImpactWorstWorkLightClass got the scratchpad address
@@ -58,7 +63,7 @@ md5 8924bcb2...) and nb5v1.vpk (NB5's v1, 1a8e52ed, md5 31a96f98...).
   all-lifted build draw the mask white. NB4 saw teal in two other all-lifted bases (m5b, ig1): those are the same lights at other
   moments of their fade-in (in g8 the mask starts grey at 210 s and turns teal and white by 230-250 s). NB4's tan and grey masks came from
   its bisect builds, which all had natives below 0x1150000 and so had this bug.
-- Not used: a GS-path or PCSX2 picture of the PS2. None is in the repo, and the evidence above does not need one.
+- Not used: a GS-path or PCSX2 picture of the PS2. (VX1: it was needed. All the builds compared here shared the renderer's fault.)
 
 ## 2. Root cause
 

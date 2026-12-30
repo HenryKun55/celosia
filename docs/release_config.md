@@ -34,6 +34,21 @@ classification is `docs/switches.md`.
 - **The haze strips' own blend** (round VX1): no white bars on Wander's limbs beside Hydrus. On with no env; `SOTC_HAZE_BLEND=0` is as 0.6.3.
 - **settings.cfg kept through a cut-off save** (round VX1): `settings.cfg.bak` is the last whole one, read when settings.cfg is empty or cut off. On with no env;
   `SOTC_SETTINGS_SAFE=0` is as 0.6.3.
+- **The picture nearer the original's** (round VX1, docs/vx1.md; not yet seen on a console): thirteen corrections, all on with no env. `=0` turns each off:
+  `SOTC_LIGHT_MODEL`,
+  `SOTC_NEAR_MODEL`,
+  `SOTC_GLOW_ROUNDS`,
+  `SOTC_FRAME_CLEAR`,
+  `SOTC_2D_TEXEL`,
+  `SOTC_SHADOW_AWAY`,
+  `SOTC_SHADOW_FADE`,
+  `SOTC_FOG_CUT`,
+  `SOTC_SURFACE_TEST`,
+  `SOTC_PTCL_FLOOR`,
+  `SOTC_RIM`,
+  `SOTC_GLOW_CLEAR`,
+  `SOTC_CLEAR_QUAD`.
+- **Turning palettes** (round VX1): off on the Vita, for speed; `SOTC_TEXANIM_PAL=1` turns them on.
 - **A smaller picture under load** (round HY2, docs/hy2.md, the Vita): 352 x 308 while the GPU has been over 44 ms a frame for half a second, only at the
   1.0 resolution. On with no env; `SOTC_HY2=0` turns it off, 2 keeps it always small (A/B name `hy2`). The `[gpu5s]` line (the GPU's three slowest
   scenes, every 5 s) is on too; `SOTC_GPU86_LOG=0` turns the record off, and with it the smaller picture.

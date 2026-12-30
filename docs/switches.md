@@ -117,6 +117,14 @@ default). K3 (in `k3/env-k3-on.txt`) stays off: it is F until a console run prov
 | Z3 | Z3 | Z3_CHECK ride7 and lake6 0 bad, 0 void (decomp_z3.md). NOT in env-all-on (round after it). | no | knobs: PARTS; debug: LOG |
 | Z4 | Z4 | Z4_CHECK ride7 95 lines / 504 passes, lake6 58 lines: 0 differ (decomp_z4.md). NOT in env-all-on. | no | debug: BRACKET, LOG |
 
+## Added after F1: round VX1 (docs/vx1.md)
+
+Not counted in the totals above.
+
+- **A, on**: `TEXANIM_A0`, `HAZE_BLEND`, `SETTINGS_SAFE`, `LIGHT_MODEL`, `NEAR_MODEL`, `GLOW_ROUNDS`, `FRAME_CLEAR`, `2D_TEXEL`, `SHADOW_AWAY`, `SHADOW_FADE`, `FOG_CUT`, `SURFACE_TEST`, `PTCL_FLOOR`, `RIM`, `GLOW_CLEAR`, `CLEAR_QUAD`. `GLOW_CLEAR` and `CLEAR_QUAD` act on the Vita only.
+- **A, by host**: `TEXANIM_PAL`, off on the Vita, on on the Mac.
+- **D, off**: `LIGHT_LOG`, `FOG_CUT_LOG`, `TEXANIM_LOG`, `REC_SLEEP_MS`, and `PS2X_PROBE_PX` (macOS only).
+
 ## A: already default (keep on; the off path can go)
 
 These are on today. Their switch only turns an older path back on, or overrides a built-in constant. The follow-up round can
