@@ -2777,12 +2777,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 return slot == 41 ? kGp2Instr[0] : kGp2Instr[1];
             if (slot >= 43 && slot < 67) // round GX1 (the AT programs; Vita3K's shader log of the build: see docs/decomp_gx1.md)
                 return kGx1AtInstr[(slot - 43) / 8][((slot - 43) >> 1) & 1][(slot - 43) & 1];
-            if (slot >= kMi1Slot && slot < kMainSlots) // round MI1 (docs/mi1.md)
-                return slot == kMi1Slot ? 15 : 22;
-            if (slot >= kWaterSlot && slot < kMi1Slot) // round HY1 (docs/hy1.md)
             if (slot >= kSkySlot)
                 return 30; // round VX1 (not counted)
-            if (slot >= kWaterSlot && slot < kSkySlot) // round HY1 (docs/hy1.md)
+            if (slot >= kMi1Slot) // round MI1 (docs/mi1.md)
+                return slot == kMi1Slot ? 15 : 22;
+            if (slot >= kWaterSlot) // round HY1 (docs/hy1.md)
             {
                 static const int hy[17] = {13, 20, 13, 21, 39, 47, 10, 21, 21, 29, 30, 28, 29, 29, 30, 28, 29};
                 return hy[slot - kWaterSlot];
@@ -2798,12 +2797,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                                             "soft", "softSk", "ns", "nsSk", "nsPlain", "nsPlainSk",
                                             "untex", "untexCut", "untexBG", "untexBGCut", "untexSk", "untexSkCut", "untexSkBG", "untexSkBGCut",
                                             "untexSoft", "untexSoftSk", "nsUntex", "nsUntexSk", "plainSoft", "plainSoftSk", "ptcl", "ptclFog", "ptclHalf", "ptclHalfFog"};
-            if (slot >= kMi1Slot && slot < kMainSlots) // round MI1
-                return slot == kMi1Slot ? "halfZ" : "halfZFog";
-            if (slot >= kWaterSlot && slot < kMi1Slot) // round HY1
             if (slot >= kSkySlot)
                 return "sky";
-            if (slot >= kWaterSlot && slot < kSkySlot) // round HY1
+            if (slot >= kMi1Slot) // round MI1
+                return slot == kMi1Slot ? "halfZ" : "halfZFog";
+            if (slot >= kWaterSlot) // round HY1
             {
                 static const char *hy[17] = {"waterCopy", "waterCopyFog", "mirror", "mirrorFog", "mirrorRip", "mirrorRipFog", "scrCopy", "nsT", "nsTSk",
                                              "atLodTCut", "atLodTCutHi", "atLodTSoft", "atLodTSoftHi", "atLodTSkCut", "atLodTSkCutHi", "atLodTSkSoft", "atLodTSkSoftHi"};
@@ -3381,11 +3379,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // (kWorldFragment's LODT): 80 + skinned those of kNoScreenSlot, 82 + 4 x skinned + 2 x SOFT + ATHI kAtSlot's kind 0.
         static constexpr int kLodtSlot = 80;
         static constexpr int kMi1Slot = 90; // round MI1: 90 / 91 kParticleHalfDepthFragment without / with the vertex fog's mix
-        static constexpr int kMainSlots = 92;
-        // Round VX1: 90-93 layer 1's (the sky, the far scenery), their vertex colours straight lines on the screen as the
-        // GS draws them (skyLinear), at 90 + 2 x NOLOD + CUT.
-        static constexpr int kSkySlot = 90;
-        static constexpr int kMainSlots = 94;
+        // Round VX1: 92-95 layer 1's (the sky, the far scenery), their vertex colours straight lines on the screen as the
+        // GS draws them (skyLinear), at 92 + 2 x NOLOD + CUT.
+        static constexpr int kSkySlot = 92;
+        static constexpr int kMainSlots = 96;
         static constexpr int kParticleHalfSlot = 41;
         static constexpr int kParticleSlot = 39;
         static constexpr int kPlainSoftSlot = 37;
@@ -4316,7 +4313,6 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 const int atSlot = which - 41 + kUntexSlot - kAtSlot; // (round X1: GX1's, at 4 x skinned)
                 const int lodtSlot = which - 41 + kUntexSlot - kLodtSlot; // (round HY1)
                 const bool skinned = lodtSlot == 1 || (lodtSlot >= 6 && lodtSlot < kMi1Slot - kLodtSlot) || (atSlot >= 0 && atSlot < kGuardSlot - kAtSlot && (atSlot & 4)) || which == 1 || (which >= 18 && which < 22) || (which >= 31 && which < 35) || which == 36 || which == 38 || which == 40 || (which >= 45 && which < 49) || which == 50 || which == 52 || which == 54, quadMode = (which >= 2 && which < 14) || (which >= 23 && which < 27);
-                const bool skinned = lodtSlot == 1 || (lodtSlot >= 6 && lodtSlot < kSkySlot - kLodtSlot) || (atSlot >= 0 && atSlot < kGuardSlot - kAtSlot && (atSlot & 4)) || which == 1 || (which >= 18 && which < 22) || (which >= 31 && which < 35) || which == 36 || which == 38 || which == 40 || (which >= 45 && which < 49) || which == 50 || which == 52 || which == 54, quadMode = (which >= 2 && which < 14) || (which >= 23 && which < 27);
                 const GLsizei stride = skinned ? sizeof(native_renderer::SkinVertex) : sizeof(native_renderer::Vertex);
                 for (GLuint i = 0; i < 6; ++i)
                 {
