@@ -1625,7 +1625,7 @@ namespace sotc_replay
             {
             case 16: // "aspect<0|1>": the port's Screen Aspect Ratio row, 4:3 / 16:9 (issue #24)
                 hostmenu::settings().aspect.store(t.param != 0 ? 1 : 0, std::memory_order_relaxed);
-                g.call(0x014195D8u);
+                g.call(0x014195D8u, 0u);
                 std::fprintf(stderr, "[teleport] frame %llu: aspect %d\n", (unsigned long long)frame, t.param);
                 return;
             case 14:
