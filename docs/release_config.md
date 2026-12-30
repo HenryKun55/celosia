@@ -52,6 +52,9 @@ classification is `docs/switches.md`.
 - **A smaller picture under load** (round HY2, docs/hy2.md, the Vita): 352 x 308 while the GPU has been over 44 ms a frame for half a second, only at the
   1.0 resolution. On with no env; `SOTC_HY2=0` turns it off, 2 keeps it always small (A/B name `hy2`). The `[gpu5s]` line (the GPU's three slowest
   scenes, every 5 s) is on too; `SOTC_GPU86_LOG=0` turns the record off, and with it the smaller picture.
+- **Hydrus' thick mist** (round MI1, docs/mi1.md, the Vita): particle layers with another draw between their particles also at half size, the
+  GPU's own depth test there, and the thickest at 120 x 104 in the smaller picture. On with no env; `SOTC_MI1=0` turns it off, 1 / 2 / 4 its
+  parts (A/B name `mi1`).
 - **Lean alpha-test programs and the empty draws** (round GX1, docs/decomp_gx1.md, the Vita): alpha-tested draws (the fur, the
   grass) through programs with no guard and no always-false terms; draws whose every pixel is under the cut-out left out; the last
   scene without the depth load when nothing tests depth after it. The same pixels. On with no env; `SOTC_GX1_AT=0`,

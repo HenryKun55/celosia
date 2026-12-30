@@ -1540,6 +1540,35 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : 
 }
 )";
 
+    // Round MI1 (Tuning mi1, bit 1): the same colours with the GPU's own depth test: ptclHalf has a depth buffer, filled once by
+    // kHalfDepthFragment with what kParticleHalfFragment read at every pixel (the picture's depth, nearest, bit 31 off).
+    const char *kParticleHalfDepthFragment = R"(
+#ifndef PFOG
+#define PFOG 1
+#endif
+float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, uniform sampler2D uTex, uniform float4 uGp2
+#if PFOG
+            , uniform float4 uFogColour
+#endif
+            ) : COLOR
+{
+    float4 t = tex2D(uTex, vUV.xy);
+    float alpha = saturate(t.a * 2.0 * vColor.a);
+    float3 rgb = saturate(t.rgb * vColor.rgb);
+#if PFOG
+    rgb = lerp(uFogColour.rgb, rgb, saturate(vUV.w / vUV.z));
+#endif
+    return alpha < 0.02 ? float4(0.0, 0.0, 0.0, 0.0) : float4(rgb * alpha, alpha * uGp2.x);
+}
+)";
+    const char *kHalfDepthFragment = R"(
+float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSceneDepth, float out oDepth : DEPTH) : COLOR
+{
+    oDepth = abs(tex2D<float>(uSceneDepth, vUV.xy));
+    return float4(0.0, 0.0, 0.0, 0.0);
+}
+)";
+
     // Round HY1 (Tuning hy1, bit 0): the water's own programs. Its two passes over the picture (layer 9: the picture's
     // copy, refracted; layers 14 / 15: the mirror, rippled) went through the full program (~148 instructions a pixel,
     // every kind of draw chosen by uniform, with a discard in it: the GPU's early tests off). These are that program's
@@ -2285,8 +2314,71 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // [gp2] line: frames, layers, draws, vertices a frame; layers left in
         // the picture and why.
         Target ptclHalf;
-        GLint gp2At[2] = {-1, -1}; // the half-size programs' uGp2 (x: Normal 1 / Additive 0)
-        float gp2SentZ[2] = {-1.0f, -1.0f};
+        bool ptclHalfDepth = false, ptclHalfOtherDepth = false; // round MI1: made with a depth buffer of its own
+        // Round MI1 (Tuning mi1, bit 2): the small set's picture for the thickest runs, a third of its size (120 x 104, 0.46 of the
+        // half-size one's pixels). It takes ptclHalf's name while such a run is drawn. mi1Thick: the layers drawn so (bit = layer):
+        // from 12 pictures of area on (where the count stops), until under 8.
+        static constexpr uint32_t kThirdW = 120, kThirdH = 104;
+        Target ptclThird;
+        uint32_t mi1Thick = 0;
+        bool mi1Third(uint32_t layer, float pictures)
+        {
+            // SOTC_MI1_THICK=<pictures> (testing): another start than 12.
+            static const float thick = ps2_diag::env("SOTC_MI1_THICK") ? static_cast<float>(std::atof(ps2_diag::env("SOTC_MI1_THICK"))) : 12.0f;
+            const uint32_t bit = 1u << layer;
+            if (!lowNow || !mi1Depth || !(native_renderer::tuning().mi1 & 4) || !ptclThird.fbo || pictures < thick * (2.0f / 3.0f))
+                mi1Thick &= ~bit;
+            else if (pictures >= thick)
+                mi1Thick |= bit;
+            return (mi1Thick & bit) != 0u;
+        }
+        GLint gp2At[4] = {-1, -1, -1, -1}; // the half-size programs' uGp2 (x: Normal 1 / Additive 0); 2-3 round MI1's
+        float gp2SentZ[4] = {-1.0f, -1.0f, -1.0f, -1.0f};
+        // Round MI1 (Tuning mi1). Bit 1: the program that fills ptclHalf's depth; mi1Depth: this frame's half-size layers use it.
+        // Bit 0: the layers taken run by run (mi1Layers): their runs of particles heavy enough (first / end: indexes into
+        // drawOrder), and the part of the layer pass() draws now into the picture or into ptclHalf (mi1Lo .. mi1Hi).
+        GLuint halfDepthProgram = 0;
+        bool mi1Depth = false;
+        struct Mi1Run
+        {
+            uint32_t first, end;
+            float px;
+        };
+        static constexpr uint32_t kMi1Runs = 8, kMi1Most = 3; // runs followed in a layer; the most drawn at half size
+        Mi1Run mi1Run[32][kMi1Runs] = {};
+        uint8_t mi1Count[32] = {}; // (after mi1Choose: the runs drawn at half size, in order)
+        uint32_t mi1Layers = 0, mi1Lo[32] = {}, mi1Hi[32] = {};
+        float mi1LayerPx[32] = {}; // the whole layers' areas (pixels, counted to 12 pictures)
+        bool mi1InRun(uint32_t layer, size_t k) const
+        {
+            for (uint32_t i = 0; i < mi1Count[layer]; ++i)
+                if (k >= mi1Run[layer][i].first && k < mi1Run[layer][i].end)
+                    return true;
+            return false;
+        }
+        // The layer's runs of `least` pixels or more kept (the kMi1Most largest); false: none. The first run's area is given.
+        bool mi1Choose(uint32_t layer, float firstPx, float least)
+        {
+            Mi1Run *r = mi1Run[layer];
+            uint32_t n = mi1Count[layer];
+            if (n)
+                r[0].px = firstPx;
+            const auto drop = [&](uint32_t i) { std::copy(r + i + 1u, r + n, r + i), --n; };
+            for (uint32_t i = n; i-- > 0;)
+                if (r[i].px < least)
+                    drop(i);
+            while (n > kMi1Most)
+                drop(static_cast<uint32_t>(std::min_element(r, r + n, [](const Mi1Run &a, const Mi1Run &b) { return a.px < b.px; }) - r));
+            mi1Count[layer] = static_cast<uint8_t>(n);
+            mi1Lo[layer] = 0;
+            mi1Hi[layer] = ~0u;
+            return n != 0;
+        }
+        struct
+        {
+            uint64_t layers = 0, runs = 0, depth = 0, third = 0;
+            double pictures = 0.0;
+        } mi1Stats;
         // SOTC_GP2_DEBUG (debugging): 1 the half-size picture left empty (the
         // composite alone), 3 no composite (the layer's particles not shown),
         // 6 / 7 the picture replaced by the half-size picture's alpha / colour,
@@ -2476,6 +2568,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             for (size_t i = 0; i < t.size(); ++i)
                 std::swap(*t[i], otherSet[i]);
             std::swap(ptclHalf, ptclHalfOther);
+            std::swap(ptclHalfDepth, ptclHalfOtherDepth);
             std::swap(width, otherW);
             std::swap(height, otherH);
             lowNow = !lowNow;
@@ -2684,6 +2777,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 return slot == 41 ? kGp2Instr[0] : kGp2Instr[1];
             if (slot >= 43 && slot < 67) // round GX1 (the AT programs; Vita3K's shader log of the build: see docs/decomp_gx1.md)
                 return kGx1AtInstr[(slot - 43) / 8][((slot - 43) >> 1) & 1][(slot - 43) & 1];
+            if (slot >= kMi1Slot && slot < kMainSlots) // round MI1 (docs/mi1.md)
+                return slot == kMi1Slot ? 15 : 22;
+            if (slot >= kWaterSlot && slot < kMi1Slot) // round HY1 (docs/hy1.md)
             if (slot >= kSkySlot)
                 return 30; // round VX1 (not counted)
             if (slot >= kWaterSlot && slot < kSkySlot) // round HY1 (docs/hy1.md)
@@ -2702,6 +2798,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                                             "soft", "softSk", "ns", "nsSk", "nsPlain", "nsPlainSk",
                                             "untex", "untexCut", "untexBG", "untexBGCut", "untexSk", "untexSkCut", "untexSkBG", "untexSkBGCut",
                                             "untexSoft", "untexSoftSk", "nsUntex", "nsUntexSk", "plainSoft", "plainSoftSk", "ptcl", "ptclFog", "ptclHalf", "ptclHalfFog"};
+            if (slot >= kMi1Slot && slot < kMainSlots) // round MI1
+                return slot == kMi1Slot ? "halfZ" : "halfZFog";
+            if (slot >= kWaterSlot && slot < kMi1Slot) // round HY1
             if (slot >= kSkySlot)
                 return "sky";
             if (slot >= kWaterSlot && slot < kSkySlot) // round HY1
@@ -3281,6 +3380,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // Round HY1 (Tuning hy1, bit 1): 80-89 the LOD programs for a draw known to be textured with levels
         // (kWorldFragment's LODT): 80 + skinned those of kNoScreenSlot, 82 + 4 x skinned + 2 x SOFT + ATHI kAtSlot's kind 0.
         static constexpr int kLodtSlot = 80;
+        static constexpr int kMi1Slot = 90; // round MI1: 90 / 91 kParticleHalfDepthFragment without / with the vertex fog's mix
+        static constexpr int kMainSlots = 92;
         // Round VX1: 90-93 layer 1's (the sky, the far scenery), their vertex colours straight lines on the screen as the
         // GS draws them (skyLinear), at 90 + 2 x NOLOD + CUT.
         static constexpr int kSkySlot = 90;
@@ -3961,6 +4062,15 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         glUniform4fv(gp2At[pfog], 1, dbg);
                 }
             }
+            // Round MI1: the picture's depth copied into the half-size picture's own.
+            halfDepthProgram = program(kQuadVertex, kHalfDepthFragment, {"aPos"});
+            if (halfDepthProgram)
+            {
+                glUseProgram(halfDepthProgram);
+                glUniform1i(glGetUniformLocation(halfDepthProgram, "uSceneDepth"), 4);
+            }
+            else
+                std::cerr << "[native:gl] no half-size depth program (round MI1): the particles read the depth themselves" << std::endl;
             // Round HY1 (Tuning hy1, bit 0): the screen copy's and the water's programs.
             mains[kScreenCopySlot].program = program(mainVertex, kScreenCopyFragment, {"aPos", "aNormal", "aColor", "aUV"});
             for (int kind = 0; kind < 3; ++kind)
@@ -3995,6 +4105,14 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         mains[kParticleSlot + pfog].program = program(nsVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
                         if (!mains[kParticleSlot + pfog].program)
                             std::cerr << "[native:gl] no particle program (round GP1): particles drawn with the plain SOFT one" << std::endl;
+                    }
+                    // Round MI1 (Tuning mi1, bit 1).
+                    for (int pfog = 0; pfog < 2; ++pfog)
+                    {
+                        const std::string fragment = std::string("#define PFOG ") + (pfog ? "1" : "0") + "\n" + kParticleHalfDepthFragment;
+                        mains[kMi1Slot + pfog].program = program(nsVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
+                        if (mains[kMi1Slot + pfog].program)
+                            gp2At[2 + pfog] = glGetUniformLocation(mains[kMi1Slot + pfog].program, "uGp2");
                     }
                     // Round GX1 (Tuning gx1At): the AT programs.
                     for (int kind = 0; kind < 3; ++kind)
@@ -4197,6 +4315,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 glUseProgram(p);
                 const int atSlot = which - 41 + kUntexSlot - kAtSlot; // (round X1: GX1's, at 4 x skinned)
                 const int lodtSlot = which - 41 + kUntexSlot - kLodtSlot; // (round HY1)
+                const bool skinned = lodtSlot == 1 || (lodtSlot >= 6 && lodtSlot < kMi1Slot - kLodtSlot) || (atSlot >= 0 && atSlot < kGuardSlot - kAtSlot && (atSlot & 4)) || which == 1 || (which >= 18 && which < 22) || (which >= 31 && which < 35) || which == 36 || which == 38 || which == 40 || (which >= 45 && which < 49) || which == 50 || which == 52 || which == 54, quadMode = (which >= 2 && which < 14) || (which >= 23 && which < 27);
                 const bool skinned = lodtSlot == 1 || (lodtSlot >= 6 && lodtSlot < kSkySlot - kLodtSlot) || (atSlot >= 0 && atSlot < kGuardSlot - kAtSlot && (atSlot & 4)) || which == 1 || (which >= 18 && which < 22) || (which >= 31 && which < 35) || which == 36 || which == 38 || which == 40 || (which >= 45 && which < 49) || which == 50 || which == 52 || which == 54, quadMode = (which >= 2 && which < 14) || (which >= 23 && which < 27);
                 const GLsizei stride = skinned ? sizeof(native_renderer::SkinVertex) : sizeof(native_renderer::Vertex);
                 for (GLuint i = 0; i < 6; ++i)
@@ -4243,7 +4362,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 for (int mode : kRegionModes)
                     extra.push_back(regionPrograms[mode]);
                 if (x1Warm && x1Room())
-                    extra.insert(extra.end(), {quadPrograms[13], quadPrograms[14], quadPrograms[28], quadPrograms[29]});
+                    extra.insert(extra.end(), {quadPrograms[13], quadPrograms[14], quadPrograms[28], quadPrograms[29], halfDepthProgram});
                 glEnableVertexAttribArray(0);
                 glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
                 for (GLuint i = 1; i < 6; ++i)
@@ -4875,6 +4994,35 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             gpu86::bind(t.fbo, t.width, t.height);
 #endif
         }
+
+#if defined(PS2X_NATIVE_VITA)
+        // The picture's depth buffer as a texture on unit 4 (round GP2), with `target` bound.
+        void sceneDepth(const Target &target)
+        {
+            if (!sceneDepthTexture)
+                glGenTextures(1, &sceneDepthTexture);
+            glActiveTexture(GL_TEXTURE4);
+            glBindTexture(GL_TEXTURE_2D, sceneDepthTexture);
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, color.fbo);
+            vglTexImageDepthBuffer(GL_TEXTURE_2D);
+            {
+                // Round CR3: the flight recorder, when the depth texture's size changes (it is taken every frame).
+                static uint32_t lastW = 0, lastH = 0;
+                if (color.width != lastW || color.height != lastH)
+                {
+                    lastW = color.width;
+                    lastH = color.height;
+                    flight::rec(flight::kGpuHalf, lastW, lastH);
+                }
+            }
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, target.fbo);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            glActiveTexture(GL_TEXTURE0);
+        }
+#endif
 
         // Round W1: reflectionBegin's mirror blur (SOTC_WATER=0: off, the mirror unblurred as before).
         static bool mirrorBlurOn()
@@ -6399,6 +6547,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                              hy1Stats.mixed + hy1Stats.additive ? hy1Stats.pictures / static_cast<double>(hy1Stats.mixed + hy1Stats.additive) : 0.0, hy1Stats.blocked / fr,
                              hy1Stats.blocked ? hy1Stats.blockedPictures / static_cast<double>(hy1Stats.blocked) : 0.0, hy1Stats.small / fr);
                 hy1Stats = {};
+                std::fprintf(stderr, "[mi1] per frame: mi1 %d: %.2f layers split at a draw in the way, %.2f runs of them at half size (%.1f pictures of area each, 12 counted at most); %.2f half-size pictures "
+                                     "tested by the GPU's depth, %.2f of them at a third\n",
+                             native_renderer::tuning().mi1, mi1Stats.layers / fr, mi1Stats.runs / fr, mi1Stats.runs ? mi1Stats.pictures / static_cast<double>(mi1Stats.runs) : 0.0, mi1Stats.depth / fr, mi1Stats.third / fr);
+                mi1Stats = {};
 #if defined(PS2X_NATIVE_VITA) // (round VX1: the other hosts have no GPU busy time nor vitaGL)
                 std::fprintf(stderr, "[hy2] hy2 %d: %llu of %.0f frames in the small picture (%ux%u; %s), %llu changes, %llu frames since the start; GPU busy %.1f ms the last frame; %u render targets\n",
                              native_renderer::tuning().hy2, (unsigned long long)lowFrames, fr, kLowW, kLowH, lowReady ? "made" : lowRefused ? "refused" : "not made",
@@ -6841,6 +6993,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             glDeleteTextures(1, &ptclHalfOther.texture);
             ptclHalfOther = Target{};
         }
+        if (ptclThird.fbo) // round MI1
+        {
+            glDeleteFramebuffers(1, &ptclThird.fbo);
+            glDeleteTextures(1, &ptclThird.texture);
+            ptclThird = Target{};
+        }
         otherW = otherH = 0;
         lowReady = lowRefused = false;
         previousTexture = 0;
@@ -6878,7 +7036,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             makeTarget(t, w / 4u, h / 4u, false);
         for (Target &t : fxAtlas)
             makeTarget(t, w / 4u + 192u, std::max(h / 4u, 128u), false);
-        makeTarget(ptclHalf, w / 2u, h / 2u, false);
+        makeTarget(ptclHalf, w / 2u, h / 2u, native_renderer::tuning().mi1 != 0); // (round MI1: with a depth of its own)
+        ptclHalfDepth = native_renderer::tuning().mi1 != 0;
+        if (native_renderer::tuning().mi1 & 4)
+            makeTarget(ptclThird, kThirdW, kThirdH, true);
         colorPlain.texture = color.texture;
         colorPlain.width = w;
         colorPlain.height = h;
@@ -7448,31 +7609,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             // (stored by the scene that ended at this bind) as a texture on
             // unit 4, taken up every frame (the picture's depth buffer is made
             // again with the picture).
-            if (&target == &ptclHalf || (gp2Debug() == 9 && &target == &color && ptclHalfLayers))
-            {
-                if (!sceneDepthTexture)
-                    glGenTextures(1, &sceneDepthTexture);
-                glActiveTexture(GL_TEXTURE4);
-                glBindTexture(GL_TEXTURE_2D, sceneDepthTexture);
-                glBindFramebuffer(GL_READ_FRAMEBUFFER, color.fbo);
-                vglTexImageDepthBuffer(GL_TEXTURE_2D);
-                {
-                    // Round CR3: the flight recorder, when the depth texture's size changes (it is taken every frame).
-                    static uint32_t lastW = 0, lastH = 0;
-                    if (color.width != lastW || color.height != lastH)
-                    {
-                        lastW = color.width;
-                        lastH = color.height;
-                        flight::rec(flight::kGpuHalf, lastW, lastH);
-                    }
-                }
-                glBindFramebuffer(GL_READ_FRAMEBUFFER, target.fbo);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-                glActiveTexture(GL_TEXTURE0);
-            }
+            if ((&target == &ptclHalf && !mi1Depth) || (gp2Debug() == 9 && &target == &color && ptclHalfLayers))
+                sceneDepth(target);
 #endif
             glEnable(GL_DEPTH_TEST);
             glDepthFunc(GL_LEQUAL); // as the GS's GEQUAL (and far pixels round to the clear value 1.0 in the Vita's depth buffer)
@@ -7858,7 +7996,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 {
                     // Round GP2: a layer of particles drawn into ptclHalf (only there;
                     // its small particles, particleFine, in the picture after it).
-                    const bool halfLayer = d.state.order < 32u && ((ptclHalfLayers >> d.state.order) & 1u) != 0u && !d.state.particleFine && gp2Particle(d.state);
+                    const bool mi1Here = d.state.order < 32u && ((mi1Layers >> d.state.order) & 1u) != 0u; // round MI1: a layer taken run by run
+                    const bool halfLayer = d.state.order < 32u && ((ptclHalfLayers >> d.state.order) & 1u) != 0u && !d.state.particleFine && gp2Particle(d.state) &&
+                                           (!mi1Here || mi1InRun(d.state.order, k));
+                    if (mi1Here && (&target == &color || &target == &ptclHalf) && (k < mi1Lo[d.state.order] || k >= mi1Hi[d.state.order]))
+                        continue;
                     if (&target == &ptclHalf ? !halfLayer : (halfLayer && &target == &color && gp2Debug() != 9))
                         continue;
                     // Round HY1: such a layer's draws before its first particle, drawn before the particles (hy1Lead).
@@ -8180,8 +8322,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         ++gp2Stats.noTex;
                         continue;
                     }
-                    program = mains[kParticleHalfSlot + (vertexFog ? 1 : 0)].program;
-                    const int pf = vertexFog ? 1 : 0;
+                    const int pf = (vertexFog ? 1 : 0) + (mi1Depth && &target == &ptclHalf ? 2 : 0);
+                    program = mains[(pf >= 2 ? kMi1Slot - 2 : kParticleHalfSlot) + pf].program;
                     const float z = d.state.blend == native_renderer::Blend::Additive ? 0.0f : 1.0f;
                     if (gp2SentZ[pf] != z && gp2At[pf] >= 0)
                     {
@@ -8528,7 +8670,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // image, as the GS draws it (Tuning::backgroundDepth); draw order hid near
                 // cliffs behind the trees and far faces before.
                 const bool bgDepth = backgroundOnly && d.state.background && !d.state.screen && native_renderer::tuning().backgroundDepth;
-                const int depthTest = (backdrop && !d.state.screenDepthTest && !bgDepth) || gp2Here ? 0 : 1; // (GP2: ptclHalf's program tests)
+                const int depthTest = (backdrop && !d.state.screenDepthTest && !bgDepth) || (gp2Here && !(mi1Depth && &target == &ptclHalf)) ? 0 : 1; // (GP2: ptclHalf's program tests; MI1: the GPU)
                 const int depthMask = d.state.screenDepthTest || &target == &ptclHalf ? 0
                                       : bgDepth ? 1
                                       : backdrop ? cache.depthMask
@@ -10511,6 +10653,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         ptclHalfLayers = 0;
         hy1Lead = 0;
         hy1Part = 0;
+        mi1Layers = 0;
+        mi1Depth = false;
 #if defined(PS2X_NATIVE_VITA)
         if (native_renderer::tuning().gp2HalfParticles && mains[kParticleHalfSlot].program && mains[kParticleHalfSlot + 1].program && quadPrograms[29] &&
             (w % 32u) == 0u && w >= 64u && h >= 64u)
@@ -10527,6 +10671,12 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             const bool hy1Half = (native_renderer::tuning().hy1 & 4) != 0;
             constexpr float kHy1Enough = 12.0f; // (pictures: past it no more is counted)
             bool layerBlocked[32] = {}, layerLead[32] = {}, layerOther[32] = {};
+            // Round MI1 (Tuning mi1, bit 0): the draw in the way ends a run of particles instead of sending the whole layer back
+            // to the picture. mi1Open: a run goes on; mi1Over: more runs than are followed (the layer is left as before).
+            const bool mi1Split = hy1Half && (native_renderer::tuning().mi1 & 1) != 0;
+            mi1Depth = (native_renderer::tuning().mi1 & 2) != 0 && halfDepthProgram && mains[kMi1Slot].program && mains[kMi1Slot + 1].program;
+            bool mi1Open[32] = {}, mi1Over[32] = {};
+            std::memset(mi1Count, 0, sizeof mi1Count);
             const float tw = static_cast<float>(w), th = static_cast<float>(h);
             for (size_t k = 0; k < drawOrder.size(); ++k)
             {
@@ -10544,7 +10694,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     else if (d.state.blend == native_renderer::Blend::Additive && !d.state.writeDepth && !d.state.shadowVolume)
                         layerOther[layer] = true;
                     else
+                    {
                         layerBlocked[layer] = true;
+                        if (mi1Open[layer])
+                            mi1Run[layer][mi1Count[layer] - 1u].end = static_cast<uint32_t>(k), mi1Open[layer] = false;
+                    }
                     continue;
                 }
                 if (!layerAdditive[layer] && !layerNormal[layer])
@@ -10552,6 +10706,19 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 if (d.state.fogged || (fogOn && fog.steps > 0 && layer < fog.order)) // (the background fog's read: not in the half-size program)
                     layerState[layer] |= 4u;
                 ++(d.state.blend == native_renderer::Blend::Additive ? layerAdditive[layer] : layerNormal[layer]);
+                if (mi1Split && !mi1Over[layer] && !d.state.particleFine)
+                {
+                    if (!mi1Open[layer])
+                    {
+                        if (mi1Count[layer] == kMi1Runs)
+                            mi1Over[layer] = true;
+                        else
+                            mi1Run[layer][mi1Count[layer]++] = {static_cast<uint32_t>(k), ~0u, 0.0f}, mi1Open[layer] = true;
+                    }
+                    // (the first run's area is layerPx, below; a later one's is counted here)
+                    if (mi1Open[layer] && layerBlocked[layer] && plan[k].mesh && mi1Run[layer][mi1Count[layer] - 1u].px <= kHy1Enough * tw * th)
+                        mi1Run[layer][mi1Count[layer] - 1u].px += gp2Pixels(d, *plan[k].mesh, tw, th);
+                }
                 if ((layerState[layer] == 1u || (hy1Half && !(layerState[layer] & 4u) && !layerBlocked[layer])) && plan[k].mesh && !d.state.particleFine &&
                     !(hy1Half && layerPx[layer] > kHy1Enough * tw * th))
                     layerPx[layer] += gp2Pixels(d, *plan[k].mesh, tw, th);
@@ -10572,6 +10739,63 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     g_heavyMist.store(water && px > 6.0f * tw * th, std::memory_order_relaxed);
                 }
             }
+            std::memcpy(mi1LayerPx, layerPx, sizeof mi1LayerPx);
+            {
+                // SOTC_MI1_LOG=<n> (debugging): every n frames, each layer with 2.5 pictures of particles or more: its draws in
+                // order, runs of alike ones together (P particle, p a small one, X in the way, a additive; pictures of area).
+                static const int mi1Log = ps2_diag::env("SOTC_MI1_LOG") ? std::atoi(ps2_diag::env("SOTC_MI1_LOG")) : 0;
+                if (mi1Log > 0 && arenaFrame % static_cast<uint64_t>(mi1Log) == 0u)
+                    for (uint32_t layer = 2; layer < 32u; ++layer)
+                    {
+                        std::string line;
+                        float total = 0.0f;
+                        char kind = 0;
+                        uint32_t n = 0;
+                        float area = 0.0f;
+                        auto close = [&]
+                        {
+                            char part[64];
+                            std::snprintf(part, sizeof part, " %c%u:%.2f", kind, n, area / (tw * th));
+                            if (kind && total > 0.0f && line.size() < 700u) // (from the first particle on)
+                                line += part;
+                            n = 0, area = 0.0f;
+                        };
+                        for (size_t k = 0; k < drawOrder.size(); ++k)
+                        {
+                            const Draw &d = drawAt(k);
+                            if (d.state.order != layer)
+                                continue;
+                            const bool particle = gp2Particle(d.state);
+                            const char is = particle ? (d.state.particleFine ? 'p' : 'P') : d.state.blend == native_renderer::Blend::Additive && !d.state.writeDepth ? 'a' : 'X';
+                            const float px = plan[k].mesh ? gp2Pixels(d, *plan[k].mesh, tw, th) : 0.0f;
+                            if (is != kind || is == 'X')
+                                close();
+                            kind = is, ++n, area += px;
+                            if (particle)
+                                total += px;
+                            if (is == 'X' && total > 0.0f && line.size() < 700u)
+                            {
+                                char what[120];
+                                std::snprintf(what, sizeof what, " [tex %llx blend %d ptcl %d wz %d nz %d ovl %d scr %d lit %d refl %d v%u%s]", (unsigned long long)d.state.texture,
+                                              static_cast<int>(d.state.blend), d.state.particle ? 1 : 0, d.state.writeDepth ? 1 : 0, d.state.noDepthWrite ? 1 : 0, d.state.overlay ? 1 : 0,
+                                              d.state.screen ? 1 : 0, d.state.lit ? 1 : 0, d.state.reflectionSample ? 1 : 0, plan[k].mesh ? plan[k].mesh->count : 0u,
+                                              plan[k].mesh && plan[k].mesh->dynamic ? " dyn" : "");
+                                line += what;
+                            }
+                        }
+                        close();
+                        if (total >= 2.5f * tw * th)
+                            std::fprintf(stderr, "[mi1l] frame %llu L%u %.1f pictures:%s\n", (unsigned long long)arenaFrame, layer, total / (tw * th), line.c_str());
+                    }
+            }
+            bool mi1Watch = false;
+            {
+                // (debugging, round MI1) SOTC_GL_FREEZE_LAKE=4: the frame after one with a layer split by SOTC_MI1's bit 1.
+                static const bool watchSplit = ps2_diag::env("SOTC_GL_FREEZE_LAKE") && std::atoi(ps2_diag::env("SOTC_GL_FREEZE_LAKE")) == 4;
+                if (watchSplit)
+                    g_heavyMist.store(false, std::memory_order_relaxed); // set below, where a layer is split
+                mi1Watch = watchSplit;
+            }
             const float least = gp2MinPictures() * tw * th;
             for (uint32_t layer = 0; layer < 32u; ++layer)
             {
@@ -10587,6 +10811,18 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 {
                     if (layerState[layer] & 4u)
                         ++gp2Stats.fogged;
+                    else if (layerBlocked[layer] && mi1Split && !mi1Over[layer] && mi1Choose(layer, layerPx[layer], 2.5f * tw * th))
+                    {
+                        ptclHalfLayers |= 1u << layer;
+                        mi1Layers |= 1u << layer;
+                        events.push_back({layer, -9});
+                        if (mi1Watch)
+                            g_heavyMist.store(true, std::memory_order_relaxed);
+                        ++mi1Stats.layers;
+                        mi1Stats.runs += mi1Count[layer];
+                        for (uint32_t i = 0; i < mi1Count[layer]; ++i)
+                            mi1Stats.pictures += mi1Run[layer][i].px / (tw * th);
+                    }
                     else if (layerBlocked[layer])
                         ++hy1Stats.blocked, hy1Stats.blockedPictures += layerPx[layer] / (tw * th);
                     else if (layerPx[layer] < 2.5f * tw * th)
@@ -10781,18 +11017,65 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // by the picture's scene that ends here, keepDepth 3), then laid over
         // the picture (bilinear, colour + picture x (1 - alpha)); the picture's
         // alpha kept (the bloom's mask may live there).
-        auto doPtclHalf = [&](uint32_t layer)
+        auto doPtclHalf = [&](uint32_t layer, float pictures)
         {
 #if defined(PS2X_NATIVE_VITA)
-            const uint32_t hw = std::max(w / 2u, 1u), hh = std::max(h / 2u, 1u);
-            if (!ptclHalf.fbo || ptclHalf.width != hw || ptclHalf.height != hh)
+            // Round MI1: the thickest runs through the small set's third-size picture, under ptclHalf's name.
+            const bool wantThird = mi1Third(layer, pictures), halfDepthWas = ptclHalfDepth;
+            struct PutBack
             {
-                makeTarget(ptclHalf, hw, hh, false);
+                Renderer *r;
+                bool on, depth;
+                ~PutBack()
+                {
+                    if (on)
+                        std::swap(r->ptclHalf, r->ptclThird), r->ptclHalfDepth = depth;
+                }
+            } putBack{this, wantThird, halfDepthWas};
+            if (wantThird)
+            {
+                std::swap(ptclHalf, ptclThird);
+                ptclHalfDepth = true;
+                ++mi1Stats.third;
+            }
+            const uint32_t hw = wantThird ? kThirdW : std::max(w / 2u, 1u), hh = wantThird ? kThirdH : std::max(h / 2u, 1u);
+            if (!ptclHalf.fbo || ptclHalf.width != hw || ptclHalf.height != hh || (mi1Depth && !ptclHalfDepth))
+            {
+                makeTarget(ptclHalf, hw, hh, mi1Depth);
+                ptclHalfDepth = mi1Depth;
                 boundFbo = ~0u;
             }
+            if (ptclHalfDepth)
+                keepDepth(ptclHalf, 0); // (round MI1: one scene, nothing of its depth loaded or stored)
             // Cleared by a quad of its own (glClear's left the last frame's
             // particles in it in Vita3K: they piled up frame after frame), then
             // the layer drawn on it as loaded (no clear, no background).
+            if (mi1Depth)
+            {
+                // Round MI1: the same clear, with the picture's depth written.
+                gpu86::label("q%d", 29);
+                bindTarget(ptclHalf);
+                gpu86::drew();
+                sceneDepth(ptclHalf);
+                useProgram(halfDepthProgram);
+                glEnable(GL_DEPTH_TEST);
+                glDepthFunc(GL_ALWAYS);
+                glDepthMask(GL_TRUE);
+                glDisable(GL_CULL_FACE);
+                glDisable(GL_STENCIL_TEST);
+                glDisable(GL_BLEND);
+                glBindBuffer(GL_ARRAY_BUFFER, quadBuffer);
+                glEnableVertexAttribArray(0);
+                glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
+                for (GLuint i = 1; i < 4; ++i)
+                    glDisableVertexAttribArray(i);
+                glDrawArrays(GL_TRIANGLES, 0, 3);
+                glDepthFunc(GL_LEQUAL);
+                ++mi1Stats.depth;
+                if (px98.frame)
+                    px98Quad("halfZ", 29, static_cast<double>(hw) * hh);
+            }
+            else
             {
                 const float nothing[4] = {5.0f, 0, 0, 0};
                 quad(ptclHalf, 29, QuadBlend::None, nothing);
@@ -10817,7 +11100,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 glDisable(GL_SCISSOR_TEST);
             }
 #else
-            (void)layer;
+            (void)layer, (void)pictures;
 #endif
         };
         size_t lastRun = events.size();
@@ -10914,7 +11197,30 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     pass(color, false, ev.order, ev.order + 1u, loaded);
                     hy1Part = 0;
                 }
-                doPtclHalf(ev.order);
+                if ((mi1Layers >> (ev.order & 31u)) & 1u) // round MI1: run by run, what lies between them in the picture at its place
+                {
+                    const uint32_t o = ev.order;
+                    uint32_t done = 0;
+                    const size_t start = static_cast<size_t>(std::lower_bound(drawOrder.begin(), drawOrder.end(), static_cast<uint64_t>(o) << 32) - drawOrder.begin());
+                    for (uint32_t i = 0; i < mi1Count[o]; ++i)
+                    {
+                        const Mi1Run run = mi1Run[o][i];
+                        bool between = false; // (a pass with no draw would only bind the picture)
+                        for (size_t k = std::max<size_t>(done, start); k < run.first && !between; ++k)
+                            between = drawAt(k).state.particleFine || !gp2Particle(drawAt(k).state) || !mi1InRun(o, k);
+                        if (between)
+                        {
+                            mi1Lo[o] = done, mi1Hi[o] = run.first;
+                            pass(color, false, o, o + 1u, loaded);
+                            done = run.first;
+                        }
+                        mi1Lo[o] = run.first, mi1Hi[o] = run.end;
+                        doPtclHalf(o, run.px / static_cast<float>(w * h));
+                    }
+                    mi1Lo[o] = done, mi1Hi[o] = ~0u;
+                }
+                else
+                    doPtclHalf(ev.order, mi1LayerPx[ev.order & 31u] / static_cast<float>(w * h));
                 from = ev.order; // the layer's big particles drawn apart; its small ones (particleFine) next, in the picture
             }
             else if (ev.blur < 0)
@@ -11447,7 +11753,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             static const int freezeLake = ps2_diag::env("SOTC_GL_FREEZE_LAKE") ? std::atoi(ps2_diag::env("SOTC_GL_FREEZE_LAKE")) : 0;
             const auto isLake = [&]
             {
-                if (freezeLake == 3)
+                if (freezeLake == 3 || freezeLake == 4)
                     return g_heavyMist.load(std::memory_order_relaxed);
                 bool water = false, mist = false, sparks = false, copy = false;
                 for (const auto &d : m_rec.draws)

@@ -87,3 +87,11 @@ In the runs before that hold, the two pictures of a pair were often not the same
 
 Round MI1 (the mist on the GPU) changes native_renderer_gl.cpp too: conflicts are likely by the `[hy2]` line and possible in the particle programs
 (`PFLOOR`).
+
+## The sky's tone (found after the list above)
+
+The GS's Gouraud runs a colour in a straight line on the screen between a triangle's corners; a GPU follows the depth. The sky's clouds
+(header b20de0 at tick 12100; triangles from w 4300 to 11000, their alpha given at the corners) came out at half their strength (alpha 16 for 32),
+the sky 5 of 255 too light and not green enough. Layer 1's rigid draws take programs of their own (`kSkySlot`): colour x w out of the vertex
+program, divided by the w between. Mean difference at tick 12100: 5.5 -> 1.2 of 255. `SOTC_SKY_LINEAR=0`: off. Checked on the Mac only.
+Found with `PS2X_PROBE_PX` (now also `[glpx]`: our pixel after each draw, `[tx]` / `[trv]`: the texel and vertex colour) and `PS2X_PROBE_TEX`.
