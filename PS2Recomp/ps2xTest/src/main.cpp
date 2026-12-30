@@ -17,6 +17,7 @@ void register_ps2_sif_rpc_tests();
 void register_ps2_sif_dma_tests();
 void register_ps2_recompiler_tests();
 void register_ps2_runtime_expansion_tests();
+void register_texture_pack_tests();
 void reset_ps2_test_function_table();
 
 int main(int argc, char **argv)
@@ -38,6 +39,7 @@ int main(int argc, char **argv)
     register_ps2_sif_dma_tests();
     register_ps2_recompiler_tests();
     register_ps2_runtime_expansion_tests();
+    register_texture_pack_tests();
     if (argc > 1 && std::string(argv[1]) == "--list") // the suites' names (tools/ci_tests.sh)
     {
         MiniTest::List();
