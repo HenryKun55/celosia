@@ -785,6 +785,15 @@ namespace
 #endif
     }
 
+    // Round VX1: the GS works a blend out as ((Cs - Cd) x A >> 7) + Cd, rounded down, a GPU rounds to the nearest: half a level
+    // of 255 a layer. Mist of dozens of thin layers came out 5 to 7 levels too light and hid what lies in it (the opening's
+    // mask). Half a level is taken off each particle's part: PFLOOR (Cg), uAlpha.z (GLSL). SOTC_PTCL_FLOOR=0: off.
+    bool ptclFloor()
+    {
+        static const bool on = !(std::getenv("SOTC_PTCL_FLOOR") && std::atoi(std::getenv("SOTC_PTCL_FLOOR")) == 0);
+        return on;
+    }
+    [[maybe_unused]] const char *ptclFloorDefine() { return ptclFloor() ? "#define PFLOOR 0.00196\n" : "#define PFLOOR 0.0\n"; }
 #if !defined(PS2X_NATIVE_VITA)
     // ---- GLSL (macOS) ----
     const char *kMainVertex = R"(#version 330 core
@@ -812,7 +821,15 @@ void main()
     vUV = vec4(aUV + uMisc.zw, c.w, fog);
     vColor = aColor / 128.0;
     vColor.a *= uMisc.y;
-    if (uMisc.x < -0.5) // water (microcode 1): alpha x (0.2 + 0.8 (1 - |n . v|)) in camera space
+    if (uMisc.x < -1.5) // round VX1: the rim light (DrawState::rim)
+    {
+        vec3 n = aNormal;
+        float rimS = dot(normalize(aPos), n);
+        vUV.xy = (uMisc.x < -2.5 ? n.xy : vec2(rimS, rimS)) * 0.5 + 0.5;
+        vColor.rgb = uDirections[0].xyz;
+        vColor.a *= uDirections[0].w;
+    }
+    else if (uMisc.x < -0.5) // water (microcode 1): alpha x (0.2 + 0.8 (1 - |n . v|)) in camera space
     {
         vec4 p = uDirections[0] * aPos.x + uDirections[1] * aPos.y + uDirections[2] * aPos.z + uDirections[3];
         float c = dot(normalize(p.xyz), uDirections[1].xyz);
@@ -904,7 +921,7 @@ void main()
             f = floor(f * uFogA.z) / uFogA.z;
         rgb = mix(rgb, texture(uBackground, screen).rgb, f);
     }
-    oColor = vec4(rgb, alpha);
+    oColor = vec4(rgb - uAlpha.z / max(alpha, 0.02), alpha); // (uAlpha.z: ptclFloor)
 }
 )";
 
@@ -954,6 +971,9 @@ void main()
             f = floor(f * uFogA.z) / uFogA.z;
         rgb = mix(rgb, texture(uBackground, screen).rgb, f);
     }
+#endif
+#if CUT
+    rgb -= uAlpha.z / max(alpha, 0.02); // (ptclFloor)
 #endif
     oColor = vec4(rgb, alpha);
 }
@@ -1207,7 +1227,15 @@ void main(float3 aPos, float3 aNormal, float4 aColor, float2 aUV,
     vUV = float4(aUV + uMisc.zw, c.w, fog);
     vColor = aColor / 128.0;
     vColor.a *= uMisc.y;
-    if (uMisc.x < -0.5) // water (microcode 1): alpha x (0.2 + 0.8 (1 - |n . v|)) in camera space
+    if (uMisc.x < -1.5) // round VX1: the rim light (DrawState::rim)
+    {
+        float3 n = aNormal;
+        float rimS = dot(normalize(aPos), n);
+        vUV.xy = (uMisc.x < -2.5 ? n.xy : float2(rimS, rimS)) * 0.5 + 0.5;
+        vColor.rgb = uDirections[0].xyz;
+        vColor.a *= uDirections[0].w;
+    }
+    else if (uMisc.x < -0.5) // water (microcode 1): alpha x (0.2 + 0.8 (1 - |n . v|)) in camera space
     {
         float4 p = uDirections[0] * aPos.x + uDirections[1] * aPos.y + uDirections[2] * aPos.z + uDirections[3];
         float c = dot(normalize(p.xyz), uDirections[1].xyz);
@@ -1435,7 +1463,7 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, uniform sampler2D
 #if PFOG
     rgb = lerp(uFogColour.rgb, rgb, saturate(vUV.w / vUV.z));
 #endif
-    return alpha < 0.02 ? float4(0.0, 0.0, 0.0, 0.0) : float4(rgb, alpha);
+    return alpha < 0.02 ? float4(0.0, 0.0, 0.0, 0.0) : float4(rgb - PFLOOR / alpha, alpha);
 }
 )";
 
@@ -1469,7 +1497,7 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : 
 #endif
     // Premultiplied (blended ONE, 1 - As: the same factors for colour and
     // alpha); uGp2.x 0 for an Additive draw: no coverage (blended ONE, ONE).
-    return (alpha < 0.02 || behind) ? float4(0.0, 0.0, 0.0, 0.0) : float4(rgb * alpha, alpha * uGp2.x);
+    return (alpha < 0.02 || behind) ? float4(0.0, 0.0, 0.0, 0.0) : float4(max(rgb * alpha - PFLOOR, 0.0), alpha * uGp2.x);
 }
 )";
 
@@ -1627,7 +1655,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #elif MODE == 4
     return float4(saturate(tex2D(uSrc, uv).rgb * uA.rgb), uA.a);
 #elif MODE == 5
-    return float4(0.0, 0.0, 0.0, uA.x);
+    return float4(uB.rgb, uA.x);
 #elif MODE == 6
     return float4(1.0, 1.0, 1.0, 1.0);
 #elif MODE == 7
@@ -3873,7 +3901,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             // steps of 5e-4.
             for (int pfog = 0; pfog < 2; ++pfog)
             {
-                const std::string fragment = std::string("#define PFOG ") + (pfog ? "1" : "0") + "\n" + kParticleHalfFragment;
+                const std::string fragment = std::string("#define PFOG ") + (pfog ? "1" : "0") + "\n" + ptclFloorDefine() + kParticleHalfFragment;
                 mains[kParticleHalfSlot + pfog].program = program(mainVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
                 if (!mains[kParticleHalfSlot + pfog].program)
                     std::cerr << "[native:gl] no half-size particle program (round GP2): particles drawn into the picture" << std::endl;
@@ -3917,7 +3945,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     // Round GP1: the particles' programs (never skinned).
                     for (int pfog = 0; pfog < 2; ++pfog)
                     {
-                        const std::string fragment = std::string("#define PFOG ") + (pfog ? "1" : "0") + "\n" + kParticleFragment;
+                        const std::string fragment = std::string("#define PFOG ") + (pfog ? "1" : "0") + "\n" + ptclFloorDefine() + kParticleFragment;
                         mains[kParticleSlot + pfog].program = program(nsVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
                         if (!mains[kParticleSlot + pfog].program)
                             std::cerr << "[native:gl] no particle program (round GP1): particles drawn with the plain SOFT one" << std::endl;
@@ -5795,7 +5823,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             x.background != y.background || x.backgroundFge != y.backgroundFge || x.noVertexFog != y.noVertexFog || x.fogged != y.fogged || x.writeDepth != y.writeDepth || x.noDepthWrite != y.noDepthWrite ||
             x.overlay != y.overlay || x.screen != y.screen || x.screenDepthTest != y.screenDepthTest || x.shadowVolume || y.shadowVolume ||
             x.reflectionSource != y.reflectionSource || x.reflectionSample != y.reflectionSample || x.refractionSample != y.refractionSample ||
-            x.fresnel != y.fresnel || x.mirrorBlur != y.mirrorBlur || x.screenCopy != y.screenCopy || x.particle != y.particle || x.particleFine != y.particleFine || x.gp1Check != y.gp1Check || x.previousFrame != y.previousFrame || x.debugColour != y.debugColour ||
+            x.fresnel != y.fresnel || x.rim != y.rim || x.mirrorBlur != y.mirrorBlur || x.screenCopy != y.screenCopy || x.particle != y.particle || x.particleFine != y.particleFine || x.gp1Check != y.gp1Check || x.previousFrame != y.previousFrame || x.debugColour != y.debugColour ||
             x.lit != y.lit || x.skinPalette || y.skinPalette)
             return false;
         if (!sameBits<sizeof(x.reflectionTint)>(x.reflectionTint, y.reflectionTint) || !sameBits<sizeof(x.mirrorRipple)>(x.mirrorRipple, y.mirrorRipple))
@@ -7270,6 +7298,14 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             {
                 glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
                 glClear(GL_COLOR_BUFFER_BIT);
+#if defined(PS2X_NATIVE_VITA)
+                // Round VX1: written over by a quad as well. The clear alone left the frames before in the layer (Vita3K; the
+                // console not known): the opening's shadow figures stayed on the screen through the scenes after theirs, dark,
+                // then pale over Wander and the altar. SOTC_GLOW_CLEAR=0: the clear alone.
+                static const bool quadClear = !(std::getenv("SOTC_GLOW_CLEAR") && std::atoi(std::getenv("SOTC_GLOW_CLEAR")) == 0);
+                if (quadClear)
+                    quad(target, 5, QuadBlend::None); // (0, 0, 0, uA.x = 0)
+#endif
             }
             if (!load)
             {
@@ -7279,6 +7315,8 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     glClearColor(fog.colour[0], fog.colour[1], fog.colour[2], 1.0f);
                 else if (&target == &ptclHalf) // round GP2: no colour, nothing covered
                     glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+                else if (&target == &color && !apart) // round VX1: the game's background colour
+                    glClearColor(fog.clear[0], fog.clear[1], fog.clear[2], 1.0f);
                 else
                     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 #if defined(PS2X_NATIVE_VITA)
@@ -7290,6 +7328,24 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 glDepthMask(GL_TRUE);
                 glStencilMask(0xFF);
                 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+#if defined(PS2X_NATIVE_VITA)
+                // Round VX1: the colour written by a quad as well, as the glow layer's (SOTC_GLOW_CLEAR). The clear alone left the
+                // frame before in the picture (Vita3K; the console not known), its bloom added: seen through the thin clouds of the
+                // opening's sky, which fed on itself and stayed far too bright after a bright scene. Not where the sky image is laid
+                // over the whole picture next. SOTC_CLEAR_QUAD=0: the clear alone.
+                static const bool clearQuad = !(std::getenv("SOTC_CLEAR_QUAD") && std::atoi(std::getenv("SOTC_CLEAR_QUAD")) == 0);
+                const bool skyNext = !mirror && !backgroundOnly && fogOn && native_renderer::tuning().skyImage && &target != &ptclHalf;
+                if (clearQuad && !skyNext && &target != &ptclHalf)
+                {
+                    const bool toFog = mirror || (backgroundOnly && bgClearFog()), picture = !toFog && !backgroundOnly && &target == &color && !apart;
+                    const float *from = toFog ? fog.colour : fog.clear;
+                    const float opaque[4] = {1.0f, 0, 0, 0};
+                    const float colour[4] = {toFog || picture ? from[0] : 0.0f, toFog || picture ? from[1] : 0.0f, toFog || picture ? from[2] : 0.0f, 0};
+                    glDisable(GL_STENCIL_TEST);
+                    quad(target, 5, QuadBlend::None, opaque, colour);
+                    glDepthMask(GL_TRUE);
+                }
+#endif
             }
             glDisable(GL_CULL_FACE);
             if (!mirror && !backgroundOnly && !load && fogOn && native_renderer::tuning().skyImage && &target != &ptclHalf)
@@ -7574,7 +7630,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         bindTexture(0, texName);
                     }
                 }
-                const float misc[4] = {d.state.fresnel ? -1.0f : (d.state.lit ? 1.0f : 0.0f), d.state.opacity * planned.opacity, d.state.uvOffset[0], d.state.uvOffset[1]};
+                const float misc[4] = {d.state.rim ? -1.0f - d.state.rim : d.state.fresnel ? -1.0f : (d.state.lit ? 1.0f : 0.0f), d.state.opacity * planned.opacity, d.state.uvOffset[0], d.state.uvOffset[1]};
                 const float fogB[4] = {static_cast<float>(w), fog.behind, r.vertexFog ? 1.0f : 0.0f, fog.base};
                 const float fogC[4] = {fog.scale, d.state.reflectionSample ? d.state.mirrorRipple[0] : d.state.lodK,
                                        d.state.reflectionSample ? d.state.mirrorRipple[1] : d.state.lodScale, d.state.reflectionSample ? 0.0f : d.state.maxLod};
@@ -7901,7 +7957,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // and the mesh's least alpha say).
                 const uint32_t at = native_renderer::tuning().alphaTest ? d.state.alphaTest : 0u;
                 const uint32_t atst = (at >> 1) & 7u, afail = (at >> 12) & 3u;
-                const bool atOn = (at & 1u) && (atst == 5u || atst == 6u) && (afail == 1u || afail == 3u) && !d.state.overlay && !d.state.screen &&
+                const bool atOn = (at & 1u) && (atst == 5u || atst == 6u) && afail != 2u && !d.state.overlay && !d.state.screen &&
                                   !d.state.background && !d.state.noDepthWrite && !d.state.screenDepthTest && !d.state.shadowVolume &&
                                   d.state.blend != native_renderer::Blend::Additive;
                 const float aref = static_cast<float>((at >> 4) & 0xFFu) / 128.0f;
@@ -7909,8 +7965,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // greatest texel and vertex alphas say, a margin for the GPU's
                 // rounding): the first pass would draw nothing; the second
                 // alone, in one pass.
+                const bool atKeep = atOn && afail == 0u; // round VX1: AFAIL KEEP: what fails is not drawn (no second pass)
                 bool atAllUnder = false;
-                if (atOn && native_renderer::tuning().alphaTestMerge && !d.state.fresnel && planned.maxAlpha != 0xFFu && (textured == 0 || textured == 1))
+                if (atOn && !atKeep && native_renderer::tuning().alphaTestMerge && !d.state.fresnel && planned.maxAlpha != 0xFFu && (textured == 0 || textured == 1))
                 {
                     float greatest = static_cast<float>(planned.maxAlpha) / 128.0f * d.state.opacity * planned.opacity;
                     if (textured == 1)
@@ -7953,7 +8010,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 if (leanOn && !d.state.shadowVolume && textured <= 1 && !d.state.debugColour && !tintThis)
                 {
                     bool cut = true;
-                    if (noDiscard && leastAlpha >= 0.0f && !(guard[0] > 0.0f))
+                    if (noDiscard && leastAlpha >= 0.0f && !(guard[0] > 0.0f) && !d.state.particle)
                         cut = !(leastAlpha >= 0.03f) || atSecond || atAllUnder; // the cut-out is at 0.02
                     // Round 73 (Tuning glPlainReads): a texture of one level read with no LOD.
                     // Round 98 (Tuning glLod0_98): a mipped texture drawn at level 0
@@ -8494,7 +8551,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                         bindTexture(0, texName);
                     }
                 }
-                const float misc[4] = {d.state.fresnel ? -1.0f : (d.state.lit ? 1.0f : 0.0f), d.state.opacity * planned.opacity, d.state.uvOffset[0], d.state.uvOffset[1]};
+                const float misc[4] = {d.state.rim ? -1.0f - d.state.rim : d.state.fresnel ? -1.0f : (d.state.lit ? 1.0f : 0.0f), d.state.opacity * planned.opacity, d.state.uvOffset[0], d.state.uvOffset[1]};
                 const float fogB[4] = {static_cast<float>(w), fog.behind, vertexFog ? 1.0f : 0.0f, fog.base};
                 // The mirror's ripple (t, H) where a reflection reads no mip level.
                 const float fogC[4] = {fog.scale, d.state.reflectionSample ? d.state.mirrorRipple[0] : d.state.lodK,
@@ -8537,7 +8594,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 G1U4(uFogColour, fogColour, 1);
                 G1U4(uDebug, debug, 1);
                 G1U4(uGuard, guard, 1);
-                float alphaCut[4] = {atSecond ? aref : 0.0f, atAllUnder ? aref : 0.0f, 0.0f, 0.0f};
+                float alphaCut[4] = {atSecond ? aref : 0.0f, atAllUnder ? aref : 0.0f, d.state.particle && ptclFloor() ? 0.00196f : 0.0f, 0.0f};
                 if (gx1AtFirst || gx2GuardFirst) // round GX1: the AT program's sides, x max(0.02, x) as the CUT programs take it (round GX2: the guard's too)
                     alphaCut[0] = std::max(0.02f, alphaCut[0]);
                 if (atAllUnder)
@@ -8692,7 +8749,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     if (took > spike.callMax)
                         spike.callMax = took, spike.callIndex = spike.drawn - 1u;
                 }
-                if (atSecond && !(diag98Class == 1 && !mirror && !backgroundOnly && ++diag98Skipped)) // (round 98 diagnostic class 1: the second pass left out)
+                if (atSecond && !atKeep && !(diag98Class == 1 && !mirror && !backgroundOnly && ++diag98Skipped)) // (round 98 diagnostic class 1: the second pass left out)
                 {
                     // The pixels under AREF: colour, no depth write.
                     const float under[4] = {gx1AtSecond ? 0.02f : 0.0f, aref, 0.0f, 0.0f}; // (round GX1: the AT program's x, max(0.02, 0))
@@ -9496,6 +9553,11 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
             }
             glowComposite(color);
         };
+        // Round VX1: the shadows fade with the distance, as shadowDraw (0x109d320) draws them: full, then 112, 64 and 16 of
+        // 128 beyond 10, 20 and 35 units from the camera (0x118c060 / 0x118c070). Here the mask's value, one more quad per
+        // step at that depth over the counted pixels. SOTC_SHADOW_FADE=0: full everywhere.
+        static const float kShadowFade[3][2] = {{10.0f, 112.0f / 128.0f}, {20.0f, 64.0f / 128.0f}, {35.0f, 16.0f / 128.0f}};
+        static const bool shadowFades = !(std::getenv("SOTC_SHADOW_FADE") && std::atoi(std::getenv("SOTC_SHADOW_FADE")) == 0);
 #if defined(PS2X_NATIVE_VITA)
         // Round 65c: the soft shadows' mask on the Vita. The counted pixels
         // (the volumes' stencil in `t`, which is bound) into t's alpha, the
@@ -9528,10 +9590,25 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     glEnable(GL_STENCIL_TEST);
                     glStencilMask(0xFF);
                     glStencilFunc(GL_NOTEQUAL, 0, 0xFF);
-                    glStencilOp(GL_KEEP, GL_KEEP, GL_ZERO);
+                    glStencilOp(GL_KEEP, GL_KEEP, shadowFades ? GL_KEEP : GL_ZERO);
                 }
                 glUniform4fv(uniform(false, "uA"), 1, a);
                 glDrawArrays(GL_TRIANGLES, 0, 3);
+            }
+            if (shadowFades)
+            {
+                glEnable(GL_DEPTH_TEST);
+                glDepthFunc(GL_LEQUAL);
+                for (int k = 0; k < 3; ++k)
+                {
+                    const float a[4] = {kShadowFade[k][1], 0, 0, 0}, z[4] = {1.0f - 0.2f / kShadowFade[k][0], 0, 0, 0};
+                    if (k == 2) // the count cleared, whatever the depth
+                        glStencilOp(GL_KEEP, GL_ZERO, GL_ZERO);
+                    glUniform4fv(uniform(false, "uA"), 1, a);
+                    glUniform4fv(uniform(false, "uQuad"), 1, z);
+                    glDrawArrays(GL_TRIANGLES, 0, 3);
+                }
+                glDisable(GL_DEPTH_TEST);
             }
             glDisable(GL_STENCIL_TEST);
             if (!reduce)
@@ -9712,6 +9789,32 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 glBindBuffer(GL_ARRAY_BUFFER, quadBuffer);
                 glEnableVertexAttribArray(0);
                 glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
+#if !defined(PS2X_NATIVE_VITA)
+                if (shadowFades)
+                {
+                    glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+                    glDrawArrays(GL_TRIANGLES, 0, 3);
+                    glEnable(GL_DEPTH_TEST);
+                    glDepthFunc(GL_LEQUAL);
+                    glDepthMask(GL_FALSE);
+                    glEnable(GL_BLEND);
+                    glBlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
+                    glBlendFuncSeparate(GL_CONSTANT_COLOR, GL_ZERO, GL_CONSTANT_COLOR, GL_ZERO);
+                    for (int k = 0; k < 3; ++k)
+                    {
+                        const float v = kShadowFade[k][1];
+                        glBlendColor(v, v, v, v);
+                        glUniform1f(uniform(false, "uZ"), 1.0f - 0.2f / kShadowFade[k][0]);
+                        if (k == 2)
+                            glStencilOp(GL_KEEP, GL_ZERO, GL_ZERO);
+                        glDrawArrays(GL_TRIANGLES, 0, 3);
+                    }
+                    glUniform1f(uniform(false, "uZ"), 0.0f);
+                    glDisable(GL_DEPTH_TEST);
+                    glDisable(GL_BLEND);
+                }
+                else
+#endif
                 glDrawArrays(GL_TRIANGLES, 0, 3);
             }
             glDisable(GL_STENCIL_TEST);

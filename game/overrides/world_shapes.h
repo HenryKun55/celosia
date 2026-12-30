@@ -10,6 +10,8 @@
 #include <memory>
 #include <vector>
 
+#include "runtime/native_renderer.h"
+
 class PS2Runtime;
 namespace world_shapes
 {
@@ -20,8 +22,15 @@ namespace world_shapes
         uint64_t second = 0;   // with the second texture's coordinates (0: none)
         bool skinned = false;  // not a shape: the character path draws it
         bool lit = false;
+        // Round VX1: its bounds, and the corners (x, y, z three times) of its triangles with a side of kLongSide or more (the
+        // fog's cut: sotc_native.cpp, fogCut).
+        static constexpr float kLongSide = 4.0f;
+        float lo[3] = {}, hi[3] = {};
+        std::vector<float> longs;
     };
     struct Model;
+    // Round VX1: a packet's corners, three a triangle, as its shape has them (the second texture's coordinates: second).
+    void corners(const uint8_t *packet, uint32_t size, bool second, std::vector<native_renderer::Vertex> &out);
 
     // The model at `header` arrived: its number is written there, its shapes are queued for the build thread.
     void arrive(uint8_t *ram, uint32_t header, uint64_t frame);

@@ -26,6 +26,7 @@
 #include <psp2/kernel/threadmgr.h>
 #endif
 
+#include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <condition_variable>
@@ -39,6 +40,7 @@ namespace sotc_native
     bool ptclS1Begin(uint32_t most, bool, float **room);
     void ptclS1Commit(uint32_t count, uint32_t blend, const float vec[2], uint32_t type, const float mat[16], const float light[4], const float shade[4], float fade,
                       bool);
+    bool nativeDraws();
 }
 
 namespace wind
@@ -415,9 +417,41 @@ namespace particles
         // ---- drawing ------------------------------------------------------------------------------------------------------
         bool drawingOn() { return true; }
         static float *s_room = nullptr;
+#if !defined(__vita__)
+        // manager_sub_0113E940's end (0x113eb8c-0x113ec00): the records in the layer's list, microcode 7, ptclman's three packets.
+        static std::vector<SpriteRecord> s_reference;
+        static void referencePackets(int n, const Sprites &s)
+        {
+            if (n <= 0)
+                return;
+            const uint32_t count = static_cast<uint32_t>(n);
+            const uint32_t at = call(0x0109A1A8u, {count}); // ptclDisplayListGet: 0 when the list has no room
+            if (!at)
+                return;
+            std::memcpy(cur->rdram + (at & PS2_RAM_MASK), s_reference.data(), count * sizeof(SpriteRecord));
+            call(0x0109A170u, {count}); // ptclDisplayListPut
+            call(0x01114B50u, {7u});    // transMicroCode
+            call(0x0109A1F8u);          // ptclmanBegin
+            call(0x01099E00u, {s.blend}, {s.u, s.v});
+            write(scratch(4), s.matrix);
+            const uint32_t uv = vec(0, Vec4{s.u, s.v, 0.0f, 0.0f});
+            call(0x0109A280u, {uv, s.type, scratch(4), s.lit ? vec(1, s.light) : 0u, s.lit ? vec(2, s.shade) : 0u}, {s.opacity});
+            call(0x01099F38u, {at, count});
+            call(0x0109A228u); // ptclmanEnd
+        }
+#endif
         SpriteRecord *spritesBegin(int most)
         {
             static_assert(sizeof(SpriteRecord) == 48);
+#if !defined(__vita__)
+            // Round VX1: a reference run (the GS draws): the old code's packets, below. Without them the original's picture had
+            // no sprite particle at all (the mist round Dormin's mask, the sword's ripple).
+            if (!sotc_native::nativeDraws())
+            {
+                s_reference.resize(static_cast<size_t>(std::max(most, 1)));
+                return s_reference.data();
+            }
+#endif
             if (!sotc_native::ptclS1Begin(static_cast<uint32_t>(most), false, &s_room))
                 return nullptr;
             return reinterpret_cast<SpriteRecord *>(s_room);
@@ -425,6 +459,10 @@ namespace particles
         void spritesEnd(int n, const Sprites &s)
         {
             const float uv[2] = {s.u, s.v};
+#if !defined(__vita__)
+            if (!sotc_native::nativeDraws())
+                return referencePackets(n, s);
+#endif
             sotc_native::ptclS1Commit(static_cast<uint32_t>(n), s.blend, uv, s.type, &s.matrix.c[0].x, s.lit ? &s.light.x : nullptr, s.lit ? &s.shade.x : nullptr, s.opacity,
                                       false);
         }

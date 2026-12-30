@@ -101,6 +101,7 @@ private:
         bool abe = false, pabe = false;
         uint8_t asel = 0, bsel = 0, csel = 0, dsel = 0, fix = 0;
         bool forceAlphaMsb = false; // FBA
+        bool wrap = false;          // COLCLAMP 0: the blend's result modulo 256 (the shadow volumes' count)
         uint32_t fbmsk = 0;
         bool zmask = false;
         bool frame16 = false, dateRead = false;

@@ -1142,6 +1142,8 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                     static const bool bgClearFog = !std::getenv("SOTC_BG_CLEAR_FOG") || std::atoi(std::getenv("SOTC_BG_CLEAR_FOG")) != 0;
                     desc.colorAttachments[0].clearColor = (mirror || (backgroundOnly && bgClearFog)) ? MTLClearColorMake(fog.colour[0], fog.colour[1], fog.colour[2], 1.0)
                                                                                                      : MTLClearColorMake(0.0, 0.0, 0.0, apart ? 0.0 : 1.0);
+                    if (target == color && !apart && !mirror && !backgroundOnly) // round VX1: the game's background colour
+                        desc.colorAttachments[0].clearColor = MTLClearColorMake(fog.clear[0], fog.clear[1], fog.clear[2], 1.0);
                     desc.colorAttachments[0].storeAction = MTLStoreActionStore;
                     id<MTLTexture> depth = ms ? depthMS : (mirror ? reflectionDepth : this->depth);
                     desc.depthAttachment.texture = depth;
@@ -1909,6 +1911,8 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
         }
         void draw(uint64_t mesh, const float clip[16], const native_renderer::DrawState &state) override
         {
+            if (state.rim) // round VX1: the OpenGL renderer's only
+                return;
             Draw d;
             d.mesh = mesh;
             d.state = state;

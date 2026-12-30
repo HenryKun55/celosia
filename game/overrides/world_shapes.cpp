@@ -309,8 +309,30 @@ namespace world_shapes
                     continue;
                 }
                 const uint64_t id = m.ids[i];
-                addPiece(d, false, id, room(static_cast<uint32_t>(most)));
+                native_renderer::ShapePackage &to = room(static_cast<uint32_t>(most));
+                addPiece(d, false, id, to);
                 p.id = id;
+                {
+                    const native_renderer::ShapePiece &made = to.pieces.back();
+                    std::memcpy(p.lo, made.lo, sizeof(p.lo));
+                    std::memcpy(p.hi, made.hi, sizeof(p.hi));
+                    for (uint32_t k = 0; k + 2u < made.indexCount; k += 3u)
+                    {
+                        const native_renderer::Vertex *v[3];
+                        for (uint32_t c = 0; c < 3u; ++c)
+                            v[c] = &to.vertices[to.indices[made.firstIndex + k + c]];
+                        float square = 0.0f;
+                        for (uint32_t c = 0; c < 3u; ++c)
+                        {
+                            const native_renderer::Vertex &a = *v[c], &b = *v[(c + 1u) % 3u];
+                            square = std::max(square, (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z));
+                        }
+                        if (square >= Piece::kLongSide * Piece::kLongSide)
+                            for (const native_renderer::Vertex *c : v)
+                                p.longs.insert(p.longs.end(), {c->x, c->y, c->z});
+                    }
+                    p.longs.shrink_to_fit();
+                }
                 if (d.pairs || k.two)
                 {
                     addPiece(d, true, id ^ (1ull << 61), room(static_cast<uint32_t>(most)));
@@ -584,6 +606,19 @@ namespace world_shapes
     }
 
     bool askedBuilds() { return askedBuildsOn(); }
+
+    void corners(const uint8_t *packet, uint32_t size, bool second, std::vector<native_renderer::Vertex> &out)
+    {
+        static thread_local Packet d;
+        static thread_local native_renderer::ShapePackage k;
+        k.vertices.clear(), k.indices.clear(), k.pieces.clear();
+        read(packet, size, d);
+        addPiece(d, second, 1u, k);
+        out.clear();
+        out.reserve(k.indices.size());
+        for (const uint16_t i : k.indices)
+            out.push_back(k.vertices[i]);
+    }
 
     Stats stats()
     {

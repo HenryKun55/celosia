@@ -331,6 +331,10 @@ namespace native_renderer
         // v the normalised camera-space position, n the model's up axis, with
         // light[0..15] the model-view matrix (columns) instead of the lights.
         bool fresnel = false;
+        // Round VX1: the rim light, a character's second pass with texture coordinates the microcode (059698f3) makes, for
+        // meshes in camera space: 1 (0x0970) s = t = (n . v + 1) / 2, v the normalised position; 2 (0x0a08) ((n + 1) / 2).xy.
+        // The colour light[0..2] (128 = 1), the vertex alpha times light[3]. With fresnel set (light sent, no alpha cut).
+        uint8_t rim = 0;
         // reflectionBegin's ripple of the mirror image (t, H; H = 0: none).
         float mirrorRipple[2] = {0.0f, 0.0f};
         // Round W1: reflectionBegin's blur of the mirror image before the
@@ -410,6 +414,9 @@ namespace native_renderer
         // clipping matrix's near plane): the native renderer cuts layer-1
         // fragments nearer than this view depth (0: none). Round 65e.
         float skyNear = 0.0f;
+        // Round VX1: what the picture starts from, 0..1 (the game's background
+        // colour, iosSetBGColor; a sky drawn part-transparent shows it).
+        float clear[3] = {0, 0, 0};
     };
     void setFog(const Fog &fog);
 

@@ -56,6 +56,7 @@ namespace ps2_stats
         return false;
     }
     inline bool bloomLogNow() { return bloomLogFrame(vif1Chains.load(std::memory_order_relaxed)); }
+    inline std::atomic<int> pixelProbe{0}; // round VX1 (debugging): the tick whose draws PS2X_PROBE_PX logs, 0: none
     inline std::atomic<int> snapshotRequest{-1}; // PS2X_INPUT_SCRIPT SNAP entry waiting for a picture
     inline std::atomic<int> markRequests{0};     // PS2X_INPUT_SCRIPT MARK entries so far (the input recorder's bug marker)
     // sceCdSync told the guest its command is done (the input replay keys disc reads to the game's frames; game thread).

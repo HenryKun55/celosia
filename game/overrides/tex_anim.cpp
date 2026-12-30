@@ -24,6 +24,7 @@
 #include "host_kit.h"
 #include "runtime/ps2_diag.h"
 
+#include <cstdlib>
 #include <map>
 #include <mutex>
 
@@ -252,6 +253,16 @@ namespace tex_anim
         const uint32_t step = R->step;
         if (step == 0u || frames == 0u)
             return finish(step);
+        // Round VX1: the palette rotation, off on the Vita. The renderer's textures are full colour, so each new palette makes
+        // and sends the whole texture again: 10 to 16 textures, 1 to 2 MB a frame in play, 35 -> 85 ms (a player's console).
+        // Up to 0.6.3 no palette turned (texReset read the wrong flag). The scrolls above stay. SOTC_TEXANIM_PAL=1 / 0.
+#if defined(__vita__)
+        static const bool palettes = std::getenv("SOTC_TEXANIM_PAL") && std::atoi(std::getenv("SOTC_TEXANIM_PAL")) != 0;
+#else
+        static const bool palettes = !(std::getenv("SOTC_TEXANIM_PAL") && std::atoi(std::getenv("SOTC_TEXANIM_PAL")) == 0);
+#endif
+        if (!palettes)
+            return finish(0u);
 
         // the palette rotation
         const uint32_t dst = g.word(s1 + 0x44u + g.word(kWorkBufId) * 4u), src = S->src;

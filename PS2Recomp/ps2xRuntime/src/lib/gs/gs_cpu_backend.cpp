@@ -2476,6 +2476,7 @@ GSCpuBackend::PixelPipe GSCpuBackend::makePixelPipe(const GSDrawState &state) co
     pipe.dsel = (ctx.alpha >> 6) & 3;
     pipe.fix = static_cast<uint8_t>((ctx.alpha >> 32) & 0xFF);
     pipe.forceAlphaMsb = (ctx.fba & 0x1ull) != 0ull && ctx.frame.psm != GS_PSM_CT24;
+    pipe.wrap = pipe.abe && (state.colclamp & 1u) == 0u;
     pipe.fbmsk = ctx.frame.fbmsk;
     pipe.zmask = ctx.zbuf.zmask;
     pipe.frame16 = bitsPerPixel(pipe.fpsm) == 16;
@@ -2521,6 +2522,27 @@ void GSCpuBackend::WritePixel(const PixelPipe &pipe, int x, int y, int z, uint8_
     }
     if (x < pipe.scissorX0 || x > pipe.scissorX1 || y < pipe.rowY0 || y > pipe.rowY1)
         return;
+#if defined(__APPLE__)
+    // PS2X_PROBE_PX="x,y;x,y;..." (round VX1, debugging): every draw of a pictured tick (SOTC_REPLAY_SHOT_TICKS) at those
+    // pixels: its state, colour, fog and depth against the pixel's before it.
+    static const std::vector<std::pair<int, int>> probePixels = []
+    {
+        std::vector<std::pair<int, int>> out;
+        if (const char *e = std::getenv("PS2X_PROBE_PX"))
+            for (int px, py, n; std::sscanf(e, "%d,%d%n", &px, &py, &n) == 2; e += n + (e[n] == ';'))
+                out.push_back({px, py});
+        return out;
+    }();
+    if (const int tick = probePixels.empty() ? 0 : ps2_stats::pixelProbe.load(std::memory_order_relaxed))
+        for (const auto &[px, py] : probePixels)
+            if (px == x && py == y)
+            {
+                const uint32_t before = pipe.readFrame(m_vram, pipe.fbp, pipe.fbw, x, y);
+                std::fprintf(stderr, "[px] %d (%d,%d) fbp %u/%x prim %u tme %u abe %u tbp %u/%x alpha %llx test %llx fbmsk %x z %x/%x zmask %d fge %d fog %u in %u,%u,%u,%u before %08x\n", tick, x, y, pipe.fbp,
+                             pipe.fpsm, (unsigned)state.prim.type, (unsigned)state.prim.tme, (unsigned)state.prim.abe, ctx.tex0.tbp0, (unsigned)ctx.tex0.psm, (unsigned long long)ctx.alpha,
+                             (unsigned long long)ctx.test, ctx.frame.fbmsk, (unsigned)z, (unsigned)pipe.readZ(m_vram, pipe.zbp, pipe.fbw, x, y), (int)pipe.zmask, (int)pipe.fge, fog, r, g, b, a, before);
+            }
+#endif
 
 #if defined(__APPLE__)
     static const int gsRound = std::getenv("PS2X_GS_ROUND") && std::atoi(std::getenv("PS2X_GS_ROUND")) != 0 ? 64 : 0;
@@ -2604,10 +2626,11 @@ void GSCpuBackend::WritePixel(const PixelPipe &pipe, int x, int y, int z, uint8_
             };
             // PS2X_GS_ROUND=1 (measuring, round W2): blending and fog rounded to the nearest, as a PC's or the Vita's GPU
             // does, not cut as the GS does: the share of the native picture's extra brightness that is only this.
+            const auto result = [&pipe](int v) { return pipe.wrap ? static_cast<uint8_t>(v & 0xFF) : clampU8(v); };
             const int cAlpha = (pipe.csel == 0) ? a : (pipe.csel == 1) ? da : pipe.fix;
-            r = clampU8(((pickRGB(pipe.asel, r, dr) - pickRGB(pipe.bsel, r, dr)) * cAlpha + gsRound >> 7) + pickRGB(pipe.dsel, r, dr));
-            g = clampU8(((pickRGB(pipe.asel, g, dg) - pickRGB(pipe.bsel, g, dg)) * cAlpha + gsRound >> 7) + pickRGB(pipe.dsel, g, dg));
-            b = clampU8(((pickRGB(pipe.asel, b, db) - pickRGB(pipe.bsel, b, db)) * cAlpha + gsRound >> 7) + pickRGB(pipe.dsel, b, db));
+            r = result(((pickRGB(pipe.asel, r, dr) - pickRGB(pipe.bsel, r, dr)) * cAlpha + gsRound >> 7) + pickRGB(pipe.dsel, r, dr));
+            g = result(((pickRGB(pipe.asel, g, dg) - pickRGB(pipe.bsel, g, dg)) * cAlpha + gsRound >> 7) + pickRGB(pipe.dsel, g, dg));
+            b = result(((pickRGB(pipe.asel, b, db) - pickRGB(pipe.bsel, b, db)) * cAlpha + gsRound >> 7) + pickRGB(pipe.dsel, b, db));
         }
 
         if (writeMask.writeAlpha && pipe.forceAlphaMsb)
@@ -3040,6 +3063,27 @@ void GSCpuBackend::DrawTriangle(const GSPrimitiveBatch &batch)
             out |= static_cast<uint32_t>(static_cast<float>((a0 >> k) & 0xFFu) * (1.0f - f) + static_cast<float>((b0 >> k) & 0xFFu) * f) << k;
         return out;
     };
+    // Round VX1: where the blend counts (COLCLAMP 0: the shadow volumes), a pixel on an edge two triangles share is one
+    // triangle's only, or the count along every inner edge is wrong: exact 12.4 edges, a rule that is the opposite for
+    // the edge walked the other way.
+    const auto counted = [&](int x, int y)
+    {
+        const auto fixed = [](float f) { return static_cast<int64_t>(std::lround(f * 16.0f)); };
+        const int64_t X[3] = {fixed(fx0), fixed(fx1), fixed(fx2)}, Y[3] = {fixed(fy0), fixed(fy1), fixed(fy2)};
+        const int64_t area = (X[1] - X[0]) * (Y[2] - Y[0]) - (Y[1] - Y[0]) * (X[2] - X[0]), qx = x * 16 + 8, qy = y * 16 + 8;
+        if (area == 0)
+            return false;
+        const int64_t sign = area > 0 ? 1 : -1;
+        for (int i = 0; i < 3; ++i)
+        {
+            const int j = (i + 1) % 3;
+            const int64_t dx = (X[j] - X[i]) * sign, dy = (Y[j] - Y[i]) * sign;
+            const int64_t e = dx * (qy - Y[i]) - dy * (qx - X[i]);
+            if (e < 0 || (e == 0 && !(dy < 0 || (dy == 0 && dx > 0))))
+                return false;
+        }
+        return true;
+    };
     for (int y = minY; y <= maxY; ++y)
     {
         float py = static_cast<float>(y) + 0.5f;
@@ -3074,6 +3118,8 @@ void GSCpuBackend::DrawTriangle(const GSPrimitiveBatch &batch)
             float w2 = 1.0f - w0 - w1;
 
             if (w0 < -kEdgeEpsilon || w1 < -kEdgeEpsilon || w2 < -kEdgeEpsilon)
+                continue;
+            if (pipe.wrap && !counted(x, y))
                 continue;
 
             const uint32_t z = depthRound(depthAdd(depthAdd(depthMul(w0, z0), depthMul(w1, z1)), depthMul(w2, z2)));

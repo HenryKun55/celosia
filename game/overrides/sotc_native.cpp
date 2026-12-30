@@ -2129,6 +2129,25 @@ namespace sotc_native
         return 0;
     }
 
+    // Round VX1: a surface's TEST, bits 0-13, as texTransResolve makes it from the texture's NTO2 header (tex_records.cpp: ATST
+    // +0x80, AREF +0x84, AFAIL +0x88). Round 38 gave every model 0x140b (AREF 0x40), what ~95% of the batches have; the rest
+    // have their own: the temple's reeds AREF 0x20 (under 0x40 they wrote no depth, and the white glow behind went over them),
+    // others 0x3c, 0x48, 0x64, 0x80, or no depth at all. `field`: the surface's first (0x2c) or second (0x3c) texture.
+    // SOTC_SURFACE_TEST=0: 0x140b for all.
+    uint16_t surfaceTest(uint32_t header, uint32_t s, uint32_t field = 0x2Cu)
+    {
+        SOTC_READ_SITE(4);
+        static const bool on = !(std::getenv("SOTC_SURFACE_TEST") && std::atoi(std::getenv("SOTC_SURFACE_TEST")) == 0);
+        const uint32_t index = on ? word(s + field) : ~0u;
+        if (index >= word(header + 0x44u))
+            return 0x140Bu;
+        const uint32_t object = word(word(header + 0x40u) + index * 0x20u + 0x10u);
+        const uint32_t nto2 = object ? word(object + 0x20u) : 0u;
+        if (!nto2 || word(nto2) != 0x324F544Eu)
+            return 0x140Bu;
+        return static_cast<uint16_t>(1u | (word(nto2 + 0x80u) & 7u) << 1 | (word(nto2 + 0x84u) & 0xFFu) << 4 | (word(nto2 + 0x88u) & 3u) << 12);
+    }
+
     // SOTC_LOG_SURFACE_REGS, read once into a plain flag (no guard / barrier per call).
     bool g_logSurfaceRegs()
     {
@@ -2179,6 +2198,7 @@ namespace sotc_native
         bool noFog = false;   // round W1: its GIF tag (+0xd0) has PRIM (PRE) without FGE: the GS does not fog it
         uint8_t layer[2] = {}; // surfaceLayer, not fading / fading
         uint8_t clamp = 0, clamp2 = 0;
+        uint16_t test = 0x140Bu; // round VX1: surfaceTest
         native_renderer::Blend blend = native_renderer::Blend::Normal, blend2 = native_renderer::Blend::Normal;
         uint32_t scroll = 0; // the first texture's scroll row (two 16-bit values), 0: none
         uint64_t texture = 0, texture2 = 0;
@@ -2307,9 +2327,10 @@ namespace sotc_native
         i.texture = surfaceTexture(i.header, surface, 0x2Cu);
         i.blend = surfaceBlend(i.s, 0x42u);
         i.clamp = surfaceClamp(i.s, 0x08u);
+        i.test = surfaceTest(i.header, i.s);
         i.lod[0] = surfaceLodInfo(i.header, i.s, 0x2Cu);
         i.scroll = surfaceScroll(i.header, i.s);
-        if (i.texMode == 2u)
+        if (i.texMode == 2u || (i.flags & 0x20u)) // (0x20: the rim light's, rimOf)
         {
             i.texture2 = surfaceTexture(i.header, surface, 0x3Cu);
             i.blend2 = surfaceBlend(i.s, 0x43u);
@@ -3158,6 +3179,18 @@ namespace sotc_native
     // every n-th frame each draw's packets go through both paths, the old
     // one dry (hashed by the draw tap, not drawn), and the draw hashes are
     // compared ([plan-verify] lines).
+    // Round VX1: the rim light of a packet (DrawState::rim), 0: none. Surfaces with flag bit 5 (cloth and skin of Wander, Mono:
+    // about 25 of the 5 000 in memory at the opening's temple) are drawn again by the microcode with their second texture, an
+    // almost white one, by where the normal points: its MSCAL (the packet's chain + 0x14) is 0x26 (0x0130: by n . v) or 0x28
+    // (0x0140: by n.xy). SOTC_RIM=0: left out, as before.
+    uint8_t rimOf(uint32_t packet, uint32_t s)
+    {
+        static const bool on = !(std::getenv("SOTC_RIM") && std::atoi(std::getenv("SOTC_RIM")) == 0);
+        if (!on || !(word(s + 0x18u) & 0x20u) || word(s + 0x1Cu) == 2u)
+            return 0;
+        const uint32_t chain = word(packet + 28u), call = chain ? word(chain + 0x18u) : 0u;
+        return call == 0x14000026u ? 1u : call == 0x14000028u ? 2u : 0u;
+    }
     struct PlanPacket
     {
         uint32_t data = 0, size = 0, part = 0;
@@ -3169,6 +3202,7 @@ namespace sotc_native
         bool rewritten = false; // packetId saw it rewritten in place: asked every frame
         bool resolved = false;  // skinned / ready / lit known for `id`
         bool ready = false, readyTwo = false, lit = false;
+        uint8_t rim = 0; // rimOf
     };
     struct ModelPlan
     {
@@ -3288,6 +3322,7 @@ namespace sotc_native
             e.data = word(pk + 16u);
             e.s = p.surfaces + e.surface * 0x120u;
             e.slot = surfaceSlot(e.s);
+            e.rim = rimOf(pk, e.s);
             if (shapes && e.index < shapes->size() && !(*shapes)[e.index].skinned)
             {
                 e.shape = &(*shapes)[e.index];
@@ -4695,6 +4730,12 @@ namespace sotc_native
             gc.enabled = native_renderer::tuning().glow && word(0x1186290u) != 0u && g_modelDraws != 0u;
             gc.order = 8;
             gc.rounds = std::clamp(static_cast<int32_t>(word(0x11862A0u)), 0, 8);
+            // Round VX1: from level 3 the game goes 64 x 64 -> 64 x 64 (level + 1) x 2 times, each an exact copy (the offset
+            // 0x118b750 / 758 is in the sprite and in its UV alike). The renderers shift those passes by half a texel, a blur
+            // the game has not: the shadow figures nearly vanished. SOTC_GLOW_ROUNDS=0: the level as it is.
+            static const bool glowExact = !(std::getenv("SOTC_GLOW_ROUNDS") && std::atoi(std::getenv("SOTC_GLOW_ROUNDS")) == 0);
+            if (glowExact)
+                gc.rounds = std::min(gc.rounds, 2);
             for (int i = 0; i < 3; ++i)
                 gc.tint[i] = static_cast<float>(static_cast<int32_t>(word(0x11862B0u + i * 4u))) / 128.0f;
             gc.amountA = static_cast<float>(static_cast<int32_t>(word(0x11862C4u))) / 128.0f;
@@ -4725,6 +4766,15 @@ namespace sotc_native
             // max(getZFogNear (0x118c480 - 0x118c474 - 0x118c470) - *0x118c478, 10).
             const float zFogNear = real(0x118C480u) - real(0x118C474u) - real(0x118C470u);
             g_fog.skyNear = std::max(zFogNear - real(0x118C478u), 10.0f);
+        }
+        {
+            // Round VX1: the PS2 clears each frame to iosSetBGColor's colour (0x1e10f0 / f4 / f8), not to black: black showed
+            // through the sky where it is part-transparent (the start menu's dark patch). Only with 3D in the frame.
+            // SOTC_FRAME_CLEAR=0: black.
+            static const bool frameClear = !(std::getenv("SOTC_FRAME_CLEAR") && std::atoi(std::getenv("SOTC_FRAME_CLEAR")) == 0);
+            if (frameClear && g_modelDraws != 0u)
+                for (uint32_t i = 0; i < 3u; ++i)
+                    g_fog.clear[i] = static_cast<float>(std::clamp(static_cast<int32_t>(word(0x1E10F0u + i * 4u)), 0, 255)) / 255.0f;
         }
         native_renderer::setFog(g_fog);
         g_fog = native_renderer::Fog{};
@@ -5834,6 +5884,61 @@ namespace sotc_native
     // SOTC_HOOK_ASYNC_VERIFY=1: each job's inputs hashed at the hook and again
     // when it runs ([hookjob] line every 600 frames: jobs, inputs changed).
     struct ModelPlan;
+    // Round W2 (round VX1: for the world's models too): a triangle cut at the near plane and at `across` / `down` half
+    // screens from the centre (1: the screen's edges), as the microcodes do it, its corners to `emit`, three a triangle.
+    template <typename Emit>
+    void frustumCut(const float *cam, const native_renderer::Vertex &a, const native_renderer::Vertex &b, const native_renderer::Vertex &c, const Emit &emit, float across = 1.0f, float down = 1.0f)
+    {
+        struct Corner
+        {
+            native_renderer::Vertex v;
+            float x, y, w;
+        };
+        Corner buffers[2][9];
+        Corner *in = buffers[0], *out = buffers[1];
+        int n = 0;
+        for (const native_renderer::Vertex *v : {&a, &b, &c})
+            in[n++] = {*v, cam[0] * v->x + cam[4] * v->y + cam[8] * v->z + cam[12], cam[1] * v->x + cam[5] * v->y + cam[9] * v->z + cam[13], cam[3] * v->x + cam[7] * v->y + cam[11] * v->z + cam[15]};
+        const auto inside = [across, down](const Corner &p, int plane)
+        {
+            switch (plane)
+            {
+            case 0: return p.w - 0.1005f;
+            case 1: return across * p.w - p.x;
+            case 2: return across * p.w + p.x;
+            case 3: return down * p.w - p.y;
+            default: return down * p.w + p.y;
+            }
+        };
+        for (int plane = 0; plane < 5 && n; ++plane)
+        {
+            int m = 0;
+            for (int i = 0; i < n; ++i)
+            {
+                const Corner &p = in[i], &q = in[i + 1 == n ? 0 : i + 1];
+                const float dp = inside(p, plane), dq = inside(q, plane);
+                if (dp >= 0.0f)
+                    out[m++] = p;
+                if ((dp >= 0.0f) != (dq >= 0.0f))
+                {
+                    const float t = dp / (dp - dq);
+                    const auto mix = [t](float x, float y) { return x + (y - x) * t; };
+                    const auto mix8 = [t](uint8_t x, uint8_t y) { return static_cast<uint8_t>(x + (static_cast<float>(y) - x) * t + 0.5f); };
+                    Corner o = p;
+                    o.x = mix(p.x, q.x), o.y = mix(p.y, q.y), o.w = mix(p.w, q.w);
+                    o.v.x = mix(p.v.x, q.v.x), o.v.y = mix(p.v.y, q.v.y), o.v.z = mix(p.v.z, q.v.z);
+                    o.v.nx = mix(p.v.nx, q.v.nx), o.v.ny = mix(p.v.ny, q.v.ny), o.v.nz = mix(p.v.nz, q.v.nz);
+                    o.v.u = mix(p.v.u, q.v.u), o.v.v = mix(p.v.v, q.v.v);
+                    o.v.r = mix8(p.v.r, q.v.r), o.v.g = mix8(p.v.g, q.v.g), o.v.b = mix8(p.v.b, q.v.b), o.v.a = mix8(p.v.a, q.v.a);
+                    out[m++] = o;
+                }
+            }
+            std::swap(in, out);
+            n = m;
+        }
+        for (int i = 1; i + 1 < n; ++i)
+            emit(in[0].v), emit(in[i].v), emit(in[i + 1].v);
+    }
     struct ModelDispJob
     {
         uint32_t instance = 0, matrix = 0, header = 0, table = 0, lod = 0, gameLod = 0;
@@ -5843,6 +5948,7 @@ namespace sotc_native
         // the texture scroll rows of the plan's surfaces.
         uint32_t own = 0;
         float lodScale = 0.0f;
+        float fogClear = 0.0f; // round VX1: the view depth where the vertex fog reaches 255 (0: no fog)
         bool scrollsTaken = false; // scrolls hold every row of the plan's surfaces
         std::vector<ScrollRow> scrolls;
         bool fading = false, partCulled = false, planOn = false;
@@ -5865,6 +5971,8 @@ namespace sotc_native
         bool lane = false, paletteDeferred = false;
         uint64_t laneSeq = 0;
         float lights[32] = {};
+        float view[16] = {}; // a rigid model's model-to-camera matrix (its chain's; round VX1: its lights go through it, SOTC_LIGHT_MODEL)
+        bool haveView = false;
         uint64_t inputs = 0; // SOTC_HOOK_ASYNC_VERIFY: the inputs' hash at the hook
         uint64_t runInputs = 0; // round 32: what the job itself reads of guest memory, hashed at the hook (modelRunInputs)
         // Round DT1 (dt1 below): the job made by the DT1 worker from its hook's record (record dt1Seq); the hook worker
@@ -7659,6 +7767,34 @@ namespace sotc_native
                 return;
             }
         }
+        // Round VX1: the GS samples a sprite at its pixels' corners, a GPU at their centres, half a pixel further. Where the game
+        // adds half a texel for that (UV ... + 8 in 12.4: the subtitles' 0x134B490), both came together and every texel was
+        // drawn as the mean of two: the lines soft, darker and half a pixel to the left. The coordinates go back by half a
+        // pixel's worth, on the axes whose start is at a texel's middle. SOTC_2D_TEXEL=0: as before.
+        static const bool texel = !(std::getenv("SOTC_2D_TEXEL") && std::atoi(std::getenv("SOTC_2D_TEXEL")) == 0);
+        if (texel && (a.prim & 0x10u) && a.header > kPreviousFrame && !zTested(a))
+        {
+            const uint32_t format = word(a.header + 0x1Cu);
+            const float width = static_cast<float>(1u << ((format >> 16) & 0xFu)), height = static_cast<float>(1u << ((format >> 20) & 0xFu));
+            const float dx = (q[1].x - q[0].x) * 256.0f, dy = (q[0].y - q[2].y) * 224.0f; // in PS2 pixels
+            const auto middle = [](float t) { return std::fabs(t - std::floor(t) - 0.5f) < 1.0f / 64.0f; };
+            native_renderer::Vertex p[4] = {q[0], q[1], q[2], q[3]};
+            if (dx > 0.0f && middle(q[0].u * width))
+            {
+                const float back = 0.5f * (q[1].u - q[0].u) / dx;
+                for (native_renderer::Vertex &v : p)
+                    v.u -= back;
+            }
+            if (dy > 0.0f && middle(q[0].v * height))
+            {
+                const float back = 0.5f * (q[2].v - q[0].v) / dy;
+                for (native_renderer::Vertex &v : p)
+                    v.v -= back;
+            }
+            emit2D(p[0], p[1], p[2]);
+            emit2D(p[1], p[3], p[2]);
+            return;
+        }
         emit2D(q[0], q[1], q[2]);
         emit2D(q[1], q[3], q[2]);
     }
@@ -8905,6 +9041,11 @@ namespace sotc_native
         }
         else
             std::memcpy(m, job.rigid, sizeof(m));
+        // Round VX1: a prism only for the triangles that look away from the light, as microcodes 8 (0xcd8) and 9 (0xdb8) do: the
+        // face's side of the extrusion against its place in the strip (even or odd). The shadow starts behind the caster and
+        // never lies on it. With every triangle (before) the bodies stood in their own shadow: Wander, Agro and Mono dark, a
+        // blurred stain around them, and twice the volume to build and draw. SOTC_SHADOW_AWAY=0: every triangle.
+        static const bool awayOnly = !(std::getenv("SOTC_SHADOW_AWAY") && std::atoi(std::getenv("SOTC_SHADOW_AWAY")) == 0);
         static const float flip = ps2_diag::env("SOTC_SHADOW_FLIP") ? -1.0f : 1.0f; // debugging
         const float d[3] = {job.extrude[0] * flip, job.extrude[1] * flip, job.extrude[2] * flip};
         static const bool volLog = ps2_diag::env("SOTC_SHADOW_LOG") != nullptr;
@@ -9236,6 +9377,8 @@ namespace sotc_native
                         const float facing = n[0] * d[0] + n[1] * d[1] + n[2] * d[2];
                         if (facing == 0.0f)
                             continue; // degenerate (strip joins) or edge-on
+                        if (awayOnly && (facing > 0.0f) != ((i & 1u) == 0u))
+                            continue; // (it looks at the light)
                         uint32_t e[3] = {ev[i - 2], ev[i - 1], ev[i]};
                         if (facing > 0.0f)
                             std::swap(e[1], e[2]); // the near face looks away from the extrusion
@@ -9302,6 +9445,8 @@ namespace sotc_native
                 const float facing = n[0] * d[0] + n[1] * d[1] + n[2] * d[2];
                 if (facing == 0.0f)
                     continue; // degenerate (strip joins) or edge-on
+                if (awayOnly && (facing > 0.0f) != ((i & 1u) == 0u))
+                    continue; // (it looks at the light)
                 if (facing > 0.0f)
                     std::swap(b, c); // the near face looks away from the extrusion
                 // Each extrusion edge cut at z = 0.1 as microcode 8 does, so
@@ -9726,57 +9871,7 @@ namespace sotc_native
         const float fogClear = w2WaterOn() ? job.fogClear : 0.0f; // the view depth where F reaches 255
         uint32_t frustumCuts = 0;
         const auto frustumTri = [&](const native_renderer::Vertex &a, const native_renderer::Vertex &b, const native_renderer::Vertex &c)
-        {
-            struct Corner
-            {
-                native_renderer::Vertex v;
-                float x, y, w;
-            };
-            Corner buffers[2][9];
-            Corner *in = buffers[0], *out = buffers[1];
-            int n = 0;
-            for (const native_renderer::Vertex *v : {&a, &b, &c})
-                in[n++] = {*v, cam[0] * v->x + cam[4] * v->y + cam[8] * v->z + cam[12], cam[1] * v->x + cam[5] * v->y + cam[9] * v->z + cam[13], clipW(*v)};
-            const auto inside = [](const Corner &p, int plane)
-            {
-                switch (plane)
-                {
-                case 0: return p.w - 0.1005f;
-                case 1: return p.w - p.x;
-                case 2: return p.w + p.x;
-                case 3: return p.w - p.y;
-                default: return p.w + p.y;
-                }
-            };
-            for (int plane = 0; plane < 5 && n; ++plane)
-            {
-                int m = 0;
-                for (int i = 0; i < n; ++i)
-                {
-                    const Corner &p = in[i], &q = in[i + 1 == n ? 0 : i + 1];
-                    const float dp = inside(p, plane), dq = inside(q, plane);
-                    if (dp >= 0.0f)
-                        out[m++] = p;
-                    if ((dp >= 0.0f) != (dq >= 0.0f))
-                    {
-                        const float t = dp / (dp - dq);
-                        const auto mix = [t](float x, float y) { return x + (y - x) * t; };
-                        const auto mix8 = [t](uint8_t x, uint8_t y) { return static_cast<uint8_t>(x + (static_cast<float>(y) - x) * t + 0.5f); };
-                        Corner o = p;
-                        o.x = mix(p.x, q.x), o.y = mix(p.y, q.y), o.w = mix(p.w, q.w);
-                        o.v.x = mix(p.v.x, q.v.x), o.v.y = mix(p.v.y, q.v.y), o.v.z = mix(p.v.z, q.v.z);
-                        o.v.nx = mix(p.v.nx, q.v.nx), o.v.ny = mix(p.v.ny, q.v.ny), o.v.nz = mix(p.v.nz, q.v.nz);
-                        o.v.u = mix(p.v.u, q.v.u), o.v.v = mix(p.v.v, q.v.v);
-                        o.v.r = mix8(p.v.r, q.v.r), o.v.g = mix8(p.v.g, q.v.g), o.v.b = mix8(p.v.b, q.v.b), o.v.a = mix8(p.v.a, q.v.a);
-                        out[m++] = o;
-                    }
-                }
-                std::swap(in, out);
-                n = m;
-            }
-            for (int i = 1; i + 1 < n; ++i)
-                emit(in[0].v), emit(in[i].v), emit(in[i + 1].v);
-        };
+        { frustumCut(cam, a, b, c, emit); };
         const auto tri = [&](const native_renderer::Vertex &a, const native_renderer::Vertex &b, const native_renderer::Vertex &c)
         {
             constexpr float kNear = 0.1005f;
@@ -10969,6 +11064,40 @@ namespace sotc_native
             return readChainPaletteLean(own, lo, hi, palette, ret, bytes);
         }
         return readChainPaletteLean(own, lo, hi, palette, ret, bytes);
+    }
+    // Round VX1: a rigid model's model-to-camera matrix, as VU1 gets it at TOP: the camera's view (+0x1a0) by the part's
+    // matrix. Made here, not read from the instance chain's packet: solidDisp leaves that packet unwritten when the
+    // native renderer draws (round 103), so on the Vita it held an old frame's matrix (Dormin's mask: its light jumped,
+    // the map behind it was gone); the Mac's reference runs write it and hid the fault. A model whose LOD record asks
+    // for the lens factor (+0x3c) has its packet always written, with the factor in it: read from there.
+    inline bool lensModel(uint32_t header)
+    {
+        const uint32_t lod = word(header + 8u);
+        return lod != 0u && word(lod + 0x3Cu) != 0u;
+    }
+    inline bool rigidViewPacket(uint32_t own, float view[16])
+    {
+        if (disp::dma::id(word(own)) != disp::dma::kTagNext)
+            return false;
+        const uint32_t ret = word(own + 4u);
+        if (disp::dma::qwc(word(ret)) != 5u)
+            return false;
+        guestBlock(ret + 0x10u, 64u, view);
+        return true;
+    }
+    inline void rigidViewOf(ModelDispJob &job, const float cameraView[16], const float model[16], uint32_t header)
+    {
+        job.fogClear = g_fogClear;
+        job.haveView = false;
+        if (job.hasPalette)
+            return;
+        if (lensModel(header) && rigidViewPacket(job.own, job.view))
+        {
+            job.haveView = true;
+            return;
+        }
+        clipOf(cameraView, model, job.view);
+        job.haveView = true;
     }
     // modelDisp's instance packet opacity (+0xdc) and +0xd0: on the game
     // thread (the hook) either way.
@@ -12347,7 +12476,7 @@ namespace sotc_native
             bool fading = false, partCulled = false, noJob = false, chained = false, verify = false, paletteAtHook = true;
             uint32_t known = 0, shifts = 0, clipIn = 0;
             float opacity = 0.0f;
-            float model[16] = {}, camera[16] = {}, projection[16] = {};
+            float model[16] = {}, camera[16] = {}, view[16] = {}, projection[16] = {};
             uint32_t boss = 0, cache = 0, fog = 0;
             float ripple0 = 0.0f, ripple1 = 0.0f, lodScale = 0.0f;
             int32_t mirrorLevels = 0; // round W1
@@ -12463,10 +12592,13 @@ namespace sotc_native
                 job.scrolls.clear();
                 job.scrollsTaken = false;
             }
+            job.own = r.own;
             if (r.paletteAtHook)
+            {
+                rigidViewOf(job, r.view, r.model, h);
                 return; // (the hook copied the palette and the lights into the job)
+            }
             const uint32_t own = r.own;
-            job.own = own;
             // (lo / hi without a palette: the worker's last, resolved in runJob as paletteDeferred says)
             uint32_t lo = 0, hi = 0, ret = 0, bytes = 0;
             job.hasPalette = readChainPaletteLean(own, lo, hi, job.palette, ret, bytes);
@@ -12475,6 +12607,7 @@ namespace sotc_native
             if (!job.hasPalette)
                 job.palette.clear();
             guestBlock(own + 0x10u, 128u, job.lights);
+            rigidViewOf(job, r.view, r.model, h);
         }
 
         void run(Rec &r)
@@ -12785,6 +12918,7 @@ namespace sotc_native
             r.lodWord = inst.lod;
             std::memcpy(r.model, model, sizeof(r.model));
             guestBlock(g_cameraContext + disp::camera::kViewProjection, 64u, r.camera);
+            guestBlock(g_cameraContext + disp::camera::kView, 64u, r.view);
             r.fading = 0.0f < inst.fade;
             mdsGlobals(r.boss, r.cache, r.fog);
             mdsOpacity(instance, h);
@@ -13145,6 +13279,24 @@ namespace sotc_native
             if (record)
                 record->palette = ret, record->paletteBytes = bytes;
             guestBlock(own + 0x10u, 128u, job.lights);
+            float cameraView[16];
+            guestBlock(g_cameraContext + disp::camera::kView, 64u, cameraView);
+            rigidViewOf(job, cameraView, model, header);
+            // SOTC_LIGHT_LOG=1 (debugging, a reference run: solidDisp writes the packets): the matrix made against the packet's.
+            static const bool viewCheck = ps2_diag::env("SOTC_LIGHT_LOG") != nullptr;
+            float packet[16];
+            if (viewCheck && ps2Lists && job.haveView && rigidViewPacket(own, packet))
+            {
+                static uint64_t seen = 0, differ = 0;
+                static float worst = 0.0f;
+                float d = 0.0f, big = 1e-6f;
+                for (int i = 0; i < 16; ++i)
+                    d = std::max(d, std::fabs(packet[i] - job.view[i])), big = std::max(big, std::fabs(packet[i]));
+                ++seen, differ += d > big * 1e-3f, worst = std::max(worst, d / big);
+                if (seen % 20000u == 0u || (d > big * 1e-3f && differ < 40u))
+                    std::fprintf(stderr, "[view] frame %llu header %08x own %08x: diff %g of %g; seen %llu differ %llu worst %g\n", (unsigned long long)g_frame, header, own, d,
+                                 big, (unsigned long long)seen, (unsigned long long)differ, worst);
+            }
         }
         x3ph.next(x3::bMdPush);
         if (!hookjobs::g_on)
@@ -13402,6 +13554,34 @@ namespace sotc_native
         const bool fading = job.fading, partCulled = job.partCulled;
         const float opacity = job.opacity;
         const float *clip = job.clip, *projection = job.projection;
+        // Round VX1: the renderers cut what lies nearer than w = 0.1; the GS does not. Dormin's masks (scale 0.1) come from
+        // 0.33 to under 0.1 of the camera: holes from the eyes outwards, then gone. All of such a model's matrix by one
+        // factor: the same pixels, its depths further off, by no more than its nearest point needs to clear 0.1 (its radius
+        // by its scale; the header's +0x2c), or the mist between the two depths lies over it: at a fixed 0.33 it covered the
+        // mask, which the GS draws clear of it. SOTC_NEAR_MODEL=0: as it is.
+        static const bool nearModel = !(std::getenv("SOTC_NEAR_MODEL") && std::atoi(std::getenv("SOTC_NEAR_MODEL")) == 0);
+        float nearClip[16];
+        const float nearScale = std::sqrt(job.view[0] * job.view[0] + job.view[1] * job.view[1] + job.view[2] * job.view[2]);
+        if (nearModel && job.haveView && job.view[14] > 0.01f && job.view[14] < 0.33f && std::fabs(job.view[12]) < job.view[14] &&
+            std::fabs(job.view[13]) < job.view[14] && nearScale < 0.15f)
+        {
+            const float to = std::min(0.33f, 0.105f + real(header + 0x2Cu) * nearScale);
+            static const bool nearLog = ps2_diag::env("SOTC_LIGHT_LOG") != nullptr;
+            if (nearLog && g_frame % 60u == 0u)
+                std::fprintf(stderr, "[near] frame %llu header %08x z %.4f radius %.4f scale %.4f to %.4f\n", (unsigned long long)g_frame, header, job.view[14], real(header + 0x2Cu), nearScale, to);
+            if (nearLog && g_frame % 60u == 0u)
+                for (const uint32_t at : {0x40u, 0x4A0u, 0x5E0u})
+                    std::fprintf(stderr, "[near] camera +%x z row %g %g %g %g w row %g %g %g %g\n", at, real(g_cameraContext + at + 8u), real(g_cameraContext + at + 24u),
+                                 real(g_cameraContext + at + 40u), real(g_cameraContext + at + 56u), real(g_cameraContext + at + 12u), real(g_cameraContext + at + 28u),
+                                 real(g_cameraContext + at + 44u), real(g_cameraContext + at + 60u));
+            if (job.view[14] < to)
+            {
+                const float k = to / job.view[14];
+                for (int i = 0; i < 16; ++i)
+                    nearClip[i] = clip[i] * k;
+                clip = nearClip;
+            }
+        }
         const std::vector<uint8_t> &partVisible = job.partVisible;
         (void)matrix;
         // Its packet list ends at a packet of size 0 (32 bytes each), not at a count.
@@ -13458,6 +13638,100 @@ namespace sotc_native
         bool haveLights = false;
         // Runs (g_planRun) only without the per-packet debugging outputs.
         const bool runs = g_planRuns && !env.logPasses && !env.logMat && env.logLayer < 0;
+        // Round VX1: the microcode cuts a triangle that leaves its guard band, 400 pixels each way from the screen's centre, and
+        // works the fog out, held to 0..255, at each new corner; the fog runs straight between the corners. A wall that passes
+        // the camera with one corner far off keeps the far corner's fog for a good way; ours, cut by the GPU with the fog not
+        // held, was clear of it at once (the opening's stairs: the wall on the right at 18 of 255, the GS 56). Checked against
+        // the GS's F at five pixels of that wall: 224 228 224 222 219, worked out so 225 228 224 222 219. A piece with such a
+        // triangle (long, over the depth where the fog ends and out of the band) is made again with it cut. SOTC_FOG_CUT=0: off.
+        static const bool fogCutOn = !(std::getenv("SOTC_FOG_CUT") && std::atoi(std::getenv("SOTC_FOG_CUT")) == 0);
+        constexpr float kBandX = 400.0f / 256.0f, kBandY = 400.0f / 224.0f;
+        // A triangle's corners as clip x, y, w: cut?
+        const auto fogCutTri = [&](const float (&c)[3][3])
+        {
+            const float least = std::min({c[0][2], c[1][2], c[2][2]}), most = std::max({c[0][2], c[1][2], c[2][2]});
+            if (least >= job.fogClear || most <= job.fogClear)
+                return false;
+            bool out = least < 0.1f;
+            for (int i = 0; i < 2; ++i)
+            {
+                const float edge = i ? kBandY : kBandX;
+                int over = 0, under = 0, right = 0, left = 0;
+                for (const float (&p)[3] : c)
+                    over += p[i] > edge * p[2], under += p[i] < -edge * p[2], right += p[i] > p[2], left += p[i] < -p[2];
+                if (right == 3 || left == 3)
+                    return false; // off the screen
+                out = out || over || under;
+            }
+            return out;
+        };
+        const auto clipXyw = [&](float x, float y, float z, float (&o)[3])
+        {
+            o[0] = clip[0] * x + clip[4] * y + clip[8] * z + clip[12];
+            o[1] = clip[1] * x + clip[5] * y + clip[9] * z + clip[13];
+            o[2] = clip[3] * x + clip[7] * y + clip[11] * z + clip[15];
+        };
+        const auto fogCut = [&](const world_shapes::Piece *shape)
+        {
+            if (!fogCutOn || !shape || shape->longs.empty() || !(job.fogClear > 0.0f))
+                return false;
+            float w = clip[15], reach = 0.0f;
+            for (int i = 0; i < 3; ++i)
+            {
+                w += clip[i * 4 + 3] * 0.5f * (shape->lo[i] + shape->hi[i]);
+                reach += std::fabs(clip[i * 4 + 3]) * 0.5f * (shape->hi[i] - shape->lo[i]);
+            }
+            if (w - reach >= job.fogClear || w + reach <= job.fogClear)
+                return false;
+            for (size_t k = 0; k + 8u < shape->longs.size(); k += 9u)
+            {
+                float c[3][3];
+                for (int i = 0; i < 3; ++i)
+                    clipXyw(shape->longs[k + i * 3], shape->longs[k + i * 3 + 1], shape->longs[k + i * 3 + 2], c[i]);
+                if (fogCutTri(c))
+                    return true;
+            }
+            return false;
+        };
+        // The piece's triangles into a mesh of this frame (0: none of it shows, or no room).
+        const auto fogCutMesh = [&](uint32_t data, uint32_t size, bool second) -> uint64_t
+        {
+            static thread_local std::vector<native_renderer::Vertex> in, out;
+            const uint32_t at = data & 0x1FFFFFFu;
+            if (size > 0x2000000u - at)
+                return 0u;
+            world_shapes::corners(g_ram + at, size, second, in);
+            out.clear();
+            const auto emit = [&](const native_renderer::Vertex &v) { out.push_back(v); };
+            uint32_t cuts = 0;
+            for (size_t i = 0; i + 2u < in.size(); i += 3u)
+            {
+                float c[3][3];
+                for (int k = 0; k < 3; ++k)
+                    clipXyw(in[i + k].x, in[i + k].y, in[i + k].z, c[k]);
+                if (std::max({c[0][2], c[1][2], c[2][2]}) < 0.1f)
+                    continue;
+                if (fogCutTri(c))
+                    frustumCut(clip, in[i], in[i + 1u], in[i + 2u], emit, kBandX, kBandY), ++cuts;
+                else
+                    emit(in[i]), emit(in[i + 1u]), emit(in[i + 2u]);
+            }
+            // SOTC_FOG_CUT_LOG=1 (debugging): the pieces made again, every 60 frames.
+            static const bool log = ps2_diag::env("SOTC_FOG_CUT_LOG") != nullptr;
+            if (log)
+            {
+                static uint64_t frame = 0, pieces = 0, frames = 0, corners = 0, cut = 0;
+                if (frame != g_frame && ++frames && frames % 60u == 0u)
+                    std::fprintf(stderr, "[fogcut] frame %llu: %.1f pieces a frame, %.0f corners, %.1f triangles cut; fog ends at %.1f\n", (unsigned long long)g_frame,
+                                 pieces / 60.0, corners / 60.0, cut / 60.0, job.fogClear), pieces = corners = cut = 0;
+                frame = g_frame, ++pieces, corners += in.size(), cut += cuts;
+            }
+            if (out.empty())
+                return 0u;
+            const uint64_t made = (1ull << 63) | g_skinnedDraws++;
+            native_renderer::uploadMesh(made, out.data(), static_cast<uint32_t>(out.size()), true);
+            return made;
+        };
         // One packet's draws (both walks below).
         const auto drawPacket = [&](uint32_t k, uint32_t surface, uint32_t s, SurfaceInfo *info, uint32_t size, uint32_t data, uint64_t id, bool changedInPlace,
                                     PlanPacket *e, const world_shapes::Piece *shape)
@@ -13674,7 +13948,16 @@ namespace sotc_native
             state.opacity = opacity;
             // The models' TEST (both contexts; PS2X_TEST_LOG on the route: 0x5140b
             // for ~95% of the batches): ATE, GEQUAL, AREF 0x40, AFAIL FB_ONLY.
-            state.alphaTest = 0x140Bu;
+            // Round VX1: each surface's own. A test nothing passes (NEVER, or EQUAL to an alpha above 1) with AFAIL FB_ONLY
+            // draws the colour and no depth; one that all pass is none.
+            state.alphaTest = full ? full->test : surfaceTest(header, s);
+            if (const uint32_t atst = (state.alphaTest >> 1) & 7u; (state.alphaTest & 1u) && atst != 5u && atst != 6u)
+            {
+                const uint32_t afail = (state.alphaTest >> 12) & 3u;
+                if ((atst == 0u || (atst == 4u && ((state.alphaTest >> 4) & 0xFFu) > 0x80u)) && (afail == 1u || afail == 3u))
+                    state.noDepthWrite = true;
+                state.alphaTest = 0u;
+            }
             const bool noMips = !native_renderer::tuning().mipmaps;
             if (!noMips)
             {
@@ -13786,6 +14069,26 @@ namespace sotc_native
                     haveLights = true;
                 }
                 std::memcpy(state.light, lights, sizeof(lights));
+                // Round VX1: a rigid model's normals are in model space, its
+                // lights in camera space. The microcode (0x01e0, entry 0x30:
+                // the 0x3d8 matrix by the one at TOP) takes the light
+                // directions through the model-to-camera matrix first, its
+                // scale included: Dormin's mask (scale 0.1, lights of 90)
+                // came out ten times too bright.
+                // The fourth column stays as unpacked. SOTC_LIGHT_MODEL=0: off.
+                static const bool lightModel = !(std::getenv("SOTC_LIGHT_MODEL") && std::atoi(std::getenv("SOTC_LIGHT_MODEL")) == 0);
+                if (!posed && lightModel && job.haveView)
+                    for (uint32_t c = 0; c < 3u; ++c)
+                        for (uint32_t r = 0; r < 4u; ++r)
+                            state.light[c * 4u + r] = lights[r] * job.view[c * 4u] + lights[4u + r] * job.view[c * 4u + 1u] +
+                                                      lights[8u + r] * job.view[c * 4u + 2u] + lights[12u + r] * job.view[c * 4u + 3u];
+                // SOTC_LIGHT_LOG=1 (debugging, round VX1): the lit rigid models nearer than 1 (the opening's mask, its map).
+                static const bool lightLog = ps2_diag::env("SOTC_LIGHT_LOG") != nullptr;
+                if (lightLog && !posed && job.view[14] < 1.0f)
+                    std::fprintf(stderr, "[light] frame %llu header %08x own %08x view %d z %.5f s %.4f %.4f %.4f | dir %.3f %.3f %.3f %.3f / %.3f %.3f %.3f %.3f / %.3f %.3f %.3f %.3f / %.3f %.3f %.3f %.3f | col %.3f %.3f %.3f / %.3f %.3f %.3f / %.3f %.3f %.3f / %.3f %.3f %.3f\n",
+                                 (unsigned long long)g_frame, header, job.own, job.haveView ? 1 : 0, job.view[14], job.view[0], job.view[5], job.view[10], lights[0], lights[1], lights[2], lights[3],
+                                 lights[4], lights[5], lights[6], lights[7], lights[8], lights[9], lights[10], lights[11], lights[12], lights[13], lights[14], lights[15], lights[16], lights[17],
+                                 lights[18], lights[20], lights[21], lights[22], lights[24], lights[25], lights[26], lights[28], lights[29], lights[30]);
                 if (posed) // skinned: its lights are in camera space
                 {
                     std::memcpy(g_viewLights, state.light, sizeof(g_viewLights));
@@ -13817,7 +14120,8 @@ namespace sotc_native
                 std::fprintf(stderr, "[header] frame %llu surface %u texMode %u posed %d lit %d blend %d layer %u ALPHA_2 %d tex2 %llx\n", (unsigned long long)g_frame, surface,
                              full ? full->texMode : word(s + 0x1Cu), posed ? 1 : 0, state.lit ? 1 : 0, (int)state.blend, layer,
                              (int)surfaceBlend(s, 0x43u), (unsigned long long)surfaceTexture(header, surface, 0x3Cu));
-            if (twoTextures)
+            const uint8_t rim = !posed || state.debugColour || bossMask ? 0u : e ? e->rim : rimOf(word(header + 0x60u) + k * 32u, s);
+            if (twoTextures || rim)
                 state.writeDepth = true;
             uint64_t sflags;
             if (full)
@@ -13826,6 +14130,51 @@ namespace sotc_native
                 noteRead((s + 0x18u) & ~7u, 8u), std::memcpy(&sflags, g_ram + ((s + 0x18u) & 0x1FFFFF8u), 8);
             const bool layer14 = ((sflags >> 25) & 1u) != 0;
             const bool reflective = (layer14 || (sflags & 0x2200u) == 0x2200u) && !noReflect && !state.debugColour;
+            uint64_t meshSecond = id ^ (1ull << 61);
+#if defined(__APPLE__)
+            // PS2X_PROBE_PX (round VX1, debugging): the triangles of a pictured tick over those pixels, their corners as clip
+            // x, y, w.
+            if (const int tick = ps2_stats::pixelProbe.load(std::memory_order_relaxed); tick && shape)
+            {
+                static thread_local std::vector<native_renderer::Vertex> in;
+                world_shapes::corners(g_ram + (data & 0x1FFFFFFu), size, false, in);
+                for (size_t i = 0; i + 2u < in.size(); i += 3u)
+                {
+                    double x[3], y[3], w[3];
+                    for (int n = 0; n < 3; ++n)
+                    {
+                        const auto &v = in[i + n];
+                        x[n] = clip[0] * v.x + clip[4] * v.y + clip[8] * v.z + clip[12], y[n] = clip[1] * v.x + clip[5] * v.y + clip[9] * v.z + clip[13];
+                        w[n] = clip[3] * v.x + clip[7] * v.y + clip[11] * v.z + clip[15];
+                    }
+                    const char *e = std::getenv("PS2X_PROBE_PX");
+                    for (int px, py, n; e && std::sscanf(e, "%d,%d%n", &px, &py, &n) == 2; e += n + (e[n] == ';'))
+                    {
+                        const double nx = (px + 0.5) / 256.0 - 1.0, ny = 1.0 - (py + 0.5) / 224.0;
+                        double p[3], q[3];
+                        for (int k = 0; k < 3; ++k)
+                            p[k] = x[k] - nx * w[k], q[k] = y[k] - ny * w[k];
+                        double b[3] = {p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]};
+                        const double sum = b[0] + b[1] + b[2];
+                        for (double &v : b)
+                            v /= sum;
+                        const double at = b[0] * w[0] + b[1] * w[1] + b[2] * w[2];
+                        if (b[0] < 0 || b[1] < 0 || b[2] < 0 || at < 0.1)
+                            continue;
+                        std::fprintf(stderr, "[tri] %d (%d,%d) header %x surface %u layer %u test %x alphaTest %g noDepth %d writeDepth %d blend %d tbp %llu fog %g + %g / w at w %g: %g,%g,%g %g,%g,%g %g,%g,%g\n", tick, px, py, header, surface, layer, (unsigned)surfaceTest(header, s), static_cast<double>(state.alphaTest), (int)state.noDepthWrite, (int)state.writeDepth, (int)state.blend,
+                                     (unsigned long long)(surfaceTexture(header, surface, 0x34u) & 0x3FFFu), g_fog.base, g_fog.scale, at, x[0], y[0], w[0], x[1], y[1], w[1], x[2], y[2], w[2]);
+                    }
+                }
+            }
+#endif
+            if (transform == clip && !posed && !reflective && !state.reflectionSource && layer != 1u && fogCut(shape))
+            {
+                mesh = fogCutMesh(data, size, false);
+                if (!mesh)
+                    return;
+                if (twoTextures)
+                    meshSecond = fogCutMesh(data, size, true);
+            }
             if (runs && e && e->resolved && !posed && !twoTextures && !reflective && info && info->texMode != 2u && mesh == id)
             {
                 // The first packet of a run (planPackets adds the next ones).
@@ -13889,8 +14238,41 @@ namespace sotc_native
                                      (unsigned long long)state.texture, (unsigned long long)second.texture, (int)second.blend, layer, lo[0], hi[0], lo[1], hi[1]);
                     }
                 }
-                native_renderer::draw(id ^ (1ull << 61), transform, second);
+                native_renderer::draw(meshSecond, transform, second);
                 ++g_frameDraws;
+            }
+            if (rim)
+            {
+                // The same posed mesh again (the microcode's batch, context 2): coordinates of its own, no fog (its GIF tag's
+                // PRIM has no FGE), the colour of VU 0x3f2 (the surface's +0xf0), the alpha by VU 0x3d0 y (getSpecularity).
+                native_renderer::DrawState second = state;
+                second.texture = full ? full->texture2 : surfaceTexture(header, surface, 0x3Cu);
+                second.uvOffset[0] = second.uvOffset[1] = 0.0f;
+                second.maxLod = 0.0f;
+                if (!noMips)
+                {
+                    if (full)
+                        applyLod(full->lod[1], second);
+                    else
+                        surfaceLod(header, surface, second, 0x3Cu);
+                }
+                second.blend = full ? full->blend2 : surfaceBlend(s, 0x43u);
+                second.clamp = full ? full->clamp2 : surfaceClamp(s, 0x09u);
+                second.writeDepth = false;
+                second.overlay = true;
+                second.alphaTest = 0; // (it writes no depth: AFAIL FB_ONLY draws all of it)
+                second.noVertexFog = true;
+                second.lit = false;
+                second.fresnel = true;
+                second.rim = rim;
+                for (uint32_t i = 0; i < 3u; ++i)
+                    second.light[i] = real(s + 0xF0u + i * 4u) / 128.0f;
+                second.light[3] = real(0x0118BA60u);
+                if (second.texture)
+                {
+                    native_renderer::draw(mesh, transform, second);
+                    ++g_frameDraws;
+                }
             }
             // Reflecting surfaces (flags 0x2200, modelDisp): their pass packet
             // (header +0x14 [1] + s x 0x40 + 0x20, a CALL to the constants
@@ -14105,7 +14487,7 @@ namespace sotc_native
                     ++g_planStats.asked;
                 }
                 e.idFrame = g_frame;
-                if (g_planRun.n && runs && e.resolved && e.ready && !e.skinned && e.s == g_planRun.s && e.lit == g_planRun.lit && id == e.id && !changedInPlace)
+                if (g_planRun.n && runs && e.resolved && e.ready && !e.skinned && e.s == g_planRun.s && e.lit == g_planRun.lit && id == e.id && !changedInPlace && !fogCut(e.shape))
                 {
                     // The run's draw, for this packet's mesh too.
                     g_planRun.ids.push_back(id);

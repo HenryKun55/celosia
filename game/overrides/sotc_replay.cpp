@@ -701,6 +701,20 @@ namespace sotc_replay
                 mark();
             if (g_mode == kReplay && g_tick > 0 && g_shots.count(g_tick - 1u))
                 hold(g_tick - 1u);
+#if defined(__APPLE__)
+            // PS2X_PROBE_PX (round VX1, debugging): the draws of a pictured tick at some pixels (gs_cpu_backend.cpp), once
+            // the frames before it are drawn.
+            static const bool probing = std::getenv("PS2X_PROBE_PX") != nullptr;
+            if (probing && g_mode == kReplay)
+            {
+                ps2_stats::pixelProbe.store(0, std::memory_order_relaxed);
+                if (g_shots.count(g_tick))
+                {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+                    ps2_stats::pixelProbe.store(static_cast<int>(g_tick), std::memory_order_relaxed);
+                }
+            }
+#endif
             const bool forced = g_mode == kReplay && g_tick < g_counts.size();
             g_forceCount = forced;
             if (forced)
