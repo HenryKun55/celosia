@@ -1558,7 +1558,7 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, uniform sampler2D
 #if PFOG
     rgb = lerp(uFogColour.rgb, rgb, saturate(vUV.w / vUV.z));
 #endif
-    return alpha < 0.02 ? float4(0.0, 0.0, 0.0, 0.0) : float4(rgb * alpha, alpha * uGp2.x);
+    return alpha < 0.02 ? float4(0.0, 0.0, 0.0, 0.0) : float4(max(rgb * alpha - PFLOOR, 0.0), alpha * uGp2.x);
 }
 )";
     const char *kHalfDepthFragment = R"(
@@ -4106,7 +4106,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     // Round MI1 (Tuning mi1, bit 1).
                     for (int pfog = 0; pfog < 2; ++pfog)
                     {
-                        const std::string fragment = std::string("#define PFOG ") + (pfog ? "1" : "0") + "\n" + kParticleHalfDepthFragment;
+                        const std::string fragment = std::string("#define PFOG ") + (pfog ? "1" : "0") + "\n" + ptclFloorDefine() + kParticleHalfDepthFragment;
                         mains[kMi1Slot + pfog].program = program(nsVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
                         if (mains[kMi1Slot + pfog].program)
                             gp2At[2 + pfog] = glGetUniformLocation(mains[kMi1Slot + pfog].program, "uGp2");
