@@ -95,3 +95,9 @@ The GS's Gouraud runs a colour in a straight line on the screen between a triang
 the sky 5 of 255 too light and not green enough. Layer 1's rigid draws take programs of their own (`kSkySlot`): colour x w out of the vertex
 program, divided by the w between. Mean difference at tick 12100: 5.5 -> 1.2 of 255. `SOTC_SKY_LINEAR=0`: off. Checked on the Mac only.
 Found with `PS2X_PROBE_PX` (now also `[glpx]`: our pixel after each draw, `[tx]` / `[trv]`: the texel and vertex colour) and `PS2X_PROBE_TEX`.
+
+## The smoke through the floor (v14 only, never in a release)
+
+Rounding the half-size smoke down (`max(rgb * alpha - PFLOOR, 0)` at the end of `kParticleHalfFragment`) took away its own depth test in Vita3K:
+the shadow figures' smoke (ticks 10150 to 10340) showed through the floor. Five switches one by one changed nothing; v13 (without that text) was
+right. v15 is right by MI1's program, which uses the GPU's depth test; the old program, kept for `SOTC_MI1` without bit 1, has its old text again.

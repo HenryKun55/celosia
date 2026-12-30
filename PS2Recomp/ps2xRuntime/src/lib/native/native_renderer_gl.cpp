@@ -1534,9 +1534,11 @@ float4 main(float4 vUV : TEXCOORD0, float4 vColor : TEXCOORD1, float4 vScreen : 
 #if PFOG
     rgb = lerp(uFogColour.rgb, rgb, saturate(vUV.w / vUV.z));
 #endif
+    // Not rounded down as the other particle programs (ptclFloor): with max(rgb * alpha - PFLOOR, 0) here `behind` had no
+    // effect in Vita3K, the opening's smoke went through the floor (round VX1, v14). The way with SOTC_MI1's bit 1 off only.
     // Premultiplied (blended ONE, 1 - As: the same factors for colour and
     // alpha); uGp2.x 0 for an Additive draw: no coverage (blended ONE, ONE).
-    return (alpha < 0.02 || behind) ? float4(0.0, 0.0, 0.0, 0.0) : float4(max(rgb * alpha - PFLOOR, 0.0), alpha * uGp2.x);
+    return (alpha < 0.02 || behind) ? float4(0.0, 0.0, 0.0, 0.0) : float4(rgb * alpha, alpha * uGp2.x);
 }
 )";
 
