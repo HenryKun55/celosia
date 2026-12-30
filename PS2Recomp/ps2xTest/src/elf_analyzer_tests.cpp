@@ -56,8 +56,8 @@ void register_elf_analyzer_tests()
 
                        tc.Run("runtime handler filter keeps unsupported SDK names informational", [](TestCase &t)
                               {
-            t.IsTrue(FunctionClassifier::hasRuntimeHandler("sceCdRead"),
-                     "sceCdRead should resolve to a known runtime stub handler");
+            t.IsTrue(FunctionClassifier::hasRuntimeHandler("sceCdSearchFile"),
+                     "sceCdSearchFile should resolve to a known runtime stub handler");
             t.IsTrue(FunctionClassifier::hasRuntimeHandler("_printf"),
                      "runtime handler resolution should accept leading underscore aliases");
             t.IsTrue(FunctionClassifier::hasRuntimeHandler("__ieee754_rem_pio2f"),

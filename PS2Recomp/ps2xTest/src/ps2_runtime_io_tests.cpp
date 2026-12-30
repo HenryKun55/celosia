@@ -2,6 +2,7 @@
 #include "ps2_runtime.h"
 #include "ps2_syscalls.h"
 #include "ps2_stubs.h"
+#include "Stubs/MemoryCard.h"
 
 #include <filesystem>
 #include <fstream>
@@ -19,8 +20,6 @@ namespace
     constexpr uint32_t GUEST_STRING_AREA_START = 0x1000;
     constexpr uint32_t GUEST_BUFFER_AREA_START = 0x2000;
     constexpr uint32_t GUEST_STACK_AREA_START = 0x6000;
-    constexpr uint32_t GUEST_MC_SYNC_CMD_ADDR = GUEST_BUFFER_AREA_START + 0x1C00;
-    constexpr uint32_t GUEST_MC_SYNC_RESULT_ADDR = GUEST_BUFFER_AREA_START + 0x1C04;
     constexpr uint32_t GUEST_MC_TABLE_ADDR = GUEST_BUFFER_AREA_START + 0x2000;
     
     // Common file I/O flag combinations
@@ -104,19 +103,15 @@ namespace
         std::memset(&ctx, 0, sizeof(ctx));
     }
 
-    int32_t syncMc(std::vector<uint8_t> &rdram, int32_t *cmdOut = nullptr)
+    int32_t lastMcResult(int32_t *cmdOut = nullptr)
     {
-        R5900Context syncCtx{};
-        setRegU32(syncCtx, 4, 0u);
-        setRegU32(syncCtx, 5, GUEST_MC_SYNC_CMD_ADDR);
-        setRegU32(syncCtx, 6, GUEST_MC_SYNC_RESULT_ADDR);
-        ps2_stubs::sceMcSync(rdram.data(), &syncCtx, nullptr);
-
+        // (sceMcSync is gone since round RT1; the last command and its result are still kept)
+        const ps2_stubs::MemoryCardDebugSnapshot card = ps2_stubs::getMemoryCardDebugSnapshot();
         if (cmdOut)
         {
-            *cmdOut = readGuestS32(rdram.data(), GUEST_MC_SYNC_CMD_ADDR);
+            *cmdOut = card.lastCmd;
         }
-        return readGuestS32(rdram.data(), GUEST_MC_SYNC_RESULT_ADDR);
+        return card.lastResult;
     }
 
     struct TempPaths
@@ -488,8 +483,8 @@ void register_ps2_runtime_io_tests()
             t.Equals(getRegS32(&test.ctx, 2), 0, "sceMcMkdir should dispatch successfully");
 
             int32_t cmd = 0;
-            t.Equals(syncMc(test.rdram, &cmd), 0, "sceMcMkdir should finish successfully");
-            t.Equals(cmd, 0x0B, "sceMcSync should report MKDIR as the last command");
+            t.Equals(lastMcResult(&cmd), 0, "sceMcMkdir should finish successfully");
+            t.Equals(cmd, 0x0B, "the card should report MKDIR as the last command");
 
             clearContext(test.ctx);
             setRegU32(test.ctx, 4, 0u);
@@ -499,26 +494,26 @@ void register_ps2_runtime_io_tests()
             ps2_stubs::sceMcOpen(test.rdram.data(), &test.ctx, nullptr);
             t.Equals(getRegS32(&test.ctx, 2), 0, "sceMcOpen should dispatch successfully");
 
-            const int32_t fd = syncMc(test.rdram, &cmd);
-            t.IsTrue(fd > 0, "sceMcOpen should produce a positive descriptor in sceMcSync");
-            t.Equals(cmd, 0x02, "sceMcSync should report OPEN as the last command");
+            const int32_t fd = lastMcResult(&cmd);
+            t.IsTrue(fd > 0, "sceMcOpen should produce a positive descriptor as its result");
+            t.Equals(cmd, 0x02, "the card should report OPEN as the last command");
 
             clearContext(test.ctx);
             setRegU32(test.ctx, 4, static_cast<uint32_t>(fd));
             setRegU32(test.ctx, 5, writeBufAddr);
             setRegU32(test.ctx, 6, static_cast<uint32_t>(payload.size()));
             ps2_stubs::sceMcWrite(test.rdram.data(), &test.ctx, nullptr);
-            t.Equals(syncMc(test.rdram, &cmd), static_cast<int32_t>(payload.size()),
-                     "sceMcWrite should report the full byte count via sceMcSync");
-            t.Equals(cmd, 0x06, "sceMcSync should report WRITE as the last command");
+            t.Equals(lastMcResult(&cmd), static_cast<int32_t>(payload.size()),
+                     "sceMcWrite should report the full byte count");
+            t.Equals(cmd, 0x06, "the card should report WRITE as the last command");
 
             clearContext(test.ctx);
             setRegU32(test.ctx, 4, static_cast<uint32_t>(fd));
             setRegU32(test.ctx, 5, 0u);
             setRegU32(test.ctx, 6, PS2_FIO_SEEK_SET);
             ps2_stubs::sceMcSeek(test.rdram.data(), &test.ctx, nullptr);
-            t.Equals(syncMc(test.rdram, &cmd), 0, "sceMcSeek should rewind to offset zero");
-            t.Equals(cmd, 0x04, "sceMcSync should report SEEK as the last command");
+            t.Equals(lastMcResult(&cmd), 0, "sceMcSeek should rewind to offset zero");
+            t.Equals(cmd, 0x04, "the card should report SEEK as the last command");
 
             std::memset(test.rdram.data() + readBufAddr, 0, payload.size());
             clearContext(test.ctx);
@@ -526,9 +521,9 @@ void register_ps2_runtime_io_tests()
             setRegU32(test.ctx, 5, readBufAddr);
             setRegU32(test.ctx, 6, static_cast<uint32_t>(payload.size()));
             ps2_stubs::sceMcRead(test.rdram.data(), &test.ctx, nullptr);
-            t.Equals(syncMc(test.rdram, &cmd), static_cast<int32_t>(payload.size()),
-                     "sceMcRead should report the full byte count via sceMcSync");
-            t.Equals(cmd, 0x05, "sceMcSync should report READ as the last command");
+            t.Equals(lastMcResult(&cmd), static_cast<int32_t>(payload.size()),
+                     "sceMcRead should report the full byte count");
+            t.Equals(cmd, 0x05, "the card should report READ as the last command");
 
             std::string readback(reinterpret_cast<const char *>(test.rdram.data() + readBufAddr), payload.size());
             t.Equals(readback, payload, "sceMcRead should fill the guest buffer with the written payload");
@@ -536,8 +531,8 @@ void register_ps2_runtime_io_tests()
             clearContext(test.ctx);
             setRegU32(test.ctx, 4, static_cast<uint32_t>(fd));
             ps2_stubs::sceMcClose(test.rdram.data(), &test.ctx, nullptr);
-            t.Equals(syncMc(test.rdram, &cmd), 0, "sceMcClose should finish successfully");
-            t.Equals(cmd, 0x03, "sceMcSync should report CLOSE as the last command");
+            t.Equals(lastMcResult(&cmd), 0, "sceMcClose should finish successfully");
+            t.Equals(cmd, 0x03, "the card should report CLOSE as the last command");
 
             const std::filesystem::path hostPath = test.paths.mcRoot / "SAVEDATA" / "test.bin";
             t.IsTrue(std::filesystem::exists(hostPath), "sceMcOpen/sceMcWrite should create the host file under mcRoot");
@@ -569,8 +564,8 @@ void register_ps2_runtime_io_tests()
             ps2_stubs::sceMcGetDir(test.rdram.data(), &test.ctx, nullptr);
 
             int32_t cmd = 0;
-            const int32_t entryCount = syncMc(test.rdram, &cmd);
-            t.Equals(cmd, 0x0D, "sceMcSync should report GETDIR as the last command");
+            const int32_t entryCount = lastMcResult(&cmd);
+            t.Equals(cmd, 0x0D, "the card should report GETDIR as the last command");
             t.Equals(entryCount, 3, "sceMcGetDir should return '.', '..', and the matching file");
 
             const auto *entries = reinterpret_cast<const SceMcTblGetDir *>(test.rdram.data() + GUEST_MC_TABLE_ADDR);
@@ -601,8 +596,8 @@ void register_ps2_runtime_io_tests()
             ps2_stubs::sceMcGetInfo(test.rdram.data(), &test.ctx, nullptr);
 
             int32_t cmd = 0;
-            t.Equals(syncMc(test.rdram, &cmd), 0, "formatted cards should report success through sceMcSync");
-            t.Equals(cmd, 0x01, "sceMcSync should report GETINFO as the last command");
+            t.Equals(lastMcResult(&cmd), 0, "formatted cards should report success");
+            t.Equals(cmd, 0x01, "the card should report GETINFO as the last command");
             t.Equals(readGuestS32(test.rdram.data(), typeAddr), 2, "sceMcGetInfo should report a PS2 memory card");
             t.Equals(readGuestS32(test.rdram.data(), formatAddr), 1, "sceMcGetInfo should report a formatted card");
 
@@ -610,7 +605,7 @@ void register_ps2_runtime_io_tests()
             setRegU32(test.ctx, 4, 0u);
             setRegU32(test.ctx, 5, 0u);
             ps2_stubs::sceMcUnformat(test.rdram.data(), &test.ctx, nullptr);
-            t.Equals(syncMc(test.rdram, &cmd), 0, "sceMcUnformat should complete successfully");
+            t.Equals(lastMcResult(&cmd), 0, "sceMcUnformat should complete successfully");
 
             clearContext(test.ctx);
             setRegU32(test.ctx, 4, 0u);
@@ -620,43 +615,8 @@ void register_ps2_runtime_io_tests()
             setRegU32(test.ctx, 8, formatAddr);
             ps2_stubs::sceMcGetInfo(test.rdram.data(), &test.ctx, nullptr);
 
-            t.Equals(syncMc(test.rdram, &cmd), -2, "unformatted cards should report sceMcResNoFormat through sceMcSync");
+            t.Equals(lastMcResult(&cmd), -2, "unformatted cards should report sceMcResNoFormat");
             t.Equals(readGuestS32(test.rdram.data(), formatAddr), 0, "sceMcGetInfo should report an unformatted card after sceMcUnformat");
-        });
-
-        tc.Run("sceMcEnd resets libmc state so sync reports no active command", [](TestCase &t)
-        {
-            TestContext test;
-
-            constexpr uint32_t dirAddr = GUEST_STRING_AREA_START + 0xB00;
-
-            clearContext(test.ctx);
-            ps2_stubs::sceMcInit(test.rdram.data(), &test.ctx, nullptr);
-            t.Equals(getRegS32(&test.ctx, 2), 0, "sceMcInit should succeed");
-
-            writeGuestString(test.rdram.data(), dirAddr, "/SAVEDATA");
-            clearContext(test.ctx);
-            setRegU32(test.ctx, 4, 0u);
-            setRegU32(test.ctx, 5, 0u);
-            setRegU32(test.ctx, 6, dirAddr);
-            ps2_stubs::sceMcMkdir(test.rdram.data(), &test.ctx, nullptr);
-            int32_t cmd = 0;
-            t.Equals(syncMc(test.rdram, &cmd), 0, "sceMcMkdir should complete before teardown");
-            t.Equals(cmd, 0x0B, "sceMcSync should report MKDIR before teardown");
-
-            clearContext(test.ctx);
-            ps2_stubs::sceMcEnd(test.rdram.data(), &test.ctx, nullptr);
-            t.Equals(getRegS32(&test.ctx, 2), 0, "sceMcEnd should succeed");
-
-            // libmc semantics: with no async command pending, sceMcSync returns -1
-            // and leaves the cmd/result out-parameters untouched.
-            R5900Context syncCtx{};
-            setRegU32(syncCtx, 4, 0u);
-            setRegU32(syncCtx, 5, GUEST_MC_SYNC_CMD_ADDR);
-            setRegU32(syncCtx, 6, GUEST_MC_SYNC_RESULT_ADDR);
-            ps2_stubs::sceMcSync(test.rdram.data(), &syncCtx, nullptr);
-            t.Equals(getRegS32(&syncCtx, 2), -1,
-                     "sceMcSync after sceMcEnd should report that no command is active");
         });
 
         tc.Run("sceIoctl cmd1 updates wait flag state", [](TestCase &t)
@@ -680,67 +640,31 @@ void register_ps2_runtime_io_tests()
             t.Equals(state, 0u, "sceIoctl cmd1 should clear wait state from busy to ready");
         });
 
-        tc.Run("sceCdSearchFile resolves movie filenames with zero-padded host leaf", [](TestCase &t)
+        tc.Run("sceCdSearchFile finds a module in the disc folder", [](TestCase &t)
         {
             TestContext test;
 
-            std::filesystem::create_directories(test.paths.cdRoot / "movie");
+            // The boot's look-ups (round RT1: the exact path under the disc folder, nothing guessed).
             {
-                std::ofstream out(test.paths.cdRoot / "movie" / "mv_016.pss", std::ios::binary);
-                const std::string payload = "pss";
+                std::ofstream out(test.paths.cdRoot / "MANAGER.XFF", std::ios::binary);
+                const std::string payload = "xff";
                 out.write(payload.data(), static_cast<std::streamsize>(payload.size()));
             }
 
             constexpr uint32_t fileAddr = GUEST_BUFFER_AREA_START + 0x1A00;
             constexpr uint32_t pathAddr = GUEST_STRING_AREA_START + 0xA00;
-            writeGuestString(test.rdram.data(), pathAddr, "\\MOVIE\\MV_16.PSS;1");
+            writeGuestString(test.rdram.data(), pathAddr, "cdrom0:\\MANAGER.XFF;1");
 
             clearContext(test.ctx);
             setRegU32(test.ctx, 4, fileAddr);
             setRegU32(test.ctx, 5, pathAddr);
             ps2_stubs::sceCdSearchFile(test.rdram.data(), &test.ctx, nullptr);
 
-            t.Equals(getRegS32(&test.ctx, 2), 1, "sceCdSearchFile should resolve the extracted movie file");
+            t.Equals(getRegS32(&test.ctx, 2), 1, "sceCdSearchFile should resolve the module's host file");
             t.Equals(readGuestU32(test.rdram.data(), fileAddr + 4), 3u,
                      "sceCdSearchFile should report the host file size");
             t.IsTrue(readGuestU32(test.rdram.data(), fileAddr + 0) >= 0x00100000u,
                      "sceCdSearchFile should assign a pseudo LSN for the resolved host file");
-        });
-
-        tc.Run("sceCdRead reads from explicit cdImage path", [](TestCase &t)
-        {
-            TestContext test;
-
-            constexpr uint32_t kSectorSize = 2048u;
-            constexpr uint32_t bufAddr = GUEST_BUFFER_AREA_START + 0x1C80;
-            const std::filesystem::path imagePath = test.paths.base / "disc.iso";
-            {
-                std::vector<uint8_t> sector(kSectorSize, 0);
-                const char payload[] = "cd-image";
-                std::memcpy(sector.data(), payload, sizeof(payload) - 1);
-
-                std::ofstream out(imagePath, std::ios::binary);
-                out.write(reinterpret_cast<const char *>(sector.data()),
-                          static_cast<std::streamsize>(sector.size()));
-            }
-
-            PS2Runtime::IoPaths ioPaths;
-            ioPaths.elfDirectory = test.paths.cdRoot;
-            ioPaths.hostRoot = test.paths.cdRoot;
-            ioPaths.cdRoot = test.paths.cdRoot;
-            ioPaths.mcRoot = test.paths.mcRoot;
-            ioPaths.cdImage = imagePath;
-            PS2Runtime::setIoPaths(ioPaths);
-
-            clearContext(test.ctx);
-            setRegU32(test.ctx, 4, 0u);
-            setRegU32(test.ctx, 5, 1u);
-            setRegU32(test.ctx, 6, bufAddr);
-            ps2_stubs::sceCdRead(test.rdram.data(), &test.ctx, nullptr);
-
-            t.Equals(getRegS32(&test.ctx, 2), 1, "sceCdRead should succeed when cdImage is configured");
-            t.Equals(std::memcmp(test.rdram.data() + bufAddr, "cd-image", 8), 0,
-                     "sceCdRead should copy sector data from the configured image");
         });
     });
 }
