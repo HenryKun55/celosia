@@ -3114,7 +3114,7 @@ namespace native_renderer
         h = tapHash(h, &id, 8);
         h = tapHash(h, &s.texture, 8);
         const uint32_t ints[] = {s.clamp, static_cast<uint32_t>(s.blend), s.order, s.background, s.noVertexFog, s.fogged, s.writeDepth, s.noDepthWrite, s.overlay, s.screen,
-                                 s.screenDepthTest, s.shadowVolume, s.reflectionSource, s.reflectionSample, s.refractionSample, s.fresnel, s.screenCopy,
+                                 s.screenDepthTest, s.shadowVolume, s.reflectionSource, s.reflectionSample, s.refractionSample, s.fresnel + 2u * s.rim, s.screenCopy,
                                  s.previousFrame, s.skinPaletteCount, s.skinPalette != 0u, s.lit, s.mirrorBlur};
         h = tapHash(h, ints, sizeof(ints));
         const float floats[] = {s.opacity, s.uvOffset[0], s.uvOffset[1], s.lodK, s.lodScale, s.maxLod, s.shadow, s.reflectionTint[0], s.reflectionTint[1],
@@ -3163,7 +3163,7 @@ namespace native_renderer
         h = dh::mix(h, &id, 8);
         h = dh::mix(h, &s.texture, 8);
         const uint32_t ints[] = {s.clamp, static_cast<uint32_t>(s.blend), s.order, s.background, s.backgroundFge, s.noVertexFog, s.fogged, s.writeDepth, s.noDepthWrite, s.overlay, s.screen,
-                                 s.screenDepthTest, s.shadowVolume, s.reflectionSource, s.reflectionSample, s.refractionSample, s.fresnel, s.screenCopy, s.particle, s.particleFine,
+                                 s.screenDepthTest, s.shadowVolume, s.reflectionSource, s.reflectionSample, s.refractionSample, s.fresnel + 2u * s.rim, s.screenCopy, s.particle, s.particleFine,
                                  s.previousFrame, s.skinPaletteCount, s.skinPalette != 0u, s.lit, s.mirrorBlur, s.alphaTest, s.debugColour};
         h = dh::mix(h, ints, sizeof(ints));
         const float floats[] = {s.opacity, s.uvOffset[0], s.uvOffset[1], s.lodK, s.lodScale, s.maxLod, s.shadow, s.reflectionTint[0], s.reflectionTint[1],
