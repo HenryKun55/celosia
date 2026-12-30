@@ -3178,6 +3178,15 @@ void GSCpuBackend::DrawTriangle(const GSPrimitiveBatch &batch)
                 const uint8_t shadeA = a;
                 const TextureCombineResult color = combineTexture(tex, shadeR, shadeG, shadeB, shadeA, tr, tg, tb, ta);
 
+#if defined(__APPLE__)
+                // PS2X_PROBE_PX: the texel and the vertex colour of the [px] line that follows.
+                static const char *probeList = std::getenv("PS2X_PROBE_PX");
+                if (probeList && ps2_stats::pixelProbe.load(std::memory_order_relaxed))
+                    for (int px, py, n, at = 0; std::sscanf(probeList + at, "%d,%d%n", &px, &py, &n) == 2; at += n + (probeList[at + n] == ';'))
+                        if (px == x && py == y)
+                            std::fprintf(stderr, "[tx] (%d,%d) texel %u,%u,%u,%u shade %u,%u,%u,%u tfx %u tcc %u uv %g,%g q %g clut %u/%u tw %u th %u\n", x, y, tr, tg, tb, ta, shadeR, shadeG, shadeB, shadeA,
+                                         (unsigned)tex.tfx, (unsigned)tex.tcc, iq ? is / iq : 0.0f, iq ? it / iq : 0.0f, iq, (unsigned)tex.cbp, (unsigned)tex.csa, (unsigned)tex.tw, (unsigned)tex.th);
+#endif
                 r = color.r;
                 g = color.g;
                 b = color.b;

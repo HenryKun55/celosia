@@ -98,6 +98,7 @@ extern "C" void r2diag_trace(unsigned prog, unsigned tex, int blend, int dt, int
 #include <memory>
 #include <mutex>
 #include <new>
+#include <set>
 #include <string>
 #include <thread>
 #include <deque>
@@ -728,7 +729,39 @@ namespace
         bool on() { return false; }
         uint32_t scenesEvery() { return 0u; }
         int split() { return 0; }
-        inline void drew() {}
+        // PS2X_PROBE_PX (round VX1, debugging, the Mac): the pixels of a pictured tick as each draw finds them, a line where one
+        // changed: what the draw before (its note) left there. The game's 512 x 448 coordinates.
+        char g_note[200] = "";
+        void drew()
+        {
+            static const char *list = std::getenv("PS2X_PROBE_PX");
+            static int shown = 0, frames = 0;
+            const int tick = list ? ps2_stats::pixelProbe.load(std::memory_order_relaxed) : 0;
+            if (tick && tick != shown)
+                shown = tick, frames = 2500;
+            if (!list || frames <= 0)
+                return;
+            --frames;
+            GLint view[4] = {}, fbo = 0;
+            glGetIntegerv(GL_VIEWPORT, view);
+            glGetIntegerv(GL_FRAMEBUFFER_BINDING, &fbo);
+            static std::map<std::pair<GLint, int>, uint32_t> last;
+            static std::string before;
+            int x, y, n, k = 0;
+            for (const char *e = list; std::sscanf(e, "%d,%d%n", &x, &y, &n) == 2; e += n + (e[n] == ';'), ++k)
+            {
+                uint8_t c[4] = {};
+                glReadPixels((2 * x + 1) * view[2] / 1024, view[3] - 1 - (2 * y + 1) * view[3] / 896, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, c);
+                uint32_t v;
+                std::memcpy(&v, c, 4);
+                if (auto [it, fresh] = last.try_emplace({fbo, k}, v); fresh || it->second != v)
+                {
+                    it->second = v;
+                    std::fprintf(stderr, "[glpx] %d (%d,%d) fbo %d %dx%d now %u,%u,%u,%u after %s\n", shown, x, y, fbo, view[2], view[3], c[0], c[1], c[2], c[3], before.c_str());
+                }
+            }
+            before = g_note;
+        }
         void noteKeep(uint32_t, int) {}
         void bind(uint32_t, uint32_t, uint32_t, const char * = nullptr) {}
         void label(const char *, int = 0, int = 0) {}
@@ -791,6 +824,12 @@ namespace
     bool ptclFloor()
     {
         static const bool on = !(std::getenv("SOTC_PTCL_FLOOR") && std::atoi(std::getenv("SOTC_PTCL_FLOOR")) == 0);
+        return on;
+    }
+    // Round VX1: layer 1's vertex colours as the GS runs them between the corners (Renderer::kSkySlot). SOTC_SKY_LINEAR=0: off.
+    bool skyLinear()
+    {
+        static const bool on = !(std::getenv("SOTC_SKY_LINEAR") && std::atoi(std::getenv("SOTC_SKY_LINEAR")) == 0);
         return on;
     }
     [[maybe_unused]] const char *ptclFloorDefine() { return ptclFloor() ? "#define PFLOOR 0.00196\n" : "#define PFLOOR 0.0\n"; }
@@ -2645,7 +2684,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 return slot == 41 ? kGp2Instr[0] : kGp2Instr[1];
             if (slot >= 43 && slot < 67) // round GX1 (the AT programs; Vita3K's shader log of the build: see docs/decomp_gx1.md)
                 return kGx1AtInstr[(slot - 43) / 8][((slot - 43) >> 1) & 1][(slot - 43) & 1];
-            if (slot >= kWaterSlot && slot < kMainSlots) // round HY1 (docs/hy1.md)
+            if (slot >= kSkySlot)
+                return 30; // round VX1 (not counted)
+            if (slot >= kWaterSlot && slot < kSkySlot) // round HY1 (docs/hy1.md)
             {
                 static const int hy[17] = {13, 20, 13, 21, 39, 47, 10, 21, 21, 29, 30, 28, 29, 29, 30, 28, 29};
                 return hy[slot - kWaterSlot];
@@ -2661,7 +2702,9 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                                             "soft", "softSk", "ns", "nsSk", "nsPlain", "nsPlainSk",
                                             "untex", "untexCut", "untexBG", "untexBGCut", "untexSk", "untexSkCut", "untexSkBG", "untexSkBGCut",
                                             "untexSoft", "untexSoftSk", "nsUntex", "nsUntexSk", "plainSoft", "plainSoftSk", "ptcl", "ptclFog", "ptclHalf", "ptclHalfFog"};
-            if (slot >= kWaterSlot && slot < kMainSlots) // round HY1
+            if (slot >= kSkySlot)
+                return "sky";
+            if (slot >= kWaterSlot && slot < kSkySlot) // round HY1
             {
                 static const char *hy[17] = {"waterCopy", "waterCopyFog", "mirror", "mirrorFog", "mirrorRip", "mirrorRipFog", "scrCopy", "nsT", "nsTSk",
                                              "atLodTCut", "atLodTCutHi", "atLodTSoft", "atLodTSoftHi", "atLodTSkCut", "atLodTSkCutHi", "atLodTSkSoft", "atLodTSkSoftHi"};
@@ -3238,7 +3281,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         // Round HY1 (Tuning hy1, bit 1): 80-89 the LOD programs for a draw known to be textured with levels
         // (kWorldFragment's LODT): 80 + skinned those of kNoScreenSlot, 82 + 4 x skinned + 2 x SOFT + ATHI kAtSlot's kind 0.
         static constexpr int kLodtSlot = 80;
-        static constexpr int kMainSlots = 90;
+        // Round VX1: 90-93 layer 1's (the sky, the far scenery), their vertex colours straight lines on the screen as the
+        // GS draws them (skyLinear), at 90 + 2 x NOLOD + CUT.
+        static constexpr int kSkySlot = 90;
+        static constexpr int kMainSlots = 94;
         static constexpr int kParticleHalfSlot = 41;
         static constexpr int kParticleSlot = 39;
         static constexpr int kPlainSoftSlot = 37;
@@ -4000,6 +4046,31 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     std::cerr << "[native:gl] no vertex program without the screen varying (round 92): the main one drawn" << std::endl;
             }
 #endif
+            // Round VX1: the GS's Gouraud is a straight line on the screen, a GPU's follows the depth. The sky's clouds, triangles
+            // from w 4300 to 11000 with their alpha at the corners, came out at half their strength (16 for 32): the opening's
+            // sky a few levels too light, not green enough. The colour goes as colour x w and is divided by the w between.
+            if (skyLinear())
+            {
+                std::string vertex = kMainVertex;
+                const size_t at = vertex.rfind("    vScreen = ");
+                const GLuint skyVertex = at == std::string::npos ? 0 : compile(GL_VERTEX_SHADER, vertex.insert(at, "    vColor *= c.w;\n").c_str());
+                for (int slot = 0; skyVertex && slot < 4; ++slot)
+                {
+                    std::string fragment = worldFragment(false, (slot & 1) != 0, (slot & 2) != 0);
+                    const std::string line = "    float depth = vUV.z;\n";
+                    const size_t from = fragment.find(line);
+                    if (from == std::string::npos)
+                        break;
+                    for (size_t c = fragment.find("vColor", from); c != std::string::npos; c = fragment.find("vColor", c))
+                        fragment[c] = 's';
+#if defined(PS2X_NATIVE_VITA)
+                    fragment.insert(from + line.size(), "    float4 sColor = vColor / vUV.z;\n");
+#else
+                    fragment.insert(from + line.size(), "    vec4 sColor = vColor / vUV.z;\n");
+#endif
+                    mains[kSkySlot + slot].program = program(skyVertex, fragment.c_str(), {"aPos", "aNormal", "aColor", "aUV"});
+                }
+            }
             mains[kVolumeSlot].program = program(mainVertex, kVolumeFragment, {"aPos", "aNormal", "aColor", "aUV"});
             if (!mains[kVolumeSlot].program)
                 std::cerr << "[native:gl] no shadow volume program: the volumes drawn with the main one" << std::endl;
@@ -4126,7 +4197,7 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 glUseProgram(p);
                 const int atSlot = which - 41 + kUntexSlot - kAtSlot; // (round X1: GX1's, at 4 x skinned)
                 const int lodtSlot = which - 41 + kUntexSlot - kLodtSlot; // (round HY1)
-                const bool skinned = lodtSlot == 1 || lodtSlot >= 6 || (atSlot >= 0 && atSlot < kGuardSlot - kAtSlot && (atSlot & 4)) || which == 1 || (which >= 18 && which < 22) || (which >= 31 && which < 35) || which == 36 || which == 38 || which == 40 || (which >= 45 && which < 49) || which == 50 || which == 52 || which == 54, quadMode = (which >= 2 && which < 14) || (which >= 23 && which < 27);
+                const bool skinned = lodtSlot == 1 || (lodtSlot >= 6 && lodtSlot < kSkySlot - kLodtSlot) || (atSlot >= 0 && atSlot < kGuardSlot - kAtSlot && (atSlot & 4)) || which == 1 || (which >= 18 && which < 22) || (which >= 31 && which < 35) || which == 36 || which == 38 || which == 40 || (which >= 45 && which < 49) || which == 50 || which == 52 || which == 54, quadMode = (which >= 2 && which < 14) || (which >= 23 && which < 27);
                 const GLsizei stride = skinned ? sizeof(native_renderer::SkinVertex) : sizeof(native_renderer::Vertex);
                 for (GLuint i = 0; i < 6; ++i)
                 {
@@ -4831,6 +4902,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
         {
             gpu86::label("q%d", mode);
             bindTarget(target);
+#if !defined(PS2X_NATIVE_VITA)
+            std::snprintf(gpu86::g_note, sizeof gpu86::g_note, "quad %d blend %d a %g,%g,%g,%g b %g,%g,%g,%g", mode, static_cast<int>(blend), a ? a[0] : 0.0f, a ? a[1] : 0.0f, a ? a[2] : 0.0f, a ? a[3] : 0.0f,
+                          b ? b[0] : 0.0f, b ? b[1] : 0.0f, b ? b[2] : 0.0f, b ? b[3] : 0.0f);
+#endif
             gpu86::drew(); // (round GX1)
             useQuad(mode);
             glDisable(GL_DEPTH_TEST);
@@ -7304,7 +7379,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                 // then pale over Wander and the altar. SOTC_GLOW_CLEAR=0: the clear alone.
                 static const bool quadClear = !(std::getenv("SOTC_GLOW_CLEAR") && std::atoi(std::getenv("SOTC_GLOW_CLEAR")) == 0);
                 if (quadClear)
+                {
+                    glDisable(GL_STENCIL_TEST); // the shadows' may still be on
                     quad(target, 5, QuadBlend::None); // (0, 0, 0, uA.x = 0)
+                }
 #endif
             }
             if (!load)
@@ -8219,6 +8297,10 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
 #else
                 const bool gx2GuardFirst = false;
 #endif
+                // Round VX1: layer 1's world draws: their colours as the GS runs them (kSkySlot).
+                if (gx1Lean && d.state.background && !d.state.screen && !skinned && !mesh.dynamic && textured == 1 && !(fogA[3] > 0.5f))
+                    if (const GLuint p = mains[kSkySlot + (!tex->mipped || lod0Draw ? 2 : 0) + (leanNoCut ? 0 : 1)].program)
+                        program = p;
                 auto sendPalette = [&]
                 {
                     if (!skinned)
@@ -8552,6 +8634,30 @@ float4 main(float4 vUV : TEXCOORD0, uniform sampler2D uSrc, uniform sampler2D uS
                     }
                 }
                 const float misc[4] = {d.state.rim ? -1.0f - d.state.rim : d.state.fresnel ? -1.0f : (d.state.lit ? 1.0f : 0.0f), d.state.opacity * planned.opacity, d.state.uvOffset[0], d.state.uvOffset[1]};
+#if !defined(PS2X_NATIVE_VITA)
+                std::snprintf(gpu86::g_note, sizeof gpu86::g_note, "draw order %u mesh %llx tex %llx blend %d test %x opacity %g skin %d screen %d overlay %d noFog %d", d.state.order,
+                              static_cast<unsigned long long>(d.mesh), static_cast<unsigned long long>(d.state.texture), static_cast<int>(d.state.blend), d.state.alphaTest, d.state.opacity,
+                              d.state.skinPalette ? 1 : 0, d.state.screen ? 1 : 0, d.state.overlay ? 1 : 0, d.state.noVertexFog ? 1 : 0);
+                // PS2X_PROBE_TEX=<folder>: the textures of a pictured tick's layers 1, as tex_<id>.pam.
+                static const char *texDir = std::getenv("PS2X_PROBE_TEX");
+                static std::set<uint64_t> dumpedTex;
+                if (texDir && d.state.order == 1u && d.state.texture && ps2_stats::pixelProbe.load(std::memory_order_relaxed) && dumpedTex.insert(d.state.texture).second)
+                {
+                    GLint was = 0, w = 0, h = 0, unit = 0;
+                    glGetIntegerv(GL_ACTIVE_TEXTURE, &unit), glActiveTexture(GL_TEXTURE0), glGetIntegerv(GL_TEXTURE_BINDING_2D, &was);
+                    if (tex)
+                    {
+                        glBindTexture(GL_TEXTURE_2D, tex->name);
+                        glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w), glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &h);
+                        std::vector<uint8_t> px(static_cast<size_t>(w) * h * 4u);
+                        glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+                        if (FILE *f = std::fopen((std::string(texDir) + "/tex_" + std::to_string(d.state.texture & 0xFFFFFFu) + ".pam").c_str(), "wb"))
+                            std::fprintf(f, "P7\nWIDTH %d\nHEIGHT %d\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n", w, h), std::fwrite(px.data(), 1, px.size(), f), std::fclose(f);
+                        glBindTexture(GL_TEXTURE_2D, was);
+                    }
+                    glActiveTexture(unit);
+                }
+#endif
                 const float fogB[4] = {static_cast<float>(w), fog.behind, vertexFog ? 1.0f : 0.0f, fog.base};
                 // The mirror's ripple (t, H) where a reflection reads no mip level.
                 const float fogC[4] = {fog.scale, d.state.reflectionSample ? d.state.mirrorRipple[0] : d.state.lodK,

@@ -14161,6 +14161,12 @@ namespace sotc_native
                         const double at = b[0] * w[0] + b[1] * w[1] + b[2] * w[2];
                         if (b[0] < 0 || b[1] < 0 || b[2] < 0 || at < 0.1)
                             continue;
+                        {
+                            const auto mixed = [&](auto f) { return b[0] * f(in[i]) + b[1] * f(in[i + 1]) + b[2] * f(in[i + 2]); };
+                            std::fprintf(stderr, "[trv] uv %g,%g colour %g,%g,%g,%g offset %g,%g tex %llx clamp %u\n", mixed([](auto &v) { return v.u; }), mixed([](auto &v) { return v.v; }),
+                                         mixed([](auto &v) { return double(v.r); }), mixed([](auto &v) { return double(v.g); }), mixed([](auto &v) { return double(v.b); }), mixed([](auto &v) { return double(v.a); }),
+                                         state.uvOffset[0], state.uvOffset[1], (unsigned long long)state.texture, state.clamp);
+                        }
                         std::fprintf(stderr, "[tri] %d (%d,%d) header %x surface %u layer %u test %x alphaTest %g noDepth %d writeDepth %d blend %d tbp %llu fog %g + %g / w at w %g: %g,%g,%g %g,%g,%g %g,%g,%g\n", tick, px, py, header, surface, layer, (unsigned)surfaceTest(header, s), static_cast<double>(state.alphaTest), (int)state.noDepthWrite, (int)state.writeDepth, (int)state.blend,
                                      (unsigned long long)(surfaceTexture(header, surface, 0x34u) & 0x3FFFu), g_fog.base, g_fog.scale, at, x[0], y[0], w[0], x[1], y[1], w[1], x[2], y[2], w[2]);
                     }
