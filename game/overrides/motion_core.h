@@ -38,6 +38,7 @@
 #include "ps2_runtime_macros.h"
 #include "curve_core.h"
 #include "chara_types.h"
+#include "pn1_motion.h" // (round PN1: the probe SOTC_PN1_MOTION, off)
 #ifndef MOTION_HOST_TEST
 #include "sotc_decomp.h"
 #endif
@@ -334,7 +335,9 @@ namespace motion_core
             const uint32_t elem = element(m, w, 0x010B3F40u, 0x010B3F44u);
             m.arg(a2, w.table);
             m.arg(t0, w.word);
-            keys<false>(m, out, headerOf(m, elem, 0x010B3F88u, frame), frm, cnt, frame);
+            const uint32_t hdr = headerOf(m, elem, 0x010B3F88u, frame);
+            PN1_MOTION(m, hdr, cnt, static_cast<float>(static_cast<int32_t>(frm)), false);
+            keys<false>(m, out, hdr, frm, cnt, frame);
         }
         m.ret(sp0, ra0);
     }
@@ -349,6 +352,7 @@ namespace motion_core
         const Guest m = guest(rdram, ctx, runtime);
         const uint32_t sp0 = m.reg(sp);
         const uint64_t ra0 = m.reg64(ra);
+        PN1_MOTION(m, m.reg(a1), m.reg64(a3), static_cast<float>(static_cast<int32_t>(m.reg(a2))), false);
         motionKeysAt(m, m.reg(a0), m.reg(a1), m.reg64(a2), m.reg64(a3), sp0);
         m.ret(sp0, ra0);
     }
@@ -384,6 +388,7 @@ namespace motion_core
         const float f12 = m.freg(12);
         const int32_t k = FPU_CVT_W_S(f12);
         const float frac = FPU_SUB_S(f12, FPU_CVT_S_W(k));
+        PN1_MOTION(m, hdr, n, f12, frac != 0.0f);
         // two arrays of n qwords below the frame (0x90): A (frame k), B (frame k + 1); manager_sub_010B81F8's sp is B. (A
         // count whose low word is negative wraps them over the frame: the MIPS's callee then saves its registers onto the
         // MIPS's own saves, which it returns with. Outside the contract: no caller passes a negative count.)

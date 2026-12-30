@@ -37,6 +37,7 @@
 // Round A3 (ps2_vita_runtime.cpp): the CPU at 500 MHz through the K2 module.
 extern "C" int ps2x_cpu500_set(int on);
 extern "C" int ps2x_cpu500_state();
+extern "C" void ps2x_clock_log();
 #else
 // Not a Vita: nothing to change; the item shows "refused".
 static int ps2x_cpu500_set(int) { return 0; }
@@ -967,6 +968,9 @@ void load()
     }
     if (g_settings.cpu500)
         ps2x_cpu500_set(1);
+#if defined(__vita__)
+    ps2x_clock_log(); // (round PN1: the clock measured and logged once, vita_clock_log.cpp)
+#endif
 }
 
 static void loadFile()

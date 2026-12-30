@@ -348,6 +348,7 @@ add_library(ps2_runtime STATIC
     src/lib/ps2_memory.cpp
     src/lib/ps2_pad.cpp
     src/lib/host_menu.cpp
+    src/lib/vita_clock_log.cpp
     src/lib/game_text.cpp
     src/lib/options_pages.cpp
     src/lib/play_state.cpp
