@@ -1,10 +1,4 @@
-# Release body: 0.6.4 (published 2026-12-30)
-
-The record is docs/release_0.6.4.md. Nothing is published from here.
-
----
-
-## Shadow of the Colossus for PS Vita 0.6.4 (test build)
+## Shadow of the Colossus for PS Vita 0.7.0 (test build)
 
 **New to Celosia? Read the [install guide](https://github.com/HenryKun55/celosia#playing-on-a-ps-vita-install-guide)**:
 HENkaku / Enso, installing `celosia.vpk` with VitaShell, and where your own USA disc's files go (`ux0:data/celosia/disc/`).
@@ -17,10 +11,17 @@ HENkaku / Enso, installing `celosia.vpk` with VitaShell, and where your own USA 
    `ux0:data/celosia_update/` and install the `celosia.vpk` that is already there. Nothing is lost.
 
 Saves, options and game files are kept. The first start takes a few seconds more: it prepares the new effects.
-**Languages:** a pack downloaded for 0.6.0 to 0.6.3 still works. Coming from an older version, the game asks once to download your
+**Languages:** a pack downloaded for 0.6.0 to 0.6.4 still works. Coming from an older version, the game asks once to download your
 language again; if you say no, its texts are in English and Options > Game > Language still offers it.
 
 ### What's new
+
+- **Fixed: the game could freeze in the fight against the tenth colossus**, when it hit a wall and fell to the ground (#26, #28). The
+  screen stopped for good and only closing the game helped. We made it happen in an emulator, found the endless loop and rewrote that
+  part; there it now falls, gets up and hunts again. A player's `hang.txt` from a real Vita stops in that same part. We have not played the whole fight on a real Vita yet, so tell us how it goes.
+- The rest is 0.6.4 as it was: this version is not faster. Speed is what we are working on for the next ones.
+
+### From 0.6.4, if you skipped it
 
 This is mostly a **picture** release. We recorded the opening of New Game beside the original's own drawing, moment by moment, and fixed
 what was different.
@@ -92,3 +93,4 @@ Packs from 0.6.0 to 0.6.4 work in all five; older ones do not.
 (and `flight.txt` / `crash.txt` / `nb_stop.txt` if present) from `ux0:data/celosia/`, copied before starting the game again.
 
 No game data is included: you need your own copy of the game (USA, SCUS-97472).
+
