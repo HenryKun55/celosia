@@ -1,6 +1,6 @@
 #pragma once
 
-#if !defined(__vita__) // (round RT2: no IOP host or RPC types on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: no IOP host or RPC types on native-only builds)
 #include "ps2x/iop/iop_host.h"
 #include "ps2x/iop/iop_types.h"
 #endif
@@ -15,8 +15,8 @@
 
 namespace ps2x::iop::detail
 {
-#if defined(__vita__)
-    // Round RT2: on the Vita the driver reads the game's sound blocks (native/sound_staging.h), no IOP memory.
+#if defined(PS2X_NATIVE_ONLY)
+    // Round RT2: native-only builds read the game's sound blocks (native/sound_staging.h), no IOP memory.
     class SoundStaging;
     using Sg2Memory = SoundStaging;
 #else
@@ -35,20 +35,20 @@ namespace ps2x::iop::detail
     public:
         static constexpr uint32_t Sid = 0x11223344u;
 
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
         explicit Sg2Driver(Sg2Memory &memory);
 #else
         Sg2Driver(IopHost &host, IopMemory &memory);
 #endif
 
-#if !defined(__vita__) // (round RT2: on the Vita the driver is always the native one; no switch)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: on native-only builds the driver is always the native one; no switch)
         [[nodiscard]] static bool enabled();
 #endif
         // True for the driver's IRX image (its .iopmod name).
         [[nodiscard]] static bool isDriverImage(std::span<const uint8_t> image);
 
         void reset();
-#if !defined(__vita__) // (round RT2: the Vita's game calls serve directly, no RPC)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: native-only game calls serve directly, no RPC)
         [[nodiscard]] RpcResult handleRpc(const RpcRequest &request);
 #endif
         // Round N2 (n2snd): the status request without SIF / RPC: the commands (4 words each) from the EE side's
@@ -136,7 +136,7 @@ namespace ps2x::iop::detail
         void setCoreVolume(uint32_t core, uint32_t index, uint16_t value);
         void iopToSpu(uint32_t iopAddress, uint32_t spuAddress, uint32_t bytes);
 
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
         IopHost &m_host;
 #endif
         Sg2Memory &m_memory;

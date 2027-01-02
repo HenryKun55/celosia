@@ -154,6 +154,10 @@ void restartNow(int argc, char **argv)
     for (int i = 0; res >= 0 && i < 50; ++i)
         sceKernelDelayThread(100 * 1000);
     std::fprintf(stderr, "[m3] restart: sceAppMgrLoadExec = 0x%08X\n", static_cast<unsigned>(res));
+#elif defined(PLATFORM_IOS)
+    (void)argc;
+    (void)argv;
+    std::fprintf(stderr, "[m3] restart: iOS does not allow execv(); reopen the app to apply restart-only options\n");
 #else
     (void)argc;
     char path[4096] = {};

@@ -2685,7 +2685,7 @@ void EeScheduler::processEvent(const EeEvent &event)
         // (its GS interrupt queued) before the VBlank's own work: the GS
         // finished it long before on the PS2, and the GP thread this VBlank
         // wakes polls for it.
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
         m_runtime.memory().displayJoin(PS2Memory::kJoinVblank); // round RT2
 #else
         m_runtime.memory().vif1AsyncJoin(PS2Memory::kJoinVblank);
@@ -2693,10 +2693,10 @@ void EeScheduler::processEvent(const EeEvent &event)
         ++m_vsyncTick;
         m_runtime.memory().gs().vsyncTick.store(m_vsyncTick, std::memory_order_release);
         ps2_stats::vblanks.store(m_vsyncTick, std::memory_order_relaxed);
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
         // The frame the game shows now: queue its capture after every GS
         // packet the VU1 thread still holds for it, without waiting for them.
-        // (Round HX1: the Vita has no GS picture to capture.)
+        // (Round HX1: native-only builds have no GS picture to capture.)
         m_runtime.memory().runInVu1Order([gs = &m_runtime.gs()]
                                          { gs->runInGifOrder([gs]
                                                              { gs->queuePresentation(); }); });

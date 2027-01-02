@@ -884,6 +884,8 @@ namespace native_renderer
     constexpr float kMinRenderScale = 0.5f;
 #if defined(__vita__)
     constexpr float kMaxRenderScale = 2.0f;
+#elif defined(PLATFORM_IOS)
+    constexpr float kMaxRenderScale = 3.0f;
 #else
     constexpr float kMaxRenderScale = 4.0f;
 #endif

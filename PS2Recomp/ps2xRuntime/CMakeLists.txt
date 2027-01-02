@@ -64,6 +64,11 @@ if(ANDROID)
     set(PS2X_IS_ANDROID ON)
 endif()
 
+option(PS2X_IS_IOS "Build native iOS ARM64 (Apple Metal, no JIT) target" OFF)
+if(IOS OR CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set(PS2X_IS_IOS ON)
+endif()
+
 option(PS2X_VITA_CREATE_PACKAGE "Create Vita eboot/vpk targets" ON)
 set(PS2X_VITA_APP_NAME "PS2 Retro X" CACHE STRING "Display name for the Vita bubble")
 set(PS2X_VITA_TITLEID "RANJ00001" CACHE STRING "9-character Vita title id")
@@ -93,6 +98,9 @@ if(PS2X_IS_VITA)
     endif()
 
     include("${PS2X_VITASDK}/share/vita.cmake" REQUIRED)
+elseif(PS2X_IS_IOS)
+    # Native iOS ARM64: uses platform/ios/ (pure Apple Metal, AudioToolbox, GameController, UIKit).
+    # Desktop raylib, ImGui, OpenGL, and FFmpeg are omitted.
 else()
     include(FetchContent)
     set(FETCHCONTENT_QUIET FALSE)
@@ -202,6 +210,39 @@ if(PS2X_IS_VITA)
         m c)
     target_compile_definitions(ps2_host_backend INTERFACE PLATFORM_VITA PS2X_VITA_SDL2_SHIM=1)
     target_link_libraries(ps2_host_backend INTERFACE ps2x_vita_raylib)
+elseif(PS2X_IS_IOS)
+    add_library(ps2x_ios_raylib STATIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/raylib/raylib_ios.mm"
+        "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/ios_main.mm"
+    )
+    set_source_files_properties(
+        "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/raylib/raylib_ios.mm"
+        "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/ios_main.mm"
+        PROPERTIES
+            COMPILE_OPTIONS "-fobjc-arc"
+            SKIP_PRECOMPILE_HEADERS ON
+            SKIP_UNITY_BUILD_INCLUSION ON
+    )
+    target_include_directories(ps2x_ios_raylib PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/raylib"
+        "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios"
+        "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    )
+    target_link_libraries(ps2x_ios_raylib PUBLIC
+        "-framework Metal"
+        "-framework QuartzCore"
+        "-framework UIKit"
+        "-framework Foundation"
+        "-framework AudioToolbox"
+        "-framework AVFoundation"
+        "-framework GameController"
+        "-framework CoreMotion"
+        "-framework CoreGraphics"
+        "-framework ImageIO"
+        "-framework UniformTypeIdentifiers"
+    )
+    target_compile_definitions(ps2_host_backend INTERFACE PLATFORM_IOS=1 PS2X_IOS_METAL_SHIM=1)
+    target_link_libraries(ps2_host_backend INTERFACE ps2x_ios_raylib)
 else()
     target_link_libraries(ps2_host_backend INTERFACE raylib)
 
@@ -210,7 +251,7 @@ else()
     endif()
 endif()
 
-if(PS2X_IS_ANDROID)
+if(PS2X_IS_ANDROID OR PS2X_IS_IOS)
     set(PS2X_ENABLE_FFMPEG_DEFAULT OFF)
 else()
     set(PS2X_ENABLE_FFMPEG_DEFAULT ON)
@@ -356,19 +397,26 @@ add_library(ps2_runtime STATIC
     src/lib/ps2_vfs.cpp
     src/lib/ps2_runtime.cpp
 )
-# Round RT2: the GS register file and packet processing, the GIF arbiter and the VIF1 walker: the Mac only. The Vita's display
-# list kick is PS2Memory::displayKick (no DMA / VIF / GIF model), and nothing there draws from GS packets.
-if(NOT PS2X_IS_VITA)
+# Round HX1 / RT2: native-only platforms (PS Vita, iOS) skip the emulated GS, GIF arbiter,
+# VIF1 walker, VU0/VU1 interpreter/microcode, and emulated IOP — keeping only native rendering and sound.
+set(PS2X_NATIVE_ONLY OFF)
+if(PS2X_IS_VITA OR PS2X_IS_IOS)
+    set(PS2X_NATIVE_ONLY ON)
+    target_compile_definitions(ps2_runtime PUBLIC PS2X_NATIVE_ONLY=1)
+endif()
+
+if(NOT PS2X_NATIVE_ONLY)
     target_sources(ps2_runtime PRIVATE src/lib/gs/ps2_gif_arbiter.cpp src/lib/gs/gs_frontend.cpp src/lib/ps2_vif1_interpreter.cpp)
     target_sources(ps2_runtime PRIVATE src/lib/ps2_iop_host.cpp) # (round RT2: the IOP library's host, the Mac only)
 endif()
 
-# The GS rasterizers (CPU, OpenGL, the raster thread in front of them): the Mac only. Round HX1: the Vita draws with the
-# native renderer alone and has no GS picture.
-if(NOT PS2X_IS_VITA)
-    # (Round RT1: the GS local memory's swizzle code too: never linked into the Vita build.)
-    target_sources(ps2_runtime PRIVATE src/lib/gs/gs_cpu_backend.cpp src/lib/gs/gs_async_backend.cpp src/lib/gs/gs_hw_backend.cpp src/lib/gs/ps2_gs_memory.cpp)
-    # Round HX1: the VU0 / VU1 interpreter and its recompiled microcode: the Mac only (nothing runs on a VU on the Vita).
+# The GS rasterizers (CPU, OpenGL, the raster thread in front of them): the Mac only. Round HX1: native-only builds draw with the
+# native renderer alone and have no GS picture.
+if(NOT PS2X_NATIVE_ONLY)
+    # (Round RT1: the GS local memory's swizzle code too: never linked into native-only builds.)
+    target_sources(ps2_runtime PRIVATE src/lib/gs/gs_cpu_backend.cpp src/lib/gs/gs_async_backend.cpp src/lib/gs/ps2_gs_memory.cpp)
+    target_sources(ps2_runtime PRIVATE src/lib/gs/gs_hw_backend.cpp)
+    # Round HX1: the VU0 / VU1 interpreter and its recompiled microcode: the Mac only.
     target_sources(ps2_runtime PRIVATE src/lib/vu/ps2_vu1_core.cpp src/lib/vu/ps2_vu1_upper.cpp src/lib/vu/ps2_vu1_lower.cpp src/lib/vu/ps2_vu1_rec.cpp)
 endif()
 
@@ -393,21 +441,30 @@ if(PS2X_PORT_DEV_NOW AND NOT PS2X_VITA_RELEASE)
 endif()
 set_source_files_properties(src/lib/port_version.cpp PROPERTIES COMPILE_DEFINITIONS "${PS2X_PORT_DEFS}" SKIP_UNITY_BUILD_INCLUSION ON SKIP_PRECOMPILE_HEADERS ON)
 
-# Native renderer: the front picks Metal (macOS) or OpenGL (macOS with
+# Native renderer: the front picks Metal (macOS, iOS) or OpenGL (macOS with
 # SOTC_NATIVE_GL=1, the Vita through vitaGL).
-target_sources(ps2_runtime PRIVATE src/lib/native/native_renderer.cpp src/lib/native/native_renderer_gl.cpp src/lib/native/native_recorder.cpp
+target_sources(ps2_runtime PRIVATE src/lib/native/native_renderer.cpp src/lib/native/native_recorder.cpp
     src/lib/native/texture_pack.cpp)
+if(NOT PS2X_IS_IOS)
+    target_sources(ps2_runtime PRIVATE src/lib/native/native_renderer_gl.cpp)
+endif()
 # The scene recorder's blocks are zlib-compressed (the Vita SDK has libz).
 target_link_libraries(ps2_runtime PUBLIC z)
 
-# GPU GS rasterizer (Metal) on macOS, the default there (PS2X_GS_GPU=0 = CPU).
-if(NOT APPLE AND NOT PS2X_IS_VITA)
+# GPU GS rasterizer (Metal) on macOS only; iOS uses native_renderer_metal.mm alone (PS2X_NATIVE_ONLY).
+if(NOT APPLE AND NOT PS2X_NATIVE_ONLY)
     target_sources(ps2_runtime PRIVATE src/lib/gs/gs_metal_raster_stub.cpp)
 endif()
 if(APPLE)
-    target_sources(ps2_runtime PRIVATE src/lib/gs/metal/gs_metal_raster.mm src/lib/native/native_renderer_metal.mm)
-    set_source_files_properties(src/lib/gs/metal/gs_metal_raster.mm src/lib/native/native_renderer_metal.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON SKIP_UNITY_BUILD_INCLUSION ON)
-    target_link_libraries(ps2_runtime PUBLIC "-framework Metal" "-framework Foundation" "-framework OpenGL")
+    if(PS2X_IS_IOS)
+        target_sources(ps2_runtime PRIVATE src/lib/native/native_renderer_metal.mm)
+        set_source_files_properties(src/lib/native/native_renderer_metal.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON SKIP_UNITY_BUILD_INCLUSION ON)
+        target_link_libraries(ps2_runtime PUBLIC "-framework Metal" "-framework Foundation")
+    else()
+        target_sources(ps2_runtime PRIVATE src/lib/gs/metal/gs_metal_raster.mm src/lib/native/native_renderer_metal.mm)
+        set_source_files_properties(src/lib/gs/metal/gs_metal_raster.mm src/lib/native/native_renderer_metal.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON SKIP_UNITY_BUILD_INCLUSION ON)
+        target_link_libraries(ps2_runtime PUBLIC "-framework Metal" "-framework Foundation" "-framework OpenGL")
+    endif()
     target_compile_definitions(ps2_runtime PUBLIC PS2X_HAVE_METAL=1)
 endif()
 
@@ -450,7 +507,7 @@ file(GLOB_RECURSE KERNEL_SRC_FILES CONFIGURE_DEPENDS
 # Round RT2: on the Vita no SIF and no IOP: the SDK's SIF entry points are Syscalls/SifVita.cpp (host answers: the sound
 # blocks, the module records, libdbc's calls); the SIF / RPC model (Stubs/SIF.cpp, Syscalls/RPC.cpp, Stubs/RPC.cpp) and the
 # IOP host adapter are the Mac build's only.
-if(PS2X_IS_VITA)
+if(PS2X_NATIVE_ONLY)
     list(FILTER KERNEL_SRC_FILES EXCLUDE REGEX "/Kernel/(Stubs/SIF|Syscalls/RPC|Stubs/RPC)\\.cpp$")
 else()
     list(FILTER KERNEL_SRC_FILES EXCLUDE REGEX "/Kernel/Syscalls/SifVita\\.cpp$")
@@ -475,7 +532,7 @@ endforeach()
 set(PS2X_RUNNER_EXCLUDE_REGEX "" CACHE STRING "Regex of ps2EntryRunner sources to leave out (empty: none)")
 # Round HX1: no VU on the Vita: the recompiled VU1 microcode (vu1rec_* / vu1fast_*) and the native VU1 world loop
 # (game/overrides/sotc_vu1_world.cpp) are the Mac build's only.
-if(PS2X_IS_VITA)
+if(PS2X_NATIVE_ONLY)
     list(FILTER RUNNER_SRC_FILES EXCLUDE REGEX "/(vu1rec_[0-9a-f]+|vu1fast_[0-9a-f]+|sotc_vu1_world)\\.cpp$")
 endif()
 if(PS2X_RUNNER_EXCLUDE_REGEX)
@@ -618,6 +675,9 @@ else()
     add_executable(ps2EntryRunner
         ${RUNNER_SRC_FILES}
     )
+    if(PS2X_IS_IOS)
+        set_target_properties(ps2EntryRunner PROPERTIES MACOSX_BUNDLE FALSE)
+    endif()
 endif()
 
 if(PS2X_ENABLE_RUNNER_UNITY_BUILD)
@@ -738,7 +798,7 @@ target_link_libraries(ps2EntryRunner
 )
 target_include_directories(ps2EntryRunner PRIVATE ${PS2X_RUNNER_DIRS})
 
-if(PS2X_ENABLE_DEBUG_UI AND NOT PS2X_IS_VITA AND NOT PS2X_IS_ANDROID)
+if(PS2X_ENABLE_DEBUG_UI AND NOT PS2X_IS_VITA AND NOT PS2X_IS_ANDROID AND NOT PS2X_IS_IOS)
     target_sources(ps2EntryRunner PRIVATE
         src/lib/ps2_debug_panel.cpp
     )
@@ -1426,6 +1486,7 @@ endif()
 
 install(TARGETS ps2_runtime ps2EntryRunner
     RUNTIME DESTINATION bin
+    BUNDLE DESTINATION bin
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
 )

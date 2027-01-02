@@ -334,6 +334,249 @@ cmd_vita() {
     say "VPK: $dir/ps2xRuntime/ps2EntryRunner.vpk"
 }
 
+# iOS build: ./celosia ios [--install] [--copy-disc] [--launch] [--ipa]
+# Builds build/ios/Celosia.app (arm64-apple-ios, native Metal, no JIT).
+cmd_ios() {
+    local do_install=0 do_copy_disc=0 do_launch=0 do_ipa=0
+    while [ $# -gt 0 ]; do
+        case $1 in
+        --install) do_install=1; shift ;;
+        --copy-disc) do_copy_disc=1; shift ;;
+        --launch) do_launch=1; shift ;;
+        --ipa) do_ipa=1; shift ;;
+        *) die "unknown option for ios: $1 (supported: --install --copy-disc --launch --ipa)" ;;
+        esac
+    done
+
+    if [ -f "$ROOT/ios/local.env" ]; then
+        # shellcheck disable=SC1091
+        source "$ROOT/ios/local.env"
+    fi
+    export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
+    local sdk
+    sdk=$(xcrun --sdk iphoneos --show-sdk-path 2>/dev/null) ||
+        die "iPhoneOS SDK not found (install Xcode and set DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer)"
+    export IPHONEOS_SDK="$sdk"
+
+    [ -n "$(find "$RUNNER_DIR" -maxdepth 1 -name '*.cpp' -print -quit 2>/dev/null)" ] ||
+        die "no recompiled code yet (run: ./celosia setup --iso <SotC_USA.iso>)"
+
+    mkdir -p "$LOGS"
+    local dir=$BUILD/ios
+    local cmake_ios=$dir/cmake
+    local app_dir=$dir/Celosia.app
+    local bundle_id=${BUNDLE_ID:-com.celosia.ios}
+
+    say "configuring iOS ARM64 build in $cmake_ios (SDK: $(basename "$sdk"))"
+    cmake -S "$ROOT/PS2Recomp" -B "$cmake_ios" -G Ninja \
+        -DCMAKE_TOOLCHAIN_FILE="$ROOT/ios/ios.toolchain.cmake" \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DPS2X_IS_IOS=ON \
+        -DPS2X_BUILD_RECOMP=OFF -DPS2X_BUILD_STUDIO=OFF -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_ANALYZER=OFF \
+        -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_FFMPEG=OFF -DPS2X_ENABLE_DEBUG_UI=OFF \
+        -DPS2X_ENABLE_RUNNER_PCH=OFF \
+        "-DPS2X_RUNNER_DIRS=$RUNNER_DIR;$VU1REC_DIR;$ROOT/game/overrides" \
+        ${CELOSIA_IOS_CMAKE_ARGS:-} >"$LOGS/ios-configure.log" 2>&1 ||
+        { tail -40 "$LOGS/ios-configure.log"; die "iOS configure failed (log: logs/ios-configure.log)"; }
+
+    say "building iOS ARM64 binary (-j $JOBS)"
+    cmake --build "$cmake_ios" --target ps2EntryRunner -j "$JOBS" >"$LOGS/ios-build.log" 2>&1 ||
+        { grep -m 25 -E "error:|fatal error:" "$LOGS/ios-build.log" || tail -40 "$LOGS/ios-build.log"; die "iOS build failed (log: logs/ios-build.log)"; }
+
+    local bin=$cmake_ios/ps2xRuntime/ps2EntryRunner
+    [ -f "$bin" ] || die "expected iOS binary not found at $bin"
+
+    say "packaging $app_dir (bundle id: $bundle_id)"
+    rm -rf "$app_dir"
+    mkdir -p "$app_dir"
+    cp "$bin" "$app_dir/Celosia"
+    chmod +x "$app_dir/Celosia"
+    cp "$ROOT/ios/Info.plist" "$app_dir/Info.plist"
+    /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $bundle_id" "$app_dir/Info.plist"
+
+    # Build & bundle Options pages + language packs (en.bin is required by Options pages).
+    if [ -f "$ROOT/tools/l1_build_langs.sh" ]; then
+        local lang_out=$dir/lang
+        local lang_ver
+        lang_ver=$(grep -m1 'set(PS2X_PORT_VERSION' "$ROOT/PS2Recomp/ps2xRuntime/CMakeLists.txt" | sed -E 's/.*"([0-9]+\.[0-9]+\.[0-9]+)".*/\1/' || true)
+        OUT="$lang_out" L2_VERSION="${lang_ver:-0.7.0}" bash "$ROOT/tools/l1_build_langs.sh" ${CELOSIA_IOS_LANGS:-en es pt-BR fr de it} >/dev/null 2>&1 || true
+        if [ -f "$lang_out/en.bin" ]; then
+            mkdir -p "$app_dir/lang"
+            cp "$ROOT/PS2Recomp/ps2xRuntime/vita/lang/regions.txt" "$app_dir/lang/"
+            cp "$lang_out"/*.bin "$app_dir/lang/" 2>/dev/null || true
+            [ -d "$lang_out/offer" ] && cp -R "$lang_out/offer" "$app_dir/lang/"
+        fi
+    fi
+
+    if [ -n "${SIGN_IDENTITY:-}" ]; then
+        local prof="${PROVISIONING_PROFILE:-}"
+        if [ -z "$prof" ] || [ ! -f "$prof" ]; then
+            prof=$(python3 - "$bundle_id" "${TEAM_ID:-}" <<'PYEOF'
+import datetime, glob, os, plistlib, subprocess, sys
+target_bid, target_team = sys.argv[1], sys.argv[2]
+dirs = [
+    os.path.expanduser("~/Library/Developer/Xcode/UserData/Provisioning Profiles"),
+    os.path.expanduser("~/Library/MobileDevice/Provisioning Profiles"),
+]
+exact, wild = [], []
+now = datetime.datetime.now(datetime.timezone.utc)
+for d in dirs:
+    if not os.path.isdir(d):
+        continue
+    for path in glob.glob(os.path.join(d, "*.mobileprovision")):
+        try:
+            pl = plistlib.loads(subprocess.check_output(["security", "cms", "-D", "-i", path], stderr=subprocess.DEVNULL))
+        except Exception:
+            continue
+        exp = pl.get("ExpirationDate")
+        if exp is not None:
+            if exp.tzinfo is None:
+                exp = exp.replace(tzinfo=datetime.timezone.utc)
+            if exp <= now:
+                continue
+        app_id = pl.get("Entitlements", {}).get("application-identifier", "")
+        team, bid = app_id.split(".", 1) if "." in app_id else ("", app_id)
+        if target_team and team != target_team:
+            continue
+        if bid == target_bid:
+            exact.append((os.path.getmtime(path), path))
+        elif bid == "*":
+            wild.append((os.path.getmtime(path), path))
+if exact:
+    exact.sort(reverse=True); print(exact[0][1])
+elif wild:
+    wild.sort(reverse=True); print(wild[0][1])
+PYEOF
+            )
+        fi
+        if { [ -z "$prof" ] || [ ! -f "$prof" ]; } && [ -n "${TEAM_ID:-}" ]; then
+            say "generating Xcode provisioning profile for $bundle_id (Team $TEAM_ID)"
+            local prov_dir=$dir/provgen
+            rm -rf "$prov_dir"
+            mkdir -p "$prov_dir/ProvGen.xcodeproj"
+            cat >"$prov_dir/main.m" <<'EOF'
+#import <UIKit/UIKit.h>
+int main(int argc, char *argv[]) { (void)argc; (void)argv; return 0; }
+EOF
+            cat >"$prov_dir/Info.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>ProvGen</string>
+<key>CFBundleIdentifier</key><string>${bundle_id}</string>
+<key>CFBundleName</key><string>ProvGen</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>LSRequiresIPhoneOS</key><true/>
+</dict></plist>
+EOF
+            cat >"$prov_dir/ProvGen.xcodeproj/project.pbxproj" <<EOF
+// !\$*UTF8*\$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		AA0000010000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
+		AA0000020000000000000001 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ProvGen.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000030000000000000001 = {isa = PBXBuildFile; fileRef = AA0000010000000000000001; };
+		AA0000040000000000000001 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AA0000030000000000000001,); runOnlyForDeploymentPostprocessing = 0; };
+		AA0000050000000000000001 = {isa = PBXGroup; children = (AA0000010000000000000001, AA0000020000000000000001); sourceTree = "<group>"; };
+		AA0000060000000000000001 = {isa = XCBuildConfiguration; buildSettings = { CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = ${TEAM_ID}; INFOPLIST_FILE = Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.0; PRODUCT_BUNDLE_IDENTIFIER = "${bundle_id}"; PRODUCT_NAME = ProvGen; SDKROOT = iphoneos; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+		AA0000070000000000000001 = {isa = XCConfigurationList; buildConfigurations = (AA0000060000000000000001,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		AA0000080000000000000001 = {isa = PBXNativeTarget; buildConfigurationList = AA0000070000000000000001; buildPhases = (AA0000040000000000000001,); buildRules = (); dependencies = (); name = ProvGen; productName = ProvGen; productReference = AA0000020000000000000001; productType = "com.apple.product-type.application"; };
+		AA0000090000000000000001 = {isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; }; name = Debug; };
+		AA00000A0000000000000001 = {isa = XCConfigurationList; buildConfigurations = (AA0000090000000000000001,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		AA00000B0000000000000001 = {isa = PBXProject; attributes = { LastUpgradeCheck = 1600; }; buildConfigurationList = AA00000A0000000000000001; compatibilityVersion = "Xcode 14.0"; mainGroup = AA0000050000000000000001; projectDirPath = ""; projectRoot = ""; targets = (AA0000080000000000000001,); };
+	};
+	rootObject = AA00000B0000000000000001;
+}
+EOF
+            local dest="generic/platform=iOS"
+            [ -n "${DEVICE_ID:-}" ] && dest="id=$DEVICE_ID"
+            xcodebuild -project "$prov_dir/ProvGen.xcodeproj" -target ProvGen -configuration Debug -destination "$dest" \
+                SYMROOT="$prov_dir/sym" OBJROOT="$prov_dir/obj" -allowProvisioningUpdates -allowProvisioningDeviceRegistration build >"$LOGS/ios-provgen.log" 2>&1 ||
+                { tail -25 "$LOGS/ios-provgen.log"; die "failed to generate provisioning profile (log: logs/ios-provgen.log)"; }
+            prof=$(python3 - "$bundle_id" "$TEAM_ID" <<'PYEOF'
+import datetime, glob, os, plistlib, subprocess, sys
+target_bid, target_team = sys.argv[1], sys.argv[2]
+dirs = [os.path.expanduser("~/Library/Developer/Xcode/UserData/Provisioning Profiles"), os.path.expanduser("~/Library/MobileDevice/Provisioning Profiles")]
+exact = []
+for d in dirs:
+    if not os.path.isdir(d): continue
+    for path in glob.glob(os.path.join(d, "*.mobileprovision")):
+        try:
+            pl = plistlib.loads(subprocess.check_output(["security", "cms", "-D", "-i", path], stderr=subprocess.DEVNULL))
+        except Exception:
+            continue
+        app_id = pl.get("Entitlements", {}).get("application-identifier", "")
+        team, bid = app_id.split(".", 1) if "." in app_id else ("", app_id)
+        if team == target_team and bid == target_bid:
+            exact.append((os.path.getmtime(path), path))
+if exact:
+    exact.sort(reverse=True); print(exact[0][1])
+PYEOF
+            )
+            rm -rf "$prov_dir"
+        fi
+        local ent=$dir/entitlements.plist
+        if [ -n "$prof" ] && [ -f "$prof" ]; then
+            cp "$prof" "$app_dir/embedded.mobileprovision"
+            security cms -D -i "$prof" >"$dir/profile.plist" 2>/dev/null ||
+                die "failed to decode provisioning profile $prof"
+            /usr/libexec/PlistBuddy -x -c "Print :Entitlements" "$dir/profile.plist" >"$ent"
+            say "signing Celosia.app with $SIGN_IDENTITY"
+            codesign --force --sign "$SIGN_IDENTITY" --entitlements "$ent" --timestamp=none "$app_dir"
+            codesign --verify --deep --strict "$app_dir"
+        else
+            say "signing Celosia.app ad-hoc / identity without provisioning profile"
+            codesign --force --sign "$SIGN_IDENTITY" --timestamp=none "$app_dir"
+        fi
+    fi
+
+    if [ "$do_ipa" -eq 1 ]; then
+        local ipa=$dir/Celosia.ipa
+        local stage=$dir/ipa-stage
+        rm -rf "$stage" "$ipa"
+        mkdir -p "$stage/Payload"
+        cp -R "$app_dir" "$stage/Payload/"
+        (cd "$stage" && zip -qry "$ipa" Payload)
+        rm -rf "$stage"
+        say "IPA: $ipa"
+    fi
+
+    if [ "$do_install" -eq 1 ]; then
+        [ -n "${DEVICE_ID:-}" ] || die "DEVICE_ID is not set (set it in ios/local.env)"
+        say "installing $app_dir onto $DEVICE_ID"
+        xcrun devicectl device install app --device "$DEVICE_ID" "$app_dir"
+    fi
+
+    if [ "$do_copy_disc" -eq 1 ]; then
+        [ -n "${DEVICE_ID:-}" ] || die "DEVICE_ID is not set (set it in ios/local.env)"
+        check_disc
+        say "copying ./disc/ into Documents/celosia/disc/ on $DEVICE_ID (2.6 GB, takes a few minutes)"
+        local copy_args=() item
+        for item in "$DISC"/*; do
+            copy_args+=(--source "$item")
+        done
+        xcrun devicectl device copy to \
+            --device "$DEVICE_ID" \
+            --domain-type appDataContainer \
+            --domain-identifier "$bundle_id" \
+            "${copy_args[@]}" \
+            --destination "Documents/celosia/disc"
+    fi
+
+    if [ "$do_launch" -eq 1 ]; then
+        [ -n "${DEVICE_ID:-}" ] || die "DEVICE_ID is not set (set it in ios/local.env)"
+        say "launching $bundle_id on $DEVICE_ID"
+        xcrun devicectl device process launch --device "$DEVICE_ID" "$bundle_id"
+    fi
+
+    say "iOS app ready: $app_dir"
+}
+
 cmd_help() {
     sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     cat <<'EOF'
@@ -347,6 +590,7 @@ Commands:
   build                rebuild the runner (after editing PS2Recomp sources)
   autotest [s] [int]   scripted run with periodic screenshots in shots/run
   vita                 build the PS Vita VPK (build/vita/ps2xRuntime/ps2EntryRunner.vpk)
+  ios [flags]          build the iOS ARM64 Metal app (--install --copy-disc --launch --ipa)
   clean                delete the build directory
 EOF
 }
@@ -361,6 +605,7 @@ recompile) cmd_recompile ;;
 build) cmd_build ;;
 autotest) shift; cmd_autotest "$@" ;;
 vita) cmd_vita ;;
+ios) shift; cmd_ios "$@" ;;
 clean) cmd_clean ;;
 help | -h | --help) cmd_help ;;
 *) die "unknown command '$1' (see ./celosia help)" ;;

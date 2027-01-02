@@ -37,3 +37,8 @@ celosia_settings.cfg
 # The LiveArea pictures made of the game (tools/make_vita_livearea.py): Sony's, never committed
 /PS2Recomp/ps2xRuntime/vita/art_src/
 /PS2Recomp/ps2xRuntime/vita/art_local/
+
+# iOS local signing config and packages
+/ios/local.env
+*.ipa
+*.mobileprovision

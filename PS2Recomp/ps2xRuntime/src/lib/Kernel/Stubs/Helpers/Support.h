@@ -932,7 +932,7 @@ namespace
         mem.writeIORegister(channelBase + 0x10u, madr);
         mem.writeIORegister(channelBase + 0x30u, tadr);
         mem.writeIORegister(channelBase + 0x00u, chcr);
-#if !defined(__vita__) // (round RT2: the Vita completes a started channel in writeIORegister)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: native-only builds complete a started channel in writeIORegister)
         mem.processPendingTransfers();
 #endif
 
@@ -1429,8 +1429,8 @@ namespace
     {
         if (!runtime || !pairs || !runtime->syncCoreSubsystems())
             return;
-#if defined(__vita__)
-        (void)pairCount; // round RT2: no GS register file on the Vita (nothing draws from it: the native renderer)
+#if defined(PS2X_NATIVE_ONLY)
+        (void)pairCount; // round RT2: no GS register file on native-only builds (nothing draws from it: the native renderer)
 #else
         for (size_t i = 0; i < pairCount; ++i)
         {

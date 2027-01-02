@@ -114,7 +114,7 @@ namespace ps2_stubs
                 return;
             }
 
-#if !defined(__vita__) // (round RT2: no GS on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: no GS on native-only builds)
             runtime->gs().writeRegister(static_cast<uint8_t>(clear.testa.reg & 0xFFu), clear.testa.value);
             runtime->gs().writeRegister(static_cast<uint8_t>(clear.prim.reg & 0xFFu), clear.prim.value);
             runtime->gs().writeRegister(static_cast<uint8_t>(clear.rgbaq.reg & 0xFFu), clear.rgbaq.value);
@@ -443,7 +443,7 @@ namespace ps2_stubs
         mem.writeIORegister(GIF_CHANNEL + 0x10u, pktAddr);
         mem.writeIORegister(GIF_CHANNEL + 0x20u, totalQwc & 0xFFFFu);
         mem.writeIORegister(GIF_CHANNEL + 0x00u, CHCR_STR_MODE0);
-#if !defined(__vita__) // (round RT2: the Vita's channel completes in writeIORegister; there is no GS to load into)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: native-only channel completes in writeIORegister; there is no GS to load into)
         mem.processPendingTransfers();
 #endif
         runtime->guestFree(pktAddr);
@@ -526,8 +526,8 @@ namespace ps2_stubs
         mem.writeIORegister(GIF_CHANNEL + 0x10u, pktAddr);
         mem.writeIORegister(GIF_CHANNEL + 0x20u, 5u);
         mem.writeIORegister(GIF_CHANNEL + 0x00u, CHCR_STR_MODE0);
-#if defined(__vita__)
-        // Round RT2: no GS local memory to read on the Vita (SotC never calls this: RT1's coverage runs).
+#if defined(PS2X_NATIVE_ONLY)
+        // Round RT2: no GS local memory to read on native-only builds (SotC never calls this: RT1's coverage runs).
         static bool told = false;
         if (!told)
             std::fprintf(stderr, "[rt2] sceGsExecStoreImage: no GS on the Vita, %08x left as it was\n", dstAddr), told = true;
@@ -630,7 +630,7 @@ namespace ps2_stubs
                         mem.writeIORegister(GIF_CHANNEL + 0x10u, pktAddr);
                         mem.writeIORegister(GIF_CHANNEL + 0x20u, 8u);
                         mem.writeIORegister(GIF_CHANNEL + 0x00u, CHCR_STR_MODE0);
-#if !defined(__vita__) // (round RT2: on the Vita the started channel is done in writeIORegister: no GS to set up)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: on native-only builds the started channel is done in writeIORegister: no GS to set up)
                         mem.processPendingTransfers();
 #endif
                         runtime->guestFree(pktAddr);
@@ -834,7 +834,7 @@ namespace ps2_stubs
 
         if (mode == 0)
         {
-#if !defined(__vita__) // (round RT2: nothing is ever pending on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: nothing is ever pending on native-only builds)
             mem.processPendingTransfers();
 #endif
 

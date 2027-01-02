@@ -5,7 +5,7 @@
 #include "runtime/ps2_hang.h"
 #include "runtime/flight.h"
 #include "runtime/ps2_mc.h"
-#if defined(PS2X_ENABLE_DEBUG_UI) && !defined(PLATFORM_VITA)
+#if defined(PS2X_ENABLE_DEBUG_UI) && !defined(PLATFORM_VITA) && !defined(PLATFORM_IOS)
 #include "ps2_debug_panel.h"
 #endif
 
@@ -156,7 +156,11 @@ namespace
     }
 }
 
+#if defined(PLATFORM_IOS)
+extern "C" int celosia_ios_main(int argc, char *argv[])
+#else
 int main(int argc, char *argv[])
+#endif
 {
 #if defined(__ANDROID__)
     redirectStdioToLogcat();
@@ -190,7 +194,7 @@ int main(int argc, char *argv[])
         auto runtimeOwner = std::make_unique<PS2Runtime>();
         PS2Runtime &runtime = *runtimeOwner;
         std::cout << "[main] runtime created" << std::endl;
-#if defined(PS2X_ENABLE_DEBUG_UI) && !defined(PLATFORM_VITA)
+#if defined(PS2X_ENABLE_DEBUG_UI) && !defined(PLATFORM_VITA) && !defined(PLATFORM_IOS)
         // This hook is to prevent leak rlimgui deps to recompiler etc
         PS2DebugPanel debugPanel;
         runtime.setDebugUiCallbacks(

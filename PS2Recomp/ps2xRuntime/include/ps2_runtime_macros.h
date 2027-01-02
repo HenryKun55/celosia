@@ -652,14 +652,14 @@ static PS2_FORCE_INLINE void Ps2FastWrite128(uint8_t *rdram, uint32_t addr, __m1
 // 113 -> 58 KB). The PS2X_WATCH_WRITE / g_ps2LogAllWrites store trace is
 // kept off the Vita (PS2X_GUEST_WRITE_TRACE): a debugging aid on the Mac.
 #ifndef PS2X_GUEST_WRITE_TRACE
-#if defined(__vita__)
+#if defined(__vita__) || defined(PS2X_NATIVE_ONLY)
 #define PS2X_GUEST_WRITE_TRACE 0
 #else
 #define PS2X_GUEST_WRITE_TRACE 1
 #endif
 #endif
 #ifndef PS2X_GUEST_READ_WATCH
-#if defined(__vita__)
+#if defined(__vita__) || defined(PS2X_NATIVE_ONLY)
 #define PS2X_GUEST_READ_WATCH 0
 #else
 #define PS2X_GUEST_READ_WATCH 1

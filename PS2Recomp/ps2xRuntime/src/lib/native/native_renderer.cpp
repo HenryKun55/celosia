@@ -42,6 +42,9 @@
 extern "C" unsigned int _pthread_stack_default_user; // ps2_vita_runtime.cpp
 extern "C" int ps2x_c1_core3();                       // ps2_vita_runtime.cpp (round C1): 1 when core 3 is ours
 extern "C" int ps2x_k3_state();                       // ps2_vita_runtime.cpp (round K3): 0 off, 1 wanted / core 3 off, 2 core 3 ours
+#elif defined(PLATFORM_IOS)
+#include "runtime/host_menu.h"
+#include "../../platform/ios/ios_bridge.h"
 #endif
 
 #if defined(__APPLE__) || (defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM))
@@ -913,6 +916,14 @@ namespace native_renderer
             {1.0f, 0, 2, 0, 0, /**/ 1, 1, 1, 1, /**/ 1, 0, 0, 1, 1, /**/ 1, 1, /**/ 1, 1, 1, /**/ 1, 1, 0, 1, 0, 0, 1, /**/ 1, 0},  // Medium
             {1.0f, 0, 2, 0, 0, /**/ 1, 1, 1, 1, /**/ 1, 1, 1, 1, 1, /**/ 1, 1, /**/ 1, 1, 1, /**/ 1, 1, 0, 1, 1, 1, 1, /**/ 0, 0},  // High
             {1.5f, 0, 2, 2, 0, /**/ 1, 1, 1, 1, /**/ 1, 1, 1, 1, 1, /**/ 1, 1, /**/ 1, 1, 1, /**/ 1, 0, 0, 1, 1, 1, 1, /**/ 0, 0},  // Max
+#elif defined(PLATFORM_IOS)
+            // iOS default (High): 1.75x (~1482x784 on iPhone 18 Pro Max) balances sharp HD clarity, cool thermals, and locked 60 fps.
+            // Max unlocks native 3x OLED resolution (~2496x1320) + MSAA 2x + Anisotropic 4x.
+            {0.5f, 0, 0, 0, 0, /**/ 0, 1, 1, 1, /**/ 0, 0, 0, 0, 0, /**/ 0, 0, /**/ 0, 1, 0, /**/ 0, 1, 0, 0, 0, 0, 0, /**/ 1, 1},  // Off
+            {1.0f, 0, 1, 0, 0, /**/ 0, 1, 1, 1, /**/ 1, 0, 0, 0, 0, /**/ 1, 0, /**/ 1, 1, 1, /**/ 1, 1, 0, 0, 0, 0, 1, /**/ 1, 1},  // Low
+            {1.5f, 0, 2, 0, 0, /**/ 1, 1, 1, 1, /**/ 1, 0, 0, 1, 1, /**/ 1, 1, /**/ 1, 1, 1, /**/ 1, 1, 0, 1, 0, 0, 1, /**/ 1, 0},  // Medium
+            {1.75f, 0, 2, 0, 0, /**/ 1, 1, 1, 1, /**/ 1, 1, 1, 1, 1, /**/ 1, 1, /**/ 1, 1, 1, /**/ 1, 0, 0, 1, 1, 1, 1, /**/ 0, 0}, // High
+            {3.0f, 1, 4, 2, 2, /**/ 1, 1, 1, 1, /**/ 1, 1, 1, 1, 1, /**/ 1, 1, /**/ 1, 1, 1, /**/ 1, 0, 0, 1, 1, 1, 1, /**/ 0, 0},  // Max
 #else
             {0.5f, 0, 0, 0, 0, /**/ 0, 1, 1, 1, /**/ 0, 0, 0, 0, 0, /**/ 0, 0, /**/ 0, 1, 0, /**/ 0, 1, 0, 0, 0, 0, 0, /**/ 1, 1}, // Off
             {1.0f, 0, 1, 0, 0, /**/ 0, 1, 1, 1, /**/ 1, 0, 0, 0, 0, /**/ 1, 0, /**/ 1, 1, 1, /**/ 1, 1, 0, 0, 0, 0, 1, /**/ 1, 1}, // Low
@@ -1099,10 +1110,20 @@ namespace native_renderer
         }
         if (item.number == &Tuning::renderScale)
         {
+#if defined(PLATFORM_IOS)
+            const uint32_t scrH = static_cast<uint32_t>(std::max(1, ps2x_ios_screen_height()));
+            const uint32_t rh = std::min(scrH, static_cast<uint32_t>(448.0f * v + 0.5f));
+            const float asp = hostmenu::u1On() && hostmenu::g_pictureWide.load(std::memory_order_relaxed)
+                                  ? ps2x_ios_wide_aspect()
+                                  : (4.0f / 3.0f);
+            const uint32_t rw = std::min<uint32_t>(2560u, static_cast<uint32_t>(rh * asp + 0.5f));
+            std::snprintf(b, sizeof(b), "%gx (%ux%u)", v, rw, rh);
+#else
             if (v == 1.0f)
                 std::snprintf(b, sizeof(b), portuguese ? "1x nativa (512x448)" : "1x native (512x448)");
             else
                 std::snprintf(b, sizeof(b), "%gx (%dx%d)", v, static_cast<int>(512 * v + 0.5f), static_cast<int>(448 * v + 0.5f));
+#endif
         }
         else
             std::snprintf(b, sizeof(b), item.step >= 1.0f ? "%.0f" : "%.2f", v);
@@ -1384,6 +1405,8 @@ namespace
     {
 #if defined(__vita__)
         return true;
+#elif defined(PLATFORM_IOS)
+        return false;
 #else
         const char *gl = ps2_diag::env("SOTC_NATIVE_GL");
         return gl && (std::atoi(gl) != 0 || std::string(gl) == "check");
@@ -1398,6 +1421,7 @@ namespace
         if (!g_tried)
         {
             g_tried = true;
+#if !defined(PLATFORM_IOS)
             if (wantGl() && g_glMakeCurrent)
             {
                 ps2_stats::bootMark("native renderer: building");
@@ -1411,6 +1435,7 @@ namespace
                         g_backend = new CheckBackend(metal, g_backend);
                 }
             }
+#endif
             if (!g_backend && !wantGl())
                 g_backend = native_renderer::detail::createMetalBackend();
         }
@@ -1427,6 +1452,13 @@ namespace native_renderer::detail
 
 namespace native_renderer
 {
+#if defined(PLATFORM_IOS)
+    bool g_s9Evict = false;
+    uint64_t g_s9Stats[5] = {};
+    bool g_z4Mem = false;
+    uint64_t g_z4Stats[5] = {};
+    bool latestBloomStages(std::vector<BloomStage> &) { return false; }
+#endif
     const char *backendName() { return wantGl() ? "OpenGL" : "Metal"; }
     bool inEmulator() { return detail::g_inEmulator.load(std::memory_order_relaxed); }
     bool tuningApplies(const TuningItem &item) { return (item.backends & (wantGl() ? 2u : 1u)) != 0u; }
