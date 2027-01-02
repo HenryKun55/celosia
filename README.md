@@ -1,5 +1,7 @@
 # Celosia
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/henrykun55)
+
 A native port of **Shadow of the Colossus** (PS2, USA, SCUS-97472) to macOS
 (Apple Silicon) and the **PS Vita**, built by statically recompiling the
 game's MIPS code to C++ with [PS2Recomp](https://github.com/ran-j/PS2Recomp).
