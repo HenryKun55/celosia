@@ -3,14 +3,15 @@
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/henrykun55)
 
 A native port of **Shadow of the Colossus** (PS2, USA, SCUS-97472) to macOS
-(Apple Silicon) and the **PS Vita**, built by statically recompiling the
-game's MIPS code to C++ with [PS2Recomp](https://github.com/ran-j/PS2Recomp).
+(Apple Silicon), **iOS** (ARM64, Apple Metal, no JIT), and the **PS Vita**,
+built by statically recompiling the game's MIPS code to C++ with
+[PS2Recomp](https://github.com/ran-j/PS2Recomp).
 
 No emulator runs the game's CPU code. The EE code from the boot ELF and the
 game's three XFF modules is translated into C++ ahead of time and compiled
-natively. The game is drawn by a native renderer (Metal on the Mac, OpenGL
-ES on the Vita) that reads its model data directly. The rest of the hardware
-it talks to (DMA, IOP, SPU2) is reimplemented as host code.
+natively. The game is drawn by a native renderer (Metal on macOS and iOS,
+OpenGL ES on the Vita) that reads its model data directly. The rest of the
+hardware it talks to (DMA, IOP, SPU2) is reimplemented as host code.
 
 **Progress page: [henrykun55.github.io/celosia](https://henrykun55.github.io/celosia/)** (recompilation, decompilation by area, next targets, rounds). **Where it stands: [docs/STATUS.md](docs/STATUS.md)**.
 
@@ -29,8 +30,19 @@ it talks to (DMA, IOP, SPU2) is reimplemented as host code.
 | Memory card (libmc2, PCSX2-compatible `memcards/Mcd001.ps2`) | ✅ |
 | New Game, intro, riding Agro, gameplay | ✅ |
 | Performance, Mac (M4 Pro) | 60 fps, drawn at 1536×1344 |
+| iOS (ARM64, Apple Metal, no JIT) | ✅ 60 fps locked at 1482×784 (`1.75x`, configurable up to `3.0x`), ~245–275 MB RAM ([ios/README.md](ios/README.md)) |
 | PS Vita | ✅ builds and runs (18–25 fps in Vita3K's intro); fidelity and speed in progress |
 | Decompilation | started: software doubles rewritten and proven ([docs/decomp.md](docs/decomp.md)) |
+
+## Playing on iOS (iPhone / iPad)
+
+Celosia builds as a native ARM64 iOS app using Apple Metal, `AudioToolbox`,
+`GameController.framework`, and `CoreMotion` gyro aiming with **no JIT** and
+no third-party iOS libraries. Because the executable contains statically
+recompiled code from your own PS2 disc, no prebuilt `.ipa` is distributed:
+build and install from your own USA disc (`SCUS-97472`) on a Mac via
+`./celosia ios --install`. See **[ios/README.md](ios/README.md)** for the full
+setup, controls, and signing guide.
 
 ## Playing on a PS Vita: install guide
 
