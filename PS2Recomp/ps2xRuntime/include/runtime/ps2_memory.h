@@ -16,7 +16,7 @@
 #include <deque>
 #include <thread>
 
-#if !defined(__vita__) // (round RT2: no GIF on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: no GIF on the Vita)
 #include "gs/ps2_gif_arbiter.h"
 #endif
 #if defined(_MSC_VER)
@@ -271,7 +271,7 @@ public:
     PS2Memory();
     ~PS2Memory();
 
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
     // Round RT2: a GS register access applies the display list's FINISH if one is pending (displayJoin).
     void syncVu1()
     {
@@ -313,7 +313,7 @@ public:
         kJoinOther,
         kJoinReasons
     };
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
     // Round RT2 (docs/rt2_runtime.md): the display list's kick without a DMA / VIF / GIF model. Nothing draws from the
     // game's VIF1 chain on the Vita (the native renderer draws from the game's model data) and there is no GS; the chain's
     // only effect is the frame's FINISH (one a frame, HX1's 46 800 chains). iosDmaSendSChainPath1, answered on the host,
@@ -362,7 +362,7 @@ public:
     // STR after MADR / QWC / TADR); hostDrawPathsIdle is the "VIF1, GIF, VU1
     // all idle" test games poll before kicking the next frame; hostStopEeTimer
     // stops a timer (no counting, no interrupts).
-#if !defined(__vita__) // (round RT2: the Vita's display kick is displayKick; there is no DMA engine to start)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: the Vita's display kick is displayKick; there is no DMA engine to start)
     void hostDmaStart(uint32_t channelBase, uint32_t chcr, uint32_t madr, uint32_t qwc, uint32_t tadr);
     bool hostDrawPathsIdle();
     bool hostChannelBusy(uint32_t channelBase); // CHCR.STR
@@ -435,7 +435,7 @@ public:
     }
     void resetEeTimers() noexcept;
 
-#if !defined(__vita__) // (round RT2: no GIF / VIF / VU1 on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: no GIF / VIF / VU1 on the Vita)
     using GifPacketCallback = std::function<void(const uint8_t *, uint32_t)>;
     void setGifPacketCallback(GifPacketCallback cb) { m_gifPacketCallback = std::move(cb); }
     void setGifArbiter(GifArbiter *arbiter) { m_gifArbiter = arbiter; }
@@ -468,7 +468,7 @@ public:
         m_vu0Data = vu0Data;
     }
 
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
     bool isPath3Masked() const { return m_path3Masked; }
     void flushMaskedPath3Packets(bool drainImmediately = true);
 
@@ -531,7 +531,7 @@ public:
     // Registers
     GSRegisters gs_regs;
     uint8_t *m_gsVRAM;
-#if !defined(__vita__) // (round RT2: no VIF on the Vita; the DMA channels' registers are m_ioRegisters')
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: no VIF on the Vita; the DMA channels' registers are m_ioRegisters')
     VIFRegisters vif0_regs;
     VIFRegisters vif1_regs;
     DMARegisters dma_regs[10]; // 10 DMA channels
@@ -548,7 +548,7 @@ public:
 
     std::vector<TLBEntry> m_tlbEntries;
 
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
     // Round RT2: the display list's FINISH waiting for its join (displayKick / displayJoin), the thread that kicked it.
     bool m_displayFinishPending = false;
     std::thread::id m_displayOwner;
@@ -566,7 +566,7 @@ public:
     uint8_t *m_vu0Data = nullptr;
     uint8_t *m_vu1Code = nullptr;
     uint8_t *m_vu1Data = nullptr;
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
     bool m_path3Masked = false;
     uint32_t m_vif1PendingPath2ImageQwc = 0u;
     bool m_vif1PendingPath2DirectHl = false;
@@ -646,7 +646,7 @@ public:
 
     std::array<EeTimer, 4> m_eeTimers{};
     bool tryProcessScratchpadDma(uint32_t channelBase, uint32_t chcr);
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
     void guestChannelStarted(uint32_t channelBase); // round RT2
 #else
     // Round 31: the VIF1 chain's tag loop with the walker (TTE on), as the

@@ -16,6 +16,9 @@
 #include "nb_native.h"
 #include "runtime/host_menu.h"
 #include "runtime/ps2_diag.h"
+#if defined(PLATFORM_IOS)
+#include "ios_bridge.h"
+#endif
 
 #include <cstdio>
 #include <cstdlib>
@@ -42,6 +45,32 @@ int32_t u1Progressive(int32_t game)
 {
     static const bool keep = [] { const char *e = ps2_diag::env("SOTC_U1_PROG"); return e && e[0] == '1'; }();
     return hostmenu::u1On() && !keep ? 0 : game;
+}
+
+// iOS full-screen Hor+ widescreen: scales the PS2 horizontal projection factor from 16:9 (4/3)
+// to the iPhone's native landscape aspect ratio (e.g. 2.17:1 -> 1.63x) with zero stretching.
+float u1WideFactor(int32_t wide, int32_t prog, float baseFactor)
+{
+#if defined(PLATFORM_IOS)
+    if (hostmenu::u1On() && wide != 0 && prog == 0)
+    {
+        const float wideAspect = ps2x_ios_wide_aspect();
+        const float f = wideAspect / (4.0f / 3.0f);
+        g::f32_0118fe64 = f;
+        static float logged = 0.0f;
+        if (logged != f)
+        {
+            logged = f;
+            std::fprintf(stderr, "[u1:ios] native Hor+ aspect=%.4f factor=%.4f\n",
+                         static_cast<double>(wideAspect), static_cast<double>(f));
+        }
+        return f;
+    }
+#else
+    (void)wide;
+    (void)prog;
+#endif
+    return baseFactor;
 }
 
 // Round U3: where the 2D of a script (its sub-thread's first function) goes on the 16:9 picture: 1 the right edge, -1 the left,

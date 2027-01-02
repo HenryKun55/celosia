@@ -9,6 +9,9 @@
 #include "runtime/port_version.h"
 
 #include "raylib.h"
+#if defined(PLATFORM_IOS)
+#include "ios_bridge.h"
+#endif
 
 #include <algorithm>
 #include <atomic>
@@ -117,6 +120,9 @@ namespace
     // Round A3: SOTC_CPU500 in env / env.txt sets "CPU at 500 MHz" for this run only: saved only once changed here.
     bool g_cpu500FromEnv = false, g_cpu500Changed = false;
     bool g_languageMigrated = false; // round U1 (loadFile)
+#if defined(PLATFORM_IOS)
+    std::atomic<bool> g_iosSavePending{false};
+#endif
 
     // ---- Text -------------------------------------------------------------
 
@@ -1189,6 +1195,18 @@ void notice(const char *text, double seconds)
 }
 
 bool isOpen() { return g_open; }
+#if defined(PLATFORM_IOS)
+extern "C" int ps2x_ios_get_show_fps(void)
+{
+    return g_settings.showFps.load(std::memory_order_relaxed) ? 1 : 0;
+}
+extern "C" void ps2x_ios_toggle_show_fps(void)
+{
+    const bool next = !g_settings.showFps.load(std::memory_order_relaxed);
+    g_settings.showFps.store(next, std::memory_order_relaxed);
+    g_iosSavePending.store(true, std::memory_order_release);
+}
+#endif
 void gameOptionsFrame() { g_gameOptionsAt.store(nowMs(), std::memory_order_relaxed); }
 // Within 250 ms of the game's last Options frame (the game thread can run at 15-20 fps; the line goes when the screen does).
 bool gameOptionsShown() { return !g_open && nowMs() - g_gameOptionsAt.load(std::memory_order_relaxed) < 250; }
@@ -1293,6 +1311,10 @@ void update()
         }
     }
     readButtons();
+#if defined(PLATFORM_IOS)
+    if (g_iosSavePending.exchange(false, std::memory_order_acq_rel))
+        save();
+#endif
     watchUpdates();
     if (g_holdBlock && !anyDown())
         g_holdBlock = false;
@@ -1493,7 +1515,12 @@ namespace
         const int w = menuWidth(label, size);
         const int icon = size, gap = size / 2, pad = size / 2;
         // (Fit: inside the 4:3 picture, not on the bar beside it.)
+#if defined(PLATFORM_IOS)
+        const int wideW = static_cast<int>(screenHeight * ps2x_ios_wide_aspect());
+        const int bar = g_settings.screenMode.load() == kScreenFit ? std::max(0, (screenWidth - (u1On() && g_pictureWide.load() ? wideW : screenHeight * 4 / 3)) / 2) : 0;
+#else
         const int bar = g_settings.screenMode.load() == kScreenFit ? std::max(0, (screenWidth - (u1On() && g_pictureWide.load() ? screenHeight * 16 / 9 : screenHeight * 4 / 3)) / 2) : 0;
+#endif
         const int x = bar + size * 2, y = screenHeight - size * 7 / 2; // (level with the game's legend, above the FPS line)
         DrawRectangle(x - pad, y - pad, icon + gap + w + 2 * pad, size + 2 * pad, Color{0, 0, 0, 120});
         const Color pink{232, 150, 205, 255}, white{235, 235, 235, 255}, shadow{0, 0, 0, 200};

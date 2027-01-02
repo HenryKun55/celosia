@@ -1,0 +1,41 @@
+# Minimal CMake toolchain file for arm64-apple-ios (no JIT, Apple Metal).
+set(CMAKE_SYSTEM_NAME iOS)
+set(CMAKE_SYSTEM_PROCESSOR arm64)
+set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "" FORCE)
+set(CMAKE_OSX_DEPLOYMENT_TARGET "16.0" CACHE STRING "" FORCE)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+
+if(NOT DEFINED CMAKE_OSX_SYSROOT OR NOT CMAKE_OSX_SYSROOT)
+    if(DEFINED ENV{IPHONEOS_SDK} AND NOT "$ENV{IPHONEOS_SDK}" STREQUAL "")
+        set(_ios_sdk "$ENV{IPHONEOS_SDK}")
+    else()
+        execute_process(
+            COMMAND xcrun --sdk iphoneos --show-sdk-path
+            OUTPUT_VARIABLE _ios_sdk
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+        )
+    endif()
+    set(CMAKE_OSX_SYSROOT "${_ios_sdk}" CACHE PATH "" FORCE)
+endif()
+
+execute_process(
+    COMMAND xcrun --sdk iphoneos --find clang
+    OUTPUT_VARIABLE _ios_cc
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+execute_process(
+    COMMAND xcrun --sdk iphoneos --find clang++
+    OUTPUT_VARIABLE _ios_cxx
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+
+set(CMAKE_C_COMPILER "${_ios_cc}" CACHE FILEPATH "" FORCE)
+set(CMAKE_CXX_COMPILER "${_ios_cxx}" CACHE FILEPATH "" FORCE)
+set(CMAKE_OBJC_COMPILER "${_ios_cc}" CACHE FILEPATH "" FORCE)
+set(CMAKE_OBJCXX_COMPILER "${_ios_cxx}" CACHE FILEPATH "" FORCE)
+
+set(CMAKE_FIND_ROOT_PATH "${CMAKE_OSX_SYSROOT}")
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)

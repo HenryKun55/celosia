@@ -5,6 +5,9 @@
 
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
+#if defined(PLATFORM_IOS)
+#include "ios_bridge.h"
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -498,7 +501,13 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
     struct Mesh
     {
         id<MTLBuffer> buffer = nil;
+        NSUInteger vertexOffset = 0;
         uint32_t count = 0;
+        id<MTLBuffer> indexBuffer = nil;
+        NSUInteger indexOffset = 0;
+        uint32_t indexCount = 0;
+        MTLIndexType indexType = MTLIndexTypeUInt16;
+        bool inRing = false; // non-owning slice of frameVtxBuf / frameIdxBuf
     };
 
     struct Draw
@@ -568,8 +577,13 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
         bool gsBloomHistory = false;
         uint32_t width = 0, height = 0;
         std::unordered_map<uint64_t, Mesh> meshes;
+        std::unordered_map<uint64_t, Mesh> frameMeshes; // per-frame ring slices, cleared at beginFrame()
         std::unordered_map<uint64_t, id<MTLTexture>> textures;
         std::vector<Draw> draws;
+        // Metal buffers/textures dropped or replaced while earlier command buffers may still read them.
+        // Ownership (+1) moves here and is released inside the next committed command buffer's
+        // completion handler (or finishInFlight()).
+        std::vector<id> retiredObjects;
 
         id<MTLLibrary> library = nil; // kept: the MSAA pipelines are built when first asked for
         // Texture filtering (Tuning::textureFilter, 0-6): per mode, a sampler
@@ -600,9 +614,128 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
         // only when the GPU is that far behind, so the game's next frame is made
         // while the GPU draws this one.
         static constexpr int kInFlight = 2;
+        static constexpr int kRingSlots = kInFlight + 1; // 3 slots: slot written in frame N is guaranteed GPU-idle
         dispatch_semaphore_t inFlight = dispatch_semaphore_create(kInFlight);
         id<MTLBuffer> staging[kInFlight] = {};
+#if defined(PLATFORM_IOS)
+        id<MTLTexture> iosPresent[kInFlight] = {};
+#endif
+        // Triple-buffered per-frame vertex/index ring for frameMesh() and perFrame uploadMesh().
+        // Advances only after a command buffer is actually committed, so skipped/paused frames
+        // never lap an in-flight GPU slot.
+        id<MTLBuffer> frameVtxBuf[kRingSlots] = {};
+        id<MTLBuffer> frameIdxBuf[kRingSlots] = {};
+        size_t frameVtxCap[kRingSlots] = {};
+        size_t frameIdxCap[kRingSlots] = {};
+        int ringSlot = 0;
+        size_t frameVtxCursor = 0;
+        size_t frameIdxCursor = 0;
+        id<MTLBuffer> pendingVtxBuf = nil;
+        size_t pendingVtxOff = 0;
+        id<MTLBuffer> pendingIdxBuf = nil;
+        size_t pendingIdxOff = 0;
         uint64_t frameIndex = 0;
+
+        static size_t align16(size_t n) { return (n + 15u) & ~size_t(15u); }
+
+        void retire(id obj)
+        {
+            if (obj)
+                retiredObjects.push_back(obj);
+        }
+
+        void retireMesh(Mesh &m)
+        {
+            if (!m.inRing)
+            {
+                retire(m.buffer);
+                retire(m.indexBuffer);
+            }
+            m.buffer = nil;
+            m.indexBuffer = nil;
+            m.vertexOffset = 0;
+            m.count = 0;
+            m.indexOffset = 0;
+            m.indexCount = 0;
+            m.inRing = false;
+        }
+
+        void drainRetired()
+        {
+            for (id obj : retiredObjects)
+                [obj release];
+            retiredObjects.clear();
+        }
+
+        const Mesh *findMesh(uint64_t id) const
+        {
+            if (auto it = frameMeshes.find(id); it != frameMeshes.end())
+                return &it->second;
+            if (auto it = meshes.find(id); it != meshes.end())
+                return &it->second;
+            return nullptr;
+        }
+
+        bool ensureFrameVtx(size_t bytes, id<MTLBuffer> &outBuf, size_t &outOff)
+        {
+            static constexpr size_t kMinVtxRing = 4u << 20; // 4 MB initial per slot
+            const size_t alignedOff = align16(frameVtxCursor);
+            const size_t need = alignedOff + bytes;
+            if (!frameVtxBuf[ringSlot] || need > frameVtxCap[ringSlot])
+            {
+                // Retire the current buffer (earlier meshes in this frame may still point into it)
+                // and allocate a fresh larger buffer starting at offset 0.
+                retire(frameVtxBuf[ringSlot]);
+                size_t newCap = std::max(kMinVtxRing, frameVtxCap[ringSlot] ? frameVtxCap[ringSlot] * 2u : kMinVtxRing);
+                while (newCap < bytes)
+                    newCap *= 2u;
+                frameVtxBuf[ringSlot] = [device newBufferWithLength:newCap options:MTLResourceStorageModeShared];
+                if (!frameVtxBuf[ringSlot])
+                {
+                    frameVtxCap[ringSlot] = 0;
+                    frameVtxCursor = 0;
+                    return false;
+                }
+                frameVtxCap[ringSlot] = newCap;
+                frameVtxCursor = 0;
+                outBuf = frameVtxBuf[ringSlot];
+                outOff = 0;
+                return true;
+            }
+            outBuf = frameVtxBuf[ringSlot];
+            outOff = alignedOff;
+            return true;
+        }
+
+        bool ensureFrameIdx(size_t bytes, id<MTLBuffer> &outBuf, size_t &outOff)
+        {
+            static constexpr size_t kMinIdxRing = 1u << 20; // 1 MB initial per slot
+            const size_t alignedOff = align16(frameIdxCursor);
+            const size_t need = alignedOff + bytes;
+            if (!frameIdxBuf[ringSlot] || need > frameIdxCap[ringSlot])
+            {
+                retire(frameIdxBuf[ringSlot]);
+                size_t newCap = std::max(kMinIdxRing, frameIdxCap[ringSlot] ? frameIdxCap[ringSlot] * 2u : kMinIdxRing);
+                while (newCap < bytes)
+                    newCap *= 2u;
+                frameIdxBuf[ringSlot] = [device newBufferWithLength:newCap options:MTLResourceStorageModeShared];
+                if (!frameIdxBuf[ringSlot])
+                {
+                    frameIdxCap[ringSlot] = 0;
+                    frameIdxCursor = 0;
+                    return false;
+                }
+                frameIdxCap[ringSlot] = newCap;
+                frameIdxCursor = 0;
+                outBuf = frameIdxBuf[ringSlot];
+                outOff = 0;
+                return true;
+            }
+            outBuf = frameIdxBuf[ringSlot];
+            outOff = alignedOff;
+            return true;
+        }
+
         // Every frame sent to the GPU finished and its picture in `output`.
         void finishInFlight()
         {
@@ -610,6 +743,27 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                 dispatch_semaphore_wait(inFlight, DISPATCH_TIME_FOREVER);
             for (int i = 0; i < kInFlight; ++i)
                 dispatch_semaphore_signal(inFlight);
+            drainRetired();
+        }
+
+        ~Renderer()
+        {
+            finishInFlight();
+            for (auto &kv : meshes)
+                retireMesh(kv.second);
+            meshes.clear();
+            frameMeshes.clear();
+            for (auto &kv : textures)
+                retire(kv.second);
+            textures.clear();
+            for (int i = 0; i < kRingSlots; ++i)
+            {
+                retire(frameVtxBuf[i]);
+                retire(frameIdxBuf[i]);
+                frameVtxBuf[i] = nil;
+                frameIdxBuf[i] = nil;
+            }
+            drainRetired();
         }
 
         bool init()
@@ -976,7 +1130,13 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
             [backgroundColor release];
             MTLTextureDescriptor *cd = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm width:w height:h mipmapped:NO];
             cd.usage = MTLTextureUsageRenderTarget;
+#if defined(PLATFORM_IOS)
+            // Private storage unlocks Apple Silicon lossless framebuffer compression (AFBC)
+            // since iOS blits GPU-to-GPU to iosPresent[] and never reads color on CPU.
+            cd.storageMode = MTLStorageModePrivate;
+#else
             cd.storageMode = MTLStorageModeShared;
+#endif
             color = [device newTextureWithDescriptor:cd];
             [snapshot release];
             {
@@ -1076,6 +1236,11 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
 
         void render(uint32_t w, uint32_t h)
         {
+#if defined(PLATFORM_IOS)
+            // iOS forbids submitting Metal GPU commands while the app is backgrounded.
+            if (ps2x_ios_is_paused())
+                return;
+#endif
             @autoreleasepool
             {
                 dispatch_semaphore_wait(inFlight, DISPATCH_TIME_FOREVER); // at most kInFlight frames on the GPU
@@ -1226,6 +1391,29 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                         shadowAmount = 0.0f;
                         bound = -1;
                     };
+                    id<MTLBuffer> boundVB = nil;
+                    NSUInteger boundVBOff = ~NSUInteger(0);
+                    id<MTLTexture> boundTex0 = nil;
+                    auto bindVB = [&](const Mesh &m)
+                    {
+                        if (m.buffer != boundVB || m.vertexOffset != boundVBOff)
+                        {
+                            [encoder setVertexBuffer:m.buffer offset:m.vertexOffset atIndex:0];
+                            boundVB = m.buffer;
+                            boundVBOff = m.vertexOffset;
+                        }
+                    };
+                    auto drawMesh = [&](const Mesh &m)
+                    {
+                        if (m.indexBuffer)
+                            [encoder drawIndexedPrimitives:MTLPrimitiveTypeTriangle
+                                                indexCount:m.indexCount
+                                                 indexType:m.indexType
+                                               indexBuffer:m.indexBuffer
+                                         indexBufferOffset:m.indexOffset];
+                        else
+                            [encoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:m.count];
+                    };
                     for (const Draw &d : draws)
                     {
                         if (backgroundOnly && !d.state.background)
@@ -1246,15 +1434,15 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                         {
                             if (backgroundOnly)
                                 continue;
-                            auto it = meshes.find(d.mesh);
-                            if (it == meshes.end() || it->second.count == 0)
+                            const Mesh *mesh = findMesh(d.mesh);
+                            if (!mesh || mesh->count == 0 || !mesh->buffer)
                                 continue;
                             [encoder setRenderPipelineState:pVolume];
                             [encoder setDepthStencilState:volumeState];
                             // The GS does not cut at the near plane: the caps microcode 8
                             // puts at z = 0.1 stay, nearer than everything.
                             [encoder setDepthClipMode:MTLDepthClipModeClamp];
-                            [encoder setVertexBuffer:it->second.buffer offset:0 atIndex:0];
+                            bindVB(*mesh);
                             [encoder setVertexBytes:d.clip length:sizeof(d.clip) atIndex:1];
                             struct
                             {
@@ -1273,7 +1461,7 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                             [encoder setFragmentBytes:&nofog length:sizeof(nofog) atIndex:1];
                             const int untextured = 0;
                             [encoder setFragmentBytes:&untextured length:sizeof(untextured) atIndex:0];
-                            [encoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:it->second.count];
+                            drawMesh(*mesh);
                             [encoder setDepthClipMode:MTLDepthClipModeClip];
                             shadowOrder = d.state.order;
                             shadowAmount = d.state.shadow;
@@ -1297,10 +1485,10 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                                                                                       : ((blendMode == 1 && !d.state.writeDepth && !additiveZ) || d.state.noDepthWrite ? depthReadOnly : depthState))];
                             bound = mode;
                         }
-                        auto it = meshes.find(d.mesh);
-                        if (it == meshes.end() || it->second.count == 0)
+                        const Mesh *mesh = findMesh(d.mesh);
+                        if (!mesh || mesh->count == 0 || !mesh->buffer)
                             continue;
-                        [encoder setVertexBuffer:it->second.buffer offset:0 atIndex:0];
+                        bindVB(*mesh);
                         [encoder setVertexBytes:d.clip length:sizeof(d.clip) atIndex:1];
                         struct
                         {
@@ -1318,9 +1506,21 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                         auto tex = d.state.texture ? textures.find(d.state.texture) : textures.end();
                         const int textured = d.state.previousFrame ? 5 : d.state.reflectionSample ? 2 : (d.state.refractionSample ? 3 : (d.state.screenCopy ? 4 : (tex != textures.end() ? 1 : 0)));
                         if (textured == 1)
-                            [encoder setFragmentTexture:tex->second atIndex:0];
+                        {
+                            if (tex->second != boundTex0)
+                            {
+                                [encoder setFragmentTexture:tex->second atIndex:0];
+                                boundTex0 = tex->second;
+                            }
+                        }
                         else if (textured == 5)
-                            [encoder setFragmentTexture:previousColor atIndex:0];
+                        {
+                            if (previousColor != boundTex0)
+                            {
+                                [encoder setFragmentTexture:previousColor atIndex:0];
+                                boundTex0 = previousColor;
+                            }
+                        }
                         [encoder setFragmentBytes:&textured length:sizeof(textured) atIndex:0];
                         // Texture filtering is the 3D's: 2D (menus, text, the map) keeps the default.
                         const int drawFilter = d.state.screen ? 2 : filterMode;
@@ -1381,13 +1581,13 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                         [encoder setFragmentBytes:&fp length:sizeof(fp) atIndex:1];
                         [encoder setVertexBytes:&fp length:sizeof(fp) atIndex:3];
                         if (!(atTwo && fp.atst == 0)) // ATST NEVER: every pixel fails
-                            [encoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:it->second.count];
+                            drawMesh(*mesh);
                         if (atTwo)
                         {
                             fp.atSide = 1;
                             [encoder setFragmentBytes:&fp length:sizeof(fp) atIndex:1];
                             [encoder setDepthStencilState:depthReadOnly];
-                            [encoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:it->second.count];
+                            drawMesh(*mesh);
                             bound = -1;
                             ++alphaTestSecondPasses;
                         }
@@ -1838,6 +2038,53 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                     [keep copyFromTexture:color toTexture:previousColor];
                     [keep endEncoding];
                 }
+                std::vector<id> *retired = nullptr;
+                if (!retiredObjects.empty())
+                {
+                    retired = new std::vector<id>();
+                    retired->swap(retiredObjects);
+                }
+#if defined(PLATFORM_IOS)
+                // Zero-copy GPU-to-GPU blit into a private ring texture published directly
+                // to the iOS CAMetalLayer compositor (no CPU staging readback).
+                const int slotIdx = static_cast<int>(frameIndex++ % kInFlight);
+                id<MTLTexture> &slotTex = iosPresent[slotIdx];
+                if (!slotTex || slotTex.width != w || slotTex.height != h)
+                {
+                    [slotTex release];
+                    MTLTextureDescriptor *pd = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
+                                                                                                  width:w height:h mipmapped:NO];
+                    pd.usage = MTLTextureUsageShaderRead;
+                    pd.storageMode = MTLStorageModePrivate;
+                    slotTex = [device newTextureWithDescriptor:pd];
+                }
+                if (slotTex)
+                {
+                    id<MTLBlitCommandEncoder> copy = [commands blitCommandEncoder];
+                    [copy copyFromTexture:color toTexture:slotTex];
+                    [copy endEncoding];
+                }
+                id<MTLTexture> doneTex = [slotTex retain];
+                [commands addCompletedHandler:^(id<MTLCommandBuffer> cb) {
+                    const double gpuDt = cb.GPUEndTime - cb.GPUStartTime;
+                    if (gpuDt > 0.0 && gpuDt < 1.0)
+                        ps2x_ios_note_gpu_time(gpuDt);
+                    if (doneTex)
+                    {
+                        ps2x_ios_publish_metal_texture((void *)doneTex, w, h);
+                        [doneTex release];
+                    }
+                    if (retired)
+                    {
+                        for (id obj : *retired)
+                            [obj release];
+                        delete retired;
+                    }
+                    dispatch_semaphore_signal(inFlight);
+                }];
+                [commands commit];
+                ringSlot = (ringSlot + 1) % kRingSlots;
+#else
                 // The picture into this frame's staging buffer, read back when the GPU is done.
                 const size_t bytes = static_cast<size_t>(w) * h * 4u;
                 id<MTLBuffer> &slot = staging[frameIndex++ % kInFlight];
@@ -1862,9 +2109,17 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
                         outputHeight = h;
                         hasOutput = true;
                     }
+                    if (retired)
+                    {
+                        for (id obj : *retired)
+                            [obj release];
+                        delete retired;
+                    }
                     dispatch_semaphore_signal(inFlight);
                 }];
                 [commands commit];
+                ringSlot = (ringSlot + 1) % kRingSlots;
+#endif
             }
         }
     };
@@ -1873,13 +2128,149 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
     {
     public:
         explicit MetalBackend(Renderer *renderer) : r(renderer) {}
+        ~MetalBackend() override { delete r; }
         bool hasMesh(uint64_t id) override { return r->meshes.count(id) != 0; }
-        void uploadMesh(uint64_t id, const native_renderer::Vertex *vertices, uint32_t count, bool) override
+        void uploadMesh(uint64_t meshId, const native_renderer::Vertex *vertices, uint32_t count, bool perFrame) override
         {
-            Mesh &mesh = r->meshes[id];
-            [mesh.buffer release];
+            if (perFrame)
+            {
+                Mesh m;
+                m.inRing = true;
+                if (count > 0)
+                {
+                    const size_t bytes = static_cast<size_t>(count) * sizeof(native_renderer::Vertex);
+                    id<MTLBuffer> buf = nil;
+                    size_t off = 0;
+                    if (!r->ensureFrameVtx(bytes, buf, off))
+                        return;
+                    std::memcpy(static_cast<uint8_t *>(buf.contents) + off, vertices, bytes);
+                    r->frameVtxCursor = Renderer::align16(off + bytes);
+                    m.buffer = buf;
+                    m.vertexOffset = static_cast<NSUInteger>(off);
+                    m.count = count;
+                }
+                r->frameMeshes[meshId] = m;
+                return;
+            }
+            Mesh &mesh = r->meshes[meshId];
+            r->retireMesh(mesh);
             mesh.buffer = count ? [r->device newBufferWithBytes:vertices length:count * sizeof(native_renderer::Vertex) options:MTLResourceStorageModeShared] : nil;
             mesh.count = count;
+        }
+        void uploadShapes(native_renderer::ShapePackage &&package) override
+        {
+            if (package.pieces.empty())
+                return;
+            id<MTLBuffer> vbuf = !package.vertices.empty()
+                                     ? [r->device newBufferWithBytes:package.vertices.data()
+                                                              length:package.vertices.size() * sizeof(native_renderer::Vertex)
+                                                             options:MTLResourceStorageModeShared]
+                                     : nil;
+            id<MTLBuffer> ibuf = !package.indices.empty()
+                                     ? [r->device newBufferWithBytes:package.indices.data()
+                                                              length:package.indices.size() * sizeof(uint16_t)
+                                                             options:MTLResourceStorageModeShared]
+                                     : nil;
+            for (const native_renderer::ShapePiece &p : package.pieces)
+            {
+                Mesh &mesh = r->meshes[p.id];
+                r->retireMesh(mesh);
+                if (p.indexCount > 0 && vbuf && ibuf)
+                {
+                    mesh.buffer = [vbuf retain];
+                    mesh.vertexOffset = 0;
+                    mesh.count = p.indexCount;
+                    mesh.indexBuffer = [ibuf retain];
+                    mesh.indexOffset = static_cast<NSUInteger>(p.firstIndex) * sizeof(uint16_t);
+                    mesh.indexCount = p.indexCount;
+                    mesh.indexType = MTLIndexTypeUInt16;
+                    mesh.inRing = false;
+                }
+            }
+            [vbuf release];
+            [ibuf release];
+        }
+        void dropShapes(const std::vector<uint64_t> &ids) override
+        {
+            for (uint64_t id : ids)
+            {
+                auto it = r->meshes.find(id);
+                if (it == r->meshes.end())
+                    continue;
+                r->retireMesh(it->second);
+                r->meshes.erase(it);
+            }
+        }
+        native_renderer::Vertex *frameMesh(uint32_t count) override
+        {
+            const size_t bytes = static_cast<size_t>(count) * sizeof(native_renderer::Vertex);
+            id<MTLBuffer> buf = nil;
+            size_t off = 0;
+            if (!r->ensureFrameVtx(bytes, buf, off))
+                return nullptr;
+            r->pendingVtxBuf = buf;
+            r->pendingVtxOff = off;
+            r->pendingIdxBuf = nil;
+            r->pendingIdxOff = r->frameIdxCursor;
+            r->frameVtxCursor = Renderer::align16(off + bytes);
+            return reinterpret_cast<native_renderer::Vertex *>(static_cast<uint8_t *>(buf.contents) + off);
+        }
+        uint32_t *frameMeshIndices(uint32_t count, uint32_t &base) override
+        {
+            base = 0;
+            if (r->pendingIdxBuf && r->pendingIdxBuf == r->frameIdxBuf[r->ringSlot])
+                r->frameIdxCursor = r->pendingIdxOff;
+            const size_t bytes = static_cast<size_t>(count) * sizeof(uint32_t);
+            id<MTLBuffer> buf = nil;
+            size_t off = 0;
+            if (!r->ensureFrameIdx(bytes, buf, off))
+                return nullptr;
+            r->pendingIdxBuf = buf;
+            r->pendingIdxOff = off;
+            r->frameIdxCursor = Renderer::align16(off + bytes);
+            return reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(buf.contents) + off);
+        }
+        void commitFrameMesh(uint64_t id, uint32_t count, uint32_t indexCount) override
+        {
+            if (!r->pendingVtxBuf)
+                return;
+            if (r->pendingVtxBuf == r->frameVtxBuf[r->ringSlot])
+                r->frameVtxCursor = Renderer::align16(r->pendingVtxOff + static_cast<size_t>(count) * sizeof(native_renderer::Vertex));
+            if (r->pendingIdxBuf && r->pendingIdxBuf == r->frameIdxBuf[r->ringSlot])
+                r->frameIdxCursor = Renderer::align16(r->pendingIdxOff + static_cast<size_t>(indexCount) * sizeof(uint32_t));
+            Mesh m;
+            m.inRing = true;
+            if (r->pendingIdxBuf)
+            {
+                if (indexCount > 0 && count > 0)
+                {
+                    m.buffer = r->pendingVtxBuf;
+                    m.vertexOffset = static_cast<NSUInteger>(r->pendingVtxOff);
+                    m.count = indexCount;
+                    m.indexBuffer = r->pendingIdxBuf;
+                    m.indexOffset = static_cast<NSUInteger>(r->pendingIdxOff);
+                    m.indexCount = indexCount;
+                    m.indexType = MTLIndexTypeUInt32;
+                }
+            }
+            else if (count > 0)
+            {
+                m.buffer = r->pendingVtxBuf;
+                m.vertexOffset = static_cast<NSUInteger>(r->pendingVtxOff);
+                m.count = count;
+            }
+            r->frameMeshes[id] = m;
+            r->pendingVtxBuf = nil;
+            r->pendingIdxBuf = nil;
+        }
+        void cancelFrameMesh() override
+        {
+            if (r->pendingVtxBuf && r->pendingVtxBuf == r->frameVtxBuf[r->ringSlot])
+                r->frameVtxCursor = r->pendingVtxOff;
+            if (r->pendingIdxBuf && r->pendingIdxBuf == r->frameIdxBuf[r->ringSlot])
+                r->frameIdxCursor = r->pendingIdxOff;
+            r->pendingVtxBuf = nil;
+            r->pendingIdxBuf = nil;
         }
         bool hasTexture(uint64_t id) override { return r->textures.count(id) != 0; }
         void uploadTexture(uint64_t key, uint32_t width, uint32_t height, const uint8_t *rgba, uint32_t levels) override
@@ -1901,13 +2292,33 @@ fragment float4 bloomComposite(Quad in [[stage_in]], texture2d<float> src [[text
             }
             auto it = r->textures.find(key);
             if (it != r->textures.end())
-                [it->second release];
+                r->retire(it->second);
             r->textures[key] = texture;
+        }
+        void keepTexture(uint64_t key, uint32_t width, uint32_t height, std::vector<uint8_t> &&rgba, uint32_t levels) override
+        {
+            uploadTexture(key, width, height, rgba.data(), levels);
+        }
+        void dropTextures(const std::vector<uint64_t> &keys) override
+        {
+            for (uint64_t key : keys)
+            {
+                auto it = r->textures.find(key);
+                if (it == r->textures.end())
+                    continue;
+                r->retire(it->second);
+                r->textures.erase(it);
+            }
         }
         void beginFrame() override
         {
             r->draws.clear();
             r->blurs.clear();
+            r->frameMeshes.clear();
+            r->frameVtxCursor = 0;
+            r->frameIdxCursor = 0;
+            r->pendingVtxBuf = nil;
+            r->pendingIdxBuf = nil;
         }
         void draw(uint64_t mesh, const float clip[16], const native_renderer::DrawState &state) override
         {

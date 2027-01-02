@@ -27,6 +27,8 @@
 #include <psp2/system_param.h>
 #include <psp2/kernel/threadmgr.h>
 #include "../../platform/vita/update/vita_update.h" // round L2: the language packs' download
+#elif defined(PLATFORM_IOS)
+#include "../../platform/ios/ios_bridge.h"
 #endif
 
 namespace game_text
@@ -45,9 +47,14 @@ namespace game_text
     namespace
     {
 #if defined(PLATFORM_VITA)
-        const char *kUserDir = "ux0:data/celosia/lang/", *kAppDir = "app0:lang/";
+        const char *kUserDir = "ux0:data/celosia/lang/";
+        std::string appDir() { return "app0:lang/"; }
+#elif defined(PLATFORM_IOS)
+        const char *kUserDir = "lang/";
+        std::string appDir() { return ps2x_ios_bundle_lang_dir(); }
 #else
-        const char *kUserDir = "lang/", *kAppDir = "PS2Recomp/ps2xRuntime/vita/lang/";
+        const char *kUserDir = "lang/";
+        std::string appDir() { return "PS2Recomp/ps2xRuntime/vita/lang/"; }
 #endif
         // The shipped languages, in the options menu's order after Automatic / Português / English (settings keep
         // their index); a user file of another code comes after them.
@@ -174,7 +181,7 @@ namespace game_text
         bool readLangFile(const std::string &name, std::vector<uint8_t> &out)
         {
             // (round L2: a pack copied by hand may keep the release's asset name, lang-<code>.bin)
-            return readFile(kUserDir + name, out) || (l2() && readFile(kUserDir + ("lang-" + name), out)) || readFile(kAppDir + name, out);
+            return readFile(kUserDir + name, out) || (l2() && readFile(kUserDir + ("lang-" + name), out)) || readFile(appDir() + name, out);
         }
 
         void readRegions()
@@ -341,7 +348,7 @@ namespace game_text
                 std::string want;
                 std::vector<uint8_t> d;
                 Language en;
-                if (readFile(std::string(kAppDir) + "en.bin", d) && readLanguageData(std::move(d), en, false))
+                if (readFile(appDir() + "en.bin", d) && readLanguageData(std::move(d), en, false))
                 {
                     const auto c = en.menu.find("@compat");
                     if (c != en.menu.end())
@@ -382,7 +389,7 @@ namespace game_text
         int loadPack(const std::string &code, Language *out)
         {
             int worst = kPackNone;
-            for (const std::string &path : {kUserDir + code + ".bin", kUserDir + ("lang-" + code + ".bin"), kAppDir + code + ".bin"})
+            for (const std::string &path : {kUserDir + code + ".bin", kUserDir + ("lang-" + code + ".bin"), appDir() + code + ".bin"})
             {
                 const int st = fileState(path, code, out);
                 if (st == kPackOk)
@@ -506,7 +513,7 @@ namespace game_text
                     l.language = Language();
                     std::vector<uint8_t> words;
                     if (l2() && known(l.code) &&
-                        (!readFile(std::string(kAppDir) + "offer/" + l.code + ".bin", words) || !readLanguageData(std::move(words), l.offer, false)))
+                        (!readFile(appDir() + "offer/" + l.code + ".bin", words) || !readLanguageData(std::move(words), l.offer, false)))
                         l.offer = Language();
                 }
             }
@@ -1129,7 +1136,7 @@ namespace game_text
         }
         std::vector<uint8_t> words;
         g_bootOffer = Language();
-        if (!readFile(std::string(kAppDir) + "offer/" + code + ".bin", words) || !readLanguageData(std::move(words), g_bootOffer, false))
+        if (!readFile(appDir() + "offer/" + code + ".bin", words) || !readLanguageData(std::move(words), g_bootOffer, false))
         {
             g_bootOffer = Language();
             std::fprintf(stderr, "[l2] the system language is %s, no pack and no lang/offer/%s.bin: no offer\n", code.c_str(), code.c_str());

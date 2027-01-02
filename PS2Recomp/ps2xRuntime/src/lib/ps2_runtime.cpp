@@ -1,8 +1,11 @@
-#if defined(__APPLE__)
+#if defined(__APPLE__) && !defined(PLATFORM_IOS)
 #include "GLFW/glfw3.h"
 #endif
+#if defined(PLATFORM_IOS)
+#include "ios_bridge.h"
+#endif
 #include "runtime/ps2_diag.h"
-#if !defined(__vita__)
+#if !defined(__vita__) && !defined(PLATFORM_IOS)
 #include "runtime/gs/gs_hw_backend.h"
 #endif
 #include <set>
@@ -10,7 +13,7 @@
 #include "runtime/ps2_stats.h"
 #include "runtime/ps2_hx1.h"
 #include "runtime/ps2_resume.h"
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
 #include "runtime/ps2_vu1_native.h"
 #endif
 #include "ps2_runtime.h"
@@ -38,7 +41,7 @@
 #include "Kernel/Stubs/GS.h"
 #include "ps2_host_backend.h"
 #include "ps2_sg2_direct.h"
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
 #include "ps2x/iop/sound_system.h" // round RT2: the sound with no IOP (no SIF, no IOP library, no IOP RAM)
 #include "ps2x/iop/ps2_path.h"
 #else
@@ -281,7 +284,7 @@ namespace
         return tlbRefill ? EXCEPTION_VECTOR_TLB_REFILL : EXCEPTION_VECTOR_GENERAL;
     }
 
-#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round HX1: no VU0 / VU1 on native-only builds)
     void seedVu0IdleSuccess(R5900Context *ctx)
     {
         if (!ctx)
@@ -467,7 +470,7 @@ static Texture2D g_directFrame{};
 
 static void waitDirectFrame(uint64_t fence)
 {
-#if defined(__APPLE__)
+#if defined(__APPLE__) && !defined(PLATFORM_IOS)
     // glWaitSync without pulling GL headers in here (GLFW owns them).
     using WaitSync = void (*)(void *, unsigned int, uint64_t);
     static WaitSync waitSync = reinterpret_cast<WaitSync>(glfwGetProcAddress("glWaitSync"));
@@ -478,7 +481,7 @@ static void waitDirectFrame(uint64_t fence)
 #endif
 }
 
-#if !(defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)) // (the Vita has no GS display, round HX1)
+#if !defined(PS2X_NATIVE_ONLY) // (native-only builds have no GS display, round HX1)
 static void UploadFrame(Texture2D &tex, PS2Runtime *rt, uint32_t &outWidth, uint32_t &outHeight)
 {
 
@@ -637,7 +640,7 @@ static void UploadFrame(Texture2D &tex, PS2Runtime *rt, uint32_t &outWidth, uint
 
 PS2Runtime::PS2Runtime()
 {
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
     m_sound = std::make_unique<ps2x::iop::SoundSystem>();
 #else
     m_iopHost = std::make_unique<PS2IopHostAdapter>(*this);
@@ -691,7 +694,7 @@ PS2Runtime::~PS2Runtime()
     try
     {
         requestStop();
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
         m_sound.reset();
 #else
         m_iopSubsystem.reset();
@@ -724,7 +727,7 @@ PS2Runtime::~PS2Runtime()
     }
 }
 
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
 namespace
 {
     // The sound driver's clock runs behind the EE in batches (round S11: 2048 EE cycles before S11): every call that hands
@@ -1101,8 +1104,8 @@ bool PS2Runtime::syncCoreSubsystems()
 {
     uint8_t *const rdram = m_memory.getRDRAM();
     uint8_t *const gsVram = m_memory.getGSVRAM();
-#if defined(__vita__)
-    if (!rdram) // (round HX1: no GS local memory on the Vita)
+#if defined(PS2X_NATIVE_ONLY)
+    if (!rdram) // (round HX1: no GS local memory on native-only builds)
 #else
     if (!rdram || !gsVram)
 #endif
@@ -1115,8 +1118,8 @@ bool PS2Runtime::syncCoreSubsystems()
         return true;
     }
 
-#if defined(__vita__)
-    // Round RT2: no GS, GIF arbiter or DMA model on the Vita. The display list's FINISH (PS2Memory::displayJoin) sets the GS
+#if defined(PS2X_NATIVE_ONLY)
+    // Round RT2: no GS, GIF arbiter or DMA model on native-only builds. The display list's FINISH (PS2Memory::displayJoin) sets the GS
     // CSR's FINISH bit; its rising edge goes to the game's GS handler here.
     m_memory.setDisplayFinished([this]
                                 { raiseGsInterrupt(m_memory.getRDRAM()); });
@@ -1155,7 +1158,7 @@ bool PS2Runtime::syncCoreSubsystems()
             return context ? GPR_U32(context, 31) : 0u;
         };
     }
-#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita; round RT2: no VU1 worker)
+#if !defined(PS2X_NATIVE_ONLY) // (round HX1: no VU0 / VU1 on native-only builds; round RT2: no VU1 worker)
     m_memory.setVu0FbrstProvider([this]
                                  {
                                      const R5900Context *context = m_eeScheduler ? m_eeScheduler->currentContext() : nullptr;
@@ -1163,7 +1166,7 @@ bool PS2Runtime::syncCoreSubsystems()
     vu1native::setBatchTarget(&m_vu1, &m_memory, &m_gs);
 #endif
     PSPadBackend::setScriptMemory(m_memory.getRDRAM());
-#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round HX1: no VU0 / VU1 on native-only builds)
     m_memory.setVu1MscalCallback([this](uint32_t startPC, uint32_t top, uint32_t itop)
                                  {
                                      // On the MTVU worker the EE context belongs to another
@@ -1238,7 +1241,7 @@ bool PS2Runtime::syncCoreSubsystems()
                                          (m_vu1.state().stoppedByT ? 0x0400u : 0u); });
 #endif
     resetIop();
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
     m_vu0.reset();
     m_vu1.reset();
 #endif
@@ -1252,7 +1255,7 @@ namespace
 {
     // Host audio: the IOP's SPU2 produces 48 kHz stereo into a ring buffer
     // that raylib's audio thread drains through this callback.
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
     std::atomic<ps2x::iop::SoundSystem *> g_spu2AudioSource{nullptr}; // round RT2: the sound system itself
 #else
     std::atomic<ps2x::iop::IopSubsystem *> g_spu2AudioSource{nullptr};
@@ -1320,7 +1323,7 @@ bool PS2Runtime::initialize(const char *title)
     {
         // PS2X_VU1_GEN=<dump dir>:<output dir> writes recompiled VU1 microcode
         // for every image saved with PS2X_VU1_DUMP, then exits.
-#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round HX1: no VU0 / VU1 on native-only builds)
         if (const char *gen = std::getenv("PS2X_VU1_GEN"))
         {
             const std::string spec(gen);
@@ -1352,14 +1355,14 @@ bool PS2Runtime::initialize(const char *title)
         InitWindow(HOST_WINDOW_WIDTH, HOST_WINDOW_HEIGHT, title); // raylib vita does not support audio
 #else
         // PS2X_HIDDEN_WINDOW=1: the window created hidden (test runs that must not appear on screen).
-#if defined(PLATFORM_VITA)
+#if defined(PLATFORM_VITA) || defined(PLATFORM_IOS)
         SetConfigFlags(FLAG_WINDOW_RESIZABLE);
 #else
         SetConfigFlags(FLAG_WINDOW_RESIZABLE | (std::getenv("PS2X_HIDDEN_WINDOW") ? FLAG_WINDOW_HIDDEN : 0));
 #endif
         InitWindow(HOST_WINDOW_WIDTH, HOST_WINDOW_HEIGHT, title);
         PSPadBackend::installGamepadMappings();
-#if defined(__APPLE__)
+#if defined(__APPLE__) && !defined(PLATFORM_IOS)
         if (std::getenv("PS2X_GS_HW"))
         {
             // The hardware GS renderer draws on the GS worker thread: give it a
@@ -1448,7 +1451,7 @@ bool PS2Runtime::initialize(const char *title)
         SetAudioStreamBufferSizeDefault(audioFrames); // the Vita's device takes it when opened
         InitAudioDevice();
         // PS2X_NO_SPU2_AUDIO=1 keeps the SPU2 silent on the host.
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
         if (IsAudioDeviceReady() && m_sound && !std::getenv("PS2X_NO_SPU2_AUDIO"))
         {
             static AudioStream spu2Stream{};
@@ -1731,7 +1734,7 @@ bool PS2Runtime::loadELF(const std::string &elfPath)
         return false;
     }
 
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
     resetIop(); // round RT2: the sound system and the module records
 #else
     m_iopSubsystem->reset();
@@ -2414,7 +2417,7 @@ void PS2Runtime::SignalException(R5900Context *ctx, PS2Exception exception)
                        exception == EXCEPTION_TLB_REFILL);
 }
 
-#if !defined(__vita__) // (round HX1: no VU0 / VU1 on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round HX1: no VU0 / VU1 on native-only builds)
 void PS2Runtime::executeVU0Microprogram(uint8_t *rdram, R5900Context *ctx, uint32_t address)
 {
     const hx1::Time hx1Time(hx1::kVu0Micro);
@@ -3199,7 +3202,7 @@ void PS2Runtime::Store128(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, __m
     }
 }
 
-#if !defined(__vita__) // (round RT2: no GIF on the Vita; only the recompiler's GIF-kick pattern calls it, SotC's code has none)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: no GIF on native-only builds; only the recompiler's GIF-kick pattern calls it, SotC's code has none)
 void PS2Runtime::kickGifDmaChainFromMMIO(uint8_t *rdram,
                                          R5900Context *ctx,
                                          uint32_t dPcrValue,
@@ -3439,10 +3442,14 @@ void PS2Runtime::run()
 
     RUNTIME_LOG("Starting execution at address 0x" << std::hex << m_cpuContext.pc << std::dec);
 
-    // A blank image to use as a framebuffer
+    // A blank image to use as a framebuffer (unused on iOS where native Metal renders directly)
+#if defined(PLATFORM_IOS)
+    Texture2D frameTex{};
+#else
     Image blank = GenImageColor(FB_WIDTH, FB_HEIGHT, BLANK);
     Texture2D frameTex = LoadTextureFromImage(blank);
     UnloadImage(blank);
+#endif
 
     // One host frame: the game picture (4:3 / stretch / integer), the FPS
     // overlay, the debug UI and the settings menu.
@@ -3458,7 +3465,11 @@ void PS2Runtime::run()
             const float screenHeight = static_cast<float>(GetScreenHeight());
             // The PS2 picture is 4:3 whatever its pixel size (512x448, 640x448...); round U1: 16:9 when the game's Screen
             // Aspect Ratio is 16:9 (its anamorphic wide view, u1_screen.cpp; a 960 x 544 screen shows it 960 x 540).
+#if defined(PLATFORM_IOS)
+            const float aspect = hostmenu::u1On() && hostmenu::g_pictureWide.load(std::memory_order_relaxed) ? ps2x_ios_wide_aspect() : 4.0f / 3.0f;
+#else
             const float aspect = hostmenu::u1On() && hostmenu::g_pictureWide.load(std::memory_order_relaxed) ? 16.0f / 9.0f : 4.0f / 3.0f;
+#endif
             const int screenMode = hostmenu::settings().screenMode.load(std::memory_order_relaxed);
             float dstWidth = std::min(screenWidth, screenHeight * aspect);
             float dstHeight = dstWidth / aspect;
@@ -3509,6 +3520,23 @@ void PS2Runtime::run()
                 DrawRectangle(8, 8, MeasureText(label, 24) + 16, 32, Color{0, 0, 0, 170});
                 DrawText(label, 16, 12, 24, g_pictureLabelNative ? Color{120, 200, 255, 255} : Color{255, 210, 120, 255});
             }
+#if defined(PLATFORM_IOS)
+            {
+                // Update real game FPS every 0.5 s for the iOS Retina stats pill
+                // (even when hidden, so toggling stats ON shows live FPS immediately).
+                static double windowStart = GetTime();
+                static uint64_t lastChains = 0;
+                const double now = GetTime();
+                if (now - windowStart >= 0.5)
+                {
+                    const uint64_t chains = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
+                    const int gameFps = static_cast<int>((chains - lastChains) / (now - windowStart) + 0.5);
+                    lastChains = chains;
+                    windowStart = now;
+                    ps2x_ios_note_game_fps(gameFps);
+                }
+            }
+#else
             if (hostmenu::settings().showFps.load(std::memory_order_relaxed))
             {
                 // FPS overlay: game frames = display lists sent to VIF1 per second.
@@ -3527,6 +3555,7 @@ void PS2Runtime::run()
                 DrawRectangle(8, GetScreenHeight() - 30, MeasureText(fpsText.c_str(), 20) + 12, 26, Color{0, 0, 0, 160});
                 DrawText(fpsText.c_str(), 14, GetScreenHeight() - 27, 20, Color{120, 255, 120, 255});
             }
+#endif
             if (m_debugUiInitialized && m_debugUiDrawCallback)
             {
                 m_debugUiDrawCallback(*this, m_debugUiUserData);
@@ -3676,6 +3705,18 @@ void PS2Runtime::run()
 #endif
     while (!isStopRequested() && !gameThreadFinished.load(std::memory_order_acquire))
     {
+#if defined(PLATFORM_IOS)
+        if (ps2x_ios_is_paused())
+        {
+            std::this_thread::sleep_for(std::chrono::milliseconds(30));
+            if (WindowShouldClose() || hostmenu::quitRequested())
+            {
+                requestStop();
+                break;
+            }
+            continue;
+        }
+#endif
         // (Round IN1: the 30 fps cap and Steady 20 are gone: the display shows each picture at the first refresh after it
         // is ready, as set once at the start, SetTargetFPS(60).)
         PS2_IF_AGRESSIVE_LOGS({
@@ -3742,8 +3783,8 @@ void PS2Runtime::run()
         });
         uint32_t presentWidth = FB_WIDTH;
         uint32_t presentHeight = DEFAULT_DISPLAY_HEIGHT;
-#if !(defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM))
-        // (The Vita shows the native picture from the render thread, its present hook; it has no GS display to upload.)
+#if !defined(PS2X_NATIVE_ONLY)
+        // (Native-only builds have no GS display to upload.)
         UploadFrame(frameTex, this, presentWidth, presentHeight);
 #endif
 #if !(defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM))
@@ -3755,6 +3796,15 @@ void PS2Runtime::run()
         if (native_renderer::shown())
         {
             uint32_t nw = 0, nh = 0;
+#if defined(PLATFORM_IOS)
+            if (ps2x_ios_has_native_metal_texture(&nw, &nh) && nw && nh)
+            {
+                nativeTex = Texture2D{PS2X_IOS_NATIVE_TEX_ID, static_cast<int>(nw), static_cast<int>(nh), 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+                presentWidth = nw;
+                presentHeight = nh;
+                nativeOnScreen = true;
+            }
+#else
             if (native_renderer::latestFrame(nativePixels, nw, nh) && nw && nh && nativePixels.size() >= static_cast<size_t>(nw) * nh * 4u)
             {
                 // The display shows colour only (the PS2's CRTC ignores alpha):
@@ -3775,6 +3825,7 @@ void PS2Runtime::run()
                 presentHeight = nh;
                 nativeOnScreen = true;
             }
+#endif
         }
         const Texture2D &shownTex = nativeOnScreen ? nativeTex : (g_directFrame.id ? g_directFrame : frameTex);
         // F8: the same moment twice, for comparing: the emulated picture (the
@@ -3853,8 +3904,8 @@ void PS2Runtime::run()
                 const double windowUs = std::max(1.0, static_cast<double>(std::chrono::duration_cast<std::chrono::microseconds>(now - lastLoad).count()));
                 lastLoad = now;
                 std::string line = "[load]";
-#if defined(__vita__)
-                // Round RT1: the Vita has no VU1, GIF or GS thread (HX1): only the game thread's share is printed.
+#if defined(PS2X_NATIVE_ONLY)
+                // Round RT1: native-only builds have no VU1, GIF or GS thread (HX1): only the game thread's share is printed.
                 constexpr int kLoadSlots = 1;
 #else
                 constexpr int kLoadSlots = ps2_load::kSlots;
@@ -3866,7 +3917,7 @@ void PS2Runtime::run()
                     lastWait[i] = wait;
                     line += std::string(" ") + ps2_load::kNames[i] + "=" + std::to_string(static_cast<int>(busy + 0.5)) + "%";
                 }
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
                 const uint64_t glWait = ps2_load::gsGlLockWaitUs.load(std::memory_order_relaxed);
                 line += " gsWaitsHostGl=" + std::to_string(static_cast<int>(100.0 * (glWait - lastGlWait) / windowUs + 0.5)) + "%";
                 lastGlWait = glWait;
@@ -3878,9 +3929,9 @@ void PS2Runtime::run()
             static uint64_t lastStatChains = 0;
             static uint64_t lastHostFrames = 0;
             const uint64_t statChains = ps2_stats::vif1Chains.load(std::memory_order_relaxed);
-#if defined(__vita__)
-            // Round RT1: the Vita's line without the emulated VU1 / VIF / GS / GIF counters (no such thread or unit
-            // since HX1: every one printed 0) and the GS presentation count (the render thread shows the pictures).
+#if defined(PS2X_NATIVE_ONLY)
+            // Round RT1: native-only line without the emulated VU1 / VIF / GS / GIF counters (no such thread or unit
+            // since HX1: every one printed 0).
             std::cerr << "[stats] t=" << static_cast<int>(GetTime())
                       << " gameFps=" << (statChains - lastStatChains) / 5.0
                       << " frames=" << statChains
@@ -3981,7 +4032,7 @@ void PS2Runtime::run()
 #endif
         }
 
-#if !defined(__vita__) // (round RT2: no GS local memory on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: no GS local memory on native-only builds)
         // PS2X_DUMP_GS_BUFFERS_AT=<s> PS2X_DUMP_GS_BUFFERS="psm:block:bw:w:h;...":
         // write GS local-memory buffers (read through the GS swizzle) as PPM files.
         static const double gsBufferDumpAt = []
@@ -4054,7 +4105,7 @@ void PS2Runtime::run()
                 std::fclose(dump);
                 std::cerr << "[dump] guest RAM written to " << path << " at t=" << GetTime() << std::endl;
             }
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
             if (const char *vramPath = std::getenv("PS2X_DUMP_GSVRAM_PATH"))
             {
                 if (FILE *dump = std::fopen(vramPath, "wb"))

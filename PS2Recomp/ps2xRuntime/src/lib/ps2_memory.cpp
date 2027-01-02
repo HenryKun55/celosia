@@ -11,7 +11,7 @@
 #include "runtime/ps2_fast_paths.h"
 #include "runtime/ps2_address.h"
 #include "runtime/gs/gs_frontend.h"
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
 #include "runtime/gs/gs_async_backend.h"
 #endif
 #include "ps2_log.h"
@@ -24,7 +24,7 @@
 #include <stdexcept>
 #include <algorithm>
 #include <optional>
-#if !defined(__vita__) // (round RT2: no VIF1 walk and no GIF scan on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: no VIF1 walk and no GIF scan on the Vita)
 #include "ps2_vif1_compact.h"
 #include "ps2_gif_events.h"
 #endif
@@ -268,13 +268,13 @@ PS2Memory::PS2Memory()
     : m_rdram(nullptr), m_scratchpad(nullptr), m_seenGifCopy(false), m_gsVRAM(nullptr)
 {
     ps2SetScratchpadHostPtr(nullptr);
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
     const char *mtvu = std::getenv("PS2X_MTVU");
     m_mtvuEnabled = !mtvu || std::atoi(mtvu) != 0; // PS2X_MTVU=0: VU1 on the EE thread
 #endif
 }
 
-#if !defined(__vita__) // (round RT2: no VU1 worker on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: no VU1 worker on the Vita)
 namespace
 {
     thread_local bool t_onVu1Worker = false;
@@ -298,7 +298,7 @@ namespace
     constexpr uint32_t kM1ScratchOffset = PS2_RAM_SIZE + 0x10000u;
 }
 
-#if !defined(__vita__) // (round RT2: the VU1 worker, its jobs, the asynchronous VIF1 walk: none on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: the VU1 worker, its jobs, the asynchronous VIF1 walk: none on the Vita)
 bool PS2Memory::onVu1Worker()
 {
     return t_onVu1Worker;
@@ -337,7 +337,7 @@ void PS2Memory::mtvuWorkerLoop()
     // VU1 float math rounds toward zero, like the game thread's.
     ps2SetEeFloatingPointMode();
     // GS draws from VIF1/GIF reach the GS worker in bulk, once per job.
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
     GSAsyncBackend::SetThreadStaging(true);
 #endif
     std::unique_lock<std::mutex> lock(m_mtvuMutex);
@@ -361,13 +361,13 @@ void PS2Memory::mtvuWorkerLoop()
             job.marker();
         else if (job.gif)
             submitGifPacket(GifPathId::Path3, job.data.data(), static_cast<uint32_t>(job.data.size()), false);
-#if !defined(__vita__) // (round HX1: the Vita's jobs carry no VIF1 data: the paths are read for their events)
+#if !defined(PS2X_NATIVE_ONLY) // (round HX1: the Vita's jobs carry no VIF1 data: the paths are read for their events)
         else
             processVIF1Data(job.data.data(), static_cast<uint32_t>(job.data.size()));
 #endif
         if (m_gifArbiter)
             m_gifArbiter->drain();
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
         GSAsyncBackend::PublishThreadStaged();
 #endif
         ps2_stats::tlVu1DoneUs.store(ps2_stats::nowUs(), std::memory_order_relaxed);
@@ -470,7 +470,7 @@ struct PS2Memory::Vif1Async
 
 PS2Memory::~PS2Memory()
 {
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
     if (m_vif1A)
     {
         {
@@ -566,7 +566,7 @@ bool PS2Memory::initialize(size_t ramSize)
     m_gsWriteCount.store(0, std::memory_order_relaxed);
     m_vifWriteCount.store(0, std::memory_order_relaxed);
     m_codeRegions.clear();
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
     m_path3Masked = false;
     m_path3MaskedFifo.clear();
     m_vif1PendingPath2ImageQwc = 0u;
@@ -628,7 +628,7 @@ bool PS2Memory::initialize(size_t ramSize)
         gs_regs.dispfb2 = gs_regs.dispfb1;
         gs_regs.display2 = gs_regs.display1;
 
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
         // Allocate GS VRAM (4MB), page aligned so a GPU rasterizer can share it. (Round HX1: none on the Vita: no GS.)
         m_gsVRAM = static_cast<uint8_t *>(::operator new[](PS2_GS_VRAM_SIZE, kGsVramAlignment));
         std::memset(m_gsVRAM, 0, PS2_GS_VRAM_SIZE);
@@ -646,7 +646,7 @@ bool PS2Memory::initialize(size_t ramSize)
         markVU0CodeModified();
         markVU1CodeModified();
 
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
         // Initialize VIF registers
         memset(&vif0_regs, 0, sizeof(vif0_regs));
         memset(&vif1_regs, 0, sizeof(vif1_regs));
@@ -1395,7 +1395,7 @@ void PS2Memory::write128(uint32_t address, __m128i value)
 
     if (!scratch && physAddr == 0x10004000u) // VIF0_FIFO
     {
-#if !defined(__vita__) // (round HX1: no VIF interpreter on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round HX1: no VIF interpreter on the Vita)
         alignas(16) uint8_t fifoData[16];
         _mm_storeu_si128(reinterpret_cast<__m128i *>(fifoData), value);
         processVIF0Data(fifoData, sizeof(fifoData));
@@ -1405,7 +1405,7 @@ void PS2Memory::write128(uint32_t address, __m128i value)
     if (!scratch && physAddr == 0x10005000u) // VIF1_FIFO
     {
         syncVu1();
-#if !defined(__vita__) // (round RT2: no VIF on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: no VIF on the Vita)
         alignas(16) uint8_t fifoData[16];
         _mm_storeu_si128(reinterpret_cast<__m128i *>(fifoData), value);
         processVIF1Data(fifoData, sizeof(fifoData));
@@ -1516,7 +1516,7 @@ namespace
     }
 }
 
-#if !defined(__vita__) // (round HX1: no VIF1 chain walk on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round HX1: no VIF1 chain walk on the Vita)
 namespace
 {
     // Round 31's packet cache: what one CALL target's packet did, by the
@@ -1636,7 +1636,7 @@ namespace
 }
 #endif
 
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
 // ---- Round RT2: the display list's kick without a DMA / VIF / GIF model (the Vita; ps2_memory.h, displayKick) ----
 // HX1 had already stopped walking the chain on the Vita: the kick recorded the frame's FINISH (the only GS event the game's
 // chains carry: 46 800 of 46 800 chains over four routes, docs/decomp_hx1.md section 3) and the channel's completion, applied
@@ -1713,7 +1713,7 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
     const hx1::Time hx1Time(hx1Kick ? hx1::kDmaKick : hx1::kLayers);
     // Round 60: a display list in flight is applied before the guest (or the
     // host for it) writes a GIF / VIF / DMA register.
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
     if (m_displayFinishPending && address >= 0x10003000u && address < 0x1000F600u) [[unlikely]]
         displayJoin(kJoinRegWrite);
 #else
@@ -1845,7 +1845,7 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
     if (address >= 0x10003C00u && address < 0x10003E00u)
     {
         m_vifWriteCount.fetch_add(1, std::memory_order_relaxed);
-#if !defined(__vita__) // (round RT2: no VIF1 on the Vita: its registers are only what the game stored)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: no VIF1 on the Vita: its registers are only what the game stored)
         switch (address)
         {
         case 0x10003C10u:     // VIF1_FBRST
@@ -1935,7 +1935,7 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
                 return true;
             }
 
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
             // Round RT2: no DMA engine on the Vita. The game's display list goes through iosDmaSendSChainPath1 (answered on the
             // host: displayKick) and its frame-buffer copy through iosCopyFrameBuffer (nothing for the Vita to draw); a VIF / GIF
             // channel the guest starts by itself completes at once with no transfer (guestChannelStarted).
@@ -2152,7 +2152,7 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
                         return true;
                     }();
                     (void)asyncEnvRead;
-#if !defined(__vita__) // (round HX1: the Vita walks no VIF1 chain)
+#if !defined(PS2X_NATIVE_ONLY) // (round HX1: the Vita walks no VIF1 chain)
                     if (walk2 && t_hostIo && ps2_fast_paths::g_dmaAsync)
                     {
                         // Round 60: the walk on the DMA worker; CHCR.STR stays
@@ -2538,7 +2538,7 @@ void PS2Memory::completeDmacChannel(uint32_t channelBase, uint32_t cause)
     m_ioRegisters[kDStat] = dstat;
 }
 
-#if !defined(__vita__) // (round RT2: the DMA transfers, GIF packets and PATH3 queue: none on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: the DMA transfers, GIF packets and PATH3 queue: none on the Vita)
 void PS2Memory::processPendingTransfers()
 {
     vif1AsyncJoin(kJoinOther); // round 60 (no-op inside its own apply)
@@ -2662,7 +2662,7 @@ void PS2Memory::processPendingTransfers()
     m_pendingGifTransfers.clear();
 
     const bool hadVif0 = !m_pendingVif0Transfers.empty();
-#if !defined(__vita__) // (round HX1: no VIF interpreter and no VU on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round HX1: no VIF interpreter and no VU on the Vita)
     for (auto &p : m_pendingVif0Transfers)
     {
         if (!p.chainData.empty())
@@ -2722,7 +2722,7 @@ void PS2Memory::processPendingTransfers()
     m_pendingVif0Transfers.clear();
 
     const bool hadVif1 = !m_pendingVif1Transfers.empty() || m_mtvuDeferredVif1;
-#if !defined(__vita__) // (round HX1: no VIF interpreter and no VU on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round HX1: no VIF interpreter and no VU on the Vita)
     for (auto &p : m_pendingVif1Transfers)
     {
         if (!p.chainData.empty())
@@ -3199,7 +3199,7 @@ uint32_t PS2Memory::readIORegister(uint32_t address)
     g_mmioCensus.count(address, false);
     if (hx1::g_on && !t_hostIo)
         hx1::mmio(address, false);
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
     if (m_displayFinishPending && ((address >= 0x10003000u && address < 0x1000F600u) || isGsPrivReg(address))) [[unlikely]]
         displayJoin(kJoinRegRead); // round RT2 (round 60's join)
 #else
@@ -3295,7 +3295,7 @@ uint32_t PS2Memory::readIORegister(uint32_t address)
 
         // M3R and IMT mirror GIF_MODE, PSE mirrors GIF_CTRL, and M3P is the
         // effective PATH3 mask controlled by the VIF1 MSKPATH3 command.
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
         constexpr bool m_path3Masked = false; // (round RT2: no VIF1 to mask PATH3 on the Vita)
 #endif
         stat = (stat & ~0xFu) |
@@ -3515,7 +3515,7 @@ void PS2Memory::clearModifiedFlag(uint32_t address, uint32_t size)
 //   it ends clean. Those codes' effects depend on CYCLE (kept) and on BASE /
 //   OFST / ITOPS / TOPS / DBF, which no kept code changes but MSCAL, which
 //   replay() runs in order: the result is the walk's.
-#if !defined(__vita__) // (round HX1: no VIF1 chain walk on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round HX1: no VIF1 chain walk on the Vita)
 void PS2Memory::walkVif1Chain(Vif1Walker &walker, GifEventScanner &gif, Vif1ChainState &st, bool tie, bool useCache, void *)
 {
     const int kMaxChainTags = 1 << 20;
@@ -3838,7 +3838,7 @@ namespace
 }
 
 
-#if !defined(__vita__) // (round HX1: no DMA walk thread on the Vita)
+#if !defined(PS2X_NATIVE_ONLY) // (round HX1: no DMA walk thread on the Vita)
 void PS2Memory::vif1AsyncKick(const Vif1ChainState &st, bool tie, uint32_t chcr)
 {
     if (!m_vif1A)
@@ -3907,7 +3907,7 @@ void PS2Memory::vif1AsyncLoop()
 }
 #endif
 
-#if !defined(__vita__) // (round RT2: the Vita's display kick is displayKick / displayJoin)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: the Vita's display kick is displayKick / displayJoin)
 bool PS2Memory::vif1AsyncJoin(int reason)
 {
     if (!m_vif1AsyncPending.load(std::memory_order_relaxed) || !m_vif1A)
@@ -4033,7 +4033,7 @@ void PS2Memory::hostStopEeTimer(size_t index)
     m_timerBudget = cyclesUntilNextEeTimerInterruptNow();
 }
 
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
 bool PS2Memory::hostChannelBusy(uint32_t channelBase)
 {
     vif1AsyncJoin(kJoinPoll);
@@ -4079,7 +4079,7 @@ namespace ps2_fast_paths
     }();
 }
 
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
 bool GifEventScanner::fast() { return ps2_fast_paths::g_dmaWalkFast; }
 #endif
 

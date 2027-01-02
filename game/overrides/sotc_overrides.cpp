@@ -11,7 +11,7 @@
 #include "game_overrides.h"
 #include "lean_hot.h"
 #include "runtime/ee_scheduler.h"
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
 #include "ps2x/iop/iop_subsystem.h"
 #endif
 #include "runtime/ps2_stats.h"
@@ -93,7 +93,7 @@ namespace
             // With SOTC_NATIVE the IOP runs no code from the start (the boot's
             // layout made deterministic by heapHook); PS2X_NATIVE_IOP_BOOT=0
             // keeps the IRXs for the boot, the emulated IOP stopping here.
-#if !defined(__vita__) // (round RT2: the Vita has no IOP at all)
+#if !defined(PS2X_NATIVE_ONLY) // (round RT2: native-only builds have no IOP at all)
             if (ps2x::iop::IopSubsystem *iop = runtime->iopSubsystem())
                 iop->enterNativeMode();
 #endif
@@ -345,7 +345,7 @@ namespace
         // ---- the draw paths' polls
         uint64_t chkGpDlTransExec(PS2Runtime &runtime)
         {
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
             // Round RT2: the display list's FINISH first if it waits (the poll's join), then: nothing in flight.
             runtime.memory().displayJoin(PS2Memory::kJoinPoll);
             return 0u;
@@ -355,7 +355,7 @@ namespace
         }
         uint64_t checkDrawFinish(PS2Runtime &runtime)
         {
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
             runtime.memory().displayJoin(PS2Memory::kJoinPoll); // round RT2: the FINISH first, then: all idle
             return 1u;
 #else
@@ -441,8 +441,8 @@ namespace
         // ---- the display list's kick and the frame-buffer copy
         void dmaSendPath1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-#if defined(__vita__)
-            // Round RT2: the paths are always idle on the Vita once the last FINISH is joined (the idle test's join), so
+#if defined(PS2X_NATIVE_ONLY)
+            // Round RT2: the paths are always idle on native-only builds once the last FINISH is joined (the idle test's join), so
             // the game's own wait never runs; the kick is the frame clock and the FINISH (PS2Memory::displayKick).
             runtime->memory().displayJoin(PS2Memory::kJoinPoll);
             runtime->raiseGsInterrupt(rdram);
@@ -463,7 +463,7 @@ namespace
             ctx->pc = GPR_U32(ctx, 31);
         }
 
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
         // The draw environment (0x213810): the display and the draw buffers' sizes.
         constexpr uint32_t kDrawEnv = 0x00213810u;
         struct DrawEnv
@@ -524,7 +524,7 @@ namespace
 #endif
         void copyFrameBuffer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
             // Round RT2: the draw buffer's copy to the display one is the GS's work (a packet the GS ran, nobody else reads
             // it); the native renderer presents its own picture. What stays is the game's order: the FINISH waiting joined
             // (the idle test), the GS interrupt raised before and after, as around the packet's kick.

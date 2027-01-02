@@ -1,4 +1,4 @@
-#if defined(__APPLE__)
+#if defined(__APPLE__) && !defined(PLATFORM_IOS)
 #include "GLFW/glfw3.h"
 #endif
 #include <atomic>
@@ -102,7 +102,7 @@ namespace
     // joystick calls belong on the main thread.
     void scanControllers()
     {
-#if defined(__APPLE__)
+#if defined(__APPLE__) && !defined(PLATFORM_IOS)
         static uint32_t known = 0;
         uint32_t present = 0;
         for (int jid = GLFW_JOYSTICK_1; jid <= GLFW_JOYSTICK_LAST; ++jid)
@@ -128,14 +128,14 @@ namespace
 
 void PSPadBackend::pollControllers()
 {
-#if !defined(PLATFORM_VITA)
+#if !defined(PLATFORM_VITA) && !defined(PLATFORM_IOS)
     scanControllers();
 #endif
 }
 
 void PSPadBackend::installGamepadMappings()
 {
-#if !defined(PLATFORM_VITA)
+#if !defined(PLATFORM_VITA) && !defined(PLATFORM_IOS)
     // SDL_GameControllerDB lines for controllers whose macOS mapping raylib's GLFW does not carry.
     // 8BitDo Ultimate 2 Wireless over Bluetooth: the Ultimate 2C's macOS layout (triggers a4 / a5,
     // right stick a2 / a3), the same as SDL_GameControllerDB's Ultimate 2 Bluetooth line for Linux.
@@ -758,7 +758,7 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
                 wasAim = aim;
                 const bool want = po.gyroMode != pad_options::kGyroOff;
                 float yaw = 0.0f, pitch = 0.0f;
-#if defined(PLATFORM_VITA)
+#if defined(PLATFORM_VITA) || defined(PLATFORM_IOS)
                 GetMotionRates(want, &yaw, &pitch);
 #endif
                 yaw += scriptYaw;

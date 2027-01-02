@@ -28,6 +28,9 @@
 
 #include "ps2_runtime.h"
 #include "ps2_runtime_macros.h"
+#if defined(PLATFORM_IOS)
+#include "ios_bridge.h"
+#endif
 #include "runtime/native_tuning.h"
 #include "runtime/native_recorder.h"
 #include "runtime/host_menu.h"
@@ -4819,7 +4822,30 @@ namespace sotc_native
         {
             const sotc_p2::Scope z4b(z4sync::id(z4sync::bHandover));
             ps2_hang::mark(ps2_hang::kGame, "hands the frame to the render thread");
+#if defined(PLATFORM_IOS)
+            const uint32_t scrH = static_cast<uint32_t>(std::max(1, ps2x_ios_screen_height()));
+            uint32_t rh = std::min(scrH, static_cast<uint32_t>(448.0f * scale + 0.5f));
+            const float targetAspect = hostmenu::u1On() && hostmenu::g_pictureWide.load(std::memory_order_relaxed)
+                                           ? ps2x_ios_wide_aspect()
+                                           : (4.0f / 3.0f);
+            uint32_t rw = static_cast<uint32_t>(rh * targetAspect + 0.5f);
+            if (rw > 2560u)
+            {
+                rh = std::max(1u, static_cast<uint32_t>(2560.0f / targetAspect + 0.5f));
+                rw = 2560u;
+            }
+            static uint32_t loggedRw = 0, loggedRh = 0;
+            if (loggedRw != rw || loggedRh != rh)
+            {
+                loggedRw = rw;
+                loggedRh = rh;
+                std::fprintf(stderr, "[ios:render] native Metal target=%ux%u (scale=%.2f aspect=%.4f)\n",
+                             rw, rh, static_cast<double>(scale), static_cast<double>(targetAspect));
+            }
+            native_renderer::endFrame(rw, rh);
+#else
             native_renderer::endFrame(static_cast<uint32_t>(512.0f * scale + 0.5f), static_cast<uint32_t>(448.0f * scale + 0.5f));
+#endif
         }
         // SOTC_NATIVE=2: both drawn, the emulated picture shown unless F9
         // asked for the native one (Tuning::bothShowNative).
@@ -6973,7 +6999,7 @@ namespace sotc_native
         }
     }
 
-#if defined(__APPLE__)
+#if defined(__APPLE__) && !defined(PS2X_NATIVE_ONLY)
 }
 extern std::atomic<uint64_t> ps2xGsPairTrace; // gs_cpu_backend.cpp
 extern char ps2xGsPairTraceDir[1024];
@@ -7131,7 +7157,7 @@ namespace sotc_native
                 endFrame();
                 dw1::g_endUs = dw1::nowUs() - dw1Start;
             }
-#if defined(__APPLE__)
+#if defined(__APPLE__) && !defined(PS2X_NATIVE_ONLY)
             pairDump(g_frame);
 #endif
             g_skinRecords.clear();
@@ -7511,18 +7537,38 @@ namespace sotc_native
         }
         if (kept || !u1Narrowed(source, ra) || options_pages::shown())
             return; // (the port's options pages over the game's Options screen: its backdrop across the screen, as the pages)
+#if defined(PLATFORM_IOS)
+        const float inv = (4.0f / 3.0f) / ps2x_ios_wide_aspect();
+        const float edgeShift = 1.0f - inv;
+        if (source == kU3Right || source == kU3Left)
+        {
+            const float shift = source == kU3Right ? edgeShift : -edgeShift;
+            for (native_renderer::Vertex &v : batch)
+                v.x = v.x * inv + (depth ? shift * v.z : shift);
+            return;
+        }
+        // Only untextured full-width quads (fades, dimmings) stay full-width; textured title
+        // banners, logos, and full-width sign quads keep exact 4:3 proportions centered.
+        if (!textured && lo <= -0.97f && hi >= 0.97f)
+            return;
+        for (native_renderer::Vertex &v : batch)
+            v.x *= inv;
+#else
+        constexpr float inv = 0.75f;
+        constexpr float edgeShift = 0.25f;
         if (source == kU3Right || source == kU3Left)
         {
             // (round U3: every batch of the element alike, whatever its own extent; a depth-tested vertex carries x w, w in z)
-            const float shift = source == kU3Right ? 0.25f : -0.25f;
+            const float shift = source == kU3Right ? edgeShift : -edgeShift;
             for (native_renderer::Vertex &v : batch)
-                v.x = v.x * 0.75f + (depth ? shift * v.z : shift);
+                v.x = v.x * inv + (depth ? shift * v.z : shift);
             return;
         }
         if (lo <= -0.97f && hi >= 0.97f)
             return; // (a batch over the whole width: a fade, a dimming, a backdrop such as the Options screen's, stays so)
         for (native_renderer::Vertex &v : batch)
-            v.x *= 0.75f;
+            v.x *= inv;
+#endif
     }
 
     // Round VB1 (docs/vb1.md): a 2D primitive whose TEST asks the GS for a depth test (ZTE on, ZTST GEQUAL or GREATER) is

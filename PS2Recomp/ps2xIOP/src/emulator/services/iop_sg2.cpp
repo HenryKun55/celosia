@@ -1,6 +1,6 @@
 #include "iop_sg2.h"
 
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
 #include "native/sound_staging.h"
 #else
 #include "emulator/core/iop_memory.h"
@@ -76,7 +76,7 @@ namespace ps2x::iop::detail
         }
     }
 
-#if defined(__vita__)
+#if defined(PS2X_NATIVE_ONLY)
     Sg2Driver::Sg2Driver(Sg2Memory &memory)
         : m_memory(memory)
     {
@@ -88,7 +88,7 @@ namespace ps2x::iop::detail
     }
 #endif
 
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
     bool Sg2Driver::enabled()
     {
         static const bool on = []
@@ -139,7 +139,7 @@ namespace ps2x::iop::detail
         m_pcmHash.clear();
     }
 
-#if !defined(__vita__)
+#if !defined(PS2X_NATIVE_ONLY)
     RpcResult Sg2Driver::handleRpc(const RpcRequest &request)
     {
         RpcResult result;

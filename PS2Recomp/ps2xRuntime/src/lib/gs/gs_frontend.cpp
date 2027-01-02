@@ -14,7 +14,9 @@ static void bloomAdcCount(const GSContext &c, uint32_t fge, bool adc);
 #if !defined(__vita__)
 #include "runtime/gs/gs_cpu_backend.h"
 #include "runtime/gs/gs_async_backend.h"
+#if !defined(PLATFORM_IOS)
 #include "runtime/gs/gs_hw_backend.h"
+#endif
 #endif
 #include "ps2_log.h"
 #include "runtime/ps2_memory.h"
@@ -136,10 +138,12 @@ namespace
         return nullptr;
 #else
         static const bool synchronous = std::getenv("PS2X_GS_SYNC") != nullptr;
+#if !defined(PLATFORM_IOS)
         // PS2X_GS_HW=1: hardware renderer (GPU render targets, OpenGL).
         static const bool hardware = std::getenv("PS2X_GS_HW") && std::atoi(std::getenv("PS2X_GS_HW")) != 0;
         if (hardware)
             return std::make_unique<GSAsyncBackend>(std::make_unique<GSHwBackend>());
+#endif
         auto backend = std::make_unique<GSCpuBackend>();
         backend->allowGpu();
         if (synchronous)

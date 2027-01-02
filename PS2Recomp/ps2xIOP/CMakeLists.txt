@@ -15,8 +15,9 @@ add_library(ps2_iop STATIC
     src/emulator/services/iop_sg2.cpp
     src/native/sound_mixer.cpp
 )
-if(VITA)
+if(VITA OR PS2X_IS_IOS)
     target_sources(ps2_iop PRIVATE src/native/sound_staging.cpp src/native/sound_system.cpp)
+    target_compile_definitions(ps2_iop PUBLIC PS2X_NATIVE_ONLY=1)
 else()
     target_sources(ps2_iop PRIVATE
         src/iop_module_manager.cpp

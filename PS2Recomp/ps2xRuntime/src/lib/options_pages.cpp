@@ -1585,6 +1585,7 @@ namespace
     }
 
     float g_k = 1.0f;    // screen pixels per 960 x 544 unit
+    float g_ox = 0.0f;   // horizontal centering offset on screens wider than 960:544 (0 on Vita)
     float g_fade = 1.0f; // round M3: the content's fade-in (the tabs and the legend stay)
 
     // A key drawn from the glyphs (no picture): without a key's "@dl:" / "@lang:" (round L2).
@@ -1626,7 +1627,7 @@ namespace
             {
                 const float o = pass == 0 ? 0.75f : 0.0f; // (the game's soft shadow)
                 DrawTexturePro(t.texture, src,
-                               Rectangle{(x - kPad * s + o) * g_k, (y - kPad * s + o) * g_k, t.texture.width * s * g_k, t.texture.height * s * g_k},
+                               Rectangle{g_ox + (x - kPad * s + o) * g_k, (y - kPad * s + o) * g_k, t.texture.width * s * g_k, t.texture.height * s * g_k},
                                Vector2{0, 0}, 0.0f, pass == 0 ? Color{0, 0, 0, shadow} : Color{255, 255, 255, a});
             }
             return;
@@ -1634,7 +1635,7 @@ namespace
         const Font &f = font();
         if (!f.have)
         {
-            DrawText(glyphText(text).c_str(), static_cast<int>(x * g_k), static_cast<int>(y * g_k), static_cast<int>(size * g_k), Color{255, 255, 255, a});
+            DrawText(glyphText(text).c_str(), static_cast<int>(g_ox + x * g_k), static_cast<int>(y * g_k), static_cast<int>(size * g_k), Color{255, 255, 255, a});
             return;
         }
         for (int pass = 0; pass < 2; ++pass)
@@ -1653,7 +1654,7 @@ namespace
                 const Rectangle src{static_cast<float>(gl.x), static_cast<float>(gl.y), static_cast<float>(gl.w), static_cast<float>(f.height)};
                 // (the pictures' baseline sits kPad + their ascent below their top, the glyph cells' too: their tops at y - kPad)
                 DrawTexturePro(f.texture, src,
-                               Rectangle{(pen + gl.left * s + o) * g_k, (y - kPad * s + o) * g_k, gl.w * s * g_k, f.height * s * g_k},
+                               Rectangle{g_ox + (pen + gl.left * s + o) * g_k, (y - kPad * s + o) * g_k, gl.w * s * g_k, f.height * s * g_k},
                                Vector2{0, 0}, 0.0f, pass == 0 ? Color{0, 0, 0, shadow} : Color{255, 255, 255, a});
                 pen += gl.advance * s;
             }
@@ -1668,7 +1669,7 @@ namespace
     void rect(float x, float y, float w, float h, Color c)
     {
         c.a = static_cast<unsigned char>(c.a * g_fade);
-        DrawRectangle(static_cast<int>(x * g_k), static_cast<int>(y * g_k), std::max(1, static_cast<int>(w * g_k)), std::max(1, static_cast<int>(h * g_k)), c);
+        DrawRectangle(static_cast<int>(g_ox + x * g_k), static_cast<int>(y * g_k), std::max(1, static_cast<int>(w * g_k)), std::max(1, static_cast<int>(h * g_k)), c);
     }
 
     // ---- Round M3: the pages' own art (art/menu_art.bin, tools/m3_menu_art.swift) ----
@@ -1802,7 +1803,7 @@ namespace
             return false;
         const Art::Sprite &s = f->second;
         const float w = s.uw * scale, h = s.uh * scale;
-        DrawTexturePro(a.texture, Rectangle{s.x, s.y, s.w, s.h}, Rectangle{(cx - w / 2) * g_k, (cy - h / 2) * g_k, w * g_k, h * g_k}, Vector2{0, 0}, 0.0f,
+        DrawTexturePro(a.texture, Rectangle{s.x, s.y, s.w, s.h}, Rectangle{g_ox + (cx - w / 2) * g_k, (cy - h / 2) * g_k, w * g_k, h * g_k}, Vector2{0, 0}, 0.0f,
                        Color{255, 255, 255, static_cast<unsigned char>(std::clamp(alpha * g_fade, 0.0f, 1.0f) * 255)});
         return true;
     }
@@ -1910,6 +1911,7 @@ void draw(int screenWidth, int screenHeight)
         v = g_view;
     }
     g_k = std::min(screenWidth / 960.0f, screenHeight / 544.0f);
+    g_ox = (static_cast<float>(screenWidth) - 960.0f * g_k) * 0.5f;
     g_fade = 1.0f;
     pageFrame(); // (round L2)
     // the game's legend, bottom right where its own sits (it goes with the game's hidden list)

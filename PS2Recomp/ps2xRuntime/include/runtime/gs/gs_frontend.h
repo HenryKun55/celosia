@@ -120,8 +120,8 @@ public:
     void enableGifWorker(std::function<void()> added, std::function<void()> done);
     // Runs fn after the packets queued so far (inline without the worker).
     void runInGifOrder(std::function<void()> fn);
-#if defined(__vita__)
-    static bool skipRaster() { return true; } // round HX1: no GS rasterizer on the Vita (round RT2: no GS at all)
+#if defined(PS2X_NATIVE_ONLY)
+    static bool skipRaster() { return true; } // round HX1: no GS rasterizer on native-only builds (round RT2: no GS at all)
 #else
     static bool skipRaster();
 #endif
