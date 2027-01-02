@@ -6,9 +6,9 @@ Native iOS port of Celosia (*Shadow of the Colossus*, PS2 USA `SCUS-97472`) runn
 
 ## Highlights
 
-- **Native Apple Metal backend (`native_renderer_metal.mm`)**: zero-copy GPU-to-GPU blit into a private `CAMetalLayer` presentation ring (`maximumDrawableCount = 2`), AFBC-compressed `MTLStorageModePrivate` render target, indexed `ShapePackage` uploads, triple-buffered zero-allocation per-frame mesh ring, and GPU-safe deferred resource release (`dropShapes` / `dropTextures`).
+- **Native Apple Metal backend (`native_renderer_metal.mm`)**: GPU-to-GPU blit into a private `CAMetalLayer` presentation ring (no CPU staging readback, `maximumDrawableCount = 2`), AFBC-compressed `MTLStorageModePrivate` render target, indexed `ShapePackage` uploads, triple-buffered zero-allocation per-frame mesh ring, and GPU-safe deferred resource release (`dropShapes` / `dropTextures`).
 - **Lean native-only runtime (`PS2X_NATIVE_ONLY`)**: reuses Celosia's Vita native-only architecture to drop the emulated GS rasterizer, GS VRAM, VIF1/GIF/VU0/VU1 interpreters, and emulated IOP stack on iOS.
-- **Verified on iPhone 18 Pro Max**: locked **60.0 fps** (`16.7 ms/frame`) at the default `High` (`1.75x`, `1482x784`) preset in both the Shrine of Worship and the Forbidden Lands exterior (~2,000+ draw calls), **~245–275 MB RAM**, **0.00–0.01 ms** per-frame mesh upload, **~8–10% CPU**.
+- **Verified on iPhone 18 Pro Max**: **60 fps average** at the default `High` (`1.75x`, `1482x784`) preset in both the Shrine of Worship and the Forbidden Lands exterior (up to ~2,000 draw calls, with occasional frames of 18–27 ms), **~245–275 MB RAM**, **~3–10% CPU** (all cores), **~16–48% GPU**, and **0.00–0.01 ms** per-frame mesh upload.
 - **Native Hor+ widescreen**: uses the full landscape screen outside the horizontal safe-area insets (clear of Dynamic Island and home indicator) with centered Options pages and bundled multi-language packs (`en`, `es`, `pt-BR`, `fr`, `de`, `it` by default, auto-selected from iOS locale).
 - **Audio**: native SPU2 mixer outputting directly to `AudioToolbox` (`AudioQueue`), cleanly paused on background and resumed on foreground.
 
@@ -71,7 +71,7 @@ Once installed on your iPhone or iPad, you do not need a Mac, cable, or JIT enab
 
 ## Controls, HUD, and settings
 
-- **Physical controllers** (DualSense, Xbox, MFi, GameSir) are detected automatically via `GameController.framework` and hide the on-screen touch pad. The top-right utility pills (`PAD`, `STATS`, `MENU`) remain accessible.
+- **Physical controllers** are detected automatically via `GameController.framework` and hide the on-screen touch pad. The top-right utility pills (`PAD`, `STATS`, `MENU`) remain accessible.
 - **Touch controls** (full multi-touch with haptics):
   - **Floating left stick**: snaps to your left thumb anywhere in the left zone for quick direction reversals.
   - **Touch drag camera**: drag anywhere in the right half of the screen to orbit the camera directly (no fixed thumbstick origin).

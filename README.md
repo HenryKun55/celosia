@@ -30,7 +30,7 @@ hardware it talks to (DMA, IOP, SPU2) is reimplemented as host code.
 | Memory card (libmc2, PCSX2-compatible `memcards/Mcd001.ps2`) | ✅ |
 | New Game, intro, riding Agro, gameplay | ✅ |
 | Performance, Mac (M4 Pro) | 60 fps, drawn at 1536×1344 |
-| iOS (ARM64, Apple Metal, no JIT) | ✅ 60 fps locked at 1482×784 (`1.75x`, configurable up to `3.0x`), ~245–275 MB RAM ([ios/README.md](ios/README.md)) |
+| iOS (ARM64, Apple Metal, no JIT) | ✅ 60 fps average at 1482×784 (`1.75x`, configurable up to `3.0x`), ~245–275 MB RAM ([ios/README.md](ios/README.md)) |
 | PS Vita | ✅ builds and runs (18–25 fps in Vita3K's intro); fidelity and speed in progress |
 | Decompilation | started: software doubles rewritten and proven ([docs/decomp.md](docs/decomp.md)) |
 
