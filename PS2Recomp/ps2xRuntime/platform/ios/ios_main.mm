@@ -208,6 +208,24 @@ typedef NS_ENUM(NSInteger, CelosiaBtnRole) {
 @property (nonatomic, strong) UILabel *label;
 @end
 
+static NSString *celosiaAccessibleName(NSString *title, CelosiaBtnRole role)
+{
+    if (role == CelosiaBtnRoleGrabLock) return @"Grab Lock (R1)";
+    if (role == CelosiaBtnRoleUtilityPad) return @"Toggle Touch Controls";
+    if (role == CelosiaBtnRoleUtilityStats) return @"Toggle Performance Stats";
+    if (role == CelosiaBtnRoleUtilityMenu) return @"Port Settings Menu";
+    if ([title isEqualToString:@"△"]) return @"Triangle";
+    if ([title isEqualToString:@"○"]) return @"Circle";
+    if ([title isEqualToString:@"✕"]) return @"Cross";
+    if ([title isEqualToString:@"□"]) return @"Square";
+    if ([title isEqualToString:@"▲"]) return @"D-Pad Up";
+    if ([title isEqualToString:@"▼"]) return @"D-Pad Down";
+    if ([title isEqualToString:@"◀"]) return @"D-Pad Left";
+    if ([title isEqualToString:@"▶"]) return @"D-Pad Right";
+    if ([title isEqualToString:@"SEL"]) return @"Select";
+    return title;
+}
+
 @implementation CelosiaTouchButton
 - (instancetype)initWithTitle:(NSString *)title buttonId:(int)btnId circle:(BOOL)circle role:(CelosiaBtnRole)role
 {
@@ -219,8 +237,12 @@ typedef NS_ENUM(NSInteger, CelosiaBtnRole) {
         _circle = circle;
         _role = role;
         self.userInteractionEnabled = NO;
+        self.isAccessibilityElement = YES;
+        self.accessibilityLabel = celosiaAccessibleName(title, role);
+        self.accessibilityTraits = UIAccessibilityTraitButton;
         self.layer.borderWidth = circle ? 1.25 : 1.0;
         _label = [[UILabel alloc] init];
+        _label.isAccessibilityElement = NO;
         _label.text = title;
         _label.textAlignment = NSTextAlignmentCenter;
         _label.font = [UIFont systemFontOfSize:circle ? 18.0 : (role >= CelosiaBtnRoleUtilityPad ? 10.5 : 11.5)
@@ -241,8 +263,40 @@ typedef NS_ENUM(NSInteger, CelosiaBtnRole) {
         self.layer.cornerRadius = MIN(self.bounds.size.height * 0.44, 12.0);
 }
 
+- (void)updateAccessibility
+{
+    UIAccessibilityTraits traits = UIAccessibilityTraitButton;
+    if (_role == CelosiaBtnRoleGrabLock)
+    {
+        if (_locked)
+            traits |= UIAccessibilityTraitSelected;
+        self.accessibilityValue = _locked ? @"Locked" : @"Unlocked";
+    }
+    else if (_role == CelosiaBtnRoleUtilityStats)
+    {
+        if (_locked)
+            traits |= UIAccessibilityTraitSelected;
+        self.accessibilityValue = _locked ? @"On" : @"Off";
+    }
+    else if (_role == CelosiaBtnRoleUtilityPad)
+    {
+        const BOOL shown = [_label.text isEqualToString:@"PAD"];
+        if (shown)
+            traits |= UIAccessibilityTraitSelected;
+        self.accessibilityValue = shown ? @"Shown" : @"Hidden";
+    }
+    else
+    {
+        if (_pressed || _locked)
+            traits |= UIAccessibilityTraitSelected;
+        self.accessibilityValue = nil;
+    }
+    self.accessibilityTraits = traits;
+}
+
 - (void)updateVisual
 {
+    [self updateAccessibility];
     const BOOL isUtil = (_role >= CelosiaBtnRoleUtilityPad);
     if (_role == CelosiaBtnRoleGrabLock && _locked)
     {
@@ -253,21 +307,21 @@ typedef NS_ENUM(NSInteger, CelosiaBtnRole) {
     }
     if (_role == CelosiaBtnRoleUtilityStats)
     {
-        const CGFloat alphaScale = _subtleDim ? 0.55 : 1.0;
-        self.backgroundColor = _locked ? [UIColor colorWithRed:0.12 green:0.20 blue:0.32 alpha:0.55 * alphaScale]
-                                       : [UIColor colorWithWhite:0.08 alpha:0.32 * alphaScale];
-        self.layer.borderColor = _locked ? [UIColor colorWithRed:0.55 green:0.80 blue:1.0 alpha:0.48 * alphaScale].CGColor
-                                         : [UIColor colorWithWhite:1.0 alpha:0.22 * alphaScale].CGColor;
-        _label.textColor = [UIColor colorWithWhite:1.0 alpha:(_locked ? 0.85 : 0.52) * alphaScale];
+        const CGFloat alphaScale = _subtleDim ? 0.78 : 1.0;
+        self.backgroundColor = _locked ? [UIColor colorWithRed:0.10 green:0.24 blue:0.42 alpha:0.74 * alphaScale]
+                                       : [UIColor colorWithWhite:0.06 alpha:0.56 * alphaScale];
+        self.layer.borderColor = _locked ? [UIColor colorWithRed:0.55 green:0.82 blue:1.0 alpha:0.75 * alphaScale].CGColor
+                                         : [UIColor colorWithWhite:1.0 alpha:0.34 * alphaScale].CGColor;
+        _label.textColor = [UIColor colorWithWhite:1.0 alpha:(_locked ? 0.96 : 0.76) * alphaScale];
         return;
     }
     if (isUtil)
     {
-        const CGFloat alphaScale = _subtleDim ? 0.55 : 1.0;
-        self.backgroundColor = _pressed ? [UIColor colorWithWhite:0.85 alpha:0.35]
-                                        : [UIColor colorWithWhite:0.08 alpha:0.32 * alphaScale];
-        self.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:(_pressed ? 0.65 : 0.24 * alphaScale)].CGColor;
-        _label.textColor = [UIColor colorWithWhite:1.0 alpha:(_pressed ? 0.95 : 0.65 * alphaScale)];
+        const CGFloat alphaScale = _subtleDim ? 0.78 : 1.0;
+        self.backgroundColor = _pressed ? [UIColor colorWithWhite:0.85 alpha:0.42]
+                                        : [UIColor colorWithWhite:0.06 alpha:0.56 * alphaScale];
+        self.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:(_pressed ? 0.75 : 0.36 * alphaScale)].CGColor;
+        _label.textColor = [UIColor colorWithWhite:1.0 alpha:(_pressed ? 0.98 : 0.84 * alphaScale)];
         return;
     }
 
